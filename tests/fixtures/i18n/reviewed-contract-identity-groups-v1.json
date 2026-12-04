@@ -16901,6 +16901,14 @@
           "sourceValueSha256": "7d791acddc83a9bd49704228f70bed0cc72c8a091d8e368e6703158d2754936b",
           "sourceField": "value",
           "reason": "Project-owned illustrative display text, prose, quotation, name, diagram label or explanatory placeholder; never author runtime content."
+        },
+        {
+          "example": 0,
+          "pointer": "/0/key",
+          "role": "text",
+          "sourceValueSha256": "1fb4d574da92f1c182183f205b77a1fcfc538ab438a04f2399ceac29687a7a56",
+          "sourceField": "key",
+          "reason": "Explanatory sample placeholder in a wire-named field, verified at its actual prompt/UI caller. It is not an actual runtime ID, protocol enum or stored author value. JSON keys and actual ASCII identities remain exact."
         }
       ]
     },
@@ -16987,6 +16995,22 @@
           "sourceValueSha256": "fb25728feed05aadea9b519b55ace333b41c847ed418521300dbfda9ebcee644",
           "sourceField": "sourceQuote",
           "reason": "Project-owned illustrative display text, prose, quotation, name, diagram label or explanatory placeholder; never author runtime content."
+        },
+        {
+          "example": 0,
+          "pointer": "/findings/0/code",
+          "role": "text",
+          "sourceValueSha256": "fba576fe08f32d3c2aa1e875f800dc53f468726f11ef689a7fba11f904fd7e2c",
+          "sourceField": "code",
+          "reason": "Explanatory sample placeholder in a wire-named field, verified at its actual prompt/UI caller. It is not an actual runtime ID, protocol enum or stored author value. JSON keys and actual ASCII identities remain exact."
+        },
+        {
+          "example": 0,
+          "pointer": "/findings/0/sourceKey",
+          "role": "text",
+          "sourceValueSha256": "41c1aacaaa7cb2dc6e53265ed726e24b05ddfbb9c3cdc2e279cf5976c2a80cd7",
+          "sourceField": "sourceKey",
+          "reason": "Explanatory sample placeholder in a wire-named field, verified at its actual prompt/UI caller. It is not an actual runtime ID, protocol enum or stored author value. JSON keys and actual ASCII identities remain exact."
         }
       ]
     },
@@ -17042,6 +17066,14 @@
           "sourceValueSha256": "dd05c059576dc371a4d61c5922c728bc786d0c18dee6991561c7a8bf8be730cc",
           "sourceField": "revisionInstruction",
           "reason": "Project-owned illustrative display text, prose, quotation, name, diagram label or explanatory placeholder; never author runtime content."
+        },
+        {
+          "example": 0,
+          "pointer": "/issues/0/evidence/0/sourceKey",
+          "role": "text",
+          "sourceValueSha256": "6220a0dce2222af52ca02dd576edab6733e8fb36ec3de9c0a0534b40393ff5f8",
+          "sourceField": "sourceKey",
+          "reason": "Explanatory sample placeholder in a wire-named field, verified at its actual prompt/UI caller. It is not an actual runtime ID, protocol enum or stored author value. JSON keys and actual ASCII identities remain exact."
         }
       ]
     },
@@ -17276,6 +17308,14 @@
           "sourceValueSha256": "1de6a15bc5c59f618d33ab16235ef0cd5e1aacddab1859a584e7521c810969d5",
           "sourceField": "name",
           "reason": "Project-owned illustrative display text, prose, quotation, name, diagram label or explanatory placeholder; never author runtime content."
+        },
+        {
+          "example": 0,
+          "pointer": "/0/type",
+          "role": "text",
+          "sourceValueSha256": "462caf638a10e9053b796748108a61d75437d2d0c0686276e713de947cde3310",
+          "sourceField": "type",
+          "reason": "Explanatory sample placeholder in a wire-named field, verified at its actual prompt/UI caller. It is not an actual runtime ID, protocol enum or stored author value. JSON keys and actual ASCII identities remain exact."
         }
       ]
     },
@@ -17355,6 +17395,22 @@
           "sourceValueSha256": "4da82be5593093a7904debe096d6d7b6edf13c63c5aef8b0fb34b9cd8068345c",
           "sourceField": "newValue",
           "reason": "Project-owned illustrative display text, prose, quotation, name, diagram label or explanatory placeholder; never author runtime content."
+        },
+        {
+          "example": 1,
+          "pointer": "/0/field",
+          "role": "text",
+          "sourceValueSha256": "1fb4d574da92f1c182183f205b77a1fcfc538ab438a04f2399ceac29687a7a56",
+          "sourceField": "field",
+          "reason": "Explanatory sample placeholder in a wire-named field, verified at its actual prompt/UI caller. It is not an actual runtime ID, protocol enum or stored author value. JSON keys and actual ASCII identities remain exact."
+        },
+        {
+          "example": 1,
+          "pointer": "/1/field",
+          "role": "text",
+          "sourceValueSha256": "6fef07ab0dda836c9e72d9b046cae8b35581654d8d057ae72e856ffae4559a20",
+          "sourceField": "field",
+          "reason": "Explanatory sample placeholder in a wire-named field, verified at its actual prompt/UI caller. It is not an actual runtime ID, protocol enum or stored author value. JSON keys and actual ASCII identities remain exact."
         }
       ]
     },
@@ -18977,6 +19033,22 @@
           "sourceValueSha256": "752cb880cfea7232e26372eb95b59df831c3dc5a25cd4df20c98e936f3355f2e",
           "sourceField": "reason",
           "reason": "Project-owned illustrative display text, prose, quotation, name, diagram label or explanatory placeholder; never author runtime content."
+        },
+        {
+          "example": 0,
+          "pointer": "/fragments/0/constraints/0/key",
+          "role": "text",
+          "sourceValueSha256": "a06f93194d556e896d89c0e067a7edcd7b9cbcac964a74a47a0b7c6099fc3e5b",
+          "sourceField": "key",
+          "reason": "Explanatory sample placeholder in a wire-named field, verified at its actual prompt/UI caller. It is not an actual runtime ID, protocol enum or stored author value. JSON keys and actual ASCII identities remain exact."
+        },
+        {
+          "example": 0,
+          "pointer": "/fragments/0/facts/0/key",
+          "role": "text",
+          "sourceValueSha256": "a06f93194d556e896d89c0e067a7edcd7b9cbcac964a74a47a0b7c6099fc3e5b",
+          "sourceField": "key",
+          "reason": "Explanatory sample placeholder in a wire-named field, verified at its actual prompt/UI caller. It is not an actual runtime ID, protocol enum or stored author value. JSON keys and actual ASCII identities remain exact."
         }
       ]
     },
@@ -19336,6 +19408,14 @@
           "sourceValueSha256": "ba5062e4d8f2d154e05ab06c7e410d5d6111724946fe5ce8af57919415aa92c0",
           "sourceField": "quote",
           "reason": "Project-owned illustrative display text, prose, quotation, name, diagram label or explanatory placeholder; never author runtime content."
+        },
+        {
+          "example": 0,
+          "pointer": "/issues/0/id",
+          "role": "text",
+          "sourceValueSha256": "f88b13833b97330cd3a5e2cdfdb86b03b3d89db1836ddfda2bd704d617219412",
+          "sourceField": "id",
+          "reason": "Explanatory sample placeholder in a wire-named field, verified at its actual prompt/UI caller. It is not an actual runtime ID, protocol enum or stored author value. JSON keys and actual ASCII identities remain exact."
         }
       ]
     },

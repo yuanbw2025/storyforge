@@ -497,6 +497,15 @@ test('translates the reviewed narrative character role without relaxing API role
   assert.equal(validateSourceTranslation(source, target.replace('"role"', '"position"'), { targetLocale: 'en' }).valid, false)
 })
 
+test('localizes reviewed illustrative key and code hints while preserving real identities', () => {
+  const source = '[{{"key":"位置","value":"山门"}}]'
+  const target = '[{{"key":"Location","value":"Mountain gate"}}]'
+  assert.equal(validateSourceTranslation(source, target, { targetLocale: 'en' }).valid, true)
+  assert.equal(validateSourceTranslation(source, target.replace('"key"', '"label"'), { targetLocale: 'en' }).valid, false)
+  assert.equal(validateSourceTranslation('{"code":"actual-code","message":"说明"}', '{"code":"new-code","message":"Description"}', { targetLocale: 'en' }).valid, false)
+  assert.equal(validateSourceTranslation('{"enum":["固定"]}', '{"enum":["Translated"]}', { targetLocale: 'en' }).valid, false)
+})
+
 test('preserves explicit expression-kind and waiting-boolean pairs', () => {
   const source = 'expressionMode 映射：speech=speak/false，speech-awaiting-player=speak/true。'
   const target = 'expressionMode mapping: speech=speak/false, speech-awaiting-player=speak/true.'

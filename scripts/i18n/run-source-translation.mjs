@@ -16,7 +16,7 @@ import { CodexRuntime } from '../local-codex/runtime.mjs'
 /** @typedef {{taskId:string,sourceHash:string,targetLocale:string,translation:string}} Translation */
 /** @typedef {{threadId:string,turnId:string,status:'completed'|'failed'|'interrupted'}} ProviderTurn */
 /** @typedef {{maxCalls:number,maxObservedOutputTokens:number,maxObservedInputTokens:number,maxResponseBytes:number,timeoutSeconds:number,maxSourceCharacters:number,concurrency:number}} Limits */
-/** @typedef {Limits & {model?:string,outputDirectory:string,instructionContext?:string,notSubmittedReview?:string,execute?:boolean,reviewOnly?:boolean}} Options */
+/** @typedef {Limits & {model?:string,outputDirectory:string,instructionContext?:string,notSubmittedReview?:string,execute?:boolean,reviewOnly?:boolean,continueIndependentFailures?:boolean}} Options */
 /** @typedef {{id:string,sourceCatalogHash:string,preparedTableHash:string,doNotReplayHash:string|null,locales:string[],coverage:{sourceRows:number},limits:Json,tasks:Task[],batches:{id:string,taskIds:string[],sourceCharacters:number}[]}} Plan */
 /** @typedef {{table:{rows:Json[][]},plan:Plan,doNotReplay:Json,options:Options}} RunInput */
 /** @typedef {{start:()=>Promise<void>,account:()=>Promise<{state:string}>,models:()=>Promise<{id:string,isDefault:boolean}[]>,generate:(input:Json,notify:(update:Json)=>void,signal:AbortSignal)=>Promise<void>,close:()=>void}} Runtime */
@@ -217,6 +217,7 @@ function limitsFor(options) {
     if (!Number.isSafeInteger(limits[key]) || limits[key] < 1 || limits[key] > maximum) fail('FINITE_RUN_LIMITS_REQUIRED')
   }
   if (options.execute && options.reviewOnly) fail('CONFLICTING_EXECUTION_MODES')
+  if (options.continueIndependentFailures && (!options.execute || options.reviewOnly)) fail('EXPLICIT_INDEPENDENT_EXECUTION_REQUIRED')
   return limits
 }
 
@@ -642,11 +643,14 @@ export async function runSourceTranslation(input, dependencies) {
     const file = path.join(ledger, 'cells', semanticClaimId(task) + '.json')
     if (!fs.existsSync(file) || read(file).attemptId !== review.attemptId) fail('NOT_SUBMITTED_SEMANTIC_SCOPE_CHANGED')
   }
-  if (fs.existsSync(path.join(output, 'results.json')) || fs.existsSync(path.join(output, 'run-receipt.json'))) fail('OUTPUT_ARTIFACT_ALREADY_EXISTS')
+  if (['results.json', 'run-receipt.json', 'partial-results.json', 'partial-run-receipt.json'].some(name => fs.existsSync(path.join(output, name)))) fail('OUTPUT_ARTIFACT_ALREADY_EXISTS')
   /** @type {Map<string,Translation>} */
   const results = new Map()
   /** @type {Array<{attemptId:string,batchId:string,taskId:string,validation:Json}>} */
   const reviewRequired = []
+  /** @type {Array<{attemptId:string,batchId:string,taskIds:string[],code:string}>} */
+  const independentFailures = []
+  let consecutiveIndependentFailures = 0
   /** @type {Array<{batchId:string,tasks:Task[]}>} */
   const fresh = []
   for (const batch of plan.batches) {
@@ -726,8 +730,30 @@ export async function runSourceTranslation(input, dependencies) {
       }
       for (const file of nextGlobalClaims(batch.tasks, ledger, review, attemptId)) immutable(file, { attemptId, status: 'pending' })
       calls++
-      const content = await generateCodex(activeRuntime, request, directory, attemptId, limits, context)
-      const translated = parseResponseContent(content, aliases)
+      let translated
+      try {
+        const content = await generateCodex(activeRuntime, request, directory, attemptId, limits, context)
+        translated = parseResponseContent(content, aliases)
+      } catch (error) {
+        const responseFile = path.join(directory, 'response.json')
+        if (!options.continueIndependentFailures || !fs.existsSync(responseFile)) throw error
+        const response = read(responseFile), diagnostic = response.codexDiagnostic
+        // Independent, non-adopting development cells only. Never resend a
+        // failed cell, bypass isolation or continue after service rejection.
+        if (!response.dispatched || response.publicPredispatchReason
+          || context.declaredInstructionSources.length && response.actualInstructionSourceCount !== context.declaredInstructionSources.length
+          || diagnostic?.httpStatusCode >= 400 && diagnostic.httpStatusCode < 500
+          || /quota|usageLimit|rateLimit|unauth|authentication|signIn|permission|badRequest|invalidRequest|unsupported|modelNotFound/i.test(diagnostic?.code ?? '')) throw error
+        const code = error instanceof Error && /^[A-Z_]{1,96}$/.test(error.message) ? error.message : 'TRANSLATION_RESPONSE_REQUIRES_REVIEW'
+        const failure = { attemptId, batchId: batch.batchId, taskIds: batch.tasks.map(task => task.id), code }
+        independentFailures.push(failure)
+        immutable(path.join(directory, 'independent-review.json'), { ...failure, status: 'retained-for-review',
+          responseHash: sha(fs.readFileSync(responseFile)), resent: false, otherIndependentBatchesMayContinue: true })
+        consecutiveIndependentFailures++
+        if (consecutiveIndependentFailures >= 3) fail('CONSECUTIVE_SOURCE_TRANSLATION_FAILURES')
+        return
+      }
+      consecutiveIndependentFailures = 0
       const issues = []
       for (const result of translated) {
         const task = tasks.get(result.taskId) ?? fail('SOURCE_TASK_MISSING')
@@ -745,6 +771,19 @@ export async function runSourceTranslation(input, dependencies) {
     }
     await scheduleSourceTranslationBatches(fresh, limits.concurrency, submit)
   } finally { runtime?.close() }
+  if (independentFailures.length) {
+    const partial = { schema: 'storyforge.i18n.source-translation-results', version: 1, planId: plan.id,
+      results: plan.tasks.flatMap(task => results.has(task.id) ? [results.get(task.id)] : []) }
+    const receipt = { schema: 'storyforge.i18n.source-translation-partial-run.v1', entryId: SOURCE_TRANSLATION_ENTRY,
+      status: 'partial-review-required', planId: plan.id, sourceCatalogHash: plan.sourceCatalogHash, doNotReplayHash: plan.doNotReplayHash,
+      attemptedCalls: calls, receivedCells: results.size, missingCells: plan.tasks.length - results.size,
+      reviewRequiredCells: reviewRequired.length, independentFailures, allSelectedCellsReturned: false,
+      provider: 'codex', transport: 'local-codex-subscription', automaticRetries: 0,
+      limits, adoptionAllowed: false, tableWritten: false, runtimeWritten: false }
+    immutable(path.join(output, 'partial-results.json'), partial)
+    immutable(path.join(output, 'partial-run-receipt.json'), receipt)
+    return receipt
+  }
   const result = { schema: 'storyforge.i18n.source-translation-results', version: 1, planId: plan.id,
     results: plan.tasks.map(task => results.get(task.id)) }
   if (results.size !== plan.tasks.length || result.results.some(item => !item)) fail('TRANSLATION_RESULT_SET_INCOMPLETE')
@@ -767,9 +806,9 @@ async function main() {
   /** @type {Record<string,string|boolean>} */
   const values = {}
   const reviewMode = process.argv[2] === 'review-not-submitted'
-  const flags = new Set(['execute', 'review-only'])
+  const flags = new Set(['execute', 'review-only', 'continue-independent-failures'])
   const allowed = new Set(reviewMode ? ['attempt-dir', 'frozen-runtime', 'out'] : ['plan', 'do-not-replay', 'out-dir', 'model', 'max-calls', 'max-observed-output-tokens',
-    'max-observed-input-tokens', 'max-response-bytes', 'timeout-seconds', 'max-source-characters', 'concurrency', 'instruction-context', 'not-submitted-review'])
+    'max-observed-input-tokens', 'max-response-bytes', 'timeout-seconds', 'max-source-characters', 'concurrency', 'instruction-context', 'not-submitted-review', 'continue-independent-failures'])
   for (let index = reviewMode ? 3 : 2; index < process.argv.length; index++) {
     const key = process.argv[index].replace(/^--/, '')
     if (!process.argv[index].startsWith('--') || Object.hasOwn(values, key) || (reviewMode || !flags.has(key)) && !allowed.has(key)) fail('COMMAND_OPTION_INVALID')
@@ -793,7 +832,8 @@ async function main() {
       maxObservedInputTokens: Number(values['max-observed-input-tokens'] ?? 32768),
       maxResponseBytes: Number(values['max-response-bytes']), timeoutSeconds: Number(values['timeout-seconds']),
       maxSourceCharacters: Number(values['max-source-characters'] ?? plan.limits.maxSourceCharactersPerBatch), concurrency: Number(values.concurrency),
-      execute: values.execute === true, reviewOnly: values['review-only'] === true } }, {
+      execute: values.execute === true, reviewOnly: values['review-only'] === true,
+      continueIndependentFailures: values['continue-independent-failures'] === true } }, {
     registry: read(path.join(root, 'src/lib/agent/ai-entry-registry.json')),
     ledgerRoot: path.join(os.homedir(), '.local/share/storyforge-i18n/source-translation/identities'),
     createRuntime: options => new CodexRuntime(options),

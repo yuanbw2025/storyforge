@@ -673,8 +673,8 @@ const inlineMachineIdentities = new Set([
 ])
 
 // Exact-source JSON value roles reviewed in the same provenance fixture.
-// Only these example ordinals/pointers gain a role; schema literals and
-// registered machine fields always keep their stronger existing restrictions.
+// Only these example ordinals/pointers gain a role. Schema literals and real
+// machine values remain fixed; reviewed explanatory placeholders can translate.
 /** @type {Readonly<Record<string, Readonly<Record<string, 'text' | 'machine'>>>>} */
 const reviewedJsonValueRoles = Object.freeze({
   "0073d1c06ba91724b0ffdc7cafd3f1a6870913e20ee1537dcbc7c6e71f6d4ad7": {
@@ -782,6 +782,7 @@ const reviewedJsonValueRoles = Object.freeze({
     "0:/0": "text"
   },
   "0566faba1f6b9cce62bfd215bb8d3242349ed3a625cf65846f8ee6385fdb09cb": {
+    "0:/0/key": "text",
     "0:/0/value": "text"
   },
   "6b88ac67754748ef864f17d9b5365ebcef409e6c0086338ceea4149d5175e12d": {
@@ -790,12 +791,15 @@ const reviewedJsonValueRoles = Object.freeze({
     "0:/evidenceQuotes/0/quote": "text"
   },
   "01f082feabd1aa727e87f8f3c93cef72ddbf1a4be7297e386a14217aef98318b": {
+    "0:/findings/0/code": "text",
+    "0:/findings/0/sourceKey": "text",
     "0:/verdict": "machine",
     "0:/findings/0/severity": "machine",
     "0:/findings/0/candidateQuote": "text",
     "0:/findings/0/sourceQuote": "text"
   },
   "791279a753810203e30fdc4bbb1c729a9b171b2ea00f5a05bc28002fef3f99c9": {
+    "0:/issues/0/evidence/0/sourceKey": "text",
     "0:/issues/0/severity": "machine",
     "0:/issues/0/candidateQuote": "text",
     "0:/issues/0/evidence/0/quote": "text",
@@ -830,9 +834,12 @@ const reviewedJsonValueRoles = Object.freeze({
     "0:/foreshadows/0/name": "text"
   },
   "5d88a20b3615c7c9a3a37210efd63d7d571fc6f49e0fe3bfab3ca525c9ab166b": {
+    "0:/0/type": "text",
     "0:/0/name": "text"
   },
   "49ecbb2a4b2e06a1ceee78adeb4c03424805d3e5a257b59f1adb84a25855601d": {
+    "1:/0/field": "text",
+    "1:/1/field": "text",
     "1:/0/entityName": "text",
     "1:/0/category": "machine",
     "1:/0/oldValue": "text",
@@ -1043,6 +1050,8 @@ const reviewedJsonValueRoles = Object.freeze({
     "0:/fragments/0/constraints/0/quotes/0": "text"
   },
   "e698f59b41e9df891e5440eeef2b45d1b43b1091ebcb630d5addc8ba324c897a": {
+    "0:/fragments/0/constraints/0/key": "text",
+    "0:/fragments/0/facts/0/key": "text",
     "0:/fragments/0/fragmentKey": "text",
     "0:/fragments/0/reason": "text",
     "0:/fragments/0/facts/0/reason": "text",
@@ -1086,6 +1095,7 @@ const reviewedJsonValueRoles = Object.freeze({
     "0:/missingRequiredFactIds/0": "machine"
   },
   "a7d3e1e32854bac16902eba84e6007292c959b7ecb7779f745399611dd7433b4": {
+    "0:/issues/0/id": "text",
     "0:/issues/0/subtype": "text",
     "0:/issues/0/severity": "machine",
     "0:/issues/0/intentClassification": "machine",
@@ -1561,9 +1571,11 @@ function optionsReviewReason(field, fixed, parent) {
 
 function jsonStringRole(field, fixed, parent, reviewedRole) {
   if (optionsReviewReason(field, fixed, parent)) return 'text'
-  // Only an exact-source reviewed narrative role is prose; chat/API roles remain identities.
-  if (!fixed && field === 'role' && reviewedRole === 'text') return 'text'
-  if (fixed || machineFields.has(field) || field === 'default' && parent?.properties.some(property => property.key === 'enum')) return 'machine'
+  if (fixed || field === 'default' && parent?.properties.some(property => property.key === 'enum')) return 'machine'
+  // Some reviewed examples use wire-named fields for explanatory placeholders.
+  // Only their exact source digest and JSON pointer permit translated guidance.
+  if (reviewedRole === 'text') return 'text'
+  if (machineFields.has(field)) return 'machine'
   if (reviewedRole === 'text' || reviewedRole === 'machine') return reviewedRole
   return textFields.has(field) ? 'text' : 'review'
 }

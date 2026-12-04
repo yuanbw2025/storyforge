@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
-import { parseConfiguredTranslation } from './run-configured-source-translation.mjs'
+import { parseConfiguredTranslation, buildConfiguredTranslationRequest } from './run-configured-source-translation.mjs'
 import { assertConfiguredSourceTranslationEntry, assertSourceTranslationEntry } from './translate-source-table.mjs'
 
 test('configured translation is explicitly registered without author adoption or changing native transport', () => {
@@ -26,4 +26,17 @@ test('configured response binds every alias and locale and retains control failu
   for (const text of ['{"results":[],"results":[]}', '{"results":[{"id":2,"translations":{"en":"Save {p0}"}}]}', response({ en: '' }), response({ en: 'Save {p0}', fr: 'Enregistrer {p0}' }), '{"results":[' ]) {
     assert.throws(() => parseConfiguredTranslation(text, groups))
   }
+})
+
+test('configured translation reuses source hints and filled terminology without requesting filled columns', () => {
+  const task = { id: 't', catalog: 'domain:project-source', key: '/source_example', sourceHash: 'hash', source: '车卡', sourceLocale: 'zh-CN', targetLocale: 'fr' }
+  const table = { columns: ['catalog', 'key', 'zh-CN', 'en', 'fr', 'de', 'it', 'es'], rows: [[task.catalog, task.key, '车卡', 'Character creation', null, null, null, null]] }
+  const files = [{ path: 'src/components/ttrpg/CharacterSetup.tsx', disposition: 'project-source', occurrences: [{ purpose: 'project-fixed-text', context: 'title', references: [[task.catalog, task.key]] }] }]
+  const request = buildConfiguredTranslationRequest([task], table, files)
+  const body = JSON.parse(request.messages[1].content)
+  assert.equal(body.sources[0].id, 1)
+  assert.deepEqual(body.sources[0].targets, ['fr'])
+  assert.equal(body.sources[0].existingTranslations.en, 'Character creation')
+  assert.equal(body.sources[0].sourceHints[0].path, files[0].path)
+  assert.match(request.messages[0].content, /never means a vehicle card/)
 })

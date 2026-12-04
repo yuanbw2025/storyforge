@@ -199,6 +199,44 @@ test('Codex dry-run starts no process; metadata chooses only the default or exac
   } finally { f.cleanup() }
 })
 
+test('explicit independent mode retains an unknown cell and processes other never-dispatched cells without replay', async () => {
+  const f = fixture()
+  try {
+    f.input.plan = prepareSourceTranslationPlan(f.input.table, { doNotReplay: f.input.doNotReplay, maxCellsPerBatch: 1, maxSourceCharactersPerBatch: 4000 }).plan
+    f.input.options.maxCalls = 5; f.input.options.continueIndependentFailures = true
+    const create = f.dependencies.createRuntime
+    f.dependencies.createRuntime = options => {
+      const runtime = create(options), generate = runtime.generate
+      runtime.generate = (request, notify, signal) => { f.state.mode = f.state.calls === 0 ? 'unknown' : 'success'; return generate(request, notify, signal) }
+      return runtime
+    }
+    const receipt = await runSourceTranslation(f.input, f.dependencies)
+    assert.equal(receipt.status, 'partial-review-required'); assert.equal(receipt.receivedCells, 4)
+    assert.equal(receipt.missingCells, 1); assert.equal(receipt.automaticRetries, 0); assert.equal(f.state.calls, 5)
+    assert.equal(new Set(f.state.requests.map(r => JSON.parse(r.messages[1].content).sources[0].targets[0])).size, 5)
+    assert.ok(fs.existsSync(path.join(f.input.options.outputDirectory, 'partial-results.json')))
+    assert.ok(!fs.existsSync(path.join(f.input.options.outputDirectory, 'results.json')))
+    await assert.rejects(runSourceTranslation(f.input, f.dependencies), /OUTPUT_ARTIFACT_ALREADY_EXISTS/)
+    assert.equal(f.state.calls, 5)
+  } finally { f.cleanup() }
+})
+
+test('independent mode still stops on quota rejection and three consecutive unknown outcomes', async () => {
+  for (const [mode, calls, code] of [['failed', 1, /NOT_REPLAYED/], ['unknown', 3, /CONSECUTIVE_SOURCE_TRANSLATION_FAILURES/]]) {
+    const f = fixture()
+    try {
+      f.input.plan = prepareSourceTranslationPlan(f.input.table, { doNotReplay: f.input.doNotReplay, maxCellsPerBatch: 1, maxSourceCharactersPerBatch: 4000 }).plan
+      f.input.options.maxCalls = 5; f.input.options.continueIndependentFailures = true; f.state.mode = mode
+      await assert.rejects(runSourceTranslation(f.input, f.dependencies), code)
+      assert.equal(f.state.calls, calls)
+      assert.ok(!fs.existsSync(path.join(f.input.options.outputDirectory, 'results.json')))
+      const attempts = fs.readdirSync(path.join(f.dependencies.ledgerRoot, 'attempts'))
+      assert.equal(attempts.length, calls)
+      for (const id of attempts) assert.ok(fs.existsSync(path.join(f.dependencies.ledgerRoot, 'attempts', id, 'failure.json')))
+    } finally { f.cleanup() }
+  }
+})
+
 test('fixed public predispatch reasons retain only an enum without a turn or arbitrary exception text', async () => {
   for (const [mode, reason] of [['predispatch', 'THREAD_ISOLATION_REJECTED'], ['predispatch-private', 'UNCLASSIFIED_PREDISPATCH_FAILURE']]) {
     const f = fixture()
