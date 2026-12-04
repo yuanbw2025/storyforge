@@ -157,6 +157,11 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_longform_draft_read: '披露炉娘长篇初稿原件',
   storyforge_longform_draft_control: '暂停、停止或结束长篇初稿任务',
   storyforge_longform_draft_adopt: '采纳长篇初稿为新卷',
+  storyforge_longform_book_start: '炉娘一键写全书',
+  storyforge_longform_book_continue: '继续炉娘全书初稿',
+  storyforge_longform_book_read: '披露炉娘全书初稿原件',
+  storyforge_longform_book_control: '暂停、停止或结束全书初稿任务',
+  storyforge_longform_book_adopt: '采纳全书到当前作品',
   storyforge_work_export_text: '导出当前小说正文',
   storyforge_work_chapter_read: '读取已保存的小说章节',
   storyforge_work_chapter_save: '保存作者确认的长篇正文',
@@ -908,6 +913,11 @@ const LONGFORM_DRAFT_APPROVAL_BUTTONS: Partial<Record<McpApproval['name'], { zh:
   storyforge_longform_draft_read: { zh: '确认披露初稿原件', en: 'Disclose draft evidence' },
   storyforge_longform_draft_control: { zh: '确认初稿任务操作', en: 'Confirm draft action' },
   storyforge_longform_draft_adopt: { zh: '确认采纳为新卷', en: 'Adopt as a new volume' },
+  storyforge_longform_book_start: { zh: '确认开始写全书', en: 'Authorize full-book drafting' },
+  storyforge_longform_book_continue: { zh: '确认继续写全书', en: 'Continue the full-book draft' },
+  storyforge_longform_book_read: { zh: '确认披露全书原件', en: 'Disclose full-book evidence' },
+  storyforge_longform_book_control: { zh: '确认全书任务操作', en: 'Confirm full-book action' },
+  storyforge_longform_book_adopt: { zh: '确认采纳全书', en: 'Adopt the full-book draft' },
 }
 
 const LONGFORM_DRAFT_CONTROL_LABELS = {
@@ -916,23 +926,39 @@ const LONGFORM_DRAFT_CONTROL_LABELS = {
   end: { zh: '结束初稿任务', en: 'End the draft' },
 }
 
-function LongformDraftApproval({ review, zh }: { review: NonNullable<McpApproval['longformDraft']>; zh: boolean }) {
+const LONGFORM_MODEL_LABELS = {
+  plan: { zh: '章纲模型', en: 'Outline model' },
+  chapter: { zh: '正文模型', en: 'Prose model' },
+  foundation: { zh: '全书设定', en: 'Book foundation' },
+  volumes: { zh: '全书卷纲', en: 'Volume plan' },
+  outline: { zh: '卷内章纲和细纲', en: 'Chapter and scene outlines' },
+  prose: { zh: '逐章正文', en: 'Chapter prose' },
+  memory: { zh: '章节交接', en: 'Chapter handoffs' },
+}
+
+function LongformDraftApproval({ review, zh }: { review: NonNullable<McpApproval['longformDraft'] | McpApproval['longformBook']>; zh: boolean }) {
+  const book = 'targetWords' in review ? review : undefined
   return <div className="mt-2 space-y-1 break-words text-sm">
     <p>{'runId' in review && review.runId != null && <>{zh ? '初稿任务' : 'Draft run'} {review.runId} · </>}
       {review.chapterCount} {zh ? '章' : 'chapters'}
       {'readyCount' in review && review.readyCount != null && <> · {zh ? '已完成' : 'Ready'} {review.readyCount}</>}
       {'wordsPerChapter' in review && review.wordsPerChapter != null && <> · {zh ? '每章约' : 'Words per chapter'} {review.wordsPerChapter}</>}
     </p>
+    {book && <p>{book.volumeCount} {zh ? '卷' : 'volumes'} · {zh ? '全书目标字数' : 'Book word target'} {book.targetWords.toLocaleString()}
+      {'savedWords' in book && <> · {zh ? '已校验' : 'Verified'} {book.savedWords.toLocaleString()}</>}</p>}
     {review.conversationId != null && <p>{zh ? '现有创作会谈' : 'Existing author conversation'} {review.conversationId}</p>}
     {'plannedCalls' in review && review.plannedCalls != null && <p>{zh ? '预计模型调用' : 'Expected model calls'} {review.plannedCalls}
       {' · '}{zh ? '含续接的授权上限' : 'Authorized maximum'} {review.maxModelCalls}</p>}
     {'instruction' in review && review.instruction && <p className="max-h-32 overflow-auto whitespace-pre-wrap">{review.instruction}</p>}
     {'models' in review && review.models?.map(model => <p key={model.stage}>
-      {model.stage === 'plan' ? (zh ? '章纲模型' : 'Outline model') : (zh ? '正文模型' : 'Prose model')} · {model.model} · {model.destination}
+      {LONGFORM_MODEL_LABELS[model.stage][zh ? 'zh' : 'en']} · {model.model} · {model.destination}
     </p>)}
     {'artifact' in review && review.artifact && <p>{review.artifact.filename} · {review.artifact.size} B</p>}
     {'control' in review && review.control && <p>{LONGFORM_DRAFT_CONTROL_LABELS[review.control][zh ? 'zh' : 'en']}</p>}
-    {'candidateHash' in review && review.candidateHash && <p>{zh ? '应用将把这份初稿保存为当前作品的新卷。' : 'StoryForge will save this draft as a new volume in the current work.'}</p>}
+    {'candidateHash' in review && review.candidateHash && (book
+      ? <p>{zh ? '采纳将补齐缺失设定，并在当前作品中追加已核对的卷章、细纲、正文及章节交接。'
+        : 'Adoption fills missing setting fields and appends the verified volumes, chapters, scene outlines, prose, and handoffs to the current work.'}</p>
+      : <p>{zh ? '应用将把这份初稿保存为当前作品的新卷。' : 'StoryForge will save this draft as a new volume in the current work.'}</p>)}
   </div>
 }
 
@@ -1141,6 +1167,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         : 'After approval, edit the copy in the node workbench and start it there when ready.'}</p>
     </div>}
     {approval.longformDraft && <LongformDraftApproval review={approval.longformDraft} zh={zh} />}
+    {approval.longformBook && <LongformDraftApproval review={approval.longformBook} zh={zh} />}
     {approval.creation && <div className="mt-2 max-h-56 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p>{zh ? CREATE_PRODUCT_NAMES[approval.creation.product] : approval.creation.product}</p>
       {approval.creation.targetWordCount != null && <p>{approval.creation.targetWordCount.toLocaleString()} {zh ? '目标字数' : 'target words'}</p>}

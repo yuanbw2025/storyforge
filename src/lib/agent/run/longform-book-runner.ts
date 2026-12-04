@@ -9,16 +9,19 @@ import {
 import type { ChatMessage } from '../../types'
 import { plainTextToHtml } from '../../utils/html'
 import { parseProseCandidateDraft } from '../prose-copilot'
-import { beginAgentRunRecoveryV1, completeAgentRunRecoveryV1 } from './checkpoint'
+import { beginAgentRunRecoveryV1, completeAgentRunRecoveryV1, createAgentRunCheckpointV1, readLatestVerifiedAgentRunCheckpointV1 } from './checkpoint'
 import { readAgentRunV1, type AgentRunSnapshotV1 } from './event-store'
 import {
   BOOK_FOUNDATION_STEP, BOOK_OUTLINE_STEP, BOOK_REVIEW_STEP, BOOK_VOLUMES_STEP, bookMemoryStep, bookProseStep, bookProseIsCompleteV1, keepBookProseV1,
-  certifyBookContentV1, createBookVolumeRunV1, ensureBookVolumeCheckpointV1, readBookContentV1, readBookDesignV1, readBookProseV1,
-  readBookRootV1, verifyBookSectionV1, type BookSetup, type BookWrittenChapter,
+  assertBookFreshV1, certifyBookContentV1, createBookVolumeRunV1, ensureBookVolumeCheckpointV1, inspectLongformBookV1,
+  readBookContentV1, readBookDesignV1, readBookProseV1, readBookRootV1, verifyBookSectionV1,
+  type BookCommitAuthority, type BookOperationProof, type BookSetup, type BookWrittenChapter,
 } from './longform-book-durable'
-import { assertLongformDraftFreshV1, pausedReason, startLongformDraftStepV1, withLongformDraftLockV1, type LongformDraftTarget } from './longform-draft-durable'
+import { longformDraftOperationFingerprintV1, pausedReason, startLongformDraftStepV1, withLongformDraftControlsV1,
+  withLongformDraftLockV1, type LongformDraftTarget } from './longform-draft-durable'
 import {
   appendLongformDraftEventV1, LongformDraftOutputError, LongformDraftStepError, MAX_DRAFT_ATTEMPTS, readLongformDraftStepV1, runLongformModelStepV1, type BookModelStage,
+  type LongformDraftModelReviewV1,
 } from './longform-draft-writing'
 
 export interface LongformBookProgress {
@@ -35,6 +38,10 @@ type Controls = {
   shouldPause?: () => boolean
   onProgress?: (progress: LongformBookProgress) => void
   signal?: AbortSignal
+  expectedRevision?: string
+  operationId?: string
+  assertAuthority?: BookCommitAuthority['assertAuthority']
+  assertModelAuthority?: (model: LongformDraftModelReviewV1<BookModelStage>) => Promise<void>
 }
 
 class BookPaused extends Error {}
@@ -51,7 +58,8 @@ function deliverPlanContext(messages: ChatMessage[], context: string, direction:
 type StageInput = Pick<Parameters<typeof runLongformModelStepV1>[0], 'stepId' | 'predecessors' | 'render' | 'parse'> & { stage: BookModelStage }
 
 async function runBookSection(
-  target: LongformDraftTarget, initial: AgentRunSnapshotV1, setup: BookSetup, controls: Controls & { onRepair: () => void },
+  target: LongformDraftTarget, initial: AgentRunSnapshotV1, setup: BookSetup,
+  controls: Controls & { onRepair: () => void; recordContinuation(snapshot: AgentRunSnapshotV1): Promise<AgentRunSnapshotV1> },
   execute: (run: { call: (input: StageInput) => ReturnType<typeof readLongformDraftStepV1>; snapshot: () => AgentRunSnapshotV1 }) => Promise<void>,
 ) {
   let snapshot = initial
@@ -60,7 +68,8 @@ async function runBookSection(
   const runId = snapshot.run.id
   const { authorization } = setup
   const assertFresh = async () => {
-    try { await assertLongformDraftFreshV1(target, authorization) } catch (cause) {
+    await controls.assertAuthority?.()
+    try { await assertBookFreshV1(target, authorization) } catch (cause) {
       throw new LongformDraftStepError('原作品资料或会谈已变更。已生成的初稿可查看和导出。', false, cause)
     }
   }
@@ -73,6 +82,7 @@ async function runBookSection(
       snapshot = await completeAgentRunRecoveryV1({ scope, runId, checkpointHash: recovery.checkpointHash })
     }
     if (!['planned', 'running'].includes(snapshot.projection.state)) throw new Error('当前全书初稿无法继续写作。')
+    snapshot = await controls.recordContinuation(snapshot)
     await execute({
       snapshot: () => snapshot,
       call: async step => {
@@ -83,7 +93,7 @@ async function runBookSection(
         snapshot = await startLongformDraftStepV1(target, snapshot, step.stepId)
         const dispatch = async (correction?: string) => runLongformModelStepV1({
           ...step, scope, snapshot, model: authorization.models[step.stage], brief: authorization.brief,
-          assertFresh, signal: controls.signal,
+          assertFresh, signal: controls.signal, assertModelAuthority: controls.assertModelAuthority,
           render: async (context, template) => {
             const messages = await step.render(context, template)
             if (correction) messages.push({ role: 'user', content: '上次输出未通过结构校验。' + correction
@@ -136,12 +146,32 @@ async function runBookSection(
   }
 }
 
-export async function continueLongformBookV1(target: LongformDraftTarget, runId: number, controls: Controls = {}) {
-  return withLongformDraftLockV1(target, async () => {
+export async function continueLongformBookV1(target: LongformDraftTarget, runId: number, options: Controls = {}) {
+  return withLongformDraftLockV1(target, () => withLongformDraftControlsV1(target, runId, options, async controls => {
     await flushPendingEditsV1()
     const saved = await readBookRootV1(target, runId)
     const { setup } = saved
     if (!setup?.local) throw new Error('该全书初稿没有本机执行授权。')
+    if (controls.expectedRevision !== undefined) {
+      const current = await inspectLongformBookV1(target, runId, saved)
+      if (current.revision !== controls.expectedRevision || !['in-progress', 'paused'].includes(current.view.state)) {
+        throw new Error('全书初稿状态已改变，请刷新。')
+      }
+    }
+    await controls.assertAuthority?.()
+    let fingerprint = controls.operationId ? await longformDraftOperationFingerprintV1(controls.operationId) : undefined
+    const recordContinuation = async (snapshot: AgentRunSnapshotV1) => {
+      if (!fingerprint) return snapshot
+      const original = await readLatestVerifiedAgentRunCheckpointV1(target.scope, snapshot.run.id)
+      const { snapshot: next } = await createAgentRunCheckpointV1({ scope: target.scope, runId: snapshot.run.id,
+        expectedLastSequence: snapshot.projection.lastSequence, assertCommitAuthority: controls.assertAuthority, resumePayload: {
+          ...(original?.resumePayload as Record<string, unknown> | undefined), portable: false,
+          bookOperation: { kind: 'continue', fingerprint } satisfies BookOperationProof,
+        },
+      })
+      fingerprint = undefined
+      return next
+    }
     const { size, authorization } = setup
     const stopped = () => controls.shouldPause?.() || controls.signal?.aborted
     const prior: BookWrittenChapter[] = []
@@ -152,7 +182,7 @@ export async function continueLongformBookV1(target: LongformDraftTarget, runId:
     })
     let root = saved.root
     if (root.projection.state !== 'completed') {
-      const certified = await runBookSection(target, root, setup, { ...controls, onRepair: () => report('输出格式校正') }, async ({ call }) => {
+      const certified = await runBookSection(target, root, setup, { ...controls, recordContinuation, onRepair: () => report('输出格式校正') }, async ({ call }) => {
         report('全书设定')
         const direction = bookFoundationPrompt(authorization.targetWords, size.volumes.length)
         const foundation = await call({
@@ -174,7 +204,7 @@ export async function continueLongformBookV1(target: LongformDraftTarget, runId:
       })
       if (!certified) return
       const { foundationStep, volumesStep } = await readBookDesignV1(certified, size.volumes.length)
-      root = await verifyBookSectionV1(target, certified, [foundationStep!, volumesStep!], { authorization })
+      root = await verifyBookSectionV1(target, certified, [foundationStep!, volumesStep!], { authorization }, controls.assertAuthority)
     }
 
     const content = await readBookContentV1(target, root, setup)
@@ -200,9 +230,9 @@ export async function continueLongformBookV1(target: LongformDraftTarget, runId:
       savedVolume?.content.written.forEach(remember)
       report(savedVolume?.content.outlineStep ? '逐章写作' : '卷内章纲与细纲', volumeNumber)
       const snapshot = savedVolume
-        ? await ensureBookVolumeCheckpointV1(target, savedVolume.snapshot, root.run.id, index)
-        : await createBookVolumeRunV1(target, root, design, size, index)
-      const section = await runBookSection(target, snapshot, setup, { ...controls, onRepair: () => report('输出格式校正', volumeNumber) }, async run => {
+        ? await ensureBookVolumeCheckpointV1(target, savedVolume.snapshot, root.run.id, index, controls.assertAuthority)
+        : await createBookVolumeRunV1(target, root, design, size, index, controls.assertAuthority)
+      const section = await runBookSection(target, snapshot, setup, { ...controls, recordContinuation, onRepair: () => report('输出格式校正', volumeNumber) }, async run => {
         const volumeContext = bookContext + '\n\n【当前写作卷】\n' + JSON.stringify(volume)
         const outlineDirection = '规划第 ' + volumeNumber + ' 卷的恰好 ' + volumeSize.length + ' 章。从全书第 '
           + volumeSize[0].number + ' 章开始。' + BOOK_CHAPTER_PLAN_FORMAT
@@ -297,6 +327,7 @@ export async function continueLongformBookV1(target: LongformDraftTarget, runId:
       if (isLast) {
         const full = await readBookContentV1(target, root, setup)
         const proof = await certifyBookContentV1(full, setup)
+        await controls.assertAuthority?.()
         const pending = await startLongformDraftStepV1(target, section, BOOK_REVIEW_STEP)
         await appendLongformDraftEventV1(target.scope, pending, 'candidate.persisted', {
           stepId: BOOK_REVIEW_STEP, attempt: 1, candidateHash: proof.hash, requiresConfirmation: true,
@@ -304,8 +335,8 @@ export async function continueLongformBookV1(target: LongformDraftTarget, runId:
       } else {
         const outline = await readLongformDraftStepV1(section, BOOK_OUTLINE_STEP)
         const chapters = prior.slice(-volumeSize.length)
-        await verifyBookSectionV1(target, section, [outline!, ...chapters.flatMap(row => [row.prose, row.memoryStep])], { rootRunId: runId, index })
+        await verifyBookSectionV1(target, section, [outline!, ...chapters.flatMap(row => [row.prose, row.memoryStep])], { rootRunId: runId, index }, controls.assertAuthority)
       }
     }
-  })
+  }))
 }

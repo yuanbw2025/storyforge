@@ -68,7 +68,7 @@ type DraftControls = {
   assertModelAuthority?: (model: LongformDraftModelReviewV1) => Promise<void>
 }
 
-const activeDrafts = new Map<string, { controller: AbortController; pause: boolean }>()
+const activeDrafts = new Map<string, { controller: AbortController; pause: boolean; token: string }>()
 const draftKey = (target: LongformDraftTarget, runId: number) => [target.scope.projectId, target.scope.workId, target.conversationId, runId].join(':')
 
 export function longformDraftOperationFingerprintV1(operationId: string) {
@@ -79,17 +79,23 @@ export function hasActiveLongformDraftInWindowV1(target: LongformDraftTarget, ru
   return activeDrafts.has(draftKey(target, runId))
 }
 
-export function controlLongformDraftInWindowV1(target: LongformDraftTarget, runId: number, action: 'pause-after-step' | 'stop-current-request') {
+export function longformDraftControlTokenV1(target: LongformDraftTarget, runId: number) {
+  return activeDrafts.get(draftKey(target, runId))?.token
+}
+
+export function controlLongformDraftInWindowV1(target: LongformDraftTarget, runId: number, action: 'pause-after-step' | 'stop-current-request', token?: string) {
   const active = activeDrafts.get(draftKey(target, runId))
-  if (!active) return false
+  if (!active || (token !== undefined && active.token !== token)) return false
   if (action === 'stop-current-request') active.controller.abort()
   else active.pause = true
   return true
 }
 
-async function withDraftControls(target: LongformDraftTarget, runId: number, controls: DraftControls, write: (active: DraftControls) => Promise<void>) {
+export async function withLongformDraftControlsV1<T extends Pick<DraftControls, 'shouldPause' | 'signal'>>(
+  target: LongformDraftTarget, runId: number, controls: T, write: (active: T) => Promise<void>,
+) {
   const key = draftKey(target, runId)
-  const active = { controller: new AbortController(), pause: false }
+  const active = { controller: new AbortController(), pause: false, token: crypto.randomUUID() }
   const abort = () => active.controller.abort()
   if (controls.signal?.aborted) abort()
   controls.signal?.addEventListener('abort', abort, { once: true })
@@ -381,7 +387,7 @@ export async function startLongformDraftStepV1(target: LongformDraftTarget, snap
 }
 
 export async function continueLongformDraftV1(target: LongformDraftTarget, runId: number, options: DraftControls = {}) {
-  return withLongformDraftLockV1(target, () => withDraftControls(target, runId, options, async controls => {
+  return withLongformDraftLockV1(target, () => withLongformDraftControlsV1(target, runId, options, async controls => {
     await flushPendingEditsV1()
     const saved = await readLongformDraftStateV1(target, runId)
     const { authorization, local } = saved

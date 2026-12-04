@@ -70,6 +70,7 @@ import type { McpExtensionToolPreparation } from './workshop-tools'
 import type { McpWorkshopWorkflowCommand, McpWorkshopWorkflowPreparation } from './workshop-workflows'
 import { readMcpWorkshopSafeModeReceipt } from './workshop-safe-mode'
 import type { McpLongformDraftCommand, McpLongformDraftPreparation } from './longform-draft'
+import type { McpLongformBookCommand, McpLongformBookPreparation } from './longform-book'
 import type { PreparedMcpFolderRestore } from './folder-restore'
 
 type RequestedCommand = Extract<ParsedMcpTool, { args: { requestKey: string } }> | McpWorkshopWorkflowCommand
@@ -80,6 +81,13 @@ const longformDraftCommands = new Set<RequestedCommand['name']>([
 ])
 function isLongformDraftCommand(command: RequestedCommand): command is McpLongformDraftCommand {
   return longformDraftCommands.has(command.name)
+}
+const longformBookCommands = new Set<RequestedCommand['name']>([
+  'storyforge_longform_book_start', 'storyforge_longform_book_continue', 'storyforge_longform_book_read',
+  'storyforge_longform_book_control', 'storyforge_longform_book_adopt',
+])
+function isLongformBookCommand(command: RequestedCommand): command is McpLongformBookCommand {
+  return longformBookCommands.has(command.name)
 }
 type PreparedImport = PreparedMcpBackup | PreparedMcpOriginal | PreparedMcpWorldPackage | PreparedMcpAtlasReference
   | PreparedMcpDocument | PreparedMcpAtlasPaint | PreparedMcpWorkspacePackage | PreparedMcpComicMedia | PreparedMcpAdventurePackage | PreparedMcpAvgAuthorMedia | PreparedMcpCreatorMedia
@@ -279,6 +287,7 @@ interface PendingRequest {
   extensionPublicationRead?: McpExtensionPublicationRead
   workshopWorkflow?: McpWorkshopWorkflowPreparation
   longformDraft?: McpLongformDraftPreparation
+  longformBook?: McpLongformBookPreparation
   worldview?: WorldviewConsent
   worldviewGeneration?: Awaited<ReturnType<typeof prepareMcpWorldviewGeneration>>
   adaptation?: AdaptationConsent
@@ -400,6 +409,7 @@ export interface McpApproval {
   extensionPublicationRead?: McpExtensionPublicationRead
   workshopWorkflow?: McpWorkshopWorkflowPreparation['review']
   longformDraft?: McpLongformDraftPreparation['review']
+  longformBook?: McpLongformBookPreparation['review']
   worldview?: WorldviewConsent
   adaptation?: AdaptationConsent
   document?: DocumentConsent
@@ -601,7 +611,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, modelSettings, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, builtinExample, workCoverImage, coverImageReview, shortNovel, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionTool, extensionAi, extensionPublication, extensionPublicationRead, workshopWorkflow, longformDraft, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, chapterMemory, chapterMemoryGeneration, location, character, storyArc, nodeFlow, history, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatPlayer, ttrpgOpen, ttrpgSave, sharing, folderBinding, folderReviewPaths, folderProposedText, folderRestore, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, modelSettings, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, builtinExample, workCoverImage, coverImageReview, shortNovel, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionTool, extensionAi, extensionPublication, extensionPublicationRead, workshopWorkflow, longformDraft, longformBook, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, chapterMemory, chapterMemoryGeneration, location, character, storyArc, nodeFlow, history, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatPlayer, ttrpgOpen, ttrpgSave, sharing, folderBinding, folderReviewPaths, folderProposedText, folderRestore, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: model ? { model: model.model, provider: model.provider, destination: model.destination } : comicImageReview?.model,
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -703,6 +713,7 @@ export class McpApplication {
       extensionPublicationRead,
       workshopWorkflow: workshopWorkflow?.review,
       longformDraft: longformDraft?.review,
+      longformBook: longformBook?.review,
       folderBinding: folderBinding && { currentName: folderBinding.current?.name, selectedName: folderBinding.selected?.name },
       folderReviewPaths,
       folderProposedText,
@@ -816,6 +827,17 @@ export class McpApplication {
         case 'storyforge_longform_draft_list': {
           const { listMcpLongformDrafts } = await import('./longform-draft')
           result = { state: 'available', result: await listMcpLongformDrafts(owner!, command.args) }
+          break
+        }
+        case 'storyforge_longform_book_list': {
+          const { listMcpLongformBooks } = await import('./longform-book')
+          result = { state: 'available', result: await listMcpLongformBooks(owner!, command.args) }
+          break
+        }
+        case 'storyforge_longform_book_get': {
+          const { getMcpLongformBook } = await import('./longform-book')
+          result = { state: 'available', result: await getMcpLongformBook(owner!, command.args) }
+          await assertWorkspaceCommitAuthority(this.auth)
           break
         }
         case 'storyforge_longform_draft_get': {
@@ -1876,6 +1898,24 @@ export class McpApplication {
       const actual = await readMcpWorkshopRemoval(this.auth, row.nativeWorkshopRemoval)
       if (actual) return { state: 'committed', operationId: row.id, result: actual }
       return { state: 'needs_verification', operationId: row.id, message: 'The original Workshop package is still installed.' }
+    }
+    if (['running', 'needs_verification'].includes(row.state)
+      && (row.name === 'storyforge_longform_book_start' && row.nativeLongformDraftIntent
+        || row.nativeRunId && (row.name === 'storyforge_longform_book_continue'
+          || row.name === 'storyforge_longform_book_adopt' || row.name === 'storyforge_longform_book_control'))) {
+      const inFlight = this.executing.has(row.id)
+      if (inFlight && (row.name === 'storyforge_longform_book_control' || row.name === 'storyforge_longform_book_adopt')) return result
+      const native = await import('./longform-book')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const actual = row.name === 'storyforge_longform_book_start' && row.nativeLongformDraftIntent
+        ? await native.recoverMcpLongformBookStart(owner, row.nativeLongformDraftIntent, row.id, row.nativeRunId)
+        : await native.recoverMcpLongformBookOperation(owner, row.nativeRunId!, row.id)
+      await assertWorkspaceCommitAuthority(this.auth)
+      if (actual) return { ...actual, operationId: row.id,
+        state: row.state === 'running' && actual.state === 'completed' && inFlight ? 'running' : actual.state }
+      if (inFlight) return result
+      const persisted = await readMcpReceipt(this.auth.scopeKey, row.id)
+      if (persisted && persisted.state !== row.state) return mcpReceiptResult(persisted)
     }
     if ((row.name === 'storyforge_longform_draft_start' || row.name === 'storyforge_longform_draft_continue')
       && ['running', 'needs_verification'].includes(row.state) && (row.nativeRunId || row.nativeLongformDraftIntent)) {
@@ -3060,6 +3100,11 @@ export class McpApplication {
       const { prepareMcpLongformDraft } = await import('./longform-draft')
       pending.longformDraft = await prepareMcpLongformDraft(this.auth, await readAuthorizedWorkspace(this.auth), command)
       pending.target = pending.longformDraft.review.title
+    }
+    if (isLongformBookCommand(command)) {
+      const { prepareMcpLongformBook } = await import('./longform-book')
+      pending.longformBook = await prepareMcpLongformBook(this.auth, await readAuthorizedWorkspace(this.auth), command)
+      pending.target = pending.longformBook.review.title
     }
     if (command.name === 'storyforge_workspace_delete') {
       const { inspectMcpWorkspaceDeletion } = await import('./workspace-deletion')
@@ -5192,6 +5237,7 @@ export class McpApplication {
         || command.name === 'storyforge_document_reference_analysis_resume'
         || command.name === 'storyforge_work_cover_image_generate'
         || command.name === 'storyforge_longform_draft_start' || command.name === 'storyforge_longform_draft_continue'
+        || command.name === 'storyforge_longform_book_start' || command.name === 'storyforge_longform_book_continue'
         || command.name === 'storyforge_story_arc_generate'
         || command.name === 'storyforge_character_lifecycle_generate'
         || command.name === 'storyforge_node_run_start' || command.name === 'storyforge_node_run_model_start'
@@ -5565,16 +5611,22 @@ export class McpApplication {
       return { state: 'committed', result }
     }
     const owner = await readAuthorizedWorkspace(this.auth)
-    if (isLongformDraftCommand(command)) {
-      if (!pending.longformDraft) throw mcpUnavailable()
-      const { executeMcpLongformDraft } = await import('./longform-draft')
+    if (isLongformDraftCommand(command) || isLongformBookCommand(command)) {
       const persist = async (patch: Parameters<typeof updateMcpReceipt>[0]['patch']) => {
         const linked = await updateMcpReceipt({ id: row.id, scopeKey: this.auth.scopeKey, expectedState: 'running', patch })
         if (!linked) throw new Error('The native draft operation could not be linked to its receipt.')
       }
-      return executeMcpLongformDraft({ auth: this.auth, owner, command, prepared: pending.longformDraft, operationId: row.id,
-        attachments: this.attachments, recordIntent: nativeLongformDraftIntent => persist({ nativeLongformDraftIntent }),
-        recordRun: nativeRunId => persist({ nativeRunId }) })
+      const connection = { auth: this.auth, owner, operationId: row.id, attachments: this.attachments,
+        recordIntent: (nativeLongformDraftIntent: NonNullable<McpReceipt['nativeLongformDraftIntent']>) => persist({ nativeLongformDraftIntent }),
+        recordRun: (nativeRunId: number) => persist({ nativeRunId }) }
+      if (isLongformBookCommand(command)) {
+        if (!pending.longformBook) throw mcpUnavailable()
+        const { executeMcpLongformBook } = await import('./longform-book')
+        return executeMcpLongformBook({ ...connection, command, prepared: pending.longformBook })
+      }
+      if (!pending.longformDraft) throw mcpUnavailable()
+      const { executeMcpLongformDraft } = await import('./longform-draft')
+      return executeMcpLongformDraft({ ...connection, command, prepared: pending.longformDraft })
     }
     if (command.name === 'storyforge_work_cover_export') {
       const { readMcpWorkCover } = await import('./work-cover')

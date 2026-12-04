@@ -28,11 +28,11 @@ export type McpLongformDraftCommand = Extract<ParsedMcpTool, { name: 'storyforge
   | 'storyforge_longform_draft_read' | 'storyforge_longform_draft_control' | 'storyforge_longform_draft_adopt' }>
 export type McpLongformDraftIntent = { conversationId: number; authorizationHash: string }
 
-const PURPOSE = 'master-authoring'
+export const LONGFORM_AUTHOR_CONVERSATION_PURPOSE = 'master-authoring'
 const changed = () => new McpActionError('conflict', 'The draft, conversation or approved model changed. Review its current state again.')
 const defaults = { chapterCount: DEFAULT_LONGFORM_DRAFT_CHAPTERS, wordsPerChapter: DEFAULT_LONGFORM_DRAFT_CHAPTER_WORDS }
 
-async function checkGroup(owner: Owner, worldGroupId: number | null) {
+export async function checkMcpLongformGroup(owner: Owner, worldGroupId: number | null) {
   if (owner.project.workspacePurpose !== 'independent-work' || owner.work.kind !== 'novel' || owner.work.novelProfile !== 'long'
     || Boolean(owner.project.enableMultiWorld) !== (worldGroupId != null)) throw mcpUnavailable()
   if (worldGroupId != null) {
@@ -43,8 +43,8 @@ async function checkGroup(owner: Owner, worldGroupId: number | null) {
 
 export async function listMcpLongformDrafts(owner: Owner, input: McpToolArguments['storyforge_longform_draft_list']) {
   const worldGroupId = input.worldGroupId ?? null
-  await checkGroup(owner, worldGroupId)
-  const conversation = await readActiveAgentConversationV1(owner.scope, PURPOSE, worldGroupId)
+  await checkMcpLongformGroup(owner, worldGroupId)
+  const conversation = await readActiveAgentConversationV1(owner.scope, LONGFORM_AUTHOR_CONVERSATION_PURPOSE, worldGroupId)
   const runs = conversation?.id ? await listLongformDraftsV1({ scope: owner.scope, conversationId: conversation.id, worldGroupId }) : []
   const matching = runs.filter(row => input.beforeRunId === undefined || row.id < input.beforeRunId)
   const drafts = matching.slice(0, 20)
@@ -56,7 +56,7 @@ async function targetForRun(owner: Owner, runId: number) {
   const run = await db.agentRuns.get(runId)
   if (run?.projectId !== owner.scope.projectId || run.workId !== owner.scope.workId || run.conversationId == null) throw mcpUnavailable()
   const target = { scope: owner.scope, worldGroupId: run.worldGroupId ?? null, conversationId: run.conversationId }
-  await checkGroup(owner, target.worldGroupId)
+  await checkMcpLongformGroup(owner, target.worldGroupId)
   const snapshot = await readAgentRunV1(owner.scope, runId)
   if (!isLongformDraft(snapshot, target)) throw mcpUnavailable()
   return { target, snapshot }
@@ -87,7 +87,9 @@ export async function getMcpLongformDraft(owner: Owner, runId: number) {
 }
 
 const modelReviews = () => Promise.all([describeLongformDraftModelV1('plan'), describeLongformDraftModelV1('chapter')])
-const publicModels = (models: readonly LongformDraftModelReviewV1[]) => models.map(({ stage, provider, model, destination }) => ({ stage, provider, model, destination }))
+type ReviewStage = Parameters<typeof describeLongformDraftModelV1>[0]
+export const publicLongformModels = <Stage extends ReviewStage>(models: readonly LongformDraftModelReviewV1<Stage>[]) =>
+  models.map(({ stage, provider, model, destination }) => ({ stage, provider, model, destination }))
 
 async function prepareStart(owner: Owner, input: Start) {
   const worldGroupId = input.worldGroupId ?? null
@@ -96,8 +98,8 @@ async function prepareStart(owner: Owner, input: Start) {
   if (chapterCount > MAX_DRAFT_CHAPTERS || !Number.isSafeInteger(chapterCount * wordsPerChapter)) {
     throw new McpActionError('invalid_input', 'Use the native chapter and word-count limits.')
   }
-  await checkGroup(owner, worldGroupId)
-  const conversation = await readActiveAgentConversationV1(owner.scope, PURPOSE, worldGroupId)
+  await checkMcpLongformGroup(owner, worldGroupId)
+  const conversation = await readActiveAgentConversationV1(owner.scope, LONGFORM_AUTHOR_CONVERSATION_PURPOSE, worldGroupId)
   const [dialogue, revision, workHash, models] = await Promise.all([
     readLongformDraftDialogueV1(owner.scope, conversation?.id), captureWorkspaceContentRevisionV1({ scope: owner.scope, worldGroupId }),
     hashCanonicalValue(owner.work), modelReviews(),
@@ -105,7 +107,7 @@ async function prepareStart(owner: Owner, input: Start) {
   const instruction = input.instruction?.trim() ?? ''
   if (!instruction && !dialogue.hasAuthorMessage) throw new McpActionError('invalid_input', 'Add an instruction or use an existing author conversation.')
   const review = { title: owner.work.title, conversationId: conversation?.id ?? null, worldGroupId, chapterCount, wordsPerChapter, instruction,
-    plannedCalls: chapterCount + 1, maxModelCalls: (chapterCount + 1) * MAX_DRAFT_ATTEMPTS, models: publicModels(models) }
+    plannedCalls: chapterCount + 1, maxModelCalls: (chapterCount + 1) * MAX_DRAFT_ATTEMPTS, models: publicLongformModels(models) }
   return { action: 'start' as const, review, workHash, contentRevision: revision.vectorHash, dialogueRevision: dialogue.revision, models }
 }
 
@@ -167,14 +169,16 @@ export async function prepareMcpLongformDraft(auth: McpAuthorization, owner: Own
   const { authorization, local } = await readLongformDraftStateV1(target, runId)
   if (!local || models.some(model => model.routeHash !== authorization.models[model.stage].routeHash ||
     model.templateHash !== authorization.models[model.stage].templateHash)) throw changed()
-  return { action: 'continue' as const, review: { ...review, models: publicModels(models) }, target, models }
+  return { action: 'continue' as const, review: { ...review, models: publicLongformModels(models) }, target, models }
 }
 
 export type McpLongformDraftPreparation = Awaited<ReturnType<typeof prepareMcpLongformDraft>>
 
-async function checkModelAuthority(auth: McpAuthorization, models: readonly LongformDraftModelReviewV1[], actual?: LongformDraftModelReviewV1) {
+export async function checkMcpLongformModelAuthority<Stage extends ReviewStage>(auth: McpAuthorization,
+  models: readonly LongformDraftModelReviewV1<Stage>[], actual?: LongformDraftModelReviewV1<Stage>) {
   await assertWorkspaceCommitAuthority(auth)
   const approved = actual ? models.filter(model => model.stage === actual.stage) : models
+  if (!approved.length) throw changed()
   for (const model of approved) {
     if ((actual && actual.fingerprint !== model.fingerprint) || (await describeLongformDraftModelV1(model.stage)).fingerprint !== model.fingerprint) throw changed()
   }
@@ -223,12 +227,12 @@ export async function executeMcpLongformDraft(input: {
 }): Promise<McpResult> {
   const { auth, owner, command, prepared, operationId } = input
   if (command.name === 'storyforge_longform_draft_start' && prepared.action === 'start') {
-    await checkModelAuthority(auth, prepared.models)
+    await checkMcpLongformModelAuthority(auth, prepared.models)
     const { worldGroupId, conversationId, instruction, chapterCount, wordsPerChapter } = prepared.review
-    const current = await readActiveAgentConversationV1(owner.scope, PURPOSE, worldGroupId)
+    const current = await readActiveAgentConversationV1(owner.scope, LONGFORM_AUTHOR_CONVERSATION_PURPOSE, worldGroupId)
     if (conversationId != null && conversationId !== current?.id) throw changed()
     if ((await readLongformDraftDialogueV1(owner.scope, current?.id)).revision !== prepared.dialogueRevision) throw changed()
-    const conversation = current ?? await getOrCreateAgentConversation({ ...owner.scope, scope: owner.scope, worldGroupId, purpose: PURPOSE,
+    const conversation = current ?? await getOrCreateAgentConversation({ ...owner.scope, scope: owner.scope, worldGroupId, purpose: LONGFORM_AUTHOR_CONVERSATION_PURPOSE,
       assertCommitAuthority: transaction => assertWorkspaceCommitAuthority(auth, transaction) })
     const target = { scope: owner.scope, worldGroupId, conversationId: conversation.id! }
     const runId = await createLongformDraftV1(target, { instruction, chapterCount, wordsPerChapter, external: {
@@ -239,13 +243,13 @@ export async function executeMcpLongformDraft(input: {
     await input.recordRun(runId)
     const overview = await describeLongformDraftV1(target, runId)
     await continueLongformDraftV1(target, runId, { expectedLastSequence: overview.lastSequence, signal: auth.signal,
-      assertAuthority: () => assertWorkspaceCommitAuthority(auth), assertModelAuthority: model => checkModelAuthority(auth, prepared.models, model) })
+      assertAuthority: () => assertWorkspaceCommitAuthority(auth), assertModelAuthority: model => checkMcpLongformModelAuthority(auth, prepared.models, model) })
     return mcpLongformDraftRunResult(owner, runId)
   }
   if (command.name === 'storyforge_longform_draft_continue' && prepared.action === 'continue') {
-    await checkModelAuthority(auth, prepared.models)
+    await checkMcpLongformModelAuthority(auth, prepared.models)
     await continueLongformDraftV1(prepared.target, command.args.runId, { expectedLastSequence: command.args.expectedLastSequence, signal: auth.signal, operationId,
-      assertAuthority: transaction => assertWorkspaceCommitAuthority(auth, transaction), assertModelAuthority: model => checkModelAuthority(auth, prepared.models, model) })
+      assertAuthority: transaction => assertWorkspaceCommitAuthority(auth, transaction), assertModelAuthority: model => checkMcpLongformModelAuthority(auth, prepared.models, model) })
     return mcpLongformDraftRunResult(owner, command.args.runId)
   }
   if (command.name === 'storyforge_longform_draft_read' && prepared.action === 'read') {

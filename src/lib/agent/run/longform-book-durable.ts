@@ -1,5 +1,5 @@
-import Dexie from 'dexie'
-import { captureWorkspaceContentRevisionV1, type WorkspaceContentRevisionVectorV1 } from '../../authoring/content-revision'
+import Dexie, { type Transaction } from 'dexie'
+import { captureWorkspaceContentRevisionV1, contentRevisionTableSpecsV1, type WorkspaceContentRevisionVectorV1 } from '../../authoring/content-revision'
 import { flushPendingEditsV1 } from '../../authoring/pending-edit-coordinator'
 import { db } from '../../db/schema'
 import {
@@ -10,19 +10,19 @@ import type { WorkspaceScope } from '../../types'
 import type { AgentRunContractV1 } from '../../types/agent-run'
 import { plainTextToHtml } from '../../utils/html'
 import { scopeTransactionTables } from '../../workspace/scope'
-import { buildLongformPlanningDialogueV1, readAgentEvents } from '../conversations'
 import { createAgentSkillExecutionBindingV1 } from '../execution-binding'
 import { getAgentSkillV1 } from '../skill-registry'
-import { createAgentRunCheckpointInTransactionV1, createAgentRunCheckpointV1, readLatestVerifiedAgentRunCheckpointV1 } from './checkpoint'
+import { createAgentRunCheckpointInTransactionV1, createAgentRunCheckpointV1, readLatestVerifiedAgentRunCheckpointV1, verifyAgentRunCheckpointV1 } from './checkpoint'
 import { createAgentRunV1, readAgentRunChildV1, readAgentRunV1, readVerifiedAgentRunInTransactionV1, type AgentRunSnapshotV1 } from './event-store'
 import { hashCanonicalValue } from './hash'
 import { appendLongformDraftEventInTransactionV1 } from './longform-draft-adoption'
 import {
-  isImportedDraft, listLongformDraftsV1, pausedReason, readTargetWork, withLongformDraftLockV1, type LongformDraftTarget, type LongformDraftView,
+  assertLongformDraftFreshV1, isImportedDraft, listLongformDraftsV1, longformDraftOperationFingerprintV1, pausedReason,
+  readLongformDraftDialogueV1, readTargetWork, withLongformDraftLockV1, type LongformDraftTarget, type LongformDraftView,
 } from './longform-draft-durable'
 import {
   freezeLongformDraftModelV1, hasUnresolvedLongformDraftRequestV1, LONGFORM_BOOK_MODELS, MAX_DRAFT_ATTEMPTS, readLongformDraftStepV1,
-  type BookModelStage, type LongformDraftModelV1,
+  type BookModelStage, type LongformDraftModelReviewV1, type LongformDraftModelV1,
 } from './longform-draft-writing'
 import { createVerificationReceiptV1 } from './verification-receipt'
 
@@ -52,7 +52,27 @@ interface BookAuthorization {
   workHash: string
   revision: WorkspaceContentRevisionVectorV1
   models: Record<BookModelStage, LongformDraftModelV1>
+  operationFingerprint?: string
+  dialogueRevision?: string
 }
+
+export interface BookCommitAuthority {
+  operationId: string
+  expectedRevision: string
+  assertAuthority(transaction?: Transaction): Promise<void>
+}
+
+interface ExternalBookStart extends Omit<BookCommitAuthority, 'expectedRevision'> {
+  dialogueRevision: string
+  workHash: string
+  contentRevision: string
+  models: readonly LongformDraftModelReviewV1<BookModelStage>[]
+  recordIntent(authorizationHash: string): Promise<void>
+}
+
+export type BookOperationProof = { kind: 'continue' | 'end'; fingerprint: string }
+  | { kind: 'adopt'; fingerprint: string; candidateHash: string; postStateHash: string; savedWords: number;
+    volumes: { volumeId: number; chapters: { chapterId: number; outlineNodeId: number; detailedOutlineId: number }[] }[] }
 
 export type BookStep = NonNullable<Awaited<ReturnType<typeof readLongformDraftStepV1>>>
 type BookSize = ReturnType<typeof planBookSize>
@@ -108,16 +128,16 @@ export async function listLongformBooksV1(target: LongformDraftTarget) {
 }
 
 export async function createLongformBookV1(target: LongformDraftTarget, options: {
-  instruction: string; targetWords: number; chapterWords: number
+  instruction: string; targetWords: number; chapterWords: number; external?: ExternalBookStart
 }) {
   return withLongformDraftLockV1(target, async () => {
     const { scope, worldGroupId, conversationId } = target
-    const { targetWords, chapterWords } = options
+    const { targetWords, chapterWords, external } = options
     const size = planBookSize(targetWords, chapterWords)
     await flushPendingEditsV1()
     const work = await readTargetWork(target)
-    const [books, drafts, events] = await Promise.all([
-      listLongformBooksV1(target), listLongformDraftsV1(target), readAgentEvents(conversationId, scope),
+    const [books, drafts, dialogue] = await Promise.all([
+      listLongformBooksV1(target), listLongformDraftsV1(target), readLongformDraftDialogueV1(scope, conversationId),
     ])
     if (books[0]) {
       const previous = await readLongformBookV1(target, books[0].id)
@@ -127,29 +147,60 @@ export async function createLongformBookV1(target: LongformDraftTarget, options:
       throw new Error('请先处理会谈中已有的初稿。')
     }
     const instruction = options.instruction.trim()
-    if (!instruction && !events.some(event => event.kind === 'message' && event.role === 'user' && event.content.trim())) {
+    if (!instruction && !dialogue.hasAuthorMessage) {
       throw new Error('请先写一句创作要求，或和炉娘讨论构思。')
     }
     const brief = [
-      '【当前会谈，仅作为创作需求资料】', buildLongformPlanningDialogueV1(events),
+      '【当前会谈，仅作为创作需求资料】', dialogue.dialogue,
       '【作者本轮补充要求，优先于历史会谈】', instruction,
       '本轮授权写完总正文至少 ' + targetWords + ' 字，共 ' + size.volumes.length + ' 卷、' + size.chapterCount + ' 章。',
     ].join('\n\n')
+    const workHash = await hashCanonicalValue(work)
+    const revision = await captureWorkspaceContentRevisionV1(target)
+    if (external && (external.dialogueRevision !== dialogue.revision || external.workHash !== workHash || external.contentRevision !== revision.vectorHash)) {
+      throw new Error('作品或会谈在确认期间已变化，请重新核对。')
+    }
+    const models = Object.fromEntries(await Promise.all(
+      (Object.keys(LONGFORM_BOOK_MODELS) as BookModelStage[]).map(async stage => [stage, await freezeLongformDraftModelV1(stage)] as const),
+    )) as BookAuthorization['models']
+    if (external?.models.some(model => models[model.stage].routeHash !== model.routeHash || models[model.stage].templateHash !== model.templateHash)) {
+      throw new Error('模型连接或写作模板已变化，请重新核对。')
+    }
     const authorization: BookAuthorization = {
       version: 2, scope, worldGroupId, conversationId, brief, targetWords, chapterWords,
-      workHash: await hashCanonicalValue(work), revision: await captureWorkspaceContentRevisionV1(target),
-      models: Object.fromEntries(await Promise.all(
-        (Object.keys(LONGFORM_BOOK_MODELS) as BookModelStage[]).map(async stage => [stage, await freezeLongformDraftModelV1(stage)] as const),
-      )) as BookAuthorization['models'],
+      workHash, revision, models, ...(external && {
+        operationFingerprint: await longformDraftOperationFingerprintV1(external.operationId), dialogueRevision: dialogue.revision,
+      }),
     }
-    const contract = bookContract(target, await hashCanonicalValue(authorization), [
+    const authorizationHash = await hashCanonicalValue(authorization)
+    const contract = bookContract(target, authorizationHash, [
       { id: BOOK_FOUNDATION_STEP, stage: 'foundation' }, { id: BOOK_VOLUMES_STEP, stage: 'volumes' },
     ])
-    const snapshot = await createAgentRunV1({ scope, worldGroupId, conversationId, contract })
-    await createAgentRunCheckpointV1({ scope, runId: snapshot.run.id, expectedLastSequence: snapshot.projection.lastSequence,
-      resumePayload: { portable: false, authorization } })
+    if (external) {
+      await external.assertAuthority()
+      await external.recordIntent(authorizationHash)
+    }
+    const snapshot = await createAgentRunV1({ scope, worldGroupId, conversationId, contract, initialize: {
+      tables: [db.agentRunCheckpoints, ...(external ? [db.agentEvents, ...contentRevisionTableSpecsV1().map(spec => spec.table)] : [])],
+      async record(initial, transaction) {
+        if (external) {
+          await external.assertAuthority(transaction)
+          await assertBookFreshV1(target, authorization)
+        }
+        const saved = await createAgentRunCheckpointInTransactionV1({ snapshot: initial, resumePayload: { portable: false, authorization } })
+        await external?.assertAuthority(transaction)
+        return saved.snapshot
+      },
+    } })
     return snapshot.run.id
   })
+}
+
+export async function assertBookFreshV1(target: LongformDraftTarget, authorization: BookAuthorization) {
+  await assertLongformDraftFreshV1(target, authorization)
+  if (authorization.dialogueRevision && (await readLongformDraftDialogueV1(target.scope, target.conversationId)).revision !== authorization.dialogueRevision) {
+    throw new Error('创作会谈已变化，请重新核对。')
+  }
 }
 
 export async function readBookRootV1(target: LongformDraftTarget, runId: number) {
@@ -162,6 +213,7 @@ export async function readBookRootV1(target: LongformDraftTarget, runId: number)
     return { root, setup: null }
   }
   const { authorization } = saved.resumePayload as { authorization?: BookAuthorization }
+  if (!authorization && root.projection.state === 'cancelled' && !Object.keys(root.projection.steps).length) return { root, setup: null }
   if (!authorization || authorization.version !== 2 || typeof authorization.brief !== 'string'
     || await hashCanonicalValue(authorization) !== root.contract.runtimeBindingHash) throw new Error('全书写作授权无效。')
   const size = planBookSize(authorization.targetWords, authorization.chapterWords)
@@ -189,6 +241,7 @@ export async function readBookVolumeRunV1(target: LongformDraftTarget, root: Age
 
 export async function createBookVolumeRunV1(
   target: LongformDraftTarget, root: AgentRunSnapshotV1, design: BookDesign, size: BookSize, index: number,
+  assertAuthority?: BookCommitAuthority['assertAuthority'],
 ) {
   const receiptHash = root.projection.terminalReceiptHash
   if (!receiptHash || !design.volumesStep || !root.contract.runtimeBindingHash) throw new Error('全书规划尚未验证。')
@@ -200,17 +253,25 @@ export async function createBookVolumeRunV1(
   }
   const bindingHash = await hashCanonicalValue({ authorizationHash: root.contract.runtimeBindingHash, index, planHash: design.volumesStep.hash })
   const contract = bookContract(target, bindingHash, steps, lineage, index === size.volumes.length - 1)
-  const snapshot = await createAgentRunV1({ scope: target.scope, worldGroupId: target.worldGroupId, conversationId: target.conversationId, contract })
-  return ensureBookVolumeCheckpointV1(target, snapshot, root.run.id, index)
+  return createAgentRunV1({ scope: target.scope, worldGroupId: target.worldGroupId, conversationId: target.conversationId, contract, initialize: {
+    tables: [db.agentRunCheckpoints],
+    async record(initial, transaction) {
+      await assertAuthority?.(transaction)
+      const saved = await createAgentRunCheckpointInTransactionV1({ snapshot: initial, resumePayload: { portable: false, rootRunId: root.run.id, index } })
+      await assertAuthority?.(transaction)
+      return saved.snapshot
+    },
+  } })
 }
 
 // Repair the local start if the tab closed between creating a volume Run and its first checkpoint.
-export async function ensureBookVolumeCheckpointV1(target: LongformDraftTarget, snapshot: AgentRunSnapshotV1, rootRunId: number, index: number) {
+export async function ensureBookVolumeCheckpointV1(target: LongformDraftTarget, snapshot: AgentRunSnapshotV1, rootRunId: number, index: number,
+  assertAuthority?: BookCommitAuthority['assertAuthority']) {
   if (snapshot.projection.lastCheckpointHash) return snapshot
   if (snapshot.projection.state !== 'planned') throw new Error('分卷写作缺少授权检查点。')
   return (await createAgentRunCheckpointV1({
     scope: target.scope, runId: snapshot.run.id, expectedLastSequence: snapshot.projection.lastSequence,
-    resumePayload: { portable: false, rootRunId, index },
+    resumePayload: { portable: false, rootRunId, index }, assertCommitAuthority: assertAuthority,
   })).snapshot
 }
 
@@ -302,11 +363,19 @@ export interface LongformBookView extends LongformDraftView {
   outlines?: BookVolume['outline'][]
 }
 
-export async function readLongformBookV1(target: LongformDraftTarget, runId: number): Promise<LongformBookView> {
-  const { root, setup } = await readBookRootV1(target, runId)
-  if (!setup) return {
-    runId, title: '炉娘全书初稿', chapterCount: 0, chapters: [], targetWords: 0, savedWords: 0, completedChapters: 0, volumeCount: 0,
-    state: root.projection.state === 'cancelled' ? 'ended' : 'unresolved', notice: '启动未完成，可结束任务后重新开始。',
+export function bookRevisionV1(root: AgentRunSnapshotV1, current: AgentRunSnapshotV1) {
+  return hashCanonicalValue({ rootRunId: root.run.id, rootSequence: root.projection.lastSequence, sectionRunId: current.run.id,
+    sectionSequence: current.projection.lastSequence, generation: current.projection.generation })
+}
+
+export async function inspectLongformBookV1(target: LongformDraftTarget, runId: number, saved?: BookRoot) {
+  const { root, setup } = saved ?? await readBookRootV1(target, runId)
+  if (!setup) {
+    const view: LongformBookView = {
+      runId, title: '炉娘全书初稿', chapterCount: 0, chapters: [], targetWords: 0, savedWords: 0, completedChapters: 0, volumeCount: 0,
+      state: root.projection.state === 'cancelled' ? 'ended' : 'unresolved', notice: '启动未完成，可结束任务后重新开始。',
+    }
+    return { root, setup, view, sections: [root], current: root, revision: await bookRevisionV1(root, root) }
   }
   const { design, volumes } = await readBookContentV1(target, root, setup)
   const last = volumes[volumes.length - 1]?.snapshot
@@ -323,7 +392,7 @@ export async function readLongformBookV1(target: LongformDraftTarget, runId: num
     : status === 'paused' || status === 'recovering' ? 'paused' : 'in-progress'
   const written = volumes.flatMap(({ content }) => content.written)
   const partial = volumes[volumes.length - 1]?.content.partial
-  return {
+  const view: LongformBookView = {
     runId, title: design.foundation?.title || '炉娘全书初稿', chapterCount: setup.size.chapterCount, state,
     targetWords: setup.authorization.targetWords, volumeCount: setup.size.volumes.length,
     completedChapters: written.length, savedWords: written.reduce((sum, chapter) => sum + chapter.words, 0),
@@ -332,6 +401,28 @@ export async function readLongformBookV1(target: LongformDraftTarget, runId: num
     ...(state === 'review' ? { candidateHash: current.projection.steps[BOOK_REVIEW_STEP]?.candidateHash } : {}),
     ...(state === 'paused' || state === 'unresolved' ? { notice: paused?.reason ?? '浏览器关闭前的模型请求结果未知，已保存的部分仍可查看。' } : {}),
   }
+  return { root, setup, view, sections: [root, ...volumes.map(volume => volume.snapshot)], current, revision: await bookRevisionV1(root, current) }
+}
+
+export type BookInspection = Awaited<ReturnType<typeof inspectLongformBookV1>>
+
+export async function readLongformBookV1(target: LongformDraftTarget, runId: number): Promise<LongformBookView> {
+  return (await inspectLongformBookV1(target, runId)).view
+}
+
+export async function readBookOperationProofV1(target: LongformDraftTarget, book: BookInspection, operationId: string) {
+  if (book.view.state === 'history') return undefined
+  const fingerprint = await longformDraftOperationFingerprintV1(operationId)
+  const ids = book.sections.map(section => section.run.id)
+  const rows = await db.agentRunCheckpoints.where('runId').anyOf(ids).and(row => row.resumePayloadJson?.includes(fingerprint) === true).toArray()
+  for (const row of rows) {
+    const { bookOperation, receipt } = JSON.parse(row.resumePayloadJson!) as { bookOperation?: BookOperationProof; receipt?: { receiptHash: string } }
+    if (bookOperation?.fingerprint !== fingerprint || !await verifyAgentRunCheckpointV1(target.scope, row.id!)) continue
+    if (bookOperation.kind === 'adopt' && (!receipt || book.current.projection.terminalReceiptHash !== receipt.receiptHash)) continue
+    if (bookOperation.kind === 'end' && book.view.state !== 'ended') continue
+    return { bookOperation, receiptHash: receipt?.receiptHash }
+  }
+  return undefined
 }
 
 export async function acceptBookReceiptInTransactionV1(
@@ -362,30 +453,41 @@ export async function acceptBookReceiptInTransactionV1(
 
 export async function verifyBookSectionV1(
   target: LongformDraftTarget, snapshot: AgentRunSnapshotV1, candidates: BookStep[], resumePayload: Record<string, unknown>,
+  assertAuthority?: BookCommitAuthority['assertAuthority'],
 ) {
   const postStateHash = await hashCanonicalValue(candidates.map(step => step.hash))
-  return db.transaction('rw', scopeTransactionTables(db.agentRuns, db.agentRunEvents, db.agentRunCheckpoints), async () => {
+  return db.transaction('rw', scopeTransactionTables(db.agentRuns, db.agentRunEvents, db.agentRunCheckpoints), async transaction => {
+    await assertAuthority?.(transaction)
     const current = await readVerifiedAgentRunInTransactionV1(target.scope, snapshot.run.id)
     if (snapshot.projection.lastSequence !== current.projection.lastSequence) throw new Error('本卷写作状态已变化。')
-    return acceptBookReceiptInTransactionV1(target, current, candidates, postStateHash, resumePayload)
+    const result = await acceptBookReceiptInTransactionV1(target, current, candidates, postStateHash, resumePayload)
+    await assertAuthority?.(transaction)
+    return result
   })
 }
 
-export async function endLongformBookV1(target: LongformDraftTarget, runId: number) {
+export async function endLongformBookV1(target: LongformDraftTarget, runId: number, authority?: BookCommitAuthority) {
   return withLongformDraftLockV1(target, async () => {
     const { root, setup } = await readBookRootV1(target, runId)
+    if (authority && (await inspectLongformBookV1(target, runId, { root, setup })).revision !== authority.expectedRevision) {
+      throw new Error('全书初稿状态已改变，请刷新。')
+    }
+    await authority?.assertAuthority()
     if (setup && !setup.local || isImportedDraft(root)) throw new Error('该历史初稿没有本机执行授权。')
     let snapshot = root
     if (root.projection.state === 'completed' && setup) {
       const { design, volumes } = await readBookContentV1(target, root, setup)
       snapshot = volumes[volumes.length - 1]?.snapshot ?? root
       if (snapshot.projection.state === 'completed' && volumes.length < setup.size.volumes.length) {
-        snapshot = await createBookVolumeRunV1(target, root, design, setup.size, volumes.length)
+        snapshot = await createBookVolumeRunV1(target, root, design, setup.size, volumes.length, authority?.assertAuthority)
       }
     }
     if (terminal.includes(snapshot.projection.state)) return
     const currentId = snapshot.run.id
-    return db.transaction('rw', scopeTransactionTables(db.agentRuns, db.agentRunEvents), async () => {
+    const saved = authority ? await readLatestVerifiedAgentRunCheckpointV1(target.scope, currentId) : undefined
+    const fingerprint = authority && await longformDraftOperationFingerprintV1(authority.operationId)
+    return db.transaction('rw', scopeTransactionTables(db.agentRuns, db.agentRunEvents, db.agentRunCheckpoints), async transaction => {
+      await authority?.assertAuthority(transaction)
       let current = await readVerifiedAgentRunInTransactionV1(target.scope, currentId)
       if (current.projection.lastSequence !== snapshot.projection.lastSequence) throw new Error('初稿任务状态已变化，请刷新。')
       const review = current.projection.steps[BOOK_REVIEW_STEP]
@@ -393,7 +495,14 @@ export async function endLongformBookV1(target: LongformDraftTarget, runId: numb
         current = await appendLongformDraftEventInTransactionV1(target, current, 'confirmation.recorded',
           { stepId: BOOK_REVIEW_STEP, candidateHash: review.candidateHash, decision: 'reject' })
       }
+      if (fingerprint) {
+        const previous = saved?.resumePayload as Record<string, unknown> | undefined
+        current = (await createAgentRunCheckpointInTransactionV1({ snapshot: current, resumePayload: {
+          ...previous, portable: false, bookOperation: { kind: 'end', fingerprint } satisfies BookOperationProof,
+        } })).snapshot
+      }
       await appendLongformDraftEventInTransactionV1(target, current, 'run.cancelled', { reason: '作者结束炉娘全书写作任务' })
+      await authority?.assertAuthority(transaction)
     })
   })
 }

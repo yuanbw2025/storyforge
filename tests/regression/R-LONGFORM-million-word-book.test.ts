@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { getOrCreateAgentConversation } from '../../src/lib/agent/conversations'
 import * as transport from '../../src/lib/agent/formal-ai-entry'
 import { adoptLongformBookV1 } from '../../src/lib/agent/run/longform-book-adoption'
-import { createLongformBookV1, endLongformBookV1, listLongformBooksV1, readLongformBookV1 } from '../../src/lib/agent/run/longform-book-durable'
+import { createLongformBookV1, endLongformBookV1, inspectLongformBookV1, listLongformBooksV1, readBookOperationProofV1, readLongformBookV1 } from '../../src/lib/agent/run/longform-book-durable'
 import { continueLongformBookV1 } from '../../src/lib/agent/run/longform-book-runner'
 import { db } from '../../src/lib/db/schema'
 import { exportProjectJSON, importProjectJSON } from '../../src/lib/export/json-export'
@@ -57,6 +57,30 @@ describe('炉娘全书一键写作', () => {
     expect(size.volumes.flat().map(chapter => chapter.number)).toEqual(Array.from({ length: 334 }, (_, index) => index + 1))
     expect(size.volumes.flat().reduce((total, chapter) => total + chapter.minWords, 0)).toBe(1_000_000)
     expect(size.volumes.every(volume => volume.length >= 15 && volume.length <= 16)).toBe(true)
+  })
+
+  it('全书采纳事务中的外部授权失效会一并回滚写入和凭据', async () => {
+    const target = await bookTarget()
+    model([...twoChapters])
+    const runId = await createLongformBookV1(target, shortBook)
+    await continueLongformBookV1(target, runId)
+    const ready = await inspectLongformBookV1(target, runId)
+    const operationId = 'revoked-external-book-adoption'
+    let checks = 0
+    await expect(adoptLongformBookV1(target, runId, ready.view.candidateHash!, { operationId, expectedRevision: ready.revision,
+      async assertAuthority() {
+        checks++
+        if (checks === 2) throw new Error('author revoked the connection')
+      },
+    })).rejects.toThrow('author revoked the connection')
+    const after = await inspectLongformBookV1(target, runId)
+    expect(after.view.state).toBe('review')
+    expect(after.revision).toBe(ready.revision)
+    expect(await readBookOperationProofV1(target, after, operationId)).toBeUndefined()
+    expect(await db.chapters.count()).toBe(0)
+    expect(await db.outlineNodes.count()).toBe(0)
+    expect(await db.detailedOutlines.count()).toBe(0)
+    expect(await db.characters.count()).toBe(0)
   })
 
   it('一句话自动写出设定、卷章场景、正文和有引文的记忆，整书一次采纳', async () => {
