@@ -92,6 +92,12 @@ function manualChunkFor(moduleId: string): string | undefined {
   // store/adoption/runtime imports. Preserve synchronous codec calls and the
   // existing explicit WASM initialization instead of loading inside a DB write.
   if (/\/src\/lib\/(?:narrative-domain\/(?:json|sha256|codec)|context-gateway\/resource-uid|types\/(?:narrative-domain|narrative-ir))\.ts$/.test(id)) return 'narrative-json-codec'
+  if (/\/src\/i18n\/(?:catalog-source-contract|content-signature|catalog-sha256\.browser)\.mjs$/.test(id)) return 'narrative-json-codec'
+  // The new source-table reader is a passive leaf. Keep its loader/manifest
+  // outside the large AI context cycle, while its message data remains lazy.
+  if (/\/src\/i18n\/project-copy(?:-host|-player-host)?\.ts$/.test(id)
+    || id.endsWith('/src/i18n/project-copy-core.mjs')
+    || /\/src\/i18n\/project-copy(?:-player)?\/catalog\.json$/.test(id)) return 'i18n-project-copy'
   // Immutable world input codebooks are leaves with type-only imports. Cache
   // History authority parsers are also type-only leaves. Cache all of them
   // separately from the store/adoption context closure, keeping every
