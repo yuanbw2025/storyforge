@@ -1933,15 +1933,27 @@ export async function recordTextOpenWorldCreatorCalibrationV1(input: {
   return publicReceipt(verified)!
 }
 
+type CreatorRouteWitness = Pick<TextOpenWorldCreatorGrayboxSessionEvidenceV1, 'eventStreamHash' | 'currentStateHash'> & { sessionId: number }
+
+function assertCreatorRouteWitnesses(candidates: TextOpenWorldCreatorGrayboxCandidateV1[], expected: CreatorRouteWitness[] | undefined) {
+  if (!expected) return
+  const bySession = new Map(expected.map(item => [item.sessionId, item]))
+  if (bySession.size !== candidates.length || expected.length !== candidates.length || candidates.some(({ sessionId, witness }) => {
+    const reviewed = bySession.get(sessionId)
+    return reviewed?.eventStreamHash !== witness.eventStreamHash || reviewed?.currentStateHash !== witness.currentStateHash
+  })) fail('已复核的试玩路线事件或存档状态已变化')
+}
+
 export async function recordTextOpenWorldCreatorGrayboxV1(input: {
   scope: WorkspaceScope
   productionId: number
   buildId: number
   sessionIds: number[]
+  expectedRouteWitnesses?: CreatorRouteWitness[]
   environment: TextOpenWorldCreatorGrayboxEnvironmentV1
   humanChecks: TextOpenWorldCreatorGrayboxHumanChecksV1
   authorNote: string
-}): Promise<TextOpenWorldCreatorQualityReceiptV1<TextOpenWorldCreatorGrayboxEvidenceV1>> {
+}, commit?: ProductQualityGateCommitAuthorityV1): Promise<TextOpenWorldCreatorQualityReceiptV1<TextOpenWorldCreatorGrayboxEvidenceV1>> {
   input = structuredClone(input)
   const authority = await loadBuildAuthority({ scope: input.scope, productionId: input.productionId, expectedBuildId: input.buildId })
   assertTextOpenWorldProductionNewWorkV1(authority.production, authority.briefRow, '新增制作质量验收')
@@ -1953,6 +1965,7 @@ export async function recordTextOpenWorldCreatorGrayboxV1(input: {
   const witnesses = await Promise.all(sessionRows.map(row => createSessionWitness({
     authority, session: row as ProductRuntimeSession & { id: number },
   })))
+  assertCreatorRouteWitnesses(witnesses.map(row => row.candidate), input.expectedRouteWitnesses)
   const combinedCoverageKeys = [...new Set(witnesses.flatMap(row => row.candidate.coverageKeys))].sort()
   const missing = TEXT_OPEN_WORLD_CREATOR_GRAYBOX_COVERAGE_KEYS_V1.filter(key => !combinedCoverageKeys.includes(key))
   if (missing.length) fail(`灰盒试玩未覆盖首版标准路径:${missing.join(',')}`)
@@ -1978,13 +1991,14 @@ export async function recordTextOpenWorldCreatorGrayboxV1(input: {
     evidenceRefs: evidence.sessions.flatMap(session => [session.currentStateHash, session.eventStreamHash, ...session.checkpointStateHashes]),
     createdAt: confirmedAt,
   })
-  const pending = pendingReceiptRow(authority, receipt)
+  const pending = pendingReceiptRow(authority, receipt, commit)
   const stored = await db.transaction('rw', scopeTransactionTables(
     db.productProductions, db.productProductionBriefs, db.productBuilds, db.productBuildArtifacts,
     db.productRuntimeSessions, db.productRuntimeEvents, db.productRuntimeCheckpoints,
     db.productQualityGateReceipts,
   ), async () => {
     await assertAuthorityRowsUnchangedInTransaction(authority)
+    await commit?.assertMayCommit()
     for (const [index, witness] of witnesses.entries()) {
       const session = await db.productRuntimeSessions.get(sessionIds[index]!)
       const events = await db.productRuntimeEvents.where('sessionId').equals(sessionIds[index]!).toArray()
@@ -1997,6 +2011,7 @@ export async function recordTextOpenWorldCreatorGrayboxV1(input: {
       .where('[buildId+gateId+receiptHash]').equals([authority.build.id, receipt.gateId, receipt.receiptHash]).first()
     if (existing?.id != null) return existing as ProductQualityGateReceiptRecordV1 & { id: number }
     const id = await db.productQualityGateReceipts.add(pending) as number
+    await commit?.assertMayCommit()
     return { ...pending, id }
   })
   return publicReceipt(await verifyGenericReceiptRow({
@@ -2011,6 +2026,7 @@ export async function recordTextOpenWorldCreatorFullPlaytestV1(input: {
   productionId: number
   buildId: number
   routes: Array<{ sessionId: number; reportedActiveMinutes: number }>
+  expectedRouteWitnesses?: CreatorRouteWitness[]
   environment: TextOpenWorldCreatorGrayboxEnvironmentV1
   humanChecks: TextOpenWorldCreatorFullPlaytestHumanChecksV1
   assessments: TextOpenWorldCreatorFullPlaytestAssessmentV1[]
@@ -2020,7 +2036,7 @@ export async function recordTextOpenWorldCreatorFullPlaytestV1(input: {
     note: string
   }
   authorNote: string
-}): Promise<TextOpenWorldCreatorQualityReceiptV1<TextOpenWorldCreatorFullPlaytestEvidenceV1>> {
+}, commit?: ProductQualityGateCommitAuthorityV1): Promise<TextOpenWorldCreatorQualityReceiptV1<TextOpenWorldCreatorFullPlaytestEvidenceV1>> {
   input = structuredClone(input)
   const authority = await loadBuildAuthority({
     scope: input.scope, productionId: input.productionId, expectedBuildId: input.buildId,
@@ -2034,6 +2050,7 @@ export async function recordTextOpenWorldCreatorFullPlaytestV1(input: {
   const witnesses = await Promise.all(sessionRows.map(row => createSessionWitness({
     authority, session: row as ProductRuntimeSession & { id: number },
   })))
+  assertCreatorRouteWitnesses(witnesses.map(row => row.candidate), input.expectedRouteWitnesses)
   if (witnesses.some(row => !row.candidate.completed || !row.candidate.endingKey)) {
     fail('完整试玩的每条路线都必须真正完成主线')
   }
@@ -2094,13 +2111,14 @@ export async function recordTextOpenWorldCreatorFullPlaytestV1(input: {
     ],
     createdAt: confirmedAt,
   })
-  const pending = pendingReceiptRow(authority, receipt)
+  const pending = pendingReceiptRow(authority, receipt, commit)
   const stored = await db.transaction('rw', scopeTransactionTables(
     db.productProductions, db.productProductionBriefs, db.productBuilds, db.productBuildArtifacts,
     db.productRuntimeSessions, db.productRuntimeEvents, db.productRuntimeCheckpoints,
     db.agentRuns, db.agentRunEvents, db.productQualityGateReceipts,
   ), async () => {
     await assertAuthorityRowsUnchangedInTransaction(authority)
+    await commit?.assertMayCommit()
     const currentQualityReceiptRows = await db.productQualityGateReceipts
       .where('buildId').equals(authority.build.id).toArray()
     if (canonicalRows(currentQualityReceiptRows) !== qualityReceiptRowsJson) {
@@ -2126,6 +2144,7 @@ export async function recordTextOpenWorldCreatorFullPlaytestV1(input: {
       .where('[buildId+gateId+receiptHash]').equals([authority.build.id, receipt.gateId, receipt.receiptHash]).first()
     if (existing?.id != null) return existing as ProductQualityGateReceiptRecordV1 & { id: number }
     const id = await db.productQualityGateReceipts.add(pending) as number
+    await commit?.assertMayCommit()
     return { ...pending, id }
   })
   return publicReceipt(await verifyGenericReceiptRow({

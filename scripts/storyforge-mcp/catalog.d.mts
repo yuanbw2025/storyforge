@@ -18,7 +18,7 @@ import type { KnowledgeAction, KnowledgeEventStatus } from '../../src/lib/types/
 import type { StateField } from '../../src/lib/types/state-card'
 import type { EmotionBeat } from '../../src/lib/types/emotion-beat'
 import type { SceneVerificationInput } from '../../src/lib/scene-verification'
-import type { TextOpenWorldCreatorIssueCategoryV1, TextOpenWorldCreatorSemanticWaiverV1 } from '../../src/lib/open-world/creator-quality-contract'
+import type { TextOpenWorldCreatorFullPlaytestAssessmentV1, TextOpenWorldCreatorIssueCategoryV1, TextOpenWorldCreatorSemanticWaiverV1 } from '../../src/lib/open-world/creator-quality-contract'
 
 export type McpGrantScope = 'library' | 'project-create' | 'project-import' | 'workspace-read' | 'workspace-author' | 'device-appearance'
 export const MCP_GRANT_SCOPES: readonly McpGrantScope[]
@@ -593,6 +593,10 @@ export interface McpToolArguments {
     change: { kind: 'report-issue'; severity: 'advisory' | 'blocking'; category: TextOpenWorldCreatorIssueCategoryV1;
       summary: string; preconditions: string[]; reproductionSteps: string[]; expected: string; actual: string;
       affectedStableKeys: string[]; sessionId?: number } | { kind: 'waive-advisory'; issueReceiptHash: string; reason: string }
+      | { kind: 'graybox'; sessionIds: number[]; authorNote: string }
+      | { kind: 'full-playtest'; routes: Array<{ sessionId: number; reportedActiveMinutes: number }>; authorNote: string;
+        assessments: TextOpenWorldCreatorFullPlaytestAssessmentV1[]; costObservation: { source: 'provider-dashboard'; runtimeCostUsd: number; note: string }
+          | { source: 'not-available'; runtimeCostUsd: null; note: string } }
       | { kind: 'finalize'; semanticWaivers: TextOpenWorldCreatorSemanticWaiverV1[]; authorNote: string } }
   storyforge_open_world_creator_release_preview: { productionId: number; buildId: number }
   storyforge_open_world_creator_publish: RequestKey & { productionId: number; buildId: number; adoptionIntentHash: string;

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createLatestSnapshotReadQueue } from './latest-snapshot-read'
 import { AlertTriangle, CheckCircle2, Download, Play, RefreshCw, ShieldCheck } from 'lucide-react'
 import type { WorkspaceScope } from '../../lib/types'
+import { captureTextOpenWorldCreatorBrowserEnvironment } from '../../lib/open-world/creator-quality-environment'
 import {
   finalizeTextOpenWorldCreatorQualityV1,
   portableTextOpenWorldCreatorIssueJsonV1,
@@ -102,18 +103,6 @@ function compactHash(value: string): string {
 
 function lines(value: string): string[] {
   return [...new Set(value.split(/\r?\n/).map(line => line.trim()).filter(Boolean))]
-}
-
-function browserEnvironment() {
-  const clientHints = (navigator as Navigator & {
-    userAgentData?: { brands?: Array<{ brand: string }>; platform?: string }
-  }).userAgentData
-  return {
-    browserName: clientHints?.brands?.map(brand => brand.brand).join(', ') || 'browser',
-    browserVersion: navigator.userAgent,
-    platform: clientHints?.platform || navigator.platform || 'unknown',
-    viewport: { width: window.innerWidth, height: window.innerHeight },
-  }
 }
 
 export default function TextOpenWorldCreatorQualityStudio(props: {
@@ -287,7 +276,7 @@ export default function TextOpenWorldCreatorQualityStudio(props: {
   const confirmGraybox = () => run(async () => {
     await recordTextOpenWorldCreatorGrayboxV1({
       scope: props.scope, productionId: props.productionId, buildId: props.buildId,
-      sessionIds: selectedSessionIds, environment: browserEnvironment(),
+      sessionIds: selectedSessionIds, environment: captureTextOpenWorldCreatorBrowserEnvironment(),
       humanChecks: grayboxChecks as TextOpenWorldCreatorGrayboxHumanChecksV1,
       authorNote: grayboxNote,
     })
@@ -299,7 +288,7 @@ export default function TextOpenWorldCreatorQualityStudio(props: {
       routes: playtestSessionIds.map(sessionId => ({
         sessionId, reportedActiveMinutes: Number(playtestMinutes[sessionId]),
       })),
-      environment: browserEnvironment(),
+      environment: captureTextOpenWorldCreatorBrowserEnvironment(),
       humanChecks: playtestChecks as TextOpenWorldCreatorFullPlaytestHumanChecksV1,
       assessments: TEXT_OPEN_WORLD_CREATOR_FULL_PLAYTEST_CRITERIA_V1.map(criterionKey => ({
         criterionKey, rating: playtestAssessments[criterionKey].rating,

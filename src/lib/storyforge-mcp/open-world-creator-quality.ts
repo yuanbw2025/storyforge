@@ -2,15 +2,20 @@ import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.m
 import { db } from '../db/schema'
 import {
   finalizeTextOpenWorldCreatorQualityV1,
+  recordTextOpenWorldCreatorFullPlaytestV1,
+  recordTextOpenWorldCreatorGrayboxV1,
   recordTextOpenWorldCreatorIssueV1,
   waiveTextOpenWorldCreatorAdvisoryIssueV1,
 } from '../open-world/creator-quality'
 import {
   TEXT_OPEN_WORLD_CREATOR_ISSUE_GATE_PREFIX_V1,
   TEXT_OPEN_WORLD_CREATOR_ISSUE_WAIVER_GATE_PREFIX_V1,
+  TEXT_OPEN_WORLD_CREATOR_FULL_PLAYTEST_GATE_ID_V1,
+  TEXT_OPEN_WORLD_CREATOR_GRAYBOX_GATE_ID_V1,
   TEXT_OPEN_WORLD_CREATOR_RELEASE_QUALITY_GATE_ID_V1,
   type TextOpenWorldCreatorHumanQualityChecksV1,
 } from '../open-world/creator-quality-contract'
+import { captureTextOpenWorldCreatorBrowserEnvironment } from '../open-world/creator-quality-environment'
 import { canonicalProductProductionJsonV2 } from '../product-production/hash'
 import { verifyProductQualityGateReceiptRecordV1 } from '../product-production/quality-receipts'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
@@ -23,7 +28,8 @@ import { readMcpOpenWorldCreatorQuality } from './open-world-creator-release'
 type Owner = WorkspaceOwnershipResolution
 type Input = McpToolArguments['storyforge_open_world_creator_quality_change']
 
-export type McpCreatorQualityReview = Input['change'] & { reviewedIssue?: string; sessionTitle?: string }
+export type McpCreatorQualityReview = Input['change'] & { reviewedIssue?: string; sessionTitle?: string;
+  reviewedRoutes?: Array<{ sessionId: number; title: string; endingKey: string | null; eventCount: number }> }
 
 const changed = () => new McpActionError('conflict', 'Review the current Creator quality evidence before recording this decision.')
 
@@ -40,8 +46,16 @@ export async function checkMcpCreatorQualityChange(owner: Owner, input: Input, s
     if (!workspace.hardGatesPassed || reasons.size !== change.semanticWaivers.length || reasons.size !== workspace.modelFindings.length
       || workspace.modelFindings.some(finding => !reasons.has(finding.findingKey))) throw changed()
   }
-  const review: McpCreatorQualityReview = { ...change, ...(session && { sessionTitle: session.title }), ...(issue && { reviewedIssue: issue.receipt.evidence.summary }) }
-  return { summary, review, expectedRuntimeWitness: session?.witness }
+  const routeIds = change.kind === 'graybox' ? change.sessionIds : change.kind === 'full-playtest' ? change.routes.map(route => route.sessionId) : undefined
+  const selected = routeIds ? workspace.grayboxCandidates.filter(candidate => routeIds.includes(candidate.sessionId)) : undefined
+  if (routeIds && selected?.length !== routeIds.length) throw changed()
+  const review: McpCreatorQualityReview = { ...change, ...(session && { sessionTitle: session.title }),
+    ...(issue && { reviewedIssue: issue.receipt.evidence.summary }), ...(selected && { reviewedRoutes:
+      selected.map(({ sessionId, title, endingKey, eventCount }) => ({ sessionId, title, endingKey, eventCount })),
+    }) }
+  const expectedRouteWitnesses = selected?.map(({ sessionId, witness }) => ({ sessionId,
+    eventStreamHash: witness.eventStreamHash, currentStateHash: witness.currentStateHash }))
+  return { summary, review, expectedRuntimeWitness: session?.witness, expectedRouteWitnesses }
 }
 
 async function receiptSnapshot(buildId: number) {
@@ -61,7 +75,8 @@ export async function recoverMcpCreatorQualityChange(owner: Owner, productionId:
   const row = receipts[0]!
   if (!await assertRecordInScope(owner.scope, 'productQualityGateReceipts', row, { owner: 'work' })
     || !(row.gateId.startsWith(TEXT_OPEN_WORLD_CREATOR_ISSUE_GATE_PREFIX_V1) || row.gateId.startsWith(TEXT_OPEN_WORLD_CREATOR_ISSUE_WAIVER_GATE_PREFIX_V1)
-      || row.gateId === TEXT_OPEN_WORLD_CREATOR_RELEASE_QUALITY_GATE_ID_V1)) return undefined
+      || [TEXT_OPEN_WORLD_CREATOR_RELEASE_QUALITY_GATE_ID_V1, TEXT_OPEN_WORLD_CREATOR_GRAYBOX_GATE_ID_V1,
+        TEXT_OPEN_WORLD_CREATOR_FULL_PLAYTEST_GATE_ID_V1].includes(row.gateId))) return undefined
   const receipt = await verifyProductQualityGateReceiptRecordV1(row)
   if (!receipt.inputHashes.includes(build.packageHash)) return undefined
   return summarizeReceipt({ productionId, buildId }, receipt)
@@ -72,7 +87,7 @@ export async function applyMcpCreatorQualityChange(owner: Owner, auth: McpAuthor
   if (!creatorQualityChecksComplete(change.kind, checks)) throw mcpUnavailable()
   await requireOwnedCreatorBuild(owner, input)
   const snapshot = await receiptSnapshot(input.buildId)
-  const { expectedRuntimeWitness } = await checkMcpCreatorQualityChange(owner, input, auth.signal)
+  const { expectedRuntimeWitness, expectedRouteWitnesses } = await checkMcpCreatorQualityChange(owner, input, auth.signal)
   let commitChecked = false
   const commit = {
     operationId,
@@ -91,6 +106,22 @@ export async function applyMcpCreatorQualityChange(owner: Owner, auth: McpAuthor
     case 'waive-advisory': {
       const receipt = await waiveTextOpenWorldCreatorAdvisoryIssueV1({ ...scope, issueReceiptHash: change.issueReceiptHash,
         reason: change.reason, confirmation: 'author-accepts-advisory-risk' }, commit)
+      return summarizeReceipt(scope, receipt)
+    }
+    case 'graybox': {
+      const receipt = await recordTextOpenWorldCreatorGrayboxV1({ ...scope, sessionIds: change.sessionIds, authorNote: change.authorNote,
+        expectedRouteWitnesses, environment: captureTextOpenWorldCreatorBrowserEnvironment(), humanChecks: {
+          refreshedAndRecovered: true, guidanceWasUnderstandable: true, narrativeExperienceReviewed: true,
+          mediaAndFallbacksReviewed: true, allObservedProblemsReported: true,
+        } }, commit)
+      return summarizeReceipt(scope, receipt)
+    }
+    case 'full-playtest': {
+      const receipt = await recordTextOpenWorldCreatorFullPlaytestV1({ ...scope, routes: change.routes, authorNote: change.authorNote,
+        expectedRouteWitnesses, environment: captureTextOpenWorldCreatorBrowserEnvironment(), assessments: change.assessments,
+        costObservation: change.costObservation, humanChecks: { personallyPlayedAllRoutes: true, noAutomationOrModelProxy: true,
+          freeInputActuallyTested: true, allObservedProblemsReported: true,
+        } }, commit)
       return summarizeReceipt(scope, receipt)
     }
     case 'finalize': {

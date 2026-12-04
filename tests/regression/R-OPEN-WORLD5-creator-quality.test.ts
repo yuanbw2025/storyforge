@@ -12,7 +12,6 @@ import {
   portableTextOpenWorldCreatorIssueJsonV1,
   readTextOpenWorldCreatorQualityWorkspaceV1,
   recordTextOpenWorldCreatorFullPlaytestV1,
-  recordTextOpenWorldCreatorGrayboxV1,
   recordTextOpenWorldCreatorIssueV1,
   recordTextOpenWorldCreatorCalibrationV1,
   requirePassedTextOpenWorldCreatorQualityGateV1,
@@ -785,30 +784,28 @@ describe('TOW-G5-09 · Creator质量、灰盒和问题回执', () => {
       createdAt: now,
     })
 
-    const receipt = await recordTextOpenWorldCreatorGrayboxV1({
-      scope: seeded.scope, productionId: seeded.productionId, buildId: seeded.buildId,
-      sessionIds: [sessionId],
-      environment: {
-        browserName: 'Vitest Chromium', browserVersion: '1', platform: 'test',
-        viewport: { width: 1280, height: 720 },
-      },
-      humanChecks: {
-        refreshedAndRecovered: true, guidanceWasUnderstandable: true,
-        narrativeExperienceReviewed: true, mediaAndFallbacksReviewed: true,
-        allObservedProblemsReported: true,
-      },
-      authorNote: '完成完整核心循环。',
+    const owner = await resolveWorkspaceOwnership(seeded.scope.projectId)
+    const signal = new AbortController().signal
+    const auth = { ...await prepareMcpGrant('workspace-author', seeded.scope.projectId), signal, expiresAt: Date.now() + 20_000 }
+    const pending = await readMcpOpenWorldCreatorQuality(owner, seeded, signal)
+    const result = await applyMcpCreatorQualityChange(owner, auth, { productionId: seeded.productionId, buildId: seeded.buildId,
+      requestKey: 'graybox-check', snapshotHash: pending.summary.snapshotHash,
+      change: { kind: 'graybox', sessionIds: [sessionId], authorNote: '完成完整核心循环。' },
+    }, 'storyforge-mcp-graybox', { refreshedAndRecovered: true, guidanceWasUnderstandable: true,
+      narrativeExperienceReviewed: true, mediaAndFallbacksReviewed: true, allObservedProblemsReported: true,
     })
+    expect(await recoverMcpCreatorQualityChange(owner, seeded.productionId, seeded.buildId, 'storyforge-mcp-graybox')).toEqual(result)
+    const workspace = await readTextOpenWorldCreatorQualityWorkspaceV1({
+      scope: seeded.scope, productionId: seeded.productionId, expectedBuildId: seeded.buildId,
+    })
+    const receipt = workspace.grayboxReceipt!
+    expect(result.receiptHash).toBe(receipt.receiptHash)
     expect(receipt.evidence.sessions).toHaveLength(1)
     expect(receipt.evidence.combinedCoverageKeys).toEqual(
       [...TEXT_OPEN_WORLD_CREATOR_GRAYBOX_COVERAGE_KEYS_V1].sort(),
     )
     expect(receipt.evidence.sessions[0]).not.toHaveProperty('sessionId')
     expect(receipt.evidence.sessions[0]?.eventStreamHash).toBe('465b64788fa7c7c771eb107d287a7e85e790b0a248a4a7d991aef1c3f6aa1147')
-    const workspace = await readTextOpenWorldCreatorQualityWorkspaceV1({
-      scope: seeded.scope, productionId: seeded.productionId, expectedBuildId: seeded.buildId,
-    })
-    expect(workspace.grayboxReceipt?.receiptHash).toBe(receipt.receiptHash)
     expect(workspace.grayboxCandidates[0]?.sessionId).toBe(sessionId)
   })
 
@@ -839,37 +836,38 @@ describe('TOW-G5-09 · Creator质量、灰盒和问题回执', () => {
     await insertCalibrationReceipt(seeded)
     const firstSessionId = await insertCompletedPlaytestRoute(seeded, 'ending.harbor', 'harbor')
     const secondSessionId = await insertCompletedPlaytestRoute(seeded, 'ending.ridge', 'ridge')
-    const receipt = await recordTextOpenWorldCreatorFullPlaytestV1({
-      scope: seeded.scope, productionId: seeded.productionId, buildId: seeded.buildId,
+    const owner = await resolveWorkspaceOwnership(seeded.scope.projectId)
+    const signal = new AbortController().signal
+    const auth = { ...await prepareMcpGrant('workspace-author', seeded.scope.projectId), signal, expiresAt: Date.now() + 20_000 }
+    const pending = await readMcpOpenWorldCreatorQuality(owner, seeded, signal)
+    const result = await applyMcpCreatorQualityChange(owner, auth, { productionId: seeded.productionId, buildId: seeded.buildId,
+      requestKey: 'full-playtest-check', snapshotHash: pending.summary.snapshotHash,
+      change: { kind: 'full-playtest',
       routes: [
         { sessionId: firstSessionId, reportedActiveMinutes: 95 },
         { sessionId: secondSessionId, reportedActiveMinutes: 110 },
       ],
-      environment: {
-        browserName: 'Vitest Chromium', browserVersion: '1', platform: 'test',
-        viewport: { width: 1280, height: 720 },
-      },
-      humanChecks: {
-        personallyPlayedAllRoutes: true, noAutomationOrModelProxy: true,
-        freeInputActuallyTested: true, allObservedProblemsReported: true,
-      },
       assessments: fullPlaytestAssessments(4),
       costObservation: {
         source: 'provider-dashboard', runtimeCostUsd: 0.42,
         note: '服务商后台可看到本次调用费用，等待时间和费用均在可接受范围。',
       },
       authorNote: '两条路线由真人完成，选择和结局差异已核对。',
+      } }, 'storyforge-mcp-full-playtest', { personallyPlayedAllRoutes: true, noAutomationOrModelProxy: true,
+      freeInputActuallyTested: true, allObservedProblemsReported: true,
     })
+    const workspace = await readTextOpenWorldCreatorQualityWorkspaceV1({
+      scope: seeded.scope, productionId: seeded.productionId, expectedBuildId: seeded.buildId,
+    })
+    const receipt = workspace.fullPlaytestReceipt!
+    expect(result.receiptHash).toBe(receipt.receiptHash)
+    expect(await recoverMcpCreatorQualityChange(owner, seeded.productionId, seeded.buildId, 'storyforge-mcp-full-playtest')).toEqual(result)
     expect(receipt.status).toBe('passed')
     expect(receipt.evidence.endingKeys).toEqual(['ending.harbor', 'ending.ridge'])
     expect(receipt.evidence.runtimeAi.modelResponseCount).toBe(2)
     expect(receipt.evidence.runtimeAi.freeInputResponseCount).toBe(2)
     expect(receipt.evidence.runtimeAi.totalObservedWaitMs).toBe(400)
     expect(receipt.evidence.routes.every(route => !('sessionId' in route.session))).toBe(true)
-    const workspace = await readTextOpenWorldCreatorQualityWorkspaceV1({
-      scope: seeded.scope, productionId: seeded.productionId, expectedBuildId: seeded.buildId,
-    })
-    expect(workspace.fullPlaytestReceipt?.receiptHash).toBe(receipt.receiptHash)
 
     await recordTextOpenWorldCreatorIssueV1({
       scope: seeded.scope, productionId: seeded.productionId, buildId: seeded.buildId,

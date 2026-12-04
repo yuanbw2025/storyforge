@@ -683,6 +683,21 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
     dialogueAndKnowledgeReviewed: zh ? '我已检查对话与知识边界' : 'I reviewed dialogue and knowledge boundaries',
     mediaAndAccessibilityReviewed: zh ? '我已检查媒资与无障碍体验' : 'I reviewed media and accessibility',
     issueListComplete: zh ? '我已提交所有发现的问题' : 'I reported all observed issues',
+    refreshedAndRecovered: zh ? '我已刷新并验证存档恢复' : 'I verified recovery after refreshing',
+    guidanceWasUnderstandable: zh ? '我确认试玩引导清楚' : 'I verified that play guidance was understandable',
+    narrativeExperienceReviewed: zh ? '我已检查叙事体验' : 'I reviewed the narrative experience',
+    mediaAndFallbacksReviewed: zh ? '我已检查媒资和回退表现' : 'I reviewed media and fallback behavior',
+    allObservedProblemsReported: zh ? '我已记录试玩遇到的问题' : 'I reported every problem found during play',
+    personallyPlayedAllRoutes: zh ? '我亲手完成了所选路线' : 'I personally played every selected route',
+    noAutomationOrModelProxy: zh ? '所选试玩均由真人完成' : 'A human completed the selected playthroughs',
+    freeInputActuallyTested: zh ? '我实际测试了自由输入' : 'I tested free input during play',
+  }
+  const qualityChangeLabels = {
+    'report-issue': zh ? '提交问题' : 'File a problem report',
+    'waive-advisory': zh ? '接受非阻断风险' : 'Accept advisory risk',
+    finalize: zh ? '冻结发布质量结论' : 'Finalize release quality',
+    graybox: zh ? '冻结隔离灰盒试玩' : 'Record the isolated graybox playtest',
+    'full-playtest': zh ? '冻结真人完整试玩' : 'Record the full human playtest',
   }
   useEffect(() => { if (dialog.current && !dialog.current.open) dialog.current.showModal() }, [])
   const importingBackup = approval.name === 'storyforge_project_import_backup'
@@ -1244,9 +1259,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       </label>)}
     </fieldset>}
     {creatorQuality && <fieldset className="mt-2 space-y-1 text-sm">
-      <legend>{creatorQuality.kind === 'report-issue' ? (zh ? '提交问题' : 'File a problem report')
-        : creatorQuality.kind === 'waive-advisory' ? (zh ? '接受非阻断风险' : 'Accept advisory risk')
-        : (zh ? '冻结发布质量结论' : 'Finalize release quality')}</legend>
+      <legend>{qualityChangeLabels[creatorQuality.kind]}</legend>
       <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-words">{JSON.stringify(creatorQuality, null, 2)}</pre>
       {CREATOR_QUALITY_CHECKS[creatorQuality.kind].map(key => <label key={key} className="flex items-start gap-2">
         <input type="checkbox" checked={creatorQualityChecks[key] ?? false}
