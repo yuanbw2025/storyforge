@@ -199,6 +199,8 @@ export interface McpToolArguments {
   storyforge_library_list: { query?: string; kind?: LibraryKind; status?: 'drafting' | 'ongoing' | 'paused' | 'completed';
     order?: 'recent' | 'title'; offset?: number }
   storyforge_work_cover_get: Record<string, never>
+  storyforge_short_novel_expansion_preview: Record<string, never>
+  storyforge_short_novel_expand: RequestKey & { expectedRevision: string }
   storyforge_work_cover_export: RequestKey & { expectedUpdatedAt: number; coverHash: string }
   storyforge_work_cover_upload: RequestKey & { expectedUpdatedAt: number }
   storyforge_work_cover_remove: RequestKey & { expectedUpdatedAt: number }

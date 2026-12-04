@@ -37,7 +37,7 @@ import type { DetailedSceneReview } from './scene-outline'
 import type { PreparedMcpWorldPackage } from './world-sharing'
 import type { PreparedMcpWorkspacePackage } from './workspace-package'
 import type { prepareMcpWorldviewGeneration } from './worldview'
-import { getOrStartMcpReceipt, mcpReceiptResult, readMcpReceipt, updateMcpReceipt, type McpReceipt, type McpResult } from './receipts'
+import { getOrStartMcpReceipt, mcpReceiptResult, readMcpReceipt, readMcpReceiptByRequest, updateMcpReceipt, type McpReceipt, type McpResult } from './receipts'
 import {
   ensureMapRevision, nativeMapRun, readMcpMap, readMcpMapNode, readNativeMapCandidate, worldMapMcpPath,
 } from './world-map'
@@ -57,6 +57,7 @@ import type { McpOpenWorldCreatorPreflight } from './open-world-creator-plan'
 import type { McpCreatorMediaAcknowledgement, PreparedMcpCreatorMedia } from './open-world-creator-media'
 import type { PreparedMcpWorkCover } from './work-cover'
 import type { McpCoverImageReview } from './work-cover-image'
+import type { McpShortNovelExpansionReview } from './short-novel-expansion'
 import type { PreparedMcpFolderRestore } from './folder-restore'
 
 type RequestedCommand = Extract<ParsedMcpTool, { args: { requestKey: string } }>
@@ -245,6 +246,7 @@ interface PendingRequest {
   coverImageReview?: McpCoverImageReview
   reviewedCoverRouteHash?: string
   shortNovel?: ShortNovelConsent
+  shortNovelExpansion?: McpShortNovelExpansionReview
   worldview?: WorldviewConsent
   worldviewGeneration?: Awaited<ReturnType<typeof prepareMcpWorldviewGeneration>>
   adaptation?: AdaptationConsent
@@ -354,6 +356,7 @@ export interface McpApproval {
   derivation?: { worldName: string; publish: boolean; sourcePreviewHash: string }
   atlas?: AtlasConsent
   shortNovel?: ShortNovelConsent
+  shortNovelExpansion?: McpShortNovelExpansionReview
   worldview?: WorldviewConsent
   adaptation?: AdaptationConsent
   document?: DocumentConsent
@@ -551,7 +554,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, modelSettings, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, builtinExample, workCoverImage, coverImageReview, shortNovel, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, chapterMemory, chapterMemoryGeneration, location, character, storyArc, nodeFlow, history, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatPlayer, ttrpgOpen, ttrpgSave, sharing, folderBinding, folderReviewPaths, folderProposedText, folderRestore, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, modelSettings, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, builtinExample, workCoverImage, coverImageReview, shortNovel, shortNovelExpansion, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, chapterMemory, chapterMemoryGeneration, location, character, storyArc, nodeFlow, history, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatPlayer, ttrpgOpen, ttrpgSave, sharing, folderBinding, folderReviewPaths, folderProposedText, folderRestore, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: model ? { model: model.model, provider: model.provider, destination: model.destination } : comicImageReview?.model,
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -641,6 +644,7 @@ export class McpApplication {
       builtinExample,
       workCoverImage,
       coverImageReview,
+      shortNovelExpansion,
       folderBinding: folderBinding && { currentName: folderBinding.current?.name, selectedName: folderBinding.selected?.name },
       folderReviewPaths,
       folderProposedText,
@@ -655,6 +659,10 @@ export class McpApplication {
       assertMcpAuthorization(this.auth)
       const command = parseMcpTool(this.auth.capability, name, args, this.auth.product)
       if (!command.ok) return { state: command.state, message: command.message }
+      if (this.auth.product === 'independent.shortform' && (command.name === 'storyforge_operation_get' || command.name === 'storyforge_short_novel_expand')) {
+        const receipt = await this.readTransitionReceipt(command)
+        if (receipt) return receipt
+      }
       const owner = this.auth.workspace ? await readAuthorizedWorkspace(this.auth) : undefined
       let result: McpResult
       switch (command.name) {
@@ -663,6 +671,11 @@ export class McpApplication {
         case 'storyforge_library_list': {
           const { listMcpLibrary } = await import('./library')
           result = { state: 'available', result: await listMcpLibrary(command.args) }
+          break
+        }
+        case 'storyforge_short_novel_expansion_preview': {
+          const { inspectMcpShortNovelExpansion } = await import('./short-novel-expansion')
+          result = { state: 'available', result: await inspectMcpShortNovelExpansion(owner!) }
           break
         }
         case 'storyforge_work_cover_get': {
@@ -1611,6 +1624,20 @@ export class McpApplication {
     return this.inspect(row)
   }
 
+  private async readTransitionReceipt(command: Extract<ParsedMcpTool, { name: 'storyforge_operation_get' | 'storyforge_short_novel_expand' }>) {
+    const row = command.name === 'storyforge_operation_get' ? await readMcpReceipt(this.auth.scopeKey, command.args.operationId)
+      : await readMcpReceiptByRequest(this.auth.scopeKey, command.name, command.args.requestKey)
+    if (row?.name !== 'storyforge_short_novel_expand' || row.state === 'awaiting_author') return undefined
+    const access = 'short-novel-expansion-receipt'
+    await readAuthorizedWorkspace(this.auth, access)
+    if (command.name === 'storyforge_short_novel_expand' && row.inputHash !== await hashCanonicalValue(command.args)) {
+      return { state: 'conflict', message: 'This request key is already bound to different input.' } as const
+    }
+    const result = await this.inspect(row)
+    await readAuthorizedWorkspace(this.auth, access)
+    return result
+  }
+
   private async inspect(row: McpReceipt): Promise<McpResult> {
     const result = mcpReceiptResult(row)
     if (row.state === 'candidate_ready' && (row.name === 'storyforge_world_map_paint_generate' || row.name === 'storyforge_world_map_paint_import')
@@ -1677,6 +1704,11 @@ export class McpApplication {
       const { draftId, operationKey } = row.nativeCoverAdoption
       const native = await recoverMcpCoverImageAdoption(await readAuthorizedWorkspace(this.auth), draftId, operationKey)
       if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.name === 'storyforge_short_novel_expand' && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpShortNovelExpansion } = await import('./short-novel-expansion')
+      const actual = await recoverMcpShortNovelExpansion(await readAuthorizedWorkspace(this.auth, 'short-novel-expansion-receipt'), row.id)
+      if (actual) return { state: 'committed', operationId: row.id, result: actual }
     }
     if (row.nativeRunId && (row.name === 'storyforge_work_cover_image_generate' || row.name === 'storyforge_work_cover_image_recover') &&
       ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
@@ -2689,6 +2721,11 @@ export class McpApplication {
       const { checkMcpLibraryItem } = await import('./library')
       const { item } = await checkMcpLibraryItem(command.args)
       pending.target = item.title
+    }
+    if (command.name === 'storyforge_short_novel_expand') {
+      const { inspectMcpShortNovelExpansion } = await import('./short-novel-expansion')
+      pending.shortNovelExpansion = await inspectMcpShortNovelExpansion(await readAuthorizedWorkspace(this.auth), command.args.expectedRevision)
+      pending.target = pending.shortNovelExpansion.title
     }
     if (command.name === 'storyforge_work_cover_export' || command.name === 'storyforge_work_cover_upload' ||
       command.name === 'storyforge_work_cover_remove') {
@@ -4858,6 +4895,7 @@ export class McpApplication {
         || command.name === 'storyforge_project_snapshot_delete' || command.name === 'storyforge_world_map_paint_generate'
         || command.name === 'storyforge_world_map_paint_adopt' || command.name === 'storyforge_world_map_paint_remove'
         || command.name === 'storyforge_short_novel_release_publish' || command.name === 'storyforge_product_production_brief_save'
+        || command.name === 'storyforge_short_novel_expand'
         || command.name === 'storyforge_product_runtime_create' || command.name === 'storyforge_town_player_action'
         || command.name === 'storyforge_avg_authoring_save' || command.name === 'storyforge_avg_authoring_world_select' || command.name === 'storyforge_avg_authoring_editor_save'
         || command.name === 'storyforge_avg_authoring_assembly_prepare'
@@ -5024,6 +5062,14 @@ export class McpApplication {
       const { blob, filename } = await readMcpWorkCover(owner, this.auth, command.args)
       const attachment = await this.attachments.add(blob, filename, this.auth.signal, command.args.coverHash)
       return { state: 'completed', result: { workId: owner.scope.workId, attachment } }
+    }
+    if (command.name === 'storyforge_short_novel_expand') {
+      const { expandMcpShortNovel } = await import('./short-novel-expansion')
+      const result = await expandMcpShortNovel(owner, this.auth, command.args.expectedRevision, row.id)
+      const { useProjectStore } = await import('../../stores/project')
+      await useProjectStore.getState().loadProjects()
+      await this.navigateToNativeView(result.path)
+      return { state: 'committed', result }
     }
     if (command.name === 'storyforge_work_cover_upload' || command.name === 'storyforge_work_cover_remove') {
       const { saveMcpWorkCover } = await import('./work-cover')

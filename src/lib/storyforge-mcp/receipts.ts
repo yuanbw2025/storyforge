@@ -98,8 +98,7 @@ export async function getOrStartMcpReceipt(input: NewReceipt): Promise<McpReceip
   return journal.transaction('rw', receipts, async () => {
     const now = Date.now()
     await receipts.where('expiresAt').belowOrEqual(now).delete()
-    const existing = await receipts.where('[scopeKey+name+requestKey]')
-      .equals([input.scopeKey, input.name, input.requestKey]).first()
+    const existing = await readMcpReceiptByRequest(input.scopeKey, input.name, input.requestKey, now)
     if (existing) return existing
     const row: McpReceipt = {
       ...input, id: 'op_' + crypto.randomUUID(), state: 'awaiting_author',
@@ -114,6 +113,11 @@ export async function getOrStartMcpReceipt(input: NewReceipt): Promise<McpReceip
 export async function readMcpReceipt(scopeKey: string, id: string): Promise<McpReceipt | undefined> {
   const row = await receipts.get(id)
   return row?.scopeKey === scopeKey && row.expiresAt > Date.now() ? row : undefined
+}
+
+export async function readMcpReceiptByRequest(scopeKey: string, name: string, requestKey: string, now = Date.now()): Promise<McpReceipt | undefined> {
+  const row = await receipts.where('[scopeKey+name+requestKey]').equals([scopeKey, name, requestKey]).first()
+  return row && row.expiresAt > now ? row : undefined
 }
 
 type ReceiptUpdate = Partial<Pick<McpReceipt, 'state' | 'message' | 'result' | 'nativeWorkspaceUid' | 'nativeWorkspacePackageHash' | 'nativeAdventurePackage' |

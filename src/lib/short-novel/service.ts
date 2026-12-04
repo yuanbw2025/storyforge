@@ -66,7 +66,7 @@ async function assertShortNovelCandidateSource(scope: WorkspaceScope, guard: Sho
   await Dexie.waitFor(guard.assertCommitAuthority())
 }
 
-async function readShortNovelSourceGuardV1(scope: WorkspaceScope): Promise<string> {
+export async function readShortNovelSourceGuardV1(scope: WorkspaceScope): Promise<string> {
   const [work, outlines, chapters] = await Promise.all([
     db.works.get(scope.workId),
     readOwnedRows<OutlineNode>(scope, 'outlineNodes', { owner: 'work' }),

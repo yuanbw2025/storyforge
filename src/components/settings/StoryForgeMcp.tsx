@@ -59,6 +59,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_cover_image_adopt: '将这张原图采用为作品封面',
   storyforge_work_cover_image_recover: '恢复这次封面请求保存的图片',
   storyforge_work_cover_image_stop: '结束这次封面请求的等待',
+  storyforge_short_novel_expand: '扩写为长篇',
   storyforge_work_task_center_open: '打开此原生任务或它的作品工作台',
   storyforge_project_folder_snapshot_save: '将完整工作区快照保存到已绑定文件夹',
   storyforge_project_folder_bind: '选取此工作区的存储文件夹',
@@ -989,6 +990,11 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
     {approval.workCoverImage && <img className="mt-2 max-h-48 w-full object-contain" src={approval.workCoverImage}
       alt={zh ? '当前已保存的封面' : 'Current saved cover'} />}
     {approval.coverImageReview && <CoverImageApproval review={approval.coverImageReview} zh={zh} />}
+    {approval.shortNovelExpansion && <div className="mt-2 space-y-1 text-sm">
+      <p>{zh ? '原作品正文及短篇历史会保留。应用将下载转换前备份，再进入长篇工作台。'
+        : 'The existing manuscript and short-fiction history stay with the Work. StoryForge downloads the pre-expansion backup before opening the longform workbench.'}</p>
+      <p>{approval.shortNovelExpansion.chapters} {zh ? '章' : 'chapters'} · {zh ? '长篇目标' : 'Longform target'} {approval.shortNovelExpansion.targetWordCount.toLocaleString()} {zh ? '字' : 'words'}</p>
+    </div>}
     {approval.creation && <div className="mt-2 max-h-56 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p>{zh ? CREATE_PRODUCT_NAMES[approval.creation.product] : approval.creation.product}</p>
       {approval.creation.targetWordCount != null && <p>{approval.creation.targetWordCount.toLocaleString()} {zh ? '目标字数' : 'target words'}</p>}
@@ -2213,6 +2219,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
           .catch(() => setError(zh ? '操作已不可用。' : 'The operation is unavailable.')) }}>
         {appending ? (zh ? '确认追加' : 'Confirm append') : attachingSource ? (zh ? '确认保存' : 'Confirm storage')
           : choosingCover ? (zh ? '保存封面' : 'Save cover') : choosingReferenceSource ? (zh ? '保存原文' : 'Save source')
+            : approval.shortNovelExpansion ? (zh ? '备份并扩写' : 'Back up and expand')
             : filePicker ? (zh ? '确认导入' : 'Confirm import') : (zh ? '确认执行' : 'Confirm action')}
       </button>
     </div>

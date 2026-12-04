@@ -113,15 +113,17 @@ async function readAuthorizedBuiltinOwner(auth: McpAuthorization): Promise<Works
   return { scope, project, world, work }
 }
 
-export async function readAuthorizedWorkspace(auth: McpAuthorization): Promise<WorkspaceOwnershipResolution> {
+export async function readAuthorizedWorkspace(auth: McpAuthorization, access?: 'short-novel-expansion-receipt'): Promise<WorkspaceOwnershipResolution> {
   assertMcpAuthorization(auth)
   if (auth.builtinRuntime) return readAuthorizedBuiltinOwner(auth)
   if (!auth.workspace) throw mcpUnavailable()
   const owner = await resolveWorkspaceOwnership(auth.workspace.projectId).catch(() => { throw mcpUnavailable() })
   assertMcpAuthorization(auth)
+  const product = auth.product ? workspaceProduct(owner) : undefined
+  const transitioned = access === 'short-novel-expansion-receipt' && auth.product === 'independent.shortform' && product === 'independent.longform'
   if (owner.project.workspaceUid !== auth.workspace.workspaceUid
     || owner.scope.worldId !== auth.workspace.worldId || owner.scope.workId !== auth.workspace.workId
-    || (auth.product && workspaceProduct(owner) !== auth.product)) throw mcpUnavailable()
+    || (auth.product && product !== auth.product && !transitioned)) throw mcpUnavailable()
   return owner
 }
 

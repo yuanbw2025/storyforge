@@ -2303,6 +2303,85 @@ test('MCP reads the immutable world outlet and its original evidence for the aut
   }
 })
 
+test('MCP expands the same short novel after a native backup and hands access to its longform scope', async ({ page }) => {
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+    const { createWorkspace } = await load<typeof import('../../src/lib/workspace/create-workspace')>('/storyforge/src/lib/workspace/create-workspace.ts')
+    const { readShortNovelProductionV1 } = await load<typeof import('../../src/lib/short-novel/service')>('/storyforge/src/lib/short-novel/service.ts')
+    const { db } = await load<typeof import('../../src/lib/db/schema')>('/storyforge/src/lib/db/schema.ts')
+    const { scope, project, work } = await createWorkspace({ name: '等待扩写的短篇', description: '', genres: ['fantasy'], status: 'drafting', targetWordCount: 5_000 },
+      { purpose: 'independent-work', kind: 'novel', novelProfile: 'short', initialChapterContent: '第一稿，灯尚未熄灭。' })
+    const production = (await readShortNovelProductionV1(scope))!
+    const chapter = (await db.chapters.where('projectId').equals(scope.projectId).and(row => row.workId === scope.workId).first())!
+    return { ...scope, workspaceUid: project.workspaceUid, workCode: work.code, productionId: production.id, chapterId: chapter.id! }
+  })
+  await page.goto('./home/settings?project=' + fixture.projectId)
+  let client = await connect(page, '授权操作当前工作区')
+  try {
+    const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    const approve = () => dialog.getByRole('button', { name: '备份并扩写', exact: true }).click()
+    const original = await invoke(client, 'short_novel_expansion_preview')
+    expect(original.result).toMatchObject({ workId: fixture.workId, targetWordCount: 100_000, previousTargetWordCount: 5_000,
+      productionId: fixture.productionId, chapters: 3 })
+    const stale = await invoke(client, 'short_novel_expand', { requestKey: 'stale-native-short-expansion', expectedRevision: original.result?.revision })
+    expect(stale.state).toBe('awaiting_author')
+    const currentText = '<p>作者保留的新稿，塔顶的灯已经熄灭。</p>'
+    await page.evaluate(async ({ chapterId, currentText }) => {
+      const path = '/storyforge/src/stores/chapter.ts'
+      const { useChapterStore } = await import(path) as typeof import('../../src/stores/chapter')
+      await useChapterStore.getState().updateChapter(chapterId, { content: currentText })
+    }, { chapterId: fixture.chapterId, currentText })
+    await approve()
+    await waitForOperation(client, stale.operationId!, 'conflict')
+    const current = await invoke(client, 'short_novel_expansion_preview')
+    expect(current.result?.manuscriptHash).not.toBe(original.result?.manuscriptHash)
+    const input = { requestKey: 'expand-native-short-novel', expectedRevision: current.result?.revision }
+    const start = await invoke(client, 'short_novel_expand', input)
+    expect(start.state).toBe('awaiting_author')
+    await expect(dialog).toContainText('等待扩写的短篇')
+    const download = page.waitForEvent('download')
+    await approve()
+    const exported = await download
+    expect(exported.suggestedFilename()).toBe('等待扩写的短篇-短篇转换前备份.json')
+    const bytes = await readFile((await exported.path())!)
+    const backupSha256 = createHash('sha256').update(bytes).digest('hex')
+    const backup = JSON.parse(bytes.toString('utf8'))
+    expect(backup).toMatchObject({ project: { workspaceUid: fixture.workspaceUid },
+      works: [expect.objectContaining({ code: fixture.workCode, novelProfile: 'short' })],
+      chapters: expect.arrayContaining([expect.objectContaining({ content: currentText })]) })
+    let settled: ToolResponse | undefined
+    await expect.poll(async () => {
+      settled = await invoke(client, 'operation_get', { operationId: start.operationId })
+      return settled
+    }, { timeout: 10_000 }).toMatchObject({ state: 'committed' })
+    expect(settled).toBeDefined()
+    await expect(page).toHaveURL(/workspace\/\d+\?module=info/)
+    expect(settled!.result).toMatchObject({ workId: fixture.workId, profile: 'long', targetWordCount: 100_000, backupSha256,
+      productionId: fixture.productionId, manuscriptHash: current.result?.manuscriptHash, snapshotId: expect.any(Number) })
+    expect((await invoke(client, 'workspace_get')).state).toBe('not_available')
+    expect(await invoke(client, 'short_novel_expand', input)).toEqual(settled)
+    await simulateMcpReplyLoss(page, start.operationId!)
+    expect(await waitForOperation(client, start.operationId!, 'committed')).toEqual(settled)
+
+    const actual = await page.evaluate(async ({ workId, chapterId, productionId, snapshotId }) => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      return { work: await db.works.get(workId), chapter: await db.chapters.get(chapterId),
+        production: await db.shortNovelProductions.get(productionId), snapshot: await db.snapshots.get(snapshotId) }
+    }, { workId: fixture.workId, chapterId: fixture.chapterId, productionId: fixture.productionId, snapshotId: settled!.result?.snapshotId as number })
+    expect(actual.work).toMatchObject({ id: fixture.workId, code: fixture.workCode, novelProfile: 'long', targetWordCount: 100_000 })
+    expect(actual.chapter).toMatchObject({ id: fixture.chapterId, workId: fixture.workId, content: currentText })
+    expect(actual.production?.expandedFromShort).toMatchObject({ targetWordCount: 5_000, productionRevision: settled!.result?.productionRevision })
+    expect(actual.snapshot?.data).toBe(bytes.toString('utf8'))
+    await client.close()
+    await page.goto('./home/settings?project=' + fixture.projectId)
+    client = await connect(page, '授权操作当前工作区')
+    expect((await invoke(client, 'workspace_get')).result).toMatchObject({ projectId: fixture.projectId, work: { id: fixture.workId } })
+    expect(await waitForOperation(client, start.operationId!, 'committed')).toEqual(settled)
+  } finally { await client.close() }
+})
+
 test('MCP creates a native short-fiction workspace from a fresh library after author confirmation', async ({ page }) => {
   test.setTimeout(120_000)
   await openHome(page)

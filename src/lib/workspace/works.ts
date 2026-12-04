@@ -23,6 +23,7 @@ import {
   SHORT_NOVEL_MIN_WORDS,
 } from './work-kind'
 import type { Chapter } from '../types/outline'
+import type { ShortNovelProductionV1 } from '../types/short-novel'
 import { canonicalManuscriptWordCount } from '../chapters/selectors'
 import { assertCurrentProductEntryV1, productCatalogIdForWorkV1 } from '../product/product-catalog'
 
@@ -150,8 +151,12 @@ export async function switchNovelProfile(input: {
   workId: number
   profile: NovelWorkflowProfile
   targetWordCount?: number
+}, boundary?: {
+  tables: Table[]
+  assertBefore(work: Work, transaction: Transaction): Promise<void>
+  record?(work: Work, production: ShortNovelProductionV1 | undefined, transaction: Transaction): Promise<void>
 }): Promise<Work> {
-  return db.transaction('rw', scopeTransactionTables(db.chapters, db.shortNovelProductions, db.agentRuns), async () => {
+  return db.transaction('rw', scopeTransactionTables(db.chapters, db.shortNovelProductions, db.agentRuns, ...(boundary?.tables ?? [])), async transaction => {
     const work = await db.works.get(input.workId)
     if (!work || work.projectId !== input.projectId) {
       throw new Error('[works] Work 不属于当前工作区')
@@ -159,6 +164,7 @@ export async function switchNovelProfile(input: {
     if (effectiveWorkKind(work) !== 'novel') throw new Error('[works] 只有小说 Work 可以切换短篇/长篇 Profile')
     const world = await db.worlds.get(work.worldId)
     if (!world || world.projectId !== input.projectId) throw new Error('[works] Work 的 World 根无效')
+    if (boundary) await boundary.assertBefore(work, transaction)
 
     const targetWordCount = input.targetWordCount ?? work.targetWordCount
     let currentWordCount = work.currentWordCount ?? 0
@@ -174,12 +180,20 @@ export async function switchNovelProfile(input: {
       }
     }
 
-    const updatedAt = Date.now()
+    const updatedAt = Math.max(Date.now(), work.updatedAt + 1)
+    let shortProduction: ShortNovelProductionV1 | undefined
     if (effectiveNovelProfile(work) === 'short' && input.profile === 'long') {
       const tasks = await readOwnedRows<any>({projectId: work.projectId, worldId: work.worldId, workId: work.id!}, 'agentRuns', {owner: 'work'})
       if (tasks.some(task => ['running', 'paused', 'awaiting_confirmation'].includes(task.status) && task.contractJson?.includes('short:'))) throw new Error('[works] 请先采纳或结束待处理短篇任务，再扩写为长篇')
-      const production = await db.shortNovelProductions.where('workId').equals(work.id!).first()
-      if (production) await db.shortNovelProductions.update(production.id!, {expandedFromShort: {convertedAt: updatedAt, targetWordCount: work.targetWordCount, productionRevision: production.revision}, updatedAt})
+      shortProduction = await db.shortNovelProductions.where('workId').equals(work.id!).first()
+      if (shortProduction && (shortProduction.projectId !== work.projectId || shortProduction.worldId !== work.worldId)) throw new Error('[works] 短篇生产记录不属于该作品')
+      if (shortProduction) {
+        const expandedFromShort = { convertedAt: updatedAt, targetWordCount: work.targetWordCount, productionRevision: shortProduction.revision }
+        if (await db.shortNovelProductions.update(shortProduction.id!, { expandedFromShort, updatedAt }) !== 1) {
+          throw new Error('[works] 短篇转换来源未保存')
+        }
+        shortProduction = { ...shortProduction, expandedFromShort, updatedAt }
+      }
     }
     const nextWork: Work = {
       ...work,
@@ -189,13 +203,14 @@ export async function switchNovelProfile(input: {
       currentWordCount,
       updatedAt,
     }
-    await db.works.update(work.id!, {
+    if (await db.works.update(work.id!, {
       kind: nextWork.kind,
       novelProfile: nextWork.novelProfile,
       targetWordCount,
       currentWordCount,
       updatedAt,
-    })
+    }) !== 1) throw new Error('[works] 作品创作模式未保存')
+    if (boundary?.record) await boundary.record(nextWork, shortProduction, transaction)
     return nextWork
   })
 }

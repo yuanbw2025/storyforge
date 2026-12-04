@@ -13,12 +13,12 @@ import { createWorkspace } from '../lib/workspace/create-workspace'
 import { effectiveNovelProfile, effectiveWorkKind } from '../lib/workspace/work-kind'
 import { deleteWork } from '../lib/workspace/lifecycle'
 import { requireBackupBefore } from '../lib/safety/require-backup-before'
-import { switchActiveWork, switchNovelProfile } from '../lib/workspace/works'
+import { switchActiveWork } from '../lib/workspace/works'
+import { downloadAndExpandShortNovelV1 } from '../lib/short-novel/expansion'
 import { useProjectStore } from '../stores/project'
 import { useDialog } from '../components/shared/Dialog'
 import { PRODUCT_NAVIGATION } from '../components/navigation/product-navigation'
 import { flushPendingEditsV1 } from '../lib/authoring/pending-edit-coordinator'
-import { downloadJSON, exportProjectJSON } from '../lib/export/json-export'
 import type { Stage } from '../components/short-novel/ShortNovelStudio'
 import '../components/longform/longform.css'
 import '../components/short-novel/shortform.css'
@@ -122,9 +122,7 @@ export default function ShortformPage() {
     setBusy(true);setError('')
     try{
       await flushPendingEditsV1()
-      const backup=await exportProjectJSON(row.project.id!)
-      await downloadJSON(backup,`${row.work.title}-短篇转换前备份.json`)
-      await switchNovelProfile({projectId:row.project.id!,workId:row.work.id!,profile:'long',targetWordCount:Math.max(100000,row.work.targetWordCount)})
+      await downloadAndExpandShortNovelV1({ projectId: row.project.id!, worldId: row.work.worldId, workId: row.work.id! })
       await useProjectStore.getState().loadProjects()
       navigate(`/workspace/${row.project.id}?module=info`)
     }catch(cause){setError(String(cause))}finally{setBusy(false)}
