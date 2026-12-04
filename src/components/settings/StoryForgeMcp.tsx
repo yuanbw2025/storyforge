@@ -257,6 +257,10 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_avg_player_action: '执行此 AVG 玩家操作',
   storyforge_avg_player_history: '披露 AVG 原生历史回看',
   storyforge_avg_player_media_read: '披露 AVG 当前场景或历史的冻结媒资',
+  storyforge_avg_authoring_read: '披露 AVG 原生方案内容',
+  storyforge_avg_authoring_save: '保存此 AVG 方案和作品名称',
+  storyforge_avg_authoring_world_choices: '披露 AVG 可选择的本机世界版本',
+  storyforge_avg_authoring_world_select: '在此 AVG 方案选用指定世界版本',
   storyforge_avg_player_checkpoint_save: '保存当前 AVG 阅读检查点',
   storyforge_avg_player_fork: '从 AVG 检查点另起独立存档',
   storyforge_avg_player_save_delete: '备份并删除此 AVG 存档',
@@ -351,7 +355,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_world_source_attach: '保存只读世界来源',
   storyforge_world_source_export: '导出所选的原始世界来源包',
 }
-const CREATE_PRODUCT_NAMES: Record<string, string> = { longform: '长篇', 'short-novel': '短篇', 'world-engine': '独立世界', 'ai-town': 'AI 小镇' }
+const CREATE_PRODUCT_NAMES: Record<string, string> = { longform: '长篇', 'short-novel': '短篇', 'world-engine': '独立世界', 'ai-town': 'AI 小镇', avg: 'AVG' }
 const VIEW_NAMES: Record<string, string> = { workbench: '工作台', settings: '设置', versions: '版本', backups: '数据与备份', map: '地图' }
 const SEARCH_NAMES: Record<string, string> = { all: '全部', works: '作品', worlds: '世界草稿', chapters: '正文', characters: '人物', settings: '设定' }
 const PRODUCTION_ACTIONS: Record<string, string> = { pause: '暂停', stop: '停止并保留 Build', archive: '归档', restore: '恢复归档' }
@@ -1110,6 +1114,19 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {approval.avgAction.text && <p>{approval.avgAction.text}</p>}
       {approval.avgAction.entryCount != null && <p>{zh ? '历史条数' : 'History entries'} {approval.avgAction.entryCount}</p>}
       {approval.avgAction.branchCount != null && <p>{zh ? '保留的独立分支数' : 'Independent branches preserved'} {approval.avgAction.branchCount}</p>}
+    </div>}
+    {approval.avgAuthoring && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
+      <p className="font-medium">{approval.avgAuthoring.title}</p>
+      <p>{zh ? '方案版本' : 'Draft revision'} {approval.avgAuthoring.revision}</p>
+      {approval.avgAuthoring.settings && <pre className="whitespace-pre-wrap">{JSON.stringify(approval.avgAuthoring.settings, null, 2)}</pre>}
+      {approval.avgAuthoring.choices && <ul>{approval.avgAuthoring.choices.labels.map((label, index) => <li key={index}>{label}</li>)}</ul>}
+      {approval.avgAuthoring.source && <div>
+        <p>{approval.avgAuthoring.source.label}</p>
+        <code className="text-xs">{approval.avgAuthoring.source.hash}</code>
+        <p>{[approval.avgAuthoring.source.authorName, approval.avgAuthoring.source.license].filter(Boolean).join(' · ')}</p>
+        {approval.avgAuthoring.source.attribution && <p>{approval.avgAuthoring.source.attribution}</p>}
+        {approval.avgAuthoring.source.warnings?.map((warning, index) => <p key={index}>{warning}</p>)}
+      </div>}
     </div>}
     {approval.adventurePlayer && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p className="font-medium">{approval.adventurePlayer.title}</p>

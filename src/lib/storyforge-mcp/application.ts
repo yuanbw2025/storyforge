@@ -38,6 +38,7 @@ import type { TownPlayerConsent } from './town-player'
 import type { AdventurePlayerConsent } from './adventure-player'
 import type { PreparedMcpAdventurePackage, prepareMcpAdventurePackageExport, previewMcpAdventurePackageRemoval } from './adventure-package'
 import type { TownAuthoringConsent } from './town-authoring'
+import type { AvgAuthoringConsent } from './avg-authoring'
 import type { TownBuildConsent } from './town-author-build'
 
 type RequestedCommand = Extract<ParsedMcpTool, { args: { requestKey: string } }>
@@ -257,6 +258,7 @@ interface PendingRequest {
   productPublish?: ProductPublishConsent
   productRuntime?: ProductRuntimeConsent
   avgAction?: AvgActionConsent
+  avgAuthoring?: AvgAuthoringConsent
   townPlayer?: TownPlayerConsent
   adventurePlayer?: AdventurePlayerConsent
   adventurePackage?: AdventurePackageConsent
@@ -333,6 +335,7 @@ export interface McpApproval {
   productPublish?: ProductPublishConsent
   productRuntime?: ProductRuntimeConsent
   avgAction?: AvgActionConsent
+  avgAuthoring?: AvgAuthoringConsent
   townPlayer?: TownPlayerConsent
   adventurePlayer?: AdventurePlayerConsent
   adventurePackage?: AdventurePackageConsent
@@ -430,7 +433,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, shortNovel, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, chapterMemory, chapterMemoryGeneration, location, character, storyArc, nodeFlow, history, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, avgAction, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatPlayer, ttrpgOpen, ttrpgSave, sharing, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, shortNovel, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, chapterMemory, chapterMemoryGeneration, location, character, storyArc, nodeFlow, history, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatPlayer, ttrpgOpen, ttrpgSave, sharing, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: model ? { model: model.model, provider: model.provider, destination: model.destination } : comicImageReview?.model,
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -465,6 +468,7 @@ export class McpApplication {
       productPublish,
       productRuntime,
       avgAction,
+      avgAuthoring,
       adventurePlayer,
       adventurePackage,
       townPlayer,
@@ -996,6 +1000,11 @@ export class McpApplication {
         case 'storyforge_product_runtime_get': {
           const { readMcpRuntime } = await import('./runtime')
           result = { state: 'available', result: await readMcpRuntime(owner!, command.args.sessionId) }
+          break
+        }
+        case 'storyforge_avg_authoring_get': {
+          const { readMcpAvgDraft } = await import('./avg-authoring')
+          result = { state: 'available', result: (await readMcpAvgDraft(owner!)).summary }
           break
         }
         case 'storyforge_avg_player_view': {
@@ -1692,6 +1701,12 @@ export class McpApplication {
       const native = await recoverMcpRuntimeCreation(await readAuthorizedWorkspace(this.auth), row.id)
       if (native) return { state: 'committed', operationId: row.id, result: native }
     }
+    if ((row.name === 'storyforge_avg_authoring_save' || row.name === 'storyforge_avg_authoring_world_select') &&
+      ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpAvgDraftChange } = await import('./avg-authoring')
+      const native = await recoverMcpAvgDraftChange(await readAuthorizedWorkspace(this.auth), row.id)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
     if (row.nativeRuntimeSessionId && row.name === 'storyforge_avg_player_action') {
       const { recoverMcpAvgAction } = await import('./avg-player')
       const native = await recoverMcpAvgAction(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.id)
@@ -1933,12 +1948,12 @@ export class McpApplication {
         workspace, snapshotId: row.nativeSnapshotId, sourceSha256: row.nativeSourceSha256, path: '/home/data?project=' + workspace.projectId,
       } }
     } else if (row.nativeWorkspaceUid && row.name === 'storyforge_workspace_create') {
-      const { recoverMcpTownCreation } = await import('./town-authoring')
-      const actual = await recoverMcpTownCreation(row.nativeWorkspaceUid).catch(() => undefined)
-      if (actual) return { state: 'committed', operationId: row.id, result: actual }
       const generic = await readMcpWorkspaceByUid(row.nativeWorkspaceUid).catch(() => undefined)
-      if (generic && generic.work.kind !== 'ai-town') {
-        return { state: 'committed', operationId: row.id, result: { workspace: generic, path: '/home/data?project=' + generic.projectId } }
+      if (generic) {
+        const actual = generic.work.kind === 'avg' ? await (await import('./avg-authoring')).recoverMcpAvgCreation(row.nativeWorkspaceUid).catch(() => undefined)
+          : generic.work.kind === 'ai-town' ? await (await import('./town-authoring')).recoverMcpTownCreation(row.nativeWorkspaceUid).catch(() => undefined)
+            : { workspace: generic, path: '/home/data?project=' + generic.projectId }
+        if (actual) return { state: 'committed', operationId: row.id, result: actual }
       }
     } else if (row.nativeWorkspaceUid) {
       const workspace = await readMcpWorkspaceByUid(row.nativeWorkspaceUid).catch(() => undefined)
@@ -2042,6 +2057,7 @@ export class McpApplication {
     if (command.name === 'storyforge_workspace_create') {
       pending.target = command.args.title
       if (command.args.product === 'ai-town') (await import('./town-authoring')).checkMcpTownCreation(command.args)
+      if (command.args.product === 'avg') (await import('./avg-authoring')).checkMcpAvgCreation(command.args)
     }
     if (command.name === 'storyforge_work_append_original') {
       const { assertMcpOriginalAppendOwner } = await import('./original-import')
@@ -3046,6 +3062,17 @@ export class McpApplication {
       pending.productRuntime = { productType: release.productType, releaseLabel: release.label, releaseHash: release.contentHash,
         runtimeSourceHash, worldGroupId: command.args.worldGroupId }
     }
+    if (command.name === 'storyforge_avg_authoring_read' || command.name === 'storyforge_avg_authoring_save' ||
+      command.name === 'storyforge_avg_authoring_world_choices' || command.name === 'storyforge_avg_authoring_world_select') {
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const native = await import('./avg-authoring')
+      switch (command.name) {
+        case 'storyforge_avg_authoring_read': pending.avgAuthoring = (await native.readMcpAvgDraft(owner, command.args)).review; break
+        case 'storyforge_avg_authoring_save': pending.avgAuthoring = (await native.previewMcpAvgDraftSave(owner, command.args)).review; break
+        case 'storyforge_avg_authoring_world_choices': pending.avgAuthoring = (await native.readMcpAvgWorldChoices(owner, command.args)).review; break
+        case 'storyforge_avg_authoring_world_select': pending.avgAuthoring = (await native.previewMcpAvgWorldSelection(owner, command.args)).review; break
+      }
+    }
     if (command.name === 'storyforge_avg_player_action') {
       const { checkMcpAvgAction } = await import('./avg-player')
       const { view, text } = await checkMcpAvgAction(await readAuthorizedWorkspace(this.auth), command.args)
@@ -3616,6 +3643,7 @@ export class McpApplication {
         || command.name === 'storyforge_world_map_paint_adopt' || command.name === 'storyforge_world_map_paint_remove'
         || command.name === 'storyforge_short_novel_release_publish' || command.name === 'storyforge_product_production_brief_save'
         || command.name === 'storyforge_product_runtime_create' || command.name === 'storyforge_town_player_action'
+        || command.name === 'storyforge_avg_authoring_save' || command.name === 'storyforge_avg_authoring_world_select'
         || command.name === 'storyforge_avg_player_checkpoint_save' || command.name === 'storyforge_avg_player_fork' || command.name === 'storyforge_avg_player_save_delete'
         || command.name === 'storyforge_adventure_player_checkpoint_save' || command.name === 'storyforge_adventure_player_checkpoint_repair'
         || command.name === 'storyforge_adventure_player_fork' || command.name === 'storyforge_adventure_player_save_delete'
@@ -3676,6 +3704,10 @@ export class McpApplication {
       if (command.args.product === 'ai-town') {
         const { createMcpTownWorkspace } = await import('./town-authoring')
         return { state: 'committed', result: await createMcpTownWorkspace(command.args, this.auth, row.nativeWorkspaceUid!) }
+      }
+      if (command.args.product === 'avg') {
+        const { createMcpAvgWorkspace } = await import('./avg-authoring')
+        return { state: 'committed', result: await createMcpAvgWorkspace(command.args, this.auth, row.nativeWorkspaceUid!) }
       }
       const { createMcpWorkspace } = await import('./workspace')
       return { state: 'committed', result: await createMcpWorkspace(this.auth, row.nativeWorkspaceUid!, command.args) }
@@ -4912,6 +4944,33 @@ export class McpApplication {
     if (command.name === 'storyforge_product_runtime_create') {
       const { createMcpRuntime } = await import('./runtime')
       return { state: 'committed', result: await createMcpRuntime(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_avg_authoring_read' || command.name === 'storyforge_avg_authoring_save' ||
+      command.name === 'storyforge_avg_authoring_world_choices' || command.name === 'storyforge_avg_authoring_world_select') {
+      const native = await import('./avg-authoring')
+      switch (command.name) {
+        case 'storyforge_avg_authoring_save': return { state: 'committed', result: await native.saveMcpAvgDraft(owner, this.auth, command.args, row.id) }
+        case 'storyforge_avg_authoring_world_select': {
+          const source = pending.avgAuthoring?.source
+          if (!source) throw mcpUnavailable()
+          return { state: 'committed', result: await native.selectMcpAvgWorld(owner, this.auth, command.args, row.id, source.purposeHash) }
+        }
+        case 'storyforge_avg_authoring_read': {
+          const { settings, ...summary } = await native.discloseMcpAvgDraft(owner, command.args)
+          await readAuthorizedWorkspace(this.auth)
+          const attachment = await this.attachments.add(new Blob([JSON.stringify(settings)], { type: 'application/json' }),
+            'storyforge-avg-authoring-settings.json', this.auth.signal)
+          return { state: 'completed', result: { ...summary, attachment } }
+        }
+        case 'storyforge_avg_authoring_world_choices': {
+          const { page, review } = await native.readMcpAvgWorldChoices(owner, command.args)
+          if (review.choices.hash !== pending.avgAuthoring?.choices?.hash) throw new McpActionError('conflict', 'The native world choices changed after review.')
+          await readAuthorizedWorkspace(this.auth)
+          const attachment = await this.attachments.add(new Blob([JSON.stringify(page.choices)], { type: 'application/json' }),
+            'storyforge-avg-worlds.json', this.auth.signal)
+          return { state: 'completed', result: { nextBeforeChoiceKey: page.nextBeforeChoiceKey, attachment } }
+        }
+      }
     }
     if (command.name === 'storyforge_avg_player_action') {
       const { applyMcpAvgAction } = await import('./avg-player')

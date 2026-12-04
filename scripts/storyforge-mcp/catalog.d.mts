@@ -153,7 +153,7 @@ export interface McpToolArguments {
   storyforge_workspace_search: RequestKey & { query: string; kind?: 'all' | 'works' | 'worlds' | 'chapters' | 'characters' | 'settings' }
   storyforge_workspace_update_metadata: RequestKey & { expectedUpdatedAt: number; title: string; description: string }
   storyforge_workspace_create: RequestKey & {
-    product: 'longform' | 'short-novel' | 'world-engine' | 'ai-town'
+    product: 'longform' | 'short-novel' | 'world-engine' | 'ai-town' | 'avg'
     title: string
     description?: string
     targetWordCount?: number
@@ -503,6 +503,11 @@ export interface McpToolArguments {
   storyforge_product_runtime_list: { beforeSessionId?: number }
   storyforge_product_runtime_get: { sessionId: number }
   storyforge_product_runtime_create: RequestKey & Release & { title: string; worldGroupId?: number }
+  storyforge_avg_authoring_get: Record<string, never>
+  storyforge_avg_authoring_read: RequestKey & { expectedRevision: string }
+  storyforge_avg_authoring_save: RequestKey & { expectedRevision: string; title: string; settings: import('../../src/lib/avg/authoring-contract').AvgAuthoringSettingsV1 }
+  storyforge_avg_authoring_world_choices: RequestKey & { expectedRevision: string; beforeChoiceKey?: string }
+  storyforge_avg_authoring_world_select: RequestKey & { expectedRevision: string; releaseId: number; releaseHash: string; sourceDeclarationHash?: string }
   storyforge_avg_player_view: { sessionId: number }
   storyforge_avg_player_action: RequestKey & { sessionId: number; baseSequence: number; baseStateHash: string;
     action: { type: 'reach-beat'; beatKey: string } | { type: 'choose'; choiceKey: string } | { type: 'item'; actionKey: string } }

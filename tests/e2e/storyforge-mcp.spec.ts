@@ -6558,6 +6558,88 @@ test('MCP enables native multi-world mode and manages its groups and connections
   } finally { await client.close() }
 })
 
+test('MCP creates an AVG Work, edits its actual planning form and binds the selected immutable world', async ({ page }) => {
+  test.setTimeout(150_000)
+  await openHome(page)
+  const world = await page.evaluate(async () => {
+    const path = '/storyforge/tests/helpers/current-product-world.ts'
+    const { seedCurrentProductWorld } = await import(path) as typeof import('../helpers/current-product-world')
+    const { scope, release } = await seedCurrentProductWorld('灯港的冻结世界')
+    return { releaseId: release.id!, releaseHash: release.contentHash, label: release.label, projectId: scope.projectId, canonical: release.manifestJson }
+  })
+  let client = await connect(page, '授权创建新工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const confirm = async (name: string, input: object, expected: string, label: string) => {
+    const pending = await invoke(client, name, input)
+    expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+    await expect(dialog).toContainText(label)
+    await approve()
+    return waitForOperation(client, pending.operationId!, expected)
+  }
+  const original = (result: ToolResponse) => readMcpAttachment(client, result.result?.attachment as McpTestAttachment).then(bytes => JSON.parse(bytes.toString('utf8')))
+  try {
+    expect((await invoke(client, 'workspace_create', { product: 'avg', title: '灯港来信', targetWordCount: 100,
+      requestKey: 'reject-unrelated-avg-creation-options' })).state).toBe('invalid_input')
+    const created = await confirm('workspace_create', { product: 'avg', title: '灯港来信', requestKey: 'create-native-avg-project-and-draft' }, 'committed', '灯港来信')
+    const destination = created.result?.workspace as { projectId: number; work: { id: number; kind: string; title: string } }
+    expect(destination.work).toMatchObject({ kind: 'avg', title: '灯港来信' })
+    expect(created.result?.path).toBe(`/avg/vision?project=${destination.projectId}`)
+    await simulateMcpReplyLoss(page, created.operationId!)
+    expect((await waitForOperation(client, created.operationId!, 'committed')).result).toEqual(created.result)
+    await client.close()
+    await page.goto('./home/settings?project=' + destination.projectId)
+    client = await connect(page, '授权操作当前工作区')
+    const get = () => invoke(client, 'avg_authoring_get')
+    const first = await get()
+    expect(first.result).toMatchObject({ draftId: created.result?.draftId, title: '灯港来信', revision: 0, worldReleaseId: null, productionId: null })
+    expect(first.result).not.toHaveProperty('settings')
+    const read = (row: ToolResponse, requestKey: string, title: string) => confirm('avg_authoring_read',
+      { expectedRevision: row.result?.expectedRevision, requestKey }, 'completed', title).then(original)
+    const defaults = await read(first, 'disclose-native-avg-defaults', '灯港来信')
+    expect(defaults).toMatchObject({ aspectRatio: '16:9', playerRole: '', targetPlayMinutes: 30, targetEndingCount: 2 })
+    const title = '灯港来信与密封信', settings = { ...defaults, aspectRatio: '4:3', playerRole: '保管人', openingSituation: '面对一封仍未开启的信。', targetPlayMinutes: 45 }
+    const edited = await confirm('avg_authoring_save', { title, settings, expectedRevision: first.result?.expectedRevision,
+      requestKey: 'save-the-actual-avg-planning-form' }, 'committed', settings.openingSituation)
+    expect(edited.result).toMatchObject({ title, revision: 1, worldReleaseId: null, snapshotId: expect.any(Number) })
+    expect(await read(edited, 'disclose-saved-original-avg-form', title)).toEqual(settings)
+    expect((await invoke(client, 'avg_authoring_save', { title, settings, expectedRevision: first.result?.expectedRevision,
+      requestKey: 'reject-stale-avg-form-revision' })).state).toBe('conflict')
+    const choices = await confirm('avg_authoring_world_choices', { expectedRevision: edited.result?.expectedRevision, requestKey: 'disclose-real-avg-world-choices' },
+      'completed', world.label).then(original)
+    expect(choices).toEqual(expect.arrayContaining([expect.objectContaining({ id: world.releaseId, hash: world.releaseHash, purposeAllowed: true })]))
+    const select = { expectedRevision: edited.result?.expectedRevision, releaseId: world.releaseId, releaseHash: world.releaseHash }
+    expect((await invoke(client, 'avg_authoring_world_select', { ...select, releaseHash: '0'.repeat(64), requestKey: 'reject-wrong-avg-world-hash' })).state).toBe('not_available')
+    const nativeWorld = () => page.evaluate(async ({ projectId, releaseId }) => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const source = await db.worldReleases.get(releaseId)
+      return { sourceManifest: source?.manifestJson, local: (await db.worldReleases.where('projectId').equals(projectId).toArray()).map(row => ({ id: row.id, contentHash: row.contentHash })),
+        productionCount: await db.productProductions.where('projectId').equals(projectId).count() }
+    }, { projectId: destination.projectId, releaseId: world.releaseId })
+    await page.evaluate(async () => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const fail = (patch: Record<string, unknown>) => { if (Object.hasOwn(patch, 'authorEditReceipt')) throw Error('MCP QA interrupted the AVG world-selection receipt') }
+      db.snapshots.hook('updating', fail)
+      ;(window as Window & { clearAvgWorldFault?: () => void }).clearAvgWorldFault = () => db.snapshots.hook('updating').unsubscribe(fail)
+    })
+    try {
+      await confirm('avg_authoring_world_select', { ...select, requestKey: 'interrupt-avg-world-selection-at-receipt' }, 'needs_verification', world.label)
+      expect((await get()).result).toMatchObject({ expectedRevision: edited.result?.expectedRevision, revision: 1, worldReleaseId: null })
+      expect((await nativeWorld()).local).toEqual([])
+    } finally { await page.evaluate(() => (window as Window & { clearAvgWorldFault?: () => void }).clearAvgWorldFault?.()) }
+    const selected = await confirm('avg_authoring_world_select', { ...select, requestKey: 'select-exact-avg-source-world' }, 'committed', world.label)
+    expect(selected.result).toMatchObject({ revision: 2, worldReleaseHash: world.releaseHash, sourcePurposeHash: expect.stringMatching(/^[a-f0-9]{64}$/), productionId: null })
+    expect(selected.result?.worldReleaseId).not.toBe(world.releaseId)
+    expect(await nativeWorld()).toEqual({ sourceManifest: world.canonical, local: [{ id: selected.result?.worldReleaseId, contentHash: world.releaseHash }], productionCount: 0 })
+    await simulateMcpReplyLoss(page, edited.operationId!)
+    expect((await waitForOperation(client, edited.operationId!, 'committed')).result).toEqual(edited.result)
+    await simulateMcpReplyLoss(page, selected.operationId!)
+    expect((await waitForOperation(client, selected.operationId!, 'committed')).result).toEqual(selected.result)
+  } finally { await client.close() }
+})
+
 test('MCP uses native AVG evidence and recovers the original historical player result', async ({ page }) => {
   test.setTimeout(170_000)
   await openHome(page)

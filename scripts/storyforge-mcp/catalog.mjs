@@ -191,6 +191,12 @@ const runtimeSaveHead = { baseSequence: z.number().int().min(0).max(Number.MAX_S
 const tabletopReadHead = { sessionId: id, ...runtimeSaveHead, viewerKey: tabletopCoordinate }
 const checkpointListInput = { sessionId: id, beforeCheckpointId: id.optional() }
 const checkpointSaveInput = { requestKey, sessionId: id, ...runtimeSaveHead, name: z.string().trim().min(1).max(200) }
+const avgFormText = z.string().max(5000)
+const avgAuthoringSettings = z.strictObject({ version: z.literal(1), playerRole: avgFormText, openingSituation: avgFormText,
+  experience: avgFormText, aspectRatio: z.enum(['16:9', '4:3']), targetPlayMinutes: z.number().int().min(1).max(900),
+  targetEndingCount: z.number().int().min(1).max(8), routes: avgFormText, variables: avgFormText, endings: avgFormText,
+  choiceBoundaries: avgFormText, visualLevel: z.enum(['none', 'key-scenes']), audioLevel: z.enum(['none', 'music-sfx']),
+  qualityProfile: z.enum(['prototype', 'internal', 'commercial-candidate']) })
 const branchSource = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('checkpoint'), checkpointId: id, checkpointHash: hash }),
   z.strictObject({ kind: z.literal('head'), ...runtimeSaveHead }),
@@ -350,9 +356,9 @@ const registry = Object.freeze({
     { requestKey, expectedUpdatedAt: id, title: z.string().trim().min(1).max(200), description: z.string().trim().max(20_000) },
     { destructiveHint: true }),
   storyforge_workspace_create: tool(creation, 'Create a StoryForge workspace',
-    'Ask the author to create an independent long novel, short novel, World Engine draft or AI town draft. Returns the real committed native workspace.',
+    'Ask the author to create a long novel, short novel, World Engine draft, AI town draft or AVG draft. Returns the real committed native workspace.',
     {
-      requestKey, product: z.enum(['longform', 'short-novel', 'world-engine', 'ai-town']), title: z.string().trim().min(1),
+      requestKey, product: z.enum(['longform', 'short-novel', 'world-engine', 'ai-town', 'avg']), title: z.string().trim().min(1),
       description: z.string().trim().optional(),
       targetWordCount: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER).optional(),
     }),
@@ -1309,6 +1315,19 @@ const registry = Object.freeze({
   storyforge_product_runtime_create: tool(author, 'Create a native player instance from an immutable product release',
     'Ask the author to start an independent save from the exact released product. Returns the native instance and its actual frozen runtime identity.',
     { requestKey, ...release, title: z.string().trim().min(1).max(160), worldGroupId: id.optional() }),
+  storyforge_avg_authoring_get: tool(workspace, 'Read the current native AVG authoring draft identity',
+    'Read the authorized AVG Work’s draft revision and selected frozen world identity.', {}, { readOnlyHint: true }),
+  storyforge_avg_authoring_read: tool(workspace, 'Disclose the native AVG authoring settings',
+    'Ask the author to disclose the original settings from the exact current AVG draft.', { requestKey, expectedRevision: hash }, { readOnlyHint: true }),
+  storyforge_avg_authoring_save: tool(author, 'Save the native AVG planning form',
+    'Ask the author to confirm the precise settings and Work title against the current draft revision.',
+    { requestKey, expectedRevision: hash, title: z.string().trim().min(1).max(200), settings: avgAuthoringSettings }),
+  storyforge_avg_authoring_world_choices: tool(workspace, 'Disclose StoryForge’s native AVG world picker',
+    'Ask the author to share the selected page of local frozen world identities and their permissions for AVG.',
+    { requestKey, expectedRevision: hash, beforeChoiceKey: z.string().min(1).max(200).optional() }, { readOnlyHint: true }),
+  storyforge_avg_authoring_world_select: tool(author, 'Choose an exact frozen world for the native AVG draft',
+    'Ask the author to select one exact immutable world and purpose declaration from the native picker.',
+    { requestKey, expectedRevision: hash, releaseId: id, releaseHash: hash, sourceDeclarationHash: hash.optional() }),
   storyforge_avg_player_view: tool(workspace, 'Read the current AVG player screen',
     'Read the current visible scene, next beat, currently displayed choices and player-visible objects and evidence for the authorized save.',
     { sessionId: id }, { readOnlyHint: true }),
@@ -1780,6 +1799,7 @@ const productTools = /** @type {const} */ ([
   ['storyforge_screenplay_', ['independent.screenplay']],
   ['storyforge_comic_', ['independent.comic']],
   ['storyforge_motion_', ['independent.motion-drama']],
+  ['storyforge_avg_authoring_', ['upper.avg']],
   ['storyforge_town_player_', ['world-engine', 'upper.ai-town']],
   ['storyforge_town_authoring_', ['upper.ai-town']],
   ['storyforge_town_author_build_', ['upper.ai-town']],

@@ -13,6 +13,8 @@ export interface SnapshotAuthorEditReceiptV1 {
   townSaveRemoval?: { sessionId: number; title: string; detachedSessionIds: number[] }
   adventureSaveRemoval?: { sessionId: number; title: string; detachedSessionIds: number[] }
   avgSaveRemoval?: { sessionId: number; title: string; detachedSessionIds: number[] }
+  avgDraftChange?: { draftId: number; title: string; revision: number; expectedRevision: string; productionId: number | null;
+    worldReleaseId: number | null; worldReleaseHash: string | null; sourcePurposeHash: string | null }
   adventurePackageRemoval?: { releaseId: number; releaseHash: string; title: string; sessionIds: number[];
     deletedMediaAssetCount: number; deletedMediaBindingCount: number; blobObjectIds: number[] }
   townDraftChange?: { draftId: number; title: string; revision: number; expectedRevision: string;
