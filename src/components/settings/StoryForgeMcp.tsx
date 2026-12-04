@@ -280,6 +280,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_open_world_creator_quality_read: '披露此文字开放世界的原生质量工作台',
   storyforge_open_world_creator_quality_change: '记录此文字开放世界的质量决定',
   storyforge_open_world_creator_publish: '正式发布此文字开放世界版本',
+  storyforge_open_world_creator_play: '创建此文字开放世界 Build 的孤立试玩存档',
   storyforge_avg_player_history: '披露 AVG 原生历史回看',
   storyforge_avg_player_media_read: '披露 AVG 当前场景或历史的冻结媒资',
   storyforge_avg_authoring_read: '披露 AVG 原生方案内容',

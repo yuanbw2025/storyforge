@@ -601,6 +601,9 @@ export interface McpToolArguments {
   storyforge_open_world_creator_release_preview: { productionId: number; buildId: number }
   storyforge_open_world_creator_publish: RequestKey & { productionId: number; buildId: number; adoptionIntentHash: string;
     expectedPackageHash: string; qualityReceiptHash: string; label: string }
+  storyforge_open_world_creator_play_preview: { productionId: number; buildId: number; worldGroupId?: number }
+  storyforge_open_world_creator_play: RequestKey & { productionId: number; buildId: number; worldGroupId?: number;
+    previewHash: string; expectedPackageHash: string }
   storyforge_adventure_player_view: { sessionId: number }
   storyforge_adventure_player_action: RequestKey & RuntimeSaveHead & { sessionId: number; action:
     { type: 'act'; actionKey: string } | { type: 'choose'; choiceKey: string } | { type: 'allocate-skill-point'; abilityKey: string } }

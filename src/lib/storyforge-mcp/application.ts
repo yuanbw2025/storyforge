@@ -1161,6 +1161,11 @@ export class McpApplication {
           result = { state: 'available', result: await previewMcpCreatorPublication(owner!, command.args) }
           break
         }
+        case 'storyforge_open_world_creator_play_preview': {
+          const { readMcpCreatorPlayPreview } = await import('./open-world-creator-preview')
+          result = { state: 'available', result: await readMcpCreatorPlayPreview(owner!, command.args) }
+          break
+        }
         case 'storyforge_adventure_player_view': {
           const { getMcpAdventurePlayer } = await import('./adventure-player')
           result = { state: 'available', result: await getMcpAdventurePlayer(owner!, command.args.sessionId) }
@@ -1838,6 +1843,13 @@ export class McpApplication {
     if (row.nativeProductionId && row.nativeBuildId && row.name === 'storyforge_open_world_creator_quality_change') {
       const { recoverMcpCreatorQualityChange } = await import('./open-world-creator-quality')
       const native = await recoverMcpCreatorQualityChange(await readAuthorizedWorkspace(this.auth), row.nativeProductionId, row.nativeBuildId, row.id)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.nativeProductionId && row.nativeBuildId && row.name === 'storyforge_open_world_creator_play') {
+      const { recoverMcpCreatorPreviewPlay } = await import('./open-world-creator-preview')
+      const native = await recoverMcpCreatorPreviewPlay(await readAuthorizedWorkspace(this.auth), {
+        productionId: row.nativeProductionId, buildId: row.nativeBuildId,
+      }, row.id)
       if (native) return { state: 'committed', operationId: row.id, result: native }
     }
     if (row.name === 'storyforge_product_runtime_create') {
@@ -3455,6 +3467,11 @@ export class McpApplication {
       pending.openWorldCreator = { label: preview.title, buildNumber: preview.buildNumber,
         publication: { ...preview, label: command.args.label } }
     }
+    if (command.name === 'storyforge_open_world_creator_play') {
+      const { checkMcpCreatorPlay } = await import('./open-world-creator-preview')
+      const preview = await checkMcpCreatorPlay(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.openWorldCreator = { label: preview.title, buildNumber: preview.buildNumber, run: preview }
+    }
     if (command.name === 'storyforge_avg_player_action') {
       const { checkMcpAvgAction } = await import('./avg-player')
       const { view, text } = await checkMcpAvgAction(await readAuthorizedWorkspace(this.auth), command.args)
@@ -3894,6 +3911,7 @@ export class McpApplication {
         nativeOpenWorldCreatorStartCommandId: pending.openWorldCreatorStart.commandId } : {}),
       ...(command.name === 'storyforge_product_production_run' || command.name === 'storyforge_open_world_creator_run' ||
         command.name === 'storyforge_open_world_creator_publish' || command.name === 'storyforge_open_world_creator_quality_change' ||
+        command.name === 'storyforge_open_world_creator_play' ||
         command.name === 'storyforge_avg_authoring_assembly_input_stage' ||
         command.name === 'storyforge_avg_authoring_assembly_candidate_adopt' || command.name === 'storyforge_avg_authoring_assembly_compile' ||
         command.name === 'storyforge_avg_authoring_assembly_preview_play' || command.name === 'storyforge_avg_authoring_prototype_route_confirm' ||
@@ -5539,6 +5557,10 @@ export class McpApplication {
       if (!creatorAcknowledgements?.publication) throw mcpUnavailable()
       const { publishMcpCreatorRelease } = await import('./open-world-creator-release')
       return publishMcpCreatorRelease(owner, this.auth, command.args, row.id, creatorAcknowledgements.publication)
+    }
+    if (command.name === 'storyforge_open_world_creator_play') {
+      const { startMcpCreatorPreview } = await import('./open-world-creator-preview')
+      return { state: 'committed', result: await startMcpCreatorPreview(owner, this.auth, command.args, row.id) }
     }
     if (command.name === 'storyforge_avg_authoring_assembly_brief_read') {
       const { readMcpAvgAssemblyBrief } = await import('./avg-assembly')
