@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   TtrpgCampaignContentV1,
@@ -12,34 +13,34 @@ export const TTRPG_CAMPAIGN_PROPOSAL_SECTIONS_V2 = [
   'background', 'coreConflict', 'opening', 'fronts', 'secrets', 'endings',
 ] as const satisfies readonly TtrpgCampaignProposalSectionV2[]
 
-function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_3823eaa5a489caa4706f5369", `[ttrpg-campaign-proposal] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
-function record(value: unknown, label: string): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(`${label} 必须是对象`)
+function fail(message: string | SfProjectCopyFragment): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_3823eaa5a489caa4706f5369", `[ttrpg-campaign-proposal] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message)) }
+function record(value: unknown, label: string | SfProjectCopyFragment): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(((sfDetailP0)=>new SfProjectCopyText("/source_7cf1621755353d73468f17f0",`${sfDetailP0} 必须是对象`,{p0:sfDetailP0}))(sfCopyParameter(label)))
   return value as Record<string, unknown>
 }
-function exact(value: Record<string, unknown>, keys: readonly string[], label: string): void {
+function exact(value: Record<string, unknown>, keys: readonly string[], label: string | SfProjectCopyFragment): void {
   const actual = Object.keys(value).sort(); const expected = [...keys].sort()
-  if (actual.length !== expected.length || actual.some((key, index) => key !== expected[index])) fail(`${label} 字段不精确:${actual.join(',')}`)
+  if (actual.length !== expected.length || actual.some((key, index) => key !== expected[index])) fail(((sfDetailP02,sfDetailP1)=>new SfProjectCopyText("/source_2a52cd0a556e5a8ec27b22e8",`${sfDetailP02} 字段不精确:${sfDetailP1}`,{p0:sfDetailP02,p1:sfDetailP1}))(sfCopyParameter(label),sfCopyParameter(actual.join(','))))
 }
-function text(value: unknown, label: string, maximum = 10_000, allowEmpty = false): string {
-  if (typeof value !== 'string') fail(`${label} 必须是字符串`)
+function text(value: unknown, label: string | SfProjectCopyFragment, maximum = 10_000, allowEmpty = false): string {
+  if (typeof value !== 'string') fail(((sfDetailP03)=>new SfProjectCopyText("/source_105f4c9e14088064ffa0f788",`${sfDetailP03} 必须是字符串`,{p0:sfDetailP03}))(sfCopyParameter(label)))
   const parsed = value.trim().normalize('NFC')
-  if ((!allowEmpty && !parsed) || parsed.length > maximum) fail(`${label} 为空或过长`)
+  if ((!allowEmpty && !parsed) || parsed.length > maximum) fail(((sfDetailP04)=>new SfProjectCopyText("/source_cf7a17e1a1147277c73b3e4b",`${sfDetailP04} 为空或过长`,{p0:sfDetailP04}))(sfCopyParameter(label)))
   return parsed
 }
-function key(value: unknown, label: string): string {
+function key(value: unknown, label: string | SfProjectCopyFragment): string {
   const parsed = text(value, label, 200)
-  if (!KEY.test(parsed)) fail(`${label} 不是稳定 key`)
+  if (!KEY.test(parsed)) fail(((sfDetailP05)=>new SfProjectCopyText("/source_0efe6b06abd8fcb0c703451f",`${sfDetailP05} 不是稳定 key`,{p0:sfDetailP05}))(sfCopyParameter(label)))
   return parsed
 }
-function bool(value: unknown, label: string): boolean {
-  if (typeof value !== 'boolean') fail(`${label} 必须是 boolean`)
+function bool(value: unknown, label: string | SfProjectCopyFragment): boolean {
+  if (typeof value !== 'boolean') fail(((sfDetailP06)=>new SfProjectCopyText("/source_ffcc1906c85709f3851d8e6c",`${sfDetailP06} 必须是 boolean`,{p0:sfDetailP06}))(sfCopyParameter(label)))
   return value
 }
-function texts(value: unknown, label: string, minimum = 0, maximum = 20): string[] {
-  if (!Array.isArray(value) || value.length < minimum || value.length > maximum) fail(`${label} 数量无效`)
-  const parsed = value.map((item, index) => text(item, `${label}[${index}]`, 2_000))
-  if (new Set(parsed).size !== parsed.length) fail(`${label} 不允许重复`)
+function texts(value: unknown, label: string | SfProjectCopyFragment, minimum = 0, maximum = 20): string[] {
+  if (!Array.isArray(value) || value.length < minimum || value.length > maximum) fail(((sfDetailP07)=>new SfProjectCopyText("/source_8e3231629b05b4c3482cf1b0",`${sfDetailP07} 数量无效`,{p0:sfDetailP07}))(sfCopyParameter(label)))
+  const parsed = value.map((item, index) => text(item, sfCopyPath(["","[","]"],[sfCopyParameter(label),sfCopyParameter(index)]), 2_000))
+  if (new Set(parsed).size !== parsed.length) fail(((sfDetailP08)=>new SfProjectCopyText("/source_6415046bc7bd352d121bb35d",`${sfDetailP08} 不允许重复`,{p0:sfDetailP08}))(sfCopyParameter(label)))
   return parsed
 }
 
@@ -50,7 +51,7 @@ function parseProposal(value: unknown, index: number): TtrpgCampaignProposalV2 {
     'frontConcepts', 'secretConcepts', 'endingConcepts', 'sourceRefs',
   ], `proposals[${index}]`)
   const structure = text(row.structure, 'proposal.structure', 40)
-  if (!['linear', 'branching', 'node-based', 'sandbox'].includes(structure)) fail('proposal.structure 枚举无效')
+  if (!['linear', 'branching', 'node-based', 'sandbox'].includes(structure)) fail(new SfProjectCopyText("/source_878a586fc46b3e24b433f7ff",'proposal.structure 枚举无效'))
   const sourceRefs = texts(row.sourceRefs, 'proposal.sourceRefs', 1, 100)
   sourceRefs.forEach((source, sourceIndex) => key(source, `proposal.sourceRefs[${sourceIndex}]`))
   return {
@@ -67,28 +68,28 @@ function parseProposal(value: unknown, index: number): TtrpgCampaignProposalV2 {
 export function parseTtrpgCampaignDesignV2(value: unknown): TtrpgCampaignDesignV2 {
   const row = record(value, 'campaignDesign')
   exact(row, ['schema', 'version', 'origin', 'sourceWorldContentHash', 'proposals', 'selection', 'candidateEvidence'], 'campaignDesign')
-  if (row.schema !== 'storyforge.ttrpg-campaign-design' || row.version !== 2) fail('schema/version 无效')
+  if (row.schema !== 'storyforge.ttrpg-campaign-design' || row.version !== 2) fail(new SfProjectCopyText("/source_bfa0c1136baa7be790e1f4df",'schema/version 无效'))
   const origin = text(row.origin, 'origin', 40)
-  if (!['author-guided', 'ai-candidate'].includes(origin)) fail('origin 无效')
-  if (!isSha256Hash(row.sourceWorldContentHash)) fail('sourceWorldContentHash 无效')
-  if (!Array.isArray(row.proposals) || row.proposals.length < 2 || row.proposals.length > 3) fail('必须有 2～3 个战役提案')
+  if (!['author-guided', 'ai-candidate'].includes(origin)) fail(new SfProjectCopyText("/source_7fd77641fccfe0edf525e577",'origin 无效'))
+  if (!isSha256Hash(row.sourceWorldContentHash)) fail(new SfProjectCopyText("/source_7eb233b0fecfa32427b41fce",'sourceWorldContentHash 无效'))
+  if (!Array.isArray(row.proposals) || row.proposals.length < 2 || row.proposals.length > 3) fail(new SfProjectCopyText("/source_db74d80594f3e20b62132a92",'必须有 2～3 个战役提案'))
   const proposals = row.proposals.map(parseProposal)
   const proposalKeys = proposals.map(proposal => proposal.proposalKey)
-  if (new Set(proposalKeys).size !== proposalKeys.length) fail('proposalKey 重复')
+  if (new Set(proposalKeys).size !== proposalKeys.length) fail(new SfProjectCopyText("/source_c34e3129da52b0cb5f7abe6d",'proposalKey 重复'))
   const selection = record(row.selection, 'selection')
   exact(selection, ['baseProposalKey', 'sectionSources', 'lockedSections', 'authorNotes', 'confirmed'], 'selection')
   const baseProposalKey = key(selection.baseProposalKey, 'selection.baseProposalKey')
-  if (!proposalKeys.includes(baseProposalKey)) fail('baseProposalKey 不属于提案集')
+  if (!proposalKeys.includes(baseProposalKey)) fail(new SfProjectCopyText("/source_80b043aa74a6fa2ec5f499db",'baseProposalKey 不属于提案集'))
   const sectionSourcesRow = record(selection.sectionSources, 'selection.sectionSources')
   exact(sectionSourcesRow, TTRPG_CAMPAIGN_PROPOSAL_SECTIONS_V2, 'selection.sectionSources')
   const sectionSources = Object.fromEntries(TTRPG_CAMPAIGN_PROPOSAL_SECTIONS_V2.map(section => {
     const proposalKey = key(sectionSourcesRow[section], `selection.sectionSources.${section}`)
-    if (!proposalKeys.includes(proposalKey)) fail(`sectionSources.${section} 不属于提案集`)
+    if (!proposalKeys.includes(proposalKey)) fail(((sfDetailP09)=>new SfProjectCopyText("/source_4875ffb1eb1fa2e9c5de75ee",`sectionSources.${sfDetailP09} 不属于提案集`,{p0:sfDetailP09}))(sfCopyParameter(section)))
     return [section, proposalKey]
   })) as Record<TtrpgCampaignProposalSectionV2, string>
   const lockedSections = texts(selection.lockedSections, 'selection.lockedSections', 0, TTRPG_CAMPAIGN_PROPOSAL_SECTIONS_V2.length)
     .map(section => {
-      if (!TTRPG_CAMPAIGN_PROPOSAL_SECTIONS_V2.includes(section as TtrpgCampaignProposalSectionV2)) fail(`未知锁定分区:${section}`)
+      if (!TTRPG_CAMPAIGN_PROPOSAL_SECTIONS_V2.includes(section as TtrpgCampaignProposalSectionV2)) fail(((sfDetailP010)=>new SfProjectCopyText("/source_c9801d6fc758b7215b41e8fc",`未知锁定分区:${sfDetailP010}`,{p0:sfDetailP010}))(sfCopyParameter(section)))
       return section as TtrpgCampaignProposalSectionV2
     })
   let candidateEvidence: TtrpgCampaignDesignV2['candidateEvidence'] = null
@@ -96,10 +97,10 @@ export function parseTtrpgCampaignDesignV2(value: unknown): TtrpgCampaignDesignV
     const evidence = record(row.candidateEvidence, 'candidateEvidence')
     exact(evidence, ['runId', 'candidateHash', 'contextManifestHash'], 'candidateEvidence')
     if (!Number.isInteger(evidence.runId) || Number(evidence.runId) < 1
-      || !isSha256Hash(evidence.candidateHash) || !isSha256Hash(evidence.contextManifestHash)) fail('candidateEvidence 无效')
+      || !isSha256Hash(evidence.candidateHash) || !isSha256Hash(evidence.contextManifestHash)) fail(new SfProjectCopyText("/source_ceac7933c500675e70b2698a",'candidateEvidence 无效'))
     candidateEvidence = { runId: Number(evidence.runId), candidateHash: String(evidence.candidateHash), contextManifestHash: String(evidence.contextManifestHash) }
   }
-  if ((origin === 'ai-candidate') !== (candidateEvidence != null)) fail('AI 提案与 durable candidate evidence 不闭合')
+  if ((origin === 'ai-candidate') !== (candidateEvidence != null)) fail(new SfProjectCopyText("/source_b8206657586309f7ed780539",'AI 提案与 durable candidate evidence 不闭合'))
   return {
     schema: 'storyforge.ttrpg-campaign-design', version: 2,
     origin: origin as TtrpgCampaignDesignV2['origin'], sourceWorldContentHash: String(row.sourceWorldContentHash),
@@ -125,7 +126,7 @@ export interface ResolvedTtrpgCampaignDesignV2 {
 export function resolveTtrpgCampaignDesignV2(value: TtrpgCampaignDesignV2 | unknown): ResolvedTtrpgCampaignDesignV2 {
   const design = parseTtrpgCampaignDesignV2(value)
   const donor = (section: TtrpgCampaignProposalSectionV2) => (
-    design.proposals.find(proposal => proposal.proposalKey === design.selection.sectionSources[section]) ?? fail(`分区来源缺失:${section}`)
+    design.proposals.find(proposal => proposal.proposalKey === design.selection.sectionSources[section]) ?? fail(((sfDetailP011)=>new SfProjectCopyText("/source_6383c1f3f2c17b5ba32bcca1",`分区来源缺失:${sfDetailP011}`,{p0:sfDetailP011}))(sfCopyParameter(section)))
   )
   return {
     background: donor('background').background,
@@ -147,7 +148,7 @@ export function createAuthorGuidedTtrpgCampaignDesignV2(input: {
   structure: TtrpgCampaignProposalV2['structure']
   sourceRefs: string[]
 }): TtrpgCampaignDesignV2 {
-  if (!isSha256Hash(input.sourceWorldContentHash)) fail('世界 hash 无效')
+  if (!isSha256Hash(input.sourceWorldContentHash)) fail(new SfProjectCopyText("/source_7a602de86bcfa322f300f6ed",'世界 hash 无效'))
   const sourceRefs = [...new Set(input.sourceRefs.length ? input.sourceRefs : [`world:${input.sourceWorldContentHash}`])]
   const proposals: TtrpgCampaignProposalV2[] = [
     {

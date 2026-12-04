@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /**
  * 统一 Workspace/World/Work 作用域门。
@@ -50,24 +51,24 @@ export async function resolveReadScopeLike(value: WorkspaceScopeLike): Promise<W
 /** Resolve only a genuine World owner. Explicit owners never follow active Work/World pointers. */
 export async function resolveWorldOwnerScopeLike(value: WorldOwnerScopeLike): Promise<WorldOwnerScope> {
   const projectId = typeof value === 'number' ? value : value.projectId
-  if (!Number.isSafeInteger(projectId) || projectId < 1) fail('World owner 缺少有效的 projectId')
+  if (!Number.isSafeInteger(projectId) || projectId < 1) fail(new SfProjectCopyText("/source_d1c37658747d6dcfbe91a0db",'World owner 缺少有效的 projectId'))
   const project = await db.projects.get(projectId)
-  if (!project || !isWorkspaceUid(project.workspaceUid)) fail('World owner 对应的工作区身份无效')
+  if (!project || !isWorkspaceUid(project.workspaceUid)) fail(new SfProjectCopyText("/source_6522f0001cfbb6f228c99186",'World owner 对应的工作区身份无效'))
   const worldId = typeof value === 'number' ? project.activeWorldId : value.worldId
-  if (worldId == null || !Number.isSafeInteger(worldId) || worldId < 1) fail('World owner 缺少有效的 worldId')
+  if (worldId == null || !Number.isSafeInteger(worldId) || worldId < 1) fail(new SfProjectCopyText("/source_de0977055844fb59604de733",'World owner 缺少有效的 worldId'))
   const world = await db.worlds.get(worldId)
   if (!world || world.projectId !== projectId || !isCurrentWorldCode(world.identityKind, world.code)
     || (project.workspacePurpose === 'world-engine' ? world.identityKind !== 'world-draft'
       : project.workspacePurpose !== 'independent-work' || world.identityKind !== 'workspace-scope')) {
-    fail('World owner 不是工作区中有效的世界')
+    fail(new SfProjectCopyText("/source_6ed851b8595903eacf65c4b6",'World owner 不是工作区中有效的世界'))
   }
   return { projectId, worldId }
 }
 
 const REGISTRY_BY_NAME = new Map(PROJECT_TABLES.map(spec => [spec.name, spec] as const))
 
-function fail(message: string): never {
-  throw ((sfErrorP0) => new SfProjectCopyError("/source_fe6fb34f7b4b0a73956927bf", `[scope] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
+function fail(message: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_fe6fb34f7b4b0a73956927bf", `[scope] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message))
 }
 
 export async function resolveScope(input: ScopeInput): Promise<WorkspaceScope> {
@@ -81,10 +82,10 @@ export async function resolveScope(input: ScopeInput): Promise<WorkspaceScope> {
       || scope.worldId <= 0
       || scope.workId <= 0
     ) {
-      fail('WorkspaceScope 必须包含有效的 projectId/worldId/workId')
+      fail(new SfProjectCopyText("/source_2ca8c7212ff5bdd093d7f14d",'WorkspaceScope 必须包含有效的 projectId/worldId/workId'))
     }
     if (input.projectId != null && input.projectId !== scope.projectId) {
-      fail('projectId 与 WorkspaceScope.projectId 不一致')
+      fail(new SfProjectCopyText("/source_84d224359f0c9afa02bfa9ea",'projectId 与 WorkspaceScope.projectId 不一致'))
     }
     const [project, world, work] = await Promise.all([
       db.projects.get(scope.projectId),
@@ -92,11 +93,11 @@ export async function resolveScope(input: ScopeInput): Promise<WorkspaceScope> {
       db.works.get(scope.workId),
     ])
     if (!project || world?.projectId !== scope.projectId || work?.projectId !== scope.projectId || work.worldId !== scope.worldId) {
-      fail('WorkspaceScope 不是当前工作区的有效 World/Work')
+      fail(new SfProjectCopyText("/source_f65d657d55486e7342170a49",'WorkspaceScope 不是当前工作区的有效 World/Work'))
     }
     return scope
   }
-  if (input.projectId == null) fail('缺少 projectId 或 WorkspaceScope')
+  if (input.projectId == null) fail(new SfProjectCopyText("/source_cb10cdf5ad3ac2111fdb30c8",'缺少 projectId 或 WorkspaceScope'))
   return resolveWorkspaceScope(input.projectId)
 }
 
@@ -113,7 +114,7 @@ export function scopeTransactionTables(...tables: Table[]): Table[] {
 
 export function getTableSpec(tableName: string): TableSpec {
   const spec = REGISTRY_BY_NAME.get(tableName)
-  if (!spec) fail(`目标表 ${tableName} 未登记在 PROJECT_TABLES`)
+  if (!spec) fail(((sfDetailP0)=>new SfProjectCopyText("/source_59bcbac4d1730dd435378224",`目标表 ${sfDetailP0} 未登记在 PROJECT_TABLES`,{p0:sfDetailP0}))(sfCopyParameter(tableName)))
   return spec
 }
 
@@ -192,7 +193,7 @@ function assertOwnerScope(scope: WorldOwnerScope, spec: TableSpec, options: Scop
   if ('workId' in scope && typeof scope.workId === 'number' && Number.isSafeInteger(scope.workId) && scope.workId > 0) return
   if (!Number.isSafeInteger(scope.projectId) || scope.projectId < 1 || !Number.isSafeInteger(scope.worldId) || scope.worldId < 1
     || options.owner !== 'world' || !spec.domainOwner?.allowed.includes('world') || locatorOwner(spec, 'world') !== 'world') {
-    fail(`${spec.name} 需要真实 Work 作用域；World owner 仅允许显式的世界操作`)
+    fail(((sfDetailP02)=>new SfProjectCopyText("/source_357581dc864dafeffc3e9169",`${sfDetailP02} 需要真实 Work 作用域；World owner 仅允许显式的世界操作`,{p0:sfDetailP02}))(sfCopyParameter(spec.name)))
   }
 }
 
@@ -261,7 +262,7 @@ export function readOwnedRowsInTransactionV1<T = Record<string, unknown>>(
 ): Promise<T[]> {
   try {
     if ((tableName !== 'histories' && tableName !== 'worldGroups') || options.owner !== 'world') {
-      fail('原事务读取只开放历史作者所需的 World 表')
+      fail(new SfProjectCopyText("/source_1bb556df719555f448592fe4",'原事务读取只开放历史作者所需的 World 表'))
     }
     const native = transaction.idbtrans
     const readTable: ScopeReadTableV1 = spec => {
@@ -270,7 +271,7 @@ export function readOwnedRowsInTransactionV1<T = Record<string, unknown>>(
       if (transaction.db !== db || !transaction.active || !native || transaction.idbtrans !== native
         || !root.active || root.idbtrans !== native
         || !transaction.storeNames.includes(spec.table.name) || !native.objectStoreNames.contains(spec.table.name)) {
-        fail('历史作者读取的原事务已失效或缺少注册表')
+        fail(new SfProjectCopyText("/source_890d0072bf3bce3de21b2722",'历史作者读取的原事务已失效或缺少注册表'))
       }
       return transaction.table<Record<string, unknown>, number>(spec.table.name)
     }
@@ -319,37 +320,37 @@ export function stampNewRecord<T>(
   const owner = locatorOwner(spec, options.owner)
   const locator = spec.domainOwner?.locator
   if (!locator || locator.kind === 'workspace' || owner == null) {
-    if (result.worldId != null || result.workId != null) fail(`${tableName} 不允许携带 World/Work owner`)
+    if (result.worldId != null || result.workId != null) fail(((sfDetailP03)=>new SfProjectCopyText("/source_22d2f5e40c85e86980293efa",`${sfDetailP03} 不允许携带 World/Work owner`,{p0:sfDetailP03}))(sfCopyParameter(tableName)))
     return result as T
   }
   if (locator.kind === 'exclusive-fields') {
     const selected = owner === 'world' ? 'worldId' : 'workId'
     const other = selected === 'worldId' ? 'workId' : 'worldId'
-    if (result[selected] != null && result[selected] !== scopeValue(scope, owner)) fail(`${tableName}.${selected} 越过当前 scope`)
-    if (result[other] != null) fail(`${tableName} 不能同时绑定 World 和 Work`)
+    if (result[selected] != null && result[selected] !== scopeValue(scope, owner)) fail(((sfDetailP04,sfDetailP1)=>new SfProjectCopyText("/source_7a0ad2656361e7ee3e6418ca",`${sfDetailP04}.${sfDetailP1} 越过当前 scope`,{p0:sfDetailP04,p1:sfDetailP1}))(sfCopyParameter(tableName),sfCopyParameter(selected)))
+    if (result[other] != null) fail(((sfDetailP05)=>new SfProjectCopyText("/source_2131d326eaaaea73282df5af",`${sfDetailP05} 不能同时绑定 World 和 Work`,{p0:sfDetailP05}))(sfCopyParameter(tableName)))
     result[selected] = scopeValue(scope, owner)
     result[other] = null
   } else if (locator.kind === 'exclusive-work-instance') {
     if (owner === 'world' && locator.worldField) {
-      if (result[locator.workField] != null || result[locator.instanceField] != null) fail(`${tableName} 不能同时绑定多个 owner`)
-      if (result[locator.worldField] != null && result[locator.worldField] !== scope.worldId) fail(`${tableName}.${locator.worldField} 越过当前 scope`)
+      if (result[locator.workField] != null || result[locator.instanceField] != null) fail(((sfDetailP06)=>new SfProjectCopyText("/source_e64088be7021e6579c734d32",`${sfDetailP06} 不能同时绑定多个 owner`,{p0:sfDetailP06}))(sfCopyParameter(tableName)))
+      if (result[locator.worldField] != null && result[locator.worldField] !== scope.worldId) fail(((sfDetailP07,sfDetailP12)=>new SfProjectCopyText("/source_7a0ad2656361e7ee3e6418ca",`${sfDetailP07}.${sfDetailP12} 越过当前 scope`,{p0:sfDetailP07,p1:sfDetailP12}))(sfCopyParameter(tableName),sfCopyParameter(locator.worldField)))
       result[locator.worldField] = scope.worldId
       result[locator.workField] = null
       result[locator.instanceField] = null
       return result as T
     }
-    if (owner !== 'work') fail(`${tableName} 通用 scope 只能创建 Work-owned 记录`)
-    if (locator.worldField && result[locator.worldField] != null) fail(`${tableName} 不能同时绑定 World 和 Work`)
+    if (owner !== 'work') fail(((sfDetailP08)=>new SfProjectCopyText("/source_131e0a175a6af8b2dd765154",`${sfDetailP08} 通用 scope 只能创建 Work-owned 记录`,{p0:sfDetailP08}))(sfCopyParameter(tableName)))
+    if (locator.worldField && result[locator.worldField] != null) fail(((sfDetailP09)=>new SfProjectCopyText("/source_2131d326eaaaea73282df5af",`${sfDetailP09} 不能同时绑定 World 和 Work`,{p0:sfDetailP09}))(sfCopyParameter(tableName)))
     if (result[locator.workField] != null && result[locator.workField] !== scopeValue(scope, 'work')) {
-      fail(`${tableName}.${locator.workField} 越过当前 scope`)
+      fail(((sfDetailP010,sfDetailP13)=>new SfProjectCopyText("/source_7a0ad2656361e7ee3e6418ca",`${sfDetailP010}.${sfDetailP13} 越过当前 scope`,{p0:sfDetailP010,p1:sfDetailP13}))(sfCopyParameter(tableName),sfCopyParameter(locator.workField)))
     }
-    if (result[locator.instanceField] != null) fail(`${tableName} 不能同时绑定 Work 和运行实例`)
+    if (result[locator.instanceField] != null) fail(((sfDetailP011)=>new SfProjectCopyText("/source_b0e29364b6c03d4e28dd8041",`${sfDetailP011} 不能同时绑定 Work 和运行实例`,{p0:sfDetailP011}))(sfCopyParameter(tableName)))
     result[locator.workField] = scopeValue(scope, 'work')
     result[locator.instanceField] = null
   } else if (locator.kind === 'field') {
     const field = locator.field
     const expected = scopeValue(scope, owner)
-    if (result[field] != null && result[field] !== expected) fail(`${tableName}.${field} 越过当前 scope`)
+    if (result[field] != null && result[field] !== expected) fail(((sfDetailP012,sfDetailP14)=>new SfProjectCopyText("/source_7a0ad2656361e7ee3e6418ca",`${sfDetailP012}.${sfDetailP14} 越过当前 scope`,{p0:sfDetailP012,p1:sfDetailP14}))(sfCopyParameter(tableName),sfCopyParameter(field)))
     result[field] = expected
   }
   return result as T

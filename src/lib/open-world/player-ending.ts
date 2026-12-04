@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { PRODUCT_RUNTIME_STATUSES } from '../types'
 import type {
@@ -7,8 +8,8 @@ import type {
 import { parseTextOpenWorldModulesV1 } from './modules'
 import { parseTextOpenWorldSessionProjectionV1 } from './session-projection'
 
-function fail(message: string): never {
-  throw ((sfErrorP0) => new SfProjectCopyError("/source_b4db73453354aad68845dbbd", `[text-open-world-player-ending] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
+function fail(message: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_b4db73453354aad68845dbbd", `[text-open-world-player-ending] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message))
 }
 
 export type TextOpenWorldPlayerEndingPhaseV1 =
@@ -52,13 +53,13 @@ function endingPhase(
   status: ProductRuntimeSession['status'],
   reached: boolean,
 ): TextOpenWorldPlayerEndingPhaseV1 {
-  if (!PRODUCT_RUNTIME_STATUSES.includes(status)) fail('Session状态无效')
+  if (!PRODUCT_RUNTIME_STATUSES.includes(status)) fail(new SfProjectCopyText("/source_6386e7b3c6f539dc77e17b25",'Session状态无效'))
   if (status === 'completed') {
-    if (!reached) fail('已完成Session缺少权威结局记录')
+    if (!reached) fail(new SfProjectCopyText("/source_af4d00f21870eddf4196db01",'已完成Session缺少权威结局记录'))
     return 'completed'
   }
   if (!reached) return 'in-progress'
-  if (status !== 'active') fail('非活动Session存在尚未收束的结局记录')
+  if (status !== 'active') fail(new SfProjectCopyText("/source_29a403bebc07445a9576c56f",'非活动Session存在尚未收束的结局记录'))
   return 'settling'
 }
 
@@ -80,7 +81,7 @@ export function projectTextOpenWorldPlayerEndingV1(
   const minuteInDay = projection.state.time.worldMinute % modules['time-weather'].minutesPerDay
   const timePeriod = modules['time-weather'].timePeriods.find(candidate => (
     minuteInDay >= candidate.startMinute && minuteInDay < candidate.endMinute
-  )) ?? fail('世界时间无法映射冻结时段')
+  )) ?? fail(new SfProjectCopyText("/source_e174a9015a5301675bc3a246",'世界时间无法映射冻结时段'))
   const worldDay = Math.floor(
     projection.state.time.worldMinute / modules['time-weather'].minutesPerDay,
   ) + 1
@@ -99,7 +100,7 @@ export function projectTextOpenWorldPlayerEndingV1(
   }
 
   const ending = modules.narrative.endings.find(candidate => candidate.key === reachedKey)
-    ?? fail('权威结局记录不在冻结叙事模块中')
+    ?? fail(new SfProjectCopyText("/source_93e348fb72b7600af4281bf5",'权威结局记录不在冻结叙事模块中'))
   return {
     version: 1,
     phase,

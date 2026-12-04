@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import { db } from '../db/schema'
@@ -39,8 +40,8 @@ import {
 
 const MAX_MEDIA_COMMANDS = 128
 
-function fail(message: string): never {
-  throw ((sfErrorP0) => new SfProjectCopyError("/source_892b90ee320ee4639488a2f6", `[text-open-world-creator-media] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
+function fail(message: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_892b90ee320ee4639488a2f6", `[text-open-world-creator-media] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message))
 }
 
 function same(left: unknown, right: unknown): boolean {
@@ -60,7 +61,7 @@ function mediaKindForSlot(
 ): TextOpenWorldCreatorMediaSlotV1['mediaKind'] {
   if (slot.kind === 'character-portrait') return 'character-pose'
   if (slot.kind === 'scene-background') return 'background'
-  fail(`首版 Creator 媒资包不支持槽位:${slot.kind}`)
+  fail(((sfDetailP0)=>new SfProjectCopyText("/source_750df6ad6e3cea4cc71c5ae9",`首版 Creator 媒资包不支持槽位:${sfDetailP0}`,{p0:sfDetailP0}))(sfCopyParameter(slot.kind)))
 }
 
 function targetVisualSlots(
@@ -74,7 +75,7 @@ function targetVisualSlots(
     const priority = (kind: typeof left.kind) => kind === 'scene-background' ? 0 : 1
     return priority(left.kind) - priority(right.kind) || left.order - right.order
   })
-  if (selected.length !== outputKeys.length) fail('P10媒资需求与当前 media.visual sibling group 数量不一致')
+  if (selected.length !== outputKeys.length) fail(new SfProjectCopyText("/source_3a821ba61fcbfeaedcc2f48c",'P10媒资需求与当前 media.visual sibling group 数量不一致'))
   return selected.map((slot, index) => ({
     artifactKey: outputKeys[index]!,
     slotKey: slot.key,
@@ -92,18 +93,18 @@ async function parseMediaRequirements(
   artifact: ProductBuildArtifactRecordV1,
 ): Promise<TextOpenWorldMediaRequirementsV1> {
   let value: unknown
-  try { value = JSON.parse(artifact.payloadJson) } catch { fail('MediaRequirements 不是合法 JSON') }
-  if (!value || typeof value !== 'object' || Array.isArray(value)) fail('MediaRequirements 必须是对象')
+  try { value = JSON.parse(artifact.payloadJson) } catch { fail(new SfProjectCopyText("/source_20afa4e2c505174fa9a0eb6a",'MediaRequirements 不是合法 JSON')) }
+  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(new SfProjectCopyText("/source_f0d17b2ad2134caeb4aac639",'MediaRequirements 必须是对象'))
   const requirements = value as TextOpenWorldMediaRequirementsV1
   if (requirements.schema !== 'storyforge.text-open-world-media-requirements'
     || requirements.version !== 1 || !isSha256Hash(requirements.mediaRequirementsHash)) {
-    fail('MediaRequirements 身份无效')
+    fail(new SfProjectCopyText("/source_834a908aa994e1325b3b2609",'MediaRequirements 身份无效'))
   }
   const body = { ...requirements } as Record<string, unknown>
   delete body.mediaRequirementsHash
   if (await hashProductProductionValueV2(body) !== requirements.mediaRequirementsHash
     || artifact.contentHash !== await hashProductProductionValueV2(requirements)) {
-    fail('MediaRequirements Hash 不闭合')
+    fail(new SfProjectCopyText("/source_b8896357cbb5dac2194d22d9",'MediaRequirements Hash 不闭合'))
   }
   return requirements
 }
@@ -171,10 +172,10 @@ export async function deriveTextOpenWorldCreatorMediaExecutionBriefV1(input: {
   if (input.plan.mode === 'author-import') return source
   const image = source.capabilityRequirements.find(item => (
     item.requirementKey === input.plan.capability.requirementKey && item.mediaClass === 'image'
-  )) ?? fail('Creator执行Brief缺少冻结图片 capability')
+  )) ?? fail(new SfProjectCopyText("/source_d8f3710e0cd3c0c46eb6ba6b",'Creator执行Brief缺少冻结图片 capability'))
   const maximumCostUsd = input.plan.capability.maximumCostUsd
   const sourceMaximum = source.productionBudget.maximumCostUsd
-  if (sourceMaximum == null) fail('Creator文本生产预算必须有明确费用上限')
+  if (sourceMaximum == null) fail(new SfProjectCopyText("/source_dc0d9fff7332cfcc5b9d2b07",'Creator文本生产预算必须有明确费用上限'))
   return parseProductProductionBriefV3({
     ...source,
     productionBudget: {
@@ -264,19 +265,19 @@ export async function inspectTextOpenWorldCreatorMediaWorkspaceV1(input: {
     || production.currentBuildNumber !== build.buildNumber
     || production.status !== 'preview-ready'
     || !['preview-ready', 'release-ready'].includes(build.status)) {
-    fail('只有当前已封账的Creator Build可以查看媒资工作区')
+    fail(new SfProjectCopyText("/source_e9f044ce84774d5b05b5a889",'只有当前已封账的Creator Build可以查看媒资工作区'))
   }
   const visualTask = derived.productionPlan.tasks.find(task => task.taskKey === 'media.visual')
-    ?? fail('当前Creator Plan没有visual媒资任务')
+    ?? fail(new SfProjectCopyText("/source_ae3cdbe05cd383bce30c20f2",'当前Creator Plan没有visual媒资任务'))
   const rows = await db.productBuildArtifacts.where('buildId').equals(build.id).toArray()
   const active = activeArtifacts(build, rows)
   const byKey = new Map(active.map(row => [row.artifactKey, row]))
   const requirementArtifact = byKey.get('text-open-world.media-requirements')
-    ?? fail('当前Build缺少MediaRequirements')
+    ?? fail(new SfProjectCopyText("/source_12981315c7fbe9ffbc51788d",'当前Build缺少MediaRequirements'))
   const requirements = await parseMediaRequirements(requirementArtifact)
   const slots = targetVisualSlots(requirements, visualTask.outputArtifactKeys)
   const currentAssets = slots.map(slot => {
-    const row = byKey.get(slot.artifactKey) ?? fail(`当前Build缺少visual Artifact:${slot.artifactKey}`)
+    const row = byKey.get(slot.artifactKey) ?? fail(((sfDetailP02)=>new SfProjectCopyText("/source_ca11ac69b2556f3e09902aba",`当前Build缺少visual Artifact:${sfDetailP02}`,{p0:sfDetailP02}))(sfCopyParameter(slot.artifactKey)))
     let metadata: Record<string, unknown> = {}
     try {
       const value = JSON.parse(row.metadataJson) as unknown
@@ -315,7 +316,7 @@ async function captureCasWitnessV1(input: {
     Promise.all(input.importBlobIds.map(id => db.mediaBlobObjects.get(id))),
     db.productProductionCommands.where('productionId').equals(input.production.id).toArray(),
   ])
-  if (blobs.some(blob => !blob?.id)) fail('导入媒资 Blob 已不存在')
+  if (blobs.some(blob => !blob?.id)) fail(new SfProjectCopyText("/source_53ccdfefe61470da6de47f26",'导入媒资 Blob 已不存在'))
   // Preparation and ordinary revalidation hash the physical bytes. During the
   // final rw transaction, the rows are already locked and WebCrypto must not
   // be nested inside Dexie's atomic boundary; compare the exact row envelope
@@ -341,7 +342,7 @@ async function captureCasWitnessV1(input: {
     row.type === 'authorize-text-open-world-creator-repair'
       || row.type === 'authorize-text-open-world-creator-media'
   )).sort((left, right) => (left.id ?? 0) - (right.id ?? 0))
-  if (creatorCommands.length > MAX_MEDIA_COMMANDS) fail('Creator派生命令历史超过安全上限')
+  if (creatorCommands.length > MAX_MEDIA_COMMANDS) fail(new SfProjectCopyText("/source_eac99a45cba93e89cdf2edd6",'Creator派生命令历史超过安全上限'))
   return {
     productionJson: canonicalProductProductionJsonV2(input.production),
     baseBuildJson: canonicalProductProductionJsonV2(input.baseBuild),
@@ -363,14 +364,14 @@ async function captureCasWitnessV1(input: {
 
 async function providerReceiptHash(provider: ResolvedProductMediaCapabilityV1): Promise<string> {
   if (!('receiptHash' in provider.receipt) || !isSha256Hash(provider.receipt.receiptHash)) {
-    fail('媒资Provider绑定回执无效')
+    fail(new SfProjectCopyText("/source_53db80f8fa6bcdab0d2b85a1",'媒资Provider绑定回执无效'))
   }
   const { receiptHash, ...body } = provider.receipt
   if (await hashProductProductionValueV2(body) !== receiptHash
     || provider.receipt.capabilityHash !== provider.binding.bindingHash
     || provider.receipt.requirementKey !== provider.binding.requirementKey
     || provider.receipt.adapterId !== provider.binding.adapterId) {
-    fail('媒资Provider绑定回执Hash或Binding不闭合')
+    fail(new SfProjectCopyText("/source_fa78cc7ed635cf7c3ef07e6f",'媒资Provider绑定回执Hash或Binding不闭合'))
   }
   return provider.receipt.receiptHash
 }
@@ -399,28 +400,28 @@ export async function prepareTextOpenWorldCreatorMediaV1(input: {
     || production.currentBuildNumber !== baseBuild.buildNumber
     || !['preview-ready', 'release-ready'].includes(baseBuild.status)
     || !baseBuild.rootTerminalReceiptHash || !isSha256Hash(baseBuild.manifestHash)) {
-    fail('只有当前已封账的 Creator Build 可以规划媒资')
+    fail(new SfProjectCopyText("/source_03731ac2e2b490b8007e5950",'只有当前已封账的 Creator Build 可以规划媒资'))
   }
   const sourcePlan = derived.productionPlan
   const sourceExecutionBrief = derived.contracts.executionBrief
   const visualTask = sourcePlan.tasks.find(task => task.taskKey === 'media.visual')
-    ?? fail('当前Creator Plan没有visual媒资任务')
+    ?? fail(new SfProjectCopyText("/source_ae3cdbe05cd383bce30c20f2",'当前Creator Plan没有visual媒资任务'))
   const sourceRows = await db.productBuildArtifacts.where('buildId').equals(baseBuild.id).toArray()
   const active = activeArtifacts(baseBuild, sourceRows)
   const byKey = new Map(active.map(row => [row.artifactKey, row]))
   const expectedKeys = sourcePlan.tasks.flatMap(task => task.outputArtifactKeys)
   if (active.length !== expectedKeys.length || expectedKeys.some(key => !byKey.has(key))) {
-    fail('base Build active Artifact没有精确覆盖冻结Plan')
+    fail(new SfProjectCopyText("/source_79e9ae10a1d4d63b0a936fb0",'base Build active Artifact没有精确覆盖冻结Plan'))
   }
   const requirementArtifact = byKey.get('text-open-world.media-requirements')
-    ?? fail('base Build缺少MediaRequirements')
+    ?? fail(new SfProjectCopyText("/source_cc083a6fc829b78691bbe626",'base Build缺少MediaRequirements'))
   const requirements = await parseMediaRequirements(requirementArtifact)
   const slots = targetVisualSlots(requirements, visualTask.outputArtifactKeys)
   if (!requirements.slots.some(slot => slot.kind === 'procedural-map'
       && slot.required && slot.productionMode === 'procedural-code' && slot.fallback === 'procedural-svg')
     || !slots.some(slot => slot.slotKind === 'character-portrait')
     || !slots.some(slot => slot.slotKind === 'scene-background')) {
-    fail('首版程序地图、头像和背景最低槽位没有闭合')
+    fail(new SfProjectCopyText("/source_502437479ee4c2f481a11270",'首版程序地图、头像和背景最低槽位没有闭合'))
   }
   const initialCasWitness = await captureCasWitnessV1({
     production,
@@ -435,11 +436,11 @@ export async function prepareTextOpenWorldCreatorMediaV1(input: {
   if (governance.production.id !== production.id || governance.build.id !== baseBuild.id
     || governance.summary.currentProblemArtifactCount !== 0
     || governance.summary.currentProductionValidatedArtifactCount !== expectedKeys.length) {
-    fail('base Build未通过G5-05完整封印与生产权威验证')
+    fail(new SfProjectCopyText("/source_1ac596fcbae7b855d1856b8d",'base Build未通过G5-05完整封印与生产权威验证'))
   }
   const allBuilds = await db.productBuilds.where('productionId').equals(production.id).toArray()
   const targetBuildNumber = Math.max(0, ...allBuilds.map(row => row.buildNumber)) + 1
-  if (targetBuildNumber !== baseBuild.buildNumber + 1) fail('当前Build不是最新基线')
+  if (targetBuildNumber !== baseBuild.buildNumber + 1) fail(new SfProjectCopyText("/source_1ef8332e3c2c2b01056ed664",'当前Build不是最新基线'))
   const assetNamespaceHash = await hashProductProductionValueV2({
     schema: 'storyforge.creator-media-asset-namespace',
     version: 1,
@@ -449,25 +450,25 @@ export async function prepareTextOpenWorldCreatorMediaV1(input: {
   let capability: TextOpenWorldCreatorMediaPlanV1['capability']
   if (input.mode === 'author-import') {
     if (input.provider != null || input.maximumCostUsd != null) {
-      fail('作者导入模式不接受Provider或生成费用参数')
+      fail(new SfProjectCopyText("/source_fe52bf8aff12ed8b1a28f5de",'作者导入模式不接受Provider或生成费用参数'))
     }
     const imports = input.imports ?? []
-    if (imports.length !== slots.length) fail('导入必须逐槽覆盖完整media.visual sibling group')
+    if (imports.length !== slots.length) fail(new SfProjectCopyText("/source_fe0dfd92b5e1cd2b9d153340",'导入必须逐槽覆盖完整media.visual sibling group'))
     preparedImports = await Promise.all(slots.map(async (slot, index) => {
       const imported = imports[index]
       if (!imported || imported.artifactKey !== slot.artifactKey || imported.slotKey !== slot.slotKey
         || !['author-owned', 'licensed', 'public-domain'].includes(imported.rightsBasis)) {
-        fail(`导入槽位身份或权利依据无效:${slot.artifactKey}`)
+        fail(((sfDetailP03)=>new SfProjectCopyText("/source_1e3702ac2e85f9685d56e15d",`导入槽位身份或权利依据无效:${sfDetailP03}`,{p0:sfDetailP03}))(sfCopyParameter(slot.artifactKey)))
       }
       const blob = await db.mediaBlobObjects.get(imported.blobObjectId)
       if (!blob?.id || !await assertRecordInScope(scope, 'mediaBlobObjects', blob, { owner: 'work' })
-        || blob.storageState !== 'ready') fail(`导入Blob不存在、越界或未就绪:${slot.artifactKey}`)
+        || blob.storageState !== 'ready') fail(((sfDetailP04)=>new SfProjectCopyText("/source_410ed99692788b2971ea8cb0",`导入Blob不存在、越界或未就绪:${sfDetailP04}`,{p0:sfDetailP04}))(sfCopyParameter(slot.artifactKey)))
       const data = await readMediaBlobObjectData({ scope, blobObjectId: blob.id })
       const mimeType = detectProductMediaMimeTypeV1(data)
       const dimensions = detectProductImageDimensionsV1(data)
       if (!mimeType || !['image/png', 'image/jpeg', 'image/webp'].includes(mimeType) || !dimensions
         || blob.mimeType !== mimeType || blob.byteSize !== data.byteLength) {
-        fail(`导入图片真实MIME、尺寸或Blob元数据无效:${slot.artifactKey}`)
+        fail(((sfDetailP05)=>new SfProjectCopyText("/source_4ef5d0efb3865531cea60569",`导入图片真实MIME、尺寸或Blob元数据无效:${sfDetailP05}`,{p0:sfDetailP05}))(sfCopyParameter(slot.artifactKey)))
       }
       const descriptor: TextOpenWorldCreatorImportedMediaV1 = {
         artifactKey: slot.artifactKey,
@@ -490,7 +491,7 @@ export async function prepareTextOpenWorldCreatorMediaV1(input: {
     }))
     const baseHashes = visualTask.outputArtifactKeys.map(key => byKey.get(key)!.contentHash)
     if (preparedImports.every((item, index) => item.descriptor.contentHash === baseHashes[index])) {
-      fail('导入包与当前完整media.visual sibling group相同，不创建空修复Build')
+      fail(new SfProjectCopyText("/source_dc7a999ea7fb052513736546",'导入包与当前完整media.visual sibling group相同，不创建空修复Build'))
     }
     const bindingBody = {
       schema: 'storyforge.creator-media-import-binding',
@@ -502,7 +503,7 @@ export async function prepareTextOpenWorldCreatorMediaV1(input: {
     }
     const bindingHash = await hashProductProductionValueV2(bindingBody)
     capability = {
-      requirementKey: visualTask.capabilityRequirementKeys[0] ?? fail('visual task缺少capability requirement'),
+      requirementKey: visualTask.capabilityRequirementKeys[0] ?? fail(new SfProjectCopyText("/source_815c144827ac6eca4f421b9e",'visual task缺少capability requirement')),
       adapterId: 'storyforge.creator-media-import.v1',
       bindingHash,
       bindingReceiptHash: await hashProductProductionValueV2({ ...bindingBody, bindingHash }),
@@ -510,18 +511,18 @@ export async function prepareTextOpenWorldCreatorMediaV1(input: {
       maximumCostUsd: 0,
     }
   } else {
-    if ((input.imports?.length ?? 0) > 0) fail('AI生成模式不接受本地导入槽位')
+    if ((input.imports?.length ?? 0) > 0) fail(new SfProjectCopyText("/source_e844df62fcdfe6c4872a8558",'AI生成模式不接受本地导入槽位'))
     const maximumCostUsd = input.maximumCostUsd
     const provider = input.provider
     if (!provider || typeof maximumCostUsd !== 'number' || !Number.isFinite(maximumCostUsd)
-      || maximumCostUsd <= 0 || maximumCostUsd > 1_000_000) fail('AI生成需要已绑定Provider和正费用上限')
+      || maximumCostUsd <= 0 || maximumCostUsd > 1_000_000) fail(new SfProjectCopyText("/source_899f7d7f50d09d77d03c4b76",'AI生成需要已绑定Provider和正费用上限'))
     const requirementKey = visualTask.capabilityRequirementKeys[0]
-      ?? fail('visual task缺少capability requirement')
+      ?? fail(new SfProjectCopyText("/source_815c144827ac6eca4f421b9e",'visual task缺少capability requirement'))
     if (provider.binding.requirementKey !== requirementKey
       || !['agnes.image-2.1-flash.v1', 'openai.gpt-image-2.v1'].includes(provider.binding.adapterId)
       || provider.receipt.requirementKey !== requirementKey
       || provider.receipt.capabilityHash !== provider.binding.bindingHash) {
-      fail('AI图片Provider与冻结visual capability不一致')
+      fail(new SfProjectCopyText("/source_9fadfbbe966f0a4030807128",'AI图片Provider与冻结visual capability不一致'))
     }
     capability = {
       requirementKey,
@@ -623,7 +624,7 @@ export async function prepareTextOpenWorldCreatorMediaV1(input: {
     || initialCasWitness.briefRowJson !== casWitness.briefRowJson
     || initialCasWitness.artifactsJson !== casWitness.artifactsJson
     || initialCasWitness.creatorCommandsJson !== casWitness.creatorCommandsJson) {
-    fail('媒资规划期间Production、Build、Artifact或Creator命令链发生变化，请重新预览')
+    fail(new SfProjectCopyText("/source_f12fdc303ac898476ced0053",'媒资规划期间Production、Build、Artifact或Creator命令链发生变化，请重新预览'))
   }
   return {
     scope,
@@ -650,14 +651,14 @@ export async function assertTextOpenWorldCreatorMediaPreparationCurrentV1(
     db.productBuilds.get(prepared.baseBuild.id),
     db.productProductionBriefs.get(prepared.briefRow.id),
   ])
-  if (!production?.id || !build?.id || !briefRow?.id) fail('媒资授权CAS基线已删除')
+  if (!production?.id || !build?.id || !briefRow?.id) fail(new SfProjectCopyText("/source_0cb335d4c6e872aa66c8178d",'媒资授权CAS基线已删除'))
   const current = await captureCasWitnessV1({
     production: production as ProductProductionRecordV1 & { id: number },
     baseBuild: build as ProductBuildRecordV1 & { id: number },
     briefRow: briefRow as ProductProductionBriefRecordV1 & { id: number },
     importBlobIds: prepared.imports.map(item => item.blobObjectId),
   })
-  if (!same(current, prepared.casWitness)) fail('媒资授权读取集合已变化，请重新预览')
+  if (!same(current, prepared.casWitness)) fail(new SfProjectCopyText("/source_4ef3aebf55a093172c76b401",'媒资授权读取集合已变化，请重新预览'))
 }
 
 export async function createTextOpenWorldCreatorMediaAuthorizationV1(input: {
@@ -669,7 +670,7 @@ export async function createTextOpenWorldCreatorMediaAuthorizationV1(input: {
   const { provider, ...preparedData } = input.prepared
   input = { ...input, prepared: { ...structuredClone(preparedData), provider } }
   const nonce = input.authorizationNonce.trim().normalize('NFC')
-  if (!/^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/.test(nonce)) fail('authorizationNonce 无效')
+  if (!/^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/.test(nonce)) fail(new SfProjectCopyText("/source_6ba8f20a14b6525f5d3d8a41",'authorizationNonce 无效'))
   const body = {
     schema: 'storyforge.text-open-world-creator-media-authorization' as const,
     version: 1 as const,

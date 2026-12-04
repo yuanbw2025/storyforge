@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { captureTextOpenWorldTaskExecutionInputV1, assertTextOpenWorldBuildNewWorkV1 } from './source-admission'
 import { TEXT_OPEN_WORLD_CREATOR_ENDING_COUNT_V1, TEXT_OPEN_WORLD_CREATOR_ENDING_COUNT_ERROR_V1, isTextOpenWorldCreatorEndingCountV1 } from './creator-ending-count'
@@ -142,47 +143,47 @@ interface ExperienceDraftV1 {
   }
 }
 
-function fail(message: string): never {
-  throw ((sfErrorP0) => new SfProjectCopyError("/source_933bac1770df54beec71c416", `[text-open-world-experience-design] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
+function fail(message: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_933bac1770df54beec71c416", `[text-open-world-experience-design] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message))
 }
 
-function record(value: unknown, label: string): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(`${label}必须是对象`)
+function record(value: unknown, label: string | SfProjectCopyFragment): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(((sfDetailP0)=>new SfProjectCopyText("/source_b640652947398f01155599e8",`${sfDetailP0}必须是对象`,{p0:sfDetailP0}))(sfCopyParameter(label)))
   return value as Record<string, unknown>
 }
 
-function exactKeys(value: Record<string, unknown>, keys: readonly string[], label: string): void {
+function exactKeys(value: Record<string, unknown>, keys: readonly string[], label: string | SfProjectCopyFragment): void {
   const expected = new Set(keys)
   if (Object.keys(value).length !== keys.length || Object.keys(value).some(key => !expected.has(key))) {
-    fail(`${label}字段不精确`)
+    fail(((sfDetailP02)=>new SfProjectCopyText("/source_559b923ffc4f3c4ecbfa9331",`${sfDetailP02}字段不精确`,{p0:sfDetailP02}))(sfCopyParameter(label)))
   }
 }
 
-function text(value: unknown, label: string, maximum = 4_000): string {
-  if (typeof value !== 'string') fail(`${label}必须是字符串`)
+function text(value: unknown, label: string | SfProjectCopyFragment, maximum = 4_000): string {
+  if (typeof value !== 'string') fail(((sfDetailP03)=>new SfProjectCopyText("/source_b4ca52f044d53279bba2a7f2",`${sfDetailP03}必须是字符串`,{p0:sfDetailP03}))(sfCopyParameter(label)))
   const normalized = value.trim().normalize('NFC')
-  if (!normalized || normalized.length > maximum) fail(`${label}为空或过长`)
+  if (!normalized || normalized.length > maximum) fail(((sfDetailP04)=>new SfProjectCopyText("/source_403a0f05f6331beee3ce5a19",`${sfDetailP04}为空或过长`,{p0:sfDetailP04}))(sfCopyParameter(label)))
   return normalized
 }
 
-function stringArray(value: unknown, label: string, maximum: number, stable = false): string[] {
-  if (!Array.isArray(value) || value.length > maximum) fail(`${label}必须是有界数组`)
+function stringArray(value: unknown, label: string | SfProjectCopyFragment, maximum: number, stable = false): string[] {
+  if (!Array.isArray(value) || value.length > maximum) fail(((sfDetailP05)=>new SfProjectCopyText("/source_a7b64c3ef768d5465e87b3da",`${sfDetailP05}必须是有界数组`,{p0:sfDetailP05}))(sfCopyParameter(label)))
   const values = value.map((item, index) => {
-    const parsed = text(item, `${label}[${index}]`, stable ? 200 : 2_000)
-    if (stable && !STABLE_KEY.test(parsed)) fail(`${label}[${index}]不是稳定key`)
+    const parsed = text(item, sfCopyPath(["","[","]"],[sfCopyParameter(label),sfCopyParameter(index)]), stable ? 200 : 2_000)
+    if (stable && !STABLE_KEY.test(parsed)) fail(((sfDetailP06,sfDetailP1)=>new SfProjectCopyText("/source_a1599e7f90a9e6df040c8f1d",`${sfDetailP06}[${sfDetailP1}]不是稳定key`,{p0:sfDetailP06,p1:sfDetailP1}))(sfCopyParameter(label),sfCopyParameter(index)))
     return parsed
   })
-  if (new Set(values).size !== values.length) fail(`${label}不得重复`)
+  if (new Set(values).size !== values.length) fail(((sfDetailP07)=>new SfProjectCopyText("/source_65438554f1976c7cb6451bdc",`${sfDetailP07}不得重复`,{p0:sfDetailP07}))(sfCopyParameter(label)))
   return values
 }
 
-function timestamp(value: unknown, label: string): number {
-  if (!Number.isSafeInteger(value) || Number(value) < 0) fail(`${label}不是合法时间`)
+function timestamp(value: unknown, label: string | SfProjectCopyFragment): number {
+  if (!Number.isSafeInteger(value) || Number(value) < 0) fail(((sfDetailP08)=>new SfProjectCopyText("/source_eab3d7095fc87388fc70a3d6",`${sfDetailP08}不是合法时间`,{p0:sfDetailP08}))(sfCopyParameter(label)))
   return Number(value)
 }
 
-function integer(value: unknown, label: string, minimum = 0): number {
-  if (!Number.isSafeInteger(value) || Number(value) < minimum) fail(`${label}不是合法整数`)
+function integer(value: unknown, label: string | SfProjectCopyFragment, minimum = 0): number {
+  if (!Number.isSafeInteger(value) || Number(value) < minimum) fail(((sfDetailP09)=>new SfProjectCopyText("/source_1f8443956d0f2b35560b95a8",`${sfDetailP09}不是合法整数`,{p0:sfDetailP09}))(sfCopyParameter(label)))
   return Number(value)
 }
 
@@ -195,7 +196,7 @@ function creatorScale(value: unknown, label: string): TextOpenWorldCreatorScaleV
   ], label)
   const boundedInteger = (candidate: unknown, field: string, minimum: number, maximum: number) => {
     const parsed = integer(candidate, field, minimum)
-    if (parsed > maximum) fail(`${field}超出范围`)
+    if (parsed > maximum) fail(((sfDetailP010)=>new SfProjectCopyText("/source_cb2e6d32c1aa1069a325bdc1",`${sfDetailP010}超出范围`,{p0:sfDetailP010}))(sfCopyParameter(field)))
     return parsed
   }
   const range = (
@@ -208,7 +209,7 @@ function creatorScale(value: unknown, label: string): TextOpenWorldCreatorScaleV
     exactKeys(parsed, ['minimum', 'maximum'], field)
     const lower = boundedInteger(parsed.minimum, `${field}.minimum`, minimum, maximum)
     const upper = boundedInteger(parsed.maximum, `${field}.maximum`, minimum, maximum)
-    if (lower > upper) fail(`${field}范围倒置`)
+    if (lower > upper) fail(((sfDetailP011)=>new SfProjectCopyText("/source_1d6a2a1d0d885a702f594a2b",`${sfDetailP011}范围倒置`,{p0:sfDetailP011}))(sfCopyParameter(field)))
     return { minimum: lower, maximum: upper }
   }
   return {
@@ -235,28 +236,28 @@ function creatorScale(value: unknown, label: string): TextOpenWorldCreatorScaleV
   }
 }
 
-function finite(value: unknown, label: string, minimum: number, maximum: number): number {
+function finite(value: unknown, label: string | SfProjectCopyFragment, minimum: number, maximum: number): number {
   if (typeof value !== 'number' || !Number.isFinite(value) || value < minimum || value > maximum) {
-    fail(`${label}超出范围`)
+    fail(((sfDetailP012)=>new SfProjectCopyText("/source_cb2e6d32c1aa1069a325bdc1",`${sfDetailP012}超出范围`,{p0:sfDetailP012}))(sfCopyParameter(label)))
   }
   return value
 }
 
-function exactStringArray(actual: readonly string[], expected: readonly string[], label: string): void {
+function exactStringArray(actual: readonly string[], expected: readonly string[], label: string | SfProjectCopyFragment): void {
   if (actual.length !== expected.length
-    || actual.some((value, index) => value !== expected[index])) fail(`${label}不精确`)
+    || actual.some((value, index) => value !== expected[index])) fail(((sfDetailP013)=>new SfProjectCopyText("/source_c5ea34cd0437d0ed8c865994",`${sfDetailP013}不精确`,{p0:sfDetailP013}))(sfCopyParameter(label)))
 }
 
 function parseArtifact<T>(row: ProductBuildArtifactRecordV1, key: string, kind = key): T {
-  if (row.artifactKey !== key || row.kind !== kind) fail(`Artifact身份错误:${key}`)
+  if (row.artifactKey !== key || row.kind !== kind) fail(((sfDetailP014)=>new SfProjectCopyText("/source_5e8ef2e4a10523dc4e014d32",`Artifact身份错误:${sfDetailP014}`,{p0:sfDetailP014}))(sfCopyParameter(key)))
   try { return JSON.parse(row.payloadJson) as T }
-  catch { return fail(`Artifact JSON损坏:${key}`) }
+  catch { return fail(((sfDetailP015)=>new SfProjectCopyText("/source_e00cbb72251a1e215b2ff871",`Artifact JSON损坏:${sfDetailP015}`,{p0:sfDetailP015}))(sfCopyParameter(key))) }
 }
 
 function uniqueAcceptedArtifact(rows: ProductBuildArtifactRecordV1[], key: string): ProductBuildArtifactRecordV1 {
   const matched = rows.filter(row => row.artifactKey === key
     && (row.status === 'accepted' || row.status === 'carried-forward'))
-  if (matched.length !== 1) fail(`需要唯一已验收Artifact:${key}`)
+  if (matched.length !== 1) fail(((sfDetailP016)=>new SfProjectCopyText("/source_be48d5009907a9769ab3c7c9",`需要唯一已验收Artifact:${sfDetailP016}`,{p0:sfDetailP016}))(sfCopyParameter(key)))
   return matched[0]!
 }
 
@@ -294,18 +295,18 @@ async function authorizedProduction(input: {
   ])
   if (!production || production.productType !== 'text-open-world'
     || !await assertRecordInScope(input.scope, 'productProductions', production, { owner: 'work' })) {
-    fail('Production不存在、跨Work或不是文字开放世界')
+    fail(new SfProjectCopyText("/source_ea955ea0db95736e66540224",'Production不存在、跨Work或不是文字开放世界'))
   }
   if (!build || build.productionId !== production.id
     || !await assertRecordInScope(input.scope, 'productBuilds', build, { owner: 'work' })) {
-    fail('Build不属于当前Production/Work')
+    fail(new SfProjectCopyText("/source_403d7d07be76a6a31efc5de6",'Build不属于当前Production/Work'))
   }
   const briefRow = await db.productProductionBriefs
     .where('[productionId+revision]').equals([production.id!, build.briefRevision]).first()
   if (!briefRow || briefRow.status !== 'authorized' || briefRow.briefHash !== build.briefHash
     || briefRow.confirmedBriefHash === '' || briefRow.authorizedAt == null
     || !await assertRecordInScope(input.scope, 'productProductionBriefs', briefRow, { owner: 'work' })) {
-    fail('Build缺少同revision/hash的作者授权Brief')
+    fail(new SfProjectCopyText("/source_36f0624ca7ad55a98803c715",'Build缺少同revision/hash的作者授权Brief'))
   }
   if (briefRow.briefKind === 'text-open-world-creator-v1') {
     const authority = await readTextOpenWorldCreatorDerivedBuildAuthorityV1({
@@ -315,7 +316,7 @@ async function authorizedProduction(input: {
     const contracts = authority.contracts
     const brief = contracts.executionBrief
     if (brief.intent.productType !== 'text-open-world' || brief.unresolvedDecisionKeys.length > 0) {
-      fail('Creator执行Brief产品身份或未决项无效')
+      fail(new SfProjectCopyText("/source_9c8ed41b3c0b50e3783f6ba1",'Creator执行Brief产品身份或未决项无效'))
     }
     return {
       production,
@@ -338,7 +339,7 @@ async function authorizedProduction(input: {
   if (brief.intent.productType !== 'text-open-world'
     || brief.unresolvedDecisionKeys.length > 0
     || await hashProductProductionValueV2(brief) !== briefRow.briefHash) {
-    fail('作者Brief产品身份、未决项或Hash无效')
+    fail(new SfProjectCopyText("/source_3a24f231c757babae548450a",'作者Brief产品身份、未决项或Hash无效'))
   }
   const sourcePlan = await parseProductProductionSourcePlanV1(briefRow)
   const confirmed = await parseConfirmedProductBriefV1({ row: briefRow, sourcePlan })
@@ -407,7 +408,7 @@ async function loadExperienceInput(input: {
     || bundle.pin.authorization.briefRevision !== briefRow.revision
     || bundle.pin.authorization.briefHash !== briefRow.briefHash
     || bundle.pin.authorization.authorStartRevision !== confirmed.authorStartRevision) {
-    fail('SourcePin与作者授权Brief不属于同一次开始授权')
+    fail(new SfProjectCopyText("/source_1fe7cf525dcd980b4a54a590",'SourcePin与作者授权Brief不属于同一次开始授权'))
   }
   if (bundle.pin.sourceKind === 'world-release') {
     const source = bundle.pin.source
@@ -415,7 +416,7 @@ async function loadExperienceInput(input: {
       || source.releaseHash !== brief.source.worldContentHash
       || sourceReferenceHash == null
       || source.worldReference.referenceHash !== sourceReferenceHash) {
-      fail('WorldRelease SourcePin与作者Brief/SourcePlan不一致')
+      fail(new SfProjectCopyText("/source_90726faa28b7b74414883fe9",'WorldRelease SourcePin与作者Brief/SourcePlan不一致'))
     }
   }
   const manifestRow = uniqueAcceptedArtifact(rows, 'text-open-world.source-manifest')
@@ -427,21 +428,21 @@ async function loadExperienceInput(input: {
   if (manifestRow.contentHash !== await hashProductProductionValueV2(manifest)
     || ledgerRow.contentHash !== await hashProductProductionValueV2(ledger)
     || gapRow.contentHash !== await hashProductProductionValueV2(gapReport)) {
-    fail('P1 Artifact行Hash与payload不一致')
+    fail(new SfProjectCopyText("/source_94f1bada314594da56c89010",'P1 Artifact行Hash与payload不一致'))
   }
   await validateTextOpenWorldSourceCurationArtifactsV1({
     bundle,
     artifacts: { manifest, ledger, gapReport },
   })
-  if (gapReport.blockingGapCount > 0) fail('P1仍有阻断级来源缺口，必须先补充来源或重新整理')
+  if (gapReport.blockingGapCount > 0) fail(new SfProjectCopyText("/source_d341654c651b60ce69a0c2ad",'P1仍有阻断级来源缺口，必须先补充来源或重新整理'))
   const sourceResources = new Set(manifest.units.flatMap(unit => (
     unit.sourceResourceKey ? [unit.sourceResourceKey] : []
   )))
   if (bundle.pin.sourceKind === 'world-release'
     && brief.intent.protagonistRefs.some(ref => !sourceResources.has(ref))) {
-    fail('作者选择的主角不属于SourcePin冻结资源')
+    fail(new SfProjectCopyText("/source_0f7a3e53bdea914e41f7c6f1",'作者选择的主角不属于SourcePin冻结资源'))
   }
-  if (brief.intent.protagonistRefs.length > 1) fail('首版只能确认一个玩家主角')
+  if (brief.intent.protagonistRefs.length > 1) fail(new SfProjectCopyText("/source_0fbf774f60efc62c9acffaaa",'首版只能确认一个玩家主角'))
   const protagonistUnitKeys = new Set(manifest.units.filter(unit => (
     unit.sourceResourceKey != null && brief.intent.protagonistRefs.includes(unit.sourceResourceKey)
   )).map(unit => unit.unitKey))
@@ -521,7 +522,7 @@ async function loadExperienceInput(input: {
   const context = await buildContext()
   if (brief.intent.protagonistRefs.length
     && context.protagonistCandidates.some(candidate => candidate.claimKeys.length === 0)) {
-    fail('P1没有提供绑定作者所选主角来源单元的证据')
+    fail(new SfProjectCopyText("/source_d01d9e60200edb92bdae6d9d",'P1没有提供绑定作者所选主角来源单元的证据'))
   }
   return { context, bundle, manifest, ledger, gapReport }
 }
@@ -531,7 +532,7 @@ async function loadExperienceInput(input: {
  * prose or reads mutable World Engine tables. */
 export async function readTextOpenWorldExperienceInputContextV1(input: AssembleContextInput): Promise<string> {
   if (!input.scope || !Number.isSafeInteger(input.productProductionId)
-    || !Number.isSafeInteger(input.productBuildId)) fail('Context读取缺少scope/production/build selector')
+    || !Number.isSafeInteger(input.productBuildId)) fail(new SfProjectCopyText("/source_c0b49ecc6b1fbd8757c9ccf2",'Context读取缺少scope/production/build selector'))
   const loaded = await loadExperienceInput({
     scope: input.scope,
     productionId: input.productProductionId!,
@@ -546,7 +547,7 @@ export async function readTextOpenWorldExperienceInputContextV1(input: AssembleC
 async function parseExperienceContext(value: string): Promise<TextOpenWorldExperienceInputContextV1> {
   let parsed: unknown
   try { parsed = JSON.parse(value) }
-  catch { return fail('Experience登记上下文不是完整JSON') }
+  catch { return fail(new SfProjectCopyText("/source_10c7b8b33374d867d134514a",'Experience登记上下文不是完整JSON')) }
   const context = record(parsed, 'context') as unknown as TextOpenWorldExperienceInputContextV1
   if (context.schema !== 'storyforge.text-open-world-experience-input' || context.version !== 1
     || context.brief.intent.productType !== 'text-open-world'
@@ -559,7 +560,7 @@ async function parseExperienceContext(value: string): Promise<TextOpenWorldExper
     || !isSha256Hash(context.source.sourceGapReportHash)
     || !Array.isArray(context.selectedClaims) || !Array.isArray(context.selectedGaps)
     || !Array.isArray(context.allOpenGapKeys)
-    || !Array.isArray(context.protagonistCandidates)) fail('Experience登记上下文身份无效')
+    || !Array.isArray(context.protagonistCandidates)) fail(new SfProjectCopyText("/source_24227d8601ad4a2832aada35",'Experience登记上下文身份无效'))
   const brief = parseProductProductionBriefV3(context.brief)
   const parsedCreatorScale = context.creatorScale == null
     ? null
@@ -579,7 +580,7 @@ async function parseExperienceContext(value: string): Promise<TextOpenWorldExper
     || context.omittedClaimCount !== context.totalClaimCount - context.selectedClaims.length
     || context.totalGapCount !== context.allOpenGapKeys.length
     || context.omittedGapCount !== context.totalGapCount - context.selectedGaps.length) {
-    fail('Experience登记上下文Brief或数量闭包无效')
+    fail(new SfProjectCopyText("/source_3cee34c18544a3e44fd59314",'Experience登记上下文Brief或数量闭包无效'))
   }
   if (parsedCreatorScale != null) {
     const expectedPlayMinutes = Math.round(
@@ -587,23 +588,23 @@ async function parseExperienceContext(value: string): Promise<TextOpenWorldExper
     )
     if (parsedCreatorScale.endings !== brief.scale.targetEndingCount
       || expectedPlayMinutes !== brief.scale.targetPlayMinutes) {
-      fail('Creator规模与调度执行Brief不一致')
+      fail(new SfProjectCopyText("/source_fb230d70cf45b93f18543953",'Creator规模与调度执行Brief不一致'))
     }
   }
   stringArray(context.allOpenGapKeys, 'context.allOpenGapKeys', 2_000, true)
   for (const entry of context.selectedClaims) {
     const { entryHash, ...entryBody } = entry
     if (!isSha256Hash(entryHash)
-      || await hashProductProductionValueV2(entryBody) !== entryHash) fail(`Context claimHash不匹配:${entry.claimKey}`)
+      || await hashProductProductionValueV2(entryBody) !== entryHash) fail(((sfDetailP017)=>new SfProjectCopyText("/source_2f0a5fb74d795f12cac731ef",`Context claimHash不匹配:${sfDetailP017}`,{p0:sfDetailP017}))(sfCopyParameter(entry.claimKey)))
   }
   for (const gap of context.selectedGaps) {
     const { gapHash, ...gapBody } = gap
     if (!isSha256Hash(gapHash)
-      || await hashProductProductionValueV2(gapBody) !== gapHash) fail(`Context gapHash不匹配:${gap.gapKey}`)
+      || await hashProductProductionValueV2(gapBody) !== gapHash) fail(((sfDetailP018)=>new SfProjectCopyText("/source_6490e09ed87907d579761bdc",`Context gapHash不匹配:${sfDetailP018}`,{p0:sfDetailP018}))(sfCopyParameter(gap.gapKey)))
   }
   const { contextSelectionHash: _selectionHash, ...contextBody } = context
   const expectedSelectionHash = await hashProductProductionValueV2(contextBody)
-  if (expectedSelectionHash !== context.contextSelectionHash) fail('Experience登记上下文选择Hash不匹配')
+  if (expectedSelectionHash !== context.contextSelectionHash) fail(new SfProjectCopyText("/source_3cc358c1c14c2ba15c4bc5e0",'Experience登记上下文选择Hash不匹配'))
   return context
 }
 
@@ -618,21 +619,21 @@ async function compileGameBrief(input: {
   const authoredScale = context.creatorScale == null
     ? null
     : creatorScale(context.creatorScale, 'context.creatorScale')
-  if (brief.unresolvedDecisionKeys.length) fail('GameBrief不能从含未决项的作者Brief生成')
-  if (brief.intent.protagonistRefs.length > 1) fail('首版GameBrief只能拥有一个主角')
+  if (brief.unresolvedDecisionKeys.length) fail(new SfProjectCopyText("/source_3357c79a4b7be9dd1d2db7e5",'GameBrief不能从含未决项的作者Brief生成'))
+  if (brief.intent.protagonistRefs.length > 1) fail(new SfProjectCopyText("/source_c94b119121f8d329f6e08edf",'首版GameBrief只能拥有一个主角'))
   const budget = brief.productionBudget
   if (((budget.maximumModelCalls < TEXT_OPEN_WORLD_PRODUCTION_MODEL_CALL_BUDGET_V1.minimum
     || budget.maximumModelCalls > config.aiBudget.production.maximumCalls) || (budget.maximumCostUsd == null)) || (budget.maximumCostUsd > config.aiBudget.production.maximumEstimatedCostUsd)) {
-    fail('作者生产预算不满足文字开放世界最低Run数或产品硬上限/价格要求')
+    fail(new SfProjectCopyText("/source_110a89fe7ed32528a3847375",'作者生产预算不满足文字开放世界最低Run数或产品硬上限/价格要求'))
   }
   if (authoredScale && !isTextOpenWorldCreatorEndingCountV1(brief.scale.targetEndingCount)) {
     fail(TEXT_OPEN_WORLD_CREATOR_ENDING_COUNT_ERROR_V1)
   }
   if (!authoredScale && brief.scale.targetEndingCount < TEXT_OPEN_WORLD_CREATOR_ENDING_COUNT_V1.minimum) {
-    fail('文字开放世界首版至少需要两个合规结局')
+    fail(new SfProjectCopyText("/source_5f995555f4d847f7eff7df4c",'文字开放世界首版至少需要两个合规结局'))
   }
-  if (brief.media.visualLevel === 'none') fail('首版必须启用程序地图、角色头像和场景背景')
-  if (!brief.intent.playerRole.trim()) fail('作者尚未确认玩家角色')
+  if (brief.media.visualLevel === 'none') fail(new SfProjectCopyText("/source_a93dbb4df03cac5c211bf926",'首版必须启用程序地图、角色头像和场景背景'))
+  if (!brief.intent.playerRole.trim()) fail(new SfProjectCopyText("/source_b54bc35fb18e48c186738288",'作者尚未确认玩家角色'))
   const body: Omit<TextOpenWorldGameBriefV1, 'gameBriefHash'> = {
     schema: 'storyforge.text-open-world-game-brief',
     version: 1,
@@ -745,7 +746,7 @@ function parseDraft(value: unknown, context: TextOpenWorldExperienceInputContext
   exactKeys(root, ['schema', 'version', 'experience', 'protagonist'], 'draft')
   if (root.schema !== 'storyforge.text-open-world-experience-draft' || ![1, 2].includes(Number(root.version))
     || typeof root.version !== 'number') {
-    fail('draft schema/version无效')
+    fail(new SfProjectCopyText("/source_2e1053776524519cfa76c83f",'draft schema/version无效'))
   }
   const experience = record(root.experience, 'experience')
   exactKeys(experience, [
@@ -760,26 +761,26 @@ function parseDraft(value: unknown, context: TextOpenWorldExperienceInputContext
   const displayName = root.version === 2 ? text(protagonist.displayName, 'protagonist.displayName', 500) : null
   if (displayName != null && context.brief.intent.protagonistRefs.length
     && displayName !== context.protagonistCandidates[0]?.label) {
-    fail('来源型主角展示名必须保持冻结角色名称')
+    fail(new SfProjectCopyText("/source_2df6764492b8dfacb6605d60",'来源型主角展示名必须保持冻结角色名称'))
   }
   const allowedClaims = new Set(context.selectedClaims.map(entry => entry.claimKey))
   const sourceClaimKeys = stringArray(experience.sourceClaimKeys, 'experience.sourceClaimKeys', 100, true)
   const protagonistClaimKeys = stringArray(protagonist.sourceClaimKeys, 'protagonist.sourceClaimKeys', 50, true)
   if ([...sourceClaimKeys, ...protagonistClaimKeys].some(key => !allowedClaims.has(key))) {
-    fail('模型引用了未交付的SourceLedger claim')
+    fail(new SfProjectCopyText("/source_05ec59a74cfd7ed48a2daa68",'模型引用了未交付的SourceLedger claim'))
   }
-  if (!sourceClaimKeys.length) fail('ExperienceContract至少需要一个已交付来源事实')
+  if (!sourceClaimKeys.length) fail(new SfProjectCopyText("/source_bea0e5d73829ab7f250d9759",'ExperienceContract至少需要一个已交付来源事实'))
   if (context.brief.intent.protagonistRefs.length) {
     const protagonistClaims = new Set(context.protagonistCandidates.flatMap(candidate => candidate.claimKeys))
     if (!protagonistClaimKeys.length || protagonistClaimKeys.some(key => !protagonistClaims.has(key))) {
-      fail('来源型主角必须引用绑定所选角色来源单元的claimKey')
+      fail(new SfProjectCopyText("/source_15bd868263a225a4ff1f2e7b",'来源型主角必须引用绑定所选角色来源单元的claimKey'))
     }
   }
   const narrativePillars = stringArray(experience.narrativePillars, 'experience.narrativePillars', 8)
-  if (narrativePillars.length < 3) fail('experience.narrativePillars至少3项')
+  if (narrativePillars.length < 3) fail(new SfProjectCopyText("/source_47f8478543395e76b304e4ab",'experience.narrativePillars至少3项'))
   const motivations = stringArray(protagonist.motivations, 'protagonist.motivations', 8)
   const personalStakes = stringArray(protagonist.personalStakes, 'protagonist.personalStakes', 8)
-  if (!motivations.length || !personalStakes.length) fail('主角动机和个人代价不得为空')
+  if (!motivations.length || !personalStakes.length) fail(new SfProjectCopyText("/source_015128b0350ad416b0374199",'主角动机和个人代价不得为空'))
   return {
     experience: {
       pitch: text(experience.pitch, 'experience.pitch', 2_000),
@@ -904,7 +905,7 @@ async function createExperienceArtifacts(input: {
   }
   const sourceMode = input.gameBrief.authorIntent.protagonistMode === 'source-character'
   const candidate = sourceMode ? input.context.protagonistCandidates[0] : null
-  if (sourceMode && !candidate) fail('来源主角缺少冻结候选')
+  if (sourceMode && !candidate) fail(new SfProjectCopyText("/source_61344efc3810441d94b9a962",'来源主角缺少冻结候选'))
   const protagonistBasis = {
     gameBriefHash: input.gameBrief.gameBriefHash,
     experienceContractHash: experienceContract.experienceContractHash,
@@ -989,17 +990,17 @@ export async function validateTextOpenWorldExperienceArtifactsV1(input: {
     || gameBrief.fixedProductBoundary.difficulty !== 'standard'
     || gameBrief.media.textFallbackRequired !== true
     || gameBrief.completion.requiresPlayablePreview !== true
-    || gameBrief.completion.releaseMode !== 'direct-after-gates') fail('GameBrief身份或固定边界无效')
+    || gameBrief.completion.releaseMode !== 'direct-after-gates') fail(new SfProjectCopyText("/source_b2033cbf57de8977e69df9eb",'GameBrief身份或固定边界无效'))
   exactStringArray(
     gameBrief.fixedProductBoundary.interactionModes,
     ['system-action', 'fixed-choice', 'natural-language'],
-    'GameBrief交互模式',
+    new SfProjectCopyText("/source_4387a8c895fa8ea670fdbb81",'GameBrief交互模式'),
   )
-  exactStringArray(gameBrief.fixedProductBoundary.combatInput, ['fight', 'escape', 'skill', 'item'], 'GameBrief战斗输入')
+  exactStringArray(gameBrief.fixedProductBoundary.combatInput, ['fight', 'escape', 'skill', 'item'], new SfProjectCopyText("/source_c208b921aed00b43c0587510",'GameBrief战斗输入'))
   exactStringArray(
     gameBrief.media.requiredVisualKinds,
     ['procedural-map', 'character-portrait', 'scene-background'],
-    'GameBrief必需视觉类型',
+    new SfProjectCopyText("/source_0cbc00d5bc78a50d864787e0",'GameBrief必需视觉类型'),
   )
   integer(gameBrief.media.imageCount, 'gameBrief.media.imageCount')
   integer(gameBrief.media.musicTrackCount, 'gameBrief.media.musicTrackCount')
@@ -1024,7 +1025,7 @@ export async function validateTextOpenWorldExperienceArtifactsV1(input: {
   finite(gameBrief.completion.minimumMediaCoverage, 'gameBrief.completion.minimumMediaCoverage', 0, 1)
   timestamp(gameBrief.createdAt, 'gameBrief.createdAt')
   const { gameBriefHash, ...gameBriefBody } = gameBrief
-  if (await hashProductProductionValueV2(gameBriefBody) !== gameBriefHash) fail('GameBrief Hash不匹配')
+  if (await hashProductProductionValueV2(gameBriefBody) !== gameBriefHash) fail(new SfProjectCopyText("/source_5f88a89f130067cd08e6477d",'GameBrief Hash不匹配'))
   if (experienceContract.schema !== 'storyforge.text-open-world-experience-contract'
     || experienceContract.version !== 1 || experienceContract.productType !== 'text-open-world'
     || experienceContract.productInstanceKey !== gameBrief.productInstanceKey
@@ -1053,22 +1054,22 @@ export async function validateTextOpenWorldExperienceArtifactsV1(input: {
     || experienceContract.failure.importantStoryline !== 'cannot-abandon'
     || experienceContract.failure.ordinaryQuest !== 'may-abandon-expire-or-fail'
     || !isSha256Hash(experienceContract.basisHash)
-    || !isSha256Hash(experienceContract.experienceContractHash)) fail('ExperienceContract身份或固定边界无效')
+    || !isSha256Hash(experienceContract.experienceContractHash)) fail(new SfProjectCopyText("/source_c226f3bbd7d948b4c4f0f1f2",'ExperienceContract身份或固定边界无效'))
   exactStringArray(
     experienceContract.freedom.acceptedInputs,
     ['system-action', 'fixed-choice', 'natural-language'],
-    'ExperienceContract交互模式',
+    new SfProjectCopyText("/source_ec34a386b3b9393c156224f5",'ExperienceContract交互模式'),
   )
   text(experienceContract.pitch, 'experience.pitch', 2_000)
   text(experienceContract.playerFantasy, 'experience.playerFantasy', 2_000)
   if (stringArray(experienceContract.narrativePillars, 'experience.narrativePillars', 8).length < 3) {
-    fail('ExperienceContract叙事支柱不足')
+    fail(new SfProjectCopyText("/source_928a24aafefa248e55ef3b4d",'ExperienceContract叙事支柱不足'))
   }
   timestamp(experienceContract.createdAt, 'experience.createdAt')
-  if (experienceContract.createdAt !== gameBrief.createdAt) fail('ExperienceContract生成时间不一致')
+  if (experienceContract.createdAt !== gameBrief.createdAt) fail(new SfProjectCopyText("/source_599d7189ebbca6c0c75f212d",'ExperienceContract生成时间不一致'))
   const { experienceContractHash, ...experienceBody } = experienceContract
   if (await hashProductProductionValueV2(experienceBody) !== experienceContractHash) {
-    fail('ExperienceContract Hash不匹配')
+    fail(new SfProjectCopyText("/source_4386269609c20b28ab15f35f",'ExperienceContract Hash不匹配'))
   }
   if (protagonistAsset.schema !== 'storyforge.text-open-world-protagonist-asset'
     || protagonistAsset.version !== 1 || protagonistAsset.productType !== 'text-open-world'
@@ -1081,20 +1082,20 @@ export async function validateTextOpenWorldExperienceArtifactsV1(input: {
     || protagonistAsset.protection.playerMayAbandonMainline !== false
     || protagonistAsset.protection.initialBuildDeferredToP4 !== true
     || !isSha256Hash(protagonistAsset.basisHash)
-    || !isSha256Hash(protagonistAsset.protagonistAssetHash)) fail('ProtagonistAsset身份或保护边界无效')
+    || !isSha256Hash(protagonistAsset.protagonistAssetHash)) fail(new SfProjectCopyText("/source_855deb02bd46e8071bd1c075",'ProtagonistAsset身份或保护边界无效'))
   text(protagonistAsset.displayName, 'protagonist.displayName', 500)
   text(protagonistAsset.identitySummary, 'protagonist.identitySummary', 2_000)
   stringArray(protagonistAsset.sourceRefs, 'protagonist.sourceRefs', 1, true)
   stringArray(protagonistAsset.sourceClaimKeys, 'protagonist.sourceClaimKeys', 50, true)
   if ((protagonistAsset.origin === 'source-character') !== (protagonistAsset.sourceRefs.length === 1)
     || !protagonistAsset.motivations.length || !protagonistAsset.personalStakes.length) {
-    fail('ProtagonistAsset动机或个人代价为空')
+    fail(new SfProjectCopyText("/source_2b2204347fea4f14cd908f6d",'ProtagonistAsset动机或个人代价为空'))
   }
   timestamp(protagonistAsset.createdAt, 'protagonist.createdAt')
-  if (protagonistAsset.createdAt !== gameBrief.createdAt) fail('ProtagonistAsset生成时间不一致')
+  if (protagonistAsset.createdAt !== gameBrief.createdAt) fail(new SfProjectCopyText("/source_7b49d27abf9c3ab76d5b3b9b",'ProtagonistAsset生成时间不一致'))
   const { protagonistAssetHash, ...protagonistBody } = protagonistAsset
   if (await hashProductProductionValueV2(protagonistBody) !== protagonistAssetHash) {
-    fail('ProtagonistAsset Hash不匹配')
+    fail(new SfProjectCopyText("/source_d0d1a36d77bb96315fdf0c01",'ProtagonistAsset Hash不匹配'))
   }
   if (input.context) {
     const context = await parseExperienceContext(canonicalProductProductionJsonV2(input.context))
@@ -1134,22 +1135,22 @@ export async function validateTextOpenWorldExperienceArtifactsV1(input: {
       || brief.productionBudget.maximumDurationMs !== gameBrief.effectiveProductionBudget.maximumDurationMs
       || brief.productionBudget.maximumStorageBytes !== gameBrief.effectiveProductionBudget.maximumStorageBytes
       || brief.completionContract.allowSoftWaivers !== gameBrief.completion.allowSoftWaivers) {
-      fail('体验产物与登记上下文不一致')
+      fail(new SfProjectCopyText("/source_d7d149692cc13be15a9c2eb6",'体验产物与登记上下文不一致'))
     }
-    exactStringArray(gameBrief.authorIntent.protagonistSourceRefs, brief.intent.protagonistRefs, 'GameBrief主角来源')
+    exactStringArray(gameBrief.authorIntent.protagonistSourceRefs, brief.intent.protagonistRefs, new SfProjectCopyText("/source_bd137e46c77cd2addaba0b11",'GameBrief主角来源'))
     if (protagonistAsset.origin === 'source-character'
       && protagonistAsset.displayName !== context.protagonistCandidates[0]?.label) {
-      fail('来源型主角展示名必须保持冻结角色名称')
+      fail(new SfProjectCopyText("/source_2df6764492b8dfacb6605d60",'来源型主角展示名必须保持冻结角色名称'))
     }
-    exactStringArray(gameBrief.authorIntent.coreExperience, brief.intent.coreExperience, 'GameBrief核心体验')
-    exactStringArray(gameBrief.authorIntent.tone, brief.intent.tone, 'GameBrief基调')
-    exactStringArray(gameBrief.authorIntent.requiredFacts, brief.intent.requiredFacts, 'GameBrief必需事实')
-    exactStringArray(gameBrief.authorIntent.forbiddenChanges, brief.intent.forbiddenChanges, 'GameBrief禁止改写')
-    exactStringArray(gameBrief.authorIntent.contentBoundaries, brief.intent.contentBoundaries, 'GameBrief内容边界')
-    exactStringArray(gameBrief.source.openGapKeys, context.allOpenGapKeys, 'GameBrief来源缺口')
+    exactStringArray(gameBrief.authorIntent.coreExperience, brief.intent.coreExperience, new SfProjectCopyText("/source_3cdb096ee0cfeb8f8004de3f",'GameBrief核心体验'))
+    exactStringArray(gameBrief.authorIntent.tone, brief.intent.tone, new SfProjectCopyText("/source_356595772ca3252aba175505",'GameBrief基调'))
+    exactStringArray(gameBrief.authorIntent.requiredFacts, brief.intent.requiredFacts, new SfProjectCopyText("/source_0df65502739ab73441d161b6",'GameBrief必需事实'))
+    exactStringArray(gameBrief.authorIntent.forbiddenChanges, brief.intent.forbiddenChanges, new SfProjectCopyText("/source_ace076007ade61cec87ef003",'GameBrief禁止改写'))
+    exactStringArray(gameBrief.authorIntent.contentBoundaries, brief.intent.contentBoundaries, new SfProjectCopyText("/source_7ee861b972af6cd168cecae6",'GameBrief内容边界'))
+    exactStringArray(gameBrief.source.openGapKeys, context.allOpenGapKeys, new SfProjectCopyText("/source_2a2f9972517a23cee2ee4227",'GameBrief来源缺口'))
     const claims = new Map(context.selectedClaims.map(entry => [entry.claimKey, entry]))
     if ([...experienceContract.sourceClaimKeys, ...protagonistAsset.sourceClaimKeys]
-      .some(key => !claims.has(key))) fail('体验产物引用了未交付的SourceLedger claim')
+      .some(key => !claims.has(key))) fail(new SfProjectCopyText("/source_14799ca3d1a89e0cb25c544e",'体验产物引用了未交付的SourceLedger claim'))
     const expectedExperienceBasis = await hashProductProductionValueV2({
       gameBriefHash: gameBrief.gameBriefHash,
       sourceLedgerHash: context.source.sourceLedgerHash,
@@ -1163,7 +1164,7 @@ export async function validateTextOpenWorldExperienceArtifactsV1(input: {
       claimHashes: protagonistAsset.sourceClaimKeys.map(key => claims.get(key)!.entryHash),
     })
     if (experienceContract.basisHash !== expectedExperienceBasis
-      || protagonistAsset.basisHash !== expectedProtagonistBasis) fail('体验产物basisHash不匹配')
+      || protagonistAsset.basisHash !== expectedProtagonistBasis) fail(new SfProjectCopyText("/source_7592d1b225f7e5a11a48614a",'体验产物basisHash不匹配'))
   }
   return structuredClone({ gameBrief, experienceContract, protagonistAsset })
 }
@@ -1213,19 +1214,19 @@ export function createTextOpenWorldExperienceDesignExecutorV1(options: {
     if (execution.signal.aborted) throw new DOMException('Aborted', 'AbortError')
     if (execution.task.taskKey !== 'p2.experience-design'
       || execution.task.skillId !== SKILL_ID
-      || execution.task.executionMode !== 'model') fail('executor只接受P2体验设计任务')
+      || execution.task.executionMode !== 'model') fail(new SfProjectCopyText("/source_8a24a0847b2ea3296688c1cd",'executor只接受P2体验设计任务'))
     const expectedOutputs = [
       'text-open-world.game-brief',
       'text-open-world.experience-contract',
       'text-open-world.protagonist-asset',
     ]
     if ([...execution.task.outputArtifactKeys].sort().join('|') !== [...expectedOutputs].sort().join('|')) {
-      fail('P2输出Artifact集合不精确')
+      fail(new SfProjectCopyText("/source_adf938a297e5bffa1de1ccdd",'P2输出Artifact集合不精确'))
     }
-    if (execution.task.capabilityRequirementKeys.length !== 1) fail('P2需要唯一冻结文本capability binding')
+    if (execution.task.capabilityRequirementKeys.length !== 1) fail(new SfProjectCopyText("/source_a50035129d96372cbc6f987a",'P2需要唯一冻结文本capability binding'))
     const requirementKey = execution.task.capabilityRequirementKeys[0]!
     const binding = execution.capabilityBindings.find(item => item.requirementKey === requirementKey)
-    if (!binding) fail('P2缺少文本capability binding')
+    if (!binding) fail(new SfProjectCopyText("/source_3b6ae5472a83b42456925598",'P2缺少文本capability binding'))
     const context = await parseExperienceContext(execution.contextText)
     const createdAt = timestamp(now(), 'createdAt')
     const effectiveCalibration = structuredClone(calibration)
@@ -1251,7 +1252,7 @@ export function createTextOpenWorldExperienceDesignExecutorV1(options: {
       signal: execution.signal,
     })
     if (response.bindingReceipt.capabilityHash !== binding.bindingHash) {
-      fail('执行时文本capability与Plan binding不一致')
+      fail(new SfProjectCopyText("/source_246980318a20a218c0b88ab1",'执行时文本capability与Plan binding不一致'))
     }
     const draft = parseDraft(
       parseProductionModelJsonObjectV1(response.output, 'text-open-world-experience-design'),

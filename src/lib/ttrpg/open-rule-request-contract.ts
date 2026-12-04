@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Pure request shapes shared by frozen rule plans and durable clarification records. */
 import * as p from './open-contract-parse'
@@ -47,7 +48,7 @@ export interface TtrpgOpenRuleRequestV1 {
   effectBindings: Record<string, Record<string, string | null>>
   discovery?: TtrpgOpenDiscoveryRequestV1
 }
-function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_2d84faa85650ef680b21c05f", `[ttrpg-open-rule-plan] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
+function fail(message: string | SfProjectCopyFragment): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_2d84faa85650ef680b21c05f", `[ttrpg-open-rule-plan] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message)) }
 
 export function parseTtrpgOpenDiscoveryRequestV1(value: unknown): TtrpgOpenDiscoveryRequestV1 {
   const r = p.record(value, ['situationKey', 'evidenceRef', 'interventionPointKey', 'effectBindings'], 'discovery request')
@@ -63,14 +64,14 @@ export function parseTtrpgOpenRuleRequestV1(value: unknown): TtrpgOpenRuleReques
   const hasDiscovery = value !== null && typeof value === 'object' && Object.prototype.hasOwnProperty.call(value, 'discovery')
   const r = p.record(value, ['route', 'ruleKey', 'actorKey', 'targetKey', 'controllerMode', 'effectBindings', ...(hasDiscovery ? ['discovery'] : []),...(hasInteraction ? ['interactionKey'] : [])], 'rule request')
   const rawBindings = p.object(r.effectBindings, 'effectBindings')
-  if (Object.keys(rawBindings).length > 7) fail('effectBindings 超过七档后果')
+  if (Object.keys(rawBindings).length > 7) fail(new SfProjectCopyText("/source_2f5df48e369a1cdfdf38d71f",'effectBindings 超过七档后果'))
   const effectBindings = Object.fromEntries(Object.entries(rawBindings).map(([planKey, value]) => {
     const row = p.object(value, 'effect parameter bindings')
-    if (Object.keys(row).length > 32) fail('参数槽超过32')
+    if (Object.keys(row).length > 32) fail(new SfProjectCopyText("/source_6c07bae9404d2fc599f88c17",'参数槽超过32'))
     return [p.key(planKey, 'effect plan key'), Object.fromEntries(Object.entries(row).map(([slot, ref]) =>
       [p.key(slot, 'parameterKey'), p.nullable(ref, p.key, 'parameter binding')]))]
   }))
-  if (hasInteraction && r.route !== 'existing-action') fail('互动只能绑定真实自动行动')
+  if (hasInteraction && r.route !== 'existing-action') fail(new SfProjectCopyText("/source_5b22cb853f2e4dfdf067ea80",'互动只能绑定真实自动行动'))
   return { ...(hasInteraction ? { interactionKey: p.key(r.interactionKey,'interaction key') } : {}),route: p.oneOf(r.route, ['existing-action', 'generic-check'], 'route'),
     ruleKey: p.key(r.ruleKey, 'ruleKey'), actorKey: p.key(r.actorKey, 'actorKey'),
     targetKey: p.nullable(r.targetKey, p.key, 'targetKey'),

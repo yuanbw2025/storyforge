@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   RulePackV1,
@@ -12,49 +13,49 @@ type CharacterSheetTemplateV2 = Omit<TtrpgCharacterTemplateV1, 'characterSheet' 
   controller: TtrpgCharacterTemplateV1['controller'] | 'hybrid'
 }
 
-function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_da3fc7d8e01f05d44cec5add", `[ttrpg-character-sheet] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
-function record(value: unknown, label: string): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(`${label} 必须是对象`)
+function fail(message: string | SfProjectCopyFragment): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_da3fc7d8e01f05d44cec5add", `[ttrpg-character-sheet] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message)) }
+function record(value: unknown, label: string | SfProjectCopyFragment): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(((sfDetailP0)=>new SfProjectCopyText("/source_7cf1621755353d73468f17f0",`${sfDetailP0} 必须是对象`,{p0:sfDetailP0}))(sfCopyParameter(label)))
   return value as Record<string, unknown>
 }
-function exact(value: Record<string, unknown>, keys: readonly string[], label: string): void {
+function exact(value: Record<string, unknown>, keys: readonly string[], label: string | SfProjectCopyFragment): void {
   const actual = Object.keys(value).sort()
   const expected = [...keys].sort()
   if (actual.length !== expected.length || actual.some((key, index) => key !== expected[index])) {
-    fail(`${label} 字段不精确:${actual.join(',')}`)
+    fail(((sfDetailP02,sfDetailP1)=>new SfProjectCopyText("/source_2a52cd0a556e5a8ec27b22e8",`${sfDetailP02} 字段不精确:${sfDetailP1}`,{p0:sfDetailP02,p1:sfDetailP1}))(sfCopyParameter(label),sfCopyParameter(actual.join(','))))
   }
 }
-function text(value: unknown, label: string, maximum = 20_000): string {
-  if (typeof value !== 'string') fail(`${label} 必须是字符串`)
+function text(value: unknown, label: string | SfProjectCopyFragment, maximum = 20_000): string {
+  if (typeof value !== 'string') fail(((sfDetailP03)=>new SfProjectCopyText("/source_105f4c9e14088064ffa0f788",`${sfDetailP03} 必须是字符串`,{p0:sfDetailP03}))(sfCopyParameter(label)))
   const normalized = value.trim().normalize('NFC')
-  if (!normalized || normalized.length > maximum) fail(`${label} 为空或过长`)
+  if (!normalized || normalized.length > maximum) fail(((sfDetailP04)=>new SfProjectCopyText("/source_cf7a17e1a1147277c73b3e4b",`${sfDetailP04} 为空或过长`,{p0:sfDetailP04}))(sfCopyParameter(label)))
   return normalized
 }
-function key(value: unknown, label: string): string {
+function key(value: unknown, label: string | SfProjectCopyFragment): string {
   const result = text(value, label, 200)
-  if (!KEY.test(result)) fail(`${label} 不是稳定 key`)
+  if (!KEY.test(result)) fail(((sfDetailP05)=>new SfProjectCopyText("/source_0efe6b06abd8fcb0c703451f",`${sfDetailP05} 不是稳定 key`,{p0:sfDetailP05}))(sfCopyParameter(label)))
   return result
 }
-function stringList(value: unknown, label: string, maximum = 100, allowEmpty = true): string[] {
-  if (!Array.isArray(value) || value.length > maximum) fail(`${label} 必须是有界数组`)
-  const result = value.map((item, index) => text(item, `${label}[${index}]`, 2_000))
-  if (!allowEmpty && result.length === 0) fail(`${label} 不得为空`)
-  if (new Set(result).size !== result.length) fail(`${label} 不允许重复`)
+function stringList(value: unknown, label: string | SfProjectCopyFragment, maximum = 100, allowEmpty = true): string[] {
+  if (!Array.isArray(value) || value.length > maximum) fail(((sfDetailP06)=>new SfProjectCopyText("/source_2da57908d5d3ba4d8c0a323b",`${sfDetailP06} 必须是有界数组`,{p0:sfDetailP06}))(sfCopyParameter(label)))
+  const result = value.map((item, index) => text(item, sfCopyPath(["","[","]"],[sfCopyParameter(label),sfCopyParameter(index)]), 2_000))
+  if (!allowEmpty && result.length === 0) fail(((sfDetailP07)=>new SfProjectCopyText("/source_96eca5170efc9cd1f27e8a00",`${sfDetailP07} 不得为空`,{p0:sfDetailP07}))(sfCopyParameter(label)))
+  if (new Set(result).size !== result.length) fail(((sfDetailP08)=>new SfProjectCopyText("/source_6415046bc7bd352d121bb35d",`${sfDetailP08} 不允许重复`,{p0:sfDetailP08}))(sfCopyParameter(label)))
   return result
 }
-function keyList(value: unknown, label: string, maximum = 256): string[] {
-  if (!Array.isArray(value) || value.length > maximum) fail(`${label} 必须是有界数组`)
-  const result = value.map((item, index) => key(item, `${label}[${index}]`))
-  if (new Set(result).size !== result.length) fail(`${label} 不允许重复`)
+function keyList(value: unknown, label: string | SfProjectCopyFragment, maximum = 256): string[] {
+  if (!Array.isArray(value) || value.length > maximum) fail(((sfDetailP09)=>new SfProjectCopyText("/source_2da57908d5d3ba4d8c0a323b",`${sfDetailP09} 必须是有界数组`,{p0:sfDetailP09}))(sfCopyParameter(label)))
+  const result = value.map((item, index) => key(item, sfCopyPath(["","[","]"],[sfCopyParameter(label),sfCopyParameter(index)])))
+  if (new Set(result).size !== result.length) fail(((sfDetailP010)=>new SfProjectCopyText("/source_6415046bc7bd352d121bb35d",`${sfDetailP010} 不允许重复`,{p0:sfDetailP010}))(sfCopyParameter(label)))
   return result
 }
-function numericRecord(value: unknown, label: string, minimum = 0): Record<string, number> {
+function numericRecord(value: unknown, label: string | SfProjectCopyFragment, minimum = 0): Record<string, number> {
   const row = record(value, label)
-  if (Object.keys(row).length > 256) fail(`${label} 字段过多`)
+  if (Object.keys(row).length > 256) fail(((sfDetailP011)=>new SfProjectCopyText("/source_07832c2cc1b885a334539e76",`${sfDetailP011} 字段过多`,{p0:sfDetailP011}))(sfCopyParameter(label)))
   return Object.fromEntries(Object.entries(row).map(([entryKey, raw]) => {
-    key(entryKey, `${label}.key`)
+    key(entryKey, sfCopyPath(["",".key"],[sfCopyParameter(label)]))
     if (typeof raw !== 'number' || !Number.isFinite(raw) || raw < minimum || raw > 1_000_000) {
-      fail(`${label}.${entryKey} 数值无效`)
+      fail(((sfDetailP012,sfDetailP12)=>new SfProjectCopyText("/source_d92a145034363e31fbcdb239",`${sfDetailP012}.${sfDetailP12} 数值无效`,{p0:sfDetailP012,p1:sfDetailP12}))(sfCopyParameter(label),sfCopyParameter(entryKey)))
     }
     return [entryKey, raw]
   }))
@@ -76,7 +77,7 @@ export function resolveTtrpgCharacterProgressionV2(input: {
     const power = input.attributes.rankPower
     const order = input.rulePack.advancement.rankOrder?.length ? input.rulePack.advancement.rankOrder : ['D', 'C', 'B', 'A']
     const rankKey = Number.isInteger(power) ? order[Number(power) - 1] ?? null : order[0] ?? null
-    if (!rankKey) fail('阶位角色必须具有合法初始阶位')
+    if (!rankKey) fail(new SfProjectCopyText("/source_ff3f8233bf20d8b7c7e13fba",'阶位角色必须具有合法初始阶位'))
     return { model: 'rank', level: null, rankKey, experience: 0, unspentPoints: 0 }
   }
   if (declaredModel === 'numeric-level') {
@@ -174,8 +175,8 @@ export function parseTtrpgCharacterSheetV2(
 ): TtrpgCharacterSheetV2 {
   const root = record(value, 'characterSheet')
   exact(root, ['schema', 'version', 'characterKey', 'identity', 'rules', 'authoring', 'gates'], 'characterSheet')
-  if (root.schema !== 'storyforge.ttrpg-character-sheet' || root.version !== 2) fail('schema/version 无效')
-  if (key(root.characterKey, 'characterSheet.characterKey') !== template.characterKey) fail('characterKey 与角色模板不一致')
+  if (root.schema !== 'storyforge.ttrpg-character-sheet' || root.version !== 2) fail(new SfProjectCopyText("/source_bfa0c1136baa7be790e1f4df",'schema/version 无效'))
+  if (key(root.characterKey, 'characterSheet.characterKey') !== template.characterKey) fail(new SfProjectCopyText("/source_230ab04c06d9ab555fd33abc",'characterKey 与角色模板不一致'))
 
   const identity = record(root.identity, 'characterSheet.identity')
   exact(identity, [
@@ -188,29 +189,29 @@ export function parseTtrpgCharacterSheetV2(
     'shortTermGoal', 'longTermGoal', 'portrayal', 'voice',
   ] as const
   for (const field of requiredIdentityTexts) text(identity[field], `characterSheet.identity.${field}`)
-  if (text(identity.name, 'characterSheet.identity.name', 300) !== template.name) fail('身份姓名与角色模板不一致')
+  if (text(identity.name, 'characterSheet.identity.name', 300) !== template.name) fail(new SfProjectCopyText("/source_2f435aa4cb504bbac8739b6b",'身份姓名与角色模板不一致'))
   for (const field of ['personalityTraits', 'beliefs', 'flaws', 'fears', 'desires', 'boundaries', 'publicKnowledge', 'privateKnowledge', 'safetyNotes', 'sampleLines'] as const) {
     stringList(identity[field], `characterSheet.identity.${field}`, 100, true)
   }
   const publicKnowledge = stringList(identity.publicKnowledge, 'characterSheet.identity.publicKnowledge')
   const privateKnowledge = stringList(identity.privateKnowledge, 'characterSheet.identity.privateKnowledge')
-  if (privateKnowledge.some(item => publicKnowledge.includes(item))) fail('同一知识不能同时标为公开和私密')
-  if (!Array.isArray(identity.relationships) || identity.relationships.length > 100) fail('relationships 必须是有界数组')
+  if (privateKnowledge.some(item => publicKnowledge.includes(item))) fail(new SfProjectCopyText("/source_b719abdc585f81f9a15281d4",'同一知识不能同时标为公开和私密'))
+  if (!Array.isArray(identity.relationships) || identity.relationships.length > 100) fail(new SfProjectCopyText("/source_3321172b9dacb133c9b86ae0",'relationships 必须是有界数组'))
   const relationshipKeys = identity.relationships.map((raw, index) => {
     const row = record(raw, `relationships[${index}]`)
     exact(row, ['targetRef', 'label', 'bond', 'visibility'], `relationships[${index}]`)
     const targetRef = text(row.targetRef, 'relationship.targetRef', 300)
     const label = text(row.label, 'relationship.label', 300)
     text(row.bond, 'relationship.bond', 2_000)
-    if (!['public', 'private', 'gm-only'].includes(String(row.visibility))) fail('relationship.visibility 无效')
+    if (!['public', 'private', 'gm-only'].includes(String(row.visibility))) fail(new SfProjectCopyText("/source_e66f2dc85edbc5afd8564bc7",'relationship.visibility 无效'))
     return `${targetRef}\u0000${label}`
   })
-  if (new Set(relationshipKeys).size !== relationshipKeys.length) fail('relationships 不允许重复')
-  if (!Array.isArray(identity.worldBindings) || identity.worldBindings.length > 100) fail('worldBindings 必须是有界数组')
+  if (new Set(relationshipKeys).size !== relationshipKeys.length) fail(new SfProjectCopyText("/source_5814c33ee52e3be1984b56f8",'relationships 不允许重复'))
+  if (!Array.isArray(identity.worldBindings) || identity.worldBindings.length > 100) fail(new SfProjectCopyText("/source_b2e0ce54a311e59d1fd56c9c",'worldBindings 必须是有界数组'))
   identity.worldBindings.forEach((raw, index) => {
     const row = record(raw, `worldBindings[${index}]`)
     exact(row, ['kind', 'key', 'label', 'sourceRefs'], `worldBindings[${index}]`)
-    if (!['character', 'location', 'faction', 'artifact', 'event', 'lore', 'custom'].includes(String(row.kind))) fail('worldBinding.kind 无效')
+    if (!['character', 'location', 'faction', 'artifact', 'event', 'lore', 'custom'].includes(String(row.kind))) fail(new SfProjectCopyText("/source_93597ed6f0412a57048b91ea",'worldBinding.kind 无效'))
     key(row.key, 'worldBinding.key')
     text(row.label, 'worldBinding.label', 500)
     keyList(row.sourceRefs, 'worldBinding.sourceRefs', 100)
@@ -220,49 +221,49 @@ export function parseTtrpgCharacterSheetV2(
   exact(rules, ['progression', 'attributes', 'skills', 'resourceKeys', 'defenseKeys', 'proficiencyKeys', 'abilityKeys', 'itemKeys', 'currency'], 'characterSheet.rules')
   const attributes = numericRecord(rules.attributes, 'characterSheet.rules.attributes', -1_000_000)
   const skills = numericRecord(rules.skills, 'characterSheet.rules.skills')
-  if (!sameRecord(attributes, template.attributes)) fail('角色卡属性与角色模板机械权限不一致')
-  if (!sameRecord(skills, template.skills)) fail('角色卡技能与角色模板机械权限不一致')
+  if (!sameRecord(attributes, template.attributes)) fail(new SfProjectCopyText("/source_613673a0cd3371890974f839",'角色卡属性与角色模板机械权限不一致'))
+  if (!sameRecord(skills, template.skills)) fail(new SfProjectCopyText("/source_ac35383c9a7ddea7e4b148ff",'角色卡技能与角色模板机械权限不一致'))
   const resourceKeys = keyList(rules.resourceKeys, 'characterSheet.rules.resourceKeys')
   const defenseKeys = keyList(rules.defenseKeys, 'characterSheet.rules.defenseKeys')
   const proficiencyKeys = keyList(rules.proficiencyKeys, 'characterSheet.rules.proficiencyKeys')
   const abilityKeys = keyList(rules.abilityKeys, 'characterSheet.rules.abilityKeys')
   const itemKeys = keyList(rules.itemKeys, 'characterSheet.rules.itemKeys')
-  if (!sameKeys(resourceKeys, Object.keys(template.resources))) fail('角色卡资源与角色模板不一致')
-  if (defenseKeys.some(entryKey => !rulePack.derivedStats.some(item => item.key === entryKey))) fail('角色卡引用未知防御/派生值')
-  if (!sameKeys(abilityKeys, template.actionKeys)) fail('角色卡能力权限与角色模板不一致')
-  if (!sameKeys(itemKeys, template.itemKeys)) fail('角色卡物品权限与角色模板不一致')
+  if (!sameKeys(resourceKeys, Object.keys(template.resources))) fail(new SfProjectCopyText("/source_8950e6a372705602a80fef3b",'角色卡资源与角色模板不一致'))
+  if (defenseKeys.some(entryKey => !rulePack.derivedStats.some(item => item.key === entryKey))) fail(new SfProjectCopyText("/source_deaf7d43eda92f60a9cb3671",'角色卡引用未知防御/派生值'))
+  if (!sameKeys(abilityKeys, template.actionKeys)) fail(new SfProjectCopyText("/source_69738f1623f7c07a2213d244",'角色卡能力权限与角色模板不一致'))
+  if (!sameKeys(itemKeys, template.itemKeys)) fail(new SfProjectCopyText("/source_96ca4ac0bf321c122e40f0f2",'角色卡物品权限与角色模板不一致'))
   proficiencyKeys.forEach(entryKey => key(entryKey, 'proficiencyKey'))
   const currency = numericRecord(rules.currency, 'characterSheet.rules.currency')
-  if (Object.keys(currency).length !== 1 || currency[rulePack.advancement.currencyKey] == null) fail('角色卡成长货币与 RulePack 不一致')
+  if (Object.keys(currency).length !== 1 || currency[rulePack.advancement.currencyKey] == null) fail(new SfProjectCopyText("/source_a907bca0164cd2116c3990bc",'角色卡成长货币与 RulePack 不一致'))
   const progression = record(rules.progression, 'characterSheet.rules.progression')
   exact(progression, ['model', 'level', 'rankKey', 'experience', 'unspentPoints'], 'characterSheet.rules.progression')
   const model = String(progression.model) as TtrpgCharacterProgressionModelV2
-  if (!['numeric-level', 'rank', 'point-buy', 'classless'].includes(model)) fail('progression.model 无效')
+  if (!['numeric-level', 'rank', 'point-buy', 'classless'].includes(model)) fail(new SfProjectCopyText("/source_eb51f1e782c185c8209ba58b",'progression.model 无效'))
   if (!Number.isInteger(progression.experience) || Number(progression.experience) < 0
-    || !Number.isInteger(progression.unspentPoints) || Number(progression.unspentPoints) < 0) fail('成长点必须是非负整数')
+    || !Number.isInteger(progression.unspentPoints) || Number(progression.unspentPoints) < 0) fail(new SfProjectCopyText("/source_6f801f8c261bba1a3d5529fd",'成长点必须是非负整数'))
   if (model === 'numeric-level') {
-    if (!Number.isInteger(progression.level) || Number(progression.level) < 1 || progression.rankKey !== null) fail('等级制成长字段无效')
+    if (!Number.isInteger(progression.level) || Number(progression.level) < 1 || progression.rankKey !== null) fail(new SfProjectCopyText("/source_f760017db8b1a74b119bdac4",'等级制成长字段无效'))
   } else if (model === 'rank') {
     const rankOrder = rulePack.advancement.rankOrder?.length ? rulePack.advancement.rankOrder : ['D', 'C', 'B', 'A']
-    if (progression.level !== null || !rankOrder.includes(String(progression.rankKey))) fail('阶位制成长字段无效')
-  } else if (progression.level !== null || progression.rankKey !== null) fail('无等级成长不能携带 level/rankKey')
+    if (progression.level !== null || !rankOrder.includes(String(progression.rankKey))) fail(new SfProjectCopyText("/source_b2407981c124d4b582cef7ba",'阶位制成长字段无效'))
+  } else if (progression.level !== null || progression.rankKey !== null) fail(new SfProjectCopyText("/source_87a2e1fee6963bf4980c2d0f",'无等级成长不能携带 level/rankKey'))
 
   const authoring = record(root.authoring, 'characterSheet.authoring')
   exact(authoring, ['mode', 'rationale', 'sourceRefs', 'license', 'lockedFields'], 'characterSheet.authoring')
-  if (!['manual', 'guided', 'ai', 'world-conversion'].includes(String(authoring.mode))) fail('authoring.mode 无效')
+  if (!['manual', 'guided', 'ai', 'world-conversion'].includes(String(authoring.mode))) fail(new SfProjectCopyText("/source_2e0b3b3e4e0d5cd9d48ba387",'authoring.mode 无效'))
   text(authoring.rationale, 'authoring.rationale')
   text(authoring.license, 'authoring.license', 500)
   const sourceRefs = keyList(authoring.sourceRefs, 'authoring.sourceRefs', 100)
-  if (template.sourceRefs.some(ref => !sourceRefs.includes(ref))) fail('角色卡缺少模板来源引用')
+  if (template.sourceRefs.some(ref => !sourceRefs.includes(ref))) fail(new SfProjectCopyText("/source_230b918e6994e170ee2daf87",'角色卡缺少模板来源引用'))
   stringList(authoring.lockedFields, 'authoring.lockedFields', 100)
 
   const gates = record(root.gates, 'characterSheet.gates')
   exact(gates, ['characterComplete', 'ruleLegal', 'playableRole', 'secretScope', 'validatedAgainst'], 'characterSheet.gates')
   if (gates.characterComplete !== true || gates.ruleLegal !== true || gates.playableRole !== true || gates.secretScope !== true) {
-    fail('角色卡四项发布门未全部通过')
+    fail(new SfProjectCopyText("/source_4541bad61def85b5d7dc94f1",'角色卡四项发布门未全部通过'))
   }
   if (text(gates.validatedAgainst, 'gates.validatedAgainst', 300) !== `${rulePack.ruleSystemId}@${rulePack.ruleSystemVersion}`) {
-    fail('角色卡没有绑定当前冻结 RulePack')
+    fail(new SfProjectCopyText("/source_debdc8fae04edd9777c98392",'角色卡没有绑定当前冻结 RulePack'))
   }
   return structuredClone(root) as unknown as TtrpgCharacterSheetV2
 }

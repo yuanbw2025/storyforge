@@ -10865,7 +10865,7 @@
       "resourceCommit": "60a44dfcb1c7a4ab7a9d6af8041e1129ab57dff4",
       "masterSha256": "2e86e6259fcfb7cb37a62c3e86830e1714bf6edbb8b460fb258efc7cf077ade2",
       "totalRows": 77475,
-      "unboundSourceRows": 42610,
+      "unboundSourceRows": 33523,
       "registeredRowsPreserved": 15025,
       "missingTranslationCells": 0,
       "matchingRuleTokensRequiringLocaleReview": 879,
@@ -10889,17 +10889,18 @@
       "webProjectedSourceKeys": 50668,
       "playerProjectedSourceKeys": 29293,
       "collectedSourceRows": 62450,
-      "actualBoundOccurrences": 22393,
-      "sourceKeysWithBindings": 20297,
-      "sourceKeysWithOnlyBoundUses": 19840,
-      "remainingBindingReviewOccurrences": 55637,
+      "actualBoundOccurrences": 33168,
+      "sourceKeysWithBindings": 29461,
+      "sourceKeysWithOnlyBoundUses": 28927,
+      "remainingBindingReviewOccurrences": 44862,
       "actualDisplayAndStatusBindings": 10451,
       "nativeErrorIdentityBindings": 11915,
       "nativeErrorPresentationComplete": false,
-      "actualModelInstructionBindings": 27
+      "actualModelInstructionBindings": 27,
+      "nativeErrorDetailBindings": 10775
     },
     "bindingFoundation": {
-      "status": "bulk-native-error-identities-connected-presentation-in-progress",
+      "status": "bulk-native-error-details-connected-presentation-in-progress",
       "masterOnlyMaintenance": true,
       "projectSourceRowsCheckedForMessageFormatAndParameters": 62450,
       "localeColumns": 6,
@@ -10927,7 +10928,8 @@
         "Home navigation/status/search/task labels: real English/French home switch retains selected filter IDs, input nodes and author records; 10 affected checks passed, current App types and zero-warning lint passed.",
         "425 display map/tuple labels in 48 files: three AST scope/machine-value counterexample contracts, App incremental typecheck, 50-file zero-warning lint and incremental source gate passed. No author/database/model action.",
         "211 additional labels in 35 files: seven AST contracts include record fields, fixed option values and callback argument escape counterexamples; App incremental types, changed-file lint and source gate passed. No author/database/model action.",
-        "Storyline progress: 19 affected Vitest checks in two files; seven Node import/identity contracts; App types, 17-file zero-warning lint and source gate passed. Full instructions, quote/anchor examples, context/input-policy wrappers and shared structured errors read the master. English task survives a French UI switch and strict JSON restoration; author text, Work and original retry boundaries preserved."
+        "Storyline progress: 19 affected Vitest checks in two files; seven Node import/identity contracts; App types, 17-file zero-warning lint and source gate passed. Full instructions, quote/anchor examples, context/input-policy wrappers and shared structured errors read the master. English task survives a French UI switch and strict JSON restoration; author text, Work and original retry boundaries preserved.",
+        "10,775 fixed error details in 286 files: current App types, changed-file zero-warning lint, 21 parser/schema regression checks, seven pure Node/helper contracts and all-file fresh transform comparison passed. Diagnostic-only parameter closure rejects comparisons, returns, shorthand/object escape, arguments/eval, spread positions and reassigned functions. Existing machine keys, author values, legacy diagnostics and parser results remain unchanged; full error presentation still incomplete."
       ],
       "remaining": [
         "Continue actual source binding, including registered text copies, live module labels, stateful messages, complete prompts and all remaining hosts; do not infer acceptance from the host build.",
@@ -10939,7 +10941,7 @@
       "playerProjectedSourceKeys": 29293,
       "sourceLiteralBindingComplete": false,
       "hostResourceSplit": "Web and standalone player derive their own source-key sets from the same master; raw imports avoid unused named JSON exports.",
-      "actualBoundOccurrences": 22393,
+      "actualBoundOccurrences": 33168,
       "changedJsxFiles": 320,
       "hostBuildChecks": {
         "playerCommit": "382c9e6c052e80f9cf28ff92527ac2111afde064",
@@ -11032,6 +11034,19 @@
         "currentCompiledStartupRepeated": false,
         "modelCalls": 0,
         "scope": "App V8 and player V7 built from clean cf3214ac1; original App budget passed. Prior bootstrap checks retained. Full project, native platforms and human acceptance remain incomplete."
+      },
+      "nativeErrorDetailBindings": 10775,
+      "errorDetails": {
+        "status": "integrated-targeted-checks-passed-build-pending",
+        "files": 286,
+        "reads": 10775,
+        "machinePathCompositions": 1147,
+        "originalDiagnosticsPreserved": true,
+        "unknownAuthorValuesPreserved": true,
+        "businessParameterEscapesRejected": true,
+        "retainedMachineWitnesses": 7,
+        "currentBuildPending": true,
+        "fullErrorPresentationAccepted": false
       }
     }
   }

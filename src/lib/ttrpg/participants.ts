@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { stableRuntimeJsonV1 } from "../product/runtime-stable-json";
 import { db } from "../db/schema";
@@ -11,12 +12,12 @@ import type { TtrpgCampaignContentV2 } from "./open-contract";
 
 type ParticipantCampaign = TtrpgCampaignContentV1 | TtrpgCampaignContentV2;
 
-function fail(message: string): never {
-  throw ((sfErrorP0) => new SfProjectCopyError("/source_1955c3a0e437043d8f0f1b2f", `[ttrpg-participants] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`);
+function fail(message: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_1955c3a0e437043d8f0f1b2f", `[ttrpg-participants] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message));
 }
-function stableKey(value: string, label: string): string {
+function stableKey(value: string, label: string | SfProjectCopyFragment): string {
   const parsed = value.trim();
-  if (!/^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/.test(parsed)) fail(`${label}无效`);
+  if (!/^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/.test(parsed)) fail(((sfDetailP0)=>new SfProjectCopyText("/source_a02a101b9f8d52b5699a36a8",`${sfDetailP0}无效`,{p0:sfDetailP0}))(sfCopyParameter(label)));
   return parsed;
 }
 function defaultConsent(hasAi: boolean): TtrpgSessionConsentPolicyV2 {
@@ -59,7 +60,7 @@ function assertParticipant(
     !row.lastCommandId.trim() ||
     !row.lastCommandFingerprint
   ) {
-    fail(`席位记录无效:${row.seatKey}`);
+    fail(((sfDetailP02)=>new SfProjectCopyText("/source_0ba324b9b35b7eae2af50549",`席位记录无效:${sfDetailP02}`,{p0:sfDetailP02}))(sfCopyParameter(row.seatKey)));
   }
   if (
     (row.role === "player") !== (row.actorKey != null) ||
@@ -72,7 +73,7 @@ function assertParticipant(
       !row.consent.aiSubstitutionAllowed) ||
     ((row.controller === "ai" || row.controller === "hybrid") && !row.aiProfile)
   ) {
-    fail(`席位控制权或同意策略不一致:${row.seatKey}`);
+    fail(((sfDetailP03)=>new SfProjectCopyText("/source_1445d4fa0e15b29315514947",`席位控制权或同意策略不一致:${sfDetailP03}`,{p0:sfDetailP03}))(sfCopyParameter(row.seatKey)));
   }
   if (row.actorKey) stableKey(row.actorKey, "actorKey");
   if (
@@ -82,7 +83,7 @@ function assertParticipant(
       row.aiProfile.costBudgetPerSessionUsd < 0 ||
       row.aiProfile.costBudgetPerSessionUsd > 10_000)
   ) {
-    fail(`AI 席位预算无效:${row.seatKey}`);
+    fail(((sfDetailP04)=>new SfProjectCopyText("/source_4a6de128e001a0a2c8e122b6",`AI 席位预算无效:${sfDetailP04}`,{p0:sfDetailP04}))(sfCopyParameter(row.seatKey)));
   }
   return structuredClone(row);
 }
@@ -98,7 +99,7 @@ export function buildInitialTtrpgParticipantsV2(input: {
     input.session.worldId == null ||
     input.session.workId == null
   )
-    fail("只能为正式 TTRPG Instance 建立席位");
+    fail(new SfProjectCopyText("/source_fb6f486871ae9f316b0612b6","只能为正式 TTRPG Instance 建立席位"));
   const now = input.now ?? Date.now();
   const playerTemplates = input.campaign.characterTemplates.filter(
     (character) => character.role === "player",
@@ -148,7 +149,7 @@ export function buildInitialTtrpgParticipantsV2(input: {
     (template, index): TtrpgSessionParticipantRecordV2 => {
       const sourceController = template.controller ?? "human";
       if (sourceController === "gm")
-        fail(`玩家角色不能使用 gm controller:${template.characterKey}`);
+        fail(((sfDetailP05)=>new SfProjectCopyText("/source_cfd88572b5a15a13e729d8d5",`玩家角色不能使用 gm controller:${sfDetailP05}`,{p0:sfDetailP05}))(sfCopyParameter(template.characterKey)));
       const controller =
         sourceController === "open" ? "vacant" : sourceController;
       const seatKey = template.seatKey ?? `player.${index + 1}`;
@@ -187,7 +188,7 @@ export function buildInitialTtrpgParticipantsV2(input: {
     new Set(records.map((row) => row.viewerKey)).size !== records.length ||
     new Set(players.map((row) => row.actorKey)).size !== players.length
   )
-    fail("CampaignPack 席位、viewer 或 actor 重复");
+    fail(new SfProjectCopyText("/source_b793717728f44875a9574362","CampaignPack 席位、viewer 或 actor 重复"));
   return records;
 }
 
@@ -200,7 +201,7 @@ export async function installInitialTtrpgParticipantsV2(input: {
     .where("sessionId")
     .equals(input.session.id!)
     .toArray();
-  if (existing.length) fail("TTRPG Instance 已存在席位记录");
+  if (existing.length) fail(new SfProjectCopyText("/source_1ec9a32ba13584a9b7fcf4a9","TTRPG Instance 已存在席位记录"));
   const ids = (await db.ttrpgSessionParticipants.bulkAdd(records, {
     allKeys: true,
   })) as number[];
@@ -210,16 +211,16 @@ export async function installInitialTtrpgParticipantsV2(input: {
 export async function readTtrpgSessionParticipantsV2(
   sessionId: number,
 ): Promise<TtrpgSessionParticipantRecordV2[]> {
-  if (!Number.isInteger(sessionId) || sessionId < 1) fail("sessionId 无效");
+  if (!Number.isInteger(sessionId) || sessionId < 1) fail(new SfProjectCopyText("/source_0bdd49c038249476477cc1e1","sessionId 无效"));
   const session = await db.productRuntimeSessions.get(sessionId);
-  if (!session || session.kind !== "ttrpg") fail("TTRPG Instance 不存在");
+  if (!session || session.kind !== "ttrpg") fail(new SfProjectCopyText("/source_46eec49ba515fffa8d53a0e2","TTRPG Instance 不存在"));
   const rows = (
     await db.ttrpgSessionParticipants
       .where("sessionId")
       .equals(sessionId)
       .sortBy("seatKey")
   ).map(assertParticipant);
-  if (!rows.length) fail("TTRPG Instance 缺少正式席位记录");
+  if (!rows.length) fail(new SfProjectCopyText("/source_78461589153755fb4be4ebc8","TTRPG Instance 缺少正式席位记录"));
   if (
     rows.some(
       (row) =>
@@ -228,7 +229,7 @@ export async function readTtrpgSessionParticipantsV2(
         row.workId !== session.workId,
     )
   ) {
-    fail("席位记录与 Instance scope 不一致");
+    fail(new SfProjectCopyText("/source_777c7569eeb2a0c1aa5707f1","席位记录与 Instance scope 不一致"));
   }
   return rows;
 }
@@ -269,7 +270,7 @@ export async function configureTtrpgSessionParticipantV2(input: {
     async () => {
       const session = await db.productRuntimeSessions.get(input.sessionId);
       if (!session || session.kind !== "ttrpg" || session.status !== "active")
-        fail("TTRPG Instance 当前不可配置席位");
+        fail(new SfProjectCopyText("/source_3fd3aab1b33871c39b2bfcc8","TTRPG Instance 当前不可配置席位"));
       const events = await db.productRuntimeEvents
         .where("sessionId")
         .equals(input.sessionId)
@@ -282,30 +283,30 @@ export async function configureTtrpgSessionParticipantV2(input: {
         (event) => event.type === "ttrpg.session-zero.completed",
       );
       if (sessionZeroCompleted)
-        fail("Session Zero 完成后不能改变席位控制权或同意策略");
+        fail(new SfProjectCopyText("/source_8abbabcc234388b6105c5ad8","Session Zero 完成后不能改变席位控制权或同意策略"));
       const current =
-        rows.find((row) => row.seatKey === seatKey) ?? fail("席位不存在");
+        rows.find((row) => row.seatKey === seatKey) ?? fail(new SfProjectCopyText("/source_e80d8fc10634071d6ece62e5","席位不存在"));
       if (current.lastCommandId === commandId) {
         if (current.lastCommandFingerprint !== commandFingerprint)
-          fail("commandId 已被不同席位配置使用");
+          fail(new SfProjectCopyText("/source_d2f811caf497e47cf25185aa","commandId 已被不同席位配置使用"));
         return assertParticipant(current);
       }
-      const gm = rows.find((row) => row.role === "gm") ?? fail("GM 席位缺失");
+      const gm = rows.find((row) => row.role === "gm") ?? fail(new SfProjectCopyText("/source_0d8eb9099037b648c96f616d","GM 席位缺失"));
       if (requestedBy !== current.viewerKey && requestedBy !== gm.viewerKey)
-        fail("只有席位本人或 GM 可以配置该席位");
+        fail(new SfProjectCopyText("/source_3ad6f538d7f5f2e0ee81c155","只有席位本人或 GM 可以配置该席位"));
       if (current.revision !== input.expectedRevision)
-        fail("席位已被其他配置更新，请刷新");
+        fail(new SfProjectCopyText("/source_e27ea560f09d85e54041bb26","席位已被其他配置更新，请刷新"));
       const controller = input.controller ?? current.controller;
       if (current.role === "gm" && controller === "vacant")
-        fail("GM 席位不能空缺");
+        fail(new SfProjectCopyText("/source_6ceab3e57472c5c6eb1d0fbe","GM 席位不能空缺"));
       const consent = { ...current.consent, ...(input.consent ?? {}) };
       const substitutionPolicy =
         input.substitutionPolicy ?? current.substitutionPolicy;
       if (substitutionPolicy !== "never" && !consent.aiSubstitutionAllowed)
-        fail("未记录本人同意时禁止 AI 代打");
+        fail(new SfProjectCopyText("/source_46863f293545c40587a2a53b","未记录本人同意时禁止 AI 代打"));
       const aiEnabled = controller === "ai" || controller === "hybrid";
       if (aiEnabled && !consent.aiIdentityDisclosed)
-        fail("启用 AI 前必须确认已披露 AI 身份");
+        fail(new SfProjectCopyText("/source_5ab015fec94a6b225ecfc402","启用 AI 前必须确认已披露 AI 身份"));
       const now = Date.now();
       const next = assertParticipant({
         ...current,
@@ -353,7 +354,7 @@ export async function finalizeTtrpgSessionParticipantsV2(input: {
     .where("sessionId")
     .equals(input.sessionId)
     .toArray();
-  if (!rows.length) fail("Session Zero 缺少显式席位记录");
+  if (!rows.length) fail(new SfProjectCopyText("/source_978556e1cbf6a9a7cc397498","Session Zero 缺少显式席位记录"));
   const selected = new Set(input.selectedCharacterKeys);
   const activeRows = rows.filter(
     (row) =>
@@ -367,13 +368,13 @@ export async function finalizeTtrpgSessionParticipantsV2(input: {
         row.assignmentState === "left",
     )
   ) {
-    fail("已选角色存在空缺或离席席位");
+    fail(new SfProjectCopyText("/source_049c2b99a739e3bbf7e09ba0","已选角色存在空缺或离席席位"));
   }
   const hasAi = activeRows.some(
     (row) => row.controller === "ai" || row.controller === "hybrid",
   );
   if (hasAi && activeRows.some((row) => !row.consent.aiIdentityDisclosed))
-    fail("Session Zero 必须向所有活动席位披露 AI 身份");
+    fail(new SfProjectCopyText("/source_be89cd771f5a84985f707715","Session Zero 必须向所有活动席位披露 AI 身份"));
   const now = Date.now();
   for (const row of activeRows) {
     await db.ttrpgSessionParticipants.put(
@@ -412,7 +413,7 @@ export async function carryTtrpgContinuationParticipantsV2(input: {
     input.child.parentSessionId !== input.parentSessionId ||
     input.child.kind !== "ttrpg"
   )
-    fail("续团席位目标 Instance 无效");
+    fail(new SfProjectCopyText("/source_36359d426fa342c87a4d085b","续团席位目标 Instance 无效"));
   const transitionKey = stableKey(input.transitionKey, "transitionKey");
   const [parentRows, childRows] = await Promise.all([
     db.ttrpgSessionParticipants
@@ -424,7 +425,7 @@ export async function carryTtrpgContinuationParticipantsV2(input: {
       .equals(input.child.id)
       .toArray(),
   ]);
-  if (!parentRows.length || !childRows.length) fail("续团席位记录缺失");
+  if (!parentRows.length || !childRows.length) fail(new SfProjectCopyText("/source_4bf4d2f7667e5ccfe40a23f2","续团席位记录缺失"));
   const parentByIdentity = new Map(
     parentRows.map((row) => [
       row.role === "gm" ? "gm" : `actor:${row.actorKey}`,
@@ -483,13 +484,13 @@ export async function cloneTtrpgSessionParticipantsV2(input: {
     .where("sessionId")
     .equals(input.parentSessionId)
     .toArray();
-  if (!parentRows.length) fail("正式 TTRPG 父实例缺少参与者席位权限，不能建立分支");
+  if (!parentRows.length) fail(new SfProjectCopyText("/source_84fe27def28a8c5f9695717c","正式 TTRPG 父实例缺少参与者席位权限，不能建立分支"));
   if (
     input.child.id == null ||
     input.child.worldId == null ||
     input.child.workId == null
   )
-    fail("分支 Instance scope 无效");
+    fail(new SfProjectCopyText("/source_0c4ba11526a440e5765204c1","分支 Instance scope 无效"));
   const now = Date.now();
   const rows = parentRows.map((row) =>
     assertParticipant({

@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   TextOpenWorldDerivedPlayerStatKeyV1,
@@ -145,8 +146,8 @@ const KNOWN_QUEST_STATUSES = new Set([
   'withdrawn',
 ])
 
-function fail(message: string): never {
-  throw ((sfErrorP0) => new SfProjectCopyError("/source_399828a84dcec7894f8160ae", `[text-open-world-player-character] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
+function fail(message: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_399828a84dcec7894f8160ae", `[text-open-world-player-character] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message))
 }
 
 function ratio(current: number, maximum: number): number {
@@ -210,9 +211,9 @@ export function projectTextOpenWorldPlayerCharacterV1(
           label = `等级加成（Lv.${state.player.level}）`
         } else if (component.sourceKind === 'attribute') {
           label = attributeLabelBySemantic.get(component.sourceKey as TextOpenWorldPlayerAttributeSemanticV1)
-            ?? fail('派生数值引用未知属性')
+            ?? fail(new SfProjectCopyText("/source_b6bcd5299673526f3831f7a8",'派生数值引用未知属性'))
         } else {
-          label = equippedTitleByKey.get(component.sourceKey) ?? fail('派生数值引用未知装备')
+          label = equippedTitleByKey.get(component.sourceKey) ?? fail(new SfProjectCopyText("/source_aaa734e76a7a9baa098de1df",'派生数值引用未知装备'))
         }
         return {
           kind: component.sourceKind,
@@ -228,7 +229,7 @@ export function projectTextOpenWorldPlayerCharacterV1(
   Object.values(state.quests.instancesByKey).forEach(instance => {
     if (!KNOWN_QUEST_STATUSES.has(instance.status) || instance.offeredAtWorldMinute == null) return
     const definition = modules.quests.quests.find(quest => quest.key === instance.definitionKey)
-      ?? fail('已揭示任务实例引用未知定义')
+      ?? fail(new SfProjectCopyText("/source_4c997c5a333d41598426b79b",'已揭示任务实例引用未知定义'))
     const variantKey = definition.type === 'template' && instance.sourceKind === 'director'
       ? state.director.history.find(entry => entry.questInstanceKey === instance.instanceKey)?.variantTextKey ?? null
       : null
@@ -317,7 +318,7 @@ export function projectTextOpenWorldPlayerCharacterV1(
       targetLabel: skill.target === 'self' ? '自身' : skill.target === 'single-enemy' ? '单个敌人' : '所有敌人',
       scalingAttributeLabel: skill.scalingAttribute == null
         ? null
-        : attributeLabelBySemantic.get(skill.scalingAttribute) ?? fail('技能引用未知成长属性'),
+        : attributeLabelBySemantic.get(skill.scalingAttribute) ?? fail(new SfProjectCopyText("/source_0d85497013730218f8fa6b68",'技能引用未知成长属性')),
       resourceCost: skill.resourceCost,
       cooldownTurns: skill.cooldownTurns,
       cooldownRemainingTurns: skillProjection.learned && skill.activation === 'active'

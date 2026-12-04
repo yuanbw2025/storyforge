@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { canonicalProductProductionJsonV2 } from '../product-production/hash'
 import type {
@@ -11,9 +12,9 @@ import { createTextOpenWorldItemInstanceIdV1, deriveTextOpenWorldInventoryQuanti
 
 type Recipe = TextOpenWorldParsedModulesV1['crafting']['recipes'][number]
 
-function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_8e5a650ae970dd3498ba2c32", `[text-open-world-crafting] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
+function fail(message: string | SfProjectCopyFragment): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_8e5a650ae970dd3498ba2c32", `[text-open-world-crafting] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message)) }
 function quantity(value: unknown, maximum: number, label = 'quantity'): number {
-  if (!Number.isSafeInteger(value) || Number(value) < 1 || Number(value) > maximum) fail(`${label}必须是1到${maximum}的安全整数`)
+  if (!Number.isSafeInteger(value) || Number(value) < 1 || Number(value) > maximum) fail(((sfDetailP0,sfDetailP1)=>new SfProjectCopyText("/source_37aee3093e0c6a1b70fbe44c",`${sfDetailP0}必须是1到${sfDetailP1}的安全整数`,{p0:sfDetailP0,p1:sfDetailP1}))(sfCopyParameter(label),sfCopyParameter(maximum)))
   return Number(value)
 }
 
@@ -24,7 +25,7 @@ function itemCount(modules: TextOpenWorldParsedModulesV1, state: TextOpenWorldEf
 function maximumOutputQuantity(modules: TextOpenWorldParsedModulesV1, state: TextOpenWorldEffectStateV1, recipe: Recipe): number {
   let maximum = modules.crafting.rules.maximumBatchQuantity
   for (const output of recipe.outputs) {
-    const item = modules.items.items.find(candidate => candidate.key === output.itemKey) ?? fail(`配方输出物品不存在:${output.itemKey}`)
+    const item = modules.items.items.find(candidate => candidate.key === output.itemKey) ?? fail(((sfDetailP02)=>new SfProjectCopyText("/source_249ebe41a743861e0cde8fca",`配方输出物品不存在:${sfDetailP02}`,{p0:sfDetailP02}))(sfCopyParameter(output.itemKey)))
     const before = itemCount(modules, state, output.itemKey)
     if (item.stackPolicy === 'stacked') maximum = Math.min(maximum, Math.floor((item.maximumStack! - before) / output.quantity))
     else if (item.unique) maximum = Math.min(maximum, before > 0 ? 0 : Math.floor(1 / output.quantity))
@@ -92,19 +93,19 @@ export function createTextOpenWorldCraftingCatalogV1(
   })
 
   const prepare = (input: { state: TextOpenWorldEffectStateV1; recipeKey: string; quantity: number; locationKey: string }): TextOpenWorldCraftingAuthorizationV1 => {
-    if (modules.crafting.sourceVersion !== 2) fail('旧Crafting Release没有正式制作运行合同')
-    const recipe = recipes.get(input.recipeKey) ?? fail(`配方不存在:${input.recipeKey}`)
+    if (modules.crafting.sourceVersion !== 2) fail(new SfProjectCopyText("/source_ad37ca289f693847cc2e2c09",'旧Crafting Release没有正式制作运行合同'))
+    const recipe = recipes.get(input.recipeKey) ?? fail(((sfDetailP03)=>new SfProjectCopyText("/source_bbdfd3142e1e50c2e1c8db74",`配方不存在:${sfDetailP03}`,{p0:sfDetailP03}))(sfCopyParameter(input.recipeKey)))
     const requestedQuantity = quantity(input.quantity, modules.crafting.rules.maximumBatchQuantity)
-    if (input.locationKey !== input.state.map.currentLocationKey) fail('制作地点与玩家当前位置不一致')
+    if (input.locationKey !== input.state.map.currentLocationKey) fail(new SfProjectCopyText("/source_0ae57c0c78a62bd6409c066d",'制作地点与玩家当前位置不一致'))
     const projection = project({ state: input.state }).find(item => item.recipe.key === recipe.key)!
-    if (!projection.known) fail(`尚未学习配方:${recipe.key}`)
-    if (!projection.atRequiredStation) fail(`当前地点不能制作配方:${recipe.key}`)
-    if (requestedQuantity > projection.maximumCraftableQuantity) fail(`制作数量超过当前材料或产出容量:${projection.maximumCraftableQuantity}`)
+    if (!projection.known) fail(((sfDetailP04)=>new SfProjectCopyText("/source_6199fb15b8431fa627debaea",`尚未学习配方:${sfDetailP04}`,{p0:sfDetailP04}))(sfCopyParameter(recipe.key)))
+    if (!projection.atRequiredStation) fail(((sfDetailP05)=>new SfProjectCopyText("/source_0f91016c83d80a00c04a6f47",`当前地点不能制作配方:${sfDetailP05}`,{p0:sfDetailP05}))(sfCopyParameter(recipe.key)))
+    if (requestedQuantity > projection.maximumCraftableQuantity) fail(((sfDetailP06)=>new SfProjectCopyText("/source_144d17cb0a318be762f716a5",`制作数量超过当前材料或产出容量:${sfDetailP06}`,{p0:sfDetailP06}))(sfCopyParameter(projection.maximumCraftableQuantity)))
     const totalUnits = [...recipe.ingredients, ...recipe.outputs]
       .reduce((sum, item) => sum + item.quantity * requestedQuantity, 0)
-    if (totalUnits > modules.crafting.rules.maximumTotalItemUnitsPerAction) fail('制作物品单位数超过单次事件上限')
+    if (totalUnits > modules.crafting.rules.maximumTotalItemUnitsPerAction) fail(new SfProjectCopyText("/source_0c066e65838fc776a86acda2",'制作物品单位数超过单次事件上限'))
     const timeCostMinutes = recipe.timeCostMinutes * requestedQuantity
-    if (!Number.isSafeInteger(timeCostMinutes) || !Number.isSafeInteger(input.state.time.worldMinute + timeCostMinutes)) fail('制作耗时会导致世界时间溢出')
+    if (!Number.isSafeInteger(timeCostMinutes) || !Number.isSafeInteger(input.state.time.worldMinute + timeCostMinutes)) fail(new SfProjectCopyText("/source_276dbce749f619e29661b858",'制作耗时会导致世界时间溢出'))
     return {
       kind: 'crafting', recipeKey: recipe.key, quantity: requestedQuantity,
       locationKey: input.locationKey, baseWorldMinute: input.state.time.worldMinute, timeCostMinutes,
@@ -128,7 +129,7 @@ export function createTextOpenWorldCraftingCatalogV1(
       quantity: input.authorization.quantity,
       locationKey: input.authorization.locationKey,
     })
-    if (canonicalProductProductionJsonV2(expected) !== canonicalProductProductionJsonV2(input.authorization)) fail('制作授权与当前状态或冻结配方不一致')
+    if (canonicalProductProductionJsonV2(expected) !== canonicalProductProductionJsonV2(input.authorization)) fail(new SfProjectCopyText("/source_673dcfa02810d14926435f71",'制作授权与当前状态或冻结配方不一致'))
   }
 
   const applyAuthorization: TextOpenWorldCraftingCatalogV1['applyAuthorization'] = input => {
@@ -148,7 +149,7 @@ export function createTextOpenWorldCraftingCatalogV1(
             effectKey: input.effectKey,
             ordinal: instanceOrdinal,
           })
-          if (input.state.inventory.itemInstances[instanceId]) fail(`制作物品实例ID冲突:${instanceId}`)
+          if (input.state.inventory.itemInstances[instanceId]) fail(((sfDetailP07)=>new SfProjectCopyText("/source_8158bd74d4c268581a068cb9",`制作物品实例ID冲突:${sfDetailP07}`,{p0:sfDetailP07}))(sfCopyParameter(instanceId)))
           input.state.inventory.itemInstances[instanceId] = { itemKey: output.itemKey, acquiredByClaimKey: input.claimKey, stateTags: ['new'] }
           instanceOrdinal += 1
         }

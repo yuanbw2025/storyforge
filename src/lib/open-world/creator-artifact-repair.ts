@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import { assertTextOpenWorldProductionNewWorkV1 } from './source-admission'
@@ -39,8 +40,8 @@ import { readTextOpenWorldArtifactGovernanceV1 } from './creator-artifact-govern
 
 const CREATOR_EDIT_RELATION_PREFIX = 'creator-edit:'
 
-function fail(message: string): never {
-  throw ((sfErrorP0) => new SfProjectCopyError("/source_d008187c3bdfb2ad626df266", `[text-open-world-creator-repair] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
+function fail(message: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_d008187c3bdfb2ad626df266", `[text-open-world-creator-repair] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message))
 }
 
 function sameJson(left: unknown, right: unknown): boolean {
@@ -117,13 +118,13 @@ async function referencedEvidenceArtifactsV1(
   for (const event of events) {
     if (event.type !== 'evidence.artifact.recorded') continue
     let payload: unknown
-    try { payload = JSON.parse(event.payloadJson) } catch { fail(`Run event ${event.id ?? '?'} payload 已损坏`) }
+    try { payload = JSON.parse(event.payloadJson) } catch { fail(((sfDetailP0)=>new SfProjectCopyText("/source_7c04384fcb09ae79c9a9a33a",`Run event ${sfDetailP0} payload 已损坏`,{p0:sfDetailP0}))(sfCopyParameter(event.id ?? '?'))) }
     if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
-      fail(`Run event ${event.id ?? '?'} evidence payload 无效`)
+      fail(((sfDetailP02)=>new SfProjectCopyText("/source_7699acc80332ee3b050ff9aa",`Run event ${sfDetailP02} evidence payload 无效`,{p0:sfDetailP02}))(sfCopyParameter(event.id ?? '?')))
     }
     const row = payload as Record<string, unknown>
     if (typeof row.artifactKind !== 'string' || typeof row.contentHash !== 'string'
-      || !isSha256Hash(row.contentHash)) fail(`Run event ${event.id ?? '?'} evidence ref 无效`)
+      || !isSha256Hash(row.contentHash)) fail(((sfDetailP03)=>new SfProjectCopyText("/source_a821ab3f8356cde71a2709e0",`Run event ${sfDetailP03} evidence ref 无效`,{p0:sfDetailP03}))(sfCopyParameter(event.id ?? '?')))
     refs.set(`${row.artifactKind}:${row.contentHash}`, {
       artifactKind: row.artifactKind,
       contentHash: row.contentHash,
@@ -138,7 +139,7 @@ async function referencedEvidenceArtifactsV1(
       .where('[projectId+artifactKind+contentHash]')
       .equals([projectId, ref.artifactKind, ref.contentHash])
       .first()
-    if (!row) fail(`Creator edit evidence Artifact 缺失:${ref.artifactKind}:${ref.contentHash}`)
+    if (!row) fail(((sfDetailP04,sfDetailP1)=>new SfProjectCopyText("/source_8b742ebd63e0ef771a224c2c",`Creator edit evidence Artifact 缺失:${sfDetailP04}:${sfDetailP1}`,{p0:sfDetailP04,p1:sfDetailP1}))(sfCopyParameter(ref.artifactKind),sfCopyParameter(ref.contentHash)))
     artifacts.push(row)
   }
   return sortedRows(artifacts)
@@ -157,7 +158,7 @@ async function captureCasWitnessV1(input: {
   const repairCommands = sortedRows(allCommands.filter(row => (
     row.type === 'authorize-text-open-world-creator-repair' && row.status === 'succeeded'
   )))
-  if (repairCommands.length > 128) fail('repair command 历史超过安全上限')
+  if (repairCommands.length > 128) fail(new SfProjectCopyText("/source_16b14c19105ded539b7e233b",'repair command 历史超过安全上限'))
   const editRuns = sortedRows(allRuns.filter(row => row.parentRelation?.startsWith(
     CREATOR_EDIT_RELATION_PREFIX,
   )))
@@ -206,7 +207,7 @@ function validateIndependentTargetsV1(
     const descendants = new Set(textOpenWorldProductionTaskDescendantsV1(taskKey, contracts))
     const conflicting = targetTaskKeys.find(other => other !== taskKey && descendants.has(other))
     if (conflicting) {
-      fail(`同批修复不能同时包含祖先/后代任务:${taskKey} -> ${conflicting}；请先修复上游 Build`)
+      fail(((sfDetailP05,sfDetailP12)=>new SfProjectCopyText("/source_a8154c5d3017760283e1e091",`同批修复不能同时包含祖先/后代任务:${sfDetailP05} -> ${sfDetailP12}；请先修复上游 Build`,{p0:sfDetailP05,p1:sfDetailP12}))(sfCopyParameter(taskKey),sfCopyParameter(conflicting)))
     }
   }
 }
@@ -220,7 +221,7 @@ function assertHandoffAgainstBaseV1(input: {
 }): void {
   const { candidate } = input.handoff
   const task = input.sourcePlan.tasks.find(row => row.taskKey === candidate.ownerSiblingGroup.ownerTaskKey)
-    ?? fail(`Handoff owner task 不属于冻结 Plan:${candidate.ownerSiblingGroup.ownerTaskKey}`)
+    ?? fail(((sfDetailP06)=>new SfProjectCopyText("/source_773923542077752183c60470",`Handoff owner task 不属于冻结 Plan:${sfDetailP06}`,{p0:sfDetailP06}))(sfCopyParameter(candidate.ownerSiblingGroup.ownerTaskKey)))
   if (candidate.production.productionId !== input.production.id
     || candidate.production.productionKey !== input.production.productionKey
     || candidate.baseBuild.buildId !== input.baseBuild.id
@@ -231,7 +232,7 @@ function assertHandoffAgainstBaseV1(input: {
     || candidate.baseBuild.rootTerminalReceiptHash !== input.baseBuild.rootTerminalReceiptHash
     || candidate.status !== 'ready'
     || candidate.validation.status !== 'ready') {
-    fail(`Handoff 与当前 base Build 不闭合:${task.taskKey}`)
+    fail(((sfDetailP07)=>new SfProjectCopyText("/source_a12c017f0e2c550661aad47f",`Handoff 与当前 base Build 不闭合:${sfDetailP07}`,{p0:sfDetailP07}))(sfCopyParameter(task.taskKey)))
   }
   const expectedKeys = [...task.outputArtifactKeys]
   if (!sameJson(candidate.ownerSiblingGroup.outputArtifactKeys, expectedKeys)
@@ -241,7 +242,7 @@ function assertHandoffAgainstBaseV1(input: {
       return !current || current.contentHash !== artifact.baseContentHash
         || current.version !== artifact.baseVersion
     })) {
-    fail(`Handoff 必须覆盖 task 完整 sibling group 且 base Hash 当前:${task.taskKey}`)
+    fail(((sfDetailP08)=>new SfProjectCopyText("/source_2216daee6ed9216a66ffde63",`Handoff 必须覆盖 task 完整 sibling group 且 base Hash 当前:${sfDetailP08}`,{p0:sfDetailP08}))(sfCopyParameter(task.taskKey)))
   }
 }
 
@@ -260,7 +261,7 @@ export async function prepareTextOpenWorldCreatorArtifactRepairV1(input: {
   })
   if (!authority.authority.valid
     || !['creator-start-v1', 'creator-repair-v1', 'creator-media-v1', 'creator-budget-recovery-v1'].includes(authority.authority.origin)) {
-    fail(`base Build 缺少 Creator 生产权威:${authority.authority.diagnostic ?? 'unknown'}`)
+    fail(((sfDetailP09)=>new SfProjectCopyText("/source_1cd2d058ef8a1762b3e33dd6",`base Build 缺少 Creator 生产权威:${sfDetailP09}`,{p0:sfDetailP09}))(sfCopyParameter(authority.authority.diagnostic ?? 'unknown')))
   }
   const production = authority.production
   const baseBuild = authority.build
@@ -275,7 +276,7 @@ export async function prepareTextOpenWorldCreatorArtifactRepairV1(input: {
     || production.currentBriefRevision !== baseBuild.briefRevision
     || !baseBuild.rootTerminalReceiptHash
     || !isSha256Hash(baseBuild.manifestHash)) {
-    fail('只有当前已封账或已发布且仍为当前版本的 Creator Build 可以创建局部修复')
+    fail(new SfProjectCopyText("/source_043bd2b4db9c2cc27cd314a2",'只有当前已封账或已发布且仍为当前版本的 Creator Build 可以创建局部修复'))
   }
   const briefValue = await db.productProductionBriefs
     .where('[productionId+revision]')
@@ -286,7 +287,7 @@ export async function prepareTextOpenWorldCreatorArtifactRepairV1(input: {
     || briefValue.briefKind !== 'text-open-world-creator-v1'
     || briefValue.status !== 'authorized'
     || briefValue.briefHash !== baseBuild.briefHash) {
-    fail('base Build 的 Creator Brief 不存在或未授权')
+    fail(new SfProjectCopyText("/source_d1fd9ae8ed98f88adc05c444",'base Build 的 Creator Brief 不存在或未授权'))
   }
   const briefRow = briefValue as ProductProductionBriefRecordV1 & { id: number }
   assertTextOpenWorldProductionNewWorkV1(production, briefRow, '规划局部返修')
@@ -297,20 +298,20 @@ export async function prepareTextOpenWorldCreatorArtifactRepairV1(input: {
   )
   if (canonicalProductProductionJsonV2(sourcePlan) !== baseBuild.planJson
     || await hashProductProductionValueV2(sourcePlan) !== baseBuild.planHash) {
-    fail('base Build Plan Hash 不闭合')
+    fail(new SfProjectCopyText("/source_9fd90b5de80a984466853670",'base Build Plan Hash 不闭合'))
   }
   const initialCasWitness = await captureCasWitnessV1({ production, baseBuild, briefRow })
   const allBuilds = await db.productBuilds.where('productionId').equals(production.id).toArray()
   const targetBuildNumber = Math.max(0, ...allBuilds.map(row => row.buildNumber)) + 1
   if (targetBuildNumber !== baseBuild.buildNumber + 1) {
-    fail('当前 Build 不是 Production 历史中的最新基线')
+    fail(new SfProjectCopyText("/source_03dfb03a501921102e26ba2f",'当前 Build 不是 Production 历史中的最新基线'))
   }
   const handoffs = await listTextOpenWorldCreatorArtifactEditHandoffsV1({
     scope,
     productionId: production.id,
     buildId: baseBuild.id,
   })
-  if (!handoffs.length) fail('没有已确认并完成结算的 Creator Artifact 修改交接单')
+  if (!handoffs.length) fail(new SfProjectCopyText("/source_ae33f13ecdaf5f3d8be37d90",'没有已确认并完成结算的 Creator Artifact 修改交接单'))
   const planOrder = new Map(sourcePlan.tasks.map((task, index) => [task.taskKey, index]))
   handoffs.sort((left, right) => (
     (planOrder.get(left.candidate.ownerSiblingGroup.ownerTaskKey) ?? Number.MAX_SAFE_INTEGER)
@@ -319,7 +320,7 @@ export async function prepareTextOpenWorldCreatorArtifactRepairV1(input: {
   ))
   const targetTaskKeys = handoffs.map(row => row.candidate.ownerSiblingGroup.ownerTaskKey)
   if (new Set(targetTaskKeys).size !== targetTaskKeys.length) {
-    fail('同一 owner task 只能有一张未消费的确认交接单')
+    fail(new SfProjectCopyText("/source_4cfbb63849abaecea1e322d4",'同一 owner task 只能有一张未消费的确认交接单'))
   }
   validateIndependentTargetsV1(targetTaskKeys, sourcePlan)
   const sourceArtifacts = await db.productBuildArtifacts.where('buildId').equals(baseBuild.id).toArray()
@@ -328,7 +329,7 @@ export async function prepareTextOpenWorldCreatorArtifactRepairV1(input: {
   const expectedArtifactKeys = sourcePlan.tasks.flatMap(task => task.outputArtifactKeys)
   if (active.length !== expectedArtifactKeys.length
     || expectedArtifactKeys.some(key => !activeByKey.has(key))) {
-    fail('base Build 的 active Artifact 集合没有精确覆盖 Plan')
+    fail(new SfProjectCopyText("/source_336627901836dded1223523e",'base Build 的 active Artifact 集合没有精确覆盖 Plan'))
   }
   for (const handoff of handoffs) assertHandoffAgainstBaseV1({
     handoff,
@@ -358,7 +359,7 @@ export async function prepareTextOpenWorldCreatorArtifactRepairV1(input: {
       productionValidated.map(artifact => artifact.artifactKey).sort(),
       [...expectedArtifactKeys].sort(),
     )) {
-    fail('base Build 未通过 G5-05 完整封印与生产权威验证')
+    fail(new SfProjectCopyText("/source_f8d5430765ce783397d0c317",'base Build 未通过 G5-05 完整封印与生产权威验证'))
   }
   const contracts = sourcePlan.tasks.map(task => ({ taskKey: task.taskKey, dependsOn: task.dependsOn }))
   const stale = new Set(targetTaskKeys.flatMap(taskKey => (
@@ -463,7 +464,7 @@ export async function prepareTextOpenWorldCreatorArtifactRepairV1(input: {
   const targetPlanHash = await hashProductProductionValueV2(targetPlan)
   const casWitness = await captureCasWitnessV1({ production, baseBuild, briefRow })
   if (!sameJson(initialCasWitness, casWitness)) {
-    fail('影响预览期间 Production、Build、Handoff 或证明读集已变化')
+    fail(new SfProjectCopyText("/source_a6394b1710829c480db2c5d0",'影响预览期间 Production、Build、Handoff 或证明读集已变化'))
   }
   return {
     scope,
@@ -489,14 +490,14 @@ export async function assertTextOpenWorldCreatorRepairPreparationCurrentV1(
     db.productBuilds.get(prepared.baseBuild.id),
     db.productProductionBriefs.get(prepared.briefRow.id),
   ])
-  if (!production?.id || !baseBuild?.id || !briefRow?.id) fail('修复授权 CAS 基线已被删除')
+  if (!production?.id || !baseBuild?.id || !briefRow?.id) fail(new SfProjectCopyText("/source_7ef47abc388f321b4fe91b16",'修复授权 CAS 基线已被删除'))
   assertTextOpenWorldProductionNewWorkV1(production, briefRow, '授权局部返修')
   const current = await captureCasWitnessV1({
     production: production as ProductProductionRecordV1 & { id: number },
     baseBuild: baseBuild as ProductBuildRecordV1 & { id: number },
     briefRow: briefRow as ProductProductionBriefRecordV1 & { id: number },
   })
-  if (!sameJson(current, prepared.casWitness)) fail('修复授权读取集合已变化，请重新预览影响')
+  if (!sameJson(current, prepared.casWitness)) fail(new SfProjectCopyText("/source_bb97d15b172b7eea42aa4252",'修复授权读取集合已变化，请重新预览影响'))
 }
 
 export async function createTextOpenWorldCreatorRepairAuthorizationV1(input: {
@@ -507,8 +508,8 @@ export async function createTextOpenWorldCreatorRepairAuthorizationV1(input: {
 }): Promise<TextOpenWorldCreatorRepairAuthorizationV1> {
   input = structuredClone(input)
   const nonce = input.authorizationNonce.trim().normalize('NFC')
-  if (!/^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/.test(nonce)) fail('authorizationNonce 无效')
-  if (!Number.isSafeInteger(input.authorizedAt) || input.authorizedAt < 1) fail('authorizedAt 无效')
+  if (!/^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/.test(nonce)) fail(new SfProjectCopyText("/source_6ba8f20a14b6525f5d3d8a41",'authorizationNonce 无效'))
+  if (!Number.isSafeInteger(input.authorizedAt) || input.authorizedAt < 1) fail(new SfProjectCopyText("/source_5ab48d18b602d96c8ff36e7e",'authorizedAt 无效'))
   const authorizationNonceHash = await hashProductProductionValueV2({
     nonce,
     productionKey: input.prepared.production.productionKey,

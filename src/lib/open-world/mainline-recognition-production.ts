@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   TextOpenWorldMainlineRecognitionSelectionV1,
@@ -9,7 +10,7 @@ import { buildTextOpenWorldObjectiveFulfillmentDemandsV1 } from './objective-ful
 
 export const MAINLINE_RECOGNITION_CONTRACT_V1 = 'mainline-faction-recognition-v1' as const
 type Context = TextOpenWorldQuestFinalizeInputContextV1
-function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_0a2e8d5a1817ef7318181ecb", `[text-open-world-mainline-recognition] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
+function fail(message: string | SfProjectCopyFragment): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_0a2e8d5a1817ef7318181ecb", `[text-open-world-mainline-recognition] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message)) }
 
 /** A faction must be an actual catalog fulfillment of this fixed mainline
  * objective's requirement. Nearby factions or free semantic labels confer no authority. */
@@ -31,24 +32,24 @@ export function parseTextOpenWorldMainlineRecognitionSelectionsV1(value: unknown
   fulfillment: TextOpenWorldQuestFulfillmentSelectionsV1): TextOpenWorldMainlineRecognitionSelectionV1[] {
   const candidates = buildTextOpenWorldMainlineRecognitionCandidatesV1(context)
   const demands = buildTextOpenWorldObjectiveFulfillmentDemandsV1(context)
-  if (!Array.isArray(value) || value.length > candidates.length) fail('主线认可选择必须是有界数组')
+  if (!Array.isArray(value) || value.length > candidates.length) fail(new SfProjectCopyText("/source_8c5ebdd61414dafdf2334688",'主线认可选择必须是有界数组'))
   let previous = 0
   return value.map(row => {
     if (!row || typeof row !== 'object' || Array.isArray(row)
-      || Object.keys(row).sort().join(',') !== 'factionNumbers,objectiveNumber') fail('主线认可字段不精确')
+      || Object.keys(row).sort().join(',') !== 'factionNumbers,objectiveNumber') fail(new SfProjectCopyText("/source_91ab5eebab222f6695daa5ac",'主线认可字段不精确'))
     const candidate = candidates.find(candidate => candidate.objectiveNumber === row.objectiveNumber)
     if (!Number.isSafeInteger(row.objectiveNumber) || row.objectiveNumber <= previous || !candidate
       || !Array.isArray(row.factionNumbers) || !row.factionNumbers.length || row.factionNumbers.length > 3
       || row.factionNumbers.some((number: unknown, index: number) => !Number.isSafeInteger(number)
         || (index > 0 && Number(number) <= row.factionNumbers[index - 1])
-        || !candidate.factions.some(faction => faction.factionNumber === number))) fail('主线认可必须按序选择同一目标的既有阵营')
+        || !candidate.factions.some(faction => faction.factionNumber === number))) fail(new SfProjectCopyText("/source_e024c5f0bd538ae54333835e",'主线认可必须按序选择同一目标的既有阵营'))
     previous = row.objectiveNumber
     const demand = demands.find(demand => demand.objectiveNumber === row.objectiveNumber)!
     const selected = fulfillment.objectives.find(selection => selection.objectiveNumber === row.objectiveNumber)
     if (!selected?.anyActionGroups.length || selected.anyActionGroups.some(group => !group.some(number => {
       const operation = demand.candidates[number - 1]
       return operation && (operation.kind === 'interaction' || operation.kind === 'dialogue') && operation.locationKeys.length
-    }))) fail('每条主线认可路径都必须有同一目标的实际对话或核验操作')
+    }))) fail(new SfProjectCopyText("/source_aa625176e3dcc40a0ddb6f1e",'每条主线认可路径都必须有同一目标的实际对话或核验操作'))
     return { objectiveNumber: row.objectiveNumber as number, factionNumbers: [...row.factionNumbers] as number[] }
   })
 }
@@ -64,8 +65,8 @@ export function compileTextOpenWorldMainlineRecognitionV1(input: {
   const demands = buildTextOpenWorldObjectiveFulfillmentDemandsV1(context)
   for (const selection of selections) {
     const source = context.questSkeletons.objectives[selection.objectiveNumber - 1]!
-    const objective = objectives.find(row => row.key === source.key) ?? fail('主线认可缺少正式目标')
-    const owner = actions.find(row => row.key === objective.completionActionKey) ?? fail('主线认可缺少目标提交动作')
+    const objective = objectives.find(row => row.key === source.key) ?? fail(new SfProjectCopyText("/source_a8d7dc738afa21a42994e998",'主线认可缺少正式目标'))
+    const owner = actions.find(row => row.key === objective.completionActionKey) ?? fail(new SfProjectCopyText("/source_2e8939a13cd434833f55b4f5",'主线认可缺少目标提交动作'))
     const demand = demands.find(demand => demand.objectiveNumber === selection.objectiveNumber)!
     const proof = input.fulfillment.objectives.find(row => row.objectiveNumber === selection.objectiveNumber)!
     const locations = [...new Set(proof.anyActionGroups.flat().flatMap(number => {
@@ -73,7 +74,7 @@ export function compileTextOpenWorldMainlineRecognitionV1(input: {
       return candidate.kind === 'interaction' || candidate.kind === 'dialogue' ? candidate.locationKeys : []
     }))]
     owner.locationKeys = owner.locationKeys.filter(key => locations.includes(key))
-    if (!owner.locationKeys.length) fail('主线认可操作地点不属于该任务')
+    if (!owner.locationKeys.length) fail(new SfProjectCopyText("/source_be79566f170d14bc22bb8574",'主线认可操作地点不属于该任务'))
     const conditionKey = `condition.recognition.${source.key}.unclaimed`
     conditions.push({ key: conditionKey, expression: { op: 'not', condition: { op: 'quest-objective', objectiveKey: source.key, status: 'completed' } },
       failureMessage: '该主线核验已完成，认可不能重复取得。' })

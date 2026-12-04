@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { hashProductProductionValueV2 } from '../product-production/hash'
 import type {
@@ -23,24 +24,24 @@ export type TextOpenWorldPlayerDefinitionOriginV1 =
 
 const STABLE_KEY = /^[a-z][a-z0-9._:-]{0,199}$/
 
-function fail(message: string): never {
-  throw ((sfErrorP0) => new SfProjectCopyError("/source_10ee1911eaaba745dbc6825a", `[text-open-world-player] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
+function fail(message: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_10ee1911eaaba745dbc6825a", `[text-open-world-player] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message))
 }
 
-function stableKey(value: unknown, label: string): string {
-  if (typeof value !== 'string' || !STABLE_KEY.test(value)) fail(`${label}不是稳定key`)
+function stableKey(value: unknown, label: string | SfProjectCopyFragment): string {
+  if (typeof value !== 'string' || !STABLE_KEY.test(value)) fail(((sfDetailP0)=>new SfProjectCopyText("/source_a6405a75094a2422bc24016c",`${sfDetailP0}不是稳定key`,{p0:sfDetailP0}))(sfCopyParameter(label)))
   return value
 }
 
 function sourceRefs(origin: TextOpenWorldPlayerDefinitionOriginV1): string[] {
-  if (!origin || typeof origin !== 'object') fail('主角来源无效')
+  if (!origin || typeof origin !== 'object') fail(new SfProjectCopyText("/source_869ba6f35183b02be5229474",'主角来源无效'))
   if (origin.kind === 'creator-authored') return ['text-open-world:creator-authored']
   if (origin.kind === 'preset') return [`text-open-world:preset:${stableKey(origin.presetKey, 'presetKey')}`]
   if (origin.kind === 'ai-candidate') {
-    if (origin.authorConfirmed !== true) fail('AI主角候选必须经作者确认后才能进入Build')
+    if (origin.authorConfirmed !== true) fail(new SfProjectCopyText("/source_145c565d29bfad2732e7af60",'AI主角候选必须经作者确认后才能进入Build'))
     return [`text-open-world:ai-candidate:${stableKey(origin.candidateKey, 'candidateKey')}`]
   }
-  return fail('主角来源无效')
+  return fail(new SfProjectCopyText("/source_869ba6f35183b02be5229474",'主角来源无效'))
 }
 
 /**
@@ -82,22 +83,22 @@ export async function compileTextOpenWorldPlayerFromWorldReleaseV1(input: {
   identityOverrides?: Partial<TextOpenWorldPlayerIdentityDraftV1>
 }): Promise<TextOpenWorldPlayerCharacterDefinitionV1> {
   const runtimePackage = parseTextOpenWorldRuntimePackageV1(input.runtimePackage)
-  if (runtimePackage.sourceManifest.kind !== 'world-release') fail('运行包来源不是WorldRelease')
+  if (runtimePackage.sourceManifest.kind !== 'world-release') fail(new SfProjectCopyText("/source_5944e8a0883a198ae37b949a",'运行包来源不是WorldRelease'))
   const catalog = await openWorldSemanticResourceCatalogV1({
     localReleaseRecordId: input.worldReleaseId,
     expectedProjectId: input.scope.projectId,
     expectedWorldId: input.scope.worldId,
   })
   const descriptor = catalog.resources.find(item => item.resourceKey === input.resourceId)
-  if (!descriptor) fail('冻结WorldRelease角色资源不可用')
-  if (descriptor.kind !== 'character') fail('所选WorldRelease资源不是角色')
+  if (!descriptor) fail(new SfProjectCopyText("/source_38be3cb5d3b1c5bb72aac183",'冻结WorldRelease角色资源不可用'))
+  if (descriptor.kind !== 'character') fail(new SfProjectCopyText("/source_fd125a03a2c41d9d3220336b",'所选WorldRelease资源不是角色'))
   if (runtimePackage.sourceManifest.contentHash !== catalog.scope.worldReleaseHash
     || runtimePackage.sourceManifest.sourceVersion !== catalog.description.identity.releaseVersion) {
-    fail('运行包与所选WorldRelease版本不一致')
+    fail(new SfProjectCopyText("/source_3156bab221dd37954f1aa79d",'运行包与所选WorldRelease版本不一致'))
   }
   const evidence = runtimePackage.sourceManifest.resourceHashes.find(item => item.resourceId === descriptor.resourceKey)
   if (!evidence || evidence.contentHash !== descriptor.contentHash) {
-    fail('运行包没有冻结所选角色的资源Hash证据')
+    fail(new SfProjectCopyText("/source_b4129a9b0ab54bbcf93f926f",'运行包没有冻结所选角色的资源Hash证据'))
   }
   const source = await readWorldSemanticResourceV1({ scope: catalog.scope, descriptor })
 

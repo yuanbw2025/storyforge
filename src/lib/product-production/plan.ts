@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { sumProductTaskBudgetReservationsV1 } from './task-budget-totals'
 import {CHAT_OPENING_DEVELOPMENT_GATE_V3} from '../character-interaction/opening-development'
@@ -170,53 +171,53 @@ export function textAdventureProductionBudgetFloorV1(
   }
 }
 
-function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_393590efd1348439e928e839", `[product-production-plan] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
-function record(value: unknown, label: string): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(`${label} 必须是对象`)
+function fail(message: string | SfProjectCopyFragment): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_393590efd1348439e928e839", `[product-production-plan] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message)) }
+function record(value: unknown, label: string | SfProjectCopyFragment): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(((sfDetailP0)=>new SfProjectCopyText("/source_7cf1621755353d73468f17f0",`${sfDetailP0} 必须是对象`,{p0:sfDetailP0}))(sfCopyParameter(label)))
   return value as Record<string, unknown>
 }
-function exactKeys(value: Record<string, unknown>, keys: readonly string[], label: string): void {
+function exactKeys(value: Record<string, unknown>, keys: readonly string[], label: string | SfProjectCopyFragment): void {
   const expected = [...keys].sort()
   const actual = Object.keys(value).sort()
   if (expected.length !== actual.length || expected.some((key, index) => key !== actual[index])) {
-    fail(`${label} 字段不精确:${actual.join(',')}`)
+    fail(((sfDetailP02,sfDetailP1)=>new SfProjectCopyText("/source_2a52cd0a556e5a8ec27b22e8",`${sfDetailP02} 字段不精确:${sfDetailP1}`,{p0:sfDetailP02,p1:sfDetailP1}))(sfCopyParameter(label),sfCopyParameter(actual.join(','))))
   }
 }
-function key(value: unknown, label: string): string {
-  if (typeof value !== 'string' || !STABLE_KEY.test(value)) fail(`${label} 不是稳定 key`)
+function key(value: unknown, label: string | SfProjectCopyFragment): string {
+  if (typeof value !== 'string' || !STABLE_KEY.test(value)) fail(((sfDetailP03)=>new SfProjectCopyText("/source_0efe6b06abd8fcb0c703451f",`${sfDetailP03} 不是稳定 key`,{p0:sfDetailP03}))(sfCopyParameter(label)))
   return value
 }
-function integer(value: unknown, label: string, maximum = Number.MAX_SAFE_INTEGER): number {
-  if (!Number.isInteger(value) || Number(value) < 0 || Number(value) > maximum) fail(`${label} 必须是有界非负整数`)
+function integer(value: unknown, label: string | SfProjectCopyFragment, maximum = Number.MAX_SAFE_INTEGER): number {
+  if (!Number.isInteger(value) || Number(value) < 0 || Number(value) > maximum) fail(((sfDetailP04)=>new SfProjectCopyText("/source_3620cd72122fb5b725184b49",`${sfDetailP04} 必须是有界非负整数`,{p0:sfDetailP04}))(sfCopyParameter(label)))
   return Number(value)
 }
-function enumValue<T extends string>(value: unknown, allowed: readonly T[], label: string): T {
-  if (typeof value !== 'string' || !allowed.includes(value as T)) fail(`${label} 枚举无效`)
+function enumValue<T extends string>(value: unknown, allowed: readonly T[], label: string | SfProjectCopyFragment): T {
+  if (typeof value !== 'string' || !allowed.includes(value as T)) fail(((sfDetailP05)=>new SfProjectCopyText("/source_4cf67ba1216c2dd752c87a4f",`${sfDetailP05} 枚举无效`,{p0:sfDetailP05}))(sfCopyParameter(label)))
   return value as T
 }
-function keys(value: unknown, label: string, maximum = 1_000): string[] {
-  if (!Array.isArray(value) || value.length > maximum) fail(`${label} 必须是有界数组`)
-  const parsed = value.map((item, index) => key(item, `${label}[${index}]`))
-  if (new Set(parsed).size !== parsed.length) fail(`${label} 不允许重复`)
+function keys(value: unknown, label: string | SfProjectCopyFragment, maximum = 1_000): string[] {
+  if (!Array.isArray(value) || value.length > maximum) fail(((sfDetailP06)=>new SfProjectCopyText("/source_2da57908d5d3ba4d8c0a323b",`${sfDetailP06} 必须是有界数组`,{p0:sfDetailP06}))(sfCopyParameter(label)))
+  const parsed = value.map((item, index) => key(item, sfCopyPath(["","[","]"],[sfCopyParameter(label),sfCopyParameter(index)])))
+  if (new Set(parsed).size !== parsed.length) fail(((sfDetailP07)=>new SfProjectCopyText("/source_6415046bc7bd352d121bb35d",`${sfDetailP07} 不允许重复`,{p0:sfDetailP07}))(sfCopyParameter(label)))
   return parsed
 }
-function nullableCost(value: unknown, label: string): number | null {
+function nullableCost(value: unknown, label: string | SfProjectCopyFragment): number | null {
   if (value === null) return null
-  if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 1_000_000) fail(`${label} 无效`)
+  if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 1_000_000) fail(((sfDetailP08)=>new SfProjectCopyText("/source_b08705c924c39f2c1b048881",`${sfDetailP08} 无效`,{p0:sfDetailP08}))(sfCopyParameter(label)))
   return value
 }
 
-function parseBudget(value: unknown, label: string): ProductTaskBudgetReservationV1 {
+function parseBudget(value: unknown, label: string | SfProjectCopyFragment): ProductTaskBudgetReservationV1 {
   const row = record(value, label)
   exactKeys(row, ['modelCalls', 'inputTokens', 'outputTokens', 'mediaCalls', 'maximumCostUsd', 'durationMs', 'storageBytes'], label)
   return {
-    modelCalls: integer(row.modelCalls, `${label}.modelCalls`, 100_000),
-    inputTokens: integer(row.inputTokens, `${label}.inputTokens`, Number.MAX_SAFE_INTEGER),
-    outputTokens: integer(row.outputTokens, `${label}.outputTokens`, Number.MAX_SAFE_INTEGER),
-    mediaCalls: integer(row.mediaCalls, `${label}.mediaCalls`, 100_000),
-    maximumCostUsd: nullableCost(row.maximumCostUsd, `${label}.maximumCostUsd`),
-    durationMs: integer(row.durationMs, `${label}.durationMs`, 31_536_000_000),
-    storageBytes: integer(row.storageBytes, `${label}.storageBytes`, 1_000_000_000_000),
+    modelCalls: integer(row.modelCalls, sfCopyPath(["",".modelCalls"],[sfCopyParameter(label)]), 100_000),
+    inputTokens: integer(row.inputTokens, sfCopyPath(["",".inputTokens"],[sfCopyParameter(label)]), Number.MAX_SAFE_INTEGER),
+    outputTokens: integer(row.outputTokens, sfCopyPath(["",".outputTokens"],[sfCopyParameter(label)]), Number.MAX_SAFE_INTEGER),
+    mediaCalls: integer(row.mediaCalls, sfCopyPath(["",".mediaCalls"],[sfCopyParameter(label)]), 100_000),
+    maximumCostUsd: nullableCost(row.maximumCostUsd, sfCopyPath(["",".maximumCostUsd"],[sfCopyParameter(label)])),
+    durationMs: integer(row.durationMs, sfCopyPath(["",".durationMs"],[sfCopyParameter(label)]), 31_536_000_000),
+    storageBytes: integer(row.storageBytes, sfCopyPath(["",".storageBytes"],[sfCopyParameter(label)]), 1_000_000_000_000),
   }
 }
 
@@ -231,28 +232,28 @@ function parseTask(value: unknown, index: number): ProductProductionPlanTaskV3 {
     ...(Object.prototype.hasOwnProperty.call(row, 'authorRevision') ? ['authorRevision'] : []),
     ...(Object.prototype.hasOwnProperty.call(row, 'contextProfile') ? ['contextProfile'] : []),
   ], label)
-  if (!Array.isArray(row.requiredReceipts) || row.requiredReceipts.length > 1_000) fail(`${label}.requiredReceipts 无效`)
+  if (!Array.isArray(row.requiredReceipts) || row.requiredReceipts.length > 1_000) fail(((sfDetailP09)=>new SfProjectCopyText("/source_08a3597eec1be52463a07e86",`${sfDetailP09}.requiredReceipts 无效`,{p0:sfDetailP09}))(sfCopyParameter(label)))
   const requiredReceipts = row.requiredReceipts.map((value, receiptIndex) => {
-    const receipt = record(value, `${label}.requiredReceipts[${receiptIndex}]`)
-    exactKeys(receipt, ['taskKey', 'receiptHash'], `${label}.requiredReceipts[${receiptIndex}]`)
-    if (receipt.receiptHash !== null && !isSha256Hash(receipt.receiptHash)) fail(`${label}.receiptHash 无效`)
-    return { taskKey: key(receipt.taskKey, `${label}.receipt.taskKey`), receiptHash: receipt.receiptHash as string | null }
+    const receipt = record(value, sfCopyPath(["",".requiredReceipts[","]"],[sfCopyParameter(label),sfCopyParameter(receiptIndex)]))
+    exactKeys(receipt, ['taskKey', 'receiptHash'], sfCopyPath(["",".requiredReceipts[","]"],[sfCopyParameter(label),sfCopyParameter(receiptIndex)]))
+    if (receipt.receiptHash !== null && !isSha256Hash(receipt.receiptHash)) fail(((sfDetailP010)=>new SfProjectCopyText("/source_d91f025c0016a5994c7be62c",`${sfDetailP010}.receiptHash 无效`,{p0:sfDetailP010}))(sfCopyParameter(label)))
+    return { taskKey: key(receipt.taskKey, sfCopyPath(["",".receipt.taskKey"],[sfCopyParameter(label)])), receiptHash: receipt.receiptHash as string | null }
   })
   let reuse: ProductProductionPlanTaskV3['reuse'] = null
   if (row.reuse != null) {
-    const candidate = record(row.reuse, `${label}.reuse`)
+    const candidate = record(row.reuse, sfCopyPath(["",".reuse"],[sfCopyParameter(label)]))
     exactKeys(candidate, [
       'sourceBuildNumber', 'sourceArtifactKey', 'sourceContentHash', 'reuseKey',
       'requiresRevalidation', 'reason',
-    ], `${label}.reuse`)
+    ], sfCopyPath(["",".reuse"],[sfCopyParameter(label)]))
     if (!isSha256Hash(candidate.sourceContentHash) || !isSha256Hash(candidate.reuseKey)
       || typeof candidate.requiresRevalidation !== 'boolean'
       || typeof candidate.reason !== 'string' || !candidate.reason.trim()) {
-      fail(`${label}.reuse 无效`)
+      fail(((sfDetailP011)=>new SfProjectCopyText("/source_dcaeb7a3835bf6fec07bc238",`${sfDetailP011}.reuse 无效`,{p0:sfDetailP011}))(sfCopyParameter(label)))
     }
     reuse = {
-      sourceBuildNumber: integer(candidate.sourceBuildNumber, `${label}.reuse.sourceBuildNumber`),
-      sourceArtifactKey: key(candidate.sourceArtifactKey, `${label}.reuse.sourceArtifactKey`),
+      sourceBuildNumber: integer(candidate.sourceBuildNumber, sfCopyPath(["",".reuse.sourceBuildNumber"],[sfCopyParameter(label)])),
+      sourceArtifactKey: key(candidate.sourceArtifactKey, sfCopyPath(["",".reuse.sourceArtifactKey"],[sfCopyParameter(label)])),
       sourceContentHash: candidate.sourceContentHash,
       reuseKey: candidate.reuseKey,
       requiresRevalidation: candidate.requiresRevalidation,
@@ -261,42 +262,42 @@ function parseTask(value: unknown, index: number): ProductProductionPlanTaskV3 {
   }
   let authorRevision: ProductProductionPlanTaskV3['authorRevision']
   if (Object.prototype.hasOwnProperty.call(row, 'authorRevision')) {
-    const revision = record(row.authorRevision, `${label}.authorRevision`)
+    const revision = record(row.authorRevision, sfCopyPath(["",".authorRevision"],[sfCopyParameter(label)]))
     const { commandId, sourceBuildNumber, ...content } = revision
     authorRevision = { ...parseTextAdventureContentRevisionV1(content),
-      commandId: key(commandId, `${label}.authorRevision.commandId`),
-      sourceBuildNumber: integer(sourceBuildNumber, `${label}.authorRevision.sourceBuildNumber`) }
+      commandId: key(commandId, sfCopyPath(["",".authorRevision.commandId"],[sfCopyParameter(label)])),
+      sourceBuildNumber: integer(sourceBuildNumber, sfCopyPath(["",".authorRevision.sourceBuildNumber"],[sfCopyParameter(label)])) }
     if (sourceBuildNumber === 0 || row.executionMode !== 'model' || row.reuse != null
       || authorRevision.artifactKey !== row.taskKey || !Array.isArray(row.outputArtifactKeys)
-      || row.outputArtifactKeys.length !== 1 || row.outputArtifactKeys[0] !== row.taskKey) fail(`${label}.authorRevision 任务不闭合`)
+      || row.outputArtifactKeys.length !== 1 || row.outputArtifactKeys[0] !== row.taskKey) fail(((sfDetailP012)=>new SfProjectCopyText("/source_79e4144595dc1f6234977ab4",`${sfDetailP012}.authorRevision 任务不闭合`,{p0:sfDetailP012}))(sfCopyParameter(label)))
   }
   return {
-    taskKey: key(row.taskKey, `${label}.taskKey`),
-    lane: enumValue(row.lane, LANES, `${label}.lane`),
-    kind: key(row.kind, `${label}.kind`),
-    skillId: row.skillId === null ? null : key(row.skillId, `${label}.skillId`),
-    executionMode: enumValue(row.executionMode, EXECUTION_MODES, `${label}.executionMode`),
-    dependsOn: keys(row.dependsOn, `${label}.dependsOn`),
+    taskKey: key(row.taskKey, sfCopyPath(["",".taskKey"],[sfCopyParameter(label)])),
+    lane: enumValue(row.lane, LANES, sfCopyPath(["",".lane"],[sfCopyParameter(label)])),
+    kind: key(row.kind, sfCopyPath(["",".kind"],[sfCopyParameter(label)])),
+    skillId: row.skillId === null ? null : key(row.skillId, sfCopyPath(["",".skillId"],[sfCopyParameter(label)])),
+    executionMode: enumValue(row.executionMode, EXECUTION_MODES, sfCopyPath(["",".executionMode"],[sfCopyParameter(label)])),
+    dependsOn: keys(row.dependsOn, sfCopyPath(["",".dependsOn"],[sfCopyParameter(label)])),
     requiredReceipts,
     // A frozen WorldRelease/novel may contain up to 20k source units. P0 owns
     // one exact Artifact and subject lock per unit, plus the closure index.
-    inputArtifactKeys: keys(row.inputArtifactKeys, `${label}.inputArtifactKeys`, 20_001),
-    outputArtifactKeys: keys(row.outputArtifactKeys, `${label}.outputArtifactKeys`, 20_001),
-    requirementKeys: keys(row.requirementKeys, `${label}.requirementKeys`),
-    capabilityRequirementKeys: keys(row.capabilityRequirementKeys, `${label}.capabilityRequirementKeys`),
-    concurrencyGroup: key(row.concurrencyGroup, `${label}.concurrencyGroup`),
-    subjectLockKeys: keys(row.subjectLockKeys, `${label}.subjectLockKeys`, 20_001),
-    priority: integer(row.priority, `${label}.priority`, 1_000_000),
-    budgetReservation: parseBudget(row.budgetReservation, `${label}.budgetReservation`),
-    maxAttempts: integer(row.maxAttempts, `${label}.maxAttempts`, 20),
-    timeoutMs: integer(row.timeoutMs, `${label}.timeoutMs`, 86_400_000),
-    failurePolicy: enumValue(row.failurePolicy, FAILURE_POLICIES, `${label}.failurePolicy`),
-    fallbackTaskKey: row.fallbackTaskKey === null ? null : key(row.fallbackTaskKey, `${label}.fallbackTaskKey`),
-    acceptanceGateIds: keys(row.acceptanceGateIds, `${label}.acceptanceGateIds`),
+    inputArtifactKeys: keys(row.inputArtifactKeys, sfCopyPath(["",".inputArtifactKeys"],[sfCopyParameter(label)]), 20_001),
+    outputArtifactKeys: keys(row.outputArtifactKeys, sfCopyPath(["",".outputArtifactKeys"],[sfCopyParameter(label)]), 20_001),
+    requirementKeys: keys(row.requirementKeys, sfCopyPath(["",".requirementKeys"],[sfCopyParameter(label)])),
+    capabilityRequirementKeys: keys(row.capabilityRequirementKeys, sfCopyPath(["",".capabilityRequirementKeys"],[sfCopyParameter(label)])),
+    concurrencyGroup: key(row.concurrencyGroup, sfCopyPath(["",".concurrencyGroup"],[sfCopyParameter(label)])),
+    subjectLockKeys: keys(row.subjectLockKeys, sfCopyPath(["",".subjectLockKeys"],[sfCopyParameter(label)]), 20_001),
+    priority: integer(row.priority, sfCopyPath(["",".priority"],[sfCopyParameter(label)]), 1_000_000),
+    budgetReservation: parseBudget(row.budgetReservation, sfCopyPath(["",".budgetReservation"],[sfCopyParameter(label)])),
+    maxAttempts: integer(row.maxAttempts, sfCopyPath(["",".maxAttempts"],[sfCopyParameter(label)]), 20),
+    timeoutMs: integer(row.timeoutMs, sfCopyPath(["",".timeoutMs"],[sfCopyParameter(label)]), 86_400_000),
+    failurePolicy: enumValue(row.failurePolicy, FAILURE_POLICIES, sfCopyPath(["",".failurePolicy"],[sfCopyParameter(label)])),
+    fallbackTaskKey: row.fallbackTaskKey === null ? null : key(row.fallbackTaskKey, sfCopyPath(["",".fallbackTaskKey"],[sfCopyParameter(label)])),
+    acceptanceGateIds: keys(row.acceptanceGateIds, sfCopyPath(["",".acceptanceGateIds"],[sfCopyParameter(label)])),
     reuse,
     ...(authorRevision ? { authorRevision } : {}),
     ...(Object.prototype.hasOwnProperty.call(row, 'contextProfile')
-      ? { contextProfile: enumValue(row.contextProfile, ['avg-task-v1', 'avg-visual-planning-v4','avg-visual-planning-v5','avg-sound-planning-v1'] as const, `${label}.contextProfile`) } : {}),
+      ? { contextProfile: enumValue(row.contextProfile, ['avg-task-v1', 'avg-visual-planning-v4','avg-visual-planning-v5','avg-sound-planning-v1'] as const, sfCopyPath(["",".contextProfile"],[sfCopyParameter(label)])) } : {}),
   }
 }
 
@@ -307,7 +308,7 @@ export function parseProductProductionPlanV3(
 ): ProductProductionPlanV3 {
   let candidate: unknown = value
   if (typeof candidate === 'string') {
-    try { candidate = JSON.parse(candidate) } catch { fail('Plan 不是合法 JSON') }
+    try { candidate = JSON.parse(candidate) } catch { fail(new SfProjectCopyText("/source_355599c03ea31d0d4483ef5e",'Plan 不是合法 JSON')) }
   }
   const row = record(candidate, 'plan')
   exactKeys(row, [
@@ -315,7 +316,7 @@ export function parseProductProductionPlanV3(
     'concurrency', 'tasks', 'terminalTaskKey',
   ], 'plan')
   if (row.schema !== 'storyforge.product-production-plan' || row.version !== 3 || !isSha256Hash(row.briefHash)) {
-    fail('schema/version/briefHash 无效')
+    fail(new SfProjectCopyText("/source_15b449164a78807cd7202530",'schema/version/briefHash 无效'))
   }
   const productType = enumValue(row.productType, PRODUCTION_PRODUCT_KINDS_V1, 'productType')
   const concurrency = record(row.concurrency, 'concurrency')
@@ -327,58 +328,58 @@ export function parseProductProductionPlanV3(
     maximumTextProviderTasks: integer(concurrency.maximumTextProviderTasks, 'concurrency.maximumTextProviderTasks', 2),
     maximumMediaProviderTasks: integer(concurrency.maximumMediaProviderTasks, 'concurrency.maximumMediaProviderTasks', 1),
   }
-  if (Object.values(parsedConcurrency).some(value => value < 1)) fail('concurrency 必须大于零')
-  if (!Array.isArray(row.tasks) || row.tasks.length < 1 || row.tasks.length > 100) fail('tasks 数量无效')
+  if (Object.values(parsedConcurrency).some(value => value < 1)) fail(new SfProjectCopyText("/source_2f7e9deeb74b2cf205c2ecd2",'concurrency 必须大于零'))
+  if (!Array.isArray(row.tasks) || row.tasks.length < 1 || row.tasks.length > 100) fail(new SfProjectCopyText("/source_6c70822e7a0406b1b3fd645c",'tasks 数量无效'))
   const tasks = row.tasks.map(parseTask)
-  if (tasks.some(task => task.authorRevision) && productType !== 'text-adventure') fail('作者批量修订只用于文字冒险')
+  if (tasks.some(task => task.authorRevision) && productType !== 'text-adventure') fail(new SfProjectCopyText("/source_e376ecea36e9ceff77f903ad",'作者批量修订只用于文字冒险'))
   const taskByKey = new Map(tasks.map(task => [task.taskKey, task]))
-  if (taskByKey.size !== tasks.length) fail('taskKey 重复')
+  if (taskByKey.size !== tasks.length) fail(new SfProjectCopyText("/source_49f89027b1b6ebd289c1fe43",'taskKey 重复'))
   const terminalTaskKey = key(row.terminalTaskKey, 'terminalTaskKey')
-  if (!taskByKey.has(terminalTaskKey)) fail('terminalTaskKey 不存在')
+  if (!taskByKey.has(terminalTaskKey)) fail(new SfProjectCopyText("/source_ba3e3a5f72a43f48565b7243",'terminalTaskKey 不存在'))
   const outputOwners = new Map<string, string>()
   for (const task of tasks) {
-    if (task.maxAttempts < 1 || task.timeoutMs < 1) fail(`${task.taskKey} attempt/timeout 无效`)
-    if (task.dependsOn.some(dep => !taskByKey.has(dep) || dep === task.taskKey)) fail(`${task.taskKey} 依赖无效`)
+    if (task.maxAttempts < 1 || task.timeoutMs < 1) fail(((sfDetailP013)=>new SfProjectCopyText("/source_81108e810ed4787e8cbbe08f",`${sfDetailP013} attempt/timeout 无效`,{p0:sfDetailP013}))(sfCopyParameter(task.taskKey)))
+    if (task.dependsOn.some(dep => !taskByKey.has(dep) || dep === task.taskKey)) fail(((sfDetailP014)=>new SfProjectCopyText("/source_5dcae004f0b6bae8a43ce7a8",`${sfDetailP014} 依赖无效`,{p0:sfDetailP014}))(sfCopyParameter(task.taskKey)))
     const receiptDeps = task.requiredReceipts.map(item => item.taskKey)
     if (receiptDeps.length !== task.dependsOn.length || task.dependsOn.some(dep => !receiptDeps.includes(dep))) {
-      fail(`${task.taskKey} requiredReceipts 未闭合 dependsOn`)
+      fail(((sfDetailP015)=>new SfProjectCopyText("/source_7d8d0da1c73c14699a118a98",`${sfDetailP015} requiredReceipts 未闭合 dependsOn`,{p0:sfDetailP015}))(sfCopyParameter(task.taskKey)))
     }
     if (task.inputArtifactKeys.some(inputKey => !tasks.some(owner => owner.outputArtifactKeys.includes(inputKey)))) {
-      fail(`${task.taskKey} 输入 Artifact 没有 owner`)
+      fail(((sfDetailP016)=>new SfProjectCopyText("/source_f2f29b0d8dfc40b1ba325f64",`${sfDetailP016} 输入 Artifact 没有 owner`,{p0:sfDetailP016}))(sfCopyParameter(task.taskKey)))
     }
     for (const output of task.outputArtifactKeys) {
-      if (outputOwners.has(output)) fail(`Artifact ${output} 有多个 owner`)
+      if (outputOwners.has(output)) fail(((sfDetailP017)=>new SfProjectCopyText("/source_44780a43f105343f5d3550f9",`Artifact ${sfDetailP017} 有多个 owner`,{p0:sfDetailP017}))(sfCopyParameter(output)))
       outputOwners.set(output, task.taskKey)
     }
     if (task.fallbackTaskKey && (!taskByKey.has(task.fallbackTaskKey) || task.fallbackTaskKey === task.taskKey)) {
-      fail(`${task.taskKey} fallback 无效`)
+      fail(((sfDetailP018)=>new SfProjectCopyText("/source_c679a51324fa07c41ef69bcb",`${sfDetailP018} fallback 无效`,{p0:sfDetailP018}))(sfCopyParameter(task.taskKey)))
     }
-    if (task.failurePolicy === 'fallback' && task.fallbackTaskKey === null) fail(`${task.taskKey} 缺少 fallbackTaskKey`)
-    if (task.failurePolicy !== 'fallback' && task.fallbackTaskKey !== null) fail(`${task.taskKey} 非 fallback 任务声明 fallbackTaskKey`)
-    if (task.executionMode === 'model' && task.skillId === null) fail(`${task.taskKey} 模型任务缺少 skillId`)
-    if (task.executionMode === 'deterministic' && task.skillId !== null) fail(`${task.taskKey} 确定性任务不应绑定 skillId`)
+    if (task.failurePolicy === 'fallback' && task.fallbackTaskKey === null) fail(((sfDetailP019)=>new SfProjectCopyText("/source_dc0082ff92c0cc078df41faf",`${sfDetailP019} 缺少 fallbackTaskKey`,{p0:sfDetailP019}))(sfCopyParameter(task.taskKey)))
+    if (task.failurePolicy !== 'fallback' && task.fallbackTaskKey !== null) fail(((sfDetailP020)=>new SfProjectCopyText("/source_addbbf4839e2a316f0aa29c4",`${sfDetailP020} 非 fallback 任务声明 fallbackTaskKey`,{p0:sfDetailP020}))(sfCopyParameter(task.taskKey)))
+    if (task.executionMode === 'model' && task.skillId === null) fail(((sfDetailP021)=>new SfProjectCopyText("/source_539f4f31067415b516a01c75",`${sfDetailP021} 模型任务缺少 skillId`,{p0:sfDetailP021}))(sfCopyParameter(task.taskKey)))
+    if (task.executionMode === 'deterministic' && task.skillId !== null) fail(((sfDetailP022)=>new SfProjectCopyText("/source_8c23bfebcf85e1aa1db627c3",`${sfDetailP022} 确定性任务不应绑定 skillId`,{p0:sfDetailP022}))(sfCopyParameter(task.taskKey)))
     if (task.contextProfile === 'avg-task-v1' && (productType !== 'avg' || task.executionMode !== 'deterministic'
       || !['avg-assembly-integrate', 'avg-assembly-verify', 'avg-media-image-process', 'avg-media-image-reuse', 'avg-media-voice-reuse', 'avg-audio-process'].includes(task.kind))) {
-      fail(`${task.taskKey} 上下文投影只用于准确 AVG 确定性任务`)
+      fail(((sfDetailP023)=>new SfProjectCopyText("/source_e5e8b73bf8bb11aa2e8c5b65",`${sfDetailP023} 上下文投影只用于准确 AVG 确定性任务`,{p0:sfDetailP023}))(sfCopyParameter(task.taskKey)))
     }
     if (task.contextProfile === 'avg-sound-planning-v1' && (productType !== 'avg' || task.executionMode !== 'deterministic'
       || !['avg-sound-requirements-compile', 'avg-sound-library-import', 'avg-sound-requirements-reuse', 'avg-sound-raw-reuse', 'avg-assembly-integrate', 'avg-assembly-verify', 'avg-audio-process'].includes(task.kind))) {
-      fail(`${task.taskKey} 声音投影只允许准确声音合同的确定性任务`)
+      fail(((sfDetailP024)=>new SfProjectCopyText("/source_a87a03def1d7196777f39480",`${sfDetailP024} 声音投影只允许准确声音合同的确定性任务`,{p0:sfDetailP024}))(sfCopyParameter(task.taskKey)))
     }
     if (task.kind === 'avg-audio-process') assertAvgAudioProcessingTaskShapeV1(task, tasks, productType)
     if(task.contextProfile==='avg-visual-planning-v5'&&(productType!=='avg'||task.executionMode!=='deterministic'
-      ||!['avg-v5-visual-requirements-compile','avg-v5-visual-proposal-reuse','avg-media-image-reuse','avg-media-image-process'].includes(task.kind)))fail(`${task.taskKey} V5 投影只用于准确新需求编译、方案复用、原图复验或加工`)
+      ||!['avg-v5-visual-requirements-compile','avg-v5-visual-proposal-reuse','avg-media-image-reuse','avg-media-image-process'].includes(task.kind)))fail(((sfDetailP025)=>new SfProjectCopyText("/source_8480eeb347566159fa1e0596",`${sfDetailP025} V5 投影只用于准确新需求编译、方案复用、原图复验或加工`,{p0:sfDetailP025}))(sfCopyParameter(task.taskKey)))
     if (task.contextProfile === 'avg-visual-planning-v4' && (productType !== 'avg' || task.executionMode !== 'deterministic'
-      || !['avg-v4-visual-requirements-compile','avg-v4-visual-proposal-reuse','avg-media-image-reuse','avg-media-image-process'].includes(task.kind))) fail(`${task.taskKey} V4 投影只用于准确需求编译、复验或加工任务`)
+      || !['avg-v4-visual-requirements-compile','avg-v4-visual-proposal-reuse','avg-media-image-reuse','avg-media-image-process'].includes(task.kind))) fail(((sfDetailP026)=>new SfProjectCopyText("/source_6863bb876d734b4abe700507",`${sfDetailP026} V4 投影只用于准确需求编译、复验或加工任务`,{p0:sfDetailP026}))(sfCopyParameter(task.taskKey)))
     if (task.kind === 'avg-v4-visual-proposal-reuse' && (productType !== 'avg' || task.executionMode !== 'deterministic'
       || task.contextProfile !== 'avg-visual-planning-v4' || task.skillId !== null || task.capabilityRequirementKeys.length !== 0
       || task.budgetReservation.modelCalls !== 0 || task.budgetReservation.mediaCalls !== 0 || task.budgetReservation.maximumCostUsd !== 0
-      || task.maxAttempts !== 1 || task.reuse !== null)) fail(`${task.taskKey} 方案复验必须为单次零调用任务，不能借用供应商或通用沿用权限`)
+      || task.maxAttempts !== 1 || task.reuse !== null)) fail(((sfDetailP027)=>new SfProjectCopyText("/source_5608c55edeb8ee7bd7657b84",`${sfDetailP027} 方案复验必须为单次零调用任务，不能借用供应商或通用沿用权限`,{p0:sfDetailP027}))(sfCopyParameter(task.taskKey)))
     if(task.kind==='avg-v5-visual-proposal-reuse'&&(productType!=='avg'||task.executionMode!=='deterministic'
       ||task.contextProfile!=='avg-visual-planning-v5'||task.skillId!==null||task.capabilityRequirementKeys.length!==0
       ||task.budgetReservation.modelCalls!==0||task.budgetReservation.mediaCalls!==0||task.budgetReservation.maximumCostUsd!==0
       ||task.maxAttempts!==1||task.reuse!==null||!task.taskKey.startsWith('avg.visual.propose.')||task.outputArtifactKeys.length!==1
-      ||!task.outputArtifactKeys[0].startsWith('avg.proposal.')))fail(`${task.taskKey} V5 历史方案复用必须为单次零调用专业任务`)
+      ||!task.outputArtifactKeys[0].startsWith('avg.proposal.')))fail(((sfDetailP028)=>new SfProjectCopyText("/source_8951a06850cc4889399986fd",`${sfDetailP028} V5 历史方案复用必须为单次零调用专业任务`,{p0:sfDetailP028}))(sfCopyParameter(task.taskKey)))
     if (task.kind === 'avg-media-image-reuse' && task.contextProfile === 'avg-visual-planning-v4') {
       const requirementKey = task.taskKey.startsWith('avg.media.generate.') ? task.taskKey.slice('avg.media.generate.'.length) : ''
       const compiler = tasks.find(owner => owner.outputArtifactKeys.includes(AVG_VISUAL_REQUIREMENTS_ARTIFACT_V4))
@@ -388,7 +389,7 @@ export function parseProductProductionPlanV3(
         || task.outputArtifactKeys[0] !== `avg.media.raw.${requirementKey}`
         || !task.inputArtifactKeys.includes(AVG_VISUAL_REQUIREMENTS_ARTIFACT_V4)
         || compiler?.kind !== 'avg-v4-visual-requirements-compile' || !task.dependsOn.includes(compiler.taskKey)) {
-        fail(`${task.taskKey} 原图复验必须依赖准确需求编译，且为单次零调用任务`)
+        fail(((sfDetailP029)=>new SfProjectCopyText("/source_cef83ff0cab557cb2435b9c2",`${sfDetailP029} 原图复验必须依赖准确需求编译，且为单次零调用任务`,{p0:sfDetailP029}))(sfCopyParameter(task.taskKey)))
       }
     }
     if(task.kind==='avg-media-image-process'&&['avg-visual-planning-v4','avg-visual-planning-v5'].includes(task.contextProfile??'')){
@@ -401,13 +402,13 @@ export function parseProductProductionPlanV3(
         ||!task.inputArtifactKeys.includes(AVG_VISUAL_REQUIREMENTS_ARTIFACT_V4)||!task.inputArtifactKeys.includes(`avg.media.raw.${requirementKey}`)
         ||compiler?.kind!==(task.contextProfile==='avg-visual-planning-v5'?'avg-v5-visual-requirements-compile':'avg-v4-visual-requirements-compile')||!task.dependsOn.includes(compiler.taskKey)
         ||!raw||!['avg-media-image-generate','avg-media-image-reuse'].includes(raw.kind)||!task.dependsOn.includes(raw.taskKey)){
-        fail(`${task.taskKey} 本地加工必须依赖准确需求编译与原图，且为单次零调用任务`)
+        fail(((sfDetailP030)=>new SfProjectCopyText("/source_b9d93014dc9dc59605cc19d4",`${sfDetailP030} 本地加工必须依赖准确需求编译与原图，且为单次零调用任务`,{p0:sfDetailP030}))(sfCopyParameter(task.taskKey)))
       }
     }
   }
   const visiting = new Set<string>(); const visited = new Set<string>()
   const visit = (taskKey: string) => {
-    if (visiting.has(taskKey)) fail(`任务 DAG 有环:${taskKey}`)
+    if (visiting.has(taskKey)) fail(((sfDetailP031)=>new SfProjectCopyText("/source_1c760cf7d3dd7cbd2181f431",`任务 DAG 有环:${sfDetailP031}`,{p0:sfDetailP031}))(sfCopyParameter(taskKey)))
     if (visited.has(taskKey)) return
     visiting.add(taskKey)
     for (const dependency of taskByKey.get(taskKey)!.dependsOn) visit(dependency)
@@ -421,16 +422,16 @@ export function parseProductProductionPlanV3(
     for (const dependency of taskByKey.get(taskKey)!.dependsOn) collect(dependency)
   }
   collect(terminalTaskKey)
-  if (terminalClosure.size !== tasks.length) fail('存在未进入 terminal join 的任务')
+  if (terminalClosure.size !== tasks.length) fail(new SfProjectCopyText("/source_0d467329139761292ebde62f",'存在未进入 terminal join 的任务'))
 
   const brief = briefInput ? parseProductProductionBriefV3(briefInput) : null
   if (expectedBriefHash != null && (!isSha256Hash(expectedBriefHash) || row.briefHash !== expectedBriefHash)) {
-    fail('briefHash 不一致')
+    fail(new SfProjectCopyText("/source_3927480e772f9d63a8620c98",'briefHash 不一致'))
   }
-  if (brief && brief.intent.productType !== productType) fail('Plan 与 Brief productType 不闭合')
+  if (brief && brief.intent.productType !== productType) fail(new SfProjectCopyText("/source_5205992c08520d2b8f574744",'Plan 与 Brief productType 不闭合'))
   if (brief && brief.capabilityRequirements.some(requirement => (
     requirement.required && !tasks.some(task => task.capabilityRequirementKeys.includes(requirement.requirementKey))
-  ))) fail('必需 capability 未覆盖')
+  ))) fail(new SfProjectCopyText("/source_0efed95d38633588ee2e468e",'必需 capability 未覆盖'))
   if (brief) {
     if (brief.ttrpgOpen) {
       const expected = buildTtrpgOpenProductionPlanV3({ brief, briefHash: row.briefHash as string,
@@ -448,14 +449,14 @@ export function parseProductProductionPlanV3(
       // Old queued/unknown Runs cannot acquire a new prompt on application update.
       if (![expected.tasks, previous.tasks, legacyTasks].some(generation => JSON.stringify(generation) === actualTasks) || terminalTaskKey !== expected.terminalTaskKey
         || JSON.stringify(parsedConcurrency) !== JSON.stringify(expected.concurrency)) {
-        fail('open 跑团计划必须绑定专属任务、真实依赖与授权预算，不能偷换 scripted DAG')
+        fail(new SfProjectCopyText("/source_453c7bbc7b94619689f1b990",'open 跑团计划必须绑定专属任务、真实依赖与授权预算，不能偷换 scripted DAG'))
       }
     }
     const totals = sumProductTaskBudgetReservationsV1(tasks)
     const budget = brief.productionBudget
     // Token reservations are accounting estimates; monetary/call authorization remains binding.
     if (totals.modelCalls > budget.maximumModelCalls || totals.mediaCalls > budget.maximumMediaCalls || totals.durationMs > budget.maximumDurationMs || totals.storageBytes > budget.maximumStorageBytes || budget.maximumCostUsd != null && (totals.maximumCostUsd == null || totals.maximumCostUsd > budget.maximumCostUsd)) {
-      fail('Plan 预算预留超过 Brief 授权')
+      fail(new SfProjectCopyText("/source_16dffea7fbcc6dc28de0e32c",'Plan 预算预留超过 Brief 授权'))
     }
     const canonicalInputBudget = Math.floor(
       Math.min(budget.maximumInputTokens, 180_000) / (productType === 'character-interaction' && taskByKey.has('media.chat-design') ? 8 : productType === 'character-interaction' && taskByKey.has('media.chat-review') ? 7 : productType === 'character-interaction' && taskByKey.has('content.chat-opening-review') ? 6 : 5),
@@ -473,7 +474,7 @@ export function parseProductProductionPlanV3(
       taskByKey.has(taskKey)
         && taskByKey.get(taskKey)!.budgetReservation.inputTokens !== canonicalInputBudget
     ))) {
-      fail('Plan 输入预算切片不是当前生产协议')
+      fail(new SfProjectCopyText("/source_60032f5f5be89a70e1b70458",'Plan 输入预算切片不是当前生产协议'))
     }
   }
   const parsed: ProductProductionPlanV3 = {
@@ -484,16 +485,16 @@ export function parseProductProductionPlanV3(
   }
   if (brief?.avgSoundPlanning && canonicalProductProductionJsonV2(parsed) !== canonicalProductProductionJsonV2(buildAvgSoundProductionPlan({
     brief, briefHash: parsed.briefHash, buildNumber: parsed.buildNumber, controlEpoch: parsed.controlEpoch,
-  }))) fail('AVG 声音 Plan 必须等于准确候选、采用、真实音频与审听的固定拓扑')
+  }))) fail(new SfProjectCopyText("/source_d53dec352fe2ec18fe7f0eed",'AVG 声音 Plan 必须等于准确候选、采用、真实音频与审听的固定拓扑'))
   if (brief?.avgVisualPlanning?.version===5 && canonicalProductProductionJsonV2(parsed)!==canonicalProductProductionJsonV2(buildAvgVisualPlanningPlanV5({
     brief:{...brief,avgVisualPlanning:brief.avgVisualPlanning},briefHash:parsed.briefHash,buildNumber:parsed.buildNumber,controlEpoch:parsed.controlEpoch,
-  })))fail('AVG V5 专业视觉 Plan 必须等于本次冻结的新岗位与需求消费拓扑')
+  })))fail(new SfProjectCopyText("/source_4dbca7f4f1bfa8c692ce8ee8",'AVG V5 专业视觉 Plan 必须等于本次冻结的新岗位与需求消费拓扑'))
   if (brief?.avgVisualPlanning?.version===4 && canonicalProductProductionJsonV2(parsed) !== canonicalProductProductionJsonV2(buildAvgVisualPlanningPlanV4({
     brief: { ...brief, avgVisualPlanning: brief.avgVisualPlanning }, briefHash: parsed.briefHash, buildNumber: parsed.buildNumber, controlEpoch: parsed.controlEpoch,
-  }))) fail('AVG 专业视觉 Plan 必须等于冻结的候选/作者采用/需求消费拓扑')
+  }))) fail(new SfProjectCopyText("/source_211a7ad2f87d1843f762e010",'AVG 专业视觉 Plan 必须等于冻结的候选/作者采用/需求消费拓扑'))
   if (brief?.avgAssembly && canonicalProductProductionJsonV2(parsed) !== canonicalProductProductionJsonV2(buildAvgNativeAssemblyPlan({
     brief, briefHash: parsed.briefHash, buildNumber: parsed.buildNumber, controlEpoch: parsed.controlEpoch,
-  }))) fail('AVG 组装 Plan 不得替换冻结的作者输入、任务或写域')
+  }))) fail(new SfProjectCopyText("/source_20bd07f6138bebad6a31667e",'AVG 组装 Plan 不得替换冻结的作者输入、任务或写域'))
   return parsed
 }
 
@@ -527,11 +528,11 @@ export async function createProductProductionPlanV3(input: {
   ttrpgOpenExecutionProfile?: 2 | 3
 }): Promise<ProductProductionPlanV3> {
   const brief = parseProductProductionBriefV3(input.brief)
-  if (!Number.isInteger(input.buildNumber) || input.buildNumber < 1) fail('buildNumber 无效')
-  if (!isSha256Hash(input.briefHash)) fail('briefHash 无效')
-  if (await hashProductProductionValueV2(brief) !== input.briefHash) fail('briefHash 与 Brief 内容不一致')
+  if (!Number.isInteger(input.buildNumber) || input.buildNumber < 1) fail(new SfProjectCopyText("/source_a5247bda8c72dba81dcbf693",'buildNumber 无效'))
+  if (!isSha256Hash(input.briefHash)) fail(new SfProjectCopyText("/source_c567eecdc051abbf39e26429",'briefHash 无效'))
+  if (await hashProductProductionValueV2(brief) !== input.briefHash) fail(new SfProjectCopyText("/source_c7a123b315649604a142ebcb",'briefHash 与 Brief 内容不一致'))
   const controlEpoch = input.controlEpoch ?? 0
-  if (!Number.isInteger(controlEpoch) || controlEpoch < 0) fail('controlEpoch 无效')
+  if (!Number.isInteger(controlEpoch) || controlEpoch < 0) fail(new SfProjectCopyText("/source_8ba6b6be2b248c6f539eb1e3",'controlEpoch 无效'))
   if (brief.ttrpgOpen) {
     await validateTtrpgProductionBriefContentV3(brief.ttrpgOpen)
     return parseProductProductionPlanV3(buildTtrpgOpenProductionPlanV3({ brief, briefHash: input.briefHash,

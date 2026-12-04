@@ -23,19 +23,59 @@ export function formatProjectCopyText(locale: LangCode | undefined, key: Project
   return locale === undefined ? legacy : formatCopy(locale, key, params)
 }
 
-function formatCopy(locale: LangCode, key: ProjectCopyKey, params?: ProjectCopyParams): string {
+export type ProjectCopyMessageParams = Readonly<Record<string, string | number | ProjectCopyFragment>>
+
+/** Preserve tagged software text through diagnostic helpers. Unknown values
+ * keep the original template-literal coercion, without language detection. */
+export function captureProjectCopyParameter(value: unknown): string | ProjectCopyFragment {
+  return value instanceof ProjectCopyFragment ? value : `${value}`
+}
+
+function formatCopy(locale: LangCode, key: ProjectCopyKey, params?: ProjectCopyMessageParams): string {
   if (!preparedReader) throw new MessageContractError('I18N_LOCALE_NOT_PREPARED', locale, key)
-  return preparedReader(locale).text(key, params)
+  const native = params && Object.fromEntries(Object.entries(params).map(([name, value]) => [name,
+    value instanceof ProjectCopyFragment ? value.formatNative(locale) : value]))
+  return preparedReader(locale).text(key, native)
+}
+
+export abstract class ProjectCopyFragment {
+  declare readonly original: string
+  protected constructor(original: string) { Object.defineProperty(this, 'original', { value: original }) }
+  toString(): string { return this.original }
+  abstract formatNative(locale: LangCode): string
+}
+
+class ProjectCopyPath extends ProjectCopyFragment {
+  private readonly parts: readonly string[]
+  private readonly values: readonly (string | ProjectCopyFragment)[]
+  constructor(parts: readonly string[], values: readonly (string | ProjectCopyFragment)[]) {
+    super(parts.reduce((text, part, i) => text + part + (i < values.length ? values[i] : ''), ''))
+    this.parts = Object.freeze([...parts])
+    this.values = Object.freeze([...values])
+  }
+  formatNative(locale: LangCode): string {
+    return this.parts.reduce((text, part, i) => text + part + (i < this.values.length
+      ? this.values[i] instanceof ProjectCopyFragment ? this.values[i].formatNative(locale) : this.values[i] : ''), '')
+  }
+}
+
+/** Machine path punctuation is not translated. A localized field label can
+ * travel through e.g. label[index].key without becoming an untagged string. */
+export function projectCopyPath(parts: readonly string[], values: readonly (string | ProjectCopyFragment)[]): ProjectCopyFragment {
+  if (parts.length !== values.length + 1 || !/^@(?:\[@\]|\[(?:\d+|[A-Za-z_]\w*)\]|\.[A-Za-z_]\w*)*$/.test(parts.join('@'))) {
+    throw new MessageContractError('I18N_PROJECT_PATH_INVALID', '', '')
+  }
+  return new ProjectCopyPath(parts, values)
 }
 
 /** A fixed software message retained as identity rather than rendered text. */
-export class ProjectCopyText {
+export class ProjectCopyText extends ProjectCopyFragment {
   declare readonly key: ProjectCopyKey
-  declare readonly params: ProjectCopyParams | undefined
-  declare readonly original: string
-  constructor(key: ProjectCopyKey, original: string, params?: ProjectCopyParams) {
+  declare readonly params: ProjectCopyMessageParams | undefined
+  constructor(key: ProjectCopyKey, original: string, params?: ProjectCopyMessageParams) {
+    super(original)
     Object.defineProperties(this, {
-      key: { value: key }, original: { value: original }, params: { value: params ? Object.freeze({ ...params }) : undefined },
+      key: { value: key }, params: { value: params ? Object.freeze({ ...params }) : undefined },
     })
   }
   toString(): string { return this.original }
@@ -45,8 +85,8 @@ export class ProjectCopyText {
 /** Legacy diagnostics and matching retain their original bytes. Presentation
  * keeps an explicit identity and parameters, including after a language switch. */
 export class ProjectCopyError extends Error {
-  declare private readonly [errorIdentity]: Readonly<{ key: ProjectCopyKey; params: ProjectCopyParams | undefined }>
-  constructor(key: ProjectCopyKey, legacyMessage: string, params?: ProjectCopyParams) {
+  declare private readonly [errorIdentity]: Readonly<{ key: ProjectCopyKey; params: ProjectCopyMessageParams | undefined }>
+  constructor(key: ProjectCopyKey, legacyMessage: string, params?: ProjectCopyMessageParams) {
     super(legacyMessage)
     Object.defineProperty(this, errorIdentity, { value: Object.freeze({ key, params: params ? Object.freeze({ ...params }) : undefined }) })
   }

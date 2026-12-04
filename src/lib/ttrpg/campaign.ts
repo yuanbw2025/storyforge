@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   ProductWorldSourceBundleV1,
@@ -12,93 +13,93 @@ import { parseTtrpgMediaManifestV1, parseTtrpgVisualBibleV1 } from './media-cont
 
 const KEY = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/
 
-function fail(message: string): never {
-  throw ((sfErrorP0) => new SfProjectCopyError("/source_b2652d81ba0a15b83c5aad67", `[ttrpg-campaign] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
+function fail(message: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_b2652d81ba0a15b83c5aad67", `[ttrpg-campaign] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message))
 }
 
-function object(value: unknown, label: string): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(`${label} 必须是对象`)
+function object(value: unknown, label: string | SfProjectCopyFragment): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(((sfDetailP0)=>new SfProjectCopyText("/source_7cf1621755353d73468f17f0",`${sfDetailP0} 必须是对象`,{p0:sfDetailP0}))(sfCopyParameter(label)))
   return value as Record<string, unknown>
 }
 
-function exact(value: Record<string, unknown>, keys: readonly string[], label: string): void {
+function exact(value: Record<string, unknown>, keys: readonly string[], label: string | SfProjectCopyFragment): void {
   const actual = Object.keys(value).sort()
   const expected = [...keys].sort()
   if (actual.length !== expected.length || expected.some((key, index) => key !== actual[index])) {
-    fail(`${label} 字段不精确:${actual.join(',')}`)
+    fail(((sfDetailP02,sfDetailP1)=>new SfProjectCopyText("/source_2a52cd0a556e5a8ec27b22e8",`${sfDetailP02} 字段不精确:${sfDetailP1}`,{p0:sfDetailP02,p1:sfDetailP1}))(sfCopyParameter(label),sfCopyParameter(actual.join(','))))
   }
 }
 
-function text(value: unknown, label: string, maximum = 20_000): string {
-  if (typeof value !== 'string') fail(`${label} 必须是字符串`)
+function text(value: unknown, label: string | SfProjectCopyFragment, maximum = 20_000): string {
+  if (typeof value !== 'string') fail(((sfDetailP03)=>new SfProjectCopyText("/source_105f4c9e14088064ffa0f788",`${sfDetailP03} 必须是字符串`,{p0:sfDetailP03}))(sfCopyParameter(label)))
   const result = value.trim().normalize('NFC')
-  if (!result || result.length > maximum) fail(`${label} 为空或过长`)
+  if (!result || result.length > maximum) fail(((sfDetailP04)=>new SfProjectCopyText("/source_cf7a17e1a1147277c73b3e4b",`${sfDetailP04} 为空或过长`,{p0:sfDetailP04}))(sfCopyParameter(label)))
   return result
 }
 
-function stableKey(value: unknown, label: string): string {
+function stableKey(value: unknown, label: string | SfProjectCopyFragment): string {
   const result = text(value, label, 200)
-  if (!KEY.test(result)) fail(`${label} 不是稳定 key`)
+  if (!KEY.test(result)) fail(((sfDetailP05)=>new SfProjectCopyText("/source_0efe6b06abd8fcb0c703451f",`${sfDetailP05} 不是稳定 key`,{p0:sfDetailP05}))(sfCopyParameter(label)))
   return result
 }
 
-function finite(value: unknown, label: string, minimum = -1_000_000, maximum = 1_000_000): number {
-  if (typeof value !== 'number' || !Number.isFinite(value) || value < minimum || value > maximum) fail(`${label} 数值无效`)
+function finite(value: unknown, label: string | SfProjectCopyFragment, minimum = -1_000_000, maximum = 1_000_000): number {
+  if (typeof value !== 'number' || !Number.isFinite(value) || value < minimum || value > maximum) fail(((sfDetailP06)=>new SfProjectCopyText("/source_5777b60ebcd7a3db65d896f2",`${sfDetailP06} 数值无效`,{p0:sfDetailP06}))(sfCopyParameter(label)))
   return value
 }
 
-function integer(value: unknown, label: string, minimum = 0, maximum = 1_000_000): number {
+function integer(value: unknown, label: string | SfProjectCopyFragment, minimum = 0, maximum = 1_000_000): number {
   const result = finite(value, label, minimum, maximum)
-  if (!Number.isInteger(result)) fail(`${label} 必须是整数`)
+  if (!Number.isInteger(result)) fail(((sfDetailP07)=>new SfProjectCopyText("/source_40a57d561df308167786b467",`${sfDetailP07} 必须是整数`,{p0:sfDetailP07}))(sfCopyParameter(label)))
   return result
 }
 
-function bool(value: unknown, label: string): boolean {
-  if (typeof value !== 'boolean') fail(`${label} 必须是 boolean`)
+function bool(value: unknown, label: string | SfProjectCopyFragment): boolean {
+  if (typeof value !== 'boolean') fail(((sfDetailP08)=>new SfProjectCopyText("/source_ffcc1906c85709f3851d8e6c",`${sfDetailP08} 必须是 boolean`,{p0:sfDetailP08}))(sfCopyParameter(label)))
   return value
 }
 
-function enumValue<T extends string>(value: unknown, values: readonly T[], label: string): T {
-  if (typeof value !== 'string' || !values.includes(value as T)) fail(`${label} 枚举无效`)
+function enumValue<T extends string>(value: unknown, values: readonly T[], label: string | SfProjectCopyFragment): T {
+  if (typeof value !== 'string' || !values.includes(value as T)) fail(((sfDetailP09)=>new SfProjectCopyText("/source_4cf67ba1216c2dd752c87a4f",`${sfDetailP09} 枚举无效`,{p0:sfDetailP09}))(sfCopyParameter(label)))
   return value as T
 }
 
-function array(value: unknown, label: string, maximum = 1_000): unknown[] {
-  if (!Array.isArray(value) || value.length > maximum) fail(`${label} 必须是有界数组`)
+function array(value: unknown, label: string | SfProjectCopyFragment, maximum = 1_000): unknown[] {
+  if (!Array.isArray(value) || value.length > maximum) fail(((sfDetailP010)=>new SfProjectCopyText("/source_2da57908d5d3ba4d8c0a323b",`${sfDetailP010} 必须是有界数组`,{p0:sfDetailP010}))(sfCopyParameter(label)))
   return value
 }
 
-function keyArray(value: unknown, label: string, maximum = 1_000): string[] {
-  const result = array(value, label, maximum).map((item, index) => stableKey(item, `${label}[${index}]`))
-  if (new Set(result).size !== result.length) fail(`${label} 不允许重复`)
+function keyArray(value: unknown, label: string | SfProjectCopyFragment, maximum = 1_000): string[] {
+  const result = array(value, label, maximum).map((item, index) => stableKey(item, sfCopyPath(["","[","]"],[sfCopyParameter(label),sfCopyParameter(index)])))
+  if (new Set(result).size !== result.length) fail(((sfDetailP011)=>new SfProjectCopyText("/source_6415046bc7bd352d121bb35d",`${sfDetailP011} 不允许重复`,{p0:sfDetailP011}))(sfCopyParameter(label)))
   return result
 }
 
-function textArray(value: unknown, label: string, maximum = 1_000): string[] {
-  const result = array(value, label, maximum).map((item, index) => text(item, `${label}[${index}]`, 2_000))
-  if (new Set(result).size !== result.length) fail(`${label} 不允许重复`)
+function textArray(value: unknown, label: string | SfProjectCopyFragment, maximum = 1_000): string[] {
+  const result = array(value, label, maximum).map((item, index) => text(item, sfCopyPath(["","[","]"],[sfCopyParameter(label),sfCopyParameter(index)]), 2_000))
+  if (new Set(result).size !== result.length) fail(((sfDetailP012)=>new SfProjectCopyText("/source_6415046bc7bd352d121bb35d",`${sfDetailP012} 不允许重复`,{p0:sfDetailP012}))(sfCopyParameter(label)))
   return result
 }
 
 function numericRecord(value: unknown, label: string): Record<string, number> {
   const row = object(value, label)
-  if (Object.keys(row).length > 256) fail(`${label} 字段过多`)
+  if (Object.keys(row).length > 256) fail(((sfDetailP013)=>new SfProjectCopyText("/source_07832c2cc1b885a334539e76",`${sfDetailP013} 字段过多`,{p0:sfDetailP013}))(sfCopyParameter(label)))
   return Object.fromEntries(Object.entries(row).map(([field, number]) => [
-    stableKey(field, `${label}.key`), finite(number, `${label}.${field}`),
+    stableKey(field, sfCopyPath(["",".key"],[sfCopyParameter(label)])), finite(number, `${label}.${field}`),
   ]))
 }
 
-function nullableKey(value: unknown, label: string): string | null {
+function nullableKey(value: unknown, label: string | SfProjectCopyFragment): string | null {
   return value == null ? null : stableKey(value, label)
 }
 
-function validateKnown(values: string[], known: Set<string>, label: string): void {
+function validateKnown(values: string[], known: Set<string>, label: string | SfProjectCopyFragment): void {
   const missing = values.filter(value => !known.has(value))
-  if (missing.length) fail(`${label} 引用了未知 key:${missing.join(',')}`)
+  if (missing.length) fail(((sfDetailP014,sfDetailP12)=>new SfProjectCopyText("/source_c46b083ab4731619b856a56b",`${sfDetailP014} 引用了未知 key:${sfDetailP12}`,{p0:sfDetailP014,p1:sfDetailP12}))(sfCopyParameter(label),sfCopyParameter(missing.join(','))))
 }
 
-function unique(values: string[], label: string): void {
-  if (new Set(values).size !== values.length) fail(`${label} key 重复`)
+function unique(values: string[], label: string | SfProjectCopyFragment): void {
+  if (new Set(values).size !== values.length) fail(((sfDetailP015)=>new SfProjectCopyText("/source_971630c862b10bbb39284390",`${sfDetailP015} key 重复`,{p0:sfDetailP015}))(sfCopyParameter(label)))
 }
 
 export interface TtrpgCampaignValidationReportV1 {
@@ -126,7 +127,7 @@ export function parseTtrpgCampaignContentV1(
   const rulePack = parseRulePackV1(rulePackValue)
   let raw: unknown = value
   if (typeof raw === 'string') {
-    try { raw = JSON.parse(raw) } catch { fail('不是合法 JSON') }
+    try { raw = JSON.parse(raw) } catch { fail(new SfProjectCopyText("/source_e69d6032f72bf877d8ca8f95",'不是合法 JSON')) }
   }
   const root = object(raw, 'campaign')
   const rootFields = [
@@ -137,7 +138,7 @@ export function parseTtrpgCampaignContentV1(
     'visualBible', 'mediaManifest',
   ]
   exact(root, rootFields, 'campaign')
-  if (root.schema !== 'storyforge.ttrpg-campaign' || root.version !== 1) fail('schema/version 无效')
+  if (root.schema !== 'storyforge.ttrpg-campaign' || root.version !== 1) fail(new SfProjectCopyText("/source_bfa0c1136baa7be790e1f4df",'schema/version 无效'))
   stableKey(root.campaignKey, 'campaignKey')
   enumValue(root.gmMode, ['human', 'ai', 'hybrid'] as const, 'gmMode')
   text(root.title, 'title', 300)
@@ -146,7 +147,7 @@ export function parseTtrpgCampaignContentV1(
   exact(playerCount, ['minimum', 'maximum'], 'playerCount')
   const minimumPlayers = integer(playerCount.minimum, 'playerCount.minimum', 1, 20)
   const maximumPlayers = integer(playerCount.maximum, 'playerCount.maximum', 1, 20)
-  if (minimumPlayers > maximumPlayers) fail('playerCount 范围无效')
+  if (minimumPlayers > maximumPlayers) fail(new SfProjectCopyText("/source_5b24e282a5101d777959ef62",'playerCount 范围无效'))
   integer(root.estimatedMinutes, 'estimatedMinutes', 15, 100_000)
   textArray(root.tags, 'tags', 100)
   enumValue(root.difficulty, ['introductory', 'standard', 'challenging'] as const, 'difficulty')
@@ -156,7 +157,7 @@ export function parseTtrpgCampaignContentV1(
   exact(sessionZero, ['premise', 'consentChecklist', 'lines', 'veils', 'pauseSignal', 'openDoor'], 'sessionZero')
   text(sessionZero.premise, 'sessionZero.premise')
   const consent = textArray(sessionZero.consentChecklist, 'sessionZero.consentChecklist', 100)
-  if (!consent.length) fail('sessionZero.consentChecklist 不得为空')
+  if (!consent.length) fail(new SfProjectCopyText("/source_3080b69b8932ff1e3f43e5c7",'sessionZero.consentChecklist 不得为空'))
   textArray(sessionZero.lines, 'sessionZero.lines', 100)
   textArray(sessionZero.veils, 'sessionZero.veils', 100)
   text(sessionZero.pauseSignal, 'sessionZero.pauseSignal', 200)
@@ -169,28 +170,28 @@ export function parseTtrpgCampaignContentV1(
   text(bible.coreConflict, 'bible.coreConflict')
   textArray(bible.themes, 'bible.themes', 100)
   const invariants = textArray(bible.canonInvariants, 'bible.canonInvariants', 200)
-  if (!invariants.length) fail('bible.canonInvariants 不得为空')
+  if (!invariants.length) fail(new SfProjectCopyText("/source_748adfdb112b54c1f0380502",'bible.canonInvariants 不得为空'))
   const bibleSources = keyArray(bible.sourceRefs, 'bible.sourceRefs', 200)
-  if (!bibleSources.length) fail('bible.sourceRefs 不得为空')
+  if (!bibleSources.length) fail(new SfProjectCopyText("/source_9788db1412d7997e27ff2dec",'bible.sourceRefs 不得为空'))
 
   const provenance = object(root.designProvenance, 'designProvenance')
   exact(provenance, ['origin', 'proposalKeys', 'baseProposalKey', 'sectionSources', 'lockedSections', 'candidateHash'], 'designProvenance')
   enumValue(provenance.origin, ['author-guided', 'ai-candidate'] as const, 'designProvenance.origin')
   const proposalKeys = keyArray(provenance.proposalKeys, 'designProvenance.proposalKeys', 3)
-  if (proposalKeys.length < 2 || proposalKeys.length > 3) fail('designProvenance 必须绑定 2～3 个提案')
+  if (proposalKeys.length < 2 || proposalKeys.length > 3) fail(new SfProjectCopyText("/source_d5762561508be6868ee0542c",'designProvenance 必须绑定 2～3 个提案'))
   const baseProposalKey = stableKey(provenance.baseProposalKey, 'designProvenance.baseProposalKey')
-  if (!proposalKeys.includes(baseProposalKey)) fail('designProvenance baseProposalKey 无效')
+  if (!proposalKeys.includes(baseProposalKey)) fail(new SfProjectCopyText("/source_b2229dc77153cceace5f7480",'designProvenance baseProposalKey 无效'))
   const sections = ['background', 'coreConflict', 'opening', 'fronts', 'secrets', 'endings'] as const
   const sources = object(provenance.sectionSources, 'designProvenance.sectionSources')
   exact(sources, sections, 'designProvenance.sectionSources')
   for (const section of sections) {
     const proposalKey = stableKey(sources[section], `designProvenance.sectionSources.${section}`)
-    if (!proposalKeys.includes(proposalKey)) fail(`designProvenance 分区来源无效:${section}`)
+    if (!proposalKeys.includes(proposalKey)) fail(((sfDetailP016)=>new SfProjectCopyText("/source_137d82c797da710bb2be8c82",`designProvenance 分区来源无效:${sfDetailP016}`,{p0:sfDetailP016}))(sfCopyParameter(section)))
   }
   const locks = textArray(provenance.lockedSections, 'designProvenance.lockedSections', sections.length)
-  if (locks.some(lock => !sections.includes(lock as typeof sections[number]))) fail('designProvenance 包含未知锁定分区')
-  if (provenance.candidateHash != null && !isSha256Hash(provenance.candidateHash)) fail('designProvenance candidateHash 无效')
-  if ((provenance.origin === 'ai-candidate') !== (provenance.candidateHash != null)) fail('designProvenance AI 来源与 candidateHash 不闭合')
+  if (locks.some(lock => !sections.includes(lock as typeof sections[number]))) fail(new SfProjectCopyText("/source_a6143cc5caf942ee9c98d0da",'designProvenance 包含未知锁定分区'))
+  if (provenance.candidateHash != null && !isSha256Hash(provenance.candidateHash)) fail(new SfProjectCopyText("/source_372345ce4199bc6060df22a8",'designProvenance candidateHash 无效'))
+  if ((provenance.origin === 'ai-candidate') !== (provenance.candidateHash != null)) fail(new SfProjectCopyText("/source_bc682164e4d79855b3070f10",'designProvenance AI 来源与 candidateHash 不闭合'))
 
   const information = object(root.informationPolicy, 'informationPolicy')
   exact(information, [
@@ -225,21 +226,21 @@ export function parseTtrpgCampaignContentV1(
     keyArray(row.sourceRefs, 'character.sourceRefs', 100)
     const role = enumValue(row.role, ['player', 'npc'] as const, 'character.role')
     const controller = enumValue(row.controller, ['human', 'ai', 'open', 'gm'] as const, 'character.controller')
-    if (role === 'player' && row.seatKey == null) fail('玩家角色必须绑定 seatKey')
-    if (role === 'npc' && row.seatKey != null) fail('NPC 的 seatKey 必须为 null')
+    if (role === 'player' && row.seatKey == null) fail(new SfProjectCopyText("/source_c0470e57dc4073ed0ef5715b",'玩家角色必须绑定 seatKey'))
+    if (role === 'npc' && row.seatKey != null) fail(new SfProjectCopyText("/source_56810a426de3f6d5329d3712",'NPC 的 seatKey 必须为 null'))
     if ((role === 'npc') !== (controller === 'gm')) {
-      fail('NPC 必须由 GM 控制；玩家角色不能使用 gm controller')
+      fail(new SfProjectCopyText("/source_742d799c9ef11471b1f27366",'NPC 必须由 GM 控制；玩家角色不能使用 gm controller'))
     }
     const attributes = numericRecord(row.attributes, 'character.attributes')
     validateKnown(Object.keys(attributes), attributeKeys, 'character.attributes')
-    if (Object.keys(attributes).length !== attributeKeys.size) fail('character.attributes 必须覆盖全部规则属性')
+    if (Object.keys(attributes).length !== attributeKeys.size) fail(new SfProjectCopyText("/source_61cb9deeaf9477f710b9c7de",'character.attributes 必须覆盖全部规则属性'))
     const mappings = object(row.attributeMappings, 'character.attributeMappings')
-    if (Object.keys(mappings).length !== attributeKeys.size) fail('character.attributeMappings 必须覆盖全部规则属性')
+    if (Object.keys(mappings).length !== attributeKeys.size) fail(new SfProjectCopyText("/source_35bd5c591d95b8016a41a0cd",'character.attributeMappings 必须覆盖全部规则属性'))
     for (const [attributeKey, mappingValue] of Object.entries(mappings)) {
       validateKnown([attributeKey], attributeKeys, 'character.attributeMappings')
       const mapping = object(mappingValue, `character.attributeMappings.${attributeKey}`)
       exact(mapping, ['value', 'derivationRule', 'sourceRefs', 'authorConfirmed'], `character.attributeMappings.${attributeKey}`)
-      if (finite(mapping.value, 'mapping.value') !== attributes[attributeKey]) fail(`属性映射值与 attributes 不一致:${attributeKey}`)
+      if (finite(mapping.value, 'mapping.value') !== attributes[attributeKey]) fail(((sfDetailP017)=>new SfProjectCopyText("/source_a71e1d4059ce7efd130c8dc7",`属性映射值与 attributes 不一致:${sfDetailP017}`,{p0:sfDetailP017}))(sfCopyParameter(attributeKey)))
       text(mapping.derivationRule, 'mapping.derivationRule', 2_000)
       keyArray(mapping.sourceRefs, 'mapping.sourceRefs', 100)
       bool(mapping.authorConfirmed, 'mapping.authorConfirmed')
@@ -253,14 +254,14 @@ export function parseTtrpgCampaignContentV1(
     validateKnown(characterActionKeys, actionKeys, 'character.actionKeys')
     nullableKey(row.portraitAssetKey, 'character.portraitAssetKey')
     if (role === 'player') {
-      if (row.playerProfile == null || row.gmProfile != null) fail('玩家角色必须且只能包含 playerProfile')
+      if (row.playerProfile == null || row.gmProfile != null) fail(new SfProjectCopyText("/source_a1f76d1e3e360aceab43d7f4",'玩家角色必须且只能包含 playerProfile'))
       const profile = object(row.playerProfile, 'character.playerProfile')
       exact(profile, ['privateGoal', 'secret', 'portrayal'], 'character.playerProfile')
       text(profile.privateGoal, 'character.playerProfile.privateGoal')
       text(profile.secret, 'character.playerProfile.secret')
       text(profile.portrayal, 'character.playerProfile.portrayal')
     } else {
-      if (row.gmProfile == null || row.playerProfile != null) fail('NPC 必须且只能包含 gmProfile')
+      if (row.gmProfile == null || row.playerProfile != null) fail(new SfProjectCopyText("/source_1483335f4e3210bfa4b9dea5",'NPC 必须且只能包含 gmProfile'))
       const profile = object(row.gmProfile, 'character.gmProfile')
       exact(profile, ['objective', 'leverage', 'secret', 'portrayal', 'escalation'], 'character.gmProfile')
       text(profile.objective, 'character.gmProfile.objective')
@@ -276,7 +277,7 @@ export function parseTtrpgCampaignContentV1(
   })
   unique(characterKeys, 'characterTemplates')
   unique(characters.flatMap(row => typeof row.seatKey === 'string' ? [row.seatKey] : []), 'characterTemplates.seatKey')
-  if (!characters.some(row => row.role === 'player')) fail('至少需要一个玩家角色模板')
+  if (!characters.some(row => row.role === 'player')) fail(new SfProjectCopyText("/source_853611275e3477ba1b4a434f",'至少需要一个玩家角色模板'))
   const knownCharacters = new Set(characterKeys)
 
   const clueKeys: string[] = []
@@ -299,7 +300,7 @@ export function parseTtrpgCampaignContentV1(
       return stableKey(path.pathKey, 'clue.path.pathKey')
     })
     unique(pathKeys, 'clue.discoveryPaths')
-    if (row.required === true && pathKeys.length < 2) fail(`必需线索至少要有两条发现路径:${row.clueKey}`)
+    if (row.required === true && pathKeys.length < 2) fail(((sfDetailP018)=>new SfProjectCopyText("/source_a2e158426560aa3f3c1d7c97",`必需线索至少要有两条发现路径:${sfDetailP018}`,{p0:sfDetailP018}))(sfCopyParameter(row.clueKey)))
     enumValue(row.visibility, ['gm-only', 'discoverable', 'public'] as const, 'clue.visibility')
     keyArray(row.sourceRefs, 'clue.sourceRefs', 100)
     return structuredClone(row)
@@ -356,19 +357,19 @@ export function parseTtrpgCampaignContentV1(
         const actionKey = nullableKey(trigger.actionKey, 'clock.trigger.actionKey')
         if (sceneKey) validateKnown([sceneKey], knownScenes, 'clock.trigger.sceneKey')
         if (actionKey) validateKnown([actionKey], actionKeys, 'clock.trigger.actionKey')
-        if (!sceneKey && !actionKey) fail('clock trigger 至少绑定 sceneKey 或 actionKey')
+        if (!sceneKey && !actionKey) fail(new SfProjectCopyText("/source_df21c4b7d5e494d0da421195",'clock trigger 至少绑定 sceneKey 或 actionKey'))
         integer(trigger.amount, 'clock.trigger.amount', 1, maximum)
         text(trigger.reason, 'clock.trigger.reason')
         return stableKey(trigger.triggerKey, 'clock.trigger.triggerKey')
       })
-      if (!triggerKeys.length) fail(`Clock 至少需要一个推进条件:${clockKey}`)
+      if (!triggerKeys.length) fail(((sfDetailP019)=>new SfProjectCopyText("/source_f609f623c4116a40a28b741a",`Clock 至少需要一个推进条件:${sfDetailP019}`,{p0:sfDetailP019}))(sfCopyParameter(clockKey)))
       unique(triggerKeys, `clock ${clockKey}.advanceTriggers`)
       text(row.onComplete, 'clock.onComplete')
       enumValue(row.visibility, ['gm-only', 'party', 'public'] as const, 'clock.visibility')
       const sources = keyArray(row.sourceRefs, 'clock.sourceRefs', 100)
-      if (!sources.length) fail(`Clock 缺少来源:${clockKey}`)
+      if (!sources.length) fail(((sfDetailP020)=>new SfProjectCopyText("/source_7f8fe6ea021862c9664cceca",`Clock 缺少来源:${sfDetailP020}`,{p0:sfDetailP020}))(sfCopyParameter(clockKey)))
   })
-  if (!clockKeys.length) fail('clocks 不得为空')
+  if (!clockKeys.length) fail(new SfProjectCopyText("/source_dfd53e047e3b502e937f22bd",'clocks 不得为空'))
   unique(clockKeys, 'clocks')
   const knownClocks = new Set(clockKeys)
 
@@ -382,15 +383,15 @@ export function parseTtrpgCampaignContentV1(
       text(row.goal, 'front.goal')
       const participants = keyArray(row.participantKeys, 'front.participantKeys', 100)
       validateKnown(participants, knownCharacters, 'front.participantKeys')
-      if (!participants.length) fail(`Front 缺少参与者:${frontKey}`)
+      if (!participants.length) fail(((sfDetailP021)=>new SfProjectCopyText("/source_7b66b3af0a6835a9bebdc1be",`Front 缺少参与者:${sfDetailP021}`,{p0:sfDetailP021}))(sfCopyParameter(frontKey)))
       const clocks = keyArray(row.clockKeys, 'front.clockKeys', 100)
       validateKnown(clocks, knownClocks, 'front.clockKeys')
-      if (!clocks.length) fail(`Front 缺少 Clock:${frontKey}`)
-      if (!textArray(row.escalation, 'front.escalation', 100).length) fail(`Front 缺少升级阶梯:${frontKey}`)
-      if (!textArray(row.defeatConditions, 'front.defeatConditions', 100).length) fail(`Front 缺少阻止条件:${frontKey}`)
-      if (!keyArray(row.sourceRefs, 'front.sourceRefs', 100).length) fail(`Front 缺少来源:${frontKey}`)
+      if (!clocks.length) fail(((sfDetailP022)=>new SfProjectCopyText("/source_51d54fdbb9daeda29e2b778c",`Front 缺少 Clock:${sfDetailP022}`,{p0:sfDetailP022}))(sfCopyParameter(frontKey)))
+      if (!textArray(row.escalation, 'front.escalation', 100).length) fail(((sfDetailP023)=>new SfProjectCopyText("/source_1212de5126291af9969a2ad4",`Front 缺少升级阶梯:${sfDetailP023}`,{p0:sfDetailP023}))(sfCopyParameter(frontKey)))
+      if (!textArray(row.defeatConditions, 'front.defeatConditions', 100).length) fail(((sfDetailP024)=>new SfProjectCopyText("/source_ee36957b3574e8ab519d78bb",`Front 缺少阻止条件:${sfDetailP024}`,{p0:sfDetailP024}))(sfCopyParameter(frontKey)))
+      if (!keyArray(row.sourceRefs, 'front.sourceRefs', 100).length) fail(((sfDetailP025)=>new SfProjectCopyText("/source_9b3dff8127086cc4a7743b29",`Front 缺少来源:${sfDetailP025}`,{p0:sfDetailP025}))(sfCopyParameter(frontKey)))
   })
-  if (!frontKeys.length) fail('fronts 不得为空')
+  if (!frontKeys.length) fail(new SfProjectCopyText("/source_9b994adfec7d4ba060c56436",'fronts 不得为空'))
   unique(frontKeys, 'fronts')
 
   const secretKeys: string[] = []
@@ -405,12 +406,12 @@ export function parseTtrpgCampaignContentV1(
       validateKnown(holders, knownCharacters, 'secret.holderKeys')
       const relatedClues = keyArray(row.relatedClueKeys, 'secret.relatedClueKeys', 100)
       validateKnown(relatedClues, knownClues, 'secret.relatedClueKeys')
-      if (!relatedClues.length) fail(`Secret 缺少可审计揭示线索:${secretKey}`)
+      if (!relatedClues.length) fail(((sfDetailP026)=>new SfProjectCopyText("/source_db2ff31830592f9aae5be6bd",`Secret 缺少可审计揭示线索:${sfDetailP026}`,{p0:sfDetailP026}))(sfCopyParameter(secretKey)))
       text(row.revealRule, 'secret.revealRule')
       enumValue(row.visibility, ['gm-only', 'character-private'] as const, 'secret.visibility')
-      if (!keyArray(row.sourceRefs, 'secret.sourceRefs', 100).length) fail(`Secret 缺少来源:${secretKey}`)
+      if (!keyArray(row.sourceRefs, 'secret.sourceRefs', 100).length) fail(((sfDetailP027)=>new SfProjectCopyText("/source_5d2404594fb6fa9df5bcc07d",`Secret 缺少来源:${sfDetailP027}`,{p0:sfDetailP027}))(sfCopyParameter(secretKey)))
   })
-  if (!secretKeys.length) fail('secrets 不得为空')
+  if (!secretKeys.length) fail(new SfProjectCopyText("/source_08106a396c32fa5acb032d52",'secrets 不得为空'))
   unique(secretKeys, 'secrets')
 
   if (root.tabletop != null) {
@@ -436,7 +437,7 @@ export function parseTtrpgCampaignContentV1(
       enumValue(grid.kind, ['square', 'zone'] as const, 'tabletop.map.grid.kind')
       integer(grid.cellSize, 'tabletop.map.grid.cellSize', 1, 20)
       const distancePerCell = finite(grid.distancePerCell, 'tabletop.map.grid.distancePerCell')
-      if (distancePerCell <= 0 || distancePerCell > 10_000) fail('tabletop.map.grid.distancePerCell 超出范围')
+      if (distancePerCell <= 0 || distancePerCell > 10_000) fail(new SfProjectCopyText("/source_064e4a1279e04e698f2930f4",'tabletop.map.grid.distancePerCell 超出范围'))
       text(grid.unit, 'tabletop.map.grid.unit', 40)
       array(map.layers, 'tabletop.map.layers', 64).forEach((layerValue, layerIndex) => {
         const layer = object(layerValue, `tabletop.map.layers[${layerIndex}]`)
@@ -446,7 +447,7 @@ export function parseTtrpgCampaignContentV1(
         enumValue(layer.kind, ['terrain', 'objects', 'annotation'] as const, 'tabletop.layer.kind')
         integer(layer.zIndex, 'tabletop.layer.zIndex', -100, 100)
         const opacity = finite(layer.opacity, 'tabletop.layer.opacity')
-        if (opacity < 0 || opacity > 1) fail('tabletop.layer.opacity 必须在 0..1')
+        if (opacity < 0 || opacity > 1) fail(new SfProjectCopyText("/source_3783ffbc2ad013cd5eb884dc",'tabletop.layer.opacity 必须在 0..1'))
         bool(layer.gmOnly, 'tabletop.layer.gmOnly')
       })
       array(map.areas, 'tabletop.map.areas', 256).forEach((areaValue, areaIndex) => {
@@ -458,7 +459,7 @@ export function parseTtrpgCampaignContentV1(
         integer(area.y, 'tabletop.area.y', 0, 99)
         const width = integer(area.width, 'tabletop.area.width', 1, 100)
         const height = integer(area.height, 'tabletop.area.height', 1, 100)
-        if (Number(area.x) + width > 100 || Number(area.y) + height > 100) fail('tabletop.area 超出地图边界')
+        if (Number(area.x) + width > 100 || Number(area.y) + height > 100) fail(new SfProjectCopyText("/source_c84543996ee4dd2d90919db7",'tabletop.area 超出地图边界'))
         bool(area.gmOnly, 'tabletop.area.gmOnly')
       })
       array(map.tokens, 'tabletop.map.tokens', 256).forEach((tokenValue, tokenIndex) => {
@@ -483,11 +484,11 @@ export function parseTtrpgCampaignContentV1(
         integer(fog.y, 'tabletop.fog.y', 0, 99)
         const width = integer(fog.width, 'tabletop.fog.width', 1, 100)
         const height = integer(fog.height, 'tabletop.fog.height', 1, 100)
-        if (Number(fog.x) + width > 100 || Number(fog.y) + height > 100) fail('tabletop.fog 超出地图边界')
+        if (Number(fog.x) + width > 100 || Number(fog.y) + height > 100) fail(new SfProjectCopyText("/source_9a282945f706ccd20aca165a",'tabletop.fog 超出地图边界'))
       })
       return mapKey
     })
-    if (!maps.length) fail('tabletop.maps 不得为空')
+    if (!maps.length) fail(new SfProjectCopyText("/source_e3de63985dc67a30b6da73a5",'tabletop.maps 不得为空'))
     unique(mapKeys, 'tabletop.maps')
     unique(layerKeys, 'tabletop.layers')
     unique(areaKeys, 'tabletop.areas')
@@ -498,7 +499,7 @@ export function parseTtrpgCampaignContentV1(
       if (scene.tabletopMapKey != null) validateKnown([String(scene.tabletopMapKey)], knownMaps, `scene ${scene.sceneKey}.tabletopMapKey`)
     }
   } else if (scenes.some(scene => scene.tabletopMapKey != null)) {
-    fail('scene.tabletopMapKey 存在时 campaign.tabletop 不得缺失')
+    fail(new SfProjectCopyText("/source_eb43b2587e1919b49482a27b",'scene.tabletopMapKey 存在时 campaign.tabletop 不得缺失'))
   }
 
   const questKeys = array(root.quests, 'quests', 256).map((value, index) => {
@@ -511,7 +512,7 @@ export function parseTtrpgCampaignContentV1(
     text(row.failureForward, 'quest.failureForward')
     return stableKey(row.questKey, 'quest.questKey')
   })
-  if (!questKeys.length) fail('quests 不得为空')
+  if (!questKeys.length) fail(new SfProjectCopyText("/source_b0f3018ad682e621212a3d45",'quests 不得为空'))
   unique(questKeys, 'quests')
 
   const endingKeys = array(root.endings, 'endings', 100).map((value, index) => {
@@ -528,10 +529,10 @@ export function parseTtrpgCampaignContentV1(
     const forbidden = keyArray(trigger.forbiddenConclusionKeys, 'ending.trigger.forbiddenConclusionKeys', 100)
     validateKnown(required, conclusions, 'ending.trigger.requiredConclusionKeys')
     validateKnown(forbidden, conclusions, 'ending.trigger.forbiddenConclusionKeys')
-    if (required.some(key => forbidden.includes(key))) fail('ending.trigger 同一结论不能同时 required 和 forbidden')
+    if (required.some(key => forbidden.includes(key))) fail(new SfProjectCopyText("/source_9463fb669d86187a7bc1ebc6",'ending.trigger 同一结论不能同时 required 和 forbidden'))
     return stableKey(row.endingKey, 'ending.endingKey')
   })
-  if (endingKeys.length < 2) fail('至少需要两个结局')
+  if (endingKeys.length < 2) fail(new SfProjectCopyText("/source_a7387545c260c7fbc972b441",'至少需要两个结局'))
   unique(endingKeys, 'endings')
 
   const handoutKeys = array(root.handouts, 'handouts', 512).map((value, index) => {
@@ -558,7 +559,7 @@ export function parseTtrpgCampaignContentV1(
 
   const sourceWorld = object(root.sourceWorld, 'sourceWorld')
   exact(sourceWorld, ['contentHash', 'bundleHash'], 'sourceWorld')
-  if (!isSha256Hash(sourceWorld.contentHash) || !isSha256Hash(sourceWorld.bundleHash)) fail('sourceWorld hash 无效')
+  if (!isSha256Hash(sourceWorld.contentHash) || !isSha256Hash(sourceWorld.bundleHash)) fail(new SfProjectCopyText("/source_8868ae1fece4a39e71307236",'sourceWorld hash 无效'))
   const locationKeys = new Set(scenes.flatMap(scene => scene.locationKey == null ? [] : [String(scene.locationKey)]))
   parseTtrpgVisualBibleV1(root.visualBible, { characterKeys: knownCharacters, locationKeys })
   parseTtrpgMediaManifestV1(root.mediaManifest, {
@@ -735,15 +736,15 @@ export function compileTtrpgCampaignDraftV1(input: {
   confirmDefaultMappings?: boolean
 }): TtrpgCampaignContentV1 {
   if (import.meta.env.MODE !== 'test' || input.fixtureOnly !== true) {
-    fail('固定战役编译器仅允许隔离测试 fixture')
+    fail(new SfProjectCopyText("/source_0f90d096cfc6d6ab8b913972",'固定战役编译器仅允许隔离测试 fixture'))
   }
   const rulePack = parseRulePackV1(input.rulePack)
   if (input.worldSourceBundle.source.worldContentHash !== input.worldSourceBundle.canonSnapshot.snapshotHash
-    && !isSha256Hash(input.worldSourceBundle.source.worldContentHash)) fail('ProductWorldSource 来源 hash 无效')
-  if (!isSha256Hash(input.worldSourceBundle.bundleHash)) fail('ProductWorldSource bundleHash 无效')
+    && !isSha256Hash(input.worldSourceBundle.source.worldContentHash)) fail(new SfProjectCopyText("/source_43d37b0a6f90c6c32c42b1ce",'ProductWorldSource 来源 hash 无效'))
+  if (!isSha256Hash(input.worldSourceBundle.bundleHash)) fail(new SfProjectCopyText("/source_e90abcb64a99d1bab4050fe5",'ProductWorldSource bundleHash 无效'))
   const entities = Object.values(input.worldSourceBundle.initialState.entities)
   const characters = entities.filter(entity => entity.kind === 'character' || entity.kind === 'npc' || entity.kind === 'player')
-  if (!characters.length) fail('世界发布至少需要一个角色，才能编译正式 TTRPG 战役')
+  if (!characters.length) fail(new SfProjectCopyText("/source_72036939fad559c55f060326",'世界发布至少需要一个角色，才能编译正式 TTRPG 战役'))
   const locations = entities.filter(entity => entity.kind === 'location')
   const looksLikeNpc = (entity: typeof characters[number]) => {
     const hint = [entity.attributes.role, entity.attributes.roleWeight, entity.attributes.identity]

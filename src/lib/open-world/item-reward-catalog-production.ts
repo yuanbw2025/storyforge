@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { captureTextOpenWorldTaskExecutionInputV1, assertTextOpenWorldBuildNewWorkV1 } from './source-admission'
 import type { ChatResult } from '../ai/client'
@@ -132,60 +133,60 @@ interface CatalogDraftV1 {
   }>
 }
 
-function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_47bc7676c407c762a6333194", `[text-open-world-item-reward-catalog] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
-function record(value: unknown, label: string): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(`${label}必须是对象`)
+function fail(message: string | SfProjectCopyFragment): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_47bc7676c407c762a6333194", `[text-open-world-item-reward-catalog] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message)) }
+function record(value: unknown, label: string | SfProjectCopyFragment): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(((sfDetailP0)=>new SfProjectCopyText("/source_b640652947398f01155599e8",`${sfDetailP0}必须是对象`,{p0:sfDetailP0}))(sfCopyParameter(label)))
   return value as Record<string, unknown>
 }
-function exactKeys(value: Record<string, unknown>, keys: readonly string[], label: string): void {
+function exactKeys(value: Record<string, unknown>, keys: readonly string[], label: string | SfProjectCopyFragment): void {
   const actual = Object.keys(value).sort(); const expected = [...keys].sort()
-  if (actual.length !== expected.length || expected.some((key, index) => key !== actual[index])) fail(`${label}字段不精确:${actual.join(',')}`)
+  if (actual.length !== expected.length || expected.some((key, index) => key !== actual[index])) fail(((sfDetailP02,sfDetailP1)=>new SfProjectCopyText("/source_6fd80426339873303a06df72",`${sfDetailP02}字段不精确:${sfDetailP1}`,{p0:sfDetailP02,p1:sfDetailP1}))(sfCopyParameter(label),sfCopyParameter(actual.join(','))))
 }
-function text(value: unknown, label: string, maximum = 2_000): string {
-  if (typeof value !== 'string') fail(`${label}必须是字符串`)
+function text(value: unknown, label: string | SfProjectCopyFragment, maximum = 2_000): string {
+  if (typeof value !== 'string') fail(((sfDetailP03)=>new SfProjectCopyText("/source_b4ca52f044d53279bba2a7f2",`${sfDetailP03}必须是字符串`,{p0:sfDetailP03}))(sfCopyParameter(label)))
   const normalized = value.trim().normalize('NFC')
-  if (!normalized || normalized.length > maximum) fail(`${label}为空或过长`)
+  if (!normalized || normalized.length > maximum) fail(((sfDetailP04)=>new SfProjectCopyText("/source_403a0f05f6331beee3ce5a19",`${sfDetailP04}为空或过长`,{p0:sfDetailP04}))(sfCopyParameter(label)))
   return normalized
 }
-function integer(value: unknown, label: string, minimum: number, maximum: number): number {
-  if (!Number.isSafeInteger(value) || Number(value) < minimum || Number(value) > maximum) fail(`${label}必须是${minimum}到${maximum}之间的整数`)
+function integer(value: unknown, label: string | SfProjectCopyFragment, minimum: number, maximum: number): number {
+  if (!Number.isSafeInteger(value) || Number(value) < minimum || Number(value) > maximum) fail(((sfDetailP05,sfDetailP12,sfDetailP2)=>new SfProjectCopyText("/source_517e7535b4cf8b9f18b8d611",`${sfDetailP05}必须是${sfDetailP12}到${sfDetailP2}之间的整数`,{p0:sfDetailP05,p1:sfDetailP12,p2:sfDetailP2}))(sfCopyParameter(label),sfCopyParameter(minimum),sfCopyParameter(maximum)))
   return Number(value)
 }
-function nullableEnum<T extends string>(value: unknown, allowed: readonly T[], label: string): T | null {
+function nullableEnum<T extends string>(value: unknown, allowed: readonly T[], label: string | SfProjectCopyFragment): T | null {
   if (value === null) return null
-  if (typeof value !== 'string' || !allowed.includes(value as T)) fail(`${label}不在允许闭集`)
+  if (typeof value !== 'string' || !allowed.includes(value as T)) fail(((sfDetailP06)=>new SfProjectCopyText("/source_dccb469b768192b0eb854f95",`${sfDetailP06}不在允许闭集`,{p0:sfDetailP06}))(sfCopyParameter(label)))
   return value as T
 }
-function stringArray(value: unknown, label: string, maximum: number, allowEmpty = false): string[] {
-  if (!Array.isArray(value) || value.length > maximum || (!allowEmpty && value.length < 1)) fail(`${label}必须是有界数组`)
-  const result = value.map((item, index) => text(item, `${label}[${index}]`, 300))
-  if (new Set(result).size !== result.length) fail(`${label}不得重复`)
+function stringArray(value: unknown, label: string | SfProjectCopyFragment, maximum: number, allowEmpty = false): string[] {
+  if (!Array.isArray(value) || value.length > maximum || (!allowEmpty && value.length < 1)) fail(((sfDetailP07)=>new SfProjectCopyText("/source_a7b64c3ef768d5465e87b3da",`${sfDetailP07}必须是有界数组`,{p0:sfDetailP07}))(sfCopyParameter(label)))
+  const result = value.map((item, index) => text(item, sfCopyPath(["","[","]"],[sfCopyParameter(label),sfCopyParameter(index)]), 300))
+  if (new Set(result).size !== result.length) fail(((sfDetailP08)=>new SfProjectCopyText("/source_65438554f1976c7cb6451bdc",`${sfDetailP08}不得重复`,{p0:sfDetailP08}))(sfCopyParameter(label)))
   return result
 }
-function integerArray(value: unknown, label: string, maximum: number, itemMaximum: number): number[] {
-  if (!Array.isArray(value) || value.length > maximum) fail(`${label}必须是最多${maximum}项数组`)
-  const result = value.map((item, index) => integer(item, `${label}[${index}]`, 1, itemMaximum))
-  if (new Set(result).size !== result.length) fail(`${label}不得重复`)
+function integerArray(value: unknown, label: string | SfProjectCopyFragment, maximum: number, itemMaximum: number): number[] {
+  if (!Array.isArray(value) || value.length > maximum) fail(((sfDetailP09,sfDetailP13)=>new SfProjectCopyText("/source_0304db48f782d874b2187b53",`${sfDetailP09}必须是最多${sfDetailP13}项数组`,{p0:sfDetailP09,p1:sfDetailP13}))(sfCopyParameter(label),sfCopyParameter(maximum)))
+  const result = value.map((item, index) => integer(item, sfCopyPath(["","[","]"],[sfCopyParameter(label),sfCopyParameter(index)]), 1, itemMaximum))
+  if (new Set(result).size !== result.length) fail(((sfDetailP010)=>new SfProjectCopyText("/source_65438554f1976c7cb6451bdc",`${sfDetailP010}不得重复`,{p0:sfDetailP010}))(sfCopyParameter(label)))
   return result
 }
 function unique(rows: ProductBuildArtifactRecordV1[], key: string): ProductBuildArtifactRecordV1 {
   const matched = rows.filter(row => row.artifactKey === key && (row.status === 'accepted' || row.status === 'carried-forward'))
-  if (matched.length !== 1) fail(`需要唯一已验收Artifact:${key}`)
+  if (matched.length !== 1) fail(((sfDetailP011)=>new SfProjectCopyText("/source_be48d5009907a9769ab3c7c9",`需要唯一已验收Artifact:${sfDetailP011}`,{p0:sfDetailP011}))(sfCopyParameter(key)))
   return matched[0]!
 }
 function artifact<T>(row: ProductBuildArtifactRecordV1, key: string): T {
-  if (row.artifactKey !== key || row.kind !== key) fail(`Artifact身份错误:${key}`)
-  try { return JSON.parse(row.payloadJson) as T } catch { return fail(`Artifact JSON损坏:${key}`) }
+  if (row.artifactKey !== key || row.kind !== key) fail(((sfDetailP012)=>new SfProjectCopyText("/source_5e8ef2e4a10523dc4e014d32",`Artifact身份错误:${sfDetailP012}`,{p0:sfDetailP012}))(sfCopyParameter(key)))
+  try { return JSON.parse(row.payloadJson) as T } catch { return fail(((sfDetailP013)=>new SfProjectCopyText("/source_e00cbb72251a1e215b2ff871",`Artifact JSON损坏:${sfDetailP013}`,{p0:sfDetailP013}))(sfCopyParameter(key))) }
 }
-async function assertOwnHash(value: Record<string, unknown>, hashKey: string, label: string): Promise<void> {
+async function assertOwnHash(value: Record<string, unknown>, hashKey: string, label: string | SfProjectCopyFragment): Promise<void> {
   const ownHash = value[hashKey]
-  if (!isSha256Hash(ownHash)) fail(`${label} Hash字段无效`)
+  if (!isSha256Hash(ownHash)) fail(((sfDetailP014)=>new SfProjectCopyText("/source_c933927cb7ea114e38c0c600",`${sfDetailP014} Hash字段无效`,{p0:sfDetailP014}))(sfCopyParameter(label)))
   const body = { ...value }; delete body[hashKey]
-  if (await hashProductProductionValueV2(body) !== ownHash) fail(`${label} Hash不匹配`)
+  if (await hashProductProductionValueV2(body) !== ownHash) fail(((sfDetailP015)=>new SfProjectCopyText("/source_c50946ff4b2b5f961eb74149",`${sfDetailP015} Hash不匹配`,{p0:sfDetailP015}))(sfCopyParameter(label)))
 }
 
 function questKeyForObjective(quests: TextOpenWorldQuestSkeletonsV1, objectiveKey: string): string {
-  const objective = quests.objectives.find(item => item.key === objectiveKey) ?? fail(`未知Objective:${objectiveKey}`)
+  const objective = quests.objectives.find(item => item.key === objectiveKey) ?? fail(((sfDetailP016)=>new SfProjectCopyText("/source_6cce73f63bfeb425d62e7967",`未知Objective:${sfDetailP016}`,{p0:sfDetailP016}))(sfCopyParameter(objectiveKey)))
   return objective.questKey
 }
 
@@ -206,7 +207,7 @@ function buildItemDemands(input: {
     && requirement.kind !== 'reward')
   requirements.forEach(requirement => {
     if (!['item', 'equipment', 'material'].includes(requirement.kind) || requirement.sourceReservationKey !== null
-      || requirement.binding.status !== 'catalog-unbound' || requirement.binding.definitionKeys.length) fail(`物品目录收到非法需求:${requirement.key}`)
+      || requirement.binding.status !== 'catalog-unbound' || requirement.binding.definitionKeys.length) fail(((sfDetailP017)=>new SfProjectCopyText("/source_22c41ee649478c4803922e97",`物品目录收到非法需求:${sfDetailP017}`,{p0:sfDetailP017}))(sfCopyParameter(requirement.key)))
     const plannedKind = requirement.kind === 'equipment' ? 'equipment'
       : requirement.kind === 'material' ? 'material'
         : requirement.criticality === 'protected' ? 'quest'
@@ -230,7 +231,7 @@ function buildItemDemands(input: {
     requirementKey: null, criticality: 'ordinary', semanticBrief: `来自${regionKey}普通敌人的基础制作与交易材料。`,
     requestedTraits: ['地区掉落', '制作材料', '可出售'], regionKey,
   }))
-  if (demands.length > 100) fail('物品需求超过单Build首版上限100')
+  if (demands.length > 100) fail(new SfProjectCopyText("/source_468343c37b56788fd28dc704",'物品需求超过单Build首版上限100'))
   return demands
 }
 
@@ -283,17 +284,17 @@ function buildRewardDemands(input: {
     semanticBrief: `按${encounter.intensity}强度与${encounter.recommendedLevel}级推荐值提供成长回报。`,
     expectedMinutes: 8 + encounter.recommendedLevel * 2, requirementKeys: [], mandatoryItemDemandNumbers: [], mandatorySkillKeys: [],
   }))
-  if (demands.length > 160) fail('奖励需求超过单Build首版上限160')
+  if (demands.length > 160) fail(new SfProjectCopyText("/source_254eeedb1bbefab5a751c100",'奖励需求超过单Build首版上限160'))
   return demands
 }
 
 async function validateUpstream(context: Omit<TextOpenWorldItemRewardCatalogInputContextV1, 'contextSelectionHash'>): Promise<void> {
   const explicitSources = context.itemSourceContract === ITEM_SOURCE_CONTRACT_V1
   if ((!explicitSources && (context.itemSourceContract !== undefined || context.itemSourceChoices !== undefined))
-    || (explicitSources && context.itemSourceChoices === undefined)) fail('物品来源合同版本或候选缺失')
+    || (explicitSources && context.itemSourceChoices === undefined)) fail(new SfProjectCopyText("/source_dac69b6db88298c3fe1bd714",'物品来源合同版本或候选缺失'))
   const disposition = context.itemDispositionContract === ITEM_DISPOSITION_CONTRACT_V1
   if (disposition ? !explicitSources || context.ordinaryDeliveryCandidates === undefined
-    : context.itemDispositionContract !== undefined || context.ordinaryDeliveryCandidates !== undefined) fail('普通交付物合同或候选缺失')
+    : context.itemDispositionContract !== undefined || context.ordinaryDeliveryCandidates !== undefined) fail(new SfProjectCopyText("/source_1f3b5f3af486cd4fb1faa8b5",'普通交付物合同或候选缺失'))
   const { gameplayRuleset, playerBuild, questSkeletons, contentRequirementManifest, progressionCatalogs, enemyEncounterCatalog } = context
   await validateTextOpenWorldGameplayRulesetSkeletonV1({ artifact: gameplayRuleset })
   for (const [value, hashKey, label] of [
@@ -307,18 +308,18 @@ async function validateUpstream(context: Omit<TextOpenWorldItemRewardCatalogInpu
     || progressionCatalogs.questSkeletonsHash !== questSkeletons.questSkeletonsHash
     || enemyEncounterCatalog.questSkeletonsHash !== questSkeletons.questSkeletonsHash
     || enemyEncounterCatalog.progressionCatalogsHash !== progressionCatalogs.progressionCatalogsHash
-    || enemyEncounterCatalog.governance.rewardsAndDropsDeferred !== true) fail('ItemReward Catalog上游身份、引用或延迟绑定边界无效')
+    || enemyEncounterCatalog.governance.rewardsAndDropsDeferred !== true) fail(new SfProjectCopyText("/source_c4b2fe35c119e60fbb7b6b3b",'ItemReward Catalog上游身份、引用或延迟绑定边界无效'))
   const items = buildItemDemands({ playerBuild, manifest: contentRequirementManifest, encounterCatalog: enemyEncounterCatalog })
   const rewards = buildRewardDemands({ quests: questSkeletons, manifest: contentRequirementManifest, progression: progressionCatalogs, encounters: enemyEncounterCatalog, items, explicitSources })
   const expectedRewards = explicitSources && !Array.isArray(context.rewardDemands) ? packTextOpenWorldRewardDemandsV1(rewards) : rewards
   if (canonicalProductProductionJsonV2(items) !== canonicalProductProductionJsonV2(context.itemDemands)
-    || canonicalProductProductionJsonV2(expectedRewards) !== canonicalProductProductionJsonV2(context.rewardDemands)) fail('item/reward demands不是上游确定性投影')
+    || canonicalProductProductionJsonV2(expectedRewards) !== canonicalProductProductionJsonV2(context.rewardDemands)) fail(new SfProjectCopyText("/source_b7e8373db7cf1197596ae4f7",'item/reward demands不是上游确定性投影'))
   if (explicitSources) {
     const choices = buildTextOpenWorldItemSourceChoicesV1({ ...context, rewardDemands: rewards })
     const expected = Array.isArray(context.itemSourceChoices) ? choices : packTextOpenWorldItemSourceChoicesV1(choices)
-    if (canonicalProductProductionJsonV2(expected) !== canonicalProductProductionJsonV2(context.itemSourceChoices)) fail('物品来源候选不是上游确定性投影')
+    if (canonicalProductProductionJsonV2(expected) !== canonicalProductProductionJsonV2(context.itemSourceChoices)) fail(new SfProjectCopyText("/source_b35753adb85a5c1d2c480f1b",'物品来源候选不是上游确定性投影'))
     if (disposition && canonicalProductProductionJsonV2(buildTextOpenWorldOrdinaryDeliveryCandidatesV1(context, choices))
-      !== canonicalProductProductionJsonV2(context.ordinaryDeliveryCandidates)) fail('普通交付物候选不是上游确定性投影')
+      !== canonicalProductProductionJsonV2(context.ordinaryDeliveryCandidates)) fail(new SfProjectCopyText("/source_cb5018d59afcb34e3381e2db",'普通交付物候选不是上游确定性投影'))
   }
 }
 
@@ -327,9 +328,9 @@ async function loadContext(input: { scope: WorkspaceScope; productionId: number;
     db.productProductions.get(input.productionId), db.productBuilds.get(input.buildId), readAcceptedBuildArtifacts({ scope: input.scope, buildId: input.buildId }),
   ])
   if (!production || production.productType !== 'text-open-world'
-    || !await assertRecordInScope(input.scope, 'productProductions', production, { owner: 'work' })) fail('Production不存在、跨Work或类型错误')
+    || !await assertRecordInScope(input.scope, 'productProductions', production, { owner: 'work' })) fail(new SfProjectCopyText("/source_20b37e88b30e27589ed461bf",'Production不存在、跨Work或类型错误'))
   if (!build || build.productionId !== production.id
-    || !await assertRecordInScope(input.scope, 'productBuilds', build, { owner: 'work' })) fail('Build不属于当前Production/Work')
+    || !await assertRecordInScope(input.scope, 'productBuilds', build, { owner: 'work' })) fail(new SfProjectCopyText("/source_403d7d07be76a6a31efc5de6",'Build不属于当前Production/Work'))
   const keys = [
     'text-open-world.gameplay-ruleset-skeleton', 'text-open-world.player-build', 'text-open-world.quest-skeletons',
     'text-open-world.content-requirement-manifest', 'text-open-world.progression-catalogs', 'text-open-world.enemy-encounter-catalog',
@@ -342,7 +343,7 @@ async function loadContext(input: { scope: WorkspaceScope; productionId: number;
   const progressionCatalogs = artifact<TextOpenWorldProgressionCatalogsV1>(rowsByKey[keys[4]], keys[4])
   const enemyEncounterCatalog = artifact<TextOpenWorldEnemyEncounterCatalogV1>(rowsByKey[keys[5]], keys[5])
   const payloads = [gameplayRuleset, playerBuild, questSkeletons, contentRequirementManifest, progressionCatalogs, enemyEncounterCatalog]
-  for (let index = 0; index < keys.length; index += 1) if (await hashProductProductionValueV2(payloads[index]) !== rowsByKey[keys[index]].contentHash) fail(`Artifact行Hash不匹配:${keys[index]}`)
+  for (let index = 0; index < keys.length; index += 1) if (await hashProductProductionValueV2(payloads[index]) !== rowsByKey[keys[index]].contentHash) fail(((sfDetailP018)=>new SfProjectCopyText("/source_b9da61e79ac71dadf8662531",`Artifact行Hash不匹配:${sfDetailP018}`,{p0:sfDetailP018}))(sfCopyParameter(keys[index])))
   const itemDemands = buildItemDemands({ playerBuild, manifest: contentRequirementManifest, encounterCatalog: enemyEncounterCatalog })
   const rewardDemands = buildRewardDemands({ quests: questSkeletons, manifest: contentRequirementManifest, progression: progressionCatalogs, encounters: enemyEncounterCatalog, items: itemDemands, explicitSources: true })
   const body: Omit<TextOpenWorldItemRewardCatalogInputContextV1, 'contextSelectionHash'> = {
@@ -360,7 +361,7 @@ async function loadContext(input: { scope: WorkspaceScope; productionId: number;
 }
 
 export async function readTextOpenWorldItemRewardCatalogInputContextV1(input: AssembleContextInput): Promise<string> {
-  if (!input.scope || !Number.isSafeInteger(input.productProductionId) || !Number.isSafeInteger(input.productBuildId)) fail('Context读取缺少scope/production/build selector')
+  if (!input.scope || !Number.isSafeInteger(input.productProductionId) || !Number.isSafeInteger(input.productBuildId)) fail(new SfProjectCopyText("/source_c0b49ecc6b1fbd8757c9ccf2",'Context读取缺少scope/production/build selector'))
   const context = await loadContext({ scope: input.scope, productionId: input.productProductionId!, buildId: input.productBuildId! })
   const text = canonicalProductProductionJsonV2(context)
   return text
@@ -368,10 +369,10 @@ export async function readTextOpenWorldItemRewardCatalogInputContextV1(input: As
 
 async function parseContext(value: string): Promise<TextOpenWorldItemRewardCatalogInputContextV1> {
   let context: TextOpenWorldItemRewardCatalogInputContextV1
-  try { context = JSON.parse(value) as TextOpenWorldItemRewardCatalogInputContextV1 } catch { return fail('Context JSON损坏') }
-  if (context.schema !== 'storyforge.text-open-world-item-reward-catalog-input' || context.version !== 1) fail('Context身份无效')
+  try { context = JSON.parse(value) as TextOpenWorldItemRewardCatalogInputContextV1 } catch { return fail(new SfProjectCopyText("/source_a4a7993371d492fa2bcb3cbe",'Context JSON损坏')) }
+  if (context.schema !== 'storyforge.text-open-world-item-reward-catalog-input' || context.version !== 1) fail(new SfProjectCopyText("/source_7ae0abd42dc46a8c697bbe5d",'Context身份无效'))
   const { contextSelectionHash, ...body } = context; await validateUpstream(body)
-  if (!isSha256Hash(contextSelectionHash) || await hashProductProductionValueV2(body) !== contextSelectionHash) fail('Context选择Hash不匹配')
+  if (!isSha256Hash(contextSelectionHash) || await hashProductProductionValueV2(body) !== contextSelectionHash) fail(new SfProjectCopyText("/source_efc339741d1d8f6fbff06ee7",'Context选择Hash不匹配'))
   return context
 }
 
@@ -386,10 +387,10 @@ export async function projectTextOpenWorldItemRewardRepairCandidatesV1(input: {
   expectedContextSelectionHash?: string
 }) {
   if (!ITEM_REWARD_REPAIR_SECTIONS_V1.includes(input.section)
-    || !Number.isSafeInteger(input.page) || input.page < 0) fail('修订候选分类或页码无效')
+    || !Number.isSafeInteger(input.page) || input.page < 0) fail(new SfProjectCopyText("/source_edc358e0ddc9f0ff26a8a614",'修订候选分类或页码无效'))
   const context = await parseContext(input.contextText)
   if (input.expectedContextSelectionHash !== undefined
-    && input.expectedContextSelectionHash !== context.contextSelectionHash) fail('修订候选上下文已变化，请重新读取')
+    && input.expectedContextSelectionHash !== context.contextSelectionHash) fail(new SfProjectCopyText("/source_d7ddc9fddfc8d98bbfb42eab",'修订候选上下文已变化，请重新读取'))
   const choices = context.itemSourceContract ? unpackTextOpenWorldItemSourceChoicesV1(context.itemSourceChoices) : []
   const rewards = unpackTextOpenWorldRewardDemandsV1(context.rewardDemands)
   const sections: Record<ItemRewardRepairSectionV1, unknown[]> = {
@@ -413,7 +414,7 @@ export async function projectTextOpenWorldItemRewardRepairCandidatesV1(input: {
     requirements: context.contentRequirementManifest.requirements,
   }
   const rows = sections[input.section], pageSize = 5
-  if (input.page >= Math.max(1, Math.ceil(rows.length / pageSize))) fail('修订候选页码超出范围')
+  if (input.page >= Math.max(1, Math.ceil(rows.length / pageSize))) fail(new SfProjectCopyText("/source_9e0edc2185d681d4fc80e740",'修订候选页码超出范围'))
   return { contextSelectionHash: context.contextSelectionHash, section: input.section,
     page: input.page, pageSize, total: rows.length, rows: rows.slice(input.page * pageSize, (input.page + 1) * pageSize) }
 }
@@ -424,36 +425,36 @@ function parseDraft(value: unknown, context: TextOpenWorldItemRewardCatalogInput
   const rewardDemands = unpackTextOpenWorldRewardDemandsV1(context.rewardDemands)
   const disposition = context.itemDispositionContract === ITEM_DISPOSITION_CONTRACT_V1
   const root = record(value, 'draft')
-  if (root.schema !== 'storyforge.text-open-world-item-reward-catalog-draft' || root.version !== (disposition ? 3 : explicitSources ? 2 : 1)) fail('draft schema/version无效')
+  if (root.schema !== 'storyforge.text-open-world-item-reward-catalog-draft' || root.version !== (disposition ? 3 : explicitSources ? 2 : 1)) fail(new SfProjectCopyText("/source_2e1053776524519cfa76c83f",'draft schema/version无效'))
   const authorBound = Object.prototype.hasOwnProperty.call(root, 'authorContextSelectionHash')
-  if (authorBound && root.authorContextSelectionHash !== context.contextSelectionHash) fail('作者修订上下文已变化，请重新读取候选')
+  if (authorBound && root.authorContextSelectionHash !== context.contextSelectionHash) fail(new SfProjectCopyText("/source_bc0434e1ed29425dd73f943b",'作者修订上下文已变化，请重新读取候选'))
   exactKeys(root, ['schema', 'version', 'items', 'rewards', ...(disposition ? ['deliveryOnlyItemDemandNumbers'] : []),
     ...(authorBound ? ['authorContextSelectionHash'] : [])], 'draft')
   const deliveryOnlyItemDemandNumbers = disposition
     ? integerArray(root.deliveryOnlyItemDemandNumbers, 'deliveryOnlyItemDemandNumbers', context.itemDemands.length, context.itemDemands.length) : undefined
   if (deliveryOnlyItemDemandNumbers?.some((number, index) => (index > 0 && number <= deliveryOnlyItemDemandNumbers[index - 1]!)
-    || !context.ordinaryDeliveryCandidates!.some(candidate => candidate[0] === number))) fail('普通交付物选择必须按序且属于冻结候选')
-  if (!Array.isArray(root.items) || root.items.length !== context.itemDemands.length) fail(`items必须与${context.itemDemands.length}项需求一一对应`)
+    || !context.ordinaryDeliveryCandidates!.some(candidate => candidate[0] === number))) fail(new SfProjectCopyText("/source_031441b15b70db3f41ec4354",'普通交付物选择必须按序且属于冻结候选'))
+  if (!Array.isArray(root.items) || root.items.length !== context.itemDemands.length) fail(((sfDetailP019)=>new SfProjectCopyText("/source_724175de6cd26b497ebdba14",`items必须与${sfDetailP019}项需求一一对应`,{p0:sfDetailP019}))(sfCopyParameter(context.itemDemands.length)))
   const items = root.items.map((item, index) => {
     const row = record(item, `items[${index}]`); exactKeys(row, ['demandNumber', 'title', 'description', 'tags', 'equipmentSlotKey',
       ...(explicitSources ? ['sourceChoiceNumbers'] : [])], `items[${index}]`)
     const demandNumber = integer(row.demandNumber, `items[${index}].demandNumber`, 1, context.itemDemands.length)
     const demand = context.itemDemands[demandNumber - 1]!
     const equipmentSlotKey = nullableEnum(row.equipmentSlotKey, EQUIPMENT_SLOTS, `items[${index}].equipmentSlotKey`)
-    if ((demand.plannedKind === 'equipment') !== (equipmentSlotKey !== null)) fail(`装备需求与equipmentSlotKey不一致:${demand.sourceDemandKey}`)
-    if (demand.fixedEquipmentSlotKey !== null && equipmentSlotKey !== demand.fixedEquipmentSlotKey) fail(`初始装备位不可改写:${demand.sourceDemandKey}`)
+    if ((demand.plannedKind === 'equipment') !== (equipmentSlotKey !== null)) fail(((sfDetailP020)=>new SfProjectCopyText("/source_33e5bff17959c7e7dff8a926",`装备需求与equipmentSlotKey不一致:${sfDetailP020}`,{p0:sfDetailP020}))(sfCopyParameter(demand.sourceDemandKey)))
+    if (demand.fixedEquipmentSlotKey !== null && equipmentSlotKey !== demand.fixedEquipmentSlotKey) fail(((sfDetailP021)=>new SfProjectCopyText("/source_99e478dd27e5cc10822f67a6",`初始装备位不可改写:${sfDetailP021}`,{p0:sfDetailP021}))(sfCopyParameter(demand.sourceDemandKey)))
     const parsed = {
       demandNumber, title: text(row.title, `items[${index}].title`, 200), description: text(row.description, `items[${index}].description`),
       tags: stringArray(row.tags, `items[${index}].tags`, 8), equipmentSlotKey,
       ...(explicitSources ? { sourceChoiceNumbers: integerArray(row.sourceChoiceNumbers, `items[${index}].sourceChoiceNumbers`, 16, sourceChoices.length) } : {}),
     }
-    if (demand.fixedTitle !== null && parsed.title !== demand.fixedTitle) fail(`固定物品标题不可改写:${demand.sourceDemandKey}`)
-    if (demand.fixedDescription !== null && parsed.description !== demand.fixedDescription) fail(`固定物品说明不可改写:${demand.sourceDemandKey}`)
+    if (demand.fixedTitle !== null && parsed.title !== demand.fixedTitle) fail(((sfDetailP022)=>new SfProjectCopyText("/source_131d9165a10fc1de6bc7cd76",`固定物品标题不可改写:${sfDetailP022}`,{p0:sfDetailP022}))(sfCopyParameter(demand.sourceDemandKey)))
+    if (demand.fixedDescription !== null && parsed.description !== demand.fixedDescription) fail(((sfDetailP023)=>new SfProjectCopyText("/source_5630323d20c5612583756b44",`固定物品说明不可改写:${sfDetailP023}`,{p0:sfDetailP023}))(sfCopyParameter(demand.sourceDemandKey)))
     return parsed
   })
-  if (items.some((item, index) => item.demandNumber !== index + 1) || new Set(items.map(item => item.demandNumber)).size !== items.length) fail('items必须按需求顺序精确覆盖')
-  if (new Set(items.map(item => item.title.toLocaleLowerCase('zh-CN'))).size !== items.length) fail('物品标题不得重复')
-  if (!Array.isArray(root.rewards) || root.rewards.length !== rewardDemands.length) fail(`rewards必须与${rewardDemands.length}项需求一一对应`)
+  if (items.some((item, index) => item.demandNumber !== index + 1) || new Set(items.map(item => item.demandNumber)).size !== items.length) fail(new SfProjectCopyText("/source_a75a4269f5a36fc21472ea37",'items必须按需求顺序精确覆盖'))
+  if (new Set(items.map(item => item.title.toLocaleLowerCase('zh-CN'))).size !== items.length) fail(new SfProjectCopyText("/source_6b9ce9937050aa59791e23af",'物品标题不得重复'))
+  if (!Array.isArray(root.rewards) || root.rewards.length !== rewardDemands.length) fail(((sfDetailP024)=>new SfProjectCopyText("/source_d19516613fe91d1cc07e8ede",`rewards必须与${sfDetailP024}项需求一一对应`,{p0:sfDetailP024}))(sfCopyParameter(rewardDemands.length)))
   const rewards = root.rewards.map((item, index) => {
     const row = record(item, `rewards[${index}]`); exactKeys(row, ['demandNumber', 'title', 'description',
       ...(explicitSources ? [] : ['optionalItemDemandNumbers'])], `rewards[${index}]`)
@@ -466,22 +467,22 @@ function parseDraft(value: unknown, context: TextOpenWorldItemRewardCatalogInput
       context.itemDemands.length,
     )
     if (optionalItemDemandNumbers.some(number => context.itemDemands[number - 1]!.demandKind === 'player-initial')) {
-      fail(`奖励不得把主角初始物品再次作为可选掉落:${demand.sourceDemandKey}`)
+      fail(((sfDetailP025)=>new SfProjectCopyText("/source_8b15f6808be576eafed55cb2",`奖励不得把主角初始物品再次作为可选掉落:${sfDetailP025}`,{p0:sfDetailP025}))(sfCopyParameter(demand.sourceDemandKey)))
     }
     if (optionalItemDemandNumbers.some(number => demand.mandatoryItemDemandNumbers.includes(number))) {
-      fail(`奖励可选物品不得重复强制物品:${demand.sourceDemandKey}`)
+      fail(((sfDetailP026)=>new SfProjectCopyText("/source_283d9fd501e589a4e0ec2440",`奖励可选物品不得重复强制物品:${sfDetailP026}`,{p0:sfDetailP026}))(sfCopyParameter(demand.sourceDemandKey)))
     }
     return {
       demandNumber, title: text(row.title, `rewards[${index}].title`, 200), description: text(row.description, `rewards[${index}].description`),
       optionalItemDemandNumbers,
     }
   })
-  if (rewards.some((reward, index) => reward.demandNumber !== index + 1) || new Set(rewards.map(reward => reward.demandNumber)).size !== rewards.length) fail('rewards必须按需求顺序精确覆盖')
-  if (new Set(rewards.map(reward => reward.title.toLocaleLowerCase('zh-CN'))).size !== rewards.length) fail('奖励标题不得重复')
+  if (rewards.some((reward, index) => reward.demandNumber !== index + 1) || new Set(rewards.map(reward => reward.demandNumber)).size !== rewards.length) fail(new SfProjectCopyText("/source_72ab52b09bf5892efa064288",'rewards必须按需求顺序精确覆盖'))
+  if (new Set(rewards.map(reward => reward.title.toLocaleLowerCase('zh-CN'))).size !== rewards.length) fail(new SfProjectCopyText("/source_62909cb050544480258cbb8c",'奖励标题不得重复'))
   for (const number of deliveryOnlyItemDemandNumbers ?? []) {
     const choice = context.ordinaryDeliveryCandidates!.find(candidate => candidate[0] === number)![1]
     if (canonicalProductProductionJsonV2(items[number - 1]!.sourceChoiceNumbers) !== canonicalProductProductionJsonV2([choice])) {
-      fail('普通交付物只能选择其唯一领取来源，不能进入奖励、掉落、商店或配方')
+      fail(new SfProjectCopyText("/source_9fa578ed667b8cabd1e3030c",'普通交付物只能选择其唯一领取来源，不能进入奖励、掉落、商店或配方'))
     }
   }
   return { items, rewards, ...(disposition ? { deliveryOnlyItemDemandNumbers } : {}) }
@@ -575,7 +576,7 @@ async function createArtifact(input: { context: TextOpenWorldItemRewardCatalogIn
   const regionMaterial = (regionKey: string) => items.find(item => {
     const demand = input.context.itemDemands[item.order - 1]!
     return demand.demandKind === 'region-drop-material' && demand.regionKey === regionKey
-  }) ?? fail(`地区缺少掉落材料:${regionKey}`)
+  }) ?? fail(((sfDetailP027)=>new SfProjectCopyText("/source_0a8c7e8a728875a38279ab60",`地区缺少掉落材料:${sfDetailP027}`,{p0:sfDetailP027}))(sfCopyParameter(regionKey)))
   const dropTables = input.context.enemyEncounterCatalog.enemies.map((enemy, index) => {
     const selectedItems = itemSourcePlans ? items.filter(item => itemSourcePlans.find(plan => plan.itemKey === item.key)!.sources
       .some(source => source.kind === 'drop' && source.sourceKey === enemy.key)) : [regionMaterial(enemy.regionKey)]
@@ -663,7 +664,7 @@ async function createArtifact(input: { context: TextOpenWorldItemRewardCatalogIn
     || !same(body.coverage.encounterKeys, body.coverage.rewardedEncounterKeys)
     || !same(body.coverage.enemyKeys, body.coverage.enemyKeysWithDropSource)
     || body.coverage.mainlineExperienceTotal !== targetExperience
-    || items.some(item => !sourcedItemKeys.has(item.key))) fail('物品来源、需求、任务/遭遇奖励、掉落或主线经验预算未闭合')
+    || items.some(item => !sourcedItemKeys.has(item.key))) fail(new SfProjectCopyText("/source_7ec8d5ce9d5bb24badcd409e",'物品来源、需求、任务/遭遇奖励、掉落或主线经验预算未闭合'))
   const result = { ...body, itemRewardCatalogHash: await hashProductProductionValueV2(body) }
   assertTextOpenWorldItemSourceClosureV1({ catalog: result })
   return result
@@ -675,12 +676,12 @@ function draftFromArtifact(artifact: TextOpenWorldItemRewardCatalogV1, context: 
   return {
     schema: 'storyforge.text-open-world-item-reward-catalog-draft', version: context.itemDispositionContract ? 3 : explicitSources ? 2 : 1,
     ...(context.itemDispositionContract ? { deliveryOnlyItemDemandNumbers: (artifact.ordinaryDeliveryPlans ?? []).map(plan =>
-      artifact.items.find(item => item.key === plan.itemKey)?.order ?? fail('普通交付物计划引用未知物品')) } : {}),
+      artifact.items.find(item => item.key === plan.itemKey)?.order ?? fail(new SfProjectCopyText("/source_113a2223b6347dc9877b5456",'普通交付物计划引用未知物品'))) } : {}),
     items: artifact.items.map(item => ({
       demandNumber: item.order, title: item.title, description: item.description, tags: item.tags, equipmentSlotKey: item.equipmentSlotKey,
       ...(explicitSources ? { sourceChoiceNumbers: (artifact.itemSourcePlans?.find(plan => plan.itemKey === item.key)?.sources ?? [])
         .map(source => sourceChoices.find(choice => choice.kind === source.kind && choice.sourceKey === source.sourceKey)
-          ?? fail(`未知物品来源:${source.sourceKey}`))
+          ?? fail(((sfDetailP028)=>new SfProjectCopyText("/source_e9619506bdf84d3ce96ce2de",`未知物品来源:${sfDetailP028}`,{p0:sfDetailP028}))(sfCopyParameter(source.sourceKey))))
         .filter(choice => !choice.requiredItemDemandNumbers.includes(item.order)).map(choice => choice.choiceNumber) } : {}),
     })),
     rewards: artifact.rewardContracts.map(reward => ({
@@ -709,13 +710,13 @@ export async function validateTextOpenWorldItemRewardCatalogV1(input: {
   context: TextOpenWorldItemRewardCatalogInputContextV1
 }): Promise<TextOpenWorldItemRewardCatalogV1> {
   if (input.artifact.schema !== 'storyforge.text-open-world-item-reward-catalog' || input.artifact.version !== 1
-    || !isSha256Hash(input.artifact.itemRewardCatalogHash)) fail('ItemRewardCatalog身份或Hash字段无效')
+    || !isSha256Hash(input.artifact.itemRewardCatalogHash)) fail(new SfProjectCopyText("/source_e6249b3fb0d940a476e78641",'ItemRewardCatalog身份或Hash字段无效'))
   integer(input.artifact.createdAt, 'createdAt', 0, Number.MAX_SAFE_INTEGER)
   const context = await parseContext(canonicalProductProductionJsonV2(input.context))
   const draft = parseDraft(authorEditableDraftFromArtifact(input.artifact, context), context)
   const rebuilt = await createArtifact({ context, draft, createdAt: input.artifact.createdAt })
   if (canonicalProductProductionJsonV2(rebuilt) !== canonicalProductProductionJsonV2(input.artifact)) {
-    fail('物品来源、奖励预算、稳定键、掉落映射或未绑定运行槽被篡改')
+    fail(new SfProjectCopyText("/source_38e237a0b300242e920266ae",'物品来源、奖励预算、稳定键、掉落映射或未绑定运行槽被篡改'))
   }
   return structuredClone(input.artifact)
 }
@@ -797,11 +798,11 @@ export function createTextOpenWorldItemRewardCatalogExecutorV1(options: {
     await assertTextOpenWorldBuildNewWorkV1({ scope: execution.scope, productionId: execution.productionId,
       buildId: execution.buildId, operation: '执行新的文字开放世界制作任务' })
     if (execution.signal.aborted) throw new DOMException('Aborted', 'AbortError')
-    if (execution.task.taskKey !== 'p8.catalog.items-rewards' || execution.task.skillId !== SKILL_ID || execution.task.executionMode !== 'model') fail('executor只接受P8 ItemReward Catalog任务')
-    if (canonicalProductProductionJsonV2(execution.task.outputArtifactKeys) !== canonicalProductProductionJsonV2(['text-open-world.item-reward-catalog'])) fail('ItemReward Catalog输出Artifact集合不精确')
-    if (execution.task.capabilityRequirementKeys.length !== 1) fail('ItemReward Catalog需要唯一文本capability binding')
+    if (execution.task.taskKey !== 'p8.catalog.items-rewards' || execution.task.skillId !== SKILL_ID || execution.task.executionMode !== 'model') fail(new SfProjectCopyText("/source_5ea9ddf055ce0ea1ea37cf02",'executor只接受P8 ItemReward Catalog任务'))
+    if (canonicalProductProductionJsonV2(execution.task.outputArtifactKeys) !== canonicalProductProductionJsonV2(['text-open-world.item-reward-catalog'])) fail(new SfProjectCopyText("/source_50a935453d1cbef18bc1454f",'ItemReward Catalog输出Artifact集合不精确'))
+    if (execution.task.capabilityRequirementKeys.length !== 1) fail(new SfProjectCopyText("/source_9ec45c542c53f3d1559c2ccc",'ItemReward Catalog需要唯一文本capability binding'))
     const requirementKey = execution.task.capabilityRequirementKeys[0]!; const binding = execution.capabilityBindings.find(item => item.requirementKey === requirementKey)
-    if (!binding) fail('ItemReward Catalog缺少文本capability binding')
+    if (!binding) fail(new SfProjectCopyText("/source_7ed80825d35967492ff47aa0",'ItemReward Catalog缺少文本capability binding'))
     const context = await parseContext(execution.contextText); const prompt = systemPrompt(context); const startedAt = performance.now()
     const response = await runModel({
       projectId: execution.scope.projectId, requirementKey, expectedCapabilityHash: binding.bindingHash,
@@ -809,7 +810,7 @@ export function createTextOpenWorldItemRewardCatalogExecutorV1(options: {
       system: prompt, contextText: execution.contextText,
       maximumOutputTokens: Math.max(1, Math.min(32_000, execution.task.budgetReservation.outputTokens)), signal: execution.signal,
     })
-    if (response.bindingReceipt.capabilityHash !== binding.bindingHash) fail('执行时文本capability与Plan binding不一致')
+    if (response.bindingReceipt.capabilityHash !== binding.bindingHash) fail(new SfProjectCopyText("/source_246980318a20a218c0b88ab1",'执行时文本capability与Plan binding不一致'))
     const draft = parseDraft(parseProductionModelJsonObjectV1(response.output, 'text-open-world-item-reward-catalog'), context)
     const artifact = await validateTextOpenWorldItemRewardCatalogV1({
       artifact: await createArtifact({ context, draft, createdAt: integer(now(), 'createdAt', 0, Number.MAX_SAFE_INTEGER) }), context,

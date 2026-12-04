@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {ChatActionChoiceV1} from './action-choice-contract'
 import type {InteractionContextWindow} from './runtime'
@@ -35,19 +36,19 @@ export function chatChoiceContinuationExpressionRuleV1(version: string | undefin
     : CHAT_CHOICE_CONTINUATION_EXPRESSION_RULE_V1
 }
 
-function fail(reason: string): never {throw ((sfErrorP0) => new SfProjectCopyError("/source_8b9764bd32387a4bf4aed8ed", `[chat-choice-continuation] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(reason)}`)}
+function fail(reason: string | SfProjectCopyFragment): never {throw ((sfErrorP0) => new SfProjectCopyError("/source_8b9764bd32387a4bf4aed8ed", `[chat-choice-continuation] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(reason))}
 
 /** Full coverage of the delivered role plans, not a claim that the model's
  * semantic assessment is correct. Never consult coordinator-only plans. */
 export function parseChatPossibilityChecksV1(value: unknown, context: Pick<InteractionContextWindow, 'chatNarrative'>): ChatPossibilityCheckV1[] {
   const plans = context.chatNarrative?.possibilities
-  if (!plans || !Array.isArray(value) || value.length !== plans.length) fail('必须逐项核对本次已交付的自身方向')
+  if (!plans || !Array.isArray(value) || value.length !== plans.length) fail(new SfProjectCopyText("/source_ebf150bf41614f7028a727b9",'必须逐项核对本次已交付的自身方向'))
   return value.map((item: unknown, index) => {
-    if (!item || typeof item !== 'object' || Array.isArray(item)) fail('方向核对必须是对象')
+    if (!item || typeof item !== 'object' || Array.isArray(item)) fail(new SfProjectCopyText("/source_7653b3369b8244b776bb7f33",'方向核对必须是对象'))
     const row = item as Record<string, unknown>
     if (Object.keys(row).sort().join(',') !== 'disposition,index,reason' || row.index !== index
       || !CHAT_POSSIBILITY_DISPOSITIONS_V1.includes(row.disposition as ChatPossibilityCheckV1['disposition'])
-      || typeof row.reason !== 'string' || !row.reason.trim() || row.reason.length > 160) fail('方向核对缺失、重复、越界或理由无效')
+      || typeof row.reason !== 'string' || !row.reason.trim() || row.reason.length > 160) fail(new SfProjectCopyText("/source_e604041b8acad95953ce024c",'方向核对缺失、重复、越界或理由无效'))
     return {index, disposition: row.disposition as ChatPossibilityCheckV1['disposition'], reason: row.reason}
   })
 }
@@ -57,16 +58,16 @@ export function chatChoiceWaitsSilentlyV1(choice: ChatActionChoiceV1 | undefined
 }
 
 export function assertChatChoiceContinuationV1(choice: ChatActionChoiceV1, context: Pick<InteractionContextWindow, 'chatNarrative'> & Partial<Pick<InteractionContextWindow, 'messages'>>, version?: string): void {
-  const checks = choice.possibilityChecks ?? fail('缺少自身方向核对')
+  const checks = choice.possibilityChecks ?? fail(new SfProjectCopyText("/source_9b9db01631b1d7e1f885aa97",'缺少自身方向核对'))
   const selected = choice.directions.find(d => d.id === choice.selectedId)
-  if (checks.some(check => check.disposition === 'available') && (!selected || selected.kind === 'wait')) fail('仍有可推进方向时不能选择空方向或等待')
+  if (checks.some(check => check.disposition === 'available') && (!selected || selected.kind === 'wait')) fail(new SfProjectCopyText("/source_6c4ede2842f664cbcca1ca96",'仍有可推进方向时不能选择空方向或等待'))
   if (selected?.kind !== 'wait') return
   const view = context.chatNarrative
   const acknowledged = supportsChatPlayerAcknowledgementV1(version) && view?.trigger?.kind === 'player-response'
   if ((!acknowledged && view?.trigger?.kind !== 'continue') || view?.trigger?.direction?.scheduling || view?.pendingSituation || view?.pendingEdit
-    || !selected.playerDependency) fail('静默等待缺少可交还控制的轮次或具体玩家依赖')
+    || !selected.playerDependency) fail(new SfProjectCopyText("/source_bdb2695ed868178a82877dda",'静默等待缺少可交还控制的轮次或具体玩家依赖'))
   if (acknowledged) {
-    if (!context.messages) fail('静默承接缺少实际交付的最新玩家原话')
+    if (!context.messages) fail(new SfProjectCopyText("/source_a9ec77f30d85bb86f3c54e10",'静默承接缺少实际交付的最新玩家原话'))
     assertChatPlayerAcknowledgementContextV1({...context, messages: context.messages})
   }
 }
@@ -77,5 +78,5 @@ export function assertChatChoiceExpressionV1(output: string, choice: ChatActionC
   if (!chatChoiceWaitsSilentlyV1(choice, version)) return
   const row = JSON.parse(output.trim().replace(/^```(?:json)?\s*([\s\S]*?)\s*```$/, '$1'))
   if (!row || row.outcome !== 'handoff' || row.action !== null || ![1, ...(supportsChatPlayerAcknowledgementV1(version) ? [4] : [])].includes(row.handoff?.version)
-    || row.handoff.kind !== 'yield-to-player') fail('静默等待必须交还控制，不能生成重复收尾台词或替换为其他结果')
+    || row.handoff.kind !== 'yield-to-player') fail(new SfProjectCopyText("/source_6cd9d828fccac21ed3a000f9",'静默等待必须交还控制，不能生成重复收尾台词或替换为其他结果'))
 }

@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { hashCanonicalValue } from '../agent/run/hash'
 import { parseTtrpgDiceExpressionV2, sampleTtrpgDiceWithSha256V2 } from '../ttrpg/dice'
@@ -39,8 +40,8 @@ export interface OnlineDiceServerCheckpointV1 {
   nextRollIndex: number
 }
 
-function fail(message: string): never {
-  throw ((sfErrorP0) => new SfProjectCopyError("/source_4f4721a084f2d70f20a140a9", `[online-dice] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
+function fail(message: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_4f4721a084f2d70f20a140a9", `[online-dice] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message))
 }
 
 function secureSeed(): string {
@@ -98,10 +99,10 @@ export class VerifiableOnlineDiceV1 {
   }): Promise<VerifiableOnlineDiceV1> {
     const maximumRolls = input.maximumRolls ?? 1_024
     if (!Number.isInteger(maximumRolls) || maximumRolls < 1 || maximumRolls > 100_000) {
-      fail('承诺数量必须为 1～100000')
+      fail(new SfProjectCopyText("/source_32870315a70c1250d6fa1eb7",'承诺数量必须为 1～100000'))
     }
-    if (!/^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/.test(input.roomId)) fail('roomId 无效')
-    if (!/^[0-9a-f]{64}$/.test(input.releaseHash)) fail('releaseHash 无效')
+    if (!/^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/.test(input.roomId)) fail(new SfProjectCopyText("/source_57383c22cc3a8586413227bc",'roomId 无效'))
+    if (!/^[0-9a-f]{64}$/.test(input.releaseHash)) fail(new SfProjectCopyText("/source_8f809e83f5d19df64940edb1",'releaseHash 无效'))
     const seeds = Array.from({ length: maximumRolls }, secureSeed)
     const commitments = await Promise.all(seeds.map((seed, rollIndex) => seedCommitment({
       roomId: input.roomId,
@@ -131,10 +132,10 @@ export class VerifiableOnlineDiceV1 {
       || !Array.isArray(checkpoint.seeds) || checkpoint.seeds.some(seed => !/^[0-9a-f]{64}$/.test(seed))
       || !Number.isInteger(checkpoint.nextRollIndex) || checkpoint.nextRollIndex < 0
       || checkpoint.nextRollIndex > checkpoint.seeds.length) {
-      fail('服务端骰子检查点无效')
+      fail(new SfProjectCopyText("/source_5535ba4c8e7524aef17f9269",'服务端骰子检查点无效'))
     }
     if (!/^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/.test(checkpoint.roomId)
-      || !/^[0-9a-f]{64}$/.test(checkpoint.releaseHash)) fail('服务端骰子检查点身份无效')
+      || !/^[0-9a-f]{64}$/.test(checkpoint.releaseHash)) fail(new SfProjectCopyText("/source_8bbc16d3d30270e1974cb6ab",'服务端骰子检查点身份无效'))
     const commitments = await Promise.all(checkpoint.seeds.map((seed, rollIndex) => seedCommitment({
       roomId: checkpoint.roomId,
       releaseHash: checkpoint.releaseHash,
@@ -162,7 +163,7 @@ export class VerifiableOnlineDiceV1 {
     const parsed = parseExpression(expression)
     const rollIndex = this.nextRollIndex
     const seed = this.seeds[rollIndex]
-    if (!seed) fail('房间预承诺骰子已经用完，必须显式续签新的承诺系列')
+    if (!seed) fail(new SfProjectCopyText("/source_ffa0fdd596a198d7c81ccee3",'房间预承诺骰子已经用完，必须显式续签新的承诺系列'))
     const resolved = await deterministicDice({
       seed,
       roomId: this.commitments.roomId,

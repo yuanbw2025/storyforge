@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { captureTextOpenWorldTaskExecutionInputV1, assertTextOpenWorldBuildNewWorkV1 } from './source-admission'
 import type { ChatResult } from '../ai/client'
@@ -95,57 +96,57 @@ interface PlayerBuildSemanticDraftV1 {
   recoveryConsumable: { title: string; description: string }
 }
 
-function fail(message: string): never {
-  throw ((sfErrorP0) => new SfProjectCopyError("/source_2ff76b244666380b9cde59f7", `[text-open-world-player-build] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
+function fail(message: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_2ff76b244666380b9cde59f7", `[text-open-world-player-build] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message))
 }
 
-function record(value: unknown, label: string): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(`${label}必须是对象`)
+function record(value: unknown, label: string | SfProjectCopyFragment): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(((sfDetailP0)=>new SfProjectCopyText("/source_b640652947398f01155599e8",`${sfDetailP0}必须是对象`,{p0:sfDetailP0}))(sfCopyParameter(label)))
   return value as Record<string, unknown>
 }
 
-function exactKeys(value: Record<string, unknown>, keys: readonly string[], label: string): void {
+function exactKeys(value: Record<string, unknown>, keys: readonly string[], label: string | SfProjectCopyFragment): void {
   const expected = [...keys].sort()
   const actual = Object.keys(value).sort()
   if (expected.length !== actual.length || expected.some((key, index) => key !== actual[index])) {
-    fail(`${label}字段不精确:${actual.join(',')}`)
+    fail(((sfDetailP02,sfDetailP1)=>new SfProjectCopyText("/source_6fd80426339873303a06df72",`${sfDetailP02}字段不精确:${sfDetailP1}`,{p0:sfDetailP02,p1:sfDetailP1}))(sfCopyParameter(label),sfCopyParameter(actual.join(','))))
   }
 }
 
-function requiredText(value: unknown, label: string, maximum = 2_000): string {
-  if (typeof value !== 'string') fail(`${label}必须是字符串`)
+function requiredText(value: unknown, label: string | SfProjectCopyFragment, maximum = 2_000): string {
+  if (typeof value !== 'string') fail(((sfDetailP03)=>new SfProjectCopyText("/source_b4ca52f044d53279bba2a7f2",`${sfDetailP03}必须是字符串`,{p0:sfDetailP03}))(sfCopyParameter(label)))
   const normalized = value.trim().normalize('NFC')
-  if (!normalized || normalized.length > maximum) fail(`${label}为空或过长`)
+  if (!normalized || normalized.length > maximum) fail(((sfDetailP04)=>new SfProjectCopyText("/source_403a0f05f6331beee3ce5a19",`${sfDetailP04}为空或过长`,{p0:sfDetailP04}))(sfCopyParameter(label)))
   return normalized
 }
 
-function optionalText(value: unknown, label: string, maximum = 2_000): string {
-  if (typeof value !== 'string') fail(`${label}必须是字符串`)
+function optionalText(value: unknown, label: string | SfProjectCopyFragment, maximum = 2_000): string {
+  if (typeof value !== 'string') fail(((sfDetailP05)=>new SfProjectCopyText("/source_b4ca52f044d53279bba2a7f2",`${sfDetailP05}必须是字符串`,{p0:sfDetailP05}))(sfCopyParameter(label)))
   const normalized = value.trim().normalize('NFC')
-  if (normalized.length > maximum) fail(`${label}过长`)
+  if (normalized.length > maximum) fail(((sfDetailP06)=>new SfProjectCopyText("/source_33ecb2cfb86437ae48244ea6",`${sfDetailP06}过长`,{p0:sfDetailP06}))(sfCopyParameter(label)))
   return normalized
 }
 
-function enumValue<T extends string>(value: unknown, allowed: readonly T[], label: string): T {
-  if (typeof value !== 'string' || !allowed.includes(value as T)) fail(`${label}不在允许闭集`)
+function enumValue<T extends string>(value: unknown, allowed: readonly T[], label: string | SfProjectCopyFragment): T {
+  if (typeof value !== 'string' || !allowed.includes(value as T)) fail(((sfDetailP07)=>new SfProjectCopyText("/source_dccb469b768192b0eb854f95",`${sfDetailP07}不在允许闭集`,{p0:sfDetailP07}))(sfCopyParameter(label)))
   return value as T
 }
 
-function timestamp(value: unknown, label: string): number {
-  if (!Number.isSafeInteger(value) || Number(value) < 0) fail(`${label}不是合法时间`)
+function timestamp(value: unknown, label: string | SfProjectCopyFragment): number {
+  if (!Number.isSafeInteger(value) || Number(value) < 0) fail(((sfDetailP08)=>new SfProjectCopyText("/source_eab3d7095fc87388fc70a3d6",`${sfDetailP08}不是合法时间`,{p0:sfDetailP08}))(sfCopyParameter(label)))
   return Number(value)
 }
 
 function parseArtifact<T>(row: ProductBuildArtifactRecordV1, key: string): T {
-  if (row.artifactKey !== key || row.kind !== key) fail(`Artifact身份错误:${key}`)
+  if (row.artifactKey !== key || row.kind !== key) fail(((sfDetailP09)=>new SfProjectCopyText("/source_5e8ef2e4a10523dc4e014d32",`Artifact身份错误:${sfDetailP09}`,{p0:sfDetailP09}))(sfCopyParameter(key)))
   try { return JSON.parse(row.payloadJson) as T }
-  catch { return fail(`Artifact JSON损坏:${key}`) }
+  catch { return fail(((sfDetailP010)=>new SfProjectCopyText("/source_e00cbb72251a1e215b2ff871",`Artifact JSON损坏:${sfDetailP010}`,{p0:sfDetailP010}))(sfCopyParameter(key))) }
 }
 
 function uniqueAcceptedArtifact(rows: ProductBuildArtifactRecordV1[], key: string): ProductBuildArtifactRecordV1 {
   const matched = rows.filter(row => row.artifactKey === key
     && (row.status === 'accepted' || row.status === 'carried-forward'))
-  if (matched.length !== 1) fail(`需要唯一已验收Artifact:${key}`)
+  if (matched.length !== 1) fail(((sfDetailP011)=>new SfProjectCopyText("/source_be48d5009907a9769ab3c7c9",`需要唯一已验收Artifact:${sfDetailP011}`,{p0:sfDetailP011}))(sfCopyParameter(key)))
   return matched[0]!
 }
 
@@ -161,11 +162,11 @@ async function loadPlayerBuildInput(input: {
   ])
   if (!production || production.productType !== 'text-open-world'
     || !await assertRecordInScope(input.scope, 'productProductions', production, { owner: 'work' })) {
-    fail('Production不存在、跨Work或不是文字开放世界')
+    fail(new SfProjectCopyText("/source_ea955ea0db95736e66540224",'Production不存在、跨Work或不是文字开放世界'))
   }
   if (!build || build.productionId !== production.id
     || !await assertRecordInScope(input.scope, 'productBuilds', build, { owner: 'work' })) {
-    fail('Build不属于当前Production/Work')
+    fail(new SfProjectCopyText("/source_403d7d07be76a6a31efc5de6",'Build不属于当前Production/Work'))
   }
   const gameBriefRow = uniqueAcceptedArtifact(rows, 'text-open-world.game-brief')
   const experienceRow = uniqueAcceptedArtifact(rows, 'text-open-world.experience-contract')
@@ -187,7 +188,7 @@ async function loadPlayerBuildInput(input: {
     [rulesetRow, gameplayRuleset],
   ] as const) {
     if (await hashProductProductionValueV2(payload) !== row.contentHash) {
-      fail(`PlayerBuild上游Artifact行Hash不匹配:${row.artifactKey}`)
+      fail(((sfDetailP012)=>new SfProjectCopyText("/source_00647b866bce4a18efc11e5d",`PlayerBuild上游Artifact行Hash不匹配:${sfDetailP012}`,{p0:sfDetailP012}))(sfCopyParameter(row.artifactKey)))
     }
   }
   await validateTextOpenWorldExperienceArtifactsV1({ artifacts: experience })
@@ -196,7 +197,7 @@ async function loadPlayerBuildInput(input: {
     || gameplayRuleset.productInstanceKey !== production.productionKey
     || gameplayRuleset.gameBriefHash !== experience.gameBrief.gameBriefHash
     || gameplayRuleset.experienceContractHash !== experience.experienceContract.experienceContractHash) {
-    fail('PlayerBuild上游不属于同一Production或冻结链')
+    fail(new SfProjectCopyText("/source_7df6a430e0d670a572f01eff",'PlayerBuild上游不属于同一Production或冻结链'))
   }
   const body: Omit<TextOpenWorldPlayerBuildInputContextV1, 'contextSelectionHash'> = {
     schema: 'storyforge.text-open-world-player-build-input',
@@ -216,7 +217,7 @@ export async function readTextOpenWorldPlayerBuildInputContextV1(
   input: AssembleContextInput,
 ): Promise<string> {
   if (!input.scope || !Number.isSafeInteger(input.productProductionId)
-    || !Number.isSafeInteger(input.productBuildId)) fail('Context读取缺少scope/production/build selector')
+    || !Number.isSafeInteger(input.productBuildId)) fail(new SfProjectCopyText("/source_c0b49ecc6b1fbd8757c9ccf2",'Context读取缺少scope/production/build selector'))
   return canonicalProductProductionJsonV2(await loadPlayerBuildInput({
     scope: input.scope,
     productionId: input.productProductionId!,
@@ -227,14 +228,14 @@ export async function readTextOpenWorldPlayerBuildInputContextV1(
 async function parsePlayerBuildContext(value: string): Promise<TextOpenWorldPlayerBuildInputContextV1> {
   let parsed: unknown
   try { parsed = JSON.parse(value) }
-  catch { return fail('PlayerBuild登记上下文不是完整JSON') }
+  catch { return fail(new SfProjectCopyText("/source_a5169df92e4b0abdacf617d7",'PlayerBuild登记上下文不是完整JSON')) }
   const root = record(parsed, 'context')
   exactKeys(root, [
     'schema', 'version', 'productInstanceKey', 'gameBrief', 'experienceContract',
     'protagonistAsset', 'gameplayRuleset', 'contextSelectionHash',
   ], 'context')
   if (root.schema !== 'storyforge.text-open-world-player-build-input' || root.version !== 1
-    || !isSha256Hash(root.contextSelectionHash)) fail('PlayerBuild登记上下文身份无效')
+    || !isSha256Hash(root.contextSelectionHash)) fail(new SfProjectCopyText("/source_3b0ff40b2d6de44207eb0e29",'PlayerBuild登记上下文身份无效'))
   const gameBrief = root.gameBrief as TextOpenWorldGameBriefV1
   const experienceContract = root.experienceContract as TextOpenWorldExperienceContractV1
   const protagonistAsset = root.protagonistAsset as TextOpenWorldProtagonistAssetV1
@@ -247,7 +248,7 @@ async function parsePlayerBuildContext(value: string): Promise<TextOpenWorldPlay
     || root.productInstanceKey !== gameplayRuleset.productInstanceKey
     || gameplayRuleset.gameBriefHash !== gameBrief.gameBriefHash
     || gameplayRuleset.experienceContractHash !== experienceContract.experienceContractHash) {
-    fail('PlayerBuild上下文上游身份不一致')
+    fail(new SfProjectCopyText("/source_fd1c674951e5b1669f66539b",'PlayerBuild上下文上游身份不一致'))
   }
   const body = {
     schema: root.schema,
@@ -259,17 +260,17 @@ async function parsePlayerBuildContext(value: string): Promise<TextOpenWorldPlay
     gameplayRuleset,
   }
   if (await hashProductProductionValueV2(body) !== root.contextSelectionHash) {
-    fail('PlayerBuild上下文选择Hash不匹配')
+    fail(new SfProjectCopyText("/source_a73c9a8d932c14e7cc8dfa17",'PlayerBuild上下文选择Hash不匹配'))
   }
   return { ...body, contextSelectionHash: root.contextSelectionHash } as TextOpenWorldPlayerBuildInputContextV1
 }
 
-function parseNamedDescription(value: unknown, label: string): { title: string; description: string } {
+function parseNamedDescription(value: unknown, label: string | SfProjectCopyFragment): { title: string; description: string } {
   const item = record(value, label)
   exactKeys(item, ['title', 'description'], label)
   return {
-    title: requiredText(item.title, `${label}.title`, 200),
-    description: requiredText(item.description, `${label}.description`, 1_000),
+    title: requiredText(item.title, sfCopyPath(["",".title"],[sfCopyParameter(label)]), 200),
+    description: requiredText(item.description, sfCopyPath(["",".description"],[sfCopyParameter(label)]), 1_000),
   }
 }
 
@@ -281,7 +282,7 @@ function parseDraft(value: unknown): PlayerBuildSemanticDraftV1 {
     'starterWeapon', 'recoveryConsumable',
   ], 'draft')
   if (root.schema !== 'storyforge.text-open-world-player-build-draft' || root.version !== 1) {
-    fail('draft schema/version无效')
+    fail(new SfProjectCopyText("/source_2e1053776524519cfa76c83f",'draft schema/version无效'))
   }
   const identity = record(root.identity, 'draft.identity')
   exactKeys(identity, [
@@ -290,7 +291,7 @@ function parseDraft(value: unknown): PlayerBuildSemanticDraftV1 {
   ], 'draft.identity')
   const primaryAttribute = enumValue(root.primaryAttribute, ATTRIBUTE_KEYS, 'draft.primaryAttribute')
   const secondaryAttribute = enumValue(root.secondaryAttribute, ATTRIBUTE_KEYS, 'draft.secondaryAttribute')
-  if (primaryAttribute === secondaryAttribute) fail('主副属性不能相同')
+  if (primaryAttribute === secondaryAttribute) fail(new SfProjectCopyText("/source_240bcc9ff6d8656bc555e8c5",'主副属性不能相同'))
   const signature = record(root.signatureSkill, 'draft.signatureSkill')
   exactKeys(signature, ['title', 'description', 'combatPurpose'], 'draft.signatureSkill')
   return {
@@ -494,7 +495,7 @@ export async function validateTextOpenWorldPlayerBuildV1(input: {
     || artifact.productType !== 'text-open-world' || !isSha256Hash(artifact.gameBriefHash)
     || !isSha256Hash(artifact.experienceContractHash) || !isSha256Hash(artifact.protagonistAssetHash)
     || !isSha256Hash(artifact.gameplayRulesetHash) || !isSha256Hash(artifact.basisHash)
-    || !isSha256Hash(artifact.playerBuildHash)) fail('PlayerBuild身份或Hash字段无效')
+    || !isSha256Hash(artifact.playerBuildHash)) fail(new SfProjectCopyText("/source_fc660fdfd83039b59554763f",'PlayerBuild身份或Hash字段无效'))
   timestamp(artifact.createdAt, 'createdAt')
   const context = await parsePlayerBuildContext(canonicalProductProductionJsonV2(input.context))
   const rebuilt = await createPlayerBuild({
@@ -503,12 +504,12 @@ export async function validateTextOpenWorldPlayerBuildV1(input: {
     createdAt: artifact.createdAt,
   })
   if (canonicalProductProductionJsonV2(rebuilt) !== canonicalProductProductionJsonV2(artifact)) {
-    fail('PlayerBuild固定预算、身份、目录预留或上游绑定被篡改')
+    fail(new SfProjectCopyText("/source_f17d4fe5534faf0f8dbf420d",'PlayerBuild固定预算、身份、目录预留或上游绑定被篡改'))
   }
   const values = Object.values(artifact.buildCandidate.attributes)
   if (values.reduce((sum, value) => sum + value, 0) !== 12
     || Math.min(...values) !== 3 || Math.max(...values) !== 5) {
-    fail('PlayerBuild初始属性预算无效')
+    fail(new SfProjectCopyText("/source_0d4524813bb3d8756f2ba104",'PlayerBuild初始属性预算无效'))
   }
   return structuredClone(artifact)
 }
@@ -598,15 +599,15 @@ export function createTextOpenWorldPlayerBuildExecutorV1(options: {
     if (execution.signal.aborted) throw new DOMException('Aborted', 'AbortError')
     if (execution.task.taskKey !== 'p4.player-build'
       || execution.task.skillId !== SKILL_ID
-      || execution.task.executionMode !== 'model') fail('executor只接受P4 PlayerBuild任务')
+      || execution.task.executionMode !== 'model') fail(new SfProjectCopyText("/source_1e3db8407e1bd8d1d48ec29b",'executor只接受P4 PlayerBuild任务'))
     if (execution.task.outputArtifactKeys.length !== 1
       || execution.task.outputArtifactKeys[0] !== 'text-open-world.player-build') {
-      fail('P4 PlayerBuild输出Artifact集合不精确')
+      fail(new SfProjectCopyText("/source_f6f61bed0105422fa83e7f37",'P4 PlayerBuild输出Artifact集合不精确'))
     }
-    if (execution.task.capabilityRequirementKeys.length !== 1) fail('PlayerBuild需要唯一文本capability binding')
+    if (execution.task.capabilityRequirementKeys.length !== 1) fail(new SfProjectCopyText("/source_994cf9879c053a77eba05704",'PlayerBuild需要唯一文本capability binding'))
     const requirementKey = execution.task.capabilityRequirementKeys[0]!
     const binding = execution.capabilityBindings.find(item => item.requirementKey === requirementKey)
-    if (!binding) fail('PlayerBuild缺少文本capability binding')
+    if (!binding) fail(new SfProjectCopyText("/source_535d61aab3f927300608171c",'PlayerBuild缺少文本capability binding'))
     const context = await parsePlayerBuildContext(execution.contextText)
     const prompt = systemPrompt(context)
     const startedAt = performance.now()
@@ -621,7 +622,7 @@ export function createTextOpenWorldPlayerBuildExecutorV1(options: {
       signal: execution.signal,
     })
     if (response.bindingReceipt.capabilityHash !== binding.bindingHash) {
-      fail('执行时文本capability与Plan binding不一致')
+      fail(new SfProjectCopyText("/source_246980318a20a218c0b88ab1",'执行时文本capability与Plan binding不一致'))
     }
     const draft = parseDraft(parseProductionModelJsonObjectV1(response.output, 'text-open-world-player-build'))
     const artifact = await validateTextOpenWorldPlayerBuildV1({

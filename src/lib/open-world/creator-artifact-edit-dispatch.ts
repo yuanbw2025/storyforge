@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {
   TEXT_OPEN_WORLD_AUTHOR_REPAIR_TASK_SKILL_IDS_V1,
@@ -247,12 +248,12 @@ const ENTITY_COLLECTIONS: Readonly<Partial<Record<
   'text-open-world.scene-scripts': [{ path: ['scenes'], kind: 'scene' }],
 }
 
-function fail(message: string): never {
-  throw ((sfErrorP0) => new SfProjectCopyError("/source_fb692e0a90e8de39ea377cd4", `[creator-artifact-edit-dispatch] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
+function fail(message: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_fb692e0a90e8de39ea377cd4", `[creator-artifact-edit-dispatch] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message))
 }
 
-function record(value: unknown, label: string): Record<string, unknown> {
-  if (value == null || typeof value !== 'object' || Array.isArray(value)) fail(`${label} 必须是对象`)
+function record(value: unknown, label: string | SfProjectCopyFragment): Record<string, unknown> {
+  if (value == null || typeof value !== 'object' || Array.isArray(value)) fail(((sfDetailP0)=>new SfProjectCopyText("/source_7cf1621755353d73468f17f0",`${sfDetailP0} 必须是对象`,{p0:sfDetailP0}))(sfCopyParameter(label)))
   return value as Record<string, unknown>
 }
 
@@ -293,7 +294,7 @@ function artifactPayload(
   artifactKey: TextOpenWorldCreatorEditableArtifactKindV1,
 ): Record<string, unknown> {
   const artifact = artifacts.find(candidate => candidate.artifactKey === artifactKey)
-    ?? fail(`缺少 sibling Artifact:${artifactKey}`)
+    ?? fail(((sfDetailP02)=>new SfProjectCopyText("/source_122cf4e2a6d1274facd071cd",`缺少 sibling Artifact:${sfDetailP02}`,{p0:sfDetailP02}))(sfCopyParameter(artifactKey)))
   return record(artifact.payload, artifactKey)
 }
 
@@ -302,17 +303,17 @@ function isRepairTaskKey(value: string): value is TextOpenWorldAuthorRepairTaskK
 }
 
 function resolveTask(taskKey: string): ResolvedTaskV1 {
-  if (!isRepairTaskKey(taskKey)) fail(`任务不支持作者编辑:${taskKey}`)
+  if (!isRepairTaskKey(taskKey)) fail(((sfDetailP03)=>new SfProjectCopyText("/source_deb0fd7c0070227cd29eb0ff",`任务不支持作者编辑:${sfDetailP03}`,{p0:sfDetailP03}))(sfCopyParameter(taskKey)))
   const task = TEXT_OPEN_WORLD_PRODUCTION_TASK_CONTRACTS_V1.find(candidate => candidate.taskKey === taskKey)
-    ?? fail(`生产合同缺少任务:${taskKey}`)
+    ?? fail(((sfDetailP04)=>new SfProjectCopyText("/source_359a90cc028573cfef12c98f",`生产合同缺少任务:${sfDetailP04}`,{p0:sfDetailP04}))(sfCopyParameter(taskKey)))
   const skillId = TEXT_OPEN_WORLD_AUTHOR_REPAIR_TASK_SKILL_IDS_V1[taskKey]
   if (task.executionMode !== 'model' || task.skillId !== skillId || task.failurePolicy !== 'pause') {
-    fail(`任务与作者修复 Skill 合同不一致:${taskKey}`)
+    fail(((sfDetailP05)=>new SfProjectCopyText("/source_9223f60ce20c7ee74b3c03e3",`任务与作者修复 Skill 合同不一致:${sfDetailP05}`,{p0:sfDetailP05}))(sfCopyParameter(taskKey)))
   }
   if (task.outputArtifactKeys.length < 1
     || task.outputArtifactKeys.length > TEXT_OPEN_WORLD_CREATOR_ARTIFACT_EDIT_LIMITS_V1.maximumSiblingArtifacts
     || task.outputArtifactKeys.some(key => !EDITABLE_ARTIFACT_KINDS.has(key))) {
-    fail(`任务输出不属于 Creator 可编辑闭集:${taskKey}`)
+    fail(((sfDetailP06)=>new SfProjectCopyText("/source_72a79c0ef4e0e99637105eb4",`任务输出不属于 Creator 可编辑闭集:${sfDetailP06}`,{p0:sfDetailP06}))(sfCopyParameter(taskKey)))
   }
   return {
     taskKey,
@@ -327,15 +328,15 @@ function exactSiblingGroup(
   artifacts: readonly TextOpenWorldCreatorAuthorEditableArtifactInputV1[],
 ): TextOpenWorldCreatorAuthorEditableArtifactV1[] {
   if (artifacts.length !== task.outputArtifactKeys.length) {
-    fail(`${task.taskKey} 必须完整提供 owner sibling group`)
+    fail(((sfDetailP07)=>new SfProjectCopyText("/source_7b0562193a89e18740b27486",`${sfDetailP07} 必须完整提供 owner sibling group`,{p0:sfDetailP07}))(sfCopyParameter(task.taskKey)))
   }
   const seen = new Set<string>()
   for (let index = 0; index < artifacts.length; index += 1) {
     const artifact = artifacts[index]
-    if (seen.has(artifact.artifactKey)) fail(`sibling Artifact 重复:${artifact.artifactKey}`)
+    if (seen.has(artifact.artifactKey)) fail(((sfDetailP08)=>new SfProjectCopyText("/source_8e540982c4134bdfb0c7aada",`sibling Artifact 重复:${sfDetailP08}`,{p0:sfDetailP08}))(sfCopyParameter(artifact.artifactKey)))
     seen.add(artifact.artifactKey)
     if (artifact.artifactKey !== task.outputArtifactKeys[index]) {
-      fail(`${task.taskKey} sibling Artifact 必须按生产 Plan 顺序提供`)
+      fail(((sfDetailP09)=>new SfProjectCopyText("/source_6dfabb9da8218c2afc9eb1e1",`${sfDetailP09} sibling Artifact 必须按生产 Plan 顺序提供`,{p0:sfDetailP09}))(sfCopyParameter(task.taskKey)))
     }
     record(artifact.payload, artifact.artifactKey)
   }
@@ -365,13 +366,13 @@ function collectIdentitySequence(
       const rows = valuesAt(artifact.payload, spec.path)
       for (const row of rows) {
         const key = spec.staticKey ?? keyOf(row) ?? fail(
-          `${artifact.artifactKey} 实体集合 ${spec.path.join('.') || 'root'} 缺少稳定 key`,
+          ((sfDetailP010,sfDetailP1)=>new SfProjectCopyText("/source_f3748a6b088a8e8c303b2a97",`${sfDetailP010} 实体集合 ${sfDetailP1} 缺少稳定 key`,{p0:sfDetailP010,p1:sfDetailP1}))(sfCopyParameter(artifact.artifactKey),sfCopyParameter(spec.path.join('.') || 'root')),
         )
         result.push(`${spec.kind}:${key}`)
       }
     }
   }
-  if (new Set(result).size !== result.length) fail('owner sibling group 内存在重复实体身份')
+  if (new Set(result).size !== result.length) fail(new SfProjectCopyText("/source_a50e1f39acd277c6162eea07",'owner sibling group 内存在重复实体身份'))
   return result
 }
 
@@ -578,14 +579,14 @@ interface NpcSourceDemandsV1 {
 }
 
 function npcSourceDemands(contextText: string): NpcSourceDemandsV1 {
-  const context = record(JSON.parse(contextText), 'NPC Context')
+  const context = record(JSON.parse(contextText), new SfProjectCopyText("/source_f187ce6da6e432caeb1cfc86",'NPC Context'))
   const sources = (field: string) => {
     const result = new Map<number, string>()
     for (const value of array(context[field])) {
       const demand = record(value, field)
       if (typeof demand.demandNumber !== 'number' || !Number.isSafeInteger(demand.demandNumber)
         || demand.demandNumber < 1 || typeof demand.sourceDemandKey !== 'string' || !demand.sourceDemandKey
-        || result.has(demand.demandNumber)) fail(`NPC ${field} 缺少唯一需求来源`)
+        || result.has(demand.demandNumber)) fail(((sfDetailP011)=>new SfProjectCopyText("/source_f770bbedd0839bbe8e04966a",`NPC ${sfDetailP011} 缺少唯一需求来源`,{p0:sfDetailP011}))(sfCopyParameter(field)))
       result.set(demand.demandNumber, demand.sourceDemandKey)
     }
     return result
@@ -606,12 +607,12 @@ function resolveNpcEntity(input: {
   // Artifact arrays contain only canonical entities, so their offsets differ.
   const demandNumber = objectAt(draft, collection, Number(segments[1]))?.demandNumber
   const sourceKey = typeof demandNumber === 'number' ? sources[collection].get(demandNumber) : undefined
-  if (!sourceKey) fail('NPC 编辑字段缺少冻结需求来源')
+  if (!sourceKey) fail(new SfProjectCopyText("/source_703381064557f2dd75827e65",'NPC 编辑字段缺少冻结需求来源'))
   const matches = array(artifact[collection]).filter(candidate => (
     objectAt(candidate)?.demandKind !== 'service-replacement'
     && array(objectAt(candidate)?.sourceRefs).includes(sourceKey)
   ))
-  if (matches.length !== 1) fail(`NPC 需求缺少唯一实体映射:${sourceKey}`)
+  if (matches.length !== 1) fail(((sfDetailP012)=>new SfProjectCopyText("/source_a9e945288bb125f8bfa674f3",`NPC 需求缺少唯一实体映射:${sfDetailP012}`,{p0:sfDetailP012}))(sfCopyParameter(sourceKey)))
   const entity = matches[0]
   if (collection === 'factions') return identity('faction', entity)
   if (segments[2] !== 'scheduleActivities') return identity('character', entity)
@@ -620,7 +621,7 @@ function resolveNpcEntity(input: {
   const schedules = array(artifact.schedules).filter(candidate => (
     keyOf(candidate) === scheduleKey && objectAt(candidate)?.actorKey === keyOf(entity)
   ))
-  if (schedules.length !== 1) fail(`NPC 需求缺少唯一角色日程:${sourceKey}`)
+  if (schedules.length !== 1) fail(((sfDetailP013)=>new SfProjectCopyText("/source_d121d627662ae2706ec60b02",`NPC 需求缺少唯一角色日程:${sfDetailP013}`,{p0:sfDetailP013}))(sfCopyParameter(sourceKey)))
   return identity('schedule', schedules[0])
 }
 
@@ -703,7 +704,7 @@ function resolveEntityIdentity(input: {
   }
   if (taskKey === 'p8.catalog.npc-runtime') return resolveNpcEntity({
     segments, artifact: artifactPayload(artifacts, artifactKey), draft: input.draft,
-    sources: input.npcSources ?? fail('NPC 编辑缺少冻结需求映射'),
+    sources: input.npcSources ?? fail(new SfProjectCopyText("/source_67988ec27934dc0bfaede4ab",'NPC 编辑缺少冻结需求映射')),
   })
   if (taskKey === 'p8.catalog.map-interactions' && segments[0] === 'interactions') {
     return entityFromFlatCollection({ artifact: artifactPayload(artifacts, artifactKey), collection: 'interactions', index: Number(segments[1]), kind: 'interaction' })
@@ -827,7 +828,7 @@ async function enumerateEditableFields(input: {
     }
   }
   if (candidates.length > TEXT_OPEN_WORLD_CREATOR_ARTIFACT_EDIT_LIMITS_V1.maximumEditableFields) {
-    fail(`目标可编辑字段超过 ${TEXT_OPEN_WORLD_CREATOR_ARTIFACT_EDIT_LIMITS_V1.maximumEditableFields} 安全上限`)
+    fail(((sfDetailP014)=>new SfProjectCopyText("/source_8f179430d20c81efbf642cee",`目标可编辑字段超过 ${sfDetailP014} 安全上限`,{p0:sfDetailP014}))(sfCopyParameter(TEXT_OPEN_WORLD_CREATOR_ARTIFACT_EDIT_LIMITS_V1.maximumEditableFields)))
   }
   const fields = await Promise.all(candidates.map(async candidate => parseTextOpenWorldCreatorEditFieldV1({
     schema: 'storyforge.text-open-world-creator-edit-field',
@@ -912,7 +913,7 @@ async function projectDomainDraft(input: {
       contentBudget: input.artifacts[2].payload as never,
     }, context: input.context,
   })
-  return fail(`没有 project dispatcher:${input.taskKey}`)
+  return fail(((sfDetailP015)=>new SfProjectCopyText("/source_88fdf0aaf6bab582ce953dff",`没有 project dispatcher:${sfDetailP015}`,{p0:sfDetailP015}))(sfCopyParameter(input.taskKey)))
 }
 
 async function rebuildDomainArtifacts(input: {
@@ -993,7 +994,7 @@ async function rebuildDomainArtifacts(input: {
     })
     return [result.systemConfigs, result.mediaRequirements, result.contentBudget]
   }
-  return fail(`没有 rebuild dispatcher:${input.taskKey}`)
+  return fail(((sfDetailP016)=>new SfProjectCopyText("/source_13186e55333a097415a93872",`没有 rebuild dispatcher:${sfDetailP016}`,{p0:sfDetailP016}))(sfCopyParameter(input.taskKey)))
 }
 
 export async function projectTextOpenWorldCreatorAuthorEditableDraftV1(input: {
@@ -1008,11 +1009,11 @@ export async function projectTextOpenWorldCreatorAuthorEditableDraftV1(input: {
   const task = resolveTask(input.taskKey)
   const artifacts = exactSiblingGroup(task, input.artifacts)
   if (!task.outputArtifactKeys.includes(input.target.artifactKey as TextOpenWorldCreatorEditableArtifactKindV1)) {
-    fail(`目标 Artifact 不属于 owner sibling group:${input.target.artifactKey}`)
+    fail(((sfDetailP017)=>new SfProjectCopyText("/source_af5919da219a3441b273abd8",`目标 Artifact 不属于 owner sibling group:${sfDetailP017}`,{p0:sfDetailP017}))(sfCopyParameter(input.target.artifactKey)))
   }
   if (input.target.entityIdentity !== null
     && (typeof input.target.entityIdentity !== 'string' || input.target.entityIdentity.length === 0)) {
-    fail('目标 entityIdentity 无效')
+    fail(new SfProjectCopyText("/source_5b349fc93bd7f78c9489352b",'目标 entityIdentity 无效'))
   }
   const target = {
     artifactKey: input.target.artifactKey as TextOpenWorldCreatorEditableArtifactKindV1,
@@ -1033,7 +1034,7 @@ export async function projectTextOpenWorldCreatorAuthorEditableDraftV1(input: {
 }
 
 function parsePointer(pointer: string): string[] {
-  if (!pointer.startsWith('/')) fail(`JSON Pointer 无效:${pointer}`)
+  if (!pointer.startsWith('/')) fail(((sfDetailP018)=>new SfProjectCopyText("/source_714aa0b3f60cfb0ea3f2fd50",`JSON Pointer 无效:${sfDetailP018}`,{p0:sfDetailP018}))(sfCopyParameter(pointer)))
   return pointer.slice(1).split('/').map(unescapePointerSegment)
 }
 
@@ -1042,12 +1043,12 @@ function readPointer(root: unknown, pointer: string): unknown {
   for (const segment of parsePointer(pointer)) {
     if (Array.isArray(current)) {
       const index = Number(segment)
-      if (!Number.isSafeInteger(index) || index < 0 || index >= current.length) fail(`JSON Pointer 越界:${pointer}`)
+      if (!Number.isSafeInteger(index) || index < 0 || index >= current.length) fail(((sfDetailP019)=>new SfProjectCopyText("/source_e4fe6e2abffc1de2a157a0d7",`JSON Pointer 越界:${sfDetailP019}`,{p0:sfDetailP019}))(sfCopyParameter(pointer)))
       current = current[index]
       continue
     }
     if (current == null || typeof current !== 'object'
-      || !Object.prototype.hasOwnProperty.call(current, segment)) fail(`JSON Pointer 不存在:${pointer}`)
+      || !Object.prototype.hasOwnProperty.call(current, segment)) fail(((sfDetailP020)=>new SfProjectCopyText("/source_e256d2156022020d1a00dc18",`JSON Pointer 不存在:${sfDetailP020}`,{p0:sfDetailP020}))(sfCopyParameter(pointer)))
     current = (current as Record<string, unknown>)[segment]
   }
   return current
@@ -1055,44 +1056,44 @@ function readPointer(root: unknown, pointer: string): unknown {
 
 function replacePointer(root: unknown, pointer: string, value: unknown): void {
   const segments = parsePointer(pointer)
-  const leaf = segments.pop() ?? fail(`JSON Pointer 不能为空:${pointer}`)
+  const leaf = segments.pop() ?? fail(((sfDetailP021)=>new SfProjectCopyText("/source_d88b29a521ab7a9cb78e6a47",`JSON Pointer 不能为空:${sfDetailP021}`,{p0:sfDetailP021}))(sfCopyParameter(pointer)))
   let parent = root
   for (const segment of segments) {
     if (Array.isArray(parent)) {
       const index = Number(segment)
-      if (!Number.isSafeInteger(index) || index < 0 || index >= parent.length) fail(`JSON Pointer 越界:${pointer}`)
+      if (!Number.isSafeInteger(index) || index < 0 || index >= parent.length) fail(((sfDetailP022)=>new SfProjectCopyText("/source_e4fe6e2abffc1de2a157a0d7",`JSON Pointer 越界:${sfDetailP022}`,{p0:sfDetailP022}))(sfCopyParameter(pointer)))
       parent = parent[index]
       continue
     }
     if (parent == null || typeof parent !== 'object'
-      || !Object.prototype.hasOwnProperty.call(parent, segment)) fail(`JSON Pointer 不存在:${pointer}`)
+      || !Object.prototype.hasOwnProperty.call(parent, segment)) fail(((sfDetailP023)=>new SfProjectCopyText("/source_e256d2156022020d1a00dc18",`JSON Pointer 不存在:${sfDetailP023}`,{p0:sfDetailP023}))(sfCopyParameter(pointer)))
     parent = (parent as Record<string, unknown>)[segment]
   }
-  if (parent == null || typeof parent !== 'object') fail(`JSON Pointer 父节点无效:${pointer}`)
-  if (Array.isArray(parent)) fail(`JSON Pointer 不允许直接替换集合成员:${pointer}`)
-  if (!Object.prototype.hasOwnProperty.call(parent, leaf)) fail(`JSON Pointer 不存在:${pointer}`)
+  if (parent == null || typeof parent !== 'object') fail(((sfDetailP024)=>new SfProjectCopyText("/source_fb48b1e601ecb09839e181ff",`JSON Pointer 父节点无效:${sfDetailP024}`,{p0:sfDetailP024}))(sfCopyParameter(pointer)))
+  if (Array.isArray(parent)) fail(((sfDetailP025)=>new SfProjectCopyText("/source_dd6447cc8576ea54d3c45133",`JSON Pointer 不允许直接替换集合成员:${sfDetailP025}`,{p0:sfDetailP025}))(sfCopyParameter(pointer)))
+  if (!Object.prototype.hasOwnProperty.call(parent, leaf)) fail(((sfDetailP026)=>new SfProjectCopyText("/source_e256d2156022020d1a00dc18",`JSON Pointer 不存在:${sfDetailP026}`,{p0:sfDetailP026}))(sfCopyParameter(pointer)))
   ;(parent as Record<string, unknown>)[leaf] = structuredClone(value)
 }
 
 function normalizedEditValue(value: unknown, field: TextOpenWorldCreatorEditFieldV1): unknown {
   let normalized: unknown
   if (field.valueKind === 'string') {
-    if (typeof value !== 'string') fail(`${field.fieldId} 必须是字符串`)
+    if (typeof value !== 'string') fail(((sfDetailP027)=>new SfProjectCopyText("/source_105f4c9e14088064ffa0f788",`${sfDetailP027} 必须是字符串`,{p0:sfDetailP027}))(sfCopyParameter(field.fieldId)))
     normalized = value.normalize('NFC')
   } else if (field.valueKind === 'number') {
-    if (typeof value !== 'number' || !Number.isFinite(value)) fail(`${field.fieldId} 必须是有限数值`)
+    if (typeof value !== 'number' || !Number.isFinite(value)) fail(((sfDetailP028)=>new SfProjectCopyText("/source_ace8d0b11eaacf568f91505d",`${sfDetailP028} 必须是有限数值`,{p0:sfDetailP028}))(sfCopyParameter(field.fieldId)))
     normalized = Object.is(value, -0) ? 0 : value
   } else if (field.valueKind === 'boolean') {
-    if (typeof value !== 'boolean') fail(`${field.fieldId} 必须是 boolean`)
+    if (typeof value !== 'boolean') fail(((sfDetailP029)=>new SfProjectCopyText("/source_ffcc1906c85709f3851d8e6c",`${sfDetailP029} 必须是 boolean`,{p0:sfDetailP029}))(sfCopyParameter(field.fieldId)))
     normalized = value
   } else {
     if (!Array.isArray(value) || value.length > 256 || value.some(entry => typeof entry !== 'string')) {
-      fail(`${field.fieldId} 必须是最多 256 项的字符串数组`)
+      fail(((sfDetailP030)=>new SfProjectCopyText("/source_69973a9b474c0eeb323f1f81",`${sfDetailP030} 必须是最多 256 项的字符串数组`,{p0:sfDetailP030}))(sfCopyParameter(field.fieldId)))
     }
     normalized = value.map(entry => (entry as string).normalize('NFC'))
   }
   const bytes = new TextEncoder().encode(canonicalProductProductionJsonV2(normalized)).byteLength
-  if (bytes > field.maximumUtf8Bytes) fail(`${field.fieldId} 超过字段字节上限`)
+  if (bytes > field.maximumUtf8Bytes) fail(((sfDetailP031)=>new SfProjectCopyText("/source_0b96cf1930cfee114c43c8ac",`${sfDetailP031} 超过字段字节上限`,{p0:sfDetailP031}))(sfCopyParameter(field.fieldId)))
   return normalized
 }
 
@@ -1102,35 +1103,35 @@ export async function applyTextOpenWorldCreatorEditPatchToAuthorEditableDraftV1(
   editableFields: readonly TextOpenWorldCreatorEditFieldV1[]
   patch: TextOpenWorldCreatorEditPatchV1 | unknown
 }): Promise<{ draft: unknown; draftHash: string }> {
-  if (await hashProductProductionValueV2(input.draft) !== input.draftHash) fail('调用方 draftHash 与 full draft 不一致')
+  if (await hashProductProductionValueV2(input.draft) !== input.draftHash) fail(new SfProjectCopyText("/source_c7749093918ea8bfd3af64ac",'调用方 draftHash 与 full draft 不一致'))
   if (input.editableFields.length < 1
     || input.editableFields.length > TEXT_OPEN_WORLD_CREATOR_ARTIFACT_EDIT_LIMITS_V1.maximumEditableFields) {
-    fail('editableFields 必须是非空有界 target allowlist')
+    fail(new SfProjectCopyText("/source_c083bba605768be068ba9473",'editableFields 必须是非空有界 target allowlist'))
   }
   const patch = await parseTextOpenWorldCreatorEditPatchV1(input.patch)
-  if (patch.baseDraftHash !== input.draftHash) fail('patch.baseDraftHash 与当前 full draft 不一致')
+  if (patch.baseDraftHash !== input.draftHash) fail(new SfProjectCopyText("/source_25c3bc5ad53e719e6a5e72af",'patch.baseDraftHash 与当前 full draft 不一致'))
   const fieldById = new Map(input.editableFields.map(field => [field.fieldId, parseTextOpenWorldCreatorEditFieldV1(field)]))
   const parsedFields = [...fieldById.values()]
   const target = parsedFields[0]
   if (fieldById.size !== input.editableFields.length
     || new Set(parsedFields.map(field => field.jsonPointer)).size !== parsedFields.length) {
-    fail('editableFields fieldId/jsonPointer 不允许重复')
+    fail(new SfProjectCopyText("/source_61caffa586d813623dc65c3d",'editableFields fieldId/jsonPointer 不允许重复'))
   }
   if (parsedFields.some(field => field.artifactKey !== target.artifactKey
     || field.entityIdentity !== target.entityIdentity)) {
-    fail('editableFields 必须属于一个精确 target')
+    fail(new SfProjectCopyText("/source_d50cac1df834f277657e00fe",'editableFields 必须属于一个精确 target'))
   }
   const draft = structuredClone(input.draft)
   for (const operation of patch.operations) {
-    const field = fieldById.get(operation.fieldId) ?? fail(`patch field 不在 allowlist:${operation.fieldId}`)
-    if (operation.baseValueHash !== field.baseValueHash) fail(`patch baseValueHash 不一致:${field.fieldId}`)
+    const field = fieldById.get(operation.fieldId) ?? fail(((sfDetailP032)=>new SfProjectCopyText("/source_6af840afcba9ae6ca14e1d22",`patch field 不在 allowlist:${sfDetailP032}`,{p0:sfDetailP032}))(sfCopyParameter(operation.fieldId)))
+    if (operation.baseValueHash !== field.baseValueHash) fail(((sfDetailP033)=>new SfProjectCopyText("/source_10e4dfe9b0c595a718f7d875",`patch baseValueHash 不一致:${sfDetailP033}`,{p0:sfDetailP033}))(sfCopyParameter(field.fieldId)))
     const current = readPointer(draft, field.jsonPointer)
-    if (await hashProductProductionValueV2(current) !== field.baseValueHash) fail(`字段基值已变化:${field.fieldId}`)
+    if (await hashProductProductionValueV2(current) !== field.baseValueHash) fail(((sfDetailP034)=>new SfProjectCopyText("/source_407bf4b04711b22b77283945",`字段基值已变化:${sfDetailP034}`,{p0:sfDetailP034}))(sfCopyParameter(field.fieldId)))
     operation.value = normalizedEditValue(operation.value, field)
     replacePointer(draft, field.jsonPointer, operation.value)
   }
   if (await hashTextOpenWorldCreatorEditPatchV1(patch) !== patch.patchHash) {
-    fail('字段值规范化后 patchHash 不一致')
+    fail(new SfProjectCopyText("/source_828ddc0dbe49333f1c5d2472",'字段值规范化后 patchHash 不一致'))
   }
   return { draft, draftHash: await hashProductProductionValueV2(draft) }
 }
@@ -1145,14 +1146,14 @@ function changedDraftPointers(before: unknown, after: unknown, segments: string[
   }
   if (before != null && after != null && typeof before === 'object' && typeof after === 'object'
     && !Array.isArray(before) && !Array.isArray(after)) {
-    const left = record(before, 'NPC base draft')
-    const right = record(after, 'NPC edited draft')
+    const left = record(before, new SfProjectCopyText("/source_787672fb9121c60bda821229",'NPC base draft'))
+    const right = record(after, new SfProjectCopyText("/source_fcc1d8ab7aa0cf106cbab0fb",'NPC edited draft'))
     if (canonicalProductProductionJsonV2(Object.keys(left).sort())
       === canonicalProductProductionJsonV2(Object.keys(right).sort())) {
       return Object.keys(left).flatMap(key => changedDraftPointers(left[key], right[key], [...segments, key]))
     }
   }
-  return fail('NPC 编辑改变了草稿字段、集合或值类型')
+  return fail(new SfProjectCopyText("/source_d5ba0c7a25dd4625aef0ded5",'NPC 编辑改变了草稿字段、集合或值类型'))
 }
 
 async function assertNpcChangedPointerTargets(input: {
@@ -1167,7 +1168,7 @@ async function assertNpcChangedPointerTargets(input: {
   const changed = changedDraftPointers(before, input.draft)
   if (!changed.length) return
   const target = input.target
-  if (!target || target.artifactKey !== 'text-open-world.npc-runtime-catalog') fail('NPC 修改必须绑定作者选中的精确目标')
+  if (!target || target.artifactKey !== 'text-open-world.npc-runtime-catalog') fail(new SfProjectCopyText("/source_ef4a16098a0d6a3196fb6055",'NPC 修改必须绑定作者选中的精确目标'))
   const fields = await enumerateEditableFields({
     task: input.task, artifacts: input.baseArtifacts, draft: before, context: input.context,
     target: { artifactKey: 'text-open-world.npc-runtime-catalog', entityIdentity: target.entityIdentity },
@@ -1177,10 +1178,10 @@ async function assertNpcChangedPointerTargets(input: {
   const artifact = artifactPayload(input.artifacts, 'text-open-world.npc-runtime-catalog')
   const sources = npcSourceDemands(input.context)
   for (const pointer of changed) {
-    const field = allowed.get(pointer) ?? fail(`NPC 修改字段不属于作者目标:${pointer}`)
+    const field = allowed.get(pointer) ?? fail(((sfDetailP035)=>new SfProjectCopyText("/source_e1bb4f8693cb375a6c66822b",`NPC 修改字段不属于作者目标:${sfDetailP035}`,{p0:sfDetailP035}))(sfCopyParameter(pointer)))
     const identityAfter = resolveNpcEntity({ segments: parsePointer(pointer), artifact, draft: after, sources })
     if (field.entityIdentity !== target.entityIdentity || identityAfter !== target.entityIdentity) {
-      fail(`NPC 修改字段重建后归属发生变化:${pointer}`)
+      fail(((sfDetailP036)=>new SfProjectCopyText("/source_7b39ba642588eccb7ab71619",`NPC 修改字段重建后归属发生变化:${sfDetailP036}`,{p0:sfDetailP036}))(sfCopyParameter(pointer)))
     }
     // The domain text parser trims and normalizes editable text. Compare its
     // round-trip value at this exact demand, rather than only the ID sequence.
@@ -1189,7 +1190,7 @@ async function assertNpcChangedPointerTargets(input: {
       : Array.isArray(requested) ? requested.map(value => typeof value === 'string' ? value.trim().normalize('NFC') : value)
         : requested
     if (canonicalProductProductionJsonV2(readPointer(after, pointer)) !== canonicalProductProductionJsonV2(normalized)) {
-      fail(`NPC 修改未回写到作者目标字段:${pointer}`)
+      fail(((sfDetailP037)=>new SfProjectCopyText("/source_55ab0620b6870b90973dcce0",`NPC 修改未回写到作者目标字段:${sfDetailP037}`,{p0:sfDetailP037}))(sfCopyParameter(pointer)))
     }
   }
 }
@@ -1213,17 +1214,17 @@ export async function rebuildTextOpenWorldCreatorArtifactsFromAuthorEditableDraf
     context,
     draft,
   })
-  if (rebuiltPayloads.length !== task.outputArtifactKeys.length) fail(`${task.taskKey} rebuild 没有返回完整 sibling group`)
+  if (rebuiltPayloads.length !== task.outputArtifactKeys.length) fail(((sfDetailP038)=>new SfProjectCopyText("/source_ca7c7dfcde331bcc99618568",`${sfDetailP038} rebuild 没有返回完整 sibling group`,{p0:sfDetailP038}))(sfCopyParameter(task.taskKey)))
   const artifacts = task.outputArtifactKeys.map((artifactKey, index) => ({
     artifactKey,
     payload: structuredClone(rebuiltPayloads[index]),
   }))
   const after = await structuralEvidence(task.taskKey, artifacts)
   if (before.identitySequenceHash !== after.identitySequenceHash) {
-    fail(`${task.taskKey} 编辑改变了稳定 ID、实体集合或实体顺序`)
+    fail(((sfDetailP039)=>new SfProjectCopyText("/source_2885eefcc34c66cc43fd315f",`${sfDetailP039} 编辑改变了稳定 ID、实体集合或实体顺序`,{p0:sfDetailP039}))(sfCopyParameter(task.taskKey)))
   }
-  if (before.referenceHash !== after.referenceHash) fail(`${task.taskKey} 编辑改变了稳定引用`)
-  if (before.stableStructureHash !== after.stableStructureHash) fail(`${task.taskKey} 编辑改变了 owner sibling 结构`)
+  if (before.referenceHash !== after.referenceHash) fail(((sfDetailP040)=>new SfProjectCopyText("/source_10f7dc45a675d143111bea7f",`${sfDetailP040} 编辑改变了稳定引用`,{p0:sfDetailP040}))(sfCopyParameter(task.taskKey)))
+  if (before.stableStructureHash !== after.stableStructureHash) fail(((sfDetailP041)=>new SfProjectCopyText("/source_8cc3957bc5646d0ef5f25930",`${sfDetailP041} 编辑改变了 owner sibling 结构`,{p0:sfDetailP041}))(sfCopyParameter(task.taskKey)))
   if (task.taskKey === 'p8.catalog.npc-runtime') {
     await assertNpcChangedPointerTargets({
       task, baseArtifacts, artifacts, context, draft, target,

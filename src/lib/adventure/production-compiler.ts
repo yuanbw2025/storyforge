@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { TextAdventureQuestScriptArtifact } from './quest-settlement'
 import { compileTextAdventureResourceCostsV3 } from './quest-settlement'
@@ -41,8 +42,8 @@ export interface TextAdventureProductionCompilerInputV1 {
   sourceCatalog?: Pick<ProductProductionWorldSourceCatalogV2, 'artifacts'>
 }
 
-function fail(message: string): never {
-  throw ((sfErrorP0) => new SfProjectCopyError("/source_b52155753c97462d91c2ab0c", `[text-adventure-production-compiler] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
+function fail(message: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_b52155753c97462d91c2ab0c", `[text-adventure-production-compiler] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message))
 }
 
 function pad(value: number): string {
@@ -106,10 +107,10 @@ export function textAdventureEndingRouteRequirementsV1(
   endingKeys: readonly string[],
 ): Map<string, string[]> {
   const routeByEnding = new Map(endingRoutePlan.routes.map(route => [route.endingKey, route] as const))
-  if (routeByEnding.size !== endingKeys.length) fail('结局路线数量与运行结局不一致')
+  if (routeByEnding.size !== endingKeys.length) fail(new SfProjectCopyText("/source_8f4c75f73a1c9dc302058807",'结局路线数量与运行结局不一致'))
   return new Map(endingKeys.map(endingKey => {
     const route = routeByEnding.get(endingKey)
-    if (!route) fail(`结局路线缺少运行结局:${endingKey}`)
+    if (!route) fail(((sfDetailP0)=>new SfProjectCopyText("/source_71ccbf891318987106fdae7c",`结局路线缺少运行结局:${sfDetailP0}`,{p0:sfDetailP0}))(sfCopyParameter(endingKey)))
     return [endingKey, [...route.requiredEffectKeys]] as const
   }))
 }
@@ -122,7 +123,7 @@ export function compileTextAdventureInteractionV1(input: {
   endingRoutePlan: TextAdventureEndingRoutePlanArtifactV1
 }): FrozenInteractionRuntimeV2 {
   const npcs = input.cast.characters.filter(character => character.role !== 'player')
-  if (!npcs.length) fail('角色圣经没有可互动 NPC')
+  if (!npcs.length) fail(new SfProjectCopyText("/source_ac764a74ff722cebbf132777",'角色圣经没有可互动 NPC'))
   const participantByCharacter = new Map(npcs.map((character, index) => (
     [character.key, participantKeyForCastIndex(index)] as const
   )))
@@ -196,7 +197,7 @@ export function compileTextAdventureModuleV2(
   input: TextAdventureProductionCompilerInputV1,
 ): AdventureContentV2 {
   const contract = input.brief.textAdventure
-  if (input.brief.intent.productType !== 'text-adventure' || !contract) fail('缺少文字冒险正式 Brief')
+  if (input.brief.intent.productType !== 'text-adventure' || !contract) fail(new SfProjectCopyText("/source_3f0aaebe4116eed241a2df7a",'缺少文字冒险正式 Brief'))
   const regions: AdventureContentV2['regions'] = []
   const areas: AdventureContentV2['areas'] = []
   const locations: AdventureContentV2['locations'] = []
@@ -219,7 +220,7 @@ export function compileTextAdventureModuleV2(
     })
     regions.push({ key: regionKey, title: region.title, description: region.description, areaKeys, tags: [] })
   })
-  if (!locations.length) fail('空间编译后没有地点')
+  if (!locations.length) fail(new SfProjectCopyText("/source_6d0d12a3eac19cc8fe3476fe",'空间编译后没有地点'))
 
   const narrativeNodes = input.narrative.nodes.filter(node => node.kind !== 'ending')
   const desiredSceneCount = Math.max(locations.length, narrativeNodes.length, contract.narrative.targetSceneCount)
@@ -271,7 +272,7 @@ export function compileTextAdventureModuleV2(
   const clock = resourceByRole.get('clock')
   const health = resourceByRole.get('health')
   const currency = resourceByRole.get('currency')
-  if (!experience || !skillPoints || !clock || !health || !currency) fail('系统 Artifact 缺少成长、时间或代价资源')
+  if (!experience || !skillPoints || !clock || !health || !currency) fail(new SfProjectCopyText("/source_050b5462f2ce9ef3f30199ce",'系统 Artifact 缺少成长、时间或代价资源'))
 
   const equipmentSlots: AdventureContentV2['equipmentSlots'] = input.systems.equipmentSlots.map(item => ({ ...item }))
   const items: AdventureContentV2['items'] = input.systems.starterEquipment.map(item => ({
@@ -337,7 +338,7 @@ export function compileTextAdventureModuleV2(
     })
   }
   const mainQuest = input.mainQuestPlan.quests[0]
-  if (!mainQuest || input.mainQuestPlan.bundleKind !== 'main') fail('主线任务计划不存在或类型错误')
+  if (!mainQuest || input.mainQuestPlan.bundleKind !== 'main') fail(new SfProjectCopyText("/source_9794ab778ebd73f2a6124b95",'主线任务计划不存在或类型错误'))
   const mainQuestKey = mainQuest.key
   const objectiveCompletionConditionKey = (objectiveKey: string) => `condition.main.${objectiveKey}.completed`
   const mainStages: AdventureContentV2['quests'][number]['stages'] = mainQuest.stages.map(stage => ({
@@ -370,10 +371,10 @@ export function compileTextAdventureModuleV2(
   }
   orderedMainObjectives.forEach((objective, objectiveIndex) => {
     const scene = sceneForArcKey.get(objective.sceneKeys[0])
-    if (!scene) fail(`主线目标没有对应 Runtime 场景:${objective.key}`)
+    if (!scene) fail(((sfDetailP02)=>new SfProjectCopyText("/source_4b6b506c02a39f8010290e6d",`主线目标没有对应 Runtime 场景:${sfDetailP02}`,{p0:sfDetailP02}))(sfCopyParameter(objective.key)))
     const expectedLocation = locations[objective.locationOrdinal - 1]
     if (!expectedLocation || expectedLocation.key !== scene.locationKey) {
-      fail(`主线目标地点与 Runtime 场景不一致:${objective.key}`)
+      fail(((sfDetailP03)=>new SfProjectCopyText("/source_cb08e681166712b1434a5c29",`主线目标地点与 Runtime 场景不一致:${sfDetailP03}`,{p0:sfDetailP03}))(sfCopyParameter(objective.key)))
     }
     const previousObjective = orderedMainObjectives[objectiveIndex - 1]
     const itemActionKinds = new Set(objective.alternatives.map(alternative => alternative.actionKind))
@@ -381,13 +382,13 @@ export function compileTextAdventureModuleV2(
     const settlementObjective = input.questScript.version === 3
       ? input.questScript.mainObjectiveScripts.find(script => script.objectiveKey === objective.key)
       : null
-    if (input.questScript.version === 3 && !settlementObjective) fail(`缺少 V3 目标结算:${objective.key}`)
+    if (input.questScript.version === 3 && !settlementObjective) fail(((sfDetailP04)=>new SfProjectCopyText("/source_e8abeec458b75c2d1524a3d2",`缺少 V3 目标结算:${sfDetailP04}`,{p0:sfDetailP04}))(sfCopyParameter(objective.key)))
     const itemBinding = settlementObjective?.itemBinding
     let questItemKey = needsQuestItem ? `item.main.${objective.key}` : null
     if (itemBinding?.kind === 'starter') questItemKey = itemBinding.itemKey
     if (itemBinding?.kind === 'world') {
       const sourceIndex = sourceArtifacts.findIndex(artifact => artifact.resourceKey === itemBinding.resourceKey)
-      if (sourceIndex < 0) fail(`冻结物品来源不存在:${itemBinding.resourceKey}`)
+      if (sourceIndex < 0) fail(((sfDetailP05)=>new SfProjectCopyText("/source_f782f65719d6bd5dacaab328",`冻结物品来源不存在:${sfDetailP05}`,{p0:sfDetailP05}))(sfCopyParameter(itemBinding.resourceKey)))
       questItemKey = `item.world.${pad(sourceIndex)}`
     }
     const createsQuestItem = !settlementObjective || itemBinding?.kind === 'quest'
@@ -449,25 +450,25 @@ export function compileTextAdventureModuleV2(
     objective.alternatives.forEach(alternative => {
       const script = mainScriptByObjective.get(objective.key)?.alternatives
         .find(candidate => candidate.alternativeKey === alternative.key)
-      if (!script) fail(`主线解法缺少 Quest Script:${alternative.key}`)
+      if (!script) fail(((sfDetailP06)=>new SfProjectCopyText("/source_a8425daa79c133801e61dde8",`主线解法缺少 Quest Script:${sfDetailP06}`,{p0:sfDetailP06}))(sfCopyParameter(alternative.key)))
       const settlement = settlementObjective?.alternatives.find(candidate => candidate.alternativeKey === alternative.key)
-      if (settlementObjective && !settlement) fail(`缺少 V3 解法结算:${alternative.key}`)
+      if (settlementObjective && !settlement) fail(((sfDetailP07)=>new SfProjectCopyText("/source_e3fe21c365024e69a84ddfd7",`缺少 V3 解法结算:${sfDetailP07}`,{p0:sfDetailP07}))(sfCopyParameter(alternative.key)))
       const costs = settlement ? compileTextAdventureResourceCostsV3(
         settlement.resourceCosts, new Map(resources.map(resource => [resource.key, resource.minimum])),
       ) : null
       const recipientIndex = settlement?.recipientCharacterKey == null ? -1
         : npcCharacters.findIndex(character => character.key === settlement.recipientCharacterKey)
-      if (settlement && alternative.actionKind === 'give' && recipientIndex < 0) fail(`交付对象不存在:${alternative.key}`)
+      if (settlement && alternative.actionKind === 'give' && recipientIndex < 0) fail(((sfDetailP08)=>new SfProjectCopyText("/source_3d0da73c9031de8f84fa7e3a",`交付对象不存在:${sfDetailP08}`,{p0:sfDetailP08}))(sfCopyParameter(alternative.key)))
       let interaction: AdventureActionDefinition['interaction'] = null
       if (alternative.actionKind === 'talk') {
         const npcIndex = npcCharacters.findIndex(character => character.key === alternative.targetCharacterKey)
-        if (npcIndex < 0) fail(`主线 talk 行动未绑定角色圣经 NPC:${alternative.key}`)
+        if (npcIndex < 0) fail(((sfDetailP09)=>new SfProjectCopyText("/source_2b378a5d0fd5a85cb705ccc0",`主线 talk 行动未绑定角色圣经 NPC:${sfDetailP09}`,{p0:sfDetailP09}))(sfCopyParameter(alternative.key)))
         const participantKey = participantKeyForCastIndex(npcIndex)
         const interactionScene = input.interaction.sceneTemplates.find(template => (
           template.sceneKey === scene.key && template.participantKeys.includes(participantKey)
         ))
         const relationshipRule = interactionScene?.relationshipRules.find(rule => rule.fromParticipantKey === participantKey)
-        if (!interactionScene || !relationshipRule) fail(`主线 talk 行动缺少场景互动合同:${alternative.key}`)
+        if (!interactionScene || !relationshipRule) fail(((sfDetailP010)=>new SfProjectCopyText("/source_3ca4515307bb9ecf2d3adaf5",`主线 talk 行动缺少场景互动合同:${sfDetailP010}`,{p0:sfDetailP010}))(sfCopyParameter(alternative.key)))
         interaction = { participantKey, sceneKey: interactionScene.sceneKey, ruleKey: relationshipRule.ruleKey }
       }
       const completionEffects: AdventureEffect[] = [
@@ -614,7 +615,7 @@ export function compileTextAdventureModuleV2(
       const sceneCard = arcSceneCardByKey.get(echoSceneKey)
       const narrativeNodeKey = scene ? narrativeNodeForScene.get(scene.key) : null
       if (!scene || !sceneCard || !narrativeNodeKey) {
-        fail(`决定回响没有 Runtime 场景:${decision.key}->${echoSceneKey}`)
+        fail(((sfDetailP011,sfDetailP1)=>new SfProjectCopyText("/source_c5dd9b9b18b6d177561c02da",`决定回响没有 Runtime 场景:${sfDetailP011}->${sfDetailP1}`,{p0:sfDetailP011,p1:sfDetailP1}))(sfCopyParameter(decision.key),sfCopyParameter(echoSceneKey)))
       }
       const echo = textAdventureDecisionEchoPresentationV1({
         decisionPrompt: decision.prompt,
@@ -662,7 +663,7 @@ export function compileTextAdventureModuleV2(
     const scriptByEntry = new Map(scripts.map(script => [script.entryKey, script]))
     bundle.entries.forEach((entry, index) => {
       const script = scriptByEntry.get(entry.key)
-      if (!script) fail(`${bundle.bundleKind} 条目缺少 Quest Script:${entry.key}`)
+      if (!script) fail(((sfDetailP012,sfDetailP12)=>new SfProjectCopyText("/source_dc3ff7ec1ecda23fb6c2b956",`${sfDetailP012} 条目缺少 Quest Script:${sfDetailP12}`,{p0:sfDetailP012,p1:sfDetailP12}))(sfCopyParameter(bundle.bundleKind),sfCopyParameter(entry.key)))
       const firstLocation = locations[(entry.stages[0].locationOrdinal - 1) % locations.length]
       const intakeLocation = locations.find(location => entry.hook.includes(location.title)) ?? firstLocation
       const questKey = `quest.${bundle.bundleKind}.${entry.key}`
@@ -732,7 +733,7 @@ export function compileTextAdventureModuleV2(
       const storyletActionKeys = bundle.bundleKind === 'side' ? [acceptActionKey] : []
       compiledStages.forEach(({ stage, stageIndex }) => {
         const stageScript = script.stages.find(candidate => candidate.stageKey === stage.key)
-        if (!stageScript) fail(`${bundle.bundleKind} 阶段缺少 Quest Script:${entry.key}.${stage.key}`)
+        if (!stageScript) fail(((sfDetailP013,sfDetailP13,sfDetailP2)=>new SfProjectCopyText("/source_d9eeddedb8c738c3ba11a1e8",`${sfDetailP013} 阶段缺少 Quest Script:${sfDetailP13}.${sfDetailP2}`,{p0:sfDetailP013,p1:sfDetailP13,p2:sfDetailP2}))(sfCopyParameter(bundle.bundleKind),sfCopyParameter(entry.key),sfCopyParameter(stage.key)))
         const location = locations[(stage.locationOrdinal - 1) % locations.length]
         const objectiveKey = `objective.${bundle.bundleKind}.${entry.key}.${stage.key}`
         const actionKey = `action.${bundle.bundleKind}.${entry.key}.${stage.key}`
@@ -950,7 +951,7 @@ export function compileTextAdventureModuleV2(
     storylets, endings,
     media: { mode: contract.media.mode, fallback: 'text-only', assetKeys: [] },
   })
-  if (parsed.version !== 2) fail('编译结果没有进入 AdventureContentV2')
+  if (parsed.version !== 2) fail(new SfProjectCopyText("/source_9c697b834c7709740bf2fbdb",'编译结果没有进入 AdventureContentV2'))
   return parsed
 }
 

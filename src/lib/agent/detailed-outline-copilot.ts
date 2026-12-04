@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { detailGenerationTranslatorV1 } from '../../i18n/detail-generation-source'
 import type { DetailSceneInstructionsV1 } from '../../i18n/detail-generation'
@@ -71,70 +72,70 @@ export interface DetailedOutlineCopilotDraftV1 {
   }>
 }
 
-function fail(message: string): never {
-  throw ((sfErrorP0) => new SfProjectCopyError("/source_b44b6948933528cebec6ee56", `细纲候选协议错误：${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
+function fail(message: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_b44b6948933528cebec6ee56", `细纲候选协议错误：${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message))
 }
 
 function exactKeys(
   value: Record<string, unknown>,
   allowed: readonly string[],
   required: readonly string[],
-  label: string,
+  label: string | SfProjectCopyFragment,
 ): void {
   const actual = Object.keys(value)
   const unknown = actual.find(key => !allowed.includes(key))
-  if (unknown) fail(`${label}包含未声明字段 ${unknown}`)
+  if (unknown) fail(((sfDetailP0,sfDetailP1)=>new SfProjectCopyText("/source_ca6760f3e2c1af08ad4868eb",`${sfDetailP0}包含未声明字段 ${sfDetailP1}`,{p0:sfDetailP0,p1:sfDetailP1}))(sfCopyParameter(label),sfCopyParameter(unknown)))
   const missing = required.find(key => !Object.prototype.hasOwnProperty.call(value, key))
-  if (missing) fail(`${label}缺少字段 ${missing}`)
+  if (missing) fail(((sfDetailP02,sfDetailP12)=>new SfProjectCopyText("/source_1e80055c8c383d36e45f47ee",`${sfDetailP02}缺少字段 ${sfDetailP12}`,{p0:sfDetailP02,p1:sfDetailP12}))(sfCopyParameter(label),sfCopyParameter(missing)))
 }
 
-function text(value: unknown, label: string, _max = 20_000): string {
-  if (typeof value !== 'string') fail(`${label}必须是文本`)
+function text(value: unknown, label: string | SfProjectCopyFragment, _max = 20_000): string {
+  if (typeof value !== 'string') fail(((sfDetailP03)=>new SfProjectCopyText("/source_47edcf96ab73df997871897d",`${sfDetailP03}必须是文本`,{p0:sfDetailP03}))(sfCopyParameter(label)))
   const result = value.trim()
   return result
 }
 
-function integerIds(value: unknown, label: string): number[] {
-  if (!Array.isArray(value)) fail(`${label}必须是整数数组`)
+function integerIds(value: unknown, label: string | SfProjectCopyFragment): number[] {
+  if (!Array.isArray(value)) fail(((sfDetailP04)=>new SfProjectCopyText("/source_30d1754656b48c824c24af13",`${sfDetailP04}必须是整数数组`,{p0:sfDetailP04}))(sfCopyParameter(label)))
   const ids = value.map((item, index) => {
-    if (!Number.isInteger(item) || (item as number) < 1) fail(`${label}[${index}] 必须是正整数`)
+    if (!Number.isInteger(item) || (item as number) < 1) fail(((sfDetailP05,sfDetailP13)=>new SfProjectCopyText("/source_c34ed3ad595007af944d90bf",`${sfDetailP05}[${sfDetailP13}] 必须是正整数`,{p0:sfDetailP05,p1:sfDetailP13}))(sfCopyParameter(label),sfCopyParameter(index)))
     return item as number
   })
-  if (ids.length > 100) fail(`${label}不能超过 100 项`)
-  if (new Set(ids).size !== ids.length) fail(`${label}不能包含重复 ID`)
+  if (ids.length > 100) fail(((sfDetailP06)=>new SfProjectCopyText("/source_8a8aa1a522f0a82a8f402142",`${sfDetailP06}不能超过 100 项`,{p0:sfDetailP06}))(sfCopyParameter(label)))
+  if (new Set(ids).size !== ids.length) fail(((sfDetailP07)=>new SfProjectCopyText("/source_0d4a79a61e5a71db99464fac",`${sfDetailP07}不能包含重复 ID`,{p0:sfDetailP07}))(sfCopyParameter(label)))
   return ids
 }
 
-function stringList(value: unknown, label: string): string[] {
-  if (!Array.isArray(value)) fail(`${label}必须是文本数组`)
-  if (value.length > 40) fail(`${label}不能超过 40 项`)
-  const items = value.map((item, index) => text(item, `${label}[${index}]`, 1_000))
-  if (items.some(item => !item)) fail(`${label}不能包含空文本`)
-  if (new Set(items).size !== items.length) fail(`${label}不能包含重复项`)
+function stringList(value: unknown, label: string | SfProjectCopyFragment): string[] {
+  if (!Array.isArray(value)) fail(((sfDetailP08)=>new SfProjectCopyText("/source_6f52a66e8886f5d3b0abe695",`${sfDetailP08}必须是文本数组`,{p0:sfDetailP08}))(sfCopyParameter(label)))
+  if (value.length > 40) fail(((sfDetailP09)=>new SfProjectCopyText("/source_55222224797367434052adc3",`${sfDetailP09}不能超过 40 项`,{p0:sfDetailP09}))(sfCopyParameter(label)))
+  const items = value.map((item, index) => text(item, sfCopyPath(["","[","]"],[sfCopyParameter(label),sfCopyParameter(index)]), 1_000))
+  if (items.some(item => !item)) fail(((sfDetailP010)=>new SfProjectCopyText("/source_b7c09e257ddcb2514a020340",`${sfDetailP010}不能包含空文本`,{p0:sfDetailP010}))(sfCopyParameter(label)))
+  if (new Set(items).size !== items.length) fail(((sfDetailP011)=>new SfProjectCopyText("/source_12dad282e7cebe399c036fc2",`${sfDetailP011}不能包含重复项`,{p0:sfDetailP011}))(sfCopyParameter(label)))
   return items
 }
 
 function parseScenePlanMode(value: unknown): DetailedScenePlanModeV1 {
   if (value === undefined) return 'replace'
-  if (value !== 'replace' && value !== 'merge-proposal') fail('scenePlanMode 必须是 replace 或 merge-proposal')
+  if (value !== 'replace' && value !== 'merge-proposal') fail(new SfProjectCopyText("/source_fee9a8d8eb59d50a794547e2",'scenePlanMode 必须是 replace 或 merge-proposal'))
   return value
 }
 
 function parseScenes(value: unknown): DetailedOutlineCopilotDraftV1['scenes'] {
-  if (!Array.isArray(value)) fail('scenes 必须是数组')
-  if (value.length < 1 || value.length > 12) fail('scenes 数量必须在 1 到 12 之间')
+  if (!Array.isArray(value)) fail(new SfProjectCopyText("/source_dd888ed43fd4716c4d837155",'scenes 必须是数组'))
+  if (value.length < 1 || value.length > 12) fail(new SfProjectCopyText("/source_10120edc5dd90c76fd22fae0",'scenes 数量必须在 1 到 12 之间'))
   return value.map((item, index) => {
-    if (!item || typeof item !== 'object' || Array.isArray(item)) fail(`scenes[${index}] 必须是对象`)
+    if (!item || typeof item !== 'object' || Array.isArray(item)) fail(((sfDetailP012)=>new SfProjectCopyText("/source_ce351fb1782e81b3c4c236ee",`scenes[${sfDetailP012}] 必须是对象`,{p0:sfDetailP012}))(sfCopyParameter(index)))
     const scene = item as Record<string, unknown>
     exactKeys(scene, SCENE_KEYS, [], `scenes[${index}]`)
     const actionValue = scene.action === undefined ? 'add' : scene.action
-    if (!SCENE_ACTIONS.includes(actionValue as DetailedSceneActionV1)) fail(`scenes[${index}].action 不在允许范围`)
+    if (!SCENE_ACTIONS.includes(actionValue as DetailedSceneActionV1)) fail(((sfDetailP013)=>new SfProjectCopyText("/source_b4ac6b33bc8f41fadfcb5307",`scenes[${sfDetailP013}].action 不在允许范围`,{p0:sfDetailP013}))(sfCopyParameter(index)))
     const action = actionValue as DetailedSceneActionV1
     const sceneId = scene.sceneId === undefined ? undefined : text(scene.sceneId, `scenes[${index}].sceneId`, 200)
     if ((action === 'retain' || action === 'modify' || action === 'delete') && !sceneId) {
-      fail(`scenes[${index}] 的 ${action} 动作必须声明 sceneId`)
+      fail(((sfDetailP014,sfDetailP14)=>new SfProjectCopyText("/source_edceac75513c5ba663f32e00",`scenes[${sfDetailP014}] 的 ${sfDetailP14} 动作必须声明 sceneId`,{p0:sfDetailP014,p1:sfDetailP14}))(sfCopyParameter(index),sfCopyParameter(action)))
     }
-    if (action === 'add' && sceneId) fail(`scenes[${index}] 的 add 动作不得伪造 sceneId`)
+    if (action === 'add' && sceneId) fail(((sfDetailP015)=>new SfProjectCopyText("/source_2e02224013488a8ea5d7bbb8",`scenes[${sfDetailP015}] 的 add 动作不得伪造 sceneId`,{p0:sfDetailP015}))(sfCopyParameter(index)))
     if (action === 'retain' || action === 'delete') return { action, sceneId }
     exactKeys(
       scene,
@@ -146,10 +147,10 @@ function parseScenes(value: unknown): DetailedOutlineCopilotDraftV1['scenes'] {
     const summary = text(scene.summary, `scenes[${index}].summary`, 4_000)
     const location = text(scene.location, `scenes[${index}].location`, 1_000)
     const conflict = text(scene.conflict, `scenes[${index}].conflict`, 2_000)
-    if (!title || !summary) fail(`scenes[${index}] 的 title、summary 不能为空；冲突允许留白`)
-    if (!VALID_PACES.includes(scene.pace as ScenePace)) fail(`scenes[${index}].pace 不在允许范围`)
+    if (!title || !summary) fail(((sfDetailP016)=>new SfProjectCopyText("/source_8041f29e9808be7cf43f638f",`scenes[${sfDetailP016}] 的 title、summary 不能为空；冲突允许留白`,{p0:sfDetailP016}))(sfCopyParameter(index)))
+    if (!VALID_PACES.includes(scene.pace as ScenePace)) fail(((sfDetailP017)=>new SfProjectCopyText("/source_6664fdd58ead1a25d874d166",`scenes[${sfDetailP017}].pace 不在允许范围`,{p0:sfDetailP017}))(sfCopyParameter(index)))
     if (!Number.isInteger(scene.estimatedWords) || (scene.estimatedWords as number) < 0 || (scene.estimatedWords as number) > 100_000) {
-      fail(`scenes[${index}].estimatedWords 必须是 0 到 100000 的整数`)
+      fail(((sfDetailP018)=>new SfProjectCopyText("/source_d2d7648161ab3a1b5f7aa14f",`scenes[${sfDetailP018}].estimatedWords 必须是 0 到 100000 的整数`,{p0:sfDetailP018}))(sfCopyParameter(index)))
     }
     return {
       action,
@@ -197,11 +198,11 @@ export function parseDetailedOutlineCopilotDraftV1(
       const value = parsed as Record<string, unknown>
       const scenePlanMode = parseScenePlanMode(value.scenePlanMode)
       if (operation === 'scenes') {
-        exactKeys(value, ['scenePlanMode', 'scenes'], ['scenes'], '场景拆分候选')
+        exactKeys(value, ['scenePlanMode', 'scenes'], ['scenes'], new SfProjectCopyText("/source_33d50af6d609a488ff136833",'场景拆分候选'))
         return { scenePlanMode, scenes: parseScenes(value.scenes) }
       }
-      exactKeys(value, ['scenePlanMode', ...ENHANCED_KEYS], required, '增强细纲候选')
-      if (!VALID_EMOTION_ARCS.includes(value.emotionArc as EmotionArc)) fail('emotionArc 不在允许范围')
+      exactKeys(value, ['scenePlanMode', ...ENHANCED_KEYS], required, new SfProjectCopyText("/source_6ab160b1525f37e25e67bfca",'增强细纲候选'))
+      if (!VALID_EMOTION_ARCS.includes(value.emotionArc as EmotionArc)) fail(new SfProjectCopyText("/source_d9aedfefabe3302910442f4a",'emotionArc 不在允许范围'))
       return {
         scenePlanMode,
         openingHook: text(value.openingHook, 'openingHook'),
@@ -324,7 +325,7 @@ function sceneContent(
   validCharacterIds: ReadonlySet<number>,
 ): Omit<DetailedScene, 'sceneId'> {
   if (operation.action !== 'add' && operation.action !== 'modify') {
-    fail(`${operation.action} 场景没有可写正文`)
+    fail(((sfDetailP019)=>new SfProjectCopyText("/source_7c29002efa56711503596f85",`${sfDetailP019} 场景没有可写正文`,{p0:sfDetailP019}))(sfCopyParameter(operation.action)))
   }
   const normalized = normalizeParsedScenes([{
     title: operation.title ?? '',
@@ -337,7 +338,7 @@ function sceneContent(
     notes: operation.notes,
     ...parseDetailedSceneTaskFieldsV1(operation as unknown as Record<string, unknown>),
   }], ids => filterIds(ids, validCharacterIds))[0]
-  if (!normalized) fail('场景正文无法归一化')
+  if (!normalized) fail(new SfProjectCopyText("/source_285a4f7e8c4c0b31fa2a8228",'场景正文无法归一化'))
   const { sceneId: _sceneId, ...content } = normalized
   return content
 }
@@ -349,8 +350,8 @@ function mergeDetailedScenesV1(input: {
   validCharacterIds: ReadonlySet<number>
 }): DetailedScene[] {
   if (!input.currentScenes.length) {
-    if (input.planMode !== 'replace') fail('空细纲首次生成必须声明 scenePlanMode=replace')
-    if (input.operations.some(operation => operation.action !== 'add')) fail('首次生成只能声明 add 场景')
+    if (input.planMode !== 'replace') fail(new SfProjectCopyText("/source_f09a5efe2e2c688c3c38ee5e",'空细纲首次生成必须声明 scenePlanMode=replace'))
+    if (input.operations.some(operation => operation.action !== 'add')) fail(new SfProjectCopyText("/source_956d3a3721a05be940715f12",'首次生成只能声明 add 场景'))
     return normalizeParsedScenes(input.operations.map(operation => ({
       title: operation.title ?? '',
       summary: operation.summary ?? '',
@@ -364,10 +365,10 @@ function mergeDetailedScenesV1(input: {
     })), ids => filterIds(ids, input.validCharacterIds))
   }
   if (input.planMode !== 'merge-proposal') {
-    fail('已有场景时必须声明 scenePlanMode=merge-proposal，禁止无条件追加或覆盖')
+    fail(new SfProjectCopyText("/source_f4a670846ea9e821ddb84d55",'已有场景时必须声明 scenePlanMode=merge-proposal，禁止无条件追加或覆盖'))
   }
   const byId = new Map(input.currentScenes.map(scene => [scene.sceneId, scene]))
-  if (byId.size !== input.currentScenes.length || byId.has('')) fail('已有场景缺少唯一稳定 sceneId')
+  if (byId.size !== input.currentScenes.length || byId.has('')) fail(new SfProjectCopyText("/source_bd9cd48b5509864bf3ba69a0",'已有场景缺少唯一稳定 sceneId'))
   const decisions = new Map<string, DetailedOutlineCopilotDraftV1['scenes'][number]>()
   const additions: DetailedScene[] = []
   for (const operation of input.operations) {
@@ -379,17 +380,17 @@ function mergeDetailedScenesV1(input: {
         notes: operation.notes,
         ...parseDetailedSceneTaskFieldsV1(operation as unknown as Record<string, unknown>),
       }], ids => filterIds(ids, input.validCharacterIds))[0]
-      if (!normalized) fail('新增场景无法归一化')
+      if (!normalized) fail(new SfProjectCopyText("/source_49e517bf72361e7333803afd",'新增场景无法归一化'))
       additions.push(normalized)
       continue
     }
     const sceneId = operation.sceneId!
-    if (!byId.has(sceneId)) fail(`模型返回未知 sceneId ${sceneId}`)
-    if (decisions.has(sceneId)) fail(`sceneId ${sceneId} 被重复声明`)
+    if (!byId.has(sceneId)) fail(((sfDetailP020)=>new SfProjectCopyText("/source_78ca864058c3ef4527d58849",`模型返回未知 sceneId ${sfDetailP020}`,{p0:sfDetailP020}))(sfCopyParameter(sceneId)))
+    if (decisions.has(sceneId)) fail(((sfDetailP021)=>new SfProjectCopyText("/source_122d1d2caf462c4a2df996b2",`sceneId ${sfDetailP021} 被重复声明`,{p0:sfDetailP021}))(sfCopyParameter(sceneId)))
     decisions.set(sceneId, operation)
   }
   const missing = input.currentScenes.find(scene => !decisions.has(scene.sceneId))
-  if (missing) fail(`已有场景 ${missing.sceneId} 未声明保留、修改或删除`)
+  if (missing) fail(((sfDetailP022)=>new SfProjectCopyText("/source_79f312322de554314ef61f7b",`已有场景 ${sfDetailP022} 未声明保留、修改或删除`,{p0:sfDetailP022}))(sfCopyParameter(missing.sceneId)))
   const merged = input.currentScenes.flatMap(scene => {
     const decision = decisions.get(scene.sceneId)!
     if (decision.action === 'delete') return []
@@ -401,7 +402,7 @@ function mergeDetailedScenesV1(input: {
   }).concat(additions)
   const signatures = merged.map(scene => [scene.title, scene.summary, scene.location, scene.conflict]
     .map(value => value.trim().toLocaleLowerCase()).join('\u0000'))
-  if (new Set(signatures).size !== signatures.length) fail('合并结果包含重复场景')
+  if (new Set(signatures).size !== signatures.length) fail(new SfProjectCopyText("/source_99bd5d8bade369d64ef6a984",'合并结果包含重复场景'))
   return merged
 }
 

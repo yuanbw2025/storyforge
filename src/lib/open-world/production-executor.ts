@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import { createConfiguredProductProductionExecutorV1 } from '../product-production/production-executor'
@@ -66,8 +67,8 @@ import {
   type TextOpenWorldAuthorRepairTaskKeyV1,
 } from '../product-production/recovery-policy'
 
-function fail(message: string): never {
-  throw ((sfErrorP0) => new SfProjectCopyError("/source_383bb16c03ba3e280264560d", `[text-open-world-production-executor] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
+function fail(message: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_383bb16c03ba3e280264560d", `[text-open-world-production-executor] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message))
 }
 
 function zeroUsage(storageBytes = 0): ProductProductionTaskExecutionResultV1['usage'] {
@@ -81,21 +82,21 @@ export function createTextOpenWorldSourceLockExecutorV1(options: { now?: () => n
     await assertTextOpenWorldBuildNewWorkV1({ scope: execution.scope, productionId: execution.productionId,
       buildId: execution.buildId, operation: '执行新的文字开放世界制作任务' })
     if (execution.task.taskKey !== 'p0.source-lock' || execution.task.executionMode !== 'deterministic') {
-      fail('P0 executor收到错误任务')
+      fail(new SfProjectCopyText("/source_c4483b959aa5fd4b76f785ef",'P0 executor收到错误任务'))
     }
     const production = await db.productProductions.get(execution.productionId)
     if (!production || production.currentBriefRevision == null) {
-      fail('找不到当前Production或授权Brief修订号')
+      fail(new SfProjectCopyText("/source_afe2695b153f8808b99e5396",'找不到当前Production或授权Brief修订号'))
     }
     const briefRow = await db.productProductionBriefs
       .where('[productionId+revision]')
       .equals([execution.productionId, production.currentBriefRevision])
       .first()
     if (!briefRow || briefRow.status !== 'authorized') {
-      fail('找不到当前授权Production/Brief')
+      fail(new SfProjectCopyText("/source_d91bc82c4114391fd3e60c21",'找不到当前授权Production/Brief'))
     }
     const build = await db.productBuilds.get(execution.buildId)
-    if (!build || build.productionId !== execution.productionId) fail('找不到当前 Build')
+    if (!build || build.productionId !== execution.productionId) fail(new SfProjectCopyText("/source_f6e23cacdd26cbac94b0bf17",'找不到当前 Build'))
     const bundle = briefRow.briefKind === 'text-open-world-creator-v1'
       ? await (async () => {
           const { readTextOpenWorldCreatorDerivedBuildAuthorityV1 } = await import('./creator-derived-authority')
@@ -131,7 +132,7 @@ export function createTextOpenWorldSourceLockExecutorV1(options: { now?: () => n
               createdAt,
             })
           }
-          return fail('Creator SourcePlan 与本地 locator 种类不一致')
+          return fail(new SfProjectCopyText("/source_7b3944bd00f521bd1573ec99",'Creator SourcePlan 与本地 locator 种类不一致'))
         })()
       : await (async () => {
           const sourcePlan = await parseProductProductionSourcePlanV1(briefRow)
@@ -163,7 +164,7 @@ export function createTextOpenWorldSourceLockExecutorV1(options: { now?: () => n
       createTextOpenWorldSourcePinCandidateArtifactsV1(bundle)
     const expected = [...execution.task.outputArtifactKeys].sort()
     const actual = artifacts.map(artifact => artifact.artifactKey).sort()
-    if (expected.join('|') !== actual.join('|')) fail('P0冻结单元与Plan选择不一致')
+    if (expected.join('|') !== actual.join('|')) fail(new SfProjectCopyText("/source_e5ccd58fba07080c46e8b721",'P0冻结单元与Plan选择不一致'))
     const encoder = new TextEncoder()
     const storageBytes = artifacts.reduce((sum, artifact) => (
       sum + encoder.encode(canonicalProductProductionJsonV2(artifact.payload)).byteLength
@@ -174,9 +175,9 @@ export function createTextOpenWorldSourceLockExecutorV1(options: { now?: () => n
 
 function mediaRequirement(input: ProductProductionTaskExecutionInputV1): TextOpenWorldMediaRequirementsV1 {
   const row = input.inputArtifacts.find(artifact => artifact.artifactKey === 'text-open-world.media-requirements')
-    ?? fail('媒资任务缺少MediaRequirements')
+    ?? fail(new SfProjectCopyText("/source_1c190d61d527dba62935c173",'媒资任务缺少MediaRequirements'))
   try { return JSON.parse(row.payloadJson) as TextOpenWorldMediaRequirementsV1 }
-  catch { return fail('MediaRequirements不是合法JSON') }
+  catch { return fail(new SfProjectCopyText("/source_08867b0da8d26718dbe566a6",'MediaRequirements不是合法JSON')) }
 }
 
 function translatedMediaBrief(
@@ -229,13 +230,13 @@ function assertMediaLaneCostBoundary(input: ProductProductionTaskExecutionInputV
       ? 'storyforge.procedural-svg.v1'
       : 'storyforge.procedural-audio.v1'
     if (input.task.capabilityRequirementKeys.length === 0) {
-      fail(`${input.task.taskKey} 零费用程序化任务缺少 capability 绑定`)
+      fail(((sfDetailP0)=>new SfProjectCopyText("/source_3a69fcdd65971bb21e545754",`${sfDetailP0} 零费用程序化任务缺少 capability 绑定`,{p0:sfDetailP0}))(sfCopyParameter(input.task.taskKey)))
     }
     for (const requirementKey of input.task.capabilityRequirementKeys) {
       const binding = input.capabilityBindings.find(item => item.requirementKey === requirementKey)
       if (!binding || binding.adapterId !== expectedAdapter
         || options.mediaCapabilities.has(requirementKey)) {
-        fail(`${input.task.taskKey} 未获外部媒资费用授权，只允许冻结的内置程序化 adapter`)
+        fail(((sfDetailP02)=>new SfProjectCopyText("/source_3d24e97df0172ee7276d3f8a",`${sfDetailP02} 未获外部媒资费用授权，只允许冻结的内置程序化 adapter`,{p0:sfDetailP02}))(sfCopyParameter(input.task.taskKey)))
       }
     }
   }
@@ -264,7 +265,7 @@ async function executeMediaLane(input: ProductProductionTaskExecutionInputV1, op
       return priority(left.kind) - priority(right.kind) || left.order - right.order
     })
     .slice(0, input.task.outputArtifactKeys.length)
-  if (selected.length !== input.task.outputArtifactKeys.length) fail('专属媒资需求数量与Plan不一致')
+  if (selected.length !== input.task.outputArtifactKeys.length) fail(new SfProjectCopyText("/source_557c1d79869a3f29d0228045",'专属媒资需求数量与Plan不一致'))
   let portraitIndex = 0
   const visual = isVisual ? selected.map((slot, index) => {
     const isPortrait = slot.kind === 'character-portrait'
@@ -283,7 +284,7 @@ async function executeMediaLane(input: ProductProductionTaskExecutionInputV1, op
   const audio = isVisual ? [] : selected.map((slot, index) => ({
     artifactKey: `media.audio.${String(index + 1).padStart(3, '0')}`,
     mediaKind: slot.kind === 'music' ? 'bgm' : slot.kind === 'sound-effect' ? 'sfx'
-      : slot.kind === 'voice' ? fail('首版尚未实现独立voice媒资通路') : 'ambience',
+      : slot.kind === 'voice' ? fail(new SfProjectCopyText("/source_44e4e7dede496ad8c4b71ef8",'首版尚未实现独立voice媒资通路')) : 'ambience',
     sceneTag: slot.subjectKey, beatKey: 'runtime.beat.opening',
     prompt: slot.creativeBrief, altText: slot.title, durationMs: slot.kind === 'music' ? 60_000 : 8_000,
   }))
@@ -468,7 +469,7 @@ export function createTextOpenWorldProductionExecutorV1(
       assertMediaLaneCostBoundary(execution, mediaOptions)
       const override = options.taskExecutors?.[execution.task.taskKey]
       if (override && execution.task.budgetReservation.maximumCostUsd === 0) {
-        fail(`${execution.task.taskKey} 零费用程序化媒资禁止 executor override`)
+        fail(((sfDetailP03)=>new SfProjectCopyText("/source_a3383f382fa422db9b2e759e",`${sfDetailP03} 零费用程序化媒资禁止 executor override`,{p0:sfDetailP03}))(sfCopyParameter(execution.task.taskKey)))
       }
       if (override) return override(execution)
       return executeMediaLane(execution, mediaOptions)
@@ -478,7 +479,7 @@ export function createTextOpenWorldProductionExecutorV1(
     if (isTextOpenWorldModelTaskKeyV1(execution.task.taskKey)) {
       const protocol = TEXT_OPEN_WORLD_MODEL_PROTOCOLS_V1[execution.task.taskKey]
       if (execution.task.executionMode !== 'model' || execution.task.skillId !== protocol.skillId) {
-        fail(`${execution.task.taskKey} 与登记的模型任务协议不一致`)
+        fail(((sfDetailP04)=>new SfProjectCopyText("/source_69dfd14842d33f6067c9c702",`${sfDetailP04} 与登记的模型任务协议不一致`,{p0:sfDetailP04}))(sfCopyParameter(execution.task.taskKey)))
       }
       return executeTextOpenWorldProductionModelProtocolV1({
         execution,
@@ -490,7 +491,7 @@ export function createTextOpenWorldProductionExecutorV1(
       })
     }
     const executor = executors[execution.task.taskKey]
-      ?? fail(`未登记任务执行器:${execution.task.taskKey}`)
+      ?? fail(((sfDetailP05)=>new SfProjectCopyText("/source_b30a1db99a029bf4a1f412f7",`未登记任务执行器:${sfDetailP05}`,{p0:sfDetailP05}))(sfCopyParameter(execution.task.taskKey)))
     return executor(execution)
   }
 }

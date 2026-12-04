@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import type {
@@ -21,8 +22,8 @@ import { parseProductProductionPlanV3 } from '../product-production/plan'
 import { assertTextOpenWorldNewSourceV1, assertTextOpenWorldProductionNewWorkV1 } from './source-admission'
 import { TEXT_OPEN_WORLD_CREATOR_ENDING_COUNT_ERROR_V1, isTextOpenWorldCreatorEndingCountV1 } from './creator-ending-count'
 
-function fail(message: string): never {
-  throw ((sfErrorP0) => new SfProjectCopyError("/source_4a2bf6d3017895d88a666b39", `[text-open-world-creator-derived-authority] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
+function fail(message: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_4a2bf6d3017895d88a666b39", `[text-open-world-creator-derived-authority] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message))
 }
 
 export interface TextOpenWorldCreatorDerivedContractsV1 {
@@ -98,7 +99,7 @@ export async function readTextOpenWorldCreatorDerivedBuildAuthorityV1(input: {
   const buildValue = await db.productBuilds.get(input.buildId)
   if (!buildValue?.id
     || !await assertRecordInScope(scope, 'productBuilds', buildValue, { owner: 'work' })) {
-    fail('Build 不存在或越界')
+    fail(new SfProjectCopyText("/source_bcc25862bd05d89513f2f1db",'Build 不存在或越界'))
   }
   const build = buildValue as ProductBuildRecordV1 & { id: number }
   const parent = build.parentBuildNumber == null ? null : await db.productBuilds
@@ -170,7 +171,7 @@ export async function readTextOpenWorldCreatorDerivedBuildAuthorityV1(input: {
         media,
       })
     } catch { /* reported below without leaking an unrelated parser diagnostic */ }
-    if (candidates.length !== 1) fail('派生 Build 缺少唯一 Creator repair/media/budget 权威')
+    if (candidates.length !== 1) fail(new SfProjectCopyText("/source_1f17a6201256ab7060c2f2ba",'派生 Build 缺少唯一 Creator repair/media/budget 权威'))
     return candidates[0]
   }
   const [productionValue, briefValue] = await Promise.all([
@@ -186,7 +187,7 @@ export async function readTextOpenWorldCreatorDerivedBuildAuthorityV1(input: {
     || briefValue.status !== 'authorized'
     || build.productionId !== productionValue.id
     || build.briefRevision !== briefValue.revision
-    || build.briefHash !== briefValue.briefHash) fail('Creator 初始 Build/Brief/Production 身份不闭合')
+    || build.briefHash !== briefValue.briefHash) fail(new SfProjectCopyText("/source_f628c846069d6bd5c06982f3",'Creator 初始 Build/Brief/Production 身份不闭合'))
   const production = productionValue as ProductProductionRecordV1 & { id: number }
   const briefRow = briefValue as ProductProductionBriefRecordV1 & { id: number }
   // Keep the Creator-start parser behind the read boundary. Static loading here
@@ -197,7 +198,7 @@ export async function readTextOpenWorldCreatorDerivedBuildAuthorityV1(input: {
   const productionPlan = parseProductProductionPlanV3(build.planJson, undefined, build.briefHash)
   if (canonicalProductProductionJsonV2(productionPlan) !== build.planJson
     || await hashProductProductionValueV2(productionPlan) !== build.planHash) {
-    fail('Creator 初始 Build Plan Hash 不闭合')
+    fail(new SfProjectCopyText("/source_cae9b6378a848046769904df",'Creator 初始 Build Plan Hash 不闭合'))
   }
   return {
     origin: 'creator-start-v1',

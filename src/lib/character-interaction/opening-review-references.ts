@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { LangCode } from '../../i18n/catalog'
 import { productProductionText } from '../../i18n/product-production'
@@ -29,19 +30,19 @@ interface ReviewInput {
   artifacts: InputArtifact[]
   references: Omit<Reference, 'quote'>[]
 }
-function fail(message: string): never {throw ((sfErrorP0) => new SfProjectCopyError("/source_83a384d48c673c03be1ea2ca", `[chat-opening-references] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)}
+function fail(message: string | SfProjectCopyFragment): never {throw ((sfErrorP0) => new SfProjectCopyError("/source_83a384d48c673c03be1ea2ca", `[chat-opening-references] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message))}
 function record(value: unknown): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) fail('需要完整对象')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(new SfProjectCopyText("/source_fa2c90109c3f8dc7fa4dc54b",'需要完整对象'))
   return value as Record<string, unknown>
 }
 function sourceText(root: unknown, pointer: string): string {
   let value = root
   for (const token of pointer.slice(1).split('/')) {
     const key = token.replace(/~1/g, '/').replace(/~0/g, '~')
-    if (!value || typeof value !== 'object' || !Object.prototype.hasOwnProperty.call(value, key)) fail('引用不属于原文')
+    if (!value || typeof value !== 'object' || !Object.prototype.hasOwnProperty.call(value, key)) fail(new SfProjectCopyText("/source_6a591c171d4244afc2cf6f3a",'引用不属于原文'))
     value = (value as Record<string, unknown>)[key]
   }
-  if (typeof value !== 'string') fail('引用未指向原文')
+  if (typeof value !== 'string') fail(new SfProjectCopyText("/source_4102b4930146e36f95ca9973",'引用未指向原文'))
   return value
 }
 
@@ -96,19 +97,19 @@ export function chatOpeningReviewReferencePromptV1(locale: LangCode = 'zh-CN'): 
 
 export function parseChatOpeningReferenceReviewV1(value: unknown, source: ChatNarrativeProductionSourceV1, candidates: ChatSituationCandidatesV1): ChatOpeningReviewDraftV1 {
   const body = record(structuredClone(value))
-  if (!Array.isArray(body.options) || body.options.length !== candidates.options.length) fail('需要逐项审查当前候选')
+  if (!Array.isArray(body.options) || body.options.length !== candidates.options.length) fail(new SfProjectCopyText("/source_5326d868e2ed845389c7d8bb",'需要逐项审查当前候选'))
   const references = new Map(buildChatOpeningReviewReferencesV1(source, candidates).map(ref => [ref.refId, ref]))
   for (const optionValue of body.options) {
     const option = record(optionValue)
-    if (!Array.isArray(option.checks) || option.checks.length !== 5) fail('需要五项完整审查')
+    if (!Array.isArray(option.checks) || option.checks.length !== 5) fail(new SfProjectCopyText("/source_c466ee454e30726f9648d758",'需要五项完整审查'))
     for (const checkValue of option.checks) {
       const check = record(checkValue)
-      if (!Array.isArray(check.evidence) || check.evidence.length < 1 || check.evidence.length > 4) fail('每项需要一至四条引用')
+      if (!Array.isArray(check.evidence) || check.evidence.length < 1 || check.evidence.length > 4) fail(new SfProjectCopyText("/source_704b84c647ccaf9236c9e0d4",'每项需要一至四条引用'))
       check.evidence = check.evidence.map(value => {
         const ref = record(value)
-        if (Object.keys(ref).join(',') !== 'refId' || typeof ref.refId !== 'string') fail('引用只能选择已有编号')
+        if (Object.keys(ref).join(',') !== 'refId' || typeof ref.refId !== 'string') fail(new SfProjectCopyText("/source_2ffae18ad9a8b16486cf86f8",'引用只能选择已有编号'))
         const original = references.get(ref.refId)
-        if (!original || original.target === 'option' && original.optionKey !== option.optionKey) fail('引用不属于当前来源或候选')
+        if (!original || original.target === 'option' && original.optionKey !== option.optionKey) fail(new SfProjectCopyText("/source_2b5aa623a8ba43882caa7314",'引用不属于当前来源或候选'))
         return {target: original.target, pointer: original.pointer, quote: original.quote}
       })
     }
@@ -120,15 +121,15 @@ export function parseChatOpeningReferenceReviewV1(value: unknown, source: ChatNa
  * boundary. No data is collected ad hoc by the executor or prompt. */
 export async function readChatOpeningReviewReferenceContextV1(input: AssembleContextInput): Promise<string> {
   if (input.productProductionTaskKey !== 'content.chat-opening-review'
-    || [...input.productArtifactKeys ?? []].sort().join(',') !== 'content.chat-candidates,design.game') fail('读取不属于开场审查任务')
+    || [...input.productArtifactKeys ?? []].sort().join(',') !== 'content.chat-candidates,design.game') fail(new SfProjectCopyText("/source_1d96004040c6615932ac5219",'读取不属于开场审查任务'))
   const packet = JSON.parse(await readProductProductionArtifactInputs(input)) as {buildNumber: number; artifacts: InputArtifact[]}
   const sourceArtifact = packet.artifacts.find(row => row.artifactKey === 'design.game')!
   const candidateArtifact = packet.artifacts.find(row => row.artifactKey === 'content.chat-candidates')!
-  if (!sourceArtifact || !candidateArtifact) fail('来源或候选缺失')
+  if (!sourceArtifact || !candidateArtifact) fail(new SfProjectCopyText("/source_cb417204ea7bcf59c416ab91",'来源或候选缺失'))
   const source = sourceArtifact.payload as ChatNarrativeProductionSourceV1
   validateChatNarrativeProductionSourceV1(source)
   const candidates = parseChatSituationCandidatesV1(candidateArtifact.payload, source)
-  for (const row of packet.artifacts) if (await hashProductProductionValueV2(row.payload) !== row.contentHash) fail('来源或候选内容与冻结 hash 不一致')
+  for (const row of packet.artifacts) if (await hashProductProductionValueV2(row.payload) !== row.contentHash) fail(new SfProjectCopyText("/source_cd562f2c029a2638e902adde",'来源或候选内容与冻结 hash 不一致'))
   const result: ReviewInput = {schema: 'storyforge.chat-opening-review-inputs', version: 1, buildNumber: packet.buildNumber,
     artifacts: packet.artifacts, references: referenceIndex(buildChatOpeningReviewReferencesV1(source, candidates))}
   return JSON.stringify(result)
@@ -140,10 +141,10 @@ export function assertChatOpeningReviewReferencesDeliveredV1(input: ProductProdu
   const packets = input.contextText.split(/\n\s*\n/g).flatMap(segment => {
     try {const row = JSON.parse(segment); return row?.schema === 'storyforge.chat-opening-review-inputs' ? [row as ReviewInput] : []} catch {return []}
   })
-  if (packets.length !== 1) fail('缺少本次实际交付的唯一引用目录')
+  if (packets.length !== 1) fail(new SfProjectCopyText("/source_1d820946142670fe0233d95f",'缺少本次实际交付的唯一引用目录'))
   const packet = packets[0]
   if (packet.version !== 1 || packet.buildNumber !== input.buildNumber
     || canonicalProductProductionJsonV2(packet.references) !== canonicalProductProductionJsonV2(referenceIndex(buildChatOpeningReviewReferencesV1(source, candidates)))
     || canonicalProductProductionJsonV2(packet.artifacts.find(row => row.artifactKey === 'design.game')?.payload) !== canonicalProductProductionJsonV2(source)
-    || canonicalProductProductionJsonV2(packet.artifacts.find(row => row.artifactKey === 'content.chat-candidates')?.payload) !== canonicalProductProductionJsonV2(candidates)) fail('实际交付与冻结来源或候选不一致')
+    || canonicalProductProductionJsonV2(packet.artifacts.find(row => row.artifactKey === 'content.chat-candidates')?.payload) !== canonicalProductProductionJsonV2(candidates)) fail(new SfProjectCopyText("/source_f7101d30a8e73adefeadafb7",'实际交付与冻结来源或候选不一致'))
 }

@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { assertTextOpenWorldSessionNewWorkV1 } from './source-admission'
 import { chat, resolveRequestConfig, type ChatResult } from '../ai/client'
@@ -47,17 +48,17 @@ interface CandidateBaseV1 {
 export type OpenWorldRuntimeCandidateV1 = CandidateBaseV1 & OpenWorldExpressionCandidateV1
 type RunAI = (messages: ChatMessage[], signal?: AbortSignal) => Promise<string>
 
-function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_f58414a3939fcfa2b84afaa0", `[text-open-world-harness] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
-function record(value: unknown, label: string): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(`${label}必须是对象`)
+function fail(message: string | SfProjectCopyFragment): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_f58414a3939fcfa2b84afaa0", `[text-open-world-harness] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message)) }
+function record(value: unknown, label: string | SfProjectCopyFragment): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(((sfDetailP0)=>new SfProjectCopyText("/source_b640652947398f01155599e8",`${sfDetailP0}必须是对象`,{p0:sfDetailP0}))(sfCopyParameter(label)))
   return value as Record<string, unknown>
 }
-function exact(value: Record<string, unknown>, keys: readonly string[], label: string) {
-  if (Object.keys(value).length !== keys.length || Object.keys(value).some(key => !keys.includes(key))) fail(`${label}字段不在允许闭集`)
+function exact(value: Record<string, unknown>, keys: readonly string[], label: string | SfProjectCopyFragment) {
+  if (Object.keys(value).length !== keys.length || Object.keys(value).some(key => !keys.includes(key))) fail(((sfDetailP02)=>new SfProjectCopyText("/source_796063870bb67365548d1676",`${sfDetailP02}字段不在允许闭集`,{p0:sfDetailP02}))(sfCopyParameter(label)))
 }
 function parseJson(output: string): Record<string, unknown> {
   let source = output.trim(); const fenced = source.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/); if (fenced) source = fenced[1]
-  try { return record(JSON.parse(source), '模型输出') } catch (error) { if (error instanceof SyntaxError) fail('模型输出不是有效 JSON'); throw error }
+  try { return record(JSON.parse(source), new SfProjectCopyText("/source_0c72229b7db0e1a90413556b",'模型输出')) } catch (error) { if (error instanceof SyntaxError) fail(new SfProjectCopyText("/source_0da4757c3fa05b53ee75a53d",'模型输出不是有效 JSON')); throw error }
 }
 
 const KIND_BY_SKILL: Record<OpenWorldRuntimeSkillIdV1, OpenWorldExpressionCandidateV1['kind']> = {
@@ -76,22 +77,22 @@ function messages(skillId: OpenWorldRuntimeSkillIdV1, objective: string, context
 
 function parseDraft(skillId: OpenWorldRuntimeSkillIdV1, output: string): OpenWorldExpressionCandidateV1 {
   const source = parseJson(output)
-  exact(source, ['kind', 'instanceKey', 'title', 'text', 'dialogue', 'evidenceEventSequences', 'assertedReferences'], '开放世界表现候选')
+  exact(source, ['kind', 'instanceKey', 'title', 'text', 'dialogue', 'evidenceEventSequences', 'assertedReferences'], new SfProjectCopyText("/source_408e098fc170a908b8349bfe",'开放世界表现候选'))
   if (source.kind !== KIND_BY_SKILL[skillId] || (source.instanceKey !== null && typeof source.instanceKey !== 'string')
     || typeof source.title !== 'string' || typeof source.text !== 'string' || typeof source.dialogue !== 'string'
     || !source.title.trim() || !source.text.trim() || source.title.length > 300 || source.text.length > 20_000 || source.dialogue.length > 20_000
     || !Array.isArray(source.evidenceEventSequences) || !source.evidenceEventSequences.length || source.evidenceEventSequences.length > 128
-    || !Array.isArray(source.assertedReferences) || source.assertedReferences.length > 128) fail('候选结构无效')
-  if (source.kind === 'quest-expression' && !String(source.instanceKey ?? '').trim()) fail('任务表现候选必须引用任务实例')
+    || !Array.isArray(source.assertedReferences) || source.assertedReferences.length > 128) fail(new SfProjectCopyText("/source_ba0c90a8938239e2631b0da8",'候选结构无效'))
+  if (source.kind === 'quest-expression' && !String(source.instanceKey ?? '').trim()) fail(new SfProjectCopyText("/source_8d0a51fca2180164de870763",'任务表现候选必须引用任务实例'))
   const evidenceEventSequences = source.evidenceEventSequences.map((value, index) => {
-    if (!Number.isInteger(value) || Number(value) < 1) fail(`证据序号 ${index} 无效`)
+    if (!Number.isInteger(value) || Number(value) < 1) fail(((sfDetailP03)=>new SfProjectCopyText("/source_b5bd044f1e16dabcd20d9f12",`证据序号 ${sfDetailP03} 无效`,{p0:sfDetailP03}))(sfCopyParameter(index)))
     return Number(value)
   })
-  if (new Set(evidenceEventSequences).size !== evidenceEventSequences.length) fail('证据序号不得重复')
+  if (new Set(evidenceEventSequences).size !== evidenceEventSequences.length) fail(new SfProjectCopyText("/source_030dd5e34571d71c9f6f2e68",'证据序号不得重复'))
   const assertedReferences = source.assertedReferences.map((value, index) => {
-    const reference = record(value, `引用 ${index}`); exact(reference, ['kind', 'key'], `引用 ${index}`)
+    const reference = record(value, ((sfDetailP04)=>new SfProjectCopyText("/source_56344248bf8aa7419518c7e1",`引用 ${sfDetailP04}`,{p0:sfDetailP04}))(sfCopyParameter(index))); exact(reference, ['kind', 'key'], ((sfDetailP05)=>new SfProjectCopyText("/source_56344248bf8aa7419518c7e1",`引用 ${sfDetailP05}`,{p0:sfDetailP05}))(sfCopyParameter(index)))
     if (!['region', 'participant', 'organization', 'quest', 'issue', 'channel'].includes(String(reference.kind))
-      || typeof reference.key !== 'string' || !reference.key.trim()) fail(`引用 ${index} 无效`)
+      || typeof reference.key !== 'string' || !reference.key.trim()) fail(((sfDetailP06)=>new SfProjectCopyText("/source_e44ee0df469390e19909794c",`引用 ${sfDetailP06} 无效`,{p0:sfDetailP06}))(sfCopyParameter(index)))
     return { kind: reference.kind as OpenWorldExpressionCandidateV1['assertedReferences'][number]['kind'], key: reference.key.trim() }
   })
   return { kind: source.kind as OpenWorldExpressionCandidateV1['kind'], instanceKey: source.instanceKey == null ? null : source.instanceKey.trim(), title: source.title.trim(), text: source.text.trim(), dialogue: source.dialogue.trim(), evidenceEventSequences, assertedReferences }
@@ -134,7 +135,7 @@ function contract(input: { objective: string; boundary: Awaited<ReturnType<typeo
 }
 
 async function append(scope: WorkspaceScope, snapshot: AgentRunSnapshotV1, type: Parameters<typeof appendAgentRunEventV1>[0]['type'], payload: unknown) {
-  return appendAgentRunEventV1({ scope, runId: snapshot.run.id, productRuntimeSessionId: snapshot.run.productRuntimeSessionId ?? fail('运行时事件缺少 Instance owner'), type, payload, expectedLastSequence: snapshot.projection.lastSequence } as Parameters<typeof appendAgentRunEventV1>[0])
+  return appendAgentRunEventV1({ scope, runId: snapshot.run.id, productRuntimeSessionId: snapshot.run.productRuntimeSessionId ?? fail(new SfProjectCopyText("/source_7173437f081482ff7e708cf5",'运行时事件缺少 Instance owner')), type, payload, expectedLastSequence: snapshot.projection.lastSequence } as Parameters<typeof appendAgentRunEventV1>[0])
 }
 
 export async function generateOpenWorldRuntimeCandidateV1(input: {
@@ -150,10 +151,10 @@ export async function generateOpenWorldRuntimeCandidateV1(input: {
   input = { ...input, scope: structuredClone(input.scope), ...(input.aiConfig === undefined ? {} : { aiConfig: structuredClone(input.aiConfig) }) }
   await assertTextOpenWorldSessionNewWorkV1({ scope: input.scope, sessionId: input.productRuntimeSessionId, operation: '新运行模型请求' })
   const objective = input.objective.trim()
-  if (!objective || objective.length > 4_000) fail('objective 无效')
+  if (!objective || objective.length > 4_000) fail(new SfProjectCopyText("/source_19cf3e68a4e47ff93fdd8abf",'objective 无效'))
   const skill = getAgentSkillV1(input.skillId)
   const boundary = await captureOpenWorldRuntimeHarnessBoundaryV1({ scope: input.scope, productRuntimeSessionId: input.productRuntimeSessionId })
-  if (!input.runAI && !input.aiConfig) fail('缺少 AI 配置')
+  if (!input.runAI && !input.aiConfig) fail(new SfProjectCopyText("/source_7b6806e79da5226be5e589f0",'缺少 AI 配置'))
   const runtimeBindingHash = await hashCanonicalValue({ executionBinding: createAgentSkillExecutionBindingV1(skill), modelIdentity: input.runAI ? { provider: 'test-adapter', model: 'injected', transport: 'chat-v1' } : { provider: input.aiConfig?.provider, model: input.aiConfig?.model, transport: 'chat-v1' } })
   const runtimeInputBudget = await openWorldRuntimeInputBudgetV1({
     aiConfig: input.aiConfig, projectId: input.scope.projectId,
@@ -166,7 +167,7 @@ export async function generateOpenWorldRuntimeCandidateV1(input: {
   snapshot = await append(input.scope, snapshot, 'step.started', { stepId: OPEN_WORLD_RUNTIME_STEP_ID_V1, attempt: 1 })
   try {
     const assembled = await assembleContext({ projectId: input.scope.projectId, scope: input.scope, worldGroupId: boundary.scope.worldGroupId, productRuntimeSessionId: input.productRuntimeSessionId, sourceKeys: ['openWorldRuntime'], modelConfig: input.aiConfig, provider: input.aiConfig?.provider, model: input.aiConfig?.model, inputBudgetMaxTokens: runtimeInputBudget })
-    if (!assembled.included.includes('openWorldRuntime')) fail('开放世界运行时上下文为空')
+    if (!assembled.included.includes('openWorldRuntime')) fail(new SfProjectCopyText("/source_14b91e7710607a32b00b2346",'开放世界运行时上下文为空'))
     await assertOpenWorldRuntimeHarnessFreshV1({ scope: input.scope, contractScope: snapshot.contract.scope })
     const contextManifest = await createContextManifestFromAssemblyV1({ runId: snapshot.run.id, stepId: OPEN_WORLD_RUNTIME_STEP_ID_V1, attempt: 1, projectId: input.scope.projectId, worldGroupId: boundary.scope.worldGroupId, declaredSourceKeys: ['openWorldRuntime'], assembled, readerVersion: 'text-open-world-player-view-v1' })
     snapshot = await append(input.scope, snapshot, 'context.assembled', { stepId: OPEN_WORLD_RUNTIME_STEP_ID_V1, attempt: 1, manifestHash: contextManifest.manifestHash })
@@ -188,13 +189,13 @@ export async function generateOpenWorldRuntimeCandidateV1(input: {
     snapshot = await append(input.scope, snapshot, 'model.responded', { stepId: OPEN_WORLD_RUNTIME_STEP_ID_V1, attempt: 1, outputHash: await hashCanonicalValue(output) })
     const draft = parseDraft(input.skillId, output)
     const [state, events, session] = await Promise.all([readProductRuntimeState(input.productRuntimeSessionId), db.productRuntimeEvents.where('sessionId').equals(input.productRuntimeSessionId).toArray(), db.productRuntimeSessions.get(input.productRuntimeSessionId)])
-    if (!state.openWorld || !session || session.worldId == null || session.workId == null) fail('模型返回时开放世界实例已失效')
+    if (!state.openWorld || !session || session.worldId == null || session.workId == null) fail(new SfProjectCopyText("/source_1c24b9e1e0be125821959e94",'模型返回时开放世界实例已失效'))
     const playable = await verifyProductRuntimeSessionSourceV1({
       scope: { projectId: session.projectId, worldId: session.worldId, workId: session.workId }, session,
     })
     if (playable.runtimeSourceHash !== session.runtimeSourceHash
       || playable.runtimePackage.productType !== 'text-open-world'
-      || !playable.runtimePackage.openWorld) fail('模型返回时开放世界冻结运行源已失效')
+      || !playable.runtimePackage.openWorld) fail(new SfProjectCopyText("/source_e5c9bfb768539102655a1459",'模型返回时开放世界冻结运行源已失效'))
     validateOpenWorldExpressionCandidate({ candidate: draft, state: state.openWorld, content: playable.runtimePackage.openWorld, events })
     const body = { version: 1 as const, portable: false as const, runId: snapshot.run.id, ...boundary.scope.runtime, contextManifestHash: contextManifest.manifestHash, ...draft }
     const candidate = { ...body, candidateHash: await hashCanonicalValue(body) }
@@ -222,9 +223,9 @@ function isCandidate(value: unknown): value is OpenWorldRuntimeCandidateV1 {
 export async function adoptOpenWorldRuntimeCandidateV1(input: { scope: WorkspaceScope; runId: number }): Promise<{ snapshot: AgentRunSnapshotV1; receiptHash: string; candidate: OpenWorldRuntimeCandidateV1 }> {
   input = { ...input, scope: structuredClone(input.scope) }
   const saved = await readLatestVerifiedAgentRunCheckpointV1(input.scope, input.runId, { owner: 'instance' })
-  if (!saved || !isCandidate(saved.resumePayload)) fail('运行缺少可恢复候选')
+  if (!saved || !isCandidate(saved.resumePayload)) fail(new SfProjectCopyText("/source_908321515be4b418d288d338",'运行缺少可恢复候选'))
   let { snapshot } = saved; const candidate = saved.resumePayload
-  if (candidate.runId !== input.runId || await hashCanonicalValue(candidateBody(candidate)) !== candidate.candidateHash) fail('候选哈希或运行绑定不匹配')
+  if (candidate.runId !== input.runId || await hashCanonicalValue(candidateBody(candidate)) !== candidate.candidateHash) fail(new SfProjectCopyText("/source_e21ca89b43ea9a8a26c07422",'候选哈希或运行绑定不匹配'))
   const adoptionHash = await hashCanonicalValue({ candidateHash: candidate.candidateHash,
     resultingSequence: candidate.baseSequence, resultingStateHash: candidate.stateHash, writeTargets: [] })
   const adoptions = snapshot.events.filter(event => event.type === 'runtime.candidate.adopted'
@@ -233,9 +234,9 @@ export async function adoptOpenWorldRuntimeCandidateV1(input: { scope: Workspace
     event.type !== 'runtime.candidate.adopted' || event.runId !== candidate.runId || event.payload.stepId !== OPEN_WORLD_RUNTIME_STEP_ID_V1
     || event.payload.candidateHash !== candidate.candidateHash || event.payload.adoptionHash !== adoptionHash
     || event.payload.baseSequence !== candidate.baseSequence || event.payload.resultingSequence !== candidate.baseSequence
-    || event.payload.commandIds.length !== 0))) fail('已有只读采用证据与冻结候选不匹配')
+    || event.payload.commandIds.length !== 0))) fail(new SfProjectCopyText("/source_48ccf2fef0eba4d43c83effe",'已有只读采用证据与冻结候选不匹配'))
   const adopted = adoptions[0]
-  if (adopted?.type === 'runtime.candidate.adopted' && snapshot.projection.state === 'completed') return { snapshot, candidate, receiptHash: snapshot.projection.terminalReceiptHash ?? fail('已采用运行缺少终验回执') }
+  if (adopted?.type === 'runtime.candidate.adopted' && snapshot.projection.state === 'completed') return { snapshot, candidate, receiptHash: snapshot.projection.terminalReceiptHash ?? fail(new SfProjectCopyText("/source_f49bf860ce9983c518553087",'已采用运行缺少终验回执')) }
   if (!adopted) await assertTextOpenWorldSessionNewWorkV1({ scope: input.scope, sessionId: candidate.productRuntimeSessionId,
     operation: '采纳新的开放世界表现候选' })
   try { await assertOpenWorldRuntimeHarnessFreshV1({ scope: input.scope, contractScope: snapshot.contract.scope }) }
@@ -245,9 +246,9 @@ export async function adoptOpenWorldRuntimeCandidateV1(input: { scope: Workspace
     throw Object.assign(error instanceof Error ? error : new SfProjectCopyError("/source_8fc5ae1c0d75d8018c0b0510", '运行时候选已过期'), { snapshot })
   }
   const [state, events, version, session] = await Promise.all([readProductRuntimeState(candidate.productRuntimeSessionId), db.productRuntimeEvents.where('sessionId').equals(candidate.productRuntimeSessionId).sortBy('sequence'), readProductRuntimeStateVersion(candidate.productRuntimeSessionId), db.productRuntimeSessions.get(candidate.productRuntimeSessionId)])
-  if (!state.openWorld || !session || session.worldId == null || session.workId == null) fail('开放世界实例已失效')
+  if (!state.openWorld || !session || session.worldId == null || session.workId == null) fail(new SfProjectCopyText("/source_7245d70176f4a1e7ac8817b8",'开放世界实例已失效'))
   const frozen = await verifyFormalRuntimeSourceV1(session, ['text-open-world'])
-  if (frozen.packageHash !== session.runtimeSourceHash || !frozen.runtimePackage.openWorld) fail('开放世界冻结运行源已失效')
+  if (frozen.packageHash !== session.runtimeSourceHash || !frozen.runtimePackage.openWorld) fail(new SfProjectCopyText("/source_9a250eed59c12ab85ae2b0a4",'开放世界冻结运行源已失效'))
   validateOpenWorldExpressionCandidate({ candidate, state: state.openWorld, content: frozen.runtimePackage.openWorld, events })
   if (!adopted) snapshot = await appendRuntimeCandidateAdoptedV1({ scope: input.scope, runId: snapshot.run.id, expectedLastSequence: snapshot.projection.lastSequence, payload: { stepId: OPEN_WORLD_RUNTIME_STEP_ID_V1, candidateHash: candidate.candidateHash, adoptionHash, commandIds: [], baseSequence: candidate.baseSequence, resultingSequence: version.sequence } })
   const finished = await finishOpenWorldReadOnlyAdoptionV1({ scope: input.scope, snapshot, candidate,

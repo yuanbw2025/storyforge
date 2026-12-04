@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {
   createAgentSkillExecutionBindingV2,
@@ -350,69 +351,69 @@ export const TEXT_OPEN_WORLD_RUNTIME_AI_SKILL_CONTRACT_BY_ID_V1: ReadonlyMap<
   TextOpenWorldRuntimeAISkillContractV1
 > = new Map(TEXT_OPEN_WORLD_RUNTIME_AI_SKILL_CONTRACTS_V1.map(item => [item.skillId, item]))
 
-function fail(message: string): never {
-  throw ((sfErrorP0) => new SfProjectCopyError("/source_846ab85b6fcc3412cf7d3e77", `[text-open-world-runtime-ai-contract] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
+function fail(message: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_846ab85b6fcc3412cf7d3e77", `[text-open-world-runtime-ai-contract] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message))
 }
 
 export function validateTextOpenWorldRuntimeAISkillContractsV1(
   contracts: readonly TextOpenWorldRuntimeAISkillContractV1[],
 ): void {
-  if (contracts.length !== TEXT_OPEN_WORLD_RUNTIME_AI_SKILL_IDS_V1.length) fail('Skill合同数量不完整')
+  if (contracts.length !== TEXT_OPEN_WORLD_RUNTIME_AI_SKILL_IDS_V1.length) fail(new SfProjectCopyText("/source_45158b904ef8d0e80796fcdd",'Skill合同数量不完整'))
   const skillIds = new Set<string>()
   const capabilities = new Set<string>()
   const entryIds = new Set<string>()
   const schemaIds = new Set<string>()
   for (const item of contracts) {
-    if (item.version !== 1 || item.productType !== 'text-open-world' || item.phase !== 'runtime') fail('产品阶段或版本无效')
+    if (item.version !== 1 || item.productType !== 'text-open-world' || item.phase !== 'runtime') fail(new SfProjectCopyText("/source_196cb0d2d1463b1d50b9dc59",'产品阶段或版本无效'))
     const expectedAvailability = 'player-ui-routed'
-    if (item.availability !== expectedAvailability) fail(`${item.skillId} UI接入状态与已完成工作包不一致`)
-    if (skillIds.has(item.skillId) || capabilities.has(item.capability) || entryIds.has(item.formalEntryId)) fail('Skill、能力或正式入口重复')
+    if (item.availability !== expectedAvailability) fail(((sfDetailP0)=>new SfProjectCopyText("/source_fde7d9e52e76c10e5c9e949f",`${sfDetailP0} UI接入状态与已完成工作包不一致`,{p0:sfDetailP0}))(sfCopyParameter(item.skillId)))
+    if (skillIds.has(item.skillId) || capabilities.has(item.capability) || entryIds.has(item.formalEntryId)) fail(new SfProjectCopyText("/source_ae8ba72931041a25e272aac4",'Skill、能力或正式入口重复'))
     skillIds.add(item.skillId); capabilities.add(item.capability); entryIds.add(item.formalEntryId)
     const skill = getAgentSkillV1(item.skillId)
-    if (skill.promptVersion !== item.promptVersion || skill.maxOutputTokens !== item.budget.maxOutputTokens) fail(`${item.skillId} Prompt或输出预算未与Skill注册表同源`)
-    if (skill.writeTargets.length !== 0 || item.writes.formalStateWriteTargets.length !== 0 || item.writes.adoptAllowed) fail(`${item.skillId} 不得获得正式状态写权限`)
+    if (skill.promptVersion !== item.promptVersion || skill.maxOutputTokens !== item.budget.maxOutputTokens) fail(((sfDetailP02)=>new SfProjectCopyText("/source_04645afdc67d15c6ed254cbd",`${sfDetailP02} Prompt或输出预算未与Skill注册表同源`,{p0:sfDetailP02}))(sfCopyParameter(item.skillId)))
+    if (skill.writeTargets.length !== 0 || item.writes.formalStateWriteTargets.length !== 0 || item.writes.adoptAllowed) fail(((sfDetailP03)=>new SfProjectCopyText("/source_20cce2512434e50c000023ce",`${sfDetailP03} 不得获得正式状态写权限`,{p0:sfDetailP03}))(sfCopyParameter(item.skillId)))
     if (JSON.stringify(skill.contextSourceKeys) !== JSON.stringify(item.reads.contextSourceKeys)
-      || skill.optionalContextSourceKeys.length !== 0 || skill.readToolNames.length !== 0) fail(`${item.skillId} 读取集合与Skill注册表不一致`)
+      || skill.optionalContextSourceKeys.length !== 0 || skill.readToolNames.length !== 0) fail(((sfDetailP04)=>new SfProjectCopyText("/source_db6611f616726779c8434147",`${sfDetailP04} 读取集合与Skill注册表不一致`,{p0:sfDetailP04}))(sfCopyParameter(item.skillId)))
     const gateway = skill.contextGateway
     if (!gateway || gateway.rollout !== 'required'
       || JSON.stringify(gateway.providerSourceKeys) !== JSON.stringify(item.reads.contextSourceKeys)
       || gateway.allowOriginalRead || gateway.allowedDepths.includes('original')) {
-      fail(`${item.skillId} 未接入只读按需Context Gateway`)
+      fail(((sfDetailP05)=>new SfProjectCopyText("/source_189771e835a989360193bc7c",`${sfDetailP05} 未接入只读按需Context Gateway`,{p0:sfDetailP05}))(sfCopyParameter(item.skillId)))
     }
-    if (!item.reads.logicalSlices.length || !item.reads.forbiddenSlices.length || !item.reads.contextManifestRequired) fail(`${item.skillId} 读取策略不完整`)
+    if (!item.reads.logicalSlices.length || !item.reads.forbiddenSlices.length || !item.reads.contextManifestRequired) fail(((sfDetailP06)=>new SfProjectCopyText("/source_d149ea9f57ff24d40ed18827",`${sfDetailP06} 读取策略不完整`,{p0:sfDetailP06}))(sfCopyParameter(item.skillId)))
     if (!item.model.providerAgnostic || item.model.selectionPolicy !== 'global-runtime-task-routing'
       || item.model.credentialPolicy !== 'configured-byok-never-persist-in-run'
       || item.model.requiredCapabilities.join(',') !== 'chat,strict-json'
-      || !item.model.freezeResolutionPerRun) fail(`${item.skillId} 模型选择或凭证边界无效`)
+      || !item.model.freezeResolutionPerRun) fail(((sfDetailP07)=>new SfProjectCopyText("/source_7f10866df68a776dc95f53ad",`${sfDetailP07} 模型选择或凭证边界无效`,{p0:sfDetailP07}))(sfCopyParameter(item.skillId)))
     if (item.model.minimumContextWindow < item.budget.maxInputTokens
       || item.model.temperatureMinimum < 0 || item.model.temperatureMaximum > 1
-      || item.model.temperatureMinimum > item.model.temperatureMaximum) fail(`${item.skillId} 模型能力边界无效`)
+      || item.model.temperatureMinimum > item.model.temperatureMaximum) fail(((sfDetailP08)=>new SfProjectCopyText("/source_99b7abc8bc8f0313d6f0ba3f",`${sfDetailP08} 模型能力边界无效`,{p0:sfDetailP08}))(sfCopyParameter(item.skillId)))
     if (item.budget.maxModelCalls !== 1 || item.budget.maxToolCalls !== 0 || item.budget.maxAttemptsPerStep !== 1
       || !Number.isSafeInteger(item.budget.maxInputTokens) || item.budget.maxInputTokens < 1
       || !Number.isSafeInteger(item.budget.maxOutputTokens) || item.budget.maxOutputTokens < 1
       || !Number.isSafeInteger(item.budget.maxDurationMs) || item.budget.maxDurationMs < 1
-      || !Number.isFinite(item.budget.maxEstimatedCostUsd) || item.budget.maxEstimatedCostUsd <= 0) fail(`${item.skillId} 预算无效`)
+      || !Number.isFinite(item.budget.maxEstimatedCostUsd) || item.budget.maxEstimatedCostUsd <= 0) fail(((sfDetailP09)=>new SfProjectCopyText("/source_bcfe07f2939c5366b4c70088",`${sfDetailP09} 预算无效`,{p0:sfDetailP09}))(sfCopyParameter(item.skillId)))
     if (item.failurePolicy.hiddenRetryAllowed || item.failurePolicy.unknownResult !== 'do-not-resend-query-by-run'
-      || item.failurePolicy.staleInput !== 'discard-candidate') fail(`${item.skillId} 失败策略允许隐藏重发或过期采用`)
+      || item.failurePolicy.staleInput !== 'discard-candidate') fail(((sfDetailP010)=>new SfProjectCopyText("/source_49505225a7b1c51b91af2039",`${sfDetailP010} 失败策略允许隐藏重发或过期采用`,{p0:sfDetailP010}))(sfCopyParameter(item.skillId)))
     const candidateSchema = item.candidateSchema
     if (candidateSchema.version !== 1 || candidateSchema.transport !== 'strict-json' || candidateSchema.additionalProperties !== false
-      || !candidateSchema.schemaId.trim() || schemaIds.has(candidateSchema.schemaId) || !candidateSchema.fields.length) fail(`${item.skillId} 输出Schema无效`)
+      || !candidateSchema.schemaId.trim() || schemaIds.has(candidateSchema.schemaId) || !candidateSchema.fields.length) fail(((sfDetailP011)=>new SfProjectCopyText("/source_45c417ac9a7a9ef40f4a87d1",`${sfDetailP011} 输出Schema无效`,{p0:sfDetailP011}))(sfCopyParameter(item.skillId)))
     schemaIds.add(candidateSchema.schemaId)
     const fieldNames = candidateSchema.fields.map(candidateField => candidateField.name)
-    if (new Set(fieldNames).size !== fieldNames.length || !candidateSchema.fields.some(candidateField => candidateField.name === 'kind' && candidateField.required)) fail(`${item.skillId} 输出Schema字段闭集无效`)
+    if (new Set(fieldNames).size !== fieldNames.length || !candidateSchema.fields.some(candidateField => candidateField.name === 'kind' && candidateField.required)) fail(((sfDetailP012)=>new SfProjectCopyText("/source_603aa535f304b5722a64e262",`${sfDetailP012} 输出Schema字段闭集无效`,{p0:sfDetailP012}))(sfCopyParameter(item.skillId)))
     for (const candidateField of candidateSchema.fields) {
-      if (!candidateField.name.trim()) fail(`${item.skillId} 输出Schema存在空字段`)
-      if (candidateField.constValue && candidateField.enumValues) fail(`${item.skillId}.${candidateField.name} 不能同时声明const与enum`)
-      if (candidateField.enumValues && (!candidateField.enumValues.length || new Set(candidateField.enumValues).size !== candidateField.enumValues.length)) fail(`${item.skillId}.${candidateField.name} 枚举无效`)
+      if (!candidateField.name.trim()) fail(((sfDetailP013)=>new SfProjectCopyText("/source_e104f399d8b9a08f590d2ab8",`${sfDetailP013} 输出Schema存在空字段`,{p0:sfDetailP013}))(sfCopyParameter(item.skillId)))
+      if (candidateField.constValue && candidateField.enumValues) fail(((sfDetailP014,sfDetailP1)=>new SfProjectCopyText("/source_ee05d76447d2035c92932e95",`${sfDetailP014}.${sfDetailP1} 不能同时声明const与enum`,{p0:sfDetailP014,p1:sfDetailP1}))(sfCopyParameter(item.skillId),sfCopyParameter(candidateField.name)))
+      if (candidateField.enumValues && (!candidateField.enumValues.length || new Set(candidateField.enumValues).size !== candidateField.enumValues.length)) fail(((sfDetailP015,sfDetailP12)=>new SfProjectCopyText("/source_692d080931692974990fbed1",`${sfDetailP015}.${sfDetailP12} 枚举无效`,{p0:sfDetailP015,p1:sfDetailP12}))(sfCopyParameter(item.skillId),sfCopyParameter(candidateField.name)))
     }
     const entry = getFormalAIEntryBindingV1(item.formalEntryId)
     if (entry.skillId !== item.skillId || entry.executionBoundary !== 'product-runtime' || entry.entryKind !== 'formal'
       || entry.runContractBuilderId !== TEXT_OPEN_WORLD_RUNTIME_AI_RUN_CONTRACT_BUILDER_ID_V1
       || entry.adoptAllowed || entry.adoptionTargets.length !== 0
       || entry.categories.length !== 1 || entry.categories[0] !== item.model.routeCategory
-      || entry.candidateKind !== candidateSchema.schemaId) fail(`${item.skillId} 正式AI入口与运行合同不一致`)
+      || entry.candidateKind !== candidateSchema.schemaId) fail(((sfDetailP016)=>new SfProjectCopyText("/source_bd7fb1c12f104cf1c4fb04e0",`${sfDetailP016} 正式AI入口与运行合同不一致`,{p0:sfDetailP016}))(sfCopyParameter(item.skillId)))
   }
-  for (const skillId of TEXT_OPEN_WORLD_RUNTIME_AI_SKILL_IDS_V1) if (!skillIds.has(skillId)) fail(`缺少Skill合同 ${skillId}`)
+  for (const skillId of TEXT_OPEN_WORLD_RUNTIME_AI_SKILL_IDS_V1) if (!skillIds.has(skillId)) fail(((sfDetailP017)=>new SfProjectCopyText("/source_272531e09671c0d63932e513",`缺少Skill合同 ${sfDetailP017}`,{p0:sfDetailP017}))(sfCopyParameter(skillId)))
 }
 
 validateTextOpenWorldRuntimeAISkillContractsV1(TEXT_OPEN_WORLD_RUNTIME_AI_SKILL_CONTRACTS_V1)
@@ -420,7 +421,7 @@ validateTextOpenWorldRuntimeAISkillContractsV1(TEXT_OPEN_WORLD_RUNTIME_AI_SKILL_
 export function getTextOpenWorldRuntimeAISkillContractV1(
   skillId: TextOpenWorldRuntimeAISkillIdV1,
 ): TextOpenWorldRuntimeAISkillContractV1 {
-  return TEXT_OPEN_WORLD_RUNTIME_AI_SKILL_CONTRACT_BY_ID_V1.get(skillId) ?? fail(`未登记Skill ${skillId}`)
+  return TEXT_OPEN_WORLD_RUNTIME_AI_SKILL_CONTRACT_BY_ID_V1.get(skillId) ?? fail(((sfDetailP018)=>new SfProjectCopyText("/source_d66d16c4a1ccf4fdf53f2a0e",`未登记Skill ${sfDetailP018}`,{p0:sfDetailP018}))(sfCopyParameter(skillId)))
 }
 
 function assertRuntimeScope(scope: AgentRunScopeV1): void {
@@ -430,7 +431,7 @@ function assertRuntimeScope(scope: AgentRunScopeV1): void {
     || !Number.isSafeInteger(runtime.baseSequence) || runtime.baseSequence < 0
     || !/^[a-f0-9]{64}$/.test(runtime.stateHash)
     || !/^[a-f0-9]{64}$/.test(runtime.visibilityHash)
-    || !/^[a-f0-9]{64}$/.test(runtime.releaseHash)) fail('Run scope缺少精确Release/Session/Sequence/State/Visibility边界')
+    || !/^[a-f0-9]{64}$/.test(runtime.releaseHash)) fail(new SfProjectCopyText("/source_983c17911fb7a3a8550fb2fe",'Run scope缺少精确Release/Session/Sequence/State/Visibility边界'))
 }
 
 export async function createTextOpenWorldRuntimeAIRunContractV1(input: {
@@ -440,9 +441,9 @@ export async function createTextOpenWorldRuntimeAIRunContractV1(input: {
   runtimeBindingHash: string
 }): Promise<AgentRunContractV3> {
   const objective = input.objective.trim()
-  if (!objective || objective.length > 4_000) fail('objective无效')
+  if (!objective || objective.length > 4_000) fail(new SfProjectCopyText("/source_5c85d49048e12605a1d4d1c4",'objective无效'))
   assertRuntimeScope(input.scope)
-  if (!/^[a-f0-9]{64}$/.test(input.runtimeBindingHash)) fail('runtimeBindingHash无效')
+  if (!/^[a-f0-9]{64}$/.test(input.runtimeBindingHash)) fail(new SfProjectCopyText("/source_f2d60bc3746bf560a8864191",'runtimeBindingHash无效'))
   const registered = getTextOpenWorldRuntimeAISkillContractV1(input.skillId)
   const skill = getAgentSkillV1(registered.skillId)
   const [skillBinding, formalEntry] = await Promise.all([

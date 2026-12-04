@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { addTextOpenWorldTaskUsageV1, readTextOpenWorldObservedTokenPairV1 } from './production-usage'
 import type { ChatResult } from '../ai/client'
@@ -161,8 +162,8 @@ export interface TextOpenWorldSourceCurationArtifactsV1 {
   gapReport: TextOpenWorldSourceGapReportV1
 }
 
-function fail(message: string): never {
-  throw ((sfErrorP0) => new SfProjectCopyError("/source_bbed7f5f332fe9110801a7d2", `[text-open-world-source-curation] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
+function fail(message: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_bbed7f5f332fe9110801a7d2", `[text-open-world-source-curation] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message))
 }
 
 class SourceCurationEvidenceError extends Error {
@@ -171,63 +172,63 @@ class SourceCurationEvidenceError extends Error {
   }
 }
 
-function record(value: unknown, label: string): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(`${label} 必须是对象`)
+function record(value: unknown, label: string | SfProjectCopyFragment): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(((sfDetailP0)=>new SfProjectCopyText("/source_7cf1621755353d73468f17f0",`${sfDetailP0} 必须是对象`,{p0:sfDetailP0}))(sfCopyParameter(label)))
   return value as Record<string, unknown>
 }
 
-function exactKeys(value: Record<string, unknown>, keys: readonly string[], label: string): void {
+function exactKeys(value: Record<string, unknown>, keys: readonly string[], label: string | SfProjectCopyFragment): void {
   const expected = new Set(keys)
   const actual = Object.keys(value)
   if (actual.length !== keys.length || actual.some(key => !expected.has(key))) {
-    fail(`${label} 字段不精确`)
+    fail(((sfDetailP02)=>new SfProjectCopyText("/source_af199aad8ee00832bda97497",`${sfDetailP02} 字段不精确`,{p0:sfDetailP02}))(sfCopyParameter(label)))
   }
 }
 
-function text(value: unknown, label: string, maximum = 8_000, allowEmpty = false): string {
-  if (typeof value !== 'string') fail(`${label} 必须是字符串`)
+function text(value: unknown, label: string | SfProjectCopyFragment, maximum = 8_000, allowEmpty = false): string {
+  if (typeof value !== 'string') fail(((sfDetailP03)=>new SfProjectCopyText("/source_105f4c9e14088064ffa0f788",`${sfDetailP03} 必须是字符串`,{p0:sfDetailP03}))(sfCopyParameter(label)))
   const normalized = value.trim().normalize('NFC')
-  if ((!allowEmpty && !normalized) || normalized.length > maximum) fail(`${label} 为空或过长`)
+  if ((!allowEmpty && !normalized) || normalized.length > maximum) fail(((sfDetailP04)=>new SfProjectCopyText("/source_cf7a17e1a1147277c73b3e4b",`${sfDetailP04} 为空或过长`,{p0:sfDetailP04}))(sfCopyParameter(label)))
   return normalized
 }
 
-function stableKey(value: unknown, label: string): string {
+function stableKey(value: unknown, label: string | SfProjectCopyFragment): string {
   const normalized = text(value, label, 200)
-  if (!STABLE_KEY.test(normalized)) fail(`${label} 不是稳定 key`)
+  if (!STABLE_KEY.test(normalized)) fail(((sfDetailP05)=>new SfProjectCopyText("/source_0efe6b06abd8fcb0c703451f",`${sfDetailP05} 不是稳定 key`,{p0:sfDetailP05}))(sfCopyParameter(label)))
   return normalized
 }
 
-function timestamp(value: number, label: string): number {
-  if (!Number.isSafeInteger(value) || value < 0) fail(`${label} 不是合法时间`)
+function timestamp(value: number, label: string | SfProjectCopyFragment): number {
+  if (!Number.isSafeInteger(value) || value < 0) fail(((sfDetailP06)=>new SfProjectCopyText("/source_0d978b750adbb27c6b725286",`${sfDetailP06} 不是合法时间`,{p0:sfDetailP06}))(sfCopyParameter(label)))
   return value
 }
 
-function integer(value: unknown, label: string, minimum: number, maximum: number): number {
+function integer(value: unknown, label: string | SfProjectCopyFragment, minimum: number, maximum: number): number {
   if (!Number.isSafeInteger(value) || Number(value) < minimum || Number(value) > maximum) {
-    fail(`${label} 不是 ${minimum}-${maximum} 整数`)
+    fail(((sfDetailP07,sfDetailP1,sfDetailP2)=>new SfProjectCopyText("/source_77cb2bd08faf8f9e5433ea85",`${sfDetailP07} 不是 ${sfDetailP1}-${sfDetailP2} 整数`,{p0:sfDetailP07,p1:sfDetailP1,p2:sfDetailP2}))(sfCopyParameter(label),sfCopyParameter(minimum),sfCopyParameter(maximum)))
   }
   return Number(value)
 }
 
-function enumValue<T extends string>(value: unknown, allowed: readonly T[], label: string): T {
-  if (typeof value !== 'string' || !allowed.includes(value as T)) fail(`${label} 枚举无效`)
+function enumValue<T extends string>(value: unknown, allowed: readonly T[], label: string | SfProjectCopyFragment): T {
+  if (typeof value !== 'string' || !allowed.includes(value as T)) fail(((sfDetailP08)=>new SfProjectCopyText("/source_4cf67ba1216c2dd752c87a4f",`${sfDetailP08} 枚举无效`,{p0:sfDetailP08}))(sfCopyParameter(label)))
   return value as T
 }
 
-function stringArray(value: unknown, label: string, maximum: number, stable = false): string[] {
-  if (!Array.isArray(value) || value.length > maximum) fail(`${label} 必须是有界数组`)
+function stringArray(value: unknown, label: string | SfProjectCopyFragment, maximum: number, stable = false): string[] {
+  if (!Array.isArray(value) || value.length > maximum) fail(((sfDetailP09)=>new SfProjectCopyText("/source_2da57908d5d3ba4d8c0a323b",`${sfDetailP09} 必须是有界数组`,{p0:sfDetailP09}))(sfCopyParameter(label)))
   const result = value.map((item, index) => stable
-    ? stableKey(item, `${label}[${index}]`)
-    : text(item, `${label}[${index}]`, 2_000))
-  if (new Set(result).size !== result.length) fail(`${label} 不得重复`)
+    ? stableKey(item, sfCopyPath(["","[","]"],[sfCopyParameter(label),sfCopyParameter(index)]))
+    : text(item, sfCopyPath(["","[","]"],[sfCopyParameter(label),sfCopyParameter(index)]), 2_000))
+  if (new Set(result).size !== result.length) fail(((sfDetailP010)=>new SfProjectCopyText("/source_af2e07fcd1ac22b98f055c1c",`${sfDetailP010} 不得重复`,{p0:sfDetailP010}))(sfCopyParameter(label)))
   return result
 }
 
-function exactStringSet(actual: readonly string[], expected: readonly string[], label: string): void {
+function exactStringSet(actual: readonly string[], expected: readonly string[], label: string | SfProjectCopyFragment): void {
   const left = [...actual].sort()
   const right = [...expected].sort()
   if (left.length !== right.length || left.some((value, index) => value !== right[index])) {
-    fail(`${label} 与实际读取单元不一致`)
+    fail(((sfDetailP011)=>new SfProjectCopyText("/source_c6b7ed82ce6f4af445e8fb83",`${sfDetailP011} 与实际读取单元不一致`,{p0:sfDetailP011}))(sfCopyParameter(label)))
   }
 }
 
@@ -237,7 +238,7 @@ function sourceUnitRows(
   return rows.map(row => {
     let payload: unknown
     try { payload = JSON.parse(row.payloadJson) }
-    catch { fail(`SourcePinUnit JSON 损坏:${row.artifactKey}`) }
+    catch { fail(((sfDetailP012)=>new SfProjectCopyText("/source_cdf06920825905bdfb676125",`SourcePinUnit JSON 损坏:${sfDetailP012}`,{p0:sfDetailP012}))(sfCopyParameter(row.artifactKey))) }
     return { payload: payload as TextOpenWorldSourcePinUnitV1, artifactContentHash: row.contentHash }
   })
 }
@@ -249,7 +250,7 @@ async function acceptedSourceBundle(input: {
   const accepted = await readAcceptedTextOpenWorldSourcePinBundleV1(input)
   let pin: unknown
   try { pin = JSON.parse(accepted.pinArtifact.payloadJson) }
-  catch { fail('SourcePin JSON 损坏') }
+  catch { fail(new SfProjectCopyText("/source_cc8f0403d40eba5ba5a43896",'SourcePin JSON 损坏')) }
   return validateTextOpenWorldSourcePinBundleV1({
     pin: pin as TextOpenWorldSourcePinBundleV1['pin'],
     units: sourceUnitRows(accepted.unitArtifacts),
@@ -263,15 +264,15 @@ export async function readTextOpenWorldSourcePinContextV1(
   input: AssembleContextInput,
 ): Promise<string> {
   if (!input.scope || !Number.isInteger(input.productBuildId) || input.productBuildId! < 1) {
-    fail('上下文读取缺少 scope/productBuildId')
+    fail(new SfProjectCopyText("/source_c5d2c82fe4de9735f32c27d4",'上下文读取缺少 scope/productBuildId'))
   }
   const bundle = await acceptedSourceBundle({ scope: input.scope, buildId: input.productBuildId! })
   const requested = input.textOpenWorldSourceUnitKeys ?? []
-  if (new Set(requested).size !== requested.length) fail('本批 SourcePin unit selector 重复')
+  if (new Set(requested).size !== requested.length) fail(new SfProjectCopyText("/source_061ec5ab7766f72cdf33cfeb",'本批 SourcePin unit selector 重复'))
   const byKey = new Map(bundle.units.map(item => [item.payload.unitKey, item.payload]))
   const selected = requested.map(unitKey => {
     const unit = byKey.get(unitKey)
-    if (!unit) fail(`本批 SourcePin unit selector 越界:${unitKey}`)
+    if (!unit) fail(((sfDetailP013)=>new SfProjectCopyText("/source_efc609d6a0feb96d03e1b872",`本批 SourcePin unit selector 越界:${sfDetailP013}`,{p0:sfDetailP013}))(sfCopyParameter(unitKey)))
     return {
       unitKey: unit.unitKey,
       kind: unit.kind,
@@ -358,13 +359,13 @@ async function novelBatches(input: {
     const evidence = (assembled.sourceEvidence ?? []).find(item => item.key === 'text-open-world.source-pin')
     if (!evidence || evidence.status !== 'included' || evidence.delivery !== 'full'
       || assembled.overBudgetAfterTrim) {
-      fail(`小说来源批次没有通过注册Context Source完整交付:${batchKey(index)}`)
+      fail(((sfDetailP014)=>new SfProjectCopyText("/source_919be83025fb52bea909f216",`小说来源批次没有通过注册Context Source完整交付:${sfDetailP014}`,{p0:sfDetailP014}))(sfCopyParameter(batchKey(index))))
     }
     const reads = await Promise.all(group.map(async item => {
       const content = item.unit.contentText
-      if (!content) fail(`小说来源单元缺少冻结正文:${item.unit.unitKey}`)
+      if (!content) fail(((sfDetailP015)=>new SfProjectCopyText("/source_7193658882bbb729b230da13",`小说来源单元缺少冻结正文:${sfDetailP015}`,{p0:sfDetailP015}))(sfCopyParameter(item.unit.unitKey)))
       const deliveredContentHash = await hashProductProductionValueV2(content)
-      if (deliveredContentHash !== item.unit.sourceContentHash) fail(`小说来源单元Hash漂移:${item.unit.unitKey}`)
+      if (deliveredContentHash !== item.unit.sourceContentHash) fail(((sfDetailP016)=>new SfProjectCopyText("/source_c895490f29ab93ef52d04a8d",`小说来源单元Hash漂移:${sfDetailP016}`,{p0:sfDetailP016}))(sfCopyParameter(item.unit.unitKey)))
       return {
         unitKey: item.unit.unitKey,
         content,
@@ -415,7 +416,7 @@ async function worldBatches(input: {
   requireSourcePlan: boolean
 }): Promise<CurationBatchV1[]> {
   const available = await verifyTextOpenWorldSourcePinAvailabilityV1({ scope: input.scope, pin: input.bundle.pin })
-  if (available.kind !== 'world-release') fail('WorldRelease SourcePin 无法解析本地冻结来源')
+  if (available.kind !== 'world-release') fail(new SfProjectCopyText("/source_af512e56300a832ab95989ce",'WorldRelease SourcePin 无法解析本地冻结来源'))
   const [production, build] = await Promise.all([
     db.productProductions.get(input.productionId),
     db.productBuilds.get(input.buildId),
@@ -425,12 +426,12 @@ async function worldBatches(input: {
       .where('[productionId+revision]').equals([production.id, production.currentBriefRevision]).first()
     : null
   if (input.requireSourcePlan && (!briefRow || briefRow.status !== 'authorized')) {
-    fail('正式P1缺少已授权Brief/SourcePlan')
+    fail(new SfProjectCopyText("/source_385d71da58762289cd32f044",'正式P1缺少已授权Brief/SourcePlan'))
   }
   const creatorContracts = briefRow?.status === 'authorized'
     && briefRow.briefKind === 'text-open-world-creator-v1'
     ? await (async () => {
-        if (!build || build.productionId !== input.productionId) fail('正式P1缺少当前Build')
+        if (!build || build.productionId !== input.productionId) fail(new SfProjectCopyText("/source_c29c8a9955bdc37df31257c9",'正式P1缺少当前Build'))
         const { readTextOpenWorldCreatorDerivedBuildAuthorityV1 } = await import('./creator-derived-authority')
         return (await readTextOpenWorldCreatorDerivedBuildAuthorityV1({
           scope: input.scope, buildId: input.buildId,
@@ -443,11 +444,11 @@ async function worldBatches(input: {
     : null
   if (input.requireSourcePlan && (!build || build.productionId !== input.productionId
     || (!sourcePlan && !creatorContracts))) {
-    fail('正式P1缺少当前Build或可验证SourcePlan')
+    fail(new SfProjectCopyText("/source_4853235c5c78e52f32fcd8ec",'正式P1缺少当前Build或可验证SourcePlan'))
   }
   if (sourcePlan && (sourcePlan.worldReference.localReleaseRecordId !== available.worldReference.localReleaseRecordId
     || sourcePlan.worldReference.releaseHash !== available.worldReference.releaseHash)) {
-    fail('P1 SourcePin与冻结SourcePlan不属于同一WorldRelease')
+    fail(new SfProjectCopyText("/source_5c68b6919b00fd574cbc95a6",'P1 SourcePin与冻结SourcePlan不属于同一WorldRelease'))
   }
   const creatorWorldPlan = creatorContracts?.sourcePlan.sourceKind === 'world-release'
     && creatorContracts.sourcePlan.selection.kind === 'world-release'
@@ -461,7 +462,7 @@ async function worldBatches(input: {
   if (creatorContracts && (!creatorWorldPlan
     || creatorWorldPlan.referenceHash !== available.worldReference.referenceHash
     || creatorWorldPlan.releaseHash !== available.worldReference.releaseHash)) {
-    fail('P1 SourcePin与Creator SourcePlan不属于同一WorldRelease')
+    fail(new SfProjectCopyText("/source_52985427ae9618f7ec0bbeb3",'P1 SourcePin与Creator SourcePlan不属于同一WorldRelease'))
   }
   const boundary = sourcePlan ? await resolveProductSourceReadBoundary(sourcePlan) : null
   const catalog = await openWorldSemanticResourceCatalogV1({
@@ -475,18 +476,18 @@ async function worldBatches(input: {
   const descriptors = catalog.resources.filter(item => unitByResource.has(item.resourceKey))
     .sort((left, right) => descriptorPriority(left) - descriptorPriority(right)
       || left.resourceKey.localeCompare(right.resourceKey))
-  if (descriptors.length !== unitByResource.size) fail('WorldRelease目录未覆盖SourcePin全部资源')
+  if (descriptors.length !== unitByResource.size) fail(new SfProjectCopyText("/source_ce2d389c7896aaf6f0230517",'WorldRelease目录未覆盖SourcePin全部资源'))
   const allowedResourceKeys = new Set(
     creatorWorldPlan?.resourceKeys
       ?? boundary?.allowedResourceKeys
       ?? descriptors.map(item => item.resourceKey),
   )
   if (descriptors.some(descriptor => !allowedResourceKeys.has(descriptor.resourceKey))) {
-    fail('P1 SourcePin包含SourcePlan未授权资源')
+    fail(new SfProjectCopyText("/source_2ddf7ff3524431769f83d093",'P1 SourcePin包含SourcePlan未授权资源'))
   }
   for (const descriptor of descriptors) {
     if (descriptor.contentHash !== unitByResource.get(descriptor.resourceKey)!.sourceContentHash) {
-      fail(`WorldRelease资源Hash与SourcePin不一致:${descriptor.resourceKey}`)
+      fail(((sfDetailP017)=>new SfProjectCopyText("/source_7403afd42d34372a9e3a97f1",`WorldRelease资源Hash与SourcePin不一致:${sfDetailP017}`,{p0:sfDetailP017}))(sfCopyParameter(descriptor.resourceKey)))
     }
   }
   const groups = batchUnitsByBudget({
@@ -528,12 +529,12 @@ async function worldBatches(input: {
       const decision = decisionByKey.get(resourceKey)
       const snapshot = snapshotByKey.get(resourceKey)
       if (!decision || decision.depth !== 'full' || !snapshot || typeof snapshot.content !== 'string') {
-        fail(`Context Gateway没有完整交付WorldRelease资源:${resourceKey}`)
+        fail(((sfDetailP018)=>new SfProjectCopyText("/source_29e94a280497a726586c33f7",`Context Gateway没有完整交付WorldRelease资源:${sfDetailP018}`,{p0:sfDetailP018}))(sfCopyParameter(resourceKey)))
       }
       const content = snapshot.content
       const deliveredContentHash = await sha256Text(content)
       if (deliveredContentHash !== descriptor.contentHash || deliveredContentHash !== unit.sourceContentHash) {
-        fail(`Context Gateway交付内容Hash不匹配:${resourceKey}`)
+        fail(((sfDetailP019)=>new SfProjectCopyText("/source_c3727758dc5ffef377459bd2",`Context Gateway交付内容Hash不匹配:${sfDetailP019}`,{p0:sfDetailP019}))(sfCopyParameter(resourceKey)))
       }
       return {
         unitKey: unit.unitKey,
@@ -560,7 +561,7 @@ async function worldBatches(input: {
     const sourcePinEvidence = (sourcePinAssembly.sourceEvidence ?? []).find(item => item.key === 'text-open-world.source-pin')
     if (!sourcePinEvidence || sourcePinEvidence.status !== 'included'
       || sourcePinEvidence.delivery !== 'full' || sourcePinAssembly.overBudgetAfterTrim) {
-      fail(`WorldRelease SourcePin索引没有通过注册Context Source完整交付:${batchKey(index)}`)
+      fail(((sfDetailP020)=>new SfProjectCopyText("/source_be54679be4db89b95f7cb4b4",`WorldRelease SourcePin索引没有通过注册Context Source完整交付:${sfDetailP020}`,{p0:sfDetailP020}))(sfCopyParameter(batchKey(index))))
     }
     const contextText = JSON.stringify({
       schema: 'storyforge.text-open-world-world-source-curation-context',
@@ -633,7 +634,7 @@ function parseDraft(value: unknown, batch: CurationBatchV1): CurationDraftV1 {
   const row = record(value, 'curation')
   exactKeys(row, ['schema', 'version', 'unitKeys', 'claims', 'gaps'], 'curation')
   if (row.schema !== 'storyforge.text-open-world-source-curation-draft' || (row.version !== 1 && row.version !== 2)
-    || !Array.isArray(row.claims) || !Array.isArray(row.gaps)) fail('curation schema/数组无效')
+    || !Array.isArray(row.claims) || !Array.isArray(row.gaps)) fail(new SfProjectCopyText("/source_5393a429c7b7c4290a320190",'curation schema/数组无效'))
   const unitKeys = stringArray(row.unitKeys, 'curation.unitKeys', batch.reads.length, true)
   exactStringSet(unitKeys, batch.reads.map(item => item.unitKey), 'curation.unitKeys')
   const allowedUnits = new Set(unitKeys)
@@ -644,7 +645,7 @@ function parseDraft(value: unknown, batch: CurationBatchV1): CurationDraftV1 {
       'confidence', 'evidence',
     ], `claims[${index}]`)
     if (!Array.isArray(claim.evidence) || claim.evidence.length < 1 || claim.evidence.length > 12) {
-      fail(`claims[${index}].evidence 数量无效`)
+      fail(((sfDetailP021)=>new SfProjectCopyText("/source_83b269e0a45a9c9c57020135",`claims[${sfDetailP021}].evidence 数量无效`,{p0:sfDetailP021}))(sfCopyParameter(index)))
     }
     const evidence: DraftEvidenceV1[] = claim.evidence.map((value, evidenceIndex) => {
       const anchor = record(value, `claims[${index}].evidence[${evidenceIndex}]`)
@@ -655,7 +656,7 @@ function parseDraft(value: unknown, batch: CurationBatchV1): CurationDraftV1 {
       // characters). The model selects a quotation; code owns UTF-16 offsets.
       const quote = row.version === 2 && typeof anchor.quote === 'string'
         ? anchor.quote : text(anchor.quote, `claims[${index}].evidence[${evidenceIndex}].quote`, MAX_QUOTE_CHARS)
-      if (!quote.trim() || quote.length > MAX_QUOTE_CHARS) fail(`claims[${index}].evidence 引文为空或过长`)
+      if (!quote.trim() || quote.length > MAX_QUOTE_CHARS) fail(((sfDetailP022)=>new SfProjectCopyText("/source_9d94be45653f753f191f55f1",`claims[${sfDetailP022}].evidence 引文为空或过长`,{p0:sfDetailP022}))(sfCopyParameter(index)))
       const read = batch.reads.find(item => item.unitKey === unitKey)
       const start = row.version === 2 ? read?.content.indexOf(quote) ?? -1
         : integer(anchor.start, `claims[${index}].evidence[${evidenceIndex}].start`, 0, Number.MAX_SAFE_INTEGER)
@@ -689,7 +690,7 @@ function parseDraft(value: unknown, batch: CurationBatchV1): CurationDraftV1 {
     const gap = record(value, `gaps[${index}]`)
     exactKeys(gap, ['kind', 'severity', 'summary', 'relatedUnitKeys'], `gaps[${index}]`)
     const relatedUnitKeys = stringArray(gap.relatedUnitKeys, `gaps[${index}].relatedUnitKeys`, 100, true)
-    if (relatedUnitKeys.some(key => !allowedUnits.has(key))) fail(`gaps[${index}] 引用了未读单元`)
+    if (relatedUnitKeys.some(key => !allowedUnits.has(key))) fail(((sfDetailP023)=>new SfProjectCopyText("/source_099c24d735471e6cdd5a93b1",`gaps[${sfDetailP023}] 引用了未读单元`,{p0:sfDetailP023}))(sfCopyParameter(index)))
     return {
       kind: enumValue(gap.kind, MODEL_GAP_KINDS, `gaps[${index}].kind`),
       severity: enumValue(gap.severity, ['blocking', 'warning', 'info'] as const, `gaps[${index}].severity`),
@@ -741,21 +742,21 @@ async function previousBatchValidationFeedback(input: {
     && event.payload.stepId === stepId && event.payload.attempt === step.attempt
     && event.payload.artifactKind === 'raw-response')
   if (responses.length === 0) return undefined // transport failure: no received candidate to repair
-  if (responses.length !== 1) fail(`P1修复缺少唯一原始响应:${input.batch.batchKey}`)
+  if (responses.length !== 1) fail(((sfDetailP024)=>new SfProjectCopyText("/source_c29d8cb9cca9d9c822250abb",`P1修复缺少唯一原始响应:${sfDetailP024}`,{p0:sfDetailP024}))(sfCopyParameter(input.batch.batchKey)))
   const event = responses[0]!
-  if (event.type !== 'evidence.artifact.recorded') fail('P1修复证据类型无效')
+  if (event.type !== 'evidence.artifact.recorded') fail(new SfProjectCopyText("/source_72f9dd13fb3537580beae0f9",'P1修复证据类型无效'))
   const response = JSON.parse(await readAgentRunArtifactExactV1({
     projectId: input.execution.scope.projectId,
     artifactKind: 'raw-response',
     contentHash: event.payload.contentHash,
   })) as TextOpenWorldSourceCurationModelExecutionV1
   if (typeof response.output !== 'string' || response.bindingReceipt?.capabilityHash !== input.bindingHash) {
-    fail('P1修复原始响应与冻结能力绑定不一致')
+    fail(new SfProjectCopyText("/source_95b1ffbe5a6ddcdb3531baac",'P1修复原始响应与冻结能力绑定不一致'))
   }
   const outputHash = await hashProductProductionValueV2(response.output)
   if (!input.snapshot.events.some(item => item.type === 'model.responded'
     && item.payload.stepId === stepId && item.payload.attempt === step.attempt
-    && item.payload.outputHash === outputHash)) fail('P1修复原始响应没有匹配的模型回执')
+    && item.payload.outputHash === outputHash)) fail(new SfProjectCopyText("/source_847bb2d11417c029ac45cf4a",'P1修复原始响应没有匹配的模型回执'))
   try {
     parseDraft(parseProductionModelJsonObjectV1(response.output, `source-curation:${input.batch.batchKey}`), input.batch)
     return undefined
@@ -823,7 +824,7 @@ async function restoreDurableBatchResponse(input: {
 }): Promise<{ response: TextOpenWorldSourceCurationModelExecutionV1; draft: CurationDraftV1 }> {
   const step = input.snapshot.projection.steps[input.stepId]
   if (!step || step.status !== 'succeeded' || !step.candidateHash) {
-    fail(`P1批次没有可恢复的成功候选:${input.batch.batchKey}`)
+    fail(((sfDetailP025)=>new SfProjectCopyText("/source_16b8494ff5c8c34afce79541",`P1批次没有可恢复的成功候选:${sfDetailP025}`,{p0:sfDetailP025}))(sfCopyParameter(input.batch.batchKey)))
   }
   const responseHashes = input.snapshot.events.flatMap(event => event.type === 'evidence.artifact.recorded'
     && event.payload.stepId === input.stepId
@@ -831,7 +832,7 @@ async function restoreDurableBatchResponse(input: {
     && event.payload.artifactKind === 'raw-response'
     ? [event.payload.contentHash]
     : [])
-  if (responseHashes.length !== 1) fail(`P1批次成功候选缺少唯一raw-response:${input.batch.batchKey}`)
+  if (responseHashes.length !== 1) fail(((sfDetailP026)=>new SfProjectCopyText("/source_6a7e9743dd097e1dd19400c1",`P1批次成功候选缺少唯一raw-response:${sfDetailP026}`,{p0:sfDetailP026}))(sfCopyParameter(input.batch.batchKey)))
   let response: TextOpenWorldSourceCurationModelExecutionV1
   try {
     response = JSON.parse(await readAgentRunArtifactExactV1({
@@ -840,12 +841,12 @@ async function restoreDurableBatchResponse(input: {
       contentHash: responseHashes[0]!,
     })) as TextOpenWorldSourceCurationModelExecutionV1
   } catch {
-    fail(`P1批次raw-response损坏:${input.batch.batchKey}`)
+    fail(((sfDetailP027)=>new SfProjectCopyText("/source_1b4e6e9acfb60c4812745686",`P1批次raw-response损坏:${sfDetailP027}`,{p0:sfDetailP027}))(sfCopyParameter(input.batch.batchKey)))
   }
   if (typeof response.output !== 'string'
     || response.bindingReceipt?.capabilityHash !== input.bindingHash
     || await hashProductProductionValueV2(response.output) !== step.candidateHash) {
-    fail(`P1批次恢复候选与冻结binding/hash不一致:${input.batch.batchKey}`)
+    fail(((sfDetailP028)=>new SfProjectCopyText("/source_aeb4248907c7750883127d7f",`P1批次恢复候选与冻结binding/hash不一致:${sfDetailP028}`,{p0:sfDetailP028}))(sfCopyParameter(input.batch.batchKey)))
   }
   const draft = parseDraft(
     parseProductionModelJsonObjectV1(response.output, `source-curation:${input.batch.batchKey}`),
@@ -969,7 +970,7 @@ async function runDurableBatchModel(input: {
     const called = await callCurationModel(input)
     try {
       if (called.response.bindingReceipt.capabilityHash !== input.bindingHash) {
-        fail('执行时文本capability与Plan binding不一致')
+        fail(new SfProjectCopyText("/source_246980318a20a218c0b88ab1",'执行时文本capability与Plan binding不一致'))
       }
       return {
         response: called.response,
@@ -998,7 +999,7 @@ async function runDurableBatchModel(input: {
     return { ...restored, usage: zeroUsage(), chargeable: false }
   }
   if (existing && existing.status !== 'failed' && existing.status !== 'scheduled') {
-    fail(`P1批次存在结果未知或不可恢复状态:${input.batch.batchKey}:${existing.status}`)
+    fail(((sfDetailP029,sfDetailP12)=>new SfProjectCopyText("/source_e485227500e90b910d134611",`P1批次存在结果未知或不可恢复状态:${sfDetailP029}:${sfDetailP12}`,{p0:sfDetailP029,p1:sfDetailP12}))(sfCopyParameter(input.batch.batchKey),sfCopyParameter(existing.status)))
   }
   if (!existing) snapshot = await appendBatchEvent(input.execution.scope, snapshot, 'step.scheduled', { stepId })
   const batchAttempt = existing?.status === 'failed' ? existing.attempt + 1 : 1
@@ -1087,7 +1088,7 @@ async function runDurableBatchModel(input: {
       outputHash: candidateHash,
     })
     if (input.batch.gateway) {
-      if (!gatewayPreflight || !gatewayBaseManifest) fail(`P1批次Gateway证据未初始化:${input.batch.batchKey}`)
+      if (!gatewayPreflight || !gatewayBaseManifest) fail(((sfDetailP030)=>new SfProjectCopyText("/source_ad5d4b33f99341d7a3be8dc0",`P1批次Gateway证据未初始化:${sfDetailP030}`,{p0:sfDetailP030}))(sfCopyParameter(input.batch.batchKey)))
       const finalized = await finalizeContextGatewayAttemptEvidenceV1({
         scope: input.execution.scope,
         runId: snapshot.run.id,
@@ -1119,7 +1120,7 @@ async function runDurableBatchModel(input: {
       snapshot = recorded.snapshot
     }
     if (response.bindingReceipt.capabilityHash !== input.bindingHash) {
-      fail('执行时文本capability与Plan binding不一致')
+      fail(new SfProjectCopyText("/source_246980318a20a218c0b88ab1",'执行时文本capability与Plan binding不一致'))
     }
     const draft = parseDraft(
       parseProductionModelJsonObjectV1(response.output, `source-curation:${input.batch.batchKey}`),
@@ -1174,7 +1175,7 @@ async function evidenceAnchor(
 ): Promise<TextOpenWorldSourceEvidenceAnchorV1> {
   const read = reads.get(draft.unitKey)
   if (!read || read.content.slice(draft.start, draft.end) !== draft.quote) {
-    fail(`Ledger证据未绑定实际读取内容:${draft.unitKey}`)
+    fail(((sfDetailP031)=>new SfProjectCopyText("/source_16eb50e171c9a3b5fb51cb35",`Ledger证据未绑定实际读取内容:${sfDetailP031}`,{p0:sfDetailP031}))(sfCopyParameter(draft.unitKey)))
   }
   const body = {
     unitKey: draft.unitKey,
@@ -1197,7 +1198,7 @@ async function createManifest(input: {
     contextEvidenceHash: batch.contextEvidenceHash,
   }] as const)))
   if (readByUnit.size !== input.batches.reduce((sum, batch) => sum + batch.reads.length, 0)) {
-    fail('同一来源单元被送入多个模型批次')
+    fail(new SfProjectCopyText("/source_fef35267cb4c01e08a0db23e",'同一来源单元被送入多个模型批次'))
   }
   const units: TextOpenWorldSourceManifestUnitV1[] = input.bundle.units
     .map(item => item.payload)
@@ -1259,7 +1260,7 @@ async function createLedger(input: {
   for (const [batchIndex, draft] of input.drafts.entries()) {
     const batch = input.batches[batchIndex]!
     for (const claim of draft.claims) {
-      if (entries.length >= MAX_CLAIMS) fail(`SourceLedger超过${MAX_CLAIMS}项上限`)
+      if (entries.length >= MAX_CLAIMS) fail(((sfDetailP032)=>new SfProjectCopyText("/source_abbcbf7e3c95aaf6b1dfdc01",`SourceLedger超过${sfDetailP032}项上限`,{p0:sfDetailP032}))(sfCopyParameter(MAX_CLAIMS)))
       const entryBody: Omit<TextOpenWorldSourceLedgerEntryV1, 'entryHash'> = {
         claimKey: `source.claim.${String(entries.length + 1).padStart(5, '0')}`,
         claimKind: claim.claimKind,
@@ -1353,7 +1354,7 @@ async function createGapReport(input: {
     relatedUnitKeys: [...gap.relatedUnitKeys].sort(),
     ...gapDefaults(gap.kind),
   })
-  if (pending.length > MAX_GAPS) fail(`SourceGapReport超过${MAX_GAPS}项上限`)
+  if (pending.length > MAX_GAPS) fail(((sfDetailP033)=>new SfProjectCopyText("/source_d940ad09099dd63c5a14d404",`SourceGapReport超过${sfDetailP033}项上限`,{p0:sfDetailP033}))(sfCopyParameter(MAX_GAPS)))
   const gaps: TextOpenWorldSourceGapItemV1[] = []
   for (const [index, gap] of pending.entries()) {
     const body: Omit<TextOpenWorldSourceGapItemV1, 'gapHash'> = {
@@ -1395,7 +1396,7 @@ export async function validateTextOpenWorldSourceCurationArtifactsV1(input: {
     || !Array.isArray(manifest.units) || manifest.units.length !== bundle.units.length
     || manifest.readUnitCount + manifest.unreadUnitCount !== manifest.units.length
     || !isSha256Hash(manifest.readSetHash) || !isSha256Hash(manifest.manifestHash)) {
-    fail('SourceManifest身份或数量无效')
+    fail(new SfProjectCopyText("/source_84ad53b20a39218acd3c223c",'SourceManifest身份或数量无效'))
   }
   timestamp(manifest.createdAt, 'manifest.createdAt')
   const unitByKey = new Map(bundle.units.map(item => [item.payload.unitKey, item.payload]))
@@ -1406,21 +1407,21 @@ export async function validateTextOpenWorldSourceCurationArtifactsV1(input: {
       || unit.kind !== source.kind || unit.label !== source.label
       || unit.sourceResourceKey !== source.sourceResourceKey
       || unit.sourceContentHash !== source.sourceContentHash || unit.frozenDepth !== source.readDepth) {
-      fail(`SourceManifest单元与SourcePin不一致:${unit.unitKey}`)
+      fail(((sfDetailP034)=>new SfProjectCopyText("/source_35f4157792e6b18ea587d7e7",`SourceManifest单元与SourcePin不一致:${sfDetailP034}`,{p0:sfDetailP034}))(sfCopyParameter(unit.unitKey)))
     }
     if (unit.curationStatus === 'read') {
       if (unit.curationDepth !== 'full' || unit.deliveredContentHash !== source.sourceContentHash
         || !unit.deliveryEvidenceHash || !isSha256Hash(unit.deliveryEvidenceHash)
         || !unit.modelBatchKey || !STABLE_KEY.test(unit.modelBatchKey)) {
-        fail(`SourceManifest已读证据不完整:${unit.unitKey}`)
+        fail(((sfDetailP035)=>new SfProjectCopyText("/source_9be12dcf4ccee2f4ebdc8e5c",`SourceManifest已读证据不完整:${sfDetailP035}`,{p0:sfDetailP035}))(sfCopyParameter(unit.unitKey)))
       }
       batches.add(unit.modelBatchKey)
     } else if (unit.curationStatus === 'unread') {
       if (unit.curationDepth !== null || unit.deliveredContentHash !== null
         || unit.deliveryEvidenceHash !== null || unit.modelBatchKey !== null) {
-        fail(`SourceManifest未读单元携带伪造读取证据:${unit.unitKey}`)
+        fail(((sfDetailP036)=>new SfProjectCopyText("/source_5b1f806a165c7600b28326ce",`SourceManifest未读单元携带伪造读取证据:${sfDetailP036}`,{p0:sfDetailP036}))(sfCopyParameter(unit.unitKey)))
       }
-    } else fail(`SourceManifest读取状态无效:${unit.unitKey}`)
+    } else fail(((sfDetailP037)=>new SfProjectCopyText("/source_5e768df6506873d23abaeb50",`SourceManifest读取状态无效:${sfDetailP037}`,{p0:sfDetailP037}))(sfCopyParameter(unit.unitKey)))
   }
   const readUnits = manifest.units.filter(unit => unit.curationStatus === 'read')
   if (manifest.readUnitCount !== readUnits.length || manifest.unreadUnitCount !== manifest.units.length - readUnits.length
@@ -1428,9 +1429,9 @@ export async function validateTextOpenWorldSourceCurationArtifactsV1(input: {
       unitKey: unit.unitKey, sourceContentHash: unit.sourceContentHash,
       curationDepth: unit.curationDepth, deliveredContentHash: unit.deliveredContentHash,
       deliveryEvidenceHash: unit.deliveryEvidenceHash, modelBatchKey: unit.modelBatchKey,
-    }))) !== manifest.readSetHash) fail('SourceManifest readSetHash不匹配')
+    }))) !== manifest.readSetHash) fail(new SfProjectCopyText("/source_4a4360175e224ce240162200",'SourceManifest readSetHash不匹配'))
   const { manifestHash, ...manifestBody } = manifest
-  if (await hashProductProductionValueV2(manifestBody) !== manifestHash) fail('SourceManifest Hash不匹配')
+  if (await hashProductProductionValueV2(manifestBody) !== manifestHash) fail(new SfProjectCopyText("/source_b222c52084b4439a0dbba0f0",'SourceManifest Hash不匹配'))
 
   if (ledger.schema !== 'storyforge.text-open-world-source-ledger' || ledger.version !== 1
     || ledger.productType !== 'text-open-world'
@@ -1438,9 +1439,9 @@ export async function validateTextOpenWorldSourceCurationArtifactsV1(input: {
     || ledger.sourcePinHash !== manifest.sourcePinHash
     || ledger.sourceManifestHash !== manifest.manifestHash || ledger.readSetHash !== manifest.readSetHash
     || !Array.isArray(ledger.entries) || ledger.entries.length !== ledger.claimCount
-    || ledger.entries.length > MAX_CLAIMS || !isSha256Hash(ledger.ledgerHash)) fail('SourceLedger身份或数量无效')
+    || ledger.entries.length > MAX_CLAIMS || !isSha256Hash(ledger.ledgerHash)) fail(new SfProjectCopyText("/source_3ce07ec3e27900ec7d34060a",'SourceLedger身份或数量无效'))
   timestamp(ledger.createdAt, 'ledger.createdAt')
-  if (ledger.createdAt !== manifest.createdAt) fail('SourceLedger与SourceManifest生成时间不一致')
+  if (ledger.createdAt !== manifest.createdAt) fail(new SfProjectCopyText("/source_507353367e2ddd3053240084",'SourceLedger与SourceManifest生成时间不一致'))
   const readUnitByKey = new Map(readUnits.map(unit => [unit.unitKey, unit]))
   const claimKeys = new Set<string>()
   for (const entry of ledger.entries) {
@@ -1451,7 +1452,7 @@ export async function validateTextOpenWorldSourceCurationArtifactsV1(input: {
       || !Array.isArray(entry.coverageTags) || entry.coverageTags.some(tag => !COVERAGE_TAGS.includes(tag))
       || new Set(entry.coverageTags).size !== entry.coverageTags.length
       || !Number.isSafeInteger(entry.confidence) || entry.confidence < 0 || entry.confidence > 100) {
-      fail(`SourceLedger条目无效:${entry.claimKey}`)
+      fail(((sfDetailP038)=>new SfProjectCopyText("/source_2d113f751b24ede195f2ac42",`SourceLedger条目无效:${sfDetailP038}`,{p0:sfDetailP038}))(sfCopyParameter(entry.claimKey)))
     }
     claimKeys.add(entry.claimKey)
     text(entry.canonicalName, 'ledger.canonicalName', 500)
@@ -1461,22 +1462,22 @@ export async function validateTextOpenWorldSourceCurationArtifactsV1(input: {
       const unit = readUnitByKey.get(anchor.unitKey)
       if (!unit || anchor.sourceContentHash !== unit.sourceContentHash
         || anchor.start < 0 || anchor.end <= anchor.start || anchor.quote.length > MAX_QUOTE_CHARS
-        || !isSha256Hash(anchor.evidenceHash)) fail(`SourceLedger引用了未读或非法证据:${anchor.unitKey}`)
+        || !isSha256Hash(anchor.evidenceHash)) fail(((sfDetailP039)=>new SfProjectCopyText("/source_a70d1ee66152b4e05ba0ed07",`SourceLedger引用了未读或非法证据:${sfDetailP039}`,{p0:sfDetailP039}))(sfCopyParameter(anchor.unitKey)))
       const { evidenceHash, ...anchorBody } = anchor
-      if (await hashProductProductionValueV2(anchorBody) !== evidenceHash) fail('SourceLedger evidenceHash不匹配')
+      if (await hashProductProductionValueV2(anchorBody) !== evidenceHash) fail(new SfProjectCopyText("/source_e73fdaacceb4d394d92e6a08",'SourceLedger evidenceHash不匹配'))
       const content = input.readContents?.get(anchor.unitKey)
       if (content != null && (await sourceTextHash(bundle.pin.sourceKind, content) !== unit.deliveredContentHash
         || content.slice(anchor.start, anchor.end) !== anchor.quote)) {
-        fail(`SourceLedger逐字证据无法从已读内容复现:${anchor.unitKey}`)
+        fail(((sfDetailP040)=>new SfProjectCopyText("/source_7cf496cad41cc9cccd6cf3ec",`SourceLedger逐字证据无法从已读内容复现:${sfDetailP040}`,{p0:sfDetailP040}))(sfCopyParameter(anchor.unitKey)))
       }
     }
     const { entryHash, ...entryBody } = entry
     if (!isSha256Hash(entryHash) || await hashProductProductionValueV2(entryBody) !== entryHash) {
-      fail(`SourceLedger entryHash不匹配:${entry.claimKey}`)
+      fail(((sfDetailP041)=>new SfProjectCopyText("/source_5d365ad038e4d933055d41ee",`SourceLedger entryHash不匹配:${sfDetailP041}`,{p0:sfDetailP041}))(sfCopyParameter(entry.claimKey)))
     }
   }
   const { ledgerHash, ...ledgerBody } = ledger
-  if (await hashProductProductionValueV2(ledgerBody) !== ledgerHash) fail('SourceLedger Hash不匹配')
+  if (await hashProductProductionValueV2(ledgerBody) !== ledgerHash) fail(new SfProjectCopyText("/source_5d733458957eea7ffe749054",'SourceLedger Hash不匹配'))
 
   if (gapReport.schema !== 'storyforge.text-open-world-source-gap-report' || gapReport.version !== 1
     || gapReport.productType !== 'text-open-world'
@@ -1488,9 +1489,9 @@ export async function validateTextOpenWorldSourceCurationArtifactsV1(input: {
     || !Array.isArray(gapReport.gaps) || gapReport.gaps.length > MAX_GAPS
     || gapReport.blockingGapCount !== gapReport.gaps.filter(gap => gap.severity === 'blocking').length
     || gapReport.warningGapCount !== gapReport.gaps.filter(gap => gap.severity === 'warning').length
-    || !isSha256Hash(gapReport.reportHash)) fail('SourceGapReport身份或计数无效')
+    || !isSha256Hash(gapReport.reportHash)) fail(new SfProjectCopyText("/source_7074cae2380626be8e682d21",'SourceGapReport身份或计数无效'))
   timestamp(gapReport.createdAt, 'gapReport.createdAt')
-  if (gapReport.createdAt !== manifest.createdAt) fail('SourceGapReport与SourceManifest生成时间不一致')
+  if (gapReport.createdAt !== manifest.createdAt) fail(new SfProjectCopyText("/source_fd4e01deed5516fb3628819c",'SourceGapReport与SourceManifest生成时间不一致'))
   const gapKeys = new Set<string>()
   for (const gap of gapReport.gaps) {
     stableKey(gap.gapKey, 'gap.gapKey')
@@ -1500,18 +1501,18 @@ export async function validateTextOpenWorldSourceCurationArtifactsV1(input: {
       || new Set(gap.relatedUnitKeys).size !== gap.relatedUnitKeys.length
       || JSON.stringify(gap.affectedStages) !== JSON.stringify(GAP_STAGES[gap.kind])
       || gap.resolution !== gapDefaults(gap.kind).resolution
-      || !isSha256Hash(gap.gapHash)) fail(`SourceGapReport条目无效:${gap.gapKey}`)
+      || !isSha256Hash(gap.gapHash)) fail(((sfDetailP042)=>new SfProjectCopyText("/source_1a02db4115a8d1be8d519b00",`SourceGapReport条目无效:${sfDetailP042}`,{p0:sfDetailP042}))(sfCopyParameter(gap.gapKey)))
     gapKeys.add(gap.gapKey)
     text(gap.summary, 'gap.summary', 2_000)
     const { gapHash, ...gapBody } = gap
-    if (await hashProductProductionValueV2(gapBody) !== gapHash) fail(`SourceGapReport gapHash不匹配:${gap.gapKey}`)
+    if (await hashProductProductionValueV2(gapBody) !== gapHash) fail(((sfDetailP043)=>new SfProjectCopyText("/source_366357b9051c3912be9e8fb7",`SourceGapReport gapHash不匹配:${sfDetailP043}`,{p0:sfDetailP043}))(sfCopyParameter(gap.gapKey)))
   }
   const unreadGap = gapReport.gaps.find(gap => gap.kind === 'unread-source')
   if ((manifest.unreadUnitCount > 0) !== Boolean(unreadGap)) {
-    fail('SourceGapReport没有精确披露未读单元')
+    fail(new SfProjectCopyText("/source_22494c64012a065eab063dac",'SourceGapReport没有精确披露未读单元'))
   }
   const { reportHash, ...reportBody } = gapReport
-  if (await hashProductProductionValueV2(reportBody) !== reportHash) fail('SourceGapReport Hash不匹配')
+  if (await hashProductProductionValueV2(reportBody) !== reportHash) fail(new SfProjectCopyText("/source_cb3567f15e84a37c30d80eb6",'SourceGapReport Hash不匹配'))
   return structuredClone({ manifest, ledger, gapReport })
 }
 
@@ -1531,7 +1532,7 @@ async function executeCuration(input: {
   const requirementKey = task.capabilityRequirementKeys[0]
   const binding = input.execution.capabilityBindings.find(item => item.requirementKey === requirementKey)
   if (!requirementKey || !binding || task.capabilityRequirementKeys.length !== 1) {
-    fail('P1需要唯一冻结文本capability binding')
+    fail(new SfProjectCopyText("/source_f7287b8a79d1721a6d042f5d",'P1需要唯一冻结文本capability binding'))
   }
   const maximumModelCalls = integer(task.budgetReservation.modelCalls, 'task.modelCalls', 1, MAX_MODEL_CALLS)
   const totalInputTokens = integer(task.budgetReservation.inputTokens, 'task.inputTokens', 1, Number.MAX_SAFE_INTEGER)
@@ -1555,7 +1556,7 @@ async function executeCuration(input: {
       executeGateway: input.executeGateway,
       requireSourcePlan: input.execution.taskRunId != null,
     })
-  if (!batches.length) fail('模型预算不足以完整读取任何来源单元')
+  if (!batches.length) fail(new SfProjectCopyText("/source_ea153c78b1da96691094d95e",'模型预算不足以完整读取任何来源单元'))
   const drafts: CurationDraftV1[] = []
   let usage = zeroUsage()
   const activeReservation = input.execution.attemptBudgetReservation ?? task.budgetReservation
@@ -1673,12 +1674,12 @@ export function createTextOpenWorldSourceCurationExecutorV1(options: {
     if (execution.signal.aborted) throw new DOMException('Aborted', 'AbortError')
     if (execution.task.taskKey !== 'p1.source-curation'
       || execution.task.skillId !== SKILL_ID
-      || execution.task.executionMode !== 'model') fail('executor只接受P1来源拆解任务')
+      || execution.task.executionMode !== 'model') fail(new SfProjectCopyText("/source_9e6deee8434d61ea150fb810",'executor只接受P1来源拆解任务'))
     exactStringSet(execution.task.outputArtifactKeys, [
       'text-open-world.source-manifest',
       'text-open-world.source-ledger',
       'text-open-world.source-gap-report',
-    ], 'P1输出Artifact')
+    ], new SfProjectCopyText("/source_efdcdb3a517e33ccdf35b608",'P1输出Artifact'))
     const bundle = await acceptedSourceBundle({ scope: execution.scope, buildId: execution.buildId })
     const createdAt = timestamp(now(), 'createdAt')
     const result = await executeCuration({ execution, bundle, runModel, executeGateway, createdAt })

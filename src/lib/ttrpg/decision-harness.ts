@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
 /** Shared durable protocol for TTRPG decisions. Product commands remain the only state writers. */
@@ -60,7 +61,7 @@ export interface TtrpgDecisionInputV1 {
   signal?: AbortSignal
   onRunCreated?: (runId: number) => void | Promise<void>
 }
-function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_a9f620d540a1160a5ab75a44", `[ttrpg-decision] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
+function fail(message: string | SfProjectCopyFragment): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_a9f620d540a1160a5ab75a44", `[ttrpg-decision] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message)) }
 async function append(scope: WorkspaceScope, snapshot: AgentRunSnapshotV1, type: Parameters<typeof appendAgentRunEventV1>[0]['type'], payload: unknown) {
   return appendAgentRunEventV1({ scope, runId: snapshot.run.id, productRuntimeSessionId: snapshot.run.productRuntimeSessionId!,
     expectedLastSequence: snapshot.projection.lastSequence, type, payload } as Parameters<typeof appendAgentRunEventV1>[0])
@@ -71,15 +72,15 @@ export function ttrpgDecisionCommandIdV1(candidate: TtrpgDecisionCandidateV1<unk
   return `ttrpg-${candidate.kind}:${candidate.runId}:${candidate.candidateHash.slice(0, 24)}`
 }
 export async function generateTtrpgDecisionV1<T, V>(protocol: TtrpgDecisionProtocolV1<T, V>, input: TtrpgDecisionInputV1) {
-  if (!input.objective.trim() || input.objective.length > 8000) fail('请求文本无效')
-  if (!input.aiConfig && !input.runAI) fail('请先配置 API')
+  if (!input.objective.trim() || input.objective.length > 8000) fail(new SfProjectCopyText("/source_201b257099f47a36da20a4f0",'请求文本无效'))
+  if (!input.aiConfig && !input.runAI) fail(new SfProjectCopyText("/source_bdc543652f42959458dfbe92",'请先配置 API'))
   if (input.signal?.aborted) throw new DOMException('已取消', 'AbortError')
   const boundary = await protocol.capture(input)
   const version = await readProductRuntimeStateVersion(input.productRuntimeSessionId)
   const runtime = { productRuntimeSessionId: input.productRuntimeSessionId, baseSequence: version.sequence,
     stateHash: version.stateHash, releaseHash: boundary.releaseHash, visibilityHash: boundary.visibilityHash }
   const skill = getAgentSkillV1(protocol.skillId)
-  if (!skill.contextSourceKeys.includes(protocol.sourceKey)) fail('Skill 未登记上下文源')
+  if (!skill.contextSourceKeys.includes(protocol.sourceKey)) fail(new SfProjectCopyText("/source_0f0c114822dbe1a866081d40",'Skill 未登记上下文源'))
   const meta = { category: 'runtime.ttrpg-gm', projectId: input.scope.projectId, contextOverflowPolicy: 'reject' as const }
   const resolved = input.aiConfig ? resolveRequestConfig(input.aiConfig, meta) : null
   const identity = input.runAI ? { provider: 'test-adapter', model: 'injected' }
@@ -110,13 +111,13 @@ export async function generateTtrpgDecisionV1<T, V>(protocol: TtrpgDecisionProto
   const fresh = async () => {
     const [now, current] = await Promise.all([readProductRuntimeStateVersion(input.productRuntimeSessionId), protocol.capture(input)])
     if (now.sequence !== runtime.baseSequence || now.stateHash !== runtime.stateHash || current.visibilityHash !== runtime.visibilityHash
-      || current.releaseHash !== runtime.releaseHash || current.requiresHumanConfirmation !== boundary.requiresHumanConfirmation) fail('输入或席位授权已变化，请重新主持')
+      || current.releaseHash !== runtime.releaseHash || current.requiresHumanConfirmation !== boundary.requiresHumanConfirmation) fail(new SfProjectCopyText("/source_5d8514874788fb2db4d3b301",'输入或席位授权已变化，请重新主持'))
   }
   try {
     const assembled = await assembleContext({ projectId: input.scope.projectId, scope: input.scope, worldGroupId: boundary.worldGroupId,
       productRuntimeSessionId: input.productRuntimeSessionId, ttrpgPlayerActorKey: input.actorKey,
       sourceKeys: [protocol.sourceKey], modelConfig: input.aiConfig, provider: input.aiConfig?.provider, model: input.aiConfig?.model, inputBudgetMaxTokens: 18000 })
-    if (!assembled.included.includes(protocol.sourceKey)) fail('上下文装配为空')
+    if (!assembled.included.includes(protocol.sourceKey)) fail(new SfProjectCopyText("/source_841b8b6bbdcbade4024012f9",'上下文装配为空'))
     assertTtrpgCompleteContextV1(assembled, protocol.sourceKey)
     await fresh()
     const manifest = await createContextManifestFromAssemblyV1({ runId: snapshot.run.id, stepId: stepId(protocol.kind), attempt,
@@ -150,7 +151,7 @@ export async function generateTtrpgDecisionV1<T, V>(protocol: TtrpgDecisionProto
           { role: 'user', content: '输出不是合法 JSON。只修复 JSON 语法，保持允许字段与选择闭集，不要添加事实或权限。' }]
       }
     }
-    if (payload === undefined) fail('没有有效决策')
+    if (payload === undefined) fail(new SfProjectCopyText("/source_ecaeddc3ae7921606a2abd11",'没有有效决策'))
     await fresh()
     const body = { schema: 'storyforge.ttrpg-runtime-decision' as const, version: 1 as const, portable: false as const,
       kind: protocol.kind, runId: snapshot.run.id, ...runtime, contextManifestHash: manifest.manifestHash,
@@ -174,11 +175,11 @@ export async function generateTtrpgDecisionV1<T, V>(protocol: TtrpgDecisionProto
 
 export async function adoptTtrpgDecisionV1<T, V>(protocol: TtrpgDecisionProtocolV1<T, V>, input: { scope: WorkspaceScope; runId: number; actorKey?: string }) {
   const saved = await readLatestVerifiedAgentRunCheckpointV1(input.scope, input.runId, { owner: 'instance' })
-  if (!saved) fail('没有可恢复的主持决策')
+  if (!saved) fail(new SfProjectCopyText("/source_77931dcc86e37ced56868124",'没有可恢复的主持决策'))
   const candidate = saved.resumePayload as TtrpgDecisionCandidateV1<T>
   const { candidateHash, ...body } = candidate
   if (candidate.schema !== 'storyforge.ttrpg-runtime-decision' || candidate.kind !== protocol.kind || candidate.runId !== input.runId
-    || await hashCanonicalValue(body) !== candidateHash) fail('主持候选身份或哈希无效')
+    || await hashCanonicalValue(body) !== candidateHash) fail(new SfProjectCopyText("/source_7dc327945f29ab9eafc8c1b1",'主持候选身份或哈希无效'))
   let snapshot = saved.snapshot
   const commandId = ttrpgDecisionCommandIdV1(candidate)
   let event = await db.productRuntimeEvents.where('[sessionId+commandId]').equals([candidate.productRuntimeSessionId, commandId]).first()
@@ -188,18 +189,18 @@ export async function adoptTtrpgDecisionV1<T, V>(protocol: TtrpgDecisionProtocol
       readProductRuntimeStateVersion(candidate.productRuntimeSessionId),
     ])
     if (version.sequence !== candidate.baseSequence || version.stateHash !== candidate.stateHash || current.releaseHash !== candidate.releaseHash
-      || current.visibilityHash !== candidate.visibilityHash || current.requiresHumanConfirmation !== candidate.requiresHumanConfirmation) fail('主持候选已过期')
+      || current.visibilityHash !== candidate.visibilityHash || current.requiresHumanConfirmation !== candidate.requiresHumanConfirmation) fail(new SfProjectCopyText("/source_d8543420a74362b2873e0edd",'主持候选已过期'))
     protocol.parse(JSON.stringify(candidate.payload), current.view)
     const step = snapshot.projection.steps[stepId(protocol.kind)]
     if (candidate.requiresHumanConfirmation) {
       if (step?.status === 'awaiting_confirmation') snapshot = await append(input.scope, snapshot, 'confirmation.recorded', {
         stepId: stepId(protocol.kind), candidateHash, decision: 'adopt' })
-      else if (step?.confirmation !== 'adopt') fail('候选当前不等待确认')
-    } else if (step?.status !== 'running') fail('自动主持候选状态无效')
+      else if (step?.confirmation !== 'adopt') fail(new SfProjectCopyText("/source_d6fc841e0632dee61b499e27",'候选当前不等待确认'))
+    } else if (step?.status !== 'running') fail(new SfProjectCopyText("/source_0a24fae261229129c52725d0",'自动主持候选状态无效'))
     event = await protocol.commit({ scope: input.scope, candidate })
   }
   const payload = JSON.parse(event.payloadJson) as { candidateHash?: string; runId?: number }
-  if (payload.candidateHash !== candidateHash || payload.runId !== candidate.runId) fail('已提交事件与主持候选不符')
+  if (payload.candidateHash !== candidateHash || payload.runId !== candidate.runId) fail(new SfProjectCopyText("/source_9bcca58ca6ab5f3ba2ec41fd",'已提交事件与主持候选不符'))
   const version = await readProductRuntimeStateVersion(candidate.productRuntimeSessionId)
   if (snapshot.projection.state === 'completed') return { candidate, event, snapshot }
   const adoptionHash = await hashCanonicalValue({ candidateHash, event: event.id, postStateHash: version.stateHash })
@@ -223,7 +224,7 @@ export async function adoptTtrpgDecisionV1<T, V>(protocol: TtrpgDecisionProtocol
 /** Deterministic command-side verification shared by all decision adapters. */
 export async function readAuthorizedTtrpgDecisionV1<T>(input: { scope: WorkspaceScope; runId: number; candidateHash: string; kind: string; sourceKey: string; skillId: string }) {
   const saved = await readLatestVerifiedAgentRunCheckpointV1(input.scope, input.runId, { owner: 'instance' })
-  if (!saved) fail('缺少已校验的决策 checkpoint')
+  if (!saved) fail(new SfProjectCopyText("/source_14c9d119a76830d5444d3044",'缺少已校验的决策 checkpoint'))
   const candidate = saved.resumePayload as TtrpgDecisionCandidateV1<T>
   const { candidateHash, ...body } = candidate
   const { snapshot } = saved
@@ -238,6 +239,6 @@ export async function readAuthorizedTtrpgDecisionV1<T>(input: { scope: Workspace
       && event.payload.requiresConfirmation === candidate.requiresHumanConfirmation)
     || (candidate.requiresHumanConfirmation && !snapshot.events.some(event => event.type === 'confirmation.recorded'
       && event.payload.candidateHash === candidateHash && event.payload.decision === 'adopt')))
-    fail('决策缺少有效的来源、候选或 RunContract 授权')
+    fail(new SfProjectCopyText("/source_19b06cdb1d8102f6901ce758",'决策缺少有效的来源、候选或 RunContract 授权'))
   return { candidate, snapshot }
 }

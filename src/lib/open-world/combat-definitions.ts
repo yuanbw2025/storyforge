@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   TextOpenWorldParsedModulesV1,
@@ -12,9 +13,9 @@ type RewardDefinition = TextOpenWorldParsedModulesV1['items']['rewardContracts']
 
 const KEY = /^[a-z][a-z0-9._:-]{0,199}$/
 
-function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_78f8b63f88295bc870b472af", `[text-open-world-combat-definitions] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
-function stableKey(value: unknown, label: string): string {
-  if (typeof value !== 'string' || !KEY.test(value)) fail(`${label}无效`)
+function fail(message: string | SfProjectCopyFragment): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_78f8b63f88295bc870b472af", `[text-open-world-combat-definitions] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message)) }
+function stableKey(value: unknown, label: string | SfProjectCopyFragment): string {
+  if (typeof value !== 'string' || !KEY.test(value)) fail(((sfDetailP0)=>new SfProjectCopyText("/source_a02a101b9f8d52b5699a36a8",`${sfDetailP0}无效`,{p0:sfDetailP0}))(sfCopyParameter(label)))
   return value
 }
 
@@ -82,20 +83,20 @@ export function projectTextOpenWorldEncounterPreviewV1(input: {
   encounterKey: string
   playerLevel: number
 }): TextOpenWorldEncounterPreviewV1 {
-  if (!Number.isInteger(input.playerLevel) || input.playerLevel < 1 || input.playerLevel > 20) fail('playerLevel必须为1到20的整数')
+  if (!Number.isInteger(input.playerLevel) || input.playerLevel < 1 || input.playerLevel > 20) fail(new SfProjectCopyText("/source_7780dc5de3e83b8f1f69649d",'playerLevel必须为1到20的整数'))
   const modules = parseTextOpenWorldModulesV1(input.runtimePackage)
   const encounterKey = stableKey(input.encounterKey, 'encounterKey')
-  const encounter = modules.combat.encounters.find(item => item.key === encounterKey) ?? fail(`Encounter不存在:${encounterKey}`)
+  const encounter = modules.combat.encounters.find(item => item.key === encounterKey) ?? fail(((sfDetailP02)=>new SfProjectCopyText("/source_d94666fc9aa492a1b2b531d3",`Encounter不存在:${sfDetailP02}`,{p0:sfDetailP02}))(sfCopyParameter(encounterKey)))
   const enemyGroups = encounter.enemyGroups.map(group => ({
     groupKey: group.key,
     order: group.order,
     count: group.count,
     enemy: structuredClone(modules.combat.enemies.find(enemy => enemy.key === group.enemyKey)
-      ?? fail(`Enemy不存在:${group.enemyKey}`)),
+      ?? fail(((sfDetailP03)=>new SfProjectCopyText("/source_d328a2a57b3aa24f90246431",`Enemy不存在:${sfDetailP03}`,{p0:sfDetailP03}))(sfCopyParameter(group.enemyKey)))),
   }))
   const reward = encounter.rewardContractKey == null
     ? null
-    : modules.items.rewardContracts.find(item => item.key === encounter.rewardContractKey) ?? fail(`RewardContract不存在:${encounter.rewardContractKey}`)
+    : modules.items.rewardContracts.find(item => item.key === encounter.rewardContractKey) ?? fail(((sfDetailP04)=>new SfProjectCopyText("/source_444d544696c3b6b71bd32eeb",`RewardContract不存在:${sfDetailP04}`,{p0:sfDetailP04}))(sfCopyParameter(encounter.rewardContractKey)))
   return {
     encounterKey: encounter.key,
     title: encounter.title,

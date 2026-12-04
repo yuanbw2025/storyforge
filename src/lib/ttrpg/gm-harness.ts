@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
 import { parseStructuredOutputV1, StructuredOutputPipelineErrorV1 } from '../agent/structured-output-pipeline';
@@ -86,24 +87,24 @@ export interface TtrpgGmNarrationCandidateV1 {
 
 type RunAI = (messages: ChatMessage[], signal?: AbortSignal) => Promise<string>;
 
-function fail(message: string): never {
-  throw ((sfErrorP0) => new SfProjectCopyError("/source_3d44b99f6afcf8bba72d870b", `[ttrpg-gm-harness] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`);
+function fail(message: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_3d44b99f6afcf8bba72d870b", `[ttrpg-gm-harness] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message));
 }
-function record(value: unknown, label: string): Record<string, unknown> {
+function record(value: unknown, label: string | SfProjectCopyFragment): Record<string, unknown> {
   if (!value || typeof value !== "object" || Array.isArray(value))
-    fail(`${label}必须是对象`);
+    fail(((sfDetailP0)=>new SfProjectCopyText("/source_b640652947398f01155599e8",`${sfDetailP0}必须是对象`,{p0:sfDetailP0}))(sfCopyParameter(label)));
   return value as Record<string, unknown>;
 }
 function exact(
   value: Record<string, unknown>,
   keys: readonly string[],
-  label: string,
+  label: string | SfProjectCopyFragment,
 ): void {
   if (
     Object.keys(value).length !== keys.length ||
     Object.keys(value).some((key) => !keys.includes(key))
   ) {
-    fail(`${label}字段不在允许闭集`);
+    fail(((sfDetailP02)=>new SfProjectCopyText("/source_796063870bb67365548d1676",`${sfDetailP02}字段不在允许闭集`,{p0:sfDetailP02}))(sfCopyParameter(label)));
   }
 }
 function parseJson(output: string): Record<string, unknown> {
@@ -113,27 +114,27 @@ function parseJson(output: string): Record<string, unknown> {
       contract: { version: 1, schemaId: 'storyforge.ttrpg-gm-output', target: 'runtime-candidate',
         root: 'object', maxChars: 100_000, allowedRootFields: ['narration', 'synthesisFrame', 'offeredClueKeys', 'recommendedNextSceneKeys'],
         requiredRootFields: ['narration', 'synthesisFrame', 'offeredClueKeys', 'recommendedNextSceneKeys'], unknownRootFieldMessage: '模型输出字段不在允许闭集' },
-      parse: value => record(value, '模型输出'),
+      parse: value => record(value, new SfProjectCopyText("/source_0c72229b7db0e1a90413556b",'模型输出')),
     });
   } catch (error) {
     if (error instanceof StructuredOutputPipelineErrorV1
-      && error.evidence.issues.some(issue => issue.category === 'parse')) fail('模型输出不是有效 JSON');
+      && error.evidence.issues.some(issue => issue.category === 'parse')) fail(new SfProjectCopyText("/source_0da4757c3fa05b53ee75a53d",'模型输出不是有效 JSON'));
     throw error;
   }
 }
-function uniqueKeys(value: unknown, label: string): string[] {
+function uniqueKeys(value: unknown, label: string | SfProjectCopyFragment): string[] {
   if (!Array.isArray(value) || value.length > 64)
-    fail(`${label}必须是有界数组`);
+    fail(((sfDetailP03)=>new SfProjectCopyText("/source_a7b64c3ef768d5465e87b3da",`${sfDetailP03}必须是有界数组`,{p0:sfDetailP03}))(sfCopyParameter(label)));
   const keys = value.map((item, index) => {
     if (
       typeof item !== "string" ||
       !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/.test(item.trim())
     ) {
-      fail(`${label}[${index}] 无效`);
+      fail(((sfDetailP04,sfDetailP1)=>new SfProjectCopyText("/source_93851eb04fb4db3f5abfb69d",`${sfDetailP04}[${sfDetailP1}] 无效`,{p0:sfDetailP04,p1:sfDetailP1}))(sfCopyParameter(label),sfCopyParameter(index)));
     }
     return item.trim();
   });
-  if (new Set(keys).size !== keys.length) fail(`${label}不得重复`);
+  if (new Set(keys).size !== keys.length) fail(((sfDetailP05)=>new SfProjectCopyText("/source_65438554f1976c7cb6451bdc",`${sfDetailP05}不得重复`,{p0:sfDetailP05}))(sfCopyParameter(label)));
   return keys;
 }
 
@@ -182,32 +183,32 @@ function validateDraftAgainstView(input: {
     !view.scene ||
     !view.latestAction
   ) {
-    fail("正式 GM 上下文尚未就绪或已由安全工具暂停");
+    fail(new SfProjectCopyText("/source_0e69c67e43fa09689a6e899e","正式 GM 上下文尚未就绪或已由安全工具暂停"));
   }
   if (
     draft.sceneKey !== view.scene.sceneKey ||
     draft.actionSequence !== view.latestAction.eventSequence
   ) {
-    fail("候选与当前场景或最近规则行动不一致");
+    fail(new SfProjectCopyText("/source_e85b708f064a766f81a7479e","候选与当前场景或最近规则行动不一致"));
   }
   if (draft.synthesisFrame) {
     const receipt =
-      view.latestAction.receipt ?? fail("综合反馈缺少 ActionReceipt");
+      view.latestAction.receipt ?? fail(new SfProjectCopyText("/source_21d3787cf50af43a59b5bb56","综合反馈缺少 ActionReceipt"));
     if (draft.synthesisFrame.mechanicalOutcome !== receipt.mechanicalSummary) {
-      fail("候选综合帧修改了机械结果摘要");
+      fail(new SfProjectCopyText("/source_b0dc29fa3d3c422a1b93d931","候选综合帧修改了机械结果摘要"));
     }
     if (draft.synthesisFrame.worldUpdate !== receipt.worldConsequence) {
-      fail("候选综合帧越权修改了世界事实边界");
+      fail(new SfProjectCopyText("/source_73a0b6e93959e6fe0314bc69","候选综合帧越权修改了世界事实边界"));
     }
   }
   const allowedClues = new Set(
     view.suggestibleClues.map((item) => item.clueKey),
   );
   if (draft.offeredClueKeys.some((key) => !allowedClues.has(key)))
-    fail("候选建议了未授权线索");
+    fail(new SfProjectCopyText("/source_6f204eeac10a6a2b359d2a06","候选建议了未授权线索"));
   const allowedScenes = new Set(view.nextScenes.map((item) => item.sceneKey));
   if (draft.recommendedNextSceneKeys.some((key) => !allowedScenes.has(key)))
-    fail("候选建议了非后继场景");
+    fail(new SfProjectCopyText("/source_ff3d99783f9460d2105d0536","候选建议了非后继场景"));
   const synthesisText = draft.synthesisFrame
     ? [
         draft.synthesisFrame.actorFeedback,
@@ -228,7 +229,7 @@ function validateDraftAgainstView(input: {
   try {
     assertTtrpgNoRestrictedTextV1(combinedNarration, [...view.forbiddenSecretPhrases,
       ...view.participants.flatMap(item => item.privateProfile?.secret ? [item.privateProfile.secret] : [])], publicFacts);
-  } catch { fail("候选叙事直接泄露 GM 私密提示或未发现线索"); }
+  } catch { fail(new SfProjectCopyText("/source_e4f195221f6513a5635c4642","候选叙事直接泄露 GM 私密提示或未发现线索")); }
   assertTtrpgFeedbackOutcomeConsistentV2(
     normalizedNarration,
     view.latestAction.outcome,
@@ -245,21 +246,21 @@ function parseDraft(output: string, view: TtrpgGmRuntimeViewV1) {
       "offeredClueKeys",
       "recommendedNextSceneKeys",
     ],
-    "AI GM 候选",
+    new SfProjectCopyText("/source_1178b9d80f506079fe4b2146","AI GM 候选"),
   );
   if (
     typeof source.narration !== "string" ||
     !source.narration.trim()
   )
-    fail("AI GM 叙事无效");
+    fail(new SfProjectCopyText("/source_45346a8cd528b3b08ce16ad7","AI GM 叙事无效"));
   const receipt = view.latestAction?.receipt ?? null;
   const synthesisFrame = receipt
     ? parseTtrpgGmSynthesisFrameV2(source.synthesisFrame, receipt)
-    : fail("综合反馈缺少 ActionReceipt");
+    : fail(new SfProjectCopyText("/source_21d3787cf50af43a59b5bb56","综合反馈缺少 ActionReceipt"));
   const draft = {
-    sceneKey: view.scene?.sceneKey ?? fail("当前没有正式场景"),
+    sceneKey: view.scene?.sceneKey ?? fail(new SfProjectCopyText("/source_d9d0ebf2f2963a0bd362a9a6","当前没有正式场景")),
     actionSequence:
-      view.latestAction?.eventSequence ?? fail("当前没有正式规则行动"),
+      view.latestAction?.eventSequence ?? fail(new SfProjectCopyText("/source_1dd3d5af1d106b7f756991e4","当前没有正式规则行动")),
     narration: source.narration.trim().normalize("NFC"),
     synthesisFrame,
     // Mentioning an already public clue is not a new disclosure offer. Remove
@@ -374,7 +375,7 @@ async function append(
     scope,
     runId: snapshot.run.id,
     productRuntimeSessionId:
-      snapshot.run.productRuntimeSessionId ?? fail("运行时事件缺少 Instance owner"),
+      snapshot.run.productRuntimeSessionId ?? fail(new SfProjectCopyText("/source_7173437f081482ff7e708cf5","运行时事件缺少 Instance owner")),
     type,
     payload,
     expectedLastSequence: snapshot.projection.lastSequence,
@@ -410,7 +411,7 @@ function repairPrompt(
 function aggregateModelEvidence(
   calls: TtrpgRuntimeModelEvidenceV1[],
 ): TtrpgRuntimeModelEvidenceV1 {
-  const first = calls[0] ?? fail("AI GM 缺少模型调用证据");
+  const first = calls[0] ?? fail(new SfProjectCopyText("/source_537e4d62a8850f0180dd4f7b","AI GM 缺少模型调用证据"));
   const inputTokens = calls.reduce((sum, call) => sum + call.inputTokens, 0);
   const outputTokens = calls.reduce((sum, call) => sum + call.outputTokens, 0);
   const knownCosts = calls.map((call) => call.estimatedCostUsd);
@@ -443,16 +444,16 @@ export async function generateTtrpgGmNarrationCandidateV1(input: {
   candidate: TtrpgGmNarrationCandidateV1;
 }> {
   const objective = input.objective.trim();
-  if (!objective) fail("主持目标无效");
-  if (!input.runAI && !input.aiConfig) fail("缺少 AI 配置");
+  if (!objective) fail(new SfProjectCopyText("/source_8a995c5c799b09fa668abf36","主持目标无效"));
+  if (!input.runAI && !input.aiConfig) fail(new SfProjectCopyText("/source_7b6806e79da5226be5e589f0","缺少 AI 配置"));
   const preflightView = await loadTtrpgGmRuntimeViewV1(input);
   if (preflightView.safety.status !== "active")
-    fail("战役已由安全工具暂停，禁止调用模型");
+    fail(new SfProjectCopyText("/source_80105aa4d24b30bc7c3ca1bf","战役已由安全工具暂停，禁止调用模型"));
   const gmSeat = (await readTtrpgSessionParticipantsV2(input.productRuntimeSessionId)).find(seat => seat.role === 'gm')
-    ?? fail('会话缺少 GM 席位');
+    ?? fail(new SfProjectCopyText("/source_ec32ece32311b25c393d8b3e",'会话缺少 GM 席位'));
   const requiresHumanConfirmation = gmSeat.controller !== 'ai';
   if (!requiresHumanConfirmation && (!gmSeat.consent.aiIdentityDisclosed || !gmSeat.consent.safetyBoundariesAccepted))
-    fail('AI KP 尚未获得 Session Zero 授权');
+    fail(new SfProjectCopyText("/source_e2b39557a794703e36fe441d",'AI KP 尚未获得 Session Zero 授权'));
   const skill = getAgentSkillV1("prose.ttrpg-gm-narrator");
   const boundary = await captureTtrpgGmRuntimeHarnessBoundaryV1(input);
   const callMeta = {
@@ -467,8 +468,8 @@ export async function generateTtrpgGmNarrationCandidateV1(input: {
     ? { provider: "test-adapter", model: "injected", transport: "chat-v1" }
     : {
         provider:
-          resolvedConfig?.config.provider ?? fail("缺少已解析 AI provider"),
-        model: resolvedConfig?.config.model ?? fail("缺少已解析 AI model"),
+          resolvedConfig?.config.provider ?? fail(new SfProjectCopyText("/source_14f7bc4f74606995067da9d0","缺少已解析 AI provider")),
+        model: resolvedConfig?.config.model ?? fail(new SfProjectCopyText("/source_2741c85ef686ecb8efba9501","缺少已解析 AI model")),
         transport: "chat-v1",
       };
   const runtimeBindingHash = await hashCanonicalValue({
@@ -502,7 +503,7 @@ export async function generateTtrpgGmNarrationCandidateV1(input: {
       inputBudgetMaxTokens: 18_000,
     });
     if (!assembled.included.includes("ttrpgPublicNarration"))
-      fail("正式 TTRPG 主持人上下文为空");
+      fail(new SfProjectCopyText("/source_bc91487e98986724736eb74a","正式 TTRPG 主持人上下文为空"));
     assertTtrpgCompleteContextV1(assembled, 'ttrpgPublicNarration');
     await assertTtrpgGmRuntimeHarnessFreshV1({
       scope: input.scope,
@@ -639,7 +640,7 @@ export async function generateTtrpgGmNarrationCandidateV1(input: {
     }
     const modelEvidence = aggregateModelEvidence(modelCalls);
     const synthesisFrame =
-      draft.synthesisFrame ?? fail("正式候选缺少 GmSynthesisFrame");
+      draft.synthesisFrame ?? fail(new SfProjectCopyText("/source_b8fafc92298bf52ada0bac8a","正式候选缺少 GmSynthesisFrame"));
     const body = {
       schema: "storyforge.ttrpg-gm-candidate" as const,
       version: 1 as const,
@@ -751,7 +752,7 @@ export async function adoptTtrpgGmNarrationCandidateV1(input: {
     { owner: "instance" },
   );
   if (!saved || !isCandidate(saved.resumePayload))
-    fail("运行缺少可恢复的 AI GM 候选");
+    fail(new SfProjectCopyText("/source_959bbe278ba9da7b42e7177f","运行缺少可恢复的 AI GM 候选"));
   let { snapshot } = saved;
   const candidate = saved.resumePayload;
   if (
@@ -759,7 +760,7 @@ export async function adoptTtrpgGmNarrationCandidateV1(input: {
     (await hashCanonicalValue(candidateBody(candidate))) !==
       candidate.candidateHash
   ) {
-    fail("候选哈希或运行绑定不匹配");
+    fail(new SfProjectCopyText("/source_e21ca89b43ea9a8a26c07422","候选哈希或运行绑定不匹配"));
   }
   const priorAdoption = snapshot.events.find(
     (event) => event.type === "runtime.candidate.adopted",
@@ -773,7 +774,7 @@ export async function adoptTtrpgGmNarrationCandidateV1(input: {
       candidate,
       receiptHash:
         snapshot.projection.terminalReceiptHash ??
-        fail("已采用运行缺少终验回执"),
+        fail(new SfProjectCopyText("/source_f49bf860ce9983c518553087","已采用运行缺少终验回执")),
     };
   }
   const stableCommandId = commandId(candidate);
@@ -818,8 +819,8 @@ export async function adoptTtrpgGmNarrationCandidateV1(input: {
         snapshot = await append(input.scope, snapshot, "confirmation.recorded", {
           stepId: TTRPG_GM_RUNTIME_STEP_ID_V1, candidateHash: candidate.candidateHash, decision: "adopt",
         });
-      } else if (step?.confirmation !== "adopt") fail("AI GM 候选当前不等待作者确认");
-    } else if (step?.status !== 'running') fail('AI KP 自动叙述候选状态无效');
+      } else if (step?.confirmation !== "adopt") fail(new SfProjectCopyText("/source_9429f513e7b1b8fce28ea235","AI GM 候选当前不等待作者确认"));
+    } else if (step?.status !== 'running') fail(new SfProjectCopyText("/source_f9d70ae2f5ef2b61e7f5e129",'AI KP 自动叙述候选状态无效'));
     committed = await commitTtrpgGmNarrationFromHarnessV1({
       sessionId: candidate.productRuntimeSessionId,
       commandId: stableCommandId,
@@ -843,7 +844,7 @@ export async function adoptTtrpgGmNarrationCandidateV1(input: {
     payload.text !== candidate.narration ||
     committedFrameHash !== candidateFrameHash
   ) {
-    fail("已提交的 GM 叙事与候选不一致");
+    fail(new SfProjectCopyText("/source_095008e66050c13b77455881","已提交的 GM 叙事与候选不一致"));
   }
   const [version, state] = await Promise.all([
     readProductRuntimeStateVersion(candidate.productRuntimeSessionId),
@@ -857,7 +858,7 @@ export async function adoptTtrpgGmNarrationCandidateV1(input: {
     narration.eventSequence !== committed.sequence ||
     narration.text !== candidate.narration
   ) {
-    fail("GM 叙事提交后状态验证失败");
+    fail(new SfProjectCopyText("/source_629a487d4d34deb1dafc0fd1","GM 叙事提交后状态验证失败"));
   }
   const adoptionHash = await hashCanonicalValue({
     candidateHash: candidate.candidateHash,
@@ -910,7 +911,7 @@ export async function adoptTtrpgGmNarrationCandidateV1(input: {
       candidate,
       receiptHash:
         snapshot.projection.terminalReceiptHash ??
-        fail("已采用运行缺少终验回执"),
+        fail(new SfProjectCopyText("/source_f49bf860ce9983c518553087","已采用运行缺少终验回执")),
     };
   }
   const receipt = await createVerificationReceiptV1({
@@ -964,12 +965,12 @@ export async function rejectTtrpgGmNarrationCandidateV1(input: {
     { owner: "instance" },
   );
   if (!saved || !isCandidate(saved.resumePayload))
-    fail("运行缺少可恢复的 AI GM 候选");
+    fail(new SfProjectCopyText("/source_959bbe278ba9da7b42e7177f","运行缺少可恢复的 AI GM 候选"));
   const step = saved.snapshot.projection.steps[TTRPG_GM_RUNTIME_STEP_ID_V1];
   if (step?.status === "failed" && step.confirmation === "reject")
     return saved.snapshot;
   if (step?.status !== "awaiting_confirmation")
-    fail("AI GM 候选当前不等待作者确认");
+    fail(new SfProjectCopyText("/source_9429f513e7b1b8fce28ea235","AI GM 候选当前不等待作者确认"));
   return append(input.scope, saved.snapshot, "confirmation.recorded", {
     stepId: TTRPG_GM_RUNTIME_STEP_ID_V1,
     candidateHash: saved.resumePayload.candidateHash,

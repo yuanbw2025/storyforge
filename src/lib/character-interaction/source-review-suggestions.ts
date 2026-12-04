@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {createCreativeIssueV1} from '../agent/creative-execution'
 import {parseCreativeArtifactV1, type CreativeArtifactV1, type CreativeCallEvidenceV1} from '../agent/creative-reliability'
@@ -24,37 +25,37 @@ export const CHAT_SOURCE_REVIEW_PROMPT_V1 = `你是角色聊天的作者资料�
 输出严格JSON {"suggestions":[{"fragmentKey":"原标识","purpose":"knowledge","interpretation":"有原文依据的解释及待作者判断的地方","caution":"uncertain","evidenceQuotes":["原文中的连续原句"]}]}。
 每个所选片段恰好一项，不遗漏、不重复、不引用未选片段。每项给出有依据的解释，引用1至4段完整原文。字符串值的引用取自JSON解码后的原文；数组/对象等值的引用取自valueJson原始文本。引用须逐字保留，不能改写或拼接。只返回以上字段。`
 
-function fail(message: string): never {throw ((sfErrorP0) => new SfProjectCopyError("/source_42720e1807b2d741884627bd", `资料整理建议无效：${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)}
+function fail(message: string | SfProjectCopyFragment): never {throw ((sfErrorP0) => new SfProjectCopyError("/source_42720e1807b2d741884627bd", `资料整理建议无效：${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message))}
 function exact(value: unknown, keys: string[]): asserts value is Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)
-    || Object.keys(value).sort().join(',') !== [...keys].sort().join(',')) fail('字段不在允许范围')
+    || Object.keys(value).sort().join(',') !== [...keys].sort().join(',')) fail(new SfProjectCopyText("/source_115681f0aa0da4388126e382",'字段不在允许范围'))
 }
 
 export function parseChatSourceSuggestionsV1(raw: string, context: ChatSourceReviewContextV1): ChatSourceSuggestionsV1 {
 
   let parsed: unknown
-  try {parsed = JSON.parse(raw.replace(/^\s*```(?:json)?\s*([\s\S]*?)\s*```\s*$/, '$1'))} catch {fail('回复不是合法 JSON')}
+  try {parsed = JSON.parse(raw.replace(/^\s*```(?:json)?\s*([\s\S]*?)\s*```\s*$/, '$1'))} catch {fail(new SfProjectCopyText("/source_db9461e3b20eed502ff3745e",'回复不是合法 JSON'))}
   exact(parsed, ['suggestions'])
   if (!Array.isArray(parsed.suggestions) || !parsed.suggestions.length
-    || parsed.suggestions.length !== context.fragments.length) fail('必须覆盖本次每个片段')
+    || parsed.suggestions.length !== context.fragments.length) fail(new SfProjectCopyText("/source_5c9fd27b09ccf7c9b65dc36e",'必须覆盖本次每个片段'))
   const byKey = new Map(context.fragments.map(row => [row.fragmentKey, row])), seen = new Set<string>()
   const suggestions = parsed.suggestions.map(value => {
     exact(value, ['fragmentKey', 'purpose', 'interpretation', 'caution', 'evidenceQuotes'])
-    if (typeof value.fragmentKey !== 'string' || seen.has(value.fragmentKey)) fail('片段标识无效或重复')
+    if (typeof value.fragmentKey !== 'string' || seen.has(value.fragmentKey)) fail(new SfProjectCopyText("/source_04037d0db80d0727cf962c53",'片段标识无效或重复'))
     const source = byKey.get(value.fragmentKey)
-    if (!source) fail('引用了未选中的片段')
+    if (!source) fail(new SfProjectCopyText("/source_f3ec360f4fd1246d5259d79d",'引用了未选中的片段'))
     seen.add(value.fragmentKey)
     if (!['identity', 'motivation', 'voice', 'knowledge'].includes(String(value.purpose))
       || !['ordinary', 'secret', 'future', 'uncertain'].includes(String(value.caution))
-      || typeof value.interpretation !== 'string' || !value.interpretation.trim()) fail('用途、风险或解释无效')
-    if (source.resourceKind !== 'character' && value.purpose !== 'knowledge') fail('背景资料只能建议事实用途')
-    if (context.perspective && source.resourceKey !== context.perspective.actorKey && value.purpose !== 'knowledge') fail('其他人物资料只能作为该角色的已知资料，不能成为其身份、动机或口吻')
+      || typeof value.interpretation !== 'string' || !value.interpretation.trim()) fail(new SfProjectCopyText("/source_3082a994b2fb9bcc5e9d65f8",'用途、风险或解释无效'))
+    if (source.resourceKind !== 'character' && value.purpose !== 'knowledge') fail(new SfProjectCopyText("/source_df98e60eb6931a000050925a",'背景资料只能建议事实用途'))
+    if (context.perspective && source.resourceKey !== context.perspective.actorKey && value.purpose !== 'knowledge') fail(new SfProjectCopyText("/source_b8f9a47e74188c39ee99c2c5",'其他人物资料只能作为该角色的已知资料，不能成为其身份、动机或口吻'))
     if (context.cast.some(row => row.role === 'player' && row.resourceKey === source.resourceKey)
-      && !['identity', 'knowledge'].includes(String(value.purpose))) fail('不能替玩家建议目标或行为意愿')
+      && !['identity', 'knowledge'].includes(String(value.purpose))) fail(new SfProjectCopyText("/source_946117ac5d00cc5458bc9aae",'不能替玩家建议目标或行为意愿'))
     const decoded: unknown = JSON.parse(source.valueJson), evidence = typeof decoded === 'string' ? decoded : source.valueJson
     if (!Array.isArray(value.evidenceQuotes) || !value.evidenceQuotes.length || value.evidenceQuotes.length > 4
       || value.evidenceQuotes.some(quote => typeof quote !== 'string' || !quote.trim() || !evidence.includes(quote))
-      || new Set(value.evidenceQuotes).size !== value.evidenceQuotes.length) fail('引用必须来自对应片段的连续原文')
+      || new Set(value.evidenceQuotes).size !== value.evidenceQuotes.length) fail(new SfProjectCopyText("/source_b8b8486a0764dd80da500d27",'引用必须来自对应片段的连续原文'))
     return structuredClone(value) as unknown as ChatSourceSuggestionV1
   })
   return {suggestions: context.fragments.map(fragment => suggestions.find(row => row.fragmentKey === fragment.fragmentKey)!)}

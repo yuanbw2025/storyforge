@@ -1,61 +1,62 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { ProductMediaKind, ProductTaskBudgetReservationV1 } from '../types'
 import { hashProductProductionValueV2, isSha256Hash } from '../product-production/hash'
 
 const KEY = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/
 
-function fail(message: string): never {
-  throw ((sfErrorP0) => new SfProjectCopyError("/source_892b90ee320ee4639488a2f6", `[text-open-world-creator-media] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
+function fail(message: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_892b90ee320ee4639488a2f6", `[text-open-world-creator-media] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message))
 }
 
-function record(value: unknown, label: string): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(`${label} 必须是对象`)
+function record(value: unknown, label: string | SfProjectCopyFragment): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(((sfDetailP0)=>new SfProjectCopyText("/source_7cf1621755353d73468f17f0",`${sfDetailP0} 必须是对象`,{p0:sfDetailP0}))(sfCopyParameter(label)))
   return value as Record<string, unknown>
 }
 
-function exact(value: Record<string, unknown>, keys: readonly string[], label: string): void {
+function exact(value: Record<string, unknown>, keys: readonly string[], label: string | SfProjectCopyFragment): void {
   const actual = Object.keys(value).sort()
   const expected = [...keys].sort()
   if (actual.length !== expected.length || expected.some((key, index) => actual[index] !== key)) {
-    fail(`${label} 字段不精确:${actual.join(',')}`)
+    fail(((sfDetailP02,sfDetailP1)=>new SfProjectCopyText("/source_2a52cd0a556e5a8ec27b22e8",`${sfDetailP02} 字段不精确:${sfDetailP1}`,{p0:sfDetailP02,p1:sfDetailP1}))(sfCopyParameter(label),sfCopyParameter(actual.join(','))))
   }
 }
 
-function key(value: unknown, label: string): string {
-  if (typeof value !== 'string' || !KEY.test(value)) fail(`${label} 无效`)
+function key(value: unknown, label: string | SfProjectCopyFragment): string {
+  if (typeof value !== 'string' || !KEY.test(value)) fail(((sfDetailP03)=>new SfProjectCopyText("/source_b08705c924c39f2c1b048881",`${sfDetailP03} 无效`,{p0:sfDetailP03}))(sfCopyParameter(label)))
   return value
 }
 
-function hash(value: unknown, label: string): string {
-  if (typeof value !== 'string' || !isSha256Hash(value)) fail(`${label} 无效`)
+function hash(value: unknown, label: string | SfProjectCopyFragment): string {
+  if (typeof value !== 'string' || !isSha256Hash(value)) fail(((sfDetailP04)=>new SfProjectCopyText("/source_b08705c924c39f2c1b048881",`${sfDetailP04} 无效`,{p0:sfDetailP04}))(sfCopyParameter(label)))
   return value
 }
 
-function text(value: unknown, label: string, maximum = 2_000): string {
-  if (typeof value !== 'string') fail(`${label} 必须是字符串`)
+function text(value: unknown, label: string | SfProjectCopyFragment, maximum = 2_000): string {
+  if (typeof value !== 'string') fail(((sfDetailP05)=>new SfProjectCopyText("/source_105f4c9e14088064ffa0f788",`${sfDetailP05} 必须是字符串`,{p0:sfDetailP05}))(sfCopyParameter(label)))
   const normalized = value.trim().normalize('NFC')
-  if (!normalized || normalized.length > maximum) fail(`${label} 为空或过长`)
+  if (!normalized || normalized.length > maximum) fail(((sfDetailP06)=>new SfProjectCopyText("/source_cf7a17e1a1147277c73b3e4b",`${sfDetailP06} 为空或过长`,{p0:sfDetailP06}))(sfCopyParameter(label)))
   return normalized
 }
 
-function integer(value: unknown, label: string, minimum = 0, maximum = Number.MAX_SAFE_INTEGER): number {
+function integer(value: unknown, label: string | SfProjectCopyFragment, minimum = 0, maximum = Number.MAX_SAFE_INTEGER): number {
   if (!Number.isSafeInteger(value) || Number(value) < minimum || Number(value) > maximum) {
-    fail(`${label} 整数无效`)
+    fail(((sfDetailP07)=>new SfProjectCopyText("/source_4da90a89eca9fd4eda5b6061",`${sfDetailP07} 整数无效`,{p0:sfDetailP07}))(sfCopyParameter(label)))
   }
   return Number(value)
 }
 
-function amount(value: unknown, label: string, maximum = 1_000_000): number {
+function amount(value: unknown, label: string | SfProjectCopyFragment, maximum = 1_000_000): number {
   if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > maximum) {
-    fail(`${label} 数值无效`)
+    fail(((sfDetailP08)=>new SfProjectCopyText("/source_5777b60ebcd7a3db65d896f2",`${sfDetailP08} 数值无效`,{p0:sfDetailP08}))(sfCopyParameter(label)))
   }
   return value
 }
 
-function keys(value: unknown, label: string, maximum = 128): string[] {
-  if (!Array.isArray(value) || value.length > maximum) fail(`${label} 必须是有界数组`)
-  const result = value.map((item, index) => key(item, `${label}[${index}]`))
-  if (new Set(result).size !== result.length) fail(`${label} 不允许重复`)
+function keys(value: unknown, label: string | SfProjectCopyFragment, maximum = 128): string[] {
+  if (!Array.isArray(value) || value.length > maximum) fail(((sfDetailP09)=>new SfProjectCopyText("/source_2da57908d5d3ba4d8c0a323b",`${sfDetailP09} 必须是有界数组`,{p0:sfDetailP09}))(sfCopyParameter(label)))
+  const result = value.map((item, index) => key(item, sfCopyPath(["","[","]"],[sfCopyParameter(label),sfCopyParameter(index)])))
+  if (new Set(result).size !== result.length) fail(((sfDetailP010)=>new SfProjectCopyText("/source_6415046bc7bd352d121bb35d",`${sfDetailP010} 不允许重复`,{p0:sfDetailP010}))(sfCopyParameter(label)))
   return result
 }
 
@@ -182,10 +183,10 @@ function parseSlot(value: unknown, index: number): TextOpenWorldCreatorMediaSlot
     'altText', 'width', 'height',
   ], `slots[${index}]`)
   if (row.slotKind !== 'character-portrait' && row.slotKind !== 'scene-background') {
-    fail(`slots[${index}].slotKind 无效`)
+    fail(((sfDetailP011)=>new SfProjectCopyText("/source_0a10a67dec908b1314654936",`slots[${sfDetailP011}].slotKind 无效`,{p0:sfDetailP011}))(sfCopyParameter(index)))
   }
   const expectedKind = row.slotKind === 'character-portrait' ? 'character-pose' : 'background'
-  if (row.mediaKind !== expectedKind) fail(`slots[${index}].mediaKind 与槽位不一致`)
+  if (row.mediaKind !== expectedKind) fail(((sfDetailP012)=>new SfProjectCopyText("/source_9c15fd699d18926d4df4d288",`slots[${sfDetailP012}].mediaKind 与槽位不一致`,{p0:sfDetailP012}))(sfCopyParameter(index)))
   return {
     artifactKey: key(row.artifactKey, `slots[${index}].artifactKey`),
     slotKey: key(row.slotKey, `slots[${index}].slotKey`),
@@ -207,12 +208,12 @@ function parseImport(value: unknown, index: number): TextOpenWorldCreatorImporte
     'commercialUse',
   ], `imports[${index}]`)
   if (!['image/png', 'image/jpeg', 'image/webp'].includes(String(row.mimeType))) {
-    fail(`imports[${index}].mimeType 无效`)
+    fail(((sfDetailP013)=>new SfProjectCopyText("/source_1864da7b2c90cd9455c33f48",`imports[${sfDetailP013}].mimeType 无效`,{p0:sfDetailP013}))(sfCopyParameter(index)))
   }
   if (!['author-owned', 'licensed', 'public-domain'].includes(String(row.rightsBasis))) {
-    fail(`imports[${index}].rightsBasis 无效`)
+    fail(((sfDetailP014)=>new SfProjectCopyText("/source_d6f6d25a4895f48a863b31d7",`imports[${sfDetailP014}].rightsBasis 无效`,{p0:sfDetailP014}))(sfCopyParameter(index)))
   }
-  if (row.commercialUse !== true) fail(`imports[${index}] 必须确认可用于当前产品`)
+  if (row.commercialUse !== true) fail(((sfDetailP015)=>new SfProjectCopyText("/source_a43ad292b0984b6436077696",`imports[${sfDetailP015}] 必须确认可用于当前产品`,{p0:sfDetailP015}))(sfCopyParameter(index)))
   return {
     artifactKey: key(row.artifactKey, `imports[${index}].artifactKey`),
     slotKey: key(row.slotKey, `imports[${index}].slotKey`),
@@ -239,11 +240,11 @@ function parseCapability(value: unknown): TextOpenWorldCreatorMediaCapabilityV1 
     'maximumCostUsd',
   ], 'capability')
   if (row.execution !== 'provider' && row.execution !== 'local-import') {
-    fail('capability.execution 无效')
+    fail(new SfProjectCopyText("/source_77e6d8ea8c6e2ac312a07213",'capability.execution 无效'))
   }
   const maximumCostUsd = amount(row.maximumCostUsd, 'capability.maximumCostUsd')
   if ((row.execution === 'provider') !== (maximumCostUsd > 0)) {
-    fail('Provider 生成必须具有正费用上限，本地导入必须为零')
+    fail(new SfProjectCopyText("/source_bd270a3a6e8581b48d91ed81",'Provider 生成必须具有正费用上限，本地导入必须为零'))
   }
   return {
     requirementKey: key(row.requirementKey, 'capability.requirementKey'),
@@ -278,7 +279,7 @@ export async function parseTextOpenWorldCreatorMediaPlanV1(
 ): Promise<TextOpenWorldCreatorMediaPlanV1> {
   let source = value
   if (typeof source === 'string') {
-    try { source = JSON.parse(source) } catch { fail('mediaPlan 不是合法 JSON') }
+    try { source = JSON.parse(source) } catch { fail(new SfProjectCopyText("/source_5a27e97f59d6a168b0e20489",'mediaPlan 不是合法 JSON')) }
   }
   const row = record(source, 'mediaPlan')
   exact(row, [
@@ -290,45 +291,45 @@ export async function parseTextOpenWorldCreatorMediaPlanV1(
   if (row.schema !== 'storyforge.text-open-world-creator-media-plan' || row.version !== 1
     || row.portable !== true || row.productType !== 'text-open-world'
     || (row.mode !== 'provider-generate' && row.mode !== 'author-import')) {
-    fail('mediaPlan 身份或模式无效')
+    fail(new SfProjectCopyText("/source_52c3fddcdb2f707828eb3286",'mediaPlan 身份或模式无效'))
   }
   if (!Array.isArray(row.slots) || row.slots.length < 2 || row.slots.length > 64
-    || !Array.isArray(row.imports)) fail('mediaPlan 槽位或导入清单无效')
+    || !Array.isArray(row.imports)) fail(new SfProjectCopyText("/source_81945a8a81391ef81c813fde",'mediaPlan 槽位或导入清单无效'))
   const slots = row.slots.map(parseSlot)
   const imports = row.imports.map(parseImport)
   if (new Set(slots.map(slot => slot.artifactKey)).size !== slots.length
-    || new Set(slots.map(slot => slot.slotKey)).size !== slots.length) fail('mediaPlan 槽位身份重复')
+    || new Set(slots.map(slot => slot.slotKey)).size !== slots.length) fail(new SfProjectCopyText("/source_4079950efad4978cb241118f",'mediaPlan 槽位身份重复'))
   const mode = row.mode as TextOpenWorldCreatorMediaModeV1
   if ((mode === 'author-import' && imports.length !== slots.length)
-    || (mode === 'provider-generate' && imports.length !== 0)) fail('mediaPlan 模式与导入清单不一致')
+    || (mode === 'provider-generate' && imports.length !== 0)) fail(new SfProjectCopyText("/source_fde32cb5b52e3682ff622e9d",'mediaPlan 模式与导入清单不一致'))
   if (mode === 'author-import' && imports.some((item, index) => (
     item.artifactKey !== slots[index]?.artifactKey || item.slotKey !== slots[index]?.slotKey
-  ))) fail('导入清单没有逐槽覆盖完整 sibling group')
+  ))) fail(new SfProjectCopyText("/source_b1663f2a510ab0bd93214b99",'导入清单没有逐槽覆盖完整 sibling group'))
   const capability = parseCapability(row.capability)
   if ((mode === 'provider-generate') !== (capability.execution === 'provider')) {
-    fail('mediaPlan 模式与 capability 不一致')
+    fail(new SfProjectCopyText("/source_162145d6cc6bb77dcc3a0a5a",'mediaPlan 模式与 capability 不一致'))
   }
   const targetTaskKeys = keys(row.targetTaskKeys, 'targetTaskKeys')
   if (targetTaskKeys.length !== 1 || targetTaskKeys[0] !== 'media.visual') {
-    fail('mediaPlan 只允许替换完整 media.visual sibling group')
+    fail(new SfProjectCopyText("/source_2f8a379080fd5554aa778a50",'mediaPlan 只允许替换完整 media.visual sibling group'))
   }
   const staleTaskKeys = keys(row.staleTaskKeys, 'staleTaskKeys')
   const reuseTaskKeys = keys(row.reuseTaskKeys, 'reuseTaskKeys')
   if (!staleTaskKeys.includes('media.visual')
-    || staleTaskKeys.some(item => reuseTaskKeys.includes(item))) fail('mediaPlan stale/reuse 分区无效')
+    || staleTaskKeys.some(item => reuseTaskKeys.includes(item))) fail(new SfProjectCopyText("/source_da4e1587f8f4af2ef17d1eeb",'mediaPlan stale/reuse 分区无效'))
   const coverage = record(row.requiredCoverage, 'requiredCoverage')
   exact(coverage, [
     'proceduralMapReady', 'portraitSlotCount', 'backgroundSlotCount', 'audioFallback',
   ], 'requiredCoverage')
   if (coverage.proceduralMapReady !== true || coverage.audioFallback !== 'silent') {
-    fail('最低地图或音频降级合同无效')
+    fail(new SfProjectCopyText("/source_9a5db91b260be8e7008b9bea",'最低地图或音频降级合同无效'))
   }
   const portraitSlotCount = integer(coverage.portraitSlotCount, 'requiredCoverage.portraitSlotCount', 1)
   const backgroundSlotCount = integer(coverage.backgroundSlotCount, 'requiredCoverage.backgroundSlotCount', 1)
   if (portraitSlotCount + backgroundSlotCount !== slots.length
     || slots.filter(slot => slot.slotKind === 'character-portrait').length !== portraitSlotCount
     || slots.filter(slot => slot.slotKind === 'scene-background').length !== backgroundSlotCount) {
-    fail('最低头像与背景覆盖计数无效')
+    fail(new SfProjectCopyText("/source_b8244542d9de64072d49f14f",'最低头像与背景覆盖计数无效'))
   }
   const parsed: TextOpenWorldCreatorMediaPlanV1 = {
     schema: 'storyforge.text-open-world-creator-media-plan',
@@ -356,9 +357,9 @@ export async function parseTextOpenWorldCreatorMediaPlanV1(
     planHash: hash(row.planHash, 'planHash'),
   }
   const { planHash, ...body } = parsed
-  if (await hashProductProductionValueV2(body) !== planHash) fail('mediaPlan Hash 不匹配')
+  if (await hashProductProductionValueV2(body) !== planHash) fail(new SfProjectCopyText("/source_8f17270a9fe71225831d15f2",'mediaPlan Hash 不匹配'))
   if (parsed.targetBuildNumber !== parsed.baseBuild.buildNumber + 1) {
-    fail('mediaPlan 目标 Build 必须紧邻基线')
+    fail(new SfProjectCopyText("/source_b621ff4ca6779f5a03e111d3",'mediaPlan 目标 Build 必须紧邻基线'))
   }
   return parsed
 }
@@ -368,7 +369,7 @@ export async function parseTextOpenWorldCreatorMediaAuthorizationV1(
 ): Promise<TextOpenWorldCreatorMediaAuthorizationV1> {
   let source = value
   if (typeof source === 'string') {
-    try { source = JSON.parse(source) } catch { fail('mediaAuthorization 不是合法 JSON') }
+    try { source = JSON.parse(source) } catch { fail(new SfProjectCopyText("/source_732b986e3e422f21edbef928",'mediaAuthorization 不是合法 JSON')) }
   }
   const row = record(source, 'mediaAuthorization')
   exact(row, [
@@ -377,14 +378,14 @@ export async function parseTextOpenWorldCreatorMediaAuthorizationV1(
     'authorizationHash',
   ], 'mediaAuthorization')
   if (row.schema !== 'storyforge.text-open-world-creator-media-authorization'
-    || row.version !== 1 || row.portable !== true) fail('mediaAuthorization 身份无效')
+    || row.version !== 1 || row.portable !== true) fail(new SfProjectCopyText("/source_8142addd233eb922915b6971",'mediaAuthorization 身份无效'))
   const plan = await parseTextOpenWorldCreatorMediaPlanV1(row.plan)
   const acknowledgement = record(row.acknowledgement, 'acknowledgement')
   exact(acknowledgement, [
     'completeBundle', 'rightsAndProvenance', 'costAndProvider', 'oldBuildImmutable',
   ], 'acknowledgement')
   if (Object.values(acknowledgement).some(value => value !== true)) {
-    fail('mediaAuthorization 四项确认不完整')
+    fail(new SfProjectCopyText("/source_819884489bc83153aa05ea9b",'mediaAuthorization 四项确认不完整'))
   }
   const parsed: TextOpenWorldCreatorMediaAuthorizationV1 = {
     schema: 'storyforge.text-open-world-creator-media-authorization',
@@ -404,10 +405,10 @@ export async function parseTextOpenWorldCreatorMediaAuthorizationV1(
     authorizedAt: integer(row.authorizedAt, 'authorizedAt', 1),
     authorizationHash: hash(row.authorizationHash, 'authorizationHash'),
   }
-  if (parsed.mediaPlanHash !== plan.planHash) fail('mediaAuthorization 未绑定 mediaPlan Hash')
+  if (parsed.mediaPlanHash !== plan.planHash) fail(new SfProjectCopyText("/source_268e5dd79cf5357512369671",'mediaAuthorization 未绑定 mediaPlan Hash'))
   const { authorizationHash, ...body } = parsed
   if (await hashProductProductionValueV2(body) !== authorizationHash) {
-    fail('mediaAuthorization Hash 不匹配')
+    fail(new SfProjectCopyText("/source_a84c7da331cff57a3466e17a",'mediaAuthorization Hash 不匹配'))
   }
   return parsed
 }

@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { addTextOpenWorldTaskUsageV1, readTextOpenWorldObservedTokenPairV1 } from './production-usage'
 import { captureTextOpenWorldTaskExecutionInputV1, assertTextOpenWorldBuildNewWorkV1 } from './source-admission'
@@ -301,61 +302,61 @@ interface SceneScriptsDraftV1 {
   achievementPresentations: Array<{ achievementNumber: number; title: string; description: string }>
 }
 
-function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_3b79bf450e7286565484e269", `[text-open-world-scene-scripts] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
-function record(value: unknown, label: string): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(`${label}必须是对象`)
+function fail(message: string | SfProjectCopyFragment): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_3b79bf450e7286565484e269", `[text-open-world-scene-scripts] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message)) }
+function record(value: unknown, label: string | SfProjectCopyFragment): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(((sfDetailP0)=>new SfProjectCopyText("/source_b640652947398f01155599e8",`${sfDetailP0}必须是对象`,{p0:sfDetailP0}))(sfCopyParameter(label)))
   return value as Record<string, unknown>
 }
-function exactKeys(value: Record<string, unknown>, keys: readonly string[], label: string): void {
+function exactKeys(value: Record<string, unknown>, keys: readonly string[], label: string | SfProjectCopyFragment): void {
   const actual = Object.keys(value).sort(); const expected = [...keys].sort()
-  if (actual.length !== expected.length || expected.some((key, index) => actual[index] !== key)) fail(`${label}字段不精确:${actual.join(',')}`)
+  if (actual.length !== expected.length || expected.some((key, index) => actual[index] !== key)) fail(((sfDetailP02,sfDetailP1)=>new SfProjectCopyText("/source_6fd80426339873303a06df72",`${sfDetailP02}字段不精确:${sfDetailP1}`,{p0:sfDetailP02,p1:sfDetailP1}))(sfCopyParameter(label),sfCopyParameter(actual.join(','))))
 }
-function text(value: unknown, label: string, maximum = 2_000): string {
-  if (typeof value !== 'string') fail(`${label}必须是字符串`)
+function text(value: unknown, label: string | SfProjectCopyFragment, maximum = 2_000): string {
+  if (typeof value !== 'string') fail(((sfDetailP03)=>new SfProjectCopyText("/source_b4ca52f044d53279bba2a7f2",`${sfDetailP03}必须是字符串`,{p0:sfDetailP03}))(sfCopyParameter(label)))
   const normalized = value.trim().normalize('NFC')
-  if (!normalized || normalized.length > maximum) fail(`${label}为空或过长`)
+  if (!normalized || normalized.length > maximum) fail(((sfDetailP04)=>new SfProjectCopyText("/source_403a0f05f6331beee3ce5a19",`${sfDetailP04}为空或过长`,{p0:sfDetailP04}))(sfCopyParameter(label)))
   return normalized
 }
-function nullableText(value: unknown, label: string, maximum = 2_000): string | null {
+function nullableText(value: unknown, label: string | SfProjectCopyFragment, maximum = 2_000): string | null {
   if (value === null) return null
   return text(value, label, maximum)
 }
-function integer(value: unknown, label: string, minimum: number, maximum: number): number {
-  if (!Number.isSafeInteger(value) || Number(value) < minimum || Number(value) > maximum) fail(`${label}必须是${minimum}到${maximum}之间的整数`)
+function integer(value: unknown, label: string | SfProjectCopyFragment, minimum: number, maximum: number): number {
+  if (!Number.isSafeInteger(value) || Number(value) < minimum || Number(value) > maximum) fail(((sfDetailP05,sfDetailP12,sfDetailP2)=>new SfProjectCopyText("/source_517e7535b4cf8b9f18b8d611",`${sfDetailP05}必须是${sfDetailP12}到${sfDetailP2}之间的整数`,{p0:sfDetailP05,p1:sfDetailP12,p2:sfDetailP2}))(sfCopyParameter(label),sfCopyParameter(minimum),sfCopyParameter(maximum)))
   return Number(value)
 }
-function exactStringArray(value: unknown, label: string, length: number, maximumLength = 120): string[] {
-  if (!Array.isArray(value) || value.length !== length) fail(`${label}必须精确包含${length}项`)
-  const values = value.map((item, index) => text(item, `${label}[${index}]`, maximumLength))
-  if (new Set(values.map(item => item.toLocaleLowerCase('zh-CN'))).size !== values.length) fail(`${label}不能重复`)
+function exactStringArray(value: unknown, label: string | SfProjectCopyFragment, length: number, maximumLength = 120): string[] {
+  if (!Array.isArray(value) || value.length !== length) fail(((sfDetailP06,sfDetailP13)=>new SfProjectCopyText("/source_07bdf9112fd5783fd02bec1f",`${sfDetailP06}必须精确包含${sfDetailP13}项`,{p0:sfDetailP06,p1:sfDetailP13}))(sfCopyParameter(label),sfCopyParameter(length)))
+  const values = value.map((item, index) => text(item, sfCopyPath(["","[","]"],[sfCopyParameter(label),sfCopyParameter(index)]), maximumLength))
+  if (new Set(values.map(item => item.toLocaleLowerCase('zh-CN'))).size !== values.length) fail(((sfDetailP07)=>new SfProjectCopyText("/source_7f039c11a031e6ab37de339b",`${sfDetailP07}不能重复`,{p0:sfDetailP07}))(sfCopyParameter(label)))
   return values
 }
 function same(left: string[], right: string[]): boolean {
   return canonicalProductProductionJsonV2([...left].sort()) === canonicalProductProductionJsonV2([...right].sort())
 }
-function selectByKeys<T extends { key: string }>(rows: readonly T[], keys: Set<string>, label: string): T[] {
+function selectByKeys<T extends { key: string }>(rows: readonly T[], keys: Set<string>, label: string | SfProjectCopyFragment): T[] {
   const selected = rows.filter(row => keys.has(row.key))
-  if (selected.length !== keys.size) fail(`安全模型投影缺少${label}:${[...keys].filter(key => !selected.some(row => row.key === key)).join(',')}`)
+  if (selected.length !== keys.size) fail(((sfDetailP08,sfDetailP14)=>new SfProjectCopyText("/source_3a11e63e1c0dc2b4443dcec7",`安全模型投影缺少${sfDetailP08}:${sfDetailP14}`,{p0:sfDetailP08,p1:sfDetailP14}))(sfCopyParameter(label),sfCopyParameter([...keys].filter(key => !selected.some(row => row.key === key)).join(','))))
   return selected
 }
 function unique(rows: ProductBuildArtifactRecordV1[], key: string): ProductBuildArtifactRecordV1 {
   const matched = rows.filter(row => row.artifactKey === key && (row.status === 'accepted' || row.status === 'carried-forward'))
-  if (matched.length !== 1) fail(`需要唯一已验收Artifact:${key}`)
+  if (matched.length !== 1) fail(((sfDetailP09)=>new SfProjectCopyText("/source_be48d5009907a9769ab3c7c9",`需要唯一已验收Artifact:${sfDetailP09}`,{p0:sfDetailP09}))(sfCopyParameter(key)))
   return matched[0]!
 }
 function artifact<T>(row: ProductBuildArtifactRecordV1, key: string): T {
-  if (row.artifactKey !== key || row.kind !== key) fail(`Artifact身份错误:${key}`)
-  try { return JSON.parse(row.payloadJson) as T } catch { return fail(`Artifact JSON损坏:${key}`) }
+  if (row.artifactKey !== key || row.kind !== key) fail(((sfDetailP010)=>new SfProjectCopyText("/source_5e8ef2e4a10523dc4e014d32",`Artifact身份错误:${sfDetailP010}`,{p0:sfDetailP010}))(sfCopyParameter(key)))
+  try { return JSON.parse(row.payloadJson) as T } catch { return fail(((sfDetailP011)=>new SfProjectCopyText("/source_e00cbb72251a1e215b2ff871",`Artifact JSON损坏:${sfDetailP011}`,{p0:sfDetailP011}))(sfCopyParameter(key))) }
 }
-async function assertOwnHash(value: Record<string, unknown>, hashKey: string, label: string): Promise<void> {
+async function assertOwnHash(value: Record<string, unknown>, hashKey: string, label: string | SfProjectCopyFragment): Promise<void> {
   const ownHash = value[hashKey]
-  if (!isSha256Hash(ownHash)) fail(`${label} Hash字段无效`)
+  if (!isSha256Hash(ownHash)) fail(((sfDetailP012)=>new SfProjectCopyText("/source_c933927cb7ea114e38c0c600",`${sfDetailP012} Hash字段无效`,{p0:sfDetailP012}))(sfCopyParameter(label)))
   const body = { ...value }; delete body[hashKey]
-  if (await hashProductProductionValueV2(body) !== ownHash) fail(`${label} Hash不匹配`)
+  if (await hashProductProductionValueV2(body) !== ownHash) fail(((sfDetailP013)=>new SfProjectCopyText("/source_c50946ff4b2b5f961eb74149",`${sfDetailP013} Hash不匹配`,{p0:sfDetailP013}))(sfCopyParameter(label)))
 }
 function actionByKey(context: TextOpenWorldSceneScriptsInputContextV1, actionKey: string): TextOpenWorldSceneActionSourceV1 {
   return context.questDesignDocuments.actions.find(action => action.key === actionKey)
-    ?? fail(`引用未知Action:${actionKey}`)
+    ?? fail(((sfDetailP014)=>new SfProjectCopyText("/source_47962324e2e7f00d2a33bacb",`引用未知Action:${sfDetailP014}`,{p0:sfDetailP014}))(sfCopyParameter(actionKey)))
 }
 function governedKnowledge(context: Pick<TextOpenWorldSceneScriptsInputContextV1, 'questDesignDocuments'>): boolean {
   return context.questDesignDocuments.governance.knowledgeProgressReady === true
@@ -408,7 +409,7 @@ function packClaimKeys(context: TextOpenWorldSceneScriptsInputContextV1, regionK
   ])
 }
 function questClaimKeys(context: TextOpenWorldSceneScriptsInputContextV1, questKey: string): string[] {
-  const quest = context.questSkeletons.quests.find(item => item.key === questKey) ?? fail(`缺少QuestSkeleton:${questKey}`)
+  const quest = context.questSkeletons.quests.find(item => item.key === questKey) ?? fail(((sfDetailP015)=>new SfProjectCopyText("/source_342357afddb52590ec55e062",`缺少QuestSkeleton:${sfDetailP015}`,{p0:sfDetailP015}))(sfCopyParameter(questKey)))
   if (governedKnowledge(context)) {
     const regionKeys = new Set(quest.regionKeys)
     return knowledgeBindings(context)
@@ -434,7 +435,7 @@ function protectedObjectiveKeys(context: TextOpenWorldSceneScriptsInputContextV1
   return context.questDesignDocuments.objectives.filter(objective => protectedQuests.has(objective.questKey)).map(objective => objective.key)
 }
 function futureObjectiveKeys(context: TextOpenWorldSceneScriptsInputContextV1, objectiveKey: string): string[] {
-  const objective = context.questSkeletons.objectives.find(item => item.key === objectiveKey) ?? fail(`缺少Objective:${objectiveKey}`)
+  const objective = context.questSkeletons.objectives.find(item => item.key === objectiveKey) ?? fail(((sfDetailP016)=>new SfProjectCopyText("/source_2f1441a857e514d0e4af5368",`缺少Objective:${sfDetailP016}`,{p0:sfDetailP016}))(sfCopyParameter(objectiveKey)))
   const stages = context.questSkeletons.stages.filter(stage => stage.questKey === objective.questKey).sort((left, right) => left.order - right.order)
   const stageOrder = new Map(stages.map(stage => [stage.key, stage.order]))
   return context.questSkeletons.objectives.filter(candidate => candidate.questKey === objective.questKey
@@ -445,7 +446,7 @@ function legacyParticipantsForObjective(
   context: TextOpenWorldSceneScriptsInputContextV1,
   objectiveKey: string,
 ): string[] {
-  const objective = context.questDesignDocuments.objectives.find(item => item.key === objectiveKey) ?? fail(`缺少定稿Objective:${objectiveKey}`)
+  const objective = context.questDesignDocuments.objectives.find(item => item.key === objectiveKey) ?? fail(((sfDetailP017)=>new SfProjectCopyText("/source_7b836d7d50e25a799d52d78a",`缺少定稿Objective:${sfDetailP017}`,{p0:sfDetailP017}))(sfCopyParameter(objectiveKey)))
   const actors = context.questDesignDocuments.requirementBindings
     .filter(binding => objective.requirementKeys.includes(binding.requirementKey) && binding.definitionKind === 'actor')
     .flatMap(binding => binding.definitionKeys)
@@ -460,7 +461,7 @@ function participantsForObjective(
   locationKey: string,
 ): string[] {
   if (context.version === 1) return legacyParticipantsForObjective(context, objectiveKey)
-  const objective = context.questDesignDocuments.objectives.find(item => item.key === objectiveKey) ?? fail(`缺少定稿Objective:${objectiveKey}`)
+  const objective = context.questDesignDocuments.objectives.find(item => item.key === objectiveKey) ?? fail(((sfDetailP018)=>new SfProjectCopyText("/source_7b836d7d50e25a799d52d78a",`缺少定稿Objective:${sfDetailP018}`,{p0:sfDetailP018}))(sfCopyParameter(objectiveKey)))
   const actors = context.questDesignDocuments.requirementBindings
     .filter(binding => objective.requirementKeys.includes(binding.requirementKey) && binding.definitionKind === 'actor')
     .flatMap(binding => binding.definitionKeys)
@@ -548,7 +549,7 @@ function buildDemands(context: TextOpenWorldSceneScriptsContextBaseV1) {
     allowedKnowledgeClaimKeys: string[]
     forbiddenFutureObjectiveKeys: string[]
   }) => {
-    if (scenes.some(scene => scene.sceneKey === value.sceneKey)) fail(`Scene稳定键重复:${value.sceneKey}`)
+    if (scenes.some(scene => scene.sceneKey === value.sceneKey)) fail(((sfDetailP019)=>new SfProjectCopyText("/source_2962506561cea2b9a626dc62",`Scene稳定键重复:${sfDetailP019}`,{p0:sfDetailP019}))(sfCopyParameter(value.sceneKey)))
     const { allowedKnowledgeClaimKeys, forbiddenFutureObjectiveKeys, ...scene } = value
     const signature = canonicalProductProductionJsonV2({
       allowedKnowledgeClaimKeys: [...allowedKnowledgeClaimKeys].sort(),
@@ -569,7 +570,7 @@ function buildDemands(context: TextOpenWorldSceneScriptsContextBaseV1) {
     scenes.push({ sceneNumber: scenes.length + 1, ...scene, knowledgeBoundaryKey: boundary.key })
   }
   for (const quest of context.questDesignDocuments.quests) {
-    const skeleton = context.questSkeletons.quests.find(item => item.key === quest.key) ?? fail(`缺少QuestSkeleton:${quest.key}`)
+    const skeleton = context.questSkeletons.quests.find(item => item.key === quest.key) ?? fail(((sfDetailP020)=>new SfProjectCopyText("/source_342357afddb52590ec55e062",`缺少QuestSkeleton:${sfDetailP020}`,{p0:sfDetailP020}))(sfCopyParameter(quest.key)))
     const questLocationKey = skeleton.locationKeys[0] ?? context.mapInteractionCatalog.initialLocationKey
     const orderedObjectiveKeys = skeleton.stageKeys.flatMap(stageKey => (
       context.questSkeletons.stages.find(stage => stage.key === stageKey)?.objectiveKeys ?? []
@@ -588,7 +589,7 @@ function buildDemands(context: TextOpenWorldSceneScriptsContextBaseV1) {
       ? quest.regionKeys[0] ?? context.mapInteractionCatalog.initialRegionKey
       : context.mapInteractionCatalog.locations
         .find(location => location.key === endpointLocationKey)?.regionKey
-        ?? fail(`任务端点地点缺少地区:${quest.key}:${endpointLocationKey}`)
+        ?? fail(((sfDetailP021,sfDetailP15)=>new SfProjectCopyText("/source_71183d0ef71dcc5812e58ef3",`任务端点地点缺少地区:${sfDetailP021}:${sfDetailP15}`,{p0:sfDetailP021,p1:sfDetailP15}))(sfCopyParameter(quest.key),sfCopyParameter(endpointLocationKey)))
     const restartActionKey = hydrated.questDesignDocuments.actions
       .find(action => action.key === `action.restart.${quest.key}` && action.category === 'restart-quest')?.key
     const offerActions = playerActionKeys(hydrated, [quest.acceptActionKey, ...(restartActionKey ? [restartActionKey] : [])])
@@ -621,18 +622,18 @@ function buildDemands(context: TextOpenWorldSceneScriptsContextBaseV1) {
     })
   }
   for (const objective of context.questDesignDocuments.objectives) {
-    const quest = context.questSkeletons.quests.find(item => item.key === objective.questKey) ?? fail(`缺少QuestSkeleton:${objective.questKey}`)
+    const quest = context.questSkeletons.quests.find(item => item.key === objective.questKey) ?? fail(((sfDetailP022)=>new SfProjectCopyText("/source_342357afddb52590ec55e062",`缺少QuestSkeleton:${sfDetailP022}`,{p0:sfDetailP022}))(sfCopyParameter(objective.questKey)))
     const actions = playerActionKeys(hydrated, [...objective.supportActionKeys, objective.completionActionKey])
     const locationKey = context.objectiveSceneLocationContract
-      ? objective.sceneLocationKey ?? fail(`Objective缺少冻结场景地点:${objective.key}`)
+      ? objective.sceneLocationKey ?? fail(((sfDetailP023)=>new SfProjectCopyText("/source_b4064afaa17fdd49d4d74e15",`Objective缺少冻结场景地点:${sfDetailP023}`,{p0:sfDetailP023}))(sfCopyParameter(objective.key)))
       : locationForActions(hydrated, actions, quest.locationKeys)
     const completion = actionByKey(hydrated, objective.completionActionKey)
     if (context.objectiveSceneLocationContract && (!context.mapInteractionCatalog.locations.some(location => location.key === locationKey)
-      || completion.locationKeys.length && !completion.locationKeys.includes(locationKey))) fail(`Objective场景地点与完成Action冲突:${objective.key}`)
+      || completion.locationKeys.length && !completion.locationKeys.includes(locationKey))) fail(((sfDetailP024)=>new SfProjectCopyText("/source_3f0f6dfac0bab74f72c78f49",`Objective场景地点与完成Action冲突:${sfDetailP024}`,{p0:sfDetailP024}))(sfCopyParameter(objective.key)))
     const regionKey = context.version < 3
       ? quest.regionKeys[0] ?? context.mapInteractionCatalog.initialRegionKey
       : context.mapInteractionCatalog.locations.find(location => location.key === locationKey)?.regionKey
-        ?? fail(`目标场景地点缺少地区:${objective.key}:${locationKey}`)
+        ?? fail(((sfDetailP025,sfDetailP16)=>new SfProjectCopyText("/source_7ffe4aaacf86a92aaee16b22",`目标场景地点缺少地区:${sfDetailP025}:${sfDetailP16}`,{p0:sfDetailP025,p1:sfDetailP16}))(sfCopyParameter(objective.key),sfCopyParameter(locationKey)))
     addScene({
       sceneKey: `scene.objective.${objective.key}`, sourceKind: 'quest-objective', sourceKey: objective.key,
       suggestedTitle: objective.title, purpose: objective.description, regionKey,
@@ -660,7 +661,7 @@ function buildDemands(context: TextOpenWorldSceneScriptsContextBaseV1) {
   }
   for (const interaction of context.mapInteractionCatalog.interactions) {
     const binding = context.questDesignDocuments.catalogBindings.interactions.find(item => item.interactionKey === interaction.key)
-      ?? fail(`缺少地点交互运行绑定:${interaction.key}`)
+      ?? fail(((sfDetailP026)=>new SfProjectCopyText("/source_d8ad5ff461346e046bf3c1e7",`缺少地点交互运行绑定:${sfDetailP026}`,{p0:sfDetailP026}))(sfCopyParameter(interaction.key)))
     const location = context.mapInteractionCatalog.locations.find(item => item.key === interaction.locationKey)!
     const actions = playerActionKeys(hydrated, [binding.actionKey])
     addScene({
@@ -702,7 +703,7 @@ function buildDemands(context: TextOpenWorldSceneScriptsContextBaseV1) {
     const runtimeKnowledge = governedKnowledge(hydrated) && event.rumorKey
       ? knowledgeBindings(hydrated).find(binding => (
           binding.propagationEventKey === event.key && binding.rumorKey === event.rumorKey
-        )) ?? fail(`Director传闻事件缺少P8F Knowledge绑定:${event.key}`)
+        )) ?? fail(((sfDetailP027)=>new SfProjectCopyText("/source_add6b209a4695121a9b806b4",`Director传闻事件缺少P8F Knowledge绑定:${sfDetailP027}`,{p0:sfDetailP027}))(sfCopyParameter(event.key)))
       : null
     return {
       eventNumber: index + 1, randomEventKey: event.key, title: event.title, kind: event.kind,
@@ -741,11 +742,11 @@ function buildDemands(context: TextOpenWorldSceneScriptsContextBaseV1) {
 
 async function validateUpstream(context: Omit<TextOpenWorldSceneScriptsInputContextV1, 'contextSelectionHash'>): Promise<void> {
   if (context.objectiveSceneLocationContract !== undefined
-    && (context.version !== 3 || context.objectiveSceneLocationContract !== 'completion-compatible-v1')) fail('P9目标场景地点合同无效')
+    && (context.version !== 3 || context.objectiveSceneLocationContract !== 'completion-compatible-v1')) fail(new SfProjectCopyText("/source_ae8a99c4e393f252369ad234",'P9目标场景地点合同无效'))
   if (context.questDesignDocuments.governance.actionPathEvidenceReady !== undefined
-    && context.questDesignDocuments.governance.actionPathEvidenceReady !== true) fail('P9行动证据合同无效')
+    && context.questDesignDocuments.governance.actionPathEvidenceReady !== true) fail(new SfProjectCopyText("/source_5e54b586d4b1e726acc54f23",'P9行动证据合同无效'))
   if (context.npcRuntimeCatalog.vendorIdentityContract !== undefined
-    && context.npcRuntimeCatalog.vendorIdentityContract !== 'canonical-vendor-owners-v1') fail('P9商店身份合同无效')
+    && context.npcRuntimeCatalog.vendorIdentityContract !== 'canonical-vendor-owners-v1') fail(new SfProjectCopyText("/source_959e50bff1aeb743d606f462",'P9商店身份合同无效'))
   const artifacts: Array<[Record<string, unknown>, string, string]> = [
     [context.sourceLedger as unknown as Record<string, unknown>, 'ledgerHash', 'SourceLedger'],
     [context.experienceContract as unknown as Record<string, unknown>, 'experienceContractHash', 'ExperienceContract'],
@@ -758,13 +759,13 @@ async function validateUpstream(context: Omit<TextOpenWorldSceneScriptsInputCont
     || !isSha256Hash(context.npcRuntimeCatalog.npcRuntimeCatalogHash)
     || !isSha256Hash(context.mapInteractionCatalog.mapInteractionCatalogHash)
     || !isSha256Hash(context.questDesignDocuments.questDesignDocumentsHash)
-    || !isSha256Hash(context.directorDecks.directorDecksHash)) fail('P9上游投影Hash无效')
+    || !isSha256Hash(context.directorDecks.directorDecksHash)) fail(new SfProjectCopyText("/source_e866f06aa26a1004e990cabf",'P9上游投影Hash无效'))
   if (artifacts.some(([value]) => value.productInstanceKey !== context.productInstanceKey)
     || context.questSkeletons.productInstanceKey !== context.productInstanceKey
     || context.npcRuntimeCatalog.productInstanceKey !== context.productInstanceKey
     || context.mapInteractionCatalog.productInstanceKey !== context.productInstanceKey
     || context.questDesignDocuments.productInstanceKey !== context.productInstanceKey
-    || context.directorDecks.productInstanceKey !== context.productInstanceKey) fail('P9上游产品实例不一致')
+    || context.directorDecks.productInstanceKey !== context.productInstanceKey) fail(new SfProjectCopyText("/source_f21676da63125a229cf768d4",'P9上游产品实例不一致'))
   if (context.experienceContract.sourceLedgerHash !== context.sourceLedger.ledgerHash
     || context.storyArc.sourceLedgerHash !== context.sourceLedger.ledgerHash
     || context.storyArc.experienceContractHash !== context.experienceContract.experienceContractHash
@@ -784,13 +785,13 @@ async function validateUpstream(context: Omit<TextOpenWorldSceneScriptsInputCont
     || context.questDesignDocuments.regionNarrativePacksHash !== context.regionNarrativePacks.regionNarrativePacksHash
     || context.directorDecks.questDesignDocumentsHash !== context.questDesignDocuments.questDesignDocumentsHash
     || context.directorDecks.mapInteractionCatalogHash !== context.mapInteractionCatalog.mapInteractionCatalogHash
-    || context.directorDecks.regionNarrativePacksHash !== context.regionNarrativePacks.regionNarrativePacksHash) fail('P9上游Hash链不一致')
+    || context.directorDecks.regionNarrativePacksHash !== context.regionNarrativePacks.regionNarrativePacksHash) fail(new SfProjectCopyText("/source_336a8bc246a5e06fdb4e56f8",'P9上游Hash链不一致'))
   if (!context.questDesignDocuments.governance.questAndEncounterBindingsReady
     || !context.questDesignDocuments.governance.sceneBindingsDeferred
     || !context.directorDecks.governance.presentationVariantsDeferred
     || !context.experienceContract.freedom.acceptedInputs.includes('system-action')
     || !context.experienceContract.freedom.acceptedInputs.includes('fixed-choice')
-    || !context.experienceContract.freedom.acceptedInputs.includes('natural-language')) fail('P9所需运行绑定或三类交互边界尚未就绪')
+    || !context.experienceContract.freedom.acceptedInputs.includes('natural-language')) fail(new SfProjectCopyText("/source_5732e480f699da4b5a960e72",'P9所需运行绑定或三类交互边界尚未就绪'))
   const freshKnowledge = governedKnowledge(context)
   if (freshKnowledge) {
     const bindings = context.questDesignDocuments.knowledgeBindings
@@ -802,35 +803,35 @@ async function validateUpstream(context: Omit<TextOpenWorldSceneScriptsInputCont
       || !context.directorDecks.governance.knowledgeProgressReady
       || !context.directorDecks.governance.allRumorsHaveUniquePropagationPath
       || !Array.isArray(bindings) || !Array.isArray(achievements)) {
-      fail('P9 governed-v3知识、传闻或成就上游合同未闭合')
+      fail(new SfProjectCopyText("/source_dbd80b0f84bd4ce7f7f329c9",'P9 governed-v3知识、传闻或成就上游合同未闭合'))
     }
     if (bindings.some((binding, index) => binding.order !== index + 1)
       || achievements.some((binding, index) => binding.order !== index + 1)
       || new Set(bindings.map(binding => binding.knowledgeKey)).size !== bindings.length
       || new Set(bindings.map(binding => binding.rumorKey)).size !== bindings.length
       || new Set(achievements.map(binding => binding.achievementKey)).size !== achievements.length) {
-      fail('P9 governed-v3知识、传闻或成就顺序/稳定键无效')
+      fail(new SfProjectCopyText("/source_2bcc8ccecf5e6a27078a1ec4",'P9 governed-v3知识、传闻或成就顺序/稳定键无效'))
     }
     for (const binding of bindings) {
       const event = context.directorDecks.randomEvents.find(candidate => candidate.key === binding.propagationEventKey)
       if (!event || event.kind !== 'clue' || event.sourceSeedKey !== binding.sourceRumorKey
         || event.rumorKey !== binding.rumorKey
         || canonicalProductProductionJsonV2(event.conditionKeys) !== canonicalProductProductionJsonV2(binding.propagationConditionKeys)) {
-        fail(`P9 governed-v3传闻没有唯一P8F/Director传播绑定:${binding.rumorKey}`)
+        fail(((sfDetailP028)=>new SfProjectCopyText("/source_dca08ed5fcd1415b51c6cfca",`P9 governed-v3传闻没有唯一P8F/Director传播绑定:${sfDetailP028}`,{p0:sfDetailP028}))(sfCopyParameter(binding.rumorKey)))
       }
       if (context.directorDecks.randomEvents.filter(candidate => candidate.rumorKey === binding.rumorKey).length !== 1) {
-        fail(`P9 governed-v3传闻被多个Director事件引用:${binding.rumorKey}`)
+        fail(((sfDetailP029)=>new SfProjectCopyText("/source_8c2280c87a7a1c75fede6bab",`P9 governed-v3传闻被多个Director事件引用:${sfDetailP029}`,{p0:sfDetailP029}))(sfCopyParameter(binding.rumorKey)))
       }
     }
   } else if (context.modelDisclosureContract != null
     || context.questDesignDocuments.knowledgeBindings != null
     || context.questDesignDocuments.achievementBindings != null) {
-    fail('历史P9 Context不得伪装governed-v3知识合同')
+    fail(new SfProjectCopyText("/source_e19bf5da51f03e36d04fde21",'历史P9 Context不得伪装governed-v3知识合同'))
   }
   if (context.questDesignDocuments.actions.length === 0
     || new Set(context.questDesignDocuments.actions.map(action => action.key)).size !== context.questDesignDocuments.actions.length
     || context.questDesignDocuments.actions.some(action => !isSha256Hash(action.actionDefinitionHash))) {
-    fail('P9 Action投影键或Definition Hash无效')
+    fail(new SfProjectCopyText("/source_6e9343da2a9ab57914f4cfd7",'P9 Action投影键或Definition Hash无效'))
   }
   const endingBindingActionKeys = context.questDesignDocuments.endingBindings.routes.map(route => route.actionKey)
   if (!context.questDesignDocuments.quests.some(quest => (
@@ -844,7 +845,7 @@ async function validateUpstream(context: Omit<TextOpenWorldSceneScriptsInputCont
         || action.targetScope !== 'none'
         || !action.locationKeys.includes(context.questDesignDocuments.endingBindings.finalLocationKey)
         || !action.requirementConditionKeys.includes(context.questDesignDocuments.endingBindings.selectionReadyConditionKey)
-    })) fail('P9上游没有完整的P8F结局Action绑定')
+    })) fail(new SfProjectCopyText("/source_4ebf4938972cd88f2fa2b99a",'P9上游没有完整的P8F结局Action绑定'))
   const expected = buildDemands(context)
   if (canonicalProductProductionJsonV2(expected.knowledgeBoundaries) !== canonicalProductProductionJsonV2(context.knowledgeBoundaries)
     || canonicalProductProductionJsonV2(expected.sceneDemands) !== canonicalProductProductionJsonV2(context.sceneDemands)
@@ -853,7 +854,7 @@ async function validateUpstream(context: Omit<TextOpenWorldSceneScriptsInputCont
     || canonicalProductProductionJsonV2(expected.randomEventPresentationDemands) !== canonicalProductProductionJsonV2(context.randomEventPresentationDemands)
     || canonicalProductProductionJsonV2(expected.knowledgePresentationDemands ?? []) !== canonicalProductProductionJsonV2(context.knowledgePresentationDemands ?? [])
     || canonicalProductProductionJsonV2(expected.achievementPresentationDemands ?? []) !== canonicalProductProductionJsonV2(context.achievementPresentationDemands ?? [])) {
-    fail('P9生产需求不是已验收Artifact的确定性投影')
+    fail(new SfProjectCopyText("/source_ffc5971733691a6f08fc2e6f",'P9生产需求不是已验收Artifact的确定性投影'))
   }
 }
 
@@ -863,9 +864,9 @@ async function loadContext(input: { scope: WorkspaceScope; productionId: number;
     readAcceptedBuildArtifacts({ scope: input.scope, buildId: input.buildId }),
   ])
   if (!production || production.productType !== 'text-open-world'
-    || !await assertRecordInScope(input.scope, 'productProductions', production, { owner: 'work' })) fail('Production不存在、跨Work或类型错误')
+    || !await assertRecordInScope(input.scope, 'productProductions', production, { owner: 'work' })) fail(new SfProjectCopyText("/source_20b37e88b30e27589ed461bf",'Production不存在、跨Work或类型错误'))
   if (!build || build.productionId !== production.id
-    || !await assertRecordInScope(input.scope, 'productBuilds', build, { owner: 'work' })) fail('Build不属于当前Production/Work')
+    || !await assertRecordInScope(input.scope, 'productBuilds', build, { owner: 'work' })) fail(new SfProjectCopyText("/source_403d7d07be76a6a31efc5de6",'Build不属于当前Production/Work'))
   const keys = [
     'text-open-world.source-ledger', 'text-open-world.experience-contract', 'text-open-world.story-arc',
     'text-open-world.region-narrative-packs', 'text-open-world.quest-skeletons', 'text-open-world.content-requirement-manifest',
@@ -875,7 +876,7 @@ async function loadContext(input: { scope: WorkspaceScope; productionId: number;
   const selected = Object.fromEntries(keys.map(key => [key, unique(rows, key)])) as Record<typeof keys[number], ProductBuildArtifactRecordV1>
   const values = keys.map(key => artifact<unknown>(selected[key], key))
   for (let index = 0; index < keys.length; index += 1) {
-    if (await hashProductProductionValueV2(values[index]) !== selected[keys[index]].contentHash) fail(`Artifact行Hash不匹配:${keys[index]}`)
+    if (await hashProductProductionValueV2(values[index]) !== selected[keys[index]].contentHash) fail(((sfDetailP030)=>new SfProjectCopyText("/source_b9da61e79ac71dadf8662531",`Artifact行Hash不匹配:${sfDetailP030}`,{p0:sfDetailP030}))(sfCopyParameter(keys[index])))
   }
   const sourceLedger = values[0] as TextOpenWorldSourceLedgerV1
   const experienceContract = values[1] as TextOpenWorldExperienceContractV1
@@ -1063,28 +1064,28 @@ async function loadContext(input: { scope: WorkspaceScope; productionId: number;
   const body: Omit<TextOpenWorldSceneScriptsInputContextV1, 'contextSelectionHash'> = { ...base, ...buildDemands(base) }
   await validateUpstream(body)
   if (governedKnowledge(body) && body.sceneDemands.length !== governedSceneDemandCount(body)) {
-    fail('P9 governed-v3 SceneDemand数量不等于确定性上游容量投影')
+    fail(new SfProjectCopyText("/source_5f6f6c616a1f337307240027",'P9 governed-v3 SceneDemand数量不等于确定性上游容量投影'))
   }
   const context = { ...body, contextSelectionHash: await hashProductProductionValueV2(body) }
   return context
 }
 
 export async function readTextOpenWorldSceneScriptsInputContextV1(input: AssembleContextInput): Promise<string> {
-  if (!input.scope || !Number.isSafeInteger(input.productProductionId) || !Number.isSafeInteger(input.productBuildId)) fail('Context读取缺少scope/production/build selector')
+  if (!input.scope || !Number.isSafeInteger(input.productProductionId) || !Number.isSafeInteger(input.productBuildId)) fail(new SfProjectCopyText("/source_c0b49ecc6b1fbd8757c9ccf2",'Context读取缺少scope/production/build selector'))
   return canonicalProductProductionJsonV2(await loadContext({ scope: input.scope, productionId: input.productProductionId!, buildId: input.productBuildId! }))
 }
 
 async function parseContext(value: string): Promise<TextOpenWorldSceneScriptsInputContextV1> {
   let context: TextOpenWorldSceneScriptsInputContextV1
-  try { context = JSON.parse(value) as TextOpenWorldSceneScriptsInputContextV1 } catch { return fail('Context JSON损坏') }
+  try { context = JSON.parse(value) as TextOpenWorldSceneScriptsInputContextV1 } catch { return fail(new SfProjectCopyText("/source_a4a7993371d492fa2bcb3cbe",'Context JSON损坏')) }
   if (context.schema !== 'storyforge.text-open-world-scene-scripts-input'
-    || ![1, 2, 3].includes(context.version)) fail('Context身份无效')
+    || ![1, 2, 3].includes(context.version)) fail(new SfProjectCopyText("/source_7ae0abd42dc46a8c697bbe5d",'Context身份无效'))
   const { contextSelectionHash, ...body } = context
   await validateUpstream(body)
   if (governedKnowledge(context) && context.sceneDemands.length !== governedSceneDemandCount(context)) {
-    fail('P9 governed-v3 SceneDemand数量不等于确定性上游容量投影')
+    fail(new SfProjectCopyText("/source_5f6f6c616a1f337307240027",'P9 governed-v3 SceneDemand数量不等于确定性上游容量投影'))
   }
-  if (!isSha256Hash(contextSelectionHash) || await hashProductProductionValueV2(body) !== contextSelectionHash) fail('Context选择Hash不匹配')
+  if (!isSha256Hash(contextSelectionHash) || await hashProductProductionValueV2(body) !== contextSelectionHash) fail(new SfProjectCopyText("/source_efc339741d1d8f6fbff06ee7",'Context选择Hash不匹配'))
   return context
 }
 
@@ -1121,18 +1122,18 @@ function safeCurrentObjective(
 ) {
   if (demand.objectiveKey) {
     return context.questDesignDocuments.objectives.find(candidate => candidate.key === demand.objectiveKey)
-      ?? fail(`安全模型投影缺少当前目标:${demand.objectiveKey}`)
+      ?? fail(((sfDetailP031)=>new SfProjectCopyText("/source_e3d5de077392e84e6f22ddcc",`安全模型投影缺少当前目标:${sfDetailP031}`,{p0:sfDetailP031}))(sfCopyParameter(demand.objectiveKey)))
   }
   if (!demand.questKey || (demand.sourceKind !== 'quest-offer' && demand.sourceKind !== 'quest-resolution')) return null
   const quest = context.questSkeletons.quests.find(candidate => candidate.key === demand.questKey)
-    ?? fail(`安全模型投影缺少任务骨架:${demand.questKey}`)
+    ?? fail(((sfDetailP032)=>new SfProjectCopyText("/source_a359884a980f8da5b800e73e",`安全模型投影缺少任务骨架:${sfDetailP032}`,{p0:sfDetailP032}))(sfCopyParameter(demand.questKey)))
   const objectiveKeys = quest.stageKeys.flatMap(stageKey => (
     context.questSkeletons.stages.find(stage => stage.key === stageKey)?.objectiveKeys ?? []
   ))
   const objectiveKey = demand.sourceKind === 'quest-offer' ? objectiveKeys[0] : objectiveKeys[objectiveKeys.length - 1]
   return objectiveKey
     ? context.questDesignDocuments.objectives.find(candidate => candidate.key === objectiveKey)
-      ?? fail(`安全模型投影缺少任务端点目标:${objectiveKey}`)
+      ?? fail(((sfDetailP033)=>new SfProjectCopyText("/source_01fd8737c53f9350e843c45d",`安全模型投影缺少任务端点目标:${sfDetailP033}`,{p0:sfDetailP033}))(sfCopyParameter(objectiveKey)))
     : null
 }
 
@@ -1268,12 +1269,12 @@ function modelDemandView(
   if (!Number.isInteger(slice.sceneIndex)
     || slice.sceneIndex < 0
     || slice.sceneIndex >= context.sceneDemands.length) {
-    fail(`场景模型切片序号无效:${slice.sceneIndex}`)
+    fail(((sfDetailP034)=>new SfProjectCopyText("/source_f930e75cffb5b3d5b565bb63",`场景模型切片序号无效:${sfDetailP034}`,{p0:sfDetailP034}))(sfCopyParameter(slice.sceneIndex)))
   }
   const source = context.sceneDemands[slice.sceneIndex]!
   const boundaries = context.knowledgeBoundaries
     .filter(boundary => boundary.key === source.knowledgeBoundaryKey)
-  if (boundaries.length !== 1) fail(`场景模型切片需要唯一知识边界:${source.sceneKey}`)
+  if (boundaries.length !== 1) fail(((sfDetailP035)=>new SfProjectCopyText("/source_ff729f33f88a43cc81f874d2",`场景模型切片需要唯一知识边界:${sfDetailP035}`,{p0:sfDetailP035}))(sfCopyParameter(source.sceneKey)))
   return {
     knowledgeBoundaries: boundaries,
     // Fragment-local ordinals let the existing strict draft parser validate
@@ -1337,9 +1338,9 @@ export async function createTextOpenWorldSceneScriptsModelContextV1(
 ): Promise<TextOpenWorldSceneScriptsInputContextV1 | Record<string, unknown>> {
   if (!governedKnowledge(context)) return context
   if (context.sceneDemands.length > TEXT_OPEN_WORLD_MAX_GOVERNED_SCENES_V1) {
-    fail(`P9 governed-v3场景数超过硬上限:${context.sceneDemands.length}/${TEXT_OPEN_WORLD_MAX_GOVERNED_SCENES_V1}`)
+    fail(((sfDetailP036,sfDetailP17)=>new SfProjectCopyText("/source_b30e14a1a8da15ec6a0329a7",`P9 governed-v3场景数超过硬上限:${sfDetailP036}/${sfDetailP17}`,{p0:sfDetailP036,p1:sfDetailP17}))(sfCopyParameter(context.sceneDemands.length),sfCopyParameter(TEXT_OPEN_WORLD_MAX_GOVERNED_SCENES_V1)))
   }
-  if (!slice) fail('governed-v3模型上下文必须使用场景或共享表现硬隔离切片')
+  if (!slice) fail(new SfProjectCopyText("/source_e22ac47892c7a046679737d2",'governed-v3模型上下文必须使用场景或共享表现硬隔离切片'))
   const view = modelDemandView(context, slice)
   const regionKeys = new Set([
     ...view.sceneDemands.map(demand => demand.regionKey),
@@ -1367,18 +1368,18 @@ export async function createTextOpenWorldSceneScriptsModelContextV1(
     ...view.sceneDemands.flatMap(demand => demand.randomEventKey ? [demand.randomEventKey] : []),
     ...view.randomEventPresentationDemands.map(demand => demand.randomEventKey),
   ])
-  const publicActors = selectByKeys(context.npcRuntimeCatalog.actors, actorKeys, '公开角色')
+  const publicActors = selectByKeys(context.npcRuntimeCatalog.actors, actorKeys, new SfProjectCopyText("/source_b1eab80b04c5fe59fc24a3a0",'公开角色'))
   const factionKeys = new Set(publicActors.flatMap(actor => actor.factionKey ? [actor.factionKey] : []))
   const templateSourceByQuestKey = new Map<string, string>()
   for (const demand of view.templateVariantDemands) {
     const skeleton = context.questSkeletons.quests.find(candidate => candidate.key === demand.questKey)
-      ?? fail(`安全模型投影缺少模板任务骨架:${demand.questKey}`)
-    if (skeleton.source.kind !== 'template-seed') fail(`模板文字需求没有P7模板种子来源:${demand.questKey}`)
+      ?? fail(((sfDetailP037)=>new SfProjectCopyText("/source_abbf068aeca26ed288516b3a",`安全模型投影缺少模板任务骨架:${sfDetailP037}`,{p0:sfDetailP037}))(sfCopyParameter(demand.questKey)))
+    if (skeleton.source.kind !== 'template-seed') fail(((sfDetailP038)=>new SfProjectCopyText("/source_8bb88b1fbb5cc98626c7975a",`模板文字需求没有P7模板种子来源:${sfDetailP038}`,{p0:sfDetailP038}))(sfCopyParameter(demand.questKey)))
     templateSourceByQuestKey.set(demand.questKey, skeleton.source.sourceKey)
   }
   const templateSourceKeys = new Set(templateSourceByQuestKey.values())
   const publicCatalogs = {
-    regions: selectByKeys(context.mapInteractionCatalog.regions, regionKeys, '地区').map(region => ({
+    regions: selectByKeys(context.mapInteractionCatalog.regions, regionKeys, new SfProjectCopyText("/source_0fa6dd0ad1b959316d864893",'地区')).map(region => ({
       regionKey: region.key,
       title: region.title,
       description: region.description,
@@ -1391,7 +1392,7 @@ export async function createTextOpenWorldSceneScriptsModelContextV1(
       description: location.description,
       purpose: location.purpose,
     })),
-    factions: selectByKeys(context.npcRuntimeCatalog.factions, factionKeys, '公开势力').map(faction => ({
+    factions: selectByKeys(context.npcRuntimeCatalog.factions, factionKeys, new SfProjectCopyText("/source_f8c3291719a572a8d66d0f20",'公开势力')).map(faction => ({
       factionKey: faction.key,
       title: faction.title,
       publicGoal: faction.publicGoal,
@@ -1409,8 +1410,8 @@ export async function createTextOpenWorldSceneScriptsModelContextV1(
       type: quest.type,
       title: quest.title,
     })),
-    actions: selectByKeys(context.questDesignDocuments.actions, actionKeys, 'Action').map(action => {
-      const sceneDemand = view.sceneDemands[0] ?? fail('共享表现模型请求不得读取Action正文')
+    actions: selectByKeys(context.questDesignDocuments.actions, actionKeys, new SfProjectCopyText("/source_a49a9c5f38692f1d881fa86b",'Action')).map(action => {
+      const sceneDemand = view.sceneDemands[0] ?? fail(new SfProjectCopyText("/source_0d331b73aef0ddd003901468",'共享表现模型请求不得读取Action正文'))
       const material = safeActionPublicWritingMaterial(context, sceneDemand, action)
       return {
         actionKey: action.key,
@@ -1419,7 +1420,7 @@ export async function createTextOpenWorldSceneScriptsModelContextV1(
         targetScope: action.targetScope,
       }
     }),
-    interactions: selectByKeys(context.mapInteractionCatalog.interactions, interactionKeys, '地点交互').map(interaction => ({
+    interactions: selectByKeys(context.mapInteractionCatalog.interactions, interactionKeys, new SfProjectCopyText("/source_ffa978dcdaac880b33afc121",'地点交互')).map(interaction => ({
       interactionKey: interaction.key,
       title: interaction.title,
       description: interaction.description,
@@ -1427,7 +1428,7 @@ export async function createTextOpenWorldSceneScriptsModelContextV1(
       regionKey: interaction.regionKey,
       locationKey: interaction.locationKey,
     })),
-    randomEvents: selectByKeys(context.directorDecks.randomEvents, randomEventKeys, 'Director事件').map(event => ({
+    randomEvents: selectByKeys(context.directorDecks.randomEvents, randomEventKeys, new SfProjectCopyText("/source_2321fbfd07e29da875453279",'Director事件')).map(event => ({
       randomEventKey: event.key,
       title: event.title,
       description: event.rumorKey ? null : event.description,
@@ -1446,7 +1447,7 @@ export async function createTextOpenWorldSceneScriptsModelContextV1(
         cooldownIntent: seed.cooldownIntent,
       })),
   }
-  if (publicCatalogs.taskTemplates.length !== templateSourceKeys.size) fail('安全模型投影缺少P7模板种子')
+  if (publicCatalogs.taskTemplates.length !== templateSourceKeys.size) fail(new SfProjectCopyText("/source_6fa58c9d2fe417ed5576ed3e",'安全模型投影缺少P7模板种子'))
   const compactPublicCatalogs = Object.fromEntries(
     Object.entries(publicCatalogs).filter(([, rows]) => rows.length > 0),
   )
@@ -1499,11 +1500,11 @@ export async function createTextOpenWorldSceneScriptsModelContextV1(
       ...demand,
       regionKeys: [...demand.regionKeys],
       sourceTemplateSeedKey: templateSourceByQuestKey.get(demand.questKey)
-        ?? fail(`模板文字需求缺少P7模板引用:${demand.questKey}`),
+        ?? fail(((sfDetailP039)=>new SfProjectCopyText("/source_fbffe5178970c276ecc75881",`模板文字需求缺少P7模板引用:${sfDetailP039}`,{p0:sfDetailP039}))(sfCopyParameter(demand.questKey))),
     })),
     randomEventPresentationDemands: view.randomEventPresentationDemands.map(demand => {
       const event = context.directorDecks.randomEvents.find(candidate => candidate.key === demand.randomEventKey)
-        ?? fail(`安全模型投影缺少事件:${demand.randomEventKey}`)
+        ?? fail(((sfDetailP040)=>new SfProjectCopyText("/source_5cdb04a9fb7252ed75b5612c",`安全模型投影缺少事件:${sfDetailP040}`,{p0:sfDetailP040}))(sfCopyParameter(demand.randomEventKey)))
       return {
         eventNumber: demand.eventNumber,
         randomEventKey: demand.randomEventKey,
@@ -1530,7 +1531,7 @@ export async function createTextOpenWorldSceneScriptsModelContextV1(
   if (slice.kind === 'scene' && context.questDesignDocuments.governance.actionPathEvidenceReady === true) {
     const transport = body as Record<string, unknown>
     for (const key of ['actionLanguageDemands', 'templateVariantDemands', 'randomEventPresentationDemands']) {
-      if (!Array.isArray(transport[key]) || transport[key].length !== 0) fail(`P9单场景共享需求必须为空:${key}`)
+      if (!Array.isArray(transport[key]) || transport[key].length !== 0) fail(((sfDetailP041)=>new SfProjectCopyText("/source_6a98c4d1250eb5f83205ace2",`P9单场景共享需求必须为空:${sfDetailP041}`,{p0:sfDetailP041}))(sfCopyParameter(key)))
       delete transport[key]
     }
   }
@@ -1554,32 +1555,32 @@ export async function verifyTextOpenWorldSceneScriptsModelRequestBoundaryV1(inpu
 }): Promise<TextOpenWorldSceneScriptsVerifiedModelBoundaryV1> {
   const context = await parseContext(input.durableContextText)
   if (!governedKnowledge(context)) {
-    if (input.modelContextText !== input.durableContextText) fail('历史P9模型请求必须保持完整冻结Context')
+    if (input.modelContextText !== input.durableContextText) fail(new SfProjectCopyText("/source_4621c8e4ae509f5f6c4f545c",'历史P9模型请求必须保持完整冻结Context'))
     return { kind: 'legacy-single' }
   }
   let request: Record<string, unknown>
   try {
-    request = record(JSON.parse(input.modelContextText), 'P9模型请求')
+    request = record(JSON.parse(input.modelContextText), new SfProjectCopyText("/source_a97725cc94fd37d9867d9700",'P9模型请求'))
   } catch {
-    return fail('P9模型请求不是有效JSON')
+    return fail(new SfProjectCopyText("/source_ab739767864ce61a4a19c0ab",'P9模型请求不是有效JSON'))
   }
-  const sceneRows = Array.isArray(request.sceneDemands) ? request.sceneDemands : fail('P9模型请求缺少sceneDemands')
+  const sceneRows = Array.isArray(request.sceneDemands) ? request.sceneDemands : fail(new SfProjectCopyText("/source_9203e5cd7c41218a4a4bf06c",'P9模型请求缺少sceneDemands'))
   let slice: TextOpenWorldSceneScriptsModelContextSliceV1
   if (sceneRows.length === 0) {
     slice = { kind: 'shared-presentations' }
   } else if (sceneRows.length === 1) {
-    const scene = record(sceneRows[0], 'P9模型请求.sceneDemands[0]')
-    const sceneKey = typeof scene.sceneKey === 'string' ? scene.sceneKey : fail('P9场景模型请求缺少sceneKey')
+    const scene = record(sceneRows[0], new SfProjectCopyText("/source_560ac3ae9ed8c66af3d15710",'P9模型请求.sceneDemands[0]'))
+    const sceneKey = typeof scene.sceneKey === 'string' ? scene.sceneKey : fail(new SfProjectCopyText("/source_833da2297be7f83bfe4e0ee4",'P9场景模型请求缺少sceneKey'))
     const indexes = context.sceneDemands.flatMap((demand, index) => demand.sceneKey === sceneKey ? [index] : [])
-    if (indexes.length !== 1) fail(`P9场景模型请求没有唯一冻结Scene:${sceneKey}`)
+    if (indexes.length !== 1) fail(((sfDetailP042)=>new SfProjectCopyText("/source_74ff9fce23a1cf549133e43d",`P9场景模型请求没有唯一冻结Scene:${sfDetailP042}`,{p0:sfDetailP042}))(sfCopyParameter(sceneKey)))
     slice = { kind: 'scene', sceneIndex: indexes[0]! }
   } else {
-    return fail('P9 governed-v3每次模型请求最多包含一个Scene')
+    return fail(new SfProjectCopyText("/source_71ca0b78641c606dc0371ca9",'P9 governed-v3每次模型请求最多包含一个Scene'))
   }
   const expected = canonicalProductProductionJsonV2(
     await createTextOpenWorldSceneScriptsModelContextV1(context, slice),
   )
-  if (input.modelContextText !== expected) fail('P9模型请求不等于冻结Context导出的安全投影')
+  if (input.modelContextText !== expected) fail(new SfProjectCopyText("/source_4f63ccc0529e8da80104204a",'P9模型请求不等于冻结Context导出的安全投影'))
   return slice
 }
 
@@ -1596,17 +1597,17 @@ export async function projectTextOpenWorldSceneScriptsRepairCandidatesV1(input: 
   expectedContextSelectionHash?: string
 }) {
   if (!SCENE_SCRIPTS_REPAIR_SECTIONS_V1.includes(input.section)
-    || !Number.isSafeInteger(input.page) || input.page < 0) fail('修订候选分类或页码无效')
+    || !Number.isSafeInteger(input.page) || input.page < 0) fail(new SfProjectCopyText("/source_edc358e0ddc9f0ff26a8a614",'修订候选分类或页码无效'))
   const context = await parseContext(input.contextText)
   if (input.expectedContextSelectionHash !== undefined
-    && input.expectedContextSelectionHash !== context.contextSelectionHash) fail('修订候选上下文已变化，请重新读取')
+    && input.expectedContextSelectionHash !== context.contextSelectionHash) fail(new SfProjectCopyText("/source_d7ddc9fddfc8d98bbfb42eab",'修订候选上下文已变化，请重新读取'))
   const counts = { contract: 1, scenes: context.sceneDemands.length,
     actions: context.actionLanguageDemands.length, templates: context.templateVariantDemands.length,
     events: context.randomEventPresentationDemands.length, knowledge: context.knowledgePresentationDemands?.length ?? 0,
     achievements: context.achievementPresentationDemands?.length ?? 0 }
   const pageSize = input.section === 'scenes' ? 1 : 5
   const total = counts[input.section]
-  if (input.page >= Math.max(1, Math.ceil(total / pageSize))) fail('修订候选页码超出范围')
+  if (input.page >= Math.max(1, Math.ceil(total / pageSize))) fail(new SfProjectCopyText("/source_9e0edc2185d681d4fc80e740",'修订候选页码超出范围'))
   const start = input.page * pageSize, end = start + pageSize
   let rows: unknown[]
   if (input.section === 'contract') {
@@ -1636,7 +1637,7 @@ export async function projectTextOpenWorldSceneScriptsRepairCandidatesV1(input: 
       const quest = context.questSkeletons.quests.find(row => row.key === demand.questKey)
       const sourceKey = quest?.source.kind === 'template-seed' ? quest.source.sourceKey : null
       const seed = context.regionNarrativePacks.packs.flatMap(pack => pack.taskTemplateSeeds).find(row => row.key === sourceKey)
-        ?? fail(`模板文字需求缺少P7模板引用:${demand.questKey}`)
+        ?? fail(((sfDetailP043)=>new SfProjectCopyText("/source_fbffe5178970c276ecc75881",`模板文字需求缺少P7模板引用:${sfDetailP043}`,{p0:sfDetailP043}))(sfCopyParameter(demand.questKey)))
       return { ...demand, sourceTemplateSeedKey: seed.key, writingMaterial: {
         title: seed.title, storyFrame: seed.storyFrame, variationAxes: [...seed.variationAxes],
         eligibilitySummary: seed.eligibilitySummary, cooldownIntent: seed.cooldownIntent,
@@ -1645,7 +1646,7 @@ export async function projectTextOpenWorldSceneScriptsRepairCandidatesV1(input: 
   } else if (input.section === 'events') {
     rows = context.randomEventPresentationDemands.slice(start, end).map(demand => {
       const event = context.directorDecks.randomEvents.find(row => row.key === demand.randomEventKey)
-        ?? fail(`事件文字需求缺少Director事件:${demand.randomEventKey}`)
+        ?? fail(((sfDetailP044)=>new SfProjectCopyText("/source_f3d71a0e70afdd2e87e3a2b7",`事件文字需求缺少Director事件:${sfDetailP044}`,{p0:sfDetailP044}))(sfCopyParameter(demand.randomEventKey)))
       return { eventNumber: demand.eventNumber, randomEventKey: demand.randomEventKey, title: event.title,
         kind: demand.kind, regionKey: demand.regionKey, locationKeys: [...demand.locationKeys],
         rumorRequirementKey: demand.rumorRequirementKey,
@@ -1658,14 +1659,14 @@ export async function projectTextOpenWorldSceneScriptsRepairCandidatesV1(input: 
   }
   const result = { contextSelectionHash: context.contextSelectionHash, section: input.section,
     page: input.page, pageSize, total, rows }
-  if (canonicalProductProductionJsonV2(result).length > 64_000) fail('单页场景修订候选超过公开读取上限')
+  if (canonicalProductProductionJsonV2(result).length > 64_000) fail(new SfProjectCopyText("/source_21b5d6b1e3195d1d4d695af6",'单页场景修订候选超过公开读取上限'))
   return result
 }
 
 function parseDraft(value: unknown, context: TextOpenWorldSceneScriptsInputContextV1): SceneScriptsDraftV1 {
   const valueRoot = record(value, 'draft')
   if (Object.prototype.hasOwnProperty.call(valueRoot, 'authorContextSelectionHash')
-    && valueRoot.authorContextSelectionHash !== context.contextSelectionHash) fail('作者修订上下文已变化，请重新读取')
+    && valueRoot.authorContextSelectionHash !== context.contextSelectionHash) fail(new SfProjectCopyText("/source_2f33b4a288145dd3f57a0d7d",'作者修订上下文已变化，请重新读取'))
   // Submission metadata is checked here, never included in the compiled
   // candidate or in historical Context/Artifact hashes.
   const root = { ...valueRoot }
@@ -1677,14 +1678,14 @@ function parseDraft(value: unknown, context: TextOpenWorldSceneScriptsInputConte
     const allowedKeys = new Set([...legacyKeys, 'knowledgePresentations', 'achievementPresentations'])
     const actualKeys = Object.keys(root)
     if (legacyKeys.some(key => !actualKeys.includes(key)) || actualKeys.some(key => !allowedKeys.has(key))) {
-      fail(`draft字段不精确:${actualKeys.sort().join(',')}`)
+      fail(((sfDetailP045)=>new SfProjectCopyText("/source_cb70cfe7f1eb90d2f8f30814",`draft字段不精确:${sfDetailP045}`,{p0:sfDetailP045}))(sfCopyParameter(actualKeys.sort().join(','))))
     }
     const hasKnowledge = root.knowledgePresentations !== undefined
     const hasAchievements = root.achievementPresentations !== undefined
-    if (hasKnowledge !== hasAchievements) fail('governed-v3 draft必须同时提供或同时省略Knowledge与成就表现')
+    if (hasKnowledge !== hasAchievements) fail(new SfProjectCopyText("/source_fb33bb939095b2c9283992bd",'governed-v3 draft必须同时提供或同时省略Knowledge与成就表现'))
   }
-  if (root.schema !== 'storyforge.text-open-world-scene-scripts-draft' || root.version !== 1) fail('draft schema/version无效')
-  if (!Array.isArray(root.scenes) || root.scenes.length !== context.sceneDemands.length) fail(`scenes必须与${context.sceneDemands.length}项需求一一对应`)
+  if (root.schema !== 'storyforge.text-open-world-scene-scripts-draft' || root.version !== 1) fail(new SfProjectCopyText("/source_2e1053776524519cfa76c83f",'draft schema/version无效'))
+  if (!Array.isArray(root.scenes) || root.scenes.length !== context.sceneDemands.length) fail(((sfDetailP046)=>new SfProjectCopyText("/source_580d63a8d87eaa4eead68aa3",`scenes必须与${sfDetailP046}项需求一一对应`,{p0:sfDetailP046}))(sfCopyParameter(context.sceneDemands.length)))
   const scenes = root.scenes.map((value, index) => {
     const row = record(value, `scenes[${index}]`)
     exactKeys(row, ['sceneNumber', 'title', 'openingText', 'bodyText', 'successText', 'failureText', 'choiceLabels', 'attitudeOpenings'], `scenes[${index}]`)
@@ -1699,7 +1700,7 @@ function parseDraft(value: unknown, context: TextOpenWorldSceneScriptsInputConte
         good: text(attitude.good, `scenes[${index}].attitudeOpenings.good`, 500),
       }
     }
-    if ((demand.sourceKind === 'actor-dialogue') !== (attitudeOpenings !== null)) fail(`scenes[${index}]只有角色对话场景可拥有三档态度开场`)
+    if ((demand.sourceKind === 'actor-dialogue') !== (attitudeOpenings !== null)) fail(((sfDetailP047)=>new SfProjectCopyText("/source_0a83ff49bc0b2000af28d3b7",`scenes[${sfDetailP047}]只有角色对话场景可拥有三档态度开场`,{p0:sfDetailP047}))(sfCopyParameter(index)))
     return {
       sceneNumber: integer(row.sceneNumber, `scenes[${index}].sceneNumber`, 1, context.sceneDemands.length),
       title: text(row.title, `scenes[${index}].title`, 160),
@@ -1711,8 +1712,8 @@ function parseDraft(value: unknown, context: TextOpenWorldSceneScriptsInputConte
       attitudeOpenings,
     }
   })
-  if (scenes.some((scene, index) => scene.sceneNumber !== index + 1)) fail('scenes必须按需求顺序精确覆盖')
-  if (!Array.isArray(root.actionUtterances) || root.actionUtterances.length !== context.actionLanguageDemands.length) fail(`actionUtterances必须与${context.actionLanguageDemands.length}项可映射Action一一对应`)
+  if (scenes.some((scene, index) => scene.sceneNumber !== index + 1)) fail(new SfProjectCopyText("/source_aea360bd05be0af11dcdc4a2",'scenes必须按需求顺序精确覆盖'))
+  if (!Array.isArray(root.actionUtterances) || root.actionUtterances.length !== context.actionLanguageDemands.length) fail(((sfDetailP048)=>new SfProjectCopyText("/source_8289ad864765c9a00967edfe",`actionUtterances必须与${sfDetailP048}项可映射Action一一对应`,{p0:sfDetailP048}))(sfCopyParameter(context.actionLanguageDemands.length)))
   const actionUtterances = root.actionUtterances.map((value, index) => {
     const row = record(value, `actionUtterances[${index}]`)
     exactKeys(row, ['actionNumber', 'examples'], `actionUtterances[${index}]`)
@@ -1721,10 +1722,10 @@ function parseDraft(value: unknown, context: TextOpenWorldSceneScriptsInputConte
       examples: exactStringArray(row.examples, `actionUtterances[${index}].examples`, 2, 120),
     }
   })
-  if (actionUtterances.some((item, index) => item.actionNumber !== index + 1)) fail('actionUtterances必须按可映射Action顺序覆盖')
+  if (actionUtterances.some((item, index) => item.actionNumber !== index + 1)) fail(new SfProjectCopyText("/source_3e301cc4248362126248fba6",'actionUtterances必须按可映射Action顺序覆盖'))
   const normalizedExamples = actionUtterances.flatMap(item => item.examples.map(example => example.toLocaleLowerCase('zh-CN')))
-  if (new Set(normalizedExamples).size !== normalizedExamples.length) fail('自然语言示例不得跨Action重复，避免歧义映射')
-  if (!Array.isArray(root.templateVariants) || root.templateVariants.length !== context.templateVariantDemands.length) fail(`templateVariants必须与${context.templateVariantDemands.length}项需求一一对应`)
+  if (new Set(normalizedExamples).size !== normalizedExamples.length) fail(new SfProjectCopyText("/source_6bb4ac1a6482eb900c472241",'自然语言示例不得跨Action重复，避免歧义映射'))
+  if (!Array.isArray(root.templateVariants) || root.templateVariants.length !== context.templateVariantDemands.length) fail(((sfDetailP049)=>new SfProjectCopyText("/source_4a7104a31234bef7ea72ffca",`templateVariants必须与${sfDetailP049}项需求一一对应`,{p0:sfDetailP049}))(sfCopyParameter(context.templateVariantDemands.length)))
   const templateVariants = root.templateVariants.map((value, index) => {
     const row = record(value, `templateVariants[${index}]`)
     exactKeys(row, ['variantNumber', 'title', 'description'], `templateVariants[${index}]`)
@@ -1734,28 +1735,28 @@ function parseDraft(value: unknown, context: TextOpenWorldSceneScriptsInputConte
       description: text(row.description, `templateVariants[${index}].description`),
     }
   })
-  if (templateVariants.some((variant, index) => variant.variantNumber !== index + 1)) fail('templateVariants必须按需求顺序覆盖')
-  if (new Set(templateVariants.map(variant => variant.title.toLocaleLowerCase('zh-CN'))).size !== templateVariants.length) fail('模板文字变体标题不得重复')
-  if (!Array.isArray(root.randomEvents) || root.randomEvents.length !== context.randomEventPresentationDemands.length) fail(`randomEvents必须与${context.randomEventPresentationDemands.length}项事件一一对应`)
+  if (templateVariants.some((variant, index) => variant.variantNumber !== index + 1)) fail(new SfProjectCopyText("/source_5ff7fbb98dadd64c38eba3ed",'templateVariants必须按需求顺序覆盖'))
+  if (new Set(templateVariants.map(variant => variant.title.toLocaleLowerCase('zh-CN'))).size !== templateVariants.length) fail(new SfProjectCopyText("/source_2568cfae9f24c8e7dd30af29",'模板文字变体标题不得重复'))
+  if (!Array.isArray(root.randomEvents) || root.randomEvents.length !== context.randomEventPresentationDemands.length) fail(((sfDetailP050)=>new SfProjectCopyText("/source_116a173befd4f6309cb746ba",`randomEvents必须与${sfDetailP050}项事件一一对应`,{p0:sfDetailP050}))(sfCopyParameter(context.randomEventPresentationDemands.length)))
   const randomEvents = root.randomEvents.map((value, index) => {
     const row = record(value, `randomEvents[${index}]`)
     exactKeys(row, ['eventNumber', 'openingText', 'resolutionText', 'rumorText'], `randomEvents[${index}]`)
     const demand = context.randomEventPresentationDemands[index]!
     const rumorText = nullableText(row.rumorText, `randomEvents[${index}].rumorText`)
     if (!governedKnowledge(context)
-      && (demand.rumorRequirementKey !== null) !== (rumorText !== null)) fail(`randomEvents[${index}]谣言文本必须与线索需求一致`)
+      && (demand.rumorRequirementKey !== null) !== (rumorText !== null)) fail(((sfDetailP051)=>new SfProjectCopyText("/source_f0e0d1ba8bfba91cd2963fd1",`randomEvents[${sfDetailP051}]谣言文本必须与线索需求一致`,{p0:sfDetailP051}))(sfCopyParameter(index)))
     return {
       eventNumber: integer(row.eventNumber, `randomEvents[${index}].eventNumber`, 1, context.randomEventPresentationDemands.length),
       openingText: text(row.openingText, `randomEvents[${index}].openingText`),
       resolutionText: text(row.resolutionText, `randomEvents[${index}].resolutionText`), rumorText,
     }
   })
-  if (randomEvents.some((event, index) => event.eventNumber !== index + 1)) fail('randomEvents必须按事件顺序覆盖')
+  if (randomEvents.some((event, index) => event.eventNumber !== index + 1)) fail(new SfProjectCopyText("/source_2146db504782e14a6c717b87",'randomEvents必须按事件顺序覆盖'))
   const knowledgeDemands = context.knowledgePresentationDemands ?? []
   const knowledgePresentations = root.knowledgePresentations === undefined
     ? knowledgeDemands.map(demand => {
         const binding = knowledgeBindings(context).find(candidate => candidate.knowledgeKey === demand.knowledgeKey)
-          ?? fail(`Knowledge表现需求缺少P8F绑定:${demand.knowledgeKey}`)
+          ?? fail(((sfDetailP052)=>new SfProjectCopyText("/source_3dcdc7201faf014812acd5b9",`Knowledge表现需求缺少P8F绑定:${sfDetailP052}`,{p0:sfDetailP052}))(sfCopyParameter(demand.knowledgeKey)))
         return {
           knowledgeNumber: demand.knowledgeNumber,
           title: demand.publicSubjectLabel,
@@ -1765,7 +1766,7 @@ function parseDraft(value: unknown, context: TextOpenWorldSceneScriptsInputConte
     : (() => {
         if (!Array.isArray(root.knowledgePresentations)
           || root.knowledgePresentations.length !== knowledgeDemands.length) {
-          return fail(`knowledgePresentations必须与${knowledgeDemands.length}项需求一一对应`)
+          return fail(((sfDetailP053)=>new SfProjectCopyText("/source_07696ba1ea0b49402b835783",`knowledgePresentations必须与${sfDetailP053}项需求一一对应`,{p0:sfDetailP053}))(sfCopyParameter(knowledgeDemands.length)))
         }
         const rows = root.knowledgePresentations.map((value, index) => {
           const row = record(value, `knowledgePresentations[${index}]`)
@@ -1776,7 +1777,7 @@ function parseDraft(value: unknown, context: TextOpenWorldSceneScriptsInputConte
             summary: text(row.summary, `knowledgePresentations[${index}].summary`),
           }
         })
-        if (rows.some((row, index) => row.knowledgeNumber !== index + 1)) fail('knowledgePresentations必须按需求顺序覆盖')
+        if (rows.some((row, index) => row.knowledgeNumber !== index + 1)) fail(new SfProjectCopyText("/source_c60630b7a90fff4fd0ebb048",'knowledgePresentations必须按需求顺序覆盖'))
         return rows
       })()
   const achievementDemands = context.achievementPresentationDemands ?? []
@@ -1791,7 +1792,7 @@ function parseDraft(value: unknown, context: TextOpenWorldSceneScriptsInputConte
     : (() => {
         if (!Array.isArray(root.achievementPresentations)
           || root.achievementPresentations.length !== achievementDemands.length) {
-          return fail(`achievementPresentations必须与${achievementDemands.length}项需求一一对应`)
+          return fail(((sfDetailP054)=>new SfProjectCopyText("/source_0f26588b6616840209fd28a5",`achievementPresentations必须与${sfDetailP054}项需求一一对应`,{p0:sfDetailP054}))(sfCopyParameter(achievementDemands.length)))
         }
         const rows = root.achievementPresentations.map((value, index) => {
           const row = record(value, `achievementPresentations[${index}]`)
@@ -1802,7 +1803,7 @@ function parseDraft(value: unknown, context: TextOpenWorldSceneScriptsInputConte
             description: text(row.description, `achievementPresentations[${index}].description`),
           }
         })
-        if (rows.some((row, index) => row.achievementNumber !== index + 1)) fail('achievementPresentations必须按需求顺序覆盖')
+        if (rows.some((row, index) => row.achievementNumber !== index + 1)) fail(new SfProjectCopyText("/source_837fd6545298f7be2e560f82",'achievementPresentations必须按需求顺序覆盖'))
         return rows
       })()
   return { scenes, actionUtterances, templateVariants, randomEvents, knowledgePresentations, achievementPresentations }
@@ -1856,7 +1857,7 @@ async function createArtifacts(input: {
   const sceneRows: TextOpenWorldSceneScriptsV1['scenes'] = input.context.sceneDemands.map((demand, index) => {
     const draft = input.draft.scenes[index]!
     const knowledgeBoundary = input.context.knowledgeBoundaries.find(item => item.key === demand.knowledgeBoundaryKey)
-      ?? fail(`Scene引用未知知识边界:${demand.sceneKey}`)
+      ?? fail(((sfDetailP055)=>new SfProjectCopyText("/source_99476cc99336cddc0882724a",`Scene引用未知知识边界:${sfDetailP055}`,{p0:sfDetailP055}))(sfCopyParameter(demand.sceneKey)))
     const fixedChoiceKeys = demand.actionKeys.map((actionKey, actionIndex) => {
       const endingRoute = input.context.questDesignDocuments.endingBindings.routes.find(route => route.actionKey === actionKey)
       return endingRoute ? `choice.ending.${endingRoute.endingKey}`
@@ -1901,11 +1902,11 @@ async function createArtifacts(input: {
       }
     }
     const event = input.context.directorDecks.randomEvents.find(candidate => candidate.key === demand.randomEventKey)
-      ?? fail(`事件表现引用未知Director事件:${demand.randomEventKey}`)
+      ?? fail(((sfDetailP056)=>new SfProjectCopyText("/source_c9a2f8cf6767ad49e28ed3b0",`事件表现引用未知Director事件:${sfDetailP056}`,{p0:sfDetailP056}))(sfCopyParameter(demand.randomEventKey)))
     const binding = event.rumorKey
       ? knowledgeBindings(input.context).find(candidate => (
           candidate.propagationEventKey === event.key && candidate.rumorKey === event.rumorKey
-        )) ?? fail(`Director传闻事件缺少唯一P8F事实绑定:${event.key}`)
+        )) ?? fail(((sfDetailP057)=>new SfProjectCopyText("/source_028bc7e0dd99ff783b10b64a",`Director传闻事件缺少唯一P8F事实绑定:${sfDetailP057}`,{p0:sfDetailP057}))(sfCopyParameter(event.key)))
       : null
     return {
       key: `presentation.${demand.randomEventKey}`, order: demand.eventNumber, randomEventKey: demand.randomEventKey,
@@ -2085,68 +2086,68 @@ async function assertCrossArtifacts(
     || actionBindings.sceneScriptsHash !== sceneScripts.sceneScriptsHash
     || actionBindings.choiceContractsHash !== choiceContracts.choiceContractsHash
     || [sceneScripts.questDesignDocumentsHash, choiceContracts.questDesignDocumentsHash, actionBindings.questDesignDocumentsHash]
-      .some(hash => hash !== context.questDesignDocuments.questDesignDocumentsHash)) fail('P9跨Artifact Hash引用未闭合')
+      .some(hash => hash !== context.questDesignDocuments.questDesignDocumentsHash)) fail(new SfProjectCopyText("/source_7150f1558f271b7e079f65cc",'P9跨Artifact Hash引用未闭合'))
   const sceneKeys = new Set(sceneScripts.scenes.map(scene => scene.key))
   const choiceKeys = new Set(choiceContracts.choices.map(choice => choice.key))
   const actions = new Map(context.questDesignDocuments.actions.map(action => [action.key, action]))
   if (sceneKeys.size !== sceneScripts.scenes.length || choiceKeys.size !== choiceContracts.choices.length
-    || new Set(actionBindings.actions.map(binding => binding.actionKey)).size !== context.questDesignDocuments.actions.length) fail('P9稳定键或Action覆盖重复')
+    || new Set(actionBindings.actions.map(binding => binding.actionKey)).size !== context.questDesignDocuments.actions.length) fail(new SfProjectCopyText("/source_9f136424e1c636dbe033c1f2",'P9稳定键或Action覆盖重复'))
   for (const scene of sceneScripts.scenes) {
-    if (!context.mapInteractionCatalog.locations.some(location => location.key === scene.locationKey)) fail(`Scene引用未知地点:${scene.key}`)
-    if (!scene.fixedChoiceKeys.every(key => choiceKeys.has(key))) fail(`Scene引用未知Choice:${scene.key}`)
-    if (!scene.actionKeys.every(key => actions.get(key)?.actorScope === 'player')) fail(`Scene只能引用玩家Action:${scene.key}`)
-    if (!same(scene.fixedChoiceKeys, choiceContracts.choices.filter(choice => choice.sceneKey === scene.key).map(choice => choice.key))) fail(`Scene/Choice反向绑定不一致:${scene.key}`)
-    if (scene.sourceKind === 'actor-dialogue' && !scene.attitudeOpenings) fail(`角色场景缺少三档态度:${scene.key}`)
+    if (!context.mapInteractionCatalog.locations.some(location => location.key === scene.locationKey)) fail(((sfDetailP058)=>new SfProjectCopyText("/source_081dcc6bb68ac1719e438d7e",`Scene引用未知地点:${sfDetailP058}`,{p0:sfDetailP058}))(sfCopyParameter(scene.key)))
+    if (!scene.fixedChoiceKeys.every(key => choiceKeys.has(key))) fail(((sfDetailP059)=>new SfProjectCopyText("/source_f9ca6d96c86f0d56f68e7aad",`Scene引用未知Choice:${sfDetailP059}`,{p0:sfDetailP059}))(sfCopyParameter(scene.key)))
+    if (!scene.actionKeys.every(key => actions.get(key)?.actorScope === 'player')) fail(((sfDetailP060)=>new SfProjectCopyText("/source_60d28ba23297fe438add8745",`Scene只能引用玩家Action:${sfDetailP060}`,{p0:sfDetailP060}))(sfCopyParameter(scene.key)))
+    if (!same(scene.fixedChoiceKeys, choiceContracts.choices.filter(choice => choice.sceneKey === scene.key).map(choice => choice.key))) fail(((sfDetailP061)=>new SfProjectCopyText("/source_1087f410d137bf7e637d07ec",`Scene/Choice反向绑定不一致:${sfDetailP061}`,{p0:sfDetailP061}))(sfCopyParameter(scene.key)))
+    if (scene.sourceKind === 'actor-dialogue' && !scene.attitudeOpenings) fail(((sfDetailP062)=>new SfProjectCopyText("/source_e7cb473068dbe207b0045573",`角色场景缺少三档态度:${sfDetailP062}`,{p0:sfDetailP062}))(sfCopyParameter(scene.key)))
   }
   if (context.questDesignDocuments.governance.restartActionsRequireOriginalOfferRoute === true) {
     for (const action of context.questDesignDocuments.actions.filter(item => item.category === 'restart-quest')) {
       const questKey = action.key.startsWith('action.restart.')
         ? action.key.slice('action.restart.'.length)
-        : fail(`重接Action稳定键无法反向定位任务:${action.key}`)
+        : fail(((sfDetailP063)=>new SfProjectCopyText("/source_5918a1a7996bb6846eacfc49",`重接Action稳定键无法反向定位任务:${sfDetailP063}`,{p0:sfDetailP063}))(sfCopyParameter(action.key)))
       const offerScene = sceneScripts.scenes.find(scene => scene.sourceKind === 'quest-offer' && scene.questKey === questKey)
-        ?? fail(`可重接任务没有原发布场景:${questKey}`)
+        ?? fail(((sfDetailP064)=>new SfProjectCopyText("/source_6973cae08b4e0ea519814430",`可重接任务没有原发布场景:${sfDetailP064}`,{p0:sfDetailP064}))(sfCopyParameter(questKey)))
       if (!offerScene.actionKeys.includes(action.key) || !same(action.locationKeys, [offerScene.locationKey])) {
-        fail(`重接Action没有精确绑定原发布场景与地点:${questKey}`)
+        fail(((sfDetailP065)=>new SfProjectCopyText("/source_8d9ce4806abedb26671f1e9a",`重接Action没有精确绑定原发布场景与地点:${sfDetailP065}`,{p0:sfDetailP065}))(sfCopyParameter(questKey)))
       }
     }
   }
   const endingScene = sceneScripts.scenes.find(scene => (
     scene.sourceKind === 'quest-resolution'
       && scene.questKey === context.questDesignDocuments.endingBindings.finalMainlineQuestKey
-  )) ?? fail('P9没有最终主线结局场景')
+  )) ?? fail(new SfProjectCopyText("/source_6014a7af1b7f04ae7758f836",'P9没有最终主线结局场景'))
   const endingActionKeys = context.questDesignDocuments.endingBindings.routes.map(route => route.actionKey)
   if (!same(endingActionKeys, endingScene.actionKeys.filter(actionKey => endingActionKeys.includes(actionKey)))
     || endingActionKeys.some(actionKey => choiceContracts.choices.filter(choice => (
       choice.sceneKey === endingScene.key && choice.actionKey === actionKey
-    )).length !== 1)) fail('P9没有把全部P8F结局Action作为最终场景唯一Choice')
+    )).length !== 1)) fail(new SfProjectCopyText("/source_8fd4adec051603b201fd3875",'P9没有把全部P8F结局Action作为最终场景唯一Choice'))
   for (const choice of choiceContracts.choices) {
-    const action = actions.get(choice.actionKey) ?? fail(`Choice引用未知Action:${choice.key}`)
+    const action = actions.get(choice.actionKey) ?? fail(((sfDetailP066)=>new SfProjectCopyText("/source_0780318edcdaa9fcc9d2fda1",`Choice引用未知Action:${sfDetailP066}`,{p0:sfDetailP066}))(sfCopyParameter(choice.key)))
     if (!sceneKeys.has(choice.sceneKey) || choice.actionDefinitionHash !== action.actionDefinitionHash
       || !same(choice.availabilityConditionKeys, action.requirementConditionKeys)
-      || choice.confirmationPolicy !== action.confirmationPolicy) fail(`Choice没有精确继承Action:${choice.key}`)
+      || choice.confirmationPolicy !== action.confirmationPolicy) fail(((sfDetailP067)=>new SfProjectCopyText("/source_70d117426d3e20d20fc96a06",`Choice没有精确继承Action:${sfDetailP067}`,{p0:sfDetailP067}))(sfCopyParameter(choice.key)))
   }
   for (const binding of actionBindings.actions) {
-    const action = actions.get(binding.actionKey) ?? fail(`ActionBinding引用未知Action:${binding.key}`)
+    const action = actions.get(binding.actionKey) ?? fail(((sfDetailP068)=>new SfProjectCopyText("/source_abff0079b09bebde338461e1",`ActionBinding引用未知Action:${sfDetailP068}`,{p0:sfDetailP068}))(sfCopyParameter(binding.key)))
     const expectedHash = action.actionDefinitionHash
     if (binding.actionDefinitionHash !== expectedHash || binding.resultAuthority.actionDefinitionHash !== expectedHash
       || binding.resultAuthority.actionKey !== action.key || binding.category !== action.category
       || binding.actorScope !== action.actorScope || binding.targetScope !== action.targetScope
       || !same(binding.fixedChoiceKeys, choiceContracts.choices.filter(choice => choice.actionKey === action.key).map(choice => choice.key))) {
-      fail(`ActionBinding结果权威或反向Choice不一致:${binding.key}`)
+      fail(((sfDetailP069)=>new SfProjectCopyText("/source_2b2d6fdd7091de404a34eb9d",`ActionBinding结果权威或反向Choice不一致:${sfDetailP069}`,{p0:sfDetailP069}))(sfCopyParameter(binding.key)))
     }
     if (COMBAT_CATEGORIES.has(action.category) && action.actorScope === 'player'
-      && (binding.naturalLanguage.mode !== 'disabled-combat-button-only' || binding.naturalLanguage.exampleUtterances.length)) fail(`战斗Action不得开放自由语言:${action.key}`)
-    if (binding.naturalLanguage.mode === 'existing-action-candidate' && binding.naturalLanguage.exampleUtterances.length !== 2) fail(`可映射Action必须有两条唯一示例:${action.key}`)
+      && (binding.naturalLanguage.mode !== 'disabled-combat-button-only' || binding.naturalLanguage.exampleUtterances.length)) fail(((sfDetailP070)=>new SfProjectCopyText("/source_8e383355bdea3760ba988c54",`战斗Action不得开放自由语言:${sfDetailP070}`,{p0:sfDetailP070}))(sfCopyParameter(action.key)))
+    if (binding.naturalLanguage.mode === 'existing-action-candidate' && binding.naturalLanguage.exampleUtterances.length !== 2) fail(((sfDetailP071)=>new SfProjectCopyText("/source_6fc671806344c479d1b6b3df",`可映射Action必须有两条唯一示例:${sfDetailP071}`,{p0:sfDetailP071}))(sfCopyParameter(action.key)))
   }
   const examples = actionBindings.actions.flatMap(binding => binding.naturalLanguage.exampleUtterances.map(example => example.toLocaleLowerCase('zh-CN')))
-  if (new Set(examples).size !== examples.length) fail('自然语言映射示例存在歧义重复')
+  if (new Set(examples).size !== examples.length) fail(new SfProjectCopyText("/source_b35e535973de274c8e00d554",'自然语言映射示例存在歧义重复'))
   if (governedKnowledge(context)) {
     const knowledge = knowledgeBindings(context)
     const achievements = achievementBindings(context)
     const knowledgePresentations = sceneScripts.knowledgePresentations
-      ?? fail('governed-v3 SceneScripts缺少Knowledge表现')
+      ?? fail(new SfProjectCopyText("/source_65d0256c36596c24752f563a",'governed-v3 SceneScripts缺少Knowledge表现'))
     const achievementPresentations = sceneScripts.achievementPresentations
-      ?? fail('governed-v3 SceneScripts缺少成就表现')
+      ?? fail(new SfProjectCopyText("/source_bffb2a4997fd284b9702155c",'governed-v3 SceneScripts缺少成就表现'))
     if (knowledgePresentations.length !== knowledge.length
       || knowledgePresentations.some((presentation, index) => {
         const binding = knowledge[index]!
@@ -2154,38 +2155,38 @@ async function assertCrossArtifacts(
           || presentation.order !== binding.order
           || presentation.knowledgeKey !== binding.knowledgeKey
           || presentation.summary !== binding.truthSummary
-      })) fail('Knowledge表现没有按P8F稳定键、顺序与事实一对一覆盖')
+      })) fail(new SfProjectCopyText("/source_548ba413ef6befe7aabcfdcf",'Knowledge表现没有按P8F稳定键、顺序与事实一对一覆盖'))
     if (achievementPresentations.length !== achievements.length
       || achievementPresentations.some((presentation, index) => {
         const binding = achievements[index]!
         return presentation.key !== `presentation.${binding.achievementKey}`
           || presentation.order !== binding.order
           || presentation.achievementKey !== binding.achievementKey
-      })) fail('成就表现没有按P8F稳定键与顺序一对一覆盖')
+      })) fail(new SfProjectCopyText("/source_47831d8769fdf1f1fceb44fe",'成就表现没有按P8F稳定键与顺序一对一覆盖'))
     const runtimeKnowledgeKeys = new Set(knowledge.map(binding => binding.knowledgeKey))
     if (sceneScripts.scenes.some(scene => (
       scene.allowedKnowledgeClaimKeys.some(key => !runtimeKnowledgeKeys.has(key))
-    ))) fail('governed-v3 Scene仍引用SourceLedger Claim而非运行时Knowledge')
+    ))) fail(new SfProjectCopyText("/source_ac7bc37efedb0ccb4dc48aae",'governed-v3 Scene仍引用SourceLedger Claim而非运行时Knowledge'))
     for (const presentation of sceneScripts.randomEventPresentations) {
       const event = context.directorDecks.randomEvents.find(candidate => candidate.key === presentation.randomEventKey)
-        ?? fail(`事件表现引用未知Director事件:${presentation.randomEventKey}`)
+        ?? fail(((sfDetailP072)=>new SfProjectCopyText("/source_c9a2f8cf6767ad49e28ed3b0",`事件表现引用未知Director事件:${sfDetailP072}`,{p0:sfDetailP072}))(sfCopyParameter(presentation.randomEventKey)))
       if (presentation.rumorKey !== (event.rumorKey ?? null)
         || presentation.rumorRequirementKey !== event.rumorRequirementKey) {
-        fail(`事件表现没有精确复制Director传闻引用:${presentation.randomEventKey}`)
+        fail(((sfDetailP073)=>new SfProjectCopyText("/source_a0cdbf7cbbf4f92ee9d70164",`事件表现没有精确复制Director传闻引用:${sfDetailP073}`,{p0:sfDetailP073}))(sfCopyParameter(presentation.randomEventKey)))
       }
       const binding = event.rumorKey
         ? knowledge.find(candidate => candidate.propagationEventKey === event.key && candidate.rumorKey === event.rumorKey)
-          ?? fail(`Director传闻没有P8F事实:${event.key}`)
+          ?? fail(((sfDetailP074)=>new SfProjectCopyText("/source_a4c920452167c001a1ece657",`Director传闻没有P8F事实:${sfDetailP074}`,{p0:sfDetailP074}))(sfCopyParameter(event.key)))
         : null
       if (presentation.rumorText !== (binding?.rumorText ?? null)
         || presentation.reliability !== (binding?.reliability ?? null)
         || canonicalProductProductionJsonV2(presentation.sourceClaimKeys)
           !== canonicalProductProductionJsonV2(binding?.sourceClaimKeys ?? [])) {
-        fail(`事件表现传闻事实没有从P8F逐字段复制:${presentation.randomEventKey}`)
+        fail(((sfDetailP075)=>new SfProjectCopyText("/source_6282c22a2005002ec3879b95",`事件表现传闻事实没有从P8F逐字段复制:${sfDetailP075}`,{p0:sfDetailP075}))(sfCopyParameter(presentation.randomEventKey)))
       }
     }
     if (!same(sceneScripts.randomEventPresentations.flatMap(presentation => presentation.rumorKey ? [presentation.rumorKey] : []),
-      knowledge.map(binding => binding.rumorKey))) fail('P9没有一对一覆盖全部P8F传闻')
+      knowledge.map(binding => binding.rumorKey))) fail(new SfProjectCopyText("/source_e967a60563f90c9926b284ab",'P9没有一对一覆盖全部P8F传闻'))
     if (!same(sceneScripts.coverage.requiredKnowledgeKeys ?? [], knowledge.map(binding => binding.knowledgeKey))
       || !same(sceneScripts.coverage.presentedKnowledgeKeys ?? [], knowledgePresentations.map(presentation => presentation.knowledgeKey))
       || !same(sceneScripts.coverage.requiredAchievementKeys ?? [], achievements.map(binding => binding.achievementKey))
@@ -2195,19 +2196,19 @@ async function assertCrossArtifacts(
       || sceneScripts.governance.achievementPresentationsComplete !== true
       || sceneScripts.governance.rumorFactsCopiedFromQuestDesign !== true
       || sceneScripts.governance.sceneKnowledgeRefsAreRuntimeKnowledgeKeys !== true) {
-      fail('governed-v3 Knowledge、传闻与成就覆盖治理未闭合')
+      fail(new SfProjectCopyText("/source_6de3b08d9819385f6c598939",'governed-v3 Knowledge、传闻与成就覆盖治理未闭合'))
     }
   } else if (sceneScripts.knowledgePresentations !== undefined
     || sceneScripts.achievementPresentations !== undefined
     || sceneScripts.coverage.requiredKnowledgeKeys !== undefined
     || sceneScripts.coverage.requiredAchievementKeys !== undefined
     || sceneScripts.governance.disclosureSafeModelContextV3 !== undefined) {
-    fail('历史P9 Artifact不得伪装governed-v3表现合同')
+    fail(new SfProjectCopyText("/source_13fdd52df7223c540f130b06",'历史P9 Artifact不得伪装governed-v3表现合同'))
   }
   if (!same(sceneScripts.coverage.requiredTemplateVariantRequirementKeys, sceneScripts.coverage.fulfilledTemplateVariantRequirementKeys)
     || !same(sceneScripts.coverage.requiredRandomEventKeys, sceneScripts.randomEventPresentations.map(event => event.randomEventKey))
     || !same(actionBindings.coverage.requiredActionKeys, actionBindings.coverage.boundActionKeys)
-    || !same(actionBindings.coverage.naturalLanguageEligibleActionKeys, actionBindings.coverage.naturalLanguageBoundActionKeys)) fail('P9 Scene/Template/Event/Action覆盖未闭合')
+    || !same(actionBindings.coverage.naturalLanguageEligibleActionKeys, actionBindings.coverage.naturalLanguageBoundActionKeys)) fail(new SfProjectCopyText("/source_7d86435c3b72076bd2e663be",'P9 Scene/Template/Event/Action覆盖未闭合'))
 }
 
 function draftFromArtifacts(artifacts: TextOpenWorldSceneScriptsArtifactsV1): unknown {
@@ -2219,7 +2220,7 @@ function draftFromArtifacts(artifacts: TextOpenWorldSceneScriptsArtifactsV1): un
     scenes: artifacts.sceneScripts.scenes.map(scene => ({
       sceneNumber: scene.order, title: scene.title, openingText: scene.openingText, bodyText: scene.bodyText,
       successText: scene.successText, failureText: scene.failureText,
-      choiceLabels: scene.fixedChoiceKeys.map(key => choiceByKey.get(key)?.label ?? fail(`Scene引用不存在的Choice:${key}`)),
+      choiceLabels: scene.fixedChoiceKeys.map(key => choiceByKey.get(key)?.label ?? fail(((sfDetailP076)=>new SfProjectCopyText("/source_5874471522aed056ebc19680",`Scene引用不存在的Choice:${sfDetailP076}`,{p0:sfDetailP076}))(sfCopyParameter(key)))),
       attitudeOpenings: scene.attitudeOpenings,
     })),
     actionUtterances: utterances.map((binding, index) => ({ actionNumber: index + 1, examples: binding.naturalLanguage.exampleUtterances })),
@@ -2253,16 +2254,16 @@ export async function validateTextOpenWorldSceneScriptsArtifactsV1(input: {
     || input.artifacts.actionBindings.schema !== 'storyforge.text-open-world-action-bindings'
     || !isSha256Hash(input.artifacts.sceneScripts.sceneScriptsHash)
     || !isSha256Hash(input.artifacts.choiceContracts.choiceContractsHash)
-    || !isSha256Hash(input.artifacts.actionBindings.actionBindingsHash)) fail('P9 Artifact身份或Hash无效')
+    || !isSha256Hash(input.artifacts.actionBindings.actionBindingsHash)) fail(new SfProjectCopyText("/source_c70068296419311dbfdbc48c",'P9 Artifact身份或Hash无效'))
   await assertOwnHash(input.artifacts.sceneScripts as unknown as Record<string, unknown>, 'sceneScriptsHash', 'SceneScripts')
   await assertOwnHash(input.artifacts.choiceContracts as unknown as Record<string, unknown>, 'choiceContractsHash', 'ChoiceContracts')
   await assertOwnHash(input.artifacts.actionBindings as unknown as Record<string, unknown>, 'actionBindingsHash', 'ActionBindings')
   const context = await parseContext(typeof input.context === 'string' ? input.context : canonicalProductProductionJsonV2(input.context))
   const createdAt = input.artifacts.sceneScripts.createdAt
-  if (input.artifacts.choiceContracts.createdAt !== createdAt || input.artifacts.actionBindings.createdAt !== createdAt) fail('P9 Artifact createdAt不一致')
+  if (input.artifacts.choiceContracts.createdAt !== createdAt || input.artifacts.actionBindings.createdAt !== createdAt) fail(new SfProjectCopyText("/source_61e71f34576b83d74aa741f2",'P9 Artifact createdAt不一致'))
   const draft = parseDraft(draftFromArtifacts(input.artifacts), context)
   const expected = await createArtifacts({ context, draft, createdAt })
-  if (canonicalProductProductionJsonV2(expected) !== canonicalProductProductionJsonV2(input.artifacts)) fail('P9场景、Choice、交互绑定或Hash被篡改')
+  if (canonicalProductProductionJsonV2(expected) !== canonicalProductProductionJsonV2(input.artifacts)) fail(new SfProjectCopyText("/source_9cb545a6e4e3bccc505c8add",'P9场景、Choice、交互绑定或Hash被篡改'))
   return input.artifacts
 }
 
@@ -2457,14 +2458,14 @@ function minimumFragmentOutputTokens(context: TextOpenWorldSceneScriptsInputCont
  * provider request can exceed the existing 32k response ceiling. */
 function allocateFragmentOutputBudgets(total: number, weights: number[], minimums: number[]): number[] {
   if (!Number.isSafeInteger(total) || weights.length !== minimums.length) {
-    fail('P9隔离调用输出预算参数无效')
+    fail(new SfProjectCopyText("/source_90981870f980e7fa295feed2",'P9隔离调用输出预算参数无效'))
   }
-  if (weights.some(weight => !Number.isSafeInteger(weight) || weight < 1)) fail('P9隔离调用权重无效')
+  if (weights.some(weight => !Number.isSafeInteger(weight) || weight < 1)) fail(new SfProjectCopyText("/source_7381066b21f74d5045b848c4",'P9隔离调用权重无效'))
   if (minimums.some(minimum => !Number.isSafeInteger(minimum) || minimum < 1 || minimum > 32_000)) {
-    fail('P9隔离调用最小输出预算无效')
+    fail(new SfProjectCopyText("/source_8e13af8193ee219868f71743",'P9隔离调用最小输出预算无效'))
   }
   const minimumTotal = minimums.reduce((sum, minimum) => sum + minimum, 0)
-  if (total < minimumTotal) fail(`P9隔离调用输出预算不足:${total}/${minimumTotal}`)
+  if (total < minimumTotal) fail(((sfDetailP077,sfDetailP18)=>new SfProjectCopyText("/source_fc2d52e47e528e17316bd3b6",`P9隔离调用输出预算不足:${sfDetailP077}/${sfDetailP18}`,{p0:sfDetailP077,p1:sfDetailP18}))(sfCopyParameter(total),sfCopyParameter(minimumTotal)))
   const budgets = [...minimums]
   const distributable = total - minimumTotal
   const weightTotal = weights.reduce((sum, weight) => sum + weight, 0)
@@ -2565,7 +2566,7 @@ async function fragmentContextManifest(input: {
   stepId: string
   attempt: number
 }) {
-  if (input.execution.taskRunId == null) fail('P9分片ContextManifest缺少taskRunId')
+  if (input.execution.taskRunId == null) fail(new SfProjectCopyText("/source_fba2ac1b9464736f73c16e1f",'P9分片ContextManifest缺少taskRunId'))
   const tokens = estimateTokens(input.fragment.contextText)
   return createContextManifestV1({
     version: 1,
@@ -2631,20 +2632,20 @@ async function readFragmentSourceRun(input: {
   cache: Map<number, AgentRunSnapshotV1>
 }): Promise<AgentRunSnapshotV1> {
   if (!Number.isSafeInteger(input.controlEpoch) || input.controlEpoch < 0
-    || input.controlEpoch >= input.beforeEpoch) fail('P9分片复用来源epoch无效')
+    || input.controlEpoch >= input.beforeEpoch) fail(new SfProjectCopyText("/source_6d9492b30f5e7f703581e09c",'P9分片复用来源epoch无效'))
   const cached = input.cache.get(input.controlEpoch)
   if (cached) return cached
   const rows = (await db.agentRuns.where('productBuildId').equals(input.execution.buildId).toArray())
     .filter(row => row.parentRelation === `task:${input.execution.task.taskKey}`
       && row.status === 'failed'
       && JSON.parse(row.contractJson).scope?.productProduction?.controlEpoch === input.controlEpoch)
-  if (rows.length !== 1) fail('P9分片复用缺少唯一历史失败Run')
+  if (rows.length !== 1) fail(new SfProjectCopyText("/source_eafbb6dec5948a16b47cc09f",'P9分片复用缺少唯一历史失败Run'))
   const snapshot = await readAgentRunV1(input.execution.scope, rows[0]!.id!)
   const boundary = snapshot.contract.scope.productProduction
   if (boundary?.productBuildId !== input.execution.buildId
     || boundary.buildNumber !== input.execution.buildNumber
     || boundary.taskKey !== input.execution.task.taskKey
-    || boundary.controlEpoch !== input.controlEpoch) fail('P9分片复用来源越过Build/task')
+    || boundary.controlEpoch !== input.controlEpoch) fail(new SfProjectCopyText("/source_e31055dc1ce8c1d96d27ad0c",'P9分片复用来源越过Build/task'))
   input.cache.set(input.controlEpoch, snapshot)
   return snapshot
 }
@@ -2659,7 +2660,7 @@ async function restoreSuccessfulFragment(input: {
   sourceRuns: Map<number, AgentRunSnapshotV1>
 }): Promise<SceneScriptsDraftV1> {
   if (!await assertRecordInScope(input.execution.scope, 'agentRuns', input.snapshot.run)) {
-    fail(`P9分片恢复来源越过当前Work:${input.stepId}`)
+    fail(((sfDetailP078)=>new SfProjectCopyText("/source_55c1cf50463b68f9d324ceca",`P9分片恢复来源越过当前Work:${sfDetailP078}`,{p0:sfDetailP078}))(sfCopyParameter(input.stepId)))
   }
   const boundary = input.snapshot.contract.scope.productProduction
   if (input.snapshot.run.id !== input.execution.taskRunId
@@ -2668,11 +2669,11 @@ async function restoreSuccessfulFragment(input: {
     || boundary?.productBuildId !== input.execution.buildId
     || boundary.buildNumber !== input.execution.buildNumber
     || boundary.taskKey !== input.execution.task.taskKey) {
-    fail(`P9分片恢复来源越过当前Work/Build/task:${input.stepId}`)
+    fail(((sfDetailP079)=>new SfProjectCopyText("/source_f22884b094c2adcd2e84e878",`P9分片恢复来源越过当前Work/Build/task:${sfDetailP079}`,{p0:sfDetailP079}))(sfCopyParameter(input.stepId)))
   }
   const step = input.snapshot.projection.steps[input.stepId]
   if (!step || step.status !== 'succeeded' || !step.candidateHash) {
-    fail(`P9分片没有可恢复的成功候选:${input.stepId}`)
+    fail(((sfDetailP080)=>new SfProjectCopyText("/source_369dde2f4d44a24e815a1c40",`P9分片没有可恢复的成功候选:${sfDetailP080}`,{p0:sfDetailP080}))(sfCopyParameter(input.stepId)))
   }
   const expectedManifest = await fragmentContextManifest({
     execution: input.execution,
@@ -2690,7 +2691,7 @@ async function restoreSuccessfulFragment(input: {
     && event.payload.artifactKind === 'context-manifest'
     ? [event.payload.contentHash]
     : [])
-  if (manifestHashes.length !== 1) fail(`P9分片缺少唯一ContextManifest证据:${input.stepId}`)
+  if (manifestHashes.length !== 1) fail(((sfDetailP081)=>new SfProjectCopyText("/source_208e0e92e9286f7126c9947c",`P9分片缺少唯一ContextManifest证据:${sfDetailP081}`,{p0:sfDetailP081}))(sfCopyParameter(input.stepId)))
   const storedManifest = await readAgentRunArtifactExactV1({
     projectId: input.execution.scope.projectId,
     artifactKind: 'context-manifest',
@@ -2700,7 +2701,7 @@ async function restoreSuccessfulFragment(input: {
   if (!await verifyContextManifestIntegrityV1(originalManifest)
     || assembledManifestHashes.length !== 1
     || assembledManifestHashes[0] !== originalManifest.manifestHash) {
-    fail(`P9分片恢复ContextManifest不一致:${input.stepId}`)
+    fail(((sfDetailP082)=>new SfProjectCopyText("/source_8884efbcb393968f72bd4b33",`P9分片恢复ContextManifest不一致:${sfDetailP082}`,{p0:sfDetailP082}))(sfCopyParameter(input.stepId)))
   }
   // Exact evidence keeps the physical IDs from the original database. Import
   // rebinds the owning Run/contract, not these historical bytes. The verified
@@ -2713,7 +2714,7 @@ async function restoreSuccessfulFragment(input: {
     scope: { ...originalBody.scope, projectId: input.execution.scope.projectId },
   })
   if (canonicalStringify(reboundManifest) !== canonicalStringify(expectedManifest)) {
-    fail(`P9分片ContextManifest正文与当前安全投影不一致:${input.stepId}`)
+    fail(((sfDetailP083)=>new SfProjectCopyText("/source_b12bd711f2b528797f13511f",`P9分片ContextManifest正文与当前安全投影不一致:${sfDetailP083}`,{p0:sfDetailP083}))(sfCopyParameter(input.stepId)))
   }
   const expectedRequest = canonicalStringify(fragmentRenderedRequest({
     execution: input.execution,
@@ -2727,17 +2728,17 @@ async function restoreSuccessfulFragment(input: {
     && event.payload.artifactKind === 'rendered-request'
     ? [event.payload.contentHash]
     : [])
-  if (requestHashes.length !== 1) fail(`P9分片缺少唯一请求证据:${input.stepId}`)
+  if (requestHashes.length !== 1) fail(((sfDetailP084)=>new SfProjectCopyText("/source_7bd81ef723f12935b9a9efc9",`P9分片缺少唯一请求证据:${sfDetailP084}`,{p0:sfDetailP084}))(sfCopyParameter(input.stepId)))
   if (await readAgentRunArtifactExactV1({
     projectId: input.execution.scope.projectId,
     artifactKind: 'rendered-request',
     contentHash: requestHashes[0]!,
-  }) !== expectedRequest) fail(`P9分片请求证据与当前安全投影不一致:${input.stepId}`)
+  }) !== expectedRequest) fail(((sfDetailP085)=>new SfProjectCopyText("/source_5526b3f0a05e80bff97d9591",`P9分片请求证据与当前安全投影不一致:${sfDetailP085}`,{p0:sfDetailP085}))(sfCopyParameter(input.stepId)))
   const reuseHashes = input.snapshot.events.flatMap(event => event.type === 'evidence.artifact.recorded'
     && event.payload.stepId === input.stepId && event.payload.attempt === step.attempt
     && event.payload.artifactKind === 'source-snapshot' ? [event.payload.contentHash] : [])
   if (reuseHashes.length) {
-    if (reuseHashes.length !== 1) fail(`P9分片复用证明不唯一:${input.stepId}`)
+    if (reuseHashes.length !== 1) fail(((sfDetailP086)=>new SfProjectCopyText("/source_ca6b14ccc57b3373e7926e39",`P9分片复用证明不唯一:${sfDetailP086}`,{p0:sfDetailP086}))(sfCopyParameter(input.stepId)))
     const reuse = JSON.parse(await readAgentRunArtifactExactV1({
       projectId: input.execution.scope.projectId,
       artifactKind: 'source-snapshot', contentHash: reuseHashes[0]!,
@@ -2748,7 +2749,7 @@ async function restoreSuccessfulFragment(input: {
       || !Number.isSafeInteger(reuse.sourceAttempt) || Number(reuse.sourceAttempt) < 1
       || !Number.isSafeInteger(reuse.sourceControlEpoch)
       || reuse.candidateHash !== step.candidateHash || step.outputHash !== step.candidateHash) {
-      fail(`P9分片复用证明损坏:${input.stepId}`)
+      fail(((sfDetailP087)=>new SfProjectCopyText("/source_e8a7633b35cbcfbab6aeaea1",`P9分片复用证明损坏:${sfDetailP087}`,{p0:sfDetailP087}))(sfCopyParameter(input.stepId)))
     }
     const candidates = input.snapshot.events.filter(event => event.type === 'candidate.persisted'
       && event.payload.stepId === input.stepId && event.payload.attempt === step.attempt
@@ -2756,14 +2757,14 @@ async function restoreSuccessfulFragment(input: {
     const modelEvents = input.snapshot.events.filter(event => (event.type === 'model.requested'
       || event.type === 'model.responded') && event.payload.stepId === input.stepId
       && event.payload.attempt === step.attempt)
-    if (candidates.length !== 1 || modelEvents.length) fail(`P9分片复用不得伪造新模型响应:${input.stepId}`)
+    if (candidates.length !== 1 || modelEvents.length) fail(((sfDetailP088)=>new SfProjectCopyText("/source_82bf3e02acfb2dc4fe670cfb",`P9分片复用不得伪造新模型响应:${sfDetailP088}`,{p0:sfDetailP088}))(sfCopyParameter(input.stepId)))
     const source = await readFragmentSourceRun({
       execution: input.execution, controlEpoch: Number(reuse.sourceControlEpoch), beforeEpoch: epoch,
       cache: input.sourceRuns,
     })
     const sourceStep = source.projection.steps[input.stepId]
     if (sourceStep?.candidateHash !== reuse.candidateHash || sourceStep.attempt !== reuse.sourceAttempt) {
-      fail(`P9分片复用来源候选不一致:${input.stepId}`)
+      fail(((sfDetailP089)=>new SfProjectCopyText("/source_80dc1fa4c800adc986d18d45",`P9分片复用来源候选不一致:${sfDetailP089}`,{p0:sfDetailP089}))(sfCopyParameter(input.stepId)))
     }
     return restoreSuccessfulFragment({
       ...input, snapshot: source, execution: { ...input.execution, taskRunId: source.run.id },
@@ -2774,7 +2775,7 @@ async function restoreSuccessfulFragment(input: {
     ? [event.payload.bindingHash]
     : [])
   if (requestBindingHashes.length !== 1 || requestBindingHashes[0] !== input.bindingHash) {
-    fail(`P9分片恢复binding不一致:${input.stepId}`)
+    fail(((sfDetailP090)=>new SfProjectCopyText("/source_11cae2dd945925d99a369dd6",`P9分片恢复binding不一致:${sfDetailP090}`,{p0:sfDetailP090}))(sfCopyParameter(input.stepId)))
   }
   const responseHashes = input.snapshot.events.flatMap(event => event.type === 'evidence.artifact.recorded'
     && event.payload.stepId === input.stepId
@@ -2782,7 +2783,7 @@ async function restoreSuccessfulFragment(input: {
     && event.payload.artifactKind === 'raw-response'
     ? [event.payload.contentHash]
     : [])
-  if (responseHashes.length !== 1) fail(`P9分片缺少唯一raw-response:${input.stepId}`)
+  if (responseHashes.length !== 1) fail(((sfDetailP091)=>new SfProjectCopyText("/source_69a44f2535a956b88be4aeec",`P9分片缺少唯一raw-response:${sfDetailP091}`,{p0:sfDetailP091}))(sfCopyParameter(input.stepId)))
   let response: TextOpenWorldSceneScriptsModelExecutionV1
   try {
     response = JSON.parse(await readAgentRunArtifactExactV1({
@@ -2791,7 +2792,7 @@ async function restoreSuccessfulFragment(input: {
       contentHash: responseHashes[0]!,
     })) as TextOpenWorldSceneScriptsModelExecutionV1
   } catch {
-    return fail(`P9分片raw-response损坏:${input.stepId}`)
+    return fail(((sfDetailP092)=>new SfProjectCopyText("/source_c1bd6e497aaf633e45d73a79",`P9分片raw-response损坏:${sfDetailP092}`,{p0:sfDetailP092}))(sfCopyParameter(input.stepId)))
   }
   const candidateHash = typeof response.output === 'string'
     ? await hashProductProductionValueV2(response.output)
@@ -2809,7 +2810,7 @@ async function restoreSuccessfulFragment(input: {
     || respondedHashes.length !== 1 || respondedHashes[0] !== candidateHash
     || candidates.length !== 1 || candidates[0]!.candidateHash !== candidateHash
     || candidates[0]!.requiresConfirmation !== false) {
-    fail(`P9分片恢复候选与冻结证据不一致:${input.stepId}`)
+    fail(((sfDetailP093)=>new SfProjectCopyText("/source_9650c9a67be5b34297fe6849",`P9分片恢复候选与冻结证据不一致:${sfDetailP093}`,{p0:sfDetailP093}))(sfCopyParameter(input.stepId)))
   }
   return parseFragmentDraft(
     parseProductionModelJsonObjectV1(response.output, `text-open-world-scene-scripts:${input.stepId}`),
@@ -2885,7 +2886,7 @@ async function runGovernedFragment(input: {
     const { response, usage } = await callFragmentModel(input)
     input.onPaidUsage(usage)
     if (response.bindingReceipt.capabilityHash !== input.bindingHash) {
-      fail(`执行时文本capability与Plan binding不一致:fragment-${input.fragment.fragmentNumber}`)
+      fail(((sfDetailP094)=>new SfProjectCopyText("/source_dd2152b31d111b51009820d0",`执行时文本capability与Plan binding不一致:fragment-${sfDetailP094}`,{p0:sfDetailP094}))(sfCopyParameter(input.fragment.fragmentNumber)))
     }
     return parseFragmentDraft(
       parseProductionModelJsonObjectV1(
@@ -2921,7 +2922,7 @@ async function runGovernedFragment(input: {
     const requestHashes = source.events.flatMap(event => event.type === 'evidence.artifact.recorded'
       && event.payload.stepId === stepId && event.payload.attempt === sourceStep.attempt
       && event.payload.artifactKind === 'rendered-request' ? [event.payload.contentHash] : [])
-    if (requestHashes.length !== 1) fail(`P9历史成功分片缺少唯一请求:${stepId}`)
+    if (requestHashes.length !== 1) fail(((sfDetailP095)=>new SfProjectCopyText("/source_d1774cf6ffbeca3c784496ed",`P9历史成功分片缺少唯一请求:${sfDetailP095}`,{p0:sfDetailP095}))(sfCopyParameter(stepId)))
     const oldRequest = await readAgentRunArtifactExactV1({
       projectId: input.execution.scope.projectId, artifactKind: 'rendered-request', contentHash: requestHashes[0]!,
     })
@@ -3008,7 +3009,7 @@ async function runGovernedFragment(input: {
     const currentStep = snapshot.projection.steps[stepId]
     if (currentStep?.status !== 'running' || currentStep.attempt !== attempt) {
       input.onPaidUsage(usage)
-      fail(`P9分片响应到达时执行权已过期:${stepId}`)
+      fail(((sfDetailP096)=>new SfProjectCopyText("/source_41e595706b6e1e1415ba8669",`P9分片响应到达时执行权已过期:${sfDetailP096}`,{p0:sfDetailP096}))(sfCopyParameter(stepId)))
     }
     const candidateHash = await hashProductProductionValueV2(response.output)
     snapshot = await appendFragmentEvent(input.execution, snapshot, 'model.responded', {
@@ -3030,7 +3031,7 @@ async function runGovernedFragment(input: {
     // over-report must stop later calls, but must never erase the paid result.
     input.onPaidUsage(usage)
     if (response.bindingReceipt.capabilityHash !== input.bindingHash) {
-      fail(`执行时文本capability与Plan binding不一致:${stepId}`)
+      fail(((sfDetailP097)=>new SfProjectCopyText("/source_b0ff65510dc8e442b5ba00f0",`执行时文本capability与Plan binding不一致:${sfDetailP097}`,{p0:sfDetailP097}))(sfCopyParameter(stepId)))
     }
     let draft: SceneScriptsDraftV1
     try {
@@ -3086,13 +3087,13 @@ export function createTextOpenWorldSceneScriptsExecutorV1(options: {
     await assertTextOpenWorldBuildNewWorkV1({ scope: execution.scope, productionId: execution.productionId,
       buildId: execution.buildId, operation: '执行新的文字开放世界制作任务' })
     if (execution.signal.aborted) throw new DOMException('Aborted', 'AbortError')
-    if (execution.task.taskKey !== 'p9.scene-scripts' || execution.task.skillId !== SKILL_ID || execution.task.executionMode !== 'model') fail('执行器收到错误任务')
+    if (execution.task.taskKey !== 'p9.scene-scripts' || execution.task.skillId !== SKILL_ID || execution.task.executionMode !== 'model') fail(new SfProjectCopyText("/source_afe0d2c72bc5929cb5356241",'执行器收到错误任务'))
     const expectedOutputs = ['text-open-world.scene-scripts', 'text-open-world.choice-contracts', 'text-open-world.action-bindings']
-    if (canonicalProductProductionJsonV2(execution.task.outputArtifactKeys) !== canonicalProductProductionJsonV2(expectedOutputs)) fail('P9输出Artifact集合不精确')
-    if (execution.task.capabilityRequirementKeys.length !== 1) fail('P9需要唯一文本capability binding')
+    if (canonicalProductProductionJsonV2(execution.task.outputArtifactKeys) !== canonicalProductProductionJsonV2(expectedOutputs)) fail(new SfProjectCopyText("/source_0c7bc9aa82254f2d87582d0b",'P9输出Artifact集合不精确'))
+    if (execution.task.capabilityRequirementKeys.length !== 1) fail(new SfProjectCopyText("/source_81a1b3ef015e2923dc5ef492",'P9需要唯一文本capability binding'))
     const requirementKey = execution.task.capabilityRequirementKeys[0]!
     const binding = execution.capabilityBindings.find(item => item.requirementKey === requirementKey)
-    if (!binding) fail('P9缺少文本capability binding')
+    if (!binding) fail(new SfProjectCopyText("/source_6112bebd6c7e1cf582692ccb",'P9缺少文本capability binding'))
     const context = await parseContext(execution.contextText)
     const started = performance.now()
     let draft: SceneScriptsDraftV1
@@ -3118,14 +3119,14 @@ export function createTextOpenWorldSceneScriptsExecutorV1(options: {
         system: `${prompt.system}\n${prompt.user}`, contextText: modelContextText,
         maximumOutputTokens: Math.max(1, Math.min(32_000, execution.task.budgetReservation.outputTokens)), signal: execution.signal,
       })
-      if (model.bindingReceipt.capabilityHash !== binding.bindingHash) fail('执行时文本capability与Plan binding不一致')
+      if (model.bindingReceipt.capabilityHash !== binding.bindingHash) fail(new SfProjectCopyText("/source_246980318a20a218c0b88ab1",'执行时文本capability与Plan binding不一致'))
       draft = parseDraft(parseProductionModelJsonObjectV1(model.output, 'text-open-world-scene-scripts'), context)
       modelCalls = 1
       inputTokens = model.usage?.inputTokens ?? estimateTokens(prompt.system + prompt.user + modelContextText)
       outputTokens = model.usage?.outputTokens ?? estimateTokens(model.output)
     } else {
       if (context.sceneDemands.length > TEXT_OPEN_WORLD_MAX_GOVERNED_SCENES_V1) {
-        fail(`P9 governed-v3场景数超过硬上限:${context.sceneDemands.length}/${TEXT_OPEN_WORLD_MAX_GOVERNED_SCENES_V1}`)
+        fail(((sfDetailP098,sfDetailP19)=>new SfProjectCopyText("/source_b30e14a1a8da15ec6a0329a7",`P9 governed-v3场景数超过硬上限:${sfDetailP098}/${sfDetailP19}`,{p0:sfDetailP098,p1:sfDetailP19}))(sfCopyParameter(context.sceneDemands.length),sfCopyParameter(TEXT_OPEN_WORLD_MAX_GOVERNED_SCENES_V1)))
       }
       const slices: TextOpenWorldSceneScriptsModelContextSliceV1[] = [
         ...context.sceneDemands.map((_, sceneIndex) => ({ kind: 'scene' as const, sceneIndex })),
@@ -3187,13 +3188,13 @@ export function createTextOpenWorldSceneScriptsExecutorV1(options: {
           || (activeReservation.maximumCostUsd !== null
             && next.costUsd !== null
             && next.costUsd > activeReservation.maximumCostUsd)) {
-          fail(`P9 governed-v3实际模型用量超过本次attempt剩余预留:${next.modelCalls}/${next.inputTokens}/${next.outputTokens}`)
+          fail(((sfDetailP099,sfDetailP110,sfDetailP22)=>new SfProjectCopyText("/source_d0efcf04fb139e7a45f446fa",`P9 governed-v3实际模型用量超过本次attempt剩余预留:${sfDetailP099}/${sfDetailP110}/${sfDetailP22}`,{p0:sfDetailP099,p1:sfDetailP110,p2:sfDetailP22}))(sfCopyParameter(next.modelCalls),sfCopyParameter(next.inputTokens),sfCopyParameter(next.outputTokens)))
         }
       }
       try {
         for (const fragment of fragments) {
           if (execution.signal.aborted) throw new DOMException('Aborted', 'AbortError')
-          if (paidUsage.modelCalls >= activeReservation.modelCalls) fail('P9没有剩余模型调用授权，未继续请求')
+          if (paidUsage.modelCalls >= activeReservation.modelCalls) fail(new SfProjectCopyText("/source_cf98ad0fd183fa40c3737f78",'P9没有剩余模型调用授权，未继续请求'))
           parsed.push(await runGovernedFragment({
             execution,
             fragment,

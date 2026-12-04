@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { parseAdventureContent } from '../adventure/runtime'
 import { parseAiTownRuntimeContentV1 } from '../ai-town/runtime'
@@ -31,8 +32,8 @@ export interface ProductModuleCompilerInputV1 {
     'storySources' | 'characters' | 'relationships' | 'locations' | 'artifacts' | 'loreEntries' | 'storyArcs' | 'chatSourceProjection'>
 }
 
-function fail(message: string): never {
-  throw ((sfErrorP0) => new SfProjectCopyError("/source_844c1fae07b70d0d3cadbe46", `[product-module-compiler] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
+function fail(message: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_844c1fae07b70d0d3cadbe46", `[product-module-compiler] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message))
 }
 
 function pad(index: number): string {
@@ -41,13 +42,13 @@ function pad(index: number): string {
 
 function sources(input: ProductModuleCompilerInputV1) {
   const result = input.narrative.nodes.filter(node => node.kind !== 'ending')
-  if (!result.length) fail('产品玩法模块需要至少一个非结局节点')
+  if (!result.length) fail(new SfProjectCopyText("/source_68a6732720d9aee01faa89b7",'产品玩法模块需要至少一个非结局节点'))
   return result
 }
 
 function endings(input: ProductModuleCompilerInputV1) {
   const result = input.narrative.nodes.filter(node => node.kind === 'ending')
-  if (!result.length) fail('叙事图没有可达结局')
+  if (!result.length) fail(new SfProjectCopyText("/source_6b1ad9dd0ae78a4fa7475f9e",'叙事图没有可达结局'))
   return result
 }
 
@@ -118,11 +119,11 @@ function selectedStorySources(input: ProductModuleCompilerInputV1) {
 
 export function compileAiTownModuleV1(input: ProductModuleCompilerInputV1): AiTownRuntimeContentV1 {
   if (input.brief.intent.productType !== 'ai-town' || !input.brief.aiTown) {
-    fail('AI 小镇 compiler 需要 AiTownProductionBriefV1')
+    fail(new SfProjectCopyText("/source_d7a7f75ae3ff4cd0d1a6ae7e",'AI 小镇 compiler 需要 AiTownProductionBriefV1'))
   }
   const brief = input.brief.aiTown
   const sourceCharacters = selectedCharacters(input).slice(0, 8)
-  if (sourceCharacters.length < 4) fail('AI 小镇需要 4..8 名冻结来源居民')
+  if (sourceCharacters.length < 4) fail(new SfProjectCopyText("/source_cf693425251087ce63074c30",'AI 小镇需要 4..8 名冻结来源居民'))
   const selectedWorldLocations = selectedLocations(input).slice(0, brief.town.majorLocationTarget)
   const fallbackLocations = [
     { name: '归来广场', description: '居民交换消息、共同吃饭和举行小型活动的公共空间。' },
@@ -327,7 +328,7 @@ export function compileInteractionModulesV1(input: ProductModuleCompilerInputV1)
     }
   })
   if (chat?.version === 3) {
-    if (!input.chatNarrative || !projected) fail('主动叙事需要作者选定的初始情境，不能回退为旧版回复包')
+    if (!input.chatNarrative || !projected) fail(new SfProjectCopyText("/source_5096a50641a03818949da442",'主动叙事需要作者选定的初始情境，不能回退为旧版回复包'))
     const content = parseFrozenChatNarrativeV1(input.chatNarrative, {source: projected.content,
       participantKeys, characterKeys: profiles.map(p => p.characterKey), sceneKeys: [input.chatNarrative.initialSituation.sceneKey]})
     const expectedPersona = createChatPersonaV1(chat, projected.content)
@@ -335,13 +336,13 @@ export function compileInteractionModulesV1(input: ProductModuleCompilerInputV1)
       || canonicalStringify(content.permissions) !== canonicalStringify(chat.narrative.permissions)
       || content.initialSituation.seed.text !== chat.openingSituation
       || chat.narrative.location && content.initialSituation.location !== chat.narrative.location
-      || chat.narrative.timeLabel && content.initialSituation.timeLabel !== chat.narrative.timeLabel) fail('选定情境改变了作者的身份、种子、时地或运行权限')
+      || chat.narrative.timeLabel && content.initialSituation.timeLabel !== chat.narrative.timeLabel) fail(new SfProjectCopyText("/source_dc068b397d5044610528463a",'选定情境改变了作者的身份、种子、时地或运行权限'))
     const situation = content.initialSituation
     const cardCredits: ChatCharacterCardCreditsV1['characters'] = (chat.privateCharacters ?? []).flatMap(character => {
       if (!character.cardOrigin) return []
       const profile = profiles.find(profile => profile.characterKey === character.characterKey)
       const source = projected.content.privateCharacterSources?.find(source => source.resourceKey === character.characterKey)
-      if (!profile || !source) fail('外部角色卡缺少已确认的人物来源')
+      if (!profile || !source) fail(new SfProjectCopyText("/source_7484ca9fc42f0db3e9d9a382",'外部角色卡缺少已确认的人物来源'))
       return [{participantKey: profile.participantKey, characterKey: character.characterKey, sourceHash: source.sourceHash,
         cardContentHash: character.cardOrigin.contentHash, creator: character.cardOrigin.creator, characterVersion: character.cardOrigin.characterVersion}]
     })
@@ -411,19 +412,19 @@ function compileReviewedChatSource(input: Pick<ProductModuleCompilerInputV1, 'br
   const chat = input.brief.characterChat
   const draft = input.sourceCatalog?.chatSourceProjection
   if (input.brief.intent.productType !== 'character-interaction' || !chat || chat.version === 1 || !chat.sourceReview || !draft) {
-    fail('角色聊天需要作者确认的完整资料投影')
+    fail(new SfProjectCopyText("/source_025235bda9936ee61723a898",'角色聊天需要作者确认的完整资料投影'))
   }
   const keys = interactionCharacterKeys(input)
   assertPreparedChatPrivateCharactersV1(draft, chat.version === 3 ? chat.privateCharacters : undefined)
   if (JSON.stringify([...keys].sort()) !== JSON.stringify(draft.characters.map(c => c.resourceKey).sort())
     || keys.length !== participantKeys.length || input.brief.source.worldContentHash !== draft.worldReleaseHash
-    || input.brief.source.selection.worldReferenceHash !== draft.worldReferenceHash) fail('角色投影与冻结选择不一致')
+    || input.brief.source.selection.worldReferenceHash !== draft.worldReferenceHash) fail(new SfProjectCopyText("/source_e86de0068b93c15918b871fd",'角色投影与冻结选择不一致'))
   const backgroundKeys = [...(chat.backgroundResourceKeys ?? [])].sort()
   const playerKey = chat.version === 3 ? chat.narrative.playerCharacterKey : undefined
   if (playerKey !== draft.playerCharacter?.resourceKey
-    || JSON.stringify(playerKey ? [playerKey] : []) !== JSON.stringify(input.brief.source.selection.roleBindings.chatPlayer ?? [])) fail('玩家人物投影与冻结选择不一致')
+    || JSON.stringify(playerKey ? [playerKey] : []) !== JSON.stringify(input.brief.source.selection.roleBindings.chatPlayer ?? [])) fail(new SfProjectCopyText("/source_dc12f4ae01e3120a19e86564",'玩家人物投影与冻结选择不一致'))
   if (JSON.stringify(backgroundKeys) !== JSON.stringify((draft.background ?? []).map(resource => resource.resourceKey))
-    || JSON.stringify(backgroundKeys) !== JSON.stringify([...(input.brief.source.selection.roleBindings.chatBackground ?? [])].sort())) fail('背景资料投影与冻结选择不一致')
+    || JSON.stringify(backgroundKeys) !== JSON.stringify([...(input.brief.source.selection.roleBindings.chatBackground ?? [])].sort())) fail(new SfProjectCopyText("/source_8c4ce57bb03d0186496e4e71",'背景资料投影与冻结选择不一致'))
   const viewers = ['player', ...keys]
   const views = viewers.map(viewerKey => readPreparedChatSourceProjectionViewV1({draft, review: chat.sourceReview!, viewerKey}))
   const roleProfiles = input.brief.characterChatProfiles ? validateChatRoleProfilesForSourceV1(input.brief.characterChatProfiles, draft, chat.sourceReview) : undefined
@@ -435,8 +436,8 @@ function compileReviewedChatSource(input: Pick<ProductModuleCompilerInputV1, 'br
   }
   const purposes = new Map(chat.sourceReview.classifications.map(item => [item.fragmentKey, item.purpose]))
   const discoveries = new Map(chat.sourceReview.classifications.filter(item => item.discovery).map(item => [item.fragmentKey, item.discovery!]))
-  if (discoveries.size && (chat.version !== 3 || !chat.narrative.permissions.maxDiscoveriesPerSituation)) fail('世界隐情没有作品级发现授权')
-  if (sourceUnits?.bundles.some(bundle => bundle.permissions.some(row => row.discovery)) && (chat.version !== 3 || !chat.narrative.permissions.maxDiscoveriesPerSituation)) fail('逐项事实发现没有作品级授权')
+  if (discoveries.size && (chat.version !== 3 || !chat.narrative.permissions.maxDiscoveriesPerSituation)) fail(new SfProjectCopyText("/source_63ec6cd1b25e4cdfa8cf1bdc",'世界隐情没有作品级发现授权'))
+  if (sourceUnits?.bundles.some(bundle => bundle.permissions.some(row => row.discovery)) && (chat.version !== 3 || !chat.narrative.permissions.maxDiscoveriesPerSituation)) fail(new SfProjectCopyText("/source_6a3b53cea09d24880b29ced1",'逐项事实发现没有作品级授权'))
   const fragments = chatProjectionResourcesV1(draft).flatMap(resource => resource.fragments)
   const sourceKeys = new Map(fragments.map((fragment, index) => [fragment.fragmentKey, `chat-source.${draft.projectionHash}.${index}`]))
   const privateSources = draft.characters.filter(c => c.origin === 'product-private').map(({resourceKey, sourceHash}) => ({resourceKey, sourceHash}))
@@ -502,7 +503,7 @@ export function compileAdventureModuleV1(input: ProductModuleCompilerInputV1): A
     const sourceIndex = index.sourceByNode.get(choice.sourceNodeKey)
     const sourceLocation = index.locationByNode.get(choice.sourceNodeKey)
     const targetLocation = index.locationByNode.get(choice.targetNodeKey)
-    if (sourceIndex == null || !sourceLocation || !targetLocation) fail(`Choice 地点映射失败:${choice.choiceKey}`)
+    if (sourceIndex == null || !sourceLocation || !targetLocation) fail(((sfDetailP0)=>new SfProjectCopyText("/source_41fe2d0aa8464b4ee94a1e9a",`Choice 地点映射失败:${sfDetailP0}`,{p0:sfDetailP0}))(sfCopyParameter(choice.choiceKey)))
     return {
       key: `action.choice.${choice.choiceKey}`, kind: 'move', label: choice.text,
       description: choice.description || `执行叙事选择 ${choice.choiceKey}`,

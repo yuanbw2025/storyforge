@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   TextOpenWorldEffectStateV1,
@@ -13,9 +14,9 @@ const STABLE_KEY = /^[a-z][a-z0-9._:-]{0,199}$/
 const QUEST_DEFINITION_KEY = /^[a-z][a-z0-9._:-]{0,79}$/
 const INSTANCE_SOURCE_KEY = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$/
 
-function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_24ad9ea19f3184b114bb10cc", `[text-open-world-quest] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
-function stableKey(value: string, label: string, pattern = STABLE_KEY): string {
-  if (!pattern.test(value)) fail(`${label}无效`)
+function fail(message: string | SfProjectCopyFragment): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_24ad9ea19f3184b114bb10cc", `[text-open-world-quest] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message)) }
+function stableKey(value: string, label: string | SfProjectCopyFragment, pattern = STABLE_KEY): string {
+  if (!pattern.test(value)) fail(((sfDetailP0)=>new SfProjectCopyText("/source_a02a101b9f8d52b5699a36a8",`${sfDetailP0}无效`,{p0:sfDetailP0}))(sfCopyParameter(label)))
   return value
 }
 
@@ -30,7 +31,7 @@ export function createTextOpenWorldQuestInstanceKeyV1(input: {
 }): string {
   const definitionKey = stableKey(input.definitionKey, 'definitionKey', QUEST_DEFINITION_KEY)
   const sourceInstanceKey = stableKey(input.sourceInstanceKey, 'sourceInstanceKey', INSTANCE_SOURCE_KEY)
-  if (input.sourceKind !== 'release' && input.sourceKind !== 'director') fail('sourceKind无效')
+  if (input.sourceKind !== 'release' && input.sourceKind !== 'director') fail(new SfProjectCopyText("/source_375286e9ccde5d2305cb03b7",'sourceKind无效'))
   return stableKey(`quest-instance.${definitionKey.length}.${definitionKey}.${input.sourceKind}.${sourceInstanceKey.length}.${sourceInstanceKey}`, 'instanceKey')
 }
 
@@ -81,9 +82,9 @@ export function createTextOpenWorldDirectorQuestInstanceV1(
   const modules = parseTextOpenWorldModulesV1(runtimePackage)
   const definitionKey = stableKey(input.definitionKey, 'definitionKey', QUEST_DEFINITION_KEY)
   const definition = modules.quests.quests.find(candidate => candidate.key === definitionKey)
-    ?? fail(`任务定义不存在:${definitionKey}`)
-  if (definition.type !== 'template' || definition.instantiationPolicy !== 'director') fail(`Director只能实例化模板任务:${definitionKey}`)
-  if (!Number.isSafeInteger(input.worldMinute) || input.worldMinute < 0) fail('worldMinute无效')
+    ?? fail(((sfDetailP02)=>new SfProjectCopyText("/source_018a2079e23209c3c0610535",`任务定义不存在:${sfDetailP02}`,{p0:sfDetailP02}))(sfCopyParameter(definitionKey)))
+  if (definition.type !== 'template' || definition.instantiationPolicy !== 'director') fail(((sfDetailP03)=>new SfProjectCopyText("/source_7fa2bfdce914b9bbcd0da57c",`Director只能实例化模板任务:${sfDetailP03}`,{p0:sfDetailP03}))(sfCopyParameter(definitionKey)))
+  if (!Number.isSafeInteger(input.worldMinute) || input.worldMinute < 0) fail(new SfProjectCopyText("/source_1e16c7116b3200ba6a19c1f1",'worldMinute无效'))
   const sourceInstanceKey = stableKey(input.sourceInstanceKey, 'sourceInstanceKey', INSTANCE_SOURCE_KEY)
   const instanceKey = createTextOpenWorldQuestInstanceKeyV1({ definitionKey, sourceKind: 'director', sourceInstanceKey })
   return {
@@ -153,7 +154,7 @@ export function projectTextOpenWorldQuestInstancesV1(
   return Object.values(quests.instancesByKey).map(instance => ({
     instance,
     definition: modules.quests.quests.find(candidate => candidate.key === instance.definitionKey)
-      ?? fail(`任务实例引用的定义不存在:${instance.definitionKey}`),
+      ?? fail(((sfDetailP04)=>new SfProjectCopyText("/source_e09d2095d522d552d78be5b5",`任务实例引用的定义不存在:${sfDetailP04}`,{p0:sfDetailP04}))(sfCopyParameter(instance.definitionKey))),
   })).sort((left, right) => left.instance.createdAtWorldMinute - right.instance.createdAtWorldMinute
     || left.instance.instanceKey.localeCompare(right.instance.instanceKey))
 }

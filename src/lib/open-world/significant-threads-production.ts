@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { captureTextOpenWorldTaskExecutionInputV1, assertTextOpenWorldBuildNewWorkV1 } from './source-admission'
 import type { ChatResult } from '../ai/client'
@@ -121,93 +122,93 @@ interface SignificantThreadsDraftV1 {
   }>
 }
 
-function fail(message: string): never {
-  throw ((sfErrorP0) => new SfProjectCopyError("/source_04d5ad1aab2366603b7c0a05", `[text-open-world-significant-threads] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
+function fail(message: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_04d5ad1aab2366603b7c0a05", `[text-open-world-significant-threads] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message))
 }
 
-function record(value: unknown, label: string): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(`${label}必须是对象`)
+function record(value: unknown, label: string | SfProjectCopyFragment): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(((sfDetailP0)=>new SfProjectCopyText("/source_b640652947398f01155599e8",`${sfDetailP0}必须是对象`,{p0:sfDetailP0}))(sfCopyParameter(label)))
   return value as Record<string, unknown>
 }
 
-function exactKeys(value: Record<string, unknown>, keys: readonly string[], label: string): void {
+function exactKeys(value: Record<string, unknown>, keys: readonly string[], label: string | SfProjectCopyFragment): void {
   const actual = Object.keys(value).sort()
   const expected = [...keys].sort()
   if (actual.length !== expected.length || expected.some((key, index) => key !== actual[index])) {
-    fail(`${label}字段不精确:${actual.join(',')}`)
+    fail(((sfDetailP02,sfDetailP1)=>new SfProjectCopyText("/source_6fd80426339873303a06df72",`${sfDetailP02}字段不精确:${sfDetailP1}`,{p0:sfDetailP02,p1:sfDetailP1}))(sfCopyParameter(label),sfCopyParameter(actual.join(','))))
   }
 }
 
-function text(value: unknown, label: string, maximum = 2_000): string {
-  if (typeof value !== 'string') fail(`${label}必须是字符串`)
+function text(value: unknown, label: string | SfProjectCopyFragment, maximum = 2_000): string {
+  if (typeof value !== 'string') fail(((sfDetailP03)=>new SfProjectCopyText("/source_b4ca52f044d53279bba2a7f2",`${sfDetailP03}必须是字符串`,{p0:sfDetailP03}))(sfCopyParameter(label)))
   const normalized = value.trim().normalize('NFC')
-  if (!normalized || normalized.length > maximum) fail(`${label}为空或过长`)
+  if (!normalized || normalized.length > maximum) fail(((sfDetailP04)=>new SfProjectCopyText("/source_403a0f05f6331beee3ce5a19",`${sfDetailP04}为空或过长`,{p0:sfDetailP04}))(sfCopyParameter(label)))
   return normalized
 }
 
-function integer(value: unknown, label: string, minimum: number, maximum: number): number {
+function integer(value: unknown, label: string | SfProjectCopyFragment, minimum: number, maximum: number): number {
   if (!Number.isSafeInteger(value) || Number(value) < minimum || Number(value) > maximum) {
-    fail(`${label}必须是${minimum}到${maximum}之间的整数`)
+    fail(((sfDetailP05,sfDetailP12,sfDetailP2)=>new SfProjectCopyText("/source_517e7535b4cf8b9f18b8d611",`${sfDetailP05}必须是${sfDetailP12}到${sfDetailP2}之间的整数`,{p0:sfDetailP05,p1:sfDetailP12,p2:sfDetailP2}))(sfCopyParameter(label),sfCopyParameter(minimum),sfCopyParameter(maximum)))
   }
   return Number(value)
 }
 
-function timestamp(value: unknown, label: string): number {
+function timestamp(value: unknown, label: string | SfProjectCopyFragment): number {
   return integer(value, label, 0, Number.MAX_SAFE_INTEGER)
 }
 
-function enumValue<T extends string>(value: unknown, allowed: readonly T[], label: string): T {
-  if (typeof value !== 'string' || !allowed.includes(value as T)) fail(`${label}不在允许闭集`)
+function enumValue<T extends string>(value: unknown, allowed: readonly T[], label: string | SfProjectCopyFragment): T {
+  if (typeof value !== 'string' || !allowed.includes(value as T)) fail(((sfDetailP06)=>new SfProjectCopyText("/source_dccb469b768192b0eb854f95",`${sfDetailP06}不在允许闭集`,{p0:sfDetailP06}))(sfCopyParameter(label)))
   return value as T
 }
 
-function stringArray(value: unknown, label: string, maximum: number, allowEmpty = false): string[] {
+function stringArray(value: unknown, label: string | SfProjectCopyFragment, maximum: number, allowEmpty = false): string[] {
   if (!Array.isArray(value) || value.length > maximum || (!allowEmpty && value.length === 0)) {
-    fail(`${label}必须是有界数组`)
+    fail(((sfDetailP07)=>new SfProjectCopyText("/source_a7b64c3ef768d5465e87b3da",`${sfDetailP07}必须是有界数组`,{p0:sfDetailP07}))(sfCopyParameter(label)))
   }
-  const result = value.map((item, index) => text(item, `${label}[${index}]`, 500))
-  if (new Set(result).size !== result.length) fail(`${label}不得重复`)
+  const result = value.map((item, index) => text(item, sfCopyPath(["","[","]"],[sfCopyParameter(label),sfCopyParameter(index)]), 500))
+  if (new Set(result).size !== result.length) fail(((sfDetailP08)=>new SfProjectCopyText("/source_65438554f1976c7cb6451bdc",`${sfDetailP08}不得重复`,{p0:sfDetailP08}))(sfCopyParameter(label)))
   return result
 }
 
-function integerArray(value: unknown, label: string, minimum: number, maximum: number, limit: number): number[] {
-  if (!Array.isArray(value) || value.length === 0 || value.length > limit) fail(`${label}必须是非空有界数组`)
-  const result = value.map((item, index) => integer(item, `${label}[${index}]`, minimum, maximum))
-  if (new Set(result).size !== result.length) fail(`${label}不得重复`)
+function integerArray(value: unknown, label: string | SfProjectCopyFragment, minimum: number, maximum: number, limit: number): number[] {
+  if (!Array.isArray(value) || value.length === 0 || value.length > limit) fail(((sfDetailP09)=>new SfProjectCopyText("/source_dcaccb33b2af5207b7aaab61",`${sfDetailP09}必须是非空有界数组`,{p0:sfDetailP09}))(sfCopyParameter(label)))
+  const result = value.map((item, index) => integer(item, sfCopyPath(["","[","]"],[sfCopyParameter(label),sfCopyParameter(index)]), minimum, maximum))
+  if (new Set(result).size !== result.length) fail(((sfDetailP010)=>new SfProjectCopyText("/source_65438554f1976c7cb6451bdc",`${sfDetailP010}不得重复`,{p0:sfDetailP010}))(sfCopyParameter(label)))
   return result
 }
 
 function parseArtifact<T>(row: ProductBuildArtifactRecordV1, key: string): T {
-  if (row.artifactKey !== key || row.kind !== key) fail(`Artifact身份错误:${key}`)
+  if (row.artifactKey !== key || row.kind !== key) fail(((sfDetailP011)=>new SfProjectCopyText("/source_5e8ef2e4a10523dc4e014d32",`Artifact身份错误:${sfDetailP011}`,{p0:sfDetailP011}))(sfCopyParameter(key)))
   try { return JSON.parse(row.payloadJson) as T }
-  catch { return fail(`Artifact JSON损坏:${key}`) }
+  catch { return fail(((sfDetailP012)=>new SfProjectCopyText("/source_e00cbb72251a1e215b2ff871",`Artifact JSON损坏:${sfDetailP012}`,{p0:sfDetailP012}))(sfCopyParameter(key))) }
 }
 
 function uniqueAcceptedArtifact(rows: ProductBuildArtifactRecordV1[], key: string): ProductBuildArtifactRecordV1 {
   const matched = rows.filter(row => row.artifactKey === key
     && (row.status === 'accepted' || row.status === 'carried-forward'))
-  if (matched.length !== 1) fail(`需要唯一已验收Artifact:${key}`)
+  if (matched.length !== 1) fail(((sfDetailP013)=>new SfProjectCopyText("/source_be48d5009907a9769ab3c7c9",`需要唯一已验收Artifact:${sfDetailP013}`,{p0:sfDetailP013}))(sfCopyParameter(key)))
   return matched[0]!
 }
 
-async function assertOwnHash(value: Record<string, unknown>, hashKey: string, label: string): Promise<void> {
+async function assertOwnHash(value: Record<string, unknown>, hashKey: string, label: string | SfProjectCopyFragment): Promise<void> {
   const hash = value[hashKey]
-  if (!isSha256Hash(hash)) fail(`${label} Hash字段无效`)
+  if (!isSha256Hash(hash)) fail(((sfDetailP014)=>new SfProjectCopyText("/source_c933927cb7ea114e38c0c600",`${sfDetailP014} Hash字段无效`,{p0:sfDetailP014}))(sfCopyParameter(label)))
   const body = { ...value }
   delete body[hashKey]
-  if (await hashProductProductionValueV2(body) !== hash) fail(`${label} Hash不匹配`)
+  if (await hashProductProductionValueV2(body) !== hash) fail(((sfDetailP015)=>new SfProjectCopyText("/source_c50946ff4b2b5f961eb74149",`${sfDetailP015} Hash不匹配`,{p0:sfDetailP015}))(sfCopyParameter(label)))
 }
 
 async function validateLedger(ledger: TextOpenWorldSourceLedgerV1): Promise<void> {
   if (ledger.schema !== 'storyforge.text-open-world-source-ledger' || ledger.version !== 1
     || ledger.productType !== 'text-open-world' || ledger.entries.length !== ledger.claimCount
-    || ledger.entries.length === 0 || ledger.entries.length > 5_000) fail('SourceLedger身份或数量无效')
+    || ledger.entries.length === 0 || ledger.entries.length > 5_000) fail(new SfProjectCopyText("/source_3ce07ec3e27900ec7d34060a",'SourceLedger身份或数量无效'))
   await assertOwnHash(ledger as unknown as Record<string, unknown>, 'ledgerHash', 'SourceLedger')
   const keys = new Set<string>()
   for (const entry of ledger.entries) {
-    if (keys.has(entry.claimKey)) fail(`SourceLedger重复claim:${entry.claimKey}`)
+    if (keys.has(entry.claimKey)) fail(((sfDetailP016)=>new SfProjectCopyText("/source_3aa85ea020949ce96e9fec13",`SourceLedger重复claim:${sfDetailP016}`,{p0:sfDetailP016}))(sfCopyParameter(entry.claimKey)))
     keys.add(entry.claimKey)
-    await assertOwnHash(entry as unknown as Record<string, unknown>, 'entryHash', `SourceLedger claim:${entry.claimKey}`)
+    await assertOwnHash(entry as unknown as Record<string, unknown>, 'entryHash', ((sfDetailP017)=>new SfProjectCopyText("/source_f0f4fd271a32e76466e55e37",`SourceLedger claim:${sfDetailP017}`,{p0:sfDetailP017}))(sfCopyParameter(entry.claimKey)))
   }
 }
 
@@ -221,28 +222,28 @@ async function validateUpstream(
     || gameBrief.productType !== 'text-open-world' || gameBrief.productInstanceKey !== context.productInstanceKey
     || gameBrief.scale.significantStorylineCount < 2
     || gameBrief.fixedProductBoundary.importantStorylinePressure !== 'safe-wait-point') {
-    fail('GameBrief身份、重要故事规模或等待策略无效')
+    fail(new SfProjectCopyText("/source_a12928090c8a4f2f740ac1ba",'GameBrief身份、重要故事规模或等待策略无效'))
   }
   await assertOwnHash(gameBrief as unknown as Record<string, unknown>, 'gameBriefHash', 'GameBrief')
   if (storyArc.schema !== 'storyforge.text-open-world-story-arc' || storyArc.version !== 1
     || storyArc.productInstanceKey !== context.productInstanceKey
-    || storyArc.gameBriefHash !== gameBrief.gameBriefHash) fail('StoryArc身份或上游无效')
+    || storyArc.gameBriefHash !== gameBrief.gameBriefHash) fail(new SfProjectCopyText("/source_677747a642f3d1c4188514e9",'StoryArc身份或上游无效'))
   await assertOwnHash(storyArc as unknown as Record<string, unknown>, 'storyArcHash', 'StoryArc')
   if (endingContracts.schema !== 'storyforge.text-open-world-ending-contracts' || endingContracts.version !== 1
     || endingContracts.productInstanceKey !== context.productInstanceKey
     || endingContracts.storyArcHash !== storyArc.storyArcHash
-    || endingContracts.endings.some(ending => ending.coreGoalStatus !== 'achieved')) fail('EndingContracts身份或主线目标约束无效')
+    || endingContracts.endings.some(ending => ending.coreGoalStatus !== 'achieved')) fail(new SfProjectCopyText("/source_2be885d8f00d2774caab1417",'EndingContracts身份或主线目标约束无效'))
   await assertOwnHash(endingContracts as unknown as Record<string, unknown>, 'endingContractsHash', 'EndingContracts')
   if (narrativePromises.schema !== 'storyforge.text-open-world-narrative-promises' || narrativePromises.version !== 1
     || narrativePromises.productInstanceKey !== context.productInstanceKey
     || narrativePromises.storyArcHash !== storyArc.storyArcHash
-    || narrativePromises.endingContractsHash !== endingContracts.endingContractsHash) fail('NarrativePromises身份或上游无效')
+    || narrativePromises.endingContractsHash !== endingContracts.endingContractsHash) fail(new SfProjectCopyText("/source_5757873ffb6cf715bb08ec20",'NarrativePromises身份或上游无效'))
   await assertOwnHash(narrativePromises as unknown as Record<string, unknown>, 'narrativePromisesHash', 'NarrativePromises')
   if (regionSkeleton.schema !== 'storyforge.text-open-world-region-skeleton' || regionSkeleton.version !== 1
     || regionSkeleton.productInstanceKey !== context.productInstanceKey
     || regionSkeleton.storyArcHash !== storyArc.storyArcHash
     || regionSkeleton.governance.earlyArrival !== 'all-locations-safe'
-    || regionSkeleton.governance.arrivalStoryTrigger !== 'never-critical-location-only') fail('RegionSkeleton身份或提前到达治理无效')
+    || regionSkeleton.governance.arrivalStoryTrigger !== 'never-critical-location-only') fail(new SfProjectCopyText("/source_7330a8756ddf5be2efabcdb6",'RegionSkeleton身份或提前到达治理无效'))
   await assertOwnHash(regionSkeleton as unknown as Record<string, unknown>, 'regionSkeletonHash', 'RegionSkeleton')
   if (mainlineThread.schema !== 'storyforge.text-open-world-mainline-thread' || mainlineThread.version !== 1
     || mainlineThread.productInstanceKey !== context.productInstanceKey
@@ -252,23 +253,23 @@ async function validateUpstream(
     || mainlineThread.regionSkeletonHash !== regionSkeleton.regionSkeletonHash
     || mainlineThread.governance.order !== 'strict-sequential'
     || mainlineThread.governance.pressure !== 'wait-for-player'
-    || mainlineThread.governance.ordinaryStateCannotBlock !== true) fail('MainlineThread身份、上游或主线保护无效')
+    || mainlineThread.governance.ordinaryStateCannotBlock !== true) fail(new SfProjectCopyText("/source_1adb8805f4d1b237b12aceea",'MainlineThread身份、上游或主线保护无效'))
   await assertOwnHash(mainlineThread as unknown as Record<string, unknown>, 'mainlineThreadHash', 'MainlineThread')
   const selectedClaimKeys = new Set(context.sourceLedger.selectedClaims.map(claim => claim.claimKey))
   if (selectedClaimKeys.size !== context.sourceLedger.selectedClaims.length
     || context.sourceLedger.totalClaimCount !== context.sourceLedger.selectedClaims.length + context.sourceLedger.omittedClaimCount
     || !isSha256Hash(context.sourceLedger.ledgerHash) || !isSha256Hash(context.sourceLedger.omittedClaimsHash)) {
-    fail('Context SourceLedger选择摘要无效')
+    fail(new SfProjectCopyText("/source_8d7c65ab869a50e532c235ff",'Context SourceLedger选择摘要无效'))
   }
   for (const claim of context.sourceLedger.selectedClaims) {
-    await assertOwnHash(claim as unknown as Record<string, unknown>, 'entryHash', `Context claim:${claim.claimKey}`)
+    await assertOwnHash(claim as unknown as Record<string, unknown>, 'entryHash', ((sfDetailP018)=>new SfProjectCopyText("/source_5cbe4cc30565e2809a73fadb",`Context claim:${sfDetailP018}`,{p0:sfDetailP018}))(sfCopyParameter(claim.claimKey)))
   }
   const requiredClaims = new Set([
     ...storyArc.sourceClaimKeys,
     ...storyArc.macroBeats.flatMap(beat => beat.sourceClaimKeys),
     ...regionSkeleton.coverage.usedSourceClaimKeys,
   ])
-  if ([...requiredClaims].some(key => !selectedClaimKeys.has(key))) fail('重要故事Context缺少故事或地区必需claim')
+  if ([...requiredClaims].some(key => !selectedClaimKeys.has(key))) fail(new SfProjectCopyText("/source_39ce3b7be0f98890c669406f",'重要故事Context缺少故事或地区必需claim'))
 }
 
 function claimPriority(entry: TextOpenWorldSourceLedgerEntryV1, required: ReadonlySet<string>): number {
@@ -305,11 +306,11 @@ async function loadSignificantThreadsInput(input: {
   ])
   if (!production || production.productType !== 'text-open-world'
     || !await assertRecordInScope(input.scope, 'productProductions', production, { owner: 'work' })) {
-    fail('Production不存在、跨Work或不是文字开放世界')
+    fail(new SfProjectCopyText("/source_ea955ea0db95736e66540224",'Production不存在、跨Work或不是文字开放世界'))
   }
   if (!build || build.productionId !== production.id
     || !await assertRecordInScope(input.scope, 'productBuilds', build, { owner: 'work' })) {
-    fail('Build不属于当前Production/Work')
+    fail(new SfProjectCopyText("/source_403d7d07be76a6a31efc5de6",'Build不属于当前Production/Work'))
   }
   const keys = [
     'text-open-world.game-brief', 'text-open-world.source-ledger', 'text-open-world.story-arc',
@@ -336,7 +337,7 @@ async function loadSignificantThreadsInput(input: {
   } as const
   for (const key of keys) {
     if (await hashProductProductionValueV2(payloads[payloadNameByKey[key]]) !== artifactRows[key].contentHash) {
-      fail(`重要故事上游Artifact行Hash不匹配:${key}`)
+      fail(((sfDetailP019)=>new SfProjectCopyText("/source_e8cf8685e31124b2e90c6053",`重要故事上游Artifact行Hash不匹配:${sfDetailP019}`,{p0:sfDetailP019}))(sfCopyParameter(key)))
     }
   }
   await validateLedger(ledger)
@@ -345,7 +346,7 @@ async function loadSignificantThreadsInput(input: {
     || gameBrief.source.sourceLedgerHash !== ledger.ledgerHash
     || storyArc.sourceLedgerHash !== ledger.ledgerHash
     || regionSkeleton.sourceLedgerHash !== ledger.ledgerHash) {
-    fail('重要故事上游不属于同一Production或冻结来源链')
+    fail(new SfProjectCopyText("/source_b31c6c590abc3f78ece0d160",'重要故事上游不属于同一Production或冻结来源链'))
   }
   const requiredClaimKeys = new Set([
     ...storyArc.sourceClaimKeys,
@@ -358,7 +359,7 @@ async function loadSignificantThreadsInput(input: {
   ))
   const selectedClaims = selectClaims(sortedClaims)
   const selectedKeys = new Set(selectedClaims.map(claim => claim.claimKey))
-  if ([...requiredClaimKeys].some(key => !selectedKeys.has(key))) fail('Context预算无法容纳故事与地区必需claim')
+  if ([...requiredClaimKeys].some(key => !selectedKeys.has(key))) fail(new SfProjectCopyText("/source_152d0b34ec26e07b1870c3dd",'Context预算无法容纳故事与地区必需claim'))
   const omittedClaimKeys = sortedClaims.filter(claim => !selectedKeys.has(claim.claimKey)).map(claim => claim.claimKey).sort()
   const body: Omit<TextOpenWorldSignificantThreadsInputContextV1, 'contextSelectionHash'> = {
     schema: 'storyforge.text-open-world-significant-threads-input',
@@ -390,7 +391,7 @@ export async function readTextOpenWorldSignificantThreadsInputContextV1(
   input: AssembleContextInput,
 ): Promise<string> {
   if (!input.scope || !Number.isSafeInteger(input.productProductionId)
-    || !Number.isSafeInteger(input.productBuildId)) fail('Context读取缺少scope/production/build selector')
+    || !Number.isSafeInteger(input.productBuildId)) fail(new SfProjectCopyText("/source_c0b49ecc6b1fbd8757c9ccf2",'Context读取缺少scope/production/build selector'))
   return canonicalProductProductionJsonV2(await loadSignificantThreadsInput({
     scope: input.scope,
     productionId: input.productProductionId!,
@@ -401,18 +402,18 @@ export async function readTextOpenWorldSignificantThreadsInputContextV1(
 async function parseContext(value: string): Promise<TextOpenWorldSignificantThreadsInputContextV1> {
   let context: TextOpenWorldSignificantThreadsInputContextV1
   try { context = JSON.parse(value) as TextOpenWorldSignificantThreadsInputContextV1 }
-  catch { return fail('Context JSON损坏') }
+  catch { return fail(new SfProjectCopyText("/source_a4a7993371d492fa2bcb3cbe",'Context JSON损坏')) }
   if (context.schema !== 'storyforge.text-open-world-significant-threads-input' || context.version !== 1
     || context.productInstanceKey !== context.gameBrief.productInstanceKey
     || context.sourceLedger.ledgerHash !== context.gameBrief.source.sourceLedgerHash
     || context.storyArc.sourceLedgerHash !== context.sourceLedger.ledgerHash
     || context.mainlineThread.regionSkeletonHash !== context.regionSkeleton.regionSkeletonHash) {
-    fail('Context身份或上游链无效')
+    fail(new SfProjectCopyText("/source_12cd6d15d73e58a408b8754c",'Context身份或上游链无效'))
   }
   const { contextSelectionHash, ...body } = context
   await validateUpstream(body)
   if (!isSha256Hash(contextSelectionHash)
-    || await hashProductProductionValueV2(body) !== contextSelectionHash) fail('Context选择Hash不匹配')
+    || await hashProductProductionValueV2(body) !== contextSelectionHash) fail(new SfProjectCopyText("/source_efc339741d1d8f6fbff06ee7",'Context选择Hash不匹配'))
 
   return context
 }
@@ -424,10 +425,10 @@ function parseDraft(
   const root = record(value, 'draft')
   exactKeys(root, ['schema', 'version', 'threads'], 'draft')
   if (root.schema !== 'storyforge.text-open-world-significant-threads-draft' || root.version !== 1) {
-    fail('draft schema/version无效')
+    fail(new SfProjectCopyText("/source_2e1053776524519cfa76c83f",'draft schema/version无效'))
   }
   if (!Array.isArray(root.threads) || root.threads.length !== context.gameBrief.scale.significantStorylineCount) {
-    fail(`threads数量必须精确为${context.gameBrief.scale.significantStorylineCount}`)
+    fail(((sfDetailP020)=>new SfProjectCopyText("/source_c0f5139695d482d67cc46cfe",`threads数量必须精确为${sfDetailP020}`,{p0:sfDetailP020}))(sfCopyParameter(context.gameBrief.scale.significantStorylineCount)))
   }
   const allowedClaimKeys = new Set(context.sourceLedger.selectedClaims.map(claim => claim.claimKey))
   const locationRegionByNumber = new Map(context.regionSkeleton.locations.map(location => [location.order, location.regionKey]))
@@ -442,11 +443,11 @@ function parseDraft(
     ], `threads[${threadIndex}]`)
     const ownerKind = enumValue(thread.ownerKind, OWNER_KINDS, `threads[${threadIndex}].ownerKind`)
     const sourceClaimKeys = stringArray(thread.sourceClaimKeys, `threads[${threadIndex}].sourceClaimKeys`, 100, true)
-    if (sourceClaimKeys.some(key => !allowedClaimKeys.has(key))) fail(`threads[${threadIndex}]引用未交付claim`)
+    if (sourceClaimKeys.some(key => !allowedClaimKeys.has(key))) fail(((sfDetailP021)=>new SfProjectCopyText("/source_7ca76930d571c87ed7f3890c",`threads[${sfDetailP021}]引用未交付claim`,{p0:sfDetailP021}))(sfCopyParameter(threadIndex)))
     const storyBeatNumbers = integerArray(
       thread.storyBeatNumbers, `threads[${threadIndex}].storyBeatNumbers`, 1, context.storyArc.macroBeats.length, 8,
     )
-    if (!sourceClaimKeys.length && !storyBeatNumbers.length) fail(`threads[${threadIndex}]缺少来源或故事锚点`)
+    if (!sourceClaimKeys.length && !storyBeatNumbers.length) fail(((sfDetailP022)=>new SfProjectCopyText("/source_230f6c6f11a458941b16057a",`threads[${sfDetailP022}]缺少来源或故事锚点`,{p0:sfDetailP022}))(sfCopyParameter(threadIndex)))
     const regionNumbers = integerArray(
       thread.regionNumbers, `threads[${threadIndex}].regionNumbers`, 1, context.regionSkeleton.regions.length, 20,
     )
@@ -455,18 +456,18 @@ function parseDraft(
     )
     const declaredRegionKeys = new Set(regionNumbers.map(number => regionKeyByNumber.get(number)!))
     if (locationNumbers.some(number => !declaredRegionKeys.has(locationRegionByNumber.get(number)!))) {
-      fail(`threads[${threadIndex}]地点不属于声明地区`)
+      fail(((sfDetailP023)=>new SfProjectCopyText("/source_99bfd6f57a4b53f680ba2f02",`threads[${sfDetailP023}]地点不属于声明地区`,{p0:sfDetailP023}))(sfCopyParameter(threadIndex)))
     }
     const supportingPromiseNumbers = Array.isArray(thread.supportingPromiseNumbers)
       ? thread.supportingPromiseNumbers.map((number, index) => integer(
         number, `threads[${threadIndex}].supportingPromiseNumbers[${index}]`, 1, context.narrativePromises.promises.length,
       ))
-      : fail(`threads[${threadIndex}].supportingPromiseNumbers必须是数组`)
+      : fail(((sfDetailP024)=>new SfProjectCopyText("/source_a585fa733fed706170acde78",`threads[${sfDetailP024}].supportingPromiseNumbers必须是数组`,{p0:sfDetailP024}))(sfCopyParameter(threadIndex)))
     if (new Set(supportingPromiseNumbers).size !== supportingPromiseNumbers.length) {
-      fail(`threads[${threadIndex}].supportingPromiseNumbers不得重复`)
+      fail(((sfDetailP025)=>new SfProjectCopyText("/source_9f547c677f8d17878ea465f5",`threads[${sfDetailP025}].supportingPromiseNumbers不得重复`,{p0:sfDetailP025}))(sfCopyParameter(threadIndex)))
     }
     if (!Array.isArray(thread.conflictSides) || thread.conflictSides.length < 2 || thread.conflictSides.length > 4) {
-      fail(`threads[${threadIndex}].conflictSides必须有2到4方`)
+      fail(((sfDetailP026)=>new SfProjectCopyText("/source_12c3b46855d091b0005e4afc",`threads[${sfDetailP026}].conflictSides必须有2到4方`,{p0:sfDetailP026}))(sfCopyParameter(threadIndex)))
     }
     const conflictSides = thread.conflictSides.map((sideItem, sideIndex) => {
       const side = record(sideItem, `threads[${threadIndex}].conflictSides[${sideIndex}]`)
@@ -479,10 +480,10 @@ function parseDraft(
       }
     })
     if (new Set(conflictSides.map(side => side.name)).size !== conflictSides.length) {
-      fail(`threads[${threadIndex}]冲突方名称不得重复`)
+      fail(((sfDetailP027)=>new SfProjectCopyText("/source_f8a65f148c808c0d49f78ab6",`threads[${sfDetailP027}]冲突方名称不得重复`,{p0:sfDetailP027}))(sfCopyParameter(threadIndex)))
     }
     if (!Array.isArray(thread.stages) || thread.stages.length < 3 || thread.stages.length > 6) {
-      fail(`threads[${threadIndex}].stages必须有3到6项`)
+      fail(((sfDetailP028)=>new SfProjectCopyText("/source_b423f93c30dd1cf591dae883",`threads[${sfDetailP028}].stages必须有3到6项`,{p0:sfDetailP028}))(sfCopyParameter(threadIndex)))
     }
     const stages = thread.stages.map((stageItem, stageIndex) => {
       const stage = record(stageItem, `threads[${threadIndex}].stages[${stageIndex}]`)
@@ -500,12 +501,12 @@ function parseDraft(
       if (stageRegionNumbers.some(number => !regionNumbers.includes(number))
         || stageLocationNumbers.some(number => !locationNumbers.includes(number)
           || !stageRegions.has(locationRegionByNumber.get(number)!))) {
-        fail(`threads[${threadIndex}].stages[${stageIndex}]空间引用越界`)
+        fail(((sfDetailP029,sfDetailP13)=>new SfProjectCopyText("/source_7cf03cb5ce479ca84a5083e8",`threads[${sfDetailP029}].stages[${sfDetailP13}]空间引用越界`,{p0:sfDetailP029,p1:sfDetailP13}))(sfCopyParameter(threadIndex),sfCopyParameter(stageIndex)))
       }
       const gameplayFocus = stringArray(stage.gameplayFocus, `stages[${stageIndex}].gameplayFocus`, 6)
         .map((entry, focusIndex) => enumValue(entry, GAMEPLAY_FOCUS, `stages[${stageIndex}].gameplayFocus[${focusIndex}]`))
       if (!Array.isArray(stage.localConsequences) || stage.localConsequences.length < 1
-        || stage.localConsequences.length > 4) fail(`stages[${stageIndex}].localConsequences必须有1到4项`)
+        || stage.localConsequences.length > 4) fail(((sfDetailP030)=>new SfProjectCopyText("/source_a698d0d5bcf68534ca1cd264",`stages[${sfDetailP030}].localConsequences必须有1到4项`,{p0:sfDetailP030}))(sfCopyParameter(stageIndex)))
       const localConsequences = stage.localConsequences.map((consequenceItem, consequenceIndex) => {
         const consequence = record(consequenceItem, `localConsequences[${consequenceIndex}]`)
         exactKeys(consequence, ['kind', 'direction', 'magnitude', 'description'], `localConsequences[${consequenceIndex}]`)
@@ -531,7 +532,7 @@ function parseDraft(
     })
     const focus = new Set(stages.flatMap(stage => stage.gameplayFocus))
     if (!focus.has('dialogue') || !['investigation', 'exploration', 'choice'].some(kind => focus.has(kind as TextOpenWorldMainlineGameplayFocusV1))) {
-      fail(`threads[${threadIndex}]缺少对话与叙事推进体验`)
+      fail(((sfDetailP031)=>new SfProjectCopyText("/source_60217619d0f863e74036e9de",`threads[${sfDetailP031}]缺少对话与叙事推进体验`,{p0:sfDetailP031}))(sfCopyParameter(threadIndex)))
     }
     return {
       ownerKind,
@@ -557,8 +558,8 @@ function parseDraft(
       stages,
     }
   })
-  if (new Set(threads.map(thread => thread.ownerKind)).size < 2) fail('重要故事至少覆盖两种owner类型')
-  if (new Set(threads.map(thread => thread.title)).size !== threads.length) fail('重要故事标题不得重复')
+  if (new Set(threads.map(thread => thread.ownerKind)).size < 2) fail(new SfProjectCopyText("/source_263a255ef3dd762594a1917a",'重要故事至少覆盖两种owner类型'))
+  if (new Set(threads.map(thread => thread.title)).size !== threads.length) fail(new SfProjectCopyText("/source_6fefb38de15f7ccf07052fa2",'重要故事标题不得重复'))
   return { threads }
 }
 
@@ -836,7 +837,7 @@ export async function validateTextOpenWorldSignificantThreadsV1(input: {
 }): Promise<TextOpenWorldSignificantThreadsV1> {
   if (input.artifact.schema !== 'storyforge.text-open-world-significant-threads' || input.artifact.version !== 1
     || input.artifact.productType !== 'text-open-world' || !isSha256Hash(input.artifact.significantThreadsHash)) {
-    fail('SignificantThreads Artifact身份或Hash字段无效')
+    fail(new SfProjectCopyText("/source_9aab1f8152078e4243b369a6",'SignificantThreads Artifact身份或Hash字段无效'))
   }
   timestamp(input.artifact.createdAt, 'createdAt')
   const context = await parseContext(canonicalProductProductionJsonV2(input.context))
@@ -844,7 +845,7 @@ export async function validateTextOpenWorldSignificantThreadsV1(input: {
   const draft = parseDraft(reconstructed, context)
   const rebuilt = await createSignificantThreads({ context, draft, createdAt: input.artifact.createdAt })
   if (canonicalProductProductionJsonV2(rebuilt) !== canonicalProductProductionJsonV2(input.artifact)) {
-    fail('重要故事owner、主线兼容、局部后果、等待保护、稳定键或未绑定槽被篡改')
+    fail(new SfProjectCopyText("/source_65489ada3ff758c8ab41676c",'重要故事owner、主线兼容、局部后果、等待保护、稳定键或未绑定槽被篡改'))
   }
   return structuredClone(input.artifact)
 }
@@ -926,15 +927,15 @@ export function createTextOpenWorldSignificantThreadsExecutorV1(options: {
       buildId: execution.buildId, operation: '执行新的文字开放世界制作任务' })
     if (execution.signal.aborted) throw new DOMException('Aborted', 'AbortError')
     if (execution.task.taskKey !== 'p6.significant-threads' || execution.task.skillId !== SKILL_ID
-      || execution.task.executionMode !== 'model') fail('executor只接受P6 SignificantThreads任务')
+      || execution.task.executionMode !== 'model') fail(new SfProjectCopyText("/source_3641220db99167ce9bad7900",'executor只接受P6 SignificantThreads任务'))
     if (canonicalProductProductionJsonV2(execution.task.outputArtifactKeys)
       !== canonicalProductProductionJsonV2(['text-open-world.significant-threads'])) {
-      fail('P6 SignificantThreads输出Artifact集合不精确')
+      fail(new SfProjectCopyText("/source_c61158754e61048e49e2954d",'P6 SignificantThreads输出Artifact集合不精确'))
     }
-    if (execution.task.capabilityRequirementKeys.length !== 1) fail('SignificantThreads需要唯一文本capability binding')
+    if (execution.task.capabilityRequirementKeys.length !== 1) fail(new SfProjectCopyText("/source_6a2906ed7c5ae592653ae653",'SignificantThreads需要唯一文本capability binding'))
     const requirementKey = execution.task.capabilityRequirementKeys[0]!
     const binding = execution.capabilityBindings.find(item => item.requirementKey === requirementKey)
-    if (!binding) fail('SignificantThreads缺少文本capability binding')
+    if (!binding) fail(new SfProjectCopyText("/source_ab6f697e14b162aa6ea19a12",'SignificantThreads缺少文本capability binding'))
     const context = await parseContext(execution.contextText)
     const prompt = systemPrompt(context)
     const startedAt = performance.now()
@@ -948,7 +949,7 @@ export function createTextOpenWorldSignificantThreadsExecutorV1(options: {
       maximumOutputTokens: Math.max(1, Math.min(32_000, execution.task.budgetReservation.outputTokens)),
       signal: execution.signal,
     })
-    if (response.bindingReceipt.capabilityHash !== binding.bindingHash) fail('执行时文本capability与Plan binding不一致')
+    if (response.bindingReceipt.capabilityHash !== binding.bindingHash) fail(new SfProjectCopyText("/source_246980318a20a218c0b88ab1",'执行时文本capability与Plan binding不一致'))
     const draft = parseDraft(parseProductionModelJsonObjectV1(response.output, 'text-open-world-significant-threads'), context)
     const artifact = await validateTextOpenWorldSignificantThreadsV1({
       artifact: await createSignificantThreads({ context, draft, createdAt: timestamp(now(), 'createdAt') }),

@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { canonicalProductProductionJsonV2 } from '../product-production/hash'
 import type {
@@ -37,9 +38,9 @@ interface PlayerDisclosureScope {
   regionKeys: Set<string>
 }
 
-function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_c0d3106554bb7ec3f3acafa1", `[text-open-world-player-notifications] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
+function fail(message: string | SfProjectCopyFragment): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_c0d3106554bb7ec3f3acafa1", `[text-open-world-player-notifications] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message)) }
 function eventPayload(event: ProductRuntimeEvent): unknown {
-  try { return JSON.parse(event.payloadJson) } catch { fail(`事件${event.sequence}不是合法JSON`) }
+  try { return JSON.parse(event.payloadJson) } catch { fail(((sfDetailP0)=>new SfProjectCopyText("/source_e5a9a04f450afe52a8ed269a",`事件${sfDetailP0}不是合法JSON`,{p0:sfDetailP0}))(sfCopyParameter(event.sequence))) }
 }
 function equal(left: unknown, right: unknown): boolean {
   return canonicalProductProductionJsonV2(left) === canonicalProductProductionJsonV2(right)
@@ -125,10 +126,10 @@ function assertEventIndex(
   sessionId: number,
 ): void {
   if (!Number.isSafeInteger(event.sequence) || event.sequence !== expectedSequence) {
-    fail(`事件序号不连续:${expectedSequence}->${String(event.sequence)}`)
+    fail(((sfDetailP02,sfDetailP1)=>new SfProjectCopyText("/source_5b230811522735a2d86d0f19",`事件序号不连续:${sfDetailP02}->${sfDetailP1}`,{p0:sfDetailP02,p1:sfDetailP1}))(sfCopyParameter(expectedSequence),sfCopyParameter(String(event.sequence))))
   }
-  if (event.sessionId !== sessionId) fail(`事件流混入其他Session:${event.sessionId}`)
-  if (typeof event.payloadJson !== 'string') fail(`事件${event.sequence}缺少payloadJson`)
+  if (event.sessionId !== sessionId) fail(((sfDetailP03)=>new SfProjectCopyText("/source_d2062e1e2a626ed02b966c99",`事件流混入其他Session:${sfDetailP03}`,{p0:sfDetailP03}))(sfCopyParameter(event.sessionId)))
+  if (typeof event.payloadJson !== 'string') fail(((sfDetailP04)=>new SfProjectCopyText("/source_54fc05ae4635488acc794ed2",`事件${sfDetailP04}缺少payloadJson`,{p0:sfDetailP04}))(sfCopyParameter(event.sequence)))
 }
 
 function assertReleaseEffects(
@@ -138,7 +139,7 @@ function assertReleaseEffects(
   const effectsByKey = new Map(modules.actions.effects.map(effect => [effect.key, effect]))
   payload.plan.effects.forEach(effect => {
     const frozen = effectsByKey.get(effect.key)
-    if (!frozen || !equal(frozen, effect)) fail(`Effect终态未匹配冻结Release定义:${effect.key}`)
+    if (!frozen || !equal(frozen, effect)) fail(((sfDetailP05)=>new SfProjectCopyText("/source_d401d7ed830ab7240c0a5f49",`Effect终态未匹配冻结Release定义:${sfDetailP05}`,{p0:sfDetailP05}))(sfCopyParameter(effect.key)))
   })
 }
 
@@ -155,7 +156,7 @@ function terminalEvidence(input: {
   events: readonly ProductRuntimeEvent[]
 }): TerminalEvidence[] {
   if (input.events.length < input.projection.lastEventSequence) {
-    fail(`事件流未覆盖投影头:${input.events.length}<${input.projection.lastEventSequence}`)
+    fail(((sfDetailP06,sfDetailP12)=>new SfProjectCopyText("/source_dd4d690c7abb7657400fd7de",`事件流未覆盖投影头:${sfDetailP06}<${sfDetailP12}`,{p0:sfDetailP06,p1:sfDetailP12}))(sfCopyParameter(input.events.length),sfCopyParameter(input.projection.lastEventSequence)))
   }
   const visible = input.events.slice(0, input.projection.lastEventSequence)
   // A concurrent refresh may have already read events beyond the independently
@@ -167,7 +168,7 @@ function terminalEvidence(input: {
 
   for (const event of visible) {
     if (event.type === 'text-open-world.command.committed') {
-      if (pending) fail(`上一命令尚未终结:${pending.commandId}`)
+      if (pending) fail(((sfDetailP07)=>new SfProjectCopyText("/source_66019d525f81eac7d2a79988",`上一命令尚未终结:${sfDetailP07}`,{p0:sfDetailP07}))(sfCopyParameter(pending.commandId)))
       const command = parseTextOpenWorldCommandEventPayloadV1(eventPayload(event))
       const envelope = command.envelope
       if (envelope.sessionId !== input.sessionId
@@ -177,10 +178,10 @@ function terminalEvidence(input: {
         || envelope.baseStateHash !== event.baseStateHash
         || envelope.baseSequence !== event.sequence - 1
         || command.resultingSequence !== event.sequence) {
-        fail(`命令事件${event.sequence}包络与索引不一致`)
+        fail(((sfDetailP08)=>new SfProjectCopyText("/source_fcb3930ce4177164d98e87b7",`命令事件${sfDetailP08}包络与索引不一致`,{p0:sfDetailP08}))(sfCopyParameter(event.sequence)))
       }
       const action = input.modules.actions.actions.find(candidate => candidate.key === envelope.actionKey)
-        ?? fail(`命令引用未知冻结Action:${envelope.actionKey}`)
+        ?? fail(((sfDetailP09)=>new SfProjectCopyText("/source_81af2573421c10c709b559e9",`命令引用未知冻结Action:${sfDetailP09}`,{p0:sfDetailP09}))(sfCopyParameter(envelope.actionKey)))
       pending = {
         commandId: envelope.commandId,
         sequence: event.sequence,
@@ -192,7 +193,7 @@ function terminalEvidence(input: {
       continue
     }
     if (event.type === 'text-open-world.random.resolved') {
-      if (!pending) fail(`随机证据事件${event.sequence}没有待处理命令`)
+      if (!pending) fail(((sfDetailP010)=>new SfProjectCopyText("/source_335749734879c541a00a41e0",`随机证据事件${sfDetailP010}没有待处理命令`,{p0:sfDetailP010}))(sfCopyParameter(event.sequence)))
       const random = parseTextOpenWorldRandomResolvedEventPayloadV1(eventPayload(event))
       if (event.commandId != null || event.baseSequence != null || event.baseStateHash != null
         || event.actorKey !== pending.actorKey || event.targetKey != null
@@ -200,14 +201,14 @@ function terminalEvidence(input: {
         || random.evidence.drawIndex !== pending.randomEventSequences.length
         || !equal(random.ruleset, input.projection.ruleset)
         || pending.ruleset != null && !equal(random.ruleset, pending.ruleset)) {
-        fail(`随机证据事件${event.sequence}不属于当前命令批次`)
+        fail(((sfDetailP011)=>new SfProjectCopyText("/source_e97ffd51d3b213ed8e009788",`随机证据事件${sfDetailP011}不属于当前命令批次`,{p0:sfDetailP011}))(sfCopyParameter(event.sequence)))
       }
       pending.ruleset = random.ruleset
       pending.randomEventSequences.push(event.sequence)
       continue
     }
     if (event.type === 'text-open-world.effects.applied') {
-      if (!pending) fail(`Effect终态事件${event.sequence}没有待处理命令`)
+      if (!pending) fail(((sfDetailP012)=>new SfProjectCopyText("/source_605826993d4df25ea2aa4244",`Effect终态事件${sfDetailP012}没有待处理命令`,{p0:sfDetailP012}))(sfCopyParameter(event.sequence)))
       const applied = parseTextOpenWorldEffectsAppliedEventPayloadV1(eventPayload(event))
       if (event.commandId != null || event.baseSequence != null || event.baseStateHash != null
         || event.actorKey !== pending.actorKey || event.targetKey != null
@@ -215,11 +216,11 @@ function terminalEvidence(input: {
         || !equal(applied.ruleset, input.projection.ruleset)
         || pending.ruleset != null && !equal(applied.ruleset, pending.ruleset)
         || !equal(applied.randomEventSequences, pending.randomEventSequences)) {
-        fail(`Effect终态事件${event.sequence}不属于当前命令批次`)
+        fail(((sfDetailP013)=>new SfProjectCopyText("/source_e21a637e3a321738d1ed6dd9",`Effect终态事件${sfDetailP013}不属于当前命令批次`,{p0:sfDetailP013}))(sfCopyParameter(event.sequence)))
       }
       assertReleaseEffects(applied, input.modules)
       if (pending.actorKey !== 'player' && pending.actorKey !== 'system') {
-        fail(`Effect终态事件${event.sequence}来自未知命令Actor`)
+        fail(((sfDetailP014)=>new SfProjectCopyText("/source_c19e802f1a7b1356a902d4b4",`Effect终态事件${sfDetailP014}来自未知命令Actor`,{p0:sfDetailP014}))(sfCopyParameter(event.sequence)))
       }
       terminals.push({
         event,
@@ -233,7 +234,7 @@ function terminalEvidence(input: {
 
   if ((pending?.commandId ?? null) !== input.projection.protocol.pendingCommandId
     || (pending?.sequence ?? null) !== input.projection.protocol.pendingCommandSequence) {
-    fail('事件流待处理命令与正式Projection不一致')
+    fail(new SfProjectCopyText("/source_97b527ae9201df8f1135d77c",'事件流待处理命令与正式Projection不一致'))
   }
   return terminals
 }
@@ -536,9 +537,9 @@ export function projectTextOpenWorldPlayerNotificationsV1(input: {
   events: readonly ProductRuntimeEvent[]
   limit?: number
 }): TextOpenWorldPlayerNotificationV1[] {
-  if (!Number.isSafeInteger(input.sessionId) || input.sessionId < 1) fail('sessionId无效')
+  if (!Number.isSafeInteger(input.sessionId) || input.sessionId < 1) fail(new SfProjectCopyText("/source_613d8c43bffb3278fe49ea05",'sessionId无效'))
   const limit = input.limit ?? DEFAULT_NOTIFICATION_LIMIT
-  if (!Number.isSafeInteger(limit) || limit < 1 || limit > MAXIMUM_NOTIFICATION_LIMIT) fail('limit无效')
+  if (!Number.isSafeInteger(limit) || limit < 1 || limit > MAXIMUM_NOTIFICATION_LIMIT) fail(new SfProjectCopyText("/source_8c4c90cc1f99a5a33b8a98d4",'limit无效'))
   const projection = parseTextOpenWorldSessionProjectionV1(input.projection)
   const modules = parseTextOpenWorldModulesV1(projection.runtimePackage)
   const disclosure = playerDisclosureScope(projection, modules)

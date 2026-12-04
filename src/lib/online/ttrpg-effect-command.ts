@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   TtrpgEffectLedgerEntryV2,
@@ -23,13 +24,13 @@ export interface OnlineTtrpgEffectChoiceResolutionCommandV1 {
   selectedEffectKey: string;
 }
 
-function fail(message: string): never {
-  throw ((sfErrorP0) => new SfProjectCopyError("/source_57aab3b0d8abe1b61039f5e8", `[online-ttrpg-effect] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`);
+function fail(message: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_57aab3b0d8abe1b61039f5e8", `[online-ttrpg-effect] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message));
 }
 
-function record(value: unknown, label: string): Record<string, unknown> {
+function record(value: unknown, label: string | SfProjectCopyFragment): Record<string, unknown> {
   if (!value || typeof value !== "object" || Array.isArray(value)) {
-    fail(`${label} 必须是对象`);
+    fail(((sfDetailP0)=>new SfProjectCopyText("/source_7cf1621755353d73468f17f0",`${sfDetailP0} 必须是对象`,{p0:sfDetailP0}))(sfCopyParameter(label)));
   }
   return value as Record<string, unknown>;
 }
@@ -37,14 +38,14 @@ function record(value: unknown, label: string): Record<string, unknown> {
 function exact(
   value: Record<string, unknown>,
   expected: readonly string[],
-  label: string,
+  label: string | SfProjectCopyFragment,
 ): void {
   const actual = Object.keys(value);
   if (
     actual.length !== expected.length ||
     actual.some((field) => !expected.includes(field))
   ) {
-    fail(`${label} 字段不符合闭集协议`);
+    fail(((sfDetailP02)=>new SfProjectCopyText("/source_facb6b2f1c12a4570b2d1344",`${sfDetailP02} 字段不符合闭集协议`,{p0:sfDetailP02}))(sfCopyParameter(label)));
   }
 }
 
@@ -63,7 +64,7 @@ export function buildOnlineTtrpgEffectCommandV1(input: {
     Number(root.actionSequence) < 1 ||
     Number(root.actionSequence) > Number.MAX_SAFE_INTEGER
   ) {
-    fail("actionSequence 无效");
+    fail(new SfProjectCopyText("/source_a2978ff8f86eb76e58162940","actionSequence 无效"));
   }
   const plan = record(root.plan, "effects.apply.payload.plan");
   exact(
@@ -98,10 +99,10 @@ export function buildOnlineTtrpgEffectChoiceProposalCommandV1(input: {
   const root = record(input.payload, "effects.choice.propose.payload");
   exact(root, ["actionSequence", "ownerActorKey", "plan"], "effects.choice.propose.payload");
   if (!Number.isInteger(root.actionSequence) || Number(root.actionSequence) < 1) {
-    fail("actionSequence 无效");
+    fail(new SfProjectCopyText("/source_a2978ff8f86eb76e58162940","actionSequence 无效"));
   }
   if (typeof root.ownerActorKey !== "string" || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/.test(root.ownerActorKey)) {
-    fail("ownerActorKey 无效");
+    fail(new SfProjectCopyText("/source_5fcd14e460a6e94f28b65dbe","ownerActorKey 无效"));
   }
   const plan = record(root.plan, "effects.choice.propose.payload.plan");
   exact(
@@ -129,7 +130,7 @@ export function parseOnlineTtrpgEffectChoiceResolutionCommandV1(
   exact(root, ["choiceKey", "selectedEffectKey"], "effects.choice.resolve.payload");
   for (const field of ["choiceKey", "selectedEffectKey"] as const) {
     if (typeof root[field] !== "string" || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/.test(root[field])) {
-      fail(`${field} 无效`);
+      fail(((sfDetailP03)=>new SfProjectCopyText("/source_b08705c924c39f2c1b048881",`${sfDetailP03} 无效`,{p0:sfDetailP03}))(sfCopyParameter(field)));
     }
   }
   return { choiceKey: root.choiceKey as string, selectedEffectKey: root.selectedEffectKey as string };

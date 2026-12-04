@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   TextOpenWorldActionAvailabilityV1,
@@ -37,8 +38,8 @@ type Item = TextOpenWorldParsedModulesV1['items']['items'][number]
 type Vendor = TextOpenWorldParsedModulesV1['economy']['vendors'][number]
 type TransactionKind = 'buy' | 'sell'
 
-function fail(message: string): never {
-  throw ((sfErrorP0) => new SfProjectCopyError("/source_73eb9e0ee7e6fba7de374bfd", `[text-open-world-player-crafting-economy] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
+function fail(message: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_73eb9e0ee7e6fba7de374bfd", `[text-open-world-player-crafting-economy] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message))
 }
 
 export type TextOpenWorldPlayerCraftingEconomyUnavailableCodeV1 =
@@ -325,9 +326,9 @@ function compareText(left: string, right: string): number {
   return left < right ? -1 : left > right ? 1 : 0
 }
 
-function safeMultiply(left: number, right: number, label: string): number {
+function safeMultiply(left: number, right: number, label: string | SfProjectCopyFragment): number {
   const result = BigInt(left) * BigInt(right)
-  if (result > BigInt(Number.MAX_SAFE_INTEGER)) fail(`${label}超过安全整数范围`)
+  if (result > BigInt(Number.MAX_SAFE_INTEGER)) fail(((sfDetailP0)=>new SfProjectCopyText("/source_3ec9049a0effe06c75132d35",`${sfDetailP0}超过安全整数范围`,{p0:sfDetailP0}))(sfCopyParameter(label)))
   return Number(result)
 }
 
@@ -444,9 +445,9 @@ function equipmentComparison(input: {
   }
   return {
     slotLabel: input.modules.items.equipmentSlots.find(slot => slot.key === input.item.equipmentSlotKey)?.label
-      ?? fail('装备位公开名称缺失'),
+      ?? fail(new SfProjectCopyText("/source_00476c42810941e3cf69656a",'装备位公开名称缺失')),
     currentTitle: currentItemKey
-      ? input.modules.items.items.find(item => item.key === currentItemKey)?.title ?? fail('当前装备定义缺失')
+      ? input.modules.items.items.find(item => item.key === currentItemKey)?.title ?? fail(new SfProjectCopyText("/source_716434967a32cc677f3e41af",'当前装备定义缺失'))
       : null,
     candidateTitle: input.item.title,
     note: '这是替换当前装备后的属性预览；购买不会自动装备物品。',
@@ -562,7 +563,7 @@ function transactionItem(input: {
     ),
     unitPrice,
     maximumQuantity,
-    totalPriceAtMaximumQuantity: safeMultiply(unitPrice, maximumQuantity, '最大交易总价'),
+    totalPriceAtMaximumQuantity: safeMultiply(unitPrice, maximumQuantity, new SfProjectCopyText("/source_a3c0cf1097b0093cddd58af8",'最大交易总价')),
     available,
     unavailableReasons: reasons,
     action: input.action ? {
@@ -592,11 +593,11 @@ export function projectTextOpenWorldPlayerCraftingEconomyV1(input: {
   runtimeEventSequence: number
   projection: TextOpenWorldSessionProjectionV1 | unknown
 }): TextOpenWorldPlayerCraftingEconomyProjectionV1 {
-  if (!Number.isSafeInteger(input.sessionId) || input.sessionId < 1) fail('sessionId无效')
+  if (!Number.isSafeInteger(input.sessionId) || input.sessionId < 1) fail(new SfProjectCopyText("/source_613d8c43bffb3278fe49ea05",'sessionId无效'))
   const projection = parseTextOpenWorldSessionProjectionV1(input.projection)
   if (!Number.isSafeInteger(input.runtimeEventSequence) || input.runtimeEventSequence < 0
     || input.runtimeEventSequence < projection.lastEventSequence) {
-    fail('runtimeEventSequence与Session投影不一致')
+    fail(new SfProjectCopyText("/source_861961dba70691e611b446ac",'runtimeEventSequence与Session投影不一致'))
   }
   const modules = parseTextOpenWorldModulesV1(projection.runtimePackage)
   const contexts = deriveTextOpenWorldContextsV1(projection)
@@ -636,7 +637,7 @@ export function projectTextOpenWorldPlayerCraftingEconomyV1(input: {
       description: recipe.description,
       categoryLabel: CATEGORY_LABELS[recipe.category],
       ingredients: recipe.ingredients.map(ingredient => {
-        const item = itemByKey.get(ingredient.itemKey) ?? fail('配方材料定义缺失')
+        const item = itemByKey.get(ingredient.itemKey) ?? fail(new SfProjectCopyText("/source_a53b7e16f805f7bee24b1f99",'配方材料定义缺失'))
         const inventoryQuantity = quantities[item.key] ?? 0
         return {
           title: item.title,
@@ -646,7 +647,7 @@ export function projectTextOpenWorldPlayerCraftingEconomyV1(input: {
         }
       }),
       outputs: recipe.outputs.map(output => ({
-        title: itemByKey.get(output.itemKey)?.title ?? fail('配方产物定义缺失'),
+        title: itemByKey.get(output.itemKey)?.title ?? fail(new SfProjectCopyText("/source_a9d5feacd548e5acb0ed1686",'配方产物定义缺失')),
         quantity: output.quantity,
       })),
       timeCostMinutes: recipe.timeCostMinutes,
@@ -654,7 +655,7 @@ export function projectTextOpenWorldPlayerCraftingEconomyV1(input: {
       totalTimeCostAtMaximumQuantity: safeMultiply(
         recipe.timeCostMinutes,
         catalog.maximumCraftableQuantity,
-        '最大制作耗时',
+        new SfProjectCopyText("/source_bf7cab7161f5a96b3021fa33",'最大制作耗时'),
       ),
       available,
       unavailableReasons: reasons,
@@ -684,7 +685,7 @@ export function projectTextOpenWorldPlayerCraftingEconomyV1(input: {
     if (!actor || vendor.locationKey !== projection.state.map.currentLocationKey
       || !actor.availableServices.some(service => service.key === vendor.key)) return []
     const catalog = economy.project({ state: projection.state, vendorKey: vendor.key })[0]
-      ?? fail('商店投影缺失')
+      ?? fail(new SfProjectCopyText("/source_1d504e51d1194c45899bf678",'商店投影缺失'))
     const buyAction = economyReadOnly
       ? undefined
       : transactionAction(projectedActions, vendor.buyActionKey)
@@ -699,7 +700,7 @@ export function projectTextOpenWorldPlayerCraftingEconomyV1(input: {
       ...(pending ? [operationPendingReason()] : []),
     ])
     const buy = catalog.buy.map(candidate => {
-      const item = itemByKey.get(candidate.item.key) ?? fail('商店商品定义缺失')
+      const item = itemByKey.get(candidate.item.key) ?? fail(new SfProjectCopyText("/source_df91dc77cd1f2d273e2e9cd1",'商店商品定义缺失'))
       return transactionItem({
         kind: 'buy',
         item,
@@ -731,7 +732,7 @@ export function projectTextOpenWorldPlayerCraftingEconomyV1(input: {
     })).sort((left, right) => compareText(left.categoryLabel, right.categoryLabel)
       || compareText(left.title, right.title) || compareText(left.operationItemKey, right.operationItemKey))
     const attitudeLabel = modules.relationships.attitudeBands
-      .find(band => band.attitude === catalog.attitude)?.label ?? fail('关系态度公开名称缺失')
+      .find(band => band.attitude === catalog.attitude)?.label ?? fail(new SfProjectCopyText("/source_b1b858c20cba8bd5811340fa",'关系态度公开名称缺失'))
     const buyVendorMultiplier = catalog.priceExplanation.buyVendorMultiplierBasisPoints / 10_000
     const sellVendorMultiplier = catalog.priceExplanation.sellVendorMultiplierBasisPoints / 10_000
     const buyRelationshipMultiplier = catalog.priceExplanation.buyRelationshipMultiplierBasisPoints / 10_000
@@ -767,7 +768,7 @@ export function projectTextOpenWorldPlayerCraftingEconomyV1(input: {
   ]
   const currentLocation = modules.world.locations.find(
     location => location.key === projection.state.map.currentLocationKey,
-  ) ?? fail('当前位置定义缺失')
+  ) ?? fail(new SfProjectCopyText("/source_e078b58480cea9efe3a98430",'当前位置定义缺失'))
   return {
     schema: 'storyforge.text-open-world.player-crafting-economy-projection',
     version: 1,
@@ -799,18 +800,18 @@ function actionLabelForRequest(
   request: TextOpenWorldPlayerCraftingEconomyExecuteRequestV1,
 ): string {
   const action = modules.actions.actions.find(candidate => candidate.key === request.actionKey)
-    ?? fail('回执请求引用未知Action')
+    ?? fail(new SfProjectCopyText("/source_eea364502704327d4e9399e3",'回执请求引用未知Action'))
   if (request.kind === 'craft') {
     const marker = action.successEffectKeys.map(effectKey => modules.actions.effects.find(effect => effect.key === effectKey))
       .find(effect => effect?.operation === 'perform-crafting')
     if (action.category !== 'craft' || marker?.operation !== 'perform-crafting'
-      || marker.payload.recipeKey !== request.targetKey) fail('回执请求与制作Action不一致')
+      || marker.payload.recipeKey !== request.targetKey) fail(new SfProjectCopyText("/source_09f90013cf64b6384c132d4b",'回执请求与制作Action不一致'))
   } else {
     const marker = action.successEffectKeys.map(effectKey => modules.actions.effects.find(effect => effect.key === effectKey))
       .find(effect => effect?.operation === 'perform-transaction')
     if (action.category !== request.kind || marker?.operation !== 'perform-transaction'
       || marker.payload.kind !== request.kind || marker.payload.vendorKey !== request.targetKey) {
-      fail('回执请求与交易Action不一致')
+      fail(new SfProjectCopyText("/source_bb17eb549dcb51c81c6732de",'回执请求与交易Action不一致'))
     }
   }
   return action.label
@@ -825,7 +826,7 @@ function successfulReceiptCopy(input: {
   const request = input.request
   if (request.kind === 'craft') {
     const recipe = input.modules.crafting.recipes.find(candidate => candidate.key === request.targetKey)
-      ?? fail('回执请求引用未知配方')
+      ?? fail(new SfProjectCopyText("/source_3a3f0f18c98047421db789e1",'回执请求引用未知配方'))
     const authorization = createTextOpenWorldCraftingCatalogV1(
       input.projection.runtimePackage,
       input.modules,
@@ -853,9 +854,9 @@ function successfulReceiptCopy(input: {
         || proofChange.operation !== 'set-world-flag' || proofChange.domain !== 'world'
         || proofChange.summary !== `世界标记:${flagKey}`
         || proofChange.before !== before || proofChange.after !== true) {
-        fail('制作回执证明与提交时授权不一致')
+        fail(new SfProjectCopyText("/source_5e4b4616fce9a4fc1ac5ecda",'制作回执证明与提交时授权不一致'))
       }
-    } else if (changes.length !== 1) fail('旧制作回执不能附加新操作证据')
+    } else if (changes.length !== 1) fail(new SfProjectCopyText("/source_ed3662f52e1e18bdd373c5f4",'旧制作回执不能附加新操作证据'))
     const expectedBefore = {
       worldMinute: authorization.baseWorldMinute,
       ingredients: Object.fromEntries(authorization.ingredients.map(item => [item.itemKey, item.beforeQuantity])),
@@ -871,19 +872,19 @@ function successfulReceiptCopy(input: {
       || change.summary !== `制作:${request.targetKey}×${request.quantity}`
       || canonicalProductProductionJsonV2(change.before) !== canonicalProductProductionJsonV2(expectedBefore)
       || canonicalProductProductionJsonV2(change.after) !== canonicalProductProductionJsonV2(expectedAfter)) {
-      fail('制作回执变化与提交时授权不一致')
+      fail(new SfProjectCopyText("/source_f2a1b768823e8995c8f072a1",'制作回执变化与提交时授权不一致'))
     }
     return {
       message: `已制作${recipe.title} × ${request.quantity}。`,
       details: [
         ...authorization.ingredients.map(ingredient => {
           const item = input.modules.items.items.find(candidate => candidate.key === ingredient.itemKey)
-            ?? fail('回执配方材料定义缺失')
+            ?? fail(new SfProjectCopyText("/source_472d62eac9b1bb44765b8a52",'回执配方材料定义缺失'))
           return `消耗 ${item.title} × ${ingredient.quantity}`
         }),
         ...authorization.outputs.map(output => {
           const item = input.modules.items.items.find(candidate => candidate.key === output.itemKey)
-            ?? fail('回执配方产物定义缺失')
+            ?? fail(new SfProjectCopyText("/source_c0de5b2f3fb78c1565a6cd45",'回执配方产物定义缺失'))
           return `获得 ${item.title} × ${output.quantity}`
         }),
         `耗时 ${authorization.timeCostMinutes} 分钟`,
@@ -891,9 +892,9 @@ function successfulReceiptCopy(input: {
     }
   }
   const vendor = input.modules.economy.vendors.find(candidate => candidate.key === request.targetKey)
-    ?? fail('回执请求引用未知商店')
+    ?? fail(new SfProjectCopyText("/source_db5396a47d61784fd2189492",'回执请求引用未知商店'))
   const item = input.modules.items.items.find(candidate => candidate.key === request.itemKey)
-    ?? fail('回执请求引用未知物品')
+    ?? fail(new SfProjectCopyText("/source_34aee9d314c6c45236090e28",'回执请求引用未知物品'))
   const authorization = createTextOpenWorldEconomyCatalogV1(
     input.projection.runtimePackage,
     input.modules,
@@ -914,14 +915,14 @@ function successfulReceiptCopy(input: {
     const flagKey = `flag.fulfillment.purchase.${vendor.key}.${item.key}`
     if (proof?.effectKey !== `effect.fulfillment.purchase.${vendor.key}` || proof.operation !== 'prove-purchase' || proof.domain !== 'world'
       || proof.summary !== `购买证据:${vendor.key}:${item.key}` || proof.after !== true
-      || proof.before !== (input.projection.state.world.flags[flagKey] ?? null)) fail('购买证据回执不匹配本次交易')
+      || proof.before !== (input.projection.state.world.flags[flagKey] ?? null)) fail(new SfProjectCopyText("/source_a3be975d4651345d7efebd63",'购买证据回执不匹配本次交易'))
   }
   if (marker?.operation !== 'perform-transaction' || !change
     || change.effectKey !== marker.key || change.operation !== 'perform-transaction'
     || change.summary !== `${request.kind === 'buy' ? '购买' : '出售'}:${request.itemKey}×${request.quantity}`
     || canonicalProductProductionJsonV2(change.before) !== canonicalProductProductionJsonV2(authorization.before)
     || canonicalProductProductionJsonV2(change.after) !== canonicalProductProductionJsonV2(authorization.after)) {
-    fail('交易回执变化与提交时授权不一致')
+    fail(new SfProjectCopyText("/source_4e9ba4b21d0ab2324ee8c8d8",'交易回执变化与提交时授权不一致'))
   }
   return {
     message: request.kind === 'buy'
@@ -952,22 +953,22 @@ export function projectTextOpenWorldPlayerCraftingEconomyReceiptV1(input: {
   const request = structuredClone(input.request)
   if (!Number.isSafeInteger(request.sessionId) || request.sessionId < 1
     || !Number.isSafeInteger(request.expectedBaseSequence) || request.expectedBaseSequence < 0
-    || !Number.isSafeInteger(request.quantity) || request.quantity < 1) fail('回执请求身份或数量无效')
+    || !Number.isSafeInteger(request.quantity) || request.quantity < 1) fail(new SfProjectCopyText("/source_136a2b1cb3c14d401c5e94d7",'回执请求身份或数量无效'))
   if (!Number.isSafeInteger(input.runtimeEventSequence) || input.runtimeEventSequence < 0
     || input.runtimeEventSequence < projection.lastEventSequence
     || input.runtimeEventSequence !== request.expectedBaseSequence) {
-    fail('回执清洗必须使用提交时的Session投影')
+    fail(new SfProjectCopyText("/source_4466540af96d31e908972c6a",'回执清洗必须使用提交时的Session投影'))
   }
   const receipt = input.receipt
   if (receipt.sessionId !== request.sessionId || receipt.baseSequence !== request.expectedBaseSequence
     || receipt.actionKey !== request.actionKey || receipt.targetKey !== request.targetKey) {
-    fail('回执与提交请求不一致')
+    fail(new SfProjectCopyText("/source_981bd9282457018327fb55b1",'回执与提交请求不一致'))
   }
   const modules = parseTextOpenWorldModulesV1(projection.runtimePackage)
   const actionLabel = actionLabelForRequest(modules, request)
   const successful = receipt.status === 'succeeded' || receipt.status === 'degraded'
   if (successful && (receipt.phase !== 'terminal' || !receipt.outcomeCommitted)) {
-    fail('成功回执缺少正式终态')
+    fail(new SfProjectCopyText("/source_6c9f36cb3a4a720ec153cab5",'成功回执缺少正式终态'))
   }
   const copy = successful
     ? successfulReceiptCopy({ modules, projection, request, receipt })

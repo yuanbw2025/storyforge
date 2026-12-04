@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { characterInteractionText } from '../../i18n/character-interaction'
 import {canonicalProductProductionJsonV2} from '../product-production/hash'
@@ -24,29 +25,29 @@ export const DEFAULT_CHAT_VISUAL_INTENT_V2: ChatVisualIntentV2 = {
   style: characterInteractionText('zh-CN', 'chatPage113'), runtimeImages: true,
 }
 
-function fail(message: string): never {throw ((sfErrorP0) => new SfProjectCopyError("/source_74ec1a2fbca12e59c6e63120", `[chat-visual-intent] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)}
+function fail(message: string | SfProjectCopyFragment): never {throw ((sfErrorP0) => new SfProjectCopyError("/source_74ec1a2fbca12e59c6e63120", `[chat-visual-intent] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message))}
 function exact(value: unknown, keys: string[]): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)
-    || Object.keys(value).sort().join(',') !== [...keys].sort().join(',')) fail('画面描述字段无效')
+    || Object.keys(value).sort().join(',') !== [...keys].sort().join(',')) fail(new SfProjectCopyText("/source_9bb0a5a918079fd01cfc683e",'画面描述字段无效'))
   return value as Record<string, unknown>
 }
 export function parseChatVisualIntentV1(value: unknown): ChatVisualIntent {
   if (value && typeof value === 'object' && 'version' in value && value.version === 2) {
     const row = exact(value, ['version', 'characters', 'openingBackground', 'style', 'runtimeImages'])
-    if (typeof row.style !== 'string' || !row.style.trim() || typeof row.runtimeImages !== 'boolean') fail('画风或随剧情配图设置无效')
+    if (typeof row.style !== 'string' || !row.style.trim() || typeof row.runtimeImages !== 'boolean') fail(new SfProjectCopyText("/source_05ef904d7cb021e508dd3a61",'画风或随剧情配图设置无效'))
     const base = parseChatVisualIntentV1({version: 1, characters: row.characters, openingBackground: row.openingBackground})
     return {...base, version: 2, style: row.style, runtimeImages: row.runtimeImages}
   }
   const row = exact(value, ['version', 'characters', 'openingBackground'])
   if (row.version !== 1 || !Array.isArray(row.characters) || row.characters.length > 8
-    || typeof row.openingBackground !== 'string') fail('画面描述版本或数量无效')
+    || typeof row.openingBackground !== 'string') fail(new SfProjectCopyText("/source_c78cf813c222d1dc0278326b",'画面描述版本或数量无效'))
   const characters = row.characters.map(value => {
     const item = exact(value, ['characterKey', 'description'])
     if (typeof item.characterKey !== 'string' || !item.characterKey.trim() || item.characterKey !== item.characterKey.trim()
-    || item.characterKey.length > 500 || typeof item.description !== 'string' || !item.description.trim()) fail('人物画面描述无效')
+    || item.characterKey.length > 500 || typeof item.description !== 'string' || !item.description.trim()) fail(new SfProjectCopyText("/source_7cb31c3e92560b1eb06fd81b",'人物画面描述无效'))
     return {characterKey: item.characterKey, description: item.description}
   })
-  if (new Set(characters.map(item => item.characterKey)).size !== characters.length) fail('人物画面描述重复')
+  if (new Set(characters.map(item => item.characterKey)).size !== characters.length) fail(new SfProjectCopyText("/source_2762484a3b9504eb97b7af6a",'人物画面描述重复'))
   return {version: 1, characters, openingBackground: row.openingBackground}
 }
 
@@ -55,10 +56,10 @@ export function parseChatVisualIntentV1(value: unknown): ChatVisualIntent {
 export function compileChatVisualIntentV1(value: unknown, content: FrozenInteractionRuntimeV2) {
   const intent = parseChatVisualIntentV1(value)
   const initial = content.chatNarrative?.initialSituation
-  if (!initial || !content.sceneTemplates.some(scene => scene.sceneKey === initial.sceneKey && scene.location === initial.location)) fail('画面需要作者已选定的初始情境')
+  if (!initial || !content.sceneTemplates.some(scene => scene.sceneKey === initial.sceneKey && scene.location === initial.location)) fail(new SfProjectCopyText("/source_941b1f3cb0acaa5eb0d4a563",'画面需要作者已选定的初始情境'))
   const characters = intent.characters.map(item => {
     const matches = content.profiles.filter(profile => profile.characterKey === item.characterKey)
-    if (matches.length !== 1) fail('画面人物不属于当前聊天，请重新选择或移除旧描述')
+    if (matches.length !== 1) fail(new SfProjectCopyText("/source_d71686ac294acc0e47a56a33",'画面人物不属于当前聊天，请重新选择或移除旧描述'))
     return {characterKey: item.characterKey, participantKey: matches[0].participantKey, description: item.description}
   })
   // Array order is the author's order; stable IDs, not names, bind pictures.
@@ -73,10 +74,10 @@ export function compileChatVisualIntentV1(value: unknown, content: FrozenInterac
 /** Deterministic input to the existing media transport. The provider sees
  * only descriptions explicitly written for pictures and technical rules. */
 export function createChatVisualRequirementsV1(value: unknown, content: FrozenInteractionRuntimeV2, openingBeatKey: string) {
-  if (!/^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/.test(openingBeatKey)) fail('画面缺少选定开场的导航标识')
+  if (!/^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/.test(openingBeatKey)) fail(new SfProjectCopyText("/source_2e9c65c5cd71d8bfae5deb3e",'画面缺少选定开场的导航标识'))
   compileChatVisualIntentV1(value, content)
   const intent = parseChatVisualIntentV1(value)
-  if (intent.version !== 1) fail('世界情境配图必须先完成角色与场景设计')
+  if (intent.version !== 1) fail(new SfProjectCopyText("/source_21eea045cae315a5265498fa",'世界情境配图必须先完成角色与场景设计'))
   return visualRequirementsForScene(intent, content.chatNarrative!.initialSituation.sceneKey, openingBeatKey)
 }
 
@@ -110,19 +111,19 @@ export const CHAT_PUBLIC_VISUAL_CONSTRAINTS_V1 = [
  * draft alone does not authorize calls or turn historical text plans on. */
 export function chatVisualMediaProfileV1(settings: ChatAuthoringSettings | undefined, visualLevel: ProductProductionMediaProfileV1['visualLevel']) {
   if (visualLevel === 'none') return {imageCount: 0, requiredMediaKinds: [] as ProductProductionMediaProfileV1['requiredMediaKinds']}
-  if (visualLevel !== 'key-scenes' || settings?.version !== 3 || !settings.visuals) fail('图片制作需要主动叙事方案和明确的公开画面描述')
+  if (visualLevel !== 'key-scenes' || settings?.version !== 3 || !settings.visuals) fail(new SfProjectCopyText("/source_f68bed524489cfe54666e929",'图片制作需要主动叙事方案和明确的公开画面描述'))
   const intent = parseChatVisualIntentV1(settings.visuals)
   const selected = new Set([...settings.characters.map(character => character.sourceKey), ...(settings.privateCharacters ?? []).map(character => character.characterKey)])
-  if (intent.characters.some(character => !selected.has(character.characterKey))) fail('画面人物不属于当前选择，请重新选择或移除旧描述')
+  if (intent.characters.some(character => !selected.has(character.characterKey))) fail(new SfProjectCopyText("/source_10557c8e63ac2c9745675901",'画面人物不属于当前选择，请重新选择或移除旧描述'))
   if (intent.version === 2) {
-    if (!selected.size) fail('请先确认参与角色')
+    if (!selected.size) fail(new SfProjectCopyText("/source_3695fbd1224ee7c5c78848a5",'请先确认参与角色'))
     return {imageCount: selected.size + 1, requiredMediaKinds: ['character-pose', 'background'] as ProductProductionMediaProfileV1['requiredMediaKinds']}
   }
   const requiredMediaKinds: ProductProductionMediaProfileV1['requiredMediaKinds'] = []
   if (intent.characters.length) requiredMediaKinds.push('character-pose')
   if (intent.openingBackground.trim()) requiredMediaKinds.push('background')
   const imageCount = intent.characters.length + Number(!!intent.openingBackground.trim())
-  if (!imageCount) fail('请先填写至少一项公开画面描述')
+  if (!imageCount) fail(new SfProjectCopyText("/source_a18774f31b997eb9c8af33c2",'请先填写至少一项公开画面描述'))
   return {imageCount, requiredMediaKinds}
 }
 
@@ -132,7 +133,7 @@ export function assertChatVisualRequirementsV1(value: unknown, intent: ChatVisua
   if (intent.version === 2) return // Exact design/source validation is performed by the V2 build tasks.
   const row = value as {visual?: Array<{sceneTag?: unknown; beatKey?: unknown}>}
   const first = row?.visual?.[0]
-  if (typeof first?.sceneTag !== 'string' || typeof first.beatKey !== 'string') fail('图片需求缺少开场标识')
+  if (typeof first?.sceneTag !== 'string' || typeof first.beatKey !== 'string') fail(new SfProjectCopyText("/source_36f0b2b3096471676df7eb84",'图片需求缺少开场标识'))
   const expected = visualRequirementsForScene(intent, first.sceneTag, first.beatKey)
-  if (canonicalProductProductionJsonV2(value) !== canonicalProductProductionJsonV2(expected)) fail('图片请求与作者公开画面描述不一致')
+  if (canonicalProductProductionJsonV2(value) !== canonicalProductProductionJsonV2(expected)) fail(new SfProjectCopyText("/source_4c1f0a3dbfdc40deb491af6c",'图片请求与作者公开画面描述不一致'))
 }

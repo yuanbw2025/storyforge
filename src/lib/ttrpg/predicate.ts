@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ttrpgOpenActorKnowsEvidenceV1, type TtrpgOpenKnowledgeEntryV1 } from './open-knowledge'
 import { parsePredicate } from './open-content-predicates'
@@ -71,12 +72,12 @@ export interface TtrpgPredicateEvaluationContextV1 {
   knownRefs?: readonly string[]
 }
 
-function fail(message: string): never {
-  throw ((sfErrorP0) => new SfProjectCopyError("/source_a2424fd464a849c7dde1f324", `[ttrpg-predicate] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
+function fail(message: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_a2424fd464a849c7dde1f324", `[ttrpg-predicate] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message))
 }
 
-function referenceError(ref: string, label: string): never {
-  return fail(`predicate-unresolvable:${label}:${ref}`)
+function referenceError(ref: string | SfProjectCopyFragment, label: string | SfProjectCopyFragment): never {
+  return fail(((sfDetailP0,sfDetailP1)=>new SfProjectCopyText("/source_17233e8ca2b88e0ee54146fe",`predicate-unresolvable:${sfDetailP0}:${sfDetailP1}`,{p0:sfDetailP0,p1:sfDetailP1}))(sfCopyParameter(label),sfCopyParameter(ref)))
 }
 
 function parse(value: unknown): TtrpgPredicateV1 {
@@ -128,7 +129,7 @@ function knownReferences(context: TtrpgPredicateEvaluationContextV1): Set<string
   return refs
 }
 
-function assertReference(refs: Set<string>, value: string, label: string): void {
+function assertReference(refs: Set<string>, value: string, label: string | SfProjectCopyFragment): void {
   if (!refs.has(value)) referenceError(value, label)
 }
 
@@ -272,7 +273,7 @@ function evaluateLeaf(
     case 'all':
     case 'any':
     case 'not':
-      return fail('组合谓词不能直接作为叶子求值')
+      return fail(new SfProjectCopyText("/source_cfb379ff27af1653083147e3",'组合谓词不能直接作为叶子求值'))
   }
 }
 

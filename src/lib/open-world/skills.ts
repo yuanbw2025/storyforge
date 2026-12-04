@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   TextOpenWorldProgressionModuleV1,
@@ -29,7 +30,7 @@ export interface TextOpenWorldPreparedSkillUseV1 {
   effectKeys: string[]
 }
 
-function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_5ebfe50dc71cf68694726bcc", `[text-open-world-skills] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
+function fail(message: string | SfProjectCopyFragment): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_5ebfe50dc71cf68694726bcc", `[text-open-world-skills] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message)) }
 function clone<T>(value: T): T { return structuredClone(value) }
 
 export function createTextOpenWorldSkillCatalogV1(runtimePackage: TextOpenWorldRuntimePackageV1 | string | unknown) {
@@ -45,13 +46,13 @@ export function createTextOpenWorldSkillCatalogV1(runtimePackage: TextOpenWorldR
     cooldownRemainingTurnsBySkillKey?: Record<string, number>
     conditionResults?: Record<string, boolean>
   }): TextOpenWorldSkillProjectionV1[] => {
-    if (!Array.isArray(input.learnedSkillKeys) || new Set(input.learnedSkillKeys).size !== input.learnedSkillKeys.length) fail('learnedSkillKeys必须是无重复数组')
-    input.learnedSkillKeys.forEach(key => { if (!skillByKey.has(key)) fail(`已学技能不存在:${key}`) })
-    if (typeof input.skillResource !== 'number' || !Number.isFinite(input.skillResource) || input.skillResource < 0) fail('skillResource无效')
+    if (!Array.isArray(input.learnedSkillKeys) || new Set(input.learnedSkillKeys).size !== input.learnedSkillKeys.length) fail(new SfProjectCopyText("/source_be94f028a3fe19fd2ae5fd81",'learnedSkillKeys必须是无重复数组'))
+    input.learnedSkillKeys.forEach(key => { if (!skillByKey.has(key)) fail(((sfDetailP0)=>new SfProjectCopyText("/source_63ef9299aa31ae0c0d1188c1",`已学技能不存在:${sfDetailP0}`,{p0:sfDetailP0}))(sfCopyParameter(key))) })
+    if (typeof input.skillResource !== 'number' || !Number.isFinite(input.skillResource) || input.skillResource < 0) fail(new SfProjectCopyText("/source_3ead366eccb2eec4cddad628",'skillResource无效'))
     const cooldowns = input.cooldownRemainingTurnsBySkillKey ?? {}
     for (const [key, value] of Object.entries(cooldowns)) {
-      if (!skillByKey.has(key)) fail(`冷却引用未知技能:${key}`)
-      if (!Number.isSafeInteger(value) || value < 0) fail(`技能冷却无效:${key}`)
+      if (!skillByKey.has(key)) fail(((sfDetailP02)=>new SfProjectCopyText("/source_097a5c6f4127a7017f737c4d",`冷却引用未知技能:${sfDetailP02}`,{p0:sfDetailP02}))(sfCopyParameter(key)))
+      if (!Number.isSafeInteger(value) || value < 0) fail(((sfDetailP03)=>new SfProjectCopyText("/source_bc0563d6488b95dbe7e843a0",`技能冷却无效:${sfDetailP03}`,{p0:sfDetailP03}))(sfCopyParameter(key)))
     }
     const conditions = input.conditionResults ?? {}
     return skills.map(skill => {
@@ -72,8 +73,8 @@ export function createTextOpenWorldSkillCatalogV1(runtimePackage: TextOpenWorldR
   }
 
   const prepare = (input: Parameters<typeof project>[0] & { skillKey: string }): TextOpenWorldPreparedSkillUseV1 => {
-    const projection = project(input).find(item => item.skill.key === input.skillKey) ?? fail(`技能不存在:${input.skillKey}`)
-    if (!projection.available) fail(`技能当前不可用:${projection.unavailableReasons.join(',')}`)
+    const projection = project(input).find(item => item.skill.key === input.skillKey) ?? fail(((sfDetailP04)=>new SfProjectCopyText("/source_e028cd091b9d91f26bd8ee44",`技能不存在:${sfDetailP04}`,{p0:sfDetailP04}))(sfCopyParameter(input.skillKey)))
+    if (!projection.available) fail(((sfDetailP05)=>new SfProjectCopyText("/source_b55e304f42efd5d1b6807b7d",`技能当前不可用:${sfDetailP05}`,{p0:sfDetailP05}))(sfCopyParameter(projection.unavailableReasons.join(','))))
     return {
       skillKey: projection.skill.key, target: projection.skill.target, scalingAttribute: projection.skill.scalingAttribute,
       resourceCost: projection.skill.resourceCost, cooldownTurns: projection.skill.cooldownTurns,
@@ -82,8 +83,8 @@ export function createTextOpenWorldSkillCatalogV1(runtimePackage: TextOpenWorldR
   }
 
   const projectStatuses = (activeStatusKeys: string[]): Array<{ status: Status; active: boolean }> => {
-    if (!Array.isArray(activeStatusKeys) || new Set(activeStatusKeys).size !== activeStatusKeys.length) fail('activeStatusKeys必须是无重复数组')
-    activeStatusKeys.forEach(key => { if (!statusByKey.has(key)) fail(`状态不存在:${key}`) })
+    if (!Array.isArray(activeStatusKeys) || new Set(activeStatusKeys).size !== activeStatusKeys.length) fail(new SfProjectCopyText("/source_1461e5181e4a00563e6a4b10",'activeStatusKeys必须是无重复数组'))
+    activeStatusKeys.forEach(key => { if (!statusByKey.has(key)) fail(((sfDetailP06)=>new SfProjectCopyText("/source_483b02dafc64a1b47a5acff7",`状态不存在:${sfDetailP06}`,{p0:sfDetailP06}))(sfCopyParameter(key))) })
     return statuses.map(status => ({ status: clone(status), active: activeStatusKeys.includes(status.key) }))
   }
 

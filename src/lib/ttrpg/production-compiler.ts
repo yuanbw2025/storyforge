@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { applyTtrpgAuthoredScenarioV1, type TtrpgAuthoredScenarioV1 } from './scenario-authoring'
 import type {
@@ -20,7 +21,7 @@ import { evaluateRuleNumberExpressionV1, parseRulePackV1 } from './rule-pack'
 import { createCompleteTtrpgCharacterSheetV2 } from './character-sheet'
 import { resolveTtrpgCampaignDesignV2, validateTtrpgCampaignDesignLocksV2 } from './campaign-proposal'
 
-function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_6a256dcbf9dea0176e476466", `[ttrpg-production-compiler] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
+function fail(message: string | SfProjectCopyFragment): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_6a256dcbf9dea0176e476466", `[ttrpg-production-compiler] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message)) }
 function safeKey(value: string, fallback: string): string {
   const normalized = value.normalize('NFKD').replace(/[^A-Za-z0-9._:-]+/g, '-').replace(/^-|-$/g, '').slice(0, 160)
   return normalized || fallback
@@ -86,7 +87,7 @@ function productionStartingProgression(input: {
     const level = requested === '规则默认' ? 1 : Number(requested)
     const maximum = input.rulePack.advancement.maximumLevel
     if (!Number.isInteger(level) || level < 1 || level > maximum) {
-      fail(`初始等级必须是 1～${maximum} 的整数`)
+      fail(((sfDetailP0)=>new SfProjectCopyText("/source_b92baac760ba903032b0edd3",`初始等级必须是 1～${sfDetailP0} 的整数`,{p0:sfDetailP0}))(sfCopyParameter(maximum)))
     }
     return { model: 'numeric-level', level, rankKey: null, experience: 0, unspentPoints: 0 }
   }
@@ -94,7 +95,7 @@ function productionStartingProgression(input: {
     const order = input.rulePack.advancement.rankOrder
     const rankKey = order[Number(input.attributes.rankPower) - 1]
       ?? (requested === '规则默认' ? order[0] : requested)
-    if (!rankKey || !order.includes(rankKey)) fail(`初始阶位必须属于 ${order.join('/')}`)
+    if (!rankKey || !order.includes(rankKey)) fail(((sfDetailP02)=>new SfProjectCopyText("/source_00674ceca5259c0e6ad2aa69",`初始阶位必须属于 ${sfDetailP02}`,{p0:sfDetailP02}))(sfCopyParameter(order.join('/'))))
     return { model: 'rank', level: null, rankKey, experience: 0, unspentPoints: 0 }
   }
   return { model, level: null, rankKey: null, experience: 0, unspentPoints: 0 }
@@ -257,7 +258,7 @@ export function compileProductionTtrpgCampaignV2(input: {
   const resolvedDesign = resolveTtrpgCampaignDesignV2(brief.campaignDesign)
   const effectiveCampaign = { ...brief.campaign, background: resolvedDesign.background, coreConflict: resolvedDesign.coreConflict }
   const sourceRef = `world:${input.worldContentHash}`
-  if (input.narrative.nodes.length < 3) fail('模型叙事不足以编译 CampaignPack')
+  if (input.narrative.nodes.length < 3) fail(new SfProjectCopyText("/source_4250c85c1ca46d82031d044b",'模型叙事不足以编译 CampaignPack'))
   const playerCharacters = brief.table.seats.map((seat, index) => characterFromSeat({
     seat, characterPolicy: brief.characters, index, rulePack, sourceCatalog: input.sourceCatalog,
     confirmed: brief.confirmations.numericMappings,
@@ -273,7 +274,7 @@ export function compileProductionTtrpgCampaignV2(input: {
   const characters = [...playerCharacters, ...npcs]
   const participantKeys = characters.map(character => character.characterKey)
   const investigationAction = rulePack.actions.find(action => action.effects.some(effect => effect.kind === 'check'))?.key
-    ?? rulePack.actions[0]?.key ?? fail('RulePack 缺少可用于场景的行动')
+    ?? rulePack.actions[0]?.key ?? fail(new SfProjectCopyText("/source_db1db63941f4d2cbdbb25e64",'RulePack 缺少可用于场景的行动'))
   const actionKeys = rulePack.actions.map(action => action.key)
   const nonEndingNodes = input.narrative.nodes.filter(node => node.kind !== 'ending')
   const clueNodes = nonEndingNodes.length ? nonEndingNodes : input.narrative.nodes.slice(0, 1)
@@ -302,7 +303,7 @@ export function compileProductionTtrpgCampaignV2(input: {
   const locationResourceKeys = input.selection.roleBindings.locations ?? []
   for (const locationResourceKey of locationResourceKeys) {
     if (!input.sourceCatalog.locations.some(location => location.resourceKey === locationResourceKey)) {
-      fail(`冻结素材选择引用了不存在的地点:${locationResourceKey}`)
+      fail(((sfDetailP03)=>new SfProjectCopyText("/source_e4f7f97a5eb34eed7bc1e898",`冻结素材选择引用了不存在的地点:${sfDetailP03}`,{p0:sfDetailP03}))(sfCopyParameter(locationResourceKey)))
     }
   }
   const scenes = input.narrative.nodes.map((node, index) => {
@@ -352,7 +353,7 @@ export function compileProductionTtrpgCampaignV2(input: {
     requirements: ['由 KP 依据已提交事实、资源与关系判断触发'],
     epilogue: `冲突没有凭空消失；角色保留已获得的奖励、惩罚、物品和关系变化，后续场次可从这一结果继续。`,
     trigger: {
-      sceneKey: terminalSceneKeys[endings.length % Math.max(1, terminalSceneKeys.length)] ?? scenes[scenes.length - 1]?.sceneKey ?? fail('Campaign 缺少终止场景'),
+      sceneKey: terminalSceneKeys[endings.length % Math.max(1, terminalSceneKeys.length)] ?? scenes[scenes.length - 1]?.sceneKey ?? fail(new SfProjectCopyText("/source_4d9907c2491bf98fb18e0811",'Campaign 缺少终止场景')),
       requiredConclusionKeys: [], forbiddenConclusionKeys: [],
     },
   })
@@ -577,8 +578,8 @@ export function compileProductionTtrpgCampaignV2(input: {
   const authored = input.authoredScenario ? applyTtrpgAuthoredScenarioV1(campaign, input.authoredScenario, rulePack, brief) : campaign
   const parsed = parseTtrpgCampaignContentV1(authored, rulePack)
   const report = validateTtrpgCampaignForPublicationV1(parsed, rulePack)
-  if (!report.valid) fail(`CampaignPack 发布预检失败:${report.errors.join('；')}`)
+  if (!report.valid) fail(((sfDetailP04)=>new SfProjectCopyText("/source_db210fb9e774d7edd821a876",`CampaignPack 发布预检失败:${sfDetailP04}`,{p0:sfDetailP04}))(sfCopyParameter(report.errors.join('；'))))
   const lockErrors = validateTtrpgCampaignDesignLocksV2({ design: brief.campaignDesign, campaign: parsed })
-  if (lockErrors.length) fail(`战役提案锁定内容未保持:${lockErrors.join('；')}`)
+  if (lockErrors.length) fail(((sfDetailP05)=>new SfProjectCopyText("/source_fdd259d48ee341145bc79d56",`战役提案锁定内容未保持:${sfDetailP05}`,{p0:sfDetailP05}))(sfCopyParameter(lockErrors.join('；'))))
   return parsed
 }

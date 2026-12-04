@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { ChatResult } from '../ai/client'
 import { assertTextOpenWorldBuildNewWorkV1, captureTextOpenWorldTaskExecutionInputV1 } from './source-admission'
@@ -39,8 +40,8 @@ const RECEIPT_KEYS = [
   'receiptHash',
 ] as const
 
-function fail(message: string): never {
-  throw ((sfErrorP0) => new SfProjectCopyError("/source_ae25d588b62b6fe8a69e8778", `[text-open-world-production-model] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
+function fail(message: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_ae25d588b62b6fe8a69e8778", `[text-open-world-production-model] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message))
 }
 
 function elapsed(startedAt: number): number {
@@ -92,7 +93,7 @@ function assertAtomicContextJson(contextText: string): void {
   try {
     JSON.parse(contextText)
   } catch {
-    fail('领域任务上下文必须保持为单一、完整的原子 JSON')
+    fail(new SfProjectCopyText("/source_e6a9614b5c8a2e8499d6bfa7",'领域任务上下文必须保持为单一、完整的原子 JSON'))
   }
 }
 
@@ -121,7 +122,7 @@ async function assertBindingReceipt(input: {
     || !SHA256.test(receipt.capabilityHash)
     || !Number.isInteger(receipt.boundAt) || receipt.boundAt < 0
     || typeof receipt.receiptHash !== 'string' || !SHA256.test(receipt.receiptHash)) {
-    fail('文本 capability receipt 与当前任务冻结 binding 不一致')
+    fail(new SfProjectCopyText("/source_a8d36297812525b015f79b9a",'文本 capability receipt 与当前任务冻结 binding 不一致'))
   }
   const { receiptHash, ...body } = receipt
   const expectedIdentityHash = await hashProductProductionValueV2({
@@ -137,10 +138,10 @@ async function assertBindingReceipt(input: {
     credentialPresent: receipt.credentialPresent,
   })
   if (expectedIdentityHash !== receipt.capabilityHash) {
-    fail('文本 capability receipt 身份 Hash 无效')
+    fail(new SfProjectCopyText("/source_0fe154b557b7bd26ab7ce79e",'文本 capability receipt 身份 Hash 无效'))
   }
   if (await hashProductProductionValueV2(body) !== receiptHash) {
-    fail('文本 capability receipt Hash 无效')
+    fail(new SfProjectCopyText("/source_9e44fba0f26de89e7fff993f",'文本 capability receipt Hash 无效'))
   }
 }
 
@@ -294,19 +295,19 @@ export async function executeTextOpenWorldProductionModelProtocolV1(input: {
     task: execution.task,
   })
   if (execution.authorDraftJson != null && !recoveryPolicy.authorDraftAllowed) {
-    fail(`${execution.task.taskKey} 禁止作者草稿替代模型评审`)
+    fail(((sfDetailP0)=>new SfProjectCopyText("/source_3316f76f0db96b348b1a1b7c",`${sfDetailP0} 禁止作者草稿替代模型评审`,{p0:sfDetailP0}))(sfCopyParameter(execution.task.taskKey)))
   }
   const requirementKey = execution.task.capabilityRequirementKeys[0]
   const binding = execution.capabilityBindings.find(item => item.requirementKey === requirementKey)
   if (!requirementKey || execution.task.capabilityRequirementKeys.length !== 1 || !binding) {
-    fail(`${execution.task.taskKey} 缺少唯一冻结文本 capability binding`)
+    fail(((sfDetailP02)=>new SfProjectCopyText("/source_284a9020d374dd389801b3ad",`${sfDetailP02} 缺少唯一冻结文本 capability binding`,{p0:sfDetailP02}))(sfCopyParameter(execution.task.taskKey)))
   }
   const startedAt = performance.now()
   const callPolicy = input.callPolicy ?? 'single-exact-context'
   const maximumCalls = callPolicy === 'bounded-derived-context'
     ? execution.attemptBudgetReservation?.modelCalls
       ?? execution.task.budgetReservation?.modelCalls
-      ?? fail(`${execution.task.taskKey} 缺少有界批处理模型调用预算`)
+      ?? fail(((sfDetailP03)=>new SfProjectCopyText("/source_7a690b8a4d8bd5f5221e1a01",`${sfDetailP03} 缺少有界批处理模型调用预算`,{p0:sfDetailP03}))(sfCopyParameter(execution.task.taskKey)))
     : 1
   let calls = 0
   let nextBulkDispatchAt = 0
@@ -339,7 +340,7 @@ export async function executeTextOpenWorldProductionModelProtocolV1(input: {
     }
   }
   if (callPolicy === 'bounded-derived-context' && execution.authorDraftJson != null) {
-    if (!input.textCapabilityReceipt) fail('作者草稿缺少非密钥文本 capability receipt')
+    if (!input.textCapabilityReceipt) fail(new SfProjectCopyText("/source_4f7fb82bf02e4d0e2d824996",'作者草稿缺少非密钥文本 capability receipt'))
     await assertBindingReceipt({
       receipt: input.textCapabilityReceipt,
       requirementKey,
@@ -367,10 +368,10 @@ export async function executeTextOpenWorldProductionModelProtocolV1(input: {
       buildId: execution.buildId, operation: '发送制作模型请求' })
     calls += 1
     if (callPolicy === 'single-exact-context' && calls !== 1) {
-      fail(`${execution.task.taskKey} 违反单次模型调用协议`)
+      fail(((sfDetailP04)=>new SfProjectCopyText("/source_7ce3fc01684f171864891257",`${sfDetailP04} 违反单次模型调用协议`,{p0:sfDetailP04}))(sfCopyParameter(execution.task.taskKey)))
     }
     if (callPolicy === 'bounded-derived-context' && calls > maximumCalls) {
-      fail(`${execution.task.taskKey} 越过本次 attempt 模型调用上限`)
+      fail(((sfDetailP05)=>new SfProjectCopyText("/source_3a553e891abfe1a6c6659f0c",`${sfDetailP05} 越过本次 attempt 模型调用上限`,{p0:sfDetailP05}))(sfCopyParameter(execution.task.taskKey)))
     }
     if (request.projectId !== execution.scope.projectId
       || request.requirementKey !== requirementKey
@@ -387,9 +388,9 @@ export async function executeTextOpenWorldProductionModelProtocolV1(input: {
     assertAtomicContextJson(request.contextText)
     if (execution.authorDraftJson != null) {
       if (callPolicy === 'bounded-derived-context') {
-        fail(`${execution.task.taskKey} 作者聚合稿不得再次调用模型`)
+        fail(((sfDetailP06)=>new SfProjectCopyText("/source_6331b5d402e2f1f326362609",`${sfDetailP06} 作者聚合稿不得再次调用模型`,{p0:sfDetailP06}))(sfCopyParameter(execution.task.taskKey)))
       }
-      if (!input.textCapabilityReceipt) fail('作者草稿缺少非密钥文本 capability receipt')
+      if (!input.textCapabilityReceipt) fail(new SfProjectCopyText("/source_4f7fb82bf02e4d0e2d824996",'作者草稿缺少非密钥文本 capability receipt'))
       await assertBindingReceipt({
         receipt: input.textCapabilityReceipt,
         requirementKey,
@@ -478,7 +479,7 @@ export async function executeTextOpenWorldProductionModelProtocolV1(input: {
         ?? estimatedInputTokens(deliveredRequest),
       outputTokens: providerUsage?.outputTokens ?? (output == null ? 0 : estimateTokens(output)),
     })
-    if (output == null) fail('文本 provider 没有返回字符串原文')
+    if (output == null) fail(new SfProjectCopyText("/source_7413df31bbc500ae760e429a",'文本 provider 没有返回字符串原文'))
     await persistModelOutput(output)
     if (execution.signal.aborted) throw new DOMException('Aborted', 'AbortError')
     await assertBindingReceipt({
@@ -495,7 +496,7 @@ export async function executeTextOpenWorldProductionModelProtocolV1(input: {
   try {
     const result = await input.factory({ runModel })(execution)
     if (callPolicy === 'single-exact-context' && (!captured || calls !== 1)) {
-      fail(`${execution.task.taskKey} 没有完成唯一草稿交接`)
+      fail(((sfDetailP07)=>new SfProjectCopyText("/source_fbbaa5b5ba77e0684a9fcb3a",`${sfDetailP07} 没有完成唯一草稿交接`,{p0:sfDetailP07}))(sfCopyParameter(execution.task.taskKey)))
     }
     if (callPolicy === 'bounded-derived-context' && !captured) {
       // A resumed bounded batch may restore every fragment from its durable

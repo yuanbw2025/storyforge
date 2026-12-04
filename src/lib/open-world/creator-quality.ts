@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { assertTextOpenWorldProductionNewWorkV1 } from './source-admission'
 import { db } from '../db/schema'
@@ -241,26 +242,26 @@ export interface TextOpenWorldCreatorQualityWorkspaceV1 {
   blockers: string[]
 }
 
-function fail(message: string): never {
-  throw ((sfErrorP0) => new SfProjectCopyError("/source_a832c3517908ae1a9d76ca58", `[text-open-world-creator-quality] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
+function fail(message: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_a832c3517908ae1a9d76ca58", `[text-open-world-creator-quality] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message))
 }
 
-function object(value: unknown, label: string): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(`${label} 必须是对象`)
+function object(value: unknown, label: string | SfProjectCopyFragment): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(((sfDetailP0)=>new SfProjectCopyText("/source_7cf1621755353d73468f17f0",`${sfDetailP0} 必须是对象`,{p0:sfDetailP0}))(sfCopyParameter(label)))
   return value as Record<string, unknown>
 }
 
-function boundedText(value: unknown, label: string, maximum: number, minimum = 1): string {
-  if (typeof value !== 'string') fail(`${label} 必须是文本`)
+function boundedText(value: unknown, label: string | SfProjectCopyFragment, maximum: number, minimum = 1): string {
+  if (typeof value !== 'string') fail(((sfDetailP02)=>new SfProjectCopyText("/source_fe9255bef01b796d0c62e1bb",`${sfDetailP02} 必须是文本`,{p0:sfDetailP02}))(sfCopyParameter(label)))
   const normalized = value.trim().normalize('NFC')
-  if (normalized.length < minimum || normalized.length > maximum) fail(`${label} 长度无效`)
+  if (normalized.length < minimum || normalized.length > maximum) fail(((sfDetailP03)=>new SfProjectCopyText("/source_1e9d5332a1b4f78522fe43b3",`${sfDetailP03} 长度无效`,{p0:sfDetailP03}))(sfCopyParameter(label)))
   return normalized
 }
 
-function boundedLines(value: unknown, label: string, maximumItems: number, maximumLength: number, minimumItems = 0): string[] {
-  if (!Array.isArray(value) || value.length < minimumItems || value.length > maximumItems) fail(`${label} 数量无效`)
-  const rows = value.map((item, index) => boundedText(item, `${label}[${index}]`, maximumLength))
-  if (new Set(rows).size !== rows.length) fail(`${label} 不能重复`)
+function boundedLines(value: unknown, label: string | SfProjectCopyFragment, maximumItems: number, maximumLength: number, minimumItems = 0): string[] {
+  if (!Array.isArray(value) || value.length < minimumItems || value.length > maximumItems) fail(((sfDetailP04)=>new SfProjectCopyText("/source_8e3231629b05b4c3482cf1b0",`${sfDetailP04} 数量无效`,{p0:sfDetailP04}))(sfCopyParameter(label)))
+  const rows = value.map((item, index) => boundedText(item, sfCopyPath(["","[","]"],[sfCopyParameter(label),sfCopyParameter(index)]), maximumLength))
+  if (new Set(rows).size !== rows.length) fail(((sfDetailP05)=>new SfProjectCopyText("/source_d02bd29b797e58f877f62b2f",`${sfDetailP05} 不能重复`,{p0:sfDetailP05}))(sfCopyParameter(label)))
   return rows
 }
 
@@ -273,7 +274,7 @@ function buildBindingFromRow(
   build: ProductBuildRecordV1,
 ): TextOpenWorldCreatorBuildBindingV1 {
   if (![build.packageHash, build.previewHash, build.manifestHash, build.qualityReportHash, build.rootTerminalReceiptHash]
-    .every(value => typeof value === 'string' && isSha256Hash(value))) fail('历史Build缺少终态Hash')
+    .every(value => typeof value === 'string' && isSha256Hash(value))) fail(new SfProjectCopyText("/source_fa9741f77554bd4d9847cfbc",'历史Build缺少终态Hash'))
   return {
     productionKey, buildNumber: build.buildNumber, packageHash: build.packageHash,
     previewHash: build.previewHash, manifestHash: build.manifestHash,
@@ -293,14 +294,14 @@ function acceptedArtifactPayload<T>(authority: BuildAuthorityV1, artifactKey: st
   const rows = authority.artifacts.filter(row => row.artifactKey === artifactKey)
     .sort((left, right) => right.version - left.version || right.updatedAt - left.updatedAt)
   const row = rows[0]
-  if (!row) fail(`校准缺少受治理Artifact:${artifactKey}`)
-  try { return JSON.parse(row.payloadJson) as T } catch { fail(`校准Artifact不是合法JSON:${artifactKey}`) }
+  if (!row) fail(((sfDetailP06)=>new SfProjectCopyText("/source_158ba4a5f63e3f7efc8b38b6",`校准缺少受治理Artifact:${sfDetailP06}`,{p0:sfDetailP06}))(sfCopyParameter(artifactKey)))
+  try { return JSON.parse(row.payloadJson) as T } catch { fail(((sfDetailP07)=>new SfProjectCopyText("/source_2418c90955d5ea4e5a0f89ae",`校准Artifact不是合法JSON:${sfDetailP07}`,{p0:sfDetailP07}))(sfCopyParameter(artifactKey))) }
 }
 
 function acceptedArtifactHash(authority: BuildAuthorityV1, artifactKey: string): string {
   const rows = authority.artifacts.filter(row => row.artifactKey === artifactKey)
     .sort((left, right) => right.version - left.version || right.updatedAt - left.updatedAt)
-  return rows[0]?.contentHash ?? fail(`校准缺少Artifact Hash:${artifactKey}`)
+  return rows[0]?.contentHash ?? fail(((sfDetailP08)=>new SfProjectCopyText("/source_da739dbe51e59af7ececb094",`校准缺少Artifact Hash:${sfDetailP08}`,{p0:sfDetailP08}))(sfCopyParameter(artifactKey)))
 }
 
 function calibrationArtifacts(authority: BuildAuthorityV1) {
@@ -345,7 +346,7 @@ async function verifyReusedCalibrationReview(
     || !stringListsEqual(previous.gateReceipt.evidenceRefs, [
       evidence.productionSemanticReview.reviewHash, evidence.independentReview.inputHash,
       evidence.independentReview.outputHash, evidence.productionUsage.ledgerHash,
-    ])) fail('复核必须引用当前Build完全相同输入的原始v1评分')
+    ])) fail(new SfProjectCopyText("/source_1d62c796b3c332928ec9fb78",'复核必须引用当前Build完全相同输入的原始v1评分'))
   // Only the provider review is reused. The old receipt's raw local Run IDs
   // and usage remain historical; V2 independently verifies current lineage.
 }
@@ -399,12 +400,12 @@ function canonicalRows<T extends { id?: number }>(rows: T[]): string {
     .map(row => ({ ...row, id: row.id ?? null })))
 }
 
-async function verifyOwnHash(value: Record<string, unknown>, hashKey: string, label: string): Promise<string> {
+async function verifyOwnHash(value: Record<string, unknown>, hashKey: string, label: string | SfProjectCopyFragment): Promise<string> {
   const claimed = value[hashKey]
-  if (typeof claimed !== 'string' || !isSha256Hash(claimed)) fail(`${label}.${hashKey} 无效`)
+  if (typeof claimed !== 'string' || !isSha256Hash(claimed)) fail(((sfDetailP09,sfDetailP1)=>new SfProjectCopyText("/source_d89b2075b403ff0017fd6558",`${sfDetailP09}.${sfDetailP1} 无效`,{p0:sfDetailP09,p1:sfDetailP1}))(sfCopyParameter(label),sfCopyParameter(hashKey)))
   const body = { ...value }
   delete body[hashKey]
-  if (await hashProductProductionValueV2(body) !== claimed) fail(`${label}.${hashKey} 校验失败`)
+  if (await hashProductProductionValueV2(body) !== claimed) fail(((sfDetailP010,sfDetailP12)=>new SfProjectCopyText("/source_400f72b33ff3ed2dc07f6bc6",`${sfDetailP010}.${sfDetailP12} 校验失败`,{p0:sfDetailP010,p1:sfDetailP12}))(sfCopyParameter(label),sfCopyParameter(hashKey)))
   return claimed
 }
 
@@ -413,57 +414,57 @@ async function parseReviewArtifact(
   kind: 'balance' | 'semantic',
 ): Promise<TextOpenWorldCreatorReviewSummaryV1> {
   let raw: unknown
-  try { raw = JSON.parse(artifact.payloadJson) } catch { fail(`${kind}评审 Artifact 不是合法JSON`) }
-  const row = object(raw, `${kind}评审`)
+  try { raw = JSON.parse(artifact.payloadJson) } catch { fail(((sfDetailP011)=>new SfProjectCopyText("/source_d806d54e50020962ed622cea",`${sfDetailP011}评审 Artifact 不是合法JSON`,{p0:sfDetailP011}))(sfCopyParameter(kind))) }
+  const row = object(raw, ((sfDetailP012)=>new SfProjectCopyText("/source_fc45c31de08b0c90c50bb8df",`${sfDetailP012}评审`,{p0:sfDetailP012}))(sfCopyParameter(kind)))
   const expectedSchema = `storyforge.text-open-world-${kind}-review`
   const hashKey = kind === 'balance' ? 'balanceReviewHash' : 'semanticReviewHash'
   if (row.schema !== expectedSchema || row.version !== 1 || row.productType !== 'text-open-world'
     || !Array.isArray(row.scores) || !Array.isArray(row.findings)
     || !['pass', 'repair-required'].includes(String(row.verdict))
     || !Number.isInteger(row.minimumScore) || !Number.isInteger(row.threshold)) {
-    fail(`${kind}评审身份或基础字段无效`)
+    fail(((sfDetailP013)=>new SfProjectCopyText("/source_00918485ae4df82e54005728",`${sfDetailP013}评审身份或基础字段无效`,{p0:sfDetailP013}))(sfCopyParameter(kind)))
   }
-  if (await hashProductProductionValueV2(raw) !== artifact.contentHash) fail(`${kind}评审 Artifact contentHash 无效`)
-  const reviewHash = await verifyOwnHash(row, hashKey, `${kind}评审`)
+  if (await hashProductProductionValueV2(raw) !== artifact.contentHash) fail(((sfDetailP014)=>new SfProjectCopyText("/source_d5be59fd8c68cf29e7413cae",`${sfDetailP014}评审 Artifact contentHash 无效`,{p0:sfDetailP014}))(sfCopyParameter(kind)))
+  const reviewHash = await verifyOwnHash(row, hashKey, ((sfDetailP015)=>new SfProjectCopyText("/source_fc45c31de08b0c90c50bb8df",`${sfDetailP015}评审`,{p0:sfDetailP015}))(sfCopyParameter(kind)))
   const scores = row.scores.map((value, index) => {
-    const score = object(value, `${kind}.scores[${index}]`)
+    const score = object(value, sfCopyPath(["",".scores[","]"],[sfCopyParameter(kind),sfCopyParameter(index)]))
     const number = Number(score.score)
-    if (!Number.isInteger(number) || number < 0 || number > 100) fail(`${kind}.scores[${index}].score 无效`)
+    if (!Number.isInteger(number) || number < 0 || number > 100) fail(((sfDetailP016,sfDetailP13)=>new SfProjectCopyText("/source_252ea504a99053a24ccc37d7",`${sfDetailP016}.scores[${sfDetailP13}].score 无效`,{p0:sfDetailP016,p1:sfDetailP13}))(sfCopyParameter(kind),sfCopyParameter(index)))
     return {
-      metricKey: boundedText(score.metricKey, `${kind}.scores[${index}].metricKey`, 100),
+      metricKey: boundedText(score.metricKey, sfCopyPath(["",".scores[","].metricKey"],[sfCopyParameter(kind),sfCopyParameter(index)]), 100),
       score: number,
-      rationale: boundedText(score.rationale, `${kind}.scores[${index}].rationale`, 4_000),
+      rationale: boundedText(score.rationale, sfCopyPath(["",".scores[","].rationale"],[sfCopyParameter(kind),sfCopyParameter(index)]), 4_000),
     }
   })
   const findings = row.findings.map((value, index) => {
-    const finding = object(value, `${kind}.findings[${index}]`)
-    const repair = object(finding.repair, `${kind}.findings[${index}].repair`)
+    const finding = object(value, sfCopyPath(["",".findings[","]"],[sfCopyParameter(kind),sfCopyParameter(index)]))
+    const repair = object(finding.repair, sfCopyPath(["",".findings[","].repair"],[sfCopyParameter(kind),sfCopyParameter(index)]))
     const findingScore = Number(finding.score)
     if (!['advisory', 'blocking'].includes(String(finding.severity))
       || !Number.isInteger(findingScore) || findingScore < 0 || findingScore > 100) {
-      fail(`${kind}.findings[${index}].severity/score 无效`)
+      fail(((sfDetailP017,sfDetailP14)=>new SfProjectCopyText("/source_a0d911e7864e59375de02fa8",`${sfDetailP017}.findings[${sfDetailP14}].severity/score 无效`,{p0:sfDetailP017,p1:sfDetailP14}))(sfCopyParameter(kind),sfCopyParameter(index)))
     }
-    const targetEntityKeys = boundedLines(finding.targetEntityKeys, `${kind}.findings[${index}].targetEntityKeys`, 1_000, 200)
-    const rawKey = boundedText(finding.key, `${kind}.findings[${index}].key`, 150)
+    const targetEntityKeys = boundedLines(finding.targetEntityKeys, sfCopyPath(["",".findings[","].targetEntityKeys"],[sfCopyParameter(kind),sfCopyParameter(index)]), 1_000, 200)
+    const rawKey = boundedText(finding.key, sfCopyPath(["",".findings[","].key"],[sfCopyParameter(kind),sfCopyParameter(index)]), 150)
     return {
       findingKey: `${kind}:${rawKey}`,
       reviewKind: kind,
       severity: finding.severity as 'advisory' | 'blocking',
-      metricKey: boundedText(finding.metricKey, `${kind}.findings[${index}].metricKey`, 100),
+      metricKey: boundedText(finding.metricKey, sfCopyPath(["",".findings[","].metricKey"],[sfCopyParameter(kind),sfCopyParameter(index)]), 100),
       score: findingScore,
-      summary: boundedText(finding.summary, `${kind}.findings[${index}].summary`, 1_000),
-      evidence: boundedText(finding.evidence, `${kind}.findings[${index}].evidence`, 4_000),
-      targetArtifactKey: boundedText(finding.targetArtifactKey, `${kind}.findings[${index}].targetArtifactKey`, 200),
+      summary: boundedText(finding.summary, sfCopyPath(["",".findings[","].summary"],[sfCopyParameter(kind),sfCopyParameter(index)]), 1_000),
+      evidence: boundedText(finding.evidence, sfCopyPath(["",".findings[","].evidence"],[sfCopyParameter(kind),sfCopyParameter(index)]), 4_000),
+      targetArtifactKey: boundedText(finding.targetArtifactKey, sfCopyPath(["",".findings[","].targetArtifactKey"],[sfCopyParameter(kind),sfCopyParameter(index)]), 200),
       targetEntityKeys,
-      repairTaskKey: boundedText(repair.targetTaskKey, `${kind}.findings[${index}].repair.targetTaskKey`, 200),
+      repairTaskKey: boundedText(repair.targetTaskKey, sfCopyPath(["",".findings[","].repair.targetTaskKey"],[sfCopyParameter(kind),sfCopyParameter(index)]), 200),
     } satisfies TextOpenWorldCreatorReviewFindingV1
   })
   if (new Set(scores.map(score => score.metricKey)).size !== scores.length
-    || new Set(findings.map(finding => finding.findingKey)).size !== findings.length) fail(`${kind}评审指标或finding重复`)
+    || new Set(findings.map(finding => finding.findingKey)).size !== findings.length) fail(((sfDetailP018)=>new SfProjectCopyText("/source_3754d6afca2ba38c0c6d097c",`${sfDetailP018}评审指标或finding重复`,{p0:sfDetailP018}))(sfCopyParameter(kind)))
   const minimumScore = Math.min(...scores.map(score => score.score))
   if (scores.length < 1 || minimumScore !== row.minimumScore
     || row.verdict === 'pass' && (minimumScore < Number(row.threshold) || findings.some(item => item.severity === 'blocking'))
-    || row.verdict === 'repair-required' && minimumScore >= Number(row.threshold)) fail(`${kind}评审结论不闭合`)
+    || row.verdict === 'repair-required' && minimumScore >= Number(row.threshold)) fail(((sfDetailP019)=>new SfProjectCopyText("/source_4a6b6a6fa6694ee91b810843",`${sfDetailP019}评审结论不闭合`,{p0:sfDetailP019}))(sfCopyParameter(kind)))
   return {
     reviewKind: kind,
     artifactHash: artifact.contentHash,
@@ -487,7 +488,7 @@ async function loadBuildAuthority(input: {
   if (!production || production.id == null
     || !await assertRecordInScope(scope, 'productProductions', production, { owner: 'work' })
     || production.productType !== 'text-open-world' || production.currentBuildNumber == null) {
-    fail('Production不存在、跨Work、产品错误或没有当前Build')
+    fail(new SfProjectCopyText("/source_287b2a32d952494cf1f5ad43",'Production不存在、跨Work、产品错误或没有当前Build'))
   }
   const build = await db.productBuilds
     .where('[productionId+buildNumber]').equals([production.id, production.currentBuildNumber]).first()
@@ -501,33 +502,33 @@ async function loadBuildAuthority(input: {
     && build.releasedProductReleaseId === production.currentProductReleaseId
   if (!build || build.id == null || input.expectedBuildId != null && build.id !== input.expectedBuildId
     || !await assertRecordInScope(scope, 'productBuilds', build, { owner: 'work' })
-    || (!previewAuthority && !releasedAuthority)) fail('当前Creator Build尚未封账、已发布绑定损坏或已经变化')
+    || (!previewAuthority && !releasedAuthority)) fail(new SfProjectCopyText("/source_de6fb0bcbf1e110717d310c9",'当前Creator Build尚未封账、已发布绑定损坏或已经变化'))
   const briefRow = await db.productProductionBriefs
     .where('[productionId+revision]').equals([production.id, build.briefRevision]).first()
   if (!briefRow || briefRow.id == null
     || !await assertRecordInScope(scope, 'productProductionBriefs', briefRow, { owner: 'work' })
     || briefRow.briefKind !== 'text-open-world-creator-v1' || briefRow.status !== 'authorized'
-    || briefRow.briefHash !== build.briefHash) fail('当前Build没有已授权Creator Brief')
+    || briefRow.briefHash !== build.briefHash) fail(new SfProjectCopyText("/source_62aa42ec823e5406d24e8d49",'当前Build没有已授权Creator Brief'))
   const derivedAuthority = await readTextOpenWorldCreatorDerivedBuildAuthorityV1({
     scope, buildId: build.id,
   })
   if (derivedAuthority.production.id !== production.id
     || derivedAuthority.build.id !== build.id
     || derivedAuthority.contracts.creatorBrief.briefHash !== briefRow.briefHash) {
-    fail('Creator派生Build授权与当前Brief不闭合')
+    fail(new SfProjectCopyText("/source_937bfbbd762f659530083828",'Creator派生Build授权与当前Brief不闭合'))
   }
   if (![build.packageHash, build.previewHash, build.manifestHash, build.qualityReportHash, build.rootTerminalReceiptHash]
-    .every(value => typeof value === 'string' && isSha256Hash(value))) fail('当前Build缺少终态Hash')
+    .every(value => typeof value === 'string' && isSha256Hash(value))) fail(new SfProjectCopyText("/source_2dcf4499db6d13011ff5f841",'当前Build缺少终态Hash'))
   const governance = await readTextOpenWorldArtifactGovernanceV1({ scope, productionId: production.id })
   if (governance.production.id !== production.id || governance.production.stateRevision !== production.stateRevision
     || governance.build.id !== build.id || governance.build.buildNumber !== build.buildNumber
-    || governance.build.planHash !== build.planHash) fail('Artifact治理快照与当前Build不一致')
+    || governance.build.planHash !== build.planHash) fail(new SfProjectCopyText("/source_492e3670167c8b91d9dcb8ab",'Artifact治理快照与当前Build不一致'))
   const artifacts = await readAcceptedBuildArtifacts({ scope, buildId: build.id })
   const currentArtifacts = governance.artifacts.filter(row => row.currentEpoch)
   const quality = parseProductBuildQualityReportV1(build.qualityReportJson)
   if (await hashProductProductionValueV2(quality) !== build.qualityReportHash
-    || quality.buildNumber !== build.buildNumber || quality.packageHash !== build.packageHash) fail('Build QualityReport绑定无效')
-  const artifact = (key: string) => artifacts.find(row => row.artifactKey === key) ?? fail(`缺少质量Artifact:${key}`)
+    || quality.buildNumber !== build.buildNumber || quality.packageHash !== build.packageHash) fail(new SfProjectCopyText("/source_99996f7d69e0731a85283134",'Build QualityReport绑定无效'))
+  const artifact = (key: string) => artifacts.find(row => row.artifactKey === key) ?? fail(((sfDetailP020)=>new SfProjectCopyText("/source_4b539f52d58177854f5df610",`缺少质量Artifact:${sfDetailP020}`,{p0:sfDetailP020}))(sfCopyParameter(key)))
   const reviews = await Promise.all([
     parseReviewArtifact(artifact('text-open-world.balance-review'), 'balance'),
     parseReviewArtifact(artifact('text-open-world.semantic-review'), 'semantic'),
@@ -607,7 +608,7 @@ async function assertAuthorityRowsUnchangedInTransaction(authority: BuildAuthori
     || canonicalRows([build]) !== authority.authorityRowsJson.build
     || canonicalRows([brief]) !== authority.authorityRowsJson.brief
     || canonicalRows(activeArtifacts) !== authority.authorityRowsJson.artifacts) {
-    fail('Creator质量写入前Production/Build/Brief/Artifact已变化')
+    fail(new SfProjectCopyText("/source_d66d4561859fff752cec3749",'Creator质量写入前Production/Build/Brief/Artifact已变化'))
   }
 }
 
@@ -683,10 +684,10 @@ async function verifyGenericReceiptRow<T>(input: {
     || input.row.status !== receipt.status || !input.statuses.includes(receipt.status)
     || input.row.receiptHash !== receipt.receiptHash
     || receipt.thresholdProfileId !== input.policyId || receipt.thresholdProfileVersion !== '1') {
-    fail(`质量回执索引或Hash无效:${input.gateId}`)
+    fail(((sfDetailP021)=>new SfProjectCopyText("/source_613ebd412a5a33bcfc1ef3c5",`质量回执索引或Hash无效:${sfDetailP021}`,{p0:sfDetailP021}))(sfCopyParameter(input.gateId)))
   }
   let raw: unknown
-  try { raw = JSON.parse(receipt.measuredJson) } catch { fail(`质量回执证据不是合法JSON:${input.gateId}`) }
+  try { raw = JSON.parse(receipt.measuredJson) } catch { fail(((sfDetailP022)=>new SfProjectCopyText("/source_7ee3b4c9b466c3589cfb28e5",`质量回执证据不是合法JSON:${sfDetailP022}`,{p0:sfDetailP022}))(sfCopyParameter(input.gateId))) }
   const evidence = input.parseEvidence(raw)
   return {
     row: input.row,
@@ -714,7 +715,7 @@ async function latestFixedReceipt<T>(input: {
   const row = rows[0]
   if (!row || row.id == null) return null
   if (!await assertRecordInScope(input.authority.scope, 'productQualityGateReceipts', row, { owner: 'work' })) {
-    fail(`质量回执跨Work:${input.gateId}`)
+    fail(((sfDetailP023)=>new SfProjectCopyText("/source_7570b37cb0e1e8894e43b0e6",`质量回执跨Work:${sfDetailP023}`,{p0:sfDetailP023}))(sfCopyParameter(input.gateId)))
   }
   return verifyGenericReceiptRow({ ...input, row: row as ProductQualityGateReceiptRecordV1 & { id: number } })
 }
@@ -729,7 +730,7 @@ async function latestCalibrationReceipt(
   const row = rows[0]
   if (row?.id == null) return null
   if (!await assertRecordInScope(authority.scope, 'productQualityGateReceipts', row, { owner: 'work' })) {
-    fail('独立校准回执跨Work')
+    fail(new SfProjectCopyText("/source_4ec7f202e5b342ecb5e1a533",'独立校准回执跨Work'))
   }
   const gate = parseProductQualityGateReceiptV1(row.receiptJson)
   const evidence = parseTextOpenWorldCreatorCalibrationEvidence(JSON.parse(gate.measuredJson))
@@ -757,8 +758,8 @@ async function hashTextOpenWorldCreatorEventStreamV1(events: readonly ProductRun
 function parseCommandActionKey(event: ProductRuntimeEvent): string | null {
   if (event.type !== 'text-open-world.command.committed') return null
   try {
-    const raw = object(JSON.parse(event.payloadJson), 'command event')
-    const envelope = object(raw.envelope, 'command envelope')
+    const raw = object(JSON.parse(event.payloadJson), new SfProjectCopyText("/source_fb14fe27b8fb837363e94b73",'command event'))
+    const envelope = object(raw.envelope, new SfProjectCopyText("/source_418400aef7cac7c46f62e328",'command envelope'))
     return typeof envelope.actionKey === 'string' && STABLE_KEY.test(envelope.actionKey) ? envelope.actionKey : null
   } catch { return null }
 }
@@ -788,7 +789,7 @@ async function createSessionWitness(input: {
   if (session.projectId !== authority.scope.projectId || session.worldId !== authority.scope.worldId
     || session.workId !== authority.scope.workId || (!buildPreview && !formalRelease)
     || session.kind !== 'text-open-world'
-    || session.runtimeSourceHash !== authority.build.packageHash) fail('灰盒Session未绑定当前Creator Build')
+    || session.runtimeSourceHash !== authority.build.packageHash) fail(new SfProjectCopyText("/source_a74a0becd175b98436b4a5b9",'灰盒Session未绑定当前Creator Build'))
   const [state, version, headInspection, events, checkpoints] = await Promise.all([
     readProductRuntimeState(session.id),
     readProductRuntimeStateVersion(session.id),
@@ -801,16 +802,16 @@ async function createSessionWitness(input: {
     || events.length < 1 || events[events.length - 1]?.sequence !== state.lastSequence
     || events.some((event, index) => event.projectId !== authority.scope.projectId
       || event.sessionId !== session.id || event.sequence !== index + 1
-      || (event.worldGroupId ?? null) !== (session.worldGroupId ?? null))) fail('灰盒Session事件重放或缓存头无效')
+      || (event.worldGroupId ?? null) !== (session.worldGroupId ?? null))) fail(new SfProjectCopyText("/source_fbbc9142f1dabb0651249869",'灰盒Session事件重放或缓存头无效'))
   const validCheckpointHashes: string[] = []
   for (const checkpoint of checkpoints.sort((left, right) => left.throughSequence - right.throughSequence || (left.id ?? 0) - (right.id ?? 0))) {
     if (checkpoint.id == null || checkpoint.projectId !== authority.scope.projectId
       || checkpoint.sessionId !== session.id || (checkpoint.worldGroupId ?? null) !== (session.worldGroupId ?? null)) {
-      fail('灰盒Checkpoint作用域无效')
+      fail(new SfProjectCopyText("/source_88851b93935dc7b0220d4783",'灰盒Checkpoint作用域无效'))
     }
     const inspection = await inspectTextOpenWorldCheckpointV1(checkpoint.id)
     const valid = inspection.valid || await verifyProductRuntimeCheckpoint(checkpoint.id)
-    if (!valid) fail('灰盒Checkpoint不能重放')
+    if (!valid) fail(new SfProjectCopyText("/source_9ba0200efa183fcf8345d383",'灰盒Checkpoint不能重放'))
     validCheckpointHashes.push(checkpoint.stateHash)
   }
   validCheckpointHashes.sort()
@@ -908,7 +909,7 @@ async function captureFullPlaytestRuntimeAIV1(
   )))).flat().sort((left, right) => (left.id ?? -1) - (right.id ?? -1))
   if (runRows.some(run => run.id == null || run.projectId !== authority.scope.projectId
     || !sessionIds.includes(run.productRuntimeSessionId ?? -1) || run.workId != null
-    || run.productBuildId != null)) fail('完整试玩运行时AI Run作用域无效')
+    || run.productBuildId != null)) fail(new SfProjectCopyText("/source_ae1b464f43aa2a6ff15ba720",'完整试玩运行时AI Run作用域无效'))
   const rawEventRows = (await Promise.all(runRows.map(run => (
     db.agentRunEvents.where('runId').equals(run.id!).sortBy('sequence')
   )))).flat().sort((left, right) => left.runId - right.runId || left.sequence - right.sequence)
@@ -934,7 +935,7 @@ async function captureFullPlaytestRuntimeAIV1(
         const key = `${event.generation}:${event.payload.stepId}:${event.payload.attempt}`
         const starts = pending.get(key) ?? []
         const startedAt = starts.shift()
-        if (startedAt == null || event.createdAt < startedAt) fail('完整试玩运行时AI请求/响应顺序无效')
+        if (startedAt == null || event.createdAt < startedAt) fail(new SfProjectCopyText("/source_f3972820175eb0dcbdbb7089",'完整试玩运行时AI请求/响应顺序无效'))
         waits.push(event.createdAt - startedAt)
         if (starts.length) pending.set(key, starts)
         else pending.delete(key)
@@ -950,7 +951,7 @@ async function captureFullPlaytestRuntimeAIV1(
       terminalReceiptHash: snapshot.run.terminalReceiptHash ?? null, eventHash,
     })
   }
-  if (freeInputResponseCount < 1) fail('完整试玩必须至少真实完成一次玩家自由输入runtime-intent响应')
+  if (freeInputResponseCount < 1) fail(new SfProjectCopyText("/source_eb0175283753430cd159b3c9",'完整试玩必须至少真实完成一次玩家自由输入runtime-intent响应'))
   const evidenceHash = await hashProductProductionValueV2(portableRuns)
   return {
     evidence: {
@@ -991,7 +992,7 @@ async function parseIssueReceipt(
       ] : []),
     ])
     || receipt.gateReceipt.environmentHash !== null
-    || receipt.gateReceipt.createdAt !== receipt.evidence.reportedAt) fail('问题回执与当前Build或索引不闭合')
+    || receipt.gateReceipt.createdAt !== receipt.evidence.reportedAt) fail(new SfProjectCopyText("/source_a1f98215c3a3a4dd093fb553",'问题回执与当前Build或索引不闭合'))
   return receipt
 }
 
@@ -1014,7 +1015,7 @@ async function parseIssueWaiverReceipt(
     || !stringListsEqual(receipt.gateReceipt.inputHashes, [authority.build.packageHash, issue.receiptHash])
     || !stringListsEqual(receipt.gateReceipt.evidenceRefs, [issue.receiptHash])
     || receipt.gateReceipt.environmentHash !== null
-    || receipt.gateReceipt.createdAt !== receipt.evidence.confirmedAt) fail('问题软豁免与原问题或Build不闭合')
+    || receipt.gateReceipt.createdAt !== receipt.evidence.confirmedAt) fail(new SfProjectCopyText("/source_26f6622bcd14a9acdb136632",'问题软豁免与原问题或Build不闭合'))
   return receipt
 }
 
@@ -1030,7 +1031,7 @@ async function readIssues(authority: ReceiptAuthorityV1): Promise<Array<{
     waiver: VerifiedReceiptV1<TextOpenWorldCreatorIssueWaiverEvidenceV1> | null
   }> = []
   for (const raw of issueRows) {
-    if (!await assertRecordInScope(authority.scope, 'productQualityGateReceipts', raw, { owner: 'work' })) fail('问题回执跨Work')
+    if (!await assertRecordInScope(authority.scope, 'productQualityGateReceipts', raw, { owner: 'work' })) fail(new SfProjectCopyText("/source_67c7161d8121e72713788dab",'问题回执跨Work'))
     const issue = await parseIssueReceipt(authority, raw as ProductQualityGateReceiptRecordV1 & { id: number })
     const matching = waiverRows.filter(row => row.gateId === `${TEXT_OPEN_WORLD_CREATOR_ISSUE_WAIVER_GATE_PREFIX_V1}${issue.evidence.issueFingerprint.slice(0, 24)}`)
       .sort((left, right) => right.createdAt - left.createdAt || (right.id ?? -1) - (left.id ?? -1))
@@ -1081,7 +1082,7 @@ async function readGrayboxReceipt(authority: BuildAuthorityV1): Promise<Verified
       session.currentStateHash, session.eventStreamHash, ...session.checkpointStateHashes,
     ]))
     || receipt.gateReceipt.environmentHash !== await hashProductProductionValueV2(receipt.evidence.environment)
-    || receipt.gateReceipt.createdAt !== receipt.evidence.confirmedAt) fail('灰盒回执与当前Build/环境不闭合')
+    || receipt.gateReceipt.createdAt !== receipt.evidence.confirmedAt) fail(new SfProjectCopyText("/source_b0d03c537a012aaca784106a",'灰盒回执与当前Build/环境不闭合'))
   return receipt
 }
 
@@ -1120,7 +1121,7 @@ async function readFullPlaytestReceipt(input: {
       ]),
     ])
     || receipt.gateReceipt.environmentHash !== await hashProductProductionValueV2(evidence.environment)
-    || receipt.gateReceipt.createdAt !== evidence.confirmedAt) fail('完整真人试玩回执与当前Build、校准或问题集不闭合')
+    || receipt.gateReceipt.createdAt !== evidence.confirmedAt) fail(new SfProjectCopyText("/source_855c313bfbdbfe4ebc3cdf9e",'完整真人试玩回执与当前Build、校准或问题集不闭合'))
   return receipt
 }
 
@@ -1174,7 +1175,7 @@ async function captureReleaseSaveV1(input: {
     || session.workId !== scope.workId || session.kind !== 'text-open-world'
     || session.productBuildId != null || session.productReleaseId !== release.release.id
     || session.runtimeSourceHash !== release.manifest.packageHash) {
-    fail('更新验证存档没有固定在指定正式Release')
+    fail(new SfProjectCopyText("/source_b414f73102c422c1722ef257",'更新验证存档没有固定在指定正式Release'))
   }
   const allEvents = await db.productRuntimeEvents.where('sessionId').equals(session.id).sortBy('sequence')
   const throughSequence = input.throughSequence ?? allEvents.length
@@ -1183,7 +1184,7 @@ async function captureReleaseSaveV1(input: {
     || allEvents.some((event, index) => event.projectId !== scope.projectId
       || event.sessionId !== session.id || event.sequence !== index + 1
       || (event.worldGroupId ?? null) !== (session.worldGroupId ?? null))) {
-    fail('更新验证存档事件前缀不完整或越界')
+    fail(new SfProjectCopyText("/source_75f3793fcef16a13d059adab",'更新验证存档事件前缀不完整或越界'))
   }
   const events = allEvents.slice(0, throughSequence)
   const stateHash = throughSequence === allEvents.length
@@ -1232,7 +1233,7 @@ async function updateVerificationContextV1(input: {
     .filter(row => row.releasedProductReleaseId === authority.build.sourceProductReleaseId).toArray()
   if (sourceBuildRows.length !== 1 || sourceBuildRows[0]?.id == null
     || sourceBuildRows[0].buildNumber >= authority.build.buildNumber) {
-    fail('更新修复Build没有绑定唯一已发布源版本')
+    fail(new SfProjectCopyText("/source_cecb3f3c8e8418cddbeac15c",'更新修复Build没有绑定唯一已发布源版本'))
   }
   const sourceBuild = sourceBuildRows[0] as ProductBuildRecordV1 & { id: number }
   const repairAuthorizations = []
@@ -1240,7 +1241,7 @@ async function updateVerificationContextV1(input: {
     if (command.type !== 'authorize-text-open-world-creator-repair') continue
     repairAuthorizations.push(await parseTextOpenWorldCreatorRepairAuthorizationV1(command.resultJson))
   }
-  if (!repairAuthorizations.length) fail('更新Build派生链缺少局部修复授权')
+  if (!repairAuthorizations.length) fail(new SfProjectCopyText("/source_87aedb58ee2c996712a84935",'更新Build派生链缺少局部修复授权'))
   const derivedCommandHashes = [...new Set(await Promise.all(authority.derivedCommandChain.map(async command => (
     hashProductProductionValueV2({
       type: command.type,
@@ -1251,11 +1252,11 @@ async function updateVerificationContextV1(input: {
   const targetTaskKeys = [...new Set(repairAuthorizations.flatMap(row => row.impactPlan.targetTaskKeys))].sort()
   const staleTaskKeys = [...new Set(repairAuthorizations.flatMap(row => row.impactPlan.staleTaskKeys))].sort()
   const sourceReleaseRoot = await db.productReleases.get(authority.build.sourceProductReleaseId)
-  if (!sourceReleaseRoot) fail('更新源Release不存在')
+  if (!sourceReleaseRoot) fail(new SfProjectCopyText("/source_803207e79dc355d8f728bda0",'更新源Release不存在'))
   const sourceRelease = await verifyOwnedTextOpenWorldPlayerReleaseV1(authority.scope, sourceReleaseRoot)
   if (sourceRelease.manifest.productionProvenance.buildNumber !== sourceBuild.buildNumber
     || sourceRelease.manifest.packageHash !== sourceBuild.packageHash) {
-    fail('更新源Release与修复基线Build不闭合')
+    fail(new SfProjectCopyText("/source_7d1e6e44acbf90903bfaa735",'更新源Release与修复基线Build不闭合'))
   }
   const sourceAuthority: ReceiptAuthorityV1 = {
     scope: authority.scope,
@@ -1263,7 +1264,7 @@ async function updateVerificationContextV1(input: {
     buildBinding: buildBindingFromRow(authority.production.productionKey, sourceBuild),
   }
   const sourceCalibration = await latestCalibrationReceipt(sourceAuthority)
-  if (sourceCalibration && sourceCalibration.status !== 'passed') fail('更新源版本独立校准尚未通过')
+  if (sourceCalibration && sourceCalibration.status !== 'passed') fail(new SfProjectCopyText("/source_d6a0b2ed2cdf6137fbbe5544",'更新源版本独立校准尚未通过'))
   const sourceIssues = await readIssues(sourceAuthority)
   const sourceIssueSet = await currentIssueSet(sourceIssues)
   const sourceFullPlaytest = await readFullPlaytestReceipt({
@@ -1272,12 +1273,12 @@ async function updateVerificationContextV1(input: {
   if (!sourceCalibration || !sourceFullPlaytest || sourceFullPlaytest.status !== 'needs-human'
     || sourceFullPlaytest.evidence.outcome !== 'repair-required'
     || !bindingEquals(sourceFullPlaytest.evidence.build, sourceAuthority.buildBinding)) {
-    fail('已发布源版本缺少真人发现问题的完整试玩回执')
+    fail(new SfProjectCopyText("/source_543dbcae6821bb424de97540",'已发布源版本缺少真人发现问题的完整试玩回执'))
   }
   const repairIssues = sourceIssues.filter(row => row.issue.evidence.severity === 'blocking'
     || (row.issue.evidence.severity === 'advisory' && !row.waiver))
   const sourceLowScores = sourceFullPlaytest.evidence.assessments.filter(row => row.rating < 3)
-  if (repairIssues.length + sourceLowScores.length < 1) fail('源版本完整试玩没有需要修复的问题或低分项')
+  if (repairIssues.length + sourceLowScores.length < 1) fail(new SfProjectCopyText("/source_fe90af1107efc9368b4f89d6",'源版本完整试玩没有需要修复的问题或低分项'))
   const runtimePackage = parseProductRuntimePackageV1(
     acceptedArtifactPayload<ProductRuntimePackageV1>(authority, 'text-open-world.runtime-package'),
   )
@@ -1295,21 +1296,21 @@ async function updateVerificationContextV1(input: {
   })
   let storedCompatibility: unknown
   try { storedCompatibility = JSON.parse(authority.build.compatibilityJson) }
-  catch { fail('更新Build兼容报告不是合法JSON') }
+  catch { fail(new SfProjectCopyText("/source_3fff766393bc52040eb25791",'更新Build兼容报告不是合法JSON')) }
   if (canonicalProductProductionJsonV2(storedCompatibility)
-    !== canonicalProductProductionJsonV2(compatibility)) fail('更新Build兼容报告与当前RuntimePackage复算不一致')
-  if (compatibility.migrationPolicy === 'initial-session') fail('修复Build不能使用首版存档策略')
+    !== canonicalProductProductionJsonV2(compatibility)) fail(new SfProjectCopyText("/source_5002d44d66f84390c862169b",'更新Build兼容报告与当前RuntimePackage复算不一致'))
+  if (compatibility.migrationPolicy === 'initial-session') fail(new SfProjectCopyText("/source_f51d92678d63064e40aeada5",'修复Build不能使用首版存档策略'))
   let targetRelease: Awaited<ReturnType<typeof verifyOwnedTextOpenWorldPlayerReleaseV1>> | null = null
   if (authority.build.status === 'released' && authority.build.releasedProductReleaseId != null) {
     const targetReleaseRoot = await db.productReleases.get(authority.build.releasedProductReleaseId)
-    if (!targetReleaseRoot) fail('修复版Release不存在')
+    if (!targetReleaseRoot) fail(new SfProjectCopyText("/source_6031108f8f1159f61d2b9dee",'修复版Release不存在'))
     targetRelease = await verifyOwnedTextOpenWorldPlayerReleaseV1(authority.scope, targetReleaseRoot)
     const parent = targetRelease.manifest.lineage.parentRelease
     if (targetRelease.manifest.productionProvenance.buildNumber !== authority.build.buildNumber
       || targetRelease.manifest.packageHash !== authority.build.packageHash
       || parent?.releaseUid !== sourceRelease.manifest.lineage.releaseUid
       || parent.releaseHash !== sourceRelease.manifest.releaseIdentityHash) {
-      fail('修复版Release没有形成源版本的直接不可变后继')
+      fail(new SfProjectCopyText("/source_e1919dfb30bbcedeb7865bd9",'修复版Release没有形成源版本的直接不可变后继'))
     }
   }
   const sourceSessions = (await db.productRuntimeSessions
@@ -1338,7 +1339,7 @@ async function updateVerificationContextV1(input: {
       .find(item => item.criterionKey === row.criterionKey)?.rating
     if (input.targetFullPlaytest?.status === 'passed'
       && (targetRating == null || targetRating < 3)) {
-      fail(`修复版完整试玩没有把低分项提升到通过线:${row.criterionKey}`)
+      fail(((sfDetailP024)=>new SfProjectCopyText("/source_578abfff765e8298769d1b5e",`修复版完整试玩没有把低分项提升到通过线:${sfDetailP024}`,{p0:sfDetailP024}))(sfCopyParameter(row.criterionKey)))
     }
     return {
       criterionKey: row.criterionKey,
@@ -1489,7 +1490,7 @@ async function readUpdateVerificationReceipt(input: {
     || !stringListsEqual(receipt.gateReceipt.inputHashes, inputHashes)
     || !stringListsEqual(receipt.gateReceipt.evidenceRefs, evidenceRefs)
     || receipt.gateReceipt.environmentHash !== null
-    || receipt.gateReceipt.createdAt !== evidence.verifiedAt) fail('修复版更新验证回执与当前Release链不闭合')
+    || receipt.gateReceipt.createdAt !== evidence.verifiedAt) fail(new SfProjectCopyText("/source_2379070d8700614307dd1492",'修复版更新验证回执与当前Release链不闭合'))
   return receipt
 }
 
@@ -1503,7 +1504,7 @@ async function readCalibrationReceipt(
     scope: authority.scope, buildId: authority.build.id,
   })
   const generator = derived.contracts.start.preflight.providerBinding
-  const quote = derived.contracts.start.preflight.priceQuote ?? fail('校准Build缺少冻结价格快照')
+  const quote = derived.contracts.start.preflight.priceQuote ?? fail(new SfProjectCopyText("/source_1fe57017b08efcc20ea91d0b",'校准Build缺少冻结价格快照'))
   const lineage = evidence.version === 2 ? await readTextOpenWorldCalibrationLineageV1({
     scope: authority.scope, productionId: authority.production.id, buildId: authority.build.id,
   }) : null
@@ -1520,20 +1521,20 @@ async function readCalibrationReceipt(
       || canonicalProductProductionJsonV2(evidence.checks.filter(check =>
         ['production-call-usage-observed', 'production-budget-and-cost'].includes(check.key)))
         !== canonicalProductProductionJsonV2(textOpenWorldCalibrationLineageChecksV1(lineage.sources))) {
-      fail('独立校准制作来源、用量或预算检查已变化')
+      fail(new SfProjectCopyText("/source_9cc05e682e720f971e12a365",'独立校准制作来源、用量或预算检查已变化'))
     }
     if (evidence.reusedReviewReceiptHash) {
       const row = await db.productQualityGateReceipts.where('[buildId+gateId+receiptHash]').equals([
         authority.build.id, TEXT_OPEN_WORLD_CREATOR_CALIBRATION_GATE_ID_V1, evidence.reusedReviewReceiptHash,
       ]).first()
-      if (row?.id == null) fail('复核缺少原始独立评分回执')
+      if (row?.id == null) fail(new SfProjectCopyText("/source_a763d62d0d3c7ff73917ec8a",'复核缺少原始独立评分回执'))
       const previous = await latestCalibrationReceipt(authority, row as ProductQualityGateReceiptRecordV1 & { id: number })
-      if (previous?.evidence.version !== 1) fail('复核只能引用原始v1评分，不能形成回执循环')
+      if (previous?.evidence.version !== 1) fail(new SfProjectCopyText("/source_cad3db34c93010c035844d60",'复核只能引用原始v1评分，不能形成回执循环'))
       await verifyReusedCalibrationReview(authority, previous, buildTextOpenWorldCreatorCalibrationContextV1({
         ...calibrationArtifacts(authority), buildPackageHash: authority.build.packageHash,
       }), { provider: generator.provider, model: generator.model, bindingHash: generator.bindingHash })
       if (canonicalProductProductionJsonV2(previous.evidence.independentReview)
-        !== canonicalProductProductionJsonV2(evidence.independentReview)) fail('复核改写了原始模型评分')
+        !== canonicalProductProductionJsonV2(evidence.independentReview)) fail(new SfProjectCopyText("/source_1c11843aea291c96965016fc",'复核改写了原始模型评分'))
     }
   }
   const semanticReview = acceptedArtifactPayload<TextOpenWorldSemanticReviewV1>(authority, 'text-open-world.semantic-review')
@@ -1576,7 +1577,7 @@ async function readCalibrationReceipt(
       ...additionalHashes,
     ])
     || receipt.gateReceipt.environmentHash !== null
-    || receipt.gateReceipt.createdAt !== evidence.evaluatedAt) fail('发布校准回执与当前Build/模型/账本不闭合')
+    || receipt.gateReceipt.createdAt !== evidence.evaluatedAt) fail(new SfProjectCopyText("/source_0686147887d48a881c1b3b03",'发布校准回执与当前Build/模型/账本不闭合'))
   return receipt
 }
 
@@ -1607,11 +1608,11 @@ async function readSemanticDecisionReceipt(authority: BuildAuthorityV1): Promise
       review.reviewHash, ...review.findings.map(finding => finding.findingKey),
     ]))
     || receipt.gateReceipt.environmentHash !== null
-    || receipt.gateReceipt.createdAt !== receipt.evidence.confirmedAt) fail('语义发布决定与当前双评审不闭合')
+    || receipt.gateReceipt.createdAt !== receipt.evidence.confirmedAt) fail(new SfProjectCopyText("/source_c7392d407cb5379e8cc6b6b5",'语义发布决定与当前双评审不闭合'))
   const findingKeys = authority.reviews.flatMap(review => review.findings.map(finding => finding.findingKey)).sort()
   const waiverKeys = receipt.evidence.waivers.map(waiver => waiver.findingKey).sort()
   if (findingKeys.length !== waiverKeys.length || findingKeys.some((key, index) => key !== waiverKeys[index])) {
-    fail('语义发布决定未逐项覆盖当前建议finding')
+    fail(new SfProjectCopyText("/source_600a1821998621856c38329f",'语义发布决定未逐项覆盖当前建议finding'))
   }
   return receipt
 }
@@ -1699,7 +1700,7 @@ async function readQualityWorkspaceWithAuthority(authority: BuildAuthorityV1): P
       authority.hardChecks.flatMap(check => check.evidenceHashes))
     || hardReceipt.gateReceipt.environmentHash !== null
     || hardReceipt.gateReceipt.createdAt !== hardReceipt.evidence.evaluatedAt)) {
-    fail('硬门回执与当前治理快照不闭合')
+    fail(new SfProjectCopyText("/source_e0cb8717ba5742dccb4a92ea",'硬门回执与当前治理快照不闭合'))
   }
   const [calibrationReceipt, semanticReceipt, grayboxReceipt] = await Promise.all([
     readCalibrationReceipt(authority), readSemanticDecisionReceipt(authority), readGrayboxReceipt(authority),
@@ -1808,14 +1809,14 @@ export async function recordTextOpenWorldCreatorCalibrationV1(input: {
   const productionUsage = lineage.sources[lineage.sources.length - 1].usage
   const previous = input.reuseReceiptHash ? await latestCalibrationReceipt(authority) : null
   if (input.reuseReceiptHash && previous?.receiptHash !== input.reuseReceiptHash) {
-    fail('复核必须引用当前Build最新的原始v1评分')
+    fail(new SfProjectCopyText("/source_a28a18734e8aaecac3a74c4f",'复核必须引用当前Build最新的原始v1评分'))
   }
   if (previous) await verifyReusedCalibrationReview(authority, previous, context, {
     provider: state.generator.provider, model: state.generator.model, bindingHash: state.generator.bindingHash,
   })
   const semanticMetrics = new Set(['mainline-arc', 'significant-stories', 'repetition', 'duration-and-guidance'])
   const productionSemanticScores = semanticReview.scores.filter(score => semanticMetrics.has(score.metricKey))
-  if (productionSemanticScores.length !== semanticMetrics.size) fail('正式语义评审缺少G7-11所需指标')
+  if (productionSemanticScores.length !== semanticMetrics.size) fail(new SfProjectCopyText("/source_5dd7e42ad3fc32f9b1f20026",'正式语义评审缺少G7-11所需指标'))
   // Resolve all deterministic evidence before spending a provider call. A
   // ledger/schema failure must not discard an otherwise valid model review.
   const independentReview = previous?.evidence.independentReview ?? await (dependencies.runReview ?? runTextOpenWorldCreatorIndependentCalibrationReviewV1)({
@@ -1823,7 +1824,7 @@ export async function recordTextOpenWorldCreatorCalibrationV1(input: {
     frozenResolution: state.graderResolution, context, signal: input.signal,
   })
   if (!previous && (independentReview.provider !== state.readiness.grader.provider
-    || independentReview.model !== state.readiness.grader.model)) fail('独立grader返回身份与冻结路由不一致')
+    || independentReview.model !== state.readiness.grader.model)) fail(new SfProjectCopyText("/source_2a03aa3c3a21dd163b64ad9f",'独立grader返回身份与冻结路由不一致'))
   const checks: TextOpenWorldCreatorCalibrationEvidence['checks'] = [
     {
       key: 'real-independent-provider-identities',
@@ -1916,7 +1917,7 @@ export async function recordTextOpenWorldCreatorCalibrationV1(input: {
     await assertAuthorityRowsUnchangedInTransaction(authority)
     await assertTextOpenWorldCalibrationLineageUnchangedV1(lineage)
     if (previous && canonicalProductProductionJsonV2(await db.productQualityGateReceipts.get(previous.rowId))
-      !== canonicalProductProductionJsonV2(previous.row)) fail('原始独立评分在复核期间已变化')
+      !== canonicalProductProductionJsonV2(previous.row)) fail(new SfProjectCopyText("/source_77c6c72eea4f0a9322babc22",'原始独立评分在复核期间已变化'))
     const existing = await db.productQualityGateReceipts
       .where('[buildId+gateId+receiptHash]').equals([authority.build.id, receipt.gateId, receipt.receiptHash]).first()
     if (existing?.id != null) return existing as ProductQualityGateReceiptRecordV1 & { id: number }
@@ -1945,16 +1946,16 @@ export async function recordTextOpenWorldCreatorGrayboxV1(input: {
   assertTextOpenWorldProductionNewWorkV1(authority.production, authority.briefRow, '新增制作质量验收')
   const sessionIds = [...new Set(input.sessionIds)]
   if (sessionIds.length !== input.sessionIds.length || sessionIds.length < 1 || sessionIds.length > 6
-    || sessionIds.some(id => !Number.isInteger(id) || id < 1)) fail('灰盒Session选择无效')
+    || sessionIds.some(id => !Number.isInteger(id) || id < 1)) fail(new SfProjectCopyText("/source_80f9fbc23f6c97d2c26dd534",'灰盒Session选择无效'))
   const sessionRows = await db.productRuntimeSessions.bulkGet(sessionIds)
-  if (sessionRows.some(row => !row || row.id == null)) fail('灰盒Session不存在')
+  if (sessionRows.some(row => !row || row.id == null)) fail(new SfProjectCopyText("/source_a01cbc9afdb9727abcf532e5",'灰盒Session不存在'))
   const witnesses = await Promise.all(sessionRows.map(row => createSessionWitness({
     authority, session: row as ProductRuntimeSession & { id: number },
   })))
   const combinedCoverageKeys = [...new Set(witnesses.flatMap(row => row.candidate.coverageKeys))].sort()
   const missing = TEXT_OPEN_WORLD_CREATOR_GRAYBOX_COVERAGE_KEYS_V1.filter(key => !combinedCoverageKeys.includes(key))
-  if (missing.length) fail(`灰盒试玩未覆盖首版标准路径:${missing.join(',')}`)
-  if (!witnesses.some(row => row.candidate.completed)) fail('灰盒试玩至少需要一个已完成主线的Session')
+  if (missing.length) fail(((sfDetailP025)=>new SfProjectCopyText("/source_2cbd58eeb202588d6b6f0056",`灰盒试玩未覆盖首版标准路径:${sfDetailP025}`,{p0:sfDetailP025}))(sfCopyParameter(missing.join(','))))
+  if (!witnesses.some(row => row.candidate.completed)) fail(new SfProjectCopyText("/source_cf6ee8cb5299e3dfbd7432a8",'灰盒试玩至少需要一个已完成主线的Session'))
   const confirmedAt = Math.max(Date.now(), ...witnesses.map(row => row.candidate.updatedAt))
   const evidence = parseTextOpenWorldCreatorGrayboxEvidenceV1({
     schema: 'storyforge.text-open-world-creator-graybox-evidence', version: 1,
@@ -1989,7 +1990,7 @@ export async function recordTextOpenWorldCreatorGrayboxV1(input: {
       const checkpoints = await db.productRuntimeCheckpoints.where('sessionId').equals(sessionIds[index]!).toArray()
       if (!session || canonicalRows([session]) !== witness.sessionRowJson
         || canonicalRows(events) !== witness.eventRowsJson
-        || canonicalRows(checkpoints) !== witness.checkpointRowsJson) fail('灰盒Session证据在写入前变化')
+        || canonicalRows(checkpoints) !== witness.checkpointRowsJson) fail(new SfProjectCopyText("/source_49aae8960e833ea913e58108",'灰盒Session证据在写入前变化'))
     }
     const existing = await db.productQualityGateReceipts
       .where('[buildId+gateId+receiptHash]').equals([authority.build.id, receipt.gateId, receipt.receiptHash]).first()
@@ -2026,20 +2027,20 @@ export async function recordTextOpenWorldCreatorFullPlaytestV1(input: {
   assertTextOpenWorldProductionNewWorkV1(authority.production, authority.briefRow, '新增制作质量验收')
   const sessionIds = input.routes.map(route => route.sessionId)
   if (new Set(sessionIds).size !== sessionIds.length || sessionIds.length < 2 || sessionIds.length > 6
-    || sessionIds.some(id => !Number.isInteger(id) || id < 1)) fail('完整试玩路线选择无效')
+    || sessionIds.some(id => !Number.isInteger(id) || id < 1)) fail(new SfProjectCopyText("/source_cca9aec4d6976d14b445deea",'完整试玩路线选择无效'))
   const sessionRows = await db.productRuntimeSessions.bulkGet(sessionIds)
-  if (sessionRows.some(row => !row || row.id == null)) fail('完整试玩Session不存在')
+  if (sessionRows.some(row => !row || row.id == null)) fail(new SfProjectCopyText("/source_9ce0fe32f8581c34821d1be6",'完整试玩Session不存在'))
   const witnesses = await Promise.all(sessionRows.map(row => createSessionWitness({
     authority, session: row as ProductRuntimeSession & { id: number },
   })))
   if (witnesses.some(row => !row.candidate.completed || !row.candidate.endingKey)) {
-    fail('完整试玩的每条路线都必须真正完成主线')
+    fail(new SfProjectCopyText("/source_335a3f727009a1edaca534a1",'完整试玩的每条路线都必须真正完成主线'))
   }
   const endingKeys = [...new Set(witnesses.map(row => row.candidate.endingKey!))].sort()
-  if (endingKeys.length < 2) fail('完整试玩必须覆盖至少两个不同结局')
+  if (endingKeys.length < 2) fail(new SfProjectCopyText("/source_4be34bb0578a25c44ae9fde2",'完整试玩必须覆盖至少两个不同结局'))
   const combinedCoverageKeys = [...new Set(witnesses.flatMap(row => row.candidate.coverageKeys))].sort()
   const missing = TEXT_OPEN_WORLD_CREATOR_GRAYBOX_COVERAGE_KEYS_V1.filter(key => !combinedCoverageKeys.includes(key))
-  if (missing.length) fail(`完整试玩未覆盖首版标准路径:${missing.join(',')}`)
+  if (missing.length) fail(((sfDetailP026)=>new SfProjectCopyText("/source_4e1e57b7bfb570a187e31179",`完整试玩未覆盖首版标准路径:${sfDetailP026}`,{p0:sfDetailP026}))(sfCopyParameter(missing.join(','))))
   const runtimeAiCapture = await captureFullPlaytestRuntimeAIV1(authority, sessionIds)
   const quality = await readQualityWorkspaceWithAuthority(authority)
   const qualityReceiptRowsJson = canonicalRows(
@@ -2047,7 +2048,7 @@ export async function recordTextOpenWorldCreatorFullPlaytestV1(input: {
   )
   const calibrationReceipt = quality.internal.calibrationReceipt
   if (!calibrationReceipt || calibrationReceipt.status !== 'passed') {
-    fail('完整试玩必须绑定当前Build已通过的真实独立模型校准回执')
+    fail(new SfProjectCopyText("/source_27f03c1d524a7b360ded4989",'完整试玩必须绑定当前Build已通过的真实独立模型校准回执'))
   }
   const blocksRepair = quality.internal.issues.some(row => (
     row.issue.evidence.severity === 'blocking'
@@ -2102,7 +2103,7 @@ export async function recordTextOpenWorldCreatorFullPlaytestV1(input: {
     const currentQualityReceiptRows = await db.productQualityGateReceipts
       .where('buildId').equals(authority.build.id).toArray()
     if (canonicalRows(currentQualityReceiptRows) !== qualityReceiptRowsJson) {
-      fail('完整试玩写入前校准或问题回执集合已经变化')
+      fail(new SfProjectCopyText("/source_db114d7943c2b1cbf54a79b3",'完整试玩写入前校准或问题回执集合已经变化'))
     }
     for (const [index, witness] of witnesses.entries()) {
       const session = await db.productRuntimeSessions.get(sessionIds[index]!)
@@ -2110,7 +2111,7 @@ export async function recordTextOpenWorldCreatorFullPlaytestV1(input: {
       const checkpoints = await db.productRuntimeCheckpoints.where('sessionId').equals(sessionIds[index]!).toArray()
       if (!session || canonicalRows([session]) !== witness.sessionRowJson
         || canonicalRows(events) !== witness.eventRowsJson
-        || canonicalRows(checkpoints) !== witness.checkpointRowsJson) fail('完整试玩Session证据在写入前变化')
+        || canonicalRows(checkpoints) !== witness.checkpointRowsJson) fail(new SfProjectCopyText("/source_4dcead74e89b4cbb25e90b90",'完整试玩Session证据在写入前变化'))
     }
     const runRows = (await Promise.all(sessionIds.map(sessionId => (
       db.agentRuns.where('productRuntimeSessionId').equals(sessionId).toArray()
@@ -2119,7 +2120,7 @@ export async function recordTextOpenWorldCreatorFullPlaytestV1(input: {
       db.agentRunEvents.where('runId').equals(run.id!).toArray()
     )))).flat()
     if (canonicalRows(runRows) !== runtimeAiCapture.runRowsJson
-      || canonicalRows(eventRows) !== runtimeAiCapture.eventRowsJson) fail('完整试玩运行时AI证据在写入前变化')
+      || canonicalRows(eventRows) !== runtimeAiCapture.eventRowsJson) fail(new SfProjectCopyText("/source_e1f81b3a7818cc70378c0a43",'完整试玩运行时AI证据在写入前变化'))
     const existing = await db.productQualityGateReceipts
       .where('[buildId+gateId+receiptHash]').equals([authority.build.id, receipt.gateId, receipt.receiptHash]).first()
     if (existing?.id != null) return existing as ProductQualityGateReceiptRecordV1 & { id: number }
@@ -2159,14 +2160,14 @@ export async function recordTextOpenWorldCreatorUpdateVerificationV1(input: {
   })
   assertTextOpenWorldProductionNewWorkV1(authority.production, authority.briefRow, '新增制作质量验收')
   if (authority.build.sourceProductReleaseId == null || authority.build.status !== 'released') {
-    fail('只有已正式发布的Creator修复Build可以记录更新验证')
+    fail(new SfProjectCopyText("/source_5204f076ca4c9c97f021a754",'只有已正式发布的Creator修复Build可以记录更新验证'))
   }
   const quality = await readQualityWorkspaceWithAuthority(authority)
   if (quality.internal.updateVerificationReceipt) return publicReceipt(quality.internal.updateVerificationReceipt)!
   const context = quality.internal.updateContext
   if (!context?.targetRelease || !context.targetFullPlaytest
     || !quality.workspace.updateVerificationReadiness.ready) {
-    fail(`修复版更新验证尚未就绪:${quality.workspace.updateVerificationReadiness.issue ?? '证据不完整'}`)
+    fail(((sfDetailP027)=>new SfProjectCopyText("/source_bae8764f2b7052965267bf17",`修复版更新验证尚未就绪:${sfDetailP027}`,{p0:sfDetailP027}))(sfCopyParameter(quality.workspace.updateVerificationReadiness.issue ?? '证据不完整')))
   }
   const targetRouteKeys = context.targetFullPlaytest.evidence.routes
     .map(row => row.session.sessionWitnessKey).sort()
@@ -2176,38 +2177,38 @@ export async function recordTextOpenWorldCreatorUpdateVerificationV1(input: {
   if (requestedIssues.size !== input.issueResolutions.length
     || requestedIssues.size !== expectedIssueHashes.length
     || expectedIssueHashes.some(hash => !requestedIssues.has(hash))) {
-    fail('更新验证必须逐项覆盖源版本全部未闭合问题')
+    fail(new SfProjectCopyText("/source_60a1f2f519e2b43c286c6b7b",'更新验证必须逐项覆盖源版本全部未闭合问题'))
   }
   const requestedLowScores = new Map(input.lowScoreResolutions.map(row => [row.criterionKey, row]))
   const expectedLowKeys = context.sourceLowScores.map(row => row.criterionKey).sort()
   if (requestedLowScores.size !== input.lowScoreResolutions.length
     || requestedLowScores.size !== expectedLowKeys.length
     || expectedLowKeys.some(key => !requestedLowScores.has(key))) {
-    fail('更新验证必须逐项覆盖源版本全部低分项')
+    fail(new SfProjectCopyText("/source_7c9c20e0a5e2fbdbc06ddbef",'更新验证必须逐项覆盖源版本全部低分项'))
   }
   for (const row of [...input.issueResolutions, ...input.lowScoreResolutions]) {
     if (!row.targetRouteWitnessKeys.length
       || row.targetRouteWitnessKeys.some(key => !routeSet.has(key))) {
-      fail('每项修复结论必须绑定修复版完整试玩中的真实路线')
+      fail(new SfProjectCopyText("/source_5d5f0916a4e17815e5768859",'每项修复结论必须绑定修复版完整试玩中的真实路线'))
     }
   }
   const sourceSession = context.sourceSessions.find(row => row.id === input.sourceSessionId)
-    ?? fail('选择的旧存档不属于源Release')
+    ?? fail(new SfProjectCopyText("/source_ef0e7435da3bee52f70097d2",'选择的旧存档不属于源Release'))
   let sourceSave: ReleaseSaveCaptureV1
   let targetSave: ReleaseSaveCaptureV1 | null = null
   let migrationPreviewHash: string | null = null
   if (input.saveMode === 'continued-on-source-release') {
-    if (input.migratedSessionId != null) fail('继续固定旧版本时不能同时选择迁移子存档')
+    if (input.migratedSessionId != null) fail(new SfProjectCopyText("/source_a16a729187278acd67ec1284",'继续固定旧版本时不能同时选择迁移子存档'))
     sourceSave = await captureReleaseSaveV1({
       scope: authority.scope, release: context.sourceRelease, session: sourceSession,
     })
   } else if (input.saveMode === 'explicit-migration-child') {
     if (context.compatibility.level !== 'compatible' || input.migratedSessionId == null) {
-      fail('只有兼容更新和已创建的显式迁移子存档可以验证迁移')
+      fail(new SfProjectCopyText("/source_4b8b234ed33844d30d97e28b",'只有兼容更新和已创建的显式迁移子存档可以验证迁移'))
     }
     const child = context.migratedSessions.find(row => row.id === input.migratedSessionId
-      && row.parentSessionId === sourceSession.id) ?? fail('迁移子存档与所选源存档不闭合')
-    const throughSequence = child.parentThroughSequence ?? fail('迁移子存档缺少源分支序号')
+      && row.parentSessionId === sourceSession.id) ?? fail(new SfProjectCopyText("/source_d28bd4b933f7a35bda95fd8b",'迁移子存档与所选源存档不闭合'))
+    const throughSequence = child.parentThroughSequence ?? fail(new SfProjectCopyText("/source_67bcbbac3e4bd267a7910523",'迁移子存档缺少源分支序号'))
     sourceSave = await captureReleaseSaveV1({
       scope: authority.scope, release: context.sourceRelease, session: sourceSession, throughSequence,
     })
@@ -2225,7 +2226,7 @@ export async function recordTextOpenWorldCreatorUpdateVerificationV1(input: {
     })
     migrationPreviewHash = migration.previewHash
   } else {
-    fail('存档验证模式无效')
+    fail(new SfProjectCopyText("/source_26a08e13cdb6dc089f9183cf",'存档验证模式无效'))
   }
   const verifiedAt = Date.now()
   const repairAuthorization = context.repairAuthorizations[context.repairAuthorizations.length - 1]!
@@ -2356,19 +2357,19 @@ export async function recordTextOpenWorldCreatorUpdateVerificationV1(input: {
       || !targetRelease || canonicalRows([targetRelease]) !== targetReleaseJson
       || !sourceSessionCurrent || canonicalRows([sourceSessionCurrent]) !== sourceSave.sessionRowJson
       || canonicalRows(await db.productRuntimeEvents.where('sessionId').equals(sourceSave.session.id).toArray())
-        !== sourceSave.eventRowsJson) fail('更新验证依赖证据在写入前变化')
+        !== sourceSave.eventRowsJson) fail(new SfProjectCopyText("/source_9829a3c225f30d888979d435",'更新验证依赖证据在写入前变化'))
     if (targetSave) {
       const [targetSessionCurrent, targetEvents] = await Promise.all([
         db.productRuntimeSessions.get(targetSave.session.id),
         db.productRuntimeEvents.where('sessionId').equals(targetSave.session.id).toArray(),
       ])
       if (!targetSessionCurrent || canonicalRows([targetSessionCurrent]) !== targetSave.sessionRowJson
-        || canonicalRows(targetEvents) !== targetSave.eventRowsJson) fail('迁移子存档在写入前变化')
+        || canonicalRows(targetEvents) !== targetSave.eventRowsJson) fail(new SfProjectCopyText("/source_9c39dab19712a348130a899f",'迁移子存档在写入前变化'))
     }
     const currentQualityRows = await db.productQualityGateReceipts.bulkGet(qualityRows.map(row => row.id))
     if (currentQualityRows.some(row => !row)
       || canonicalRows(currentQualityRows.filter((row): row is ProductQualityGateReceiptRecordV1 => row != null))
-        !== qualityRowsJson) fail('更新验证质量证据在写入前变化')
+        !== qualityRowsJson) fail(new SfProjectCopyText("/source_01747908a5cba650cf4a243d",'更新验证质量证据在写入前变化'))
     const existing = await db.productQualityGateReceipts
       .where('[buildId+gateId+receiptHash]').equals([authority.build.id, receipt.gateId, receipt.receiptHash]).first()
     if (existing?.id != null) return existing as ProductQualityGateReceiptRecordV1 & { id: number }
@@ -2377,7 +2378,7 @@ export async function recordTextOpenWorldCreatorUpdateVerificationV1(input: {
   })
   const verified = await readUpdateVerificationReceipt({ authority, context })
   if (!verified || verified.row.id !== stored.id || verified.receiptHash !== receipt.receiptHash) {
-    fail('修复版更新验证回执写入后复验失败')
+    fail(new SfProjectCopyText("/source_2bb1d2c251c281d3d1dbf053",'修复版更新验证回执写入后复验失败'))
   }
   return publicReceipt(verified)!
 }
@@ -2401,19 +2402,19 @@ export async function recordTextOpenWorldCreatorIssueV1(input: {
   const authority = await loadBuildAuthority({ scope: input.scope, productionId: input.productionId, expectedBuildId: input.buildId })
   if (!['advisory', 'blocking'].includes(input.severity)
     || !TEXT_OPEN_WORLD_CREATOR_ISSUE_CATEGORIES_V1.includes(input.category)
-    || input.sourceTextExcluded !== true) fail('问题级别、类别或来源原文声明无效')
+    || input.sourceTextExcluded !== true) fail(new SfProjectCopyText("/source_ccddd7f8919e95d03e8be633",'问题级别、类别或来源原文声明无效'))
   const summary = boundedText(input.summary, 'summary', 300, 5)
   const preconditions = boundedLines(input.preconditions, 'preconditions', 20, 500)
   const reproductionSteps = boundedLines(input.reproductionSteps, 'reproductionSteps', 30, 1_000, 1)
   const expected = boundedText(input.expected, 'expected', 2_000, 3)
   const actual = boundedText(input.actual, 'actual', 2_000, 3)
   const affectedStableKeys = boundedLines(input.affectedStableKeys, 'affectedStableKeys', 100, 200)
-    .map(key => STABLE_KEY.test(key) ? key : fail(`受影响稳定键无效:${key}`)).sort()
+    .map(key => STABLE_KEY.test(key) ? key : fail(((sfDetailP028)=>new SfProjectCopyText("/source_5a73dcebc3dde05581569139",`受影响稳定键无效:${sfDetailP028}`,{p0:sfDetailP028}))(sfCopyParameter(key)))).sort()
   let runtimeWitness: TextOpenWorldCreatorIssueRuntimeWitnessV1 | null = null
   let runtimeCas: Awaited<ReturnType<typeof createSessionWitness>> | null = null
   if (input.sessionId != null) {
     const session = await db.productRuntimeSessions.get(input.sessionId)
-    if (!session || session.id == null) fail('问题关联灰盒Session不存在')
+    if (!session || session.id == null) fail(new SfProjectCopyText("/source_42323b108be01ffc2ca0eb00",'问题关联灰盒Session不存在'))
     runtimeCas = await createSessionWitness({ authority, session: session as ProductRuntimeSession & { id: number } })
     runtimeWitness = {
       sessionWitnessKey: runtimeCas.candidate.witness.sessionWitnessKey,
@@ -2474,10 +2475,10 @@ export async function recordTextOpenWorldCreatorIssueV1(input: {
       ])
       if (!session || canonicalRows([session]) !== runtimeCas.sessionRowJson
         || canonicalRows(events) !== runtimeCas.eventRowsJson
-        || canonicalRows(checkpoints) !== runtimeCas.checkpointRowsJson) fail('问题关联Session在写入前变化')
+        || canonicalRows(checkpoints) !== runtimeCas.checkpointRowsJson) fail(new SfProjectCopyText("/source_0480ddff94b47e7a41745094",'问题关联Session在写入前变化'))
     }
     const collision = await db.productQualityGateReceipts.where('[buildId+gateId]').equals([authority.build.id, gateId]).first()
-    if (collision) fail('问题键碰撞或并发重复，请刷新')
+    if (collision) fail(new SfProjectCopyText("/source_b24ad5d7370b7eab163d451d",'问题键碰撞或并发重复，请刷新'))
     const id = await db.productQualityGateReceipts.add(pending) as number
     return { ...pending, id }
   })
@@ -2500,10 +2501,10 @@ export async function waiveTextOpenWorldCreatorAdvisoryIssueV1(input: {
   const authority = await loadBuildAuthority({ scope: input.scope, productionId: input.productionId, expectedBuildId: input.buildId })
   assertTextOpenWorldProductionNewWorkV1(authority.production, authority.briefRow, '新增制作质量验收')
   const reason = boundedText(input.reason, 'reason', 2_000, 20)
-  if (!isSha256Hash(input.issueReceiptHash) || input.confirmation !== 'author-accepts-advisory-risk') fail('问题回执Hash或确认无效')
+  if (!isSha256Hash(input.issueReceiptHash) || input.confirmation !== 'author-accepts-advisory-risk') fail(new SfProjectCopyText("/source_73e782060f5c4915b19c44cd",'问题回执Hash或确认无效'))
   const issues = await readIssues(authority)
-  const target = issues.find(row => row.issue.receiptHash === input.issueReceiptHash) ?? fail('当前Build没有指定问题回执')
-  if (target.issue.evidence.severity !== 'advisory') fail('阻断问题不可豁免，必须通过新Build修复')
+  const target = issues.find(row => row.issue.receiptHash === input.issueReceiptHash) ?? fail(new SfProjectCopyText("/source_ad9437234368cd1b422b160a",'当前Build没有指定问题回执'))
+  if (target.issue.evidence.severity !== 'advisory') fail(new SfProjectCopyText("/source_ad68a2e4e2d2e053c05baa8a",'阻断问题不可豁免，必须通过新Build修复'))
   if (target.waiver?.evidence.reason === reason) return publicReceipt(target.waiver)!
   const confirmedAt = Date.now()
   const evidence = parseTextOpenWorldCreatorIssueWaiverEvidenceV1({
@@ -2526,7 +2527,7 @@ export async function waiveTextOpenWorldCreatorAdvisoryIssueV1(input: {
   ), async () => {
     await assertAuthorityRowsUnchangedInTransaction(authority)
     const issueRow = await db.productQualityGateReceipts.get(target.issue.rowId)
-    if (!issueRow || canonicalRows([issueRow]) !== canonicalRows([target.issue.row])) fail('原问题回执在豁免前变化')
+    if (!issueRow || canonicalRows([issueRow]) !== canonicalRows([target.issue.row])) fail(new SfProjectCopyText("/source_f06bf06834ba2a98330be3e7",'原问题回执在豁免前变化'))
     const existing = await db.productQualityGateReceipts
       .where('[buildId+gateId+receiptHash]').equals([authority.build.id, receipt.gateId, receipt.receiptHash]).first()
     if (existing?.id != null) return existing as ProductQualityGateReceiptRecordV1 & { id: number }
@@ -2547,21 +2548,21 @@ export async function finalizeTextOpenWorldCreatorQualityV1(input: {
   input = structuredClone(input)
   const authority = await loadBuildAuthority({ scope: input.scope, productionId: input.productionId, expectedBuildId: input.buildId })
   assertTextOpenWorldProductionNewWorkV1(authority.production, authority.briefRow, '新增制作质量验收')
-  if (authority.hardChecks.some(check => !check.passed)) fail('代码硬门未全部通过，不能豁免')
+  if (authority.hardChecks.some(check => !check.passed)) fail(new SfProjectCopyText("/source_5c1071ad6af412d03efdf46d",'代码硬门未全部通过，不能豁免'))
   if (authority.reviews.some(review => review.verdict !== 'pass'
-    || review.findings.some(finding => finding.severity === 'blocking'))) fail('模型评审仍有阻断项，必须创建新Build修复')
+    || review.findings.some(finding => finding.severity === 'blocking'))) fail(new SfProjectCopyText("/source_ecadb3a71f4e6fb3a72dafcf",'模型评审仍有阻断项，必须创建新Build修复'))
   const before = await readQualityWorkspaceWithAuthority(authority)
   if (before.internal.visual.required && before.internal.visual.receipt?.status !== 'passed') {
-    fail('必须先完成当前 Build 全部图片的人工确认')
+    fail(new SfProjectCopyText("/source_b43451788fb05f417da3b8cf",'必须先完成当前 Build 全部图片的人工确认'))
   }
   if (!before.internal.calibrationReceipt || before.internal.calibrationReceipt.status !== 'passed') {
-    fail('必须先通过当前Build的独立叙事、重复度、时长与成本校准')
+    fail(new SfProjectCopyText("/source_4875cf906a8ba8df73bb6db3",'必须先通过当前Build的独立叙事、重复度、时长与成本校准'))
   }
-  if (!before.internal.grayboxReceipt) fail('必须先冻结当前Build的完整隔离灰盒试玩回执')
+  if (!before.internal.grayboxReceipt) fail(new SfProjectCopyText("/source_8256af2ae43b420de5eb7081",'必须先冻结当前Build的完整隔离灰盒试玩回执'))
   const blockingIssues = before.internal.issues.filter(row => row.issue.evidence.severity === 'blocking')
   const unwaivedAdvisories = before.internal.issues.filter(row => row.issue.evidence.severity === 'advisory' && !row.waiver)
-  if (blockingIssues.length) fail('当前Build有不可豁免的阻断问题，必须创建新Build修复')
-  if (unwaivedAdvisories.length) fail('当前Build仍有未说明软豁免的非阻断问题')
+  if (blockingIssues.length) fail(new SfProjectCopyText("/source_aca56e918162503d185e66c5",'当前Build有不可豁免的阻断问题，必须创建新Build修复'))
+  if (unwaivedAdvisories.length) fail(new SfProjectCopyText("/source_4b6c74aa9b87b4b1cb04d710",'当前Build仍有未说明软豁免的非阻断问题'))
   const findings = authority.reviews.flatMap(review => review.findings).sort((left, right) => left.findingKey.localeCompare(right.findingKey))
   const semanticWaivers = input.semanticWaivers.map((waiver, index) => ({
     findingKey: boundedText(waiver.findingKey, `semanticWaivers[${index}].findingKey`, 200),
@@ -2570,7 +2571,7 @@ export async function finalizeTextOpenWorldCreatorQualityV1(input: {
   if (new Set(semanticWaivers.map(waiver => waiver.findingKey)).size !== semanticWaivers.length
     || semanticWaivers.length !== findings.length
     || findings.some((finding, index) => finding.findingKey !== semanticWaivers[index]?.findingKey)) {
-    fail('所有当前模型建议项都必须逐项说明软豁免，且不能提交多余项')
+    fail(new SfProjectCopyText("/source_78c6b9b017f58b7c442f0398",'所有当前模型建议项都必须逐项说明软豁免，且不能提交多余项'))
   }
   const confirmedAt = Date.now()
   const hardEvidence = parseTextOpenWorldCreatorHardGateEvidenceV1({
@@ -2651,20 +2652,20 @@ export async function finalizeTextOpenWorldCreatorQualityV1(input: {
       const latestVisual = currentAll.filter(row => row.gateId === TEXT_OPEN_WORLD_VISUAL_REVIEW_GATE_V1)
         .sort((a, b) => b.createdAt - a.createdAt || (b.id ?? -1) - (a.id ?? -1))[0]
       if (!latestVisual || latestVisual.status !== 'passed'
-        || latestVisual.receiptHash !== before.internal.visual.receipt?.receiptHash) fail('逐图确认在冻结发布质量前变化')
+        || latestVisual.receiptHash !== before.internal.visual.receipt?.receiptHash) fail(new SfProjectCopyText("/source_10a99daee48f91f007dc48dc",'逐图确认在冻结发布质量前变化'))
     }
     const currentIssues = currentAll.filter(row => row.gateId.startsWith(TEXT_OPEN_WORLD_CREATOR_ISSUE_GATE_PREFIX_V1)
       || row.gateId.startsWith(TEXT_OPEN_WORLD_CREATOR_ISSUE_WAIVER_GATE_PREFIX_V1))
-    if (canonicalRows(currentIssues) !== issueRowsSnapshot) fail('问题/豁免集合在冻结发布质量前变化')
+    if (canonicalRows(currentIssues) !== issueRowsSnapshot) fail(new SfProjectCopyText("/source_b151c369dd51d9455594c1d4",'问题/豁免集合在冻结发布质量前变化'))
     const latestGraybox = currentAll.filter(row => row.gateId === TEXT_OPEN_WORLD_CREATOR_GRAYBOX_GATE_ID_V1)
       .sort((left, right) => right.createdAt - left.createdAt || (right.id ?? -1) - (left.id ?? -1))[0]
     if (!latestGraybox || latestGraybox.receiptHash !== before.internal.grayboxReceipt!.receiptHash) {
-      fail('灰盒回执在冻结发布质量前变化')
+      fail(new SfProjectCopyText("/source_95590f0a4875df8a64ab89c0",'灰盒回执在冻结发布质量前变化'))
     }
     const latestCalibration = currentAll.filter(row => row.gateId === TEXT_OPEN_WORLD_CREATOR_CALIBRATION_GATE_ID_V1)
       .sort((left, right) => right.createdAt - left.createdAt || (right.id ?? -1) - (left.id ?? -1))[0]
     if (!latestCalibration || latestCalibration.receiptHash !== before.internal.calibrationReceipt!.receiptHash
-      || latestCalibration.status !== 'passed') fail('独立校准回执在冻结发布质量前变化')
+      || latestCalibration.status !== 'passed') fail(new SfProjectCopyText("/source_a20c22b2400a339c90f2bb8b",'独立校准回执在冻结发布质量前变化'))
     for (const [index, receipt] of [hardReceipt, semanticReceipt, releaseReceipt].entries()) {
       const existing = await db.productQualityGateReceipts
         .where('[buildId+gateId+receiptHash]').equals([authority.build.id, receipt.gateId, receipt.receiptHash]).first()
@@ -2674,7 +2675,7 @@ export async function finalizeTextOpenWorldCreatorQualityV1(input: {
   const after = await readTextOpenWorldCreatorQualityWorkspaceV1({
     scope: authority.scope, productionId: authority.production.id, expectedBuildId: authority.build.id,
   })
-  if (!after.releaseQualityReady) fail('发布质量回执写入后复验失败')
+  if (!after.releaseQualityReady) fail(new SfProjectCopyText("/source_b4f73fb56b5e079a43be9041",'发布质量回执写入后复验失败'))
   return after
 }
 
@@ -2687,7 +2688,7 @@ export async function requirePassedTextOpenWorldCreatorQualityGateV1(input: {
     scope: input.scope, productionId: input.productionId, expectedBuildId: input.buildId,
   })
   if (!workspace.releaseQualityReady || !workspace.releaseQualityReceipt) {
-    fail(`当前Creator Build未通过发布质量门:${workspace.blockers.join('；') || 'unknown'}`)
+    fail(((sfDetailP029)=>new SfProjectCopyText("/source_bbc2fc39b053aaa82f942e72",`当前Creator Build未通过发布质量门:${sfDetailP029}`,{p0:sfDetailP029}))(sfCopyParameter(workspace.blockers.join('；') || 'unknown')))
   }
   return workspace.releaseQualityReceipt
 }
@@ -2705,22 +2706,22 @@ export function portableTextOpenWorldCreatorIssueJsonV1(issue: TextOpenWorldCrea
 
 async function visualReviewInputs(authority: BuildAuthorityV1) {
   if (!authority.hardChecks.find(check => check.gateKey === 'creator-artifacts.production-validated')?.passed) {
-    fail('图片审查需要当前 Build 的完整产物验证')
+    fail(new SfProjectCopyText("/source_54ff2b3d369da661f08ccbe2",'图片审查需要当前 Build 的完整产物验证'))
   }
   const requirementRow = authority.artifacts.find(row => row.artifactKey === 'text-open-world.media-requirements')
-    ?? fail('图片审查缺少冻结媒资需求')
+    ?? fail(new SfProjectCopyText("/source_67c1c0f01d1e03fb50e8ca72",'图片审查缺少冻结媒资需求'))
   const requirements = JSON.parse(requirementRow.payloadJson) as import('../types').TextOpenWorldMediaRequirementsV1
   const rows = authority.artifacts.filter(row => row.controlEpoch === authority.build.controlEpoch
     && /^text-open-world\.media\.visual\.\d{3}$/.test(row.artifactKey))
     .sort((a, b) => a.artifactKey.localeCompare(b.artifactKey))
   const assets = rows.map(row => {
-    const metadata = object(JSON.parse(row.metadataJson), 'media metadata')
+    const metadata = object(JSON.parse(row.metadataJson), new SfProjectCopyText("/source_887646c1442da7d22f3d3dee",'media metadata'))
     const slot = requirements.slots.find(item => item.subjectKey === metadata.sceneTag
       && ['character-portrait', 'scene-background', 'ui-skin'].includes(item.kind))
-      ?? fail(`图片没有内容主体绑定:${row.artifactKey}`)
-    if (row.blobObjectId == null || !row.mimeType) fail('图片缺少物理媒资')
+      ?? fail(((sfDetailP030)=>new SfProjectCopyText("/source_6feb5082eec8ed002cbc90a2",`图片没有内容主体绑定:${sfDetailP030}`,{p0:sfDetailP030}))(sfCopyParameter(row.artifactKey)))
+    if (row.blobObjectId == null || !row.mimeType) fail(new SfProjectCopyText("/source_38e37f0475e40e69491e4dbb",'图片缺少物理媒资'))
     if (slot.subjectKind === 'actor' && metadata.characterTag && metadata.characterTag !== slot.subjectKey) {
-      fail(`角色图片身份与消费绑定不一致:${row.artifactKey}`)
+      fail(((sfDetailP031)=>new SfProjectCopyText("/source_6cabf3461ae1b287049c78e6",`角色图片身份与消费绑定不一致:${sfDetailP031}`,{p0:sfDetailP031}))(sfCopyParameter(row.artifactKey)))
     }
     const characterKey = slot.subjectKind === 'actor' ? slot.subjectKey
       : requirements.coverage.requiredActorKeys.includes(String(metadata.characterTag)) ? String(metadata.characterTag) : null
@@ -2750,7 +2751,7 @@ async function readVisualReview(authority: BuildAuthorityV1, visual: Awaited<Ret
     || receipt.createdAt !== receipt.evidence.confirmedAt || receipt.row.createdAt !== receipt.createdAt
     || receipt.gateReceipt.environmentHash !== null
     || !stringListsEqual(receipt.evidence.decisions.map(item => item.artifactKey), visual.assets.map(item => item.artifactKey))
-    || !stringListsEqual(receipt.gateReceipt.evidenceRefs, [...new Set(visual.assets.map(item => item.contentHash))]))) fail('逐图回执已失效或绑定错误')
+    || !stringListsEqual(receipt.gateReceipt.evidenceRefs, [...new Set(visual.assets.map(item => item.contentHash))]))) fail(new SfProjectCopyText("/source_d4d449c172b88ae23fbb6a71",'逐图回执已失效或绑定错误'))
   return receipt
 }
 
@@ -2787,14 +2788,14 @@ export async function recordTextOpenWorldVisualReviewV1(input: {
   input = structuredClone(input)
   const authority = await loadBuildAuthority({ ...input, expectedBuildId: input.buildId })
   assertTextOpenWorldProductionNewWorkV1(authority.production, authority.briefRow, '新增制作质量验收')
-  if (authority.build.status === 'released') fail('已发布 Build 的视觉确认保留原回执；需要变更请创建子 Build')
+  if (authority.build.status === 'released') fail(new SfProjectCopyText("/source_02a13b8f892656aaf63b8de6",'已发布 Build 的视觉确认保留原回执；需要变更请创建子 Build'))
   const visual = await visualReviewInputs(authority)
   if (input.expectedAssetsHash !== visual.consistency.assetsHash || visual.consistency.issues.length > 0) {
-    fail('图片集合已变化或基础一致性检查未通过')
+    fail(new SfProjectCopyText("/source_6da4cb5c0613a0971c767a5e",'图片集合已变化或基础一致性检查未通过'))
   }
   const decisionKeys = input.decisions.map(item => item.artifactKey).sort((left, right) => left.localeCompare(right))
   if (!stringListsEqual(decisionKeys, visual.assets.map(item => item.artifactKey))) {
-    fail('必须对当前全部图片逐一确认，不能漏项或重复')
+    fail(new SfProjectCopyText("/source_1462d695b7bbb455caaaabed",'必须对当前全部图片逐一确认，不能漏项或重复'))
   }
   const evidence = parseTextOpenWorldVisualReviewEvidenceV1({
     schema: 'storyforge.text-open-world-visual-review', version: 1, build: authority.buildBinding,
@@ -2808,7 +2809,7 @@ export async function recordTextOpenWorldVisualReviewV1(input: {
   const blobs = await Promise.all(visual.assets.map(async asset => {
     const bytes = await readMediaBlobObjectData({ scope: authority.scope, blobObjectId: asset.blobObjectId,
       expected: { contentHash: asset.contentHash, mimeType: asset.mimeType, byteSize: asset.byteSize } })
-    const row = await db.mediaBlobObjects.get(asset.blobObjectId) ?? fail('图片物理数据不存在')
+    const row = await db.mediaBlobObjects.get(asset.blobObjectId) ?? fail(new SfProjectCopyText("/source_160268fa7d0fef606a315d58",'图片物理数据不存在'))
     return { row, bytes, expectedBytes: new Uint8Array(bytes) }
   }))
   const receipt = await createGateReceipt({
@@ -2829,7 +2830,7 @@ export async function recordTextOpenWorldVisualReviewV1(input: {
       if (!row || canonicalProductProductionJsonV2(currentMetadata) !== canonicalProductProductionJsonV2(expectedMetadata)
         || (row.backend === 'indexeddb' && (!row.data || row.data.byteLength !== witness.bytes.byteLength
           || new Uint8Array(row.data).some((value, index) => value !== witness.expectedBytes[index])))) {
-        fail('逐图确认前媒资已变化')
+        fail(new SfProjectCopyText("/source_3fb60200ae1529c562799433",'逐图确认前媒资已变化'))
       }
     }
     await db.productQualityGateReceipts.add(pending)

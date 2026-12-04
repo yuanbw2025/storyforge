@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /**
  * P10 audio planning and replay primitives.
@@ -206,56 +207,56 @@ export interface TtrpgAudioStateV1 {
   lastWorldTurn: number
 }
 
-function fail(message: string): never {
-  throw ((sfErrorP0) => new SfProjectCopyError("/source_cab4eebdc739a06a08228e0e", `[ttrpg-open-audio] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
+function fail(message: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_cab4eebdc739a06a08228e0e", `[ttrpg-open-audio] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message))
 }
 
-function record(value: unknown, label: string): Record<string, unknown> {
+function record(value: unknown, label: string | SfProjectCopyFragment): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
-    return fail(`${label}必须是对象`)
+    return fail(((sfDetailP0)=>new SfProjectCopyText("/source_b640652947398f01155599e8",`${sfDetailP0}必须是对象`,{p0:sfDetailP0}))(sfCopyParameter(label)))
   }
   return value as Record<string, unknown>
 }
 
-function key(value: unknown, label: string): string {
-  if (typeof value !== 'string') return fail(`${label}必须是字符串`)
+function key(value: unknown, label: string | SfProjectCopyFragment): string {
+  if (typeof value !== 'string') return fail(((sfDetailP02)=>new SfProjectCopyText("/source_b4ca52f044d53279bba2a7f2",`${sfDetailP02}必须是字符串`,{p0:sfDetailP02}))(sfCopyParameter(label)))
   const result = value.trim()
-  if (!result || !KEY.test(result)) return fail(`${label}不是稳定 key`)
+  if (!result || !KEY.test(result)) return fail(((sfDetailP03)=>new SfProjectCopyText("/source_9032db5229ca64e2495eeb1b",`${sfDetailP03}不是稳定 key`,{p0:sfDetailP03}))(sfCopyParameter(label)))
   return result
 }
 
-function nonEmptyText(value: unknown, label: string, maximum = 20_000): string {
-  if (typeof value !== 'string') return fail(`${label}必须是字符串`)
+function nonEmptyText(value: unknown, label: string | SfProjectCopyFragment, maximum = 20_000): string {
+  if (typeof value !== 'string') return fail(((sfDetailP04)=>new SfProjectCopyText("/source_b4ca52f044d53279bba2a7f2",`${sfDetailP04}必须是字符串`,{p0:sfDetailP04}))(sfCopyParameter(label)))
   const result = value.normalize('NFC')
   if (!result.trim() || result.length > maximum) {
-    return fail(`${label}为空或过长`)
+    return fail(((sfDetailP05)=>new SfProjectCopyText("/source_403a0f05f6331beee3ce5a19",`${sfDetailP05}为空或过长`,{p0:sfDetailP05}))(sfCopyParameter(label)))
   }
   return result
 }
 
-function nonNegativeInteger(value: unknown, label: string, maximum = Number.MAX_SAFE_INTEGER): number {
+function nonNegativeInteger(value: unknown, label: string | SfProjectCopyFragment, maximum = Number.MAX_SAFE_INTEGER): number {
   if (!Number.isSafeInteger(value) || Number(value) < 0 || Number(value) > maximum) {
-    return fail(`${label}必须是非负整数`)
+    return fail(((sfDetailP06)=>new SfProjectCopyText("/source_73a84eee4394ff5f9adcb431",`${sfDetailP06}必须是非负整数`,{p0:sfDetailP06}))(sfCopyParameter(label)))
   }
   return Number(value)
 }
 
-function positiveInteger(value: unknown, label: string, maximum = Number.MAX_SAFE_INTEGER): number {
+function positiveInteger(value: unknown, label: string | SfProjectCopyFragment, maximum = Number.MAX_SAFE_INTEGER): number {
   const result = nonNegativeInteger(value, label, maximum)
-  if (result < 1) return fail(`${label}必须大于 0`)
+  if (result < 1) return fail(((sfDetailP07)=>new SfProjectCopyText("/source_84393b8ff610c53f16ba0a27",`${sfDetailP07}必须大于 0`,{p0:sfDetailP07}))(sfCopyParameter(label)))
   return result
 }
 
-function numberInRange(value: unknown, label: string, minimum: number, maximum: number): number {
+function numberInRange(value: unknown, label: string | SfProjectCopyFragment, minimum: number, maximum: number): number {
   if (typeof value !== 'number' || !Number.isFinite(value) || value < minimum || value > maximum) {
-    return fail(`${label}超出范围`)
+    return fail(((sfDetailP08)=>new SfProjectCopyText("/source_cb2e6d32c1aa1069a325bdc1",`${sfDetailP08}超出范围`,{p0:sfDetailP08}))(sfCopyParameter(label)))
   }
   return value
 }
 
-function oneOf<T extends string>(value: unknown, values: readonly T[], label: string): T {
+function oneOf<T extends string>(value: unknown, values: readonly T[], label: string | SfProjectCopyFragment): T {
   if (typeof value === 'string' && values.includes(value as T)) return value as T
-  return fail(`${label}不在闭集内`)
+  return fail(((sfDetailP09)=>new SfProjectCopyText("/source_2208a151e4f562b9a0874580",`${sfDetailP09}不在闭集内`,{p0:sfDetailP09}))(sfCopyParameter(label)))
 }
 
 function channelForKind(kind: TtrpgAudioSlotKindV1): TtrpgAudioChannelV1 {
@@ -272,38 +273,38 @@ function cloneTimeline(timeline: TtrpgVoiceTimelineV1 | null): TtrpgVoiceTimelin
 
 function assertTimelineShape(
   value: unknown,
-  label: string,
+  label: string | SfProjectCopyFragment,
   textLength?: number,
 ): TtrpgVoiceTimelineV1 {
   const row = record(value, label)
-  const granularity = oneOf(row.granularity, ['char', 'word'] as const, `${label}.granularity`)
+  const granularity = oneOf(row.granularity, ['char', 'word'] as const, sfCopyPath(["",".granularity"],[sfCopyParameter(label)]))
   if (!Array.isArray(row.marks) || row.marks.length > 20_000) {
-    return fail(`${label}.marks必须是有界数组`)
+    return fail(((sfDetailP010)=>new SfProjectCopyText("/source_724682dbd47b7093c02a6f73",`${sfDetailP010}.marks必须是有界数组`,{p0:sfDetailP010}))(sfCopyParameter(label)))
   }
-  const speakerVoiceId = key(row.speakerVoiceId, `${label}.speakerVoiceId`)
-  const styleKey = row.styleKey == null ? null : key(row.styleKey, `${label}.styleKey`)
+  const speakerVoiceId = key(row.speakerVoiceId, sfCopyPath(["",".speakerVoiceId"],[sfCopyParameter(label)]))
+  const styleKey = row.styleKey == null ? null : key(row.styleKey, sfCopyPath(["",".styleKey"],[sfCopyParameter(label)]))
   const styleDegree = row.styleDegree == null
     ? null
-    : numberInRange(row.styleDegree, `${label}.styleDegree`, 0, 1)
+    : numberInRange(row.styleDegree, sfCopyPath(["",".styleDegree"],[sfCopyParameter(label)]), 0, 1)
   const marks = row.marks.map((raw, index) => {
-    const mark = record(raw, `${label}.marks[${index}]`)
+    const mark = record(raw, sfCopyPath(["",".marks[","]"],[sfCopyParameter(label),sfCopyParameter(index)]))
     return {
-      textOffset: nonNegativeInteger(mark.textOffset, `${label}.marks[${index}].textOffset`),
-      textLength: positiveInteger(mark.textLength, `${label}.marks[${index}].textLength`),
-      startMs: nonNegativeInteger(mark.startMs, `${label}.marks[${index}].startMs`),
-      durationMs: positiveInteger(mark.durationMs, `${label}.marks[${index}].durationMs`),
+      textOffset: nonNegativeInteger(mark.textOffset, sfCopyPath(["",".marks[","].textOffset"],[sfCopyParameter(label),sfCopyParameter(index)])),
+      textLength: positiveInteger(mark.textLength, sfCopyPath(["",".marks[","].textLength"],[sfCopyParameter(label),sfCopyParameter(index)])),
+      startMs: nonNegativeInteger(mark.startMs, sfCopyPath(["",".marks[","].startMs"],[sfCopyParameter(label),sfCopyParameter(index)])),
+      durationMs: positiveInteger(mark.durationMs, sfCopyPath(["",".marks[","].durationMs"],[sfCopyParameter(label),sfCopyParameter(index)])),
     }
   })
   let textEnd = 0
   let audioEnd = 0
   for (const mark of marks) {
-    if (mark.textOffset !== textEnd) return fail(`${label}.marks必须连续覆盖全文`)
-    if (mark.startMs < audioEnd) return fail(`${label}.marks音频时间重叠`)
+    if (mark.textOffset !== textEnd) return fail(((sfDetailP011)=>new SfProjectCopyText("/source_678bd694da2822215c52fa7d",`${sfDetailP011}.marks必须连续覆盖全文`,{p0:sfDetailP011}))(sfCopyParameter(label)))
+    if (mark.startMs < audioEnd) return fail(((sfDetailP012)=>new SfProjectCopyText("/source_9508af1e73d3464881c6acc1",`${sfDetailP012}.marks音频时间重叠`,{p0:sfDetailP012}))(sfCopyParameter(label)))
     textEnd = mark.textOffset + mark.textLength
     audioEnd = mark.startMs + mark.durationMs
   }
   if (textLength !== undefined && (marks.length === 0 || textEnd !== textLength)) {
-    return fail(`${label}.marks未覆盖全文`)
+    return fail(((sfDetailP013)=>new SfProjectCopyText("/source_681727698434784d84d116e9",`${sfDetailP013}.marks未覆盖全文`,{p0:sfDetailP013}))(sfCopyParameter(label)))
   }
   return { granularity, marks, speakerVoiceId, styleKey, styleDegree }
 }
@@ -318,22 +319,22 @@ export function validateTtrpgVoiceTimelineV1(
 
 function assertCue(cue: TtrpgAudioCueV1, index: number): TtrpgAudioCueV1 {
   const label = `audio.cues[${index}]`
-  const cueKey = key(cue.cueKey, `${label}.cueKey`)
-  const slotKey = key(cue.slotKey, `${label}.slotKey`)
-  const kind = oneOf(cue.kind, TTRPG_AUDIO_SLOT_KINDS_V1, `${label}.kind`)
-  const channel = oneOf(cue.channel, TTRPG_AUDIO_CHANNELS_V1, `${label}.channel`)
-  if (channel !== channelForKind(kind)) return fail(`${label}.kind与channel不匹配`)
-  const audience = oneOf(cue.audience, TTRPG_AUDIO_AUDIENCES_V1, `${label}.audience`)
-  const targetRef = key(cue.targetRef, `${label}.targetRef`)
-  const text = cue.text === '' ? '' : nonEmptyText(cue.text, `${label}.text`)
-  const fallbackText = nonEmptyText(cue.fallbackText, `${label}.fallbackText`)
-  const assetKey = cue.assetKey == null ? null : key(cue.assetKey, `${label}.assetKey`)
+  const cueKey = key(cue.cueKey, sfCopyPath(["",".cueKey"],[sfCopyParameter(label)]))
+  const slotKey = key(cue.slotKey, sfCopyPath(["",".slotKey"],[sfCopyParameter(label)]))
+  const kind = oneOf(cue.kind, TTRPG_AUDIO_SLOT_KINDS_V1, sfCopyPath(["",".kind"],[sfCopyParameter(label)]))
+  const channel = oneOf(cue.channel, TTRPG_AUDIO_CHANNELS_V1, sfCopyPath(["",".channel"],[sfCopyParameter(label)]))
+  if (channel !== channelForKind(kind)) return fail(((sfDetailP014)=>new SfProjectCopyText("/source_00885417afc368c1644e2197",`${sfDetailP014}.kind与channel不匹配`,{p0:sfDetailP014}))(sfCopyParameter(label)))
+  const audience = oneOf(cue.audience, TTRPG_AUDIO_AUDIENCES_V1, sfCopyPath(["",".audience"],[sfCopyParameter(label)]))
+  const targetRef = key(cue.targetRef, sfCopyPath(["",".targetRef"],[sfCopyParameter(label)]))
+  const text = cue.text === '' ? '' : nonEmptyText(cue.text, sfCopyPath(["",".text"],[sfCopyParameter(label)]))
+  const fallbackText = nonEmptyText(cue.fallbackText, sfCopyPath(["",".fallbackText"],[sfCopyParameter(label)]))
+  const assetKey = cue.assetKey == null ? null : key(cue.assetKey, sfCopyPath(["",".assetKey"],[sfCopyParameter(label)]))
   const voiceTimeline = cue.voiceTimeline == null
     ? null
     : validateTtrpgVoiceTimelineV1(cue.voiceTimeline, text)
   const availability = cue.availability ?? 'request'
-  oneOf(availability, ['request', 'ready', 'missing', 'failed'] as const, `${label}.availability`)
-  if (audience === 'private' && !targetRef) return fail(`${label}.private缺少targetRef`)
+  oneOf(availability, ['request', 'ready', 'missing', 'failed'] as const, sfCopyPath(["",".availability"],[sfCopyParameter(label)]))
+  if (audience === 'private' && !targetRef) return fail(((sfDetailP015)=>new SfProjectCopyText("/source_09163dd102e198c656acf483",`${sfDetailP015}.private缺少targetRef`,{p0:sfDetailP015}))(sfCopyParameter(label)))
   return {
     cueKey,
     slotKey,
@@ -459,7 +460,7 @@ export function planTtrpgAudioRequestsV1(input: {
   policy?: TtrpgAudioRuntimePolicyV1
 }): TtrpgAudioDispatchPlanV1 {
   const worldTurn = nonNegativeInteger(input.worldTurn, 'worldTurn')
-  if (!Array.isArray(input.cues)) return fail('audio.cues必须是数组')
+  if (!Array.isArray(input.cues)) return fail(new SfProjectCopyText("/source_36e27cb5c219ad5c7856324f",'audio.cues必须是数组'))
   const policy = input.policy ?? {}
   const maximumVoiceCharacters = Math.min(
     policy.maximumVoiceCharacters ?? TTRPG_AUDIO_MAX_VOICE_CHARACTERS_PER_WORLD_TURN_V1,
@@ -621,7 +622,7 @@ export function createTtrpgAudioStateV1(): TtrpgAudioStateV1 {
 
 export function parseTtrpgAudioCueAppliedEventV1(event: unknown): TtrpgAudioCueAppliedEventV1 {
   const row = record(event, 'audio.event')
-  if (row.type !== 'ttrpg.audio.cue.applied') return fail('audio.event.type无效')
+  if (row.type !== 'ttrpg.audio.cue.applied') return fail(new SfProjectCopyText("/source_41bde0e45b046b924ee5967b",'audio.event.type无效'))
   const eventSequence = positiveInteger(row.eventSequence, 'audio.event.eventSequence')
   const commandId = key(row.commandId, 'audio.event.commandId')
   const worldTurn = nonNegativeInteger(row.worldTurn, 'audio.event.worldTurn')
@@ -659,7 +660,7 @@ export function applyTtrpgAudioCueAppliedEventV1(
 ): TtrpgAudioStateV1 {
   const checked = parseTtrpgAudioCueAppliedEventV1(event)
   if (checked.eventSequence <= state.lastEventSequence) {
-    return fail('audio.event.eventSequence必须递增')
+    return fail(new SfProjectCopyText("/source_3b831ac0700731e095ff4f91",'audio.event.eventSequence必须递增'))
   }
   const channels = { ...state.channels }
   if (checked.action === 'stop') {

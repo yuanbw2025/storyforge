@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   ProductBuildArtifactRecordV1,
@@ -10,17 +11,17 @@ import {
   type TextOpenWorldCreatorMediaAuthorizationV1,
 } from './creator-media-contract'
 
-function fail(message: string): never {
-  throw ((sfErrorP0) => new SfProjectCopyError("/source_283b462c27a813c569003137", `[text-open-world-media-quality] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
+function fail(message: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_283b462c27a813c569003137", `[text-open-world-media-quality] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message))
 }
 
-function object(value: unknown, label: string): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(`${label}不是对象`)
+function object(value: unknown, label: string | SfProjectCopyFragment): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(((sfDetailP0)=>new SfProjectCopyText("/source_64cd5150595220a5e010928b",`${sfDetailP0}不是对象`,{p0:sfDetailP0}))(sfCopyParameter(label)))
   return value as Record<string, unknown>
 }
 
-function requiredText(value: unknown, label: string): string {
-  if (typeof value !== 'string' || !value.trim()) fail(`${label}无效`)
+function requiredText(value: unknown, label: string | SfProjectCopyFragment): string {
+  if (typeof value !== 'string' || !value.trim()) fail(((sfDetailP02)=>new SfProjectCopyText("/source_a02a101b9f8d52b5699a36a8",`${sfDetailP02}无效`,{p0:sfDetailP02}))(sfCopyParameter(label)))
   return value
 }
 
@@ -61,7 +62,7 @@ export async function verifyTextOpenWorldMediaRightsV1(input: {
     quality = object(JSON.parse(input.artifact.qualityJson), `quality:${input.artifact.artifactKey}`)
   } catch (cause) {
     if (cause instanceof Error && cause.message.startsWith('[text-open-world-media-quality]')) throw cause
-    fail(`媒资权利JSON损坏:${input.artifact.artifactKey}`)
+    fail(((sfDetailP03)=>new SfProjectCopyText("/source_f4c408351ff8e6777572b50a",`媒资权利JSON损坏:${sfDetailP03}`,{p0:sfDetailP03}))(sfCopyParameter(input.artifact.artifactKey)))
   }
   const origin = requiredText(rights.origin, `rights.origin:${input.artifact.artifactKey}`)
   const adapterId = requiredText(rights.adapterId, `rights.adapterId:${input.artifact.artifactKey}`)
@@ -71,25 +72,25 @@ export async function verifyTextOpenWorldMediaRightsV1(input: {
   const assetKey = requiredText(metadata.assetKey, `metadata.assetKey:${input.artifact.artifactKey}`)
   if (input.artifact.requirementKey !== input.capabilityRequirement.requirementKey
     || !isSha256Hash(input.artifact.producerReceiptHash)) {
-    fail(`媒资没有绑定冻结Capability或生产回执:${input.artifact.artifactKey}`)
+    fail(((sfDetailP04)=>new SfProjectCopyText("/source_6ab10f493c12ffbab83aac71",`媒资没有绑定冻结Capability或生产回执:${sfDetailP04}`,{p0:sfDetailP04}))(sfCopyParameter(input.artifact.artifactKey)))
   }
   if (license !== metadataLicense || rights.commercialUse !== true) {
-    fail(`媒资权利与运行元数据不一致或不可商用:${input.artifact.artifactKey}`)
+    fail(((sfDetailP05)=>new SfProjectCopyText("/source_fc29ff1354cc3ee7bc6cb449",`媒资权利与运行元数据不一致或不可商用:${sfDetailP05}`,{p0:sfDetailP05}))(sfCopyParameter(input.artifact.artifactKey)))
   }
   const isProcedural = origin === 'procedural'
   const isImported = origin === 'imported'
   if (!isProcedural && !isImported && origin !== 'generated') {
-    fail(`媒资权利来源类型无效:${input.artifact.artifactKey}`)
+    fail(((sfDetailP06)=>new SfProjectCopyText("/source_31792798fcc56d8dd0f867bd",`媒资权利来源类型无效:${sfDetailP06}`,{p0:sfDetailP06}))(sfCopyParameter(input.artifact.artifactKey)))
   }
   const proceduralSources: Record<string, string> = {
     'storyforge.procedural-svg.v1': 'storyforge-procedural-svg-v1',
     'storyforge.procedural-audio.v1': 'storyforge-procedural-audio-v1',
   }
   if (isProcedural && (proceduralSources[adapterId] !== source || license !== 'CC0-1.0')) {
-    fail(`程序化媒资来源、Adapter或CC0权利不匹配:${input.artifact.artifactKey}`)
+    fail(((sfDetailP07)=>new SfProjectCopyText("/source_e5fb66b6fd5b8844608fadb5",`程序化媒资来源、Adapter或CC0权利不匹配:${sfDetailP07}`,{p0:sfDetailP07}))(sfCopyParameter(input.artifact.artifactKey)))
   }
   if (!isProcedural && !isImported && adapterId !== source) {
-    fail(`生成媒资Adapter与运行来源不匹配:${input.artifact.artifactKey}`)
+    fail(((sfDetailP08)=>new SfProjectCopyText("/source_9e38acae00fb9467e7b6c1fc",`生成媒资Adapter与运行来源不匹配:${sfDetailP08}`,{p0:sfDetailP08}))(sfCopyParameter(input.artifact.artifactKey)))
   }
   const rightsBasis = isImported
     ? requiredText(rights.rightsBasis, `rights.rightsBasis:${input.artifact.artifactKey}`)
@@ -105,7 +106,7 @@ export async function verifyTextOpenWorldMediaRightsV1(input: {
     || quality.imported !== true || quality.mimeVerified !== true
     || quality.dimensionsVerified !== true
     || quality.importReceiptHash !== rights.importReceiptHash)) {
-    fail(`导入媒资来源、权利声明或物理校验回执不闭合:${input.artifact.artifactKey}`)
+    fail(((sfDetailP09)=>new SfProjectCopyText("/source_ce56a347e9a44dee2e5891df",`导入媒资来源、权利声明或物理校验回执不闭合:${sfDetailP09}`,{p0:sfDetailP09}))(sfCopyParameter(input.artifact.artifactKey)))
   }
   if (isImported) {
     // The import command authorizes the original file; the scheduler later
@@ -115,7 +116,7 @@ export async function verifyTextOpenWorldMediaRightsV1(input: {
       const matches = input.importAuthorizations.filter(value => (
         value.authorizationHash === rights.importReceiptHash
       ))
-      if (matches.length !== 1) fail(`导入媒资缺少当前谱系的唯一授权:${input.artifact.artifactKey}`)
+      if (matches.length !== 1) fail(((sfDetailP010)=>new SfProjectCopyText("/source_fea1ca1b4b96932e6794cc00",`导入媒资缺少当前谱系的唯一授权:${sfDetailP010}`,{p0:sfDetailP010}))(sfCopyParameter(input.artifact.artifactKey)))
       const authorization = await parseTextOpenWorldCreatorMediaAuthorizationV1(matches[0])
       const plan = authorization.plan
       const descriptor = plan.imports.find(value => value.artifactKey === input.artifact.artifactKey)
@@ -132,12 +133,12 @@ export async function verifyTextOpenWorldMediaRightsV1(input: {
         || descriptor.source !== source || descriptor.license !== license
         || descriptor.rightsBasis !== rightsBasis || descriptor.rightsNote !== rightsNote
         || descriptor.commercialUse !== rights.commercialUse) {
-        fail(`导入媒资与已签署文件或权利清单不一致:${input.artifact.artifactKey}`)
+        fail(((sfDetailP011)=>new SfProjectCopyText("/source_56b8c0c6ec3ddc22ccd2f267",`导入媒资与已签署文件或权利清单不一致:${sfDetailP011}`,{p0:sfDetailP011}))(sfCopyParameter(input.artifact.artifactKey)))
       }
     } else if (rights.importReceiptHash !== input.artifact.producerReceiptHash) {
       // Preserve direct staged-candidate inspection. Accepted task receipts
       // require the verified lineage supplied by the production assembler.
-      fail(`导入媒资没有可核验的授权谱系:${input.artifact.artifactKey}`)
+      fail(((sfDetailP012)=>new SfProjectCopyText("/source_6ebcd985a768126a8811a468",`导入媒资没有可核验的授权谱系:${sfDetailP012}`,{p0:sfDetailP012}))(sfCopyParameter(input.artifact.artifactKey)))
     }
   }
   const rightsPolicyVersion = isProcedural
@@ -151,13 +152,13 @@ export async function verifyTextOpenWorldMediaRightsV1(input: {
     || rightsPolicyVersion !== input.capabilityRequirement.rightsPolicyVersion
     || license !== `rights-policy:${rightsPolicyVersion}`
     || typeof rights.requiresProviderTermsReview !== 'boolean')) {
-    fail(`媒资权利策略或Provider回执不匹配:${input.artifact.artifactKey}`)
+    fail(((sfDetailP013)=>new SfProjectCopyText("/source_ccddcdb3773431f766498c12",`媒资权利策略或Provider回执不匹配:${sfDetailP013}`,{p0:sfDetailP013}))(sfCopyParameter(input.artifact.artifactKey)))
   }
   const commercialPolicyPassed = input.qualityProfile !== 'commercial-candidate'
     || (isImported
       ? Boolean(rightsBasis && rightsNote && license)
       : (!isProcedural && !source.startsWith('storyforge-procedural-') && license.startsWith('rights-policy:')))
-  if (!commercialPolicyPassed) fail(`商业候选媒资不满足正式来源策略:${input.artifact.artifactKey}`)
+  if (!commercialPolicyPassed) fail(((sfDetailP014)=>new SfProjectCopyText("/source_5a258efa75f9dd764c43024e",`商业候选媒资不满足正式来源策略:${sfDetailP014}`,{p0:sfDetailP014}))(sfCopyParameter(input.artifact.artifactKey)))
   const body = {
     artifactKey: input.artifact.artifactKey,
     assetKey,
@@ -203,7 +204,7 @@ export function evaluateTextOpenWorldMediaCoverageV1(input: {
   minimumCoverage: number
 }): TextOpenWorldMediaCoverageV1 {
   if (!Number.isFinite(input.minimumCoverage) || input.minimumCoverage < 0 || input.minimumCoverage > 1) {
-    fail('最低媒资覆盖率无效')
+    fail(new SfProjectCopyText("/source_73a8a304b4e643718b1784dc",'最低媒资覆盖率无效'))
   }
   const generated = new Set(input.generatedSlotKeys)
   const required = input.requirements.slots.filter(slot => slot.required)

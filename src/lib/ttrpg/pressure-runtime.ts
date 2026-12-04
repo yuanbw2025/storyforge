@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { evaluateTtrpgPredicateV1 } from './predicate'
 import type { TtrpgPredicateEvaluationContextV1 } from './predicate'
@@ -141,24 +142,24 @@ export interface TtrpgPressureFrontDefeatV1 {
   satisfiedPredicates: readonly TtrpgPredicateV1[]
 }
 
-function fail(message: string): never {
-  throw ((sfErrorP0) => new SfProjectCopyError("/source_7c20b26f062c5a47163cb1d8", `[ttrpg-pressure] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
+function fail(message: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_7c20b26f062c5a47163cb1d8", `[ttrpg-pressure] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message))
 }
 
-function integer(value: unknown, label: string, minimum: number, maximum = Number.MAX_SAFE_INTEGER): number {
+function integer(value: unknown, label: string | SfProjectCopyFragment, minimum: number, maximum = Number.MAX_SAFE_INTEGER): number {
   if (!Number.isSafeInteger(value) || Number(value) < minimum || Number(value) > maximum) {
-    return fail(`${label}必须是${minimum}..${maximum}的安全整数`)
+    return fail(((sfDetailP0,sfDetailP1,sfDetailP2)=>new SfProjectCopyText("/source_dfcacd7e6d2c5e12fe9c1014",`${sfDetailP0}必须是${sfDetailP1}..${sfDetailP2}的安全整数`,{p0:sfDetailP0,p1:sfDetailP1,p2:sfDetailP2}))(sfCopyParameter(label),sfCopyParameter(minimum),sfCopyParameter(maximum)))
   }
   return Number(value)
 }
 
-function text(value: unknown, label: string): string {
-  if (typeof value !== 'string' || value.length === 0) return fail(`${label}必须是非空字符串`)
+function text(value: unknown, label: string | SfProjectCopyFragment): string {
+  if (typeof value !== 'string' || value.length === 0) return fail(((sfDetailP02)=>new SfProjectCopyText("/source_d506cc3951827c3dcaea4465",`${sfDetailP02}必须是非空字符串`,{p0:sfDetailP02}))(sfCopyParameter(label)))
   return value
 }
 
-function assertBoolean(value: unknown, label: string): boolean {
-  if (typeof value !== 'boolean') return fail(`${label}必须是boolean`)
+function assertBoolean(value: unknown, label: string | SfProjectCopyFragment): boolean {
+  if (typeof value !== 'boolean') return fail(((sfDetailP03)=>new SfProjectCopyText("/source_e09ce235f12089088468493c",`${sfDetailP03}必须是boolean`,{p0:sfDetailP03}))(sfCopyParameter(label)))
   return value
 }
 
@@ -167,9 +168,9 @@ function assertClockState(
   state: TtrpgPressureClockStateV1,
   label = `clocks.${clock.clockKey}`,
 ): void {
-  integer(state.value, `${label}.value`, 0, clock.maximum)
-  integer(state.lastAdvancedSequence, `${label}.lastAdvancedSequence`, -1)
-  integer(state.lastAdvancedWorldTurn, `${label}.lastAdvancedWorldTurn`, 0)
+  integer(state.value, sfCopyPath(["",".value"],[sfCopyParameter(label)]), 0, clock.maximum)
+  integer(state.lastAdvancedSequence, sfCopyPath(["",".lastAdvancedSequence"],[sfCopyParameter(label)]), -1)
+  integer(state.lastAdvancedWorldTurn, sfCopyPath(["",".lastAdvancedWorldTurn"],[sfCopyParameter(label)]), 0)
 }
 
 function assertFrontState(
@@ -178,21 +179,21 @@ function assertFrontState(
   label = `fronts.${front.frontKey}`,
 ): void {
   if (state.currentStageKey !== null && !front.escalationStages.some(stage => stage.stageKey === state.currentStageKey)) {
-    fail(`${label}.currentStageKey引用未知stage`)
+    fail(((sfDetailP04)=>new SfProjectCopyText("/source_4bea4b0239686e8f641455f7",`${sfDetailP04}.currentStageKey引用未知stage`,{p0:sfDetailP04}))(sfCopyParameter(label)))
   }
   for (const [telegraphKey, worldTurn] of Object.entries(state.telegraphWorldTurns)) {
     if (!front.telegraph.some(telegraph => telegraph.telegraphKey === telegraphKey)) {
-      fail(`${label}.telegraphWorldTurns引用未知telegraph`)
+      fail(((sfDetailP05)=>new SfProjectCopyText("/source_44133e6d5945e58b26190df0",`${sfDetailP05}.telegraphWorldTurns引用未知telegraph`,{p0:sfDetailP05}))(sfCopyParameter(label)))
     }
     integer(worldTurn, `${label}.telegraphWorldTurns.${telegraphKey}`, 0)
   }
-  assertBoolean(state.defeated, `${label}.defeated`)
+  assertBoolean(state.defeated, sfCopyPath(["",".defeated"],[sfCopyParameter(label)]))
 }
 
 function assertSignal(signal: TtrpgPressureWorldTurnSignalV1 | undefined): Required<TtrpgPressureWorldTurnSignalV1> {
   const value = signal ?? {}
   for (const key of Object.keys(value)) {
-    if (!(PRESSURE_SIGNAL_KEYS as readonly string[]).includes(key)) fail(`signal字段不在闭集:${key}`)
+    if (!(PRESSURE_SIGNAL_KEYS as readonly string[]).includes(key)) fail(((sfDetailP06)=>new SfProjectCopyText("/source_788cc204e86a687468ab0ad2",`signal字段不在闭集:${sfDetailP06}`,{p0:sfDetailP06}))(sfCopyParameter(key)))
   }
   if (value.actionKey !== undefined && value.actionKey !== null) text(value.actionKey, 'signal.actionKey')
   return {
@@ -218,14 +219,14 @@ function clockStateEntries(
   const definitions = clocks.map(checkedClock)
   const keys = new Set<string>()
   for (const clock of definitions) {
-    if (keys.has(clock.clockKey)) fail(`clockKey重复:${clock.clockKey}`)
+    if (keys.has(clock.clockKey)) fail(((sfDetailP07)=>new SfProjectCopyText("/source_afcdbf106169c07c0c37707f",`clockKey重复:${sfDetailP07}`,{p0:sfDetailP07}))(sfCopyParameter(clock.clockKey)))
     keys.add(clock.clockKey)
     const state = states[clock.clockKey]
-    if (!state) fail(`缺少clock运行状态:${clock.clockKey}`)
+    if (!state) fail(((sfDetailP08)=>new SfProjectCopyText("/source_edc3b72044eb6865e010190e",`缺少clock运行状态:${sfDetailP08}`,{p0:sfDetailP08}))(sfCopyParameter(clock.clockKey)))
     assertClockState(clock, state)
   }
   for (const key of Object.keys(states)) {
-    if (!keys.has(key)) fail(`clock运行状态引用未知clock:${key}`)
+    if (!keys.has(key)) fail(((sfDetailP09)=>new SfProjectCopyText("/source_a6ad7f4ee2a92114ca75752e",`clock运行状态引用未知clock:${sfDetailP09}`,{p0:sfDetailP09}))(sfCopyParameter(key)))
   }
   return definitions.map(clock => [clock, states[clock.clockKey]])
 }
@@ -260,7 +261,7 @@ function conditionMatches(
 ): boolean {
   if (trigger.actionKey !== null && trigger.actionKey !== signal.actionKey) return false
   if (trigger.condition !== null) {
-    if (!context) fail(`trigger.condition需要predicateContext:${trigger.triggerKey}`)
+    if (!context) fail(((sfDetailP010)=>new SfProjectCopyText("/source_e012158cdf8580b1e8ef8366",`trigger.condition需要predicateContext:${sfDetailP010}`,{p0:sfDetailP010}))(sfCopyParameter(trigger.triggerKey)))
     if (!evaluateTtrpgPredicateV1(trigger.condition, context)) return false
   }
   return true
@@ -272,13 +273,13 @@ function autoTicksForClock(
   const clock = checkedClock(input.clock)
   assertClockState(clock, input.clockState)
   if (!canAdvanceTtrpgWorldTurnV1(input.worldTime.lastAdvanceReason)) {
-    return fail(`autoAdvance必须绑定已推进的worldTurn:${String(input.worldTime.lastAdvanceReason)}`)
+    return fail(((sfDetailP011)=>new SfProjectCopyText("/source_6e4ab68034d8dcb4c7b253ba",`autoAdvance必须绑定已推进的worldTurn:${sfDetailP011}`,{p0:sfDetailP011}))(sfCopyParameter(String(input.worldTime.lastAdvanceReason))))
   }
   const signal = assertSignal(input.signal)
   const ticks: TtrpgPressureClockTickV1[] = []
   let value = input.clockState.value
   const idleWorldTurns = input.worldTime.worldTurn - input.clockState.lastAdvancedWorldTurn
-  if (idleWorldTurns < 0) fail('worldTurn不能早于lastAdvancedWorldTurn')
+  if (idleWorldTurns < 0) fail(new SfProjectCopyText("/source_b14c8db5a31b6290dd7a8f9e",'worldTurn不能早于lastAdvancedWorldTurn'))
 
   const candidates: Array<{
     amount: number
@@ -335,7 +336,7 @@ export function createTtrpgPressureStateV1(
   const clockStates: Record<string, TtrpgPressureClockStateV1> = {}
   for (const rawClock of clocks) {
     const clock = checkedClock(rawClock)
-    if (clockStates[clock.clockKey]) fail(`clockKey重复:${clock.clockKey}`)
+    if (clockStates[clock.clockKey]) fail(((sfDetailP012)=>new SfProjectCopyText("/source_afcdbf106169c07c0c37707f",`clockKey重复:${sfDetailP012}`,{p0:sfDetailP012}))(sfCopyParameter(clock.clockKey)))
     clockStates[clock.clockKey] = {
       value: clock.initialValue,
       lastAdvancedSequence: -1,
@@ -346,7 +347,7 @@ export function createTtrpgPressureStateV1(
   const frontStates: Record<string, TtrpgPressureFrontStateV1> = {}
   for (const rawFront of fronts) {
     const front = checkedFront(rawFront)
-    if (frontStates[front.frontKey]) fail(`frontKey重复:${front.frontKey}`)
+    if (frontStates[front.frontKey]) fail(((sfDetailP013)=>new SfProjectCopyText("/source_68d902ac52bd33dcd635a40d",`frontKey重复:${sfDetailP013}`,{p0:sfDetailP013}))(sfCopyParameter(front.frontKey)))
     frontStates[front.frontKey] = {
       currentStageKey: null,
       telegraphWorldTurns: {},
@@ -398,11 +399,11 @@ export function evaluateTtrpgFrontTelegraphV1(
   const front = checkedFront(input.front)
   assertFrontState(front, input.frontState)
   const telegraph = front.telegraph.find(candidate => candidate.telegraphKey === input.telegraphKey)
-  if (!telegraph) fail(`telegraphKey不在front:${input.telegraphKey}`)
+  if (!telegraph) fail(((sfDetailP014)=>new SfProjectCopyText("/source_78501857508faf7c9a9bdaaa",`telegraphKey不在front:${sfDetailP014}`,{p0:sfDetailP014}))(sfCopyParameter(input.telegraphKey)))
   if (telegraph.audience !== 'party' && telegraph.audience !== 'public') {
-    fail(`telegraph audience必须为party/public:${input.telegraphKey}`)
+    fail(((sfDetailP015)=>new SfProjectCopyText("/source_727c5a3cc06d0fb9cc439197",`telegraph audience必须为party/public:${sfDetailP015}`,{p0:sfDetailP015}))(sfCopyParameter(input.telegraphKey)))
   }
-  if (input.audience !== telegraph.audience) fail(`telegraph audience与冻结字段不一致:${input.telegraphKey}`)
+  if (input.audience !== telegraph.audience) fail(((sfDetailP016)=>new SfProjectCopyText("/source_e325962cc869874b5e7e0fa6",`telegraph audience与冻结字段不一致:${sfDetailP016}`,{p0:sfDetailP016}))(sfCopyParameter(input.telegraphKey)))
   return {
     frontKey: front.frontKey,
     telegraphKey: telegraph.telegraphKey,
@@ -436,25 +437,25 @@ export function evaluateTtrpgFrontAdvanceV1(
 ): TtrpgPressureFrontAdvanceV1 {
   const front = checkedFront(input.front)
   assertFrontState(front, input.frontState)
-  if (input.frontState.defeated) fail(`front已经defeated:${front.frontKey}`)
+  if (input.frontState.defeated) fail(((sfDetailP017)=>new SfProjectCopyText("/source_0d287a48a89345e3766ea11b",`front已经defeated:${sfDetailP017}`,{p0:sfDetailP017}))(sfCopyParameter(front.frontKey)))
   const currentIndex = input.frontState.currentStageKey === null
     ? -1
     : front.escalationStages.findIndex(stage => stage.stageKey === input.frontState.currentStageKey)
-  if (currentIndex < -1) fail(`currentStageKey无效:${String(input.frontState.currentStageKey)}`)
+  if (currentIndex < -1) fail(((sfDetailP018)=>new SfProjectCopyText("/source_1ca331eea4102765d5c561d1",`currentStageKey无效:${sfDetailP018}`,{p0:sfDetailP018}))(sfCopyParameter(String(input.frontState.currentStageKey))))
   const stageIndex = front.escalationStages.findIndex(stage => stage.stageKey === input.stageKey)
-  if (stageIndex < 0) fail(`stageKey不在front:${input.stageKey}`)
-  if (stageIndex !== currentIndex + 1) fail(`front stage必须按严格顺序推进:${input.stageKey}`)
+  if (stageIndex < 0) fail(((sfDetailP019)=>new SfProjectCopyText("/source_fec9b115a3b10fe81166acae",`stageKey不在front:${sfDetailP019}`,{p0:sfDetailP019}))(sfCopyParameter(input.stageKey)))
+  if (stageIndex !== currentIndex + 1) fail(((sfDetailP020)=>new SfProjectCopyText("/source_db1919293fb72a4a4e76253e",`front stage必须按严格顺序推进:${sfDetailP020}`,{p0:sfDetailP020}))(sfCopyParameter(input.stageKey)))
   const stage = front.escalationStages[stageIndex]
   const clockState = input.clockStates[stage.clockKey]
-  if (!clockState) fail(`缺少stage clock运行状态:${stage.clockKey}`)
+  if (!clockState) fail(((sfDetailP021)=>new SfProjectCopyText("/source_69cd97f4bf35b9a821e4186c",`缺少stage clock运行状态:${sfDetailP021}`,{p0:sfDetailP021}))(sfCopyParameter(stage.clockKey)))
   integer(clockState.value, `clocks.${stage.clockKey}.value`, 0)
-  if (clockState.value < stage.atClockValue) fail(`clock未达到stage阈值:${stage.stageKey}`)
+  if (clockState.value < stage.atClockValue) fail(((sfDetailP022)=>new SfProjectCopyText("/source_1db392703e1edf563ad00f9e",`clock未达到stage阈值:${sfDetailP022}`,{p0:sfDetailP022}))(sfCopyParameter(stage.stageKey)))
   const currentWorldTurn = integer(input.worldTime.worldTurn, 'currentWorldTurn', 0)
   const telegraphEvidence = front.telegraph
     .filter(telegraph => telegraph.beforeStageKey === stage.stageKey)
     .filter(telegraph => {
       if (telegraph.audience !== 'party' && telegraph.audience !== 'public') {
-        fail(`telegraph audience必须为party/public:${telegraph.telegraphKey}`)
+        fail(((sfDetailP023)=>new SfProjectCopyText("/source_727c5a3cc06d0fb9cc439197",`telegraph audience必须为party/public:${sfDetailP023}`,{p0:sfDetailP023}))(sfCopyParameter(telegraph.telegraphKey)))
       }
       const telegraphWorldTurn = input.frontState.telegraphWorldTurns[telegraph.telegraphKey]
       if (telegraphWorldTurn === undefined) return false
@@ -466,7 +467,7 @@ export function evaluateTtrpgFrontAdvanceV1(
       telegraphWorldTurn: input.frontState.telegraphWorldTurns[telegraph.telegraphKey],
       minLeadWorldTurns: telegraph.minLeadWorldTurns,
     }))
-  if (telegraphEvidence.length === 0) fail(`front升级缺少满足提前轮次的征兆:${stage.stageKey}`)
+  if (telegraphEvidence.length === 0) fail(((sfDetailP024)=>new SfProjectCopyText("/source_933c81c443918ee5361a08b4",`front升级缺少满足提前轮次的征兆:${sfDetailP024}`,{p0:sfDetailP024}))(sfCopyParameter(stage.stageKey)))
   return {
     frontKey: front.frontKey,
     stageKey: stage.stageKey,
@@ -480,10 +481,10 @@ export function evaluateTtrpgFrontDefeatV1(
 ): TtrpgPressureFrontDefeatV1 {
   const front = checkedFront(input.front)
   assertFrontState(front, input.frontState)
-  if (input.frontState.defeated) fail(`front已经defeated:${front.frontKey}`)
+  if (input.frontState.defeated) fail(((sfDetailP025)=>new SfProjectCopyText("/source_0d287a48a89345e3766ea11b",`front已经defeated:${sfDetailP025}`,{p0:sfDetailP025}))(sfCopyParameter(front.frontKey)))
   const context = predicateContextWithFront(input.predicateContext, front, input.frontState)
   const results = front.defeatPredicates.map(predicate => evaluateTtrpgPredicateV1(predicate, context))
-  if (!results.every(Boolean)) fail(`defeatPredicates未全部满足:${front.frontKey}`)
+  if (!results.every(Boolean)) fail(((sfDetailP026)=>new SfProjectCopyText("/source_f0421e5b3bff3edd61af8099",`defeatPredicates未全部满足:${sfDetailP026}`,{p0:sfDetailP026}))(sfCopyParameter(front.frontKey)))
   return {
     frontKey: front.frontKey,
     satisfiedPredicates: front.defeatPredicates,

@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { AIRequestConfigResolution, ChatResult } from '../ai/client'
 import { supportsVerifiedJsonObjectResponseV1 } from '../ai/provider-capabilities'
@@ -113,27 +114,27 @@ export class TextOpenWorldCreatorCalibrationOutputErrorV1 extends Error {
   }
 }
 
-function fail(message: string): never {
-  throw ((sfErrorP0) => new SfProjectCopyError("/source_26216c711f69ff5c420b31c0", `[text-open-world-creator-calibration] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
+function fail(message: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_26216c711f69ff5c420b31c0", `[text-open-world-creator-calibration] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message))
 }
 
-function record(value: unknown, label: string): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(`${label}必须是对象`)
+function record(value: unknown, label: string | SfProjectCopyFragment): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(((sfDetailP0)=>new SfProjectCopyText("/source_b640652947398f01155599e8",`${sfDetailP0}必须是对象`,{p0:sfDetailP0}))(sfCopyParameter(label)))
   return value as Record<string, unknown>
 }
 
-function exactKeys(value: Record<string, unknown>, keys: readonly string[], label: string): void {
+function exactKeys(value: Record<string, unknown>, keys: readonly string[], label: string | SfProjectCopyFragment): void {
   const actual = Object.keys(value).sort()
   const expected = [...keys].sort()
   if (actual.length !== expected.length || actual.some((key, index) => key !== expected[index])) {
-    fail(`${label}字段不精确:${actual.join(',')}`)
+    fail(((sfDetailP02,sfDetailP1)=>new SfProjectCopyText("/source_6fd80426339873303a06df72",`${sfDetailP02}字段不精确:${sfDetailP1}`,{p0:sfDetailP02,p1:sfDetailP1}))(sfCopyParameter(label),sfCopyParameter(actual.join(','))))
   }
 }
 
-function text(value: unknown, label: string, maximum = 1_000): string {
-  if (typeof value !== 'string') fail(`${label}必须是文本`)
+function text(value: unknown, label: string | SfProjectCopyFragment, maximum = 1_000): string {
+  if (typeof value !== 'string') fail(((sfDetailP03)=>new SfProjectCopyText("/source_47edcf96ab73df997871897d",`${sfDetailP03}必须是文本`,{p0:sfDetailP03}))(sfCopyParameter(label)))
   const normalized = value.trim().normalize('NFC')
-  if (!normalized || normalized.length > maximum) fail(`${label}为空或过长`)
+  if (!normalized || normalized.length > maximum) fail(((sfDetailP04)=>new SfProjectCopyText("/source_403a0f05f6331beee3ce5a19",`${sfDetailP04}为空或过长`,{p0:sfDetailP04}))(sfCopyParameter(label)))
   return normalized
 }
 
@@ -143,18 +144,18 @@ function parseDraft(value: string): CalibrationDraftV1 {
   // Keep the exact schema/score gates below, and hash the original response.
   const source = value.trim()
   const fenced = /^```(?:json)?\s*\n([\s\S]*?)\n```$/i.exec(source)
-  try { candidate = JSON.parse(fenced ? fenced[1] : source) } catch { fail('grader没有返回合法JSON') }
+  try { candidate = JSON.parse(fenced ? fenced[1] : source) } catch { fail(new SfProjectCopyText("/source_43ef09e47575721ab708e4b7",'grader没有返回合法JSON')) }
   const row = record(candidate, 'grade')
   exactKeys(row, ['schema', 'version', 'scores', 'findings'], 'grade')
   if (row.schema !== 'storyforge.text-open-world-creator-calibration-grade' || row.version !== 1
     || !Array.isArray(row.scores) || row.scores.length !== TEXT_OPEN_WORLD_CREATOR_CALIBRATION_METRICS_V1.length
-    || !Array.isArray(row.findings) || row.findings.length > 30) fail('grade身份或数量无效')
+    || !Array.isArray(row.findings) || row.findings.length > 30) fail(new SfProjectCopyText("/source_24aba6737bf6b1c7b192aff2",'grade身份或数量无效'))
   const scores = row.scores.map((value, index) => {
     const score = record(value, `scores[${index}]`)
     exactKeys(score, ['metricKey', 'score', 'rationale'], `scores[${index}]`)
     if (score.metricKey !== TEXT_OPEN_WORLD_CREATOR_CALIBRATION_METRICS_V1[index]
       || !Number.isInteger(score.score) || Number(score.score) < 0 || Number(score.score) > 100) {
-      fail(`scores[${index}]未按闭集顺序评分`)
+      fail(((sfDetailP05)=>new SfProjectCopyText("/source_9945453ab2ce4afc0ee55a84",`scores[${sfDetailP05}]未按闭集顺序评分`,{p0:sfDetailP05}))(sfCopyParameter(index)))
     }
     return {
       metricKey: score.metricKey as CalibrationDraftV1['scores'][number]['metricKey'],
@@ -162,8 +163,8 @@ function parseDraft(value: string): CalibrationDraftV1 {
     }
   })
   const findings = row.findings.map((value, index) => text(value, `findings[${index}]`))
-  if (new Set(findings).size !== findings.length) fail('findings不能重复')
-  if (scores.some(score => score.score < 85) && findings.length === 0) fail('低于85分时必须给出具体finding')
+  if (new Set(findings).size !== findings.length) fail(new SfProjectCopyText("/source_20290a37d1189975fee97600",'findings不能重复'))
+  if (scores.some(score => score.score < 85) && findings.length === 0) fail(new SfProjectCopyText("/source_fa53bf8040d46027671dfea8",'低于85分时必须给出具体finding'))
   return {
     schema: 'storyforge.text-open-world-creator-calibration-grade', version: 1, scores, findings,
   }
@@ -205,7 +206,7 @@ function calibrationTemplateGroups(input: CalibrationTemplateInputsV1) {
     || input.scenes.regionNarrativePacksHash !== input.regions.regionNarrativePacksHash
     || input.scenes.questSkeletonsHash !== input.quests.questSkeletonsHash
     || input.scenes.directorDecksHash !== input.director.directorDecksHash) {
-    fail('模板校准的地区、任务、导演与场景来源Hash不闭合')
+    fail(new SfProjectCopyText("/source_55d0278bcf01b907b43fc274",'模板校准的地区、任务、导演与场景来源Hash不闭合'))
   }
   const seeds = input.regions.packs.flatMap(pack => pack.taskTemplateSeeds)
     .sort((left, right) => left.key.localeCompare(right.key))
@@ -215,28 +216,28 @@ function calibrationTemplateGroups(input: CalibrationTemplateInputsV1) {
     || quests.length !== seeds.length || templates.length !== seeds.length
     || new Set(quests.map(quest => quest.key)).size !== quests.length
     || new Set(templates.map(template => template.key)).size !== templates.length) {
-    fail('模板校准的种子、任务与运行模板集合不唯一或不完整')
+    fail(new SfProjectCopyText("/source_b1c1151c442bd229441d895c",'模板校准的种子、任务与运行模板集合不唯一或不完整'))
   }
   const runtimeKeys = new Set<string>()
   const groups = seeds.map(seed => {
     const matchingQuests = quests.filter(quest => quest.source.kind === 'template-seed'
       && quest.source.sourceKey === seed.key)
-    if (matchingQuests.length !== 1) fail(`模板种子缺少唯一任务来源:${seed.key}`)
+    if (matchingQuests.length !== 1) fail(((sfDetailP06)=>new SfProjectCopyText("/source_aaaf7ebecfcf95f4a1514e78",`模板种子缺少唯一任务来源:${sfDetailP06}`,{p0:sfDetailP06}))(sfCopyParameter(seed.key)))
     const matchingTemplates = templates.filter(template => template.questKey === matchingQuests[0]!.key)
-    if (matchingTemplates.length !== 1) fail(`模板任务缺少唯一运行模板:${matchingQuests[0]!.key}`)
+    if (matchingTemplates.length !== 1) fail(((sfDetailP07)=>new SfProjectCopyText("/source_79750db22e68b1332f858f7b",`模板任务缺少唯一运行模板:${sfDetailP07}`,{p0:sfDetailP07}))(sfCopyParameter(matchingQuests[0]!.key)))
     const template = matchingTemplates[0]!
     runtimeKeys.add(template.key)
     const variants = input.scenes.templateTextVariants.filter(variant => variant.templateKey === template.key)
     const requirements = new Set(variants.map(variant => variant.requirementKey))
     if (requirements.size !== variants.length
       || variants.some(variant => !template.variantTextRequirementKeys.includes(variant.requirementKey))) {
-      fail(`模板变体重复或越过冻结展示要求:${template.key}`)
+      fail(((sfDetailP08)=>new SfProjectCopyText("/source_d26ef335e4d304c5b42d2303",`模板变体重复或越过冻结展示要求:${sfDetailP08}`,{p0:sfDetailP08}))(sfCopyParameter(template.key)))
     }
     return { templateKey: seed.key, variants }
   })
   if (runtimeKeys.size !== seeds.length
     || input.scenes.templateTextVariants.some(variant => !runtimeKeys.has(variant.templateKey))) {
-    fail('模板校准包含无法追溯到地区种子的场景变体')
+    fail(new SfProjectCopyText("/source_fe363522b59ff062076f8c25",'模板校准包含无法追溯到地区种子的场景变体'))
   }
   return groups
 }

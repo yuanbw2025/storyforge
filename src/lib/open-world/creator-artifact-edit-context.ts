@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import {
@@ -160,12 +161,12 @@ export interface TextOpenWorldCreatorEditContextDependenciesV1 {
   semanticResolver: TextOpenWorldCreatorEditSemanticResolverV1
 }
 
-function fail(message: string): never {
-  throw ((sfErrorP0) => new SfProjectCopyError("/source_6d09c0feafc7efe04755fcfd", `[text-open-world-creator-edit-context] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
+function fail(message: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_6d09c0feafc7efe04755fcfd", `[text-open-world-creator-edit-context] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message))
 }
 
-function requiredPositiveInteger(value: unknown, label: string): number {
-  if (!Number.isSafeInteger(value) || Number(value) < 1) fail(`${label} 必须是正整数`)
+function requiredPositiveInteger(value: unknown, label: string | SfProjectCopyFragment): number {
+  if (!Number.isSafeInteger(value) || Number(value) < 1) fail(((sfDetailP0)=>new SfProjectCopyText("/source_297411e126a7e0d1e12ac064",`${sfDetailP0} 必须是正整数`,{p0:sfDetailP0}))(sfCopyParameter(label)))
   return Number(value)
 }
 
@@ -187,7 +188,7 @@ function exactGovernedSibling(
     && artifact.ownerTaskKey === task.taskKey
   ))
   if (matches.length !== 1) {
-    fail(`owner task sibling 不存在、重复或尚未通过生产验证:${artifactKey}`)
+    fail(((sfDetailP02)=>new SfProjectCopyText("/source_e10495aa75971128a1e7833f",`owner task sibling 不存在、重复或尚未通过生产验证:${sfDetailP02}`,{p0:sfDetailP02}))(sfCopyParameter(artifactKey)))
   }
   return matches[0]!
 }
@@ -204,7 +205,7 @@ function assertRawSiblingMatchesView(
     || row.contentHash !== view.contentHash || row.producerRunId !== view.producerRunId
     || row.producerReceiptHash !== view.producerReceiptHash
     || canonicalProductProductionJsonV2(JSON.parse(row.payloadJson)) !== row.payloadJson) {
-    fail(`Artifact raw row 与治理快照不一致:${view.artifactKey}`)
+    fail(((sfDetailP03)=>new SfProjectCopyText("/source_c8eb70168efa193f77b611cd",`Artifact raw row 与治理快照不一致:${sfDetailP03}`,{p0:sfDetailP03}))(sfCopyParameter(view.artifactKey)))
   }
 }
 
@@ -219,14 +220,14 @@ function valueAtJsonPointer(root: unknown, pointer: string): unknown {
     if (Array.isArray(cursor)) {
       if (!/^(?:0|[1-9]\d*)$/.test(key) || Number(key) >= cursor.length
         || !Object.prototype.hasOwnProperty.call(cursor, Number(key))) {
-        fail(`editable field JSON Pointer 不存在:${pointer}`)
+        fail(((sfDetailP04)=>new SfProjectCopyText("/source_860921fd39f3a29259362fdd",`editable field JSON Pointer 不存在:${sfDetailP04}`,{p0:sfDetailP04}))(sfCopyParameter(pointer)))
       }
       cursor = cursor[Number(key)]
     } else if (cursor && typeof cursor === 'object'
       && Object.prototype.hasOwnProperty.call(cursor, key)) {
       cursor = (cursor as Record<string, unknown>)[key]
     } else {
-      fail(`editable field JSON Pointer 不存在:${pointer}`)
+      fail(((sfDetailP05)=>new SfProjectCopyText("/source_860921fd39f3a29259362fdd",`editable field JSON Pointer 不存在:${sfDetailP05}`,{p0:sfDetailP05}))(sfCopyParameter(pointer)))
     }
   }
   return cursor
@@ -236,28 +237,28 @@ async function defaultReadTaskContext(input: {
   assembleInput: AssembleContextInput
   task: ProductProductionPlanTaskV3
 }): Promise<string> {
-  if (!input.task.skillId) fail(`owner task 缺少已登记 Skill:${input.task.taskKey}`)
+  if (!input.task.skillId) fail(((sfDetailP06)=>new SfProjectCopyText("/source_0e675234b4746bb484004b96",`owner task 缺少已登记 Skill:${sfDetailP06}`,{p0:sfDetailP06}))(sfCopyParameter(input.task.taskKey)))
   const [{ getAgentSkillV1 }, { CONTEXT_SOURCE_BY_KEY }] = await Promise.all([
     import('../agent/skill-registry'),
     import('../registry/context-sources'),
   ])
   const skill = getAgentSkillV1(input.task.skillId)
   if (skill.contextSourceKeys.length !== 1) {
-    fail(`owner task 必须有唯一权威领域上下文源:${input.task.taskKey}`)
+    fail(((sfDetailP07)=>new SfProjectCopyText("/source_a607c528186cf791f52dde7f",`owner task 必须有唯一权威领域上下文源:${sfDetailP07}`,{p0:sfDetailP07}))(sfCopyParameter(input.task.taskKey)))
   }
   const sourceKey = skill.contextSourceKeys[0]!
   if (sourceKey === 'text-open-world.creator-edit-target' || sourceKey === 'manualText') {
-    fail(`owner task 领域上下文不得递归读取 Creator edit source:${input.task.taskKey}`)
+    fail(((sfDetailP08)=>new SfProjectCopyText("/source_dffedc0798f85c7d492525cc",`owner task 领域上下文不得递归读取 Creator edit source:${sfDetailP08}`,{p0:sfDetailP08}))(sfCopyParameter(input.task.taskKey)))
   }
   const source = CONTEXT_SOURCE_BY_KEY.get(sourceKey)
-  if (!source || source.ownerFrom !== 'work') fail(`owner task 上下文源未登记或 owner 错误:${sourceKey}`)
+  if (!source || source.ownerFrom !== 'work') fail(((sfDetailP09)=>new SfProjectCopyText("/source_f7eeaf5ba2eea877e6a0bd34",`owner task 上下文源未登记或 owner 错误:${sfDetailP09}`,{p0:sfDetailP09}))(sfCopyParameter(sourceKey)))
   const context = await source.read({
     ...input.assembleInput,
     sourceKeys: [sourceKey],
     productProductionTaskKey: input.task.taskKey,
     productArtifactKeys: [...input.task.inputArtifactKeys],
   })
-  if (!context.trim()) fail(`owner task 领域上下文为空:${sourceKey}`)
+  if (!context.trim()) fail(((sfDetailP010)=>new SfProjectCopyText("/source_a89e9aff5653d00ecac48800",`owner task 领域上下文为空:${sfDetailP010}`,{p0:sfDetailP010}))(sfCopyParameter(sourceKey)))
   return context
 }
 
@@ -268,18 +269,18 @@ const DEFAULT_SEMANTIC_RESOLVER_V1: TextOpenWorldCreatorEditSemanticResolverV1 =
   },
 }
 
-function objectRecord(value: unknown, label: string): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(`${label} 必须是对象`)
+function objectRecord(value: unknown, label: string | SfProjectCopyFragment): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(((sfDetailP011)=>new SfProjectCopyText("/source_7cf1621755353d73468f17f0",`${sfDetailP011} 必须是对象`,{p0:sfDetailP011}))(sfCopyParameter(label)))
   return value as Record<string, unknown>
 }
 
 function exactObjectKeys(
   value: Record<string, unknown>,
   keys: readonly string[],
-  label: string,
+  label: string | SfProjectCopyFragment,
 ): void {
   if (Object.keys(value).length !== keys.length || keys.some(key => !(key in value))) {
-    fail(`${label} 字段不精确`)
+    fail(((sfDetailP012)=>new SfProjectCopyText("/source_af199aad8ee00832bda97497",`${sfDetailP012} 字段不精确`,{p0:sfDetailP012}))(sfCopyParameter(label)))
   }
 }
 
@@ -293,20 +294,20 @@ function readTerminalLedgerEvidence(input: {
     plan: input.plan,
   })
   const entry = entries.find(row => row.taskKey === input.task.taskKey)
-  if (!entry) fail(`terminal ledger 缺少 owner task:${input.task.taskKey}`)
+  if (!entry) fail(((sfDetailP013)=>new SfProjectCopyText("/source_79791885931dbc6067667130",`terminal ledger 缺少 owner task:${sfDetailP013}`,{p0:sfDetailP013}))(sfCopyParameter(input.task.taskKey)))
   let parsed: unknown
   try { parsed = JSON.parse(input.build.budgetLedgerJson) } catch {
-    fail('terminal ledger JSON 损坏')
+    fail(new SfProjectCopyText("/source_ce42d46989bb45acd8e96352",'terminal ledger JSON 损坏'))
   }
   if (canonicalProductProductionJsonV2(parsed) !== input.build.budgetLedgerJson) {
-    fail('terminal ledger 不是规范 JSON')
+    fail(new SfProjectCopyText("/source_44e3878b63cd5bb80688113d",'terminal ledger 不是规范 JSON'))
   }
-  const ledger = objectRecord(parsed, 'terminal ledger')
-  const rootRunId = requiredPositiveInteger(ledger.rootRunId, 'terminal ledger.rootRunId')
-  const tasks = objectRecord(ledger.tasks, 'terminal ledger.tasks')
-  const rawTask = objectRecord(tasks[input.task.taskKey], `terminal ledger task:${input.task.taskKey}`)
-  const taskRunId = requiredPositiveInteger(rawTask.runId, 'terminal ledger task.runId')
-  if (!Array.isArray(rawTask.passedGateIds)) fail('terminal ledger task.passedGateIds 无效')
+  const ledger = objectRecord(parsed, new SfProjectCopyText("/source_0be1fda45d1a02ac1c4c8288",'terminal ledger'))
+  const rootRunId = requiredPositiveInteger(ledger.rootRunId, new SfProjectCopyText("/source_0cfe7f70b60f438ca461daff",'terminal ledger.rootRunId'))
+  const tasks = objectRecord(ledger.tasks, new SfProjectCopyText("/source_1317983d5bba956c5a09eac1",'terminal ledger.tasks'))
+  const rawTask = objectRecord(tasks[input.task.taskKey], ((sfDetailP014)=>new SfProjectCopyText("/source_512781fbe58bfb86b194e05d",`terminal ledger task:${sfDetailP014}`,{p0:sfDetailP014}))(sfCopyParameter(input.task.taskKey)))
+  const taskRunId = requiredPositiveInteger(rawTask.runId, new SfProjectCopyText("/source_72cac2e2b0a02e08117c59d2",'terminal ledger task.runId'))
+  if (!Array.isArray(rawTask.passedGateIds)) fail(new SfProjectCopyText("/source_a100143458d4de17a7685f26",'terminal ledger task.passedGateIds 无效'))
   return {
     entries,
     entry,
@@ -324,7 +325,7 @@ async function readClosedRootRun(input: {
   ledgerRootRunId: number
 }) {
   if (input.taskParentRunId !== input.ledgerRootRunId) {
-    fail('producer Run 未绑定 terminal ledger root')
+    fail(new SfProjectCopyText("/source_b5e8a3b94004ab5f21b4f5a0",'producer Run 未绑定 terminal ledger root'))
   }
   const root = await readAgentRunV1(input.scope, input.ledgerRootRunId)
   const boundary = root.contract.scope.productProduction
@@ -339,7 +340,7 @@ async function readClosedRootRun(input: {
     || boundary.buildNumber !== input.build.buildNumber
     || boundary.controlEpoch !== input.build.controlEpoch
     || boundary.planHash !== input.build.planHash || boundary.taskKey !== '$root') {
-    fail('producer root Run 与 Build terminal receipt 不闭合')
+    fail(new SfProjectCopyText("/source_9386119ff87a60cdd0a23638",'producer root Run 与 Build terminal receipt 不闭合'))
   }
   return root
 }
@@ -349,13 +350,13 @@ async function exactSiblingCandidateArtifacts(
   siblings: readonly TextOpenWorldCreatorEditBaseSiblingV1[],
 ): Promise<void> {
   if (!Array.isArray(result.artifacts) || result.artifacts.length !== siblings.length) {
-    fail('producer checkpoint candidate 未完整覆盖 owner siblings')
+    fail(new SfProjectCopyText("/source_afc8fc359759e18e8b906c42",'producer checkpoint candidate 未完整覆盖 owner siblings'))
   }
   const byKey = new Map<string, Record<string, unknown>>()
   for (const value of result.artifacts) {
-    const row = objectRecord(value, 'producer checkpoint artifact')
+    const row = objectRecord(value, new SfProjectCopyText("/source_30f8611894f8e865b35d740d",'producer checkpoint artifact'))
     if (typeof row.artifactKey !== 'string' || byKey.has(row.artifactKey)) {
-      fail('producer checkpoint candidate Artifact key 无效或重复')
+      fail(new SfProjectCopyText("/source_524bc4c55b8edbf062d8e4c3",'producer checkpoint candidate Artifact key 无效或重复'))
     }
     byKey.set(row.artifactKey, row)
   }
@@ -364,7 +365,7 @@ async function exactSiblingCandidateArtifacts(
     // Task candidates may omit contentHash; the artifact store derives it
     // from the payload at acceptance. Verify the same complete hash here.
     if (!row || (row.contentHash ?? await hashProductProductionValueV2(row.payload)) !== sibling.contentHash) {
-      fail('producer checkpoint candidate 与 owner sibling contentHash 不闭合')
+      fail(new SfProjectCopyText("/source_50b0c2321b19e57600d038d4",'producer checkpoint candidate 与 owner sibling contentHash 不闭合'))
     }
   }
 }
@@ -394,24 +395,24 @@ async function defaultReadProducerEvidence(input: {
   inputHash: string
 }): Promise<TextOpenWorldCreatorEditProducerEvidenceV1> {
   const statuses = new Set(input.baseSiblings.map(sibling => sibling.status))
-  if (statuses.size !== 1) fail('owner sibling group 不允许混合 accepted/carried-forward')
+  if (statuses.size !== 1) fail(new SfProjectCopyText("/source_b5921ca196b52b0a02edaec2",'owner sibling group 不允许混合 accepted/carried-forward'))
   const status = input.baseSiblings[0]?.status
-  if (!status) fail('owner sibling group 为空')
+  if (!status) fail(new SfProjectCopyText("/source_740de9f80ddb25323015ca43",'owner sibling group 为空'))
   const ledger = readTerminalLedgerEvidence(input)
   if (ledger.taskRunId !== input.producerRunId
     || ledger.entry.idempotencyKey !== input.inputHash
     || ledger.entry.terminalReceiptHash !== input.producerReceiptHash) {
-    fail('owner task terminal ledger 与 sibling producer 不闭合')
+    fail(new SfProjectCopyText("/source_53e6a08e0535a185ecb7a31c",'owner task terminal ledger 与 sibling producer 不闭合'))
   }
   const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(input.scope, input.producerRunId)
   if (status === 'carried-forward') {
-    if (checkpoint) fail('carried synthetic producer Run 不得包含 candidate checkpoint')
+    if (checkpoint) fail(new SfProjectCopyText("/source_ee09420edc8b1e10667c02de",'carried synthetic producer Run 不得包含 candidate checkpoint'))
     const snapshot = await readAgentRunV1(input.scope, input.producerRunId)
     const boundary = snapshot.contract.scope.productProduction
     const terminalStep = snapshot.projection.steps[input.task.taskKey]
     const dependencies = input.task.dependsOn.map(taskKey => {
       const dependency = ledger.entries.find(entry => entry.taskKey === taskKey)
-      if (!dependency) fail(`carried owner task 缺少 dependency ledger:${taskKey}`)
+      if (!dependency) fail(((sfDetailP015)=>new SfProjectCopyText("/source_048e193273c65007347a3ff6",`carried owner task 缺少 dependency ledger:${sfDetailP015}`,{p0:sfDetailP015}))(sfCopyParameter(taskKey)))
       return { taskKey, receiptHash: dependency.terminalReceiptHash }
     })
     const candidateHash = await hashProductProductionCarriedCandidateV1(input.baseSiblings)
@@ -442,7 +443,7 @@ async function defaultReadProducerEvidence(input: {
       || boundary.buildNumber !== input.build.buildNumber
       || boundary.controlEpoch !== input.build.controlEpoch
       || boundary.planHash !== input.build.planHash || boundary.taskKey !== input.task.taskKey) {
-      fail('carried producer synthetic Run/ledger/candidate/receipt 不闭合')
+      fail(new SfProjectCopyText("/source_e3b4aa5ceb3cff53fc7bda18",'carried producer synthetic Run/ledger/candidate/receipt 不闭合'))
     }
     const root = await readClosedRootRun({
       scope: input.scope,
@@ -476,15 +477,15 @@ async function defaultReadProducerEvidence(input: {
       carriedLineageHash,
     }
   }
-  if (!checkpoint) fail('accepted producer Run 缺少已验证 task-candidate checkpoint')
+  if (!checkpoint) fail(new SfProjectCopyText("/source_c553f1c400a27e6094c3f82e",'accepted producer Run 缺少已验证 task-candidate checkpoint'))
   const snapshot = checkpoint.snapshot
   const boundary = snapshot.contract.scope.productProduction
-  const candidate = objectRecord(checkpoint.resumePayload, 'producer checkpoint candidate')
+  const candidate = objectRecord(checkpoint.resumePayload, new SfProjectCopyText("/source_81cd426b68a918706e85a44b",'producer checkpoint candidate'))
   exactObjectKeys(candidate, [
     'schema', 'version', 'taskKey', 'attempt', 'controlEpoch', 'inputHash', 'candidateHash', 'result',
-  ], 'producer checkpoint candidate')
-  const result = objectRecord(candidate.result, 'producer checkpoint result')
-  exactObjectKeys(result, ['artifacts', 'passedGateIds', 'usage'], 'producer checkpoint result')
+  ], new SfProjectCopyText("/source_81cd426b68a918706e85a44b",'producer checkpoint candidate'))
+  const result = objectRecord(candidate.result, new SfProjectCopyText("/source_d8e6a94fff182f5443379265",'producer checkpoint result'))
+  exactObjectKeys(result, ['artifacts', 'passedGateIds', 'usage'], new SfProjectCopyText("/source_d8e6a94fff182f5443379265",'producer checkpoint result'))
   const attempt = Number(candidate.attempt)
   const controlEpoch = Number(candidate.controlEpoch)
   const candidateInputHash = candidate.inputHash
@@ -514,11 +515,11 @@ async function defaultReadProducerEvidence(input: {
     || terminalStep?.status !== 'succeeded' || terminalStep.attempt !== attempt
     || terminalStep.candidateHash !== candidateHash || terminalStep.outputHash !== candidateHash
     || ledger.entry.attempt !== attempt || ledger.entry.candidateHash !== candidateHash) {
-    fail('producer checkpoint/Run/Build/task 身份不闭合')
+    fail(new SfProjectCopyText("/source_eec141507656ba2476c6c907",'producer checkpoint/Run/Build/task 身份不闭合'))
   }
   await exactSiblingCandidateArtifacts(result, input.baseSiblings)
   if (await hashProductProductionTaskCandidateV1(result) !== candidateHash) {
-    fail('producer checkpoint candidateHash 不匹配')
+    fail(new SfProjectCopyText("/source_da78dc0ad11315f964f87bbd",'producer checkpoint candidateHash 不匹配'))
   }
   if (!Array.isArray(result.passedGateIds)
     || result.passedGateIds.some(gate => typeof gate !== 'string')
@@ -536,7 +537,7 @@ async function defaultReadProducerEvidence(input: {
       usage: result.usage,
       controlEpoch,
     }) !== input.producerReceiptHash) {
-    fail('producer task terminal receipt 无法由 checkpoint 重算')
+    fail(new SfProjectCopyText("/source_78e2bab2ab7e70a1ce8a75fc",'producer task terminal receipt 无法由 checkpoint 重算'))
   }
   const root = await readClosedRootRun({
     scope: input.scope,
@@ -584,31 +585,31 @@ export async function resolveTextOpenWorldCreatorEditWorkspaceV1(
   input: AssembleContextInput,
   overrides: Partial<TextOpenWorldCreatorEditContextDependenciesV1> = {},
 ): Promise<TextOpenWorldCreatorEditWorkspaceV1> {
-  if (!input.scope) fail('缺少已解析 WorkspaceScope')
+  if (!input.scope) fail(new SfProjectCopyText("/source_2f7bf7cf5d3c8565e41adcd1",'缺少已解析 WorkspaceScope'))
   const productionId = requiredPositiveInteger(input.productProductionId, 'productProductionId')
   const buildId = requiredPositiveInteger(input.productBuildId, 'productBuildId')
   const artifactKey = input.textOpenWorldCreatorEditArtifactKey
   if (!artifactKey || artifactKey !== artifactKey.trim()) {
-    fail('缺少精确 textOpenWorldCreatorEditArtifactKey')
+    fail(new SfProjectCopyText("/source_06c674311136b212c55a0997",'缺少精确 textOpenWorldCreatorEditArtifactKey'))
   }
   if (!Object.prototype.hasOwnProperty.call(input, 'textOpenWorldCreatorEditEntityIdentity')) {
-    fail('必须显式提供 textOpenWorldCreatorEditEntityIdentity；Artifact 级目标使用 null')
+    fail(new SfProjectCopyText("/source_63acc9f674a68ea3371da265",'必须显式提供 textOpenWorldCreatorEditEntityIdentity；Artifact 级目标使用 null'))
   }
   const entityIdentity = input.textOpenWorldCreatorEditEntityIdentity
   if (entityIdentity !== null && (typeof entityIdentity !== 'string'
     || !entityIdentity.trim() || entityIdentity !== entityIdentity.trim())) {
-    fail('textOpenWorldCreatorEditEntityIdentity 必须是非空 identity 或 null')
+    fail(new SfProjectCopyText("/source_4d0bf8a00aef06c0c6be555c",'textOpenWorldCreatorEditEntityIdentity 必须是非空 identity 或 null'))
   }
   const expectedSnapshotHash = input.textOpenWorldCreatorEditExpectedSnapshotHash
-  if (!isSha256Hash(expectedSnapshotHash)) fail('expectedSnapshotHash 不是 SHA-256')
+  if (!isSha256Hash(expectedSnapshotHash)) fail(new SfProjectCopyText("/source_b4c9804e3e5872dd8b9b7730",'expectedSnapshotHash 不是 SHA-256'))
   const dependencies = { ...DEFAULT_DEPENDENCIES_V1, ...overrides }
   const governanceInput = { scope: input.scope, productionId }
   const projection = await dependencies.readGovernance(governanceInput)
   if (projection.snapshotHash !== expectedSnapshotHash) {
-    fail('目标浏览快照已变化，请刷新后重试')
+    fail(new SfProjectCopyText("/source_7f6294cf302dbab8d5562f2a",'目标浏览快照已变化，请刷新后重试'))
   }
   if (projection.production.id !== productionId || projection.build.id !== buildId) {
-    fail('目标 Production/Build 不是治理快照的当前 Build')
+    fail(new SfProjectCopyText("/source_bc642ab4f33f64c03bdfd8f0",'目标 Production/Build 不是治理快照的当前 Build'))
   }
   const build = await dependencies.readBuild(buildId)
   if (!build || build.productionId !== productionId
@@ -620,23 +621,23 @@ export async function resolveTextOpenWorldCreatorEditWorkspaceV1(
     || build.planHash !== projection.build.planHash
     || !isSha256Hash(build.manifestHash)
     || !isSha256Hash(build.rootTerminalReceiptHash)) {
-    fail('当前 Build 记录、Manifest 或 root terminal receipt 不闭合')
+    fail(new SfProjectCopyText("/source_d33b1e1c334c205c3007eca9",'当前 Build 记录、Manifest 或 root terminal receipt 不闭合'))
   }
   const plan = parseProductProductionPlanV3(build.planJson, undefined, build.briefHash)
   if (canonicalProductProductionJsonV2(plan) !== build.planJson
     || await hashProductProductionValueV2(plan) !== build.planHash
     || plan.buildNumber !== build.buildNumber || plan.controlEpoch !== build.controlEpoch) {
-    fail('当前 Build 的冻结 Plan JSON/hash/boundary 不闭合')
+    fail(new SfProjectCopyText("/source_f689210c84bd976326744fcc",'当前 Build 的冻结 Plan JSON/hash/boundary 不闭合'))
   }
   const owners = plan.tasks.filter(task => task.outputArtifactKeys.includes(artifactKey))
-  if (owners.length !== 1) fail('目标 Artifact 没有冻结 Plan 的唯一 owner task')
+  if (owners.length !== 1) fail(new SfProjectCopyText("/source_d996744e5b894a06fe851378",'目标 Artifact 没有冻结 Plan 的唯一 owner task'))
   const ownerTask = owners[0]!
   if (!ownerTask.skillId || ownerTask.executionMode !== 'model'
     || ownerTask.outputArtifactKeys.length < 1
     || ownerTask.outputArtifactKeys.length
       > TEXT_OPEN_WORLD_CREATOR_ARTIFACT_EDIT_LIMITS_V1.maximumSiblingArtifacts
     || ownerTask.outputArtifactKeys.some(key => !EDITABLE_KIND_SET.has(key))) {
-    fail('owner task 不属于 Creator 可编辑的有界模型产物组')
+    fail(new SfProjectCopyText("/source_ed4007a231bf4c3393e00c16",'owner task 不属于 Creator 可编辑的有界模型产物组'))
   }
   const siblingViews = ownerTask.outputArtifactKeys.map(key =>
     exactGovernedSibling(projection, ownerTask, key))
@@ -647,10 +648,10 @@ export async function resolveTextOpenWorldCreatorEditWorkspaceV1(
     && entity.artifactContentHash === targetView.contentHash && entity.status === 'verified'
   ))
   if (entityIdentity !== null && targetEntities.length !== 1) {
-    fail('目标 entityIdentity 不属于该 Artifact 的当前受治理内容')
+    fail(new SfProjectCopyText("/source_ccff486f9304aa8f4d0d7c02",'目标 entityIdentity 不属于该 Artifact 的当前受治理内容'))
   }
   const rawSiblings = await dependencies.readArtifacts(siblingViews.map(view => view.rowId))
-  if (rawSiblings.length !== siblingViews.length) fail('owner sibling raw rows 不完整')
+  if (rawSiblings.length !== siblingViews.length) fail(new SfProjectCopyText("/source_40bab650e92db05074fe8859",'owner sibling raw rows 不完整'))
   rawSiblings.forEach((row, index) => assertRawSiblingMatchesView(row, siblingViews[index]!, {
     buildId,
     controlEpoch: build.controlEpoch,
@@ -669,7 +670,7 @@ export async function resolveTextOpenWorldCreatorEditWorkspaceV1(
     || !isSha256Hash(siblings[0]!.inputHash)
     || !isSha256Hash(siblingViews[0]!.validationReceiptHash)
     || siblingViews.some(view => view.producerRunState !== 'completed')) {
-    fail('owner sibling group 的 producer/input/validation receipt 不一致')
+    fail(new SfProjectCopyText("/source_bb78b66b38591a5a41aa40e0",'owner sibling group 的 producer/input/validation receipt 不一致'))
   }
   const producerRunId = siblings[0]!.producerRunId!
   const producerReceiptHash = siblings[0]!.producerReceiptHash!
@@ -703,11 +704,11 @@ export async function resolveTextOpenWorldCreatorEditWorkspaceV1(
           && sibling.carriedFrom.version >= sibling.version)
         || !isSha256Hash(sibling.carriedFrom.proofHash)
   ))) {
-    fail('owner sibling status/carried lineage 包络不闭合')
+    fail(new SfProjectCopyText("/source_ce7b38e3b0efff545b67ffa1",'owner sibling status/carried lineage 包络不闭合'))
   }
   if (baseSiblingEvidence[0]!.status === 'carried-forward'
     && new Set(baseSiblingEvidence.map(sibling => sibling.carriedFrom!.buildNumber)).size !== 1) {
-    fail('carried owner sibling group 来源 Build 不唯一')
+    fail(new SfProjectCopyText("/source_15e7b71589cc14070512f48d",'carried owner sibling group 来源 Build 不唯一'))
   }
   const producerEvidence = await dependencies.readProducerEvidence({
     scope: input.scope,
@@ -728,14 +729,14 @@ export async function resolveTextOpenWorldCreatorEditWorkspaceV1(
     || !Number.isSafeInteger(producerEvidence.rootRunId) || producerEvidence.rootRunId < 1
     || !Number.isSafeInteger(producerEvidence.attempt) || producerEvidence.attempt < 1
     || !isSha256Hash(producerEvidence.candidateHash)) {
-    fail('已验证 producer evidence 与 owner sibling/base Build 不闭合')
+    fail(new SfProjectCopyText("/source_48b531c4466fe8c8369d48ac",'已验证 producer evidence 与 owner sibling/base Build 不闭合'))
   }
   if (baseSiblingEvidence[0]!.status === 'accepted') {
     if (producerEvidence.proofKind !== 'accepted-checkpoint'
       || !isSha256Hash(producerEvidence.checkpointHash)
       || producerEvidence.carriedLineageHash !== null
       || producerEvidence.dependencies.length !== 0) {
-      fail('accepted owner sibling 缺少 checkpoint producer evidence')
+      fail(new SfProjectCopyText("/source_cabd12c7a98a808147548562",'accepted owner sibling 缺少 checkpoint producer evidence'))
     }
   } else {
     const expectedDependencies = ownerTask.dependsOn
@@ -746,7 +747,7 @@ export async function resolveTextOpenWorldCreatorEditWorkspaceV1(
       || producerEvidence.dependencies.some((dependency, index) => (
         dependency.taskKey !== expectedDependencies[index] || !isSha256Hash(dependency.receiptHash)
       ))) {
-      fail('carried owner sibling 缺少同序 ledger/lineage producer evidence')
+      fail(new SfProjectCopyText("/source_bd1b93032f0d3e15efd101a5",'carried owner sibling 缺少同序 ledger/lineage producer evidence'))
     }
     const candidateHash = await hashProductProductionCarriedCandidateV1(baseSiblingEvidence)
     const terminalReceiptHash = await hashProductProductionCarriedReceiptV1({
@@ -768,7 +769,7 @@ export async function resolveTextOpenWorldCreatorEditWorkspaceV1(
     if (producerEvidence.candidateHash !== candidateHash
       || producerEvidence.terminalReceiptHash !== terminalReceiptHash
       || producerEvidence.carriedLineageHash !== lineageHash) {
-      fail('carried owner sibling synthetic candidate/receipt/lineage hash 不闭合')
+      fail(new SfProjectCopyText("/source_65961315cb58ed80685220a2",'carried owner sibling synthetic candidate/receipt/lineage hash 不闭合'))
     }
   }
   const taskContext = await dependencies.readTaskContext({ assembleInput: input, task: ownerTask })
@@ -806,7 +807,7 @@ export async function resolveTextOpenWorldCreatorEditWorkspaceV1(
     || semantic.editableFields.length < 1
     || semantic.editableFields.length
       > TEXT_OPEN_WORLD_CREATOR_ARTIFACT_EDIT_LIMITS_V1.maximumEditableFields) {
-    fail('领域 semantic projection 与 owner sibling group 不闭合')
+    fail(new SfProjectCopyText("/source_19cca107a3b1cdbab2c7609d",'领域 semantic projection 与 owner sibling group 不闭合'))
   }
   const editableFields = semantic.editableFields.map(parseTextOpenWorldCreatorEditFieldV1)
     .sort((left, right) => left.fieldId.localeCompare(right.fieldId))
@@ -814,7 +815,7 @@ export async function resolveTextOpenWorldCreatorEditWorkspaceV1(
     || field.entityIdentity !== entityIdentity)
     || new Set(editableFields.map(field => field.fieldId)).size !== editableFields.length
     || new Set(editableFields.map(field => field.jsonPointer)).size !== editableFields.length) {
-    fail('领域 semantic projection 含重复 fieldId/jsonPointer')
+    fail(new SfProjectCopyText("/source_a1ff1622fcd7fa6ca101b3cd",'领域 semantic projection 含重复 fieldId/jsonPointer'))
   }
   if (!editableFields.length) {
     fail(entityIdentity === null
@@ -831,7 +832,7 @@ export async function resolveTextOpenWorldCreatorEditWorkspaceV1(
   for (const field of editableFields) {
     const value = valueAtJsonPointer(semantic.draft, field.jsonPointer)
     if (await hashProductProductionValueV2(value) !== field.baseValueHash) {
-      fail(`editable field baseValueHash 与 semantic draft 不一致:${field.fieldId}`)
+      fail(((sfDetailP016)=>new SfProjectCopyText("/source_cde98ca688b1ad8ea5ba3b2b",`editable field baseValueHash 与 semantic draft 不一致:${sfDetailP016}`,{p0:sfDetailP016}))(sfCopyParameter(field.fieldId)))
     }
     semanticDraft.fields.push({
       fieldId: field.fieldId,
@@ -891,7 +892,7 @@ export async function resolveTextOpenWorldCreatorEditWorkspaceV1(
   const finalProjection = await dependencies.readGovernance(governanceInput)
   if (finalProjection.snapshotHash !== expectedSnapshotHash
     || finalProjection.snapshotHash !== projection.snapshotHash) {
-    fail('Creator edit context 装配期间治理快照发生变化')
+    fail(new SfProjectCopyText("/source_7178b1f1c869f737995cdc6d",'Creator edit context 装配期间治理快照发生变化'))
   }
   return {
     targetContext: context,

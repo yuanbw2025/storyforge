@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   AdventureAbilityRoleV2,
@@ -7,62 +8,62 @@ import type {
 
 const KEY = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/
 
-function fail(message: string): never {
-  throw ((sfErrorP0) => new SfProjectCopyError("/source_f307b636416f446e47c840af", `[text-adventure-production-artifact] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
+function fail(message: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_f307b636416f446e47c840af", `[text-adventure-production-artifact] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message))
 }
 
-function record(value: unknown, label: string): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(`${label} 必须是对象`)
+function record(value: unknown, label: string | SfProjectCopyFragment): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(((sfDetailP0)=>new SfProjectCopyText("/source_7cf1621755353d73468f17f0",`${sfDetailP0} 必须是对象`,{p0:sfDetailP0}))(sfCopyParameter(label)))
   return value as Record<string, unknown>
 }
 
-function exactKeys(value: Record<string, unknown>, keys: readonly string[], label: string): void {
+function exactKeys(value: Record<string, unknown>, keys: readonly string[], label: string | SfProjectCopyFragment): void {
   const expected = [...keys].sort()
   const actual = Object.keys(value).sort()
   if (expected.length !== actual.length || expected.some((key, index) => key !== actual[index])) {
-    fail(`${label} 字段不精确:${actual.join(',')}`)
+    fail(((sfDetailP02,sfDetailP1)=>new SfProjectCopyText("/source_2a52cd0a556e5a8ec27b22e8",`${sfDetailP02} 字段不精确:${sfDetailP1}`,{p0:sfDetailP02,p1:sfDetailP1}))(sfCopyParameter(label),sfCopyParameter(actual.join(','))))
   }
 }
 
-function text(value: unknown, label: string, maximum = 4_000): string {
-  if (typeof value !== 'string' || !value.trim() || value.length > maximum) fail(`${label} 无效`)
+function text(value: unknown, label: string | SfProjectCopyFragment, maximum = 4_000): string {
+  if (typeof value !== 'string' || !value.trim() || value.length > maximum) fail(((sfDetailP03)=>new SfProjectCopyText("/source_b08705c924c39f2c1b048881",`${sfDetailP03} 无效`,{p0:sfDetailP03}))(sfCopyParameter(label)))
   return value.trim().normalize('NFC')
 }
 
-function key(value: unknown, label: string): string {
+function key(value: unknown, label: string | SfProjectCopyFragment): string {
   const parsed = text(value, label, 200)
-  if (!KEY.test(parsed)) fail(`${label} 不是稳定 key`)
+  if (!KEY.test(parsed)) fail(((sfDetailP04)=>new SfProjectCopyText("/source_0efe6b06abd8fcb0c703451f",`${sfDetailP04} 不是稳定 key`,{p0:sfDetailP04}))(sfCopyParameter(label)))
   return parsed
 }
 
-function integer(value: unknown, label: string, minimum: number, maximum: number): number {
-  if (!Number.isInteger(value) || Number(value) < minimum || Number(value) > maximum) fail(`${label} 无效`)
+function integer(value: unknown, label: string | SfProjectCopyFragment, minimum: number, maximum: number): number {
+  if (!Number.isInteger(value) || Number(value) < minimum || Number(value) > maximum) fail(((sfDetailP05)=>new SfProjectCopyText("/source_b08705c924c39f2c1b048881",`${sfDetailP05} 无效`,{p0:sfDetailP05}))(sfCopyParameter(label)))
   return Number(value)
 }
 
-function bool(value: unknown, label: string): boolean {
-  if (typeof value !== 'boolean') fail(`${label} 必须是布尔值`)
+function bool(value: unknown, label: string | SfProjectCopyFragment): boolean {
+  if (typeof value !== 'boolean') fail(((sfDetailP06)=>new SfProjectCopyText("/source_33300df302e1bfe6ca19aa2e",`${sfDetailP06} 必须是布尔值`,{p0:sfDetailP06}))(sfCopyParameter(label)))
   return value
 }
 
-function enumValue<T extends string>(value: unknown, allowed: readonly T[], label: string): T {
+function enumValue<T extends string>(value: unknown, allowed: readonly T[], label: string | SfProjectCopyFragment): T {
   if (typeof value !== 'string' || !allowed.includes(value as T)) {
     const received = typeof value === 'string' ? JSON.stringify(value.slice(0, 200)) : typeof value
-    fail(`${label} 枚举无效 received=${received} allowed=${allowed.join(',')}`)
+    fail(((sfDetailP07,sfDetailP12,sfDetailP2)=>new SfProjectCopyText("/source_f045da3a49788f6211d7ec63",`${sfDetailP07} 枚举无效 received=${sfDetailP12} allowed=${sfDetailP2}`,{p0:sfDetailP07,p1:sfDetailP12,p2:sfDetailP2}))(sfCopyParameter(label),sfCopyParameter(received),sfCopyParameter(allowed.join(','))))
   }
   return value as T
 }
 
-function textArray(value: unknown, label: string, minimum: number, maximum: number): string[] {
-  if (!Array.isArray(value) || value.length < minimum || value.length > maximum) fail(`${label} 数量无效`)
-  const parsed = value.map((item, index) => text(item, `${label}[${index}]`, 500))
-  if (new Set(parsed).size !== parsed.length) fail(`${label} 不允许重复`)
+function textArray(value: unknown, label: string | SfProjectCopyFragment, minimum: number, maximum: number): string[] {
+  if (!Array.isArray(value) || value.length < minimum || value.length > maximum) fail(((sfDetailP08)=>new SfProjectCopyText("/source_8e3231629b05b4c3482cf1b0",`${sfDetailP08} 数量无效`,{p0:sfDetailP08}))(sfCopyParameter(label)))
+  const parsed = value.map((item, index) => text(item, sfCopyPath(["","[","]"],[sfCopyParameter(label),sfCopyParameter(index)]), 500))
+  if (new Set(parsed).size !== parsed.length) fail(((sfDetailP09)=>new SfProjectCopyText("/source_6415046bc7bd352d121bb35d",`${sfDetailP09} 不允许重复`,{p0:sfDetailP09}))(sfCopyParameter(label)))
   return parsed
 }
 
-function array(value: unknown, label: string, minimum: number, maximum: number): unknown[] {
+function array(value: unknown, label: string | SfProjectCopyFragment, minimum: number, maximum: number): unknown[] {
   if (!Array.isArray(value) || value.length < minimum || value.length > maximum) {
-    fail(`${label} 数量无效`)
+    fail(((sfDetailP010)=>new SfProjectCopyText("/source_8e3231629b05b4c3482cf1b0",`${sfDetailP010} 数量无效`,{p0:sfDetailP010}))(sfCopyParameter(label)))
   }
   return value
 }
@@ -110,18 +111,18 @@ export function parseTextAdventureArchitectureArtifactV1(
     'schema', 'version', 'title', 'premise', 'emotionalPromise', 'themes', 'regions', 'visualBible',
   ], 'architecture')
   if (row.schema !== 'storyforge.text-adventure-architecture-artifact' || row.version !== 1
-    || !Array.isArray(row.regions)) fail('architecture schema/regions 无效')
+    || !Array.isArray(row.regions)) fail(new SfProjectCopyText("/source_5a182c5ab7c8a5a98aef8f4e",'architecture schema/regions 无效'))
   const regions = row.regions.map((value, regionIndex) => {
     const region = record(value, `regions[${regionIndex}]`)
     exactKeys(region, ['title', 'description', 'areas'], `regions[${regionIndex}]`)
     if (!Array.isArray(region.areas) || region.areas.length < 1 || region.areas.length > 12) {
-      fail(`regions[${regionIndex}].areas 数量无效`)
+      fail(((sfDetailP011)=>new SfProjectCopyText("/source_c68a124b6793552f4f340c70",`regions[${sfDetailP011}].areas 数量无效`,{p0:sfDetailP011}))(sfCopyParameter(regionIndex)))
     }
     const areas = region.areas.map((value, areaIndex) => {
       const area = record(value, `regions[${regionIndex}].areas[${areaIndex}]`)
       exactKeys(area, ['title', 'description', 'locations'], `regions[${regionIndex}].areas[${areaIndex}]`)
       if (!Array.isArray(area.locations) || area.locations.length < 1 || area.locations.length > 16) {
-        fail(`regions[${regionIndex}].areas[${areaIndex}].locations 数量无效`)
+        fail(((sfDetailP012,sfDetailP13)=>new SfProjectCopyText("/source_a5aa7cd89ee32244e18fe2bb",`regions[${sfDetailP012}].areas[${sfDetailP13}].locations 数量无效`,{p0:sfDetailP012,p1:sfDetailP13}))(sfCopyParameter(regionIndex),sfCopyParameter(areaIndex)))
       }
       return {
         title: text(area.title, `regions[${regionIndex}].areas[${areaIndex}].title`, 300),
@@ -150,7 +151,7 @@ export function parseTextAdventureArchitectureArtifactV1(
   if (regions.length < brief.narrative.targetRegionCount
     || areaCount < brief.narrative.targetAreaCount
     || locationCount < brief.narrative.targetLocationCount) {
-    fail(`空间规模不足:regions=${regions.length},areas=${areaCount},locations=${locationCount}`)
+    fail(((sfDetailP013,sfDetailP14,sfDetailP22)=>new SfProjectCopyText("/source_38d23188935b9535fc8227df",`空间规模不足:regions=${sfDetailP013},areas=${sfDetailP14},locations=${sfDetailP22}`,{p0:sfDetailP013,p1:sfDetailP14,p2:sfDetailP22}))(sfCopyParameter(regions.length),sfCopyParameter(areaCount),sfCopyParameter(locationCount)))
   }
   const visualBible = record(row.visualBible, 'visualBible')
   exactKeys(visualBible, ['style', 'palette', 'compositionRules', 'characterAnchorNotes'], 'visualBible')
@@ -210,7 +211,7 @@ export function parseTextAdventureSystemsArtifactV1(
   if (row.schema !== 'storyforge.text-adventure-systems-artifact' || row.version !== 1
     || !Array.isArray(row.abilities) || !Array.isArray(row.resources)
     || !Array.isArray(row.equipmentSlots) || !Array.isArray(row.starterEquipment)) {
-    fail('systems schema/数组无效')
+    fail(new SfProjectCopyText("/source_a65cab9838dcb0c0a35e359a",'systems schema/数组无效'))
   }
   const abilities = row.abilities.map((value, index) => {
     const item = record(value, `abilities[${index}]`)
@@ -225,9 +226,9 @@ export function parseTextAdventureSystemsArtifactV1(
     }
   })
   if (!abilities.some(item => item.role === 'stat') || !abilities.some(item => item.role === 'skill')) {
-    fail('systems 必须同时包含 stat 和 skill')
+    fail(new SfProjectCopyText("/source_1a7ad24436db2583e495cc30",'systems 必须同时包含 stat 和 skill'))
   }
-  if (new Set(abilities.map(item => item.key)).size !== abilities.length) fail('ability key 重复')
+  if (new Set(abilities.map(item => item.key)).size !== abilities.length) fail(new SfProjectCopyText("/source_56ca87ec87336862821f8aa5",'ability key 重复'))
   const resources = row.resources.map((value, index) => {
     const item = record(value, `resources[${index}]`)
     exactKeys(item, ['key', 'title', 'description', 'role', 'initial', 'minimum', 'maximum'], `resources[${index}]`)
@@ -242,21 +243,21 @@ export function parseTextAdventureSystemsArtifactV1(
     }
   })
   const roles = new Set(resources.map(item => item.role))
-  if (brief.character.resourceRoles.some(role => !roles.has(role))) fail('systems 缺少 Brief 要求的资源角色')
+  if (brief.character.resourceRoles.some(role => !roles.has(role))) fail(new SfProjectCopyText("/source_079c17504a62d45041e11d83",'systems 缺少 Brief 要求的资源角色'))
   const health = resources.find(item => item.role === 'health')
   if (!health || health.initial <= health.minimum) {
-    fail('health 初始值必须高于下限，确保失败推进能够安全结算代价')
+    fail(new SfProjectCopyText("/source_b1a6f098efe1563c68ac7e1a",'health 初始值必须高于下限，确保失败推进能够安全结算代价'))
   }
   const clock = resources.find(item => item.role === 'clock')
   if (!clock || clock.initial !== 0 || clock.minimum !== 0) {
-    fail('clock 必须以分钟记录开局后经过时间，且 initial/minimum 必须为 0')
+    fail(new SfProjectCopyText("/source_2c0a738f1ad7b402cca1d6b6",'clock 必须以分钟记录开局后经过时间，且 initial/minimum 必须为 0'))
   }
   const skillPoints = resources.find(item => item.role === 'skill-points')
   if (!skillPoints || skillPoints.minimum !== 0) {
-    fail('skill-points minimum 必须为 0，确保成长点数能够完整分配')
+    fail(new SfProjectCopyText("/source_146d49166213a6af72ca73c7",'skill-points minimum 必须为 0，确保成长点数能够完整分配'))
   }
   if (new Set(resources.map(item => item.key)).size !== resources.length
-    || new Set(resources.map(item => item.role)).size !== resources.length) fail('resource key/role 重复')
+    || new Set(resources.map(item => item.role)).size !== resources.length) fail(new SfProjectCopyText("/source_3552c70529edc3ad38b4470b",'resource key/role 重复'))
 
   const abilityTitlesByRole = (role: 'stat' | 'skill') => abilities
     .filter(item => item.role === role)
@@ -264,15 +265,15 @@ export function parseTextAdventureSystemsArtifactV1(
   const statTitles = abilityTitlesByRole('stat')
   const skillTitles = abilityTitlesByRole('skill')
   if (new Set(statTitles).size !== statTitles.length || new Set(skillTitles).size !== skillTitles.length) {
-    fail('同一能力角色内的 title 不允许重复')
+    fail(new SfProjectCopyText("/source_9e97bc05fcfa06a040c5ffbc",'同一能力角色内的 title 不允许重复'))
   }
   const missingStatLabels = brief.character.statLabels.filter(label => !statTitles.includes(label))
   if (missingStatLabels.length) {
-    fail(`systems 缺少 Brief 要求的 stat 标签:${missingStatLabels.join('、')}`)
+    fail(((sfDetailP014)=>new SfProjectCopyText("/source_db98dc5af12dfcf587053b6f",`systems 缺少 Brief 要求的 stat 标签:${sfDetailP014}`,{p0:sfDetailP014}))(sfCopyParameter(missingStatLabels.join('、'))))
   }
   const missingSkillLabels = brief.character.skillLabels.filter(label => !skillTitles.includes(label))
   if (missingSkillLabels.length) {
-    fail(`systems 缺少 Brief 要求的 skill 标签:${missingSkillLabels.join('、')}`)
+    fail(((sfDetailP015)=>new SfProjectCopyText("/source_26f1c0b959b4e79e28258711",`systems 缺少 Brief 要求的 skill 标签:${sfDetailP015}`,{p0:sfDetailP015}))(sfCopyParameter(missingSkillLabels.join('、'))))
   }
   const equipmentSlots = row.equipmentSlots.map((value, index) => {
     const item = record(value, `equipmentSlots[${index}]`)
@@ -283,15 +284,15 @@ export function parseTextAdventureSystemsArtifactV1(
     }
   })
   if (equipmentSlots.length < 2 || new Set(equipmentSlots.map(item => item.key)).size !== equipmentSlots.length) {
-    fail('equipmentSlots 数量或 key 无效')
+    fail(new SfProjectCopyText("/source_a56cab639839ac59fba414c5",'equipmentSlots 数量或 key 无效'))
   }
   if (new Set(equipmentSlots.map(item => item.title)).size !== equipmentSlots.length) {
-    fail('equipmentSlot title 不允许重复')
+    fail(new SfProjectCopyText("/source_8a8f531d58a33fe69f9600d2",'equipmentSlot title 不允许重复'))
   }
   const missingEquipmentSlotLabels = brief.character.equipmentSlotLabels
     .filter(label => !equipmentSlots.some(slot => slot.title === label))
   if (missingEquipmentSlotLabels.length) {
-    fail(`systems 缺少 Brief 要求的装备槽:${missingEquipmentSlotLabels.join('、')}`)
+    fail(((sfDetailP016)=>new SfProjectCopyText("/source_e758baa3f957a15657de6f1d",`systems 缺少 Brief 要求的装备槽:${sfDetailP016}`,{p0:sfDetailP016}))(sfCopyParameter(missingEquipmentSlotLabels.join('、'))))
   }
   const slotKeys = new Set(equipmentSlots.map(item => item.key))
   const abilityKeys = new Set(abilities.map(item => item.key))
@@ -309,14 +310,14 @@ export function parseTextAdventureSystemsArtifactV1(
       modifierDelta: integer(item.modifierDelta, `starterEquipment[${index}].modifierDelta`, 1, 100),
     }
     if (!slotKeys.has(parsed.slotKey) || !abilityKeys.has(parsed.modifierAbilityKey)) {
-      fail(`starterEquipment[${index}] 引用不存在槽位或能力`)
+      fail(((sfDetailP017)=>new SfProjectCopyText("/source_f38bb336f51c8eae1c739f7b",`starterEquipment[${sfDetailP017}] 引用不存在槽位或能力`,{p0:sfDetailP017}))(sfCopyParameter(index)))
     }
     const slot = equipmentSlots.find(candidate => candidate.key === parsed.slotKey)!
-    if (!parsed.tags.some(tag => slot.acceptsTags.includes(tag))) fail(`starterEquipment[${index}] 标签与槽位不兼容`)
+    if (!parsed.tags.some(tag => slot.acceptsTags.includes(tag))) fail(((sfDetailP018)=>new SfProjectCopyText("/source_84253c442d3a8a19a30f077d",`starterEquipment[${sfDetailP018}] 标签与槽位不兼容`,{p0:sfDetailP018}))(sfCopyParameter(index)))
     return parsed
   })
   if (!starterEquipment.length || new Set(starterEquipment.map(item => item.key)).size !== starterEquipment.length) {
-    fail('starterEquipment 必须非空且 key 唯一')
+    fail(new SfProjectCopyText("/source_29fe1fccf5cdafa68994eb6e",'starterEquipment 必须非空且 key 唯一'))
   }
   return {
     schema: 'storyforge.text-adventure-systems-artifact', version: 1,
@@ -485,7 +486,7 @@ function parseTextAdventureQualityReviewIssuesV1(
   label: string,
   maximum = 100,
 ): TextAdventureQualityReviewIssueV1[] {
-  if (!Array.isArray(value)) fail(`${label} 必须是数组`)
+  if (!Array.isArray(value)) fail(((sfDetailP019)=>new SfProjectCopyText("/source_7ddd06a0498c2c116eab5d92",`${sfDetailP019} 必须是数组`,{p0:sfDetailP019}))(sfCopyParameter(label)))
   const normalizeArtifactKey = (value: unknown, issueLabel: string) => {
     if (typeof value !== 'string') {
       return enumValue(value, TEXT_ADVENTURE_QUALITY_REVIEW_ARTIFACT_KEYS_V1, issueLabel)
@@ -510,16 +511,16 @@ function parseTextAdventureQualityReviewIssuesV1(
     return enumValue(owner ?? aliased, TEXT_ADVENTURE_QUALITY_REVIEW_ARTIFACT_KEYS_V1, issueLabel)
   }
   const issues = value.map((item, index) => {
-    const issue = record(item, `${label}[${index}]`)
-    exactKeys(issue, ['severity', 'artifactKey', 'detail', 'recommendation'], `${label}[${index}]`)
+    const issue = record(item, sfCopyPath(["","[","]"],[sfCopyParameter(label),sfCopyParameter(index)]))
+    exactKeys(issue, ['severity', 'artifactKey', 'detail', 'recommendation'], sfCopyPath(["","[","]"],[sfCopyParameter(label),sfCopyParameter(index)]))
     return {
-      severity: enumValue(issue.severity, ['warning', 'blocking'], `${label}[${index}].severity`),
+      severity: enumValue(issue.severity, ['warning', 'blocking'], sfCopyPath(["","[","].severity"],[sfCopyParameter(label),sfCopyParameter(index)])),
       artifactKey: normalizeArtifactKey(issue.artifactKey, `${label}[${index}].artifactKey`),
-      detail: text(issue.detail, `${label}[${index}].detail`, 2_000),
-      recommendation: text(issue.recommendation, `${label}[${index}].recommendation`, 2_000),
+      detail: text(issue.detail, sfCopyPath(["","[","].detail"],[sfCopyParameter(label),sfCopyParameter(index)]), 2_000),
+      recommendation: text(issue.recommendation, sfCopyPath(["","[","].recommendation"],[sfCopyParameter(label),sfCopyParameter(index)]), 2_000),
     }
   })
-  if (issues.length > maximum) fail(`${label} 超出上限`)
+  if (issues.length > maximum) fail(((sfDetailP020)=>new SfProjectCopyText("/source_19715a1d295d4387b812e8b3",`${sfDetailP020} 超出上限`,{p0:sfDetailP020}))(sfCopyParameter(label)))
   return issues
 }
 
@@ -529,7 +530,7 @@ export function parseTextAdventureQualityReviewArtifactV1(
   const row = record(value, 'qualityReview')
   exactKeys(row, ['schema', 'version', 'scores', 'issues', 'passed'], 'qualityReview')
   if (row.schema !== 'storyforge.text-adventure-quality-review-artifact' || row.version !== 1) {
-    fail('qualityReview schema 无效')
+    fail(new SfProjectCopyText("/source_5a50e33f6195645d0edfa9d2",'qualityReview schema 无效'))
   }
   const scores = record(row.scores, 'qualityReview.scores')
   exactKeys(scores, TEXT_ADVENTURE_QUALITY_REVIEW_SCORE_KEYS_V1, 'qualityReview.scores')
@@ -572,10 +573,10 @@ export function parseTextAdventureQualityReviewBatchArtifactV1(
     'qualityReviewBatch.scope',
   )
   if (row.schema !== 'storyforge.text-adventure-quality-review-batch-artifact' || row.version !== 1) {
-    fail('qualityReviewBatch schema 无效')
+    fail(new SfProjectCopyText("/source_6b0ac279a3a6a250ae2c1c3c",'qualityReviewBatch schema 无效'))
   }
   if (expectedScope && scope !== expectedScope) {
-    fail(`qualityReviewBatch.scope 与任务不一致:${scope}/${expectedScope}`)
+    fail(((sfDetailP021,sfDetailP15)=>new SfProjectCopyText("/source_6af82db775ac356ed475679c",`qualityReviewBatch.scope 与任务不一致:${sfDetailP021}/${sfDetailP15}`,{p0:sfDetailP021,p1:sfDetailP15}))(sfCopyParameter(scope),sfCopyParameter(expectedScope)))
   }
   const scores = record(row.scores, 'qualityReviewBatch.scores')
   const scoreKeys = TEXT_ADVENTURE_QUALITY_REVIEW_SCORE_KEYS_BY_SCOPE_V1[scope]
@@ -604,69 +605,69 @@ export function parseTextAdventureQuestBundleArtifactV2(
   locationTitles: readonly string[] = [],
   allowedAbilityKeys: readonly string[] = [],
 ): TextAdventureQuestBundleArtifactV2 {
-  const row = record(value, `${expectedKind}Bundle`)
-  exactKeys(row, ['schema', 'version', 'bundleKind', 'entries'], `${expectedKind}Bundle`)
+  const row = record(value, ((sfDetailP022)=>new SfProjectCopyText("/source_db4bd3050f564e358dce1c34",`${sfDetailP022}Bundle`,{p0:sfDetailP022}))(sfCopyParameter(expectedKind)))
+  exactKeys(row, ['schema', 'version', 'bundleKind', 'entries'], ((sfDetailP023)=>new SfProjectCopyText("/source_db4bd3050f564e358dce1c34",`${sfDetailP023}Bundle`,{p0:sfDetailP023}))(sfCopyParameter(expectedKind)))
   if (row.schema !== 'storyforge.text-adventure-quest-bundle-artifact' || row.version !== 2
-    || row.bundleKind !== expectedKind || !Array.isArray(row.entries)) fail(`${expectedKind}Bundle schema/kind 无效`)
+    || row.bundleKind !== expectedKind || !Array.isArray(row.entries)) fail(((sfDetailP024)=>new SfProjectCopyText("/source_2b1a7f68297475e4f5347fb8",`${sfDetailP024}Bundle schema/kind 无效`,{p0:sfDetailP024}))(sfCopyParameter(expectedKind)))
   if (row.entries.length < expectedCount || row.entries.length > Math.max(expectedCount, 32)) {
-    fail(`${expectedKind}Bundle 条目少于 Brief 目标:${expectedCount}`)
+    fail(((sfDetailP025,sfDetailP16)=>new SfProjectCopyText("/source_13d1b4336893dd84e160c7cf",`${sfDetailP025}Bundle 条目少于 Brief 目标:${sfDetailP16}`,{p0:sfDetailP025,p1:sfDetailP16}))(sfCopyParameter(expectedKind),sfCopyParameter(expectedCount)))
   }
   const entries = row.entries.map((value, index) => {
-    const item = record(value, `${expectedKind}[${index}]`)
+    const item = record(value, sfCopyPath(["","[","]"],[sfCopyParameter(expectedKind),sfCopyParameter(index)]))
     exactKeys(item, [
       'key', 'title', 'description', 'hook', 'stages', 'rewardExperience', 'rewardCurrency',
-    ], `${expectedKind}[${index}]`)
+    ], sfCopyPath(["","[","]"],[sfCopyParameter(expectedKind),sfCopyParameter(index)]))
     const stages = array(
       item.stages,
-      `${expectedKind}[${index}].stages`,
+      sfCopyPath(["","[","].stages"],[sfCopyParameter(expectedKind),sfCopyParameter(index)]),
       expectedKind === 'side' ? 2 : 1,
       expectedKind === 'side' ? 4 : 1,
     ).map((value, stageIndex) => {
-      const stage = record(value, `${expectedKind}[${index}].stages[${stageIndex}]`)
+      const stage = record(value, sfCopyPath(["","[","].stages[","]"],[sfCopyParameter(expectedKind),sfCopyParameter(index),sfCopyParameter(stageIndex)]))
       exactKeys(stage, [
         'key', 'title', 'objective', 'locationOrdinal', 'actionKind', 'abilityKey', 'difficulty',
         'successText', 'costlySuccessText', 'failureText', 'timeCostMinutes',
-      ], `${expectedKind}[${index}].stages[${stageIndex}]`)
+      ], sfCopyPath(["","[","].stages[","]"],[sfCopyParameter(expectedKind),sfCopyParameter(index),sfCopyParameter(stageIndex)]))
       return {
-        key: key(stage.key, `${expectedKind}[${index}].stages[${stageIndex}].key`),
-        title: text(stage.title, `${expectedKind}[${index}].stages[${stageIndex}].title`, 300),
-        objective: text(stage.objective, `${expectedKind}[${index}].stages[${stageIndex}].objective`, 2_000),
-        locationOrdinal: integer(stage.locationOrdinal, `${expectedKind}[${index}].stages[${stageIndex}].locationOrdinal`, 1, 48),
+        key: key(stage.key, sfCopyPath(["","[","].stages[","].key"],[sfCopyParameter(expectedKind),sfCopyParameter(index),sfCopyParameter(stageIndex)])),
+        title: text(stage.title, sfCopyPath(["","[","].stages[","].title"],[sfCopyParameter(expectedKind),sfCopyParameter(index),sfCopyParameter(stageIndex)]), 300),
+        objective: text(stage.objective, sfCopyPath(["","[","].stages[","].objective"],[sfCopyParameter(expectedKind),sfCopyParameter(index),sfCopyParameter(stageIndex)]), 2_000),
+        locationOrdinal: integer(stage.locationOrdinal, sfCopyPath(["","[","].stages[","].locationOrdinal"],[sfCopyParameter(expectedKind),sfCopyParameter(index),sfCopyParameter(stageIndex)]), 1, 48),
         actionKind: enumValue(
           stage.actionKind,
           ['inspect', 'attempt', 'use', 'quest-action'],
-          `${expectedKind}[${index}].stages[${stageIndex}].actionKind`,
+          sfCopyPath(["","[","].stages[","].actionKind"],[sfCopyParameter(expectedKind),sfCopyParameter(index),sfCopyParameter(stageIndex)]),
         ),
-        abilityKey: key(stage.abilityKey, `${expectedKind}[${index}].stages[${stageIndex}].abilityKey`),
-        difficulty: integer(stage.difficulty, `${expectedKind}[${index}].stages[${stageIndex}].difficulty`, 2, 30),
-        successText: text(stage.successText, `${expectedKind}[${index}].stages[${stageIndex}].successText`, 8_000),
-        costlySuccessText: text(stage.costlySuccessText, `${expectedKind}[${index}].stages[${stageIndex}].costlySuccessText`, 8_000),
-        failureText: text(stage.failureText, `${expectedKind}[${index}].stages[${stageIndex}].failureText`, 8_000),
-        timeCostMinutes: integer(stage.timeCostMinutes, `${expectedKind}[${index}].stages[${stageIndex}].timeCostMinutes`, 1, 120),
+        abilityKey: key(stage.abilityKey, sfCopyPath(["","[","].stages[","].abilityKey"],[sfCopyParameter(expectedKind),sfCopyParameter(index),sfCopyParameter(stageIndex)])),
+        difficulty: integer(stage.difficulty, sfCopyPath(["","[","].stages[","].difficulty"],[sfCopyParameter(expectedKind),sfCopyParameter(index),sfCopyParameter(stageIndex)]), 2, 30),
+        successText: text(stage.successText, sfCopyPath(["","[","].stages[","].successText"],[sfCopyParameter(expectedKind),sfCopyParameter(index),sfCopyParameter(stageIndex)]), 8_000),
+        costlySuccessText: text(stage.costlySuccessText, sfCopyPath(["","[","].stages[","].costlySuccessText"],[sfCopyParameter(expectedKind),sfCopyParameter(index),sfCopyParameter(stageIndex)]), 8_000),
+        failureText: text(stage.failureText, sfCopyPath(["","[","].stages[","].failureText"],[sfCopyParameter(expectedKind),sfCopyParameter(index),sfCopyParameter(stageIndex)]), 8_000),
+        timeCostMinutes: integer(stage.timeCostMinutes, sfCopyPath(["","[","].stages[","].timeCostMinutes"],[sfCopyParameter(expectedKind),sfCopyParameter(index),sfCopyParameter(stageIndex)]), 1, 120),
       }
     })
     if (new Set(stages.map(stage => stage.key)).size !== stages.length) {
-      fail(`${expectedKind}[${index}].stages key 重复`)
+      fail(((sfDetailP026,sfDetailP17)=>new SfProjectCopyText("/source_78d86309c212c7378a9b0202",`${sfDetailP026}[${sfDetailP17}].stages key 重复`,{p0:sfDetailP026,p1:sfDetailP17}))(sfCopyParameter(expectedKind),sfCopyParameter(index)))
     }
     if (expectedKind === 'side' && locationTitles.length > 1
       && new Set(stages.map(stage => stage.locationOrdinal)).size < 2) {
-      fail(`${expectedKind}[${index}] 多阶段支线至少跨越两个登记地点`)
+      fail(((sfDetailP027,sfDetailP18)=>new SfProjectCopyText("/source_0a4a1680abbe38b92ff2c7e6",`${sfDetailP027}[${sfDetailP18}] 多阶段支线至少跨越两个登记地点`,{p0:sfDetailP027,p1:sfDetailP18}))(sfCopyParameter(expectedKind),sfCopyParameter(index)))
     }
     return {
-      key: key(item.key, `${expectedKind}[${index}].key`), title: text(item.title, `${expectedKind}[${index}].title`, 300),
-      description: text(item.description, `${expectedKind}[${index}].description`),
-      hook: text(item.hook, `${expectedKind}[${index}].hook`, 2_000),
+      key: key(item.key, sfCopyPath(["","[","].key"],[sfCopyParameter(expectedKind),sfCopyParameter(index)])), title: text(item.title, sfCopyPath(["","[","].title"],[sfCopyParameter(expectedKind),sfCopyParameter(index)]), 300),
+      description: text(item.description, sfCopyPath(["","[","].description"],[sfCopyParameter(expectedKind),sfCopyParameter(index)])),
+      hook: text(item.hook, sfCopyPath(["","[","].hook"],[sfCopyParameter(expectedKind),sfCopyParameter(index)]), 2_000),
       stages,
-      rewardExperience: integer(item.rewardExperience, `${expectedKind}[${index}].rewardExperience`, 0, 100_000),
-      rewardCurrency: integer(item.rewardCurrency, `${expectedKind}[${index}].rewardCurrency`, 0, 100_000),
+      rewardExperience: integer(item.rewardExperience, sfCopyPath(["","[","].rewardExperience"],[sfCopyParameter(expectedKind),sfCopyParameter(index)]), 0, 100_000),
+      rewardCurrency: integer(item.rewardCurrency, sfCopyPath(["","[","].rewardCurrency"],[sfCopyParameter(expectedKind),sfCopyParameter(index)]), 0, 100_000),
     }
   })
-  if (new Set(entries.map(item => item.key)).size !== entries.length) fail(`${expectedKind}Bundle key 重复`)
+  if (new Set(entries.map(item => item.key)).size !== entries.length) fail(((sfDetailP028)=>new SfProjectCopyText("/source_b7513df6af144c6c25c9857d",`${sfDetailP028}Bundle key 重复`,{p0:sfDetailP028}))(sfCopyParameter(expectedKind)))
   if (allowedAbilityKeys.length) {
     const allowed = new Set(allowedAbilityKeys)
     const invalid = entries.flatMap(entry => entry.stages.filter(stage => !allowed.has(stage.abilityKey)))
     if (invalid.length) {
-      fail(`${expectedKind}Bundle abilityKey 未登记:${invalid.map(stage => stage.abilityKey).join(',')}`)
+      fail(((sfDetailP029,sfDetailP19)=>new SfProjectCopyText("/source_f74ed5110d93a297c9cc88b8",`${sfDetailP029}Bundle abilityKey 未登记:${sfDetailP19}`,{p0:sfDetailP029,p1:sfDetailP19}))(sfCopyParameter(expectedKind),sfCopyParameter(invalid.map(stage => stage.abilityKey).join(','))))
     }
   }
   const result: TextAdventureQuestBundleArtifactV2 = {
@@ -674,7 +675,7 @@ export function parseTextAdventureQuestBundleArtifactV2(
   }
   if (locationTitles.length) {
     const locationIssues = validateTextAdventureQuestBundleLocationAnchorsV2(result, locationTitles)
-    if (locationIssues.length) fail(`${expectedKind}Bundle 地点锚点无效:${locationIssues.join('；')}`)
+    if (locationIssues.length) fail(((sfDetailP030,sfDetailP110)=>new SfProjectCopyText("/source_08eb02700d5308befc13911e",`${sfDetailP030}Bundle 地点锚点无效:${sfDetailP110}`,{p0:sfDetailP030,p1:sfDetailP110}))(sfCopyParameter(expectedKind),sfCopyParameter(locationIssues.join('；'))))
   }
   return result
 }

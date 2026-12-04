@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { AnyProductBuildPreviewManifest, ProductBuildPreviewManifestV1, ProductBuildPreviewManifestV2, ProductBuildRecordV1 } from '../types'
 import { canonicalProductProductionJsonV2, hashProductProductionValueV2, isSha256Hash } from './hash'
@@ -15,46 +16,46 @@ export type ProductBuildPreviewManifestWithTtrpgV2 =
     runtimePackage: ProductRuntimePackageWithTtrpgV2
   }
 
-function fail(message: string): never {
-  throw ((sfErrorP0) => new SfProjectCopyError("/source_0e08666bf8c1171a01b4ab56", `[product-build-preview] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
+function fail(message: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_0e08666bf8c1171a01b4ab56", `[product-build-preview] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message))
 }
 
-function record(value: unknown, label: string): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(`${label} 必须是对象`)
+function record(value: unknown, label: string | SfProjectCopyFragment): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(((sfDetailP0)=>new SfProjectCopyText("/source_7cf1621755353d73468f17f0",`${sfDetailP0} 必须是对象`,{p0:sfDetailP0}))(sfCopyParameter(label)))
   return value as Record<string, unknown>
 }
 
-function exactKeys(value: Record<string, unknown>, keys: string[], label: string): void {
+function exactKeys(value: Record<string, unknown>, keys: string[], label: string | SfProjectCopyFragment): void {
   const expected = [...keys].sort()
   const actual = Object.keys(value).sort()
   if (expected.length !== actual.length || expected.some((key, index) => key !== actual[index])) {
-    fail(`${label} 字段不符合合同:${actual.join(',')}`)
+    fail(((sfDetailP02,sfDetailP1)=>new SfProjectCopyText("/source_bed33038436238695fbf0a28",`${sfDetailP02} 字段不符合合同:${sfDetailP1}`,{p0:sfDetailP02,p1:sfDetailP1}))(sfCopyParameter(label),sfCopyParameter(actual.join(','))))
   }
 }
 
-function text(value: unknown, label: string, maximum = 2_000): string {
-  if (typeof value !== 'string' || !value.trim() || value.length > maximum) fail(`${label} 无效`)
+function text(value: unknown, label: string | SfProjectCopyFragment, maximum = 2_000): string {
+  if (typeof value !== 'string' || !value.trim() || value.length > maximum) fail(((sfDetailP03)=>new SfProjectCopyText("/source_b08705c924c39f2c1b048881",`${sfDetailP03} 无效`,{p0:sfDetailP03}))(sfCopyParameter(label)))
   return value.trim().normalize('NFC')
 }
 
-function integer(value: unknown, label: string): number {
-  if (!Number.isInteger(value) || Number(value) < 1) fail(`${label} 必须是正整数`)
+function integer(value: unknown, label: string | SfProjectCopyFragment): number {
+  if (!Number.isInteger(value) || Number(value) < 1) fail(((sfDetailP04)=>new SfProjectCopyText("/source_297411e126a7e0d1e12ac064",`${sfDetailP04} 必须是正整数`,{p0:sfDetailP04}))(sfCopyParameter(label)))
   return Number(value)
 }
 
-function hash(value: unknown, label: string): string {
-  if (!isSha256Hash(value)) fail(`${label} 不是 SHA-256`)
+function hash(value: unknown, label: string | SfProjectCopyFragment): string {
+  if (!isSha256Hash(value)) fail(((sfDetailP05)=>new SfProjectCopyText("/source_3bee7b32593de19731b470a2",`${sfDetailP05} 不是 SHA-256`,{p0:sfDetailP05}))(sfCopyParameter(label)))
   return value
 }
 
 function parseFallbackSummary(value: unknown): string[] {
   if (!Array.isArray(value) || value.length > 2_000) {
-    fail('fallbackSummary 必须是有界数组')
+    fail(new SfProjectCopyText("/source_16be7b63b96b11124e10b99f",'fallbackSummary 必须是有界数组'))
   }
   const fallbackSummary = value.map((value, index) => text(value, `fallbackSummary[${index}]`))
   if (new Set(fallbackSummary).size !== fallbackSummary.length
     || [...fallbackSummary].sort().join('\u0000') !== fallbackSummary.join('\u0000')) {
-    fail('fallbackSummary 必须唯一且排序')
+    fail(new SfProjectCopyText("/source_7705d3946faf84ef76893eda",'fallbackSummary 必须唯一且排序'))
   }
   return fallbackSummary
 }
@@ -77,16 +78,16 @@ export function parseProductBuildPreviewManifestV1(
 ): ProductBuildPreviewManifestWithTtrpgV2 {
   let raw: unknown = value
   if (typeof raw === 'string') {
-    try { raw = JSON.parse(raw) } catch { fail('不是合法 JSON') }
+    try { raw = JSON.parse(raw) } catch { fail(new SfProjectCopyText("/source_e69d6032f72bf877d8ca8f95",'不是合法 JSON')) }
   }
   const manifest = record(raw, 'manifest')
   exactKeys(manifest, [
     'schema', 'version', 'productionKey', 'buildNumber', 'buildManifestHash', 'runtimePackage',
     'packageHash', 'mediaBindings', 'fallbackSummary', 'previewHash',
   ], 'manifest')
-  if (manifest.schema !== 'storyforge.product-build-preview' || manifest.version !== 1) fail('schema/version 无效')
+  if (manifest.schema !== 'storyforge.product-build-preview' || manifest.version !== 1) fail(new SfProjectCopyText("/source_bfa0c1136baa7be790e1f4df",'schema/version 无效'))
   if (!Array.isArray(manifest.mediaBindings) || manifest.mediaBindings.length > 10_000) {
-    fail('mediaBindings 必须是有界数组')
+    fail(new SfProjectCopyText("/source_d171871579085ae88afdca15",'mediaBindings 必须是有界数组'))
   }
   const mediaBindings = manifest.mediaBindings.map((value, index) => {
     const binding = record(value, `mediaBindings[${index}]`)
@@ -100,13 +101,13 @@ export function parseProductBuildPreviewManifestV1(
   const bindingKeys = mediaBindings.map(binding => `${binding.assetKey}\u0000${binding.artifactKey}`)
   if (new Set(bindingKeys).size !== bindingKeys.length
     || new Set(mediaBindings.map(binding => binding.assetKey)).size !== mediaBindings.length) {
-    fail('每个 assetKey 必须且只能绑定一次')
+    fail(new SfProjectCopyText("/source_24aca7c115f3edcdc4c5e639",'每个 assetKey 必须且只能绑定一次'))
   }
   const sortedBindings = [...mediaBindings].sort((left, right) => (
     left.assetKey.localeCompare(right.assetKey) || left.artifactKey.localeCompare(right.artifactKey)
   ))
   if (canonicalProductProductionJsonV2(sortedBindings) !== canonicalProductProductionJsonV2(mediaBindings)) {
-    fail('mediaBindings 必须按 assetKey/artifactKey 排序')
+    fail(new SfProjectCopyText("/source_08c117013548ffaa0f4ff0e9",'mediaBindings 必须按 assetKey/artifactKey 排序'))
   }
   const fallbackSummary = parseFallbackSummary(manifest.fallbackSummary)
   const runtimePackage = reader
@@ -116,10 +117,10 @@ export function parseProductBuildPreviewManifestV1(
   for (const binding of mediaBindings) {
     const asset = knownAssets.get(binding.assetKey)
     if (!asset || asset.blobContentHash !== binding.blobContentHash) {
-      fail(`媒资绑定不属于 RuntimePackage 或 hash 不一致:${binding.assetKey}`)
+      fail(((sfDetailP06)=>new SfProjectCopyText("/source_fc9045ce23e6378a124dcb7d",`媒资绑定不属于 RuntimePackage 或 hash 不一致:${sfDetailP06}`,{p0:sfDetailP06}))(sfCopyParameter(binding.assetKey)))
     }
   }
-  if (!runtimePackage.presentation && mediaBindings.length) fail('非演出产品不能声明媒资绑定')
+  if (!runtimePackage.presentation && mediaBindings.length) fail(new SfProjectCopyText("/source_8b3b2a49062ff2e149a9b813",'非演出产品不能声明媒资绑定'))
   return {
     schema: 'storyforge.product-build-preview',
     version: 1,
@@ -203,7 +204,7 @@ export async function verifyRestoredProductBuildPreviewManifestV1(
   const expected = await productBuildPreviewBodyV1(input, reader)
   const { previewHash: _previewHash, ...body } = manifest
   if (canonicalProductProductionJsonV2(body) !== canonicalProductProductionJsonV2(expected)) {
-    fail('导入复验与独立重建的 Preview 内容或绑定不一致')
+    fail(new SfProjectCopyText("/source_967f0e957d3931487ab8960d",'导入复验与独立重建的 Preview 内容或绑定不一致'))
   }
   return manifest
 }
@@ -218,12 +219,12 @@ export async function verifyProductBuildPreviewManifestV1(
   const manifest = reader
     ? parseProductBuildPreviewManifestV1(value, reader)
     : parseProductBuildPreviewManifestV1(value)
-  if (await hashProductProductionValueV2(manifest.runtimePackage) !== manifest.packageHash) fail('packageHash 校验失败')
+  if (await hashProductProductionValueV2(manifest.runtimePackage) !== manifest.packageHash) fail(new SfProjectCopyText("/source_81e0e96d3519f7cc68c58484",'packageHash 校验失败'))
   if (manifest.runtimePackage.ttrpg) {
     await verifyTtrpgFrozenContentHashesV1(manifest.runtimePackage.ttrpg)
   }
   const { previewHash: _previewHash, ...body } = manifest
-  if (await hashProductProductionValueV2(previewHashBody(body)) !== manifest.previewHash) fail('previewHash 校验失败')
+  if (await hashProductProductionValueV2(previewHashBody(body)) !== manifest.previewHash) fail(new SfProjectCopyText("/source_a48218e0bf4f802c17b542b6",'previewHash 校验失败'))
   return manifest
 }
 
@@ -234,21 +235,21 @@ export function parseProductBuildPreviewManifestV2(value: string | unknown): Pro
     'schema', 'version', 'productionKey', 'buildNumber', 'buildManifestHash', 'runtimePackage',
     'packageHash', 'mediaBindings', 'fallbackSummary', 'previewHash',
   ], 'manifest V2')
-  if (manifest.version !== 2) fail('schema/version 无效')
+  if (manifest.version !== 2) fail(new SfProjectCopyText("/source_bfa0c1136baa7be790e1f4df",'schema/version 无效'))
   const runtimePackage = parseProductRuntimePackageV2(manifest.runtimePackage)
   const executable = avgExecutableModule(runtimePackage)
-  if (!executable && (!Array.isArray(manifest.mediaBindings) || manifest.mediaBindings.length !== 0)) fail('V2 包含未登记媒资绑定')
+  if (!executable && (!Array.isArray(manifest.mediaBindings) || manifest.mediaBindings.length !== 0)) fail(new SfProjectCopyText("/source_ff69620bb2b765f53087f62b",'V2 包含未登记媒资绑定'))
   const assets = executable?.stage.assets ?? []
-  if (!Array.isArray(manifest.mediaBindings) || manifest.mediaBindings.length !== assets.length) fail('V2 媒资绑定未闭合')
+  if (!Array.isArray(manifest.mediaBindings) || manifest.mediaBindings.length !== assets.length) fail(new SfProjectCopyText("/source_c89dcbfba9a0a5c8bffd299e",'V2 媒资绑定未闭合'))
   const mediaBindings = manifest.mediaBindings.map(value => {
-    const row = record(value, 'V2 media binding')
-    exactKeys(row, ['assetKey','artifactKey','blobContentHash'], 'V2 media binding')
+    const row = record(value, new SfProjectCopyText("/source_db33a4677c116e5e0710c274",'V2 media binding'))
+    exactKeys(row, ['assetKey','artifactKey','blobContentHash'], new SfProjectCopyText("/source_db33a4677c116e5e0710c274",'V2 media binding'))
     const binding = { assetKey: text(row.assetKey, 'assetKey', 200), artifactKey: text(row.artifactKey, 'artifactKey', 200), blobContentHash: hash(row.blobContentHash, 'blobContentHash') }
-    if (!assets.some(asset => asset.assetKey === binding.assetKey && asset.blobContentHash === binding.blobContentHash)) fail('V2 媒资绑定与包不一致')
+    if (!assets.some(asset => asset.assetKey === binding.assetKey && asset.blobContentHash === binding.blobContentHash)) fail(new SfProjectCopyText("/source_e795558a462c2ef8bb8c826d",'V2 媒资绑定与包不一致'))
     return binding
   })
   if (new Set(mediaBindings.map(binding => binding.assetKey)).size !== mediaBindings.length
-    || canonicalProductProductionJsonV2([...mediaBindings].sort((a,b) => a.assetKey.localeCompare(b.assetKey) || a.artifactKey.localeCompare(b.artifactKey))) !== canonicalProductProductionJsonV2(mediaBindings)) fail('V2 媒资绑定重复或未排序')
+    || canonicalProductProductionJsonV2([...mediaBindings].sort((a,b) => a.assetKey.localeCompare(b.assetKey) || a.artifactKey.localeCompare(b.artifactKey))) !== canonicalProductProductionJsonV2(mediaBindings)) fail(new SfProjectCopyText("/source_9fc670299fd629aa8e2e99d0",'V2 媒资绑定重复或未排序'))
   return {
     schema: 'storyforge.product-build-preview', version: 2,
     productionKey: text(manifest.productionKey, 'productionKey', 500),
@@ -287,9 +288,9 @@ export async function createProductBuildPreviewManifestV2(input: {
 
 export async function verifyProductBuildPreviewManifestV2(value: string | unknown): Promise<ProductBuildPreviewManifestV2> {
   const manifest = parseProductBuildPreviewManifestV2(value)
-  if (await hashProductProductionValueV2(manifest.runtimePackage) !== manifest.packageHash) fail('packageHash 校验失败')
+  if (await hashProductProductionValueV2(manifest.runtimePackage) !== manifest.packageHash) fail(new SfProjectCopyText("/source_81e0e96d3519f7cc68c58484",'packageHash 校验失败'))
   const { previewHash: _previewHash, ...body } = manifest
-  if (await hashProductProductionValueV2(body) !== manifest.previewHash) fail('previewHash 校验失败')
+  if (await hashProductProductionValueV2(body) !== manifest.previewHash) fail(new SfProjectCopyText("/source_a48218e0bf4f802c17b542b6",'previewHash 校验失败'))
   return manifest
 }
 
@@ -305,7 +306,7 @@ export async function verifyStoredProductBuildPreview(build: Pick<ProductBuildRe
   'previewManifestJson' | 'previewHash' | 'packageHash' | 'manifestHash' | 'buildNumber'>, reader?: ProductTtrpgProtocol2ReaderV1,
 ): Promise<AnyProductBuildPreviewManifest | null> {
   let raw: unknown
-  try { raw = JSON.parse(build.previewManifestJson) } catch { fail('Build Preview 不是合法 JSON') }
+  try { raw = JSON.parse(build.previewManifestJson) } catch { fail(new SfProjectCopyText("/source_b19baa8499609d387d076b66",'Build Preview 不是合法 JSON')) }
   if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
     const keys = Object.keys(raw)
     if (keys.length === 0 || (keys.length === 1 && keys[0] === 'version'
@@ -314,7 +315,7 @@ export async function verifyStoredProductBuildPreview(build: Pick<ProductBuildRe
   const preview = await verifyProductBuildPreviewManifest(raw, reader)
   if (preview.previewHash !== build.previewHash || preview.packageHash !== build.packageHash
     || preview.buildManifestHash !== build.manifestHash || preview.buildNumber !== build.buildNumber) {
-    fail('Build Preview 指针或 hash 不一致')
+    fail(new SfProjectCopyText("/source_a1c3961f93882f19b581465a",'Build Preview 指针或 hash 不一致'))
   }
   return preview
 }

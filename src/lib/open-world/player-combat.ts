@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { canonicalProductProductionJsonV2 } from '../product-production/hash'
 import type {
@@ -36,12 +37,12 @@ type TextOpenWorldModernCombatRuntimeStateV1 =
   | TextOpenWorldCombatRuntimeStateV1
   | TextOpenWorldCombatRuntimeStateV2
 
-function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_b7f4061a1af0e0485251b0d8", `[text-open-world-player-combat] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
+function fail(message: string | SfProjectCopyFragment): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_b7f4061a1af0e0485251b0d8", `[text-open-world-player-combat] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message)) }
 function equal(left: unknown, right: unknown): boolean {
   return canonicalProductProductionJsonV2(left) === canonicalProductProductionJsonV2(right)
 }
 function eventPayload(event: ProductRuntimeEvent): unknown {
-  try { return JSON.parse(event.payloadJson) } catch { fail(`事件${event.sequence}不是合法JSON`) }
+  try { return JSON.parse(event.payloadJson) } catch { fail(((sfDetailP0)=>new SfProjectCopyText("/source_e5a9a04f450afe52a8ed269a",`事件${sfDetailP0}不是合法JSON`,{p0:sfDetailP0}))(sfCopyParameter(event.sequence))) }
 }
 function bounded(value: string, maximum = 500): string {
   const normalized = value.trim().normalize('NFC')
@@ -78,7 +79,7 @@ function skillMechanicDetails(input: {
   if (mechanic.kind === 'attack') {
     if (input.actionKind === 'basic-attack') return ['使用当前攻击力进行伤害结算']
     const resolution = input.modules.combat.skillResolutions.find(candidate => candidate.skillKey === skill.key)
-      ?? fail('攻击技能缺少公开伤害公式')
+      ?? fail(new SfProjectCopyText("/source_e2c6906fcef2dba1780cc44a",'攻击技能缺少公开伤害公式'))
     const scaled = `${attributeLabel ?? '成长属性'} × ${resolution.powerNumerator}/${resolution.powerDenominator}`
     return [`伤害基础：${scaled}${resolution.flatDamage ? ` + ${resolution.flatDamage}` : ''} + 技能威力`]
   }
@@ -88,7 +89,7 @@ function skillMechanicDetails(input: {
   }
   if (mechanic.kind === 'status') {
     const status = input.modules.progression.statuses.find(candidate => candidate.key === mechanic.statusKey)
-      ?? fail('状态技能缺少公开状态定义')
+      ?? fail(new SfProjectCopyText("/source_3aa008e2eb6f90b3c4fab304",'状态技能缺少公开状态定义'))
     const duration = status.duration.clock === 'combat'
       ? '持续至本场战斗结束'
       : `持续目标接下来的 ${status.duration.turns} 个自身行动`
@@ -249,20 +250,20 @@ function terminalEvidence(input: {
   events: readonly ProductRuntimeEvent[]
 }): TerminalEvidence[] {
   if (input.events.length < input.projection.lastEventSequence) {
-    fail(`事件流未覆盖投影头:${input.events.length}<${input.projection.lastEventSequence}`)
+    fail(((sfDetailP02,sfDetailP1)=>new SfProjectCopyText("/source_dd4d690c7abb7657400fd7de",`事件流未覆盖投影头:${sfDetailP02}<${sfDetailP1}`,{p0:sfDetailP02,p1:sfDetailP1}))(sfCopyParameter(input.events.length),sfCopyParameter(input.projection.lastEventSequence)))
   }
   const visible = input.events.slice(0, input.projection.lastEventSequence)
   visible.forEach((event, index) => {
-    if (!Number.isSafeInteger(event.sequence) || event.sequence !== index + 1) fail(`事件序号不连续:${index + 1}->${String(event.sequence)}`)
-    if (event.sessionId !== input.sessionId) fail(`事件流混入其他Session:${event.sessionId}`)
-    if (typeof event.payloadJson !== 'string') fail(`事件${event.sequence}缺少payloadJson`)
+    if (!Number.isSafeInteger(event.sequence) || event.sequence !== index + 1) fail(((sfDetailP03,sfDetailP12)=>new SfProjectCopyText("/source_5b230811522735a2d86d0f19",`事件序号不连续:${sfDetailP03}->${sfDetailP12}`,{p0:sfDetailP03,p1:sfDetailP12}))(sfCopyParameter(index + 1),sfCopyParameter(String(event.sequence))))
+    if (event.sessionId !== input.sessionId) fail(((sfDetailP04)=>new SfProjectCopyText("/source_d2062e1e2a626ed02b966c99",`事件流混入其他Session:${sfDetailP04}`,{p0:sfDetailP04}))(sfCopyParameter(event.sessionId)))
+    if (typeof event.payloadJson !== 'string') fail(((sfDetailP05)=>new SfProjectCopyText("/source_54fc05ae4635488acc794ed2",`事件${sfDetailP05}缺少payloadJson`,{p0:sfDetailP05}))(sfCopyParameter(event.sequence)))
   })
   const effectByKey = new Map(input.modules.actions.effects.map(effect => [effect.key, effect]))
   let pending: PendingCommandEvidence | null = null
   const terminals: TerminalEvidence[] = []
   for (const event of visible) {
     if (event.type === 'text-open-world.command.committed') {
-      if (pending) fail(`上一命令尚未终结:${pending.commandId}`)
+      if (pending) fail(((sfDetailP06)=>new SfProjectCopyText("/source_66019d525f81eac7d2a79988",`上一命令尚未终结:${sfDetailP06}`,{p0:sfDetailP06}))(sfCopyParameter(pending.commandId)))
       const command = parseTextOpenWorldCommandEventPayloadV1(eventPayload(event))
       const envelope = command.envelope
       if (envelope.sessionId !== input.sessionId || envelope.commandId !== event.commandId
@@ -270,7 +271,7 @@ function terminalEvidence(input: {
         || envelope.baseStateHash !== event.baseStateHash || envelope.baseSequence !== event.sequence - 1
         || command.resultingSequence !== event.sequence
         || !input.modules.actions.actions.some(action => action.key === envelope.actionKey)) {
-        fail(`命令事件${event.sequence}包络与索引不一致`)
+        fail(((sfDetailP07)=>new SfProjectCopyText("/source_fcb3930ce4177164d98e87b7",`命令事件${sfDetailP07}包络与索引不一致`,{p0:sfDetailP07}))(sfCopyParameter(event.sequence)))
       }
       pending = {
         commandId: envelope.commandId,
@@ -283,7 +284,7 @@ function terminalEvidence(input: {
       continue
     }
     if (event.type === 'text-open-world.random.resolved') {
-      if (!pending) fail(`随机证据事件${event.sequence}没有待处理命令`)
+      if (!pending) fail(((sfDetailP08)=>new SfProjectCopyText("/source_335749734879c541a00a41e0",`随机证据事件${sfDetailP08}没有待处理命令`,{p0:sfDetailP08}))(sfCopyParameter(event.sequence)))
       const random = parseTextOpenWorldRandomResolvedEventPayloadV1(eventPayload(event))
       if (event.commandId != null || event.baseSequence != null || event.baseStateHash != null
         || event.actorKey !== pending.actorKey || event.targetKey != null
@@ -291,14 +292,14 @@ function terminalEvidence(input: {
         || random.evidence.drawIndex !== pending.randomEventSequences.length
         || !equal(random.ruleset, input.projection.ruleset)
         || pending.ruleset != null && !equal(random.ruleset, pending.ruleset)) {
-        fail(`随机证据事件${event.sequence}不属于当前命令批次`)
+        fail(((sfDetailP09)=>new SfProjectCopyText("/source_e97ffd51d3b213ed8e009788",`随机证据事件${sfDetailP09}不属于当前命令批次`,{p0:sfDetailP09}))(sfCopyParameter(event.sequence)))
       }
       pending.ruleset = random.ruleset
       pending.randomEventSequences.push(event.sequence)
       continue
     }
     if (event.type !== 'text-open-world.effects.applied') continue
-    if (!pending) fail(`Effect终态事件${event.sequence}没有待处理命令`)
+    if (!pending) fail(((sfDetailP010)=>new SfProjectCopyText("/source_605826993d4df25ea2aa4244",`Effect终态事件${sfDetailP010}没有待处理命令`,{p0:sfDetailP010}))(sfCopyParameter(event.sequence)))
     const applied = parseTextOpenWorldEffectsAppliedEventPayloadV1(eventPayload(event))
     if (event.commandId != null || event.baseSequence != null || event.baseStateHash != null
       || event.actorKey !== pending.actorKey || event.targetKey != null
@@ -306,18 +307,18 @@ function terminalEvidence(input: {
       || !equal(applied.ruleset, input.projection.ruleset)
       || pending.ruleset != null && !equal(applied.ruleset, pending.ruleset)
       || !equal(applied.randomEventSequences, pending.randomEventSequences)) {
-      fail(`Effect终态事件${event.sequence}不属于当前命令批次`)
+      fail(((sfDetailP011)=>new SfProjectCopyText("/source_e21a637e3a321738d1ed6dd9",`Effect终态事件${sfDetailP011}不属于当前命令批次`,{p0:sfDetailP011}))(sfCopyParameter(event.sequence)))
     }
     applied.plan.effects.forEach(effect => {
       const frozen = effectByKey.get(effect.key)
-      if (!frozen || !equal(frozen, effect)) fail(`Effect终态未匹配冻结Release定义:${effect.key}`)
+      if (!frozen || !equal(frozen, effect)) fail(((sfDetailP012)=>new SfProjectCopyText("/source_d401d7ed830ab7240c0a5f49",`Effect终态未匹配冻结Release定义:${sfDetailP012}`,{p0:sfDetailP012}))(sfCopyParameter(effect.key)))
     })
     terminals.push({ event, payload: applied, actionKey: pending.actionKey, actorKey: pending.actorKey })
     pending = null
   }
   if ((pending?.commandId ?? null) !== input.projection.protocol.pendingCommandId
     || (pending?.commandSequence ?? null) !== input.projection.protocol.pendingCommandSequence) {
-    fail('事件流待处理命令与正式Projection不一致')
+    fail(new SfProjectCopyText("/source_97b527ae9201df8f1135d77c",'事件流待处理命令与正式Projection不一致'))
   }
   return terminals
 }
@@ -330,7 +331,7 @@ function combatantLabels(
   combat.enemies.forEach(enemy => totals.set(enemy.enemyKey, (totals.get(enemy.enemyKey) ?? 0) + 1))
   const seen = new Map<string, number>()
   return new Map(combat.enemies.map(enemy => {
-    const definition = modules.combat.enemies.find(candidate => candidate.key === enemy.enemyKey) ?? fail('敌人定义缺失')
+    const definition = modules.combat.enemies.find(candidate => candidate.key === enemy.enemyKey) ?? fail(new SfProjectCopyText("/source_4917c2d96638373e5f6f8113",'敌人定义缺失'))
     const ordinal = (seen.get(enemy.enemyKey) ?? 0) + 1
     seen.set(enemy.enemyKey, ordinal)
     return [enemy.combatantKey, (totals.get(enemy.enemyKey) ?? 0) > 1 ? `${definition.title} ${ordinal}` : definition.title]
@@ -414,7 +415,7 @@ function safeEffectChangeDetail(
   modules: TextOpenWorldParsedModulesV1,
 ): string | null {
   if (change.effectKey !== effect.key || change.operation !== effect.operation) {
-    fail('Effect变化记录没有匹配冻结定义')
+    fail(new SfProjectCopyText("/source_e6aaba427e18732d64f743f9",'Effect变化记录没有匹配冻结定义'))
   }
   const item = (key: string) => modules.items.items.find(candidate => candidate.key === key)?.title ?? null
   const skill = (key: string) => modules.progression.skills.find(candidate => candidate.key === key)?.title ?? null
@@ -422,14 +423,14 @@ function safeEffectChangeDetail(
   const recipe = (key: string) => modules.crafting.recipes.find(candidate => candidate.key === key)?.title ?? null
   if (effect.operation === 'change-player-resource') {
     const delta = effectQuantityDelta(change)
-    if (delta == null) fail('资源变化回执不是数值差异')
+    if (delta == null) fail(new SfProjectCopyText("/source_b8215f8fce0a2afeffdd88d0",'资源变化回执不是数值差异'))
     const resource = effect.payload.resource === 'health' ? '生命' : '技能资源'
     return delta === 0 ? `${resource}没有变化（已达上限）`
       : `${resource}${delta > 0 ? '恢复' : '消耗'} ${Math.abs(delta)} 点`
   }
   if (effect.operation === 'remove-item') {
     const delta = effectQuantityDelta(change)
-    if (delta == null || delta > 0) fail('物品移除回执不是合法数量差异')
+    if (delta == null || delta > 0) fail(new SfProjectCopyText("/source_46334aa1ad0209c66a691a00",'物品移除回执不是合法数量差异'))
     return item(effect.payload.itemKey) ? `消耗 ${item(effect.payload.itemKey)} × ${Math.abs(delta)}` : '消耗了一件物品'
   }
   if (effect.operation === 'apply-status') return status(effect.payload.statusKey) ? `获得状态：${status(effect.payload.statusKey)}` : '角色状态发生变化'
@@ -437,17 +438,17 @@ function safeEffectChangeDetail(
   if (effect.operation === 'grant-experience') {
     const applied = objectNumber(change.after, 'appliedExperience')
       ?? ((objectNumber(change.after, 'experience') ?? Number.NaN) - (objectNumber(change.before, 'experience') ?? Number.NaN))
-    if (!Number.isFinite(applied) || applied < 0) fail('经验变化回执无效')
+    if (!Number.isFinite(applied) || applied < 0) fail(new SfProjectCopyText("/source_62f182f885685ebc28946611",'经验变化回执无效'))
     return `经验 +${applied}`
   }
   if (effect.operation === 'change-currency') {
     const delta = effectQuantityDelta(change)
-    if (delta == null) fail('货币变化回执不是数值差异')
+    if (delta == null) fail(new SfProjectCopyText("/source_d43ee671315bb5782971ffd6",'货币变化回执不是数值差异'))
     return `${modules.economy.currency.label} ${delta >= 0 ? '+' : '-'}${Math.abs(delta)}`
   }
   if (effect.operation === 'grant-item') {
     const delta = effectQuantityDelta(change)
-    if (delta == null || delta < 0) fail('物品授予回执不是合法数量差异')
+    if (delta == null || delta < 0) fail(new SfProjectCopyText("/source_07205e3337c0b8f202b87091",'物品授予回执不是合法数量差异'))
     return item(effect.payload.itemKey) ? `${item(effect.payload.itemKey)} × ${delta}` : '获得物品'
   }
   if (effect.operation === 'learn-skill') return skill(effect.payload.skillKey) ? `学会技能：${skill(effect.payload.skillKey)}` : '学会新技能'
@@ -461,7 +462,7 @@ function rewardItems(
 ): TextOpenWorldPlayerCombatRewardV1['items'] {
   const effects = new Map(payload.plan.effects.map(effect => [effect.key, effect]))
   return payload.receipt.changes.flatMap(change => {
-    const effect = effects.get(change.effectKey) ?? fail('奖励变化没有对应冻结Effect')
+    const effect = effects.get(change.effectKey) ?? fail(new SfProjectCopyText("/source_41437838b0ade35a713d8db6",'奖励变化没有对应冻结Effect'))
     const label = safeEffectChangeDetail(change, effect, modules)
     if (!label) return []
     const kind = effect.operation === 'grant-experience' ? 'experience'
@@ -485,7 +486,7 @@ function logForAction(input: {
   playerName: string
 }): TextOpenWorldPlayerCombatLogEntryV1 {
   const action = input.modules.actions.actions.find(candidate => candidate.key === input.authorization.actionKey)
-    ?? fail('战斗日志引用未知Action')
+    ?? fail(new SfProjectCopyText("/source_11f1dc3814cf18fe7e8b0eed",'战斗日志引用未知Action'))
   const skill = input.modules.progression.skills.find(candidate => candidate.key === input.authorization.skillKey)
   // Older frozen packages used the technical skill key in this generated label.
   // Project the known combat skill's title without rewriting the action or receipt.
@@ -497,9 +498,9 @@ function logForAction(input: {
     : `使用${normalizedActionLabel}`
   const actorLabel = input.authorization.actorCombatantKey === 'player'
     ? input.playerName
-    : input.labels.get(input.authorization.actorCombatantKey) ?? fail('战斗日志行动者不存在')
+    : input.labels.get(input.authorization.actorCombatantKey) ?? fail(new SfProjectCopyText("/source_64949eb4fce6eae33054426f",'战斗日志行动者不存在'))
   const targetLabels = input.authorization.targetCombatantKeys.map(key => (
-    key === 'player' ? input.playerName : input.labels.get(key) ?? fail('战斗日志目标不存在')
+    key === 'player' ? input.playerName : input.labels.get(key) ?? fail(new SfProjectCopyText("/source_9244b738b5f84a65e120e050",'战斗日志目标不存在'))
   ))
   const resolutions = input.authorization.targetResolutions ?? []
   const damage = resolutions.reduce((sum, resolution) => sum + resolution.appliedDamage, 0)
@@ -509,9 +510,9 @@ function logForAction(input: {
   ))
   const combatantLabel = (combatantKey: string) => combatantKey === 'player'
     ? input.playerName
-    : input.labels.get(combatantKey) ?? fail('战斗日志机制目标不存在')
+    : input.labels.get(combatantKey) ?? fail(new SfProjectCopyText("/source_fa4aff300ba82ba2d2663f06",'战斗日志机制目标不存在'))
   const statusDefinition = (statusKey: string) => input.modules.progression.statuses
-    .find(status => status.key === statusKey) ?? fail('战斗日志状态定义不存在')
+    .find(status => status.key === statusKey) ?? fail(new SfProjectCopyText("/source_580f9a9f0dd6f4d9e64bcee5",'战斗日志状态定义不存在'))
   const recoveryResolutions = input.authorization.recoveryResolutions ?? []
   const resourceResolutions = input.authorization.resourceResolutions ?? []
   const statusResolutions = input.authorization.statusResolutions ?? []
@@ -547,7 +548,7 @@ function logForAction(input: {
     )),
     ...input.payload.receipt.changes.map(change => {
       const effect = input.payload.plan.effects.find(candidate => candidate.key === change.effectKey)
-        ?? fail('战斗变化没有对应冻结Effect')
+        ?? fail(new SfProjectCopyText("/source_7d512d439fe36556924d3fde",'战斗变化没有对应冻结Effect'))
       return safeEffectChangeDetail(change, effect, input.modules)
     }),
     defeated.length ? `${defeated.join('、')} 已被击败` : null,
@@ -597,12 +598,12 @@ function combatStatuses(input: {
   const progression = input.modules.progression
   if (input.combat.version !== 2 || progression.version !== 2) return []
   const ordinal = input.combat.actorTurnOrdinalByCombatantKey[input.combatantKey]
-  if (!Number.isSafeInteger(ordinal) || ordinal < 0) fail('战斗状态行动序号无效')
+  if (!Number.isSafeInteger(ordinal) || ordinal < 0) fail(new SfProjectCopyText("/source_f4a2e3e6e8f28f7c714b8799",'战斗状态行动序号无效'))
   const instances = input.combat.statusInstancesByCombatantKey[input.combatantKey]
-  if (!Array.isArray(instances)) fail('战斗状态没有覆盖战斗员')
+  if (!Array.isArray(instances)) fail(new SfProjectCopyText("/source_15c8442ff05b976e1bb53a19",'战斗状态没有覆盖战斗员'))
   return instances.map(instance => {
     const definition = progression.statuses.find(status => status.key === instance.statusKey)
-      ?? fail('战斗状态定义缺失')
+      ?? fail(new SfProjectCopyText("/source_9bc82071680f36ae5f9b4449",'战斗状态定义缺失'))
     const remainingTurns = instance.expiresAfterTargetTurnOrdinal == null
       ? null
       : Math.max(0, instance.expiresAfterTargetTurnOrdinal - ordinal)
@@ -634,17 +635,17 @@ export function projectTextOpenWorldPlayerCombatV1(input: {
   projectedActions: readonly TextOpenWorldActionAvailabilityV1[]
   checkpoints?: readonly ProductRuntimeCheckpoint[]
 }): TextOpenWorldPlayerCombatProjectionV1 | null {
-  if (!Number.isSafeInteger(input.sessionId) || input.sessionId < 1) fail('sessionId无效')
+  if (!Number.isSafeInteger(input.sessionId) || input.sessionId < 1) fail(new SfProjectCopyText("/source_613d8c43bffb3278fe49ea05",'sessionId无效'))
   const projection = parseTextOpenWorldSessionProjectionV1(input.projection)
   const combat = projection.state.combat
   if (!combat) return null
   const modules = parseTextOpenWorldModulesV1(projection.runtimePackage)
   const canonicalActions = createTextOpenWorldActionRegistryV1(projection.runtimePackage)
     .project(deriveTextOpenWorldContextsV1(projection).action)
-  if (!equal(canonicalActions, input.projectedActions)) fail('Action投影不是当前Session的完整正式结果')
+  if (!equal(canonicalActions, input.projectedActions)) fail(new SfProjectCopyText("/source_7bd5f89fed84d06872c56b94",'Action投影不是当前Session的完整正式结果'))
   const terminals = terminalEvidence({ sessionId: input.sessionId, projection, modules, events: input.events })
   const encounter = modules.combat.encounters.find(candidate => candidate.key === combat.encounterKey)
-    ?? fail('战斗遭遇定义缺失')
+    ?? fail(new SfProjectCopyText("/source_84a03ca882bc71dd502c7fae",'战斗遭遇定义缺失'))
   const life = deriveTextOpenWorldLifeProjectionV1({
     runtimePackage: projection.runtimePackage,
     state: projection.state,
@@ -678,9 +679,9 @@ export function projectTextOpenWorldPlayerCombatV1(input: {
       const marker = [...projected.action.costEffectKeys, ...projected.action.successEffectKeys]
         .map(effectKey => modules.actions.effects.find(effect => effect.key === effectKey))
         .find((effect): effect is Extract<TextOpenWorldEffectDefinitionV1, { operation: 'perform-combat-action' }> => effect?.operation === 'perform-combat-action')
-        ?? fail('战斗Action缺少正式操作标记')
+        ?? fail(new SfProjectCopyText("/source_3ae55a842f1b3f5960679d5a",'战斗Action缺少正式操作标记'))
       const skill = marker.payload.skillKey
-        ? modules.progression.skills.find(candidate => candidate.key === marker.payload.skillKey) ?? fail('战斗技能定义缺失')
+        ? modules.progression.skills.find(candidate => candidate.key === marker.payload.skillKey) ?? fail(new SfProjectCopyText("/source_159e7b27214ce1b9d8eac824",'战斗技能定义缺失'))
         : null
       const group: TextOpenWorldPlayerCombatActionGroupV1 = projected.action.category === 'combat-basic-attack'
         ? 'attack' : projected.action.category === 'combat-skill' ? 'skill' : projected.action.category === 'combat-item' ? 'item' : 'escape'
@@ -693,7 +694,7 @@ export function projectTextOpenWorldPlayerCombatV1(input: {
       const reasons = safeActionReasons({
         action: projected,
         modules,
-        combat: modernCombat ?? fail('正式战斗Action缺少回合状态'),
+        combat: modernCombat ?? fail(new SfProjectCopyText("/source_ee8ecb2cf0ba2001d62844aa",'正式战斗Action缺少回合状态')),
         readOnly,
         pending,
         playerTurn,
@@ -737,7 +738,7 @@ export function projectTextOpenWorldPlayerCombatV1(input: {
     && projection.state.appliedClaimKeys.includes(baselineRewardClaimKey)
   const baselineRewardContract = rewardSettledInBaseline
     ? modules.items.rewardContracts.find(candidate => candidate.key === encounter.rewardContractKey)
-      ?? fail('已结算战斗奖励合同缺失')
+      ?? fail(new SfProjectCopyText("/source_1844d28b72cbfc1be22c6b5a",'已结算战斗奖励合同缺失'))
     : null
   let reward: TextOpenWorldPlayerCombatRewardV1 = {
     status: combat.status === 'victory'
@@ -753,7 +754,7 @@ export function projectTextOpenWorldPlayerCombatV1(input: {
     const authorization = terminal.payload.plan.authorization
     if (authorization?.kind === 'combat-action' && currentInstanceKey && authorization.instanceKey === currentInstanceKey) {
       if (authorization.encounterKey !== encounter.key || authorization.actionKey !== terminal.actionKey
-        || authorization.actorKey !== terminal.actorKey || terminal.payload.outcome !== 'success') fail('战斗行动日志证据不一致')
+        || authorization.actorKey !== terminal.actorKey || terminal.payload.outcome !== 'success') fail(new SfProjectCopyText("/source_24cb75d2a652317c7c92dbb7",'战斗行动日志证据不一致'))
       log.push(logForAction({
         sessionId: input.sessionId,
         event: terminal.event,
@@ -781,9 +782,9 @@ export function projectTextOpenWorldPlayerCombatV1(input: {
       return
     }
     if (authorization?.kind === 'reward' && currentInstanceKey && authorization.sourceInstanceKey === currentInstanceKey) {
-      if (authorization.rewardKey !== encounter.rewardContractKey || terminal.payload.outcome !== 'success') fail('战斗奖励日志证据不一致')
+      if (authorization.rewardKey !== encounter.rewardContractKey || terminal.payload.outcome !== 'success') fail(new SfProjectCopyText("/source_e89420014326b067c10549cb",'战斗奖励日志证据不一致'))
       const contract = modules.items.rewardContracts.find(candidate => candidate.key === authorization.rewardKey)
-        ?? fail('战斗奖励合同缺失')
+        ?? fail(new SfProjectCopyText("/source_d44dd504eb56dd0ce34a7913",'战斗奖励合同缺失'))
       const items = rewardItems(terminal.payload, modules)
       reward = { status: 'granted', title: contract.title, items, eventSequence: terminal.event.sequence }
       log.push({
@@ -804,7 +805,7 @@ export function projectTextOpenWorldPlayerCombatV1(input: {
       .find((candidate): candidate is Extract<TextOpenWorldEffectDefinitionV1, { operation: 'respawn' }> => candidate?.operation === 'respawn')
     if (!effect) return []
     const point = life.respawnPoints.find(candidate => candidate.fastTravelPointKey === effect.payload.fastTravelPointKey)
-    if (!point && action.available) fail('可用复活Action没有已解锁安全点')
+    if (!point && action.available) fail(new SfProjectCopyText("/source_394cf971c8591fd22d667483",'可用复活Action没有已解锁安全点'))
     return [{
       actionKey: action.action.key,
       title: point ? `在${point.title}恢复` : action.action.label,
@@ -876,7 +877,7 @@ export function projectTextOpenWorldPlayerCombatV1(input: {
       statuses: [
         ...battlePlayerStatuses,
         ...projection.state.player.statusKeys.filter(statusKey => !battlePlayerStatusKeys.has(statusKey)).map(statusKey => {
-          const status = modules.progression.statuses.find(candidate => candidate.key === statusKey) ?? fail('玩家状态定义缺失')
+          const status = modules.progression.statuses.find(candidate => candidate.key === statusKey) ?? fail(new SfProjectCopyText("/source_e9b729f692abf8b78354924b",'玩家状态定义缺失'))
           return {
             title: status.title,
             description: status.description,
@@ -889,10 +890,10 @@ export function projectTextOpenWorldPlayerCombatV1(input: {
       ],
     },
     enemies: modernCombat ? modernCombat.enemies.map(enemy => {
-      const definition = modules.combat.enemies.find(candidate => candidate.key === enemy.enemyKey) ?? fail('敌人定义缺失')
+      const definition = modules.combat.enemies.find(candidate => candidate.key === enemy.enemyKey) ?? fail(new SfProjectCopyText("/source_4917c2d96638373e5f6f8113",'敌人定义缺失'))
       return {
         combatantKey: enemy.combatantKey,
-        label: labels.get(enemy.combatantKey) ?? fail('敌人显示名缺失'),
+        label: labels.get(enemy.combatantKey) ?? fail(new SfProjectCopyText("/source_1ea805259c78c200798780da",'敌人显示名缺失')),
         description: definition.description,
         level: definition.level,
         currentHealth: enemy.currentHealth,

@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
 import {chatSituationDevelopmentReviewRulesV1} from './situation-development'
@@ -49,7 +50,7 @@ import type {ChatSituationCandidateV1, ChatControlHandoffCandidateV1, ChatNarrat
 export const CHAT_SITUATION_REVIEW_STEP_V1 = 'interaction:situation-review'
 export const CHAT_ACTION_REVIEW_STEP_V1 = 'interaction:action-review'
 const candidateStep = 'interaction:runtime-candidate'
-function fail(message: string): never {throw ((sfErrorP0) => new SfProjectCopyError("/source_d3434e64e28a9e4eb61e6f64", `[narrative-review] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)}
+function fail(message: string | SfProjectCopyFragment): never {throw ((sfErrorP0) => new SfProjectCopyError("/source_d3434e64e28a9e4eb61e6f64", `[narrative-review] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message))}
 async function append(scope: WorkspaceScope, snapshot: AgentRunSnapshotV1, type: Parameters<typeof appendAgentRunEventV1>[0]['type'], payload: unknown) {
   return appendAgentRunEventV1({scope, runId: snapshot.run.id, productRuntimeSessionId: snapshot.run.productRuntimeSessionId!,
     type, payload, expectedLastSequence: snapshot.projection.lastSequence} as Parameters<typeof appendAgentRunEventV1>[0])
@@ -70,7 +71,7 @@ export async function reviewRuntimeChatCandidateV1<T extends ChatSituationCandid
   const freshness = {scope: input.scope, contractScope: snapshot.contract.scope, participantKey: candidate.participantKey,
     ...(situation ? {view: 'chat-situation' as const} : {})}
   const reviewBinding = snapshot.contract.executionBindings?.find(b => b.stepId === stepId && b.skillId === reviewSkill)
-  if (!reviewBinding) fail('旧候选没有审查合同，请取消后明确发起新行动；原有内容仍保留')
+  if (!reviewBinding) fail(new SfProjectCopyText("/source_116f41487cd96b09023b21cb",'旧候选没有审查合同，请取消后明确发起新行动；原有内容仍保留'))
   if (situation) assertChatInquiryBindingV1(candidate.draft.inquiryResult,
     snapshot.contract.executionBindings?.find(binding => binding.skillId === 'character.chat-situation-construction')?.promptVersion, reviewBinding.promptVersion)
   const actions = situation || control ? [] : options ? candidate.options : [candidate.action]
@@ -86,7 +87,7 @@ export async function reviewRuntimeChatCandidateV1<T extends ChatSituationCandid
   const memoryReconciliation = supportsChatMemoryReconciliationV1(reviewBinding.promptVersion)
   const commitments = memoryReconciliation || ['chat-narrative-action-review-v19', 'chat-narrative-options-review-v13'].includes(reviewBinding.promptVersion)
   const naturalDisclosure = commitments || ['chat-narrative-action-review-v18', 'chat-narrative-options-review-v12'].includes(reviewBinding.promptVersion)
-  if (!naturalDisclosure && actions.some(a => a.disclosures.some(d => d.wording === 'equivalent'))) fail('旧审查合同不支持自然转述；保留原候选，不自动更换合同或重发')
+  if (!naturalDisclosure && actions.some(a => a.disclosures.some(d => d.wording === 'equivalent'))) fail(new SfProjectCopyText("/source_00ea32c75ebf3dd5564c8dbb",'旧审查合同不支持自然转述；保留原候选，不自动更换合同或重发'))
   if (!situation && !control && candidate.review) assertChatMemoryReconciliationReviewVersionV1(
     options ? candidate.review.optionReviews.map(r => r.review) : [candidate.review], reviewBinding.promptVersion)
   if (!situation && !control && snapshot.projection.state !== 'completed') {
@@ -98,14 +99,14 @@ export async function reviewRuntimeChatCandidateV1<T extends ChatSituationCandid
     await assertChatSceneTransitionInputV1(snapshot, input.scope.projectId, state, candidate.participantKey, actions)
   }
   if (candidate.review) return {snapshot, candidate}
-  if (snapshot.projection.state !== 'running') fail('当前叙事运行已停止，不能继续审查')
+  if (snapshot.projection.state !== 'running') fail(new SfProjectCopyText("/source_8c5da0d4137bd8b2124ff20b",'当前叙事运行已停止，不能继续审查'))
   await assertRuntimeHarnessFreshV1(freshness)
   const retained = snapshot.events.find(e => e.type === 'evidence.artifact.recorded' && e.payload.stepId === stepId && e.payload.artifactKind === 'raw-response')
   const requested = snapshot.events.some(e => e.type === 'model.requested' && e.payload.stepId === stepId)
-  if (!retained && reviewBinding.version !== 2) fail('旧审查步骤缺少冻结输出上限，请取消后明确发起新行动')
-  if (requested && !retained) fail('审查请求结果未知，请取消本次运行；不会重复调用模型')
+  if (!retained && reviewBinding.version !== 2) fail(new SfProjectCopyText("/source_538133cf623eb1353e39ee82",'旧审查步骤缺少冻结输出上限，请取消后明确发起新行动'))
+  if (requested && !retained) fail(new SfProjectCopyText("/source_ec3f79fa3cee9f15b6be1721",'审查请求结果未知，请取消本次运行；不会重复调用模型'))
   try {
-    if (input.signal?.aborted) fail('叙事审查已取消')
+    if (input.signal?.aborted) fail(new SfProjectCopyText("/source_fedb2dce4f67effeee12f6c7",'叙事审查已取消'))
     let output: string
     if (retained?.type === 'evidence.artifact.recorded') {
       output = await readAgentRunArtifactExactV1({projectId: input.scope.projectId, artifactKind: 'raw-response', contentHash: retained.payload.contentHash})
@@ -113,7 +114,7 @@ export async function reviewRuntimeChatCandidateV1<T extends ChatSituationCandid
       const status = snapshot.projection.steps[stepId]?.status
       if (!status) snapshot = await append(input.scope, snapshot, 'step.scheduled', {stepId})
       if (snapshot.projection.steps[stepId]?.status === 'scheduled') snapshot = await append(input.scope, snapshot, 'step.started', {stepId, attempt: 1})
-      if (snapshot.projection.steps[stepId]?.status !== 'running') fail('审查步骤无法继续')
+      if (snapshot.projection.steps[stepId]?.status !== 'running') fail(new SfProjectCopyText("/source_8b3d94d2ee3b87a9702bcaba",'审查步骤无法继续'))
       const retrievalVersion = await readChatCandidateRetrievalVersion(snapshot, input.scope.projectId,
         situation ? 'chatSituationRuntime' : 'interactionRuntime', situation ? undefined : candidate.participantKey,
         situation ? undefined : (await readProductRuntimeState(input.productRuntimeSessionId)).interaction!)
@@ -122,13 +123,13 @@ export async function reviewRuntimeChatCandidateV1<T extends ChatSituationCandid
         worldGroupId: snapshot.contract.scope.worldGroupId, productRuntimeSessionId: input.productRuntimeSessionId,
         ...(situation ? {chatSituationCandidateRunId: snapshot.run.id} : {chatActionCandidateRunId: snapshot.run.id}), sourceKeys, ...(!(input.runReviewAI ?? input.runAI) && input.aiConfig ? {modelConfig: resolveRequestConfig(input.aiConfig, {category: `runtime.${reviewSkill}`}).config, provider: input.aiConfig.provider, model: input.aiConfig.model} : {}),
         inputBudgetMaxTokens: 24_000})
-      if (sourceKeys.some(key => !assembled.included.includes(key))) fail('叙事审查上下文不完整')
+      if (sourceKeys.some(key => !assembled.included.includes(key))) fail(new SfProjectCopyText("/source_b035c40ae5bd3b1402474ca5",'叙事审查上下文不完整'))
       if (control) {
         const state = (await readProductRuntimeState(input.productRuntimeSessionId)).interaction!
         const {choice} = await readChatActionChoiceEvidenceV1({scope: input.scope, snapshot, participantKey: candidate.participantKey})
         const required = canonicalStringify({actorKey: candidate.participantKey, handoff: candidate.handoff, actionChoice: choice,
           basisMessages: readChatControlHandoffBasisV1(state, candidate.participantKey, candidate.handoff)})
-        if (!assembled.text.includes(required)) fail('交还控制审查的完整来源及后续对话被裁剪，不能判断未决状态')
+        if (!assembled.text.includes(required)) fail(new SfProjectCopyText("/source_e9210d45282217a69dd06b28",'交还控制审查的完整来源及后续对话被裁剪，不能判断未决状态'))
       }
       await assertRuntimeHarnessFreshV1(freshness)
       const manifest = await createContextManifestFromAssemblyV1({runId: snapshot.run.id, stepId, attempt: 1,
@@ -148,7 +149,7 @@ export async function reviewRuntimeChatCandidateV1<T extends ChatSituationCandid
         const coordinatorSelection = await readChatCoordinatorSelectionEvidenceV1({projectId: input.scope.projectId, scope: input.scope,
           worldGroupId: snapshot.contract.scope.worldGroupId, productRuntimeSessionId: input.productRuntimeSessionId,
           ...(situation ? {chatSituationCandidateRunId: snapshot.run.id} : {chatActionCandidateRunId: snapshot.run.id})}, assembled.text)
-        if (!coordinatorSelection) fail('协调历史选择证据缺失')
+        if (!coordinatorSelection) fail(new SfProjectCopyText("/source_cc476159d4548d9aecb40049",'协调历史选择证据缺失'))
         snapshot = (await recordAgentRunArtifactV1({scope: input.scope, runId: snapshot.run.id, productRuntimeSessionId: input.productRuntimeSessionId,
           artifactKind: 'context-packet', content: JSON.stringify({version: 1, participantKey: candidate.participantKey, manifest, text: assembled.text, coordinatorSelection}),
           stepId, attempt: 1, expectedLastSequence: snapshot.projection.lastSequence})).snapshot
@@ -182,10 +183,10 @@ export async function reviewRuntimeChatCandidateV1<T extends ChatSituationCandid
       await assertChatActionChoiceInputBudgetV1({scope: input.scope, snapshot, stepId, messages})
       snapshot = await append(input.scope, snapshot, 'model.requested', {stepId, attempt: 1,
         bindingHash: await hashCanonicalValue({runtimeBindingHash: snapshot.contract.runtimeBindingHash, manifestHash: manifest.manifestHash, messages})})
-      if (input.signal?.aborted) fail('叙事审查已取消')
+      if (input.signal?.aborted) fail(new SfProjectCopyText("/source_fedb2dce4f67effeee12f6c7",'叙事审查已取消'))
       const runAI = input.runReviewAI ?? input.runAI
-      const reviewOutputTokens = reviewBinding.version === 2 ? requireFixedBudgetValueV1(reviewBinding.maxOutputTokens) : fail('审查步骤缺少冻结输出预算')
-      if (!runAI && !input.aiConfig) fail('缺少叙事审查 AI 配置')
+      const reviewOutputTokens = reviewBinding.version === 2 ? requireFixedBudgetValueV1(reviewBinding.maxOutputTokens) : fail(new SfProjectCopyText("/source_b5fa88f57cf7ce229c76bec8",'审查步骤缺少冻结输出预算'))
+      if (!runAI && !input.aiConfig) fail(new SfProjectCopyText("/source_e7dd5e77097ebb6660e52e91",'缺少叙事审查 AI 配置'))
       const result: ChatResult = {}
       const callConfig = input.aiConfig ? {...input.aiConfig, maxTokens: boundedChatOutputTokensV1(input.aiConfig.maxTokens, reviewOutputTokens)} : undefined
       output = runAI ? await runAI(messages, input.signal) : await chat(messages, callConfig!, {
@@ -198,12 +199,12 @@ export async function reviewRuntimeChatCandidateV1<T extends ChatSituationCandid
       snapshot = await recordChatActionOutputBudgetV1({scope: input.scope, snapshot, stepId, output, result, aiConfig: callConfig, injected: !!runAI})
     }
     await readChatActionOutputBudgetV1(input.scope, snapshot)
-    if (input.signal?.aborted) fail('叙事审查已取消')
+    if (input.signal?.aborted) fail(new SfProjectCopyText("/source_fedb2dce4f67effeee12f6c7",'叙事审查已取消'))
     const source = output.trim().replace(/^```(?:json)?\s*([\s\S]*?)\s*```$/, '$1')
     let row: Record<string, unknown>
     try {row = JSON.parse(source) as Record<string, unknown>}
-    catch {fail('审查响应格式无效；原始结果已保存，尚未提交表达或后果')}
-    if (!row || Array.isArray(row) || !(options ? Object.keys(row).join(',') === 'options' : situation ? Object.keys(row).sort().join(',') === (candidate.kind === 'chat-situation-candidate' && candidate.draft.inquiryResult ? 'checks,inquiryReview' : 'checks') : control ? Object.keys(row).join(',') === 'checks' : isChatActionReviewOutputV1(row, actions.some(action => action.turnCompletion != null) ? ['turnCompletionCheck'] : []))) fail('叙事审查输出字段无效')
+    catch {fail(new SfProjectCopyText("/source_5b9589d65891b44f297cbb3a",'审查响应格式无效；原始结果已保存，尚未提交表达或后果'))}
+    if (!row || Array.isArray(row) || !(options ? Object.keys(row).join(',') === 'options' : situation ? Object.keys(row).sort().join(',') === (candidate.kind === 'chat-situation-candidate' && candidate.draft.inquiryResult ? 'checks,inquiryReview' : 'checks') : control ? Object.keys(row).join(',') === 'checks' : isChatActionReviewOutputV1(row, actions.some(action => action.turnCompletion != null) ? ['turnCompletionCheck'] : []))) fail(new SfProjectCopyText("/source_301f66c139c58d30584ea11d",'叙事审查输出字段无效'))
     if (!situation && !control) {
       await assertRuntimeHarnessFreshV1(freshness)
       const normalizationState = (await readProductRuntimeState(input.productRuntimeSessionId)).interaction!
@@ -232,7 +233,7 @@ export async function reviewRuntimeChatCandidateV1<T extends ChatSituationCandid
     const actionReviews = 'optionReviews' in review ? review.optionReviews.map(r => r.review) : 'reviewedActionJson' in review ? [review] : []
     if (actionReviews.length) {
       const state = (await readProductRuntimeState(input.productRuntimeSessionId)).interaction
-      if (!state) fail('记忆修正核对缺少角色运行状态')
+      if (!state) fail(new SfProjectCopyText("/source_32533459bea9deb72ad4fce0",'记忆修正核对缺少角色运行状态'))
       assertChatMemoryReconciliationReviewsV1(state, candidate.participantKey, actionReviews, reviewBinding.promptVersion)
     }
     const passed = 'optionReviews' in review ? review.optionReviews.every(r => chatNarrativeActionReviewPassedV1(r.review))

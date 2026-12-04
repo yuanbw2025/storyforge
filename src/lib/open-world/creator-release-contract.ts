@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   ProductBuildArtifactRecordV1,
@@ -37,47 +38,47 @@ const STABLE_KEY = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/
 const RELEASE_QUALITY_POLICY_ID = 'storyforge.text-open-world-creator-release-quality.v1'
 const MAX_ARTIFACT_RECEIPTS = 65_536
 
-function fail(message: string): never {
-  throw ((sfErrorP0) => new SfProjectCopyError("/source_4accea3ed4c310fca3d670c6", `[text-open-world-creator-release-contract] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
+function fail(message: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_4accea3ed4c310fca3d670c6", `[text-open-world-creator-release-contract] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message))
 }
 
-function record(value: unknown, label: string): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(`${label} 必须是对象`)
+function record(value: unknown, label: string | SfProjectCopyFragment): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(((sfDetailP0)=>new SfProjectCopyText("/source_7cf1621755353d73468f17f0",`${sfDetailP0} 必须是对象`,{p0:sfDetailP0}))(sfCopyParameter(label)))
   return value as Record<string, unknown>
 }
 
-function exactKeys(value: Record<string, unknown>, keys: readonly string[], label: string): void {
+function exactKeys(value: Record<string, unknown>, keys: readonly string[], label: string | SfProjectCopyFragment): void {
   const actual = Object.keys(value).sort()
   const expected = [...keys].sort()
   if (actual.length !== expected.length || actual.some((key, index) => key !== expected[index])) {
-    fail(`${label} 字段不精确:${actual.join(',')}`)
+    fail(((sfDetailP02,sfDetailP1)=>new SfProjectCopyText("/source_2a52cd0a556e5a8ec27b22e8",`${sfDetailP02} 字段不精确:${sfDetailP1}`,{p0:sfDetailP02,p1:sfDetailP1}))(sfCopyParameter(label),sfCopyParameter(actual.join(','))))
   }
 }
 
-function stableKey(value: unknown, label: string): string {
-  if (typeof value !== 'string' || !STABLE_KEY.test(value)) fail(`${label} 不是稳定key`)
+function stableKey(value: unknown, label: string | SfProjectCopyFragment): string {
+  if (typeof value !== 'string' || !STABLE_KEY.test(value)) fail(((sfDetailP03)=>new SfProjectCopyText("/source_8a2a8f31a896228619c6b163",`${sfDetailP03} 不是稳定key`,{p0:sfDetailP03}))(sfCopyParameter(label)))
   return value
 }
 
-function hash(value: unknown, label: string): string {
-  if (typeof value !== 'string' || !isSha256Hash(value)) fail(`${label} 不是SHA-256`)
+function hash(value: unknown, label: string | SfProjectCopyFragment): string {
+  if (typeof value !== 'string' || !isSha256Hash(value)) fail(((sfDetailP04)=>new SfProjectCopyText("/source_8959fa700601c09ef45c0938",`${sfDetailP04} 不是SHA-256`,{p0:sfDetailP04}))(sfCopyParameter(label)))
   return value
 }
 
-function positiveInteger(value: unknown, label: string): number {
-  if (!Number.isSafeInteger(value) || Number(value) < 1) fail(`${label} 必须是正整数`)
+function positiveInteger(value: unknown, label: string | SfProjectCopyFragment): number {
+  if (!Number.isSafeInteger(value) || Number(value) < 1) fail(((sfDetailP05)=>new SfProjectCopyText("/source_297411e126a7e0d1e12ac064",`${sfDetailP05} 必须是正整数`,{p0:sfDetailP05}))(sfCopyParameter(label)))
   return Number(value)
 }
 
-function timestamp(value: unknown, label: string): number {
-  if (!Number.isSafeInteger(value) || Number(value) < 1) fail(`${label} 不是合法时间`)
+function timestamp(value: unknown, label: string | SfProjectCopyFragment): number {
+  if (!Number.isSafeInteger(value) || Number(value) < 1) fail(((sfDetailP06)=>new SfProjectCopyText("/source_0d978b750adbb27c6b725286",`${sfDetailP06} 不是合法时间`,{p0:sfDetailP06}))(sfCopyParameter(label)))
   return Number(value)
 }
 
-function normalizedText(value: unknown, label: string, maximum: number): string {
-  if (typeof value !== 'string') fail(`${label} 必须是文本`)
+function normalizedText(value: unknown, label: string | SfProjectCopyFragment, maximum: number): string {
+  if (typeof value !== 'string') fail(((sfDetailP07)=>new SfProjectCopyText("/source_fe9255bef01b796d0c62e1bb",`${sfDetailP07} 必须是文本`,{p0:sfDetailP07}))(sfCopyParameter(label)))
   const result = value.trim().normalize('NFC')
-  if (!result || result.length > maximum) fail(`${label} 为空或过长`)
+  if (!result || result.length > maximum) fail(((sfDetailP08)=>new SfProjectCopyText("/source_cf7a17e1a1147277c73b3e4b",`${sfDetailP08} 为空或过长`,{p0:sfDetailP08}))(sfCopyParameter(label)))
   return result
 }
 
@@ -98,7 +99,7 @@ function sortedArtifactReceipts(
 
 function parseArtifactReceipts(value: unknown): TextOpenWorldCreatorReleaseArtifactReceiptV1[] {
   if (!Array.isArray(value) || value.length < 1 || value.length > MAX_ARTIFACT_RECEIPTS) {
-    fail('artifactReceipts 数量无效')
+    fail(new SfProjectCopyText("/source_fd5d97158e226433c519bf03",'artifactReceipts 数量无效'))
   }
   const receipts = value.map((item, index) => {
     const row = record(item, `artifactReceipts[${index}]`)
@@ -114,7 +115,7 @@ function parseArtifactReceipts(value: unknown): TextOpenWorldCreatorReleaseArtif
   const sorted = sortedArtifactReceipts(receipts)
   if (!sameJson(receipts, sorted)
     || new Set(receipts.map(item => item.artifactKey)).size !== receipts.length) {
-    fail('artifactReceipts 必须按key/version唯一排序')
+    fail(new SfProjectCopyText("/source_83625ca3012a952d5629e4fc",'artifactReceipts 必须按key/version唯一排序'))
   }
   return receipts
 }
@@ -124,7 +125,7 @@ function receiptByKey(
   artifactKey: string,
 ): TextOpenWorldCreatorReleaseArtifactReceiptV1 {
   return receipts.find(item => item.artifactKey === artifactKey)
-    ?? fail(`发布Artifact集合缺少:${artifactKey}`)
+    ?? fail(((sfDetailP09)=>new SfProjectCopyText("/source_b521d9dd39c15deba5f6457c",`发布Artifact集合缺少:${sfDetailP09}`,{p0:sfDetailP09}))(sfCopyParameter(artifactKey)))
 }
 
 export async function validateTextOpenWorldSourceManifestForReleaseV1(
@@ -140,7 +141,7 @@ export async function validateTextOpenWorldSourceManifestForReleaseV1(
     || !Array.isArray(manifest.units) || manifest.units.length !== pin.units.length
     || manifest.readUnitCount + manifest.unreadUnitCount !== manifest.units.length
     || !isSha256Hash(manifest.readSetHash) || !isSha256Hash(manifest.manifestHash)) {
-    fail('SourceManifest身份、数量或来源绑定无效')
+    fail(new SfProjectCopyText("/source_5c379026993789722a76fe95",'SourceManifest身份、数量或来源绑定无效'))
   }
   const pinByUnit = new Map(pin.units.map(item => [item.unitKey, item]))
   const readRows: Array<{
@@ -158,14 +159,14 @@ export async function validateTextOpenWorldSourceManifestForReleaseV1(
       || unit.artifactKey !== source.artifactKey || unit.kind !== source.kind
       || unit.label !== source.label || unit.sourceResourceKey !== source.sourceResourceKey
       || unit.sourceContentHash !== source.sourceContentHash || unit.frozenDepth !== source.readDepth) {
-      fail(`SourceManifest单元与SourcePin不闭合:${unit.unitKey}`)
+      fail(((sfDetailP010)=>new SfProjectCopyText("/source_2e404b755253add204e1c47c",`SourceManifest单元与SourcePin不闭合:${sfDetailP010}`,{p0:sfDetailP010}))(sfCopyParameter(unit.unitKey)))
     }
     seen.add(unit.unitKey)
     if (unit.curationStatus === 'read') {
       if (unit.curationDepth !== 'full' || unit.deliveredContentHash !== source.sourceContentHash
         || !unit.deliveryEvidenceHash || !isSha256Hash(unit.deliveryEvidenceHash)
         || !unit.modelBatchKey || !STABLE_KEY.test(unit.modelBatchKey)) {
-        fail(`SourceManifest实读证据无效:${unit.unitKey}`)
+        fail(((sfDetailP011)=>new SfProjectCopyText("/source_1b80b076afefadf6576082ad",`SourceManifest实读证据无效:${sfDetailP011}`,{p0:sfDetailP011}))(sfCopyParameter(unit.unitKey)))
       }
       readRows.push({
         unitKey: unit.unitKey, sourceContentHash: unit.sourceContentHash,
@@ -175,17 +176,17 @@ export async function validateTextOpenWorldSourceManifestForReleaseV1(
     } else if (unit.curationStatus === 'unread') {
       if (unit.curationDepth !== null || unit.deliveredContentHash !== null
         || unit.deliveryEvidenceHash !== null || unit.modelBatchKey !== null) {
-        fail(`SourceManifest未读单元携带读取证据:${unit.unitKey}`)
+        fail(((sfDetailP012)=>new SfProjectCopyText("/source_1d31f990fdd0a07d93a2f480",`SourceManifest未读单元携带读取证据:${sfDetailP012}`,{p0:sfDetailP012}))(sfCopyParameter(unit.unitKey)))
       }
-    } else fail(`SourceManifest读取状态无效:${unit.unitKey}`)
+    } else fail(((sfDetailP013)=>new SfProjectCopyText("/source_5e768df6506873d23abaeb50",`SourceManifest读取状态无效:${sfDetailP013}`,{p0:sfDetailP013}))(sfCopyParameter(unit.unitKey)))
   }
   if (manifest.readUnitCount !== readRows.length
     || manifest.unreadUnitCount !== manifest.units.length - readRows.length
     || await hashProductProductionValueV2(readRows) !== manifest.readSetHash) {
-    fail('SourceManifest readSetHash不闭合')
+    fail(new SfProjectCopyText("/source_8064321876e7e7c8b313ccdb",'SourceManifest readSetHash不闭合'))
   }
   const { manifestHash, ...body } = manifest
-  if (await hashProductProductionValueV2(body) !== manifestHash) fail('SourceManifest自身Hash不匹配')
+  if (await hashProductProductionValueV2(body) !== manifestHash) fail(new SfProjectCopyText("/source_8917441c0a8646603e721ce5",'SourceManifest自身Hash不匹配'))
   return manifest
 }
 
@@ -210,7 +211,7 @@ export async function createTextOpenWorldCreatorReleaseAuthorizationV1(input: {
 }): Promise<TextOpenWorldCreatorReleaseAuthorizationV1> {
   const nonce = stableKey(input.authorizationNonce, 'authorizationNonce')
   if (Object.values(input.acknowledgement).some(value => value !== true)) {
-    fail('发布前四项作者确认必须全部完成')
+    fail(new SfProjectCopyText("/source_fa52f35841329cb6523165b2",'发布前四项作者确认必须全部完成'))
   }
   const authorizedAt = input.authorizedAt ?? Date.now()
   const body: Omit<TextOpenWorldCreatorReleaseAuthorizationV1, 'authorizationHash'> = {
@@ -246,7 +247,7 @@ export async function validateTextOpenWorldCreatorReleaseAuthorizationV1(
     'sourceAndRightsReviewed', 'buildAndQualityReviewed', 'immutableReleaseReviewed', 'publishNow',
   ], 'releaseAuthorization.acknowledgement')
   if (row.schema !== 'storyforge.text-open-world-creator-release-authorization' || row.version !== 1
-    || Object.values(acknowledgement).some(item => item !== true)) fail('发布授权身份或确认无效')
+    || Object.values(acknowledgement).some(item => item !== true)) fail(new SfProjectCopyText("/source_d165ebbaf56498a37a859007",'发布授权身份或确认无效'))
   const parsed: TextOpenWorldCreatorReleaseAuthorizationV1 = {
     schema: 'storyforge.text-open-world-creator-release-authorization', version: 1,
     productInstanceKey: stableKey(row.productInstanceKey, 'productInstanceKey'),
@@ -265,7 +266,7 @@ export async function validateTextOpenWorldCreatorReleaseAuthorizationV1(
     authorizationHash: hash(row.authorizationHash, 'authorizationHash'),
   }
   const { authorizationHash, ...body } = parsed
-  if (await hashProductProductionValueV2(body) !== authorizationHash) fail('发布授权Hash不匹配')
+  if (await hashProductProductionValueV2(body) !== authorizationHash) fail(new SfProjectCopyText("/source_839a85ce0a82021c06d448ae",'发布授权Hash不匹配'))
   return parsed
 }
 
@@ -275,11 +276,11 @@ async function validatePortableReleaseQuality(
   const row = record(value, 'releaseQuality')
   exactKeys(row, ['gateId', 'status', 'receiptHash', 'evidence', 'createdAt'], 'releaseQuality')
   if (row.gateId !== TEXT_OPEN_WORLD_CREATOR_RELEASE_QUALITY_GATE_ID_V1 || row.status !== 'passed') {
-    fail('Creator发布质量回执身份或状态无效')
+    fail(new SfProjectCopyText("/source_b1dcf8f4854c3cb32a5a1567",'Creator发布质量回执身份或状态无效'))
   }
   const evidence = parseTextOpenWorldCreatorReleaseQualityEvidenceV1(row.evidence)
   if (timestamp(row.createdAt, 'releaseQuality.createdAt') !== evidence.completedAt) {
-    fail('Creator发布质量回执与Build不闭合')
+    fail(new SfProjectCopyText("/source_9848f5c815acdbfd12e5fe57",'Creator发布质量回执与Build不闭合'))
   }
   const body = {
     schema: 'storyforge.product-quality-gate-receipt' as const, version: 1 as const,
@@ -304,7 +305,7 @@ async function validatePortableReleaseQuality(
     createdAt: evidence.completedAt,
   }
   const receiptHash = hash(row.receiptHash, 'releaseQuality.receiptHash')
-  if (await hashProductProductionValueV2(body) !== receiptHash) fail('Creator发布质量回执Hash不匹配')
+  if (await hashProductProductionValueV2(body) !== receiptHash) fail(new SfProjectCopyText("/source_0364461d03f9d2db9aa72b60",'Creator发布质量回执Hash不匹配'))
   return { gateId: TEXT_OPEN_WORLD_CREATOR_RELEASE_QUALITY_GATE_ID_V1, status: 'passed', receiptHash, evidence, createdAt: evidence.completedAt }
 }
 
@@ -354,7 +355,7 @@ export async function validateTextOpenWorldCreatorReleaseSourceContractsV1(
   if (row.schema !== 'storyforge.text-open-world-creator-release-source-contracts'
     || (row.version !== 1 && row.version !== 2) || row.productType !== 'text-open-world'
     || runtimePackage.productType !== 'text-open-world' || !runtimePackage.textOpenWorldVNext) {
-    fail('Creator Release来源合同身份无效')
+    fail(new SfProjectCopyText("/source_063c41bf1ed203e41ec6ab95",'Creator Release来源合同身份无效'))
   }
   const creatorBrief = await verifyTextOpenWorldCreatorBriefV1(row.creatorBrief as TextOpenWorldCreatorBriefV1)
   const sourcePlan = await parseTextOpenWorldCreatorProductionSourcePlanV1(row.sourcePlan, creatorBrief)
@@ -369,7 +370,7 @@ export async function validateTextOpenWorldCreatorReleaseSourceContractsV1(
   const artifactReceipts = parseArtifactReceipts(row.artifactReceipts)
   const artifactSetHash = hash(row.artifactSetHash, 'artifactSetHash')
   if (await hashProductProductionValueV2(artifactReceipts) !== artifactSetHash) {
-    fail('Artifact receipt集合Hash不匹配')
+    fail(new SfProjectCopyText("/source_605e2dbe2ebcc6a10f1af37c",'Artifact receipt集合Hash不匹配'))
   }
   const integrationReport = await validateTextOpenWorldIntegrationReportV1({
     runtimePackage,
@@ -399,7 +400,7 @@ export async function validateTextOpenWorldCreatorReleaseSourceContractsV1(
     || sourcePin.authorization.authorStartRevision !== creatorStart.authorStartRevision
     || sourcePin.authorization.rightsBasis !== creatorStart.rightsBasis
     || sourcePin.authorization.rightsNote !== creatorStart.rightsNote) {
-    fail('Creator Brief/Start/SourcePlan/SourcePin/SourceManifest owner或Hash链不闭合')
+    fail(new SfProjectCopyText("/source_5d551aef2eecf8485cc93a7e",'Creator Brief/Start/SourcePlan/SourcePin/SourceManifest owner或Hash链不闭合'))
   }
   const expectedP0NonceHash = await hashProductProductionValueV2({
     nonce: creatorStart.authorizationNonceHash,
@@ -411,7 +412,7 @@ export async function validateTextOpenWorldCreatorReleaseSourceContractsV1(
     authorStartRevision: creatorStart.authorStartRevision,
   })
   if (sourcePin.authorization.authorizationNonceHash !== expectedP0NonceHash) {
-    fail('SourcePin没有绑定Creator Start的一次性授权见证')
+    fail(new SfProjectCopyText("/source_17b4bd73980c4ebea29c62a9",'SourcePin没有绑定Creator Start的一次性授权见证'))
   }
   const innerSource = runtimePackage.textOpenWorldVNext.sourceManifest
   const expectedInnerKind = sourcePin.sourceKind === 'world-release' ? 'world-release' : 'novel-source-pin'
@@ -425,19 +426,19 @@ export async function validateTextOpenWorldCreatorReleaseSourceContractsV1(
     || innerSource.selectionHash !== sourcePin.sourceBoundaryHash
     || !sameJson(innerSource.resourceHashes, expectedResourceHashes)
     || integrationReport.sourcePinHash !== sourcePin.pinHash) {
-    fail('RuntimePackage没有消费精确双来源与SourcePin单元集合')
+    fail(new SfProjectCopyText("/source_f7704d445895f9f84305a857",'RuntimePackage没有消费精确双来源与SourcePin单元集合'))
   }
   if (integrationReport.version === 2) {
     const snapshot = integrationReport.responsibilitySnapshot!
     for (const track of snapshot.tracks) for (const input of track.inputs) {
       const receipt = receiptByKey(artifactReceipts, input.artifactKey)
       if (receipt.version !== input.version || receipt.contentHash !== input.contentHash) {
-        fail('三线快照与冻结 Artifact receipt 不一致')
+        fail(new SfProjectCopyText("/source_02d85d56daa0d70b2b191c4c",'三线快照与冻结 Artifact receipt 不一致'))
       }
     }
     if (releaseQuality.evidence.version !== 2
       || (integrationReport.generatedBindings.generatedMediaArtifactKeys.some(key => key.includes('.visual.'))
-        && !releaseQuality.evidence.visualReviewReceiptHash)) fail('新版装配缺少可移植的校准或逐图人工确认')
+        && !releaseQuality.evidence.visualReviewReceiptHash)) fail(new SfProjectCopyText("/source_bb52d8ff26b56a48f39db5c0",'新版装配缺少可移植的校准或逐图人工确认'))
   }
   const artifactMatches = (artifactKey: string, contentHash: string) => (
     receiptByKey(artifactReceipts, artifactKey).contentHash === contentHash
@@ -455,7 +456,7 @@ export async function validateTextOpenWorldCreatorReleaseSourceContractsV1(
     || !artifactMatches('text-open-world.runtime-package', releaseQuality.evidence.build.packageHash)
     || !artifactMatches('text-open-world.quality-report', releaseQuality.evidence.build.qualityReportHash)
     || sourcePin.units.some(unit => !artifactMatches(unit.artifactKey, unit.artifactContentHash))) {
-    fail('正式消费槽、来源单元或终态Artifact receipt集合不闭合')
+    fail(new SfProjectCopyText("/source_5c39624d31a5a2c0f619b29a",'正式消费槽、来源单元或终态Artifact receipt集合不闭合'))
   }
   if (releaseQuality.evidence.build.productionKey !== sourcePlan.productInstanceKey
     || releaseQuality.evidence.build.packageHash !== integrationReport.runtimePackageHash
@@ -464,7 +465,7 @@ export async function validateTextOpenWorldCreatorReleaseSourceContractsV1(
     || releaseAuthorization.buildManifestHash !== releaseQuality.evidence.build.manifestHash
     || releaseAuthorization.runtimePackageHash !== releaseQuality.evidence.build.packageHash
     || releaseAuthorization.releaseQualityReceiptHash !== releaseQuality.receiptHash) {
-    fail('发布授权、G5-09质量回执和Build装配证据不闭合')
+    fail(new SfProjectCopyText("/source_5889318edbf01de3cffb1667",'发布授权、G5-09质量回执和Build装配证据不闭合'))
   }
   const contractHash = hash(row.contractHash, 'contractHash')
   const parsed: TextOpenWorldCreatorReleaseSourceContractsV1 = {
@@ -474,7 +475,7 @@ export async function validateTextOpenWorldCreatorReleaseSourceContractsV1(
     governanceSnapshotHash, releaseQuality, releaseAuthorization, contractHash,
   }
   const { contractHash: _contractHash, ...body } = parsed
-  if (await hashProductProductionValueV2(body) !== contractHash) fail('Creator Release来源合同Hash不匹配')
+  if (await hashProductProductionValueV2(body) !== contractHash) fail(new SfProjectCopyText("/source_dd00dccecc9e0676107720ab",'Creator Release来源合同Hash不匹配'))
   return parsed
 }
 
@@ -527,7 +528,7 @@ export async function validateTextOpenWorldCreatorReleaseLineageV1(
   ], 'creatorLineage')
   if (row.schema !== 'storyforge.text-open-world-creator-release-lineage' || row.version !== 1
     || row.productType !== 'text-open-world' || !['world-release', 'novel'].includes(String(row.sourceKind))) {
-    fail('Creator lineage身份无效')
+    fail(new SfProjectCopyText("/source_bb418d60c759d582d7e23e3e",'Creator lineage身份无效'))
   }
   const lineage = structuredClone(value)
   stableKey(lineage.productInstanceKey, 'lineage.productInstanceKey')
@@ -538,18 +539,18 @@ export async function validateTextOpenWorldCreatorReleaseLineageV1(
     lineage.sourceManifestHash, lineage.creatorBriefHash, lineage.creatorStartHash,
     lineage.build.buildHash, lineage.governanceSnapshotHash, lineage.releaseAuthorizationHash,
     lineage.lineageHash, ...lineage.quality.receiptHashes, ...lineage.compatibility.evidenceHashes,
-  ]) hash(item, 'lineage hash')
+  ]) hash(item, new SfProjectCopyText("/source_65c65bd2b778174e845623cd",'lineage hash'))
   if (!lineage.quality.passed || !lineage.quality.receiptHashes.length
     || !Number.isSafeInteger(lineage.compatibility.protocolVersion)
     || lineage.compatibility.protocolVersion < 1
     || (lineage.releaseVersion === 1) !== (lineage.parentRelease == null)
     || lineage.parentRelease == null && lineage.compatibility.status !== 'initial'
     || lineage.parentRelease != null && lineage.compatibility.status === 'initial') {
-    fail('Creator lineage父版本、质量或兼容结论无效')
+    fail(new SfProjectCopyText("/source_c67f9d1a0473d9d8263d356b",'Creator lineage父版本、质量或兼容结论无效'))
   }
   if (lineage.parentRelease) hash(lineage.parentRelease.releaseHash, 'parentRelease.releaseHash')
   const { lineageHash, ...body } = lineage
-  if (await hashProductProductionValueV2(body) !== lineageHash) fail('Creator lineageHash不匹配')
+  if (await hashProductProductionValueV2(body) !== lineageHash) fail(new SfProjectCopyText("/source_4336c7ecc27d7e9a164e4674",'Creator lineageHash不匹配'))
   return lineage
 }
 
@@ -557,14 +558,14 @@ export async function verifyTextOpenWorldCreatorReleaseManifestBindingsV1(
   manifest: ProductReleaseManifestV1,
 ): Promise<TextOpenWorldCreatorReleaseSourceContractsV1> {
   if (!isTextOpenWorldCreatorReleaseSourceContractsV1(manifest.sourceContracts)) {
-    fail('Release不是Creator双来源合同')
+    fail(new SfProjectCopyText("/source_16a830dc7c6f707e0efe080c",'Release不是Creator双来源合同'))
   }
   const source = await validateTextOpenWorldCreatorReleaseSourceContractsV1(
     manifest.sourceContracts,
     manifest.runtimePackage,
   )
   if (manifest.lineage.schema !== 'storyforge.text-open-world-creator-release-lineage') {
-    fail('Creator Release缺少Creator lineage')
+    fail(new SfProjectCopyText("/source_1a346d3fd1b2aaa5042b435b",'Creator Release缺少Creator lineage'))
   }
   const lineage = await validateTextOpenWorldCreatorReleaseLineageV1(manifest.lineage)
   if (manifest.productType !== 'text-open-world'
@@ -588,7 +589,7 @@ export async function verifyTextOpenWorldCreatorReleaseManifestBindingsV1(
     || lineage.governanceSnapshotHash !== source.governanceSnapshotHash
     || lineage.releaseAuthorizationHash !== source.releaseAuthorization.authorizationHash
     || !lineage.quality.receiptHashes.includes(source.releaseQuality.receiptHash)) {
-    fail('Creator Release根、来源、Build、质量和lineage不闭合')
+    fail(new SfProjectCopyText("/source_29ff05f1edb031ea59aeb367",'Creator Release根、来源、Build、质量和lineage不闭合'))
   }
   return source
 }

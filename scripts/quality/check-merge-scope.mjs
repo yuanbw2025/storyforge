@@ -90,6 +90,11 @@ export function plan(paths, exists = existsSync) {
     nodeTests.add('scripts/i18n/catalog-source-contract.test.mjs')
     nodeTests.add('scripts/i18n/check-resources.test.mjs')
   }
+  if (paths.some(path => ['src/i18n/project-copy-value.ts', 'scripts/i18n/bind-project-error-details.mjs',
+    'scripts/i18n/bind-project-error-details.test.mjs'].includes(path))) {
+    nodeTests.add('scripts/i18n/project-copy-error.test.mjs')
+    nodeTests.add('scripts/i18n/bind-project-error-details.test.mjs')
+  }
   for (const path of nodeSources) {
     const sibling = path.replace(/(\.[cm]?js)$/, '.test$1')
     if (exists(sibling)) nodeTests.add(sibling)

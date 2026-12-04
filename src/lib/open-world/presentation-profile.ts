@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { captureTextOpenWorldTaskExecutionInputV1, assertTextOpenWorldBuildNewWorkV1 } from './source-admission'
 import type { ChatResult } from '../ai/client'
@@ -77,54 +78,54 @@ const CONSUMER_DEFINITIONS = [
   ['system.settings-help', 'system', '显示设置、逐步提示和降级说明'],
 ] as const
 
-function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_f500d2751fdbe6d68a467a82", `[text-open-world-presentation-profile] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
-function record(value: unknown, label: string): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(`${label}必须是对象`)
+function fail(message: string | SfProjectCopyFragment): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_f500d2751fdbe6d68a467a82", `[text-open-world-presentation-profile] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message)) }
+function record(value: unknown, label: string | SfProjectCopyFragment): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(((sfDetailP0)=>new SfProjectCopyText("/source_b640652947398f01155599e8",`${sfDetailP0}必须是对象`,{p0:sfDetailP0}))(sfCopyParameter(label)))
   return value as Record<string, unknown>
 }
-function exactKeys(value: Record<string, unknown>, keys: readonly string[], label: string): void {
+function exactKeys(value: Record<string, unknown>, keys: readonly string[], label: string | SfProjectCopyFragment): void {
   const actual = Object.keys(value).sort(); const expected = [...keys].sort()
-  if (actual.length !== expected.length || expected.some((key, index) => actual[index] !== key)) fail(`${label}字段不精确:${actual.join(',')}`)
+  if (actual.length !== expected.length || expected.some((key, index) => actual[index] !== key)) fail(((sfDetailP02,sfDetailP1)=>new SfProjectCopyText("/source_6fd80426339873303a06df72",`${sfDetailP02}字段不精确:${sfDetailP1}`,{p0:sfDetailP02,p1:sfDetailP1}))(sfCopyParameter(label),sfCopyParameter(actual.join(','))))
 }
-function text(value: unknown, label: string, maximum = 1_000): string {
-  if (typeof value !== 'string') fail(`${label}必须是字符串`)
+function text(value: unknown, label: string | SfProjectCopyFragment, maximum = 1_000): string {
+  if (typeof value !== 'string') fail(((sfDetailP03)=>new SfProjectCopyText("/source_b4ca52f044d53279bba2a7f2",`${sfDetailP03}必须是字符串`,{p0:sfDetailP03}))(sfCopyParameter(label)))
   const normalized = value.trim().normalize('NFC')
-  if (!normalized || normalized.length > maximum) fail(`${label}为空或过长`)
+  if (!normalized || normalized.length > maximum) fail(((sfDetailP04)=>new SfProjectCopyText("/source_403a0f05f6331beee3ce5a19",`${sfDetailP04}为空或过长`,{p0:sfDetailP04}))(sfCopyParameter(label)))
   return normalized
 }
-function integer(value: unknown, label: string, minimum: number, maximum: number): number {
-  if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < minimum || value > maximum) fail(`${label}整数无效`)
+function integer(value: unknown, label: string | SfProjectCopyFragment, minimum: number, maximum: number): number {
+  if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < minimum || value > maximum) fail(((sfDetailP05)=>new SfProjectCopyText("/source_89ab202cea8ea15628272e0b",`${sfDetailP05}整数无效`,{p0:sfDetailP05}))(sfCopyParameter(label)))
   return value
 }
-async function assertOwnHash(value: Record<string, unknown>, hashKey: string, label: string): Promise<void> {
+async function assertOwnHash(value: Record<string, unknown>, hashKey: string, label: string | SfProjectCopyFragment): Promise<void> {
   const actual = value[hashKey]
-  if (!isSha256Hash(actual)) fail(`${label}.${hashKey}无效`)
+  if (!isSha256Hash(actual)) fail(((sfDetailP06,sfDetailP12)=>new SfProjectCopyText("/source_9f36e7d6513fd3816d92804e",`${sfDetailP06}.${sfDetailP12}无效`,{p0:sfDetailP06,p1:sfDetailP12}))(sfCopyParameter(label),sfCopyParameter(hashKey)))
   const body = { ...value }; delete body[hashKey]
-  if (await hashProductProductionValueV2(body) !== actual) fail(`${label}内容Hash不匹配`)
+  if (await hashProductProductionValueV2(body) !== actual) fail(((sfDetailP07)=>new SfProjectCopyText("/source_6cbe8749aa848d84a16b0941",`${sfDetailP07}内容Hash不匹配`,{p0:sfDetailP07}))(sfCopyParameter(label)))
 }
 
 function parseAccepted<T>(rows: ProductBuildArtifactRecordV1[], key: typeof INPUT_KEYS[number], schema: string, hashKey: string): T {
-  const row = rows.find(item => item.artifactKey === key) ?? fail(`缺少${key}`)
+  const row = rows.find(item => item.artifactKey === key) ?? fail(((sfDetailP08)=>new SfProjectCopyText("/source_b5d3459f9057091891a70cff",`缺少${sfDetailP08}`,{p0:sfDetailP08}))(sfCopyParameter(key)))
   const payload = record(JSON.parse(row.payloadJson), key)
-  if (payload.schema !== schema || payload.version !== 1) fail(`${key}身份无效`)
-  if (!isSha256Hash(payload[hashKey])) fail(`${key}.${hashKey}无效`)
+  if (payload.schema !== schema || payload.version !== 1) fail(((sfDetailP09)=>new SfProjectCopyText("/source_9adedbaec1d565a1706acb3d",`${sfDetailP09}身份无效`,{p0:sfDetailP09}))(sfCopyParameter(key)))
+  if (!isSha256Hash(payload[hashKey])) fail(((sfDetailP010,sfDetailP13)=>new SfProjectCopyText("/source_9f36e7d6513fd3816d92804e",`${sfDetailP010}.${sfDetailP13}无效`,{p0:sfDetailP010,p1:sfDetailP13}))(sfCopyParameter(key),sfCopyParameter(hashKey)))
   return payload as T
 }
 
 async function readInput(scope: WorkspaceScope, buildId: number): Promise<TextOpenWorldPresentationProfileInputContextV1> {
   const rows = await readAcceptedBuildArtifacts({ scope, buildId })
-  if (rows.filter(row => INPUT_KEYS.includes(row.artifactKey as typeof INPUT_KEYS[number])).length !== INPUT_KEYS.length) fail('P2表现输入Artifact不完整')
+  if (rows.filter(row => INPUT_KEYS.includes(row.artifactKey as typeof INPUT_KEYS[number])).length !== INPUT_KEYS.length) fail(new SfProjectCopyText("/source_9e26cc9a44ac5be49abdb2c7",'P2表现输入Artifact不完整'))
   for (const key of INPUT_KEYS) {
     const row = rows.find(item => item.artifactKey === key)!
     const payload = record(JSON.parse(row.payloadJson), key)
-    if (row.contentHash !== await hashProductProductionValueV2(payload)) fail(`${key}记录Hash不匹配`)
+    if (row.contentHash !== await hashProductProductionValueV2(payload)) fail(((sfDetailP011)=>new SfProjectCopyText("/source_17574b9dc173a8a7868d770c",`${sfDetailP011}记录Hash不匹配`,{p0:sfDetailP011}))(sfCopyParameter(key)))
   }
   const gameBrief = parseAccepted<TextOpenWorldGameBriefV1>(rows, 'text-open-world.game-brief', 'storyforge.text-open-world-game-brief', 'gameBriefHash')
   const experienceContract = parseAccepted<TextOpenWorldExperienceContractV1>(rows, 'text-open-world.experience-contract', 'storyforge.text-open-world-experience-contract', 'experienceContractHash')
   await assertOwnHash(gameBrief as unknown as Record<string, unknown>, 'gameBriefHash', 'GameBrief')
   await assertOwnHash(experienceContract as unknown as Record<string, unknown>, 'experienceContractHash', 'ExperienceContract')
   if (experienceContract.productInstanceKey !== gameBrief.productInstanceKey
-    || experienceContract.gameBriefHash !== gameBrief.gameBriefHash) fail('P2表现输入作用域或Hash链不一致')
+    || experienceContract.gameBriefHash !== gameBrief.gameBriefHash) fail(new SfProjectCopyText("/source_9b980abc2903acaa7c99ba02",'P2表现输入作用域或Hash链不一致'))
   const base = {
     schema: 'storyforge.text-open-world-presentation-profile-input' as const,
     version: 1 as const,
@@ -136,40 +137,40 @@ async function readInput(scope: WorkspaceScope, buildId: number): Promise<TextOp
 }
 
 export async function readTextOpenWorldPresentationProfileInputContextV1(input: AssembleContextInput): Promise<string> {
-  if (!input.scope || !input.productBuildId) fail('缺少scope或productBuildId')
+  if (!input.scope || !input.productBuildId) fail(new SfProjectCopyText("/source_60707e883fa7512eff4cc540",'缺少scope或productBuildId'))
   const build = await db.productBuilds.get(input.productBuildId)
-  if (!build || !await assertRecordInScope(input.scope, 'productBuilds', build, { owner: 'work' })) fail('Build不存在或跨Work')
+  if (!build || !await assertRecordInScope(input.scope, 'productBuilds', build, { owner: 'work' })) fail(new SfProjectCopyText("/source_d98a0be7985fd5f25a75dcd3",'Build不存在或跨Work'))
   return canonicalProductProductionJsonV2(await readInput(input.scope, build.id!))
 }
 
 async function parseContext(value: string): Promise<TextOpenWorldPresentationProfileInputContextV1> {
   const row = record(parseProductionModelJsonObjectV1(value, 'text-open-world-presentation-profile-input'), 'context')
   exactKeys(row, ['schema', 'version', 'productInstanceKey', 'gameBrief', 'experienceContract', 'contextSelectionHash'], 'context')
-  if (row.schema !== 'storyforge.text-open-world-presentation-profile-input' || row.version !== 1 || !isSha256Hash(row.contextSelectionHash)) fail('Context身份无效')
+  if (row.schema !== 'storyforge.text-open-world-presentation-profile-input' || row.version !== 1 || !isSha256Hash(row.contextSelectionHash)) fail(new SfProjectCopyText("/source_7ae0abd42dc46a8c697bbe5d",'Context身份无效'))
   const body = { ...row }; delete body.contextSelectionHash
-  if (await hashProductProductionValueV2(body) !== row.contextSelectionHash) fail('Context选择Hash不匹配')
+  if (await hashProductProductionValueV2(body) !== row.contextSelectionHash) fail(new SfProjectCopyText("/source_efc339741d1d8f6fbff06ee7",'Context选择Hash不匹配'))
   const context = row as unknown as TextOpenWorldPresentationProfileInputContextV1
   await assertOwnHash(context.gameBrief as unknown as Record<string, unknown>, 'gameBriefHash', 'GameBrief')
   await assertOwnHash(context.experienceContract as unknown as Record<string, unknown>, 'experienceContractHash', 'ExperienceContract')
   if (context.productInstanceKey !== context.gameBrief.productInstanceKey
     || context.experienceContract.productInstanceKey !== context.productInstanceKey
-    || context.experienceContract.gameBriefHash !== context.gameBrief.gameBriefHash) fail('Context跨产品或Hash链无效')
+    || context.experienceContract.gameBriefHash !== context.gameBrief.gameBriefHash) fail(new SfProjectCopyText("/source_abe563deeb54ae9f162e79f7",'Context跨产品或Hash链无效'))
   return context
 }
 
 function parseDraft(value: unknown): PresentationDraftV1 {
   const row = record(value, 'draft')
   exactKeys(row, ['schema', 'version', 'title', 'designIntent', 'colorMood', 'typographyTone', 'contentLanguage', 'fallbackTexts'], 'draft')
-  if (row.schema !== 'storyforge.text-open-world-presentation-profile-draft' || row.version !== 1 || !Array.isArray(row.fallbackTexts)) fail('draft身份无效')
+  if (row.schema !== 'storyforge.text-open-world-presentation-profile-draft' || row.version !== 1 || !Array.isArray(row.fallbackTexts)) fail(new SfProjectCopyText("/source_9ac762919437ffbbd8ad0e9f",'draft身份无效'))
   const fallbackTexts = row.fallbackTexts.map((item, index) => {
     const entry = record(item, `fallbackTexts[${index}]`)
     exactKeys(entry, ['slotNumber', 'text'], `fallbackTexts[${index}]`)
     return { slotNumber: integer(entry.slotNumber, `fallbackTexts[${index}].slotNumber`, 1, CONSUMER_DEFINITIONS.length), text: text(entry.text, `fallbackTexts[${index}].text`, 240) }
   })
   if (fallbackTexts.length !== CONSUMER_DEFINITIONS.length
-    || new Set(fallbackTexts.map(item => item.slotNumber)).size !== fallbackTexts.length) fail('必须逐项提供全部消费槽文字降级')
+    || new Set(fallbackTexts.map(item => item.slotNumber)).size !== fallbackTexts.length) fail(new SfProjectCopyText("/source_d42c69ad8880e6496d26a779",'必须逐项提供全部消费槽文字降级'))
   const language = text(row.contentLanguage, 'contentLanguage', 32)
-  if (!/^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/.test(language)) fail('contentLanguage必须是BCP47形式')
+  if (!/^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/.test(language)) fail(new SfProjectCopyText("/source_d91669693f5b0889e7257063",'contentLanguage必须是BCP47形式'))
   return {
     title: text(row.title, 'title', 120), designIntent: text(row.designIntent, 'designIntent'),
     colorMood: text(row.colorMood, 'colorMood', 240), typographyTone: text(row.typographyTone, 'typographyTone', 240),
@@ -240,12 +241,12 @@ export async function validateTextOpenWorldPresentationProfileV1(input: {
   context: TextOpenWorldPresentationProfileInputContextV1 | string
 }): Promise<TextOpenWorldPresentationProfileV1> {
   const artifact = input.artifact
-  if (artifact.schema !== 'storyforge.text-open-world-presentation-profile' || artifact.version !== 1 || !isSha256Hash(artifact.presentationProfileHash)) fail('PresentationProfile身份无效')
+  if (artifact.schema !== 'storyforge.text-open-world-presentation-profile' || artifact.version !== 1 || !isSha256Hash(artifact.presentationProfileHash)) fail(new SfProjectCopyText("/source_81d8ecb0dab0b5630e019443",'PresentationProfile身份无效'))
   await assertOwnHash(artifact as unknown as Record<string, unknown>, 'presentationProfileHash', 'PresentationProfile')
   const context = await parseContext(typeof input.context === 'string' ? input.context : canonicalProductProductionJsonV2(input.context))
   const draft = parseDraft(draftFromArtifact(artifact))
   const expected = await createArtifact({ context, draft, createdAt: artifact.createdAt })
-  if (canonicalProductProductionJsonV2(expected) !== canonicalProductProductionJsonV2(artifact)) fail('PresentationProfile内容或固定边界被篡改')
+  if (canonicalProductProductionJsonV2(expected) !== canonicalProductProductionJsonV2(artifact)) fail(new SfProjectCopyText("/source_b329dd3432ebe1073bac2340",'PresentationProfile内容或固定边界被篡改'))
   return artifact
 }
 
@@ -318,11 +319,11 @@ export function createTextOpenWorldPresentationProfileExecutorV1(options: {
     await assertTextOpenWorldBuildNewWorkV1({ scope: execution.scope, productionId: execution.productionId,
       buildId: execution.buildId, operation: '执行新的文字开放世界制作任务' })
     if (execution.signal.aborted) throw new DOMException('Aborted', 'AbortError')
-    if (execution.task.taskKey !== 'p2.presentation-profile' || execution.task.skillId !== SKILL_ID || execution.task.executionMode !== 'model') fail('执行器收到错误任务')
-    if (canonicalProductProductionJsonV2(execution.task.outputArtifactKeys) !== canonicalProductProductionJsonV2(['text-open-world.presentation-profile'])) fail('P2表现输出不精确')
-    if (execution.task.capabilityRequirementKeys.length !== 1) fail('P2表现需要唯一文本capability binding')
+    if (execution.task.taskKey !== 'p2.presentation-profile' || execution.task.skillId !== SKILL_ID || execution.task.executionMode !== 'model') fail(new SfProjectCopyText("/source_afe0d2c72bc5929cb5356241",'执行器收到错误任务'))
+    if (canonicalProductProductionJsonV2(execution.task.outputArtifactKeys) !== canonicalProductProductionJsonV2(['text-open-world.presentation-profile'])) fail(new SfProjectCopyText("/source_77dc8f4e30b44481d84bf011",'P2表现输出不精确'))
+    if (execution.task.capabilityRequirementKeys.length !== 1) fail(new SfProjectCopyText("/source_6c3fd2243b7091307620b65f",'P2表现需要唯一文本capability binding'))
     const requirementKey = execution.task.capabilityRequirementKeys[0]!
-    const binding = execution.capabilityBindings.find(item => item.requirementKey === requirementKey) ?? fail('P2表现缺少文本capability binding')
+    const binding = execution.capabilityBindings.find(item => item.requirementKey === requirementKey) ?? fail(new SfProjectCopyText("/source_b3660e41648f52c7142ac9bd",'P2表现缺少文本capability binding'))
     const context = await parseContext(execution.contextText); const prompt = prompts(context); const started = performance.now()
     const model = await runModel({
       projectId: execution.scope.projectId, requirementKey, expectedCapabilityHash: binding.bindingHash,
@@ -330,7 +331,7 @@ export function createTextOpenWorldPresentationProfileExecutorV1(options: {
       system: `${prompt.system}\n${prompt.user}`, contextText: execution.contextText,
       maximumOutputTokens: Math.max(1, Math.min(8_000, execution.task.budgetReservation.outputTokens)), signal: execution.signal,
     })
-    if (model.bindingReceipt.capabilityHash !== binding.bindingHash) fail('执行时文本capability与Plan binding不一致')
+    if (model.bindingReceipt.capabilityHash !== binding.bindingHash) fail(new SfProjectCopyText("/source_246980318a20a218c0b88ab1",'执行时文本capability与Plan binding不一致'))
     const draft = parseDraft(parseProductionModelJsonObjectV1(model.output, 'text-open-world-presentation-profile'))
     const artifact = await createArtifact({ context, draft, createdAt: integer(now(), 'createdAt', 0, Number.MAX_SAFE_INTEGER) })
     await validateTextOpenWorldPresentationProfileV1({ artifact, context })

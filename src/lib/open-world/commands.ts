@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import { assertTextOpenWorldRuntimeNewWorkV1 } from './source-admission'
@@ -27,12 +28,12 @@ import {
   verifyTextOpenWorldVNextSessionBindingV1,
 } from './session-binding'
 
-function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_9898451d03119dc3f72cfac1", `[text-open-world-command] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
+function fail(message: string | SfProjectCopyFragment): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_9898451d03119dc3f72cfac1", `[text-open-world-command] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message)) }
 
 function parseEvent(event: ProductRuntimeEvent): TextOpenWorldCommandEventPayloadV1 {
-  if (event.type !== 'text-open-world.command.committed') fail('commandId已被非vNext命令占用')
+  if (event.type !== 'text-open-world.command.committed') fail(new SfProjectCopyText("/source_5e4f1103359fa3484e67f6bc",'commandId已被非vNext命令占用'))
   let raw: unknown
-  try { raw = JSON.parse(event.payloadJson) } catch { fail('正式命令事件不是合法JSON') }
+  try { raw = JSON.parse(event.payloadJson) } catch { fail(new SfProjectCopyText("/source_f6f3c29654c6a616a9da7c1e",'正式命令事件不是合法JSON')) }
   const payload = parseTextOpenWorldCommandEventPayloadV1(raw)
   if (event.commandId !== payload.envelope.commandId
     || event.sessionId !== payload.envelope.sessionId
@@ -40,7 +41,7 @@ function parseEvent(event: ProductRuntimeEvent): TextOpenWorldCommandEventPayloa
     || event.baseSequence !== payload.envelope.baseSequence
     || event.baseStateHash !== payload.envelope.baseStateHash
     || event.sequence !== payload.resultingSequence) {
-    fail('正式命令事件包络与索引字段不一致')
+    fail(new SfProjectCopyText("/source_9e6d2ce575a9644a34ec3f29",'正式命令事件包络与索引字段不一致'))
   }
   return payload
 }
@@ -48,8 +49,8 @@ function parseEvent(event: ProductRuntimeEvent): TextOpenWorldCommandEventPayloa
 async function receiptFromEvent(event: ProductRuntimeEvent, replayed: boolean): Promise<TextOpenWorldCommandReceiptV1> {
   const payload = parseEvent(event)
   const projected = await readProductRuntimeState(event.sessionId, payload.resultingSequence)
-  if (await hashProductRuntimeStateV1(projected) !== payload.resultingStateHash) fail('正式命令事件结果Hash与重放状态不一致')
-  if (event.id == null) fail('正式命令事件缺少持久化ID')
+  if (await hashProductRuntimeStateV1(projected) !== payload.resultingStateHash) fail(new SfProjectCopyText("/source_b73dbcdb15fd880fc036c5a6",'正式命令事件结果Hash与重放状态不一致'))
+  if (event.id == null) fail(new SfProjectCopyText("/source_c4f34a3259346ae7c0c958a9",'正式命令事件缺少持久化ID'))
   return {
     schema: 'storyforge.text-open-world.command-receipt',
     version: 1,
@@ -78,7 +79,7 @@ export async function getTextOpenWorldCommandStatusV1(input: {
 }): Promise<TextOpenWorldCommandLookupV1> {
   const probe = parseTextOpenWorldCommandLookupKeyV1(input)
   const session = await db.productRuntimeSessions.get(probe.sessionId)
-  if (!session || session.kind !== 'text-open-world') fail('文字开放世界Session不存在')
+  if (!session || session.kind !== 'text-open-world') fail(new SfProjectCopyText("/source_2d1a429161f7cd905434072c",'文字开放世界Session不存在'))
   await verifyTextOpenWorldVNextSessionBindingV1(session)
   const event = await findCommandEvent(probe.sessionId, probe.commandId)
   if (!event) return { status: 'not-found', sessionId: probe.sessionId, commandId: probe.commandId }
@@ -95,7 +96,7 @@ export async function commitTextOpenWorldCommandV1(value: unknown): Promise<Text
   const envelope = parseTextOpenWorldCommandEnvelopeV1(value)
   const requestFingerprint = await fingerprintTextOpenWorldCommandV1(envelope)
   const previewSession = await db.productRuntimeSessions.get(envelope.sessionId)
-  if (!previewSession || previewSession.kind !== 'text-open-world') fail('文字开放世界Session不存在')
+  if (!previewSession || previewSession.kind !== 'text-open-world') fail(new SfProjectCopyText("/source_2d1a429161f7cd905434072c",'文字开放世界Session不存在'))
   const binding = await verifyTextOpenWorldVNextSessionBindingV1(previewSession)
   return db.transaction('rw', [
     db.productRuntimeSessions,
@@ -107,7 +108,7 @@ export async function commitTextOpenWorldCommandV1(value: unknown): Promise<Text
   ],
     async () => {
     const session = await db.productRuntimeSessions.get(envelope.sessionId)
-    if (!session || session.kind !== 'text-open-world') fail('文字开放世界Session不存在')
+    if (!session || session.kind !== 'text-open-world') fail(new SfProjectCopyText("/source_2d1a429161f7cd905434072c",'文字开放世界Session不存在'))
     await assertFormalRuntimeSourceUnchangedV1({
       previewSession,
       session,
@@ -116,21 +117,21 @@ export async function commitTextOpenWorldCommandV1(value: unknown): Promise<Text
     const existing = await findCommandEvent(envelope.sessionId, envelope.commandId)
     if (existing) {
       const payload = parseEvent(existing)
-      if (payload.requestFingerprint !== requestFingerprint) fail('相同commandId的命令内容不同')
+      if (payload.requestFingerprint !== requestFingerprint) fail(new SfProjectCopyText("/source_b1c0eeabbbfd401c89adf881",'相同commandId的命令内容不同'))
       return receiptFromEvent(existing, true)
     }
     assertTextOpenWorldRuntimeNewWorkV1(binding.formal.runtimePackage, '新增运行命令')
-    if (session.status !== 'active') fail('只有active Session可以提交命令')
+    if (session.status !== 'active') fail(new SfProjectCopyText("/source_01377aad14ccc3bcc51ae83b",'只有active Session可以提交命令'))
 
     const current = await readProductRuntimeState(envelope.sessionId)
     assertTextOpenWorldVNextProjectionBindingV1(current.textOpenWorld, binding)
     const currentVersion = await readProductRuntimeStateVersion(envelope.sessionId)
     if (current.lastSequence !== envelope.baseSequence || currentVersion.stateHash !== envelope.baseStateHash) {
-      fail('Session状态已变化，请查询命令状态并刷新后重试')
+      fail(new SfProjectCopyText("/source_611d9797d086baf308fb929e",'Session状态已变化，请查询命令状态并刷新后重试'))
     }
     const events = await db.productRuntimeEvents.where('sessionId').equals(envelope.sessionId).sortBy('sequence')
     const protocol = await replayTextOpenWorldEventProtocolV1(events, session.seed)
-    if (protocol.pendingCommandId) fail(`上一命令尚未生成结果批次:${protocol.pendingCommandId}`)
+    if (protocol.pendingCommandId) fail(((sfDetailP0)=>new SfProjectCopyText("/source_2c73de93dcf3fcea107ed880",`上一命令尚未生成结果批次:${sfDetailP0}`,{p0:sfDetailP0}))(sfCopyParameter(protocol.pendingCommandId)))
     const resultingSequence = current.lastSequence + 1
     const payload: TextOpenWorldCommandEventPayloadV1 = {
       schema: 'storyforge.text-open-world.command-event', version: 1,
@@ -156,7 +157,7 @@ export async function commitTextOpenWorldCommandV1(value: unknown): Promise<Text
     payload.resultingStateHash = resultingStateHash
     event.payloadJson = JSON.stringify(payload)
     const replayed = applyProductRuntimeEvent(current, event)
-    if (await hashProductRuntimeStateV1(replayed) !== resultingStateHash) fail('命令结果预演Hash不一致')
+    if (await hashProductRuntimeStateV1(replayed) !== resultingStateHash) fail(new SfProjectCopyText("/source_61e3f39cfbb7b724620d2b2f",'命令结果预演Hash不一致'))
     event.id = (await db.productRuntimeEvents.add(event)) as number
     const stateJson = JSON.stringify(replayed)
     await updateProductRuntimeSessionHeadV1({

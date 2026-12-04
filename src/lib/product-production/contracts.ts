@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { parseProductInstructionLocaleV1 } from '../../i18n/product-production'
 import { parseWorldSourcePurposeProofV1 } from '../world-engine/source-purpose-contract'
@@ -73,65 +74,65 @@ export function productProductionTaskUsageBudgetViolationsV1(
     .map(([field, actual, maximum]) => `${field}=${actual}/${maximum}`)
 }
 
-function fail(message: string): never {
-  throw ((sfErrorP0) => new SfProjectCopyError("/source_957c99e5e70670bb0e93c1af", `[product-production-contract] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
+function fail(message: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_957c99e5e70670bb0e93c1af", `[product-production-contract] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message))
 }
 
-function record(value: unknown, label: string): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(`${label} 必须是对象`)
+function record(value: unknown, label: string | SfProjectCopyFragment): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(((sfDetailP0)=>new SfProjectCopyText("/source_7cf1621755353d73468f17f0",`${sfDetailP0} 必须是对象`,{p0:sfDetailP0}))(sfCopyParameter(label)))
   return value as Record<string, unknown>
 }
 
-function exactKeys(value: Record<string, unknown>, keys: readonly string[], label: string): void {
+function exactKeys(value: Record<string, unknown>, keys: readonly string[], label: string | SfProjectCopyFragment): void {
   const expected = new Set(keys)
   const actual = Object.keys(value)
   const unknown = actual.filter(key => !expected.has(key))
   const missing = keys.filter(key => !Object.prototype.hasOwnProperty.call(value, key))
-  if (unknown.length || missing.length) fail(`${label} 字段不精确 unknown=${unknown.join(',')} missing=${missing.join(',')}`)
+  if (unknown.length || missing.length) fail(((sfDetailP02,sfDetailP1,sfDetailP2)=>new SfProjectCopyText("/source_368eef7ecfaf43c97843cdcb",`${sfDetailP02} 字段不精确 unknown=${sfDetailP1} missing=${sfDetailP2}`,{p0:sfDetailP02,p1:sfDetailP1,p2:sfDetailP2}))(sfCopyParameter(label),sfCopyParameter(unknown.join(',')),sfCopyParameter(missing.join(','))))
 }
 
-function text(value: unknown, label: string, maximum = 10_000): string {
-  if (typeof value !== 'string') fail(`${label} 必须是字符串`)
+function text(value: unknown, label: string | SfProjectCopyFragment, maximum = 10_000): string {
+  if (typeof value !== 'string') fail(((sfDetailP03)=>new SfProjectCopyText("/source_105f4c9e14088064ffa0f788",`${sfDetailP03} 必须是字符串`,{p0:sfDetailP03}))(sfCopyParameter(label)))
   const normalized = value.trim().normalize('NFC')
-  if (!normalized || normalized.length > maximum) fail(`${label} 为空或过长`)
+  if (!normalized || normalized.length > maximum) fail(((sfDetailP04)=>new SfProjectCopyText("/source_cf7a17e1a1147277c73b3e4b",`${sfDetailP04} 为空或过长`,{p0:sfDetailP04}))(sfCopyParameter(label)))
   return normalized
 }
 
-function stableKey(value: unknown, label: string): string {
+function stableKey(value: unknown, label: string | SfProjectCopyFragment): string {
   const parsed = text(value, label, 200)
-  if (!STABLE_KEY.test(parsed)) fail(`${label} 不是稳定 key`)
+  if (!STABLE_KEY.test(parsed)) fail(((sfDetailP05)=>new SfProjectCopyText("/source_0efe6b06abd8fcb0c703451f",`${sfDetailP05} 不是稳定 key`,{p0:sfDetailP05}))(sfCopyParameter(label)))
   return parsed
 }
 
-function finite(value: unknown, label: string, maximum: number, integer = false): number {
+function finite(value: unknown, label: string | SfProjectCopyFragment, maximum: number, integer = false): number {
   if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > maximum
-    || (integer && !Number.isInteger(value))) fail(`${label} 数值无效`)
+    || (integer && !Number.isInteger(value))) fail(((sfDetailP06)=>new SfProjectCopyText("/source_5777b60ebcd7a3db65d896f2",`${sfDetailP06} 数值无效`,{p0:sfDetailP06}))(sfCopyParameter(label)))
   return value
 }
 
-function positiveId(value: unknown, label: string): number {
-  if (typeof value !== 'number' || !Number.isInteger(value) || value <= 0) fail(`${label} 必须是正整数`)
+function positiveId(value: unknown, label: string | SfProjectCopyFragment): number {
+  if (typeof value !== 'number' || !Number.isInteger(value) || value <= 0) fail(((sfDetailP07)=>new SfProjectCopyText("/source_297411e126a7e0d1e12ac064",`${sfDetailP07} 必须是正整数`,{p0:sfDetailP07}))(sfCopyParameter(label)))
   return value
 }
 
-function nullableCost(value: unknown, label: string): number | null {
+function nullableCost(value: unknown, label: string | SfProjectCopyFragment): number | null {
   return value === null ? null : finite(value, label, 1_000_000)
 }
 
-function boolean(value: unknown, label: string): boolean {
-  if (typeof value !== 'boolean') fail(`${label} 必须是 boolean`)
+function boolean(value: unknown, label: string | SfProjectCopyFragment): boolean {
+  if (typeof value !== 'boolean') fail(((sfDetailP08)=>new SfProjectCopyText("/source_ffcc1906c85709f3851d8e6c",`${sfDetailP08} 必须是 boolean`,{p0:sfDetailP08}))(sfCopyParameter(label)))
   return value
 }
 
-function enumValue<T extends string>(value: unknown, allowed: readonly T[], label: string): T {
-  if (typeof value !== 'string' || !allowed.includes(value as T)) fail(`${label} 枚举无效`)
+function enumValue<T extends string>(value: unknown, allowed: readonly T[], label: string | SfProjectCopyFragment): T {
+  if (typeof value !== 'string' || !allowed.includes(value as T)) fail(((sfDetailP09)=>new SfProjectCopyText("/source_4cf67ba1216c2dd752c87a4f",`${sfDetailP09} 枚举无效`,{p0:sfDetailP09}))(sfCopyParameter(label)))
   return value as T
 }
 
-function stringArray(value: unknown, label: string, maximumItems = 100, stable = false): string[] {
-  if (!Array.isArray(value) || value.length > maximumItems) fail(`${label} 必须是有界数组`)
-  const result = value.map((item, index) => stable ? stableKey(item, `${label}[${index}]`) : text(item, `${label}[${index}]`, 2000))
-  if (new Set(result).size !== result.length) fail(`${label} 不允许重复`)
+function stringArray(value: unknown, label: string | SfProjectCopyFragment, maximumItems = 100, stable = false): string[] {
+  if (!Array.isArray(value) || value.length > maximumItems) fail(((sfDetailP010)=>new SfProjectCopyText("/source_2da57908d5d3ba4d8c0a323b",`${sfDetailP010} 必须是有界数组`,{p0:sfDetailP010}))(sfCopyParameter(label)))
+  const result = value.map((item, index) => stable ? stableKey(item, sfCopyPath(["","[","]"],[sfCopyParameter(label),sfCopyParameter(index)])) : text(item, sfCopyPath(["","[","]"],[sfCopyParameter(label),sfCopyParameter(index)]), 2000))
+  if (new Set(result).size !== result.length) fail(((sfDetailP011)=>new SfProjectCopyText("/source_6415046bc7bd352d121bb35d",`${sfDetailP011} 不允许重复`,{p0:sfDetailP011}))(sfCopyParameter(label)))
   return result
 }
 
@@ -163,7 +164,7 @@ function parseMedia(value: unknown): ProductProductionMediaProfileV1 {
   const row = record(value, 'media')
   exactKeys(row, ['visualLevel', 'audioLevel', 'imageCount', 'musicTrackCount', 'sfxCount', 'voiceLineCount', 'requiredMediaKinds'], 'media')
   const requiredMediaKinds = stringArray(row.requiredMediaKinds, 'media.requiredMediaKinds', PRODUCT_MEDIA_KINDS.length) as ProductProductionMediaProfileV1['requiredMediaKinds']
-  if (requiredMediaKinds.some(kind => !PRODUCT_MEDIA_KINDS.includes(kind))) fail('media.requiredMediaKinds 枚举无效')
+  if (requiredMediaKinds.some(kind => !PRODUCT_MEDIA_KINDS.includes(kind))) fail(new SfProjectCopyText("/source_29e6dcd08747d9af4afb55e6",'media.requiredMediaKinds 枚举无效'))
   return {
     visualLevel: enumValue(row.visualLevel, ['none', 'key-scenes', 'illustrated'], 'media.visualLevel'),
     audioLevel: enumValue(row.audioLevel, ['none', 'music-sfx', 'full'], 'media.audioLevel'),
@@ -175,14 +176,14 @@ function parseMedia(value: unknown): ProductProductionMediaProfileV1 {
   }
 }
 
-function parseConsultationBudget(value: unknown, label: string): ProductConsultationBudgetV1 {
+function parseConsultationBudget(value: unknown, label: string | SfProjectCopyFragment): ProductConsultationBudgetV1 {
   const row = record(value, label)
   exactKeys(row, ['maximumModelCalls', 'maximumInputTokens', 'maximumOutputTokens', 'maximumCostUsd'], label)
   return {
-    maximumModelCalls: finite(row.maximumModelCalls, `${label}.maximumModelCalls`, 100_000, true),
-    maximumInputTokens: finite(row.maximumInputTokens, `${label}.maximumInputTokens`, Number.MAX_SAFE_INTEGER, true),
-    maximumOutputTokens: finite(row.maximumOutputTokens, `${label}.maximumOutputTokens`, Number.MAX_SAFE_INTEGER, true),
-    maximumCostUsd: nullableCost(row.maximumCostUsd, `${label}.maximumCostUsd`),
+    maximumModelCalls: finite(row.maximumModelCalls, sfCopyPath(["",".maximumModelCalls"],[sfCopyParameter(label)]), 100_000, true),
+    maximumInputTokens: finite(row.maximumInputTokens, sfCopyPath(["",".maximumInputTokens"],[sfCopyParameter(label)]), Number.MAX_SAFE_INTEGER, true),
+    maximumOutputTokens: finite(row.maximumOutputTokens, sfCopyPath(["",".maximumOutputTokens"],[sfCopyParameter(label)]), Number.MAX_SAFE_INTEGER, true),
+    maximumCostUsd: nullableCost(row.maximumCostUsd, sfCopyPath(["",".maximumCostUsd"],[sfCopyParameter(label)])),
   }
 }
 
@@ -210,7 +211,7 @@ function parseCapability(value: unknown, index: number): ProviderCapabilityRequi
     'allowedDataClasses', 'maximumRequestCost', 'maximumTotalCost', 'rightsPolicyVersion',
     'capabilityHash', 'required',
   ], `capabilityRequirements[${index}]`)
-  if (!isSha256Hash(row.capabilityHash)) fail(`capabilityRequirements[${index}].capabilityHash 无效`)
+  if (!isSha256Hash(row.capabilityHash)) fail(((sfDetailP012)=>new SfProjectCopyText("/source_f2e6e2b997a910a703974a0b",`capabilityRequirements[${sfDetailP012}].capabilityHash 无效`,{p0:sfDetailP012}))(sfCopyParameter(index)))
   return {
     requirementKey: stableKey(row.requirementKey, `capabilityRequirements[${index}].requirementKey`),
     mediaClass: enumValue(row.mediaClass, ['text', 'image', 'music', 'sfx', 'voice', 'transcode'], `capabilityRequirements[${index}].mediaClass`),
@@ -231,7 +232,7 @@ function parseExternalDataPolicy(value: unknown): ProductProductionExternalDataP
   exactKeys(row, ['allowedDataClasses', 'forbiddenDataClasses', 'allowReferenceImages', 'allowVoiceScripts'], 'externalDataPolicy')
   const allowedDataClasses = stringArray(row.allowedDataClasses, 'externalDataPolicy.allowedDataClasses', 100, true)
   const forbiddenDataClasses = stringArray(row.forbiddenDataClasses, 'externalDataPolicy.forbiddenDataClasses', 100, true)
-  if (allowedDataClasses.some(item => forbiddenDataClasses.includes(item))) fail('externalDataPolicy 允许与禁止类别冲突')
+  if (allowedDataClasses.some(item => forbiddenDataClasses.includes(item))) fail(new SfProjectCopyText("/source_7d519f0a0f63a94ddb6c5b5f",'externalDataPolicy 允许与禁止类别冲突'))
   return {
     allowedDataClasses, forbiddenDataClasses,
     allowReferenceImages: boolean(row.allowReferenceImages, 'externalDataPolicy.allowReferenceImages'),
@@ -261,27 +262,27 @@ function parseCompletionContract(value: unknown): ProductProductionCompletionCon
   }
 }
 
-function parseEvolutionBase(value: unknown, label: string): ProductEvolutionBaseV1 {
+function parseEvolutionBase(value: unknown, label: string | SfProjectCopyFragment): ProductEvolutionBaseV1 {
   const base = record(value, label)
   if (base.kind === 'build') {
     exactKeys(base, ['kind', 'buildNumber', 'manifestHash'], label)
-    if (!isSha256Hash(base.manifestHash)) fail(`${label}.manifestHash 无效`)
-    return { kind: 'build', buildNumber: positiveId(base.buildNumber, `${label}.buildNumber`), manifestHash: base.manifestHash }
+    if (!isSha256Hash(base.manifestHash)) fail(((sfDetailP013)=>new SfProjectCopyText("/source_f13a9d881a3e6d7551473a64",`${sfDetailP013}.manifestHash 无效`,{p0:sfDetailP013}))(sfCopyParameter(label)))
+    return { kind: 'build', buildNumber: positiveId(base.buildNumber, sfCopyPath(["",".buildNumber"],[sfCopyParameter(label)])), manifestHash: base.manifestHash }
   }
   if (base.kind === 'recovery-build') {
     exactKeys(base, ['kind', 'buildNumber', 'briefHash', 'planHash', 'controlEpoch'], label)
-    if (!isSha256Hash(base.briefHash) || !isSha256Hash(base.planHash)) fail(`${label} recovery hash 无效`)
+    if (!isSha256Hash(base.briefHash) || !isSha256Hash(base.planHash)) fail(((sfDetailP014)=>new SfProjectCopyText("/source_3d87b1f625071f11915e9dc6",`${sfDetailP014} recovery hash 无效`,{p0:sfDetailP014}))(sfCopyParameter(label)))
     return {
       kind: 'recovery-build',
-      buildNumber: positiveId(base.buildNumber, `${label}.buildNumber`),
+      buildNumber: positiveId(base.buildNumber, sfCopyPath(["",".buildNumber"],[sfCopyParameter(label)])),
       briefHash: base.briefHash,
       planHash: base.planHash,
-      controlEpoch: finite(base.controlEpoch, `${label}.controlEpoch`, Number.MAX_SAFE_INTEGER, true),
+      controlEpoch: finite(base.controlEpoch, sfCopyPath(["",".controlEpoch"],[sfCopyParameter(label)]), Number.MAX_SAFE_INTEGER, true),
     }
   }
   exactKeys(base, ['kind', 'productReleaseId', 'contentHash'], label)
-  if (base.kind !== 'release' || !isSha256Hash(base.contentHash)) fail(`${label} release 无效`)
-  return { kind: 'release', productReleaseId: positiveId(base.productReleaseId, `${label}.productReleaseId`), contentHash: base.contentHash }
+  if (base.kind !== 'release' || !isSha256Hash(base.contentHash)) fail(((sfDetailP015)=>new SfProjectCopyText("/source_daa4e2d52b42797e560142ae",`${sfDetailP015} release 无效`,{p0:sfDetailP015}))(sfCopyParameter(label)))
+  return { kind: 'release', productReleaseId: positiveId(base.productReleaseId, sfCopyPath(["",".productReleaseId"],[sfCopyParameter(label)])), contentHash: base.contentHash }
 }
 
 const EVOLUTION_LANES: readonly ProductEvolutionAffectedLaneV1[] = [
@@ -291,10 +292,10 @@ const EVOLUTION_LANES: readonly ProductEvolutionAffectedLaneV1[] = [
 function parseEvolutionImpact(value: unknown): ProductEvolutionImpactV1 {
   const row = record(value, 'evolution')
   exactKeys(row, ['schema', 'version', 'base', 'userGoal', 'affectedLanes'], 'evolution')
-  if (row.schema !== 'storyforge.product-evolution-impact' || row.version !== 1) fail('evolution schema/version 无效')
+  if (row.schema !== 'storyforge.product-evolution-impact' || row.version !== 1) fail(new SfProjectCopyText("/source_de19bda71e497b2ac22a310f",'evolution schema/version 无效'))
   const affectedLanes = stringArray(row.affectedLanes, 'evolution.affectedLanes', EVOLUTION_LANES.length, true)
     .map((lane, index) => enumValue(lane, EVOLUTION_LANES, `evolution.affectedLanes[${index}]`))
-  if (!affectedLanes.length) fail('evolution.affectedLanes 不能为空')
+  if (!affectedLanes.length) fail(new SfProjectCopyText("/source_5524c4f85918686cae99a44d",'evolution.affectedLanes 不能为空'))
   return {
     schema: 'storyforge.product-evolution-impact', version: 1,
     base: parseEvolutionBase(row.base, 'evolution.base'),
@@ -305,7 +306,7 @@ function parseEvolutionImpact(value: unknown): ProductEvolutionImpactV1 {
 export function parseProductProductionBriefV3(value: unknown): ProductProductionBriefV3 {
   let candidate = value
   if (typeof candidate === 'string') {
-    try { candidate = JSON.parse(candidate) } catch { fail('brief 不是合法 JSON') }
+    try { candidate = JSON.parse(candidate) } catch { fail(new SfProjectCopyText("/source_4117ca4c38347ecc19dcf64b",'brief 不是合法 JSON')) }
   }
   const row = record(candidate, 'brief')
   exactKeys(row, [
@@ -329,12 +330,12 @@ export function parseProductProductionBriefV3(value: unknown): ProductProduction
     ...(Object.prototype.hasOwnProperty.call(row, 'authorConfirmations') ? ['authorConfirmations'] : []),
     ...(Object.prototype.hasOwnProperty.call(row, 'evolution') ? ['evolution'] : []),
   ], 'brief')
-  if (row.schema !== 'storyforge.product-production-brief' || row.version !== 3) fail('brief schema/version 无效')
+  if (row.schema !== 'storyforge.product-production-brief' || row.version !== 3) fail(new SfProjectCopyText("/source_a9299a056d75d1354da07424",'brief schema/version 无效'))
   const source = record(row.source, 'source')
   const hasSourcePurpose = Object.prototype.hasOwnProperty.call(source, 'sourcePurpose')
   exactKeys(source, ['worldReleaseId', 'worldContentHash', 'selection', 'startingPoint',
     ...(hasSourcePurpose ? ['sourcePurpose'] : [])], 'source')
-  if (!isSha256Hash(source.worldContentHash)) fail('source.worldContentHash 无效')
+  if (!isSha256Hash(source.worldContentHash)) fail(new SfProjectCopyText("/source_0d6daebe9d9abf4336da0d16",'source.worldContentHash 无效'))
   const selection = parseProductWorldSourceSelection(source.selection)
 
   const intent = record(row.intent, 'intent')
@@ -345,23 +346,23 @@ export function parseProductProductionBriefV3(value: unknown): ProductProduction
   const productType = enumValue(intent.productType, PRODUCTION_PRODUCT_KINDS_V1, 'intent.productType')
   const sourcePurpose = hasSourcePurpose ? parseWorldSourcePurposeProofV1(source.sourcePurpose) : undefined
   if (sourcePurpose && (sourcePurpose.purpose !== productType ||
-    sourcePurpose.selectedRelease.releaseHash !== source.worldContentHash)) fail('sourcePurpose 与产品或版本不一致')
-  if (productType !== selection.productType) fail('intent.productType 与 selection 不一致')
-  if (!Array.isArray(row.capabilityRequirements) || row.capabilityRequirements.length > 100) fail('capabilityRequirements 必须是有界数组')
+    sourcePurpose.selectedRelease.releaseHash !== source.worldContentHash)) fail(new SfProjectCopyText("/source_21df2932a79f059d52317ac1",'sourcePurpose 与产品或版本不一致'))
+  if (productType !== selection.productType) fail(new SfProjectCopyText("/source_393a1707edfaf840daddc35d",'intent.productType 与 selection 不一致'))
+  if (!Array.isArray(row.capabilityRequirements) || row.capabilityRequirements.length > 100) fail(new SfProjectCopyText("/source_2507bd814b7a401d2117423a",'capabilityRequirements 必须是有界数组'))
   const capabilityRequirements = row.capabilityRequirements.map(parseCapability)
-  if (new Set(capabilityRequirements.map(item => item.requirementKey)).size !== capabilityRequirements.length) fail('capability requirementKey 重复')
+  if (new Set(capabilityRequirements.map(item => item.requirementKey)).size !== capabilityRequirements.length) fail(new SfProjectCopyText("/source_392f265ed587bb1f94cdc684",'capability requirementKey 重复'))
 
-  if (row.characterChat && productType !== 'character-interaction') fail('角色聊天设置不能用于其他产品')
-  if (row.characterChatProfiles !== undefined && (productType !== 'character-interaction' || !row.characterChat || parseChatAuthoringSettings(row.characterChat).version === 1)) fail('人物整理仅适用于带完整来源的角色聊天')
-  if (row.characterChatSourceUnits !== undefined && (productType !== 'character-interaction' || !row.characterChat || parseChatAuthoringSettings(row.characterChat).version !== 3)) fail('逐项事实仅适用于实验角色聊天方案')
-  if (row.avg && productType !== 'avg') fail('AVG 设置只能用于 AVG')
+  if (row.characterChat && productType !== 'character-interaction') fail(new SfProjectCopyText("/source_4908203d9a1ca80278d82cf9",'角色聊天设置不能用于其他产品'))
+  if (row.characterChatProfiles !== undefined && (productType !== 'character-interaction' || !row.characterChat || parseChatAuthoringSettings(row.characterChat).version === 1)) fail(new SfProjectCopyText("/source_9f43fc44c8c54e22e2b6ac70",'人物整理仅适用于带完整来源的角色聊天'))
+  if (row.characterChatSourceUnits !== undefined && (productType !== 'character-interaction' || !row.characterChat || parseChatAuthoringSettings(row.characterChat).version !== 3)) fail(new SfProjectCopyText("/source_3fb2610002a30395c44dbba8",'逐项事实仅适用于实验角色聊天方案'))
+  if (row.avg && productType !== 'avg') fail(new SfProjectCopyText("/source_5fd12315ecb361ac1f03ac7c",'AVG 设置只能用于 AVG'))
   let avgRevision: ProductProductionBriefV3['avgRevision']
   if (row.avgRevision != null) {
     const revision = record(row.avgRevision, 'avgRevision')
     exactKeys(revision, ['version','basePackageHash','runtimePackage'], 'avgRevision')
-    if (productType !== 'avg' || revision.version !== 1 || !isSha256Hash(revision.basePackageHash)) fail('AVG 修订身份无效')
+    if (productType !== 'avg' || revision.version !== 1 || !isSha256Hash(revision.basePackageHash)) fail(new SfProjectCopyText("/source_e0719a92a0e333d0631009db",'AVG 修订身份无效'))
     const runtimePackage = parseProductRuntimePackageV1(revision.runtimePackage)
-    if (runtimePackage.productType !== 'avg' || runtimePackage.sourceWorld.contentHash !== source.worldContentHash || canonicalProductProductionJsonV2(runtimePackage.sourceWorld.selection)!==canonicalProductProductionJsonV2(selection)) fail('AVG 修订不得替换冻结来源')
+    if (runtimePackage.productType !== 'avg' || runtimePackage.sourceWorld.contentHash !== source.worldContentHash || canonicalProductProductionJsonV2(runtimePackage.sourceWorld.selection)!==canonicalProductProductionJsonV2(selection)) fail(new SfProjectCopyText("/source_f49e500e9fefd2e89c04f411",'AVG 修订不得替换冻结来源'))
     avgRevision = { version: 1, basePackageHash: revision.basePackageHash, runtimePackage }
   }
   const parsed: ProductProductionBriefV3 = {
@@ -445,7 +446,7 @@ export function parseProductProductionBriefV3(value: unknown): ProductProduction
     || parsed.capabilityRequirements.length || parsed.productionBudget.maximumModelCalls !== 0 || parsed.productionBudget.maximumMediaCalls !== 0
     || parsed.productionBudget.maximumOutputTokens !== 0 || parsed.productionBudget.maximumCostUsd !== 0
     || canonicalProductProductionJsonV2([...parsed.completionContract.requiredGateIds].sort()) !== canonicalProductProductionJsonV2([...AVG_ASSEMBLY_GATE_IDS_V1].sort()))) {
-    fail('AVG 作者组装必须使用独立零 Provider 预算、准确技术门与 prototype/internal 质量边界')
+    fail(new SfProjectCopyText("/source_4e57eed3c5fc750334792bd0",'AVG 作者组装必须使用独立零 Provider 预算、准确技术门与 prototype/internal 质量边界'))
   }
   if (productType === 'character-interaction' && (parsed.media.imageCount > 0 || parsed.media.visualLevel !== 'none')) {
     const expected = chatVisualMediaProfileV1(parsed.characterChat, parsed.media.visualLevel)
@@ -456,14 +457,14 @@ export function parseProductProductionBriefV3(value: unknown): ProductProduction
       || imageRequirements.length !== 1 || imageRequirements[0].requirementKey !== 'media.visual' || !imageRequirements[0].required
       || canonicalProductProductionJsonV2(imageRequirements[0].allowedDataClasses) !== '["author-intent"]'
       || !parsed.externalDataPolicy.allowedDataClasses.includes('author-intent')
-      || parsed.externalDataPolicy.forbiddenDataClasses.includes('author-intent')) fail('角色聊天图片必须对应明确的画面数量、类型与作者输入授权')
+      || parsed.externalDataPolicy.forbiddenDataClasses.includes('author-intent')) fail(new SfProjectCopyText("/source_2ea4f1af6e8632d02222241d",'角色聊天图片必须对应明确的画面数量、类型与作者输入授权'))
   }
   if (parsed.intent.protagonistRefs.some(ref => !parsed.source.startingPoint.protagonistRefs.includes(ref))) {
-    fail('intent.protagonistRefs 必须来自 startingPoint 候选')
+    fail(new SfProjectCopyText("/source_4db1c979cc6df7d974434baa",'intent.protagonistRefs 必须来自 startingPoint 候选'))
   }
   if ((parsed.intent.productType === 'ttrpg') !== (parsed.ttrpg != null || parsed.ttrpgOpen != null)
     || (parsed.ttrpg != null && parsed.ttrpgOpen != null)) {
-    fail('ttrpg 产品必须且只能绑定一个 scripted/open 制作契约')
+    fail(new SfProjectCopyText("/source_0fdc5b0800e7089e4c6f6446",'ttrpg 产品必须且只能绑定一个 scripted/open 制作契约'))
   }
   if (parsed.ttrpgOpen) {
     const open = parsed.ttrpgOpen
@@ -474,18 +475,18 @@ export function parseProductProductionBriefV3(value: unknown): ProductProduction
       || open.settings.openingSituation !== parsed.intent.openingSituation
       || open.settings.playerRole !== parsed.intent.playerRole
       || parsed.scale.targetEndingCount !== 0) {
-      fail('open 跑团方向/来源与共同制作合同不一致，不能伪造结局下限')
+      fail(new SfProjectCopyText("/source_b9ac887bae7cb2f8236c597d",'open 跑团方向/来源与共同制作合同不一致，不能伪造结局下限'))
     }
   }
   if ((parsed.intent.productType === 'ai-town') !== (parsed.aiTown != null)) {
-    fail('ai-town 产品与 AiTownProductionBriefV1 不闭合')
+    fail(new SfProjectCopyText("/source_2cd046b07c1191db855a2674",'ai-town 产品与 AiTownProductionBriefV1 不闭合'))
   }
   if (parsed.aiTown) {
     const townSource = parsed.aiTown.sourceSelection
     if (townSource.worldReleaseId !== parsed.source.worldReleaseId
       || townSource.worldContentHash !== parsed.source.worldContentHash
       || townSource.worldReferenceHash !== parsed.source.selection.worldReferenceHash) {
-      fail('AI 小镇专属来源与产品冻结来源不一致')
+      fail(new SfProjectCopyText("/source_3429dfece0e18f746710eb5f",'AI 小镇专属来源与产品冻结来源不一致'))
     }
     const selected = new Set(parsed.source.selection.resourceKeys)
     const relationKeys = new Set(townSource.relationSubgraphResourceKeys)
@@ -494,45 +495,45 @@ export function parseProductProductionBriefV3(value: unknown): ProductProduction
       ...townSource.locationResourceKeys, ...townSource.ruleAndLoreResourceKeys,
       ...townSource.artifactResourceKeys,
     ]
-    if (explicitKeys.some(key => !selected.has(key))) fail('AI 小镇显式来源超出产品冻结选择')
+    if (explicitKeys.some(key => !selected.has(key))) fail(new SfProjectCopyText("/source_c98fe64cb843bda278647d8a",'AI 小镇显式来源超出产品冻结选择'))
     if ([...selected].some(key => !townSource.dependencyClosureResourceKeys.includes(key))
       || townSource.dependencyClosureResourceKeys.some(key => !selected.has(key) && !relationKeys.has(key))) {
-      fail('AI 小镇来源闭包与产品冻结选择/关系子图不一致')
+      fail(new SfProjectCopyText("/source_da9d1db516ff22d71be9f03c",'AI 小镇来源闭包与产品冻结选择/关系子图不一致'))
     }
     if (!parsed.aiTown.authorConfirmed && !parsed.unresolvedDecisionKeys.includes('ai-town-author-confirmation')) {
-      fail('AI 小镇未确认状态必须登记 unresolved decision')
+      fail(new SfProjectCopyText("/source_cb472958d00e0289b71ae793",'AI 小镇未确认状态必须登记 unresolved decision'))
     }
   }
   if ((parsed.intent.productType === 'text-adventure') !== (parsed.textAdventure != null)) {
-    fail('text-adventure 产品与 TextAdventureProductionBriefV1 不闭合')
+    fail(new SfProjectCopyText("/source_e3eeef56d959348bfcffcd47",'text-adventure 产品与 TextAdventureProductionBriefV1 不闭合'))
   }
   if (parsed.textAdventure) {
     if (parsed.scale.targetPlayMinutes > 120 || ['multi-chapter', 'campaign'].includes(parsed.scale.scope)) {
-      fail('文字冒险第一阶段只允许 15–120 分钟的有限篇幅')
+      fail(new SfProjectCopyText("/source_82bea79cd16a8166df9e599c",'文字冒险第一阶段只允许 15–120 分钟的有限篇幅'))
     }
     if (parsed.textAdventure.narrative.targetEndingCount !== parsed.scale.targetEndingCount) {
-      fail('文字冒险结局目标与通用规模不一致')
+      fail(new SfProjectCopyText("/source_d9216f81a8a48ed3d156f8a0",'文字冒险结局目标与通用规模不一致'))
     }
     const confirmationUnresolved = parsed.unresolvedDecisionKeys.includes('text-adventure-boundary-confirmation')
     if (confirmationUnresolved === Object.values(parsed.textAdventure.confirmations).every(Boolean)) {
-      fail('文字冒险边界确认状态与 unresolvedDecisionKeys 不一致')
+      fail(new SfProjectCopyText("/source_afef7b3eb2a85ead15058809",'文字冒险边界确认状态与 unresolvedDecisionKeys 不一致'))
     }
   }
   if (parsed.ttrpg) {
     if (parsed.ttrpg.campaignDesign.sourceWorldContentHash !== parsed.source.worldContentHash) {
-      fail('TTRPG 战役提案来源与冻结 WorldRelease 不一致')
+      fail(new SfProjectCopyText("/source_83409899edeb55525440d355",'TTRPG 战役提案来源与冻结 WorldRelease 不一致'))
     }
     const proposalDecisionUnresolved = parsed.unresolvedDecisionKeys.includes('ttrpg-campaign-proposal-selection')
     if (proposalDecisionUnresolved === parsed.ttrpg.campaignDesign.selection.confirmed) {
-      fail('TTRPG 战役提案确认状态与 unresolvedDecisionKeys 不一致')
+      fail(new SfProjectCopyText("/source_9e7ca035c01495a7ae97caf5",'TTRPG 战役提案确认状态与 unresolvedDecisionKeys 不一致'))
     }
     const allowedCharacters = new Set(parsed.source.selection.roleBindings.participants ?? [])
     if (parsed.ttrpg.table.seats.some(seat => seat.sourceCharacterResourceKey != null
       && !allowedCharacters.has(seat.sourceCharacterResourceKey))) {
-      fail('TTRPG 席位引用了未进入冻结选择的世界角色')
+      fail(new SfProjectCopyText("/source_29ab927842bbb10f94a4ef73",'TTRPG 席位引用了未进入冻结选择的世界角色'))
     }
     if (parsed.authorConfirmations?.ttrpgDefaultRuleMappings !== parsed.ttrpg.confirmations.numericMappings) {
-      fail('数值映射确认与 TTRPG Brief 不一致')
+      fail(new SfProjectCopyText("/source_430dd645a73cb8ced061b0ed",'数值映射确认与 TTRPG Brief 不一致'))
     }
   }
   return parsed
@@ -540,7 +541,7 @@ export function parseProductProductionBriefV3(value: unknown): ProductProduction
 
 function commandHeader(row: Record<string, unknown>, type: ProductProductionCommandV1['type'], keys: string[]): string {
   exactKeys(row, ['type', 'commandId', ...keys], `command.${type}`)
-  if (row.type !== type) fail(`command type 应为 ${type}`)
+  if (row.type !== type) fail(((sfDetailP016)=>new SfProjectCopyText("/source_f77cb41689971895a3de8aed",`command type 应为 ${sfDetailP016}`,{p0:sfDetailP016}))(sfCopyParameter(type)))
   return stableKey(row.commandId, 'command.commandId')
 }
 
@@ -552,7 +553,7 @@ function parseResolution(value: unknown): ProductProductionBlockerResolutionV1 {
   const row = record(value, 'resolution')
   const hasOriginalSource = Object.prototype.hasOwnProperty.call(row, 'originalResponseSource')
   const hasUnknownReservation = Object.prototype.hasOwnProperty.call(row, 'unknownResultReservation')
-  if (row.action === 'confirm-chat-media' && hasUnknownReservation) fail('图片确认不能同时处置未知费用')
+  if (row.action === 'confirm-chat-media' && hasUnknownReservation) fail(new SfProjectCopyText("/source_856b46c0611679fef2b1176a",'图片确认不能同时处置未知费用'))
   exactKeys(row, [
     'action', 'note',
     ...(row.action === 'author-edit' ? ['authorDraftJson'] : []),
@@ -563,10 +564,10 @@ function parseResolution(value: unknown): ProductProductionBlockerResolutionV1 {
   ], 'resolution')
   if (row.action === 'author-edit') record(JSON.parse(text(row.authorDraftJson, 'resolution.authorDraftJson', 120000)), 'authorDraft')
   const originalResponseSource = hasOriginalSource ? (() => {
-    if (row.action !== 'author-edit') fail('原完整回答来源只允许明确作者修订')
+    if (row.action !== 'author-edit') fail(new SfProjectCopyText("/source_8eb855e396584666a119bb06",'原完整回答来源只允许明确作者修订'))
     const source = record(row.originalResponseSource, 'resolution.originalResponseSource')
     exactKeys(source, ['captureRunId', 'captureReceiptHash'], 'resolution.originalResponseSource')
-    if (!isSha256Hash(source.captureReceiptHash)) fail('原回答来源缺少准确终验 hash')
+    if (!isSha256Hash(source.captureReceiptHash)) fail(new SfProjectCopyText("/source_33191a411a7e26afa1e8c7b1",'原回答来源缺少准确终验 hash'))
     return { captureRunId: positiveId(source.captureRunId, 'originalResponseSource.captureRunId'), captureReceiptHash: source.captureReceiptHash }
   })() : undefined
   const unknownResultReservation = hasUnknownReservation
@@ -594,7 +595,7 @@ function parseResolution(value: unknown): ProductProductionBlockerResolutionV1 {
     ...(row.action === 'confirm-chat-situation' ? {chatSituation: (() => {
       const choice = record(row.chatSituation, 'resolution.chatSituation')
       exactKeys(choice, ['candidatesHash', 'sourceHash', 'selectedOptionKey'], 'resolution.chatSituation')
-      if (!isSha256Hash(choice.candidatesHash) || !isSha256Hash(choice.sourceHash)) fail('情境选择需要精确候选与来源 hash')
+      if (!isSha256Hash(choice.candidatesHash) || !isSha256Hash(choice.sourceHash)) fail(new SfProjectCopyText("/source_d01f05947d6e2762b09fc732",'情境选择需要精确候选与来源 hash'))
       return {candidatesHash: choice.candidatesHash, sourceHash: choice.sourceHash, selectedOptionKey: stableKey(choice.selectedOptionKey, 'selectedOptionKey')}
     })()} : {}),
     ...(unknownResultReservation ? { unknownResultReservation } : {}),
@@ -606,9 +607,9 @@ export function parseTextAdventureContentRevisionV1(value: unknown): TextAdventu
   const revision = record(value, 'contentRevision')
   exactKeys(revision, ['artifactKey', 'expectedArtifactVersion', 'expectedArtifactHash', 'note', 'authorDraftJson'], 'contentRevision')
   const expectedArtifactHash = text(revision.expectedArtifactHash, 'contentRevision.expectedArtifactHash', 64)
-  if (!/^[a-f0-9]{64}$/.test(expectedArtifactHash)) fail('contentRevision.expectedArtifactHash 无效')
+  if (!/^[a-f0-9]{64}$/.test(expectedArtifactHash)) fail(new SfProjectCopyText("/source_61d9c9c97d1916cbd8408003",'contentRevision.expectedArtifactHash 无效'))
   const authorDraftJson = text(revision.authorDraftJson, 'contentRevision.authorDraftJson', 120_000)
-  try { record(JSON.parse(authorDraftJson), 'contentRevision.authorDraftJson') } catch { fail('contentRevision.authorDraftJson 必须是 JSON 对象') }
+  try { record(JSON.parse(authorDraftJson), 'contentRevision.authorDraftJson') } catch { fail(new SfProjectCopyText("/source_896f63c45c09891adef32e01",'contentRevision.authorDraftJson 必须是 JSON 对象')) }
   return {
     artifactKey: enumValue(revision.artifactKey, ['content.product-module', 'content.story-bible', 'content.cast-bible', 'content.adventure-architecture', 'content.narrative-arc-scenes', 'content.narrative-decision-plan', 'content.ending-route-plan', 'content.main-quest-plan', 'content.adventure-side-quests', 'content.adventure-ambient-events', 'content.scene-script.act-1.part-1', 'content.scene-script.act-1.part-2', 'content.scene-script.act-2.part-1', 'content.scene-script.act-2.part-2', 'content.scene-script.act-3.part-1', 'content.scene-script.act-3.part-2', 'content.dialogue-pass.act-1', 'content.dialogue-pass.act-2', 'content.dialogue-pass.act-3', 'content.quest-script.main.act-1.single', 'content.quest-script.main.act-1.multi', 'content.quest-script.main.act-2.single', 'content.quest-script.main.act-2.multi', 'content.quest-script.main.act-3.single', 'content.quest-script.main.act-3.multi', 'content.quest-script.supplemental'], 'contentRevision.artifactKey'),
     expectedArtifactVersion: positiveId(revision.expectedArtifactVersion, 'contentRevision.expectedArtifactVersion'),
@@ -625,10 +626,10 @@ export function parseTtrpgOpenContentRevisionV1(value: unknown): TtrpgOpenConten
     ...(Object.prototype.hasOwnProperty.call(r, 'expectedImpactHash') ? ['expectedImpactHash'] : [])], 'ttrpgContentRevision')
   const expectedArtifactHash = text(r.expectedArtifactHash, 'expectedArtifactHash', 64)
   const expectedPlanHash = text(r.expectedPlanHash, 'expectedPlanHash', 64)
-  if (!isSha256Hash(expectedArtifactHash) || !isSha256Hash(expectedPlanHash)) fail('跑团内容修订 Hash 无效')
-  if (Object.prototype.hasOwnProperty.call(r, 'expectedImpactHash') && !isSha256Hash(r.expectedImpactHash)) fail('跑团修订影响 Hash 无效')
+  if (!isSha256Hash(expectedArtifactHash) || !isSha256Hash(expectedPlanHash)) fail(new SfProjectCopyText("/source_7cc56ad3c03a014f100f9294",'跑团内容修订 Hash 无效'))
+  if (Object.prototype.hasOwnProperty.call(r, 'expectedImpactHash') && !isSha256Hash(r.expectedImpactHash)) fail(new SfProjectCopyText("/source_60ba2b8f58c39a31cbeb63f6",'跑团修订影响 Hash 无效'))
   const authorDraftJson = text(r.authorDraftJson, 'authorDraftJson', 120_000)
-  try { record(JSON.parse(authorDraftJson), 'authorDraftJson') } catch { fail('authorDraftJson 必须是 JSON 对象') }
+  try { record(JSON.parse(authorDraftJson), 'authorDraftJson') } catch { fail(new SfProjectCopyText("/source_03ef6299b650c08fff946501",'authorDraftJson 必须是 JSON 对象')) }
   return {
     artifactKey: enumValue(r.artifactKey, ['ttrpg.open.source-facts', 'ttrpg.open.rule-system', 'ttrpg.open.situation-layer'], 'artifactKey'),
     expectedArtifactVersion: positiveId(r.expectedArtifactVersion, 'expectedArtifactVersion'),
@@ -643,19 +644,19 @@ export function parseTextOpenWorldContentRevisionV1(value: unknown): TextOpenWor
   const revision = record(value, 'openWorldContentRevision')
   exactKeys(revision, ['taskKey', 'expectedPlanHash', 'expectedControlEpoch', 'expectedArtifacts', 'note', 'authorDraftJson'], 'openWorldContentRevision')
   const expectedPlanHash = text(revision.expectedPlanHash, 'openWorldContentRevision.expectedPlanHash', 64)
-  if (!isSha256Hash(expectedPlanHash)) fail('openWorldContentRevision.expectedPlanHash 无效')
+  if (!isSha256Hash(expectedPlanHash)) fail(new SfProjectCopyText("/source_900b515a7ff65a5c531e6d2e",'openWorldContentRevision.expectedPlanHash 无效'))
   const authorDraftJson = text(revision.authorDraftJson, 'openWorldContentRevision.authorDraftJson', 120_000)
-  try { record(JSON.parse(authorDraftJson), 'openWorldContentRevision.authorDraftJson') } catch { fail('完整修订稿必须是 JSON 对象') }
-  if (!Array.isArray(revision.expectedArtifacts) || !revision.expectedArtifacts.length || revision.expectedArtifacts.length > 64) fail('修订必须绑定 1～64 个原稿输出')
+  try { record(JSON.parse(authorDraftJson), 'openWorldContentRevision.authorDraftJson') } catch { fail(new SfProjectCopyText("/source_f986fd25e0b59ff9fbef8679",'完整修订稿必须是 JSON 对象')) }
+  if (!Array.isArray(revision.expectedArtifacts) || !revision.expectedArtifacts.length || revision.expectedArtifacts.length > 64) fail(new SfProjectCopyText("/source_5d61f0da9c30ffeebe727c46",'修订必须绑定 1～64 个原稿输出'))
   const expectedArtifacts = revision.expectedArtifacts.map(value => {
     const item = record(value, 'openWorldContentRevision.expectedArtifacts')
     exactKeys(item, ['artifactKey', 'version', 'contentHash'], 'openWorldContentRevision.expectedArtifacts')
     const contentHash = text(item.contentHash, 'expectedArtifacts.contentHash', 64)
-    if (!isSha256Hash(contentHash)) fail('expectedArtifacts.contentHash 无效')
+    if (!isSha256Hash(contentHash)) fail(new SfProjectCopyText("/source_41b6169c3c1a4450707b9efe",'expectedArtifacts.contentHash 无效'))
     return { artifactKey: stableKey(item.artifactKey, 'expectedArtifacts.artifactKey'),
       version: positiveId(item.version, 'expectedArtifacts.version'), contentHash }
   })
-  if (new Set(expectedArtifacts.map(item => item.artifactKey)).size !== expectedArtifacts.length) fail('修订原稿输出重复')
+  if (new Set(expectedArtifacts.map(item => item.artifactKey)).size !== expectedArtifacts.length) fail(new SfProjectCopyText("/source_123c0a0c6b28f108925c51a9",'修订原稿输出重复'))
   return { taskKey: stableKey(revision.taskKey, 'openWorldContentRevision.taskKey'), expectedPlanHash,
     expectedControlEpoch: finite(revision.expectedControlEpoch, 'openWorldContentRevision.expectedControlEpoch', Number.MAX_SAFE_INTEGER, true),
     expectedArtifacts, note: text(revision.note, 'openWorldContentRevision.note', 2000), authorDraftJson }
@@ -675,7 +676,7 @@ export function parseProductProductionCommandV1(value: unknown): ProductProducti
       'productionKey', 'productType', 'sourceLocator', 'expectedSourceBindingHash', 'userText',
     ])
     if (row.productType !== 'text-open-world' || !isSha256Hash(row.expectedSourceBindingHash)) {
-      fail('文字开放世界 intent 的产品身份或来源 Hash 无效')
+      fail(new SfProjectCopyText("/source_52d11546b23ac28c68b83101",'文字开放世界 intent 的产品身份或来源 Hash 无效'))
     }
     return {
       type,
@@ -708,13 +709,13 @@ export function parseProductProductionCommandV1(value: unknown): ProductProducti
   }
   if (type === 'authorize-start') {
     const commandId = commandHeader(row, type, ['expectedStateRevision', 'briefRevision', 'briefHash', 'authorizationNonce'])
-    if (!isSha256Hash(row.briefHash)) fail('briefHash 无效')
+    if (!isSha256Hash(row.briefHash)) fail(new SfProjectCopyText("/source_c567eecdc051abbf39e26429",'briefHash 无效'))
     return { type, commandId, expectedStateRevision: expectedRevision(row.expectedStateRevision), briefRevision: positiveId(row.briefRevision, 'briefRevision'), briefHash: row.briefHash, authorizationNonce: stableKey(row.authorizationNonce, 'authorizationNonce') }
   }
   if (type === 'adopt-avg-artifact') {
     const commandId = commandHeader(row, type, ['expectedStateRevision', 'expectedBuildRevision', 'controlEpoch',
       'buildNumber', 'artifactKey', 'candidateVersion', 'candidateHash'])
-    if (!isSha256Hash(row.candidateHash)) fail('AVG candidateHash 无效')
+    if (!isSha256Hash(row.candidateHash)) fail(new SfProjectCopyText("/source_c1fe963690bbd3d2972d957b",'AVG candidateHash 无效'))
     return { type, commandId, expectedStateRevision: expectedRevision(row.expectedStateRevision),
       expectedBuildRevision: expectedRevision(row.expectedBuildRevision), controlEpoch: expectedRevision(row.controlEpoch),
       buildNumber: positiveId(row.buildNumber, 'buildNumber'), artifactKey: stableKey(row.artifactKey, 'artifactKey'),
@@ -727,14 +728,14 @@ export function parseProductProductionCommandV1(value: unknown): ProductProducti
       'authorizedAt',
     ])
     if (!isSha256Hash(row.briefHash) || !isSha256Hash(row.expectedPlanHash)) {
-      fail('Creator start 的 briefHash/expectedPlanHash 无效')
+      fail(new SfProjectCopyText("/source_48a5430b8a029eaf72e960e5",'Creator start 的 briefHash/expectedPlanHash 无效'))
     }
     if (!['author-owned', 'licensed', 'public-domain'].includes(String(row.rightsBasis))) {
-      fail('Creator start 的 rightsBasis 无效')
+      fail(new SfProjectCopyText("/source_dcf81c2f977aed5f7f67a158",'Creator start 的 rightsBasis 无效'))
     }
     if (typeof row.rightsNote !== 'string' || !row.rightsNote.trim()
       || row.rightsNote.trim().length > 2_000) {
-      fail('Creator start 的 rightsNote 无效')
+      fail(new SfProjectCopyText("/source_f0d736d2ca99cec4c92625f0",'Creator start 的 rightsNote 无效'))
     }
     record(row.preflight, 'command.preflight')
     record(row.confirmation, 'command.confirmation')
@@ -770,7 +771,7 @@ export function parseProductProductionCommandV1(value: unknown): ProductProducti
       'expectedBasePlanHash', 'expectedHandoffSetHash',
       'expectedImpactPlanHash', 'expectedTargetPlanHash',
     ] as const) {
-      if (!isSha256Hash(row[key])) fail(`Creator repair 的 ${key} 无效`)
+      if (!isSha256Hash(row[key])) fail(((sfDetailP017)=>new SfProjectCopyText("/source_34b16e8ad0a9177bfc0f049c",`Creator repair 的 ${sfDetailP017} 无效`,{p0:sfDetailP017}))(sfCopyParameter(key)))
     }
     return {
       type,
@@ -791,7 +792,7 @@ export function parseProductProductionCommandV1(value: unknown): ProductProducti
       'expectedPrefixHash', 'expectedTargetPlanHash', 'authorizationNonce', 'authorizedAt',
     ])
     for (const key of ['expectedBasePlanHash', 'expectedPrefixHash', 'expectedTargetPlanHash'] as const) {
-      if (!isSha256Hash(row[key])) fail(`Creator budget recovery 的 ${key} 无效`)
+      if (!isSha256Hash(row[key])) fail(((sfDetailP018)=>new SfProjectCopyText("/source_71e83f3da7139c39375e9097",`Creator budget recovery 的 ${sfDetailP018} 无效`,{p0:sfDetailP018}))(sfCopyParameter(key)))
     }
     return { type, commandId, expectedStateRevision: expectedRevision(row.expectedStateRevision),
       baseBuildNumber: positiveId(row.baseBuildNumber, 'baseBuildNumber'),
@@ -811,17 +812,17 @@ export function parseProductProductionCommandV1(value: unknown): ProductProducti
     for (const key of [
       'expectedBasePlanHash', 'expectedMediaPlanHash', 'expectedTargetPlanHash',
     ] as const) {
-      if (!isSha256Hash(row[key])) fail(`Creator media 的 ${key} 无效`)
+      if (!isSha256Hash(row[key])) fail(((sfDetailP019)=>new SfProjectCopyText("/source_0e4bffab5e308d5638421235",`Creator media 的 ${sfDetailP019} 无效`,{p0:sfDetailP019}))(sfCopyParameter(key)))
     }
     if (row.mode !== 'provider-generate' && row.mode !== 'author-import') {
-      fail('Creator media 的 mode 无效')
+      fail(new SfProjectCopyText("/source_91fbb7c6e3d8fad61a624de9",'Creator media 的 mode 无效'))
     }
     const acknowledgement = record(row.acknowledgement, 'command.acknowledgement')
     exactKeys(acknowledgement, [
       'completeBundle', 'rightsAndProvenance', 'costAndProvider', 'oldBuildImmutable',
     ], 'command.acknowledgement')
     if (Object.values(acknowledgement).some(value => value !== true)) {
-      fail('Creator media 的四项作者确认不完整')
+      fail(new SfProjectCopyText("/source_9148267b01a3ce5ab9e80710",'Creator media 的四项作者确认不完整'))
     }
     return {
       type,
@@ -847,7 +848,7 @@ export function parseProductProductionCommandV1(value: unknown): ProductProducti
     const hasContentRevision = Object.prototype.hasOwnProperty.call(row, 'contentRevision')
     const hasTtrpgContentRevision = Object.prototype.hasOwnProperty.call(row, 'ttrpgContentRevision')
     const hasOpenWorldRevision = Object.prototype.hasOwnProperty.call(row, 'openWorldContentRevision')
-    if ([hasContentRevision, hasTtrpgContentRevision, hasOpenWorldRevision].filter(Boolean).length > 1) fail('一次恢复只能修订一个产品的内容，不能混用不同产品的修订')
+    if ([hasContentRevision, hasTtrpgContentRevision, hasOpenWorldRevision].filter(Boolean).length > 1) fail(new SfProjectCopyText("/source_03cbbacf231f1c0642689c6b",'一次恢复只能修订一个产品的内容，不能混用不同产品的修订'))
     const hasPausedReservations = Object.prototype.hasOwnProperty.call(row, 'pausedReservationDispositions')
     const commandId = commandHeader(row, type, [
       'expectedStateRevision',
@@ -864,7 +865,7 @@ export function parseProductProductionCommandV1(value: unknown): ProductProducti
           if (!Array.isArray(row.pausedReservationDispositions)
             || row.pausedReservationDispositions.length < 1
             || row.pausedReservationDispositions.length > 64) {
-            fail('resume.pausedReservationDispositions 必须是 1～64 项数组')
+            fail(new SfProjectCopyText("/source_23fb019b2e706bfb3ce3f05f",'resume.pausedReservationDispositions 必须是 1～64 项数组'))
           }
           const seen = new Set<string>()
           return row.pausedReservationDispositions.map((value, index) => {
@@ -887,7 +888,7 @@ export function parseProductProductionCommandV1(value: unknown): ProductProducti
               ], `resume.pausedReservationDispositions[${index}].disposition`),
             }
             const identity = `${parsed.runId}:${parsed.attempt}`
-            if (seen.has(identity)) fail('resume.pausedReservationDispositions 存在重复 attempt')
+            if (seen.has(identity)) fail(new SfProjectCopyText("/source_cf88543b26039139d8904f04",'resume.pausedReservationDispositions 存在重复 attempt'))
             seen.add(identity)
             return parsed
           })
@@ -910,15 +911,15 @@ export function parseProductProductionCommandV1(value: unknown): ProductProducti
     const commandId = commandHeader(row, type, ['expectedStateRevision', 'buildNumber', 'controlEpoch', 'planHash', 'ledgerHash', 'anchor', 'proofs'])
     const anchor = record(row.anchor, 'anchor')
     exactKeys(anchor, ['artifactKey', 'version', 'contentHash'], 'anchor')
-    if (!isSha256Hash(row.planHash) || !isSha256Hash(row.ledgerHash) || !isSha256Hash(anchor.contentHash)) fail('未发送记账必须绑定原计划、账本和原稿 Hash')
-    if (!Array.isArray(row.proofs) || row.proofs.length < 1 || row.proofs.length > 16) fail('未发送记账必须明确核对 1～16 条证明')
+    if (!isSha256Hash(row.planHash) || !isSha256Hash(row.ledgerHash) || !isSha256Hash(anchor.contentHash)) fail(new SfProjectCopyText("/source_e23e5aec23bae36ef9b0832c",'未发送记账必须绑定原计划、账本和原稿 Hash'))
+    if (!Array.isArray(row.proofs) || row.proofs.length < 1 || row.proofs.length > 16) fail(new SfProjectCopyText("/source_6e825dc4a2561dbd1c580aa7",'未发送记账必须明确核对 1～16 条证明'))
     const proofs = row.proofs.map(value => {
       const proof = record(value, 'proof')
       exactKeys(proof, ['attemptKeyHash', 'proofHash'], 'proof')
-      if (!isSha256Hash(proof.attemptKeyHash) || !isSha256Hash(proof.proofHash)) fail('未发送记账证明 Hash 无效')
+      if (!isSha256Hash(proof.attemptKeyHash) || !isSha256Hash(proof.proofHash)) fail(new SfProjectCopyText("/source_37206a3c0485e2e081f8b318",'未发送记账证明 Hash 无效'))
       return { attemptKeyHash: proof.attemptKeyHash, proofHash: proof.proofHash }
     })
-    if (new Set(proofs.map(proof => proof.attemptKeyHash)).size !== proofs.length) fail('未发送记账证明重复')
+    if (new Set(proofs.map(proof => proof.attemptKeyHash)).size !== proofs.length) fail(new SfProjectCopyText("/source_68c2828f83254089ffd75dfd",'未发送记账证明重复'))
     return { type, commandId, expectedStateRevision: expectedRevision(row.expectedStateRevision),
       buildNumber: positiveId(row.buildNumber, 'buildNumber'), controlEpoch: expectedRevision(row.controlEpoch),
       planHash: row.planHash, ledgerHash: row.ledgerHash,
@@ -928,7 +929,7 @@ export function parseProductProductionCommandV1(value: unknown): ProductProducti
   if (type === 'book-original-response') {
     const commandId = commandHeader(row, type, ['expectedStateRevision', 'buildNumber', 'controlEpoch', 'planHash',
       'taskKey', 'originalRunId', 'originalAttempt', 'captureRunId', 'captureReceiptHash', 'disposition'])
-    if (!isSha256Hash(row.planHash) || !isSha256Hash(row.captureReceiptHash)) fail('原回答记账必须绑定准确 Plan 与保留回执 hash')
+    if (!isSha256Hash(row.planHash) || !isSha256Hash(row.captureReceiptHash)) fail(new SfProjectCopyText("/source_9153a422e2476f245f259f73",'原回答记账必须绑定准确 Plan 与保留回执 hash'))
     return { type, commandId, expectedStateRevision: expectedRevision(row.expectedStateRevision),
       buildNumber: positiveId(row.buildNumber, 'buildNumber'),
       controlEpoch: finite(row.controlEpoch, 'controlEpoch', Number.MAX_SAFE_INTEGER, true),
@@ -941,20 +942,20 @@ export function parseProductProductionCommandV1(value: unknown): ProductProducti
   if (type === 'request-preview') return { type, commandId: commandHeader(row, type, ['expectedStateRevision', 'buildNumber']), expectedStateRevision: expectedRevision(row.expectedStateRevision), buildNumber: positiveId(row.buildNumber, 'buildNumber') }
   if (type === 'revise-text-content') {
     const commandId = commandHeader(row, type, ['expectedStateRevision', 'buildNumber', 'revisions', 'retainedImages', 'preserveVisualContract'])
-    if (row.preserveVisualContract !== true) fail('文字修订必须明确保留视觉合同；视觉变化请使用视觉演化')
-    if (!Array.isArray(row.revisions) || row.revisions.length < 1 || row.revisions.length > 24) fail('内容修订必须是 1～24 项数组')
+    if (row.preserveVisualContract !== true) fail(new SfProjectCopyText("/source_49c26cc10ccc9f11fc191ae5",'文字修订必须明确保留视觉合同；视觉变化请使用视觉演化'))
+    if (!Array.isArray(row.revisions) || row.revisions.length < 1 || row.revisions.length > 24) fail(new SfProjectCopyText("/source_c5b8566b124fece1c9cf8978",'内容修订必须是 1～24 项数组'))
     const revisions = row.revisions.map(parseTextAdventureContentRevisionV1)
     if (new Set(revisions.map(item => item.artifactKey)).size !== revisions.length
-      || revisions.reduce((sum, item) => sum + item.authorDraftJson.length, 0) > 600_000) fail('内容修订重复或超过总长度预算')
-    if (!Array.isArray(row.retainedImages) || row.retainedImages.length > 24) fail('保留图片必须是有界数组')
+      || revisions.reduce((sum, item) => sum + item.authorDraftJson.length, 0) > 600_000) fail(new SfProjectCopyText("/source_06cc1845044185fa9b92c71c",'内容修订重复或超过总长度预算'))
+    if (!Array.isArray(row.retainedImages) || row.retainedImages.length > 24) fail(new SfProjectCopyText("/source_990b7a8f88ffa074550b222d",'保留图片必须是有界数组'))
     const retainedImages = row.retainedImages.map((value, index) => {
       const item = record(value, `retainedImages[${index}]`)
       exactKeys(item, ['artifactKey', 'expectedArtifactHash'], 'retainedImages')
       const artifactKey = stableKey(item.artifactKey, 'retainedImages.artifactKey')
-      if (!/^media\.visual\.\d{3}$/.test(artifactKey) || !isSha256Hash(item.expectedArtifactHash)) fail('保留图片 key/hash 无效')
+      if (!/^media\.visual\.\d{3}$/.test(artifactKey) || !isSha256Hash(item.expectedArtifactHash)) fail(new SfProjectCopyText("/source_3e5e8da48793630b67ad79eb",'保留图片 key/hash 无效'))
       return { artifactKey, expectedArtifactHash: item.expectedArtifactHash }
     })
-    if (new Set(retainedImages.map(item => item.artifactKey)).size !== retainedImages.length) fail('保留图片重复')
+    if (new Set(retainedImages.map(item => item.artifactKey)).size !== retainedImages.length) fail(new SfProjectCopyText("/source_f8c319880a8944613e004c66",'保留图片重复'))
     return { type, commandId, expectedStateRevision: expectedRevision(row.expectedStateRevision),
       buildNumber: positiveId(row.buildNumber, 'buildNumber'), revisions, retainedImages, preserveVisualContract: true }
   }
@@ -963,7 +964,7 @@ export function parseProductProductionCommandV1(value: unknown): ProductProducti
       'expectedStateRevision', 'buildNumber', 'artifactKey', 'expectedArtifactHash', 'action',
       ...(Object.prototype.hasOwnProperty.call(row, 'repairFeedback') ? ['repairFeedback'] : []), 'replacement',
     ])
-    if (!isSha256Hash(row.expectedArtifactHash)) fail('expectedArtifactHash 无效')
+    if (!isSha256Hash(row.expectedArtifactHash)) fail(new SfProjectCopyText("/source_5d1bd83ff82c0216ca54ba45",'expectedArtifactHash 无效'))
     const action = enumValue(row.action, ['upload-replacement', 'regenerate', 'lock', 'unlock'], 'action')
     let repairFeedback: Extract<ProductProductionCommandV1, { type: 'revise-media-asset' }>['repairFeedback'] = null
     if (row.repairFeedback != null) {
@@ -972,7 +973,7 @@ export function parseProductProductionCommandV1(value: unknown): ProductProducti
         'sourceGateReceiptHash', 'sourceEvidenceHash', 'priorContentHash', 'note',
       ], 'repairFeedback')
       if (!isSha256Hash(item.sourceGateReceiptHash) || !isSha256Hash(item.sourceEvidenceHash)
-        || !isSha256Hash(item.priorContentHash)) fail('repairFeedback hash 无效')
+        || !isSha256Hash(item.priorContentHash)) fail(new SfProjectCopyText("/source_cf0f36fe7d9963c5aac06ebf",'repairFeedback hash 无效'))
       repairFeedback = {
         sourceGateReceiptHash: item.sourceGateReceiptHash,
         sourceEvidenceHash: item.sourceEvidenceHash,
@@ -987,14 +988,14 @@ export function parseProductProductionCommandV1(value: unknown): ProductProducti
         'blobObjectId', 'contentHash', 'mimeType', 'byteSize', 'width', 'height', 'altText',
         'license', 'commercialUse', 'redistribution', 'declaration', 'attribution',
       ], 'replacement')
-      if (!isSha256Hash(item.contentHash)) fail('replacement.contentHash 无效')
+      if (!isSha256Hash(item.contentHash)) fail(new SfProjectCopyText("/source_1174352cf5ac73137853b6bf",'replacement.contentHash 无效'))
       if (typeof item.commercialUse !== 'boolean' || typeof item.redistribution !== 'boolean') {
-        fail('replacement 权利布尔值无效')
+        fail(new SfProjectCopyText("/source_249ce6702d164fb2dc7543ee",'replacement 权利布尔值无效'))
       }
       const byteSize = finite(item.byteSize, 'replacement.byteSize', 100 * 1024 * 1024, true)
       const width = finite(item.width, 'replacement.width', 10_000, true)
       const height = finite(item.height, 'replacement.height', 10_000, true)
-      if (byteSize < 1 || width < 1 || height < 1) fail('replacement 大小与尺寸必须为正整数')
+      if (byteSize < 1 || width < 1 || height < 1) fail(new SfProjectCopyText("/source_9e05cd4eb2d6281e547fde5a",'replacement 大小与尺寸必须为正整数'))
       replacement = {
         blobObjectId: positiveId(item.blobObjectId, 'replacement.blobObjectId'),
         contentHash: item.contentHash,
@@ -1009,10 +1010,10 @@ export function parseProductProductionCommandV1(value: unknown): ProductProducti
       }
     }
     if ((action === 'upload-replacement') !== (replacement != null)) {
-      fail('仅 upload-replacement 必须携带 replacement')
+      fail(new SfProjectCopyText("/source_3c71bad6c8e4c4c1970e8d70",'仅 upload-replacement 必须携带 replacement'))
     }
     if ((action === 'regenerate') !== (repairFeedback != null)) {
-      fail('仅 regenerate 必须携带已冻结的作者退回证据')
+      fail(new SfProjectCopyText("/source_b37c2db4697e8994792c5b24",'仅 regenerate 必须携带已冻结的作者退回证据'))
     }
     return {
       type, commandId, expectedStateRevision: expectedRevision(row.expectedStateRevision),
@@ -1032,25 +1033,25 @@ export function parseProductProductionCommandV1(value: unknown): ProductProducti
       const review = record(row.authorReview, 'authorReview')
       exactKeys(review, ['sourceGateReceiptHash', 'sourceEvidenceHash'], 'authorReview')
       if (!isSha256Hash(review.sourceGateReceiptHash) || !isSha256Hash(review.sourceEvidenceHash)) {
-        fail('authorReview hash 无效')
+        fail(new SfProjectCopyText("/source_dd337d73bc993ea1a6fa98b2",'authorReview hash 无效'))
       }
       authorReview = { sourceGateReceiptHash: review.sourceGateReceiptHash, sourceEvidenceHash: review.sourceEvidenceHash }
     }
     if (row.action !== 'regenerate' || !Array.isArray(row.targets)
       || row.targets.length < 1 || row.targets.length > 24) {
-      fail('批量媒资修订只允许 1–24 个 regenerate 目标')
+      fail(new SfProjectCopyText("/source_1b93b7854509c9bdeddad3fc",'批量媒资修订只允许 1–24 个 regenerate 目标'))
     }
     const targets = row.targets.map((value, index) => {
       const target = record(value, `targets[${index}]`)
       exactKeys(target, ['artifactKey', 'expectedArtifactHash'], `targets[${index}]`)
-      if (!isSha256Hash(target.expectedArtifactHash)) fail(`targets[${index}].expectedArtifactHash 无效`)
+      if (!isSha256Hash(target.expectedArtifactHash)) fail(((sfDetailP020)=>new SfProjectCopyText("/source_5d3fa0853f22ecfc9a5d0256",`targets[${sfDetailP020}].expectedArtifactHash 无效`,{p0:sfDetailP020}))(sfCopyParameter(index)))
       return {
         artifactKey: stableKey(target.artifactKey, `targets[${index}].artifactKey`),
         expectedArtifactHash: target.expectedArtifactHash,
       }
     })
     if (new Set(targets.map(target => target.artifactKey)).size !== targets.length) {
-      fail('批量媒资修订目标重复')
+      fail(new SfProjectCopyText("/source_9e2118be0919fe35aed97fb5",'批量媒资修订目标重复'))
     }
     return {
       type, commandId, expectedStateRevision: expectedRevision(row.expectedStateRevision),
@@ -1066,9 +1067,9 @@ export function parseProductProductionCommandV1(value: unknown): ProductProducti
       'expectedStateRevision', 'buildNumber', 'expectedManifestHash', 'adoptionIntentHash',
       ...(creatorReleaseAuthorizationHash == null ? [] : ['creatorReleaseAuthorizationHash']),
     ])
-    if (!isSha256Hash(row.expectedManifestHash) || !isSha256Hash(row.adoptionIntentHash)) fail('publish hash 无效')
+    if (!isSha256Hash(row.expectedManifestHash) || !isSha256Hash(row.adoptionIntentHash)) fail(new SfProjectCopyText("/source_162e9f4d8eae75417c8908f8",'publish hash 无效'))
     if (creatorReleaseAuthorizationHash != null && !isSha256Hash(creatorReleaseAuthorizationHash)) {
-      fail('creatorReleaseAuthorizationHash 无效')
+      fail(new SfProjectCopyText("/source_d9df134eac1a4f797ca2bb1e",'creatorReleaseAuthorizationHash 无效'))
     }
     return {
       type, commandId, expectedStateRevision: expectedRevision(row.expectedStateRevision),
@@ -1080,7 +1081,7 @@ export function parseProductProductionCommandV1(value: unknown): ProductProducti
   const commandId = commandHeader(row, type, ['expectedStateRevision', 'base', 'userText', 'affectedLanes'])
   const affectedLanes = stringArray(row.affectedLanes, 'affectedLanes', EVOLUTION_LANES.length, true)
     .map((lane, index) => enumValue(lane, EVOLUTION_LANES, `affectedLanes[${index}]`))
-  if (!affectedLanes.length) fail('affectedLanes 不能为空')
+  if (!affectedLanes.length) fail(new SfProjectCopyText("/source_293d33630e0e7d79dde92f84",'affectedLanes 不能为空'))
   return {
     type, commandId, expectedStateRevision: expectedRevision(row.expectedStateRevision),
     base: parseEvolutionBase(row.base, 'base'), userText: text(row.userText, 'userText', 20_000),

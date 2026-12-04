@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {CharacterInteractionRuntimeState} from '../types'
 import type {ChatActorSituationRequestV1, ChatNarrativeActionV1} from '../types/chat-narrative'
@@ -11,15 +12,15 @@ export function assertChatInquirySettlementOutputV1(value: unknown, version: str
   if (!value || typeof value !== 'object' || Array.isArray(value)) return
   const request = (value as Record<string, unknown>).situationRequest
   if (request && typeof request === 'object' && (request as Record<string, unknown>).purpose === 'inquiry-result'
-    && !supportsChatInquirySettlementV1(version)) fail('旧输出合同不能添加已完成询问结算标记')
+    && !supportsChatInquirySettlementV1(version)) fail(new SfProjectCopyText("/source_9199df4177944c880980b403",'旧输出合同不能添加已完成询问结算标记'))
 }
-function fail(message: string): never {throw ((sfErrorP0) => new SfProjectCopyError("/source_1e6e43fa47264334c9d3f8f7", `[chat-inquiry-settlement] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)}
+function fail(message: string | SfProjectCopyFragment): never {throw ((sfErrorP0) => new SfProjectCopyError("/source_1e6e43fa47264334c9d3f8f7", `[chat-inquiry-settlement] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message))}
 
 export function assertChatInquiryRespondentReferenceV1(value: Record<string, unknown>): void {
   if (typeof value.respondentFactKey !== 'string' || !/^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,159}$/.test(value.respondentFactKey)
     || typeof value.respondentName !== 'string' || !value.respondentName.trim() || value.respondentName.length > 200
     || typeof value.respondentExcerpt !== 'string' || !value.respondentExcerpt.trim() || value.respondentExcerpt.length > 2000
-    || !value.respondentExcerpt.includes(value.respondentName)) fail('询问对象必须有明确姓名及逐字人物依据')
+    || !value.respondentExcerpt.includes(value.respondentName)) fail(new SfProjectCopyText("/source_122f9918edcdf3615192309c",'询问对象必须有明确姓名及逐字人物依据'))
 }
 
 type CompletedRequest = Extract<ChatActorSituationRequestV1, {purpose: 'inquiry-result'}>
@@ -27,11 +28,11 @@ function assertRespondent(state: CharacterInteractionRuntimeState, request: Comp
   assertChatInquiryRespondentReferenceV1(request)
   const story = state.chatNarrative!, fact = story.situation.facts.find(f => f.factKey === request.respondentFactKey)
   if (story.permissions.allowInquiryResults !== true || story.permissions.allowActorSituationExpansion !== true
-    || !story.permissions.allowedNewFactKinds.includes('observation') || story.permissions.maxNewFactsPerAction < 1) fail('作品未授权询问结果')
+    || !story.permissions.allowedNewFactKinds.includes('observation') || story.permissions.maxNewFactsPerAction < 1) fail(new SfProjectCopyText("/source_5b39ef3e824427b3b700d95e",'作品未授权询问结果'))
   if (!fact || !fact.audienceKeys.includes(actorKey) || fact.sourceEventSequence !== 0 && fact.sourceEventSequence >= at
-    || !request.evidenceFactKeys.includes(fact.factKey) || !fact.text.includes(request.respondentExcerpt)) fail('询问对象须来自提问前已知且实际引用的原事实')
+    || !request.evidenceFactKeys.includes(fact.factKey) || !fact.text.includes(request.respondentExcerpt)) fail(new SfProjectCopyText("/source_7e21b91823f900ffd19daef8",'询问对象须来自提问前已知且实际引用的原事实'))
   if ([state.playerKey, story.persona.name].includes(request.respondentName)
-    || state.profiles.some(p => p.name === request.respondentName || p.participantKey === request.respondentName)) fail('询问结算不能代替玩家或可调度角色回答')
+    || state.profiles.some(p => p.name === request.respondentName || p.participantKey === request.respondentName)) fail(new SfProjectCopyText("/source_dfae02f524aa2ac56d0711de",'询问结算不能代替玩家或可调度角色回答'))
 }
 
 /** Marks only an actual question in this candidate. Whether it is a question,
@@ -39,7 +40,7 @@ function assertRespondent(state: CharacterInteractionRuntimeState, request: Comp
 export function assertChatInquirySettlementActionV1(state: CharacterInteractionRuntimeState, action: ChatNarrativeActionV1, actorKey: string, at: number): void {
   const request = action.situationRequest
   if (request?.purpose !== 'inquiry-result') return
-  if (!['speak', 'complete'].includes(action.kind) || action.waitingForPlayer || !action.text.includes(request.evidenceExcerpt)) fail('询问结算必须绑定本次已经问出的原话且不等待玩家决定')
+  if (!['speak', 'complete'].includes(action.kind) || action.waitingForPlayer || !action.text.includes(request.evidenceExcerpt)) fail(new SfProjectCopyText("/source_0d94c26a805d1f4efb7c1757",'询问结算必须绑定本次已经问出的原话且不等待玩家决定'))
   assertRespondent(state, request, actorKey, at)
 }
 
@@ -48,8 +49,8 @@ export function assertChatInquirySettlementSourcesV1(state: CharacterInteraction
   const pending = state.chatNarrative?.pendingSituation
   if (pending?.purpose !== 'inquiry-result') return
   const question = state.messages.find(m => m.eventSequence === pending.sourceEventSequence && m.role === 'character' && m.speakerKey === pending.actorKey)
-  if (!question || !question.text.includes(pending.evidenceExcerpt)) fail('待询问结果缺少同一已提交问题原文')
-  if (state.chatNarrative!.inquiryHistory?.some(r => r.questionSequence === pending.sourceEventSequence)) fail('已回答问题不能保留待结算标记')
+  if (!question || !question.text.includes(pending.evidenceExcerpt)) fail(new SfProjectCopyText("/source_59cff08f75d9d457f66d1c5d",'待询问结果缺少同一已提交问题原文'))
+  if (state.chatNarrative!.inquiryHistory?.some(r => r.questionSequence === pending.sourceEventSequence)) fail(new SfProjectCopyText("/source_5b65c64efb0dde0e9f7a7048",'已回答问题不能保留待结算标记'))
   assertRespondent(state, pending, pending.actorKey, pending.sourceEventSequence)
 }
 

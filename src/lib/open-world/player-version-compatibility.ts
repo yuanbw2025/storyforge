@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import {
@@ -82,8 +83,8 @@ const NO_MIGRATION = {
   reason: 'not-applicable',
 } as const
 
-function fail(message: string): never {
-  throw ((sfErrorP0) => new SfProjectCopyError("/source_b377dbf6c1621362f295e746", `[text-open-world-player-versions] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
+function fail(message: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_b377dbf6c1621362f295e746", `[text-open-world-player-versions] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message))
 }
 
 function unavailable(
@@ -112,7 +113,7 @@ function assertPublicReleaseRoot(release: ProductRelease): asserts release is Pr
     || typeof release.label !== 'string' || !release.label.trim() || release.label.length > 2_000
     || typeof release.productionKey !== 'string' || !release.productionKey.trim()
     || release.productionKey.length > 500) {
-    fail('Release 根记录元数据无效')
+    fail(new SfProjectCopyText("/source_10a782a2b4d35de50d8a09c9",'Release 根记录元数据无效'))
   }
 }
 
@@ -122,12 +123,12 @@ export async function verifyOwnedTextOpenWorldPlayerReleaseV1(
 ): Promise<VerifiedTextOpenWorldPlayerReleaseV1> {
   assertPublicReleaseRoot(release)
   if (!await assertRecordInScope(scope, 'productReleases', release, { owner: 'work' })) {
-    fail('Release 不属于当前 Work')
+    fail(new SfProjectCopyText("/source_e80354863e128c4925f7ef01",'Release 不属于当前 Work'))
   }
   const unchanged = await assertProductReleaseUnchanged(release.id)
   assertPublicReleaseRoot(unchanged)
   if (!await assertRecordInScope(scope, 'productReleases', unchanged, { owner: 'work' })) {
-    fail('Release 不属于当前 Work')
+    fail(new SfProjectCopyText("/source_e80354863e128c4925f7ef01",'Release 不属于当前 Work'))
   }
   const manifest = await verifyProductReleaseManifestV1(unchanged.manifestJson)
   classifyTextOpenWorldRuntimePackageShapeV1(manifest.runtimePackage)
@@ -136,7 +137,7 @@ export async function verifyOwnedTextOpenWorldPlayerReleaseV1(
     || unchanged.productionKey !== manifest.productionProvenance.productionKey
     || unchanged.productionKey !== manifest.lineage.productInstanceKey
     || unchanged.version !== manifest.lineage.releaseVersion) {
-    fail('Release 根记录与核验清单身份不一致')
+    fail(new SfProjectCopyText("/source_94a5d3fa4072954189e6319b",'Release 根记录与核验清单身份不一致'))
   }
   return { release: unchanged, manifest }
 }
@@ -184,12 +185,12 @@ export async function projectTextOpenWorldPlayerVersionCompatibilityV1(input: {
   currentSessionId: number
 }): Promise<TextOpenWorldPlayerVersionCompatibilityProjectionV1> {
   if (!Number.isSafeInteger(input.currentSessionId) || input.currentSessionId <= 0) {
-    fail('currentSessionId 无效')
+    fail(new SfProjectCopyText("/source_fe32f23a777f0c42094f4f7f",'currentSessionId 无效'))
   }
   const scope = await resolveScope({ scope: input.scope })
   const session = await db.productRuntimeSessions.get(input.currentSessionId)
-  if (!session || !sessionBelongsToScope(session, scope)) fail('Session 不存在或跨 Work')
-  if (session.kind !== 'text-open-world') fail('Session 不是文字开放世界实例')
+  if (!session || !sessionBelongsToScope(session, scope)) fail(new SfProjectCopyText("/source_1af3d398e5bd663ef4ef031f",'Session 不存在或跨 Work'))
+  if (session.kind !== 'text-open-world') fail(new SfProjectCopyText("/source_17557cfd5e6a2c8b3545f7d8",'Session 不是文字开放世界实例'))
 
   if (session.productReleaseId == null) {
     return unavailable('build-preview-excluded', {

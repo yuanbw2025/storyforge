@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   TextOpenWorldObjectiveStatusV1,
@@ -23,7 +24,7 @@ const HUD_TRACKABLE_QUEST_STATUSES = new Set<TextOpenWorldQuestStatusV1>([
   'suspended',
 ])
 
-function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_f78571ea80f85459520451af", `[text-open-world-player-hud] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
+function fail(message: string | SfProjectCopyFragment): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_f78571ea80f85459520451af", `[text-open-world-player-hud] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message)) }
 function isHudTrackableQuestStatus(value: TextOpenWorldQuestStatusV1): value is TextOpenWorldHudTrackableQuestStatusV1 {
   return HUD_TRACKABLE_QUEST_STATUSES.has(value)
 }
@@ -79,14 +80,14 @@ function projectQuest(
 ): TextOpenWorldPlayerHudQuestV1 | null {
   if (!isHudTrackableQuestStatus(instance.status)) return null
   const definition = modules.quests.quests.find(candidate => candidate.key === instance.definitionKey)
-    ?? fail(`任务实例引用未知定义:${instance.definitionKey}`)
+    ?? fail(((sfDetailP0)=>new SfProjectCopyText("/source_33bd3ac7da031a5a66fa8265",`任务实例引用未知定义:${sfDetailP0}`,{p0:sfDetailP0}))(sfCopyParameter(instance.definitionKey)))
   const currentStage = instance.currentStageKey == null
     ? null
     : modules.quests.stages.find(candidate => candidate.key === instance.currentStageKey)
-      ?? fail(`任务实例引用未知阶段:${instance.currentStageKey}`)
+      ?? fail(((sfDetailP02)=>new SfProjectCopyText("/source_e477ada0442e7aa3d30588b8",`任务实例引用未知阶段:${sfDetailP02}`,{p0:sfDetailP02}))(sfCopyParameter(instance.currentStageKey)))
   const nextRequiredObjective = currentStage?.objectiveKeys
     .map(objectiveKey => modules.quests.objectives.find(candidate => candidate.key === objectiveKey)
-      ?? fail(`任务阶段引用未知目标:${objectiveKey}`))
+      ?? fail(((sfDetailP03)=>new SfProjectCopyText("/source_cec51cff22d657c72a82340e",`任务阶段引用未知目标:${sfDetailP03}`,{p0:sfDetailP03}))(sfCopyParameter(objectiveKey))))
     .find(objective => !objective.optional && instance.objectiveStatusByKey[objective.key] !== 'completed')
     ?? null
   return {
@@ -124,12 +125,12 @@ export function projectTextOpenWorldPlayerHudV1(
     parsedModules: modules,
   })
   const location = modules.world.locations.find(candidate => candidate.key === state.map.currentLocationKey)
-    ?? fail(`当前位置不存在于冻结世界:${state.map.currentLocationKey}`)
+    ?? fail(((sfDetailP04)=>new SfProjectCopyText("/source_40e4d9e7f3b16842b4a76a2f",`当前位置不存在于冻结世界:${sfDetailP04}`,{p0:sfDetailP04}))(sfCopyParameter(state.map.currentLocationKey)))
   const region = modules.world.regions.find(candidate => candidate.key === location.regionKey)
-    ?? fail(`当前位置引用未知地区:${location.regionKey}`)
+    ?? fail(((sfDetailP05)=>new SfProjectCopyText("/source_dc5af2108a01b0c9d96a3df4",`当前位置引用未知地区:${sfDetailP05}`,{p0:sfDetailP05}))(sfCopyParameter(location.regionKey)))
   const instanceFor = (instanceKey: string | null) => instanceKey == null
     ? null
-    : state.quests.instancesByKey[instanceKey] ?? fail(`任务追踪引用未知实例:${instanceKey}`)
+    : state.quests.instancesByKey[instanceKey] ?? fail(((sfDetailP06)=>new SfProjectCopyText("/source_b03cb9399720f59a460ec0f2",`任务追踪引用未知实例:${sfDetailP06}`,{p0:sfDetailP06}))(sfCopyParameter(instanceKey)))
   const primaryInstance = instanceFor(state.quests.tracking.primaryInstanceKey)
   const primaryQuest = primaryInstance ? projectQuest(primaryInstance, modules, state.time.worldMinute) : null
   const pinnedQuests = state.quests.tracking.pinnedInstanceKeys

@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { estimateTokens } from '../ai/context-budget'
 import { hashCanonicalValue } from '../agent/run/hash'
@@ -62,20 +63,20 @@ export interface TextOpenWorldRuntimeAIContextPreparationV1 {
   selection: TextOpenWorldRuntimeAIContextSelectionV1
 }
 
-function fail(message: string): never {
-  throw ((sfErrorP0) => new SfProjectCopyError("/source_3bdd57b700a6927d8bf4120e", `[text-open-world-runtime-ai-context] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
+function fail(message: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_3bdd57b700a6927d8bf4120e", `[text-open-world-runtime-ai-context] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message))
 }
 
-function normalizedToken(value: string | undefined, label: string): string | undefined {
+function normalizedToken(value: string | undefined, label: string | SfProjectCopyFragment): string | undefined {
   if (value == null) return undefined
   const result = value.trim().normalize('NFC')
-  if (!result || result.length > 200 || /\s/.test(result)) fail(`${label}无效`)
+  if (!result || result.length > 200 || /\s/.test(result)) fail(((sfDetailP0)=>new SfProjectCopyText("/source_a02a101b9f8d52b5699a36a8",`${sfDetailP0}无效`,{p0:sfDetailP0}))(sfCopyParameter(label)))
   return result
 }
 
-function normalizedTokens(values: readonly string[] | undefined, label: string): string[] {
+function normalizedTokens(values: readonly string[] | undefined, label: string | SfProjectCopyFragment): string[] {
   const result = [...new Set((values ?? []).map(value => normalizedToken(value, label)!))].sort()
-  if (result.length > 64) fail(`${label}超过64项显式证据上限`)
+  if (result.length > 64) fail(((sfDetailP02)=>new SfProjectCopyText("/source_675f392f63be5e090769073e",`${sfDetailP02}超过64项显式证据上限`,{p0:sfDetailP02}))(sfCopyParameter(label)))
   return result
 }
 
@@ -138,19 +139,19 @@ function assertCapabilityInputs(input: {
   directorTrigger?: string
 }): void {
   if (input.skillId === 'prose.text-open-world-runtime-dialogue' && !input.targetActorKey) {
-    fail('NPC对白必须指定当前在场targetActorKey')
+    fail(new SfProjectCopyText("/source_a96a95f1e0c1c8cfca6ec16a",'NPC对白必须指定当前在场targetActorKey'))
   }
   if (input.skillId === 'prose.text-open-world-runtime-expression' && !input.terminalCommandIds.length) {
-    fail('结果演绎必须指定至少一个已提交terminalCommandId')
+    fail(new SfProjectCopyText("/source_dfc0a61ec9a7c3184664c263",'结果演绎必须指定至少一个已提交terminalCommandId'))
   }
   if (input.skillId === 'prose.text-open-world-runtime-quest-packaging' && !input.selectedTemplateKey) {
-    fail('地区任务包装必须指定代码已选selectedTemplateKey')
+    fail(new SfProjectCopyText("/source_702a9de7ba703c4394e71dde",'地区任务包装必须指定代码已选selectedTemplateKey'))
   }
   if (input.skillId === 'prose.text-open-world-runtime-direction' && !input.directorTrigger) {
-    fail('导演建议必须指定代码当前评估的directorTrigger')
+    fail(new SfProjectCopyText("/source_03baada8b40a8cf87f6f793f",'导演建议必须指定代码当前评估的directorTrigger'))
   }
   if (input.skillId === 'prose.text-open-world-runtime-memory' && !input.targetActorKey) {
-    fail('最小记忆上下文必须指定当前角色作用域；终态命令窗口可以为空')
+    fail(new SfProjectCopyText("/source_160855830973aadf805fe86b",'最小记忆上下文必须指定当前角色作用域；终态命令窗口可以为空'))
   }
 }
 
@@ -169,7 +170,7 @@ function assertExactRuntimeBoundary(input: {
     || runtime.stateHash !== input.stateHash
     || runtime.visibilityHash !== input.visibilityHash
     || runtime.releaseHash !== input.runtimeSourceHash) {
-    fail('RunContract的Release/Session/Sequence/State/Visibility边界与当前资源目录不一致')
+    fail(new SfProjectCopyText("/source_a045de2ca723b82669474874",'RunContract的Release/Session/Sequence/State/Visibility边界与当前资源目录不一致'))
   }
 }
 
@@ -183,9 +184,9 @@ export async function prepareTextOpenWorldRuntimeAIContextV1(
   input: TextOpenWorldRuntimeAIContextRequestV1,
 ): Promise<TextOpenWorldRuntimeAIContextPreparationV1> {
   const objective = input.objective.trim().normalize('NFC')
-  if (!objective || objective.length > 4_000) fail('objective无效')
-  const runtime = input.contractScope.runtime ?? fail('RunContract缺少runtime边界')
-  if (input.contractScope.projectId !== input.scope.projectId) fail('RunContract与WorkspaceScope项目不一致')
+  if (!objective || objective.length > 4_000) fail(new SfProjectCopyText("/source_5c85d49048e12605a1d4d1c4",'objective无效'))
+  const runtime = input.contractScope.runtime ?? fail(new SfProjectCopyText("/source_9f3de56a28ce93c284fe5f3a",'RunContract缺少runtime边界'))
+  if (input.contractScope.projectId !== input.scope.projectId) fail(new SfProjectCopyText("/source_037b41f65271a7b48da44342",'RunContract与WorkspaceScope项目不一致'))
   const targetActorKey = normalizedToken(input.targetActorKey, 'targetActorKey')
   const targetSceneKey = normalizedToken(input.targetSceneKey, 'targetSceneKey')
   const targetQuestInstanceKey = normalizedToken(input.targetQuestInstanceKey, 'targetQuestInstanceKey')
@@ -247,8 +248,8 @@ export async function prepareTextOpenWorldRuntimeAIContextV1(
       .sort(),
   }))
   const missing = sliceCoverage.filter(item => item.resourceKeys.length === 0)
-  if (missing.length) fail(`逻辑读取片缺少授权资源:${missing.map(item => item.logicalSlice).join('、')}`)
-  if (!allowedResourceKeys.length || !mandatoryResourceKeys.length) fail('当前Skill没有可执行的资源选择计划')
+  if (missing.length) fail(((sfDetailP03)=>new SfProjectCopyText("/source_24c8c43cb6ba68192a94877d",`逻辑读取片缺少授权资源:${sfDetailP03}`,{p0:sfDetailP03}))(sfCopyParameter(missing.map(item => item.logicalSlice).join('、'))))
+  if (!allowedResourceKeys.length || !mandatoryResourceKeys.length) fail(new SfProjectCopyText("/source_838abb56e623ea70148cebbe",'当前Skill没有可执行的资源选择计划'))
   const entityKeys = [
     targetActorKey,
     targetSceneKey,
@@ -279,7 +280,7 @@ export async function prepareTextOpenWorldRuntimeAIContextV1(
     resourceKeys: item.resourceKeys.filter(key => selectedKeys.has(key)),
   }))
   const undelivered = deliveredCoverage.filter(item => item.resourceKeys.length === 0)
-  if (undelivered.length) fail(`Context Packet未交付逻辑读取片:${undelivered.map(item => item.logicalSlice).join('、')}`)
+  if (undelivered.length) fail(((sfDetailP04)=>new SfProjectCopyText("/source_da910767b963055af0e4c316",`Context Packet未交付逻辑读取片:${sfDetailP04}`,{p0:sfDetailP04}))(sfCopyParameter(undelivered.map(item => item.logicalSlice).join('、'))))
   const selectionBody = {
     version: 1 as const,
     skillId: input.skillId,
@@ -343,7 +344,7 @@ export async function createTextOpenWorldRuntimeAIContextBaseManifestV2(input: {
     overBudgetBeforeTrim: false,
     overBudgetAfterTrim: false,
   }
-  if (estimateTokens(assembled.text) !== packet.tokenCount) fail('Context Packet token证据不一致')
+  if (estimateTokens(assembled.text) !== packet.tokenCount) fail(new SfProjectCopyText("/source_e97936e2d503d5b1e9f157a5",'Context Packet token证据不一致'))
   const manifestV1 = await createContextManifestFromAssemblyV1({
     runId: input.runId,
     stepId: input.stepId,

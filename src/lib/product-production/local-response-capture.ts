@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Explicit zero-model evidence retention. No candidate, adoption or original fee settlement. */
 import { db } from '../db/schema'
@@ -29,7 +30,7 @@ interface CaptureReceipt {
   requestArtifactHash: string; originalContractHash: string; originalProjectionHash: string
   rawResponseHash: string; metadataHash: string; ackStatus: AckStatus; modelCalls: 0; recordedAt: number
 }
-function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_dc1efe7cad36f17930ea69c7", `[production-response-capture] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
+function fail(message: string | SfProjectCopyFragment): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_dc1efe7cad36f17930ea69c7", `[production-response-capture] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message)) }
 function contract(source: Source, inputHash: string) {
   const owner = source.original.owner
   return { version: 1, workflowKind: 'direct-generation',
@@ -56,7 +57,7 @@ async function rows<T>(scope: WorkspaceScope, snapshot: AgentRunSnapshotV1, sche
     try { value = JSON.parse(text) } catch { continue }
     if (value?.schema === schema && !found.some(row => row.hash === event.payload.contentHash)) found.push({ value: value as T, hash: event.payload.contentHash })
   }
-  if (found.length > 1) fail('交接证据冲突；保留全部记录等待核对')
+  if (found.length > 1) fail(new SfProjectCopyText("/source_5590ffab46fba4f4be547a78",'交接证据冲突；保留全部记录等待核对'))
   return found[0] ?? null
 }
 async function retained(scope: WorkspaceScope, snapshot: AgentRunSnapshotV1, inputHash: string, source: Source) {
@@ -64,13 +65,13 @@ async function retained(scope: WorkspaceScope, snapshot: AgentRunSnapshotV1, inp
   if (!metadata) return null
   const m = metadata.value
   if (m.version !== 1 || m.status !== 'completed' || m.inputHash !== inputHash
-    || m.requestHash !== source.original.request.requestHash || !['owner', 'native'].includes(m.source)) fail('已保留的响应归属不一致')
+    || m.requestHash !== source.original.request.requestHash || !['owner', 'native'].includes(m.source)) fail(new SfProjectCopyText("/source_4b303d51bf76ec9d7f86aece",'已保留的响应归属不一致'))
   const raw = snapshot.events.filter(event => event.type === 'evidence.artifact.recorded' && event.payload.artifactKind === 'raw-response'
     && event.payload.stepId === STEP && event.payload.attempt === 1)
-  if (raw.some(event => event.type === 'evidence.artifact.recorded' && event.payload.contentHash !== m.rawResponseHash)) fail('原回答发生冲突')
+  if (raw.some(event => event.type === 'evidence.artifact.recorded' && event.payload.contentHash !== m.rawResponseHash)) fail(new SfProjectCopyText("/source_ee2a124f5d97f59ffbae41e0",'原回答发生冲突'))
   if (!raw.length) return null
   const text = await readAgentRunArtifactExactV1({ projectId: scope.projectId, artifactKind: 'raw-response', contentHash: m.rawResponseHash })
-  if (!text.trim() || await sha256Text(text) !== m.rawResponseHash) fail('完整原回答字节不一致')
+  if (!text.trim() || await sha256Text(text) !== m.rawResponseHash) fail(new SfProjectCopyText("/source_0045cdc71cc01e0afc25abc0",'完整原回答字节不一致'))
   return { text, metadata }
 }
 async function result(scope: WorkspaceScope, snapshot: AgentRunSnapshotV1, inputHash: string, source: Source) {
@@ -86,7 +87,7 @@ async function result(scope: WorkspaceScope, snapshot: AgentRunSnapshotV1, input
     || proof.value.modelCalls !== 0 || !['acknowledged', 'pending', 'unknown', 'owner-preexisting'].includes(proof.value.ackStatus)
     || ack.value.inputHash !== inputHash || ack.value.requestHash !== source.original.request.requestHash
     || ack.value.rawResponseHash !== raw.metadata.value.rawResponseHash || ack.value.status !== proof.value.ackStatus
-    || await hashCanonicalValue(proof.value) !== snapshot.projection.terminalReceiptHash) fail('完整交接尚未通过终验')
+    || await hashCanonicalValue(proof.value) !== snapshot.projection.terminalReceiptHash) fail(new SfProjectCopyText("/source_67cb6f635c37da942c403624",'完整交接尚未通过终验'))
   return { schema: RECEIPT, version: 1 as const, runId: snapshot.run.id, receiptHash: snapshot.projection.terminalReceiptHash!,
     originalRunId: source.original.owner.runId, rawResponseHash: raw.metadata.value.rawResponseHash,
     text: raw.text, usage: raw.metadata.value.usage, model: source.original.request.model,
@@ -101,14 +102,14 @@ async function capture(input: ProductProductionOriginalCaptureQueryV1) {
   const runs = (await db.agentRuns.where('productBuildId').equals(input.buildId).toArray())
     .filter(run => JSON.parse(run.contractJson).scope.productProduction?.taskKey === STEP
       && JSON.parse(run.contractJson).runtimeBindingHash === inputHash)
-  if (runs.length > 1) fail('原响应已有多个交接 owner，不能新建或自动选择')
+  if (runs.length > 1) fail(new SfProjectCopyText("/source_6b925b60a48df1103d36b04e",'原响应已有多个交接 owner，不能新建或自动选择'))
   let snapshot = runs[0] ? await readAgentRunV1(scope, runs[0].id!) : null
-  if (snapshot && snapshot.run.contractHash !== expected.contractHash) fail('已存在交接契约不一致')
+  if (snapshot && snapshot.run.contractHash !== expected.contractHash) fail(new SfProjectCopyText("/source_be02da90fa7659ee69b583cb",'已存在交接契约不一致'))
   if (snapshot?.run.status === 'completed') return result(scope, snapshot, inputHash, source)
-  if (snapshot && !['planned', 'running', 'verifying'].includes(snapshot.run.status)) fail('交接已结束或暂停，请保留原记录核对')
+  if (snapshot && !['planned', 'running', 'verifying'].includes(snapshot.run.status)) fail(new SfProjectCopyText("/source_63f1ba47d974c907e1e6156f",'交接已结束或暂停，请保留原记录核对'))
   let raw = snapshot ? await retained(scope, snapshot, inputHash, source) : null
   const original = raw ? null : await readProductProductionOriginalLocalReceiptV1(input)
-  if (!raw && (!original || original.status !== 'completed' || !original.text.trim())) fail('只可保留已完成的完整原回答；未确认、取消和部分回答不能交接')
+  if (!raw && (!original || original.status !== 'completed' || !original.text.trim())) fail(new SfProjectCopyText("/source_0a41649bf7e522f2e4d5ef59",'只可保留已完成的完整原回答；未确认、取消和部分回答不能交接'))
   if (!snapshot) snapshot = await createAgentRunV1({ scope, productBuildId: input.buildId, worldGroupId: null, contract: expected.contract })
   if (!snapshot.projection.steps[STEP]) snapshot = await append(scope, snapshot, 'step.scheduled', { stepId: STEP })
   if (snapshot.projection.steps[STEP].status === 'scheduled') snapshot = await append(scope, snapshot, 'step.started', { stepId: STEP, attempt: 1 })
@@ -123,7 +124,7 @@ async function capture(input: ProductProductionOriginalCaptureQueryV1) {
     const metadata: Metadata = { schema: META, version: 1, inputHash, requestHash: source.original.request.requestHash,
       rawResponseHash: await sha256Text(original.text), status: 'completed', source: original.source, usage: original.usage }
     const old = await rows<Metadata>(scope, snapshot, META)
-    if (old && canonicalStringify(old.value) !== canonicalStringify(metadata)) fail('原响应元数据发生冲突')
+    if (old && canonicalStringify(old.value) !== canonicalStringify(metadata)) fail(new SfProjectCopyText("/source_c301afdebe7eea206756e79f",'原响应元数据发生冲突'))
     await save('source-snapshot', JSON.stringify(metadata))
     await save('raw-response', original.text)
     snapshot = (await createAgentRunCheckpointV1({ scope, runId: snapshot.run.id,
@@ -131,9 +132,9 @@ async function capture(input: ProductProductionOriginalCaptureQueryV1) {
         rawResponseHash: metadata.rawResponseHash }, expectedLastSequence: snapshot.projection.lastSequence })).snapshot
     raw = await retained(scope, snapshot, inputHash, source)
   }
-  if (!raw) fail('完整原文尚未保存，不能释放本机回执')
+  if (!raw) fail(new SfProjectCopyText("/source_0982f0a2ba338fc12a373689",'完整原文尚未保存，不能释放本机回执'))
   const current = await inspectProductProductionOriginalCaptureSourceV1(input)
-  if (canonicalStringify(current) !== canonicalStringify(source)) fail('交接期间原任务已变化；原文保留，不释放或采用')
+  if (canonicalStringify(current) !== canonicalStringify(source)) fail(new SfProjectCopyText("/source_9710410812cdb9de46842603",'交接期间原任务已变化；原文保留，不释放或采用'))
   let ack = await rows<{ schema: string; version: number; status: AckStatus }>(scope, snapshot, ACK)
   if (!ack) {
     // Persist intent first. A crash after intent never silently repeats ACK.
@@ -150,7 +151,7 @@ async function capture(input: ProductProductionOriginalCaptureQueryV1) {
       requestHash: source.original.request.requestHash, rawResponseHash: raw.metadata.value.rawResponseHash, status }))
     ack = await rows<{ schema: string; version: number; status: AckStatus }>(scope, snapshot, ACK)
   }
-  if (!ack) fail('缺少交接保留状态')
+  if (!ack) fail(new SfProjectCopyText("/source_222bffd387a945a1ffead830",'缺少交接保留状态'))
   const existing = await rows<CaptureReceipt>(scope, snapshot, RECEIPT)
   const receipt: CaptureReceipt = existing?.value ?? { schema: RECEIPT, version: 1, portable: false, inputHash,
     runId: snapshot.run.id, contractHash: snapshot.run.contractHash, requestArtifactHash: source.requestArtifactHash,
@@ -166,11 +167,11 @@ async function capture(input: ProductProductionOriginalCaptureQueryV1) {
   return result(scope, snapshot, inputHash, source)
 }
 export async function captureProductProductionOriginalResponseCoreV1(input: ProductProductionOriginalCaptureQueryV1 & { confirmation: typeof CONFIRM }) {
-  if (input.confirmation !== CONFIRM) fail('需要明确确认只保留完整原回答，不发起推理或采用')
-  if (typeof navigator === 'undefined' || !navigator.locks?.request) fail('当前环境无法排除其他页面正在交接，请使用支持安全恢复的本机浏览器；原记录保留')
+  if (input.confirmation !== CONFIRM) fail(new SfProjectCopyText("/source_c495b93d4bb7e512a22f54f3",'需要明确确认只保留完整原回答，不发起推理或采用'))
+  if (typeof navigator === 'undefined' || !navigator.locks?.request) fail(new SfProjectCopyText("/source_6243aa5c2d68f7e489459ced",'当前环境无法排除其他页面正在交接，请使用支持安全恢复的本机浏览器；原记录保留'))
   const key = `storyforge:production-response-capture:${input.scope.projectId}:${input.scope.worldId}:${input.scope.workId}:${input.runId}:${input.taskKey}:${input.attempt}`
   return navigator.locks.request(key, { ifAvailable: true }, lock => {
-    if (!lock) fail('原响应正在另一页面交接，请保留记录稍后查看')
+    if (!lock) fail(new SfProjectCopyText("/source_6869f9be6b5d66332da2b702",'原响应正在另一页面交接，请保留记录稍后查看'))
     return capture(input)
   })
 }
@@ -187,7 +188,7 @@ export async function readProductProductionCapturedResponseForAuthorV1(input: Pr
   const snapshot = await readAgentRunV1(input.scope, input.captureRunId)
   if (snapshot.run.productBuildId !== input.buildId || snapshot.run.contractHash !== expected.contractHash
     || snapshot.run.status !== 'completed' || snapshot.projection.terminalReceiptHash !== input.captureReceiptHash) {
-    fail('原响应保留证明不属于当前作品、Build 或尝试')
+    fail(new SfProjectCopyText("/source_01354a2ff7d1da0d6fb6a50c",'原响应保留证明不属于当前作品、Build 或尝试'))
   }
   const retained = await result(input.scope, snapshot, inputHash, source)
   return { ...retained, originalOwner: source.original.owner }

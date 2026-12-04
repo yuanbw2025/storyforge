@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import {
@@ -150,8 +151,8 @@ interface AutomaticSaveCandidateV1 {
   createdAt: number
 }
 
-function fail(message: string): never {
-  throw ((sfErrorP0) => new SfProjectCopyError("/source_d3d41b2116d5b586e71b648b", `[text-open-world-player-saves] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
+function fail(message: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_d3d41b2116d5b586e71b648b", `[text-open-world-player-saves] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message))
 }
 
 function normalizedPurpose(checkpoint: ProductRuntimeCheckpoint): ProductRuntimeCheckpointPurposeV1 | 'invalid' {
@@ -170,7 +171,7 @@ function trimLabel(value: unknown, fallback: string, maximum = 200): string {
 async function resolveOwner(owner: TextOpenWorldSaveOwnerV1): Promise<ResolvedOwnerV1> {
   const scope = await resolveScope({ scope: owner.scope })
   if (owner.worldGroupId != null && (!Number.isSafeInteger(owner.worldGroupId) || owner.worldGroupId < 1)) {
-    fail('worldGroupId无效')
+    fail(new SfProjectCopyText("/source_988631efd13a559439be2b4d",'worldGroupId无效'))
   }
   return { ...scope, worldGroupId: owner.worldGroupId ?? null }
 }
@@ -185,12 +186,12 @@ function sessionMatchesOwner(session: ProductRuntimeSession, owner: ResolvedOwne
 
 function assertSessionMatchesOwner(session: ProductRuntimeSession | undefined, owner: ResolvedOwnerV1): asserts session is ProductRuntimeSession {
   if (!session || !sessionMatchesOwner(session, owner)) {
-    fail('只能操作当前World/Work和世界分组内的文字开放世界存档')
+    fail(new SfProjectCopyText("/source_db2006f1ff44443b6b87a7d7",'只能操作当前World/Work和世界分组内的文字开放世界存档'))
   }
 }
 
 async function ownedSession(owner: ResolvedOwnerV1, sessionId: number): Promise<ProductRuntimeSession> {
-  if (!Number.isSafeInteger(sessionId) || sessionId < 1) fail('sessionId无效')
+  if (!Number.isSafeInteger(sessionId) || sessionId < 1) fail(new SfProjectCopyText("/source_613d8c43bffb3278fe49ea05",'sessionId无效'))
   const session = await db.productRuntimeSessions.get(sessionId)
   assertSessionMatchesOwner(session, owner)
   return session
@@ -212,10 +213,10 @@ async function sessionSourceIsVerifiedForProjection(session: ProductRuntimeSessi
 
 async function assertVerifiedFormalPlayerSaveSession(session: ProductRuntimeSession): Promise<void> {
   if (session.productReleaseId == null || session.productBuildId != null) {
-    fail('制作预览不提供正式手动存档或时间线分支；请先发布Release')
+    fail(new SfProjectCopyText("/source_7b0a2e211f921efd9cf7a878",'制作预览不提供正式手动存档或时间线分支；请先发布Release'))
   }
   if (!await sessionSourceIsVerifiedForProjection(session)) {
-    fail('存档冻结Release无法核验；请保留原记录并返回游戏库诊断')
+    fail(new SfProjectCopyText("/source_25e8942d916996b1b90024c8",'存档冻结Release无法核验；请保留原记录并返回游戏库诊断'))
   }
 }
 
@@ -225,7 +226,7 @@ async function eventsFor(session: ProductRuntimeSession, throughSequence = Numbe
   events.forEach(event => {
     if (event.projectId !== session.projectId
       || (event.worldGroupId ?? null) !== (session.worldGroupId ?? null)) {
-      fail('Session事件作用域不一致')
+      fail(new SfProjectCopyText("/source_b87bb8d04ed3bbffba645505",'Session事件作用域不一致'))
     }
   })
   return events
@@ -238,21 +239,21 @@ async function canonicalBoundary(
   const allEvents = await eventsFor(session)
   const latestSequence = allEvents[allEvents.length - 1]?.sequence ?? 0
   const boundary = throughSequence ?? latestSequence
-  if (!Number.isSafeInteger(boundary) || boundary < 0 || boundary > latestSequence) fail('存档事件位置无效')
+  if (!Number.isSafeInteger(boundary) || boundary < 0 || boundary > latestSequence) fail(new SfProjectCopyText("/source_60cd1261deefdaab3515e2c8",'存档事件位置无效'))
   const events = allEvents.filter(event => event.sequence <= boundary)
   const initialState = parseProductRuntimeState(session.initialStateJson)
   const runtimeFormat = initialState.textOpenWorld ? 'vnext' : 'legacy'
   if (runtimeFormat === 'vnext') {
     const protocol = await replayTextOpenWorldEventProtocolV1(events, session.seed)
-    if (protocol.pendingCommandId) fail('不能在未终结命令上建立或修复存档')
+    if (protocol.pendingCommandId) fail(new SfProjectCopyText("/source_fc7454c5d07f5ab42467b58f",'不能在未终结命令上建立或修复存档'))
   }
   const state = await replayProductRuntimeEventsVerifiedAsyncV1(initialState, events, boundary)
-  if (state.lastSequence !== boundary) fail('规范事件与共享运行投影序号不一致')
+  if (state.lastSequence !== boundary) fail(new SfProjectCopyText("/source_0124f16098a6dae40d32fd2e",'规范事件与共享运行投影序号不一致'))
   if (runtimeFormat === 'vnext') {
     const latestTextOpenWorldSequence = [...events].reverse()
       .find(event => event.type.startsWith('text-open-world.'))?.sequence ?? 0
     if (!state.textOpenWorld || state.textOpenWorld.lastEventSequence !== latestTextOpenWorldSequence) {
-      fail('规范事件与文字开放世界投影序号不一致')
+      fail(new SfProjectCopyText("/source_dd6bf5121b57d1d744d2b8b8",'规范事件与文字开放世界投影序号不一致'))
     }
   }
   return { session, events, state, throughSequence: boundary, runtimeFormat }
@@ -270,12 +271,12 @@ function worldTimeLabel(state: ProductRuntimeState): string {
 }
 
 function vNextSummary(state: ProductRuntimeState): TextOpenWorldPlayerSaveSummaryV1 {
-  const projection = state.textOpenWorld ?? fail('存档不包含文字开放世界状态')
+  const projection = state.textOpenWorld ?? fail(new SfProjectCopyText("/source_daee00dbcecd0229add00092",'存档不包含文字开放世界状态'))
   const modules = parseTextOpenWorldModulesV1(projection.runtimePackage)
   const location = modules.world.locations.find(candidate => candidate.key === projection.state.map.currentLocationKey)
-    ?? fail('当前地点不存在于冻结发布')
+    ?? fail(new SfProjectCopyText("/source_b6ae44f54788c8a69da11af3",'当前地点不存在于冻结发布'))
   const region = modules.world.regions.find(candidate => candidate.key === location.regionKey)
-    ?? fail('当前地区不存在于冻结发布')
+    ?? fail(new SfProjectCopyText("/source_90725c0e7a012ddb22bfe194",'当前地区不存在于冻结发布'))
   const mainlineCandidates = modules.quests.quests.flatMap(definition => {
     if (definition.type !== 'mainline') return []
     const instance = Object.values(projection.state.quests.instancesByKey)
@@ -596,7 +597,7 @@ export async function createTextOpenWorldManualSaveV1(input: {
   await assertVerifiedFormalPlayerSaveSession(previewSession)
   const canonical = await canonicalBoundary(previewSession)
   if (input.expectedThroughSequence != null && canonical.throughSequence !== input.expectedThroughSequence) {
-    fail('存档基线已变化，请刷新后重试')
+    fail(new SfProjectCopyText("/source_02a4591292639231c12fc16e",'存档基线已变化，请刷新后重试'))
   }
   const name = trimLabel(input.name, '手动存档')
   const created = await db.transaction('rw', db.productRuntimeSessions, db.productRuntimeEvents, db.productRuntimeCheckpoints, async () => {
@@ -606,14 +607,14 @@ export async function createTextOpenWorldManualSaveV1(input: {
       || session.runtimeSourceHash !== previewSession.runtimeSourceHash
       || session.productReleaseId !== previewSession.productReleaseId
       || session.productBuildId !== previewSession.productBuildId) {
-      fail('存档冻结来源已变化，请刷新后重试')
+      fail(new SfProjectCopyText("/source_68530d2331b52b79bc0ae245",'存档冻结来源已变化，请刷新后重试'))
     }
     const currentEvents = await db.productRuntimeEvents.where('sessionId').equals(input.sessionId).sortBy('sequence')
     const latest = currentEvents[currentEvents.length - 1]
-    if ((latest?.sequence ?? 0) !== canonical.throughSequence) fail('存档基线已变化，请刷新后重试')
+    if ((latest?.sequence ?? 0) !== canonical.throughSequence) fail(new SfProjectCopyText("/source_02a4591292639231c12fc16e",'存档基线已变化，请刷新后重试'))
     const checkpoints = await db.productRuntimeCheckpoints.where('sessionId').equals(input.sessionId).toArray()
     if (checkpoints.filter(checkpoint => normalizedPurpose(checkpoint) === 'manual').length >= TEXT_OPEN_WORLD_MANUAL_SAVE_LIMIT_V1) {
-      fail(`手动存档最多${TEXT_OPEN_WORLD_MANUAL_SAVE_LIMIT_V1}个，请先删除旧存档`)
+      fail(((sfDetailP0)=>new SfProjectCopyText("/source_1e906cc6ac891afbcad7365f",`手动存档最多${sfDetailP0}个，请先删除旧存档`,{p0:sfDetailP0}))(sfCopyParameter(TEXT_OPEN_WORLD_MANUAL_SAVE_LIMIT_V1)))
     }
     return createProductRuntimeCheckpoint({
       sessionId: input.sessionId,
@@ -623,18 +624,18 @@ export async function createTextOpenWorldManualSaveV1(input: {
       name,
     })
   })
-  if (!created.id) fail('手动存档没有完成持久化')
+  if (!created.id) fail(new SfProjectCopyText("/source_5bd7b6c29ab4ac8f3c0c5176",'手动存档没有完成持久化'))
   if (canonical.runtimeFormat === 'vnext') {
     const inspection = await inspectTextOpenWorldCheckpointV1(created.id)
-    if (!inspection.valid) fail(`新手动存档校验失败:${inspection.code}`)
+    if (!inspection.valid) fail(((sfDetailP02)=>new SfProjectCopyText("/source_66301345d224abe73beca7a6",`新手动存档校验失败:${sfDetailP02}`,{p0:sfDetailP02}))(sfCopyParameter(inspection.code)))
   } else if (!(await verifyProductRuntimeCheckpoint(created.id))) {
-    fail('旧版Release手动存档未通过共享检查点验证')
+    fail(new SfProjectCopyText("/source_d9fc1aa1c73d693b17102b68",'旧版Release手动存档未通过共享检查点验证'))
   }
   return created
 }
 
 function parseEventPayload(event: ProductRuntimeEvent): unknown {
-  try { return JSON.parse(event.payloadJson) } catch { fail('规范终态事件正文损坏') }
+  try { return JSON.parse(event.payloadJson) } catch { fail(new SfProjectCopyText("/source_2484295388ecd3ab0950b976",'规范终态事件正文损坏')) }
 }
 
 function milestoneSubject(definitionKey: string, stageKey: string | null, throughSequence: number): string {
@@ -704,9 +705,9 @@ export async function reconcileTextOpenWorldAutomaticSavesV1(input: {
   const owner = await resolveOwner(input.owner)
   const session = await ownedSession(owner, input.sessionId)
   const boundary = await canonicalBoundary(session)
-  if (boundary.runtimeFormat !== 'vnext') fail('旧版Release不支持vNext自动存档或故事里程碑推导')
+  if (boundary.runtimeFormat !== 'vnext') fail(new SfProjectCopyText("/source_bda6438f83166efecabc6e42",'旧版Release不支持vNext自动存档或故事里程碑推导'))
   const maximum = input.maximumAutomaticSaves ?? TEXT_OPEN_WORLD_AUTOMATIC_SAVE_LIMIT_V1
-  if (!Number.isSafeInteger(maximum) || maximum < 1 || maximum > 50) fail('自动存档轮转上限必须是1..50')
+  if (!Number.isSafeInteger(maximum) || maximum < 1 || maximum > 50) fail(new SfProjectCopyText("/source_73d5e1bd6960606a03f29b2c",'自动存档轮转上限必须是1..50'))
   const desired = automaticCandidates(boundary).slice(-maximum)
   const eventSnapshot = snapshotJson(boundary.events)
   let createdCount = 0
@@ -720,10 +721,10 @@ export async function reconcileTextOpenWorldAutomaticSavesV1(input: {
       || current.runtimeSourceHash !== session.runtimeSourceHash
       || current.productReleaseId !== session.productReleaseId
       || current.productBuildId !== session.productBuildId) {
-      fail('自动存档扫描期间冻结来源已变化，请重试')
+      fail(new SfProjectCopyText("/source_d19191beac603b05776b42d0",'自动存档扫描期间冻结来源已变化，请重试'))
     }
     const currentEvents = await db.productRuntimeEvents.where('sessionId').equals(input.sessionId).sortBy('sequence')
-    if (snapshotJson(currentEvents) !== eventSnapshot) fail('自动存档扫描期间事件已变化，请重试')
+    if (snapshotJson(currentEvents) !== eventSnapshot) fail(new SfProjectCopyText("/source_01e76147199e6e32a0c5c740",'自动存档扫描期间事件已变化，请重试'))
     const checkpoints = await db.productRuntimeCheckpoints.where('sessionId').equals(input.sessionId).toArray()
     for (const candidate of desired) {
       const matches = checkpoints
@@ -777,19 +778,19 @@ export async function branchTextOpenWorldPlayerSaveV1(input: {
 }): Promise<ProductRuntimeSession> {
   const owner = await resolveOwner(input.owner)
   const checkpoint = await db.productRuntimeCheckpoints.get(input.checkpointId)
-  if (!checkpoint) fail('存档不存在')
+  if (!checkpoint) fail(new SfProjectCopyText("/source_2658d88274bdef29dcbc9b67",'存档不存在'))
   const parent = await ownedSession(owner, checkpoint.sessionId)
   await assertVerifiedFormalPlayerSaveSession(parent)
   if (checkpoint.projectId !== parent.projectId
-    || (checkpoint.worldGroupId ?? null) !== (parent.worldGroupId ?? null)) fail('存档作用域与Session不一致')
+    || (checkpoint.worldGroupId ?? null) !== (parent.worldGroupId ?? null)) fail(new SfProjectCopyText("/source_02ccf0ba341af3a345cd0fa8",'存档作用域与Session不一致'))
   const runtimeFormat = parseProductRuntimeState(parent.initialStateJson).textOpenWorld ? 'vnext' : 'legacy'
   if (runtimeFormat === 'legacy' && !(await verifyProductRuntimeCheckpoint(input.checkpointId))) {
-    fail('旧版Release存档没有通过共享检查点验证')
+    fail(new SfProjectCopyText("/source_ca4a5c1a71e01f44583ac4ef",'旧版Release存档没有通过共享检查点验证'))
   }
   if (runtimeFormat === 'vnext') {
     const checkpointBoundary = await canonicalBoundary(parent, checkpoint.throughSequence)
     if (checkpointBoundary.state.textOpenWorld?.state.endings.reachedKey != null) {
-      fail('结局后存档只能读取；请从抵达结局前的存档建立新分支')
+      fail(new SfProjectCopyText("/source_23ff0aa6f59938bf125c9ed4",'结局后存档只能读取；请从抵达结局前的存档建立新分支'))
     }
   }
   const child = runtimeFormat === 'vnext'
@@ -808,7 +809,7 @@ export async function branchTextOpenWorldPlayerSaveV1(input: {
     || child.productReleaseId !== parent.productReleaseId
     || child.productBuildId !== parent.productBuildId
     || child.runtimeSourceHash !== parent.runtimeSourceHash) {
-    fail('新分支没有保持父存档的冻结发布版本')
+    fail(new SfProjectCopyText("/source_4109110590c9190e9fb33af5",'新分支没有保持父存档的冻结发布版本'))
   }
   return child
 }
@@ -820,10 +821,10 @@ export async function repairTextOpenWorldPlayerCheckpointV1(input: {
 }): Promise<TextOpenWorldPlayerCheckpointV1> {
   const owner = await resolveOwner(input.owner)
   const checkpoint = await db.productRuntimeCheckpoints.get(input.checkpointId)
-  if (!checkpoint) fail('存档不存在')
+  if (!checkpoint) fail(new SfProjectCopyText("/source_2658d88274bdef29dcbc9b67",'存档不存在'))
   const session = await ownedSession(owner, checkpoint.sessionId)
   if (checkpoint.projectId !== session.projectId
-    || (checkpoint.worldGroupId ?? null) !== (session.worldGroupId ?? null)) fail('存档作用域与Session不一致')
+    || (checkpoint.worldGroupId ?? null) !== (session.worldGroupId ?? null)) fail(new SfProjectCopyText("/source_02ccf0ba341af3a345cd0fa8",'存档作用域与Session不一致'))
   const runtimeFormat = parseProductRuntimeState(session.initialStateJson).textOpenWorld ? 'vnext' : 'legacy'
   const before = runtimeFormat === 'vnext'
     ? await inspectTextOpenWorldCheckpointV1(input.checkpointId)
@@ -832,7 +833,7 @@ export async function repairTextOpenWorldPlayerCheckpointV1(input: {
     return projectCheckpoint(checkpoint, session, 'save-repaired')
   }
   if (normalizedPurpose(checkpoint) === 'invalid'
-    || (before && !REPAIRABLE_CHECKPOINT_CODES.has(before.code))) fail('该存档不能从规范事件安全修复')
+    || (before && !REPAIRABLE_CHECKPOINT_CODES.has(before.code))) fail(new SfProjectCopyText("/source_9cd494d1a1156f197ed4941a",'该存档不能从规范事件安全修复'))
   const canonical = await canonicalBoundary(session, checkpoint.throughSequence)
   const stateJson = JSON.stringify(canonical.state)
   const stateHash = await hashProductRuntimeStateV1(canonical.state)
@@ -842,22 +843,22 @@ export async function repairTextOpenWorldPlayerCheckpointV1(input: {
     const currentSession = await db.productRuntimeSessions.get(session.id!)
     assertSessionMatchesOwner(currentSession, owner)
     if (currentSession.initialStateJson !== session.initialStateJson
-      || currentSession.runtimeSourceHash !== session.runtimeSourceHash) fail('存档冻结来源在修复期间已变化，请重试')
+      || currentSession.runtimeSourceHash !== session.runtimeSourceHash) fail(new SfProjectCopyText("/source_436427480b563188b3ae88d5",'存档冻结来源在修复期间已变化，请重试'))
     const currentCheckpoint = await db.productRuntimeCheckpoints.get(input.checkpointId)
     if (!currentCheckpoint || snapshotJson(currentCheckpoint) !== checkpointSnapshot) {
-      fail('存档在修复期间已变化，请重试')
+      fail(new SfProjectCopyText("/source_6ec80ad04ed0b6da107a5691",'存档在修复期间已变化，请重试'))
     }
     const currentEvents = (await db.productRuntimeEvents.where('sessionId').equals(session.id!).sortBy('sequence'))
       .filter(event => event.sequence <= checkpoint.throughSequence)
-    if (snapshotJson(currentEvents) !== eventSnapshot) fail('事件在修复期间已变化，请重试')
+    if (snapshotJson(currentEvents) !== eventSnapshot) fail(new SfProjectCopyText("/source_7326644f84d2cdc5847cc4af",'事件在修复期间已变化，请重试'))
     await db.productRuntimeCheckpoints.update(input.checkpointId, { stateJson, stateHash })
   })
-  const repaired = await db.productRuntimeCheckpoints.get(input.checkpointId) ?? fail('修复后的存档不存在')
+  const repaired = await db.productRuntimeCheckpoints.get(input.checkpointId) ?? fail(new SfProjectCopyText("/source_0a9a16a86b59a0ae4e306542",'修复后的存档不存在'))
   if (runtimeFormat === 'vnext') {
     const inspection = await inspectTextOpenWorldCheckpointV1(input.checkpointId)
-    if (!inspection.valid) fail(`存档修复未通过复验:${inspection.code}`)
+    if (!inspection.valid) fail(((sfDetailP03)=>new SfProjectCopyText("/source_4fc23bcf3a02a6e282393926",`存档修复未通过复验:${sfDetailP03}`,{p0:sfDetailP03}))(sfCopyParameter(inspection.code)))
   } else if (!(await verifyProductRuntimeCheckpoint(input.checkpointId))) {
-    fail('旧版Release存档修复未通过共享检查点复验')
+    fail(new SfProjectCopyText("/source_717c52c846a4528da327559a",'旧版Release存档修复未通过共享检查点复验'))
   }
   return projectCheckpoint(repaired, session, 'save-repaired')
 }
@@ -878,9 +879,9 @@ export async function repairTextOpenWorldPlayerRuntimeHeadV1(input: {
       const current = await db.productRuntimeSessions.get(input.sessionId)
       assertSessionMatchesOwner(current, owner)
       if (current.initialStateJson !== session.initialStateJson
-        || current.runtimeSourceHash !== session.runtimeSourceHash) fail('运行状态修复期间冻结来源已变化，请重试')
+        || current.runtimeSourceHash !== session.runtimeSourceHash) fail(new SfProjectCopyText("/source_efc6e9a4d44a9da324d5b3c5",'运行状态修复期间冻结来源已变化，请重试'))
       const currentEvents = await db.productRuntimeEvents.where('sessionId').equals(input.sessionId).sortBy('sequence')
-      if (snapshotJson(currentEvents) !== eventSnapshot) fail('运行状态修复期间事件已变化，请重试')
+      if (snapshotJson(currentEvents) !== eventSnapshot) fail(new SfProjectCopyText("/source_997495e1bb8e1bffebd4f52a",'运行状态修复期间事件已变化，请重试'))
       await updateProductRuntimeSessionHeadV1({
         sessionId: input.sessionId,
         sequence: canonical.throughSequence,
@@ -893,11 +894,11 @@ export async function repairTextOpenWorldPlayerRuntimeHeadV1(input: {
     return { health: 'available', label: '运行状态可读取' }
   }
   const before = await inspectTextOpenWorldRuntimeHeadV1(input.sessionId)
-  if (before.code !== 'valid' && !before.repairable) fail('该运行状态不能从规范事件安全修复')
+  if (before.code !== 'valid' && !before.repairable) fail(new SfProjectCopyText("/source_8009994ff62f454d1f12b043",'该运行状态不能从规范事件安全修复'))
   if (before.repairable) await repairTextOpenWorldRuntimeHeadV1(input.sessionId)
   await ownedSession(owner, input.sessionId)
   const after = await inspectTextOpenWorldRuntimeHeadV1(input.sessionId)
-  if (after.code !== 'valid') fail('运行状态修复未通过复验')
+  if (after.code !== 'valid') fail(new SfProjectCopyText("/source_613e99efc3bac138a42c4ad8",'运行状态修复未通过复验'))
   return { health: 'available', label: '运行状态可读取' }
 }
 
@@ -908,13 +909,13 @@ export async function deleteTextOpenWorldPlayerCheckpointV1(input: {
   const owner = await resolveOwner(input.owner)
   await db.transaction('rw', db.productRuntimeSessions, db.productRuntimeCheckpoints, async () => {
     const checkpoint = await db.productRuntimeCheckpoints.get(input.checkpointId)
-    if (!checkpoint) fail('存档不存在')
+    if (!checkpoint) fail(new SfProjectCopyText("/source_2658d88274bdef29dcbc9b67",'存档不存在'))
     const session = await db.productRuntimeSessions.get(checkpoint.sessionId)
     assertSessionMatchesOwner(session, owner)
     if (checkpoint.projectId !== session.projectId
-      || (checkpoint.worldGroupId ?? null) !== (session.worldGroupId ?? null)) fail('存档作用域与Session不一致')
+      || (checkpoint.worldGroupId ?? null) !== (session.worldGroupId ?? null)) fail(new SfProjectCopyText("/source_02ccf0ba341af3a345cd0fa8",'存档作用域与Session不一致'))
     if (normalizedPurpose(checkpoint) !== 'manual') {
-      fail('只有玩家创建的手动存档可以删除；自动、战前、里程碑和系统恢复点由系统管理')
+      fail(new SfProjectCopyText("/source_bfe8cd1019a7e7a46bf7a47d",'只有玩家创建的手动存档可以删除；自动、战前、里程碑和系统恢复点由系统管理'))
     }
     await db.productRuntimeCheckpoints.delete(input.checkpointId)
   })

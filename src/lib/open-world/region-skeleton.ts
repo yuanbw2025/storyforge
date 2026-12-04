@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { captureTextOpenWorldTaskExecutionInputV1, assertTextOpenWorldBuildNewWorkV1 } from './source-admission'
 import type { ChatResult } from '../ai/client'
@@ -134,88 +135,88 @@ interface RegionSkeletonDraftV1 {
   }>
 }
 
-function fail(message: string): never {
-  throw ((sfErrorP0) => new SfProjectCopyError("/source_03cbab82ce8a44e193e65c09", `[text-open-world-region-skeleton] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
+function fail(message: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_03cbab82ce8a44e193e65c09", `[text-open-world-region-skeleton] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message))
 }
 
 function record(value: unknown, label: string): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(`${label}必须是对象`)
+  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(((sfDetailP0)=>new SfProjectCopyText("/source_b640652947398f01155599e8",`${sfDetailP0}必须是对象`,{p0:sfDetailP0}))(sfCopyParameter(label)))
   return value as Record<string, unknown>
 }
 
-function exactKeys(value: Record<string, unknown>, keys: readonly string[], label: string): void {
+function exactKeys(value: Record<string, unknown>, keys: readonly string[], label: string | SfProjectCopyFragment): void {
   const actual = Object.keys(value).sort()
   const expected = [...keys].sort()
   if (actual.length !== expected.length || expected.some((key, index) => actual[index] !== key)) {
-    fail(`${label}字段不精确:${actual.join(',')}`)
+    fail(((sfDetailP02,sfDetailP1)=>new SfProjectCopyText("/source_6fd80426339873303a06df72",`${sfDetailP02}字段不精确:${sfDetailP1}`,{p0:sfDetailP02,p1:sfDetailP1}))(sfCopyParameter(label),sfCopyParameter(actual.join(','))))
   }
 }
 
-function text(value: unknown, label: string, maximum = 2_000): string {
-  if (typeof value !== 'string') fail(`${label}必须是字符串`)
+function text(value: unknown, label: string | SfProjectCopyFragment, maximum = 2_000): string {
+  if (typeof value !== 'string') fail(((sfDetailP03)=>new SfProjectCopyText("/source_b4ca52f044d53279bba2a7f2",`${sfDetailP03}必须是字符串`,{p0:sfDetailP03}))(sfCopyParameter(label)))
   const normalized = value.trim().normalize('NFC')
-  if (!normalized || normalized.length > maximum) fail(`${label}为空或过长`)
+  if (!normalized || normalized.length > maximum) fail(((sfDetailP04)=>new SfProjectCopyText("/source_403a0f05f6331beee3ce5a19",`${sfDetailP04}为空或过长`,{p0:sfDetailP04}))(sfCopyParameter(label)))
   return normalized
 }
 
-function integer(value: unknown, label: string, minimum: number, maximum: number): number {
+function integer(value: unknown, label: string | SfProjectCopyFragment, minimum: number, maximum: number): number {
   if (!Number.isSafeInteger(value) || Number(value) < minimum || Number(value) > maximum) {
-    fail(`${label}必须是${minimum}到${maximum}之间的整数`)
+    fail(((sfDetailP05,sfDetailP12,sfDetailP2)=>new SfProjectCopyText("/source_517e7535b4cf8b9f18b8d611",`${sfDetailP05}必须是${sfDetailP12}到${sfDetailP2}之间的整数`,{p0:sfDetailP05,p1:sfDetailP12,p2:sfDetailP2}))(sfCopyParameter(label),sfCopyParameter(minimum),sfCopyParameter(maximum)))
   }
   return Number(value)
 }
 
-function timestamp(value: unknown, label: string): number {
+function timestamp(value: unknown, label: string | SfProjectCopyFragment): number {
   return integer(value, label, 0, Number.MAX_SAFE_INTEGER)
 }
 
-function enumValue<T extends string>(value: unknown, allowed: readonly T[], label: string): T {
-  if (typeof value !== 'string' || !allowed.includes(value as T)) fail(`${label}不在允许闭集`)
+function enumValue<T extends string>(value: unknown, allowed: readonly T[], label: string | SfProjectCopyFragment): T {
+  if (typeof value !== 'string' || !allowed.includes(value as T)) fail(((sfDetailP06)=>new SfProjectCopyText("/source_dccb469b768192b0eb854f95",`${sfDetailP06}不在允许闭集`,{p0:sfDetailP06}))(sfCopyParameter(label)))
   return value as T
 }
 
-function stringArray(value: unknown, label: string, maximum: number, allowEmpty = false): string[] {
+function stringArray(value: unknown, label: string | SfProjectCopyFragment, maximum: number, allowEmpty = false): string[] {
   if (!Array.isArray(value) || value.length > maximum || (!allowEmpty && value.length === 0)) {
-    fail(`${label}必须是有界数组`)
+    fail(((sfDetailP07)=>new SfProjectCopyText("/source_a7b64c3ef768d5465e87b3da",`${sfDetailP07}必须是有界数组`,{p0:sfDetailP07}))(sfCopyParameter(label)))
   }
-  const result = value.map((item, index) => text(item, `${label}[${index}]`, 500))
-  if (new Set(result).size !== result.length) fail(`${label}不得重复`)
+  const result = value.map((item, index) => text(item, sfCopyPath(["","[","]"],[sfCopyParameter(label),sfCopyParameter(index)]), 500))
+  if (new Set(result).size !== result.length) fail(((sfDetailP08)=>new SfProjectCopyText("/source_65438554f1976c7cb6451bdc",`${sfDetailP08}不得重复`,{p0:sfDetailP08}))(sfCopyParameter(label)))
   return result
 }
 
 function parseArtifact<T>(row: ProductBuildArtifactRecordV1, key: string): T {
-  if (row.artifactKey !== key || row.kind !== key) fail(`Artifact身份错误:${key}`)
+  if (row.artifactKey !== key || row.kind !== key) fail(((sfDetailP09)=>new SfProjectCopyText("/source_5e8ef2e4a10523dc4e014d32",`Artifact身份错误:${sfDetailP09}`,{p0:sfDetailP09}))(sfCopyParameter(key)))
   try { return JSON.parse(row.payloadJson) as T }
-  catch { return fail(`Artifact JSON损坏:${key}`) }
+  catch { return fail(((sfDetailP010)=>new SfProjectCopyText("/source_e00cbb72251a1e215b2ff871",`Artifact JSON损坏:${sfDetailP010}`,{p0:sfDetailP010}))(sfCopyParameter(key))) }
 }
 
 function uniqueAcceptedArtifact(rows: ProductBuildArtifactRecordV1[], key: string): ProductBuildArtifactRecordV1 {
   const matched = rows.filter(row => row.artifactKey === key
     && (row.status === 'accepted' || row.status === 'carried-forward'))
-  if (matched.length !== 1) fail(`需要唯一已验收Artifact:${key}`)
+  if (matched.length !== 1) fail(((sfDetailP011)=>new SfProjectCopyText("/source_be48d5009907a9769ab3c7c9",`需要唯一已验收Artifact:${sfDetailP011}`,{p0:sfDetailP011}))(sfCopyParameter(key)))
   return matched[0]!
 }
 
-async function assertOwnHash<T extends Record<string, unknown>>(value: T, hashKey: keyof T, label: string): Promise<void> {
+async function assertOwnHash<T extends Record<string, unknown>>(value: T, hashKey: keyof T, label: string | SfProjectCopyFragment): Promise<void> {
   const hash = value[hashKey]
-  if (!isSha256Hash(hash)) fail(`${label} Hash字段无效`)
+  if (!isSha256Hash(hash)) fail(((sfDetailP012)=>new SfProjectCopyText("/source_c933927cb7ea114e38c0c600",`${sfDetailP012} Hash字段无效`,{p0:sfDetailP012}))(sfCopyParameter(label)))
   const body = { ...value }
   delete body[hashKey]
-  if (await hashProductProductionValueV2(body) !== hash) fail(`${label} Hash不匹配`)
+  if (await hashProductProductionValueV2(body) !== hash) fail(((sfDetailP013)=>new SfProjectCopyText("/source_c50946ff4b2b5f961eb74149",`${sfDetailP013} Hash不匹配`,{p0:sfDetailP013}))(sfCopyParameter(label)))
 }
 
 async function validateGameBrief(value: TextOpenWorldGameBriefV1): Promise<void> {
   if (value.schema !== 'storyforge.text-open-world-game-brief' || value.version !== 1
-    || value.productType !== 'text-open-world') fail('GameBrief身份无效')
+    || value.productType !== 'text-open-world') fail(new SfProjectCopyText("/source_4de8ecfe9d05996750dd553f",'GameBrief身份无效'))
   await assertOwnHash(value as unknown as Record<string, unknown>, 'gameBriefHash', 'GameBrief')
   if (value.scale.regionCount < 1 || value.scale.regionCount > MAX_REGIONS
     || value.scale.namedLocationRange.minimum < value.scale.regionCount * 2
     || value.scale.namedLocationRange.minimum > value.scale.namedLocationRange.maximum
     || value.scale.namedLocationRange.maximum > MAX_LOCATIONS) {
-    fail('GameBrief空间规模超出首版RegionSkeleton编译能力')
+    fail(new SfProjectCopyText("/source_39722770b7fa6ffecf21884b",'GameBrief空间规模超出首版RegionSkeleton编译能力'))
   }
   if (value.fixedProductBoundary.criticalArrivalTriggerPolicy !== 'never-location-only') {
-    fail('GameBrief没有冻结非地点唯一触发策略')
+    fail(new SfProjectCopyText("/source_00d347fafd44ec5d7acfd016",'GameBrief没有冻结非地点唯一触发策略'))
   }
 }
 
@@ -226,7 +227,7 @@ async function validateExperience(
   if (value.schema !== 'storyforge.text-open-world-experience-contract' || value.version !== 1
     || value.productType !== 'text-open-world' || value.productInstanceKey !== brief.productInstanceKey
     || value.gameBriefHash !== brief.gameBriefHash || value.freedom.mode !== 'bounded-guided'
-    || !value.worldEvolution.timeWeatherAndRegionsContinue) fail('ExperienceContract身份、上游或世界演化边界无效')
+    || !value.worldEvolution.timeWeatherAndRegionsContinue) fail(new SfProjectCopyText("/source_7e89bbbba5a5697057aee4e2",'ExperienceContract身份、上游或世界演化边界无效'))
   await assertOwnHash(value as unknown as Record<string, unknown>, 'experienceContractHash', 'ExperienceContract')
 }
 
@@ -234,7 +235,7 @@ async function validateManifest(value: TextOpenWorldSourceManifestV1): Promise<v
   if (value.schema !== 'storyforge.text-open-world-source-manifest' || value.version !== 1
     || value.productType !== 'text-open-world' || value.units.length !== value.readUnitCount + value.unreadUnitCount
     || value.readUnitCount < 1 || new Set(value.units.map(unit => unit.unitKey)).size !== value.units.length) {
-    fail('SourceManifest身份、读取计数或单元键无效')
+    fail(new SfProjectCopyText("/source_37f73f18828b4b202603b727",'SourceManifest身份、读取计数或单元键无效'))
   }
   await assertOwnHash(value as unknown as Record<string, unknown>, 'manifestHash', 'SourceManifest')
   const readUnits = value.units.filter(unit => unit.curationStatus === 'read')
@@ -246,7 +247,7 @@ async function validateManifest(value: TextOpenWorldSourceManifestV1): Promise<v
       deliveredContentHash: unit.deliveredContentHash,
       deliveryEvidenceHash: unit.deliveryEvidenceHash,
       modelBatchKey: unit.modelBatchKey,
-    }))) !== value.readSetHash) fail('SourceManifest读取集合Hash不匹配')
+    }))) !== value.readSetHash) fail(new SfProjectCopyText("/source_98ea85ba438a74ebc75aa14f",'SourceManifest读取集合Hash不匹配'))
 }
 
 async function validateLedger(
@@ -258,10 +259,10 @@ async function validateLedger(
     || value.sourceManifestHash !== manifest.manifestHash || value.readSetHash !== manifest.readSetHash
     || value.entries.length !== value.claimCount || value.entries.length < 1 || value.entries.length > 5_000
     || new Set(value.entries.map(entry => entry.claimKey)).size !== value.entries.length) {
-    fail('SourceLedger身份、上游或数量无效')
+    fail(new SfProjectCopyText("/source_68c82ce6ecd3c0f83d344816",'SourceLedger身份、上游或数量无效'))
   }
   for (const entry of value.entries) {
-    await assertOwnHash(entry as unknown as Record<string, unknown>, 'entryHash', `SourceLedger条目:${entry.claimKey}`)
+    await assertOwnHash(entry as unknown as Record<string, unknown>, 'entryHash', ((sfDetailP014)=>new SfProjectCopyText("/source_664bcbf6a8931f443cc2d7d1",`SourceLedger条目:${sfDetailP014}`,{p0:sfDetailP014}))(sfCopyParameter(entry.claimKey)))
   }
   await assertOwnHash(value as unknown as Record<string, unknown>, 'ledgerHash', 'SourceLedger')
 }
@@ -281,12 +282,12 @@ async function validateStoryArc(
     || value.governance.mainlinePressure !== 'wait-for-player'
     || value.governance.mainlineFailure !== 'cannot-permanently-fail'
     || value.governance.criticalTriggerPolicy !== 'never-location-only'
-    || value.macroBeats.length < 5 || value.macroBeats.length > 8) fail('StoryArc身份、上游或治理无效')
+    || value.macroBeats.length < 5 || value.macroBeats.length > 8) fail(new SfProjectCopyText("/source_1ce1beba6d2d4f65c621cea5",'StoryArc身份、上游或治理无效'))
   await assertOwnHash(value as unknown as Record<string, unknown>, 'storyArcHash', 'StoryArc')
   const claimKeys = new Set(ledger.entries.map(entry => entry.claimKey))
   for (const [index, beat] of value.macroBeats.entries()) {
     if (beat.order !== index + 1 || !beat.spatialFunctionNeeds.length
-      || beat.sourceClaimKeys.some(key => !claimKeys.has(key))) fail(`StoryArc节拍空间需求无效:${beat.key}`)
+      || beat.sourceClaimKeys.some(key => !claimKeys.has(key))) fail(((sfDetailP015)=>new SfProjectCopyText("/source_b633084cc84f01ba2c05aeb6",`StoryArc节拍空间需求无效:${sfDetailP015}`,{p0:sfDetailP015}))(sfCopyParameter(beat.key)))
   }
 }
 
@@ -316,11 +317,11 @@ async function loadRegionSkeletonInput(input: {
   ])
   if (!production || production.productType !== 'text-open-world'
     || !await assertRecordInScope(input.scope, 'productProductions', production, { owner: 'work' })) {
-    fail('Production不存在、跨Work或不是文字开放世界')
+    fail(new SfProjectCopyText("/source_ea955ea0db95736e66540224",'Production不存在、跨Work或不是文字开放世界'))
   }
   if (!build || build.productionId !== production.id
     || !await assertRecordInScope(input.scope, 'productBuilds', build, { owner: 'work' })) {
-    fail('Build不属于当前Production/Work')
+    fail(new SfProjectCopyText("/source_403d7d07be76a6a31efc5de6",'Build不属于当前Production/Work'))
   }
   const briefRow = uniqueAcceptedArtifact(rows, 'text-open-world.game-brief')
   const experienceRow = uniqueAcceptedArtifact(rows, 'text-open-world.experience-contract')
@@ -337,7 +338,7 @@ async function loadRegionSkeletonInput(input: {
     [ledgerRow, sourceLedger], [storyRow, storyArc],
   ] as const) {
     if (await hashProductProductionValueV2(payload) !== row.contentHash) {
-      fail(`RegionSkeleton上游Artifact行Hash不匹配:${row.artifactKey}`)
+      fail(((sfDetailP016)=>new SfProjectCopyText("/source_03f6ffba07372f48df48fcb9",`RegionSkeleton上游Artifact行Hash不匹配:${sfDetailP016}`,{p0:sfDetailP016}))(sfCopyParameter(row.artifactKey)))
     }
   }
   await validateGameBrief(gameBrief)
@@ -350,7 +351,7 @@ async function loadRegionSkeletonInput(input: {
     || sourceLedger.productInstanceKey !== production.productionKey
     || gameBrief.source.sourceManifestHash !== sourceManifest.manifestHash
     || gameBrief.source.sourceLedgerHash !== sourceLedger.ledgerHash) {
-    fail('RegionSkeleton上游不属于同一Production或冻结来源链')
+    fail(new SfProjectCopyText("/source_f1fa64d9c4e817058f431c2e",'RegionSkeleton上游不属于同一Production或冻结来源链'))
   }
 
   const requiredClaimKeys = new Set([
@@ -365,7 +366,7 @@ async function loadRegionSkeletonInput(input: {
   const selectedClaims = selectWithinChars(sortedClaims, MAX_SELECTED_CLAIMS, 220_000)
   const selectedClaimKeys = new Set(selectedClaims.map(entry => entry.claimKey))
   if ([...requiredClaimKeys].some(key => !selectedClaimKeys.has(key))) {
-    fail('RegionSkeleton上下文预算无法容纳故事与体验必需claim')
+    fail(new SfProjectCopyText("/source_71f1ab37ba0533ead9286a3a",'RegionSkeleton上下文预算无法容纳故事与体验必需claim'))
   }
   const omittedClaimKeys = sortedClaims.filter(entry => !selectedClaimKeys.has(entry.claimKey))
     .map(entry => entry.claimKey).sort()
@@ -421,7 +422,7 @@ export async function readTextOpenWorldRegionSkeletonInputContextV1(
   input: AssembleContextInput,
 ): Promise<string> {
   if (!input.scope || !Number.isSafeInteger(input.productProductionId)
-    || !Number.isSafeInteger(input.productBuildId)) fail('Context读取缺少scope/production/build selector')
+    || !Number.isSafeInteger(input.productBuildId)) fail(new SfProjectCopyText("/source_c0b49ecc6b1fbd8757c9ccf2",'Context读取缺少scope/production/build selector'))
   return canonicalProductProductionJsonV2(await loadRegionSkeletonInput({
     scope: input.scope,
     productionId: input.productProductionId!,
@@ -432,14 +433,14 @@ export async function readTextOpenWorldRegionSkeletonInputContextV1(
 async function parseContext(value: string): Promise<TextOpenWorldRegionSkeletonInputContextV1> {
   let context: TextOpenWorldRegionSkeletonInputContextV1
   try { context = JSON.parse(value) as TextOpenWorldRegionSkeletonInputContextV1 }
-  catch { return fail('Context JSON损坏') }
+  catch { return fail(new SfProjectCopyText("/source_a4a7993371d492fa2bcb3cbe",'Context JSON损坏')) }
   if (context.schema !== 'storyforge.text-open-world-region-skeleton-input' || context.version !== 1
     || context.productInstanceKey !== context.gameBrief.productInstanceKey
     || context.sourceManifest.manifestHash !== context.gameBrief.source.sourceManifestHash
     || context.sourceLedger.ledgerHash !== context.gameBrief.source.sourceLedgerHash
     || context.storyArc.sourceLedgerHash !== context.sourceLedger.ledgerHash
     || context.storyArc.experienceContractHash !== context.experienceContract.experienceContractHash
-    || !Array.isArray(context.storyNeeds) || !context.storyNeeds.length) fail('Context身份、上游或空间需求无效')
+    || !Array.isArray(context.storyNeeds) || !context.storyNeeds.length) fail(new SfProjectCopyText("/source_0515719f09aadcffc539b9b0",'Context身份、上游或空间需求无效'))
   await validateGameBrief(context.gameBrief)
   await validateExperience(context.experienceContract, context.gameBrief)
   await validateStoryArc(context.storyArc, context.gameBrief, context.experienceContract, {
@@ -457,19 +458,19 @@ async function parseContext(value: string): Promise<TextOpenWorldRegionSkeletonI
   })
   const claimKeys = new Set<string>()
   for (const claim of context.sourceLedger.selectedClaims) {
-    if (claimKeys.has(claim.claimKey)) fail(`Context重复claim:${claim.claimKey}`)
+    if (claimKeys.has(claim.claimKey)) fail(((sfDetailP017)=>new SfProjectCopyText("/source_f0ff4a71633e74929fb46946",`Context重复claim:${sfDetailP017}`,{p0:sfDetailP017}))(sfCopyParameter(claim.claimKey)))
     claimKeys.add(claim.claimKey)
-    await assertOwnHash(claim as unknown as Record<string, unknown>, 'entryHash', `Context claim:${claim.claimKey}`)
+    await assertOwnHash(claim as unknown as Record<string, unknown>, 'entryHash', ((sfDetailP018)=>new SfProjectCopyText("/source_5cbe4cc30565e2809a73fadb",`Context claim:${sfDetailP018}`,{p0:sfDetailP018}))(sfCopyParameter(claim.claimKey)))
   }
   const expectedNeeds = context.storyArc.macroBeats.flatMap((beat, beatIndex) => beat.spatialFunctionNeeds.map((need, needIndex) => ({
     beatNumber: beatIndex + 1, beatKey: beat.key, needNumber: needIndex + 1, need,
   })))
   if (canonicalProductProductionJsonV2(expectedNeeds) !== canonicalProductProductionJsonV2(context.storyNeeds)) {
-    fail('Context storyNeeds与StoryArc不一致')
+    fail(new SfProjectCopyText("/source_0046d1a188fa57b438c70e88",'Context storyNeeds与StoryArc不一致'))
   }
   const { contextSelectionHash, ...body } = context
   if (!isSha256Hash(contextSelectionHash)
-    || await hashProductProductionValueV2(body) !== contextSelectionHash) fail('Context选择Hash不匹配')
+    || await hashProductProductionValueV2(body) !== contextSelectionHash) fail(new SfProjectCopyText("/source_efc339741d1d8f6fbff06ee7",'Context选择Hash不匹配'))
 
   return context
 }
@@ -479,17 +480,17 @@ function parseStoryNeedRefs(
   label: string,
   context: TextOpenWorldRegionSkeletonInputContextV1,
 ): StoryNeedDraftRefV1[] {
-  if (!Array.isArray(value) || value.length > context.storyNeeds.length) fail(`${label}必须是有界数组`)
+  if (!Array.isArray(value) || value.length > context.storyNeeds.length) fail(((sfDetailP019)=>new SfProjectCopyText("/source_a7b64c3ef768d5465e87b3da",`${sfDetailP019}必须是有界数组`,{p0:sfDetailP019}))(sfCopyParameter(label)))
   const result = value.map((item, index) => {
     const ref = record(item, `${label}[${index}]`)
-    exactKeys(ref, ['beatNumber', 'needNumber'], `${label}[${index}]`)
-    const beatNumber = integer(ref.beatNumber, `${label}[${index}].beatNumber`, 1, context.storyArc.macroBeats.length)
+    exactKeys(ref, ['beatNumber', 'needNumber'], sfCopyPath(["","[","]"],[sfCopyParameter(label),sfCopyParameter(index)]))
+    const beatNumber = integer(ref.beatNumber, sfCopyPath(["","[","].beatNumber"],[sfCopyParameter(label),sfCopyParameter(index)]), 1, context.storyArc.macroBeats.length)
     const beat = context.storyArc.macroBeats[beatNumber - 1]!
-    const needNumber = integer(ref.needNumber, `${label}[${index}].needNumber`, 1, beat.spatialFunctionNeeds.length)
+    const needNumber = integer(ref.needNumber, sfCopyPath(["","[","].needNumber"],[sfCopyParameter(label),sfCopyParameter(index)]), 1, beat.spatialFunctionNeeds.length)
     return { beatNumber, needNumber }
   })
   const signatures = result.map(ref => `${ref.beatNumber}:${ref.needNumber}`)
-  if (new Set(signatures).size !== signatures.length) fail(`${label}不得重复`)
+  if (new Set(signatures).size !== signatures.length) fail(((sfDetailP020)=>new SfProjectCopyText("/source_65438554f1976c7cb6451bdc",`${sfDetailP020}不得重复`,{p0:sfDetailP020}))(sfCopyParameter(label)))
   return result
 }
 
@@ -499,11 +500,11 @@ function parseGrounding(
   label: string,
   context: TextOpenWorldRegionSkeletonInputContextV1,
 ): { sourceClaimKeys: string[]; storyNeedRefs: StoryNeedDraftRefV1[] } {
-  const sourceClaimKeys = stringArray(sourceValue, `${label}.sourceClaimKeys`, 100, true)
+  const sourceClaimKeys = stringArray(sourceValue, sfCopyPath(["",".sourceClaimKeys"],[sfCopyParameter(label)]), 100, true)
   const allowedClaims = new Set(context.sourceLedger.selectedClaims.map(entry => entry.claimKey))
-  if (sourceClaimKeys.some(key => !allowedClaims.has(key))) fail(`${label}引用了未交付claim`)
+  if (sourceClaimKeys.some(key => !allowedClaims.has(key))) fail(((sfDetailP021)=>new SfProjectCopyText("/source_416186a4b2d1b0995422c7fd",`${sfDetailP021}引用了未交付claim`,{p0:sfDetailP021}))(sfCopyParameter(label)))
   const storyNeedRefs = parseStoryNeedRefs(storyValue, `${label}.storyNeedRefs`, context)
-  if (!sourceClaimKeys.length && !storyNeedRefs.length) fail(`${label}必须来自来源事实或StoryArc空间需求`)
+  if (!sourceClaimKeys.length && !storyNeedRefs.length) fail(((sfDetailP022)=>new SfProjectCopyText("/source_72a40578878cb24c21cafd5f",`${sfDetailP022}必须来自来源事实或StoryArc空间需求`,{p0:sfDetailP022}))(sfCopyParameter(label)))
   return { sourceClaimKeys, storyNeedRefs }
 }
 
@@ -511,10 +512,10 @@ function parseDraft(value: unknown, context: TextOpenWorldRegionSkeletonInputCon
   const root = record(value, 'draft')
   exactKeys(root, ['schema', 'version', 'startingRegionNumber', 'startingLocationNumber', 'regions', 'connections'], 'draft')
   if (root.schema !== 'storyforge.text-open-world-region-skeleton-draft' || root.version !== 1) {
-    fail('draft schema/version无效')
+    fail(new SfProjectCopyText("/source_2e1053776524519cfa76c83f",'draft schema/version无效'))
   }
   if (!Array.isArray(root.regions) || root.regions.length !== context.gameBrief.scale.regionCount) {
-    fail(`regions数量必须精确为${context.gameBrief.scale.regionCount}`)
+    fail(((sfDetailP023)=>new SfProjectCopyText("/source_638c443d1178571c7579bb16",`regions数量必须精确为${sfDetailP023}`,{p0:sfDetailP023}))(sfCopyParameter(context.gameBrief.scale.regionCount)))
   }
   let globalLocationCount = 0
   const regions: RegionSkeletonDraftV1['regions'] = root.regions.map((item, regionIndex) => {
@@ -525,7 +526,7 @@ function parseDraft(value: unknown, context: TextOpenWorldRegionSkeletonInputCon
     ], `regions[${regionIndex}]`)
     const grounding = parseGrounding(region.sourceClaimKeys, region.storyNeedRefs, `regions[${regionIndex}]`, context)
     if (!Array.isArray(region.locations) || region.locations.length < 2 || region.locations.length > 30) {
-      fail(`regions[${regionIndex}].locations必须有2到30项`)
+      fail(((sfDetailP024)=>new SfProjectCopyText("/source_a8685c09d1731f6e422b83c7",`regions[${sfDetailP024}].locations必须有2到30项`,{p0:sfDetailP024}))(sfCopyParameter(regionIndex)))
     }
     const locations = region.locations.map((locationItem, locationIndex) => {
       const location = record(locationItem, `regions[${regionIndex}].locations[${locationIndex}]`)
@@ -554,12 +555,12 @@ function parseDraft(value: unknown, context: TextOpenWorldRegionSkeletonInputCon
     })
     const regionFunctions = new Set(locations.flatMap(location => location.functions))
     for (const required of ['narrative', 'exploration', 'travel'] as const) {
-      if (!regionFunctions.has(required)) fail(`regions[${regionIndex}]缺少${required}空间功能`)
+      if (!regionFunctions.has(required)) fail(((sfDetailP025,sfDetailP13)=>new SfProjectCopyText("/source_963124fb81a7ad9e688bcfa8",`regions[${sfDetailP025}]缺少${sfDetailP13}空间功能`,{p0:sfDetailP025,p1:sfDetailP13}))(sfCopyParameter(regionIndex),sfCopyParameter(required)))
     }
     const hubLocationNumber = integer(region.hubLocationNumber, `regions[${regionIndex}].hubLocationNumber`, 1, locations.length)
     const hub = locations[hubLocationNumber - 1]!
     if (!hub.functions.includes('travel') || !hub.functions.includes('service')) {
-      fail(`regions[${regionIndex}]快旅枢纽必须同时提供travel和service功能`)
+      fail(((sfDetailP026)=>new SfProjectCopyText("/source_99985873f2d83638e7f200cc",`regions[${sfDetailP026}]快旅枢纽必须同时提供travel和service功能`,{p0:sfDetailP026}))(sfCopyParameter(regionIndex)))
     }
     return {
       title: text(region.title, `regions[${regionIndex}].title`, 200),
@@ -573,13 +574,13 @@ function parseDraft(value: unknown, context: TextOpenWorldRegionSkeletonInputCon
   })
   if (globalLocationCount < context.gameBrief.scale.namedLocationRange.minimum
     || globalLocationCount > context.gameBrief.scale.namedLocationRange.maximum) {
-    fail(`命名地点总数必须在${context.gameBrief.scale.namedLocationRange.minimum}到${context.gameBrief.scale.namedLocationRange.maximum}之间`)
+    fail(((sfDetailP027,sfDetailP14)=>new SfProjectCopyText("/source_b0ddc674bdb2448005394227",`命名地点总数必须在${sfDetailP027}到${sfDetailP14}之间`,{p0:sfDetailP027,p1:sfDetailP14}))(sfCopyParameter(context.gameBrief.scale.namedLocationRange.minimum),sfCopyParameter(context.gameBrief.scale.namedLocationRange.maximum)))
   }
   const titles = [
     ...regions.map(region => region.title),
     ...regions.flatMap(region => region.locations.map(location => location.title)),
   ]
-  if (new Set(titles).size !== titles.length) fail('地区和地点标题不得重复')
+  if (new Set(titles).size !== titles.length) fail(new SfProjectCopyText("/source_4348345e00b1684e16a905b4",'地区和地点标题不得重复'))
   const startingRegionNumber = integer(root.startingRegionNumber, 'startingRegionNumber', 1, regions.length)
   const startingLocationNumber = integer(root.startingLocationNumber, 'startingLocationNumber', 1, globalLocationCount)
   const offsets: number[] = []
@@ -588,21 +589,21 @@ function parseDraft(value: unknown, context: TextOpenWorldRegionSkeletonInputCon
   const startOffset = offsets[startingRegionNumber - 1]!
   const startRegion = regions[startingRegionNumber - 1]!
   if (startingLocationNumber <= startOffset || startingLocationNumber > startOffset + startRegion.locations.length) {
-    fail('startingLocationNumber不属于startingRegionNumber')
+    fail(new SfProjectCopyText("/source_a0f29a3d4f640fb927d15b8b",'startingLocationNumber不属于startingRegionNumber'))
   }
   const startingLocation = startRegion.locations[startingLocationNumber - startOffset - 1]!
   if (!startingLocation.functions.includes('narrative') || !startingLocation.functions.includes('travel')) {
-    fail('起始地点必须支持narrative和travel')
+    fail(new SfProjectCopyText("/source_ad757b81e24f6bae73bc4169",'起始地点必须支持narrative和travel'))
   }
   const allFunctions = new Set(regions.flatMap(region => region.locations.flatMap(location => location.functions)))
   for (const required of LOCATION_FUNCTIONS) {
-    if (!allFunctions.has(required)) fail(`完整地图缺少${required}功能地点`)
+    if (!allFunctions.has(required)) fail(((sfDetailP028)=>new SfProjectCopyText("/source_d6ce23f32a94fc98e933e82c",`完整地图缺少${sfDetailP028}功能地点`,{p0:sfDetailP028}))(sfCopyParameter(required)))
   }
 
   if (!Array.isArray(root.connections)
     || root.connections.length < globalLocationCount - 1
     || root.connections.length > globalLocationCount * 3) {
-    fail('connections数量不足以连通全图或超过上限')
+    fail(new SfProjectCopyText("/source_eecf190893be6f9f56d95090",'connections数量不足以连通全图或超过上限'))
   }
   const pairs = new Set<string>()
   const connections = root.connections.map((item, index) => {
@@ -613,9 +614,9 @@ function parseDraft(value: unknown, context: TextOpenWorldRegionSkeletonInputCon
     ], `connections[${index}]`)
     const fromLocationNumber = integer(connection.fromLocationNumber, `connections[${index}].fromLocationNumber`, 1, globalLocationCount)
     const toLocationNumber = integer(connection.toLocationNumber, `connections[${index}].toLocationNumber`, 1, globalLocationCount)
-    if (fromLocationNumber === toLocationNumber) fail(`connections[${index}]不能自连`)
+    if (fromLocationNumber === toLocationNumber) fail(((sfDetailP029)=>new SfProjectCopyText("/source_cd0c61d26b33941267937110",`connections[${sfDetailP029}]不能自连`,{p0:sfDetailP029}))(sfCopyParameter(index)))
     const pair = [fromLocationNumber, toLocationNumber].sort((a, b) => a - b).join(':')
-    if (pairs.has(pair)) fail(`connections[${index}]重复连接`)
+    if (pairs.has(pair)) fail(((sfDetailP030)=>new SfProjectCopyText("/source_06b6cffa92e1b49eb3b9f6a8",`connections[${sfDetailP030}]重复连接`,{p0:sfDetailP030}))(sfCopyParameter(index)))
     pairs.add(pair)
     return {
       fromLocationNumber,
@@ -640,7 +641,7 @@ function parseDraft(value: unknown, context: TextOpenWorldRegionSkeletonInputCon
       if (!reachable.has(next)) { reachable.add(next); queue.push(next) }
     }
   }
-  if (reachable.size !== globalLocationCount) fail('所有地点必须从起始地点结构可达')
+  if (reachable.size !== globalLocationCount) fail(new SfProjectCopyText("/source_14d2dc78204899de0db0b910",'所有地点必须从起始地点结构可达'))
   const regionByLocationNumber = regions.flatMap((region, regionIndex) => region.locations.map(() => regionIndex + 1))
   const regionAdjacency = Array.from({ length: regions.length }, () => new Set<number>())
   connections.forEach(connection => {
@@ -659,7 +660,7 @@ function parseDraft(value: unknown, context: TextOpenWorldRegionSkeletonInputCon
       if (!reachedRegions.has(next)) { reachedRegions.add(next); regionQueue.push(next) }
     }
   }
-  if (reachedRegions.size !== regions.length) fail('所有地区必须通过跨区道路连通')
+  if (reachedRegions.size !== regions.length) fail(new SfProjectCopyText("/source_55ffb3f9b69802fab6c870de",'所有地区必须通过跨区道路连通'))
 
   const coveredNeeds = new Set(regions.flatMap(region => [
     ...region.storyNeedRefs,
@@ -667,7 +668,7 @@ function parseDraft(value: unknown, context: TextOpenWorldRegionSkeletonInputCon
   ]).map(ref => `${ref.beatNumber}:${ref.needNumber}`))
   const requiredNeeds = context.storyNeeds.map(need => `${need.beatNumber}:${need.needNumber}`)
   if (requiredNeeds.some(signature => !coveredNeeds.has(signature))) {
-    fail('StoryArc存在未被地区或地点承载的空间需求')
+    fail(new SfProjectCopyText("/source_529bef3a40034f45824c383c",'StoryArc存在未被地区或地点承载的空间需求'))
   }
   return { startingRegionNumber, startingLocationNumber, regions, connections }
 }
@@ -920,7 +921,7 @@ function authorEditableDraftFromArtifact(
         const ref = record(item, 'artifact.storyNeedRef')
         if ('beatNumber' in ref) return ref
         const mapped = storyNeedNumberBySignature.get(`${String(ref.beatKey)}\u0000${String(ref.need)}`)
-        if (!mapped) fail(`Artifact引用未知StoryNeed:${String(ref.beatKey)}`)
+        if (!mapped) fail(((sfDetailP031)=>new SfProjectCopyText("/source_530e759492e63bd529974ef4",`Artifact引用未知StoryNeed:${sfDetailP031}`,{p0:sfDetailP031}))(sfCopyParameter(String(ref.beatKey))))
         return mapped
       })
     }
@@ -936,14 +937,14 @@ export async function validateTextOpenWorldRegionSkeletonV1(input: {
 }): Promise<TextOpenWorldRegionSkeletonV1> {
   if (input.artifact.schema !== 'storyforge.text-open-world-region-skeleton' || input.artifact.version !== 1
     || input.artifact.productType !== 'text-open-world' || !isSha256Hash(input.artifact.regionSkeletonHash)) {
-    fail('RegionSkeleton Artifact身份或Hash字段无效')
+    fail(new SfProjectCopyText("/source_7ce14e7368d3eac9389aaea6",'RegionSkeleton Artifact身份或Hash字段无效'))
   }
   timestamp(input.artifact.createdAt, 'createdAt')
   const context = await parseContext(canonicalProductProductionJsonV2(input.context))
   const draft = parseDraft(authorEditableDraftFromArtifact(input.artifact, context), context)
   const rebuilt = await createRegionSkeleton({ context, draft, createdAt: input.artifact.createdAt })
   if (canonicalProductProductionJsonV2(rebuilt) !== canonicalProductProductionJsonV2(input.artifact)) {
-    fail('RegionSkeleton固定键、连通性、提前到达保护、绑定占位或Hash被篡改')
+    fail(new SfProjectCopyText("/source_12c27aab1f478f6434f35c69",'RegionSkeleton固定键、连通性、提前到达保护、绑定占位或Hash被篡改'))
   }
   return structuredClone(input.artifact)
 }
@@ -1026,16 +1027,16 @@ export function createTextOpenWorldRegionSkeletonExecutorV1(options: {
     if (execution.signal.aborted) throw new DOMException('Aborted', 'AbortError')
     if (execution.task.taskKey !== 'p4.region-skeleton'
       || execution.task.skillId !== SKILL_ID || execution.task.executionMode !== 'model') {
-      fail('executor只接受P4 RegionSkeleton任务')
+      fail(new SfProjectCopyText("/source_e31282cfa008c4af243bc0ff",'executor只接受P4 RegionSkeleton任务'))
     }
     if (canonicalProductProductionJsonV2(execution.task.outputArtifactKeys)
       !== canonicalProductProductionJsonV2(['text-open-world.region-skeleton'])) {
-      fail('P4 RegionSkeleton输出Artifact集合不精确')
+      fail(new SfProjectCopyText("/source_a3027aa208418c296ff32633",'P4 RegionSkeleton输出Artifact集合不精确'))
     }
-    if (execution.task.capabilityRequirementKeys.length !== 1) fail('RegionSkeleton需要唯一文本capability binding')
+    if (execution.task.capabilityRequirementKeys.length !== 1) fail(new SfProjectCopyText("/source_df3e3f60f3e73cdee93ac470",'RegionSkeleton需要唯一文本capability binding'))
     const requirementKey = execution.task.capabilityRequirementKeys[0]!
     const binding = execution.capabilityBindings.find(item => item.requirementKey === requirementKey)
-    if (!binding) fail('RegionSkeleton缺少文本capability binding')
+    if (!binding) fail(new SfProjectCopyText("/source_1dffc4101a4714a0df1c1746",'RegionSkeleton缺少文本capability binding'))
     const context = await parseContext(execution.contextText)
     const prompt = systemPrompt(context)
     const startedAt = performance.now()
@@ -1050,7 +1051,7 @@ export function createTextOpenWorldRegionSkeletonExecutorV1(options: {
       signal: execution.signal,
     })
     if (response.bindingReceipt.capabilityHash !== binding.bindingHash) {
-      fail('执行时文本capability与Plan binding不一致')
+      fail(new SfProjectCopyText("/source_246980318a20a218c0b88ab1",'执行时文本capability与Plan binding不一致'))
     }
     const draft = parseDraft(
       parseProductionModelJsonObjectV1(response.output, 'text-open-world-region-skeleton'),

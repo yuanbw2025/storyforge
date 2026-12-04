@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
 import {CHAT_PLAYER_ACKNOWLEDGEMENT_PRODUCER_V1, CHAT_PLAYER_ACKNOWLEDGEMENT_RULES_V1, supportsChatPlayerAcknowledgementV1} from './player-acknowledgement-control'
@@ -209,39 +210,39 @@ type InteractionRuntimeCandidateDraftV1 =
   | Pick<ChatNarrativeOptionsCandidateV1, 'kind' | 'options'>
   | Pick<ChatSituationCandidateV1, 'kind' | 'draft' | 'review'>
 
-function fail(message: string): never {
-  throw ((sfErrorP0) => new SfProjectCopyError("/source_6a7b91f75c805d27e5552148", `[interaction-harness] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
+function fail(message: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_6a7b91f75c805d27e5552148", `[interaction-harness] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message))
 }
 
-function record(value: unknown, label: string): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(`${label}必须是对象`)
+function record(value: unknown, label: string | SfProjectCopyFragment): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(((sfDetailP0)=>new SfProjectCopyText("/source_b640652947398f01155599e8",`${sfDetailP0}必须是对象`,{p0:sfDetailP0}))(sfCopyParameter(label)))
   return value as Record<string, unknown>
 }
 
-function exact(row: Record<string, unknown>, keys: readonly string[], label: string): void {
+function exact(row: Record<string, unknown>, keys: readonly string[], label: string | SfProjectCopyFragment): void {
   if (Object.keys(row).length !== keys.length || Object.keys(row).some(key => !keys.includes(key))) {
-    fail(`${label}字段不在允许闭集`)
+    fail(((sfDetailP02)=>new SfProjectCopyText("/source_796063870bb67365548d1676",`${sfDetailP02}字段不在允许闭集`,{p0:sfDetailP02}))(sfCopyParameter(label)))
   }
 }
 
-function stringValue(value: unknown, label: string, max: number): string {
-  if (typeof value !== 'string' || !value.trim() || value.trim().length > max) fail(`${label}无效`)
+function stringValue(value: unknown, label: string | SfProjectCopyFragment, max: number): string {
+  if (typeof value !== 'string' || !value.trim() || value.trim().length > max) fail(((sfDetailP03)=>new SfProjectCopyText("/source_a02a101b9f8d52b5699a36a8",`${sfDetailP03}无效`,{p0:sfDetailP03}))(sfCopyParameter(label)))
   return value.trim()
 }
 
-function nullableString(value: unknown, label: string, max: number): string | null {
+function nullableString(value: unknown, label: string | SfProjectCopyFragment, max: number): string | null {
   return value == null ? null : stringValue(value, label, max)
 }
 
-function integer(value: unknown, label: string, min: number, max: number): number {
-  if (!Number.isInteger(value) || Number(value) < min || Number(value) > max) fail(`${label}无效`)
+function integer(value: unknown, label: string | SfProjectCopyFragment, min: number, max: number): number {
+  if (!Number.isInteger(value) || Number(value) < min || Number(value) > max) fail(((sfDetailP04)=>new SfProjectCopyText("/source_a02a101b9f8d52b5699a36a8",`${sfDetailP04}无效`,{p0:sfDetailP04}))(sfCopyParameter(label)))
   return Number(value)
 }
 
-function stringArray(value: unknown, label: string, maxItems = 32): string[] {
-  if (!Array.isArray(value) || value.length > maxItems) fail(`${label}必须是有限数组`)
+function stringArray(value: unknown, label: string | SfProjectCopyFragment, maxItems = 32): string[] {
+  if (!Array.isArray(value) || value.length > maxItems) fail(((sfDetailP05)=>new SfProjectCopyText("/source_ba21bf17de0dfe199540ad52",`${sfDetailP05}必须是有限数组`,{p0:sfDetailP05}))(sfCopyParameter(label)))
   const values = value.map(item => stringValue(item, label, 200))
-  if (new Set(values).size !== values.length) fail(`${label}不得重复`)
+  if (new Set(values).size !== values.length) fail(((sfDetailP06)=>new SfProjectCopyText("/source_65438554f1976c7cb6451bdc",`${sfDetailP06}不得重复`,{p0:sfDetailP06}))(sfCopyParameter(label)))
   return values
 }
 
@@ -250,15 +251,15 @@ function parseJson(output: string): Record<string, unknown> {
   const fenced = source.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/)
   if (fenced) source = fenced[1]
   try {
-    return record(JSON.parse(source), '模型输出')
+    return record(JSON.parse(source), new SfProjectCopyText("/source_0c72229b7db0e1a90413556b",'模型输出'))
   } catch (error) {
-    if (error instanceof SyntaxError) fail('模型输出不是有效 JSON')
+    if (error instanceof SyntaxError) fail(new SfProjectCopyText("/source_0da4757c3fa05b53ee75a53d",'模型输出不是有效 JSON'))
     throw error
   }
 }
 
 function parseDisclosures(value: unknown): InteractionReplyCandidateV1['disclosures'] {
-  if (!Array.isArray(value) || value.length > 12) fail('disclosures 必须是有限数组')
+  if (!Array.isArray(value) || value.length > 12) fail(new SfProjectCopyText("/source_5b2f2ab013818e5e7bae3a31",'disclosures 必须是有限数组'))
   return value.map((item, index) => {
     const row = record(item, `disclosures[${index}]`)
     exact(row, ['knowledgeKey', 'toParticipantKeys', 'evidenceExcerpt'], `disclosures[${index}]`)
@@ -281,7 +282,7 @@ function parseModelDraft(input: {
     return {kind: 'chat-situation-candidate', draft: parseChatSituationDraftV1(row), review: null}
   }
   if (input.skillId === 'character.chat-narrative-options') {
-    exact(row, ['options'], '行动候选组')
+    exact(row, ['options'], new SfProjectCopyText("/source_a4ad2d1e52f9e2a0540fb8d6",'行动候选组'))
     const options = Array.isArray(row.options) ? row.options.map(action => bindChatOwnEvidenceV1(compileChatActionWireV1(action, input.promptVersion, input.audience), input.promptVersion)) : row.options
     return {kind: 'chat-narrative-options-candidate', options: parseChatNarrativeOptionsV1(options)}
   }
@@ -291,11 +292,11 @@ function parseModelDraft(input: {
     return {kind: 'chat-narrative-action-candidate', action: parseChatNarrativeActionV1(bindChatOwnEvidenceV1(compileChatActionWireV1(outcome?.outcome === 'action' ? outcome.action : row, input.promptVersion, input.audience), input.promptVersion))}
   }
   if (input.skillId === 'character.interaction-reply' || input.skillId === 'character.ai-town-reply') {
-    exact(row, ['kind', 'text', 'replyToSequence', 'audienceKeys', 'budgetCost', 'disclosures'], '角色回复')
-    if (row.kind !== 'character-reply') fail('角色回复 kind 无效')
+    exact(row, ['kind', 'text', 'replyToSequence', 'audienceKeys', 'budgetCost', 'disclosures'], new SfProjectCopyText("/source_728b57b2ee191db7db68c002",'角色回复'))
+    if (row.kind !== 'character-reply') fail(new SfProjectCopyText("/source_3c6243d65a7f6c2f05a7502b",'角色回复 kind 无效'))
     return {
       kind: 'character-reply-candidate',
-      text: stringValue(row.text, '角色回复文本', 20_000),
+      text: stringValue(row.text, new SfProjectCopyText("/source_1c6b942d3469fe7b21406130",'角色回复文本'), 20_000),
       replyToSequence: integer(row.replyToSequence, 'replyToSequence', 1, Number.MAX_SAFE_INTEGER),
       supersedesSequence: null,
       audienceKeys: row.audienceKeys == null ? null : stringArray(row.audienceKeys, 'audienceKeys'),
@@ -304,9 +305,9 @@ function parseModelDraft(input: {
     }
   }
   if (input.skillId === 'prose.interaction-scene-director') {
-    exact(row, ['kind', 'responders', 'shouldEnd', 'endReason'], '场景导演')
+    exact(row, ['kind', 'responders', 'shouldEnd', 'endReason'], new SfProjectCopyText("/source_4e5edda6be066f86ff2f7e75",'场景导演'))
     if (row.kind !== 'scene-director' || typeof row.shouldEnd !== 'boolean' || !Array.isArray(row.responders)) {
-      fail('场景导演输出无效')
+      fail(new SfProjectCopyText("/source_1dfdfdaa7ebb75ed64bede22",'场景导演输出无效'))
     }
     const responders = row.responders.map((item, index) => {
       const responder = record(item, `responders[${index}]`)
@@ -317,30 +318,30 @@ function parseModelDraft(input: {
       }
     })
     if (responders.length > 8 || new Set(responders.map(item => item.participantKey)).size !== responders.length) {
-      fail('场景导演 responders 无效')
+      fail(new SfProjectCopyText("/source_80153e9d38a450bf68f64362",'场景导演 responders 无效'))
     }
     const endReason = nullableString(row.endReason, 'endReason', 2_000)
-    if (row.shouldEnd !== (endReason != null)) fail('shouldEnd 与 endReason 必须一致')
+    if (row.shouldEnd !== (endReason != null)) fail(new SfProjectCopyText("/source_5d0a04a467a31cbb3d85e13e",'shouldEnd 与 endReason 必须一致'))
     return { kind: 'scene-director-candidate', responders, shouldEnd: row.shouldEnd, endReason }
   }
-  exact(row, ['kind', 'memoryKind', 'content', 'importance', 'sourceEventSequences', 'evidenceExcerpt'], '记忆整理')
-  if (row.kind !== 'memory-curator') fail('记忆整理 kind 无效')
+  exact(row, ['kind', 'memoryKind', 'content', 'importance', 'sourceEventSequences', 'evidenceExcerpt'], new SfProjectCopyText("/source_d1d5db22f8e30e1e904f3719",'记忆整理'))
+  if (row.kind !== 'memory-curator') fail(new SfProjectCopyText("/source_77f56eb583f83d402598c6c5",'记忆整理 kind 无效'))
   const memoryKind = stringValue(row.memoryKind, 'memoryKind', 40) as InteractionMemoryKind
   if (!['scene-summary', 'key-memory', 'commitment', 'secret', 'conflict', 'gift'].includes(memoryKind)) {
-    fail('memoryKind 无效')
+    fail(new SfProjectCopyText("/source_42b56cfc65911e6d7b346c91",'memoryKind 无效'))
   }
   if (!Array.isArray(row.sourceEventSequences) || row.sourceEventSequences.length === 0 || row.sourceEventSequences.length > 64) {
-    fail('sourceEventSequences 无效')
+    fail(new SfProjectCopyText("/source_cdb0baf5e721dfa088f04b45",'sourceEventSequences 无效'))
   }
   const sourceEventSequences = row.sourceEventSequences.map((value, index) => (
     integer(value, `sourceEventSequences[${index}]`, 1, Number.MAX_SAFE_INTEGER)
   ))
-  if (new Set(sourceEventSequences).size !== sourceEventSequences.length) fail('sourceEventSequences 不得重复')
+  if (new Set(sourceEventSequences).size !== sourceEventSequences.length) fail(new SfProjectCopyText("/source_52379904dc67ad38f766da65",'sourceEventSequences 不得重复'))
   return {
     kind: 'memory-curator-candidate',
     memoryId: '',
     memoryKind,
-    content: stringValue(row.content, '记忆内容', 8_000),
+    content: stringValue(row.content, new SfProjectCopyText("/source_a1e87f0e4ac3d7f13d48d1c4",'记忆内容'), 8_000),
     importance: integer(row.importance, 'importance', 0, 100),
     sourceEventSequences,
     evidenceExcerpt: stringValue(row.evidenceExcerpt, 'evidenceExcerpt', 1_000),
@@ -498,7 +499,7 @@ async function append(
   return appendAgentRunEventV1({
     scope,
     runId: snapshot.run.id,
-    productRuntimeSessionId: snapshot.run.productRuntimeSessionId ?? fail('运行时事件缺少 Instance owner'),
+    productRuntimeSessionId: snapshot.run.productRuntimeSessionId ?? fail(new SfProjectCopyText("/source_7173437f081482ff7e708cf5",'运行时事件缺少 Instance owner')),
     type,
     payload,
     expectedLastSequence: snapshot.projection.lastSequence,
@@ -572,7 +573,7 @@ export async function generateInteractionRuntimeCandidateV1(input: InteractionRu
   if (!memoryReview && ![CHAT_ACTION_REVISION_SKILL, 'character.chat-narrative-action', 'character.chat-narrative-options', 'character.chat-situation-construction'].includes(input.skillId)) return generateRuntimeCandidate(input)
   return withNarrativeGenerationLock(input.productRuntimeSessionId, !!input.runAI, async () => {
     const revision = input.skillId === CHAT_ACTION_REVISION_SKILL ? await readChatActionRevisionSourceV1({scope: input.scope, sessionId: input.productRuntimeSessionId, actorKey: input.participantKey}) : null
-    if (input.skillId === CHAT_ACTION_REVISION_SKILL && !revision) fail('当前没有可修订的未通过回复；原运行保留，不会重新发送')
+    if (input.skillId === CHAT_ACTION_REVISION_SKILL && !revision) fail(new SfProjectCopyText("/source_bd6790bfdc1291df0f933f22",'当前没有可修订的未通过回复；原运行保留，不会重新发送'))
     const version = await readProductRuntimeStateVersion(input.productRuntimeSessionId)
     const rows = await db.agentRuns.where('productRuntimeSessionId').equals(input.productRuntimeSessionId).toArray()
     for (const row of rows) {
@@ -581,7 +582,7 @@ export async function generateInteractionRuntimeCandidateV1(input: InteractionRu
       if (contract.scope?.runtime?.baseSequence !== version.sequence
         || !contract.executionBindings?.some((b: {skillId?: string}) => (memoryReview ? ['character.interaction-memory-curator'] : [CHAT_ACTION_REVISION_SKILL, 'character.chat-narrative-action', 'character.chat-narrative-options', 'character.chat-situation-construction']).includes(b.skillId ?? ''))) continue
       await readInstanceAgentRunV1(input.scope, row.id!)
-      fail(`当前局面已有行动运行 #${row.id}；请恢复已保存候选，或取消后明确继续，不会自动重复调用模型`)
+      fail(((sfDetailP07)=>new SfProjectCopyText("/source_6ca02c104cc7342bd539fcc5",`当前局面已有行动运行 #${sfDetailP07}；请恢复已保存候选，或取消后明确继续，不会自动重复调用模型`,{p0:sfDetailP07}))(sfCopyParameter(row.id)))
     }
     const generated = await generateRuntimeCandidate(input)
     if (memoryReview && generated.candidate.kind === 'memory-curator-candidate') {
@@ -596,16 +597,16 @@ export async function generateInteractionRuntimeCandidateV1(input: InteractionRu
 }
 
 async function withNarrativeGenerationLock<T>(id: number, injected: boolean, generate: () => Promise<T>): Promise<T> {
-  if (narrativeGenerationLocks.has(id)) fail('当前角色行动仍在生成，请等待或取消')
+  if (narrativeGenerationLocks.has(id)) fail(new SfProjectCopyText("/source_925f6825119932e931cb89d7",'当前角色行动仍在生成，请等待或取消'))
   narrativeGenerationLocks.add(id)
   try {
     if (typeof navigator !== 'undefined' && navigator.locks) {
       return await navigator.locks.request(`storyforge:chat-action:${db.name}:${id}`, {ifAvailable: true}, async lock => {
-        if (!lock) fail('另一页面正在生成当前角色行动，请等待或取消')
+        if (!lock) fail(new SfProjectCopyText("/source_87afd551002d8ec5681e7c13",'另一页面正在生成当前角色行动，请等待或取消'))
         return generate()
       })
     }
-    if (typeof window !== 'undefined' && !injected) fail('当前浏览器无法锁定角色行动，请在支持 Web Locks 的浏览器中继续')
+    if (typeof window !== 'undefined' && !injected) fail(new SfProjectCopyText("/source_d9d8c4dbd0db8875ad1943a7",'当前浏览器无法锁定角色行动，请在支持 Web Locks 的浏览器中继续'))
     return await generate()
   } finally { narrativeGenerationLocks.delete(id) }
 }
@@ -614,11 +615,11 @@ async function withNarrativeGenerationLock<T>(id: number, injected: boolean, gen
  * a requested-but-missing response is never automatically regenerated. */
 export async function resumeChatNarrativeReviewV1(input: Pick<InteractionRuntimeGenerationInputV1, 'scope' | 'aiConfig' | 'runAI' | 'runReviewAI' | 'signal'> & {runId: number}) {
   const loaded = await readInteractionRuntimeCandidateV1(input.scope, input.runId)
-  if (loaded.candidate.kind !== 'chat-situation-candidate' && loaded.candidate.kind !== 'chat-narrative-action-candidate' && loaded.candidate.kind !== 'chat-control-handoff-candidate' && loaded.candidate.kind !== 'chat-narrative-options-candidate') fail('当前候选不支持叙事审查')
+  if (loaded.candidate.kind !== 'chat-situation-candidate' && loaded.candidate.kind !== 'chat-narrative-action-candidate' && loaded.candidate.kind !== 'chat-control-handoff-candidate' && loaded.candidate.kind !== 'chat-narrative-options-candidate') fail(new SfProjectCopyText("/source_76ae2fd743d23d2889762a6d",'当前候选不支持叙事审查'))
   const candidate = loaded.candidate
   return withNarrativeGenerationLock(candidate.productRuntimeSessionId, !!(input.runAI || input.runReviewAI), async () => {
     const latest = await readInteractionRuntimeCandidateV1(input.scope, input.runId)
-    if (latest.candidate.kind !== 'chat-situation-candidate' && latest.candidate.kind !== 'chat-narrative-action-candidate' && latest.candidate.kind !== 'chat-control-handoff-candidate' && latest.candidate.kind !== 'chat-narrative-options-candidate') fail('叙事候选已变化')
+    if (latest.candidate.kind !== 'chat-situation-candidate' && latest.candidate.kind !== 'chat-narrative-action-candidate' && latest.candidate.kind !== 'chat-control-handoff-candidate' && latest.candidate.kind !== 'chat-narrative-options-candidate') fail(new SfProjectCopyText("/source_f4739d3edbf25a1d1104a355",'叙事候选已变化'))
     const situation = latest.candidate.kind === 'chat-situation-candidate'
     const skillId = situation ? 'character.chat-situation-construction' : latest.candidate.kind === 'chat-narrative-options-candidate' ? 'character.chat-narrative-options' : latest.candidate.kind === 'chat-narrative-action-candidate' && latest.candidate.revision ? CHAT_ACTION_REVISION_SKILL : 'character.chat-narrative-action'
     const stepId = situation ? CHAT_SITUATION_REVIEW_STEP_V1 : CHAT_ACTION_REVIEW_STEP_V1
@@ -627,7 +628,7 @@ export async function resumeChatNarrativeReviewV1(input: Pick<InteractionRuntime
       const executionBinding = await createAgentSkillExecutionBindingV2(getAgentSkillV1(skillId))
       const modelIdentity = input.runAI || input.runReviewAI ? {provider: 'test-adapter', model: 'injected', transport: 'chat-v1'}
         : {provider: input.aiConfig?.provider, model: input.aiConfig?.model, transport: 'chat-v1'}
-      if (await hashCanonicalValue({executionBinding, modelIdentity}) !== latest.snapshot.contract.runtimeBindingHash) fail('生成配置或功能版本已变化。请恢复原配置，或取消后重新发起')
+      if (await hashCanonicalValue({executionBinding, modelIdentity}) !== latest.snapshot.contract.runtimeBindingHash) fail(new SfProjectCopyText("/source_b6a3d1e4754fe08e21a30b47",'生成配置或功能版本已变化。请恢复原配置，或取消后重新发起'))
     }
     return reviewRuntimeChatCandidateV1({...input, snapshot: latest.snapshot, candidate: latest.candidate,
       productRuntimeSessionId: candidate.productRuntimeSessionId, participantKey: candidate.participantKey, skillId,
@@ -637,10 +638,10 @@ export async function resumeChatNarrativeReviewV1(input: Pick<InteractionRuntime
 
 export async function resumeChatMemoryReviewV1(input: Pick<InteractionRuntimeGenerationInputV1, 'scope' | 'aiConfig' | 'runAI' | 'runReviewAI' | 'signal'> & {runId: number}) {
   const saved = await readInteractionRuntimeCandidateV1(input.scope, input.runId)
-  if (saved.candidate.kind !== 'memory-curator-candidate') fail('当前候选不是记忆')
+  if (saved.candidate.kind !== 'memory-curator-candidate') fail(new SfProjectCopyText("/source_25a168a960ba7525906ec9aa",'当前候选不是记忆'))
   return withNarrativeGenerationLock(saved.candidate.productRuntimeSessionId, !!(input.runAI || input.runReviewAI), async () => {
     const {snapshot, candidate} = await readInteractionRuntimeCandidateV1(input.scope, input.runId)
-    if (candidate.kind !== 'memory-curator-candidate') fail('记忆候选已变化')
+    if (candidate.kind !== 'memory-curator-candidate') fail(new SfProjectCopyText("/source_4f1437d2efb1246daaa3e249",'记忆候选已变化'))
     const hasResponse = snapshot.events.some(e => e.type === 'evidence.artifact.recorded' && e.payload.stepId === CHAT_MEMORY_REVIEW_STEP && e.payload.artifactKind === 'raw-response')
     if (!candidate.contentReview && !hasResponse) {
       const executionBinding = await createAgentSkillExecutionBindingV2(getAgentSkillV1('character.interaction-memory-curator'))
@@ -649,7 +650,7 @@ export async function resumeChatMemoryReviewV1(input: Pick<InteractionRuntimeGen
       const expected = {stepId: CHAT_MEMORY_REVIEW_STEP, ...await createAgentSkillExecutionBindingV2(getAgentSkillV1(CHAT_MEMORY_REVIEW_SKILL))}
       const binding = snapshot.contract.executionBindings?.find(b => b.stepId === CHAT_MEMORY_REVIEW_STEP)
       if (!binding || await hashCanonicalValue(expected) !== await hashCanonicalValue(binding)
-        || await hashCanonicalValue({executionBinding, modelIdentity}) !== snapshot.contract.runtimeBindingHash) fail('记忆配置或审查版本已变化，请保留或取消原运行；不会自动重发')
+        || await hashCanonicalValue({executionBinding, modelIdentity}) !== snapshot.contract.runtimeBindingHash) fail(new SfProjectCopyText("/source_073c2fbe5236dc5a098c1626",'记忆配置或审查版本已变化，请保留或取消原运行；不会自动重发'))
     }
     return reviewChatMemoryCandidateV1({...input, snapshot, candidate, productRuntimeSessionId: candidate.productRuntimeSessionId,
       participantKey: candidate.participantKey, skillId: 'character.interaction-memory-curator', objective: snapshot.contract.objective})
@@ -664,29 +665,29 @@ export const resumeChatSituationReviewV1 = resumeChatNarrativeReviewV1
 export async function resumeChatNarrativeActionV1(input: Pick<InteractionRuntimeGenerationInputV1,
   'scope' | 'aiConfig' | 'runAI' | 'runReviewAI' | 'signal' | 'onNarrativeActionSaved' | 'onActionExpressionBoundary'> & {runId: number}) {
   const loaded = await readInstanceAgentRunV1(input.scope, input.runId)
-  if (chatActionChoiceVersionForContractV1(loaded.contract) !== 1 || !loaded.run.productRuntimeSessionId) fail('当前运行没有可恢复的角色选择步骤')
+  if (chatActionChoiceVersionForContractV1(loaded.contract) !== 1 || !loaded.run.productRuntimeSessionId) fail(new SfProjectCopyText("/source_13be10090dd8cfef97f6f9f0",'当前运行没有可恢复的角色选择步骤'))
   await withNarrativeGenerationLock(loaded.run.productRuntimeSessionId, !!(input.runAI || input.runReviewAI), async () => {
     let snapshot = await readInstanceAgentRunV1(input.scope, input.runId)
     const saved = await readLatestVerifiedAgentRunCheckpointV1(input.scope, input.runId, {owner: 'instance'})
     if (saved && isCandidate(saved.resumePayload)) return
-    if (snapshot.projection.state !== 'running') fail('当前角色行动已停止，不能继续表达')
+    if (snapshot.projection.state !== 'running') fail(new SfProjectCopyText("/source_4815c641a9f310dcf0414e73",'当前角色行动已停止，不能继续表达'))
     const sessionId = snapshot.run.productRuntimeSessionId!, boundary = snapshot.contract.scope.runtime!
     const stepId = INTERACTION_RUNTIME_STEP_ID_V1
     const requested = snapshot.events.filter(event => event.type === 'model.requested' && event.payload.stepId === stepId)
     const retained = snapshot.events.filter(event => event.type === 'evidence.artifact.recorded' && event.payload.stepId === stepId && event.payload.artifactKind === 'raw-response')
-    if (requested.length && !retained.length) fail('表达调用结果未知；保留原运行，不会再次调用')
+    if (requested.length && !retained.length) fail(new SfProjectCopyText("/source_b124e2c7828726001f57947f",'表达调用结果未知；保留原运行，不会再次调用'))
     const choiceRaw = snapshot.events.filter(event => event.type === 'evidence.artifact.recorded' && event.payload.stepId === CHAT_ACTION_CHOICE_STEP_V1 && event.payload.artifactKind === 'raw-response')
-    if (!choiceRaw.length) fail('选择调用结果未知或尚未保存；保留原运行，不会再次调用')
+    if (!choiceRaw.length) fail(new SfProjectCopyText("/source_b3438f733bfad6297fa354ae",'选择调用结果未知或尚未保存；保留原运行，不会再次调用'))
     const binding = snapshot.contract.executionBindings!.find(item => item.stepId === stepId)!
-    if (binding.version !== 2) fail('表达缺少冻结的输出额度')
+    if (binding.version !== 2) fail(new SfProjectCopyText("/source_3c57d1aafcd7dc28269becc3",'表达缺少冻结的输出额度'))
     if (!retained.length) {
       const executionBinding = await createAgentSkillExecutionBindingV2(getAgentSkillV1('character.chat-narrative-action'))
       const modelIdentity = input.runAI ? {provider: 'test-adapter', model: 'injected', transport: 'chat-v1'}
         : {provider: input.aiConfig?.provider, model: input.aiConfig?.model, transport: 'chat-v1'}
-      if (await hashCanonicalValue({executionBinding, modelIdentity}) !== snapshot.contract.runtimeBindingHash) fail('表达配置或功能版本已变化，请恢复原配置；不会换约重发')
+      if (await hashCanonicalValue({executionBinding, modelIdentity}) !== snapshot.contract.runtimeBindingHash) fail(new SfProjectCopyText("/source_508fe487b6372772444ad386",'表达配置或功能版本已变化，请恢复原配置；不会换约重发'))
     }
     const packets = snapshot.events.filter(event => event.type === 'evidence.artifact.recorded' && event.payload.stepId === CHAT_ACTION_CHOICE_STEP_V1 && event.payload.artifactKind === 'context-packet')
-    if (packets.length !== 1 || packets[0].type !== 'evidence.artifact.recorded') fail('缺少原选择输入')
+    if (packets.length !== 1 || packets[0].type !== 'evidence.artifact.recorded') fail(new SfProjectCopyText("/source_98c9d97954661598d6892107",'缺少原选择输入'))
     const packet = JSON.parse(await readAgentRunArtifactExactV1({projectId: input.scope.projectId, artifactKind: 'context-packet', contentHash: packets[0].payload.contentHash}))
     const participantKey = stringValue(packet.participantKey, 'participantKey', 160)
     await assertRuntimeHarnessFreshV1({scope: input.scope, contractScope: snapshot.contract.scope, participantKey})
@@ -707,7 +708,7 @@ export async function resumeChatNarrativeActionV1(input: Pick<InteractionRuntime
         contextManifestHash: proof.expressionManifest.manifestHash, promptVersion: binding.promptVersion,
         maxOutputTokens: requireFixedBudgetValueV1(binding.maxOutputTokens), resumeProof: proof})
       snapshot = expressed.snapshot
-      if (input.signal?.aborted) fail('运行已取消')
+      if (input.signal?.aborted) fail(new SfProjectCopyText("/source_76978e903fb2720fc9ba41f7",'运行已取消'))
       await retainRuntimeCandidateV1({input: generation, snapshot, output: expressed.output, promptVersion: binding.promptVersion,
         audience: resolveChatActionWireAudienceV1(proof.original.interaction!, participantKey), initialState: proof.original,
         runtimeBoundary: boundary, contextManifestHash: proof.expressionManifest.manifestHash, revision: null})
@@ -721,7 +722,7 @@ export async function resumeChatNarrativeActionV1(input: Pick<InteractionRuntime
 
 async function generateRuntimeCandidate(input: InteractionRuntimeGenerationInputV1): Promise<{ snapshot: AgentRunSnapshotV1; candidate: InteractionRuntimeCandidateV1 }> {
   const participantKey = stringValue(input.participantKey, 'participantKey', 160)
-  if (input.signal?.aborted) fail('运行已取消')
+  if (input.signal?.aborted) fail(new SfProjectCopyText("/source_76978e903fb2720fc9ba41f7",'运行已取消'))
   const objective = stringValue(input.objective, 'objective', 4_000)
   const skill = getAgentSkillV1(input.skillId)
   const situation = input.skillId === 'character.chat-situation-construction'
@@ -734,23 +735,23 @@ async function generateRuntimeCandidate(input: InteractionRuntimeGenerationInput
   })
   const initialState = await readProductRuntimeState(input.productRuntimeSessionId)
   const revision = input.skillId === CHAT_ACTION_REVISION_SKILL ? await readChatActionRevisionSourceV1({scope: input.scope, sessionId: input.productRuntimeSessionId, actorKey: participantKey}) : null
-  if (input.skillId === CHAT_ACTION_REVISION_SKILL && !revision) fail('当前未通过回复不能修订')
-  if (input.narrativeEditSequence != null && initialState.interaction?.chatNarrative?.pendingEdit?.requestedSequence !== input.narrativeEditSequence) fail('待处理改写已被另一操作取代')
+  if (input.skillId === CHAT_ACTION_REVISION_SKILL && !revision) fail(new SfProjectCopyText("/source_3fd6427ef7aca264c1afbc0f",'当前未通过回复不能修订'))
+  if (input.narrativeEditSequence != null && initialState.interaction?.chatNarrative?.pendingEdit?.requestedSequence !== input.narrativeEditSequence) fail(new SfProjectCopyText("/source_1a4025aeb3013bca831faf9a",'待处理改写已被另一操作取代'))
   if (situation) {
     const trigger = initialState.interaction?.chatNarrative?.triggers.slice(-1)[0]
-    if (participantKey !== 'player' || !trigger || trigger.status !== 'ready' || !chatSituationConstructionRequestV1(initialState.interaction!)) fail('缺少尚待构建的玩家请求或已审查角色方向')
-    if (input.narrativeTriggerSequence != null && trigger.requestedSequence !== input.narrativeTriggerSequence) fail('当前情境请求已被另一操作取代')
-    if (initialState.interaction!.remainingDirectorBudget < 2) fail('情境构建和审查预算不足')
+    if (participantKey !== 'player' || !trigger || trigger.status !== 'ready' || !chatSituationConstructionRequestV1(initialState.interaction!)) fail(new SfProjectCopyText("/source_5daa78956ef4dd323cc2a03f",'缺少尚待构建的玩家请求或已审查角色方向'))
+    if (input.narrativeTriggerSequence != null && trigger.requestedSequence !== input.narrativeTriggerSequence) fail(new SfProjectCopyText("/source_cddaf631b958e0cf6b31dd25",'当前情境请求已被另一操作取代'))
+    if (initialState.interaction!.remainingDirectorBudget < 2) fail(new SfProjectCopyText("/source_e2d499cdebf3bc707b5e75a1",'情境构建和审查预算不足'))
   } else if ([CHAT_ACTION_REVISION_SKILL, 'character.chat-narrative-action', 'character.chat-narrative-options'].includes(input.skillId)) {
     const trigger = initialState.interaction?.chatNarrative?.triggers.slice(-1)[0]
     assertChatResponseRetrievableV1(initialState.interaction!)
-    if (input.skillId === 'character.chat-narrative-options' && initialState.interaction?.chatNarrative?.pendingEdit) fail('待处理改写须先完成或取消，不能自动产生不同文本候选')
-    if (!trigger || trigger.status !== 'ready' || !isChatSituationPreparedV1(initialState.interaction!, participantKey)) fail('缺少已经准备好的合法叙事触发')
-    if (input.narrativeTriggerSequence != null && trigger.requestedSequence !== input.narrativeTriggerSequence) fail('当前叙事触发已被另一操作取代')
+    if (input.skillId === 'character.chat-narrative-options' && initialState.interaction?.chatNarrative?.pendingEdit) fail(new SfProjectCopyText("/source_d7e73ea61ed15a4c5511dd4f",'待处理改写须先完成或取消，不能自动产生不同文本候选'))
+    if (!trigger || trigger.status !== 'ready' || !isChatSituationPreparedV1(initialState.interaction!, participantKey)) fail(new SfProjectCopyText("/source_dccd9edd120962010ef91041",'缺少已经准备好的合法叙事触发'))
+    if (input.narrativeTriggerSequence != null && trigger.requestedSequence !== input.narrativeTriggerSequence) fail(new SfProjectCopyText("/source_abae0528b9a0de3b2d422c28",'当前叙事触发已被另一操作取代'))
     assertChatTurnActorV1(initialState.interaction!, trigger, participantKey)
-    if (initialState.interaction!.remainingDirectorBudget < 2) fail('当前场景行动与审查预算不足')
+    if (initialState.interaction!.remainingDirectorBudget < 2) fail(new SfProjectCopyText("/source_c2776d6338ee415e01f2c0bd",'当前场景行动与审查预算不足'))
   } else if (initialState.interaction?.chatNarrative && input.skillId === 'character.interaction-reply') {
-    fail('叙事情境需要角色行动候选，不能只生成旧版回复')
+    fail(new SfProjectCopyText("/source_a1015bd16cd414db0371ed8b",'叙事情境需要角色行动候选，不能只生成旧版回复'))
   }
   const memoryReview = input.skillId === 'character.interaction-memory-curator'
     && (await db.productRuntimeSessions.get(input.productRuntimeSessionId))?.kind === 'character-interaction'
@@ -758,11 +759,11 @@ async function generateRuntimeCandidate(input: InteractionRuntimeGenerationInput
     ? await createAgentSkillExecutionBindingV2(skill) : createAgentSkillExecutionBindingV1(skill)
   const actionChoice = initialState.interaction ? chatNeedsActionChoiceV1({skillId: input.skillId, promptVersion: executionBinding.promptVersion,
     state: initialState.interaction, actorKey: participantKey}) : false
-  if (actionChoice && initialState.interaction!.remainingDirectorBudget < 3) fail('当前场景行动选择、表达与审查预算不足')
+  if (actionChoice && initialState.interaction!.remainingDirectorBudget < 3) fail(new SfProjectCopyText("/source_c55f1bd422ba8842d484189d",'当前场景行动选择、表达与审查预算不足'))
   const modelIdentity = input.runAI
     ? { provider: 'test-adapter', model: 'injected', transport: 'chat-v1' }
     : { provider: input.aiConfig?.provider, model: input.aiConfig?.model, transport: 'chat-v1' }
-  if (!input.runAI && !input.aiConfig) fail('缺少 AI 配置')
+  if (!input.runAI && !input.aiConfig) fail(new SfProjectCopyText("/source_7b6806e79da5226be5e589f0",'缺少 AI 配置'))
   const runtimeBindingHash = await hashCanonicalValue({ executionBinding, modelIdentity })
   let snapshot = await createAgentRunV1({
     scope: input.scope,
@@ -800,8 +801,8 @@ async function generateRuntimeCandidate(input: InteractionRuntimeGenerationInput
         provider: input.aiConfig.provider, model: input.aiConfig.model} : {}),
       inputBudgetMaxTokens: chatInputBudgetTokens,
     })
-    if (revision && !assembled.included.includes('chatActionRevision')) fail('缺少完整修订来源')
-    if (!assembled.included.includes(sourceKey)) fail('角色运行时上下文为空')
+    if (revision && !assembled.included.includes('chatActionRevision')) fail(new SfProjectCopyText("/source_120b148041ecfd537d797d98",'缺少完整修订来源'))
+    if (!assembled.included.includes(sourceKey)) fail(new SfProjectCopyText("/source_71af13d1788478c05a9b7fc1",'角色运行时上下文为空'))
     await assertRuntimeHarnessFreshV1({
       scope: input.scope,
       contractScope: snapshot.contract.scope,
@@ -851,7 +852,7 @@ async function generateRuntimeCandidate(input: InteractionRuntimeGenerationInput
       promptVersion: executionBinding.promptVersion, maxOutputTokens: requireFixedBudgetValueV1(skill.maxOutputTokens), choice})
     snapshot = expressed.snapshot
     const output = expressed.output
-    if (input.signal?.aborted) fail('运行已取消')
+    if (input.signal?.aborted) fail(new SfProjectCopyText("/source_76978e903fb2720fc9ba41f7",'运行已取消'))
     return await retainRuntimeCandidateV1({input, snapshot, output, promptVersion: executionBinding.promptVersion, audience,
       initialState, runtimeBoundary: boundary.scope.runtime, contextManifestHash: manifest.manifestHash, revision})
   } catch (error) {
@@ -893,8 +894,8 @@ async function executeRuntimeExpressionV1(args: {
   const requested = snapshot.events.filter(event => event.type === 'model.requested' && event.payload.stepId === stepId)
   const retained = snapshot.events.filter(event => event.type === 'evidence.artifact.recorded' && event.payload.stepId === stepId && event.payload.artifactKind === 'raw-response')
   if (requested.length || retained.length) {
-    if (requested.length === 1 && !retained.length) fail('表达调用结果未知；保留原运行，不会再次调用')
-    if (!resumeProof) fail('表达已有调用证据，不能重复发送')
+    if (requested.length === 1 && !retained.length) fail(new SfProjectCopyText("/source_b124e2c7828726001f57947f",'表达调用结果未知；保留原运行，不会再次调用'))
+    if (!resumeProof) fail(new SfProjectCopyText("/source_1f1cc8b5bff426e59f017d7c",'表达已有调用证据，不能重复发送'))
     await readChatActionOutputBudgetV1(input.scope, snapshot)
     return {snapshot, output: (await readChatActionChoiceExpressionV1({scope: input.scope, snapshot, proof: resumeProof})).output}
   }
@@ -902,10 +903,10 @@ async function executeRuntimeExpressionV1(args: {
     const executionBinding = await createAgentSkillExecutionBindingV2(getAgentSkillV1(input.skillId))
     const modelIdentity = input.runAI ? {provider: 'test-adapter', model: 'injected', transport: 'chat-v1'}
       : {provider: input.aiConfig?.provider, model: input.aiConfig?.model, transport: 'chat-v1'}
-    if (await hashCanonicalValue({executionBinding, modelIdentity}) !== snapshot.contract.runtimeBindingHash) fail('表达配置或功能版本已变化，请恢复原配置；不会换约重发')
+    if (await hashCanonicalValue({executionBinding, modelIdentity}) !== snapshot.contract.runtimeBindingHash) fail(new SfProjectCopyText("/source_508fe487b6372772444ad386",'表达配置或功能版本已变化，请恢复原配置；不会换约重发'))
   }
-  if (!input.runAI && !input.aiConfig) fail('缺少表达模型配置')
-  if (input.signal?.aborted) fail('运行已取消')
+  if (!input.runAI && !input.aiConfig) fail(new SfProjectCopyText("/source_be8015a162c0faa824212aa2",'缺少表达模型配置'))
+  if (input.signal?.aborted) fail(new SfProjectCopyText("/source_76978e903fb2720fc9ba41f7",'运行已取消'))
   const choice = args.choice ?? resumeProof?.choice
   const requestOptions = input.runAI ? undefined : chatActionRequestOptionsV1(promptVersion, input.aiConfig?.provider, chatChoiceWaitsSilentlyV1(choice, promptVersion))
   const deliveredRequest = requestOptions ? {version: 1, messages, requestOptions} : messages
@@ -914,7 +915,7 @@ async function executeRuntimeExpressionV1(args: {
     const prior = priorRequests[0]
     if (priorRequests.length !== 1 || prior.type !== 'evidence.artifact.recorded' || prior.payload.attempt !== 1
       || await hashCanonicalValue(JSON.parse(await readAgentRunArtifactExactV1({projectId: input.scope.projectId,
-        artifactKind: 'rendered-request', contentHash: prior.payload.contentHash}))) !== await hashCanonicalValue(deliveredRequest)) fail('已保存的表达请求与恢复输入不一致')
+        artifactKind: 'rendered-request', contentHash: prior.payload.contentHash}))) !== await hashCanonicalValue(deliveredRequest)) fail(new SfProjectCopyText("/source_ff6d3352259fd6a794b7c6c5",'已保存的表达请求与恢复输入不一致'))
   }
   snapshot = (await recordAgentRunArtifactV1({scope: input.scope, runId: snapshot.run.id, productRuntimeSessionId: input.productRuntimeSessionId,
     artifactKind: 'rendered-request', content: JSON.stringify(deliveredRequest), stepId, attempt: 1, expectedLastSequence: snapshot.projection.lastSequence})).snapshot
@@ -927,7 +928,7 @@ async function executeRuntimeExpressionV1(args: {
     try {await input.onActionExpressionBoundary?.(name, snapshot)} catch (error) {throw new ChatActionChoiceHostInterruptionV1(String(error))}
   }
   await boundary('model.requested')
-  if (input.signal?.aborted) fail('运行已取消')
+  if (input.signal?.aborted) fail(new SfProjectCopyText("/source_76978e903fb2720fc9ba41f7",'运行已取消'))
   const result: ChatResult = {}
   const callConfig = input.aiConfig ? {...input.aiConfig, maxTokens: boundedChatOutputTokensV1(input.aiConfig.maxTokens, maxOutputTokens)} : undefined
   const output = input.runAI ? await input.runAI(messages, input.signal)
@@ -956,7 +957,7 @@ async function retainRuntimeCandidateV1(args: {
   if (revision && draft.kind === 'chat-narrative-action-candidate') assertChatActionRevisionExpressionV1(revision, draft.action)
   const state = await readProductRuntimeState(input.productRuntimeSessionId)
   const sceneId = state.interaction?.activeScene?.sceneId
-  if (!sceneId) fail('模型返回时互动场景已经结束')
+  if (!sceneId) fail(new SfProjectCopyText("/source_e7242c87024ef39522a90ecb",'模型返回时互动场景已经结束'))
   const commandId = draft.kind === 'scene-director-candidate'
     ? null
     : `harness:${snapshot.run.id}:${draft.kind}`
@@ -1000,14 +1001,14 @@ async function retainRuntimeCandidateV1(args: {
     const source = state.interaction?.messages.find(item => item.eventSequence === replyToSequence)
     if (!source || source.role !== 'player' || source.supersededBySequence != null
       || (source.audienceKeys != null && !source.audienceKeys.includes(participantKey))) {
-      fail('角色回复目标不是该角色可见的现行玩家消息')
+      fail(new SfProjectCopyText("/source_bb229028b4fad4c5ccfd5cbd",'角色回复目标不是该角色可见的现行玩家消息'))
     }
     const supersedesSequence = input.supersedesSequence ?? null
     if (supersedesSequence != null) {
       const superseded = state.interaction?.messages.find(item => item.eventSequence === supersedesSequence)
       if (!superseded || superseded.role !== 'character' || superseded.speakerKey !== participantKey
         || superseded.replyToSequence !== replyToSequence || superseded.supersededBySequence != null) {
-        fail('重试指定的旧回复无效')
+        fail(new SfProjectCopyText("/source_0e218a23c5ac0d17b8cbd1b8",'重试指定的旧回复无效'))
       }
     }
     const budgetCost = input.replyBudgetCost == null
@@ -1022,7 +1023,7 @@ async function retainRuntimeCandidateV1(args: {
   const candidate = { ...body, candidateHash: await hashCanonicalValue(body) } as unknown as InteractionRuntimeCandidateV1
   const priorCandidate = snapshot.events.filter(event => event.type === 'candidate.persisted' && event.payload.stepId === INTERACTION_RUNTIME_STEP_ID_V1).slice(-1)[0]
   if (priorCandidate?.type === 'candidate.persisted') {
-    if (priorCandidate.payload.candidateHash !== candidate.candidateHash) fail('已保存的候选与原表达结果不一致，不能覆盖')
+    if (priorCandidate.payload.candidateHash !== candidate.candidateHash) fail(new SfProjectCopyText("/source_201fa74698c3de27b35e7fdf",'已保存的候选与原表达结果不一致，不能覆盖'))
   } else snapshot = await append(input.scope, snapshot, 'candidate.persisted', {
     stepId: INTERACTION_RUNTIME_STEP_ID_V1, attempt: 1, candidateHash: candidate.candidateHash, requiresConfirmation: false,
   })
@@ -1059,10 +1060,10 @@ export async function readInteractionRuntimeCandidateV1(scope: WorkspaceScope, r
   candidate: InteractionRuntimeCandidateV1
 }> {
   const saved = await readLatestVerifiedAgentRunCheckpointV1(scope, runId, { owner: 'instance' })
-  if (!saved || !isCandidate(saved.resumePayload)) fail('运行缺少可恢复候选')
+  if (!saved || !isCandidate(saved.resumePayload)) fail(new SfProjectCopyText("/source_908321515be4b418d288d338",'运行缺少可恢复候选'))
   const candidate = saved.resumePayload
   if (candidate.runId !== runId || await hashCanonicalValue(candidateBody(candidate)) !== candidate.candidateHash) {
-    fail('候选哈希或运行绑定不匹配')
+    fail(new SfProjectCopyText("/source_e21ca89b43ea9a8a26c07422",'候选哈希或运行绑定不匹配'))
   }
   return { snapshot: saved.snapshot, candidate }
 }
@@ -1076,16 +1077,16 @@ async function applyCandidate(candidate: InteractionRuntimeCandidateV1, runSeque
     baseStateHash: candidate.stateHash,
   }
   if (candidate.kind === 'chat-situation-candidate') {
-    if (!candidate.review) fail('情境尚未审查，不能采用')
+    if (!candidate.review) fail(new SfProjectCopyText("/source_7cf0d73d298ea477a515103a",'情境尚未审查，不能采用'))
     return commitChatSituation({...envelope, triggerSequence: candidate.triggerSequence, draft: candidate.draft, review: candidate.review, ...evidenceVersions, harnessRun: {id: candidate.runId, lastSequence: runSequence}})
   }
   if (candidate.kind === 'chat-narrative-action-candidate') {
-    if (!candidate.review) fail('行动尚未审查，不能采用')
+    if (!candidate.review) fail(new SfProjectCopyText("/source_a79721e4de22b3cd2e23bcd2",'行动尚未审查，不能采用'))
     return commitChatNarrativeAction({...envelope, actorKey: candidate.participantKey, triggerSequence: candidate.triggerSequence,
       messageId: `message:harness:${candidate.runId}`, action: candidate.action, review: candidate.review, ...evidenceVersions, harnessRun: {id: candidate.runId, lastSequence: runSequence}})
   }
   if (candidate.kind === 'chat-control-handoff-candidate') {
-    if (!candidate.review) fail('交还控制尚未审查，不能采用')
+    if (!candidate.review) fail(new SfProjectCopyText("/source_917444784fa13798c6fe9f66",'交还控制尚未审查，不能采用'))
     return commitChatControlHandoff({...envelope, actorKey: candidate.participantKey, triggerSequence: candidate.triggerSequence,
       handoff: candidate.handoff, review: candidate.review, harnessRun: {id: candidate.runId, lastSequence: runSequence}})
   }
@@ -1137,8 +1138,8 @@ export async function adoptInteractionRuntimeCandidateV1(input: {
   const optionKey = options ? input.optionKey ?? recordedOption : undefined
   if (options) {
     selectedChatNarrativeOptionV1(candidate.options, candidate.review, optionKey)
-    if (confirmation?.type === 'confirmation.recorded' && (confirmation.payload.candidateHash !== candidate.candidateHash || recordedOption !== optionKey)) fail('该运行已选择另一条候选；改换已发生走向须从选择前分支')
-  } else if (input.optionKey != null) fail('当前运行不是可比较的行动候选组')
+    if (confirmation?.type === 'confirmation.recorded' && (confirmation.payload.candidateHash !== candidate.candidateHash || recordedOption !== optionKey)) fail(new SfProjectCopyText("/source_2c004d45a7837c0eeaf8e91d",'该运行已选择另一条候选；改换已发生走向须从选择前分支'))
+  } else if (input.optionKey != null) fail(new SfProjectCopyText("/source_774eee8992c2380f8e8c8a35",'当前运行不是可比较的行动候选组'))
   const commandId = options ? `${candidate.commandId}:${optionKey}` : candidate.commandId
   if (candidate.kind === 'chat-control-handoff-candidate') assertChatControlHandoffBindingsV1(snapshot.contract, candidate.handoff)
   if (candidate.kind === 'chat-situation-candidate') assertChatInquiryBindingV1(candidate.draft.inquiryResult,
@@ -1156,7 +1157,7 @@ export async function adoptInteractionRuntimeCandidateV1(input: {
       event: completedAdoption.payload.commandIds.length
         ? commandEvents.find(event => event.commandId === completedAdoption.payload.commandIds[0]) ?? null
         : null,
-      receiptHash: snapshot.projection.terminalReceiptHash ?? fail('已采用运行缺少终验回执'),
+      receiptHash: snapshot.projection.terminalReceiptHash ?? fail(new SfProjectCopyText("/source_f49bf860ce9983c518553087",'已采用运行缺少终验回执')),
     }
   }
   if (candidate.kind === 'chat-narrative-action-candidate' || candidate.kind === 'chat-narrative-options-candidate') {
@@ -1174,18 +1175,18 @@ export async function adoptInteractionRuntimeCandidateV1(input: {
   }
   if (candidate.kind === 'memory-curator-candidate'
     && (await db.productRuntimeSessions.get(candidate.productRuntimeSessionId))?.kind === 'character-interaction') {
-    if (!candidate.contentReview) fail('记忆正文尚未审查，不能创建可见提议；旧记录仍保留')
+    if (!candidate.contentReview) fail(new SfProjectCopyText("/source_dd01394fb5b171a89250e13a",'记忆正文尚未审查，不能创建可见提议；旧记录仍保留'))
     const receipt = parseChatMemoryReceiptV1(candidate.contentReview)
-    if (!snapshot.events.some(e => e.type === 'step.succeeded' && e.payload.stepId === CHAT_MEMORY_REVIEW_STEP && e.payload.outputHash === receipt.reviewHash)) fail('记忆缺少对应的审查完成证据')
+    if (!snapshot.events.some(e => e.type === 'step.succeeded' && e.payload.stepId === CHAT_MEMORY_REVIEW_STEP && e.payload.outputHash === receipt.reviewHash)) fail(new SfProjectCopyText("/source_f2a8859116c9d11f32f2bedf",'记忆缺少对应的审查完成证据'))
     const state = (await readProductRuntimeState(candidate.productRuntimeSessionId)).interaction!
-    if (chatMemoryReviewBindingV1(state, {...candidate, kind: candidate.memoryKind}) !== receipt.bindingJson) fail('记忆正文或来源已变化')
+    if (chatMemoryReviewBindingV1(state, {...candidate, kind: candidate.memoryKind}) !== receipt.bindingJson) fail(new SfProjectCopyText("/source_ecfaaf7249741e7e2a856648",'记忆正文或来源已变化'))
   }
   const priorCommand = commandId == null
     ? null
     : (await db.productRuntimeEvents.where('sessionId').equals(candidate.productRuntimeSessionId).toArray())
         .find(event => event.commandId === commandId) ?? null
   if (!adopted && !priorCommand && snapshot.projection.state !== 'running'
-    && !(options && snapshot.projection.state === 'awaiting_confirmation')) fail('候选运行已取消、暂停或失败，不能采用')
+    && !(options && snapshot.projection.state === 'awaiting_confirmation')) fail(new SfProjectCopyText("/source_cbc39a22cb7cd16f81d3bdca",'候选运行已取消、暂停或失败，不能采用'))
   if (!adopted && !priorCommand) {
     if ((await db.productRuntimeSessions.get(candidate.productRuntimeSessionId))?.kind === 'text-open-world') {
       await assertTextOpenWorldSessionNewWorkV1({ scope: input.scope, sessionId: candidate.productRuntimeSessionId,
@@ -1199,7 +1200,7 @@ export async function adoptInteractionRuntimeCandidateV1(input: {
         ...(candidate.kind === 'chat-situation-candidate' ? {view: 'chat-situation' as const} : {}),
       })
       const state = await readProductRuntimeState(candidate.productRuntimeSessionId)
-      if (state.interaction?.activeScene?.sceneId !== candidate.sceneId) fail('互动场景已经变化')
+      if (state.interaction?.activeScene?.sceneId !== candidate.sceneId) fail(new SfProjectCopyText("/source_4d74e39d4d1362048fb60bc9",'互动场景已经变化'))
       if (state.interaction && (candidate.kind === 'chat-narrative-action-candidate' || candidate.kind === 'chat-narrative-options-candidate')) {
         assertChatMemoryReconciliationReviewsV1(state.interaction, candidate.participantKey, candidate.kind === 'chat-narrative-action-candidate'
           ? [candidate.review] : candidate.review?.optionReviews.map(r => r.review) ?? [], snapshot.contract.executionBindings?.find(b => b.stepId === CHAT_ACTION_REVIEW_STEP_V1)?.promptVersion)
@@ -1249,7 +1250,7 @@ export async function adoptInteractionRuntimeCandidateV1(input: {
       || adopted.payload.baseSequence !== candidate.baseSequence
       || adopted.payload.resultingSequence !== version.sequence
       || adopted.payload.commandIds.join('\u0000') !== (commandId == null ? '' : commandId)
-    ) fail('已采用候选的 SIM 终态已变化，拒绝补签终验回执')
+    ) fail(new SfProjectCopyText("/source_a8692de33c3a1061284672f5",'已采用候选的 SIM 终态已变化，拒绝补签终验回执'))
     const expectedAdoptionHash = await hashCanonicalValue({
       candidateHash: candidate.candidateHash,
       commandId,
@@ -1257,7 +1258,7 @@ export async function adoptInteractionRuntimeCandidateV1(input: {
       resultingSequence: version.sequence,
       resultingStateHash: version.stateHash,
     })
-    if (expectedAdoptionHash !== adopted.payload.adoptionHash) fail('已采用候选的采用证据不匹配')
+    if (expectedAdoptionHash !== adopted.payload.adoptionHash) fail(new SfProjectCopyText("/source_5e7b5689c6e74237664005b2",'已采用候选的采用证据不匹配'))
   } else {
     const adoptionHash = await hashCanonicalValue({
       candidateHash: candidate.candidateHash,
@@ -1280,11 +1281,11 @@ export async function adoptInteractionRuntimeCandidateV1(input: {
       },
     })
     const persistedAdoption = snapshot.events[snapshot.events.length - 1]
-    if (persistedAdoption?.type !== 'runtime.candidate.adopted') fail('采用事件持久化失败')
+    if (persistedAdoption?.type !== 'runtime.candidate.adopted') fail(new SfProjectCopyText("/source_0f246e43b8ea0c4d4044c121",'采用事件持久化失败'))
     adopted = persistedAdoption
     await input.onDurableBoundary?.('runtime.candidate.adopted', snapshot)
   }
-  if (adopted?.type !== 'runtime.candidate.adopted') fail('采用事件缺失')
+  if (adopted?.type !== 'runtime.candidate.adopted') fail(new SfProjectCopyText("/source_43f4d345406e1cefe4eed9d9",'采用事件缺失'))
   const terminalVerifier = snapshot.contract.verificationPlan.find(plan => plan.id === 'runtime.terminal')?.verifier ?? INTERACTION_RUNTIME_VERIFIER_SET_V1
   if (!snapshot.events.some(item => item.type === 'step.succeeded' && item.payload.stepId === INTERACTION_RUNTIME_STEP_ID_V1)) {
     snapshot = await append(input.scope, snapshot, 'step.succeeded', {
@@ -1302,7 +1303,7 @@ export async function adoptInteractionRuntimeCandidateV1(input: {
   }
   version = await readProductRuntimeStateVersion(candidate.productRuntimeSessionId)
   if (version.sequence !== adopted.payload.resultingSequence) {
-    fail('采用后 SIM 状态已继续推进，拒绝对过期终态签发回执')
+    fail(new SfProjectCopyText("/source_aabc5d80105d42154f6f08b9",'采用后 SIM 状态已继续推进，拒绝对过期终态签发回执'))
   }
   const outputBudget = hasChatActionOutputBudgetV1(snapshot) ? await readChatActionOutputBudgetV1(input.scope, snapshot) : null
   let receipt = await createVerificationReceiptV1({

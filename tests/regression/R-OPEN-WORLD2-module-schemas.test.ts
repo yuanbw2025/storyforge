@@ -1,8 +1,36 @@
 import { describe, expect, it } from 'vitest'
-import { parseTextOpenWorldModulesV1 } from '../../src/lib/open-world/modules'
+import { parseTextOpenWorldModulesV1, parseTextOpenWorldPlayerCharacterDefinitionV1 } from '../../src/lib/open-world/modules'
+import { prepareProjectCopyLocale } from '../../src/i18n/project-copy'
+import { ProjectCopyError } from '../../src/i18n/project-copy-value'
 import { createTextOpenWorldVNextFixture, downgradeTextOpenWorldFixtureWithoutCrimeV1 } from '../helpers/text-open-world-vnext-fixture'
 
 describe('Text Open World vNext · vNext module schemas and reference integrity', () => {
+  it('renders actual nested parser errors from the selected resources without changing diagnostics or authored values', async () => {
+    await Promise.all([prepareProjectCopyLocale('en'), prepareProjectCopyLocale('fr')])
+    let first: unknown
+    try { parseTextOpenWorldPlayerCharacterDefinitionV1(null) } catch (cause) { first = cause }
+    expect(first).toBeInstanceOf(ProjectCopyError)
+    const error = first as ProjectCopyError
+    expect(error.message).toBe('[text-open-world-modules] actors.player 必须是对象')
+    expect(error.formatNative('en')).toContain('actors.player')
+    expect(error.formatNative('en')).not.toMatch(/\p{Script=Han}/u)
+    expect(error.formatNative('fr')).not.toBe(error.formatNative('en'))
+    expect(JSON.stringify(error)).toBe('{}')
+    const runtime = createTextOpenWorldVNextFixture()
+    const world = runtime.modules.world.payload as { regions: { locationKeys: string[] }[] }
+    world.regions[0].locationKeys = []
+    const original = JSON.stringify(runtime)
+    let nested: unknown
+    try { parseTextOpenWorldModulesV1(runtime) } catch (cause) { nested = cause }
+    expect(nested).toBeInstanceOf(ProjectCopyError)
+    const detail = nested as ProjectCopyError
+    expect(detail.message).toContain('双向引用不一致')
+    expect(detail.formatNative('en')).not.toMatch(/\p{Script=Han}/u)
+    expect(detail.formatNative('fr')).not.toBe(detail.formatNative('en'))
+    expect(JSON.stringify(runtime)).toBe(original)
+    expect(JSON.stringify(detail)).toBe('{}')
+  })
+
   it('解析完整的15模块验收包并保留可运行目录', () => {
     const parsed = parseTextOpenWorldModulesV1(JSON.stringify(createTextOpenWorldVNextFixture()))
 

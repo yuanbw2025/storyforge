@@ -8,6 +8,14 @@ import { directTests, partitionUnits, plan, readUnitShard, runnerBatches, runUni
 
 const present = () => true
 
+test('shared diagnostic values and their transformer retain the pure Node and non-escaping helper contracts', () => {
+  for (const file of ['src/i18n/project-copy-value.ts', 'scripts/i18n/bind-project-error-details.mjs', 'scripts/i18n/bind-project-error-details.test.mjs']) {
+    const selected = plan([file], present)
+    assert.ok(selected.nodeTests.includes('scripts/i18n/project-copy-error.test.mjs'), file)
+    assert.ok(selected.nodeTests.includes('scripts/i18n/bind-project-error-details.test.mjs'), file)
+  }
+})
+
 test('AVG Start captures the chosen locale only when its actual authorization path changes', () => {
   for (const path of ['src/lib/avg/assembly-service.ts', 'src/components/avg/AssemblyWorkbench.tsx', 'src/lib/product-production/service.ts', 'src/lib/product-production/commands.ts']) {
     assert.ok(plan([path], present).units.includes('tests/regression/R-I18N-avg-start.test.ts'), path)

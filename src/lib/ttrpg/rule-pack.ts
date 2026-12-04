@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   RuleActionEffectV1,
@@ -16,20 +17,20 @@ import { parseTtrpgAbilityDefinitionV2 } from "./ability-ledger";
 
 const KEY = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/;
 
-function fail(message: string): never {
-  throw ((sfErrorP0) => new SfProjectCopyError("/source_01561f553dd984ec1562b617", `[ttrpg-rule-pack] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`);
+function fail(message: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_01561f553dd984ec1562b617", `[ttrpg-rule-pack] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message));
 }
 
-function object(value: unknown, label: string): Record<string, unknown> {
+function object(value: unknown, label: string | SfProjectCopyFragment): Record<string, unknown> {
   if (!value || typeof value !== "object" || Array.isArray(value))
-    fail(`${label} 必须是对象`);
+    fail(((sfDetailP0)=>new SfProjectCopyText("/source_7cf1621755353d73468f17f0",`${sfDetailP0} 必须是对象`,{p0:sfDetailP0}))(sfCopyParameter(label)));
   return value as Record<string, unknown>;
 }
 
 function exact(
   value: Record<string, unknown>,
   keys: readonly string[],
-  label: string,
+  label: string | SfProjectCopyFragment,
 ): void {
   const actual = Object.keys(value).sort();
   const expected = [...keys].sort();
@@ -37,26 +38,26 @@ function exact(
     actual.length !== expected.length ||
     expected.some((key, index) => key !== actual[index])
   ) {
-    fail(`${label} 字段不精确:${actual.join(",")}`);
+    fail(((sfDetailP02,sfDetailP1)=>new SfProjectCopyText("/source_2a52cd0a556e5a8ec27b22e8",`${sfDetailP02} 字段不精确:${sfDetailP1}`,{p0:sfDetailP02,p1:sfDetailP1}))(sfCopyParameter(label),sfCopyParameter(actual.join(","))));
   }
 }
 
-function text(value: unknown, label: string, maximum = 10_000): string {
-  if (typeof value !== "string") fail(`${label} 必须是字符串`);
+function text(value: unknown, label: string | SfProjectCopyFragment, maximum = 10_000): string {
+  if (typeof value !== "string") fail(((sfDetailP03)=>new SfProjectCopyText("/source_105f4c9e14088064ffa0f788",`${sfDetailP03} 必须是字符串`,{p0:sfDetailP03}))(sfCopyParameter(label)));
   const result = value.trim().normalize("NFC");
-  if (!result || result.length > maximum) fail(`${label} 为空或过长`);
+  if (!result || result.length > maximum) fail(((sfDetailP04)=>new SfProjectCopyText("/source_cf7a17e1a1147277c73b3e4b",`${sfDetailP04} 为空或过长`,{p0:sfDetailP04}))(sfCopyParameter(label)));
   return result;
 }
 
-function key(value: unknown, label: string): string {
+function key(value: unknown, label: string | SfProjectCopyFragment): string {
   const result = text(value, label, 128);
-  if (!KEY.test(result)) fail(`${label} 不是稳定 key`);
+  if (!KEY.test(result)) fail(((sfDetailP05)=>new SfProjectCopyText("/source_0efe6b06abd8fcb0c703451f",`${sfDetailP05} 不是稳定 key`,{p0:sfDetailP05}))(sfCopyParameter(label)));
   return result;
 }
 
 function finite(
   value: unknown,
-  label: string,
+  label: string | SfProjectCopyFragment,
   minimum = -1_000_000,
   maximum = 1_000_000,
 ): number {
@@ -66,134 +67,134 @@ function finite(
     value < minimum ||
     value > maximum
   ) {
-    fail(`${label} 数值越界`);
+    fail(((sfDetailP06)=>new SfProjectCopyText("/source_26263bd59f83527ab0d322da",`${sfDetailP06} 数值越界`,{p0:sfDetailP06}))(sfCopyParameter(label)));
   }
   return value;
 }
 
 function integer(
   value: unknown,
-  label: string,
+  label: string | SfProjectCopyFragment,
   minimum = 0,
   maximum = 1_000_000,
 ): number {
   const result = finite(value, label, minimum, maximum);
-  if (!Number.isInteger(result)) fail(`${label} 必须是整数`);
+  if (!Number.isInteger(result)) fail(((sfDetailP07)=>new SfProjectCopyText("/source_40a57d561df308167786b467",`${sfDetailP07} 必须是整数`,{p0:sfDetailP07}))(sfCopyParameter(label)));
   return result;
 }
 
-function bool(value: unknown, label: string): boolean {
-  if (typeof value !== "boolean") fail(`${label} 必须是 boolean`);
+function bool(value: unknown, label: string | SfProjectCopyFragment): boolean {
+  if (typeof value !== "boolean") fail(((sfDetailP08)=>new SfProjectCopyText("/source_ffcc1906c85709f3851d8e6c",`${sfDetailP08} 必须是 boolean`,{p0:sfDetailP08}))(sfCopyParameter(label)));
   return value;
 }
 
 function enumValue<T extends string>(
   value: unknown,
   values: readonly T[],
-  label: string,
+  label: string | SfProjectCopyFragment,
 ): T {
   if (typeof value !== "string" || !values.includes(value as T))
-    fail(`${label} 枚举无效`);
+    fail(((sfDetailP09)=>new SfProjectCopyText("/source_4cf67ba1216c2dd752c87a4f",`${sfDetailP09} 枚举无效`,{p0:sfDetailP09}))(sfCopyParameter(label)));
   return value as T;
 }
 
-function array(value: unknown, label: string, maximum = 500): unknown[] {
+function array(value: unknown, label: string | SfProjectCopyFragment, maximum = 500): unknown[] {
   if (!Array.isArray(value) || value.length > maximum)
-    fail(`${label} 必须是有界数组`);
+    fail(((sfDetailP010)=>new SfProjectCopyText("/source_2da57908d5d3ba4d8c0a323b",`${sfDetailP010} 必须是有界数组`,{p0:sfDetailP010}))(sfCopyParameter(label)));
   return value;
 }
 
-function keyArray(value: unknown, label: string, maximum = 500): string[] {
+function keyArray(value: unknown, label: string | SfProjectCopyFragment, maximum = 500): string[] {
   const result = array(value, label, maximum).map((item, index) =>
-    key(item, `${label}[${index}]`),
+    key(item, sfCopyPath(["","[","]"],[sfCopyParameter(label),sfCopyParameter(index)])),
   );
-  if (new Set(result).size !== result.length) fail(`${label} 不允许重复`);
+  if (new Set(result).size !== result.length) fail(((sfDetailP011)=>new SfProjectCopyText("/source_6415046bc7bd352d121bb35d",`${sfDetailP011} 不允许重复`,{p0:sfDetailP011}))(sfCopyParameter(label)));
   return result;
 }
 
-function textArray(value: unknown, label: string, maximum = 500): string[] {
+function textArray(value: unknown, label: string | SfProjectCopyFragment, maximum = 500): string[] {
   const result = array(value, label, maximum).map((item, index) =>
-    text(item, `${label}[${index}]`, 2_000),
+    text(item, sfCopyPath(["","[","]"],[sfCopyParameter(label),sfCopyParameter(index)]), 2_000),
   );
-  if (new Set(result).size !== result.length) fail(`${label} 不允许重复`);
+  if (new Set(result).size !== result.length) fail(((sfDetailP012)=>new SfProjectCopyText("/source_6415046bc7bd352d121bb35d",`${sfDetailP012} 不允许重复`,{p0:sfDetailP012}))(sfCopyParameter(label)));
   return result;
 }
 
 function parseExpression(
   value: unknown,
-  label: string,
+  label: string | SfProjectCopyFragment,
   depth = 0,
 ): RuleNumberExpressionV1 {
-  if (depth > 12) fail(`${label} 表达式嵌套过深`);
+  if (depth > 12) fail(((sfDetailP013)=>new SfProjectCopyText("/source_8316d1de5d2c0693f55a0218",`${sfDetailP013} 表达式嵌套过深`,{p0:sfDetailP013}))(sfCopyParameter(label)));
   const row = object(value, label);
   const op = enumValue(
     row.op,
     ["constant", "attribute", "add", "multiply", "floor-divide"] as const,
-    `${label}.op`,
+    sfCopyPath(["",".op"],[sfCopyParameter(label)]),
   );
   if (op === "constant") {
     exact(row, ["op", "value"], label);
-    return { op, value: finite(row.value, `${label}.value`) };
+    return { op, value: finite(row.value, sfCopyPath(["",".value"],[sfCopyParameter(label)])) };
   }
   if (op === "attribute") {
     exact(row, ["op", "key"], label);
-    return { op, key: key(row.key, `${label}.key`) };
+    return { op, key: key(row.key, sfCopyPath(["",".key"],[sfCopyParameter(label)])) };
   }
   if (op === "add") {
     exact(row, ["op", "values"], label);
-    const values = array(row.values, `${label}.values`, 32).map((item, index) =>
-      parseExpression(item, `${label}.values[${index}]`, depth + 1),
+    const values = array(row.values, sfCopyPath(["",".values"],[sfCopyParameter(label)]), 32).map((item, index) =>
+      parseExpression(item, sfCopyPath(["",".values[","]"],[sfCopyParameter(label),sfCopyParameter(index)]), depth + 1),
     );
-    if (!values.length) fail(`${label}.values 不得为空`);
+    if (!values.length) fail(((sfDetailP014)=>new SfProjectCopyText("/source_87a6eeae2bfa261226ce5646",`${sfDetailP014}.values 不得为空`,{p0:sfDetailP014}))(sfCopyParameter(label)));
     return { op, values };
   }
   if (op === "multiply") {
     exact(row, ["op", "left", "right"], label);
     return {
       op,
-      left: parseExpression(row.left, `${label}.left`, depth + 1),
-      right: parseExpression(row.right, `${label}.right`, depth + 1),
+      left: parseExpression(row.left, sfCopyPath(["",".left"],[sfCopyParameter(label)]), depth + 1),
+      right: parseExpression(row.right, sfCopyPath(["",".right"],[sfCopyParameter(label)]), depth + 1),
     };
   }
   exact(row, ["op", "value", "divisor"], label);
   const divisor = finite(
     row.divisor,
-    `${label}.divisor`,
+    sfCopyPath(["",".divisor"],[sfCopyParameter(label)]),
     -1_000_000,
     1_000_000,
   );
-  if (divisor === 0) fail(`${label}.divisor 不得为零`);
+  if (divisor === 0) fail(((sfDetailP015)=>new SfProjectCopyText("/source_f72770dc2987ae90bd02ed67",`${sfDetailP015}.divisor 不得为零`,{p0:sfDetailP015}))(sfCopyParameter(label)));
   return {
     op,
-    value: parseExpression(row.value, `${label}.value`, depth + 1),
+    value: parseExpression(row.value, sfCopyPath(["",".value"],[sfCopyParameter(label)]), depth + 1),
     divisor,
   };
 }
 
-function uniqueKeys(rows: Array<{ key: string }>, label: string): void {
+function uniqueKeys(rows: Array<{ key: string }>, label: string | SfProjectCopyFragment): void {
   if (new Set(rows.map((row) => row.key)).size !== rows.length)
-    fail(`${label} key 重复`);
+    fail(((sfDetailP016)=>new SfProjectCopyText("/source_971630c862b10bbb39284390",`${sfDetailP016} key 重复`,{p0:sfDetailP016}))(sfCopyParameter(label)));
 }
 
 function validateKnown(
   values: string[],
   known: Set<string>,
-  label: string,
+  label: string | SfProjectCopyFragment,
 ): void {
   const missing = values.filter((value) => !known.has(value));
-  if (missing.length) fail(`${label} 引用了未知 key:${missing.join(",")}`);
+  if (missing.length) fail(((sfDetailP017,sfDetailP12)=>new SfProjectCopyText("/source_c46b083ab4731619b856a56b",`${sfDetailP017} 引用了未知 key:${sfDetailP12}`,{p0:sfDetailP017,p1:sfDetailP12}))(sfCopyParameter(label),sfCopyParameter(missing.join(","))));
 }
 
 function parseCheckResolverV2(
   value: unknown,
-  label: string,
+  label: string | SfProjectCopyFragment,
   diceSides: number,
 ): RuleCheckResolverV2 {
   const row = object(value, label);
   const mode = enumValue(
     row.mode,
     ["total-vs-target", "roll-under", "success-pool", "opposed"] as const,
-    `${label}.mode`,
+    sfCopyPath(["",".mode"],[sfCopyParameter(label)]),
   );
   if (mode === "total-vs-target") {
     const fields = [
@@ -216,7 +217,7 @@ function parseCheckResolverV2(
         ? null
         : integer(
             row.naturalCriticalSuccessAtOrAbove,
-            `${label}.naturalCriticalSuccessAtOrAbove`,
+            sfCopyPath(["",".naturalCriticalSuccessAtOrAbove"],[sfCopyParameter(label)]),
             1,
             diceSides,
           );
@@ -225,7 +226,7 @@ function parseCheckResolverV2(
         ? null
         : integer(
             row.naturalCriticalFailureAtOrBelow,
-            `${label}.naturalCriticalFailureAtOrBelow`,
+            sfCopyPath(["",".naturalCriticalFailureAtOrBelow"],[sfCopyParameter(label)]),
             1,
             diceSides,
           );
@@ -234,27 +235,27 @@ function parseCheckResolverV2(
       naturalCriticalFailureAtOrBelow != null &&
       naturalCriticalFailureAtOrBelow >= naturalCriticalSuccessAtOrAbove
     ) {
-      fail(`${label} 自然大失败与大成功点数重叠`);
+      fail(((sfDetailP018)=>new SfProjectCopyText("/source_006410efcb9df90be722446c",`${sfDetailP018} 自然大失败与大成功点数重叠`,{p0:sfDetailP018}))(sfCopyParameter(label)));
     }
     return {
       mode,
       defaultDifficulty: finite(
         row.defaultDifficulty,
-        `${label}.defaultDifficulty`,
+        sfCopyPath(["",".defaultDifficulty"],[sfCopyParameter(label)]),
       ),
       criticalSuccessMargin: finite(
         row.criticalSuccessMargin,
-        `${label}.criticalSuccessMargin`,
+        sfCopyPath(["",".criticalSuccessMargin"],[sfCopyParameter(label)]),
         0,
       ),
       criticalFailureMargin: finite(
         row.criticalFailureMargin,
-        `${label}.criticalFailureMargin`,
+        sfCopyPath(["",".criticalFailureMargin"],[sfCopyParameter(label)]),
         0,
       ),
       partialSuccessWindow: finite(
         row.partialSuccessWindow,
-        `${label}.partialSuccessWindow`,
+        sfCopyPath(["",".partialSuccessWindow"],[sfCopyParameter(label)]),
         0,
       ),
       ...(naturalCriticalSuccessAtOrAbove == null
@@ -278,33 +279,33 @@ function parseCheckResolverV2(
       ],
       label,
     );
-    if (diceSides !== 100) fail(`${label} roll-under 必须使用 d100`);
+    if (diceSides !== 100) fail(((sfDetailP019)=>new SfProjectCopyText("/source_0090dc36cee98c53b60544ff",`${sfDetailP019} roll-under 必须使用 d100`,{p0:sfDetailP019}))(sfCopyParameter(label)));
     const hardDivisor = integer(
       row.hardDivisor,
-      `${label}.hardDivisor`,
+      sfCopyPath(["",".hardDivisor"],[sfCopyParameter(label)]),
       2,
       100,
     );
     const extremeDivisor = integer(
       row.extremeDivisor,
-      `${label}.extremeDivisor`,
+      sfCopyPath(["",".extremeDivisor"],[sfCopyParameter(label)]),
       hardDivisor,
       100,
     );
     const criticalSuccessMaximum = integer(
       row.criticalSuccessMaximum,
-      `${label}.criticalSuccessMaximum`,
+      sfCopyPath(["",".criticalSuccessMaximum"],[sfCopyParameter(label)]),
       1,
       100,
     );
     const criticalFailureMinimum = integer(
       row.criticalFailureMinimum,
-      `${label}.criticalFailureMinimum`,
+      sfCopyPath(["",".criticalFailureMinimum"],[sfCopyParameter(label)]),
       1,
       100,
     );
     if (criticalSuccessMaximum >= criticalFailureMinimum)
-      fail(`${label} 临界阈值顺序无效`);
+      fail(((sfDetailP020)=>new SfProjectCopyText("/source_bf7f138ea2c3ea0d4d22e66d",`${sfDetailP020} 临界阈值顺序无效`,{p0:sfDetailP020}))(sfCopyParameter(label)));
     return {
       mode,
       defaultDifficulty:
@@ -312,7 +313,7 @@ function parseCheckResolverV2(
           ? null
           : integer(
               row.defaultDifficulty,
-              `${label}.defaultDifficulty`,
+              sfCopyPath(["",".defaultDifficulty"],[sfCopyParameter(label)]),
               1,
               100,
             ),
@@ -343,19 +344,19 @@ function parseCheckResolverV2(
     );
     const minimumDice = integer(
       row.minimumDice,
-      `${label}.minimumDice`,
+      sfCopyPath(["",".minimumDice"],[sfCopyParameter(label)]),
       1,
       100,
     );
     const maximumDice = integer(
       row.maximumDice,
-      `${label}.maximumDice`,
+      sfCopyPath(["",".maximumDice"],[sfCopyParameter(label)]),
       minimumDice,
       100,
     );
     const successAtOrAbove = integer(
       row.successAtOrAbove,
-      `${label}.successAtOrAbove`,
+      sfCopyPath(["",".successAtOrAbove"],[sfCopyParameter(label)]),
       1,
       diceSides,
     );
@@ -364,7 +365,7 @@ function parseCheckResolverV2(
         ? null
         : integer(
             row.criticalAtOrAbove,
-            `${label}.criticalAtOrAbove`,
+            sfCopyPath(["",".criticalAtOrAbove"],[sfCopyParameter(label)]),
             successAtOrAbove,
             diceSides,
           );
@@ -373,24 +374,24 @@ function parseCheckResolverV2(
         ? null
         : integer(
             row.botchAtOrBelow,
-            `${label}.botchAtOrBelow`,
+            sfCopyPath(["",".botchAtOrBelow"],[sfCopyParameter(label)]),
             1,
             Math.max(1, successAtOrAbove - 1),
           );
     if (botchAtOrBelow != null && botchAtOrBelow >= successAtOrAbove) {
-      fail(`${label} 大失败点数不得与成功点数重叠`);
+      fail(((sfDetailP021)=>new SfProjectCopyText("/source_96e383d41040d708d29c1df0",`${sfDetailP021} 大失败点数不得与成功点数重叠`,{p0:sfDetailP021}))(sfCopyParameter(label)));
     }
     return {
       mode,
       defaultDifficulty: integer(
         row.defaultDifficulty,
-        `${label}.defaultDifficulty`,
+        sfCopyPath(["",".defaultDifficulty"],[sfCopyParameter(label)]),
         1,
         100,
       ),
       dicePerAttributePoint: integer(
         row.dicePerAttributePoint,
-        `${label}.dicePerAttributePoint`,
+        sfCopyPath(["",".dicePerAttributePoint"],[sfCopyParameter(label)]),
         1,
         100,
       ),
@@ -400,21 +401,21 @@ function parseCheckResolverV2(
       criticalAtOrAbove,
       criticalBonusSuccesses: integer(
         row.criticalBonusSuccesses,
-        `${label}.criticalBonusSuccesses`,
+        sfCopyPath(["",".criticalBonusSuccesses"],[sfCopyParameter(label)]),
         0,
         100,
       ),
       botchAtOrBelow,
-      botchesCancel: bool(row.botchesCancel, `${label}.botchesCancel`),
+      botchesCancel: bool(row.botchesCancel, sfCopyPath(["",".botchesCancel"],[sfCopyParameter(label)])),
       criticalSuccesses: integer(
         row.criticalSuccesses,
-        `${label}.criticalSuccesses`,
+        sfCopyPath(["",".criticalSuccesses"],[sfCopyParameter(label)]),
         1,
         200,
       ),
       criticalFailureBotches: integer(
         row.criticalFailureBotches,
-        `${label}.criticalFailureBotches`,
+        sfCopyPath(["",".criticalFailureBotches"],[sfCopyParameter(label)]),
         1,
         100,
       ),
@@ -441,7 +442,7 @@ function parseCheckResolverV2(
       ? null
       : integer(
           row.naturalCriticalSuccessAtOrAbove,
-          `${label}.naturalCriticalSuccessAtOrAbove`,
+          sfCopyPath(["",".naturalCriticalSuccessAtOrAbove"],[sfCopyParameter(label)]),
           1,
           diceSides,
         );
@@ -450,7 +451,7 @@ function parseCheckResolverV2(
       ? null
       : integer(
           row.naturalCriticalFailureAtOrBelow,
-          `${label}.naturalCriticalFailureAtOrBelow`,
+          sfCopyPath(["",".naturalCriticalFailureAtOrBelow"],[sfCopyParameter(label)]),
           1,
           diceSides,
         );
@@ -459,33 +460,33 @@ function parseCheckResolverV2(
     naturalCriticalFailureAtOrBelow != null &&
     naturalCriticalFailureAtOrBelow >= naturalCriticalSuccessAtOrAbove
   ) {
-    fail(`${label} 自然大失败与大成功点数重叠`);
+    fail(((sfDetailP022)=>new SfProjectCopyText("/source_006410efcb9df90be722446c",`${sfDetailP022} 自然大失败与大成功点数重叠`,{p0:sfDetailP022}))(sfCopyParameter(label)));
   }
   return {
     mode,
     defaultDifficulty: finite(
       row.defaultDifficulty,
-      `${label}.defaultDifficulty`,
+      sfCopyPath(["",".defaultDifficulty"],[sfCopyParameter(label)]),
     ),
     criticalSuccessMargin: finite(
       row.criticalSuccessMargin,
-      `${label}.criticalSuccessMargin`,
+      sfCopyPath(["",".criticalSuccessMargin"],[sfCopyParameter(label)]),
       0,
     ),
     criticalFailureMargin: finite(
       row.criticalFailureMargin,
-      `${label}.criticalFailureMargin`,
+      sfCopyPath(["",".criticalFailureMargin"],[sfCopyParameter(label)]),
       0,
     ),
     partialSuccessWindow: finite(
       row.partialSuccessWindow,
-      `${label}.partialSuccessWindow`,
+      sfCopyPath(["",".partialSuccessWindow"],[sfCopyParameter(label)]),
       0,
     ),
     tieBreak: enumValue(
       row.tieBreak,
       ["higher-total", "higher-margin", "reroll", "stalemate"] as const,
-      `${label}.tieBreak`,
+      sfCopyPath(["",".tieBreak"],[sfCopyParameter(label)]),
     ),
     ...(naturalCriticalSuccessAtOrAbove == null
       ? {}
@@ -517,7 +518,7 @@ export function evaluateRuleNumberExpressionV1(
   if (expression.op === "constant") return expression.value;
   if (expression.op === "attribute") {
     const value = attributes[expression.key];
-    if (!Number.isFinite(value)) fail(`缺少表达式属性:${expression.key}`);
+    if (!Number.isFinite(value)) fail(((sfDetailP023)=>new SfProjectCopyText("/source_92d331530d294a0c6dec1321",`缺少表达式属性:${sfDetailP023}`,{p0:sfDetailP023}))(sfCopyParameter(expression.key)));
     return value;
   }
   if (expression.op === "add")
@@ -636,27 +637,27 @@ function validateEffects(
     resources: Set<string>;
     conditions: Set<string>;
   },
-  label: string,
+  label: string | SfProjectCopyFragment,
 ): RuleActionEffectV1[] {
   return array(effects, label, 20).map((value, index) => {
-    const row = object(value, `${label}[${index}]`);
+    const row = object(value, sfCopyPath(["","[","]"],[sfCopyParameter(label),sfCopyParameter(index)]));
     const kind = enumValue(
       row.kind,
       ["check", "resource", "damage", "condition"] as const,
-      `${label}[${index}].kind`,
+      sfCopyPath(["","[","].kind"],[sfCopyParameter(label),sfCopyParameter(index)]),
     );
     if (kind === "check") {
-      exact(row, ["kind", "checkKey", "attributeKey"], `${label}[${index}]`);
+      exact(row, ["kind", "checkKey", "attributeKey"], sfCopyPath(["","[","]"],[sfCopyParameter(label),sfCopyParameter(index)]));
       const result: RuleActionEffectV1 = {
         kind,
         checkKey: key(row.checkKey, "checkKey"),
         attributeKey: key(row.attributeKey, "attributeKey"),
       };
-      validateKnown([result.checkKey], known.checks, `${label}.checkKey`);
+      validateKnown([result.checkKey], known.checks, sfCopyPath(["",".checkKey"],[sfCopyParameter(label)]));
       validateKnown(
         [result.attributeKey],
         known.attributes,
-        `${label}.attributeKey`,
+        sfCopyPath(["",".attributeKey"],[sfCopyParameter(label)]),
       );
       return result;
     }
@@ -674,7 +675,7 @@ function validateEffects(
     )
       ? array(
           row.appliesOnDegrees,
-          `${label}[${index}].appliesOnDegrees`,
+          sfCopyPath(["","[","].appliesOnDegrees"],[sfCopyParameter(label),sfCopyParameter(index)]),
           8,
         ).map((degree, degreeIndex) =>
           enumValue(
@@ -689,7 +690,7 @@ function validateEffects(
               "extreme-success",
               "critical-success",
             ] as const,
-            `${label}[${index}].appliesOnDegrees[${degreeIndex}]`,
+            sfCopyPath(["","[","].appliesOnDegrees[","]"],[sfCopyParameter(label),sfCopyParameter(index),sfCopyParameter(degreeIndex)]),
           ),
         )
       : undefined;
@@ -698,13 +699,13 @@ function validateEffects(
       (!appliesOnDegrees.length ||
         new Set(appliesOnDegrees).size !== appliesOnDegrees.length)
     ) {
-      fail(`${label}[${index}].appliesOnDegrees 不能为空或重复`);
+      fail(((sfDetailP024,sfDetailP13)=>new SfProjectCopyText("/source_709edc44f97547f167c5d447",`${sfDetailP024}[${sfDetailP13}].appliesOnDegrees 不能为空或重复`,{p0:sfDetailP024,p1:sfDetailP13}))(sfCopyParameter(label),sfCopyParameter(index)));
     }
     const targetScope = Object.prototype.hasOwnProperty.call(row, "targetScope")
       ? enumValue(
           row.targetScope,
           ["action-target", "actor"] as const,
-          `${label}[${index}].targetScope`,
+          sfCopyPath(["","[","].targetScope"],[sfCopyParameter(label),sfCopyParameter(index)]),
         )
       : undefined;
     const application = {
@@ -715,7 +716,7 @@ function validateEffects(
       exact(
         row,
         ["kind", "resourceKey", "delta", ...applicationFields],
-        `${label}[${index}]`,
+        sfCopyPath(["","[","]"],[sfCopyParameter(label),sfCopyParameter(index)]),
       );
       const result: RuleActionEffectV1 = {
         kind,
@@ -726,7 +727,7 @@ function validateEffects(
       validateKnown(
         [result.resourceKey],
         known.resources,
-        `${label}.resourceKey`,
+        sfCopyPath(["",".resourceKey"],[sfCopyParameter(label)]),
       );
       return result;
     }
@@ -740,7 +741,7 @@ function validateEffects(
           "modifierAttributeKey",
           ...applicationFields,
         ],
-        `${label}[${index}]`,
+        sfCopyPath(["","[","]"],[sfCopyParameter(label),sfCopyParameter(index)]),
       );
       const modifierAttributeKey =
         row.modifierAttributeKey == null
@@ -756,21 +757,21 @@ function validateEffects(
       validateKnown(
         [result.resourceKey],
         known.resources,
-        `${label}.resourceKey`,
+        sfCopyPath(["",".resourceKey"],[sfCopyParameter(label)]),
       );
-      validateKnown([result.diceModelKey], known.dice, `${label}.diceModelKey`);
+      validateKnown([result.diceModelKey], known.dice, sfCopyPath(["",".diceModelKey"],[sfCopyParameter(label)]));
       if (modifierAttributeKey)
         validateKnown(
           [modifierAttributeKey],
           known.attributes,
-          `${label}.modifierAttributeKey`,
+          sfCopyPath(["",".modifierAttributeKey"],[sfCopyParameter(label)]),
         );
       return result;
     }
     exact(
       row,
       ["kind", "conditionKey", "stacks", ...applicationFields],
-      `${label}[${index}]`,
+      sfCopyPath(["","[","]"],[sfCopyParameter(label),sfCopyParameter(index)]),
     );
     const result: RuleActionEffectV1 = {
       kind,
@@ -781,7 +782,7 @@ function validateEffects(
     validateKnown(
       [result.conditionKey],
       known.conditions,
-      `${label}.conditionKey`,
+      sfCopyPath(["",".conditionKey"],[sfCopyParameter(label)]),
     );
     return result;
   });
@@ -793,7 +794,7 @@ export function parseRulePackV1(value: string | unknown): RulePackV1 {
     try {
       raw = JSON.parse(raw);
     } catch {
-      fail("不是合法 JSON");
+      fail(new SfProjectCopyText("/source_e69d6032f72bf877d8ca8f95","不是合法 JSON"));
     }
   }
   const root = object(raw, "rulePack");
@@ -825,7 +826,7 @@ export function parseRulePackV1(value: string | unknown): RulePackV1 {
     "rulePack",
   );
   if (root.schema !== "storyforge.rule-pack" || root.version !== 1)
-    fail("schema/version 无效");
+    fail(new SfProjectCopyText("/source_bfa0c1136baa7be790e1f4df","schema/version 无效"));
 
   const license = object(root.license, "license");
   exact(
@@ -846,7 +847,7 @@ export function parseRulePackV1(value: string | unknown): RulePackV1 {
   bool(license.commercialUse, "license.commercialUse");
   bool(license.derivativesAllowed, "license.derivativesAllowed");
   if (license.sourceUrl !== null && typeof license.sourceUrl !== "string")
-    fail("license.sourceUrl 必须是字符串或 null");
+    fail(new SfProjectCopyText("/source_d69f2728af33de8434c13eb3","license.sourceUrl 必须是字符串或 null"));
 
   const attributes = array(root.attributes, "attributes", 64).map(
     (value, index) => {
@@ -863,7 +864,7 @@ export function parseRulePackV1(value: string | unknown): RulePackV1 {
         `attributes[${index}].defaultValue`,
       );
       if (minimum > maximum || defaultValue < minimum || defaultValue > maximum)
-        fail(`attributes[${index}] 范围无效`);
+        fail(((sfDetailP025)=>new SfProjectCopyText("/source_9f669b8261cb8ff347ece01d",`attributes[${sfDetailP025}] 范围无效`,{p0:sfDetailP025}))(sfCopyParameter(index)));
       return {
         key: key(row.key, `attributes[${index}].key`),
         name: text(row.name, "attribute.name", 200),
@@ -874,7 +875,7 @@ export function parseRulePackV1(value: string | unknown): RulePackV1 {
       };
     },
   );
-  if (!attributes.length) fail("attributes 不得为空");
+  if (!attributes.length) fail(new SfProjectCopyText("/source_7e522b45075d4b976dec2797","attributes 不得为空"));
   uniqueKeys(attributes, "attributes");
   const attributeKeys = new Set(attributes.map((row) => row.key));
 
@@ -938,7 +939,7 @@ export function parseRulePackV1(value: string | unknown): RulePackV1 {
       };
     },
   );
-  if (!diceModels.length) fail("diceModels 不得为空");
+  if (!diceModels.length) fail(new SfProjectCopyText("/source_ae407f5d5c95b41bfe5c3007","diceModels 不得为空"));
   uniqueKeys(diceModels, "diceModels");
   const diceKeys = new Set(diceModels.map((row) => row.key));
 
@@ -974,10 +975,10 @@ export function parseRulePackV1(value: string | unknown): RulePackV1 {
         resolver.mode === "roll-under" &&
         (diceModel.count !== 1 || diceModel.keep !== "all")
       ) {
-        fail(`checks[${index}] roll-under 必须使用单颗 d100`);
+        fail(((sfDetailP026)=>new SfProjectCopyText("/source_1dcca68e8aa2567d3ae73809",`checks[${sfDetailP026}] roll-under 必须使用单颗 d100`,{p0:sfDetailP026}))(sfCopyParameter(index)));
       }
       if (resolver.mode === "success-pool" && diceModel.keep !== "all") {
-        fail(`checks[${index}] success-pool 必须保留全部骰子`);
+        fail(((sfDetailP027)=>new SfProjectCopyText("/source_a0f46386b19ca592eb886b21",`checks[${sfDetailP027}] success-pool 必须保留全部骰子`,{p0:sfDetailP027}))(sfCopyParameter(index)));
       }
       return {
         ...base,
@@ -1021,7 +1022,7 @@ export function parseRulePackV1(value: string | unknown): RulePackV1 {
       ),
     };
   });
-  if (!checks.length) fail("checks 不得为空");
+  if (!checks.length) fail(new SfProjectCopyText("/source_965f0d8b54bf4d8526b7dbcf","checks 不得为空"));
   uniqueKeys(checks, "checks");
   const checkKeys = new Set(checks.map((row) => row.key));
 
@@ -1158,7 +1159,7 @@ export function parseRulePackV1(value: string | unknown): RulePackV1 {
       );
     if (usage.mode === "resource-cost" && costResourceKey != null) {
       fail(
-        `actions[${index}] 不能同时声明 usage.resource-cost 与旧 costResourceKey`,
+        ((sfDetailP028)=>new SfProjectCopyText("/source_3da72591302a1a623b715553",`actions[${sfDetailP028}] 不能同时声明 usage.resource-cost 与旧 costResourceKey`,{p0:sfDetailP028}))(sfCopyParameter(index)),
       );
     }
     const requirements =
@@ -1233,7 +1234,7 @@ export function parseRulePackV1(value: string | unknown): RulePackV1 {
                 (operator === "absent" && stacks !== 0)
               ) {
                 fail(
-                  `actions[${index}].requirements[${requirementIndex}] 状态层数与 operator 不一致`,
+                  ((sfDetailP029,sfDetailP14)=>new SfProjectCopyText("/source_ca4160a5ec22e158349b0a4d",`actions[${sfDetailP029}].requirements[${sfDetailP14}] 状态层数与 operator 不一致`,{p0:sfDetailP029,p1:sfDetailP14}))(sfCopyParameter(index),sfCopyParameter(requirementIndex)),
                 );
               }
               return {
@@ -1244,7 +1245,7 @@ export function parseRulePackV1(value: string | unknown): RulePackV1 {
               };
             }
             fail(
-              `actions[${index}].requirements[${requirementIndex}].kind 无效`,
+              ((sfDetailP030,sfDetailP15)=>new SfProjectCopyText("/source_f0b95caf2e438d8373a8014f",`actions[${sfDetailP030}].requirements[${sfDetailP15}].kind 无效`,{p0:sfDetailP030,p1:sfDetailP15}))(sfCopyParameter(index),sfCopyParameter(requirementIndex)),
             );
           });
     return {
@@ -1268,7 +1269,7 @@ export function parseRulePackV1(value: string | unknown): RulePackV1 {
       effects: validateEffects(row.effects, known, `actions[${index}].effects`),
     };
   });
-  if (!actions.length) fail("actions 不得为空");
+  if (!actions.length) fail(new SfProjectCopyText("/source_a9d51a59cf88bced15eb3f94","actions 不得为空"));
   uniqueKeys(actions, "actions");
   const actionKeys = new Set(actions.map((row) => row.key));
 
@@ -1303,7 +1304,7 @@ export function parseRulePackV1(value: string | unknown): RulePackV1 {
       ),
   );
   if (phases.join(",") !== "start,action,end")
-    fail("turnStructure.phases 必须是 start/action/end");
+    fail(new SfProjectCopyText("/source_1accbe06532391e24ab6c251","turnStructure.phases 必须是 start/action/end"));
   integer(turn.actionsPerTurn, "turnStructure.actionsPerTurn", 1, 20);
   integer(turn.reactionsPerRound, "turnStructure.reactionsPerRound", 0, 20);
 
@@ -1360,14 +1361,14 @@ export function parseRulePackV1(value: string | unknown): RulePackV1 {
         (stackPolicy === "unique" && maxStack != null && maxStack !== 1) ||
         (stackPolicy === "stackable" && maxStack == null)
       ) {
-        fail(`items[${index}].mechanics 堆叠规则无效`);
+        fail(((sfDetailP031)=>new SfProjectCopyText("/source_d1d0386f4e3a5644bf81190b",`items[${sfDetailP031}].mechanics 堆叠规则无效`,{p0:sfDetailP031}))(sfCopyParameter(index)));
       }
       const weight =
         raw.weight == null
           ? null
           : finite(raw.weight, `items[${index}].mechanics.weight`, 0, 1_000_000);
       if (typeof raw.requiresAttunement !== "boolean")
-        fail(`items[${index}].mechanics.requiresAttunement 无效`);
+        fail(((sfDetailP032)=>new SfProjectCopyText("/source_6c4fe5b6387cb44dbb193a11",`items[${sfDetailP032}].mechanics.requiresAttunement 无效`,{p0:sfDetailP032}))(sfCopyParameter(index)));
     const mechanics: import("../types").RuleItemDefinitionV1["mechanics"] = {
         category: key(raw.category, `items[${index}].mechanics.category`),
         stackPolicy,
@@ -1449,9 +1450,9 @@ export function parseRulePackV1(value: string | unknown): RulePackV1 {
   integer(advancement.rankIncreaseCost, "advancement.rankIncreaseCost", 1);
   const rankOrder = keyArray(advancement.rankOrder, "advancement.rankOrder", 32);
   if (progressionModel === "rank" && rankOrder.length < 2)
-    fail("阶位成长必须声明至少两个 rankOrder");
+    fail(new SfProjectCopyText("/source_bb8a4be3d8edf1aeb78ab8b9","阶位成长必须声明至少两个 rankOrder"));
   if (progressionModel !== "rank" && rankOrder.length)
-    fail("非阶位成长不得声明 rankOrder");
+    fail(new SfProjectCopyText("/source_f865f3efa2472fef3862db27","非阶位成长不得声明 rankOrder"));
 
   const sheet = object(root.characterSheetUi, "characterSheetUi");
   exact(sheet, ["sections"], "characterSheetUi");
@@ -1476,7 +1477,7 @@ export function parseRulePackV1(value: string | unknown): RulePackV1 {
     return key(row.key, "characterSheetUi.section.key");
   });
   if (new Set(sectionKeys).size !== sectionKeys.length)
-    fail("characterSheetUi section key 重复");
+    fail(new SfProjectCopyText("/source_2496faeb570c69ab8a2c495e","characterSheetUi section key 重复"));
 
   const compendiumKeys = array(root.compendium, "compendium", 512).map(
     (value, index) => {
@@ -1506,7 +1507,7 @@ export function parseRulePackV1(value: string | unknown): RulePackV1 {
     },
   );
   if (new Set(compendiumKeys).size !== compendiumKeys.length)
-    fail("compendium key 重复");
+    fail(new SfProjectCopyText("/source_f97f920066dd121a457a3636","compendium key 重复"));
 
   array(root.migrations, "migrations", 64).forEach((value, index) => {
     const row = object(value, `migrations[${index}]`);
@@ -1576,7 +1577,7 @@ export function parseRulePackV1(value: string | unknown): RulePackV1 {
     return key(row.fixtureKey, `tests[${index}].fixtureKey`);
   });
   if (!fixtureKeys.length || new Set(fixtureKeys).size !== fixtureKeys.length)
-    fail("tests 必须存在且 fixtureKey 唯一");
+    fail(new SfProjectCopyText("/source_86389a2276c1076e3c9327e4","tests 必须存在且 fixtureKey 唯一"));
 
   text(root.ruleSystemId, "ruleSystemId", 128);
   text(root.ruleSystemVersion, "ruleSystemVersion", 128);
@@ -1601,7 +1602,7 @@ export function runRulePackFixturesV1(
       if (stat.maximum != null) actual = Math.min(stat.maximum, actual);
       if (actual !== expected)
         fail(
-          `fixture ${fixture.fixtureKey} 派生值 ${stat.key}: ${actual} != ${expected}`,
+          ((sfDetailP033,sfDetailP16,sfDetailP2,sfDetailP3)=>new SfProjectCopyText("/source_d822e4f771ddb99f499d8943",`fixture ${sfDetailP033} 派生值 ${sfDetailP16}: ${sfDetailP2} != ${sfDetailP3}`,{p0:sfDetailP033,p1:sfDetailP16,p2:sfDetailP2,p3:sfDetailP3}))(sfCopyParameter(fixture.fixtureKey),sfCopyParameter(stat.key),sfCopyParameter(actual),sfCopyParameter(expected)),
         );
     }
     for (const resource of rulePack.resources) {
@@ -1613,7 +1614,7 @@ export function runRulePackFixturesV1(
       );
       if (actual !== expected)
         fail(
-          `fixture ${fixture.fixtureKey} 资源 ${resource.key}: ${actual} != ${expected}`,
+          ((sfDetailP034,sfDetailP17,sfDetailP22,sfDetailP32)=>new SfProjectCopyText("/source_85d85d965f293f68d516f83b",`fixture ${sfDetailP034} 资源 ${sfDetailP17}: ${sfDetailP22} != ${sfDetailP32}`,{p0:sfDetailP034,p1:sfDetailP17,p2:sfDetailP22,p3:sfDetailP32}))(sfCopyParameter(fixture.fixtureKey),sfCopyParameter(resource.key),sfCopyParameter(actual),sfCopyParameter(expected)),
         );
     }
   }
@@ -1666,7 +1667,7 @@ export interface RuleDiceResolutionV1 {
 
 export async function commitRulePackDiceSeedV2(seed: string): Promise<string> {
   if (typeof seed !== "string" || !seed.trim() || seed.length > 10_000)
-    fail("dice.seed 无效");
+    fail(new SfProjectCopyText("/source_b39468edcd22e3190a7db306","dice.seed 无效"));
   return hashProductProductionValueV2({ seed });
 }
 
@@ -1681,7 +1682,7 @@ async function deterministicRuleDice(input: {
   const model = input.rulePack.diceModels.find(
     (row) => row.key === input.diceModelKey,
   );
-  if (!model) fail(`未知骰型:${input.diceModelKey}`);
+  if (!model) fail(((sfDetailP035)=>new SfProjectCopyText("/source_3edfd3718bb5b7d1029c518e",`未知骰型:${sfDetailP035}`,{p0:sfDetailP035}))(sfCopyParameter(input.diceModelKey)));
   finite(input.modifier, "dice.modifier", -1_000, 1_000);
   const count =
     input.countOverride == null
@@ -1772,16 +1773,16 @@ export async function resolveRulePackCheckV1(input: {
 }): Promise<RuleCheckResolutionV1> {
   const pack = parseRulePackV1(input.rulePack);
   const check = pack.checks.find((row) => row.key === input.checkKey);
-  if (!check) fail(`未知检定:${input.checkKey}`);
+  if (!check) fail(((sfDetailP036)=>new SfProjectCopyText("/source_6391553fac6fbd7dfe4d1d54",`未知检定:${sfDetailP036}`,{p0:sfDetailP036}))(sfCopyParameter(input.checkKey)));
   if (!check.attributeKeys.includes(input.attributeKey))
-    fail(`检定 ${input.checkKey} 不允许属性 ${input.attributeKey}`);
+    fail(((sfDetailP037,sfDetailP18)=>new SfProjectCopyText("/source_3c744935210d0ae1eb575a88",`检定 ${sfDetailP037} 不允许属性 ${sfDetailP18}`,{p0:sfDetailP037,p1:sfDetailP18}))(sfCopyParameter(input.checkKey),sfCopyParameter(input.attributeKey)));
   const attribute = pack.attributes.find(
     (row) => row.key === input.attributeKey,
   );
   const derived = pack.derivedStats.find(
     (row) => row.key === input.attributeKey,
   );
-  if (!attribute && !derived) fail(`未知角色检定数值 ${input.attributeKey}`);
+  if (!attribute && !derived) fail(((sfDetailP038)=>new SfProjectCopyText("/source_9055e06892c892bdc088633c",`未知角色检定数值 ${sfDetailP038}`,{p0:sfDetailP038}))(sfCopyParameter(input.attributeKey)));
   const attributeModifier = input.attributes[input.attributeKey];
   if (
     !Number.isFinite(attributeModifier) ||
@@ -1791,7 +1792,7 @@ export async function resolveRulePackCheckV1(input: {
     (derived?.minimum != null && attributeModifier < derived.minimum) ||
     (derived?.maximum != null && attributeModifier > derived.maximum)
   ) {
-    fail(`角色属性 ${input.attributeKey} 无效`);
+    fail(((sfDetailP039)=>new SfProjectCopyText("/source_7611074e62b19764886ec469",`角色属性 ${sfDetailP039} 无效`,{p0:sfDetailP039}))(sfCopyParameter(input.attributeKey)));
   }
   const model = pack.diceModels.find((row) => row.key === check.diceModelKey)!;
   const situationalModifier = input.situationalModifier ?? 0;
@@ -1824,7 +1825,7 @@ export async function resolveRulePackCheckV1(input: {
       modifier: 0,
     });
     if (resolvedDice.keptDice.length !== 1)
-      fail("roll-under 检定必须只保留一颗 d100");
+      fail(new SfProjectCopyText("/source_020759c28971816d022bf8e7","roll-under 检定必须只保留一颗 d100"));
     const hardSuccessMaximum = Math.max(
       1,
       Math.floor(difficulty / resolver.hardDivisor),
@@ -1907,13 +1908,13 @@ export async function resolveRulePackCheckV1(input: {
     if (resolver.mode === "total-vs-target") {
       genericOutcome = actingOutcome;
     } else {
-      if (!input.opponent) fail("opposed 检定必须提供目标角色属性");
+      if (!input.opponent) fail(new SfProjectCopyText("/source_73f97d9ac3cf6349ed913521","opposed 检定必须提供目标角色属性"));
       const opponentAttributeKey = key(
         input.opponent.attributeKey,
         "opponent.attributeKey",
       );
       if (!check.attributeKeys.includes(opponentAttributeKey)) {
-        fail(`检定 ${input.checkKey} 不允许目标属性 ${opponentAttributeKey}`);
+        fail(((sfDetailP040,sfDetailP19)=>new SfProjectCopyText("/source_c5bbf3f6931945879078c75a",`检定 ${sfDetailP040} 不允许目标属性 ${sfDetailP19}`,{p0:sfDetailP040,p1:sfDetailP19}))(sfCopyParameter(input.checkKey),sfCopyParameter(opponentAttributeKey)));
       }
       const opponentDefinition = pack.attributes.find(
         (row) => row.key === opponentAttributeKey,
@@ -1922,7 +1923,7 @@ export async function resolveRulePackCheckV1(input: {
         (row) => row.key === opponentAttributeKey,
       );
       if (!opponentDefinition && !opponentDerived)
-        fail(`未知目标检定数值 ${opponentAttributeKey}`);
+        fail(((sfDetailP041)=>new SfProjectCopyText("/source_a3196b3d2634e08177138232",`未知目标检定数值 ${sfDetailP041}`,{p0:sfDetailP041}))(sfCopyParameter(opponentAttributeKey)));
       const opponentModifier = input.opponent.attributes[opponentAttributeKey];
       const opponentSituationalModifier =
         input.opponent.situationalModifier ?? 0;
@@ -1942,14 +1943,14 @@ export async function resolveRulePackCheckV1(input: {
         (opponentDerived?.maximum != null &&
           opponentModifier > opponentDerived.maximum)
       ) {
-        fail(`目标属性 ${opponentAttributeKey} 无效`);
+        fail(((sfDetailP042)=>new SfProjectCopyText("/source_d04d80ca19be806fe06a7bb9",`目标属性 ${sfDetailP042} 无效`,{p0:sfDetailP042}))(sfCopyParameter(opponentAttributeKey)));
       }
       const opponentRef = key(
         input.opponent.contestantRef,
         "opponent.contestantRef",
       );
       const actorRef = key(input.contestantRef ?? "actor", "contestantRef");
-      if (opponentRef === actorRef) fail("opposed 参与者引用不得相同");
+      if (opponentRef === actorRef) fail(new SfProjectCopyText("/source_a8c113c167624fd636a36f7d","opposed 参与者引用不得相同"));
       const opponentDice = await deterministicRuleDice({
         rulePack: pack,
         diceModelKey: model.key,

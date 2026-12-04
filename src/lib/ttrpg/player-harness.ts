@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
 import { parseStructuredOutputV1, StructuredOutputPipelineErrorV1 } from '../agent/structured-output-pipeline';
@@ -77,14 +78,14 @@ export interface TtrpgPlayerActionCandidateV1 {
 
 type RunAI = (messages: ChatMessage[], signal?: AbortSignal) => Promise<string>
 
-function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_bfd76727ed3180c561845acf", `[ttrpg-player-harness] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
-function record(value: unknown, label: string): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(`${label}必须是对象`)
+function fail(message: string | SfProjectCopyFragment): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_bfd76727ed3180c561845acf", `[ttrpg-player-harness] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message)) }
+function record(value: unknown, label: string | SfProjectCopyFragment): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(((sfDetailP0)=>new SfProjectCopyText("/source_b640652947398f01155599e8",`${sfDetailP0}必须是对象`,{p0:sfDetailP0}))(sfCopyParameter(label)))
   return value as Record<string, unknown>
 }
-function exact(value: Record<string, unknown>, keys: readonly string[], label: string): void {
+function exact(value: Record<string, unknown>, keys: readonly string[], label: string | SfProjectCopyFragment): void {
   if (Object.keys(value).length !== keys.length || Object.keys(value).some(key => !keys.includes(key))) {
-    fail(`${label}字段不在允许闭集`)
+    fail(((sfDetailP02)=>new SfProjectCopyText("/source_796063870bb67365548d1676",`${sfDetailP02}字段不在允许闭集`,{p0:sfDetailP02}))(sfCopyParameter(label)))
   }
 }
 function parseJson(output: string): Record<string, unknown> {
@@ -94,19 +95,19 @@ function parseJson(output: string): Record<string, unknown> {
       contract: { version: 1, schemaId: 'storyforge.ttrpg-player-output', target: 'runtime-candidate',
         root: 'object', maxChars: 100_000, allowedRootFields: ['actionKey', 'targetKey', 'approach', 'spokenIntent'],
         requiredRootFields: ['actionKey', 'targetKey', 'approach', 'spokenIntent'], unknownRootFieldMessage: '模型输出字段不在允许闭集' },
-      parse: value => record(value, '模型输出'),
+      parse: value => record(value, new SfProjectCopyText("/source_0c72229b7db0e1a90413556b",'模型输出')),
     });
   } catch (error) {
     if (error instanceof StructuredOutputPipelineErrorV1
-      && error.evidence.issues.some(issue => issue.category === 'parse')) fail('模型输出不是有效 JSON');
+      && error.evidence.issues.some(issue => issue.category === 'parse')) fail(new SfProjectCopyText("/source_0da4757c3fa05b53ee75a53d",'模型输出不是有效 JSON'));
     throw error;
   }
 }
-function boundedText(value: unknown, label: string, maximum: number, nullable = false): string | null {
+function boundedText(value: unknown, label: string | SfProjectCopyFragment, maximum: number, nullable = false): string | null {
   if (nullable && value == null) return null
-  if (typeof value !== 'string') fail(`${label}必须是文本${nullable ? '或 null' : ''}`)
+  if (typeof value !== 'string') fail(((sfDetailP03,sfDetailP1)=>new SfProjectCopyText("/source_07c5edbcdffca65eb262f664",`${sfDetailP03}必须是文本${sfDetailP1}`,{p0:sfDetailP03,p1:sfDetailP1}))(sfCopyParameter(label),sfCopyParameter(nullable ? '或 null' : '')))
   const parsed = value.trim().normalize('NFC')
-  if (!parsed || parsed.length > maximum) fail(`${label}无效`)
+  if (!parsed || parsed.length > maximum) fail(((sfDetailP04)=>new SfProjectCopyText("/source_a02a101b9f8d52b5699a36a8",`${sfDetailP04}无效`,{p0:sfDetailP04}))(sfCopyParameter(label)))
   return parsed
 }
 
@@ -128,24 +129,24 @@ function messages(objective: string, context: string): ChatMessage[] {
 
 function parseDraft(output: string, view: TtrpgPlayerRuntimeViewV1) {
   const source = parseJson(output)
-  exact(source, ['actionKey', 'targetKey', 'approach', 'spokenIntent'], 'AI 玩家候选')
+  exact(source, ['actionKey', 'targetKey', 'approach', 'spokenIntent'], new SfProjectCopyText("/source_9ef0d20f1dceca1fabe2b09c",'AI 玩家候选'))
   const actionKey = boundedText(source.actionKey, 'actionKey', 200)!
   const targetKey = source.targetKey == null ? null : boundedText(source.targetKey, 'targetKey', 200)!
   const approach = boundedText(source.approach, 'approach', 4_000)!
   const spokenIntent = boundedText(source.spokenIntent, 'spokenIntent', 2_000, true)
   const action = view.projection.availableActions.find(item => item.actionKey === actionKey)
-    ?? fail('actionKey 不在当前玩家可用行动闭集')
+    ?? fail(new SfProjectCopyText("/source_1fe0ffe0519bd0bde4b5619b",'actionKey 不在当前玩家可用行动闭集'))
   const actor = view.projection.actors.find(item => item.actorKey === view.seat.actorKey)
-    ?? fail('玩家投影缺少本席位角色')
+    ?? fail(new SfProjectCopyText("/source_9b557142b3a95a254c743d0f",'玩家投影缺少本席位角色'))
   const target = targetKey == null ? null : view.projection.actors.find(item => item.actorKey === targetKey)
-    ?? fail('targetKey 不在玩家可见当前场景角色中')
-  if (action.target === 'self' && targetKey !== actor.actorKey) fail('自身行动必须以本角色为 targetKey')
-  if (action.target === 'scene' && targetKey != null) fail('场景行动的 targetKey 必须为 null')
+    ?? fail(new SfProjectCopyText("/source_33d8e663a68331f231474bb7",'targetKey 不在玩家可见当前场景角色中'))
+  if (action.target === 'self' && targetKey !== actor.actorKey) fail(new SfProjectCopyText("/source_835f5c7000fae71fcb1884a8",'自身行动必须以本角色为 targetKey'))
+  if (action.target === 'scene' && targetKey != null) fail(new SfProjectCopyText("/source_5c993677dfba17b70adabd16",'场景行动的 targetKey 必须为 null'))
   if (action.target === 'single-ally'
-    && (!target || target.actorKey === actor.actorKey || target.role !== 'player')) fail('友方单体行动目标无效')
-  if (action.target === 'single-enemy' && (!target || target.role !== 'npc')) fail('敌方单体行动目标无效')
+    && (!target || target.actorKey === actor.actorKey || target.role !== 'player')) fail(new SfProjectCopyText("/source_f3d3150212b338587eb6c648",'友方单体行动目标无效'))
+  if (action.target === 'single-enemy' && (!target || target.role !== 'npc')) fail(new SfProjectCopyText("/source_4c7bc1b3686c8157b10b04d2",'敌方单体行动目标无效'))
   if (/(?:掷|骰|d\d+|dc\s*\d+|难度\s*\d+|成功|失败|伤害\s*\d+|获得\s*\d+|失去\s*\d+)/iu.test(approach)) {
-    fail('approach 夹带骰点、难度或尚未结算的机械结果')
+    fail(new SfProjectCopyText("/source_98cb6ee46a3632aa6e45775c",'approach 夹带骰点、难度或尚未结算的机械结果'))
   }
   return {
     actionKey: action.actionKey,
@@ -209,7 +210,7 @@ async function append(
   return appendAgentRunEventV1({
     scope,
     runId: snapshot.run.id,
-    productRuntimeSessionId: snapshot.run.productRuntimeSessionId ?? fail('运行时事件缺少 Instance owner'),
+    productRuntimeSessionId: snapshot.run.productRuntimeSessionId ?? fail(new SfProjectCopyText("/source_7173437f081482ff7e708cf5",'运行时事件缺少 Instance owner')),
     type,
     payload,
     expectedLastSequence: snapshot.projection.lastSequence,
@@ -226,7 +227,7 @@ function repairPrompt(original: ChatMessage[], output: string, issue: string): C
   }]
 }
 function aggregateEvidence(calls: TtrpgRuntimeModelEvidenceV1[]): TtrpgRuntimeModelEvidenceV1 {
-  const first = calls[0] ?? fail('AI 玩家缺少模型调用证据')
+  const first = calls[0] ?? fail(new SfProjectCopyText("/source_1e756246026c78f5a8ea6ef1",'AI 玩家缺少模型调用证据'))
   const inputTokens = calls.reduce((sum, call) => sum + call.inputTokens, 0)
   const outputTokens = calls.reduce((sum, call) => sum + call.outputTokens, 0)
   const costs = calls.map(call => call.estimatedCostUsd)
@@ -251,8 +252,8 @@ export async function generateTtrpgPlayerActionCandidateV1(input: {
   onRunCreated?: (runId: number) => void | Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: TtrpgPlayerActionCandidateV1 }> {
   const objective = input.objective.trim()
-  if (!objective) fail('行动目标无效')
-  if (!input.runAI && !input.aiConfig) fail('缺少 AI 配置')
+  if (!objective) fail(new SfProjectCopyText("/source_b136f36bbafe5a35e78b4008",'行动目标无效'))
+  if (!input.runAI && !input.aiConfig) fail(new SfProjectCopyText("/source_7b6806e79da5226be5e589f0",'缺少 AI 配置'))
   const view = await loadTtrpgPlayerRuntimeViewV1(input)
   const skill = getAgentSkillV1('prose.ttrpg-player-intent')
   const boundary = await captureTtrpgPlayerRuntimeHarnessBoundaryV1(input)
@@ -261,7 +262,7 @@ export async function generateTtrpgPlayerActionCandidateV1(input: {
   }) : null
   const modelIdentity = input.runAI
     ? { provider: 'test-adapter', model: 'injected', transport: 'chat-v1' }
-    : { provider: resolvedConfig?.config.provider ?? fail('缺少 AI provider'), model: resolvedConfig?.config.model ?? fail('缺少 AI model'), transport: 'chat-v1' }
+    : { provider: resolvedConfig?.config.provider ?? fail(new SfProjectCopyText("/source_6e0ef5dd42b6b9a95449df3c",'缺少 AI provider')), model: resolvedConfig?.config.model ?? fail(new SfProjectCopyText("/source_b24459d5151e0b04f4f53fe3",'缺少 AI model')), transport: 'chat-v1' }
   const runtimeBindingHash = await hashCanonicalValue({
     executionBinding: createAgentSkillExecutionBindingV1(skill), modelIdentity,
   })
@@ -285,7 +286,7 @@ export async function generateTtrpgPlayerActionCandidateV1(input: {
       modelConfig: input.aiConfig, provider: input.aiConfig?.provider, model: input.aiConfig?.model,
       inputBudgetMaxTokens: 15_000,
     })
-    if (!assembled.included.includes('ttrpgPlayerRuntime')) fail('正式 TTRPG 玩家上下文为空')
+    if (!assembled.included.includes('ttrpgPlayerRuntime')) fail(new SfProjectCopyText("/source_cf8cc398a36c7e041162bf93",'正式 TTRPG 玩家上下文为空'))
     assertTtrpgCompleteContextV1(assembled, 'ttrpgPlayerRuntime')
     await assertTtrpgPlayerRuntimeHarnessFreshV1({
       scope: input.scope, contractScope: snapshot.contract.scope, actorKey: view.seat.actorKey,
@@ -414,11 +415,11 @@ export async function adoptTtrpgPlayerActionCandidateV1(input: {
   runId: number
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: TtrpgPlayerActionCandidateV1; event: ProductRuntimeEvent; receiptHash: string }> {
   const saved = await readLatestVerifiedAgentRunCheckpointV1(input.scope, input.runId, { owner: 'instance' })
-  if (!saved || !isCandidate(saved.resumePayload)) fail('运行缺少可恢复的 AI 玩家候选')
+  if (!saved || !isCandidate(saved.resumePayload)) fail(new SfProjectCopyText("/source_7572518cb0d2ec9f18824947",'运行缺少可恢复的 AI 玩家候选'))
   let { snapshot } = saved
   const candidate = saved.resumePayload
   if (candidate.runId !== input.runId || await hashCanonicalValue(candidateBody(candidate)) !== candidate.candidateHash) {
-    fail('候选哈希或运行绑定不匹配')
+    fail(new SfProjectCopyText("/source_e21ca89b43ea9a8a26c07422",'候选哈希或运行绑定不匹配'))
   }
   const priorAdoption = snapshot.events.find(event => event.type === 'runtime.candidate.adopted')
   let committed = await import('../db/schema').then(({ db }) => db.productRuntimeEvents.where('sessionId')
@@ -435,7 +436,7 @@ export async function adoptTtrpgPlayerActionCandidateV1(input: {
         actionKey: candidate.actionKey, targetKey: candidate.targetKey,
         approach: candidate.approach, spokenIntent: candidate.spokenIntent,
       }), currentView)
-      if (revalidated.defaultDifficulty !== candidate.defaultDifficulty) fail('候选默认难度已变化')
+      if (revalidated.defaultDifficulty !== candidate.defaultDifficulty) fail(new SfProjectCopyText("/source_c1bd922bb28a057a617cb7af",'候选默认难度已变化'))
     } catch (error) {
       if (snapshot.projection.steps[TTRPG_PLAYER_RUNTIME_STEP_ID_V1]?.status === 'awaiting_confirmation') {
         snapshot = await append(input.scope, snapshot, 'candidate.staled', {
@@ -451,9 +452,9 @@ export async function adoptTtrpgPlayerActionCandidateV1(input: {
         snapshot = await append(input.scope, snapshot, 'confirmation.recorded', {
           stepId: TTRPG_PLAYER_RUNTIME_STEP_ID_V1, candidateHash: candidate.candidateHash, decision: 'adopt',
         })
-      } else if (step?.confirmation !== 'adopt') fail('混合席位候选当前不等待真人确认')
+      } else if (step?.confirmation !== 'adopt') fail(new SfProjectCopyText("/source_2625ff2e9e47a751ff0760ab",'混合席位候选当前不等待真人确认'))
     } else if (candidate.controller !== 'ai' || step?.status !== 'running') {
-      fail('自动 AI 席位候选状态无效')
+      fail(new SfProjectCopyText("/source_f81bc8801175779ef483369e",'自动 AI 席位候选状态无效'))
     }
     committed = await commitTtrpgPlayerActionFromHarnessV1({
       sessionId: candidate.productRuntimeSessionId, runId: candidate.runId, candidateHash: candidate.candidateHash,
@@ -465,12 +466,12 @@ export async function adoptTtrpgPlayerActionCandidateV1(input: {
     || payload.result?.targetKey !== candidate.targetKey
     || payload.result?.actorAuthority?.candidateHash !== candidate.candidateHash
     || payload.result?.actorAuthority?.runId !== candidate.runId) {
-    fail('已提交规则行动与 AI 玩家候选不一致')
+    fail(new SfProjectCopyText("/source_16c67b24353b7f997cc0a137",'已提交规则行动与 AI 玩家候选不一致'))
   }
   const version = await readProductRuntimeStateVersion(candidate.productRuntimeSessionId)
   const state = await readProductRuntimeState(candidate.productRuntimeSessionId)
   const result = state.ttrpg?.product?.actionHistory.find(item => item.eventSequence === committed.sequence)
-  if (!result || result.actorAuthority?.candidateHash !== candidate.candidateHash) fail('AI 玩家行动提交后状态验证失败')
+  if (!result || result.actorAuthority?.candidateHash !== candidate.candidateHash) fail(new SfProjectCopyText("/source_56a4e97ad1173d7b12f03098",'AI 玩家行动提交后状态验证失败'))
   const adoptionHash = await hashCanonicalValue({
     candidateHash: candidate.candidateHash, eventId: committed.id,
     resultingSequence: version.sequence, resultingStateHash: version.stateHash,
@@ -481,7 +482,7 @@ export async function adoptTtrpgPlayerActionCandidateV1(input: {
       scope: input.scope, runId: snapshot.run.id, expectedLastSequence: snapshot.projection.lastSequence,
       payload: {
         stepId: TTRPG_PLAYER_RUNTIME_STEP_ID_V1, candidateHash: candidate.candidateHash,
-        adoptionHash, commandIds: [committed.commandId ?? fail('AI 玩家规则事件缺少 commandId')], baseSequence: candidate.baseSequence,
+        adoptionHash, commandIds: [committed.commandId ?? fail(new SfProjectCopyText("/source_854f93f0b1a81b27d16431dd",'AI 玩家规则事件缺少 commandId'))], baseSequence: candidate.baseSequence,
         resultingSequence: version.sequence,
       },
     })
@@ -497,7 +498,7 @@ export async function adoptTtrpgPlayerActionCandidateV1(input: {
     snapshot = await append(input.scope, snapshot, 'verification.started', { verifierSetVersion: TTRPG_PLAYER_RUNTIME_VERIFIER_SET_V1 })
   }
   if (snapshot.projection.state === 'completed') {
-    return { snapshot, candidate, event: committed, receiptHash: snapshot.projection.terminalReceiptHash ?? fail('完成运行缺少回执') }
+    return { snapshot, candidate, event: committed, receiptHash: snapshot.projection.terminalReceiptHash ?? fail(new SfProjectCopyText("/source_b71f2d2122ba32d40fdf5e07",'完成运行缺少回执')) }
   }
   const authorityCriterionId = candidate.requiresHumanConfirmation ? 'runtime.human-confirmed' : 'runtime.ai-seat-authorized'
   const receipt = await createVerificationReceiptV1({
@@ -523,11 +524,11 @@ export async function rejectTtrpgPlayerActionCandidateV1(input: {
   note?: string
 }): Promise<AgentRunSnapshotV1> {
   const saved = await readLatestVerifiedAgentRunCheckpointV1(input.scope, input.runId, { owner: 'instance' })
-  if (!saved || !isCandidate(saved.resumePayload)) fail('运行缺少可恢复的 AI 玩家候选')
-  if (!saved.resumePayload.requiresHumanConfirmation) fail('纯 AI 席位候选不能走真人拒绝分支')
+  if (!saved || !isCandidate(saved.resumePayload)) fail(new SfProjectCopyText("/source_7572518cb0d2ec9f18824947",'运行缺少可恢复的 AI 玩家候选'))
+  if (!saved.resumePayload.requiresHumanConfirmation) fail(new SfProjectCopyText("/source_9ad92f294988c702829e6e90",'纯 AI 席位候选不能走真人拒绝分支'))
   const step = saved.snapshot.projection.steps[TTRPG_PLAYER_RUNTIME_STEP_ID_V1]
   if (step?.status === 'failed' && step.confirmation === 'reject') return saved.snapshot
-  if (step?.status !== 'awaiting_confirmation') fail('混合席位候选当前不等待真人确认')
+  if (step?.status !== 'awaiting_confirmation') fail(new SfProjectCopyText("/source_2625ff2e9e47a751ff0760ab",'混合席位候选当前不等待真人确认'))
   return append(input.scope, saved.snapshot, 'confirmation.recorded', {
     stepId: TTRPG_PLAYER_RUNTIME_STEP_ID_V1, candidateHash: saved.resumePayload.candidateHash,
     decision: 'reject', note: input.note?.trim().slice(0, 1_000) || '真人玩家拒绝 AI 行动建议',

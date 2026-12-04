@@ -1,11 +1,12 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { readAgentRunV1, type AgentRunSnapshotV1 } from '../agent/run/event-store'
 import { replayAgentRunEventsV1 } from '../agent/run/projection'
 import type { ProductBuildArtifactRecordV1, ProductBuildRecordV1, WorkspaceScope } from '../types'
 import { verifyProductBuildRootBudgetEvidenceV1 } from './root-budget-evidence'
 
-function fail(detail: string): never {
-  throw ((sfErrorP0) => new SfProjectCopyError("/source_ec1ad734e74a99bdf4cb20e5", `[product-build-root-evidence] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(detail)}`)
+function fail(detail: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_ec1ad734e74a99bdf4cb20e5", `[product-build-root-evidence] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(detail))
 }
 
 /** Verifies retained preimage bytes against current, independently read Run ownership. */
@@ -16,11 +17,11 @@ export async function verifyStoredProductBuildRootBudgetEvidenceV1(input: {
 }): Promise<void> {
   const { scope, build } = input
   if (!['preview-ready', 'release-ready', 'released'].includes(build.status)) {
-    fail('历史封存证据不授予当前 Build 权限')
+    fail(new SfProjectCopyText("/source_3e972e95f22d27b2e0a75611",'历史封存证据不授予当前 Build 权限'))
   }
   if (!build.id || !build.rootBudgetEvidenceJson || !build.rootTerminalReceiptHash
     || build.projectId !== scope.projectId || build.workId !== scope.workId
-    || build.worldId !== scope.worldId) fail('Build owner 或原始封存证据缺失')
+    || build.worldId !== scope.worldId) fail(new SfProjectCopyText("/source_1461323f86e7ad303c89b2de",'Build owner 或原始封存证据缺失'))
   const ledger = JSON.parse(build.budgetLedgerJson) as { rootRunId: number }
   const snapshots = new Map<number, Promise<AgentRunSnapshotV1>>()
   const read = (id: number): Promise<AgentRunSnapshotV1> => {
@@ -38,7 +39,7 @@ export async function verifyStoredProductBuildRootBudgetEvidenceV1(input: {
       || boundary.buildNumber !== build.buildNumber || boundary.controlEpoch !== epoch
       || boundary.taskKey !== taskKey
       || epoch === build.controlEpoch && boundary.planHash !== build.planHash) {
-      fail('预算 Run 不属于冻结的 Build/任务/轮次')
+      fail(new SfProjectCopyText("/source_0af0cab30dab064fa8ffcf50",'预算 Run 不属于冻结的 Build/任务/轮次'))
     }
   }
   await verifyProductBuildRootBudgetEvidenceV1({
@@ -67,19 +68,19 @@ export async function verifyStoredProductBuildRootBudgetEvidenceV1(input: {
           && Object.values(snapshot.projection.steps).every(step => step.status === 'succeeded')
         if (snapshot.run.parentRunId !== null || snapshot.run.parentRelation !== null
           || reference.runId !== ledger.rootRunId || !complete && !imported) {
-          fail('root 没有精确完成态或导入失效前缀')
+          fail(new SfProjectCopyText("/source_2dfe9f5003af0173aabe306b",'root 没有精确完成态或导入失效前缀'))
         }
         return
       }
       if (snapshot.run.parentRunId == null
         || snapshot.run.parentRelation !== `task:${reference.taskKey}`) {
-        fail('task Run 没有冻结的 root 归属')
+        fail(new SfProjectCopyText("/source_ec16b9c15a907b3ebd37b789",'task Run 没有冻结的 root 归属'))
       }
       const parent = await read(snapshot.run.parentRunId)
       assertRunOwner(parent, reference.controlEpoch, '$root')
       if (parent.run.parentRunId !== null || parent.run.parentRelation !== null
         || reference.controlEpoch === build.controlEpoch && parent.run.id !== ledger.rootRunId) {
-        fail('task Run 的父 root 不闭合')
+        fail(new SfProjectCopyText("/source_e60acb6dac51a34fc266d803",'task Run 的父 root 不闭合'))
       }
     },
   })

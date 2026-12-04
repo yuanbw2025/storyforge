@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { LangCode } from '../../i18n/catalog'
 import { productProductionText } from '../../i18n/product-production'
@@ -9,9 +10,9 @@ import {parseChatOpeningDevelopmentV3} from './opening-development'
 
 export const CHAT_OPENING_REVIEW_PROOF_PRODUCER_V1 = 'chat-opening-review-v13'
 const proofChecks = {'viable-agency': 'agency', 'open-development': 'development'} as const
-function fail(message: string): never {throw ((sfErrorP0) => new SfProjectCopyError("/source_96f3d4115cd894d1a4e6fbd0", `[chat-opening-proof-citation] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)}
+function fail(message: string | SfProjectCopyFragment): never {throw ((sfErrorP0) => new SfProjectCopyError("/source_96f3d4115cd894d1a4e6fbd0", `[chat-opening-proof-citation] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message))}
 function record(value: unknown): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) fail('需要完整对象')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(new SfProjectCopyText("/source_fa2c90109c3f8dc7fa4dc54b",'需要完整对象'))
   return value as Record<string, unknown>
 }
 const object = (properties: Record<string, unknown>) => ({type: 'object', properties, required: Object.keys(properties), additionalProperties: false})
@@ -87,14 +88,14 @@ export function parseChatOpeningProofReviewV1(value: unknown, source: ChatNarrat
     for (const [checkKey, proofKey] of Object.entries(proofChecks)) {
       const check = record(checks[checkKey]), evidence = record(check.evidence)
       if (Object.keys(evidence).join(',') === 'refs') {check.evidence = evidence.refs; continue}
-      if (Object.keys(evidence).join(',') !== 'proof' || evidence.proof !== proofKey) fail('必须明确引用本项证明或原文目录，不能补齐缺失证据')
+      if (Object.keys(evidence).join(',') !== 'proof' || evidence.proof !== proofKey) fail(new SfProjectCopyText("/source_7fb373899295ba3f01842d4b",'必须明确引用本项证明或原文目录，不能补齐缺失证据'))
       const agency = parseChatOpeningAgencyV2(option.agency, candidate)
       const proof = proofKey === 'agency' ? agency : parseChatOpeningDevelopmentV3(option.development, candidate, agency)
       const pointers = [`/situation/possibilities/${proof.possibilityIndex}/text`,
         ...proof.basisFactKeys.map(key => `/situation/facts/${candidate.situation.facts.findIndex(fact => fact.factKey === key)}/text`)]
       check.evidence = pointers.map(pointer => {
         const reference = references.find(ref => ref.optionKey === candidate.optionKey && ref.pointer === pointer)
-        if (!reference) fail('证明未绑定已交付的完整原文目录')
+        if (!reference) fail(new SfProjectCopyText("/source_0311c3417433c4bde02189ba",'证明未绑定已交付的完整原文目录'))
         return {refId: reference.refId}
       })
     }

@@ -1,0 +1,62 @@
+{
+  "schema": "storyforge.i18n.retained-source-review.v1",
+  "scope": "Only unchanged exact machine witnesses in error-detail bindings; no file or directory exemption.",
+  "entries": [
+    {
+      "file": "src/lib/agent/prompt-execution.ts",
+      "before": "c5ee7b4d1f9448e73365229ed40c1b7bc4a32d8578db3080e49e3ea67f99188f",
+      "after": "db1ada4ca6aff5e0f22930651c0676fe5cbf6f86a68bab75a375b89fd6a2e1c3",
+      "literalHash": "48fd45a9985858a156e65f7122a9ef650b13ee4f4dd90a0a5de53747355f90ca",
+      "count": 1,
+      "category": "machine-contract"
+    },
+    {
+      "file": "src/lib/agent/prompt-execution.ts",
+      "before": "c5ee7b4d1f9448e73365229ed40c1b7bc4a32d8578db3080e49e3ea67f99188f",
+      "after": "db1ada4ca6aff5e0f22930651c0676fe5cbf6f86a68bab75a375b89fd6a2e1c3",
+      "literalHash": "204894b9aea8c6f07799df474c169ac1d4c52cc860204bc5082d680d03e1888c",
+      "count": 1,
+      "category": "machine-contract"
+    },
+    {
+      "file": "src/lib/agent/prompt-execution.ts",
+      "before": "c5ee7b4d1f9448e73365229ed40c1b7bc4a32d8578db3080e49e3ea67f99188f",
+      "after": "db1ada4ca6aff5e0f22930651c0676fe5cbf6f86a68bab75a375b89fd6a2e1c3",
+      "literalHash": "7cc31a12087dec08ebaa6da65a5ddd125310a56d6a680763652a01ddc07b9e5c",
+      "count": 1,
+      "category": "machine-contract"
+    },
+    {
+      "file": "src/lib/ai-town/director-harness.ts",
+      "before": "17ee7df1cd24c45b0b5c5b769d7afda1a632fe71a8b8ea4a1a57b296bfe0f0cb",
+      "after": "5fb747ca3a0f0397dd03c30fc3acf4e91a92d760a3ffd47117644beb433e0097",
+      "literalHash": "08113971e891fe7df5602eb1efde28ac17421ed6fe28cb31067f3ffbaf50e73e",
+      "count": 1,
+      "category": "machine-contract"
+    },
+    {
+      "file": "src/lib/character-interaction/narrative-contract.ts",
+      "before": "b54cf5fca1b7ab47089bcfc4782d69be9dcbded718a4a7563d550bdb18b85d38",
+      "after": "2b616f14e3aa8ada6baad952cf4bff4449c28c99ed1094d42460a183e25da260",
+      "literalHash": "13b638512b4a4dc93fda4afbf28e5c38b710d5179c470bb9078cb74926ccd8b7",
+      "count": 1,
+      "category": "machine-contract"
+    },
+    {
+      "file": "src/lib/character-interaction/source-units.ts",
+      "before": "245e76ef8a3695eef810553624d2592ae8bdd312e20653b42082a69c1a35defb",
+      "after": "55fe8580eb969e48b41c6e48761c512fa1b1ce0469c39bf75a9de2b1d57e3fc3",
+      "literalHash": "122dfe4c7c82ba3ad558dceeca47fcc24dbc1ab69a5cd166d23e87114bb48e62",
+      "count": 1,
+      "category": "machine-contract"
+    },
+    {
+      "file": "src/lib/character-interaction/visual-design.ts",
+      "before": "14d5b4a1978437c28c947596d6407aed8b2a0d9772bf51a2fbfa79a6cb717357",
+      "after": "07201a7acbfcfafc037e5930546d6cc4cd5903748d1ce6e5c7cd46a15d01fa2d",
+      "literalHash": "13c346247d16e589a943310ce301567b4ec51fcf5dca851afa543eba72e16621",
+      "count": 1,
+      "category": "machine-contract"
+    }
+  ]
+}

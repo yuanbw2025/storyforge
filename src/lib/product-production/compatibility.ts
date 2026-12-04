@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { ProductBuildCompatibilityReportV1, AnyProductRuntimePackage } from '../types'
 import { TEXT_OPEN_WORLD_RUNTIME_MODULE_KEYS_V1 } from '../types'
@@ -9,15 +10,15 @@ interface RuntimePackageBuildRefV1 {
   runtimePackage: AnyProductRuntimePackage
 }
 
-function fail(message: string): never {
-  throw ((sfErrorP0) => new SfProjectCopyError("/source_64618366677946e35dbf96a1", `[product-production-compatibility] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
+function fail(message: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_64618366677946e35dbf96a1", `[product-production-compatibility] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message))
 }
 
 function stableValues(pkg: AnyProductRuntimePackage): Map<string, string> {
   const values = new Map<string, string>()
   const add = (prefix: string, key: string, value: unknown) => {
     const stableKey = `${prefix}:${key}`
-    if (values.has(stableKey)) fail(`重复 stable key:${stableKey}`)
+    if (values.has(stableKey)) fail(((sfDetailP0)=>new SfProjectCopyText("/source_6614a32b031f852a6d2ae7ca",`重复 stable key:${sfDetailP0}`,{p0:sfDetailP0}))(sfCopyParameter(stableKey)))
     values.set(stableKey, canonicalProductProductionJsonV2(value))
   }
   add('runtime', 'contract', {
@@ -102,9 +103,9 @@ function stableValues(pkg: AnyProductRuntimePackage): Map<string, string> {
   return values
 }
 
-function validateRef(ref: RuntimePackageBuildRefV1, label: string): void {
+function validateRef(ref: RuntimePackageBuildRefV1, label: string | SfProjectCopyFragment): void {
   if (!Number.isInteger(ref.buildNumber) || ref.buildNumber < 1 || !isSha256Hash(ref.packageHash)) {
-    fail(`${label} Build ref 无效`)
+    fail(((sfDetailP02)=>new SfProjectCopyText("/source_fe0980da90662fc504aae686",`${sfDetailP02} Build ref 无效`,{p0:sfDetailP02}))(sfCopyParameter(label)))
   }
 }
 

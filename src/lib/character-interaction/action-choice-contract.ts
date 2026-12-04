@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {supportsChatOrdinarySelfActionV1, CHAT_ORDINARY_SELF_ACTION_SELECTION_RULE_V1, CHAT_ORDINARY_SELF_ACTION_PROPOSAL_RULE_V1} from './ordinary-action-prompt'
 import type {ChatRequestOptions} from '../ai/client'
@@ -61,21 +62,21 @@ export function chatActionModelCallAllowanceV1(input: Parameters<typeof chatNeed
   return chatNeedsActionChoiceV1(input) ? 3 : 2
 }
 
-function fail(reason: string): never {throw ((sfErrorP0) => new SfProjectCopyError("/source_a66377b23c9db633a07223e8", `[chat-action-choice] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(reason)}`)}
+function fail(reason: string | SfProjectCopyFragment): never {throw ((sfErrorP0) => new SfProjectCopyError("/source_a66377b23c9db633a07223e8", `[chat-action-choice] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(reason))}
 function object(value: unknown, keys: readonly string[]): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) fail('选择草稿必须是对象')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(new SfProjectCopyText("/source_35d7888b6bc758f8cfb86b54",'选择草稿必须是对象'))
   const row = value as Record<string, unknown>
-  if (Object.keys(row).length !== keys.length || keys.some(key => !Object.prototype.hasOwnProperty.call(row, key))) fail('选择草稿字段不完整或含额外写入')
+  if (Object.keys(row).length !== keys.length || keys.some(key => !Object.prototype.hasOwnProperty.call(row, key))) fail(new SfProjectCopyText("/source_e3c3151ae9254649e4cb91f9",'选择草稿字段不完整或含额外写入'))
   return row
 }
 function text(value: unknown, maximum: number): string {
-  if (typeof value !== 'string' || !value.trim() || value.length > maximum) fail('选择草稿文本为空或超出长度')
+  if (typeof value !== 'string' || !value.trim() || value.length > maximum) fail(new SfProjectCopyText("/source_671ad7f3b356b34234d2b0ce",'选择草稿文本为空或超出长度'))
   return value
 }
 function strings(value: unknown, maximumItems: number, maximumLength: number): string[] {
-  if (!Array.isArray(value) || value.length > maximumItems) fail('选择草稿列表超出范围')
+  if (!Array.isArray(value) || value.length > maximumItems) fail(new SfProjectCopyText("/source_b1c42138beed1a80a25dd0f9",'选择草稿列表超出范围'))
   const result = value.map(item => text(item, maximumLength))
-  if (new Set(result).size !== result.length) fail('选择草稿包含重复条目')
+  if (new Set(result).size !== result.length) fail(new SfProjectCopyText("/source_61c26465c41858097d59de4f",'选择草稿包含重复条目'))
   return result
 }
 
@@ -86,27 +87,27 @@ type ChoiceContext = Pick<InteractionContextWindow, 'chatNarrative'> & Partial<P
 export function parseChatActionChoiceV1(value: unknown, context: ChoiceContext, producerVersion?: string): ChatActionChoiceV1 {
   const continuation = supportsChatChoiceContinuationV1(producerVersion)
   const row = object(value, [...(continuation ? ['possibilityChecks'] : []), 'directions', 'selectedId', 'decisionSummary'])
-  if (!context.chatNarrative || !Array.isArray(row.directions) || row.directions.length > 3) fail('缺少已交付角色视角或方向超出范围')
+  if (!context.chatNarrative || !Array.isArray(row.directions) || row.directions.length > 3) fail(new SfProjectCopyText("/source_5bfbacc8c0041da4527ca894",'缺少已交付角色视角或方向超出范围'))
   const visibleFacts = new Set(context.chatNarrative.facts.map(fact => fact.factKey))
   const messageEvidence = supportsChatActionChoiceMessagesV1(producerVersion)
   const visibleMessages = new Set(context.messageIdentityVersion === 1 ? context.messages?.map(message => message.messageId) : [])
   const directions = row.directions.map(item => {
     const draft = object(item, ['id', 'action', 'evidenceFactKeys', ...(messageEvidence ? ['evidenceMessageIds'] : []), 'changes', 'playerDependency', 'unconfirmedConditions', 'kind'])
     const evidenceFactKeys = strings(draft.evidenceFactKeys, 16, 160)
-    if (evidenceFactKeys.some(key => !visibleFacts.has(key))) fail('选择引用了未交付给角色的事实')
+    if (evidenceFactKeys.some(key => !visibleFacts.has(key))) fail(new SfProjectCopyText("/source_d6eca8293439479941e6e63e",'选择引用了未交付给角色的事实'))
     const evidenceMessageIds = messageEvidence ? strings(draft.evidenceMessageIds, 16, 160) : undefined
-    if (evidenceMessageIds?.some(id => !visibleMessages.has(id))) fail('选择引用了未交付给角色的消息')
+    if (evidenceMessageIds?.some(id => !visibleMessages.has(id))) fail(new SfProjectCopyText("/source_13f36673ee38cc24606be7a0",'选择引用了未交付给角色的消息'))
     const kind = draft.kind as ChatActionChoiceV1['directions'][number]['kind']
-    if (!CHAT_ACTION_CHOICE_KINDS_V1.includes(kind)) fail('选择方向类型无效')
+    if (!CHAT_ACTION_CHOICE_KINDS_V1.includes(kind)) fail(new SfProjectCopyText("/source_162fd30fef4b0adaa080ac30",'选择方向类型无效'))
     const playerDependency = draft.playerDependency === null ? null : text(draft.playerDependency, 600)
-    if (kind === 'own-action' && playerDependency !== null) fail('依赖玩家决定的行动不能标为自主行动')
-    if (['own-action', 'situation-request'].includes(kind) && !evidenceFactKeys.length && !evidenceMessageIds?.length) fail('行动或局部情境方向缺少事实依据或已交付消息依据')
+    if (kind === 'own-action' && playerDependency !== null) fail(new SfProjectCopyText("/source_58ace07bc71e617a3a23f109",'依赖玩家决定的行动不能标为自主行动'))
+    if (['own-action', 'situation-request'].includes(kind) && !evidenceFactKeys.length && !evidenceMessageIds?.length) fail(new SfProjectCopyText("/source_2fa7db9d7b1b268cb7e40297",'行动或局部情境方向缺少事实依据或已交付消息依据'))
     return {id: text(draft.id, 80), action: text(draft.action, 600), evidenceFactKeys, ...(evidenceMessageIds ? {evidenceMessageIds} : {}), changes: text(draft.changes, 800),
       playerDependency, unconfirmedConditions: strings(draft.unconfirmedConditions, 8, 400), kind}
   })
-  if (new Set(directions.map(direction => direction.id)).size !== directions.length) fail('选择方向标识重复')
+  if (new Set(directions.map(direction => direction.id)).size !== directions.length) fail(new SfProjectCopyText("/source_9d55d65976b7a40cf8190bff",'选择方向标识重复'))
   const selectedId = row.selectedId === null ? null : text(row.selectedId, 80)
-  if (directions.length ? !directions.some(direction => direction.id === selectedId) : selectedId !== null) fail('选择必须指向已提供的方向；空列表只能不选')
+  if (directions.length ? !directions.some(direction => direction.id === selectedId) : selectedId !== null) fail(new SfProjectCopyText("/source_4497b133591da6e4861a8add",'选择必须指向已提供的方向；空列表只能不选'))
   const choice = {...(continuation ? {possibilityChecks: parseChatPossibilityChecksV1(row.possibilityChecks, context)} : {}),
     directions, selectedId, decisionSummary: text(row.decisionSummary, 600)}
   if (continuation) assertChatChoiceContinuationV1(choice, context, producerVersion)
@@ -130,7 +131,7 @@ const purposeRules = `
  * coordinator-only material or future result is added to the choosing step. */
 export function buildChatActionChoiceMessagesV1(actorMessages: readonly ChatMessage[], producerVersion?: string): ChatMessage[] {
   if (actorMessages.length !== 2 || actorMessages[0].role !== 'system' || actorMessages[1].role !== 'user'
-    || typeof actorMessages[1].content !== 'string' || !actorMessages[1].content.trim()) fail('缺少原始角色输入')
+    || typeof actorMessages[1].content !== 'string' || !actorMessages[1].content.trim()) fail(new SfProjectCopyText("/source_3bd4d1e3daeca175f52bb759",'缺少原始角色输入'))
   const messageEvidence = supportsChatActionChoiceMessagesV1(producerVersion)
   const dependencyRules = supportsDependency(producerVersion) || messageEvidence
     ? '\nplayerDependency 只说明当前选中方向本身是否需要玩家决定，不能把后来可能做的其它步骤混入。own-action 的 playerDependency 必须为 null，且至少引用一条已交付事实；若当前动作确实依赖玩家，就选择相应的 question/wait 等方向，不能只把依赖字段清空来假装获得许可。角色现在说明自己的判断，并不代表已获准实施以后提到的动作；后续操作的许可或其它未知条件放在 unconfirmedConditions，不能预先当作成立。situation-request 也至少引用一条已交付事实，只请求补足局部条件。重复已说过的建议即使字段合法也不是新进展；这些结构约束不证明行动有意义，后续表达与独立审查仍须核对。'
