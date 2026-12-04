@@ -143,6 +143,9 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_extension_open: '打开作品或世界的插件入口',
   storyforge_extension_change: '更改作品或世界的插件配置',
   storyforge_extension_record_read: '向连接的客户端披露插件记录原件',
+  storyforge_extension_tool_start: '确认工坊外部工具请求',
+  storyforge_extension_tool_read: '向连接的客户端披露外部工具结果',
+  storyforge_extension_tool_task: '确认已登记的外部任务操作',
   storyforge_extension_ai_start: '提交插件 AI 内容生产任务',
   storyforge_extension_ai_read: '向连接的客户端披露插件 AI 原件',
   storyforge_extension_ai_change: '确认插件 AI 任务变更',
@@ -939,6 +942,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
   const [reading, setReading] = useState(false)
   const [visualInspectionConfirmed, setVisualInspectionConfirmed] = useState(false)
   const [referenceRightsConfirmed, setReferenceRightsConfirmed] = useState(false)
+  const [extensionToolToken, setExtensionToolToken] = useState('')
   const connectionEdit = approval.modelSettings?.kind === 'connection-edit' ? approval.modelSettings : undefined
   const [modelConnectionDraft, setModelConnectionDraft] = useState<McpModelConnectionDraft | undefined>(() => connectionEdit
     ? { ...connectionEdit.initial, credential: 'keep', apiKey: '' } : undefined)
@@ -1118,6 +1122,14 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
     </div>}
     {approval.extensionChange && <ExtensionChangeApproval review={approval.extensionChange} zh={zh} />}
     {approval.extensionRecord && <ExtensionRecordApproval review={approval.extensionRecord} zh={zh} />}
+    {approval.extensionTool && <>
+      <ExtensionToolApproval review={approval.extensionTool} zh={zh} />
+      {approval.extensionTool.kind !== 'read' && <label className="mt-2 grid gap-1 text-sm">
+        {zh ? '工具访问令牌（服务需要时填写，仅供本次连接）' : 'Tool access token (optional, for this connection)'}
+        <input type="password" autoComplete="off" spellCheck={false} value={extensionToolToken}
+          onChange={event => setExtensionToolToken(event.target.value)} />
+      </label>}
+    </>}
     {approval.extensionAi && <ExtensionAiApproval review={approval.extensionAi} zh={zh} />}
     {approval.extensionPublication && <ExtensionPublicationApproval review={approval.extensionPublication} zh={zh} />}
     {approval.extensionPublicationRead && <ExtensionPublicationReadApproval review={approval.extensionPublicationRead} zh={zh} />}
@@ -2353,12 +2365,14 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
           media: creatorMediaReview,
           repair: creatorRepairAcknowledged,
           edit: { warningCodes: creatorWarnings, possibleCharge: creatorPossibleCharge },
-        }, modelConnectionDraft, referenceRightsConfirmed)
-          .catch(() => setError(zh ? '操作已不可用。' : 'The operation is unavailable.')) }}>
+        }, modelConnectionDraft, referenceRightsConfirmed, extensionToolToken || undefined)
+          .catch(() => setError(zh ? '操作已不可用。' : 'The operation is unavailable.'))
+          if (extensionToolToken) setExtensionToolToken('') }}>
         {appending ? (zh ? '确认追加' : 'Confirm append') : attachingSource ? (zh ? '确认保存' : 'Confirm storage')
           : choosingCover ? (zh ? '保存封面' : 'Save cover') : choosingReferenceSource ? (zh ? '保存原文' : 'Save source')
             : approval.extensionChange ? EXTENSION_CHANGE_BUTTONS[approval.extensionChange.kind][zh ? 'zh' : 'en']
             : approval.extensionRecord ? (zh ? '披露记录 JSON' : 'Disclose record JSON')
+            : approval.extensionTool ? EXTENSION_TOOL_BUTTONS[approval.extensionTool.kind][zh ? 'zh' : 'en']
             : approval.extensionAi ? EXTENSION_AI_BUTTONS[approval.extensionAi.kind][zh ? 'zh' : 'en']
             : approval.extensionPublication ? (approval.extensionPublication.kind === 'world-semantics'
               ? (zh ? '导入世界词条' : 'Import world entries') : (zh ? '导入跑团规则' : 'Import tabletop rules'))
@@ -2421,6 +2435,35 @@ const EXTENSION_AI_BUTTONS = {
   adopt: { zh: '确认写入插件内容', en: 'Adopt into plugin records' },
   discard: { zh: '放弃此候选', en: 'Discard this candidate' },
   stop: { zh: '停止本次请求', en: 'Stop this request' },
+}
+
+const EXTENSION_TOOL_BUTTONS = {
+  start: { zh: '确认执行一次外部工具', en: 'Run the external tool once' },
+  read: { zh: '披露工具结果 JSON', en: 'Disclose tool result JSON' },
+  query: { zh: '查询已有外部任务', en: 'Query the existing external task' },
+  cancel: { zh: '取消已有外部任务', en: 'Cancel the existing external task' },
+}
+
+function ExtensionToolApproval({ review, zh }: { review: NonNullable<McpApproval['extensionTool']>; zh: boolean }) {
+  const owner = review.owner === 'world' ? (zh ? '当前世界' : 'Current World') : (zh ? '当前作品' : 'Current Work')
+  return <div className="mt-2 space-y-1 break-words text-sm">
+    <p>{owner} · {review.kind === 'start' ? `${review.pluginName} · v${review.version}` : review.pluginId} · {review.tool}</p>
+    <p>SHA-256 · <code className="break-all">{review.packageDigest}</code></p>
+    {review.kind === 'read' ? <>
+      <p>{zh ? '运行' : 'Run'} #{review.runId} · {review.size} {zh ? '字节' : 'bytes'} · SHA-256 {review.sha256}</p>
+      <details>
+        <summary>{zh ? '核对将披露的结果 JSON' : 'Review the result JSON to disclose'}</summary>
+        <pre className="max-h-40 overflow-auto whitespace-pre-wrap break-words">{review.preview}</pre>
+        {review.previewTruncated && <p>{zh ? '完整结果可在工坊的外部工具记录查看。' : 'Workshop tool history shows the full result.'}</p>}
+      </details>
+    </> : <>
+      <p>{review.connector.title} · {review.connector.url} · {review.connector.protocol}</p>
+      {review.kind === 'start' ? <>
+        <p>{zh ? '将向此服务发送下列参数，结果保存到工坊工具记录。' : 'These arguments will be sent to this service. Workshop saves the result in tool history.'}</p>
+        <pre aria-label={zh ? '将发送的工具参数' : 'Tool arguments to send'} className="max-h-40 overflow-auto whitespace-pre-wrap break-words">{review.input}</pre>
+      </> : <p>{zh ? '已登记的外部任务' : 'Existing external task'} {review.taskId} · {review.remoteStatus}</p>}
+    </>}
+  </div>
 }
 
 function ExtensionAiApproval({ review, zh }: { review: NonNullable<McpApproval['extensionAi']>; zh: boolean }) {

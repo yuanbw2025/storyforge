@@ -14,7 +14,7 @@ import { domainScope } from '../../src/lib/extensions/domain'
 
 beforeEach(async()=>{await db.delete();await db.open()})
 afterEach(()=>db.close())
-function server(protocol:'2026-07-28'|'legacy', task=false) {
+function server(protocol:'2026-07-28'|'legacy', task=false, name='isolated') {
  const calls: {method:string;params?:Record<string,unknown>}[]=[], headers:Headers[]=[]
  let remoteStatus='working'
  const taskData=()=>({taskId:'task-sf-1',createdAt:'2026-10-08T00:00:00Z',lastUpdatedAt:'2026-10-08T00:00:01Z',ttlMs:600000,status:remoteStatus})
@@ -25,8 +25,8 @@ function server(protocol:'2026-07-28'|'legacy', task=false) {
   if(request.id==null)return new Response(null,{status:202})
   let result:unknown
   const capabilities={tools:{},...(task?(protocol==='legacy'?{tasks:{requests:{tools:{call:{}}},cancel:{}}}:{extensions:{'io.modelcontextprotocol/tasks':{}}}):{})}
-  if(request.method==='server/discover')result={supportedVersions:['2026-07-28'],capabilities,serverInfo:{name:'isolated',version:'1.0.0'}}
-  else if(request.method==='initialize')result={protocolVersion:'2025-11-25',capabilities,serverInfo:{name:'isolated',version:'1.0.0'}}
+  if(request.method==='server/discover')result={supportedVersions:['2026-07-28'],capabilities,_meta:{'io.modelcontextprotocol/serverInfo':{name,version:'1.0.0'}}}
+  else if(request.method==='initialize')result={protocolVersion:'2025-11-25',capabilities,serverInfo:{name,version:'1.0.0'}}
   else if(request.method==='tools/list')result={...(protocol==='legacy'?{}:{resultType:'complete',ttlMs:0,cacheScope:'private'}),tools:[{name:'lookup',inputSchema:{type:'object',properties:{query:{type:'string'}},required:['query'],additionalProperties:false},...(task?{execution:{taskSupport:'optional'}}:{})}]}
   else if(request.method==='tools/call')result=task?(protocol==='legacy'?{task:{...taskData(),ttl:600000}}:{...taskData(),resultType:'task'}):{...(protocol==='legacy'?{}:{resultType:'complete'}),content:[{type:'text',text:'已找到灯塔资料'}]}
   else if(request.method==='tasks/result')result={content:[{type:'text',text:'长任务资料'}]}
@@ -57,6 +57,12 @@ describe('official MCP adapter and durable tool execution',()=>{
   const fixture=server(protocol),connector:ExtensionConnector={id:'x',title:'test',url:'https://tools.invalid/mcp',protocol,tools:['lookup']}
   const connection=await connectExtensionMcp(connector,{token:'host-only-test-token',fetch:fixture.fetcher})
   try{expect(connection.tools.map(tool=>tool.name)).toEqual(['lookup']);expect(connection.capabilities.apps).toBe(false);expect(connection.capabilities.tasks.execution).toBe(false);expect(fixture.calls[0].method).toBe(protocol==='legacy'?'initialize':'server/discover');expect(fixture.headers.every(header=>header.get('authorization')==='Bearer host-only-test-token')).toBe(true);expect(JSON.stringify(fixture.calls)).not.toContain('host-only-test-token')}finally{await connection.close()}
+ })
+ it.each(['2026-07-28','legacy'] as const)('rejects a StoryForge %s server before listing or calling tools', async protocol => {
+  const fixture = server(protocol, false, 'storyforge')
+  const connector: ExtensionConnector = { id: 'alias', title: 'test', url: 'https://tools.invalid/alias', protocol, tools: ['lookup'] }
+  await expect(connectExtensionMcp(connector, { fetch: fixture.fetcher })).rejects.toThrow('不能回调')
+  expect(fixture.calls.some(call => call.method === 'tools/list' || call.method === 'tools/call')).toBe(false)
  })
  it('persists one immediate tool result with a terminal receipt; invalid input is rejected before dispatch',async()=>{
   const {request,created}=await setup(),preview=await previewExtensionTool(request),fixture=server('2026-07-28'),connection=await connectExtensionMcp(preview.checkpoint.connector,{fetch:fixture.fetcher})

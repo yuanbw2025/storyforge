@@ -1,4 +1,4 @@
-import Dexie from 'dexie'
+import Dexie, { type Table, type Transaction } from 'dexie'
 import { resultFromTaskOutcome, type SerializedTaskReference } from '@modelcontextprotocol/ext-tasks/client'
 import { CfWorkerJsonSchemaValidator } from '@modelcontextprotocol/client/validators/cf-worker'
 import { db } from '../db/schema'
@@ -6,35 +6,56 @@ import type { WorkspaceScope, AgentRunEventTypeV1, AgentRunEventPayloadByTypeV1,
 import { agentRunScopeTransactionTablesV1, appendPrivilegedAgentRunEventInTransactionV1, readVerifiedAgentRunInTransactionV1, appendAgentRunEventV1, createAgentRunV1, readAgentRunV1, type AgentRunSnapshotV1 } from '../agent/run/event-store'
 import { createAgentRunCheckpointInTransactionV1, beginAgentRunRecoveryV1, completeAgentRunRecoveryV1, createAgentRunCheckpointV1, readLatestVerifiedAgentRunCheckpointV1 } from '../agent/run/checkpoint'
 import { hashCanonicalValue } from '../agent/run/hash'
-import { connectExtensionMcp } from './mcp-client'
-import { checkActiveProfile } from './store'
+import { assertSeparateExtensionMcpEndpoint, connectExtensionMcp } from './mcp-client'
+import { checkActiveProfile, matchesExtensionScope, scopeOf } from './store'
 import { domainScope } from './domain'
 import { isExtensionHistoryCopy } from './history'
 import { parseManifest } from './package'
 import { assertJson, isObject } from './schema'
-import type { ExtensionConnector, ExtensionReviewRequest, Json } from './types'
+import type { ExtensionConnector, ExtensionOwner, ExtensionReviewRequest, ExtensionScope, Json } from './types'
+import { safeStartup } from './workshop-preferences'
 
 const STEP = 'extension.mcp'
 export interface ExtensionToolCheckpoint {
   kind: 'extension-mcp'; version: 1; portable: false; scope: WorkspaceScope
   pluginId: string; digest: string; connector: ExtensionConnector; tool: string; input: Record<string, Json>
+  binding?: { scope: ExtensionScope; owner: ExtensionOwner; profileId: number; revision: number; generation: number; version: string }
   reference?: SerializedTaskReference; result?: Json; remoteStatus?: string
 }
 export type McpConnection = Awaited<ReturnType<typeof connectExtensionMcp>>
+export interface ExtensionToolRunBoundary {
+  tables: Table[]
+  assertCurrent(transaction?: Transaction): Promise<void>
+  record(snapshot: AgentRunSnapshotV1, transaction: Transaction): Promise<void>
+}
+
 async function event<T extends AgentRunEventTypeV1>(scope: WorkspaceScope, run: AgentRunSnapshotV1, type: T, payload: AgentRunEventPayloadByTypeV1[T]) {
   return appendAgentRunEventV1({ scope, runId: run.run.id, type, payload, expectedLastSequence: run.projection.lastSequence })
 }
+
+function eventInTransaction<T extends AgentRunEventTypeV1>(run: AgentRunSnapshotV1, type: T, payload: AgentRunEventPayloadByTypeV1[T]) {
+  return appendPrivilegedAgentRunEventInTransactionV1(run, { version: 1, runId: run.run.id, projectId: run.run.projectId,
+    worldGroupId: run.run.worldGroupId ?? null, contractHash: run.run.contractHash, generation: run.run.generation,
+    sequence: run.projection.lastSequence + 1, createdAt: Date.now(), type, payload } as AnyAgentRunEventV1)
+}
+
 export async function previewExtensionTool(request: ExtensionReviewRequest) {
+  if (safeStartup()) throw new Error('工坊安全模式下不能执行外部工具')
   const profile = await db.extensionProfiles.get(request.profileId ?? -1)
-  if (!profile || request.kind !== 'tool' || profile.pluginId !== request.pluginId || profile.digest !== request.digest || profile.ownerKey !== request.scope.ownerKey || profile.projectId !== request.scope.projectId) throw new Error('工具请求作用域或插件版本已改变')
+  if (!profile || request.kind !== 'tool' || profile.pluginId !== request.pluginId || profile.digest !== request.digest || !matchesExtensionScope(profile, request.scope)) throw new Error('工具请求作用域或插件版本已改变')
   await checkActiveProfile(profile)
   const contract = await db.extensionContracts.where('profileId').equals(profile.id!).filter(row => row.digest === profile.digest).first()
   const manifest = parseManifest(contract?.manifest), connector = manifest.connectors?.find(item => item.id === request.connectorId)
   if (!manifest.permissions.includes('mcp') || !connector || !request.tool || !connector.tools.includes(request.tool) || !isObject(request.toolInput)) throw new Error('工具未声明')
+  assertSeparateExtensionMcpEndpoint(connector.url, request.tool)
   assertJson(request.toolInput)
   if (JSON.stringify(request.toolInput).length > 100000) throw new Error('工具参数超过 100 KB')
-  const checkpoint: ExtensionToolCheckpoint = { kind: 'extension-mcp', version: 1, portable: false, scope: await domainScope(profile), pluginId: manifest.id, digest: profile.digest, connector, tool: request.tool, input: request.toolInput as Record<string, Json> }
-  return { checkpoint, hash: await hashCanonicalValue(checkpoint) }
+  const checkpoint: ExtensionToolCheckpoint = { kind: 'extension-mcp', version: 1, portable: false, scope: await domainScope(profile),
+    pluginId: manifest.id, digest: profile.digest, connector, tool: request.tool, input: structuredClone(request.toolInput) as Record<string, Json>,
+    binding: { scope: scopeOf(profile), owner: manifest.owner, profileId: profile.id!, revision: profile.revision,
+      generation: profile.generation, version: profile.version } }
+  const pendingHash = hashCanonicalValue(checkpoint)
+  return { checkpoint, hash: Dexie.currentTransaction ? await Dexie.waitFor(pendingHash) : await pendingHash }
 }
 async function finish(previous: AgentRunSnapshotV1, checkpoint: ExtensionToolCheckpoint, result: unknown) {
   assertJson(result)
@@ -45,7 +66,7 @@ async function finish(previous: AgentRunSnapshotV1, checkpoint: ExtensionToolChe
     if (run.projection.state === 'completed') return run
     if (run.projection.lastSequence !== previous.projection.lastSequence) throw new Error('工具记录已由其他窗口推进，请刷新')
     const append = async <T extends AgentRunEventTypeV1>(type: T, payload: AgentRunEventPayloadByTypeV1[T]) => {
-      run = await appendPrivilegedAgentRunEventInTransactionV1(run, { version: 1, runId: run.run.id, projectId: run.run.projectId, worldGroupId: run.run.worldGroupId ?? null, contractHash: run.run.contractHash, generation: run.run.generation, sequence: run.projection.lastSequence + 1, createdAt: Date.now(), type, payload } as AnyAgentRunEventV1)
+      run = await eventInTransaction(run, type, payload)
     }
     // Deterministic tool execution has no AI context/adoption. Its typed receipt
     // names the actual request and result instead of inventing a context manifest.
@@ -61,7 +82,8 @@ async function finish(previous: AgentRunSnapshotV1, checkpoint: ExtensionToolChe
   })
 }
 /** One explicit author action creates one durable tools/call. No retry of an unknown outcome. */
-export async function executeExtensionTool(request: ExtensionReviewRequest, expectedHash: string, connection: McpConnection, signal?: AbortSignal) {
+export async function executeExtensionTool(request: ExtensionReviewRequest, expectedHash: string, connection: McpConnection,
+  signal?: AbortSignal, boundary?: ExtensionToolRunBoundary) {
   const preview = await previewExtensionTool(request)
   if (preview.hash !== expectedHash) throw new Error('工具预览已变化，请重新确认')
   const checkpoint = preview.checkpoint, { scope } = checkpoint
@@ -78,12 +100,23 @@ export async function executeExtensionTool(request: ExtensionReviewRequest, expe
     acceptance: [{ id: 'extension.tool-result', kind: 'output-present', required: true }],
     verificationPlan: [{ id: 'extension.tool-terminal', kind: 'terminal', verifier: 'extension-mcp-v1', criterionIds: ['extension.tool-result'] }],
     failurePolicy: { onProtocolError: 'fail', onVerificationFailure: 'fail', onStaleInput: 'pause-for-author' },
+  }, initialize: {
+    tables: [db.agentRunCheckpoints, ...(boundary?.tables ?? [])],
+    async record(snapshot, transaction) {
+      await boundary?.assertCurrent(transaction)
+      let started = await eventInTransaction(snapshot, 'step.scheduled', { stepId: STEP })
+      started = await eventInTransaction(started, 'step.started', { stepId: STEP, attempt: 1 })
+      started = (await createAgentRunCheckpointInTransactionV1({ snapshot: started, resumePayload: checkpoint })).snapshot
+      await boundary?.record(started, transaction)
+      return started
+    },
   } })
-  run = await event(scope, run, 'step.scheduled', { stepId: STEP })
-  run = await event(scope, run, 'step.started', { stepId: STEP, attempt: 1 })
-  run = (await createAgentRunCheckpointV1({ scope, runId: run.run.id, resumePayload: checkpoint })).snapshot
-  run = await event(scope, run, 'tool.called', { stepId: STEP, attempt: 1, toolName: checkpoint.tool, callHash: preview.hash })
   try {
+    await boundary?.assertCurrent()
+    signal?.throwIfAborted()
+    run = await event(scope, run, 'tool.called', { stepId: STEP, attempt: 1, toolName: checkpoint.tool, callHash: preview.hash })
+    await boundary?.assertCurrent()
+    signal?.throwIfAborted()
     const execution = await connection.tasks.callTool(checkpoint.tool, checkpoint.input, { signal, requestTimeoutMs: 30000, resetTimeoutOnProgress: false, task: { preference: connection.capabilities.tasks.execution ? 'prefer' : 'forbid' } })
     if (execution.kind === 'task') {
       await execution.handoff(async reference => { run = (await createAgentRunCheckpointV1({ scope, runId: run.run.id, resumePayload: { ...checkpoint, reference, remoteStatus: 'working' } })).snapshot })
@@ -97,12 +130,26 @@ export async function executeExtensionTool(request: ExtensionReviewRequest, expe
     throw error
   }
 }
+export async function runReviewedExtensionTool(request: ExtensionReviewRequest, expectedHash: string,
+  options: { token?: string; signal?: AbortSignal }, boundary?: ExtensionToolRunBoundary) {
+  const preview = await previewExtensionTool(request)
+  if (preview.hash !== expectedHash) throw new Error('工具预览已变化，请重新确认')
+  await boundary?.assertCurrent()
+  const connection = await connectExtensionMcp(preview.checkpoint.connector, options)
+  try { return await executeExtensionTool(request, expectedHash, connection, options.signal, boundary) }
+  finally { await connection.close() }
+}
+
 export async function readExtensionToolRun(scope: WorkspaceScope, runId: number) {
   const saved = await readLatestVerifiedAgentRunCheckpointV1(scope, runId)
   if (!saved || !isObject(saved.resumePayload) || saved.resumePayload.kind !== 'extension-mcp') throw new Error('工具检查点不存在')
   const value = saved.resumePayload as unknown as ExtensionToolCheckpoint
   const historicalOnly = isExtensionHistoryCopy(saved.snapshot, scope, value.scope)
-  return { snapshot: saved.snapshot, checkpoint: value, historicalOnly }
+  return { snapshot: saved.snapshot, checkpoint: value, historicalOnly, checkpointHash: saved.checkpoint.checkpointHash }
+}
+
+export function formatExtensionToolResult(result: Json) {
+  return JSON.stringify(result, null, 2)
 }
 /** Query/cancel an existing remote ID; never replays the original tools/call. */
 export async function refreshExtensionToolRun(scope: WorkspaceScope, runId: number, connection: McpConnection, cancel = false, signal?: AbortSignal) {
@@ -111,6 +158,8 @@ export async function refreshExtensionToolRun(scope: WorkspaceScope, runId: numb
   let run = saved.snapshot
   if (['completed','cancelled','failed'].includes(run.projection.state)) return run
   if (!value.reference || value.reference.endpointId !== connection.tasks.endpointId) throw new Error('没有可查询的任务标识或连接不匹配；不会重发原始调用')
+  assertSeparateExtensionMcpEndpoint(value.connector.url, value.tool)
+  signal?.throwIfAborted()
   const controller = connection.tasks.task(value.reference.taskId, { requestTimeoutMs: 30000 })
   if (cancel) {
     await controller.cancel(signal)

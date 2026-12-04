@@ -66,6 +66,7 @@ import type { McpExtensionChangePreparation } from './workshop-scope'
 import type { McpExtensionAiPreparation } from './workshop-ai'
 import type { McpExtensionPublicationPreview, McpExtensionPublicationRead } from './workshop-publication'
 import type { McpExtensionRecordPreparation } from './workshop-records'
+import type { McpExtensionToolPreparation } from './workshop-tools'
 import type { McpWorkshopWorkflowCommand, McpWorkshopWorkflowPreparation } from './workshop-workflows'
 import { readMcpWorkshopSafeModeReceipt } from './workshop-safe-mode'
 import type { McpLongformDraftCommand, McpLongformDraftPreparation } from './longform-draft'
@@ -272,6 +273,7 @@ interface PendingRequest {
   workshop?: McpWorkshopReview
   extensionChange?: McpExtensionChangePreparation
   extensionRecord?: McpExtensionRecordPreparation
+  extensionTool?: McpExtensionToolPreparation
   extensionAi?: McpExtensionAiPreparation
   extensionPublication?: McpExtensionPublicationPreview
   extensionPublicationRead?: McpExtensionPublicationRead
@@ -392,6 +394,7 @@ export interface McpApproval {
   workshop?: McpWorkshopReview
   extensionChange?: McpExtensionChangePreparation['review']
   extensionRecord?: McpExtensionRecordPreparation['review']
+  extensionTool?: McpExtensionToolPreparation['review']
   extensionAi?: McpExtensionAiPreparation['review']
   extensionPublication?: McpExtensionPublicationPreview
   extensionPublicationRead?: McpExtensionPublicationRead
@@ -598,7 +601,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, modelSettings, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, builtinExample, workCoverImage, coverImageReview, shortNovel, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionAi, extensionPublication, extensionPublicationRead, workshopWorkflow, longformDraft, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, chapterMemory, chapterMemoryGeneration, location, character, storyArc, nodeFlow, history, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatPlayer, ttrpgOpen, ttrpgSave, sharing, folderBinding, folderReviewPaths, folderProposedText, folderRestore, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, modelSettings, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, builtinExample, workCoverImage, coverImageReview, shortNovel, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionTool, extensionAi, extensionPublication, extensionPublicationRead, workshopWorkflow, longformDraft, worldview, adaptation, document, authorText, outline, detailedScene, sceneGeneration, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, chapterMemory, chapterMemoryGeneration, location, character, storyArc, nodeFlow, history, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatPlayer, ttrpgOpen, ttrpgSave, sharing, folderBinding, folderReviewPaths, folderProposedText, folderRestore, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: model ? { model: model.model, provider: model.provider, destination: model.destination } : comicImageReview?.model,
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -694,6 +697,7 @@ export class McpApplication {
       workshop,
       extensionChange: extensionChange?.review,
       extensionRecord: extensionRecord?.review,
+      extensionTool: extensionTool?.review,
       extensionAi: extensionAi?.review,
       extensionPublication,
       extensionPublicationRead,
@@ -765,6 +769,16 @@ export class McpApplication {
         case 'storyforge_extension_records': {
           const { listMcpExtensionRecords } = await import('./workshop-records')
           result = { state: 'available', result: await listMcpExtensionRecords(this.auth, command.args) }
+          break
+        }
+        case 'storyforge_extension_tool_runs': {
+          const { listMcpExtensionToolRuns } = await import('./workshop-tools')
+          result = { state: 'available', result: await listMcpExtensionToolRuns(this.auth, command.args) }
+          break
+        }
+        case 'storyforge_extension_tool_get': {
+          const { getMcpExtensionToolRun } = await import('./workshop-tools')
+          result = { state: 'available', result: await getMcpExtensionToolRun(this.auth, command.args) }
           break
         }
         case 'storyforge_extension_ai_runs': {
@@ -1798,6 +1812,14 @@ export class McpApplication {
 
   private async inspect(row: McpReceipt): Promise<McpResult> {
     const result = mcpReceiptResult(row)
+    if (row.name === 'storyforge_extension_tool_start' && row.nativeExtensionOwner && row.state !== 'awaiting_author') {
+      if (this.executing.has(row.id)) return result
+      const { recoverMcpExtensionToolOperation } = await import('./workshop-tools')
+      const actual = await recoverMcpExtensionToolOperation(this.auth, row.nativeExtensionOwner, row.id)
+      if (actual) return { ...actual, operationId: row.id }
+      if (row.state === 'running') return { state: 'needs_verification', operationId: row.id, message: 'No verified Workshop tool run was found.' }
+      return result
+    }
     if (row.name === 'storyforge_extension_publication_apply' && row.nativeExtensionOwner && row.state !== 'awaiting_author') {
       const { readMcpExtensionPublicationReceipt } = await import('./workshop-publication')
       const actual = await readMcpExtensionPublicationReceipt(this.auth, row.nativeExtensionOwner, row.id)
@@ -3000,6 +3022,14 @@ export class McpApplication {
       const { prepareMcpExtensionRecord } = await import('./workshop-records')
       pending.extensionRecord = await prepareMcpExtensionRecord(this.auth, command.args)
       pending.target = pending.extensionRecord.review.title
+    }
+    if (command.name === 'storyforge_extension_tool_start') {
+      const { prepareMcpExtensionToolStart } = await import('./workshop-tools')
+      pending.extensionTool = await prepareMcpExtensionToolStart(this.auth, command.args)
+    }
+    if (command.name === 'storyforge_extension_tool_read' || command.name === 'storyforge_extension_tool_task') {
+      const { prepareMcpExtensionToolRunAction } = await import('./workshop-tools')
+      pending.extensionTool = await prepareMcpExtensionToolRunAction(this.auth, command.args)
     }
     if (command.name === 'storyforge_extension_ai_start') {
       const { prepareMcpExtensionAiStart } = await import('./workshop-ai')
@@ -4951,7 +4981,7 @@ export class McpApplication {
   }
 
   async approve(id: string, visualInspectionConfirmed = false, creatorAcknowledgements?: OpenWorldCreatorAcknowledgements,
-    modelConnectionDraft?: McpModelConnectionDraft, referenceRightsConfirmed = false): Promise<void> {
+    modelConnectionDraft?: McpModelConnectionDraft, referenceRightsConfirmed = false, extensionToolToken?: string): Promise<void> {
     assertMcpAuthorization(this.auth)
     const pending = this.pending.get(id)
     if (!pending || this.executing.has(id)) return
@@ -4983,7 +5013,8 @@ export class McpApplication {
     this.executing.add(id)
     const identify = {
       ...(command.name === 'storyforge_extension_change' || command.name === 'storyforge_extension_ai_start'
-        || command.name === 'storyforge_extension_ai_change' ? { nativeExtensionOwner: command.args.owner } : {}),
+        || command.name === 'storyforge_extension_ai_change' || command.name === 'storyforge_extension_tool_start'
+        ? { nativeExtensionOwner: command.args.owner } : {}),
       ...(command.name === 'storyforge_extension_publication_apply' ? {
         nativeExtensionOwner: command.args.selection.kind === 'world-semantics' ? 'world' as const : 'work' as const,
       } : {}),
@@ -5164,10 +5195,12 @@ export class McpApplication {
         || command.name === 'storyforge_story_arc_generate'
         || command.name === 'storyforge_character_lifecycle_generate'
         || command.name === 'storyforge_node_run_start' || command.name === 'storyforge_node_run_model_start'
-        || command.name === 'storyforge_extension_ai_start'
+        || command.name === 'storyforge_extension_ai_start' || command.name === 'storyforge_extension_tool_start'
+        || command.name === 'storyforge_extension_tool_task'
         // Flush author edits before execution and release the window lock so
         // authors can still use the native pause or stop-waiting controls.
-        ? await this.window.withSavedAuthorState(async () => { assertMcpAuthorization(this.auth) }).then(() => this.execute(pending, started, visualInspectionConfirmed, creatorAcknowledgements))
+        ? await this.window.withSavedAuthorState(async () => { assertMcpAuthorization(this.auth) }).then(() =>
+          this.execute(pending, started, visualInspectionConfirmed, creatorAcknowledgements, undefined, extensionToolToken))
         : await this.window.withSavedAuthorState(() => this.execute(pending, started, visualInspectionConfirmed, creatorAcknowledgements, modelConnectionDraft))
       await update({ state, result, message })
     } catch (error) {
@@ -5276,7 +5309,8 @@ export class McpApplication {
   }
 
   private async execute(pending: PendingRequest, row: McpReceipt, visualInspectionConfirmed: boolean,
-    creatorAcknowledgements?: OpenWorldCreatorAcknowledgements, modelConnectionDraft?: McpModelConnectionDraft): Promise<McpResult> {
+    creatorAcknowledgements?: OpenWorldCreatorAcknowledgements, modelConnectionDraft?: McpModelConnectionDraft,
+    extensionToolToken?: string): Promise<McpResult> {
     assertMcpAuthorization(this.auth)
     const { command, file } = pending
     if (command.name === 'storyforge_project_import_backup') {
@@ -5377,6 +5411,25 @@ export class McpApplication {
       try { await assertWorkspaceCommitAuthority(this.auth) }
       catch (error) { this.attachments.release(attachment.id); throw error }
       return { state: 'completed', result: { scope, plugin, record, attachment } }
+    }
+    if (command.name === 'storyforge_extension_tool_start') {
+      if (pending.extensionTool?.kind !== 'start') throw mcpUnavailable()
+      const { startMcpExtensionTool } = await import('./workshop-tools')
+      return startMcpExtensionTool(this.auth, command.args, pending.extensionTool, row, extensionToolToken)
+    }
+    if (command.name === 'storyforge_extension_tool_read') {
+      if (pending.extensionTool?.kind !== 'read') throw mcpUnavailable()
+      const { readMcpExtensionToolResult } = await import('./workshop-tools')
+      const { run, blob, filename, sha256 } = await readMcpExtensionToolResult(this.auth, command.args, pending.extensionTool)
+      const attachment = await this.attachments.add(blob, filename, this.auth.signal, sha256)
+      try { await assertWorkspaceCommitAuthority(this.auth) }
+      catch (error) { this.attachments.release(attachment.id); throw error }
+      return { state: 'completed', result: { run, attachment } }
+    }
+    if (command.name === 'storyforge_extension_tool_task') {
+      if (pending.extensionTool?.kind !== 'task') throw mcpUnavailable()
+      const { changeMcpExtensionToolTask } = await import('./workshop-tools')
+      return changeMcpExtensionToolTask(this.auth, command.args, pending.extensionTool, extensionToolToken)
     }
     if (command.name === 'storyforge_extension_ai_start') {
       if (pending.extensionAi?.kind !== 'start') throw mcpUnavailable()

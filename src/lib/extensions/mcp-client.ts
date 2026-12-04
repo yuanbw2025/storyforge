@@ -5,9 +5,18 @@ import type { ExtensionConnector } from './types'
 
 const clientInfo = { name: 'storyforge', version: '1.0.0' }
 const clientCapabilities = { extensions: { 'io.modelcontextprotocol/tasks': {} } }
+
+export function assertSeparateExtensionMcpEndpoint(url: string, tool?: string) {
+  const path = new URL(url).pathname.replace(/\/$/, '')
+  if (/\/(?:__storyforge_mcp|storyforge-mcp)\/v1(?:\/|$)/i.test(path) || /^storyforge_/i.test(tool ?? '')) {
+    throw new Error('工坊外部工具不能回调叙事熔炉对外 MCP 服务')
+  }
+}
+
 /** The SDK owns base-protocol negotiation; the official Tasks extension owns task codecs.
  * Its V2 API requires a host coordinator for extension request IDs and response matching. */
 export async function connectExtensionMcp(connector: ExtensionConnector, options: { token?: string; signal?: AbortSignal; fetch?: typeof fetch } = {}) {
+  assertSeparateExtensionMcpEndpoint(connector.url)
   const client = new Client(clientInfo, {
     capabilities: clientCapabilities,
     versionNegotiation: { mode: connector.protocol === 'legacy' ? 'legacy' : { pin: connector.protocol }, probe: { timeoutMs: 10000, maxRetries: 0 } },
@@ -32,6 +41,7 @@ export async function connectExtensionMcp(connector: ExtensionConnector, options
   })
   try {
     await client.connect(transport, { signal: options.signal, timeout: 10000 })
+    if (client.getServerVersion()?.name.toLowerCase() === clientInfo.name) throw new Error('工坊外部工具不能回调叙事熔炉对外 MCP 服务')
     const original = transport.onmessage
     const responses = new Map<string, (message: JSONRPCMessage) => void>()
     transport.onmessage = message => {

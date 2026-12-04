@@ -25,6 +25,7 @@ import type { TextOpenWorldCreatorMediaRightsBasisV1 } from '../../src/lib/open-
 import type { TextOpenWorldCreatorEditPatchOperationV1 } from '../../src/lib/open-world/creator-artifact-edit-contract'
 import type { CharacterLifecycleTaskInputV1 } from '../../src/lib/agent/character-lifecycle-copilot'
 import type { WorkspaceDeletionTargetV1 } from '../../src/lib/types/project'
+import type { Json } from '../../src/lib/extensions/types'
 
 type CreatorEditKey = { productionId: number; buildId: number; snapshotHash: string; artifactKey: string; entityIdentity: string | null }
 
@@ -296,6 +297,12 @@ export interface McpToolArguments {
   storyforge_extension_records: { owner: 'work' | 'world'; profileId: number; afterRecordId?: number }
   storyforge_extension_record_read: RequestKey & { owner: 'work' | 'world'; profileId: number; recordId: number;
     expectedGeneration: number; expectedRevision: number }
+  storyforge_extension_tool_runs: { owner: 'work' | 'world'; beforeRunId?: number }
+  storyforge_extension_tool_get: { owner: 'work' | 'world'; runId: number }
+  storyforge_extension_tool_start: RequestKey & { owner: 'work' | 'world'; profileId: number; expectedProfileRevision: number;
+    connectorId: string; tool: string; input: Record<string, Json> }
+  storyforge_extension_tool_read: RequestKey & McpToolArguments['storyforge_extension_tool_get'] & { expectedSequence: number }
+  storyforge_extension_tool_task: McpToolArguments['storyforge_extension_tool_read'] & { action: 'query' | 'cancel' }
   storyforge_extension_ai_runs: { owner: 'work' | 'world'; beforeRunId?: number }
   storyforge_extension_ai_get: { owner: 'work' | 'world'; runId: number }
   storyforge_extension_ai_start: RequestKey & { owner: 'work' | 'world'; profileId: number; expectedProfileRevision: number;

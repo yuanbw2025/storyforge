@@ -1852,6 +1852,176 @@ test('MCP discloses exact saved Workshop JSON only after approval in the owning 
   } finally { await client.close() }
 })
 
+test('MCP uses the native Workshop external tool review and reads its saved result', async ({ page }) => {
+  test.setTimeout(75_000)
+  await openHome(page)
+  const work = await createFixture(page, 'independent-work', '工坊工具作者作品')
+  const world = await createFixture(page, 'world-engine', '工坊工具作者世界')
+  const service = 'http://127.0.0.1:43127'
+  const credential = 'isolated-workshop-credential'
+  const requests: string[] = []
+  const calls: unknown[] = []
+  const remoteIds: unknown[] = []
+  const resultContent = [{ type: 'text', text: '隔离资料服务找到了灯塔。' }]
+  let remoteStatus = 'working'
+  const task = () => ({ taskId: 'lighthouse-1', status: remoteStatus, ttlMs: 600_000,
+    createdAt: '2026-10-08T00:00:00Z', lastUpdatedAt: '2026-10-08T00:00:01Z' })
+  await page.route(service + '/**', async route => {
+    const request = route.request()
+    if (request.method() === 'OPTIONS') {
+      await route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*',
+        'access-control-allow-headers': '*', 'access-control-allow-methods': 'POST, GET, OPTIONS' } })
+      return
+    }
+    if (request.method() === 'GET') { await route.fulfill({ status: 405 }); return }
+    const body = request.postDataJSON()
+    requests.push(body.method)
+    expect(request.headers().authorization).toBe('Bearer ' + credential)
+    expect(JSON.stringify(body)).not.toContain(credential)
+    let result: unknown
+    if (body.method === 'server/discover') result = { supportedVersions: ['2026-07-28'],
+      capabilities: { tools: {}, extensions: { 'io.modelcontextprotocol/tasks': {} } },
+      _meta: { 'io.modelcontextprotocol/serverInfo': { name: request.url().endsWith('/alias') ? 'storyforge' : 'isolated-library', version: '1.0.0' } } }
+    else if (body.method === 'tools/list') result = { resultType: 'complete', ttlMs: 0, cacheScope: 'private', tools: [{
+      name: 'lookup', inputSchema: { type: 'object', properties: { query: { type: 'string' } }, required: ['query'], additionalProperties: false },
+      execution: { taskSupport: 'optional' },
+    }] }
+    else if (body.method === 'tools/call') {
+      calls.push(body.params.arguments)
+      result = body.params.arguments.query === '长任务' ? { ...task(), resultType: 'task' }
+        : { resultType: 'complete', content: resultContent }
+    } else if (body.method === 'tasks/get' || body.method === 'tasks/cancel') {
+      remoteIds.push(body.params.taskId)
+      if (body.method === 'tasks/cancel') remoteStatus = 'cancelled'
+      result = { ...task(), resultType: 'complete' }
+    } else throw new Error('Unexpected method ' + body.method)
+    await route.fulfill({ json: { jsonrpc: '2.0', id: body.id, result }, headers: { 'access-control-allow-origin': '*' } })
+  })
+
+  const original = await readFile('public/workshop/packages/storyforge.tool-desk-1.0.0.sfplugin')
+  const workZip = await JSZip.loadAsync(original)
+  const manifest = JSON.parse(await workZip.file('manifest.json')!.async('string'))
+  const [connector] = manifest.connectors
+  connector.url = service + '/library'
+  manifest.connectors.push({ ...connector, id: 'loop', url: service + '/storyforge/__storyforge_mcp/v1' },
+    { ...connector, id: 'alias', url: service + '/alias' })
+  workZip.file('manifest.json', JSON.stringify(manifest))
+  const workPackage = await workZip.generateAsync({ type: 'base64' })
+  manifest.id = 'fixture.world-tool'
+  manifest.name = '独立世界资料查询'
+  manifest.owner = 'world'
+  workZip.file('manifest.json', JSON.stringify(manifest))
+  const worldPackage = await workZip.generateAsync({ type: 'base64' })
+  const profiles = await page.evaluate(async ({ targets }) => {
+    const storePath = '/storyforge/src/lib/extensions/store.ts'
+    const preferencesPath = '/storyforge/src/lib/extensions/workshop-preferences.ts'
+    const store = await import(storePath) as typeof import('../../src/lib/extensions/store')
+    const { enableWorkshopPreview } = await import(preferencesPath) as typeof import('../../src/lib/extensions/workshop-preferences')
+    enableWorkshopPreview()
+    return Promise.all(targets.map(async ({ owner, projectId, bytes }) => {
+      const scope = await store.extensionScope(projectId, owner)
+      const pkg = await store.installPackage(Uint8Array.from(atob(bytes), char => char.charCodeAt(0)).buffer)
+      await store.enablePackage(pkg, scope)
+      const [{ profile }] = await store.activePackages(scope)
+      return { owner, projectId, id: profile.id!, revision: profile.revision }
+    }))
+  }, { targets: [{ owner: 'work' as const, projectId: work.projectId, bytes: workPackage },
+    { owner: 'world' as const, projectId: world.projectId, bytes: worldPackage }] })
+
+  const settings = (projectId: number) => './home/settings?project=' + projectId
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = async (label: string, send = false) => {
+    if (send) await dialog.getByLabel('工具访问令牌（服务需要时填写，仅供本次连接）').fill(credential)
+    await dialog.getByRole('button', { name: label, exact: true }).click()
+  }
+  await page.goto(settings(work.projectId))
+  let client = await connect(page, '授权操作当前工作区')
+  const start = (profile: typeof profiles[number], requestKey: string, query: string, connectorId = 'local') => ({
+    requestKey, owner: profile.owner, profileId: profile.id, expectedProfileRevision: profile.revision,
+    connectorId, tool: 'lookup', input: { query },
+  })
+  const get = (owner: string, runId: unknown) => invoke(client, 'extension_tool_get', { owner, runId })
+  try {
+    const scope = await invoke(client, 'extension_scope', { owner: 'work' })
+    expect(scope.result?.profiles).toMatchObject([{ id: profiles[0].id, contributions: { inboundConnectors: expect.arrayContaining([
+      expect.objectContaining({ id: 'local', tools: ['lookup'] }),
+    ]) } }])
+    expect((await invoke(client, 'extension_tool_start', start(profiles[0], 'block-native-loop', '灯塔', 'loop'))).state).toBe('invalid_input')
+    const unknown = { ...start(profiles[0], 'block-unknown-tool', '灯塔'), tool: 'unlisted' }
+    expect((await invoke(client, 'extension_tool_start', unknown)).state).toBe('not_available')
+    const forgedToken = { ...start(profiles[0], 'block-token-on-protocol', '灯塔'), token: credential }
+    expect((await invoke(client, 'extension_tool_start', forgedToken)).state).toBe('invalid_input')
+    expect(requests).toEqual([])
+
+    const alias = await invoke(client, 'extension_tool_start', start(profiles[0], 'reject-ledger-alias', '灯塔', 'alias'))
+    expect(alias.state).toBe('awaiting_author')
+    await approve('确认执行一次外部工具', true)
+    await waitForOperation(client, alias.operationId!, 'invalid_input')
+    expect(requests).toEqual(['server/discover'])
+
+    const args = start(profiles[0], 'load-native-work-lighthouse', '灯塔')
+    const ask = await invoke(client, 'extension_tool_start', args)
+    expect(ask.state).toBe('awaiting_author')
+    await expect(dialog).toContainText(service + '/library')
+    await expect(dialog.getByLabel('将发送的工具参数')).toContainText('灯塔')
+    expect(calls).toEqual([])
+    await approve('确认执行一次外部工具', true)
+    const saved = await waitForOperation(client, ask.operationId!, 'completed')
+    expect(saved.result).toMatchObject({ owner: 'work', hasResult: true, status: 'completed', historicalOnly: false })
+    expect(saved.result?.receiptHash).toMatch(/^[0-9a-f]{64}$/)
+    expect(calls).toEqual([{ query: '灯塔' }])
+    const runId = saved.result?.runId
+    expect((await invoke(client, 'extension_tool_runs', { owner: 'work' })).result?.runs).toMatchObject([{ runId, hasResult: true }])
+    expect((await get('world', runId)).state).toBe('not_available')
+    await simulateMcpReplyLoss(page, ask.operationId!)
+    expect((await invoke(client, 'extension_tool_start', args)).result).toEqual(saved.result)
+
+    const read = await invoke(client, 'extension_tool_read', { owner: 'work', runId, expectedSequence: saved.result?.sequence,
+      requestKey: 'disclose-native-tool-result' })
+    expect(read.state).toBe('awaiting_author')
+    expect(read.result?.attachment).toBeUndefined()
+    await approve('披露工具结果 JSON')
+    const disclosed = await waitForOperation(client, read.operationId!, 'completed')
+    const attachment = disclosed.result?.attachment as unknown as McpTestAttachment
+    const result = (await readMcpAttachment(client, attachment)).toString('utf8')
+    expect(JSON.parse(result)).toMatchObject({ content: resultContent })
+    expect(result).not.toContain(credential)
+    const nativeTools = await invoke(client, 'extension_open', { owner: 'work', requestKey: 'open-native-tool-history', page: 'tools' })
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    await waitForOperation(client, nativeTools.operationId!, 'completed')
+    await page.getByRole('button', { name: '外部工具 storyforge.tool-desk：lookup', exact: true }).click()
+    await expect(page.getByLabel('工具执行结果')).toHaveText(result)
+    expect(calls).toHaveLength(1)
+
+    await client.close()
+    await page.goto(settings(world.projectId))
+    client = await connect(page, '授权操作当前工作区')
+    expect((await get('work', runId)).state).toBe('not_available')
+    const long = await invoke(client, 'extension_tool_start', start(profiles[1], 'register-world-tool-task', '长任务'))
+    expect(long.state).toBe('awaiting_author')
+    await approve('确认执行一次外部工具', true)
+    const getStart = () => invoke(client, 'operation_get', { operationId: long.operationId })
+    await expect.poll(async () => (await getStart()).result?.pendingRemoteTask).toBe(true)
+    const worldRunId = (await getStart()).result?.runId
+    const getWorld = () => get('world', worldRunId)
+    const originalTask = await getWorld()
+    const taskArgs = { owner: 'world', runId: originalTask.result?.runId, expectedSequence: originalTask.result?.sequence }
+    const query = await invoke(client, 'extension_tool_task', { ...taskArgs, requestKey: 'query-known-world-task', action: 'query' })
+    await approve('查询已有外部任务', true)
+    const queried = await waitForOperation(client, query.operationId!, 'completed')
+    expect(queried.result).toMatchObject({ pendingRemoteTask: true, remoteStatus: 'working' })
+    expect((await invoke(client, 'extension_tool_task', { ...taskArgs, requestKey: 'reject-old-world-query', action: 'cancel' })).state).toBe('conflict')
+    const cancel = await invoke(client, 'extension_tool_task', { ...taskArgs, expectedSequence: queried.result?.sequence,
+      requestKey: 'cancel-known-world-task', action: 'cancel' })
+    await approve('取消已有外部任务', true)
+    await waitForOperation(client, cancel.operationId!, 'cancelled')
+    expect((await getWorld()).result).toMatchObject({ status: 'cancelled', owner: 'world' })
+    expect((await invoke(client, 'operation_get', { operationId: long.operationId })).state).toBe('cancelled')
+    expect(remoteIds).toEqual(['lighthouse-1', 'lighthouse-1'])
+    expect(calls).toEqual([{ query: '灯塔' }, { query: '长任务' }])
+  } finally { await client.close() }
+})
+
 test('MCP runs native Workshop AI tasks through authorized model dispatch, drafts and adoption', async ({ page }) => {
   test.setTimeout(95_000)
   await openHome(page)
