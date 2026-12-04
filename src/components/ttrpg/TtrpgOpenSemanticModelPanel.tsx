@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -16,12 +17,15 @@ import { TTRPG_FACT_AUDIENCE_LABELS_V1 as audiences } from '../../lib/ttrpg/open
 type Desk = Awaited<ReturnType<typeof readTtrpgOpenOracleModelDeskV1>>
 type Review = Parameters<typeof reviewTtrpgOpenOracleModelDeskV1>[0] | Parameters<typeof reviewTtrpgOpenNormalizationModelDeskV1>[0]
 type Choice = { decision: '' | 'adopt' | 'discard'; reason: string }
-const statuses = { prepared: '尚未发送', dispatched: '等待原回答', succeeded: '原回答已保存', failed: '原请求已结束', unknown: '结果及费用待确认' }
+
 const kinds = { actor: 'NPC', location: '地点', item: '物品' }
 export interface TtrpgOpenSemanticModelPanelProps { input: TtrpgOpenFactDeskInputV1; sequence: number; busy: boolean; purpose: 'oracle' | 'normalization';
   perform: (job: () => Promise<void>) => Promise<void> }
 const reviewOriginal = (value: Review) => value.decision === 'reviewed-this-original-oracle-candidate' ? reviewTtrpgOpenOracleModelDeskV1(value) : reviewTtrpgOpenNormalizationModelDeskV1(value)
 export default function TtrpgOpenSemanticModelPanel(props: TtrpgOpenSemanticModelPanelProps) {
+ const sfDisplayCopy=useSfDisplayCopy()
+const statuses = { prepared: sfDisplayCopy.text("/source_4cd0cefbaa10fe53773790c5"), dispatched: sfDisplayCopy.text("/source_56f084320093cbde7c674361"), succeeded: sfDisplayCopy.text("/source_c7b5e2083e303aa494eb6ea0"), failed: sfDisplayCopy.text("/source_436f26735531720e74d87ff0"), unknown: sfDisplayCopy.text("/source_d821525024e07a531bbdeff3") }
+
   const sfProjectCopy2 = useSfProjectCopy2()
 
   const sfProjectCopy = useSfProjectCopy()

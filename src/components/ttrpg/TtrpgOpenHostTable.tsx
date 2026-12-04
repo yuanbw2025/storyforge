@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy2 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
@@ -29,8 +30,11 @@ import { readTtrpgOpenHostTableV1,startTtrpgOpenTableV1,changeTtrpgOpenTableSafe
 import TtrpgOpenConsequencePanel from './TtrpgOpenConsequencePanel'
 import { readTtrpgOpenSettledViewV1 } from '../../lib/ttrpg/open-read-conflict'
 
-const steps: Record<string,string> = { rule: '规则裁定',mechanics: '规则后果',effect: '行动后果',time: '世界时间',knowledge: '线索发现',pressure: '威胁推进',situations: '局势变化',terminal: '阶段检查',gates: '继续冒险的条件',narration: '主持叙述',handoff: '下一位行动者' }
+
 export default function TtrpgOpenHostTable(props: TtrpgPlayTablePropsV1 & { viewerKey: string; onExit: () => void }) {
+ const sfDisplayCopy2=useSfDisplayCopy2()
+const steps: Record<string,string> = { rule: sfDisplayCopy2.text("/source_3fa090cfa7a3d014a6f81e23"),mechanics: sfDisplayCopy2.text("/source_551b38b016712aa4ec0d195f"),effect: '行动后果',time: sfDisplayCopy2.text("/source_0b4a4274c354d8b61cb1fea4"),knowledge: sfDisplayCopy2.text("/source_93c99bf321a7594351eb9816"),pressure: sfDisplayCopy2.text("/source_4b2f82ec19fa8db0d05e0da6"),situations: sfDisplayCopy2.text("/source_698a7dcb2ccb075749eaffe0"),terminal: sfDisplayCopy2.text("/source_8dad88612d1e7d9748438e41"),gates: sfDisplayCopy2.text("/source_bff9778eb05318bdd2f63e85"),narration: sfDisplayCopy2.text("/source_cfb642e274ef036087695376"),handoff: sfDisplayCopy2.text("/source_ffff432dd0cad504e609714f") }
+
  const sfDisplayCopy=useSfDisplayCopy()
 
 

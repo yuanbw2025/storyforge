@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy2 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
@@ -96,10 +97,7 @@ const QUEST_STATUS: Record<string, string> = {
   locked: '未解锁', available: '可接取', active: '进行中', completed: '已完成', failed: '已失败',
 }
 
-const ACTION_KIND = {
-  look: '观察', move: '移动', talk: '交谈', take: '拾取', give: '交付', use: '使用',
-  inspect: '调查', attempt: '尝试', rest: '休整', 'quest-action': '任务',
-} as const
+
 
 const COMMON_LABELS: Record<string, string> = {
   notice: '失物告示', gate: '集市门闩', ledger: '档案簿', lock: '档案柜锁',
@@ -203,6 +201,12 @@ export default function AdventureGamePlayer(props: {
   onOpenSession?: (id: number) => void
   onOpenLibrary?: () => void
 }) {
+ const sfDisplayCopy2=useSfDisplayCopy2()
+const ACTION_KIND = {
+  look: sfDisplayCopy2.text("/source_f262badacb76ab43faaefdb3"), move: sfDisplayCopy2.text("/source_fc6bb436b8caf08ba08a057e"), talk: sfDisplayCopy2.text("/source_3f5dc7fad0c0607533a3d657"), take: sfDisplayCopy2.text("/source_4e55da4c683579688d71fe41"), give: sfDisplayCopy2.text("/source_030bcd64664935f70c2c3602"), use: sfDisplayCopy2.text("/source_cdfd0b34e4918648910bd74b"),
+  inspect: sfDisplayCopy2.text("/source_cd69d24f7b529097dc1a1d19"), attempt: sfDisplayCopy2.text("/source_58a823852f8a9b10d8f8f2d5"), rest: sfDisplayCopy2.text("/source_e08574120d3b42a0ce54472f"), 'quest-action': '任务',
+} as const
+
  const sfDisplayCopy=useSfDisplayCopy()
 
 

@@ -35,6 +35,17 @@ export function bindProjectDisplayMaps(file, source, occurrences) {
       return p.body && ts.isBlock(p.body) && !p.asteriskToken && !p.modifiers?.some(m => m.kind === ts.SyntaxKind.AsyncKeyword) ? p : undefined
     }
   }
+  function projectMessage(node) {
+    return ts.isIdentifier(node) && checker.getSymbolAtLocation(node)?.declarations?.some(d => {
+      if (!ts.isImportSpecifier(d) || d.isTypeOnly || (d.propertyName ?? d.name).text !== 'ProjectCopyMessage') return false
+      const statement = d.parent.parent.parent
+      if (statement.importClause.isTypeOnly) return false
+      const specifier = statement.moduleSpecifier.text
+      const resolved = specifier.startsWith('@/') ? 'src/' + specifier.slice(2)
+        : specifier.startsWith('.') ? path.posix.normalize(path.posix.join(path.posix.dirname(file), specifier)) : ''
+      return resolved.replace(/\.tsx?$/, '') === 'src/i18n/project-copy-react'
+    })
+  }
   function displayed(node) {
     let current = node
     for (let p = current.parent; p; current = p, p = p.parent) {
@@ -42,6 +53,11 @@ export function bindProjectDisplayMaps(file, source, occurrences) {
       if (ts.isConditionalExpression(p) && p.condition !== current) continue
       if (ts.isBinaryExpression(p) && [ts.SyntaxKind.PlusToken, ts.SyntaxKind.BarBarToken, ts.SyntaxKind.QuestionQuestionToken, ts.SyntaxKind.AmpersandAmpersandToken].includes(p.operatorToken.kind)) continue
       if (ts.isTemplateSpan(p) || ts.isTemplateExpression(p)) continue
+      if (ts.isPropertyAssignment(p) && p.initializer === current) {
+        const object = p.parent, expression = object.parent, attribute = expression.parent
+        return ts.isObjectLiteralExpression(object) && ts.isJsxExpression(expression) && ts.isJsxAttribute(attribute)
+          && attribute.name.getText(tree) === 'params' && projectMessage(attribute.parent.parent.tagName)
+      }
       if (!ts.isJsxExpression(p)) return false
       const target = p.parent
       if (ts.isJsxFragment(target)) return true
@@ -70,16 +86,81 @@ export function bindProjectDisplayMaps(file, source, occurrences) {
     return array.elements.map(row => translatable(row.elements[1])).filter(Boolean)
   }
   function stableModuleTuple(array) {
-    return array.elements.every(row => row.elements.every(value => !ts.isIdentifier(value)
-      || checker.getSymbolAtLocation(value)?.declarations?.some(d => ts.isImportSpecifier(d) || ts.isImportClause(d)
-        || ts.isNamespaceImport(d) || ts.isVariableDeclaration(d) && d.parent.flags & ts.NodeFlags.Const)))
+    return array.elements.every(row => row.elements.every(stableBinding))
+  }
+  function stableBinding(value) {
+    return !ts.isIdentifier(value) || checker.getSymbolAtLocation(value)?.declarations?.some(d => ts.isImportSpecifier(d) || ts.isImportClause(d)
+      || ts.isNamespaceImport(d) || ts.isVariableDeclaration(d) && d.parent.flags & ts.NodeFlags.Const)
+  }
+  function recordArray(array) {
+    return ts.isArrayLiteralExpression(array) && array.elements.length && array.elements.every(row => ts.isObjectLiteralExpression(row)
+      && row.properties.every(p => ts.isPropertyAssignment(p) && !ts.isComputedPropertyName(p.name)
+        && (ts.isStringLiteralLike(p.initializer) || ts.isNumericLiteral(p.initializer) || ts.isIdentifier(p.initializer)
+          || [ts.SyntaxKind.TrueKeyword, ts.SyntaxKind.FalseKeyword, ts.SyntaxKind.NullKeyword].includes(p.initializer.kind))))
+  }
+  function mapCallback(call) {
+    const callback = call.arguments[0]
+    if (!callback || !(ts.isArrowFunction(callback) || ts.isFunctionExpression(callback)) || callback.parameters.length > 2
+      || callback.parameters.some(p => p.dotDotDotToken) || callback.modifiers?.some(m => m.kind === ts.SyntaxKind.AsyncKeyword)) return undefined
+    if (ts.isFunctionExpression(callback)) {
+      let argumentsRead = false
+      function scan(node) { if (ts.isIdentifier(node) && node.text === 'arguments') argumentsRead = true; ts.forEachChild(node, scan) }
+      scan(callback.body)
+      if (argumentsRead) return undefined
+    }
+    return callback
+  }
+  function recordMapRead(reference) {
+    const property = reference.parent, call = property.parent
+    if (!ts.isPropertyAccessExpression(property) || property.expression !== reference || property.name.text !== 'map'
+      || !ts.isCallExpression(call) || call.expression !== property || !displayed(call)) return undefined
+    const owner = component(call), callback = mapCallback(call)
+    if (!owner || !callback) return undefined
+    const parameter = callback.parameters[0]?.name, fields = new Map()
+    if (!parameter) return undefined
+    if (ts.isObjectBindingPattern(parameter)) {
+      if (parameter.elements.some(e => !ts.isBindingElement(e) || e.dotDotDotToken || e.initializer || !ts.isIdentifier(e.name)
+        || e.propertyName && ts.isComputedPropertyName(e.propertyName))) return undefined
+      for (const element of parameter.elements) {
+        const symbol = checker.getSymbolAtLocation(element.name)
+        const reads = nodes.filter(n => ts.isIdentifier(n) && n !== element.name && symbolOf(n) === symbol)
+        if (reads.length) fields.set((element.propertyName ?? element.name).text, reads.map(displayed))
+      }
+      return { owner, fields }
+    }
+    if (!ts.isIdentifier(parameter)) return undefined
+    const symbol = checker.getSymbolAtLocation(parameter)
+    const reads = nodes.filter(n => ts.isIdentifier(n) && n !== parameter && symbolOf(n) === symbol)
+    if (!reads.length) return undefined
+    for (const read of reads) {
+      const access = read.parent
+      const parent = access.parent
+      if (ts.isBinaryExpression(parent) && parent.left === access && ts.isAssignmentOperator(parent.operatorToken.kind)
+        || ts.isDeleteExpression(parent) || (ts.isPostfixUnaryExpression(parent) || ts.isPrefixUnaryExpression(parent))
+          && [ts.SyntaxKind.PlusPlusToken, ts.SyntaxKind.MinusMinusToken].includes(parent.operator)) return undefined
+      const field = ts.isPropertyAccessExpression(access) && access.expression === read ? access.name.text
+        : ts.isElementAccessExpression(access) && access.expression === read && ts.isStringLiteralLike(access.argumentExpression) ? access.argumentExpression.text : undefined
+      if (!field) return undefined
+      if (!fields.has(field)) fields.set(field, [])
+      fields.get(field).push(displayed(access))
+    }
+    return { owner, fields }
+  }
+  function recordItems(array, reads) {
+    const fieldReads = new Map()
+    for (const read of reads) for (const [field, uses] of read.fields) {
+      if (!fieldReads.has(field)) fieldReads.set(field, [])
+      fieldReads.get(field).push(...uses)
+    }
+    return array.elements.flatMap(row => row.properties.filter(p => fieldReads.get(p.name.text)?.every(Boolean))
+      .map(p => translatable(p.initializer)).filter(Boolean))
   }
   function mapOwner(reference) {
     const property = reference.parent, call = property.parent
     if (!ts.isPropertyAccessExpression(property) || property.expression !== reference || property.name.text !== 'map'
       || !ts.isCallExpression(call) || call.expression !== property || !displayed(call)) return undefined
-    const callback = call.arguments[0]
-    if (!callback || !(ts.isArrowFunction(callback) || ts.isFunctionExpression(callback))) return undefined
+    const callback = mapCallback(call)
+    if (!callback) return undefined
     const parameter = callback.parameters[0]?.name
     if (!parameter || !ts.isArrayBindingPattern(parameter)) return undefined
     const label = parameter.elements[1]
@@ -87,6 +168,13 @@ export function bindProjectDisplayMaps(file, source, occurrences) {
     const symbol = checker.getSymbolAtLocation(label.name)
     const reads = nodes.filter(n => ts.isIdentifier(n) && n !== label.name && symbolOf(n) === symbol)
     return reads.length && reads.every(displayed) ? component(call) : undefined
+  }
+  function objectEntries(reference) {
+    const call = reference.parent
+    if (!ts.isCallExpression(call) || call.arguments.length !== 1 || call.arguments[0] !== reference
+      || !ts.isPropertyAccessExpression(call.expression) || call.expression.name.text !== 'entries'
+      || !ts.isIdentifier(call.expression.expression) || call.expression.expression.text !== 'Object') return undefined
+    return checker.getSymbolAtLocation(call.expression.expression)?.declarations?.some(d => d.getSourceFile() === tree) ? undefined : call
   }
   function translated(text, start, items, owner, name) {
     if (!hooks.has(owner)) hooks.set(owner, unique('sfDisplayCopy'))
@@ -97,6 +185,15 @@ export function bindProjectDisplayMaps(file, source, occurrences) {
     }
     return text
   }
+  function implicitOption(node) {
+    let expression = node
+    while (ts.isParenthesizedExpression(expression.parent)) expression = expression.parent
+    const jsx = expression.parent, element = jsx.parent
+    if (!ts.isJsxExpression(jsx) || !ts.isJsxElement(element) || element.openingElement.tagName.getText(tree) !== 'option'
+      || element.openingElement.attributes.properties.some(a => ts.isJsxAttribute(a) && a.name.getText(tree) === 'value')) return undefined
+    const children = element.children.filter(child => !ts.isJsxText(child) || child.text.trim())
+    return children.length === 1 && children[0] === jsx ? element : undefined
+  }
   for (const declaration of nodes.filter(ts.isVariableDeclaration)) {
     if (!ts.isIdentifier(declaration.name) || !declaration.initializer || !(declaration.parent.flags & ts.NodeFlags.Const)) continue
     const object = unwrap(declaration.initializer)
@@ -106,11 +203,15 @@ export function bindProjectDisplayMaps(file, source, occurrences) {
       .filter(item => item.occurrence && !item.occurrence.params?.length && (item.occurrence.lookupKey || item.occurrence.references?.length === 1 && item.occurrence.references[0][0] === 'domain:project-source'))
     if (!items.length) continue
     const symbol = checker.getSymbolAtLocation(declaration.name), references = nodes.filter(n => ts.isIdentifier(n) && n !== declaration.name && symbolOf(n) === symbol)
-    const reads = references.map(node => ({ node, owner: component(node), access: node.parent }))
-    if (!reads.length || reads.some(r => !r.owner || !ts.isElementAccessExpression(r.access) || r.access.expression !== r.node || !displayed(r.access))) {
+    const owners = new Set(references.map(node => {
+      const access = node.parent, entries = objectEntries(node)
+      return ts.isElementAccessExpression(access) && access.expression === node && displayed(access) ? component(node)
+        : entries ? mapOwner(entries) : undefined
+    }))
+    if (!references.length || owners.has(undefined)) {
       skipped.push({ name: declaration.name.text, line: tree.getLineAndCharacterOfPosition(declaration.getStart(tree)).line + 1, reason: 'not-exclusively-live-display-lookups' }); continue
     }
-    const owners = new Set(reads.map(r => r.owner)), statement = declaration.parent.parent
+    const statement = declaration.parent.parent
     const moduleLevel = ts.isVariableStatement(statement) && ts.isSourceFile(statement.parent)
     const localOwner = component(declaration)
     if (moduleLevel ? statement.declarationList.declarations.length !== 1 || statement.modifiers?.length
@@ -159,10 +260,68 @@ export function bindProjectDisplayMaps(file, source, occurrences) {
     if (items.length) edits.push({ start: object.getStart(tree), end: object.end,
       text: translated(source.slice(object.getStart(tree), object.end), object.getStart(tree), items, owner, 'inline-display-map') })
   }
+  for (const declaration of nodes.filter(ts.isVariableDeclaration)) {
+    if (!ts.isIdentifier(declaration.name) || !declaration.initializer || !(declaration.parent.flags & ts.NodeFlags.Const)) continue
+    const array = unwrap(declaration.initializer)
+    if (!recordArray(array)) continue
+    const symbol = checker.getSymbolAtLocation(declaration.name), references = nodes.filter(n => ts.isIdentifier(n) && n !== declaration.name && symbolOf(n) === symbol)
+    const reads = references.map(recordMapRead)
+    if (!reads.length || reads.some(read => !read)) continue
+    const items = recordItems(array, reads)
+    if (!items.length) continue
+    const owners = new Set(reads.map(read => read.owner)), statement = declaration.parent.parent
+    const moduleLevel = ts.isVariableStatement(statement) && ts.isSourceFile(statement.parent), localOwner = component(declaration)
+    if (moduleLevel ? statement.declarationList.declarations.length !== 1 || statement.modifiers?.length
+      || !array.elements.every(row => row.properties.every(p => stableBinding(p.initializer)))
+      : !localOwner || owners.size !== 1 || !owners.has(localOwner)) continue
+    const replacements = new Map([...owners].map(owner => [owner,
+      translated(source.slice(declaration.getStart(tree), declaration.end), declaration.getStart(tree), items, owner, declaration.name.text)]))
+    if (moduleLevel) {
+      edits.push({ start: statement.getStart(tree), end: statement.end, text: '' })
+      for (const [owner, text] of replacements) { if (!moved.has(owner)) moved.set(owner, []); moved.get(owner).push('const ' + text) }
+    } else edits.push({ start: declaration.getStart(tree), end: declaration.end, text: replacements.get(localOwner) })
+  }
   for (const array of nodes.filter(ts.isArrayLiteralExpression)) {
     const owner = mapOwner(array), items = tupleItems(array)
     if (owner && items.length) edits.push({ start: array.getStart(tree), end: array.end,
       text: translated(source.slice(array.getStart(tree), array.end), array.getStart(tree), items, owner, 'inline-display-tuples') })
+    if (recordArray(array)) {
+      const read = recordMapRead(array), recordLabels = read ? recordItems(array, [read]) : []
+      if (recordLabels.length) edits.push({ start: array.getStart(tree), end: array.end,
+        text: translated(source.slice(array.getStart(tree), array.end), array.getStart(tree), recordLabels, read.owner, 'inline-display-records') })
+    }
+    if (array.elements.length && array.elements.every(ts.isStringLiteralLike)) {
+      const property = array.parent, call = property.parent, owner = component(array)
+      if (!owner || !ts.isPropertyAccessExpression(property) || property.expression !== array || property.name.text !== 'map'
+        || !ts.isCallExpression(call) || call.arguments.length !== 1 || !displayed(call)) continue
+      const callback = call.arguments[0], parameter = ts.isArrowFunction(callback) && callback.parameters[0]
+      if (!parameter || callback.modifiers?.some(m => m.kind === ts.SyntaxKind.AsyncKeyword) || callback.parameters.length > 2
+        || !ts.isIdentifier(parameter.name) || parameter.initializer || parameter.type || parameter.dotDotDotToken) continue
+      const symbol = checker.getSymbolAtLocation(parameter.name), references = nodes.filter(n => ts.isIdentifier(n) && n !== parameter.name && symbolOf(n) === symbol)
+      if (references.some(n => ts.isBinaryExpression(n.parent) && n.parent.left === n && ts.isAssignmentOperator(n.parent.operatorToken.kind)
+        || (ts.isPostfixUnaryExpression(n.parent) || ts.isPrefixUnaryExpression(n.parent))
+          && [ts.SyntaxKind.PlusPlusToken, ts.SyntaxKind.MinusMinusToken].includes(n.parent.operator))) continue
+      const reads = references.map(node => ({ node, option: implicitOption(node) })).filter(r => displayed(r.node) || r.option)
+      const items = array.elements.map(translatable)
+      if (!reads.length || items.some(item => !item)) continue
+      const label = unique('sfDisplayLabel')
+      if (!hooks.has(owner)) hooks.set(owner, unique('sfDisplayCopy'))
+      const values = items.map(({ node, occurrence }) => {
+        const key = occurrence.lookupKey ?? occurrence.references[0][1]
+        bindings.push({ key, line: occurrence.line, name: 'inline-fixed-options' })
+        return '[' + node.getText(tree) + ',' + hooks.get(owner) + '.text(' + JSON.stringify(key) + ')] as const'
+      })
+      edits.push({ start: array.getStart(tree), end: array.end, text: '[' + values.join(',') + ']' })
+      const tupleParameter = '[' + parameter.name.text + ',' + label + ']'
+      edits.push({ start: parameter.name.getStart(tree), end: parameter.name.end,
+        text: callback.getStart(tree) === parameter.getStart(tree) ? '(' + tupleParameter + ')' : tupleParameter })
+      const options = new Set()
+      for (const read of reads) {
+        edits.push({ start: read.node.getStart(tree), end: read.node.end, text: label })
+        if (read.option) options.add(read.option)
+      }
+      for (const option of options) edits.push({ start: option.openingElement.end - 1, end: option.openingElement.end - 1, text: ' value={' + parameter.name.text + '}' })
+    }
   }
   if (!bindings.length) return { source, bindings, skipped }
   for (const [owner, reader] of hooks) edits.push({ start: owner.body.getStart(tree) + 1, end: owner.body.getStart(tree) + 1,

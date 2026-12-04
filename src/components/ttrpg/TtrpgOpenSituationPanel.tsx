@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy2 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
@@ -12,7 +13,7 @@ import { readTtrpgOpenSituationDeskV1, requestTtrpgOpenSituationDeskV1, resumeTt
 import { reconcileTtrpgOpenStoppedSituationV1 } from '../../lib/ttrpg/open-generated-situation-stop'
 
 type Desk = Awaited<ReturnType<typeof readTtrpgOpenSituationDeskV1>>
-const audiences = { 'gm-only': '仅主持', party: '队伍', private: '指定角色私下知晓', public: '公开' }
+
 function conditionText(p: TtrpgPredicateV1, name: (key: string) => string): string {
   switch (p.op) {
     case 'all': return '（' + p.of.map(v => conditionText(v, name)).join('，且') + '）'
@@ -41,6 +42,9 @@ function conditionText(p: TtrpgPredicateV1, name: (key: string) => string): stri
 
 /** Identity-keyed. Sequence refresh only reloads; it never aborts its own in-flight request. */
 export default function TtrpgOpenSituationPanel(props: { input: TtrpgOpenSituationDeskInputV1; sequence: number; busy: boolean; perform: (job: () => Promise<void>) => Promise<void> }) {
+ const sfDisplayCopy2=useSfDisplayCopy2()
+const audiences = { 'gm-only': sfDisplayCopy2.text("/source_9ab8b5dd3c9df866756d2b86"), party: sfDisplayCopy2.text("/source_1053fbb75f9a3c5242d04315"), private: sfDisplayCopy2.text("/source_529eac2b483f3fdec07b0297"), public: sfDisplayCopy2.text("/source_7a73baf0ce9abe54e3b5011d") }
+
  const sfDisplayCopy=useSfDisplayCopy()
 
 

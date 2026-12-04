@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect,useState } from 'react'
@@ -10,8 +11,7 @@ import { prepareAvgVisualProposalReuseV5,readAvgVisualReuseOptionsV5,type AvgVis
 type View=Awaited<ReturnType<typeof readAvgAssemblyWorkspaceV1>>
 type Options=Awaited<ReturnType<typeof readAvgVisualReuseOptionsV5>>
 const key=(items:AvgVisualReuseSelectionV5[])=>JSON.stringify([...items].sort((a,b)=>a.artifact.artifactKey.localeCompare(b.artifact.artifactKey)))
-const statusLabel:Record<string,string>={cancelled:'已停止',failed:'失败','recovery-required':'待处理失败',paused:'已暂停',
-  'preview-ready':'预览已冻结','release-ready':'可发布',released:'已发布'}
+
 
 /** Historical V5 proposals become fresh candidates in a new Build. The old
  * author adoption and model request remain immutable historical evidence. */
@@ -19,6 +19,10 @@ export default function VisualProposalReusePanelV5({scope,view,workspace,disable
   scope:WorkspaceScope;view:View;workspace:AvgAuthorWorkspaceV1;disabled:boolean;onAction:(task:()=>Promise<void>)=>Promise<void>;
   onReload:()=>Promise<void>;onNotice:(message:string)=>void;onPending:(pending:boolean)=>void
 }){
+ const sfDisplayCopy=useSfDisplayCopy()
+const statusLabel:Record<string,string>={cancelled:sfDisplayCopy.text("/source_66b0fa12f6f0bcb22abe382d"),failed:'失败','recovery-required':sfDisplayCopy.text("/source_6784a00991bf71cab7132f6e"),paused:'已暂停',
+  'preview-ready':sfDisplayCopy.text("/source_f4a5399c61b5b7295af43cdf"),'release-ready':sfDisplayCopy.text("/source_44e09340202d8fdcabc8932e"),released:sfDisplayCopy.text("/source_c8062b50346684c9768cd532")}
+
   const sfProjectCopy2 = useSfProjectCopy2()
 
   const sfProjectCopy = useSfProjectCopy()

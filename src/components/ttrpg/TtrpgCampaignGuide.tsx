@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy2 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -125,24 +126,9 @@ import TtrpgRuntimeMediaPanel from "./TtrpgRuntimeMediaPanel";
 type PlayerMode = "player" | "gm";
 
 
-const OUTCOME_LABELS: Record<string, string> = {
-  automatic: "自动生效",
-  "critical-failure": "严重失败",
-  failure: "失败",
-  "partial-success": "部分成功",
-  success: "成功",
-  "hard-success": "困难成功",
-  "extreme-success": "极难成功",
-  "critical-success": "卓越成功",
-};
 
-const INTENT_TERMINAL_LABELS: Record<string, string> = {
-  "needs-clarification": "需要澄清",
-  "rejected-illegal": "当前不合法",
-  interrupted: "已被规则打断",
-  "queued/deferred": "已延迟，等待新窗口",
-  cancelled: "已由权限方撤回",
-};
+
+
 
 
 
@@ -220,6 +206,25 @@ export default function TtrpgCampaignGuide(props: {
   initialOnlineHandoff?: OnlineRoomJoinHandoffV1 | null;
   onOnlineHandoffConsumed?: () => void;
 }) {
+ const sfDisplayCopy2=useSfDisplayCopy2()
+const OUTCOME_LABELS: Record<string, string> = {
+  automatic: sfDisplayCopy2.text("/source_68a8fe38d8798ed05f64c4a6"),
+  "critical-failure": sfDisplayCopy2.text("/source_f9eea85a778a1e56c7bd8c4e"),
+  failure: "失败",
+  "partial-success": sfDisplayCopy2.text("/source_553dc98d899f39dd3c1c6153"),
+  success: sfDisplayCopy2.text("/source_053461ce86d265729d98285c"),
+  "hard-success": sfDisplayCopy2.text("/source_3839f4e647558410772bfde9"),
+  "extreme-success": sfDisplayCopy2.text("/source_a64be1a090d67b5365fbe8b9"),
+  "critical-success": sfDisplayCopy2.text("/source_1552122217c6ebcce2a17c4b"),
+}
+const INTENT_TERMINAL_LABELS: Record<string, string> = {
+  "needs-clarification": sfDisplayCopy2.text("/source_5d471b10a67ab749fd3b690c"),
+  "rejected-illegal": sfDisplayCopy2.text("/source_07f5f4818efd785cdd5ef76a"),
+  interrupted: sfDisplayCopy2.text("/source_c75ac3987cae265a7fe3c132"),
+  "queued/deferred": sfDisplayCopy2.text("/source_183c24c79b3c5a457101e7fe"),
+  cancelled: sfDisplayCopy2.text("/source_7bb7be960491445b6fa033b1"),
+}
+
  const sfDisplayCopy=useSfDisplayCopy()
 const DIFFICULTY_LABELS: Record<TtrpgCampaignContentV1["difficulty"], string> =
   {

@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -11,11 +12,15 @@ import { readTtrpgOpenEntityModelDeskV1, requestTtrpgOpenEntityModelDeskV1, resu
   closeTtrpgOpenEntityModelWindowDeskV1 } from '../../lib/ttrpg/open-entity-model-desk'
 
 type Desk = Awaited<ReturnType<typeof readTtrpgOpenEntityModelDeskV1>>
-const audiences = { public: '公开', party: '本次队伍', private: '指定接收者', 'gm-only': '仅主持', restricted: '受限历史' }
-const statuses = { prepared: '尚未发送', dispatched: '等待原回答', succeeded: '原回答已保存', failed: '原请求已结束', unknown: '结果及费用待确认' }
+
+
 const kinds = { actor: 'NPC', location: '地点', item: '物品' }
 export default function TtrpgOpenEntityModelPanel(props: { input: TtrpgOpenEntityDeskInputV1; oracleSourceRef?: TtrpgOpenSourceRefV1;
   sequence: number; busy: boolean; perform: (job: () => Promise<void>) => Promise<void> }) {
+ const sfDisplayCopy=useSfDisplayCopy()
+const audiences = { public: sfDisplayCopy.text("/source_7a73baf0ce9abe54e3b5011d"), party: sfDisplayCopy.text("/source_568d56ef9f4da44592f26d6f"), private: sfDisplayCopy.text("/source_167b561dd11f5f199d3ae869"), 'gm-only': sfDisplayCopy.text("/source_9ab8b5dd3c9df866756d2b86"), restricted: sfDisplayCopy.text("/source_ca802049276986670e307c6c") }
+const statuses = { prepared: sfDisplayCopy.text("/source_4cd0cefbaa10fe53773790c5"), dispatched: sfDisplayCopy.text("/source_56f084320093cbde7c674361"), succeeded: sfDisplayCopy.text("/source_c7b5e2083e303aa494eb6ea0"), failed: sfDisplayCopy.text("/source_436f26735531720e74d87ff0"), unknown: sfDisplayCopy.text("/source_d821525024e07a531bbdeff3") }
+
   const sfProjectCopy2 = useSfProjectCopy2()
 
   const sfProjectCopy = useSfProjectCopy()

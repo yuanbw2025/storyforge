@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy } from "../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
@@ -33,6 +34,9 @@ function Sheet({ title, children, onClose, kind = '' }: { title: string; childre
 }
 
 export default function TidemarkEchoPage() {
+ const sfDisplayCopy=useSfDisplayCopy()
+
+
   const sfProjectCopy3 = useSfProjectCopy2()
 
   const sfProjectCopy2 = useSfProjectCopy()
@@ -205,7 +209,7 @@ export default function TidemarkEchoPage() {
         <button onClick={() => openPanel('saves')} aria-label={sfProjectCopy2.text("/source_4bcf87f2210688df0accd759")}><Save size={18}/><span><SfProjectMessage id="/source_c73a6774d91ca0f610a2d634" /></span></button>
         <button onClick={() => openPanel('settings')} aria-label={sfProjectCopy2.text("/source_1ae7db24d1dca78464fe95af")}><Settings2 size={18}/><span><SfProjectMessage3 id="/source_b2eff15c5c4bb3cfe731be39" /></span></button>
       </nav></header>
-      {!showEnd && <aside className="echo-mission" aria-label={sfProjectCopy2.text("/source_75db758deaee45a01eb8ad03")}><div className="echo-progress">{['让水退下去','接回眼前的人','把这一程交还'].map((title,index)=><span key={title} className={adventure?.quests[index]?.status === 'completed' ? 'done' : adventure?.quests[index]?.status === 'active' ? 'active' : ''}>{adventure?.quests[index]?.status === 'completed' ? <Check size={12}/> : <i>{index+1}</i>}<b>{title}</b></span>)}</div><button onClick={() => travel(nextPlace)} disabled={busy}><Flag size={15}/><span>{targetText}</span><ChevronRight size={16}/></button>
+      {!showEnd && <aside className="echo-mission" aria-label={sfProjectCopy2.text("/source_75db758deaee45a01eb8ad03")}><div className="echo-progress">{[['让水退下去',sfDisplayCopy.text("/source_48600b1630ad3c777ba19f40")] as const,['接回眼前的人',sfDisplayCopy.text("/source_45dd2f4094f6884897b1c002")] as const,['把这一程交还',sfDisplayCopy.text("/source_861162571fe7de5d19383eb6")] as const].map(([title,sfDisplayLabel],index)=><span key={title} className={adventure?.quests[index]?.status === 'completed' ? 'done' : adventure?.quests[index]?.status === 'active' ? 'active' : ''}>{adventure?.quests[index]?.status === 'completed' ? <Check size={12}/> : <i>{index+1}</i>}<b>{sfDisplayLabel}</b></span>)}</div><button onClick={() => travel(nextPlace)} disabled={busy}><Flag size={15}/><span>{targetText}</span><ChevronRight size={16}/></button>
         {has('state_gate') && <small><SfProjectMessage id="/source_e7990521bfecc56ce56994a0" params={{p0: (has('state_rescued') ? ' · 阿照已上岸' : '')}} /></small>}
       </aside>}
       {!panel && !showEnd && <>

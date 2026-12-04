@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -17,12 +18,15 @@ type Props = {
   onAction: (action: () => Promise<void>) => Promise<void>; onReload: () => Promise<void>; onNotice: (value: string) => void
 }
 type Target = Awaited<ReturnType<typeof readAvgAdoptedGeneratedSoundV1>>
-const NAMES = { bgm: '背景音乐', ambience: '环境声', sfx: '音效' }
+
 
 /** The caller enables new proposals only after the whole repair chain is
  * available. Existing proposals remain readable and explicitly removable. */
 export default function SoundLocalRepairPanel({ scope, workspace, view, enabled = false, disabled, canEdit,
   onPending, onAction, onReload, onNotice }: Props) {
+ const sfDisplayCopy=useSfDisplayCopy()
+const NAMES = { bgm: sfDisplayCopy.text("/source_3c3638bb300c2032fec39135"), ambience: sfDisplayCopy.text("/source_ddb3bf0b2a687927e8d86858"), sfx: sfDisplayCopy.text("/source_5e9d80d0e3c3953a8a5bc76a") }
+
   const sfProjectCopy = useSfProjectCopy()
 
   const [assetKey, setAssetKey] = useState(''), [gain, setGain] = useState('-3'), [declaration, setDeclaration] = useState('')

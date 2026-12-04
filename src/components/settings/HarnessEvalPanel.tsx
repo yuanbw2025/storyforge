@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy2 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
@@ -76,20 +77,9 @@ const EMPTY_ADJUDICATION_SPLIT_STATE: Record<EvalSplit, AdjudicationSplitViewSta
 
 
 
-const STATUS_LABELS: Record<H4LongConsistencyRunCheckpointV1['status'], string> = {
-  running: '可恢复',
-  completed: '已完成',
-  failed: '失败',
-  'budget-exhausted': '预算耗尽',
-}
 
-const H85_STATUS_LABELS: Record<H4SubtypeAdjudicationCheckpointV1['status'], string> = {
-  running: '可恢复',
-  completed: '已完成',
-  failed: '失败',
-  'budget-exhausted': '预算耗尽',
-  'provider-blocked': '服务暂阻，可继续',
-}
+
+
 
 function isAdjudicationResumable(
   checkpoint: H4SubtypeAdjudicationCheckpointV1 | null | undefined,
@@ -253,6 +243,21 @@ function downloadJson(raw: string, filename: string): void {
 }
 
 export default function HarnessEvalPanel() {
+ const sfDisplayCopy2=useSfDisplayCopy2()
+const STATUS_LABELS: Record<H4LongConsistencyRunCheckpointV1['status'], string> = {
+  running: sfDisplayCopy2.text("/source_fa30b78ca54961d4ada282cd"),
+  completed: '已完成',
+  failed: '失败',
+  'budget-exhausted': sfDisplayCopy2.text("/source_d9e9de843f64581d05b11bbf"),
+}
+const H85_STATUS_LABELS: Record<H4SubtypeAdjudicationCheckpointV1['status'], string> = {
+  running: sfDisplayCopy2.text("/source_fa30b78ca54961d4ada282cd"),
+  completed: '已完成',
+  failed: '失败',
+  'budget-exhausted': sfDisplayCopy2.text("/source_d9e9de843f64581d05b11bbf"),
+  'provider-blocked': sfDisplayCopy2.text("/source_18c9c18c22cc221d28534413"),
+}
+
  const sfDisplayCopy=useSfDisplayCopy()
 const CONTEXT_VARIANT_LABELS: Record<ContextCompressionEvalRecordV1['variant'], string> = {
   'full-source': sfDisplayCopy.text("/source_51bdd25b42435be09a4ba19c"),

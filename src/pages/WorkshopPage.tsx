@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy } from "../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
@@ -35,8 +36,11 @@ async function installedBytes(summary: InstalledPackageSummary): Promise<Extensi
   if (!pkg || pkg.digest !== summary.digest) throw new SfProjectCopyError("/source_efe4e55b2cc0b950e0817ef4", '安装状态已变化，请刷新后重试')
   return pkg
 }
-const labels = { feature: '功能插件', content: '内容包', bundle: '组合包' }
+
 export default function WorkshopPage() {
+ const sfDisplayCopy=useSfDisplayCopy()
+const labels = { feature: sfDisplayCopy.text("/source_9aa36a38bfd0ff69e49305be"), content: sfDisplayCopy.text("/source_0e7040b04b4904a966b144fe"), bundle: sfDisplayCopy.text("/source_b1adcc2303d6619545c0955d") }
+
   const sfProjectCopy2 = useSfProjectCopy2()
 
   const sfProjectCopy = useSfProjectCopy()

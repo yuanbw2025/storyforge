@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy2 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
@@ -11,8 +12,7 @@ import { cancelNarrativeCompilationTaskV1, continueNarrativeCompilationTaskV1, c
   listNarrativeCompilationTasksV1, readNarrativeCompilationTaskV1, sealNarrativeCompilationTaskV1 } from '../../lib/world-engine/narrative-compilation-task'
 
 type LoadedTask = Awaited<ReturnType<typeof readNarrativeCompilationTaskV1>>
-const labels: Record<string, string> = { completed: '编译完成', paused: '等待继续', running: '编译中或等待恢复',
-  recovering: '等待恢复', failed: '已失败', cancelled: '已取消' }
+
 
 /** This entire panel is behind the development-only narrative preview gate. */
 export default function NarrativeCompilationPanel({ scope, selectedTables, label, parentRevisionId, revisions, disabled, onSealed }: {
@@ -20,6 +20,10 @@ export default function NarrativeCompilationPanel({ scope, selectedTables, label
   revisions: WorldRevision[]
   onSealed: (revision: WorldRevision) => Promise<void>
 }) {
+ const sfDisplayCopy2=useSfDisplayCopy2()
+const labels: Record<string, string> = { completed: sfDisplayCopy2.text("/source_0a7e3171a8491b76fab93a9e"), paused: sfDisplayCopy2.text("/source_3cbe08de5fd74da13969ab1b"), running: sfDisplayCopy2.text("/source_ccc0ed94dcd20c69397f9371"),
+  recovering: sfDisplayCopy2.text("/source_20f8e5ca6d57f7d517b99cef"), failed: sfDisplayCopy2.text("/source_7e9ef4d39655399e914a443b"), cancelled: '已取消' }
+
  const sfDisplayCopy=useSfDisplayCopy()
 
 

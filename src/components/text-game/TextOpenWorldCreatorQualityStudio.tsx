@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
@@ -47,25 +48,9 @@ const COVERAGE_LABELS: Record<typeof TEXT_OPEN_WORLD_CREATOR_GRAYBOX_COVERAGE_KE
   'checkpoint-replay': '有效检查点与事件重放',
 }
 
-const CATEGORY_LABELS: Record<TextOpenWorldCreatorIssueCategoryV1, string> = {
-  narrative: '叙事', quest: '任务', gameplay: '玩法', balance: '平衡',
-  'ui-accessibility': 'UI/无障碍', media: '媒资', performance: '性能',
-  'cost-wait': '费用/等待', 'save-recovery': '存档/恢复',
-  'data-integrity': '数据完整性', other: '其他',
-}
 
-const PLAYTEST_CRITERION_LABELS: Record<TextOpenWorldCreatorFullPlaytestCriterionV1, string> = {
-  'action-clarity': '初次进入后是否清楚能做什么、下一步是什么',
-  'narrative-rhythm': '主线、重要支线、探索与小任务的节奏是否自然',
-  'growth-feedback': '升级、技能、装备、制作与奖励是否带来明确成长感',
-  'combat-experience': '战斗时长、反馈、技能与逃跑是否清晰且不过度重复',
-  'quest-variety': '任务包装、目标与过程是否有足够差异，是否出现明显重复',
-  'map-and-journal-usability': '地图、旅行、任务日志与追踪是否容易理解和操作',
-  'free-input-quality': '自由输入的理解、回应与回到确定性主线的引导是否自然诚实',
-  'world-evolution-visibility': '非主线世界演化是否可感知，同时不干扰核心推进',
-  'content-duration': '两条路线的实际内容量、节奏和总游玩时长是否合适',
-  'cost-and-wait': '模型调用等待、失败恢复与实际费用是否可以接受',
-}
+
+
 
 const EMPTY_GRAYBOX_CHECKS = {
   refreshedAndRecovered: false,
@@ -130,6 +115,26 @@ export default function TextOpenWorldCreatorQualityStudio(props: {
   onPreview: () => void
   onChanged: () => void | Promise<void>
 }) {
+ const sfDisplayCopy=useSfDisplayCopy()
+const CATEGORY_LABELS: Record<TextOpenWorldCreatorIssueCategoryV1, string> = {
+  narrative: sfDisplayCopy.text("/source_b6f6de54af8c87e25574f405"), quest: '任务', gameplay: sfDisplayCopy.text("/source_082b252db9b1f4680bac0133"), balance: sfDisplayCopy.text("/source_df544e46aa4d5c1744534304"),
+  'ui-accessibility': sfDisplayCopy.text("/source_61b22dee5170d50de16dbff5"), media: sfDisplayCopy.text("/source_9d777fa46b1f24f9d930bd04"), performance: sfDisplayCopy.text("/source_3b1ef565e60927b80c2c997d"),
+  'cost-wait': sfDisplayCopy.text("/source_9513857af7953e0da4b34973"), 'save-recovery': sfDisplayCopy.text("/source_ed1d47df2ff9b58279ffede5"),
+  'data-integrity': sfDisplayCopy.text("/source_ea8820f18a7f64c7ed7185b6"), other: '其他',
+}
+const PLAYTEST_CRITERION_LABELS: Record<TextOpenWorldCreatorFullPlaytestCriterionV1, string> = {
+  'action-clarity': sfDisplayCopy.text("/source_66aef430234cc02cecbbfed9"),
+  'narrative-rhythm': sfDisplayCopy.text("/source_3aa6bf6e0127f8df9982eae7"),
+  'growth-feedback': sfDisplayCopy.text("/source_cbc02f4a552cd72e89ac218a"),
+  'combat-experience': sfDisplayCopy.text("/source_3e7f1691bef1229b51ecf680"),
+  'quest-variety': sfDisplayCopy.text("/source_6dd99e2ffc0b8d427fa02393"),
+  'map-and-journal-usability': sfDisplayCopy.text("/source_5692df594f84eb20a61da9a0"),
+  'free-input-quality': sfDisplayCopy.text("/source_6f1e64d5f119170fbad79d7d"),
+  'world-evolution-visibility': sfDisplayCopy.text("/source_8b81bfdeacad4814851838d3"),
+  'content-duration': sfDisplayCopy.text("/source_1d34c04c76710646cbeb61a0"),
+  'cost-and-wait': sfDisplayCopy.text("/source_5a4381778d2589b4b5e23935"),
+}
+
   const sfProjectCopy2 = useSfProjectCopy2()
 
   const sfProjectCopy = useSfProjectCopy()

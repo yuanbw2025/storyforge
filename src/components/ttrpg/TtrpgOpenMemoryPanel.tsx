@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy2 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -11,12 +12,15 @@ import type { TtrpgOpenMemoryDraftV1 } from '../../lib/ttrpg/open-memory-contrac
 type MemoryPage = Awaited<ReturnType<typeof readTtrpgOpenNarrativeMemoriesV1>>
 type Submission = Parameters<typeof recordTtrpgOpenDeskMemoryV1>[0]
 
-const audienceLabels = { public: '公开', party: '本次全队', private: '指定角色', 'gm-only': '仅主持' }
+
 
 /** Parent keys this panel by the confirmed human identity; no model context is assembled here. */
 export default function TtrpgOpenMemoryPanel(props: {
   input: TtrpgOpenTableInputV1; sequence: number; busy: boolean; perform: (job: () => Promise<void>) => Promise<void>
 }) {
+ const sfDisplayCopy2=useSfDisplayCopy2()
+const audienceLabels = { public: sfDisplayCopy2.text("/source_7a73baf0ce9abe54e3b5011d"), party: sfDisplayCopy2.text("/source_bf2a3a827a295fce11c9c870"), private: sfDisplayCopy2.text("/source_237ee2bfd4076bf61d7a0c4d"), 'gm-only': sfDisplayCopy2.text("/source_9ab8b5dd3c9df866756d2b86") }
+
  const sfDisplayCopy=useSfDisplayCopy()
 const reliabilityLabels = { observed: sfDisplayCopy.text("/source_33ea79dfda2aca1a30115e33"), hearsay: sfDisplayCopy.text("/source_d624d0ea3bd708134ffd1d28"), belief: sfDisplayCopy.text("/source_a107c354fdcc4c222255efaa") }
 

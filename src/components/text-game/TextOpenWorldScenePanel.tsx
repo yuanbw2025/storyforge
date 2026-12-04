@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -118,7 +119,7 @@ interface PresentedDialogueTurn extends TextOpenWorldRuntimeDialogueHistoryTurnV
   runId: number | null
 }
 
-const ATTITUDE_LABELS = { bad: '态度较差', neutral: '态度一般', good: '态度友好' } as const
+
 function normalizeUtterance(value: string): string {
   return value.normalize('NFC').trim().toLocaleLowerCase('zh-CN')
 }
@@ -168,6 +169,9 @@ function PublishedScene({
   scene: TextOpenWorldProjectedSceneV1
   background?: TextOpenWorldPlayerMediaVisualV1 | null
 }) {
+ const sfDisplayCopy=useSfDisplayCopy()
+const ATTITUDE_LABELS = { bad: sfDisplayCopy.text("/source_84c78f283a94ffd3b6eac872"), neutral: sfDisplayCopy.text("/source_a038d70ce8bcb743854dc08a"), good: sfDisplayCopy.text("/source_57af2a886965f7c4ec2aaeca") } as const
+
   return <article
     className="open-world-scene-narrative"
     data-testid="text-open-world-published-scene"
@@ -217,6 +221,9 @@ export default function TextOpenWorldScenePanel({
   onCommitMemory,
   onTutorialAvailabilityChange,
 }: TextOpenWorldScenePanelProps) {
+ const sfDisplayCopy2=useSfDisplayCopy()
+const ATTITUDE_LABELS = { bad: sfDisplayCopy2.text("/source_84c78f283a94ffd3b6eac872"), neutral: sfDisplayCopy2.text("/source_a038d70ce8bcb743854dc08a"), good: sfDisplayCopy2.text("/source_57af2a886965f7c4ec2aaeca") } as const
+
   const sfProjectCopy3 = useSfProjectCopy2()
 
   const sfProjectCopy2 = useSfProjectCopy()

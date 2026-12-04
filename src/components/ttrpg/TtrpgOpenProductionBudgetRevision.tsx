@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -11,8 +12,7 @@ type Proposal = Awaited<ReturnType<typeof prepareTtrpgOpenProductionBudgetRevisi
 type Fields = Record<keyof TtrpgOpenProductionBudgetValuesV1, string>
 const FIELDS = [['maximumModelCalls', '文本调用次数上限'], ['maximumInputTokens', '输入用量上限（tokens）'],
   ['maximumOutputTokens', '输出用量上限（tokens）']] as const
-const TASKS: Record<string, string> = { 'ttrpg.open.source-facts': '世界事实',
-  'ttrpg.open.rule-system': '规则与角色', 'ttrpg.open.situation-layer': '局势与压力', 'ttrpg.open.media-plan': '素材规划' }
+
 const viewKey = (view: View) => JSON.stringify([view.scope.projectId, view.scope.worldId, view.scope.workId,
   view.productionId, view.buildId, view.buildNumber, view.controlEpoch, view.expectedStateRevision, view.briefRevision, view.briefHash])
 const fieldKey = (value: Fields) => JSON.stringify(FIELDS.map(([key]) => value[key]))
@@ -21,6 +21,10 @@ export default function TtrpgOpenProductionBudgetRevision(props: {
   view: View; disabled: boolean; onBusy: (busy: boolean) => void
   onSaved: (result: Awaited<ReturnType<typeof saveTtrpgOpenProductionBudgetRevisionV1>>) => void
 }) {
+ const sfDisplayCopy=useSfDisplayCopy()
+const TASKS: Record<string, string> = { 'ttrpg.open.source-facts': sfDisplayCopy.text("/source_7253a709a4204cf91b05e60e"),
+  'ttrpg.open.rule-system': sfDisplayCopy.text("/source_e6e2f9c5bbd11a00005edaa3"), 'ttrpg.open.situation-layer': sfDisplayCopy.text("/source_f52c655be9dd605b037d90c2"), 'ttrpg.open.media-plan': sfDisplayCopy.text("/source_5dd41fe49a472bd2f9729a0d") }
+
   const [inspection, setInspection] = useState<Inspection | null>(null)
   const [fields, setFields] = useState<Fields>({ maximumModelCalls: '', maximumInputTokens: '', maximumOutputTokens: '' })
   const [proposal, setProposal] = useState<{ value: Proposal; fieldsKey: string } | null>(null)

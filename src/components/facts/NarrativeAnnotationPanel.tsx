@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -87,6 +88,9 @@ function ProposalValue({ value, name, path, names, disabled, readOnly = false, c
 }
 
 export default function NarrativeAnnotationPanel({ project, onBack }: { project: Project; onBack: () => void }) {
+ const sfDisplayCopy=useSfDisplayCopy()
+
+
   const sfProjectCopy = useSfProjectCopy()
 
   const config = useAIConfigStore(state => state.config)
@@ -162,7 +166,7 @@ export default function NarrativeAnnotationPanel({ project, onBack }: { project:
     {message && <p role="status" className="rounded border border-border p-3 text-sm whitespace-pre-wrap">{message}</p>}
     {runs.length > 0 && <label className="block text-sm"><SfProjectMessage id="/source_2362f5005d4698eed0c66130" params={{p0: (<select className={control} value={run?.snapshot.run.id ?? ''} disabled={busy}
       onChange={event => void act(async () => { if (scope) await refresh(scope, Number(event.target.value)) })}>
-      <option value="" disabled><SfProjectMessage id="/source_70c00c891230dae5e0797458" /></option>{runs.map(item => <option value={item.id} key={item.id}><SfProjectMessage id="/source_d215805fa582424fd478e913" params={{p0: (item.id), p1: (({ completed: '已采纳', cancelled: '已放弃', awaiting_confirmation: '待审核', paused: '需要处理', running: '未完成' } as Record<string, string>)[item.status] ?? '未完成')}} /></option>)}
+      <option value="" disabled><SfProjectMessage id="/source_70c00c891230dae5e0797458" /></option>{runs.map(item => <option value={item.id} key={item.id}><SfProjectMessage id="/source_d215805fa582424fd478e913" params={{p0: (item.id), p1: (({ completed: sfDisplayCopy.text("/source_682f63b31ebf5287eab6f67f"), cancelled: sfDisplayCopy.text("/source_b6719689189554a458cc745a"), awaiting_confirmation: sfDisplayCopy.text("/source_7bf25421c6df4ad7e2aaf246"), paused: '需要处理', running: '未完成' } as Record<string, string>)[item.status] ?? '未完成')}} /></option>)}
     </select>)}} /></label>}
     {run && <article className="space-y-4 rounded border border-border p-4">
       <h2 className="font-medium">{run.candidate ? '候选版本 ' + run.candidate.revision : <SfProjectMessage2 id="/source_4428978835d70ec5fb126bbf" />}</h2>

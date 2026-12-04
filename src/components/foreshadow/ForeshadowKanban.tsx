@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -6,12 +7,7 @@ import type { Foreshadow, ForeshadowStatus, ForeshadowType, WorkspaceScope } fro
 
 import { flushPendingEditsV1 } from '../../lib/authoring/pending-edit-coordinator'
 
-const STATUS_COLUMNS: { key: ForeshadowStatus; label: string; dot: string; accent: string; border: string }[] = [
-  { key: 'planned', label: '已计划', dot: 'bg-text-muted', accent: 'text-text-primary', border: 'border-l-border' },
-  { key: 'planted', label: '已埋设', dot: 'bg-error', accent: 'text-text-primary', border: 'border-l-error' },
-  { key: 'echoed', label: '已呼应', dot: 'bg-warning', accent: 'text-text-primary', border: 'border-l-warning' },
-  { key: 'resolved', label: '已回收', dot: 'bg-success', accent: 'text-text-primary', border: 'border-l-success' },
-]
+
 
 const TYPE_EMOJI: Record<ForeshadowType, string> = {
   chekhov: '🔫', prophecy: '🔮', symbol: '🎭', character: '👤',
@@ -25,6 +21,14 @@ interface Props {
 }
 
 export default function ForeshadowKanban({ onSelectForeshadow, scope }: Props) {
+ const sfDisplayCopy=useSfDisplayCopy()
+const STATUS_COLUMNS: { key: ForeshadowStatus; label: string; dot: string; accent: string; border: string }[] = [
+  { key: 'planned', label: sfDisplayCopy.text("/source_5fd91b415919c3c18e8608a0"), dot: 'bg-text-muted', accent: 'text-text-primary', border: 'border-l-border' },
+  { key: 'planted', label: sfDisplayCopy.text("/source_5aaeac5dda45e5f6ba45624a"), dot: 'bg-error', accent: 'text-text-primary', border: 'border-l-error' },
+  { key: 'echoed', label: sfDisplayCopy.text("/source_0d597dd64fe1b7f9a7bbac29"), dot: 'bg-warning', accent: 'text-text-primary', border: 'border-l-warning' },
+  { key: 'resolved', label: sfDisplayCopy.text("/source_414d25c63df11a35b092208b"), dot: 'bg-success', accent: 'text-text-primary', border: 'border-l-success' },
+]
+
   const sfProjectCopy = useSfProjectCopy()
 
   const { foreshadows, updateStatus, loadedScope } = useForeshadowStore()

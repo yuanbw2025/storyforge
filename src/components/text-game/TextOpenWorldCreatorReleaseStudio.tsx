@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -19,16 +20,7 @@ const EMPTY_ACKNOWLEDGEMENT: TextOpenWorldCreatorPublicationAcknowledgementV1 = 
   publishNow: false,
 }
 
-const ACKNOWLEDGEMENT_ROWS: Array<{
-  key: keyof TextOpenWorldCreatorPublicationAcknowledgementV1
-  label: string
-  description: string
-}> = [
-  { key: 'sourceAndRightsReviewed', label: '来源与权利已复核', description: '确认冻结的世界版本或小说 SourcePin、作者权利依据与实际读取清单正确。' },
-  { key: 'buildAndQualityReviewed', label: 'Build 与质量证据已复核', description: '确认装配报告、灰盒试玩、问题处置和 G5-09 最终质量回执属于当前 Build。' },
-  { key: 'immutableReleaseReviewed', label: '不可变版本规则已理解', description: '发布会创建不可变 ProductRelease；后续修复必须生成新 Build 和新版本。' },
-  { key: 'publishNow', label: '立即正式发布', description: '确认现在执行最终 CAS 复验、媒资固化和原子发布。' },
-]
+
 
 function compactHash(value: string): string {
   return `${value.slice(0, 10)}…${value.slice(-6)}`
@@ -42,6 +34,18 @@ export default function TextOpenWorldCreatorReleaseStudio(props: {
   disabled?: boolean
   onPublished: (receipt: ProductProductionPublishReceiptV1) => void | Promise<void>
 }) {
+ const sfDisplayCopy=useSfDisplayCopy()
+const ACKNOWLEDGEMENT_ROWS: Array<{
+  key: keyof TextOpenWorldCreatorPublicationAcknowledgementV1
+  label: string
+  description: string
+}> = [
+  { key: 'sourceAndRightsReviewed', label: sfDisplayCopy.text("/source_3272b4d9491470350b0c5cf2"), description: sfDisplayCopy.text("/source_3b2ca99dc85d35eaa752db5d") },
+  { key: 'buildAndQualityReviewed', label: sfDisplayCopy.text("/source_87a15b0b86bb97ed453b29fc"), description: sfDisplayCopy.text("/source_34dae1877228c191fa33f925") },
+  { key: 'immutableReleaseReviewed', label: sfDisplayCopy.text("/source_9a1c269fdd0f2ba517f4a072"), description: sfDisplayCopy.text("/source_96efa9c8216d13e6fe158a02") },
+  { key: 'publishNow', label: sfDisplayCopy.text("/source_d6b1e0b2b750b16a6f99638e"), description: sfDisplayCopy.text("/source_140316e5976675ba2a23f2e3") },
+]
+
   const sfProjectCopy = useSfProjectCopy()
 
   const [prepared, setPrepared] = useState<PreparedTextOpenWorldCreatorPublicationV1 | null>(null)

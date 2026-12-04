@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy2 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
@@ -64,11 +65,14 @@ interface Props {
 }
 
 export default function DataManagementPanel({ project, onImported, onOpenStorageSettings }: Props) {
+ const sfDisplayCopy2=useSfDisplayCopy2()
+
+
   const [activeTab, setActiveTab] = useState<Tab>('export')
 
   const TABS: { id: Tab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
-    { id: 'export',    label: '导出 / 导入', icon: FileJson },
-    { id: 'backup',    label: '版本历史',    icon: History },
+    { id: 'export',    label: sfDisplayCopy2.text("/source_2cd4772fb47c7673d301a190"), icon: FileJson },
+    { id: 'backup',    label: sfDisplayCopy2.text("/source_bb58d709f19dedbfee7df2da"),    icon: History },
   ]
 
   return (

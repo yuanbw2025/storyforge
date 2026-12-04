@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -38,14 +39,17 @@ interface DocumentGroup {
   fields: RagLibraryEntry[]
 }
 
-const VECTOR_LABELS: Record<RagLibraryEntry['vectorState'], string> = {
-  none: '未建章节索引',
-  keyword: '本地关键词',
-  partial: '部分向量',
-  ready: '向量就绪',
-}
+
 
 export default function RagLibraryPanel({ project }: { project: Project }) {
+ const sfDisplayCopy=useSfDisplayCopy()
+const VECTOR_LABELS: Record<RagLibraryEntry['vectorState'], string> = {
+  none: sfDisplayCopy.text("/source_5c23afe7edcd429af7d155f8"),
+  keyword: sfDisplayCopy.text("/source_6ba4c4c2a50cfc100ca684ff"),
+  partial: sfDisplayCopy.text("/source_e0c3c87443adbcfa331de45c"),
+  ready: sfDisplayCopy.text("/source_1a16d1577d33d6db4879af31"),
+}
+
   const sfProjectCopy2 = useSfProjectCopy2()
 
   const sfProjectCopy = useSfProjectCopy()

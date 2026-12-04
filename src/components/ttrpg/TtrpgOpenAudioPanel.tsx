@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
@@ -13,7 +14,7 @@ import { rememberTtrpgAudioPositionV1 } from '../../lib/ttrpg/open-audio-playbac
 import { createTtrpgAudioTransitionPlaybackV1 } from '../../lib/ttrpg/open-audio-transition-playback'
 import TtrpgOpenVoiceStudio from './TtrpgOpenVoiceStudio'
 
-const channels: Record<TtrpgAudioChannelV1, string> = { music: '背景音乐', ambience: '环境声', sfx: '音效', voice: '配音' }
+
 const audiences: Record<TtrpgAudioAudienceV1, string> = { public: '公开', party: '本次全队', private: '指定角色', 'gm-only': '仅主持' }
 function duration(file: File, signal: AbortSignal): Promise<number | null> {
   return new Promise(resolve => {
@@ -28,6 +29,9 @@ function duration(file: File, signal: AbortSignal): Promise<number | null> {
 export default function TtrpgOpenAudioPanel(props: {
   input: TtrpgOpenAudioDeskInputV1; sequence: number; paused: boolean; busy: boolean; onChanged: () => Promise<void>
 }) {
+ const sfDisplayCopy=useSfDisplayCopy()
+const channels: Record<TtrpgAudioChannelV1, string> = { music: sfDisplayCopy.text("/source_3c3638bb300c2032fec39135"), ambience: sfDisplayCopy.text("/source_ddb3bf0b2a687927e8d86858"), sfx: sfDisplayCopy.text("/source_5e9d80d0e3c3953a8a5bc76a"), voice: sfDisplayCopy.text("/source_41318cd30bbc3cc22ed43940") }
+
   const sfProjectCopy = useSfProjectCopy()
 
   const { projectId, worldId, workId } = props.input.scope, { sessionId, viewerKey } = props.input

@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -19,8 +20,7 @@ type Section = design.TtrpgOpenAuthoringDesignSectionV1
 type Review = Awaited<ReturnType<typeof design.readTtrpgOpenAuthoringDesignReviewV1>>
 type Adoption = NonNullable<Awaited<ReturnType<typeof design.readTtrpgOpenAuthoringDesignAdoptionV1>>>
 const terminal = new Set(['completed', 'cancelled', 'failed'])
-const statusLabels: Record<string, string> = { planned: '已准备', running: '执行中', paused: '等待核对原结果', recovering: '恢复中',
-  awaiting_confirmation: '等待本人确认', verifying: '等待补回执', completed: '已完成', cancelled: '已结束', failed: '失败' }
+
 const message = (error: unknown) => error instanceof Error ? error.message : String(error)
 const defaultSections = (facts: boolean): Section[] => ['situationTemplates', 'openingSituationKeys', 'effectPlanTemplates', 'pressure', ...(facts ? ['factProposals' as const] : [])]
 
@@ -31,6 +31,10 @@ export default function TtrpgOpenDesignAssistant({ scope, revision, hasUnsavedEd
   needsInitialFacts: boolean
   beforeGenerate: () => Promise<number>; beforeAdopt: () => Promise<void>; onAdopted: () => Promise<void>
 }) {
+ const sfDisplayCopy=useSfDisplayCopy()
+const statusLabels: Record<string, string> = { planned: sfDisplayCopy.text("/source_8bef70b009895a8e418bf42e"), running: sfDisplayCopy.text("/source_771c4713318f109139250625"), paused: sfDisplayCopy.text("/source_968d01b3411a45c74285f5d4"), recovering: sfDisplayCopy.text("/source_7567989a7f2c92e9cc5645a2"),
+  awaiting_confirmation: sfDisplayCopy.text("/source_4e62518147154180d81ae43d"), verifying: sfDisplayCopy.text("/source_3f6f2aaabca8987c8699fe5b"), completed: '已完成', cancelled: sfDisplayCopy.text("/source_d79b1d0e5c61745ba89a882e"), failed: '失败' }
+
   const sfProjectCopy2 = useSfProjectCopy2()
 
   const sfProjectCopy = useSfProjectCopy()

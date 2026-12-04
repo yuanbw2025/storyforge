@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy2 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
@@ -41,9 +42,12 @@ export interface TtrpgPlayTablePropsV1 {
   session: ProductRuntimeSession; state: ProductRuntimeState; scope: WorkspaceScope
   onChanged: () => Promise<void>; onCheckpoint: (name: string) => Promise<void>; onBusyChange?: (busy: boolean) => void
 }
-const labels: Record<string, string> = { rule: '规则裁定', time: '世界时间', mechanics: '规则后果', effect: '行动后果', knowledge: '线索发现', pressure: '威胁推进', situations: '局势变化', terminal: '阶段检查', gates: '继续冒险的条件', narration: 'KP 叙述', handoff: '下一位行动者' }
+
 const waits: Record<string, string> = { 'awaiting-choice': '请先确认本次行动的后果选项。', 'awaiting-consequence': '本次后果需要主持或受影响玩家确认。', 'awaiting-stage-consequence': '阶段后果需要相关玩家确认。', 'awaiting-stage-closure': '当前阶段可以收束，请先确认阶段总结。', 'awaiting-gate-recovery': '当前仍有继续冒险的条件需要修复，已完成的行动已保存。', 'awaiting-human-response': '正在等待真人回应。', completed: '本次行动与主持结果已保存。' }
 export default function TtrpgOpenPlayTable(props: TtrpgPlayTablePropsV1) {
+ const sfDisplayCopy2=useSfDisplayCopy2()
+const labels: Record<string, string> = { rule: sfDisplayCopy2.text("/source_3fa090cfa7a3d014a6f81e23"), time: sfDisplayCopy2.text("/source_0b4a4274c354d8b61cb1fea4"), mechanics: sfDisplayCopy2.text("/source_551b38b016712aa4ec0d195f"), effect: '行动后果', knowledge: sfDisplayCopy2.text("/source_93c99bf321a7594351eb9816"), pressure: sfDisplayCopy2.text("/source_4b2f82ec19fa8db0d05e0da6"), situations: sfDisplayCopy2.text("/source_698a7dcb2ccb075749eaffe0"), terminal: sfDisplayCopy2.text("/source_8dad88612d1e7d9748438e41"), gates: sfDisplayCopy2.text("/source_bff9778eb05318bdd2f63e85"), narration: sfDisplayCopy2.text("/source_089f3552014f5a8d8becb39b"), handoff: sfDisplayCopy2.text("/source_ffff432dd0cad504e609714f") }
+
  const sfDisplayCopy=useSfDisplayCopy()
 
 

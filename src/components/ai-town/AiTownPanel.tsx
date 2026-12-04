@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage3, useProjectCopy as useSfProjectCopy3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -35,26 +36,11 @@ import { productRuntimeSourceForSessionV1, resolveProductRuntimeSource } from '.
 import { useAIConfigStore } from '../../stores/ai-config'
 import { useAiTownPlayerStore } from '../../stores/ai-town-player'
 
-const SLOT_LABELS = {
-  morning: '早上',
-  'late-morning': '上午',
-  noon: '中午',
-  afternoon: '下午',
-  evening: '晚上',
-  midnight: '午夜',
-} as const
 
-const WEATHER_LABELS = { clear: '晴朗', cloudy: '多云', rain: '有雨' } as const
 
-const ACTIONS: Array<{ kind: AiTownPlayerActionKindV1; label: string; icon: typeof Coffee }> = [
-  { kind: 'talk', label: '陪伴交谈', icon: MessageCircle },
-  { kind: 'help', label: '帮忙', icon: HeartHandshake },
-  { kind: 'work', label: '共同建设', icon: Hammer },
-  { kind: 'gift', label: '送礼', icon: PackageOpen },
-  { kind: 'cook', label: '做饭', icon: Coffee },
-  { kind: 'care', label: '照料', icon: HeartHandshake },
-  { kind: 'observe', label: '观察生活', icon: Users },
-]
+
+
+
 
 export default function AiTownPanel(props: {
   project: Project
@@ -64,6 +50,26 @@ export default function AiTownPanel(props: {
   onSessionSelected?: (id:number)=>void
   initialSessionId?: number | null
 }) {
+ const sfDisplayCopy=useSfDisplayCopy()
+const SLOT_LABELS = {
+  morning: sfDisplayCopy.text("/source_c6fe2eb2c986c38352fe8ca3"),
+  'late-morning': sfDisplayCopy.text("/source_298336ec2c0e2e37cd12f98c"),
+  noon: sfDisplayCopy.text("/source_5422a304a0bf193e48bdd6ab"),
+  afternoon: sfDisplayCopy.text("/source_af81dcf37aa86091075e4394"),
+  evening: sfDisplayCopy.text("/source_a9b1124b34615118f85ed09b"),
+  midnight: sfDisplayCopy.text("/source_cabd0c664982e4983d84b298"),
+} as const
+const WEATHER_LABELS = { clear: sfDisplayCopy.text("/source_749c359ed036678928cbb772"), cloudy: sfDisplayCopy.text("/source_30c379777e5de311764e45ce"), rain: sfDisplayCopy.text("/source_3596bc4e6009fb17d227ff0f") } as const
+const ACTIONS: Array<{ kind: AiTownPlayerActionKindV1; label: string; icon: typeof Coffee }> = [
+  { kind: 'talk', label: sfDisplayCopy.text("/source_352d5e2beb30de08cf004752"), icon: MessageCircle },
+  { kind: 'help', label: sfDisplayCopy.text("/source_de8f371434589d641a3b0f35"), icon: HeartHandshake },
+  { kind: 'work', label: sfDisplayCopy.text("/source_46fd3e0f72f0edf1303d4777"), icon: Hammer },
+  { kind: 'gift', label: sfDisplayCopy.text("/source_6bc7bd4f61ad6ba15dc2ccce"), icon: PackageOpen },
+  { kind: 'cook', label: sfDisplayCopy.text("/source_39712e9368a8e037292019ad"), icon: Coffee },
+  { kind: 'care', label: sfDisplayCopy.text("/source_6a386f9ca3e2a3becc703e88"), icon: HeartHandshake },
+  { kind: 'observe', label: sfDisplayCopy.text("/source_4d7bf69c4db2ade3da9983b3"), icon: Users },
+]
+
   const sfProjectCopy3 = useSfProjectCopy3()
 
   const sfProjectCopy2 = useSfProjectCopy2()

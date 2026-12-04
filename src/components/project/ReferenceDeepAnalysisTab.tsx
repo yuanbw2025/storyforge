@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -49,16 +50,19 @@ interface Props {
   reference: Reference
 }
 
+
+
+export default function ReferenceDeepAnalysisTab({ reference }: Props) {
+ const sfDisplayCopy=useSfDisplayCopy()
 const STATUS_LABEL: Record<ReferenceAnalysisRun['status'], string> = {
-  analyzing: '分析中',
+  analyzing: sfDisplayCopy.text("/source_2a42a666ee64d9729ab26367"),
   ready: '待确认',
-  active: '当前使用',
-  superseded: '历史版本',
+  active: sfDisplayCopy.text("/source_5ddff4afab2765c3f9e69e60"),
+  superseded: sfDisplayCopy.text("/source_c3a44f922d805e435a538b11"),
   failed: '失败',
   cancelled: '已取消',
 }
 
-export default function ReferenceDeepAnalysisTab({ reference }: Props) {
   const sfProjectCopy = useSfProjectCopy()
 
   const { getChunkAnalyses, loadAll } = useReferenceStore()

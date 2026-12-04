@@ -22819,7 +22819,7 @@
     },
     {
       "file": "src/pages/WorkshopPage.tsx",
-      "contentHash": "959c0272c67dd220e213b307f3209de283924d37d71fac842c27c8d16d0b87e2",
+      "contentHash": "384f1efad74808f65f1e2ed5e3ccb4552af2e1934cd689de58c74c75c25bbe54",
       "literalHash": "0ca3eacec5fdfb783bb0b6b9830658e191e0d98ca1bc774de86d0af812324a8d",
       "count": 2,
       "category": "machine-contract",
@@ -22852,12 +22852,16 @@
         {
           "path": "tests/fixtures/i18n/project-display-map-retained-review-v1.json",
           "sha256": "5543858b59959a023a1a48cb3ea45385703663c385b3c3e52199d01ad1408b5b"
+        },
+        {
+          "path": "tests/fixtures/i18n/project-display-map-retained-review-v2.json",
+          "sha256": "5d6af29b4c14ed002b1953a4241d796d8fd1f3c74b8b5a6685aa8d8d848d9e2c"
         }
       ]
     },
     {
       "file": "src/pages/WorkshopPage.tsx",
-      "contentHash": "959c0272c67dd220e213b307f3209de283924d37d71fac842c27c8d16d0b87e2",
+      "contentHash": "384f1efad74808f65f1e2ed5e3ccb4552af2e1934cd689de58c74c75c25bbe54",
       "literalHash": "33a77419dd8c3bc13f42b2d67ebe5ea17ae264005529190ccf94ec80a45d4f72",
       "count": 1,
       "category": "machine-contract",
@@ -22890,6 +22894,10 @@
         {
           "path": "tests/fixtures/i18n/project-display-map-retained-review-v1.json",
           "sha256": "5543858b59959a023a1a48cb3ea45385703663c385b3c3e52199d01ad1408b5b"
+        },
+        {
+          "path": "tests/fixtures/i18n/project-display-map-retained-review-v2.json",
+          "sha256": "5d6af29b4c14ed002b1953a4241d796d8fd1f3c74b8b5a6685aa8d8d848d9e2c"
         }
       ]
     },

@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { Sparkles } from 'lucide-react'
@@ -7,12 +8,7 @@ import type { TextOpenWorldRuntimeAIFailureV1 } from '../../lib/open-world/runti
 import TextOpenWorldRuntimeAIFailureNotice from './TextOpenWorldRuntimeAIFailureNotice'
 import { projectTextOpenWorldPlayerFeedbackV1, type TextOpenWorldPlayerNotificationV1 } from '../../lib/open-world/player-notifications'
 
-const KIND_LABELS: Record<TextOpenWorldRuntimeExpressionPresentationV1['kind'], string> = {
-  scene: '场景结果',
-  combat: '战斗结果',
-  quest: '任务结果',
-  system: '系统结果',
-}
+
 
 export interface TextOpenWorldResultExpressionPanelProps {
   feedback: TextOpenWorldFeedbackReceiptV1 | null
@@ -27,6 +23,14 @@ export interface TextOpenWorldResultExpressionPanelProps {
 export default function TextOpenWorldResultExpressionPanel(
   props: TextOpenWorldResultExpressionPanelProps,
 ) {
+ const sfDisplayCopy=useSfDisplayCopy()
+const KIND_LABELS: Record<TextOpenWorldRuntimeExpressionPresentationV1['kind'], string> = {
+  scene: sfDisplayCopy.text("/source_0f03d205b94f59ddeca0a4e4"),
+  combat: sfDisplayCopy.text("/source_88d640b9b12e87c5c69556c7"),
+  quest: sfDisplayCopy.text("/source_40759665c9a16db6c24c913a"),
+  system: sfDisplayCopy.text("/source_62e73f5396f4511b4577bf4f"),
+}
+
   const terminal = props.feedback?.phase === 'terminal'
     && props.feedback.outcomeCommitted
     && props.feedback.commandId

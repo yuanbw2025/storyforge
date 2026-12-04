@@ -1,15 +1,19 @@
+import { useProjectCopy as useSfDisplayCopy2 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import type { ProductProductionBriefV3 } from '../../lib/types'
 
 
-const GM_MODES = { human: '真人主持', ai: 'AI 主持', hybrid: '共同主持' } as const
+
 
 /** Review the actual frozen open production brief; this view never grants start authorization. */
 export default function TtrpgOpenBriefReview({ brief, started, onProduction }: {
   brief: ProductProductionBriefV3; started: boolean; onProduction?: () => void
 }) {
+ const sfDisplayCopy2=useSfDisplayCopy2()
+const GM_MODES = { human: sfDisplayCopy2.text("/source_33595e65fc5b14eb120cf5b8"), ai: sfDisplayCopy2.text("/source_95d5506826f73cf97ef4f7b4"), hybrid: sfDisplayCopy2.text("/source_6926b3b4c3314c5cd1ad6655") } as const
+
  const sfDisplayCopy=useSfDisplayCopy()
 const CONTROLLERS = { human: sfDisplayCopy.text("/source_271684499104db94fee1e9d4"), ai: sfDisplayCopy.text("/source_1d97be579519846234e77d42"), open: sfDisplayCopy.text("/source_563ca7da8f7e45eeb23ebfdb") } as const
 

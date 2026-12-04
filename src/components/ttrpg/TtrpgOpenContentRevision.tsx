@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
@@ -14,8 +15,7 @@ type Key = Source['artifactKey']
 type Proposal = Awaited<ReturnType<typeof prepareTtrpgOpenContentRevisionProposalV1>> & {
   inputSnapshot: { selected: Key; draft: string; note: string }
 }
-const LABELS: Record<string, string> = { 'ttrpg.open.source-facts': '来源事实', 'ttrpg.open.rule-system': '规则与角色',
-  'ttrpg.open.situation-layer': '局势与压力', 'ttrpg.open.media-plan': '素材规划', 'ttrpg.open.integration': '作品集成', 'ttrpg.open.quality': '质量核对' }
+
 const viewKey = (v: TtrpgOpenContentRevisionViewV1) => JSON.stringify([v.scope.projectId, v.scope.worldId, v.scope.workId,
   v.productionId, v.buildId, v.controlEpoch, v.expectedStateRevision, v.planHash])
 
@@ -24,6 +24,10 @@ export default function TtrpgOpenContentRevision(props: {
   onAccounted: (result: Awaited<ReturnType<typeof submitTtrpgOpenLocalNoDispatchV1>>) => void
   onSubmitted: (result: Awaited<ReturnType<typeof submitTtrpgOpenContentRevisionV1>>) => void
 }) {
+ const sfDisplayCopy=useSfDisplayCopy()
+const LABELS: Record<string, string> = { 'ttrpg.open.source-facts': sfDisplayCopy.text("/source_ed77de191bd50c1f09b3a2b0"), 'ttrpg.open.rule-system': sfDisplayCopy.text("/source_e6e2f9c5bbd11a00005edaa3"),
+  'ttrpg.open.situation-layer': sfDisplayCopy.text("/source_f52c655be9dd605b037d90c2"), 'ttrpg.open.media-plan': sfDisplayCopy.text("/source_5dd41fe49a472bd2f9729a0d"), 'ttrpg.open.integration': sfDisplayCopy.text("/source_ce6f7ffaaf46f81ae2497283"), 'ttrpg.open.quality': sfDisplayCopy.text("/source_07cfd01b80e74ae7a3689cde") }
+
   const sfProjectCopy = useSfProjectCopy()
 
   const [inspection, setInspection] = useState<Inspection | null>(null), [source, setSource] = useState<Source | null>(null)

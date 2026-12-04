@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy2 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
@@ -26,17 +27,7 @@ import {
 } from "../../lib/avg/editor-service";
 import { prepareAvgRevisionV1 } from "../../lib/avg/revision-production";
 
-const KINDS: Record<string, string> = {
-  background: "背景",
-  "character-pose": "角色立绘",
-  "character-expression": "角色表情",
-  cg: "CG",
-  ui: "叠加图",
-  bgm: "背景音乐",
-  ambience: "环境音",
-  sfx: "音效",
-  voice: "配音",
-};
+
 function JsonField({
   label,
   value,
@@ -81,6 +72,19 @@ export default function BuildInspector({
   page: string;
   onProduction: () => void;
 }) {
+ const sfDisplayCopy2=useSfDisplayCopy2()
+const KINDS: Record<string, string> = {
+  background: "背景",
+  "character-pose": sfDisplayCopy2.text("/source_82d38587d720c0a1bb0e8823"),
+  "character-expression": sfDisplayCopy2.text("/source_fd348c0376af87cb8e0e7d05"),
+  cg: "CG",
+  ui: sfDisplayCopy2.text("/source_88b01e4966743628f4f8ddd4"),
+  bgm: sfDisplayCopy2.text("/source_3c3638bb300c2032fec39135"),
+  ambience: sfDisplayCopy2.text("/source_52e81210f24c0a3533b1754a"),
+  sfx: sfDisplayCopy2.text("/source_5e9d80d0e3c3953a8a5bc76a"),
+  voice: sfDisplayCopy2.text("/source_41318cd30bbc3cc22ed43940"),
+}
+
  const sfDisplayCopy=useSfDisplayCopy()
 const CUES: Record<string, string> = {
   "set-background": sfDisplayCopy.text("/source_1856da5fd17ae709302b850b"),

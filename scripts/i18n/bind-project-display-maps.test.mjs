@@ -71,3 +71,70 @@ export function Card({value}){return <nav>{NAV.map(([id,label,Icon])=><button ke
   const mutableIcon = `let Icon=First;const NAV=[['today','今天',Icon]];export function Card(){return <>{NAV.map(([id,label,Icon])=><button key={id}><Icon/>{label}</button>)}</>}`
   assert.equal(transform(mutableIcon).source, mutableIcon)
 })
+
+test('handles Object.entries and imported message parameters without changing selected values', () => {
+  const result = transform(`import { ProjectCopyMessage as Message } from '../i18n/project-copy-react';
+const LABELS={ready:'就绪',done:'完成'};
+export function Card({value}){return <><select value={value}>{Object.entries(LABELS).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select>
+<Message id="/source_0123456789abcdef01234567" params={{p0:LABELS[value]}}/></>}`)
+  assert.equal(result.bindings.length, 2)
+  assert.match(result.source, /<option key=\{id\} value=\{id\}>\{label\}/)
+  for (const read of ['<option value={label}>{label}</option>', '<option>{label}</option>']) {
+    const source = `const LABELS={ready:'就绪'};export function Card(){return <>{Object.entries(LABELS).map(([id,label])=>${read})}</>}`
+    assert.equal(transform(source).source, source)
+  }
+  const shadow = `const Object={entries:consume};const LABELS={ready:'就绪'};export function Card(){return <>{Object.entries(LABELS).map(([id,label])=><p>{label}</p>)}</>}`
+  assert.equal(transform(shadow).source, shadow)
+  const customMessage = `const LABELS={ready:'就绪'};export function Card({value}){return <Message params={{p0:LABELS[value]}}/>}`
+  assert.equal(transform(customMessage).source, customMessage)
+})
+
+test('binds proven record fields and rejects escaping, mutating or author-facing label values', () => {
+  const result = transform(`import { Icon } from 'icons';
+const ITEMS=[{id:'ready',label:'就绪',hint:'提示',icon:Icon}];
+export function Card(){return <>{ITEMS.map(row=><button key={row.id} onClick={()=>select(row.id)} title={row.hint}><row.icon/>{row.label}</button>)}
+{[{id:'draft',label:'草稿'}].map(({id,label})=><option value={id}>{label}</option>)}</>}`)
+  assert.equal(result.bindings.length, 3)
+  assert.match(result.source, /id:'ready',label:sfDisplayCopy.text\(/)
+  assert.match(result.source, /onClick=\{\(\)=>select\(row.id\)\}/)
+  assert.match(result.source, /<option value=\{id\}>\{label\}/)
+  for (const consumer of [
+    '<option value={row.label}>{row.label}</option>',
+    '<option>{row.label}</option>',
+    '<button onClick={()=>select(row.label)}>{row.label}</button>',
+    '<button onClick={()=>consume(row)}>{row.label}</button>',
+    '<button onClick={()=>{row.id="other"}}>{row.label}</button>',
+    '<button onClick={()=>{delete row.id}}>{row.label}</button>',
+  ]) {
+    const source = `const ITEMS=[{id:'draft',label:'草稿'}];export function Card(){return <>{ITEMS.map(row=>${consumer})}</>}`
+    assert.equal(transform(source).source, source, consumer)
+  }
+})
+
+test('keeps fixed scalar option values and handler inputs while translating only their display', () => {
+  const result = transform(`export function Card(){return <>{['长篇','短篇'].map(kind=><option key={kind}>{kind}</option>)}
+{['草稿','完成'].map(label=><button key={label} onClick={()=>select(label)}>{label}</button>)}</>}`)
+  assert.equal(result.bindings.length, 4)
+  assert.match(result.source, /\['长篇',sfDisplayCopy.text\(/)
+  assert.match(result.source, /map\(\(\[kind,sfDisplayLabel\]\)=>/)
+  assert.match(result.source, /<option key=\{kind\} value=\{kind\}>\{sfDisplayLabel\}/)
+  assert.match(result.source, /onClick=\{\(\)=>select\(label\)\}/)
+  for (const callback of [
+    'label=><option>{label} / extra</option>',
+    'label=>{label=other;return <span>{label}</span>}',
+    '(label,index,array)=><span>{label}</span>',
+    'function(label){return <span>{arguments[0]}</span>}',
+  ]) {
+    const source = `export function Card(){return <>{['草稿'].map(${callback})}</>}`
+    assert.equal(transform(source).source, source)
+  }
+})
+
+test('rejects alternate callback argument access to the original label-bearing data', () => {
+  for (const source of [
+    `export function Card(){return <>{[['id','草稿']].map(([id,label],i,array)=><button onClick={()=>consume(array)}>{label}</button>)}</>}`,
+    `export function Card(){return <>{[['id','草稿']].map(function([id,label]){return <button onClick={()=>consume(arguments[0])}>{label}</button>})}</>}`,
+    `export function Card(){return <>{[{id:'id',label:'草稿'}].map((row,i,array)=><button onClick={()=>consume(array)}>{row.label}</button>)}</>}`,
+    `export function Card(){return <>{[{id:'id',label:'草稿'}].map(function(row){return <button onClick={()=>consume(arguments[0])}>{row.label}</button>})}</>}`,
+  ]) assert.equal(transform(source).source, source)
+})

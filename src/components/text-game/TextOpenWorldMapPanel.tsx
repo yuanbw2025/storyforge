@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy2 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
@@ -31,9 +32,7 @@ import type {
 
 const KNOWLEDGE_LABELS = { unknown: '未探索', heard: '听说', visited: '已到访', familiar: '熟悉' } as const
 const RISK_LABELS = { safe: '安全', ordinary: '普通风险', dangerous: '危险' } as const
-const KIND_LABELS = {
-  settlement: '聚落', interior: '室内', wilderness: '荒野', dungeon: '险地', landmark: '地标',
-} as const
+
 
 
 export interface TextOpenWorldMapTravelRequestV1 {
@@ -170,6 +169,11 @@ export default function TextOpenWorldMapPanel(props: {
   focusedLocationRequestId?: number | null
   onTravel(request: TextOpenWorldMapTravelRequestV1): TextOpenWorldMapTravelResultV1
 }) {
+ const sfDisplayCopy2=useSfDisplayCopy2()
+const KIND_LABELS = {
+  settlement: sfDisplayCopy2.text("/source_bb97589c8395d3c721817be2"), interior: sfDisplayCopy2.text("/source_6f92b588b1a52ec5342ca057"), wilderness: sfDisplayCopy2.text("/source_b549e3f43fcb4a559b0eab44"), dungeon: sfDisplayCopy2.text("/source_15bacb0e8d5e50e7d8a051c0"), landmark: sfDisplayCopy2.text("/source_0918c0d9a709d4a5ba18e474"),
+} as const
+
  const sfDisplayCopy=useSfDisplayCopy()
 const FUNCTION_LABELS: Record<TextOpenWorldPlayerMapLocationFunctionV1, string> = {
   narrative: '故事', service: sfDisplayCopy.text("/source_ec309ab207ef7fa31b139a74"), exploration: sfDisplayCopy.text("/source_98ceb57fd8c4192a9a808808"), combat: sfDisplayCopy.text("/source_a642a31e11820a4e919881ad"), crafting: sfDisplayCopy.text("/source_da2dadcd3ff9c5bc455a1fb2"), travel: sfDisplayCopy.text("/source_57f78ba1f93fa313830fcf5a"),
