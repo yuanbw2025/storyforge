@@ -80,6 +80,8 @@ export type UserStyleProfileEdit =
   | { kind: 'enabled'; enabled: boolean }
   | { kind: 'note'; pairId: string; note: string }
   | { kind: 'remove-pair'; pairId: string }
+  | { kind: 'capture-pair'; pair: StyleRevisionPair }
+  | { kind: 'record-feedback'; feedback: StyleCalibrationFeedback }
   | { kind: 'clear' }
 
 export interface UserStyleProfileWriteAuthority {
@@ -92,7 +94,12 @@ export interface UserStyleProfileWriteAuthority {
 function styleProfilePatch(profile: UserStyleProfile, edit: Exclude<UserStyleProfileEdit, { kind: 'clear' }>) {
   if (edit.kind === 'text') return { profile: edit.text }
   if (edit.kind === 'enabled') return { enabled: edit.enabled }
+  if (edit.kind === 'record-feedback') {
+    const feedback = [edit.feedback, ...parseStyleCalibrationFeedback(profile.calibrationFeedback).filter(entry => entry.id !== edit.feedback.id)]
+    return { calibrationFeedback: JSON.stringify(feedback) }
+  }
   const pairs = parseStyleRevisionPairs(profile.revisionPairs)
+  if (edit.kind === 'capture-pair') return { revisionPairs: JSON.stringify(upsertStyleRevisionPair(pairs, edit.pair)) }
   const revisionPairs = edit.kind === 'note'
     ? pairs.map(pair => pair.id === edit.pairId ? { ...pair, authorNote: edit.note.trim() || undefined } : pair)
     : pairs.filter(pair => pair.id !== edit.pairId)
@@ -203,6 +210,12 @@ export const useUserStyleStore = create<UserStyleState>((set, get) => ({
     if (!pair) return null
     const scope = await resolveScopeLike(projectId)
     const existing = (await readOwnedRows<UserStyleProfile>(scope, 'userStyleProfiles', { owner: 'work' }))[0]
+    if (existing?.id) {
+      const saved = await changeUserStyleProfileV1({ scope, profileId: existing.id, edit: { kind: 'capture-pair', pair } })
+      if (!saved) return null
+      set({ profile: saved })
+      return pair
+    }
     const revisionPairs = upsertStyleRevisionPair(
       parseStyleRevisionPairs(existing?.revisionPairs),
       pair,
@@ -234,6 +247,12 @@ export const useUserStyleStore = create<UserStyleState>((set, get) => ({
     const feedback = createStyleCalibrationFeedback(input)
     const scope = await resolveScopeLike(projectId)
     const existing = (await readOwnedRows<UserStyleProfile>(scope, 'userStyleProfiles', { owner: 'work' }))[0]
+    if (existing?.id) {
+      const saved = await changeUserStyleProfileV1({ scope, profileId: existing.id, edit: { kind: 'record-feedback', feedback } })
+      if (!saved) throw new Error('文风画像已经变化，请重新打开后保存反馈。')
+      set({ profile: saved })
+      return feedback
+    }
     const calibrationFeedback = [
       feedback,
       ...parseStyleCalibrationFeedback(existing?.calibrationFeedback)

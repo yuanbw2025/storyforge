@@ -228,6 +228,7 @@ const scannedFiles = [
   'src/lib/ai/batch-detail-runner.ts',
   'src/lib/agent/run/chapter-memory-durable.ts',
   'src/lib/scene-verification.ts',
+  'src/lib/style/calibration-preview.ts',
   // Q07/Q08: step and node review/revision share this formal provider service.
   'src/lib/prose/quality-transport.ts',
   // The independently-integrated Node producer must obey the same literal

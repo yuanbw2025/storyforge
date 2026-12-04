@@ -160,6 +160,11 @@ type AdaptationTarget = ({ medium: 'screenplay' } & Partial<Pick<ScreenplayTarge
     'aspectRatio' | 'narrativeMode' | 'audience' | 'artDirection'>>)
 
 export interface McpToolArguments {
+  storyforge_work_style_calibration_preview: { profileRevision: string; sourceText: string }
+  storyforge_work_style_calibration_start: RequestKey & McpToolArguments['storyforge_work_style_calibration_preview'] & { inputHash: string }
+  storyforge_work_style_calibration_read: RequestKey & { draftId: string; draftHash: string; part: 'draft' | 'original' }
+  storyforge_work_style_calibration_save: RequestKey & { draftId: string; draftHash: string; profileRevision: string; resultText?: string;
+    save: { kind: 'feedback'; verdict: 'closer' | 'needs-adjustment'; note: string } | { kind: 'pair'; note: string } }
   storyforge_work_style_status: Record<string, never>
   storyforge_work_style_profile_read: RequestKey & { expectedRevision: string }
   storyforge_work_style_profile_change: RequestKey & { expectedRevision: string; edit:

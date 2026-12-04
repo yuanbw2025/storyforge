@@ -361,6 +361,22 @@ function tool(scopes, title, description, fields, { readOnlyHint = false, destru
 }
 
 const registry = Object.freeze({
+  storyforge_work_style_calibration_preview: tool(workspace, 'Preview a native style calibration',
+    'Inspect the current Work profile and source text before requesting a short calibration draft.',
+    { profileRevision: hash, sourceText: z.string().trim().min(1) }, { readOnlyHint: true }),
+  storyforge_work_style_calibration_start: tool(author, 'Generate a native style calibration draft',
+    'Approve one draft request using the reviewed Work profile, source text, and model connection.',
+    { requestKey, profileRevision: hash, sourceText: z.string().trim().min(1), inputHash: hash }, { destructiveHint: false, openWorldHint: true }),
+  storyforge_work_style_calibration_read: tool(author, 'Disclose an exact native style calibration draft',
+    'Ask the author to disclose either the draft or the original model response retained in the current connection.',
+    { requestKey, draftId: opId, draftHash: hash, part: z.enum(['draft', 'original']) }, { readOnlyHint: true }),
+  storyforge_work_style_calibration_save: tool(author, 'Save author feedback or a style revision sample',
+    'Approve a separate native save of a calibration judgment or before-and-after sample. The reviewed source remains bound to the draft.',
+    { requestKey, draftId: opId, draftHash: hash, profileRevision: hash, resultText: z.string().optional(),
+      save: z.discriminatedUnion('kind', [
+        z.strictObject({ kind: z.literal('feedback'), verdict: z.enum(['closer', 'needs-adjustment']), note: z.string() }),
+        z.strictObject({ kind: z.literal('pair'), note: z.string() }),
+      ]) }, { destructiveHint: false }),
   storyforge_work_style_status: tool(workspace, 'Read the StoryForge style-learning workbench',
     'Read the authorized Work’s eligible chapter references and current native style-profile metadata.',
     {}, { readOnlyHint: true }),

@@ -1,7 +1,7 @@
 import Dexie from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
-import { changeUserStyleProfileV1, useUserStyleStore } from '../../stores/user-style'
+import { changeUserStyleProfileV1, useUserStyleStore, type UserStyleProfileEdit } from '../../stores/user-style'
 import { sha256Text } from '../ai/chapter-memory/text-normalization'
 import { db } from '../db/schema'
 import { parseStyleCalibrationFeedback, parseStyleRevisionPairs } from '../style/style-learning'
@@ -27,7 +27,7 @@ export interface McpStyleProfileReview {
 const changed = () => new McpActionError('conflict', 'The native style profile or selected sample changed. Inspect it again.')
 export const styleProfileRevision = (profile: UserStyleProfile | null) => sha256Text(JSON.stringify(profile))
 
-async function currentStyleProfile(owner: Owner, expectedRevision: string) {
+export async function currentStyleProfile(owner: Owner, expectedRevision: string) {
   assertMcpOriginalAppendOwner(owner)
   const [row, ...duplicates] = await readOwnedRows<UserStyleProfile>(owner.scope, 'userStyleProfiles', { owner: 'work' })
   if (!row?.id || duplicates.length) throw mcpUnavailable()
@@ -80,7 +80,11 @@ export async function recoverMcpStyleProfileChange(owner: Owner, operationId: st
 
 export async function changeMcpStyleProfile(owner: Owner, auth: McpAuthorization, input: Change, operationId: string) {
   const { row } = await planMcpStyleProfileChange(owner, input)
-  const { edit } = input
+  return commitMcpStyleProfileEdit(owner, auth, row, input.edit, operationId)
+}
+
+export async function commitMcpStyleProfileEdit(owner: Owner, auth: McpAuthorization, row: UserStyleProfile & { id: number },
+  edit: UserStyleProfileEdit, operationId: string) {
   const scope = owner.scope
   const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, '编辑文风画像前', 'manual', owner.project.workspaceUid,
     { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
@@ -93,8 +97,10 @@ export async function changeMcpStyleProfile(owner: Owner, auth: McpAuthorization
     },
     record: async (current, transaction) => {
       const postStateHash = await Dexie.waitFor(styleProfileRevision(current))
+      const pairId = 'pairId' in edit ? edit.pairId : edit.kind === 'capture-pair' ? edit.pair.id : undefined
       await writeMcpSnapshotEditReceipt(owner, auth, snapshotId, { operationId, changedRecords: 1, changeCount: 1, postStateHash,
-        styleProfileChange: { profileId: row.id, action: edit.kind, ...('pairId' in edit && { pairId: edit.pairId }) } }, transaction)
+        styleProfileChange: { profileId: row.id, action: edit.kind, pairId,
+          ...(edit.kind === 'record-feedback' && { feedbackId: edit.feedback.id }) } }, transaction)
     },
   }).catch(error => {
     if (auth.signal.aborted) throw mcpUnavailable()

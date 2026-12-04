@@ -27,6 +27,7 @@ import { captureMcpModel } from '../../src/lib/storyforge-mcp/model'
 import { useAIConfigStore } from '../../src/stores/ai-config'
 import * as aiClient from '../../src/lib/ai/client'
 import { changeMcpStyleProfile, readMcpStyleProfile, recoverMcpStyleProfileChange, styleProfileRevision } from '../../src/lib/storyforge-mcp/style-profile'
+import { McpStyleCalibrationDrafts, previewMcpStyleCalibration } from '../../src/lib/storyforge-mcp/style-calibration'
 
 async function seed(suffix = '', withProfile = true) {
   const now = Date.now()
@@ -87,6 +88,42 @@ function styleResult(tag = '克制') {
 describe.sequential('R-HARNESS76 · 文风学习 durable 候选与校准风险裁决', () => {
   beforeEach(async () => { await db.delete(); await db.open() })
   afterEach(() => { vi.restoreAllMocks(); db.close() })
+
+  it('MCP keeps calibration in the authoring session and saves only separately confirmed native feedback and samples', async () => {
+    const fixture = await seed('校准')
+    const auth = { ...await prepareMcpGrant('workspace-author', fixture.projectId), signal: new AbortController().signal, expiresAt: Date.now() + 30_000 }
+    const owner = await readAuthorizedWorkspace(auth)
+    const before = (await db.userStyleProfiles.get(fixture.profileId!))!
+    const source = { profileRevision: await styleProfileRevision(before), sourceText: '他很着急，飞快地冲过了长街。' }
+    const preview = await previewMcpStyleCalibration(owner, source)
+    const raw = '他穿过长街。\n'
+    const modelCall = vi.spyOn(aiClient, 'chat').mockResolvedValue(raw)
+    const config = useAIConfigStore.getState().config
+    const drafts = new McpStyleCalibrationDrafts()
+    const draftId = 'op_2ecd62ce-7c41-4a62-aeda-991060a829ff'
+    let reviewed: { draftId: string; draftHash: string }
+    try {
+      useAIConfigStore.setState({ config: { ...config, provider: 'custom', model: 'approved-calibration', baseUrl: 'https://fixture.invalid/v1' } })
+      const connection = await captureMcpModel('style.calibrate', fixture.projectId)
+      reviewed = await drafts.start(owner, auth, { ...source, inputHash: preview.inputHash, requestKey: 'fixture-calibration' }, draftId, connection)
+    } finally { useAIConfigStore.setState({ config }) }
+    expect((await db.userStyleProfiles.get(fixture.profileId!))).toEqual(before)
+    expect(drafts.readArtifact(owner, { ...reviewed, requestKey: 'fixture-original', part: 'original' }).text).toBe(raw)
+    const save = { ...reviewed, profileRevision: source.profileRevision, requestKey: 'fixture-calibration-feedback',
+      save: { kind: 'feedback' as const, verdict: 'closer' as const, note: '更少解释。' } }
+    const feedback = await drafts.save(owner, auth, save, 'fixture-calibration-feedback-saved')
+    expect(feedback).toMatchObject({ action: 'record-feedback', feedbackId: expect.any(String) })
+    const updated = (await db.userStyleProfiles.get(fixture.profileId!))!
+    expect(JSON.parse(updated.calibrationFeedback!)[0]).toMatchObject({ verdict: 'closer', note: '更少解释。' })
+    const pair = await drafts.save(owner, auth, { ...reviewed, profileRevision: feedback.revision, requestKey: 'fixture-calibration-pair',
+      resultText: '他独自穿过长街。', save: { kind: 'pair', note: '采用作者修改。' } }, 'fixture-calibration-pair-saved')
+    expect(pair).toMatchObject({ action: 'capture-pair', pairId: expect.any(String) })
+    expect(JSON.parse((await db.userStyleProfiles.get(fixture.profileId!))!.revisionPairs!)[0])
+      .toMatchObject({ beforeText: source.sourceText, afterText: '他独自穿过长街。' })
+    expect(modelCall).toHaveBeenCalledTimes(1)
+    drafts.clear()
+    expect(() => drafts.readArtifact(owner, { ...reviewed, requestKey: 'fixture-expired', part: 'draft' })).toThrow()
+  }, 30_000)
 
   it('MCP reads and changes the exact native style profile with Work-scoped recovery', async () => {
     const fixture = await seed('手工画像')

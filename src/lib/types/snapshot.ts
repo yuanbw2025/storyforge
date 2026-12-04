@@ -2,7 +2,8 @@ import type { CharacterRoleWeight } from './character'
 import type { AuthoringCandidate } from '../node-authoring/contracts'
 
 export interface SnapshotAuthorEditReceiptV1 {
-  styleProfileChange?: { profileId: number; action: 'text' | 'enabled' | 'note' | 'remove-pair' | 'clear'; pairId?: string }
+  styleProfileChange?: { profileId: number;
+    action: 'text' | 'enabled' | 'note' | 'remove-pair' | 'clear' | 'capture-pair' | 'record-feedback'; pairId?: string; feedbackId?: string }
   operationId: string
   worldId: number
   workId: number

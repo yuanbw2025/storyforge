@@ -52,6 +52,9 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_style_control: '决定所选文风学习运行',
   storyforge_work_style_profile_read: '披露当前作品的文风画像与样本',
   storyforge_work_style_profile_change: '编辑当前作品的文风画像与样本',
+  storyforge_work_style_calibration_start: '生成基于当前文风画像的校准稿',
+  storyforge_work_style_calibration_read: '披露校准稿或原始模型答复',
+  storyforge_work_style_calibration_save: '保存作者确认的校准反馈或改稿样本',
   storyforge_device_model_config_change: '更改本机 StoryForge 模型配置',
   storyforge_device_model_connection_test: '运行一次本机模型最小连接测试',
   storyforge_device_model_connection_edit: '在本机填写 StoryForge 模型连接',
@@ -479,6 +482,13 @@ const STYLE_PROFILE_ACTIONS = {
   note: { zh: '保存改稿样本说明', en: 'Save the revision sample’s note' },
   'remove-pair': { zh: '移除此改稿对照', en: 'Remove this revision sample' },
   clear: { zh: '清除本作品的文风画像与学习数据', en: 'Clear the Work’s style profile and learning data' },
+}
+const STYLE_CALIBRATION_ACTIONS = {
+  start: { zh: '按当前文风画像校准指定短文', en: 'Calibrate the selected passage against the current profile' },
+  draft: { zh: '披露校准稿', en: 'Disclose the calibration draft' },
+  original: { zh: '披露模型原答', en: 'Disclose the original model response' },
+  feedback: { zh: '记录作者的校准反馈', en: 'Record the author’s calibration feedback' },
+  pair: { zh: '保存改前改后对照', en: 'Save the before-and-after sample' },
 }
 const MODEL_SETTING_NAMES = {
   'preset-create': { zh: '保存为新预设', en: 'Save as new preset' },
@@ -1766,6 +1776,22 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {approval.styleProfile.discardedSamples && <p>{zh
         ? `将同时清除 ${approval.styleProfile.discardedSamples.revisions} 组改稿样本和 ${approval.styleProfile.discardedSamples.feedback} 条校准反馈。`
         : `This also clears ${approval.styleProfile.discardedSamples.revisions} revision samples and ${approval.styleProfile.discardedSamples.feedback} calibration records.`}</p>}
+    </div>}
+    {approval.styleCalibration && <div className="mt-2 space-y-2 break-words text-sm">
+      <p>{STYLE_CALIBRATION_ACTIONS[approval.styleCalibration.action][zh ? 'zh' : 'en']}</p>
+      <p className="break-all"><code>{approval.styleCalibration.digest}</code></p>
+      {approval.styleCalibration.source && <div>
+        <p>{zh ? '原文' : 'Source text'}</p>
+        <pre className="max-h-36 overflow-auto whitespace-pre-wrap">{approval.styleCalibration.source}</pre>
+      </div>}
+      {approval.styleCalibration.result && <div>
+        <p>{zh ? '将保存的校准稿' : 'Calibration draft to save'}</p>
+        <pre className="max-h-36 overflow-auto whitespace-pre-wrap">{approval.styleCalibration.result}</pre>
+      </div>}
+      {approval.styleCalibration.verdict && <p>{approval.styleCalibration.verdict === 'closer'
+        ? (zh ? '更接近当前文风' : 'Closer to the intended style')
+        : (zh ? '仍需调整' : 'Needs adjustment')}</p>}
+      {approval.styleCalibration.note && <p className="whitespace-pre-wrap">{approval.styleCalibration.note}</p>}
     </div>}
     {approval.modelSettings && <div className="mt-2 space-y-1 break-words text-sm">
       <p>{MODEL_SETTING_NAMES[approval.modelSettings.kind][zh ? 'zh' : 'en']} · {approval.modelSettings.target}</p>
