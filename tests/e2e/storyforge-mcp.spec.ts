@@ -1023,6 +1023,15 @@ test('MCP imports a native backup through the installed VS Code tool host', asyn
   try {
     const window = await editor.firstWindow()
     await window.locator('.monaco-workbench').waitFor({ state: 'visible', timeout: 30_000 })
+    const picker = window.locator('.quick-input-widget').filter({ visible: true })
+    const choosePickerRow = async (text: string) => {
+      const row = picker.locator('.monaco-list-row').filter({ has: window.getByText(text, { exact: true }) }).first()
+      if (!await row.isVisible()) return false
+      await row.click()
+      if (await row.isVisible()) await window.keyboard.press('Enter')
+      return true
+    }
+    let serverChosen = false, startChosen = false
     const readEvidence = async (name: string) => {
       try { return JSON.parse(await readFile(resolve(evidence, name + '.json'), 'utf8')) as ToolResponse }
       catch (error) { if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error }
@@ -1040,9 +1049,12 @@ test('MCP imports a native backup through the installed VS Code tool host', asyn
           if (await confirmation.first().isVisible()) await confirmation.first().click()
           const trustWorkspace = window.getByRole('button', { name: /^Yes, I trust the authors/ })
           if (await trustWorkspace.first().isVisible()) await trustWorkspace.first().click()
+          if (!serverChosen) serverChosen = await choosePickerRow('StoryForge')
+          if (serverChosen && !startChosen) startChosen = await choosePickerRow('Start Server')
           const options = await window.locator('.quick-input-widget .quick-input-list').filter({ visible: true }).allTextContents()
           const promptTitles = await window.locator('[role=dialog] .dialog-message').allTextContents()
-          if (options.length || promptTitles.length) await writeFile(resolve(evidence, 'native-editor-ui.json'), JSON.stringify({ options, promptTitles }))
+          if (options.length || promptTitles.length) await writeFile(resolve(evidence, 'native-editor-ui.json'),
+            JSON.stringify({ options: options.map(item => item.split('.monaco-list')[0]), promptTitles, serverChosen, startChosen }))
         }
         return Boolean(found)
       }, { timeout: 90_000 }).toBe(true)
