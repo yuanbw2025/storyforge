@@ -33,6 +33,7 @@ export interface AvgAuthoringConsent {
   revision: number
   settings?: AvgAuthoringSettingsV1
   editor?: { json?: string; hash: string; persisted: boolean }
+  assembly?: { scenes: string[]; sourceHash: string; editorHash: string; productionId: number | null }
   choices?: { labels: string[]; hash: string }
   source?: { label: string; hash: string; purposeHash: string; authorName?: string; license?: string; attribution?: string; warnings?: string[] }
 }

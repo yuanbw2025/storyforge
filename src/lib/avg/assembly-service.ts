@@ -1,7 +1,8 @@
 import { revalidateWorldSourcePurposeV1 } from '../world-engine/source-purpose-actions'
 import { avgSoundProductionTemplates } from './sound-production-brief'
 import { db } from '../db/schema'
-import type { WorkspaceScope } from '../types'
+import type { Work, WorkspaceScope } from '../types'
+import { canonicalStringify } from '../agent/run/hash'
 import { assertRecordInScope, scopeTransactionTables } from '../workspace/scope'
 import { readAvgDraftV1, bindAvgDraftProductionV1 } from './draft-service'
 import { parseAvgAuthorWorkspaceV1 } from './author-workspace-contract'
@@ -728,7 +729,8 @@ async function expectedBaselinePackageHash(details: ProductProductionDetailsV1) 
 /** Prepare a reviewable Brief only. User start and per-artifact adoption remain explicit. */
 export async function prepareAvgAssemblyBriefV1(input: { scope: WorkspaceScope; expectedDraftRevision: number;
   imageRecovery?:AvgImageRecoveryV1; voiceRecovery?: AvgVoiceRecovery; visualPlanning?: AvgVisualPlanningDraftV4|AvgVisualPlanningDraftV5;
-  visualStageContinuation?:{expectedBuildId:number;expectedBuildRevision:number} }) {
+  visualStageContinuation?:{expectedBuildId:number;expectedBuildRevision:number} },
+  authority?: { operationId: string; assertMayCommit: () => Promise<void> }) {
   let draft = await readAvgDraftV1(input.scope)
   if (draft.revision !== input.expectedDraftRevision) throw new Error('[avg] 编辑草稿已变化，请刷新后再准备方案')
   let workspace = parseAvgAuthorWorkspaceV1(draft.editorJson)
@@ -943,7 +945,8 @@ export async function prepareAvgAssemblyBriefV1(input: { scope: WorkspaceScope; 
       // its older impact would make the next Build name its grandparent.
       if (!pending) {
         await beginProductProductionEvolutionV1({ scope:input.scope,productionId,expectedStateRevision:details.production.stateRevision,
-        userText:'作者修订 AVG 系统、对白、演出和媒资，生成新预览并保留旧版本及存档',affectedLanes:['content','product','visual','audio'],...(continuationCommandId?{commandId:continuationCommandId}:{}) })
+        userText:'作者修订 AVG 系统、对白、演出和媒资，生成新预览并保留旧版本及存档',affectedLanes:['content','product','visual','audio'],
+        commandId: continuationCommandId ?? (authority && `${authority.operationId}.evolve`), assertCommitAuthority: authority?.assertMayCommit })
         if(continuationState)continuationState.productionRevision++
       }
       if(canonicalProductProductionJsonV2(inherited)!==canonicalProductProductionJsonV2(workspace)){
@@ -951,11 +954,14 @@ export async function prepareAvgAssemblyBriefV1(input: { scope: WorkspaceScope; 
       }
     }
   } else {
-    const created = await executeProductProductionCommand({ scope:input.scope,command:{ type:'create-intent',commandId:commandId('intent'),
-      productionKey:`avg.assembly.${crypto.randomUUID()}`,productType:'avg',worldReleaseId:draft.worldReleaseId,userText:'作者组装 AVG 系统与表现' } })
+    const productionKey = authority ? `avg.assembly.${await hashProductProductionValueV2({ releaseId: draft.worldReleaseId,
+      sourcePurposeHash: draft.sourcePurpose?.evidenceHash ?? null })}` : `avg.assembly.${crypto.randomUUID()}`
+    const created = await executeProductProductionCommand({ scope: input.scope, assertCommitAuthority: authority?.assertMayCommit,
+      command: { type: 'create-intent', commandId: authority ? `${authority.operationId}.intent` : commandId('intent'),
+        productionKey, productType: 'avg', worldReleaseId: draft.worldReleaseId, userText: '作者组装 AVG 系统与表现' } })
     if (!created.ok) throw new Error(String(created.result.message ?? created.errorCode))
     productionId = created.productionId
-    draft=await bindAvgDraftProductionV1(input.scope,draft.revision,productionId)
+    if (!authority) draft=await bindAvgDraftProductionV1(input.scope,draft.revision,productionId)
   }
   const details = await readProductProductionDetailsV1(input.scope,productionId,['avg'])
   if(continuationState&&(details.production.stateRevision!==continuationState.productionRevision
@@ -1006,8 +1012,19 @@ export async function prepareAvgAssemblyBriefV1(input: { scope: WorkspaceScope; 
   if(visual)brief=parseProductProductionBriefV3(visual.version===5?planningServices!.completeAvgVisualPlanningBriefV5(brief,visual.configuration):planningServices!.completeAvgVisualPlanningBriefV4(brief,visual.configuration))
   if(sound)brief=soundServices!.completeAvgSoundPlanningBriefV1(brief,sound)
   if(soundRepair)brief=soundServices!.completeAvgSoundLocalRepairBriefV2(brief,soundRepair)
-  const saved = await executeProductProductionCommand({ scope:input.scope,productionId,command:{ type:'save-brief-revision',commandId:commandId('brief'),
-    expectedStateRevision:continuationState?.productionRevision??details.production.stateRevision,parentRevision:details.brief?.revision ?? null,brief } })
+  const saved = await executeProductProductionCommand({ scope: input.scope, productionId, assertCommitAuthority: authority?.assertMayCommit,
+    briefCommit: authority && { tables: [db.avgAuthoringDrafts], finalize: async (id, transaction) => {
+      const current = await readAvgDraftV1(input.scope, transaction)
+      const currentWork = await transaction.table<Work, number>(db.works.name).get(input.scope.workId)
+      if (canonicalStringify(current) !== canonicalStringify(draft) || currentWork?.title !== work.title)
+        throw new Error('[avg] 作者工作区在保存制作方案前已变化，请重新核对')
+      // The guarded entry attaches the draft and Brief in one transaction. If
+      // this step fails, another approval reuses the same source-owned intent.
+      if (current.productionId == null) draft = await bindAvgDraftProductionV1(input.scope, current.revision, id, transaction)
+      await authority.assertMayCommit()
+    } },
+    command: { type: 'save-brief-revision', commandId: authority?.operationId ?? commandId('brief'),
+      expectedStateRevision: continuationState?.productionRevision ?? details.production.stateRevision, parentRevision: details.brief?.revision ?? null, brief } })
   if (!saved.ok) throw new Error(String(saved.result.message ?? saved.errorCode))
   // Persist the reviewable intent first. If the independent draft CAS fails,
   // explicit start can finish this exact saved proposal after revalidation.

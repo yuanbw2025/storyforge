@@ -1707,6 +1707,11 @@ export class McpApplication {
       const native = await recoverMcpAvgDraftChange(await readAuthorizedWorkspace(this.auth), row.id)
       if (native) return { state: 'committed', operationId: row.id, result: native }
     }
+    if (row.name === 'storyforge_avg_authoring_assembly_prepare' && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpAvgAssemblyPreparation } = await import('./avg-assembly')
+      const native = await recoverMcpAvgAssemblyPreparation(await readAuthorizedWorkspace(this.auth), row.id)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
     if (row.nativeRuntimeSessionId && row.name === 'storyforge_avg_player_action') {
       const { recoverMcpAvgAction } = await import('./avg-player')
       const native = await recoverMcpAvgAction(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.id)
@@ -3076,6 +3081,10 @@ export class McpApplication {
         case 'storyforge_avg_authoring_editor_save': pending.avgAuthoring = (await native.previewMcpAvgEditorSave(owner, command.args)).review; break
       }
     }
+    if (command.name === 'storyforge_avg_authoring_assembly_prepare') {
+      const { previewMcpAvgAssemblyPreparation } = await import('./avg-assembly')
+      pending.avgAuthoring = (await previewMcpAvgAssemblyPreparation(await readAuthorizedWorkspace(this.auth), command.args)).review
+    }
     if (command.name === 'storyforge_avg_player_action') {
       const { checkMcpAvgAction } = await import('./avg-player')
       const { view, text } = await checkMcpAvgAction(await readAuthorizedWorkspace(this.auth), command.args)
@@ -3647,6 +3656,7 @@ export class McpApplication {
         || command.name === 'storyforge_short_novel_release_publish' || command.name === 'storyforge_product_production_brief_save'
         || command.name === 'storyforge_product_runtime_create' || command.name === 'storyforge_town_player_action'
         || command.name === 'storyforge_avg_authoring_save' || command.name === 'storyforge_avg_authoring_world_select' || command.name === 'storyforge_avg_authoring_editor_save'
+        || command.name === 'storyforge_avg_authoring_assembly_prepare'
         || command.name === 'storyforge_avg_player_checkpoint_save' || command.name === 'storyforge_avg_player_fork' || command.name === 'storyforge_avg_player_save_delete'
         || command.name === 'storyforge_adventure_player_checkpoint_save' || command.name === 'storyforge_adventure_player_checkpoint_repair'
         || command.name === 'storyforge_adventure_player_fork' || command.name === 'storyforge_adventure_player_save_delete'
@@ -4987,6 +4997,10 @@ export class McpApplication {
           return { state: 'committed', result: await native.saveMcpAvgEditor(owner, this.auth, command.args, row.id, editor.hash) }
         }
       }
+    }
+    if (command.name === 'storyforge_avg_authoring_assembly_prepare') {
+      const { prepareMcpAvgAssembly } = await import('./avg-assembly')
+      return { state: 'committed', result: await prepareMcpAvgAssembly(owner, this.auth, command.args, row.id) }
     }
     if (command.name === 'storyforge_avg_player_action') {
       const { applyMcpAvgAction } = await import('./avg-player')

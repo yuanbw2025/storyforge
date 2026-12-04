@@ -6640,13 +6640,19 @@ test('MCP creates an AVG Work, edits its actual planning form and binds the sele
   } finally { await client.close() }
 })
 
-test('MCP edits the native AVG system, dialogue and stage draft and reads the actual saved configuration', async ({ page }) => {
+test('MCP edits the native AVG system, dialogue and stage draft and prepares its exact production Brief', async ({ page }) => {
   test.setTimeout(140_000)
   await openHome(page)
-  const scope = await page.evaluate(async () => {
-    const path = '/storyforge/src/lib/avg/draft-service.ts'
-    const { createAvgDraftV1 } = await import(path) as typeof import('../../src/lib/avg/draft-service')
-    return (await createAvgDraftV1('联合工作台原生作者')).scope
+  const { scope, releaseId, releaseHash, releaseLabel } = await page.evaluate(async () => {
+    const draftPath = '/storyforge/src/lib/avg/draft-service.ts', worldPath = '/storyforge/src/lib/world-engine/mist-harbor-preset.ts'
+    const dbPath = '/storyforge/src/lib/db/schema.ts'
+    const { createAvgDraftV1 } = await import(draftPath) as typeof import('../../src/lib/avg/draft-service')
+    const { createMistHarborWorld } = await import(worldPath) as typeof import('../../src/lib/world-engine/mist-harbor-preset')
+    const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+    const { scope } = await createAvgDraftV1('联合工作台原生作者')
+    const { worldReleaseId } = await createMistHarborWorld()
+    const release = (await db.worldReleases.get(worldReleaseId))!
+    return { scope, releaseId: release.id!, releaseHash: release.contentHash, releaseLabel: release.label }
   })
   await page.goto(`./home/settings?project=${scope.projectId}`)
   const client = await connect(page, '授权操作当前工作区')
@@ -6689,6 +6695,33 @@ test('MCP edits the native AVG system, dialogue and stage draft and reads the ac
       requestKey: 'reject-overwriting-newer-avg-workspace', source })).state).toBe('conflict')
     await simulateMcpReplyLoss(page, edited.operationId!)
     expect((await waitForOperation(client, edited.operationId!, 'committed')).result).toEqual(edited.result)
+    expect((await invoke(client, 'avg_authoring_assembly_prepare', { expectedRevision: edited.result?.expectedRevision,
+      requestKey: 'reject-avg-assembly-draft-without-a-frozen-world' })).state).toBe('conflict')
+    const selected = await confirm('avg_authoring_world_select', edited, 'select-assembly-source-world', 'committed', releaseLabel, { releaseId, releaseHash })
+    const preparation = (requestKey: string, terminal: string) => confirm('avg_authoring_assembly_prepare', selected, requestKey, terminal, '灯光关闭')
+    await page.evaluate(async () => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const fail = (patch: Record<string, unknown>) => { if (Object.hasOwn(patch, 'productionId')) throw Error('MCP QA interrupted AVG Brief attachment') }
+      db.avgAuthoringDrafts.hook('updating', fail)
+      ;(window as Window & { clearAvgPrepFault?: () => void }).clearAvgPrepFault = () => db.avgAuthoringDrafts.hook('updating').unsubscribe(fail)
+    })
+    let pendingProductionId: unknown
+    try {
+      await preparation('interrupt-exact-avg-brief-draft-attachment', 'needs_verification')
+      expect((await get()).result).toMatchObject({ expectedRevision: selected.result?.expectedRevision, productionId: null })
+      const productions = await invoke(client, 'product_production_list')
+      const intent = productions.result?.productions as Record<string, unknown>[]
+      expect(intent).toEqual([expect.objectContaining({ state: 'consulting', briefRevision: null, buildNumber: null })])
+      pendingProductionId = intent[0].productionId
+    } finally { await page.evaluate(() => (window as Window & { clearAvgPrepFault?: () => void }).clearAvgPrepFault?.()) }
+    const prepared = await preparation('prepare-real-avg-workbench-brief-and-reuse-intent', 'committed')
+    expect(prepared.result).toMatchObject({ productionId: pendingProductionId, briefRevision: 1, sourceWorldHash: releaseHash, sourcePlanHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
+    const production = await invoke(client, 'product_production_get', { productionId: pendingProductionId })
+    expect(production.result).toMatchObject({ state: 'brief-ready', brief: { state: 'draft', briefHash: prepared.result?.briefHash, sourcePlanHash: prepared.result?.sourcePlanHash }, build: null })
+    expect((await get()).result).toMatchObject({ productionId: pendingProductionId, editorHash: edited.result?.editorHash })
+    await simulateMcpReplyLoss(page, prepared.operationId!)
+    expect((await waitForOperation(client, prepared.operationId!, 'committed')).result).toEqual(prepared.result)
     await page.goto(`./avg/production?project=${scope.projectId}&work=${scope.workId}&assembly=1`)
     await page.getByText('高级配置：完整规则、脚本与演出', { exact: true }).click()
     await expect(page.getByRole('textbox', { name: '高级组装配置' })).toHaveValue(/真稿里的灯照到旧表盘。/)

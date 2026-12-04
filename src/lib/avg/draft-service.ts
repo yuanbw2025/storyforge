@@ -2,7 +2,7 @@ import { assertCurrentProductEntryV1 } from '../product/product-catalog'
 import Dexie, { type Table, type Transaction } from 'dexie';
 import {updateWorkTitle} from "../workspace/works";
 import { db } from "../db/schema";
-import type { Work, WorkspaceScope } from "../types";
+import type { ProductProductionRecordV1, Work, WorkspaceScope } from "../types";
 import {
   createWorkspace,
   workspaceCreationTransactionTablesV1,
@@ -237,17 +237,19 @@ export async function archiveAvgConversationV1(scope:WorkspaceScope,revision:num
 }
 
 /** A Work-owned pointer only; production records stay in their registered command lifecycle. */
-export async function bindAvgDraftProductionV1(scope: WorkspaceScope, revision: number, productionId: number) {
-  const production = await db.productProductions.get(productionId)
+export async function bindAvgDraftProductionV1(scope: WorkspaceScope, revision: number, productionId: number, transaction?: Transaction) {
+  const readProduction = transaction ? transaction.table<ProductProductionRecordV1, number>(db.productProductions.name) : db.productProductions
+  const production = await readProduction.get(productionId)
   if (!production || production.productType !== 'avg' || !await assertRecordInScope(scope,'productProductions',production,{owner:'work'})) throw new Error('AVG 制作记录不属于当前作品')
-  return db.transaction('rw',scopeTransactionTables(db.avgAuthoringDrafts),async () => {
-    const row = await readAvgDraftV1(scope)
+  const bind = async (tx: Transaction) => {
+    const row = await readAvgDraftV1(scope, tx)
     if (row.revision !== revision) throw new Error('作者草稿已变化，请刷新后再连接制作记录')
     if (row.productionId === productionId) return row
     if (row.productionId != null) throw new Error('作者草稿已有制作记录，不能静默替换')
     const next = { ...row,productionId,revision:revision+1,updatedAt:Date.now() }
     assertCurrentProductEntryV1('upper.avg')
-    await db.avgAuthoringDrafts.put(next)
+    await tx.table<AvgAuthoringDraftV1, number>(db.avgAuthoringDrafts.name).put(next)
     return next
-  })
+  }
+  return transaction ? bind(transaction) : db.transaction('rw',scopeTransactionTables(db.avgAuthoringDrafts),bind)
 }
