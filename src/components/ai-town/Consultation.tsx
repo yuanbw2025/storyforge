@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
@@ -15,15 +16,8 @@ import { archiveAiTownConversationV1,type AiTownConversationTurnV1 } from "../..
 import { useAIConfigStore } from "../../stores/ai-config";
 import { isAIConfigReady } from "../../lib/ai/config-readiness";
 import { readLatestVerifiedAgentRunCheckpointV1 } from "../../lib/agent/run/checkpoint";
-const LABELS:Record<string,string>={openingSituation:'生活愿景',qualityProfile:'制作质量',playerRole:'玩家身份',playerName:'玩家称呼',homeConcept:'住所',townTitle:'小镇名',elapsedDays:'结局后天数',romance:'恋爱边界',residentTarget:'居民数量',majorLocationTarget:'地点数量',actionsPerDay:'每天行动',offlineEnabled:'离线推进',offlineMaximumDays:'离线天数上限',resourceKeys:'资源',startingMoney:'初始货币',sharedProjectConcept:'共同目标',portraits:'立绘',expressions:'表情',locationCards:'地点画面',ambientAudio:'环境音'};
-const VALUES: Record<string, string> = {
-  none: "不使用",
-  "key-scenes": "关键画面",
-  "music-sfx": "音乐与音效",
-  prototype: "原型",
-  internal: "内部评审",
-  "commercial-candidate": "商业候选",
-};
+
+
 export default function Consultation({
   scope,
   draft,
@@ -36,6 +30,17 @@ export default function Consultation({
   onConfirm: (value: AiTownAuthoringSettingsV1) => void;
   onSource: () => void;
 }) {
+ const sfDisplayCopy=useSfDisplayCopy()
+const LABELS:Record<string,string>={openingSituation:sfDisplayCopy.text("/source_68310ed501df00636514ade7"),qualityProfile:sfDisplayCopy.text("/source_23f011c0ebd497c56da60a9b"),playerRole:'玩家身份',playerName:sfDisplayCopy.text("/source_4a6ccb7f7bae667f35ec31db"),homeConcept:sfDisplayCopy.text("/source_f7107db329f699706994f650"),townTitle:sfDisplayCopy.text("/source_92c862d403384102bd46be39"),elapsedDays:sfDisplayCopy.text("/source_3b2b264510d8b47d71be4c12"),romance:sfDisplayCopy.text("/source_b9f3568e30ff55d8a1f66092"),residentTarget:sfDisplayCopy.text("/source_4c89dccb064f6aa23f238179"),majorLocationTarget:sfDisplayCopy.text("/source_c542b634c4a52d239277bc83"),actionsPerDay:sfDisplayCopy.text("/source_7457fff3bd3a953abf585c91"),offlineEnabled:sfDisplayCopy.text("/source_9c6b60043897d11a40cea8c3"),offlineMaximumDays:sfDisplayCopy.text("/source_daae049023494f6f563b423b"),resourceKeys:'资源',startingMoney:sfDisplayCopy.text("/source_0436f96285d5074686ab753b"),sharedProjectConcept:sfDisplayCopy.text("/source_70f259112c2c3e33e4eccd89"),portraits:sfDisplayCopy.text("/source_8797e8c0b84ba7fb0dd5fa81"),expressions:sfDisplayCopy.text("/source_c762ed73d49bee83bae7d83a"),locationCards:sfDisplayCopy.text("/source_0088ef57323d19c8d022c947"),ambientAudio:sfDisplayCopy.text("/source_52e81210f24c0a3533b1754a")}
+const VALUES: Record<string, string> = {
+  none: sfDisplayCopy.text("/source_5379ce2a8636484cd1072a8c"),
+  "key-scenes": sfDisplayCopy.text("/source_072f374e0982daffc69c9bc8"),
+  "music-sfx": sfDisplayCopy.text("/source_75da1a6367beaf3aeec8c98a"),
+  prototype: "原型",
+  internal: "内部评审",
+  "commercial-candidate": sfDisplayCopy.text("/source_42338d5ab6d8c21637bf20a0"),
+}
+
   const sfProjectCopy = useSfProjectCopy()
 
   const canAuthor = evaluateCurrentProductEntryV1('upper.ai-town').enterable

@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -24,27 +25,7 @@ import {
   validateAvgEditorV1,
 } from "../../lib/avg/editor-service";
 import { prepareAvgRevisionV1 } from "../../lib/avg/revision-production";
-const CUES: Record<string, string> = {
-  "set-background": "设置背景",
-  "clear-background": "清除背景",
-  "set-overlay": "设置叠加图",
-  "clear-overlay": "清除叠加图",
-  "show-actor": "角色登场",
-  "hide-actor": "角色离场",
-  "show-cg": "展示 CG",
-  "clear-cg": "清除 CG",
-  "move-actor": "移动角色",
-  "set-tone": "色调",
-  "play-audio": "播放音频",
-  "stop-audio": "停止音频",
-  transition: "转场",
-  wait: "等待",
-  camera: "镜头",
-  shake: "震动",
-  flash: "闪光",
-  mask: "遮罩",
-  "restore-snapshot": "恢复舞台快照",
-};
+
 const KINDS: Record<string, string> = {
   background: "背景",
   "character-pose": "角色立绘",
@@ -100,6 +81,29 @@ export default function BuildInspector({
   page: string;
   onProduction: () => void;
 }) {
+ const sfDisplayCopy=useSfDisplayCopy()
+const CUES: Record<string, string> = {
+  "set-background": sfDisplayCopy.text("/source_1856da5fd17ae709302b850b"),
+  "clear-background": sfDisplayCopy.text("/source_5bd62a6de43bb0fbaddd068e"),
+  "set-overlay": sfDisplayCopy.text("/source_7c6420a5e9dad711db72df25"),
+  "clear-overlay": sfDisplayCopy.text("/source_49f36c546791ac8c0f03f730"),
+  "show-actor": sfDisplayCopy.text("/source_e65d4461235bd2ccd7a2cde1"),
+  "hide-actor": sfDisplayCopy.text("/source_e1377755128b5f999e9a182f"),
+  "show-cg": sfDisplayCopy.text("/source_e14a4cf3c9d909c603600c5a"),
+  "clear-cg": sfDisplayCopy.text("/source_75baf76ebb41b0e75fcb840d"),
+  "move-actor": sfDisplayCopy.text("/source_b3a364c2eba9ae023b1b5431"),
+  "set-tone": sfDisplayCopy.text("/source_5bddf6a1c0f552c1a386eb48"),
+  "play-audio": sfDisplayCopy.text("/source_3cc14feed62596729dfb8e13"),
+  "stop-audio": sfDisplayCopy.text("/source_ad05ba0ec66858337fd83f65"),
+  transition: sfDisplayCopy.text("/source_053b6d3e6323ac8719687966"),
+  wait: sfDisplayCopy.text("/source_cdcc102d1aab0f3ad61d7b16"),
+  camera: sfDisplayCopy.text("/source_48b9fe7f8f52488e267d45e1"),
+  shake: sfDisplayCopy.text("/source_44349279c2024e33e590f5dd"),
+  flash: sfDisplayCopy.text("/source_c687c64eecc48c5d658368b1"),
+  mask: sfDisplayCopy.text("/source_4f709d0cdfd89be40c06ce1e"),
+  "restore-snapshot": sfDisplayCopy.text("/source_1053e92ce289edb858c4d635"),
+}
+
   const sfProjectCopy = useSfProjectCopy()
 
   const [pkg, setPkg] = useState<ProductRuntimePackageV1 | null>(null),
@@ -427,10 +431,10 @@ export default function BuildInspector({
                           }
                         >
                           {[
-                            ["narration", "旁白"],
-                            ["dialogue", "对白"],
-                            ["action", "动作"],
-                            ["system", "提示"],
+                            ["narration", sfDisplayCopy.text("/source_d7ccc83c58b44901a7d25417")],
+                            ["dialogue", sfDisplayCopy.text("/source_0997958e9b89e4d258c19c3b")],
+                            ["action", sfDisplayCopy.text("/source_a49a9c5f38692f1d881fa86b")],
+                            ["system", sfDisplayCopy.text("/source_f56c6c82203b33f632fb357d")],
                           ].map(([id, label]) => (
                             <option key={id} value={id}>
                               {label}
@@ -768,13 +772,13 @@ export default function BuildInspector({
                       <label key={k}>
                         {
                           {
-                            durationMs: "时长（毫秒）",
-                            order: "顺序",
-                            volume: "音量（0～1）",
-                            x: "水平位置",
-                            y: "垂直位置",
-                            scale: "缩放",
-                            opacity: "透明度",
+                            durationMs: sfDisplayCopy.text("/source_3b3fb27b3e906217b055162c"),
+                            order: sfDisplayCopy.text("/source_da9f12481a07718a31ec49b6"),
+                            volume: sfDisplayCopy.text("/source_76010db93354af448aaafcdf"),
+                            x: sfDisplayCopy.text("/source_5484805add5582525620268f"),
+                            y: sfDisplayCopy.text("/source_985aade0a01364fde717c98e"),
+                            scale: sfDisplayCopy.text("/source_1fd21313f7e163181d56bc85"),
+                            opacity: sfDisplayCopy.text("/source_05f1293993aea38ab788d0bd"),
                           }[k]
                         }
                         <input
@@ -797,10 +801,10 @@ export default function BuildInspector({
                         <label key={k}>
                           {
                             {
-                              actorKey: "角色标识",
-                              slot: "位置／音频通道",
-                              tone: "色调／效果名称",
-                              snapshotKey: "舞台快照标识",
+                              actorKey: sfDisplayCopy.text("/source_1bb6ba42be2d6b43d9ca5e9d"),
+                              slot: sfDisplayCopy.text("/source_d435d94cc62b3175dffb4bf0"),
+                              tone: sfDisplayCopy.text("/source_46828786b47fd7f5c0d33897"),
+                              snapshotKey: sfDisplayCopy.text("/source_951e6af4ee3697a15b19e750"),
                             }[k]
                           }
                           <input

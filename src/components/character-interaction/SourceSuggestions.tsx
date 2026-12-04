@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -9,14 +10,18 @@ import {useAIConfigStore} from '../../stores/ai-config'
 import {isAIConfigReady} from '../../lib/ai/config-readiness'
 import {generateChatSourceReviewSuggestionsV1, readLatestChatSourceReviewRunV1, recoverChatSourceReviewRunV1, cancelChatSourceReviewRunV1, type ChatSourceReviewRunViewV1} from '../../lib/character-interaction/source-review-harness'
 
-const PURPOSES = {identity: '身份与价值观', motivation: '目标与顾虑', voice: '语言与举止', knowledge: '事实与经历'}
-const CAUTIONS = {ordinary: '仍需作者判断', secret: '留意秘密与知情范围', future: '留意尚未发生的情节', uncertain: '原文有待判断之处'}
+
+
 
 export default function SourceSuggestions(props: {
   scope: WorkspaceScope; revision: number; projectionHash: string; fragmentKeys: string[]; disabled: boolean
   labels: Map<string, string>
   actors: Array<{key: string; label: string; knownFragmentKeys: string[] | null}>
 }) {
+ const sfDisplayCopy=useSfDisplayCopy()
+const PURPOSES = {identity: sfDisplayCopy.text("/source_bb8e33ceca8669f6722b3c78"), motivation: sfDisplayCopy.text("/source_44c6403bd5098f1b7a6de1e5"), voice: sfDisplayCopy.text("/source_21f13f1f13095a238d1fe701"), knowledge: sfDisplayCopy.text("/source_3aac4eaba45be50e47d8c2c9")}
+const CAUTIONS = {ordinary: sfDisplayCopy.text("/source_f2338300334d681df431c8f6"), secret: sfDisplayCopy.text("/source_517165f30ac77c772753820a"), future: sfDisplayCopy.text("/source_6704995eb964a1e9ac9bb5e5"), uncertain: sfDisplayCopy.text("/source_4136e6e12a88b32e08815f3e")}
+
   const sfProjectCopy = useSfProjectCopy()
 
   const catalogAllowsAuthoring = evaluateCurrentProductEntryV1('upper.character-interaction').enterable

@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -626,6 +627,9 @@ function MemorySelfCheckSummary({
   candidates: WorkspaceFileCandidateSetV1 | null
   impactPlan: WorkspaceImpactPlanV1 | null
 }) {
+ const sfDisplayCopy=useSfDisplayCopy()
+
+
   const { summary } = report
   const blocked = summary.fileChanged + summary.conflict + summary.extra + summary.invalid
   const fieldLabels: Readonly<Record<string, string>> = {
@@ -644,14 +648,14 @@ function MemorySelfCheckSummary({
     specialRequirements: '特殊要求',
   }
   const changeLabels = {
-    'project-changed': '项目内已修改，等待写入本地',
-    'file-changed': '本地文件已修改，等待确认采纳',
-    conflict: '项目与本地均有修改，需要选边',
-    'file-missing': '本地文件缺失，可恢复或按规则处理',
-    'file-extra': '本地存在未登记文件，需要人工处理',
-    invalid: '文件身份、格式或只读证据异常',
-    'same-change': '两侧改动一致，等待提交新基线',
-    clean: '已一致',
+    'project-changed': sfDisplayCopy.text("/source_c001298d51842e985ddf8e57"),
+    'file-changed': sfDisplayCopy.text("/source_8c631441033fec43b7847db3"),
+    conflict: sfDisplayCopy.text("/source_e0638215206cbe1edc907ab7"),
+    'file-missing': sfDisplayCopy.text("/source_4bd8c1b24b4fb95cfc899d80"),
+    'file-extra': sfDisplayCopy.text("/source_fe0c6ca42a57ee4711871c99"),
+    invalid: sfDisplayCopy.text("/source_1aca47599b3cdb2cf82cb373"),
+    'same-change': sfDisplayCopy.text("/source_6faa3da80858b98a55c83069"),
+    clean: sfDisplayCopy.text("/source_47db2253141617c8a8ac18b9"),
   } as const
   const changedItems = report.plan.items.filter(item => item.changeKind !== 'clean')
   return (

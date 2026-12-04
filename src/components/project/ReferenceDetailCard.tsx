@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useState } from 'react'
@@ -22,25 +23,7 @@ import {
   REFERENCE_TYPE_CONFIG,
 } from './reference-view'
 
-const WORLDVIEW_LABELS: Record<string, string> = {
-  worldOrigin: '世界来源',
-  powerHierarchy: '力量体系',
-  worldStructure: '世界结构',
-  worldDimensions: '世界尺寸',
-  continentLayout: '大陆分布',
-  regionDimensions: '区域面积',
-  mountainsRivers: '山川河流',
-  climateByRegion: '分区域气候',
-  geographyOverview: '地理总述',
-  historyOverview: '历史总述',
-  races: '种族设定',
-  factionLayout: '势力分布',
-  politicsOverview: '政治制度',
-  economyOverview: '经济制度',
-  cultureOverview: '文化制度',
-  internalConflicts: '矛盾冲突',
-  itemDesign: '道具设计',
-}
+
 
 type DetailTab = 'worldview' | 'characters' | 'outline' | 'deep-analysis' | 'info'
 
@@ -183,6 +166,27 @@ function ReferenceInfoRow({ label, children }: { label: string; children: React.
 }
 
 function ReferenceWorldviewTab({ entries }: { entries: [string, string][] }) {
+ const sfDisplayCopy=useSfDisplayCopy()
+const WORLDVIEW_LABELS: Record<string, string> = {
+  worldOrigin: '世界来源',
+  powerHierarchy: '力量体系',
+  worldStructure: sfDisplayCopy.text("/source_7a7207bc4944699e5efe2e56"),
+  worldDimensions: sfDisplayCopy.text("/source_d3d2d4db39bd7d642785bb13"),
+  continentLayout: sfDisplayCopy.text("/source_dd26bb511e65e5885cea53c1"),
+  regionDimensions: sfDisplayCopy.text("/source_d5fb2675432b62f625c463e8"),
+  mountainsRivers: sfDisplayCopy.text("/source_2d5a90ec3b7874ffc08517c8"),
+  climateByRegion: sfDisplayCopy.text("/source_5a9ff0c17ac8835b9028a9a2"),
+  geographyOverview: sfDisplayCopy.text("/source_74d2d8023c1272e931783032"),
+  historyOverview: sfDisplayCopy.text("/source_d3e10e5889a7dcdbd7a0be21"),
+  races: sfDisplayCopy.text("/source_d6412a8b23b2db1c0a952923"),
+  factionLayout: '势力分布',
+  politicsOverview: '政治制度',
+  economyOverview: sfDisplayCopy.text("/source_b5661e44d5b369e3323434fd"),
+  cultureOverview: '文化制度',
+  internalConflicts: '矛盾冲突',
+  itemDesign: sfDisplayCopy.text("/source_3209824be3c819f341fc6fa5"),
+}
+
   return (
     <div className="space-y-0 divide-y divide-border/40">
       {entries.map(([key, value]) => (

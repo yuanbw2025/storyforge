@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy } from "../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
@@ -61,6 +62,9 @@ type Row = {
 };
 const PRODUCTS = ["avg"] as const;
 export default function AvgPage() {
+ const sfDisplayCopy=useSfDisplayCopy()
+
+
   const sfProjectCopy = useSfProjectCopy()
 
   const { navigation: productNavigation, t: navigationText } = useProductNavigation()
@@ -362,9 +366,9 @@ export default function AvgPage() {
           </div>
             {primaryId !== 'library' && primaryId !== 'player' && <nav className="avg-phases" aria-label={sfProjectCopy.text("/source_5ca18c52162d8a714ecc5f8f")}>
               {[
-                ["source", "S1 · 世界封存"],
-                ["vision", "S2 · 产品定向"],
-                ["production", "S3 · 产品执行"],
+                ["source", sfDisplayCopy.text("/source_de6dea4a0cc59553d4b9a857")],
+                ["vision", sfDisplayCopy.text("/source_eb2abcf36e3e4fdf9d567536")],
+                ["production", sfDisplayCopy.text("/source_8d73294ecce98d31f02580f6")],
               ].map(([id, label]) => (
                 <button key={id} disabled={busy} aria-current={(id === 'source' ? page[0] === 'source' : id === 'vision' ? page[2] === 'S2 · 产品定向' : page[2] === 'S3 · 产品执行') ? 'step' : undefined} onClick={() => go(id)}>
                   {label}

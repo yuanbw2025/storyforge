@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
@@ -47,11 +48,14 @@ const PACE_COLORS: Record<ScenePace, string> = {
   climax: 'bg-error/15 text-error',
 }
 
-const PACE_LABELS: Record<ScenePace, string> = {
-  slow: '慢', medium: '中', fast: '快', climax: '高潮',
-}
+
 
 export default function OutlinePreview({ outlineNodeId, onClose }: Props) {
+ const sfDisplayCopy=useSfDisplayCopy()
+const PACE_LABELS: Record<ScenePace, string> = {
+  slow: '慢', medium: '中', fast: '快', climax: sfDisplayCopy.text("/source_a3dd2da9ba4c82368d19cbc4"),
+}
+
   const sfProjectCopy2 = useSfProjectCopy2()
 
   const sfProjectCopy = useSfProjectCopy()

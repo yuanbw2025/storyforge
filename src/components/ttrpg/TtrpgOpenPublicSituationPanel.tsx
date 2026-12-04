@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -14,6 +15,9 @@ import { reconcileTtrpgOpenStoppedPublicSituationV1 } from '../../lib/ttrpg/open
 type Desk = Awaited<ReturnType<typeof readTtrpgOpenPublicSituationDeskV1>>
 /** Common request does not grant the player-host access to unrevealed GM material. */
 export default function TtrpgOpenPublicSituationPanel(props: { input: TtrpgOpenSituationDeskInputV1; sequence: number; busy: boolean; perform: (job: () => Promise<void>) => Promise<void> }) {
+ const sfDisplayCopy=useSfDisplayCopy()
+
+
   const sfProjectCopy = useSfProjectCopy()
 
   const config = useAIConfigStore(s => s.config), [page, setPage] = useState<Desk>(null)
@@ -88,7 +92,7 @@ export default function TtrpgOpenPublicSituationPanel(props: { input: TtrpgOpenS
     {page?.adopted && <p role="status"><SfProjectMessage id="/source_764f4690aef27da151c8c66a" /></p>}
     {page?.currentWindow && <button disabled={props.busy || page.request?.status === 'dispatched'} onClick={() => void act(async () => { await finishTtrpgOpenPublicSituationDeskV1(input()) }, '本次共同请求已结束，已保存定义和原记录保留。')}>{page.adopted ? <SfProjectMessage2 id="/source_f4fd67de7cfdf3866e56fea0" /> : <SfProjectMessage2 id="/source_475e1801a7ffe0c20ce09711" />}</button>}
     {page?.stopRepairs.map(epochKey => <button key={epochKey} disabled={props.busy} onClick={() => void act(async () => { await reconcileTtrpgOpenStoppedPublicSituationV1({ ...input(), epochKey }) }, '原共同请求结束记录已补齐。')}><SfProjectMessage id="/source_fd3a070744f21833e1a01ca0" /></button>)}
-    {Boolean(page?.accepted.length) && <section aria-label={sfProjectCopy.text("/source_2908e871f2f5058d538cc602")}><h3><SfProjectMessage id="/source_2908e871f2f5058d538cc602" /></h3>{page!.accepted.map(r => <article key={r.templateKey}><p>{r.title} · {{ active: '正在发生', queued: '等待空位', saved: '定义已保存' }[r.status]}</p>
+    {Boolean(page?.accepted.length) && <section aria-label={sfProjectCopy.text("/source_2908e871f2f5058d538cc602")}><h3><SfProjectMessage id="/source_2908e871f2f5058d538cc602" /></h3>{page!.accepted.map(r => <article key={r.templateKey}><p>{r.title} · {{ active: sfDisplayCopy.text("/source_e2c6c51d09a9d2b4fa9e0414"), queued: sfDisplayCopy.text("/source_a855fd34bbcc0e58ce8a29a0"), saved: sfDisplayCopy.text("/source_db03f2bc1ce17ae63655189b") }[r.status]}</p>
       <button disabled={props.busy || !page!.canEnable || r.status !== 'saved'} onClick={() => void act(async () => {
         const event = await enableTtrpgOpenPublicSituationDeskV1({ ...input(), templateKey: r.templateKey, submissionKey: crypto.randomUUID() })
         const result = JSON.parse(event.payloadJson).result as { transition: 'activated' | 'queued' | 'existing' | 'rejected' }

@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -40,6 +41,9 @@ function conditionText(p: TtrpgPredicateV1, name: (key: string) => string): stri
 
 /** Identity-keyed. Sequence refresh only reloads; it never aborts its own in-flight request. */
 export default function TtrpgOpenSituationPanel(props: { input: TtrpgOpenSituationDeskInputV1; sequence: number; busy: boolean; perform: (job: () => Promise<void>) => Promise<void> }) {
+ const sfDisplayCopy=useSfDisplayCopy()
+
+
   const sfProjectCopy = useSfProjectCopy()
 
   const config = useAIConfigStore(s => s.config), [page, setPage] = useState<Desk>(null)
@@ -134,7 +138,7 @@ export default function TtrpgOpenSituationPanel(props: { input: TtrpgOpenSituati
     {page?.receiptPending && candidate && <button disabled={props.busy} onClick={() => void act(async () => { await repairTtrpgOpenSituationDeskV1({ ...input(), candidateHash: candidate.candidateHash }) }, '已补齐原采用回执，未重复采用。')}><SfProjectMessage id="/source_b166d8c4bcbf70806ee557f4" /></button>}
     {page?.currentWindow && <button disabled={props.busy || page.request?.status === 'dispatched'} onClick={() => void act(async () => { await finishTtrpgOpenSituationDeskV1(input()) }, '本次局势拟定已结束，已采用定义和原记录保留。')}>{page.adopted ? <SfProjectMessage2 id="/source_146788eb50ac240b487ed9fb" /> : <SfProjectMessage2 id="/source_3390d85232367750a3e65a3a" />}</button>}
     {page?.stopRepairs.map(epochKey => <aside key={epochKey}><p><SfProjectMessage id="/source_7fbfe2d79bffed51a55ed3c1" /></p><button disabled={props.busy} onClick={() => void act(async () => { await reconcileTtrpgOpenStoppedSituationV1({ ...input(), epochKey }) }, '局势拟定的结束记录已补齐。')}><SfProjectMessage id="/source_ff481beb0b636dfcdf38a76b" /></button></aside>)}
-    {Boolean(page?.accepted.length) && <section aria-label={sfProjectCopy.text("/source_9074efc05e205c32ef2756c7")}><h3><SfProjectMessage id="/source_9074efc05e205c32ef2756c7" /></h3>{page!.accepted.map(r => <article key={r.templateKey}><p>{r.title} · {{ active: '正在发生', queued: '等待空位', saved: '定义已保存' }[r.status]}</p>
+    {Boolean(page?.accepted.length) && <section aria-label={sfProjectCopy.text("/source_9074efc05e205c32ef2756c7")}><h3><SfProjectMessage id="/source_9074efc05e205c32ef2756c7" /></h3>{page!.accepted.map(r => <article key={r.templateKey}><p>{r.title} · {{ active: sfDisplayCopy.text("/source_e2c6c51d09a9d2b4fa9e0414"), queued: sfDisplayCopy.text("/source_a855fd34bbcc0e58ce8a29a0"), saved: sfDisplayCopy.text("/source_db03f2bc1ce17ae63655189b") }[r.status]}</p>
       <button disabled={props.busy || !page!.canEnable || r.status !== 'saved'} onClick={() => void act(async () => {
         const event = await enableTtrpgOpenSituationDeskV1({ ...input(), templateKey: r.templateKey, submissionKey: crypto.randomUUID() })
         const result = JSON.parse(event.payloadJson).result as { transition: 'activated' | 'queued' | 'existing' | 'rejected' }

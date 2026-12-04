@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -22,6 +23,9 @@ export default function AuthorInspector({
   page: string;
   onProduction: () => void;
 }) {
+ const sfDisplayCopy=useSfDisplayCopy()
+
+
   const sfProjectCopy = useSfProjectCopy()
 
   const [pkg, setPkg] = useState<ProductRuntimePackageWithTtrpgV2 | null>(null),
@@ -143,18 +147,18 @@ export default function AuthorInspector({
                             <strong>
                               {(
                                 {
-                                  description: "描述",
-                                  truth: "真相",
-                                  pitch: "梗概",
-                                  epilogue: "尾声",
-                                  body: "内容",
+                                  description: sfDisplayCopy.text("/source_dc2ba467fc7ac96247845dff"),
+                                  truth: sfDisplayCopy.text("/source_588da2e5bb71fe3778787075"),
+                                  pitch: sfDisplayCopy.text("/source_2836f4a875bafef522a9843c"),
+                                  epilogue: sfDisplayCopy.text("/source_48a88d877a9fbebf84125711"),
+                                  body: sfDisplayCopy.text("/source_cf6517e8dfd9805afe38ee99"),
                                   goal: "目标",
-                                  visibility: "可见范围",
-                                  controller: "控制者",
-                                  attributes: "属性",
+                                  visibility: sfDisplayCopy.text("/source_9a5ac310e42f2354091b05e9"),
+                                  controller: sfDisplayCopy.text("/source_71ba7b1dd5a3d3b7b3df9b89"),
+                                  attributes: sfDisplayCopy.text("/source_86de52d178203799951d818b"),
                                   resources: "资源",
-                                  revealRule: "揭示规则",
-                                  sourceRefs: "来源",
+                                  revealRule: sfDisplayCopy.text("/source_bf9b0000b2a2b087d79d77b2"),
+                                  sourceRefs: sfDisplayCopy.text("/source_bdef2fb796f2e8cc7663f120"),
                                   role: "角色",
                                 } as Record<string, string>
                               )[k] ?? k}

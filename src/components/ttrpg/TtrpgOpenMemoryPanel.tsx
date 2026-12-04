@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
@@ -9,13 +10,16 @@ import type { TtrpgOpenMemoryDraftV1 } from '../../lib/ttrpg/open-memory-contrac
 
 type MemoryPage = Awaited<ReturnType<typeof readTtrpgOpenNarrativeMemoriesV1>>
 type Submission = Parameters<typeof recordTtrpgOpenDeskMemoryV1>[0]
-const reliabilityLabels = { observed: '亲历记录', hearsay: '听来的消息', belief: '个人推测' }
+
 const audienceLabels = { public: '公开', party: '本次全队', private: '指定角色', 'gm-only': '仅主持' }
 
 /** Parent keys this panel by the confirmed human identity; no model context is assembled here. */
 export default function TtrpgOpenMemoryPanel(props: {
   input: TtrpgOpenTableInputV1; sequence: number; busy: boolean; perform: (job: () => Promise<void>) => Promise<void>
 }) {
+ const sfDisplayCopy=useSfDisplayCopy()
+const reliabilityLabels = { observed: sfDisplayCopy.text("/source_33ea79dfda2aca1a30115e33"), hearsay: sfDisplayCopy.text("/source_d624d0ea3bd708134ffd1d28"), belief: sfDisplayCopy.text("/source_a107c354fdcc4c222255efaa") }
+
   const sfProjectCopy = useSfProjectCopy()
 
   const [page, setPage] = useState<MemoryPage | null>(null), [error, setError] = useSfProjectMessageState(''), [saved, setSaved] = useState(false)

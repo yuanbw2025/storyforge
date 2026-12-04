@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
@@ -79,22 +80,9 @@ import TextOpenWorldExperienceFeedback from './TextOpenWorldExperienceFeedback'
 
 const TextOpenWorldWorldRecordPanel = lazy(() => import('./TextOpenWorldWorldRecordPanel'))
 
-const QUEST_STATUS_LABELS = {
-  revealed: '可接取',
-  accepted: '已接受',
-  active: '进行中',
-  suspended: '等待玩家',
-  completed: '已完成',
-  failed: '已失败',
-  expired: '已过期',
-  abandoned: '已放弃',
-  withdrawn: '已撤回',
-} as const
 
-const NOTIFICATION_CATEGORY_LABELS: Record<TextOpenWorldPlayerNotificationCategoryV1, string> = {
-  player: '角色', inventory: '物品', quest: '任务', world: '世界', relationship: '关系',
-  combat: '战斗', achievement: '成就', 'random-event': '随机事件',
-}
+
+
 
 async function resolveRuntimeAIFailure(error: unknown): Promise<TextOpenWorldRuntimeAIFailureV1> {
   const known = textOpenWorldRuntimeAIPlayerFailureV1(error)
@@ -106,6 +94,23 @@ async function resolveRuntimeAIFailure(error: unknown): Promise<TextOpenWorldRun
 }
 
 export default function TextOpenWorldVNextPlayer() {
+ const sfDisplayCopy=useSfDisplayCopy()
+const QUEST_STATUS_LABELS = {
+  revealed: sfDisplayCopy.text("/source_ae47da87f93440fc473b609b"),
+  accepted: sfDisplayCopy.text("/source_019d506e3b96ed1df188c17b"),
+  active: sfDisplayCopy.text("/source_dc9591e56d502b436c29bdd2"),
+  suspended: sfDisplayCopy.text("/source_c5bb8da78675fc78188d42c5"),
+  completed: '已完成',
+  failed: sfDisplayCopy.text("/source_7e9ef4d39655399e914a443b"),
+  expired: sfDisplayCopy.text("/source_2fe0e3339ac4d1bb337b06c5"),
+  abandoned: sfDisplayCopy.text("/source_b6719689189554a458cc745a"),
+  withdrawn: sfDisplayCopy.text("/source_7c50995dd29c50a32d736c8f"),
+} as const
+const NOTIFICATION_CATEGORY_LABELS: Record<TextOpenWorldPlayerNotificationCategoryV1, string> = {
+  player: '角色', inventory: '物品', quest: '任务', world: '世界', relationship: '关系',
+  combat: sfDisplayCopy.text("/source_a642a31e11820a4e919881ad"), achievement: sfDisplayCopy.text("/source_100ce3f2ec074c8328e9b438"), 'random-event': sfDisplayCopy.text("/source_f8b3819f8bab0ca828c674cd"),
+}
+
   const sfProjectCopy = useSfProjectCopy()
 
   const store = useTextOpenWorldPlayerStore()

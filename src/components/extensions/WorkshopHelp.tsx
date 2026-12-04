@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useState, type ReactNode } from 'react'
@@ -5,18 +6,21 @@ import { Link } from 'react-router'
 import developerPrompt from './developer-prompt.generated.txt?raw'
 
 const docs = 'https://docs.storyforge-lab.com/workshop/'
-const capabilities = [
-  ['便笺、线索卡与看板', '增加自己的界面和数据，按作品保存；适合先做一个小工具。'],
-  ['世界年表与故事进程', '用新的界面添加或替换这两个模块，沿用已有历史记录。'],
-  ['AI 灵感与生成流程', '声明自己的任务和结果格式，或分享节点流程；由作者开始并确认。'],
-  ['世界设定与跑团规则', '把选择的内容确认到世界词条，或用已有格式制作版本化规则包。'],
-  ['资料查询与外部工具', '接入声明的网站或 MCP 工具，明确发送内容与服务要求。'],
-  ['内容与插件组合', '分享无代码卡片包，或把一组准确版本的插件组合交付。'],
-]
+
 function GuideLink({ page, children }: { page: string; children: ReactNode }) {
   return <a href={`${docs}${page}`} target="_blank" rel="noopener noreferrer">{children} ↗</a>
 }
 export default function WorkshopHelp({ develop, query }: { develop: boolean; query: string }) {
+ const sfDisplayCopy=useSfDisplayCopy()
+const capabilities = [
+  ['便笺、线索卡与看板', sfDisplayCopy.text("/source_009f34e41e3243d8bcd28384")],
+  ['世界年表与故事进程', sfDisplayCopy.text("/source_010c04d5f5ec63ab8a02a7e5")],
+  ['AI 灵感与生成流程', sfDisplayCopy.text("/source_85066c5826df42f3fe900593")],
+  ['世界设定与跑团规则', sfDisplayCopy.text("/source_d7cb031e2ebd4ab2e5ef9e95")],
+  ['资料查询与外部工具', sfDisplayCopy.text("/source_9ec6386482c6f395e4a6d525")],
+  ['内容与插件组合', sfDisplayCopy.text("/source_a8de7977dea3a1a1a242fdd7")],
+]
+
   const sfProjectCopy2 = useSfProjectCopy2()
 
   const sfProjectCopy = useSfProjectCopy()

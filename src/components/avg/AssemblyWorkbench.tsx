@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -35,8 +36,8 @@ import { AVG_MODULE_CONTRACTS_V1, avgNativeModuleSwitchesV1 } from '../../lib/av
 
 type View = Awaited<ReturnType<typeof readAvgAssemblyWorkspaceV1>>
 type Section = 'dialogue' | 'system' | 'stage' | 'media' | 'production'
-const SECTIONS: Array<[Section,string]> = [['dialogue','对白与选择'],['system','系统规则'],['stage','演出与配音'],['media','素材'],['production','制作与试玩']]
-const CUE_NAMES: Partial<Record<AvgPresentationCue['type'],string>> = { 'set-tone':'色调','set-background':'背景','show-actor':'立绘','show-cg':'CG','play-audio':'声音',wait:'等待' }
+
+
 const sectionForPage = (page: string): Section => page === 'variables' ? 'system' : ['visual','audio'].includes(page) ? 'stage' : page === 'media-all' ? 'media' : page === 'narrative' ? 'dialogue' : 'production'
 const VisualPlanningPanel = lazy(()=>import('./VisualPlanningPanel'))
 const SoundRequirementsPanel = lazy(()=>import('./SoundRequirementsPanel'))
@@ -48,6 +49,10 @@ export default function AssemblyWorkbench({scope,productionId,page,onSource,onPr
   scope:WorkspaceScope;productionId:number|null;page:string;onSource:()=>void;onPreviewStarted:(sessionId:number)=>void;
   onRegisterFlush?:(flush:(()=>Promise<void>)|null)=>void;soundLocalRepairEnabled?:boolean
 }) {
+ const sfDisplayCopy=useSfDisplayCopy()
+const CUE_NAMES: Partial<Record<AvgPresentationCue['type'],string>> = { 'set-tone':sfDisplayCopy.text("/source_5bddf6a1c0f552c1a386eb48"),'set-background':'背景','show-actor':sfDisplayCopy.text("/source_8797e8c0b84ba7fb0dd5fa81"),'show-cg':'CG','play-audio':'声音',wait:sfDisplayCopy.text("/source_cdcc102d1aab0f3ad61d7b16") }
+const SECTIONS: Array<[Section,string]> = [['dialogue',sfDisplayCopy.text("/source_719c7b86b04c0237f29dde2a")],['system',sfDisplayCopy.text("/source_e4bb74f83b57ec65278e6258")],['stage',sfDisplayCopy.text("/source_50e7d015b01220c3946b3d02")],['media',sfDisplayCopy.text("/source_2575cf565ab49d1936afa87a")],['production',sfDisplayCopy.text("/source_7cab2814af6027be3e6ad9ba")]]
+
   const sfProjectCopy2 = useSfProjectCopy2()
 
   const sfProjectCopy = useSfProjectCopy()

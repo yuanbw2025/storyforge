@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -33,21 +34,9 @@ const STATUS_TABS: { key: FactTab; label: string }[] = [
 
 const EXCEPTION_STATUSES: FactStatus[] = ['stale', 'source-missing', 'invalid-range']
 
-const STATUS_LABEL: Record<FactStatus, string> = {
-  candidate: '候选',
-  confirmed: 'Canon',
-  superseded: '已取代',
-  rejected: '已否决',
-  stale: '证据过期',
-  'source-missing': '来源/主体缺失',
-  'invalid-range': '时序区间失效',
-}
 
-const STATUS_HINT: Partial<Record<FactStatus, string>> = {
-  stale: '来源正文已修改，原证据引文不再成立；重新确认前不会注入生成。',
-  'source-missing': '引用的角色/章节/来源被删除或无法映射；需要人工判断是否仍保留。',
-  'invalid-range': 'validFrom/validTo 指向的章节已失效；需要人工重设或确认。',
-}
+
+
 
 export default function FactLibraryPanel({
   project,
@@ -56,6 +45,22 @@ export default function FactLibraryPanel({
   project: Project
   initialFactId?: number | null
 }) {
+ const sfDisplayCopy=useSfDisplayCopy()
+const STATUS_LABEL: Record<FactStatus, string> = {
+  candidate: '候选',
+  confirmed: sfDisplayCopy.text("/source_7780172200243361b7df5062"),
+  superseded: sfDisplayCopy.text("/source_196f9a26cba752304f6b17b6"),
+  rejected: sfDisplayCopy.text("/source_2b5c73a052bfabc555af5dce"),
+  stale: sfDisplayCopy.text("/source_e41b628cafd75e7c9b9bf6af"),
+  'source-missing': sfDisplayCopy.text("/source_17451d02c6fe6589b1c6501b"),
+  'invalid-range': sfDisplayCopy.text("/source_0a061bdae5c8ff2c45af0205"),
+}
+const STATUS_HINT: Partial<Record<FactStatus, string>> = {
+  stale: sfDisplayCopy.text("/source_1d858e48fafe8475861287a5"),
+  'source-missing': sfDisplayCopy.text("/source_f91c675a1d9da229521b73ca"),
+  'invalid-range': sfDisplayCopy.text("/source_129f1e6272d71d4881cc76dd"),
+}
+
   const sfProjectCopy2 = useSfProjectCopy2()
 
   const sfProjectCopy = useSfProjectCopy()

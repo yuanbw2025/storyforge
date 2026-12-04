@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
@@ -30,14 +31,17 @@ import { useProjectStore } from '../../stores/project'
 import { useDialog } from '../shared/Dialog'
 import { useActiveWork } from '../../hooks/useActiveWork'
 
-const TRANSITION_LABELS = {
-  enter: '首次确认',
-  advance: '突破',
-  regress: '倒退',
-  switch: '改道',
-} as const
+
 
 export default function CultivationProgressPanel({ project }: { project: Project }) {
+ const sfDisplayCopy=useSfDisplayCopy()
+const TRANSITION_LABELS = {
+  enter: sfDisplayCopy.text("/source_9ec01712a40ce1ec7124cf03"),
+  advance: sfDisplayCopy.text("/source_61191b616cdbf6e3a6308fac"),
+  regress: sfDisplayCopy.text("/source_5524d56c03afb14e0f6823f5"),
+  switch: sfDisplayCopy.text("/source_36dfbcebb821addfe191a8c4"),
+} as const
+
   const sfProjectCopy2 = useSfProjectCopy2()
 
   const sfProjectCopy = useSfProjectCopy()

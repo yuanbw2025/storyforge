@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -17,7 +18,7 @@ type Props = {
   disabled: boolean; canEdit: boolean; onPending: (value: boolean) => void
   onAction: (action: () => Promise<void>) => Promise<void>; onReload: () => Promise<void>; onNotice?: (text: string) => void
 }
-const NAMES = { bgm: '背景音乐', ambience: '环境声', sfx: '一次性音效' }
+
 
 /** Save requirements before preparation/start. A closed processor still
  * permits a reviewable draft; this panel never plays or changes any audio. */
@@ -29,6 +30,9 @@ export default function SoundProcessingDraftPanel({ workspace, ...props }: Props
 }
 function SavedSoundProcessingDraft({ scope, sound, saved, expectedDraftRevision, disabled, canEdit,
   onPending, onAction, onReload, onNotice }: Omit<Props, 'workspace'> & { sound: AvgSoundPlanningScopeV1; saved?: AvgAudioProductionProcessingPlan }) {
+ const sfDisplayCopy=useSfDisplayCopy()
+const NAMES = { bgm: sfDisplayCopy.text("/source_3c3638bb300c2032fec39135"), ambience: sfDisplayCopy.text("/source_ddb3bf0b2a687927e8d86858"), sfx: sfDisplayCopy.text("/source_fe93fc3faf0be2d630da3593") }
+
   const sfProjectCopy = useSfProjectCopy()
 
   const targets = avgSoundProcessingDraftTargetsV1(sound)

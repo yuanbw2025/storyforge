@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
@@ -11,10 +12,7 @@ import type {
   TextOpenWorldResponsibilityStateV1,
 } from '../../lib/open-world/responsibility-progress'
 
-const LABELS: Record<TextOpenWorldResponsibilityStateV1, string> = {
-  'not-started': '尚未开始', running: '正在制作', blocked: '等待处理',
-  failed: '验证或执行失败', ready: '可进入组装', stale: '来源已失效',
-}
+
 
 export interface TextOpenWorldResponsibilityOverviewProps {
   scope: WorkspaceScope
@@ -26,6 +24,12 @@ export interface TextOpenWorldResponsibilityOverviewProps {
 }
 
 export default function TextOpenWorldResponsibilityOverview(props: TextOpenWorldResponsibilityOverviewProps) {
+ const sfDisplayCopy=useSfDisplayCopy()
+const LABELS: Record<TextOpenWorldResponsibilityStateV1, string> = {
+  'not-started': sfDisplayCopy.text("/source_541e6553303b9e13a101aa8e"), running: sfDisplayCopy.text("/source_78426880e6a3844bda5a759c"), blocked: sfDisplayCopy.text("/source_8fb3a3261b4386457f8adef2"),
+  failed: sfDisplayCopy.text("/source_a726eb7554432e93df969ac7"), ready: sfDisplayCopy.text("/source_41cf9e7a90e05b7f143efd91"), stale: sfDisplayCopy.text("/source_2afe57ef9374c47d13639b52"),
+}
+
   const sfProjectCopy = useSfProjectCopy()
 
   const { projectId, worldId, workId } = props.scope

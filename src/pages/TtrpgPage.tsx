@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy } from "../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
@@ -83,6 +84,9 @@ type Row = {
 const sameScope = (a: WorkspaceScope | null, b: WorkspaceScope | null) => Boolean(a && b &&
   a.projectId === b.projectId && a.worldId === b.worldId && a.workId === b.workId);
 export default function TtrpgPage() {
+ const sfDisplayCopy=useSfDisplayCopy()
+
+
   const sfProjectCopy = useSfProjectCopy()
 
   const { navigation: productNavigation, t: navigationText } = useProductNavigation()
@@ -516,9 +520,9 @@ export default function TtrpgPage() {
             {!["library", "player", "community"].includes(primary) && (
               <nav className="avg-phases" aria-label={sfProjectCopy.text("/source_5ca18c52162d8a714ecc5f8f")}>
                 {[
-                  ["source", "S1 · 世界封存"],
-                  ["vision", "S2 · 产品定向"],
-                  ["production", "S3 · 产品执行"],
+                  ["source", sfDisplayCopy.text("/source_de6dea4a0cc59553d4b9a857")],
+                  ["vision", sfDisplayCopy.text("/source_eb2abcf36e3e4fdf9d567536")],
+                  ["production", sfDisplayCopy.text("/source_8d73294ecce98d31f02580f6")],
                 ].map(([id, label]) => (
                   <button key={id} disabled={busy} onClick={() => go(id)}>
                     {label}

@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
@@ -16,13 +17,16 @@ type Props = {
   disabled: boolean; canEdit: boolean; onPending: (value: boolean) => void
   onAction: (action: () => Promise<void>) => Promise<void>; onReload: () => Promise<void>; onNotice: (text: string) => void
 }
-const NAMES = { bgm: '背景音乐', ambience: '环境声', sfx: '一次性音效' }
+
   const curated = listAvgSoundLibraryMetadataV2()
 
 /** Author requirements only; original bytes and hearing are reviewed later.
  * The separate draft-editor switch cannot grant any formal execution rights. */
 export default function SoundRequirementsPanel({ scope, workspace, expectedDraftRevision, disabled, canEdit,
   onPending, onAction, onReload, onNotice }: Props) {
+ const sfDisplayCopy=useSfDisplayCopy()
+const NAMES = { bgm: sfDisplayCopy.text("/source_3c3638bb300c2032fec39135"), ambience: sfDisplayCopy.text("/source_ddb3bf0b2a687927e8d86858"), sfx: sfDisplayCopy.text("/source_fe93fc3faf0be2d630da3593") }
+
   const sfProjectCopy2 = useSfProjectCopy2()
 
   const sfProjectCopy = useSfProjectCopy()

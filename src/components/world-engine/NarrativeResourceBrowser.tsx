@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
@@ -8,12 +9,16 @@ import { authorWorldQueryV1, bindWorldQueryResourcesV1, closeWorldQueryAccessV1,
 import type { ContextResourceDescriptorV1 } from '../../lib/registry/types'
 import type { WorldQueryAccessV1, WorldQueryItemV1, WorldQueryResultV1, WorldQueryV1 } from '../../lib/types/world-query'
 
-const kindLabels = { entity: '实体', event: '事件', assertion: '事实', relation: '关系', rule: '规则', 'epistemic-event': '认知', development: '发展与承诺', disclosure: '揭示' }
-const diagnosticLabels: Record<string, string> = { 'unknown-time': '部分内容未记录这个时间，未当作命中。', 'incomparable-time': '部分时间不能与当前时制比较。',
-  insufficient: '完整内容或证据超出当前权限或预算，请缩小条件后重试。', conflict: '这个时点存在互相冲突的已确认状态，需要作者裁决。',
-  budget: '已达到本次展开上限。', missing: '当前已编译且获授权的范围内没有命中。', unsupported: '这个版本尚不支持所选能力。' }
+
+
 
 export default function NarrativeResourceBrowser({ access: authorAccess }: { access: WorldQueryAccessV1 }) {
+ const sfDisplayCopy=useSfDisplayCopy()
+const kindLabels = { entity: sfDisplayCopy.text("/source_622e37bcf1ae7f5d1b9d45f7"), event: '事件', assertion: sfDisplayCopy.text("/source_932ec54e1387791214fa40a8"), relation: '关系', rule: '规则', 'epistemic-event': sfDisplayCopy.text("/source_0e3588711a87cb64ea73416d"), development: sfDisplayCopy.text("/source_c5a1e90765dc6529681f7163"), disclosure: sfDisplayCopy.text("/source_1ef97ff4dfe1a689ee7b95cd") }
+const diagnosticLabels: Record<string, string> = { 'unknown-time': sfDisplayCopy.text("/source_4030bcd31364847e0b890890"), 'incomparable-time': sfDisplayCopy.text("/source_2a7ebdc98774c4bed389cb94"),
+  insufficient: sfDisplayCopy.text("/source_45887dbb5a13333b1bbc9084"), conflict: sfDisplayCopy.text("/source_824225cad5f3b197333403cf"),
+  budget: sfDisplayCopy.text("/source_0a5a62bb135c572d49fbdffb"), missing: sfDisplayCopy.text("/source_0434ce1ab9a99e0f36a2437b"), unsupported: sfDisplayCopy.text("/source_630f19616b186ec4b9ee3da4") }
+
   const sfProjectCopy = useSfProjectCopy()
 
   const [access, setAccess] = useState(authorAccess), [catalog, setCatalog] = useState<ContextResourceDescriptorV1[]>([])

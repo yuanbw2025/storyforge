@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -73,11 +74,7 @@ const EMPTY_ADJUDICATION_SPLIT_STATE: Record<EvalSplit, AdjudicationSplitViewSta
   'held-out': { checkpoint: null, score: null },
 }
 
-const CONTEXT_VARIANT_LABELS: Record<ContextCompressionEvalRecordV1['variant'], string> = {
-  'full-source': '全文基线',
-  'deterministic-truncation': '旧截断',
-  'semantic-compression': '语义压缩',
-}
+
 
 const STATUS_LABELS: Record<H4LongConsistencyRunCheckpointV1['status'], string> = {
   running: '可恢复',
@@ -256,6 +253,13 @@ function downloadJson(raw: string, filename: string): void {
 }
 
 export default function HarnessEvalPanel() {
+ const sfDisplayCopy=useSfDisplayCopy()
+const CONTEXT_VARIANT_LABELS: Record<ContextCompressionEvalRecordV1['variant'], string> = {
+  'full-source': sfDisplayCopy.text("/source_51bdd25b42435be09a4ba19c"),
+  'deterministic-truncation': sfDisplayCopy.text("/source_e42415a26687adb953be2f8f"),
+  'semantic-compression': sfDisplayCopy.text("/source_c4a0126631ff1a40bf365fc0"),
+}
+
   const sfProjectCopy2 = useSfProjectCopy2()
 
   const sfProjectCopy = useSfProjectCopy()

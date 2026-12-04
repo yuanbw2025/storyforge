@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -22,31 +23,11 @@ import type {
 } from '../../lib/types'
 import TextOpenWorldQuestPackagingPanel from './TextOpenWorldQuestPackagingPanel'
 
-const CATEGORY_LABELS: Record<TextOpenWorldPlayerQuestLogCategoryV1, string> = {
-  main: '主线',
-  significant: '重要支线',
-  ordinary: '普通支线',
-  random: '随机任务',
-}
 
-const STATUS_LABELS: Record<TextOpenWorldPlayerQuestLogStatusV1, string> = {
-  revealed: '可接取',
-  accepted: '已接受',
-  active: '进行中',
-  suspended: '等待玩家',
-  completed: '已完成',
-  failed: '永久失败',
-  expired: '已过期',
-  abandoned: '已放弃',
-  withdrawn: '已撤回',
-}
 
-const OBJECTIVE_STATUS_LABELS = {
-  inactive: '未开始',
-  active: '进行中',
-  completed: '已完成',
-  failed: '未完成',
-} as const
+
+
+
 
 const CURRENT_STATUSES = new Set<TextOpenWorldPlayerQuestLogStatusV1>([
   'revealed', 'accepted', 'active', 'suspended',
@@ -170,6 +151,31 @@ export interface TextOpenWorldQuestLogPanelProps {
 }
 
 export default function TextOpenWorldQuestLogPanel(props: TextOpenWorldQuestLogPanelProps) {
+ const sfDisplayCopy=useSfDisplayCopy()
+const CATEGORY_LABELS: Record<TextOpenWorldPlayerQuestLogCategoryV1, string> = {
+  main: '主线',
+  significant: sfDisplayCopy.text("/source_48d595aa5da8db6644e79e22"),
+  ordinary: sfDisplayCopy.text("/source_7a9f85ec36f47e5ba23c6a0e"),
+  random: sfDisplayCopy.text("/source_044b013d4fab4abf157812be"),
+}
+const STATUS_LABELS: Record<TextOpenWorldPlayerQuestLogStatusV1, string> = {
+  revealed: sfDisplayCopy.text("/source_ae47da87f93440fc473b609b"),
+  accepted: sfDisplayCopy.text("/source_019d506e3b96ed1df188c17b"),
+  active: sfDisplayCopy.text("/source_dc9591e56d502b436c29bdd2"),
+  suspended: sfDisplayCopy.text("/source_c5bb8da78675fc78188d42c5"),
+  completed: '已完成',
+  failed: sfDisplayCopy.text("/source_f76879ee1935a901afbb17e2"),
+  expired: sfDisplayCopy.text("/source_2fe0e3339ac4d1bb337b06c5"),
+  abandoned: sfDisplayCopy.text("/source_b6719689189554a458cc745a"),
+  withdrawn: sfDisplayCopy.text("/source_7c50995dd29c50a32d736c8f"),
+}
+const OBJECTIVE_STATUS_LABELS = {
+  inactive: sfDisplayCopy.text("/source_f6e0d6919f8e55ded60f6a37"),
+  active: sfDisplayCopy.text("/source_dc9591e56d502b436c29bdd2"),
+  completed: '已完成',
+  failed: '未完成',
+} as const
+
   const sfProjectCopy2 = useSfProjectCopy2()
 
   const sfProjectCopy = useSfProjectCopy()

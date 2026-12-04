@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -22,14 +23,7 @@ const SEVERITY_CONFIG = {
   low: { icon: Info, color: 'text-accent', bg: 'bg-accent/10', border: 'border-accent/30', label: '轻微' },
 }
 
-const ISSUE_TYPE_LABELS: Record<string, string> = {
-  logic: '逻辑问题',
-  consistency: '前后不一致',
-  plot: '情节问题',
-  character: '角色行为',
-  timeline: '时间线问题',
-  other: '其他问题',
-}
+
 
 type RewriteMap = Record<string, RewriteResult>
 type AcceptedChanges = Record<string, Set<string>> // issueId -> Set of changeIds
@@ -50,6 +44,16 @@ export default function ChapterReviewDialog({
   onReview,
   onRewrite,
 }: Props) {
+ const sfDisplayCopy=useSfDisplayCopy()
+const ISSUE_TYPE_LABELS: Record<string, string> = {
+  logic: sfDisplayCopy.text("/source_0bb550784b89ee3e190fb41a"),
+  consistency: sfDisplayCopy.text("/source_4cc3e4e05af75c16787458a2"),
+  plot: sfDisplayCopy.text("/source_8c14187eab7336b5ef5d5bed"),
+  character: sfDisplayCopy.text("/source_a3e38797e69831f137c73d49"),
+  timeline: sfDisplayCopy.text("/source_11b3d8dacd5ba4c1f0c04959"),
+  other: sfDisplayCopy.text("/source_8e78f846ac5474493dc683b9"),
+}
+
   const sfProjectCopy = useSfProjectCopy()
 
   const [applyError, setApplyError] = useState('')

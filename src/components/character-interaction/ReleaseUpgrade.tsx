@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -8,12 +9,7 @@ import {readChatReleaseUpgradePlanV1, type ChatReleaseUpgradePlanV1} from '../..
 import {copyChatSaveToReleaseV1} from '../../lib/character-interaction/release-upgrade'
 import ExperienceInfo from './ExperienceInfo'
 
-const blockers: Record<ChatReleaseUpgradePlanV1['blockers'][number], string> = {
-  'closed-save': '这个存档已结束或归档，请继续使用原存档。',
-  'unfinished-run': '还有未结束或结果待确认的生成任务，请先在原存档恢复或取消。',
-  'pending-edit': '请先完成或取消原存档中的历史改写。',
-  'pending-situation': '请先在原存档完成当前新情境的处理。',
-}
+
 const changes = {title: '作品名称', description: '作品介绍', pictures: '图片', 'release-metadata': '版本说明'}
 
 export default function ReleaseUpgrade({scope, sessionId, disabled, releases, rollback, onCopied, onRollback}: {
@@ -23,6 +19,14 @@ export default function ReleaseUpgrade({scope, sessionId, disabled, releases, ro
   onCopied: (sessionId: number) => Promise<void>
   onRollback: (sessionId: number) => Promise<void>
 }) {
+ const sfDisplayCopy=useSfDisplayCopy()
+const blockers: Record<ChatReleaseUpgradePlanV1['blockers'][number], string> = {
+  'closed-save': sfDisplayCopy.text("/source_3bac7f344a8c18ed2a7eeaa5"),
+  'unfinished-run': sfDisplayCopy.text("/source_e0f4ddb60c62cbbb73cfa257"),
+  'pending-edit': sfDisplayCopy.text("/source_891307ceeb476304e95aba1b"),
+  'pending-situation': sfDisplayCopy.text("/source_baa6fb95cc971d81fdb55903"),
+}
+
   const sfProjectCopy = useSfProjectCopy()
 
   const [target, setTarget] = useState(''), [error, setError] = useSfProjectMessageState(''), [busy, setBusy] = useState(false)

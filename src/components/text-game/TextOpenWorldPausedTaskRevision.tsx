@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useState } from 'react'
@@ -5,21 +6,24 @@ import type { TextOpenWorldContentRevisionV1, WorkspaceScope } from '../../lib/t
 import { listTextOpenWorldPausedRevisionTargetsV1 } from '../../lib/open-world/production-content-revision'
 
 type Target = Awaited<ReturnType<typeof listTextOpenWorldPausedRevisionTargetsV1>>[number]
-const LABELS: Record<string, string> = {
-  'p2.experience-design': '体验设计与主角', 'p2.gameplay-ruleset': '玩法规则',
-  'p2.presentation-profile': '呈现方式', 'p3.story-architecture': '故事架构与结局',
-  'p4.region-skeleton': '地区与地图', 'p4.player-build': '玩家成长方案',
-  'p5.mainline': '主线', 'p6.significant-threads': '重要故事',
-  'p7.region-narrative-packs': '地区叙事', 'p8.quest-skeletons': '任务结构',
-  'p8.catalog.progression': '成长与技能', 'p8.catalog.encounters': '遭遇',
-  'p8.catalog.items-rewards': '物品与奖励', 'p8.catalog.crafting-economy': '配方与经济',
-  'p8.catalog.npc-runtime': '角色行为', 'p8.catalog.map-interactions': '地点操作',
-  'p8f.quest-finalize': '任务条件与后果', 'p9.scene-scripts': '场景正文', 'p10.system-finalize': '系统配置',
-}
+
 export default function TextOpenWorldPausedTaskRevision(props: {
   scope: WorkspaceScope; productionId: number; controlEpoch: number; busy: boolean;
   onSubmit: (revision: TextOpenWorldContentRevisionV1) => void
 }) {
+ const sfDisplayCopy=useSfDisplayCopy()
+const LABELS: Record<string, string> = {
+  'p2.experience-design': sfDisplayCopy.text("/source_bc8c6ba098c207fb498a959a"), 'p2.gameplay-ruleset': sfDisplayCopy.text("/source_3e890d601a164899cc40a8fd"),
+  'p2.presentation-profile': sfDisplayCopy.text("/source_ca02ad0b6db9fa1a10e74f8f"), 'p3.story-architecture': sfDisplayCopy.text("/source_d6b278d5e8c1c7343c398167"),
+  'p4.region-skeleton': sfDisplayCopy.text("/source_15abd47c3e35be40b32cf44e"), 'p4.player-build': sfDisplayCopy.text("/source_abc9c45a99f286a4a44cbd43"),
+  'p5.mainline': '主线', 'p6.significant-threads': sfDisplayCopy.text("/source_81585d6cccaa7ad16abf3409"),
+  'p7.region-narrative-packs': sfDisplayCopy.text("/source_6ccda46640f9a7f4b313114e"), 'p8.quest-skeletons': sfDisplayCopy.text("/source_07693b366cc0f44a8df13edd"),
+  'p8.catalog.progression': sfDisplayCopy.text("/source_f081cc10407eefa6f7a0bce3"), 'p8.catalog.encounters': sfDisplayCopy.text("/source_1cf797a7bf9460f43c153e2a"),
+  'p8.catalog.items-rewards': sfDisplayCopy.text("/source_a121727a62a99eee3a62927f"), 'p8.catalog.crafting-economy': sfDisplayCopy.text("/source_3c5e83ff186234e259f566f4"),
+  'p8.catalog.npc-runtime': sfDisplayCopy.text("/source_a3e38797e69831f137c73d49"), 'p8.catalog.map-interactions': sfDisplayCopy.text("/source_bbc373642daf200ae98c53df"),
+  'p8f.quest-finalize': sfDisplayCopy.text("/source_f7ef312d10cd41b1432f96c4"), 'p9.scene-scripts': sfDisplayCopy.text("/source_742213e814f92ffa71e57771"), 'p10.system-finalize': sfDisplayCopy.text("/source_3eb621eb41cca699b27d6f34"),
+}
+
   const sfProjectCopy = useSfProjectCopy()
 
   const [targets, setTargets] = useState<Target[] | null>(null)

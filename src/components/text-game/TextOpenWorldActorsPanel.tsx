@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { Store, UserRound } from 'lucide-react'
 import { projectTextOpenWorldActorsV1 } from '../../lib/open-world/actors'
@@ -5,14 +6,9 @@ import { parseTextOpenWorldModulesV1 } from '../../lib/open-world/modules'
 import type { TextOpenWorldEffectStateV1, TextOpenWorldRuntimePackageV1 } from '../../lib/types'
 import type { TextOpenWorldPlayerMediaVisualV1 } from '../../lib/open-world/player-media'
 
-const TIER_LABELS = {
-  mainline: '主线角色',
-  significant: '重要角色',
-  resident: '常驻居民',
-  transient: '临时人物',
-} as const
 
-const ATTITUDE_LABELS = { good: '友好', neutral: '一般', bad: '冷淡' } as const
+
+
 
 export default function TextOpenWorldActorsPanel(props: {
   runtimePackage: TextOpenWorldRuntimePackageV1
@@ -20,6 +16,15 @@ export default function TextOpenWorldActorsPanel(props: {
   attitudeByActorKey: Record<string, 'bad' | 'neutral' | 'good'>
   portraitByActorKey?: Readonly<Record<string, TextOpenWorldPlayerMediaVisualV1>>
 }) {
+ const sfDisplayCopy=useSfDisplayCopy()
+const TIER_LABELS = {
+  mainline: sfDisplayCopy.text("/source_ed7a61439f0a9edcf5d91b17"),
+  significant: sfDisplayCopy.text("/source_b3675a134f870e0744ec90cf"),
+  resident: sfDisplayCopy.text("/source_1b8dde6fdbabedeb7b2e552d"),
+  transient: sfDisplayCopy.text("/source_0c9054e78547a33228697dcd"),
+} as const
+const ATTITUDE_LABELS = { good: sfDisplayCopy.text("/source_b09958f8d9bd99ee9baafffb"), neutral: '一般', bad: sfDisplayCopy.text("/source_f7e3b0481c82457c94e09649") } as const
+
   const modules = parseTextOpenWorldModulesV1(props.runtimePackage)
   const actors = projectTextOpenWorldActorsV1({
     runtimePackage: props.runtimePackage,

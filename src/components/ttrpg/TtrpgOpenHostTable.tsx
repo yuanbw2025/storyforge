@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
@@ -30,6 +31,9 @@ import { readTtrpgOpenSettledViewV1 } from '../../lib/ttrpg/open-read-conflict'
 
 const steps: Record<string,string> = { rule: '规则裁定',mechanics: '规则后果',effect: '行动后果',time: '世界时间',knowledge: '线索发现',pressure: '威胁推进',situations: '局势变化',terminal: '阶段检查',gates: '继续冒险的条件',narration: '主持叙述',handoff: '下一位行动者' }
 export default function TtrpgOpenHostTable(props: TtrpgPlayTablePropsV1 & { viewerKey: string; onExit: () => void }) {
+ const sfDisplayCopy=useSfDisplayCopy()
+
+
   const sfProjectCopy = useSfProjectCopy()
 
   const [view,setView] = useState<TtrpgOpenHostTableViewV1 | null>(null),[error,setError] = useSfProjectMessageState(''),[notice,setNotice] = useSfProjectMessageState(''),[busy,setBusy] = useState(false)
@@ -99,7 +103,7 @@ export default function TtrpgOpenHostTable(props: TtrpgPlayTablePropsV1 & { view
       {host.humanNarrationRepairs.map(operationKey => <aside className="sf-open-table-card" key={operationKey}><p><SfProjectMessage id="/source_7e4b33bc14401541c28e7c0f" /></p><button disabled={busy} onClick={() => void perform(async () => { await repairTtrpgOpenTableHumanNarrationV1({ ...input(),operationKey }) })}><SfProjectMessage id="/source_55858704d86b7a930e4ca846" /></button></aside>)}
       {op && <section className="sf-open-table-card" aria-label={sfProjectCopy.text("/source_2632ec1de100f45e55779204")}><h2>{op.ruleLabel}</h2><p><SfProjectMessage id="/source_c2e785690a32189f41100038" params={{p0: (op.actorName), p1: (op.timeCostWorldTurns)}} /></p><p><SfProjectMessage id="/source_297d3e65ba2b96e679c3949f" params={{p0: (steps[op.nextStepKey ?? ''] ?? '等待相关玩家确认')}} /></p>
         {op.risk.privateRoll && <p><SfProjectMessage id="/source_329ef40dd6dc9ad9d9ac1507" /></p>}
-        {op.ruleResult && <div aria-label={sfProjectCopy.text("/source_f4374970a6ca46cd65ae4e93")}><h3><SfProjectMessage id="/source_23532f04e1bd79b8ac518bc0" /></h3><p>{({ automatic: '无需掷骰','critical-success': '大成功','extreme-success': '极难成功','hard-success': '困难成功',success: '成功','partial-success': '部分成功',failure: '失败','critical-failure': '大失败' } as Record<string,string>)[op.ruleResult.outcome] ?? op.ruleResult.outcome}</p>{op.ruleResult.check && <p><SfProjectMessage id="/source_af8631ec2ac557340bfa398b" params={{p0: (op.ruleResult.check.expression), p1: (op.ruleResult.check.dice.join('、')), p2: (op.ruleResult.check.modifier), p3: (op.ruleResult.check.total), p4: (op.ruleResult.check.dc)}} /></p>}</div>}
+        {op.ruleResult && <div aria-label={sfProjectCopy.text("/source_f4374970a6ca46cd65ae4e93")}><h3><SfProjectMessage id="/source_23532f04e1bd79b8ac518bc0" /></h3><p>{({ automatic: sfDisplayCopy.text("/source_bc17c4740c2bff2a14665433"),'critical-success': sfDisplayCopy.text("/source_e77baa59efdd48548a77a018"),'extreme-success': sfDisplayCopy.text("/source_a64be1a090d67b5365fbe8b9"),'hard-success': sfDisplayCopy.text("/source_3839f4e647558410772bfde9"),success: sfDisplayCopy.text("/source_053461ce86d265729d98285c"),'partial-success': sfDisplayCopy.text("/source_553dc98d899f39dd3c1c6153"),failure: '失败','critical-failure': sfDisplayCopy.text("/source_9b3bc71c7bc4ce89d7d36d09") } as Record<string,string>)[op.ruleResult.outcome] ?? op.ruleResult.outcome}</p>{op.ruleResult.check && <p><SfProjectMessage id="/source_af8631ec2ac557340bfa398b" params={{p0: (op.ruleResult.check.expression), p1: (op.ruleResult.check.dice.join('、')), p2: (op.ruleResult.check.modifier), p3: (op.ruleResult.check.total), p4: (op.ruleResult.check.dc)}} /></p>}</div>}
         {op.risk.lines.map((line,i) => <p key={i}>{line}</p>)}{op.risk.templates.map((t,i) => <div key={`${t.templateKey}:${i}`}><p><SfProjectMessage id="/source_558bc0969d0d42e3f6bcde6c" params={{p0: (t.when)}} /></p>{t.lines.map((text,n) => <p key={n}>{text}</p>)}{t.alternatives.map(a => <p key={a.alternativeKey}><SfProjectMessage id="/source_6860724f9856f33a91ab8e78" params={{p0: (a.title), p1: (a.lines.join('；') || '不追加效果')}} /></p>)}</div>)}
         {op.risk.blockers.map(s => <p key={s}>{s}</p>)}
         {op.status === 'awaiting-approval' && op.approvals.map(a => <div key={a.actorKey}><p><SfProjectMessage id="/source_98c2283dfafc0c2017f27f29" params={{p0: (a.name)}} /></p>

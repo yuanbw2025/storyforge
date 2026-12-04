@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -43,6 +44,9 @@ export interface TtrpgPlayTablePropsV1 {
 const labels: Record<string, string> = { rule: '规则裁定', time: '世界时间', mechanics: '规则后果', effect: '行动后果', knowledge: '线索发现', pressure: '威胁推进', situations: '局势变化', terminal: '阶段检查', gates: '继续冒险的条件', narration: 'KP 叙述', handoff: '下一位行动者' }
 const waits: Record<string, string> = { 'awaiting-choice': '请先确认本次行动的后果选项。', 'awaiting-consequence': '本次后果需要主持或受影响玩家确认。', 'awaiting-stage-consequence': '阶段后果需要相关玩家确认。', 'awaiting-stage-closure': '当前阶段可以收束，请先确认阶段总结。', 'awaiting-gate-recovery': '当前仍有继续冒险的条件需要修复，已完成的行动已保存。', 'awaiting-human-response': '正在等待真人回应。', completed: '本次行动与主持结果已保存。' }
 export default function TtrpgOpenPlayTable(props: TtrpgPlayTablePropsV1) {
+ const sfDisplayCopy=useSfDisplayCopy()
+
+
   const sfProjectCopy2 = useSfProjectCopy2()
 
   const sfProjectCopy = useSfProjectCopy()
@@ -222,7 +226,7 @@ export default function TtrpgOpenPlayTable(props: TtrpgPlayTablePropsV1) {
         <button disabled={busy} onClick={() => void perform(async () => { const trace = await readTtrpgOpenTableContextTraceV1(input());setContextTrace(trace);if (!trace) setNotice(new SfProjectCopyText("/source_9fd1f9ed601855a389babdaf", '当前身份还没有模型请求记录。')) })}><SfProjectMessage id="/source_090bac33b0e8c306f01704e1" /></button>
         {contextTrace?.generation === 'legacy' && <p><SfProjectMessage id="/source_b9b52cb7e88f1dcadf758122" /></p>}
         {contextTrace?.generation === 'p7' && <div aria-label={sfProjectCopy.text("/source_30b9035b5b0ec48d9e0f2093")}>{contextTrace.historical && <p><SfProjectMessage id="/source_d60f10de3f903e45933df73c" /></p>}<p><SfProjectMessage id="/source_491e00a3526932bac7caa8f5" params={{p0: (contextTrace.worldTurn), p1: (contextTrace.resourceCount), p2: (contextTrace.contextTokens), p3: (contextTrace.budgetTokens), p4: (contextTrace.triggerCount)}} /></p>
-          <ul>{contextTrace.tiers.filter(tier => tier.tokens > 0 || tier.omitted).map(tier => <li key={tier.tierKey}>{{ rules: '规则', 'authority-state': '权限与当前状态', 'active-situations': '当前预警', 'known-facts': '已知资料', 'recent-events': '近期叙述', 'memory-summary': '记忆摘要', 'dynamic-injection': '情境指引', flavor: '氛围资料' }[tier.tierKey]}：{tier.omitted ? <SfProjectMessage2 id="/source_8f9df8aa8d7c0996d6825289" /> : <SfProjectMessage2 id="/source_90f4b548799ffe7d2f81b609" params={{p0: (`${(tier.tokens)}`)}} />}</li>)}</ul>
+          <ul>{contextTrace.tiers.filter(tier => tier.tokens > 0 || tier.omitted).map(tier => <li key={tier.tierKey}>{{ rules: '规则', 'authority-state': sfDisplayCopy.text("/source_dde3bf1877f7c7fa195499ce"), 'active-situations': sfDisplayCopy.text("/source_907e7d52642e1c2222d8f835"), 'known-facts': sfDisplayCopy.text("/source_a33cde8313edcf4c06059797"), 'recent-events': sfDisplayCopy.text("/source_86b62c09e7532777fdb8938b"), 'memory-summary': sfDisplayCopy.text("/source_b967309734beff8881030164"), 'dynamic-injection': sfDisplayCopy.text("/source_4b59d91ece60ff5158c86d12"), flavor: sfDisplayCopy.text("/source_12c33691139790e22d3805dd") }[tier.tierKey]}：{tier.omitted ? <SfProjectMessage2 id="/source_8f9df8aa8d7c0996d6825289" /> : <SfProjectMessage2 id="/source_90f4b548799ffe7d2f81b609" params={{p0: (`${(tier.tokens)}`)}} />}</li>)}</ul>
           <details><summary><SfProjectMessage id="/source_aad49dbc67146b7f8921f96e" /></summary>
             <ul aria-label={sfProjectCopy.text("/source_17a34f4d84745b1eb42b9bcd")}>{contextTrace.inspection.resources.map(row => <li key={row.label}><SfProjectMessage id="/source_7ebbf9682e2ecad25014cd36" params={{p0: (row.label), p1: (row.category), p2: (row.source), p3: (row.origin), p4: (row.tokens)}} /></li>)}</ul>
             {contextTrace.inspection.injections.length > 0 && <ul aria-label={sfProjectCopy.text("/source_97c19f11d15ac3aae8bae25d")}>{contextTrace.inspection.injections.map(row => <li key={row.label}>{row.label}：{row.reason}</li>)}</ul>}

@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
@@ -8,13 +9,7 @@ import {
   type TextOpenWorldPlayerWorldRecordTabV1,
 } from '../../lib/open-world/player-world-record'
 
-const TAB_LABELS: Record<TextOpenWorldPlayerWorldRecordTabV1, string> = {
-  relationships: '关系',
-  encyclopedia: '百科',
-  rumors: '传闻',
-  history: '历程',
-  achievements: '成就',
-}
+
 
 const ATTITUDE_CLASSES = {
   bad: 'border-red-500/30 bg-red-500/5 text-red-700 dark:text-red-300',
@@ -31,6 +26,15 @@ export default function TextOpenWorldWorldRecordPanel(props: {
   projection: TextOpenWorldPlayerWorldRecordProjectionV1
   onFocusLocation(locationKey: string): void
 }) {
+ const sfDisplayCopy=useSfDisplayCopy()
+const TAB_LABELS: Record<TextOpenWorldPlayerWorldRecordTabV1, string> = {
+  relationships: '关系',
+  encyclopedia: sfDisplayCopy.text("/source_0062b9767b551b0be4c5a0a5"),
+  rumors: sfDisplayCopy.text("/source_872aef50f8fb01cf07855264"),
+  history: sfDisplayCopy.text("/source_275feed2c12bdf9a99dc1a53"),
+  achievements: sfDisplayCopy.text("/source_100ce3f2ec074c8328e9b438"),
+}
+
   const sfProjectCopy2 = useSfProjectCopy2()
 
   const sfProjectCopy = useSfProjectCopy()

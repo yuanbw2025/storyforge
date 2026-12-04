@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -20,25 +21,8 @@ import type {
 import type { TtrpgViewerProjectionV1 } from "../../lib/ttrpg/viewer-projection";
 
 type MediaProjection = NonNullable<TtrpgViewerProjectionV1["media"]>;
-const KIND_LABELS: Record<MediaProjection["slots"][number]["kind"], string> = {
-  scene: "场景图",
-  map: "地图",
-  "character-portrait": "角色立绘",
-  "character-expression": "角色表情",
-  token: "桌面 Token",
-  "item-icon": "物品图标",
-  handout: "玩家讲义",
-};
-const STATUS_LABELS: Record<
-  MediaProjection["slots"][number]["status"],
-  string
-> = {
-  placeholder: "文字 fallback",
-  queued: "排队中",
-  available: "可用",
-  failed: "生成失败",
-  cancelled: "已取消",
-};
+
+
 
 function requestKey(sessionId: number): string {
   return `runtime.${sessionId}.${Date.now().toString(36)}.${crypto.randomUUID().replace(/-/g, "").slice(0, 16)}`;
@@ -55,6 +39,27 @@ export default function TtrpgRuntimeMediaPanel(props: {
   publicPresentation?: boolean;
   onChanged: () => Promise<void>;
 }) {
+ const sfDisplayCopy=useSfDisplayCopy()
+const KIND_LABELS: Record<MediaProjection["slots"][number]["kind"], string> = {
+  scene: sfDisplayCopy.text("/source_bd7533862b4c778efd964816"),
+  map: sfDisplayCopy.text("/source_41ab2e0ecbec6674679cf06c"),
+  "character-portrait": sfDisplayCopy.text("/source_82d38587d720c0a1bb0e8823"),
+  "character-expression": sfDisplayCopy.text("/source_fd348c0376af87cb8e0e7d05"),
+  token: sfDisplayCopy.text("/source_ef9510066053dede77b4c235"),
+  "item-icon": sfDisplayCopy.text("/source_e531643f63d70a737a3d2393"),
+  handout: sfDisplayCopy.text("/source_87c6f4351e5cae86f1631a17"),
+}
+const STATUS_LABELS: Record<
+  MediaProjection["slots"][number]["status"],
+  string
+> = {
+  placeholder: sfDisplayCopy.text("/source_8e5b4482f1080a88ce3b6564"),
+  queued: sfDisplayCopy.text("/source_d6f766f2adf532274a487ddd"),
+  available: sfDisplayCopy.text("/source_4d99c976beb8827ecac5f423"),
+  failed: sfDisplayCopy.text("/source_be5303a3d96fa17bcd075e0f"),
+  cancelled: "已取消",
+}
+
   const sfProjectCopy = useSfProjectCopy()
 
   const [requests, setRequests] = useState<VisibleRequest[]>([]);

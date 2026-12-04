@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
@@ -123,12 +124,7 @@ import TtrpgRuntimeMediaPanel from "./TtrpgRuntimeMediaPanel";
 
 type PlayerMode = "player" | "gm";
 
-const DIFFICULTY_LABELS: Record<TtrpgCampaignContentV1["difficulty"], string> =
-  {
-    introductory: "入门",
-    standard: "标准",
-    challenging: "挑战",
-  };
+
 const OUTCOME_LABELS: Record<string, string> = {
   automatic: "自动生效",
   "critical-failure": "严重失败",
@@ -139,12 +135,7 @@ const OUTCOME_LABELS: Record<string, string> = {
   "extreme-success": "极难成功",
   "critical-success": "卓越成功",
 };
-const PHASE_LABELS: Record<string, string> = {
-  free: "自由行动",
-  action: "主要行动",
-  reaction: "反应",
-  downtime: "幕间行动",
-};
+
 const INTENT_TERMINAL_LABELS: Record<string, string> = {
   "needs-clarification": "需要澄清",
   "rejected-illegal": "当前不合法",
@@ -152,35 +143,8 @@ const INTENT_TERMINAL_LABELS: Record<string, string> = {
   "queued/deferred": "已延迟，等待新窗口",
   cancelled: "已由权限方撤回",
 };
-const CHARACTER_IDENTITY_TEXT_FIELDS = [
-  ["pronouns", "称谓 / 代词"],
-  ["gender", "性别"],
-  ["age", "年龄"],
-  ["ancestry", "种族 / 出身群体"],
-  ["occupation", "职业 / 身份"],
-  ["origin", "故乡 / 来源"],
-  ["appearance", "外观"],
-  ["shortTermGoal", "短期目标"],
-  ["longTermGoal", "长期目标"],
-  ["portrayal", "扮演提示"],
-  ["voice", "语气与声音"],
-] as const satisfies ReadonlyArray<
-  readonly [keyof TtrpgCharacterSheetV2["identity"], string]
->;
-const CHARACTER_IDENTITY_LIST_FIELDS = [
-  ["personalityTraits", "性格特征"],
-  ["beliefs", "信念"],
-  ["flaws", "缺点"],
-  ["fears", "恐惧"],
-  ["desires", "欲望"],
-  ["boundaries", "角色边界"],
-  ["publicKnowledge", "他人公开知道"],
-  ["privateKnowledge", "角色私密知识"],
-  ["safetyNotes", "安全备注"],
-  ["sampleLines", "示例台词"],
-] as const satisfies ReadonlyArray<
-  readonly [keyof TtrpgCharacterSheetV2["identity"], string]
->;
+
+
 
 interface FrozenCampaignView {
   runtimePackage: ProductRuntimePackageV1;
@@ -256,6 +220,49 @@ export default function TtrpgCampaignGuide(props: {
   initialOnlineHandoff?: OnlineRoomJoinHandoffV1 | null;
   onOnlineHandoffConsumed?: () => void;
 }) {
+ const sfDisplayCopy=useSfDisplayCopy()
+const DIFFICULTY_LABELS: Record<TtrpgCampaignContentV1["difficulty"], string> =
+  {
+    introductory: sfDisplayCopy.text("/source_9f4d8636b82415c3761332a6"),
+    standard: sfDisplayCopy.text("/source_e2799fad4e1b3555e8fb0d90"),
+    challenging: sfDisplayCopy.text("/source_4eed57b5a12b5dc42bf4b315"),
+  }
+const PHASE_LABELS: Record<string, string> = {
+  free: sfDisplayCopy.text("/source_877170e79e5cd9a4588b1c3c"),
+  action: sfDisplayCopy.text("/source_f997586fcf3156b2e4ae6bed"),
+  reaction: sfDisplayCopy.text("/source_507c0d2b5514e34586e3ba45"),
+  downtime: sfDisplayCopy.text("/source_6f396e6e42cb613403c3d764"),
+}
+const CHARACTER_IDENTITY_TEXT_FIELDS = [
+  ["pronouns", sfDisplayCopy.text("/source_f772805f3d4f4773f5777a6a")],
+  ["gender", sfDisplayCopy.text("/source_a752a7d8c127ff1554a7ebec")],
+  ["age", sfDisplayCopy.text("/source_9ee831fcb82d7223cfefbe84")],
+  ["ancestry", sfDisplayCopy.text("/source_2d8d5a90e6c8a9a6eb17dbfd")],
+  ["occupation", sfDisplayCopy.text("/source_5f247816742af7d8ccf92b49")],
+  ["origin", sfDisplayCopy.text("/source_6b091204be519f1f184228e9")],
+  ["appearance", sfDisplayCopy.text("/source_699c751b451adcae1c440b5a")],
+  ["shortTermGoal", sfDisplayCopy.text("/source_8a466e45907564fba5554161")],
+  ["longTermGoal", sfDisplayCopy.text("/source_21f5a03c01e6c6eeb22e2c5c")],
+  ["portrayal", sfDisplayCopy.text("/source_646f2d44f7b5170dd1e15914")],
+  ["voice", sfDisplayCopy.text("/source_df7b7108864c7ee61cf313ef")],
+] as const satisfies ReadonlyArray<
+  readonly [keyof TtrpgCharacterSheetV2["identity"], string]
+>
+const CHARACTER_IDENTITY_LIST_FIELDS = [
+  ["personalityTraits", sfDisplayCopy.text("/source_b125dcfa4d2e5adde5c9636e")],
+  ["beliefs", "信念"],
+  ["flaws", sfDisplayCopy.text("/source_488d29e65ded7fd520a5ee4f")],
+  ["fears", "恐惧"],
+  ["desires", sfDisplayCopy.text("/source_20027b9b351e209f57c7d222")],
+  ["boundaries", sfDisplayCopy.text("/source_fb9d91a646bb3011197bf07e")],
+  ["publicKnowledge", sfDisplayCopy.text("/source_7a4731bed06d8711454cd3f6")],
+  ["privateKnowledge", sfDisplayCopy.text("/source_165fa9ff743069fa06a593b4")],
+  ["safetyNotes", sfDisplayCopy.text("/source_91ba1abe1c4487e803ded9c0")],
+  ["sampleLines", sfDisplayCopy.text("/source_ca897589124062c41dc98a6a")],
+] as const satisfies ReadonlyArray<
+  readonly [keyof TtrpgCharacterSheetV2["identity"], string]
+>
+
   const sfProjectCopy2 = useSfProjectCopy2()
 
   const sfProjectCopy = useSfProjectCopy()

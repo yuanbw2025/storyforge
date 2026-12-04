@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
@@ -55,32 +56,11 @@ export interface TextOpenWorldCreatorStudioProps {
 
 const SOURCE_KINDS: CreatorSourceKindV1[] = ['world-release', 'novel']
 
-const AREA_LABELS: Record<string, string> = {
-  foundation: '世界基础',
-  story: '故事素材',
-  characters: '角色',
-  relations: '关系',
-  entities: '地点与实体',
-  storylines: '故事线',
-  outline: '大纲',
-  'detailed-outline': '细纲',
-  manuscript: '正文',
-  'multi-world': '多世界',
-}
 
-const REQUIREMENT_STATUS_LABELS: Record<string, string> = {
-  matched: '已满足',
-  missing: '缺失',
-  conflict: '存在冲突',
-  omitted: '未选择',
-  insufficient: '数量不足',
-}
 
-const CAPABILITY_STATUS_LABELS: Record<string, string> = {
-  available: '可用',
-  partial: '部分可用',
-  missing: '缺失',
-}
+
+
+
 
 function formatDate(value: number): string {
   return new Intl.DateTimeFormat('zh-CN', {
@@ -158,6 +138,32 @@ function ReadinessBadge(props: { value: TextOpenWorldCreatorSourceReadinessV1 })
 }
 
 export function TextOpenWorldCreatorStudio(props: TextOpenWorldCreatorStudioProps) {
+ const sfDisplayCopy=useSfDisplayCopy()
+const AREA_LABELS: Record<string, string> = {
+  foundation: sfDisplayCopy.text("/source_6d01362bf29a06e010d0f80f"),
+  story: sfDisplayCopy.text("/source_3caff766c7bddf40601d7cf6"),
+  characters: '角色',
+  relations: '关系',
+  entities: sfDisplayCopy.text("/source_ae12347b71e009402e383cda"),
+  storylines: '故事线',
+  outline: '大纲',
+  'detailed-outline': '细纲',
+  manuscript: '正文',
+  'multi-world': sfDisplayCopy.text("/source_a34e1e8c80e6faa1ca64d7ca"),
+}
+const REQUIREMENT_STATUS_LABELS: Record<string, string> = {
+  matched: sfDisplayCopy.text("/source_a42029434c657221de200d74"),
+  missing: sfDisplayCopy.text("/source_65364e6fd8c7b5f19a8d86c1"),
+  conflict: sfDisplayCopy.text("/source_2013adbbe45e60b6567be5f7"),
+  omitted: sfDisplayCopy.text("/source_61494e8916b18d7456cb3f26"),
+  insufficient: sfDisplayCopy.text("/source_4c788fb385f27a5a0d501453"),
+}
+const CAPABILITY_STATUS_LABELS: Record<string, string> = {
+  available: sfDisplayCopy.text("/source_4d99c976beb8827ecac5f423"),
+  partial: sfDisplayCopy.text("/source_932996720dc431681ee2cde7"),
+  missing: sfDisplayCopy.text("/source_65364e6fd8c7b5f19a8d86c1"),
+}
+
   const sfProjectCopy2 = useSfProjectCopy()
 
   const worldProjectId = props.worldScope?.projectId ?? null

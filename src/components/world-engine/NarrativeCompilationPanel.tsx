@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
@@ -19,6 +20,9 @@ export default function NarrativeCompilationPanel({ scope, selectedTables, label
   revisions: WorldRevision[]
   onSealed: (revision: WorldRevision) => Promise<void>
 }) {
+ const sfDisplayCopy=useSfDisplayCopy()
+
+
   const sfProjectCopy = useSfProjectCopy()
 
   const [tasks, setTasks] = useState<Awaited<ReturnType<typeof listNarrativeCompilationTasksV1>>>([])
@@ -101,7 +105,7 @@ export default function NarrativeCompilationPanel({ scope, selectedTables, label
         {update.impact.unknownCoverage.length > 0 && <p role="status"><SfProjectMessage id="/source_abe284ef84aa0fc889f2608d" /></p>}
         <details><summary><SfProjectMessage id="/source_dda9d29c6f4d18e0947341f6" /></summary><ul className="max-h-72 overflow-auto text-sm">
           {update.impact.items.filter(item => item.disposition !== 'unaffected').map(item => <li key={item.key}>
-            <strong>{({ rebuild: '重建', stale: '待重验', review: '待复核' } as Record<string, string>)[item.disposition]}</strong>
+            <strong>{({ rebuild: sfDisplayCopy.text("/source_4b8d9d4f385005f58a684397"), stale: sfDisplayCopy.text("/source_a93f80e0fcd3e13ae96f3c30"), review: sfDisplayCopy.text("/source_6c42f72d9f67b4a75c18d6b2") } as Record<string, string>)[item.disposition]}</strong>
             {item.locked && <SfProjectMessage2 id="/source_a44766f5f756d94979f67934" />} · {item.label}
             {item.fieldDiffs.length > 0 && <div><SfProjectMessage id="/source_bdf94365fe93c49a8fc5d25f" params={{p0: ([...new Set(item.fieldDiffs.map(field => fieldLabel(field.pointer)))].join('、'))}} /></div>}
             {item.path.length > 0 && <div><SfProjectMessage id="/source_ba8f5785cc94404231282025" params={{p0: (!item.pathComplete && `${impactNames.get(item.pathRootKey!) ?? '变更来源'} → … → `), p1: ([impactNames.get(item.path[0].from) ?? '原文证据', ...item.path.map(edge => impactNames.get(edge.to) ?? '相关内容')].join(' → ')), p2: (!item.pathComplete && '（这里只展示最近 64 个依赖，完整关系仍保留）')}} /></div>}

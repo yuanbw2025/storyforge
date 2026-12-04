@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -21,8 +22,7 @@ import { useTtrpgMediaUrls } from './useTtrpgMediaUrls'
 import './ttrpg-play.css'
 
 const phaseLabels: Record<TtrpgKpPhaseV1, string> = { opening: '灯亮了，故事即将开始', directing: 'KP 正在回应你的行动', narrating: '故事正在发生', npc: '场景中的人物正在行动', companion: '你的 AI 同伴正在行动' }
-const outcomeLabels: Record<string, string> = { automatic: '直接完成', success: '成功', 'partial-success': '成功，伴随代价', failure: '受挫',
-  'critical-success': '大成功', 'critical-failure': '大失败', 'hard-success': '困难成功', 'extreme-success': '极难成功', hidden: '暗骰' }
+
 
 export default function TtrpgPlayTable(props: TtrpgPlayTablePropsV1) {
   const openPreview = useTtrpgOpenPreviewEnabledV1()
@@ -32,6 +32,10 @@ export default function TtrpgPlayTable(props: TtrpgPlayTablePropsV1) {
   return <ScriptedTtrpgPlayTable {...props} />
 }
 function ScriptedTtrpgPlayTable(props: TtrpgPlayTablePropsV1) {
+ const sfDisplayCopy=useSfDisplayCopy()
+const outcomeLabels: Record<string, string> = { automatic: sfDisplayCopy.text("/source_b7247f87c7028a40fabc065e"), success: sfDisplayCopy.text("/source_053461ce86d265729d98285c"), 'partial-success': sfDisplayCopy.text("/source_d162894ab02a4428b1aed810"), failure: sfDisplayCopy.text("/source_699a31461c99136223ccfab3"),
+  'critical-success': sfDisplayCopy.text("/source_e77baa59efdd48548a77a018"), 'critical-failure': sfDisplayCopy.text("/source_9b3bc71c7bc4ce89d7d36d09"), 'hard-success': sfDisplayCopy.text("/source_3839f4e647558410772bfde9"), 'extreme-success': sfDisplayCopy.text("/source_a64be1a090d67b5365fbe8b9"), hidden: sfDisplayCopy.text("/source_d5665287002fc9d36bd525ee") }
+
   const sfProjectCopy = useSfProjectCopy()
 
   const config = useAIConfigStore(store => store.config)

@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import type {ChatNarrativeSetupV1} from '../../lib/character-interaction/narrative-setup'
@@ -10,6 +11,9 @@ export default function NarrativeSetup({value, onChange, characters, aiCharacter
   hasSourceDiscoveries?: boolean
   sourceUnitsJson?: string
 }) {
+ const sfDisplayCopy=useSfDisplayCopy()
+
+
   const sfProjectCopy = useSfProjectCopy()
 
   if (sourceUnitsJson !== undefined) {
@@ -20,10 +24,10 @@ export default function NarrativeSetup({value, onChange, characters, aiCharacter
   const change = (patch: Partial<ChatNarrativeSetupV1>) => onChange({...value, ...patch})
   const permit = (patch: Partial<ChatNarrativePermissionsV1>) => change({permissions: {...permissions, ...patch}})
   const triggers: Array<[ChatNarrativePermissionsV1['triggers'][number], string]> = [
-    ['scene-start', '进入场景时'], ['player-response', '我说话以后'], ['continue', '我点击继续时'], ['return', '我返回聊天时'], ['player-seed', '我提出新情景时'],
+    ['scene-start', sfDisplayCopy.text("/source_2558383f4239e5dfbd0f40d8")], ['player-response', sfDisplayCopy.text("/source_b86ac030ad6edbed31f2e083")], ['continue', sfDisplayCopy.text("/source_a9c56917179b1f6c58e6c0fa")], ['return', sfDisplayCopy.text("/source_19c4d51048df003690e77578")], ['player-seed', sfDisplayCopy.text("/source_099273ae6e13244e2429ba19")],
   ]
   const kinds: Array<[ChatNarrativePermissionsV1['allowedNewFactKinds'][number], string]> = [
-    ['observation', '观察到的新细节'], ['object', '新物件'], ['place', '新地点'], ['temporary-character', '临时登场人物'],
+    ['observation', sfDisplayCopy.text("/source_c58389f63a0bf06cb9c27161")], ['object', sfDisplayCopy.text("/source_3c9f0804cacfd1b16663e11f")], ['place', sfDisplayCopy.text("/source_89fa1a396d5bf0b997c13371")], ['temporary-character', sfDisplayCopy.text("/source_d795eadb2415ff6a3d791d49")],
   ]
   return <section className="col-span-full" data-testid="chat-narrative-setup">
     <h4><SfProjectMessage id="/source_cdc09c5817bb3ce709c70454" /></h4>
