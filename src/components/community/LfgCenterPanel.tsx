@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useState } from 'react'
@@ -75,11 +76,11 @@ export default function LfgCenterPanel(props: {
     finally { setBusy(null) }
   }
   const requireClient = () => {
-    if (!props.client) throw new Error('请先配置社区服务地址。')
+    if (!props.client) throw new SfProjectCopyError("/source_88cfbbce23bfc2cb81c62a01", '请先配置社区服务地址。')
     return props.client
   }
   const token = () => {
-    if (!props.accessToken.trim()) throw new Error('请输入当前账号的访问凭据。')
+    if (!props.accessToken.trim()) throw new SfProjectCopyError("/source_c3f2962892f21bcb1aa1b48e", '请输入当前账号的访问凭据。')
     return props.accessToken.trim()
   }
   const refresh = () => run('refresh-lfg', async () => {
@@ -120,7 +121,7 @@ export default function LfgCenterPanel(props: {
     const client = requireClient()
     const accessToken = token()
     const timestamp = new Date(startsAt).getTime()
-    if (!Number.isFinite(timestamp)) throw new Error('请选择有效的未来开团时间。')
+    if (!Number.isFinite(timestamp)) throw new SfProjectCopyError("/source_0f5595676587380dc7431d02", '请选择有效的未来开团时间。')
     const bodyInput = {
       releaseHash, title, summary, locale, timeZone, startsAt: timestamp,
       durationMinutes, playerCapacity, waitlistCapacity, audience,
@@ -155,14 +156,14 @@ export default function LfgCenterPanel(props: {
     const client = requireClient()
     const accessToken = token()
     const post = posts.find(item => item.post.postId === managedPostId)?.post
-    if (!post) throw new Error('请先从公开招募卡片进入申请管理。')
+    if (!post) throw new SfProjectCopyError("/source_58cf60aa40cdabf2fcfa634f", '请先从公开招募卡片进入申请管理。')
     const accepted = hostApplications.filter(item => item.status === 'accepted')
-    if (accepted.length === 0) throw new Error('当前没有已接受的正式席位。')
+    if (accepted.length === 0) throw new SfProjectCopyError("/source_ea8ec84918b70ff3c2c02b17", '当前没有已接受的正式席位。')
     const bindings = accepted.map(item => ({
       applicationId: item.applicationId,
       actorKey: (actorAssignments[item.applicationId] ?? '').trim(),
     }))
-    if (bindings.some(item => !item.actorKey)) throw new Error('请为每个已接受申请填写唯一角色 Key。')
+    if (bindings.some(item => !item.actorKey)) throw new SfProjectCopyError("/source_cdbc6391e64f72e5eb2b4d95", '请为每个已接受申请填写唯一角色 Key。')
     const bodyInput = { postId: post.postId, roomId: handoffRoomId.trim(), releaseHash: post.releaseHash, bindings }
     const result = await requestIntents.send(client, accessToken, 'lfg.bind', bodyInput, ({ requestId, createdAt }) => client.bindRoomHandoffs({
       accessToken, requestId, ...bodyInput, expiresAt: createdAt + 24 * 60 * 60 * 1_000,
@@ -190,7 +191,7 @@ export default function LfgCenterPanel(props: {
     setMessage(status === 'confirmed' ? '已确认成员实际出席。' : '已登记缺席；可从候补中补入席位。')
   })
   const promoteWaitlist = (replacementApplicationId: string) => run(`promote:${replacementAbsentId}:${replacementApplicationId}`, async () => {
-    if (!replacementAbsentId) throw new Error('请先选择一个已登记缺席的正式成员。')
+    if (!replacementAbsentId) throw new SfProjectCopyError("/source_b380d9c9d0acd2106832f851", '请先选择一个已登记缺席的正式成员。')
     const client = requireClient()
     const accessToken = token()
     const bodyInput = { absentApplicationId: replacementAbsentId, replacementApplicationId }
@@ -203,7 +204,7 @@ export default function LfgCenterPanel(props: {
     setReplacementAbsentId(''); setMessage('候补已原子补入正式席位。')
   })
   const closePost = (status: 'closed' | 'cancelled') => run(`close:${managedPostId}:${status}`, async () => {
-    if (!managedPostId) throw new Error('请先选择主持的招募。')
+    if (!managedPostId) throw new SfProjectCopyError("/source_c0adf6705227bed4358ccb01", '请先选择主持的招募。')
     const client = requireClient()
     const accessToken = token()
     const bodyInput = { postId: managedPostId, status }

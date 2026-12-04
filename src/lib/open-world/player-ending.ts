@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { PRODUCT_RUNTIME_STATUSES } from '../types'
 import type {
   ProductRuntimeSession,
@@ -7,7 +8,7 @@ import { parseTextOpenWorldModulesV1 } from './modules'
 import { parseTextOpenWorldSessionProjectionV1 } from './session-projection'
 
 function fail(message: string): never {
-  throw new Error(`[text-open-world-player-ending] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_b4db73453354aad68845dbbd", `[text-open-world-player-ending] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 export type TextOpenWorldPlayerEndingPhaseV1 =

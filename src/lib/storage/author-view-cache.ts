@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { IS_SHOWCASE, SHOWCASE_DATABASE } from '../showcase/policy'
 
 /** Disposable browser author-view cache, like the separate folder-handle store.
@@ -11,7 +12,7 @@ function open(): Promise<IDBDatabase> {
     request.onupgradeneeded = () => request.result.createObjectStore('entries')
     request.onsuccess = () => { if (blocked) request.result.close(); else resolve(request.result) }
     request.onerror = () => reject(request.error)
-    request.onblocked = () => { blocked = true; reject(Error('本机查看缓存被其他页面占用')) }
+    request.onblocked = () => { blocked = true; reject(new SfProjectCopyError("/source_e1f9e60cb4cb8751454b8843", '本机查看缓存被其他页面占用')) }
   })
 }
 async function transaction<T>(mode: IDBTransactionMode, run: (store: IDBObjectStore, result: (value: T) => void) => void): Promise<T> {
@@ -22,7 +23,7 @@ async function transaction<T>(mode: IDBTransactionMode, run: (store: IDBObjectSt
       let value: T
       tx.oncomplete = () => resolve(value)
       tx.onerror = () => reject(tx.error)
-      tx.onabort = () => reject(tx.error ?? Error('本机查看缓存事务已中止'))
+      tx.onabort = () => reject(tx.error ?? new SfProjectCopyError("/source_808cca8ca63bcf7d419e00fb", '本机查看缓存事务已中止'))
       try { run(tx.objectStore('entries'), next => { value = next }) }
       catch (cause) { tx.abort(); reject(cause) }
     })

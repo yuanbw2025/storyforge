@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import type { TableSpec } from './types'
 import type { WorkspaceScope } from '../types/world-ownership'
@@ -20,7 +21,7 @@ export async function assertRegisteredTreeParentV1(input: {
 }): Promise<void> {
   if (!input.spec.tree) return
   if (!Dexie.currentTransaction || Dexie.currentTransaction.mode !== 'readwrite') {
-    throw new Error('[tree] 父级校验必须与写入处于同一原生事务')
+    throw new SfProjectCopyError("/source_20608b45dd6e7156d4cb6550", '[tree] 父级校验必须与写入处于同一原生事务')
   }
   if (input.parentId == null) return
   if (typeof input.parentId !== 'number' || !Number.isSafeInteger(input.parentId) || input.parentId < 1) {

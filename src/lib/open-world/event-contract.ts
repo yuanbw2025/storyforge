@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { canonicalProductProductionJsonV2, hashProductProductionValueV2, isSha256Hash } from '../product-production/hash'
 import type {
   ProductRuntimeEvent,
@@ -47,7 +48,7 @@ const COMMAND_ID = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/
 const STABLE_KEY = /^[a-z][a-z0-9._:-]{0,199}$/
 const IMPACT_DOMAINS: TextOpenWorldEffectImpactDomainV1[] = ['player', 'inventory', 'quests', 'map', 'time', 'relationships', 'combat', 'actors', 'world', 'knowledge', 'endings', 'economy', 'director']
 
-function fail(message: string): never { throw new Error(`[text-open-world-event] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_7c8e33996186f162ea713d41", `[text-open-world-event] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 function row(value: unknown, label: string): Row { if (!value || typeof value !== 'object' || Array.isArray(value)) fail(`${label}必须是对象`); return value as Row }
 function exact(value: Row, fields: readonly string[], label: string) {
   const expected = [...fields].sort(); const actual = Object.keys(value).sort()

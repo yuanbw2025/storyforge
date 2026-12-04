@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { CommunityGatewayRequestV1, CommunityGatewayResponseV1 } from './gateway'
 
 type CommunityHandlerV1 = (request: CommunityGatewayRequestV1) => Promise<CommunityGatewayResponseV1>
@@ -6,7 +7,7 @@ function normalizeOrigin(value: string): string {
   const url = new URL(value)
   if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password
     || url.pathname !== '/' || url.search || url.hash) {
-    throw new Error('[community-fetch:configuration] allowedOrigins 必须是纯 http(s) origin')
+    throw new SfProjectCopyError("/source_96111431d1ce09a296051524", '[community-fetch:configuration] allowedOrigins 必须是纯 http(s) origin')
   }
   return url.origin
 }
@@ -22,14 +23,14 @@ export function createCommunityFetchHandlerV1(input: {
   maximumBodyBytes?: number
 }) {
   const origins = new Set(input.allowedOrigins.map(normalizeOrigin))
-  if (origins.size !== input.allowedOrigins.length) throw new Error('[community-fetch:configuration] allowedOrigins 不能重复')
+  if (origins.size !== input.allowedOrigins.length) throw new SfProjectCopyError("/source_5dcb4dca65c629d018398bfb", '[community-fetch:configuration] allowedOrigins 不能重复')
   const maximumBodyBytes = input.maximumBodyBytes ?? 64_000
   if (!Number.isInteger(maximumBodyBytes) || maximumBodyBytes < 1_024 || maximumBodyBytes > 1_000_000) {
-    throw new Error('[community-fetch:configuration] maximumBodyBytes 无效')
+    throw new SfProjectCopyError("/source_922cd6e657daa1c889cffe98", '[community-fetch:configuration] maximumBodyBytes 无效')
   }
   const serviceVersion = input.serviceVersion?.trim() || 'development'
   if (serviceVersion.length > 100 || /[\r\n]/.test(serviceVersion)) {
-    throw new Error('[community-fetch:configuration] serviceVersion 无效')
+    throw new SfProjectCopyError("/source_1624646d55e502a1eb39c1be", '[community-fetch:configuration] serviceVersion 无效')
   }
   return async (request: Request): Promise<Response> => {
     const url = new URL(request.url)

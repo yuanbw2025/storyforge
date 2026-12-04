@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
@@ -30,7 +31,7 @@ export default function BuildInspector({ scope, productionId, page, onProduction
             }
             const resolved = await verifyProductRuntimeSource({scope, source: {kind: 'build', productBuildId: build.id!, expectedPreviewHash: build.previewHash}});
             if (resolved.runtimePackage.version !== 1 || resolved.runtimePackage.productType !== 'character-interaction') {
-                throw new Error('当前版本不属于角色聊天作品。');
+                throw new SfProjectCopyError("/source_c51de580fe7ea970ab08058e", '当前版本不属于角色聊天作品。');
             }
             if (active) setLoaded({identity, pkg: resolved.runtimePackage, buildId: build.id!, previewHash: build.previewHash, error: ''});
         })().catch(cause => {if (active) setLoaded({identity, pkg: null, buildId: null, previewHash: '', error: String(cause)});});

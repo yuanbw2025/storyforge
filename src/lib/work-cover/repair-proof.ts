@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import { db } from '../db/schema'
 import type { AgentRunContract, AnyAgentRunEventV1, VerificationReceiptV1, WorkspaceScope } from '../types'
@@ -61,7 +62,7 @@ export interface CoverRepairEvidenceV1 {
   receipt: VerificationReceiptV1
 }
 
-function fail(): never { throw new Error('[work-cover] 本地恢复的来源、运行或不可变证明不一致') }
+function fail(): never { throw new SfProjectCopyError("/source_e2867a96b2d219402f9957d5", '[work-cover] 本地恢复的来源、运行或不可变证明不一致') }
 function record(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) fail()
   return value as Record<string, unknown>

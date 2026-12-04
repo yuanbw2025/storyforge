@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   RulePackV1,
   ProductRuntimeState,
@@ -15,7 +16,7 @@ import { earnedTtrpgCharacterCurrencyV2 } from './advancement'
 const KEY = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/
 
 function fail(message: string): never {
-  throw new Error(`[ttrpg-effect-runtime] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_515b3bcf45af55a79216f217", `[ttrpg-effect-runtime] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function stableJson(value: unknown): string {

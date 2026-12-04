@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { LangCode } from '../../i18n/catalog'
 import { productProductionText } from '../../i18n/product-production'
 import {parseChatOpeningAgencyV2, type ChatOpeningAgencyV2} from './opening-agency'
@@ -14,7 +15,7 @@ export interface ChatOpeningDevelopmentV3 {
 }
 
 export function parseChatOpeningDevelopmentV3(value: unknown, option: ChatSituationCandidatesV1['options'][number], agency: ChatOpeningAgencyV2): ChatOpeningDevelopmentV3 {
-  const fail = (message: string): never => {throw new Error(`[chat-opening-development] ${message}`)}
+  const fail = (message: string): never => {throw ((sfErrorP0) => new SfProjectCopyError("/source_35dc9ab66555e5c0118d0ffd", `[chat-opening-development] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)}
   if (!value || typeof value !== 'object' || Array.isArray(value)
     || Object.keys(value).sort().join(',') !== 'basisFactKeys,expectedChange,mode,possibilityIndex,unresolved') fail('发展依据字段不完整')
   const row = value as Record<string, unknown>

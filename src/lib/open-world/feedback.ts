@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import { canonicalProductProductionJsonV2, hashProductProductionValueV2, isSha256Hash } from '../product-production/hash'
 import { hashProductRuntimeStateV1, readProductRuntimeState } from '../product/runtime-core'
@@ -26,7 +27,7 @@ type Row = Record<string, unknown>
 const TOKEN = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/
 const TERMINAL: TextOpenWorldFeedbackStatusV1[] = ['succeeded', 'failed', 'degraded']
 
-function fail(message: string): never { throw new Error(`[text-open-world-feedback] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_8638854df103067efd5a0fdf", `[text-open-world-feedback] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 function row(value: unknown, label: string): Row { if (!value || typeof value !== 'object' || Array.isArray(value)) fail(`${label}必须是对象`); return value as Row }
 function exact(value: Row, fields: readonly string[], label: string) { const expected = [...fields].sort(); const actual = Object.keys(value).sort(); if (expected.length !== actual.length || expected.some((field, index) => field !== actual[index])) fail(`${label}字段不符合合同:${actual.join(',')}`) }
 function integer(value: unknown, label: string, minimum = 0): number { if (!Number.isSafeInteger(value) || Number(value) < minimum) fail(`${label}无效`); return Number(value) }

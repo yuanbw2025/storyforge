@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
@@ -46,7 +47,7 @@ export default function TtrpgOpenProductionReview(props: ({ owner: TtrpgOpenProd
       const text = await readTtrpgOpenProductionReviewDraftV1(captured.owner)
       if (!active.current || token !== serial.current
         || JSON.stringify(current.current.owner) !== JSON.stringify(captured.owner)) return
-      if (current.current.value !== captured.value) throw new Error('读取期间修订稿已变化，保留你的修改；需要时可清空后重新读取。')
+      if (current.current.value !== captured.value) throw new SfProjectCopyError("/source_8dcb2c3b1f10092ce624377c", '读取期间修订稿已变化，保留你的修改；需要时可清空后重新读取。')
       captured.onChange(text); setPage(0)
     } catch (e) {
       if (active.current && token === serial.current) setError(e instanceof Error ? e.message : String(e))

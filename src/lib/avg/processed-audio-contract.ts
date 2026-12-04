@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { FrozenRuntimeMediaAssetV2, ProductBuildArtifactRecordV1 } from '../types'
 import { canonicalProductProductionJsonV2, hashProductProductionValueV2 } from '../product-production/hash'
 import { avgEnum, avgHash, avgKey, avgNumber, avgProtocolBody, avgRecord } from './protocol-validation'
@@ -37,7 +38,7 @@ const asset = (value: unknown) => parseAvgExecutableStageV1({ version: 1, cues: 
 export async function parseAvgProcessedAudioPayloadV1(value: unknown): Promise<AvgProcessedAudioPayloadV1> {
   const r = avgRecord(avgProtocolBody(value), ['schema', 'version', 'domain', 'requirementKey',
     'requestIdentityHash', 'raw', 'sourceAsset', 'recipe', 'receipt'], 'processed audio')
-  if (r.schema !== 'storyforge.avg.processed-audio' || r.version !== 1) throw new Error('[avg-audio-process] 加工音频工件版本无效')
+  if (r.schema !== 'storyforge.avg.processed-audio' || r.version !== 1) throw new SfProjectCopyError("/source_71f02a5fa1982eb303b3dbc8", '[avg-audio-process] 加工音频工件版本无效')
   const domain = avgEnum(r.domain, ['voice', 'sound'] as const, 'processed audio domain')
   const requirementKey = avgKey(r.requirementKey, 'processed audio requirement')
   const requestIdentityHash = avgHash(r.requestIdentityHash, 'processed original request')
@@ -59,7 +60,7 @@ export async function parseAvgProcessedAudioPayloadV1(value: unknown): Promise<A
     || sourceAsset.width !== null || sourceAsset.height !== null || sourceAsset.durationMs === null
     || !Number.isSafeInteger(sourceAsset.durationMs)
     || Math.abs(sourceAsset.durationMs - receipt.source.durationMs) > 1 || sourceAsset.version >= 1e6) {
-    throw new Error('[avg-audio-process] 加工音频的准确域、原producer引用、WAV字节或时间轴不一致')
+    throw new SfProjectCopyError("/source_882815efec2f433a48d3e032", '[avg-audio-process] 加工音频的准确域、原producer引用、WAV字节或时间轴不一致')
   }
   return { schema: 'storyforge.avg.processed-audio', version: 1, domain, requirementKey,
     requestIdentityHash, raw, sourceAsset, recipe, receipt }
@@ -108,7 +109,7 @@ export async function assertAvgProcessedAudioArtifactV1(input: {
     || row.kind !== 'audio' || row.mediaKind !== expected.kind || row.mimeType !== 'audio/wav'
     || row.contentHash !== expected.contentHash || row.byteSize !== expected.byteSize
     || !same(asset(JSON.parse(row.metadataJson)), expected) || !same(JSON.parse(row.rightsJson), rights)) {
-    throw new Error('[avg-audio-process] 加工音频与冻结配方、原请求/版本/权利或实际候选元数据不一致')
+    throw new SfProjectCopyError("/source_6f31047a8f18d86a0d904002", '[avg-audio-process] 加工音频与冻结配方、原请求/版本/权利或实际候选元数据不一致')
   }
   return { payload, asset: expected, rights }
 }
@@ -118,7 +119,7 @@ export async function assertAvgProcessedAudioArtifactV1(input: {
 export async function parseAvgProcessedAudioPayloadV2(value: unknown): Promise<AvgProcessedAudioPayloadV2> {
   const r = avgRecord(avgProtocolBody(value), ['schema', 'version', 'domain', 'requirementKey',
     'requestIdentityHash', 'raw', 'sourceAsset', 'recipe', 'receipt'], 'processed audio V2')
-  if (r.schema !== 'storyforge.avg.processed-audio' || r.version !== 2) throw new Error('[avg-audio-process] 后继加工音频工件版本无效')
+  if (r.schema !== 'storyforge.avg.processed-audio' || r.version !== 2) throw new SfProjectCopyError("/source_9cc62ee642bceb3bb1e16571", '[avg-audio-process] 后继加工音频工件版本无效')
   const domain = avgEnum(r.domain, ['voice', 'sound'] as const, 'processed audio domain')
   const requirementKey = avgKey(r.requirementKey, 'processed audio requirement')
   const requestIdentityHash = avgHash(r.requestIdentityHash, 'processed original request')
@@ -130,9 +131,9 @@ export async function parseAvgProcessedAudioPayloadV2(value: unknown): Promise<A
   const sourceAsset = asset(r.sourceAsset), recipe = parseAvgAudioProcessingRecipe(r.recipe)
   // Both codecs capture all caller-owned fields before the first hash await.
   const observation = parseAvgAudioProcessingReceipt(r.receipt)
-  if (recipe.version !== 2 || observation.version !== 2) throw new Error('[avg-audio-process] V2工件须绑定准确V2配方及处理回执')
+  if (recipe.version !== 2 || observation.version !== 2) throw new SfProjectCopyError("/source_9adb22d1e85ce4c6bc1bb9bc", '[avg-audio-process] V2工件须绑定准确V2配方及处理回执')
   const receipt = await assertAvgAudioProcessingReceipt(recipe, observation)
-  if (receipt.version !== 2) throw new Error('[avg-audio-process] V2处理回执不能回退原增益版本')
+  if (receipt.version !== 2) throw new SfProjectCopyError("/source_272c833ab43e277943aeb3c5", '[avg-audio-process] V2处理回执不能回退原增益版本')
   if (raw.artifactKey !== 'avg.' + domain + '.raw.' + requirementKey
     || (domain === 'voice') !== (sourceAsset.kind === 'voice')
     || !['voice', 'bgm', 'sfx', 'ambience'].includes(sourceAsset.kind)
@@ -142,7 +143,7 @@ export async function parseAvgProcessedAudioPayloadV2(value: unknown): Promise<A
     || sourceAsset.width !== null || sourceAsset.height !== null || sourceAsset.durationMs === null
     || !Number.isSafeInteger(sourceAsset.durationMs)
     || Math.abs(sourceAsset.durationMs - receipt.source.durationMs) > 1 || sourceAsset.version >= 1e6) {
-    throw new Error('[avg-audio-process] 后继加工音频的准确域、原producer引用、WAV字节或时间轴不一致')
+    throw new SfProjectCopyError("/source_75ece9815518bfaca3787e54", '[avg-audio-process] 后继加工音频的准确域、原producer引用、WAV字节或时间轴不一致')
   }
   return { schema: 'storyforge.avg.processed-audio', version: 2, domain, requirementKey,
     requestIdentityHash, raw, sourceAsset, recipe, receipt }
@@ -167,7 +168,7 @@ export async function assertAvgProcessedAudioArtifact(input: Omit<Parameters<typ
   const entry = parseAvgAudioProductionProcessingPlan({ schema: 'storyforge.avg.audio-production-processing-plan',
     version: 2, entries: [frozen.entry] }).entries[0]!
   const payload = await parseAvgProcessedAudioPayload(frozen.row.payloadJson)
-  if (entry.recipe.version !== 2 || payload.version !== 2) throw new Error('[avg-audio-process] 冻结V2配方与实际工件版本不一致，不能回退原增益工件')
+  if (entry.recipe.version !== 2 || payload.version !== 2) throw new SfProjectCopyError("/source_6b77886db5040fcd59c434e9", '[avg-audio-process] 冻结V2配方与实际工件版本不一致，不能回退原增益工件')
   const expected = deriveAvgProcessedAudioAssetV1(payload)
   const rights = await deriveAvgProcessedAudioRightsV1(payload, frozen.source.rights)
   const row = frozen.row
@@ -179,7 +180,7 @@ export async function assertAvgProcessedAudioArtifact(input: Omit<Parameters<typ
     || row.kind !== 'audio' || row.mediaKind !== expected.kind || row.mimeType !== 'audio/wav'
     || row.contentHash !== expected.contentHash || row.byteSize !== expected.byteSize
     || !same(asset(JSON.parse(row.metadataJson)), expected) || !same(JSON.parse(row.rightsJson), rights)) {
-    throw new Error('[avg-audio-process] 后继加工音频与冻结配方、原请求/版本/权利或实际候选元数据不一致')
+    throw new SfProjectCopyError("/source_cc7eae35c7541d5cbb93879a", '[avg-audio-process] 后继加工音频与冻结配方、原请求/版本/权利或实际候选元数据不一致')
   }
   return { payload, asset: expected, rights }
 }

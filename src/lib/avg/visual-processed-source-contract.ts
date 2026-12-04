@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { avgHash,avgKey,avgNumber,avgRecord } from './protocol-validation'
 import { parseAvgVisualRawProducerProofV4,parseAvgImageRevalidationProducerProofV1,
   type AvgGeneratedReferenceSourceV2,type AvgGeneratedReferenceSourceV3 } from './media-generated-reference-contract'
@@ -17,7 +18,7 @@ export interface AvgGeneratedReferenceSourceV4 extends Omit<AvgGeneratedReferenc
 export function parseAvgGeneratedReferenceSourceV4(value:unknown):AvgGeneratedReferenceSourceV4{
   const hasOriginal=!!value&&typeof value==='object'&&Object.prototype.hasOwnProperty.call(value,'original')
   const r=avgRecord(value,['schema','version','productionKey','requirementKey','raw','compilation','review','choice','processing',...(hasOriginal?['original']:[])],'V4 processed image source')
-  if(r.schema!=='storyforge.avg.generated-reference-source'||r.version!==4)throw new Error('[avg-process] 本地加工选图来源版本无效')
+  if(r.schema!=='storyforge.avg.generated-reference-source'||r.version!==4)throw new SfProjectCopyError("/source_a90dd85e9d8b8db8ef1252e1", '[avg-process] 本地加工选图来源版本无效')
   const productionKey=avgKey(r.productionKey,'processed productionKey'),requirementKey=avgKey(r.requirementKey,'processed requirementKey')
   const rawValue=r.raw as {schema?:unknown}|null
   const raw=rawValue?.schema==='storyforge.avg.image-revalidation-producer-proof'?parseAvgImageRevalidationProducerProofV1(r.raw,requirementKey)
@@ -25,13 +26,13 @@ export function parseAvgGeneratedReferenceSourceV4(value:unknown):AvgGeneratedRe
   const original=hasOriginal?parseAvgVisualRawReuseSourceV4(r.original):undefined
   if((raw.schema==='storyforge.avg.image-revalidation-producer-proof')!==!!original
     ||original&&(original.productionKey!==productionKey||original.requirementKey!==requirementKey||original.raw.contentHash!==raw.contentHash
-      ||original.raw.buildNumber>=raw.buildNumber))throw new Error('[avg-process] 加工图原始来源与本版复验不闭合')
+      ||original.raw.buildNumber>=raw.buildNumber))throw new SfProjectCopyError("/source_c43ffb1f0cfc4d1d9da796c8", '[avg-process] 加工图原始来源与本版复验不闭合')
   const processing=parseAvgLocalProcessingProducerProofV1(r.processing,requirementKey,raw)
   const c=avgRecord(r.compilation,['artifactKey','version','contentHash'],'processing compilation')
-  if(c.artifactKey!=='avg.media.compiled-visual-requirements')throw new Error('[avg-process] 加工缺少准确编译来源')
+  if(c.artifactKey!=='avg.media.compiled-visual-requirements')throw new SfProjectCopyError("/source_94b056d2ce4ee8e42cd87c4f", '[avg-process] 加工缺少准确编译来源')
   const author=(v:unknown,key:string)=>{
     const a=avgRecord(v,['artifactKey','version','contentHash','authorReceiptHash'],'processed author witness')
-    if(a.artifactKey!==key)throw new Error('[avg-process] 加工评审或选图来源不准确')
+    if(a.artifactKey!==key)throw new SfProjectCopyError("/source_e7038d95621b671347e205ee", '[avg-process] 加工评审或选图来源不准确')
     return {artifactKey:key,version:avgNumber(a.version,'processed authorVersion',1,1e9),contentHash:avgHash(a.contentHash,'processed authorHash'),authorReceiptHash:avgHash(a.authorReceiptHash,'processed authorReceipt')}
   }
   return {schema:r.schema,version:4,productionKey,requirementKey,raw,processing,...(original?{original}:{}),
@@ -46,7 +47,7 @@ export function parseAvgLocalProcessingProducerProofV1(value:unknown,requirement
     'artifactVersion','contentHash','inputHash','producerReceiptHash','candidateHash','proofHash','processingEvidenceHash'],'local processing producer')
   if(p.schema!=='storyforge.avg.image-processing-producer-proof'||p.version!==1||p.noProviderRequest!==true
     ||p.taskKey!==`avg.media.process.${requirementKey}`||p.artifactKey!==`avg.media.processed.${requirementKey}`
-    ||p.buildNumber!==raw.buildNumber||p.briefHash!==raw.briefHash||p.planHash!==raw.planHash||p.controlEpoch!==raw.controlEpoch)throw new Error('[avg-process] 原图与加工必须属于准确同版任务')
+    ||p.buildNumber!==raw.buildNumber||p.briefHash!==raw.briefHash||p.planHash!==raw.planHash||p.controlEpoch!==raw.controlEpoch)throw new SfProjectCopyError("/source_a5efd6e56679b614eda8696e", '[avg-process] 原图与加工必须属于准确同版任务')
   return {schema:p.schema,version:1,noProviderRequest:true,
     buildNumber:avgNumber(p.buildNumber,'processing buildNumber',1,1e9),briefHash:avgHash(p.briefHash,'processing briefHash'),planHash:avgHash(p.planHash,'processing planHash'),
     controlEpoch:avgNumber(p.controlEpoch,'processing epoch',0,1e9),taskKey:p.taskKey,artifactKey:p.artifactKey,

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { usePromptStore } from '../../stores/prompt'
 import { renderPrompt } from '../ai/prompt-engine'
 import type { Chapter, ChatMessage, PromptTemplate, WorkspaceScope } from '../types'
@@ -68,7 +69,7 @@ function number(value: unknown): number {
 
 function ownerId(row: Record<string, unknown>, field: 'worldId' | 'workId'): number {
   const value = Number(row[field])
-  if (!Number.isInteger(value) || value <= 0) throw new Error(`文风画像缺少有效 ${field} owner。`)
+  if (!Number.isInteger(value) || value <= 0) throw ((sfErrorP02) => new SfProjectCopyError("/source_42f2bbe8f6ac520c4e1d96ab", `文风画像缺少有效 ${sfErrorP02} owner。`, {p0: sfErrorP02}))(`${(field)}`)
   return value
 }
 
@@ -133,11 +134,11 @@ function chapterSnapshot(row: Chapter & { id: number }): StyleLearningChapterSna
 
 export function normalizeStyleLearningChapterIdsV1(ids: readonly number[]): number[] {
   if (!Array.isArray(ids)) {
-    throw new Error('文风学习章节选择必须为列表。')
+    throw new SfProjectCopyError("/source_334625d0e4d861ac8966c7ae", '文风学习章节选择必须为列表。')
   }
   const normalized = [...new Set(ids)]
   if (normalized.length !== ids.length || normalized.some(id => !Number.isInteger(id) || id <= 0)) {
-    throw new Error('文风学习章节选择包含重复或无效 ID。')
+    throw new SfProjectCopyError("/source_419c47e95fd8b62898989040", '文风学习章节选择包含重复或无效 ID。')
   }
   return normalized
 }
@@ -151,19 +152,19 @@ export async function readStyleLearningBaselineV1(input: {
     readOwnedRows<Chapter>(input.scope, 'chapters', { owner: 'work' }),
     readOwnedRows<UserStyleProfile>(input.scope, 'userStyleProfiles', { owner: 'work' }),
   ])
-  if (profiles.length > 1) throw new Error('当前 Work 存在多份文风画像，无法安全学习。')
+  if (profiles.length > 1) throw new SfProjectCopyError("/source_47e8f4947a928777b9a93747", '当前 Work 存在多份文风画像，无法安全学习。')
   const byId = new Map(chapters.flatMap(chapter => chapter.id == null ? [] : [[chapter.id, chapter] as const]))
   const selected = selectedChapterIds.map(id => {
     const chapter = byId.get(id)
     if (!chapter || !ELIGIBLE_STATUSES.has(chapter.status) || !chapter.content.trim()) {
-      throw new Error('文风学习章节不存在、不属于当前 Work、状态不合格或正文为空。')
+      throw new SfProjectCopyError("/source_dee6a4d46f88751f759b2e54", '文风学习章节不存在、不属于当前 Work、状态不合格或正文为空。')
     }
     return chapterSnapshot(chapter as Chapter & { id: number })
   })
   const profile = profileSnapshot(input.scope, profiles[0])
   const revisionPairs = parseStyleRevisionPairs(profile.revisionPairs ?? undefined)
   if (selected.length === 0 && revisionPairs.length === 0) {
-    throw new Error('文风学习至少需要一章合格正文或一组已保存改稿对照。')
+    throw new SfProjectCopyError("/source_0db22a6c1fa9dfc2c97bb063", '文风学习至少需要一章合格正文或一组已保存改稿对照。')
   }
   return {
     version: 1,
@@ -259,15 +260,15 @@ export function buildStyleLearningAgentMessagesV1(input: {
 export function parseStyleLearningResultStrictV1(raw: string): string {
   const result = raw.trim()
   if (!result || result.length < 120 || result.length > 24_000 || result.includes('\u0000')) {
-    throw new Error('文风学习输出为空、过短、过长或包含非法字符。')
+    throw new SfProjectCopyError("/source_3860898fd67d914a77014362", '文风学习输出为空、过短、过长或包含非法字符。')
   }
-  if (result.includes('```')) throw new Error('文风学习输出不得使用代码围栏。')
+  if (result.includes('```')) throw new SfProjectCopyError("/source_4b121d8a7feff0f19d8a071f", '文风学习输出不得使用代码围栏。')
   let cursor = -1
   for (const heading of REQUIRED_HEADINGS) {
     const marker = `## ${heading}`
     const matches = result.match(new RegExp(`^##\\s+${heading}\\s*$`, 'gm')) ?? []
     const next = result.indexOf(marker, cursor + 1)
-    if (matches.length !== 1 || next <= cursor) throw new Error(`文风学习输出缺少、重复或打乱“${marker}”。`)
+    if (matches.length !== 1 || next <= cursor) throw ((sfErrorP0) => new SfProjectCopyError("/source_9c282fc96ca9dd0fc1577545", `文风学习输出缺少、重复或打乱“${sfErrorP0}”。`, {p0: sfErrorP0}))(`${(marker)}`)
     cursor = next
   }
   return result

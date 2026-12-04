@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { ProductProductionBriefV3, ProductProductionPlanTaskV3, ProductProductionPlanV3 } from '../types'
 import { buildAvgAuthorAssemblyTopologyV1 } from './assembly-plan'
 import { AVG_SOUND_MUSIC_CAPABILITY_V1, AVG_SOUND_TEXT_CAPABILITY_V1, parseAvgSoundPlanningBriefV1,
@@ -33,7 +34,7 @@ function buildAvgSoundProductionBasePlanV1(input: { brief: AvgSoundTopologyInput
   const music = input.brief.capabilityRequirements.filter(c => c.requirementKey === AVG_SOUND_MUSIC_CAPABILITY_V1)
   if (text.length !== 1 || music.length !== (musicCount ? 1 : 0) || input.brief.capabilityRequirements.length !== 1 + music.length
     || text[0].mediaClass !== 'text' || !text[0].required || music.some(c => c.mediaClass !== 'music' || !c.required)) {
-    throw new Error('[avg-sound] 声音任务只能领取准确策划文字及实际音乐能力，库导入不冒充模型调用')
+    throw new SfProjectCopyError("/source_3d1d0441dfdbf8de25d5a34a", '[avg-sound] 声音任务只能领取准确策划文字及实际音乐能力，库导入不冒充模型调用')
   }
   const base = buildAvgAuthorAssemblyTopologyV1({ ...input, declaration: declaration.assembly })
   const authors = base.tasks.filter(t => ['avg-author-rules', 'avg-author-script'].includes(t.kind))
@@ -80,7 +81,7 @@ function buildAvgSoundProductionBasePlanV1(input: { brief: AvgSoundTopologyInput
     : t.taskKey === base.terminalTaskKey ? { ...t, acceptanceGateIds: [...t.acceptanceGateIds, ...soundGates] } : t)
   const result = { ...base, tasks: [...authors, ...tasks, ...joins].map(t => t.executionMode === 'deterministic'
     ? { ...t, contextProfile: 'avg-sound-planning-v1' as const, budgetReservation: { ...t.budgetReservation, inputTokens: Math.max(24_000, t.budgetReservation.inputTokens) } } : t) }
-  if (result.tasks.length > 100) throw new Error('[avg-sound] 声音生产超出共享任务上界')
+  if (result.tasks.length > 100) throw new SfProjectCopyError("/source_f1b39554e99a368d90782ffb", '[avg-sound] 声音生产超出共享任务上界')
   return result
 }
 
@@ -99,7 +100,7 @@ export function buildAvgSoundProductionPlanV2(input: { brief: AvgSoundTopologyIn
     version: repair.recipe.version, entries: [{ domain: 'sound', requirementKey: key, recipe: repair.recipe }] })
   if (input.brief.capabilityRequirements.length || !input.brief.avgAudioProcessing
     || canonicalProductProductionJsonV2(parseAvgAudioProductionProcessingPlan(input.brief.avgAudioProcessing)) !== canonicalProductProductionJsonV2(processing)) {
-    throw new Error('[avg-sound-repair] 返修只允许准确单项原件配方及零供应商能力，不能回退原生产图')
+    throw new SfProjectCopyError("/source_480478184fcd23f31c0f66b1", '[avg-sound-repair] 返修只允许准确单项原件配方及零供应商能力，不能回退原生产图')
   }
   const base = buildAvgAuthorAssemblyTopologyV1({ ...input, declaration: declaration.assembly })
   const authors = base.tasks.filter(t => ['avg-author-rules', 'avg-author-script'].includes(t.kind))

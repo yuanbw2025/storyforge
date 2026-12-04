@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
 import type {AgentRunSnapshotV1} from '../agent/run/event-store'
 import {parseContextManifestV1, verifyContextManifestIntegrityV1} from '../agent/run/context-manifest'
@@ -25,7 +26,7 @@ import {parseChatNarrativeActionV1} from './narrative-actions'
 import type {ChatNarrativeActionV1, ChatNarrativeActionReviewV1} from '../types/chat-narrative'
 
 const expressionStep = 'interaction:runtime-candidate'
-function fail(reason: string): never {throw new Error(`[chat-action-choice-evidence] ${reason}`)}
+function fail(reason: string): never {throw ((sfErrorP0) => new SfProjectCopyError("/source_1860d097e2fd0d72363aa7c9", `[chat-action-choice-evidence] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(reason)}`)}
 function oneEvent<T extends AgentRunEventTypeV1>(snapshot: AgentRunSnapshotV1, stepId: string, type: T) {
   const events = snapshot.events.filter((event): event is Extract<AnyAgentRunEventV1, {type: T}> => event.type === type
     && 'stepId' in event.payload && event.payload.stepId === stepId)

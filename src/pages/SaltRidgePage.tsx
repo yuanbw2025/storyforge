@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../i18n/project-copy-react"
 import { lazy, Suspense, useEffect, useState } from 'react'
@@ -74,17 +75,17 @@ export default function SaltRidgePage() {
     try {
       const saved = resume && resumeId != null ? await db.productRuntimeSessions.get(resumeId) : null
       if (resume && (!saved || saved.productReleaseId == null || saved.status === 'archived')) {
-        throw new Error('原盐脊存档已不可用，请重试。')
+        throw new SfProjectCopyError("/source_041e6ec761b59529d6de0ba4", '原盐脊存档已不可用，请重试。')
       }
       const installed = saved?.productReleaseId != null
         ? await saltRidgeShowcase.findInstalled(saved.productReleaseId)
         : await saltRidgeShowcase.install(setProgress)
       if (!installed || (saved && (saved.projectId !== installed.scope.projectId
         || saved.worldId !== installed.scope.worldId || saved.workId !== installed.scope.workId))) {
-        throw new Error('存档与其冻结的盐脊版本不匹配。')
+        throw new SfProjectCopyError("/source_fd3ac427f435c7d6f7583dac", '存档与其冻结的盐脊版本不匹配。')
       }
       const project = await db.projects.get(installed.scope.projectId)
-      if (!project) throw new Error('盐脊工作区不存在，请重试。')
+      if (!project) throw new SfProjectCopyError("/source_8e5639bf9eaa938b2e1aa6dd", '盐脊工作区不存在，请重试。')
       const session = saved ?? await createTextOpenWorldInstance({
         scope: installed.scope,
         productReleaseId: installed.releaseId,

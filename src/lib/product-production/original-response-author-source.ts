@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Offline source lineage for an explicitly authored revision of a retained original response. */
 import { db } from '../db/schema'
 import type { WorkspaceScope, ProductProductionCommandV1, ProductProductionCommandRecordV1,
@@ -38,7 +39,7 @@ export interface PreparedProductProductionOriginalAuthorSourceV1 extends Product
 }
 const equal = (a: unknown, b: unknown) => a != null && b != null
   && canonicalProductProductionJsonV2(a) === canonicalProductProductionJsonV2(b)
-function fail(message: string): never { throw new Error(`[original-response-author-source] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_6a34d39c1d3a39cef13388f3", `[original-response-author-source] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 function object(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) fail('来源证明不是对象')
   return value as Record<string, unknown>

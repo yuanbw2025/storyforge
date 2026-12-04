@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {
   createAgentSkillExecutionBindingV2,
 } from '../agent/execution-binding'
@@ -350,7 +351,7 @@ export const TEXT_OPEN_WORLD_RUNTIME_AI_SKILL_CONTRACT_BY_ID_V1: ReadonlyMap<
 > = new Map(TEXT_OPEN_WORLD_RUNTIME_AI_SKILL_CONTRACTS_V1.map(item => [item.skillId, item]))
 
 function fail(message: string): never {
-  throw new Error(`[text-open-world-runtime-ai-contract] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_846ab85b6fcc3412cf7d3e77", `[text-open-world-runtime-ai-contract] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 export function validateTextOpenWorldRuntimeAISkillContractsV1(

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {CHAT_SOURCE_UNIT_CONFIRMATION_PROMPT_V1} from './source-unit-confirmation-candidate'
 
 /** Authoring evaluates a conditional disclosure rule; runtime still proves its
@@ -9,5 +10,5 @@ const conditionalDiscovery = `本次是作者制定未来调查条件的复核�
 export function chatSourceUnitConfirmationPromptV1(promptVersion: string): string {
   if (promptVersion === 'chat-source-unit-confirmation-v1') return CHAT_SOURCE_UNIT_CONFIRMATION_PROMPT_V1
   if (promptVersion === 'chat-source-unit-confirmation-v2') return conditionalDiscovery + '\n' + CHAT_SOURCE_UNIT_CONFIRMATION_PROMPT_V1
-  throw new Error('不支持的事实发现条件复核版本，不能自动换约')
+  throw new SfProjectCopyError("/source_71ba0bb2450288160230aad7", '不支持的事实发现条件复核版本，不能自动换约')
 }

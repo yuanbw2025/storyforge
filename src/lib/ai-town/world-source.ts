@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   AiTownWorldSourceCandidateV1,
   AiTownWorldSourceCatalogV1,
@@ -12,7 +13,7 @@ import {
 } from './contracts'
 
 function fail(message: string): never {
-  throw new Error(`[ai-town-world-source] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_d9a84bb20e050d67be625c0c", `[ai-town-world-source] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function portableKey(value: unknown, label: string): string {

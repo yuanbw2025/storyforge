@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import type { WorkspaceScope } from '../types'
 import { scopeTransactionTables } from '../workspace/scope'
@@ -13,7 +14,7 @@ import type { AvgAudioProductionProcessingPlan } from './audio-production-contra
 
 function assertUnconsumed(workspace: AvgAuthorWorkspaceV1) {
   const keys = new Set(workspace.soundProduction?.scope.templates.map(t => t.assetKey) ?? [])
-  if (workspace.presentation.stage.assets.some(a => keys.has(a.assetKey))) throw new Error('[avg-sound] 声音已进入演出；请保留原来源并使用明确的沿用或返修流程')
+  if (workspace.presentation.stage.assets.some(a => keys.has(a.assetKey))) throw new SfProjectCopyError("/source_1d5a701559c9ee4d32ca538c", '[avg-sound] 声音已进入演出；请保留原来源并使用明确的沿用或返修流程')
 }
 
 /** No HTTP or model configuration. Scope freeze and canonical source checks
@@ -22,7 +23,7 @@ export async function saveAvgSoundProductionDraftV1(input: {
   scope: WorkspaceScope; expectedDraftRevision: number; planning: AvgSoundPlanningDraftInputV1
 }) {
   const draft = await readAvgDraftV1(input.scope)
-  if (draft.revision !== input.expectedDraftRevision) throw new Error('[avg-sound] 编辑草稿或声音需求已变化')
+  if (draft.revision !== input.expectedDraftRevision) throw new SfProjectCopyError("/source_a7880cc5fed1024559f59312", '[avg-sound] 编辑草稿或声音需求已变化')
   const workspace = parseAvgAuthorWorkspaceV1(draft.editorJson)
   const soundProduction = parseAvgSoundProductionDraftV1({ schema: 'storyforge.avg.sound-production-draft', version: 1,
     scope: await freezeAvgSoundPlanningScopeV1(input.planning, workspace) })
@@ -31,7 +32,7 @@ export async function saveAvgSoundProductionDraftV1(input: {
   if (!same) assertUnconsumed(workspace)
   return db.transaction('rw', scopeTransactionTables(db.avgAuthoringDrafts, db.productProductions, db.productBuilds), async () => {
     const current = await readAvgDraftV1(input.scope)
-    if (current.revision !== draft.revision || current.productionId !== draft.productionId) throw new Error('[avg-sound] 声音保存期间编辑版本已变化')
+    if (current.revision !== draft.revision || current.productionId !== draft.productionId) throw new SfProjectCopyError("/source_792164b377a28586d4d49fa6", '[avg-sound] 声音保存期间编辑版本已变化')
     await assertAvgMediaProductionDraftEditableV1(input.scope, current, 'sound')
     return same ? current : saveAvgAuthorWorkspaceV1(input.scope, current.revision, { ...workspace, soundProduction })
   })
@@ -39,7 +40,7 @@ export async function saveAvgSoundProductionDraftV1(input: {
 export async function clearAvgSoundProductionDraftV1(input: { scope: WorkspaceScope; expectedDraftRevision: number }) {
   return db.transaction('rw', scopeTransactionTables(db.avgAuthoringDrafts, db.productProductions, db.productBuilds), async () => {
     const draft = await readAvgDraftV1(input.scope)
-    if (draft.revision !== input.expectedDraftRevision) throw new Error('[avg-sound] 声音需求草稿已变化')
+    if (draft.revision !== input.expectedDraftRevision) throw new SfProjectCopyError("/source_c5596db1ebd6f8068ca77de9", '[avg-sound] 声音需求草稿已变化')
     await assertAvgMediaProductionDraftEditableV1(input.scope, draft, 'sound')
     const workspace = parseAvgAuthorWorkspaceV1(draft.editorJson)
     if (!workspace.soundProduction) return draft
@@ -54,9 +55,9 @@ export async function saveAvgSoundProcessingDraftV1(input: {
   scope: WorkspaceScope; expectedDraftRevision: number; plan: AvgAudioProductionProcessingPlan | null
 }) {
   const frozen = structuredClone(input), draft = await readAvgDraftV1(frozen.scope)
-  if (draft.revision !== frozen.expectedDraftRevision) throw new Error('[avg-sound-process] 声音或音量草稿已变化，请刷新后继续')
+  if (draft.revision !== frozen.expectedDraftRevision) throw new SfProjectCopyError("/source_8b4d458e8a6f716da0ef46d7", '[avg-sound-process] 声音或音量草稿已变化，请刷新后继续')
   const workspace = parseAvgAuthorWorkspaceV1(draft.editorJson)
-  if (frozen.plan !== null && !workspace.soundProduction) throw new Error('[avg-sound-process] 请先保存声音需求')
+  if (frozen.plan !== null && !workspace.soundProduction) throw new SfProjectCopyError("/source_9d52ae39742208ace48e018c", '[avg-sound-process] 请先保存声音需求')
   const sound = frozen.plan !== null ? await validateAvgSoundDraftSourcesV1(workspace.soundProduction, workspace) : null
   const plan = sound ? assertAvgSoundProcessingDraft(frozen.plan, sound.scope) : null
   const same = canonicalProductProductionJsonV2(workspace.soundProcessing ?? null) === canonicalProductProductionJsonV2(plan)
@@ -65,7 +66,7 @@ export async function saveAvgSoundProcessingDraftV1(input: {
   else delete workspace.soundProcessing
   return db.transaction('rw', scopeTransactionTables(db.avgAuthoringDrafts, db.productProductions, db.productBuilds), async () => {
     const current = await readAvgDraftV1(frozen.scope)
-    if (current.revision !== draft.revision || current.productionId !== draft.productionId) throw new Error('[avg-sound-process] 保存音量要求期间草稿已变化')
+    if (current.revision !== draft.revision || current.productionId !== draft.productionId) throw new SfProjectCopyError("/source_2d4f0d0ce8af48cb7dd9fb88", '[avg-sound-process] 保存音量要求期间草稿已变化')
     await assertAvgMediaProductionDraftEditableV1(frozen.scope, current, 'sound')
     return same ? current : saveAvgAuthorWorkspaceV1(frozen.scope, current.revision, workspace)
   })

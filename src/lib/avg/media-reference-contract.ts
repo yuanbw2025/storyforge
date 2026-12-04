@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { hashProductProductionValueV2 } from '../product-production/hash'
 import { detectProductImageDimensionsV1, detectProductMediaMimeTypeV1 } from '../product-production/media-adapters'
 import type { ProductMediaRequestV1 } from '../product-production/media-adapters'
@@ -28,7 +29,7 @@ export type AvgImageAdapterIdV4=typeof AVG_IMAGE_REFERENCE_CAPABILITY_V1.adapter
 export function avgImageReferenceCapabilityV2(adapterId:string){
   if(adapterId===AVG_IMAGE_REFERENCE_CAPABILITY_V1.adapterId)return AVG_IMAGE_REFERENCE_CAPABILITY_V1
   if(adapterId===AVG_IMAGE_REFERENCE_CAPABILITY_V2.adapterId)return AVG_IMAGE_REFERENCE_CAPABILITY_V2
-  throw new Error('[avg-media] 未登记的准确图片模型能力')
+  throw new SfProjectCopyError("/source_142eefa6d76dfee020c4e8cb", '[avg-media] 未登记的准确图片模型能力')
 }
 
 export interface AvgMediaReferenceV1 {
@@ -67,11 +68,11 @@ export function parseAvgMediaReferencesV1(value: unknown): AvgMediaReferenceV1[]
       'allowedChange', 'dataClass', 'license', 'providerInputAllowed', 'derivativeUseAllowed', 'crop', 'mask',
       ...(hasGeneratedSource ? ['generatedSource'] : [])], 'reference')
     if (!avgBoolean(r.providerInputAllowed, 'providerInputAllowed') || !avgBoolean(r.derivativeUseAllowed, 'derivativeUseAllowed')) {
-      throw new Error('[avg-media] 参考缺少向 provider 发送及衍生使用的授权')
+      throw new SfProjectCopyError("/source_75ef51c023670f86247cbb24", '[avg-media] 参考缺少向 provider 发送及衍生使用的授权')
     }
-    if (r.crop !== null || r.mask !== null) throw new Error('[avg-media] 当前能力不支持原生 crop/mask；请先生成有 lineage 的加工候选')
+    if (r.crop !== null || r.mask !== null) throw new SfProjectCopyError("/source_bca51d77fb3560260ee06556", '[avg-media] 当前能力不支持原生 crop/mask；请先生成有 lineage 的加工候选')
     const generatedSource = hasGeneratedSource ? parseAvgGeneratedReferenceSourceV1(r.generatedSource) : null
-    if (generatedSource && generatedSource.raw.contentHash !== r.contentHash) throw new Error('[avg-media] 生成参考必须使用原图准确字节')
+    if (generatedSource && generatedSource.raw.contentHash !== r.contentHash) throw new SfProjectCopyError("/source_ac6f1b71cc6381f92cd8bb79", '[avg-media] 生成参考必须使用原图准确字节')
     return {
       assetKey: avgKey(r.assetKey, 'reference.assetKey'), assetVersion: avgNumber(r.assetVersion, 'reference.assetVersion', 1, 1_000_000),
       contentHash: avgHash(r.contentHash, 'reference.contentHash'), mimeType: avgEnum(r.mimeType, capability.mimeTypes, 'reference.mimeType'),
@@ -82,7 +83,7 @@ export function parseAvgMediaReferencesV1(value: unknown): AvgMediaReferenceV1[]
       ...(generatedSource ? { generatedSource } : {}),
     }
   }, capability.maximumReferences), r => r.assetKey, 'references')
-  if (references.reduce((sum, r) => sum + r.byteSize, 0) > capability.maximumTotalReferenceBytes) throw new Error('[avg-media] 参考总字节超过本批上限')
+  if (references.reduce((sum, r) => sum + r.byteSize, 0) > capability.maximumTotalReferenceBytes) throw new SfProjectCopyError("/source_9db2a4dd129844ec5886ebb9", '[avg-media] 参考总字节超过本批上限')
   return references
 }
 
@@ -99,7 +100,7 @@ export async function freezeAvgImageRequestV1(input: {
     'allowedDataClasses', 'rightsPolicyVersion'], 'image request')
   if (request.adapterId !== capability.adapterId || request.mediaClass !== 'image'
     || request.count !== 1 || request.schema !== 'storyforge.product-media-request' || request.version !== 1) {
-    throw new Error('[avg-media] 图片请求不在冻结 AVG 单图能力中')
+    throw new SfProjectCopyError("/source_6957b593da91f564592e0247", '[avg-media] 图片请求不在冻结 AVG 单图能力中')
   }
   for (const name of ['requestId', 'requirementKey', 'artifactKey', 'rightsPolicyVersion'] as const) avgKey(request[name], name)
   avgEnum(request.mediaKind, ['background', 'character-pose', 'character-expression', 'cg', 'ui'] as const, 'mediaKind')
@@ -108,10 +109,10 @@ export async function freezeAvgImageRequestV1(input: {
   avgEnum(request.qualityProfile, ['prototype', 'internal', 'commercial-candidate'] as const, 'qualityProfile')
   avgEnum(request.environment, ['test', 'development', 'production'] as const, 'environment')
   avgKeys(request.allowedDataClasses, 'allowedDataClasses')
-  if (request.durationMs !== null) throw new Error('[avg-media] 图片请求不能声明音频时长')
+  if (request.durationMs !== null) throw new SfProjectCopyError("/source_f2a8794302a42891df3abcde", '[avg-media] 图片请求不能声明音频时长')
   avgNumber(request.width, 'width', 1, 32_768); avgNumber(request.height, 'height', 1, 32_768)
   const resolutionTier = avgEnum(input.resolutionTier, capability.tiers, 'resolutionTier')
-  if (references.some(r => !request.allowedDataClasses.includes(r.dataClass))) throw new Error('[avg-media] 参考数据类别未在请求中授权')
+  if (references.some(r => !request.allowedDataClasses.includes(r.dataClass))) throw new SfProjectCopyError("/source_17b5e15fcea19067ea4f742a", '[avg-media] 参考数据类别未在请求中授权')
   const capabilityHash = await hashProductProductionValueV2(capability)
   const body = { schema: 'storyforge.avg.image-request' as const, version: 1 as const, request, references, resolutionTier, capabilityHash }
   return { ...body, inputHash: await hashProductProductionValueV2(body) }
@@ -121,7 +122,7 @@ export async function assertAvgImageRequestV1(value: AvgImageRequestV1): Promise
   const r = avgRecord(value, ['schema', 'version', 'request', 'references', 'resolutionTier', 'capabilityHash', 'inputHash'], 'AVG image request')
   const frozen = await freezeAvgImageRequestV1(value)
   if (r.schema !== frozen.schema || r.version !== frozen.version || r.capabilityHash !== frozen.capabilityHash || r.inputHash !== frozen.inputHash) {
-    throw new Error('[avg-media] 请求、参考或 capability 已 stale')
+    throw new SfProjectCopyError("/source_d2890a507e84d250ec679de4", '[avg-media] 请求、参考或 capability 已 stale')
   }
   return frozen
 }
@@ -131,7 +132,7 @@ export async function verifyAvgReferenceBytesV1(reference: Pick<AvgMediaReferenc
   const copy = data.slice(0)
   if (copy.byteLength !== reference.byteSize || await sha256MediaData(copy) !== reference.contentHash
     || detectProductMediaMimeTypeV1(copy) !== reference.mimeType || !detectProductImageDimensionsV1(copy)) {
-    throw new Error('[avg-media] 参考字节、hash、MIME 或尺寸与冻结输入不一致')
+    throw new SfProjectCopyError("/source_4105841a1e232b24b9ac7e84", '[avg-media] 参考字节、hash、MIME 或尺寸与冻结输入不一致')
   }
   return copy
 }

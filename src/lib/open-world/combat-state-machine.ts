@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { canonicalProductProductionJsonV2 } from '../product-production/hash'
 import type {
   TextOpenWorldCombatRuntimeStateV1,
@@ -22,7 +23,7 @@ import {
 
 type TextOpenWorldModernCombatRuntimeState = TextOpenWorldCombatRuntimeStateV1 | TextOpenWorldCombatRuntimeStateV2
 
-function fail(message: string): never { throw new Error(`[text-open-world-combat-state] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_9e7a527b118da6d8eecee049", `[text-open-world-combat-state] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 function integer(value: unknown, label: string, minimum = 0, maximum = Number.MAX_SAFE_INTEGER): number {
   if (!Number.isSafeInteger(value) || Number(value) < minimum || Number(value) > maximum) fail(`${label}无效`)
   return Number(value)

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { EditorState, type Extension } from '@codemirror/state'
 import { ensureSyntaxTree } from '@codemirror/language'
 import { commonmarkLanguage, markdown } from '@codemirror/lang-markdown'
@@ -99,7 +100,7 @@ function codePointBoundaries(text: string, from: number): number[] {
 export function compileNovelMarkdownV1(state: EditorState, reuse?: (from: number, to: number, kind: string, syntaxSignature: string) => CompiledNovelBlockV1 | undefined, options: { rootParagraphs?: 'physical-lines' | 'commonmark' } = {}): CompiledNovelBlockV1[] {
   const source = state.doc.toString()
   const tree = ensureSyntaxTree(state, state.doc.length, 2000)
-  if (!tree || tree.length !== state.doc.length) throw new Error('正文解析尚未完成，源草稿已保留。')
+  if (!tree || tree.length !== state.doc.length) throw new SfProjectCopyError("/source_2de3b9f870d606a271856e49", '正文解析尚未完成，源草稿已保留。')
   const schema = authoringSchemaV1()
   const blocks: CompiledNovelBlockV1[] = []
   let activeLeaves: SourceTextLeafV1[] = []

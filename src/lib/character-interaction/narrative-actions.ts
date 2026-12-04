@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {validateChatSceneTransitionV1, requireChatSceneTransitionV1, applyChatSceneTransitionV1, validateChatSceneTransitionCheckV1} from './narrative-scene-transition'
 import {assertChatTurnCompletionV1, parseChatTurnCompletionV1, validateChatTurnCompletionCheckV1} from './turn-completion'
 import {requireChatPromiseRequestV1} from './narrative-promise-request'
@@ -24,7 +25,7 @@ import {applyChatActorReflectionV1} from './narrative-reflection'
 import {applyChatOwnFollowupGoalV1} from './narrative-followup-goal'
 import {applyChatCommitmentEffectsV1, parseChatCommitmentEffectsV1, validateChatCommitmentChecksV1} from './narrative-commitments'
 
-function fail(message: string): never { throw new Error(`[chat-action] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_afdcad3c36edea19ed75aca1", `[chat-action] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 function object(value: unknown, keys: string): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)
     || Object.keys(value).sort().join(',') !== keys.split(',').sort().join(',')) fail('行动字段不在允许闭集')

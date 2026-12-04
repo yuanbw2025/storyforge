@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { FrozenRuntimeMediaAssetV2, ProductProductionBriefV3, ProductBuildArtifactRecordV1, ProviderCapabilityRequirementV1 } from '../types'
 import type { ProductMediaRequestV1, ProductMediaCandidateV1 } from '../product-production/media-adapters'
 import { canonicalProductProductionJsonV2, hashProductProductionValueV2 } from '../product-production/hash'
@@ -50,7 +51,7 @@ export async function prepareAvgRawImageRequestFieldsV1<R extends Omit<AvgVisual
   qualityProfile:ProductProductionBriefV3['qualityProfile'];requirementKey:string;idempotencyKey:string;adapterId?:AvgImageAdapterIdV4
 }){
   const { batch, capability } = input, r = batch.requirements.find(r => r.requirementKey === input.requirementKey)
-  if (!r) throw new Error('[avg-media] 请求不在冻结图片批次中')
+  if (!r) throw new SfProjectCopyError("/source_16bad359693fed91ec81168b", '[avg-media] 请求不在冻结图片批次中')
   const request: ProductMediaRequestV1 = { schema: 'storyforge.product-media-request', version: 1,
     requestId: `avg.media.${input.idempotencyKey.slice(0, 64)}`, adapterId: input.adapterId??'agnes.image-2.1-flash.v1', mediaClass: 'image', mediaKind: r.mediaKind,
     requirementKey: AVG_IMAGE_CAPABILITY_REQUIREMENT_KEY_V1, artifactKey: avgRawMediaArtifactKeyV1(r.requirementKey),
@@ -67,7 +68,7 @@ export async function prepareAvgRawImageRequestFieldsV1<R extends Omit<AvgVisual
 export async function parseAvgRawImagePayloadV1(value: unknown): Promise<AvgRawImagePayloadV1> {
   const r = avgRecord(avgProtocolBody(value), ['schema', 'version', 'batchKey', 'batchRevision', 'sourceInputHash',
     'requirement', 'request', 'provider', 'rights', 'capabilityBindingHash'], 'raw image')
-  if (r.schema !== 'storyforge.avg.raw-image' || r.version !== 1) throw new Error('[avg-media] 原始图片版本无效')
+  if (r.schema !== 'storyforge.avg.raw-image' || r.version !== 1) throw new SfProjectCopyError("/source_ab7b972aef2dd8aa034e5ada", '[avg-media] 原始图片版本无效')
   const requirement = parseAvgVisualProductionRequirementV1(r.requirement), request = await assertAvgImageRequestV1(r.request as AvgImageRequestV1)
   const {provider,rights}=parseAvgRawImageProviderRightsV1({provider:r.provider,rights:r.rights},request.request)
   return { schema: r.schema, version: 1, batchKey: avgKey(r.batchKey, 'batchKey'), batchRevision: avgNumber(r.batchRevision, 'batchRevision', 1, 1_000_000),
@@ -82,7 +83,7 @@ export function parseAvgRawImageProviderRightsV1(r:{provider:unknown;rights:unkn
   if (provider.providerRequestId !== null && typeof provider.providerRequestId !== 'string'
     || provider.executionLocation !== 'browser-direct' || provider.costUsd !== null && (typeof provider.costUsd !== 'number' || !Number.isFinite(provider.costUsd) || provider.costUsd < 0)
     || rights.origin !== 'generated' || rights.adapterId !== request.adapterId || rights.rightsPolicyVersion !== request.rightsPolicyVersion
-    || typeof rights.commercialUse !== 'boolean' || rights.requiresProviderTermsReview !== true) throw new Error('[avg-media] 原图缺少准确的 provider/权利回执')
+    || typeof rights.commercialUse !== 'boolean' || rights.requiresProviderTermsReview !== true) throw new SfProjectCopyError("/source_2698c86e7ccd78d7cc87d60f", '[avg-media] 原图缺少准确的 provider/权利回执')
   return {provider:provider as unknown as AvgRawImagePayloadV1['provider'],rights:rights as unknown as AvgRawImagePayloadV1['rights']}
 }
 
@@ -105,7 +106,7 @@ export async function assertAvgRawImageArtifactFromDefinitionV1(definition: {
   const request = payload.request.request, text = r && avgVisualRequestTextV1(r)
   const adapterId=definition.imageBinding.adapterId??'agnes.image-2.1-flash.v1'
   if (capability.capabilityHash !== await hashProductProductionValueV2(avgImageReferenceCapabilityV2(adapterId))
-    ||request.adapterId!==adapterId) throw new Error('[avg-media] 原图能力快照与准确冻结的图片模型协议不一致')
+    ||request.adapterId!==adapterId) throw new SfProjectCopyError("/source_4f3216e9fb8e60bee1c1ae71", '[avg-media] 原图能力快照与准确冻结的图片模型协议不一致')
   const same = (a: unknown, b: unknown) => canonicalProductProductionJsonV2(a) === canonicalProductProductionJsonV2(b)
   if (!r || !same(payload.requirement, r) || payload.batchKey !== batch.batchKey || payload.batchRevision !== batch.revision || payload.sourceInputHash !== batch.sourceInputHash
     || payload.capabilityBindingHash !== definition.imageBinding.bindingHash
@@ -113,7 +114,7 @@ export async function assertAvgRawImageArtifactFromDefinitionV1(definition: {
     || request.mediaKind !== r.mediaKind || request.prompt !== text!.prompt || request.negativePrompt !== text!.negativePrompt
     || request.width !== r.width || request.height !== r.height || request.qualityProfile !== definition.qualityProfile
     || request.rightsPolicyVersion !== capability.rightsPolicyVersion || !same([...request.allowedDataClasses].sort(), [...capability.allowedDataClasses].sort())
-    || payload.request.resolutionTier !== r.resolutionTier || !same(payload.request.references, r.references)) throw new Error('[avg-media] 原图与准确冻结需求不一致')
+    || payload.request.resolutionTier !== r.resolutionTier || !same(payload.request.references, r.references)) throw new SfProjectCopyError("/source_f0d542f0ddeaa3c4fb062539", '[avg-media] 原图与准确冻结需求不一致')
   return {payload,asset:assertAvgRawImageAssetMetadataV1({requirement:r,request,rights:payload.rights,capability},row)}
 }
 
@@ -126,6 +127,6 @@ export function assertAvgRawImageAssetMetadataV1(input:{requirement:Omit<AvgVisu
     || asset.contentHash !== row.contentHash || asset.mimeType !== row.mimeType || asset.byteSize !== row.byteSize || asset.source !== request.adapterId
     || asset.license !== `rights-policy:${capability.rightsPolicyVersion}` || asset.characterTag !== (r.mediaKind.startsWith('character-') ? r.family.subjectKey : '')
     || asset.sceneTag !== (r.consumer.sceneKey ?? '') || asset.durationMs !== null || !asset.width || !asset.height
-    || canonicalProductProductionJsonV2(JSON.parse(row.rightsJson))!==canonicalProductProductionJsonV2(rights)) throw new Error('[avg-media] 原图元数据或权利与真实候选不一致')
+    || canonicalProductProductionJsonV2(JSON.parse(row.rightsJson))!==canonicalProductProductionJsonV2(rights)) throw new SfProjectCopyError("/source_4a1cd2eaea2071791c60876b", '[avg-media] 原图元数据或权利与真实候选不一致')
   return asset
 }

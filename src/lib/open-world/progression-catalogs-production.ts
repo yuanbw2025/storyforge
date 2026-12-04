@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { captureTextOpenWorldTaskExecutionInputV1, assertTextOpenWorldBuildNewWorkV1 } from './source-admission'
 import type { ChatResult } from '../ai/client'
 import { estimateTokens } from '../ai/context-budget'
@@ -117,7 +118,7 @@ interface ProgressionDraftV1 {
   }>
 }
 
-function fail(message: string): never { throw new Error(`[text-open-world-progression-catalogs] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_f035216f5c68538ca5779d3c", `[text-open-world-progression-catalogs] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 
 function record(value: unknown, label: string): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) fail(`${label}必须是对象`)

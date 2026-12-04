@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { avgExecutableModule, avgRuntimeStage } from '../avg/executable-module'
 import { requirePlayableProductRuntimePackage } from '../product-production/runtime-package'
 import type { AnyProductRuntimePackage, AvgPlayableRuntimePackage } from '../types'
@@ -33,21 +34,21 @@ export type TextOpenWorldRuntimePackageShapeV1 = 'legacy-only' | 'hybrid' | 'vne
 /** Product-boundary shape guard; callers must not infer vNext-only from a partial legacy closure. */
 export function classifyTextOpenWorldRuntimePackageShapeV1(value: unknown): TextOpenWorldRuntimePackageShapeV1 {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
-    throw new Error('[text-open-world] RuntimePackage 无效')
+    throw new SfProjectCopyError("/source_5a63217f87b671c1220cd665", '[text-open-world] RuntimePackage 无效')
   }
   const runtimePackage = value as Record<string, unknown>
   if (runtimePackage.productType !== 'text-open-world') {
-    throw new Error('[text-open-world] 不是文字开放世界 RuntimePackage')
+    throw new SfProjectCopyError("/source_0d858a562ea01dfae9e35042", '[text-open-world] 不是文字开放世界 RuntimePackage')
   }
   const legacyPresence = TEXT_OPEN_WORLD_LEGACY_RUNTIME_KEYS
     .filter(key => Object.prototype.hasOwnProperty.call(runtimePackage, key)).length
   if (legacyPresence > 0 && legacyPresence < TEXT_OPEN_WORLD_LEGACY_RUNTIME_KEYS.length) {
-    throw new Error('[text-open-world] 旧四运行模块必须完整存在或完整省略')
+    throw new SfProjectCopyError("/source_7993e1c7ec5cb4ac026d40f7", '[text-open-world] 旧四运行模块必须完整存在或完整省略')
   }
   const hasVNext = Object.prototype.hasOwnProperty.call(runtimePackage, 'textOpenWorldVNext')
     && runtimePackage.textOpenWorldVNext != null
   if (legacyPresence === 0 && !hasVNext) {
-    throw new Error('[text-open-world] RuntimePackage 未提供可玩运行模块')
+    throw new SfProjectCopyError("/source_6a07853cddff3b1a3ff4803f", '[text-open-world] RuntimePackage 未提供可玩运行模块')
   }
   if (legacyPresence === 0) return 'vnext-only'
   return hasVNext ? 'hybrid' : 'legacy-only'
@@ -92,16 +93,16 @@ export function runtimePackagePlayerCharacter(runtimePackage: ProductRuntimePack
  */
 export async function assertProductReleaseUnchanged(productReleaseId: number, reader?: { ttrpgProtocol: 2 }): Promise<ProductRelease> {
   const release = await db.productReleases.get(productReleaseId)
-  if (!release) throw new Error('[product-release] ProductRelease 不存在')
+  if (!release) throw new SfProjectCopyError("/source_d8a446fad443b57a5ed2a2e8", '[product-release] ProductRelease 不存在')
   const manifest = await verifyProductReleaseManifest(release.manifestJson, reader)
   if (release.productType !== manifest.productType
     || release.productType !== manifest.runtimePackage.productType) {
-    throw new Error('[product-release] 发布根记录与冻结清单的产品身份不一致')
+    throw new SfProjectCopyError("/source_d1ab1cefcd9fff7b2367f1ff", '[product-release] 发布根记录与冻结清单的产品身份不一致')
   }
   const contentHash = await hashProductProductionValueV2(manifest)
-  if (contentHash !== release.contentHash) throw new Error('[product-release] ProductRelease 已被篡改')
+  if (contentHash !== release.contentHash) throw new SfProjectCopyError("/source_df8778ac389e9f03ea415bc3", '[product-release] ProductRelease 已被篡改')
   if (manifest.sourceWorldRelease.contentHash !== manifest.runtimePackage.sourceWorld.contentHash) {
-    throw new Error('[product-release] 世界来源谱系证据不一致')
+    throw new SfProjectCopyError("/source_aa1d5a505fe1c25d75fad062", '[product-release] 世界来源谱系证据不一致')
   }
   return release
 }
@@ -113,7 +114,7 @@ export function parseAnyProductReleaseManifest(value: string): ProductRuntimePac
 export function parseInteractionProductReleaseManifest(value: string): CharacterInteractionProductRuntimePackageV1 {
   const parsed = parseAnyProductReleaseManifest(value)
   if (parsed.productType !== 'character-interaction' || !parsed.interaction) {
-    throw new Error('[character-interaction] 不是当前角色互动 ProductRelease')
+    throw new SfProjectCopyError("/source_d558844def6b8a290b4a45bc", '[character-interaction] 不是当前角色互动 ProductRelease')
   }
   return parsed as CharacterInteractionProductRuntimePackageV1
 }
@@ -121,7 +122,7 @@ export function parseInteractionProductReleaseManifest(value: string): Character
 export function parseAdventureProductReleaseManifest(value: string): AdventureProductRuntimePackageV1 {
   const parsed = parseAnyProductReleaseManifest(value)
   if (parsed.productType !== 'text-adventure' || !parsed.interaction || !parsed.adventure) {
-    throw new Error('[adventure] 不是当前文字冒险 ProductRelease')
+    throw new SfProjectCopyError("/source_3c9accaad8baa207fd8a67b5", '[adventure] 不是当前文字冒险 ProductRelease')
   }
   return parsed as AdventureProductRuntimePackageV1
 }
@@ -132,14 +133,14 @@ export function parseAdventureCapableProductReleaseManifest(
   const parsed = parseAnyProductReleaseManifest(value)
   if ((parsed.productType !== 'text-adventure' && parsed.productType !== 'text-open-world')
     || !parsed.interaction || !parsed.adventure) {
-    throw new Error('[adventure] 不是含冻结冒险模块的当前 ProductRelease')
+    throw new SfProjectCopyError("/source_eea56940a33c0d8f8599798c", '[adventure] 不是含冻结冒险模块的当前 ProductRelease')
   }
   return parsed as AdventureProductRuntimePackageV1 | TextOpenWorldProductRuntimePackageV1
 }
 
 export function parseAvgProductReleaseManifest(value: string): AvgPlayableRuntimePackage {
   const pkg = requirePlayableProductRuntimePackage(parseProductReleaseManifest(value).runtimePackage)
-  if (pkg.productType !== 'avg' || !avgRuntimeStage(pkg)) throw new Error('[avg] 不是可玩的 AVG 包')
+  if (pkg.productType !== 'avg' || !avgRuntimeStage(pkg)) throw new SfProjectCopyError("/source_39d18a677d4a2c8e1114dc07", '[avg] 不是可玩的 AVG 包')
   return pkg as AvgPlayableRuntimePackage
 }
 
@@ -147,7 +148,7 @@ export function parseTextOpenWorldProductReleaseManifest(value: string): Playabl
   preflightTextOpenWorldReleaseShape(value)
   const parsed = parseAnyProductReleaseManifest(value)
   if (parsed.productType !== 'text-open-world') {
-    throw new Error('[text-open-world] 不是当前文字开放世界 ProductRelease')
+    throw new SfProjectCopyError("/source_f92b0f117a6bd94d6a68ecb2", '[text-open-world] 不是当前文字开放世界 ProductRelease')
   }
   classifyTextOpenWorldRuntimePackageShapeV1(parsed)
   return parsed as PlayableTextOpenWorldProductRuntimePackageV1
@@ -156,7 +157,7 @@ export function parseTextOpenWorldProductReleaseManifest(value: string): Playabl
 export function parseAiTownProductReleaseManifest(value: string): AiTownProductRuntimePackageV1 {
   const parsed = parseAnyProductReleaseManifest(value)
   if (parsed.productType !== 'ai-town' || !parsed.interaction || !parsed.town) {
-    throw new Error('[ai-town] 不是当前 AI 小镇 ProductRelease')
+    throw new SfProjectCopyError("/source_03e81be24b01aa92945f3822", '[ai-town] 不是当前 AI 小镇 ProductRelease')
   }
   return parsed as AiTownProductRuntimePackageV1
 }

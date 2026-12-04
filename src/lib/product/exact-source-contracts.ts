@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { canonicalStringify, hashCanonicalValue } from '../agent/run/hash'
 import type { ContextResourceDescriptorV1, ContextSourceRefV1 } from '../registry/types'
 import type { ProductSourceManifestV2, ProductSourcePlanV1, ProductSourcePlanV2, WorldResourceSelectorV1 } from '../types'
@@ -7,7 +8,7 @@ import type { ProductSourcePlanBasisV2 } from './source-contracts'
 
 const unique = (values: readonly string[]) => [...new Set(values)].sort()
 const same = (left: unknown, right: unknown) => canonicalStringify(left) === canonicalStringify(right)
-function fail(detail: string): never { throw new Error(`[product-source-exact] ${detail}`) }
+function fail(detail: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_cc09bb440456673e2a62658c", `[product-source-exact] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(detail)}`) }
 const hash = (value: unknown) => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value)
 
 async function exactSourcePolicyIdV2(plan: Omit<ProductSourcePlanV2, 'planHash'>): Promise<string> {

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react'
@@ -60,7 +61,7 @@ function Status({ owner, compact = false }: { owner: BackupOwner; compact?: bool
       await flushPendingEditsV1()
       const actual = await readBackupOwner(owner.projectId)
       if (!active.current || currentFrame.current !== frameKey) return
-      if (actual.workspaceUid !== owner.workspaceUid) throw new Error('工作区身份已改变。')
+      if (actual.workspaceUid !== owner.workspaceUid) throw new SfProjectCopyError("/source_91516f448150df4619b3e966", '工作区身份已改变。')
       navigate('/home/data?project=' + owner.projectId)
     } catch {
       if (active.current && currentFrame.current === frameKey) setNavigationError('未能确认当前原稿保存与工作区状态，已停止跳转。请保留当前输入后重试。')

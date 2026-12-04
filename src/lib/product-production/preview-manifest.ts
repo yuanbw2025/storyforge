@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { AnyProductBuildPreviewManifest, ProductBuildPreviewManifestV1, ProductBuildPreviewManifestV2, ProductBuildRecordV1 } from '../types'
 import { canonicalProductProductionJsonV2, hashProductProductionValueV2, isSha256Hash } from './hash'
 import { parseProductRuntimePackageV1, parseProductRuntimePackageV2, productProtocolVersion, type ProductTtrpgProtocol2ReaderV1 } from './runtime-package'
@@ -15,7 +16,7 @@ export type ProductBuildPreviewManifestWithTtrpgV2 =
   }
 
 function fail(message: string): never {
-  throw new Error(`[product-build-preview] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_0e08666bf8c1171a01b4ab56", `[product-build-preview] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function record(value: unknown, label: string): Record<string, unknown> {

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Verify retained original bytes before atomic bookkeeping. No transport, inference, adoption or epoch advance. */
 import { db } from '../db/schema'
 import type { WorkspaceScope, ProductProductionCommandV1, ProductProductionRecordV1, ProductBuildRecordV1,
@@ -22,7 +23,7 @@ export interface PreparedOriginalResponseBookingV1 {
   booking: Record<string, unknown> & { blocked: boolean }
   alreadyBooked: boolean
 }
-function fail(message: string): never { throw Error(`[original-response-booking] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_b0d109a513b85459b7678ba7", `[original-response-booking] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 const equal = (a: unknown, b: unknown) => a != null && b != null
   && canonicalProductProductionJsonV2(a) === canonicalProductProductionJsonV2(b)
 

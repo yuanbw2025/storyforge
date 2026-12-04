@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { assertTextOpenWorldMainlineRecognitionRuntimeContractV1 } from './mainline-recognition-runtime-contract'
 import { canonicalProductProductionJsonV2 } from '../product-production/hash'
 import type {
@@ -25,7 +26,7 @@ const ACTION_CATEGORIES: TextOpenWorldActionCategoryV1[] = [
 const QUEST_TYPES: TextOpenWorldQuestTypeV1[] = ['mainline', 'significant', 'ordinary', 'template']
 const QUEST_POLICIES: TextOpenWorldQuestLifecyclePolicyV1[] = ['protected-wait', 'abandon-restart', 'abandon-terminal']
 
-function fail(message: string): never { throw new Error(`[text-open-world-modules] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_0f57ad1fae354c3c4b410209", `[text-open-world-modules] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 function row(value: unknown, label: string): Row {
   if (!value || typeof value !== 'object' || Array.isArray(value)) fail(`${label} 必须是对象`)
   return value as Row
@@ -160,15 +161,15 @@ function moduleReuseSource(value: unknown): string | null {
       root = false
       // Accessors/toJSON are not stable JSON snapshots; use the full parser.
       if ((descriptor && !('value' in descriptor)) || !Object.is(original, entry)
-        || Object.is(entry, -0)) throw new Error('not a plain JSON snapshot')
+        || Object.is(entry, -0)) throw new SfProjectCopyError("/source_d0e8757bc53e40a0fa0fb0f5", 'not a plain JSON snapshot')
       const type = typeof entry
       if (type === 'undefined' || type === 'function' || type === 'symbol'
         || type === 'bigint' || (type === 'number' && !Number.isFinite(entry))) {
-        throw new Error('not a lossless JSON value')
+        throw new SfProjectCopyError("/source_e14eb9754cbbf7b171a0d6e5", 'not a lossless JSON value')
       }
       if (entry !== null && type === 'object' && !Array.isArray(entry)) {
         const prototype = Object.getPrototypeOf(entry)
-        if (prototype !== Object.prototype && prototype !== null) throw new Error('not a plain JSON object')
+        if (prototype !== Object.prototype && prototype !== null) throw new SfProjectCopyError("/source_c63b18ec801ed3d937cc2626", 'not a plain JSON object')
       }
       return entry
     })

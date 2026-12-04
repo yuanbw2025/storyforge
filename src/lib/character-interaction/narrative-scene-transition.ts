@@ -1,9 +1,10 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {CharacterInteractionRuntimeState} from '../types'
 import type {ChatNarrativeActionV1, ChatNarrativeStateV1, ChatNarrativeTriggerStateV1} from '../types/chat-narrative'
 import {isChatMessageRetrievableV1} from './narrative-retrieval'
 import {validateChatPlayerRequestEvidenceV1} from './narrative-player-pause'
 
-function fail(message: string): never {throw new Error(`[chat-scene-transition] ${message}`)}
+function fail(message: string): never {throw ((sfErrorP0) => new SfProjectCopyError("/source_3d15bf1dc909d1fc6cecaa78", `[chat-scene-transition] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)}
 function row(value: unknown, fields: string): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).sort().join(',') !== fields.split(',').sort().join(',')) fail('转场字段无效')
   return value as Record<string, unknown>

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import TextOpenWorldNovelWorldDraft from './TextOpenWorldNovelWorldDraft'
@@ -234,11 +235,11 @@ export function TextOpenWorldCreatorStudio(props: TextOpenWorldCreatorStudioProp
           if (initialSourceJson) {
             handoff = parseProductProductionHandoffV1(JSON.parse(initialSourceJson))
             if (handoff.productType !== 'text-open-world') {
-              throw new Error('该来源交接不属于文字开放世界，不能在此继续。')
+              throw new SfProjectCopyError("/source_00190e91af056e58239b81e6", '该来源交接不属于文字开放世界，不能在此继续。')
             }
           }
           if (!worldScope) {
-            if (handoff) throw new Error('来源交接缺少对应的世界工作区，不能核验版本归属。')
+            if (handoff) throw new SfProjectCopyError("/source_b25c15b0c64bf042c7b79e9e", '来源交接缺少对应的世界工作区，不能核验版本归属。')
             if (generation === requestGeneration.current) setWorldSources([])
             return
           }
@@ -251,7 +252,7 @@ export function TextOpenWorldCreatorStudio(props: TextOpenWorldCreatorStudioProp
           const matched = sources.find(item => item.worldReference.localReleaseRecordId === handoff.worldReleaseId
             && item.sourcePurpose?.origin.kind === 'local-author')
           if (!matched || matched.worldReference.releaseHash !== handoff.worldContentHash) {
-            throw new Error('来源交接的世界版本或完整 Hash 已失效，请重新选择。')
+            throw new SfProjectCopyError("/source_6377644893ca1d8edcc2872d", '来源交接的世界版本或完整 Hash 已失效，请重新选择。')
           }
           setSelectedWorldId(matched.sourceChoiceKey ?? null)
           const inspected = await inspectTextOpenWorldCreatorWorldSourceV1({

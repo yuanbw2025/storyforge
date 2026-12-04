@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   ProductWorldSourceBundleV1,
   RulePackV1,
@@ -12,7 +13,7 @@ import { parseTtrpgMediaManifestV1, parseTtrpgVisualBibleV1 } from './media-cont
 const KEY = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/
 
 function fail(message: string): never {
-  throw new Error(`[ttrpg-campaign] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_b2652d81ba0a15b83c5aad67", `[ttrpg-campaign] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function object(value: unknown, label: string): Record<string, unknown> {

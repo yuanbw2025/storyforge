@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   RulePackV1,
   TtrpgCharacterAuthoringModeV2,
@@ -11,7 +12,7 @@ type CharacterSheetTemplateV2 = Omit<TtrpgCharacterTemplateV1, 'characterSheet' 
   controller: TtrpgCharacterTemplateV1['controller'] | 'hybrid'
 }
 
-function fail(message: string): never { throw new Error(`[ttrpg-character-sheet] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_da3fc7d8e01f05d44cec5add", `[ttrpg-character-sheet] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 function record(value: unknown, label: string): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) fail(`${label} 必须是对象`)
   return value as Record<string, unknown>

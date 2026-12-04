@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { FrozenRuntimeMediaAssetV2 } from '../types'
 import { avgHash, avgKey, avgList, avgNumber, avgRecord, avgText, avgUnique } from './protocol-validation'
 
@@ -19,11 +20,11 @@ export interface AvgInheritedStageSoundV1 {
 export function parseAvgGeneratedSoundSourceV1(value: unknown): AvgGeneratedSoundSourceV1 {
   const r = avgRecord(value, ['schema', 'version', 'productionKey', 'buildNumber', 'controlEpoch', 'briefHash', 'planHash',
     'requirementKey', 'requestIdentityHash', 'raw', 'compiled', 'review', 'choice'], 'generated sound source')
-  if (r.schema !== 'storyforge.avg.generated-sound-source' || r.version !== 1) throw new Error('[avg-sound] 已采用声音来源版本无效')
+  if (r.schema !== 'storyforge.avg.generated-sound-source' || r.version !== 1) throw new SfProjectCopyError("/source_cca341a60f608a0e68d1862f", '[avg-sound] 已采用声音来源版本无效')
   const requirementKey = avgKey(r.requirementKey, 'sound source requirement')
   const reference = (value: unknown, key: string, extra: string[] = []) => {
     const row = avgRecord(value, ['artifactKey', 'version', 'contentHash', ...extra], 'sound source reference')
-    if (row.artifactKey !== key) throw new Error('[avg-sound] 沿用必须绑定同一需求的准确原音频、编译、审听与选用')
+    if (row.artifactKey !== key) throw new SfProjectCopyError("/source_fafde39b6734375cba4e1128", '[avg-sound] 沿用必须绑定同一需求的准确原音频、编译、审听与选用')
     return { artifactKey: key, version: avgNumber(row.version, 'sound source version', 1, 1e6), contentHash: avgHash(row.contentHash, 'sound source hash'),
       ...Object.fromEntries(extra.map(k => [k, avgHash(row[k], `sound source ${k}`)])) }
   }
@@ -45,7 +46,7 @@ export function parseAvgInheritedStageSoundsV1(value: unknown, assets: FrozenRun
     const asset = assets.find(a => a.assetKey === assetKey)
     if (!asset || !['bgm', 'ambience', 'sfx'].includes(asset.kind) || !['audio/wav', 'audio/ogg'].includes(asset.mimeType)
       || asset.contentHash !== source.raw.contentHash || asset.blobContentHash !== source.raw.contentHash) {
-      throw new Error('[avg-sound] 沿用声音须绑定目录中准确的原始WAV/OGG')
+      throw new SfProjectCopyError("/source_7e4fd6cee88f7d03c5e2bf12", '[avg-sound] 沿用声音须绑定目录中准确的原始WAV/OGG')
     }
     return { assetKey, source, declaration: avgText(row.declaration, 'inherited sound declaration', 2000) }
   }, 128), row => row.assetKey, 'inherited stage sounds')

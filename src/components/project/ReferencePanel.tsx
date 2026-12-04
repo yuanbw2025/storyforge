@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { useEffect, useState } from 'react'
@@ -159,7 +160,7 @@ export default function ReferencePanel({ project, initialReferenceId }: Props) {
                 return confirmation ? updateReference(selectedRef.id, data, { scope, expected: selectedRef, confirmation })
                   : updateReference(selectedRef.id, data, { scope, expected: selectedRef })
               }
-              return Promise.reject(new Error('参考已不可编辑，输入尚未保存。'))
+              return Promise.reject(new SfProjectCopyError("/source_0bb180ee350eb45086e19980", '参考已不可编辑，输入尚未保存。'))
             }}
             onDelete={() => { void guarded(() => handleDelete(selectedRef)) }}
           />

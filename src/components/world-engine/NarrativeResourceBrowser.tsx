@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -45,7 +46,7 @@ export default function NarrativeResourceBrowser({ access: authorAccess }: { acc
         query.text = text.trim() || null
         query.entityKeys = entity ? [entity] : []; query.storyArcKeys = thread ? [thread] : []
         if (axis) {
-          if (!timeline || !/^(0|-?[1-9][0-9]*)$/.test(day)) throw Error('请选择时制并填写整数时点。')
+          if (!timeline || !/^(0|-?[1-9][0-9]*)$/.test(day)) throw new SfProjectCopyError("/source_b3f8bca8b7b7175c954943a9", '请选择时制并填写整数时点。')
           query.time = { axis: axis as 'occurred' | 'valid' | 'acquired', mode: 'at', point: { kind: 'tick', timelineKey: timeline, value: day } }
           if (axis === 'valid') query.mode = 'state-at'
         }
@@ -61,8 +62,8 @@ export default function NarrativeResourceBrowser({ access: authorAccess }: { acc
     const current = ++ticket.current
     setBusy(true); setResult(null); setOriginal([]); setCatalog([]); setError(''); setText(''); setEntity(''); setThread(''); setAxis('')
     try {
-      if (view === 'character' && !character) throw Error('请先选择要预览的角色。')
-      if (view === 'character' && (!timeline || !/^(0|-?[1-9][0-9]*)$/.test(day))) throw Error('预览角色认知需要选择时制和获知截止时点。')
+      if (view === 'character' && !character) throw new SfProjectCopyError("/source_60028b07485a4d77df21b631", '请先选择要预览的角色。')
+      if (view === 'character' && (!timeline || !/^(0|-?[1-9][0-9]*)$/.test(day))) throw new SfProjectCopyError("/source_0cea36b5da0c28177066ecbc", '预览角色认知需要选择时制和获知截止时点。')
       const opened = await openAuthorWorldQueryAccessV1({ scope: { ...authorAccess.scope, worldId: authorAccess.scope.worldId! },
         localReleaseRecordId: authorAccess.reference.localReleaseRecordId, view,
         perspective: view === 'character' ? { kind: 'character', characterKey: character } : { kind: 'author' },
@@ -84,7 +85,7 @@ export default function NarrativeResourceBrowser({ access: authorAccess }: { acc
       do { const page = await provider.listMetadata({ scope: access.scope, limit: 100, cursor })
         found = page.items.find(row => row.worldSemantic?.resourceCoordinate === item.semanticId); cursor = page.nextCursor ?? undefined
       } while (!found && cursor)
-      if (!found) throw Error('此内容已不在当前视角的可读取范围。')
+      if (!found) throw new SfProjectCopyError("/source_91e0083e21a3db474b4e4710", '此内容已不在当前视角的可读取范围。')
       const texts: string[] = []
       for (const sourceRef of found.sourceRefs) {
         const read = await provider.readOriginal({ scope: access.scope, resourceKey: found.resourceKey, sourceRef, maxTokens: 100000 })

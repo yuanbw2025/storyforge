@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {projectChatInquiryQuestionReferenceV1} from './inquiry-question-reference'
 import {chatInquirySettlementContextV1} from './inquiry-settlement'
 import {chatInquiryContactEvidenceContextV1} from './inquiry-contact-evidence'
@@ -7,7 +8,7 @@ import {chatInquiryContinuityContextV1} from './inquiry-continuity'
 
 export function parseChatInquiryEvidenceVersionV1(value: unknown): 1 | 2 | 3 | 4 | 5 | undefined {
   if (value === undefined || value === 1 || value === 2 || value === 3 || value === 4 || value === 5) return value
-  throw new Error('[chat-inquiry] 询问前提证据版本无效')
+  throw new SfProjectCopyError("/source_db560728f762ebd9aa8430e2", '[chat-inquiry] 询问前提证据版本无效')
 }
 
 /** This version belongs to the frozen run and committed event, never the model. */
@@ -33,7 +34,7 @@ export function chatInquiryEvidenceVersionForContractV1(contract: {
   if (producers.length !== 1 || reviewers.length !== 1 || !pair
     || producers[0].skillId !== 'character.chat-situation-construction'
     || reviewers[0].skillId !== 'character.chat-situation-review') {
-    throw new Error('[chat-inquiry] 询问前提证据与原生成和审查合同不一致')
+    throw new SfProjectCopyError("/source_6b38d5a947af38ee300de5c3", '[chat-inquiry] 询问前提证据与原生成和审查合同不一致')
   }
   const version = pair[2]
   return version

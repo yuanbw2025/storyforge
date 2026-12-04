@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { ProductBuildArtifactRecordV1, WorkspaceScope } from '../types'
 import { readAgentRunV1 } from '../agent/run/event-store'
 import { readAgentRunArtifactExactV1 } from '../memory/artifact-store'
@@ -13,19 +14,19 @@ export const hashAvgSoundExactTextV1 = (text: string) => sha256MediaData(new Tex
 /** Exact original source snapshot and parsing-before raw response from the
  * real Run. Author edits stay in a separate candidate; no prose-copy proof. */
 export async function readAvgSoundProposalEvidenceV1(scope: WorkspaceScope, row: Pick<ProductBuildArtifactRecordV1, 'producerRunId' | 'qualityJson' | 'payloadJson'>) {
-  if (row.producerRunId === null) throw new Error('[avg-sound-plan] 原始方案没有实际producer')
+  if (row.producerRunId === null) throw new SfProjectCopyError("/source_648788313b1e5d5783eb111d", '[avg-sound-plan] 原始方案没有实际producer')
   const q = avgRecord(avgProtocolBody(row.qualityJson), ['schema', 'version', 'requestSnapshotHash', 'rawResponseHash', 'scopeHash', 'capabilityBindingHash'], 'sound proposal evidence')
-  if (q.schema !== 'storyforge.avg.sound-proposal-evidence' || q.version !== 1) throw new Error('[avg-sound-plan] 原始方案证据版本无效')
+  if (q.schema !== 'storyforge.avg.sound-proposal-evidence' || q.version !== 1) throw new SfProjectCopyError("/source_e7b331e761c137b6d5523f84", '[avg-sound-plan] 原始方案证据版本无效')
   const snapshot = await readAgentRunV1(scope, row.producerRunId), taskKey = snapshot.contract.scope.productProduction?.taskKey
   const skill = snapshot.contract.executionBindings?.[0]
-  if (!taskKey || snapshot.contract.executionBindings?.length !== 1 || skill?.skillId !== 'avg.sound-plan.v1') throw new Error('[avg-sound-plan] 原始方案没有准确声音Skill快照')
+  if (!taskKey || snapshot.contract.executionBindings?.length !== 1 || skill?.skillId !== 'avg.sound-plan.v1') throw new SfProjectCopyError("/source_1d97cb392c21bcbecaa522cd", '[avg-sound-plan] 原始方案没有准确声音Skill快照')
   const exact = async (kind: 'source-snapshot' | 'raw-response', value: unknown) => {
     const hash = avgHash(value, kind)
     const events = snapshot.events.filter(e => e.type === 'evidence.artifact.recorded' && e.payload.artifactKind === kind
       && e.payload.contentHash === hash && e.payload.stepId === taskKey && e.payload.attempt === 1)
-    if (events.length !== 1) throw new Error('[avg-sound-plan] 原始输入/解析前响应事件不唯一或已遗失')
+    if (events.length !== 1) throw new SfProjectCopyError("/source_918e0efb1b635c821a080862", '[avg-sound-plan] 原始输入/解析前响应事件不唯一或已遗失')
     const text = await readAgentRunArtifactExactV1({ projectId: scope.projectId, artifactKind: kind, contentHash: hash })
-    if (await hashAvgSoundExactTextV1(text) !== hash) throw new Error('[avg-sound-plan] 原始输入/响应字节已损坏')
+    if (await hashAvgSoundExactTextV1(text) !== hash) throw new SfProjectCopyError("/source_d0590845730aef6781cf2b85", '[avg-sound-plan] 原始输入/响应字节已损坏')
     return text
   }
   const requestText = await exact('source-snapshot', q.requestSnapshotHash), rawText = await exact('raw-response', q.rawResponseHash)
@@ -43,7 +44,7 @@ export async function readAvgSoundProposalEvidenceV1(scope: WorkspaceScope, row:
     || binding.requirementKey !== AVG_SOUND_TEXT_CAPABILITY_V1 || binding.bindingHash !== q.capabilityBindingHash
     || typeof request.systemPrompt !== 'string' || !request.systemPrompt.trim() || typeof request.contextText !== 'string' || !request.contextText.trim()
     || canonicalProductProductionJsonV2(parseAvgSoundPlanV1(parseProductionModelJsonObjectV1(rawText, taskKey))) !== canonicalProductProductionJsonV2(proposal.payload)) {
-    throw new Error('[avg-sound-plan] 原始模型输入/响应/方案内容不闭合')
+    throw new SfProjectCopyError("/source_a8e5c7edfe0d31a25adbb394", '[avg-sound-plan] 原始模型输入/响应/方案内容不闭合')
   }
   return { requestText, rawText, request, quality: q, snapshot, binding }
 }

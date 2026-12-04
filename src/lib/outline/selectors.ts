@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { OutlineNode } from '../types'
 import { normalizeOutlineNode } from './normalize'
 
@@ -45,7 +46,7 @@ export function getDescendantChapters(nodes: OutlineNode[], rootId: number): Out
   const seen = new Set<number>(), ordered: OutlineNode[] = [], pending = [rootId]
   while (pending.length) {
     const id = pending.pop()!
-    if (seen.has(id)) throw new Error('大纲层级形成循环，请先恢复原数据。')
+    if (seen.has(id)) throw new SfProjectCopyError("/source_26d8ba436ddef0fcb3dd9432", '大纲层级形成循环，请先恢复原数据。')
     seen.add(id)
     const node = byId.get(id)
     if (id !== rootId && node?.type === 'chapter') ordered.push(node)

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   TextOpenWorldProgressionModuleV1,
   TextOpenWorldRuntimePackageV1,
@@ -28,7 +29,7 @@ export interface TextOpenWorldPreparedSkillUseV1 {
   effectKeys: string[]
 }
 
-function fail(message: string): never { throw new Error(`[text-open-world-skills] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_5ebfe50dc71cf68694726bcc", `[text-open-world-skills] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 function clone<T>(value: T): T { return structuredClone(value) }
 
 export function createTextOpenWorldSkillCatalogV1(runtimePackage: TextOpenWorldRuntimePackageV1 | string | unknown) {

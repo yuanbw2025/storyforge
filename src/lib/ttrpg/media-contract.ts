@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   TtrpgMediaManifestV1,
   TtrpgRuntimeMediaAudienceV1,
@@ -8,7 +9,7 @@ import { TTRPG_RUNTIME_MEDIA_KINDS_V1 } from '../types'
 
 const KEY = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/
 
-function fail(message: string): never { throw new Error(`[ttrpg-media] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_122c55a6d5f1c820dd2c707a", `[ttrpg-media] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 function object(value: unknown, label: string): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) fail(`${label} 必须是对象`)
   return value as Record<string, unknown>

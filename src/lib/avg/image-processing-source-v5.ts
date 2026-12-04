@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import { db } from '../db/schema'
 import type { ProductBuildArtifactRecordV1,ProductProductionBriefV3,WorkspaceScope } from '../types'
@@ -20,7 +21,7 @@ export async function readAvgProcessedImageSourceV5(input:{scope:WorkspaceScope;
   const rows=await db.productBuildArtifacts.where('[buildId+artifactKey]').equals([input.buildId,avgProcessedImageArtifactKeyV1(raw.requirement.requirementKey)])
     .filter(r=>r.status==='accepted'&&r.controlEpoch===input.raw.controlEpoch).limit(2).toArray()
   const row=rows[0]
-  if(rows.length!==1||!row||input.version!==undefined&&row.version!==input.version||input.contentHash!==undefined&&row.contentHash!==input.contentHash)throw new Error('[avg-process] 当前版本缺少准确的新加工图')
+  if(rows.length!==1||!row||input.version!==undefined&&row.version!==input.version||input.contentHash!==undefined&&row.contentHash!==input.contentHash)throw new SfProjectCopyError("/source_0de34989d8f77c02546d62fa", '[avg-process] 当前版本缺少准确的新加工图')
   const proved=await verifyAcceptedProductBuildArtifactV1({scope:input.scope,buildId:input.buildId,artifactKey:row.artifactKey,version:row.version,contentHash:row.contentHash})
   return inspectAvgProcessedImageSourceV5({...input,processed:proved})
 }

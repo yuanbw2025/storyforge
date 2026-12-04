@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import type {
   ProductBuildRecordV1,
@@ -21,7 +22,7 @@ import { assertTextOpenWorldNewSourceV1, assertTextOpenWorldProductionNewWorkV1 
 import { TEXT_OPEN_WORLD_CREATOR_ENDING_COUNT_ERROR_V1, isTextOpenWorldCreatorEndingCountV1 } from './creator-ending-count'
 
 function fail(message: string): never {
-  throw new Error(`[text-open-world-creator-derived-authority] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_4a2bf6d3017895d88a666b39", `[text-open-world-creator-derived-authority] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 export interface TextOpenWorldCreatorDerivedContractsV1 {
@@ -219,7 +220,7 @@ export function assertTextOpenWorldCreatorDraftForNewWorkV1(
   draft: TextOpenWorldCreatorDerivedBuildAuthorityV1['contracts']['creatorBrief']['draft'],
 ): void {
   if (draft.protagonistMode === 'source-character' && !draft.protagonistSourceResourceKey) {
-    throw new Error('[text-open-world-creator-authority] 旧简报未明确选择封存主角。请先停止原制作，再修订并确认简报后开始新的制作。')
+    throw new SfProjectCopyError("/source_403378c1729fa2c354883a9a", '[text-open-world-creator-authority] 旧简报未明确选择封存主角。请先停止原制作，再修订并确认简报后开始新的制作。')
   }
   if (!isTextOpenWorldCreatorEndingCountV1(draft.scale.endings)) {
     fail(TEXT_OPEN_WORLD_CREATOR_ENDING_COUNT_ERROR_V1)

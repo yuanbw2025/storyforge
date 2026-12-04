@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { cleanupOwnedEvalWorkspacesV1, withEvalWorkspaceRunLeaseV1, type EvalWorkspaceRunLeaseV1 } from '../workspace-ownership'
 import { hashCanonicalValue } from '../../agent/run/hash'
 import type { CreativeReliabilityFixtureV1 } from './fixtures'
@@ -152,7 +153,7 @@ function completedCases(
     const baselineVerification = item.verifications['baseline-direct']
     const currentVerification = item.verifications['creative-reliability']
     if (!baseline || !current || !baselineVerification || !currentVerification) {
-      throw new Error('CREL checkpoint 尚未完成全部成对生成与验证')
+      throw new SfProjectCopyError("/source_cf5a440c5203dc6b6a0bf4db", 'CREL checkpoint 尚未完成全部成对生成与验证')
     }
     return {
       fixtureId: item.fixtureId,
@@ -194,18 +195,18 @@ export async function runCreativeReliabilityEvalV1(input: {
 }
 
 async function runCreativeReliabilityWithLeaseV1(input: Parameters<typeof runCreativeReliabilityEvalV1>[0], lease: EvalWorkspaceRunLeaseV1): Promise<CreativeReliabilityEvalCheckpointV1> {
-  if (!input.fixtures.length) throw new Error('CREL 评测集不能为空')
+  if (!input.fixtures.length) throw new SfProjectCopyError("/source_a1cd1ec5cd09f81114225c6c", 'CREL 评测集不能为空')
   if (input.fixtures.some(fixture => fixture.split !== input.fixtures[0].split)) {
-    throw new Error('CREL 单次运行不得混合 development 与 held-out')
+    throw new SfProjectCopyError("/source_82ddd3211f9fd8eb3d8430c7", 'CREL 单次运行不得混合 development 与 held-out')
   }
   if (input.generator.provider === input.verifier.provider && input.generator.model === input.verifier.model) {
-    throw new Error('CREL generator 与 verifier 必须使用不同模型身份')
+    throw new SfProjectCopyError("/source_14dd1d34df4203aa2c924fb9", 'CREL generator 与 verifier 必须使用不同模型身份')
   }
   const fixtureSetHash = await hashCanonicalValue(input.fixtures)
   let checkpoint: CreativeReliabilityEvalCheckpointV1
   if (input.resumeFrom) {
     if (!await verifyCreativeReliabilityEvalCheckpointV1(input.resumeFrom, input.fixtures)) {
-      throw new Error('CREL resume checkpoint 验签失败')
+      throw new SfProjectCopyError("/source_d7d627e4e08d389624044655", 'CREL resume checkpoint 验签失败')
     }
     if (!sameFrozenRun({
       checkpoint: input.resumeFrom,
@@ -215,7 +216,7 @@ async function runCreativeReliabilityWithLeaseV1(input: Parameters<typeof runCre
       generator: input.generator,
       verifier: input.verifier,
       parameters: input.parameters,
-    })) throw new Error('CREL resume checkpoint 与当前冻结运行不一致')
+    })) throw new SfProjectCopyError("/source_711645e39b8b298ed507daf4", 'CREL resume checkpoint 与当前冻结运行不一致')
     if (input.resumeFrom.status === 'completed') return input.resumeFrom
     checkpoint = await sealCheckpoint({
       ...structuredClone(input.resumeFrom),
@@ -323,10 +324,10 @@ export async function clearCreativeReliabilityEvalCheckpointV1(runId: string): P
   await withEvalWorkspaceRunLeaseV1({ suite: 'creative-reliability', runId }, async lease => {
     const raw = localStorage.getItem(CREATIVE_RELIABILITY_CHECKPOINT_STORAGE_KEY_V1)
     const current = raw == null ? null : JSON.parse(raw) as CreativeReliabilityEvalCheckpointV1
-    if (raw != null && current?.runId !== runId) throw new Error('CREL checkpoint 已切换到其他运行；原记录保留，请重新载入。')
+    if (raw != null && current?.runId !== runId) throw new SfProjectCopyError("/source_56c37ccd548c4c452a28b1db", 'CREL checkpoint 已切换到其他运行；原记录保留，请重新载入。')
     await cleanupOwnedEvalWorkspacesV1({ suite: 'creative-reliability', runId, lease })
     if (localStorage.getItem(CREATIVE_RELIABILITY_CHECKPOINT_STORAGE_KEY_V1) !== raw) {
-      throw new Error('CREL checkpoint 已更新；原记录保留，请重新载入。')
+      throw new SfProjectCopyError("/source_eb3246253ef945c6fe134204", 'CREL checkpoint 已更新；原记录保留，请重新载入。')
     }
     localStorage.removeItem(CREATIVE_RELIABILITY_CHECKPOINT_STORAGE_KEY_V1)
   })
@@ -356,7 +357,7 @@ export async function archiveCreativeReliabilityEvalCheckpointV1(
   fixtures: readonly CreativeReliabilityFixtureV1[],
 ): Promise<CreativeReliabilityEvalCheckpointV1[]> {
   if (!await verifyCreativeReliabilityEvalCheckpointV1(checkpoint, fixtures)) {
-    throw new Error('CREL checkpoint 验签失败，拒绝归档或覆盖')
+    throw new SfProjectCopyError("/source_a0f94ad0df20afdd2b435976", 'CREL checkpoint 验签失败，拒绝归档或覆盖')
   }
   const archives = [
     structuredClone(checkpoint),
@@ -379,7 +380,7 @@ export async function applyCreativeReliabilityReviewsToCheckpointV1(input: {
     input.checkpoint.status !== 'completed'
     || !input.checkpoint.record
     || !await verifyCreativeReliabilityEvalCheckpointV1(input.checkpoint, input.fixtures)
-  ) throw new Error('只有完成且验签通过的 CREL checkpoint 才能写入盲评')
+  ) throw new SfProjectCopyError("/source_5e25bb8f2460b5a980603f6d", '只有完成且验签通过的 CREL checkpoint 才能写入盲评')
   const record = await applyCreativeReliabilityHumanReviewsV1(
     input.checkpoint.record,
     input.fixtures,
@@ -393,7 +394,7 @@ export async function exportCreativeReliabilityEvalCheckpointV1(
   fixtures: readonly CreativeReliabilityFixtureV1[],
 ): Promise<string> {
   if (!await verifyCreativeReliabilityEvalCheckpointV1(checkpoint, fixtures)) {
-    throw new Error('CREL checkpoint 验签失败，拒绝导出')
+    throw new SfProjectCopyError("/source_2a8dff9388e36588fc32d622", 'CREL checkpoint 验签失败，拒绝导出')
   }
   return JSON.stringify(checkpoint, null, 2)
 }
@@ -404,7 +405,7 @@ export async function importCreativeReliabilityEvalCheckpointV1(
 ): Promise<CreativeReliabilityEvalCheckpointV1> {
   const parsed = JSON.parse(raw) as CreativeReliabilityEvalCheckpointV1
   if (!await verifyCreativeReliabilityEvalCheckpointV1(parsed, fixtures)) {
-    throw new Error('CREL checkpoint 导入验签失败')
+    throw new SfProjectCopyError("/source_1c6ec2458adaf7de59c9d610", 'CREL checkpoint 导入验签失败')
   }
   return parsed
 }

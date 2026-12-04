@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {isChatActionReviewOutputV1} from './memory-reconciliation'
 import {canonicalStringify} from '../agent/run/hash'
 import type {ChatNarrativeActionV1, ChatNarrativeActionReviewV1} from '../types/chat-narrative'
@@ -9,7 +10,7 @@ export type ChatNarrativeOptionKeyV1 = typeof CHAT_NARRATIVE_OPTION_KEYS_V1[numb
 export interface ChatNarrativeOptionsReviewV1 {
   optionReviews: Array<{optionKey: ChatNarrativeOptionKeyV1; review: ChatNarrativeActionReviewV1}>
 }
-function fail(message: string): never {throw new Error(`[chat-options] ${message}`)}
+function fail(message: string): never {throw ((sfErrorP0) => new SfProjectCopyError("/source_150510e1afba670d26a28339", `[chat-options] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)}
 
 /** Merely reading an unchosen preview must not reveal a previously hidden fact.
  * Normal committed actions may still disclose through their existing contract. */

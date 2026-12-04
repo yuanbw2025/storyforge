@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
@@ -133,7 +134,7 @@ export default function OutlinePanel({ project, onOpenChapter, onOpenDetailedOut
     if (authorCommandLock.current) return
     authorCommandLock.current = true; setAuthorCommandPending(true); setAuthorCommandError('')
     try {
-      if (!authorScope) throw new Error('作品尚未就绪，请读取后再操作大纲。')
+      if (!authorScope) throw new SfProjectCopyError("/source_1ac53011af0ad2dd895396fe", '作品尚未就绪，请读取后再操作大纲。')
       await flushPendingEditsV1()
       const operation = Promise.resolve().then(action)
       authorCommandWrite.current = operation
@@ -173,7 +174,7 @@ export default function OutlinePanel({ project, onOpenChapter, onOpenDetailedOut
   const handleInsertChapterAfter = (afterChapterId: number, parentId: number) => runAuthorCommand(async () => {
     const siblingIds = nodes.filter(n => n.parentId === parentId && n.type === 'chapter').sort((a, b) => a.order - b.order).map(n => n.id!)
     const index = siblingIds.indexOf(afterChapterId) + 1
-    if (index === 0) throw new Error('原章节已变化，插入未执行。')
+    if (index === 0) throw new SfProjectCopyError("/source_908275f976d27af408e6df50", '原章节已变化，插入未执行。')
     await insertNodeAt({ projectId: project.id!, parentId, type: 'chapter', title: '新章节', summary: '', order: 0 }, siblingIds, index, authorScope)
   })
 
@@ -197,7 +198,7 @@ export default function OutlinePanel({ project, onOpenChapter, onOpenDetailedOut
   }
 
   const handleMoveChapter = (chapterId: number, targetParentId: number, index: number) => runAuthorCommand(async () => {
-    if (!canMoveChapterToParent(chapterId, targetParentId)) throw new Error('不能把章节拖到其它世界组的卷下。')
+    if (!canMoveChapterToParent(chapterId, targetParentId)) throw new SfProjectCopyError("/source_48f9daf2e5f05ca16439cdf1", '不能把章节拖到其它世界组的卷下。')
     await moveNodeToParent(chapterId, targetParentId, index, authorScope)
   })
 
@@ -468,7 +469,7 @@ export default function OutlinePanel({ project, onOpenChapter, onOpenDetailedOut
 
   const handleDeleteOutlineNode = (id: number) => runAuthorCommand(async () => {
     const node = nodes.find(row => row.id === id)
-    if (!node) throw new Error('原大纲已变化，请重新读取后删除。')
+    if (!node) throw new SfProjectCopyError("/source_ec577c45eb52ed7db986d9f4", '原大纲已变化，请重新读取后删除。')
     const ok = await dialog.confirm({
       title: `删除「${node.title}」及其子项？`,
       message: '将同时删除其下章纲、细纲和正文，此操作不可恢复。',
@@ -523,16 +524,16 @@ export default function OutlinePanel({ project, onOpenChapter, onOpenDetailedOut
 
   const handleRewriteIssue = async (issue: ChapterReviewIssue, customSuggestion?: string): Promise<RewriteResult> => {
     const target = reviewSnapshot.current[issue.affectedChapters[0]]
-    if (!target) throw new Error('审校目标已失效，请重新诊断。')
+    if (!target) throw new SfProjectCopyError("/source_1e12f6d06a18f9b23fe6006e", '审校目标已失效，请重新诊断。')
     const frozenTarget = await freezeOutlineReviewTarget(target)
     const reviewChapters = toReviewChapters(reviewSnapshot.current)
-    if (reviewContext.current == null) throw new Error('审校上下文已失效，请重新诊断。')
+    if (reviewContext.current == null) throw new SfProjectCopyError("/source_87b18041b757c69ffefdc824", '审校上下文已失效，请重新诊断。')
     const result = await rewriteChapterOutline(reviewChapters, issue, reviewContext.current, customSuggestion)
     return { ...result, target: frozenTarget }
   }
 
   const handleApplyRewrite = async (_chapterIndex: number, newSummary: string, target?: OutlineReviewTarget) => {
-    if (!target) throw new Error('缺少审校目标证据，请重新生成候选。')
+    if (!target) throw new SfProjectCopyError("/source_552575e62c0bd83ae487d508", '缺少审校目标证据，请重新生成候选。')
     await flushPendingEditsV1()
     await adoptOutlineReview(target, project.id!, newSummary)
     await loadAll(project.id!)

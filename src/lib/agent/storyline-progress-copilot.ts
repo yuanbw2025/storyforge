@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { useAIConfigStore } from '../../stores/ai-config'
 import { chat, resolveRequestConfig } from '../ai/client'
 import { supportsVerifiedJsonObjectResponseForModelV1 } from '../ai/provider-capabilities'
@@ -133,11 +134,11 @@ async function readSnapshot(
     readOwnedRows<any>(resolved, 'storylineCrossings', { owner: 'work' }),
   ])
   const target = chapter.find(row => row.id === chapterId)
-  if (!target) throw new Error('目标章节不存在或不属于当前作品。')
+  if (!target) throw new SfProjectCopyError("/source_11dccbbb25c52ff4128aec49", '目标章节不存在或不属于当前作品。')
   const content = htmlToPlainText(target.content || '').trim()
-  if (!content) throw new Error('目标章节没有可映射的正文。')
+  if (!content) throw new SfProjectCopyError("/source_8146223815663ae1eed3a7d6", '目标章节没有可映射的正文。')
   const boundaries = arcBoundaries(arcs)
-  if (!boundaries.length) throw new Error('当前作品尚未登记故事线。')
+  if (!boundaries.length) throw new SfProjectCopyError("/source_4db92837249ac0da9f9af8a0", '当前作品尚未登记故事线。')
   const chapterContentHash = await hashCanonicalValue(content)
   const serialized = JSON.stringify({
     chapterId,
@@ -178,7 +179,7 @@ function parseCandidateDraft(
     parse: value => {
       const source = value as Record<string, unknown>
       if (!Array.isArray(source.progress) || !Array.isArray(source.crossings) || !Array.isArray(source.newArcs)) {
-        throw new Error('故事线进度候选的三个字段都必须是数组。')
+        throw new SfProjectCopyError("/source_2a562018960b85754ec18a0f", '故事线进度候选的三个字段都必须是数组。')
       }
       const normalized = parseStorylineProgressResult({
         raw: JSON.stringify(resolveStorylineModelEvidenceV1(source, input.chapterContent)),
@@ -189,9 +190,9 @@ function parseCandidateDraft(
         source.progress.length !== normalized.progress.length
         || source.crossings.length !== normalized.crossings.length
         || source.newArcs.length !== normalized.newArcs.length
-      ) throw new Error('候选没有通过故事线闭集或正文逐字证据校验。')
+      ) throw new SfProjectCopyError("/source_4b93ca96d1870d4ed6da6216", '候选没有通过故事线闭集或正文逐字证据校验。')
       if (normalized.progress.length + normalized.crossings.length + normalized.newArcs.length === 0) {
-        throw new Error('本章没有足够证据映射到故事线。')
+        throw new SfProjectCopyError("/source_52a80959c4e4c7fe51902f26", '本章没有足够证据映射到故事线。')
       }
       return normalized
     },
@@ -251,7 +252,7 @@ async function readChapterContent(
   const row = (await readOwnedRows<Chapter>(resolved, 'chapters', { owner: 'work' }))
     .find(chapter => chapter.id === chapterId)
   const content = htmlToPlainText(row?.content || '').trim()
-  if (!content) throw new Error('目标章节没有可映射的正文。')
+  if (!content) throw new SfProjectCopyError("/source_8146223815663ae1eed3a7d6", '目标章节没有可映射的正文。')
   return content
 }
 
@@ -274,14 +275,14 @@ export async function prepareStorylineProgressCopilotV1(
   dependencies: StorylineProgressCopilotDependenciesV1 = {},
 ): Promise<PreparedStorylineProgressCopilotV1> {
   const request = input.authorRequest.trim()
-  if (request.length < 2) throw new Error('请至少输入 2 个字符的故事线映射要求。')
+  if (request.length < 2) throw new SfProjectCopyError("/source_b040e35f462e3498df8a905b", '请至少输入 2 个字符的故事线映射要求。')
   const skill = resolveAgentSkillV1('outline', input.skillId ?? 'outline.storyline-progress')
   if (skill.executionMode !== 'storyline-progress') {
-    throw new Error('故事线进度 Copilot 只接受 outline.storyline-progress Skill。')
+    throw new SfProjectCopyError("/source_fbcdd13b37c6f5c04d1fc2bf", '故事线进度 Copilot 只接受 outline.storyline-progress Skill。')
   }
   const project = await db.projects.get(input.projectId)
-  if (!project) throw new Error('项目不存在。')
-  if (project.enableMultiWorld && input.worldGroupId == null) throw new Error('多世界项目必须先选择一个世界。')
+  if (!project) throw new SfProjectCopyError("/source_0f5ac0f0ed2a30154840433e", '项目不存在。')
+  if (project.enableMultiWorld && input.worldGroupId == null) throw new SfProjectCopyError("/source_68cc45d66e1abfd127c0f962", '多世界项目必须先选择一个世界。')
   const worldGroupId = project.enableMultiWorld ? input.worldGroupId : null
   const readScope = input.scope ?? await resolveReadScopeLike(input.projectId)
   const scope = readScope
@@ -320,7 +321,7 @@ export async function prepareStorylineProgressCopilotV1(
   if (before.serialized !== snapshot.serialized) throw new StorylineProgressCopilotStaleError()
   const chapter = (await readOwnedRows<Chapter>(scope ?? await resolveReadScopeLike(input.projectId), 'chapters', { owner: 'work' }))
     .find(row => row.id === input.chapterId)
-  if (!chapter) throw new Error('目标章节不存在或不属于当前作品。')
+  if (!chapter) throw new SfProjectCopyError("/source_11dccbbb25c52ff4128aec49", '目标章节不存在或不属于当前作品。')
   const content = htmlToPlainText(chapter.content || '').trim()
   const inputState = resolveAgentSkillInputStateV1(skill, [assembled])
   const contextEvidence = attachAgentContextInputStateV1(
@@ -423,7 +424,7 @@ export function parseStorylineProgressCandidateDraftV1(draft: string): Storyline
     parse: value => {
       const raw = value as Record<string, unknown>
       if (!Array.isArray(raw.progress) || !Array.isArray(raw.crossings) || !Array.isArray(raw.newArcs)) {
-        throw new Error('故事线进度候选缺少三个数组字段。')
+        throw new SfProjectCopyError("/source_995895ce74bd608646816855", '故事线进度候选缺少三个数组字段。')
       }
       return parseCanonicalStorylineCandidateV1(raw)
     },

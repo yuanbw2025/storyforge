@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { loadTtrpgOpenKpContextV1 } from './open-kp-context'
 import type { loadTtrpgOpenBriefContextV1 } from './open-brief-context'
 import type { loadTtrpgOpenGmOracleContextV1 } from './open-gm-oracle-context'
@@ -43,14 +44,14 @@ export async function selectTtrpgOpenContextResourcesV1(input: {
   const session = await assertInstanceBinding(input.sessionId, input.scope)
   const source = await verifyProductRuntimeSessionSourceV1({ scope: input.scope, session, ttrpgProtocol: 2 })
   const content = source.runtimePackage.ttrpg, run = input.runtime.openRun!, authorization = input.runtime.authorization!
-  if (!content || !isTtrpgRuntimeContentV2(content) || source.runtimeSourceHash !== input.context.readEvidence.runtimeSourceHash) throw new Error('[ttrpg-context] 情境计划需要准确冻结 open 来源')
+  if (!content || !isTtrpgRuntimeContentV2(content) || source.runtimeSourceHash !== input.context.readEvidence.runtimeSourceHash) throw new SfProjectCopyError("/source_d4bd11884e46fef2203690fe", '[ttrpg-context] 情境计划需要准确冻结 open 来源')
   const policy = content.campaign.contextPolicy, consumer = ttrpgOpenContextConsumerForPurposeV1(input.purpose)
   const entity = input.purpose === 'entity-proposal', commonOracle = input.purpose === 'common-oracle-interpret'
   const brief = input.purpose === 'stage-brief', situation = input.purpose === 'situation-proposal', publicSituation = input.purpose === 'public-situation-proposal', passive = brief || situation || publicSituation || entity || commonOracle
   const publicGrant = publicSituation ? run.coordination.epochs.find(e => e.epochKey === run.coordination.activeEpochKey)?.publicSituation : undefined
   const commonGrant = commonOracle ? run.coordination.epochs.find(e => e.epochKey === run.coordination.activeEpochKey)?.commonOracle : undefined
-  if (publicSituation && !publicGrant) throw new Error('[ttrpg-public-situation] 情境计划需要本次原 Run 授权')
-  if (commonOracle && !commonGrant) throw new Error('共同事实情境计划需要本次原 Run 授权')
+  if (publicSituation && !publicGrant) throw new SfProjectCopyError("/source_a0f971dd66bb41de9367add2", '[ttrpg-public-situation] 情境计划需要本次原 Run 授权')
+  if (commonOracle && !commonGrant) throw new SfProjectCopyError("/source_4ce3741d77c4ed426bd87895", '共同事实情境计划需要本次原 Run 授权')
   const guidanceKey = TTRPG_OPEN_GUIDANCE_SOURCE_KEYS_V1[consumer]
   const recipients = consumer === 'actor' ? [input.actorKey] : [...authorization.selectedActorKeys].sort()
   const oracle = input.oracleSourceRef ? run.oracleReceipts?.find(receipt => canonicalStringify(receipt.sourceRef) === canonicalStringify(input.oracleSourceRef)) : undefined
@@ -58,7 +59,7 @@ export async function selectTtrpgOpenContextResourcesV1(input: {
   const normalizationScope = consumer === 'gm-assistant' && 'normalizationRuntimeReferencePolicy' in input.context ? input.context.normalizationRuntimeReferencePolicy : undefined
   const runtimeScope = normalizationScope ? { audience: normalizationScope.oraclePolicy.audience, recipientActorKeys: normalizationScope.recipientActorKeys } : oracleRuntimeScope
   const consultationAudience = consumer === 'gm-assistant' && !situation && !publicSituation && !entity ? normalizationScope?.oraclePolicy.audience ?? oracle?.audience : undefined
-  if (consumer === 'gm-assistant' && !situation && !publicSituation && !entity && !consultationAudience) throw new Error('[ttrpg-context] GM 情境需要明确真实咨询密级')
+  if (consumer === 'gm-assistant' && !situation && !publicSituation && !entity && !consultationAudience) throw new SfProjectCopyError("/source_bb7791f549fc10d7953188f9", '[ttrpg-context] GM 情境需要明确真实咨询密级')
   const policyHash = await hashCanonicalValue(policy ?? null)
   const domainHash = await hashCanonicalValue({ consumer, actorKey: input.actorKey, recipients, consultationAudience: consultationAudience ?? null,
     policyHash, runtimeSourceHash: source.runtimeSourceHash, ...(passive ? { purpose: input.purpose } : {}),
@@ -77,7 +78,7 @@ export async function selectTtrpgOpenContextResourcesV1(input: {
     if (!history || history.domainHash !== domainHash) continue
     const { receiptHash, ...body } = history
     if (history.schema !== 'storyforge.ttrpg-open-context-selection' || history.version !== 1 || await hashCanonicalValue(body) !== receiptHash
-      || !Number.isSafeInteger(history.worldTurn) || history.worldTurn > run.worldTime.worldTurn) throw new Error('[ttrpg-context] 原派发请求的情境回执损坏')
+      || !Number.isSafeInteger(history.worldTurn) || history.worldTurn > run.worldTime.worldTurn) throw new SfProjectCopyError("/source_50e1f3e7079fd1927e0f7ffb", '[ttrpg-context] 原派发请求的情境回执损坏')
     for (const [triggerKey, previous] of states) if (!history.matchedTriggerKeys.includes(triggerKey)) {
       const { matchedWorldTurn: _matchedWorldTurn, ...rest } = previous; states.set(triggerKey, rest)
     }
@@ -122,7 +123,7 @@ export async function selectTtrpgOpenContextResourcesV1(input: {
   const known = new Map<string, { index: number; rank: number }>()
   const identityGeneration = consumer === 'actor' && input.skill.contextSourceKeys.some(key => key === TTRPG_OPEN_LEARNED_IDENTITY_SOURCE_V1)
   if (identityGeneration) {
-    if (!hasActorKnowledge(input.context)) throw new Error('[ttrpg-context] 身份代际需要准确本人知识投影')
+    if (!hasActorKnowledge(input.context)) throw new SfProjectCopyError("/source_b27016b9de96e3f9298b0eef", '[ttrpg-context] 身份代际需要准确本人知识投影')
     const rank = { observed: 3, hearsay: 2, belief: 1 }
     input.context.view.knowledge.forEach((row, index) => {
       const previous = known.get(row.evidenceRef)

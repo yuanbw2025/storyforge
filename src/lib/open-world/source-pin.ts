@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { revalidateWorldSourcePurposeV1 } from '../world-engine/source-purpose-actions'
 import { type WorldSourcePurposeProofV1 } from '../world-engine/source-purpose-contract'
 import { db } from '../db/schema'
@@ -129,7 +130,7 @@ export interface TextOpenWorldNovelSourceCasWitnessV1 {
 }
 
 function fail(message: string): never {
-  throw new Error(`[text-open-world-source-pin] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_2c702b6d0ea610ea0fb08822", `[text-open-world-source-pin] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function record(value: unknown, label: string): Record<string, unknown> {

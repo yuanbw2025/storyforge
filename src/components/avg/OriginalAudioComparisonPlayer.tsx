@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useRef, useState } from 'react'
 import { sha256MediaData } from '../../lib/product-production/media-blob-store'
@@ -22,7 +23,7 @@ export default function OriginalAudioComparisonPlayer({ identityKey, expectedCon
       if (data.byteLength < 1 || data.byteLength > 32 * 1024 * 1024 || asset.contentHash !== expectedContentHash
         || !['audio/wav', 'audio/ogg', 'audio/mpeg', 'audio/mp4'].includes(asset.mimeType)
         || asset.durationMs === null || !Number.isFinite(asset.durationMs) || asset.durationMs <= 0
-        || await sha256MediaData(data) !== expectedContentHash) throw new Error('原始对照音频与准确来源字节不一致')
+        || await sha256MediaData(data) !== expectedContentHash) throw new SfProjectCopyError("/source_3af22a7b379bbf848017179e", '原始对照音频与准确来源字节不一致')
       if (!active) return
       url = URL.createObjectURL(new Blob([data], { type: asset.mimeType }))
       setSource({ url, contentHash: asset.contentHash, durationMs: asset.durationMs })

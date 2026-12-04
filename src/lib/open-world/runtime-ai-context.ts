@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { estimateTokens } from '../ai/context-budget'
 import { hashCanonicalValue } from '../agent/run/hash'
 import {
@@ -62,7 +63,7 @@ export interface TextOpenWorldRuntimeAIContextPreparationV1 {
 }
 
 function fail(message: string): never {
-  throw new Error(`[text-open-world-runtime-ai-context] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_3bdd57b700a6927d8bf4120e", `[text-open-world-runtime-ai-context] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function normalizedToken(value: string | undefined, label: string): string | undefined {

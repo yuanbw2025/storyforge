@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { WorldReleaseSemanticContentV4 } from '../types/narrative-release'
 import type { NarrativeCompilationResultV1, NarrativeIncrementalBaseV1 } from './narrative-incremental'
 import { canonicalNarrativeJsonV1, hashNarrativeValueV1 } from './narrative-json'
@@ -7,7 +8,7 @@ export type NarrativeCompileProgressV1 = 'worker-started' | 'inline-fallback'
 function aborted(): Error { return new DOMException('叙事世界编译已取消，原封存保留', 'AbortError') }
 
 async function verifyWorkerTransfer(input: Omit<WorldReleaseSemanticContentV4, 'narrative'>, result: NarrativeCompilationResultV1): Promise<NarrativeCompilationResultV1> {
-  if (!result?.manifest || !result.index || typeof result.manifestJson !== 'string') throw Error('[narrative-worker] 后台未返回完整编译结果')
+  if (!result?.manifest || !result.index || typeof result.manifestJson !== 'string') throw new SfProjectCopyError("/source_5a5db150c87d3f41c0fcd828", '[narrative-worker] 后台未返回完整编译结果')
   const { narrative, semanticRootHash, indexDescriptor, ...source } = result.manifest
   const { indexHash, ...indexBody } = result.index
   if (canonicalNarrativeJsonV1(source) !== canonicalNarrativeJsonV1(input)
@@ -16,7 +17,7 @@ async function verifyWorkerTransfer(input: Omit<WorldReleaseSemanticContentV4, '
     || await hashNarrativeValueV1({ ...source, narrative }) !== semanticRootHash
     || indexDescriptor.inputRootHash !== semanticRootHash || result.index.inputRootHash !== semanticRootHash
     || indexDescriptor.recipeVersion !== result.index.recipeVersion || indexDescriptor.indexHash !== indexHash
-    || await hashNarrativeValueV1(indexBody) !== indexHash) throw Error('[narrative-worker] 后台传输结果与捕获来源或 hash 不一致')
+    || await hashNarrativeValueV1(indexBody) !== indexHash) throw new SfProjectCopyError("/source_c30b528ff0cc173359e3bcee", '[narrative-worker] 后台传输结果与捕获来源或 hash 不一致')
   return result
 }
 
@@ -49,21 +50,21 @@ export async function compileNarrativeReleaseInWorkerV1(input: Omit<WorldRelease
         if (error) reject(error); else resolve(value!)
       }
       const onAbort = () => finish(aborted())
-      const timer = setTimeout(() => finish(Error('[narrative-worker] 后台编译超时，未写入新封存')), NARRATIVE_COMPILE_WORKER_BUDGET_V1.timeoutMs)
+      const timer = setTimeout(() => finish(new SfProjectCopyError("/source_70d7fefc0e7aef8a7854a92f", '[narrative-worker] 后台编译超时，未写入新封存')), NARRATIVE_COMPILE_WORKER_BUDGET_V1.timeoutMs)
       options.signal?.addEventListener('abort', onAbort, { once: true })
       worker.onmessage = event => {
         if (event.data?.status === 'compiling') {
-          try { options.onProgress?.('worker-started') } catch (error) { finish(error instanceof Error ? error : Error('编译进度处理失败')) }
+          try { options.onProgress?.('worker-started') } catch (error) { finish(error instanceof Error ? error : new SfProjectCopyError("/source_cbe5869ed55d7afd7c97e438", '编译进度处理失败')) }
         } else if (event.data?.status === 'complete') finish(undefined, event.data.result as NarrativeCompilationResultV1)
         else if (event.data?.status === 'failed') finish(Error('[narrative-worker] ' + String(event.data.error)))
-        else finish(Error('[narrative-worker] 后台返回未知状态'))
+        else finish(new SfProjectCopyError("/source_ae030a64fa133d535b7deff3", '[narrative-worker] 后台返回未知状态'))
       }
-      worker.onerror = () => finish(Error('[narrative-worker] 后台编译被中断，未写入新封存'))
-      worker.onmessageerror = () => finish(Error('[narrative-worker] 无法传输编译结果'))
+      worker.onerror = () => finish(new SfProjectCopyError("/source_e736057a6d2c27ada03d05ae", '[narrative-worker] 后台编译被中断，未写入新封存'))
+      worker.onmessageerror = () => finish(new SfProjectCopyError("/source_4e6ffc6a9cdb6cf1eba2238a", '[narrative-worker] 无法传输编译结果'))
       if (options.signal?.aborted) onAbort()
       else {
         try { worker.postMessage({ version: 1, input: frozen, baseline }) }
-        catch (error) { finish(error instanceof Error ? error : Error('无法发送编译输入')) }
+        catch (error) { finish(error instanceof Error ? error : new SfProjectCopyError("/source_00c4cfe2bea63d23a4201d4d", '无法发送编译输入')) }
       }
     })
   }
@@ -71,10 +72,10 @@ export async function compileNarrativeReleaseInWorkerV1(input: Omit<WorldRelease
   if (baseline) {
     const update = result.update
     if (!update || update.version !== 1 || update.baseContentHash !== baseline.contentHash
-      || update.impact.nextRevisionVector.semanticRootHash !== result.manifest.semanticRootHash) throw Error('[narrative-worker] 增量回执缺失或绑定错误')
+      || update.impact.nextRevisionVector.semanticRootHash !== result.manifest.semanticRootHash) throw new SfProjectCopyError("/source_9ae98f6ea6c0a1a8c6b42d04", '[narrative-worker] 增量回执缺失或绑定错误')
     const { planHash, ...body } = update.impact
-    if (await hashNarrativeValueV1(body) !== planHash) throw Error('[narrative-worker] 修改影响计划传输校验失败')
-  } else if (result.update) throw Error('[narrative-worker] 全量任务不能接收未请求的增量回执')
+    if (await hashNarrativeValueV1(body) !== planHash) throw new SfProjectCopyError("/source_1a8752e1fc22fbef8b3655cf", '[narrative-worker] 修改影响计划传输校验失败')
+  } else if (result.update) throw new SfProjectCopyError("/source_8dcd329ad07d86ba43293729", '[narrative-worker] 全量任务不能接收未请求的增量回执')
   const verified = await verifyWorkerTransfer(frozen, result)
   if (options.signal?.aborted) throw aborted()
   return verified

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import {
   readTextOpenWorldArtifactGovernanceV1,
@@ -160,7 +161,7 @@ export interface TextOpenWorldCreatorEditContextDependenciesV1 {
 }
 
 function fail(message: string): never {
-  throw new Error(`[text-open-world-creator-edit-context] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_6d09c0feafc7efe04755fcfd", `[text-open-world-creator-edit-context] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function requiredPositiveInteger(value: unknown, label: string): number {

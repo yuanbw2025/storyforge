@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { ChatMessage } from '../types'
 import { referenceRequestTokens, ReferenceServiceWindowError } from './request-capacity'
 
@@ -38,7 +39,7 @@ export async function runAdaptiveReferenceRequestsV1(input: {
     const range = answer.selection
     if (range.start !== offset || range.end <= offset || range.end > input.source.length
       || range.sourceLength !== input.source.length || range.part !== input.source.slice(range.start, range.end)) {
-      throw new Error('拆书恢复范围或原始资料不匹配。')
+      throw new SfProjectCopyError("/source_5bf7af8711a8f07fe940150a", '拆书恢复范围或原始资料不匹配。')
     }
     offset = range.end
   }
@@ -51,11 +52,11 @@ export async function runAdaptiveReferenceRequestsV1(input: {
     if (!split) {
       try {
         const answer = await input.invoke(messages, selection)
-        if (answer.finishReason === 'content_filter') throw new Error('服务过滤导致回答未完成；原资料与回答已保留，未自动重发。')
+        if (answer.finishReason === 'content_filter') throw new SfProjectCopyError("/source_7353831f97617de430389d4f", '服务过滤导致回答未完成；原资料与回答已保留，未自动重发。')
         if (!['length', 'max_tokens', 'MAX_TOKENS'].includes(answer.finishReason ?? '')) {
           // Invalid JSON is a protocol failure, never silently transformed into a completed batch.
           const parsed: unknown = JSON.parse(answer.raw)
-          if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('拆书结果必须为 JSON 对象。')
+          if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new SfProjectCopyError("/source_023692a2bd51f72fa891dcda", '拆书结果必须为 JSON 对象。')
           input.validateAnswer?.(answer, selection)
           completed.push({ ...answer, selection, requestTokens: referenceRequestTokens(messages) })
           await input.onCheckpoint?.([...completed])
@@ -80,7 +81,7 @@ export async function runAdaptiveReferenceRequestsV1(input: {
       }
       if (middle > range.start && /[\uDC00-\uDFFF]/.test(input.source[middle])) middle--
       if (middle <= range.start || middle >= range.end) {
-        throw new Error('实际服务无法容纳最低拆书协议和一个完整字符；原资料与响应已保留，任务未完成。')
+        throw new SfProjectCopyError("/source_ce4540eb48882894295034ba", '实际服务无法容纳最低拆书协议和一个完整字符；原资料与响应已保留，任务未完成。')
       }
       queue.unshift({ start: range.start, end: middle }, { start: middle, end: range.end })
     }
@@ -136,7 +137,7 @@ export async function reviewReferenceAcrossBatchesV1(input: {
     if (reviewed.length === 1) return reviewed[0].raw
     const next = JSON.stringify(reviewed.map(answer => ({ sourceRange: [answer.selection.start, answer.selection.end], analysis: JSON.parse(answer.raw) })))
     if (next.length >= source.length) {
-      throw new Error('服务窗口内的分层综合没有取得压缩进展；原资料及所有分层回答已保留，整体综合尚未完成。')
+      throw new SfProjectCopyError("/source_07ebe4243aabe43adf88bd84", '服务窗口内的分层综合没有取得压缩进展；原资料及所有分层回答已保留，整体综合尚未完成。')
     }
     source = next
     completed = undefined

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
 import { transactionTablesForReferenceCascade } from '../lib/registry/lifecycle'
 import { cascadeRegisteredReferences } from '../lib/workspace/lifecycle'
 /**
@@ -43,7 +44,7 @@ export const useStoryTimelineStore = create<StoryTimelineStore>((set, get) => ({
     if (es.length === 0) return
     const ts = now()
     const scope = await resolveScopeLike(es[0].projectId)
-    if (es.some(e => e.projectId !== scope.projectId)) throw new Error('[StoryTimeline] 批量写入跨工作区')
+    if (es.some(e => e.projectId !== scope.projectId)) throw new SfProjectCopyError("/source_ae27983e78dee7eff0d4b3d9", '[StoryTimeline] 批量写入跨工作区')
     const rows = es.map(e => stampNewRecord(scope, 'storyTimelineEvents', { ...e, createdAt: ts } as StoryTimelineEvent, { owner: 'work' })) as StoryTimelineEvent[]
     const ids = await db.storyTimelineEvents.bulkAdd(rows, { allKeys: true }) as number[]
     set({ events: [...get().events, ...rows.map((r, i) => ({ ...r, id: ids[i] }))] })

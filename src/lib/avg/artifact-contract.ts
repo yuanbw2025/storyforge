@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { ProductBuildArtifactKindV1 } from '../types/product-production'
 import { canonicalProductProductionJsonV2, hashProductProductionValueV2 } from '../product-production/hash'
 import { avgEnum, avgHash, avgKey, avgKeys, avgList, avgProtocolBody, avgRecord, avgText, avgUnique } from './protocol-validation'
@@ -86,10 +87,10 @@ function payloadRow(value: unknown, schema: string, keys: string[]): Record<stri
 }
 export function parseAvgProfessionalArtifactV1(value: unknown): AvgProfessionalArtifactV1 {
   const raw = avgProtocolBody(value)
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('[avg] artifact 必须为对象')
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new SfProjectCopyError("/source_652892d333bdea5623bdcf96", '[avg] artifact 必须为对象')
   const header = raw as Record<string, unknown>
   if (header.schema === 'storyforge.avg.system-plan') return parseAvgSystemPlan(raw)
-  if (header.version !== 1 || typeof header.schema !== 'string') throw new Error('[avg] artifact schema/version 无效')
+  if (header.version !== 1 || typeof header.schema !== 'string') throw new SfProjectCopyError("/source_3ccf7c7d68cfa92e0085b9d8", '[avg] artifact schema/version 无效')
   switch (header.schema) {
     case 'storyforge.avg.sound-plan': return parseAvgSoundPlanV1(raw)
     case 'storyforge.avg.visual-bible': return parseAvgVisualBibleV1(raw)
@@ -105,17 +106,17 @@ export function parseAvgProfessionalArtifactV1(value: unknown): AvgProfessionalA
       const edges = new Map(dependencySuggestions.map(edge => [edge.outputKey, edge.inputKeys]))
       const visited = new Set<string>(); const active = new Set<string>()
       const visit = (key: string) => {
-        if (active.has(key)) throw new Error('[avg] dependency cycle')
+        if (active.has(key)) throw new SfProjectCopyError("/source_c90b2971c606a7e06ff5353b", '[avg] dependency cycle')
         if (visited.has(key)) return
         active.add(key)
         for (const input of edges.get(key) ?? []) {
-          if (!requiredOutputKeys.includes(input)) throw new Error('[avg] dependency input 不在输出目录')
+          if (!requiredOutputKeys.includes(input)) throw new SfProjectCopyError("/source_e7c796a4041e1db3e886c8c0", '[avg] dependency input 不在输出目录')
           visit(input)
         }
         active.delete(key); visited.add(key)
       }
       for (const edge of dependencySuggestions) {
-        if (!requiredOutputKeys.includes(edge.outputKey)) throw new Error('[avg] dependency output 不在输出目录')
+        if (!requiredOutputKeys.includes(edge.outputKey)) throw new SfProjectCopyError("/source_6edd0f24ef5c3af3e985a76e", '[avg] dependency output 不在输出目录')
         visit(edge.outputKey)
       }
       return { schema: header.schema, version: 1, goal: avgText(row.goal, 'goal'), requiredOutputKeys, dependencySuggestions, stopReasons: texts(row.stopReasons, 'stopReasons') }
@@ -125,7 +126,7 @@ export function parseAvgProfessionalArtifactV1(value: unknown): AvgProfessionalA
       const facts = avgUnique(avgList(row.facts, 'facts', value => {
         const fact = avgRecord(value, ['factKey','resourceKeys','statement','disclosure'], 'fact')
         const resourceKeys = avgKeys(fact.resourceKeys, 'resourceKeys')
-        if (!resourceKeys.length) throw new Error('[avg] 来源事实缺少资源引用')
+        if (!resourceKeys.length) throw new SfProjectCopyError("/source_6ebdfd728250421375109b90", '[avg] 来源事实缺少资源引用')
         return { factKey: avgKey(fact.factKey, 'factKey'), resourceKeys, statement: avgText(fact.statement, 'statement'), disclosure: avgEnum(fact.disclosure, ['public','player-acquired','private'] as const, 'disclosure') }
       }), fact => fact.factKey, 'facts')
       return { schema: header.schema, version: 1, facts, gaps: texts(row.gaps, 'gaps'), proposedSupplements: texts(row.proposedSupplements, 'proposedSupplements') }
@@ -142,7 +143,7 @@ export function parseAvgProfessionalArtifactV1(value: unknown): AvgProfessionalA
         const char = avgRecord(value, ['characterKey','displayName','sourceResourceKey','proposedOrigin','desire','cost','voice','knowledgeKeys','relationshipArc'], 'character')
         const sourceResourceKey = nullableKey(char.sourceResourceKey, 'sourceResourceKey')
         const proposedOrigin = char.proposedOrigin === null ? null : avgText(char.proposedOrigin, 'proposedOrigin')
-        if ((sourceResourceKey === null) === (proposedOrigin === null)) throw new Error('[avg] 人物需要唯一的源引用或新增依据')
+        if ((sourceResourceKey === null) === (proposedOrigin === null)) throw new SfProjectCopyError("/source_3f2816c43528350e2fccc1bb", '[avg] 人物需要唯一的源引用或新增依据')
         return { characterKey: avgKey(char.characterKey, 'characterKey'), displayName: avgText(char.displayName, 'displayName', 200),
           sourceResourceKey, proposedOrigin, desire: avgText(char.desire, 'desire'), cost: avgText(char.cost, 'cost'), voice: avgText(char.voice, 'voice'),
           knowledgeKeys: avgKeys(char.knowledgeKeys, 'knowledgeKeys'), relationshipArc: avgText(char.relationshipArc, 'relationshipArc') }
@@ -157,10 +158,10 @@ export function parseAvgProfessionalArtifactV1(value: unknown): AvgProfessionalA
       const routes = avgUnique(avgList(row.routes, 'routes', value => {
         const route = avgRecord(value, ['routeKey','sceneKeys','endingKeys','revealFactKeys','choiceIntents'], 'route')
         const sceneKeys = avgKeys(route.sceneKeys, 'sceneKeys'); const endingKeys = avgKeys(route.endingKeys, 'endingKeys')
-        if (!sceneKeys.length || !endingKeys.length) throw new Error('[avg] route 缺少 scene/ending')
+        if (!sceneKeys.length || !endingKeys.length) throw new SfProjectCopyError("/source_c115b32fabd03b4a926b121f", '[avg] route 缺少 scene/ending')
         return { routeKey: avgKey(route.routeKey, 'routeKey'), sceneKeys, endingKeys, revealFactKeys: avgKeys(route.revealFactKeys, 'revealFactKeys'), choiceIntents: texts(route.choiceIntents, 'choiceIntents') }
       }, 8), route => route.routeKey, 'routes')
-      if (!routes.length || (storyMode === 'linear' && routes.length !== 1)) throw new Error('[avg] route 与 storyMode 不符')
+      if (!routes.length || (storyMode === 'linear' && routes.length !== 1)) throw new SfProjectCopyError("/source_5c0e3cb60d5280f7c23d1b84", '[avg] route 与 storyMode 不符')
       return { schema: header.schema, version: 1, storyMode, routes }
     }
     case 'storyforge.avg.scene-script': {
@@ -168,7 +169,7 @@ export function parseAvgProfessionalArtifactV1(value: unknown): AvgProfessionalA
       const lines = avgUnique(avgList(row.lines, 'lines', value => {
         const line = avgRecord(value, ['lineKey','beatKey','speakerKey','text','informationKeys','actionKeys'], 'line')
         const lineKey = avgKey(line.lineKey, 'lineKey'); const beatKey = avgKey(line.beatKey, 'beatKey')
-        if (lineKey !== beatKey) throw new Error('[avg] 首批一 Beat 一句使用同一 key')
+        if (lineKey !== beatKey) throw new SfProjectCopyError("/source_2ebfc3fa73771b69e94087f4", '[avg] 首批一 Beat 一句使用同一 key')
         return { lineKey, beatKey, speakerKey: nullableKey(line.speakerKey, 'speakerKey'), text: avgText(line.text, 'text', 10000),
           informationKeys: avgKeys(line.informationKeys, 'informationKeys'), actionKeys: avgKeys(line.actionKeys, 'actionKeys') }
       }), line => line.lineKey, 'lines')
@@ -198,7 +199,7 @@ export function parseAvgProfessionalArtifactV1(value: unknown): AvgProfessionalA
       const audioEvidence=hasAudio?parseAvgAuthorVoiceEvidenceV1(row.audioEvidence):undefined
       return { schema: header.schema, version: 1, ...fields,...(hasVisual?{visualEvidence}:{}),...(audioEvidence?{audioEvidence}:{}) }
     }
-    default: throw new Error('[avg] 未登记或尚未就绪的专业 artifact schema')
+    default: throw new SfProjectCopyError("/source_81964a8c3ac43d1132301621", '[avg] 未登记或尚未就绪的专业 artifact schema')
   }
 }
 
@@ -206,7 +207,7 @@ export function avgProfessionalOutputForKeyV1(key: string) {
   avgKey(key, 'artifactKey')
   const matches = AVG_PROFESSIONAL_OUTPUTS_V1.filter(row => row[2].endsWith('.')
     ? key.startsWith(row[2]) && key.length > row[2].length : key === row[2])
-  if (matches.length !== 1) throw new Error('[avg] 未登记的专业输出 key')
+  if (matches.length !== 1) throw new SfProjectCopyError("/source_b32c8e0f21d66f0eab4776be", '[avg] 未登记的专业输出 key')
   return matches[0]
 }
 
@@ -215,16 +216,16 @@ export function prepareAvgProfessionalArtifactV1(input: {
   artifactKey: string; kind: ProductBuildArtifactKindV1; payload: unknown; allowedOutputKeys: readonly string[]
 }) {
   const role = avgProfessionalOutputForKeyV1(input.artifactKey)
-  if (!input.allowedOutputKeys.includes(input.artifactKey)) throw new Error('[avg] 输出 key 超出冻结写域')
+  if (!input.allowedOutputKeys.includes(input.artifactKey)) throw new SfProjectCopyError("/source_46c1e0cf431ca994499d5062", '[avg] 输出 key 超出冻结写域')
   const payload = parseAvgProfessionalArtifactV1(input.payload)
-  if (payload.schema !== `storyforge.avg.${role[3]}`) throw new Error('[avg] schema 不属于输出 key/岗位')
+  if (payload.schema !== `storyforge.avg.${role[3]}`) throw new SfProjectCopyError("/source_c0acde2f3afc1322e6fd55ac", '[avg] schema 不属于输出 key/岗位')
   const expectedKind = role[3] === 'review-issues' ? 'quality-report' : role[3] === 'system-plan' ? 'product-module' : 'narrative'
-  if (input.kind !== expectedKind) throw new Error('[avg] artifact kind 与 schema 不符')
+  if (input.kind !== expectedKind) throw new SfProjectCopyError("/source_e97b96ce47ac297b5fcfd50e", '[avg] artifact kind 与 schema 不符')
   if (payload.schema === 'storyforge.avg.media-brief' && input.artifactKey !== avgMediaBriefArtifactKeyV1(payload.subjectKind, payload.subjectKey)) {
-    throw new Error('[avg] 主体媒资方案与专业岗位/输出 key 不一致')
+    throw new SfProjectCopyError("/source_33afda49e5bbb6e3e8e76bbe", '[avg] 主体媒资方案与专业岗位/输出 key 不一致')
   }
-  if ('sceneKey' in payload && role[2].endsWith('.') && input.artifactKey !== role[2] + payload.sceneKey) throw new Error('[avg] 场景与输出 key 不一致')
-  if ('targetKey' in payload && role[2].endsWith('.') && input.artifactKey !== role[2] + payload.targetKey) throw new Error('[avg] review target 与输出 key 不一致')
+  if ('sceneKey' in payload && role[2].endsWith('.') && input.artifactKey !== role[2] + payload.sceneKey) throw new SfProjectCopyError("/source_9cb7b1480a9cae7586989ef8", '[avg] 场景与输出 key 不一致')
+  if ('targetKey' in payload && role[2].endsWith('.') && input.artifactKey !== role[2] + payload.targetKey) throw new SfProjectCopyError("/source_4b960894bac51b66c9c19ca2", '[avg] review target 与输出 key 不一致')
   return { payload, payloadJson: canonicalProductProductionJsonV2(payload), agentId: role[0], skillId: role[1] }
 }
 
@@ -233,12 +234,12 @@ export async function applyAvgDialoguePatchV1(scriptValue: unknown, patchValue: 
   const script = parseAvgProfessionalArtifactV1(scriptValue)
   const patch = parseAvgProfessionalArtifactV1(patchValue)
   if (script.schema !== 'storyforge.avg.scene-script' || patch.schema !== 'storyforge.avg.dialogue-patch'
-    || script.sceneKey !== patch.sceneKey || await hashProductProductionValueV2(script) !== patch.baseScriptHash) throw new Error('[avg] dialogue patch base 已 stale 或跨场景')
+    || script.sceneKey !== patch.sceneKey || await hashProductProductionValueV2(script) !== patch.baseScriptHash) throw new SfProjectCopyError("/source_003ae8bae3dc94576209823d", '[avg] dialogue patch base 已 stale 或跨场景')
   const next = structuredClone(script)
   for (const change of patch.changes) {
     const target = change.field === 'text' ? next.lines.find(line => line.lineKey === change.targetKey) : next.choices.find(choice => choice.choiceKey === change.targetKey)
-    if (!target || await hashProductProductionValueV2(target.text) !== change.oldValueHash) throw new Error('[avg] dialogue patch target/old value 已 stale')
-    if (change.field === 'choiceText' && change.newText.length > 1000) throw new Error('[avg] choiceText 超长')
+    if (!target || await hashProductProductionValueV2(target.text) !== change.oldValueHash) throw new SfProjectCopyError("/source_ed42cf6f1b2f2b6d87344b9c", '[avg] dialogue patch target/old value 已 stale')
+    if (change.field === 'choiceText' && change.newText.length > 1000) throw new SfProjectCopyError("/source_9c424cf824403ebff7db4e25", '[avg] choiceText 超长')
     target.text = change.newText
   }
   return { script: next, scriptHash: await hashProductProductionValueV2(next), lineage: {

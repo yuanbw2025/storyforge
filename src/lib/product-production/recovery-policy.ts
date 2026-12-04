@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   ProductBuildRecordV1,
   ProductProductionCommandV1,
@@ -268,14 +269,14 @@ export function inspectProductProductionBuildRecoveryPolicyV1(input: {
   taskKey: string
 }): ProductProductionTaskRecoveryPolicyV1 {
   if (!STABLE_TASK_KEY.test(input.taskKey)) {
-    throw new Error('[product-production-recovery] blocker taskKey 无效')
+    throw new SfProjectCopyError("/source_055d8bdda9c45c1d29cfbe86", '[product-production-recovery] blocker taskKey 无效')
   }
   const plan = parseProductProductionPlanV3(input.planJson)
   if (plan.productType !== input.productType) {
-    throw new Error('[product-production-recovery] Plan 与 Production 产品类型不一致')
+    throw new SfProjectCopyError("/source_03bf9b2e3dec6fdd1ab4dd6b", '[product-production-recovery] Plan 与 Production 产品类型不一致')
   }
   const task = plan.tasks.find(candidate => candidate.taskKey === input.taskKey)
-  if (!task) throw new Error('[product-production-recovery] blocker 任务不属于当前 Build Plan')
+  if (!task) throw new SfProjectCopyError("/source_4b2da9644c888ab05ad382bc", '[product-production-recovery] blocker 任务不属于当前 Build Plan')
   return resolveProductProductionTaskRecoveryPolicyV1({ productType: input.productType, task })
 }
 

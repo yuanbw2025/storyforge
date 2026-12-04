@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import { FIELD_REGISTRY } from '../registry/field-registry'
 import { REGISTRY_BY_NAME } from '../registry/project-tables'
@@ -47,7 +48,7 @@ function replaceField(value: unknown, spec: FieldSpec, options: FindReplaceOptio
   if (value == null || value === '') return { value, count: 0 }
   let root: unknown
   try { root = jsonCodec ? JSON.parse(String(value)) : structuredClone(value) }
-  catch { throw new Error(`${spec.labels?.[0] ?? spec.field} 的结构化内容无法解析，请先修复该字段。`) }
+  catch { throw ((sfErrorP03) => new SfProjectCopyError("/source_fe134c4addf6835da0ead9b6", `${sfErrorP03} 的结构化内容无法解析，请先修复该字段。`, {p0: sfErrorP03}))(`${(spec.labels?.[0] ?? spec.field)}`) }
   let count = 0
   function visit(current: unknown, path: string[]) {
     if (!current || typeof current !== 'object') return
@@ -79,8 +80,8 @@ function replaceField(value: unknown, spec: FieldSpec, options: FindReplaceOptio
 }
 
 export async function previewTextReplacementV1(request: TextReplacementRequestV1): Promise<TextReplacementPreviewV1> {
-  if (!request.query.trim()) throw new Error('请输入查找内容。')
-  if (!request.targets.length || request.targets.some(target => !TEXT_REPLACEMENT_TARGETS.includes(target))) throw new Error('替换范围未登记。')
+  if (!request.query.trim()) throw new SfProjectCopyError("/source_664187e5a3b530e2d8595c33", '请输入查找内容。')
+  if (!request.targets.length || request.targets.some(target => !TEXT_REPLACEMENT_TARGETS.includes(target))) throw new SfProjectCopyError("/source_1bf1ce624c29a62b4068fc09", '替换范围未登记。')
   const scope = await resolveScope({ projectId: request.projectId })
   const changes: AuthorTextChangeV1[] = []
   const protectedNames: string[] = []
@@ -96,10 +97,10 @@ export async function previewTextReplacementV1(request: TextReplacementRequestV1
       const category = categories.find(item => item.id === row.categoryId)
       let textKeys: string[] = []
       if (target === 'codexEntries') {
-        if (!category) throw new Error('词条分类已缺失，请先核对资料；没有修改任何内容。')
+        if (!category) throw new SfProjectCopyError("/source_0d09ca502a6f3d881595a570", '词条分类已缺失，请先核对资料；没有修改任何内容。')
         let schema: unknown
-        try { schema = JSON.parse(category.fieldSchema) } catch { throw new Error('词条字段定义无法解析，请先修复分类。') }
-        if (!Array.isArray(schema) || schema.some(field => !field || typeof field.key !== 'string' || typeof field.type !== 'string')) throw new Error('词条字段定义无效，请先修复分类。')
+        try { schema = JSON.parse(category.fieldSchema) } catch { throw new SfProjectCopyError("/source_06272db8b71df9af65fbf44f", '词条字段定义无法解析，请先修复分类。') }
+        if (!Array.isArray(schema) || schema.some(field => !field || typeof field.key !== 'string' || typeof field.type !== 'string')) throw new SfProjectCopyError("/source_611f3345f6651dce9cc1987a", '词条字段定义无效，请先修复分类。')
         textKeys = (schema as CodexFieldDef[]).filter(field => field.type === 'text' || field.type === 'longtext').map(field => field.key)
       }
       let count = 0
@@ -126,13 +127,13 @@ async function writeChanges(scope: WorkspaceScope, worldGroupId: number | null, 
     if (change.categoryBaseline) {
       const category = await db.codexCategories.get(change.categoryBaseline.id)
       const entry = await db.codexEntries.get(change.id)
-      if (!category || entry?.categoryId !== category.id || !await assertRecordInScope(scope, 'codexCategories', category) || category.fieldSchema !== change.categoryBaseline.fieldSchema) throw new Error('词条分类或字段定义已变化，请重新预览；没有写入任何修改。')
+      if (!category || entry?.categoryId !== category.id || !await assertRecordInScope(scope, 'codexCategories', category) || category.fieldSchema !== change.categoryBaseline.fieldSchema) throw new SfProjectCopyError("/source_dfdcfb53b9455ec586324ce6", '词条分类或字段定义已变化，请重新预览；没有写入任何修改。')
     }
     const result = await adopt({ projectId: scope.projectId, scope, worldGroupId, target: change.target, recordId: change.id, mode: 'replace', preserveAuthorText: true, data: change[direction] })
-    if (result.written.length !== 1 || result.skipped.length || result.unknown.length || result.typeErrors.length || result.fkErrors.length) throw new Error(`未能保存 ${change.label}，本次修改已撤回。`)
+    if (result.written.length !== 1 || result.skipped.length || result.unknown.length || result.typeErrors.length || result.fkErrors.length) throw ((sfErrorP02) => new SfProjectCopyError("/source_9475ffff644fba25b2576577", `未能保存 ${sfErrorP02}，本次修改已撤回。`, {p0: sfErrorP02}))(`${(change.label)}`)
     const row = await REGISTRY_BY_NAME.get(change.target)!.table.get(change.id)
     for (const field of Object.keys(change[direction])) {
-      if (canonicalStringify(row?.[field]) !== canonicalStringify(change[direction][field])) throw new Error(`保存回读不一致：${change.label}，已撤回本次修改。`)
+      if (canonicalStringify(row?.[field]) !== canonicalStringify(change[direction][field])) throw ((sfErrorP0) => new SfProjectCopyError("/source_1621ec7ee455db5529936695", `保存回读不一致：${sfErrorP0}，已撤回本次修改。`, {p0: sfErrorP0}))(`${(change.label)}`)
     }
   }
 }
@@ -142,15 +143,15 @@ export async function commitAuthorTextChangesV1(args: {
   scope: WorkspaceScope; worldGroupId: number | null; changes: AuthorTextChangeV1[]
   createSnapshot: (id: number, label: string, type: 'manual') => Promise<number>; label: string
 }): Promise<AuthorTextEditReceiptV1> {
-  if (!args.changes.length) throw new Error('没有可替换的内容。')
+  if (!args.changes.length) throw new SfProjectCopyError("/source_c501cc99a853477189686b68", '没有可替换的内容。')
   const snapshotId = await args.createSnapshot(args.scope.projectId, args.label, 'manual')
   return db.transaction('rw', transactionTablesFor('importProject'), async () => {
     const currentScope = await resolveScope({ projectId: args.scope.projectId })
-    if (canonicalStringify(currentScope) !== canonicalStringify(args.scope)) throw new Error('作品已切换，请重新预览。')
+    if (canonicalStringify(currentScope) !== canonicalStringify(args.scope)) throw new SfProjectCopyError("/source_d637296b2d6c982b9bf865e1", '作品已切换，请重新预览。')
     for (const change of args.changes) {
       const row = await REGISTRY_BY_NAME.get(change.target)!.table.get(change.id)
       if (!row || !await assertRecordInScope(args.scope, change.target, row)
-        || canonicalStringify(row) !== change.baseline) throw new Error('资料已变化，请重新预览；没有写入任何修改。')
+        || canonicalStringify(row) !== change.baseline) throw new SfProjectCopyError("/source_76731fa53a92616708f5f604", '资料已变化，请重新预览；没有写入任何修改。')
     }
     await writeChanges(args.scope, args.worldGroupId, args.changes, 'after')
     return { scope: args.scope, worldGroupId: args.worldGroupId, snapshotId, changes: args.changes }
@@ -165,14 +166,14 @@ export async function commitTextReplacementV1(preview: TextReplacementPreviewV1,
 export async function undoTextReplacementV1(receipt: AuthorTextEditReceiptV1): Promise<void> {
   await db.transaction('rw', transactionTablesFor('importProject'), async () => {
     const scope = await resolveScope({ projectId: receipt.scope.projectId })
-    if (canonicalStringify(scope) !== canonicalStringify(receipt.scope)) throw new Error('当前作品已切换，请返回原作品后撤销。')
+    if (canonicalStringify(scope) !== canonicalStringify(receipt.scope)) throw new SfProjectCopyError("/source_f745e1c31fef2f823891ed4f", '当前作品已切换，请返回原作品后撤销。')
     for (const change of receipt.changes) {
       const row = await REGISTRY_BY_NAME.get(change.target)!.table.get(change.id)
-      if (!row || !await assertRecordInScope(scope, change.target, row)) throw new Error('记录已删除或已移出当前作品，请通过快照恢复。')
+      if (!row || !await assertRecordInScope(scope, change.target, row)) throw new SfProjectCopyError("/source_2d2d390abbfa00cd25cff396", '记录已删除或已移出当前作品，请通过快照恢复。')
       const baseline = JSON.parse(change.baseline) as RecordData
-      if ((row.worldGroupId ?? null) !== (baseline.worldGroupId ?? null) || (row.homeWorldGroupId ?? null) !== (baseline.homeWorldGroupId ?? null)) throw new Error('记录的世界归属已变化，请通过快照核对恢复。')
+      if ((row.worldGroupId ?? null) !== (baseline.worldGroupId ?? null) || (row.homeWorldGroupId ?? null) !== (baseline.homeWorldGroupId ?? null)) throw new SfProjectCopyError("/source_84bb3a089b05779a95a00aed", '记录的世界归属已变化，请通过快照核对恢复。')
       for (const field of Object.keys(change.after)) {
-        if (canonicalStringify(row[field]) !== canonicalStringify(change.after[field])) throw new Error('替换后内容已被编辑，已阻止覆盖新内容；请通过快照恢复。')
+        if (canonicalStringify(row[field]) !== canonicalStringify(change.after[field])) throw new SfProjectCopyError("/source_6c567ba571c91de52430678c", '替换后内容已被编辑，已阻止覆盖新内容；请通过快照恢复。')
       }
     }
     await writeChanges(scope, receipt.worldGroupId, receipt.changes, 'before')

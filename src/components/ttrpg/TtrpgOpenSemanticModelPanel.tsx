@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -89,15 +90,15 @@ export default function TtrpgOpenSemanticModelPanel(props: TtrpgOpenSemanticMode
     try {
       if (resume && request) await resumeDesk({ ...input(), requestKey: request.requestKey, aiConfig: config, signal: abort.signal })
       else {
-        if (!page || !selected || !allowed) throw new Error('请明确选择原咨询、资料范围与一次请求的预留上限。')
+        if (!page || !selected || !allowed) throw new SfProjectCopyError("/source_0a5784793735d97360385312", '请明确选择原咨询、资料范围与一次请求的预留上限。')
         const onPrepared = (key: string) => {
-            if (!stillOwned()) throw new Error('当前身份已变化；保留原已准备请求，不继续发送。')
+            if (!stillOwned()) throw new SfProjectCopyError("/source_f9d17065f9fbed0f65a9c54b", '当前身份已变化；保留原已准备请求，不继续发送。')
             activeRequest.current = key; setPage(null); setRequestKey(key); setReviewed(false)
           }
         const common = { ...input(), aiConfig: config, signal: abort.signal, expectedSequence: page.sequence, submissionKey: crypto.randomUUID(),
           snapshotHash: selected.snapshotHash, maximumCostUsd: Number(cost), onPrepared }
         if (normalization) {
-          if (!selected.reviewSourceRef || !selected.reviewHash) throw new Error('请重新读取准确原已接受解释。')
+          if (!selected.reviewSourceRef || !selected.reviewHash) throw new SfProjectCopyError("/source_c7daf5e7c32f578f884eb9d3", '请重新读取准确原已接受解释。')
           await requestTtrpgOpenNormalizationModelDeskV1({ ...common, reviewSourceRef: selected.reviewSourceRef, reviewHash: selected.reviewHash, decision: 'request-this-normalization-instance-candidate' })
         } else await requestTtrpgOpenOracleModelDeskV1({ ...common, oracleSourceRef: selected.oracleSourceRef, decision: 'request-this-oracle-instance-candidate' })
       }

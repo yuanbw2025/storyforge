@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import { assertTextOpenWorldRuntimeNewWorkV1 } from './source-admission'
 import {
@@ -26,7 +27,7 @@ import {
   verifyTextOpenWorldVNextSessionBindingV1,
 } from './session-binding'
 
-function fail(message: string): never { throw new Error(`[text-open-world-command] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_9898451d03119dc3f72cfac1", `[text-open-world-command] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 
 function parseEvent(event: ProductRuntimeEvent): TextOpenWorldCommandEventPayloadV1 {
   if (event.type !== 'text-open-world.command.committed') fail('commandId已被非vNext命令占用')

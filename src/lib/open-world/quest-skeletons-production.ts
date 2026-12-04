@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { captureTextOpenWorldTaskExecutionInputV1, assertTextOpenWorldBuildNewWorkV1 } from './source-admission'
 import type { ChatResult } from '../ai/client'
 import { estimateTokens } from '../ai/context-budget'
@@ -131,7 +132,7 @@ interface QuestSkeletonsDraftV1 {
 }
 
 function fail(message: string): never {
-  throw new Error(`[text-open-world-quest-skeletons] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_18a4663ed40bf89b73556617", `[text-open-world-quest-skeletons] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function record(value: unknown, label: string): Record<string, unknown> {

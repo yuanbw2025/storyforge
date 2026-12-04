@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { createAvgReadingStateV1 } from '../avg/reading-runtime'
 import { cloneTtrpgRuntimePreservedExtensionsV1 } from '../ttrpg/runtime-branch'
 import { runtimeInstanceTablesV1, transactionTablesForReferenceCascade } from '../registry/lifecycle'
@@ -142,10 +143,10 @@ function initialNarrativeState(
   definition: FrozenNarrativeDefinition,
 ): ProductNarrativeRuntimeState {
   const entry = definition.nodes.find(node => node.key === definition.entryNodeKey)
-  if (!entry) throw new Error('[instance] 冻结产品叙事入口不存在')
+  if (!entry) throw new SfProjectCopyError("/source_cb7ae9247b1d6936569f113e", '[instance] 冻结产品叙事入口不存在')
   const initialVariables = structuredClone(definition.initialVariables)
   if (!evaluateNarrativeCondition(parseNarrativeCondition(entry.conditionJson), initialVariables)) {
-    throw new Error('[instance] 冻结产品叙事入口条件在初始状态下不成立')
+    throw new SfProjectCopyError("/source_f32536146884e593f96d0de1", '[instance] 冻结产品叙事入口条件在初始状态下不成立')
   }
   const variables = applyNarrativeEffects(parseNarrativeEffects(entry.effectsJson), initialVariables)
   const completed = entry.kind === 'ending'
@@ -281,7 +282,7 @@ export function createProductInitialStateV1(input: {
     }
   }
   if (runtimePackage.productType === 'ttrpg') {
-    if (!runtimePackage.ttrpg) throw new Error('[instance] TTRPG runtime content 缺失')
+    if (!runtimePackage.ttrpg) throw new SfProjectCopyError("/source_e35bf12bf19d74c5b46182b5", '[instance] TTRPG runtime content 缺失')
     if (isTtrpgRuntimeContentV2(runtimePackage.ttrpg)) {
       const rulePack = parseRulePackV2(runtimePackage.ttrpg.rulePack.content)
       state = createInitialTtrpgOpenProductStateV1({
@@ -309,7 +310,7 @@ async function addInitialNarrativeEvents(input: {
     return { lastSequence: input.state.lastSequence, projectedState: input.state }
   }
   const entryNodeKey = narrative.currentNodeKey
-  if (!entryNodeKey) throw new Error('[instance] 产品叙事初始节点缺失')
+  if (!entryNodeKey) throw new SfProjectCopyError("/source_7b0b95dee5ae09dcd098f515", '[instance] 产品叙事初始节点缺失')
   let projected = structuredClone(input.state)
   const started = {
     projectId: input.session.projectId,
@@ -369,7 +370,7 @@ export async function createProductRuntimeInstance(
   input = structuredClone(input)
   const scope = await resolveScope({ scope: input.scope })
   if (!input.productSource || (input.productSource.kind !== 'release' && input.productSource.kind !== 'build')) {
-    throw new Error('[instance] 正式产品实例必须且只能绑定一个 Product Release/Build')
+    throw new SfProjectCopyError("/source_7278256f0c38653f1f0e9d5d", '[instance] 正式产品实例必须且只能绑定一个 Product Release/Build')
   }
   const playable = await verifyProductRuntimeSource({
     scope,
@@ -379,7 +380,7 @@ export async function createProductRuntimeInstance(
   const runtimePackage = playable.runtimePackage as ProductRuntimePackageWithTtrpgV2
   const expectedKind = sessionKindForProduct(runtimePackage.productType)
   if (input.kind !== expectedKind) {
-    throw new Error(`[instance] ${runtimePackage.productType} 必须创建 ${expectedKind} 会话`)
+    throw ((sfErrorP0, sfErrorP1) => new SfProjectCopyError("/source_d0d155e0c2b58d8cf37cdb6b", `[instance] ${sfErrorP0} 必须创建 ${sfErrorP1} 会话`, {p0: sfErrorP0, p1: sfErrorP1}))(`${(runtimePackage.productType)}`, `${(expectedKind)}`)
   }
 
   const productRelease = input.productSource.kind === 'release'
@@ -388,13 +389,13 @@ export async function createProductRuntimeInstance(
   const productBuild = input.productSource.kind === 'build'
     ? await db.productBuilds.get(input.productSource.productBuildId)
     : null
-  if (input.productSource.kind === 'build' && !productBuild) throw new Error('[instance] 产品 Build 不存在')
+  if (input.productSource.kind === 'build' && !productBuild) throw new SfProjectCopyError("/source_35bd3334c1a6844715196c36", '[instance] 产品 Build 不存在')
 
   const chatRequest = input.chatReleaseUpgrade
   if (chatRequest && (input.kind !== 'character-interaction' || input.productSource.kind !== 'release'
     || chatRequest.targetReleaseId !== productRelease?.id || input.ttrpgContinuation
     || !/^[a-zA-Z0-9._:-]{1,200}$/.test(chatRequest.commandId) || !/^[a-f0-9]{64}$/.test(chatRequest.expectedPlanHash))) {
-    throw new Error('[instance] 角色聊天升级请求与目标版本不一致')
+    throw new SfProjectCopyError("/source_c7c0f18a4d04e585cad66f21", '[instance] 角色聊天升级请求与目标版本不一致')
   }
   if (chatRequest) {
     const completed = await readCompletedChatReleaseUpgradeV1(scope, chatRequest)
@@ -404,7 +405,7 @@ export async function createProductRuntimeInstance(
     parentSessionId: chatRequest.parentSessionId, targetReleaseId: chatRequest.targetReleaseId}) : null
   if (chatUpgrade && (!chatUpgrade.plan.canCopy || chatUpgrade.plan.planHash !== chatRequest!.expectedPlanHash
     || chatUpgrade.plan.compatibility.targetPackageHash !== playable.runtimeSourceHash)) {
-    throw new Error('[instance] 存档升级条件或预览已变化，请重新预览')
+    throw new SfProjectCopyError("/source_845c37dfa9297f248254536a", '[instance] 存档升级条件或预览已变化，请重新预览')
   }
 
   const continuation = input.ttrpgContinuation ?? null
@@ -414,10 +415,10 @@ export async function createProductRuntimeInstance(
     || input.productSource.kind !== 'release'
     || runtimePackage.productType !== 'ttrpg'
   )) {
-    throw new Error('[instance] 跨发布续团只能创建绑定正式产品发布的 TTRPG Instance')
+    throw new SfProjectCopyError("/source_32b3f1603455c50abb0a740b", '[instance] 跨发布续团只能创建绑定正式产品发布的 TTRPG Instance')
   }
   if (continuation && !openContinuation && runtimePackage.ttrpg && isTtrpgRuntimeContentV2(runtimePackage.ttrpg)) {
-    throw new Error('[instance] open 跑团续团尚未进入 protocol-2 迁移路径')
+    throw new SfProjectCopyError("/source_e9b8f4434e109adda2e7438e", '[instance] open 跑团续团尚未进入 protocol-2 迁移路径')
   }
   const continuationParent = continuation
     ? await db.productRuntimeSessions.get(continuation.parentSessionId) ?? null
@@ -431,7 +432,7 @@ export async function createProductRuntimeInstance(
     || continuationParent.workId !== scope.workId
     || continuationParent.productReleaseId == null
   )) {
-    throw new Error('[instance] 跨发布续团父 Instance 不存在、已结束或不在同一 Work')
+    throw new SfProjectCopyError("/source_f9971392cb587e1bbc8c9bfd", '[instance] 跨发布续团父 Instance 不存在、已结束或不在同一 Work')
   }
   const continuationParentState = continuationParent
     ? await readProductRuntimeState(continuationParent.id!)
@@ -444,7 +445,7 @@ export async function createProductRuntimeInstance(
     || continuation.expectedParentStateHash !== continuationParentStateHash
     || !/^[0-9a-f]{64}$/.test(continuation.expectedPlanHash)
   )) {
-    throw new Error('[instance] 跨发布续团父状态已变化或计划哈希无效')
+    throw new SfProjectCopyError("/source_a36109a395d63af94160de01", '[instance] 跨发布续团父状态已变化或计划哈希无效')
   }
   const continuationParentPlayable = continuationParent
     ? await verifyProductRuntimeSource({
@@ -455,13 +456,13 @@ export async function createProductRuntimeInstance(
     : null
   if (continuationParentPlayable
     && continuationParentPlayable.runtimePackage.productType !== 'ttrpg') {
-    throw new Error('[instance] 跨发布续团父产品发布不是 TTRPG')
+    throw new SfProjectCopyError("/source_2e318062f587c531a0ba7c76", '[instance] 跨发布续团父产品发布不是 TTRPG')
   }
   if (
     !openContinuation && continuationParentPlayable?.runtimePackage.ttrpg
     && isTtrpgRuntimeContentV2(continuationParentPlayable.runtimePackage.ttrpg)
   ) {
-    throw new Error('[instance] open 跑团父 Instance 不能进入 scripted 续团路径')
+    throw new SfProjectCopyError("/source_dcfd76c6b39a6652b4c2bcb6", '[instance] open 跑团父 Instance 不能进入 scripted 续团路径')
   }
 
   let initialState = createProductInitialStateV1({
@@ -506,7 +507,7 @@ export async function createProductRuntimeInstance(
       approvedBy: continuation.approvedBy,
     })
     if (continued.plan.planHash !== continuation.expectedPlanHash) {
-      throw new Error('[instance] 跨发布续团计划已变化，请重新预览并确认')
+      throw new SfProjectCopyError("/source_90dc8c55ea8a493602525cb3", '[instance] 跨发布续团计划已变化，请重新预览并确认')
     }
     initialState = continued.state
   }
@@ -515,20 +516,20 @@ export async function createProductRuntimeInstance(
   }
 
   if (openContinuation) {
-    if (openContinuation.compatibility !== 'compatible') throw new Error('[instance] 开放续团必须使用明确兼容计划');
+    if (openContinuation.compatibility !== 'compatible') throw new SfProjectCopyError("/source_727541789309294eccf4c853", '[instance] 开放续团必须使用明确兼容计划');
     const parentContent = continuationParentPlayable?.runtimePackage.ttrpg, targetContent = runtimePackage.ttrpg;
     if (!continuationParent || !continuationParentState || !parentContent || !targetContent
-      || !isTtrpgRuntimeContentV2(parentContent) || !isTtrpgRuntimeContentV2(targetContent)) throw new Error('[instance] 开放续团必须同时绑定两个协议 2 发布');
+      || !isTtrpgRuntimeContentV2(parentContent) || !isTtrpgRuntimeContentV2(targetContent)) throw new SfProjectCopyError("/source_ac16ba19616ad2d92547d986", '[instance] 开放续团必须同时绑定两个协议 2 发布');
     const authorization = parseTtrpgRuntimeStateV2(continuationParentState.ttrpg)?.authorization;
-    if (!authorization) throw new Error('[instance] 原团局尚无当前真人授权');
+    if (!authorization) throw new SfProjectCopyError("/source_541939f9b9ca2be787fe8edb", '[instance] 原团局尚无当前真人授权');
     assertTtrpgOpenAuthorizationCurrentV1({ authorization, participants: await readTtrpgSessionParticipantsV2(continuationParent.id!), viewerKey: openContinuation.approvedBy });
-    if (input.seed !== undefined && input.seed !== continuationParent.seed) throw new Error('[instance] 续团必须保留原随机种子');
+    if (input.seed !== undefined && input.seed !== continuationParent.seed) throw new SfProjectCopyError("/source_5d60ef533c19d751cebabe5d", '[instance] 续团必须保留原随机种子');
     const continued = await buildTtrpgOpenReleaseContinuationV1({ parent: continuationParent, parentState: continuationParentState,
       parentStateHash: continuationParentStateHash!, events: await db.productRuntimeEvents.where('sessionId').equals(continuationParent.id!).sortBy('sequence'),
       parentContent, targetContent, targetRuntimeSourceHash: playable.runtimeSourceHash, targetInitialState: initialState,
       transitionKey: openContinuation.transitionKey, approvedBy: openContinuation.approvedBy,
       reason: openContinuation.reason, openingTemplateKeys: openContinuation.openingTemplateKeys });
-    if (continued.plan.planHash !== openContinuation.expectedPlanHash) throw new Error('[instance] 续团预览已变化，请重新核对并明确确认');
+    if (continued.plan.planHash !== openContinuation.expectedPlanHash) throw new SfProjectCopyError("/source_07c47b64f80f48655f3f6622", '[instance] 续团预览已变化，请重新核对并明确确认');
     initialState = continued.state;
   }
 
@@ -565,7 +566,7 @@ export async function createProductRuntimeInstance(
           runtimeSourceHash: playable.runtimeSourceHash,
           origin: 'preview',
         })
-      : (() => { throw new Error('[instance] 不支持的产品来源') })()
+      : (() => { throw new SfProjectCopyError("/source_0a59ef9e42b71f42b588f04b", '[instance] 不支持的产品来源') })()
 
   // Precompute the new session's first receipt and projection before opening
   // the transaction. This event does not replay opening effects or dialogue.
@@ -619,7 +620,7 @@ export async function createProductRuntimeInstance(
           || (currentParent.worldGroupId ?? null) !== (continuationParent.worldGroupId ?? null)))
         || currentSequence !== continuation.expectedParentSequence
       ) {
-        throw new Error('[instance] 父战役在续团创建期间发生变化')
+        throw new SfProjectCopyError("/source_ba8ffae3a95f62f1682784c6", '[instance] 父战役在续团创建期间发生变化')
       }
     }
     if (openContinuation && continuationParent && continuationParentState) {
@@ -628,15 +629,15 @@ export async function createProductRuntimeInstance(
       const existing = await db.productRuntimeSessions.where('parentSessionId').equals(continuationParent.id!).toArray();
       const duplicate = existing.find(row => JSON.parse(row.initialStateJson).ttrpg?.openRun?.releaseContinuation?.plan.planHash === openContinuation.expectedPlanHash);
       if (duplicate) {
-        if (duplicate.productReleaseId !== productRelease!.id) throw new Error('[instance] 此续团确认已绑定另一个发布，请重新预览');
+        if (duplicate.productReleaseId !== productRelease!.id) throw new SfProjectCopyError("/source_664c090c7553c5ef61cacd68", '[instance] 此续团确认已绑定另一个发布，请重新预览');
         if ((duplicate.worldGroupId ?? null) !== (preparedSession.worldGroupId ?? null)) {
-          throw new Error('[instance] 此续团确认已绑定另一个世界组，请重新预览');
+          throw new SfProjectCopyError("/source_cf9710eb2e97a63434de1920", '[instance] 此续团确认已绑定另一个世界组，请重新预览');
         }
       }
       // The reviewed plan inherits the parent owner; it does not authorize a
       // different live world group, even when that group belongs to this World.
       if ((preparedSession.worldGroupId ?? null) !== (continuationParent.worldGroupId ?? null)) {
-        throw new Error('[instance] 续团未授权改变父团局世界组');
+        throw new SfProjectCopyError("/source_8c5a43641c5e4863b900f8b3", '[instance] 续团未授权改变父团局世界组');
       }
       if (duplicate) return duplicate;
     }
@@ -645,7 +646,7 @@ export async function createProductRuntimeInstance(
       if (!current
         || current.manifestJson !== productRelease.manifestJson
         || current.contentHash !== productRelease.contentHash) {
-        throw new Error('[instance] 产品发布在实例创建过程中发生变化')
+        throw new SfProjectCopyError("/source_25f77522ba8320bc50b156a8", '[instance] 产品发布在实例创建过程中发生变化')
       }
     }
     if (productBuild && input.productSource.kind === 'build') {
@@ -654,7 +655,7 @@ export async function createProductRuntimeInstance(
         || current.previewManifestJson !== productBuild.previewManifestJson
         || current.previewHash !== productBuild.previewHash
         || current.packageHash !== productBuild.packageHash) {
-        throw new Error('[instance] 产品 Build 在实例创建过程中发生变化')
+        throw new SfProjectCopyError("/source_5cb58b50bc3104fbfe0a9dcc", '[instance] 产品 Build 在实例创建过程中发生变化')
       }
     }
     const session = await insertPreparedProductRuntimeSessionV1(preparedSession)
@@ -671,7 +672,7 @@ export async function createProductRuntimeInstance(
     if (upgradeEvent) await db.productRuntimeEvents.add({...upgradeEvent, sessionId: boundSession.id!})
     else await addInitialNarrativeEvents({ session: boundSession, state: initialState })
     if (runtimePackage.productType === 'ttrpg') {
-      if (!runtimePackage.ttrpg) throw new Error('[instance] TTRPG 发布缺少冻结运行内容')
+      if (!runtimePackage.ttrpg) throw new SfProjectCopyError("/source_9978a72c9967646043c4ffe9", '[instance] TTRPG 发布缺少冻结运行内容')
       await installInitialTtrpgParticipantsV2({
         session: boundSession,
         campaign: runtimePackage.ttrpg.campaign,
@@ -803,7 +804,7 @@ export async function assertInstanceBinding(
     || session.projectId !== resolved.projectId
     || session.worldId !== resolved.worldId
     || session.workId !== resolved.workId) {
-    throw new Error('[instance] 实例不属于当前 World/Work')
+    throw new SfProjectCopyError("/source_de268c3338654bfb34fe0c39", '[instance] 实例不属于当前 World/Work')
   }
   const initialState = JSON.parse(session.initialStateJson) as ProductRuntimeState
   const sources = [
@@ -811,7 +812,7 @@ export async function assertInstanceBinding(
     session.productBuildId != null,
   ].filter(Boolean).length
   if (sources !== 1) {
-    throw new Error('[instance] 正式产品实例必须且只能绑定一个 Product Release/Build')
+    throw new SfProjectCopyError("/source_7278256f0c38653f1f0e9d5d", '[instance] 正式产品实例必须且只能绑定一个 Product Release/Build')
   }
   if (session.productReleaseId != null) {
     const verified = await verifyProductRuntimeSource({
@@ -822,13 +823,13 @@ export async function assertInstanceBinding(
     if (verified.runtimeSourceHash !== session.runtimeSourceHash
       || initialState.narrative?.version !== 2
       || initialState.narrative.contentHash !== verified.runtimeSourceHash) {
-      throw new Error('[instance] 产品发布来源越界或 RuntimePackage 已变化')
+      throw new SfProjectCopyError("/source_1653175990c7c048ca5919ad", '[instance] 产品发布来源越界或 RuntimePackage 已变化')
     }
   }
   if (session.productBuildId != null) {
     const build = await db.productBuilds.get(session.productBuildId)
     if (!build?.previewHash || !session.runtimeSourceHash) {
-      throw new Error('[instance] 产品 Build 绑定缺失')
+      throw new SfProjectCopyError("/source_354723d089b3e14dd2afa283", '[instance] 产品 Build 绑定缺失')
     }
     const verified = await verifyProductRuntimeSource({
       scope: resolved,
@@ -842,7 +843,7 @@ export async function assertInstanceBinding(
     if (verified.runtimeSourceHash !== session.runtimeSourceHash
       || initialState.narrative?.version !== 2
       || initialState.narrative.contentHash !== verified.runtimeSourceHash) {
-      throw new Error('[instance] 产品 Build 来源越界或 RuntimePackage 已变化')
+      throw new SfProjectCopyError("/source_3094c1541136db8377007cd1", '[instance] 产品 Build 来源越界或 RuntimePackage 已变化')
     }
   }
   return session

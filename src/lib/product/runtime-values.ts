@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 export type ProductRuntimeJsonObjectV1 = Record<string, unknown>
 
 export function stableProductRuntimeJsonV1(value: unknown): string {
@@ -22,7 +23,7 @@ export function assertProductRuntimeIntegerV1(
   maximum: number,
 ): number {
   if (!Number.isInteger(value) || Number(value) < minimum || Number(value) > maximum) {
-    throw new Error(`${label} 必须是 ${minimum}..${maximum} 的整数。`)
+    throw ((sfErrorP0, sfErrorP1, sfErrorP2) => new SfProjectCopyError("/source_75e72c09018edbff1b34e351", `${sfErrorP0} 必须是 ${sfErrorP1}..${sfErrorP2} 的整数。`, {p0: sfErrorP0, p1: sfErrorP1, p2: sfErrorP2}))(`${(label)}`, `${(minimum)}`, `${(maximum)}`)
   }
   return Number(value)
 }

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Repair only the actual committed model memory's terminal receipt; never re-send or duplicate its row. */
 import { db } from '../db/schema'
 import { readProductRuntimeState, parseProductRuntimeState, replayProductRuntimeEvents, hashProductRuntimeStateV1 } from '../product/runtime-core'
@@ -24,10 +25,10 @@ export async function reconcileTtrpgOpenBriefMemoryRunV1(input: TtrpgOpenCandida
     && receipt.model.requestKey === input.requestKey && receipt.model.candidateHash === input.candidateHash)
   if (!row || row.sourceRef.sessionKey !== runtime!.sessionKey || row.viewerKey !== input.viewerKey
     || stable(row.model.brief) !== stable(candidate.brief) || stable(row.model.attributions) !== stable(candidate.attributions)
-    || row.model.rawResponseHash !== candidate.rawResponseHash || row.model.contextHash !== candidate.visibilityHash) throw new Error('[ttrpg-brief] 终验缺少同候选已提交的模型记忆')
+    || row.model.rawResponseHash !== candidate.rawResponseHash || row.model.contextHash !== candidate.visibilityHash) throw new SfProjectCopyError("/source_d026d9afcae21b8744a58870", '[ttrpg-brief] 终验缺少同候选已提交的模型记忆')
   const event = await db.productRuntimeEvents.where('[sessionId+sequence]').equals([input.sessionId, row.sourceRef.sequence]).first()
   if (!event || typeof event.commandId !== 'string' || typeof event.baseSequence !== 'number' || event.type !== 'ttrpg.memory.recorded'
-    || stable(parseTtrpgOpenModelMemoryReceiptV2(JSON.parse(event.payloadJson).memory)) !== stable(row)) throw new Error('[ttrpg-brief] 记忆回执没有实际原始事件')
+    || stable(parseTtrpgOpenModelMemoryReceiptV2(JSON.parse(event.payloadJson).memory)) !== stable(row)) throw new SfProjectCopyError("/source_8d7d54d4fdae730116302a5b", '[ttrpg-brief] 记忆回执没有实际原始事件')
   const events = await db.productRuntimeEvents.where('sessionId').equals(input.sessionId).sortBy('sequence')
   const state = replayProductRuntimeEvents(parseProductRuntimeState(session.initialStateJson), events.filter(e => e.sequence <= event.sequence))
   const postStateHash = await hashProductRuntimeStateV1(state), adoptionHash = await hashCanonicalValue({ receipt: row, commandId: event.commandId, postStateHash })

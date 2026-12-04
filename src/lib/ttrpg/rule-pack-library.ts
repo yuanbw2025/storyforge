@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import { db } from '../db/schema'
 import { hashProductProductionValueV2 } from '../product-production/hash'
@@ -22,27 +23,27 @@ type SaveRulePackInput = {
 
 function parseVersionedRulePack(value: unknown): RulePackV1 | RulePackV2 {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
-    throw new Error('[ttrpg-rule-pack] RulePack 必须是对象')
+    throw new SfProjectCopyError("/source_e5361a1f6050657e6c9d3339", '[ttrpg-rule-pack] RulePack 必须是对象')
   }
   const version = (value as Record<string, unknown>).version
   if (version === 1) return parseRulePackV1(value)
   if (version === 2) return parseRulePackV2(value)
-  throw new Error('[ttrpg-rule-pack] RulePack version 无效')
+  throw new SfProjectCopyError("/source_0d1c7f09e158ba4051176c32", '[ttrpg-rule-pack] RulePack version 无效')
 }
 
 async function verifyRulePackRow(scope: WorkspaceScope, row: TtrpgRulePackRecordV1): Promise<RulePackV1 | RulePackV2> {
   if (!await assertRecordInScope(scope, 'ttrpgRulePacks', row, { owner: 'work' })
-    || row.worldId !== scope.worldId) throw new Error('[ttrpg-rule-pack] 规则行作用域不匹配')
+    || row.worldId !== scope.worldId) throw new SfProjectCopyError("/source_d8166099d020590ac936fe7b", '[ttrpg-rule-pack] 规则行作用域不匹配')
   const rulePack = parseVersionedRulePack(JSON.parse(row.rulePackJson))
   if (row.ruleSystemId !== rulePack.ruleSystemId || row.ruleSystemVersion !== rulePack.ruleSystemVersion
-    || row.title !== rulePack.title) throw new Error('[ttrpg-rule-pack] 规则行身份不匹配')
+    || row.title !== rulePack.title) throw new SfProjectCopyError("/source_26162393d9f7e456c225a12e", '[ttrpg-rule-pack] 规则行身份不匹配')
   // Keep only WebCrypto alive across the transaction; database reads must not
   // themselves be inside waitFor (Dexie pauses those operations while waiting).
   if (await Dexie.waitFor(hashProductProductionValueV2(rulePack)) !== row.contentHash) {
-    throw new Error('[ttrpg-rule-pack] contentHash 校验失败')
+    throw new SfProjectCopyError("/source_46bc1f38b3980dc4e0aaae6c", '[ttrpg-rule-pack] contentHash 校验失败')
   }
   if (rulePack.version === 2 && (await db.works.get(scope.workId))?.kind !== 'ttrpg') {
-    throw new Error('[ttrpg-rule-pack] V2 规则只允许读取 ttrpg 作品')
+    throw new SfProjectCopyError("/source_387f2f743d820d64efc42200", '[ttrpg-rule-pack] V2 规则只允许读取 ttrpg 作品')
   }
   return rulePack
 }
@@ -60,10 +61,10 @@ async function saveRulePack(input: SaveRulePackInput, rulePack: RulePackV1 | Rul
   runRulePackFixturesV1(rulePack.version === 1 ? rulePack : projectTtrpgRulePackMechanicalCoreV1(rulePack))
   const status = input.status ?? 'validated'
   if (status !== 'draft' && status !== 'validated' && status !== 'archived') {
-    throw new Error('[ttrpg-rule-pack] status 无效')
+    throw new SfProjectCopyError("/source_3e536525bb09ee6501556ed0", '[ttrpg-rule-pack] status 无效')
   }
   if (status === 'validated' && (!rulePack.license.commercialUse || !rulePack.license.attribution.trim())) {
-    throw new Error('[ttrpg-rule-pack] validated RulePack 必须声明商业使用权和署名')
+    throw new SfProjectCopyError("/source_248c30087bff57622b6b54c4", '[ttrpg-rule-pack] validated RulePack 必须声明商业使用权和署名')
   }
   const contentHash = await hashProductProductionValueV2(rulePack)
   const rulePackJson = JSON.stringify(rulePack)
@@ -71,7 +72,7 @@ async function saveRulePack(input: SaveRulePackInput, rulePack: RulePackV1 | Rul
   return db.transaction('rw', scopeTransactionTables(db.ttrpgRulePacks), async () => {
     await resolveScope({ scope })
     if (rulePack.version === 2 && (await db.works.get(scope.workId))?.kind !== 'ttrpg') {
-      throw new Error('[ttrpg-rule-pack] V2 规则只允许保存到 ttrpg 作品')
+      throw new SfProjectCopyError("/source_b5ca843eeec0905e9a859191", '[ttrpg-rule-pack] V2 规则只允许保存到 ttrpg 作品')
     }
     const existing = await db.ttrpgRulePacks
       .where('[workId+ruleSystemId+ruleSystemVersion]')
@@ -79,15 +80,15 @@ async function saveRulePack(input: SaveRulePackInput, rulePack: RulePackV1 | Rul
       .first()
     if (existing) {
       const previous = await verifyRulePackRow(scope, existing)
-      if (previous.version !== rulePack.version) throw new Error('[ttrpg-rule-pack] 相同规则身份不允许跨版本替换')
+      if (previous.version !== rulePack.version) throw new SfProjectCopyError("/source_69a99cbee1fe155c7ad6aae1", '[ttrpg-rule-pack] 相同规则身份不允许跨版本替换')
       if (existing.status === 'validated') {
         if (existing.contentHash !== contentHash || existing.status !== status) {
-          throw new Error('[ttrpg-rule-pack] validated 规则不可修改，请创建新规则版本')
+          throw new SfProjectCopyError("/source_24ecfff1f5bddcd4f09dcb17", '[ttrpg-rule-pack] validated 规则不可修改，请创建新规则版本')
         }
         // Preserve original JSON, timestamps and identity even on explicit repeat saves.
         return existing
       }
-      if (input.immutable && existing.contentHash !== contentHash) throw new Error('[ttrpg-rule-pack] 相同规则版本已有不同内容，拒绝替换')
+      if (input.immutable && existing.contentHash !== contentHash) throw new SfProjectCopyError("/source_c7e63ab4aea81d9531e66b80", '[ttrpg-rule-pack] 相同规则版本已有不同内容，拒绝替换')
       const next = { ...existing, title: rulePack.title, status, rulePackJson, contentHash, updatedAt: now }
       await db.ttrpgRulePacks.put(next)
       return next
@@ -144,7 +145,7 @@ export async function readTtrpgRulePackVersionedV1(input: {
 }): Promise<{ record: TtrpgRulePackRecordV1; rulePack: RulePackV1 | RulePackV2 }> {
   const scope = await resolveScope({ scope: input.scope })
   const row = await db.ttrpgRulePacks.get(input.rulePackId)
-  if (!row || row.status !== 'validated') throw new Error('[ttrpg-rule-pack] 缺少 validated 规则')
+  if (!row || row.status !== 'validated') throw new SfProjectCopyError("/source_80b44d3c3ffc639dc0d505a4", '[ttrpg-rule-pack] 缺少 validated 规则')
   const rulePack = await verifyRulePackRow(scope, row)
   return { record: row, rulePack }
 }
@@ -157,14 +158,14 @@ export async function prepareTtrpgRulePackOverlayV2(input: {
   newRuleSystemVersion: string
 }) {
   const base = await readTtrpgRulePackVersionedV1(input)
-  if (base.rulePack.version !== 2) throw new Error('[ttrpg-rule-pack] V2 overlay 必须使用 validated V2 规则')
+  if (base.rulePack.version !== 2) throw new SfProjectCopyError("/source_d9d3d3a0b2325521617256f1", '[ttrpg-rule-pack] V2 overlay 必须使用 validated V2 规则')
   const applied = await applyTtrpgHouseRuleOverlayV3({
     baseRulePack: base.rulePack,
     overlay: parseTtrpgHouseRuleOverlayV3(input.overlay),
   })
   const rulePack = parseRulePackV2({ ...applied.rulePack, ruleSystemVersion: input.newRuleSystemVersion })
   if (rulePack.ruleSystemVersion === base.rulePack.ruleSystemVersion) {
-    throw new Error('[ttrpg-rule-pack] Overlay 候选必须使用新规则版本')
+    throw new SfProjectCopyError("/source_6aeeea4673113513f2e7f015", '[ttrpg-rule-pack] Overlay 候选必须使用新规则版本')
   }
   return {
     baseRecord: base.record,

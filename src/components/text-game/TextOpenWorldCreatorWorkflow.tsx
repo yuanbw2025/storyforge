@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
@@ -235,7 +236,7 @@ export function TextOpenWorldCreatorWorkflow(props: TextOpenWorldCreatorWorkflow
           sourceBinding: session.sourceBinding,
         })
         if (!recovered || recovered.production.id !== productionId || recovered.production.status !== 'stopped') {
-          throw new Error('当前制作状态已变化，请刷新后重试。')
+          throw new SfProjectCopyError("/source_3d990b1bb1ce88060fccf08b", '当前制作状态已变化，请刷新后重试。')
         }
         setSession(recovered)
         setReadinessResult(null)

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {supportsChatInquirySettlementV1, CHAT_INQUIRY_SETTLEMENT_ACTION_RULE_V1, CHAT_INQUIRY_SETTLEMENT_REVIEW_RULE_V1, chatInquirySettlementFollowupRulesV1} from './inquiry-settlement'
 import {supportsChatOrdinarySelfActionV1, CHAT_ORDINARY_SELF_ACTION_RULE_V1} from './ordinary-action-prompt'
 import {CHAT_BOUNDED_OBSERVATION_ACTION_RULE_V1, CHAT_BOUNDED_OBSERVATION_ACTION_REVIEW_RULE_V1} from './bounded-observation-prompt'
@@ -31,7 +32,7 @@ export const CHAT_ACTION_KIND_RULE_V1 = 'kind 按本次实际表达选择，不�
  * These flags select explanations; deterministic authority stays in the domain. */
 export function chatActionPromptFeaturesV1(view: InteractionVisibilityView) {
   const story = view.chatNarrative
-  if (!story) throw new Error('[chat-prompt] 缺少角色已授权的叙事视图')
+  if (!story) throw new SfProjectCopyError("/source_dbee59d73fd8a98e78659ecc", '[chat-prompt] 缺少角色已授权的叙事视图')
   const active = story.goals.filter(g => ['active', 'paused'].includes(g.status))
   const postClosure = story.trigger?.kind === 'player-response' && !story.trigger.actionSequences.length && !active.length
   const relationships = view.relationships.some(r => r.toParticipantKey === 'player')

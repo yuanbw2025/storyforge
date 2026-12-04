@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   OnlineRoomCommandKindV1,
   OnlineRoomCommandReceiptV1,
@@ -124,9 +125,7 @@ export class OnlineRoomClientV1 {
     return this.serial(async () => {
       const requestId = input.requestId ?? `request.${crypto.randomUUID()}`;
       if (this.pending.some((item) => item.command.requestId === requestId)) {
-        throw new Error(
-          `[online-client:request_conflict] requestId 已在本地 outbox 中`,
-        );
+        throw new SfProjectCopyError("/source_a6447148e4241ddf13d15a72", `[online-client:request_conflict] requestId 已在本地 outbox 中`);
       }
       this.pending.push({
         state: "queued",
@@ -184,9 +183,7 @@ export class OnlineRoomClientV1 {
       });
       this.consumeEvents(recovered.events);
       if (recovered.cursor !== this.cursor) {
-        throw new Error(
-          "[online-client:cursor_mismatch] 重连响应 cursor 与事件流不一致",
-        );
+        throw new SfProjectCopyError("/source_f0462c9c4ac904ca7666eacc", "[online-client:cursor_mismatch] 重连响应 cursor 与事件流不一致");
       }
       this.projection = structuredClone(recovered.projection);
       this.acceptRecoveredMember(recovered.member);
@@ -224,9 +221,7 @@ export class OnlineRoomClientV1 {
         });
         this.consumeEvents(refreshed.events);
         if (refreshed.cursor !== this.cursor) {
-          throw new Error(
-            "[online-client:cursor_mismatch] 命令后投影 cursor 与事件流不一致",
-          );
+          throw new SfProjectCopyError("/source_9b8d83db474e6db4ff7ebc31", "[online-client:cursor_mismatch] 命令后投影 cursor 与事件流不一致");
         }
         this.projection = structuredClone(refreshed.projection);
         this.acceptRecoveredMember(refreshed.member);
@@ -273,9 +268,7 @@ export class OnlineRoomClientV1 {
     )) {
       if (event.sequence <= this.cursor) continue;
       if (event.sequence !== this.cursor + 1) {
-        throw new Error(
-          `[online-client:event_gap] 事件从 #${this.cursor} 跳到 #${event.sequence}`,
-        );
+        throw ((sfErrorP0, sfErrorP1) => new SfProjectCopyError("/source_9d82d640f0de54dd4db91cee", `[online-client:event_gap] 事件从 #${sfErrorP0} 跳到 #${sfErrorP1}`, {p0: sfErrorP0, p1: sfErrorP1}))(`${(this.cursor)}`, `${(event.sequence)}`);
       }
       this.events.push(structuredClone(event));
       this.cursor = event.sequence;
@@ -284,9 +277,7 @@ export class OnlineRoomClientV1 {
 
   private acceptRecoveredMember(member: OnlineRoomMemberV1): void {
     if (member.memberId !== this.identity.memberId) {
-      throw new Error(
-        "[online-client:identity_mismatch] 重连返回了其他成员身份",
-      );
+      throw new SfProjectCopyError("/source_f6c11d2bbee1579cc53d8104", "[online-client:identity_mismatch] 重连返回了其他成员身份");
     }
     this.member = structuredClone(member);
     this.identity.actorKey = member.actorKey;

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
 import type { LangCode } from '../i18n/catalog'
 import { translateWorkInfo } from '../i18n/work-info'
 import Dexie from 'dexie'
@@ -14,12 +15,12 @@ export async function writeOriginalNovelChaptersV1(input: {
   parentId?: number; chapterOrder?: number; locale?: LangCode
 }) {
   input = { ...input, scope: { ...input.scope } }
-  if (!Dexie.currentTransaction || Dexie.currentTransaction.mode !== 'readwrite') throw new Error('原文落章需要原生事务。')
-  if (!input.text.trim()) throw new Error('导入原作需为非空长篇文本')
+  if (!Dexie.currentTransaction || Dexie.currentTransaction.mode !== 'readwrite') throw new SfProjectCopyError("/source_44e0ff65cf2efe5f04122e94", '原文落章需要原生事务。')
+  if (!input.text.trim()) throw new SfProjectCopyError("/source_c53538147c5f3e1f99856638", '导入原作需为非空长篇文本')
   const scope = await resolveScopeLike(input.scope), hash = input.filename ? quickHash(input.text) : undefined
   if (input.parentId != null) {
     const parent = await db.outlineNodes.get(input.parentId)
-    if (!parent || parent.type !== 'volume' || !await assertRecordInScope(scope, 'outlineNodes', parent, { owner: 'work' })) throw new Error('导入卷不属于目标作品。')
+    if (!parent || parent.type !== 'volume' || !await assertRecordInScope(scope, 'outlineNodes', parent, { owner: 'work' })) throw new SfProjectCopyError("/source_2109aebf474fe591e9e25a30", '导入卷不属于目标作品。')
   }
   const locale=input.locale??'zh-CN'
   const chunks = splitDocumentChapters(input.text, {fullTextLabel:translateWorkInfo(locale,'originalEntire'),prefaceLabel:translateWorkInfo(locale,'originalPreface'),recognizeLatinHeadings:input.locale!==undefined})
@@ -42,12 +43,12 @@ export async function writeOriginalNovelChaptersV1(input: {
 
 export async function appendOriginalNovelToWorkV1(input: { scope: WorkspaceScope; text: string; filename: string; locale?: LangCode }) {
   input = { ...input, scope: { ...input.scope } }
-  if (!input.filename.trim() || input.filename.length > 512) throw new Error('原作来源文件名无效')
+  if (!input.filename.trim() || input.filename.length > 512) throw new SfProjectCopyError("/source_f6a20998b7034c8b659486a6", '原作来源文件名无效')
   const scope = await resolveScopeLike(input.scope)
   return db.transaction('rw', scopeTransactionTables(db.outlineNodes, db.chapters), async () => {
     const project = await db.projects.get(scope.projectId), work = await db.works.get(scope.workId)
     if (project?.workspacePurpose !== 'independent-work' || project.activeWorldId !== scope.worldId || project.activeWorkId !== scope.workId
-      || work?.kind !== 'novel' || work.novelProfile !== 'long') throw new Error('目标不是当前独立长篇作品；未导入正文。')
+      || work?.kind !== 'novel' || work.novelProfile !== 'long') throw new SfProjectCopyError("/source_ae67fd95a346bf8b3107e710", '目标不是当前独立长篇作品；未导入正文。')
     const nodes = await readOwnedRows<OutlineNode>(scope, 'outlineNodes', { owner: 'work' })
     const chapters = await readOwnedRows<Chapter>(scope, 'chapters', { owner: 'work' })
     const now = Date.now()

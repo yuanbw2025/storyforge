@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { AgentRunWorkflowKind } from '../types/agent-run'
 import { affirmativeAuthorActionsV1 } from './author-intent'
 import {
@@ -86,9 +87,9 @@ export function validateMasterWorkflowDefinitionsV1(
   const ids = new Set<string>()
   for (const workflow of definitions) {
     if (workflow.version !== 1 || !/^[a-z][a-z0-9-]+$/.test(workflow.id)) {
-      throw new Error(`Master Workflow ${workflow.id} 版本或 ID 无效`)
+      throw ((sfErrorP03) => new SfProjectCopyError("/source_71f59ee8a495916555150582", `Master Workflow ${sfErrorP03} 版本或 ID 无效`, {p0: sfErrorP03}))(`${(workflow.id)}`)
     }
-    if (ids.has(workflow.id)) throw new Error(`Master Workflow ID 重复：${workflow.id}`)
+    if (ids.has(workflow.id)) throw ((sfErrorP02) => new SfProjectCopyError("/source_fa4f45833ec71216f3a1ef21", `Master Workflow ID 重复：${sfErrorP02}`, {p0: sfErrorP02}))(`${(workflow.id)}`)
     ids.add(workflow.id)
     if (
       (workflow.strategy === 'direct' && (
@@ -100,7 +101,7 @@ export function validateMasterWorkflowDefinitionsV1(
       || (workflow.strategy === 'fan-out' && (
         workflow.planner !== 'required' || workflow.runContractWorkflowKind !== 'fan-out-synthesize'
       ))
-    ) throw new Error(`Master Workflow ${workflow.id} 的执行策略契约无效`)
+    ) throw ((sfErrorP0) => new SfProjectCopyError("/source_cb4bde1f7f20172e9f07625e", `Master Workflow ${sfErrorP0} 的执行策略契约无效`, {p0: sfErrorP0}))(`${(workflow.id)}`)
   }
 }
 
@@ -299,15 +300,15 @@ export function selectMasterWorkflowV1(request: string): MasterWorkflowSelection
 
 export function parseMasterWorkflowSelectionV1(value: unknown): MasterWorkflowSelectionV1 {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
-    throw new Error('主 Agent workflow 必须是对象')
+    throw new SfProjectCopyError("/source_47fa86b8c3bf00af6dfe7095", '主 Agent workflow 必须是对象')
   }
   const record = value as Record<string, unknown>
   const keys = Object.keys(record).sort()
   if (keys.join(',') !== 'reasonCodes,version,workflowId') {
-    throw new Error('主 Agent workflow 字段不符合严格契约')
+    throw new SfProjectCopyError("/source_37bdebcfd3aa265626daa02b", '主 Agent workflow 字段不符合严格契约')
   }
   if (record.version !== 1 || !MASTER_WORKFLOW_BY_ID.has(String(record.workflowId))) {
-    throw new Error('主 Agent workflow 版本或 ID 无效')
+    throw new SfProjectCopyError("/source_e2eabf86b1d3fea4f432641d", '主 Agent workflow 版本或 ID 无效')
   }
   if (
     !Array.isArray(record.reasonCodes)
@@ -315,7 +316,7 @@ export function parseMasterWorkflowSelectionV1(value: unknown): MasterWorkflowSe
     || record.reasonCodes.some(code => !REASON_CODES.includes(code as MasterWorkflowReasonCodeV1))
     || new Set(record.reasonCodes).size !== record.reasonCodes.length
   ) {
-    throw new Error('主 Agent workflow reasonCodes 无效')
+    throw new SfProjectCopyError("/source_bc51a9c4f4db43fe0fd55a30", '主 Agent workflow reasonCodes 无效')
   }
   return {
     version: 1,
@@ -340,13 +341,13 @@ export function assertMasterWorkflowTaskCompatibilityV1(
 ): void {
   const workflow = getMasterWorkflowV1(selection)
   if (workflow.strategy === 'direct' && tasks.length !== 1) {
-    throw new Error('单领域直接工作流必须且只能包含一个任务')
+    throw new SfProjectCopyError("/source_29b9275392e42668f5d60537", '单领域直接工作流必须且只能包含一个任务')
   }
   for (const task of tasks) {
     if (task.skillId) getAgentSkillV1(task.skillId, task.agentId)
   }
   if (workflow.strategy === 'fan-out' && !hasMasterFanOutPairV1(tasks)) {
-    throw new Error('有限 fan-out 工作流至少需要一对无依赖且写目标不冲突的任务')
+    throw new SfProjectCopyError("/source_c01ecf64f042eef6f4880630", '有限 fan-out 工作流至少需要一对无依赖且写目标不冲突的任务')
   }
 }
 

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ttrpgOpenEntityIdentityCatalogV1, ttrpgOpenEntityReferenceVisibleV1 } from './open-entity-catalog'
 import { ttrpgOpenSituationCatalogV1 } from './open-session-situation-catalog'
 import { isTtrpgOpenPassiveEpochV1 } from './open-coordination'
@@ -45,7 +46,7 @@ export interface TtrpgOpenRulePlanV1 {
   interaction?: TtrpgOpenInteractionBindingV1
   stageTimeLimit?: { openedAtWorldTurn: number; maximumWorldTurns: number }
 }
-function fail(message: string): never { throw new Error(`[ttrpg-open-rule-plan] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_2d84faa85650ef680b21c05f", `[ttrpg-open-rule-plan] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 
 /** Admission owners contribute; confirmations and display events do not stale a plan. */
 export function projectTtrpgOpenMechanicalBasisV1(state: ProductRuntimeState) {

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { LangCode } from '../../i18n/catalog'
 import { productProductionText } from '../../i18n/product-production'
 import {CHAT_OPENING_AGENCY_GATE_V2, chatOpeningAgencyReviewRuleV2, parseChatOpeningAgencyV2, type ChatOpeningAgencyV2} from './opening-agency'
@@ -18,7 +19,7 @@ export interface ChatOpeningReviewDraftV1 {
 export interface ChatOpeningReviewV1 extends ChatOpeningReviewDraftV1 {
   schema: 'storyforge.chat-opening-review'; version: 1 | 2 | 3; sourceHash: string; candidatesHash: string
 }
-function fail(message: string): never {throw new Error(`[chat-opening-review] ${message}`)}
+function fail(message: string): never {throw ((sfErrorP0) => new SfProjectCopyError("/source_06dd3135f16b7ff006f40086", `[chat-opening-review] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)}
 function record(value: unknown, fields: string): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).sort().join(',') !== fields.split(',').sort().join(',')) fail('审查字段不完整或存在额外字段')
   return value as Record<string, unknown>

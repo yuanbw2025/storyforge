@@ -1,7 +1,8 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {CharacterInteractionRuntimeState, InteractionRuntimeRelationship} from '../types'
 import type {ChatNarrativeActionV1} from '../types/chat-narrative'
 
-function fail(message: string): never {throw new Error(`[chat-relationship] ${message}`)}
+function fail(message: string): never {throw ((sfErrorP0) => new SfProjectCopyError("/source_7b826b76857a7225c2231616", `[chat-relationship] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)}
 const normalizedMessage = (value: string) => value.normalize('NFKC').replace(/\s+/g, '')
 export const chatRelationshipDeltaLimitV1 = (relationship: InteractionRuntimeRelationship) =>
   Math.min(2, relationship.largeChangeThreshold, (relationship.maximum - relationship.minimum) / 50)

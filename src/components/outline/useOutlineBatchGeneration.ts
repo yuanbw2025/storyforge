@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   runBatchOutlineGeneration,
@@ -260,7 +261,7 @@ export function useOutlineBatchGeneration({
         const chapters = result.get(volumeId)
         const volume = nodes.find(node => node.id === volumeId && node.type === 'volume')
         if (!chapters?.length || !volume) {
-          throw new Error(`目标卷 ${volumeId} 或其候选内容已不存在`)
+          throw ((sfErrorP0) => new SfProjectCopyError("/source_79636d4070872e2ce58ee9de", `目标卷 ${sfErrorP0} 或其候选内容已不存在`, {p0: sfErrorP0}))(`${(volumeId)}`)
         }
         const existingChapters = nodes.filter(node => node.parentId === volumeId && node.type === 'chapter')
           .sort((left, right) => left.order - right.order)

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { FrozenRuntimeMediaAssetV2 } from '../types'
 import { avgHash, avgKey, avgList, avgNumber, avgProtocolBody, avgRecord, avgText, avgUnique } from './protocol-validation'
 import { parseAvgGeneratedSoundSourceV1, parseAvgInheritedStageSoundsV1,
@@ -24,7 +25,7 @@ export interface AvgInheritedStageSound extends Omit<AvgInheritedStageSoundV1, '
 export function parseAvgGeneratedSoundSourceV2(value: unknown): AvgGeneratedSoundSourceV2 {
   const r = avgRecord(avgProtocolBody(value), ['schema', 'version', 'productionKey', 'buildNumber', 'controlEpoch',
     'briefHash', 'planHash', 'requirementKey', 'requestIdentityHash', 'raw', 'compiled', 'review', 'choice', 'processing'], 'processed generated sound source')
-  if (r.version !== 2) throw new Error('[avg-sound-process] 加工声音沿用来源须为独立版本')
+  if (r.version !== 2) throw new SfProjectCopyError("/source_4fae23d968c2048ce9188d4d", '[avg-sound-process] 加工声音沿用来源须为独立版本')
   const base = parseAvgGeneratedSoundSourceV1({ schema: r.schema, version: 1, productionKey: r.productionKey,
     buildNumber: r.buildNumber, controlEpoch: r.controlEpoch, briefHash: r.briefHash, planHash: r.planHash,
     requirementKey: r.requirementKey, requestIdentityHash: r.requestIdentityHash,
@@ -33,7 +34,7 @@ export function parseAvgGeneratedSoundSourceV2(value: unknown): AvgGeneratedSoun
     'controlEpoch', 'taskKey', 'artifactKey', 'artifactVersion', 'contentHash', 'inputHash', 'producerReceiptHash',
     'candidateHash', 'proofHash', 'processingEvidenceHash'], 'retained sound processing proof')
   if (p.schema !== 'storyforge.avg.audio-processing-producer-proof' || p.version !== 1 || p.noProviderRequest !== true) {
-    throw new Error('[avg-sound-process] 加工声音须保留独立零请求producer证明')
+    throw new SfProjectCopyError("/source_de67abf1f3e998e13f01e8be", '[avg-sound-process] 加工声音须保留独立零请求producer证明')
   }
   const processing: AvgRetainedSoundProcessingProofV1 = { schema: p.schema, version: 1, noProviderRequest: true,
     buildNumber: avgNumber(p.buildNumber, 'sound processing build', 1, 1e9),
@@ -48,7 +49,7 @@ export function parseAvgGeneratedSoundSourceV2(value: unknown): AvgGeneratedSoun
   if (processing.taskKey !== `avg.sound.process.${base.requirementKey}` || processing.artifactKey !== `avg.sound.processed.${base.requirementKey}`
     || processing.buildNumber !== base.buildNumber || processing.briefHash !== base.briefHash
     || processing.planHash !== base.planHash || processing.controlEpoch !== base.controlEpoch) {
-    throw new Error('[avg-sound-process] 加工声音与原件的准确需求、版本或冻结生产图不一致')
+    throw new SfProjectCopyError("/source_584e954a1b7481ab98475db6", '[avg-sound-process] 加工声音与原件的准确需求、版本或冻结生产图不一致')
   }
   return { ...base, version: 2, processing }
 }
@@ -68,7 +69,7 @@ export function parseAvgInheritedStageSounds(value: unknown, assets: FrozenRunti
     const asset = assets.find(a => a.assetKey === assetKey)
     if (!asset || !['bgm', 'ambience', 'sfx'].includes(asset.kind) || asset.mimeType !== 'audio/wav'
       || asset.contentHash !== source.processing.contentHash || asset.blobContentHash !== source.processing.contentHash) {
-      throw new Error('[avg-sound-process] 沿用须绑定准确加工声音WAV字节')
+      throw new SfProjectCopyError("/source_340dccfe713294aad1376e7b", '[avg-sound-process] 沿用须绑定准确加工声音WAV字节')
     }
     return { assetKey, source, declaration: avgText(r.declaration, 'inherited processed sound declaration', 2000) }
   }, 128), e => e.assetKey, 'inherited stage sounds')

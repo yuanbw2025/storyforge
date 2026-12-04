@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { canonicalProductProductionJsonV2, hashProductProductionValueV2 } from '../product-production/hash'
 import { avgEnum, avgHash, avgNumber, avgProtocolBody, avgRecord, avgText } from './protocol-validation'
 import { AVG_AUDIO_GAIN_MIN_MILLI_DB_V1, AVG_AUDIO_GAIN_MAX_MILLI_DB_V1 } from './audio-gain-kernel'
@@ -51,7 +52,7 @@ export interface AvgAudioProcessingReceiptV1 {
 export function parseAvgAudioProcessingRecipeV1(value: unknown): AvgAudioProcessingRecipeV1 {
   const r = avgRecord(avgProtocolBody(value), ['schema', 'version', 'gainMilliDb', 'maximumDurationMs',
     'sampleRatePolicy', 'channelPolicy', 'timelinePolicy', 'overflowPolicy', 'declaration'], 'audio processing recipe')
-  if (r.schema !== 'storyforge.avg.audio-processing-recipe' || r.version !== 1) throw new Error('[avg-audio-process] 加工配方版本无效')
+  if (r.schema !== 'storyforge.avg.audio-processing-recipe' || r.version !== 1) throw new SfProjectCopyError("/source_f927469a77464f5615e1511a", '[avg-audio-process] 加工配方版本无效')
   return { schema: r.schema, version: 1,
     gainMilliDb: avgNumber(r.gainMilliDb, 'audio gain milli-dB', AVG_AUDIO_GAIN_MIN_MILLI_DB_V1, AVG_AUDIO_GAIN_MAX_MILLI_DB_V1),
     maximumDurationMs: avgNumber(r.maximumDurationMs, 'audio maximum duration', 1000, 120_000),
@@ -79,7 +80,7 @@ export function parseAvgAudioProcessingWaveObservationV1(value: unknown): AvgAud
     || sampleCount * 1000 > 120_000 * sampleRateHz
     || fullScaleSampleCount > 0 && samplePeakInteger < 32767
     || fullScaleSampleCount === 0 && samplePeakInteger >= 32767) {
-    throw new Error('[avg-audio-process] PCM 帧数、时长、边界或峰值统计不闭合')
+    throw new SfProjectCopyError("/source_534971be7701cf466daad6fe", '[avg-audio-process] PCM 帧数、时长、边界或峰值统计不闭合')
   }
   return { contentHash: avgHash(r.contentHash, 'audio content'), pcmHash: avgHash(r.pcmHash, 'audio PCM'),
     mimeType: avgEnum(r.mimeType, ['audio/wav'] as const, 'audio MIME'),
@@ -91,11 +92,11 @@ export function parseAvgAudioProcessingReceiptV1(value: unknown): AvgAudioProces
   const r = avgRecord(avgProtocolBody(value), ['schema', 'version', 'processor', 'recipeHash', 'source', 'output',
     'quantization', 'receiptHash'], 'audio processing receipt')
   if (r.schema !== 'storyforge.avg.audio-processing-receipt' || r.version !== 1 || r.processor !== AVG_AUDIO_PCM_GAIN_PROCESSOR_V1) {
-    throw new Error('[avg-audio-process] 加工回执版本或处理器无效')
+    throw new SfProjectCopyError("/source_7a55f868029a851b59938162", '[avg-audio-process] 加工回执版本或处理器无效')
   }
   const source = parseAvgAudioProcessingWaveObservationV1(r.source), output = parseAvgAudioProcessingWaveObservationV1(r.output)
   for (const key of ['kind', 'byteSize', 'channelCount', 'sampleRateHz', 'sampleCount', 'durationMs', 'dataOffset', 'dataByteSize'] as const) {
-    if (source[key] !== output[key]) throw new Error('[avg-audio-process] 增益配方不得改变格式、声道或台词时间轴')
+    if (source[key] !== output[key]) throw new SfProjectCopyError("/source_80b96a16193e5a34a1522d52", '[avg-audio-process] 增益配方不得改变格式、声道或台词时间轴')
   }
   return { schema: r.schema, version: 1, processor: AVG_AUDIO_PCM_GAIN_PROCESSOR_V1,
     recipeHash: avgHash(r.recipeHash, 'audio recipe'), source, output,
@@ -113,7 +114,7 @@ export async function assertAvgAudioProcessingReceiptV1(recipeInput: AvgAudioPro
     || receipt.source.sampleCount * 1000 > recipe.maximumDurationMs * receipt.source.sampleRateHz
     || receipt.output.samplePeakInteger !== expectedPeak
     || recipe.gainMilliDb === 0 && canonicalProductProductionJsonV2(receipt.source) !== canonicalProductProductionJsonV2(receipt.output)) {
-    throw new Error('[avg-audio-process] 回执、准确配方、时长、峰值或零增益原件不一致')
+    throw new SfProjectCopyError("/source_5e009b29c764157402712018", '[avg-audio-process] 回执、准确配方、时长、峰值或零增益原件不一致')
   }
   return receipt
 }

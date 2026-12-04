@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {CharacterInteractionRuntimeState} from '../types'
 import type {ChatActorSituationRequestV1, ChatNarrativeActionV1} from '../types/chat-narrative'
 import {isChatMessageRetrievableV1} from './narrative-retrieval'
@@ -12,7 +13,7 @@ export function assertChatInquirySettlementOutputV1(value: unknown, version: str
   if (request && typeof request === 'object' && (request as Record<string, unknown>).purpose === 'inquiry-result'
     && !supportsChatInquirySettlementV1(version)) fail('旧输出合同不能添加已完成询问结算标记')
 }
-function fail(message: string): never {throw new Error(`[chat-inquiry-settlement] ${message}`)}
+function fail(message: string): never {throw ((sfErrorP0) => new SfProjectCopyError("/source_1e6e43fa47264334c9d3f8f7", `[chat-inquiry-settlement] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)}
 
 export function assertChatInquiryRespondentReferenceV1(value: Record<string, unknown>): void {
   if (typeof value.respondentFactKey !== 'string' || !/^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,159}$/.test(value.respondentFactKey)

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -112,7 +113,7 @@ function ScopedGeographyPanel({ project, activeGroupId }: Props & { activeGroupI
       const nextLocations: unknown = geography ? JSON.parse(geography.locations) : []
       if (typeof nextOverview !== 'string' || !Array.isArray(nextLocations)
         || nextLocations.some(value => !value || typeof value !== 'object' || typeof value.id !== 'string' || typeof value.name !== 'string')) {
-        throw new Error('地理字段格式异常')
+        throw new SfProjectCopyError("/source_d497d3bff195193095055c8a", '地理字段格式异常')
       }
       if (!dirtyFields.current.has('overview')) { draft.current.overview = nextOverview; setOverview(nextOverview) }
       if (!dirtyFields.current.has('locations')) { draft.current.locations = nextLocations; setLocations(nextLocations) }
@@ -133,7 +134,7 @@ function ScopedGeographyPanel({ project, activeGroupId }: Props & { activeGroupI
     void readGeographyFormV1(scope, geography?.worldGroupId ?? groupId).then(row => {
       if (!active || revision !== proofRevision.current || dirtyFields.current.size) return
       if (row && (row.overview !== draft.current.overview || JSON.stringify(JSON.parse(row.locations)) !== JSON.stringify(draft.current.locations)))
-        throw new Error('地理原文已变化，请重新读取后编辑；当前显示已保留。')
+        throw new SfProjectCopyError("/source_ae48c065680bffeb6a89f286", '地理原文已变化，请重新读取后编辑；当前显示已保留。')
       editBase.current = row
       setConfirmedForm(row ? { overview: row.overview, locations: row.locations } : null)
       setProofReady(true)
@@ -146,10 +147,10 @@ function ScopedGeographyPanel({ project, activeGroupId }: Props & { activeGroupI
 
   const persistDraft = useCallback(async function persist(retry = false): Promise<void> {
     if (saveErrorRef.current && !retry) throw new Error(saveErrorRef.current)
-    if (composingRef.current) throw new Error('输入法仍在组合文字，请完成输入后再保存地理内容。')
+    if (composingRef.current) throw new SfProjectCopyError("/source_a0368be0d0a2a39e761e8913", '输入法仍在组合文字，请完成输入后再保存地理内容。')
     if (pendingSave.current) { await pendingSave.current; return persist(retry) }
     if (!dirtyFields.current.size) return
-    if (!draftReady.current || (confirmedMode && !proofReady)) throw new Error('地理读取未完成，输入已保留')
+    if (!draftReady.current || (confirmedMode && !proofReady)) throw new SfProjectCopyError("/source_ebee645e701e4320d59b84ef", '地理读取未完成，输入已保留')
     const before = { ...draft.current }
     const fields = [...dirtyFields.current]
     setSaving(true)

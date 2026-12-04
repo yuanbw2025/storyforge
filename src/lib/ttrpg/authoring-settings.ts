@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { ProductProductionSourceOptionsV1, ProductProductionSourceSelectionV1, TtrpgProductionSeatV2 } from "../types";
 import type { TtrpgProductionBriefDraftInputV2 } from "./production-brief";
 import type { TtrpgAuthoringSettings, TtrpgAuthoringSettingsV1 } from "./authoring-contract";
@@ -8,7 +9,7 @@ export function assertTtrpgScriptedAuthoringSettings(
   settings: TtrpgAuthoringSettings,
 ): asserts settings is TtrpgAuthoringSettingsV1 | Extract<TtrpgAuthoringSettingsV2, { runFormat: "scripted" }> {
   if (settings.runFormat === "open")
-    throw new Error("P2a 尚未开放 open 生产，不能编译为 scripted Brief V2");
+    throw new SfProjectCopyError("/source_01f648a9b16b6aee79257e24", "P2a 尚未开放 open 生产，不能编译为 scripted Brief V2");
 }
 export type SeatDraft = Omit<TtrpgProductionSeatV2, "sourceCharacterResourceKey"> & {
   sourceCharacterResourceKey: string | null;

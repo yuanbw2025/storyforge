@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
 /**
  * 状态表 Store — 管理角色/地点/物品/势力的状态卡 CRUD
  */
@@ -61,7 +62,7 @@ export const useStateCardStore = create<StateCardStore>((set, get) => ({
         if (request !== loadRequest) return
         if (observed === writeRevision) break
       }
-      if (observed !== writeRevision) throw new Error('读取期间状态持续变化，请重新读取。')
+      if (observed !== writeRevision) throw new SfProjectCopyError("/source_0bbd5c0b67ae7a70b653b654", '读取期间状态持续变化，请重新读取。')
       if (request === loadRequest) set({ cards, loadedScope: scope })
     } catch (err) {
       console.error('[StateCard] loadAll 失败:', err)
@@ -76,7 +77,7 @@ export const useStateCardStore = create<StateCardStore>((set, get) => ({
       const target = typeof options?.scope === 'object' ? { ...options.scope } : options?.scope ?? card.projectId
       readStateCardFields(card)
       const scope = await resolveScopeLike(target)
-      if (scope.projectId !== card.projectId) throw new Error('状态卡与指定作品不属于同一工作区，未保存。')
+      if (scope.projectId !== card.projectId) throw new SfProjectCopyError("/source_7f586af697222d038236c469", '状态卡与指定作品不属于同一工作区，未保存。')
       const newCard = stampNewRecord(
         scope,
         'stateCards',
@@ -87,12 +88,12 @@ export const useStateCardStore = create<StateCardStore>((set, get) => ({
         const created = await db.stateCards.add(newCard) as number
         const actual = await db.stateCards.get(created)
         if (!actual || !await assertRecordInScope(scope, 'stateCards', actual, { owner: 'work' })
-          || Object.entries(newCard).some(([field, value]) => JSON.stringify(Reflect.get(actual, field)) !== JSON.stringify(value))) throw new Error('状态卡创建后未读到相同原文，输入已保留。')
+          || Object.entries(newCard).some(([field, value]) => JSON.stringify(Reflect.get(actual, field)) !== JSON.stringify(value))) throw new SfProjectCopyError("/source_98d856f576b409db4cc43315", '状态卡创建后未读到相同原文，输入已保留。')
         return created
       })
       const saved = await db.stateCards.get(id)
       if (!saved || !await assertRecordInScope(scope, 'stateCards', saved, { owner: 'work' })
-        || Object.entries(newCard).some(([field, value]) => JSON.stringify(Reflect.get(saved, field)) !== JSON.stringify(value))) throw new Error('状态卡提交后未读到相同原文，输入已保留。')
+        || Object.entries(newCard).some(([field, value]) => JSON.stringify(Reflect.get(saved, field)) !== JSON.stringify(value))) throw new SfProjectCopyError("/source_024d011bc640119986eb1a5d", '状态卡提交后未读到相同原文，输入已保留。')
       writeRevision++
       set(state => {
         const view = state.loadedScope
@@ -116,11 +117,11 @@ export const useStateCardStore = create<StateCardStore>((set, get) => ({
     const hasExpected = options != null && 'expectedFields' in options
     const target = typeof options?.scope === 'object' ? { ...options.scope } : options?.scope
     const initial = await db.stateCards.get(id)
-    if (!initial) throw new Error('状态卡已不存在，未保存。')
+    if (!initial) throw new SfProjectCopyError("/source_26e73d2b9dbe6391c3545477", '状态卡已不存在，未保存。')
     const scope = await resolveScopeLike(target ?? initial.projectId)
     const current = await db.stateCards.get(id)
     if (!current || Reflect.get(current, 'ragDocumentId') !== Reflect.get(initial, 'ragDocumentId')
-      || !await assertRecordInScope(scope, 'stateCards', current, { owner: 'work' })) throw new Error('状态卡不属于当前作品或身份已变化，未保存。')
+      || !await assertRecordInScope(scope, 'stateCards', current, { owner: 'work' })) throw new SfProjectCopyError("/source_604ad717e315d94868e6469c", '状态卡不属于当前作品或身份已变化，未保存。')
     const result = await adopt({
       projectId: current.projectId, scope, target: 'stateCards', recordId: id,
       mode: 'replace', data,
@@ -137,7 +138,7 @@ export const useStateCardStore = create<StateCardStore>((set, get) => ({
     if (!saved || Reflect.get(saved, 'ragDocumentId') !== Reflect.get(current, 'ragDocumentId')
       || !await assertRecordInScope(scope, 'stateCards', saved, { owner: 'work' })
       || Object.entries(data).some(([field, value]) => JSON.stringify(Reflect.get(saved, field)) !== JSON.stringify(field === 'lastChapterId' && value == null ? null : value)))
-      throw new Error('状态卡精确保存校验失败，输入已保留。')
+      throw new SfProjectCopyError("/source_a59ea02842d6de08af92c43b", '状态卡精确保存校验失败，输入已保留。')
     if (revision === writeRevision && (sameScope(get().loadedScope, scope)
       || (get().loadedScope == null && !get().loading && get().cards.some(card => card.id === id && Reflect.get(card, 'ragDocumentId') === Reflect.get(saved, 'ragDocumentId'))))) set({ cards: get().cards.map(card => card.id === id ? saved : card) })
   },
@@ -163,7 +164,7 @@ export const useStateCardStore = create<StateCardStore>((set, get) => ({
     const refreshed = await db.transaction('rw', scopeTransactionTables(db.stateCards, db.characters, db.chapters), async () => {
       await resolveScopeLike(scope)
       if (chapterId != null && !await assertRecordInScope(scope, 'chapters', await db.chapters.get(chapterId), { owner: 'work' })) {
-        throw new Error('状态候选的来源章节不属于指定作品，未采纳。')
+        throw new SfProjectCopyError("/source_6748d35204c2d52f6786e749", '状态候选的来源章节不属于指定作品，未采纳。')
       }
       const knownCharacters = new Set(
         (await readOwnedRows<Character>(scope, 'characters', { owner: 'world' })).map(character => character.name),
@@ -172,7 +173,7 @@ export const useStateCardStore = create<StateCardStore>((set, get) => ({
       const byEntity = new Map<string, { entityName: string; fields: StateField[] }>()
       for (const diff of frozenDiffs) {
         if (diff.category !== 'character' || !knownCharacters.has(diff.entityName)) {
-          throw new Error('状态候选只能修改指定世界内已登记的角色，未采纳。')
+          throw new SfProjectCopyError("/source_02fc21e869eb90b405d293ce", '状态候选只能修改指定世界内已登记的角色，未采纳。')
         }
         let acc = byEntity.get(diff.entityName)
         if (!acc) {
@@ -182,7 +183,7 @@ export const useStateCardStore = create<StateCardStore>((set, get) => ({
         }
         const index = acc.fields.findIndex(field => field.key === diff.field)
         if ((index >= 0 ? acc.fields[index].value : null) !== diff.oldValue) {
-          throw new Error(`角色“${diff.entityName}”的“${diff.field}”已变化，状态候选已过期；请重新核对。`)
+          throw ((sfErrorP0, sfErrorP1) => new SfProjectCopyError("/source_44ef7d5a12181add7a30d10f", `角色“${sfErrorP0}”的“${sfErrorP1}”已变化，状态候选已过期；请重新核对。`, {p0: sfErrorP0, p1: sfErrorP1}))(`${(diff.entityName)}`, `${(diff.field)}`)
         }
         if (index >= 0) acc.fields[index] = { key: diff.field, value: diff.newValue }
         else acc.fields.push({ key: diff.field, value: diff.newValue })
@@ -195,7 +196,7 @@ export const useStateCardStore = create<StateCardStore>((set, get) => ({
         })),
       })
       if (result.written.length !== byEntity.size || result.skipped.length || result.typeErrors.length || result.fkErrors.length || result.unknown.length) {
-        throw new Error('状态候选未完整写入，整批已回滚；请核对后重试。')
+        throw new SfProjectCopyError("/source_05c5a86f67c0adad030e8aec", '状态候选未完整写入，整批已回滚；请核对后重试。')
       }
       return readOwnedRows<StateCard>(scope, 'stateCards', { owner: 'work' })
     })

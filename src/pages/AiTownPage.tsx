@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3, useProjectCopy as useSfProjectCopy2 } from "../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../i18n/project-copy-react"
@@ -102,7 +103,7 @@ async function readEditingFrame(input: WorkspaceScope): Promise<LoadedEditingFra
     const [project, work] = await Promise.all([
       db.projects.get(scope.projectId), db.works.get(scope.workId),
     ]);
-    if (!project || !work || draft.id == null) throw new Error("小镇方案已不存在，请重新选择作品");
+    if (!project || !work || draft.id == null) throw new SfProjectCopyError("/source_369722b90a6a3e706a80dc9d", "小镇方案已不存在，请重新选择作品");
     return {
       key: editingKey(scope, draft.id),
       basis: { scope, draftId: draft.id, revision: draft.revision, workTitle: work.title },
@@ -380,9 +381,9 @@ export default function AiTownPage() {
   const captureEditingFrame = (targetScope?: WorkspaceScope) => {
     const frame = frameRef.current;
     if (frame.key !== viewKeyRef.current || (!frame.basis && frame.key !== "new"))
-      throw new Error("作品编辑基准尚未载入，请等待当前作品读取完成");
+      throw new SfProjectCopyError("/source_adfcafc2c1ac104c9971ba33", "作品编辑基准尚未载入，请等待当前作品读取完成");
     if (targetScope && (!frame.basis || scopeKey(frame.basis.scope) !== scopeKey(targetScope)))
-      throw new Error("编辑基准不属于当前作品；本地输入仍保留，请重新核对作品");
+      throw new SfProjectCopyError("/source_7ca17fc2c6c80cc2b6901e1f", "编辑基准不属于当前作品；本地输入仍保留，请重新核对作品");
     return structuredClone(frame);
   };
   const currentAction = () => {
@@ -397,10 +398,10 @@ export default function AiTownPage() {
   };
   const acknowledgeRevision = (next: AiTownAuthoringDraftV1, captured: EditingFrame,
     isCurrent: () => boolean, savedEdits?: number, savedSource?: number, workTitle = captured.basis?.workTitle) => {
-    if (!isCurrent()) throw new Error("操作已在原作品完成；当前页面已切换，请在原作品核对结果");
+    if (!isCurrent()) throw new SfProjectCopyError("/source_b3d3b936d5a69404decbef49", "操作已在原作品完成；当前页面已切换，请在原作品核对结果");
     const current = frameRef.current;
     if (!captured.basis || current.key !== captured.key || next.id !== captured.basis.draftId)
-      throw new Error("保存结果与本次编辑基准不一致，本地输入仍保留");
+      throw new SfProjectCopyError("/source_8e208bd34e908d3058a317bf", "保存结果与本次编辑基准不一致，本地输入仍保留");
     const nextTitle = workTitle ?? captured.basis.workTitle;
     const updated = { ...current,
       basis: { ...captured.basis, revision: next.revision, workTitle: nextTitle },
@@ -425,7 +426,7 @@ export default function AiTownPage() {
   const save = async () => {
     assertCurrentProductEntryV1('upper.ai-town')
 
-    if (loading || (projectId && !row)) throw new Error("作品正在加载或已不存在，请从作品库重新选择");
+    if (loading || (projectId && !row)) throw new SfProjectCopyError("/source_f158dee0b2906558cb396dd7", "作品正在加载或已不存在，请从作品库重新选择");
     const captured = captureEditingFrame(), isCurrent = currentAction();
     const savedEdits = editVersion.current;
     if (captured.basis && captured.target) {
@@ -441,12 +442,10 @@ export default function AiTownPage() {
       }
     }
     if (row)
-      throw new Error(
-        "此作品已有旧制作记录，请在制作流程中继续；新配置请从作品库新建",
-      );
+      throw new SfProjectCopyError("/source_6a8644e0b8fe3ed62f7decba", "此作品已有旧制作记录，请在制作流程中继续；新配置请从作品库新建");
     const made = await createAiTownDraft(captured.title || "未命名小镇", captured.settings);
     const fresh = await readEditingFrame(made.scope);
-    if (!isCurrent()) throw new Error("新作品已保存；当前页面已切换，请从作品库打开原作品");
+    if (!isCurrent()) throw new SfProjectCopyError("/source_87eab9e5ef7f7d3f79834cf4", "新作品已保存；当前页面已切换，请从作品库打开原作品");
     const target = { project: made.project, work: made.work, draft: fresh.target.draft };
     const initialBasis = { scope: { ...made.scope }, draftId: fresh.basis.draftId,
       revision: 0, workTitle: made.work.title };
@@ -454,14 +453,14 @@ export default function AiTownPage() {
     applyFrame({ ...frameRef.current, basis: initialBasis, target,
       dirty: changed || editVersion.current !== savedEdits });
     setCommitted({ ...fresh, key: captured.key });
-    if (changed) throw new Error("新作品已在其他页面修改；本地输入仍保留，请先下载比较再决定");
+    if (changed) throw new SfProjectCopyError("/source_bc8b100affd82196acfb8704", "新作品已在其他页面修改；本地输入仍保留，请先下载比较再决定");
     return target;
   };
   const saveSource = async () => {
     if (!frameRef.current.sourceDirty) return;
     assertCurrentProductEntryV1('upper.ai-town')
     const captured = captureEditingFrame(scope ?? undefined), isCurrent = currentAction();
-    if (!captured.basis || !captured.selection) throw new Error("请先选择世界版本");
+    if (!captured.basis || !captured.selection) throw new SfProjectCopyError("/source_f92278563d301f577d8c0663", "请先选择世界版本");
     const savedSource = sourceVersion.current;
     const next = await saveAiTownSourceSelection(captured.basis.scope, captured.basis.revision,
       captured.suggestionKey, captured.selection);
@@ -481,7 +480,7 @@ export default function AiTownPage() {
   });
   const loadCommitted = () => void run(async () => {
     const local = captureEditingFrame(), isCurrent = currentAction();
-    if (!local.basis) throw new Error("此方案尚无已提交版本，本地输入仍保留");
+    if (!local.basis) throw new SfProjectCopyError("/source_eb4cc980e342021b2832b5cc", "此方案尚无已提交版本，本地输入仍保留");
     const latest = await readEditingFrame(local.basis.scope);
     if (!isCurrent()) return;
     retained.current.delete(local.key);
@@ -500,7 +499,7 @@ export default function AiTownPage() {
     if (frameRef.current.dirty) await save();
     if (!isCurrent()) return;
     if ([...retained.current.values()].some(frame => frame.dirty || frame.sourceDirty))
-      throw new Error("仍有保留的未保存输入。请先下载比较并明确移除内存副本，或返回原作品处理，再离开 AI 小镇。");
+      throw new SfProjectCopyError("/source_9479c5654789a454143b5b53", "仍有保留的未保存输入。请先下载比较并明确移除内存副本，或返回原作品处理，再离开 AI 小镇。");
     navigate(url);
   });
   const go = (id: string, selectedTarget?: Row) =>
@@ -553,10 +552,10 @@ export default function AiTownPage() {
       if (!isCurrent()) return;
       if (!captured.basis || latest.basis.revision !== captured.basis.revision
         || latest.basis.workTitle !== captured.basis.workTitle)
-        throw new Error("方案已在其他页面修改，本地输入仍保留，请先比较再生成审查方案");
+        throw new SfProjectCopyError("/source_c6cc9393526966a4fae7ff8c", "方案已在其他页面修改，本地输入仍保留，请先比较再生成审查方案");
       if (!latest.target.draft.worldReleaseId) {
         navigate(path("confirm", target));
-        throw new Error("需要一个世界引擎；配置已保存，请到世界引擎页选择版本");
+        throw new SfProjectCopyError("/source_1e118ab4bbcd8c9b30c316fd", "需要一个世界引擎；配置已保存，请到世界引擎页选择版本");
       }
       const prepared = await prepareAiTownBrief(targetScope, captured.basis.revision, { includeSavedDraft: true });
       if (!isCurrent()) return;
@@ -570,14 +569,14 @@ export default function AiTownPage() {
     const raw = params.get("worldHandoff");
     if (raw) {
       const handoff = parseProductProductionHandoffV1(JSON.parse(raw));
-      if (handoff.productType !== "ai-town") throw new Error("交接产品不匹配");
+      if (handoff.productType !== "ai-town") throw new SfProjectCopyError("/source_270cde992677f32d24e337b8", "交接产品不匹配");
       handoffId = handoff.worldReleaseId;
       if (
         worlds.some(
           (w) => w.id === handoffId && w.hash !== handoff.worldContentHash,
         )
       )
-        throw new Error("交接版本不一致");
+        throw new SfProjectCopyError("/source_58a20946a7c9e65480d8cde9", "交接版本不一致");
     }
   } catch (e) {
     handoffError = String(e);
@@ -912,7 +911,7 @@ export default function AiTownPage() {
                                   worldId: target.work.worldId,
                                 };
                                 const captured = captureEditingFrame(sc);
-                                if (!captured.basis) throw new Error("请先保存当前方案");
+                                if (!captured.basis) throw new SfProjectCopyError("/source_05e7e19f223b8804efc1f520", "请先保存当前方案");
                                 const savedSource = sourceVersion.current;
                                 const next = await selectAiTownWorld(sc, captured.basis.revision, w.id, w.sourceDeclarationHash);
                                 acknowledgeRevision(next, captured, isCurrent, undefined, savedSource);
@@ -1027,7 +1026,7 @@ export default function AiTownPage() {
                   })}><SfProjectMessage id="/source_2ec78312a8a20e894691a75e" /></button>
                   <Proposal key={row?.work.id ?? 'new'} scope={scope} draft={row?.draft} settings={settings} onSource={()=>go('source')} onConfirm={value=>void run(async()=>{
                     const captured = captureEditingFrame(scope ?? undefined), isCurrent = currentAction();
-                    if (!captured.basis) throw new Error('请先保存方案');
+                    if (!captured.basis) throw new SfProjectCopyError("/source_62beb878d4f0239b70b5b399", '请先保存方案');
                     const savedEdits = editVersion.current, writtenTitle = captured.title || captured.basis.workTitle;
                     try {
                       const next = await saveAiTownDraft(captured.basis.scope, captured.basis.revision,

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { isCurrentWorldCode } from '../../workspace/identity'
 import { isWorkAgentRunScopeV1, type AgentRunOwnerScopeV1 } from './owner-scope'
 import { resolveWorldAuthoringOwnershipV1 } from '../../workspace/ownership'
@@ -377,10 +378,10 @@ export async function createContextManifestV2FromV1(input: {
   scope: AgentRunOwnerScopeV1
 }): Promise<ContextManifestV2> {
   if (!await verifyContextManifestIntegrityV1(input.manifest)) {
-    throw new Error('ContextManifestV1 完整性校验失败，不能升级 V2。')
+    throw new SfProjectCopyError("/source_b7a5aa40ee3b2ab9490ee021", 'ContextManifestV1 完整性校验失败，不能升级 V2。')
   }
   if (input.manifest.scope.projectId !== input.scope.projectId) {
-    throw new Error('ContextManifestV1 与 WorkspaceScope 项目不一致。')
+    throw new SfProjectCopyError("/source_20284eb6f349dd65bfa4e888", 'ContextManifestV1 与 WorkspaceScope 项目不一致。')
   }
   if (!isWorkAgentRunScopeV1(input.scope)) await resolveWorldAuthoringOwnershipV1(input.scope)
   const [project, world, work, bindings] = await Promise.all([
@@ -392,7 +393,7 @@ export async function createContextManifestV2FromV1(input: {
   if (!project || !isWorkspaceUid(project.workspaceUid)
     || !world || world.projectId !== input.scope.projectId
     || (isWorkAgentRunScopeV1(input.scope) && (!work || work.worldId !== world.id || !isWorkCode(work.code)))) {
-    throw new Error('ContextManifestV2 缺少稳定 Workspace/World/Work 身份。')
+    throw new SfProjectCopyError("/source_438ed864660b16919fd9eaba", 'ContextManifestV2 缺少稳定 Workspace/World/Work 身份。')
   }
   const recovery = bindings.find(binding => binding.documentKind === 'recovery-capsule')
   const sources: ContextManifestSourceV2[] = input.manifest.sources.map(source => {

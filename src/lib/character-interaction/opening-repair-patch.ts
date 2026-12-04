@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { LangCode } from '../../i18n/catalog'
 import { productProductionText } from '../../i18n/product-production'
 import {canonicalStringify, hashCanonicalValue} from '../agent/run/hash'
@@ -78,7 +79,7 @@ export async function applyChatOpeningRepairPatchV1(input: {
 }): Promise<ChatSituationCandidatesV1> {
   const expected = await planChatOpeningRepairV2(input.raw, input.source, input.repair.error)
   if (!expected || canonicalStringify(expected) !== canonicalStringify(input.repair)) {
-    throw new Error('[chat-opening-repair] 原候选、冻结来源或修复范围不一致')
+    throw new SfProjectCopyError("/source_7ada15ccf83c1af585a597e4", '[chat-opening-repair] 原候选、冻结来源或修复范围不一致')
   }
   const appended = readChatOpeningRepairPatchOptionsV1(input.candidate, expected)
   const {draft} = readDraft(input.raw)!
@@ -95,7 +96,7 @@ export function readChatOpeningRepairPatchOptionsV1(patch: unknown, expected: Pi
     || !Array.isArray(patch.applyRepairs) || patch.applyRepairs.some(path => typeof path !== 'string')
     || canonicalStringify([...patch.applyRepairs].sort()) !== canonicalStringify(expected.repairs.map(item => item.path).sort())
     || !Array.isArray(patch.appendedOptions) || patch.appendedOptions.length !== expected.missingOptions) {
-    throw new Error('[chat-opening-repair] 补丁必须精确应用已授权的修复并补齐开场，不能改写原候选')
+    throw new SfProjectCopyError("/source_3500c611606b9e48ee6615db", '[chat-opening-repair] 补丁必须精确应用已授权的修复并补齐开场，不能改写原候选')
   }
   return patch.appendedOptions
 }

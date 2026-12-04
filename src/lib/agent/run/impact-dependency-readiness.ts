@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import type { ImpactRemediationItemV1 } from '../../consistency/impact-remediation-plan'
 import type { WorkspaceScope } from '../../types'
 import { hashCanonicalValue } from './hash'
@@ -32,12 +33,12 @@ function isHash(value: unknown): value is string {
 function exactKeys(row: Record<string, unknown>, keys: readonly string[], label: string): void {
   const actual = Object.keys(row)
   if (actual.length !== keys.length || actual.some(key => !keys.includes(key))) {
-    throw new Error(`${label}字段不在允许闭集。`)
+    throw ((sfErrorP0) => new SfProjectCopyError("/source_a6e54eb748fde1ce88ff6aa2", `${sfErrorP0}字段不在允许闭集。`, {p0: sfErrorP0}))(`${(label)}`)
   }
 }
 
 export function assertImpactDependencyProofV1(value: unknown): asserts value is ImpactDependencyProofV1 {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('影响目标依赖证明无效。')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_c4dc4bad1a287bd30228bbaf", '影响目标依赖证明无效。')
   const row = value as Record<string, unknown>
   exactKeys(row, [
     'version', 'kind', 'nodeId', 'itemId', 'reviewRunId', 'reviewReceiptHash', 'decision',
@@ -46,7 +47,7 @@ export function assertImpactDependencyProofV1(value: unknown): asserts value is 
     || typeof row.nodeId !== 'string' || typeof row.itemId !== 'string'
     || !Number.isInteger(row.reviewRunId) || (row.reviewRunId as number) < 1
     || !isHash(row.reviewReceiptHash) || row.decision !== 'acknowledged') {
-    throw new Error('影响目标依赖证明不完整。')
+    throw new SfProjectCopyError("/source_8009d3a3eaa585fc5058e3b6", '影响目标依赖证明不完整。')
   }
 }
 
@@ -55,7 +56,7 @@ export async function assertExpectedImpactReplanCurrentV1(input: {
   expectedReplan: ImpactPostCorrectionReplanResultV1
 }): Promise<ImpactPostCorrectionReplanResultV1> {
   const { outputHash, ...body } = input.expectedReplan.output
-  if (await hashCanonicalValue(body) !== outputHash) throw new Error('H57 重规划输出已损坏。')
+  if (await hashCanonicalValue(body) !== outputHash) throw new SfProjectCopyError("/source_3cdf192ed3d149211b11e965", 'H57 重规划输出已损坏。')
   const current = await readCurrentImpactPostCorrectionReplanV1({
     scope: input.scope,
     chapterId: input.expectedReplan.output.sourceChapterId,
@@ -64,7 +65,7 @@ export async function assertExpectedImpactReplanCurrentV1(input: {
     || current.snapshot.run.id !== input.expectedReplan.snapshot.run.id
     || current.receiptHash !== input.expectedReplan.receiptHash
     || current.output.outputHash !== input.expectedReplan.output.outputHash) {
-    throw new Error('H57 重规划已过期，请先恢复当前影响计划。')
+    throw new SfProjectCopyError("/source_10931456576c03071125bca4", 'H57 重规划已过期，请先恢复当前影响计划。')
   }
   return current
 }

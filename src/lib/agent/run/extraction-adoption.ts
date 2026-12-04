@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import Dexie, { type Table, type Transaction } from 'dexie'
 import { db } from '../../db/schema'
 import type { WorkspaceScope } from '../../types'
@@ -51,7 +52,7 @@ export function acceptExtractionReceiptV1(input: {
     [...input.tables, db.agentRuns, db.agentRunEvents], input.verifySources, async () => {
       const current = await Dexie.Promise.resolve(readVerifiedAgentRunInTransactionV1(scope, snapshot.run.id))
       if (current.projection.lastSequence !== snapshot.projection.lastSequence) {
-        throw new Error('提取运行已被其它执行者推进，请刷新后重试。')
+        throw new SfProjectCopyError("/source_f79dc7b9eb9d4875086c120a", '提取运行已被其它执行者推进，请刷新后重试。')
       }
       await Dexie.Promise.resolve(input.verifyPostState())
       const event = parseAgentRunEventV1({

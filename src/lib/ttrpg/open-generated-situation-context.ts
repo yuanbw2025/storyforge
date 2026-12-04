@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { planTtrpgOpenSituationReferenceNeedsV1 } from './open-generated-situation-delivery'
 /** GM-model-only drafting input. Never expose this projection through the human fallback desk. */
 import type { WorkspaceScope } from '../types'
@@ -18,7 +19,7 @@ import { TTRPG_OPEN_SITUATION_OUTPUT_SCHEMA_V1 } from './open-generated-situatio
 
 type ReadInput = { scope: WorkspaceScope; sessionId: number; actorKey: string }
 async function authorizedRead(input: ReadInput) {
-  if (input.actorKey !== 'gm') throw new Error('[ttrpg-situation] 生成资料只允许明确的模型 GM 视角')
+  if (input.actorKey !== 'gm') throw new SfProjectCopyError("/source_6a3d2fc4dc1a5470eed65600", '[ttrpg-situation] 生成资料只允许明确的模型 GM 视角')
   const loaded = await loadTtrpgOpenMemoryReadStateV1({ ...input, reader: { kind: 'party' } })
   const { runtime, authorization } = loaded, run = runtime.openRun!
   const epoch = run.coordination.epochs.find(e => e.epochKey === run.coordination.activeEpochKey)
@@ -29,11 +30,11 @@ async function authorizedRead(input: ReadInput) {
     || runtime.branchLineage?.recoveryTasks.some(t => !['completed', 'withdrawn'].includes(t.status))
     || run.coordination.calls.some(c => ['prepared', 'dispatched'].includes(c.status)
       && (c.authorizationEpochKey !== epoch.epochKey || c.skillId !== 'prose.ttrpg-open-situation-propose'))) {
-    throw new Error('[ttrpg-situation] 当前没有有效的独立生成窗口或 GM 模型读取同意')
+    throw new SfProjectCopyError("/source_351c54155aa76d5f4980504f", '[ttrpg-situation] 当前没有有效的独立生成窗口或 GM 模型读取同意')
   }
   const host = assertTtrpgOpenHumanHostV1(authorization, epoch.viewerKey)
   assertTtrpgOpenEpochAuthorityV1({ epoch, authorization, authorizationHash: await hashCanonicalValue(authorization), viewerKey: epoch.viewerKey })
-  if (host.seatKey !== epoch.triggeredBySeatKey) throw new Error('[ttrpg-situation] 生成窗口不属于原真人授权席位')
+  if (host.seatKey !== epoch.triggeredBySeatKey) throw new SfProjectCopyError("/source_0958a4a0ea56d5f842ad10db", '[ttrpg-situation] 生成窗口不属于原真人授权席位')
   await loaded.assertCurrent()
   return { loaded, epoch }
 }
@@ -119,7 +120,7 @@ async function readModel(input: ReadInput) {
   }
   if (runtimeReferences) for (const identity of runtimeReferences.references) {
     const current = loaded.state.entities[identity.entityRef]
-    if (!current) throw new Error('[ttrpg-situation] 已创建实例的机械 owner 不存在')
+    if (!current) throw new SfProjectCopyError("/source_715d1402cb17ba36e4b23cb0", '[ttrpg-situation] 已创建实例的机械 owner 不存在')
     const operation = run.entityOperations!.find(row => row.plan.operationKey === identity.operationKey)!
     const item = operation.plan.items.find(row => row.entityKey === identity.entityRef)
     add('entity.' + identity.entityRef, '已创建实例与当前机械状态 · ' + current.name, {
@@ -187,7 +188,7 @@ async function readModel(input: ReadInput) {
 }
 
 async function scopeInput(scope: FrozenResourceScopeV1): Promise<ReadInput> {
-  if (!scope.productRuntimeSessionId || !scope.worldId || !scope.workId || scope.runtimeActorKey !== 'gm') throw new Error('[ttrpg-situation] 生成来源需要准确本桌、作品与模型 GM 视角')
+  if (!scope.productRuntimeSessionId || !scope.worldId || !scope.workId || scope.runtimeActorKey !== 'gm') throw new SfProjectCopyError("/source_78fcba3f43b6ac99bf625217", '[ttrpg-situation] 生成来源需要准确本桌、作品与模型 GM 视角')
   const workspace = await resolveScope({ scope: { projectId: scope.projectId, worldId: scope.worldId, workId: scope.workId } })
   return { scope: workspace, sessionId: scope.productRuntimeSessionId, actorKey: 'gm' }
 }

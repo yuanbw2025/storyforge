@@ -1,9 +1,10 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {canonicalStringify} from '../agent/run/hash'
 import type {CharacterInteractionRuntimeState} from '../types'
 import type {ChatNarrativeActionV1} from '../types/chat-narrative'
 import {parseChatNarrativeStateV1} from './narrative-contract'
 
-function fail(message: string): never {throw new Error(`[chat-reflection] ${message}`)}
+function fail(message: string): never {throw ((sfErrorP0) => new SfProjectCopyError("/source_977903caac4d4d480cbfb537", `[chat-reflection] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)}
 
 /** Private, tentative intentions/hypotheses change in the same reviewed action
  * as its expression. The event carries provenance; no second truth store or

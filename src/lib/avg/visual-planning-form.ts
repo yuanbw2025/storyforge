@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { FrozenRuntimeMediaAssetV2 } from '../types'
 import type { AvgAuthorWorkspaceV1 } from './author-workspace-contract'
 import type { AvgVisualPlanningDraftV4,AvgVisualPlanningDraftV5 } from './visual-planning-workspace'
@@ -17,7 +18,7 @@ export function createAvgVisualFormTemplateV4(workspace: AvgAuthorWorkspaceV1, p
   const subject=kind==='environment'?scene:kind==='character'
     ?workspace.systemPlan.characters.find(c=>c.key===(target.subjectKey??workspace.systemPlan.characters[0]?.key))
     :items.find(i=>i.key===(target.subjectKey??items[0]?.key))
-  if(!subject||kind!=='prop'&&!scene)throw new Error('[avg-visual-form] 请选择已保存的场景、人物或物件')
+  if(!subject||kind!=='prop'&&!scene)throw new SfProjectCopyError("/source_2fa5f3751e1d3f4ff623b611", '[avg-visual-form] 请选择已保存的场景、人物或物件')
   const id=crypto.randomUUID(),key=`visual.${purpose}.${id}`,stage=kind!=='prop'
   const name='displayName' in subject?subject.displayName:'title' in subject?subject.title:subject.name
   const suffix={background:'背景',pose:'姿态',expression:'表情',icon:'图标',detail:'详情图'}[purpose]
@@ -35,7 +36,7 @@ export function createAvgVisualFormTemplateV4(workspace: AvgAuthorWorkspaceV1, p
 
 export function avgVisualFormReferenceV4(asset: FrozenRuntimeMediaAssetV2, purpose: AvgMediaReferenceV1['purpose'],
   generatedSource?: AvgMediaReferenceV1['generatedSource']): AvgMediaReferenceV1 {
-  if(!['image/png','image/jpeg','image/webp'].includes(asset.mimeType))throw new Error('[avg-visual-form] 参考只支持 PNG、JPEG 或 WebP')
+  if(!['image/png','image/jpeg','image/webp'].includes(asset.mimeType))throw new SfProjectCopyError("/source_f948e73c1a07c1c4731f4ddf", '[avg-visual-form] 参考只支持 PNG、JPEG 或 WebP')
   // These are pending form values, never an author receipt. Submission is
   // fenced by fresh explicit permission for the entire displayed reference set.
   return {assetKey:asset.assetKey,assetVersion:asset.version,contentHash:asset.contentHash,mimeType:asset.mimeType as AvgMediaReferenceV1['mimeType'],
@@ -64,7 +65,7 @@ export function pruneAvgVisualFormReferences<T extends AvgVisualFormDraft>(value
  * Other reference purposes, metadata and untouched targets retain their bytes. */
 export function replaceAvgVisualFormReference(value:AvgVisualFormDraft, targets:string[],purpose:AvgMediaReferenceV1['purpose'],reference:AvgMediaReferenceV1|AvgMediaReferenceV2|null):AvgVisualFormDraft {
   const draft=structuredClone(value),old=new Set(draft.referenceCatalog.filter(r=>r.reference.purpose===purpose).map(r=>r.referenceKey))
-  if(reference&&reference.purpose!==purpose)throw new Error('[avg-visual-form] 参考职责与所选用途不一致')
+  if(reference&&reference.purpose!==purpose)throw new SfProjectCopyError("/source_646e2452f3035eb48449ed6c", '[avg-visual-form] 参考职责与所选用途不一致')
   const entry=reference?{referenceKey:`visual.reference.${crypto.randomUUID()}`,reference:structuredClone(reference)}:null
   for(const t of draft.templates.filter(t=>targets.includes(t.parameters.requirementKey))){
     t.allowedReferenceKeys=t.allowedReferenceKeys.filter(k=>!old.has(k));t.requiredReferenceKeys=t.requiredReferenceKeys.filter(k=>!old.has(k))
@@ -79,7 +80,7 @@ export function pruneAvgVisualFormReferencesV4(value:AvgVisualPlanningDraftV4):A
 export function replaceAvgVisualFormReferenceV4(value:AvgVisualPlanningDraftV4,targets:string[],purpose:AvgMediaReferenceV1['purpose'],reference:AvgMediaReferenceV1|null):AvgVisualPlanningDraftV4{
   const result=replaceAvgVisualFormReference(value,targets,purpose,reference)
   return {...result,version:1,referenceCatalog:result.referenceCatalog.map(entry=>{
-    if('contentPolicy' in entry.reference)throw new Error('[avg-visual-form] 旧用途不能接收新版参考声明')
+    if('contentPolicy' in entry.reference)throw new SfProjectCopyError("/source_b36201e8fabcbc0bea2b7bcd", '[avg-visual-form] 旧用途不能接收新版参考声明')
     return {...entry,reference:entry.reference}
   })}
 }

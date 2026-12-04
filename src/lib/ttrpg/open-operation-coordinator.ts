@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { TtrpgOpenOperationResumeV1 } from './runtime-commands'
 /** Explicit, bounded recovery. Reading a state never calls this coordinator. */
 import { readProductRuntimeState, readProductRuntimeStateVersion } from '../product/runtime-core'
@@ -11,7 +12,7 @@ export async function resumeTtrpgOpenOperationV1(input: TtrpgOpenOperationResume
   for (let attempt = 0; attempt < 8193; attempt++) {
     const runtime = parseTtrpgRuntimeStateV2((await readProductRuntimeState(input.sessionId)).ttrpg)
     const operation = runtime?.openRun?.operations.find(operation => operation.operationKey === input.operationKey)
-    if (!runtime || !operation || operation.planHash !== input.frozenPlanHash) throw new Error('[ttrpg] 恢复操作不存在或冻结计划已变化')
+    if (!runtime || !operation || operation.planHash !== input.frozenPlanHash) throw new SfProjectCopyError("/source_adb2a57fbbf1276bbcf4b25a", '[ttrpg] 恢复操作不存在或冻结计划已变化')
     if (operation.status !== 'executing') return { status: operation.status, nextStepKey: nextTtrpgOpenOperationStepV1(operation)?.stepKey ?? null }
     const step = nextTtrpgOpenOperationStepV1(operation)
     const version = await readProductRuntimeStateVersion(input.sessionId)
@@ -29,7 +30,7 @@ export async function resumeTtrpgOpenOperationV1(input: TtrpgOpenOperationResume
     if (step.kind === 'effect' && operation.pendingChoice && operation.pendingChoice.selectedAlternativeKey === null) return { status: 'awaiting-choice', nextStepKey: step.stepKey }
     if (step.kind === 'knowledge') {
       const receipt = runtime.openRun!.ruleReceipts.find(r => r.operationKey === operation.operationKey)
-      if (!receipt) throw new Error('[ttrpg] 发现选择缺少真实规则回执')
+      if (!receipt) throw new SfProjectCopyError("/source_bd7faebe241853489abd6db9", '[ttrpg] 发现选择缺少真实规则回执')
       const unresolved = ttrpgOpenDiscoveryEffectTemplatesV1(operation, receipt).filter(t => t.alternatives.length && !operation.discoveryChoices?.some(c => c.templateKey === t.planKey))
       if (unresolved.length) return { status: 'awaiting-choice', nextStepKey: step.stepKey, templateKeys: unresolved.map(t => t.planKey) }
     }
@@ -40,5 +41,5 @@ export async function resumeTtrpgOpenOperationV1(input: TtrpgOpenOperationResume
       reason: operation.plan.request.controllerMode === 'ai' ? 'ai-companion-action' : 'game-action' })
     else return { status: 'awaiting-owner', nextStepKey: step.stepKey }
   }
-  throw new Error('[ttrpg] 恢复操作超过冻结步骤上限')
+  throw new SfProjectCopyError("/source_99e4d68198921e64e78da6a6", '[ttrpg] 恢复操作超过冻结步骤上限')
 }

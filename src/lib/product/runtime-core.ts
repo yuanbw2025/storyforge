@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { createNewBranchProjectionAuthorityV1 } from './runtime-new-branch-projection'
 import { captureFormalRuntimeSourceRecordsV1, assertFormalRuntimeSourceRecordsUnchangedV1,
   verifyFormalRuntimeSourceV1, assertFormalRuntimeSourceUnchangedV1, type VerifiedFormalRuntimeSourceV1 } from './runtime-source-authority'
@@ -77,12 +78,12 @@ export const isObject = isProductRuntimeJsonObjectV1;
 function parseJsonObject(value: string, label: string): JsonObject {
   try {
     const parsed = JSON.parse(value);
-    if (!isObject(parsed)) throw new Error(`${label} 必须是 JSON 对象。`);
+    if (!isObject(parsed)) throw ((sfErrorP033) => new SfProjectCopyError("/source_df5b7519044da2883ede1da2", `${sfErrorP033} 必须是 JSON 对象。`, {p0: sfErrorP033}))(`${(label)}`);
     return parsed;
   } catch (error) {
     if (error instanceof Error && error.message.endsWith("必须是 JSON 对象。"))
       throw error;
-    throw new Error(`${label} 不是合法 JSON。`);
+    throw ((sfErrorP032) => new SfProjectCopyError("/source_0e6205d5f1e3deed28161931", `${sfErrorP032} 不是合法 JSON。`, {p0: sfErrorP032}))(`${(label)}`);
   }
 }
 
@@ -94,27 +95,27 @@ function narrativeKeyArray(
   keys?: Set<string>,
   allowDuplicates = false,
 ): string[] {
-  if (!Array.isArray(value)) throw new Error(`${label} 必须是数组。`);
+  if (!Array.isArray(value)) throw ((sfErrorP031) => new SfProjectCopyError("/source_847a7971697d5adf3fe80b26", `${sfErrorP031} 必须是数组。`, {p0: sfErrorP031}))(`${(label)}`);
   const result = value.map((item) => String(item).trim());
   if (
     result.some((item) => !item || item.length > 200) ||
     (!allowDuplicates && new Set(result).size !== result.length)
   ) {
-    throw new Error(`${label} 包含空值、超长值或重复值。`);
+    throw ((sfErrorP030) => new SfProjectCopyError("/source_07631e4bd43900fab1cc4926", `${sfErrorP030} 包含空值、超长值或重复值。`, {p0: sfErrorP030}))(`${(label)}`);
   }
   if (keys && result.some((item) => !keys.has(item)))
-    throw new Error(`${label} 引用了不存在的叙事节点。`);
+    throw ((sfErrorP029) => new SfProjectCopyError("/source_9888da4e605695a592a87346", `${sfErrorP029} 引用了不存在的叙事节点。`, {p0: sfErrorP029}))(`${(label)}`);
   return result;
 }
 
 function narrativeTextArray(value: unknown, label: string): string[] {
-  if (!Array.isArray(value)) throw new Error(`${label} 必须是数组。`);
+  if (!Array.isArray(value)) throw ((sfErrorP028) => new SfProjectCopyError("/source_847a7971697d5adf3fe80b26", `${sfErrorP028} 必须是数组。`, {p0: sfErrorP028}))(`${(label)}`);
   const result = value.map((item) => String(item).trim());
   if (
     result.some((item) => !item || item.length > 100) ||
     new Set(result).size !== result.length
   ) {
-    throw new Error(`${label} 包含空值、超长值或重复值。`);
+    throw ((sfErrorP027) => new SfProjectCopyError("/source_07631e4bd43900fab1cc4926", `${sfErrorP027} 包含空值、超长值或重复值。`, {p0: sfErrorP027}))(`${(label)}`);
   }
   return result;
 }
@@ -123,7 +124,7 @@ function parseFrozenNarrativeBeat(
   value: unknown,
   nodeKeys: Set<string>,
 ): FrozenNarrativeBeat {
-  if (!isObject(value)) throw new Error("冻结 Beat 必须是对象。");
+  if (!isObject(value)) throw new SfProjectCopyError("/source_3dee0cdc24ed556fd2b813bb", "冻结 Beat 必须是对象。");
   const beatKey = String(value.beatKey ?? "").trim();
   const nodeKey = String(value.nodeKey ?? "").trim();
   const kind = String(value.kind ?? "");
@@ -131,15 +132,15 @@ function parseFrozenNarrativeBeat(
     value.speakerKey == null ? null : String(value.speakerKey).trim();
   const text = String(value.text ?? "");
   if (!beatKey || beatKey.length > 200 || !/^[a-zA-Z0-9._:-]+$/.test(beatKey))
-    throw new Error("冻结 Beat key 无效。");
+    throw new SfProjectCopyError("/source_9766034cb15418c7b5125930", "冻结 Beat key 无效。");
   if (!nodeKeys.has(nodeKey))
-    throw new Error(`冻结 Beat 节点不存在: ${beatKey}`);
+    throw ((sfErrorP026) => new SfProjectCopyError("/source_87f4bbc9fb029b73d33b4acf", `冻结 Beat 节点不存在: ${sfErrorP026}`, {p0: sfErrorP026}))(`${(beatKey)}`);
   if (!NARRATIVE_BEAT_KINDS.includes(kind as FrozenNarrativeBeat["kind"]))
-    throw new Error(`冻结 Beat 类型无效: ${beatKey}`);
+    throw ((sfErrorP025) => new SfProjectCopyError("/source_34ac8010639e217712a3369d", `冻结 Beat 类型无效: ${sfErrorP025}`, {p0: sfErrorP025}))(`${(beatKey)}`);
   if (kind === "dialogue" && !speakerKey)
-    throw new Error(`冻结对话 Beat 缺少 speaker: ${beatKey}`);
+    throw ((sfErrorP024) => new SfProjectCopyError("/source_f0a1f6c47c9b75abd81f9e08", `冻结对话 Beat 缺少 speaker: ${sfErrorP024}`, {p0: sfErrorP024}))(`${(beatKey)}`);
   if (!text.trim() || text.length > 40_000)
-    throw new Error(`冻结 Beat 文本无效: ${beatKey}`);
+    throw ((sfErrorP023) => new SfProjectCopyError("/source_de5fcc0d683944e948617dda", `冻结 Beat 文本无效: ${sfErrorP023}`, {p0: sfErrorP023}))(`${(beatKey)}`);
   return {
     beatKey,
     nodeKey,
@@ -159,7 +160,7 @@ function parseFrozenNarrativeChoice(
   value: unknown,
   nodeKeys: Set<string>,
 ): FrozenNarrativeChoice {
-  if (!isObject(value)) throw new Error("冻结 Choice 必须是对象。");
+  if (!isObject(value)) throw new SfProjectCopyError("/source_a9aa01c3078cc096a911b69c", "冻结 Choice 必须是对象。");
   const choiceKey = String(value.choiceKey ?? "").trim();
   const sourceNodeKey = String(value.sourceNodeKey ?? "").trim();
   const targetNodeKey = String(value.targetNodeKey ?? "").trim();
@@ -174,16 +175,16 @@ function parseFrozenNarrativeChoice(
     choiceKey.length > 200 ||
     !/^[a-zA-Z0-9._:-]+$/.test(choiceKey)
   )
-    throw new Error("冻结 Choice key 无效。");
+    throw new SfProjectCopyError("/source_302bbf2e483375fadcdf7097", "冻结 Choice key 无效。");
   if (!nodeKeys.has(sourceNodeKey) || !nodeKeys.has(targetNodeKey))
-    throw new Error(`冻结 Choice 节点不存在: ${choiceKey}`);
+    throw ((sfErrorP022) => new SfProjectCopyError("/source_159eb36de11c4ec72e5b0157", `冻结 Choice 节点不存在: ${sfErrorP022}`, {p0: sfErrorP022}))(`${(choiceKey)}`);
   if (
     !text.trim() ||
     text.length > 4_000 ||
     description.length > 20_000 ||
     unavailableReason.length > 4_000
   ) {
-    throw new Error(`冻结 Choice 内容无效: ${choiceKey}`);
+    throw ((sfErrorP021) => new SfProjectCopyError("/source_f2c0223e215a7eb71ceb617e", `冻结 Choice 内容无效: ${sfErrorP021}`, {p0: sfErrorP021}))(`${(choiceKey)}`);
   }
   parseNarrativeCondition(displayConditionJson);
   parseNarrativeCondition(availableConditionJson);
@@ -212,7 +213,7 @@ function parseFrozenNarrativeChoice(
 function parseProductNarrativeRuntimeNode(
   value: unknown,
 ): ProductNarrativeRuntimeNodeSnapshot {
-  if (!isObject(value)) throw new Error("冻结叙事节点必须是对象。");
+  if (!isObject(value)) throw new SfProjectCopyError("/source_212c8259b68a87d28415d96b", "冻结叙事节点必须是对象。");
   const key = String(value.key ?? "").trim();
   const kind = String(value.kind ?? "");
   const title = String(value.title ?? "").trim();
@@ -220,15 +221,15 @@ function parseProductNarrativeRuntimeNode(
   const conditionJson = String(value.conditionJson ?? "{}");
   const effectsJson = String(value.effectsJson ?? "[]");
   if (!key || key.length > 200 || !/^[a-zA-Z0-9._:-]+$/.test(key))
-    throw new Error("冻结叙事节点 key 无效。");
+    throw new SfProjectCopyError("/source_5f4f83ea5a216bb474b4f305", "冻结叙事节点 key 无效。");
   if (
     !NARRATIVE_NODE_KINDS.includes(
       kind as (typeof NARRATIVE_NODE_KINDS)[number],
     )
   )
-    throw new Error(`冻结叙事节点类型无效: ${kind}`);
+    throw ((sfErrorP020) => new SfProjectCopyError("/source_3ee4988fcf2f4ed33874e7ac", `冻结叙事节点类型无效: ${sfErrorP020}`, {p0: sfErrorP020}))(`${(kind)}`);
   if (!title || title.length > 500 || summary.length > 20_000)
-    throw new Error(`冻结叙事节点内容无效: ${key}`);
+    throw ((sfErrorP019) => new SfProjectCopyError("/source_9fd840cb6ff6fb9cfa54970a", `冻结叙事节点内容无效: ${sfErrorP019}`, {p0: sfErrorP019}))(`${(key)}`);
   parseNarrativeCondition(conditionJson);
   parseNarrativeEffects(effectsJson);
   return {
@@ -254,22 +255,22 @@ function parseProductNarrativeRuntimeState(
     value.schema !== "storyforge.product-narrative-runtime" ||
     value.version !== 2
   ) {
-    throw new Error("不支持的冻结叙事状态。");
+    throw new SfProjectCopyError("/source_ab653296131da4c915eea93f", "不支持的冻结叙事状态。");
   }
   if (
     !Array.isArray(value.nodes) ||
     value.nodes.length === 0 ||
     value.nodes.length > 5_000
   ) {
-    throw new Error("冻结叙事必须包含 1..5000 个节点。");
+    throw new SfProjectCopyError("/source_f2f919f6349d4f77c88dfada", "冻结叙事必须包含 1..5000 个节点。");
   }
   const nodes = value.nodes.map(parseProductNarrativeRuntimeNode);
   const keys = new Set(nodes.map((node) => node.key));
   if (keys.size !== nodes.length)
-    throw new Error("冻结叙事节点 key 不能重复。");
+    throw new SfProjectCopyError("/source_779016d2a8111be7f5bcd7a8", "冻结叙事节点 key 不能重复。");
   for (const node of nodes) {
     if (node.successorKeys.some((key) => !keys.has(key)))
-      throw new Error(`冻结叙事节点 ${node.key} 存在悬空后继。`);
+      throw ((sfErrorP018) => new SfProjectCopyError("/source_c4122bcf1115c266ee1ece07", `冻结叙事节点 ${sfErrorP018} 存在悬空后继。`, {p0: sfErrorP018}))(`${(node.key)}`);
   }
   const moduleKind = String(value.moduleKind ?? "");
   const moduleTitle = String(value.moduleTitle ?? "").trim();
@@ -279,21 +280,21 @@ function parseProductNarrativeRuntimeState(
       moduleKind as (typeof NARRATIVE_MODULE_KINDS)[number],
     )
   )
-    throw new Error("冻结叙事模块类型无效。");
+    throw new SfProjectCopyError("/source_4bc1a3574eb3b99119da7713", "冻结叙事模块类型无效。");
   if (
     !moduleTitle ||
     moduleTitle.length > 500 ||
     !sourceHash ||
     sourceHash.length > 128
   )
-    throw new Error("冻结叙事模块身份无效。");
+    throw new SfProjectCopyError("/source_498f9c11d11d286ca6b2e830", "冻结叙事模块身份无效。");
   const currentNodeKey =
     value.currentNodeKey == null ? null : String(value.currentNodeKey).trim();
   if (currentNodeKey != null && !keys.has(currentNodeKey))
-    throw new Error("冻结叙事当前节点不存在。");
-  if (!isObject(value.variables)) throw new Error("冻结叙事变量必须是对象。");
+    throw new SfProjectCopyError("/source_146c8bb4cd15ac1c7fa1aa59", "冻结叙事当前节点不存在。");
+  if (!isObject(value.variables)) throw new SfProjectCopyError("/source_f8219d0192cdd84c5f9f10fe", "冻结叙事变量必须是对象。");
   if (typeof value.completed !== "boolean")
-    throw new Error("冻结叙事完成状态无效。");
+    throw new SfProjectCopyError("/source_cb696a46ef35581900dc42f2", "冻结叙事完成状态无效。");
   const common = {
     schema: "storyforge.product-narrative-runtime" as const,
     version: 2 as const,
@@ -318,18 +319,18 @@ function parseProductNarrativeRuntimeState(
   };
   const contentHash = String(value.contentHash ?? "").trim();
   if (!/^[a-f0-9]{64}$/.test(contentHash))
-    throw new Error("冻结游戏发布身份无效。");
+    throw new SfProjectCopyError("/source_7d42042c79b7e5e330b5feb0", "冻结游戏发布身份无效。");
   if (!Array.isArray(value.beats) || value.beats.length > 50_000)
-    throw new Error("冻结 Beat 列表无效。");
+    throw new SfProjectCopyError("/source_8078f6dbb510988d9e2e8281", "冻结 Beat 列表无效。");
   if (!Array.isArray(value.choices) || value.choices.length > 50_000)
-    throw new Error("冻结 Choice 列表无效。");
+    throw new SfProjectCopyError("/source_7c7ce2f5e3ae85b8d30c4d49", "冻结 Choice 列表无效。");
   const beats = value.beats.map((beat) => parseFrozenNarrativeBeat(beat, keys));
   const choices = value.choices.map((choice) =>
     parseFrozenNarrativeChoice(choice, keys),
   );
   const choiceKeys = new Set(choices.map((choice) => choice.choiceKey));
   if (choiceKeys.size !== choices.length)
-    throw new Error("冻结 Choice key 不能重复。");
+    throw new SfProjectCopyError("/source_d8fcd0283d2f80e385563d41", "冻结 Choice key 不能重复。");
   const visibleChoiceKeys = narrativeKeyArray(
     value.visibleChoiceKeys,
     "可见 Choice",
@@ -342,15 +343,15 @@ function parseProductNarrativeRuntimeState(
     visibleChoiceKeys.some((key) => !choiceKeys.has(key)) ||
     availableChoiceKeys.some((key) => !choiceKeys.has(key))
   ) {
-    throw new Error("冻结叙事 Choice 状态引用不存在。");
+    throw new SfProjectCopyError("/source_23bb4eb67b005846bed00604", "冻结叙事 Choice 状态引用不存在。");
   }
   if (availableChoiceKeys.some((key) => !visibleChoiceKeys.includes(key)))
-    throw new Error("可用 Choice 必须可见。");
+    throw new SfProjectCopyError("/source_d13b69a28febb09d098e45c8", "可用 Choice 必须可见。");
   if (!Array.isArray(value.choiceHistory))
-    throw new Error("冻结叙事选择历史必须是数组。");
+    throw new SfProjectCopyError("/source_3f01f67773829e867d86737a", "冻结叙事选择历史必须是数组。");
   const choiceHistory: NarrativeChoiceHistoryEntry[] = value.choiceHistory.map(
     (raw) => {
-      if (!isObject(raw)) throw new Error("冻结叙事选择历史记录无效。");
+      if (!isObject(raw)) throw new SfProjectCopyError("/source_c5ee4f5d659048ba2a120196", "冻结叙事选择历史记录无效。");
       const choiceKey = String(raw.choiceKey ?? "").trim();
       const fromNodeKey = String(raw.fromNodeKey ?? "").trim();
       const toNodeKey = String(raw.toNodeKey ?? "").trim();
@@ -359,7 +360,7 @@ function parseProductNarrativeRuntimeState(
         !keys.has(fromNodeKey) ||
         !keys.has(toNodeKey)
       ) {
-        throw new Error("冻结叙事选择历史引用不存在。");
+        throw new SfProjectCopyError("/source_529ad6c23d75b29f0ded39ad", "冻结叙事选择历史引用不存在。");
       }
       return {
         eventSequence: assertFiniteInteger(
@@ -377,7 +378,7 @@ function parseProductNarrativeRuntimeState(
   const endingKey =
     value.endingKey == null ? null : String(value.endingKey).trim();
   if (endingKey != null && !keys.has(endingKey))
-    throw new Error("冻结叙事结局节点不存在。");
+    throw new SfProjectCopyError("/source_0ee49192c085fad5e2c25a63", "冻结叙事结局节点不存在。");
   const completedAtSequence =
     value.completedAtSequence == null
       ? null
@@ -391,7 +392,7 @@ function parseProductNarrativeRuntimeState(
     value.completed !== (endingKey != null) ||
     (value.completed && completedAtSequence == null)
   ) {
-    throw new Error("冻结叙事完成状态不一致。");
+    throw new SfProjectCopyError("/source_b86147c074a28d23072ab327", "冻结叙事完成状态不一致。");
   }
   const lastEnteredNodeSequence =
     value.lastEnteredNodeSequence == null
@@ -424,7 +425,7 @@ function parseProductNarrativeRuntimeState(
     JSON.stringify(visibleChoiceKeys) !== JSON.stringify(expectedVisible) ||
     JSON.stringify(availableChoiceKeys) !== JSON.stringify(expectedAvailable)
   ) {
-    throw new Error("冻结叙事 Choice 投影与变量状态不一致。");
+    throw new SfProjectCopyError("/source_ee7a066959d4b868a03fb753", "冻结叙事 Choice 投影与变量状态不一致。");
   }
   return {
     ...common,
@@ -450,7 +451,7 @@ export function enterFrozenNarrativeNode(
   } = {},
 ): ProductNarrativeRuntimeState {
   const target = narrative.nodes.find((node) => node.key === targetKey);
-  if (!target) throw new Error(`冻结叙事节点不存在: ${targetKey}`);
+  if (!target) throw ((sfErrorP017) => new SfProjectCopyError("/source_f6e1b08a9a4aeb5e8600dc69", `冻结叙事节点不存在: ${sfErrorP017}`, {p0: sfErrorP017}))(`${(targetKey)}`);
   const sourceVariables = options.variables ?? narrative.variables;
   const predicateVariables = {
     ...sourceVariables,
@@ -466,7 +467,7 @@ export function enterFrozenNarrativeNode(
       predicateVariables,
     )
   ) {
-    throw new Error(`冻结叙事节点条件未满足: ${targetKey}`);
+    throw ((sfErrorP016) => new SfProjectCopyError("/source_5877a42dcc0549d7b36820d1", `冻结叙事节点条件未满足: ${sfErrorP016}`, {p0: sfErrorP016}))(`${(targetKey)}`);
   }
   const variables = applyNarrativeEffects(
     parseNarrativeEffects(target.effectsJson),
@@ -543,15 +544,15 @@ export function advanceFrozenNarrativeChoice(
     narrative.completed ||
     !narrative.currentNodeKey
   ) {
-    throw new Error("当前叙事没有可提交选择的内容。");
+    throw new SfProjectCopyError("/source_ff5439f0179db5cf5ad38c50", "当前叙事没有可提交选择的内容。");
   }
   if (!narrative.availableChoiceKeys?.includes(choiceKey))
-    throw new Error("所选 Choice 当前不可用。");
+    throw new SfProjectCopyError("/source_3fc0b41a3abb6947ddf6a560", "所选 Choice 当前不可用。");
   const choice = narrative.choices?.find(
     (item) => item.choiceKey === choiceKey,
   );
   if (!choice || choice.sourceNodeKey !== narrative.currentNodeKey)
-    throw new Error("所选 Choice 不属于当前节点。");
+    throw new SfProjectCopyError("/source_429bf1d95e6f411ce9bbfb6a", "所选 Choice 不属于当前节点。");
   const fromNodeKey = narrative.currentNodeKey;
   const variables = applyNarrativeChoiceEffects(choice, narrative.variables);
   const entered = enterFrozenNarrativeNode(narrative, choice.targetNodeKey, {
@@ -574,15 +575,15 @@ export function advanceFrozenNarrativeChoice(
 }
 
 function assertRuntimeAttributes(value: unknown): RuntimeAttributes {
-  if (!isObject(value)) throw new Error("运行时 attributes 必须是对象。");
+  if (!isObject(value)) throw new SfProjectCopyError("/source_35f887d9d0080bc068bd6aef", "运行时 attributes 必须是对象。");
   const result: RuntimeAttributes = {};
   for (const [key, raw] of Object.entries(value)) {
-    if (!key.trim() || key.length > 80) throw new Error("运行时属性键无效。");
+    if (!key.trim() || key.length > 80) throw new SfProjectCopyError("/source_00bf8b05c471e033c2f78a5f", "运行时属性键无效。");
     if (raw !== null && !["string", "number", "boolean"].includes(typeof raw)) {
-      throw new Error(`运行时属性 ${key} 只能是标量。`);
+      throw ((sfErrorP015) => new SfProjectCopyError("/source_7ac3e0a81911b663794e2b21", `运行时属性 ${sfErrorP015} 只能是标量。`, {p0: sfErrorP015}))(`${(key)}`);
     }
     if (typeof raw === "number" && !Number.isFinite(raw)) {
-      throw new Error(`运行时属性 ${key} 不是有限数字。`);
+      throw ((sfErrorP014) => new SfProjectCopyError("/source_1482123cf5cbdc8a669ace79", `运行时属性 ${sfErrorP014} 不是有限数字。`, {p0: sfErrorP014}))(`${(key)}`);
     }
     result[key] = raw as RuntimeAttributes[string];
   }
@@ -590,23 +591,23 @@ function assertRuntimeAttributes(value: unknown): RuntimeAttributes {
 }
 
 function assertRuntimeEntity(value: unknown): RuntimeEntityState {
-  if (!isObject(value)) throw new Error("运行时实体必须是对象。");
+  if (!isObject(value)) throw new SfProjectCopyError("/source_74dbbca05d0824fb2e7e611a", "运行时实体必须是对象。");
   const entityKey = String(value.entityKey ?? "").trim();
   const name = String(value.name ?? "").trim();
   const kind = String(value.kind ?? "");
   const lifecycleStatus = String(value.lifecycleStatus ?? "");
   if (!entityKey || entityKey.length > 160)
-    throw new Error("运行时实体缺少有效 entityKey。");
-  if (!name || name.length > 200) throw new Error("运行时实体缺少有效名称。");
+    throw new SfProjectCopyError("/source_d2933382d1d55d26e72e77f6", "运行时实体缺少有效 entityKey。");
+  if (!name || name.length > 200) throw new SfProjectCopyError("/source_b505cf75b36c2663dbac774d", "运行时实体缺少有效名称。");
   if (!RUNTIME_ENTITY_KINDS.includes(kind as RuntimeEntityState["kind"])) {
-    throw new Error(`未知运行时实体类型: ${kind}`);
+    throw ((sfErrorP013) => new SfProjectCopyError("/source_3024ae5db5b01c45df839caf", `未知运行时实体类型: ${sfErrorP013}`, {p0: sfErrorP013}))(`${(kind)}`);
   }
   if (
     !RUNTIME_LIFECYCLE_STATUSES.includes(
       lifecycleStatus as RuntimeEntityState["lifecycleStatus"],
     )
   ) {
-    throw new Error(`未知运行时生命周期: ${lifecycleStatus}`);
+    throw ((sfErrorP012) => new SfProjectCopyError("/source_9a91544c5ad5dff0f856034a", `未知运行时生命周期: ${sfErrorP012}`, {p0: sfErrorP012}))(`${(lifecycleStatus)}`);
   }
   const sourceId =
     value.sourceId == null
@@ -631,18 +632,18 @@ function assertRuntimeEntity(value: unknown): RuntimeEntityState {
 }
 
 function assertRuntimeMemory(value: unknown): RuntimeMemory {
-  if (!isObject(value)) throw new Error("运行时记忆必须是对象。");
+  if (!isObject(value)) throw new SfProjectCopyError("/source_fdc73996dd9a752217794835", "运行时记忆必须是对象。");
   const id = String(value.id ?? "").trim();
   const subjectKey = String(value.subjectKey ?? "").trim();
   const content = String(value.content ?? "").trim();
   const status = String(value.status ?? "");
-  if (!id || id.length > 160) throw new Error("运行时记忆缺少有效 id。");
+  if (!id || id.length > 160) throw new SfProjectCopyError("/source_c187368c294c7733ae1f39de", "运行时记忆缺少有效 id。");
   if (!subjectKey || subjectKey.length > 160)
-    throw new Error("运行时记忆缺少主体。");
+    throw new SfProjectCopyError("/source_e925e1d3f4097ac792e647aa", "运行时记忆缺少主体。");
   if (!content || content.length > 4_000)
-    throw new Error("运行时记忆内容无效。");
+    throw new SfProjectCopyError("/source_a77f73182b1ddc125d5b7fc5", "运行时记忆内容无效。");
   if (!["known", "mistaken", "forgotten"].includes(status)) {
-    throw new Error(`未知运行时记忆状态: ${status}`);
+    throw ((sfErrorP011) => new SfProjectCopyError("/source_8a786f3f98a0a9b6cc4e5ec8", `未知运行时记忆状态: ${sfErrorP011}`, {p0: sfErrorP011}))(`${(status)}`);
   }
   return {
     id,
@@ -663,7 +664,7 @@ export function parseProductRuntimeState(
 ): ProductRuntimeState {
   const parsed =
     typeof value === "string" ? parseJsonObject(value, "运行时状态") : value;
-  if (parsed.version !== 1) throw new Error("不支持的运行时状态版本。");
+  if (parsed.version !== 1) throw new SfProjectCopyError("/source_ea424b882127eadc787f453b", "不支持的运行时状态版本。");
   const clock = assertFiniteInteger(
     parsed.clock,
     "运行时时钟",
@@ -677,23 +678,23 @@ export function parseProductRuntimeState(
     Number.MAX_SAFE_INTEGER,
   );
   if (!isObject(parsed.entities))
-    throw new Error("运行时 entities 必须是对象。");
+    throw new SfProjectCopyError("/source_5ea059151ca08697a2401905", "运行时 entities 必须是对象。");
   const entities: Record<string, RuntimeEntityState> = {};
   for (const [key, raw] of Object.entries(parsed.entities)) {
     const entity = assertRuntimeEntity(raw);
     if (entity.entityKey !== key)
-      throw new Error(`实体索引与 entityKey 不一致: ${key}`);
+      throw ((sfErrorP010) => new SfProjectCopyError("/source_c98a2b3e6ac02f66d5c32a7b", `实体索引与 entityKey 不一致: ${sfErrorP010}`, {p0: sfErrorP010}))(`${(key)}`);
     entities[key] = entity;
   }
   if (!Array.isArray(parsed.memories))
-    throw new Error("运行时 memories 必须是数组。");
+    throw new SfProjectCopyError("/source_bcfb553d873915a2d3c7ce71", "运行时 memories 必须是数组。");
   if (!Array.isArray(parsed.narratives))
-    throw new Error("运行时 narratives 必须是数组。");
+    throw new SfProjectCopyError("/source_cfe70d0df83c118ad3b66bb8", "运行时 narratives 必须是数组。");
   const memories = parsed.memories.map(assertRuntimeMemory);
   const narratives = parsed.narratives.map((raw) => {
-    if (!isObject(raw)) throw new Error("运行时叙事记录必须是对象。");
+    if (!isObject(raw)) throw new SfProjectCopyError("/source_c62efc5bfe4cf3ec600c3e01", "运行时叙事记录必须是对象。");
     const text = String(raw.text ?? "").trim();
-    if (!text || text.length > 20_000) throw new Error("运行时叙事文本无效。");
+    if (!text || text.length > 20_000) throw new SfProjectCopyError("/source_5075a8984ca642d926255d75", "运行时叙事文本无效。");
     return {
       eventSequence: assertFiniteInteger(
         raw.eventSequence,
@@ -722,7 +723,7 @@ export function cloneState(state: ProductRuntimeState): ProductRuntimeState {
 
 export function parseEventPayload(event: ProductRuntimeEvent): JsonObject {
   if (!PRODUCT_RUNTIME_EVENT_TYPES.includes(event.type)) {
-    throw new Error(`未知演化事件类型: ${event.type}`);
+    throw ((sfErrorP09) => new SfProjectCopyError("/source_d3dbd268745f30d9f37a1edc", `未知演化事件类型: ${sfErrorP09}`, {p0: sfErrorP09}))(`${(event.type)}`);
   }
   return parseJsonObject(event.payloadJson, `演化事件 ${event.type}`);
 }
@@ -741,9 +742,7 @@ function reduceProductRuntimeEvent(
     ? current
     : cloneState(parseProductRuntimeState(current));
   if (event.sequence !== state.lastSequence + 1) {
-    throw new Error(
-      `演化事件序号不连续: 期望 ${state.lastSequence + 1}，收到 ${event.sequence}`,
-    );
+    throw ((sfErrorP08, sfErrorP12) => new SfProjectCopyError("/source_ea68d5101e56cefa45ec046b", `演化事件序号不连续: 期望 ${sfErrorP08}，收到 ${sfErrorP12}`, {p0: sfErrorP08, p1: sfErrorP12}))(`${(state.lastSequence + 1)}`, `${(event.sequence)}`);
   }
   const payload = parseEventPayload(event);
   const productState = applyProductOwnedRuntimeEventV1(state, event, payload);
@@ -757,7 +756,7 @@ function reduceProductRuntimeEvent(
         1_000_000_000,
       );
       if (state.clock + amount > Number.MAX_SAFE_INTEGER)
-        throw new Error("运行时时钟溢出。");
+        throw new SfProjectCopyError("/source_5bd86882f04db7530171021c", "运行时时钟溢出。");
       state.clock += amount;
       break;
     }
@@ -769,8 +768,8 @@ function reduceProductRuntimeEvent(
     case "entity.patched": {
       const entityKey = String(payload.entityKey ?? "").trim();
       const existing = state.entities[entityKey];
-      if (!existing) throw new Error(`运行时实体不存在: ${entityKey}`);
-      if (!isObject(payload.patch)) throw new Error("实体补丁必须是对象。");
+      if (!existing) throw ((sfErrorP07) => new SfProjectCopyError("/source_ec957c41451d3148a4efd77a", `运行时实体不存在: ${sfErrorP07}`, {p0: sfErrorP07}))(`${(entityKey)}`);
+      if (!isObject(payload.patch)) throw new SfProjectCopyError("/source_cc4961ed833f6871d65b58c4", "实体补丁必须是对象。");
       const allowed = new Set([
         "name",
         "locationKey",
@@ -778,7 +777,7 @@ function reduceProductRuntimeEvent(
         "attributes",
       ]);
       for (const key of Object.keys(payload.patch)) {
-        if (!allowed.has(key)) throw new Error(`实体补丁禁止字段: ${key}`);
+        if (!allowed.has(key)) throw ((sfErrorP06) => new SfProjectCopyError("/source_1b5f991e6eeeac46e2a9d409", `实体补丁禁止字段: ${sfErrorP06}`, {p0: sfErrorP06}))(`${(key)}`);
       }
       state.entities[entityKey] = assertRuntimeEntity({
         ...existing,
@@ -799,14 +798,14 @@ function reduceProductRuntimeEvent(
     case "entity.removed": {
       const entityKey = String(payload.entityKey ?? "").trim();
       if (!state.entities[entityKey])
-        throw new Error(`运行时实体不存在: ${entityKey}`);
+        throw ((sfErrorP05) => new SfProjectCopyError("/source_ec957c41451d3148a4efd77a", `运行时实体不存在: ${sfErrorP05}`, {p0: sfErrorP05}))(`${(entityKey)}`);
       delete state.entities[entityKey];
       break;
     }
     case "memory.recorded": {
       const memory = assertRuntimeMemory(payload.memory);
       if (memory.sourceEventSequence !== event.sequence) {
-        throw new Error("运行时记忆必须引用自身事件序号。");
+        throw new SfProjectCopyError("/source_23a2744de88d9cf6bf4cf15d", "运行时记忆必须引用自身事件序号。");
       }
       const index = state.memories.findIndex((row) => row.id === memory.id);
       if (index >= 0) state.memories[index] = memory;
@@ -816,7 +815,7 @@ function reduceProductRuntimeEvent(
     case "narrative.recorded": {
       const text = String(payload.text ?? "").trim();
       if (!text || text.length > 20_000)
-        throw new Error("运行时叙事文本无效。");
+        throw new SfProjectCopyError("/source_5075a8984ca642d926255d75", "运行时叙事文本无效。");
       state.narratives.push({ eventSequence: event.sequence, text });
       break;
     }
@@ -828,21 +827,21 @@ function reduceProductRuntimeEvent(
         !narrative.currentNodeKey ||
         event.sequence !== 1
       ) {
-        throw new Error("ProductRelease 叙事启动事件无效。");
+        throw new SfProjectCopyError("/source_09057f145124fec24d575954", "ProductRelease 叙事启动事件无效。");
       }
       if (
         String(payload.entryNodeKey ?? "").trim() !==
           narrative.currentNodeKey ||
         String(payload.contentHash ?? "").trim() !== narrative.contentHash
       ) {
-        throw new Error("叙事启动事件与冻结发布不一致。");
+        throw new SfProjectCopyError("/source_2b82737490df5b043761b69f", "叙事启动事件与冻结发布不一致。");
       }
       break;
     }
     case "narrative.node.entered": {
       const narrative = state.narrative;
       if (!narrative || narrative.version !== 2 || !narrative.currentNodeKey) {
-        throw new Error("ProductRelease 节点进入事件无效。");
+        throw new SfProjectCopyError("/source_6f16c3c65caea461f5a2f552", "ProductRelease 节点进入事件无效。");
       }
       const nodeKey = String(payload.nodeKey ?? "").trim();
       const causeSequence = assertFiniteInteger(
@@ -852,15 +851,15 @@ function reduceProductRuntimeEvent(
         event.sequence - 1,
       );
       if (nodeKey !== narrative.currentNodeKey)
-        throw new Error("节点进入事件与当前冻结节点不一致。");
+        throw new SfProjectCopyError("/source_50b83c4be5d3489b02ab47a6", "节点进入事件与当前冻结节点不一致。");
       if (event.sequence !== causeSequence + 1)
-        throw new Error("节点进入事件没有紧随其状态变更。");
+        throw new SfProjectCopyError("/source_6515c84e4646a46076dc87aa", "节点进入事件没有紧随其状态变更。");
       if (
         causeSequence > 1 &&
         narrative.choiceHistory?.[narrative.choiceHistory.length - 1]
           ?.eventSequence !== causeSequence
       ) {
-        throw new Error("节点进入事件缺少对应的 Choice。");
+        throw new SfProjectCopyError("/source_ef62af6f6127440bbfeb30a8", "节点进入事件缺少对应的 Choice。");
       }
       narrative.lastEnteredNodeSequence = event.sequence;
       // A node may legally point back to itself. Narrative state records a new
@@ -882,7 +881,7 @@ function reduceProductRuntimeEvent(
         narrative.completed ||
         !narrative.currentNodeKey
       ) {
-        throw new Error("当前会话没有可提交选择的 ProductRelease 叙事。");
+        throw new SfProjectCopyError("/source_28d0a410e92278a992573c55", "当前会话没有可提交选择的 ProductRelease 叙事。");
       }
       const commandId = String(payload.commandId ?? "").trim();
       const baseSequence = assertFiniteInteger(
@@ -900,15 +899,15 @@ function reduceProductRuntimeEvent(
         commandId.length > 200 ||
         !/^[a-zA-Z0-9._:-]+$/.test(commandId)
       )
-        throw new Error("选择 commandId 无效。");
+        throw new SfProjectCopyError("/source_5b8ca3bcba9873e2183a387f", "选择 commandId 无效。");
       if (!/^[a-f0-9]{64}$/.test(baseStateHash))
-        throw new Error("选择 baseStateHash 无效。");
+        throw new SfProjectCopyError("/source_18852f94f5bcd5895485b34a", "选择 baseStateHash 无效。");
       if (baseSequence !== event.sequence - 1)
-        throw new Error("选择基准序号与事件位置不一致。");
+        throw new SfProjectCopyError("/source_436ac71548402acdf58fc549", "选择基准序号与事件位置不一致。");
       if (fromNodeKey !== narrative.currentNodeKey)
-        throw new Error("选择来源节点已变化。");
+        throw new SfProjectCopyError("/source_7ef72735690b2c70fe2be3f6", "选择来源节点已变化。");
       if (!narrative.availableChoiceKeys?.includes(choiceKey))
-        throw new Error("所选 Choice 当前不可用。");
+        throw new SfProjectCopyError("/source_3fc0b41a3abb6947ddf6a560", "所选 Choice 当前不可用。");
       const choice = narrative.choices?.find(
         (item) => item.choiceKey === choiceKey,
       );
@@ -917,7 +916,7 @@ function reduceProductRuntimeEvent(
         choice.sourceNodeKey !== fromNodeKey ||
         choice.targetNodeKey !== toNodeKey
       ) {
-        throw new Error("选择与冻结内容不一致。");
+        throw new SfProjectCopyError("/source_fca664c138252f38693c1d08", "选择与冻结内容不一致。");
       }
       state.narrative = advanceFrozenNarrativeChoice(
         narrative,
@@ -942,12 +941,12 @@ function reduceProductRuntimeEvent(
         narrative.currentNodeKey !== endingKey ||
         narrative.endingKey !== endingKey
       ) {
-        throw new Error("结局事件与冻结叙事状态不一致。");
+        throw new SfProjectCopyError("/source_9d24d1721cda12a9c3962e40", "结局事件与冻结叙事状态不一致。");
       }
       if (event.sequence !== enteredSequence + 1)
-        throw new Error("结局事件没有紧随节点进入。");
+        throw new SfProjectCopyError("/source_49526642ec1cf619ef65a476", "结局事件没有紧随节点进入。");
       if (narrative.lastEnteredNodeSequence !== enteredSequence)
-        throw new Error("结局事件引用的节点尚未正式进入。");
+        throw new SfProjectCopyError("/source_0c8f02e301c52fffc8635b34", "结局事件引用的节点尚未正式进入。");
       narrative.completedAtSequence = event.sequence;
       break;
     }
@@ -984,24 +983,24 @@ function runtimeReplaySnapshotSourceV1(value: unknown): string | null {
       const original = root ? value : descriptor?.value;
       root = false;
       if ((descriptor && !("value" in descriptor)) || !Object.is(original, entry)
-        || Object.is(entry, -0)) throw new Error("not a lossless JSON snapshot");
+        || Object.is(entry, -0)) throw new SfProjectCopyError("/source_af84c8f695106d82ded0de6f", "not a lossless JSON snapshot");
       const type = typeof entry;
       if (type === "undefined" || type === "function" || type === "symbol"
         || type === "bigint" || (type === "number" && !Number.isFinite(entry))) {
-        throw new Error("not a lossless JSON value");
+        throw new SfProjectCopyError("/source_e14eb9754cbbf7b171a0d6e5", "not a lossless JSON value");
       }
       if (entry !== null && type === "object") {
         const array = Array.isArray(entry);
         const prototype = Object.getPrototypeOf(entry);
         if ((!array && prototype !== Object.prototype && prototype !== null)
           || (array && prototype !== Array.prototype)
-          || Object.getOwnPropertySymbols(entry).length > 0) throw new Error("not plain JSON");
+          || Object.getOwnPropertySymbols(entry).length > 0) throw new SfProjectCopyError("/source_22cd6bb4c2623cde0e50556e", "not plain JSON");
         for (const name of Object.getOwnPropertyNames(entry)) {
           if (array && name === "length") continue;
           if (array && (!/^(?:0|[1-9]\d*)$/.test(name)
-            || Number(name) >= (entry as unknown[]).length)) throw new Error("not a JSON array index");
+            || Number(name) >= (entry as unknown[]).length)) throw new SfProjectCopyError("/source_5520b6a200036da39137e326", "not a JSON array index");
           const property = Object.getOwnPropertyDescriptor(entry, name)!;
-          if (!("value" in property) || !property.enumerable) throw new Error("not a data snapshot");
+          if (!("value" in property) || !property.enumerable) throw new SfProjectCopyError("/source_ecb7f3919827a48791935c36", "not a data snapshot");
         }
       }
       return entry;
@@ -1116,7 +1115,7 @@ async function assertSessionWorkspace(input: {
   projectId: number;
 }): Promise<void> {
   if (!(await db.projects.get(input.projectId)))
-    throw new Error("产品运行会话所属项目不存在。");
+    throw new SfProjectCopyError("/source_c77eb4eebbb836ff0f0f2b69", "产品运行会话所属项目不存在。");
 }
 
 function defaultSeed(): string {
@@ -1133,16 +1132,16 @@ async function prepareProductRuntimeSessionRecord(
 ): Promise<ProductRuntimeSession> {
   await assertSessionWorkspace(input);
   if (!PRODUCT_RUNTIME_KINDS.includes(input.kind))
-    throw new Error("未知产品运行会话类型。");
+    throw new SfProjectCopyError("/source_85114dc3a21bb55569c64294", "未知产品运行会话类型。");
   const title = input.title.trim();
-  if (!title || title.length > 200) throw new Error("产品运行会话标题无效。");
+  if (!title || title.length > 200) throw new SfProjectCopyError("/source_9d91d5ecc6e5ddc60d6dd885", "产品运行会话标题无效。");
   const initialState = parseProductRuntimeState(
     input.initialState ?? EMPTY_PRODUCT_RUNTIME_STATE,
   );
   if (initialState.lastSequence !== 0)
-    throw new Error("ProductRuntime 初始状态 lastSequence 必须为 0。");
+    throw new SfProjectCopyError("/source_317884a530cae81b9356f313", "ProductRuntime 初始状态 lastSequence 必须为 0。");
   const canonSnapshot = input.canonSnapshot ?? { version: 1, sources: [] };
-  if (!isObject(canonSnapshot)) throw new Error("Canon 冻结快照必须是对象。");
+  if (!isObject(canonSnapshot)) throw new SfProjectCopyError("/source_eef6b121f3984bbee4ad8b37", "Canon 冻结快照必须是对象。");
   const now = Date.now();
   const initialStateJson = JSON.stringify(initialState);
   const session: ProductRuntimeSession = {
@@ -1184,8 +1183,8 @@ async function assertNewProductRuntimeBranchOrigin(
     canonSnapshotJson: stableJson(input.canonSnapshot ?? { version: 1, sources: [] }), runtimeSourceHash,
   });
   const native = input.initialState?.avgRules != null || input.initialState?.avgReading != null;
-  if (branchOrigin && (input.origin !== 'branch' || !native)) throw new Error('[avg-branch-origin] 新游戏不能携带分支记录');
-  if (native && input.origin === 'branch' && !branchOrigin) throw new Error('[avg-branch-origin] 新分支缺少来源记录');
+  if (branchOrigin && (input.origin !== 'branch' || !native)) throw new SfProjectCopyError("/source_b64acda23bd74c1f3c3b132d", '[avg-branch-origin] 新游戏不能携带分支记录');
+  if (native && input.origin === 'branch' && !branchOrigin) throw new SfProjectCopyError("/source_d033dac004c7395222ae42d8", '[avg-branch-origin] 新分支缺少来源记录');
 }
 
 export async function prepareReleasedProductRuntimeSessionRecordV1(
@@ -1205,7 +1204,7 @@ export async function prepareReleasedProductRuntimeSessionRecordV1(
     productRelease.worldId !== input.worldId ||
     productRelease.workId !== input.workId
   ) {
-    throw new Error("上层产品的 ProductRelease 绑定无效。");
+    throw new SfProjectCopyError("/source_8c821119e2b7fd079811099e", "上层产品的 ProductRelease 绑定无效。");
   }
   const manifest = await verifyProductReleaseManifest(productRelease.manifestJson, reader);
   const runtimePackage = requirePlayableProductRuntimePackage(manifest.runtimePackage);
@@ -1265,14 +1264,14 @@ export async function preparePreviewProductRuntimeSessionRecordV1(
     ...productRuntimeContentReaderV1(input.kind),
   });
   if (verified.runtimeSourceHash !== input.runtimeSourceHash) {
-    throw new Error("上层产品的 Build Preview 冻结绑定无效。");
+    throw new SfProjectCopyError("/source_0bd05b09a076ae4adc70fcdc", "上层产品的 Build Preview 冻结绑定无效。");
   }
   assertProductOwnedRuntimeNewWorkV1(verified.runtimePackage, '创建新试玩或运行分支');
   const sourceBuild = source?.kind === 'build' ? source.build : null;
   if (verified.runtimePackage.productType === 'text-open-world'
     && (!sourceBuild || sourceBuild.packageHash !== verified.runtimeSourceHash
       || sourceBuild.previewHash !== input.expectedPreviewHash)) {
-    throw new Error('[product-runtime] 文字开放世界试玩来源在准备期间发生变化。');
+    throw new SfProjectCopyError("/source_7a7f9204971cce9826158ff4", '[product-runtime] 文字开放世界试玩来源在准备期间发生变化。');
   }
   if (source) await assertFormalRuntimeSourceRecordsUnchangedV1(source);
   if (input.origin === 'branch') await consumeProductRuntimeBranchPreparationV1(input.kind, input.initialState, verified.runtimeSourceHash);
@@ -1311,11 +1310,11 @@ export async function insertPreparedProductRuntimeSessionV1(
   session: ProductRuntimeSession,
 ): Promise<ProductRuntimeSession> {
   if (session.id != null || preparedProductRuntimeSessionsV1.get(session) !== stableJson(session)) {
-    throw new Error("未经验证准备的正式产品会话不得写入。");
+    throw new SfProjectCopyError("/source_c5318ff2fff7d5576f9f4d8b", "未经验证准备的正式产品会话不得写入。");
   }
   const source = preparedTextOpenWorldSourcesV1.get(session);
   if (session.kind === 'text-open-world') {
-    if (!source) throw new Error('[product-runtime] 文字开放世界缺少已验证的新来源准入。');
+    if (!source) throw new SfProjectCopyError("/source_7570f9579d5347618cdf9216", '[product-runtime] 文字开放世界缺少已验证的新来源准入。');
     const committed = structuredClone(session);
     return db.transaction('rw', [db.productRuntimeSessions,
       ...(source.kind === 'release' ? [db.productReleases]
@@ -1344,7 +1343,7 @@ export function assertFrozenRuntimePackageSessionV1(input: {
   if (
     input.session.kind !== runtimePackage.productType
   ) {
-    throw new Error(`${runtimePackage.productType} 与会话类型不匹配。`);
+    throw ((sfErrorP04) => new SfProjectCopyError("/source_83d7ea2ad0e463a7b3560076", `${sfErrorP04} 与会话类型不匹配。`, {p0: sfErrorP04}))(`${(runtimePackage.productType)}`);
   }
   const initial = parseProductRuntimeState(
     input.session.initialState ?? EMPTY_PRODUCT_RUNTIME_STATE,
@@ -1370,7 +1369,7 @@ export function assertFrozenRuntimePackageSessionV1(input: {
       narrative.visitedNodeKeys.length !== 1 ||
       narrative.visitedNodeKeys[0] !== runtimePackage.narrative.entryNodeKey);
   if (sourceMismatch || entryMismatch) {
-    throw new Error("上层产品初始叙事必须来自绑定 RuntimePackage 的冻结内容。");
+    throw new SfProjectCopyError("/source_de1aabac648e6e27a82f2cf8", "上层产品初始叙事必须来自绑定 RuntimePackage 的冻结内容。");
   }
   assertFrozenProductRuntimeStateV1({
     initial,
@@ -1411,7 +1410,7 @@ export async function readSessionEvents(
       event.projectId !== session.projectId ||
       (event.worldGroupId ?? null) !== (session.worldGroupId ?? null)
     ) {
-      throw new Error(`演化事件 ${event.id ?? "?"} 作用域与会话不一致。`);
+      throw ((sfErrorP03) => new SfProjectCopyError("/source_98ab71ee726643ccd937bff2", `演化事件 ${sfErrorP03} 作用域与会话不一致。`, {p0: sfErrorP03}))(`${(event.id ?? "?")}`);
     }
   }
   return events.filter((event) => event.sequence <= throughSequence);
@@ -1453,7 +1452,7 @@ export async function updateProductRuntimeSessionHeadV1(input: {
     runtimeHeadStateHash: input.stateHash,
     updatedAt: input.updatedAt,
   });
-  if (!updated) throw new Error("运行会话不存在，无法更新运行态缓存。");
+  if (!updated) throw new SfProjectCopyError("/source_716f5c0d03c38e429a82cb72", "运行会话不存在，无法更新运行态缓存。");
 }
 
 /**
@@ -1469,23 +1468,23 @@ export async function completeProductRuntimeSessionV1(input: {
   expectedStateHash: string;
 }): Promise<boolean> {
   if (!Number.isSafeInteger(input.sessionId) || input.sessionId < 1) {
-    throw new Error("运行会话 id 无效。");
+    throw new SfProjectCopyError("/source_7f3e902ed46599c80d14d2fa", "运行会话 id 无效。");
   }
   if (!Number.isSafeInteger(input.expectedSequence) || input.expectedSequence < 0) {
-    throw new Error("运行会话完成序号无效。");
+    throw new SfProjectCopyError("/source_9edd5a631dc0c2ef542eb750", "运行会话完成序号无效。");
   }
   if (typeof input.expectedStateJson !== "string" || !input.expectedStateJson) {
-    throw new Error("运行会话完成状态无效。");
+    throw new SfProjectCopyError("/source_e2bbdaa71103d7748b6f32db", "运行会话完成状态无效。");
   }
   if (!/^[a-f0-9]{64}$/.test(input.expectedStateHash)) {
-    throw new Error("运行会话完成状态 Hash 无效。");
+    throw new SfProjectCopyError("/source_4bf6a2315b36dbeb3ad33ade", "运行会话完成状态 Hash 无效。");
   }
   const expectedState = parseProductRuntimeState(input.expectedStateJson);
   if (expectedState.lastSequence !== input.expectedSequence) {
-    throw new Error("运行会话完成状态与序号不一致。");
+    throw new SfProjectCopyError("/source_3031b6877a3fb59d3797233e", "运行会话完成状态与序号不一致。");
   }
   if (await hashStateJson(input.expectedStateJson) !== input.expectedStateHash) {
-    throw new Error("运行会话完成状态 Hash 不匹配。");
+    throw new SfProjectCopyError("/source_d203b97ba7f2af040cdebff6", "运行会话完成状态 Hash 不匹配。");
   }
   return db.transaction(
     "rw",
@@ -1493,7 +1492,7 @@ export async function completeProductRuntimeSessionV1(input: {
     db.productRuntimeEvents,
     async () => {
       const session = await db.productRuntimeSessions.get(input.sessionId);
-      if (!session) throw new Error("产品运行会话不存在。");
+      if (!session) throw new SfProjectCopyError("/source_7208fd017e0c2ee04a16ef00", "产品运行会话不存在。");
       const latest = await db.productRuntimeEvents
         .where("[sessionId+sequence]")
         .between(
@@ -1513,7 +1512,7 @@ export async function completeProductRuntimeSessionV1(input: {
         status: "completed",
         updatedAt: Math.max(Date.now(), session.updatedAt + 1),
       });
-      if (!updated) throw new Error("运行会话完成态写入失败。");
+      if (!updated) throw new SfProjectCopyError("/source_451f605465ae6c9cf0692eb4", "运行会话完成态写入失败。");
       return true;
     },
   );
@@ -1531,7 +1530,7 @@ async function verifyNativeAvgInitialSnapshot(session: ProductRuntimeSession): P
   // skip the frozen native package guard and return a still-valid head cache.
   // Source verification has already rejected non-playable V2 carriers.
   if (!nativeHint && source.runtimePackage.version !== 2) return false
-  if (session.runtimeSourceHash !== source.packageHash) throw new Error('[avg] 运行来源 hash 不一致')
+  if (session.runtimeSourceHash !== source.packageHash) throw new SfProjectCopyError("/source_aa751835ba7ac108c2e01de8", '[avg] 运行来源 hash 不一致')
   const branchOrigin = await verifyProductOwnedBranchOriginV1({ ...session, initialState: initial })
   assertFrozenRuntimePackageSessionV1({ session: { kind: session.kind, initialState: parseProductRuntimeState(session.initialStateJson) },
     runtimePackage: source.runtimePackage, runtimeSourceHash: source.packageHash,
@@ -1596,7 +1595,7 @@ export async function readProductRuntimeState(
   throughSequence = Number.MAX_SAFE_INTEGER,
 ): Promise<ProductRuntimeState> {
   const session = await db.productRuntimeSessions.get(sessionId);
-  if (!session) throw new Error("产品运行会话不存在。");
+  if (!session) throw new SfProjectCopyError("/source_7208fd017e0c2ee04a16ef00", "产品运行会话不存在。");
   if (throughSequence === Number.MAX_SAFE_INTEGER) {
     return (await readVerifiedProductRuntimeHeadV1(session)).state;
   }
@@ -1631,10 +1630,10 @@ async function appendBuiltEvent(
       ...(frozen ? [db.productReleases, db.productBuilds, db.productProductions, db.productProductionBriefs] : [])],
     async () => {
       const session = await db.productRuntimeSessions.get(sessionId);
-      if (!session) throw new Error("产品运行会话不存在。");
+      if (!session) throw new SfProjectCopyError("/source_7208fd017e0c2ee04a16ef00", "产品运行会话不存在。");
       if (frozen && previewSession) await assertFormalRuntimeSourceUnchangedV1({ previewSession, session, frozen });
       if (session.status !== "active")
-        throw new Error("只有 active 会话可以追加事件。");
+        throw new SfProjectCopyError("/source_1511224512b3e34cf143d029", "只有 active 会话可以追加事件。");
       const events = await readSessionEvents(session);
       const state = replayProductRuntimeEvents(
         parseProductRuntimeState(session.initialStateJson),
@@ -1681,12 +1680,12 @@ export async function appendProductRuntimeEvent(input: {
     // Keep established diagnostics for existing callers. Only the allowlist
     // above grants access, including when new event kinds are registered.
     if (type.startsWith("adventure.")) {
-      throw new Error("受治理的文字冒险事件只能通过 commitAdventureAction() 生成。");
+      throw new SfProjectCopyError("/source_2ac81af5df256cccec5a8789", "受治理的文字冒险事件只能通过 commitAdventureAction() 生成。");
     }
     if (type.startsWith("text-open-world.")) {
-      throw new Error("受治理的文字开放世界vNext事件只能通过对应的专用命令API生成。");
+      throw new SfProjectCopyError("/source_ccfd811717cf01089f015f95", "受治理的文字开放世界vNext事件只能通过对应的专用命令API生成。");
     }
-    throw new Error(`受治理的运行事件 ${type} 只能通过对应的专用命令 API 生成。`);
+    throw ((sfErrorP02) => new SfProjectCopyError("/source_eb478165e35164def886b062", `受治理的运行事件 ${sfErrorP02} 只能通过对应的专用命令 API 生成。`, {p0: sfErrorP02}))(`${(type)}`);
   }
   const submittedJson = JSON.stringify(input.payload);
   return appendBuiltEvent(sessionId, ({ sequence }) => {
@@ -1714,7 +1713,7 @@ export async function readProductRuntimeStateVersion(sessionId: number): Promise
   stateHash: string;
 }> {
   const session = await db.productRuntimeSessions.get(sessionId);
-  if (!session) throw new Error("产品运行会话不存在。");
+  if (!session) throw new SfProjectCopyError("/source_7208fd017e0c2ee04a16ef00", "产品运行会话不存在。");
   const head = await readVerifiedProductRuntimeHeadV1(session);
   return {
     sequence: head.sequence,
@@ -1747,16 +1746,16 @@ async function commitNarrativeChoiceWithState(input: {
   const choiceKey = input.choiceKey.trim();
   const baseStateHash = input.baseStateHash.trim();
   if (!choiceKey || choiceKey.length > 200)
-    throw new Error("请选择有效的 Choice。");
+    throw new SfProjectCopyError("/source_f0826cec28a6ea9173b52da1", "请选择有效的 Choice。");
   if (!Number.isInteger(input.baseSequence) || input.baseSequence < 0)
-    throw new Error("选择 baseSequence 无效。");
+    throw new SfProjectCopyError("/source_a87525758827f9338a8e337b", "选择 baseSequence 无效。");
   if (!/^[a-f0-9]{64}$/.test(baseStateHash))
-    throw new Error("选择 baseStateHash 无效。");
+    throw new SfProjectCopyError("/source_18852f94f5bcd5895485b34a", "选择 baseStateHash 无效。");
   // Hashing a long replayed state is external async work. Resolve it before
   // entering the write transaction; Dexie transaction zones must not span
   // browser crypto promises or they can become inactive/intermittently hang.
   const previewSession = await db.productRuntimeSessions.get(input.sessionId);
-  if (!previewSession) throw new Error("产品运行会话不存在。");
+  if (!previewSession) throw new SfProjectCopyError("/source_7208fd017e0c2ee04a16ef00", "产品运行会话不存在。");
   const previewEvents = await readSessionEvents(previewSession);
   const previewState = replayProductRuntimeEvents(
     parseProductRuntimeState(previewSession.initialStateJson),
@@ -1771,7 +1770,7 @@ async function commitNarrativeChoiceWithState(input: {
       const payload = parseEventPayload(prior);
       if (prior.type !== 'narrative.choice.committed' || payload.choiceKey !== choiceKey
         || prior.baseSequence !== input.baseSequence || prior.baseStateHash !== baseStateHash) {
-        throw new Error('选择 commandId 已被不同命令使用。');
+        throw new SfProjectCopyError("/source_954f8828c98073771237f092", '选择 commandId 已被不同命令使用。');
       }
       return { event: prior, state: previewState, appendedEvents: [] };
     }
@@ -1785,7 +1784,7 @@ async function commitNarrativeChoiceWithState(input: {
       ...(frozen ? [db.productReleases, db.productBuilds, db.productProductions, db.productProductionBriefs] : [])],
     async () => {
       const session = await db.productRuntimeSessions.get(input.sessionId);
-      if (!session) throw new Error("产品运行会话不存在。");
+      if (!session) throw new SfProjectCopyError("/source_7208fd017e0c2ee04a16ef00", "产品运行会话不存在。");
       const prior = await db.productRuntimeEvents
         .where("[sessionId+commandId]")
         .equals([input.sessionId, commandId])
@@ -1798,7 +1797,7 @@ async function commitNarrativeChoiceWithState(input: {
           prior.baseSequence !== input.baseSequence ||
           prior.baseStateHash !== baseStateHash
         ) {
-          throw new Error("选择 commandId 已被不同命令使用。");
+          throw new SfProjectCopyError("/source_954f8828c98073771237f092", "选择 commandId 已被不同命令使用。");
         }
         const previewContainsPrior = previewEvents.some(
           (event) => event.id === prior.id,
@@ -1816,7 +1815,7 @@ async function commitNarrativeChoiceWithState(input: {
         await assertFormalRuntimeSourceUnchangedV1({ previewSession, session, frozen });
       }
       if (session.status !== "active")
-        throw new Error("只有 active 会话可以提交选择。");
+        throw new SfProjectCopyError("/source_0a1986e783162f538d243a2c", "只有 active 会话可以提交选择。");
       const latest = await db.productRuntimeEvents
         .where("[sessionId+sequence]")
         .between(
@@ -1829,13 +1828,13 @@ async function commitNarrativeChoiceWithState(input: {
         latestSequence !== input.baseSequence ||
         previewState.lastSequence !== input.baseSequence
       ) {
-        throw new Error("叙事分支已变化，请刷新后重试。");
+        throw new SfProjectCopyError("/source_22f58b864d36e8723ca2d145", "叙事分支已变化，请刷新后重试。");
       }
       if (
         previewSession.id !== session.id ||
         previewStateHash !== baseStateHash
       ) {
-        throw new Error("叙事状态已变化，请刷新后重试。");
+        throw new SfProjectCopyError("/source_a479af2059e912c62e80a4f0", "叙事状态已变化，请刷新后重试。");
       }
       const state = previewState;
       const narrative = state.narrative;
@@ -1845,15 +1844,15 @@ async function commitNarrativeChoiceWithState(input: {
         narrative.completed ||
         !narrative.currentNodeKey
       ) {
-        throw new Error("当前会话没有可提交选择的 ProductRelease 叙事。");
+        throw new SfProjectCopyError("/source_28d0a410e92278a992573c55", "当前会话没有可提交选择的 ProductRelease 叙事。");
       }
       if (!narrative.availableChoiceKeys?.includes(choiceKey))
-        throw new Error("所选 Choice 当前不可用。");
+        throw new SfProjectCopyError("/source_3fc0b41a3abb6947ddf6a560", "所选 Choice 当前不可用。");
       const choice = narrative.choices?.find(
         (item) => item.choiceKey === choiceKey,
       );
       if (!choice || choice.sourceNodeKey !== narrative.currentNodeKey)
-        throw new Error("所选 Choice 不属于当前节点。");
+        throw new SfProjectCopyError("/source_429bf1d95e6f411ce9bbfb6a", "所选 Choice 不属于当前节点。");
       assertProductNarrativeChoiceReadyV1({ session, state, choice });
       const event: ProductRuntimeEvent = {
         projectId: session.projectId,
@@ -1965,7 +1964,7 @@ export type NormalizedProductRuntimeCheckpointV1 = ProductRuntimeCheckpoint & {
 export function parseProductRuntimeCheckpointV1(
   value: unknown,
 ): NormalizedProductRuntimeCheckpointV1 {
-  if (!isObject(value)) throw new Error("检查点记录必须是对象。");
+  if (!isObject(value)) throw new SfProjectCopyError("/source_3b39db8317abf53d1df769af", "检查点记录必须是对象。");
   const id = value.id === undefined
     ? undefined
     : assertFiniteInteger(value.id, "检查点 id", 1, Number.MAX_SAFE_INTEGER);
@@ -1997,22 +1996,22 @@ export function parseProductRuntimeCheckpointV1(
   );
   if (typeof value.name !== "string" || !value.name.trim() || value.name !== value.name.trim()
     || value.name.length > 200) {
-    throw new Error("检查点名称无效。");
+    throw new SfProjectCopyError("/source_11b8f08682df5f029ec267bd", "检查点名称无效。");
   }
   const normalizedPurpose = normalizeProductRuntimeCheckpointPurposeV1({
     purpose: value.purpose,
     subjectKey: value.subjectKey,
   });
   if (value.subjectKey != null && value.subjectKey !== normalizedPurpose.subjectKey) {
-    throw new Error("检查点对象不是规范字符串。");
+    throw new SfProjectCopyError("/source_1afe3f201ad862d711b0b830", "检查点对象不是规范字符串。");
   }
-  if (typeof value.stateJson !== "string") throw new Error("检查点状态正文无效。");
+  if (typeof value.stateJson !== "string") throw new SfProjectCopyError("/source_8ce5a6de35a33bc74dc31d66", "检查点状态正文无效。");
   const state = parseProductRuntimeState(value.stateJson);
   if (state.lastSequence !== throughSequence) {
-    throw new Error("检查点状态序号与 throughSequence 不一致。");
+    throw new SfProjectCopyError("/source_0d7d76932499567d87ef37b7", "检查点状态序号与 throughSequence 不一致。");
   }
   if (typeof value.stateHash !== "string" || !/^[a-f0-9]{64}$/.test(value.stateHash)) {
-    throw new Error("检查点状态 Hash 无效。");
+    throw new SfProjectCopyError("/source_9a28ab7a3cf7c2ba64e10c6f", "检查点状态 Hash 无效。");
   }
   const createdAt = assertFiniteInteger(
     value.createdAt,
@@ -2044,9 +2043,9 @@ export async function createProductRuntimeCheckpoint(input: {
   createdAt?: number;
 }): Promise<ProductRuntimeCheckpoint> {
   if (!Number.isInteger(input.sessionId) || input.sessionId < 1) {
-    throw new Error("检查点 sessionId 无效。");
+    throw new SfProjectCopyError("/source_0beb08f556d0e462b2942931", "检查点 sessionId 无效。");
   }
-  if (typeof input.name !== "string") throw new Error("检查点名称无效。");
+  if (typeof input.name !== "string") throw new SfProjectCopyError("/source_11b8f08682df5f029ec267bd", "检查点名称无效。");
   const purpose = normalizeProductRuntimeCheckpointPurposeV1(input);
   return db.transaction(
     "rw",
@@ -2055,7 +2054,7 @@ export async function createProductRuntimeCheckpoint(input: {
     db.productRuntimeCheckpoints,
     async () => {
       const session = await db.productRuntimeSessions.get(input.sessionId);
-      if (!session) throw new Error("产品运行会话不存在。");
+      if (!session) throw new SfProjectCopyError("/source_7208fd017e0c2ee04a16ef00", "产品运行会话不存在。");
       const events = await readSessionEvents(session);
       const latest = events.reduce(
         (max, event) => Math.max(max, event.sequence),
@@ -2067,7 +2066,7 @@ export async function createProductRuntimeCheckpoint(input: {
         throughSequence < 0 ||
         throughSequence > latest
       ) {
-        throw new Error("检查点序号不在会话事件范围内。");
+        throw new SfProjectCopyError("/source_52e6cccb551305dd4edac7ae", "检查点序号不在会话事件范围内。");
       }
       const state = replayProductRuntimeEvents(
         parseProductRuntimeState(session.initialStateJson),
@@ -2075,14 +2074,14 @@ export async function createProductRuntimeCheckpoint(input: {
         throughSequence,
       );
       if (state.lastSequence !== throughSequence) {
-        throw new Error("检查点序号不是可重放的会话事件边界。");
+        throw new SfProjectCopyError("/source_1e648096932b5e882ca6b6f8", "检查点序号不是可重放的会话事件边界。");
       }
       const stateJson = JSON.stringify(state);
       const name = input.name.trim() || `检查点 ${throughSequence}`;
-      if (name.length > 200) throw new Error("检查点名称不能超过 200 个字符。");
+      if (name.length > 200) throw new SfProjectCopyError("/source_82c8939719fe27c801fb8dcf", "检查点名称不能超过 200 个字符。");
       const createdAt = input.createdAt ?? Date.now();
       if (!Number.isSafeInteger(createdAt) || createdAt < 0) {
-        throw new Error("检查点创建时间无效。");
+        throw new SfProjectCopyError("/source_b32734a907dc2072838a655d", "检查点创建时间无效。");
       }
       const checkpoint: ProductRuntimeCheckpoint = {
         projectId: session.projectId,
@@ -2142,21 +2141,21 @@ export async function recoverProductRuntimeCheckpointFromEventsV1(
   checkpointId: number,
 ): Promise<RecoveredProductRuntimeCheckpointV1> {
   const damaged = await db.productRuntimeCheckpoints.get(checkpointId);
-  if (!damaged) throw new Error("待恢复的产品运行检查点不存在。");
+  if (!damaged) throw new SfProjectCopyError("/source_0c158079379c26846de9dbc1", "待恢复的产品运行检查点不存在。");
   if (await verifyProductRuntimeCheckpoint(checkpointId)) {
-    throw new Error("产品运行检查点完整，无需恢复。");
+    throw new SfProjectCopyError("/source_6044e8f89772dab89584a6af", "产品运行检查点完整，无需恢复。");
   }
   const session = await db.productRuntimeSessions.get(damaged.sessionId);
   if (
     !session ||
     session.projectId !== damaged.projectId ||
     (session.worldGroupId ?? null) !== (damaged.worldGroupId ?? null)
-  ) throw new Error("损坏检查点与产品运行会话作用域不一致。");
+  ) throw new SfProjectCopyError("/source_87c54d7326f99b7f048255f2", "损坏检查点与产品运行会话作用域不一致。");
 
   const events = await readSessionEvents(session);
   const latestSequence = events[events.length - 1]?.sequence ?? 0;
   if (!Number.isInteger(damaged.throughSequence) || damaged.throughSequence < 0 || damaged.throughSequence > latestSequence) {
-    throw new Error("损坏检查点序号超出可恢复事件范围。");
+    throw new SfProjectCopyError("/source_bacd062590febd7bf9cd8fb0", "损坏检查点序号超出可恢复事件范围。");
   }
   const recoveryName = `恢复 #${checkpointId} · ${damaged.name}`.slice(0, 200);
   const candidates = (await db.productRuntimeCheckpoints
@@ -2179,7 +2178,7 @@ export async function recoverProductRuntimeCheckpointFromEventsV1(
     sessionId: session.id!, throughSequence: damaged.throughSequence, name: recoveryName,
   });
   if (!await verifyProductRuntimeCheckpoint(checkpoint.id!)) {
-    throw new Error("事件重放生成的恢复检查点未通过完整性复验。");
+    throw new SfProjectCopyError("/source_7c2149900853bb37c0a47b00", "事件重放生成的恢复检查点未通过完整性复验。");
   }
   return { checkpoint, damagedCheckpointId: checkpointId, recoveryBaseCheckpointId };
 }
@@ -2216,7 +2215,7 @@ async function branchProductRuntimeSessionInternal(
 ): Promise<ProductRuntimeSession> {
   input = structuredClone(input);
   const parent = await db.productRuntimeSessions.get(input.parentSessionId);
-  if (!parent) throw new Error("父产品运行会话不存在。");
+  if (!parent) throw new SfProjectCopyError("/source_fa3c92ac46ed136e19004f36", "父产品运行会话不存在。");
   const parentBinding = runtimeBranchParentBindingV1(parent);
   const source = await captureFormalRuntimeSourceRecordsV1(parent);
   await verifyProductRuntimeSessionSourceV1({ scope: {
@@ -2233,7 +2232,7 @@ async function branchProductRuntimeSessionInternal(
     input.throughSequence < 0 ||
     input.throughSequence > latest
   )
-    throw new Error("分支序号不在父会话事件范围内。");
+    throw new SfProjectCopyError("/source_9dff65eed3ada3b8ccd1efe7", "分支序号不在父会话事件范围内。");
   const cutEvents = stableJson(events.filter(event => event.sequence <= input.throughSequence)
     .sort((a, b) => a.sequence - b.sequence));
   const cutpoint = replayProductRuntimeEvents(
@@ -2269,7 +2268,7 @@ async function branchProductRuntimeSessionInternal(
       origin: "branch",
     }, lineage);
   } else {
-    if (source.kind !== 'build') throw new Error("运行分支绑定的 Build Preview 不存在。");
+    if (source.kind !== 'build') throw new SfProjectCopyError("/source_9df4de215d36286dc272c5a4", "运行分支绑定的 Build Preview 不存在。");
     prepared = await preparePreviewProductRuntimeSessionRecordV1({
       ...childInput,
       worldId: parent.worldId,
@@ -2292,14 +2291,14 @@ async function branchProductRuntimeSessionInternal(
   return db.transaction('rw', scopeTransactionTables(...tables), async () => {
     const currentParent = await db.productRuntimeSessions.get(parent.id!);
     if (!currentParent || runtimeBranchParentBindingV1(currentParent) !== parentBinding) {
-      throw new Error("分支创建期间父会话或冻结绑定发生变化。");
+      throw new SfProjectCopyError("/source_d494302ef7c16e60cd67ed07", "分支创建期间父会话或冻结绑定发生变化。");
     }
     await resolveScope({ scope: { projectId: currentParent.projectId,
       worldId: currentParent.worldId!, workId: currentParent.workId! } });
     const currentEvents = (await readSessionEvents(currentParent, input.throughSequence))
       .sort((a, b) => a.sequence - b.sequence);
     if (stableJson(currentEvents) !== cutEvents) {
-      throw new Error("分支创建期间父会话切点事件发生变化。");
+      throw new SfProjectCopyError("/source_9293e195c86f2c3501395fa2", "分支创建期间父会话切点事件发生变化。");
     }
     await assertFormalRuntimeSourceRecordsUnchangedV1(source);
     const child = await insertPreparedProductRuntimeSessionV1(prepared);
@@ -2308,9 +2307,7 @@ async function branchProductRuntimeSessionInternal(
         parent: currentParent, child, throughSequence: input.throughSequence, state, events,
       });
     } catch (cause) {
-      throw new Error(
-        `${parent.kind} 分支扩展复制失败:${cause instanceof Error ? cause.message : String(cause)}`,
-      );
+      throw ((sfErrorP0, sfErrorP1) => new SfProjectCopyError("/source_20fb0066c7eb3489cd2282d5", `${sfErrorP0} 分支扩展复制失败:${sfErrorP1}`, {p0: sfErrorP0, p1: sfErrorP1}))(`${(parent.kind)}`, `${(cause instanceof Error ? cause.message : String(cause))}`);
     }
     return child;
   });
@@ -2347,16 +2344,16 @@ export async function deleteProductRuntimeSession(
         const parent = await db.productRuntimeSessions.get(sessionId);
         if (!parent || ['projectId', 'worldId', 'workId', 'worldGroupId', 'kind', 'runtimeSourceHash', 'productBuildId', 'productReleaseId']
           .some(key => (parent[key as keyof ProductRuntimeSession] ?? null) !== (child[key as keyof ProductRuntimeSession] ?? null)))
-          throw new Error('[avg-branch-origin] 父会话来源或作用域不一致，保留存档');
+          throw new SfProjectCopyError("/source_8faa0b109fbbee7aecee187c", '[avg-branch-origin] 父会话来源或作用域不一致，保留存档');
         const events = await readSessionEvents(parent);
         const through = child.parentThroughSequence;
         const latest = events.reduce((max, event) => Math.max(max, event.sequence), 0);
         if (through == null || !Number.isSafeInteger(through) || through < 0 || through > latest)
-          throw new Error('[avg-branch-origin] 分叉序号无效，保留存档');
+          throw new SfProjectCopyError("/source_badeefc66db12697edffa8f8", '[avg-branch-origin] 分叉序号无效，保留存档');
         const expected = replayProductRuntimeEvents(parseProductRuntimeState(parent.initialStateJson), events, through);
         rebaseProductRuntimeStateForBranchV1(expected, through);
         expected.lastSequence = 0;
-        if (stableJson(expected) !== stableJson(initial)) throw new Error('[avg-branch-origin] 父事件无法重建分支初态，保留存档');
+        if (stableJson(expected) !== stableJson(initial)) throw new SfProjectCopyError("/source_3726973ff5bc6c46bd56c249", '[avg-branch-origin] 父事件无法重建分支初态，保留存档');
         const canon = await createProductOwnedBranchOriginV1({ parent, state: initial, events, throughSequence: through });
         await db.productRuntimeSessions.update(child.id!, { canonSnapshotJson: stableJson(canon) });
       }

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
 import { create } from 'zustand'
 import { db } from '../lib/db/schema'
 import { exportProjectJSON, importProjectJSON } from '../lib/export/json-export'
@@ -32,7 +33,7 @@ let detailSequence = 0
 
 export async function readBackupOwner(projectId: number): Promise<BackupOwner> {
   const project = await db.projects.get(projectId)
-  if (!project?.workspaceUid) throw new Error('工作区已不存在，未创建快照。')
+  if (!project?.workspaceUid) throw new SfProjectCopyError("/source_e84f0f70d0543a8f7afb4481", '工作区已不存在，未创建快照。')
   return { projectId, workspaceUid: project.workspaceUid }
 }
 const readOwner = readBackupOwner
@@ -128,7 +129,7 @@ export const useBackupStore = create<BackupStore>((set, get) => ({
     const rows = await db.snapshots.where('projectId').equals(projectId)
       .filter(row => row.type === 'auto').sortBy('createdAt')
     const latest = rows.reverse().find(row => snapshotMatchesOwner(row, owner))
-    if (!sameOwner(await readOwner(projectId), owner)) throw new Error('工作区身份已改变。')
+    if (!sameOwner(await readOwner(projectId), owner)) throw new SfProjectCopyError("/source_91516f448150df4619b3e966", '工作区身份已改变。')
     set(state => {
       const current = state.autoStatus[key]
       if (current !== before && (!latest || (current.lastSuccessAt != null
@@ -147,7 +148,7 @@ export const useBackupStore = create<BackupStore>((set, get) => ({
     try {
       const owner = await readOwner(projectId)
       const snapshots = await db.snapshots.where('projectId').equals(projectId).reverse().sortBy('createdAt')
-      if (!sameOwner(await readOwner(projectId), owner)) throw new Error('工作区身份已改变。')
+      if (!sameOwner(await readOwner(projectId), owner)) throw new SfProjectCopyError("/source_91516f448150df4619b3e966", '工作区身份已改变。')
       if (sequence === listSequence) set({ snapshots, snapshotsOwner: owner, loading: false })
     } catch (error) {
       if (sequence === listSequence) set({ loading: false })
@@ -169,7 +170,7 @@ export const useBackupStore = create<BackupStore>((set, get) => ({
       }
       throw error
     }
-    if (expectedWorkspaceUid != null && owner.workspaceUid !== expectedWorkspaceUid) throw new Error('工作区身份已改变，未创建快照。')
+    if (expectedWorkspaceUid != null && owner.workspaceUid !== expectedWorkspaceUid) throw new SfProjectCopyError("/source_71368e6b59e52c17e1b342d7", '工作区身份已改变，未创建快照。')
     const key = backupOwnerKey(owner)
     if (type === 'auto' && autoRequests.has(key)) return autoRequests.get(key)!
     const updateStatus = (patch: Partial<AutoBackupStatus>) => {
@@ -183,14 +184,14 @@ export const useBackupStore = create<BackupStore>((set, get) => ({
       let createdAt = 0
       try {
         const exportData = await exportProjectJSON(projectId)
-        if (exportData.project.workspaceUid !== owner.workspaceUid) throw new Error('工作区身份已改变，未创建快照。')
+        if (exportData.project.workspaceUid !== owner.workspaceUid) throw new SfProjectCopyError("/source_71368e6b59e52c17e1b342d7", '工作区身份已改变，未创建快照。')
         phase = 'serialize'
         const data = JSON.stringify(exportData)
         const size = new Blob([data]).size
         phase = 'write'
         createdAt = Date.now()
         id = await db.transaction('rw', db.projects, db.snapshots, async () => {
-          if (!sameOwner(await readOwner(projectId), owner)) throw new Error('工作区身份已改变，未创建快照。')
+          if (!sameOwner(await readOwner(projectId), owner)) throw new SfProjectCopyError("/source_71368e6b59e52c17e1b342d7", '工作区身份已改变，未创建快照。')
           return await db.snapshots.add({ projectId, label, type, data, size, createdAt }) as number
         })
       } catch (error) {
@@ -229,7 +230,7 @@ export const useBackupStore = create<BackupStore>((set, get) => ({
 
   restoreSnapshot: async (snapshotId: number) => {
     const snap = await db.snapshots.get(snapshotId)
-    if (!snap) throw new Error('快照不存在')
+    if (!snap) throw new SfProjectCopyError("/source_679cfb3b668c098f87bd9d01", '快照不存在')
 
     const exportData = JSON.parse(snap.data)
     const newProjectId = await importProjectJSON(exportData)
@@ -238,9 +239,9 @@ export const useBackupStore = create<BackupStore>((set, get) => ({
 
   pruneSnapshots: async (projectId: number, expectedWorkspaceUid?: string) => {
     const owner = await readOwner(projectId)
-    if (expectedWorkspaceUid != null && owner.workspaceUid !== expectedWorkspaceUid) throw new Error('工作区身份已改变。')
+    if (expectedWorkspaceUid != null && owner.workspaceUid !== expectedWorkspaceUid) throw new SfProjectCopyError("/source_91516f448150df4619b3e966", '工作区身份已改变。')
     await db.transaction('rw', db.projects, db.snapshots, async () => {
-      if (!sameOwner(await readOwner(projectId), owner)) throw new Error('工作区身份已改变。')
+      if (!sameOwner(await readOwner(projectId), owner)) throw new SfProjectCopyError("/source_91516f448150df4619b3e966", '工作区身份已改变。')
     // 分别处理自动和手动快照
     const autoSnaps = await db.snapshots
       .where('projectId')

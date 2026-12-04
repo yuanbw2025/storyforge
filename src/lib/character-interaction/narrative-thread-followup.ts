@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {CHAT_HISTORY_CAPACITY_V1} from './history-capacity'
 import {assertChatExistingGoalPauseReviewVersionV1} from './narrative-player-pause'
 import {requireChatPlayerRequestV1, supportsChatPlayerPauseV1} from './narrative-player-pause'
@@ -5,7 +6,7 @@ import type {CharacterInteractionRuntimeState} from '../types'
 import type {ChatNarrativeActionV1, ChatNarrativeTriggerStateV1} from '../types/chat-narrative'
 
 type Trigger = Pick<ChatNarrativeTriggerStateV1, 'kind' | 'actionSequences'>
-function fail(message: string): never {throw new Error(`[chat-thread-followup] ${message}`)}
+function fail(message: string): never {throw ((sfErrorP0) => new SfProjectCopyError("/source_f3bd2c626dbc46fe5e1c7555", `[chat-thread-followup] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)}
 
 /** One bounded opportunity, not consent to participate or resume a pause. */
 export function chatThreadFollowupThreadsV1(state: CharacterInteractionRuntimeState, actorKey: string, trigger: Trigger) {

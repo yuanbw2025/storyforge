@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { canonicalProductProductionJsonV2 } from '../product-production/hash'
 import type {
   TextOpenWorldCombatActionAuthorizationV1,
@@ -40,7 +41,7 @@ import {
 const PLAYER_ACTION_CATEGORIES = new Set(['combat-basic-attack', 'combat-skill', 'combat-item', 'escape'])
 const SCALED_COMBAT_ACTION_VERSION = 17
 
-function fail(message: string): never { throw new Error(`[text-open-world-combat-action] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_fc803f407f321214833b7c60", `[text-open-world-combat-action] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 function unique(values: readonly string[]): string[] { return [...new Set(values)] }
 function integer(value: number, label: string, minimum = 0, maximum = 1_000_000_000): number {
   if (!Number.isSafeInteger(value) || value < minimum || value > maximum) fail(`${label}无效`)

@@ -1,8 +1,9 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {CharacterInteractionRuntimeState} from '../types'
 import type {ChatActorGoalV1, ChatNarrativeActionV1, ChatNarrativeTriggerStateV1, ChatPlayerRequestEvidenceV1} from '../types/chat-narrative'
 import {isChatMessageRetrievableV1} from './narrative-retrieval'
 
-function fail(message: string): never {throw new Error(`[chat-player-pause] ${message}`)}
+function fail(message: string): never {throw ((sfErrorP0) => new SfProjectCopyError("/source_c2c11c504587f8a0231084a4", `[chat-player-pause] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)}
 function row(value: unknown, fields: string): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).sort().join(',') !== fields.split(',').sort().join(',')) fail('暂停依据字段无效')
   return value as Record<string, unknown>

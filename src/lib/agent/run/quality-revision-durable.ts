@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { getLang } from '../../../i18n'
 import type { LangCode } from '../../../i18n/catalog'
 import { prepareProseGenerationLocale, translateProseGeneration } from '../../../i18n/prose-generation'
@@ -27,7 +28,7 @@ import { QUALITY_RECHECK_STEP_V1, type QualityRevisionEvidenceV1 } from '../../p
 export function qualityRevisionCallForecastTokensV1(explicitMaxTokens: number, contractOutputBudget: number, calls = 2): number {
   if (Number.isInteger(explicitMaxTokens) && explicitMaxTokens > 0) return explicitMaxTokens
   const share = Math.floor(contractOutputBudget / Math.max(1, calls))
-  if (!Number.isSafeInteger(share) || share < 1) throw new Error('修订轮次缺少可用的会计预算。')
+  if (!Number.isSafeInteger(share) || share < 1) throw new SfProjectCopyError("/source_fadc727d60a08672527c5e12", '修订轮次缺少可用的会计预算。')
   return share
 }
 import type { QualityReviewModeV1 } from '../../prose/quality-review'
@@ -94,9 +95,9 @@ export function qualityRevisionCheckpointPayloadV1(input: { resumePayload: unkno
 export async function runQualityRevisionV1(input: QualityRevisionInputV1): Promise<QualityRevisionViewV1> {
   const locale = input.locale ?? getLang()
   await prepareProseGenerationLocale(locale)
-  if (typeof navigator === 'undefined' || !navigator.locks?.request) throw new Error('当前浏览器无法确认跨页面执行占用，请使用支持安全执行的浏览器。')
+  if (typeof navigator === 'undefined' || !navigator.locks?.request) throw new SfProjectCopyError("/source_53d933e0e3cc07cb04fc66a2", '当前浏览器无法确认跨页面执行占用，请使用支持安全执行的浏览器。')
   return navigator.locks.request(`storyforge:quality-revision:${input.scope.projectId}:${input.scope.workId}:${input.chapterId}`, { ifAvailable: true }, lock => {
-    if (!lock) throw new Error('另一页面正在修订本章，请等待该次运行结束。')
+    if (!lock) throw new SfProjectCopyError("/source_e5063ea6d4a9a58d8ed9f8a1", '另一页面正在修订本章，请等待该次运行结束。')
     return runQualityRevisionLockedV1({ ...input, locale })
   })
 }
@@ -104,19 +105,19 @@ export async function runQualityRevisionV1(input: QualityRevisionInputV1): Promi
 async function runQualityRevisionLockedV1(input: QualityRevisionInputV1 & { locale: LangCode }): Promise<QualityRevisionViewV1> {
   const locale = input.locale
   const chapter = await db.chapters.get(input.chapterId)
-  if (!chapter || chapter.outlineNodeId !== input.outlineNodeId || !await assertRecordInScope(input.scope, 'chapters', chapter, { owner: 'work' })) throw new Error('修订章节不存在或越过当前作品。')
+  if (!chapter || chapter.outlineNodeId !== input.outlineNodeId || !await assertRecordInScope(input.scope, 'chapters', chapter, { owner: 'work' })) throw new SfProjectCopyError("/source_9cbf007c471e48395ae79548", '修订章节不存在或越过当前作品。')
   const review = await readLatestWholeChapterQualityReviewV1({ scope: input.scope, chapterId: input.chapterId, mode: input.mode })
-  if (!review?.current || review.runId !== input.reportRunId || review.report.artifactHash !== input.reportHash) throw new Error('初审报告已变化或过期，请重新选择问题。')
+  if (!review?.current || review.runId !== input.reportRunId || review.report.artifactHash !== input.reportHash) throw new SfProjectCopyError("/source_232d105d09e50e05f78ca4a9", '初审报告已变化或过期，请重新选择问题。')
   const ownedRuns = await readOwnedRows<AgentRunRecord>(input.scope, 'agentRuns', { owner: 'work' })
-  if (ownedRuns.some(row => { try { const c = JSON.parse(row.contractJson); return c.executionBindings?.some((b: { skillId: string }) => b.skillId === 'prose.quality-revise') && c.runtimeBindingHash && c.objective.includes(`报告 ${input.reportHash}`) } catch { return false } })) throw new Error('本轮修订已执行，不能重复调用；需要新一轮时请重新评审。')
+  if (ownedRuns.some(row => { try { const c = JSON.parse(row.contractJson); return c.executionBindings?.some((b: { skillId: string }) => b.skillId === 'prose.quality-revise') && c.runtimeBindingHash && c.objective.includes(`报告 ${input.reportHash}`) } catch { return false } })) throw new SfProjectCopyError("/source_173457206d88e872151fdcce", '本轮修订已执行，不能重复调用；需要新一轮时请重新评审。')
   const sourceHtml = chapter.content ?? ''
   const originalText = htmlToPlainText(sourceHtml)
   const plan = await freezeQualityRevisionPlanV1({ ...input, report: review.report, reviewMessages: review.messages, reviewCurrent: review.current, originalText, previousCalls: 2 })
-  if (normalizeRichEditorHTMLV1(sourceHtml) !== sourceHtml) throw new Error('请先保存当前正文，让修订保持原有编辑器格式。')
+  if (normalizeRichEditorHTMLV1(sourceHtml) !== sourceHtml) throw new SfProjectCopyError("/source_6a9db6cd9052d7cdd97c2578", '请先保存当前正文，让修订保持原有编辑器格式。')
   const revision = await captureWorkspaceContentRevisionV1({ scope: input.scope, worldGroupId: input.worldGroupId })
   const boundary = await buildChapterInformationBoundaryV1({ scope: input.scope, chapterId: input.chapterId, outlineNodeId: input.outlineNodeId, worldGroupId: input.worldGroupId, perspectiveCharacterId: chapter.perspectiveCharacterId ?? null })
   const writer = getAgentSkillV1('prose.quality-revise', 'prose')
-  if (writer.promptVersion !== QUALITY_REVISION_PROMPT_VERSION_V1) throw new Error('范围修订 Skill 与请求版本不一致。')
+  if (writer.promptVersion !== QUALITY_REVISION_PROMPT_VERSION_V1) throw new SfProjectCopyError("/source_7a274cd79a0ec9814072141b", '范围修订 Skill 与请求版本不一致。')
   const checker = getAgentSkillV1('prose.quality-recheck', 'prose')
   const writerBinding = await createAgentSkillExecutionBindingV2(writer, { optionalContextActivations: [], writeTargets: [{ table: 'chapters', fields: ['content', 'wordCount'], mode: 'author-confirmed' }] })
   const checkerBinding = await createAgentSkillExecutionBindingV2(checker, { optionalContextActivations: [], writeTargets: [] })
@@ -134,7 +135,7 @@ async function runQualityRevisionLockedV1(input: QualityRevisionInputV1 & { loca
   const forecastTokens = qualityRevisionCallForecastTokensV1(resolution.config.maxTokens, contract.budget.maxOutputTokens ?? 0)
   const first = budget.reserveCall({ label: '作者范围修订', messages, maxOutputTokens: forecastTokens })
   await assertWorkspaceContentRevisionFreshV1(revision, { scope: input.scope, worldGroupId: input.worldGroupId })
-  if (input.signal?.aborted) throw new Error('修订已停止，未发送模型请求。')
+  if (input.signal?.aborted) throw new SfProjectCopyError("/source_f0713201f774fa620054b0b1", '修订已停止，未发送模型请求。')
   let snapshot = await createAgentRunV1({ scope: input.scope, worldGroupId: input.worldGroupId, contract })
   const begun = await beginProseGenerationGatewayStepV1({ scope: input.scope, snapshot, chapterId: input.chapterId, outlineNodeId: input.outlineNodeId, worldGroupId: input.worldGroupId, assembled: assembly, messages, requestSettings: settings, binding: { operation: 'quality-revise', sourceTextHash: await hashChapterText(sourceHtml), promptHash: await hashCanonicalValue(messages), informationBoundaryHash: boundary.manifestHash }, budgetReservationTokens: first.estimatedInputTokens + first.reservedOutputTokens })
   snapshot = begun.snapshot
@@ -144,10 +145,10 @@ async function runQualityRevisionLockedV1(input: QualityRevisionInputV1 & { loca
     const retained = await recordAgentRunArtifactV1({ scope: input.scope, runId: snapshot.run.id, stepId: 'prose-generation', attempt: 1, artifactKind: 'raw-response', content: JSON.stringify({ version: 'quality-revision-received-v1', raw, completion: completion(received) }), expectedLastSequence: snapshot.projection.lastSequence })
     snapshot = retained.snapshot
     budget.settleCall(first, raw)
-    if (completion(received) !== 'complete') throw new Error('修订响应未完成，保留收到的内容，未自动重发。')
+    if (completion(received) !== 'complete') throw new SfProjectCopyError("/source_9b5432bd157233efd9fcc7b0", '修订响应未完成，保留收到的内容，未自动重发。')
     const preview = await previewQualityRevisionHTMLV1({ sourceHtml, plan, raw, normalize: normalizeRichEditorHTMLV1 })
-    if (!preview.outputText.trim() || preview.contentHtml === sourceHtml) throw new Error('修订未产生有效变化。')
-    if (validateProseInformationBoundaryV1(preview.outputText, boundary).length) throw new Error('修订违反已确认的信息边界，不能成为可采纳候选。')
+    if (!preview.outputText.trim() || preview.contentHtml === sourceHtml) throw new SfProjectCopyError("/source_a80f95ad524ceece72723ba7", '修订未产生有效变化。')
+    if (validateProseInformationBoundaryV1(preview.outputText, boundary).length) throw new SfProjectCopyError("/source_ebb031f05f20899b517320a0", '修订违反已确认的信息边界，不能成为可采纳候选。')
     snapshot = await append(input.scope, snapshot, 'model.responded', { stepId: 'prose-generation', attempt: 1, outputHash: await hashCanonicalValue(raw) })
     snapshot = await append(input.scope, snapshot, 'budget.settled', { stepId: 'prose-generation', modelCalls: 1, toolCalls: 0, tokens: received.usage?.totalTokens ?? first.estimatedInputTokens + estimateTokens(raw) })
     const draft: QualityRevisionDraftV1 = { version: 'quality-revision-draft-v1', plan, sourceHtml, contentHtml: preview.contentHtml, outputText: preview.outputText, rawPatches: raw }
@@ -158,7 +159,7 @@ async function runQualityRevisionLockedV1(input: QualityRevisionInputV1 & { loca
     const protectionError = qualityRevisionProtectionErrorV1(plan, preview.outputText)
     if (protectionError) throw new Error(protectionError)
     await assertWorkspaceContentRevisionFreshV1(revision, { scope: input.scope, worldGroupId: input.worldGroupId })
-    if (input.signal?.aborted) throw new Error('修订已停止，预演结果已保留，未继续复核。')
+    if (input.signal?.aborted) throw new SfProjectCopyError("/source_1aad44a189197ee2725c8a05", '修订已停止，预演结果已保留，未继续复核。')
     const recheckResolution = await prepareQualityResolutionV1(resolveRequestConfig(input.configOverride ?? useAIConfigStore.getState().config, { category: 'review.quality', projectId: input.scope.projectId, configOverrides: input.generationOverrides }))
     const recheckSettings = describeResolvedAIRequestSettingsV1(recheckResolution, false, { responseFormat: 'json_object' })
     const recheckAssembly = await prepareProseGatewayAssemblyV1({ ...input, locale, projectId: input.scope.projectId, operation: 'review', qualityRecheck: true, authorRequest: translateProseGeneration(locale, 'qualityRecheckTask'), config: recheckResolution.config, allowOutlineOnlyAgentDraft: true })
@@ -232,7 +233,7 @@ export async function readLatestQualityRevisionV1(input: { scope: WorkspaceScope
   // After the DB read, this only checks hashes and rebuilds a detached DOM.
   const pendingPreview = previewQualityRevisionHTMLV1({ sourceHtml: draft.sourceHtml, plan: draft.plan, raw: draft.rawPatches, normalize: normalizeRichEditorHTMLV1 })
   const rebuilt = await (Dexie.currentTransaction?.db === db ? Dexie.waitFor(pendingPreview) : pendingPreview)
-  if (rebuilt.contentHtml !== draft.contentHtml || rebuilt.outputText !== draft.outputText) throw new Error('修订预演证据已损坏。')
+  if (rebuilt.contentHtml !== draft.contentHtml || rebuilt.outputText !== draft.outputText) throw new SfProjectCopyError("/source_442cb95609d43a45f2f0fe14", '修订预演证据已损坏。')
   const stored = await readLatestProseGenerationCandidateV1({ ...input, operations: ['quality-revise'] })
   const candidate = stored?.durable.runId === snapshot.run.id ? stored : null
   const protectionError = qualityRevisionProtectionErrorV1(draft.plan, draft.outputText)
@@ -241,16 +242,16 @@ export async function readLatestQualityRevisionV1(input: { scope: WorkspaceScope
 }
 
 export async function adoptQualityRevisionV1(input: { scope: WorkspaceScope; candidate: ProseGenerationCandidateV1 }) {
-  if (input.candidate.operation !== 'quality-revise' || !input.candidate.qualityRevision) throw new Error('不是当前范围修订候选。')
+  if (input.candidate.operation !== 'quality-revise' || !input.candidate.qualityRevision) throw new SfProjectCopyError("/source_08ba19d0ab86abd973242b23", '不是当前范围修订候选。')
   return commitProseGenerationAdoptionV1({ ...input, runId: input.candidate.durable.runId, contentHtml: input.candidate.qualityRevision.contentHtml, wordCount: countWords(input.candidate.outputText) })
 }
 
 export async function rejectQualityRevisionV1(input: { scope: WorkspaceScope; candidate: ProseGenerationCandidateV1 }) {
-  if (input.candidate.operation !== 'quality-revise' || !input.candidate.qualityRevision) throw new Error('不是当前范围修订候选。')
+  if (input.candidate.operation !== 'quality-revise' || !input.candidate.qualityRevision) throw new SfProjectCopyError("/source_08ba19d0ab86abd973242b23", '不是当前范围修订候选。')
   let snapshot = await readAgentRunV1(input.scope, input.candidate.durable.runId)
-  if (snapshot.projection.steps['prose-generation']?.candidateHash !== input.candidate.durable.candidateHash) throw new Error('修订候选身份已变化，未记录拒绝。')
+  if (snapshot.projection.steps['prose-generation']?.candidateHash !== input.candidate.durable.candidateHash) throw new SfProjectCopyError("/source_54158520ae1c889507a2f4c6", '修订候选身份已变化，未记录拒绝。')
   if (snapshot.projection.state === 'cancelled') return snapshot
-  if (snapshot.projection.state === 'completed') throw new Error('修订已采纳，不能重复拒绝。')
+  if (snapshot.projection.state === 'completed') throw new SfProjectCopyError("/source_3dcfee98d277db245fbee7b1", '修订已采纳，不能重复拒绝。')
   snapshot = await rejectProseGenerationCandidateV1({ ...input, runId: input.candidate.durable.runId })
   if (snapshot.events.some(event => event.type === 'confirmation.recorded' && event.payload.decision === 'reject' && event.payload.candidateHash === input.candidate.durable.candidateHash) && !['cancelled', 'completed', 'failed'].includes(snapshot.projection.state)) {
     snapshot = await append(input.scope, snapshot, 'run.cancelled', { reason: 'author-rejected-quality-revision' })
@@ -260,11 +261,11 @@ export async function rejectQualityRevisionV1(input: { scope: WorkspaceScope; ca
 
 /** End a saved interrupted run without dispatching a model or overwriting text. */
 export async function abandonQualityRevisionV1(input: { scope: WorkspaceScope; chapterId: number; runId: number }) {
-  if (typeof navigator === 'undefined' || !navigator.locks?.request) throw new Error('无法确认另一页面的执行占用，未结束运行。')
+  if (typeof navigator === 'undefined' || !navigator.locks?.request) throw new SfProjectCopyError("/source_8d2c1bc70e02def10c1e49d6", '无法确认另一页面的执行占用，未结束运行。')
   return navigator.locks.request(`storyforge:quality-revision:${input.scope.projectId}:${input.scope.workId}:${input.chapterId}`, { ifAvailable: true }, async lock => {
-    if (!lock) throw new Error('另一页面仍在修订本章，不能结束该次运行。')
+    if (!lock) throw new SfProjectCopyError("/source_fb8f6172b128937de210c881", '另一页面仍在修订本章，不能结束该次运行。')
     const snapshot = await readAgentRunV1(input.scope, input.runId)
-    if (snapshot.contract.scope.chapterIds?.[0] !== input.chapterId || !snapshot.contract.executionBindings?.some(binding => binding.skillId === 'prose.quality-revise')) throw new Error('不是当前章节的范围修订运行。')
+    if (snapshot.contract.scope.chapterIds?.[0] !== input.chapterId || !snapshot.contract.executionBindings?.some(binding => binding.skillId === 'prose.quality-revise')) throw new SfProjectCopyError("/source_724ab5f520ce99f73fd008f4", '不是当前章节的范围修订运行。')
     if (['completed', 'cancelled', 'failed'].includes(snapshot.projection.state)) return snapshot
     return append(input.scope, snapshot, 'run.cancelled', { reason: 'author-abandoned-unfinished-quality-revision' })
   })

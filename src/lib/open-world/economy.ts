@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { canonicalProductProductionJsonV2 } from '../product-production/hash'
 import type {
   TextOpenWorldEffectStateV1,
@@ -17,7 +18,7 @@ type Vendor = TextOpenWorldParsedModulesV1['economy']['vendors'][number]
 type Item = TextOpenWorldParsedModulesV1['items']['items'][number]
 type TransactionKind = TextOpenWorldTransactionAuthorizationV1['transactionKind']
 
-function fail(message: string): never { throw new Error(`[text-open-world-economy] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_0f497946034661cb2cd6bf3b", `[text-open-world-economy] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 function requestedQuantity(value: unknown, maximum: number): number {
   if (!Number.isSafeInteger(value) || Number(value) < 1 || Number(value) > maximum) fail(`交易数量必须是1到${maximum}的安全整数`)
   return Number(value)

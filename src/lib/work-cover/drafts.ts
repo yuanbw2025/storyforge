@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import { canonicalStringify, hashCanonicalValue } from '../agent/run/hash'
 import { resolveScope, scopeTransactionTables } from '../workspace/scope'
@@ -11,7 +12,7 @@ export function coverRecordInScopeV1(scope: WorkspaceScope, row: WorkspaceScope)
 
 export function assertLongformCoverWorkV1(work: Work | undefined, scope: WorkspaceScope): asserts work is Work {
   if (!work || work.id !== scope.workId || work.projectId !== scope.projectId || work.worldId !== scope.worldId
-    || work.kind !== 'novel' || work.novelProfile !== 'long') throw new Error('AI封面只用于当前选定的长篇作品。')
+    || work.kind !== 'novel' || work.novelProfile !== 'long') throw new SfProjectCopyError("/source_5cd1c4f1977fbf49831fa0de", 'AI封面只用于当前选定的长篇作品。')
 }
 
 export async function saveWorkCoverDraftV1(input: {
@@ -25,10 +26,10 @@ export async function saveWorkCoverDraftV1(input: {
     const scope = await resolveScope({ scope: input.scope })
     const work = await db.works.get(scope.workId)
     assertLongformCoverWorkV1(work, scope)
-    if (work.updatedAt !== input.expectedWorkUpdatedAt) throw new Error('作品已修改，请重读后再生成。')
+    if (work.updatedAt !== input.expectedWorkUpdatedAt) throw new SfProjectCopyError("/source_d136f9894a05c1e3a508092e", '作品已修改，请重读后再生成。')
     const old = await db.workCoverDrafts.where('workId').equals(scope.workId).first()
-    if (old && (!coverRecordInScopeV1(scope, old) || old.workCode !== work.code)) throw new Error('封面草稿作用域损坏。')
-    if ((old?.revision ?? null) !== input.expectedRevision) throw new Error('封面提示词已在另一处修改，请重读。')
+    if (old && (!coverRecordInScopeV1(scope, old) || old.workCode !== work.code)) throw new SfProjectCopyError("/source_a0ea67a15f8ae0508cf7456c", '封面草稿作用域损坏。')
+    if ((old?.revision ?? null) !== input.expectedRevision) throw new SfProjectCopyError("/source_754ea2f342946f5db1f57137", '封面提示词已在另一处修改，请重读。')
     const now = Date.now()
     const row: WorkCoverDraftV1 = {
       ...scope, id: old?.id, version: 1, workCode: work.code, draftKey: old?.draftKey ?? crypto.randomUUID(),

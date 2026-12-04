@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -51,7 +52,7 @@ function VerifiedAudition({ data, assetKey, contentHash, requestIdentityHash, du
     setUrl(''); setError(''); setGeneration(0); setObservation(null); callback.current(null)
     void inspectAvgVoiceBytesV1({ data, assetKey, contentHash, maximumDurationMs, signal: controller.signal }).then(result => {
       if (!active.current || controller.signal.aborted) return
-      if (Math.abs(result.measurement.durationMs - durationMs) > 1) throw new Error('duration mismatch')
+      if (Math.abs(result.measurement.durationMs - durationMs) > 1) throw new SfProjectCopyError("/source_754290665d2ec47faed8f5a4", 'duration mismatch')
       created = URL.createObjectURL(new Blob([result.data], { type: 'audio/wav' })); setUrl(created)
     }).catch(() => { if (active.current && !controller.signal.aborted) setError('准确音频的字节或实际解码检查失败，不能审听选用。') })
     return () => {

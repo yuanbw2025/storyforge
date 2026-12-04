@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {useEffect, useRef, useState} from 'react'
 import type {CharacterInteractionRuntimeState, ProductRuntimeSession, WorkspaceScope} from '../../lib/types'
 import {productRuntimeSourceForSessionV1, resolveProductRuntimeSource} from '../../lib/product-production/preview-source'
@@ -61,7 +62,7 @@ export function useChatMedia(input: {scope?: WorkspaceScope; session: ProductRun
       const resolved = await resolveProductRuntimeSource({scope, source})
       resolver = resolved.mediaResolver
       if (cancelled) return
-      if (resolved.runtimeSourceHash !== session.runtimeSourceHash || resolved.runtimePackage.productType !== 'character-interaction') throw new Error('会话图片来源不匹配')
+      if (resolved.runtimeSourceHash !== session.runtimeSourceHash || resolved.runtimePackage.productType !== 'character-interaction') throw new SfProjectCopyError("/source_3df373c2f4752318867e0dbb", '会话图片来源不匹配')
       const pkg = resolved.runtimePackage, bindings = pkg.interaction?.chatMedia
       if (!bindings) {setLoaded({identity, view: empty()}); return}
       const frame = chatMediaFrameV1(pkg, interaction)

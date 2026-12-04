@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { canonicalProductProductionJsonV2 } from '../product-production/hash'
 import type {
   TextOpenWorldEffectDefinitionV1,
@@ -11,7 +12,7 @@ import { parseTextOpenWorldModulesV1 } from './modules'
 
 type FastTravelEffect = Extract<TextOpenWorldEffectDefinitionV1, { operation: 'fast-travel' }>
 
-function fail(message: string): never { throw new Error(`[text-open-world-fast-travel] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_879c8b9ce4a8e0c857a3f18a", `[text-open-world-fast-travel] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 
 function authorizationFor(input: {
   runtimePackage: TextOpenWorldRuntimePackageV1 | string | unknown

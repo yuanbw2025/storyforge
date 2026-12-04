@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from "../db/schema";
 import {
   hashProductProductionValueV2,
@@ -30,7 +31,7 @@ import {
 const STABLE_KEY = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/;
 
 function fail(message: string): never {
-  throw new Error(`[ttrpg-production-brief] ${message}`);
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_dc57ab887609d0bdca29add5", `[ttrpg-production-brief] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`);
 }
 function record(value: unknown, label: string): Record<string, unknown> {
   if (!value || typeof value !== "object" || Array.isArray(value))

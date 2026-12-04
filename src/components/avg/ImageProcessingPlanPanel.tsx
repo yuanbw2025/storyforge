@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect,useState } from 'react'
@@ -58,7 +59,7 @@ export default function ImageProcessingPlanPanel({scope,workspace,draftRevision,
   const regionTemplate=visual?.version===5?visual.scope.templates.find(t=>t.parameters.requirementKey===key&&t.parameters.mediaKind==='character-expression'):undefined
   const sam2=recipe.version===2&&(recipe.foreground.version===4||recipe.foreground.version===5||recipe.foreground.version===6)
   const save=(remove=false)=>void onAction(async()=>{
-    if(dirty&&editRevision!==revisionKey)throw new Error('[avg-process] 编辑期间草稿或专业方案已变化，请撤销未保存的加工后重新核对')
+    if(dirty&&editRevision!==revisionKey)throw new SfProjectCopyError("/source_f91776bce46d5895e591a626", '[avg-process] 编辑期间草稿或专业方案已变化，请撤销未保存的加工后重新核对')
     const entries:Array<AvgImageProcessingPlan['entries'][number]>=(plan?.entries??[]).filter(e=>e.requirementKey!==key)
     if(!remove)entries.push({requirementKey:key,recipe})
     const next=entries.length?parseAvgImageProcessingPlan({schema:'storyforge.avg.image-processing-plan',version:entries.some(e=>e.recipe.version===3)?3:entries.some(e=>e.recipe.version===2)?2:1,entries}):null

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { ChatResult } from '../ai/client'
 import { assertTextOpenWorldBuildNewWorkV1, captureTextOpenWorldTaskExecutionInputV1 } from './source-admission'
 import { estimateTokens } from '../ai/context-budget'
@@ -39,7 +40,7 @@ const RECEIPT_KEYS = [
 ] as const
 
 function fail(message: string): never {
-  throw new Error(`[text-open-world-production-model] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_ae25d588b62b6fe8a69e8778", `[text-open-world-production-model] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function elapsed(startedAt: number): number {

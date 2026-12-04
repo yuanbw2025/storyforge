@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { parseAvgOnceAudioStateV1 } from './once-audio-runtime'
 import type {
   AvgCueType,
@@ -23,13 +24,13 @@ const SUPPORTED_MIME_PREFIXES: Partial<Record<ProductMediaKind, string[]>> = {
 }
 
 function object(value: unknown, label: string): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error(`[avg] ${label} 必须是对象`)
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw ((sfErrorP08) => new SfProjectCopyError("/source_3d4d4de3f7dfb0b4bf63b3fa", `[avg] ${sfErrorP08} 必须是对象`, {p0: sfErrorP08}))(`${(label)}`)
   return value as Record<string, unknown>
 }
 
 function stableKey(value: unknown, label: string): string {
   const key = String(value ?? '').trim()
-  if (!key || key.length > 200 || !STABLE_KEY.test(key)) throw new Error(`[avg] ${label} 无效`)
+  if (!key || key.length > 200 || !STABLE_KEY.test(key)) throw ((sfErrorP07) => new SfProjectCopyError("/source_aff25907476db9cea960c80f", `[avg] ${sfErrorP07} 无效`, {p0: sfErrorP07}))(`${(label)}`)
   return key
 }
 
@@ -39,20 +40,20 @@ function optionalKey(value: unknown, label: string): string | null {
 
 function numberIn(value: unknown, label: string, minimum: number, maximum: number): number {
   const parsed = Number(value)
-  if (!Number.isFinite(parsed) || parsed < minimum || parsed > maximum) throw new Error(`[avg] ${label} 无效`)
+  if (!Number.isFinite(parsed) || parsed < minimum || parsed > maximum) throw ((sfErrorP06) => new SfProjectCopyError("/source_aff25907476db9cea960c80f", `[avg] ${sfErrorP06} 无效`, {p0: sfErrorP06}))(`${(label)}`)
   return parsed
 }
 
 function parseCue(value: unknown): AvgPresentationCue {
   const row = object(value, 'Cue')
   const type = String(row.type ?? '') as AvgCueType
-  if (!AVG_CUE_TYPES.includes(type)) throw new Error(`[avg] Cue 类型无效:${String(row.type ?? '')}`)
+  if (!AVG_CUE_TYPES.includes(type)) throw ((sfErrorP05) => new SfProjectCopyError("/source_5147a36b50813e8c5b4c1618", `[avg] Cue 类型无效:${sfErrorP05}`, {p0: sfErrorP05}))(`${(String(row.type ?? ''))}`)
   const phase = String(row.phase ?? '')
-  if (!['before', 'during', 'after'].includes(phase)) throw new Error('[avg] Cue phase 无效')
+  if (!['before', 'during', 'after'].includes(phase)) throw new SfProjectCopyError("/source_b9d471f5a2fb40efe5895fbf", '[avg] Cue phase 无效')
   const layer = row.layer == null || String(row.layer).trim() === '' ? null : String(row.layer)
-  if (layer != null && !AVG_STAGE_LAYERS.includes(layer as never)) throw new Error('[avg] Cue layer 无效')
+  if (layer != null && !AVG_STAGE_LAYERS.includes(layer as never)) throw new SfProjectCopyError("/source_05940dd6b824420112852c1a", '[avg] Cue layer 无效')
   const easing = String(row.easing ?? 'ease')
-  if (!['linear', 'ease', 'ease-in', 'ease-out', 'ease-in-out'].includes(easing)) throw new Error('[avg] Cue easing 无效')
+  if (!['linear', 'ease', 'ease-in', 'ease-out', 'ease-in-out'].includes(easing)) throw new SfProjectCopyError("/source_3f16900ffdb187781ff8cf59", '[avg] Cue easing 无效')
   const tone = row.tone == null ? null : String(row.tone).trim()
   const cue: AvgPresentationCue = {
     cueKey: stableKey(row.cueKey, 'cueKey'),
@@ -81,20 +82,20 @@ function parseCue(value: unknown): AvgPresentationCue {
 
 function validateCueShape(cue: AvgPresentationCue): void {
   const assetRequired = new Set<AvgCueType>(['set-background', 'set-overlay', 'show-actor', 'show-cg', 'play-audio'])
-  if (assetRequired.has(cue.type) && !cue.assetKey) throw new Error(`[avg] ${cue.type} 缺少 assetKey:${cue.cueKey}`)
+  if (assetRequired.has(cue.type) && !cue.assetKey) throw ((sfErrorP04, sfErrorP12) => new SfProjectCopyError("/source_f10101f241da3c2eade104ba", `[avg] ${sfErrorP04} 缺少 assetKey:${sfErrorP12}`, {p0: sfErrorP04, p1: sfErrorP12}))(`${(cue.type)}`, `${(cue.cueKey)}`)
   if (['show-actor', 'hide-actor', 'move-actor'].includes(cue.type) && !cue.actorKey) {
-    throw new Error(`[avg] ${cue.type} 缺少 actorKey:${cue.cueKey}`)
+    throw ((sfErrorP03, sfErrorP1) => new SfProjectCopyError("/source_baadcb7ef1f3dbdc3036ffa3", `[avg] ${sfErrorP03} 缺少 actorKey:${sfErrorP1}`, {p0: sfErrorP03, p1: sfErrorP1}))(`${(cue.type)}`, `${(cue.cueKey)}`)
   }
-  if (cue.type === 'restore-snapshot' && !cue.snapshotKey) throw new Error(`[avg] restore-snapshot 缺少 snapshotKey:${cue.cueKey}`)
+  if (cue.type === 'restore-snapshot' && !cue.snapshotKey) throw ((sfErrorP02) => new SfProjectCopyError("/source_95016ed2b47ce8483d9584a3", `[avg] restore-snapshot 缺少 snapshotKey:${sfErrorP02}`, {p0: sfErrorP02}))(`${(cue.cueKey)}`)
 }
 
 export function parseAvgPresentationContent(value: string | unknown): AvgPresentationContentV1 {
   let raw: unknown = value
   if (typeof value === 'string') {
-    try { raw = JSON.parse(value) } catch { throw new Error('[avg] 演出内容不是合法 JSON') }
+    try { raw = JSON.parse(value) } catch { throw new SfProjectCopyError("/source_10ae18a93ddbe22ac087be1f", '[avg] 演出内容不是合法 JSON') }
   }
   const parsed = object(raw, '演出内容')
-  if (parsed.version !== 1 || !Array.isArray(parsed.cues)) throw new Error('[avg] 不支持的演出内容版本')
+  if (parsed.version !== 1 || !Array.isArray(parsed.cues)) throw new SfProjectCopyError("/source_5c5d96b9eaed8d6cbdf5259b", '[avg] 不支持的演出内容版本')
   return { version: 1, cues: parsed.cues.map(parseCue) }
 }
 
@@ -146,7 +147,7 @@ export const EMPTY_AVG_STAGE: AvgStageState = {
 }
 
 function audioChannel(kind: ProductMediaKind): 'bgm' | 'ambience' | 'sfx' | 'voice' {
-  if (!AUDIO_KINDS.has(kind)) throw new Error(`[avg] ${kind} 不是音频类型`)
+  if (!AUDIO_KINDS.has(kind)) throw ((sfErrorP0) => new SfProjectCopyError("/source_a5f88d7ee7e97b4ccc773678", `[avg] ${sfErrorP0} 不是音频类型`, {p0: sfErrorP0}))(`${(kind)}`)
   return kind as 'bgm' | 'ambience' | 'sfx' | 'voice'
 }
 
@@ -218,12 +219,12 @@ export function parseAvgPresentationState(value: unknown): AvgRuntimePresentatio
   if (row.schema !== 'storyforge.avg-presentation' || row.version !== 1 || typeof row.contentHash !== 'string'
     || !Array.isArray(row.assets) || !Array.isArray(row.cues) || !Array.isArray(row.readBeatKeys)
     || !Array.isArray(row.reachedBeatKeys) || !row.stage || typeof row.currentNodeKey !== 'string') {
-    throw new Error('[avg] 演出状态无效')
+    throw new SfProjectCopyError("/source_a88570f9685f01ca9c9b17bc", '[avg] 演出状态无效')
   }
   const assets = (row.assets as FrozenProductMediaAsset[]).map(freezeProductMediaAsset)
   const cues = (row.cues as unknown[]).map(parseCue)
   const stage = structuredClone(row.stage) as AvgStageState
-  if (!stage || !Array.isArray(stage.actors) || !Array.isArray(stage.activeAudio)) throw new Error('[avg] 舞台状态无效')
+  if (!stage || !Array.isArray(stage.actors) || !Array.isArray(stage.activeAudio)) throw new SfProjectCopyError("/source_c7cefbc2234d68557acc7bd8", '[avg] 舞台状态无效')
   const snapshots = object(row.snapshots ?? {}, '舞台快照') as Record<string, AvgStageState>
   const failures = Array.isArray(row.mediaFailures) ? row.mediaFailures.map(item => {
     const entry = object(item, '媒资失败记录')
@@ -241,24 +242,24 @@ export function parseAvgPresentationState(value: unknown): AvgRuntimePresentatio
 }
 
 export function applyAvgPresentationEvent(current: AvgRuntimePresentationState | null, event: ProductRuntimeEvent, currentNodeKey: string | null, beats: FrozenNarrativeBeat[]): AvgRuntimePresentationState {
-  if (!current) throw new Error('[avg] 演出事件缺少冻结状态')
+  if (!current) throw new SfProjectCopyError("/source_1b7cfb4fbfe54d50e842e30d", '[avg] 演出事件缺少冻结状态')
   const state = structuredClone(current)
   const payload = object(JSON.parse(event.payloadJson), '演出事件 payload')
   if (event.type === 'presentation.media.failed') {
     const assetKey = stableKey(payload.assetKey, '失败媒资 key')
-    if (!state.assets.some(asset => asset.assetKey === assetKey)) throw new Error('[avg] 失败媒资不在冻结发布中')
+    if (!state.assets.some(asset => asset.assetKey === assetKey)) throw new SfProjectCopyError("/source_37a0f09c22730a02e47658df", '[avg] 失败媒资不在冻结发布中')
     state.mediaFailures.push({ assetKey, reason: String(payload.reason ?? '').trim() || '资源不可用', eventSequence: event.sequence })
     return state
   }
-  if (event.type !== 'presentation.beat.reached') throw new Error('[avg] 未知演出事件')
+  if (event.type !== 'presentation.beat.reached') throw new SfProjectCopyError("/source_f87db2b321c3f3c538be0b89", '[avg] 未知演出事件')
   const beatKey = stableKey(payload.beatKey, 'beatKey')
-  if (!currentNodeKey) throw new Error('[avg] 当前叙事节点不存在')
+  if (!currentNodeKey) throw new SfProjectCopyError("/source_77dedd966799e25ca3074b63", '[avg] 当前叙事节点不存在')
   const ordered = beats.filter(beat => beat.nodeKey === currentNodeKey).sort((a, b) => a.order - b.order || a.beatKey.localeCompare(b.beatKey))
   const priorIndex = state.currentNodeKey === currentNodeKey && state.currentBeatKey
     ? ordered.findIndex(beat => beat.beatKey === state.currentBeatKey)
     : -1
   const expected = ordered[priorIndex + 1]
-  if (!expected || expected.beatKey !== beatKey) throw new Error('[avg] Beat 必须按冻结顺序到达')
+  if (!expected || expected.beatKey !== beatKey) throw new SfProjectCopyError("/source_76b11cd8050a7bff5f3ccb7d", '[avg] Beat 必须按冻结顺序到达')
   let stage = state.currentNodeKey === currentNodeKey ? state.stage : structuredClone(state.stage)
   const cues = state.cues.filter(cue => cue.beatKey === beatKey)
     .sort((a, b) => ['before', 'during', 'after'].indexOf(a.phase) - ['before', 'during', 'after'].indexOf(b.phase) || a.order - b.order || a.cueKey.localeCompare(b.cueKey))

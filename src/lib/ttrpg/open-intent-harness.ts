@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { readTtrpgOpenSituationKernelSnapshotV1, projectTtrpgOpenSituationCandidateSummaryV1, assertTtrpgOpenSituationHumanGmV1, assertTtrpgOpenSituationRequesterV1, readTtrpgOpenSituationCandidateSummaryV1, type TtrpgOpenSituationCandidateV1 } from './open-generated-situation-candidate'
 import { reviewTtrpgOpenDeliveredSituationV1 } from './open-generated-situation-delivery'
 import { reviewTtrpgOpenDeliveredPublicSituationV1 } from './open-public-situation-delivery'
@@ -56,19 +57,19 @@ export { readTtrpgOpenCommonOracleCandidateV1 } from './open-common-oracle-candi
 export async function generateTtrpgOpenCommonOracleCandidateV1(input: RuntimeRequest) {
   const prepared = await prepareTtrpgOpenCommonOracleInputV1(input)
   const result = await executeTtrpgOpenCommonOracleRequestV1(input)
-  if (result.status !== 'candidate') throw new Error('原共同事实请求已有执行器接管，未重复发送')
+  if (result.status !== 'candidate') throw new SfProjectCopyError("/source_6d442519fed662def68c6de4", '原共同事实请求已有执行器接管，未重复发送')
   return { prepared, ...result }
 }
 export async function executeTtrpgOpenCommonOracleRequestV1(input: RuntimeRequest) {
   await assertTtrpgOpenCommonOracleCandidateReaderV1(input)
   const result = await executeTtrpgOpenRuntimeRequestV1(input, 'common-oracle-interpret')
-  if (result.status === 'candidate' && result.candidate.schema !== 'storyforge.ttrpg-open-common-oracle-candidate') throw new Error('共同事实候选种类与本次独立用途不一致')
+  if (result.status === 'candidate' && result.candidate.schema !== 'storyforge.ttrpg-open-common-oracle-candidate') throw new SfProjectCopyError("/source_514ae19dac8824ec193dc063", '共同事实候选种类与本次独立用途不一致')
   return result.status === 'candidate' ? { status: 'candidate' as const, candidate: result.candidate as import('./open-common-oracle-candidate').TtrpgOpenCommonOracleCandidateV1 } : result
 }
 export async function recoverTtrpgOpenCommonOracleCandidateV1(input: TtrpgOpenCandidateReadV1) {
   await assertTtrpgOpenCommonOracleCandidateReaderV1(input)
   const candidate = await recoverTtrpgOpenRuntimeCandidateV1(input)
-  if (candidate && candidate.schema !== 'storyforge.ttrpg-open-common-oracle-candidate') throw new Error('不能以旧私域候选修复共同事实请求')
+  if (candidate && candidate.schema !== 'storyforge.ttrpg-open-common-oracle-candidate') throw new SfProjectCopyError("/source_fed3c6bf8e1175de32654f06", '不能以旧私域候选修复共同事实请求')
   return candidate
 }
 
@@ -80,17 +81,17 @@ export async function generateTtrpgOpenEntityCandidateV1(input: Omit<Parameters<
   aiConfig?: AIConfig; runAI?: TestTransport
   onPrepared?: (request: TtrpgOpenCandidateReadV1) => void | Promise<void>
 }) {
-  if (!input.aiConfig && !input.runAI) throw new Error('[ttrpg-entity] 缺少明确模型配置')
+  if (!input.aiConfig && !input.runAI) throw new SfProjectCopyError("/source_7c3bda9ab9e217f9a174d2e4", '[ttrpg-entity] 缺少明确模型配置')
   const meta = { category: 'runtime.ttrpg-open.entity-propose', projectId: input.scope.projectId,
     configOverrides: { maxTokens: input.maximumOutputTokens }, contextOverflowPolicy: 'reject' as const }
   const resolved = input.aiConfig ? resolveRequestConfig(input.aiConfig, meta) : null
   const modelIdentity = input.runAI ? { provider: 'test-adapter', model: 'injected' }
     : { provider: resolved!.config.provider, model: resolved!.config.model }
-  if (!input.runAI && modelIdentity.provider === 'poe') throw new Error('[ttrpg-entity] 当前 provider 不支持冻结输出上限')
+  if (!input.runAI && modelIdentity.provider === 'poe') throw new SfProjectCopyError("/source_897c9588efd8c9e35e853390", '[ttrpg-entity] 当前 provider 不支持冻结输出上限')
   const prepared = await prepareTtrpgOpenEntityInputV1({ ...input, modelIdentity })
   await input.onPrepared?.({ scope: input.scope, sessionId: input.sessionId, viewerKey: input.viewerKey, runId: prepared.runId, requestKey: prepared.requestKey })
   const result = await executeTtrpgOpenEntityRequestV1({ ...input, runId: prepared.runId, requestKey: prepared.requestKey })
-  if (result.status !== 'candidate') throw new Error('[ttrpg-entity] 原请求已有执行器接管，未重复发送')
+  if (result.status !== 'candidate') throw new SfProjectCopyError("/source_a238088df41fbf0fae5278e5", '[ttrpg-entity] 原请求已有执行器接管，未重复发送')
   return { prepared, ...result }
 }
 
@@ -113,7 +114,7 @@ function parseSemanticIntent(output: string, binding: {
         actorKey: binding.actorKey, inputRevision: binding.inputRevision, source: binding.source })
       if (intent.targetRefs.some(ref => !binding.visibleRefs.has(ref))
         || intent.declaredResources.some(ref => !binding.visibleResources.has(ref))) {
-        throw new Error('[ttrpg-open-intent] 候选引用了本次未读取或未授权的目标/资源')
+        throw new SfProjectCopyError("/source_8e4d0a6f3e6b2f7bef70ab79", '[ttrpg-open-intent] 候选引用了本次未读取或未授权的目标/资源')
       }
       return intent
     } })
@@ -123,18 +124,18 @@ function parseSemanticIntent(output: string, binding: {
 export async function generateTtrpgOpenIntentCandidateV1(input: Omit<Parameters<typeof prepareTtrpgOpenIntentInputV1>[0], 'modelIdentity'> & {
   aiConfig?: AIConfig; runAI?: TestTransport
 }): Promise<{ status: 'candidate'; prepared: Prepared; candidate: TtrpgOpenIntentCandidateV1 }> {
-  if (!input.aiConfig && !input.runAI) throw new Error('[ttrpg-open-intent] 缺少明确模型配置')
+  if (!input.aiConfig && !input.runAI) throw new SfProjectCopyError("/source_b544e0a419e4ff4e27a4aa5e", '[ttrpg-open-intent] 缺少明确模型配置')
   const meta = { category: 'runtime.ttrpg-open.intent', projectId: input.scope.projectId,
     configOverrides: { maxTokens: input.maximumOutputTokens }, contextOverflowPolicy: 'reject' as const }
   const resolved = input.aiConfig ? resolveRequestConfig(input.aiConfig, meta) : null
   const modelIdentity = input.runAI ? { provider: 'test-adapter', model: 'injected' }
     : { provider: resolved!.config.provider, model: resolved!.config.model }
-  if (!input.runAI && modelIdentity.provider === 'poe') throw new Error('[ttrpg-open-intent] 当前 provider 不支持本次要求的输出上限')
+  if (!input.runAI && modelIdentity.provider === 'poe') throw new SfProjectCopyError("/source_c11ef7919a74f452258b316d", '[ttrpg-open-intent] 当前 provider 不支持本次要求的输出上限')
   const prepared = await prepareTtrpgOpenIntentInputV1({ ...input, modelIdentity })
   const result = await executeTtrpgOpenIntentRequestV1({ scope: input.scope, sessionId: input.sessionId,
     runId: prepared.runId, requestKey: prepared.requestKey, viewerKey: input.viewerKey,
     aiConfig: input.aiConfig, runAI: input.runAI, signal: input.signal })
-  if (result.status !== 'candidate') throw new Error('[ttrpg-open-intent] 本次请求已经被其他执行器接管；未重复发送')
+  if (result.status !== 'candidate') throw new SfProjectCopyError("/source_1011e7806c352a9a48815adf", '[ttrpg-open-intent] 本次请求已经被其他执行器接管；未重复发送')
   return { status: 'candidate', prepared, candidate: result.candidate }
 }
 
@@ -144,55 +145,55 @@ export async function generateTtrpgOpenOracleCandidateV1(input: OracleGeneration
 }
 export async function generateTtrpgOpenOracleCandidateV2(input: Omit<OracleGenerationInputV1, 'rawInput'> & { referencePolicy: 'recorded-oracle-instances-v1';
   onPrepared?: (prepared: Awaited<ReturnType<typeof prepareTtrpgOpenOracleInputV2>>) => void | Promise<void> }) {
-  if (input.referencePolicy !== 'recorded-oracle-instances-v1') throw new Error('请明确使用原 Oracle 的已创建对象引用策略')
+  if (input.referencePolicy !== 'recorded-oracle-instances-v1') throw new SfProjectCopyError("/source_d97838925e9e4a573d14f148", '请明确使用原 Oracle 的已创建对象引用策略')
   return generateTtrpgOpenOracleCandidate({ ...input, rawInput: TTRPG_OPEN_ORACLE_INSTANCE_INPUT_V1 }, true, input.onPrepared)
 }
 async function generateTtrpgOpenOracleCandidate(input: OracleGenerationInputV1, runtimeReferences: boolean,
   onPrepared?: (prepared: Awaited<ReturnType<typeof prepareTtrpgOpenOracleInputV2>>) => void | Promise<void>) {
-  if (!input.aiConfig && !input.runAI) throw new Error('[ttrpg-open-oracle] 缺少明确模型配置')
+  if (!input.aiConfig && !input.runAI) throw new SfProjectCopyError("/source_9edbcd5f24aa999434dd26f8", '[ttrpg-open-oracle] 缺少明确模型配置')
   const meta = { category: 'runtime.ttrpg-open.oracle-interpret', projectId: input.scope.projectId,
     configOverrides: { maxTokens: input.maximumOutputTokens }, contextOverflowPolicy: 'reject' as const }
   const resolved = input.aiConfig ? resolveRequestConfig(input.aiConfig, meta) : null
   const modelIdentity = input.runAI ? { provider: 'test-adapter', model: 'injected' }
     : { provider: resolved!.config.provider, model: resolved!.config.model }
-  if (!input.runAI && modelIdentity.provider === 'poe') throw new Error('[ttrpg-open-oracle] 当前 provider 不支持本次要求的输出上限')
+  if (!input.runAI && modelIdentity.provider === 'poe') throw new SfProjectCopyError("/source_a1c4c21f4880b0eefaad8baf", '[ttrpg-open-oracle] 当前 provider 不支持本次要求的输出上限')
   const prepared = runtimeReferences ? await prepareTtrpgOpenOracleInputV2({ ...input, modelIdentity, referencePolicy: 'recorded-oracle-instances-v1' })
     : await prepareTtrpgOpenOracleInputV1({ ...input, modelIdentity })
   await onPrepared?.(prepared)
   const result = await executeTtrpgOpenOracleRequestV1({ ...input, runId: prepared.runId, requestKey: prepared.requestKey })
-  if (result.status !== 'candidate') throw new Error('[ttrpg-open-oracle] 请求已被其他执行器接管，未重复发送')
+  if (result.status !== 'candidate') throw new SfProjectCopyError("/source_173b642beb8145441cc2155d", '[ttrpg-open-oracle] 请求已被其他执行器接管，未重复发送')
   return { prepared, ...result }
 }
 
 export async function generateTtrpgOpenCompanionCandidateV1(input: Omit<Parameters<typeof prepareTtrpgOpenCompanionInputV1>[0], 'modelIdentity'> & {
   aiConfig?: AIConfig; runAI?: TestTransport
 }) {
-  if (!input.aiConfig && !input.runAI) throw new Error('[ttrpg-open-oracle] 缺少明确模型配置')
+  if (!input.aiConfig && !input.runAI) throw new SfProjectCopyError("/source_9edbcd5f24aa999434dd26f8", '[ttrpg-open-oracle] 缺少明确模型配置')
   const meta = { category: 'runtime.ttrpg-open.companion', projectId: input.scope.projectId,
     configOverrides: { maxTokens: input.maximumOutputTokens }, contextOverflowPolicy: 'reject' as const }
   const resolved = input.aiConfig ? resolveRequestConfig(input.aiConfig, meta) : null
   const modelIdentity = input.runAI ? { provider: 'test-adapter', model: 'injected' }
     : { provider: resolved!.config.provider, model: resolved!.config.model }
-  if (!input.runAI && modelIdentity.provider === 'poe') throw new Error('[ttrpg-open-oracle] 当前 provider 不支持本次要求的输出上限')
+  if (!input.runAI && modelIdentity.provider === 'poe') throw new SfProjectCopyError("/source_a1c4c21f4880b0eefaad8baf", '[ttrpg-open-oracle] 当前 provider 不支持本次要求的输出上限')
   const prepared = await prepareTtrpgOpenCompanionInputV1({ ...input, modelIdentity })
   const result = await executeTtrpgOpenCompanionRequestV1({ ...input, runId: prepared.runId, requestKey: prepared.requestKey })
-  if (result.status !== 'candidate') throw new Error('[ttrpg-open-oracle] 请求已被其他执行器接管，未重复发送')
+  if (result.status !== 'candidate') throw new SfProjectCopyError("/source_173b642beb8145441cc2155d", '[ttrpg-open-oracle] 请求已被其他执行器接管，未重复发送')
   return { prepared, ...result }
 }
 
 export async function generateTtrpgOpenKpCandidateV1(input: Omit<Parameters<typeof prepareTtrpgOpenKpInputV1>[0], 'modelIdentity'> & {
   aiConfig?: AIConfig; runAI?: TestTransport
 }) {
-  if (!input.aiConfig && !input.runAI) throw new Error('[ttrpg-open-oracle] 缺少明确模型配置')
+  if (!input.aiConfig && !input.runAI) throw new SfProjectCopyError("/source_9edbcd5f24aa999434dd26f8", '[ttrpg-open-oracle] 缺少明确模型配置')
   const meta = { category: 'runtime.ttrpg-open.kp', projectId: input.scope.projectId,
     configOverrides: { maxTokens: input.maximumOutputTokens }, contextOverflowPolicy: 'reject' as const }
   const resolved = input.aiConfig ? resolveRequestConfig(input.aiConfig, meta) : null
   const modelIdentity = input.runAI ? { provider: 'test-adapter', model: 'injected' }
     : { provider: resolved!.config.provider, model: resolved!.config.model }
-  if (!input.runAI && modelIdentity.provider === 'poe') throw new Error('[ttrpg-open-oracle] 当前 provider 不支持本次要求的输出上限')
+  if (!input.runAI && modelIdentity.provider === 'poe') throw new SfProjectCopyError("/source_a1c4c21f4880b0eefaad8baf", '[ttrpg-open-oracle] 当前 provider 不支持本次要求的输出上限')
   const prepared = await prepareTtrpgOpenKpInputV1({ ...input, modelIdentity })
   const result = await executeTtrpgOpenKpRequestV1({ ...input, runId: prepared.runId, requestKey: prepared.requestKey })
-  if (result.status !== 'candidate') throw new Error('[ttrpg-open-oracle] 请求已被其他执行器接管，未重复发送')
+  if (result.status !== 'candidate') throw new SfProjectCopyError("/source_173b642beb8145441cc2155d", '[ttrpg-open-oracle] 请求已被其他执行器接管，未重复发送')
   return { prepared, ...result }
 }
 
@@ -212,12 +213,12 @@ async function situationPublicBoundary<T>(job: () => Promise<T>, locator: () => 
 export async function generateTtrpgOpenSituationCandidateV1(input: Omit<Parameters<typeof prepareTtrpgOpenSituationInputV1>[0], 'modelIdentity'> & { aiConfig?: AIConfig; runAI?: TestTransport }) {
   let locator: { runId: number; requestKey: string } | undefined
   return situationPublicBoundary(async () => {
-    if (!input.aiConfig && !input.runAI) throw new Error('[ttrpg-situation] 缺少明确模型配置')
+    if (!input.aiConfig && !input.runAI) throw new SfProjectCopyError("/source_a6f0ffd5b2308abbed343cff", '[ttrpg-situation] 缺少明确模型配置')
     const meta = { category: 'runtime.ttrpg-open.situation-propose', projectId: input.scope.projectId,
       configOverrides: { maxTokens: input.maximumOutputTokens }, contextOverflowPolicy: 'reject' as const }
     const resolved = input.aiConfig ? resolveRequestConfig(input.aiConfig, meta) : null
     const modelIdentity = input.runAI ? { provider: 'test-adapter', model: 'injected' } : { provider: resolved!.config.provider, model: resolved!.config.model }
-    if (!input.runAI && modelIdentity.provider === 'poe') throw new Error('[ttrpg-situation] 当前 provider 不支持冻结输出上限')
+    if (!input.runAI && modelIdentity.provider === 'poe') throw new SfProjectCopyError("/source_d9b1e86fb30edce9c89d22a1", '[ttrpg-situation] 当前 provider 不支持冻结输出上限')
     const prepared = await prepareTtrpgOpenSituationInputV1({ ...input, modelIdentity })
     locator = { runId: prepared.runId, requestKey: prepared.requestKey }
     return executeTtrpgOpenSituationRequestV1({ ...input, runId: prepared.runId, requestKey: prepared.requestKey })
@@ -229,7 +230,7 @@ export async function executeTtrpgOpenSituationRequestV1(input: RuntimeRequest) 
     await assertTtrpgOpenSituationRequesterV1(input)
     const result = await executeTtrpgOpenRuntimeRequestV1(input, 'situation-proposal')
     if (result.status === 'not-sent') return result
-    if (result.candidate.schema !== 'storyforge.ttrpg-open-situation-candidate') throw new Error('局势候选格式错误')
+    if (result.candidate.schema !== 'storyforge.ttrpg-open-situation-candidate') throw new SfProjectCopyError("/source_ae713b3e36f53fc8ec176f3c", '局势候选格式错误')
     return { status: 'candidate' as const, summary: projectTtrpgOpenSituationCandidateSummaryV1(result.candidate) }
   }, () => input)
 }
@@ -246,7 +247,7 @@ export async function executeTtrpgOpenPublicSituationRequestV1(input: RuntimeReq
     await assertTtrpgOpenSituationRequesterV1(input)
     const result = await executeTtrpgOpenRuntimeRequestV1(input, 'public-situation-proposal')
     if (result.status === 'not-sent') return result
-    if (result.candidate.schema !== 'storyforge.ttrpg-open-public-situation-candidate') throw new Error('共同局势候选格式错误')
+    if (result.candidate.schema !== 'storyforge.ttrpg-open-public-situation-candidate') throw new SfProjectCopyError("/source_79fbacb9b26bee6c0a9df08c", '共同局势候选格式错误')
     return { status: 'candidate' as const, summary: projectTtrpgOpenPublicSituationCandidateSummaryV1(result.candidate) }
   }, () => input)
 }
@@ -255,13 +256,13 @@ export async function recoverTtrpgOpenPublicSituationCandidateV1(input: TtrpgOpe
     const current = await assertTtrpgOpenSituationRequesterV1(input)
     const state = parseTtrpgRuntimeStateV2((await readProductRuntimeState(input.sessionId)).ttrpg)
     const call = state?.openRun?.coordination.calls.find(c => c.requestKey === input.requestKey)
-    if (!call || ttrpgOpenModelPurposeForSkillV1(call.skillId).purpose !== 'public-situation-proposal') throw new Error('不是原共同局势请求')
+    if (!call || ttrpgOpenModelPurposeForSkillV1(call.skillId).purpose !== 'public-situation-proposal') throw new SfProjectCopyError("/source_70363f9c9d9b6b032ba911f4", '不是原共同局势请求')
     await readTtrpgOpenUnfinishedCandidateArtifactV1(input, 'public-situation-proposal')
     const epoch = current.runtime.openRun!.coordination.epochs.find(row => row.epochKey === call.authorizationEpochKey)
     if (epoch?.status === 'closed' || current.runtime.openRun!.situationReceipts?.some(row => row.model.requestKey === input.requestKey)) return readTtrpgOpenPublicSituationCandidateSummaryV1(input)
     if (call.status !== 'succeeded') return null
     const candidate = await materializeSucceededCandidate(input, 'public-situation-proposal', null, false)
-    if (candidate.schema !== 'storyforge.ttrpg-open-public-situation-candidate') throw new Error('共同局势候选格式错误')
+    if (candidate.schema !== 'storyforge.ttrpg-open-public-situation-candidate') throw new SfProjectCopyError("/source_79fbacb9b26bee6c0a9df08c", '共同局势候选格式错误')
     return projectTtrpgOpenPublicSituationCandidateSummaryV1(candidate)
   }, () => input)
 }
@@ -271,13 +272,13 @@ export async function recoverTtrpgOpenSituationCandidateV1(input: TtrpgOpenCandi
     const current = await assertTtrpgOpenSituationRequesterV1(input)
     const state = parseTtrpgRuntimeStateV2((await readProductRuntimeState(input.sessionId)).ttrpg)
     const call = state?.openRun?.coordination.calls.find(c => c.requestKey === input.requestKey)
-    if (!call || ttrpgOpenModelPurposeForSkillV1(call.skillId).purpose !== 'situation-proposal') throw new Error('不是原局势生成请求')
+    if (!call || ttrpgOpenModelPurposeForSkillV1(call.skillId).purpose !== 'situation-proposal') throw new SfProjectCopyError("/source_c62eb6344028c8d4cb9b1331", '不是原局势生成请求')
     await readTtrpgOpenUnfinishedCandidateArtifactV1(input, 'situation-proposal')
     const epoch = current.runtime.openRun!.coordination.epochs.find(e => e.epochKey === call.authorizationEpochKey)
     if (epoch?.status === 'closed' || current.runtime.openRun!.situationReceipts?.some(r => r.model.requestKey === input.requestKey)) return readTtrpgOpenSituationCandidateSummaryV1(input)
     if (call.status !== 'succeeded') return null
     const candidate = await materializeSucceededCandidate(input, 'situation-proposal', null, false)
-    if (candidate.schema !== 'storyforge.ttrpg-open-situation-candidate') throw new Error('局势恢复格式错误')
+    if (candidate.schema !== 'storyforge.ttrpg-open-situation-candidate') throw new SfProjectCopyError("/source_c37ed69846e29f36f8ea3ad2", '局势恢复格式错误')
     return projectTtrpgOpenSituationCandidateSummaryV1(candidate)
   }, () => input)
 }
@@ -285,16 +286,16 @@ export async function recoverTtrpgOpenSituationCandidateV1(input: TtrpgOpenCandi
 export async function generateTtrpgOpenBriefCandidateV1(input: Omit<Parameters<typeof prepareTtrpgOpenBriefInputV1>[0], 'modelIdentity'> & {
   aiConfig?: AIConfig; runAI?: TestTransport
 }) {
-  if (!input.aiConfig && !input.runAI) throw new Error('[ttrpg-brief] 缺少明确模型配置')
+  if (!input.aiConfig && !input.runAI) throw new SfProjectCopyError("/source_2ede084888fdfb0450716c50", '[ttrpg-brief] 缺少明确模型配置')
   const meta = { category: 'runtime.ttrpg-open.brief', projectId: input.scope.projectId,
     configOverrides: { maxTokens: input.maximumOutputTokens }, contextOverflowPolicy: 'reject' as const }
   const resolved = input.aiConfig ? resolveRequestConfig(input.aiConfig, meta) : null
   const modelIdentity = input.runAI ? { provider: 'test-adapter', model: 'injected' }
     : { provider: resolved!.config.provider, model: resolved!.config.model }
-  if (!input.runAI && modelIdentity.provider === 'poe') throw new Error('[ttrpg-brief] 当前 provider 不支持本次要求的输出上限')
+  if (!input.runAI && modelIdentity.provider === 'poe') throw new SfProjectCopyError("/source_368b782be264df73883b02de", '[ttrpg-brief] 当前 provider 不支持本次要求的输出上限')
   const prepared = await prepareTtrpgOpenBriefInputV1({ ...input, modelIdentity })
   const result = await executeTtrpgOpenBriefRequestV1({ ...input, runId: prepared.runId, requestKey: prepared.requestKey })
-  if (result.status !== 'candidate') throw new Error('[ttrpg-brief] 请求已被其他执行器接管，未重复发送')
+  if (result.status !== 'candidate') throw new SfProjectCopyError("/source_d9e902ccbc140491e845515b", '[ttrpg-brief] 请求已被其他执行器接管，未重复发送')
   return { prepared, ...result }
 }
 
@@ -305,23 +306,23 @@ export async function generateTtrpgOpenFactNormalizationCandidateV1(input: Norma
 export async function generateTtrpgOpenFactNormalizationCandidateV2(input: Omit<NormalizationGenerationInputV1, 'rawInput' | 'hostingDelegationRef'> & {
   referencePolicy: 'accepted-interpretation-instances-v1'; onPrepared?: (prepared: Awaited<ReturnType<typeof prepareTtrpgOpenFactNormalizationInputV2>>) => void | Promise<void>;
 }) {
-  if (input.referencePolicy !== 'accepted-interpretation-instances-v1') throw new Error('请明确使用原已接受解释的实例事实归一策略')
+  if (input.referencePolicy !== 'accepted-interpretation-instances-v1') throw new SfProjectCopyError("/source_8058e4092454c47d92f706c7", '请明确使用原已接受解释的实例事实归一策略')
   return generateTtrpgOpenFactNormalizationCandidate({ ...input, rawInput: TTRPG_OPEN_NORMALIZATION_INSTANCE_INPUT_V1 }, true, input.onPrepared)
 }
 async function generateTtrpgOpenFactNormalizationCandidate(input: NormalizationGenerationInputV1, runtimeReferences: boolean,
   onPrepared?: (prepared: Awaited<ReturnType<typeof prepareTtrpgOpenFactNormalizationInputV2>>) => void | Promise<void>) {
-  if (!input.aiConfig && !input.runAI) throw new Error('[ttrpg-open-fact-normalize] 缺少明确模型配置')
+  if (!input.aiConfig && !input.runAI) throw new SfProjectCopyError("/source_41ac57d7b7bd0778d0337008", '[ttrpg-open-fact-normalize] 缺少明确模型配置')
   const meta = { category: 'runtime.ttrpg-open.fact-normalize', projectId: input.scope.projectId,
     configOverrides: { maxTokens: input.maximumOutputTokens }, contextOverflowPolicy: 'reject' as const }
   const resolved = input.aiConfig ? resolveRequestConfig(input.aiConfig, meta) : null
   const modelIdentity = input.runAI ? { provider: 'test-adapter', model: 'injected' }
     : { provider: resolved!.config.provider, model: resolved!.config.model }
-  if (!input.runAI && modelIdentity.provider === 'poe') throw new Error('[ttrpg-open-fact-normalize] 当前 provider 不支持本次要求的输出上限')
+  if (!input.runAI && modelIdentity.provider === 'poe') throw new SfProjectCopyError("/source_f711728e2d5a45184686f67b", '[ttrpg-open-fact-normalize] 当前 provider 不支持本次要求的输出上限')
   const prepared = runtimeReferences ? await prepareTtrpgOpenFactNormalizationInputV2({ ...input, modelIdentity, referencePolicy: 'accepted-interpretation-instances-v1' })
     : await prepareTtrpgOpenFactNormalizationInputV1({ ...input, modelIdentity })
   await onPrepared?.(prepared)
   const result = await executeTtrpgOpenFactNormalizationRequestV1({ ...input, runId: prepared.runId, requestKey: prepared.requestKey })
-  if (result.status !== 'candidate') throw new Error('[ttrpg-open-fact-normalize] 请求已被其他执行器接管，未重复发送')
+  if (result.status !== 'candidate') throw new SfProjectCopyError("/source_bd0fc3cb6e40747a47b23560", '[ttrpg-open-fact-normalize] 请求已被其他执行器接管，未重复发送')
   return { prepared, ...result }
 }
 
@@ -333,25 +334,25 @@ type RuntimeRequest = {
 export async function executeTtrpgOpenIntentRequestV1(input: RuntimeRequest): Promise<{ status: 'not-sent' } | { status: 'candidate'; candidate: TtrpgOpenIntentCandidateV1 }> {
   const result = await executeTtrpgOpenRuntimeRequestV1(input, 'intent')
   if (result.status === 'not-sent') return result
-  if (result.candidate.schema !== 'storyforge.ttrpg-open-intent-candidate') throw new Error('运行候选格式不匹配')
+  if (result.candidate.schema !== 'storyforge.ttrpg-open-intent-candidate') throw new SfProjectCopyError("/source_a1525d6d254be4cda4943e43", '运行候选格式不匹配')
   return { status: 'candidate', candidate: result.candidate }
 }
 export async function executeTtrpgOpenCompanionRequestV1(input: RuntimeRequest) {
   const result = await executeTtrpgOpenRuntimeRequestV1(input, 'companion')
   if (result.status === 'not-sent') return result
-  if (result.candidate.schema !== 'storyforge.ttrpg-open-intent-candidate') throw new Error('[ttrpg-companion] 候选类型错误')
+  if (result.candidate.schema !== 'storyforge.ttrpg-open-intent-candidate') throw new SfProjectCopyError("/source_25a5b3062fdc8405734a90ab", '[ttrpg-companion] 候选类型错误')
   return { status: 'candidate' as const, candidate: result.candidate }
 }
 export async function executeTtrpgOpenKpRequestV1(input: RuntimeRequest) {
   const result = await executeTtrpgOpenRuntimeRequestV1(input, 'kp-narration')
   if (result.status === 'not-sent') return result
-  if (result.candidate.schema !== 'storyforge.ttrpg-open-kp-candidate') throw new Error('[ttrpg-kp] 候选类型错误')
+  if (result.candidate.schema !== 'storyforge.ttrpg-open-kp-candidate') throw new SfProjectCopyError("/source_0ab9f52250eb5bee048eacfb", '[ttrpg-kp] 候选类型错误')
   return { status: 'candidate' as const, candidate: result.candidate }
 }
 export async function executeTtrpgOpenBriefRequestV1(input: RuntimeRequest) {
   const result = await executeTtrpgOpenRuntimeRequestV1(input, 'stage-brief')
   if (result.status === 'not-sent') return result
-  if (result.candidate.schema !== 'storyforge.ttrpg-open-brief-candidate') throw new Error('[ttrpg-brief] 候选类型错误')
+  if (result.candidate.schema !== 'storyforge.ttrpg-open-brief-candidate') throw new SfProjectCopyError("/source_5625e79e484855bcb3bf4136", '[ttrpg-brief] 候选类型错误')
   return { status: 'candidate' as const, candidate: result.candidate }
 }
 export async function executeTtrpgOpenEntityRequestV1(input: RuntimeRequest) {
@@ -359,35 +360,35 @@ export async function executeTtrpgOpenEntityRequestV1(input: RuntimeRequest) {
   const result = await executeTtrpgOpenRuntimeRequestV1(input, 'entity-proposal')
   await assertTtrpgOpenEntityCandidateReaderV1(input)
   if (result.status === 'not-sent') return result
-  if (result.candidate.schema !== 'storyforge.ttrpg-open-entity-candidate') throw new Error('[ttrpg-entity] 候选类型不匹配')
+  if (result.candidate.schema !== 'storyforge.ttrpg-open-entity-candidate') throw new SfProjectCopyError("/source_4ed2967a8a11a5fadf5851a1", '[ttrpg-entity] 候选类型不匹配')
   return { status: 'candidate' as const, candidate: result.candidate }
 }
 export async function executeTtrpgOpenOracleRequestV1(input: RuntimeRequest): Promise<{ status: 'not-sent' } | { status: 'candidate'; candidate: TtrpgOpenOracleCandidateV1 }> {
   const result = await executeTtrpgOpenRuntimeRequestV1(input, 'oracle-interpret')
   if (result.status === 'not-sent') return result
-  if (result.candidate.schema !== 'storyforge.ttrpg-open-oracle-candidate') throw new Error('运行候选格式不匹配')
+  if (result.candidate.schema !== 'storyforge.ttrpg-open-oracle-candidate') throw new SfProjectCopyError("/source_a1525d6d254be4cda4943e43", '运行候选格式不匹配')
   return { status: 'candidate', candidate: result.candidate }
 }
 export async function executeTtrpgOpenFactNormalizationRequestV1(input: RuntimeRequest): Promise<{ status: 'not-sent' } | { status: 'candidate'; candidate: TtrpgOpenOracleCandidateV1 }> {
   const result = await executeTtrpgOpenRuntimeRequestV1(input, 'fact-normalize')
   if (result.status === 'not-sent') return result
-  if (result.candidate.schema !== 'storyforge.ttrpg-open-oracle-candidate') throw new Error('运行候选格式不匹配')
+  if (result.candidate.schema !== 'storyforge.ttrpg-open-oracle-candidate') throw new SfProjectCopyError("/source_a1525d6d254be4cda4943e43", '运行候选格式不匹配')
   return { status: 'candidate', candidate: result.candidate }
 }
 async function executeTtrpgOpenRuntimeRequestV1(input: RuntimeRequest, purpose: TtrpgOpenModelPurposeV1): Promise<{ status: 'not-sent' } | { status: 'candidate'; candidate: TtrpgOpenRuntimeCandidateV1 }> {
   let snapshot = await readInstanceAgentRunV1(input.scope, input.runId)
-  if (snapshot.run.portableRuntimeOriginJson !== undefined) throw new Error('[ttrpg-open-call] 导入的原请求只保留历史证据，不授予新的发送权限')
+  if (snapshot.run.portableRuntimeOriginJson !== undefined) throw new SfProjectCopyError("/source_70d16ee3baaef50151fe1e25", '[ttrpg-open-call] 导入的原请求只保留历史证据，不授予新的发送权限')
   const runtime = parseTtrpgRuntimeStateV2((await readProductRuntimeState(input.sessionId)).ttrpg)
   const call = runtime?.openRun?.coordination.calls.find(call => call.requestKey === input.requestKey)
   if (!call || snapshot.run.productRuntimeSessionId !== input.sessionId || call.runContractHash !== snapshot.run.contractHash) {
-    throw new Error('[ttrpg-open-intent] 请求不属于当前实例运行')
+    throw new SfProjectCopyError("/source_ec7e23da57fe7e38059f7aed", '[ttrpg-open-intent] 请求不属于当前实例运行')
   }
   const definition = ttrpgOpenModelPurposeForSkillV1(call.skillId)
-  if (definition.purpose !== purpose) throw new Error('[ttrpg-open-call] 执行入口与冻结运行目的不一致')
+  if (definition.purpose !== purpose) throw new SfProjectCopyError("/source_50cc2a219e4913e8c1f09923", '[ttrpg-open-call] 执行入口与冻结运行目的不一致')
   const epoch = runtime!.openRun!.coordination.epochs.find(epoch => epoch.epochKey === call.authorizationEpochKey)
-  if (!epoch || (call.narrationBinding?.viewerKey ?? epoch.viewerKey) !== input.viewerKey) throw new Error('[ttrpg-open-intent] 请求不属于当前真人授权')
+  if (!epoch || (call.narrationBinding?.viewerKey ?? epoch.viewerKey) !== input.viewerKey) throw new SfProjectCopyError("/source_7f2388df9a3676b8644b4e66", '[ttrpg-open-intent] 请求不属于当前真人授权')
   if (call.status !== 'prepared') return { status: 'not-sent' }
-  if (input.signal?.aborted) throw new Error('[ttrpg-open-intent] 请求已取消，未派发')
+  if (input.signal?.aborted) throw new SfProjectCopyError("/source_0bd4118c334d4d88dff36671", '[ttrpg-open-intent] 请求已取消，未派发')
   const handledByAnotherExecutor = async () => {
     const current = parseTtrpgRuntimeStateV2((await readProductRuntimeState(input.sessionId)).ttrpg)
     const latest = current?.openRun?.coordination.calls.find(row => row.requestKey === call.requestKey)
@@ -402,7 +403,7 @@ async function executeTtrpgOpenRuntimeRequestV1(input: RuntimeRequest, purpose: 
     artifactKind: 'rendered-request', contentHash: call.requestHash })) as { messages: ChatMessage[]; modelIdentity: { provider: string; model: string } }
   const binding = snapshot.contract.executionBindings?.find(binding => binding.stepId === call.stepId)
   if (!binding || binding.version !== 2 || !binding.formalEntry || call.stepId !== definition.stepId) {
-    throw new Error('[ttrpg-open-intent] 请求缺少冻结正式入口/Skill')
+    throw new SfProjectCopyError("/source_386b078761c1ff60a2b40737", '[ttrpg-open-intent] 请求缺少冻结正式入口/Skill')
   }
   const meta = { category: purpose === 'common-oracle-interpret' ? 'runtime.ttrpg-open.common-oracle-interpret' : purpose === 'entity-proposal' ? 'runtime.ttrpg-open.entity-propose' : purpose === 'public-situation-proposal' ? 'runtime.ttrpg-open.public-situation-propose' : purpose === 'situation-proposal' ? 'runtime.ttrpg-open.situation-propose' : purpose === 'stage-brief' ? 'runtime.ttrpg-open.brief' : purpose === 'companion' ? 'runtime.ttrpg-open.companion' : purpose === 'kp-narration' ? 'runtime.ttrpg-open.kp' : purpose === 'intent' ? 'runtime.ttrpg-open.intent' : purpose === 'oracle-interpret' ? 'runtime.ttrpg-open.oracle-interpret' : 'runtime.ttrpg-open.fact-normalize', projectId: input.scope.projectId,
     configOverrides: { maxTokens: call.reservedOutputTokens }, contextOverflowPolicy: 'reject' as const }
@@ -410,7 +411,7 @@ async function executeTtrpgOpenRuntimeRequestV1(input: RuntimeRequest, purpose: 
   const identity = input.runAI ? { provider: 'test-adapter', model: 'injected' }
     : resolved ? { provider: resolved.config.provider, model: resolved.config.model } : null
   if (!identity || identity.provider !== rendered.modelIdentity?.provider || identity.model !== rendered.modelIdentity?.model
-    || (!input.runAI && identity.provider === 'poe')) throw new Error('[ttrpg-open-intent] 模型配置与冻结请求不一致')
+    || (!input.runAI && identity.provider === 'poe')) throw new SfProjectCopyError("/source_2b637dd0e2f690ba29281cda", '[ttrpg-open-intent] 模型配置与冻结请求不一致')
   const envelope = async () => ({ ...await currentEnvelope(input.sessionId, `intent.${call.requestKey}`),
     requestKey: call.requestKey, viewerKey: input.viewerKey, runId: input.runId })
   let permit: Awaited<ReturnType<typeof dispatchTtrpgOpenModelCallV1>>
@@ -501,7 +502,7 @@ async function executeTtrpgOpenRuntimeRequestV1(input: RuntimeRequest, purpose: 
 export async function recoverTtrpgOpenRuntimeCandidateV1(input: TtrpgOpenCandidateReadV1): Promise<TtrpgOpenRuntimeCandidateV1 | null> {
   const state = parseTtrpgRuntimeStateV2((await readProductRuntimeState(input.sessionId)).ttrpg)
   const call = state?.openRun?.coordination.calls.find(row => row.requestKey === input.requestKey)
-  if (!call) throw new Error('[ttrpg-open-recovery] 请求不存在')
+  if (!call) throw new SfProjectCopyError("/source_7d34ae5425e38df057cefd94", '[ttrpg-open-recovery] 请求不存在')
   // Read validates the original viewer, Run and purpose even when no candidate is present.
   const purpose = ttrpgOpenModelPurposeForSkillV1(call.skillId).purpose
   if (purpose === 'entity-proposal') await assertTtrpgOpenEntityCandidateReaderV1(input)
@@ -521,7 +522,7 @@ async function materializeSucceededCandidate(input: TtrpgOpenCandidateReadV1, pu
       if (!['sequence-conflict', 'sequence_conflict', 'duplicate-finalize'].includes(String(code)) || attempt === 5) throw error
     }
   }
-  throw new Error('[ttrpg-open-recovery] 运行持续推进，请刷新后继续恢复')
+  throw new SfProjectCopyError("/source_2c826862c395c4b1395963f9", '[ttrpg-open-recovery] 运行持续推进，请刷新后继续恢复')
 }
 
 async function materializeSucceededCandidateOnce(input: TtrpgOpenCandidateReadV1, purpose: TtrpgOpenModelPurposeV1,
@@ -529,12 +530,12 @@ async function materializeSucceededCandidateOnce(input: TtrpgOpenCandidateReadV1
   const runtime = parseTtrpgRuntimeStateV2((await readProductRuntimeState(input.sessionId)).ttrpg)
   const call = runtime?.openRun?.coordination.calls.find(row => row.requestKey === input.requestKey)
   if (!call || call.status !== 'succeeded' || !call.responseArtifactHash || !call.usage
-    || call.usage.inputTokens === null || call.usage.outputTokens === null) throw new Error('[ttrpg-open-recovery] 缺少实际成功响应和原用量')
+    || call.usage.inputTokens === null || call.usage.outputTokens === null) throw new SfProjectCopyError("/source_52fa112d12f18f05e11f7369", '[ttrpg-open-recovery] 缺少实际成功响应和原用量')
   await verifyTtrpgOpenModelCallEvidenceV1({ ...input, call, mode: 'finish' })
   let snapshot = await readInstanceAgentRunV1(input.scope, input.runId)
   const epoch = runtime!.openRun!.coordination.epochs.find(row => row.epochKey === call.authorizationEpochKey)
   if (!epoch || (call.narrationBinding?.viewerKey ?? epoch.viewerKey) !== input.viewerKey
-    || ttrpgOpenModelPurposeForSkillV1(call.skillId).purpose !== purpose) throw new Error('[ttrpg-open-recovery] 恢复角色或目的不匹配')
+    || ttrpgOpenModelPurposeForSkillV1(call.skillId).purpose !== purpose) throw new SfProjectCopyError("/source_6d72a01213763afd7b225e16", '[ttrpg-open-recovery] 恢复角色或目的不匹配')
   const rendered = JSON.parse(await readAgentRunArtifactExactV1({ projectId: input.scope.projectId,
     artifactKind: 'rendered-request', contentHash: call.requestHash })) as { modelIdentity: { provider: string; model: string } }
   let evidence: TtrpgOpenInputEvidenceV1 | undefined
@@ -545,7 +546,7 @@ async function materializeSucceededCandidateOnce(input: TtrpgOpenCandidateReadV1
       artifactKind: 'source-snapshot', contentHash: event.payload.contentHash })) as TtrpgOpenInputEvidenceV1
     if (body.schema === 'storyforge.ttrpg-open-input-evidence' && body.manifest.manifestHash === call.inputManifestHash) evidence = body
   }
-  if (!evidence) throw new Error('[ttrpg-open-intent] 无法回读冻结输入')
+  if (!evidence) throw new SfProjectCopyError("/source_0d294294e24e153162943cca", '[ttrpg-open-intent] 无法回读冻结输入')
   const frozen = evidence
   const output = await readAgentRunArtifactExactV1({ projectId: input.scope.projectId,
     artifactKind: 'raw-response', contentHash: call.responseArtifactHash })
@@ -566,17 +567,17 @@ async function materializeSucceededCandidateOnce(input: TtrpgOpenCandidateReadV1
       sufficiency: frozen.sufficiency, retrievalTrace: frozen.retrievalTrace, gatewayVersionHash: frozen.gatewayVersionHash,
       policyHash: frozen.policyHash, rawResponse: output, candidateHash: candidate.candidateHash,
       expectedLastSequence: snapshot.projection.lastSequence })
-  if (finalized.manifest.candidate.candidateHash !== candidate.candidateHash) throw new Error('[ttrpg-open-recovery] 已存 Manifest 与候选不一致')
+  if (finalized.manifest.candidate.candidateHash !== candidate.candidateHash) throw new SfProjectCopyError("/source_74aeadc8e1c9f9e861cdcef8", '[ttrpg-open-recovery] 已存 Manifest 与候选不一致')
   snapshot = finalized.snapshot
   const persisted = snapshot.events.filter(event => event.type === 'candidate.persisted'
     && event.payload.stepId === call.stepId && event.payload.attempt === call.attempt)
   if (persisted.length > 1 || persisted.some(event => event.type === 'candidate.persisted'
-    && event.payload.candidateHash !== candidate.candidateHash)) throw new Error('[ttrpg-open-recovery] 候选回执冲突')
+    && event.payload.candidateHash !== candidate.candidateHash)) throw new SfProjectCopyError("/source_8b845398046f8f176b580d69", '[ttrpg-open-recovery] 候选回执冲突')
   if (!persisted.length) snapshot = await appendAgentRunEventV1({ scope: input.scope, runId: input.runId, productRuntimeSessionId: input.sessionId,
     type: 'candidate.persisted', payload: { stepId: call.stepId, attempt: call.attempt,
       candidateHash: candidate.candidateHash, requiresConfirmation: true }, expectedLastSequence: snapshot.projection.lastSequence })
   const verified = await readTtrpgOpenRuntimeCandidateV1(input, purpose)
-  if (!verified || verified.candidateHash !== candidate.candidateHash) throw new Error('[ttrpg-open-recovery] 候选完整证据未通过')
+  if (!verified || verified.candidateHash !== candidate.candidateHash) throw new SfProjectCopyError("/source_144192cd51fc8704b49b0ae5", '[ttrpg-open-recovery] 候选完整证据未通过')
   const candidateIndex = snapshot.events.findIndex(event => event.type === 'candidate.persisted')
   if (!snapshot.events.slice(candidateIndex + 1).some(event => event.type === 'checkpoint.created')) {
     await createAgentRunCheckpointV1({ scope: input.scope, runId: input.runId, productRuntimeSessionId: input.sessionId,
@@ -637,7 +638,7 @@ async function buildSucceededCandidate(args: {
   try {
     if (purpose === 'common-oracle-interpret') {
       const source = await verifyProductRuntimeSessionSourceV1({ scope: input.scope, session: await assertInstanceBinding(input.sessionId, input.scope), ttrpgProtocol: 2 })
-      if (!epoch.commonOracle || !source.runtimePackage.ttrpg || !isTtrpgRuntimeContentV2(source.runtimePackage.ttrpg)) throw new Error('共同事实缺少准确原授权和冻结来源')
+      if (!epoch.commonOracle || !source.runtimePackage.ttrpg || !isTtrpgRuntimeContentV2(source.runtimePackage.ttrpg)) throw new SfProjectCopyError("/source_63c14ed0c3ddfc9668b00028", '共同事实缺少准确原授权和冻结来源')
       const delivered = await reviewTtrpgOpenCommonOracleDeliveryV1({ basis: epoch.commonOracle.basis, content: source.runtimePackage.ttrpg, snapshots: deliveredReads })
       oraclePacket = delivered.packet
       oracleCandidate = parseTtrpgOpenCommonOracleSemanticCandidateV1(output, delivered)
@@ -687,14 +688,14 @@ async function buildSucceededCandidate(args: {
   try {
     const current = await loadTtrpgOpenModelContextV1({ scope: input.scope, sessionId: input.sessionId, actorKey: call.actorKey, skillId: call.skillId })
     if (purpose === 'kp-narration') {
-      if (!('modernResources' in current)) throw new Error('KP 缺少当前准确交付视图')
+      if (!('modernResources' in current)) throw new SfProjectCopyError("/source_32ed2b7f8ceec122bba1c4eb", 'KP 缺少当前准确交付视图')
       assertTtrpgOpenKpDeliveryCurrentV1(deliveredValues, current.modernResources)
     }
     const latestState = await readProductRuntimeState(input.sessionId),latest = parseTtrpgRuntimeStateV2(latestState.ttrpg)
     if (call.hostingDelegationRef) assertTtrpgOpenHostingDelegationV1(latestState,{ epochKey: call.authorizationEpochKey,viewerKey: input.viewerKey,delegationRef: call.hostingDelegationRef })
     if (current.admissionStateHash !== call.admissionStateHash || current.visibilityHash !== call.visibilityHash
       || current.readEvidence.runtimeSourceHash !== call.runtimeSourceHash || latest?.openRun?.coordination.activeEpochKey !== epoch.epochKey) {
-      throw new Error('stale')
+      throw new SfProjectCopyError("/source_a03f2386ae06b21109577020", 'stale')
     }
   } catch {
     issues.push(createCreativeIssueV1({ code: 'ttrpg-open-intent-stale', path: 'runtime',

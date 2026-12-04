@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import type { ProductProductionBriefV3 } from '../types'
 import type { AvgAssemblyBriefV2 } from './assembly-contract'
@@ -19,7 +20,7 @@ export function readAvgImageDefinitionV3(brief: Pick<ProductProductionBriefV3, '
       sceneKeys: assembly.sceneKeys, mediaAssetKeys: assembly.mediaAssetKeys,
       basePackageHash: assembly.basePackageHash, ...assembly.image }
   }
-  throw new Error('[avg-media] 当前冻结 Brief 没有图片生产定义')
+  throw new SfProjectCopyError("/source_fb9f08e09068c086bfb0c6cd", '[avg-media] 当前冻结 Brief 没有图片生产定义')
 }
 
 export function readAvgOptionalImageDefinitionV3(brief: Pick<ProductProductionBriefV3, 'avgAssembly'>) {
@@ -45,6 +46,6 @@ export async function assertAvgImageProductionDefinitionV3(
   }
   const assembly = readAvgImageDefinitionV3(brief)
   const capability = brief.capabilityRequirements.find(c => c.requirementKey === AVG_IMAGE_CAPABILITY_REQUIREMENT_KEY_V1)
-  if (!capability) throw new Error('[avg-media] 缺少准确的图片能力声明')
+  if (!capability) throw new SfProjectCopyError("/source_d137c8830ebab8bf38241420", '[avg-media] 缺少准确的图片能力声明')
   return { assembly, capability }
 }

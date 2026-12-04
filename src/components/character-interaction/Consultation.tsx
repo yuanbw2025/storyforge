@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -58,7 +59,7 @@ export default function Consultation({scope, draft, dirty, onSource, onProductio
   const missing = draft ? chatPlanMissingInputsV1(parseChatAuthoringSettings(JSON.parse(draft.settingsJson)), !!draft.worldReleaseId) : []
   const send = () => act(async () => {
     assertCurrentProductEntryV1('upper.character-interaction')
-    if (!scope || !draft || dirty) throw new Error('请先保存当前方案')
+    if (!scope || !draft || dirty) throw new SfProjectCopyError("/source_05e7e19f223b8804efc1f520", '请先保存当前方案')
     if (view?.status === 'ready' || view?.status === 'stale') await cancelChatConsultationV2(scope, view.runId)
     controller.current = new AbortController()
     await generateChatConsultationV2({scope, request: {draftRevision: draft.revision, question, priorRunId: continueDiscussion && candidate ? view!.runId : null,

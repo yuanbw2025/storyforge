@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import type {
   ProductBuildManifestV1,
@@ -186,7 +187,7 @@ export interface TextAdventureCommunitySubmissionV1 {
 }
 
 function fail(message: string): never {
-  throw new Error(`[text-adventure-community-package] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_067931d6ade64db2cb84d1b5", `[text-adventure-community-package] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function record(value: unknown, label: string): Record<string, unknown> {

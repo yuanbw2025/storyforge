@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { assertWorldSourcePurposeCasV1, prepareWorldSourcePurposeCasV1, worldSourcePurposeTransactionTablesV1, type WorldSourcePurposeCasWitnessV1 } from '../world-engine/source-purpose-cas'
 import { admitsSaltRidgeInstall, type SaltRidgeInstallPermit } from '../salt-ridge/install-admission'
 import { deriveAvgAssemblyRecoveryBaseV1 } from '../avg/assembly-recovery'
@@ -204,7 +205,7 @@ async function assertVoicePacketForCommand(brief: ProductProductionBriefV3, scop
   } catch { reject('brief-not-authorized', '配音合同的精确字符、请求或能力绑定无效，请重新准备') }
   try {
     if (resolved.assembly.voice.recovery) {
-      if (avgVoiceRecoveryParentNumber(resolved.assembly.voice.recovery) !== expectedParentBuildNumber) throw new Error('[avg-voice] 配音恢复必须绑定当前准确父版本')
+      if (avgVoiceRecoveryParentNumber(resolved.assembly.voice.recovery) !== expectedParentBuildNumber) throw new SfProjectCopyError("/source_913cc7d6f19c015f18921040", '[avg-voice] 配音恢复必须绑定当前准确父版本')
       await validateAvgVoiceRecoveryV1({ scope, productionId, brief })
     }
     const pending = avgPendingVoiceRequestsV1(resolved.assembly, resolved.requests)
@@ -2032,7 +2033,7 @@ async function applyCommand(input: {
     let failure: Record<string, unknown>
     try {
       const parsed = JSON.parse(build.failureJson) as unknown
-      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('invalid')
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new SfProjectCopyError("/source_f1234d75178d892a133a4103", 'invalid')
       failure = parsed as Record<string, unknown>
     } catch {
       reject('invalid-state-transition', '暂停恢复证据损坏')
@@ -3126,7 +3127,7 @@ async function applyCommand(input: {
     const history = (await db.productProductionBriefs.where('productionId').equals(production.id!).toArray())
       .filter(row=>row.revision<=previous.revision).sort((a,b)=>b.revision-a.revision)
     const original = history.map(row=>parseProductProductionBriefV3(row.briefJson)).find(brief=>!brief.avgRevision)
-    if (!original) throw new Error('AVG 修订缺少原始生成方案，不能推断新的模型预算')
+    if (!original) throw new SfProjectCopyError("/source_c0fe5fb5e5cb5ca425d5990f", 'AVG 修订缺少原始生成方案，不能推断新的模型预算')
     generationPolicy = original
   }
   const publicSemanticsAffected = contentAffected || runtimeCopyRecovery
@@ -3380,7 +3381,7 @@ async function executeTransaction(input: {
     try {
       if (command.type === 'authorize-text-open-world-creator-start') {
         if (!transactionCreatorStart) {
-          throw new Error('[product-production] Creator start 缺少事务外完整预检结果')
+          throw new SfProjectCopyError("/source_e929fd5b4915f5e9ab142869", '[product-production] Creator start 缺少事务外完整预检结果')
         }
         // The immutable Plan and its hashes were generated before opening the
         // transaction. Re-read only the mutable external facts here while all
@@ -3425,7 +3426,7 @@ async function executeTransaction(input: {
       }
       if (command.type === 'authorize-text-open-world-creator-repair') {
         if (!input.preparedCreatorRepair || !input.preparedCreatorRepairAuthorization) {
-          throw new Error('[product-production] Creator repair 缺少事务外完整影响计划')
+          throw new SfProjectCopyError("/source_952585da183ef7f0752e2b07", '[product-production] Creator repair 缺少事务外完整影响计划')
         }
         try {
           await Dexie.waitFor(assertTextOpenWorldCreatorRepairPreparationCurrentV1(
@@ -3437,7 +3438,7 @@ async function executeTransaction(input: {
       }
       if (command.type === 'authorize-text-open-world-creator-media') {
         if (!input.preparedCreatorMedia || !input.preparedCreatorMediaAuthorization) {
-          throw new Error('[product-production] Creator media 缺少事务外完整媒资计划')
+          throw new SfProjectCopyError("/source_a583462273c0c561dfd27d6b", '[product-production] Creator media 缺少事务外完整媒资计划')
         }
         try {
           await Dexie.waitFor(assertTextOpenWorldCreatorMediaPreparationCurrentV1(
@@ -3546,7 +3547,7 @@ export async function executeProductProductionCommand(input: {
       || prepared.contentHash !== await hashTtrpgProductionBriefContentV3(openBriefSaveCommand.brief)
       || canonicalProductProductionJsonV2(prepared.content)
         !== canonicalProductProductionJsonV2(openBriefSaveCommand.brief)) {
-      throw new Error('[product-production] open Brief 保存候选与 command payload 不一致')
+      throw new SfProjectCopyError("/source_6326304f78514c1055d1766a", '[product-production] open Brief 保存候选与 command payload 不一致')
     }
   }
   const payloadHash = await hashProductProductionValueV2(input.command)
@@ -3678,13 +3679,13 @@ export async function executeProductProductionCommand(input: {
   }
   if (command.type === 'save-brief-revision') {
     if (!Number.isInteger(input.productionId)) {
-      throw new Error('[product-production] save-brief-revision 缺少 productionId')
+      throw new SfProjectCopyError("/source_af6d2219d15a18bbb4c77be4", '[product-production] save-brief-revision 缺少 productionId')
     }
     const production = await productionInScope(scope, input.productionId!)
     if (input.preparedTtrpgOpenBrief) {
       if (production.productType !== 'ttrpg'
         || input.preparedTtrpgOpenBrief.content.sourcePlan.productInstanceKey !== production.productionKey) {
-        throw new Error('[product-production] open Brief 与当前 Production 不一致')
+        throw new SfProjectCopyError("/source_e182d1ddedc7729a745aff95", '[product-production] open Brief 与当前 Production 不一致')
       }
       preparedSourcePlan = input.preparedTtrpgOpenBrief.content.sourcePlan
     } else {
@@ -3732,7 +3733,7 @@ export async function executeProductProductionCommand(input: {
     })
     if (command.type === 'create-text-open-world-intent') {
       if (inspected.bindingHash !== command.expectedSourceBindingHash) {
-        throw new Error('[product-production] 文字开放世界 intent 来源已变化')
+        throw new SfProjectCopyError("/source_634f637fcac358ce99536200", '[product-production] 文字开放世界 intent 来源已变化')
       }
       preparedCreatorSource = {
         locator: command.sourceLocator,
@@ -3742,7 +3743,7 @@ export async function executeProductProductionCommand(input: {
       }
     } else {
       if (!Number.isInteger(input.productionId)) {
-        throw new Error('[product-production] save-text-open-world-creator-brief 缺少 productionId')
+        throw new SfProjectCopyError("/source_cd24bc348fb991df05b055f2", '[product-production] save-text-open-world-creator-brief 缺少 productionId')
       }
       const production = await productionInScope(scope, input.productionId!)
       preparedCreatorBrief = await verifyTextOpenWorldCreatorBriefV1(command.brief)
@@ -3753,7 +3754,7 @@ export async function executeProductProductionCommand(input: {
           !== canonicalProductProductionJsonV2(inspected.binding)
         || canonicalProductProductionJsonV2(preparedCreatorBrief.sourceSummary)
           !== canonicalProductProductionJsonV2(inspected.summary)) {
-        throw new Error('[product-production] Creator Brief 与当前来源复验不一致')
+        throw new SfProjectCopyError("/source_d8426eb94016b136c4443cbb", '[product-production] Creator Brief 与当前来源复验不一致')
       }
       const snapshot = await readAgentRunV1(scope, command.candidateRunId)
       const step = snapshot.projection.steps[TEXT_OPEN_WORLD_CREATOR_BRIEF_STEP_ID_V1]
@@ -3794,7 +3795,7 @@ export async function executeProductProductionCommand(input: {
           hash !== preparedCreatorBrief!.candidateEvidence.contextManifestHashes[index]
         ))
         || snapshot.projection.terminalReceiptHash !== expectedTerminalReceipt.receiptHash) {
-        throw new Error('[product-production] Creator Brief 的 durable Run 尚未完成或候选证据不一致')
+        throw new SfProjectCopyError("/source_6b9e1b9114eded277f0e2dbc", '[product-production] Creator Brief 的 durable Run 尚未完成或候选证据不一致')
       }
       preparedCreatorEvidence = {
         runId: snapshot.run.id,
@@ -3812,7 +3813,7 @@ export async function executeProductProductionCommand(input: {
     }
   } else if (command.type === 'authorize-text-open-world-creator-start') {
     if (!Number.isInteger(input.productionId)) {
-      throw new Error('[product-production] Creator start 缺少 productionId')
+      throw new SfProjectCopyError("/source_6efcfbe5ad6d0cfa47973271", '[product-production] Creator start 缺少 productionId')
     }
     const aiState = useAIConfigStore.getState()
     preparedCreatorStart = await createTextOpenWorldCreatorStartPreparationV1({
@@ -3832,17 +3833,17 @@ export async function executeProductProductionCommand(input: {
       authorizedAt: command.authorizedAt,
     })
     if (preparedCreatorStart.start.productionPlanHash !== command.expectedPlanHash) {
-      throw new Error('[product-production] 作者核对后的生产 Plan 已变化')
+      throw new SfProjectCopyError("/source_2b0b80b6ec6fbdc6d440d8e6", '[product-production] 作者核对后的生产 Plan 已变化')
     }
   } else if (command.type === 'authorize-start') {
     if (!Number.isInteger(input.productionId)) {
-      throw new Error('[product-production] authorize-start 缺少 productionId')
+      throw new SfProjectCopyError("/source_34a85e436b9c4704b97eb6c8", '[product-production] authorize-start 缺少 productionId')
     }
     const production = await productionInScope(scope, input.productionId!)
     const briefRow = await db.productProductionBriefs
       .where('[productionId+revision]').equals([production.id, command.briefRevision]).first()
     if (!briefRow || briefRow.briefHash !== command.briefHash) {
-      throw new Error('[product-production] authorize-start 的 Brief 不存在或 hash 已变化')
+      throw new SfProjectCopyError("/source_3e326ab334999a915b3a440f", '[product-production] authorize-start 的 Brief 不存在或 hash 已变化')
     }
     if (briefRow.briefKind !== 'text-open-world-creator-v1') {
       if (input.preparedTtrpgOpenBrief) {
@@ -3850,7 +3851,7 @@ export async function executeProductProductionCommand(input: {
           || input.preparedTtrpgOpenBrief.contentHash !== briefRow.briefHash
           || input.preparedTtrpgOpenBrief.content.sourcePlan.planHash !== briefRow.sourcePlanHash
           || input.preparedTtrpgOpenBrief.content.sourcePlan.productInstanceKey !== production.productionKey) {
-          throw new Error('[product-production] open Brief 授权候选与当前保存记录不一致')
+          throw new SfProjectCopyError("/source_79427c9be4518b17beded28f", '[product-production] open Brief 授权候选与当前保存记录不一致')
         }
         preparedSourcePlan = input.preparedTtrpgOpenBrief.content.sourcePlan
       } else {
@@ -3861,7 +3862,7 @@ export async function executeProductProductionCommand(input: {
           const actualOpenPlan = await verifyTtrpgOpenProductionSourcePlanV1({ scope, productionKey: production.productionKey,
             brief: storedBrief, verifiedSourcePlan: await readTtrpgProductSourcePlanV1(briefRow) })
           if (actualOpenPlan.planHash !== preparedSourcePlan.planHash) {
-            throw new Error('[product-production] open 制作来源已变化，不能开始')
+            throw new SfProjectCopyError("/source_26d7f6d1420b410e3f1799d4", '[product-production] open 制作来源已变化，不能开始')
           }
         }
       }
@@ -3884,17 +3885,17 @@ export async function executeProductProductionCommand(input: {
       })
     }
   } else if (command.type === 'authorize-text-open-world-creator-budget-recovery') {
-    if (!Number.isInteger(input.productionId)) throw new Error('Creator budget recovery 缺少 productionId')
+    if (!Number.isInteger(input.productionId)) throw new SfProjectCopyError("/source_ba837a15ace99a5e3654a14e", 'Creator budget recovery 缺少 productionId')
     const production = await productionInScope(scope, input.productionId!)
     const source = await db.productBuilds.where('[productionId+buildNumber]')
       .equals([production.id, command.baseBuildNumber]).first()
-    if (!source?.id) throw new Error('Creator budget recovery base Build 不存在')
+    if (!source?.id) throw new SfProjectCopyError("/source_e35b6865d1237ed3d6c54b5c", 'Creator budget recovery base Build 不存在')
     preparedCreatorBudgetRecovery = await prepareTextOpenWorldBudgetRecoveryV1({ scope,
       productionId: production.id, buildId: source.id })
     if (preparedCreatorBudgetRecovery.source.build.planHash !== command.expectedBasePlanHash
       || preparedCreatorBudgetRecovery.prefix.prefixHash !== command.expectedPrefixHash
       || preparedCreatorBudgetRecovery.targetPlanHash !== command.expectedTargetPlanHash) {
-      throw new Error('Creator budget recovery 预览已变化')
+      throw new SfProjectCopyError("/source_e383ffc62d5c547e6874577b", 'Creator budget recovery 预览已变化')
     }
     preparedCreatorBudgetRecoveryAuthorization = await createTextOpenWorldBudgetRecoveryAuthorizationV1({
       prepared: preparedCreatorBudgetRecovery, expectedStateRevision: command.expectedStateRevision,
@@ -3902,14 +3903,14 @@ export async function executeProductProductionCommand(input: {
     })
   } else if (command.type === 'authorize-text-open-world-creator-repair') {
     if (!Number.isInteger(input.productionId)) {
-      throw new Error('[product-production] Creator repair 缺少 productionId')
+      throw new SfProjectCopyError("/source_45d733becd0342b30f56212a", '[product-production] Creator repair 缺少 productionId')
     }
     const production = await productionInScope(scope, input.productionId!)
     const build = await db.productBuilds
       .where('[productionId+buildNumber]')
       .equals([production.id, command.baseBuildNumber])
       .first()
-    if (!build?.id) throw new Error('[product-production] Creator repair base Build 不存在')
+    if (!build?.id) throw new SfProjectCopyError("/source_cbc16e7c0f15ef5aa8cba96d", '[product-production] Creator repair base Build 不存在')
     preparedCreatorRepair = await prepareTextOpenWorldCreatorArtifactRepairV1({
       scope,
       productionId: production.id,
@@ -3919,7 +3920,7 @@ export async function executeProductProductionCommand(input: {
       || preparedCreatorRepair.impactPlan.handoffSetHash !== command.expectedHandoffSetHash
       || preparedCreatorRepair.impactPlan.impactPlanHash !== command.expectedImpactPlanHash
       || preparedCreatorRepair.targetPlanHash !== command.expectedTargetPlanHash) {
-      throw new Error('[product-production] Creator repair 预览 Hash 已变化')
+      throw new SfProjectCopyError("/source_5ea4123179b7468d70c6841f", '[product-production] Creator repair 预览 Hash 已变化')
     }
     preparedCreatorRepairAuthorization = await createTextOpenWorldCreatorRepairAuthorizationV1({
       prepared: preparedCreatorRepair,
@@ -3930,7 +3931,7 @@ export async function executeProductProductionCommand(input: {
   } else if (command.type === 'authorize-text-open-world-creator-media') {
     const supplied = preparedCreatorMedia
     if (!Number.isInteger(input.productionId) || !supplied) {
-      throw new Error('[product-production] Creator media 缺少 productionId 或本地媒资准备结果')
+      throw new SfProjectCopyError("/source_d12ed2ed2fb2545219fca537", '[product-production] Creator media 缺少 productionId 或本地媒资准备结果')
     }
     const production = await productionInScope(scope, input.productionId!)
     preparedCreatorMedia = await prepareTextOpenWorldCreatorMediaV1({
@@ -3961,7 +3962,7 @@ export async function executeProductProductionCommand(input: {
       || preparedCreatorMedia.mediaPlan.planHash !== command.expectedMediaPlanHash
       || preparedCreatorMedia.targetPlanHash !== command.expectedTargetPlanHash
       || preparedCreatorMedia.mediaPlan.mode !== command.mode) {
-      throw new Error('[product-production] Creator media 预览 Hash 或本地准备结果已变化')
+      throw new SfProjectCopyError("/source_3aa5093139ccc9f65d2c8d14", '[product-production] Creator media 预览 Hash 或本地准备结果已变化')
     }
     preparedCreatorMediaAuthorization = await createTextOpenWorldCreatorMediaAuthorizationV1({
       prepared: preparedCreatorMedia,

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 export const CREATIVE_ARTIFACT_STATUSES = [
   'ready',
   'usable-with-warnings',
@@ -115,7 +116,7 @@ export interface CreativeArtifactV1 {
 }
 
 function fail(message: string): never {
-  throw new Error(`创作产物合同无效：${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_9df40e1d86da4a073c9d7251", `创作产物合同无效：${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

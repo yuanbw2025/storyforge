@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { LangCode } from '../../i18n/catalog'
 import type { MessageParams } from '../../i18n/types'
 import { productProductionText, parseProductInstructionLocaleV1, type ProductProductionKey } from '../../i18n/product-production'
@@ -457,7 +458,7 @@ function productionInstructionTextV1(locale: LangCode, key: ProductProductionKey
 }
 
 function fail(message: string): never {
-  throw new Error(`[product-production-executor] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_35356b9875781d4aefc04e33", `[product-production-executor] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function record(value: unknown, label: string): JsonRecord {
@@ -7123,17 +7124,17 @@ async function executeModelTask(input: ProductProductionTaskExecutionInputV1, op
       const remaining = input.attemptBudgetReservation
       if (!remaining || remaining.modelCalls < 1
         || remaining.durationMs <= elapsed(startedAt)) {
-        throw new Error('[chat-opening-repair] 剩余调用或时间预算不足，未请求模型')
+        throw new SfProjectCopyError("/source_382b73f564c8c2e1c3c63f95", '[chat-opening-repair] 剩余调用或时间预算不足，未请求模型')
       }
       if (input.attempt === 2) {
         openingRepair = await requireDeliveredChatOpeningRepairV1(input)
-        if (openingRepair.repair.version !== (chatOpeningVersion.completeSourceFacts ? 5 : chatOpeningVersion.optionRepair ? 4 : chatOpeningVersion.sourceReferences ? 3 : chatOpeningVersion.patchRepair ? 2 : 1)) throw new Error('[chat-opening-repair] 修复协议与冻结提示不一致')
+        if (openingRepair.repair.version !== (chatOpeningVersion.completeSourceFacts ? 5 : chatOpeningVersion.optionRepair ? 4 : chatOpeningVersion.sourceReferences ? 3 : chatOpeningVersion.patchRepair ? 2 : 1)) throw new SfProjectCopyError("/source_0d140508e2948d2bd68c7f80", '[chat-opening-repair] 修复协议与冻结提示不一致')
         const expected = await planOpeningRepair(openingRepair.raw, openingRepair.repair.error)
         if (canonicalProductProductionJsonV2(expected) !== canonicalProductProductionJsonV2(openingRepair.repair)) {
-          throw new Error('[chat-opening-repair] 原候选或冻结来源已改变，未请求模型')
+          throw new SfProjectCopyError("/source_cdedccff39e224987bf5d976", '[chat-opening-repair] 原候选或冻结来源已改变，未请求模型')
         }
       }
-      else if (input.attempt !== 1) throw new Error('[chat-opening-repair] 自动修复次数已用尽')
+      else if (input.attempt !== 1) throw new SfProjectCopyError("/source_5f80f7b14856d9bb3ae4c4ab", '[chat-opening-repair] 自动修复次数已用尽')
       input.signal.throwIfAborted()
     } catch (error) {
       throw new ProductProductionDraftRejectedErrorV1(error instanceof Error ? error.message : String(error), zeroUsage(elapsed(startedAt)))
@@ -11012,9 +11013,9 @@ export function createConfiguredProductProductionExecutorV1(input: {
     && (input.sourcePlan?.version !== 2 || input.sourcePlan.worldReference.version !== 2)) {
     fail('增强世界生产执行器缺少已确认的精确 SourcePlan')
   }
-  if (input.brief.avgAudioProcessing && !avgAudioProcessingExecutionReadyV1()) throw new Error('[avg-audio-process] 本地声音加工链尚未就绪，不能创建执行器或回退到原音频任务')
+  if (input.brief.avgAudioProcessing && !avgAudioProcessingExecutionReadyV1()) throw new SfProjectCopyError("/source_94cb77f8195139537e782a70", '[avg-audio-process] 本地声音加工链尚未就绪，不能创建执行器或回退到原音频任务')
   if (input.brief.avgSoundPlanning) {
-    if (!avgSoundProductionExecutionReadyV1()) throw new Error('[avg-sound] 声音实际生产、审听和采用闭环尚未接通，不能创建执行器或回退通用任务')
+    if (!avgSoundProductionExecutionReadyV1()) throw new SfProjectCopyError("/source_5b3bbcf51c7ee705df5c2ad2", '[avg-sound] 声音实际生产、审听和采用闭环尚未接通，不能创建执行器或回退通用任务')
     const options = { brief: structuredClone(input.brief), runText: input.runText ?? defaultTextRunner }
     let executor: Promise<ProductProductionTaskExecutorV1> | undefined
     return async request => {
@@ -11024,13 +11025,13 @@ export function createConfiguredProductProductionExecutorV1(input: {
   }
   if (input.brief.avgVisualPlanning) {
     if(input.brief.avgVisualPlanning.version===5){
-      if(!avgVisualPlanningExecutionReadyV5())throw new Error('[avg-visual-plan] 本方案版本的专业视觉执行尚未接通，不能创建执行器')
+      if(!avgVisualPlanningExecutionReadyV5())throw new SfProjectCopyError("/source_fe52454f153f90e71e8878c4", '[avg-visual-plan] 本方案版本的专业视觉执行尚未接通，不能创建执行器')
       const options={brief:structuredClone(input.brief),runText:input.runText??defaultTextRunner,
         mediaCapabilities:input.mediaCapabilities,imageEndpointRouteHash:input.avgImageEndpointRouteHash}
       let executor:Promise<ProductProductionTaskExecutorV1>|undefined
       return async request=>{executor??=import('../avg/visual-planning-executor-v5').then(module=>module.createAvgVisualPlanningExecutorV5(options));return (await executor)(request)}
     }
-    if (!avgVisualPlanningExecutionReadyV4()) throw new Error('[avg-visual-plan] 专业视觉候选采用和需求消费尚未接通，不能调用旧通用执行器')
+    if (!avgVisualPlanningExecutionReadyV4()) throw new SfProjectCopyError("/source_14429ab5338345267a52b15d", '[avg-visual-plan] 专业视觉候选采用和需求消费尚未接通，不能调用旧通用执行器')
     const options = { brief: structuredClone(input.brief), runText: input.runText ?? defaultTextRunner,
       mediaCapabilities: input.mediaCapabilities, imageEndpointRouteHash: input.avgImageEndpointRouteHash }
     let executor: Promise<ProductProductionTaskExecutorV1> | undefined

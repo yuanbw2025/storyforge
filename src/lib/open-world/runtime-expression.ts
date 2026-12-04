@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { assertTextOpenWorldSessionNewWorkV1 } from './source-admission'
 import { sha256Text } from '../ai/chapter-memory/text-normalization'
 import { createAgentRunCheckpointV1 } from '../agent/run/checkpoint'
@@ -111,7 +112,7 @@ const REFERENCE_KINDS = new Set<ExpressionReferenceKind>([
 ])
 
 function fail(code: string, message: string): never {
-  throw new Error(`[text-open-world-runtime-expression:${code}] ${message}`)
+  throw ((sfErrorP0, sfErrorP1) => new SfProjectCopyError("/source_ac565f6cac15e3e37979d510", `[text-open-world-runtime-expression:${sfErrorP0}] ${sfErrorP1}`, {p0: sfErrorP0, p1: sfErrorP1}))(`${(code)}`, `${(message)}`)
 }
 
 function record(value: unknown, label: string): Record<string, unknown> {

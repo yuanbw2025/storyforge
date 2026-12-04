@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import type { WorkspaceScope } from '../types'
 import { assertRecordInScope, resolveScope } from '../workspace/scope'
@@ -66,7 +67,7 @@ export async function collectBrowserPerformanceSamplesV1(input: {
     || !Number.isFinite(input.latencySampleIntervalMs) || input.latencySampleIntervalMs < 1
     || !Number.isFinite(input.memorySampleIntervalMs) || input.memorySampleIntervalMs < 1
     || !Number.isInteger(input.minimumLatencySamples) || input.minimumLatencySamples < 1) {
-    throw new Error('[product-browser-performance-lab] 采样参数无效')
+    throw new SfProjectCopyError("/source_55e84d6cd60d5563cee98ef2", '[product-browser-performance-lab] 采样参数无效')
   }
   const cachedSceneLatenciesMs: number[] = []
   const choiceInputLatenciesMs: number[] = []
@@ -83,7 +84,7 @@ export async function collectBrowserPerformanceSamplesV1(input: {
     const sample = await input.measureTransition()
     if (!Number.isFinite(sample.sceneLatencyMs) || sample.sceneLatencyMs < 0
       || !Number.isFinite(sample.inputLatencyMs) || sample.inputLatencyMs < 0) {
-      throw new Error('[product-browser-performance-lab] 浏览器延迟样本无效')
+      throw new SfProjectCopyError("/source_c777355db8c67d662e699ecc", '[product-browser-performance-lab] 浏览器延迟样本无效')
     }
     latestSceneLatencyMs = sample.sceneLatencyMs
     latestInputLatencyMs = sample.inputLatencyMs
@@ -99,7 +100,7 @@ export async function collectBrowserPerformanceSamplesV1(input: {
     if (elapsedMs >= nextMemoryAt) {
       latestHeapBytes = await input.readHeapBytes()
       if (!Number.isFinite(latestHeapBytes) || latestHeapBytes < 0) {
-        throw new Error('[product-browser-performance-lab] 浏览器堆内存样本无效')
+        throw new SfProjectCopyError("/source_ed8ee5c37444f10d564c19b5", '[product-browser-performance-lab] 浏览器堆内存样本无效')
       }
       memorySamples.push({ elapsedMs, usedHeapBytes: latestHeapBytes })
       nextMemoryAt += input.memorySampleIntervalMs
@@ -140,7 +141,7 @@ async function readBrowserHeapBytes(): Promise<number> {
   }
   const used = measured.memory?.usedJSHeapSize
   if (!Number.isFinite(used) || Number(used) < 0) {
-    throw new Error('[product-browser-performance-lab] 当前浏览器没有可验证的 JS 堆内存接口')
+    throw new SfProjectCopyError("/source_b680532934bf584d1b130329", '[product-browser-performance-lab] 当前浏览器没有可验证的 JS 堆内存接口')
   }
   return Number(used)
 }
@@ -180,19 +181,19 @@ export async function runInAppBrowserPerformanceLabV1(input: {
   const scope = await resolveScope({ scope: input.scope })
   const build = await db.productBuilds.get(input.productBuildId)
   if (!build || !await assertRecordInScope(scope, 'productBuilds', build, { owner: 'work' })) {
-    throw new Error('[product-browser-performance-lab] Build 不存在或跨 Work')
+    throw new SfProjectCopyError("/source_5f7c08a469d56f974e1de1f7", '[product-browser-performance-lab] Build 不存在或跨 Work')
   }
   if (!['preview-ready', 'release-ready', 'released'].includes(build.status)) {
-    throw new Error('[product-browser-performance-lab] Build 尚未达到浏览器验收状态')
+    throw new SfProjectCopyError("/source_704db7d2bcc55a9b6cbf200d", '[product-browser-performance-lab] Build 尚未达到浏览器验收状态')
   }
   const preview = await verifyProductBuildPreviewManifestV1(build.previewManifestJson)
   if (preview.packageHash !== build.packageHash || preview.previewHash !== build.previewHash) {
-    throw new Error('[product-browser-performance-lab] Preview 与 Build hash 不一致')
+    throw new SfProjectCopyError("/source_12458776902f8ec54cd0d227", '[product-browser-performance-lab] Preview 与 Build hash 不一致')
   }
   const artifacts = await db.productBuildArtifacts.where('buildId').equals(build.id!).toArray()
   for (const artifact of artifacts) {
     if (!await assertRecordInScope(scope, 'productBuildArtifacts', artifact, { owner: 'work' })) {
-      throw new Error('[product-browser-performance-lab] Build Artifact 跨 Work')
+      throw new SfProjectCopyError("/source_0e8d6d8c5bb777e9c5a2d340", '[product-browser-performance-lab] Build Artifact 跨 Work')
     }
   }
   // The long-run stage deliberately decodes the complete catalog so scene
@@ -215,8 +216,8 @@ export async function runInAppBrowserPerformanceLabV1(input: {
   const catalog = await resolver.preload({ assetKeys, maximumBytes })
   if (catalog.failures.length) {
     resolver.dispose()
-    throw new Error(`[product-browser-performance-lab] 媒资预加载失败:${catalog.failures
-      .map(row => `${row.assetKey}:${row.reason}`).join(',')}`)
+    throw ((sfErrorP0) => new SfProjectCopyError("/source_d0ddb564d66089cc9b2ff3a8", `[product-browser-performance-lab] 媒资预加载失败:${sfErrorP0}`, {p0: sfErrorP0}))(`${(catalog.failures
+      .map(row => `${row.assetKey}:${row.reason}`).join(','))}`)
   }
   const surface = document.createElement('section')
   surface.setAttribute('aria-label', '当前 Build 浏览器性能采样舞台')

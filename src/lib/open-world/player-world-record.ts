@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   ProductRuntimeEvent,
   TextOpenWorldParsedModulesV1,
@@ -291,7 +292,7 @@ export function projectTextOpenWorldPlayerWorldRecordV1(input: {
   events: readonly ProductRuntimeEvent[]
 }): TextOpenWorldPlayerWorldRecordProjectionV1 {
   if (!Number.isSafeInteger(input.sessionId) || input.sessionId < 1) {
-    throw new Error('[text-open-world-player-world-record] sessionId无效')
+    throw new SfProjectCopyError("/source_96638518992d5de8a65d7ae6", '[text-open-world-player-world-record] sessionId无效')
   }
   const projection = parseTextOpenWorldSessionProjectionV1(input.projection)
   const modules = parseTextOpenWorldModulesV1(projection.runtimePackage)

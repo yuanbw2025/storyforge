@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { CodexEntry } from '../../lib/types/codex'
 import { registerPendingDraftFlusherV1 } from '../../lib/authoring/pending-edit-coordinator'
@@ -21,7 +22,7 @@ export function useCodexEntryDraft(record: CodexEntry, save: SaveCodexDraft, loc
   const errorRef = useRef(''), composingRef = useRef(false)
   saveRef.current = save
   const flush = useCallback((): Promise<void> => {
-    if (composingRef.current) return Promise.reject(new Error('输入法仍在组合文字，请完成输入后再保存词条。'))
+    if (composingRef.current) return Promise.reject(new SfProjectCopyError("/source_2cb5adbb8ad57c3d25c6c142", '输入法仍在组合文字，请完成输入后再保存词条。'))
     if (inFlight.current) return inFlight.current
     if (!Object.keys(pending.current).length) return Promise.resolve()
     errorRef.current = ''; setError(''); setSaving(true)

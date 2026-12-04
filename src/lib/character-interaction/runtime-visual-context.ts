@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {db} from '../db/schema'
 import type {CharacterInteractionRuntimeState, WorkspaceScope} from '../types'
 import {assertInstanceBinding} from '../product/runtime-instances'
@@ -76,15 +77,15 @@ export async function planChatRuntimeVisualsV1(design: ChatVisualDesignV1, state
 /** Registered source, scoped to this save and its exact frozen release. */
 export async function readChatRuntimeVisualContextV1(scope: WorkspaceScope, sessionId: number): Promise<ChatRuntimeVisualContextV1> {
   const session = await assertInstanceBinding(sessionId, scope)
-  if (session.kind !== 'character-interaction' || session.status !== 'active') throw new Error('只有当前活动聊天存档可以更新画面')
+  if (session.kind !== 'character-interaction' || session.status !== 'active') throw new SfProjectCopyError("/source_be02bad3fb7a8cbd0120348a", '只有当前活动聊天存档可以更新画面')
   const frozen = await verifyProductRuntimeSessionSourceV1({scope, session})
   const design = frozen.runtimePackage.interaction?.chatVisualDesign
-  if (!design?.runtime.enabled) throw new Error('此聊天版本没有启用随剧情配图')
+  if (!design?.runtime.enabled) throw new SfProjectCopyError("/source_c1e7d21c24ba6795a232c482", '此聊天版本没有启用随剧情配图')
   const version = await readProductRuntimeStateVersion(sessionId), state = await readProductRuntimeState(sessionId)
-  if (!state.interaction || state.interaction.chatNarrative?.pendingEdit || state.interaction.chatNarrative?.pendingSituation) throw new Error('请先完成当前情境或历史修改')
+  if (!state.interaction || state.interaction.chatNarrative?.pendingEdit || state.interaction.chatNarrative?.pendingSituation) throw new SfProjectCopyError("/source_dc336dd656ca680c2b56f814", '请先完成当前情境或历史修改')
   const frame = await planChatRuntimeVisualsV1(design, state.interaction)
   const current = await db.productRuntimeSessions.get(sessionId), after = await readProductRuntimeStateVersion(sessionId)
-  if (!current || current.status !== 'active' || current.runtimeSourceHash !== frozen.runtimeSourceHash || after.stateHash !== version.stateHash) throw new Error('聊天情境已变化，本次未发起图片请求')
+  if (!current || current.status !== 'active' || current.runtimeSourceHash !== frozen.runtimeSourceHash || after.stateHash !== version.stateHash) throw new SfProjectCopyError("/source_6f8b698fe5b8fca3aa0226ca", '聊天情境已变化，本次未发起图片请求')
   return {schema: 'storyforge.chat-runtime-visual-context', version: 1, releaseHash: frozen.runtimeSourceHash,
     stateHash: version.stateHash, sequence: version.sequence, ...frame, maximumImages: design.runtime.maximumImages}
 }

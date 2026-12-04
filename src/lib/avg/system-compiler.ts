@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { FrozenProductNarrativeV1, ProductNarrativeRuntimeState } from '../types'
 import { advanceFrozenNarrativeChoice, enterFrozenNarrativeNode } from '../product/runtime-core'
 import { hashProductProductionValueV2 } from '../product-production/hash'
@@ -42,7 +43,7 @@ export async function simulateAvgSystemPlanV1(input: { plan: unknown; actionKeys
   let work = 0
   const reserve = (effectCount: number) => {
     work += slotCount * (effectCount + 1)
-    if (work > 1_000_000) throw new Error('[avg-system] 模拟状态检查预算超限；请缩短路径分批验证')
+    if (work > 1_000_000) throw new SfProjectCopyError("/source_b7b9efc43ed3c89b2ec151d1", '[avg-system] 模拟状态检查预算超限；请缩短路径分批验证')
   }
   const entry = compiled.plan.scenes.find(scene => scene.key === narrative.entryNodeKey)!
   reserve(entry.onEnter.length)
@@ -56,7 +57,7 @@ export async function simulateAvgSystemPlanV1(input: { plan: unknown; actionKeys
   assertAvgSystemStateV1(compiled.plan, state.variables)
   const steps = [state]
   for (const [index, key] of keys.entries()) {
-    if (!state.availableChoiceKeys.includes(key)) throw new Error('[avg-system] 所选行动当前不可用')
+    if (!state.availableChoiceKeys.includes(key)) throw new SfProjectCopyError("/source_647309df0ad8fd07cbc9aadb", '[avg-system] 所选行动当前不可用')
     const action = compiled.plan.actions.find(action => action.key === key)!
     const target = compiled.plan.scenes.find(scene => scene.key === action.toSceneKey)!
     reserve(action.effects.length + target.onEnter.length)

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../i18n/project-copy-react"
 import { lazy, Suspense, useEffect, useState } from 'react'
@@ -56,9 +57,9 @@ export default function MistHarborPage() {
     try {
       const installed = await (edition === 'avg' ? mistHarborAvg : mistHarborAdventure).install(setProgress)
       const project = await db.projects.get(installed.scope.projectId)
-      if (!project) throw new Error('雾港工作区不存在，请重试。')
+      if (!project) throw new SfProjectCopyError("/source_d51a330128495f5a8325ebe9", '雾港工作区不存在，请重试。')
       const saved = resume && resumeId != null ? await db.productRuntimeSessions.get(resumeId) : null
-      if (saved && saved.productReleaseId !== installed.releaseId) throw new Error('存档与当前作品不匹配。')
+      if (saved && saved.productReleaseId !== installed.releaseId) throw new SfProjectCopyError("/source_564279857aedb59a7d88265a", '存档与当前作品不匹配。')
       const session =
         saved ??
         (await (edition === 'avg' ? createAvgGameInstance : createTextAdventureInstance)({

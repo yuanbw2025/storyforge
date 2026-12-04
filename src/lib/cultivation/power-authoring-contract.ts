@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { validateCultivationStages, type CultivationStage, type CultivationSystem } from '../types/cultivation'
 import type { Worldview, PowerSystem } from '../types/worldview'
 import type { WorkspaceScope } from '../types/world-ownership'
@@ -41,7 +42,7 @@ const textFields = {
   cultivationSystems: ['name', 'description'],
 } as const
 function own(value: object, field: PropertyKey): boolean { return Object.prototype.hasOwnProperty.call(value, field) }
-function fail(message: string): never { throw new Error(`[PowerAuthoring] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_bfdf77f20c023af9f0d823e6", `[PowerAuthoring] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 function object(value: unknown, label: string): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)
     || ![Object.prototype, null].includes(Object.getPrototypeOf(value))) fail(`${label} must be an object`)

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   TextOpenWorldMapInteractionCatalogV1,
   TextOpenWorldQuestSkeletonsV1,
@@ -16,14 +17,14 @@ export function resolveTextOpenWorldSceneRegionV1(input: {
 }): string {
   const { scene } = input
   const location = input.locations.find(item => item.key === scene.locationKey)
-  if (!location) throw new Error(`[text-open-world-scene-region] 场景地点不存在:${scene.key}`)
+  if (!location) throw ((sfErrorP02) => new SfProjectCopyError("/source_1e9cdd51e358be6133bea0b1", `[text-open-world-scene-region] 场景地点不存在:${sfErrorP02}`, {p0: sfErrorP02}))(`${(scene.key)}`)
   if (scene.regionKey === location.regionKey) return location.regionKey
   const quest = input.quests.find(item => item.key === scene.questKey)
   if (scene.sourceKind !== 'quest-objective' || !quest
     || scene.regionKey !== quest.regionKeys[0]
     || !quest.regionKeys.includes(location.regionKey)
     || !quest.locationKeys.includes(location.key)) {
-    throw new Error(`[text-open-world-scene-region] 场景地区不是可校正的跨地区任务投影:${scene.key}`)
+    throw ((sfErrorP0) => new SfProjectCopyError("/source_3d476c4677f254110db44c9e", `[text-open-world-scene-region] 场景地区不是可校正的跨地区任务投影:${sfErrorP0}`, {p0: sfErrorP0}))(`${(scene.key)}`)
   }
   return location.regionKey
 }

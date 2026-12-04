@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Registered, versioned task projection. The complete original Brief and SourcePlan remain authoritative. */
 import type { ProductProductionBriefV3 } from '../types'
 import type { TtrpgOpenProductionTaskKeyV3 } from './open-production-bindings'
@@ -16,7 +17,7 @@ export async function projectTtrpgOpenProductionTaskBriefV1(input: {
   if (!content || brief.ttrpg || brief.intent.productType !== 'ttrpg'
     || await hashProductProductionValueV2(brief) !== input.briefHash
     || !Number.isSafeInteger(input.briefRevision) || input.briefRevision < 1
-    || !input.productionKey.trim()) throw new Error('[ttrpg-task-brief] 原授权 Brief 身份不一致')
+    || !input.productionKey.trim()) throw new SfProjectCopyError("/source_6f2f2527ff08de0ae695b0e2", '[ttrpg-task-brief] 原授权 Brief 身份不一致')
   const { openAuthoring, ...settings } = content.settings
   const common = { schema: 'storyforge.ttrpg-open-production-task-brief', version: 1,
     taskKey: input.taskKey,
@@ -40,6 +41,6 @@ export async function projectTtrpgOpenProductionTaskBriefV1(input: {
       original: common.original, media: brief.media, qualityProfile: brief.qualityProfile,
       consentBoundaries: { lines: settings.wizard.linesText, veils: settings.wizard.veilsText },
       externalDataPolicy: brief.externalDataPolicy, fallbackPolicy: brief.fallbackPolicy }
-    default: throw new Error('[ttrpg-task-brief] 未登记的任务不能取得投影')
+    default: throw new SfProjectCopyError("/source_2b06708ef286f7e21212e741", '[ttrpg-task-brief] 未登记的任务不能取得投影')
   }
 }

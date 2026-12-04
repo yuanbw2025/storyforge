@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import {
   assertProductReleaseUnchanged,
@@ -82,7 +83,7 @@ const NO_MIGRATION = {
 } as const
 
 function fail(message: string): never {
-  throw new Error(`[text-open-world-player-versions] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_b377dbf6c1621362f295e746", `[text-open-world-player-versions] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function unavailable(

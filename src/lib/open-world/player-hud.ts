@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   TextOpenWorldObjectiveStatusV1,
   TextOpenWorldQuestDeadlineProjectionV1,
@@ -22,7 +23,7 @@ const HUD_TRACKABLE_QUEST_STATUSES = new Set<TextOpenWorldQuestStatusV1>([
   'suspended',
 ])
 
-function fail(message: string): never { throw new Error(`[text-open-world-player-hud] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_f78571ea80f85459520451af", `[text-open-world-player-hud] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 function isHudTrackableQuestStatus(value: TextOpenWorldQuestStatusV1): value is TextOpenWorldHudTrackableQuestStatusV1 {
   return HUD_TRACKABLE_QUEST_STATUSES.has(value)
 }

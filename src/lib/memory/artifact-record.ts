@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { sha256Text } from '../ai/chapter-memory/text-normalization'
 import { hashCanonicalValue } from '../agent/run/hash'
 import type {
@@ -13,7 +14,7 @@ const KINDS = new Set<ExactRunArtifactKindV1>([
 ])
 
 function fail(message: string): never {
-  throw new Error(`[agent-run-artifact:integrity] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_d7d3ae4bf355a83ea6c5e19c", `[agent-run-artifact:integrity] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function bytes(value: string): number {

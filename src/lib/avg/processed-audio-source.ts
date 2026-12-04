@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import { db } from '../db/schema'
 import type { ProductBuildArtifactRecordV1, WorkspaceScope } from '../types'
@@ -45,14 +46,14 @@ export async function inspectAvgProcessedAudioSourceV1(input: {
     sourceRightsHash: parsed.rights.sourceRightsHash, sourceContextHash,
     noProviderRequest: true, contentHashVerified: true, decoderVerified: true,
     measurement: recorded, hearing: 'unobserved', authorAdopted: false,
-  })) throw new Error('[avg-audio-process] 加工证据不能替换原producer/上下文/权利或冒充审听与采用')
+  })) throw new SfProjectCopyError("/source_3f532285b02b831e8bb6cafc", '[avg-audio-process] 加工证据不能替换原producer/上下文/权利或冒充审听与采用')
   const originalBlob = original.row.blobObjectId === null ? null : await db.mediaBlobObjects.get(original.row.blobObjectId)
   const outputBlob = row.blobObjectId === null ? null : await db.mediaBlobObjects.get(row.blobObjectId)
   for (const [blob, expected] of [[originalBlob, original.asset], [outputBlob, parsed.asset]] as const) {
     if (!blob || !await assertRecordInScope(frozen.scope, 'mediaBlobObjects', blob, { owner: 'work' })
       || blob.storageState !== 'ready' || blob.contentHash !== expected.contentHash
       || blob.mimeType !== 'audio/wav' || blob.byteSize !== expected.byteSize) {
-      throw new Error('[avg-audio-process] 加工接收缺少同作品准确原件或衍生WAV字节')
+      throw new SfProjectCopyError("/source_51f01c8572a97021ab6257c5", '[avg-audio-process] 加工接收缺少同作品准确原件或衍生WAV字节')
     }
   }
   const inspect = async () => {
@@ -77,7 +78,7 @@ export async function inspectAvgProcessedAudioSourceV1(input: {
       || wave.channelCount !== expected.channelCount || wave.sampleRateHz !== expected.sampleRateHz
       || wave.sampleCount !== expected.sampleCount
       || 'sourceSampleRateHz' in recorded && (recorded.sourceSampleRateHz !== wave.sampleRateHz || recorded.sampleCount !== wave.sampleCount)) {
-      throw new Error('[avg-audio-process] 加工原始PCM、实际衍生解码或记录测量与冻结处理回执不一致')
+      throw new SfProjectCopyError("/source_e1b379842112d3430d8c1a5a", '[avg-audio-process] 加工原始PCM、实际衍生解码或记录测量与冻结处理回执不一致')
     }
     return actual
   }

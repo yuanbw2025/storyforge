@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
 import {
   acceptAgentRunContract,
@@ -309,7 +310,7 @@ function composeOutlineTraces(input: {
     async candidateReady(output: unknown) {
       if (typeof output !== 'string') return
       if (!input.durable || !input.scope || input.conversationId == null) {
-        if (strict) throw new Error('正式大纲运行缺少 durable candidate store')
+        if (strict) throw new SfProjectCopyError("/source_fe8427c7a3cb12c6481b811a", '正式大纲运行缺少 durable candidate store')
         return
       }
       try {
@@ -353,7 +354,7 @@ function composeOutlineTraces(input: {
     async persistCandidate(output: string, chunked?: ChunkedOutlineCandidateRefV1) {
       if (!output.trim()) return null
       if (!input.durable || !input.scope || input.conversationId == null) {
-        if (strict) throw new Error('正式大纲运行缺少 durable candidate store')
+        if (strict) throw new SfProjectCopyError("/source_fe8427c7a3cb12c6481b811a", '正式大纲运行缺少 durable candidate store')
         return null
       }
       if (persistedCandidate?.output === output) return persistedCandidate
@@ -412,7 +413,7 @@ export async function createOutlineGenerationTraceV1(input: {
   const durableEnabled = input.durable ?? true
   if (!durableEnabled) {
     if (executionBoundary === 'formal') {
-      throw new Error('正式大纲运行必须启用 durable Harness，已阻止模型调用。')
+      throw new SfProjectCopyError("/source_64c3b3e9053ce1dcf9723a99", '正式大纲运行必须启用 durable Harness，已阻止模型调用。')
     }
     return composeOutlineTraces({
       shadow,
@@ -450,7 +451,7 @@ export async function createOutlineGenerationTraceV1(input: {
       title: '大纲生成记录',
       scope,
     })
-    if (conversation.id == null) throw new Error('大纲生成对话缺少持久化 ID')
+    if (conversation.id == null) throw new SfProjectCopyError("/source_b7bd9cbf10502f56589ffb2d", '大纲生成对话缺少持久化 ID')
     created = await createAgentRunV1({
       scope,
       worldGroupId: input.worldGroupId,
@@ -467,7 +468,7 @@ export async function createOutlineGenerationTraceV1(input: {
     })
     const gatewayExecution = outlineGatewayExecutionFromAssemblyV1(input.assembled)
     if (executionBoundary === 'formal' && !gatewayExecution) {
-      throw new Error('正式大纲运行缺少 required Context Gateway 执行结果，已阻止模型调用。')
+      throw new SfProjectCopyError("/source_c50148e36e97a1343c642b07", '正式大纲运行缺少 required Context Gateway 执行结果，已阻止模型调用。')
     }
     const baseManifest = gatewayExecution
       ? await createContextManifestV2FromV1({ manifest: manifestV1, scope: resolvedScope })
@@ -495,7 +496,7 @@ export async function createOutlineGenerationTraceV1(input: {
           return recorded.snapshot
         },
         afterModelRespondedEvidence: async ({ snapshot, output, candidateHash }) => {
-          if (!preflight) throw new Error('大纲 Gateway 缺少模型调用前的 exact preflight 证据。')
+          if (!preflight) throw new SfProjectCopyError("/source_77031523635a2ce8d5dd4d04", '大纲 Gateway 缺少模型调用前的 exact preflight 证据。')
           const finalized = await finalizeContextGatewayAttemptEvidenceV1({
             scope: resolvedScope,
             runId: snapshot.run.id!,

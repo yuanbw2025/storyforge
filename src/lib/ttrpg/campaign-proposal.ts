@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   TtrpgCampaignContentV1,
   TtrpgCampaignDesignV2,
@@ -11,7 +12,7 @@ export const TTRPG_CAMPAIGN_PROPOSAL_SECTIONS_V2 = [
   'background', 'coreConflict', 'opening', 'fronts', 'secrets', 'endings',
 ] as const satisfies readonly TtrpgCampaignProposalSectionV2[]
 
-function fail(message: string): never { throw new Error(`[ttrpg-campaign-proposal] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_3823eaa5a489caa4706f5369", `[ttrpg-campaign-proposal] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 function record(value: unknown, label: string): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) fail(`${label} 必须是对象`)
   return value as Record<string, unknown>

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** A stage recap reads the current whole-party intersection, independent of any narration operation. */
 import type { WorkspaceScope } from '../types'
 import type { ContextResourceDescriptorV1, FrozenResourceScopeV1 } from '../registry/types'
@@ -24,7 +25,7 @@ export interface TtrpgOpenBriefInputEntryV1 {
 type BriefReadInput = { scope: WorkspaceScope; sessionId: number; actorKey: string }
 export async function loadTtrpgOpenBriefContextV1(input: BriefReadInput) { return (await loadBriefReadModel(input)).context }
 async function loadBriefReadModel(input: BriefReadInput) {
-  if (input.actorKey !== 'gm') throw new Error('[ttrpg-brief] 复盘只能读取明确的全队共同视图')
+  if (input.actorKey !== 'gm') throw new SfProjectCopyError("/source_e188c0e6e5dc0d3624301506", '[ttrpg-brief] 复盘只能读取明确的全队共同视图')
   const loaded = await loadTtrpgOpenMemoryReadStateV1({ ...input, reader: { kind: 'party' } })
   const { state, stateHash, runtime, authorization, source } = loaded, run = runtime.openRun!
   const recipients = [...authorization.selectedActorKeys].sort()
@@ -78,7 +79,7 @@ export function createTtrpgOpenBriefContextProviderV1() {
     kinds: ['fact', 'reference'], catalog })
 }
 async function catalog(scope: FrozenResourceScopeV1) {
-  if (!scope.productRuntimeSessionId || !scope.worldId || !scope.workId || scope.runtimeActorKey !== 'gm') throw new Error('[ttrpg-brief] 复盘来源需要准确的团局与共同视图')
+  if (!scope.productRuntimeSessionId || !scope.worldId || !scope.workId || scope.runtimeActorKey !== 'gm') throw new SfProjectCopyError("/source_68de672d4998547d661140fe", '[ttrpg-brief] 复盘来源需要准确的团局与共同视图')
   const workspace = await resolveScope({ scope: { projectId: scope.projectId, worldId: scope.worldId, workId: scope.workId } })
   const { context, loaded } = await loadBriefReadModel({ scope: workspace, sessionId: scope.productRuntimeSessionId, actorKey: 'gm' })
   const { immutable, source, runtime, state, stateHash } = loaded

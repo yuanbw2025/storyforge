@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import { remapTemporalFactCharacterRefs } from '../fact-ledger/lifecycle'
 import { remapKnowledgeCharacterRefs } from '../knowledge-ledger/lifecycle'
@@ -20,11 +21,11 @@ interface CharacterReferenceRemapInput {
 export async function applyCharacterReferenceRemap(input: CharacterReferenceRemapInput): Promise<void> {
   const source = await db.characters.get(input.fromCharacterId)
   const sourceWorldId = (source as (Character & { worldId?: number }) | undefined)?.worldId
-  if (!source || source.projectId !== input.projectId || typeof sourceWorldId !== 'number') throw new Error('角色引用重映射缺少原 World 归属；原数据保持不变。')
-  if (typeof source.name === 'string' && source.name !== input.fromName) throw new Error('角色名称已变化，请重新审阅合并。')
+  if (!source || source.projectId !== input.projectId || typeof sourceWorldId !== 'number') throw new SfProjectCopyError("/source_c7c9b3de34adf86df1312578", '角色引用重映射缺少原 World 归属；原数据保持不变。')
+  if (typeof source.name === 'string' && source.name !== input.fromName) throw new SfProjectCopyError("/source_80a2c2d7af7c6f83ba730b4b", '角色名称已变化，请重新审阅合并。')
   if (input.toCharacterId != null) {
     const target = await db.characters.get(input.toCharacterId)
-    if (!target || target.projectId !== source.projectId || (target as Character & { worldId?: number }).worldId !== sourceWorldId || target.id === source.id) throw new Error('角色合并不能跨 World/Work，目标须属于原 World 且不能是原角色。')
+    if (!target || target.projectId !== source.projectId || (target as Character & { worldId?: number }).worldId !== sourceWorldId || target.id === source.id) throw new SfProjectCopyError("/source_ee7f591c56a3d46d3fcd370c", '角色合并不能跨 World/Work，目标须属于原 World 且不能是原角色。')
   }
   const toCharacterId = input.toCharacterId
   const toName = input.toName

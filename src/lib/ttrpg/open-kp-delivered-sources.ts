@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ttrpgOpenDeliveredCommonIdentitiesV1 } from './open-common-identity-contract'
 import * as p from './open-contract-parse'
 import { canonicalStringify } from '../agent/run/hash'
@@ -5,11 +6,11 @@ import { canonicalStringify } from '../agent/run/hash'
 export function ttrpgOpenDeliveredKpSourceKeysV1(values: readonly unknown[]): string[] {
   const objects = values.filter((value): value is Record<string, unknown> => value !== null && typeof value === 'object' && !Array.isArray(value))
   const contracts = objects.filter(value => value.schema === 'storyforge.ttrpg-open-kp-contract')
-  if (contracts.length !== 1) throw new Error('[ttrpg-kp] 缺少唯一实际交付引用合同')
+  if (contracts.length !== 1) throw new SfProjectCopyError("/source_4537e9130cbe5ad68c8f23fe", '[ttrpg-kp] 缺少唯一实际交付引用合同')
   const contract = contracts[0]
-  if (!Array.isArray(contract.allowedSourceKeys) || !contract.allowedSourceKeys.every(key => typeof key === 'string')) throw new Error('[ttrpg-kp] 引用合同格式非法')
+  if (!Array.isArray(contract.allowedSourceKeys) || !contract.allowedSourceKeys.every(key => typeof key === 'string')) throw new SfProjectCopyError("/source_07e55dbaecebb7f311391b1c", '[ttrpg-kp] 引用合同格式非法')
   if (contract.version === 1) return [...contract.allowedSourceKeys]
-  if (![2, 3].includes(contract.version as number) || contract.allowedSourceKeys.length !== 1 || contract.allowedSourceKeys[0] !== 'action.receipt') throw new Error('[ttrpg-kp] 未支持的引用合同')
+  if (![2, 3].includes(contract.version as number) || contract.allowedSourceKeys.length !== 1 || contract.allowedSourceKeys[0] !== 'action.receipt') throw new SfProjectCopyError("/source_dd780f92b2f4742da237673e", '[ttrpg-kp] 未支持的引用合同')
   if (contract.version === 3) {
     const packets = objects.filter(value => value.schema === 'storyforge.ttrpg-open-kp-input')
     if (packets.length !== 1 || packets[0].version !== 3 || canonicalStringify(packets[0].binding) !== canonicalStringify(contract.binding)) p.fail('公开行动叙述缺少唯一准确交付输入')
@@ -22,7 +23,7 @@ export function ttrpgOpenDeliveredKpSourceKeysV1(values: readonly unknown[]): st
     if (value.schema !== 'storyforge.ttrpg-open-kp-delivered-entry' || value.version !== 1) continue
     const entry = value.entry
     if (!entry || typeof entry !== 'object' || !('sourceKey' in entry) || typeof entry.sourceKey !== 'string'
-      || !/^(initial|knowledge|fact|signal)\.(0|[1-9]\d*)$/.test(entry.sourceKey)) throw new Error('[ttrpg-kp] 实际交付引用条目非法')
+      || !/^(initial|knowledge|fact|signal)\.(0|[1-9]\d*)$/.test(entry.sourceKey)) throw new SfProjectCopyError("/source_ded0e89ee9ee884e4b83a793", '[ttrpg-kp] 实际交付引用条目非法')
     keys.add(entry.sourceKey)
   }
   if (objects.some(value => value.schema === 'storyforge.ttrpg-open-common-identities-context' || value.schema === 'storyforge.ttrpg-open-common-identity')) {

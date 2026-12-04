@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useRef, useState } from 'react'
@@ -32,7 +33,7 @@ export default function TtrpgOpenContinuationPanel(props: {
       if (generation.current !== token) return
       setTargets(rows ?? [])
       if (!target) return
-      if (!rows?.some(r => r.id === target)) throw new Error('请选择本作品当前可用的发布版本。')
+      if (!rows?.some(r => r.id === target)) throw new SfProjectCopyError("/source_06de09088614c3f14423633b", '请选择本作品当前可用的发布版本。')
       const next = await readTtrpgOpenTableContinuationChoicesV1({ ...input, targetProductReleaseId: target })
       if (generation.current === token) { setChoices(next); setSelected(next.choices.filter(c => c.selected).map(c => c.templateKey)) }
     })().catch(e => { if (generation.current === token) setError(e instanceof Error ? e.message : String(e)) })

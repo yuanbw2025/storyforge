@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   OnlineRoomGatewayRequestV1,
   OnlineRoomGatewayResponseV1,
@@ -19,7 +20,7 @@ function normalizeOrigin(value: string): string {
   const url = new URL(value)
   if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password
     || url.pathname !== '/' || url.search || url.hash) {
-    throw new Error('[online-fetch:configuration] allowedOrigins 必须是纯 http(s) origin')
+    throw new SfProjectCopyError("/source_75b5b5b3525c41686b35bacc", '[online-fetch:configuration] allowedOrigins 必须是纯 http(s) origin')
   }
   return url.origin
 }
@@ -37,15 +38,15 @@ export function createOnlineRoomFetchHandlerV1(input: {
 }) {
   const allowedOrigins = new Set(input.allowedOrigins.map(normalizeOrigin))
   if (allowedOrigins.size !== input.allowedOrigins.length) {
-    throw new Error('[online-fetch:configuration] allowedOrigins 不能重复')
+    throw new SfProjectCopyError("/source_142973bf3fe44d3d4ee8acb2", '[online-fetch:configuration] allowedOrigins 不能重复')
   }
   const maximumBodyBytes = input.maximumBodyBytes ?? 96_000
   if (!Number.isInteger(maximumBodyBytes) || maximumBodyBytes < 1_024 || maximumBodyBytes > 1_000_000) {
-    throw new Error('[online-fetch:configuration] maximumBodyBytes 无效')
+    throw new SfProjectCopyError("/source_79d79e9f1fb1ca7d975e87fe", '[online-fetch:configuration] maximumBodyBytes 无效')
   }
   const serviceVersion = input.serviceVersion?.trim() || 'development'
   if (serviceVersion.length > 100 || /[\r\n]/.test(serviceVersion)) {
-    throw new Error('[online-fetch:configuration] serviceVersion 无效')
+    throw new SfProjectCopyError("/source_be255b2a6f7999ebb1a40537", '[online-fetch:configuration] serviceVersion 无效')
   }
 
   return async (request: Request): Promise<Response> => {

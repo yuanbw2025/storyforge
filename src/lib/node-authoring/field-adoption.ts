@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import { db } from '../db/schema'
 import type { NodeFlow, WorkspaceScope, Worldview, StoryCore } from '../types'
@@ -43,7 +44,7 @@ export interface NodeFieldAdoptionInputV1 {
   draft: string
 }
 
-function fail(message: string): never { throw new Error(`节点字段采纳未完成：${message}；保留原稿和原始证据，不重新调用模型。`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_bac62566c6e0747b6b5d43eb", `节点字段采纳未完成：${sfErrorP0}；保留原稿和原始证据，不重新调用模型。`, {p0: sfErrorP0}))(`${(message)}`) }
 function assertOutsideTransaction() {
   if (Dexie.currentTransaction) return fail('正式入口不能包在另一个数据库事务中')
 }

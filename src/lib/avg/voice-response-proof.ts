@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import type { ProductBuildArtifactRecordV1, WorkspaceScope } from '../types'
 import { readAgentRunV1 } from '../agent/run/event-store'
@@ -8,7 +9,7 @@ import { avgRawVoiceArtifactKeyV1 } from './voice-assembly-contract'
 import type { AvgRawVoicePayloadV1 } from './voice-raw-contract'
 import { assertAvgVoiceResponseEvidenceV1 } from './voice-response-contract'
 
-function fail(): never { throw new Error('[avg-voice] 原始配音响应与准确任务或 Run 证据不一致') }
+function fail(): never { throw new SfProjectCopyError("/source_2338a3f0eb5677b237a0352b", '[avg-voice] 原始配音响应与准确任务或 Run 证据不一致') }
 
 /** Read-only response proof, separately from sealed producer acceptance.
  * The caller must verify that exact producer/candidate/ledger first. Events

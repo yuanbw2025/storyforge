@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** One volatile, unsubmitted UI draft per window. Never a persistent actor store,
  * an AI source, or a second Settings writer. It survives SPA unmount so browser
  * history cannot silently discard the author's unique proposed identities. */
@@ -30,7 +31,7 @@ export interface SeatApprovalDraft {
 export const seatApprovalOwnerKey = (scope: WorkspaceScope) => `${scope.projectId}:${scope.worldId}:${scope.workId}`
 export const seatApprovalFingerprint = (settings: OpenSeatSettings) => {
   const canonical = parseTtrpgAuthoringSettingsV2(settings)
-  if (canonical.runFormat !== 'open') throw new Error('批准配置只适用于开放跑团')
+  if (canonical.runFormat !== 'open') throw new SfProjectCopyError("/source_83363823ba3e435af7635846", '批准配置只适用于开放跑团')
   return JSON.stringify({ seats: canonical.wizard.seats, plan: canonical.authoringSeatPlan ?? null,
     policy: canonical.openAuthoring.companionPolicy })
 }
@@ -40,7 +41,7 @@ export function matchesSeatApprovalFingerprint(settings: OpenSeatSettings, expec
 
 export function proposeSeatApprovalDraft(owner: WorkspaceScope, revision: number, settings: OpenSeatSettings, useExistingIdentities = false): SeatApprovalDraft {
   const policy = settings.openAuthoring.companionPolicy
-  if (!policy) throw new Error('请先到开场设定填写本桌边界草稿')
+  if (!policy) throw new SfProjectCopyError("/source_26c293d9f19529c79a695f75", '请先到开场设定填写本桌边界草稿')
   const plan = proposeTtrpgOpenAuthoringSeatPlanV1({ seats: settings.wizard.seats, previous: settings.authoringSeatPlan })
   // Old opaque actor identities cannot be inferred from seat order or a name.
   const manualIdentity = !settings.authoringSeatPlan && (useExistingIdentities || policy.approvalBindings.length > 0)
@@ -60,12 +61,12 @@ export function removedSeatApprovalKeys(draft: SeatApprovalDraft): string[] {
 export function reviewSeatApprovalDraft(draft: SeatApprovalDraft, owner: WorkspaceScope, revision: number,
   settings: OpenSeatSettings): { plan: TtrpgOpenAuthoringSeatPlanV1; policy: TtrpgOpenCompanionPolicyV1 } {
   if (seatApprovalOwnerKey(draft.owner) !== seatApprovalOwnerKey(owner) || draft.revision !== revision)
-    throw new Error('作品或原编辑版本已变化；请下载待确认副本，再清除副本并重新核对')
+    throw new SfProjectCopyError("/source_a3fa36a45f667fb2b1c1fd4b", '作品或原编辑版本已变化；请下载待确认副本，再清除副本并重新核对')
   const fingerprint = seatApprovalFingerprint(settings)
   if (fingerprint !== draft.basis && !(draft.applied && fingerprint === draft.expected))
-    throw new Error('席位或原批准关系已变化；待确认副本仍保留，请重新核对')
+    throw new SfProjectCopyError("/source_712aa0ff2aebd03600d580b4", '席位或原批准关系已变化；待确认副本仍保留，请重新核对')
   if (removedSeatApprovalKeys(draft).length && !draft.proposal.removalConfirmed)
-    throw new Error('请明确核对将移除的旧角色预留和批准关系')
+    throw new SfProjectCopyError("/source_f1960021e8bd0572f72fe233", '请明确核对将移除的旧角色预留和批准关系')
   const plan = parseTtrpgOpenAuthoringSeatPlanV1(draft.proposal.plan)
   const aiKeys = new Set(plan.seats.filter(seat => seat.controller === 'ai').map(seat => seat.characterKey))
   const policy = companionPolicy({ ...draft.proposal.policy,
@@ -83,23 +84,23 @@ const beforeUnload = (event: BeforeUnloadEvent) => { event.preventDefault(); eve
 export const readSeatApprovalDraft = () => draft
 export function subscribeSeatApprovalDraft(listener: () => void) { listeners.add(listener); return () => { listeners.delete(listener) } }
 export function beginSeatApprovalDraft(next: SeatApprovalDraft) {
-  if (draft) throw new Error('已有另一份待确认配置，请先恢复或清除其暂存副本')
+  if (draft) throw new SfProjectCopyError("/source_62262643af9dc3e8652b74a2", '已有另一份待确认配置，请先恢复或清除其暂存副本')
   draft = structuredClone(next)
   unregister = registerPendingDraftFlusherV1(() => {
     if (!draft || (draft.applied && host?.owner === seatApprovalOwnerKey(draft.owner) &&
       host.revision === draft.revision && host.fingerprint === draft.expected)) return
-    throw new Error('AI 队友批准配置尚未应用或已离开原作品；请到跑团作品库恢复或清除待确认副本')
+    throw new SfProjectCopyError("/source_ea92defab1cdf8955a4970a2", 'AI 队友批准配置尚未应用或已离开原作品；请到跑团作品库恢复或清除待确认副本')
   })
   window.addEventListener('beforeunload', beforeUnload)
   notify()
 }
 export function updateSeatApprovalDraft(expected: SeatApprovalDraft, proposal: SeatApprovalProposal) {
-  if (draft !== expected) throw new Error('待确认配置已变化，请重新核对')
-  if (draft.applied) throw new Error('配置已应用到表单；请先保存或清除暂存副本')
+  if (draft !== expected) throw new SfProjectCopyError("/source_51b5cc0740213c6ceafc16b0", '待确认配置已变化，请重新核对')
+  if (draft.applied) throw new SfProjectCopyError("/source_74390e2a2f418e5199332b48", '配置已应用到表单；请先保存或清除暂存副本')
   draft = { ...draft, proposal: structuredClone(proposal) }; notify()
 }
 export function markSeatApprovalApplied(expected: SeatApprovalDraft, settings: OpenSeatSettings) {
-  if (draft !== expected) throw new Error('待确认配置已变化，请重新核对')
+  if (draft !== expected) throw new SfProjectCopyError("/source_51b5cc0740213c6ceafc16b0", '待确认配置已变化，请重新核对')
   draft = { ...draft, applied: true, expected: seatApprovalFingerprint(settings) }; notify()
 }
 export function setSeatApprovalHost(owner: WorkspaceScope, revision: number, settings: OpenSeatSettings) {
@@ -110,7 +111,7 @@ export function setSeatApprovalHost(owner: WorkspaceScope, revision: number, set
   return () => { if (host?.token === token) host = null }
 }
 export function clearSeatApprovalDraft(expected: SeatApprovalDraft) {
-  if (draft !== expected) throw new Error('待确认配置已变化，请重新核对')
+  if (draft !== expected) throw new SfProjectCopyError("/source_51b5cc0740213c6ceafc16b0", '待确认配置已变化，请重新核对')
   draft = null; unregister?.(); unregister = null
   window.removeEventListener('beforeunload', beforeUnload); notify()
 }

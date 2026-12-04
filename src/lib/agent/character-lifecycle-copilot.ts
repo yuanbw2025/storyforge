@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { useAIConfigStore } from '../../stores/ai-config'
 import { chat, resolveRequestConfig } from '../ai/client'
 import { appendLanguageOutputConstraint } from '../ai/adapters/prompt-guards'
@@ -128,12 +129,12 @@ export class CharacterLifecycleStaleError extends CharacterAuthoringErrorV1 {
 }
 
 function record(value: unknown, label: string): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error(`${label} 必须是对象。`)
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw ((sfErrorP07) => new SfProjectCopyError("/source_4a747097b1adff315666fc8a", `${sfErrorP07} 必须是对象。`, {p0: sfErrorP07}))(`${(label)}`)
   return value as Record<string, unknown>
 }
 
 function positiveId(value: unknown, label: string): number {
-  if (!Number.isInteger(value) || Number(value) < 1) throw new Error(`${label} 必须是正整数。`)
+  if (!Number.isInteger(value) || Number(value) < 1) throw ((sfErrorP06) => new SfProjectCopyError("/source_14ae2f3347e1f2f223c1c489", `${sfErrorP06} 必须是正整数。`, {p0: sfErrorP06}))(`${(label)}`)
   return Number(value)
 }
 
@@ -143,15 +144,15 @@ function nullableId(value: unknown, label: string): number | null {
 
 function status(value: unknown, label: string): CharacterNarrativeStatus {
   if (!CHARACTER_NARRATIVE_STATUSES.includes(value as CharacterNarrativeStatus)) {
-    throw new Error(`${label} 不是支持的角色状态。`)
+    throw ((sfErrorP05) => new SfProjectCopyError("/source_f682bd232201b971e1250cd1", `${sfErrorP05} 不是支持的角色状态。`, {p0: sfErrorP05}))(`${(label)}`)
   }
   return value as CharacterNarrativeStatus
 }
 
 function text(value: unknown, label: string, options: { required?: boolean; max?: number } = {}): string {
-  if (typeof value !== 'string') throw new Error(`${label} 必须是字符串。`)
+  if (typeof value !== 'string') throw ((sfErrorP04) => new SfProjectCopyError("/source_e7e8bfab087e745aea9a16c7", `${sfErrorP04} 必须是字符串。`, {p0: sfErrorP04}))(`${(label)}`)
   const result = value.trim()
-  if (options.required && !result) throw new Error(`${label} 不能为空。`)
+  if (options.required && !result) throw ((sfErrorP03) => new SfProjectCopyError("/source_53a50cc7d2d3288a1d813318", `${sfErrorP03} 不能为空。`, {p0: sfErrorP03}))(`${(label)}`)
   return result
 }
 
@@ -159,8 +160,8 @@ function exactKeys(value: Record<string, unknown>, allowed: readonly string[], l
   const allowedSet = new Set(allowed)
   const missing = required.filter(key => !Object.prototype.hasOwnProperty.call(value, key))
   const unknown = Object.keys(value).filter(key => !allowedSet.has(key))
-  if (missing.length) throw new Error(`${label} 缺少字段：${missing.join('、')}。`)
-  if (unknown.length) throw new Error(`${label} 包含不允许的字段：${unknown.join('、')}。`)
+  if (missing.length) throw ((sfErrorP02, sfErrorP12) => new SfProjectCopyError("/source_ba5cfb04047cd4ace4fc8581", `${sfErrorP02} 缺少字段：${sfErrorP12}。`, {p0: sfErrorP02, p1: sfErrorP12}))(`${(label)}`, `${(missing.join('、'))}`)
+  if (unknown.length) throw ((sfErrorP0, sfErrorP1) => new SfProjectCopyError("/source_dc5eb3cf34875a2c5cf6a1a9", `${sfErrorP0} 包含不允许的字段：${sfErrorP1}。`, {p0: sfErrorP0, p1: sfErrorP1}))(`${(label)}`, `${(unknown.join('、'))}`)
 }
 
 export function parseCharacterLifecycleTaskInputV1(value: unknown): CharacterLifecycleTaskInputV1 {
@@ -176,7 +177,7 @@ export function parseCharacterLifecycleTaskInputV1(value: unknown): CharacterLif
       ? { instructionLanguage: parseCharacterInstructionLanguageV1(source.instructionLanguage) } : {}),
   }
   if (result.evidenceChapterId == null && result.evidenceStoryArcId == null) {
-    throw new Error('角色状态变化必须绑定触发章节或故事线证据。')
+    throw new SfProjectCopyError("/source_e7dae78ef16fdc835386f70c", '角色状态变化必须绑定触发章节或故事线证据。')
   }
   return result
 }
@@ -200,7 +201,7 @@ export function parseCharacterLifecycleCandidateV1(
     parse: value => {
       const source = record(value, '角色生命周期候选')
       exactKeys(source, ['version', 'characterId', 'fromStatus', 'targetStatus', 'reason', 'ending', 'activeChapterRange'], '角色生命周期候选')
-      if (source.version !== 1) throw new Error('角色生命周期候选版本无效。')
+      if (source.version !== 1) throw new SfProjectCopyError("/source_86bd06d08c0cd5ac6024205e", '角色生命周期候选版本无效。')
       const candidate: CharacterLifecycleCandidateV1 = {
         version: 1,
         characterId: positiveId(source.characterId, 'characterId'),
@@ -213,7 +214,7 @@ export function parseCharacterLifecycleCandidateV1(
       if (candidate.characterId !== snapshot.character.id
         || candidate.fromStatus !== snapshot.character.narrativeStatus
         || candidate.targetStatus !== snapshot.request.targetStatus) {
-        throw new Error('角色生命周期候选改变了冻结目标、原状态或目标状态。')
+        throw new SfProjectCopyError("/source_202dcfb09bc8f606316f60e8", '角色生命周期候选改变了冻结目标、原状态或目标状态。')
       }
       return candidate
     },
@@ -243,24 +244,24 @@ async function readSnapshot(input: {
 }): Promise<{ snapshot: CharacterLifecycleSnapshotV1; character: Character; mandatoryKeys: string[] }> {
   const characters = await readOwnedRows<Character>(input.scope, 'characters', { owner: 'world' })
   const character = characters.find(row => row.id === input.request.characterId)
-  if (!character?.id || !character.ragDocumentId) throw new Error('目标角色不存在或缺少资料身份。')
+  if (!character?.id || !character.ragDocumentId) throw new SfProjectCopyError("/source_4fc6469b5767596fd58e6b95", '目标角色不存在或缺少资料身份。')
   if (!character.isCrossWorld
     && (character.homeWorldGroupId ?? null) !== input.worldGroupId) {
-    throw new Error('目标角色不属于当前世界，不能生成状态变化候选。')
+    throw new SfProjectCopyError("/source_bce8afad3d4400c0070c15a9", '目标角色不属于当前世界，不能生成状态变化候选。')
   }
   const evidence: CharacterLifecycleEvidenceSnapshotV1[] = []
   const mandatoryKeys = [`character:${character.ragDocumentId}`]
   if (input.request.evidenceChapterId != null) {
     const chapter = (await readOwnedRows<Chapter>(input.scope, 'chapters', { owner: 'work' }))
       .find(row => row.id === input.request.evidenceChapterId)
-    if (!chapter?.id || !chapter.ragDocumentId) throw new Error('触发章节不存在或缺少资料身份。')
+    if (!chapter?.id || !chapter.ragDocumentId) throw new SfProjectCopyError("/source_d80b7de76aab18f7a7d19af6", '触发章节不存在或缺少资料身份。')
     evidence.push({ table: 'chapters', id: chapter.id, ragDocumentId: chapter.ragDocumentId, updatedAt: chapter.updatedAt })
     mandatoryKeys.push(`chapter:${chapter.ragDocumentId}`)
   }
   if (input.request.evidenceStoryArcId != null) {
     const arc = (await readOwnedRows<StoryArc & { ragDocumentId?: string }>(input.scope, 'storyArcs', { owner: 'work' }))
       .find(row => row.id === input.request.evidenceStoryArcId)
-    if (!arc?.id || !arc.ragDocumentId) throw new Error('触发故事线不存在或缺少资料身份。')
+    if (!arc?.id || !arc.ragDocumentId) throw new SfProjectCopyError("/source_840a1ae2a5a19de103cb5a71", '触发故事线不存在或缺少资料身份。')
     evidence.push({ table: 'storyArcs', id: arc.id, ragDocumentId: arc.ragDocumentId, updatedAt: arc.updatedAt })
     mandatoryKeys.push(`story-arc:${arc.ragDocumentId}`)
   }
@@ -341,7 +342,7 @@ async function adoptCandidate(input: {
     },
   })
   if (result.unknown.length || result.typeErrors.length || result.fkErrors.length) {
-    throw new Error('角色状态候选未能通过统一写回层。')
+    throw new SfProjectCopyError("/source_0b3f85fb86900f4c886f13ff", '角色状态候选未能通过统一写回层。')
   }
   return { characterId: candidate.characterId, status: candidate.targetStatus }
 }
@@ -381,11 +382,11 @@ export async function prepareCharacterLifecycleCopilotV1(
   const locale = request.instructionLanguage?.locale ?? 'zh-CN', t = characterAuthoringTranslator(locale)
   if (request.instructionLanguage) { await prepareCharacterAuthoringLocale(locale); await assertCurrentCharacterInstructionLanguageV1(request.instructionLanguage) }
   const skill = resolveAgentSkillV1('character', input.skillId ?? 'character.lifecycle')
-  if (skill.executionMode !== 'lifecycle') throw new Error('角色状态 Copilot 只接受 character.lifecycle Skill。')
+  if (skill.executionMode !== 'lifecycle') throw new SfProjectCopyError("/source_ef7e33048a3303dce99379ff", '角色状态 Copilot 只接受 character.lifecycle Skill。')
   const readScope = input.scope ?? await resolveReadScopeLike(input.projectId)
   const before = await readSnapshot({ scope: readScope, worldGroupId: input.worldGroupId, request })
   if (before.snapshot.character.narrativeStatus === request.targetStatus) {
-    throw new Error('目标角色已经处于该状态，无需生成变化候选。')
+    throw new SfProjectCopyError("/source_ce789c233a40c186fa80b5d8", '目标角色已经处于该状态，无需生成变化候选。')
   }
   const routingCategory = 'agent.character.lifecycle'
   const config = input.configOverride ?? resolveRequestConfig(
@@ -395,7 +396,7 @@ export async function prepareCharacterLifecycleCopilotV1(
   const contextProfile = input.contextProfile ?? 'balanced'
   const contextPolicy = resolveAgentContextPolicy(skill.contextTaskKind, contextProfile)
   if (!isContextGatewayRequiredForWriteTargetV1(skill, 'characters.narrativeStatus')) {
-    throw new Error('角色状态正式入口未启用 required Context Gateway。')
+    throw new SfProjectCopyError("/source_d4b552668b3b6b9ab422f6eb", '角色状态正式入口未启用 required Context Gateway。')
   }
   const execution = await executeContextGatewayV1({
     modelConfig: config,

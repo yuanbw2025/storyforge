@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { ProductMediaKind } from '../types'
 import { AIError } from '../types'
 import { assertExactRunArtifactBodySafeV1 } from '../memory/evidence-policy'
@@ -117,7 +118,7 @@ const KEY = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/
 const HASH = /^[a-f0-9]{64}$/
 
 function fail(message: string): never {
-  throw new Error(`[product-media-adapter] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_6f89355d6261544b6d686abc", `[product-media-adapter] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function providerSafetyRefused(response: MediaTransportResponseV1): boolean {

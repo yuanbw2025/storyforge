@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
 /**
  * 物品流水 store — Phase 25.5.2-b
  */
@@ -42,7 +43,7 @@ export const useItemLedgerStore = create<ItemLedgerStore>((set, get) => ({
     if (entries.length === 0) return
     const ts = now()
     const scope = await resolveScopeLike(entries[0].projectId)
-    if (entries.some(e => e.projectId !== scope.projectId)) throw new Error('[ItemLedger] 批量写入跨工作区')
+    if (entries.some(e => e.projectId !== scope.projectId)) throw new SfProjectCopyError("/source_fe810c589776ed8e2ce0425b", '[ItemLedger] 批量写入跨工作区')
     const rows = entries.map(e => stampNewRecord(scope, 'itemLedger', { ...e, createdAt: ts } as ItemLedgerEntry, { owner: 'work' })) as ItemLedgerEntry[]
     const ids = await db.itemLedger.bulkAdd(rows, { allKeys: true }) as number[]
     const withIds = rows.map((r, i) => ({ ...r, id: ids[i] }))

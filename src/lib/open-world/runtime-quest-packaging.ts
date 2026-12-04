@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { assertTextOpenWorldSessionNewWorkV1 } from './source-admission'
 import { sha256Text } from '../ai/chapter-memory/text-normalization'
 import {
@@ -139,7 +140,7 @@ const DISCLOSED_STATUSES = new Set([
 ])
 
 function fail(code: string, message: string): never {
-  throw new Error(`[text-open-world-runtime-quest-packaging:${code}] ${message}`)
+  throw ((sfErrorP0, sfErrorP1) => new SfProjectCopyError("/source_68ffd68ed5e2daa9e80117b3", `[text-open-world-runtime-quest-packaging:${sfErrorP0}] ${sfErrorP1}`, {p0: sfErrorP0, p1: sfErrorP1}))(`${(code)}`, `${(message)}`)
 }
 
 function record(value: unknown, label: string): Record<string, unknown> {

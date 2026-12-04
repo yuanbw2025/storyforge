@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { applyTtrpgAuthoredScenarioV1, type TtrpgAuthoredScenarioV1 } from './scenario-authoring'
 import type {
   FrozenRuntimeMediaAssetV2,
@@ -19,7 +20,7 @@ import { evaluateRuleNumberExpressionV1, parseRulePackV1 } from './rule-pack'
 import { createCompleteTtrpgCharacterSheetV2 } from './character-sheet'
 import { resolveTtrpgCampaignDesignV2, validateTtrpgCampaignDesignLocksV2 } from './campaign-proposal'
 
-function fail(message: string): never { throw new Error(`[ttrpg-production-compiler] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_6a256dcbf9dea0176e476466", `[ttrpg-production-compiler] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 function safeKey(value: string, fallback: string): string {
   const normalized = value.normalize('NFKD').replace(/[^A-Za-z0-9._:-]+/g, '-').replace(/^-|-$/g, '').slice(0, 160)
   return normalized || fallback

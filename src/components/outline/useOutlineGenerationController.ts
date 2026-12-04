@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { getLang, type LangCode } from '../../i18n'
 import { authorSaveFailureText, isKnownAuthorSaveFailure } from '../../i18n/author-save'
 import { captureOutlineRequestInstructionsV1, type OutlineRequestInstructionsV1 } from '../../lib/outline/prompt-instructions'
@@ -150,7 +151,7 @@ export function useOutlineGenerationController({
       return {
         prepared: (() => {
           const node = buildNode(pendingRequest, preparedContext.instructions)
-          if (!node) throw new Error('当前作品尚未加载。')
+          if (!node) throw new SfProjectCopyError("/source_528fcb3546d0fc0e463f771b", '当前作品尚未加载。')
           return prepareGenerationNode(node, preparedContext.assembled)
         })(),
         error: '',
@@ -219,7 +220,7 @@ export function useOutlineGenerationController({
         worldGroupId: targetWorldGroupId,
       })
       const node = buildNode(request, instructions)
-      if (!node) throw new Error('当前作品尚未加载。')
+      if (!node) throw new SfProjectCopyError("/source_528fcb3546d0fc0e463f771b", '当前作品尚未加载。')
       const prepared = preparedSnapshot ?? prepareGenerationNode(node, assembled)
       generationTrace = await createOutlineGenerationTraceV1({
         projectId: project.id!,
@@ -244,7 +245,7 @@ export function useOutlineGenerationController({
       if (result.gate?.status !== 'blocked' && result.output.trim()) {
         const candidate = await generationTrace.persistCandidate(result.output)
         if (executionBoundary === 'formal' && !candidate) {
-          throw new Error('正式大纲结果缺少 durable candidate，已阻止预览与采纳。')
+          throw new SfProjectCopyError("/source_55a66fe8294cdb2399bbe23f", '正式大纲结果缺少 durable candidate，已阻止预览与采纳。')
         }
         if (currentOwnerRef.current === ownerKey) {
           candidateOwnerRef.current = ownerKey
@@ -461,8 +462,8 @@ export function useOutlineGenerationController({
 
   const adoptCandidate = useCallback(async (intent: OutlineGenerationAdoptionIntentV1) => {
     const candidate = activeCandidate
-    if (!candidate || candidateOwnerRef.current !== ownerKey || currentOwnerRef.current !== ownerKey) throw new Error('当前没有属于本作品的可采纳大纲候选')
-    if (executionBoundary !== 'formal') throw new Error(`${executionBoundary} 大纲结果不可采纳`)
+    if (!candidate || candidateOwnerRef.current !== ownerKey || currentOwnerRef.current !== ownerKey) throw new SfProjectCopyError("/source_47ccf3b101313cc9e7940c88", '当前没有属于本作品的可采纳大纲候选')
+    if (executionBoundary !== 'formal') throw ((sfErrorP0) => new SfProjectCopyError("/source_10a06fb882317fcaaa65abf6", `${sfErrorP0} 大纲结果不可采纳`, {p0: sfErrorP0}))(`${(executionBoundary)}`)
     try {
       const result = await adoptOutlineGenerationCandidateV1({ candidate, intent })
       setActiveCandidate(null)

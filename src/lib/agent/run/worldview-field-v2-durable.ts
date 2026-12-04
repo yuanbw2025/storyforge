@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import { db } from '../../db/schema'
 import { useAIConfigStore } from '../../../stores/ai-config'
@@ -102,10 +103,10 @@ class CursorV2 {
   stopped = false
   constructor(readonly scope: WorkspaceScope, public snapshot: AgentRunSnapshotV1) {}
   async write<T>(operation: (snapshot: AgentRunSnapshotV1) => Promise<{ snapshot: AgentRunSnapshotV1; value: T }>): Promise<T> {
-    if (this.stopped) throw new Error('世界基座证据保存已停止，请显式回读原运行。')
+    if (this.stopped) throw new SfProjectCopyError("/source_0d29b135a6f21827c5581cd8", '世界基座证据保存已停止，请显式回读原运行。')
     try {
       const saved = await operation(this.snapshot)
-      if (saved.snapshot.run.id !== this.snapshot.run.id || saved.snapshot.projection.lastSequence < this.snapshot.projection.lastSequence) throw new Error('证据写入前缀无效。')
+      if (saved.snapshot.run.id !== this.snapshot.run.id || saved.snapshot.projection.lastSequence < this.snapshot.projection.lastSequence) throw new SfProjectCopyError("/source_f795bbcb783bc9e3ef186526", '证据写入前缀无效。')
       this.snapshot = saved.snapshot
       return saved.value
     } catch (error) { this.stopped = true; throw error }
@@ -138,10 +139,10 @@ async function exactText(snapshot: AgentRunSnapshotV1, value: WorldviewExactRefV
   const ref = parseWorldviewExactRefV2(value)
   if (!snapshot.events.some(event => event.type === 'evidence.artifact.recorded'
     && event.payload.artifactKind === ref.artifactKind && event.payload.contentHash === ref.contentHash
-    && event.payload.byteLength === ref.byteLength && event.payload.stepId === ref.stepId && event.payload.attempt === ref.attempt)) throw new Error('准确原件不属于当前作品运行。')
+    && event.payload.byteLength === ref.byteLength && event.payload.stepId === ref.stepId && event.payload.attempt === ref.attempt)) throw new SfProjectCopyError("/source_70d069bbab1ed715b8bfc15a", '准确原件不属于当前作品运行。')
   const text = await readAgentRunArtifactExactV1({ projectId: snapshot.run.projectId, artifactKind: ref.artifactKind, contentHash: ref.contentHash })
   const digest = Dexie.currentTransaction ? await Dexie.waitFor(sha256Text(text)) : await sha256Text(text)
-  if (new TextEncoder().encode(text).byteLength !== ref.byteLength || digest !== ref.contentHash) throw new Error('准确原件正文或长度不匹配。')
+  if (new TextEncoder().encode(text).byteLength !== ref.byteLength || digest !== ref.contentHash) throw new SfProjectCopyError("/source_270783eecc69915386d5c7bc", '准确原件正文或长度不匹配。')
   return text
 }
 async function refOf(artifactKind: WorldviewExactRefV2['artifactKind'], content: string): Promise<WorldviewExactRefV2> {
@@ -149,12 +150,12 @@ async function refOf(artifactKind: WorldviewExactRefV2['artifactKind'], content:
 }
 async function readState(scope: WorkspaceScope, runId: number) {
   const snapshot = await readAgentRunV1(scope, runId)
-  if (isWorldviewImportedHistoryV2(snapshot)) throw new Error('导入的冻结世界基座历史只读；即使本机数字 ID 相同，也不取得原运行的付费、编辑、采用或新终验权限。请明确开始新任务。')
-  if (!isWorldviewFieldRunV2(snapshot) || snapshot.run.workId !== scope.workId || snapshot.run.productRuntimeSessionId != null) throw new Error('不是原作品世界基座 V2 运行。')
+  if (isWorldviewImportedHistoryV2(snapshot)) throw new SfProjectCopyError("/source_800767382ac211a496202f99", '导入的冻结世界基座历史只读；即使本机数字 ID 相同，也不取得原运行的付费、编辑、采用或新终验权限。请明确开始新任务。')
+  if (!isWorldviewFieldRunV2(snapshot) || snapshot.run.workId !== scope.workId || snapshot.run.productRuntimeSessionId != null) throw new SfProjectCopyError("/source_0c0e099a0aa4a0623f138163", '不是原作品世界基座 V2 运行。')
   const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(scope, runId)
   const payload = checkpoint?.resumePayload as { version?: string; portable?: false; stateRef?: WorldviewExactRefV2 } | undefined
   assertWorldviewExactKeysV2(payload, ['version','portable','stateRef'], 'worldview checkpoint')
-  if (payload.version !== 'worldview-field-checkpoint-v2' || payload.portable !== false || !payload.stateRef) throw new Error('缺少世界基座 V2 检查点。')
+  if (payload.version !== 'worldview-field-checkpoint-v2' || payload.portable !== false || !payload.stateRef) throw new SfProjectCopyError("/source_226263ad1d4a64256cd2b468", '缺少世界基座 V2 检查点。')
   let state = JSON.parse(await exactText(snapshot, payload.stateRef)) as StateV2
   assertWorldviewExactKeysV2(state, ['version','rootRef','planRef','frameRef','wireRef','roundRefs','pendingStateRef','callRef'], 'worldview state')
   if (state.pendingStateRef) {
@@ -163,18 +164,18 @@ async function readState(scope: WorkspaceScope, runId: number) {
     if (snapshot.contract.budget.allocation?.planHash === successorPlan.planHash) state = successor
   }
   assertWorldviewExactKeysV2(state, ['version','rootRef','planRef','frameRef','wireRef','roundRefs','pendingStateRef','callRef'], 'worldview selected state')
-  if (state.version !== 'worldview-field-state-v2' || !Array.isArray(state.roundRefs)) throw new Error('世界基座状态无效。')
+  if (state.version !== 'worldview-field-state-v2' || !Array.isArray(state.roundRefs)) throw new SfProjectCopyError("/source_2cce02e4ad2504525663b5ce", '世界基座状态无效。')
   const root = JSON.parse(await exactText(snapshot, state.rootRef)) as WorldviewFieldRootV2
   assertWorldviewRootV2(root)
   const { rootHash, ...body } = root
   if (await hashCanonicalValue(body) !== rootHash || canonicalStringify(scope) !== canonicalStringify(root.scope)
-    || snapshot.run.conversationId !== root.conversationId || (snapshot.run.worldGroupId ?? null) !== root.worldGroupId) throw new Error('世界基座 Root owner 或 hash 无效。')
+    || snapshot.run.conversationId !== root.conversationId || (snapshot.run.worldGroupId ?? null) !== root.worldGroupId) throw new SfProjectCopyError("/source_9e456010b75ae24a21a3fcd4", '世界基座 Root owner 或 hash 无效。')
   await parseWorldviewFieldTaskV2(root.task)
   const baseline = JSON.parse(await exactText(snapshot, root.baselineSnapshotRef)) as WorldviewFieldCopilotSnapshot
   const sourceCaptures = await Promise.all(root.sourceRefs.map(async ref => JSON.parse(await exactText(snapshot, ref)) as Awaited<ReturnType<typeof captureRegisteredContextSourceV2>>))
   const assembled = await assembleCapturedWorldviewContextV2(sourceCaptures)
   if (canonicalStringify(parseBaselineCapture(sourceCaptures[1].rawText)) !== canonicalStringify(baseline)
-    || canonicalStringify(resolveWorldviewLengthPlanV2(root.task, baseline, root.operation)) !== canonicalStringify(root.lengthPlan)) throw new Error('篇幅计划或真实基线不一致。')
+    || canonicalStringify(resolveWorldviewLengthPlanV2(root.task, baseline, root.operation)) !== canonicalStringify(root.lengthPlan)) throw new SfProjectCopyError("/source_3faee194733eae1c3c511e13", '篇幅计划或真实基线不一致。')
   const plan = JSON.parse(await exactText(snapshot, state.planRef)) as WorldviewFieldPlanV2
   const { planHash, ...planBody } = plan
   const binding = snapshot.contract.executionBindings[0]
@@ -188,11 +189,11 @@ async function readState(scope: WorkspaceScope, runId: number) {
     || plan.request.materialAllocationHash !== plan.material.allocationHash
     || snapshot.contract.runtimeBindingHash !== await hashCanonicalValue({rootHash,planHash,materialAllocationHash:plan.material.allocationHash})
     || canonicalStringify(binding.contextSourceKeys) !== canonicalStringify([...WORLDVIEW_FULL_SOURCE_KEYS_V2])
-    || canonicalStringify(binding.writeTargets) !== canonicalStringify([{table:'worldviews',fields:[root.task.targetField],mode:'author-confirmed'}])) throw new Error('当前计划/合同/篇幅不一致。')
+    || canonicalStringify(binding.writeTargets) !== canonicalStringify([{table:'worldviews',fields:[root.task.targetField],mode:'author-confirmed'}])) throw new SfProjectCopyError("/source_4ad2587db8a4e857ca1dc50b", '当前计划/合同/篇幅不一致。')
   const wire = JSON.parse(await exactText(snapshot, state.wireRef)) as ReturnType<typeof readPreparedRequestFrameV2>
   if (await hashCanonicalValue(wire) !== plan.frameHash || wire.wireBodyHash !== plan.request.wireBodyHash
     || await hashCanonicalValue(wire.messages) !== plan.request.messagesHash
-    || await hashCanonicalValue(wire.options) !== plan.request.optionsHash || await sha256Text(wire.wireBody) !== wire.wireBodyHash) throw new Error('当前实际请求frame无效。')
+    || await hashCanonicalValue(wire.options) !== plan.request.optionsHash || await sha256Text(wire.wireBody) !== wire.wireBodyHash) throw new SfProjectCopyError("/source_6153ea1d96dc4467c994d449", '当前实际请求frame无效。')
   const rounds: WorldviewFieldRoundV2[] = []
   for (const ref of state.roundRefs) {
     const round = JSON.parse(await exactText(snapshot, ref)) as WorldviewFieldRoundV2
@@ -200,19 +201,19 @@ async function readState(scope: WorkspaceScope, runId: number) {
       ...(root.expansionPolicy ? ['expansionProofRef'] : [])],'worldview round')
     const {parseStructuredOutputRunEvidenceV1}=await import('../structured-output-pipeline')
     parseStructuredOutputRunEvidenceV1(round.structuredOutputEvidence)
-    if (round.version !== 'worldview-field-round-v2' || round.runId !== runId || round.rootHash !== rootHash) throw new Error('修订稿来自其他运行。')
+    if (round.version !== 'worldview-field-round-v2' || round.runId !== runId || round.rootHash !== rootHash) throw new SfProjectCopyError("/source_2bf355579c53775c1d207109", '修订稿来自其他运行。')
     const draft = await exactText(snapshot, round.draftRef)
     const candidate = readWorldviewCandidateV2(root, draft)
     const observation = observeAuthorLengthV1({ plan: root.lengthPlan, text: worldviewTargetTextV2(candidate.value), representation: 'plain-text',
       candidateKind: 'complete-replacement', baseline: { text: worldviewTargetTextV2(baseline.values[root.task.targetField]), representation: 'plain-text' } })
     if (candidate.field !== root.task.targetField || await sha256Text(draft) !== round.resultHash
-      || canonicalStringify(observation) !== canonicalStringify(round.observation)) throw new Error('修订稿计数或目标不一致。')
+      || canonicalStringify(observation) !== canonicalStringify(round.observation)) throw new SfProjectCopyError("/source_3651394685f08e24ff6bac62", '修订稿计数或目标不一致。')
     const raw = await proveRaw(snapshot, root, round.rawRef, round.callId, round.planHash)
     if (root.expansionPolicy) {
       const derived = await parseWorldviewResponseV2(root, baseline, raw.response.text)
       if (!derived.expansion || JSON.stringify(derived.candidate, null, 2) !== draft || !round.expansionProofRef
         || canonicalStringify({ proof: derived.expansion.proof, retained: derived.expansion.retained }) !== await exactText(snapshot, round.expansionProofRef)) {
-        throw new Error('扩写候选与冻结原文、实际增补响应或保留证据不一致。')
+        throw new SfProjectCopyError("/source_9e358410d6d260262657ceb1", '扩写候选与冻结原文、实际增补响应或保留证据不一致。')
       }
     }
     await proveRoundWire(snapshot, root, round)
@@ -228,14 +229,14 @@ async function proveRawEnvelopeV2(snapshot: AgentRunSnapshotV1, root: WorldviewF
     || !snapshot.events.some(event => event.type === 'model.requested' && event.payload.bindingHash === callId
       && event.generation === raw.generation && event.contractHash === raw.contractHash)
     || !snapshot.events.some(event => event.type === 'model.responded' && event.payload.outputHash === ref.contentHash
-      && event.generation === raw.generation && event.contractHash === raw.contractHash)) throw new Error('原答缺少同一次真实调用证据。')
+      && event.generation === raw.generation && event.contractHash === raw.contractHash)) throw new SfProjectCopyError("/source_8ace097042026ee76969e82c", '原答缺少同一次真实调用证据。')
   return raw
 }
 async function proveRaw(snapshot: AgentRunSnapshotV1, root: WorldviewFieldRootV2, ref: WorldviewExactRefV2, callId: string, planHash: string): Promise<RawV2> {
   const raw=await proveRawEnvelopeV2(snapshot,root,ref,callId,planHash)
   const baseline = JSON.parse(await exactText(snapshot, root.baselineSnapshotRef)) as WorldviewFieldCopilotSnapshot
   const parsed=raw.response.completion==='complete'?(await parseWorldviewResponseV2(root, baseline, raw.response.text)).candidate:null
-  if(parsed&&parsed.field!==root.task.targetField)throw new Error('实际原答跨越原字段目标。')
+  if(parsed&&parsed.field!==root.task.targetField)throw new SfProjectCopyError("/source_fe6ddfd21fd8b14c3f57a313", '实际原答跨越原字段目标。')
   return raw
 }
 function localEvent<T extends AgentRunEventTypeV1>(snapshot: AgentRunSnapshotV1, type: T, payload: AgentRunEventPayloadByTypeV1[T]) {
@@ -249,11 +250,11 @@ function routeGuard(resolution: AIRequestConfigResolution) {
 }
 async function assertFresh(root: WorldviewFieldRootV2, sourceCaptures: Awaited<ReturnType<typeof captureRegisteredContextSourceV2>>[], checkTemplate: boolean): Promise<void> {
   const project = await db.projects.get(root.scope.projectId)
-  if (project?.activeWorldId !== root.scope.worldId || project.activeWorkId !== root.scope.workId) throw new Error('活动作品已切换，不发送新请求。')
+  if (project?.activeWorldId !== root.scope.worldId || project.activeWorkId !== root.scope.workId) throw new SfProjectCopyError("/source_caee20e81dce7f7e8264583c", '活动作品已切换，不发送新请求。')
   for (const [index,sourceKey] of WORLDVIEW_FULL_SOURCE_KEYS_V2.entries()) {
     const fresh = await captureRegisteredContextSourceV2({ sourceKey, context: { projectId: root.scope.projectId,
       scope: root.scope, worldGroupId: root.worldGroupId, manualSourceText: root.task.instruction } })
-    if (fresh.captureHash !== sourceCaptures[index].captureHash) throw new Error('已确认来源或目标已变化；原稿保留，不发送新请求。')
+    if (fresh.captureHash !== sourceCaptures[index].captureHash) throw new SfProjectCopyError("/source_ca5638657a03081bbe3ea3fe", '已确认来源或目标已变化；原稿保留，不发送新请求。')
   }
   if (checkTemplate) await assertWorldFieldTemplateCurrentV1(root.task.worldviewFieldPromptV2)
 }
@@ -305,14 +306,14 @@ async function prepareRound(root: WorldviewFieldRootV2, baseline: WorldviewField
     maxModelCalls: null, maxInputTokens: null, maxOutputTokens: remainingExplicitOutput ?? request.maxTokens, maxCostUsd: null }
   const prepared = await prepareAIRequestV2({ resolution, assessmentContext: await freezeAIRequestAssessmentContextV2(resolution),
     messages, stream: false, options, contextMaterial: material, lengthPlan: root.lengthPlan, explicitConstraints })
-  if(request.maxTokens!==undefined&&readPreparedNativeRequestRefV2(prepared.handle)!==null)throw new Error('当前原生运输不能执行本次明确输出消费约束；没有发送生成请求。')
+  if(request.maxTokens!==undefined&&readPreparedNativeRequestRefV2(prepared.handle)!==null)throw new SfProjectCopyError("/source_fe4172f1959b62f5eb77f648", '当前原生运输不能执行本次明确输出消费约束；没有发送生成请求。')
   const frame = readPreparedRequestFrameV2(prepared.handle)
   const body = { version: 'worldview-field-plan-v2' as const, rootHash: root.rootHash, previousPlanHash: previous?.planHash ?? null,
     round: previous ? previous.round + 1 : 0, predecessorDraftHash: priorDraft?.round.resultHash ?? null,
     material, request: prepared.evidence, lengthPlan: root.lengthPlan, frameHash: await hashCanonicalValue(frame),
     forecast: { modelCalls: 1, inputTokens: prepared.evidence.inputMeasurement.tokens, outputTokens: prepared.evidence.forecastOutputTokens } }
   const plan = { ...body, planHash: await hashCanonicalValue(body) }
-  const assertCurrent = () => { if (routeGuard(resolveRequestConfig(useAIConfigStore.getState().config, meta)) !== guard) throw new Error('模型路由已改变，不发送原请求。') }
+  const assertCurrent = () => { if (routeGuard(resolveRequestConfig(useAIConfigStore.getState().config, meta)) !== guard) throw new SfProjectCopyError("/source_def3a92d642624e521535807", '模型路由已改变，不发送原请求。') }
   return { plan, resolution, configOverrides, handle: prepared.handle, frame, assertCurrent }
 }
 async function contractFor(root: WorldviewFieldRootV2, plan: WorldviewFieldPlanV2) {
@@ -362,40 +363,40 @@ async function savePrepared(cursor: CursorV2, prepared: Awaited<ReturnType<typeo
   return state
 }
 async function targetLock<T>(scope: WorkspaceScope, field: string, group: number | null, operation: () => Promise<T>): Promise<T> {
-  if (typeof navigator === 'undefined' || !navigator.locks?.request) throw new Error('当前浏览器不能确认跨页面执行占用；输入已保留。')
+  if (typeof navigator === 'undefined' || !navigator.locks?.request) throw new SfProjectCopyError("/source_4ae285e211fd27ffda3c98b5", '当前浏览器不能确认跨页面执行占用；输入已保留。')
   return navigator.locks.request(`storyforge:worldview-field-v2:${db.name}:${scope.projectId}:${scope.worldId}:${scope.workId}:${group ?? 'null'}:${field}`,
-    { mode: 'exclusive', ifAvailable: true }, lock => { if (!lock) throw new Error('另一页面正在处理此字段，不重复创建或发送。'); return operation() })
+    { mode: 'exclusive', ifAvailable: true }, lock => { if (!lock) throw new SfProjectCopyError("/source_b836d200290f6aee2f6a322a", '另一页面正在处理此字段，不重复创建或发送。'); return operation() })
 }
 export async function runWorldviewFieldMasterV2(input: WorldviewMasterInputV2): Promise<WorldviewMasterResultV2> {
-  if(input.candidateSemanticReview==='required')throw new Error('此固定单字段入口尚未登记独立语义评审；不能把缺少评审伪称通过。请沿原带评审的任务入口执行。')
+  if(input.candidateSemanticReview==='required')throw new SfProjectCopyError("/source_36d8514a0e84d65a905e6a5d", '此固定单字段入口尚未登记独立语义评审；不能把缺少评审伪称通过。请沿原带评审的任务入口执行。')
   const scope = Object.freeze({ ...input.scope })
   if (input.runId != null) {
     const saved = await readState(scope, input.runId)
     input.onLengthPlan?.(saved.root.lengthPlan)
     return targetLock(scope, saved.root.task.targetField, saved.root.worldGroupId, async () => resumeWorldviewFieldV2(input, saved))
   }
-  if (!input.plan || input.plan.phase === 'proposal' || input.plan.tasks.length !== 1 || input.conversationId == null) throw new Error('世界基座 V2 首批只接受作者开始的一个固定字段。')
+  if (!input.plan || input.plan.phase === 'proposal' || input.plan.tasks.length !== 1 || input.conversationId == null) throw new SfProjectCopyError("/source_d691667d6ed824b2044e8eb3", '世界基座 V2 首批只接受作者开始的一个固定字段。')
   const task = await parseWorldviewFieldTaskV2(input.plan.tasks[0])
   return targetLock(scope, task.targetField, input.worldGroupId, async () => {
     input.signal?.throwIfAborted()
     const work = await db.works.get(scope.workId), project = await db.projects.get(scope.projectId)
     if (!work || work.projectId !== scope.projectId || work.worldId !== scope.worldId
       || project?.activeWorkId !== scope.workId || project.activeWorldId !== scope.worldId
-      || project.enableMultiWorld && input.worldGroupId == null) throw new Error('世界基座目标缺少真实活动作品/世界。')
+      || project.enableMultiWorld && input.worldGroupId == null) throw new SfProjectCopyError("/source_0cf6af412380643ffaef90a6", '世界基座目标缺少真实活动作品/世界。')
     const group = project.enableMultiWorld ? input.worldGroupId : null
     for (const row of await readOwnedRows<import('../../types/agent-run').AgentRunRecord>(scope, 'agentRuns', { owner: 'work' })) {
       if (row.id == null || !['planned','running','paused','awaiting_confirmation','recovering','verifying'].includes(row.status)) continue
       const snapshot = await readAgentRunV1(scope, row.id)
       if(isWorldviewFieldRunV2(snapshot)&&isWorldviewImportedHistoryV2(snapshot))continue
-      if (snapshot.run.conversationId === input.conversationId) throw new Error('原会谈仍有未处理运行，请先恢复或明确结束，不另发付费请求。')
+      if (snapshot.run.conversationId === input.conversationId) throw new SfProjectCopyError("/source_26be81fb8abfec5caa34b3cc", '原会谈仍有未处理运行，请先恢复或明确结束，不另发付费请求。')
     }
     const captures = await Promise.all(WORLDVIEW_FULL_SOURCE_KEYS_V2.map(sourceKey => captureRegisteredContextSourceV2({ sourceKey,
       context: { projectId: scope.projectId, scope, worldGroupId: group, manualSourceText: task.instruction } })))
     const baseline = parseBaselineCapture(captures[1].rawText)
-    if (resolveWorldviewAgentFieldV1(task.instruction) !== task.targetField) throw new Error('作者要求与固定目标字段不一致。')
+    if (resolveWorldviewAgentFieldV1(task.instruction) !== task.targetField) throw new SfProjectCopyError("/source_f31c6d400aa90b6aeb02cd26", '作者要求与固定目标字段不一致。')
     const spec = WORLDVIEW_GENERATABLE_FIELD_SPECS.find(item => item.field === task.targetField)!
     const requestedMode = resolveWorldviewFieldModeV1(task.instruction)
-    if (!spec.aiGeneration.modes.includes(requestedMode)) throw new Error('目标字段不支持本次操作。')
+    if (!spec.aiGeneration.modes.includes(requestedMode)) throw new SfProjectCopyError("/source_b39613317ee860d51aa5befa", '目标字段不支持本次操作。')
     const operation: WorldviewFieldRootV2['operation'] = worldviewTargetTextV2(baseline.values[task.targetField]).trim() ? requestedMode : 'create'
     const lengthPlan = resolveWorldviewLengthPlanV2(task, baseline, operation)
     input.onLengthPlan?.(lengthPlan)
@@ -435,7 +436,7 @@ async function dispatchRound(input: {
     beforeDispatch: async () => {
       input.input.signal?.throwIfAborted(); prepared.assertCurrent(); await assertFresh(root,input.captures,true)
       const actual = await readAgentRunV1(cursor.scope,cursor.snapshot.run.id)
-      if (actual.projection.lastSequence !== cursor.snapshot.projection.lastSequence || actual.projection.state !== 'running') throw new Error('实际运行已推进或停止。')
+      if (actual.projection.lastSequence !== cursor.snapshot.projection.lastSequence || actual.projection.state !== 'running') throw new SfProjectCopyError("/source_f9cdf7551e498bdf0af2f8b3", '实际运行已推进或停止。')
       const assembled = await assembleCapturedWorldviewContextV2(input.captures)
       const manifest = await createContextManifestFromAssemblyV1({ runId: actual.run.id, stepId: step, attempt: 1,
         projectId: root.scope.projectId, worldGroupId: root.worldGroupId,
@@ -457,7 +458,7 @@ async function dispatchRound(input: {
       if (final.projection.lastSequence !== cursor.snapshot.projection.lastSequence
         || final.projection.generation !== cursor.snapshot.projection.generation
         || final.projection.contractHash !== cursor.snapshot.projection.contractHash
-        || final.projection.state !== 'running') throw new Error('实际运行已推进或停止，不发送原请求。')
+        || final.projection.state !== 'running') throw new SfProjectCopyError("/source_707d24cac2c7327885fb6ea6", '实际运行已推进或停止，不发送原请求。')
       input.input.signal?.throwIfAborted()
       prepared.assertCurrent()
     },
@@ -466,7 +467,7 @@ async function dispatchRound(input: {
       deltaHead=ref.contentHash
     },
     onPublicResponse: async response => {
-      if (!state.callRef || rawRef) throw new Error('原答回调身份无效或重复。')
+      if (!state.callRef || rawRef) throw new SfProjectCopyError("/source_cefe99f373fbf241289e4787", '原答回调身份无效或重复。')
       raw = { version:'worldview-field-response-v2',runId:cursor.snapshot.run.id,generation:cursor.snapshot.projection.generation,
         contractHash:cursor.snapshot.projection.contractHash,rootHash:root.rootHash,planHash:prepared.plan.planHash,
         callId,frameHash:prepared.plan.frameHash,nativeRequest,response:structuredClone(response),rawTextHash:await sha256Text(response.text) }
@@ -476,7 +477,7 @@ async function dispatchRound(input: {
       // original native request. Failed acknowledgement never causes a POST.
       if (nativeRequest && ['complete','incomplete'].includes(response.completion)) {
         const receipt = await readBoundCodexReceiptV1(nativeRequest)
-        if (receipt.status !== 'completed' || receipt.text !== response.text || nativeRequest.requestHash !== prepared.plan.request.wireBodyHash) throw new Error('原生运输原答与已保存请求不一致。')
+        if (receipt.status !== 'completed' || receipt.text !== response.text || nativeRequest.requestHash !== prepared.plan.request.wireBodyHash) throw new SfProjectCopyError("/source_97c6bf928ff973982f437aa2", '原生运输原答与已保存请求不一致。')
         await acknowledgeBoundCodexReceiptV1({ request:nativeRequest,rawResponseHash:raw.rawTextHash,confirmation:'owner-record-saved-v1' })
       }
     },
@@ -484,7 +485,7 @@ async function dispatchRound(input: {
   const result: ChatResult = {}
   try {
     const binding = bindingFor(cursor.snapshot)
-    if (!binding.formalEntry) throw new Error('缺少冻结正式入口。')
+    if (!binding.formalEntry) throw new SfProjectCopyError("/source_d14b644bda18f6efd2d5cc84", '缺少冻结正式入口。')
     await executePreparedWorldviewFieldV2({ binding:binding.formalEntry,skill:getAgentSkillV1(WORLDVIEW_FIELD_SKILL_V2,'world-origin'),
       resolution:prepared.resolution,configOverrides:prepared.configOverrides,messages:wire.messages,options:wire.options,bound,signal:input.input.signal,result,projectId:root.scope.projectId })
   } catch (error) {
@@ -494,18 +495,18 @@ async function dispatchRound(input: {
     // Full already-paid raw survives later receipt/callback errors. Local parse
     // uses its real exact chain; no catch/retry can dispatch the same handle.
   }
-  if (!raw || !rawRef) throw new Error('缺少可确认原答；保留原运行，不自动重发。')
+  if (!raw || !rawRef) throw new SfProjectCopyError("/source_1447c4a064c2374c35c3ae6c", '缺少可确认原答；保留原运行，不自动重发。')
   return { raw,rawRef }
 }
 async function compileRound(cursor: CursorV2, root: WorldviewFieldRootV2, baseline: WorldviewFieldCopilotSnapshot,
   plan: WorldviewFieldPlanV2, raw: RawV2, rawRef: WorldviewExactRefV2, state: StateV2): Promise<WorldviewFieldRoundV2> {
-  if (raw.response.completion !== 'complete') throw new Error('本次回答停笔或结果未知；可见原答已保留，不能把不完整 JSON 标成完整候选。')
+  if (raw.response.completion !== 'complete') throw new SfProjectCopyError("/source_bf69632c5cf316eb6ee52c8d", '本次回答停笔或结果未知；可见原答已保留，不能把不完整 JSON 标成完整候选。')
   const { candidate, expansion } = await parseWorldviewResponseV2(root, baseline, raw.response.text)
   const issues = worldviewFieldCandidateIssuesV1(candidate,{targetField:root.task.targetField,snapshot:baseline},draft => readWorldviewCandidateV2(root, draft))
   if (issues.length) throw new Error(issues.map(item => item.message).join('；'))
   const { readStructuredOutputEvidenceV1 } = await import('../structured-output-pipeline')
   const evidence = readStructuredOutputEvidenceV1(candidate)
-  if (!evidence) throw new Error('缺少同一 pipeline 的结构校验证据。')
+  if (!evidence) throw new SfProjectCopyError("/source_3c8653619374f671c25bafa8", '缺少同一 pipeline 的结构校验证据。')
   const draft = JSON.stringify(candidate,null,2), draftRef = await cursor.record('tool-result',draft,stepId(root))
   const expansionProofRef = expansion ? await cursor.record('tool-result', canonicalStringify({ proof: expansion.proof, retained: expansion.retained }), stepId(root)) : undefined
   const observation = observeAuthorLengthV1({plan:root.lengthPlan,text:worldviewTargetTextV2(candidate.value),representation:'plain-text',
@@ -541,7 +542,7 @@ async function continueWorldviewV2(input: {
     try {
       input.input.signal?.throwIfAborted()
       const received = recovered ?? (prepared ? {...await dispatchRound({...input,state,prepared}),plan:prepared.plan} : undefined)
-      if (!received) throw new Error('没有明确未派发请求或已留存原答。')
+      if (!received) throw new SfProjectCopyError("/source_e3c373e47eb707e1439aa79b", '没有明确未派发请求或已留存原答。')
       response = received
       round = await compileRound(cursor,root,baseline,response.plan,response.raw,response.rawRef,state)
     } catch (error) {
@@ -601,7 +602,7 @@ async function persistCandidate(cursor: CursorV2,root:WorldviewFieldRootV2,state
   await cursor.write(async expected=>withAgentRunMutationLockV1(expected.run.id,()=>db.transaction('rw',
     agentRunScopeTransactionTablesV1(expected.run.id,db.agentConversations,db.agentEvents,db.agentRuns,db.agentRunEvents),async()=>{
       let snapshot=await readVerifiedAgentRunInTransactionV1(cursor.scope,expected.run.id)
-      if (snapshot.projection.lastSequence!==expected.projection.lastSequence || snapshot.projection.state!=='running') throw new Error('候选保存前 Run 已变化。')
+      if (snapshot.projection.lastSequence!==expected.projection.lastSequence || snapshot.projection.state!=='running') throw new SfProjectCopyError("/source_4eeff4bfb35dd6c1ce06ae15", '候选保存前 Run 已变化。')
       await appendAgentEvent({projectId:cursor.scope.projectId,scope:cursor.scope,conversationId:root.conversationId,durableRunId:expected.run.id,
         kind:'candidate',content:draft,payload})
       snapshot=await appendPrivilegedAgentRunEventInTransactionV1(snapshot,localEvent(snapshot,'candidate.persisted',{
@@ -624,7 +625,7 @@ export async function restoreWorldviewFieldMasterV2(scope:WorkspaceScope,runId:n
     const parsed=readWorldviewCandidateV2(read.root,event.content)
     const observed=observeAuthorLengthV1({plan:read.root.lengthPlan,text:worldviewTargetTextV2(parsed.value),representation:'plain-text',candidateKind:'complete-replacement',
       baseline:{text:worldviewTargetTextV2(read.baseline.values[read.root.task.targetField]),representation:'plain-text'}})
-    if(!read.snapshot.events.some(item=>item.type==='context.assembled'&&item.payload.manifestHash===payload.contextManifestHash))throw new Error('候选缺少已提交完整来源 manifest。')
+    if(!read.snapshot.events.some(item=>item.type==='context.assembled'&&item.payload.manifestHash===payload.contextManifestHash))throw new SfProjectCopyError("/source_0ce9171f55140ae2a06eb42d", '候选缺少已提交完整来源 manifest。')
     if(payload.version!==1||payload.agentId!=='world-origin'||payload.skillId!==WORLDVIEW_FIELD_SKILL_V2||payload.runId!==runId
       ||payload.taskId!==read.root.task.id||payload.worldviewField!==read.root.task.targetField||parsed.field!==payload.worldviewField
       ||payload.runStepId!==stepId(read.root)||event.conversationId!==read.root.conversationId
@@ -635,7 +636,7 @@ export async function restoreWorldviewFieldMasterV2(scope:WorkspaceScope,runId:n
       ||canonicalStringify(observed)!==canonicalStringify(metadata.lengthObservation)
       ||await exactText(read.snapshot,metadata.draftRef)!==event.content
       ||await hashCanonicalValue({draft:event.content,payload:withoutHash})!==candidateHash
-      ||read.snapshot.projection.steps[payload.runStepId]?.candidateHash!==candidateHash) throw new Error('世界基座候选身份/原稿/计数已变化。')
+      ||read.snapshot.projection.steps[payload.runStepId]?.candidateHash!==candidateHash) throw new SfProjectCopyError("/source_3419494be51b4f058c83fd24", '世界基座候选身份/原稿/计数已变化。')
     candidates.push({event,payload,draft:event.content})
   }
   return {...read,candidates,plan:{summary:worldFieldGenerationTranslator(read.root.task.worldviewFieldPromptV2.instructionLanguage?.locale ?? 'zh-CN')('restored_summary'),tasks:[read.root.task],workflow:{version:1,workflowId:'single-domain-direct',reasonCodes:['single-explicit-domain']}} as MasterAgentPlan,
@@ -648,7 +649,7 @@ async function budgetEvidenceFor(snapshot:AgentRunSnapshotV1):Promise<WorldviewT
     if(event.type!=='model.responded'||hashes.has(event.payload.outputHash))continue
     hashes.add(event.payload.outputHash)
     const refEvent=snapshot.events.find(row=>row.type==='evidence.artifact.recorded'&&row.payload.artifactKind==='raw-response'&&row.payload.contentHash===event.payload.outputHash)
-    if(!refEvent||refEvent.type!=='evidence.artifact.recorded')throw new Error('实际使用记录缺少原答。')
+    if(!refEvent||refEvent.type!=='evidence.artifact.recorded')throw new SfProjectCopyError("/source_b71470875eb1c1e05dd9229d", '实际使用记录缺少原答。')
     const raw=JSON.parse(await exactText(snapshot,refEvent.payload)) as RawV2
     input=typeof raw.response.usage.inputTokens==='number'&&input!==null?input+raw.response.usage.inputTokens:null
     output=typeof raw.response.usage.outputTokens==='number'&&output!==null?output+raw.response.usage.outputTokens:null
@@ -663,10 +664,10 @@ async function resultFor(scope:WorkspaceScope,runId:number,resumed:boolean):Prom
   return {runId,resumed,plan:restored.plan,candidates:restored.candidates,budgetEvidence:restored.budgetEvidence,projection:restored.snapshot.projection}
 }
 async function resumeWorldviewFieldV2(input:WorldviewMasterInputV2,read:Awaited<ReturnType<typeof readState>>):Promise<WorldviewMasterResultV2> {
-  if(input.conversationId!==undefined&&input.conversationId!==read.root.conversationId)throw new Error('不能跨会谈恢复世界基座。')
-  if(input.worldGroupId!==read.root.worldGroupId)throw new Error('不能跨世界分组恢复。')
+  if(input.conversationId!==undefined&&input.conversationId!==read.root.conversationId)throw new SfProjectCopyError("/source_8ed1236eabe2190e74a83ca5", '不能跨会谈恢复世界基座。')
+  if(input.worldGroupId!==read.root.worldGroupId)throw new SfProjectCopyError("/source_d7d1fc118094c96a18dac1e7", '不能跨世界分组恢复。')
   if(read.snapshot.projection.state==='awaiting_confirmation'||read.snapshot.projection.state==='completed')return resultFor(input.scope,read.snapshot.run.id,true)
-  if(!['planned','running'].includes(read.snapshot.projection.state))throw new Error('该运行当前不能新增模型请求；原件仍可读取。')
+  if(!['planned','running'].includes(read.snapshot.projection.state))throw new SfProjectCopyError("/source_c136aeac5f1f54464a1ce5d7", '该运行当前不能新增模型请求；原件仍可读取。')
   const cursor=new CursorV2(input.scope,read.snapshot)
   const call=read.state.callRef?JSON.parse(await exactText(read.snapshot,read.state.callRef)) as {callId:string;planHash:string}:null
   if(call) {
@@ -685,7 +686,7 @@ async function resumeWorldviewFieldV2(input:WorldviewMasterInputV2,read:Awaited<
       const saved = await retainBestWorldviewDraftV2({cursor,root:read.root,state:read.state,rounds:read.rounds},
         '后续请求缺少完整可靠原答；最佳完整稿与全部原件保留，不重新派发。')
       if(saved)return saved
-      throw new Error('原请求已经登记派发，但没有完整可靠原答；只读保留，不能自动重新 POST。可明确结束此未完成任务后开始新任务。')
+      throw new SfProjectCopyError("/source_3690199bd3324eb04a582c71", '原请求已经登记派发，但没有完整可靠原答；只读保留，不能自动重新 POST。可明确结束此未完成任务后开始新任务。')
     }
     const compiled=read.rounds.find(round=>round.callId===call.callId)
     if(!compiled)return continueWorldviewV2({input,cursor,root:read.root,baseline:read.baseline,captures:read.sourceCaptures,
@@ -735,12 +736,12 @@ async function resumeWorldviewFieldV2(input:WorldviewMasterInputV2,read:Awaited<
  * draft; never send it to the model or erase the AI rounds. */
 export async function reviseWorldviewMasterCandidateV2(input:{scope:WorkspaceScope;eventId:number;draft:string}):Promise<string> {
   const event=await db.agentEvents.get(input.eventId)
-  if(!event||event.durableRunId==null)throw new Error('候选已不存在。')
+  if(!event||event.durableRunId==null)throw new SfProjectCopyError("/source_19ca832238d7a62bb9bc267f", '候选已不存在。')
   const read=await restoreWorldviewFieldMasterV2(input.scope,event.durableRunId)
   const previous=read.candidates.find(item=>item.event.id===input.eventId)
-  if(!previous)throw new Error('候选不属于原运行。')
+  if(!previous)throw new SfProjectCopyError("/source_ebcc7435a003928b55c4f4b1", '候选不属于原运行。')
   const candidate=readWorldviewCandidateV2(read.root,input.draft)
-  if(candidate.field!==read.root.task.targetField)throw new Error('作者编辑不能改写其他字段。')
+  if(candidate.field!==read.root.task.targetField)throw new SfProjectCopyError("/source_256a171fec67c9994e2f13df", '作者编辑不能改写其他字段。')
   const observation=observeAuthorLengthV1({plan:read.root.lengthPlan,text:worldviewTargetTextV2(candidate.value),representation:'plain-text',candidateKind:'complete-replacement',
     baseline:{text:worldviewTargetTextV2(read.baseline.values[candidate.field]),representation:'plain-text'}})
   const cursor=new CursorV2(input.scope,read.snapshot)
@@ -753,7 +754,7 @@ export async function reviseWorldviewMasterCandidateV2(input:{scope:WorkspaceSco
     agentRunScopeTransactionTablesV1(expected.run.id,db.agentRuns,db.agentRunEvents,db.agentEvents),async()=>{
       let snapshot=await readVerifiedAgentRunInTransactionV1(input.scope,expected.run.id)
       const actual=await db.agentEvents.get(input.eventId)
-      if(snapshot.projection.lastSequence!==expected.projection.lastSequence||actual?.payload!==event.payload||actual.content!==event.content)throw new Error('候选被其他页面修改；不覆盖。')
+      if(snapshot.projection.lastSequence!==expected.projection.lastSequence||actual?.payload!==event.payload||actual.content!==event.content)throw new SfProjectCopyError("/source_0c8c6131ca07008312803388", '候选被其他页面修改；不覆盖。')
       snapshot=await appendPrivilegedAgentRunEventInTransactionV1(snapshot,localEvent(snapshot,'candidate.revised',{stepId:stepId(read.root),attempt:1,
         previousCandidateHash:previous.payload.candidateHash!,candidateHash}))
       await db.agentEvents.update(input.eventId,{content:input.draft,payload:encoded})
@@ -764,11 +765,11 @@ export async function reviseWorldviewMasterCandidateV2(input:{scope:WorkspaceSco
 export async function adoptWorldviewMasterCandidateV2(input:MasterAgentCandidateAdoptionRefV1 & { scope: WorkspaceScope }):Promise<MasterAgentCandidateAdoptionResultV1> {
   const read=await restoreWorldviewFieldMasterV2(input.scope,input.runId)
   const candidate=read.candidates.find(item=>item.event.id===input.candidateEventId)
-  if(!candidate||input.worldGroupId!==undefined&&input.worldGroupId!==read.root.worldGroupId)throw new Error('作者采用目标不匹配。')
+  if(!candidate||input.worldGroupId!==undefined&&input.worldGroupId!==read.root.worldGroupId)throw new SfProjectCopyError("/source_5ce2cb03106c55caea1f4418", '作者采用目标不匹配。')
   const step=read.snapshot.projection.steps[stepId(read.root)]
   if(step?.adoptionHash)return {message:'该候选已采用。',adoptionHash:step.adoptionHash,snapshot:read.snapshot}
   const metadata=candidate.payload.worldviewFieldV2!
-  if(metadata.disposition==='needs-attention')throw new Error(`该 AI 稿仍需处理：${metadata.reason}。可编辑后明确采用；不会自动发起模型调用。`)
+  if(metadata.disposition==='needs-attention')throw ((sfErrorP02) => new SfProjectCopyError("/source_acd04b46c8488b8cba96efde", `该 AI 稿仍需处理：${sfErrorP02}。可编辑后明确采用；不会自动发起模型调用。`, {p0: sfErrorP02}))(`${(metadata.reason)}`)
   await assertFresh(read.root,read.sourceCaptures,false)
   const intentHash=await hashCanonicalValue({version:'worldview-field-adoption-v2',runId:input.runId,candidateHash:candidate.payload.candidateHash,
     rootRef:metadata.rootRef,draftRef:metadata.draftRef,lengthObservation:metadata.lengthObservation,authorEdited:metadata.disposition==='author-edited'})
@@ -778,25 +779,25 @@ export async function adoptWorldviewMasterCandidateV2(input:MasterAgentCandidate
       ...worldviewFieldCaptureTransactionTablesV2()),async()=>{
       let current=await Dexie.Promise.resolve(readVerifiedAgentRunInTransactionV1(input.scope,input.runId))
       const actual=await db.agentEvents.get(input.candidateEventId)
-      if(current.projection.lastSequence!==read.snapshot.projection.lastSequence||actual?.payload!==candidate.event.payload||actual.content!==candidate.draft)throw new Error('作者确认前候选或 Run 已变化。')
+      if(current.projection.lastSequence!==read.snapshot.projection.lastSequence||actual?.payload!==candidate.event.payload||actual.content!==candidate.draft)throw new SfProjectCopyError("/source_dfbc005b67946aa1a21b3fb1", '作者确认前候选或 Run 已变化。')
       current=await Dexie.Promise.resolve(appendPrivilegedAgentRunEventInTransactionV1(current,localEvent(current,'confirmation.recorded',{
         stepId:stepId(read.root),candidateHash:candidate.payload.candidateHash!,decision:'adopt'})))
       current=await Dexie.Promise.resolve(appendPrivilegedAgentRunEventInTransactionV1(current,localEvent(current,'adoption.started',{
         stepId:stepId(read.root),candidateHash:candidate.payload.candidateHash!,intentHash})))
       const transaction=Dexie.currentTransaction
-      if(!transaction?.active||transaction.mode!=='readwrite')throw new Error('缺少同一原生采用事务。')
+      if(!transaction?.active||transaction.mode!=='readwrite')throw new SfProjectCopyError("/source_653ce0a685f250ac818bba52", '缺少同一原生采用事务。')
       await Dexie.Promise.resolve(assertFresh(read.root,read.sourceCaptures,false))
       await Dexie.Promise.resolve(adoptRestoredWorldviewFieldCandidateV2({projectId:input.scope.projectId,scope:input.scope,worldGroupId:read.root.worldGroupId,
         snapshot:read.baseline,targetField:read.root.task.targetField,draft:candidate.draft,transaction,
         preserveText:read.root.expansionPolicy==='retain-original-v1'}))
-      if(!transaction.active||Dexie.currentTransaction!==transaction)throw new Error('采用未留在原事务。')
+      if(!transaction.active||Dexie.currentTransaction!==transaction)throw new SfProjectCopyError("/source_34f524dcb38edeb9cde8aa55", '采用未留在原事务。')
       const adoptionHash=await Dexie.waitFor(hashCanonicalValue({intentHash,draftHash:metadata.draftRef.contentHash}))
       current=await Dexie.Promise.resolve(appendPrivilegedAgentRunEventInTransactionV1(current,localEvent(current,'adoption.committed',{
         stepId:stepId(read.root),candidateHash:candidate.payload.candidateHash!,adoptionHash})))
       current=await Dexie.Promise.resolve(appendPrivilegedAgentRunEventInTransactionV1(current,localEvent(current,'step.succeeded',{stepId:stepId(read.root),attempt:1,outputHash:adoptionHash})))
       await Dexie.Promise.resolve(appendAgentEvent({scope:input.scope,projectId:input.scope.projectId,conversationId:read.root.conversationId,durableRunId:input.runId,
         kind:'confirmation',content:'作者已采用世界基座候选。',payload:{candidateEventId:input.candidateEventId,decision:'adopted',candidateHash:candidate.payload.candidateHash}}))
-      if(!transaction.active||Dexie.currentTransaction!==transaction)throw new Error('确认日志未留在原采用事务。')
+      if(!transaction.active||Dexie.currentTransaction!==transaction)throw new SfProjectCopyError("/source_feb94915d0eaa770c371e6e8", '确认日志未留在原采用事务。')
       return current
     }))
   return {message:'已沿原字段注册表采用世界基座候选。',adoptionHash:snapshot.projection.steps[stepId(read.root)].adoptionHash!,snapshot}
@@ -804,11 +805,11 @@ export async function adoptWorldviewMasterCandidateV2(input:MasterAgentCandidate
 export async function rejectWorldviewMasterCandidateV2(input:MasterAgentCandidateAdoptionRefV1 & { scope: WorkspaceScope }):Promise<AgentRunSnapshotV1> {
   const read=await restoreWorldviewFieldMasterV2(input.scope,input.runId)
   const candidate=read.candidates.find(item=>item.event.id===input.candidateEventId)
-  if(!candidate)throw new Error('候选不存在或不属于本运行。')
+  if(!candidate)throw new SfProjectCopyError("/source_35de3ad0e409dad26940d5cf", '候选不存在或不属于本运行。')
   return withAgentRunMutationLockV1(input.runId,()=>db.transaction('rw',agentRunScopeTransactionTablesV1(input.runId,
     db.agentRuns,db.agentRunEvents,db.agentConversations,db.agentEvents),async()=>{
       let snapshot=await readVerifiedAgentRunInTransactionV1(input.scope,input.runId)
-      if(snapshot.projection.lastSequence!==read.snapshot.projection.lastSequence)throw new Error('候选已变化。')
+      if(snapshot.projection.lastSequence!==read.snapshot.projection.lastSequence)throw new SfProjectCopyError("/source_8bd58d63382dd926a181aaf8", '候选已变化。')
       snapshot=await appendPrivilegedAgentRunEventInTransactionV1(snapshot,localEvent(snapshot,'confirmation.recorded',{stepId:stepId(read.root),candidateHash:candidate.payload.candidateHash!,decision:'reject'}))
       await appendAgentEvent({scope:input.scope,projectId:input.scope.projectId,conversationId:read.root.conversationId,durableRunId:input.runId,
         kind:'confirmation',content:'作者已拒绝世界基座候选。',payload:{candidateEventId:input.candidateEventId,decision:'rejected'}})
@@ -879,7 +880,7 @@ async function proveRoundWire(snapshot:AgentRunSnapshotV1,root:WorldviewFieldRoo
     ||await hashCanonicalValue({runId:snapshot.run.id,generation:raw.generation,rootHash:root.rootHash,planHash,frameHash:plan.frameHash})!==round.callId
     ||raw.nativeRequest!==null&&raw.nativeRequest.requestHash!==plan.request.wireBodyHash
     ||!snapshot.events.some(event=>event.type==='context.assembled'&&event.payload.manifestHash===call.contextManifestHash
-      &&event.generation===raw.generation&&event.contractHash===raw.contractHash))throw new Error('准确稿件缺少同一 Root/计划/实际 wire/真实 call 证据。')
+      &&event.generation===raw.generation&&event.contractHash===raw.contractHash))throw new SfProjectCopyError("/source_b5114d77ebfdf5184d16ff1c", '准确稿件缺少同一 Root/计划/实际 wire/真实 call 证据。')
 }
 export async function inspectWorldviewRoundV2(input:{scope:WorkspaceScope;runId:number;roundRef:WorldviewExactRefV2}) {
   const read=await readState(input.scope,input.runId)
@@ -889,7 +890,7 @@ export async function inspectWorldviewRoundV2(input:{scope:WorkspaceScope;runId:
 }
 
 function bindingFor(snapshot:AgentRunSnapshotV1) {
-  if(!isWorldviewFieldRunV2(snapshot))throw new Error('缺少准确世界基座 V2 冻结合同。')
+  if(!isWorldviewFieldRunV2(snapshot))throw new SfProjectCopyError("/source_093f26daf147b0065cc0431c", '缺少准确世界基座 V2 冻结合同。')
   return snapshot.contract.executionBindings[0]
 }
 
@@ -912,23 +913,23 @@ export async function findEndableWorldviewRunV2(input:{scope:WorkspaceScope;conv
 export async function endWorldviewMasterRunV2(input:{scope:WorkspaceScope;runId:number;conversationId:number;
   worldGroupId:number|null;expectedLastSequence:number}):Promise<AgentRunSnapshotV1> {
   const before=await readAgentRunV1(input.scope,input.runId)
-  if(isWorldviewImportedHistoryV2(before))throw new Error('导入的冻结世界基座历史只读；不能结束或重新授权旧运行。')
+  if(isWorldviewImportedHistoryV2(before))throw new SfProjectCopyError("/source_a86cea274b98871ccd4f6d6f", '导入的冻结世界基座历史只读；不能结束或重新授权旧运行。')
   if(!isWorldviewFieldRunV2(before)||isWorldviewImportedHistoryV2(before)
     ||before.run.conversationId!==input.conversationId||before.run.workId!==input.scope.workId
     ||before.run.productRuntimeSessionId!=null||(before.run.worldGroupId??null)!==input.worldGroupId
     ||!Number.isSafeInteger(input.expectedLastSequence)||input.expectedLastSequence!==before.projection.lastSequence
     ||!['planned','running','paused','recovering'].includes(before.projection.state)
-    ||Object.values(before.projection.steps).some(step=>step.adoptionHash))throw new Error('该原任务不能按当前确认结束；请刷新后确认准确运行。')
+    ||Object.values(before.projection.steps).some(step=>step.adoptionHash))throw new SfProjectCopyError("/source_b5bb8855bd8c41998a23982f", '该原任务不能按当前确认结束；请刷新后确认准确运行。')
   const target=before.contract.executionBindings[0].writeTargets
   const field=target.length===1&&target[0].table==='worldviews'&&target[0].fields.length===1?target[0].fields[0]:null
-  if(!field||!WORLDVIEW_GENERATABLE_FIELD_SPECS.some(spec=>spec.field===field))throw new Error('原任务缺少准确字段目标。')
+  if(!field||!WORLDVIEW_GENERATABLE_FIELD_SPECS.some(spec=>spec.field===field))throw new SfProjectCopyError("/source_bdbbbfc5e0fb8cdc30c8833e", '原任务缺少准确字段目标。')
   return targetLock(input.scope,field,input.worldGroupId,()=>withAgentRunMutationLockV1(input.runId,()=>db.transaction('rw',
     agentRunScopeTransactionTablesV1(input.runId,db.agentRuns,db.agentRunEvents,db.agentConversations,db.agentEvents),async()=>{
       let snapshot=await readVerifiedAgentRunInTransactionV1(input.scope,input.runId)
       if(!isWorldviewFieldRunV2(snapshot)||isWorldviewImportedHistoryV2(snapshot)
         ||snapshot.run.conversationId!==input.conversationId||snapshot.projection.lastSequence!==input.expectedLastSequence
         ||!['planned','running','paused','recovering'].includes(snapshot.projection.state)
-        ||Object.values(snapshot.projection.steps).some(step=>step.adoptionHash))throw new Error('原任务已推进或停止，未结束新的工作；请刷新后重新确认。')
+        ||Object.values(snapshot.projection.steps).some(step=>step.adoptionHash))throw new SfProjectCopyError("/source_1a09aa5c0eca1f706e291f45", '原任务已推进或停止，未结束新的工作；请刷新后重新确认。')
       snapshot=await appendPrivilegedAgentRunEventInTransactionV1(snapshot,localEvent(snapshot,'run.cancelled',{reason:'author-ended-worldview-field-v2'}))
       await appendAgentEvent({scope:input.scope,projectId:input.scope.projectId,conversationId:input.conversationId,durableRunId:input.runId,
         kind:'message',role:'assistant',content:'作者已明确结束此未完成任务；原答和记录保留，未知请求未重发。',payload:{type:'worldview-field-author-ended-v2',runId:input.runId}})
@@ -959,7 +960,7 @@ export async function projectWorldviewImportedHistoryV2(scope:WorkspaceScope|und
     if(event.kind==='candidate'&&!exact&&event.durableRunId!=null
       &&payload?.version===1&&payload.executionBinding?.version===1
       &&await computeMasterCandidateHashV1(payload,event.content)!==payload.candidateHash) {
-      throw new Error(`候选事件 ${event.id} candidateHash 校验失败`)
+      throw ((sfErrorP0) => new SfProjectCopyError("/source_eac64dff47544c67d8f098ca", `候选事件 ${sfErrorP0} candidateHash 校验失败`, {p0: sfErrorP0}))(`${(event.id)}`)
     }
     if(event.kind!=='candidate'||!exact||event.durableRunId==null){result.push(event);continue}
     if(!imported.has(event.durableRunId)) {
@@ -991,9 +992,9 @@ async function remainingConsumptionV2(snapshot:AgentRunSnapshotV1,root:Worldview
   if(cap===undefined)return undefined
   const evidence=await budgetEvidenceFor(snapshot)
   if(evidence.calls===0)return cap
-  if(evidence.observedOutputTokens===null)throw new Error('服务未报告实际输出用量，不能保证作者明确消费约束；保留原稿，不新增调用。')
+  if(evidence.observedOutputTokens===null)throw new SfProjectCopyError("/source_49e01e70f9d1c8aa60395e33", '服务未报告实际输出用量，不能保证作者明确消费约束；保留原稿，不新增调用。')
   const remaining=cap-evidence.observedOutputTokens
-  if(remaining<1)throw new Error('已达到作者明确输出消费约束；保留全部稿件，不继续字数修订。')
+  if(remaining<1)throw new SfProjectCopyError("/source_d53e1e762581c8203cec5b91", '已达到作者明确输出消费约束；保留全部稿件，不继续字数修订。')
   return remaining
 }
 
@@ -1033,7 +1034,7 @@ export async function readWorldviewReceivedContentV2(input: {
 }): Promise<WorldviewReceivedContentV2 | null> {
   const read = await readState(input.scope, input.runId)
   if (read.root.conversationId !== input.conversationId || read.root.worldGroupId !== input.worldGroupId
-    || read.root.task.targetField !== input.field) throw new Error('不能跨原会谈、世界或字段查看已收到的内容。')
+    || read.root.task.targetField !== input.field) throw new SfProjectCopyError("/source_effe0b3f5c308df3a1e9bfca", '不能跨原会谈、世界或字段查看已收到的内容。')
   if (!read.state.callRef) return null
   const call = JSON.parse(await exactText(read.snapshot, read.state.callRef)) as {
     version: string; runId: number; generation: number; contractHash: string; rootHash: string; planHash: string
@@ -1047,7 +1048,7 @@ export async function readWorldviewReceivedContentV2(input: {
     || read.snapshot.events.filter(event => event.type === 'model.requested' && event.payload.bindingHash === call.callId
       && event.generation === call.generation && event.contractHash === call.contractHash).length !== 1
     || !read.snapshot.events.some(event => event.type === 'context.assembled' && event.payload.manifestHash === call.contextManifestHash
-      && event.generation === call.generation && event.contractHash === call.contractHash)) throw new Error('已收到的内容缺少原 Root 与真实调用证据。')
+      && event.generation === call.generation && event.contractHash === call.contractHash)) throw new SfProjectCopyError("/source_901d8cc5892237a7c3d30125", '已收到的内容缺少原 Root 与真实调用证据。')
   const events = read.snapshot.events.filter(event => event.type === 'evidence.artifact.recorded'
     && event.payload.artifactKind === 'raw-response' && event.payload.stepId === stepId(read.root)
     && event.generation === call.generation && event.contractHash === call.contractHash)
@@ -1058,7 +1059,7 @@ export async function readWorldviewReceivedContentV2(input: {
     await proveRawEnvelopeV2(read.snapshot, read.root, event.payload, call.callId, call.planHash)
     if (raw.generation !== call.generation || raw.contractHash !== call.contractHash || raw.frameHash !== call.frameHash
       || canonicalStringify(raw.nativeRequest) !== canonicalStringify(call.nativeRequest)
-      || typeof raw.response.text !== 'string' || !['complete', 'incomplete', 'failed', 'unknown'].includes(raw.response.completion)) throw new Error('已收到的内容与原调用不一致。')
+      || typeof raw.response.text !== 'string' || !['complete', 'incomplete', 'failed', 'unknown'].includes(raw.response.completion)) throw new SfProjectCopyError("/source_6facb68fb749bbf22f42770a", '已收到的内容与原调用不一致。')
     return { runId: input.runId, field: input.field, text: raw.response.text, completion: raw.response.completion, kind: 'response' }
   }
   let text = '', previous: string | null = null, count = 0
@@ -1067,7 +1068,7 @@ export async function readWorldviewReceivedContentV2(input: {
     const delta = JSON.parse(await exactText(read.snapshot, event.payload)) as { version: string; callId: string; previousDeltaHash: string | null; text: string }
     if (delta.version !== 'worldview-field-delta-v2' || delta.callId !== call.callId) continue
     assertWorldviewExactKeysV2(delta, ['version', 'callId', 'previousDeltaHash', 'text'], 'worldview public delta')
-    if (typeof delta.text !== 'string' || delta.previousDeltaHash !== previous) throw new Error('已收到的公开片段链不完整。')
+    if (typeof delta.text !== 'string' || delta.previousDeltaHash !== previous) throw new SfProjectCopyError("/source_3760e3d7efbd20a901094be6", '已收到的公开片段链不完整。')
     text += delta.text; previous = event.payload.contentHash; count += 1
   }
   return count ? { runId: input.runId, field: input.field, text, completion: 'unknown', kind: 'prefix' } : null

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { canonicalProductProductionJsonV2, hashProductProductionValueV2, isSha256Hash } from '../product-production/hash'
 import { parseTextOpenWorldCreatorBuildBindingV1, type TextOpenWorldCreatorBuildBindingV1 } from './creator-quality-contract'
 
@@ -33,7 +34,7 @@ export interface TextOpenWorldVisualReviewEvidenceV1 {
   confirmedAt: number
 }
 
-function fail(message: string): never { throw new Error(`[text-open-world-visual-review] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_4114837f22d92ba03000ef93", `[text-open-world-visual-review] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 
 export function parseTextOpenWorldVisualReviewEvidenceV1(raw: unknown): TextOpenWorldVisualReviewEvidenceV1 {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) fail('证据不是对象')

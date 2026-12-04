@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /**
  * ARCH-07B · StoryForge product entry catalog.
  *
@@ -164,7 +165,7 @@ export function evaluateProductEntryV1(input: {
   experimentalOptIn?: boolean
 }): ProductEntryDecisionV1 {
   const entry = PRODUCT_CATALOG_BY_ID_V1.get(input.productId)
-  if (!entry) throw new Error(`[product-catalog] 未登记产品：${input.productId}`)
+  if (!entry) throw ((sfErrorP017) => new SfProjectCopyError("/source_742fe3d5ba8e0d6406c9454f", `[product-catalog] 未登记产品：${sfErrorP017}`, {p0: sfErrorP017}))(`${(input.productId)}`)
   const local = input.channel === 'local-development' || input.channel === 'test'
   const released = entry.status === 'released'
   const experimentalAllowed = local && input.experimentalOptIn === true
@@ -192,7 +193,7 @@ export function evaluateProductSurfaceV1(input: {
   experimentalOptIn?: boolean
 }): ProductSurfaceDecisionV1 {
   const surface = PRODUCT_SURFACE_BY_ID_V1.get(input.surfaceId)
-  if (!surface) throw new Error(`[product-catalog] 未登记产品界面：${input.surfaceId}`)
+  if (!surface) throw ((sfErrorP016) => new SfProjectCopyError("/source_48b85b6f24f4896745113dee", `[product-catalog] 未登记产品界面：${sfErrorP016}`, {p0: sfErrorP016}))(`${(input.surfaceId)}`)
   const products = surface.productIds.map(productId => evaluateProductEntryV1({
     productId,
     channel: input.channel,
@@ -241,7 +242,7 @@ export function evaluateCurrentProductEntryV1(productId: StoryForgeProductIdV1):
 /** A catalog admission never replaces owner, source, author or budget checks. */
 export function assertCurrentProductEntryV1(productId: StoryForgeProductIdV1): ProductEntryDecisionV1 {
   const decision = evaluateCurrentProductEntryV1(productId)
-  if (!decision.enterable) throw new Error(`[product-catalog] ${productId}：${decision.blockers.join('；')}`)
+  if (!decision.enterable) throw ((sfErrorP015, sfErrorP13) => new SfProjectCopyError("/source_02e1ef1e9561a2b137dd743c", `[product-catalog] ${sfErrorP015}：${sfErrorP13}`, {p0: sfErrorP015, p1: sfErrorP13}))(`${(productId)}`, `${(decision.blockers.join('；'))}`)
   return decision
 }
 
@@ -263,7 +264,7 @@ export function productCatalogIdForWorkV1(work: {
     case 'ai-town': return 'upper.ai-town'
     case 'character-interaction': return 'upper.character-interaction'
   }
-  throw new Error(`[product-catalog] 未登记的作品分类：${work.kind}/${work.novelProfile}`)
+  throw ((sfErrorP014, sfErrorP12) => new SfProjectCopyError("/source_75c31102556dd5f86349a912", `[product-catalog] 未登记的作品分类：${sfErrorP014}/${sfErrorP12}`, {p0: sfErrorP014, p1: sfErrorP12}))(`${(work.kind)}`, `${(work.novelProfile)}`)
 }
 
 export function productCatalogIdForProductionV1(kind: ProductionProductKindV1): StoryForgeProductIdV1 {
@@ -275,7 +276,7 @@ export function productCatalogIdForProductionV1(kind: ProductionProductKindV1): 
     case 'avg': return 'upper.avg'
     case 'text-open-world': return 'upper.text-open-world'
   }
-  throw new Error(`[product-catalog] 未登记的生产产品：${String(kind)}`)
+  throw ((sfErrorP013) => new SfProjectCopyError("/source_c76dbcfda0551635fb82812a", `[product-catalog] 未登记的生产产品：${sfErrorP013}`, {p0: sfErrorP013}))(`${(String(kind))}`)
 }
 
 /** Navigation names are UI identities, never implicit catalog aliases. */
@@ -296,53 +297,53 @@ export function productCatalogIdForNavigationV1(id: string): StoryForgeProductId
     case 'openworld': return 'upper.text-open-world'
     case 'community': return 'platform.marketplace'
   }
-  throw new Error(`[product-catalog] 未登记的导航产品：${id}`)
+  throw ((sfErrorP012) => new SfProjectCopyError("/source_b27dbd0c86814581d1dd353e", `[product-catalog] 未登记的导航产品：${sfErrorP012}`, {p0: sfErrorP012}))(`${(id)}`)
 }
 
 function validateProductCatalogV1(): void {
   const ids = new Set<string>()
   for (const item of PRODUCT_CATALOG_V1) {
-    if (ids.has(item.id)) throw new Error(`[product-catalog] 重复产品 ID：${item.id}`)
+    if (ids.has(item.id)) throw ((sfErrorP011) => new SfProjectCopyError("/source_39032cc9b0ad2f4fd43883ad", `[product-catalog] 重复产品 ID：${sfErrorP011}`, {p0: sfErrorP011}))(`${(item.id)}`)
     ids.add(item.id)
-    if (!item.maturityNote.trim()) throw new Error(`[product-catalog] ${item.id} 缺少成熟度边界说明`)
+    if (!item.maturityNote.trim()) throw ((sfErrorP010) => new SfProjectCopyError("/source_e7ebf01a9a433e1d9d2691fe", `[product-catalog] ${sfErrorP010} 缺少成熟度边界说明`, {p0: sfErrorP010}))(`${(item.id)}`)
     if (item.family === 'world-engine' && (item.ownsRuntime || item.ownsMedia)) {
-      throw new Error('[product-catalog] 世界引擎不得拥有 runtime 或产品媒资')
+      throw new SfProjectCopyError("/source_0576e322b7f9cd83a23a3ef6", '[product-catalog] 世界引擎不得拥有 runtime 或产品媒资')
     }
     if (item.requiresWorldReference !== (item.sourcePolicy === 'world-release-required')) {
-      throw new Error(`[product-catalog] 来源策略与WorldReference投影不一致：${item.id}`)
+      throw ((sfErrorP09) => new SfProjectCopyError("/source_4561c34c8e5dbc98e4b48332", `[product-catalog] 来源策略与WorldReference投影不一致：${sfErrorP09}`, {p0: sfErrorP09}))(`${(item.id)}`)
     }
     if (item.family === 'world-engine' && item.sourcePolicy !== 'world-engine-content') {
-      throw new Error('[product-catalog] 世界引擎来源策略无效')
+      throw new SfProjectCopyError("/source_92626165f4a0756327f0e074", '[product-catalog] 世界引擎来源策略无效')
     }
     if ((item.family === 'independent-creation' || item.family === 'authoring-view')
       && item.sourcePolicy !== 'independent-work') {
-      throw new Error(`[product-catalog] 独立创作来源策略无效：${item.id}`)
+      throw ((sfErrorP08) => new SfProjectCopyError("/source_95f1b5cd84522d269e7e5ffd", `[product-catalog] 独立创作来源策略无效：${sfErrorP08}`, {p0: sfErrorP08}))(`${(item.id)}`)
     }
     if (item.family === 'upper-product'
       && item.sourcePolicy !== 'world-release-required'
       && item.sourcePolicy !== 'world-release-or-novel') {
-      throw new Error(`[product-catalog] 上层产品来源策略无效：${item.id}`)
+      throw ((sfErrorP07) => new SfProjectCopyError("/source_18bd89ebc64649f993305418", `[product-catalog] 上层产品来源策略无效：${sfErrorP07}`, {p0: sfErrorP07}))(`${(item.id)}`)
     }
     if (item.sourcePolicy === 'world-release-or-novel' && item.id !== 'upper.text-open-world') {
-      throw new Error(`[product-catalog] 双来源策略只属于文字开放世界：${item.id}`)
+      throw ((sfErrorP06) => new SfProjectCopyError("/source_46f90ef865467caf3df473ba", `[product-catalog] 双来源策略只属于文字开放世界：${sfErrorP06}`, {p0: sfErrorP06}))(`${(item.id)}`)
     }
     if (item.family === 'platform' && item.sourcePolicy !== 'distribution-bundle') {
-      throw new Error(`[product-catalog] 平台来源策略无效：${item.id}`)
+      throw ((sfErrorP05) => new SfProjectCopyError("/source_13c42bbb29f5c59a7d80d7a8", `[product-catalog] 平台来源策略无效：${sfErrorP05}`, {p0: sfErrorP05}))(`${(item.id)}`)
     }
   }
   const covered = new Set<StoryForgeProductIdV1>()
   for (const surface of PRODUCT_SURFACES_V1) {
-    if (surface.productIds.length === 0) throw new Error(`[product-catalog] ${surface.id} 没有登记产品`)
+    if (surface.productIds.length === 0) throw ((sfErrorP04) => new SfProjectCopyError("/source_13fd5f1ce77ca010f8caffea", `[product-catalog] ${sfErrorP04} 没有登记产品`, {p0: sfErrorP04}))(`${(surface.id)}`)
     for (const productId of surface.productIds) {
       if (!PRODUCT_CATALOG_BY_ID_V1.has(productId)) {
-        throw new Error(`[product-catalog] ${surface.id} 引用了未登记产品：${productId}`)
+        throw ((sfErrorP03, sfErrorP1) => new SfProjectCopyError("/source_017575241bb11bb34e7269cf", `[product-catalog] ${sfErrorP03} 引用了未登记产品：${sfErrorP1}`, {p0: sfErrorP03, p1: sfErrorP1}))(`${(surface.id)}`, `${(productId)}`)
       }
-      if (covered.has(productId)) throw new Error(`[product-catalog] 产品被多个界面重复拥有：${productId}`)
+      if (covered.has(productId)) throw ((sfErrorP02) => new SfProjectCopyError("/source_65f27e6ebeb03194a9c0c778", `[product-catalog] 产品被多个界面重复拥有：${sfErrorP02}`, {p0: sfErrorP02}))(`${(productId)}`)
       covered.add(productId)
     }
   }
   for (const item of PRODUCT_CATALOG_V1) {
-    if (!covered.has(item.id)) throw new Error(`[product-catalog] 产品没有界面归属：${item.id}`)
+    if (!covered.has(item.id)) throw ((sfErrorP0) => new SfProjectCopyError("/source_1ecb203f4c2a631929e8bcba", `[product-catalog] 产品没有界面归属：${sfErrorP0}`, {p0: sfErrorP0}))(`${(item.id)}`)
   }
 }
 

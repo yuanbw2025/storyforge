@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { TtrpgDiceExpressionV2, TtrpgDiceRollTraceV2 } from '../types'
 
 export const TTRPG_DIE_SIDES_MIN_V2 = 2
@@ -6,7 +7,7 @@ export const TTRPG_DICE_COUNT_MAX_V2 = 100
 export const TTRPG_DICE_MODIFIER_ABS_MAX_V2 = 10_000
 
 function fail(message: string): never {
-  throw new Error(`[ttrpg-dice] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_d91feb01faa48f002072048f", `[ttrpg-dice] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 export function assertTtrpgDieSidesV2(value: unknown, label = '骰面'): number {

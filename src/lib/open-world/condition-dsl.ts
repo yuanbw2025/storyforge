@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   TextOpenWorldConditionDefinitionV1,
   TextOpenWorldConditionEvaluationContextV1,
@@ -19,7 +20,7 @@ const MAX_DEPTH = 12
 const MAX_NODES = 256
 const MAX_GROUP_CHILDREN = 64
 
-function fail(message: string): never { throw new Error(`[text-open-world-condition] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_56f8954ed58dc096d8109214", `[text-open-world-condition] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 function row(value: unknown, label: string): Row {
   if (!value || typeof value !== 'object' || Array.isArray(value)) fail(`${label}必须是对象`)
   return value as Row

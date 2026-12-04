@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
 import { verifyProductRuntimeSource } from '../product-production/preview-source'
 import { previewTtrpgOpenContinuationV1, createTtrpgOpenContinuationFromPlanV1 } from './continuity'
@@ -125,7 +126,7 @@ function tableConsequenceLinesV1(f: TableSource, effects: import('../types').Ttr
 async function tableConsequence(input: TtrpgOpenTableConsequenceInputV1, host = false) {
   const f = host ? await humanHostTable(input) : await humanTable(input), actual = locateTableConsequenceV1(f)
   if (host) assertTtrpgOpenPressureGmV1(f.runtime.authorization!, input.viewerKey)
-  if (!actual || actual.owner !== input.owner || actual.operation.operationKey !== input.operationKey || actual.cycle.cycleKey !== input.cycleKey || actual.work.workKey !== input.workKey) throw new Error('当前后果已变化，请重新读取进度')
+  if (!actual || actual.owner !== input.owner || actual.operation.operationKey !== input.operationKey || actual.cycle.cycleKey !== input.cycleKey || actual.work.workKey !== input.workKey) throw new SfProjectCopyError("/source_14d552eec94033d371c14980", '当前后果已变化，请重新读取进度')
   return { f, ...actual }
 }
 /** Explicit host read. Ordinary player reads never invoke this private surface. */
@@ -154,19 +155,19 @@ export async function prepareTtrpgOpenTableConsequenceV1(input: TtrpgOpenTableCo
 }
 export async function proposeTtrpgOpenTableConsequenceV1(input: TtrpgOpenTableConsequenceInputV1 & { request: TtrpgOpenPressureEffectRequestV1; reviewKey: string; riskHash: string }) {
   // The core command owns idempotent retries after a proposal has been committed.
-  if (!['pressure', 'situations', 'stage'].includes(input.owner)) throw new Error('后果类型无效')
+  if (!['pressure', 'situations', 'stage'].includes(input.owner)) throw new SfProjectCopyError("/source_8075ffe849d8193b39434597", '后果类型无效')
   const f = await humanHostTable(input)
   return proposeTtrpgOpenPressureEffectV1({ ...input, ...await hostOperationCommand(input, f, `${input.owner}.work.${input.workKey}.${input.reviewKey}.propose`) }, input.owner)
 }
 export async function confirmTtrpgOpenTableConsequenceV1(input: TtrpgOpenTableConsequenceInputV1 & { actorKey: string; reviewKey: string; riskHash: string; decision: 'approve' | 'reject' }) {
-  if (!['pressure', 'situations', 'stage'].includes(input.owner)) throw new Error('后果类型无效')
-  if (input.actorKey === 'gm') throw new Error('主持裁定须在明确的主持审查界面提交')
+  if (!['pressure', 'situations', 'stage'].includes(input.owner)) throw new SfProjectCopyError("/source_8075ffe849d8193b39434597", '后果类型无效')
+  if (input.actorKey === 'gm') throw new SfProjectCopyError("/source_07e01f5404cd59c51c30ba6a", '主持裁定须在明确的主持审查界面提交')
   const f = await humanTable(input)
   const command = await operationCommand(input, `${input.owner}.work.${input.workKey}.${input.reviewKey}.approval.${input.actorKey}`)
   const prior = await db.productRuntimeEvents.where('[sessionId+commandId]').equals([input.sessionId, command.commandId]).first()
   if (input.decision === 'approve' && !prior) {
     const view = await readTtrpgOpenPressureEffectApprovalViewV1({ ...input, frozenPlanHash: f.runtime.openRun!.operations.find(o => o.operationKey === input.operationKey)!.planHash }, input.owner)
-    if (!tableConsequenceLinesV1(f, view.effects, false).reviewable) throw new Error('本次后果尚不能完整展示，请先由主持人审查')
+    if (!tableConsequenceLinesV1(f, view.effects, false).reviewable) throw new SfProjectCopyError("/source_dd168cb82a3b404cb8ac8acf", '本次后果尚不能完整展示，请先由主持人审查')
   }
   return confirmTtrpgOpenPressureEffectV1({ ...input, ...command }, input.owner)
 }
@@ -174,7 +175,7 @@ export async function confirmTtrpgOpenTableConsequenceV1(input: TtrpgOpenTableCo
 export async function readTtrpgOpenTableStageClosureV1(input: TtrpgOpenTableInputV1 & { operationKey: string }) {
   const f = await humanHostTable(input)
   const op = f.runtime.openRun?.operations.find(o => o.operationKey === input.operationKey)
-  if (!op || op.status !== 'executing' || nextTtrpgOpenOperationStepV1(op)?.kind !== 'gates') throw new Error('尚未到可审查阶段收束的步骤')
+  if (!op || op.status !== 'executing' || nextTtrpgOpenOperationStepV1(op)?.kind !== 'gates') throw new SfProjectCopyError("/source_a3ad9f986fdde1d2fa6d40be", '尚未到可审查阶段收束的步骤')
   const decision = evaluateTtrpgOpenTerminalV1(f.state, f.content)
   return { eligible: decision.closure.eligible, maximumReached: decision.closure.maximumReached, prompt: decision.closure.summaryPrompt, stageClosed: f.runtime.openRun!.stage.status === 'closed' }
 }
@@ -185,9 +186,9 @@ export async function closeTtrpgOpenTableStageV1(input: TtrpgOpenTableInputV1 & 
 async function sourceForTable(input: Pick<TtrpgOpenTableInputV1, 'scope' | 'sessionId'>) {
   const session = await assertInstanceBinding(input.sessionId, input.scope)
   const source = await verifyProductRuntimeSessionSourceV1({ scope: input.scope, session, ttrpgProtocol: 2 })
-  if (session.kind !== 'ttrpg' || source.runtimeSourceHash !== session.runtimeSourceHash || !source.runtimePackage.ttrpg || !isTtrpgRuntimeContentV2(source.runtimePackage.ttrpg)) throw new Error('当前冒险的冻结来源无效')
+  if (session.kind !== 'ttrpg' || source.runtimeSourceHash !== session.runtimeSourceHash || !source.runtimePackage.ttrpg || !isTtrpgRuntimeContentV2(source.runtimePackage.ttrpg)) throw new SfProjectCopyError("/source_753216b5666f65d3cd1ebe6c", '当前冒险的冻结来源无效')
   const state = await readProductRuntimeState(input.sessionId), runtime = parseTtrpgRuntimeStateV2(state.ttrpg)
-  if (!runtime || runtime.product.rulePackContentHash !== source.runtimePackage.ttrpg.rulePack.contentHash || runtime.product.campaignKey !== source.runtimePackage.ttrpg.campaign.campaignKey) throw new Error('当前冒险与冻结来源不一致')
+  if (!runtime || runtime.product.rulePackContentHash !== source.runtimePackage.ttrpg.rulePack.contentHash || runtime.product.campaignKey !== source.runtimePackage.ttrpg.campaign.campaignKey) throw new SfProjectCopyError("/source_7af36d2bd7415faf5adee3f2", '当前冒险与冻结来源不一致')
   await verifyTtrpgOpenReleaseContinuationRuntimeV1({ runtime, runtimeSourceHash: session.runtimeSourceHash, seed: session.seed, initialState: JSON.parse(session.initialStateJson) })
   await verifyTtrpgOpenSessionSituationHashesV1(runtime.openRun?.situationReceipts ?? [])
   await verifyTtrpgOpenStageOpeningReceiptsV1(runtime.openRun?.stageOpenings ?? [])
@@ -198,13 +199,13 @@ async function sourceForTable(input: Pick<TtrpgOpenTableInputV1, 'scope' | 'sess
 }
 async function humanTable(input: TtrpgOpenTableInputV1) {
   const result = await sourceForTable(input), seat = result.seats.find(s => s.viewerKey === input.viewerKey && s.role === 'player' && s.controller !== 'ai' && s.controller !== 'vacant' && s.assignmentState === 'claimed')
-  if (!seat?.actorKey) throw new Error('请先确认并认领自己的真人角色')
+  if (!seat?.actorKey) throw new SfProjectCopyError("/source_a259f2c4c6abf9b005e710b9", '请先确认并认领自己的真人角色')
   if (result.runtime.authorization) assertTtrpgOpenAuthorizationCurrentV1({ authorization: result.runtime.authorization, participants: result.seats, viewerKey: input.viewerKey })
   return { ...result, seat }
 }
 async function humanHostTable(input: TtrpgOpenTableInputV1) {
   const result = await sourceForTable(input), seat = result.seats.find(s => s.viewerKey === input.viewerKey && ['human', 'hybrid'].includes(s.controller) && s.assignmentState === 'claimed')
-  if (!seat || !result.runtime.authorization) throw new Error('主持审查需要真实已确认的真人身份')
+  if (!seat || !result.runtime.authorization) throw new SfProjectCopyError("/source_4893f95907cd52a8509036d9", '主持审查需要真实已确认的真人身份')
   assertTtrpgOpenAuthorizationCurrentV1({ authorization: result.runtime.authorization, participants: result.seats, viewerKey: input.viewerKey })
   assertTtrpgOpenPressureGmV1(result.runtime.authorization, input.viewerKey)
   return { ...result, seat }
@@ -212,7 +213,7 @@ async function humanHostTable(input: TtrpgOpenTableInputV1) {
 /** Independent human GM identity, including the explicit pre-Session-Zero claim. */
 async function humanGmTable(input: TtrpgOpenTableInputV1) {
   const f = await sourceForTable(input), seat = f.seats.find(s => s.viewerKey === input.viewerKey && s.role === 'gm' && ['human','hybrid'].includes(s.controller) && s.assignmentState === 'claimed')
-  if (!seat || !seat.consent.safetyBoundariesAccepted || !seat.consent.aiIdentityDisclosed) throw new Error('请先确认并认领自己的真人主持席位')
+  if (!seat || !seat.consent.safetyBoundariesAccepted || !seat.consent.aiIdentityDisclosed) throw new SfProjectCopyError("/source_0d8e037a3fbd2f9ef16df87a", '请先确认并认领自己的真人主持席位')
   if (f.runtime.authorization) {
     assertTtrpgOpenAuthorizationCurrentV1({ authorization: f.runtime.authorization,participants: f.seats,viewerKey: input.viewerKey })
     assertTtrpgOpenHumanHostV1(f.runtime.authorization,input.viewerKey)
@@ -225,7 +226,7 @@ async function humanDesk(input: TtrpgOpenTableInputV1) {
 }
 async function hostOperationCommand(input: TtrpgOpenTableInputV1 & { operationKey: string }, f: TableSource, key: string) {
   const operation = f.runtime.openRun?.operations.find(o => o.operationKey === input.operationKey)
-  if (!operation) throw new Error('当前行动不存在，请重新读取进度')
+  if (!operation) throw new SfProjectCopyError("/source_6a30e2ec8a55e87c72e3d5ee", '当前行动不存在，请重新读取进度')
   const version = await readProductRuntimeStateVersion(input.sessionId)
   return { sessionId: input.sessionId, viewerKey: input.viewerKey, operationKey: input.operationKey, frozenPlanHash: operation.planHash, commandId: await ttrpgOpenOperationCommandIdV1(f.runtime.sessionKey, operation.operationKey, key), baseSequence: version.sequence, baseStateHash: version.stateHash }
 }
@@ -235,7 +236,7 @@ async function envelope(sessionId: number, label: string) {
 }
 async function operationCommand(input: TtrpgOpenTableInputV1 & { operationKey: string }, key: string) {
   const f = await humanTable(input), operation = f.runtime.openRun?.operations.find(o => o.operationKey === input.operationKey)
-  if (!operation) throw new Error('当前行动已不存在，请重新读取进度')
+  if (!operation) throw new SfProjectCopyError("/source_dae488bb7a49532c027c9b29", '当前行动已不存在，请重新读取进度')
   const version = await readProductRuntimeStateVersion(input.sessionId)
   return { sessionId: input.sessionId, viewerKey: input.viewerKey, operationKey: operation.operationKey, frozenPlanHash: operation.planHash,
     commandId: await ttrpgOpenOperationCommandIdV1(f.runtime.sessionKey, operation.operationKey, key), baseSequence: version.sequence, baseStateHash: version.stateHash }
@@ -377,15 +378,15 @@ export async function readTtrpgOpenTableContextTraceV1(input: TtrpgOpenTableInpu
     ?? run.coordination.epochs.find(epoch => epoch.epochKey === call.authorizationEpochKey)?.viewerKey) === input.viewerKey)
   const call = calls[calls.length - 1]
   if (!call) return null
-  if (call.skillId === 'prose.ttrpg-open-entity-propose') throw new Error('实体候选和来源仅沿本次范围的独立请求入口读取，不能借用行动上下文入口。')
-  if (['prose.ttrpg-open-situation-propose', 'prose.ttrpg-open-public-situation-propose'].includes(call.skillId)) throw new Error('局势候选与上下文包含尚未公开的内容；请在局势面板查看本人请求状态。')
+  if (call.skillId === 'prose.ttrpg-open-entity-propose') throw new SfProjectCopyError("/source_627bcb07111d8fa6d7961c38", '实体候选和来源仅沿本次范围的独立请求入口读取，不能借用行动上下文入口。')
+  if (['prose.ttrpg-open-situation-propose', 'prose.ttrpg-open-public-situation-propose'].includes(call.skillId)) throw new SfProjectCopyError("/source_4380a8e06db7faf07ff6c56d", '局势候选与上下文包含尚未公开的内容；请在局势面板查看本人请求状态。')
   const rows = await readTtrpgOpenModelCallRunsV1({ ...input, calls: [call] }), owner = rows.find(row => row.contractHash === call.runContractHash)
   const historical = !owner?.id || owner.portableRuntimeOriginJson !== undefined ? await (await import('./open-run-portability')).readTtrpgOpenImportedCallOwnerV1({ ...input, requestKey: call.requestKey }) : null
-  if (!owner?.id && !historical) throw new Error('本次请求的原始运行记录缺失，请先恢复进度。')
+  if (!owner?.id && !historical) throw new SfProjectCopyError("/source_bf12be87fc89396c408175b5", '本次请求的原始运行记录缺失，请先恢复进度。')
   const { verifyTtrpgOpenModelCallEvidenceV1 } = await import('./open-model-call-evidence')
   const evidence = historical?.evidence ?? await verifyTtrpgOpenModelCallEvidenceV1({ ...input, runId: owner!.id!, call, mode: 'finish' })
   const bytes = evidence.artifacts.find(row => row.artifactKind === 'rendered-request' && row.contentHash === call.requestHash)?.content
-  if (!bytes) throw new Error('本次请求的原文证据缺失。')
+  if (!bytes) throw new SfProjectCopyError("/source_0873371c8389c1fda772fad5", '本次请求的原文证据缺失。')
   const rendered = JSON.parse(bytes) as { contextSelection?: import('./open-context-selection').TtrpgOpenContextSelectionReceiptV1 }
   const receipt = rendered.contextSelection
   const actual = await humanTable(input), head = await readProductRuntimeStateVersion(input.sessionId)
@@ -403,7 +404,7 @@ export type TtrpgOpenTableContextTraceV1 = Awaited<ReturnType<typeof readTtrpgOp
 
 export async function readTtrpgOpenManualActionCatalogV1(input: TtrpgOpenTableInputV1) {
   const f = await humanTable(input),run = f.runtime.openRun
-  if (!run || !f.runtime.authorization) throw new Error('请先完成开团并开始冒险')
+  if (!run || !f.runtime.authorization) throw new SfProjectCopyError("/source_fde420c3d7ce3f3abe399b10", '请先完成开团并开始冒险')
   const own = await loadTtrpgOpenHumanViewV1({ ...input,actorKey: f.seat.actorKey! })
   const catalog = buildTtrpgOpenManualCatalogV1({ state: f.state,content: f.content,runtime: f.runtime,view: own.view,actorKey: f.seat.actorKey! })
   const head = await readProductRuntimeStateVersion(input.sessionId)
@@ -416,16 +417,16 @@ export async function readTtrpgOpenManualActionCatalogV1(input: TtrpgOpenTableIn
 }
 async function resumeManualAction(f: TableSource,input: TtrpgOpenTableInputV1,epochKey: string) {
   const epoch = f.runtime.openRun?.coordination.epochs.find(e => e.epochKey === epochKey)
-  if (!epoch?.manualAction || epoch.viewerKey !== input.viewerKey || f.seat.actorKey === null) throw new Error('没有本人已保存的人工行动授权')
+  if (!epoch?.manualAction || epoch.viewerKey !== input.viewerKey || f.seat.actorKey === null) throw new SfProjectCopyError("/source_8a9d493fba7815c8abc81c7c", '没有本人已保存的人工行动授权')
   const request = await verifyTtrpgOpenManualAuthorizationV1(epoch.manualAction)
-  if (request.actorKey !== f.seat.actorKey) throw new Error('人工请求不属于当前玩家')
+  if (request.actorKey !== f.seat.actorKey) throw new SfProjectCopyError("/source_ba2982c8a034b8bac1797552", '人工请求不属于当前玩家')
   const commandId = await ttrpgOpenScopedKeyV1(f.runtime.sessionKey,'manual-operation',[epoch.epochKey,epoch.manualAction.requestHash])
   const existing = f.runtime.openRun!.operations.find(o => o.rootCommandId === commandId)
   if (existing) return { operationKey: existing.operationKey,status: existing.status }
-  if (epoch.status !== 'active' || f.runtime.openRun!.coordination.activeEpochKey !== epochKey) throw new Error('人工授权已结束，不能重新执行')
+  if (epoch.status !== 'active' || f.runtime.openRun!.coordination.activeEpochKey !== epochKey) throw new SfProjectCopyError("/source_d6bca64376e886dab67ae109", '人工授权已结束，不能重新执行')
   await startTtrpgOpenOperationV1({ ...await envelope(input.sessionId,'manual-operation'),commandId,viewerKey: input.viewerKey,request })
   const after = await humanTable(input),stored = after.runtime.openRun!.operations.find(o => o.rootCommandId === commandId)
-  if (!stored) throw new Error('人工提案回执尚未读取，请重新读取进度')
+  if (!stored) throw new SfProjectCopyError("/source_c6059d4a4252e1aea5593980", '人工提案回执尚未读取，请重新读取进度')
   return { operationKey: stored.operationKey,status: stored.status }
 }
 export async function resumeTtrpgOpenManualActionV1(input: TtrpgOpenTableInputV1 & { epochKey: string }) {
@@ -435,19 +436,19 @@ export async function proposeTtrpgOpenManualActionV1(input: TtrpgOpenTableInputV
   request: TtrpgOpenRuleRequestV1; rawInput: string; basisHash: string; submissionKey: string;
 }) {
   const f = await humanTable(input),request = parseTtrpgOpenRuleRequestV1(input.request),requestJson = stableProductRuntimeJsonV1(request)
-  if (request.actorKey !== f.seat.actorKey || request.controllerMode !== 'human') throw new Error('只能提交本人已认领角色的人工行动')
+  if (request.actorKey !== f.seat.actorKey || request.controllerMode !== 'human') throw new SfProjectCopyError("/source_8207f3b95277a164cf1ee505", '只能提交本人已认领角色的人工行动')
   const manualAction = { requestJson,requestHash: await hashProductProductionValueV2(request) }
   const commandId = await ttrpgOpenScopedKeyV1(f.runtime.sessionKey,'manual-authorize',[input.submissionKey])
   const prior = await db.productRuntimeEvents.where('[sessionId+commandId]').equals([input.sessionId,commandId]).first()
   if (prior) {
     const saved = JSON.parse(prior.payloadJson) as { epoch?: { epochKey: string; manualAction?: typeof manualAction }; intent?: { rawInput?: string } }
-    if (prior.type !== 'ttrpg.open.epoch.started' || saved.epoch?.manualAction?.requestHash !== manualAction.requestHash || saved.intent?.rawInput !== input.rawInput.trim()) throw new Error('同一提交标识已绑定另一项人工请求')
+    if (prior.type !== 'ttrpg.open.epoch.started' || saved.epoch?.manualAction?.requestHash !== manualAction.requestHash || saved.intent?.rawInput !== input.rawInput.trim()) throw new SfProjectCopyError("/source_414031484029603c700f313e", '同一提交标识已绑定另一项人工请求')
     return resumeManualAction(f,input,saved.epoch.epochKey)
   }
   const catalog = await readTtrpgOpenManualActionCatalogV1(input),rule = catalog.rules.find(r => r.ruleKey === request.ruleKey && r.route === request.route && r.interactionKey === request.interactionKey)
-  if (catalog.basisHash !== input.basisHash || !catalog.canPropose || !rule?.available || !rule.targets.some(t => t.key === request.targetKey)) throw new Error('人工行动或规则目录已变化，请重新读取后选择')
+  if (catalog.basisHash !== input.basisHash || !catalog.canPropose || !rule?.available || !rule.targets.some(t => t.key === request.targetKey)) throw new SfProjectCopyError("/source_bf5021b4617bedb949fdb7b1", '人工行动或规则目录已变化，请重新读取后选择')
   if (request.discovery && !catalog.discoveries.some(d => d.situationKey === request.discovery!.situationKey && d.evidenceRef === request.discovery!.evidenceRef
-    && d.interventionPointKey === request.discovery!.interventionPointKey && d.ruleKey === request.ruleKey && d.route === request.route)) throw new Error('发现路径不在本角色当前可见的规则目录')
+    && d.interventionPointKey === request.discovery!.interventionPointKey && d.ruleKey === request.ruleKey && d.route === request.route)) throw new SfProjectCopyError("/source_7d597f321edef550f1fd0dbd", '发现路径不在本角色当前可见的规则目录')
   await startTtrpgOpenEpochV1({ sessionId: input.sessionId,baseSequence: catalog.sequence,baseStateHash: catalog.stateHash,commandId,viewerKey: input.viewerKey,
     triggerKind: 'submit-action',rawInput: input.rawInput,manualAction })
   const current = await humanTable(input)
@@ -499,7 +500,7 @@ export async function readTtrpgOpenTablePrivateChoicesV1(input: TtrpgOpenTableIn
 }
 export async function prepareTtrpgOpenTablePrivateChoiceV1(input: TtrpgOpenTableInputV1 & { operationKey: string; kind: 'effect' | 'knowledge'; templateKey: string }) {
   const f = await humanHostTable(input),op = f.runtime.openRun?.operations.find(o => o.operationKey === input.operationKey)
-  if (!op) throw new Error('当前行动已变化')
+  if (!op) throw new SfProjectCopyError("/source_6d3c0fe0c2ea39f758e32ccf", '当前行动已变化')
   const prepared = await prepareTtrpgOpenPrivateChoiceDisclosureV1({ ...input,frozenPlanHash: op.planHash })
   return { kind: prepared.body.kind,templateKey: prepared.body.templateKey,reviewHash: prepared.reviewHash,
     actorName: f.state.entities[prepared.body.actorKey]?.name ?? '行动者',alternatives: prepared.body.alternatives }
@@ -512,23 +513,23 @@ export async function discloseTtrpgOpenTablePrivateChoiceV1(input: TtrpgOpenTabl
 
 export async function consentTtrpgOpenHostSeatV1(input: TtrpgOpenTableInputV1) {
   const f = await sourceForTable(input), seat = f.seats.find(s => s.viewerKey === input.viewerKey && s.role === 'gm' && ['human','hybrid'].includes(s.controller))
-  if (!seat || f.runtime.authorization) throw new Error('只能在开团前确认自己的真人主持席位')
+  if (!seat || f.runtime.authorization) throw new SfProjectCopyError("/source_ecb6a420f5077184ae681402", '只能在开团前确认自己的真人主持席位')
   return configureTtrpgSessionParticipantV2({ sessionId: input.sessionId,seatKey: seat.seatKey,expectedRevision: seat.revision,
     commandId: `open.host.consent.${crypto.randomUUID()}`,requestedByViewerKey: seat.viewerKey,assignmentState: 'claimed',
     consent: { safetyBoundariesAccepted: true,aiIdentityDisclosed: true,aiAdviceAllowed: false } })
 }
 export async function confirmTtrpgOpenHostRiskV1(input: TtrpgOpenTableInputV1 & { operationKey: string; actorKey: string; decision: 'approve' | 'reject'; riskHash: string }) {
   const f = await humanGmTable(input), operation = f.runtime.openRun?.operations.find(o => o.operationKey === input.operationKey)
-  if (!operation || !operation.plan.requiredApprovals.some(a => a.actorKey === input.actorKey && a.allowedSeatKeys.includes(f.seat.seatKey))) throw new Error('该角色须由开团时确认的本人或批准者确认，主持不能代签')
+  if (!operation || !operation.plan.requiredApprovals.some(a => a.actorKey === input.actorKey && a.allowedSeatKeys.includes(f.seat.seatKey))) throw new SfProjectCopyError("/source_4b28ebdab01f6201e32ac461", '该角色须由开团时确认的本人或批准者确认，主持不能代签')
   const risk = projectTtrpgOpenTableRiskV1({ state: f.state,content: f.content,operation,actorKey: operation.plan.request.actorKey,seatKey: f.seat.seatKey,host: true })
-  if (input.decision === 'approve' && !risk.reviewable) throw new Error('后果尚不能完整展示，请先完成审查')
+  if (input.decision === 'approve' && !risk.reviewable) throw new SfProjectCopyError("/source_ad65e5e1edb507cf81fe5114", '后果尚不能完整展示，请先完成审查')
   return confirmTtrpgOpenOperationV1({ ...await hostOperationCommand(input,f,`approval.${input.actorKey}`),actorKey: input.actorKey,decision: input.decision,riskHash: input.riskHash })
 }
 
 /** Each human accepts their own role; AI seats retain the frozen controller and own machine identity. */
 export async function consentTtrpgOpenTableSeatV1(input: TtrpgOpenTableInputV1 & { aiAdviceAllowed: boolean }) {
   const f = await sourceForTable(input), seat = f.seats.find(s => s.viewerKey === input.viewerKey && s.role === 'player' && ['human', 'hybrid'].includes(s.controller))
-  if (!seat || f.runtime.authorization) throw new Error('只能在开团前确认自己的真人角色')
+  if (!seat || f.runtime.authorization) throw new SfProjectCopyError("/source_6ecb48c2d5a290d28533540b", '只能在开团前确认自己的真人角色')
   return configureTtrpgSessionParticipantV2({ sessionId: input.sessionId, seatKey: seat.seatKey, expectedRevision: seat.revision,
     commandId: `open.consent.${crypto.randomUUID()}`, requestedByViewerKey: seat.viewerKey, assignmentState: 'claimed',
     consent: { safetyBoundariesAccepted: true, aiIdentityDisclosed: true, aiAdviceAllowed: input.aiAdviceAllowed } })
@@ -536,7 +537,7 @@ export async function consentTtrpgOpenTableSeatV1(input: TtrpgOpenTableInputV1 &
 export async function startTtrpgOpenTableV1(input: TtrpgOpenTableInputV1 & { acceptedItemKeys: string[] }) {
   const f = await humanDesk(input)
   if (!f.runtime.authorization) {
-    if (f.seats.some(s => ['human','hybrid'].includes(s.controller) && (s.assignmentState !== 'claimed' || !s.consent.safetyBoundariesAccepted || !s.consent.aiIdentityDisclosed))) throw new Error('请等待其他真人分别确认自己的角色')
+    if (f.seats.some(s => ['human','hybrid'].includes(s.controller) && (s.assignmentState !== 'claimed' || !s.consent.safetyBoundariesAccepted || !s.consent.aiIdentityDisclosed))) throw new SfProjectCopyError("/source_3208298d6e9b845c175e1455", '请等待其他真人分别确认自己的角色')
     // AI seats accept no human character decision; their machine consent is limited to the frozen policy.
     for (const seat of f.seats.filter(s => s.controller === 'ai')) await configureTtrpgSessionParticipantV2({ sessionId: input.sessionId, seatKey: seat.seatKey,
       expectedRevision: seat.revision, commandId: `open.ai-seat.${seat.seatKey}.${seat.revision}`, requestedByViewerKey: seat.viewerKey,
@@ -559,12 +560,12 @@ export async function startTtrpgOpenTableV1(input: TtrpgOpenTableInputV1 & { acc
 }
 export async function requestTtrpgOpenTableCandidateV1(input: TtrpgOpenTableInputV1 & { purpose: 'intent' | 'companion' | 'kp'; rawInput: string; actorKey?: string; aiConfig: AIConfig; maximumCostUsd: number; signal?: AbortSignal }) {
   const f = await humanTable(input), run = f.runtime.openRun
-  if (!run) throw new Error('请先完成开团约定并开始冒险')
+  if (!run) throw new SfProjectCopyError("/source_7c48cb9e7d5d19d468bde4df", '请先完成开团约定并开始冒险')
   const manual = run.coordination.epochs.find(e => e.epochKey === run.coordination.activeEpochKey)?.manualAction
-  if (manual && input.purpose !== 'kp') throw new Error('本轮已授权人工行动；请先完成并结束本轮，再明确开始新的 AI 请求')
-  if (run.stage.status === 'closed' && input.purpose !== 'kp') throw new Error('本阶段已收束，请完成叙述和保存进度；不能发起新的行动建议')
-  if (input.purpose !== 'intent' && !run.coordination.activeEpochKey) throw new Error('原主持窗口已关闭，请由真人明确开始新的行动')
-  if (input.purpose === 'intent' && !input.rawInput.trim()) throw new Error('请先写下自己想采取的行动')
+  if (manual && input.purpose !== 'kp') throw new SfProjectCopyError("/source_0f858621dbe9f910476fab52", '本轮已授权人工行动；请先完成并结束本轮，再明确开始新的 AI 请求')
+  if (run.stage.status === 'closed' && input.purpose !== 'kp') throw new SfProjectCopyError("/source_97b83e8619a68f9bfb75d5cb", '本阶段已收束，请完成叙述和保存进度；不能发起新的行动建议')
+  if (input.purpose !== 'intent' && !run.coordination.activeEpochKey) throw new SfProjectCopyError("/source_a4885400bef52574ecf840a4", '原主持窗口已关闭，请由真人明确开始新的行动')
+  if (input.purpose === 'intent' && !input.rawInput.trim()) throw new SfProjectCopyError("/source_b8c37f7464e9b4b6f4be278d", '请先写下自己想采取的行动')
   if (!run.coordination.activeEpochKey) await startTtrpgOpenEpochV1({ ...await envelope(input.sessionId, 'epoch'), viewerKey: input.viewerKey,
     triggerKind: input.purpose === 'intent' ? 'submit-action' : 'continue-host', rawInput: input.rawInput })
   const request = { ...await envelope(input.sessionId, 'candidate'), scope: input.scope, viewerKey: input.viewerKey, rawInput: input.rawInput,
@@ -574,7 +575,7 @@ export async function requestTtrpgOpenTableCandidateV1(input: TtrpgOpenTableInpu
   if (input.purpose === 'kp') return generateTtrpgOpenKpCandidateV1(request)
   if (input.purpose === 'companion') {
     const handoff = run.operations[run.operations.length - 1]?.handoff?.decision
-    if (!handoff || handoff.kind !== 'companion-ready' || handoff.actorKey !== input.actorKey) throw new Error('当前没有交接给这名队友')
+    if (!handoff || handoff.kind !== 'companion-ready' || handoff.actorKey !== input.actorKey) throw new SfProjectCopyError("/source_075ed73850be1b36a5e1b064", '当前没有交接给这名队友')
     return generateTtrpgOpenCompanionCandidateV1({ ...request, actorKey: input.actorKey! })
   }
   return generateTtrpgOpenIntentCandidateV1({ ...request, actorKey: f.seat.actorKey! })
@@ -613,27 +614,27 @@ export async function acceptTtrpgOpenTableCandidateV1(input: TtrpgOpenTableInput
   await humanTable(input)
   if (input.kind === 'intent') return startTtrpgOpenIntentCandidateOperationV1({ ...await envelope(input.sessionId, 'admit'), ...input, decision: 'start' })
   const candidate = await readTtrpgOpenKpCandidateV1(input)
-  if (!candidate) throw new Error('叙述候选尚未保存完整')
+  if (!candidate) throw new SfProjectCopyError("/source_4049661bfe75bfbeb154e13b", '叙述候选尚未保存完整')
   return acceptTtrpgOpenKpNarrationV1({ ...await operationCommand({ ...input, operationKey: candidate.binding.operationKey }, 'narration'), ...input })
 }
 export async function confirmTtrpgOpenTableRiskV1(input: TtrpgOpenTableInputV1 & { operationKey: string; actorKey: string; decision: 'approve' | 'reject'; riskHash: string }) {
   if (input.decision === 'approve') {
     const view = await readTtrpgOpenTableV1(input)
-    if (view.player?.operation?.operationKey !== input.operationKey || !view.player.operation.risk.reviewable) throw new Error('请先由主持人完成未公开或尚不能完整展示的风险审查')
+    if (view.player?.operation?.operationKey !== input.operationKey || !view.player.operation.risk.reviewable) throw new SfProjectCopyError("/source_68d6ebf1f4608de5f8576b02", '请先由主持人完成未公开或尚不能完整展示的风险审查')
   }
   const command = await operationCommand(input, `approval.${input.actorKey}`)
   return confirmTtrpgOpenOperationV1({ ...command, actorKey: input.actorKey, decision: input.decision, riskHash: input.riskHash })
 }
 export async function chooseTtrpgOpenTableConsequenceV1(input: TtrpgOpenTableInputV1 & { operationKey: string; kind: 'effect' | 'knowledge'; templateKey: string; alternativeKey: string; riskHash: string; disclosureHash?: string }) {
   const f = await humanDesk(input), operation = f.runtime.openRun?.operations.find(o => o.operationKey === input.operationKey)
-  if (!operation || operation.riskHash !== input.riskHash || !operation.plan.requiredApprovals.some(a => a.actorKey === operation.plan.request.actorKey && a.allowedSeatKeys.includes(f.seat.seatKey))) throw new Error('当前选择无效、尚未公开，或不属于本人的确认范围')
+  if (!operation || operation.riskHash !== input.riskHash || !operation.plan.requiredApprovals.some(a => a.actorKey === operation.plan.request.actorKey && a.allowedSeatKeys.includes(f.seat.seatKey))) throw new SfProjectCopyError("/source_0a6099b5159e362ee1c04f10", '当前选择无效、尚未公开，或不属于本人的确认范围')
   const recorded = input.kind === 'knowledge' ? operation.discoveryChoices?.find(c => c.templateKey === input.templateKey)?.alternativeKey : input.kind === 'effect' && operation.pendingChoice?.templateKey === input.templateKey ? operation.pendingChoice.selectedAlternativeKey : null
   if (recorded) {
-    if (recorded !== input.alternativeKey) throw new Error('当前选择无效：已经确认其他后果')
+    if (recorded !== input.alternativeKey) throw new SfProjectCopyError("/source_763793894d7f678ce4659213", '当前选择无效：已经确认其他后果')
   } else {
     const op = f.seat.role === 'gm' ? (await readTtrpgOpenHostTableV1(input)).host?.operation : (await readTtrpgOpenTableV1(input)).player?.operation
     const choice = op?.risk.choices.find(c => c.kind === input.kind && c.templateKey === input.templateKey)
-    if (op?.operationKey !== input.operationKey || !choice?.canChoose || choice.disclosureHash !== input.disclosureHash || !choice.alternatives.some(a => a.alternativeKey === input.alternativeKey)) throw new Error('当前选择无效、尚未公开，或不属于本人的确认范围')
+    if (op?.operationKey !== input.operationKey || !choice?.canChoose || choice.disclosureHash !== input.disclosureHash || !choice.alternatives.some(a => a.alternativeKey === input.alternativeKey)) throw new SfProjectCopyError("/source_0a6099b5159e362ee1c04f10", '当前选择无效、尚未公开，或不属于本人的确认范围')
   }
   const command = await hostOperationCommand(input,f,input.kind === 'effect' ? 'effect-choice' : `knowledge-choice.${input.templateKey}`)
   if (input.kind === 'knowledge') return selectTtrpgOpenDiscoveryEffectV1({ ...command, templateKey: input.templateKey, alternativeKey: input.alternativeKey, riskHash: input.riskHash, ...(input.disclosureHash !== undefined ? { disclosureHash: input.disclosureHash } : {}) })
@@ -643,7 +644,7 @@ export async function preauthorizeTtrpgOpenTableCompanionV1(input: TtrpgOpenTabl
   const f = await humanTable(input), operation = f.runtime.openRun?.operations.find(o => o.operationKey === input.operationKey)
   const call = f.runtime.openRun?.coordination.calls.find(c => c.runContractHash === operation?.intentEvidence?.runContractHash)
   const run = (await db.agentRuns.where('productRuntimeSessionId').equals(input.sessionId).toArray()).find(r => r.contractHash === call?.runContractHash)
-  if (!operation?.intentEvidence || !call || !run?.id) throw new Error('此行动没有原队友候选依据')
+  if (!operation?.intentEvidence || !call || !run?.id) throw new SfProjectCopyError("/source_ca7afd51a92ad119f98a27f4", '此行动没有原队友候选依据')
   return preauthorizeTtrpgOpenCompanionV1({ ...await operationCommand(input, 'preauthorization'), runId: run.id, requestKey: call.requestKey, candidateHash: operation.intentEvidence.candidateHash })
 }
 export async function resumeTtrpgOpenTableV1(input: TtrpgOpenTableInputV1 & { operationKey: string }) {
@@ -654,7 +655,7 @@ export async function recoverTtrpgOpenTableGatesV1(input: TtrpgOpenTableInputV1 
   const f = await humanDesk(input), view = tableGateRecoveryV1(f)
   const command = await hostOperationCommand(input,f,'gates.recovery')
   const prior = await db.productRuntimeEvents.where('[sessionId+commandId]').equals([input.sessionId,command.commandId]).first()
-  if (!input.proof || !prior && (!view?.canAttempt || !view.proof || stableProductRuntimeJsonV1(view.proof) !== stableProductRuntimeJsonV1(input.proof))) throw new Error('可修复的实际评估已改变，请重新读取进度')
+  if (!input.proof || !prior && (!view?.canAttempt || !view.proof || stableProductRuntimeJsonV1(view.proof) !== stableProductRuntimeJsonV1(input.proof))) throw new SfProjectCopyError("/source_c46cf869d66a74b4a8560773", '可修复的实际评估已改变，请重新读取进度')
   await recoverTtrpgOpenOperationGatesV1({ ...input.proof,...command })
   const op = f.runtime.openRun!.operations.find(o => o.operationKey === input.operationKey)!, epoch = f.runtime.openRun!.coordination.epochs.find(e => e.epochKey === op.authorizationEpochKey)
   if (epoch?.viewerKey === input.viewerKey) return resumeTtrpgOpenPlayV1(command)
@@ -690,7 +691,7 @@ export async function cancelTtrpgOpenTablePreparedRequestV1(input: TtrpgOpenTabl
   const owner = (await db.agentRuns.where('productRuntimeSessionId').equals(input.sessionId).toArray()).find(r => r.contractHash === call?.runContractHash)
   const historical = call && !owner ? await (await import('./open-run-portability')).readTtrpgOpenImportedCallOwnerV1(input) : null
   const runId = owner?.id ?? historical?.runId
-  if (!call || runId == null) throw new Error('原请求尚未保存完整，无法安全取消')
+  if (!call || runId == null) throw new SfProjectCopyError("/source_0381bd8c52f032e4de51da0a", '原请求尚未保存完整，无法安全取消')
   return cancelTtrpgOpenPreparedRequestV1({ ...input, runId })
 }
 
@@ -701,17 +702,17 @@ export async function repairTtrpgOpenTableModelNarrationV1(input: TtrpgOpenTable
 export async function repairTtrpgOpenTableIntentV1(input: TtrpgOpenTableInputV1 & { runId: number; requestKey: string; candidateHash: string }) {
   await humanTable(input)
   try { return await reconcileTtrpgOpenIntentRunV1(input) }
-  catch (cause) { throw Object.assign(new Error('原行动提案回执尚未补齐，请重新读取进度并核对当前身份和原记录。'),{ cause }) }
+  catch (cause) { throw Object.assign(new SfProjectCopyError("/source_ddbb899e705650e54b7ffcad", '原行动提案回执尚未补齐，请重新读取进度并核对当前身份和原记录。'),{ cause }) }
 }
 
 
 /** Viewer-scoped human messages are intentionally absent from model context providers. */
 export async function readTtrpgOpenTableConversationV1(input: TtrpgOpenTableInputV1 & { beforeMessageKey?: string }) {
   const f = await humanDesk(input),run = f.runtime.openRun;
-  if (!run || !f.runtime.authorization) throw new Error('请先开始冒险再查看本桌讨论');
+  if (!run || !f.runtime.authorization) throw new SfProjectCopyError("/source_830261d1330cb7020c70a089", '请先开始冒险再查看本桌讨论');
   const visible = (run.tableMessages ?? []).filter(m => m.recipientViewerKeys.includes(input.viewerKey));
   const end = input.beforeMessageKey ? visible.findIndex(m => m.messageKey === input.beforeMessageKey) : visible.length;
-  if (end < 0) throw new Error('讨论页已经变化，请重新读取最新消息');
+  if (end < 0) throw new SfProjectCopyError("/source_0df897f090bc058be177147f", '讨论页已经变化，请重新读取最新消息');
   const start = Math.max(0,end - 20),page = visible.slice(start,end);
   let host = false;try { assertTtrpgOpenHumanHostV1(f.runtime.authorization,input.viewerKey);host = true } catch { /* A player reads only their intended messages. */ }
   if ((await readProductRuntimeStateVersion(input.sessionId)).sequence !== f.state.lastSequence) throw new TtrpgOpenReadConflictV1('讨论读取期间状态已变化，请重新读取');
@@ -722,12 +723,12 @@ export async function readTtrpgOpenTableConversationV1(input: TtrpgOpenTableInpu
 }
 export async function sendTtrpgOpenTableMessageV1(input: TtrpgOpenTableInputV1 & { submissionKey: string; request: TtrpgOpenTableMessageRequestV1 }) {
   const f = await humanDesk(input),request = parseTtrpgOpenTableMessageRequestV1(input.request);
-  if (!f.runtime.openRun || !f.runtime.authorization) throw new Error('讨论需要已经开始的冒险');
+  if (!f.runtime.openRun || !f.runtime.authorization) throw new SfProjectCopyError("/source_929e81931f7cc74fba760fa5", '讨论需要已经开始的冒险');
   const version = await readProductRuntimeStateVersion(input.sessionId);
   if (version.sequence !== f.state.lastSequence) throw new TtrpgOpenReadConflictV1('发送前进度已变化，请重新读取');
   const event = await postTtrpgOpenTableMessageV1({ ...input,request,commandId: 'table-message',baseSequence: version.sequence,baseStateHash: version.stateHash });
   const after = await humanDesk(input),message = after.runtime.openRun?.tableMessages?.find(m => m.sourceRef.sessionKey === after.runtime.sessionKey && m.sourceRef.sequence === event.sequence);
-  if (!message?.recipientViewerKeys.includes(input.viewerKey)) throw new Error('讨论回执尚未读取，请读取进度后重试原提交');
+  if (!message?.recipientViewerKeys.includes(input.viewerKey)) throw new SfProjectCopyError("/source_f237d6d6b1b5360cf1ae5d77", '讨论回执尚未读取，请读取进度后重试原提交');
   return { messageKey: message.messageKey };
 }
 
@@ -736,20 +737,20 @@ export async function sendTtrpgOpenTableMessageV1(input: TtrpgOpenTableInputV1 &
 export async function recoverTtrpgOpenTableResponseV1(input: TtrpgOpenTableInputV1 & { runId: number; requestKey: string }) {
   await humanTable(input)
   const candidate = await recoverTtrpgOpenRuntimeCandidateV1(input)
-  if (!candidate) throw new Error('此请求尚无确定的成功响应，请保留原请求并读取进度')
+  if (!candidate) throw new SfProjectCopyError("/source_187cd41cc789ce1b3e06736c", '此请求尚无确定的成功响应，请保留原请求并读取进度')
   return candidate
 }
 
 
 export async function delegateTtrpgOpenTableHostingV1(input: TtrpgOpenTableInputV1 & { maximumCostUsdPerCall: number; decision: 'delegate-this-epoch' }) {
   const f = await humanTable(input), epochKey = f.runtime.openRun?.coordination.activeEpochKey
-  if (!epochKey) throw new Error('请先明确开始本轮行动，再委托主持')
+  if (!epochKey) throw new SfProjectCopyError("/source_216f7954e8a41956a241b7fa", '请先明确开始本轮行动，再委托主持')
   await delegateTtrpgOpenHostingV1({ ...await envelope(input.sessionId, 'hosting.grant'), viewerKey: input.viewerKey,
     epochKey, maximumCostUsdPerCall: input.maximumCostUsdPerCall, decision: input.decision })
 }
 export async function resumeTtrpgOpenTableHostingV1(input: TtrpgOpenTableInputV1 & Pick<TtrpgOpenHostingInputV1, 'aiConfig' | 'runAI' | 'signal'>) {
   const f = await humanTable(input), epoch = f.runtime.openRun?.coordination.epochs.find(e => e.epochKey === f.runtime.openRun!.coordination.activeEpochKey)
-  if (!epoch?.hostingDelegation) throw new Error('请先明确委托本轮主持')
+  if (!epoch?.hostingDelegation) throw new SfProjectCopyError("/source_967a1ef6135ca8c051cd994c", '请先明确委托本轮主持')
   return resumeTtrpgOpenHostingV1({ ...input, epochKey: epoch.epochKey, hostingDelegationRef: epoch.hostingDelegation.sourceRef })
 }
 export async function stopTtrpgOpenTableHostingV1(input: TtrpgOpenTableInputV1 & { epochKey: string; hostingDelegationRef: import('./open-coordination').TtrpgOpenSourceRefV1 }, onStopped?: () => void | Promise<void>) {
@@ -757,7 +758,7 @@ export async function stopTtrpgOpenTableHostingV1(input: TtrpgOpenTableInputV1 &
   for (let attempt = 0; attempt < 6; attempt++) {
     const f = await humanTable(input), epoch = f.runtime.openRun?.coordination.epochs.find(e => e.epochKey === input.epochKey)
     if (!epoch?.hostingDelegation || epoch.viewerKey !== input.viewerKey
-      || stableProductRuntimeJsonV1(epoch.hostingDelegation.sourceRef) !== stableProductRuntimeJsonV1(input.hostingDelegationRef)) throw new Error('不是当前玩家的原主持委托')
+      || stableProductRuntimeJsonV1(epoch.hostingDelegation.sourceRef) !== stableProductRuntimeJsonV1(input.hostingDelegationRef)) throw new SfProjectCopyError("/source_8b5e642a049e4adb670b8900", '不是当前玩家的原主持委托')
     if (epoch.hostingDelegation.stoppedRef || epoch.status !== 'active') break
     try {
       await stopTtrpgOpenHostingV1({ ...await envelope(input.sessionId, 'hosting.stop'), epochKey: epoch.epochKey,
@@ -769,7 +770,7 @@ export async function stopTtrpgOpenTableHostingV1(input: TtrpgOpenTableInputV1 &
     }
   }
   const f = await humanTable(input), epoch = f.runtime.openRun?.coordination.epochs.find(e => e.epochKey === input.epochKey)
-  if (!epoch || epoch.status === 'active' && !epoch.hostingDelegation?.stoppedRef) throw new Error('停止回执尚未保存，请读取进度')
+  if (!epoch || epoch.status === 'active' && !epoch.hostingDelegation?.stoppedRef) throw new SfProjectCopyError("/source_801b46870e5976d54eb7711d", '停止回执尚未保存，请读取进度')
   await onStopped?.()
   if (epoch.status !== 'active') return
   const runs = await readTtrpgOpenModelCallRunsV1({ ...input, calls: f.runtime.openRun!.coordination.calls })
@@ -777,7 +778,7 @@ export async function stopTtrpgOpenTableHostingV1(input: TtrpgOpenTableInputV1 &
     && stableProductRuntimeJsonV1(c.hostingDelegationRef) === stableProductRuntimeJsonV1(input.hostingDelegationRef)
     && (c.status === 'prepared' || c.status === 'failed' && c.terminalReason === 'cancelled-before-dispatch'))) {
     const owner = runs.find(r => r.contractHash === call.runContractHash)
-    if (!owner?.id) throw new Error('停止已保存，但原未发送请求的运行回执仍需修复')
+    if (!owner?.id) throw new SfProjectCopyError("/source_4a27cc4db0c0fd1ce804c8a6", '停止已保存，但原未发送请求的运行回执仍需修复')
     await cancelTtrpgOpenPreparedRequestV1({ ...input, runId: owner.id, requestKey: call.requestKey })
   }
   const current = await humanTable(input)
@@ -815,7 +816,7 @@ export async function confirmTtrpgOpenTableStageOpeningV1(input: TtrpgOpenTableI
   preview: { command: Awaited<ReturnType<typeof envelope>>; plan: TtrpgOpenNextStagePlanV1 }
 }) {
   await humanHostTable(input);
-  if (input.preview.command.sessionId !== input.sessionId || input.preview.plan.viewerKey !== input.viewerKey) throw new Error('开局预览不属于当前桌面身份');
+  if (input.preview.command.sessionId !== input.sessionId || input.preview.plan.viewerKey !== input.viewerKey) throw new SfProjectCopyError("/source_31cab2afd18df1e4555fe6ea", '开局预览不属于当前桌面身份');
   return openTtrpgNextStageV1({ ...input.preview.command, viewerKey: input.viewerKey,
     templateKeys: input.preview.plan.selected.map(s => s.templateKey), expectedPlanHash: input.preview.plan.planHash });
 }
@@ -831,7 +832,7 @@ export async function readTtrpgOpenTableContinuationChoicesV1(input: TtrpgOpenTa
   const f = await humanHostTable(input);
   const target = await verifyProductRuntimeSource({ scope: input.scope, source: { kind: 'release', productReleaseId: input.targetProductReleaseId }, ttrpgProtocol: 2 });
   const content = target.runtimePackage.ttrpg;
-  if (!content || !isTtrpgRuntimeContentV2(content)) throw new Error('请选择开放跑团发布');
+  if (!content || !isTtrpgRuntimeContentV2(content)) throw new SfProjectCopyError("/source_06fe5df3d470cc0107122a64", '请选择开放跑团发布');
   return { pitch: content.campaign.pitch, choices: ttrpgOpenSituationCatalogV1(content.campaign, f.runtime.openRun).templates
     .filter(t => f.seat.role === 'gm' || ttrpgOpenSessionSituationActorAccessV1(f.runtime.openRun, t.templateKey, f.seat.actorKey!))
     .map((t, index) => ({ templateKey: t.templateKey, title: f.seat.role === 'gm' ? t.title : `开局方案 ${index + 1}`,
@@ -843,6 +844,6 @@ export async function prepareTtrpgOpenTableContinuationV1(input: TtrpgOpenTableI
 }
 export async function confirmTtrpgOpenTableContinuationV1(input: TtrpgOpenTableInputV1 & { preview: Awaited<ReturnType<typeof previewTtrpgOpenContinuationV1>> }) {
   const f = await humanHostTable(input);
-  if (input.preview.parentSessionId !== input.sessionId || input.preview.plan.approvedBy !== input.viewerKey) throw new Error('续团预览不属于当前桌面身份');
+  if (input.preview.parentSessionId !== input.sessionId || input.preview.plan.approvedBy !== input.viewerKey) throw new SfProjectCopyError("/source_e3d65b99aea89805ad0ccab4", '续团预览不属于当前桌面身份');
   return createTtrpgOpenContinuationFromPlanV1({ scope: input.scope, preview: input.preview, title: `${f.session.title} · 续团`, worldGroupId: f.session.worldGroupId });
 }

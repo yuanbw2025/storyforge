@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useState } from 'react'
@@ -52,7 +53,7 @@ export default function CommunityReviewPanel(props: {
     finally { setBusy(false) }
   }
   const load = async () => {
-    if (!props.client) throw new Error('请先配置社区服务地址。')
+    if (!props.client) throw new SfProjectCopyError("/source_88cfbbce23bfc2cb81c62a01", '请先配置社区服务地址。')
     const result = await props.client.listReviews({
       subjectType: props.subjectType, releaseHash: props.releaseHash, postId: props.postId ?? null,
     })
@@ -75,9 +76,9 @@ export default function CommunityReviewPanel(props: {
 
   const submit = () => run(async () => {
     const client = props.client
-    if (!client) throw new Error('请先配置社区服务地址。')
+    if (!client) throw new SfProjectCopyError("/source_88cfbbce23bfc2cb81c62a01", '请先配置社区服务地址。')
     const accessToken = props.accessToken.trim()
-    if (!accessToken) throw new Error('请输入账号访问凭据。')
+    if (!accessToken) throw new SfProjectCopyError("/source_fd8139f938d0b605aee9c681", '请输入账号访问凭据。')
     const tagList = [...new Set(tags.split(/[，,]/).map(item => item.trim()).filter(Boolean))]
     const bodyInput = {
       subjectType: props.subjectType, releaseHash: props.releaseHash, postId: props.postId ?? null,
@@ -91,7 +92,7 @@ export default function CommunityReviewPanel(props: {
   })
   const withdraw = (reviewId: string) => run(async () => {
     const client = props.client
-    if (!client) throw new Error('请先配置社区服务地址。')
+    if (!client) throw new SfProjectCopyError("/source_88cfbbce23bfc2cb81c62a01", '请先配置社区服务地址。')
     const accessToken = props.accessToken.trim()
     const bodyInput = { reviewId }
     await requestIntents.send(client, accessToken, 'review.withdraw', bodyInput, ({ requestId }) => client.withdrawReview({
@@ -101,7 +102,7 @@ export default function CommunityReviewPanel(props: {
   })
   const respond = (reviewId: string) => run(async () => {
     const client = props.client
-    if (!client) throw new Error('请先配置社区服务地址。')
+    if (!client) throw new SfProjectCopyError("/source_88cfbbce23bfc2cb81c62a01", '请先配置社区服务地址。')
     const accessToken = props.accessToken.trim()
     const bodyInput = { reviewId, response: response.trim() }
     await requestIntents.send(client, accessToken, 'review.respond', bodyInput, ({ requestId }) => client.respondToReview({

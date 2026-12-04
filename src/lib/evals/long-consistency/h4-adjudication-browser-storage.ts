@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import type { EvalSplit } from './types'
 import {
   exportH4SubtypeAdjudicationCheckpointV1,
@@ -25,7 +26,7 @@ export function h4SubtypeAdjudicationBrowserStorageKeyV1(split: EvalSplit): stri
 
 function resolveStorage(storage?: CheckpointStorageV1): CheckpointStorageV1 {
   if (storage) return storage
-  if (typeof localStorage === 'undefined') throw new Error('当前环境不支持 H85 浏览器 checkpoint')
+  if (typeof localStorage === 'undefined') throw new SfProjectCopyError("/source_bbadfea6e075a711578af98e", '当前环境不支持 H85 浏览器 checkpoint')
   return localStorage
 }
 
@@ -36,7 +37,7 @@ export async function loadH4SubtypeAdjudicationBrowserStateV1(
   const raw = resolveStorage(storage).getItem(h4SubtypeAdjudicationBrowserStorageKeyV1(split))
   if (raw == null) return null
   const checkpoint = await importH4SubtypeAdjudicationCheckpointV1(raw)
-  if (checkpoint.split !== split) throw new Error(`H85 ${split} 存储槽包含错误 split`)
+  if (checkpoint.split !== split) throw ((sfErrorP0) => new SfProjectCopyError("/source_fdb2d90354cc2e69a0a3890d", `H85 ${sfErrorP0} 存储槽包含错误 split`, {p0: sfErrorP0}))(`${(split)}`)
   return {
     checkpoint,
     score: await scoreH4SubtypeAdjudicationCheckpointV1({ checkpoint }),

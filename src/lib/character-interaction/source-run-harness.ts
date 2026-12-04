@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { revalidateWorldSourcePurposeV1 } from '../world-engine/source-purpose-actions'
 import { readChatDraftV1 } from './draft-service'
 import {resolveRequestConfig, type ChatResult} from '../ai/client'
@@ -70,14 +71,14 @@ const readContext = (scope: WorkspaceScope, request: Q): Promise<C> => protocol.
 const writable = protocol.writeTargets.length > 0
 const locks = new Set<number>()
 async function withLock<T>(scope: WorkspaceScope, injected: boolean, action: () => Promise<T>): Promise<T> {
-  if (locks.has(scope.workId)) throw new Error('资料整理仍在处理中')
+  if (locks.has(scope.workId)) throw new SfProjectCopyError("/source_73f4a54c591df37b40a4069c", '资料整理仍在处理中')
   locks.add(scope.workId)
   try {
     if (typeof navigator !== 'undefined' && navigator.locks) return await navigator.locks.request(`storyforge:${protocol.lockKey}:${db.name}:${scope.workId}`, {ifAvailable: true}, lock => {
-      if (!lock) throw new Error('另一页面正在整理资料，请稍后查看结果')
+      if (!lock) throw new SfProjectCopyError("/source_1e4e5f8caaa4b6816acc62a8", '另一页面正在整理资料，请稍后查看结果')
       return action()
     })
-    if (typeof window !== 'undefined' && !injected) throw new Error('当前浏览器无法锁定资料整理，请使用支持 Web Locks 的浏览器')
+    if (typeof window !== 'undefined' && !injected) throw new SfProjectCopyError("/source_8057d126458254297f234146", '当前浏览器无法锁定资料整理，请使用支持 Web Locks 的浏览器')
     return await action()
   } finally {locks.delete(scope.workId)}
 }
@@ -96,20 +97,20 @@ async function bindingHash(payload: ChatSourceRunPayloadV1<R, Q, C>) {
 }
 async function load(scope: WorkspaceScope, runId: number) {
   const saved = await readLatestVerifiedAgentRunCheckpointV1(scope, runId)
-  if (!saved) throw new Error('资料整理的准备记录未保存，请结束该任务后重新开始')
+  if (!saved) throw new SfProjectCopyError("/source_681405c63eecf3d3f66ca22f", '资料整理的准备记录未保存，请结束该任务后重新开始')
   const payload = saved.resumePayload as ChatSourceRunPayloadV1<R, Q, C>
   const snapshot = saved.snapshot
   if (payload?.kind !== KIND || payload.version !== 1
     || snapshot.contract.executionBindings?.[0]?.skillId !== SKILL
     || snapshot.contract.executionBindings?.[0]?.stepId !== STEP
-    || snapshot.contract.runtimeBindingHash !== await bindingHash(payload)) throw new Error('资料整理的来源或运行绑定不一致')
+    || snapshot.contract.runtimeBindingHash !== await bindingHash(payload)) throw new SfProjectCopyError("/source_602ecd945dacb85780e62518", '资料整理的来源或运行绑定不一致')
   if (payload.manifest) {
     const {value, sourceText} = payload.manifest, source = value.sources[0]
     if (!await verifyContextManifestIntegrityV1(value) || value.manifestHash !== payload.manifestHash
       || value.stepId !== STEP || value.attempt !== 1 || value.sources.length !== 1 || source?.key !== SOURCE
       || source.status !== 'included' || source.delivery !== 'full' || source.contentHash !== await sha256Text(sourceText)
       || await hashCanonicalValue(JSON.parse(sourceText)) !== await hashCanonicalValue(payload.context)
-      || !payload.messages.some(message => message.role === 'user' && message.content.includes(sourceText))) throw new Error('资料整理的完整读取清单与实际模型输入不一致')
+      || !payload.messages.some(message => message.role === 'user' && message.content.includes(sourceText))) throw new SfProjectCopyError("/source_f2dc16ae0473a6993a11e9e1", '资料整理的完整读取清单与实际模型输入不一致')
   }
   const requested = snapshot.events.filter(event => event.type === 'model.requested')
   const responded = snapshot.events.filter(event => event.type === 'model.responded')
@@ -121,11 +122,11 @@ async function load(scope: WorkspaceScope, runId: number) {
     || !!payload.response && (requested.length !== 1 || payload.response.call.outputHash !== outputHash
       || payload.response.call.provider !== payload.model.provider || payload.response.call.model !== payload.model.model)
     || !snapshot.events.some(event => event.type === 'context.assembled' && event.payload.manifestHash === payload.manifestHash))
-    throw new Error('资料整理的请求、原始回复或上下文证据不一致')
+    throw new SfProjectCopyError("/source_8de9b0edbb60bafc7a332e0d", '资料整理的请求、原始回复或上下文证据不一致')
   if (payload.response) {
     const candidateHash = await hashCanonicalValue(protocol.createArtifact(payload.response.raw, payload.context, payload.response.call))
     if (payload.result && await hashCanonicalValue(payload.result) !== candidateHash
-      || snapshot.events.some(event => event.type === 'candidate.persisted' && (!payload.result || event.payload.candidateHash !== candidateHash))) throw new Error('资料整理候选与原始回复不一致')
+      || snapshot.events.some(event => event.type === 'candidate.persisted' && (!payload.result || event.payload.candidateHash !== candidateHash))) throw new SfProjectCopyError("/source_e2dd812866cc69b44057c66c", '资料整理候选与原始回复不一致')
   }
   if (payload.failure !== undefined) {
     const failure = CodexTerminalFailureV1Schema.parse(payload.failure)
@@ -134,7 +135,7 @@ async function load(scope: WorkspaceScope, runId: number) {
       || payload.response !== null || payload.result !== null
       || snapshot.events.some(event => event.type === 'candidate.persisted' || event.type === 'verification.accepted'
         || event.type === 'step.failed' && (event.payload.stepId !== STEP || event.payload.attempt !== 1 || event.payload.code !== code || event.payload.retryable)
-        || event.type === 'run.failed' && (event.payload.code !== code || event.payload.retryable))) throw new Error('资料整理的失败回执与请求不一致')
+        || event.type === 'run.failed' && (event.payload.code !== code || event.payload.retryable))) throw new SfProjectCopyError("/source_7e1dc96a24fe1b6a759f9719", '资料整理的失败回执与请求不一致')
   }
   return {snapshot, payload}
 }
@@ -153,7 +154,7 @@ async function finishFailure(scope: WorkspaceScope, snapshot: AgentRunSnapshotV1
 async function finish(scope: WorkspaceScope, snapshot: AgentRunSnapshotV1, payload: ChatSourceRunPayloadV1<R, Q, C>,
   onBoundary?: (boundary: ChatSourceRunBoundaryV1, runId: number) => void | Promise<void>) {
   if (payload.failure) return finishFailure(scope, snapshot, payload.failure, onBoundary)
-  if (!payload.response) throw new Error('请求结果尚未留存，不能自动重发')
+  if (!payload.response) throw new SfProjectCopyError("/source_97d88ac111c39c37f9245c46", '请求结果尚未留存，不能自动重发')
   const responseHash = await hashCanonicalValue(payload.response.raw)
   if (!snapshot.events.some(event => event.type === 'model.responded'))
     snapshot = await append(scope, snapshot, 'model.responded', {stepId: STEP, attempt: 1, outputHash: responseHash})
@@ -185,7 +186,7 @@ async function finish(scope: WorkspaceScope, snapshot: AgentRunSnapshotV1, paylo
 async function read(scope: WorkspaceScope, runId: number): Promise<ChatSourceRunViewV1<R, C>> {
   if (!await readLatestVerifiedAgentRunCheckpointV1(scope, runId)) {
     const snapshot = await readAgentRunV1(scope, runId)
-    if (snapshot.contract.executionBindings?.[0]?.skillId !== SKILL) throw new Error('当前任务不属于资料整理')
+    if (snapshot.contract.executionBindings?.[0]?.skillId !== SKILL) throw new SfProjectCopyError("/source_70751a06f664fa7d3a9ea442", '当前任务不属于资料整理')
     return {runId, status: snapshot.projection.state === 'cancelled' ? 'cancelled' : 'pending', context: null, result: null}
   }
   const {snapshot, payload} = await load(scope, runId)
@@ -217,7 +218,7 @@ async function recover(scope: WorkspaceScope, runId: number) {
 async function cancel(scope: WorkspaceScope, runId: number) {
   return withLock(scope, true, async () => {
     const snapshot = await readAgentRunV1(scope, runId)
-    if (snapshot.contract.executionBindings?.[0]?.skillId !== SKILL) throw new Error('当前任务不属于资料整理')
+    if (snapshot.contract.executionBindings?.[0]?.skillId !== SKILL) throw new SfProjectCopyError("/source_70751a06f664fa7d3a9ea442", '当前任务不属于资料整理')
     if (!terminal.has(snapshot.projection.state)) await append(scope, snapshot, 'run.cancelled', {reason: '作者结束此次资料整理；不自动重发'})
   })
 }
@@ -231,17 +232,17 @@ async function generate(input: {
   const scope = structuredClone(input.scope), request = structuredClone(input.request)
   return withLock(scope, !!input.runAI, async () => {
     if (protocol.source) protocol.source.validateRequest(request)
-    else {const legacy = request as ChatSourceReviewRequestV1; if (!legacy.fragmentKeys.length || legacy.fragmentKeys.length > 12) throw new Error('请一次选择1至12项资料')}
+    else {const legacy = request as ChatSourceReviewRequestV1; if (!legacy.fragmentKeys.length || legacy.fragmentKeys.length > 12) throw new SfProjectCopyError("/source_167109c1bc960688dae14fc6", '请一次选择1至12项资料')}
     const requiresWorldSource = protocol.requiresWorldSource?.(request) ?? true
     const verifySourcePurpose = async (expectedHash?: string) => {
       if (!requiresWorldSource) return undefined
       const draft = await readChatDraftV1(scope)
-      if (draft.worldReleaseId == null) throw new Error('请先明确选择冻结来源')
+      if (draft.worldReleaseId == null) throw new SfProjectCopyError("/source_dcd29a89c807d87f24e0b07b", '请先明确选择冻结来源')
       const proof = await revalidateWorldSourcePurposeV1({
         worldReleaseId: draft.worldReleaseId, expectedProjectId: scope.projectId, expectedWorldId: scope.worldId,
         purpose: 'character-interaction', proof: draft.sourcePurpose,
       })
-      if (expectedHash && expectedHash !== proof.evidenceHash) throw new Error('来源用途已变化，未发送模型请求')
+      if (expectedHash && expectedHash !== proof.evidenceHash) throw new SfProjectCopyError("/source_ea35f2f2dacf4da973db8f4a", '来源用途已变化，未发送模型请求')
       return proof.evidenceHash
     }
     const sourcePurposeHash = await verifySourcePurpose()
@@ -250,15 +251,15 @@ async function generate(input: {
       // Import invalidates old receipts. Historical finished reports are not
       // in-flight requests and must not trap a Work behind invisible old runs.
       if (!previous.events.some(event => event.type === 'verification.accepted'))
-        throw new Error('有尚未结束的资料整理，请先恢复已保存结果或结束该任务')
+        throw new SfProjectCopyError("/source_29355b16989831c5111bada0", '有尚未结束的资料整理，请先恢复已保存结果或结束该任务')
     }
     const skill = getAgentSkillV1(SKILL), binding = createAgentSkillExecutionBindingV1(skill), formalEntry = await freezeFormalAIEntryBindingV1(ENTRY)
     const resolved = input.config ? resolveRequestConfig(structuredClone(input.config), {category: CATEGORY, projectId: scope.projectId, contextOverflowPolicy: 'reject'}) : null
-    if (!input.runAI && !resolved) throw new Error('请先配置全局 AI')
+    if (!input.runAI && !resolved) throw new SfProjectCopyError("/source_cf6f0f8e0f44686f17c8d565", '请先配置全局 AI')
     const assembled = await assembleContext({...(protocol.source ? protocol.source.options(request) : {chatSourceReviewRequest: request as ChatSourceReviewRequestV1}), projectId: scope.projectId, scope, sourceKeys: [SOURCE],
       ...(!input.runAI && resolved ? {modelConfig: resolved.config, provider: resolved.config.provider, model: resolved.config.model} : {}), inputBudgetMaxTokens: 20_000})
     if (assembled.included.join(',') !== SOURCE || assembled.trimmed.length || assembled.overBudgetAfterTrim
-      || assembled.sourceEvidence?.some(row => row.delivery !== 'full')) throw new Error('本次原文不能完整交付，请减少选中资料')
+      || assembled.sourceEvidence?.some(row => row.delivery !== 'full')) throw new SfProjectCopyError("/source_45ee89c6a95b9fa1e0a3ac82", '本次原文不能完整交付，请减少选中资料')
     const context = JSON.parse(assembled.segments[0].content) as C
     protocol.validateContext?.(context)
     const model = {provider: resolved?.config.provider ?? 'test', model: resolved?.config.model ?? 'test'}
@@ -295,8 +296,8 @@ async function generate(input: {
       throw cause
     }
     await input.onBoundary?.('prepared', snapshot.run.id)
-    if (input.signal?.aborted) throw new Error('已取消资料整理，未发送模型请求')
-    if (await hashCanonicalValue(await readContext(scope, request)) !== await hashCanonicalValue(context)) throw new Error('资料已变化，未发送模型请求')
+    if (input.signal?.aborted) throw new SfProjectCopyError("/source_b47ce67fb6c717316d7ae03d", '已取消资料整理，未发送模型请求')
+    if (await hashCanonicalValue(await readContext(scope, request)) !== await hashCanonicalValue(context)) throw new SfProjectCopyError("/source_e1d5188afcfa9d3e4c4d87ec", '资料已变化，未发送模型请求')
     try { assertCurrentProductEntryV1('upper.character-interaction') }
     catch (cause) { await denyBeforeDispatch(cause, 'product-catalog-denied-before-dispatch') }
     snapshot = await append(scope, snapshot, 'model.requested', {stepId: STEP, attempt: 1, bindingHash: await hashCanonicalValue(messages)})

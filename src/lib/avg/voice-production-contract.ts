@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { sha256Text } from '../ai/chapter-memory/text-normalization'
 import {
   avgEnum, avgHash, avgKey, avgList, avgNumber, avgProtocolBody, avgRecord, avgText, avgUnique,
@@ -95,15 +96,15 @@ function parseRequirement(value: unknown): AvgVoiceRequirementV1 {
   const pronunciations = avgUnique(avgList(performance.pronunciations, 'voice.pronunciations', value => {
     const item = avgRecord(value, ['phrase', 'reading'], 'voice pronunciation')
     const phrase = avgText(item.phrase, 'pronunciation.phrase', 200)
-    if (!text.includes(phrase)) throw new Error('[avg-voice] 读音词条没有出现在准确台词中')
+    if (!text.includes(phrase)) throw new SfProjectCopyError("/source_3baeb09bf558af9f91113a3e", '[avg-voice] 读音词条没有出现在准确台词中')
     return { phrase, reading: avgText(item.reading, 'pronunciation.reading', 500) }
   }, 32), item => item.phrase, 'voice pronunciations')
   if (script.artifactKey !== `avg.content.scene-script.${sceneKey}`) {
-    throw new Error('[avg-voice] 台词来源不是准确场景脚本')
+    throw new SfProjectCopyError("/source_7f7a15f95ba86e6e9ce305ab", '[avg-voice] 台词来源不是准确场景脚本')
   }
   const textRevision = avgNumber(row.textRevision, 'voice.textRevision', 1, 1_000_000)
   const scriptVersion = avgNumber(script.version, 'voice.script.version', 1, 1_000_000)
-  if (textRevision !== scriptVersion) throw new Error('[avg-voice] 台词修订与规范脚本修订不一致')
+  if (textRevision !== scriptVersion) throw new SfProjectCopyError("/source_4d6dbfbc0b09aa2a159be524", '[avg-voice] 台词修订与规范脚本修订不一致')
   return {
     requirementKey: avgKey(row.requirementKey, 'voice.requirementKey'),
     assetKey: avgKey(row.assetKey, 'voice.assetKey'), sceneKey,
@@ -129,22 +130,22 @@ export function parseAvgVoiceProductionBatchV1(value: unknown): AvgVoiceProducti
     'schema', 'version', 'sourceInputHash', 'outputFormat', 'presets', 'requirements',
   ], 'voice production batch')
   if (row.schema !== 'storyforge.avg.voice-production-batch' || row.version !== 1) {
-    throw new Error('[avg-voice] 未登记的配音生产批次')
+    throw new SfProjectCopyError("/source_520587404bcecffa7b944aca", '[avg-voice] 未登记的配音生产批次')
   }
   const presets = avgUnique(avgList(row.presets, 'voice.presets', parsePreset, 8), item => item.presetKey, 'voice presets')
   const requirements = avgUnique(avgList(row.requirements, 'voice.requirements', parseRequirement, 8), item => item.requirementKey, 'voice requirements')
-  if (!presets.length || !requirements.length) throw new Error('[avg-voice] 配音批次不能为空；无配音时省略整个批次')
+  if (!presets.length || !requirements.length) throw new SfProjectCopyError("/source_5ee56603fa67ebd8d1faa2f7", '[avg-voice] 配音批次不能为空；无配音时省略整个批次')
   avgUnique(requirements, item => item.assetKey, 'voice asset keys')
   avgUnique(requirements, item => item.lineKey, 'voice line consumers')
   const usedPresets = new Set<string>()
   for (const requirement of requirements) {
     const preset = presets.find(item => item.presetKey === requirement.presetKey)
     if (!preset || preset.revision !== requirement.presetRevision || preset.locale !== requirement.locale) {
-      throw new Error('[avg-voice] 台词音色、版本或语言与冻结预设不一致')
+      throw new SfProjectCopyError("/source_da016b9b107ba2296f9c40d3", '[avg-voice] 台词音色、版本或语言与冻结预设不一致')
     }
     usedPresets.add(preset.presetKey)
   }
-  if (presets.some(item => !usedPresets.has(item.presetKey))) throw new Error('[avg-voice] 未使用音色不能扩大本批授权范围')
+  if (presets.some(item => !usedPresets.has(item.presetKey))) throw new SfProjectCopyError("/source_ee5b06e978963ab1cb4f4983", '[avg-voice] 未使用音色不能扩大本批授权范围')
   return {
     schema: row.schema, version: 1,
     sourceInputHash: avgHash(row.sourceInputHash, 'voice.sourceInputHash'),
@@ -157,7 +158,7 @@ export function parseAvgVoiceProductionBatchV1(value: unknown): AvgVoiceProducti
 export function hashAvgVoiceTextV1(text: string): Promise<string> {
   const exact = avgText(text, 'voice.text', 10_000)
   if (Array.from(exact).some(point => point.length === 1 && point.charCodeAt(0) >= 0xd800 && point.charCodeAt(0) <= 0xdfff)) {
-    throw new Error('[avg-voice] 准确台词包含未配对 Unicode 代理项，不能替换字符后继续生产')
+    throw new SfProjectCopyError("/source_8abd43bf0ee108ed7cedbb6e", '[avg-voice] 准确台词包含未配对 Unicode 代理项，不能替换字符后继续生产')
   }
   return sha256Text(exact)
 }
@@ -166,7 +167,7 @@ export async function assertAvgVoiceProductionTextHashesV1(value: unknown): Prom
   const batch = parseAvgVoiceProductionBatchV1(value)
   for (const requirement of batch.requirements) {
     if (requirement.textHash !== await hashAvgVoiceTextV1(requirement.text)) {
-      throw new Error('[avg-voice] 准确台词 hash 不一致；不得用旧音频覆盖新文本')
+      throw new SfProjectCopyError("/source_5d82bd8b3984a5d67059a97f", '[avg-voice] 准确台词 hash 不一致；不得用旧音频覆盖新文本')
     }
   }
   return batch

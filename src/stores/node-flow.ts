@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
 import { create } from 'zustand'
 import { getLang, type LangCode } from '../i18n'
 import { newBlankNodeFlowTextV1, assertNewNodeFlowTextV1 } from '../i18n/node-flow-text'
@@ -89,7 +90,7 @@ export const useNodeFlowStore = create<NodeFlowStore>((set, get) => ({
     if (flow.id != null) {
       const current = await db.nodeFlows.get(flow.id)
       if (!current || !await assertRecordInScope(scope, 'nodeFlows', current, { owner: 'work' })) {
-        throw new Error('节点图不存在或不属于当前作品')
+        throw new SfProjectCopyError("/source_d28211dfb8e1f55a14d09690", '节点图不存在或不属于当前作品')
       }
     }
     const now = Date.now()

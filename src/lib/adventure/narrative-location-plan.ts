@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 export interface TextAdventureNarrativeLocationPlanEntryV1 {
   sceneIndex: number
   locationIndex: number
@@ -14,10 +15,10 @@ export function planTextAdventureNarrativeLocationsV1(
   locationCount: number,
 ): TextAdventureNarrativeLocationPlanEntryV1[] {
   if (!Number.isInteger(sceneCount) || sceneCount < 1) {
-    throw new Error('[text-adventure-location-plan] sceneCount 必须是正整数')
+    throw new SfProjectCopyError("/source_e44e2d0e03907ae8be46b52b", '[text-adventure-location-plan] sceneCount 必须是正整数')
   }
   if (!Number.isInteger(locationCount) || locationCount < 1) {
-    throw new Error('[text-adventure-location-plan] locationCount 必须是正整数')
+    throw new SfProjectCopyError("/source_98f0b9590985ae892390de18", '[text-adventure-location-plan] locationCount 必须是正整数')
   }
   return Array.from({ length: sceneCount }, (_, sceneIndex) => {
     const locationIndex = Math.min(

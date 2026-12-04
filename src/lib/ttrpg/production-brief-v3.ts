@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { parseTtrpgCompatibleOpeningRevision, type TtrpgCompatibleOpeningRevision } from './open-compatible-opening-contract';
 import type { ConfirmedProductBriefV1, ProductSourcePlanV1, WorldReferenceV1 } from "../types";
 import { hashProductProductionValueV2 } from "../product-production/hash";
@@ -41,7 +42,7 @@ function contentFields(value: unknown): string[] {
 const HASH = /^[a-f0-9]{64}$/;
 
 function fail(message: string): never {
-  throw new Error(`[ttrpg-brief-v3] ${message}`);
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_900132225854b75ee43d1806", `[ttrpg-brief-v3] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`);
 }
 function object(value: unknown, fields: readonly string[], label: string, optional: readonly string[] = []): Record<string, unknown> {
   if (!value || typeof value !== "object" || Array.isArray(value)) fail(`${label} 必须是对象`);

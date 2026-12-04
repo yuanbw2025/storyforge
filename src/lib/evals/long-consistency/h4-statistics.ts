@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 export interface H4WilsonIntervalV1 {
   successes: number
   samples: number
@@ -31,13 +32,13 @@ export interface H4ConsistencyDensityComparisonV1 {
 }
 
 function assertCount(value: number, path: string): void {
-  if (!Number.isInteger(value) || value < 0) throw new Error(`${path} 必须是非负整数`)
+  if (!Number.isInteger(value) || value < 0) throw ((sfErrorP05) => new SfProjectCopyError("/source_43288debe6f94314498df54f", `${sfErrorP05} 必须是非负整数`, {p0: sfErrorP05}))(`${(path)}`)
 }
 
 export function wilsonInterval95V1(successes: number, samples: number): H4WilsonIntervalV1 {
   assertCount(successes, 'successes')
   assertCount(samples, 'samples')
-  if (successes > samples) throw new Error('successes 不得大于 samples')
+  if (successes > samples) throw new SfProjectCopyError("/source_cc52d7ad60543fcdceabc434", 'successes 不得大于 samples')
   if (samples === 0) {
     return { successes, samples, estimate: null, lower: 0, upper: 1, confidence: 0.95 }
   }
@@ -63,15 +64,15 @@ function validateObservations(
   values: readonly H4ConsistencyDensityObservationV1[],
   path: string,
 ): Map<string, H4ConsistencyDensityObservationV1> {
-  if (!values.length) throw new Error(`${path} 不得为空`)
+  if (!values.length) throw ((sfErrorP04) => new SfProjectCopyError("/source_96eca5170efc9cd1f27e8a00", `${sfErrorP04} 不得为空`, {p0: sfErrorP04}))(`${(path)}`)
   const result = new Map<string, H4ConsistencyDensityObservationV1>()
   for (const [index, value] of values.entries()) {
-    if (!value.fixtureId.trim()) throw new Error(`${path}[${index}].fixtureId 不得为空`)
+    if (!value.fixtureId.trim()) throw ((sfErrorP03, sfErrorP12) => new SfProjectCopyError("/source_e8f8632f862a6fe9e755bbea", `${sfErrorP03}[${sfErrorP12}].fixtureId 不得为空`, {p0: sfErrorP03, p1: sfErrorP12}))(`${(path)}`, `${(index)}`)
     if (!Number.isInteger(value.narrativeChars) || value.narrativeChars <= 0) {
-      throw new Error(`${path}[${index}].narrativeChars 必须是正整数`)
+      throw ((sfErrorP02, sfErrorP1) => new SfProjectCopyError("/source_adba2fe70a012e85df813cbd", `${sfErrorP02}[${sfErrorP1}].narrativeChars 必须是正整数`, {p0: sfErrorP02, p1: sfErrorP1}))(`${(path)}`, `${(index)}`)
     }
     assertCount(value.hardConflictCount, `${path}[${index}].hardConflictCount`)
-    if (result.has(value.fixtureId)) throw new Error(`${path}.fixtureId 不得重复`)
+    if (result.has(value.fixtureId)) throw ((sfErrorP0) => new SfProjectCopyError("/source_efba168aae556d757c224346", `${sfErrorP0}.fixtureId 不得重复`, {p0: sfErrorP0}))(`${(path)}`)
     result.set(value.fixtureId, value)
   }
   return result
@@ -110,21 +111,21 @@ export function compareH4ConsistencyErrorDensityV1(input: {
   if (
     baselineById.size !== candidateById.size
     || [...baselineById.keys()].some(id => !candidateById.has(id))
-  ) throw new Error('baseline 与 candidate 必须包含相同 fixtureId')
+  ) throw new SfProjectCopyError("/source_44b82ead29756591849d38f3", 'baseline 与 candidate 必须包含相同 fixtureId')
   const pairs = [...baselineById.values()].map(baseline => {
     const candidate = candidateById.get(baseline.fixtureId)!
     return { baseline, candidate }
   })
   const baselineDensity = meanDensity(pairs.map(pair => pair.baseline))
-  if (baselineDensity <= 0) throw new Error('baseline density 必须大于 0 才能计算相对下降')
+  if (baselineDensity <= 0) throw new SfProjectCopyError("/source_1b9c7468c1af43ac7ebee2ca", 'baseline density 必须大于 0 才能计算相对下降')
   const candidateDensity = meanDensity(pairs.map(pair => pair.candidate))
   const bootstrapSamples = input.bootstrapSamples ?? 2_000
   if (!Number.isInteger(bootstrapSamples) || bootstrapSamples < 200 || bootstrapSamples > 20_000) {
-    throw new Error('bootstrapSamples 必须在 200 到 20000 之间')
+    throw new SfProjectCopyError("/source_348694172d0c761d0e810800", 'bootstrapSamples 必须在 200 到 20000 之间')
   }
   const seed = input.seed ?? 0x48415234
   if (!Number.isInteger(seed) || seed < 0 || seed > 0xffff_ffff) {
-    throw new Error('seed 必须是 uint32')
+    throw new SfProjectCopyError("/source_9cfa712536d798a40d006ce3", 'seed 必须是 uint32')
   }
   const random = seededRandom(seed)
   const reductions: number[] = []
@@ -141,7 +142,7 @@ export function compareH4ConsistencyErrorDensityV1(input: {
     reductions.push(1 - meanDensity(sampledCandidate) / sampledBaselineDensity)
   }
   if (reductions.length < Math.ceil(bootstrapSamples * 0.9)) {
-    throw new Error('有效 bootstrap 样本不足，baseline 零密度配对过多')
+    throw new SfProjectCopyError("/source_72af516645ebbda4a5881a2b", '有效 bootstrap 样本不足，baseline 零密度配对过多')
   }
   return {
     schemaVersion: 1,

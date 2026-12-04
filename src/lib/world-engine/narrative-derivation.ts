@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import { verifyWorkspaceContentRevisionV1 } from '../authoring/content-revision'
 import { db } from '../db/schema'
@@ -29,7 +30,7 @@ async function captureIndependent(scope: WorkspaceScope, selectedTables?: readon
       db.projects.get(scope.projectId), db.worlds.get(scope.worldId), db.works.get(scope.workId),
     ])
     if (!project || !world || !work || world.projectId !== project.id || work.projectId !== project.id || work.worldId !== world.id
-      || project.workspacePurpose !== 'independent-work' || effectiveWorkKind(work) !== 'novel') throw Error('[derivation] 只有独立长篇或短篇小说可以派生世界')
+      || project.workspacePurpose !== 'independent-work' || effectiveWorkKind(work) !== 'novel') throw new SfProjectCopyError("/source_2ea2f06460e2f9b2276300a9", '[derivation] 只有独立长篇或短篇小说可以派生世界')
     const capture = await Dexie.Promise.resolve(captureNarrativeDomainInTransactionV1({ scope, owner: { kind: 'work', workCode: work.code } }))
     return { project, world, work, ...deriveNarrativeSemanticTransferV1({ capture, project, world, work, selectedTables }) }
   })
@@ -47,7 +48,7 @@ async function copyConfirmedAnnotations(source: NarrativeDomainCaptureV1, target
       if (sourceHash !== row.narrativeAuthorityV1.contentHash) continue
       const copied = target.rows.get(spec.name)?.find(item => item[spec.resourceIdentity!.field] === row[spec.resourceIdentity!.field])
       if (!copied || await hashNarrativeDomainSourceV1({ ...target, worldCode: source.worldCode, workCode: source.workCode }, spec.name, copied) !== sourceHash) {
-        throw Error('[derivation] 复制后的正文、注释、稳定身份或引用与来源不一致')
+        throw new SfProjectCopyError("/source_8d113cef1f7da3d69ac25523", '[derivation] 复制后的正文、注释、稳定身份或引用与来源不一致')
       }
       const prepared = await prepareNarrativeDomainConfirmationV1({ capture: target, current: copied, table: spec.name,
         expectedSourceHash: await hashNarrativeDomainSourceV1(target, spec.name, copied), annotations: {} })
@@ -74,7 +75,7 @@ export async function deriveNarrativeNovelToWorldV4(input: DeriveNovelToWorldInp
   const source = await captureIndependent(sourceScope, request.selectedTables)
   if (request.expectedSourceRevision) {
     const expected = await verifyWorkspaceContentRevisionV1(request.expectedSourceRevision, { scope: sourceScope, worldGroupId: null })
-    if (!expected.fresh) throw Error('[derivation] 作者预览后源作品已变化，请重新检查来源再派生世界草稿')
+    if (!expected.fresh) throw new SfProjectCopyError("/source_10ad4940b8bec9897360439c", '[derivation] 作者预览后源作品已变化，请重新检查来源再派生世界草稿')
   }
   const sourceJson = sourceState(source), sourceContentHash = await hashNarrativeValueV1(source.transfer)
   const projection = await projectNarrativeDomainCaptureV1(source.capture, { branchKey: 'canon' })
@@ -103,7 +104,7 @@ export async function deriveNarrativeNovelToWorldV4(input: DeriveNovelToWorldInp
   const compiled = await compileNarrativeReleaseInWorkerV1(capturedInput)
   const { narrative: _narrative, semanticRootHash: _root, indexDescriptor: _index, ...compiledSource } = compiled.manifest
   if (canonicalNarrativeJsonV1(compiledSource) !== inputJson
-    || canonicalNarrativeJsonV1(compiled.manifest) !== compiled.manifestJson) throw Error('[derivation] 编译结果与准备来源不一致')
+    || canonicalNarrativeJsonV1(compiled.manifest) !== compiled.manifestJson) throw new SfProjectCopyError("/source_dc158a1786879c22491a28a0", '[derivation] 编译结果与准备来源不一致')
   await verifyWorldReleaseContentV4({ manifest: compiled.manifest, expectedContentHash: compiled.contentHash, index: compiled.index })
 
   const { backup, bindings } = prepareNarrativeDerivationBackupV4(transfer, source.exportIds)
@@ -116,14 +117,14 @@ export async function deriveNarrativeNovelToWorldV4(input: DeriveNovelToWorldInp
     // Source read and every target write share the registered import transaction.
     // No Worker, network or whole-release verification holds this transaction.
     if (sourceState(await captureIndependent(sourceScope, request.selectedTables)) !== sourceJson) {
-      throw Error('[derivation:stale] 派生期间源作品已变化，请重新审阅后派生')
+      throw new SfProjectCopyError("/source_dc363f24243c196e1f7a1078", '[derivation:stale] 派生期间源作品已变化，请重新审阅后派生')
     }
     const targetScope = await resolveScope({ projectId: targetProjectId })
     const targetProject = (await db.projects.get(targetProjectId))!
     const targetWorld = (await db.worlds.get(targetScope.worldId))!, targetWork = (await db.works.get(targetScope.workId))!
     if (targetProject.workspaceUid !== workspaceUid || targetWorld.code !== worldCode || targetWork.code !== workCode
       || (await db.worlds.where('code').equals(worldCode).count()) !== 1) {
-      throw Error('[derivation:identity] 新世界身份冲突，未保存派生目标')
+      throw new SfProjectCopyError("/source_d9d4b945ebcf61067a0a61d0", '[derivation:identity] 新世界身份冲突，未保存派生目标')
     }
     await nameDerivedWorldV1(targetScope, targetName, description)
     const now = Date.now()
@@ -139,7 +140,7 @@ export async function deriveNarrativeNovelToWorldV4(input: DeriveNovelToWorldInp
       includeWorkSources: true, selectedTables: transfer.selectedTables, compilerVersion: capturedInput.compilerVersion }))
     await Dexie.Promise.resolve(reconcileNarrativeDerivationBackupV4({ scope: targetScope, current: current.input,
       targetIds: current.exportIds, bindings, frozenContentHash: compiled.contentHash, frozenConfirmations }))
-    if (canonicalNarrativeJsonV1(current.input) !== inputJson) throw Error('[derivation] 导入后的来源与已验证编译不一致')
+    if (canonicalNarrativeJsonV1(current.input) !== inputJson) throw new SfProjectCopyError("/source_6684d75860aa278e4524c90c", '[derivation] 导入后的来源与已验证编译不一致')
     const revision: WorldRevision = { projectId: targetProjectId, worldId: targetScope.worldId, parentRevisionId: null,
       revision: 1, label: `源自《${source.work.title}》的叙事世界快照`, manifestJson: compiled.manifestJson,
       contentHash: compiled.contentHash, createdAt: now, updatedAt: now }
@@ -157,6 +158,6 @@ export async function deriveNarrativeNovelToWorldV4(input: DeriveNovelToWorldInp
     result = { sourceScope, targetScope, targetProjectId, revision, release,
       derivation: { ...row, id, targetRevisionId: revision.id!, targetReleaseId: release?.id ?? null } }
   } })
-  if (!result) throw Error('[derivation] 导入事务未返回完整派生结果')
+  if (!result) throw new SfProjectCopyError("/source_fb3621d40a7b66bc0a33d79a", '[derivation] 导入事务未返回完整派生结果')
   return result
 }

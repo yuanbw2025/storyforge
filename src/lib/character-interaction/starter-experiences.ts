@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {DEFAULT_CHAT_SETTINGS_V3, parseChatAuthoringSettings, type ChatAuthoringSettingsV3} from './authoring-contract'
 import {createChatDraftV1} from './draft-service'
 import type {ChatPrivateCharacterV1} from './private-character'
@@ -73,7 +74,7 @@ export function listChatStarterExperiencesV1() {
 }
 export function previewChatStarterExperienceV1(id: string) {
   const starter = starters.find(item => item.id === id)
-  if (!starter) throw new Error('原创体验起稿不存在，请重新选择')
+  if (!starter) throw new SfProjectCopyError("/source_44c42a9838f739ea9a37c1bd", '原创体验起稿不存在，请重新选择')
   const value = structuredClone(starter)
   const settings: ChatAuthoringSettingsV3 = {...structuredClone(DEFAULT_CHAT_SETTINGS_V3),
     mode: value.characters.length > 1 ? 'multi' : 'single', playerRole: value.playerRole, openingSituation: value.openingSituation,

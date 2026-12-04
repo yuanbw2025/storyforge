@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -204,7 +205,7 @@ export default function BuildInspector({
     setError("");
     try {
       await queue.current;
-      if(saveFailure.current)throw new Error("编辑尚未成功保存，请刷新解决冲突后提交。")
+      if(saveFailure.current)throw new SfProjectCopyError("/source_8f2e9de0e96232c2f510a68e", "编辑尚未成功保存，请刷新解决冲突后提交。")
       validateAvgEditorV1(pkg);
       await prepareAvgRevisionV1({
         scope,

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { parseAvgAudioProcessingRecipeV2, type AvgAudioProcessingRecipeV2, type AvgAudioDynamicsObservationV2 } from './audio-processing-contract-v2'
 import { quantizeAvgAudioGainSampleV1 } from './audio-gain-kernel'
 import { avgNumber } from './protocol-validation'
@@ -26,7 +27,7 @@ export function planAvgAudioDspLayoutV2(input: Omit<AvgAudioDspInputV2, 'pcm'>) 
     || Math.abs(Math.round(sampleCount * 1000 / sourceSampleRateHz) - Math.round(outputSampleCount * 1000 / outputSampleRateHz)) > 1
     || !bypass && (phases > AVG_AUDIO_DSP_MAX_PHASES_V2 || taps > AVG_AUDIO_DSP_MAX_TAPS_V2
       || outputSampleCount * taps * channelCount + phases * taps > AVG_AUDIO_DSP_MAX_RESAMPLE_MACS_V2)) {
-    throw new Error('[avg-audio-process] 明确重采样超过有限帧数、相位、运算或时长上限，原件保留')
+    throw new SfProjectCopyError("/source_3355a34230d1f0a724633323", '[avg-audio-process] 明确重采样超过有限帧数、相位、运算或时长上限，原件保留')
   }
   return { recipe, channelCount, sampleCount, sourceSampleRateHz, outputSampleRateHz, outputSampleCount, cutoff, radius, halfTaps, taps, phases, bypass }
 }
@@ -37,7 +38,7 @@ export function executeAvgAudioDspPcmV2(input: AvgAudioDspInputV2) {
   const layout = planAvgAudioDspLayoutV2(input), { recipe, channelCount, sampleCount, sourceSampleRateHz,
     outputSampleRateHz, outputSampleCount, cutoff, radius, halfTaps, taps, phases, bypass } = layout
   if (!(input.pcm instanceof ArrayBuffer) || input.pcm.byteLength > 32 * 1024 * 1024
-    || input.pcm.byteLength !== sampleCount * channelCount * 2) throw new Error('[avg-audio-process] 原始PCM布局与冻结来源不一致')
+    || input.pcm.byteLength !== sampleCount * channelCount * 2) throw new SfProjectCopyError("/source_a8e2dbfce1dde6fcebac0101", '[avg-audio-process] 原始PCM布局与冻结来源不一致')
   const source = new DataView(input.pcm), values = new Float64Array(outputSampleCount * channelCount)
   const kernels = new Map<number, Float64Array>(), divisor = gcd(sourceSampleRateHz, outputSampleRateHz)
   const phaseStep = sourceSampleRateHz / divisor
@@ -66,7 +67,7 @@ export function executeAvgAudioDspPcmV2(input: AvgAudioDspInputV2) {
     const weights = kernel((frame * phaseStep) % phases), start = center - halfTaps + 1
     let sum = 0
     for (let tap = 0; tap < taps; tap++) { const at = start + tap; if (at >= 0 && at < sampleCount) sum += weights[tap] }
-    if (!Number.isFinite(sum) || Math.abs(sum) < 1e-12) throw new Error('[avg-audio-process] 重采样边界核无法归一化')
+    if (!Number.isFinite(sum) || Math.abs(sum) < 1e-12) throw new SfProjectCopyError("/source_e791b3e38d795a2bb01a29fc", '[avg-audio-process] 重采样边界核无法归一化')
     for (let ch = 0; ch < channelCount; ch++) {
       let value = 0
       for (let tap = 0; tap < taps; tap++) {
@@ -109,7 +110,7 @@ export function executeAvgAudioDspPcmV2(input: AvgAudioDspInputV2) {
     }
     for (let ch = 0; ch < channelCount; ch++) {
       const sample = quantizeAvgAudioGainSampleV1(values[frame * channelCount + ch], envelope)
-      if (!Number.isFinite(sample) || dynamics && Math.abs(sample) > ceiling) throw new Error('[avg-audio-process] 动态输出未满足明确采样峰值上限')
+      if (!Number.isFinite(sample) || dynamics && Math.abs(sample) > ceiling) throw new SfProjectCopyError("/source_b01d20f07a63fc02db420af3", '[avg-audio-process] 动态输出未满足明确采样峰值上限')
       view.setInt16((frame * channelCount + ch) * 2, sample, true)
     }
   }

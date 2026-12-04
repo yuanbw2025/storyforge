@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../i18n/project-copy-react"
@@ -144,7 +145,7 @@ export default function TidemarkEchoPage() {
   })
   const arrive = useCallback((destination: PlaceKey) => void run(async () => {
     const latest = useAdventureGamePlayerStore.getState()
-    if (latest.selectedManifest?.definition.productKey !== ECHO_ID) throw new Error('当前存档不属于两声之间。')
+    if (latest.selectedManifest?.definition.productKey !== ECHO_ID) throw new SfProjectCopyError("/source_98cb110e706a87eb6f4bb4b5", '当前存档不属于两声之间。')
     const from = latest.runtimeState.adventure!.currentLocationKey
     const node = latest.runtimeState.narrative?.currentNodeKey
     const showStory = SCENES.find(row=>row.key===node)?.place===destination && !shown.current.has(`${latest.selectedSessionId}:${node}`)

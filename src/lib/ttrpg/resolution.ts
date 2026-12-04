@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   TtrpgDegreeV2,
   TtrpgResolutionOutcomeV2,
@@ -16,7 +17,7 @@ const DEGREE_RANK_V2: Record<TtrpgDegreeV2, number> = {
 }
 
 function fail(message: string): never {
-  throw new Error(`[ttrpg-resolution] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_47f5732e50990f078608ed2e", `[ttrpg-resolution] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function finite(value: unknown, label: string, minimum = -1_000_000, maximum = 1_000_000): number {

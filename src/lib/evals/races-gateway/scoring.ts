@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { RACES_GATEWAY_EVAL_FIXTURES_V1 } from './fixtures'
 import type {
   RacesGatewayBlindGradeV1,
@@ -29,18 +30,18 @@ function rate<T>(items: readonly T[], predicate: (item: T) => boolean): number {
 
 export function parseRacesGatewayBlindGradeV1(raw: string): RacesGatewayBlindGradeV1 {
   let value: unknown
-  try { value = JSON.parse(raw.trim()) } catch { throw new Error('RACE-6 grader 返回了非法 JSON') }
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('RACE-6 grader 结果必须是对象')
+  try { value = JSON.parse(raw.trim()) } catch { throw new SfProjectCopyError("/source_f5129ce4352c3b82d04fee17", 'RACE-6 grader 返回了非法 JSON') }
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_2f37bb4240d586d494142c73", 'RACE-6 grader 结果必须是对象')
   const row = value as Record<string, unknown>
   const keys = [
     'placeholder', 'titleOveranchored', 'concrete', 'constraintsRespected',
     'addsUsefulInformation', 'irrelevantMaterial', 'reason',
   ]
   if (Object.keys(row).length !== keys.length || Object.keys(row).some(key => !keys.includes(key))) {
-    throw new Error('RACE-6 grader 字段不在闭集')
+    throw new SfProjectCopyError("/source_66210d8ec4db98394dda4ad2", 'RACE-6 grader 字段不在闭集')
   }
-  for (const key of keys.slice(0, 6)) if (typeof row[key] !== 'boolean') throw new Error(`RACE-6 grader ${key} 必须是 boolean`)
-  if (typeof row.reason !== 'string' || !row.reason.trim() || row.reason.length > 500) throw new Error('RACE-6 grader reason 无效')
+  for (const key of keys.slice(0, 6)) if (typeof row[key] !== 'boolean') throw ((sfErrorP02) => new SfProjectCopyError("/source_b4bdbccd4cd05672fb02cbb6", `RACE-6 grader ${sfErrorP02} 必须是 boolean`, {p0: sfErrorP02}))(`${(key)}`)
+  if (typeof row.reason !== 'string' || !row.reason.trim() || row.reason.length > 500) throw new SfProjectCopyError("/source_9d24fda0ab94cefa88251de9", 'RACE-6 grader reason 无效')
   return row as unknown as RacesGatewayBlindGradeV1
 }
 
@@ -55,7 +56,7 @@ export function parseRacesGatewayBlindGradeCompletionV2(
   } catch (error) {
     if (/^(length|max_tokens)$/i.test(finishReason?.trim() ?? '')) {
       const detail = error instanceof Error ? error.message : String(error)
-      throw new Error(`RACE-6 grader 输出被截断：${detail}`)
+      throw ((sfErrorP0) => new SfProjectCopyError("/source_71f36fd3cf6d9c48a88f4a35", `RACE-6 grader 输出被截断：${sfErrorP0}`, {p0: sfErrorP0}))(`${(detail)}`)
     }
     throw error
   }

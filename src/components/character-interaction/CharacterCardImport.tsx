@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import {useEffect, useRef, useState} from 'react'
@@ -17,7 +18,7 @@ export default function CharacterCardImport({disabled, onImport}: {disabled: boo
     if (!file) {setReading(false); return}
     setReading(true)
     try {
-      if (file.size > CHAT_CARD_FILE_LIMIT) throw new Error('角色卡文件不能超过 16 MiB')
+      if (file.size > CHAT_CARD_FILE_LIMIT) throw new SfProjectCopyError("/source_dc65e29587de8f9cafe1c9b8", '角色卡文件不能超过 16 MiB')
       const next = await previewChatCharacterCardV2({bytes: await file.arrayBuffer(), fileName: file.name})
       if (id === generation.current) setPreview(next)
     } catch (cause) {if (id === generation.current) setError(cause instanceof Error ? cause.message : String(cause))}

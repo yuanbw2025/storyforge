@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { assertPromptParameterLabels } from '../../i18n/prompt-contract.mjs'
 import { isLangCode, type LangCode } from '../../i18n/catalog'
 import { translatePromptExecutionText } from '../../i18n/prompt-execution-text'
@@ -137,7 +138,7 @@ function instructionResourceVersion(value: unknown, moduleKey: GovernedPromptMod
 }
 
 function fail(message: string): never {
-  throw new Error(`Prompt 执行契约无效：${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_e6f8df8201cbf47df3d48d54", `Prompt 执行契约无效：${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

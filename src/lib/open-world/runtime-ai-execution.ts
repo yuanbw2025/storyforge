@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {
   assertAgentSkillExecutionBindingIntegrityV2,
   projectFrozenAgentSkillDefinitionV1,
@@ -37,7 +38,7 @@ export {
 } from './runtime-ai-context'
 
 function fail(message: string): never {
-  throw new Error(`[text-open-world-runtime-ai-execution] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_87e3313dbc025f7829207068", `[text-open-world-runtime-ai-execution] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function routeCategory(skillId: TextOpenWorldRuntimeAISkillIdV1): string {

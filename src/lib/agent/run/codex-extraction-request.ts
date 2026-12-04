@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { CodexGenerationErrorV1 } from '../../../i18n/codex-generation'
 import type { ContextMaterialAllocationV2, ExplicitAuthorConsumptionConstraintsV2 } from '../../types/agent-run'
 import { freezeAIRequestAssessmentContextV2, prepareAIRequestV2 } from '../../ai/client'
@@ -86,15 +87,15 @@ export async function parseCodexExtractionRequestBindingV1(value: unknown, field
     || row.version !== 'codex-extraction-request-binding-v1' || row.taskKind !== (policy.operation === 'extract' ? 'extraction' : 'creation')
     || !(row.presetId === null || typeof row.presetId === 'string' && row.presetId.length > 0 && row.presetId.length <= 500)
     || ![null, 'missing-preset', 'missing-api-key'].includes(row.fallbackReason)
-    || typeof row.bindingHash !== 'string' || !/^[a-f0-9]{64}$/.test(row.bindingHash)) throw new Error('词条拆分的冻结模型绑定无效。')
+    || typeof row.bindingHash !== 'string' || !/^[a-f0-9]{64}$/.test(row.bindingHash)) throw new SfProjectCopyError("/source_8f661b6c59585c546cf089be", '词条拆分的冻结模型绑定无效。')
   const settings = parseProseRequestSettingsV1(row.settings), capacity = settings.modelCapacity
   if (!capacity || settings.stream || !Number.isSafeInteger(row.outputBudgetTokens) || row.outputBudgetTokens < 1
     || row.outputBudgetTokens > CODEX_EXTRACTION_OUTPUT_LIMIT_V1
     || (settings.requested.maxTokens !== 0 && settings.requested.maxTokens !== row.outputBudgetTokens)
     || row.inputBudgetTokens !== Math.min(CODEX_EXTRACTION_INPUT_LIMIT_V1, modelInputBudgetV1(capacity, row.outputBudgetTokens).inputBudget)
-    || canonicalStringify(row.responseOptions) !== canonicalStringify(codexEntryTransportOptionsV1(settings, fields, policy) ?? null)) throw new Error('词条拆分的冻结参数与预算不一致。')
+    || canonicalStringify(row.responseOptions) !== canonicalStringify(codexEntryTransportOptionsV1(settings, fields, policy) ?? null)) throw new SfProjectCopyError("/source_f7dc3c2d80555a6c124e220d", '词条拆分的冻结参数与预算不一致。')
   const { bindingHash, ...body } = row
-  if (await hashCanonicalValue(body) !== bindingHash) throw new Error('词条拆分的冻结模型绑定 hash 不匹配。')
+  if (await hashCanonicalValue(body) !== bindingHash) throw new SfProjectCopyError("/source_741be8303e55bac9bd0c7c64", '词条拆分的冻结模型绑定 hash 不匹配。')
   return structuredClone(row)
 }
 

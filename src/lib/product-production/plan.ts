@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { sumProductTaskBudgetReservationsV1 } from './task-budget-totals'
 import {CHAT_OPENING_DEVELOPMENT_GATE_V3} from '../character-interaction/opening-development'
 import {CHAT_OPENING_AGENCY_GATE_V2} from '../character-interaction/opening-agency'
@@ -112,7 +113,7 @@ export function textAdventureProductionBudgetFloorV1(
   brief: ProductProductionBriefV3,
 ): TextAdventureProductionBudgetFloorV1 {
   if (brief.intent.productType !== 'text-adventure' || !brief.textAdventure) {
-    throw new Error('[product-production-plan] 预算底线只适用于文字冒险 Brief')
+    throw new SfProjectCopyError("/source_e51ee31ff13af1ecf3ba9ac2", '[product-production-plan] 预算底线只适用于文字冒险 Brief')
   }
   const activeVisual = brief.media.imageCount > 0
     || brief.capabilityRequirements.some(requirement => requirement.mediaClass === 'image')
@@ -169,7 +170,7 @@ export function textAdventureProductionBudgetFloorV1(
   }
 }
 
-function fail(message: string): never { throw new Error(`[product-production-plan] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_393590efd1348439e928e839", `[product-production-plan] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 function record(value: unknown, label: string): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) fail(`${label} 必须是对象`)
   return value as Record<string, unknown>

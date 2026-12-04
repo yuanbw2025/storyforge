@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { hashCanonicalValue } from '../agent/run/hash'
 
 export const PRODUCT_PLATFORM_DEPLOYMENT_SCENARIOS_V1 = [
@@ -63,21 +64,21 @@ export class ProductPlatformDeploymentScenarioErrorV1 extends Error {
 function stableId(value: unknown, label: string, maximum: number): string {
   if (typeof value !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._:/-]*$/.test(value)
     || value.length < 1 || value.length > maximum) {
-    throw new Error(`[product-platform-deployment:protocol] ${label} 无效`)
+    throw ((sfErrorP04) => new SfProjectCopyError("/source_397e6685c11719dc9b74031c", `[product-platform-deployment:protocol] ${sfErrorP04} 无效`, {p0: sfErrorP04}))(`${(label)}`)
   }
   return value
 }
 
 function sha(value: unknown, label: string): string {
   if (typeof value !== 'string' || !/^[0-9a-f]{64}$/.test(value)) {
-    throw new Error(`[product-platform-deployment:protocol] ${label} 无效`)
+    throw ((sfErrorP03) => new SfProjectCopyError("/source_397e6685c11719dc9b74031c", `[product-platform-deployment:protocol] ${sfErrorP03} 无效`, {p0: sfErrorP03}))(`${(label)}`)
   }
   return value
 }
 
 function timestamp(value: unknown, label: string): number {
   if (!Number.isInteger(value) || Number(value) < 0) {
-    throw new Error(`[product-platform-deployment:protocol] ${label} 无效`)
+    throw ((sfErrorP02) => new SfProjectCopyError("/source_397e6685c11719dc9b74031c", `[product-platform-deployment:protocol] ${sfErrorP02} 无效`, {p0: sfErrorP02}))(`${(label)}`)
   }
   return Number(value)
 }
@@ -85,7 +86,7 @@ function timestamp(value: unknown, label: string): number {
 function exactKeys(value: Record<string, unknown>, expected: string[], label: string): void {
   const actual = Object.keys(value)
   if (actual.length !== expected.length || actual.some(key => !expected.includes(key))) {
-    throw new Error(`[product-platform-deployment:protocol] ${label} 字段不符合协议`)
+    throw ((sfErrorP0) => new SfProjectCopyError("/source_c485dc809b6edcaf0a98ac7d", `[product-platform-deployment:protocol] ${sfErrorP0} 字段不符合协议`, {p0: sfErrorP0}))(`${(label)}`)
   }
 }
 
@@ -114,14 +115,14 @@ export async function runProductPlatformDeploymentConformanceV1(input: {
   now?: () => number
 }): Promise<ProductPlatformDeploymentConformanceReceiptV1> {
   if (!['staging', 'production'].includes(String(input.environment))) {
-    throw new Error('[product-platform-deployment:protocol] environment 无效')
+    throw new SfProjectCopyError("/source_7f85d84a85cb4a2804012689", '[product-platform-deployment:protocol] environment 无效')
   }
   const deploymentId = stableId(input.deploymentId, 'deploymentId', 200)
   const deploymentTargetHash = sha(input.deploymentTargetHash, 'deploymentTargetHash')
   const serviceVersion = stableId(input.serviceVersion, 'serviceVersion', 100)
   const scenarioTimeoutMs = input.scenarioTimeoutMs ?? 120_000
   if (!Number.isInteger(scenarioTimeoutMs) || scenarioTimeoutMs < 100 || scenarioTimeoutMs > 10 * 60_000) {
-    throw new Error('[product-platform-deployment:configuration] scenarioTimeoutMs 无效')
+    throw new SfProjectCopyError("/source_286d2607fb32e031631ef976", '[product-platform-deployment:configuration] scenarioTimeoutMs 无效')
   }
   const now = input.now ?? (() => Date.now())
   const readNow = (label: string) => timestamp(now(), label)
@@ -198,7 +199,7 @@ export async function verifyProductPlatformDeploymentConformanceReceiptV1(
   input: unknown,
 ): Promise<ProductPlatformDeploymentConformanceReceiptV1> {
   if (!input || typeof input !== 'object' || Array.isArray(input)) {
-    throw new Error('[product-platform-deployment:protocol] receipt 必须是对象')
+    throw new SfProjectCopyError("/source_e88eb84bb53b57bfaebbda39", '[product-platform-deployment:protocol] receipt 必须是对象')
   }
   const receipt = input as Record<string, unknown>
   exactKeys(receipt, [
@@ -207,7 +208,7 @@ export async function verifyProductPlatformDeploymentConformanceReceiptV1(
   ], 'receipt')
   if (receipt.schema !== 'storyforge.product-platform-deployment-conformance' || receipt.version !== 1
     || !['staging', 'production'].includes(String(receipt.environment))) {
-    throw new Error('[product-platform-deployment:protocol] receipt 版本无效')
+    throw new SfProjectCopyError("/source_0a2f97097c95c092ff3ef7c0", '[product-platform-deployment:protocol] receipt 版本无效')
   }
   stableId(receipt.deploymentId, 'deploymentId', 200)
   stableId(receipt.serviceVersion, 'serviceVersion', 100)
@@ -217,11 +218,11 @@ export async function verifyProductPlatformDeploymentConformanceReceiptV1(
     || Number(receipt.startedAt) < 0 || Number(receipt.completedAt) < Number(receipt.startedAt)
     || typeof receipt.readyForPromotion !== 'boolean' || !Array.isArray(receipt.scenarios)
     || receipt.scenarios.length !== PRODUCT_PLATFORM_DEPLOYMENT_SCENARIOS_V1.length) {
-    throw new Error('[product-platform-deployment:protocol] receipt 状态无效')
+    throw new SfProjectCopyError("/source_f3d895a71c457b5ca891a5e6", '[product-platform-deployment:protocol] receipt 状态无效')
   }
   const scenarios = receipt.scenarios.map((value, index) => {
     if (!value || typeof value !== 'object' || Array.isArray(value)) {
-      throw new Error('[product-platform-deployment:protocol] scenario 无效')
+      throw new SfProjectCopyError("/source_ee674a9c421666b27dd4daa6", '[product-platform-deployment:protocol] scenario 无效')
     }
     const row = value as Record<string, unknown>
     exactKeys(row, [
@@ -239,36 +240,36 @@ export async function verifyProductPlatformDeploymentConformanceReceiptV1(
       || Number(row.completedAt) < Number(row.startedAt)
       || Number(row.completedAt) > Number(receipt.completedAt)
       || Number(row.durationMs) !== Number(row.completedAt) - Number(row.startedAt)) {
-      throw new Error('[product-platform-deployment:protocol] scenario 状态无效')
+      throw new SfProjectCopyError("/source_744bee889fbc097931d73e66", '[product-platform-deployment:protocol] scenario 状态无效')
     }
     if (row.status === 'passed') {
       if (row.code !== 'ok' || Number(row.assertionCount) < 1) {
-        throw new Error('[product-platform-deployment:protocol] passed scenario 证据无效')
+        throw new SfProjectCopyError("/source_c698beefacd759b6a8cb1afe", '[product-platform-deployment:protocol] passed scenario 证据无效')
       }
       sha(row.evidenceHash, 'scenario.evidenceHash')
     } else if (row.evidenceHash !== null || row.assertionCount !== 0 || row.code === 'ok') {
-      throw new Error('[product-platform-deployment:protocol] failed scenario 证据无效')
+      throw new SfProjectCopyError("/source_8863ca9a79731466ddacc992", '[product-platform-deployment:protocol] failed scenario 证据无效')
     }
     return row
   })
   const ready = scenarios.every(row => row.status === 'passed')
   for (let index = 1; index < scenarios.length; index += 1) {
     if (Number(scenarios[index].startedAt) < Number(scenarios[index - 1].completedAt)) {
-      throw new Error('[product-platform-deployment:protocol] scenario 时间顺序无效')
+      throw new SfProjectCopyError("/source_f797da6c2037187a9ad201a9", '[product-platform-deployment:protocol] scenario 时间顺序无效')
     }
   }
   const evidenceHashes = scenarios
     .filter(row => row.status === 'passed')
     .map(row => String(row.evidenceHash))
   if (new Set(evidenceHashes).size !== evidenceHashes.length) {
-    throw new Error('[product-platform-deployment:protocol] scenario 证据不得重用')
+    throw new SfProjectCopyError("/source_480b690621f6eb0cd20cbbe5", '[product-platform-deployment:protocol] scenario 证据不得重用')
   }
   if (receipt.readyForPromotion !== ready) {
-    throw new Error('[product-platform-deployment:protocol] promotion 裁决与 scenario 不一致')
+    throw new SfProjectCopyError("/source_7c9f12a6bb1c6d1b6bc6fa02", '[product-platform-deployment:protocol] promotion 裁决与 scenario 不一致')
   }
   const { receiptHash, ...body } = receipt
   if (await hashCanonicalValue(body) !== receiptHash) {
-    throw new Error('[product-platform-deployment:integrity] receipt hash 不匹配')
+    throw new SfProjectCopyError("/source_c127a9c11e09cca7d6ee87ea", '[product-platform-deployment:integrity] receipt hash 不匹配')
   }
   return structuredClone(input) as ProductPlatformDeploymentConformanceReceiptV1
 }

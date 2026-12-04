@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {supportsChatMaintainedPauseV1, CHAT_MAINTAINED_PAUSE_RULES_V1} from './maintained-pause-control'
 import {parseChatControlHandoffV1, type ChatControlHandoffV1} from './control-handoff-contract'
 import {supportsChatTurnCompletionV1, CHAT_TURN_COMPLETION_REVIEWER_V1} from './turn-completion'
@@ -19,18 +20,18 @@ export function supportsChatControlHandoffV1(version: string | undefined): boole
 /** New output envelope preserves the old action body exactly. The two results
  * are exclusive; null is explicit and never repaired into a missing field. */
 export function parseChatNarrativeOutcomeWireV1(value: unknown, producerVersion?: string): {outcome: 'action'; action: unknown} | {outcome: 'handoff'; handoff: ChatControlHandoffV1} {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('[chat-control-handoff] 运行结果必须是对象')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_f7a70c7d1cc88078eccd517e", '[chat-control-handoff] 运行结果必须是对象')
   const row = value as Record<string, unknown>
-  if (Object.keys(row).sort().join(',') !== 'action,handoff,outcome') throw new Error('[chat-control-handoff] 运行结果字段不完整或含额外写入')
+  if (Object.keys(row).sort().join(',') !== 'action,handoff,outcome') throw new SfProjectCopyError("/source_81e0e2e56da536acca9dfa44", '[chat-control-handoff] 运行结果字段不完整或含额外写入')
   if (row.outcome === 'action' && row.handoff === null && row.action && typeof row.action === 'object' && !Array.isArray(row.action)) return {outcome: 'action', action: row.action}
   if (row.outcome === 'handoff' && row.action === null) {
     const handoff = parseChatControlHandoffV1(row.handoff)
-    if (handoff.version === 4 && !supportsChatPlayerAcknowledgementV1(producerVersion)) throw new Error('[chat-player-acknowledgement] 旧生成合同不能静默承接新的玩家回应')
-    if (handoff.version === 3 && !supportsChatMaintainedPauseV1(producerVersion)) throw new Error('[chat-maintained-pause] 旧生成合同不能维持已有暂停')
-    if (handoff.version === 2 && !chatTurnEndReviewerForProducerV1(producerVersion)) throw new Error('[chat-turn-end] 旧生成合同不能输出本轮结束控制')
+    if (handoff.version === 4 && !supportsChatPlayerAcknowledgementV1(producerVersion)) throw new SfProjectCopyError("/source_bd00e0f8789dc8495b63f8b1", '[chat-player-acknowledgement] 旧生成合同不能静默承接新的玩家回应')
+    if (handoff.version === 3 && !supportsChatMaintainedPauseV1(producerVersion)) throw new SfProjectCopyError("/source_f36cb6a2e190e03b3260ab21", '[chat-maintained-pause] 旧生成合同不能维持已有暂停')
+    if (handoff.version === 2 && !chatTurnEndReviewerForProducerV1(producerVersion)) throw new SfProjectCopyError("/source_dae5979dd1ace1eb2578fbc4", '[chat-turn-end] 旧生成合同不能输出本轮结束控制')
     return {outcome: 'handoff', handoff}
   }
-  throw new Error('[chat-control-handoff] 行动与交还控制必须互斥，不能省略或混合结果')
+  throw new SfProjectCopyError("/source_63db169c528c76bbb7bb9cc4", '[chat-control-handoff] 行动与交还控制必须互斥，不能省略或混合结果')
 }
 
 type Schema = Record<string, unknown>
@@ -79,9 +80,9 @@ export function assertChatControlHandoffBindingsV1(contract: {
   const bindings = contract.executionBindings ?? []
   const producer = bindings.find(binding => binding.stepId === 'interaction:runtime-candidate')?.promptVersion
   const turnEnd = !!chatTurnEndReviewerForProducerV1(producer)
-  if (handoff?.version === 4 && !supportsChatPlayerAcknowledgementV1(producer)) throw new Error('[chat-player-acknowledgement] 新玩家回应控制缺少版本化生成及独立审查合同')
-  if (handoff?.version === 3 && !supportsChatMaintainedPauseV1(producer)) throw new Error('[chat-maintained-pause] 维持已有暂停缺少新版本生成及审查合同')
-  if (handoff?.version === 2 && !turnEnd) throw new Error('[chat-turn-end] 本轮结束控制缺少新版本生成及审查合同')
+  if (handoff?.version === 4 && !supportsChatPlayerAcknowledgementV1(producer)) throw new SfProjectCopyError("/source_c90d973e67d0263d17928979", '[chat-player-acknowledgement] 新玩家回应控制缺少版本化生成及独立审查合同')
+  if (handoff?.version === 3 && !supportsChatMaintainedPauseV1(producer)) throw new SfProjectCopyError("/source_453e82f0c615ed0e9efea905", '[chat-maintained-pause] 维持已有暂停缺少新版本生成及审查合同')
+  if (handoff?.version === 2 && !turnEnd) throw new SfProjectCopyError("/source_ea652563e8ad9b5bfa696eb9", '[chat-turn-end] 本轮结束控制缺少新版本生成及审查合同')
   const current = turnEnd || producer === CHAT_CONTROL_HANDOFF_PRODUCER_V2 || producer === CHAT_CONTROL_HANDOFF_PRODUCER_V3 || producer === CHAT_CONTROL_HANDOFF_PRODUCER_V4 || producer === CHAT_CONTROL_HANDOFF_PRODUCER_V5 || supportsChatTurnCompletionV1(producer)
   const expected = [
     ['interaction:action-choice', 'character.chat-narrative-action', current ? producer : CHAT_CONTROL_HANDOFF_PRODUCER_V1],
@@ -90,5 +91,5 @@ export function assertChatControlHandoffBindingsV1(contract: {
   ]
   if (bindings.length !== 3 || expected.some(([stepId, skillId, promptVersion]) => bindings.filter(binding => binding.stepId === stepId
     && binding.skillId === skillId && binding.promptVersion === promptVersion).length !== 1)
-    || contract.budget.maxModelCalls !== 3 || contract.budget.maxAttemptsPerStep !== 1) throw new Error('[chat-control-handoff] 交还控制缺少版本化选择、结果与独立审查合同')
+    || contract.budget.maxModelCalls !== 3 || contract.budget.maxAttemptsPerStep !== 1) throw new SfProjectCopyError("/source_e01050154154c16a7f409bba", '[chat-control-handoff] 交还控制缺少版本化选择、结果与独立审查合同')
 }

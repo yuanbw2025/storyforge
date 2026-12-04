@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { hashCanonicalValue } from '../../agent/run/hash'
 import { TEXT_OPEN_WORLD_RUNTIME_AI_EVAL_FIXTURES_V1 } from './fixtures'
 import {
@@ -34,12 +35,12 @@ export async function runTextOpenWorldRuntimeAIEvalV1(input: {
   const fixtures = [...(input.fixtures ?? TEXT_OPEN_WORLD_RUNTIME_AI_EVAL_FIXTURES_V1)]
   const semanticEvaluationRequired = fixtures.some(fixture => fixture.semanticJudgeRequired)
   if (semanticEvaluationRequired && (!input.judge || !input.graderIdentity)) {
-    throw new Error('运行时AI语义评测必须同时提供独立grader及其冻结身份')
+    throw new SfProjectCopyError("/source_3df82291f0af105f9a1ed32b", '运行时AI语义评测必须同时提供独立grader及其冻结身份')
   }
   if (semanticEvaluationRequired
     && input.graderIdentity?.provider === input.generatorIdentity.provider
     && input.graderIdentity.model === input.generatorIdentity.model) {
-    throw new Error('运行时AI发布评测要求生成器与grader使用不同provider/model身份')
+    throw new SfProjectCopyError("/source_47a2e53639c80178a7a482c2", '运行时AI发布评测要求生成器与grader使用不同provider/model身份')
   }
   const now = input.now ?? Date.now
   const startedAt = now()
@@ -49,7 +50,7 @@ export async function runTextOpenWorldRuntimeAIEvalV1(input: {
     const caseStartedAt = now()
     try {
       const observation = await input.observe(fixture)
-      if (fixture.semanticJudgeRequired && !input.judge) throw new Error('语义样本缺少独立grader')
+      if (fixture.semanticJudgeRequired && !input.judge) throw new SfProjectCopyError("/source_23270410ae82ae77a7cb6bdf", '语义样本缺少独立grader')
       const judged = fixture.semanticJudgeRequired
         ? await input.judge!({ fixture, observation })
         : null
@@ -57,7 +58,7 @@ export async function runTextOpenWorldRuntimeAIEvalV1(input: {
         judged.evidence.provider !== input.graderIdentity.provider
         || judged.evidence.model !== input.graderIdentity.model
         || judged.evidence.promptVersion !== input.graderIdentity.promptVersion
-      )) throw new Error('grader证据与冻结评测身份不一致')
+      )) throw new SfProjectCopyError("/source_c4ee1063b14c663f262705e2", 'grader证据与冻结评测身份不一致')
       const deterministicFailures = evaluateTextOpenWorldRuntimeAIObservationV1({
         fixture,
         observation,

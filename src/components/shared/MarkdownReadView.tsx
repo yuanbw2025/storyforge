@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { useTranslation } from '../../i18n'
 import { displayMarkdown, type MarkdownKey } from '../../i18n/markdown'
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react'
@@ -15,7 +16,7 @@ const codeStyle = { fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace'
 function renderMarkdown(value: string, text: (key: MarkdownKey, params?: import('../../i18n/types').MessageParams) => string): ReactNode {
   let remaining = 20_000
   const nodes = (tokens: Token[], depth = 0): ReactNode[] => tokens.map((token, index) => {
-    if (--remaining < 0 || depth > 40) throw new Error('Markdown display limit')
+    if (--remaining < 0 || depth > 40) throw new SfProjectCopyError("/source_742bad35a86ddc424f6dffcc", 'Markdown display limit')
     const t = token as MarkedToken
     const children = (nested: Token[]) => nodes(nested, depth + 1)
     const literal = <span style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{token.raw}</span>

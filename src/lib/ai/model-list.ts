@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { buildOpenAIEndpoint } from './openai-endpoint'
 
 interface FetchOpenAIModelsOptions {
@@ -25,12 +26,12 @@ export async function fetchOpenAIModels({
     })
 
     if (!response.ok) {
-      throw new Error(`模型列表请求失败（HTTP ${response.status}）`)
+      throw ((sfErrorP0) => new SfProjectCopyError("/source_8e14d8ec0c547e9c56c4be68", `模型列表请求失败（HTTP ${sfErrorP0}）`, {p0: sfErrorP0}))(`${(response.status)}`)
     }
 
     const body: unknown = await response.json()
     if (!body || typeof body !== 'object' || !Array.isArray((body as { data?: unknown }).data)) {
-      throw new Error('模型列表响应格式无效，服务需兼容 OpenAI /v1/models')
+      throw new SfProjectCopyError("/source_9892c32e84213b8b9966d9e0", '模型列表响应格式无效，服务需兼容 OpenAI /v1/models')
     }
 
     const models = (body as { data: unknown[] }).data
@@ -41,10 +42,10 @@ export async function fetchOpenAIModels({
     return [...new Set(models)].sort((left, right) => left.localeCompare(right))
   } catch (error) {
     if (error instanceof Error && error.name === 'AbortError') {
-      throw new Error('刷新模型列表超时，请确认本地模型服务已启动')
+      throw new SfProjectCopyError("/source_01c94735bc88a5bd71df46e7", '刷新模型列表超时，请确认本地模型服务已启动')
     }
     if (error instanceof TypeError) {
-      throw new Error('无法连接模型服务，请检查 Base URL、服务状态或 CORS 设置')
+      throw new SfProjectCopyError("/source_55cbb5066a8fc17cabcd42d3", '无法连接模型服务，请检查 Base URL、服务状态或 CORS 设置')
     }
     throw error
   } finally {

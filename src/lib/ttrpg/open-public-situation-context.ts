@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Read-only common source basis. Not a model-call or an adoption authorization. */
 import type { WorkspaceScope } from '../types'
 import { canonicalStringify, hashCanonicalValue } from '../agent/run/hash'
@@ -27,7 +28,7 @@ export async function loadTtrpgOpenPublicSituationContextV1(input: { scope: Work
 }
 async function loadPublicSituationReadModel(input: { scope: WorkspaceScope; sessionId: number; actorKey: string },
   explicitReferencePolicy?: TtrpgOpenSituationRuntimeReferencePolicyV1 | 'current-common-entities') {
-  if (input.actorKey !== 'gm') throw new Error('[ttrpg-public-situation] 共同局势来源需要明确的共同视图')
+  if (input.actorKey !== 'gm') throw new SfProjectCopyError("/source_79b47178bb96c3dfe6fd8996", '[ttrpg-public-situation] 共同局势来源需要明确的共同视图')
   const loaded = await loadTtrpgOpenMemoryReadStateV1({ ...input, reader: { kind: 'party' } })
   const common = await loadTtrpgOpenCommonProjectionV1(input)
   const { content, state, stateHash, runtime, source, authorization } = loaded, run = runtime.openRun!
@@ -41,14 +42,14 @@ async function loadPublicSituationReadModel(input: { scope: WorkspaceScope; sess
   let runtimeEntityReferencePolicy = explicitReferencePolicy === 'current-common-entities' ? undefined
     : explicitReferencePolicy ?? (epoch?.publicSituation ? epoch.runtimeEntityReferencePolicy : undefined)
   if (explicitReferencePolicy === 'current-common-entities') {
-    if (epoch) throw new Error('[ttrpg-public-situation] 实例读取须在明确开始前选择')
+    if (epoch) throw new SfProjectCopyError("/source_a7a5a3864951d07dd667c3d6", '[ttrpg-public-situation] 实例读取须在明确开始前选择')
     const entityRefs = ttrpgOpenEntityIdentityCatalogV1(content, run.entityOperations ?? []).filter(row => row.dynamic && recipients.every(actor =>
       ttrpgOpenEntityReferenceVisibleV1(row.audience, row.recipientActorKeys, actor, false, true))).map(row => row.entityKey)
     const references = await createTtrpgOpenRuntimeEntityReferencesV1({ content, operations: run.entityOperations ?? [], runtimeSourceHash: source.runtimeSourceHash, entityRefs })
     runtimeEntityReferencePolicy = { schema: 'storyforge.ttrpg-open-situation-runtime-reference-policy', version: 1, consumer: 'common-party', references }
   }
   if (runtimeEntityReferencePolicy) {
-    if (runtimeEntityReferencePolicy.consumer !== 'common-party' || epoch && canonicalStringify(epoch.runtimeEntityReferencePolicy) !== canonicalStringify(runtimeEntityReferencePolicy)) throw new Error('[ttrpg-public-situation] 实例读取不能借用其他请求策略')
+    if (runtimeEntityReferencePolicy.consumer !== 'common-party' || epoch && canonicalStringify(epoch.runtimeEntityReferencePolicy) !== canonicalStringify(runtimeEntityReferencePolicy)) throw new SfProjectCopyError("/source_2fb9a91d6837d417605d7853", '[ttrpg-public-situation] 实例读取不能借用其他请求策略')
     assertTtrpgOpenSituationRuntimeReferenceJournalV1({ policy: runtimeEntityReferencePolicy, operations: run.entityOperations ?? [], recipientActorKeys: recipients,
       rulePackContentHash: content.rulePack.contentHash, consumerRef: epoch?.startedRef ?? { sessionKey: runtime.sessionKey, sequence: state.lastSequence + 1 } })
     await assertTtrpgOpenRuntimeEntityReferencesMatchV1({ content, operations: run.entityOperations ?? [], runtimeSourceHash: source.runtimeSourceHash,
@@ -56,7 +57,7 @@ async function loadPublicSituationReadModel(input: { scope: WorkspaceScope; sess
   }
   const instanceIdentities = runtimeEntityReferencePolicy?.references.references.map(row => {
     const entity = state.entities[row.entityRef]
-    if (!entity) throw new Error('[ttrpg-public-situation] 原实例身份缺少本桌对象')
+    if (!entity) throw new SfProjectCopyError("/source_b2c6f4b2c6fffd19c2c789dd", '[ttrpg-public-situation] 原实例身份缺少本桌对象')
     return { entityRef: row.entityRef, kind: row.kind, name: entity.name, sourceRef: row.sourceRef, audience: row.audience, recipientActorKeys: row.recipientActorKeys }
   })
   // Authorization already discloses the selected role keys. No authored biography, secret,
@@ -142,7 +143,7 @@ async function loadPublicSituationReadModel(input: { scope: WorkspaceScope; sess
       || epoch.authorizationHash !== await hashCanonicalValue(authorization)
       || grant.basis.sourceVisibilityHash !== visibilityHash
       || canonicalStringify(grant.basis.recipientActorKeys) !== canonicalStringify(recipients)
-      || await hashTtrpgOpenPublicSituationRequestBasisV1(grant.basis) !== grant.basisHash) throw new Error('[ttrpg-public-situation] 本次共同输入授权已失效')
+      || await hashTtrpgOpenPublicSituationRequestBasisV1(grant.basis) !== grant.basisHash) throw new SfProjectCopyError("/source_5b80bb9b5f80f3a9cd1093df", '[ttrpg-public-situation] 本次共同输入授权已失效')
     sharedInput = { schema: 'storyforge.ttrpg-open-public-situation-shared-input', version: 1, requestKey: grant.basis.requestKey,
         basisHash: grant.basisHash, text: grant.basis.sharedRequest.text, sharingDecision: grant.basis.sharedRequest.decision,
         delegationDecision: grant.basis.delegation.decision, recipientActorKeys: recipients }
@@ -171,7 +172,7 @@ export function createTtrpgOpenPublicSituationContextProviderV1() {
     } })
 }
 async function publicCatalog(scope: FrozenResourceScopeV1) {
-  if (!scope.productRuntimeSessionId || !scope.worldId || !scope.workId || scope.runtimeActorKey !== 'gm') throw new Error('[ttrpg-public-situation] 共同来源需要准确团局作用域与共同视图')
+  if (!scope.productRuntimeSessionId || !scope.worldId || !scope.workId || scope.runtimeActorKey !== 'gm') throw new SfProjectCopyError("/source_f98417caa06b28d08aeb3950", '[ttrpg-public-situation] 共同来源需要准确团局作用域与共同视图')
   try {
     const workspace = await resolveScope({ scope: { projectId: scope.projectId, worldId: scope.worldId, workId: scope.workId } })
     const { context, loaded } = await loadPublicSituationReadModel({ scope: workspace, sessionId: scope.productRuntimeSessionId, actorKey: 'gm' })
@@ -202,6 +203,6 @@ async function publicCatalog(scope: FrozenResourceScopeV1) {
   } catch (error) {
     // Original proof failures can mention private definitions. None enter public provider errors.
     if (error instanceof TtrpgOpenReadConflictV1) throw new TtrpgOpenReadConflictV1('共同资料读取期间身份、来源或进度已变化')
-    throw new Error('[ttrpg-public-situation] 当前共同资料不可读取，请检查本桌授权与来源')
+    throw new SfProjectCopyError("/source_e6ff745fd734e5d889c9bc66", '[ttrpg-public-situation] 当前共同资料不可读取，请检查本桌授权与来源')
   }
 }

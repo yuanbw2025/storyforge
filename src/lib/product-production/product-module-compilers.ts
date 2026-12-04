@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { parseAdventureContent } from '../adventure/runtime'
 import { parseAiTownRuntimeContentV1 } from '../ai-town/runtime'
 import { assertPreparedChatPrivateCharactersV1, chatProjectionResourcesV1, readPreparedChatSourceProjectionViewV1 } from '../character-interaction/source-projection'
@@ -31,7 +32,7 @@ export interface ProductModuleCompilerInputV1 {
 }
 
 function fail(message: string): never {
-  throw new Error(`[product-module-compiler] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_844c1fae07b70d0d3cadbe46", `[product-module-compiler] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function pad(index: number): string {
@@ -606,6 +607,6 @@ export function compileAdventureModuleV1(input: ProductModuleCompilerInputV1): A
     }, ...sourceArtifactActions, ...talkAction],
     initialInventory: [],
   })
-  if (parsedAdventure.version !== 1) throw new Error('[product-adapter] V1 compiler 产生了意外的 V2 冒险内容')
+  if (parsedAdventure.version !== 1) throw new SfProjectCopyError("/source_5327a4de48de4a9a0faa4ef9", '[product-adapter] V1 compiler 产生了意外的 V2 冒险内容')
   return parsedAdventure
 }

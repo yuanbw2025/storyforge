@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /**
  * 统一 Workspace/World/Work 作用域门。
  *
@@ -66,7 +67,7 @@ export async function resolveWorldOwnerScopeLike(value: WorldOwnerScopeLike): Pr
 const REGISTRY_BY_NAME = new Map(PROJECT_TABLES.map(spec => [spec.name, spec] as const))
 
 function fail(message: string): never {
-  throw new Error(`[scope] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_fe6fb34f7b4b0a73956927bf", `[scope] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 export async function resolveScope(input: ScopeInput): Promise<WorkspaceScope> {

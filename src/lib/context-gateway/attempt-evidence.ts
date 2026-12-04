@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { verifyResourcePresentationEvidenceV1, type ResourcePresentationEvidenceV1 } from './resource-presentation'
 import { keepIntegrityReadAlive } from '../db/transaction-integrity'
 import { lookupContextResourceMetadataV1 } from './resource-metadata'
@@ -796,7 +797,7 @@ export async function inspectContextGatewayManifestFreshnessV1(input: {
         metadata.set(decision.sourceKey, lookup)
       }
       const descriptor = (await lookup).get(decision.resourceKey)
-      if (!descriptor) throw new Error('资源元数据不可用')
+      if (!descriptor) throw new SfProjectCopyError("/source_a61125ba0562d317eda88fa0", '资源元数据不可用')
       const status = descriptor.contentHash !== decision.contentHash
         || descriptor.contentRevision !== decision.revision
         ? 'content-stale' as const

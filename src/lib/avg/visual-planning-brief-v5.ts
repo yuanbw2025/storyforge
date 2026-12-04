@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { avgProtocolBody,avgRecord } from './protocol-validation'
 import { parseAvgAssemblyBriefV1 } from './assembly-contract'
 import { parseAvgVisualPlanningScopeV2,type AvgVisualPlanningScopeV2 } from './visual-planning-contract-v2'
@@ -18,7 +19,7 @@ export interface AvgVisualPlanningBriefV5 extends Omit<AvgVisualPlanningBriefV4,
 export function parseAvgVisualPlanningBriefV5(value:unknown):AvgVisualPlanningBriefV5 {
   const body=avgProtocolBody(value),hasProcessing=Object.prototype.hasOwnProperty.call(body??{},'imageProcessing'),hasReuse=Object.prototype.hasOwnProperty.call(body??{},'rawReuse'),hasProposalReuse=Object.prototype.hasOwnProperty.call(body??{},'proposalReuse')
   const r=avgRecord(body,['schema','version','assembly','scope','imageBinding',...(hasProcessing?['imageProcessing']:[]),...(hasReuse?['rawReuse']:[]),...(hasProposalReuse?['proposalReuse']:[])],'V5 visual planning Brief')
-  if(r.schema!=='storyforge.avg.visual-planning-brief'||r.version!==5)throw new Error('[avg-visual-plan] V5 专业视觉 Brief 版本无效')
+  if(r.schema!=='storyforge.avg.visual-planning-brief'||r.version!==5)throw new SfProjectCopyError("/source_dcc10101d9bc6d0530813292", '[avg-visual-plan] V5 专业视觉 Brief 版本无效')
   const assembly=parseAvgAssemblyBriefV1(r.assembly),scope=parseAvgVisualPlanningScopeV2(r.scope),imageBinding=parseAvgVisualImageBindingV4(r.imageBinding)
   assertAvgVisualPlanningAssemblyTargetsV1(assembly,scope)
   const imageProcessing=hasProcessing?parseAvgImageProcessingPlan(r.imageProcessing):undefined

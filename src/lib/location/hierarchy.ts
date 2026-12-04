@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { ImportantLocation } from '../types/location'
 
 export interface LocationTreeNode extends ImportantLocation {
@@ -72,7 +73,7 @@ export function collectLocationSubtreeV1(locations: readonly ImportantLocation[]
   const children = childIndex(locations), result = new Set<number>(), pending = [id]
   while (pending.length) {
     const current = pending.pop()!
-    if (result.has(current)) throw new Error('地点层级存在循环，请先调整上级地点再删除。')
+    if (result.has(current)) throw new SfProjectCopyError("/source_12ac3b9d13e144235c4e4d9a", '地点层级存在循环，请先调整上级地点再删除。')
     result.add(current)
     for (const child of children.get(current) ?? []) pending.push(child)
   }

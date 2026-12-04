@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { LangCode } from '../../i18n/catalog'
 import { productProductionText } from '../../i18n/product-production'
 import type {AssembleContextInput} from '../registry/types'
@@ -28,7 +29,7 @@ interface ReviewInput {
   artifacts: InputArtifact[]
   references: Omit<Reference, 'quote'>[]
 }
-function fail(message: string): never {throw new Error(`[chat-opening-references] ${message}`)}
+function fail(message: string): never {throw ((sfErrorP0) => new SfProjectCopyError("/source_83a384d48c673c03be1ea2ca", `[chat-opening-references] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)}
 function record(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) fail('需要完整对象')
   return value as Record<string, unknown>

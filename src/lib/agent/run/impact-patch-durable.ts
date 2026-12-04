@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import { db } from '../../db/schema'
 import { parseAgentEventPayload, type AgentEvent, type WorkspaceScope } from '../../types'
@@ -84,23 +85,23 @@ function isImpactPatchCandidate(value: unknown): value is ImpactPatchCandidateV1
 }
 
 function assertProposal(input: ImpactPatchProposalV1): void {
-  if (!input || typeof input !== 'object') throw new Error('影响 patch 候选格式无效。')
-  if (input.target !== 'outlineNodes') throw new Error('影响 patch 当前只允许写入 outlineNodes。')
-  if (!Number.isInteger(input.recordId) || input.recordId < 1) throw new Error('影响 patch 目标大纲节点无效。')
+  if (!input || typeof input !== 'object') throw new SfProjectCopyError("/source_30fe7a0c4995617ab6d7203e", '影响 patch 候选格式无效。')
+  if (input.target !== 'outlineNodes') throw new SfProjectCopyError("/source_7e78a179ca7b1628f1cd1826", '影响 patch 当前只允许写入 outlineNodes。')
+  if (!Number.isInteger(input.recordId) || input.recordId < 1) throw new SfProjectCopyError("/source_34615ea73719febd9b1ac930", '影响 patch 目标大纲节点无效。')
   if (!input.fields || typeof input.fields !== 'object'
     || Object.keys(input.fields).length !== 1
     || typeof input.fields.summary !== 'string'
     || !input.fields.summary.trim()) {
-    throw new Error('影响 patch 只允许提供非空 summary 字段。')
+    throw new SfProjectCopyError("/source_e91e7e4bf5f9e83be9a42909", '影响 patch 只允许提供非空 summary 字段。')
   }
-  if (input.fields.summary.length > 20_000) throw new Error('影响 patch 摘要超过长度上限。')
+  if (input.fields.summary.length > 20_000) throw new SfProjectCopyError("/source_786c411817e1f932ceda1259", '影响 patch 摘要超过长度上限。')
   if (typeof input.reason !== 'string' || !input.reason.trim() || input.reason.length > 2_000) {
-    throw new Error('影响 patch 缺少有效修改理由。')
+    throw new SfProjectCopyError("/source_7ea6da38649e5f4b45df1457", '影响 patch 缺少有效修改理由。')
   }
   if (!Array.isArray(input.evidenceRefs)
     || input.evidenceRefs.some(ref => typeof ref !== 'string' || !ref.trim())
     || input.evidenceRefs.length > 12) {
-    throw new Error('影响 patch 证据引用无效或过多。')
+    throw new SfProjectCopyError("/source_c04a7eb656728c2d7a967907", '影响 patch 证据引用无效或过多。')
   }
 }
 
@@ -194,7 +195,7 @@ function buildImpactPatchContract(input: {
 async function readTargetOutline(scope: WorkspaceScope, recordId: number): Promise<Record<string, any>> {
   const rows = await readOwnedRows<Record<string, any>>(scope, 'outlineNodes', { owner: 'work' })
   const row = rows.find(candidate => candidate.id === recordId)
-  if (!row) throw new Error('影响 patch 目标大纲节点不存在或越界。')
+  if (!row) throw new SfProjectCopyError("/source_0b1e35ac8e87fb40a48a8dcc", '影响 patch 目标大纲节点不存在或越界。')
   return row
 }
 
@@ -225,11 +226,11 @@ export async function createImpactPatchCandidateV1(input: {
   assertProposal(input.proposal)
   const source = await db.chapters.get(input.sourceChapterId)
   if (!source || !await assertRecordInScope(input.scope, 'chapters', source, { owner: 'work' })) {
-    throw new Error('影响 patch 来源章节不存在或越界。')
+    throw new SfProjectCopyError("/source_b70450ed90fa5ab5bd7c026c", '影响 patch 来源章节不存在或越界。')
   }
   const graph = await buildEditImpactGraphV1(input.scope, input.sourceChapterId)
   if (!graph.nodes.some(node => node.kind === 'outline' && node.recordId === input.proposal.recordId)) {
-    throw new Error('影响 patch 目标必须来自当前影响图的大纲依赖节点。')
+    throw new SfProjectCopyError("/source_98553dfb9a0b4254990e9f42", '影响 patch 目标必须来自当前影响图的大纲依赖节点。')
   }
   const targetPreStateHash = await hashCanonicalValue(await readTargetOutline(input.scope, input.proposal.recordId))
   const conversation = await getOrCreateAgentConversation({
@@ -364,13 +365,13 @@ export async function rejectImpactPatchCandidateV1(input: {
   assertProposal(input.candidate.proposal)
   const { durable: _durable, ...withoutDurable } = input.candidate
   if (await hashCandidateWithoutDurable(withoutDurable) !== input.candidate.durable.candidateHash) {
-    throw new Error('影响 patch 候选 hash 不匹配。')
+    throw new SfProjectCopyError("/source_4ddcbd54f8f65c5bba1c5fba", '影响 patch 候选 hash 不匹配。')
   }
   const snapshot = await readAgentRunV1(input.scope, input.candidate.durable.runId)
   const step = snapshot.projection.steps[IMPACT_PATCH_STEP_ID_V1]
   if (step?.status === 'failed' && step.confirmation === 'reject') return snapshot
   if (step?.status !== 'awaiting_confirmation' || step.candidateHash !== input.candidate.durable.candidateHash) {
-    throw new Error('影响 patch 当前不在作者确认边界。')
+    throw new SfProjectCopyError("/source_b8e6e284e56a92574ac95a6c", '影响 patch 当前不在作者确认边界。')
   }
   return append(input.scope, snapshot, 'confirmation.recorded', {
     stepId: IMPACT_PATCH_STEP_ID_V1,
@@ -396,11 +397,11 @@ export async function adoptImpactPatchCandidateV1(input: {
       const durable = input.candidate.durable
       const { durable: _durable, ...withoutDurable } = input.candidate
       if (await Dexie.waitFor(hashCandidateWithoutDurable(withoutDurable)) !== durable.candidateHash) {
-        throw new Error('影响 patch 候选 hash 不匹配。')
+        throw new SfProjectCopyError("/source_4ddcbd54f8f65c5bba1c5fba", '影响 patch 候选 hash 不匹配。')
       }
       const graph = await buildEditImpactGraphV1(input.scope, input.candidate.sourceChapterId)
       if (graph.graphHash !== input.candidate.sourceGraphHash || graph.source.sourceTextHash !== input.candidate.sourceTextHash) {
-        throw new Error('影响 patch 来源正文或影响图已变化，候选已过期。')
+        throw new SfProjectCopyError("/source_281458ffffee77089f0e1360", '影响 patch 来源正文或影响图已变化，候选已过期。')
       }
       const target = await readTargetOutline(input.scope, input.candidate.proposal.recordId)
       let snapshot = await readVerifiedAgentRunInTransactionV1(input.scope, durable.runId)
@@ -412,17 +413,17 @@ export async function adoptImpactPatchCandidateV1(input: {
           && event.payload.stepId === IMPACT_PATCH_STEP_ID_V1
           && event.payload.candidateHash === durable.candidateHash && event.payload.adoptionHash === proofHash)
         if (!committed || target.summary !== input.candidate.proposal.fields.summary) {
-          throw new Error('影响 patch 完成证明与原确认或当前正式摘要不一致。')
+          throw new SfProjectCopyError("/source_f10dc2355a17cd039f1ec9ad", '影响 patch 完成证明与原确认或当前正式摘要不一致。')
         }
         return { snapshot, receiptHash: snapshot.projection.terminalReceiptHash, adoption }
       }
       if (!input.candidate.targetPreStateHash
         || await Dexie.waitFor(hashCanonicalValue(target)) !== input.candidate.targetPreStateHash) {
-        throw new Error('影响 patch 目标基线缺失或正式数据已变化，请重新创建候选。')
+        throw new SfProjectCopyError("/source_89c61ac1b869d87b9dbf6763", '影响 patch 目标基线缺失或正式数据已变化，请重新创建候选。')
       }
       const step = snapshot.projection.steps[IMPACT_PATCH_STEP_ID_V1]
       if (!step || step.status !== 'awaiting_confirmation' || step.candidateHash !== durable.candidateHash) {
-        throw new Error('影响 patch 当前不在作者确认边界。')
+        throw new SfProjectCopyError("/source_b8e6e284e56a92574ac95a6c", '影响 patch 当前不在作者确认边界。')
       }
       snapshot = await appendAdoptionInTransaction(input.scope, snapshot, 'confirmation.recorded', {
         stepId: IMPACT_PATCH_STEP_ID_V1,
@@ -448,7 +449,7 @@ export async function adoptImpactPatchCandidateV1(input: {
       }
       const writtenTarget = await readTargetOutline(input.scope, target.id)
       if (writtenTarget.summary !== input.candidate.proposal.fields.summary) {
-        throw new Error('影响 patch 实际正式后态与冻结确认不一致。')
+        throw new SfProjectCopyError("/source_cde9470dd8d12efbd1205ab1", '影响 patch 实际正式后态与冻结确认不一致。')
       }
       snapshot = await appendAdoptionInTransaction(input.scope, snapshot, 'adoption.committed', {
         stepId: IMPACT_PATCH_STEP_ID_V1,
@@ -466,7 +467,7 @@ export async function adoptImpactPatchCandidateV1(input: {
         .filter(row => row.type === 'adoption.committed' && row.id != null)
         .map(row => row.id!)
       const manifestHash = [...snapshot.events].reverse().find(event => event.type === 'context.assembled')?.payload.manifestHash
-      if (!manifestHash) throw new Error('影响 patch 缺少 Context Manifest 证据。')
+      if (!manifestHash) throw new SfProjectCopyError("/source_9f085c1e1756cbe4573c1743", '影响 patch 缺少 Context Manifest 证据。')
       const receipt = await Dexie.waitFor(createVerificationReceiptV1({
         version: 1,
         runId: snapshot.run.id,

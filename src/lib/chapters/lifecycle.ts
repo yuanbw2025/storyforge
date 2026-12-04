@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { cascadeRegisteredReferences } from '../workspace/lifecycle'
 import { db } from '../db/schema'
 import { detachCultivationProgressForDeletedChapters } from '../cultivation/progress-lifecycle'
@@ -43,7 +44,7 @@ export async function cascadeDeleteChapterRecords(
       workCode: target.workCode,
     })),
   }
-  const stale = () => new Error('[chapters] 章节或所属作品已变化，删除未执行；回收副本已保留，请重新检查。')
+  const stale = () => new SfProjectCopyError("/source_00c1e7f5133cd6871325a5c3", '[chapters] 章节或所属作品已变化，删除未执行；回收副本已保留，请重新检查。')
   if (expected && (new Set(chapterIds).size !== chapterIds.length
     || expected.chapters.length !== chapterIds.length
     || new Set(expected.chapters.map(target => target.id)).size !== chapterIds.length

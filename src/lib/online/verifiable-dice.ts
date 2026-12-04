@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { hashCanonicalValue } from '../agent/run/hash'
 import { parseTtrpgDiceExpressionV2, sampleTtrpgDiceWithSha256V2 } from '../ttrpg/dice'
 import type { TtrpgDiceExpressionV2, TtrpgDiceRollTraceV2 } from '../types'
@@ -39,7 +40,7 @@ export interface OnlineDiceServerCheckpointV1 {
 }
 
 function fail(message: string): never {
-  throw new Error(`[online-dice] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_4f4721a084f2d70f20a140a9", `[online-dice] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function secureSeed(): string {

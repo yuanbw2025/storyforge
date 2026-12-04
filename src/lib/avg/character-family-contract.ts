@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { AvgVisualProductionRequirementV1 } from './media-production-contract'
 import type { AvgMediaReferenceV1 } from './media-reference-contract'
 import { AVG_IMAGE_REFERENCE_CAPABILITY_V1 } from './media-reference-contract'
@@ -31,7 +32,7 @@ function parseAvgCharacterFamilyBaselineV1(value:unknown):AvgCharacterFamilyBase
     contentHash:avgHash(b.contentHash,'baseline.contentHash'),mimeType:avgEnum(b.mimeType,AVG_IMAGE_REFERENCE_CAPABILITY_V1.mimeTypes,'baseline.mimeType'),
     byteSize:avgNumber(b.byteSize,'baseline.byteSize',24,AVG_IMAGE_REFERENCE_CAPABILITY_V1.maximumReferenceBytes),license:avgText(b.license,'baseline.license',2000),
     ...(generatedSource?{generatedSource}:{})}
-  if(generatedSource&&generatedSource.raw.contentHash!==baseline.contentHash)throw new Error('[avg-family] 基准图必须是准确的生成原图字节')
+  if(generatedSource&&generatedSource.raw.contentHash!==baseline.contentHash)throw new SfProjectCopyError("/source_0d4fee573b40bba0ac04810b", '[avg-family] 基准图必须是准确的生成原图字节')
   return baseline
 }
 
@@ -43,19 +44,19 @@ export function parseAvgCharacterFamilyPlanV1(value:unknown):AvgCharacterFamilyP
 export function parseAvgCharacterFamilyPlanWithBaseline<V extends 1|2,B>(value:unknown,expectedVersion:V,parseBaseline:(value:unknown)=>B) {
   const r=avgRecord(avgProtocolBody(value),['schema','version','familyKey','revision','subjectKey','name','baseline','stylePrompt','identityInvariants',
     'negativePrompt','forbiddenDepictions','allowedChange','width','height','resolutionTier','alpha','variants'],'character family plan')
-  if(r.schema!=='storyforge.avg.character-family-plan'||r.version!==expectedVersion)throw new Error('[avg-family] 人物家族方案版本无效')
+  if(r.schema!=='storyforge.avg.character-family-plan'||r.version!==expectedVersion)throw new SfProjectCopyError("/source_64212c755a8f867438589c29", '[avg-family] 人物家族方案版本无效')
   const baseline=parseBaseline(r.baseline)
   const familyKey=avgKey(r.familyKey,'familyKey'),revision=avgNumber(r.revision,'family.revision',1,1e6)
   const variants=avgUnique(avgList(r.variants,'variants',value=>{
     const v=avgRecord(value,['variantKey','name','mediaKind','changeDescription','sceneKey','lineKey'],'family variant'),variantKey=avgKey(v.variantKey,'variantKey')
-    if(`cf.${familyKey}.r${revision}.${variantKey}`.length>80)throw new Error('[avg-family] 家族或变体编号过长')
+    if(`cf.${familyKey}.r${revision}.${variantKey}`.length>80)throw new SfProjectCopyError("/source_b2a77a757ce324fbf90d14a3", '[avg-family] 家族或变体编号过长')
     return {variantKey,name:avgText(v.name,'variant.name',80),mediaKind:avgEnum(v.mediaKind,['character-pose','character-expression'] as const,'variant.mediaKind'),
       changeDescription:avgText(v.changeDescription,'variant.changeDescription',1500),sceneKey:avgKey(v.sceneKey,'variant.sceneKey'),lineKey:avgKey(v.lineKey,'variant.lineKey')}
   },8),v=>v.variantKey,'family variants')
-  if(!variants.length)throw new Error('[avg-family] 本批至少需要一个明确变体')
+  if(!variants.length)throw new SfProjectCopyError("/source_76842e0db4554f242471fca0", '[avg-family] 本批至少需要一个明确变体')
   avgUnique(variants,v=>`${v.sceneKey}\u0000${v.lineKey}`,'family consumer positions')
   const identityInvariants=texts(r.identityInvariants,'identityInvariants')
-  if(!identityInvariants.length)throw new Error('[avg-family] 请明确此家族必须保持的身份与造型约束')
+  if(!identityInvariants.length)throw new SfProjectCopyError("/source_19f9fa109153a4b456790d56", '[avg-family] 请明确此家族必须保持的身份与造型约束')
   return {schema:'storyforge.avg.character-family-plan' as const,version:expectedVersion,familyKey,revision,subjectKey:avgKey(r.subjectKey,'subjectKey'),name:avgText(r.name,'family.name',100),baseline,
     stylePrompt:avgText(r.stylePrompt,'stylePrompt',7000),identityInvariants,negativePrompt:avgText(r.negativePrompt,'negativePrompt',3000,true),
     forbiddenDepictions:texts(r.forbiddenDepictions,'forbiddenDepictions'),allowedChange:avgText(r.allowedChange,'allowedChange',300),
@@ -67,7 +68,7 @@ export function parseAvgCharacterFamilyProposalV1(value:unknown):AvgCharacterFam
 }
 export function parseAvgCharacterFamilyProposalWithPlan<V extends 1|2,P>(value:unknown,expectedVersion:V,parsePlan:(value:unknown)=>P) {
   const r=avgRecord(value,['schema','version','plan','sourceInputHash','sourceDraftHash','proposalHash'],'character family proposal')
-  if(r.schema!=='storyforge.avg.character-family-proposal'||r.version!==expectedVersion)throw new Error('[avg-family] 家族提案版本无效')
+  if(r.schema!=='storyforge.avg.character-family-proposal'||r.version!==expectedVersion)throw new SfProjectCopyError("/source_d9273ad529e8ec4ba4554536", '[avg-family] 家族提案版本无效')
   return {schema:'storyforge.avg.character-family-proposal' as const,version:expectedVersion,plan:parsePlan(r.plan),sourceInputHash:avgHash(r.sourceInputHash,'family.sourceInputHash'),sourceDraftHash:avgHash(r.sourceDraftHash,'family.sourceDraftHash'),proposalHash:avgHash(r.proposalHash,'family.proposalHash')}
 }
 export function parseAvgCharacterFamilyBatchV1(value:unknown):AvgCharacterFamilyBatchV1 {
@@ -76,7 +77,7 @@ export function parseAvgCharacterFamilyBatchV1(value:unknown):AvgCharacterFamily
 export function parseAvgCharacterFamilyBatchWithProposal<P extends {proposalHash:string}>(value:unknown,parseProposal:(value:unknown)=>P) {
   const r=avgRecord(value,['proposal','approval'],'character family batch'),proposal=parseProposal(r.proposal)
   const a=avgRecord(r.approval,['proposalHash','providerInputAllowed','derivativeUseAllowed','declaration'],'family approval')
-  if(a.proposalHash!==proposal.proposalHash||!avgBoolean(a.providerInputAllowed,'providerInputAllowed')||!avgBoolean(a.derivativeUseAllowed,'derivativeUseAllowed'))throw new Error('[avg-family] 请对准确家族提案确认本批全部外发与衍生授权')
+  if(a.proposalHash!==proposal.proposalHash||!avgBoolean(a.providerInputAllowed,'providerInputAllowed')||!avgBoolean(a.derivativeUseAllowed,'derivativeUseAllowed'))throw new SfProjectCopyError("/source_00a4938c32569ed01768d03f", '[avg-family] 请对准确家族提案确认本批全部外发与衍生授权')
   return {proposal,approval:{proposalHash:proposal.proposalHash,providerInputAllowed:true as const,derivativeUseAllowed:true as const,declaration:avgText(a.declaration,'family.approval.declaration',2000)}}
 }
 export async function hashAvgCharacterFamilyProposalV1(value:Omit<AvgCharacterFamilyProposalV1,'proposalHash'>){return hashProductProductionValueV2(value)}

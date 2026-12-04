@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import { db } from '../db/schema'
 import { assertTextOpenWorldRuntimeNewWorkV1 } from './source-admission'
@@ -35,7 +36,7 @@ import {
   verifyTextOpenWorldVNextSessionBindingV1,
 } from './session-binding'
 
-function fail(message: string): never { throw new Error(`[text-open-world-event] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_7c8e33996186f162ea713d41", `[text-open-world-event] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 function payload(event: ProductRuntimeEvent): unknown { try { return JSON.parse(event.payloadJson) } catch { fail(`事件${event.sequence} payload不是合法JSON`) } }
 
 function priorReceipt(input: {

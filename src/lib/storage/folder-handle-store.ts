@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /**
  * 本地文件夹句柄持久化（FB-11 数据持久层）
  *
@@ -92,7 +93,7 @@ export async function clearFolderHandle(key: string): Promise<void> {
 }
 
 function stableProjectFolderKey(project: Pick<Project, 'workspaceUid'>): string {
-  if (!project.workspaceUid) throw new Error('[folder-handle] 项目缺少稳定工作区身份')
+  if (!project.workspaceUid) throw new SfProjectCopyError("/source_e72dff0a7e057d0f3f9dd1ab", '[folder-handle] 项目缺少稳定工作区身份')
   return workspaceFolderKey(project.workspaceUid)
 }
 

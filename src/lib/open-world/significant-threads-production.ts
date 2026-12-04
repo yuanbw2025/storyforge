@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { captureTextOpenWorldTaskExecutionInputV1, assertTextOpenWorldBuildNewWorkV1 } from './source-admission'
 import type { ChatResult } from '../ai/client'
 import { estimateTokens } from '../ai/context-budget'
@@ -121,7 +122,7 @@ interface SignificantThreadsDraftV1 {
 }
 
 function fail(message: string): never {
-  throw new Error(`[text-open-world-significant-threads] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_04d5ad1aab2366603b7c0a05", `[text-open-world-significant-threads] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function record(value: unknown, label: string): Record<string, unknown> {

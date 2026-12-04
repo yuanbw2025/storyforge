@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import { db } from '../db/schema'
 import type { AgentRunEventPayloadByTypeV1, AnyAgentRunEventV1, WorkspaceScope } from '../types'
@@ -18,7 +19,7 @@ import { assertLiveRepairedCoverAssetV1, captureCoverSourceV1, coverLedgerWitnes
   type CoverRepairDescriptorV1 } from './repair-proof'
 import type { WorkCoverAssetV1, WorkCoverLocalRepairIntentV1, WorkCoverRepairedImageCandidateV1, WorkCoverResponseBufferV1 } from './types'
 
-function fail(message: string): never { throw new Error(`[work-cover] ${message}；不会重新发送。`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_8737f1eb2a12c506e11d6e94", `[work-cover] ${sfErrorP0}；不会重新发送。`, {p0: sfErrorP0}))(`${(message)}`) }
 export function readCoverRepairIntentV1(raw: string | null | undefined): WorkCoverLocalRepairIntentV1 | null {
   if (raw == null) return null
   const value = JSON.parse(raw) as WorkCoverLocalRepairIntentV1

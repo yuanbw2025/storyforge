@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 export interface ProductPlatformReadinessV1 {
   ready: boolean
   serviceVersion: string
@@ -121,7 +122,7 @@ export function createProductPlatformServiceRouterV1(input: {
     try {
       const subject = await input.guard.resolveSubject(request, domain)
       if (!subject.subjectKey.trim() || subject.subjectKey.length > 500) {
-        throw new Error('invalid rate-limit subject')
+        throw new SfProjectCopyError("/source_21c41a8e9bee2eb54ede5bd5", 'invalid rate-limit subject')
       }
       const decision = await input.guard.rateLimiter.consume({
         subjectKey: subject.subjectKey,
@@ -177,14 +178,14 @@ export function createMemoryProductPlatformRateLimiterV1(input: {
   windowMs: number
   maximumSubjects?: number
 }): ProductPlatformRateLimiterV1 {
-  if (!Number.isInteger(input.limit) || input.limit <= 0) throw new Error('[product-platform-rate-limit] limit 无效')
-  if (!Number.isInteger(input.windowMs) || input.windowMs <= 0) throw new Error('[product-platform-rate-limit] windowMs 无效')
+  if (!Number.isInteger(input.limit) || input.limit <= 0) throw new SfProjectCopyError("/source_621ace3e4ea05b9568c68ae7", '[product-platform-rate-limit] limit 无效')
+  if (!Number.isInteger(input.windowMs) || input.windowMs <= 0) throw new SfProjectCopyError("/source_45f901425171601f2cdd6165", '[product-platform-rate-limit] windowMs 无效')
   const maximumSubjects = input.maximumSubjects ?? 10_000
-  if (!Number.isInteger(maximumSubjects) || maximumSubjects <= 0) throw new Error('[product-platform-rate-limit] maximumSubjects 无效')
+  if (!Number.isInteger(maximumSubjects) || maximumSubjects <= 0) throw new SfProjectCopyError("/source_28afb468df800f0217ac84ce", '[product-platform-rate-limit] maximumSubjects 无效')
   const windows = new Map<string, { startedAt: number; used: number }>()
   return {
     consume({ subjectKey, bucket, cost, now }) {
-      if (!Number.isInteger(cost) || cost <= 0) throw new Error('[product-platform-rate-limit] cost 无效')
+      if (!Number.isInteger(cost) || cost <= 0) throw new SfProjectCopyError("/source_263df1d33406d34e9c2c09e0", '[product-platform-rate-limit] cost 无效')
       const key = `${bucket}\u0000${subjectKey}`
       let window = windows.get(key)
       if (!window || now - window.startedAt >= input.windowMs) {
@@ -192,7 +193,7 @@ export function createMemoryProductPlatformRateLimiterV1(input: {
           for (const [candidate, value] of windows) {
             if (now - value.startedAt >= input.windowMs) windows.delete(candidate)
           }
-          if (windows.size >= maximumSubjects) throw new Error('[product-platform-rate-limit] subject capacity reached')
+          if (windows.size >= maximumSubjects) throw new SfProjectCopyError("/source_4596cc350371c135d5d1894a", '[product-platform-rate-limit] subject capacity reached')
         }
         window = { startedAt: now, used: 0 }
         windows.set(key, window)
@@ -229,7 +230,7 @@ export function evaluateProductPlatformProductionReadinessV1(input: {
   environment: 'development' | 'production'
   dependencies: Partial<Record<ProductPlatformProductionDependencyV1, 'configured' | 'memory'>>
 }): ProductPlatformReadinessV1 {
-  if (!input.serviceVersion.trim() || input.serviceVersion.length > 100 || /[\r\n]/.test(input.serviceVersion)) throw new Error('[product-platform-router:configuration] serviceVersion 无效')
+  if (!input.serviceVersion.trim() || input.serviceVersion.length > 100 || /[\r\n]/.test(input.serviceVersion)) throw new SfProjectCopyError("/source_aca1bc2dd2349b0bd726eb75", '[product-platform-router:configuration] serviceVersion 无效')
   const checks = Object.fromEntries(PRODUCT_PLATFORM_PRODUCTION_DEPENDENCIES_V1.map(key => [key, input.dependencies[key] === 'configured' ? 'ready' : input.dependencies[key] === 'memory' ? 'development-only' : 'missing'])) as ProductPlatformReadinessV1['checks']
   return { ready: input.environment === 'development' || Object.values(checks).every(value => value === 'ready'), serviceVersion: input.serviceVersion, checks }
 }

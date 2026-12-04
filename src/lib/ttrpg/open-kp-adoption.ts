@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { finalizeTtrpgOpenRuntimeAdoptionV1 } from './open-runtime-adoption'
 /** Restore the durable adoption receipt from a real committed narration; never re-send or re-write prose. */
 import { db } from '../db/schema'
@@ -15,9 +16,9 @@ export class TtrpgOpenKpReceiptPendingError extends Error {
 export async function reconcileTtrpgOpenKpRunV1(input: TtrpgOpenCandidateReadV1 & { candidateHash: string }): Promise<string> {
   const { candidate } = await verifyTtrpgOpenKpCandidateProofV1(input), session = await db.productRuntimeSessions.get(input.sessionId)
   const runtime = parseTtrpgRuntimeStateV2((await readProductRuntimeState(input.sessionId)).ttrpg), row = runtime?.openRun?.narrations?.find((r): r is TtrpgOpenModelNarrationReceiptV1 => isTtrpgOpenModelNarrationReceiptV1(r) && r.requestKey === input.requestKey && r.candidateHash === input.candidateHash)
-  if (!session || !row || row.sourceRef.sessionKey !== runtime!.sessionKey || stable(row.narration) !== stable(candidate.narration) || stable(row.binding) !== stable(candidate.binding)) throw new Error('[ttrpg-kp] 回执恢复缺少同候选真实已提交叙述')
+  if (!session || !row || row.sourceRef.sessionKey !== runtime!.sessionKey || stable(row.narration) !== stable(candidate.narration) || stable(row.binding) !== stable(candidate.binding)) throw new SfProjectCopyError("/source_4d4f22f0e947ad1ab8a0b33a", '[ttrpg-kp] 回执恢复缺少同候选真实已提交叙述')
   const event = await db.productRuntimeEvents.where('[sessionId+sequence]').equals([input.sessionId, row.sourceRef.sequence]).first()
-  if (!event || typeof event.commandId !== 'string' || typeof event.baseSequence !== 'number' || event.type !== 'ttrpg.open.narration.accepted' || stable(parseTtrpgOpenNarrationReceiptV1(JSON.parse(event.payloadJson).receipt)) !== stable(row)) throw new Error('[ttrpg-kp] 叙述回执没有实际原始事件')
+  if (!event || typeof event.commandId !== 'string' || typeof event.baseSequence !== 'number' || event.type !== 'ttrpg.open.narration.accepted' || stable(parseTtrpgOpenNarrationReceiptV1(JSON.parse(event.payloadJson).receipt)) !== stable(row)) throw new SfProjectCopyError("/source_96a977cfd24bc1836b3911d0", '[ttrpg-kp] 叙述回执没有实际原始事件')
   const events = await db.productRuntimeEvents.where('sessionId').equals(input.sessionId).sortBy('sequence')
   const state = replayProductRuntimeEvents(parseProductRuntimeState(session.initialStateJson), events.filter(e => e.sequence <= event.sequence)), postStateHash = await hashProductRuntimeStateV1(state)
   const adoptionHash = await hashCanonicalValue({ receipt: row, commandId: event.commandId, postStateHash }), verifier = 'ttrpg-open-kp-v1'

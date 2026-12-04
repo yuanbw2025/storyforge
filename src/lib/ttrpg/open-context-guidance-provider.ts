@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import { hashProductProductionValueV2 } from '../product-production/hash'
 import { TTRPG_OPEN_GUIDANCE_SOURCE_KEYS_V1 as TTRPG_OPEN_GUIDANCE_SOURCES_V1 } from './open-model-purpose-contract'
@@ -27,19 +28,19 @@ export function createTtrpgOpenGuidanceProviderV1(consumer: TtrpgOpenContextCons
 }
 async function catalog(scope: FrozenResourceScopeV1, consumer: TtrpgOpenContextConsumerV1) {
   if (!scope.productRuntimeSessionId || !scope.worldId || !scope.workId || !scope.runtimeActorKey
-    || consumer === 'actor' && scope.runtimeActorKey === 'gm' || consumer !== 'actor' && scope.runtimeActorKey !== 'gm') throw new Error('[ttrpg-open-context] 情境来源需要准确的角色与接收场景')
+    || consumer === 'actor' && scope.runtimeActorKey === 'gm' || consumer !== 'actor' && scope.runtimeActorKey !== 'gm') throw new SfProjectCopyError("/source_0496bb4fd75f045de1aef2c5", '[ttrpg-open-context] 情境来源需要准确的角色与接收场景')
   const workspace = await resolveScope({ scope: { projectId: scope.projectId, worldId: scope.worldId, workId: scope.workId } })
   const input = { scope: workspace, sessionId: scope.productRuntimeSessionId, actorKey: scope.runtimeActorKey }
   const session = await assertInstanceBinding(input.sessionId, workspace), source = await verifyProductRuntimeSessionSourceV1({ scope: workspace, session, ttrpgProtocol: 2 })
   const content = source.runtimePackage.ttrpg
-  if (!content || !isTtrpgRuntimeContentV2(content) || !content.campaign.runtimePolicy.enabled) throw new Error('[ttrpg-open-context] 冻结作品未允许模型情境读取')
+  if (!content || !isTtrpgRuntimeContentV2(content) || !content.campaign.runtimePolicy.enabled) throw new SfProjectCopyError("/source_85d8b66e7c9ecfb9cfe644d1", '[ttrpg-open-context] 冻结作品未允许模型情境读取')
   const context = consumer === 'actor' ? await loadTtrpgOpenPlayerContextV1(input)
     : consumer === 'party-narrator' ? await loadTtrpgOpenKpContextV1(input) : await loadTtrpgOpenGmOracleContextV1(input)
-  if (source.runtimeSourceHash !== context.readEvidence.runtimeSourceHash) throw new Error('[ttrpg-open-context] 情境来源不是本实例冻结内容')
+  if (source.runtimeSourceHash !== context.readEvidence.runtimeSourceHash) throw new SfProjectCopyError("/source_cf590ce95c7131f9614a83ac", '[ttrpg-open-context] 情境来源不是本实例冻结内容')
   const immutableSource = source.source.kind === 'release'
     ? { table: 'productReleases', recordId: source.source.productReleaseId, field: 'manifestJson', raw: (await db.productReleases.get(source.source.productReleaseId))?.manifestJson }
     : { table: 'productBuilds', recordId: source.source.productBuildId, field: 'previewManifestJson', raw: (await db.productBuilds.get(source.source.productBuildId))?.previewManifestJson }
-  if (!immutableSource.raw || await hashProductProductionValueV2(JSON.parse(immutableSource.raw).runtimePackage) !== source.packageHash) throw new Error('[ttrpg-open-context] 冻结情境的实际来源字段不一致')
+  if (!immutableSource.raw || await hashProductProductionValueV2(JSON.parse(immutableSource.raw).runtimePackage) !== source.packageHash) throw new SfProjectCopyError("/source_634e8c6a4d695b6264a8dcc2", '[ttrpg-open-context] 冻结情境的实际来源字段不一致')
   const frozenSourceRef = { table: immutableSource.table, recordId: immutableSource.recordId, field: immutableSource.field,
     revision: source.packageHash, contentHash: await sha256Text(immutableSource.raw) }
   const state = await readProductRuntimeState(input.sessionId), runtime = parseTtrpgRuntimeStateV2(state.ttrpg)

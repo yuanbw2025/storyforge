@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /**
  * Browser-local tutorial progress and a disclosure-safe tutorial projection.
  *
@@ -349,7 +350,7 @@ export function parseTextOpenWorldPlayerTutorialProgressV1(
 function validateScopeSegment(value: unknown, label: string): string {
   if (typeof value !== 'string' || value.length < 1 || value.length > 256
     || value !== value.trim() || /[\u0000-\u001f\u007f]/.test(value)) {
-    throw new Error(`[text-open-world-player-tutorials] ${label}无效`)
+    throw ((sfErrorP0) => new SfProjectCopyError("/source_84386e3f216a67a9cd2381f9", `[text-open-world-player-tutorials] ${sfErrorP0}无效`, {p0: sfErrorP0}))(`${(label)}`)
   }
   return encodeURIComponent(value)
 }
@@ -360,7 +361,7 @@ export function textOpenWorldPlayerTutorialStorageKeyV1(
 ): string {
   const productionKey = validateScopeSegment(scope?.productionKey, 'productionKey')
   if (scope?.runtimeChannel !== 'release' && scope?.runtimeChannel !== 'build-preview') {
-    throw new Error('[text-open-world-player-tutorials] runtimeChannel无效')
+    throw new SfProjectCopyError("/source_ba6943c85ff2965cfc484929", '[text-open-world-player-tutorials] runtimeChannel无效')
   }
   const userScope = scope.userId === undefined || scope.userId === null
     ? '0'
@@ -439,7 +440,7 @@ function nextStepState(
   destination: 'completed' | 'skipped',
 ): Readonly<TextOpenWorldPlayerTutorialProgressV1> {
   if (!isTutorialStepKey(stepKey)) {
-    throw new Error('[text-open-world-player-tutorials] stepKey无效')
+    throw new SfProjectCopyError("/source_65cfef721256458877d6a125", '[text-open-world-player-tutorials] stepKey无效')
   }
   const completed = new Set(current.completedStepKeys)
   const skipped = new Set(current.skippedStepKeys)
@@ -451,7 +452,7 @@ function nextStepState(
     completed.delete(stepKey)
   }
   if (completed.size + skipped.size > TEXT_OPEN_WORLD_PLAYER_TUTORIAL_LIMITS_V1.maximumTrackedStepKeys) {
-    throw new Error('[text-open-world-player-tutorials] 教程进度键数量超限')
+    throw new SfProjectCopyError("/source_0a9de126b6c4e63341657cdd", '[text-open-world-player-tutorials] 教程进度键数量超限')
   }
   return frozenProgress({
     completedStepKeys: [...completed],
@@ -547,7 +548,7 @@ export function createTextOpenWorldPlayerTutorialStoreV1(
   const skip = (stepKey: string) => commit(nextStepState(snapshot, stepKey, 'skipped'))
   const setSuppress = (suppressAutomatic: boolean) => {
     if (typeof suppressAutomatic !== 'boolean') {
-      throw new Error('[text-open-world-player-tutorials] suppressAutomatic无效')
+      throw new SfProjectCopyError("/source_d618b31235a10f799b4d6d57", '[text-open-world-player-tutorials] suppressAutomatic无效')
     }
     return commit(frozenProgress({
       completedStepKeys: snapshot.completedStepKeys,

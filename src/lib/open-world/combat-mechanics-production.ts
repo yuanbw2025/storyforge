@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { TextOpenWorldCombatStatModifierV2 } from '../types/text-open-world-effect'
 import type {
   TextOpenWorldProgressionSkillMechanicV2,
@@ -9,7 +10,7 @@ type CatalogSkill = TextOpenWorldProgressionCatalogsV1['skills'][number]
 type CatalogStatus = TextOpenWorldProgressionCatalogsV1['statuses'][number]
 
 function fail(message: string): never {
-  throw new Error(`[text-open-world-combat-mechanics-production] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_3502a5f7bfb434a8de755531", `[text-open-world-combat-mechanics-production] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function passiveModifier(skill: CatalogSkill): TextOpenWorldCombatStatModifierV2 {

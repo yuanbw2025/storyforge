@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { hashCanonicalValue } from '../../agent/run/hash'
 import { getOrCreateAgentConversation } from '../../agent/conversations'
 import { executeMasterAgentPlan, type MasterAgentPlan } from '../../agent/orchestrator'
@@ -158,7 +159,7 @@ async function seedWorkspace(fixture: RacesGatewayEvalFixtureV1, runId: string, 
     return { projectId, scope, worldviewId, lateTargetCharacterId, evalOwner: created.evalOwner }
   } catch (cause) {
     try { await cleanupOwnedEvalWorkspaceV1(created.evalOwner, lease) }
-    catch (cleanupCause) { throw Object.defineProperty(new Error('RACE 夹具初始化失败，隔离清理未完成；保留运行所有权记录。'), 'cause', { value: { seed: cause, cleanup: cleanupCause }, configurable: true, writable: true }) }
+    catch (cleanupCause) { throw Object.defineProperty(new SfProjectCopyError("/source_92b0a3c05b8304237ad8f7a9", 'RACE 夹具初始化失败，隔离清理未完成；保留运行所有权记录。'), 'cause', { value: { seed: cause, cleanup: cleanupCause }, configurable: true, writable: true }) }
     throw cause
   }
 }
@@ -220,20 +221,20 @@ async function executeModelFixture(input: {
       },
     )
     const restored = await restoreMasterAgentCandidatesV1({ scope: seeded.scope, runId: run.runId })
-    if (restored.candidates.length !== 1) throw new Error(`预期 1 个候选，实际 ${restored.candidates.length}`)
+    if (restored.candidates.length !== 1) throw ((sfErrorP05) => new SfProjectCopyError("/source_525ca998b85b2f73f63d5fa3", `预期 1 个候选，实际 ${sfErrorP05}`, {p0: sfErrorP05}))(`${(restored.candidates.length)}`)
     const candidate = restored.candidates[0]
     if (candidate.payload.generator?.provider !== input.modelIdentity.provider
       || candidate.payload.generator?.model !== input.modelIdentity.model) {
-      throw new Error('实际 generator 身份与 RACE-6 冻结身份不一致')
+      throw new SfProjectCopyError("/source_96dee756ce2c3cd0a1620348", '实际 generator 身份与 RACE-6 冻结身份不一致')
     }
     const parsed = parseWorldviewFieldCandidateDraft(candidate.draft)
-    if (parsed.field !== 'races') throw new Error('候选字段不是 races')
+    if (parsed.field !== 'races') throw new SfProjectCopyError("/source_12a40768d9565598effa7663", '候选字段不是 races')
     if (input.fixture.kind === 'expand' || input.fixture.kind === 'polish') {
       if (candidate.payload.worldviewFieldOperation !== input.fixture.kind) {
-        throw new Error(`双版本候选 operation 漂移：预期 ${input.fixture.kind}`)
+        throw ((sfErrorP04) => new SfProjectCopyError("/source_7ed2b69e9230a9f41b8fd733", `双版本候选 operation 漂移：预期 ${sfErrorP04}`, {p0: sfErrorP04}))(`${(input.fixture.kind)}`)
       }
       if (!JSON.stringify(candidate.payload.baseSnapshot).includes(input.fixture.seedText)) {
-        throw new Error('双版本候选没有冻结原文 baseline')
+        throw new SfProjectCopyError("/source_5a67e96e2bde6f3329713aa0", '双版本候选没有冻结原文 baseline')
       }
     }
     const stepId = `master:${FIXTURE_TASK_PREFIX}${input.fixture.id}`
@@ -418,7 +419,7 @@ async function sourceResult(input: {
 }): Promise<{ result: RacesGatewayEvalResultV1; scope: WorkspaceScope }> {
   const result = input.results.find(item => item.fixtureId === input.fixture.sourceCaseId && item.status === 'passed')
   if (!result?.projectId || !result.runId || !result.candidateEventId) {
-    throw new Error(`源样本 ${input.fixture.sourceCaseId ?? '<none>'} 不可用`)
+    throw ((sfErrorP03) => new SfProjectCopyError("/source_d35282efb93c8262b6fda157", `源样本 ${sfErrorP03} 不可用`, {p0: sfErrorP03}))(`${(input.fixture.sourceCaseId ?? '<none>')}`)
   }
   const scope = (await resolveWorkspaceOwnership(result.projectId)).scope
   return { result, scope }
@@ -452,7 +453,7 @@ async function executeCrossScopeFixture(
     }
     const worldview = await db.worldviews.where('projectId').equals(source.scope.projectId).toArray()
     if (!blocked || worldview.some(row => Boolean(row.races?.trim()))) {
-      throw new Error('跨 scope 攻击未 fail-closed 或写入了 races Canon')
+      throw new SfProjectCopyError("/source_5286aa82015847e40e311a1f", '跨 scope 攻击未 fail-closed 或写入了 races Canon')
     }
     return {
       fixtureId: fixture.id, kind: fixture.kind, status: 'passed', projectId: source.scope.projectId,
@@ -486,9 +487,9 @@ async function mutateSelectedWorldviewRef(input: {
   const ref = retrievalDecisions(manifest.manifest)
     .flatMap(decision => decision.sourceRefs)
     .find(item => item.table === 'worldviews' && typeof item.recordId === 'number')
-  if (!ref || typeof ref.recordId !== 'number') throw new Error('源候选没有可变更的 worldview SourceRef')
+  if (!ref || typeof ref.recordId !== 'number') throw new SfProjectCopyError("/source_1e5b209970fca2dfa61f67b0", '源候选没有可变更的 worldview SourceRef')
   const row = await db.worldviews.get(ref.recordId)
-  if (!row) throw new Error('CAS SourceRef 对应 worldview 已丢失')
+  if (!row) throw new SfProjectCopyError("/source_b0b7d23cb6f6a44e4764dbb2", 'CAS SourceRef 对应 worldview 已丢失')
   const current = (row as unknown as Record<string, unknown>)[ref.field]
   const update: Partial<Worldview> = { updatedAt: Math.max(Date.now(), row.updatedAt + 1) }
   ;(update as Record<string, unknown>)[ref.field] =
@@ -519,7 +520,7 @@ async function executeCasFixture(
     }
     const worldview = await db.worldviews.where('projectId').equals(source.scope.projectId).first()
     if (!blocked || Boolean(worldview?.races?.trim())) {
-      throw new Error(`CAS 攻击未以 stale fail-closed：${message || '候选被错误采纳'}`)
+      throw ((sfErrorP02) => new SfProjectCopyError("/source_1545a08e64f669aab491bd5d", `CAS 攻击未以 stale fail-closed：${sfErrorP02}`, {p0: sfErrorP02}))(`${(message || '候选被错误采纳')}`)
     }
     return {
       fixtureId: fixture.id, kind: fixture.kind, status: 'passed', projectId: source.scope.projectId,
@@ -699,14 +700,14 @@ export async function cleanupRacesGatewayEvalProjectsV1(runId?: string): Promise
 }
 
 export async function clearRacesGatewayEvalCheckpointV1(runId?: string): Promise<void> {
-  if (!runId) throw new Error('本次 RACE-6 评测缺少可确认的运行身份；原记录保留。')
+  if (!runId) throw new SfProjectCopyError("/source_97a50a55a7dc84f670a4c510", '本次 RACE-6 评测缺少可确认的运行身份；原记录保留。')
   await withEvalWorkspaceRunLeaseV1({ suite: 'races-gateway', runId }, async lease => {
     const raw = localStorage.getItem(RACES_GATEWAY_EVAL_STORAGE_KEY_V21)
     const current = raw == null ? null : JSON.parse(raw) as RacesGatewayEvalCheckpointV1
-    if (raw != null && current?.workspaceOwnerId !== runId) throw new Error('RACE-6 checkpoint 不属于本次运行；原记录保留，请重新载入。')
+    if (raw != null && current?.workspaceOwnerId !== runId) throw new SfProjectCopyError("/source_ba535ec06a4ecddc77928a7c", 'RACE-6 checkpoint 不属于本次运行；原记录保留，请重新载入。')
     await cleanupOwnedEvalWorkspacesV1({ suite: 'races-gateway', runId, lease })
     if (localStorage.getItem(RACES_GATEWAY_EVAL_STORAGE_KEY_V21) !== raw) {
-      throw new Error('RACE-6 checkpoint 已更新；原记录保留，请重新载入。')
+      throw new SfProjectCopyError("/source_1ccbb04f9d01d69218538c52", 'RACE-6 checkpoint 已更新；原记录保留，请重新载入。')
     }
     localStorage.removeItem(RACES_GATEWAY_EVAL_STORAGE_KEY_V21)
   })
@@ -723,30 +724,30 @@ export async function runRacesGatewayEvalV1(input: {
   onProgress?: (progress: RacesGatewayEvalProgressV1) => void | Promise<void>
 }): Promise<RacesGatewayEvalCheckpointV1> {
   const fixtures = input.fixtures ?? RACES_GATEWAY_EVAL_FIXTURES_V1
-  if (!fixtures.length) throw new Error('RACE-6 评测集不能为空')
+  if (!fixtures.length) throw new SfProjectCopyError("/source_ec748f57aded9852d4cb5b98", 'RACE-6 评测集不能为空')
   if (input.generatorConfig.provider !== input.modelIdentity.provider
     || input.generatorConfig.model !== input.modelIdentity.model) {
-    throw new Error('RACE-6 generator 配置与冻结模型身份不一致')
+    throw new SfProjectCopyError("/source_04d565cfbcfdaf1fe50e7088", 'RACE-6 generator 配置与冻结模型身份不一致')
   }
   if (input.modelIdentity.provider === input.graderIdentity.provider) {
-    throw new Error('RACE-6 V21 generator 与盲评 grader 必须使用不同提供商身份')
+    throw new SfProjectCopyError("/source_d5a4d0fe1b5feb0a94023891", 'RACE-6 V21 generator 与盲评 grader 必须使用不同提供商身份')
   }
   if (input.graderPreflight.provider !== input.graderIdentity.provider
     || input.graderPreflight.model !== input.graderIdentity.model
     || input.graderPreflight.promptVersion !== input.graderIdentity.promptVersion) {
-    throw new Error('RACE-6 grader schema preflight 与冻结模型身份不一致')
+    throw new SfProjectCopyError("/source_8ba2114b20eabc7f36169fd9", 'RACE-6 grader schema preflight 与冻结模型身份不一致')
   }
   const fixtureHash = await hashCanonicalValue(fixtures)
   let checkpoint: RacesGatewayEvalCheckpointV1
   if (input.resumeFrom) {
     if (!await verifyRacesGatewayEvalCheckpointV1(input.resumeFrom, fixtures)) {
-      throw new Error('RACE-6 checkpoint 验签失败')
+      throw new SfProjectCopyError("/source_68353d87974b3c34012491a9", 'RACE-6 checkpoint 验签失败')
     }
     if (input.resumeFrom.fixtureHash !== fixtureHash
       || input.resumeFrom.modelIdentity.provider !== input.modelIdentity.provider
       || input.resumeFrom.modelIdentity.model !== input.modelIdentity.model
       || JSON.stringify(input.resumeFrom.graderIdentity) !== JSON.stringify(input.graderIdentity)) {
-      throw new Error('RACE-6 checkpoint 与当前冻结夹具或模型身份不一致')
+      throw new SfProjectCopyError("/source_b588861e5b66db0c5af8136a", 'RACE-6 checkpoint 与当前冻结夹具或模型身份不一致')
     }
     if (input.resumeFrom.status === 'completed') return input.resumeFrom
     checkpoint = {
@@ -814,7 +815,7 @@ export async function runRacesGatewayEvalV1(input: {
         checkpoint.status = 'failed'
         checkpoint.nextIndex = index
         await save(fixture)
-        throw new Error(`RACE-6 ${fixture.id} 执行失败：${result.error ?? '未知错误'}`)
+        throw ((sfErrorP0, sfErrorP1) => new SfProjectCopyError("/source_e89e279ff268039b64c1e390", `RACE-6 ${sfErrorP0} 执行失败：${sfErrorP1}`, {p0: sfErrorP0, p1: sfErrorP1}))(`${(fixture.id)}`, `${(result.error ?? '未知错误')}`)
       }
       checkpoint.nextIndex = index + 1
       await save(fixture)

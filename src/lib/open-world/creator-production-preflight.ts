@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   AIConfig,
   AIProvider,
@@ -263,7 +264,7 @@ const PREFLIGHT_PROVIDERS = new Set<AIProvider>([
 ])
 
 function preflightFail(message: string): never {
-  throw new Error(`[text-open-world-preflight] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_f65e7db20f7e35629a4bb718", `[text-open-world-preflight] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function runtimeRecord(value: unknown, label: string): Record<string, unknown> {
@@ -796,7 +797,7 @@ export async function confirmTextOpenWorldCreatorProductionPreflightV1(input: {
     },
   )
   if (!preflight.ready || preflight.blockers.length || !preflight.priceQuote) {
-    throw new Error('[text-open-world-preflight] 当前模型、凭证、价格或预算尚未通过检查')
+    throw new SfProjectCopyError("/source_1e7f5f2fb9fd6ee14bc5d733", '[text-open-world-preflight] 当前模型、凭证、价格或预算尚未通过检查')
   }
   const acknowledgement = runtimeRecord(input.acknowledgement, 'acknowledgement')
   exactKeys(acknowledgement, [
@@ -804,7 +805,7 @@ export async function confirmTextOpenWorldCreatorProductionPreflightV1(input: {
     'mediaCostBoundaryReviewed',
   ], 'acknowledgement')
   if (Object.values(acknowledgement).some(value => value !== true)) {
-    throw new Error('[text-open-world-preflight] 必须逐项确认凭证、模型、价格预算与媒资费用边界')
+    throw new SfProjectCopyError("/source_839030ef266de790e3d83deb", '[text-open-world-preflight] 必须逐项确认凭证、模型、价格预算与媒资费用边界')
   }
   const body = {
     schema: 'storyforge.text-open-world-creator-production-preflight-confirmation' as const,

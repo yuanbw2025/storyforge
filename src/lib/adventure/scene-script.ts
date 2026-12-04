@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   FrozenNarrativeBeat,
   FrozenProductNarrativeNode,
@@ -9,7 +10,7 @@ import { planTextAdventureNarrativeLocationsV1 } from './narrative-location-plan
 const STABLE_KEY = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/
 
 function fail(message: string): never {
-  throw new Error(`[text-adventure-scene-script] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_4fd85d528dfb788f4d681c66", `[text-adventure-scene-script] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function record(value: unknown, label: string): Record<string, unknown> {

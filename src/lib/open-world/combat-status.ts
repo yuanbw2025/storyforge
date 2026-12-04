@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   TextOpenWorldCombatRuntimeStateV2,
   TextOpenWorldCombatStatModifierV2,
@@ -20,7 +21,7 @@ export interface TextOpenWorldCombatModifierTotalsV2 {
 
 const MODIFIER_STATS = ['attack', 'defense', 'skillPower', 'criticalChanceBasisPoints'] as const
 
-function fail(message: string): never { throw new Error(`[text-open-world-combat-status] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_25eca3bfeacc7966ce526aab", `[text-open-world-combat-status] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 
 function safeInteger(value: number, label: string): number {
   if (!Number.isSafeInteger(value)) fail(`${label}必须是安全整数`)

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { assertAvgAudioGainPcmLayoutV1, executeAvgAudioGainPcmV1, AVG_AUDIO_GAIN_MIN_MILLI_DB_V1,
   AVG_AUDIO_GAIN_MAX_MILLI_DB_V1, AVG_AUDIO_GAIN_MAX_FRAMES_V1 } from './audio-gain-kernel'
 import { avgHash, avgNumber, avgRecord, avgText } from './protocol-validation'
@@ -23,13 +24,13 @@ function fields(r: Record<string, unknown>) {
 const frameKeys = ['pcm', 'channelCount', 'sampleCount', 'gainMilliDb', 'sourcePcmHash', 'recipeHash'] as const
 export function parseAvgAudioGainWorkerRequestV1(value: unknown): AvgAudioGainWorkerRequestV1 {
   const r = avgRecord(value, ['schema', 'version', 'jobId', ...frameKeys], 'audio Worker request')
-  if (r.schema !== 'storyforge.avg.audio-gain-worker-request' || r.version !== 1) throw new Error('[avg-audio-process] Worker 请求版本无效')
+  if (r.schema !== 'storyforge.avg.audio-gain-worker-request' || r.version !== 1) throw new SfProjectCopyError("/source_c2c8eddc9bdd3c153e5a6ed2", '[avg-audio-process] Worker 请求版本无效')
   return { schema: r.schema, version: 1, jobId: avgText(r.jobId, 'audio job', 100), ...fields(r) }
 }
 export function parseAvgAudioGainWorkerReplyV1(value: unknown): AvgAudioGainWorkerReplyV1 {
   const ok = value && typeof value === 'object' && 'ok' in value ? value.ok : null
   const r = avgRecord(value, ['schema', 'version', 'jobId', 'ok', ...(ok === true ? frameKeys : ['message'])], 'audio Worker reply')
-  if (r.schema !== 'storyforge.avg.audio-gain-worker-reply' || r.version !== 1 || typeof ok !== 'boolean') throw new Error('[avg-audio-process] Worker 返回版本无效')
+  if (r.schema !== 'storyforge.avg.audio-gain-worker-reply' || r.version !== 1 || typeof ok !== 'boolean') throw new SfProjectCopyError("/source_60bcbd586ea1e797dbd5b474", '[avg-audio-process] Worker 返回版本无效')
   const jobId = avgText(r.jobId, 'audio job', 100)
   return ok ? { schema: r.schema, version: 1, jobId, ok: true, ...fields(r) }
     : { schema: r.schema, version: 1, jobId, ok: false, message: avgText(r.message, 'audio Worker failure', 1000) }

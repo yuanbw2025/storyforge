@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { chapterPostAdoptionChainStateV1, readLatestChapterPostAdoptionRunV1 } from './run/chapter-post-adoption-durable'
 import { readWorkPostAdoptionSettingsV1 } from '../prose/post-adoption-policy'
 import { affirmativeAuthorActionsV1, parseAuthorOrdinalV1 } from './author-intent'
@@ -228,7 +229,7 @@ export function resolveProseChapterTargetV1(
   locale?: LangCode,
 ): { outline: OutlineNode; chapter: Chapter | null; ordinal: number } {
   const candidates = scopedOutlineChapters(nodes, worldGroupId)
-  if (!candidates.length) throw new Error('还没有正文的保存位置。请打开“大纲与章纲”，添加一个卷和一个章节，再回来描述想写的场景即可；世界设定、角色卡与细纲可以留白。')
+  if (!candidates.length) throw new SfProjectCopyError("/source_23d5ebbdabe13ad142dd0023", '还没有正文的保存位置。请打开“大纲与章纲”，添加一个卷和一个章节，再回来描述想写的场景即可；世界设定、角色卡与细纲可以留白。')
   const chaptersByOutline = buildBestChapterByOutlineMap(chapters)
   const targetRequest = locale === undefined ? affirmativeAuthorActionsV1(request) : affirmativeProseAuthorActionsV1(request, locale)
   const quotedTitle = targetRequest.match(/(?:写|生成)\s*(?:第[零〇一二两三四五六七八九十百千\d]+章)?\s*《([^》]+)》(?!\s*(?:的)?(?:文风|风格))/)?.[1]
@@ -239,8 +240,8 @@ export function resolveProseChapterTargetV1(
       ? item.outlineNode.title.trim() === quotedTitle.trim()
       : item.outlineNode.title.trim() && targetRequest.includes(item.outlineNode.title.trim())
   ))
-  if (quotedTitle && !namedMatches.length) throw new Error(`未找到指定章节《${quotedTitle}》，请核对标题；没有改写其他章节。`)
-  if (namedMatches.length > 1) throw new Error('多个章纲与指定标题匹配，请明确章节序号。')
+  if (quotedTitle && !namedMatches.length) throw ((sfErrorP05) => new SfProjectCopyError("/source_2fadc7c71101fb2b968ba20e", `未找到指定章节《${sfErrorP05}》，请核对标题；没有改写其他章节。`, {p0: sfErrorP05}))(`${(quotedTitle)}`)
+  if (namedMatches.length > 1) throw new SfProjectCopyError("/source_398d264b2da775e350c4d5a7", '多个章纲与指定标题匹配，请明确章节序号。')
   const named = namedMatches[0]
   const ordinalMatch = targetRequest.match(/第\s*([零〇一二两三四五六七八九十百千\d]+)\s*章/)
     ?? (locale === undefined ? null : proseAuthorControlTextV1(targetRequest).match(PROSE_NATIVE_INTENT_PATTERNS_V1.ordinal))
@@ -249,10 +250,10 @@ export function resolveProseChapterTargetV1(
     ? undefined
     : candidates.find(item => item.ordinal === requestedOrdinal)
   if (ordinalMatch && !numbered) {
-    throw new Error(`未找到指定的第${ordinalMatch[1]}章，请选择已有章节。`)
+    throw ((sfErrorP04) => new SfProjectCopyError("/source_7a719266d8df650e6d59e251", `未找到指定的第${sfErrorP04}章，请选择已有章节。`, {p0: sfErrorP04}))(`${(ordinalMatch[1])}`)
   }
   if (numbered && named && numbered.outlineNode.id !== named.outlineNode.id) {
-    throw new Error('章节序号与标题指向不同章节。请只指定准确的章节标题或序号，避免写错位置。')
+    throw new SfProjectCopyError("/source_da7c050e5cb1b24c260ebbeb", '章节序号与标题指向不同章节。请只指定准确的章节标题或序号，避免写错位置。')
   }
   const automatic = operation === 'continue'
     ? [...candidates].reverse().find(item => {
@@ -272,10 +273,10 @@ export function resolveProseChapterTargetV1(
   const chapter = chaptersByOutline.get(selected.outlineNode.id) ?? null
   const hasContent = Boolean(htmlToPlainText(chapter?.content ?? '').trim())
   if (operation === 'generate' && hasContent) {
-    throw new Error(`《${selected.outlineNode.title}》已有正文；请明确使用“续写”，本阶段不覆盖已有手稿。`)
+    throw ((sfErrorP03) => new SfProjectCopyError("/source_ea25eaa26aa9a7446abe6d51", `《${sfErrorP03}》已有正文；请明确使用“续写”，本阶段不覆盖已有手稿。`, {p0: sfErrorP03}))(`${(selected.outlineNode.title)}`)
   }
   if (operation === 'continue' && !hasContent) {
-    throw new Error(`《${selected.outlineNode.title}》尚无正文，请先生成正文。`)
+    throw ((sfErrorP02) => new SfProjectCopyError("/source_0d16844db5034f50c7c28b6d", `《${sfErrorP02}》尚无正文，请先生成正文。`, {p0: sfErrorP02}))(`${(selected.outlineNode.title)}`)
   }
   return { outline: selected.outlineNode, chapter, ordinal: selected.ordinal }
 }
@@ -544,7 +545,7 @@ async function adoptCandidate(input: {
           })
       const writtenId = result.written[0]?.id
       if (writtenId == null || result.skipped.length || result.typeErrors.length || result.fkErrors.length) {
-        throw new Error('正文候选没有完整写入，事务已回滚。')
+        throw new SfProjectCopyError("/source_507cc1885720f8f46f2d8471", '正文候选没有完整写入，事务已回滚。')
       }
       const oldChunkIds = await db.retrievalChunks.where('sourceChapterId').equals(writtenId).primaryKeys()
       if (oldChunkIds.length) await db.retrievalChunks.bulkDelete(oldChunkIds as number[])
@@ -624,16 +625,16 @@ export async function prepareProseCopilot(input: {
   const language = input.instructionLanguage, locale = language?.locale
   const instructionResources = language === undefined ? undefined : await restoreProseInstructionsV1(language)
   const project = await db.projects.get(input.projectId)
-  if (!project) throw new Error('项目不存在。')
+  if (!project) throw new SfProjectCopyError("/source_0f5ac0f0ed2a30154840433e", '项目不存在。')
   if (project.enableMultiWorld && input.worldGroupId == null) {
-    throw new Error('多世界项目必须先选择一个世界，才能生成正文。')
+    throw new SfProjectCopyError("/source_fa0d24cdebee20aa7fcc9b7e", '多世界项目必须先选择一个世界，才能生成正文。')
   }
   const worldGroupId = project.enableMultiWorld ? input.worldGroupId : null
   const request = input.authorRequest.trim()
-  if (request.length < 2) throw new Error('正文要求至少需要 2 个字符。')
+  if (request.length < 2) throw new SfProjectCopyError("/source_7302f9b37022be6c6c4c12b8", '正文要求至少需要 2 个字符。')
   if (locale === undefined ? /重写|改写|覆盖|替换.{0,6}正文/.test(affirmativeAuthorActionsV1(request))
     : PROSE_NATIVE_INTENT_PATTERNS_V1.rewrite.test(proseAuthorControlTextV1(affirmativeProseAuthorActionsV1(request, locale)))) {
-    throw new Error('主 Agent 正文领域当前不覆盖已有手稿；请使用正文编辑器的对照改写能力。')
+    throw new SfProjectCopyError("/source_4505cb317d8f85a81bab657a", '主 Agent 正文领域当前不覆盖已有手稿；请使用正文编辑器的对照改写能力。')
   }
   const skill = resolveAgentSkillV1('prose', input.skillId)
   const scope = await resolveScope({ projectId: input.projectId, scope: input.scope })
@@ -649,7 +650,7 @@ export async function prepareProseCopilot(input: {
       const chapter = buildBestChapterByOutlineMap(chapters).get(previous.outlineNode.id!)
       if (!chapter?.id) continue
       const downstream = await readLatestChapterPostAdoptionRunV1({ scope, chapterId: chapter.id })
-      if (downstream && !['downstream-completed', 'downstream-skipped'].includes(chapterPostAdoptionChainStateV1(downstream))) throw new Error(`《${chapter.title}》的章后处理尚未完成，请在正文页授权、确认、跳过或修复后再生成后续章节。`)
+      if (downstream && !['downstream-completed', 'downstream-skipped'].includes(chapterPostAdoptionChainStateV1(downstream))) throw ((sfErrorP0) => new SfProjectCopyError("/source_4ad9d6761b6689b26edb6881", `《${sfErrorP0}》的章后处理尚未完成，请在正文页授权、确认、跳过或修复后再生成后续章节。`, {p0: sfErrorP0}))(`${(chapter.title)}`)
     }
   }
   const perspectiveCharacterId = input.perspectiveCharacterId === undefined
@@ -668,7 +669,7 @@ export async function prepareProseCopilot(input: {
     const visible = character
       && await assertRecordInScope(scope, 'characters', character, { owner: 'world' })
       && (Boolean(character.isCrossWorld) || (character.homeWorldGroupId ?? null) === worldGroupId)
-    if (!visible) throw new Error('正文叙事视角角色不存在或不属于当前世界。')
+    if (!visible) throw new SfProjectCopyError("/source_0213aafb0a354452ef5ad6b3", '正文叙事视角角色不存在或不属于当前世界。')
   }
   const informationBoundary = await buildChapterInformationBoundaryV1({
     scope,

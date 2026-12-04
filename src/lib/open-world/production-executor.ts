@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import { createConfiguredProductProductionExecutorV1 } from '../product-production/production-executor'
 import { parseProductProductionBriefV3 } from '../product-production/contracts'
@@ -66,7 +67,7 @@ import {
 } from '../product-production/recovery-policy'
 
 function fail(message: string): never {
-  throw new Error(`[text-open-world-production-executor] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_383bb16c03ba3e280264560d", `[text-open-world-production-executor] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function zeroUsage(storageBytes = 0): ProductProductionTaskExecutionResultV1['usage'] {

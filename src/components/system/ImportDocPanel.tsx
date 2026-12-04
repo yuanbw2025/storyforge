@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -172,7 +173,7 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
         confirmText: target === 'new' ? '创建长篇并导入正文' : '追加新卷和正文' })
       if (!accepted || currentPreviewIdentity.current !== identity || controller.signal.aborted) return
       if (target === 'current') {
-        if (!allowCurrentOriginalImport || project.activeWorldId == null || project.activeWorkId == null) throw new Error('请选择独立长篇作品。')
+        if (!allowCurrentOriginalImport || project.activeWorldId == null || project.activeWorkId == null) throw new SfProjectCopyError("/source_c9d690cc7dd530990858815b", '请选择独立长篇作品。')
         await appendOriginalNovelToWorkV1({ scope: { projectId: project.id!, worldId: project.activeWorldId, workId: project.activeWorkId }, text: original.text, filename: original.filename })
         toast.success(`已追加 ${original.chapterCount} 章，原章节保留`)
         onNavigate?.('chapters-list')
@@ -437,12 +438,12 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
 
   const handleConfirmCandidate = async (reviewedResult: UnifiedParseResult) => {
     const candidate = reportEvidence?.candidate
-    if (!candidate || !reportSession?.id || candidate.sessionId !== reportSession.id) throw new Error('请重新打开原候选。')
+    if (!candidate || !reportSession?.id || candidate.sessionId !== reportSession.id) throw new SfProjectCopyError("/source_1f0268df5646505ab5ca3cbb", '请重新打开原候选。')
     const id = reportSession.id
     await confirmDocumentImportChunkV1({ projectId: project.id!, sessionId: id, chunkIndex: candidate.chunkIndex,
       candidateHash: candidate.candidateHash, reviewedResult })
     const row = await useImportSessionStore.getState().load(id)
-    if (!row) throw new Error('导入会话已不存在。')
+    if (!row) throw new SfProjectCopyError("/source_4e56b45c5350c5957bf554e1", '导入会话已不存在。')
     setReportEvidence(null)
     clearUnfinished()
     const current = useImportStatusStore.getState()

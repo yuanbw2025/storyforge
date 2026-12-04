@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { LangCode } from '../../i18n/catalog'
 import { productProductionText } from '../../i18n/product-production'
 import type {ChatRequestOptions} from '../ai/client'
@@ -58,7 +59,7 @@ export function chatOpeningKeyedReviewPromptV1(locale: LangCode = 'zh-CN'): stri
 function exactObject(value: unknown, keys: readonly string[]): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)
     || Object.keys(value).length !== keys.length || keys.some(key => !Object.prototype.hasOwnProperty.call(value, key))) {
-    throw new Error('[chat-opening-keyed] 必须完整且仅包含当前候选和检查字段')
+    throw new SfProjectCopyError("/source_23a11e066b3f629d8c685248", '[chat-opening-keyed] 必须完整且仅包含当前候选和检查字段')
   }
   return value as Record<string, unknown>
 }

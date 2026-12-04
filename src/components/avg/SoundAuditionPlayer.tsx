@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useRef, useState } from 'react'
@@ -82,11 +83,11 @@ function ExactSoundAudition({ data, contentHash, requestIdentityHash, durationMs
       e.deadline = setTimeout(() => { if (engine.current === e) { interrupt(); setError('原生播放未在期限内完成，请检查声音权限后从头重听。') } }, durationMs * (loop ? 2 : 1) + 15_000)
       await context.resume()
       if (!alive.current || engine.current !== e) return
-      if (typeof context.getOutputTimestamp !== 'function' || context.state !== 'running') throw new Error('Native output clock unavailable')
-      if (data.byteLength < 27 || data.byteLength > 8 * 1024 * 1024 || await sha256MediaData(data) !== contentHash) throw new Error('Original bytes changed')
+      if (typeof context.getOutputTimestamp !== 'function' || context.state !== 'running') throw new SfProjectCopyError("/source_5ccefad2676748f30b990482", 'Native output clock unavailable')
+      if (data.byteLength < 27 || data.byteLength > 8 * 1024 * 1024 || await sha256MediaData(data) !== contentHash) throw new SfProjectCopyError("/source_a534fc9a529bef62bc310fc5", 'Original bytes changed')
       const buffer = await context.decodeAudioData(data.slice(0))
       if (!alive.current || engine.current !== e) return
-      if (Math.abs(buffer.duration * 1000 - durationMs) > 1 || buffer.numberOfChannels !== channelCount) throw new Error('Original decode changed')
+      if (Math.abs(buffer.duration * 1000 - durationMs) > 1 || buffer.numberOfChannels !== channelCount) throw new SfProjectCopyError("/source_e9ce84cebc1080deb65f55bb", 'Original decode changed')
       const source = context.createBufferSource(), gain = context.createGain()
       source.buffer = buffer; source.loop = loop; source.loopStart = 0; source.loopEnd = buffer.duration
       source.playbackRate.value = 1; source.detune.value = 0; gain.gain.value = muted ? 0 : volume

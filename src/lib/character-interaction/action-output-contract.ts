@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {ChatRequestOptions} from '../ai/client'
 import type {AIProvider} from '../types/ai'
 import {supportsChatChoiceContinuationV1} from './action-choice-continuation'
@@ -146,7 +147,7 @@ function compactChatRepeatedSchemasV2(schema: Schema): Schema {
   for (const [name, target] of candidates) {
     const next = structuredClone(compact), exact = JSON.stringify(target)
     const defs = next.$defs as Record<string, Schema>
-    if (Object.prototype.hasOwnProperty.call(defs, name)) throw new Error('[chat-output] 重复的输出结构定义')
+    if (Object.prototype.hasOwnProperty.call(defs, name)) throw new SfProjectCopyError("/source_7eb86adf85282d7cbc094499", '[chat-output] 重复的输出结构定义')
     let references = 0
     const replace = (node: Schema): Schema => {
       if (JSON.stringify(node) === exact) {references += 1; return {$ref: `#/$defs/${name}`}}
@@ -190,7 +191,7 @@ export function chatActionRequestOptionsV1(version: string | undefined, provider
     const properties = action.properties as Record<string, Schema>
     const choices = (properties.disclosures.items as Schema).anyOf as Schema[]
     const reviewed = choices.find(choice => (choice.properties as Record<string, Schema>).wording)
-    if (!reviewed) throw new Error('[chat-output] 缺少既有等义披露结构')
+    if (!reviewed) throw new SfProjectCopyError("/source_a41d9db1be8a673365a54432", '[chat-output] 缺少既有等义披露结构')
     properties.disclosures = {...properties.disclosures, items: reviewed}
   }
   const wire = supportsChatActionWireV1(version)
@@ -222,7 +223,7 @@ export function chatActionRequestOptionsV1(version: string | undefined, provider
 /** Preserve the author's limit; zero requests automatic service capacity. */
 export function boundedChatOutputTokensV1(userLimit: number | undefined, frozenLimit: number): number {
   if (!Number.isSafeInteger(frozenLimit) || frozenLimit < 1
-    || userLimit !== undefined && (!Number.isSafeInteger(userLimit) || userLimit < 0)) throw new Error('[chat-output] 输出预算无效')
+    || userLimit !== undefined && (!Number.isSafeInteger(userLimit) || userLimit < 0)) throw new SfProjectCopyError("/source_ba15a5634d765dd31a4d5753", '[chat-output] 输出预算无效')
   // Registered and saved API amounts are legacy forecasts, not output quotas.
   void frozenLimit
   return 0

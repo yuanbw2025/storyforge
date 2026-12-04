@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { freezeFormalAIEntryBindingV1, executeFrozenFormalImagePreviewV1 } from '../../agent/formal-ai-entry'
 import { getAgentSkillV1 } from '../../agent/skill-registry'
 import { hashCanonicalValue } from '../../agent/run/hash'
@@ -34,10 +35,10 @@ export function atlasPaintGeometryHash(geometry: AtlasGeometry, seed: string): P
 }
 
 export async function prepareAtlasPaintPreview(data: ArrayBuffer, geometryHash: string, geometry: AtlasGeometry): Promise<AtlasLegacyPaintPreview> {
-  if (!/^[a-f0-9]{64}$/.test(geometryHash)) throw Error('绘画底图缺少当前地图指纹。')
+  if (!/^[a-f0-9]{64}$/.test(geometryHash)) throw new SfProjectCopyError("/source_9546eb2b2de0f2b6af40f1c7", '绘画底图缺少当前地图指纹。')
   const { width, height, mimeType } = await decodeRasterImageV1(data)
   if (width < 512 || height < 256 || Math.abs(width / height / (geometry.width / geometry.height) - 1) > 0.02) {
-    throw Error('绘画底图的尺寸或纵横比与当前地图不一致，请保持参考图构图。')
+    throw new SfProjectCopyError("/source_3d3b33772ac4f41e0821724f", '绘画底图的尺寸或纵横比与当前地图不一致，请保持参考图构图。')
   }
   let binary = ''
   const bytes = new Uint8Array(data)
@@ -47,20 +48,20 @@ export async function prepareAtlasPaintPreview(data: ArrayBuffer, geometryHash: 
 
 export async function readAtlasPaintFile(file: File, geometryHash: string, geometry: AtlasGeometry,
   target?: { terrainHash: string; style: keyof typeof ATLAS_STYLE_PAINT_PROMPTS; symbols: AtlasSymbolStyle }): Promise<AtlasPaintPreview> {
-  if (file.size > MAX_RASTER_IMAGE_BYTES_V1 * 1.5) throw Error('绘画底图文件过大。')
+  if (file.size > MAX_RASTER_IMAGE_BYTES_V1 * 1.5) throw new SfProjectCopyError("/source_1bcf3e658b8545ee51bc52b7", '绘画底图文件过大。')
   if (file.name.toLowerCase().endsWith('.json')) {
     const doc = JSON.parse(await file.text()) as AtlasPaintPreview
     if (doc?.version === 2) {
       assertAtlasPaintPackageV2(doc)
-      if (!target || doc.geometryHash !== target.terrainHash || doc.style !== target.style || doc.symbols !== target.symbols) throw Error('增强底图包不属于当前地形或画风。')
+      if (!target || doc.geometryHash !== target.terrainHash || doc.style !== target.style || doc.symbols !== target.symbols) throw new SfProjectCopyError("/source_2a7e5e7e7d521c2f777c3ff2", '增强底图包不属于当前地形或画风。')
       const binary = atob(doc.image.slice(doc.image.indexOf(',') + 1))
       const checked = await prepareAtlasPaintPreview(Uint8Array.from(binary, c => c.charCodeAt(0)).buffer, doc.geometryHash, geometry)
       return { ...doc, image: checked.image }
     }
-    if (target && target.style !== 'painted') throw Error('旧版底图包没有画风信息，请在连续绘画中导入，或导入原始图片。')
+    if (target && target.style !== 'painted') throw new SfProjectCopyError("/source_73fbe43ed223376d628cb0cc", '旧版底图包没有画风信息，请在连续绘画中导入，或导入原始图片。')
     if (doc?.kind !== 'storyforge.atlas-paint' || doc.version !== 1 || doc.geometryHash !== geometryHash
       || typeof doc.image !== 'string' || !/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(doc.image)) {
-      throw Error('底图包不属于当前地图，或图片内容无效。')
+      throw new SfProjectCopyError("/source_c51910267ce13f9ebaa1a5a8", '底图包不属于当前地图，或图片内容无效。')
     }
     const binary = atob(doc.image.slice(doc.image.indexOf(',') + 1))
     return prepareAtlasPaintPreview(Uint8Array.from(binary, c => c.charCodeAt(0)).buffer, geometryHash, geometry)
@@ -83,15 +84,15 @@ export async function generateAtlasPaintPreview(input: {
   signal?: AbortSignal
 }): Promise<AtlasPaintPackageV2> {
   const geometry = parseAtlasReference(structuredClone(input.geometry))
-  if (geometry.width / geometry.height < 1 / 3 || geometry.width / geometry.height > 6) throw Error('此地图过于狭长，当前图片接口需先分区增强；程序地图仍可完整使用。')
+  if (geometry.width / geometry.height < 1 / 3 || geometry.width / geometry.height > 6) throw new SfProjectCopyError("/source_b7ac2e6a28c5cc8016b406f2", '此地图过于狭长，当前图片接口需先分区增强；程序地图仍可完整使用。')
   const config = structuredClone(input.aiConfig)
   const style = input.style ?? 'painted', symbols = input.symbols ?? 'watercolor', seed = input.seed
-  if (!['sketch', 'illustrated', 'painted'].includes(style) || !['watercolor', 'ink'].includes(symbols)) throw Error('地图绘画风格无效。')
+  if (!['sketch', 'illustrated', 'painted'].includes(style) || !['watercolor', 'ink'].includes(symbols)) throw new SfProjectCopyError("/source_72ca1a07b32cedacb35a3c36", '地图绘画风格无效。')
   const gemini = input.protocol === 'gemini-interactions'
   const binding = gemini ? { provider: 'gemini' as const, baseUrl: config.baseUrl, apiKey: config.apiKey, model: input.imageModel.trim() }
     : referenceImageBindingFromAIConfigV1(config, input.imageModel)
   const prompt = ATLAS_STYLE_PAINT_PROMPTS[style]
-  if (!prompt) throw Error('地图绘画风格无效。')
+  if (!prompt) throw new SfProjectCopyError("/source_72ca1a07b32cedacb35a3c36", '地图绘画风格无效。')
   const geometryHash = await atlasTerrainHash(geometry, seed)
   const frame = atlasPaintFrame(geometry.width, geometry.height, binding.provider === 'openai-compatible' ? 'openai-edit' : 'native')
   const reference = await frameAtlasPaintReference(input.reference, frame)

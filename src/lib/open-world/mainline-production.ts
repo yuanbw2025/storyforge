@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { captureTextOpenWorldTaskExecutionInputV1, assertTextOpenWorldBuildNewWorkV1 } from './source-admission'
 import type { ChatResult } from '../ai/client'
 import { estimateTokens } from '../ai/context-budget'
@@ -91,7 +92,7 @@ interface MainlineDraftV1 {
 }
 
 function fail(message: string): never {
-  throw new Error(`[text-open-world-mainline] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_fd31951a8a700b628e8d9630", `[text-open-world-mainline] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function record(value: unknown, label: string): Record<string, unknown> {

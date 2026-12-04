@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useState } from 'react'
 import type { WorkspaceScope } from '../../lib/types'
@@ -53,10 +54,10 @@ function SavedSoundProcessingDraft({ scope, sound, saved, expectedDraftRevision,
         const gain = Number(row.gainDb), seconds = Number(row.maximumSeconds)
         if (!row.gainDb.trim() || !Number.isFinite(gain)
           || gain < AVG_AUDIO_GAIN_MIN_MILLI_DB_V1 / 1000 || gain > AVG_AUDIO_GAIN_MAX_MILLI_DB_V1 / 1000) {
-          throw new Error('请填写有效的音量调整值。')
+          throw new SfProjectCopyError("/source_c0ed98ae39d40ab69a664e44", '请填写有效的音量调整值。')
         }
         if (!row.maximumSeconds.trim() || !Number.isFinite(seconds) || seconds < 1 || seconds > 120) {
-          throw new Error('请填写1至120秒之间的加工时长上限。')
+          throw new SfProjectCopyError("/source_c3260e40ab90ecac06e93bd3", '请填写1至120秒之间的加工时长上限。')
         }
         const original = { schema: 'storyforge.avg.audio-processing-recipe' as const, version: 1 as const,
           gainMilliDb: Math.round(gain * 1000), maximumDurationMs: Math.round(seconds * 1000),
@@ -65,7 +66,7 @@ function SavedSoundProcessingDraft({ scope, sound, saved, expectedDraftRevision,
         if (!row.version2) return { domain: 'sound' as const, requirementKey: row.requirementKey, recipe: original }
         const rate = row.sampleRatePolicy === 'explicit' ? Number(row.targetSampleRateHz) : null
         if (rate !== null && (!row.targetSampleRateHz.trim() || !Number.isSafeInteger(rate) || rate < 8000 || rate > 48000)) {
-          throw new Error('请填写8000至48000之间的整数采样率。')
+          throw new SfProjectCopyError("/source_bc354065f22503550e81fa6a", '请填写8000至48000之间的整数采样率。')
         }
         const recipe: AvgAudioProcessingRecipeV2 = { ...original, version: 2, sampleRatePolicy: row.sampleRatePolicy,
           targetSampleRateHz: rate, resampler: 'blackman-sinc64.v1', processingOrder: 'resample-gain-linked-limit.v1',

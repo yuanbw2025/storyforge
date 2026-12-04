@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { getAgentSkillV1, type AgentSkillId, type DomainAgentId } from '../agent/skill-registry'
 import { normalizeChapterText } from '../ai/chapter-memory/text-normalization'
 import { buildBestChapterByOutlineMap } from '../chapters/selectors'
@@ -296,7 +297,7 @@ export async function assertFutureEvolutionPlanFreshV1(input: {
 }): Promise<FutureEvolutionPlanV1> {
   const current = await buildFutureEvolutionPlanV1(input)
   if (current.planHash !== input.expectedPlanHash) {
-    throw new Error('未来演化计划所依据的 Canon 已变化；必须在最新正式内容上重新规划。')
+    throw new SfProjectCopyError("/source_0f0e5bc3b4c22ab16315650f", '未来演化计划所依据的 Canon 已变化；必须在最新正式内容上重新规划。')
   }
   return current
 }

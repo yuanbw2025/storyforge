@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -61,8 +62,8 @@ export default function CommunityPrototypeGallery(props: {
       const candidate = await loadCommunityPrototypeReleaseBundleV1({ entry })
       // Verify the complete release before creating a local sample workspace.
       let bundle = await verifyProductDistributionBundleV2(structuredClone(candidate))
-      if (bundle.productRelease.manifest.productType !== entry.productType) throw new Error('原型产品与目录身份不一致。')
-      if (!providedScope && entry.productType !== 'ai-town') throw new Error('请先选择对应产品的作品。')
+      if (bundle.productRelease.manifest.productType !== entry.productType) throw new SfProjectCopyError("/source_ebabf404c33c6f7dec6979dd", '原型产品与目录身份不一致。')
+      if (!providedScope && entry.productType !== 'ai-town') throw new SfProjectCopyError("/source_07da34cbbe73f0a9eb544772", '请先选择对应产品的作品。')
       let scope = providedScope ?? retryScopes.current[entry.prototypeId]
       if (!scope) {
         const installed = await createWorkspaceForProductDistributionV1({ name: `${entry.title}（体验副本）`, genres: [], description: entry.summary, targetWordCount: 0, status: 'drafting' }, { bundle, expectedBundleHash: bundle.bundleHash, expectedProductType: entry.productType })

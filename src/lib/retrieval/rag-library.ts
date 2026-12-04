@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /**
  * RAG-1 · 可见资料库投影与精确选择。
  *
@@ -259,11 +260,11 @@ async function updatePolicy(input: {
 }): Promise<void> {
   const scope = await resolveScope({ projectId: input.projectId, scope: input.scope })
   const spec = REGISTRY_BY_NAME.get(input.tableName)
-  if (!spec?.resourceIdentity) throw new Error(`不支持的 RAG 资料表：${input.tableName}`)
+  if (!spec?.resourceIdentity) throw ((sfErrorP02) => new SfProjectCopyError("/source_0ea970b6637b115bd17bb4ab", `不支持的 RAG 资料表：${sfErrorP02}`, {p0: sfErrorP02}))(`${(input.tableName)}`)
   await db.transaction('rw', scopeTransactionTables(spec.table), async () => {
     const row = await spec.table.get(input.recordId) as RagRow | undefined
     if (!row || !await assertRecordInScope(scope, input.tableName, row)) {
-      throw new Error('资料记录不存在或不属于当前 World/Work。')
+      throw new SfProjectCopyError("/source_bfe6471293bbdaba3a916d0d", '资料记录不存在或不属于当前 World/Work。')
     }
     stableDocumentId(input.tableName, row)
     const next = input.transform(row.ragPolicy ?? {})
@@ -341,9 +342,9 @@ export async function readRagSelectionContext(input: {
   input = { ...input, scope: input.scope && { ...input.scope }, entryKeys: input.entryKeys && [...input.entryKeys] }
   const locale = input.locale ?? 'zh-CN', native = locale !== 'zh-CN', t = nodeContextTranslatorV1(locale)
   input.trace?.clear()
-  if (input.annotationTarget && !input.originalEvidence) throw native ? new NodeContextLanguageErrorV1('errorAnnotationMode') : new Error('目标注释状态只允许通过精确原文模式读取')
+  if (input.annotationTarget && !input.originalEvidence) throw native ? new NodeContextLanguageErrorV1('errorAnnotationMode') : new SfProjectCopyError("/source_a29aae89d0b2e07cebcddd62", '目标注释状态只允许通过精确原文模式读取')
   const requested = input.entryKeys ?? []
-  if (input.annotationTarget && !requested.length) throw native ? new NodeContextLanguageErrorV1('errorAnnotationSelection') : new Error('注释目标必须包含在已选原文中')
+  if (input.annotationTarget && !requested.length) throw native ? new NodeContextLanguageErrorV1('errorAnnotationSelection') : new SfProjectCopyError("/source_485b3d0e3eda038b606eaff3", '注释目标必须包含在已选原文中')
   if (!requested.length) return ''
   if (input.originalEvidence) return readRagOriginalSelectionV1(input)
   const library = await buildRagLibrary(input)
@@ -395,7 +396,7 @@ async function readRagOriginalSelectionV1(input: {
   annotationTarget?: RagAnnotationTargetSelectionV1
 }): Promise<string> {
   const requested = input.entryKeys ?? []
-  if (requested.length > 64 || new Set(requested).size !== requested.length) throw new Error('原文选择必须唯一且不超过 64 个字段')
+  if (requested.length > 64 || new Set(requested).size !== requested.length) throw new SfProjectCopyError("/source_9216d0e51c4ab4b4424e8614", '原文选择必须唯一且不超过 64 个字段')
   const scope = await resolveScope({ projectId: input.projectId, scope: input.scope })
   const frozenScope = { ...scope, worldGroupId: input.worldGroupId ?? null }
   let catalogReadRestarts = 0
@@ -408,22 +409,22 @@ async function readRagOriginalSelectionV1(input: {
       return field != null && descriptor.resourceKey.includes(`${key.split('::')[0]}:field:`)
         && makeRagEntryKey(key.split('::')[0], field) === key
     })
-    if (matches.length !== 1) throw new Error(`选定原文不存在、不可读或身份不唯一：${key}`)
+    if (matches.length !== 1) throw ((sfErrorP0) => new SfProjectCopyError("/source_c1a6ed28a192e6e4a344e49b", `选定原文不存在、不可读或身份不唯一：${sfErrorP0}`, {p0: sfErrorP0}))(`${(key)}`)
     const descriptor = matches[0]
-    if (descriptor.sourceRefs.length !== 1) throw new Error('抽取需要未切片的单一原文字段')
+    if (descriptor.sourceRefs.length !== 1) throw new SfProjectCopyError("/source_21c41f9f803c5e73e3926ae2", '抽取需要未切片的单一原文字段')
     const ref = descriptor.sourceRefs[0]
     const row = await REGISTRY_BY_NAME.get(ref.table)?.table.get(ref.recordId as number) as RagRow | undefined
     if (!row || descriptor.automaticSelectionEnabled === false
       || !effectiveFieldPolicy(row, logicalFieldKeyFromResourceKeyV1(descriptor.resourceKey)!).enabled
       || !isRagSelectionEnabledV1(row.ragPolicy, ragSourceFieldPolicyKeysV1(ref.table, ref.field, (row as RagRow & { fields?: unknown }).fields))) {
-      throw new Error('选定资料字段已停用；未调用模型')
+      throw new SfProjectCopyError("/source_5db9f784143aca562e8d5759", '选定资料字段已停用；未调用模型')
     }
     const original = await CANON_RESOURCE_PROVIDER_V1.readOriginal({ scope: frozenScope,
       resourceKey: descriptor.resourceKey, sourceRef: ref, maxTokens: 100_000 })
     if (original.contentHash !== ref.contentHash || original.descriptor.policyHash !== descriptor.policyHash
       || (ref.anchor && (ref.anchor.start !== 0 || ref.anchor.end !== original.content.length))
       || ref.field !== logicalFieldKeyFromResourceKeyV1(descriptor.resourceKey)) {
-      throw new Error('选定原文被裁剪或读取期间权限变化；请缩小选择后重试')
+      throw new SfProjectCopyError("/source_16c7c7565c9c95f929e1a5fc", '选定原文被裁剪或读取期间权限变化；请缩小选择后重试')
     }
     fields.push({ key, table: ref.table, sourceUid: key.split('::')[0],
       fieldPointer: `/${ref.field.replace(/~/g, '~0').replace(/\//g, '~1')}`,
@@ -432,7 +433,7 @@ async function readRagOriginalSelectionV1(input: {
       targetState = deriveNarrativeTargetStateV1(input.annotationTarget, row as unknown as Record<string, unknown>)
     }
   }
-  if (input.annotationTarget && !targetState) throw new Error('注释目标必须包含在已选原文中')
+  if (input.annotationTarget && !targetState) throw new SfProjectCopyError("/source_485b3d0e3eda038b606eaff3", '注释目标必须包含在已选原文中')
   const text = canonicalNarrativeJsonV1({ version: 1, fields, catalogReadRestarts, ...(targetState ? { targetState } : {}) })
   return text
 }

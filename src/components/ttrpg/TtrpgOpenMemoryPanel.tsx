@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -43,9 +44,9 @@ export default function TtrpgOpenMemoryPanel(props: {
   const save = () => props.perform(async () => {
     try {
       if (!pending.current) {
-        if (!page) throw new Error('请先读取当前记忆和进度。')
+        if (!page) throw new SfProjectCopyError("/source_7e4dc6a5667b82b290afa125", '请先读取当前记忆和进度。')
         const first = Number(from), last = Number(to)
-        if (!Number.isSafeInteger(first) || !Number.isSafeInteger(last) || first < 1 || last < first || last > page.sequence || last - first >= 1000) throw new Error('请选择当前团局中连续的 1 至 1000 条事件。')
+        if (!Number.isSafeInteger(first) || !Number.isSafeInteger(last) || first < 1 || last < first || last > page.sequence || last - first >= 1000) throw new SfProjectCopyError("/source_26881110fdaa58fc1c0dabea", '请选择当前团局中连续的 1 至 1000 条事件。')
         const observerKey = observer === 'self' ? page.actorKey : observer === 'gm' ? 'gm' : null
         pending.current = { ...props.input, submissionKey: crypto.randomUUID(), baseSequence: page.sequence, baseStateHash: page.stateHash,
           draft: { observerKey, reliability, audience, knownBy: audience === 'private' && observerKey !== null ? [...new Set([observerKey, ...recipients])] : [],

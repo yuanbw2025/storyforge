@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Validate disclosure authority before any predicate can inspect the full runtime. */
 import type { TtrpgPredicateV1, TtrpgSituationTemplateV1 } from './open-contract'
 import type { TtrpgPredicateFactSnapshotV1 } from './predicate'
@@ -33,7 +34,7 @@ export function assertTtrpgOpenPublicPredicateV1(value: unknown, scope: TtrpgOpe
     }
   }
   // Deliberately no hidden ref, count, owner value or engine failure in the rejection.
-  if (!permitted(predicate)) throw new Error('[ttrpg-public-situation] 条件没有本次共同资料的当前权威证明')
+  if (!permitted(predicate)) throw new SfProjectCopyError("/source_1960281f8e18dda14d4573c5", '[ttrpg-public-situation] 条件没有本次共同资料的当前权威证明')
   return predicate
 }
 export function assertTtrpgOpenPublicSituationPredicatesV1(template: TtrpgSituationTemplateV1, scope: TtrpgOpenPublicPredicateScopeV1): void {

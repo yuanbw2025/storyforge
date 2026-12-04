@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { assertTextOpenWorldProductionNewWorkV1 } from './source-admission'
 import { db } from '../db/schema'
 import { readMediaBlobObjectData } from '../product-production/media-blob-store'
@@ -241,7 +242,7 @@ export interface TextOpenWorldCreatorQualityWorkspaceV1 {
 }
 
 function fail(message: string): never {
-  throw new Error(`[text-open-world-creator-quality] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_a832c3517908ae1a9d76ca58", `[text-open-world-creator-quality] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function object(value: unknown, label: string): Record<string, unknown> {

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {CharacterInteractionRuntimeState} from '../types'
 import {chatTurnAudienceBoundaryV1} from './narrative-audience'
 import {supportsChatTurnCompletionV1} from './turn-completion'
@@ -25,11 +26,11 @@ export function supportsChatActionWireV1(version: string | undefined): boolean {
  * it to the current scene. The normal stale check still guards adoption. */
 export function resolveChatActionWireAudienceV1(state: CharacterInteractionRuntimeState, actorKey: string, revisionAudience?: readonly string[]): string[] {
   const trigger = state.chatNarrative?.triggers.slice(-1)[0], scene = state.activeScene
-  if (!trigger || !scene) throw new Error('[chat-output] 缺少本轮对话听众')
+  if (!trigger || !scene) throw new SfProjectCopyError("/source_5fe73acca3c4e6c776022965", '[chat-output] 缺少本轮对话听众')
   const allowed = chatTurnAudienceBoundaryV1(state, trigger)?.audienceParticipantKeys ?? scene.activeParticipantKeys
   const audience = revisionAudience ?? state.chatNarrative?.pendingEdit?.audienceKeys ?? [state.playerKey, ...allowed]
   if (!audience.includes(actorKey) || !audience.includes(state.playerKey) || new Set(audience).size !== audience.length
-    || audience.some(key => key !== state.playerKey && (!allowed.includes(key) || !scene.activeParticipantKeys.includes(key)))) throw new Error('[chat-output] 本轮绑定听众超出实际对话范围')
+    || audience.some(key => key !== state.playerKey && (!allowed.includes(key) || !scene.activeParticipantKeys.includes(key)))) throw new SfProjectCopyError("/source_30d9f2ceb93b69763fb7c6ef", '[chat-output] 本轮绑定听众超出实际对话范围')
   return [...audience]
 }
 
@@ -37,19 +38,19 @@ export function resolveChatActionWireAudienceV1(state: CharacterInteractionRunti
  * Canonical adapters remain accepted by the unchanged domain parser. */
 export function compileChatActionWireV1(value: unknown, version: string | undefined, audience?: readonly string[]): unknown {
   assertChatInquirySettlementOutputV1(value, version)
-  if (value && typeof value === 'object' && 'turnCompletion' in value && !supportsChatTurnCompletionV1(version)) throw new Error('[chat-turn-completion] 旧生成合同不能添加本轮结束字段')
+  if (value && typeof value === 'object' && 'turnCompletion' in value && !supportsChatTurnCompletionV1(version)) throw new SfProjectCopyError("/source_455fa23031bdbe7885640c8c", '[chat-turn-completion] 旧生成合同不能添加本轮结束字段')
   if (!supportsChatActionWireV1(version) || value === null || typeof value !== 'object' || Array.isArray(value)) return value
   assertChatReviewedDisclosureOutputV1(value, version)
   const result = structuredClone(value) as Record<string, unknown>
   if (Object.prototype.hasOwnProperty.call(result, 'expressionMode')) {
-    if ('kind' in result || 'waitingForPlayer' in result) throw new Error('[chat-output] 新旧行动表达字段不能混用')
+    if ('kind' in result || 'waitingForPlayer' in result) throw new SfProjectCopyError("/source_3d35cbc3a12c32fbc537873a", '[chat-output] 新旧行动表达字段不能混用')
     const mode = result.expressionMode
-    if (typeof mode !== 'string' || !Object.prototype.hasOwnProperty.call(CHAT_ACTION_EXPRESSION_MODES_V1, mode)) throw new Error('[chat-output] 行动表达模式无效')
+    if (typeof mode !== 'string' || !Object.prototype.hasOwnProperty.call(CHAT_ACTION_EXPRESSION_MODES_V1, mode)) throw new SfProjectCopyError("/source_1092e0b575bd80a19794e865", '[chat-output] 行动表达模式无效')
     delete result.expressionMode
     Object.assign(result, CHAT_ACTION_EXPRESSION_MODES_V1[mode as keyof typeof CHAT_ACTION_EXPRESSION_MODES_V1])
   }
   if (result.audienceKeys === null) {
-    if (!audience?.length) throw new Error('[chat-output] 缺少冻结听众，不能补写')
+    if (!audience?.length) throw new SfProjectCopyError("/source_dae4bc46193cad08c269a6ef", '[chat-output] 缺少冻结听众，不能补写')
     result.audienceKeys = [...audience]
   }
   return result

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { createAgentSkillExecutionBindingV1 } from '../agent/execution-binding'
 import { getAgentSkillV1 } from '../agent/skill-registry'
 import { db } from '../db/schema'
@@ -13,7 +14,7 @@ import { avgRecord, avgText } from './protocol-validation'
 
 const same = (a: unknown, b: unknown) => canonicalProductProductionJsonV2(a) === canonicalProductProductionJsonV2(b)
 const failureCode = 'task-executor-nonretryable'
-const fail = (): never => { throw new Error('[avg-held-image] 原请求、领取、终态或明确失败响应不闭合；保留未知预留') }
+const fail = (): never => { throw new SfProjectCopyError("/source_3311cda6389068f934b4b6d0", '[avg-held-image] 原请求、领取、终态或明确失败响应不闭合；保留未知预留') }
 
 /** Only the synchronous image adapter's complete JSON 503 error response.
  * Operation-only, omitted, successful, malformed or contradictory bodies

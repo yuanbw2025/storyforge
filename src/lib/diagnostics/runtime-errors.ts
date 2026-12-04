@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { parseFailureEvent, safeErrorFrames, safeErrorName, type FailureEvent } from './failure-summary'
 import { APP_BUILD_ID } from '../version'
 import { diagnosticCode } from './diagnostic-context'
@@ -72,7 +73,7 @@ export function installRuntimeDiagnostics(): void {
       if (event.error instanceof Error) recordRuntimeDiagnosticError(event.error, 'window.error')
       else recordRuntimeDiagnosticError(Object.assign(new Error(''), { stack: `Error\n${event.filename}:${event.lineno}:${event.colno}` }), 'window.error')
     } else if (event.target instanceof HTMLScriptElement || event.target instanceof HTMLLinkElement) {
-      recordRuntimeDiagnosticError(new Error('Unable to preload CSS'), 'window.error')
+      recordRuntimeDiagnosticError(new SfProjectCopyError("/source_963adb8332790daff183bbde", 'Unable to preload CSS'), 'window.error')
     }
   }, true)
   window.addEventListener('unhandledrejection', event => recordRuntimeDiagnosticError(event.reason, 'unhandledrejection'))

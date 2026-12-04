@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import type { AIConfig, ChatMessage } from '../../types'
 import JSON5 from 'json5'
 import { usePromptStore } from '../../../stores/prompt'
@@ -61,7 +62,7 @@ export function extractJSON(aiOutput: string): unknown {
   }
 
   // 4. 全部失败
-  throw new Error('AI 输出里没有找到 JSON 代码块（既没有 ```json 包裹，也没有 { / [ 起点）')
+  throw new SfProjectCopyError("/source_4e27f0d22b80a98730d36dfd", 'AI 输出里没有找到 JSON 代码块（既没有 ```json 包裹，也没有 { / [ 起点）')
 }
 
 /** 尝试解析 JSON，失败时给出更友好的中文提示 */

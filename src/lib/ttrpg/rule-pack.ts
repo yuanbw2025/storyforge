@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   RuleActionEffectV1,
   RuleCheckDefinitionV1,
@@ -16,7 +17,7 @@ import { parseTtrpgAbilityDefinitionV2 } from "./ability-ledger";
 const KEY = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/;
 
 function fail(message: string): never {
-  throw new Error(`[ttrpg-rule-pack] ${message}`);
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_01561f553dd984ec1562b617", `[ttrpg-rule-pack] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`);
 }
 
 function object(value: unknown, label: string): Record<string, unknown> {

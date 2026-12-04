@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {CharacterInteractionRuntimeState} from '../types'
 import {interactionMessageVisibleTo} from './message-visibility'
 import {chatTurnActionLimitV1} from './narrative-contract'
@@ -30,7 +31,7 @@ export const CHAT_TURN_END_CONTROL_CHECKS_V1 = [
   'current-turn-progress', 'local-purpose', 'pending-obligations', 'player-agency', 'visibility',
 ] as const
 
-function fail(reason: string): never {throw new Error(`[chat-turn-end] ${reason}`)}
+function fail(reason: string): never {throw ((sfErrorP0) => new SfProjectCopyError("/source_6a33a532978d4bce17812459", `[chat-turn-end] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(reason)}`)}
 function object(value: unknown, keys: readonly string[]) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) fail('本轮结束合同必须是对象')
   const row = value as Record<string, unknown>

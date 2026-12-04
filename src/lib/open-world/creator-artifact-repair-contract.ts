@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { ProductTaskBudgetReservationV1 } from '../types'
 import { hashProductProductionValueV2, isSha256Hash } from '../product-production/hash'
 
@@ -7,7 +8,7 @@ const MAXIMUM_HANDOFFS = 32
 const MAXIMUM_ARTIFACTS = 256
 
 function fail(message: string): never {
-  throw new Error(`[text-open-world-creator-repair] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_d008187c3bdfb2ad626df266", `[text-open-world-creator-repair] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function record(value: unknown, label: string): Record<string, unknown> {

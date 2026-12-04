@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /**
  * NS-4 · 事实账本写回（单一入口，禁止组件/面板裸写 db.temporalFacts）。
  *
@@ -101,7 +102,7 @@ export async function adoptFactCandidates(args: {
   const scope = await resolveScopeLike(args.scope ?? args.projectId)
   const sourceChapter = await db.chapters.get(args.sourceChapterId)
   if (!await assertRecordInScope(scope, 'chapters', sourceChapter, { owner: 'work' })) {
-    throw new Error('事实候选的来源章节不存在或不属于当前作品。')
+    throw new SfProjectCopyError("/source_99c5d8110e687b156ecad7da", '事实候选的来源章节不存在或不属于当前作品。')
   }
   const result: AdoptFactsResult = {
     written: 0,
@@ -212,7 +213,7 @@ async function commitFactConfirmation(factId: number, replaceConstitution: boole
     await resolveScopeLike(scope)
     const fact = await db.temporalFacts.get(factId)
     if (!fact || !await assertRecordInScope(scope, 'temporalFacts', fact, { owner: 'work' })) {
-      throw new Error('事实候选不存在或不属于当前作品。')
+      throw new SfProjectCopyError("/source_377efac31af057fe3fa8c797", '事实候选不存在或不属于当前作品。')
     }
     if (!['candidate', 'stale', 'source-missing', 'invalid-range'].includes(fact.status)) {
       return { confirmed: false, clashes: [], replaced: 0, reason: 'invalid-status' }
@@ -316,7 +317,7 @@ export async function rejectFactCandidate(factId: number): Promise<void> {
     await resolveScopeLike(scope)
     const fact = await db.temporalFacts.get(factId)
     if (!fact || !await assertRecordInScope(scope, 'temporalFacts', fact, { owner: 'work' })) {
-      throw new Error('事实候选不存在或不属于当前作品。')
+      throw new SfProjectCopyError("/source_377efac31af057fe3fa8c797", '事实候选不存在或不属于当前作品。')
     }
     if (!['candidate', 'stale', 'source-missing', 'invalid-range'].includes(fact.status) || fact.locked
       || JSON.stringify(fact) !== JSON.stringify(existingRecord)) return

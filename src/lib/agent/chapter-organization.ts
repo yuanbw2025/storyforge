@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import { normalizeChapterText, hashChapterText } from '../ai/chapter-memory/text-normalization'
 import { CHAPTER_ORGANIZATION_MODEL_PROMPT_VERSION_V4, CHAPTER_ORGANIZATION_MODEL_ARRAYS_V1, resolveChapterOrganizationModelEvidenceV1 } from './chapter-organization-model'
@@ -447,10 +448,10 @@ export function parseChapterOrganizationOutput(input: {
   if (input.strictModelOutput) {
     const labels = ['状态', '事实', '物品', '年表', '关系', '伏笔']
     for (const [index, key] of CHAPTER_ORGANIZATION_MODEL_ARRAYS_V1.entries()) {
-      if ((root[key] as unknown[]).length !== candidate[key].length) throw new Error(`${labels[index]}候选没有全部通过目标与正文逐字证据校验；原始返回未作删减，不会静默丢弃条目。`)
+      if ((root[key] as unknown[]).length !== candidate[key].length) throw ((sfErrorP02) => new SfProjectCopyError("/source_c93bd677b9f661cbd54fa518", `${sfErrorP02}候选没有全部通过目标与正文逐字证据校验；原始返回未作删减，不会静默丢弃条目。`, {p0: sfErrorP02}))(`${(labels[index])}`)
     }
     const storyline = root.storyline as Record<string, unknown[]>
-    if (['progress', 'crossings', 'newArcs'].some(key => storyline[key].length !== (candidate.storyline?.[key as keyof StorylineAnalysisCandidates]?.length ?? 0))) throw new Error('故事线候选没有全部通过闭集与正文逐字证据校验；不会静默丢弃条目。')
+    if (['progress', 'crossings', 'newArcs'].some(key => storyline[key].length !== (candidate.storyline?.[key as keyof StorylineAnalysisCandidates]?.length ?? 0))) throw new SfProjectCopyError("/source_0ddedc57fa3953594be91e84", '故事线候选没有全部通过闭集与正文逐字证据校验；不会静默丢弃条目。')
   }
   return candidate
 
@@ -496,7 +497,7 @@ export async function runChapterOrganization(input: {
     sourceTextHash,
     budget: input.budget.snapshot(),
   })
-  if (!candidate) throw new Error('整理本章返回的 JSON 无法解析；没有写入任何项目数据。')
+  if (!candidate) throw new SfProjectCopyError("/source_c53c24a7895a41b936967c79", '整理本章返回的 JSON 无法解析；没有写入任何项目数据。')
   return candidate
 }
 
@@ -520,7 +521,7 @@ export async function persistChapterOrganizationCandidate(
   const scope = await resolveScopeLike(candidate.projectId)
   const chapter = await db.chapters.get(candidate.chapterId)
   if (!await assertRecordInScope(scope, 'chapters', chapter, { owner: 'work' })) {
-    throw new Error('整理本章候选的章节不存在或不属于当前作品。')
+    throw new SfProjectCopyError("/source_11ce8cbc2ddf2e192387769c", '整理本章候选的章节不存在或不属于当前作品。')
   }
   const now = Date.now()
   const conversation = stampNewRecord(scope, 'agentConversations', {
@@ -589,7 +590,7 @@ export async function updateChapterOrganizationRun(input: {
     || input.candidate.projectId !== input.run.event.projectId
     || input.candidate.chapterId !== input.run.candidate.chapterId
   ) {
-    throw new Error('整理本章运行记录不存在或范围不匹配。')
+    throw new SfProjectCopyError("/source_2f2e35d15c3b064623ba76f6", '整理本章运行记录不存在或范围不匹配。')
   }
   const scope = await resolveScopeLike(input.candidate.projectId)
   const [chapter, event, conversation] = await Promise.all([
@@ -603,7 +604,7 @@ export async function updateChapterOrganizationRun(input: {
     || !await assertRecordInScope(scope, 'agentConversations', conversation, { owner: 'work' })
     || event?.conversationId !== conversation?.id
   ) {
-    throw new Error('整理本章运行记录不存在或不属于当前作品。')
+    throw new SfProjectCopyError("/source_454aba2054b886e557e5071d", '整理本章运行记录不存在或不属于当前作品。')
   }
   const now = Date.now()
   return db.transaction('rw', db.agentConversations, db.agentEvents, async () => {
@@ -709,7 +710,7 @@ export async function adoptChapterOrganizationSelection(input: {
   selection: ChapterOrganizationSelection
 }): Promise<ChapterOrganizationAdoptionResult> {
   if (!await isChapterOrganizationCurrent(input.run.candidate)) {
-    throw new Error('章节正文已变化，这批整理候选已过期；请重新运行“整理本章”。')
+    throw new SfProjectCopyError("/source_1c626f360e4f6a84003e1f12", '章节正文已变化，这批整理候选已过期；请重新运行“整理本章”。')
   }
   const candidate: ChapterOrganizationCandidate = {
     ...input.run.candidate,
@@ -722,7 +723,7 @@ export async function adoptChapterOrganizationSelection(input: {
     !await assertRecordInScope(workspaceScope, 'chapters', sourceChapter, { owner: 'work' })
     || await hashChapterText(sourceChapter?.content ?? '') !== candidate.sourceTextHash
   ) {
-    throw new Error('章节正文已变化，这批整理候选已过期；请重新运行“整理本章”。')
+    throw new SfProjectCopyError("/source_1c626f360e4f6a84003e1f12", '章节正文已变化，这批整理候选已过期；请重新运行“整理本章”。')
   }
   const written: Record<ChapterOrganizationDomain, number> = {
     state: 0,
@@ -879,7 +880,7 @@ export async function adoptChapterOrganizationSelection(input: {
         || current.status !== update.fromStatus
         || !FORESHADOW_TRANSITIONS[current.status].includes(update.toStatus)
       ) {
-        throw new Error(`伏笔“${update.name}”状态已变化，未覆盖当前数据。`)
+        throw ((sfErrorP0) => new SfProjectCopyError("/source_221a1ae4dc1ba1ed1fe7cdf6", `伏笔“${sfErrorP0}”状态已变化，未覆盖当前数据。`, {p0: sfErrorP0}))(`${(update.name)}`)
       }
     }
     let count = 0
@@ -922,7 +923,7 @@ export async function adoptChapterOrganizationSelection(input: {
   await applyDomain('storyline', storylineCount, async () => {
     const chapter = await db.chapters.get(candidate.chapterId)
     if (!chapter || !await assertRecordInScope(workspaceScope, 'chapters', chapter, { owner: 'work' })) {
-      throw new Error('故事线采纳找不到当前作品的来源章节。')
+      throw new SfProjectCopyError("/source_89d1d169a24e6c151c00e415", '故事线采纳找不到当前作品的来源章节。')
     }
     const result = await adoptStorylineAnalysisCandidates({
       projectId: candidate.projectId,

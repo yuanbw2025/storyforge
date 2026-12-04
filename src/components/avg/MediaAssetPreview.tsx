@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -62,19 +63,19 @@ export default function MediaAssetPreview({ scope, asset, productionId, raw, raw
     setUrl(''); setError(''); setVoiceOrigin(null); setBackdrop('original');setProcessingEvidence(null)
     const current = JSON.parse(assetJson) as FrozenRuntimeMediaAssetV2
     const read = async () => {
-      if(historicalV5Json&&(visualVersion!==5||!requirementKey))throw new Error('新版历史预览缺少准确版本')
-      if ([!!requirementKey, !!rawSoundJson, !!generatedSourceJson, !!generatedVoiceSourceJson].filter(Boolean).length > 1) throw new Error('媒资预览不能同时声明多种来源')
+      if(historicalV5Json&&(visualVersion!==5||!requirementKey))throw new SfProjectCopyError("/source_c61e5565545eb89150671cc5", '新版历史预览缺少准确版本')
+      if ([!!requirementKey, !!rawSoundJson, !!generatedSourceJson, !!generatedVoiceSourceJson].filter(Boolean).length > 1) throw new SfProjectCopyError("/source_933749ce9659fbee9bddf2f8", '媒资预览不能同时声明多种来源')
       if (rawSoundJson) {
-        if (!productionId) throw new Error('原声音缺少准确制作来源')
+        if (!productionId) throw new SfProjectCopyError("/source_1da99d59fd1acd1a8dd68c9f", '原声音缺少准确制作来源')
         const candidate = await (await import('../../lib/avg/sound-workbench-service')).readAvgSoundCandidateV1({ scope, productionId, raw: JSON.parse(rawSoundJson) })
-        if (canonicalProductProductionJsonV2(candidate.asset) !== canonicalProductProductionJsonV2(current)) throw new Error('显示声音与准确原音频不一致')
+        if (canonicalProductProductionJsonV2(candidate.asset) !== canonicalProductProductionJsonV2(current)) throw new SfProjectCopyError("/source_25e467d29d0e564e85ead01e", '显示声音与准确原音频不一致')
         return candidate.data
       }
-      if(historicalSourceJson&&!historicalJson)throw new Error('便携原图预览缺少准确历史边界')
-      if(historicalJson&&(!requirementKey||processed||retained))throw new Error('历史原图预览缺少准确来源或混入了其他加工来源')
+      if(historicalSourceJson&&!historicalJson)throw new SfProjectCopyError("/source_9da568d551ee06e85fe6617b", '便携原图预览缺少准确历史边界')
+      if(historicalJson&&(!requirementKey||processed||retained))throw new SfProjectCopyError("/source_6df4b628563436f4856dc4a0", '历史原图预览缺少准确来源或混入了其他加工来源')
       if (generatedVoiceSourceJson) {
         const candidate = await readAvgAdoptedGeneratedVoice({ scope, source: JSON.parse(generatedVoiceSourceJson) as AvgGeneratedVoiceSource })
-        if (canonicalProductProductionJsonV2(candidate.asset) !== canonicalProductProductionJsonV2(current)) throw new Error('显示配音与准确已采用来源不一致')
+        if (canonicalProductProductionJsonV2(candidate.asset) !== canonicalProductProductionJsonV2(current)) throw new SfProjectCopyError("/source_dc8b87fe784692e15aa7b9df", '显示配音与准确已采用来源不一致')
         if (alive) setVoiceOrigin({ buildNumber: candidate.source.raw.buildNumber, text: candidate.requirement.text,
           speaker: candidate.requirement.speakerKey ?? '旁白', voiceId: candidate.preset.voiceId,
           declaration: candidate.preset.rights.declaration, reference: candidate.preset.rights.reference })
@@ -82,16 +83,16 @@ export default function MediaAssetPreview({ scope, asset, productionId, raw, raw
       }
       if(generatedSourceJson){
         const candidate=await readAvgAdoptedGeneratedImageV2({scope,source:JSON.parse(generatedSourceJson) as AvgGeneratedImageSource})
-        if(canonicalProductProductionJsonV2(candidate.asset)!==canonicalProductProductionJsonV2(current))throw new Error('显示图片与准确生成参考不一致')
+        if(canonicalProductProductionJsonV2(candidate.asset)!==canonicalProductProductionJsonV2(current))throw new SfProjectCopyError("/source_471549390a412c45557283fa", '显示图片与准确生成参考不一致')
         return candidate.data
       }
       if (!requirementKey) return readAvgDraftMediaV1(scope, current)
-      if (!productionId || version === undefined || !contentHash) throw new Error('原图缺少准确制作来源')
-      if(visualVersion===5&&(retained||historicalSourceJson||historicalJson))throw new Error('新版预览不能混入旧版原图复验来源')
+      if (!productionId || version === undefined || !contentHash) throw new SfProjectCopyError("/source_35306024cc9b1c16aadbe497", '原图缺少准确制作来源')
+      if(visualVersion===5&&(retained||historicalSourceJson||historicalJson))throw new SfProjectCopyError("/source_19c65508afcf2948cfcdc1ca", '新版预览不能混入旧版原图复验来源')
       if(visualVersion===5&&processed){
         const candidate=await readAvgProcessedImageCandidateBytesV5({scope,productionId,requirementKey,version,contentHash,
           ...(historicalV5Json?{historical:JSON.parse(historicalV5Json) as AvgV5PreviewBoundary}:{})})
-        if(canonicalProductProductionJsonV2(candidate.asset)!==canonicalProductProductionJsonV2(current))throw new Error('显示图片与准确原图不一致')
+        if(canonicalProductProductionJsonV2(candidate.asset)!==canonicalProductProductionJsonV2(current))throw new SfProjectCopyError("/source_47a6c0d0c58eae36faf43f83", '显示图片与准确原图不一致')
         if(alive)setProcessingEvidence(candidate.processingEvidence)
         return candidate.data
       }
@@ -101,7 +102,7 @@ export default function MediaAssetPreview({ scope, asset, productionId, raw, raw
         ?await(await import('../../lib/avg/visual-image-history')).readAvgHistoricalImageCandidateBytesV4({
           ...JSON.parse(historicalJson) as Omit<AvgHistoricalVisualBoundaryV4,'scope'>,scope,productionId,requirementKey,version,contentHash,...(historicalSourceJson?{source:JSON.parse(historicalSourceJson) as AvgVisualRawReuseSourceV4}:{})})
         :await reader({ scope, productionId, requirementKey, version, contentHash,...(historicalV5Json?{historical:JSON.parse(historicalV5Json) as AvgV5PreviewBoundary}:{}) })
-      if (canonicalProductProductionJsonV2(candidate.asset) !== canonicalProductProductionJsonV2(current)) throw new Error('显示图片与准确原图不一致')
+      if (canonicalProductProductionJsonV2(candidate.asset) !== canonicalProductProductionJsonV2(current)) throw new SfProjectCopyError("/source_47a6c0d0c58eae36faf43f83", '显示图片与准确原图不一致')
       return candidate.data
     }
     void read().then(bytes => {

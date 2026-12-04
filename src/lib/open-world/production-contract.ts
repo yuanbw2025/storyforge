@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { parseProductProductionBriefV3 } from '../product-production/contracts'
 import { hashProductProductionValueV2, isSha256Hash } from '../product-production/hash'
 import { parseProductProductionPlanV3 } from '../product-production/plan'
@@ -46,7 +47,7 @@ const SOURCE_LOCK_UNIT_ENVELOPE_BYTES = 16 * 1024
 const SOURCE_LOCK_FIXED_ENVELOPE_BYTES = 256 * 1024
 
 function fail(message: string): never {
-  throw new Error(`[text-open-world-production] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_7d79898290ee1d43bd2c35d8", `[text-open-world-production] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function modelTask(input: Omit<TextOpenWorldProductionTaskContractV1,

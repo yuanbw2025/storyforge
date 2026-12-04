@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import { exportProjectJSON } from '../export/json-export'
 import { deriveStrictExportProjectSnapshot, type StrictProjectExportSnapshot } from '../export/registry-export'
@@ -43,13 +44,13 @@ function verifiedImportedNodeCancellationV1(
     || prefix.contractHash !== snapshot.run.contractHash || prefix.contractHash !== last.contractHash
     || prefix.lastSequence + 1 !== last.sequence
     || canonicalStringify(last.payload) !== canonicalStringify({ reason })) {
-    throw new Error('[memory-settlement] 节点只读取消缺少同代原始前缀/准确尾事件')
+    throw new SfProjectCopyError("/source_6f02652eb3ae891cd556cd9d", '[memory-settlement] 节点只读取消缺少同代原始前缀/准确尾事件')
   }
-  if (!captured) throw new Error('[memory-settlement] 节点只读取消缺少已核验的关联快照')
+  if (!captured) throw new SfProjectCopyError("/source_e269281e02184d5a0e36898d", '[memory-settlement] 节点只读取消缺少已核验的关联快照')
   const coordinate = (table: string, id: number | null | undefined): number | null => {
     if (id == null) return null
     const value = captured.exportIds.get(table)?.get(id)
-    if (value == null) throw new Error('[memory-settlement] 节点只读取消的关联坐标缺失')
+    if (value == null) throw new SfProjectCopyError("/source_21c056448e1ee9b0c2700dbc", '[memory-settlement] 节点只读取消的关联坐标缺失')
     return value
   }
   const runId = coordinate('agentRuns', snapshot.run.id)
@@ -67,11 +68,11 @@ function verifiedImportedNodeCancellationV1(
     || portable.nodeProducerAttempt !== snapshot.run.nodeProducerAttempt
     || portable.generation !== snapshot.projection.generation || portable.lastSequence !== snapshot.projection.lastSequence
     || portable.status !== snapshot.projection.state) {
-    throw new Error('[memory-settlement] 节点只读取消与已核验的 owner/原始关联不一致')
+    throw new SfProjectCopyError("/source_24a52f0b5a77ee22f73a26f9", '[memory-settlement] 节点只读取消与已核验的 owner/原始关联不一致')
   }
   if (!Number.isSafeInteger(last.createdAt) || !Number.isSafeInteger(snapshot.run.updatedAt) || last.createdAt > Date.now()
     || snapshot.run.updatedAt < last.createdAt || snapshot.run.updatedAt > Date.now()) {
-    throw new Error('[memory-settlement] 节点只读取消的尾事件时间无效')
+    throw new SfProjectCopyError("/source_61c98a2502a68c92ac9e7a08", '[memory-settlement] 节点只读取消的尾事件时间无效')
   }
   return true
 }
@@ -133,7 +134,7 @@ export async function buildMemoryArtifactIndexV1(
   options: { projectedWorkspaceDirty?: boolean } = {},
 ): Promise<MemoryArtifactIndexV1> {
   const project = await db.projects.get(projectId)
-  if (!project || !isWorkspaceUid(project.workspaceUid)) throw new Error('[memory-settlement] Workspace identity 缺失')
+  if (!project || !isWorkspaceUid(project.workspaceUid)) throw new SfProjectCopyError("/source_dd35fc588074d6226f60d50d", '[memory-settlement] Workspace identity 缺失')
   const runs = await db.agentRuns.where('projectId').equals(projectId).sortBy('createdAt')
   // The readable disk index must survive numeric-ID rebinding. AgentRun's
   // stored contractHash is local because the contract contains local scope
@@ -153,7 +154,7 @@ export async function buildMemoryArtifactIndexV1(
     const portableHash = exportId == null
       ? undefined
       : portableRunRows.find(row => row._exportId === exportId)?.contractHash
-    if (!portableHash) throw new Error(`[memory-settlement] Run ${run.id} 缺少便携契约 hash`)
+    if (!portableHash) throw ((sfErrorP04) => new SfProjectCopyError("/source_d00a3bfe9bfd9ca97e65c46f", `[memory-settlement] Run ${sfErrorP04} 缺少便携契约 hash`, {p0: sfErrorP04}))(`${(run.id)}`)
     portableContractHashByRunId.set(run.id, portableHash)
   }
   const workspaceDirty = options.projectedWorkspaceDirty
@@ -177,7 +178,7 @@ export async function buildMemoryArtifactIndexV1(
       ? settlementEventCandidate
       : undefined
     if (MEMORY_SETTLEMENT_TERMINAL_STATES.has(snapshot.projection.state) && !settlementEvent && !importedNodeCancellation) {
-      throw new Error(`[memory-settlement] Run ${run.id} 缺少当前终态记忆结算事件`)
+      throw ((sfErrorP03) => new SfProjectCopyError("/source_7ef3c56506cac671ee77f5c6", `[memory-settlement] Run ${sfErrorP03} 缺少当前终态记忆结算事件`, {p0: sfErrorP03}))(`${(run.id)}`)
     }
     const receipt = await buildMemorySettlementReceiptFromSnapshotV1({
       snapshot,
@@ -208,12 +209,12 @@ export async function buildMemoryArtifactIndexV1(
         && JSON.stringify(recorded.contextManifestHashes) === JSON.stringify(payload.contextManifestHashes)
         && JSON.stringify(recorded.adoptionHashes) === JSON.stringify(payload.adoptionHashes)
         && snapshot.projection.memorySettlement?.receiptHash === payload.receiptHash
-      if (!valid) throw new Error(`[memory-settlement] Run ${run.id} 的终态记忆结算完整性验证失败`)
+      if (!valid) throw ((sfErrorP02) => new SfProjectCopyError("/source_824e173ce4a3e09cc3f7641a", `[memory-settlement] Run ${sfErrorP02} 的终态记忆结算完整性验证失败`, {p0: sfErrorP02}))(`${(run.id)}`)
     }
     entries.push({
       runExportId: memoryRunExportIdV1(snapshot),
       contractHash: portableContractHashByRunId.get(run.id)
-        ?? (() => { throw new Error(`[memory-settlement] Run ${run.id} 缺少便携契约 hash`) })(),
+        ?? (() => { throw ((sfErrorP0) => new SfProjectCopyError("/source_d00a3bfe9bfd9ca97e65c46f", `[memory-settlement] Run ${sfErrorP0} 缺少便携契约 hash`, {p0: sfErrorP0}))(`${(run.id)}`) })(),
       state: receipt.state,
       terminalReceiptHash: receipt.terminalReceiptHash,
       settlementReceiptHash: settlementEvent?.type === 'memory.settlement.recorded'

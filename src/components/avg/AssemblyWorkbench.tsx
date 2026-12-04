@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -100,15 +101,15 @@ export default function AssemblyWorkbench({scope,productionId,page,onSource,onPr
     const next=structuredClone(model);change(next);setModel(next);setAdvanced(JSON.stringify(next,null,2));setDirty(true)
   }
   const persist=useCallback(async()=>{
-    if(jsonPending)throw new Error('请先应用或撤销高级配置，再保存或切换页面')
-    if(!view)throw new Error('编辑草稿尚未读取')
+    if(jsonPending)throw new SfProjectCopyError("/source_3d3dd917a2241f79c4170c00", '请先应用或撤销高级配置，再保存或切换页面')
+    if(!view)throw new SfProjectCopyError("/source_c19dc7cb2233b7a9be5344c7", '编辑草稿尚未读取')
     const parsed=parseAvgAuthorWorkspaceV1(model)
     const draft=await saveAvgAuthorWorkspaceV1(scope,view.draft.revision,parsed)
     if(alive.current){setView({...view,draft});setModel(parsed);setAdvanced(JSON.stringify(parsed,null,2));setDirty(false);setNotice('编辑草稿已保存；正式采用状态见制作步骤。')}
   },[jsonPending,view,model,scope])
   const flush=useCallback(async()=>{
-    if(busyRef.current)throw new Error('当前操作正在完成，请稍后切换页面')
-    if(mediaPending)throw new Error('请先保存或撤销媒资需求及审听观察，再切换页面')
+    if(busyRef.current)throw new SfProjectCopyError("/source_11d9f7f26b10850bcf0406aa", '当前操作正在完成，请稍后切换页面')
+    if(mediaPending)throw new SfProjectCopyError("/source_229927d2c639ef9b914209be", '请先保存或撤销媒资需求及审听观察，再切换页面')
     if(!dirty&&!jsonPending)return
     busyRef.current=true;setBusy(true)
     try{await persist()}catch(cause){if(alive.current)setError(String(cause));throw cause}
@@ -198,7 +199,7 @@ export default function AssemblyWorkbench({scope,productionId,page,onSource,onPr
   const bindVoice=(lineKey:string,assetKey:string)=>{
     if(!script) return
     const source=accepted(`avg.content.scene-script.${script.sceneKey}`)
-    if(!source||canonicalProductProductionJsonV2(script)!==canonicalProductProductionJsonV2(JSON.parse(source.payloadJson)))throw new Error('请先确认当前场景脚本，再绑定准确台词配音')
+    if(!source||canonicalProductProductionJsonV2(script)!==canonicalProductProductionJsonV2(JSON.parse(source.payloadJson)))throw new SfProjectCopyError("/source_e4c22740ac52d1fca0a01aa4", '请先确认当前场景脚本，再绑定准确台词配音')
     const line=script.lines.find(line=>line.lineKey===lineKey)!
     edit(next=>{
       const reading=next.presentation.reading??{schema:'storyforge.avg.reading-plan' as const,version:1 as const,manualVoice:'wait' as const,voiceFailure:'pause' as const,maximumVoiceWaitMs:30_000,autoDelayMs:800,voices:[]}
@@ -208,8 +209,8 @@ export default function AssemblyWorkbench({scope,productionId,page,onSource,onPr
     })
   }
   const importFile=async()=>{
-    if(!file||!view)throw new Error('请先选择文件')
-    if(file.size<1||file.size>32*1024*1024)throw new Error('单个素材需为 1 字节～32 MiB')
+    if(!file||!view)throw new SfProjectCopyError("/source_efa8075f670ba53512ee27bc", '请先选择文件')
+    if(file.size<1||file.size>32*1024*1024)throw new SfProjectCopyError("/source_13d8aed6f5bfa5e38916a60a", '单个素材需为 1 字节～32 MiB')
     const aliases:Record<string,string>={'audio/x-wav':'audio/wav','audio/wave':'audio/wav','audio/x-m4a':'audio/mp4','audio/mp3':'audio/mpeg'}
     const extension=file.name.split('.').pop()?.toLowerCase()??''
     const byExtension:Record<string,string>={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',wav:'audio/wav',mp3:'audio/mpeg',ogg:'audio/ogg',m4a:'audio/mp4'}
@@ -315,7 +316,7 @@ export default function AssemblyWorkbench({scope,productionId,page,onSource,onPr
         disabled={busy||dirty||jsonPending||imagePending||voicePending||soundPending} activeBuild={activeBuild} sourcesReady={sourcesReady} declaration={declaration} generating={mediaRunning}
         onPending={setVisualPending} onAction={run} onReload={reload} onNotice={setNotice} onCancel={()=>mediaAbort.current?.abort()}
         onPrepare={async value=>{await prepareAvgAssemblyBriefV1({scope,expectedDraftRevision:view.draft.revision,visualPlanning:value});await reload();setNotice('专业视觉方案已准备，请到制作页核对并明确开始。')}}
-        onGenerate={()=>run(async()=>{if(!details?.production.id)throw new Error('请先核对方案并明确开始');const controller=new AbortController();mediaAbort.current=controller;setMediaRunning(true)
+        onGenerate={()=>run(async()=>{if(!details?.production.id)throw new SfProjectCopyError("/source_1b7a241c4888566115d4d60e", '请先核对方案并明确开始');const controller=new AbortController();mediaAbort.current=controller;setMediaRunning(true)
           try{const result=await runAvgAssemblyV1({scope,productionId:details.production.id,signal:controller.signal});await reload();setNotice(`专业视觉步骤已执行，当前状态：${result.buildStatus}。请查看方案或图片并逐项确认。`)}finally{mediaAbort.current=null;if(alive.current)setMediaRunning(false)}})}/></Suspense></div>}
       {(avgMediaProductionEnabledV2()||model.mediaBatch||mediaBatch)&&<div hidden={section!=='media'}><MediaProductionPanel scope={scope} view={view} workspace={model}
         disabled={busy||dirty||jsonPending||voicePending||visualPending||soundPending} canEdit={canEditMediaDomain&&!visualPlanning} canImportReference={canEditMediaDomain} canPrepareProcessing={canEditMediaDomain} canAdopt={canAdopt} sourcesReady={sourcesReady} declaration={declaration} generating={mediaRunning} visible={section==='media'}
@@ -325,7 +326,7 @@ export default function AssemblyWorkbench({scope,productionId,page,onSource,onPr
             revision:(model.mediaBatch?.revision??0)+1,requirements,visualReviewPolicy:'author-visual-v1'})
           await reload();setNotice('图片需求和准确来源已保存，请到制作页核对方案后明确开始。')
         }} onGenerate={()=>run(async()=>{
-          if(!details?.production.id)throw new Error('请先核对方案并明确开始')
+          if(!details?.production.id)throw new SfProjectCopyError("/source_1b7a241c4888566115d4d60e", '请先核对方案并明确开始')
           const controller=new AbortController();mediaAbort.current=controller;setMediaRunning(true)
           try{const result=await runAvgAssemblyV1({scope,productionId:details.production.id,signal:controller.signal});await reload();setNotice(result.buildStatus==='building'?'本批媒资步骤已执行，请逐项查看图片或审听配音并确认。':`当前媒资生产状态：${result.buildStatus}`)}
           finally{mediaAbort.current=null;if(alive.current)setMediaRunning(false)}
@@ -334,7 +335,7 @@ export default function AssemblyWorkbench({scope,productionId,page,onSource,onPr
         visible={section==='media'} disabled={busy||dirty||jsonPending||imagePending||visualPending||soundPending} canEdit={canEditMediaDomain} canAdopt={canAdopt}
         sourcesReady={sourcesReady} declaration={declaration} generating={mediaRunning} onPending={setVoicePending} onAction={run} onReload={reload}
         onNotice={setNotice} onCancel={()=>mediaAbort.current?.abort()} onGenerate={()=>run(async()=>{
-          if(!details?.production.id)throw new Error('请先核对方案并明确开始')
+          if(!details?.production.id)throw new SfProjectCopyError("/source_1b7a241c4888566115d4d60e", '请先核对方案并明确开始')
           const controller=new AbortController();mediaAbort.current=controller;setMediaRunning(true)
           try{const result=await runAvgAssemblyV1({scope,productionId:details.production.id,signal:controller.signal});await reload();setNotice(`当前媒资生产状态：${result.buildStatus}`)}
           finally{mediaAbort.current=null;if(alive.current)setMediaRunning(false)}
@@ -362,7 +363,7 @@ export default function AssemblyWorkbench({scope,productionId,page,onSource,onPr
         disabled={busy||dirty||jsonPending||imagePending||voicePending||visualPending||soundDraftPending||soundProcessingPending||soundLocalRepairPending} canAdopt={canAdopt} sourcesReady={sourcesReady}
         declaration={declaration} visible={section==='media'} generating={mediaRunning} onPending={setSoundWorkPending} onAction={run} onReload={reload} onNotice={setNotice}
         onCancel={()=>mediaAbort.current?.abort()} onGenerate={()=>run(async()=>{
-          if(!details?.production.id)throw new Error('请先核对声音方案并明确开始')
+          if(!details?.production.id)throw new SfProjectCopyError("/source_db6b2c0a0b7b7259ab9681b5", '请先核对声音方案并明确开始')
           const controller=new AbortController();mediaAbort.current=controller;setMediaRunning(true)
           try{const result=await runAvgAssemblyV1({scope,productionId:details.production.id,signal:controller.signal});await reload();setNotice(`声音步骤已执行，当前状态：${result.buildStatus}。请分别确认方案、观察和声音选择。`)}
           finally{mediaAbort.current=null;if(alive.current)setMediaRunning(false)}

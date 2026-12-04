@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /**
  * 分块章纲生成器 — Phase 2
  *
@@ -297,7 +298,7 @@ export async function runChunkedOutlineGeneration(
 
         if (result.action === 'accept') {
           selectedChoice = allChoices.find(c => c.id === result.choiceId) ?? null
-          if (!selectedChoice) throw new Error('所选剧情走向已失效，请重新选择。')
+          if (!selectedChoice) throw new SfProjectCopyError("/source_fddef0b5479cd62a1af7002e", '所选剧情走向已失效，请重新选择。')
         } else if (result.action === 'cancel') {
           return {
             blocks: results,
@@ -388,7 +389,7 @@ async function generateBlockChapters(
     }, options.signal)
 
     const parsed = parseChapterOutlineOutput(rawOutput)
-    if (parsed.length !== chapterCount) throw new Error(`本块需要 ${chapterCount} 章，实际解析到 ${parsed.length} 章，未进入下一块。`)
+    if (parsed.length !== chapterCount) throw ((sfErrorP0, sfErrorP1) => new SfProjectCopyError("/source_c21721366fea7422108ab04c", `本块需要 ${sfErrorP0} 章，实际解析到 ${sfErrorP1} 章，未进入下一块。`, {p0: sfErrorP0, p1: sfErrorP1}))(`${(chapterCount)}`, `${(parsed.length)}`)
 
     if (options.config.enableNarrativeEngine && parsed.length > 0) {
       const hasReveal = parsed.some(ch => /揭秘|发现|真相/.test(ch.summary))

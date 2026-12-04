@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { ProductRuntimePackageV1 } from '../types'
 
 export interface ProductFirstInteractiveResourcePlanV1 {
@@ -116,6 +117,6 @@ export function assertProductFirstInteractiveMeasurementV1(input: {
     || !keys
     || keys.length !== input.expected.assetKeys.length
     || keys.some((key, index) => key !== input.expected.assetKeys[index])) {
-    throw new Error('[product-browser-performance] 首次可交互资源测量与当前 Build 不一致')
+    throw new SfProjectCopyError("/source_4c6c83faeddf771847e90c82", '[product-browser-performance] 首次可交互资源测量与当前 Build 不一致')
   }
 }

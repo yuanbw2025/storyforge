@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -90,7 +91,7 @@ function preparedContext(value: unknown): TextOpenWorldCreatorEditTargetContextV
   if (!candidate
     || candidate.schema !== 'storyforge.text-open-world-creator-edit-target-context'
     || !Array.isArray(candidate.editableFields)) {
-    throw new Error('编辑准备没有返回可验证的目标上下文')
+    throw new SfProjectCopyError("/source_db6387bdcaeb864c832dabd3", '编辑准备没有返回可验证的目标上下文')
   }
   return candidate as unknown as TextOpenWorldCreatorEditTargetContextV1
 }
@@ -166,7 +167,7 @@ function semanticFieldValues(context: TextOpenWorldCreatorEditTargetContextV1): 
   const semanticFields = new Map(context.semanticDraft.fields.map(field => [field.fieldId, field.value]))
   return context.editableFields.map(descriptor => {
     if (!semanticFields.has(descriptor.fieldId)) {
-      throw new Error(`编辑目标字段缺少当前值：${descriptor.fieldId}`)
+      throw ((sfErrorP0) => new SfProjectCopyError("/source_1beb23e53534e31af35c99e2", `编辑目标字段缺少当前值：${sfErrorP0}`, {p0: sfErrorP0}))(`${(descriptor.fieldId)}`)
     }
     const value = semanticFields.get(descriptor.fieldId)
     return { descriptor, value, baseValue: value }
@@ -377,7 +378,7 @@ export default function TextOpenWorldCreatorArtifactEditor(
 
   const acceptCandidateResult = (raw: unknown) => {
     const next = viewState(raw)
-    if (!next.candidate) throw new Error('本次执行没有形成可复核的修改候选')
+    if (!next.candidate) throw new SfProjectCopyError("/source_eca2aafac10878b7703a0a0f", '本次执行没有形成可复核的修改候选')
     setState(next)
     setMode('direct')
     setAcknowledgedWarnings([])

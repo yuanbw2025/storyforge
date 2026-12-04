@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /**
  * Phase 30.2 — 角色关系自动提取
  *
@@ -66,7 +67,7 @@ export async function buildRelationExtractPrompt(
   // 4. 作品标题只来自当前 Work；Project.name 只是工作区显示名。
   const work = await db.works.get(scope.workId)
   if (!work || work.projectId !== projectId || work.worldId !== scope.worldId) {
-    throw new Error('当前作品不存在')
+    throw new SfProjectCopyError("/source_f760417032fa9e171ca64c59", '当前作品不存在')
   }
 
   // 5. 渲染 prompt

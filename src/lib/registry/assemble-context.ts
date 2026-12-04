@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { localizePreparedContinuityContext } from '../ai/chapter-memory/continuity-text'
 import { localizeStateFieldsError } from '../../i18n/state-card'
 import { prepareRegisteredContextLocale, registeredContextSourceLabel, registeredContextTranslator } from '../../i18n/registered-context'
@@ -182,7 +183,7 @@ export async function assembleContext(input: AssembleContextInput): Promise<Asse
     if (omittedItem) return omittedItem
     const item = keyedSegments.find(segment => segment.key === source.key)
     if (!item) {
-      throw new Error(`[assembleContext] 来源 ${source.key} 缺少装配证据`)
+      throw ((sfErrorP0) => new SfProjectCopyError("/source_47bdc29e1da1e8c49c974dd6", `[assembleContext] 来源 ${sfErrorP0} 缺少装配证据`, {p0: sfErrorP0}))(`${(source.key)}`)
     }
     if (!keptKeys.has(source.key)) {
       return {
@@ -236,13 +237,13 @@ async function assertContextAnchors(input: AssembleContextInput, selected: Conte
   if (input.chapterId != null && !detachedContinuity) {
     const chapter = await db.chapters.get(input.chapterId)
     if (!chapter || !await assertRecordInScope(input.scope, 'chapters', chapter, { owner: 'work' })) {
-      throw new Error('[assembleContext] chapterId 不属于当前 Work')
+      throw new SfProjectCopyError("/source_036cdcef65f47ac057bf771b", '[assembleContext] chapterId 不属于当前 Work')
     }
   }
   if (input.outlineNodeId != null) {
     const node = await db.outlineNodes.get(input.outlineNodeId)
     if (!node || !await assertRecordInScope(input.scope, 'outlineNodes', node, { owner: 'work' })) {
-      throw new Error('[assembleContext] outlineNodeId 不属于当前 Work')
+      throw new SfProjectCopyError("/source_e9867582040d8a6b2cdb16d3", '[assembleContext] outlineNodeId 不属于当前 Work')
     }
   }
   if (input.adaptationProjectId != null) {
@@ -251,30 +252,30 @@ async function assertContextAnchors(input: AssembleContextInput, selected: Conte
       || root.projectId !== input.scope.projectId
       || root.worldId !== input.scope.worldId
       || root.workId !== input.scope.workId) {
-      throw new Error('[assembleContext] adaptationProjectId 不属于当前目标 Work')
+      throw new SfProjectCopyError("/source_c00f6702ecde6ab6540514be", '[assembleContext] adaptationProjectId 不属于当前目标 Work')
     }
   }
   if (input.screenplaySceneIds?.length) {
-    if (new Set(input.screenplaySceneIds).size !== input.screenplaySceneIds.length) throw new Error('[assembleContext] screenplaySceneIds 不得重复')
+    if (new Set(input.screenplaySceneIds).size !== input.screenplaySceneIds.length) throw new SfProjectCopyError("/source_e98fc603c312feb91f8aa31c", '[assembleContext] screenplaySceneIds 不得重复')
     for (const sceneId of input.screenplaySceneIds) {
       const scene = await db.screenplayScenes.get(sceneId)
       if (!scene || !await assertRecordInScope(input.scope, 'screenplayScenes', scene, { owner: 'work' })) {
-        throw new Error('[assembleContext] screenplaySceneIds 越过当前目标 Work')
+        throw new SfProjectCopyError("/source_e9069b3e45f23c31e5540925", '[assembleContext] screenplaySceneIds 越过当前目标 Work')
       }
       if (input.adaptationProjectId != null && scene.adaptationProjectId !== input.adaptationProjectId) {
-        throw new Error('[assembleContext] screenplaySceneIds 不属于指定改编')
+        throw new SfProjectCopyError("/source_d2d069115586fedec7d9f041", '[assembleContext] screenplaySceneIds 不属于指定改编')
       }
     }
   }
   if (input.comicPageIds?.length) {
-    if (new Set(input.comicPageIds).size !== input.comicPageIds.length) throw new Error('[assembleContext] comicPageIds 不得重复')
+    if (new Set(input.comicPageIds).size !== input.comicPageIds.length) throw new SfProjectCopyError("/source_42c7fe9ba1a4196b61443d7e", '[assembleContext] comicPageIds 不得重复')
     for (const pageId of input.comicPageIds) {
       const page = await db.comicPages.get(pageId)
       if (!page || !await assertRecordInScope(input.scope, 'comicPages', page, { owner: 'work' })) {
-        throw new Error('[assembleContext] comicPageIds 越过当前目标 Work')
+        throw new SfProjectCopyError("/source_4b027972fbf802ae081e5c53", '[assembleContext] comicPageIds 越过当前目标 Work')
       }
       if (input.adaptationProjectId != null && page.adaptationProjectId !== input.adaptationProjectId) {
-        throw new Error('[assembleContext] comicPageIds 不属于指定改编')
+        throw new SfProjectCopyError("/source_7a73fe24999ff1d3ea381993", '[assembleContext] comicPageIds 不属于指定改编')
       }
     }
   }
@@ -337,19 +338,19 @@ export async function captureRegisteredContextSourceV2<K extends 'manualText' | 
 }) {
   input = structuredClone(input)
   const source = CONTEXT_SOURCE_BY_KEY.get(input.sourceKey)
-  if (!source?.fullCapture || source.fullCapture.version !== 'registered-host-full-v2') throw new Error('来源未登记完整捕获能力。')
-  if (!input.context.scope) throw new Error('完整来源捕获需要冻结真实作品作用域。')
+  if (!source?.fullCapture || source.fullCapture.version !== 'registered-host-full-v2') throw new SfProjectCopyError("/source_daf39ac8ed4b678c717da6a7", '来源未登记完整捕获能力。')
+  if (!input.context.scope) throw new SfProjectCopyError("/source_6ec84e0d5464b98d31112055", '完整来源捕获需要冻结真实作品作用域。')
   const originalScope = Object.freeze({ ...input.context.scope })
   const resolved: AssembleContextInput = { ...input.context, scope: originalScope, sourceKeys: [input.sourceKey] }
   const scope = await resolveReadScope(resolved)
   if (scope.projectId !== originalScope.projectId || scope.worldId !== originalScope.worldId || scope.workId !== originalScope.workId) {
-    throw new Error('来源作用域不能追随当前活动作品改绑。')
+    throw new SfProjectCopyError("/source_10931d4ee7542090fe619cc7", '来源作用域不能追随当前活动作品改绑。')
   }
   await assertContextAnchors(resolved, [source])
-  if (!requirementsMet(source, resolved) || source.enabled && !await source.enabled(resolved)) throw new Error('当前来源不满足登记读取条件。')
+  if (!requirementsMet(source, resolved) || source.enabled && !await source.enabled(resolved)) throw new SfProjectCopyError("/source_8be8b076ff1efb02975e828a", '当前来源不满足登记读取条件。')
   const rawText = await source.read(resolved)
   await assertContextAnchors(resolved, [source])
-  if (!rawText.trim()) throw new Error('登记来源没有可捕获的完整内容。')
+  if (!rawText.trim()) throw new SfProjectCopyError("/source_8826b2e111e4c07d626e8f28", '登记来源没有可捕获的完整内容。')
   const body = {
     version: 'registered-context-source-capture-v2' as const,
     protocolVersion: source.fullCapture.version,
@@ -378,12 +379,12 @@ export async function assembleCapturedCodexContextV2(input: {
   const source = structuredClone(input.source), baseline = structuredClone(input.baseline), progress = input.progress && structuredClone(input.progress)
   if (source.sourceKey !== 'manualText' || baseline.sourceKey !== 'codexExtractionBaseline'
     || !Number.isSafeInteger(input.startChar) || !Number.isSafeInteger(input.endChar)
-    || input.startChar < 0 || input.endChar <= input.startChar || input.endChar > source.rawText.length) throw new Error('登记原文范围无效。')
+    || input.startChar < 0 || input.endChar <= input.startChar || input.endChar > source.rawText.length) throw new SfProjectCopyError("/source_c66147da23de5d9092379f50", '登记原文范围无效。')
   const rows = [{ capture: source, text: source.rawText.slice(input.startChar, input.endChar) }, { capture: baseline, text: baseline.rawText },
     ...(progress ? [{ capture: progress, text: progress.rawText }] : [])]
   for (const row of rows) {
     const { captureHash, ...body } = row.capture
-    if (await hashCanonicalValue(body) !== captureHash || canonicalStringify(row.capture.scope) !== canonicalStringify(source.scope)) throw new Error('登记材料已经变化或越过原作品。')
+    if (await hashCanonicalValue(body) !== captureHash || canonicalStringify(row.capture.scope) !== canonicalStringify(source.scope)) throw new SfProjectCopyError("/source_ed9a384ecb8c512ec3a66ce8", '登记材料已经变化或越过原作品。')
   }
   const segments: ContextSegment[] = rows.map(row => ({ label: row.capture.sourceKey, layer: 'L0',
     content: row.text, tokens: estimateTokens(row.text), trimmable: false }))
@@ -401,7 +402,7 @@ export async function assembleCapturedCodexContextV2(input: {
  * It cannot turn a different registered reader into an unbounded source. */
 export async function assembleCapturedWorldviewContextV2(captures: readonly Awaited<ReturnType<typeof captureRegisteredContextSourceV2>>[]): Promise<AssembleContextResult> {
   const expected = ['manualText', 'worldviewFieldBaselineV2', 'worldviewFieldContextV2']
-  if (captures.length !== expected.length || captures.some((capture, index) => capture.sourceKey !== expected[index])) throw new Error('世界基座完整来源集合无效。')
+  if (captures.length !== expected.length || captures.some((capture, index) => capture.sourceKey !== expected[index])) throw new SfProjectCopyError("/source_f9a859064a91dc04cc29bdaa", '世界基座完整来源集合无效。')
   const first = captures[0]
   for (const capture of captures) {
     const { captureHash, ...body } = capture
@@ -412,7 +413,7 @@ export async function assembleCapturedWorldviewContextV2(captures: readonly Awai
       ||capture.sourceVersion!==versions[captures.indexOf(capture)]||capture.rawBodyHash!==await hashContextSource(capture.rawText)
       ||sourceAuthorityHash!==capture.sourceAuthorityHash
       ||await hashCanonicalValue(body) !== captureHash || canonicalStringify(capture.scope) !== canonicalStringify(first.scope)
-      || capture.worldGroupId !== first.worldGroupId || capture.rawUTF16Length !== capture.rawText.length) throw new Error('完整来源身份或范围不一致。')
+      || capture.worldGroupId !== first.worldGroupId || capture.rawUTF16Length !== capture.rawText.length) throw new SfProjectCopyError("/source_3d8ada246e463d5cbd8b9cdd", '完整来源身份或范围不一致。')
   }
   const segments: ContextSegment[] = captures.map(capture => ({ label: capture.sourceKey, layer: 'L0',
     content: capture.rawText, tokens: estimateTokens(capture.rawText), trimmable: false }))

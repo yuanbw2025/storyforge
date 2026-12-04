@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { PromptExecutionRequestV1 } from './prompt-execution'
 import type { PromptTemplate } from '../types/prompt'
 import type { AuthorLengthIntentV1, TaskLengthPlanV1, ContextMaterialAllocationV2 } from '../types/agent-run'
@@ -101,14 +102,14 @@ export interface WorldviewFieldCandidateMetadataV2 {
 
 export function assertWorldviewExactKeysV2(value: unknown, keys: readonly string[], label: string): asserts value is Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)
-    || Object.keys(value).sort().join('|') !== [...keys].sort().join('|')) throw new Error(`${label}字段集合无效。`)
+    || Object.keys(value).sort().join('|') !== [...keys].sort().join('|')) throw ((sfErrorP0) => new SfProjectCopyError("/source_0a5c56a6f755ceccf0711724", `${sfErrorP0}字段集合无效。`, {p0: sfErrorP0}))(`${(label)}`)
 }
 export function parseWorldviewExactRefV2(value: unknown): WorldviewExactRefV2 {
   const row = value as WorldviewExactRefV2
   assertWorldviewExactKeysV2(value, ['artifactKind','contentHash','byteLength', ...(row?.stepId === undefined ? [] : ['stepId','attempt'])], 'worldview exact ref')
   if (!['source-snapshot','rendered-request','raw-response','tool-result','context-manifest'].includes(row.artifactKind)
     || !/^[a-f0-9]{64}$/.test(row.contentHash) || !Number.isSafeInteger(row.byteLength) || row.byteLength < 0
-    || row.stepId !== undefined && (!row.stepId || !Number.isSafeInteger(row.attempt) || row.attempt! < 1)) throw new Error('准确工件引用无效。')
+    || row.stepId !== undefined && (!row.stepId || !Number.isSafeInteger(row.attempt) || row.attempt! < 1)) throw new SfProjectCopyError("/source_601f9d320a722b4742f2e716", '准确工件引用无效。')
   return structuredClone(row)
 }
 export async function worldFieldInstructionResourceVersionV1(locale: LangCode): Promise<string> {
@@ -122,9 +123,9 @@ export async function worldFieldInstructionResourceVersionV1(locale: LangCode): 
 }
 export async function freezeWorldviewFieldPromptV2(template: PromptTemplate, request: PromptExecutionRequestV1, instructionLocale?: LangCode): Promise<WorldviewFieldPromptV2> {
   const frozen = structuredClone(template), normalized = parseWorldviewPromptRequestV2(request)
-  if (frozen.moduleKey !== 'worldview.dimension' || typeof frozen.systemPrompt !== 'string' || typeof frozen.userPromptTemplate !== 'string') throw new Error('世界基座模板身份无效。')
+  if (frozen.moduleKey !== 'worldview.dimension' || typeof frozen.systemPrompt !== 'string' || typeof frozen.userPromptTemplate !== 'string') throw new SfProjectCopyError("/source_c86a06acd7e287f882612234", '世界基座模板身份无效。')
   const parameters = new Set((frozen.parameters ?? []).map(item => item.key))
-  if (Object.keys(normalized.parameterValues ?? {}).some(key => !parameters.has(key))) throw new Error('参数未在本轮有效模板中声明。')
+  if (Object.keys(normalized.parameterValues ?? {}).some(key => !parameters.has(key))) throw new SfProjectCopyError("/source_1fa8eea001ee1f0d10022b8c", '参数未在本轮有效模板中声明。')
   return { version: 'worldview-field-prompt-v2', template: frozen, templateHash: await hashCanonicalValue(frozen),
     request: normalized, requestHash: await hashCanonicalValue(normalized),
     ...(instructionLocale === undefined ? {} : { instructionLanguage: {
@@ -132,18 +133,18 @@ export async function freezeWorldviewFieldPromptV2(template: PromptTemplate, req
     } }) }
 }
 function parseWorldviewPromptRequestV2(value: unknown): PromptExecutionRequestV1 {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('世界基座 Prompt 请求无效。')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_e5f9e443265b949a98284a47", '世界基座 Prompt 请求无效。')
   const row = value as PromptExecutionRequestV1
   const allowed = ['version','moduleKey','parameterValues','systemOverride','userOverride','temperature','maxTokens']
-  if (Object.keys(row).some(key => !allowed.includes(key)) || row.version !== 1 || row.moduleKey !== 'worldview.dimension') throw new Error('世界基座 Prompt 请求身份无效。')
-  for (const key of ['systemOverride','userOverride'] as const) if (row[key] !== undefined && row[key] !== null && typeof row[key] !== 'string') throw new Error('Prompt 覆盖必须为文本。')
-  if (row.temperature !== undefined && (typeof row.temperature !== 'number' || !Number.isFinite(row.temperature) || row.temperature < 0 || row.temperature > 2)) throw new Error('temperature 无效。')
-  if (row.maxTokens !== undefined && (!Number.isSafeInteger(row.maxTokens) || row.maxTokens < 1)) throw new Error('作者明确输出消费约束无效。')
+  if (Object.keys(row).some(key => !allowed.includes(key)) || row.version !== 1 || row.moduleKey !== 'worldview.dimension') throw new SfProjectCopyError("/source_459f8962765a265e3d02ab02", '世界基座 Prompt 请求身份无效。')
+  for (const key of ['systemOverride','userOverride'] as const) if (row[key] !== undefined && row[key] !== null && typeof row[key] !== 'string') throw new SfProjectCopyError("/source_2235f8d6e3d8230c74a440ae", 'Prompt 覆盖必须为文本。')
+  if (row.temperature !== undefined && (typeof row.temperature !== 'number' || !Number.isFinite(row.temperature) || row.temperature < 0 || row.temperature > 2)) throw new SfProjectCopyError("/source_e79ec2fb8a7511a664f608eb", 'temperature 无效。')
+  if (row.maxTokens !== undefined && (!Number.isSafeInteger(row.maxTokens) || row.maxTokens < 1)) throw new SfProjectCopyError("/source_7d56a5237adaa3be446b653f", '作者明确输出消费约束无效。')
   if (row.parameterValues !== undefined) {
-    if (!row.parameterValues || typeof row.parameterValues !== 'object' || Array.isArray(row.parameterValues)) throw new Error('参数必须为对象。')
+    if (!row.parameterValues || typeof row.parameterValues !== 'object' || Array.isArray(row.parameterValues)) throw new SfProjectCopyError("/source_d953927adfa63c2041783d33", '参数必须为对象。')
     for (const [key,item] of Object.entries(row.parameterValues)) if (!/^[a-zA-Z][a-zA-Z0-9_]{0,63}$/.test(key)
       || item !== null && !['string','number','boolean'].includes(typeof item)
-      || typeof item === 'number' && !Number.isFinite(item)) throw new Error('Prompt 参数名或类型无效。')
+      || typeof item === 'number' && !Number.isFinite(item)) throw new SfProjectCopyError("/source_6ac5b54a7bf9365fff82ac29", 'Prompt 参数名或类型无效。')
   }
   return structuredClone(row)
 }
@@ -152,7 +153,7 @@ export async function parseWorldviewFieldTaskV2(value: unknown): Promise<Worldvi
   const task = value as unknown as WorldviewFieldTaskV2
   if (task.agentId !== 'world-origin' || task.skillId !== WORLDVIEW_FIELD_SKILL_V2 || typeof task.id !== 'string' || !task.id.trim()
     || typeof task.instruction !== 'string' || !task.instruction.trim() || !Array.isArray(task.dependsOn) || task.dependsOn.length
-    || !WORLDVIEW_GENERATABLE_FIELD_SPECS.some(spec => spec.field === task.targetField)) throw new Error('世界基座新任务身份或目标无效。')
+    || !WORLDVIEW_GENERATABLE_FIELD_SPECS.some(spec => spec.field === task.targetField)) throw new SfProjectCopyError("/source_093a78193bce0f2a7a876a5a", '世界基座新任务身份或目标无效。')
   if (task.authorLengthIntent !== null) parseAuthorLengthIntentV1(task.authorLengthIntent)
   const prompt = task.worldviewFieldPromptV2
   assertWorldviewExactKeysV2(prompt, ['version','template','templateHash','request','requestHash',
@@ -167,7 +168,7 @@ export async function parseWorldviewFieldTaskV2(value: unknown): Promise<Worldvi
   // Historical identities remain readable even when resources change. Only a
   // newly rendered request checks the current resource version.
   if (prompt.instructionLanguage) expected.instructionLanguage = structuredClone(prompt.instructionLanguage)
-  if (canonicalStringify(expected) !== canonicalStringify(prompt)) throw new Error('世界基座冻结模板或请求 hash 无效。')
+  if (canonicalStringify(expected) !== canonicalStringify(prompt)) throw new SfProjectCopyError("/source_a6fa14ce938ff75c269c5772", '世界基座冻结模板或请求 hash 无效。')
   return structuredClone(task)
 }
 export function worldviewTargetTextV2(value: WorldviewFieldCopilotSnapshot['values'][WorldviewAgentField]): string {
@@ -197,13 +198,13 @@ export function assertWorldviewRootV2(value: unknown): asserts value is Worldvie
   const hasExpansion = !!value && typeof value === 'object' && Object.prototype.hasOwnProperty.call(value, 'expansionPolicy')
   assertWorldviewExactKeysV2(value, ['version','portable','scope','worldGroupId','conversationId','task','operation','lengthPlan','sourceRefs','baselineSnapshotRef','rootHash', ...(hasExpansion ? ['expansionPolicy'] : [])], 'worldview root')
   const row = value as unknown as WorldviewFieldRootV2
-  if (hasExpansion && (row.expansionPolicy !== 'retain-original-v1' || row.operation !== 'expand')) throw new Error('世界基座扩写保留协议无效。')
+  if (hasExpansion && (row.expansionPolicy !== 'retain-original-v1' || row.operation !== 'expand')) throw new SfProjectCopyError("/source_d574b6003866025c2b9bf286", '世界基座扩写保留协议无效。')
   if (row.version !== 'worldview-field-root-v2' || row.portable !== false
     || !Number.isSafeInteger(row.conversationId) || row.conversationId < 1 || !['create','expand','rewrite','polish'].includes(row.operation)
-    || !Array.isArray(row.sourceRefs) || row.sourceRefs.length !== WORLDVIEW_FULL_SOURCE_KEYS_V2.length || !/^[a-f0-9]{64}$/.test(row.rootHash)) throw new Error('世界基座 Root 身份无效。')
+    || !Array.isArray(row.sourceRefs) || row.sourceRefs.length !== WORLDVIEW_FULL_SOURCE_KEYS_V2.length || !/^[a-f0-9]{64}$/.test(row.rootHash)) throw new SfProjectCopyError("/source_bec6a9de3cfc32ee04040607", '世界基座 Root 身份无效。')
   assertWorldviewExactKeysV2(row.scope,['projectId','worldId','workId'],'worldview root scope')
-  if(Object.values(row.scope).some(id=>typeof id!=='number'||!Number.isSafeInteger(id)||id<1)||!(row.worldGroupId===null||Number.isSafeInteger(row.worldGroupId)&&row.worldGroupId>0))throw new Error('世界基座 scope 身份无效。')
+  if(Object.values(row.scope).some(id=>typeof id!=='number'||!Number.isSafeInteger(id)||id<1)||!(row.worldGroupId===null||Number.isSafeInteger(row.worldGroupId)&&row.worldGroupId>0))throw new SfProjectCopyError("/source_923b1f9307668031acd60e16", '世界基座 scope 身份无效。')
   const plan=parseTaskLengthPlanV1(row.lengthPlan)
-  if(plan.operation!==row.operation)throw new Error('实际操作与篇幅计划不一致。')
+  if(plan.operation!==row.operation)throw new SfProjectCopyError("/source_82a29b66fae676f420119c5e", '实际操作与篇幅计划不一致。')
   row.sourceRefs.forEach(parseWorldviewExactRefV2); parseWorldviewExactRefV2(row.baselineSnapshotRef)
 }

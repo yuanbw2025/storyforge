@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { db } from '../../db/schema'
 import {
   getChapterDerivedMemoryStatus,
@@ -207,11 +208,11 @@ export async function beginChapterTransitionStepV1(input: {
 }): Promise<AgentRunSnapshotV1> {
   if (input.contextManifest.runId !== input.snapshot.run.id
     || input.contextManifest.stepId !== input.stepId) {
-    throw new Error('章节后处理 Context Manifest 与 durable step 不匹配。')
+    throw new SfProjectCopyError("/source_a5a68cc6b13978faed241f12", '章节后处理 Context Manifest 与 durable step 不匹配。')
   }
   const step = input.snapshot.projection.steps[input.stepId]
   if (!step || step.status !== 'scheduled') {
-    throw new Error(`章节后处理 step ${input.stepId} 当前不可启动。`)
+    throw ((sfErrorP03) => new SfProjectCopyError("/source_1b8d43e469d8f13e507356e1", `章节后处理 step ${sfErrorP03} 当前不可启动。`, {p0: sfErrorP03}))(`${(input.stepId)}`)
   }
   let snapshot = await append(input.scope, input.snapshot, 'step.started', {
     stepId: input.stepId,
@@ -245,7 +246,7 @@ export async function recordChapterTransitionOutputV1(input: {
 }): Promise<AgentRunSnapshotV1> {
   const step = input.snapshot.projection.steps[input.stepId]
   if (!step || step.status !== 'running' || step.attempt !== 1) {
-    throw new Error(`章节后处理 step ${input.stepId} 不在运行状态。`)
+    throw ((sfErrorP02) => new SfProjectCopyError("/source_76408fdf4516d2c913b5c0d6", `章节后处理 step ${sfErrorP02} 不在运行状态。`, {p0: sfErrorP02}))(`${(input.stepId)}`)
   }
   const outputHash = await hashCanonicalValue(input.output)
   let snapshot = await append(input.scope, input.snapshot, 'model.responded', {
@@ -271,7 +272,7 @@ export async function succeedChapterTransitionStepV1(input: {
   output: unknown
 }): Promise<AgentRunSnapshotV1> {
   const step = input.snapshot.projection.steps[input.stepId]
-  if (!step || step.status !== 'running') throw new Error(`章节后处理 step ${input.stepId} 不在运行状态。`)
+  if (!step || step.status !== 'running') throw ((sfErrorP0) => new SfProjectCopyError("/source_76408fdf4516d2c913b5c0d6", `章节后处理 step ${sfErrorP0} 不在运行状态。`, {p0: sfErrorP0}))(`${(input.stepId)}`)
   return append(input.scope, input.snapshot, 'step.succeeded', {
     stepId: input.stepId,
     attempt: step.attempt,
@@ -332,7 +333,7 @@ export async function persistChapterTransitionCandidateV1(input: {
 }): Promise<{ conversation: AgentConversation & { id: number }; event: AgentEvent & { id: number } }> {
   const chapter = await db.chapters.get(input.candidate.chapterId)
   if (!chapter || !await assertRecordInScope(input.scope, 'chapters', chapter, { owner: 'work' })) {
-    throw new Error('章节后处理候选的章节不存在或越界。')
+    throw new SfProjectCopyError("/source_c0786d1c0f0e6f297efdf1b6", '章节后处理候选的章节不存在或越界。')
   }
   const now = Date.now()
   const conversation = stampNewRecord(input.scope, 'agentConversations', {
@@ -439,12 +440,12 @@ export async function commitChapterTransitionStateAdoptionV1(input: {
       candidateHash: input.candidate.durable.candidateHash,
       reason: '正文 hash 已变化；状态候选不可写回。',
     })
-    throw new Error('章节正文已变化，这批状态候选已过期；请重新生成。')
+    throw new SfProjectCopyError("/source_007309f77ebc00f28b624131", '章节正文已变化，这批状态候选已过期；请重新生成。')
   }
   let snapshot = await readAgentRunV1(input.scope, input.runId)
   const step = snapshot.projection.steps[CHAPTER_TRANSITION_STEP_IDS_V1.state]
   if (!step || step.status !== 'awaiting_confirmation' || step.candidateHash !== input.candidate.durable.candidateHash) {
-    throw new Error('章节后处理状态候选不在等待确认状态。')
+    throw new SfProjectCopyError("/source_429ddc68cc9ccf90de1e5f3e", '章节后处理状态候选不在等待确认状态。')
   }
   snapshot = await append(input.scope, snapshot, 'confirmation.recorded', {
     stepId: CHAPTER_TRANSITION_STEP_IDS_V1.state,
@@ -524,17 +525,17 @@ export async function verifyChapterTransitionRunV1(input: {
   }
   const steps = stepIds().map(stepId => snapshot.projection.steps[stepId])
   if (steps.some(step => !step || step.status !== 'succeeded')) {
-    throw new Error('章节后处理尚未完成全部必需步骤。')
+    throw new SfProjectCopyError("/source_3b84726b9561aa8a398a2ad7", '章节后处理尚未完成全部必需步骤。')
   }
   const chapterId = snapshot.contract.scope.chapterIds?.[0]
-  if (chapterId == null) throw new Error('章节后处理运行缺少章节作用域。')
+  if (chapterId == null) throw new SfProjectCopyError("/source_d1f4a7930fc8364b29e731b4", '章节后处理运行缺少章节作用域。')
   const chapter = chapterId == null ? null : await db.chapters.get(chapterId)
   if (!chapter || !await assertRecordInScope(input.scope, 'chapters', chapter, { owner: 'work' })) {
-    throw new Error('章节后处理终态校验找不到来源章节。')
+    throw new SfProjectCopyError("/source_c36a8090b38782fc9d94e553", '章节后处理终态校验找不到来源章节。')
   }
   const memory = await getChapterDerivedMemoryStatus(chapter)
   if (memory.summary !== 'verified' || memory.handoff !== 'verified') {
-    throw new Error('章节后处理终态校验发现 summary/handoff 缺失或已过期。')
+    throw new SfProjectCopyError("/source_6f5060ba8c3227c33972fd08", '章节后处理终态校验发现 summary/handoff 缺失或已过期。')
   }
   const [chapterChunks, chapterSummaryNodes] = await Promise.all([
     readOwnedRows<Record<string, unknown>>(input.scope, 'retrievalChunks', { owner: 'work' })
@@ -548,7 +549,7 @@ export async function verifyChapterTransitionRunV1(input: {
     || chapterSummaryNodes.length === 0
     || chapterSummaryNodes.some(row => row.sourceHash !== memory.currentSourceTextHash)
   ) {
-    throw new Error('章节后处理终态校验发现检索块或叙事摘要未匹配当前正文。')
+    throw new SfProjectCopyError("/source_4f7662a3d5f97862c4ec69b1", '章节后处理终态校验发现检索块或叙事摘要未匹配当前正文。')
   }
   const contextManifestHashes = stepIds().map(stepId => {
     const event = snapshot.events.find((item): item is Extract<typeof item, { type: 'context.assembled' }> => (
@@ -556,7 +557,7 @@ export async function verifyChapterTransitionRunV1(input: {
     ))
     return event?.payload.manifestHash ?? ''
   })
-  if (contextManifestHashes.some(hash => !hash)) throw new Error('章节后处理缺少 Context Manifest 证据。')
+  if (contextManifestHashes.some(hash => !hash)) throw new SfProjectCopyError("/source_3bc769257a08e866524a6d63", '章节后处理缺少 Context Manifest 证据。')
   const candidateHashes = steps
     .map(step => step?.candidateHash ?? step?.outputHash ?? '')
     .filter(Boolean)

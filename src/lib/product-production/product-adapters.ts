@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { TextAdventureQuestScriptArtifact } from '../adventure/quest-settlement'
 import {
   compileAdventureModuleV1,
@@ -71,7 +72,7 @@ export interface ProductAdapterBuildResultV1 {
 }
 
 function fail(message: string): never {
-  throw new Error(`[product-production-adapter] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_de543925849d85dbd036df29", `[product-production-adapter] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function interactionModules(input: ProductAdapterBuildInputV1) {

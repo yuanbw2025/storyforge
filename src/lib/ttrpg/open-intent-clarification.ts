@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Current original-candidate routing and jointly visible human clarification options. */
 import type { ProductRuntimeSession, ProductRuntimeState, WorkspaceScope } from '../types'
 import type { TtrpgRuntimeContentV2 } from './content-version'
@@ -43,17 +44,17 @@ async function inspectIntentRouting(input: IntentRoutingInspectionInput,reviewVe
     || candidate.viewerKey !== viewerKey || candidate.productRuntimeSessionId !== session.id
     || candidate.actorKey !== call.actorKey || candidate.epochKey !== epoch.epochKey || candidate.runtimeSourceHash !== session.runtimeSourceHash
     || runtime.product.safety.status !== 'active' || run.stage.status !== 'open'
-    || run.operations.some(o => o.intentEvidence?.runContractHash === call.runContractHash)) throw Error('原行动候选、真人身份或窗口已变化，请重新读取')
+    || run.operations.some(o => o.intentEvidence?.runContractHash === call.runContractHash)) throw new SfProjectCopyError("/source_0414abd24e42153fc54041bf", '原行动候选、真人身份或窗口已变化，请重新读取')
   const approved = original.source.startsWith('companion:')
     ? content.campaign.companionPolicy.approvalBindings.some(b => b.companionActorKey === original.actorKey && b.approverSeatKeys.includes(human.seatKey))
     : original.actorKey === human.actorKey
-  if (!approved) throw Error('当前真人没有这名行动者的澄清或确认权限')
+  if (!approved) throw new SfProjectCopyError("/source_3fd8db156197a850b4103be3", '当前真人没有这名行动者的澄清或确认权限')
   const [actor, reviewer] = await Promise.all([
     loadTtrpgOpenPlayerContextV1({ scope: input.scope,sessionId: session.id!,actorKey: candidate.actorKey }),
     loadTtrpgOpenHumanViewV1({ scope: input.scope,sessionId: session.id!,actorKey: human.actorKey,viewerKey }),
   ])
   if (candidate.admissionStateHash !== await ttrpgOpenMechanicalStateHashV1(state) || candidate.visibilityHash !== actor.visibilityHash
-    || actor.readEvidence.sequence !== state.lastSequence || reviewer.readEvidence.sequence !== state.lastSequence) throw Error('候选的机械状态或角色读取范围已变化，请重新核对')
+    || actor.readEvidence.sequence !== state.lastSequence || reviewer.readEvidence.sequence !== state.lastSequence) throw new SfProjectCopyError("/source_f5fc5feeceea346a796cb74f", '候选的机械状态或角色读取范围已变化，请重新核对')
   const actors = content.campaign.characterTemplates.map(template => {
     const seat = auth.seats.find(s => s.actorKey === template.characterKey)
     return { ...template,...(seat ? { controller: seat.controller,seatKey: seat.seatKey } : {}),
@@ -63,7 +64,7 @@ async function inspectIntentRouting(input: IntentRoutingInspectionInput,reviewVe
   const originalPreview = (call.intentRoutingVersion === 2 ? routeTtrpgOpenIntentV2 : routeTtrpgOpenIntentV1)(original,snapshot)
   const records = call.intentClarifications ?? [], latest = records[records.length - 1]
   for (const entry of records) if (entry.candidateHash !== candidate.candidateHash || entry.threadKey !== original.clarificationThreadKey
-    || entry.viewerKey !== viewerKey || await hashTtrpgOpenIntentClarificationV1(entry) !== entry.clarificationHash) throw Error('原人工澄清证据不一致，保留候选等待核对')
+    || entry.viewerKey !== viewerKey || await hashTtrpgOpenIntentClarificationV1(entry) !== entry.clarificationHash) throw new SfProjectCopyError("/source_f78a683bb3700edec2fb37f2", '原人工澄清证据不一致，保留候选等待核对')
   const routingVersion = latest?.version ?? call.intentRoutingVersion ?? 1
   const intent = clarifiedTtrpgOpenIntentV1(original,latest), preview = (routingVersion === 2 ? routeTtrpgOpenIntentV2 : routeTtrpgOpenIntentV1)(intent,snapshot)
   const currentLocationRef = actor.view.self.locationKey
@@ -135,7 +136,7 @@ async function prepareClarifiedRuleRequest(input: ClarifiedRuleInput,routingVers
   const { inspected,selection,candidate } = input
   const knownTargets = new Set(inspected.review.catalog.rules.flatMap(rule => rule.targets.map(t => t.key)))
   if (inspected.sharedCurrentScene) knownTargets.add(inspected.currentLocationRef!)
-  if (selection.targetRefs.some(ref => !knownTargets.has(ref))) throw Error('澄清目标不在双方可识别的对象中')
+  if (selection.targetRefs.some(ref => !knownTargets.has(ref))) throw new SfProjectCopyError("/source_4fbda3b82033ac7ee266ba7b", '澄清目标不在双方可识别的对象中')
   const effective = { ...candidate.intent!,...selection }, preview = (routingVersion === 2 ? routeTtrpgOpenIntentV2 : routeTtrpgOpenIntentV1)(effective,inspected.snapshot)
   const interactionKey = preview.routeDetail.interactionKey,route = preview.route === 'no-roll' && interactionKey ? 'existing-action' : preview.route
   const ruleKey = route === 'existing-action' ? preview.routeDetail.actionKey : route === 'generic-check' ? preview.routeDetail.checkKey : null
@@ -146,28 +147,28 @@ async function prepareClarifiedRuleRequest(input: ClarifiedRuleInput,routingVers
   const request = parseTtrpgOpenRuleRequestV1({ route,ruleKey,actorKey: candidate.actorKey,targetKey: target.targetKey,
     controllerMode: candidate.intent!.source.startsWith('companion:') ? 'ai' : 'human',effectBindings: input.bindings,
     ...(interactionKey ? { interactionKey } : {}),...(input.discovery ? { discovery: input.discovery } : {}) })
-  if (!rule?.available || !rule.targets.some(t => t.key === request.targetKey)) throw Error('本次方法或目标不在双方可见的可用规则中')
+  if (!rule?.available || !rule.targets.some(t => t.key === request.targetKey)) throw new SfProjectCopyError("/source_170e337ba6962e2f67026a61", '本次方法或目标不在双方可见的可用规则中')
   const allowed = new Set(rule.parameters.flatMap(p => p.options.map(o => o.key)))
-  if (Object.values(request.effectBindings).some(rows => Object.values(rows).some(ref => ref !== null && !allowed.has(ref)))) throw Error('澄清后果引用了未共同识别的对象')
+  if (Object.values(request.effectBindings).some(rows => Object.values(rows).some(ref => ref !== null && !allowed.has(ref)))) throw new SfProjectCopyError("/source_5db7518b88b615cb172c385e", '澄清后果引用了未共同识别的对象')
   if (request.discovery) {
     const path = inspected.review.catalog.discoveries.find(d => d.situationKey === request.discovery!.situationKey && d.evidenceRef === request.discovery!.evidenceRef
       && d.interventionPointKey === request.discovery!.interventionPointKey && d.route === request.route && d.ruleKey === request.ruleKey)
-    if (!path?.available) throw Error('发现路径不在双方可见的可用目录中')
+    if (!path?.available) throw new SfProjectCopyError("/source_8bfd467587e210bab0ebf551", '发现路径不在双方可见的可用目录中')
     const refs = new Set(path.parameters.flatMap(p => p.options.map(o => o.key)))
-    if (Object.values(request.discovery.effectBindings).some(rows => Object.values(rows).some(ref => ref !== null && !refs.has(ref)))) throw Error('发现后果引用了未共同识别的对象')
+    if (Object.values(request.discovery.effectBindings).some(rows => Object.values(rows).some(ref => ref !== null && !refs.has(ref)))) throw new SfProjectCopyError("/source_5bcd9a21346c37977c4ec2d2", '发现后果引用了未共同识别的对象')
   }
   await createTtrpgOpenRulePlanV1({ state: input.state,content: input.content,runtimeSourceHash: input.runtimeSourceHash,request })
   return { request,...(target.sceneScope ? { sceneScope: target.sceneScope } : {}) }
 }
 export function assertTtrpgOpenClarifiedRequestEqualV1(left: TtrpgOpenRuleRequestV1, right: TtrpgOpenRuleRequestV1 | null) {
-  if (!right || stable(left) !== stable(right)) throw Error('本次行动不是已核对的原人工澄清版本')
+  if (!right || stable(left) !== stable(right)) throw new SfProjectCopyError("/source_101e1942ac64dd40e284608c", '本次行动不是已核对的原人工澄清版本')
 }
 export async function ttrpgOpenOperationSemanticIntentV1(operation: TtrpgOpenOperationV1,call: TtrpgOpenModelCallV1,original: TtrpgOpenIntentV1) {
   const ref = operation.intentEvidence?.clarificationRef
   if (!ref) return original
   const records = call.intentClarifications ?? [],record = records[records.length - 1]
   if (!record || record.clarificationHash !== ref.clarificationHash || stable(record.sourceRef) !== stable(ref.sourceRef)
-    || record.candidateHash !== operation.intentEvidence!.candidateHash || await hashTtrpgOpenIntentClarificationV1(record) !== record.clarificationHash) throw Error('人工澄清的原记录已变化')
+    || record.candidateHash !== operation.intentEvidence!.candidateHash || await hashTtrpgOpenIntentClarificationV1(record) !== record.clarificationHash) throw new SfProjectCopyError("/source_a015c6bb1fd0155fc809dd04", '人工澄清的原记录已变化')
   assertTtrpgOpenClarifiedRequestEqualV1(operation.plan.request,record.request)
   return clarifiedTtrpgOpenIntentV1(original,record)
 }

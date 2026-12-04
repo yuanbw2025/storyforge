@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { stableRuntimeJsonV1 } from "../product/runtime-stable-json";
 import { db } from "../db/schema";
 import type {
@@ -11,7 +12,7 @@ import type { TtrpgCampaignContentV2 } from "./open-contract";
 type ParticipantCampaign = TtrpgCampaignContentV1 | TtrpgCampaignContentV2;
 
 function fail(message: string): never {
-  throw new Error(`[ttrpg-participants] ${message}`);
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_1955c3a0e437043d8f0f1b2f", `[ttrpg-participants] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`);
 }
 function stableKey(value: string, label: string): string {
   const parsed = value.trim();

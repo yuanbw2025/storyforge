@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import type { WorkspaceScope,FrozenRuntimeMediaAssetV2,ProductBuildArtifactRecordV1 } from '../types'
 import { assertRecordInScope } from '../workspace/scope'
@@ -28,11 +29,11 @@ async function originalBoundary(input:Pick<Selection,'scope'|'productionId'|'his
   const build=input.historical?details.buildHistory.find(row=>row.id===input.historical!.buildId):details.build
   const row=build?details.briefHistory.find(r=>r.revision===build.briefRevision&&r.briefHash===build.briefHash):null
   const brief=row?parseProductProductionBriefV3(row.briefJson):null
-  if(!build?.id||brief?.avgVisualPlanning?.version!==5)throw new Error('[avg-media] 新版图像预览要求准确原始V5版本')
+  if(!build?.id||brief?.avgVisualPlanning?.version!==5)throw new SfProjectCopyError("/source_f293d97236a298f30ae6b984", '[avg-media] 新版图像预览要求准确原始V5版本')
   const plan=parseProductProductionPlanV3(build.planJson,brief,build.briefHash)
   if(input.historical&&(build.id!==input.historical.buildId||build.stateRevision!==input.historical.expectedBuildRevision||build.briefHash!==input.historical.expectedBriefHash
     ||build.planHash!==input.historical.expectedPlanHash||plan.controlEpoch!==input.historical.controlEpoch
-    ||!['paused','cancelled','failed','recovery-required','preview-ready','release-ready','released'].includes(build.status)))throw new Error('[avg-media] 新版历史预览来源已变化')
+    ||!['paused','cancelled','failed','recovery-required','preview-ready','release-ready','released'].includes(build.status)))throw new SfProjectCopyError("/source_e6e88b21c6eef6e53907e785", '[avg-media] 新版历史预览来源已变化')
   return {brief,build,historical:['paused','cancelled','failed','recovery-required','preview-ready','release-ready','released'].includes(build.status),
     boundary:{scope:input.scope,buildId:build.id,expectedBuildRevision:build.stateRevision,expectedBriefHash:build.briefHash,
       expectedPlanHash:build.planHash,controlEpoch:plan.controlEpoch}}
@@ -40,7 +41,7 @@ async function originalBoundary(input:Pick<Selection,'scope'|'productionId'|'his
 async function bytes(scope:WorkspaceScope,row:ProductBuildArtifactRecordV1,asset:FrozenRuntimeMediaAssetV2){
   const blob=row.blobObjectId===null?null:await db.mediaBlobObjects.get(row.blobObjectId)
   if(!blob||!await assertRecordInScope(scope,'mediaBlobObjects',blob,{owner:'work'})||blob.contentHash!==asset.contentHash
-    ||blob.byteSize!==asset.byteSize||blob.mimeType!==asset.mimeType)throw new Error('[avg-media] 新版预览缺少同作品准确字节')
+    ||blob.byteSize!==asset.byteSize||blob.mimeType!==asset.mimeType)throw new SfProjectCopyError("/source_2a841e420523970122832915", '[avg-media] 新版预览缺少同作品准确字节')
   return {asset,data:await readVerifiedMediaBlobObjectData(blob)}
 }
 /** Display authority only, including completed prefixes after stop/import.
@@ -83,7 +84,7 @@ export async function readAvgHistoricalImageCandidatesV5(input:{scope:WorkspaceS
       if(expected){
         const images=rows.filter(row=>row.artifactKey===avgProcessedImageArtifactKeyV1(requirement.requirementKey)&&row.status==='accepted'&&row.controlEpoch===boundary.controlEpoch)
         try{
-          if(images.length!==1)throw new Error('尚无准确加工结果')
+          if(images.length!==1)throw new SfProjectCopyError("/source_4dd8caaec3143723f1327de4", '尚无准确加工结果')
           const evidence=await readAvgVisualProcessingEvidenceV5({scope:input.scope,compiled,artifact:{artifactKey:images[0].artifactKey,version:images[0].version,contentHash:images[0].contentHash}})
           processed={row:evidence.processing,asset:evidence.image.asset}
         }catch(cause){processingIssue=String(cause)}

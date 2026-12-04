@@ -1,9 +1,10 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { ProductBuildQualityReportV1 } from '../types'
 import { isSha256Hash } from './hash'
 
 // Keep the public adoption parser's historical shape and error text. Both
 // publication and readiness projections share this single deterministic codec.
-function fail(message:string):never { throw new Error(`[product-production-adoption] ${message}`) }
+function fail(message:string):never { throw ((sfErrorP0) => new SfProjectCopyError("/source_54a37430cd7ba653911db479", `[product-production-adoption] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 function object(value:unknown,label:string):Record<string,unknown> {
   if(!value||typeof value!=='object'||Array.isArray(value))fail(`${label} 必须是对象`)
   return value as Record<string,unknown>

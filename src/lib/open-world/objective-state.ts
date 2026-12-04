@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { canonicalProductProductionJsonV2 } from '../product-production/hash'
 import type {
   TextOpenWorldEffectStateV1,
@@ -6,7 +7,7 @@ import type {
 } from '../types'
 import { parseTextOpenWorldModulesV1 } from './modules'
 
-function fail(message: string): never { throw new Error(`[text-open-world-objective-state] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_6c26067a5e66ad2aeb2cac24", `[text-open-world-objective-state] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 
 export interface TextOpenWorldObjectiveCatalogV1 {
   prepare(input: {

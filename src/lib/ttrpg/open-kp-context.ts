@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { TtrpgOpenNarrationBindingV1 } from './open-kp-binding'
 export { parseTtrpgOpenNarrationBindingV1, type TtrpgOpenNarrationBindingV1 } from './open-kp-binding'
 /** KP sees a party intersection of actual player projections, never the GM Oracle head. */
@@ -16,19 +17,19 @@ import { hashProductProductionValueV2 } from '../product-production/hash'
 import { stableProductRuntimeJsonV1 as stable } from '../product/runtime-values'
 import { TtrpgOpenReadConflictV1 } from './open-read-conflict'
 export async function loadTtrpgOpenKpContextV1(input: { scope: WorkspaceScope; sessionId: number; actorKey: string }) {
-  if (input.actorKey !== 'gm') throw new Error('[ttrpg-kp] KP 请求必须使用明确主持身份')
+  if (input.actorKey !== 'gm') throw new SfProjectCopyError("/source_0ffe8a335f52569dec7b42e9", '[ttrpg-kp] KP 请求必须使用明确主持身份')
   const session = await assertInstanceBinding(input.sessionId, input.scope)
-  if (session.kind !== 'ttrpg') throw new Error('[ttrpg-kp] Instance 不是跑团')
+  if (session.kind !== 'ttrpg') throw new SfProjectCopyError("/source_857633950540bd01be81da9f", '[ttrpg-kp] Instance 不是跑团')
   const source = await verifyProductRuntimeSessionSourceV1({ scope: input.scope, session, ttrpgProtocol: 2 })
-  if (source.runtimeSourceHash !== session.runtimeSourceHash) throw new Error('[ttrpg-kp] 实例来源不一致')
+  if (source.runtimeSourceHash !== session.runtimeSourceHash) throw new SfProjectCopyError("/source_e9ecd3dda531ffe57182b5e7", '[ttrpg-kp] 实例来源不一致')
   const content = source.runtimePackage.ttrpg
-  if (!content || !isTtrpgRuntimeContentV2(content)) throw new Error('[ttrpg-kp] KP 只读冻结 open 内容')
+  if (!content || !isTtrpgRuntimeContentV2(content)) throw new SfProjectCopyError("/source_4669635c86c07a513a7fd902", '[ttrpg-kp] KP 只读冻结 open 内容')
   const state = await readProductRuntimeState(input.sessionId), runtime = parseTtrpgRuntimeStateV2(state.ttrpg), run = runtime?.openRun, auth = runtime?.authorization
-  if (!runtime || !run || !auth) throw new Error('[ttrpg-kp] 团局尚未授权')
+  if (!runtime || !run || !auth) throw new SfProjectCopyError("/source_86c5dc074269a4a156402808", '[ttrpg-kp] 团局尚未授权')
   const operation = run.operations.find(o => o.status === 'executing' && nextTtrpgOpenOperationStepV1(o)?.kind === 'narration')
-  if (!operation || operation.businessRefs.some(r => r.stepKey === 'narration') || run.coordination.activeEpochKey !== operation.authorizationEpochKey || runtime.product.safety.status !== 'active') throw new Error('[ttrpg-kp] KP 只能接在本窗口实际结算和运行检查之后')
+  if (!operation || operation.businessRefs.some(r => r.stepKey === 'narration') || run.coordination.activeEpochKey !== operation.authorizationEpochKey || runtime.product.safety.status !== 'active') throw new SfProjectCopyError("/source_bb825030d15dd4f65fb52bd8", '[ttrpg-kp] KP 只能接在本窗口实际结算和运行检查之后')
   const rule = run.ruleReceipts.find(r => r.operationKey === operation.operationKey)
-  if (!rule) throw new Error('[ttrpg-kp] 叙述缺少真实规则裁定')
+  if (!rule) throw new SfProjectCopyError("/source_8d30ac1b295af15a35a039f7", '[ttrpg-kp] 叙述缺少真实规则裁定')
   const recipients = [...auth.selectedActorKeys].sort()
   const common = await loadTtrpgOpenKpPartyProjectionV1(input)
   const { actorsHere: actors, initialObservations: initial, knowledge, sessionFacts, pressureSignals: signals } = common.view

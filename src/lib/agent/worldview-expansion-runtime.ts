@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { freezeWorldviewExpansionBaseV1, freezeWorldviewExpansionAuthorizationV1,
   materializeWorldviewExpansionV1 } from './worldview-expansion-contract'
 import { parseWorldviewFieldCandidateDraftV2, type WorldviewFieldCopilotSnapshot } from './worldview-field-copilot'
@@ -12,7 +13,7 @@ export function readWorldviewCandidateV2(root: WorldviewFieldRootV2, draft: stri
 
 export async function freezeWorldviewExpansionRuntimeV1(root: WorldviewFieldRootV2, snapshot: WorldviewFieldCopilotSnapshot) {
   if (root.expansionPolicy !== 'retain-original-v1' || root.operation !== 'expand' || snapshot.id == null) {
-    throw new Error('扩写增补缺少原运行与已冻结原文。')
+    throw new SfProjectCopyError("/source_b3931e0509b7fdd5329e02db", '扩写增补缺少原运行与已冻结原文。')
   }
   // Pure protocol bounds only. Actual complete messages, anchors and output
   // go through the existing routed-model preflight; no character/token cap,

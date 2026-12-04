@@ -1,6 +1,7 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {ChatFactEvidenceRecordV1, ChatNarrativeStateV1} from '../types/chat-narrative'
 
-function fail(message: string): never {throw new Error(`[chat-fact-evidence] ${message}`)}
+function fail(message: string): never {throw ((sfErrorP0) => new SfProjectCopyError("/source_b62f5683d7d0752fec10c798", `[chat-fact-evidence] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)}
 
 export function parseChatFactEvidenceVersionV1(value: unknown): 1 | undefined {
   if (value === undefined) return undefined

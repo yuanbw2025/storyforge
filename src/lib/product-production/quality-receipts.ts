@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { assertAvgPrototypeBuildWriteEnabledV1 } from '../avg/prototype-write-guard'
 import { avgRuntimeStage } from '../avg/executable-module'
 import { classifyAvgAuthorPrototypeBriefV1, avgPrototypeTechnicalQualitySatisfiedV1 } from '../avg/prototype-contract'
@@ -317,7 +318,7 @@ export interface VerifiedPortableProductQualityGateV1 {
 }
 
 function fail(message: string): never {
-  throw new Error(`[product-quality-receipt] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_ce7b8112d64d84bff93d81a6", `[product-quality-receipt] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function record(value: unknown, label: string): Record<string, unknown> {

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { CLIENT_AGREEMENT_KEY, clientAgreementRequired, clientAgreementAccepted } from './client-legal'
 import { parseFailureEvent, type FailureEvent } from '../diagnostics/failure-summary'
 import { subscribeRuntimeDiagnostics } from '../diagnostics/runtime-errors'
@@ -150,11 +151,11 @@ export async function deleteClientTelemetry(): Promise<void> {
   const response = await fetch(CLIENT_SUPPORT_URL + '/forget', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'omit',
     referrerPolicy: 'no-referrer', redirect: 'error', signal: AbortSignal.timeout(15_000), body: JSON.stringify({ installationId: state.id }) })
   const receipt = await response.json().catch(() => null) as { deleted?: unknown } | null
-  if (!response.ok || receipt?.deleted !== true) throw new Error('尚未确认删除。上传已关闭，请联网后重试。')
+  if (!response.ok || receipt?.deleted !== true) throw new SfProjectCopyError("/source_717d1d9754c974f6a600e292", '尚未确认删除。上传已关闭，请联网后重试。')
   // Retain the disabled choice while rotating the forgotten identity.
   const saved = write({ ...state, id: crypto.randomUUID(), analytics: false, errors: false, decided: true, queue: [], nativeSeen: [], lastActive: '', nextAttempt: 0 })
   storageConsentBlocked = !saved; notify()
-  if (!saved) throw new Error('服务器明细已删除，但本机无法保存关闭选择。当前会话已停止自动上传；重启后请检查设置。')
+  if (!saved) throw new SfProjectCopyError("/source_f7a9446c44382798bc334883", '服务器明细已删除，但本机无法保存关闭选择。当前会话已停止自动上传；重启后请检查设置。')
 }
 let started = false
 let stopTelemetry: (() => void) | undefined

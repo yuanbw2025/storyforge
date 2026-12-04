@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { ProductProductionBriefV3 } from '../types'
 import type { TextAdventureCastBibleArtifactV1 } from './production-artifacts-v2'
 import type { TextAdventureSceneScriptBundleArtifactV1 } from './scene-script'
@@ -5,7 +6,7 @@ import type { TextAdventureSceneScriptBundleArtifactV1 } from './scene-script'
 const STABLE_KEY = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/
 
 function fail(message: string): never {
-  throw new Error(`[text-adventure-dialogue-pass] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_a70dad96122554df23a49bf4", `[text-adventure-dialogue-pass] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function record(value: unknown, label: string): Record<string, unknown> {

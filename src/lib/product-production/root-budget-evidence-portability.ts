@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { ProjectExportData } from '../export/json-export'
 import type { ProductBuildArtifactRecordV1, ProductBuildRecordV1, AgentRunRecord } from '../types'
 import { verifyPortableCompletedAgentRunEvidenceV1 } from '../agent/run/ledger-portability'
@@ -9,7 +10,7 @@ type PortableRun = ProjectExportData['agentRuns'][number]
 type PortableEvent = ProjectExportData['agentRunEvents'][number]
 
 function fail(message: string): never {
-  throw new Error(`[product-build-root-evidence] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_ec1ad734e74a99bdf4cb20e5", `[product-build-root-evidence] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function receiptInput(build: ProductBuildRecordV1, artifacts: ProductBuildArtifactRecordV1[]) {

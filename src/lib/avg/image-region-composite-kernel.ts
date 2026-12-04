@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { assertAvgRegionCompositeRasterV1, deriveAvgRegionCompositeGeometryV1, parseAvgImageRegionCompositeRecipeV3,
   type AvgImageRegionCompositeRecipeV3, type AvgRegionCompositeGeometryV1, type AvgRegionRectV1 } from './image-region-composite-contract'
 
@@ -5,7 +6,7 @@ export interface AvgCompositeRasterV1 { width: number; height: number; rgba: Uin
 function assertRaster(raster: AvgCompositeRasterV1) {
   if (!(raster.rgba instanceof Uint8ClampedArray) || !(raster.rgba.buffer instanceof ArrayBuffer)
     || raster.rgba.byteOffset !== 0 || raster.rgba.buffer.byteLength !== raster.rgba.byteLength) {
-    throw new Error('[avg-composite] RGBA 必须是独占 ArrayBuffer 的 Uint8ClampedArray')
+    throw new SfProjectCopyError("/source_33ae007ff65bb35b1fbfcc72", '[avg-composite] RGBA 必须是独占 ArrayBuffer 的 Uint8ClampedArray')
   }
   assertAvgRegionCompositeRasterV1(raster.width, raster.height, raster.rgba.byteLength)
 }
@@ -58,12 +59,12 @@ export function composeAvgCharacterRegionsV1(input: { recipe: AvgImageRegionComp
   abortIfNeeded(input.signal)
   const recipe = parseAvgImageRegionCompositeRecipeV3(input.recipe), { base, source } = input
   assertRaster(base); assertRaster(source)
-  if (base.width !== recipe.width || base.height !== recipe.height) throw new Error('[avg-composite] 画布必须准确等于底图尺寸')
+  if (base.width !== recipe.width || base.height !== recipe.height) throw new SfProjectCopyError("/source_2b7bc68b53d6412b35f8c39e", '[avg-composite] 画布必须准确等于底图尺寸')
   const geometry = deriveAvgRegionCompositeGeometryV1(recipe, source.width, source.height)
   const rgba = new Uint8ClampedArray(base.rgba), regionMask = new Uint8Array(Math.ceil(base.width * base.height / 8))
   let changedPixelCount = 0
   for (const region of geometry) changedPixelCount += applyRegion(base, source, region, rgba, regionMask, input.signal)
   abortIfNeeded(input.signal)
-  if (!changedPixelCount) throw new Error('[avg-composite] 明确 ROI 没有改变任何可见 RGB 像素')
+  if (!changedPixelCount) throw new SfProjectCopyError("/source_57f246e76235e086da59ac92", '[avg-composite] 明确 ROI 没有改变任何可见 RGB 像素')
   return { width: base.width, height: base.height, rgba, regionMask, geometry, changedPixelCount }
 }

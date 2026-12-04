@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { TextAdventureQuestScriptArtifact } from './quest-settlement'
 import { compileTextAdventureResourceCostsV3 } from './quest-settlement'
 import type {
@@ -41,7 +42,7 @@ export interface TextAdventureProductionCompilerInputV1 {
 }
 
 function fail(message: string): never {
-  throw new Error(`[text-adventure-production-compiler] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_b52155753c97462d91c2ab0c", `[text-adventure-production-compiler] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function pad(value: number): string {

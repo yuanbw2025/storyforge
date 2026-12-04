@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
 import { chat, resolveRequestConfig } from '../ai/client'
 import { evidencedInputBudgetV1, prepareModelCapacityV1 } from '../ai/model-capacity'
@@ -69,7 +70,7 @@ export type AiTownDirectorCandidateV1 = AiTownDirectorEventCandidateV1 | AiTownD
 
 type RunAI = (messages: ChatMessage[], signal?: AbortSignal) => Promise<string>
 
-function fail(message: string): never { throw new Error(`[ai-town-director] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_30d6e7da08fe912d4506612e", `[ai-town-director] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 function record(value: unknown, label: string): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) fail(`${label}必须是对象`)
   return value as Record<string, unknown>
@@ -415,7 +416,7 @@ export async function adoptAiTownDirectorCandidateV1(input: {
         candidateHash: candidate.candidateHash,
         reason: error instanceof Error ? error.message.slice(0, 1_000) : 'runtime-input-stale',
       })
-      throw Object.assign(error instanceof Error ? error : new Error('小镇导演候选已过期'), { snapshot })
+      throw Object.assign(error instanceof Error ? error : new SfProjectCopyError("/source_d060153816b5b125aa58dfa0", '小镇导演候选已过期'), { snapshot })
     }
   }
   const event = prior ?? (candidate.kind === 'ai-town-director-event-candidate'

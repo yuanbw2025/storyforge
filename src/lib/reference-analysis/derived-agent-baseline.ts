@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   AnalysisDimension,
   Reference,
@@ -126,7 +127,7 @@ export async function readReferenceDerivedBaselineV1(input: {
   runId: number
   mode: ReferenceDerivedModeV1
 }): Promise<ReferenceDerivedBaselineV1> {
-  if (!Number.isInteger(input.runId) || input.runId <= 0) throw new Error('参考派生 Agent 版本 ID 无效。')
+  if (!Number.isInteger(input.runId) || input.runId <= 0) throw new SfProjectCopyError("/source_03321f2bdf98d7cba2495786", '参考派生 Agent 版本 ID 无效。')
   const [references, runs, chunks] = await Promise.all([
     readOwnedRows<Reference>(input.scope, 'references', { owner: 'work' }),
     readOwnedRows<ReferenceAnalysisRun>(input.scope, 'referenceAnalysisRuns', { owner: 'work' }),
@@ -134,22 +135,22 @@ export async function readReferenceDerivedBaselineV1(input: {
   ])
   const run = runs.find(row => row.id === input.runId)
   if (!run?.id || !['ready', 'active', 'superseded'].includes(run.status)) {
-    throw new Error('参考分析版本不存在、未完成或不属于当前 Work。')
+    throw new SfProjectCopyError("/source_e801ac2bc9b38ba85b2e2ca8", '参考分析版本不存在、未完成或不属于当前 Work。')
   }
   const reference = references.find(row => row.id === run.referenceId)
-  if (!reference?.id) throw new Error('参考分析版本的来源资料不存在或不属于当前 Work。')
+  if (!reference?.id) throw new SfProjectCopyError("/source_6225170bca1e5934daee9294", '参考分析版本的来源资料不存在或不属于当前 Work。')
   const runChunks = chunks
     .filter(row => row.analysisRunId === run.id && row.referenceId === reference.id)
     .sort((left, right) => left.chunkIndex - right.chunkIndex)
-  if (!runChunks.length) throw new Error('参考分析版本没有可用分块结果。')
+  if (!runChunks.length) throw new SfProjectCopyError("/source_ba326a7d18a8b845f0d65954", '参考分析版本没有可用分块结果。')
   const derivedInput = input.mode === 'summary'
     ? summaryInput(runChunks, reference.type === 'historical')
     : { kind: 'characters' as const, craftTexts: collectCharacterCraftTexts(runChunks) }
   if (input.mode === 'summary' && derivedInput.kind === 'summary' && !derivedInput.dimensions.length) {
-    throw new Error('参考分析版本没有可总结的维度。')
+    throw new SfProjectCopyError("/source_7205371b742933fe66bf5988", '参考分析版本没有可总结的维度。')
   }
   if (input.mode === 'characters' && derivedInput.kind === 'characters' && !derivedInput.craftTexts.length) {
-    throw new Error('参考分析版本没有人物塑造分析可供整理。')
+    throw new SfProjectCopyError("/source_240c80753e27c48dcb6c85fa", '参考分析版本没有人物塑造分析可供整理。')
   }
   return {
     version: 1,

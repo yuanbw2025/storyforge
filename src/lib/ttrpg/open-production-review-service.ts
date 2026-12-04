@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Read the original current task's completed, rejected draft; never infer or adopt. */
 import type { WorkspaceScope } from '../types'
 import { readProductProductionDetailsV1, readProductProductionProgressV1,
@@ -35,20 +36,20 @@ async function current(input: TtrpgOpenProductionReviewOwnerV1) {
     || !inspectProductProductionBuildRecoveryPolicyV1({ productType: 'ttrpg', planJson: build.planJson,
       taskKey: input.taskKey }).authorDraftAllowed
     || productProductionFailureNeedsProviderAccountingV1(build)) {
-    throw new Error('待审稿已不属于当前作品、制作轮次或任务，请刷新后重新读取。')
+    throw new SfProjectCopyError("/source_a19c781e44554f1f1a6ef171", '待审稿已不属于当前作品、制作轮次或任务，请刷新后重新读取。')
   }
   const failure = JSON.parse(build.failureJson)
   const provenance = failure.failureProvenance
   if (failure.code !== 'task-draft-rejected' || provenance?.runId !== input.runId
     || provenance.attempt !== input.attempt || provenance.controlEpoch !== input.controlEpoch
     || provenance.planHash !== input.planHash) {
-    throw new Error('当前任务没有可逐项审阅的完整待确认稿；部分、超时或未知回答仍保留在原记录中。')
+    throw new SfProjectCopyError("/source_c7e6e8c4cb979149ead5a8b3", '当前任务没有可逐项审阅的完整待确认稿；部分、超时或未知回答仍保留在原记录中。')
   }
   const row = details.briefHistory.find(item => item.revision === build.briefRevision)
-  if (!row || row.briefHash !== build.briefHash) throw new Error('原授权方案已不一致，请检查制作记录。')
+  if (!row || row.briefHash !== build.briefHash) throw new SfProjectCopyError("/source_beac40aeab14dbd984d777d7", '原授权方案已不一致，请检查制作记录。')
   const brief = parseProductProductionBriefV3(row.briefJson)
   if (!brief.ttrpgOpen || await hashProductProductionValueV2(brief) !== build.briefHash) {
-    throw new Error('原跑团方案校验失败，不能读取待审稿。')
+    throw new SfProjectCopyError("/source_0346f6f07145d3142b453fde", '原跑团方案校验失败，不能读取待审稿。')
   }
   return { brief: brief.ttrpgOpen, stateRevision: production.stateRevision }
 }
@@ -72,6 +73,6 @@ export async function readTtrpgOpenProductionReviewDraftV1(input: TtrpgOpenProdu
   const text = JSON.stringify(artifact)
 
   const after = await current(input)
-  if (before.stateRevision !== after.stateRevision) throw new Error('读取期间任务状态已变化，请重新读取。')
+  if (before.stateRevision !== after.stateRevision) throw new SfProjectCopyError("/source_8839f69473f6516d24ee0715", '读取期间任务状态已变化，请重新读取。')
   return text
 }

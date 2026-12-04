@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
 /**
  * 世界节点（世界树）store
  * 支持多世界/多位面的树形管理
@@ -93,7 +94,7 @@ export const useWorldNodeStore = create<WorldNodeStore>((set, get) => ({
     if (data.parentId != null) {
       const parent = await db.worldNodes.get(data.parentId)
       if (!parent || !await assertRecordInScope(scope, 'worldNodes', parent, { owner: 'world' })) {
-        throw new Error('[WorldNode] 父节点不属于当前 World')
+        throw new SfProjectCopyError("/source_a0e5e5be38ee3122fe7db978", '[WorldNode] 父节点不属于当前 World')
       }
     }
     // 多世界模式下，新节点自动归属当前世界组（若调用方未显式指定）

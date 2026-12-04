@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../i18n/project-copy-react"
 import '../components/text-game/adventure-showcase.css'
@@ -152,10 +153,10 @@ export default function TextGameDevelopmentPage({ openWorld = false }: { openWor
     if (!encodedHandoff) return () => { active = false }
     void (async () => {
       const parsed = parseProductProductionHandoffV1(JSON.parse(encodedHandoff))
-      if (parsed.productType !== routeProduct) throw new Error('交接产品不匹配')
+      if (parsed.productType !== routeProduct) throw new SfProjectCopyError("/source_270cde992677f32d24e337b8", '交接产品不匹配')
       const release = await db.worldReleases.get(parsed.worldReleaseId)
       if (!release || release.contentHash !== parsed.worldContentHash) {
-        throw new Error('交接世界版本不存在或已变化')
+        throw new SfProjectCopyError("/source_f6b0a7bcffa71d1f5914f5d7", '交接世界版本不存在或已变化')
       }
       if (!active) return
       setHandoff(parsed)

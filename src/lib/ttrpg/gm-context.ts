@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { verifyProductReleaseManifestV1 } from "../product-production/runtime-package";
 import { verifyProductRuntimeSource } from "../product-production/preview-source";
 import { db } from "../db/schema";
@@ -156,7 +157,7 @@ export interface TtrpgGmRuntimeViewV1 {
 }
 
 function fail(message: string): never {
-  throw new Error(`[ttrpg-gm-context] ${message}`);
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_c459f3b04d0fb6f9427ac1af", `[ttrpg-gm-context] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`);
 }
 
 /**

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie from "dexie";
 import { db } from "../db/schema";
 import { importProductRuntimeMediaAssetV1 } from "../product/runtime-media-library";
@@ -59,7 +60,7 @@ const HASH = /^[a-f0-9]{64}$/;
 const LEASE_MS = 5 * 60 * 1_000;
 
 function fail(message: string): never {
-  throw new Error(`[ttrpg-runtime-media] ${message}`);
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_0d2af114a2a722fb2923300c", `[ttrpg-runtime-media] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`);
 }
 function key(value: string, label: string): string {
   const result = value.trim();

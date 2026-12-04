@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { assertCurrentProductEntryV1, evaluateCurrentProductEntryV1 } from '../../lib/product/product-catalog'
@@ -240,7 +241,7 @@ export default function MarketplacePanel(props: {
   }
 
   const discover = (append = false) => run(append ? 'discover-more' : 'discover', async () => {
-    if (!client) throw new Error('请先配置市场服务地址。')
+    if (!client) throw new SfProjectCopyError("/source_fbaa5990dec60af2a90ae686", '请先配置市场服务地址。')
     const epoch = append ? discoveryEpoch.current : discoveryEpoch.current + 1
     if (!append) {
       discoveryEpoch.current = epoch
@@ -253,7 +254,7 @@ export default function MarketplacePanel(props: {
       ? await client.discoverPage({ productType: productType || undefined, query, cursor: cursor ?? undefined })
       : { items: await client.discover({ productType: productType || undefined, query }), nextCursor: null }
     if (discoveryEpoch.current !== epoch) return
-    if (cursor && page.nextCursor === cursor) throw new Error('市场服务返回了未推进的分页游标。')
+    if (cursor && page.nextCursor === cursor) throw new SfProjectCopyError("/source_ef6e29ab7a2fae9f89a549f1", '市场服务返回了未推进的分页游标。')
     setListings(current => append
       ? [...new Map([...current, ...page.items].map(item => [item.listingId, item])).values()]
       : page.items)
@@ -262,8 +263,8 @@ export default function MarketplacePanel(props: {
   })
 
   const toggleSocial = (kind: CommunitySocialEdgeV1['kind'], targetId: string) => run(`social:${kind}:${targetId}`, async () => {
-    if (!communityClient) throw new Error('请先配置社区服务地址。')
-    if (!accessToken.trim()) throw new Error('请输入当前账号的访问凭据。')
+    if (!communityClient) throw new SfProjectCopyError("/source_88cfbbce23bfc2cb81c62a01", '请先配置社区服务地址。')
+    if (!accessToken.trim()) throw new SfProjectCopyError("/source_c3f2962892f21bcb1aa1b48e", '请输入当前账号的访问凭据。')
     if (!socialOwner.current) return
     if (socialEdges === null) { await refreshSocial(); return }
     const prior = socialEdges.find(edge => edge.kind === kind && edge.targetId === targetId)
@@ -285,9 +286,9 @@ export default function MarketplacePanel(props: {
   }, socialOwner)
 
   const download = async (listing: CommercialListingV1) => {
-    if (!client) throw new Error('请先配置市场服务地址。')
-    if (!accessToken.trim()) throw new Error('请输入当前账号的访问凭据。')
-    if (!props.scope) throw new Error('请选择一个已完成 World/Work 初始化的本地工作区。')
+    if (!client) throw new SfProjectCopyError("/source_fbaa5990dec60af2a90ae686", '请先配置市场服务地址。')
+    if (!accessToken.trim()) throw new SfProjectCopyError("/source_c3f2962892f21bcb1aa1b48e", '请输入当前账号的访问凭据。')
+    if (!props.scope) throw new SfProjectCopyError("/source_b35c9ce103643c7b7f2f8a92", '请选择一个已完成 World/Work 初始化的本地工作区。')
     const payload = await client.downloadRelease({ accessToken: accessToken.trim(), releaseHash: listing.releaseHash })
     const release = await (props.importBundle ?? importMarketplaceProductDistributionV2)({
       scope: props.scope, bundle: payload.bundle, provenance: payload.provenance,
@@ -299,8 +300,8 @@ export default function MarketplacePanel(props: {
 
   const acquire = (listing: CommercialListingV1) => run(`acquire:${listing.listingId}`, async () => {
     assertCurrentProductEntryV1('platform.marketplace')
-    if (!client) throw new Error('请先配置市场服务地址。')
-    if (!accessToken.trim()) throw new Error('请输入当前账号的访问凭据。')
+    if (!client) throw new SfProjectCopyError("/source_fbaa5990dec60af2a90ae686", '请先配置市场服务地址。')
+    if (!accessToken.trim()) throw new SfProjectCopyError("/source_c3f2962892f21bcb1aa1b48e", '请输入当前账号的访问凭据。')
     const requestId = acquisitionIds.current.get(listing.listingId) ?? `acquire.${crypto.randomUUID()}`
     acquisitionIds.current.set(listing.listingId, requestId)
     const result = await client.acquire({ accessToken: accessToken.trim(), requestId, listingId: listing.listingId })
@@ -314,11 +315,11 @@ export default function MarketplacePanel(props: {
 
   const submitRelease = () => run('submit', async () => {
     assertCurrentProductEntryV1('platform.marketplace')
-    if (!client) throw new Error('请先配置市场服务地址。')
-    if (!accessToken.trim()) throw new Error('请输入创作者账号访问凭据。')
-    if (!props.scope || selectedReleaseId == null) throw new Error('当前 Work 没有可提交的正式 ProductRelease。')
+    if (!client) throw new SfProjectCopyError("/source_fbaa5990dec60af2a90ae686", '请先配置市场服务地址。')
+    if (!accessToken.trim()) throw new SfProjectCopyError("/source_e0dda61f182f54b3cf4886a3", '请输入创作者账号访问凭据。')
+    if (!props.scope || selectedReleaseId == null) throw new SfProjectCopyError("/source_438fdb17b4dec04193763fa4", '当前 Work 没有可提交的正式 ProductRelease。')
     const selected = localReleases.find(item => item.row.id === selectedReleaseId)
-    if (!selected) throw new Error('所选 Release 已不存在。')
+    if (!selected) throw new SfProjectCopyError("/source_0b839f93060b8642c47c153e", '所选 Release 已不存在。')
     const candidate = selected.productType === 'text-adventure'
       ? await (props.exportTextAdventureCandidate ?? exportTextAdventureCommunityPackageV1)({
           scope: props.scope, productReleaseId: selectedReleaseId,
@@ -381,9 +382,9 @@ export default function MarketplacePanel(props: {
   })
 
   const verifyTextAdventureCandidate = () => run('text-adventure-candidate', async () => {
-    if (!props.scope || selectedReleaseId == null) throw new Error('请先选择正式文字冒险 Release。')
+    if (!props.scope || selectedReleaseId == null) throw new SfProjectCopyError("/source_eb61bd15854eea2aa0502e5a", '请先选择正式文字冒险 Release。')
     const selected = localReleases.find(item => item.row.id === selectedReleaseId)
-    if (selected?.productType !== 'text-adventure') throw new Error('当前选择不是文字冒险 Release。')
+    if (selected?.productType !== 'text-adventure') throw new SfProjectCopyError("/source_4cc88c62a5bf8715726441b0", '当前选择不是文字冒险 Release。')
     const candidate = await (props.exportTextAdventureCandidate ?? exportTextAdventureCommunityPackageV1)({
       scope: props.scope, productReleaseId: selectedReleaseId,
     })
@@ -392,20 +393,20 @@ export default function MarketplacePanel(props: {
   })
 
   const loadCreatorListings = () => run('creator-listings', async () => {
-    if (!client || !accessToken.trim()) throw new Error('请输入创作者账号访问凭据。')
+    if (!client || !accessToken.trim()) throw new SfProjectCopyError("/source_e0dda61f182f54b3cf4886a3", '请输入创作者账号访问凭据。')
     setCreatorListings(await client.myListings(accessToken.trim()))
   })
   const loadReviewQueue = () => run('review-queue', async () => {
-    if (!client || !accessToken.trim()) throw new Error('请输入审核账号访问凭据。')
+    if (!client || !accessToken.trim()) throw new SfProjectCopyError("/source_8193638694663e7db7c9b24b", '请输入审核账号访问凭据。')
     setReviewQueue(await client.reviewQueue(accessToken.trim()))
     setReviewCandidates({})
   })
   const loadTextAdventureReview = (listing: CommercialListingV1) => run(`review-candidate:${listing.listingId}`, async () => {
-    if (!client || !accessToken.trim()) throw new Error('请输入审核账号访问凭据。')
+    if (!client || !accessToken.trim()) throw new SfProjectCopyError("/source_8193638694663e7db7c9b24b", '请输入审核账号访问凭据。')
     const review = await client.reviewTextAdventureCandidate({
       accessToken: accessToken.trim(), listingId: listing.listingId,
     })
-    if (review.releaseHash !== listing.releaseHash) throw new Error('服务端候选证据与当前待审 Release 不一致。')
+    if (review.releaseHash !== listing.releaseHash) throw new SfProjectCopyError("/source_58e13a7c40e4c11b4319d624", '服务端候选证据与当前待审 Release 不一致。')
     setReviewCandidates(current => ({
       ...current, [`${listing.listingId}\u0000${listing.releaseHash}`]: review,
     }))
@@ -413,7 +414,7 @@ export default function MarketplacePanel(props: {
   })
   const approveListing = (listingId: string) => run(`approve:${listingId}`, async () => {
     assertCurrentProductEntryV1('platform.marketplace')
-    if (!client) throw new Error('请先配置市场服务地址。')
+    if (!client) throw new SfProjectCopyError("/source_fbaa5990dec60af2a90ae686", '请先配置市场服务地址。')
     const listing = await client.publishListing({
       accessToken: accessToken.trim(), requestId: operationRequestId(`approve:${listingId}`), listingId,
     })
@@ -421,7 +422,7 @@ export default function MarketplacePanel(props: {
     setMessage(`《${listing.title}》已审核发布。`)
   })
   const rejectListing = (listingId: string) => run(`reject:${listingId}`, async () => {
-    if (!client) throw new Error('请先配置市场服务地址。')
+    if (!client) throw new SfProjectCopyError("/source_fbaa5990dec60af2a90ae686", '请先配置市场服务地址。')
     const listing = await client.requestListingChanges({
       accessToken: accessToken.trim(), requestId: operationRequestId(`changes:${listingId}:${reviewReasonCode.trim()}`),
       listingId, reasonCode: reviewReasonCode.trim(),
@@ -442,7 +443,7 @@ export default function MarketplacePanel(props: {
     setMessage(`正在修订《${listing.title}》；请选择修正后的正式 ProductRelease，再重新提交。`)
   }
   const withdrawRemoteListing = (listingId: string) => run(`withdraw:${listingId}`, async () => {
-    if (!client) throw new Error('请先配置市场服务地址。')
+    if (!client) throw new SfProjectCopyError("/source_fbaa5990dec60af2a90ae686", '请先配置市场服务地址。')
     const listing = await client.withdrawListing({
       accessToken: accessToken.trim(), requestId: operationRequestId(`withdraw:${listingId}`), listingId,
     })

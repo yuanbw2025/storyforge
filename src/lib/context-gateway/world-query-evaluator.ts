@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { estimateTokens } from '../ai/context-budget'
 import type { NarrativeRecordV1, TypedValueV1 } from '../types/narrative-ir'
 import type { NarrativeTimeV1 } from '../types/narrative-time'
@@ -48,7 +49,7 @@ function decodeCursor(value: string | null, queryHash: string, viewFingerprint: 
     const cursor = JSON.parse(decodeURIComponent(value)) as QueryCursorV1
     if (Object.keys(cursor).sort().join(',') !== 'offset,queryHash,sortVersion,version,viewFingerprint'
       || cursor.version !== 1 || !Number.isSafeInteger(cursor.offset) || cursor.offset < 0
-      || cursor.queryHash !== queryHash || cursor.viewFingerprint !== viewFingerprint || cursor.sortVersion !== WORLD_QUERY_SORT_VERSION_V1) throw Error('cursor')
+      || cursor.queryHash !== queryHash || cursor.viewFingerprint !== viewFingerprint || cursor.sortVersion !== WORLD_QUERY_SORT_VERSION_V1) throw new SfProjectCopyError("/source_46a4eebd20d881ecfc0ecb54", 'cursor')
     return cursor.offset
   } catch { return worldQueryFailV1('cursor', '查询游标与版本、条件、授权或预算不一致') }
 }

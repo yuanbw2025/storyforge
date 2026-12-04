@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { REGISTRY_BY_NAME } from '../registry/project-tables'
 import type { MemoryPlaneIdV1 } from '../types'
 
@@ -69,7 +70,7 @@ for (const [plane, declaration] of Object.entries(MEMORY_PLANE_CONTRACT_V1.plane
   if (plane === 'canon-authority' || plane === 'bounded-working-context') continue
   for (const tableName of declaration.tableNames) {
     if (NON_CANON_TABLE_PLANES.has(tableName)) {
-      throw new Error(`[memory-plane] ${tableName} 被分配到多个持久记忆平面`)
+      throw ((sfErrorP03) => new SfProjectCopyError("/source_f2d3a04b9e83a877c15e82e1", `[memory-plane] ${sfErrorP03} 被分配到多个持久记忆平面`, {p0: sfErrorP03}))(`${(tableName)}`)
     }
     NON_CANON_TABLE_PLANES.set(tableName, plane as MemoryPlaneIdV1)
   }
@@ -83,7 +84,7 @@ for (const [plane, declaration] of Object.entries(MEMORY_PLANE_CONTRACT_V1.plane
 export function memoryPlaneForTableV1(tableName: string): MemoryPlaneIdV1 | null {
   const spec = REGISTRY_BY_NAME.get(tableName)
   if (!spec) {
-    throw new Error(`[memory-plane] 未登记 PROJECT_TABLES: ${tableName}`)
+    throw ((sfErrorP02) => new SfProjectCopyError("/source_6c5edf17cd008e4af6e05e35", `[memory-plane] 未登记 PROJECT_TABLES: ${sfErrorP02}`, {p0: sfErrorP02}))(`${(tableName)}`)
   }
   const explicit = NON_CANON_TABLE_PLANES.get(tableName)
   if (explicit) return explicit
@@ -96,7 +97,7 @@ export function assertMemoryPlaneContractV1(): void {
   for (const declaration of Object.values(MEMORY_PLANE_CONTRACT_V1.planes)) {
     for (const tableName of declaration.tableNames) {
       if (!REGISTRY_BY_NAME.has(tableName)) {
-        throw new Error(`[memory-plane] 合同引用未登记表: ${tableName}`)
+        throw ((sfErrorP0) => new SfProjectCopyError("/source_ca5132e74a4a74bcdcce01d3", `[memory-plane] 合同引用未登记表: ${sfErrorP0}`, {p0: sfErrorP0}))(`${(tableName)}`)
       }
     }
   }

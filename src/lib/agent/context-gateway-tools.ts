@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { verifiedResourcePresentationMetadataV1, verifiedResourceReadPresentationV1 } from '../context-gateway/resource-presentation'
 import { estimateTokens } from '../ai/context-budget'
 import { sha256Text } from '../ai/chapter-memory/text-normalization'
@@ -89,30 +90,30 @@ function failure(
 }
 
 function exactArgs(raw: Record<string, unknown>, allowed: readonly string[]): void {
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('工具参数必须是对象')
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new SfProjectCopyError("/source_5122dc0ab481cadd4627f2c6", '工具参数必须是对象')
   const unknown = Object.keys(raw).filter(key => !allowed.includes(key))
-  if (unknown.length) throw new Error(`不允许的参数：${unknown.join(', ')}`)
+  if (unknown.length) throw ((sfErrorP07) => new SfProjectCopyError("/source_45e96d4dd2b3681bcae7bc27", `不允许的参数：${sfErrorP07}`, {p0: sfErrorP07}))(`${(unknown.join(', '))}`)
 }
 
 function assertExecutionContext(
   context: AgentToolExecutionContext,
   session: ContextGatewayToolSessionV1,
 ): void {
-  if (context.projectId !== session.scope.projectId) throw new Error('执行上下文 projectId 与冻结 Gateway scope 不一致')
+  if (context.projectId !== session.scope.projectId) throw new SfProjectCopyError("/source_3f9744b47ff5035a98b2e918", '执行上下文 projectId 与冻结 Gateway scope 不一致')
   if (context.scope && (context.scope.projectId !== session.scope.projectId
     || context.scope.worldId !== session.scope.worldId
     || context.scope.workId !== session.scope.workId)) {
-    throw new Error('执行上下文 World/Work 与冻结 Gateway scope 不一致')
+    throw new SfProjectCopyError("/source_27141b68829241c1f726fd5f", '执行上下文 World/Work 与冻结 Gateway scope 不一致')
   }
   if (context.worldGroupId !== undefined
     && (context.worldGroupId ?? null) !== (session.scope.worldGroupId ?? null)) {
-    throw new Error('执行上下文 worldGroupId 与冻结 Gateway scope 不一致')
+    throw new SfProjectCopyError("/source_6f11a346e2a3f95e5bce7d18", '执行上下文 worldGroupId 与冻结 Gateway scope 不一致')
   }
 }
 
 function integer(value: unknown, label: string, minimum: number, maximum: number): number {
   if (!Number.isSafeInteger(value) || Number(value) < minimum || Number(value) > maximum) {
-    throw new Error(`${label} 必须是 ${minimum}-${maximum} 的整数`)
+    throw ((sfErrorP06, sfErrorP12, sfErrorP2) => new SfProjectCopyError("/source_72932a956151fa0378f88d15", `${sfErrorP06} 必须是 ${sfErrorP12}-${sfErrorP2} 的整数`, {p0: sfErrorP06, p1: sfErrorP12, p2: sfErrorP2}))(`${(label)}`, `${(minimum)}`, `${(maximum)}`)
   }
   return Number(value)
 }
@@ -120,7 +121,7 @@ function integer(value: unknown, label: string, minimum: number, maximum: number
 function optionalString(value: unknown, label: string, maxLength: number): string | undefined {
   if (value == null) return undefined
   if (typeof value !== 'string' || !value.trim() || value.length > maxLength) {
-    throw new Error(`${label} 必须是 1-${maxLength} 个字符的字符串`)
+    throw ((sfErrorP05, sfErrorP1) => new SfProjectCopyError("/source_eead9bab8c363ef19d55c8f4", `${sfErrorP05} 必须是 1-${sfErrorP1} 个字符的字符串`, {p0: sfErrorP05, p1: sfErrorP1}))(`${(label)}`, `${(maxLength)}`)
   }
   return value.trim()
 }
@@ -128,15 +129,15 @@ function optionalString(value: unknown, label: string, maxLength: number): strin
 function resourceKinds(value: unknown, session: ContextGatewayToolSessionV1): ContextResourceKind[] {
   if (value == null) return [...session.policy.allowedResourceKinds]
   if (!Array.isArray(value) || !value.length || value.length > CONTEXT_RESOURCE_KINDS_V1.length) {
-    throw new Error('kinds 必须是非空资源类型数组')
+    throw new SfProjectCopyError("/source_b4da30f53298b11e2166f5ec", 'kinds 必须是非空资源类型数组')
   }
   const kinds = [...new Set(value)]
   for (const kind of kinds) {
     if (typeof kind !== 'string' || !CONTEXT_RESOURCE_KINDS_V1.includes(kind as ContextResourceKind)) {
-      throw new Error(`kinds 包含未知类型：${String(kind)}`)
+      throw ((sfErrorP04) => new SfProjectCopyError("/source_a49cc2d92fc71b2c166d7e8b", `kinds 包含未知类型：${sfErrorP04}`, {p0: sfErrorP04}))(`${(String(kind))}`)
     }
     if (!session.policy.allowedResourceKinds.includes(kind as ContextResourceKind)) {
-      throw new Error(`ContextAccessPolicy 未授权资源类型：${kind}`)
+      throw ((sfErrorP03) => new SfProjectCopyError("/source_7f800dc9db46c64c1e4913d4", `ContextAccessPolicy 未授权资源类型：${sfErrorP03}`, {p0: sfErrorP03}))(`${(kind)}`)
     }
   }
   return (kinds as ContextResourceKind[]).sort()
@@ -146,24 +147,24 @@ function resourceKeys(value: unknown, label: string): string[] | undefined {
   if (value == null) return undefined
   if (!Array.isArray(value) || !value.length || value.length > 20
     || value.some(key => typeof key !== 'string' || !key.trim() || key.length > 300)) {
-    throw new Error(`${label} 必须包含 1-20 个有效 resource key`)
+    throw ((sfErrorP02) => new SfProjectCopyError("/source_3fef2c9690ece4badf2ea0fb", `${sfErrorP02} 必须包含 1-20 个有效 resource key`, {p0: sfErrorP02}))(`${(label)}`)
   }
   return [...new Set(value.map(key => String(key).trim()))].sort()
 }
 
 function timeRange(value: unknown): ContextTimeRangeV1 | undefined {
   if (value == null) return undefined
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('timeRange 必须是对象')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_4202be69b9ae870d3f40430c", 'timeRange 必须是对象')
   const raw = value as Record<string, unknown>
   const allowed = ['start', 'end', 'throughChapterId']
   const unknown = Object.keys(raw).filter(key => !allowed.includes(key))
-  if (unknown.length) throw new Error(`timeRange 不允许字段：${unknown.join(', ')}`)
+  if (unknown.length) throw ((sfErrorP0) => new SfProjectCopyError("/source_df996f724c6e448d43cc01c2", `timeRange 不允许字段：${sfErrorP0}`, {p0: sfErrorP0}))(`${(unknown.join(', '))}`)
   const start = optionalString(raw.start, 'timeRange.start', 120)
   const end = optionalString(raw.end, 'timeRange.end', 120)
   const throughChapterId = raw.throughChapterId == null
     ? undefined
     : integer(raw.throughChapterId, 'timeRange.throughChapterId', 1, Number.MAX_SAFE_INTEGER)
-  if (start == null && end == null && throughChapterId == null) throw new Error('timeRange 至少需要一个边界')
+  if (start == null && end == null && throughChapterId == null) throw new SfProjectCopyError("/source_1e79599d830e0abd928c33ec", 'timeRange 至少需要一个边界')
   return { ...(start ? { start } : {}), ...(end ? { end } : {}), ...(throughChapterId ? { throughChapterId } : {}) }
 }
 
@@ -181,12 +182,12 @@ function decodeCursor(value: string | undefined): GatewayCursorV1 | null {
       || typeof parsed.requestHash !== 'string'
       || typeof parsed.scopeFingerprint !== 'string'
       || (parsed.providerCursor != null && typeof parsed.providerCursor !== 'string')) {
-      throw new Error('cursor 字段非法')
+      throw new SfProjectCopyError("/source_859e721ae55e7193279bf314", 'cursor 字段非法')
     }
     return parsed
   } catch (error) {
     if (error instanceof Error && error.message === 'cursor 字段非法') throw error
-    throw new Error('cursor 不是合法的 Context Gateway cursor')
+    throw new SfProjectCopyError("/source_8d9c6726238ad68010160242", 'cursor 不是合法的 Context Gateway cursor')
   }
 }
 
@@ -313,7 +314,7 @@ async function catalogPage(input: {
   if (cursor && (cursor.operation !== input.operation
     || cursor.requestHash !== requestHash
     || cursor.scopeFingerprint !== input.session.scopeFingerprint)) {
-    throw new Error('cursor 不属于当前 operation/scope/policy/filter')
+    throw new SfProjectCopyError("/source_18ac2115caeeed06a5c311eb", 'cursor 不属于当前 operation/scope/policy/filter')
   }
   const items: ContextResourceDescriptorV1[] = []
   const usedBindings: ContextGatewayProviderBindingV1[] = []
@@ -395,7 +396,7 @@ async function locateResource(input: {
   maxTokens: number
 }): Promise<{ binding: ContextGatewayProviderBindingV1; descriptor: ContextResourceDescriptorV1 }> {
   if (!isContextGatewayResourceAllowedV1(input.session, input.resourceKey)) {
-    throw new Error('资源不在当前产品 SourcePlan 的允许集合中')
+    throw new SfProjectCopyError("/source_548e6212d759db5cc8bbc364", '资源不在当前产品 SourcePlan 的允许集合中')
   }
   let lastError: unknown
   for (const binding of input.session.providers) {
@@ -407,13 +408,13 @@ async function locateResource(input: {
         maxTokens: Math.min(input.maxTokens, 500),
       })
       assertContextResourceDescriptorV1({ descriptor: located.descriptor, source: binding.source })
-      if (located.descriptor.resourceKey !== input.resourceKey) throw new Error('Provider 返回了其它 resource key')
+      if (located.descriptor.resourceKey !== input.resourceKey) throw new SfProjectCopyError("/source_8fc035ca2d54aaacd6deaa7d", 'Provider 返回了其它 resource key')
       return { binding, descriptor: located.descriptor }
     } catch (error) {
       lastError = error
     }
   }
-  throw lastError instanceof Error ? lastError : new Error('资源不存在或不属于当前 Gateway scope')
+  throw lastError instanceof Error ? lastError : new SfProjectCopyError("/source_9b88aa6b330466625c030676", '资源不存在或不属于当前 Gateway scope')
 }
 
 async function executeCatalog(
@@ -423,7 +424,7 @@ async function executeCatalog(
   const session = context.contextGatewaySession
   try {
     exactArgs(raw, ['kinds', 'limit', 'cursor'])
-    if (!session) throw new Error('Host 未提供冻结的 Context Gateway session')
+    if (!session) throw new SfProjectCopyError("/source_b9142241adf4a4c92136a403", 'Host 未提供冻结的 Context Gateway session')
     assertExecutionContext(context, session)
     claimContextGatewayReadCallV1(session)
     const kinds = resourceKinds(raw.kinds, session)
@@ -456,11 +457,11 @@ async function executeSearch(
   const session = context.contextGatewaySession
   try {
     exactArgs(raw, ['query', 'kinds', 'entityKeys', 'storyArcKeys', 'timeRange', 'limit', 'cursor'])
-    if (!session) throw new Error('Host 未提供冻结的 Context Gateway session')
+    if (!session) throw new SfProjectCopyError("/source_b9142241adf4a4c92136a403", 'Host 未提供冻结的 Context Gateway session')
     assertExecutionContext(context, session)
     claimContextGatewayReadCallV1(session)
     const query = optionalString(raw.query, 'query', 200)
-    if (!query || query.length < 2) throw new Error('query 长度必须为 2-200')
+    if (!query || query.length < 2) throw new SfProjectCopyError("/source_159eecc510d35962f6255e55", 'query 长度必须为 2-200')
     const kinds = resourceKinds(raw.kinds, session)
     const entityKeys = resourceKeys(raw.entityKeys, 'entityKeys')
     const storyArcKeys = resourceKeys(raw.storyArcKeys, 'storyArcKeys')
@@ -490,11 +491,11 @@ async function executeWorldQuery(context: AgentToolExecutionContext, raw: Record
   const session = context.contextGatewaySession
   try {
     exactArgs(raw, Object.keys(WORLD_QUERY_TOOL_SCHEMA_V1.properties))
-    if (!session?.worldQueryAccess) throw new Error('当前 Gateway 未授权叙事查询；此版本或路径 unsupported')
+    if (!session?.worldQueryAccess) throw new SfProjectCopyError("/source_4e04989e21d7d701fbeb6b56", '当前 Gateway 未授权叙事查询；此版本或路径 unsupported')
     assertExecutionContext(context, session)
     claimContextGatewayReadCallV1(session)
     const binding = session.providers.find(item => item.source.key === 'worldRelease')
-    if (!binding?.provider.queryWorldMetadata) throw new Error('已绑定 Provider 不支持叙事查询')
+    if (!binding?.provider.queryWorldMetadata) throw new SfProjectCopyError("/source_a1aae413719da7a9c859e9b2", '已绑定 Provider 不支持叙事查询')
     // B20b: the per-call read budget follows this task's Gateway policy instead
     // of a fixed 10k application cap. The default is the remaining policy budget;
     // the ceiling is the provider contract's own limit. The policy assertion below
@@ -519,7 +520,7 @@ async function executeWorldQuery(context: AgentToolExecutionContext, raw: Record
     for (const descriptor of descriptors) {
       assertContextResourceDescriptorV1({ descriptor, source: binding.source })
       if (!isContextGatewayResourceAllowedV1(session, descriptor.resourceKey) || !session.policy.allowedResourceKinds.includes(descriptor.kind)) {
-        throw new Error('叙事查询返回了 Gateway 未授权的资源')
+        throw new SfProjectCopyError("/source_90cf9003469e2ac36131a2ab", '叙事查询返回了 Gateway 未授权的资源')
       }
     }
     const content = JSON.stringify({ version: 1, result, descriptors: await Promise.all(descriptors.map(item => publicDescriptor(item, session))) })
@@ -537,12 +538,12 @@ async function executeReadResource(
   let previouslyIssued = new Set<string>()
   try {
     exactArgs(raw, ['resourceKey', 'depth', 'maxTokens'])
-    if (!session) throw new Error('Host 未提供冻结的 Context Gateway session')
+    if (!session) throw new SfProjectCopyError("/source_b9142241adf4a4c92136a403", 'Host 未提供冻结的 Context Gateway session')
     assertExecutionContext(context, session)
     claimContextGatewayReadCallV1(session)
     const resourceKey = optionalString(raw.resourceKey, 'resourceKey', 300)
-    if (!resourceKey) throw new Error('缺少 resourceKey')
-    if (!RESOURCE_DEPTHS.includes(raw.depth as typeof RESOURCE_DEPTHS[number])) throw new Error('depth 未登记')
+    if (!resourceKey) throw new SfProjectCopyError("/source_6528e8820e054f07b00e4f9e", '缺少 resourceKey')
+    if (!RESOURCE_DEPTHS.includes(raw.depth as typeof RESOURCE_DEPTHS[number])) throw new SfProjectCopyError("/source_522ab34c5ec5783dc79692ca", 'depth 未登记')
     const depth = raw.depth as Exclude<ContextResourceDepthV1, 'original'>
     const maxTokens = integer(raw.maxTokens, 'maxTokens', 1, Number.MAX_SAFE_INTEGER)
     assertContextGatewayTokenRequestV1(session, maxTokens)
@@ -555,7 +556,7 @@ async function executeReadResource(
       || read.descriptor.policyHash !== located.descriptor.policyHash
       || read.contentHash !== await sha256Text(read.content)
       || read.tokenCount !== estimateTokens(read.content)) {
-      throw new Error('Provider resource read 完整性校验失败')
+      throw new SfProjectCopyError("/source_0ed4c4517d3092a40cf3ac62", 'Provider resource read 完整性校验失败')
     }
     const display = await verifiedResourceReadPresentationV1(read, session.locale ?? 'zh-CN', located.descriptor)
     previouslyIssued = new Set(session.capabilities.keys())
@@ -609,11 +610,11 @@ async function executeReadOriginal(
   const session = context.contextGatewaySession
   try {
     exactArgs(raw, ['sourceRef', 'maxTokens'])
-    if (!session) throw new Error('Host 未提供冻结的 Context Gateway session')
+    if (!session) throw new SfProjectCopyError("/source_b9142241adf4a4c92136a403", 'Host 未提供冻结的 Context Gateway session')
     assertExecutionContext(context, session)
     claimContextGatewayReadCallV1(session)
     const sourceRefToken = optionalString(raw.sourceRef, 'sourceRef', 200)
-    if (!sourceRefToken) throw new Error('缺少 sourceRef capability')
+    if (!sourceRefToken) throw new SfProjectCopyError("/source_f1b274c14aa08c7c690f9bf2", '缺少 sourceRef capability')
     const maxTokens = integer(raw.maxTokens, 'maxTokens', 1, Number.MAX_SAFE_INTEGER)
     assertContextGatewayTokenRequestV1(session, maxTokens)
     const capability = resolveContextSourceRefCapabilityV1(session, sourceRefToken)
@@ -624,7 +625,7 @@ async function executeReadOriginal(
       explicitResourceKey: capability.resourceKey,
     })
     const binding = session.providers.find(candidate => candidate.source.key === capability.descriptor.sourceKey)
-    if (!binding) throw new Error('SourceRef capability 的 Provider 不在当前 session')
+    if (!binding) throw new SfProjectCopyError("/source_ecb4cf8ce63e4782bdbe045c", 'SourceRef capability 的 Provider 不在当前 session')
     const original = await binding.provider.readOriginal({
       scope: session.scope, locale: session.locale,
       resourceKey: capability.resourceKey,
@@ -635,7 +636,7 @@ async function executeReadOriginal(
     if (!sameSourceRef(original.sourceRef, capability.sourceRef)
       || original.contentHash !== await sha256Text(original.content)
       || original.tokenCount !== estimateTokens(original.content)) {
-      throw new Error('Provider original evidence 完整性校验失败')
+      throw new SfProjectCopyError("/source_c16dd1007e3e75295df70086", 'Provider original evidence 完整性校验失败')
     }
     const content = JSON.stringify({
       version: 1,

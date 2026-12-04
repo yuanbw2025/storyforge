@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import { db } from '../db/schema'
 import type {
@@ -39,7 +40,7 @@ import {
 const MAX_MEDIA_COMMANDS = 128
 
 function fail(message: string): never {
-  throw new Error(`[text-open-world-creator-media] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_892b90ee320ee4639488a2f6", `[text-open-world-creator-media] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function same(left: unknown, right: unknown): boolean {

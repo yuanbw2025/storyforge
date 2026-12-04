@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { assertCurrentProseInstructionLanguageV1 } from '../../../i18n/prose-authoring'
 import { parseProseInstructionLanguageV1, ProseInstructionErrorV1 } from '../../../i18n/prose-authoring-source'
 import { MULTILINGUAL_PROSE_BOUNDARY_V1 } from '../information-boundary-language'
@@ -788,7 +789,7 @@ function writeTargetsForPlan(plan: MasterAgentPlan): Array<{
       const existing = byTable.get(target.table) ?? { fields: new Set<string>() }
       target.fields.forEach(field => existing.fields.add(field))
       if (target.adoptionExtension && existing.adoptionExtension && target.adoptionExtension !== existing.adoptionExtension) {
-        throw new Error(`主 Agent 计划对 ${target.table} 声明了冲突的采纳扩展。`)
+        throw ((sfErrorP02) => new SfProjectCopyError("/source_95d30f393f92dc288464f8ab", `主 Agent 计划对 ${sfErrorP02} 声明了冲突的采纳扩展。`, {p0: sfErrorP02}))(`${(target.table)}`)
       }
       if (target.adoptionExtension) existing.adoptionExtension = target.adoptionExtension
       byTable.set(target.table, existing)
@@ -860,7 +861,7 @@ export function buildMasterAgentRunContractV1(input: {
   includeDependencyReceiptPolicy?: boolean
   includeCandidateSemanticReviewPolicy?: boolean
 }) {
-  if (input.plan.phase === 'proposal') throw new Error('创作计划尚未获得作者确认。')
+  if (input.plan.phase === 'proposal') throw new SfProjectCopyError("/source_f60432eecdc560bd1fd555fd", '创作计划尚未获得作者确认。')
   const plan = parseMasterAgentPlanV1(input.plan)
   const policy = resolveAgentTeamBudgetPolicy(input.budgetEvidence.profile)
   const workflow = getMasterWorkflowV1(plan.workflow)
@@ -2056,7 +2057,7 @@ export async function runDurableMasterAgentPlanV1(
   input: RunDurableMasterAgentInputV1,
   dependencies: MasterAgentDurableDependenciesV1 = {},
 ): Promise<DurableMasterAgentResultV1> {
-  if (input.plan?.phase === 'proposal') throw new Error('创作计划尚未获得作者确认。')
+  if (input.plan?.phase === 'proposal') throw new SfProjectCopyError("/source_f60432eecdc560bd1fd555fd", '创作计划尚未获得作者确认。')
   const now = input.now ?? Date.now
   const execute = dependencies.execute ?? executeMasterAgentPlan
   if (dependencies.disableAutomaticReplanForTest && import.meta.env.MODE !== 'test') {
@@ -3223,7 +3224,7 @@ export async function runDurableMasterAgentPlanV1(
               now: now(),
             })
           }
-          throw new Error(`主 Agent 有限重规划未完成：${replanError instanceof Error ? replanError.message : String(replanError)}`)
+          throw ((sfErrorP0) => new SfProjectCopyError("/source_c05ed302733a88869a095181", `主 Agent 有限重规划未完成：${sfErrorP0}`, {p0: sfErrorP0}))(`${(replanError instanceof Error ? replanError.message : String(replanError))}`)
         }
         await notify(input.onDurableBoundary, 'plan.replanned', replannedSnapshot)
         return runDurableMasterAgentPlanV1({

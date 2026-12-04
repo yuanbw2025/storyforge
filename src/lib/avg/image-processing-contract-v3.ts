@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { canonicalProductProductionJsonV2, hashProductProductionValueV2 } from '../product-production/hash'
 import { avgProtocolBody, avgRecord } from './protocol-validation'
 import { parseAvgProcessedImageSourceFieldsV1, assertAvgImageProcessingSourceFieldsV1, type AvgProcessedImagePayloadV1 } from './image-processing-contract'
@@ -12,7 +13,7 @@ export interface AvgProcessedImagePayloadV3 extends Omit<AvgProcessedImagePayloa
 const same = (a: unknown, b: unknown) => canonicalProductProductionJsonV2(a) === canonicalProductProductionJsonV2(b)
 export async function parseAvgProcessedImagePayloadV3(value: unknown): Promise<AvgProcessedImagePayloadV3> {
   const r = avgRecord(avgProtocolBody(value), ['schema', 'version', 'requirementKey', 'raw', 'sourceAsset', 'recipe', 'receipt', 'inputEvidence'], 'region processed image')
-  if (r.schema !== 'storyforge.avg.processed-image' || r.version !== 3) throw new Error('[avg-composite] 合成图工件版本无效')
+  if (r.schema !== 'storyforge.avg.processed-image' || r.version !== 3) throw new SfProjectCopyError("/source_6a6b41a3a440cca2b4a80c7d", '[avg-composite] 合成图工件版本无效')
   const source = parseAvgProcessedImageSourceFieldsV1({ requirementKey: r.requirementKey, raw: r.raw, sourceAsset: r.sourceAsset })
   const recipe = parseAvgImageRegionCompositeRecipeV3(r.recipe), receipt = await assertAvgImageRegionCompositeReceiptV3(recipe, r.receipt)
   assertAvgImageProcessingSourceFieldsV1(source, receipt)
@@ -25,7 +26,7 @@ export async function parseAvgProcessedImagePayloadV3(value: unknown): Promise<A
     || receipt.inputProof.rawProducerReceiptHash !== raw.producerReceiptHash
     || receipt.inputProof.baseReferenceHash !== await hashProductProductionValueV2(ref)
     || receipt.inputProof.baseGeneratedSourceHash !== await hashProductProductionValueV2(ref.generatedSource)
-    || receipt.inputProof.inputProofHash !== await hashProductProductionValueV2(inputEvidence)) throw new Error('[avg-composite] 合成图未绑定准确两来源、权限与回执')
+    || receipt.inputProof.inputProofHash !== await hashProductProductionValueV2(inputEvidence)) throw new SfProjectCopyError("/source_5a13875e003f9bbb14a8426f", '[avg-composite] 合成图未绑定准确两来源、权限与回执')
   return { schema: r.schema, version: 3, ...source, recipe, receipt, inputEvidence }
 }
 export function avgRegionCompositeRightsV3(payload: Pick<AvgProcessedImagePayloadV3, 'raw' | 'sourceAsset' | 'recipe' | 'inputEvidence' | 'receipt'>) {

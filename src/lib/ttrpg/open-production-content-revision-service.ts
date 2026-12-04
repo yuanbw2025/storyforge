@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Normal author facade for the existing, proven same-Build resume command. */
 import { db } from '../db/schema'
 import type { ProductProductionCommandV1, TtrpgOpenContentRevisionV1, WorkspaceScope } from '../types'
@@ -21,7 +22,7 @@ export const TTRPG_OPEN_CONTENT_REVISION_LABELS_V1: Record<Key, string> = {
   'ttrpg.open.source-facts': '来源事实', 'ttrpg.open.rule-system': '规则与角色', 'ttrpg.open.situation-layer': '局势与压力',
 }
 const keys = Object.keys(TTRPG_OPEN_CONTENT_REVISION_LABELS_V1) as Key[]
-function fail(message: string): never { throw Error(`[ttrpg-content-revision] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_59f23412dceee9bd07ec3091", `[ttrpg-content-revision] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 async function current(view: TtrpgOpenContentRevisionViewV1) {
   if ([view.scope.projectId, view.scope.worldId, view.scope.workId].some(id => !Number.isSafeInteger(id) || Number(id) < 1)) {
     fail('必须明确作品、世界和工作区，不能回退读取活动作品')

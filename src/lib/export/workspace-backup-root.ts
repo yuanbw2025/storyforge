@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { isWorkCode, isWorkspaceUid } from '../memory/identity'
 import { isCurrentWorldCode } from '../workspace/identity'
 import { snapshotWorkspaceImportReviewJsonV1 } from './workspace-import-review'
@@ -18,7 +19,7 @@ export interface WorkspaceBackupWorldOnlyRootV2 {
 export type WorkspaceBackupRoot = WorkspaceBackupRootV1 | WorkspaceBackupWorldOnlyRootV2
 
 function fail(message: string): never {
-  throw new Error(`[workspace-backup-root] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_83b5de935fff00a0f621a4ec", `[workspace-backup-root] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function record(value: unknown, label: string): Record<string, unknown> {

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import { canonicalStringify } from '../agent/run/hash'
 import { adopt } from '../registry/adopt'
@@ -75,14 +76,14 @@ export async function readForeshadowSuggestionBaselineV1(input: {
     readOwnedRows<Record<string, unknown>>(input.scope, 'foreshadows', { owner: 'work' }),
   ])
   if (!work?.id || work.projectId !== input.scope.projectId || work.worldId !== input.scope.worldId) {
-    throw new Error('伏笔建议目标作品不存在。')
+    throw new SfProjectCopyError("/source_c5a0c78261e52f1d0a4f9cb1", '伏笔建议目标作品不存在。')
   }
   const foreshadows = rows.map(row => {
     if (!Number.isInteger(row.id) || !TYPES.has(row.type as ForeshadowType)
       || !STATUSES.has(String(row.status)) || !Number.isFinite(row.createdAt)
-      || !Number.isFinite(row.updatedAt)) throw new Error('既有伏笔 baseline 包含无效记录。')
+      || !Number.isFinite(row.updatedAt)) throw new SfProjectCopyError("/source_2f34e1aee738cca4540255a4", '既有伏笔 baseline 包含无效记录。')
     const urgency = row.urgency == null ? null : String(row.urgency)
-    if (urgency != null && !URGENCIES.has(urgency)) throw new Error('既有伏笔紧急度无效。')
+    if (urgency != null && !URGENCIES.has(urgency)) throw new SfProjectCopyError("/source_2f162f9d1e86c50cfeb69e2d", '既有伏笔紧急度无效。')
     return {
       id: row.id as number,
       name: String(row.name ?? ''),
@@ -173,7 +174,7 @@ export async function adoptForeshadowSuggestionsAtomicV1(input: {
       worldGroupId: input.worldGroupId,
     })
     if (canonicalStringify(current) !== canonicalStringify(input.baseline)) {
-      throw new Error('伏笔建议 CAS 失败：项目或正式伏笔 baseline 已变化。')
+      throw new SfProjectCopyError("/source_77ccf1baa7cdf98922ed5f73", '伏笔建议 CAS 失败：项目或正式伏笔 baseline 已变化。')
     }
     const result = await adopt({
       projectId: input.scope.projectId,
@@ -184,7 +185,7 @@ export async function adoptForeshadowSuggestionsAtomicV1(input: {
     })
     if (result.written.length !== input.formalItems.length
       || result.unknown.length || result.typeErrors.length || result.fkErrors.length || result.skipped.length) {
-      throw new Error('伏笔冻结候选未完整通过注册表校验，事务已回滚。')
+      throw new SfProjectCopyError("/source_01ab725c69b18d7f909bb02d", '伏笔冻结候选未完整通过注册表校验，事务已回滚。')
     }
   })
 }

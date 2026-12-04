@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { captureTextOpenWorldTaskExecutionInputV1, assertTextOpenWorldBuildNewWorkV1 } from './source-admission'
 import type { ChatResult } from '../ai/client'
 import { estimateTokens } from '../ai/context-budget'
@@ -159,7 +160,7 @@ interface RegionNarrativePacksDraftV1 {
 }
 
 function fail(message: string): never {
-  throw new Error(`[text-open-world-region-narrative-packs] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_1ceb221444c6ac241dd3d0c3", `[text-open-world-region-narrative-packs] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function record(value: unknown, label: string): Record<string, unknown> {

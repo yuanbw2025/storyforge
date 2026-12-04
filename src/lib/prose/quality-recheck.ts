@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { LangCode } from '../../i18n/catalog'
 import { translateProseGeneration, prepareProseGenerationLocale, ProseGenerationError } from '../../i18n/prose-generation'
 import type { ChatMessage } from '../types'
@@ -73,9 +74,9 @@ export async function parseQualityRecheckV1(input: {
   const received = input.raw.trim()
   const fence = /^```(?:json)?[\t ]*\r?\n([\s\S]*)\r?\n```$/.exec(received)
   let root: any
-  try { root = JSON.parse(fence ? fence[1] : received) } catch { throw new Error('复核响应格式无效，未自动重发。') }
+  try { root = JSON.parse(fence ? fence[1] : received) } catch { throw new SfProjectCopyError("/source_415983a4c6feaf7e78edcef5", '复核响应格式无效，未自动重发。') }
   if (!root || typeof root !== 'object' || Array.isArray(root) || Object.keys(root).sort().join('|') !== 'outcomes|review'
-    || !Array.isArray(root.outcomes) || root.outcomes.length !== input.plan.issueIds.length) throw new Error('复核必须逐项覆盖本轮所选问题。')
+    || !Array.isArray(root.outcomes) || root.outcomes.length !== input.plan.issueIds.length) throw new SfProjectCopyError("/source_5fed624c91f4c3cf2e3927b7", '复核必须逐项覆盖本轮所选问题。')
   const reviewPromptVersion = qualityReviewPromptVersionFromMessagesV1(input.messages)
   const review = await parseWholeChapterQualityReviewV1({ raw: JSON.stringify(root.review), mode: 'quality', chapterText: input.candidateText, targetTextHash: await hashCanonicalValue(input.candidateText), messages: input.messages, settings: input.settings, responseCompletion: input.completion, createdAt: input.createdAt, promptVersion: reviewPromptVersion })
   const seen = new Set<string>()
@@ -86,12 +87,12 @@ export async function parseQualityRecheckV1(input: {
       || !input.plan.issueIds.includes(row.issueId) || seen.has(row.issueId)
       || !['improved', 'unchanged', 'uncertain'].includes(row.status)
       || (!anchored && (typeof row.quote !== 'string' || !row.quote.trim()))
-      || typeof row.reason !== 'string' || !row.reason.trim()) throw new Error('复核问题身份、引文或判断标识无效。')
+      || typeof row.reason !== 'string' || !row.reason.trim()) throw new SfProjectCopyError("/source_5bb2629f356db00122c99400", '复核问题身份、引文或判断标识无效。')
     const anchor = anchored && typeof row.anchorId === 'string' ? anchors.get(row.anchorId) : undefined
-    if (anchored && !anchor) throw new Error('复核定位编号不属于当前候选。')
+    if (anchored && !anchor) throw new SfProjectCopyError("/source_53021f50dc8baa14da0e2d9f", '复核定位编号不属于当前候选。')
     const quote = anchor?.quote ?? row.quote
     const start = anchor?.start ?? input.candidateText.indexOf(quote)
-    if (!anchor && (start < 0 || input.candidateText.indexOf(quote, start + 1) >= 0)) throw new Error('复核引文不存在或不唯一。')
+    if (!anchor && (start < 0 || input.candidateText.indexOf(quote, start + 1) >= 0)) throw new SfProjectCopyError("/source_1144f45dbffc5c3dd7f6a35c", '复核引文不存在或不唯一。')
     seen.add(row.issueId)
     return { issueId: row.issueId, status: row.status, quote, start, end: start + quote.length, reason: row.reason, ...(anchor ? { anchorId: anchor.anchorId } : {}) }
   })

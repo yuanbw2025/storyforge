@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { evaluateTtrpgPredicateV1 } from './predicate'
 import type { TtrpgPredicateEvaluationContextV1 } from './predicate'
 import { clock as parseClock, front as parseFront } from './open-content-situations'
@@ -141,7 +142,7 @@ export interface TtrpgPressureFrontDefeatV1 {
 }
 
 function fail(message: string): never {
-  throw new Error(`[ttrpg-pressure] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_7c20b26f062c5a47163cb1d8", `[ttrpg-pressure] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function integer(value: unknown, label: string, minimum: number, maximum = Number.MAX_SAFE_INTEGER): number {

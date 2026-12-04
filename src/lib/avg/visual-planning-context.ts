@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import { readAvgVisualContextAuthority,assertAvgVisualContextFresh } from './visual-planning-context-authority'
 import type { AssembleContextInput } from '../registry/types'
@@ -26,21 +27,21 @@ export function projectAvgVisualPlanningTaskV4(input: { planning: AvgVisualPlann
   const reuse=isAvgVisualReuseTaskV4(input.task), selectedKind=target==='avg.media.visual-bible'?null:planning.scope.templates.find(t=>
     target===`avg.media.${t.subjectKind}-brief.${t.parameters.family.subjectKey}`)?.subjectKind
   const role = AVG_VISUAL_PLANNING_ROLES_V1.find(r => reuse?r.subjectKind===selectedKind:r.skillId===input.task.skillId)
-  if(!role)throw new Error('[avg-visual-plan] 只接受登记的专业方案任务')
+  if(!role)throw new SfProjectCopyError("/source_0a0a1ea63b9d42ea8afe1447", '[avg-visual-plan] 只接受登记的专业方案任务')
   const scope = planning.scope, isDirection = role.subjectKind === null
   const subjects = [...new Map(scope.templates.map(t => [t.parameters.family.subjectKey, t.subjectKind])).entries()]
   const selected = isDirection ? subjects : subjects.filter(([key, kind]) => kind === role.subjectKind
     && avgVisualProposalArtifactKeyV4(kind, key) === input.task.outputArtifactKeys[0])
   if (!selected.length || !isDirection && selected.length !== 1 || isDirection && input.task.outputArtifactKeys[0] !== avgVisualProposalArtifactKeyV4(null)) {
-    throw new Error('[avg-visual-plan] 专业岗位与准确主体输出域不一致')
+    throw new SfProjectCopyError("/source_289ef03d0a00aef8898774ad", '[avg-visual-plan] 专业岗位与准确主体输出域不一致')
   }
   const templates = scope.templates.filter(t => selected.some(([key]) => key === t.parameters.family.subjectKey))
   const usedReferences = new Set(templates.flatMap(t => t.allowedReferenceKeys))
   const bible = input.visualBible === undefined ? null : parseAvgVisualBibleV1(input.visualBible)
-  if (!isDirection && !bible) throw new Error('[avg-visual-plan] 主体设计缺少已确认视觉基准')
-  if (!isDirection && selected.some(([key, kind]) => !bible!.subjects.some(s => s.subjectKey === key && s.subjectKind === kind))) throw new Error('[avg-visual-plan] 视觉基准未覆盖准确主体')
+  if (!isDirection && !bible) throw new SfProjectCopyError("/source_30b416a3e378d26f10281eae", '[avg-visual-plan] 主体设计缺少已确认视觉基准')
+  if (!isDirection && selected.some(([key, kind]) => !bible!.subjects.some(s => s.subjectKey === key && s.subjectKind === kind))) throw new SfProjectCopyError("/source_378748f86bc0ff91e120cf0f", '[avg-visual-plan] 视觉基准未覆盖准确主体')
   const reuseSource=reuse?planning.proposalReuse?.find(r=>r.artifact.artifactKey===target):undefined
-  if(reuse&&!reuseSource)throw new Error('[avg-visual-reuse] 准确岗位没有冻结来源')
+  if(reuse&&!reuseSource)throw new SfProjectCopyError("/source_fa3d2f5791949ffc2dd4f321", '[avg-visual-reuse] 准确岗位没有冻结来源')
   return { schema: 'storyforge.avg.visual-planning-inputs' as const, version: 4 as const,
     ...(reuse?{operation:'reuse-confirmed-visual-proposal',reuseSource}:{}),
     sourceInputHash: scope.sourceInputHash, aspectRatio: scope.aspectRatio,
@@ -71,21 +72,21 @@ export async function readAvgVisualPlanningContextV4(input: AssembleContextInput
   const canonicalSource = { systemPlan: source.plan, scripts: source.scripts.map(s => s.payload), presentation: { aspectRatio: planning.scope.aspectRatio } }
   const { sourceInputHash: _hash, aspectRatio: _ratio, ...unhashed } = planning.scope
   const checked = await freezeAvgVisualPlanningScopeV1(unhashed, canonicalSource)
-  if (canonicalProductProductionJsonV2(checked) !== canonicalProductProductionJsonV2(planning.scope)) throw new Error('[avg-visual-plan] 规则、文本或策划输入已 stale')
+  if (canonicalProductProductionJsonV2(checked) !== canonicalProductProductionJsonV2(planning.scope)) throw new SfProjectCopyError("/source_033109f54b90dc8807f14794", '[avg-visual-plan] 规则、文本或策划输入已 stale')
   const keys = task.inputArtifactKeys.filter(k => k === 'avg.media.visual-bible' || /^avg\.media\.(character|environment|prop)-brief\./.test(k))
   const adopted = keys.length ? await readAvgConfirmedVisualArtifactsV4({ scope, buildId: build.id!, expectedBuildRevision: build.stateRevision,
     controlEpoch: build.controlEpoch, artifactKeys: keys }) : []
   const bible = adopted.find(row => row.payload.schema === 'storyforge.avg.visual-bible')?.payload
   const compilation = task.kind === 'avg-v4-visual-requirements-compile' && task.executionMode === 'deterministic' && task.contextProfile === 'avg-visual-planning-v4'
   const requirement = image?.definition.mediaBatch.requirements.find(r => task.taskKey === `${processing?'avg.media.process':'avg.media.generate'}.${r.requirementKey}`)
-  if (image && !requirement) throw new Error('[avg-visual-image] 当前图片任务不属于准确编译需求')
+  if (image && !requirement) throw new SfProjectCopyError("/source_0e6426baf437ef0a2c7b3f3d", '[avg-visual-image] 当前图片任务不属于准确编译需求')
   const processEntry=processing?planning.imageProcessing?.entries.find(e=>e.requirementKey===requirement!.requirementKey):undefined
   const rawRows=processing?await db.productBuildArtifacts.where('[buildId+artifactKey]').equals([build.id!,`avg.media.raw.${requirement!.requirementKey}`])
     .filter(r=>r.status==='accepted'&&r.controlEpoch===build.controlEpoch).limit(2).toArray():[]
-  if(processing&&rawRows.length!==1)throw new Error('[avg-process] 当前加工任务缺少唯一准确原图')
+  if(processing&&rawRows.length!==1)throw new SfProjectCopyError("/source_619593ea1159f3a38471620e", '[avg-process] 当前加工任务缺少唯一准确原图')
   const raw=processing?await verifyAcceptedProductBuildArtifactV1({scope,buildId:build.id!,artifactKey:rawRows[0].artifactKey,
     version:rawRows[0].version,contentHash:rawRows[0].contentHash}):null
-  if(processing&&!processEntry)throw new Error('[avg-process] 当前加工任务没有准确冻结配方')
+  if(processing&&!processEntry)throw new SfProjectCopyError("/source_15c7799f4ad3263911fe1f6b", '[avg-process] 当前加工任务没有准确冻结配方')
   const packet = image ? { schema: 'storyforge.avg.visual-planning-inputs', version: 4, sourceInputHash: checked.sourceInputHash,
     aspectRatio: checked.aspectRatio, operation: processing?'process-compiled-image':rawReuse?'revalidate-original-compiled-image':'produce-compiled-image',
     ...(processEntry?{processing:processEntry}:{}),
@@ -103,7 +104,7 @@ export async function readAvgVisualPlanningContextV4(input: AssembleContextInput
     references.filter(ref => template.allowedReferenceKeys.includes(ref.referenceKey)).map(ref => ref.reference), template.parameters.family)
   const availableRefs = [source.artifact, ...source.scripts.map(s => s.artifact), ...adopted.map(row => row.artifact), ...(image ? [image.definition.compilation] : []),
     ...(raw?[{artifactKey:raw.artifactKey,version:raw.version,contentHash:raw.contentHash}]:[])]
-  if (availableRefs.length !== task.inputArtifactKeys.length || availableRefs.some(r => !task.inputArtifactKeys.includes(r.artifactKey))) throw new Error('[avg-visual-plan] 准确作者依赖不闭合')
+  if (availableRefs.length !== task.inputArtifactKeys.length || availableRefs.some(r => !task.inputArtifactKeys.includes(r.artifactKey))) throw new SfProjectCopyError("/source_3b0faf2380d5af8f7f8374b6", '[avg-visual-plan] 准确作者依赖不闭合')
   const refs = task.inputArtifactKeys.map(key => availableRefs.find(r => r.artifactKey === key)!)
   await assertAvgVisualContextFresh(authority)
   return canonicalProductProductionJsonV2({ ...packet, taskKey: task.taskKey, productionKey: production.productionKey,

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Normal author controls for the existing retained-original and author-edit contracts. */
 import type { WorkspaceScope, ProductProductionBlockerResolutionV1 } from '../types'
 import { readProductProductionDetailsV1, readProductProductionProgressV1,
@@ -41,12 +42,12 @@ async function current(owner: TtrpgOpenOriginalResponseOwnerV1) {
     || failure.taskKey !== owner.taskKey || provenance?.runId !== owner.runId || provenance.attempt !== owner.attempt
     || provenance.controlEpoch !== owner.controlEpoch || provenance.planHash !== owner.planHash
     || !inspectProductProductionBuildRecoveryPolicyV1({ productType: 'ttrpg', planJson: build.planJson, taskKey: owner.taskKey }).authorDraftAllowed) {
-    throw new Error('原回答已不属于当前作品或失败尝试，请刷新制作状态。')
+    throw new SfProjectCopyError("/source_c10ca5c5ecd47c3c96a3b2e8", '原回答已不属于当前作品或失败尝试，请刷新制作状态。')
   }
   const row = details.briefHistory.find(item => item.revision === build.briefRevision)
-  if (!row || row.briefHash !== build.briefHash) throw new Error('原授权方案版本不一致。')
+  if (!row || row.briefHash !== build.briefHash) throw new SfProjectCopyError("/source_5cc4f35a3a4a3f0aabf3f666", '原授权方案版本不一致。')
   const brief = parseProductProductionBriefV3(row.briefJson)
-  if (!brief.ttrpgOpen || await hashProductProductionValueV2(brief) !== build.briefHash) throw new Error('原跑团方案正文不一致。')
+  if (!brief.ttrpgOpen || await hashProductProductionValueV2(brief) !== build.briefHash) throw new SfProjectCopyError("/source_6be788b8be1f5fade183431e", '原跑团方案正文不一致。')
   return { details, build, brief: brief.ttrpgOpen }
 }
 
@@ -63,7 +64,7 @@ export async function bookTtrpgOpenOriginalResponseV1(input: { owner: TtrpgOpenO
   const after = await current(owner), progress = await readProductProductionProgressV1({ scope: owner.scope, productionId: owner.productionId })
   if (after.details.production.stateRevision !== receipt.stateRevision || progress.buildId !== owner.buildId
     || progress.controlEpoch !== owner.controlEpoch || progress.planHash !== owner.planHash) {
-    throw new Error('原用量已提交，但作品状态随后变化；请刷新，系统不会重新生成。')
+    throw new SfProjectCopyError("/source_73d6577456cef6410c35d9e1", '原用量已提交，但作品状态随后变化；请刷新，系统不会重新生成。')
   }
   return { details: after.details, progress, booking: ttrpgOpenOriginalBookingSummaryV1(after.details, owner)! }
 }
@@ -73,7 +74,7 @@ export async function readTtrpgOpenOriginalResponseDraftV1(input: { owner: Ttrpg
   source: TtrpgOpenOriginalResponseRefV1; existingDraft: string }) {
   const before = await current(input.owner), booking = ttrpgOpenOriginalBookingSummaryV1(before.details, input.owner)
   if (!booking || booking.blocked || booking.captureRunId !== input.source.captureRunId
-    || booking.captureReceiptHash !== input.source.captureReceiptHash) throw new Error('请先核对这份完整原回答的用量；旧授权不足时不能继续。')
+    || booking.captureReceiptHash !== input.source.captureReceiptHash) throw new SfProjectCopyError("/source_1fe40cb3620e7d11b787eeb3", '请先核对这份完整原回答的用量；旧授权不足时不能继续。')
   const proof = await readProductProductionCapturedResponseForAuthorV1({ ...input.owner, ...input.source })
   let authorDraftJson = input.existingDraft
   if (authorDraftJson.trim()) parseProductionModelJsonObjectV1(authorDraftJson, input.owner.taskKey)
@@ -85,6 +86,6 @@ export async function readTtrpgOpenOriginalResponseDraftV1(input: { owner: Ttrpg
   }
 
   const after = await current(input.owner)
-  if (before.details.production.stateRevision !== after.details.production.stateRevision) throw new Error('读取期间作者状态已变化，请重新核对。')
+  if (before.details.production.stateRevision !== after.details.production.stateRevision) throw new SfProjectCopyError("/source_a52e574689153a29ef85f451", '读取期间作者状态已变化，请重新核对。')
   return { authorDraftJson, originalResponseSource: input.source }
 }

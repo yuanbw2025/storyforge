@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { characterInteractionText } from '../../i18n/character-interaction'
 import {canonicalProductProductionJsonV2} from '../product-production/hash'
 import type {FrozenInteractionRuntimeV2, ProductProductionMediaProfileV1} from '../types'
@@ -23,7 +24,7 @@ export const DEFAULT_CHAT_VISUAL_INTENT_V2: ChatVisualIntentV2 = {
   style: characterInteractionText('zh-CN', 'chatPage113'), runtimeImages: true,
 }
 
-function fail(message: string): never {throw new Error(`[chat-visual-intent] ${message}`)}
+function fail(message: string): never {throw ((sfErrorP0) => new SfProjectCopyError("/source_74ec1a2fbca12e59c6e63120", `[chat-visual-intent] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)}
 function exact(value: unknown, keys: string[]): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)
     || Object.keys(value).sort().join(',') !== [...keys].sort().join(',')) fail('画面描述字段无效')

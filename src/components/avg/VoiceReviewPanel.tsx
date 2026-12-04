@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -96,7 +97,7 @@ function CurrentVoiceReview({ scope, productionId, raw, processed, processingReq
   const processedMeasurement = selected?.processedMeasurement && 'sourceSampleRateHz' in selected.processedMeasurement
     ? selected.processedMeasurement : undefined
   const report = (): AvgReviewIssuesV1 => {
-    if (!selected) throw new Error('准确音频尚未核验')
+    if (!selected) throw new SfProjectCopyError("/source_fc3bd819f7e9ba2ba999abc2", '准确音频尚未核验')
     const r = selected.payload.requirement
     return { schema: 'storyforge.avg.review-issues', version: 1, targetKey: r.requirementKey,
       observations: observation ? ['audio'] : [],

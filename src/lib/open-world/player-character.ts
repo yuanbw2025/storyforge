@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   TextOpenWorldDerivedPlayerStatKeyV1,
   TextOpenWorldSessionProjectionV1,
@@ -145,7 +146,7 @@ const KNOWN_QUEST_STATUSES = new Set([
 ])
 
 function fail(message: string): never {
-  throw new Error(`[text-open-world-player-character] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_399828a84dcec7894f8160ae", `[text-open-world-player-character] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function ratio(current: number, maximum: number): number {

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {assertChatInquiryRespondentReferenceV1} from './inquiry-settlement'
 import {chatTurnAudienceGuidanceV1} from './narrative-audience'
 import {parseChatControlHandoffRecordV1} from './control-handoff-state'
@@ -53,7 +54,7 @@ export interface ChatNarrativeBoundaryV1 {
   characterKeys: readonly string[]
   sceneKeys: readonly string[]
 }
-function fail(label: string): never { throw new Error(`[chat-narrative] ${label}`) }
+function fail(label: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_c7658b6ecb5bf583f58c40d0", `[chat-narrative] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(label)}`) }
 function row(value: unknown, keys: string, label: string): Row {
   if (!value || typeof value !== 'object' || Array.isArray(value)
     || Object.keys(value).sort().join(',') !== keys.split(',').sort().join(',')) fail(`${label} 字段无效`)

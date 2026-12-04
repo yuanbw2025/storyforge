@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -116,7 +117,7 @@ function ScriptedTtrpgPlayTable(props: TtrpgPlayTablePropsV1) {
     return { sessionId, commandId: `table.${label}.${crypto.randomUUID()}`, baseSequence: version.sequence, baseStateHash: version.stateHash }
   }
   const coordinate = async (signal: AbortSignal, stay = false) => {
-    if (!config.apiKey && config.provider !== 'ollama') throw new Error('请在 API 设置中填入可用配置，再邀请 AI KP 开始主持。')
+    if (!config.apiKey && config.provider !== 'ollama') throw new SfProjectCopyError("/source_1f76a055545f58077de16183", '请在 API 设置中填入可用配置，再邀请 AI KP 开始主持。')
     const result = await runTtrpgKpCycleV1({ scope: props.scope, productRuntimeSessionId: sessionId, aiConfig: config, signal,
       stayInScene: stay, onPhase: phase => setPhase(phaseLabels[phase]), onChanged: props.onChanged })
     setNotice(result.status === 'budget-limit' ? '这一轮 AI 回合已完成。可以继续邀请 KP 主持。'

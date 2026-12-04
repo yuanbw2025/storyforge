@@ -1,6 +1,7 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { TextOpenWorldParsedModulesV1, TextOpenWorldProgressionStatusV1 } from '../types'
 
-function fail(message: string): never { throw new Error(`[text-open-world-progression] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_f96599fbe748954608b634e0", `[text-open-world-progression] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 
 export function levelForTextOpenWorldExperienceV1(modules: TextOpenWorldParsedModulesV1, experience: number): number {
   if (!Number.isSafeInteger(experience) || experience < 0) fail('experience必须是非负安全整数')

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   TextOpenWorldItemRewardCatalogV1,
   TextOpenWorldItemAcquisitionSelectionV1,
@@ -12,7 +13,7 @@ export const ITEM_DISPOSITION_CONTRACT_V1 = 'ordinary-delivery-v1' as const
 export type TextOpenWorldOrdinaryDeliveryCandidateV1 = [number, number, number]
 type ItemContext = Pick<TextOpenWorldItemRewardCatalogInputContextV1,
   'itemDemands' | 'questSkeletons' | 'contentRequirementManifest'>
-function fail(message: string): never { throw new Error(`[text-open-world-ordinary-delivery] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_1a08d9afc3af2af39cc51667", `[text-open-world-ordinary-delivery] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 
 export function buildTextOpenWorldOrdinaryDeliveryCandidatesV1(
   context: ItemContext, choices: TextOpenWorldItemSourceChoiceV1[],

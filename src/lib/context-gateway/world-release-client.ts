@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { lookupContextResourceMetadataV1 } from './resource-metadata'
 import { canonicalStringify } from '../agent/run/hash'
 import { sha256Text } from '../ai/chapter-memory/text-normalization'
@@ -38,7 +39,7 @@ const verifiedProductReads = new WeakMap<WorldSemanticResourceSnapshotV1, string
 
 export function assertVerifiedProductWorldResourceSnapshotV2(resource: WorldSemanticResourceSnapshotV1): void {
   if (verifiedProductReads.get(resource) !== canonicalStringify(resource)) {
-    throw new Error('[world-release-client] 世界资源缺少完整读取证据或读取后已变化')
+    throw new SfProjectCopyError("/source_fe2b671329a132c67ffa5471", '[world-release-client] 世界资源缺少完整读取证据或读取后已变化')
   }
 }
 
@@ -71,15 +72,15 @@ export async function openProductWorldResourceCatalogV2(input: {
   authorReview?: true
 }): Promise<WorldProductResourceCatalogV2> {
   if (input.authorReview && (input.sourcePlan || input.productType !== 'character-interaction')) {
-    throw new Error('[world-release-client] 作者资料检查仅用于聊天确认，不能替代正式来源计划')
+    throw new SfProjectCopyError("/source_111bc2201fa9f64ce602062d", '[world-release-client] 作者资料检查仅用于聊天确认，不能替代正式来源计划')
   }
   const reference = input.sourcePlan?.worldReference ?? await createWorldReference(input.localReleaseRecordId)
-  if (reference.localReleaseRecordId !== input.localReleaseRecordId) throw new Error('[world-release-client] 计划 locator 不一致')
+  if (reference.localReleaseRecordId !== input.localReleaseRecordId) throw new SfProjectCopyError("/source_564a2dbf880563b91ada26de", '[world-release-client] 计划 locator 不一致')
   if (reference.version === 1) return openWorldSemanticResourceCatalogV1(input)
-  if (input.productType !== 'character-interaction' && input.productType !== 'avg') throw new Error('[world-release-client] 此产品尚未登记 v4 来源编译器')
+  if (input.productType !== 'character-interaction' && input.productType !== 'avg') throw new SfProjectCopyError("/source_9632a53b9ba5d7afc6cafae9", '[world-release-client] 此产品尚未登记 v4 来源编译器')
   const scope = await resolveWorldReferenceResourceScope(reference)
   if (scope.projectId !== input.expectedProjectId || scope.worldId === undefined
-    || (input.expectedWorldId !== undefined && scope.worldId !== input.expectedWorldId)) throw new Error('[world-release-client] 世界来源越过产品 owner')
+    || (input.expectedWorldId !== undefined && scope.worldId !== input.expectedWorldId)) throw new SfProjectCopyError("/source_9ac33af880cbb34824fa722d", '[world-release-client] 世界来源越过产品 owner')
   const access = input.sourcePlan?.version === 2
     ? await openProductPlanWorldQueryV1({ scope: { ...scope, worldId: scope.worldId }, sourcePlan: input.sourcePlan })
     : input.authorReview
@@ -94,7 +95,7 @@ export async function openProductWorldResourceCatalogV2(input: {
     do {
       const page = await provider.listMetadata({ scope: access.scope, limit: 100, cursor })
       resources.push(...page.items)
-      if (resources.length > 20000 || (page.nextCursor && cursors.has(page.nextCursor))) throw new Error('[world-release-client] 目录超限或游标未前进')
+      if (resources.length > 20000 || (page.nextCursor && cursors.has(page.nextCursor))) throw new SfProjectCopyError("/source_fc5e546d8b8b1662b2db4fdb", '[world-release-client] 目录超限或游标未前进')
       cursor = page.nextCursor ?? undefined
       if (cursor) cursors.add(cursor)
     } while (cursor)
@@ -117,11 +118,11 @@ export async function readProductWorldResourcesV2(input: {
   const provider = await bindWorldQueryResourcesV1(access)
   const resources: WorldSemanticResourceSnapshotV1[] = []
   for (const descriptor of descriptors) {
-    if (!hasWorldSemantic(descriptor)) throw new Error('[world-release-client] 不是世界语义资源')
+    if (!hasWorldSemantic(descriptor)) throw new SfProjectCopyError("/source_e6372d561bd06ffb0dacb9e7", '[world-release-client] 不是世界语义资源')
     const read = await provider.read({ scope, resourceKey: descriptor.resourceKey, depth: 'full', maxTokens: MAX_RESOURCE_READ_TOKENS })
-    if (read.descriptor.contentHash !== descriptor.contentHash) throw new Error('[world-release-client] 读取内容身份已变化')
-    if (canonicalStringify(read.descriptor) !== canonicalStringify(descriptor)) throw new Error('[world-release-client] 读取元数据已变化')
-    if (await sha256Text(read.content) !== read.contentHash) throw new Error('[world-release-client] 完整读取内容与证据不一致')
+    if (read.descriptor.contentHash !== descriptor.contentHash) throw new SfProjectCopyError("/source_b95014c5afe118a1319100c3", '[world-release-client] 读取内容身份已变化')
+    if (canonicalStringify(read.descriptor) !== canonicalStringify(descriptor)) throw new SfProjectCopyError("/source_3f0090760f9b7480bb7f8146", '[world-release-client] 读取元数据已变化')
+    if (await sha256Text(read.content) !== read.contentHash) throw new SfProjectCopyError("/source_da7dd27b96336fd520867e33", '[world-release-client] 完整读取内容与证据不一致')
     const resource = { descriptor: structuredClone(descriptor), value: parseSemanticValue(read.content, descriptor.resourceKey) }
     verifiedProductReads.set(resource, canonicalStringify(resource))
     resources.push(resource)
@@ -179,7 +180,7 @@ export async function describeWorldSemanticResourceV1(input: {
     resourceKeys: [input.resourceKey],
   })).get(input.resourceKey)
   if (!descriptor || !hasWorldSemantic(descriptor)) {
-    throw new Error(`[world-release-client] 世界语义资源不可用:${input.resourceKey}`)
+    throw ((sfErrorP04) => new SfProjectCopyError("/source_505f3e27adefd5c1b2c86387", `[world-release-client] 世界语义资源不可用:${sfErrorP04}`, {p0: sfErrorP04}))(`${(input.resourceKey)}`)
   }
   return descriptor
 }
@@ -187,9 +188,9 @@ export async function describeWorldSemanticResourceV1(input: {
 function parseSemanticValue(content: string, resourceKey: string): Record<string, unknown> {
   let value: unknown
   try { value = JSON.parse(content) }
-  catch { throw new Error(`[world-release-client] 世界资源不是完整 JSON:${resourceKey}`) }
+  catch { throw ((sfErrorP03) => new SfProjectCopyError("/source_656d6bd505ad119066115292", `[world-release-client] 世界资源不是完整 JSON:${sfErrorP03}`, {p0: sfErrorP03}))(`${(resourceKey)}`) }
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
-    throw new Error(`[world-release-client] 世界资源不是语义对象:${resourceKey}`)
+    throw ((sfErrorP02) => new SfProjectCopyError("/source_5bd7ba5d841ddae9d6c69077", `[world-release-client] 世界资源不是语义对象:${sfErrorP02}`, {p0: sfErrorP02}))(`${(resourceKey)}`)
   }
   return value as Record<string, unknown>
 }
@@ -216,7 +217,7 @@ export async function readWorldSemanticResourceV1(input: {
   descriptor: ContextResourceDescriptorV1
 }): Promise<WorldSemanticResourceSnapshotV1> {
   if (!hasWorldSemantic(input.descriptor)) {
-    throw new Error('[world-release-client] descriptor 不是世界语义资源')
+    throw new SfProjectCopyError("/source_e430bd178067b50d19260819", '[world-release-client] descriptor 不是世界语义资源')
   }
   const requiredTokens = Math.max(1, input.descriptor.tokenEstimate.full ?? 1)
 
@@ -227,7 +228,7 @@ export async function readWorldSemanticResourceV1(input: {
     maxTokens: requiredTokens,
   })
   if (read.descriptor.contentHash !== input.descriptor.contentHash) {
-    throw new Error(`[world-release-client] 世界资源在读取期间发生漂移:${input.descriptor.resourceKey}`)
+    throw ((sfErrorP0) => new SfProjectCopyError("/source_d4c6bcf7f6623828d6c28c91", `[world-release-client] 世界资源在读取期间发生漂移:${sfErrorP0}`, {p0: sfErrorP0}))(`${(input.descriptor.resourceKey)}`)
   }
   return {
     descriptor: structuredClone(input.descriptor),
@@ -242,7 +243,7 @@ export async function readWorldSemanticResourcesV1(input: {
 }): Promise<WorldSemanticResourceSnapshotV1[]> {
   const maximum = input.maximumResources ?? 20_000
   if (!Number.isSafeInteger(maximum) || maximum < 1 || input.descriptors.length > maximum) {
-    throw new Error('[world-release-client] 世界资源批量读取数量超限')
+    throw new SfProjectCopyError("/source_d931071eddde464ba35930a9", '[world-release-client] 世界资源批量读取数量超限')
   }
   const results = new Array<WorldSemanticResourceSnapshotV1>(input.descriptors.length)
   let nextIndex = 0

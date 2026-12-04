@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Explicit zero-model evidence retention. No candidate, adoption or original fee settlement. */
 import { db } from '../db/schema'
 import type { WorkspaceScope, AgentRunEventTypeV1, AgentRunEventPayloadByTypeV1 } from '../types'
@@ -28,7 +29,7 @@ interface CaptureReceipt {
   requestArtifactHash: string; originalContractHash: string; originalProjectionHash: string
   rawResponseHash: string; metadataHash: string; ackStatus: AckStatus; modelCalls: 0; recordedAt: number
 }
-function fail(message: string): never { throw Error(`[production-response-capture] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_dc1efe7cad36f17930ea69c7", `[production-response-capture] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 function contract(source: Source, inputHash: string) {
   const owner = source.original.owner
   return { version: 1, workflowKind: 'direct-generation',

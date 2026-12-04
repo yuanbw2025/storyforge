@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { buildEditImpactGraphV1, type EditImpactGraphV1 } from './impact-analysis'
 import {
   buildImpactRemediationPlanV1,
@@ -36,7 +37,7 @@ export async function replanImpactRemediationV1(input: {
     || input.previousPlan.source.table !== 'chapters'
     || input.previousPlan.source.recordId == null
     || !/^[a-f0-9]{64}$/.test(input.previousPlan.planHash)
-  ) throw new Error('旧影响处理计划无效，不能重规划。')
+  ) throw new SfProjectCopyError("/source_d5011e941d24531f982d99d6", '旧影响处理计划无效，不能重规划。')
 
   const graph = await buildEditImpactGraphV1(input.scope, input.previousPlan.source.recordId)
   const plan = await buildImpactRemediationPlanV1(graph)

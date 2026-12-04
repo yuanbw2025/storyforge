@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { canonicalProductProductionJsonV2 } from '../product-production/hash'
 import type {
   TextOpenWorldActorScheduleSettlementAuthorizationV1,
@@ -8,7 +9,7 @@ import type {
 } from '../types'
 import { parseTextOpenWorldModulesV1 } from './modules'
 
-function fail(message: string): never { throw new Error(`[text-open-world-actors] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_b0694c5886c70f8e0a674ab9", `[text-open-world-actors] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 
 type ActorStateEffect = Extract<TextOpenWorldEffectDefinitionV1, { operation: 'change-actor-state' }>
 

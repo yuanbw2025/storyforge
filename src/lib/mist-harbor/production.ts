@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { openWorldSemanticResourceCatalogV1 } from '../context-gateway/world-release-client'
 import { db } from '../db/schema'
 import { resolveScope } from '../workspace/scope'
@@ -280,7 +281,7 @@ export function mistHarborExecutor(
       }
     }
     if (task.task.kind === 'runtime-package') {
-      if (!task.contextText.trim()) throw new Error('雾港缺少冻结世界读取证据')
+      if (!task.contextText.trim()) throw new SfProjectCopyError("/source_d01c187274082557fff77f5f", '雾港缺少冻结世界读取证据')
       const pkg = compileMistHarbor(
         edition,
         brief,
@@ -307,9 +308,9 @@ export function mistHarborExecutor(
         usage: usage(),
       }
     }
-    if (task.task.kind !== 'quality-report') throw new Error('不支持的雾港生产任务')
+    if (task.task.kind !== 'quality-report') throw new SfProjectCopyError("/source_42458ad8f33160be830aa77f", '不支持的雾港生产任务')
     const artifact = task.inputArtifacts.find((item) => item.artifactKey === 'runtime.package')
-    if (!artifact) throw new Error('雾港运行包缺失')
+    if (!artifact) throw new SfProjectCopyError("/source_49a1c45596882a43f30d373c", '雾港运行包缺失')
     const pkg = parseProductRuntimePackageV1(artifact.payloadJson)
     const quality = evaluateProductRuntimeProductQualityV1({ runtimePackage: pkg, brief })
     const intact =
@@ -408,7 +409,7 @@ export function mistHarborInstallation(edition: MistHarborEdition) {
           brief: await createMistHarborBrief(scope, world.worldReleaseId, edition),
         })
       let details = await readProductProductionDetailsV1(scope, productionId)
-      if (!details?.brief) throw new Error('内置游戏 Brief 缺失')
+      if (!details?.brief) throw new SfProjectCopyError("/source_cec67eb27cb7ef2c2f84563b", '内置游戏 Brief 缺失')
       if (details.build && ['failed', 'cancelled'].includes(details.build.status)) {
         onProgress('保留上次准备记录，重新核验内置内容…')
         await archiveProductProductionV1({ scope, production: details.production })
@@ -437,7 +438,7 @@ export function mistHarborInstallation(edition: MistHarborEdition) {
         if (!resumed.ok) throw new Error(String(resumed.result.message ?? resumed.errorCode))
         details = await readProductProductionDetailsV1(scope, productionId)
       }
-      if (!details.brief) throw new Error('内置游戏 Brief 缺失')
+      if (!details.brief) throw new SfProjectCopyError("/source_cec67eb27cb7ef2c2f84563b", '内置游戏 Brief 缺失')
       if (!details.build || details.production.status === 'brief-ready') {
         const authorized = await executeProductProductionCommand({
           scope,
@@ -454,7 +455,7 @@ export function mistHarborInstallation(edition: MistHarborEdition) {
         if (!authorized.ok) throw new Error(String(authorized.errorCode ?? '内置游戏开始授权失败'))
         details = await readProductProductionDetailsV1(scope, productionId)
       }
-      if (!details?.build || !details.brief) throw new Error('内置游戏构建未就绪')
+      if (!details?.build || !details.brief) throw new SfProjectCopyError("/source_02a0c37f48a4b41d8fb6f9ba", '内置游戏构建未就绪')
       const brief = parseProductProductionBriefV3(details.brief.briefJson)
       if (!['release-ready', 'released'].includes(details.build.status)) {
         onProgress('编译剧情、任务与分支，核验内容完整性…')
@@ -492,15 +493,13 @@ export function mistHarborInstallation(edition: MistHarborEdition) {
           },
         })
         if (result.buildStatus !== 'release-ready')
-          throw new Error(
-            `内置内容准备中断：${failure instanceof Error ? failure.message : result.buildStatus}。已有进度已保留。`,
-          )
+          throw ((sfErrorP0) => new SfProjectCopyError("/source_eae5fc004774bfdd453d7718", `内置内容准备中断：${sfErrorP0}。已有进度已保留。`, {p0: sfErrorP0}))(`${(failure instanceof Error ? failure.message : result.buildStatus)}`)
       }
       onProgress('保存不可变游戏版本…')
       await publishProductProductionV1({ scope, productionId })
       const completed = await readProductProductionDetailsV1(scope, productionId)
       const releaseId = completed?.production.currentProductReleaseId
-      if (releaseId == null) throw new Error('内置游戏发布尚未完成')
+      if (releaseId == null) throw new SfProjectCopyError("/source_3aee85d3e748591deebd3fa6", '内置游戏发布尚未完成')
       await assertProductReleaseUnchanged(releaseId)
       return { scope, releaseId }
     }

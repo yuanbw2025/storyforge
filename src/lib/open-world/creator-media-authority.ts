@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import type {
   ProductBuildArtifactRecordV1,
@@ -32,7 +33,7 @@ import { textOpenWorldProductionTaskDescendantsV1 } from './production-contract'
 const MAXIMUM_MEDIA_COMMANDS = 128
 
 function fail(message: string): never {
-  throw new Error(`[text-open-world-creator-media-authority] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_f9e6bd11bd4d46c0c250e368", `[text-open-world-creator-media-authority] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function same(left: unknown, right: unknown): boolean {

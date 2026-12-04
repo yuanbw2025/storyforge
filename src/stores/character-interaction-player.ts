@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
 import {applyChatMemoryManagementPlanV1, type ChatMemoryManagementPlanV1, type ChatMemoryManagementActionV1} from '../lib/character-interaction/memory-management'
 import {CHAT_ACTION_REVISION_SKILL, readChatActionRevisionSourceV1} from '../lib/character-interaction/action-revision'
 import type {ChatSchedulingModeV1} from '../lib/character-interaction/narrative-scheduling'
@@ -151,14 +152,14 @@ async function readLibrary(scope: WorkspaceScope): Promise<CharacterInteractionL
 
 async function assertInteractionSession(scope: WorkspaceScope, sessionId: number): Promise<ProductRuntimeSession> {
   const session = await assertInstanceBinding(sessionId, scope)
-  if (session.kind !== 'character-interaction') throw new Error('该存档不是角色互动存档。')
+  if (session.kind !== 'character-interaction') throw new SfProjectCopyError("/source_9295524fb9ff9c236d86dfea", '该存档不是角色互动存档。')
   const playable = await verifyProductRuntimeSessionSourceV1({ scope, session })
   if (playable.runtimePackage.productType !== 'character-interaction'
     || !playable.runtimePackage.interaction) {
-    throw new Error('该存档没有绑定有效的角色互动 Product Build 或 ProductRelease。')
+    throw new SfProjectCopyError("/source_86bc454b3c2b879ef7cfcaff", '该存档没有绑定有效的角色互动 Product Build 或 ProductRelease。')
   }
   const state = await readProductRuntimeState(sessionId)
-  if (!state.interaction) throw new Error('该存档不符合角色互动运行协议。')
+  if (!state.interaction) throw new SfProjectCopyError("/source_bab34e89986cb8d3a38d5c48", '该存档不符合角色互动运行协议。')
   return session
 }
 
@@ -282,7 +283,7 @@ export const useCharacterInteractionPlayerStore = create<CharacterInteractionPla
     else set({ events: [], checkpoints: [], recoverableRunIds: [], pendingNarrativeRunIds: [], narrativeTurnResume: null, pendingNarrativeReviewRunIds: [], pendingNarrativeActionRunIds: [], pendingActionReviewRunIds: [], pendingMemoryReviewRunIds: [], actionRevisionRunId: null, narrativeOptions: [], narrativeOptionRunIds: [], historicalOptionMessageIds: [], runtimeState: structuredClone(EMPTY_PRODUCT_RUNTIME_STATE) })
   }
   const withBusy = async <T>(operation: () => Promise<T>, reportError = true): Promise<T> => {
-    if (get().busy) throw new Error('当前操作尚未结束，请稍后再试。')
+    if (get().busy) throw new SfProjectCopyError("/source_342a45a3cc319f99120f78ee", '当前操作尚未结束，请稍后再试。')
     set({ busy: true, error: '' })
     try { return await operation() } catch (reason) {
       // The composer presents both drafts and owns this actionable conflict.
@@ -295,13 +296,13 @@ export const useCharacterInteractionPlayerStore = create<CharacterInteractionPla
   }
   const version = async () => {
     const id = get().selectedSessionId
-    if (id == null) throw new Error('请先选择角色互动存档。')
+    if (id == null) throw new SfProjectCopyError("/source_638f65a2ed6b12df0e8c1731", '请先选择角色互动存档。')
     await assertInteractionSession(get().scope!, id)
     return { id, ...await readProductRuntimeStateVersion(id) }
   }
   const performNarrative = async (input: {aiConfig: AIConfig; kind: ChatPlayerTriggerV1; compare?: boolean; participantKey?: string; actionLimit?: number; schedulingMode?: ChatSchedulingModeV1; audienceKeys?: string[] | null; replyToSequence?: number}) => {
     const scope = get().scope, sessionId = get().selectedSessionId
-    if (!scope || sessionId == null) throw new Error('请先选择角色聊天存档。')
+    if (!scope || sessionId == null) throw new SfProjectCopyError("/source_2303c20fb2d3b0e5956f4dac", '请先选择角色聊天存档。')
     const controller = new AbortController()
     generationAbortController = controller
     try {
@@ -358,7 +359,7 @@ export const useCharacterInteractionPlayerStore = create<CharacterInteractionPla
     start: async (productReleaseId, title, options) => withBusy(async () => {
       const scope = get().scope
       const item = get().releases.find(row => row.release.id === productReleaseId)
-      if (!scope || !item?.manifest || item.error) throw new Error('请选择可用的角色互动发布。')
+      if (!scope || !item?.manifest || item.error) throw new SfProjectCopyError("/source_e7d160ce9e5aadc3ea30f8d7", '请选择可用的角色互动发布。')
       const sceneKey = resolveChatOpeningSceneV1(item.manifest, options?.sceneKey)
       const session = await createCharacterInteractionInstance({
         scope,
@@ -407,7 +408,7 @@ export const useCharacterInteractionPlayerStore = create<CharacterInteractionPla
       const save = async () => {
         const base = await version()
         if (draft && (base.id !== draft.binding.sessionId || get().scope?.projectId !== draft.binding.scope.projectId
-          || get().scope?.worldId !== draft.binding.scope.worldId || get().scope?.workId !== draft.binding.scope.workId)) throw new Error('已经切换存档，未发送原草稿。')
+          || get().scope?.worldId !== draft.binding.scope.worldId || get().scope?.workId !== draft.binding.scope.workId)) throw new SfProjectCopyError("/source_a4eb1dcc8b575aa9d40ff13a", '已经切换存档，未发送原草稿。')
         const event = await commitInteractionPlayerMessage({
           sessionId: base.id,
           commandId: commandId('interaction.message', base.id),
@@ -434,9 +435,9 @@ export const useCharacterInteractionPlayerStore = create<CharacterInteractionPla
 
     applyFixedAction: async ruleKey => withBusy(async () => {
       const state = get().runtimeState.interaction
-      if (state?.chatNarrative) throw new Error('主动叙事通过实际对话产生关系后果，不支持固定加分行动。')
+      if (state?.chatNarrative) throw new SfProjectCopyError("/source_c1390f8634c1d8f3eb10f85b", '主动叙事通过实际对话产生关系后果，不支持固定加分行动。')
       const rule = state?.activeScene?.relationshipRules.find(item => item.ruleKey === ruleKey)
-      if (!state?.activeScene || !rule) throw new Error('固定行动不在当前场景中。')
+      if (!state?.activeScene || !rule) throw new SfProjectCopyError("/source_97c6be0d38eea5b83e33b6e4", '固定行动不在当前场景中。')
       const messageBase = await version()
       const message = await commitInteractionPlayerMessage({
         sessionId: messageBase.id,
@@ -473,14 +474,14 @@ export const useCharacterInteractionPlayerStore = create<CharacterInteractionPla
       const scope = get().scope
       const sessionId = get().selectedSessionId
       const state = get().runtimeState.interaction
-      if (!scope || sessionId == null || !state?.activeScene) throw new Error('当前没有进行中的互动场景。')
-      if (state.remainingDirectorBudget < 1) throw new Error('本场景的回复预算已用完。玩家消息已保存，请结束场景或进入下一场景。')
+      if (!scope || sessionId == null || !state?.activeScene) throw new SfProjectCopyError("/source_5150dc2098fbd467dce7b045", '当前没有进行中的互动场景。')
+      if (state.remainingDirectorBudget < 1) throw new SfProjectCopyError("/source_41e1444e3cbc87a37b0c30f3", '本场景的回复预算已用完。玩家消息已保存，请结束场景或进入下一场景。')
       generationAbortController = new AbortController()
       const signal = generationAbortController.signal
       const playerMessage=state.messages.find(m=>m.eventSequence===input.replyToSequence && m.role==='player' && m.supersededBySequence==null)
-      if(!playerMessage || playerMessage.eventSequence <= state.activeScene.startedAtSequence)throw new Error('玩家消息不存在或不属于当前场景。')
+      if(!playerMessage || playerMessage.eventSequence <= state.activeScene.startedAtSequence)throw new SfProjectCopyError("/source_644b5b41d450b1f6a3734d83", '玩家消息不存在或不属于当前场景。')
       const active = state.activeScene.activeParticipantKeys.filter(key=>playerMessage.audienceKeys==null || playerMessage.audienceKeys.includes(key))
-      if(!active.length)throw new Error('当前场景没有能够听见此消息的角色。')
+      if(!active.length)throw new SfProjectCopyError("/source_b05503790cc89c69f938f804", '当前场景没有能够听见此消息的角色。')
       let responders: string[]
       const intents = new Map<string, string>()
       if (input.preferredParticipantKey) {
@@ -502,7 +503,7 @@ export const useCharacterInteractionPlayerStore = create<CharacterInteractionPla
           onRunCreated: id => { set({ generatingRunId: id }) },
         })
         await adoptInteractionRuntimeCandidateV1({ scope, runId: generated.snapshot.run.id })
-          if(generated.candidate.kind !== 'scene-director-candidate') throw new Error('导演候选类型错误')
+          if(generated.candidate.kind !== 'scene-director-candidate') throw new SfProjectCopyError("/source_0506deb733499f7d9945b4ab", '导演候选类型错误')
           decision = generated.candidate
         }
         const director = {candidate: decision}
@@ -545,7 +546,7 @@ export const useCharacterInteractionPlayerStore = create<CharacterInteractionPla
     advanceNarrative: async input => withBusy(() => performNarrative(input)),
     resumeNarrativeTurn: async input => withBusy(async () => {
       const scope = get().scope, sessionId = get().selectedSessionId
-      if (!scope || sessionId == null) throw new Error('请先选择角色聊天存档。')
+      if (!scope || sessionId == null) throw new SfProjectCopyError("/source_2303c20fb2d3b0e5956f4dac", '请先选择角色聊天存档。')
       const controller = new AbortController(); generationAbortController = controller
       try {
         await resumeChatNarrativeTurnV1({...input, scope, sessionId, expectedSequence: get().runtimeState.lastSequence,
@@ -554,7 +555,7 @@ export const useCharacterInteractionPlayerStore = create<CharacterInteractionPla
     }),
     createSituation: async input => withBusy(async () => {
       const scope = get().scope, sessionId = get().selectedSessionId
-      if (!scope || sessionId == null) throw new Error('请先选择角色聊天存档。')
+      if (!scope || sessionId == null) throw new SfProjectCopyError("/source_2303c20fb2d3b0e5956f4dac", '请先选择角色聊天存档。')
       const controller = new AbortController(); generationAbortController = controller
       try {
         await createChatNarrativeSituationV1({...input, scope, sessionId, settleSituation: true, expectedSequence: get().runtimeState.lastSequence,
@@ -563,9 +564,9 @@ export const useCharacterInteractionPlayerStore = create<CharacterInteractionPla
     }),
     reviseNarrativeAction: async (runId, aiConfig) => withBusy(async () => {
       const scope = get().scope, sessionId = get().selectedSessionId
-      if (!scope || sessionId == null || get().actionRevisionRunId !== runId) throw new Error('当前没有该可修订回复。')
+      if (!scope || sessionId == null || get().actionRevisionRunId !== runId) throw new SfProjectCopyError("/source_be54c5114b83b4afa7bdd609", '当前没有该可修订回复。')
       const source = await readChatActionRevisionSourceV1({scope, sessionId})
-      if (!source || source.runId !== runId) throw new Error('局面或未通过回复已经变化，请刷新后继续。')
+      if (!source || source.runId !== runId) throw new SfProjectCopyError("/source_28ad89e284ddf7b1ab5b2929", '局面或未通过回复已经变化，请刷新后继续。')
       const controller = new AbortController(); generationAbortController = controller
       try {
         const generated = await generateInteractionRuntimeCandidateV1({scope, productRuntimeSessionId: sessionId,
@@ -578,7 +579,7 @@ export const useCharacterInteractionPlayerStore = create<CharacterInteractionPla
 
     resumeNarrativeReview: async (runId, aiConfig) => withBusy(async () => {
       const scope = get().scope
-      if (!scope || !get().pendingNarrativeReviewRunIds.includes(runId)) throw new Error('当前没有该待审查候选。')
+      if (!scope || !get().pendingNarrativeReviewRunIds.includes(runId)) throw new SfProjectCopyError("/source_d9076d0c81df79b82e53f285", '当前没有该待审查候选。')
       const controller = new AbortController(); generationAbortController = controller
       set({generatingRunId: runId})
       try {
@@ -589,7 +590,7 @@ export const useCharacterInteractionPlayerStore = create<CharacterInteractionPla
 
     resumeNarrativeAction: async (runId, aiConfig) => withBusy(async () => {
       const scope = get().scope
-      if (!scope || !get().pendingNarrativeActionRunIds.includes(runId)) throw new Error('当前没有该可继续的角色行动。')
+      if (!scope || !get().pendingNarrativeActionRunIds.includes(runId)) throw new SfProjectCopyError("/source_8833e5383dc23538560e1d9e", '当前没有该可继续的角色行动。')
       const controller = new AbortController(); generationAbortController = controller
       set({generatingRunId: runId})
       try {
@@ -600,33 +601,33 @@ export const useCharacterInteractionPlayerStore = create<CharacterInteractionPla
 
     selectNarrativeOption: async (runId, optionKey) => withBusy(async () => {
       const scope = get().scope
-      if (!scope || !get().narrativeOptions.some(row => row.runId === runId && !row.unavailableReason)) throw new Error('当前没有该可选行动。')
+      if (!scope || !get().narrativeOptions.some(row => row.runId === runId && !row.unavailableReason)) throw new SfProjectCopyError("/source_a6830c5da5058ee2bf082c9b", '当前没有该可选行动。')
       await adoptInteractionRuntimeCandidateV1({scope, runId, optionKey})
     }),
 
     applyMessageRetrieval: async plan => withBusy(async () => {
       const scope = get().scope
-      if (!scope || get().selectedSessionId !== plan.sessionId) throw new Error('消息上下文目标已经切换。')
+      if (!scope || get().selectedSessionId !== plan.sessionId) throw new SfProjectCopyError("/source_582a24c0d69fc67009a8aa2c", '消息上下文目标已经切换。')
       await applyChatMessageRetrievalPlanV1(scope, plan)
     }),
 
     forkMessageEdit: async (plan, text) => withBusy(async () => {
       const scope = get().scope
-      if (!scope || get().selectedSessionId !== plan.sessionId) throw new Error('改写目标已经切换。')
+      if (!scope || get().selectedSessionId !== plan.sessionId) throw new SfProjectCopyError("/source_970d26e94c692f25f4c75b45", '改写目标已经切换。')
       const child = await forkChatMessageEditV1({scope, plan, text})
       await reload(child.id!)
     }),
 
     forkHistoricalOption: async (plan, optionKey) => withBusy(async () => {
       const scope = get().scope
-      if (!scope || get().selectedSessionId !== plan.edit.sessionId) throw new Error('历史候选的目标会话已经切换。')
+      if (!scope || get().selectedSessionId !== plan.edit.sessionId) throw new SfProjectCopyError("/source_8acbb491a2269f4d32791c8f", '历史候选的目标会话已经切换。')
       const child = await forkChatHistoricalOptionV1({scope, plan, optionKey})
       await reload(child.id!)
     }),
 
     applyMessageEdit: async (text, aiConfig) => withBusy(async () => {
       const scope = get().scope, sessionId = get().selectedSessionId
-      if (!scope || sessionId == null) throw new Error('请先选择改写分支。')
+      if (!scope || sessionId == null) throw new SfProjectCopyError("/source_ec646f458f21da0dc2bfc073", '请先选择改写分支。')
       const controller = new AbortController(); generationAbortController = controller
       try {
         await applyChatMessageEditV1({scope, sessionId, expectedSequence: get().runtimeState.lastSequence, text, aiConfig,
@@ -642,17 +643,17 @@ export const useCharacterInteractionPlayerStore = create<CharacterInteractionPla
 
     cancelPendingRun: async runId => withBusy(async () => {
       const scope = get().scope
-      if (!scope || ![...get().pendingNarrativeRunIds, ...get().pendingNarrativeReviewRunIds, ...get().pendingNarrativeActionRunIds, ...get().narrativeOptionRunIds].includes(runId)) throw new Error('当前没有该未完成行动。')
+      if (!scope || ![...get().pendingNarrativeRunIds, ...get().pendingNarrativeReviewRunIds, ...get().pendingNarrativeActionRunIds, ...get().narrativeOptionRunIds].includes(runId)) throw new SfProjectCopyError("/source_562991aa3c0c412b6b710b84", '当前没有该未完成行动。')
       await cancelInteractionRuntimeRunV1({scope, runId})
     }),
 
     retryReply: async input => withBusy(async () => {
-      if (get().runtimeState.interaction?.chatNarrative) throw new Error('角色行动包含已经发生的后果；请从行动前的检查点建立分支，不可只替换台词。')
+      if (get().runtimeState.interaction?.chatNarrative) throw new SfProjectCopyError("/source_1e94d414a3dd9a890ac8cba0", '角色行动包含已经发生的后果；请从行动前的检查点建立分支，不可只替换台词。')
       const scope = get().scope
       const sessionId = get().selectedSessionId
       const reply = get().runtimeState.interaction?.messages.find(item => item.eventSequence === input.replySequence)
       if (!scope || sessionId == null || !reply || reply.role !== 'character' || reply.replyToSequence == null
-        || reply.supersededBySequence != null) throw new Error('要重试的角色回复已失效。')
+        || reply.supersededBySequence != null) throw new SfProjectCopyError("/source_8891c88ef46834aa3f30d870", '要重试的角色回复已失效。')
       generationAbortController = new AbortController()
       const generated = await generateInteractionRuntimeCandidateV1({
         scope,
@@ -685,20 +686,20 @@ export const useCharacterInteractionPlayerStore = create<CharacterInteractionPla
 
     resumeRun: async runId => withBusy(async () => {
       const scope = get().scope
-      if (!scope) throw new Error('工作区未加载。')
+      if (!scope) throw new SfProjectCopyError("/source_189fd2dbe5588045b4cd1e76", '工作区未加载。')
       await adoptInteractionRuntimeCandidateV1({ scope, runId })
       await refresh()
     }),
 
     manageMemory: async (plan, action) => withBusy(async () => {
       const scope = get().scope
-      if (!scope || get().selectedSessionId !== plan.sessionId) throw new Error('已切换聊天，原记忆操作未提交。')
+      if (!scope || get().selectedSessionId !== plan.sessionId) throw new SfProjectCopyError("/source_f968f1c1a64a3e3f68c4ebc9", '已切换聊天，原记忆操作未提交。')
       await applyChatMemoryManagementPlanV1(scope, plan, action)
     }, false),
 
     finishScene: async (reason, aiConfig) => withBusy(async () => {
       const state = get().runtimeState.interaction
-      if (!state?.activeScene) throw new Error('当前没有进行中的场景。')
+      if (!state?.activeScene) throw new SfProjectCopyError("/source_d3a5c47bca4c743475266eb9", '当前没有进行中的场景。')
       const scope = get().scope
       const sessionId = get().selectedSessionId
       generationAbortController = new AbortController()
@@ -725,8 +726,8 @@ export const useCharacterInteractionPlayerStore = create<CharacterInteractionPla
           }
         }
       }
-      if (signal.aborted) throw new Error('已停止整理，场景未结束。')
-      if (curatorFailure) throw new Error(`记忆整理未完成，场景保留以供恢复：${curatorFailure}`)
+      if (signal.aborted) throw new SfProjectCopyError("/source_91949f1dbe075d7462ea0d8d", '已停止整理，场景未结束。')
+      if (curatorFailure) throw ((sfErrorP0) => new SfProjectCopyError("/source_160914d913c6cea28eff6d9a", `记忆整理未完成，场景保留以供恢复：${sfErrorP0}`, {p0: sfErrorP0}))(`${(curatorFailure)}`)
       const base = await version()
       await endInteractionScene({
         sessionId: base.id,
@@ -754,7 +755,7 @@ export const useCharacterInteractionPlayerStore = create<CharacterInteractionPla
 
     saveCheckpoint: async name => withBusy(async () => {
       const id = get().selectedSessionId
-      if (id == null) throw new Error('请先选择存档。')
+      if (id == null) throw new SfProjectCopyError("/source_0e6512b0df90b302c1e1c1d1", '请先选择存档。')
       await createProductRuntimeCheckpoint({ sessionId: id, name })
       await refresh()
     }),
@@ -762,7 +763,7 @@ export const useCharacterInteractionPlayerStore = create<CharacterInteractionPla
     forkCurrent: async title => withBusy(async () => {
       const id = get().selectedSessionId
       const scope = get().scope
-      if (id == null || !scope) throw new Error('请先选择存档。')
+      if (id == null || !scope) throw new SfProjectCopyError("/source_0e6512b0df90b302c1e1c1d1", '请先选择存档。')
       const state = await readProductRuntimeState(id)
       const child = await branchProductRuntimeSession({ parentSessionId: id, throughSequence: state.lastSequence, title: title?.trim() || '互动分支' })
       await reload(child.id!)
@@ -771,7 +772,7 @@ export const useCharacterInteractionPlayerStore = create<CharacterInteractionPla
 
     forkCheckpoint: async (checkpointId, title) => withBusy(async () => {
       const checkpoint = await db.productRuntimeCheckpoints.get(checkpointId)
-      if (!checkpoint) throw new Error('检查点不存在。')
+      if (!checkpoint) throw new SfProjectCopyError("/source_7cb5996e248406d4d1cfcb16", '检查点不存在。')
       const child = await branchProductRuntimeSession({
         parentSessionId: checkpoint.sessionId,
         throughSequence: checkpoint.throughSequence,

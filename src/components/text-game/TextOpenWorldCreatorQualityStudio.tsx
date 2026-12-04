@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -370,7 +371,7 @@ export default function TextOpenWorldCreatorQualityStudio(props: {
   }, '独立叙事、重复度、时长与成本校准回执已冻结。')
 
   const recheckCalibration = () => run(async () => {
-    if (!workspace?.calibrationReceipt) throw new Error('当前没有可复核的独立评分')
+    if (!workspace?.calibrationReceipt) throw new SfProjectCopyError("/source_015857555f2498b63722342a", '当前没有可复核的独立评分')
     await recordTextOpenWorldCreatorCalibrationV1({
       scope: props.scope, productionId: props.productionId, buildId: props.buildId,
       reuseReceiptHash: workspace.calibrationReceipt.receiptHash,

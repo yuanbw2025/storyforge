@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {readInstanceAgentRunV1} from '../agent/run/event-store'
 import {db} from '../db/schema'
 import {assertInstanceBinding} from '../product/runtime-instances'
@@ -23,13 +24,13 @@ export async function readChatRunProgressV1(scope: WorkspaceScope, sessionId: nu
   // WebCrypto boundaries. Every Harness event updates this materialized row;
   // its contents are never displayed without the verified replay below.
   const observed = await db.agentRuns.get(runId)
-  if (!observed || observed.productRuntimeSessionId !== sessionId) throw new Error('无法核对当前聊天的运行阶段。')
+  if (!observed || observed.productRuntimeSessionId !== sessionId) throw new SfProjectCopyError("/source_69ea295448a6f1e7d96db9d8", '无法核对当前聊天的运行阶段。')
   const owner = await assertInstanceBinding(sessionId, scope)
   const snapshot = await readInstanceAgentRunV1(scope, runId)
   const binding = snapshot.contract.executionBindings?.find(b => b.stepId === GENERATION_STEP)
   if (owner.kind !== 'character-interaction' || snapshot.run.productRuntimeSessionId !== sessionId
     || snapshot.contract.scope.runtime?.releaseHash !== owner.runtimeSourceHash || !binding || !LABELS[binding.skillId]) {
-    throw new Error('无法核对当前聊天的运行阶段。')
+    throw new SfProjectCopyError("/source_69ea295448a6f1e7d96db9d8", '无法核对当前聊天的运行阶段。')
   }
   const events = snapshot.events, state = snapshot.projection.state
   const result = (phase: string, label: string, detail: string, since = events[events.length - 1]?.createdAt ?? snapshot.run.createdAt) =>

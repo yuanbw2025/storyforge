@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import { canonicalProductProductionJsonV2, hashProductProductionValueV2 } from '../product-production/hash'
 import {
@@ -46,7 +47,7 @@ import {
 
 const COMMAND_ID = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/
 
-function fail(message: string): never { throw new Error(`[text-open-world-action-executor] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_562836ad453cc5863066af16", `[text-open-world-action-executor] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 /** Explicit release gate: Combat v2 has no frozen reward contract; v3/v4 do. */
 export function supportsTextOpenWorldAutomaticCombatRewardV1(combatSourceVersion: number | undefined): boolean {
   return combatSourceVersion === 3 || combatSourceVersion === 4

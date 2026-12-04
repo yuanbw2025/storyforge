@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   TextOpenWorldParsedModulesV1,
   TextOpenWorldRuntimePackageV1,
@@ -11,7 +12,7 @@ type RewardDefinition = TextOpenWorldParsedModulesV1['items']['rewardContracts']
 
 const KEY = /^[a-z][a-z0-9._:-]{0,199}$/
 
-function fail(message: string): never { throw new Error(`[text-open-world-combat-definitions] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_78f8b63f88295bc870b472af", `[text-open-world-combat-definitions] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 function stableKey(value: unknown, label: string): string {
   if (typeof value !== 'string' || !KEY.test(value)) fail(`${label}无效`)
   return value

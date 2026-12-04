@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
 import { readTtrpgOpenModelCallRunsV1 } from './open-model-call-evidence'
 import { getAgentSkillV1 } from '../agent/skill-registry'
@@ -50,7 +51,7 @@ export async function resumeTtrpgOpenHostingV1(input: TtrpgOpenHostingInputV1): 
   const source = await verifyProductRuntimeSessionSourceV1({ scope: input.scope, session, ttrpgProtocol: 2 })
   const content = source.runtimePackage.ttrpg
   if (session.kind !== 'ttrpg' || source.runtimeSourceHash !== session.runtimeSourceHash || !content || !isTtrpgRuntimeContentV2(content)
-    || !content.campaign.runtimePolicy.enabled) throw new Error('[ttrpg-hosting] 本冒险没有有效的冻结 AI 主持来源')
+    || !content.campaign.runtimePolicy.enabled) throw new SfProjectCopyError("/source_29f41935d7e00380e9a34665", '[ttrpg-hosting] 本冒险没有有效的冻结 AI 主持来源')
   const frozenContent = content
   try {
   for (let iteration = 0; iteration < 64; iteration++) {
@@ -58,7 +59,7 @@ export async function resumeTtrpgOpenHostingV1(input: TtrpgOpenHostingInputV1): 
     const state = await readProductRuntimeState(input.sessionId), runtime = parseTtrpgRuntimeStateV2(state.ttrpg), run = runtime?.openRun
     const epoch = run?.coordination.epochs.find(e => e.epochKey === input.epochKey)
     if (!runtime || !run || !runtime.authorization || !epoch || epoch.viewerKey !== input.viewerKey
-      || !epoch.hostingDelegation || stable(epoch.hostingDelegation.sourceRef) !== stable(input.hostingDelegationRef)) throw new Error('[ttrpg-hosting] 不是本轮真实委托')
+      || !epoch.hostingDelegation || stable(epoch.hostingDelegation.sourceRef) !== stable(input.hostingDelegationRef)) throw new SfProjectCopyError("/source_eccf649f0a12f122f341338c", '[ttrpg-hosting] 不是本轮真实委托')
     if (epoch.status !== 'active' || run.coordination.activeEpochKey !== epoch.epochKey || epoch.hostingDelegation.stoppedRef) return handoff('stopped')
     if (runtime.product.safety.status !== 'active') return handoff('paused')
     assertTtrpgOpenAuthorizationCurrentV1({ authorization: runtime.authorization,
@@ -69,7 +70,7 @@ export async function resumeTtrpgOpenHostingV1(input: TtrpgOpenHostingInputV1): 
       && stable(c.hostingDelegationRef) === stable(input.hostingDelegationRef))
     const readInput = (call: typeof ownedCalls[number]) => {
       const owner = runs.find(r => r.contractHash === call.runContractHash)
-      if (!owner?.id) throw new Error('[ttrpg-hosting] 原请求运行证据缺失，不能创建替代请求')
+      if (!owner?.id) throw new SfProjectCopyError("/source_13460e71e314d41e227b89a2", '[ttrpg-hosting] 原请求运行证据缺失，不能创建替代请求')
       return { scope: input.scope, sessionId: input.sessionId, viewerKey: input.viewerKey, runId: owner.id, requestKey: call.requestKey }
     }
     const repair = run.narrations?.find(row => isTtrpgOpenModelNarrationReceiptV1(row)
@@ -77,7 +78,7 @@ export async function resumeTtrpgOpenHostingV1(input: TtrpgOpenHostingInputV1): 
       && runs.find(r => r.contractHash === row.runContractHash)?.status !== 'completed')
     if (repair && isTtrpgOpenModelNarrationReceiptV1(repair)) {
       const call = ownedCalls.find(c => c.requestKey === repair.requestKey)
-      if (!call) throw new Error('[ttrpg-hosting] 已提交叙述缺少原委托请求')
+      if (!call) throw new SfProjectCopyError("/source_28785eda0dd118f3df884e8f", '[ttrpg-hosting] 已提交叙述缺少原委托请求')
       await reconcileTtrpgOpenKpRunV1({ ...readInput(call), candidateHash: repair.candidateHash }); continue
     }
     const budget = ttrpgOpenCallBudgetV1(epoch, run.coordination.calls)

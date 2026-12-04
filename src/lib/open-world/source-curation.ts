@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { addTextOpenWorldTaskUsageV1, readTextOpenWorldObservedTokenPairV1 } from './production-usage'
 import type { ChatResult } from '../ai/client'
 import { captureTextOpenWorldTaskExecutionInputV1, assertTextOpenWorldBuildNewWorkV1, assertTextOpenWorldNewSourceV1 } from './source-admission'
@@ -161,7 +162,7 @@ export interface TextOpenWorldSourceCurationArtifactsV1 {
 }
 
 function fail(message: string): never {
-  throw new Error(`[text-open-world-source-curation] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_bbed7f5f332fe9110801a7d2", `[text-open-world-source-curation] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 class SourceCurationEvidenceError extends Error {

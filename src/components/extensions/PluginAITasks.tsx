@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useRef, useState } from 'react'
@@ -28,9 +29,9 @@ export default function PluginAITasks({ projectId, workId, request }: { projectI
     let active = true
     setState(undefined); setError(''); setScope(undefined)
     const resolve = async () => {
-      if (request?.profileId) { const profile = await db.extensionProfiles.get(request.profileId); if (!profile || profile.digest !== request.digest) throw new Error('插件已变化，请重新打开任务'); return domainScope(profile) }
+      if (request?.profileId) { const profile = await db.extensionProfiles.get(request.profileId); if (!profile || profile.digest !== request.digest) throw new SfProjectCopyError("/source_5c951e23f1e72db03535113d", '插件已变化，请重新打开任务'); return domainScope(profile) }
       const project = await db.projects.get(projectId), work = await db.works.get(workId ?? project?.activeWorkId ?? -1)
-      if (!work || work.projectId !== projectId) throw new Error('请选择作品查看插件 AI 任务')
+      if (!work || work.projectId !== projectId) throw new SfProjectCopyError("/source_2e0b4c7d71a084984200b4d6", '请选择作品查看插件 AI 任务')
       return resolveScopeLike({projectId,worldId:work.worldId,workId:work.id!})
     }
     void resolve().then(value => active && setScope(value)).catch(e => active && setError(String(e)))

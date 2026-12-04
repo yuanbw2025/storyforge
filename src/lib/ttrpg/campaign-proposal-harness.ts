@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { type WorldSourcePurposeProofV1 } from '../world-engine/source-purpose-contract'
 import { chat, resolveRequestConfig, type ChatResult } from '../ai/client'
 import { assertCurrentProductEntryV1 } from '../product/product-catalog'
@@ -60,7 +61,7 @@ export interface TtrpgCampaignProposalCandidateV2 {
 
 type RunAI = (messages: ChatMessage[], signal?: AbortSignal) => Promise<string>
 
-function fail(message: string): never { throw new Error(`[ttrpg-campaign-proposal-harness] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_ad1f0ed3d56d59e0eb0775cd", `[ttrpg-campaign-proposal-harness] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 function record(value: unknown, label: string): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) fail(`${label} 必须是对象`)
   return value as Record<string, unknown>

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import {assertChatBackgroundSelectionV1} from './background-source'
 import type { WorldSemanticResourceSnapshotV1 } from '../context-gateway/world-release-client'
@@ -108,7 +109,7 @@ export function assertPreparedChatPrivateCharactersV1(draft: ChatSourceProjectio
 }
 
 function fail(message: string): never {
-  throw new Error(`[chat-source-projection] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_765cf1d844b7eed1047bc14c", `[chat-source-projection] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function requireHash(value: unknown, label: string): asserts value is string {

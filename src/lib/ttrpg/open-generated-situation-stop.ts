@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** The durable epoch-close decision authorizes bounded terminal cleanup, never another model send. */
 import type { WorkspaceScope } from '../types'
 import { assertTtrpgOpenSituationRequesterV1 } from './open-generated-situation-candidate'
@@ -12,7 +13,7 @@ async function owned(input: Input) {
   // Requester authority needs no candidate content, Run id or model-reading grant.
   const loaded = await assertTtrpgOpenSituationRequesterV1(input)
   const run = loaded.runtime.openRun!, epoch = run.coordination.epochs.find(e => e.epochKey === (input.epochKey ?? run.coordination.activeEpochKey))
-  if (!epoch || epoch.triggerKind !== 'request-situation' || epoch.viewerKey !== input.viewerKey) throw new Error('没有本人可结束的局势生成窗口。')
+  if (!epoch || epoch.triggerKind !== 'request-situation' || epoch.viewerKey !== input.viewerKey) throw new SfProjectCopyError("/source_9a6206d8e674b3cb0aab3823", '没有本人可结束的局势生成窗口。')
   const calls = run.coordination.calls.filter(c => c.authorizationEpochKey === epoch.epochKey)
   const rows = await readTtrpgOpenModelCallRunsV1({ ...input, calls })
   return { loaded, run, epoch, calls, rows }
@@ -21,7 +22,7 @@ export async function finishTtrpgOpenSituationDraftV1(input: Input) {
   const f = await owned(input)
   for (const call of f.calls.filter(c => c.status === 'prepared')) {
     const owner = f.rows.find(r => r.contractHash === call.runContractHash)
-    if (!owner?.id || owner.portableRuntimeOriginJson) throw new Error('请先通过原请求处理历史未发送记录。')
+    if (!owner?.id || owner.portableRuntimeOriginJson) throw new SfProjectCopyError("/source_702d761aad9281ad09b57bea", '请先通过原请求处理历史未发送记录。')
     await cancelTtrpgOpenPreparedRequestV1({ ...input, runId: owner.id, requestKey: call.requestKey })
   }
   if (f.epoch.status === 'active') {
@@ -34,14 +35,14 @@ export async function finishTtrpgOpenSituationDraftV1(input: Input) {
 }
 export async function reconcileTtrpgOpenStoppedSituationV1(input: Input & { epochKey: string }) {
   const f = await owned(input)
-  if (f.epoch.status !== 'closed' || !f.epoch.closedRef) throw new Error('局势结束决定尚未保存。')
+  if (f.epoch.status !== 'closed' || !f.epoch.closedRef) throw new SfProjectCopyError("/source_0e005a4fc892a0c5e788d1e0", '局势结束决定尚未保存。')
   for (const call of f.calls) {
     if (f.run.situationReceipts?.some(r => r.model.requestKey === call.requestKey && r.model.runContractHash === call.runContractHash)) continue // domain commit wins even before Run confirmation
     const owner = f.rows.find(r => r.contractHash === call.runContractHash)
     if (!owner?.id || owner.portableRuntimeOriginJson) continue // imported original output remains historical
     for (let attempt = 0; attempt < 8; attempt++) {
       const snapshot = await readInstanceAgentRunV1(input.scope, owner.id)
-      if (snapshot.run.productRuntimeSessionId !== input.sessionId || snapshot.run.contractHash !== call.runContractHash) throw new Error('局势收尾不属于原始运行。')
+      if (snapshot.run.productRuntimeSessionId !== input.sessionId || snapshot.run.contractHash !== call.runContractHash) throw new SfProjectCopyError("/source_ee51a6e670516b9d3f464fbe", '局势收尾不属于原始运行。')
       if (['completed', 'cancelled', 'failed'].includes(snapshot.projection.state)
         || snapshot.projection.steps[call.stepId]?.confirmation === 'adopt') break
       try {

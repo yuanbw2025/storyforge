@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import { PROJECT_TABLES } from './project-tables'
 import type { TableSpec } from './types'
@@ -39,7 +40,7 @@ async function rowLogicalScope(
 ): Promise<{ worldId?: number; workId?: number }> {
   const rowId = typeof row.id === 'number' ? row.id : undefined
   const visitKey = `${spec.name}:${rowId ?? 'unknown'}`
-  if (visited.has(visitKey)) throw new Error(`[scope-change] ${visitKey} 的 parent owner 形成循环`)
+  if (visited.has(visitKey)) throw ((sfErrorP07) => new SfProjectCopyError("/source_5c409949ee7aea1437ecf1c8", `[scope-change] ${sfErrorP07} 的 parent owner 形成循环`, {p0: sfErrorP07}))(`${(visitKey)}`)
   visited.add(visitKey)
 
   if (spec.name === 'works') {
@@ -82,7 +83,7 @@ async function rowLogicalScope(
   const parentId = row[locator.field]
   const parentSpec = getTableSpec(locator.table)
   const parent = parentId == null ? undefined : await parentSpec.table.get(parentId as number)
-  if (!parent) throw new Error(`[scope-change] ${spec.name}.${locator.field} 的 owner parent 不存在`)
+  if (!parent) throw ((sfErrorP06, sfErrorP12) => new SfProjectCopyError("/source_8c91e2a9f22cb1742cd3eb7f", `[scope-change] ${sfErrorP06}.${sfErrorP12} 的 owner parent 不存在`, {p0: sfErrorP06, p1: sfErrorP12}))(`${(spec.name)}`, `${(locator.field)}`)
   return rowLogicalScope(parentSpec, parent as Record<string, unknown>, visited)
 }
 
@@ -106,18 +107,18 @@ export async function changeRecordScope(input: {
   const spec = getTableSpec(input.tableName)
   const locator = spec.domainOwner?.locator
   if (!spec.domainOwner?.allowed.includes(input.targetOwner) || locator?.kind !== 'exclusive-fields') {
-    throw new Error(`[scope-change] ${input.tableName} 未登记为可转换的 World/Work 双作用域表`)
+    throw ((sfErrorP05) => new SfProjectCopyError("/source_8a5c43794318215b203b95eb", `[scope-change] ${sfErrorP05} 未登记为可转换的 World/Work 双作用域表`, {p0: sfErrorP05}))(`${(input.tableName)}`)
   }
   const edges = referenceEdges(spec)
   const tables = [...new Set(PROJECT_TABLES.map(item => item.table))]
   return db.transaction('rw', tables, async () => {
     const row = await spec.table.get(input.recordId) as Record<string, unknown> | undefined
     if (!row || !await assertRecordInScope(scope, spec.name, row)) {
-      throw new Error(`[scope-change] ${input.tableName} 记录不属于当前 scope`)
+      throw ((sfErrorP04) => new SfProjectCopyError("/source_cc7260d111ca6b95df67bd41", `[scope-change] ${sfErrorP04} 记录不属于当前 scope`, {p0: sfErrorP04}))(`${(input.tableName)}`)
     }
     const hasWorld = row[locator.worldField] != null
     const hasWork = row[locator.workField] != null
-    if (hasWorld === hasWork) throw new Error(`[scope-change] ${input.tableName} owner 互斥合同损坏`)
+    if (hasWorld === hasWork) throw ((sfErrorP03) => new SfProjectCopyError("/source_dcf775773bf13e7d49e6e352", `[scope-change] ${sfErrorP03} owner 互斥合同损坏`, {p0: sfErrorP03}))(`${(input.tableName)}`)
     const previousOwner: MovableOwner = hasWorld ? 'world' : 'work'
     const now = Date.now()
     if (previousOwner === input.targetOwner) {
@@ -133,7 +134,7 @@ export async function changeRecordScope(input: {
           ? owner.worldId === scope.worldId
           : owner.workId === scope.workId
         if (!compatible) {
-          throw new Error(`[scope-change] ${edge.spec.name}.${edge.field} 存在其它作用域引用，拒绝转换`)
+          throw ((sfErrorP02, sfErrorP1) => new SfProjectCopyError("/source_f8f22a29369221aeca23bb3c", `[scope-change] ${sfErrorP02}.${sfErrorP1} 存在其它作用域引用，拒绝转换`, {p0: sfErrorP02, p1: sfErrorP1}))(`${(edge.spec.name)}`, `${(edge.field)}`)
         }
       }
     }
@@ -144,7 +145,7 @@ export async function changeRecordScope(input: {
     await spec.table.update(input.recordId, patch)
     const changed = { ...row, ...patch }
     if (!await assertRecordInScope(scope, spec.name, changed, { owner: input.targetOwner })) {
-      throw new Error(`[scope-change] ${input.tableName} 转换后未通过 owner gate`)
+      throw ((sfErrorP0) => new SfProjectCopyError("/source_63cb9eada304c6e1214d6dc6", `[scope-change] ${sfErrorP0} 转换后未通过 owner gate`, {p0: sfErrorP0}))(`${(input.tableName)}`)
     }
 
     const audit: OwnershipScopeChange = {

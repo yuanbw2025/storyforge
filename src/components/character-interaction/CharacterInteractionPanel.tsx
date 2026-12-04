@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3, useProjectCopy as useSfProjectCopy3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -157,9 +158,9 @@ export default function CharacterInteractionPanel(props: {
   const send = async () => {
     const text = message.trim()
     if (!text || !scene) return
-    if (story && audienceUnavailable) throw new Error('请等待收件人回归，或明确更换对话范围。')
+    if (story && audienceUnavailable) throw new SfProjectCopyError("/source_5647b432a5e68bef1a0563bf", '请等待收件人回归，或明确更换对话范围。')
     const interrupting = !!story && generationActive
-    if (story && aiReady && !interrupting && schedulingMode === 'manual' && !narrativeActor) throw new Error('请选择本轮行动的角色。')
+    if (story && aiReady && !interrupting && schedulingMode === 'manual' && !narrativeActor) throw new SfProjectCopyError("/source_03fabafa297a23e71f526810", '请选择本轮行动的角色。')
     voice.stop()
     const draft = await composer.prepareSend()
     let sequence: number

@@ -1,7 +1,8 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {CharacterInteractionRuntimeState} from '../types'
 import type {ChatFactDiscoveryRecordV1, ChatFactDiscoveryV1, ChatNarrativeStateV1, ChatSituationFactV1} from '../types/chat-narrative'
 
-function fail(message: string): never {throw new Error(`[chat-discovery] ${message}`)}
+function fail(message: string): never {throw ((sfErrorP0) => new SfProjectCopyError("/source_f89d723a1648ef6d007a235b", `[chat-discovery] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)}
 function row(value: unknown, fields: string): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).sort().join(',') !== fields.split(',').sort().join(',')) fail('发现字段无效')
   return value as Record<string, unknown>

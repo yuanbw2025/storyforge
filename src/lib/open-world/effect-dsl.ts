@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { canonicalProductProductionJsonV2, hashProductProductionValueV2, isSha256Hash } from '../product-production/hash'
 import type {
   TextOpenWorldEffectChangeV1,
@@ -56,7 +57,7 @@ const KEY = /^[a-z][a-z0-9._:-]{0,199}$/
 const CLAIM_KEY = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/
 const QUEST_STATUSES: TextOpenWorldQuestStatusV1[] = ['locked', 'available', 'revealed', 'accepted', 'active', 'suspended', 'completed', 'failed', 'expired', 'abandoned', 'withdrawn']
 
-function fail(message: string): never { throw new Error(`[text-open-world-effect] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_27b9cb7b88ff06096c80169d", `[text-open-world-effect] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 function row(value: unknown, label: string): Row { if (!value || typeof value !== 'object' || Array.isArray(value)) fail(`${label}必须是对象`); return value as Row }
 function exact(value: Row, fields: readonly string[], label: string) {
   const expected = [...fields].sort(); const actual = Object.keys(value).sort()

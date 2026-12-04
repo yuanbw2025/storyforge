@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { useAIConfigStore } from '../../stores/ai-config'
 import { chat, resolveRequestConfig } from '../ai/client'
 import { appendLanguageOutputConstraint } from '../ai/adapters/prompt-guards'
@@ -121,7 +122,7 @@ export class CharacterSupplementCopilotStaleError extends CharacterAuthoringErro
 }
 
 function record(value: unknown, label: string): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error(`${label} 必须是对象。`)
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw ((sfErrorP08) => new SfProjectCopyError("/source_4a747097b1adff315666fc8a", `${sfErrorP08} 必须是对象。`, {p0: sfErrorP08}))(`${(label)}`)
   return value as Record<string, unknown>
 }
 
@@ -134,19 +135,19 @@ function exactKeys(
   const allowedSet = new Set(allowed)
   const missing = required.filter(key => !Object.prototype.hasOwnProperty.call(value, key))
   const unknown = Object.keys(value).filter(key => !allowedSet.has(key))
-  if (missing.length) throw new Error(`${label} 缺少字段：${missing.join('、')}。`)
-  if (unknown.length) throw new Error(`${label} 包含不允许的字段：${unknown.join('、')}。`)
+  if (missing.length) throw ((sfErrorP07, sfErrorP12) => new SfProjectCopyError("/source_ba5cfb04047cd4ace4fc8581", `${sfErrorP07} 缺少字段：${sfErrorP12}。`, {p0: sfErrorP07, p1: sfErrorP12}))(`${(label)}`, `${(missing.join('、'))}`)
+  if (unknown.length) throw ((sfErrorP06, sfErrorP1) => new SfProjectCopyError("/source_dc5eb3cf34875a2c5cf6a1a9", `${sfErrorP06} 包含不允许的字段：${sfErrorP1}。`, {p0: sfErrorP06, p1: sfErrorP1}))(`${(label)}`, `${(unknown.join('、'))}`)
 }
 
 function positiveInteger(value: unknown, label: string): number {
-  if (!Number.isInteger(value) || Number(value) < 1) throw new Error(`${label} 必须是正整数。`)
+  if (!Number.isInteger(value) || Number(value) < 1) throw ((sfErrorP05) => new SfProjectCopyError("/source_14ae2f3347e1f2f223c1c489", `${sfErrorP05} 必须是正整数。`, {p0: sfErrorP05}))(`${(label)}`)
   return Number(value)
 }
 
 function requiredText(value: unknown, label: string, _max = MAX_FIELD_CHARS): string {
-  if (typeof value !== 'string') throw new Error(`${label} 必须是字符串。`)
+  if (typeof value !== 'string') throw ((sfErrorP04) => new SfProjectCopyError("/source_e7e8bfab087e745aea9a16c7", `${sfErrorP04} 必须是字符串。`, {p0: sfErrorP04}))(`${(label)}`)
   const trimmed = value.trim()
-  if (!trimmed) throw new Error(`${label} 不能为空。`)
+  if (!trimmed) throw ((sfErrorP03) => new SfProjectCopyError("/source_53a50cc7d2d3288a1d813318", `${sfErrorP03} 不能为空。`, {p0: sfErrorP03}))(`${(label)}`)
   return trimmed
 }
 
@@ -154,16 +155,16 @@ export function parseCharacterSupplementTaskInputV1(value: unknown): CharacterSu
   const source = record(value, '角色补全任务输入')
   exactKeys(source, ['characterId', 'dimensions', 'useEvidence', 'instructionLanguage'], ['characterId', 'dimensions', 'useEvidence'], '角色补全任务输入')
   if (!Array.isArray(source.dimensions) || source.dimensions.length < 1 || source.dimensions.length > DIMENSION_KEYS.length) {
-    throw new Error(`角色补全任务 dimensions 必须是 1-${DIMENSION_KEYS.length} 项数组。`)
+    throw ((sfErrorP02) => new SfProjectCopyError("/source_b1735bc18f3d2bd321c553b1", `角色补全任务 dimensions 必须是 1-${sfErrorP02} 项数组。`, {p0: sfErrorP02}))(`${(DIMENSION_KEYS.length)}`)
   }
   const dimensions = source.dimensions.map((value, index) => {
     if (typeof value !== 'string' || !DIMENSION_KEY_SET.has(value as CharacterDimensionKey)) {
-      throw new Error(`角色补全任务 dimensions[${index}] 不是可补全字段。`)
+      throw ((sfErrorP0) => new SfProjectCopyError("/source_cf34fff658ff38fb1c867b47", `角色补全任务 dimensions[${sfErrorP0}] 不是可补全字段。`, {p0: sfErrorP0}))(`${(index)}`)
     }
     return value as CharacterDimensionKey
   })
-  if (new Set(dimensions).size !== dimensions.length) throw new Error('角色补全任务 dimensions 不得重复。')
-  if (typeof source.useEvidence !== 'boolean') throw new Error('角色补全任务 useEvidence 必须是布尔值。')
+  if (new Set(dimensions).size !== dimensions.length) throw new SfProjectCopyError("/source_d45d24dbd5d84215515a0966", '角色补全任务 dimensions 不得重复。')
+  if (typeof source.useEvidence !== 'boolean') throw new SfProjectCopyError("/source_75d56ec6ae5fff408008334c", '角色补全任务 useEvidence 必须是布尔值。')
   return {
     characterId: positiveInteger(source.characterId, '角色补全任务 characterId'),
     dimensions: [...dimensions].sort((left, right) => DIMENSION_ORDER.get(left)! - DIMENSION_ORDER.get(right)!),
@@ -193,7 +194,7 @@ export function parseCharacterSupplementCandidateDraftV1(
     parse: value => {
       const root = record(value, '角色补全候选')
       exactKeys(root, ['version', 'patch'], ['version', 'patch'], '角色补全候选')
-      if (root.version !== 1) throw new Error('角色补全候选版本不受支持。')
+      if (root.version !== 1) throw new SfProjectCopyError("/source_2d03f7538059c59c7f33eb79", '角色补全候选版本不受支持。')
       const patchSource = record(root.patch, '角色补全候选 patch')
       exactKeys(patchSource, parsedRequest.dimensions, parsedRequest.dimensions, '角色补全候选 patch')
       const patch: Partial<Record<CharacterDimensionKey, string>> = {}
@@ -305,22 +306,22 @@ function buildSnapshot(
 function parseSnapshot(value: CharacterSupplementCopilotSnapshotV1): CharacterSupplementCopilotSnapshotV1 {
   const source = record(value, '角色补全快照')
   exactKeys(source, ['version', 'request', 'sourceBindings', 'serialized'], ['version', 'request', 'sourceBindings', 'serialized'], '角色补全快照')
-  if (source.version !== 1 || typeof source.serialized !== 'string') throw new Error('角色补全快照版本或序列化证据无效。')
+  if (source.version !== 1 || typeof source.serialized !== 'string') throw new SfProjectCopyError("/source_5bb3182544ecbd303dfd85ca", '角色补全快照版本或序列化证据无效。')
   const request = parseCharacterSupplementTaskInputV1(source.request)
-  if (!Array.isArray(source.sourceBindings)) throw new Error('角色补全快照 sourceBindings 必须是数组。')
+  if (!Array.isArray(source.sourceBindings)) throw new SfProjectCopyError("/source_9a7991117a453713602cbe1f", '角色补全快照 sourceBindings 必须是数组。')
   const bindings = source.sourceBindings.map((item, index) => {
     const binding = record(item, `角色补全快照 sourceBindings[${index}]`)
     exactKeys(binding, ['key', 'sourceHash'], ['key', 'sourceHash'], `角色补全快照 sourceBindings[${index}]`)
     const key = requiredText(binding.key, `角色补全快照 sourceBindings[${index}].key`, 120)
     const sourceHash = requiredText(binding.sourceHash, `角色补全快照 sourceBindings[${index}].sourceHash`, 64)
-    if (!/^[a-f0-9]{64}$/.test(sourceHash)) throw new Error('角色补全快照来源哈希无效。')
+    if (!/^[a-f0-9]{64}$/.test(sourceHash)) throw new SfProjectCopyError("/source_b39aa47ce5b0fb3d31cd4d71", '角色补全快照来源哈希无效。')
     return { key, sourceHash }
   })
   if (new Set(bindings.map(binding => binding.key)).size !== bindings.length) {
-    throw new Error('角色补全快照来源不得重复。')
+    throw new SfProjectCopyError("/source_4e3cdf31dfc8baf08c14bb6e", '角色补全快照来源不得重复。')
   }
   const parsed = buildSnapshot(request, bindings)
-  if (parsed.serialized !== source.serialized) throw new Error('角色补全快照序列化证据不匹配。')
+  if (parsed.serialized !== source.serialized) throw new SfProjectCopyError("/source_d5a83c572269e4d18ac6ec67", '角色补全快照序列化证据不匹配。')
   return parsed
 }
 
@@ -333,12 +334,12 @@ async function readTargetCharacter(
   const readScope = scope ?? await resolveReadScopeLike(projectId)
   const rows = await readOwnedRows<Character>(readScope, 'characters', { owner: 'world' })
   const character = rows.find(row => row.id === characterId)
-  if (!character) throw new Error('目标角色不存在或不属于当前世界。')
+  if (!character) throw new SfProjectCopyError("/source_89279b688acdf508766c541b", '目标角色不存在或不属于当前世界。')
   if (
     worldGroupId != null
     && !character.isCrossWorld
     && (character.homeWorldGroupId ?? null) !== worldGroupId
-  ) throw new Error('目标角色不属于本次执行世界。')
+  ) throw new SfProjectCopyError("/source_a43b1f793e3ce952ac8b2543", '目标角色不属于本次执行世界。')
   return character
 }
 
@@ -406,7 +407,7 @@ async function applyCandidate(input: {
     data: candidate.patch,
   })
   if (result.unknown.length || result.typeErrors.length || result.fkErrors.length) {
-    throw new Error('角色补全候选未能通过统一写回层。')
+    throw new SfProjectCopyError("/source_3d277c9fd48d882b4d18aa7e", '角色补全候选未能通过统一写回层。')
   }
   const character = await readTargetCharacter(
     input.projectId,
@@ -415,7 +416,7 @@ async function applyCandidate(input: {
     snapshot.request.characterId,
   )
   const matches = snapshot.request.dimensions.every(key => character[key] === candidate.patch[key])
-  if (!matches) throw new Error('角色补全写回后的正式数据与候选不一致。')
+  if (!matches) throw new SfProjectCopyError("/source_c940879a0b6931e1addda07d", '角色补全写回后的正式数据与候选不一致。')
   return { characterId: snapshot.request.characterId, fields: snapshot.request.dimensions }
 }
 
@@ -466,12 +467,12 @@ export async function prepareCharacterSupplementCopilotV1(
   const locale = request.instructionLanguage?.locale ?? 'zh-CN', t = characterAuthoringTranslator(locale)
   if (request.instructionLanguage) { await prepareCharacterAuthoringLocale(locale); await assertCurrentCharacterInstructionLanguageV1(request.instructionLanguage) }
   if (skill.executionMode !== 'supplement') {
-    throw new Error('角色补全 Copilot 只接受 character.supplement Skill。')
+    throw new SfProjectCopyError("/source_27f3a860aa2919b08234ae1c", '角色补全 Copilot 只接受 character.supplement Skill。')
   }
   const project = await db.projects.get(input.projectId)
-  if (!project) throw new Error('项目不存在。')
+  if (!project) throw new SfProjectCopyError("/source_0f5ac0f0ed2a30154840433e", '项目不存在。')
   if (project.enableMultiWorld && input.worldGroupId == null) {
-    throw new Error('多世界项目必须先确定目标角色所属世界。')
+    throw new SfProjectCopyError("/source_c9267709f0effefd035b8c4f", '多世界项目必须先确定目标角色所属世界。')
   }
   const readScope = input.scope ?? await resolveReadScopeLike(input.projectId)
   const scope = readScope
@@ -486,10 +487,10 @@ export async function prepareCharacterSupplementCopilotV1(
   const writeTarget = `characters.${request.dimensions[0]}`
   const gatewayRequired = isContextGatewayRequiredForWriteTargetV1(skill, writeTarget)
   if (gatewayRequired && !scope) {
-    throw new Error('角色补全 Gateway required 入口需要完整的当前 WorkspaceScope。')
+    throw new SfProjectCopyError("/source_d28ebbaf4e862786c1a888a5", '角色补全 Gateway required 入口需要完整的当前 WorkspaceScope。')
   }
   if (!character.ragDocumentId) {
-    throw new Error('目标角色缺少有效的 portable resource UID，拒绝继续执行。')
+    throw new SfProjectCopyError("/source_335db91242a8aa49f2c13d38", '目标角色缺少有效的 portable resource UID，拒绝继续执行。')
   }
   const targetResourceKey = `character:${character.ragDocumentId}`
   const contextGatewayExecution = gatewayRequired
@@ -516,7 +517,7 @@ export async function prepareCharacterSupplementCopilotV1(
       })
     : undefined
   if (!contextGatewayExecution) {
-    throw new Error('角色补全正式入口缺少 required Context Gateway。')
+    throw new SfProjectCopyError("/source_bc13588855e9ec3781be648a", '角色补全正式入口缺少 required Context Gateway。')
   }
   const assembled = assembleContextGatewayPacketV1(
     contextGatewayExecution,

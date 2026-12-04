@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   ProductBuildArtifactRecordV1,
   ProductReleaseManifestV1,
@@ -37,7 +38,7 @@ const RELEASE_QUALITY_POLICY_ID = 'storyforge.text-open-world-creator-release-qu
 const MAX_ARTIFACT_RECEIPTS = 65_536
 
 function fail(message: string): never {
-  throw new Error(`[text-open-world-creator-release-contract] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_4accea3ed4c310fca3d670c6", `[text-open-world-creator-release-contract] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function record(value: unknown, label: string): Record<string, unknown> {

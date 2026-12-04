@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   TextOpenWorldActionDefinitionV1,
   TextOpenWorldConditionExpressionV1,
@@ -44,7 +45,7 @@ function extraCandidates(context: Context, objective: Context['questSkeletons'][
   return result
 }
 
-function fail(message: string): never { throw new Error(`[text-open-world-objective-fulfillment] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_44e54a6e9ad6095bb1245a74", `[text-open-world-objective-fulfillment] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 function row(value: unknown, fields: string[], label: string): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) fail(`${label}必须是对象`)
   const result = value as Record<string, unknown>

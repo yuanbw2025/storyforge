@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { canonicalProductProductionJsonV2 } from '../product-production/hash'
 import type {
   ProductRuntimeCheckpoint,
@@ -35,7 +36,7 @@ type TextOpenWorldModernCombatRuntimeStateV1 =
   | TextOpenWorldCombatRuntimeStateV1
   | TextOpenWorldCombatRuntimeStateV2
 
-function fail(message: string): never { throw new Error(`[text-open-world-player-combat] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_b7f4061a1af0e0485251b0d8", `[text-open-world-player-combat] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 function equal(left: unknown, right: unknown): boolean {
   return canonicalProductProductionJsonV2(left) === canonicalProductProductionJsonV2(right)
 }

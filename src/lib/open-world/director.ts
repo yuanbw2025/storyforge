@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { canonicalProductProductionJsonV2 } from '../product-production/hash'
 import type {
   TextOpenWorldDirectorSettlementAuthorizationV1,
@@ -59,7 +60,7 @@ export interface TextOpenWorldDirectorCandidateProjectionV1 {
   }>
 }
 
-function fail(message: string): never { throw new Error(`[text-open-world-director] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_89a72aec933f9bea02db1e27", `[text-open-world-director] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 function clamp(value: number, minimum: number, maximum: number) { return Math.max(minimum, Math.min(maximum, value)) }
 function allSatisfied(keys: string[], results: ConditionResults) { return keys.every(key => results[key] === true) }
 function currentRegionKey(modules: TextOpenWorldParsedModulesV1, state: TextOpenWorldEffectStateV1) {

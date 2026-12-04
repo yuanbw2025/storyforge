@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Static wire instructions come from the same checked-in type definitions.
  * They are format documentation, never project data or executable instructions. */
 import openTypes from './open-contract.ts?raw'
@@ -17,7 +18,7 @@ export async function renderTtrpgOpenDesignWorldReadsV1(input: TtrpgOpenWorldRea
 
 function block(from: string, to: string): string {
   const start = productTypes.indexOf(from), end = productTypes.indexOf(to, start + from.length)
-  if (start < 0 || end <= start) throw new Error('[ttrpg-authoring-design] 输出格式定义缺失，未发起请求')
+  if (start < 0 || end <= start) throw new SfProjectCopyError("/source_73c4598f7451b650300baa49", '[ttrpg-authoring-design] 输出格式定义缺失，未发起请求')
   return productTypes.slice(start, end)
 }
 

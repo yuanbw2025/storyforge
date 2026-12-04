@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import { estimateTokens } from '../ai/context-budget'
 import { hashCanonicalValue } from '../agent/run/hash'
@@ -280,7 +281,7 @@ export const WORLD_RELEASE_QUERY_PROTOCOL_V1: WorldQueryProviderProtocolV1 = {
       const pageHash = await hashCanonicalValue({ kinds: input.kinds ?? null, limit: input.limit, policy: state.access.policyHash })
       if (input.cursor) {
         try { const value = JSON.parse(decodeURIComponent(input.cursor))
-          if (Object.keys(value).sort().join(',') !== 'cursor,hash' || value.hash !== pageHash || typeof value.cursor !== 'string') throw Error('cursor')
+          if (Object.keys(value).sort().join(',') !== 'cursor,hash' || value.hash !== pageHash || typeof value.cursor !== 'string') throw new SfProjectCopyError("/source_46a4eebd20d881ecfc0ecb54", 'cursor')
           query.cursor = value.cursor
         } catch { worldQueryFailV1('cursor', '目录游标与类型、预算或授权不一致') }
       }

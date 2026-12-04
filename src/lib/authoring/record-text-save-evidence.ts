@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { Transaction } from 'dexie'
 import { db } from '../db/schema'
 import { FIELD_BY_TARGET } from '../registry/field-registry'
@@ -37,7 +38,7 @@ function addressedValue(row: RecordTextRowV1, identity: LocalSaveRecordIdentityV
       : identity.table === 'storyArcs' ? parseAuthorStoryStagesV1(Reflect.get(row, 'stages')).map(stage => ({ id: stage.id, item: stage }))
         : decodePowerStagesStrictV1(Reflect.get(row, 'stages')).map(stage => ({ id: stage.id, item: stage }))
     const entry = entries.find(item => item.id === identity.entryId)
-    if (!entry) throw new Error('原场景或阶段已删除，输入已保留。')
+    if (!entry) throw new SfProjectCopyError("/source_b40682dd95a19e3138956bf4", '原场景或阶段已删除，输入已保留。')
     target = entry.item; field = identity.field.slice(identity.field.indexOf('.') + 1)
   }
   return { value: Reflect.get(target, field), present: Object.prototype.hasOwnProperty.call(target, field) }
@@ -57,7 +58,7 @@ export function recordTextSaveRequestV1(table: RecordTextTableV1, id: number, pa
     || !identity || identity.table !== table || identity.recordId !== id || expected.recordId !== id || expected.version !== 1
     || !['database-read', 'committed-write'].includes(expected.source) || !scope || identity.projectId !== scope.projectId
     || identity.worldId !== scope.worldId || identity.workId !== scope.workId || !validAddress(identity)
-    || Object.keys(patch).length !== 1 || typeof patch[identity.entryId === undefined ? identity.field : identity.field.split('.')[1]] !== 'string') throw new Error('文字保存字段或记录凭据无效。')
+    || Object.keys(patch).length !== 1 || typeof patch[identity.entryId === undefined ? identity.field : identity.field.split('.')[1]] !== 'string') throw new SfProjectCopyError("/source_9d2d72e0ad00cf61b83e4bba", '文字保存字段或记录凭据无效。')
   return { identity, raw: patch[identity.entryId === undefined ? identity.field : identity.field.split('.')[1]] as string }
 }
 async function buildWitness(row: RecordTextRowV1 | undefined, identity: LocalSaveRecordIdentityV1,
@@ -67,10 +68,10 @@ async function buildWitness(row: RecordTextRowV1 | undefined, identity: LocalSav
     || (identity.table !== 'characters' && (row.worldGroupId ?? null) !== identity.worldGroupId)
     || !validAddress(identity) || (identity.table === 'notes' ? row.createdAt !== identity.recordCreatedAt
       : !isPortableResourceUidV1(row.ragDocumentId, prefix[identity.table]!)))
-    throw new Error('文字记录已删除、归属或身份变化，不能确认本机保存。')
+    throw new SfProjectCopyError("/source_48fd1304ec550ba3d198ada5", '文字记录已删除、归属或身份变化，不能确认本机保存。')
   const leaf = identity.field.slice(identity.field.indexOf('.') + 1)
   const { value, present } = selected ? { value: Reflect.get(selected, leaf), present: Object.prototype.hasOwnProperty.call(selected, leaf) } : addressedValue(row, identity)
-  if (value !== undefined && typeof value !== 'string') throw new Error('文字字段格式异常，不能确认本机保存。')
+  if (value !== undefined && typeof value !== 'string') throw new SfProjectCopyError("/source_7c9120c52df95472e992c75a", '文字字段格式异常，不能确认本机保存。')
   return { version: 1, source, identity: { ...identity }, recordId: row.id!, resourceUid: identity.table === 'notes' ? null : row.ragDocumentId!,
     value: value as string | undefined, present,
     valueHash: await hashAdoptFieldValueV1(value), confirmedAt: Date.now() }
@@ -83,15 +84,15 @@ export async function assertRecordTextSaveExpectedV1(row: RecordTextRowV1 | unde
   const identity = intent.expected.identity as LocalSaveRecordIdentityV1
   await resolveHistoryWorkAuthorScopeV1({ projectId: identity.projectId, worldId: identity.worldId, workId: identity.workId }, transaction)
   const [project, work] = await Promise.all([transaction.table<Project, number>('projects').get(identity.projectId), transaction.table<Work, number>('works').get(identity.workId)])
-  if (project?.workspacePurpose !== 'independent-work' || work?.kind !== 'novel' || work.novelProfile !== 'long') throw new Error('文字保存确认仅开放独立长篇。')
+  if (project?.workspacePurpose !== 'independent-work' || work?.kind !== 'novel' || work.novelProfile !== 'long') throw new SfProjectCopyError("/source_649d0c0ed669a9345f59d7c4", '文字保存确认仅开放独立长篇。')
   const actual = await recordTextWitnessV1(row, identity, 'database-read'), expected = intent.expected
   if (actual.resourceUid !== expected.resourceUid || actual.present !== expected.present || actual.value !== expected.value
-    || actual.valueHash !== expected.valueHash) throw new Error('文字字段已被修改，当前输入已保留，请核对后保存。')
+    || actual.valueHash !== expected.valueHash) throw new SfProjectCopyError("/source_13ce9e793795dd03dd512f56", '文字字段已被修改，当前输入已保留，请核对后保存。')
 }
 export async function recordTextSaveAckV1(row: RecordTextRowV1 | undefined, intent: LocalSaveIntentV1, raw: string): Promise<LocalSaveAckV1> {
   const witness = await recordTextWitnessV1(row, intent.expected.identity as LocalSaveRecordIdentityV1, 'committed-write')
   if (witness.resourceUid !== intent.expected.resourceUid || witness.value !== raw || !witness.present)
-    throw new Error('保存后未读到相同身份与原文，输入已保留。')
+    throw new SfProjectCopyError("/source_a5fc939dee15a5c55d0505eb", '保存后未读到相同身份与原文，输入已保留。')
   return { kind: 'natural-field-local-save-ack-v1', session: intent.session, generation: intent.generation, witness }
 }
 export async function readRecordTextWitnessesV1(table: RecordTextTableV1, id: number, scope: WorkspaceScope) {

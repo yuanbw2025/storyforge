@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {
   applyProductRuntimeEvent,
   hashProductRuntimeStateV1,
@@ -62,7 +63,7 @@ type ReleaseRootV1 = Pick<
 >
 
 function fail(message: string): never {
-  throw new Error(`[text-open-world-save-migration-contract] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_b46efd5f79ad7466c0a4ab25", `[text-open-world-save-migration-contract] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function record(value: unknown, label: string): Record<string, unknown> {

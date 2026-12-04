@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import type { LangCode } from '../../../i18n/catalog'
 import { detailGenerationTranslatorV1 } from '../../../i18n/detail-generation-source'
 import Dexie from 'dexie'
@@ -268,18 +269,18 @@ export function assertDetailedOutlineGenerationExecutionBindingV1(
 ): void {
   if (!snapshot.contract.executionBindings) return
   if (snapshot.contract.executionBindings.length !== 1) {
-    throw new Error('细纲生成 RunContract execution binding 数量无效。')
+    throw new SfProjectCopyError("/source_7c03d7d29607d149e07e848f", '细纲生成 RunContract execution binding 数量无效。')
   }
   const binding = snapshot.contract.executionBindings[0]
   if (binding?.stepId !== DETAILED_OUTLINE_GENERATION_STEP_ID_V1) {
-    throw new Error('细纲生成 RunContract execution binding 步骤无效。')
+    throw new SfProjectCopyError("/source_235869daafe54ede0a3813e4", '细纲生成 RunContract execution binding 步骤无效。')
   }
   const { stepId: _stepId, formalEntry: _formalEntry, instructionLocale: _instructionLocale, ...skillBinding } = binding
   if (skillBinding.version === 2) {
     if (skillBinding.skillId !== 'outline.details'
       || !skillBinding.contextSourceKeys.includes('ragSelection')
       || !skillBinding.writeTargets.some(target => target.table === 'detailedOutlines')) {
-      throw new Error('细纲生成 V2 Skill 执行绑定与 required Gateway/写目标不匹配。')
+      throw new SfProjectCopyError("/source_d9047aae720bcbd0b7fdab6f", '细纲生成 V2 Skill 执行绑定与 required Gateway/写目标不匹配。')
     }
     return
   }
@@ -379,14 +380,14 @@ export async function beginDetailedOutlineGenerationGatewayStepV1(input: {
     await assertAgentSkillExecutionBindingIntegrityV2(skillBinding, '细纲 required Gateway binding')
   }
   const execution = detailedOutlineGatewayExecutionFromAssemblyV1(input.assembled)
-  if (!execution) throw new Error('正式细纲生成缺少 required Context Gateway 执行结果。')
+  if (!execution) throw new SfProjectCopyError("/source_489df6310dfcea6ed421e7fb", '正式细纲生成缺少 required Context Gateway 执行结果。')
   const formalEntry = input.snapshot.contract.executionBindings?.[0]?.formalEntry
-  if (!formalEntry) throw new Error('细纲生成 RunContract 缺少 FormalAIEntry snapshot。')
+  if (!formalEntry) throw new SfProjectCopyError("/source_cd6d340ac039750e7b6868d6", '细纲生成 RunContract 缺少 FormalAIEntry snapshot。')
   const entry = await assertFormalAIEntrySnapshotIntegrityV1(formalEntry)
   if (entry.entryId !== detailedOutlineFormalEntryIdV1(input.binding.operation)
     || entry.skillId !== 'outline.details' || !entry.adoptAllowed
     || !entry.adoptionTargets.includes('detailedOutlines')) {
-    throw new Error('细纲生成 FormalAIEntry 与 operation/Skill/采纳目标不匹配。')
+    throw new SfProjectCopyError("/source_1d0e1932febd9fb486d3e79a", '细纲生成 FormalAIEntry 与 operation/Skill/采纳目标不匹配。')
   }
   const manifestV1 = await detailedOutlineManifestV1({
     runId: input.snapshot.run.id,
@@ -436,17 +437,17 @@ export async function beginDetailedOutlineGenerationStepV1(input: {
   const { snapshot, contextManifest } = input
   assertDetailedOutlineGenerationExecutionBindingV1(snapshot)
   const formalEntry = snapshot.contract.executionBindings?.[0]?.formalEntry
-  if (!formalEntry) throw new Error('细纲生成 RunContract 缺少 FormalAIEntry snapshot。')
+  if (!formalEntry) throw new SfProjectCopyError("/source_cd6d340ac039750e7b6868d6", '细纲生成 RunContract 缺少 FormalAIEntry snapshot。')
   const binding = await assertFormalAIEntrySnapshotIntegrityV1(formalEntry)
   if (binding.entryId !== detailedOutlineFormalEntryIdV1(input.binding.operation)
     || binding.skillId !== 'outline.details'
     || !binding.adoptAllowed
     || !binding.adoptionTargets.includes('detailedOutlines')) {
-    throw new Error('细纲生成 FormalAIEntry 与 operation/Skill/采纳目标不匹配。')
+    throw new SfProjectCopyError("/source_1d0e1932febd9fb486d3e79a", '细纲生成 FormalAIEntry 与 operation/Skill/采纳目标不匹配。')
   }
   if (contextManifest.runId !== snapshot.run.id
     || contextManifest.stepId !== DETAILED_OUTLINE_GENERATION_STEP_ID_V1) {
-    throw new Error('细纲生成 Context Manifest 与 durable run 不匹配。')
+    throw new SfProjectCopyError("/source_e7a66a83ad02e41495808fb6", '细纲生成 Context Manifest 与 durable run 不匹配。')
   }
   let next = await append(input.scope, snapshot, 'step.scheduled', {
     stepId: DETAILED_OUTLINE_GENERATION_STEP_ID_V1,
@@ -475,7 +476,7 @@ export async function recordDetailedOutlineGenerationModelOutputV1(input: {
   assertDetailedOutlineGenerationExecutionBindingV1(input.snapshot)
   const step = input.snapshot.projection.steps[DETAILED_OUTLINE_GENERATION_STEP_ID_V1]
   if (!step || step.status !== 'running' || step.attempt !== 1) {
-    throw new Error('细纲生成 durable step 不在模型响应状态。')
+    throw new SfProjectCopyError("/source_8c14a58071f8006405091589", '细纲生成 durable step 不在模型响应状态。')
   }
   return append(input.scope, input.snapshot, 'model.responded', {
     stepId: DETAILED_OUTLINE_GENERATION_STEP_ID_V1,
@@ -580,11 +581,11 @@ export async function persistDetailedOutlineGenerationCandidateV1(input: {
     || input.candidate.workspaceScope.projectId !== input.scope.projectId
     || input.candidate.workspaceScope.worldId !== input.scope.worldId
     || input.candidate.workspaceScope.workId !== input.scope.workId) {
-    throw new Error('细纲生成候选 WorkspaceScope 不匹配。')
+    throw new SfProjectCopyError("/source_2133e43a2fda1043d46d7aa7", '细纲生成候选 WorkspaceScope 不匹配。')
   }
   const outline = await db.outlineNodes.get(input.candidate.outlineNodeId)
   if (!outline || !await assertRecordInScope(input.scope, 'outlineNodes', outline, { owner: 'work' })) {
-    throw new Error('细纲生成候选的章节大纲不存在或越界。')
+    throw new SfProjectCopyError("/source_245a71e03ba5c2b9af9ca287", '细纲生成候选的章节大纲不存在或越界。')
   }
   const conversation = await getOrCreateAgentConversation({
     projectId: input.scope.projectId,
@@ -593,7 +594,7 @@ export async function persistDetailedOutlineGenerationCandidateV1(input: {
     title: '细纲生成记录',
     scope: input.scope,
   })
-  if (conversation.id == null) throw new Error('细纲生成候选对话缺少持久化 ID。')
+  if (conversation.id == null) throw new SfProjectCopyError("/source_3aeba0bba4c6c67627f171e4", '细纲生成候选对话缺少持久化 ID。')
   const payload = {
     version: 1,
     type: DETAILED_OUTLINE_GENERATION_CANDIDATE_TYPE_V1,
@@ -635,15 +636,15 @@ export async function recordDetailedOutlineGenerationCandidateV1(input: {
 }): Promise<AgentRunSnapshotV1> {
   assertDetailedOutlineGenerationExecutionBindingV1(input.snapshot)
   if (!isCandidate(input.candidate) || input.candidate.durable.runId !== input.snapshot.run.id) {
-    throw new Error('细纲生成候选 durable evidence 不匹配。')
+    throw new SfProjectCopyError("/source_0d7730369321d94d7cc57c31", '细纲生成候选 durable evidence 不匹配。')
   }
   const step = input.snapshot.projection.steps[DETAILED_OUTLINE_GENERATION_STEP_ID_V1]
   if (!step || step.status !== 'running' || step.attempt !== input.candidate.durable.attempt) {
-    throw new Error('细纲生成 durable step 不在候选持久化状态。')
+    throw new SfProjectCopyError("/source_db51809c1579569c7e93c763", '细纲生成 durable step 不在候选持久化状态。')
   }
   const expected = await hashDetailedOutlineGenerationCandidateV1(input.candidate)
   if (expected !== input.candidate.durable.candidateHash) {
-    throw new Error('细纲生成候选 hash 不匹配。')
+    throw new SfProjectCopyError("/source_2242386a6b7004c15706b956", '细纲生成候选 hash 不匹配。')
   }
   return append(input.scope, input.snapshot, 'candidate.persisted', {
     stepId: DETAILED_OUTLINE_GENERATION_STEP_ID_V1,
@@ -766,7 +767,7 @@ export async function rejectDetailedOutlineGenerationCandidateV1(input: {
     assertDetailedOutlineGenerationExecutionBindingV1(snapshot)
     const step = snapshot.projection.steps[DETAILED_OUTLINE_GENERATION_STEP_ID_V1]
     if (!(step?.status === 'failed' && step.confirmation === 'reject')) {
-      if (!step || step.status !== 'awaiting_confirmation') throw new Error('细纲候选当前不等待作者确认。')
+      if (!step || step.status !== 'awaiting_confirmation') throw new SfProjectCopyError("/source_4272d27ff57d31685d5a925e", '细纲候选当前不等待作者确认。')
       snapshot = await append(input.scope, snapshot, 'confirmation.recorded', {
         stepId: DETAILED_OUTLINE_GENERATION_STEP_ID_V1,
         candidateHash: input.candidate.durable.candidateHash,
@@ -800,13 +801,13 @@ export async function commitDetailedOutlineGenerationAdoptionV1(input: {
   })
   if (await hashDetailedOutlineGenerationCandidateV1(input.candidate)
     !== input.candidate.durable.candidateHash) {
-    throw new Error('细纲候选 hash 校验失败，请重新生成。')
+    throw new SfProjectCopyError("/source_38861eafdee21842bc3c16aa", '细纲候选 hash 校验失败，请重新生成。')
   }
   if (await hashCanonicalValue(input.candidate.output) !== input.candidate.outputHash) {
-    throw new Error('细纲候选输出 hash 校验失败，请重新生成。')
+    throw new SfProjectCopyError("/source_8c7fae1dc226ee8bdd41bbdd", '细纲候选输出 hash 校验失败，请重新生成。')
   }
   if (input.runId !== input.candidate.durable.runId || input.output !== input.candidate.output) {
-    throw new Error('细纲采纳内容或 Run 与作者确认候选不一致。')
+    throw new SfProjectCopyError("/source_5116fffa24c70197079e7b7c", '细纲采纳内容或 Run 与作者确认候选不一致。')
   }
   const previous = await readAgentRunV1(input.scope, input.runId)
   assertDetailedOutlineGenerationExecutionBindingV1(previous)
@@ -828,7 +829,7 @@ export async function commitDetailedOutlineGenerationAdoptionV1(input: {
     if (!outline || !postStateHash || !committed
       || await hashDetailedOutlineSourceSummaryV1(outline.summary ?? '') !== input.candidate.sourceSummaryHash
       || (input.postStateMatches && !input.postStateMatches(owned[0]))) {
-      throw new Error('细纲完成证明与原候选或当前正式后态不一致，不能重放采纳。')
+      throw new SfProjectCopyError("/source_40018cce657a0c8c195a0824", '细纲完成证明与原候选或当前正式后态不一致，不能重放采纳。')
     }
     return { snapshot: previous, receiptHash: previous.projection.terminalReceiptHash, postStateHash }
   }
@@ -848,14 +849,14 @@ export async function commitDetailedOutlineGenerationAdoptionV1(input: {
           reason: error instanceof Error ? error.message : 'content_revision_changed',
         })
       }
-      throw new Error(`细纲候选已过期：${error instanceof Error ? error.message : String(error)}`)
+      throw ((sfErrorP0) => new SfProjectCopyError("/source_ae36352c642afddf4efb4d21", `细纲候选已过期：${sfErrorP0}`, {p0: sfErrorP0}))(`${(error instanceof Error ? error.message : String(error))}`)
     }
   }
   if (
     input.candidate.creativeArtifact
     && !creativeArtifactCanAdoptV1(input.candidate.creativeArtifact)
-  ) throw new Error('细纲候选仍有未修复的结构问题，不能采纳。')
-  if (input.output !== input.candidate.output) throw new Error('细纲采纳内容与作者确认候选不一致。')
+  ) throw new SfProjectCopyError("/source_7b2f264650a66b1833151728", '细纲候选仍有未修复的结构问题，不能采纳。')
+  if (input.output !== input.candidate.output) throw new SfProjectCopyError("/source_c6e40519ff1e3f0244c926c9", '细纲采纳内容与作者确认候选不一致。')
   let snapshot = previous
   assertDetailedOutlineGenerationExecutionBindingV1(snapshot)
   const governed = snapshot.contract.executionBindings !== undefined
@@ -879,7 +880,7 @@ export async function commitDetailedOutlineGenerationAdoptionV1(input: {
     ? await input.currentContextManifestHash() !== input.candidate.contextManifestHash
     : false
   if (governed && input.candidate.gatewayEvidenceVersion !== 3 && !input.currentContextManifestHash) {
-    throw new Error('细纲采纳缺少当前 Context Manifest 校验。')
+    throw new SfProjectCopyError("/source_010ead23bb08a70fb7fde630", '细纲采纳缺少当前 Context Manifest 校验。')
   }
   if (summaryChanged || contextChanged) {
     const stale = snapshot
@@ -897,7 +898,7 @@ export async function commitDetailedOutlineGenerationAdoptionV1(input: {
   }
   const step = snapshot.projection.steps[DETAILED_OUTLINE_GENERATION_STEP_ID_V1]
   if (!step || step.status !== 'awaiting_confirmation' || step.candidateHash !== input.candidate.durable.candidateHash) {
-    throw new Error('细纲 durable run 尚未满足作者采纳条件。')
+    throw new SfProjectCopyError("/source_709d74744d7f0be7a2fed630", '细纲 durable run 尚未满足作者采纳条件。')
   }
   const preflightSequence = snapshot.projection.lastSequence
   const intentHash = await hashCanonicalValue({
@@ -914,7 +915,7 @@ export async function commitDetailedOutlineGenerationAdoptionV1(input: {
     async () => {
       snapshot = await readVerifiedAgentRunInTransactionV1(input.scope, input.runId)
       if (snapshot.projection.lastSequence !== preflightSequence) {
-        throw new Error('细纲 Run 已推进，请重新读取原候选后确认。')
+        throw new SfProjectCopyError("/source_c16e6ee1a87208c3130de51b", '细纲 Run 已推进，请重新读取原候选后确认。')
       }
       await assertWorkspaceContentRevisionFreshV1(adoptionRevision, {
         scope: input.scope, worldGroupId: input.candidate.worldGroupId,
@@ -926,7 +927,7 @@ export async function commitDetailedOutlineGenerationAdoptionV1(input: {
       const outline = await db.outlineNodes.get(input.candidate.outlineNodeId)
       if (!outline || await Dexie.waitFor(hashDetailedOutlineSourceSummaryV1(outline.summary ?? ''))
         !== input.candidate.sourceSummaryHash) {
-        throw new Error('章节大纲已变化，细纲候选已过期，请重新生成。')
+        throw new SfProjectCopyError("/source_29407c8bc1d856445dde1922", '章节大纲已变化，细纲候选已过期，请重新生成。')
       }
       snapshot = await appendAdoptionInTransaction(input.scope, snapshot, 'confirmation.recorded', {
         stepId: DETAILED_OUTLINE_GENERATION_STEP_ID_V1,
@@ -946,7 +947,7 @@ export async function commitDetailedOutlineGenerationAdoptionV1(input: {
           : '细纲采纳后的正式数据与作者确认候选不一致。')
       }
       if (governed && !input.postStateMatches) {
-        throw new Error('细纲采纳缺少正式后状态匹配校验。')
+        throw new SfProjectCopyError("/source_243adeec7be760229dadd26c", '细纲采纳缺少正式后状态匹配校验。')
       }
       const formalRows = (await db.detailedOutlines.where('outlineNodeId').equals(input.candidate.outlineNodeId).toArray())
       const owned: typeof formalRows = []
@@ -955,7 +956,7 @@ export async function commitDetailedOutlineGenerationAdoptionV1(input: {
       }
       if (owned.length !== 1 || await Dexie.waitFor(hashCanonicalValue(owned[0]))
         !== await Dexie.waitFor(hashCanonicalValue(postState))) {
-        throw new Error('细纲终验后态不是当前 Work 的唯一真实正式记录。')
+        throw new SfProjectCopyError("/source_cdf53d2f85751beac194c5b2", '细纲终验后态不是当前 Work 的唯一真实正式记录。')
       }
       const postStateHash = await Dexie.waitFor(hashCanonicalValue(postState))
       const adoptionHash = await Dexie.waitFor(hashCanonicalValue({

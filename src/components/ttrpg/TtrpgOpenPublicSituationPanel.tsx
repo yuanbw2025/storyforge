@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -41,7 +42,7 @@ export default function TtrpgOpenPublicSituationPanel(props: { input: TtrpgOpenS
     try {
       if (resume) await resumeTtrpgOpenPublicSituationDeskV1({ ...input(), aiConfig: config, signal: abort.signal })
       else {
-        if (!shared || !delegated) throw new Error('请先确认本次共享与一次委托。')
+        if (!shared || !delegated) throw new SfProjectCopyError("/source_2376aafa662d3b909a35d5c2", '请先确认本次共享与一次委托。')
         await requestTtrpgOpenPublicSituationDeskV1({ ...input(), aiConfig: config, signal: abort.signal, submissionKey: crypto.randomUUID(), rawInput: draft,
           maximumCostUsd: Number(cost), sharingDecision: 'share-this-request-with-current-party', delegationDecision: 'adopt-this-one-candidate',
           ...(includeRuntimeEntities ? { includeRuntimeEntities: true } : {}) })

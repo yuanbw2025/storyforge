@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { canonicalProductProductionJsonV2 } from '../product-production/hash'
 import type {
   TextOpenWorldEffectStateV1,
@@ -8,7 +9,7 @@ import { parseTextOpenWorldModulesV1 } from './modules'
 
 const TRACKABLE_STATUSES = new Set(['revealed', 'accepted', 'active', 'suspended'])
 
-function fail(message: string): never { throw new Error(`[text-open-world-quest-tracking] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_12ad8c758f0b5df2f1f92542", `[text-open-world-quest-tracking] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 
 export interface TextOpenWorldQuestTrackingCatalogV1 {
   prepare(input: {

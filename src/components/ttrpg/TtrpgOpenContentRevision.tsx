@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -39,7 +40,7 @@ export default function TtrpgOpenContentRevision(props: {
     void import('../../lib/ttrpg/open-production-content-revision-service').then(async service => {
       const value = await service.inspectTtrpgOpenContentRevisionV1(before.view)
       if (!valid(before, token)) return
-      if (viewKey(value.owner) !== viewKey(before.view)) throw Error('制作状态已变化，请刷新后读取。')
+      if (viewKey(value.owner) !== viewKey(before.view)) throw new SfProjectCopyError("/source_7a6ac0693d0d99481c651283", '制作状态已变化，请刷新后读取。')
       setInspection(value); setSelected(value.choices.find(choice => choice.artifactKey === 'ttrpg.open.situation-layer')?.artifactKey
         ?? value.choices[value.choices.length - 1]?.artifactKey ?? 'ttrpg.open.source-facts')
     }).catch(cause => { if (valid(before, token)) setError(cause instanceof Error ? cause.message : String(cause)) })
@@ -70,7 +71,7 @@ export default function TtrpgOpenContentRevision(props: {
     const value = await (await import('../../lib/ttrpg/open-production-content-revision-service')).prepareTtrpgOpenContentRevisionProposalV1({
       source, authorDraftJson: snapshot.draft, note: snapshot.note, commandId: `ttrpg.content.${crypto.randomUUID()}` })
     if (!valid(before, token)) return
-    if (JSON.stringify(fields.current) !== JSON.stringify(snapshot)) throw Error('核对期间稿件已变化，请重新核对。')
+    if (JSON.stringify(fields.current) !== JSON.stringify(snapshot)) throw new SfProjectCopyError("/source_cfac45e13033d3fe9596022d", '核对期间稿件已变化，请重新核对。')
     setProposal({ ...value, inputSnapshot: snapshot })
   })
   const submit = () => perform(async (before, token) => {

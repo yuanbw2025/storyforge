@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { hashCanonicalValue } from '../agent/run/hash'
 import type {
   EditImpactGraphNodeKindV1,
@@ -157,7 +158,7 @@ export async function buildImpactRemediationPlanV1(
   graph: EditImpactGraphV1,
 ): Promise<ImpactRemediationPlanV1> {
   if (graph.version !== 1 || !graph.graphHash || !graph.source.sourceTextHash) {
-    throw new Error('影响图版本或 hash 无效。')
+    throw new SfProjectCopyError("/source_1d8be4fc4ab633289866d179", '影响图版本或 hash 无效。')
   }
   const sourceNodeId = `source:chapters:${graph.source.recordId}`
   const sourceOutlineNodeIds = new Set(

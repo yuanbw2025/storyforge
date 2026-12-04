@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {FrozenInteractionRuntimeV2, FrozenRuntimeMediaAssetV2} from '../types'
 import {canonicalProductProductionJsonV2, hashProductProductionValueV2, isSha256Hash} from '../product-production/hash'
 import {freezeProductMediaAsset} from '../product-production/media-contracts'
@@ -21,7 +22,7 @@ export interface ChatMediaSelectionV1 {
 }
 export interface ChatMediaSelectionRequestV1 {sourceHash: string; bindings: ChatMediaBindingsV1}
 export interface ChatMediaProductionDecisionV1 extends ChatMediaSelectionRequestV1 {buildNumber: number; controlEpoch: number}
-function fail(message: string): never {throw new Error(`[chat-media-selection] ${message}`)}
+function fail(message: string): never {throw ((sfErrorP0) => new SfProjectCopyError("/source_1c5aa9f330fa8b97f47f0dbf", `[chat-media-selection] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)}
 function exact(value: unknown, keys: string[]): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)
     || Object.keys(value).sort().join(',') !== [...keys].sort().join(',')) fail('图片确认字段无效')

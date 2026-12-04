@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { authoringConfigSignatureInputV1 } from './system-text-contract'
 import Dexie from 'dexie'
 import { prepareNodeContextLocaleV1 } from '../../i18n/node-context'
@@ -115,7 +116,7 @@ export async function inspectAuthoringGraphFreshness(input: {
         const canonicalContext = snapshot?.sourceEvidence?.canonicalContext
         if (signature?.executorVersion !== 'FLOW-3B.2' || !snapshot?.sourceHash || signature.sourceHash !== snapshot.sourceHash || !canonicalContext
           || !domain || (node.templateId === 'continuity.fact' ? domain.kind !== 'facts' : domain.kind !== 'chapter-organization')
-          || !('chapterId' in domain)) throw new Error('缺少原节点来源指纹证据。')
+          || !('chapterId' in domain)) throw new SfProjectCopyError("/source_2b9798dacfb4b374929cab9d", '缺少原节点来源指纹证据。')
         const current = await readAuthoringCanonBinding({
           ...(snapshot.sourceEvidence?.contextLanguage !== undefined ? { contextLanguage: snapshot.sourceEvidence.contextLanguage } : {}),
           node, scope, projectId: input.flow.projectId, worldGroupId: input.flow.worldGroupId ?? null,

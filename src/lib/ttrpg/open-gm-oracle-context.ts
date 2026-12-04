@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { projectTtrpgOpenOracleRuntimeIdentityScopeV1, projectTtrpgOpenNormalizationRuntimeIdentityScopeV1,
   projectTtrpgOpenNormalizationRuntimeReviewInputV1 } from './open-oracle-runtime-delivery'
 import { assertTtrpgOpenOracleRuntimeReferenceJournalV1, verifyTtrpgOpenOracleRuntimeReferencePolicyHashV1,
@@ -20,17 +21,17 @@ import { ttrpgOpenMechanicalStateHashV1 } from './open-rule-plan'
 import { hashProductProductionValueV2 } from '../product-production/hash'
 
 export async function loadTtrpgOpenGmOracleContextV1(input: { scope: WorkspaceScope; sessionId: number; actorKey: string }) {
-  if (input.actorKey !== 'gm') throw new Error('[ttrpg-open-gm] Oracle 主持来源需要明确 GM 视角')
+  if (input.actorKey !== 'gm') throw new SfProjectCopyError("/source_b8a1fcb5e5e8d6b9d85be107", '[ttrpg-open-gm] Oracle 主持来源需要明确 GM 视角')
   const session = await assertInstanceBinding(input.sessionId, input.scope)
-  if (session.kind !== 'ttrpg') throw new Error('[ttrpg-open-gm] 实例不是跑团')
+  if (session.kind !== 'ttrpg') throw new SfProjectCopyError("/source_31488642977105d88a5012be", '[ttrpg-open-gm] 实例不是跑团')
   const source = await verifyProductRuntimeSessionSourceV1({ scope: input.scope, session, ttrpgProtocol: 2 })
   const content = source.runtimePackage.ttrpg
-  if (!content || !isTtrpgRuntimeContentV2(content) || source.runtimeSourceHash !== session.runtimeSourceHash) throw new Error('[ttrpg-open-gm] 实例缺少准确冻结 open 来源')
+  if (!content || !isTtrpgRuntimeContentV2(content) || source.runtimeSourceHash !== session.runtimeSourceHash) throw new SfProjectCopyError("/source_23079e0fc0257c5e7975b802", '[ttrpg-open-gm] 实例缺少准确冻结 open 来源')
   const state = await readProductRuntimeState(input.sessionId), runtime = parseTtrpgRuntimeStateV2(state.ttrpg)
-  if (!runtime?.authorization || !runtime.openRun) throw new Error('[ttrpg-open-gm] 请先完成桌面授权与开局')
+  if (!runtime?.authorization || !runtime.openRun) throw new SfProjectCopyError("/source_9e2c58cc54cca98c387af616", '[ttrpg-open-gm] 请先完成桌面授权与开局')
   const authorization = assertTtrpgOpenAuthorizationRowsCurrentV1({ authorization: runtime.authorization, participants: await readTtrpgSessionParticipantsV2(input.sessionId) })
   const gm = authorization.seats.find(seat => seat.role === 'gm')
-  if (!gm || !gm.consent.aiIdentityDisclosed || !gm.consent.aiAdviceAllowed) throw new Error('[ttrpg-open-gm] 未授权 AI 主持读取与解释')
+  if (!gm || !gm.consent.aiIdentityDisclosed || !gm.consent.aiAdviceAllowed) throw new SfProjectCopyError("/source_dbe69713983bb92def384cc7", '[ttrpg-open-gm] 未授权 AI 主持读取与解释')
   await verifyTtrpgOpenOracleJournalV1({ receipts: runtime.openRun.oracleReceipts ?? [], rulePack: content.rulePack.content,
     sessionKey: runtime.sessionKey, seed: session.seed, ancestors: runtime.branchLineage?.ancestors ?? [] })
   await verifyTtrpgOpenOracleReviewHashesV1(runtime.openRun.oracleReviews ?? [])
@@ -42,17 +43,17 @@ export async function loadTtrpgOpenGmOracleContextV1(input: { scope: WorkspaceSc
   const normalizationInput = normalizationRuntimeReferencePolicy ? { content, runtimeSourceHash: session.runtimeSourceHash, runtime,
     reviewSourceRef: normalizationRuntimeReferencePolicy.reviewSourceRef, consumerRef: epoch!.startedRef } : undefined
   if (normalizationRuntimeReferencePolicy) {
-    if (gm.controller === 'ai' || gm.viewerKey !== epoch!.viewerKey || epoch!.authorizationHash !== await hashProductProductionValueV2(authorization)) throw new Error('实例归一来源只允许本次真人 GM 的准确授权')
+    if (gm.controller === 'ai' || gm.viewerKey !== epoch!.viewerKey || epoch!.authorizationHash !== await hashProductProductionValueV2(authorization)) throw new SfProjectCopyError("/source_28a9ce3a70aa2c90325361e3", '实例归一来源只允许本次真人 GM 的准确授权')
     await (await import('./open-entity-proof')).verifyTtrpgOpenEntityStateV1(state, content)
-    if (stable(await createTtrpgOpenNormalizationRuntimeReferencePolicyV1(normalizationInput!)) !== stable(normalizationRuntimeReferencePolicy)) throw new Error('实例归一读取不能改写原解释、创建范围或本次接收者')
+    if (stable(await createTtrpgOpenNormalizationRuntimeReferencePolicyV1(normalizationInput!)) !== stable(normalizationRuntimeReferencePolicy)) throw new SfProjectCopyError("/source_da01f480e75266860df0c9e3", '实例归一读取不能改写原解释、创建范围或本次接收者')
   }
   const normalizationSource = normalizationInput ? resolveTtrpgOpenNormalizationRuntimeSourceV1(normalizationInput) : undefined
   if (oracleRuntimeReferencePolicy) {
-    if (gm.controller === 'ai' || gm.viewerKey !== epoch.viewerKey || epoch.authorizationHash !== await hashProductProductionValueV2(authorization)) throw new Error('实例 Oracle 来源只允许本次真人 GM 的准确授权')
+    if (gm.controller === 'ai' || gm.viewerKey !== epoch.viewerKey || epoch.authorizationHash !== await hashProductProductionValueV2(authorization)) throw new SfProjectCopyError("/source_08e66b40a5a9623df873e81e", '实例 Oracle 来源只允许本次真人 GM 的准确授权')
     await (await import('./open-entity-proof')).verifyTtrpgOpenEntityStateV1(state, content)
     await verifyTtrpgOpenOracleRuntimeReferencePolicyHashV1(oracleRuntimeReferencePolicy)
     const oracle = runtime.openRun.oracleReceipts?.find(row => stable(row.sourceRef) === stable(oracleRuntimeReferencePolicy.oracleSourceRef))
-    if (!oracle) throw new Error('实例 Oracle 来源缺少原咨询')
+    if (!oracle) throw new SfProjectCopyError("/source_c689560a72cb686db0d6ffe4", '实例 Oracle 来源缺少原咨询')
     assertTtrpgOpenOracleRuntimeReferenceJournalV1({ policy: oracleRuntimeReferencePolicy, operations: runtime.openRun.entityOperations ?? [], oracle,
       recipientActorKeys: authorization.selectedActorKeys, runtimeSourceHash: session.runtimeSourceHash, rulePackContentHash: content.rulePack.contentHash, consumerRef: epoch.startedRef })
   }

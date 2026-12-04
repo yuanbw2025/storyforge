@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import { db } from '../db/schema'
 import type { ProviderCapabilityRequirementV1, WorkspaceScope } from '../types'
@@ -44,18 +45,18 @@ export async function readAvgRawVoiceSourceV1(input: {
   const parseRaw = () => assertAvgRawVoiceArtifactV1({ assembly: input.assembly, capability: input.capability, row })
   const raw = Dexie.currentTransaction ? await Dexie.waitFor(Dexie.ignoreTransaction(parseRaw), 20_000) : await parseRaw()
   const build = await db.productBuilds.get(input.buildId)
-  if (!build || !await assertRecordInScope(input.scope, 'productBuilds', build, { owner: 'work' })) throw new Error('[avg-voice] 配音所属版本不存在或跨作品')
+  if (!build || !await assertRecordInScope(input.scope, 'productBuilds', build, { owner: 'work' })) throw new SfProjectCopyError("/source_719abc259f3131e626c41363", '[avg-voice] 配音所属版本不存在或跨作品')
   const response = await assertAvgRawVoiceOriginV1({ scope: input.scope, build, assembly: input.assembly, row, raw: raw.payload })
   const blob = row.blobObjectId == null ? null : await db.mediaBlobObjects.get(row.blobObjectId)
   if (!blob?.id || !await assertRecordInScope(input.scope, 'mediaBlobObjects', blob, { owner: 'work' })
     || blob.contentHash !== raw.asset.contentHash || blob.byteSize !== raw.asset.byteSize || blob.mimeType !== 'audio/wav') {
-    throw new Error('[avg-voice] 选择缺少同作品的准确配音字节')
+    throw new SfProjectCopyError("/source_97a816569bfa39d8ec462975", '[avg-voice] 选择缺少同作品的准确配音字节')
   }
   const inspect = async () => {
     const data = await readVerifiedMediaBlobObjectData(blob)
     const expected = new Uint8Array(response.data)
     if (data.byteLength !== response.data.byteLength || !new Uint8Array(data).every((value, i) => value === expected[i])) {
-      throw new Error('[avg-voice] 配音 Blob 与保存的实际响应字节不一致')
+      throw new SfProjectCopyError("/source_3dc5d7408934902cf4525fb9", '[avg-voice] 配音 Blob 与保存的实际响应字节不一致')
     }
     return inspectAvgVoiceBytesV1({ data, assetKey: raw.asset.assetKey, contentHash: raw.asset.contentHash,
       maximumDurationMs: raw.payload.requirement.maximumDurationMs })
@@ -66,10 +67,10 @@ export async function readAvgRawVoiceSourceV1(input: {
   // frames/rate/channels, hash and duration must remain exact across devices.
   if (measured.sourceSampleRateHz !== before.sourceSampleRateHz || measured.sampleCount !== before.sampleCount
     || measured.channelCount !== before.channelCount || Math.abs(measured.durationMs - before.durationMs) > 1) {
-    throw new Error('[avg-voice] 配音真实解码与原始 PCM 测量不一致')
+    throw new SfProjectCopyError("/source_f0a9422b2f7da4e9e239ad16", '[avg-voice] 配音真实解码与原始 PCM 测量不一致')
   }
   const current = await readProducer()
-  if (canonicalProductProductionJsonV2(current) !== canonicalProductProductionJsonV2(row)) throw new Error('[avg-voice] 配音来源在读取期间已变化')
+  if (canonicalProductProductionJsonV2(current) !== canonicalProductProductionJsonV2(row)) throw new SfProjectCopyError("/source_82fca7e2960514a0e92283ae", '[avg-voice] 配音来源在读取期间已变化')
   const validation: AvgVoiceSourceValidationV1 = { schema: 'storyforge.avg.voice-source-validation', version: 1,
     rawReceiptHash: row.producerReceiptHash!,
     responseEvidenceHash: response.responseEvidenceHash, contentHash: measured.contentHash, durationMs: before.durationMs,
@@ -94,7 +95,7 @@ export async function bindAvgVoiceChoiceToSourceV1(value: AvgAuthorVoiceChoiceV1
   const choice = parseAvgAuthorVoiceChoiceV1(value)
   if (choice.requirementKey !== selected.payload.requirement.requirementKey || choice.requestIdentityHash !== selected.payload.request.identityHash
     || canonicalProductProductionJsonV2(choice.asset) !== canonicalProductProductionJsonV2(selected.asset)) {
-    throw new Error('[avg-voice] 作者选择与准确配音需求、请求或媒资不一致')
+    throw new SfProjectCopyError("/source_17bdc5e8f6da59e2ed75a6ac", '[avg-voice] 作者选择与准确配音需求、请求或媒资不一致')
   }
   const validation: AvgVoiceChoiceValidationV1 = { ...selected.validation, schema: 'storyforge.avg.voice-choice-validation',
     choiceHash: await hashProductProductionValueV2(choice) }

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import type { AgentRunContract } from '../../types'
 import { parseAgentRunContract } from './contract'
 import { canonicalStringify, hashCanonicalValue } from './hash'
@@ -11,7 +12,7 @@ export interface PortableContractResultV1 {
 type IdMaps = ReadonlyMap<string, ReadonlyMap<number, number>>
 
 function fail(message: string): never {
-  throw new Error(`[agent-run-portability] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_1c69d298daab53bf4c4b6ccc", `[agent-run-portability] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function parseContractJson(contractJson: unknown): AgentRunContract {

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {useEffect, useRef, useState} from 'react'
 import type {WorkspaceScope, ChatComposerDraftV1} from '../../lib/types'
 import {readChatComposerDraftV1, saveChatComposerDraftV1, type ChatComposerSendBindingV1} from '../../lib/character-interaction/runtime-api'
@@ -82,12 +83,12 @@ export function useChatComposerDraft(scope: WorkspaceScope | undefined, sessionI
   }
   const prepareSend = async () => {
     const row = entry
-    if (!row || row.loading || row.sending) throw new Error('请等待输入草稿读取或保存完成。')
+    if (!row || row.loading || row.sending) throw new SfProjectCopyError("/source_46443db25b4ebcae2a299b45", '请等待输入草稿读取或保存完成。')
     row.sending = true; notify()
     try {
       await row.queue
       if (row.error || row.conflict !== undefined) throw new Error(row.error || '请先选择要发送的草稿版本。')
-      if (!row.saved || !chatComposerContentEqualV1(row, row.saved) || !row.text.trim()) throw new Error('草稿尚未保存，不能发送。')
+      if (!row.saved || !chatComposerContentEqualV1(row, row.saved) || !row.text.trim()) throw new SfProjectCopyError("/source_b5e37ea0712cfa811398b43c", '草稿尚未保存，不能发送。')
       const binding: ChatComposerSendBindingV1 = {scope: row.scope, sessionId: row.sessionId, text: row.text, revision: row.saved.revision,
         ...(row.saved.audienceKeys !== undefined ? {audienceKeys: row.saved.audienceKeys === null ? null : [...row.saved.audienceKeys]} : {})}
       return {binding, onCommitted: () => {

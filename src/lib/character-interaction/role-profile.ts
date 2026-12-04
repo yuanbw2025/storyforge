@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {canonicalStringify} from '../agent/run/hash'
 import {isSha256Hash} from '../product-production/hash'
 import type {ChatSourceReviewContextV1} from './source-review-context'
@@ -25,7 +26,7 @@ export interface ChatRoleProfileSetV1 {
   version: 1
   profiles: ChatRoleProfileV1[]
 }
-function fail(message: string): never {throw new Error(`角色整理无效：${message}`)}
+function fail(message: string): never {throw ((sfErrorP0) => new SfProjectCopyError("/source_fe393807d951305e156f6987", `角色整理无效：${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)}
 function record(value: unknown, keys: string): asserts value is Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).sort().join(',') !== keys.split(',').sort().join(',')) fail('字段不在允许范围')
 }

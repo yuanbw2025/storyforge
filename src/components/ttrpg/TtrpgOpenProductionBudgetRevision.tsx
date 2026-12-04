@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { TtrpgOpenProductionBudgetOwnerV1, TtrpgOpenProductionBudgetValuesV1,
@@ -36,7 +37,7 @@ export default function TtrpgOpenProductionBudgetRevision(props: {
     void import('../../lib/ttrpg/open-production-budget-revision').then(async service => {
       const result = await service.inspectTtrpgOpenProductionBudgetRevisionV1(before.view)
       if (!valid(before, token)) return
-      if (viewKey(result.owner) !== viewKey(before.view)) throw new Error('制作状态已变化，请刷新制作页后核对。')
+      if (viewKey(result.owner) !== viewKey(before.view)) throw new SfProjectCopyError("/source_f2b02efbd5832a20def78b0b", '制作状态已变化，请刷新制作页后核对。')
       const next: Fields = { maximumModelCalls: String(result.budget.maximumModelCalls),
         maximumInputTokens: String(result.budget.maximumInputTokens), maximumOutputTokens: String(result.budget.maximumOutputTokens) }
       currentFields.current = next; setFields(next); setInspection(result)
@@ -61,12 +62,12 @@ export default function TtrpgOpenProductionBudgetRevision(props: {
     const result = await (await import('../../lib/ttrpg/open-production-budget-revision'))
       .prepareTtrpgOpenProductionBudgetRevisionV1({ owner: inspection!.owner, values: numbers })
     if (!valid(before, token)) return
-    if (fieldKey(currentFields.current) !== preparedKey) throw new Error('读取期间你修改了预算，请重新核对。')
+    if (fieldKey(currentFields.current) !== preparedKey) throw new SfProjectCopyError("/source_e936e42378b3a91b9af218d9", '读取期间你修改了预算，请重新核对。')
     saveId.current = `ttrpg.budget.${crypto.randomUUID()}`
     setProposal({ value: result, fieldsKey: preparedKey })
   })
   const save = () => perform(async (before, token) => {
-    if (!proposal || proposal.fieldsKey !== fieldKey(currentFields.current) || !saveId.current) throw new Error('请先核对当前新预算。')
+    if (!proposal || proposal.fieldsKey !== fieldKey(currentFields.current) || !saveId.current) throw new SfProjectCopyError("/source_8a82ff9eced587e667d4d3c4", '请先核对当前新预算。')
     const result = await (await import('../../lib/ttrpg/open-production-budget-revision'))
       .saveTtrpgOpenProductionBudgetRevisionV1({ owner: proposal.value.owner, values: proposal.value.values, commandId: saveId.current })
     if (valid(before, token)) before.onSaved(result)

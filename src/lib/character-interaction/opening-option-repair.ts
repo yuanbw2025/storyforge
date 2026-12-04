@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { LangCode } from '../../i18n/catalog'
 import { productProductionText } from '../../i18n/product-production'
 import {canonicalStringify, hashCanonicalValue} from '../agent/run/hash'
@@ -87,7 +88,7 @@ async function applyOptionRepair(input: {
 }) {
   const complete = input.repair.version === 5
   const expected = await (complete ? planChatOpeningRepairV5 : planChatOpeningRepairV4)(input.raw, input.source, input.catalog, input.repair.error)
-  if (!expected || canonicalStringify(expected) !== canonicalStringify(input.repair)) throw new Error('[chat-opening-repair] 开场修复范围与原文、来源或目录不一致')
+  if (!expected || canonicalStringify(expected) !== canonicalStringify(input.repair)) throw new SfProjectCopyError("/source_79097ee4ae470af697fbb9e1", '[chat-opening-repair] 开场修复范围与原文、来源或目录不一致')
   if (expected.format === 'full') {
     if (complete) {
       const {invalidOptions: _invalid, format: _format, catalogHash: _catalogHash, ...legacy} = expected
@@ -102,7 +103,7 @@ async function applyOptionRepair(input: {
   if (!patch || typeof patch !== 'object' || Array.isArray(patch)
     || canonicalStringify(Object.keys(patch).sort()) !== canonicalStringify(fields.sort())
     || patch.version !== 2 || !Array.isArray(patch.replacementOptions)
-    || patch.replacementOptions.length !== expected.invalidOptions.length) throw new Error('[chat-opening-repair] 补丁必须完整且仅包含已定位的失败开场')
+    || patch.replacementOptions.length !== expected.invalidOptions.length) throw new SfProjectCopyError("/source_772f3c8f23c5975ad1720f5a", '[chat-opening-repair] 补丁必须完整且仅包含已定位的失败开场')
   const {replacementOptions, ...basePatch} = patch
   const appended = readChatOpeningRepairPatchOptionsV1({...basePatch, version: 1}, expected)
   const {draft} = readChatOpeningRepairEnvelopeV1(input.raw, CHAT_OPENING_REFERENCE_SCHEMA)!
@@ -113,7 +114,7 @@ async function applyOptionRepair(input: {
       || canonicalStringify(Object.keys(row).sort()) !== canonicalStringify(['option', 'optionIndex'])
       || !Number.isInteger(row.optionIndex) || seen.has(row.optionIndex)
       || !expected.invalidOptions.some(item => item.optionIndex === row.optionIndex && item.optionKey === row.option?.optionKey)) {
-      throw new Error('[chat-opening-repair] 禁止替换合法开场、变更身份或重复修复')
+      throw new SfProjectCopyError("/source_d91d4d238ed7a880695e3ab7", '[chat-opening-repair] 禁止替换合法开场、变更身份或重复修复')
     }
     seen.add(row.optionIndex)
     draft.options[row.optionIndex] = structuredClone(row.option)

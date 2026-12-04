@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { NarrativeEffect } from '../types'
 import { applyNarrativeEffects, parseNarrativeEffects } from '../narrative/blueprint'
 import { assertAvgSlotValueV1, avgSystemStateSlotsV1, type AvgSystemPlan } from './system-contract'
@@ -17,11 +18,11 @@ export function assertAvgSystemStateV1(plan: AvgSystemPlan, state: Record<string
     const definition = paths.get(path)
     if (definition) { assertAvgSlotValueV1(definition, value); visited.add(path); return }
     if ((path && !prefixes.has(path)) || !value || typeof value !== 'object' || Array.isArray(value)
-      || ![Object.prototype, null].includes(Object.getPrototypeOf(value))) throw new Error(`[avg-system] 未声明状态或容器:${path}`)
+      || ![Object.prototype, null].includes(Object.getPrototypeOf(value))) throw ((sfErrorP02) => new SfProjectCopyError("/source_5d08f3f855b50ed815941ab5", `[avg-system] 未声明状态或容器:${sfErrorP02}`, {p0: sfErrorP02}))(`${(path)}`)
     for (const [key, child] of Object.entries(value)) visit(child, path ? `${path}.${key}` : key)
   }
   visit(state, '')
-  for (const slot of slots) if (!visited.has(slot.path) && !slot.definition.optional) throw new Error(`[avg-system] 缺少必需状态:${slot.path}`)
+  for (const slot of slots) if (!visited.has(slot.path) && !slot.definition.optional) throw ((sfErrorP0) => new SfProjectCopyError("/source_fc0c763d6ff8d8351b33206d", `[avg-system] 缺少必需状态:${sfErrorP0}`, {p0: sfErrorP0}))(`${(slot.path)}`)
   if (coherent && plan.version === 2) assertAvgInventoryCoherenceV1(plan.inventory, state)
 }
 

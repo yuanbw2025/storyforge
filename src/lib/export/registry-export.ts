@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { BACKUP_REFERENCE_REVIEW_TITLE, CURRENT_BACKUP_VERSION, referenceReviewScopeMatchesV1 } from './backup-trust'
 import { parseLegacyIdArray } from '../utils/legacy-id-array'
 /**
@@ -58,18 +59,18 @@ export function deriveRegisteredSemanticRowsV1(input: {
   const ordered = new Map<string, Record<string, unknown>[]>()
   for (const [table, rows] of input.rows) {
     const spec = REGISTRY_BY_NAME.get(table)
-    if (!spec?.worldSemantic || !spec.resourceIdentity || !spec.exportable) throw new Error(`[semanticExport] ${table} 未登记为可发布语义`)
+    if (!spec?.worldSemantic || !spec.resourceIdentity || !spec.exportable) throw ((sfErrorP040) => new SfProjectCopyError("/source_10f594ebedee1cfbc67aca5a", `[semanticExport] ${sfErrorP040} 未登记为可发布语义`, {p0: sfErrorP040}))(`${(table)}`)
     const identity = spec.resourceIdentity
     const seen = new Set<string>(), ids = new Map<number, number>()
     for (const row of rows) {
       const uid = row[identity.field]
       if (!isPortableResourceUidV1(uid, identity.resourceKind) || seen.has(uid.toLowerCase())
-        || !Number.isSafeInteger(row.id) || (row.id as number) <= 0) throw new Error(`[semanticExport] ${table} 稳定身份缺失或重复`)
+        || !Number.isSafeInteger(row.id) || (row.id as number) <= 0) throw ((sfErrorP039) => new SfProjectCopyError("/source_1a38eb88a0d43a109759fc03", `[semanticExport] ${sfErrorP039} 稳定身份缺失或重复`, {p0: sfErrorP039}))(`${(table)}`)
       seen.add(uid.toLowerCase())
     }
     const sorted = [...rows].sort((a, b) => compareUnicodeCodePointsV1(String(a[identity.field]), String(b[identity.field])))
     sorted.forEach((row, index) => {
-      if (ids.has(row.id as number)) throw new Error(`[semanticExport] ${table} 本地坐标重复`)
+      if (ids.has(row.id as number)) throw ((sfErrorP038) => new SfProjectCopyError("/source_a56ea2e24d14ca3c79770e79", `[semanticExport] ${sfErrorP038} 本地坐标重复`, {p0: sfErrorP038}))(`${(table)}`)
       ids.set(row.id as number, index)
     })
     ordered.set(table, sorted); idMaps.set(table, ids)
@@ -78,9 +79,9 @@ export function deriveRegisteredSemanticRowsV1(input: {
   const exactArray = (value: unknown, label: string): unknown[] => {
     if (value === undefined || value === null || value === '') return []
     if (typeof value === 'string') {
-      try { value = JSON.parse(value) } catch { throw new Error(`[semanticExport] ${label} 不是合法数组`) }
+      try { value = JSON.parse(value) } catch { throw ((sfErrorP037) => new SfProjectCopyError("/source_b09cd9957b3bcd8465f19fb6", `[semanticExport] ${sfErrorP037} 不是合法数组`, {p0: sfErrorP037}))(`${(label)}`) }
     }
-    if (!Array.isArray(value)) throw new Error(`[semanticExport] ${label} 不是合法数组`)
+    if (!Array.isArray(value)) throw ((sfErrorP036) => new SfProjectCopyError("/source_b09cd9957b3bcd8465f19fb6", `[semanticExport] ${sfErrorP036} 不是合法数组`, {p0: sfErrorP036}))(`${(label)}`)
     return value
   }
   const cleanOptionalFields = (value: unknown): unknown => {
@@ -96,37 +97,37 @@ export function deriveRegisteredSemanticRowsV1(input: {
     records[table] = rows.map((row, index) => {
       for (const ref of spec.exportRemap ?? []) {
         const id = row[ref.field]
-        if (id == null && (ref.onUnmapped === 'require' || ref.onUnmapped === 'drop')) throw new Error(`[semanticExport] ${table}.${ref.field} 必填引用缺失`)
+        if (id == null && (ref.onUnmapped === 'require' || ref.onUnmapped === 'drop')) throw ((sfErrorP035, sfErrorP122) => new SfProjectCopyError("/source_d1d3b149a5bc3c32903396a0", `[semanticExport] ${sfErrorP035}.${sfErrorP122} 必填引用缺失`, {p0: sfErrorP035, p1: sfErrorP122}))(`${(table)}`, `${(ref.field)}`)
         if (id != null && !idMaps.get(ref.selfTree ? table : ref.remapVia)?.has(id as number)) {
-          throw new Error(`[semanticExport] ${table}.${ref.field} 引用不在封存范围内`)
+          throw ((sfErrorP034, sfErrorP121) => new SfProjectCopyError("/source_d8fa1732d126f844a2417c07", `[semanticExport] ${sfErrorP034}.${sfErrorP121} 引用不在封存范围内`, {p0: sfErrorP034, p1: sfErrorP121}))(`${(table)}`, `${(ref.field)}`)
         }
       }
       for (const ref of spec.exportRefRemap ?? []) {
         if (ref.kind === 'narrative-source-refs-v1') {
           if (row[ref.field] !== undefined) mapNarrativeDomainReferencesV1(ref.field, row[ref.field], source => {
             const target = narrativeDomainReferenceTargetV1(source)
-            if (target.id !== null && !idMaps.get(target.table)?.has(target.id)) throw new Error(`[semanticExport] ${table}.${ref.field} 证据或依赖未选入`)
+            if (target.id !== null && !idMaps.get(target.table)?.has(target.id)) throw ((sfErrorP033, sfErrorP120) => new SfProjectCopyError("/source_b9ae5d8b2c261a23e5b0eadb", `[semanticExport] ${sfErrorP033}.${sfErrorP120} 证据或依赖未选入`, {p0: sfErrorP033, p1: sfErrorP120}))(`${(table)}`, `${(ref.field)}`)
             return source
           })
           continue
         }
         const requireTarget = (id: unknown) => {
-          if (!Number.isSafeInteger(id) || !idMaps.get(ref.remapVia)?.has(id as number)) throw new Error(`[semanticExport] ${table}.${ref.field} 嵌套引用未选入`)
+          if (!Number.isSafeInteger(id) || !idMaps.get(ref.remapVia)?.has(id as number)) throw ((sfErrorP032, sfErrorP119) => new SfProjectCopyError("/source_ef857cf0b51612435ad6dab3", `[semanticExport] ${sfErrorP032}.${sfErrorP119} 嵌套引用未选入`, {p0: sfErrorP032, p1: sfErrorP119}))(`${(table)}`, `${(ref.field)}`)
         }
         const items = exactArray(row[ref.field], `${table}.${ref.field}`)
         if (ref.kind === 'id-array') items.forEach(requireTarget)
         else if (ref.kind === 'scene-character-ids') for (const scene of items) {
-          if (!scene || typeof scene !== 'object' || Array.isArray(scene)) throw new Error(`[semanticExport] ${table}.${ref.field} 场景无效`)
+          if (!scene || typeof scene !== 'object' || Array.isArray(scene)) throw ((sfErrorP031, sfErrorP118) => new SfProjectCopyError("/source_7853771e6438d2bc033fb91a", `[semanticExport] ${sfErrorP031}.${sfErrorP118} 场景无效`, {p0: sfErrorP031, p1: sfErrorP118}))(`${(table)}`, `${(ref.field)}`)
           exactArray((scene as Record<string, unknown>).characterIds, `${table}.${ref.field}.characterIds`).forEach(requireTarget)
         }
         else if (ref.kind === 'portals') {
           const portals = parseWorldPortals(row[ref.field] as string | undefined)
-          if (items.length !== portals.length) throw new Error(`[semanticExport] ${table}.${ref.field} 通道无效`)
+          if (items.length !== portals.length) throw ((sfErrorP030, sfErrorP117) => new SfProjectCopyError("/source_6218830fa43f66bbdacb7832", `[semanticExport] ${sfErrorP030}.${sfErrorP117} 通道无效`, {p0: sfErrorP030, p1: sfErrorP117}))(`${(table)}`, `${(ref.field)}`)
           portals.forEach(portal => requireTarget(portal.targetWorldId))
-        } else if (row[ref.field] !== undefined) throw new Error(`[semanticExport] ${table}.${ref.field} 需要新的语义导出版本`)
+        } else if (row[ref.field] !== undefined) throw ((sfErrorP029, sfErrorP116) => new SfProjectCopyError("/source_57da6d60ffd0410d2a3ac241", `[semanticExport] ${sfErrorP029}.${sfErrorP116} 需要新的语义导出版本`, {p0: sfErrorP029, p1: sfErrorP116}))(`${(table)}`, `${(ref.field)}`)
       }
       const portable = toExportRow(spec, row, index, idMaps, true)
-      if (!portable) throw new Error(`[semanticExport] ${table} 不能丢弃已选来源`)
+      if (!portable) throw ((sfErrorP028) => new SfProjectCopyError("/source_f44b897b399092ee162f0b6c", `[semanticExport] ${sfErrorP028} 不能丢弃已选来源`, {p0: sfErrorP028}))(`${(table)}`)
       for (const ref of spec.exportRefRemap ?? []) if (ref.kind === 'scene-character-ids' && Array.isArray(portable[ref.field])) {
         portable[ref.field] = portable[ref.field].map((scene: Record<string, unknown>) => ({ ...scene, characterIds: [] }))
       }
@@ -235,7 +236,7 @@ function toExportRow(
       mapped = got ?? null
       if (got == null && rm.onUnmapped === 'drop') return null // 孤儿行丢弃
       if (got == null && rm.onUnmapped === 'require') {
-        throw new Error(`[deriveExport] ${spec.name}.${rm.field} 缺少必填引用映射`)
+        throw ((sfErrorP027, sfErrorP115) => new SfProjectCopyError("/source_eee6afcdc310020f64d45f68", `[deriveExport] ${sfErrorP027}.${sfErrorP115} 缺少必填引用映射`, {p0: sfErrorP027, p1: sfErrorP115}))(`${(spec.name)}`, `${(rm.field)}`)
       }
     }
     obj[rm.exportAs] = mapped
@@ -262,7 +263,7 @@ function toExportRow(
           review.preserve(rr.field, obj[rr.field], '数组中有无法确认的旧库坐标或原字段不可解析')
       }
       if (rr.onUnmapped === 'require' && mapped.some(id => id == null)) {
-        throw new Error(`[deriveExport] ${spec.name}.${rr.field} 缺少必填引用映射`)
+        throw ((sfErrorP026, sfErrorP114) => new SfProjectCopyError("/source_eee6afcdc310020f64d45f68", `[deriveExport] ${sfErrorP026}.${sfErrorP114} 缺少必填引用映射`, {p0: sfErrorP026, p1: sfErrorP114}))(`${(spec.name)}`, `${(rr.field)}`)
       }
       obj[rr.exportAs] = mapped.filter((id): id is number => id != null)
       // Portable shadow indexes are authoritative; local numeric IDs must not
@@ -316,18 +317,18 @@ function toExportRow(
     if (locator?.kind === 'field' && (locator.owner === 'world' || locator.owner === 'work')) {
       const ownerMap = idMaps.get(locator.owner === 'world' ? 'worlds' : 'works')
       const portableId = ownerMap?.get(row[locator.field])
-      if (portableId == null) throw new Error(`[strictExport] ${spec.name}.${locator.field} 缺失或越界`)
+      if (portableId == null) throw ((sfErrorP025, sfErrorP113) => new SfProjectCopyError("/source_1e4ba2462cd68920303d8b41", `[strictExport] ${sfErrorP025}.${sfErrorP113} 缺失或越界`, {p0: sfErrorP025, p1: sfErrorP113}))(`${(spec.name)}`, `${(locator.field)}`)
       obj[locator.owner === 'world' ? '_worldOwnerExportId' : '_workOwnerExportId'] = portableId
       delete obj.worldId
       delete obj.workId
     } else if (locator?.kind === 'exclusive-fields') {
       const hasWorld = row[locator.worldField] != null
       const hasWork = row[locator.workField] != null
-      if (hasWorld === hasWork) throw new Error(`[strictExport] ${spec.name} 必须且只能有一个 owner`)
+      if (hasWorld === hasWork) throw ((sfErrorP024) => new SfProjectCopyError("/source_452952f783ce39e9e9dd574b", `[strictExport] ${sfErrorP024} 必须且只能有一个 owner`, {p0: sfErrorP024}))(`${(spec.name)}`)
       const kind = hasWorld ? 'world' : 'work'
       const portableId = idMaps.get(kind === 'world' ? 'worlds' : 'works')
         ?.get(row[hasWorld ? locator.worldField : locator.workField])
-      if (portableId == null) throw new Error(`[strictExport] ${spec.name} owner 缺失或越界`)
+      if (portableId == null) throw ((sfErrorP023) => new SfProjectCopyError("/source_27072ae5a2f1f355b4feb4c2", `[strictExport] ${sfErrorP023} owner 缺失或越界`, {p0: sfErrorP023}))(`${(spec.name)}`)
       obj[kind === 'world' ? '_worldOwnerExportId' : '_workOwnerExportId'] = portableId
       delete obj.worldId
       delete obj.workId
@@ -335,17 +336,17 @@ function toExportRow(
       const hasWork = row[locator.workField] != null
       const hasInstance = row[locator.instanceField] != null
       const hasWorld = locator.worldField != null && row[locator.worldField] != null
-      if (Number(hasWork) + Number(hasInstance) + Number(hasWorld) !== 1) throw new Error(`[strictExport] ${spec.name} 必须且只能有一个 owner`)
+      if (Number(hasWork) + Number(hasInstance) + Number(hasWorld) !== 1) throw ((sfErrorP022) => new SfProjectCopyError("/source_452952f783ce39e9e9dd574b", `[strictExport] ${sfErrorP022} 必须且只能有一个 owner`, {p0: sfErrorP022}))(`${(spec.name)}`)
       if (hasWorld) {
         const portableId = idMaps.get('worlds')?.get(row[locator.worldField!])
-        if (portableId == null) throw new Error(`[strictExport] ${spec.name} World owner 缺失或越界`)
+        if (portableId == null) throw ((sfErrorP021) => new SfProjectCopyError("/source_d52458bd48d02da84d57973f", `[strictExport] ${sfErrorP021} World owner 缺失或越界`, {p0: sfErrorP021}))(`${(spec.name)}`)
         obj._worldOwnerExportId = portableId
       } else if (hasWork) {
         const portableId = idMaps.get('works')?.get(row[locator.workField])
-        if (portableId == null) throw new Error(`[strictExport] ${spec.name} Work owner 缺失或越界`)
+        if (portableId == null) throw ((sfErrorP020) => new SfProjectCopyError("/source_0f6a56fb1b2fed44d4a4866f", `[strictExport] ${sfErrorP020} Work owner 缺失或越界`, {p0: sfErrorP020}))(`${(spec.name)}`)
         obj._workOwnerExportId = portableId
       } else if (!Number.isInteger(obj._productRuntimeSessionExportId)) {
-        throw new Error(`[strictExport] ${spec.name} Instance owner 缺失或越界`)
+        throw ((sfErrorP019) => new SfProjectCopyError("/source_1b7bc8ef170631c46499f78b", `[strictExport] ${sfErrorP019} Instance owner 缺失或越界`, {p0: sfErrorP019}))(`${(spec.name)}`)
       } else {
         obj._instanceOwnerExportId = obj._productRuntimeSessionExportId
       }
@@ -371,10 +372,10 @@ function remapJsonIdPathsForExport(
   if (value == null) return null
   let parsed: unknown
   try { parsed = typeof value === 'string' ? JSON.parse(value) : structuredClone(value) } catch {
-    throw new Error(`[deriveExport] ${label} 不是合法 JSON`)
+    throw ((sfErrorP018) => new SfProjectCopyError("/source_221efc92e5c9ef61da9a9504", `[deriveExport] ${sfErrorP018} 不是合法 JSON`, {p0: sfErrorP018}))(`${(label)}`)
   }
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-    throw new Error(`[deriveExport] ${label} 必须是 JSON 对象`)
+    throw ((sfErrorP017) => new SfProjectCopyError("/source_011a4fdf4cf4f589ce118771", `[deriveExport] ${sfErrorP017} 必须是 JSON 对象`, {p0: sfErrorP017}))(`${(label)}`)
   }
   for (const path of paths) {
     const parts = path.split('.').filter(Boolean)
@@ -383,7 +384,7 @@ function remapJsonIdPathsForExport(
     const owners: Array<Record<string, unknown>> = []
     const visit = (value: unknown, index: number): void => {
       if (!value || typeof value !== 'object') {
-        if (onUnmapped === 'require') throw new Error(`[deriveExport] ${label}.${path} 缺失`)
+        if (onUnmapped === 'require') throw ((sfErrorP016, sfErrorP112) => new SfProjectCopyError("/source_5b0c92d06c63106a42eb9223", `[deriveExport] ${sfErrorP016}.${sfErrorP112} 缺失`, {p0: sfErrorP016, p1: sfErrorP112}))(`${(label)}`, `${(path)}`)
         return
       }
       const part = parts[index]
@@ -392,7 +393,7 @@ function remapJsonIdPathsForExport(
           for (const child of value) visit(child, index + 1)
           return
         }
-        if (onUnmapped === 'require') throw new Error(`[deriveExport] ${label}.${path} 缺失`)
+        if (onUnmapped === 'require') throw ((sfErrorP015, sfErrorP111) => new SfProjectCopyError("/source_5b0c92d06c63106a42eb9223", `[deriveExport] ${sfErrorP015}.${sfErrorP111} 缺失`, {p0: sfErrorP015, p1: sfErrorP111}))(`${(label)}`, `${(path)}`)
         return
       }
       const owner = value as Record<string, unknown>
@@ -405,7 +406,7 @@ function remapJsonIdPathsForExport(
         return
       }
       if (!(part in owner)) {
-        if (onUnmapped === 'require') throw new Error(`[deriveExport] ${label}.${path} 缺失`)
+        if (onUnmapped === 'require') throw ((sfErrorP014, sfErrorP110) => new SfProjectCopyError("/source_5b0c92d06c63106a42eb9223", `[deriveExport] ${sfErrorP014}.${sfErrorP110} 缺失`, {p0: sfErrorP014, p1: sfErrorP110}))(`${(label)}`, `${(path)}`)
         return
       }
       visit(owner[part], index + 1)
@@ -413,20 +414,20 @@ function remapJsonIdPathsForExport(
     visit(parsed, 0)
     for (const owner of owners) {
       if (!(field in owner)) {
-        if (onUnmapped === 'require') throw new Error(`[deriveExport] ${label}.${path} 缺失`)
+        if (onUnmapped === 'require') throw ((sfErrorP013, sfErrorP19) => new SfProjectCopyError("/source_5b0c92d06c63106a42eb9223", `[deriveExport] ${sfErrorP013}.${sfErrorP19} 缺失`, {p0: sfErrorP013, p1: sfErrorP19}))(`${(label)}`, `${(path)}`)
         if (onUnmapped === 'require-if-present') continue
       }
       const localId = owner[field]
       if (localId == null) {
         if (onUnmapped !== 'null') {
-          throw new Error(`[deriveExport] ${label}.${path} 缺少便携映射`)
+          throw ((sfErrorP012, sfErrorP18) => new SfProjectCopyError("/source_1f0840966a76ab78794d41b1", `[deriveExport] ${sfErrorP012}.${sfErrorP18} 缺少便携映射`, {p0: sfErrorP012, p1: sfErrorP18}))(`${(label)}`, `${(path)}`)
         }
         owner[field] = null
         continue
       }
       const portableId = typeof localId === 'number' ? idMap?.get(localId) : undefined
       if (portableId == null && onUnmapped !== 'null') {
-        throw new Error(`[deriveExport] ${label}.${path} 缺少便携映射`)
+        throw ((sfErrorP011, sfErrorP17) => new SfProjectCopyError("/source_1f0840966a76ab78794d41b1", `[deriveExport] ${sfErrorP011}.${sfErrorP17} 缺少便携映射`, {p0: sfErrorP011, p1: sfErrorP17}))(`${(label)}`, `${(path)}`)
       }
       owner[field] = portableId ?? null
     }
@@ -442,7 +443,7 @@ function remapJsonIdPathsForExport(
           missing = true
           break
         }
-        throw new Error(`[deriveExport] ${label}.${keyed.path} keyed map 缺失`)
+        throw ((sfErrorP010, sfErrorP16) => new SfProjectCopyError("/source_8263310326b1f090e0f5e7dd", `[deriveExport] ${sfErrorP010}.${sfErrorP16} keyed map 缺失`, {p0: sfErrorP010, p1: sfErrorP16}))(`${(label)}`, `${(keyed.path)}`)
       }
       owner = child as Record<string, unknown>
     }
@@ -451,21 +452,21 @@ function remapJsonIdPathsForExport(
     if (field && !(field in owner) && onUnmapped === 'require-if-present') continue
     const current = field ? owner[field] : undefined
     if (!field || !current || typeof current !== 'object' || Array.isArray(current)) {
-      throw new Error(`[deriveExport] ${label}.${keyed.path} keyed map 无效`)
+      throw ((sfErrorP09, sfErrorP15) => new SfProjectCopyError("/source_1b43f9c7a37279f3fabe74ee", `[deriveExport] ${sfErrorP09}.${sfErrorP15} keyed map 无效`, {p0: sfErrorP09, p1: sfErrorP15}))(`${(label)}`, `${(keyed.path)}`)
     }
     const rebuilt: Record<string, unknown> = {}
     for (const value of Object.values(current as Record<string, unknown>)) {
       if (!value || typeof value !== 'object' || Array.isArray(value)) {
-        throw new Error(`[deriveExport] ${label}.${keyed.path} keyed map value 无效`)
+        throw ((sfErrorP08, sfErrorP14) => new SfProjectCopyError("/source_849a547898b0b56bec903ce0", `[deriveExport] ${sfErrorP08}.${sfErrorP14} keyed map value 无效`, {p0: sfErrorP08, p1: sfErrorP14}))(`${(label)}`, `${(keyed.path)}`)
       }
       const row = value as Record<string, unknown>
       const values = keyed.keyFields.map(key => row[key])
       if (values.some(candidate => typeof candidate !== 'string' && typeof candidate !== 'number')) {
-        throw new Error(`[deriveExport] ${label}.${keyed.path} keyed map identity 无效`)
+        throw ((sfErrorP07, sfErrorP13) => new SfProjectCopyError("/source_cc424ef2dd509509a635b162", `[deriveExport] ${sfErrorP07}.${sfErrorP13} keyed map identity 无效`, {p0: sfErrorP07, p1: sfErrorP13}))(`${(label)}`, `${(keyed.path)}`)
       }
       const key = values.map(String).join(keyed.separator)
       if (!key || key in rebuilt) {
-        throw new Error(`[deriveExport] ${label}.${keyed.path} keyed map identity 重复`)
+        throw ((sfErrorP06, sfErrorP12) => new SfProjectCopyError("/source_ef52a8ef8eb61cf74a5093ec", `[deriveExport] ${sfErrorP06}.${sfErrorP12} keyed map identity 重复`, {p0: sfErrorP06, p1: sfErrorP12}))(`${(label)}`, `${(keyed.path)}`)
       }
       rebuilt[key] = value
     }
@@ -496,7 +497,7 @@ async function captureProjectExportInTransaction(
   includeReferenceReview = false,
 ): Promise<CapturedProjectExportSnapshot> {
   const project = await db.projects.get(projectId)
-  if (!project) throw new Error('项目不存在')
+  if (!project) throw new SfProjectCopyError("/source_b2667460b6a934fa17995ffb", '项目不存在')
 
   const specs = PROJECT_TABLES.filter(s => s.exportable && s.name !== 'projects')
 
@@ -524,7 +525,7 @@ async function captureProjectExportInTransaction(
   await Dexie.waitFor(assertNarrativeLineageRowsV1(rowsByTable, 'local'))
   // 第二遍:逐行转导出对象
   const projectSpec = REGISTRY_BY_NAME.get('projects')
-  if (!projectSpec) throw new Error('[deriveExport] PROJECT_TABLES 缺少 projects 根表')
+  if (!projectSpec) throw new SfProjectCopyError("/source_6fb13beb83b431fd8c6aaeee", '[deriveExport] PROJECT_TABLES 缺少 projects 根表')
   const projectData = toExportRow(projectSpec, project, 0, idMaps, strictOwners)
   const result: any = {
     version,
@@ -614,24 +615,24 @@ async function portableizeSnapshot(snapshot: CapturedProjectExportSnapshot, opti
         )
         buffer = Dexie.currentTransaction ? await Dexie.waitFor(read) : await read
       }
-      if (!buffer) throw new Error(`[deriveExport] ${spec.name}.${dataField} 不是便携二进制`)
+      if (!buffer) throw ((sfErrorP05, sfErrorP1) => new SfProjectCopyError("/source_3460a8f5bbf251198627770a", `[deriveExport] ${sfErrorP05}.${sfErrorP1} 不是便携二进制`, {p0: sfErrorP05, p1: sfErrorP1}))(`${(spec.name)}`, `${(dataField)}`)
 
       let mimeType = blobLike?.type || 'application/octet-stream'
       if (row[portableData.stateField] !== 'ready') {
-        throw new Error(`[deriveExport] ${spec.name} 只允许导出 ready 共享媒资`)
+        throw ((sfErrorP04) => new SfProjectCopyError("/source_a317e30500733dab86ae9830", `[deriveExport] ${sfErrorP04} 只允许导出 ready 共享媒资`, {p0: sfErrorP04}))(`${(spec.name)}`)
       }
       if (row[portableData.sizeField] !== buffer.byteLength) {
-        throw new Error(`[deriveExport] ${spec.name} 二进制大小与记录不一致`)
+        throw ((sfErrorP03) => new SfProjectCopyError("/source_984c466e6eb5e0b7d3ae69e9", `[deriveExport] ${sfErrorP03} 二进制大小与记录不一致`, {p0: sfErrorP03}))(`${(spec.name)}`)
       }
       const digestPromise = crypto.subtle.digest('SHA-256', buffer)
       const digest = Dexie.currentTransaction ? await Dexie.waitFor(digestPromise) : await digestPromise
       const hash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('')
       if (row[portableData.hashField] !== hash) {
-        throw new Error(`[deriveExport] ${spec.name} 二进制哈希与记录不一致`)
+        throw ((sfErrorP02) => new SfProjectCopyError("/source_c7596522be5ba70f931bd1b8", `[deriveExport] ${sfErrorP02} 二进制哈希与记录不一致`, {p0: sfErrorP02}))(`${(spec.name)}`)
       }
       const declaredMime = row[portableData.mimeField]
       if (typeof declaredMime !== 'string' || !declaredMime.trim()) {
-        throw new Error(`[deriveExport] ${spec.name} 缺少 MIME 类型`)
+        throw ((sfErrorP0) => new SfProjectCopyError("/source_54ce6e46a45779b3dd36c087", `[deriveExport] ${sfErrorP0} 缺少 MIME 类型`, {p0: sfErrorP0}))(`${(spec.name)}`)
       }
       mimeType = declaredMime
       row[portableData.backendField] = 'indexeddb'
@@ -671,13 +672,13 @@ export async function deriveStrictExportProjectSnapshot(
   const snapshot = await Dexie.ignoreTransaction(() => portableizeSnapshot(captured))
   const worldExportId = snapshot.exportIds.get('worlds')?.get(ownership.scope.worldId)
   const workExportId = snapshot.exportIds.get('works')?.get(ownership.scope.workId)
-  if (worldExportId == null || workExportId == null) throw new Error('[strictExport] ownership 根不在导出快照中')
+  if (worldExportId == null || workExportId == null) throw new SfProjectCopyError("/source_da6f5e8fea43349da81da8f3", '[strictExport] ownership 根不在导出快照中')
   snapshot.data.ownership = {
     contractVersion: 1,
     worldExportId,
     workExportId,
   }
-  if (!ownership.scope.worldId || !ownership.scope.workId) throw new Error('[strictExport] ownership 根不完整')
+  if (!ownership.scope.worldId || !ownership.scope.workId) throw new SfProjectCopyError("/source_b5a3843e4de287e4cbf2ddee", '[strictExport] ownership 根不完整')
   if (captured.referenceReview.length > 0) {
     const content = [
       BACKUP_REFERENCE_REVIEW_TITLE,
@@ -706,7 +707,7 @@ export async function deriveStrictExportProjectSnapshotInCurrentTransaction(
   ownership: { worldId: number; workId: number },
 ): Promise<StrictProjectExportSnapshot> {
   if (!Dexie.currentTransaction) {
-    throw new Error('[strictExport] 当前事务快照只能在已打开的 Dexie 事务中派生')
+    throw new SfProjectCopyError("/source_40f7391aaffa88d586afb888", '[strictExport] 当前事务快照只能在已打开的 Dexie 事务中派生')
   }
   const captured = await captureProjectExportInTransaction(projectId, CURRENT_EXPORT_VERSION, true)
   // Conversion reads only the captured rows. Start it outside the transaction
@@ -717,7 +718,7 @@ export async function deriveStrictExportProjectSnapshotInCurrentTransaction(
   const worldExportId = snapshot.exportIds.get('worlds')?.get(ownership.worldId)
   const workExportId = snapshot.exportIds.get('works')?.get(ownership.workId)
   if (worldExportId == null || workExportId == null) {
-    throw new Error('[strictExport] 当前事务的 ownership 根不在导出快照中')
+    throw new SfProjectCopyError("/source_32f2f9c458809ed0b1752c83", '[strictExport] 当前事务的 ownership 根不在导出快照中')
   }
   snapshot.data.ownership = { contractVersion: 1, worldExportId, workExportId }
   return snapshot

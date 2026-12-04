@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Model name-only knowledge. It does not amend target, inventory, location or evidence-gate authority. */
 import type { WorkspaceScope } from '../types'
 import type { ContextResourceDescriptorV1, FrozenResourceScopeV1 } from '../registry/types'
@@ -40,7 +41,7 @@ export function createTtrpgOpenLearnedIdentityProviderV1() {
     providerVersion: 'ttrpg-open-learned-identities-provider-v1', normalizationVersion: 'ttrpg-open-learned-identities-json-v1', kinds: ['fact'], catalog })
 }
 async function catalog(scope: FrozenResourceScopeV1) {
-  if (!scope.productRuntimeSessionId || !scope.worldId || !scope.workId || !scope.runtimeActorKey || scope.runtimeActorKey === 'gm') throw new Error('[ttrpg-identities] 需要准确的团局与玩家 POV')
+  if (!scope.productRuntimeSessionId || !scope.worldId || !scope.workId || !scope.runtimeActorKey || scope.runtimeActorKey === 'gm') throw new SfProjectCopyError("/source_687c1aeae740d9e2b5b26ac4", '[ttrpg-identities] 需要准确的团局与玩家 POV')
   const workspace = await resolveScope({ scope: { projectId: scope.projectId, worldId: scope.worldId, workId: scope.workId } })
   const { context, loaded } = await readModel({ scope: workspace, sessionId: scope.productRuntimeSessionId, actorKey: scope.runtimeActorKey })
   const sourceKey = TTRPG_OPEN_LEARNED_IDENTITY_SOURCE_V1, prefix = `fact:ttrpg-open:${context.readEvidence.sessionKey}:${scope.runtimeActorKey}`

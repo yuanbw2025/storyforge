@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { captureTextOpenWorldTaskExecutionInputV1, assertTextOpenWorldBuildNewWorkV1 } from './source-admission'
 import { hashProductProductionValueV2, isSha256Hash } from '../product-production/hash'
 import { parseProductBuildQualityReportV1 } from '../product-production/adoption'
@@ -161,7 +162,7 @@ const V3_INPUT_ARTIFACT_SPECS = [
 ] as const
 
 function fail(message: string): never {
-  throw new Error(`[text-open-world-v3] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_ccdfa362d8ff36f8819633ac", `[text-open-world-v3] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function payload<T>(input: ProductProductionTaskExecutionInputV1, artifactKey: string): T {

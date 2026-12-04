@@ -1,7 +1,8 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { RuleActionDefinitionV1, TtrpgRuntimeActionEconomyV2 } from '../types'
 
 function fail(message: string): never {
-  throw new Error(`[ttrpg-action-economy] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_3007e24e71265fd3e4fbe1e1", `[ttrpg-action-economy] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function boundedInteger(value: unknown, label: string, minimum: number, maximum: number): number {

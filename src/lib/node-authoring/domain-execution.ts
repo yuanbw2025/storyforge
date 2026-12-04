@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { assertCurrentProseInstructionLanguageV1 } from '../../i18n/prose-authoring'
 import { parseProseInstructionLanguageV1, ProseInstructionErrorV1, type ProseInstructionLanguageV1 } from '../../i18n/prose-authoring-source'
 import { parseStoryArcInstructionLanguageV1, StoryArcInstructionErrorV1, type StoryArcInstructionLanguageV1 } from '../../i18n/story-arc-generation-source'
@@ -195,7 +196,7 @@ function creativeReliabilitySettings(input: DomainExecutionInput) {
 
 function registeredSingleField(input: DomainExecutionInput): string {
   const fields = AUTHORING_NODE_BY_ID.get(input.node.templateId)?.writes?.fields ?? []
-  if (fields.length !== 1) throw new Error(`节点 ${input.node.templateId} 缺少唯一字段写回契约。`)
+  if (fields.length !== 1) throw ((sfErrorP04) => new SfProjectCopyError("/source_17e7f6df2faa66c0b7f5076c", `节点 ${sfErrorP04} 缺少唯一字段写回契约。`, {p0: sfErrorP04}))(`${(input.node.templateId)}`)
   return fields[0]!
 }
 
@@ -216,12 +217,12 @@ async function domainBinding(input: DomainExecutionInput) {
 async function executeWorldviewField(input: DomainExecutionInput, sourceNode: AuthoringNodeInstance): Promise<DomainExecutionResult> {
   if (input.instructionLanguage) await prepareWorldFieldGenerationLocale(input.instructionLanguage.locale)
   const count = generationCount(input.node, input.inputs)
-  if (input.nodeRunId == null) throw new Error('正式世界观节点需要真实 NodeRun；未发送模型请求。')
+  if (input.nodeRunId == null) throw new SfProjectCopyError("/source_4b11c5312c8c8650d3089b16", '正式世界观节点需要真实 NodeRun；未发送模型请求。')
   let producer: ReturnType<typeof createNodeFieldProducerV1> | undefined
   const scope = await resolveDomainScope(input)
   const targetField = registeredSingleField(input)
   if (!WORLDVIEW_AGENT_FIELDS.includes(targetField as WorldviewAgentField)) {
-    throw new Error(`世界观节点 ${input.node.templateId} 的字段 ${targetField} 未登记为可生成字段。`)
+    throw ((sfErrorP03, sfErrorP13) => new SfProjectCopyError("/source_0eb59fa05b361e55c9352533", `世界观节点 ${sfErrorP03} 的字段 ${sfErrorP13} 未登记为可生成字段。`, {p0: sfErrorP03, p1: sfErrorP13}))(`${(input.node.templateId)}`, `${(targetField)}`)
   }
   const field = targetField as WorldviewAgentField
   const prepared = await prepareWorldviewFieldCopilot({
@@ -242,10 +243,10 @@ async function executeWorldviewField(input: DomainExecutionInput, sourceNode: Au
     generationOverrides: generationOverrides(input.node, input.inputs),
     signal: input.signal,
   }, { runModel: (assertCurrent, ...args) => {
-    if (!producer) throw new Error('世界观候选尚未绑定真实生产槽位。')
+    if (!producer) throw new SfProjectCopyError("/source_2a5667849d879d8991c0d6c3", '世界观候选尚未绑定真实生产槽位。')
     return producer.runModel(assertCurrent, ...args)
   } })
-  if (prepared.targetField !== field) throw new Error('世界观节点与字段 Copilot 解析出的目标不一致。')
+  if (prepared.targetField !== field) throw new SfProjectCopyError("/source_d50c3b4bf7bacc16b873ba5a", '世界观节点与字段 Copilot 解析出的目标不一致。')
   const binding = await domainBinding(input)
   const variants: string[] = []
   const creativeArtifacts: CreativeArtifactV1[] = []
@@ -279,12 +280,12 @@ async function executeWorldviewField(input: DomainExecutionInput, sourceNode: Au
 
 async function executeStoryCoreField(input: DomainExecutionInput, sourceNode: AuthoringNodeInstance): Promise<DomainExecutionResult> {
   const count = generationCount(input.node, input.inputs)
-  if (input.nodeRunId == null) throw new Error('正式故事核心节点需要真实 NodeRun；未发送模型请求。')
+  if (input.nodeRunId == null) throw new SfProjectCopyError("/source_f4e4078c0a0bda8fb59ca413", '正式故事核心节点需要真实 NodeRun；未发送模型请求。')
   let producer: ReturnType<typeof createNodeFieldProducerV1> | undefined
   const scope = await resolveDomainScope(input)
   const targetField = registeredSingleField(input)
   if (!STORY_CORE_FIELDS.includes(targetField as StoryCoreField)) {
-    throw new Error(`故事节点 ${input.node.templateId} 的字段 ${targetField} 未登记为可生成字段。`)
+    throw ((sfErrorP02, sfErrorP12) => new SfProjectCopyError("/source_8f82920d2679dc85876c3ee9", `故事节点 ${sfErrorP02} 的字段 ${sfErrorP12} 未登记为可生成字段。`, {p0: sfErrorP02, p1: sfErrorP12}))(`${(input.node.templateId)}`, `${(targetField)}`)
   }
   const field = targetField as StoryCoreField
   const prepared = await prepareStoryCoreCopilot({
@@ -305,10 +306,10 @@ async function executeStoryCoreField(input: DomainExecutionInput, sourceNode: Au
     generationOverrides: generationOverrides(input.node, input.inputs),
     signal: input.signal,
   }, { runModel: (assertCurrent, ...args) => {
-    if (!producer) throw new Error('故事核心候选尚未绑定真实生产槽位。')
+    if (!producer) throw new SfProjectCopyError("/source_55d8cdf20e3fc1ac572e7cd0", '故事核心候选尚未绑定真实生产槽位。')
     return producer.runModel(assertCurrent, ...args)
   } })
-  if (prepared.targetField !== field) throw new Error('故事节点与字段 Copilot 解析出的目标不一致。')
+  if (prepared.targetField !== field) throw new SfProjectCopyError("/source_3f7041cdbea205462b110e29", '故事节点与字段 Copilot 解析出的目标不一致。')
   const binding = await domainBinding(input)
   const variants: string[] = []
   const creativeArtifacts: CreativeArtifactV1[] = []
@@ -344,7 +345,7 @@ async function executeCharacterSupplement(input: DomainExecutionInput): Promise<
   const scope = await resolveDomainScope(input)
   const targetField = registeredSingleField(input)
   const dimension = CHARACTER_DIMENSIONS.find(item => item.key === targetField)?.key
-  if (!dimension) throw new Error(`角色节点 ${input.node.templateId} 的字段 ${targetField} 未登记为角色维度。`)
+  if (!dimension) throw ((sfErrorP0, sfErrorP1) => new SfProjectCopyError("/source_9bcd15c70cc259331ee9bca5", `角色节点 ${sfErrorP0} 的字段 ${sfErrorP1} 未登记为角色维度。`, {p0: sfErrorP0, p1: sfErrorP1}))(`${(input.node.templateId)}`, `${(targetField)}`)
   const characterId = await resolveAuthoringBoundRecordId({
     node: input.node,
     projectId: input.projectId,
@@ -352,7 +353,7 @@ async function executeCharacterSupplement(input: DomainExecutionInput): Promise<
     worldGroupId: input.worldGroupId,
     target: 'characters',
   })
-  if (characterId == null) throw new Error('角色维度节点必须先绑定一个目标角色，才能复用分步骤补全流程。')
+  if (characterId == null) throw new SfProjectCopyError("/source_3c414d75194978e249bdb379", '角色维度节点必须先绑定一个目标角色，才能复用分步骤补全流程。')
   const prepared = await prepareCharacterSupplementCopilotV1({
     projectId: input.projectId,
     scope,
@@ -833,7 +834,7 @@ async function resolveOrganizationChapter(input: DomainExecutionInput) {
   }
   const chapter = candidates[0]!
   const outline = outlineById.get(chapter.outlineNodeId)
-  if (!outline?.id) throw new Error('目标章节缺少有效的大纲节点。')
+  if (!outline?.id) throw new SfProjectCopyError("/source_c7ca6d984348c9b4c7222bbd", '目标章节缺少有效的大纲节点。')
   return { chapter, outline, scope }
 }
 
@@ -844,7 +845,7 @@ async function executeChapterOrganization(input: DomainExecutionInput): Promise<
   const { assembled, chapterText, messages, sourceHash, characters, visibleRelations, foreshadows } = await readOrganizationNodeSource({
     projectId: input.projectId, scope, worldGroupId: input.worldGroupId, chapter, policy: canonicalContext,
   })
-  if (!chapterText) throw new Error('目标章节没有可整理的正文。')
+  if (!chapterText) throw new SfProjectCopyError("/source_410e1210c54b7f56487fb080", '目标章节没有可整理的正文。')
   const tracker = new AgentTeamBudgetTracker(organizationBudgetProfile(contextBudgetValue))
   if (configText(input.node, 'request')) messages.push({ role: 'user', content: configText(input.node, 'request') })
   if (input.assertResumeSourcesCurrent) await input.assertResumeSourcesCurrent()
@@ -879,7 +880,7 @@ async function executeChapterOrganization(input: DomainExecutionInput): Promise<
     foreshadows,
     budget: tracker.snapshot(),
   })
-  if (!parsed) throw new Error('整理本章返回的 JSON 无法解析；没有写入任何项目数据。')
+  if (!parsed) throw new SfProjectCopyError("/source_c53c24a7895a41b936967c79", '整理本章返回的 JSON 无法解析；没有写入任何项目数据。')
   return {
     output: JSON.stringify(parsed, null, 2),
     semantic: 'continuity.report',
@@ -909,7 +910,7 @@ async function executeFactNode(input: DomainExecutionInput): Promise<DomainExecu
   const { assembled, chapterText, messages, sourceHash } = await readFactNodeSource({
     projectId: input.projectId, scope, worldGroupId: input.worldGroupId, chapter, policy: canonicalContext,
   })
-  if (!chapterText) throw new Error('目标章节没有可抽取事实的正文。')
+  if (!chapterText) throw new SfProjectCopyError("/source_9c1de95088cc47e82bea5733", '目标章节没有可抽取事实的正文。')
   if (configText(input.node, 'request')) messages.push({ role: 'user', content: configText(input.node, 'request') })
   if (input.assertResumeSourcesCurrent) await input.assertResumeSourcesCurrent()
   const raw = await chat(messages, input.aiConfig, {
@@ -1030,7 +1031,7 @@ export async function adoptDomainCandidate(input: {
   worldGroupId: number | null
 }): Promise<AdoptResult | null> {
   const scope = await resolveDomainScope(input)
-  if (input.domain.kind === 'quality-review') throw new Error('全文阅读报告只读，不能采纳为正文；请打开审修面板选择问题。')
+  if (input.domain.kind === 'quality-review') throw new SfProjectCopyError("/source_060ddff1231fa5f3a35158df", '全文阅读报告只读，不能采纳为正文；请打开审修面板选择问题。')
   if (input.domain.kind === 'quality-revision') {
     const result = await adoptQualityAuthoringRevisionV1({ ...input, domain: input.domain })
     return { ...emptyAdoptResult(), written: [{ id: result.chapterId, fields: ['content', 'wordCount'] }] }
@@ -1083,7 +1084,7 @@ export async function adoptDomainCandidate(input: {
     try {
       candidate = JSON.parse(input.output) as Record<string, unknown>
     } catch {
-      throw new Error('角色关系候选必须是合法 JSON；请重新运行关系节点。')
+      throw new SfProjectCopyError("/source_6cb6f378e1fe61eeccb55d24", '角色关系候选必须是合法 JSON；请重新运行关系节点。')
     }
     const { candidateHash: _candidateHash, ...body } = candidate
     const computedHash = await hashCanonicalValue(body)
@@ -1093,7 +1094,7 @@ export async function adoptDomainCandidate(input: {
       || computedHash !== input.domain.candidateHash
       || !Array.isArray(candidate.relations)
       || candidate.relations.length !== input.domain.candidateCount
-    ) throw new Error('角色关系候选已被编辑或证据不完整；请重新运行关系节点后再采纳。')
+    ) throw new SfProjectCopyError("/source_a8d095008f25644f7cb0e3d4", '角色关系候选已被编辑或证据不完整；请重新运行关系节点后再采纳。')
     const result = await adoptCharacterRelationshipCandidateV1({
       scope,
       runId: input.domain.producerRunId,
@@ -1136,7 +1137,7 @@ export async function adoptDomainCandidate(input: {
     if (!current
       || !await assertRecordInScope(scope, 'outlineNodes', current, { owner: 'work' })
       || current.summary !== input.domain.chapterSummary) {
-      throw new Error('目标章纲已变化，请重新运行细纲节点后再采纳。')
+      throw new SfProjectCopyError("/source_6a989ad9228657e7797dcc00", '目标章纲已变化，请重新运行细纲节点后再采纳。')
     }
     const [characters, foreshadows] = await Promise.all([
       readOwnedRows<any>(scope, 'characters', { owner: 'world' }),
@@ -1178,7 +1179,7 @@ export async function adoptDomainCandidate(input: {
     try {
       candidate = JSON.parse(input.output) as ChapterOrganizationCandidate
     } catch {
-      throw new Error('整理本章候选必须是合法 JSON；请先修正候选后再采纳。')
+      throw new SfProjectCopyError("/source_bbae1aea697a36db5c02c80f", '整理本章候选必须是合法 JSON；请先修正候选后再采纳。')
     }
     if (
       candidate.type !== 'chapter-organization'
@@ -1186,10 +1187,10 @@ export async function adoptDomainCandidate(input: {
       || candidate.chapterId !== input.domain.chapterId
       || candidate.sourceTextHash !== input.domain.sourceTextHash
     ) {
-      throw new Error('整理本章候选的项目、章节或来源 hash 不匹配，请重新运行节点。')
+      throw new SfProjectCopyError("/source_5cfbd0a8ea06e166c2659f2e", '整理本章候选的项目、章节或来源 hash 不匹配，请重新运行节点。')
     }
     if (!await isChapterOrganizationCurrent(candidate)) {
-      throw new Error('章节正文已变化，这批整理候选已过期；请重新运行“整理本章”。')
+      throw new SfProjectCopyError("/source_1c626f360e4f6a84003e1f12", '章节正文已变化，这批整理候选已过期；请重新运行“整理本章”。')
     }
     const run = await persistChapterOrganizationCandidate(candidate)
     const adopted = await adoptChapterOrganizationSelection({
@@ -1210,14 +1211,14 @@ export async function adoptDomainCandidate(input: {
         chapterContent: normalizeChapterText(sourceChapter?.content ?? ''),
       })
     } catch {
-      throw new Error('事实候选必须是合法 JSON；请先修正候选后再采纳。')
+      throw new SfProjectCopyError("/source_8551d2caede9fa36ee4ca8ec", '事实候选必须是合法 JSON；请先修正候选后再采纳。')
     }
     const chapter = await db.chapters.get(input.domain.chapterId)
     if (!chapter || !await assertRecordInScope(scope, 'chapters', chapter, { owner: 'work' })) {
-      throw new Error('事实候选来源章节不存在或不属于当前作品。')
+      throw new SfProjectCopyError("/source_e67e4d4577239fc41d527813", '事实候选来源章节不存在或不属于当前作品。')
     }
     if (await hashChapterText(chapter.content || '') !== input.domain.sourceTextHash) {
-      throw new Error('章节正文已变化，这批事实候选已过期；请重新运行事实节点。')
+      throw new SfProjectCopyError("/source_a9958fac74831668fc30a16a", '章节正文已变化，这批事实候选已过期；请重新运行事实节点。')
     }
     const result = await adoptFactCandidates({
       projectId: input.projectId,

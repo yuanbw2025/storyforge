@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -61,7 +62,7 @@ function useStateCardLocalSave(card: StateCard | null) {
     void db.stateCards.get(id).then(async actual => {
       if (!actual || Reflect.get(actual, 'ragDocumentId') !== expectedUid || !isPortableResourceUidV1(Reflect.get(actual, 'ragDocumentId'), 'state-card')
         || !await assertRecordInScope(target, 'stateCards', actual, { owner: 'work' }) || actual.fields !== expected
-        || !inspectStateFields(actual.fields).ok) throw new Error('状态本机保存尚未确认。')
+        || !inspectStateFields(actual.fields).ok) throw new SfProjectCopyError("/source_4e75d6069f221ad181669185", '状态本机保存尚未确认。')
       if (active) setConfirmed(key)
     }).catch(() => { if (active) setConfirmed(null) })
     return () => { active = false }
@@ -205,7 +206,7 @@ export default function StatePanel({ project, onOpenInventory, initialStateCardI
           ownerKey={ownerKey}
           chapterTitle={targetCard.lastChapterId ? chapterById.get(targetCard.lastChapterId)?.title : undefined}
           onSave={(fields, expectedFields) => {
-            if (!scope) return Promise.reject(new Error('当前作品身份不完整，输入已保留。'))
+            if (!scope) return Promise.reject(new SfProjectCopyError("/source_beb1c0dfd89c6ee00f9b1858", '当前作品身份不完整，输入已保留。'))
             return updateCard(targetCard.id!, { fields: stringifyFields(fields) }, { expectedFields, scope }).then(() => setEditError(''))
           }}
         />
@@ -240,7 +241,7 @@ export default function StatePanel({ project, onOpenInventory, initialStateCardI
                 onToggleEdit={() => toggleCharacter(character.id!)}
                 onClose={() => { setEditError(''); setEditingCharacter(current => current === character.id ? null : current) }}
                 onSave={async (fields, expectedFields) => {
-                  if (!scope) throw new Error('当前作品身份不完整，输入已保留。')
+                  if (!scope) throw new SfProjectCopyError("/source_beb1c0dfd89c6ee00f9b1858", '当前作品身份不完整，输入已保留。')
                   if (card?.id) {
                     await updateCard(card.id, { fields: stringifyFields(fields) }, { expectedFields, scope })
                   } else {
@@ -341,7 +342,7 @@ function StateFieldsEditor({ rawFields, sourceKey, onSave, onClose, confirmed }:
       baselineDraft.current = submittedDraft
       dirty.current = stringifyFields(draftRef.current) !== submittedDraft
       editedSession.current = dirty.current
-      if (dirty.current) throw new Error('保存期间收到新输入，前一版本已保存；新输入仍保留，请再次保存。')
+      if (dirty.current) throw new SfProjectCopyError("/source_0a839b99cdf9db8ed4fe9d86", '保存期间收到新输入，前一版本已保存；新输入仍保留，请再次保存。')
     }).catch(cause => {
       dirty.current = true
       errorRef.current = cause instanceof Error ? cause.message : '状态保存失败，输入已保留。'

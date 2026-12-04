@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 /**
  * NS-4 · AI 事实抽取适配器（章节正文 → TemporalFact 候选）。
  *
@@ -110,23 +111,23 @@ export function parseCanonicalFactCandidateDraftV1(args: {
   try {
     parsed = JSON.parse(args.raw)
   } catch {
-    throw new Error('事实候选必须是合法 JSON。')
+    throw new SfProjectCopyError("/source_2ba0cda86ddd8e6e0d986210", '事实候选必须是合法 JSON。')
   }
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-    throw new Error('事实候选根必须是对象。')
+    throw new SfProjectCopyError("/source_a52e858ae70bcd43d27b9885", '事实候选根必须是对象。')
   }
   const root = parsed as Record<string, unknown>
   if (Object.keys(root).length !== 1 || !Array.isArray(root.facts)) {
-    throw new Error('事实候选只能包含 facts 数组。')
+    throw new SfProjectCopyError("/source_2391673b06b9af01d6ef6ded", '事实候选只能包含 facts 数组。')
   }
   return root.facts.map((raw, index): ExtractedFactCandidate => {
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
-      throw new Error(`事实候选 facts[${index}] 必须是对象。`)
+      throw ((sfErrorP04) => new SfProjectCopyError("/source_5a83b453d6de6ad6e49cd5d0", `事实候选 facts[${sfErrorP04}] 必须是对象。`, {p0: sfErrorP04}))(`${(index)}`)
     }
     const item = raw as Record<string, unknown>
     const allowed = new Set(['subjectName', 'predicate', 'factKind', 'value', 'objectName', 'sourceQuote'])
     const unknown = Object.keys(item).filter(key => !allowed.has(key))
-    if (unknown.length) throw new Error(`事实候选 facts[${index}] 含非当前字段：${unknown.join('、')}。`)
+    if (unknown.length) throw ((sfErrorP03, sfErrorP1) => new SfProjectCopyError("/source_558a8ed3711a4fefdbe1dd3f", `事实候选 facts[${sfErrorP03}] 含非当前字段：${sfErrorP1}。`, {p0: sfErrorP03, p1: sfErrorP1}))(`${(index)}`, `${(unknown.join('、'))}`)
 
     const subjectName = typeof item.subjectName === 'string' ? item.subjectName.trim() : ''
     const predicate = typeof item.predicate === 'string' ? item.predicate.trim() : ''
@@ -134,10 +135,10 @@ export function parseCanonicalFactCandidateDraftV1(args: {
     const spec = FACT_PREDICATE_REGISTRY.find(entry => entry.key === predicate)
     const value = spec ? normalizeFactValue(spec, item.value) : null
     if (!spec || !subjectName || !value || item.factKind !== spec.factKind) {
-      throw new Error(`事实候选 facts[${index}] 的主体、谓词、类型或值无效。`)
+      throw ((sfErrorP02) => new SfProjectCopyError("/source_c66066e594b85d1d225c7774", `事实候选 facts[${sfErrorP02}] 的主体、谓词、类型或值无效。`, {p0: sfErrorP02}))(`${(index)}`)
     }
     if (!sourceQuote || !args.chapterContent.includes(sourceQuote)) {
-      throw new Error(`事实候选 facts[${index}] 的逐字证据不在当前正文中。`)
+      throw ((sfErrorP0) => new SfProjectCopyError("/source_09e299d9407c08fb593f825d", `事实候选 facts[${sfErrorP0}] 的逐字证据不在当前正文中。`, {p0: sfErrorP0}))(`${(index)}`)
     }
     const objectName = typeof item.objectName === 'string' && item.objectName.trim()
       ? item.objectName.trim()

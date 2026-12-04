@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { prepareRegisteredContextLocale } from '../../../i18n/registered-context'
 import { requireFixedBudgetValueV1 } from '../finite-budget'
 import type {
@@ -94,7 +95,7 @@ function clampAttempts(value: number | undefined): number {
 
 function nonEmptyBindingValue(value: string, field: string): string {
   const normalized = value.trim()
-  if (!normalized || normalized.length > 160) throw new Error(`${field} 必须是 1-160 字符`)
+  if (!normalized || normalized.length > 160) throw ((sfErrorP04) => new SfProjectCopyError("/source_b5db83de2fe4c78c60ae9740", `${sfErrorP04} 必须是 1-160 字符`, {p0: sfErrorP04}))(`${(field)}`)
   return normalized
 }
 
@@ -123,9 +124,9 @@ export function buildReadOnlyAgentRunContractV1(input: {
   runtimeBindingHash: string
 }): AgentRunContractV1 {
   const objective = input.goal.trim()
-  if (!objective) throw new Error('Agent 目标不能为空')
+  if (!objective) throw new SfProjectCopyError("/source_0cdec70c60f2e5a06a304f87", 'Agent 目标不能为空')
   if (!/^[0-9a-f]{64}$/u.test(input.runtimeBindingHash)) {
-    throw new Error('runtimeBindingHash 必须是 SHA-256')
+    throw new SfProjectCopyError("/source_fa2a57050c238f196e165ef6", 'runtimeBindingHash 必须是 SHA-256')
   }
   const limits = resolveReadOnlyAgentLimits(input.limits)
   return {
@@ -172,7 +173,7 @@ function exactKeys(value: Record<string, unknown>, keys: readonly string[]): boo
 }
 
 function readCount(value: unknown, field: string): number {
-  if (!Number.isInteger(value) || Number(value) < 0) throw new Error(`${field} 不是非负整数`)
+  if (!Number.isInteger(value) || Number(value) < 0) throw ((sfErrorP03) => new SfProjectCopyError("/source_6bc1458ac1d6445b8c3294a0", `${sfErrorP03} 不是非负整数`, {p0: sfErrorP03}))(`${(field)}`)
   return Number(value)
 }
 
@@ -183,14 +184,14 @@ function parseResultCheckpoint(value: unknown): ReadOnlyAgentResultCheckpointV1 
     'version', 'kind', 'stepId', 'attempt', 'status', 'answer', 'steps',
     'toolCalls', 'totalTokens', 'toolResultTokens',
   ] as const
-  if (!exactKeys(record, keys)) throw new Error('只读 Agent 检查点字段不合法')
+  if (!exactKeys(record, keys)) throw new SfProjectCopyError("/source_73ffaa1b8a8c34008aa73b11", '只读 Agent 检查点字段不合法')
   if (record.version !== 1 || record.kind !== RESULT_KIND) return null
   if (record.stepId !== READ_ONLY_AGENT_DURABLE_STEP_ID_V1) {
-    throw new Error('只读 Agent 检查点 stepId 不匹配')
+    throw new SfProjectCopyError("/source_ddba037d91bcc16a101c09c4", '只读 Agent 检查点 stepId 不匹配')
   }
-  if (record.status !== 'completed') throw new Error('只读 Agent 结果检查点不是成功执行结果')
+  if (record.status !== 'completed') throw new SfProjectCopyError("/source_35c07e52c7d8366d7a79557f", '只读 Agent 结果检查点不是成功执行结果')
   if (typeof record.answer !== 'string' || !record.answer) {
-    throw new Error('只读 Agent 检查点 answer 缺失或超出上限')
+    throw new SfProjectCopyError("/source_e445f8445e4cea18fc3e8632", '只读 Agent 检查点 answer 缺失或超出上限')
   }
   return {
     version: 1,
@@ -211,7 +212,7 @@ function checkpointFromSummary(
   attempt: number,
 ): ReadOnlyAgentResultCheckpointV1 {
   if (summary.status !== 'completed' || !summary.answer) {
-    throw new Error('只有模型按协议返回 final 后才能持久化只读 Agent 结果')
+    throw new SfProjectCopyError("/source_08a50e57b2400c87e566c287", '只有模型按协议返回 final 后才能持久化只读 Agent 结果')
   }
 
   return {
@@ -225,18 +226,18 @@ function checkpointFromSummary(
 
 function assertContextScope(input: RunDurableReadOnlyAgentInputV1): AgentToolExecutionContext {
   if (input.context.projectId !== input.scope.projectId) {
-    throw new Error('Agent context.projectId 与 WorkspaceScope 不一致')
+    throw new SfProjectCopyError("/source_9c8a6f9c7fbdc2c7ac2e2757", 'Agent context.projectId 与 WorkspaceScope 不一致')
   }
   if (input.context.scope && (
     input.context.scope.projectId !== input.scope.projectId
     || input.context.scope.worldId !== input.scope.worldId
     || input.context.scope.workId !== input.scope.workId
-  )) throw new Error('Agent context.scope 与 durable WorkspaceScope 不一致')
+  )) throw new SfProjectCopyError("/source_5075dae9b40e68527bdeb8c7", 'Agent context.scope 与 durable WorkspaceScope 不一致')
   if (
     Object.prototype.hasOwnProperty.call(input.context, 'worldGroupId')
     && input.context.worldGroupId !== undefined
     && input.context.worldGroupId !== input.worldGroupId
-  ) throw new Error('Agent context.worldGroupId 与 durable run 不一致')
+  ) throw new SfProjectCopyError("/source_5c517483879a204974eef0fc", 'Agent context.worldGroupId 与 durable run 不一致')
   return {
     ...input.context,
     projectId: input.scope.projectId,
@@ -302,7 +303,7 @@ async function recoverCachedResult(input: {
   let snapshot = input.snapshot
   const step = snapshot.projection.steps[READ_ONLY_AGENT_DURABLE_STEP_ID_V1]
   if (!step || step.attempt !== input.checkpoint.attempt) {
-    throw new Error('只读 Agent 结果检查点与当前 attempt 不匹配')
+    throw new SfProjectCopyError("/source_925fb4915c3edb94c5324b24", '只读 Agent 结果检查点与当前 attempt 不匹配')
   }
   const lastEvent = snapshot.events[snapshot.events.length - 1]
   const alreadyWaitingForVerifier = snapshot.projection.state === 'paused'
@@ -356,7 +357,7 @@ async function recoverCachedResult(input: {
       })
       await notifyBoundary(input.request.onDurableBoundary, snapshot, 'step.succeeded')
     } else if (recoveredStep?.status !== 'succeeded') {
-      throw new Error(`只读 Agent 结果恢复遇到不可接受的步骤状态 ${recoveredStep?.status ?? 'missing'}`)
+      throw ((sfErrorP02) => new SfProjectCopyError("/source_085fd240fb29596268715793", `只读 Agent 结果恢复遇到不可接受的步骤状态 ${sfErrorP02}`, {p0: sfErrorP02}))(`${(recoveredStep?.status ?? 'missing')}`)
     }
     if (snapshot.projection.state === 'running') {
       snapshot = await appendAgentRunEventV1({
@@ -400,7 +401,7 @@ async function prepareAttempt(input: {
     await notifyBoundary(input.request.onDurableBoundary, snapshot, 'recovery.completed')
   }
   if (snapshot.projection.state !== 'planned' && snapshot.projection.state !== 'running') {
-    throw new Error(`只读 Agent run 当前状态 ${snapshot.projection.state} 不能执行`)
+    throw ((sfErrorP0) => new SfProjectCopyError("/source_7f18ef88bf907c5fbc34e721", `只读 Agent run 当前状态 ${sfErrorP0} 不能执行`, {p0: sfErrorP0}))(`${(snapshot.projection.state)}`)
   }
 
   let step = snapshot.projection.steps[READ_ONLY_AGENT_DURABLE_STEP_ID_V1]
@@ -441,7 +442,7 @@ async function prepareAttempt(input: {
       now: input.request.now?.(),
     })
     await notifyBoundary(input.request.onDurableBoundary, snapshot, 'run.failed')
-    throw new Error('只读 Agent 步骤已成功但结果检查点缺失，已拒绝重新调用模型')
+    throw new SfProjectCopyError("/source_90568a941d847848039ebfce", '只读 Agent 步骤已成功但结果检查点缺失，已拒绝重新调用模型')
   }
 
   const attempt = step.status === 'scheduled' ? 1 : step.attempt + 1
@@ -455,7 +456,7 @@ async function prepareAttempt(input: {
       now: input.request.now?.(),
     })
     await notifyBoundary(input.request.onDurableBoundary, snapshot, 'budget.exhausted')
-    throw new Error('只读 Agent 恢复 attempt 已耗尽')
+    throw new SfProjectCopyError("/source_10a71ca254c30e2d4a44bbfa", '只读 Agent 恢复 attempt 已耗尽')
   }
   snapshot = await appendAgentRunEventV1({
     scope: input.request.scope,
@@ -492,12 +493,12 @@ export async function runDurableReadOnlyAgentV1(
   const executionBinding = normalizeExecutionBinding(input.executionBinding)
   const allowedToolNames = [...input.allowedToolNames]
   if (new Set(allowedToolNames).size !== allowedToolNames.length) {
-    throw new Error('只读 Agent 工具授权不得重复')
+    throw new SfProjectCopyError("/source_e87ab0d02d428d7a680e82d1", '只读 Agent 工具授权不得重复')
   }
   const allowedToolSet = new Set(allowedToolNames)
   const allowedTools = AGENT_READ_TOOLS.filter(tool => allowedToolSet.has(tool.name))
   if (allowedTools.length !== allowedToolNames.length) {
-    throw new Error('只读 Agent 工具授权包含未登记工具')
+    throw new SfProjectCopyError("/source_0291c8daa8a5529ade65a8ba", '只读 Agent 工具授权包含未登记工具')
   }
   const toolSchemaSetHash = await hashCanonicalValue(allowedTools.map(tool => ({
     name: tool.name,
@@ -538,13 +539,13 @@ export async function runDurableReadOnlyAgentV1(
     snapshot = await readAgentRunV1(input.scope, input.runId)
   }
   if (snapshot.run.contractHash !== accepted.contractHash) {
-    throw new Error('现有只读 Agent run 与本次目标、权限或预算契约不一致')
+    throw new SfProjectCopyError("/source_43fecd2cfdf9380cc83f2ef0", '现有只读 Agent run 与本次目标、权限或预算契约不一致')
   }
   if (snapshot.contract.workflowKind !== 'read-only-audit') {
-    throw new Error('现有 run 不是 read-only-audit')
+    throw new SfProjectCopyError("/source_9642d20e1d2d5d69abd28e8a", '现有 run 不是 read-only-audit')
   }
   if (snapshot.contract.permissions.writeTargets.length > 0) {
-    throw new Error('只读 Agent run 含有写权限')
+    throw new SfProjectCopyError("/source_d05802e2aeb0c522998d0981", '只读 Agent run 含有写权限')
   }
 
   const latest = await readLatestVerifiedAgentRunCheckpointV1(input.scope, snapshot.run.id)

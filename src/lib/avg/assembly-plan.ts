@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { ProductProductionBriefV3, ProductProductionPlanTaskV3, ProductProductionPlanV3 } from '../types'
 import { AVG_ASSEMBLY_GATE_IDS_V1, avgMediaAssemblyGateIdsV2, parseAvgAssemblyBriefV1, parseAvgAssemblyBriefV2, type AvgAssemblyBriefV2 } from './assembly-contract'
 import { parseAvgStoredAssemblyBriefV3 } from './voice-assembly-storage'
@@ -64,7 +65,7 @@ export function buildAvgImageAssemblyTopologyV1(input:{
   const base = buildAvgAssemblyPlanV1({ ...input, brief: { avgAssembly: { ...baseAssembly, version: 1 } } })
   const capability = input.capabilityRequirements.filter(r => r.requirementKey === AVG_IMAGE_CAPABILITY_REQUIREMENT_KEY_V1)
   if (capability.length !== 1 || capability[0].mediaClass !== 'image' || !capability[0].required
-    || input.capabilityRequirements.length !== 1) throw new Error('[avg-media] 视觉生产必须绑定唯一冻结图片能力，不能夹带文本或其他调用')
+    || input.capabilityRequirements.length !== 1) throw new SfProjectCopyError("/source_987de5909b4e5de300d4cd73", '[avg-media] 视觉生产必须绑定唯一冻结图片能力，不能夹带文本或其他调用')
   const authorInputs = base.tasks.filter(t => t.executionMode === 'human-import' && t.taskKey !== 'avg.author.stage')
   const template = authorInputs[0]!
   const choices: string[] = [], choiceTaskKeys: string[] = [], mediaTasks: ProductProductionPlanTaskV3[] = []
@@ -111,7 +112,7 @@ export function buildAvgNativeAssemblyPlan(input: {
   brief: ProductProductionBriefV3; briefHash: string; buildNumber: number; controlEpoch: number
 }): ProductProductionPlanV3 {
   const assembly = input.brief.avgAssembly
-  if (!assembly) throw new Error('[avg] 缺少原生制作 Brief')
+  if (!assembly) throw new SfProjectCopyError("/source_40c11163a86663b0388549fb", '[avg] 缺少原生制作 Brief')
   if (assembly.version === 3) {
     const resolved = parseAvgStoredAssemblyBriefV3(assembly)
     return buildAvgVoiceAssemblyPlanV3({ ...input, brief: { ...input.brief, avgAssembly: resolved.assembly } })

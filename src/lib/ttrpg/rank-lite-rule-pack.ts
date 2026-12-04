@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { RuleNumberExpressionV1, RulePackV1 } from '../types'
 import { parseRulePackV1, runRulePackFixturesV1 } from './rule-pack'
 
@@ -12,7 +13,7 @@ export const TTRPG_RANK_LITE_TIERS_V2 = ['D', 'C', 'B', 'A'] as const
 export type TtrpgRankLiteTierV2 = typeof TTRPG_RANK_LITE_TIERS_V2[number]
 
 export function rankLiteTierForPowerV2(power: number): TtrpgRankLiteTierV2 {
-  if (!Number.isInteger(power) || power < 1 || power > 4) throw new Error('[rank-lite] rankPower 必须是 1～4')
+  if (!Number.isInteger(power) || power < 1 || power > 4) throw new SfProjectCopyError("/source_032c868c0764c4ab96f05f02", '[rank-lite] rankPower 必须是 1～4')
   return TTRPG_RANK_LITE_TIERS_V2[power - 1]
 }
 
@@ -116,7 +117,7 @@ export function createRankLiteQuickCardsV2(): TtrpgRankLiteQuickCardV2[] {
     { tier: 'A', name: 'A级核心', description: '强大但仍受次数、资源和团队协作约束。', attributes: { rankPower: 4, body: 2, mind: 3, presence: 2 }, skills: ['统筹', '洞察'], itemKeys: ['field-kit', 'sidearm', 'protective-gear'], actionKeys: ['investigate', 'influence', 'overcome', 'strike', 'assist', 'protect', 'signature', 'recover'] },
   ]
   for (const card of cards) {
-    if (rankLiteTierForPowerV2(card.attributes.rankPower) !== card.tier) throw new Error('[rank-lite] 快速卡阶位映射无效')
+    if (rankLiteTierForPowerV2(card.attributes.rankPower) !== card.tier) throw new SfProjectCopyError("/source_814c046bbeeb14255408dc98", '[rank-lite] 快速卡阶位映射无效')
   }
   return structuredClone(cards)
 }

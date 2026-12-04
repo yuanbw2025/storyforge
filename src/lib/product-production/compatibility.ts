@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { ProductBuildCompatibilityReportV1, AnyProductRuntimePackage } from '../types'
 import { TEXT_OPEN_WORLD_RUNTIME_MODULE_KEYS_V1 } from '../types'
 import { canonicalProductProductionJsonV2, hashProductProductionValueV2, isSha256Hash } from './hash'
@@ -9,7 +10,7 @@ interface RuntimePackageBuildRefV1 {
 }
 
 function fail(message: string): never {
-  throw new Error(`[product-production-compatibility] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_64618366677946e35dbf96a1", `[product-production-compatibility] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function stableValues(pkg: AnyProductRuntimePackage): Map<string, string> {

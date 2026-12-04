@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { ProductProductionPlanV3 } from '../types'
 import type {
   ProductProductionSchedulerProjectionV1,
@@ -29,12 +30,12 @@ export function projectTextOpenWorldResponsibilitiesV1(input: {
   if (progress.buildId !== governance.build.id || progress.productionId !== governance.production.id
     || progress.planHash !== governance.build.planHash || progress.controlEpoch !== governance.build.controlEpoch
     || plan.controlEpoch !== progress.controlEpoch || plan.buildNumber !== progress.buildNumber) {
-    throw new Error('[text-open-world-responsibility] Build/Plan/epoch 快照已变化，请刷新')
+    throw new SfProjectCopyError("/source_03d8b827075c9dd8d039513c", '[text-open-world-responsibility] Build/Plan/epoch 快照已变化，请刷新')
   }
   const matrix = createTextOpenWorldResponsibilityMatrixV1(plan)
   const byTask = new Map(progress.tasks.map(task => [task.taskKey, task]))
   if (progress.tasks.length !== plan.tasks.length || byTask.size !== plan.tasks.length || plan.tasks.some(task => !byTask.has(task.taskKey))) {
-    throw new Error('[text-open-world-responsibility] 调度任务快照不完整')
+    throw new SfProjectCopyError("/source_918ab7d493cf62135e45e923", '[text-open-world-responsibility] 调度任务快照不完整')
   }
   const artifacts = matrix.artifacts.map(definition => {
     const rows = governance.artifacts.filter(row => row.artifactKey === definition.artifactKey)

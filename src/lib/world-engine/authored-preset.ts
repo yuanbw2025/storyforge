@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { createWorkspace } from '../workspace/create-workspace'
 import { adopt } from '../registry/adopt'
 import { createWorldRevision, publishWorldRevision } from './releases'
@@ -24,7 +25,7 @@ export async function createAuthoredWorldPreset(config: AuthoredWorldPreset) {
   const write = async (target: string, data: Record<string, unknown>, mode: 'replace' | 'add' = 'replace') => {
     const result = await adopt({ projectId: created.scope.projectId, scope: created.scope, target, mode, data })
     if (result.skipped.length || result.typeErrors.length || result.unknown.length || result.fkErrors.length || !result.written.length) {
-      throw new Error(`内置世界预设校验失败：${target} ${JSON.stringify(result)}`)
+      throw ((sfErrorP0, sfErrorP1) => new SfProjectCopyError("/source_f0dc981b1d7499928185fc10", `内置世界预设校验失败：${sfErrorP0} ${sfErrorP1}`, {p0: sfErrorP0, p1: sfErrorP1}))(`${(target)}`, `${(JSON.stringify(result))}`)
     }
   }
   await write('worldviews', config.world)

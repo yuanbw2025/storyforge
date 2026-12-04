@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {CHAT_SOURCE_UNITS_PROMPT_V1} from './source-units-candidate'
 
 // Source interpretation only. Visibility and discovery remain separately
@@ -9,5 +10,5 @@ const observableUnits = `整理复合事实时，区分原文已经确立、可�
 export function chatSourceUnitsPromptV1(promptVersion: string): string {
   if (promptVersion === 'chat-source-units-v1') return CHAT_SOURCE_UNITS_PROMPT_V1
   if (promptVersion === 'chat-source-units-v2') return observableUnits + '\n' + CHAT_SOURCE_UNITS_PROMPT_V1
-  throw new Error('未知的事实整理版本，不能自动换约')
+  throw new SfProjectCopyError("/source_070976552c127378418cbc46", '未知的事实整理版本，不能自动换约')
 }

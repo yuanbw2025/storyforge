@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { FrozenRuntimeMediaAssetV2 } from '../types'
 import { canonicalProductProductionJsonV2 } from '../product-production/hash'
 import type { verifyFrozenAvgAuthorInputsV1 } from './author-artifacts'
@@ -12,14 +13,14 @@ type AuthorSource = Awaited<ReturnType<typeof verifyFrozenAvgAuthorInputsV1>>
 export function avgAssemblyMediaRightsV1(source: AuthorSource, asset: FrozenRuntimeMediaAssetV2) {
   const stage = source.authorStage
   if (!stage || canonicalProductProductionJsonV2(stage.payload.stage.assets.find(a => a.assetKey === asset.assetKey) ?? null)
-    !== canonicalProductProductionJsonV2(asset)) throw new Error('[avg] 媒资权利投影缺少准确的已采用演出')
+    !== canonicalProductProductionJsonV2(asset)) throw new SfProjectCopyError("/source_3edf11895c8eb371978b3dc7", '[avg] 媒资权利投影缺少准确的已采用演出')
   const choice = source.mediaChoices?.find(c => !c.payload.referenceOnly && c.payload.asset.assetKey === asset.assetKey)
   const voice = source.voiceChoices?.find(c => c.payload.asset.assetKey === asset.assetKey)
   const sound = source.soundChoices?.find(c => c.payload.asset.assetKey === asset.assetKey)
   const inherited = stage.payload.inheritedImages?.find(c => c.assetKey === asset.assetKey)
   const inheritedVoice = stage.payload.inheritedVoices?.find(c => c.assetKey === asset.assetKey)
   const inheritedSound = stage.payload.inheritedSounds?.find(c => c.assetKey === asset.assetKey)
-  if ([choice, voice, sound, inherited, inheritedVoice, inheritedSound].filter(Boolean).length > 1) throw new Error('[avg] 媒资存在冲突的采用来源')
+  if ([choice, voice, sound, inherited, inheritedVoice, inheritedSound].filter(Boolean).length > 1) throw new SfProjectCopyError("/source_83df07b3263a2c3dac2dc59b", '[avg] 媒资存在冲突的采用来源')
   return {
     origin: sound ? sound.processed ? 'author-selected-processed-sound'
       : sound.raw.requirementKey === 'avg.media.music' ? 'author-selected-local-music' : 'author-selected-original-library'
@@ -60,7 +61,7 @@ export function avgAssemblyMediaRightsV1(source: AuthorSource, asset: FrozenRunt
 export async function readAvgPrototypeMediaRightsV1(input: Parameters<typeof verifyFrozenAvgAuthorInputsV1>[0]) {
   const { verifyFrozenAvgAuthorInputsV1 } = await import('./author-artifacts')
   const source = await verifyFrozenAvgAuthorInputsV1(input)
-  if (!source.authorStage) throw new Error('[avg] 本地原型缺少已采用演出')
+  if (!source.authorStage) throw new SfProjectCopyError("/source_414459a64fc19a96ce9086f2", '[avg] 本地原型缺少已采用演出')
   return new Map(source.authorStage.payload.stage.assets.map(asset => [asset.assetKey,
     canonicalProductProductionJsonV2(avgAssemblyMediaRightsV1(source, asset))]))
 }

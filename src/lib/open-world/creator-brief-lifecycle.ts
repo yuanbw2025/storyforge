@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import type { ProductBuildRecordV1, ProductProductionRecordV1, WorkspaceScope } from '../types'
 import { assertRecordInScope } from '../workspace/scope'
@@ -25,7 +26,7 @@ export async function assertTextOpenWorldCreatorBriefLifecycleV1(input: {
 }): Promise<void> {
   const { scope, production, phase } = input
   const fail = (): never => {
-    throw new Error('[text-open-world-creator-brief] 当前制作不能修订或重新授权简报；请先停止未发布 Build，保留原产物后确认新修订。')
+    throw new SfProjectCopyError("/source_cd332cb9f358515ed86634d4", '[text-open-world-creator-brief] 当前制作不能修订或重新授权简报；请先停止未发布 Build，保留原产物后确认新修订。')
   }
   if (production.productType !== 'text-open-world'
     || !production.creatorSourceBindingHash

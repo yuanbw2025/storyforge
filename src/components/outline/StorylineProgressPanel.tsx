@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -103,7 +104,7 @@ export default function StorylineProgressPanel(props: {
     setCandidateComposing(false)
     if (candidateId == null) return
     return registerPendingDraftFlusherV1(() => {
-      if (candidateComposingRef.current) throw new Error('请先完成故事线进度候选的输入法输入。')
+      if (candidateComposingRef.current) throw new SfProjectCopyError("/source_7b3bd778f6dbbe9955ef6959", '请先完成故事线进度候选的输入法输入。')
     })
   }, [candidateId])
   const candidateReview = useMemo(() => {

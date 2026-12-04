@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -252,7 +253,7 @@ export default function TextOpenWorldVNextPlayer() {
           return
         }
         if (resolved.runtimeSourceHash !== mediaSourceHash) {
-          throw new Error('玩家媒资来源与当前存档绑定的不可变运行包不一致')
+          throw new SfProjectCopyError("/source_cb568c68b73a46a09e7baf8a", '玩家媒资来源与当前存档绑定的不可变运行包不一致')
         }
         const result = await resolver.preload({
           assetKeys,
@@ -769,7 +770,7 @@ export default function TextOpenWorldVNextPlayer() {
       || liveSessionId !== selectedSessionId
       || liveProjection.lastEventSequence !== projection.lastEventSequence
       || liveStore.runtimeState.lastSequence !== store.runtimeState.lastSequence) {
-      throw new Error('当前场景已经变化，请重新输入。')
+      throw new SfProjectCopyError("/source_08a9860b52bed3fb75f433b8", '当前场景已经变化，请重新输入。')
     }
     intentAbortController.current?.abort()
     const controller = new AbortController()
@@ -828,9 +829,9 @@ export default function TextOpenWorldVNextPlayer() {
       || liveSessionId !== selectedSessionId
       || liveProjection.lastEventSequence !== projection.lastEventSequence
       || liveStore.runtimeState.lastSequence !== store.runtimeState.lastSequence) {
-      throw new Error('当前场景已经变化，请重新形成长期记忆。')
+      throw new SfProjectCopyError("/source_d0ee9b16b0018d3867ee14f7", '当前场景已经变化，请重新形成长期记忆。')
     }
-    if (!isAIConfigReady(aiConfig)) throw new Error('当前没有可用的文字模型配置。')
+    if (!isAIConfigReady(aiConfig)) throw new SfProjectCopyError("/source_102ee77c93fc84ba87444699", '当前没有可用的文字模型配置。')
     memoryAbortController.current?.abort()
     const controller = new AbortController()
     memoryAbortController.current = controller
@@ -850,7 +851,7 @@ export default function TextOpenWorldVNextPlayer() {
     }
     try {
       const { generateAndCommitTextOpenWorldRuntimeMemoryV1 } = await import('../../lib/open-world/runtime-memory')
-      if (!isCurrentMemoryRequest()) throw new Error('记忆请求的存档已切换，未发起新的模型调用。')
+      if (!isCurrentMemoryRequest()) throw new SfProjectCopyError("/source_0b0cadf290e1bfc9d88f8c75", '记忆请求的存档已切换，未发起新的模型调用。')
       const result = await generateAndCommitTextOpenWorldRuntimeMemoryV1({
         scope: requestScope,
         productRuntimeSessionId: liveSessionId,
@@ -927,7 +928,7 @@ export default function TextOpenWorldVNextPlayer() {
     if (request.sessionId !== liveSessionId
       || liveProjection == null
       || request.expectedBaseSequence !== liveStore.runtimeState.lastSequence) {
-      throw new Error('制作或交易状态已经变化，请重新选择并确认。')
+      throw new SfProjectCopyError("/source_b3195c93f50bd05b00976521", '制作或交易状态已经变化，请重新选择并确认。')
     }
 
     const liveScreen = projectTextOpenWorldPlayerCraftingEconomyV1({
@@ -961,7 +962,7 @@ export default function TextOpenWorldVNextPlayer() {
             && item.action.targetKey === request.targetKey
             && item.action.itemKey === request.itemKey
         })()
-    if (!executable) throw new Error('制作或交易条件已经变化，请重新选择并确认。')
+    if (!executable) throw new SfProjectCopyError("/source_ec524984a0732aca3d79f299", '制作或交易条件已经变化，请重新选择并确认。')
 
     // Receipt sanitization must compare the committed change with the exact
     // pre-command state, not with the refreshed post-command projection.
@@ -1316,7 +1317,7 @@ export default function TextOpenWorldVNextPlayer() {
               ?? 'no-session'
             if (request.sessionKey !== liveSessionKey) return null
             if (liveStore.runtimeState.lastSequence !== request.expectedBaseSequence) {
-              throw new Error('地图状态已经变化，请重新选择地点后再出发。')
+              throw new SfProjectCopyError("/source_eed92be1bef887487276aabb", '地图状态已经变化，请重新选择地点后再出发。')
             }
             return liveStore.executeVNextAction(
               request.actionKey,

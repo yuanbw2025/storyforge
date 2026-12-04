@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {
   CommercialPlatformAuthorityV1,
   type CommercialPlatformSnapshotV1,
@@ -298,7 +299,7 @@ export async function createHostedProductPlatformServiceV1(
   const now = input.now ?? (() => Date.now())
   const namespaces = { ...DEFAULT_NAMESPACES, ...input.namespaces }
   if (input.environment === 'development' && !input.webhookSecret && !input.productionRuntime) {
-    throw new Error('[hosted-product-platform:configuration] 开发环境缺少 webhookSecret')
+    throw new SfProjectCopyError("/source_b95bff3be7ba49d327a3ce34", '[hosted-product-platform:configuration] 开发环境缺少 webhookSecret')
   }
   const productionAdapters: ProductPlatformProductionDependencyAdaptersV1 | undefined = input.productionRuntime
     ? {
@@ -485,10 +486,10 @@ export function createHostedProductPlatformBootstrapV1(input: HostedProductPlatf
 }): HostedProductPlatformBootstrapV1 {
   const retryBackoffMs = input.bootstrapRetryBackoffMs ?? 5_000
   if (!Number.isInteger(retryBackoffMs) || retryBackoffMs < 100 || retryBackoffMs > 60_000) {
-    throw new Error('[hosted-product-platform:configuration] bootstrapRetryBackoffMs 无效')
+    throw new SfProjectCopyError("/source_cc0964564f1481d496a280d5", '[hosted-product-platform:configuration] bootstrapRetryBackoffMs 无效')
   }
   if (!input.serviceVersion.trim() || input.serviceVersion.length > 100 || /[\r\n]/.test(input.serviceVersion)) {
-    throw new Error('[hosted-product-platform:configuration] serviceVersion 无效')
+    throw new SfProjectCopyError("/source_393549487f0e011e6151cad9", '[hosted-product-platform:configuration] serviceVersion 无效')
   }
   const now = input.now ?? (() => Date.now())
   let service: HostedProductPlatformServiceV1 | null = null

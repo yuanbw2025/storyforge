@@ -45,3 +45,17 @@ test('unknown keys, wrong parameters and dynamic spreads fail before any table r
   assert.throws(() => scan(prefix + `copy().text(dynamicKey, {p0: author})`), /KEY_INVALID/)
   assert.throws(() => scan(prefix + `copy().text('${key}', {p0: first, p0: second})`), /PARAMETERS_DUPLICATE/)
 })
+
+test('localized errors bind the original diagnostic witness without collecting it again or weakening source checks', () => {
+  const prefix = `import {ProjectCopyError as CopyError} from '../i18n/project-copy-value'; `
+  const source = prefix + 'throw new CopyError("' + key + '", `你好，${name}`, {p0: name})'
+  const result = collect(source), file = result.indexed[0]
+  assert.deepEqual(result.rows, [row])
+  assert.equal(file.occurrences.length, 1)
+  assert.equal(file.occurrences[0].kind, 'project-copy-error')
+  assert.equal(file.occurrences[0].diagnosticSourceHash, sha(original))
+  assert.ok(file.retainedTokens.some(token => token.kind === 'legacy-diagnostic-original'))
+  assert.deepEqual(file.uncollectedHanSpans, [])
+  assert.throws(() => collect(prefix + `throw new CopyError('${key}', '另一条原始错误', {p0: name})`), /DIAGNOSTIC_CHANGED/)
+  assert.throws(() => scan(prefix + `new CopyError('${key}', diagnostic, {p0: name})`), /DIAGNOSTIC_DYNAMIC/)
+})

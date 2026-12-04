@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {z} from 'zod'
 import type {AgentRunSnapshotV1} from '../agent/run/event-store'
 import {hashCanonicalValue} from '../agent/run/hash'
@@ -10,7 +11,7 @@ import type {VerificationReceiptV1, WorkspaceScope} from '../types'
 export const CHAT_ACTION_TERMINAL_VERIFIER_V2 = 'character-chat-action-terminal-v2'
 const envelope = z.object({schema: z.literal('storyforge.chat-action-terminal-receipt'), version: z.literal(1), receipt: z.unknown()}).strict()
 const enabled = (snapshot: AgentRunSnapshotV1) => snapshot.contract.verificationPlan.some(plan => plan.id === 'runtime.terminal' && plan.verifier === CHAT_ACTION_TERMINAL_VERIFIER_V2)
-function fail(message: string): never {throw new Error(`[chat-terminal-receipt] ${message}`)}
+function fail(message: string): never {throw ((sfErrorP0) => new SfProjectCopyError("/source_918bb192259dc6a278d73ccc", `[chat-terminal-receipt] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)}
 
 export async function readChatActionTerminalReceiptV1(scope: WorkspaceScope, snapshot: AgentRunSnapshotV1): Promise<VerificationReceiptV1 | null> {
   if (!enabled(snapshot)) return null

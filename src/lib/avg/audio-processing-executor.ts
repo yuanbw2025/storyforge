@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { ProductProductionBriefV3 } from '../types'
 import { ProductProductionDraftRejectedErrorV1, type ProductProductionTaskExecutionInputV1,
   type ProductProductionTaskExecutionResultV1 } from '../product-production/scheduler'
@@ -15,7 +16,7 @@ export async function executeAvgAudioProcessingTaskV1(input: ProductProductionTa
     inputArtifacts: structuredClone(input.inputArtifacts), capabilityBindings: structuredClone(input.capabilityBindings) }
   const brief = structuredClone(value)
   try {
-    if (!avgAudioProcessingExecutionReadyV1()) throw new Error('[avg-audio-process] 正式加工的准入、独立试听/采用与消费闭环尚未就绪')
+    if (!avgAudioProcessingExecutionReadyV1()) throw new SfProjectCopyError("/source_5182c0fdc585527321d46f2d", '[avg-audio-process] 正式加工的准入、独立试听/采用与消费闭环尚未就绪')
     if (request.signal.aborted) throw new DOMException('Audio processing aborted', 'AbortError')
     const [{ readAvgAudioProcessingSourcesV1 }, { executeAvgBoundedAudioProcessingV1 }] = await Promise.all([
       import('./audio-processing-task-source'), import('./audio-processing-execution-kernel')])
@@ -26,7 +27,7 @@ export async function executeAvgAudioProcessingTaskV1(input: ProductProductionTa
         const current = await source()
         if (canonicalProductProductionJsonV2({ entry: current.entry, raw: current.raw, refs: current.refs })
           !== canonicalProductProductionJsonV2({ entry: frozen.entry, raw: frozen.raw, refs: frozen.refs })) {
-          throw new Error('[avg-audio-process] 加工期间准确原producer、配方或依赖发生变化')
+          throw new SfProjectCopyError("/source_7c93945ab08791507def8293", '[avg-audio-process] 加工期间准确原producer、配方或依赖发生变化')
         }
       } })
   } catch (error) {

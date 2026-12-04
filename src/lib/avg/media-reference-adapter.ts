@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {
   resolveProductMediaProviderAdapterV1,
   type MediaProviderTransportV1, type ProductMediaProviderAdapterV1, type ProductMediaRequestV1,
@@ -65,7 +66,7 @@ function createReferenceAdapter<R extends AvgMediaReferenceV1 | AvgMediaReferenc
   const expectedRequest: ProductMediaRequestV1 = { ...frozen.request, inputHash: frozen.inputHash }
   const assertRequest = (request: ProductMediaRequestV1) => {
     if (canonicalProductProductionJsonV2(request) !== canonicalProductProductionJsonV2(expectedRequest)) {
-      throw new Error('[avg-media] 执行请求与冻结的参考输入不一致')
+      throw new SfProjectCopyError("/source_0355030f74717fbe46b07cfd", '[avg-media] 执行请求与冻结的参考输入不一致')
     }
   }
   const lineage=avgReferenceTransmissionV1(frozen)
@@ -94,7 +95,7 @@ function createReferenceAdapter<R extends AvgMediaReferenceV1 | AvgMediaReferenc
         async request(call, abort) {
           if (dispatched || call.adapterId !== request.adapterId || call.requestId !== request.requestId
             || call.endpoint !== '/v1/images/generations' || call.method !== 'POST') {
-            throw new Error('[avg-media] 请求超出本次单次 dispatch 能力')
+            throw new SfProjectCopyError("/source_b9aeee4d7eab3a147219afd1", '[avg-media] 请求超出本次单次 dispatch 能力')
           }
           if (abort.aborted) throw new DOMException('Aborted', 'AbortError')
           const referenceUses = frozen.references.map((r, i) => ({ image: i + 1, purpose: r.purpose, preserveAndChange: r.allowedChange,
@@ -140,7 +141,7 @@ function createReferenceAdapter<R extends AvgMediaReferenceV1 | AvgMediaReferenc
         || candidate.providerReceipt.costUsd !== null && (!Number.isFinite(candidate.providerReceipt.costUsd) || candidate.providerReceipt.costUsd < 0)
         || candidate.metadata.providerSize !== frozen.resolutionTier
         || canonicalProductProductionJsonV2(candidate.metadata.avgReferenceTransmission) !== canonicalProductProductionJsonV2(lineage)) {
-        throw new Error('[avg-media] 候选与实际参考传输回执不一致')
+        throw new SfProjectCopyError("/source_70e13954426e2ee287a7975d", '[avg-media] 候选与实际参考传输回执不一致')
       }
       return candidate
     },

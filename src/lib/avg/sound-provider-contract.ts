@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import catalogue from '../../../scripts/avg-local-music/library-source.json'
 import { canonicalProductProductionJsonV2, hashProductProductionValueV2 } from '../product-production/hash'
 import { sha256MediaData } from '../product-production/media-blob-store'
@@ -19,13 +20,13 @@ export function parseAvgLocalMusicCapabilityV1(value: unknown) {
   const r = avgRecord(value, ['schema', 'version', 'adapterId', 'model', 'runtimeCodeRevision', 'profile', 'bridgeHash', 'executionLocation', 'device',
     'minimumSeconds', 'maximumSeconds', 'sampleRateHz', 'channels', 'pcmBits', 'maximumModelCalls', 'automaticRetries',
     'maximumDeadlineSeconds', 'supplierCostUsd', 'chargeScope', 'modelLoadObservation', 'hearing', 'deadlineSeconds', ...(version === 2 ? ['journalId'] : [])], 'local music capability')
-  if (version !== 1 && version !== 2) throw new Error('[avg-sound] 本机音乐协议版本无效')
+  if (version !== 1 && version !== 2) throw new SfProjectCopyError("/source_5deb81426c15a0fab5925c9c", '[avg-sound] 本机音乐协议版本无效')
   const fixed = { schema: 'storyforge.avg.local-music-capability', version, adapterId: AVG_LOCAL_MUSIC_ADAPTER_V1,
     model: AVG_LOCAL_MUSIC_MODEL_V1, runtimeCodeRevision: AVG_LOCAL_MUSIC_CODE_REVISION_V1, profile: AVG_LOCAL_MUSIC_PROFILE_V1,
     executionLocation: 'loopback-local', device: 'cpu', minimumSeconds: 10, maximumSeconds: 30, sampleRateHz: 48000, channels: 2,
     pcmBits: 16, maximumModelCalls: 1, automaticRetries: 0, maximumDeadlineSeconds: 900, supplierCostUsd: 0,
     chargeScope: 'local inference; device, power and labor excluded', modelLoadObservation: 'not-asserted-by-capability', hearing: 'unobserved' }
-  if (Object.entries(fixed).some(([key, v]) => r[key] !== v)) throw new Error('[avg-sound] 本机音乐服务不是准确冻结模型/CPU/单次协议')
+  if (Object.entries(fixed).some(([key, v]) => r[key] !== v)) throw new SfProjectCopyError("/source_177c8c140c0f77b0825bd229", '[avg-sound] 本机音乐服务不是准确冻结模型/CPU/单次协议')
   return { ...fixed, ...(version === 2 ? { journalId: avgHash(r.journalId, 'original music journal') } : {}),
     bridgeHash: avgHash(r.bridgeHash, 'music bridge source hash'), deadlineSeconds: avgNumber(r.deadlineSeconds, 'music deadline', 30, 900) }
 }
@@ -40,14 +41,14 @@ export async function avgLocalMusicRouteV1(capability: ReturnType<typeof parseAv
  * bytes or decodability and never converts a catalogue entry into adoption. */
 export function assertAvgSoundLibraryMetadataV1(s: AvgSoundLibrarySource) {
   if (isAvgSoundPublisherLibrarySourceV2(s)) return assertAvgSoundPublisherLibraryMetadataV2(s)
-  if ('version' in s) throw new Error('[avg-sound] 音频来源版本无效')
+  if ('version' in s) throw new SfProjectCopyError("/source_23633ba7f0e19abf49912fea", '[avg-sound] 音频来源版本无效')
   const archive = catalogue.archives.find(a => a.archiveHash === s.archiveHash)
   const member = archive?.members.find(m => m.memberPath === s.memberPath && m.memberHash === s.memberHash)
-  if (!archive || !member || s.publisherPage !== archive.publisherPage || s.license !== catalogue.license) throw new Error('[avg-sound] 来源不在已核验原发布者CC0目录中')
+  if (!archive || !member || s.publisherPage !== archive.publisherPage || s.license !== catalogue.license) throw new SfProjectCopyError("/source_100f1ca0bd0460fc7504aadf", '[avg-sound] 来源不在已核验原发布者CC0目录中')
   return { version: 1 as const, archive, member }
 }
 export function assertAvgLicensedSoundSourceV1(requirement: AvgCompiledSoundRequirementV1) {
-  if (requirement.dispatch.operation !== 'import-licensed-audio') throw new Error('[avg-sound] 不是准确原音效导入')
+  if (requirement.dispatch.operation !== 'import-licensed-audio') throw new SfProjectCopyError("/source_412c6889fda211e59ad9c4ea", '[avg-sound] 不是准确原音效导入')
   return assertAvgSoundLibraryMetadataV1(requirement.dispatch.source)
 }
 
@@ -79,7 +80,7 @@ export async function validateAvgSoundProviderResultV1(input: { requirement: Avg
       || r.device !== 'cpu' || r.modelCalls !== 1 || r.supplierCostUsd !== 0 || r.chargeScope !== 'local inference; device, power and labor excluded'
       || r.hearing !== 'unobserved' || r.rightsReview !== 'unreviewed' || r.authorAdopted !== false
       || r.waveletBackend !== 'storyforge.haar-dcw-v1'
-      || r.requestHash !== await hashProductProductionValueV2(req.dispatch.body)) throw new Error('[avg-sound] 原音乐身份/请求/调用或观察状态不闭合')
+      || r.requestHash !== await hashProductProductionValueV2(req.dispatch.body)) throw new SfProjectCopyError("/source_d7940fb9b4ea9565f21d588f", '[avg-sound] 原音乐身份/请求/调用或观察状态不闭合')
     avgHash(r.jobId, 'original music job'); avgHash(r.bridgeHash, 'original music bridge')
     for (const key of ['floatSHA256', 'sourceHash', 'modelHash']) avgHash(r[key], key)
     avgNumber(r.waveletSteps, 'actual wavelet steps', 1, 100)
@@ -90,7 +91,7 @@ export async function validateAvgSoundProviderResultV1(input: { requirement: Avg
     const audio = { sha256: hash, bytes: data.byteLength, durationMs: wave.durationMs, sampleRateHz: wave.sampleRateHz,
       channels: wave.channelCount, pcmBits: 16, sampleFrames: wave.sampleCount }
     if (wave.sampleRateHz !== 48000 || wave.channelCount !== 2 || Math.abs(wave.durationMs - req.dispatch.body.durationSeconds * 1000) > 500
-      || !same(r.audio, audio)) throw new Error('[avg-sound] 原音乐WAV真实字节/声道/时长与回执不一致')
+      || !same(r.audio, audio)) throw new SfProjectCopyError("/source_7bea39f44442946cd314dc5d", '[avg-sound] 原音乐WAV真实字节/声道/时长与回执不一致')
     return { mimeType: 'audio/wav' as const, contentHash: hash, result: r }
   }
   const source = assertAvgLicensedSoundSourceV1(req), { archive, member } = source
@@ -100,6 +101,6 @@ export async function validateAvgSoundProviderResultV1(input: { requirement: Avg
     licenseMember: source.archive.licenseMember, licenseHash: source.archive.licenseHash, licenseText: source.archive.licenseText,
     ...member, inferenceCalls: 0, supplierCostUsd: 0, originalBytes: true, transcoded: false, hearing: 'unobserved', authorAdopted: false } : null
   if (!same(input.result, expected) || data.byteLength !== member.bytes || hash !== member.memberHash
-    || String.fromCharCode(...new Uint8Array(data).subarray(0, 4)) !== 'OggS') throw new Error('[avg-sound] 原库音频、包内许可或成员字节不一致')
+    || String.fromCharCode(...new Uint8Array(data).subarray(0, 4)) !== 'OggS') throw new SfProjectCopyError("/source_dedb9f8ad577725d9932ea6a", '[avg-sound] 原库音频、包内许可或成员字节不一致')
   return { mimeType: 'audio/ogg' as const, contentHash: hash, result: expected }
 }

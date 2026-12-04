@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   ProductRuntimeEvent,
   TextOpenWorldQuestDeadlineProjectionV1,
@@ -9,7 +10,7 @@ import type {
 import { parseTextOpenWorldEffectsAppliedEventPayloadV1 } from './event-contract'
 import { parseTextOpenWorldModulesV1 } from './modules'
 
-function fail(message: string): never { throw new Error(`[text-open-world-quest-history] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_fe16792af543f3708e46d4a4", `[text-open-world-quest-history] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 function payload(event: ProductRuntimeEvent): unknown {
   try { return JSON.parse(event.payloadJson) } catch { fail(`事件${event.sequence}不是合法JSON`) }
 }

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Model-only projections. The party narrator never inherits the human host's private authority. */
 import type { ContextResourceDescriptorV1, FrozenResourceScopeV1 } from '../registry/types'
 import { resolveScope } from '../workspace/scope'
@@ -20,7 +21,7 @@ export function createTtrpgOpenMemoryContextProviderV1(consumer: TtrpgOpenMemory
 
 async function catalog(scope: FrozenResourceScopeV1, consumer: TtrpgOpenMemoryConsumerV1) {
   if (!scope.productRuntimeSessionId || !scope.worldId || !scope.workId || !scope.runtimeActorKey
-    || consumer === 'actor' && scope.runtimeActorKey === 'gm' || consumer === 'party-narrator' && scope.runtimeActorKey !== 'gm') throw new Error('[ttrpg-memory] 记忆来源需要准确的活动角色与消费场景')
+    || consumer === 'actor' && scope.runtimeActorKey === 'gm' || consumer === 'party-narrator' && scope.runtimeActorKey !== 'gm') throw new SfProjectCopyError("/source_2e10a2c828ab12d8b469d9fc", '[ttrpg-memory] 记忆来源需要准确的活动角色与消费场景')
   const workspace = await resolveScope({ scope: { projectId: scope.projectId, worldId: scope.worldId, workId: scope.workId } })
   const loaded = await loadTtrpgOpenMemoryReadStateV1({ scope: workspace, sessionId: scope.productRuntimeSessionId,
     reader: consumer === 'actor' ? { kind: 'actor', actorKey: scope.runtimeActorKey } : { kind: 'party' } })

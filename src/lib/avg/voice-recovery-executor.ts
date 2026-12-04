@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { ProductProductionTaskExecutionInputV1, ProductProductionTaskExecutionResultV1 } from '../product-production/scheduler'
 import { ProductProductionDraftRejectedErrorV1 } from '../product-production/scheduler'
 import type { AvgVoiceProductionBriefV3 } from './voice-production-policy'
@@ -17,11 +18,11 @@ export async function executeAvgVoiceRecoveryTaskV1(input: ProductProductionTask
     if (!retained || input.task.kind !== 'avg-media-voice-reuse' || input.task.executionMode !== 'deterministic'
       || input.task.skillId !== null || input.task.contextProfile !== 'avg-task-v1' || input.task.budgetReservation.mediaCalls !== 0
       || input.task.budgetReservation.modelCalls !== 0 || input.task.maxAttempts !== 1 || input.attempt !== 1
-      || !input.contextText.trim() || input.signal.aborted) throw new Error('[avg-voice] 保留配音不属于准确零调用任务')
+      || !input.contextText.trim() || input.signal.aborted) throw new SfProjectCopyError("/source_e91da3c3cfe3d5e6b605f776", '[avg-voice] 保留配音不属于准确零调用任务')
     const prior = await readAvgVoiceRecoverySourceV1({ scope: input.scope, productionId: input.productionId,
       assembly, requirementKey: retained.requirementKey }), row = prior.artifact
     await readAvgVoiceTaskSourcesV3(input, brief)
-    if (input.signal.aborted) throw new Error('[avg-voice] 配音复验已停止，未发送请求')
+    if (input.signal.aborted) throw new SfProjectCopyError("/source_88a255c841242f80882c0240", '[avg-voice] 配音复验已停止，未发送请求')
     const quality = { schema: 'storyforge.avg.raw-voice-revalidation', version: 1, noProviderRequest: true,
       retainedOrigin: prior.proof, contentHashVerified: true, decoderVerified: true,
       sourceRule: accepted.artifact, sourceScripts: accepted.scripts.map(s => s.artifact) }

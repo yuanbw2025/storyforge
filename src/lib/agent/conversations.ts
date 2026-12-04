@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { isWorkAgentRunScopeV1, type AgentRunOwnerScopeV1 } from './run/owner-scope'
 import type { LangCode } from '../../i18n/catalog'
 import { masterGenerationTranslator } from '../../i18n/master-generation'
@@ -46,7 +47,7 @@ export async function updateAgentEventCandidate(
   const event = await db.agentEvents.get(eventId)
   const resolved = scope ?? await resolveScope({ projectId })
   if (!event || !(isWorkAgentRunScopeV1(resolved) ? await assertRecordInScope(resolved, 'agentEvents', event, { owner: 'work' }) : await assertRecordInScope(resolved, 'agentEvents', event, { owner: 'world' })) || event.kind !== 'candidate') {
-    throw new Error('待更新的 Agent 候选不存在。')
+    throw new SfProjectCopyError("/source_116a8c754a21fc997573db38", '待更新的 Agent 候选不存在。')
   }
   let payload: Record<string, unknown> | null = null
   try {
@@ -58,7 +59,7 @@ export async function updateAgentEventCandidate(
     payload = null
   }
   if (payload?.skillId === 'world-origin.worldview-field.v2') {
-    if (!scope || !isWorkAgentRunScopeV1(scope) || scope.projectId !== projectId) throw new Error('新世界基座编辑需要原作品作用域。')
+    if (!scope || !isWorkAgentRunScopeV1(scope) || scope.projectId !== projectId) throw new SfProjectCopyError("/source_b83e275fd3447ec8d4d9d209", '新世界基座编辑需要原作品作用域。')
     const { reviseWorldviewMasterCandidateV2 } = await import('./run/worldview-field-v2-durable')
     return reviseWorldviewMasterCandidateV2({scope,eventId,draft:content})
   }
@@ -78,7 +79,7 @@ export async function updateAgentEventCandidate(
   }
   if (payload && options?.refreshOutputHash) {
     if (typeof payload.outputHash !== 'string') {
-      throw new Error('该候选不支持刷新 outputHash。')
+      throw new SfProjectCopyError("/source_eb3c82329a8f3d8573d2f608", '该候选不支持刷新 outputHash。')
     }
     payload = { ...payload, outputHash: await hashCanonicalValue(content) }
   }
@@ -90,7 +91,7 @@ export async function updateAgentEventCandidate(
     || typeof payload.candidateHash !== 'string'
     || event.durableRunId !== payload.runId
   ) {
-    throw new Error('该候选缺少当前 durable Harness 绑定，不能进入正式修订流程。')
+    throw new SfProjectCopyError("/source_4d2c5ed275ea0f5cb23bc43e", '该候选缺少当前 durable Harness 绑定，不能进入正式修订流程。')
   }
   {
     const previousCandidateHash = payload.candidateHash
@@ -116,7 +117,7 @@ export async function updateAgentEventCandidate(
         const stepId = payload!.runStepId as string
         const step = snapshot.projection.steps[stepId]
         if (!step || step.status !== 'awaiting_confirmation' || step.candidateHash !== previousCandidateHash) {
-          throw new Error('待更新的 durable 候选不在等待确认状态。')
+          throw new SfProjectCopyError("/source_8267dd7093648275c1cba888", '待更新的 durable 候选不在等待确认状态。')
         }
         if (step.verificationReceiptHash) {
           const staleEvent = parseAgentRunEventV1({
@@ -203,7 +204,7 @@ export async function updateAgentEventCandidate(
 /** Explicit author summary replaces earlier dialogue only in planning context; original events remain intact. */
 export async function saveLongformPlanningSummaryV1(input: { projectId: number; conversationId: number; scope: WorkspaceScope; summary: string }) {
   const summary = input.summary.trim()
-  if (!summary) throw new Error('请填写需求摘要。')
+  if (!summary) throw new SfProjectCopyError("/source_b0f141caa8800055816b836c", '请填写需求摘要。')
   return appendAgentEvent({ ...input, kind: 'message', role: 'user', content: summary, payload: { type: 'longform-planning-summary-v1', authorConfirmed: true } })
 }
 export function buildLongformPlanningDialogueV1(events: AgentEvent[], locale?: LangCode): string {

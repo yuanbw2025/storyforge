@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import { hashCanonicalValue } from '../agent/run/hash'
 import { buildEditImpactGraphV1 } from '../consistency/impact-analysis'
@@ -53,7 +54,7 @@ async function chapterIdsForRootCandidate(
   if (candidate.tableName === 'storyCores' || candidate.tableName === 'creativeRules') {
     const table = candidate.tableName === 'storyCores' ? db.storyCores : db.creativeRules
     const record = await table.get(candidate.recordId) as ({ workId?: number } & Record<string, unknown>) | undefined
-    if (!record?.workId) throw new Error(`[memory-impact] ${candidate.tableName}#${candidate.recordId} 缺少 Work owner`)
+    if (!record?.workId) throw ((sfErrorP04, sfErrorP1) => new SfProjectCopyError("/source_a60b6c97327bef03bda2121d", `[memory-impact] ${sfErrorP04}#${sfErrorP1} 缺少 Work owner`, {p0: sfErrorP04, p1: sfErrorP1}))(`${(candidate.tableName)}`, `${(candidate.recordId)}`)
     return chapters
       .filter(chapter => chapter.workId === record.workId)
       .map(chapter => chapter.id!)
@@ -89,7 +90,7 @@ async function chapterCandidateItems(input: {
 }): Promise<{ items: WorkspaceImpactItemV1[]; graphHash: string }> {
   const chapter = await db.chapters.get(input.candidate.recordId) as (Chapter & { workId?: number }) | undefined
   const work = chapter?.workId == null ? undefined : await db.works.get(chapter.workId)
-  if (!chapter || !work) throw new Error(`[memory-impact] Chapter ${input.candidate.recordId} 缺少有效 Work`)
+  if (!chapter || !work) throw ((sfErrorP03) => new SfProjectCopyError("/source_308be090ee22ec2d3e9acb4a", `[memory-impact] Chapter ${sfErrorP03} 缺少有效 Work`, {p0: sfErrorP03}))(`${(input.candidate.recordId)}`)
   const scope = { projectId: input.projectId, worldId: work.worldId, workId: work.id! }
   const graph = await buildEditImpactGraphV1(scope, input.candidate.recordId)
   const plan = await buildImpactRemediationPlanV1(graph)
@@ -120,13 +121,13 @@ export async function buildWorkspaceImpactPlanV1(input: {
   projectId: number
   candidateSet: WorkspaceFileCandidateSetV1
 }): Promise<WorkspaceImpactPlanV1> {
-  if (input.candidateSet.projectId !== input.projectId) throw new Error('[memory-impact] candidate set 项目不匹配')
+  if (input.candidateSet.projectId !== input.projectId) throw new SfProjectCopyError("/source_55bcac7fdf2574c45131a9a7", '[memory-impact] candidate set 项目不匹配')
   await resolveWorkspaceOwnership(input.projectId)
   const items: WorkspaceImpactItemV1[] = []
   const graphHashes: string[] = []
   for (const candidate of input.candidateSet.candidates) {
     const projection = PROJECT_TABLES.find(spec => spec.name === candidate.tableName)?.workspaceProjection
-    if (!projection?.dependencyEmitter) throw new Error(`[memory-impact] ${candidate.tableName} 缺少 dependencyEmitter`)
+    if (!projection?.dependencyEmitter) throw ((sfErrorP02) => new SfProjectCopyError("/source_4428bc28d01a1d89b55048be", `[memory-impact] ${sfErrorP02} 缺少 dependencyEmitter`, {p0: sfErrorP02}))(`${(candidate.tableName)}`)
     if (projection.dependencyEmitter === 'chapter-impact-v1') {
       const emitted = await chapterCandidateItems({ projectId: input.projectId, candidate })
       items.push(...emitted.items)
@@ -139,7 +140,7 @@ export async function buildWorkspaceImpactPlanV1(input: {
     ].includes(projection.dependencyEmitter)) {
       items.push(...await rootCandidateItems(input.projectId, candidate))
     } else {
-      throw new Error(`[memory-impact] ${candidate.tableName} 的 dependencyEmitter 未实现`)
+      throw ((sfErrorP0) => new SfProjectCopyError("/source_66f105741558e78733951192", `[memory-impact] ${sfErrorP0} 的 dependencyEmitter 未实现`, {p0: sfErrorP0}))(`${(candidate.tableName)}`)
     }
     items.push({
       id: `workspace-impact:${candidate.candidateId}:recovery-capsule`,

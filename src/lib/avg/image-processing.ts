@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { detectProductImageDimensionsV1 } from '../product-production/media-adapters'
 import { hashProductProductionValueV2 } from '../product-production/hash'
 import { sha256MediaData } from '../product-production/media-blob-store'
@@ -28,7 +29,7 @@ async function bounded<T>(start: () => Promise<T>, signal?: AbortSignal, dispose
       if (error) reject(error); else resolve(value!)
     }
     const onAbort = () => finish(aborted())
-    const timer = setTimeout(() => finish(new Error('[avg-process] 本地图像处理超时，未调用供应商')), 20_000)
+    const timer = setTimeout(() => finish(new SfProjectCopyError("/source_92cf67042bd9e7d4740f9adb", '[avg-process] 本地图像处理超时，未调用供应商')), 20_000)
     signal?.addEventListener('abort', onAbort, { once: true })
     try { void start().then(value => finish(null, value), error => finish(error)) } catch (error) { finish(error) }
   })
@@ -43,13 +44,13 @@ interface AvgImageByteInput {
 async function processAvgImagePixels(input: AvgImageByteInput & { recipe: AvgImageProcessingRecipeV1; foreground?: AvgForegroundPolicy }) {
   const recipe = parseAvgImageProcessingRecipeV1(input.recipe), source = { ...input.source }
   const signal = input.signal, foreground = input.foreground ? parseAvgForegroundPolicy(input.foreground) : null
-  if (!input.data.byteLength || input.data.byteLength > 32 * 1024 * 1024) throw new Error('[avg-process] 加工原图需为 1 字节～32 MiB')
+  if (!input.data.byteLength || input.data.byteLength > 32 * 1024 * 1024) throw new SfProjectCopyError("/source_d34883014086f2704f268f6d", '[avg-process] 加工原图需为 1 字节～32 MiB')
   const data=input.data.slice(0)
   if (signal?.aborted) throw aborted()
   assertAvgMediaBytesV1(data, source.mimeType)
-  if (await sha256MediaData(data) !== source.contentHash) throw new Error('[avg-process] 加工原图 hash 不一致')
+  if (await sha256MediaData(data) !== source.contentHash) throw new SfProjectCopyError("/source_15b2a8deac2c153a047812a0", '[avg-process] 加工原图 hash 不一致')
   const dimensions = detectProductImageDimensionsV1(data)
-  if (!dimensions || dimensions.width !== source.width || dimensions.height !== source.height) throw new Error('[avg-process] 加工原图尺寸与准确来源不符')
+  if (!dimensions || dimensions.width !== source.width || dimensions.height !== source.height) throw new SfProjectCopyError("/source_3425126c04bd12588ab90049", '[avg-process] 加工原图尺寸与准确来源不符')
   const geometry = deriveAvgImageProcessingGeometryV1(recipe, source.width, source.height)
   if (foreground) assertAvgForegroundRasterV1(source.width, source.height, source.width * source.height * 4)
   const bitmap = await bounded(() => createImageBitmap(new Blob([data], { type: source.mimeType }), { imageOrientation: 'none', premultiplyAlpha: 'default', colorSpaceConversion: 'default' }), signal, image => image.close())
@@ -58,12 +59,12 @@ async function processAvgImagePixels(input: AvgImageByteInput & { recipe: AvgIma
   let output: ArrayBuffer, pixelHash: string
   try {
     if (signal?.aborted) throw aborted()
-    if (bitmap.width !== source.width || bitmap.height !== source.height) throw new Error('[avg-process] 原图实际解码尺寸不符；不隐式旋转或更换来源')
+    if (bitmap.width !== source.width || bitmap.height !== source.height) throw new SfProjectCopyError("/source_cba7b1eda54b89fb117de727", '[avg-process] 原图实际解码尺寸不符；不隐式旋转或更换来源')
     let drawable: CanvasImageSource = bitmap
     if (foreground) {
       foregroundCanvas = document.createElement('canvas'); foregroundCanvas.width = source.width; foregroundCanvas.height = source.height
       const rawContext = foregroundCanvas.getContext('2d', { alpha: true, willReadFrequently: true, colorSpace: 'srgb' })
-      if (!rawContext) throw new Error('[avg-process] 当前浏览器不支持原图像素读取')
+      if (!rawContext) throw new SfProjectCopyError("/source_b0da6fc354e8f069bdf02f86", '[avg-process] 当前浏览器不支持原图像素读取')
       rawContext.drawImage(bitmap, 0, 0)
       const rawPixels = rawContext.getImageData(0, 0, source.width, source.height)
       if (foreground.version === 5 || foreground.version === 6) assertAvgSam2OpaqueSourceV5(rawPixels.data)
@@ -78,7 +79,7 @@ async function processAvgImagePixels(input: AvgImageByteInput & { recipe: AvgIma
       drawable = foregroundCanvas
     }
     const context = canvas.getContext('2d', { alpha: true, willReadFrequently: true, colorSpace: 'srgb' })
-    if (!context) throw new Error('[avg-process] 当前浏览器不支持本地画布处理')
+    if (!context) throw new SfProjectCopyError("/source_5013f4ec4e0bc463d805579c", '[avg-process] 当前浏览器不支持本地画布处理')
     context.imageSmoothingEnabled = true; context.imageSmoothingQuality = 'high'
     const b = recipe.background
     if (b) { context.fillStyle = `rgba(${b.red},${b.green},${b.blue},${b.alpha / 255})`; context.fillRect(0, 0, recipe.width, recipe.height) }
@@ -86,8 +87,8 @@ async function processAvgImagePixels(input: AvgImageByteInput & { recipe: AvgIma
     context.drawImage(drawable, s.x, s.y, s.width, s.height, d.x, d.y, d.width, d.height)
     const pixels = context.getImageData(0, 0, recipe.width, recipe.height)
     pixelHash = await sha256MediaData(new Uint8Array(pixels.data).buffer)
-    const blob = await bounded(() => new Promise<Blob>((resolve, reject) => canvas.toBlob(value => value ? resolve(value) : reject(new Error('[avg-process] PNG 编码失败')), 'image/png')), signal)
-    if (blob.type !== 'image/png' || blob.size > 32 * 1024 * 1024) throw new Error('[avg-process] 加工结果格式或字节超限')
+    const blob = await bounded(() => new Promise<Blob>((resolve, reject) => canvas.toBlob(value => value ? resolve(value) : reject(new SfProjectCopyError("/source_a0d82e8a0e01d31884ebf7d8", '[avg-process] PNG 编码失败')), 'image/png')), signal)
+    if (blob.type !== 'image/png' || blob.size > 32 * 1024 * 1024) throw new SfProjectCopyError("/source_de060c86234e8eccc6cae25d", '[avg-process] 加工结果格式或字节超限')
     output = await bounded(() => blob.arrayBuffer(), signal)
   } finally {
     bitmap.close(); canvas.width = 0; canvas.height = 0
@@ -122,7 +123,7 @@ export async function processAvgImageBytesV2(input: AvgImageByteInput & { recipe
   assertAvgForegroundRequirementBinding(recipe.foreground, input.frozenRequirement)
   const result = await processAvgImagePixels({ data: input.data, source: input.source,
     recipe: projectAvgForegroundCanvasRecipeV1(recipe), foreground: recipe.foreground, signal })
-  if (!result.foregroundObservation || !result.output.hasAlpha) throw new Error('[avg-process] 前景加工没有实际分离观察或 PNG alpha')
+  if (!result.foregroundObservation || !result.output.hasAlpha) throw new SfProjectCopyError("/source_b1e7a0496eb3b06b72436ed9", '[avg-process] 前景加工没有实际分离观察或 PNG alpha')
   const body: Omit<AvgImageProcessingReceiptV2, 'receiptHash'> = { schema: 'storyforge.avg.image-processing-receipt', version: 2,
     processor: AVG_IMAGE_PROCESSOR_V2, recipeHash: await hashProductProductionValueV2(recipe), source: result.source,
     output: result.output, geometry: result.geometry, renderer: result.renderer,
@@ -134,8 +135,8 @@ export async function processAvgImageBytesV2(input: AvgImageByteInput & { recipe
 export async function processAvgImageBytes(input: AvgImageByteInput & { recipe: AvgImageProcessingRecipe;
   frozenRequirement?: Parameters<typeof assertAvgForegroundRequirementBinding>[1]
 }) {
-  if(input.recipe.version===3)throw new Error('[avg-composite] 局部合成需要准确双输入来源与专用后台流程')
+  if(input.recipe.version===3)throw new SfProjectCopyError("/source_83ce8b398efbcef029734310", '[avg-composite] 局部合成需要准确双输入来源与专用后台流程')
   if (input.recipe.version === 1) return processAvgImageBytesV1({ data: input.data, source: input.source, recipe: input.recipe, signal: input.signal })
-  if (!input.frozenRequirement) throw new Error('[avg-process] 前景加工缺少准确冻结需求')
+  if (!input.frozenRequirement) throw new SfProjectCopyError("/source_91c7bab4fbe0d77e0c026bbe", '[avg-process] 前景加工缺少准确冻结需求')
   return processAvgImageBytesV2({ data: input.data, source: input.source, recipe: input.recipe, signal: input.signal, frozenRequirement: input.frozenRequirement })
 }

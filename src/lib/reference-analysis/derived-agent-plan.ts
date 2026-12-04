@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { referenceSelectionContextV1, REFERENCE_COMPRESSION_INDEX_INSTRUCTION_V1, type ReferenceRequestSelectionV1 } from './adaptive-requests'
 import type { ChatMessage } from '../types'
 import type {
@@ -67,7 +68,7 @@ export function buildReferenceDerivedMessagesV1(input: {
   template?: ReferenceDerivedPromptTemplateV1
 }): ChatMessage[] {
   const template = input.template ?? readReferenceDerivedPromptTemplateV1(input.mode)
-  if (template.mode !== input.mode) throw new Error('参考派生 Agent Prompt 模式不匹配。')
+  if (template.mode !== input.mode) throw new SfProjectCopyError("/source_3ade8a5eb65c4f97da688848", '参考派生 Agent Prompt 模式不匹配。')
   return [
     { role: 'system', content: `${template.system}\n【HARNESS-74 严格输出协议】\n${template.outputContract}` },
     {
@@ -88,27 +89,27 @@ export function buildReferenceDerivedMessagesV1(input: {
 function exactKeys(row: Record<string, unknown>, expected: readonly string[], label: string): void {
   const actual = Object.keys(row)
   if (actual.length !== expected.length || actual.some((key, index) => key !== expected[index])) {
-    throw new Error(`${label}键名或顺序不符合严格协议。`)
+    throw ((sfErrorP05) => new SfProjectCopyError("/source_61649310da05691abd366e69", `${sfErrorP05}键名或顺序不符合严格协议。`, {p0: sfErrorP05}))(`${(label)}`)
   }
 }
 
 function parsePureObject(raw: string): Record<string, unknown> {
   const trimmed = raw.trim()
   if (!trimmed.startsWith('{') || !trimmed.endsWith('}') || trimmed.includes('```')) {
-    throw new Error('参考派生 Agent 只接受纯 JSON 对象。')
+    throw new SfProjectCopyError("/source_66208d767d5247ec7ae12b80", '参考派生 Agent 只接受纯 JSON 对象。')
   }
   let parsed: unknown
-  try { parsed = JSON.parse(trimmed) } catch { throw new Error('参考派生 Agent JSON 无法解析。') }
+  try { parsed = JSON.parse(trimmed) } catch { throw new SfProjectCopyError("/source_dd86a81bbf445b803aeb7bbd", '参考派生 Agent JSON 无法解析。') }
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-    throw new Error('参考派生 Agent 根输出必须是对象。')
+    throw new SfProjectCopyError("/source_55c47ea7a65d144706b327ed", '参考派生 Agent 根输出必须是对象。')
   }
   return parsed as Record<string, unknown>
 }
 
 function cleanText(value: unknown, label: string): string {
-  if (typeof value !== 'string') throw new Error(`${label}必须是字符串。`)
+  if (typeof value !== 'string') throw ((sfErrorP04) => new SfProjectCopyError("/source_06d2f8388941240cf465fde9", `${sfErrorP04}必须是字符串。`, {p0: sfErrorP04}))(`${(label)}`)
   const text = value.trim()
-  if (!text) throw new Error(`${label}为空。`)
+  if (!text) throw ((sfErrorP03) => new SfProjectCopyError("/source_6ae97cc7b60a4624bea4042a", `${sfErrorP03}为空。`, {p0: sfErrorP03}))(`${(label)}`)
   return text
 }
 
@@ -118,7 +119,7 @@ export function parseReferenceDerivedResultStrictV1(
   baseline: ReferenceDerivedBaselineV1,
 ): ReferenceDerivedResultV1 {
   if (baseline.mode !== mode || baseline.input.kind !== mode) {
-    throw new Error('参考派生 Agent 输出与冻结基线模式不匹配。')
+    throw new SfProjectCopyError("/source_6b585a56966f257df50d7d58", '参考派生 Agent 输出与冻结基线模式不匹配。')
   }
   const root = parsePureObject(raw)
   if (mode === 'summary' && baseline.input.kind === 'summary') {
@@ -131,18 +132,18 @@ export function parseReferenceDerivedResultStrictV1(
   if (mode === 'characters' && baseline.input.kind === 'characters') {
     exactKeys(root, ['characters'], '参考角色聚合')
     if (!Array.isArray(root.characters)) {
-      throw new Error('参考角色聚合必须返回角色卡数组；没有可确认人物时返回空数组，不编造角色。')
+      throw new SfProjectCopyError("/source_15ea10173176bc4b3425bef8", '参考角色聚合必须返回角色卡数组；没有可确认人物时返回空数组，不编造角色。')
     }
     const seen = new Set<string>()
     const value = root.characters.map((item, index) => {
       if (!item || typeof item !== 'object' || Array.isArray(item)) {
-        throw new Error(`参考角色聚合第 ${index + 1} 项不是对象。`)
+        throw ((sfErrorP02) => new SfProjectCopyError("/source_69247e13472881d78209c63a", `参考角色聚合第 ${sfErrorP02} 项不是对象。`, {p0: sfErrorP02}))(`${(index + 1)}`)
       }
       const row = item as Record<string, unknown>
       exactKeys(row, ['name', 'role', 'summary', 'analysis'], `参考角色聚合第 ${index + 1} 项`)
       const name = cleanText(row.name, `角色 ${index + 1}.name`)
       const dedupKey = name.replace(/[\s·・\-—_]+/g, '').toLocaleLowerCase()
-      if (seen.has(dedupKey)) throw new Error(`参考角色聚合包含重复角色“${name}”。`)
+      if (seen.has(dedupKey)) throw ((sfErrorP0) => new SfProjectCopyError("/source_428927fac4ece99dc7ef6fa4", `参考角色聚合包含重复角色“${sfErrorP0}”。`, {p0: sfErrorP0}))(`${(name)}`)
       seen.add(dedupKey)
       return {
         name,
@@ -153,7 +154,7 @@ export function parseReferenceDerivedResultStrictV1(
     })
     return { mode, value, resultJson: JSON.stringify(value) }
   }
-  throw new Error('参考派生 Agent 模式不受支持。')
+  throw new SfProjectCopyError("/source_99e2045c5218d530efe5c953", '参考派生 Agent 模式不受支持。')
 }
 
 /** One built-in cross-range prompt used by production, previews and capacity evaluations. */

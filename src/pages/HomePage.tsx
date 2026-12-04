@@ -1,3 +1,4 @@
+import { useProjectMessageState, preserveProjectUiMessage } from '../i18n/project-message-state'
 import { ProjectCopyMessage as SfProjectMessage3, useProjectCopy as useSfProjectCopy3 } from "../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../i18n/project-copy-react"
@@ -29,10 +30,10 @@ export default function HomePage(){
 
   const { navigation: productNavigation, t: navigationText } = useProductNavigation()
  const {pageId='today'}=useParams(),[params]=useSearchParams(),navigate=useNavigate(),{data,error:loadError}=useHomeData()
- const [error,setError]=useState(''),[menu,setMenu]=useState(false),[query,setQuery]=useState(''),[kind,setKind]=useState('all'),[status,setStatus]=useState('all'),[order,setOrder]=useState('recent'),[busy,setBusy]=useState(false)
+ const [error,setError]=useProjectMessageState(''),[menu,setMenu]=useState(false),[query,setQuery]=useState(''),[kind,setKind]=useState('all'),[status,setStatus]=useState('all'),[order,setOrder]=useState('recent'),[busy,setBusy]=useState(false)
  const content=useRef<HTMLElement>(null)
- useEffect(()=>{content.current?.scrollTo(0,0);setMenu(false);setError('')},[pageId,params])
- const open=async(path:string,row?:HomeWork)=>{if(busy)return;setBusy(true);setError('');try{await flushPendingEditsV1();if(row)await openHomeWork(row);navigate(path)}catch(e){setError(String(e))}finally{setBusy(false)}}
+ useEffect(()=>{content.current?.scrollTo(0,0);setMenu(false);setError('')},[pageId,params,setError])
+ const open=async(path:string,row?:HomeWork)=>{if(busy)return;setBusy(true);setError('');try{await flushPendingEditsV1();if(row)await openHomeWork(row);navigate(path)}catch(e){setError(preserveProjectUiMessage(e,String(e),'string'))}finally{setBusy(false)}}
  const selected=data?.works.find(r=>r.work.id===Number(params.get('work'))),project=data?.projects.find(p=>p.id===Number(params.get('project')))
  const resume=data?readHomeResume(data.works):null
  const cover=(row:HomeWork)=><div className="home-book">{row.work.coverImage?<img src={row.work.coverImage} alt={sfProjectCopy2.text("/source_851f672d1346477b21c464f9", {p0: (`${(row.work.title)}`)})}/>:<><small><SfProjectMessage3 id="/source_7a23a4698a1c4e9662bb795b" /></small><strong>{row.work.title}</strong><span>{workLabel(row.work)} · {STATUS[row.work.status]}</span></>}</div>

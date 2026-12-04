@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import type { WorkspaceScope } from '../types'
 import {
@@ -24,7 +25,7 @@ import type {
 } from './creator-quality-contract'
 
 function fail(message: string): never {
-  throw new Error(`[text-open-world-calibration-usage] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_12570e1f3e79d190e8faa0f8", `[text-open-world-calibration-usage] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 interface Attempt {

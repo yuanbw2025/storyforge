@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /**
  * Browser-local presentation and audio preferences for one text-open-world
  * product. These values are UI state: they never enter a ProductRelease,
@@ -186,7 +187,7 @@ export function parseTextOpenWorldPlayerPreferencesV1(
 function validateScopeSegment(value: unknown, label: string): string {
   if (typeof value !== 'string' || value.length < 1 || value.length > 256
     || value !== value.trim() || /[\u0000-\u001f\u007f]/.test(value)) {
-    throw new Error(`[text-open-world-player-preferences] ${label}无效`)
+    throw ((sfErrorP0) => new SfProjectCopyError("/source_91f494d23bbbe40248db1876", `[text-open-world-player-preferences] ${sfErrorP0}无效`, {p0: sfErrorP0}))(`${(label)}`)
   }
   return encodeURIComponent(value)
 }
@@ -241,7 +242,7 @@ function parsePatch(
   value: unknown,
 ): Readonly<TextOpenWorldPlayerPreferencesV1> {
   if (!isRecord(value) || Object.keys(value).some(key => !PATCH_KEYS.has(key))) {
-    throw new Error('[text-open-world-player-preferences] patch字段不精确')
+    throw new SfProjectCopyError("/source_65f7b384991476ad5c623207", '[text-open-world-player-preferences] patch字段不精确')
   }
   const own = (key: string) => Object.prototype.hasOwnProperty.call(value, key)
   const fontSizePx = own('fontSizePx') ? value.fontSizePx : current.fontSizePx
@@ -256,7 +257,7 @@ function parsePatch(
     || typeof reducedMotion !== 'boolean'
     || typeof muted !== 'boolean'
     || typeof volume !== 'number' || !Number.isFinite(volume)) {
-    throw new Error('[text-open-world-player-preferences] patch值无效')
+    throw new SfProjectCopyError("/source_11fae2241c963c1ae3085d88", '[text-open-world-player-preferences] patch值无效')
   }
   return normalizedPreferences({
     fontSizePx,

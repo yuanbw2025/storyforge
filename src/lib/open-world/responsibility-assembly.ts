@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { ProductProductionTaskExecutionInputV1 } from '../product-production/scheduler'
 import { hashProductProductionValueV2, isSha256Hash } from '../product-production/hash'
 import { TEXT_OPEN_WORLD_PRODUCTION_TASK_CONTRACTS_V1 } from './production-contract'
@@ -27,7 +28,7 @@ export interface TextOpenWorldResponsibilitySnapshotV1 {
 }
 
 function fail(message: string): never {
-  throw new Error(`[text-open-world-responsibility] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_a76a98738e644cb1f0f445ed", `[text-open-world-responsibility] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 const REQUIRED_INPUTS = TEXT_OPEN_WORLD_PRODUCTION_TASK_CONTRACTS_V1

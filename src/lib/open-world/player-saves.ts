@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import {
   branchProductRuntimeSession,
@@ -150,7 +151,7 @@ interface AutomaticSaveCandidateV1 {
 }
 
 function fail(message: string): never {
-  throw new Error(`[text-open-world-player-saves] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_d3d41b2116d5b586e71b648b", `[text-open-world-player-saves] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function normalizedPurpose(checkpoint: ProductRuntimeCheckpoint): ProductRuntimeCheckpointPurposeV1 | 'invalid' {

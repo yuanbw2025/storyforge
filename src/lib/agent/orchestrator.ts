@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { captureProseInstructionLanguageV1, assertCurrentProseInstructionLanguageV1 } from '../../i18n/prose-authoring'
 import { parseProseInstructionLanguageV1, ProseInstructionErrorV1, type ProseInstructionLanguageV1 } from '../../i18n/prose-authoring-source'
 import { captureStoryArcInstructionLanguageV1, assertCurrentStoryArcInstructionLanguageV1 } from '../../i18n/story-arc-generation'
@@ -521,7 +522,7 @@ async function freezeMasterAgentPlanPromptsV1(plan: MasterAgentPlan, projectId: 
     if (task.agentId === 'inspiration' && resolveAgentSkillV1(task.agentId, task.skillId).id === 'inspiration.reverse'
       && !inspirationReverseModeFromRequest(task.instruction)) {
       const project = await db.projects.get(projectId)
-      if (!project) throw new Error('项目不存在。')
+      if (!project) throw new SfProjectCopyError("/source_0f5ac0f0ed2a30154840433e", '项目不存在。')
       task = { ...task, instruction: masterGenerationTranslator(instructionLocale)('inspirationModePrefix', {
         mode: project.enableMultiWorld ? 'multiworld' : 'single', instruction: task.instruction,
       }) }
@@ -571,7 +572,7 @@ async function freezeMasterAgentPlanPromptsV1(plan: MasterAgentPlan, projectId: 
         task = { ...task, [key]: { ...request, instructionLanguage: original ?? await captureCharacterInstructionLanguageV1(instructionLocale) } }
       }
       if (task.promptExecution !== undefined) {
-        throw new Error(`主 Agent 任务 ${task.id} 的 Skill 不允许携带 Prompt 执行选项。`)
+        throw ((sfErrorP014) => new SfProjectCopyError("/source_db3a40f69893be481ab80057", `主 Agent 任务 ${sfErrorP014} 的 Skill 不允许携带 Prompt 执行选项。`, {p0: sfErrorP014}))(`${(task.id)}`)
       }
       return task
     }
@@ -602,10 +603,10 @@ function extractJsonObject(text: string): Record<string, unknown> {
   const fenced = /```(?:json)?\s*([\s\S]*?)```/i.exec(text)?.[1] ?? text
   const start = fenced.indexOf('{')
   const end = fenced.lastIndexOf('}')
-  if (start < 0 || end < start) throw new Error('主 Agent 没有返回任务计划 JSON。')
+  if (start < 0 || end < start) throw new SfProjectCopyError("/source_bd6819acf8aba870b779efa0", '主 Agent 没有返回任务计划 JSON。')
   const parsed = JSON5.parse(fenced.slice(start, end + 1)) as unknown
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-    throw new Error('主 Agent 任务计划必须是对象。')
+    throw new SfProjectCopyError("/source_9fcadabfc69aee7544378e35", '主 Agent 任务计划必须是对象。')
   }
   return parsed as Record<string, unknown>
 }
@@ -782,13 +783,13 @@ async function bindLongformPlanTargetsV1(plan: MasterAgentPlan, input: { project
     const affirmative = affirmativeAuthorActionsV1(task.instruction)
     const matches = characters.filter(character => character.name.trim() && affirmative.includes(character.name)
       && (character.isCrossWorld || (character.homeWorldGroupId ?? null) === input.worldGroupId))
-    if (matches.length !== 1 || !matches[0].id) throw new Error('补全已有角色需要明确一个角色姓名；请在对话中指定，避免误建或改错角色。')
+    if (matches.length !== 1 || !matches[0].id) throw new SfProjectCopyError("/source_dddb7db39efcf10599eb3eb8", '补全已有角色需要明确一个角色姓名；请在对话中指定，避免误建或改错角色。')
     const character = matches[0]
     const mentions = (label: string, text: string) => label.split(/[/·(]/).some(part => part.length >= 2 && text.includes(part))
     const allowed = CHARACTER_DIMENSIONS.filter(dimension => !mentions(dimension.label, task.instruction) || mentions(dimension.label, affirmative))
     const explicit = allowed.filter(dimension => mentions(dimension.label, affirmative))
     const dimensions = (explicit.length ? explicit : allowed.filter(dimension => !String(character[dimension.key] ?? '').trim())).map(dimension => dimension.key)
-    if (!dimensions.length) throw new Error(`${character.name} 已有完整字段，请明确要调整的维度。`)
+    if (!dimensions.length) throw ((sfErrorP013) => new SfProjectCopyError("/source_bf3e3e61fa94c371b0344737", `${sfErrorP013} 已有完整字段，请明确要调整的维度。`, {p0: sfErrorP013}))(`${(character.name)}`)
     task.characterSupplementRequest = { characterId: character.id!, dimensions, useEvidence: true }
   }
   return plan
@@ -838,20 +839,20 @@ export async function createMasterAgentPlan(input: {
   await prepareBuiltinPromptLocale(instructionLocale)
   await prepareMasterGenerationLocale(instructionLocale)
   const mt = masterGenerationTranslator(instructionLocale)
-  if (input.freeDiscussion && input.pinnedTask) throw new Error('自由讨论不能同时绑定执行任务。')
+  if (input.freeDiscussion && input.pinnedTask) throw new SfProjectCopyError("/source_090852f8b7ae56d08169ab19", '自由讨论不能同时绑定执行任务。')
   const request = input.request.trim()
-  if (request.length < 2) throw new Error('请至少输入 2 个字符的创作要求。')
+  if (request.length < 2) throw new SfProjectCopyError("/source_4d3754a7ac4ab8987f2b2469", '请至少输入 2 个字符的创作要求。')
   const workflow = selectMasterWorkflowV1(request)
   if (input.pinnedTask) {
     const pinned = input.pinnedTask
-    if (input.scope && !isWorkAgentRunScopeV1(input.scope) && (pinned.agentId !== 'world-origin' || !['world-origin.history-text', 'world-origin.history-events', 'world-origin.history-event-refine', 'world-origin.history-keyword-suggestions', 'world-origin.history-keyword-content', 'world-origin.history-keyword-refine'].includes(pinned.skillId ?? ''))) throw new Error('World 作者入口只开放固定历史任务。')
+    if (input.scope && !isWorkAgentRunScopeV1(input.scope) && (pinned.agentId !== 'world-origin' || !['world-origin.history-text', 'world-origin.history-events', 'world-origin.history-event-refine', 'world-origin.history-keyword-suggestions', 'world-origin.history-keyword-content', 'world-origin.history-keyword-refine'].includes(pinned.skillId ?? ''))) throw new SfProjectCopyError("/source_8ce1b1db71fe71c99bfe24b6", 'World 作者入口只开放固定历史任务。')
     const pinnedSkillId = pinned.skillId ?? selectAgentSkillIdV1(pinned.agentId, request)
     if (pinnedSkillId === 'world-origin.worldview-field.v2') {
       const { parseWorldviewFieldTaskV2, freezeWorldviewFieldPromptV2 } = await import('./worldview-field-v2-contract')
       const allowed = ['id','agentId','skillId','instruction','dependsOn','targetField','authorLengthIntent','promptExecution']
       if (Object.keys(pinned).some(key => !allowed.includes(key)) || pinned.agentId !== 'world-origin'
         || !Object.prototype.hasOwnProperty.call(pinned,'authorLengthIntent') || !pinned.targetField
-        || pinned.dependsOn?.length) throw new Error('世界基座 V2 仅接受严格单字段固定任务和作者篇幅意图（自动为 null）。')
+        || pinned.dependsOn?.length) throw new SfProjectCopyError("/source_b12cbf49a889f3ebfc1fefb1", '世界基座 V2 仅接受严格单字段固定任务和作者篇幅意图（自动为 null）。')
       const task = await parseWorldviewFieldTaskV2({ id:pinned.id ?? 'world-origin-targeted', agentId:'world-origin',
         skillId:pinnedSkillId, instruction:pinned.instruction.trim(), dependsOn:[], targetField:pinned.targetField,
         authorLengthIntent:pinned.authorLengthIntent,
@@ -861,10 +862,10 @@ export async function createMasterAgentPlan(input: {
       return {summary:mt('pinnedWorldSummary'),tasks:[task],
         workflow:{version:1,workflowId:'single-domain-direct',reasonCodes:['single-explicit-domain']}}
     }
-    if (pinned.authorLengthIntent !== undefined || pinned.targetField !== undefined) throw new Error('旧 Skill 不能借用世界基座 V2 任务字段。')
+    if (pinned.authorLengthIntent !== undefined || pinned.targetField !== undefined) throw new SfProjectCopyError("/source_d7f88dd0808799a7a1c1590d", '旧 Skill 不能借用世界基座 V2 任务字段。')
 
     if (pinned.agentId !== 'inspiration' && pinned.inspirationFragmentIds !== undefined) {
-      throw new Error('只有灵感领域任务可以固定灵感碎片。')
+      throw new SfProjectCopyError("/source_60328aa9b6b33486cd0059fb", '只有灵感领域任务可以固定灵感碎片。')
     }
     if (
       pinned.characterDrivenPlanId !== undefined
@@ -874,56 +875,56 @@ export async function createMasterAgentPlan(input: {
         || !Number.isInteger(pinned.characterDrivenPlanId)
         || pinned.characterDrivenPlanId < 1
       )
-    ) throw new Error('只有角色驱动大纲 Skill 可以固定角色驱动方案。')
+    ) throw new SfProjectCopyError("/source_92683d5c0d4b99717d2cba0a", '只有角色驱动大纲 Skill 可以固定角色驱动方案。')
     if (pinnedSkillId === 'outline.character-driven' && pinned.characterDrivenPlanId === undefined) {
-      throw new Error('角色驱动大纲 Skill 必须固定角色驱动方案。')
+      throw new SfProjectCopyError("/source_e605293a37896f914cf0f7e8", '角色驱动大纲 Skill 必须固定角色驱动方案。')
     }
     if (
       pinned.characterRevisionRequest !== undefined
       && (pinned.agentId !== 'outline' || pinnedSkillId !== 'outline.character-revision')
-    ) throw new Error('只有角色中途重规划 Skill 可以固定角色变更请求。')
+    ) throw new SfProjectCopyError("/source_5c80c1587dacf28c248934ef", '只有角色中途重规划 Skill 可以固定角色变更请求。')
     if (pinnedSkillId === 'outline.character-revision' && pinned.characterRevisionRequest === undefined) {
-      throw new Error('角色中途重规划 Skill 必须固定角色变更请求。')
+      throw new SfProjectCopyError("/source_6e581d0b446ded289867c67e", '角色中途重规划 Skill 必须固定角色变更请求。')
     }
     if (
       pinned.characterSupplementRequest !== undefined
       && (pinned.agentId !== 'character' || pinnedSkillId !== 'character.supplement')
-    ) throw new Error('只有角色补全 Skill 可以固定角色补全请求。')
+    ) throw new SfProjectCopyError("/source_42a60c97595b81cfe1fa517c", '只有角色补全 Skill 可以固定角色补全请求。')
     if (pinnedSkillId === 'character.supplement' && pinned.characterSupplementRequest === undefined) {
-      throw new Error('角色补全 Skill 必须固定角色补全请求。')
+      throw new SfProjectCopyError("/source_6236e0c32321092003a4ddc5", '角色补全 Skill 必须固定角色补全请求。')
     }
     if (
       pinned.characterLifecycleRequest !== undefined
       && (pinned.agentId !== 'character' || pinnedSkillId !== 'character.lifecycle')
-    ) throw new Error('只有角色状态 Skill 可以固定生命周期请求。')
+    ) throw new SfProjectCopyError("/source_4f7a85eb633d645a875f0918", '只有角色状态 Skill 可以固定生命周期请求。')
     if (pinnedSkillId === 'character.lifecycle' && pinned.characterLifecycleRequest === undefined) {
-      throw new Error('角色状态 Skill 必须固定生命周期请求。')
+      throw new SfProjectCopyError("/source_fff6af4bdb6033068f25bc40", '角色状态 Skill 必须固定生命周期请求。')
     }
     if (
       pinned.storylineProgressChapterId !== undefined
       && (pinned.agentId !== 'outline' || pinnedSkillId !== 'outline.storyline-progress')
-    ) throw new Error('只有故事线进度 Skill 可以固定映射章节。')
+    ) throw new SfProjectCopyError("/source_8c1eed964c697c341f528e22", '只有故事线进度 Skill 可以固定映射章节。')
     if (pinnedSkillId === 'outline.storyline-progress') {
       const chapterId = pinned.storylineProgressChapterId
       if (typeof chapterId !== 'number' || !Number.isInteger(chapterId) || chapterId < 1) {
-        throw new Error('故事线进度 Skill 必须固定已写章节 ID。')
+        throw new SfProjectCopyError("/source_80bbac5830d21fbeb24f3806", '故事线进度 Skill 必须固定已写章节 ID。')
       }
     }
     if (
       pinned.storyArcMutationRequest !== undefined
       && (pinned.agentId !== 'outline' || pinnedSkillId !== 'outline.story-arcs')
-    ) throw new Error('只有故事线 Skill 可以固定既有故事线变换请求。')
-    if ((pinned.powerAuthoringRequest !== undefined) !== (pinned.agentId === 'world-origin' && pinnedSkillId === 'world-origin.power-authoring')) throw new Error('力量 Skill 必须固定唯一力量目标，其他 Skill 不得携带力量请求。')
-    if ((pinned.historyTextRequest !== undefined) !== (pinned.agentId === 'world-origin' && pinnedSkillId === 'world-origin.history-text')) throw new Error('历史文本 Skill 必须固定字段，其他 Skill 不得携带历史请求。')
-    if ((pinned.historyKeywordRefineRequest !== undefined) !== (pinned.agentId === 'world-origin' && pinnedSkillId === 'world-origin.history-keyword-refine')) throw new Error('关键词推荐 Skill 必须固定建议草稿身份。')
-    if ((pinned.historyKeywordContentRequest !== undefined) !== (pinned.agentId === 'world-origin' && pinnedSkillId === 'world-origin.history-keyword-content')) throw new Error('关键词推荐 Skill 必须固定建议草稿身份。')
-    if ((pinned.historyKeywordSuggestionRequest !== undefined) !== (pinned.agentId === 'world-origin' && pinnedSkillId === 'world-origin.history-keyword-suggestions')) throw new Error('关键词推荐 Skill 必须固定建议草稿身份。')
+    ) throw new SfProjectCopyError("/source_8828cdddb03bc874e5dda0a2", '只有故事线 Skill 可以固定既有故事线变换请求。')
+    if ((pinned.powerAuthoringRequest !== undefined) !== (pinned.agentId === 'world-origin' && pinnedSkillId === 'world-origin.power-authoring')) throw new SfProjectCopyError("/source_7287cfc2266c2922b64d0091", '力量 Skill 必须固定唯一力量目标，其他 Skill 不得携带力量请求。')
+    if ((pinned.historyTextRequest !== undefined) !== (pinned.agentId === 'world-origin' && pinnedSkillId === 'world-origin.history-text')) throw new SfProjectCopyError("/source_cbcaeb06fb73779b2d8ab40b", '历史文本 Skill 必须固定字段，其他 Skill 不得携带历史请求。')
+    if ((pinned.historyKeywordRefineRequest !== undefined) !== (pinned.agentId === 'world-origin' && pinnedSkillId === 'world-origin.history-keyword-refine')) throw new SfProjectCopyError("/source_ef6b40f219f45485faebd230", '关键词推荐 Skill 必须固定建议草稿身份。')
+    if ((pinned.historyKeywordContentRequest !== undefined) !== (pinned.agentId === 'world-origin' && pinnedSkillId === 'world-origin.history-keyword-content')) throw new SfProjectCopyError("/source_ef6b40f219f45485faebd230", '关键词推荐 Skill 必须固定建议草稿身份。')
+    if ((pinned.historyKeywordSuggestionRequest !== undefined) !== (pinned.agentId === 'world-origin' && pinnedSkillId === 'world-origin.history-keyword-suggestions')) throw new SfProjectCopyError("/source_ef6b40f219f45485faebd230", '关键词推荐 Skill 必须固定建议草稿身份。')
     const historyKeywordRefineRequest = pinned.historyKeywordRefineRequest === undefined ? undefined : parseHistoryKeywordRefineRequestV1(pinned.historyKeywordRefineRequest)
     const historyKeywordContentRequest = pinned.historyKeywordContentRequest === undefined ? undefined : parseHistoryKeywordContentRequestV1(pinned.historyKeywordContentRequest)
     const historyKeywordSuggestionRequest = pinned.historyKeywordSuggestionRequest === undefined ? undefined : parseHistoryKeywordSuggestionRequestV1(pinned.historyKeywordSuggestionRequest)
-    if ((pinned.historyEventRequest !== undefined) !== (pinned.agentId === 'world-origin' && ['world-origin.history-events', 'world-origin.history-event-refine'].includes(pinnedSkillId))) throw new Error('事件 Skill 必须固定本次草稿身份，其他 Skill 不得携带事件请求。')
+    if ((pinned.historyEventRequest !== undefined) !== (pinned.agentId === 'world-origin' && ['world-origin.history-events', 'world-origin.history-event-refine'].includes(pinnedSkillId))) throw new SfProjectCopyError("/source_f5d6c4bad552cef948616ccf", '事件 Skill 必须固定本次草稿身份，其他 Skill 不得携带事件请求。')
     const historyEventRequest = pinned.historyEventRequest === undefined ? undefined : parseHistoryEventCreationRequestV1(pinned.historyEventRequest)
-    if (historyEventRequest && (pinnedSkillId === 'world-origin.history-event-refine') !== (historyEventRequest.mode === 'refine')) throw new Error('事件创建与原记录完善须匹配本次固定Skill。')
+    if (historyEventRequest && (pinnedSkillId === 'world-origin.history-event-refine') !== (historyEventRequest.mode === 'refine')) throw new SfProjectCopyError("/source_d8caec741a6fabce9228e74d", '事件创建与原记录完善须匹配本次固定Skill。')
     const historyTextRequest = pinned.historyTextRequest === undefined ? undefined : parseHistoryTextRequestV1(pinned.historyTextRequest)
     const powerAuthoringRequest = pinned.powerAuthoringRequest === undefined ? undefined : parsePowerAuthoringRequestV1(pinned.powerAuthoringRequest)
     const characterRevisionRequest = pinned.characterRevisionRequest === undefined
@@ -980,7 +981,7 @@ export async function createMasterAgentPlan(input: {
     const expectedPromptModule = governedPromptModuleForTaskV1({ ...task, ...(pinned.promptExecution ? { promptExecution: pinned.promptExecution } : {}) })
     if (pinned.promptExecution !== undefined) {
       if (!expectedPromptModule || pinned.promptExecution.moduleKey !== expectedPromptModule) {
-        throw new Error('固定任务的 Prompt 模块与 Agent Skill 不一致。')
+        throw new SfProjectCopyError("/source_c65c46ed4f5992ec7b6b7544", '固定任务的 Prompt 模块与 Agent Skill 不一致。')
       }
       task.promptExecution = await freezePromptExecutionOptionsV1({
         request: pinned.promptExecution,
@@ -1000,7 +1001,7 @@ export async function createMasterAgentPlan(input: {
       workflow,
     }, input.projectId, instructionLocale, { scope: input.scope, worldGroupId: input.worldGroupId }, pinnedTemplateFor)
   }
-  if (input.scope && !isWorkAgentRunScopeV1(input.scope)) throw new Error('World 历史入口必须绑定具体历史任务。')
+  if (input.scope && !isWorkAgentRunScopeV1(input.scope)) throw new SfProjectCopyError("/source_e3cd527b9a5bdae767076f64", 'World 历史入口必须绑定具体历史任务。')
   const planningOnly = input.freeDiscussion || input.planningOnly || /(?:先|只)(?:聊|讨论|梳理|确认)|(?:暂时|先)?(?:不要|别|不)(?:生成|创作|执行|开始)/.test(request)
   if (!planningOnly && getMasterWorkflowV1(workflow).planner === 'skip') {
     return freezeMasterAgentPlanPromptsV1(await bindLongformPlanTargetsV1(fallbackPlan(request, workflow, instructionLocale), { ...input, scope: input.scope }), input.projectId, instructionLocale, { scope: input.scope, worldGroupId: input.worldGroupId })
@@ -1080,7 +1081,7 @@ export async function createMasterAgentPlan(input: {
     }
     if (input.signal?.aborted) throw new DOMException('已停止本轮会谈', 'AbortError')
     if (input.freeDiscussion) {
-      if (!output.trim()) throw new Error('模型未返回内容，请检查配置后重试。')
+      if (!output.trim()) throw new SfProjectCopyError("/source_4198a81d424ef7315d8f0aea", '模型未返回内容，请检查配置后重试。')
       return { phase: 'proposal', summary: output.trim(), tasks: [], workflow }
     }
     // Some compatible providers answer conversation turns in prose. Preserve
@@ -1140,10 +1141,10 @@ export async function createMasterAgentReplanV1(input: {
   signal?: AbortSignal
 }, dependencies: PlannerDependencies = {}): Promise<MasterAgentPlan> {
   input = { ...input, plan: structuredClone(input.plan), failures: structuredClone(input.failures) }
-  if (!input.failures.length) throw new Error('主 Agent 重规划缺少失败证据。')
+  if (!input.failures.length) throw new SfProjectCopyError("/source_95276d838a5a85e2eafc1f19", '主 Agent 重规划缺少失败证据。')
   const knownTaskIds = new Set(input.plan.tasks.map(task => task.id))
   if (input.failures.some(failure => !knownTaskIds.has(failure.taskId))) {
-    throw new Error('主 Agent 重规划失败证据引用了未知任务。')
+    throw new SfProjectCopyError("/source_a46fe6924f0e5705270bcc74", '主 Agent 重规划失败证据引用了未知任务。')
   }
   const affected = collectMasterAgentAffectedTaskIdsV1(
     input.plan,
@@ -1212,7 +1213,7 @@ export async function createMasterAgentReplanV1(input: {
         changed = true
       }
     }
-    if (!changed) throw new Error('主 Agent 重规划没有产生受限范围内的有效变化。')
+    if (!changed) throw new SfProjectCopyError("/source_676f5c17dfec8109640a2999", '主 Agent 重规划没有产生受限范围内的有效变化。')
     const plan: MasterAgentPlan = {
       ...input.plan,
       summary: typeof raw.summary === 'string' && raw.summary.trim()
@@ -1236,7 +1237,7 @@ function topologicalTasks(plan: MasterAgentPlan): MasterAgentTask[] {
     const available = plan.tasks.filter(task => (
       !done.has(task.id) && task.dependsOn.every(id => done.has(id) || !byId.has(id))
     ))
-    if (!available.length) throw new Error('主 Agent 任务计划包含循环依赖。')
+    if (!available.length) throw new SfProjectCopyError("/source_4c2bdf24e8339a4d6918e921", '主 Agent 任务计划包含循环依赖。')
     available.forEach(task => {
       result.push(task)
       done.add(task.id)
@@ -1347,7 +1348,7 @@ async function executeSequentialMasterAgentPlan(
       })
       for (const taskId of task.dependsOn) {
         if (!outputs.get(taskId)?.trim()) {
-          throw new Error(`主 Agent 任务 ${task.id} 缺少依赖输出 ${taskId}。`)
+          throw ((sfErrorP012, sfErrorP1) => new SfProjectCopyError("/source_6324037ccc9fa6b458a11645", `主 Agent 任务 ${sfErrorP012} 缺少依赖输出 ${sfErrorP1}。`, {p0: sfErrorP012, p1: sfErrorP1}))(`${(task.id)}`, `${(taskId)}`)
         }
       }
       // A staged downstream task must re-read author-confirmed Canon through
@@ -1383,7 +1384,7 @@ async function executeSequentialMasterAgentPlan(
       }
       if (task.agentId === 'world-origin' && ['history-text', 'history-events', 'history-keyword-suggestions', 'history-keyword-content', 'history-keyword-refine'].includes(skill.executionMode)) {
         if (skill.executionMode === 'history-text') {
-          if (!task.historyTextRequest) throw new Error('历史任务缺少固定字段。')
+          if (!task.historyTextRequest) throw new SfProjectCopyError("/source_041d99b64e984be635dec981", '历史任务缺少固定字段。')
           const prepared = await prepareHistoryTextCopilotV1({ projectId: input.projectId, scope, worldGroupId: input.worldGroupId,
             request: task.historyTextRequest, authorRequest: task.instruction, promptExecution: task.promptExecution, contextProfile, configOverride: input.taskConfigOverrides?.[task.id], signal: input.signal })
           await attachMasterTaskRequestContextV1(prepared, task)
@@ -1401,7 +1402,7 @@ async function executeSequentialMasterAgentPlan(
               assembled: prepared.input.assembled, renderedRequest: prepared.prepared.messages, rawResponse: result.output } })
           outputs.set(task.id, draft)
         } else if (skill.executionMode === 'history-events') {
-          if (!task.historyEventRequest) throw new Error('历史任务缺少固定字段。')
+          if (!task.historyEventRequest) throw new SfProjectCopyError("/source_041d99b64e984be635dec981", '历史任务缺少固定字段。')
           const prepared = await prepareHistoryEventsCopilotV1({ projectId: input.projectId, scope, worldGroupId: input.worldGroupId,
             request: task.historyEventRequest, authorRequest: task.instruction, promptExecution: task.promptExecution, contextProfile, configOverride: input.taskConfigOverrides?.[task.id], signal: input.signal })
           await attachMasterTaskRequestContextV1(prepared, task)
@@ -1419,7 +1420,7 @@ async function executeSequentialMasterAgentPlan(
               assembled: prepared.input.assembled, renderedRequest: prepared.prepared.messages, rawResponse: result.output } })
           outputs.set(task.id, draft)
         } else if (skill.executionMode === 'history-keyword-suggestions') {
-          if (!task.historyKeywordSuggestionRequest) throw new Error('历史任务缺少固定字段。')
+          if (!task.historyKeywordSuggestionRequest) throw new SfProjectCopyError("/source_041d99b64e984be635dec981", '历史任务缺少固定字段。')
           const prepared = await prepareHistoryKeywordSuggestionsCopilotV1({ projectId: input.projectId, scope, worldGroupId: input.worldGroupId,
             request: task.historyKeywordSuggestionRequest, authorRequest: task.instruction, promptExecution: task.promptExecution, contextProfile, configOverride: input.taskConfigOverrides?.[task.id], signal: input.signal })
           await attachMasterTaskRequestContextV1(prepared, task)
@@ -1437,7 +1438,7 @@ async function executeSequentialMasterAgentPlan(
               assembled: prepared.input.assembled, renderedRequest: prepared.prepared.messages, rawResponse: result.output } })
           outputs.set(task.id, draft)
         } else if (skill.executionMode === 'history-keyword-content') {
-          if (!task.historyKeywordContentRequest) throw new Error('历史任务缺少固定字段。')
+          if (!task.historyKeywordContentRequest) throw new SfProjectCopyError("/source_041d99b64e984be635dec981", '历史任务缺少固定字段。')
           const prepared = await prepareHistoryKeywordContentCopilotV1({ projectId: input.projectId, scope, worldGroupId: input.worldGroupId,
             request: task.historyKeywordContentRequest, authorRequest: task.instruction, promptExecution: task.promptExecution, contextProfile, configOverride: input.taskConfigOverrides?.[task.id], signal: input.signal })
           await attachMasterTaskRequestContextV1(prepared, task)
@@ -1455,7 +1456,7 @@ async function executeSequentialMasterAgentPlan(
               assembled: prepared.input.assembled, renderedRequest: prepared.prepared.messages, rawResponse: result.output } })
           outputs.set(task.id, draft)
         } else if (skill.executionMode === 'history-keyword-refine') {
-          if (!task.historyKeywordRefineRequest) throw new Error('历史任务缺少固定字段。')
+          if (!task.historyKeywordRefineRequest) throw new SfProjectCopyError("/source_041d99b64e984be635dec981", '历史任务缺少固定字段。')
           const prepared = await prepareHistoryKeywordRefineCopilotV1({ projectId: input.projectId, scope, worldGroupId: input.worldGroupId,
             request: task.historyKeywordRefineRequest, authorRequest: task.instruction, promptExecution: task.promptExecution, contextProfile, configOverride: input.taskConfigOverrides?.[task.id], signal: input.signal })
           await attachMasterTaskRequestContextV1(prepared, task)
@@ -1475,7 +1476,7 @@ async function executeSequentialMasterAgentPlan(
 
         }
       } else {
-        if (!isWorkAgentRunScopeV1(scope)) throw new Error('World 历史运行不能执行作品 Skill。')
+        if (!isWorkAgentRunScopeV1(scope)) throw new SfProjectCopyError("/source_a269505e2a5ea89c563d6809", 'World 历史运行不能执行作品 Skill。')
       if (task.agentId === 'world-origin') {
         if (skill.executionMode === 'worldview-field') {
           const prepared = await prepareWorldviewFieldCopilot({
@@ -1542,7 +1543,7 @@ async function executeSequentialMasterAgentPlan(
           })
           outputs.set(task.id, draft)
         } else if (skill.executionMode === 'power-authoring') {
-          if (!task.powerAuthoringRequest) throw new Error('力量任务缺少固定目标。')
+          if (!task.powerAuthoringRequest) throw new SfProjectCopyError("/source_7b5d330217ca4c8d8bb069be", '力量任务缺少固定目标。')
           const prepared = await preparePowerAuthoringCopilotV1({ projectId: input.projectId, scope, worldGroupId: input.worldGroupId,
             request: task.powerAuthoringRequest, authorRequest: task.instruction, contextProfile, configOverride: input.taskConfigOverrides?.[task.id], signal: input.signal })
           await attachMasterTaskRequestContextV1(prepared, task)
@@ -1672,11 +1673,11 @@ async function executeSequentialMasterAgentPlan(
           })
           outputs.set(task.id, draft)
         } else {
-          throw new Error(`主 Agent 不支持世界领域 Skill ${skill.id}；请使用已登记的字段、故事核心或创作规则入口。`)
+          throw ((sfErrorP011) => new SfProjectCopyError("/source_32a7245f3d81dc0dc216060f", `主 Agent 不支持世界领域 Skill ${sfErrorP011}；请使用已登记的字段、故事核心或创作规则入口。`, {p0: sfErrorP011}))(`${(skill.id)}`)
         }
       } else if (task.agentId === 'character') {
         if (skill.executionMode === 'lifecycle') {
-          if (!task.characterLifecycleRequest) throw new Error('角色状态任务缺少冻结目标与证据。')
+          if (!task.characterLifecycleRequest) throw new SfProjectCopyError("/source_70b2be603da99748706825a5", '角色状态任务缺少冻结目标与证据。')
           const prepared = await prepareCharacterLifecycleCopilotV1({
             projectId: input.projectId,
             scope,
@@ -1730,7 +1731,7 @@ async function executeSequentialMasterAgentPlan(
           })
           outputs.set(task.id, draft)
         } else if (skill.executionMode === 'supplement') {
-          if (!task.characterSupplementRequest) throw new Error('角色补全任务缺少固定目标与字段。')
+          if (!task.characterSupplementRequest) throw new SfProjectCopyError("/source_e0ba1bb7a72979c23eb164fe", '角色补全任务缺少固定目标与字段。')
           const prepared = await prepareCharacterSupplementCopilotV1({
             projectId: input.projectId,
             scope,
@@ -1867,9 +1868,9 @@ async function executeSequentialMasterAgentPlan(
           ? [...new Set(requestedFragmentIds)].filter(id => availableFragmentIds.has(id))
           : parseInspirationFragments(workspace?.fragments)
               .map(fragment => fragment.id))
-        if (!selectedFragmentIds.length) throw new Error('项目尚无已保存的灵感碎片。')
+        if (!selectedFragmentIds.length) throw new SfProjectCopyError("/source_51e9d309f1364a5c149b267a", '项目尚无已保存的灵感碎片。')
         if (requestedFragmentIds?.length && selectedFragmentIds.length !== requestedFragmentIds.length) {
-          throw new Error('固定的灵感碎片已变化，请重新选择后生成。')
+          throw new SfProjectCopyError("/source_d99182fd66225c6a70c43af7", '固定的灵感碎片已变化，请重新选择后生成。')
         }
         const prepared = await prepareInspirationCopilot({
           projectId: input.projectId,
@@ -1931,7 +1932,7 @@ async function executeSequentialMasterAgentPlan(
           outputs.set(task.id, draft)
         } else if (skill.executionMode === 'storyline-progress') {
           if (task.storylineProgressChapterId == null) {
-            throw new Error('故事线进度任务缺少固定章节 ID。')
+            throw new SfProjectCopyError("/source_291996991e033ef3003a110c", '故事线进度任务缺少固定章节 ID。')
           }
           const prepared = await prepareStorylineProgressCopilotV1({
             projectId: input.projectId,
@@ -1979,7 +1980,7 @@ async function executeSequentialMasterAgentPlan(
           outputs.set(task.id, draft)
         } else if (skill.executionMode === 'character-revision') {
           if (!task.characterRevisionRequest) {
-            throw new Error('角色中途重规划任务缺少固定变更请求。')
+            throw new SfProjectCopyError("/source_5120dbe83d567592e9c01383", '角色中途重规划任务缺少固定变更请求。')
           }
           const prepared = await prepareCharacterRevisionCopilotV1({
             ...(task.promptExecution ? { promptExecution: task.promptExecution } : {}),
@@ -2027,7 +2028,7 @@ async function executeSequentialMasterAgentPlan(
           outputs.set(task.id, draft)
         } else if (skill.executionMode === 'character-driven') {
           if (task.characterDrivenPlanId == null) {
-            throw new Error('角色驱动规划任务缺少固定方案 ID。')
+            throw new SfProjectCopyError("/source_9d03a1edf8df08a254d609e2", '角色驱动规划任务缺少固定方案 ID。')
           }
           const prepared = await prepareCharacterDrivenCopilotV1({
             ...(task.promptExecution ? { promptExecution: task.promptExecution } : {}),
@@ -2344,7 +2345,7 @@ async function executeFanOutMasterAgentPlan(
   while (completed.size < input.plan.tasks.length) {
     if (input.signal?.aborted) throw new DOMException('Aborted', 'AbortError')
     const batch = selectMasterFanOutBatchV1(input.plan.tasks, completed, 2)
-    if (!batch.length) throw new Error('主 Agent fan-out 计划没有可执行任务，依赖可能已损坏。')
+    if (!batch.length) throw new SfProjectCopyError("/source_47593891e6d35f3313116f97", '主 Agent fan-out 计划没有可执行任务，依赖可能已损坏。')
     for (const task of batch) {
       await input.executionTrace?.taskStarted?.(task)
       await input.onTask?.(task, 'running')
@@ -2383,7 +2384,7 @@ async function executeFanOutMasterAgentPlan(
           onTask: undefined,
         }, { requiredFutureModelCalls })
         const candidate = generated[0]
-        if (!candidate) throw new Error(`主 Agent fan-out 任务 ${task.id} 没有生成候选。`)
+        if (!candidate) throw ((sfErrorP010) => new SfProjectCopyError("/source_ab0668011ce76b98876a744c", `主 Agent fan-out 任务 ${sfErrorP010} 没有生成候选。`, {p0: sfErrorP010}))(`${(task.id)}`)
         return { status: 'fulfilled' as const, task, candidate }
       } catch (error) {
         return { status: 'rejected' as const, task, error }
@@ -2426,7 +2427,7 @@ export async function executeMasterAgentPlan(
   input: ExecuteMasterAgentPlanInput,
 ): Promise<ExecutedMasterCandidate[]> {
   input = { ...input, plan: structuredClone(input.plan), ...(input.scope ? { scope: { ...input.scope } } : {}) }
-  if (input.plan.phase === 'proposal') throw new Error('创作计划尚未获得作者确认。')
+  if (input.plan.phase === 'proposal') throw new SfProjectCopyError("/source_f60432eecdc560bd1fd555fd", '创作计划尚未获得作者确认。')
   const workflow = getMasterWorkflowV1(input.plan.workflow)
   return workflow.strategy === 'fan-out' && isMasterFanOutEnabledV1()
     ? executeFanOutMasterAgentPlan(input)
@@ -2445,11 +2446,11 @@ async function resolveCandidateScope(input: {
   event: AgentEvent
   payload: MasterCandidatePayload
 }): Promise<AgentRunOwnerScopeV1> {
-  if (input.event.projectId !== input.projectId) throw new Error('Agent 候选不属于当前项目。')
+  if (input.event.projectId !== input.projectId) throw new SfProjectCopyError("/source_2cb1ec30cc3cab8cc8fd2e45", 'Agent 候选不属于当前项目。')
   let declared = input.scope ?? input.payload.workspaceScope
   if (!declared && input.event.workId != null) {
     const work = await db.works.get(input.event.workId)
-    if (!work || work.projectId !== input.projectId) throw new Error('Agent 候选所属作品不存在。')
+    if (!work || work.projectId !== input.projectId) throw new SfProjectCopyError("/source_a309745ad3b39b5f75ac67ae", 'Agent 候选所属作品不存在。')
     declared = { projectId: input.projectId, worldId: work.worldId, workId: work.id! }
   }
   const scope = declared ? await resolveAgentRunOwnerScopeV1(declared) : await resolveScope({ projectId: input.projectId })
@@ -2460,10 +2461,10 @@ async function resolveCandidateScope(input: {
     && !sameWorkspaceScope(scope, input.payload.workspaceScope)
     && !importedDurableCandidate
   ) {
-    throw new Error('Agent 候选的冻结作品作用域不一致。')
+    throw new SfProjectCopyError("/source_135cb9366f77bdf8aad4ced5", 'Agent 候选的冻结作品作用域不一致。')
   }
   if (!(isWorkAgentRunScopeV1(scope) ? await assertRecordInScope(scope, 'agentEvents', input.event, { owner: 'work' }) : await assertRecordInScope(scope, 'agentEvents', input.event, { owner: 'world' }))) {
-    throw new Error('Agent 候选不属于当前作品。')
+    throw new SfProjectCopyError("/source_f99e29c1db9e3945a475bd04", 'Agent 候选不属于当前作品。')
   }
   return scope
 }
@@ -2516,24 +2517,24 @@ export async function assertMasterCandidateDependenciesAdoptedV1(
 
   const bindings = payload.dependencyBindings
   if (bindings === undefined) {
-    throw new Error('下游候选缺少当前 Run 冻结的依赖绑定，请重新生成。')
+    throw new SfProjectCopyError("/source_28efd3b54cf4c4da33818647", '下游候选缺少当前 Run 冻结的依赖绑定，请重新生成。')
   }
   if (
     bindings.length !== taskIds.length
     || bindings.some((binding, index) => binding.taskId !== taskIds[index])
-  ) throw new Error('下游候选的冻结依赖清单与计划不一致。')
+  ) throw new SfProjectCopyError("/source_f7fe31f6749f14869a7346f0", '下游候选的冻结依赖清单与计划不一致。')
 
   const durableRunId = event.durableRunId ?? payload.runId
-  if (durableRunId == null) throw new Error('下游候选缺少 durable Run 绑定，请重新生成。')
+  if (durableRunId == null) throw new SfProjectCopyError("/source_b590454ed5ba2b05d3b56aa3", '下游候选缺少 durable Run 绑定，请重新生成。')
   const durableSnapshot = await readAgentRunV1(scope, durableRunId)
   if (payload.runGeneration !== durableSnapshot.projection.generation) {
-    throw new Error('下游候选不属于当前 Run generation，请重新生成。')
+    throw new SfProjectCopyError("/source_fa3c69c3f5e5ae50af845552", '下游候选不属于当前 Run generation，请重新生成。')
   }
   for (const binding of bindings) {
     if (
       durableSnapshot.contract.dependencyReceiptPolicy?.requiredForJoin
       && !binding.verificationReceiptHash
-    ) throw new Error(`依赖 ${binding.taskId} 缺少步骤验证回执，请重新生成下游候选。`)
+    ) throw ((sfErrorP09) => new SfProjectCopyError("/source_c427f5374d0fb9c326447e56", `依赖 ${sfErrorP09} 缺少步骤验证回执，请重新生成下游候选。`, {p0: sfErrorP09}))(`${(binding.taskId)}`)
     const eligible = candidates.filter(candidate => (
       candidate.payload.taskId === binding.taskId
       && (payload.runId == null || candidate.payload.runId === payload.runId)
@@ -2547,12 +2548,12 @@ export async function assertMasterCandidateDependenciesAdoptedV1(
       }
     }
     if (!upstream?.event.id) {
-      throw new Error(`依赖 ${binding.taskId} 的冻结候选版本已经变化，请重新生成下游候选。`)
+      throw ((sfErrorP08) => new SfProjectCopyError("/source_93170e680b994907af1d7bcd", `依赖 ${sfErrorP08} 的冻结候选版本已经变化，请重新生成下游候选。`, {p0: sfErrorP08}))(`${(binding.taskId)}`)
     }
     if (
       binding.generation !== undefined
       && (upstream.payload.runGeneration ?? payload.runGeneration) !== binding.generation
-    ) throw new Error(`依赖 ${binding.taskId} 来自不同 Run generation，请重新生成。`)
+    ) throw ((sfErrorP07) => new SfProjectCopyError("/source_f830852d3a35e03d28cb6cf0", `依赖 ${sfErrorP07} 来自不同 Run generation，请重新生成。`, {p0: sfErrorP07}))(`${(binding.taskId)}`)
     if (binding.candidateHash) {
       const step = durableSnapshot.projection.steps[`master:${binding.taskId}`]
       if (
@@ -2565,8 +2566,8 @@ export async function assertMasterCandidateDependenciesAdoptedV1(
           binding.verificationReceiptHash !== undefined
           && step.verificationReceiptHash !== binding.verificationReceiptHash
         )
-      ) throw new Error(`请先完成采纳本候选依赖的上游结果：${binding.taskId}。`)
-    } else throw new Error(`依赖 ${binding.taskId} 缺少当前候选哈希，请重新生成。`)
+      ) throw ((sfErrorP06) => new SfProjectCopyError("/source_2a80c4ab1f40a5b821e95e06", `请先完成采纳本候选依赖的上游结果：${sfErrorP06}。`, {p0: sfErrorP06}))(`${(binding.taskId)}`)
+    } else throw ((sfErrorP05) => new SfProjectCopyError("/source_188e4e8fb074e72a432f5ed9", `依赖 ${sfErrorP05} 缺少当前候选哈希，请重新生成。`, {p0: sfErrorP05}))(`${(binding.taskId)}`)
   }
 }
 
@@ -2583,7 +2584,7 @@ async function adoptHistoryMasterCandidateV1(input: { scope: AgentRunOwnerScopeV
   } else if (input.payload.skillId === 'world-origin.history-text') {
     await adoptRestoredHistoryTextCandidateV1({ scope, worldGroupId: input.worldGroupId, snapshot: input.payload.baseSnapshot as HistoryTextSnapshotV1, draft: input.draft })
 
-  } else throw new Error('World 历史候选 Skill 无效。')
+  } else throw new SfProjectCopyError("/source_53f73ffe98cc8e280c22b4d5", 'World 历史候选 Skill 无效。')
   return `历史候选“${input.payload.label}”已按作者选择保存。`
 }
 
@@ -2602,7 +2603,7 @@ export async function adoptMasterCandidate(input: {
   if (!isWorkAgentRunScopeV1(scope) || ['world-origin.history-text', 'world-origin.history-events', 'world-origin.history-event-refine', 'world-origin.history-keyword-content', 'world-origin.history-keyword-suggestions', 'world-origin.history-keyword-refine'].includes(input.payload.skillId ?? '')) return adoptHistoryMasterCandidateV1({ ...input, scope })
   if (input.payload.skillId === 'character.lifecycle') {
     if (!input.payload.characterLifecycleRequest) {
-      throw new Error('角色状态候选缺少冻结目标与证据，请重新生成。')
+      throw new SfProjectCopyError("/source_fd09005fddfb5643b35cb8e7", '角色状态候选缺少冻结目标与证据，请重新生成。')
     }
     await adoptRestoredCharacterLifecycleCandidateV1({
       projectId: input.projectId,
@@ -2647,7 +2648,7 @@ export async function adoptMasterCandidate(input: {
           input.payload.baseSnapshot as CharacterRevisionCopilotSnapshotV1,
         )
       : input.payload.agentId === 'world-origin'
-      ? (() => { throw new Error(`世界领域候选使用了未登记的当前 Skill：${input.payload.skillId ?? 'missing'}`) })()
+      ? (() => { throw ((sfErrorP04) => new SfProjectCopyError("/source_ffef49144b517dcd4342969e", `世界领域候选使用了未登记的当前 Skill：${sfErrorP04}`, {p0: sfErrorP04}))(`${(input.payload.skillId ?? 'missing')}`) })()
       : input.payload.agentId === 'character'
         ? input.payload.skillId === 'character.supplement'
           ? parseCharacterSupplementCandidateDraftV1(
@@ -2666,7 +2667,7 @@ export async function adoptMasterCandidate(input: {
     }
   } else if (input.payload.agentId === 'world-origin') {
     if (input.payload.skillId === 'world-origin.worldview-field') {
-      if (!input.payload.worldviewField) throw new Error('世界基座候选缺少目标字段，请重新生成。')
+      if (!input.payload.worldviewField) throw new SfProjectCopyError("/source_ed703811ff72cc6526c39532", '世界基座候选缺少目标字段，请重新生成。')
       await adoptRestoredWorldviewFieldCandidate({
         projectId: input.projectId,
         scope,
@@ -2676,7 +2677,7 @@ export async function adoptMasterCandidate(input: {
         draft: input.draft,
       })
     } else if (input.payload.skillId === 'world-origin.story-core') {
-      if (!input.payload.storyCoreField) throw new Error('故事核心候选缺少目标字段，请重新生成。')
+      if (!input.payload.storyCoreField) throw new SfProjectCopyError("/source_85a7458570566662082fdbc1", '故事核心候选缺少目标字段，请重新生成。')
       await adoptRestoredStoryCoreCandidate({
         projectId: input.projectId,
         scope,
@@ -2685,7 +2686,7 @@ export async function adoptMasterCandidate(input: {
         draft: input.draft,
       })
     } else if (input.payload.skillId === 'world-origin.creative-rules') {
-      if (!input.payload.creativeRulesField) throw new Error('创作规则候选缺少目标字段，请重新生成。')
+      if (!input.payload.creativeRulesField) throw new SfProjectCopyError("/source_598cf8dce6828804c3ea8dcf", '创作规则候选缺少目标字段，请重新生成。')
       await adoptRestoredCreativeRulesCandidateV1({
         projectId: input.projectId,
         scope,
@@ -2693,11 +2694,11 @@ export async function adoptMasterCandidate(input: {
         targetField: input.payload.creativeRulesField,
         draft: input.draft,
       })
-    } else throw new Error(`世界领域候选使用了未登记的当前 Skill：${input.payload.skillId ?? 'missing'}`)
+    } else throw ((sfErrorP03) => new SfProjectCopyError("/source_ffef49144b517dcd4342969e", `世界领域候选使用了未登记的当前 Skill：${sfErrorP03}`, {p0: sfErrorP03}))(`${(input.payload.skillId ?? 'missing')}`)
   } else if (input.payload.agentId === 'character') {
     if (input.payload.skillId === 'character.supplement') {
       if (!input.payload.characterSupplementRequest) {
-        throw new Error('角色补全候选缺少固定目标与字段，请重新生成。')
+        throw new SfProjectCopyError("/source_330eeec80235b21b041df0e2", '角色补全候选缺少固定目标与字段，请重新生成。')
       }
       await adoptRestoredCharacterSupplementCandidateV1({
         projectId: input.projectId,
@@ -2709,10 +2710,10 @@ export async function adoptMasterCandidate(input: {
     } else {
       const base = input.payload.baseSnapshot as CharacterRosterSnapshot
       const current = await currentRosterSnapshot(scope, input.worldGroupId)
-      if (base.serialized !== current.serialized) throw new Error('角色主档已变化，请重新生成。')
+      if (base.serialized !== current.serialized) throw new SfProjectCopyError("/source_abb8b99f644af480c6c1d503", '角色主档已变化，请重新生成。')
       const candidate = parseCharacterCandidateDraft(input.draft)
       const normalized = candidate.name.normalize('NFKC').trim().toLocaleLowerCase('zh-CN')
-      if (current.visibleNames.includes(normalized)) throw new Error(`当前世界已存在角色“${candidate.name}”。`)
+      if (current.visibleNames.includes(normalized)) throw ((sfErrorP02) => new SfProjectCopyError("/source_7e2c199e83267244ea263304", `当前世界已存在角色“${sfErrorP02}”。`, {p0: sfErrorP02}))(`${(candidate.name)}`)
       await adoptCharacterCopilotCandidate({
         projectId: input.projectId,
         scope,
@@ -2724,7 +2725,7 @@ export async function adoptMasterCandidate(input: {
   } else if (input.payload.agentId === 'inspiration') {
     const base = input.payload.baseSnapshot as InspirationWorkspaceSnapshot
     const current = await currentInspirationSnapshot(scope)
-    if (JSON.stringify(base) !== JSON.stringify(current)) throw new Error('灵感工作区已变化，请重新生成。')
+    if (JSON.stringify(base) !== JSON.stringify(current)) throw new SfProjectCopyError("/source_3ab7cd56d5bd5357bc921c84", '灵感工作区已变化，请重新生成。')
     const mode = input.payload.mode ?? 'single'
     const result = parseInspirationCandidateDraft(input.draft, mode)
     const parentVersionId = latestInspirationVersion(
@@ -2744,7 +2745,7 @@ export async function adoptMasterCandidate(input: {
     } else
     if (input.payload.skillId === 'outline.character-revision') {
       if (!input.payload.characterRevisionRequest) {
-        throw new Error('角色中途重规划候选缺少固定变更请求，请重新生成。')
+        throw new SfProjectCopyError("/source_65d73e5086b249a07e1b3029", '角色中途重规划候选缺少固定变更请求，请重新生成。')
       }
       await adoptRestoredCharacterRevisionCandidateV1({
         projectId: input.projectId,
@@ -2754,7 +2755,7 @@ export async function adoptMasterCandidate(input: {
       })
     } else if (input.payload.skillId === 'outline.character-driven') {
       if (input.payload.characterDrivenPlanId == null) {
-        throw new Error('角色驱动候选缺少目标方案，请重新生成。')
+        throw new SfProjectCopyError("/source_92337ab6daeaf90a3496549d", '角色驱动候选缺少目标方案，请重新生成。')
       }
       await adoptRestoredCharacterDrivenCandidateV1({
         projectId: input.projectId,
@@ -2765,7 +2766,7 @@ export async function adoptMasterCandidate(input: {
       })
     } else if (input.payload.skillId === 'outline.storyline-progress') {
       if (input.payload.storylineProgressChapterId == null) {
-        throw new Error('故事线进度候选缺少目标章节，请重新生成。')
+        throw new SfProjectCopyError("/source_394fb0b8d4a8144cbb4bba35", '故事线进度候选缺少目标章节，请重新生成。')
       }
       await adoptRestoredStorylineProgressCandidateV1({
         projectId: input.projectId,
@@ -2776,7 +2777,7 @@ export async function adoptMasterCandidate(input: {
       })
     } else {
       const mode = input.payload.outlineMode
-      if (!mode) throw new Error('大纲候选缺少写回模式，请重新生成。')
+      if (!mode) throw new SfProjectCopyError("/source_8c8628284b0a1c871b2ef363", '大纲候选缺少写回模式，请重新生成。')
       await adoptRestoredOutlineCandidate({
         projectId: input.projectId,
         scope,
@@ -2789,7 +2790,7 @@ export async function adoptMasterCandidate(input: {
     }
   } else {
     if (!input.payload.proseOperation || input.payload.proseOutlineNodeId == null) {
-      throw new Error('正文候选缺少目标章节或写回模式，请重新生成。')
+      throw new SfProjectCopyError("/source_b7b0d205f66553f327d41206", '正文候选缺少目标章节或写回模式，请重新生成。')
     }
     await adoptRestoredProseCandidate({
       projectId: input.projectId,
@@ -2832,7 +2833,7 @@ export async function adoptMasterCandidate(input: {
       ? `故事核心“${input.payload.label}”已写入项目。`
       : input.payload.skillId === 'world-origin.creative-rules'
       ? `创作规则“${input.payload.label}”已写入项目。`
-      : (() => { throw new Error(`世界领域候选使用了未登记的当前 Skill：${input.payload.skillId ?? 'missing'}`) })()
+      : (() => { throw ((sfErrorP0) => new SfProjectCopyError("/source_ffef49144b517dcd4342969e", `世界领域候选使用了未登记的当前 Skill：${sfErrorP0}`, {p0: sfErrorP0}))(`${(input.payload.skillId ?? 'missing')}`) })()
     : input.payload.agentId === 'character'
       ? input.payload.skillId === 'character.lifecycle'
         ? `角色状态已更新为 ${(parseCharacterLifecycleCandidateV1(

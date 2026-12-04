@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { CONSTITUTION_CONTEXT_LABEL_KEYS, translateRegisteredContextSource, type RegisteredContextTranslator } from '../../i18n/registered-context-source'
 import { db } from '../db/schema'
 import type { Table, Transaction } from 'dexie'
@@ -315,34 +316,34 @@ export function parseSettingAssertionCandidatesStrictV1(
   subjects: SettingAssertionSubjects,
 ): ExtractedSettingAssertion[] {
   const input = raw.trim()
-  if (!input) throw new Error('世界宪法抽取候选为空。')
-  if (/^```|```$/.test(input)) throw new Error('世界宪法抽取不得包含 Markdown 代码围栏。')
+  if (!input) throw new SfProjectCopyError("/source_4cf3cd3f13f6551c062833df", '世界宪法抽取候选为空。')
+  if (/^```|```$/.test(input)) throw new SfProjectCopyError("/source_f07392904fc16c77a0176769", '世界宪法抽取不得包含 Markdown 代码围栏。')
   let parsed: unknown
-  try { parsed = JSON.parse(input) } catch { throw new Error('世界宪法抽取不是严格 JSON。') }
+  try { parsed = JSON.parse(input) } catch { throw new SfProjectCopyError("/source_765c03671adf396db2633cc1", '世界宪法抽取不是严格 JSON。') }
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)
     || Object.keys(parsed as Record<string, unknown>).length !== 1
     || !Object.prototype.hasOwnProperty.call(parsed, 'assertions')) {
-    throw new Error('世界宪法抽取只允许 assertions 顶层字段。')
+    throw new SfProjectCopyError("/source_d73f224c08bec7790ca8247c", '世界宪法抽取只允许 assertions 顶层字段。')
   }
   const rows = (parsed as { assertions: unknown }).assertions
-  if (!Array.isArray(rows) || rows.length > 80) throw new Error('世界宪法抽取 assertions 必须为 0-80 项数组。')
+  if (!Array.isArray(rows) || rows.length > 80) throw new SfProjectCopyError("/source_d68c75cacbb1514fd0a332b0", '世界宪法抽取 assertions 必须为 0-80 项数组。')
   const expectedKeys = ['subjectType', 'subjectId', 'predicate', 'value', 'sourceKey', 'quote']
   const result: ExtractedSettingAssertion[] = []
   const seen = new Set<string>()
   rows.forEach((value, index) => {
     if (!value || typeof value !== 'object' || Array.isArray(value)) {
-      throw new Error(`世界宪法抽取第 ${index + 1} 项必须为 JSON 对象。`)
+      throw ((sfErrorP06) => new SfProjectCopyError("/source_43d1941791db92fba96b03bb", `世界宪法抽取第 ${sfErrorP06} 项必须为 JSON 对象。`, {p0: sfErrorP06}))(`${(index + 1)}`)
     }
     const row = value as Record<string, unknown>
     const actualKeys = Object.keys(row).sort()
     const sortedExpected = [...expectedKeys].sort()
     if (actualKeys.length !== sortedExpected.length || actualKeys.some((key, keyIndex) => key !== sortedExpected[keyIndex])) {
-      throw new Error(`世界宪法抽取第 ${index + 1} 项字段不在闭集。`)
+      throw ((sfErrorP05) => new SfProjectCopyError("/source_41c7f04345fdb92689e237a3", `世界宪法抽取第 ${sfErrorP05} 项字段不在闭集。`, {p0: sfErrorP05}))(`${(index + 1)}`)
     }
     if ((row.subjectType !== 'worldGroup' && row.subjectType !== 'character')
       || (row.subjectId !== null && !Number.isInteger(row.subjectId))
       || !['predicate', 'value', 'sourceKey', 'quote'].every(key => typeof row[key] === 'string' && String(row[key]).trim())) {
-      throw new Error(`世界宪法抽取第 ${index + 1} 项类型或必填值无效。`)
+      throw ((sfErrorP04) => new SfProjectCopyError("/source_d1eac488f481c932bf854427", `世界宪法抽取第 ${sfErrorP04} 项类型或必填值无效。`, {p0: sfErrorP04}))(`${(index + 1)}`)
     }
     const normalized = {
       subjectType: row.subjectType,
@@ -353,14 +354,14 @@ export function parseSettingAssertionCandidatesStrictV1(
       quote: String(row.quote).trim(),
     }
     if (normalized.value.length > 2_000 || normalized.quote.length > 2_000) {
-      throw new Error(`世界宪法抽取第 ${index + 1} 项超出文本上限。`)
+      throw ((sfErrorP03) => new SfProjectCopyError("/source_908aa1a18d7fdfdb3e5acdbb", `世界宪法抽取第 ${sfErrorP03} 项超出文本上限。`, {p0: sfErrorP03}))(`${(index + 1)}`)
     }
     const validated = parseSettingAssertionCandidates(
       JSON.stringify({ assertions: [normalized] }),
       sources,
       subjects,
     )
-    if (validated.length !== 1) throw new Error(`世界宪法抽取第 ${index + 1} 项越过主题、来源、主体或逐字证据闭集。`)
+    if (validated.length !== 1) throw ((sfErrorP02) => new SfProjectCopyError("/source_f99af18ee0cce306e28e614e", `世界宪法抽取第 ${sfErrorP02} 项越过主题、来源、主体或逐字证据闭集。`, {p0: sfErrorP02}))(`${(index + 1)}`)
     const key = JSON.stringify([
       validated[0].subjectType,
       validated[0].subjectId,
@@ -368,7 +369,7 @@ export function parseSettingAssertionCandidatesStrictV1(
       normalizeConstitutionValue(validated[0].value),
       validated[0].quote,
     ])
-    if (seen.has(key)) throw new Error(`世界宪法抽取第 ${index + 1} 项重复。`)
+    if (seen.has(key)) throw ((sfErrorP0) => new SfProjectCopyError("/source_aceede4d84dcab7888420567", `世界宪法抽取第 ${sfErrorP0} 项重复。`, {p0: sfErrorP0}))(`${(index + 1)}`)
     seen.add(key)
     result.push(validated[0])
   })
@@ -581,7 +582,7 @@ export async function adoptSettingAssertionCandidatesAtomicV1(args: {
         timestamp: args.timestamp,
       })
       if (result.skipped || result.written !== args.candidates.length) {
-        throw new Error('世界宪法抽取的冻结批次未能完整原子写入。')
+        throw new SfProjectCopyError("/source_4aaf2141ecef4bec71d6f731", '世界宪法抽取的冻结批次未能完整原子写入。')
       }
       return result
     },
@@ -596,7 +597,7 @@ export async function refreshSettingAssertionSourceStatus(args: {
 }, transaction?: Transaction): Promise<{ touched: number }> {
   const read = <T>(table: Table<T, number>): Table<T, number> => {
     if (!transaction) return table
-    if (transaction.db !== db || !transaction.active || transaction.mode !== 'readwrite' || !transaction.storeNames.includes(table.name)) throw new Error('Canon 来源状态缺少原生写事务')
+    if (transaction.db !== db || !transaction.active || transaction.mode !== 'readwrite' || !transaction.storeNames.includes(table.name)) throw new SfProjectCopyError("/source_21fed8817f4b4694d5a87109", 'Canon 来源状态缺少原生写事务')
     return transaction.table<T, number>(table.name)
   }
   const fieldFilter = args.changedFields ? new Set(args.changedFields) : null
@@ -625,7 +626,7 @@ export async function refreshSettingAssertionSourceStatus(args: {
         updatedAt: Date.now(),
       }
       const written = await updateFact(fact.id, patch)
-      if (transaction && (written !== 1 || canonicalStringify(await factTable.get(fact.id)) !== canonicalStringify({ ...fact, ...patch }))) throw new Error('Canon 来源状态后态不匹配，原采纳已回滚。')
+      if (transaction && (written !== 1 || canonicalStringify(await factTable.get(fact.id)) !== canonicalStringify({ ...fact, ...patch }))) throw new SfProjectCopyError("/source_920f600c60e21ffffac78fc1", 'Canon 来源状态后态不匹配，原采纳已回滚。')
       touched++
     }
   }

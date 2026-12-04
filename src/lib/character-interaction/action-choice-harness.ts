@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
 import {chat, type ChatResult} from '../ai/client'
 import {recordChatActionOutputBudgetV1, readChatActionOutputBudgetV1} from './action-choice-output-budget'
@@ -22,7 +23,7 @@ import {readProductRuntimeState} from './runtime-api'
 const stepId = CHAT_ACTION_CHOICE_STEP_V1
 export const CHAT_ACTION_CHOICE_CHECKPOINT_V1 = 'chat-action-choice-pending-expression' as const
 export class ChatActionChoiceHostInterruptionV1 extends Error {}
-function fail(message: string): never {throw new Error(`[chat-action-choice] ${message}`)}
+function fail(message: string): never {throw ((sfErrorP0) => new SfProjectCopyError("/source_a66377b23c9db633a07223e8", `[chat-action-choice] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)}
 async function append(scope: WorkspaceScope, snapshot: AgentRunSnapshotV1, type: Parameters<typeof appendAgentRunEventV1>[0]['type'], payload: unknown) {
   return appendAgentRunEventV1({scope, runId: snapshot.run.id, productRuntimeSessionId: snapshot.run.productRuntimeSessionId!,
     expectedLastSequence: snapshot.projection.lastSequence, type, payload} as Parameters<typeof appendAgentRunEventV1>[0])

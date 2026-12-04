@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { ProjectExportData } from './json-export'
 
 const GIST_API = 'https://api.github.com/gists'
@@ -84,7 +85,7 @@ export async function listStoryforgeGists(pat: string): Promise<GistBackupMeta[]
   const response = await fetch(`${GIST_API}?per_page=100`, {
     headers: { Authorization: `Bearer ${pat}`, Accept: 'application/vnd.github+json' },
   })
-  if (!response.ok) throw new Error(`GitHub API 错误 ${response.status}`)
+  if (!response.ok) throw ((sfErrorP0) => new SfProjectCopyError("/source_ddfd8b80076a7d18a5eb2b09", `GitHub API 错误 ${sfErrorP0}`, {p0: sfErrorP0}))(`${(response.status)}`)
   const gists = await response.json() as any[]
   const out: GistBackupMeta[] = []
   for (const g of gists) {
@@ -108,7 +109,7 @@ export async function importFromGist(gistId: string, pat: string, sha?: string):
   }
   const json = await response.json()
   const file = Object.values(json.files || {}).find((f: any) => /^storyforge-.*\.json$/i.test(f?.filename || '')) as any
-  if (!file) throw new Error('该 Gist 里没有故事熔炉备份文件')
+  if (!file) throw new SfProjectCopyError("/source_8f349d76fa7939045e8d6114", '该 Gist 里没有故事熔炉备份文件')
   // 大文件 GitHub 会截断,truncated=true 时要去 raw_url 取全文
   let content: string = file.content
   if (file.truncated && file.raw_url) {
@@ -160,7 +161,7 @@ export async function validateGitHubPAT(pat: string): Promise<string> {
       Accept: 'application/vnd.github+json',
     },
   })
-  if (!response.ok) throw new Error('PAT 无效或权限不足')
+  if (!response.ok) throw new SfProjectCopyError("/source_31e80b98623b45b5384d2c81", 'PAT 无效或权限不足')
   const json = await response.json()
   return json.login as string
 }

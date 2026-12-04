@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { saveFile } from '../platform/save-file'
 import { db } from '../db/schema'
 import type { OutlineNode, Chapter } from '../types'
@@ -22,7 +23,7 @@ async function prepareTextExport(scopeInput: WorkspaceScopeLike): Promise<{ titl
   const { work, outlineNodes, chapters } = await db.transaction('r', scopeTransactionTables(db.outlineNodes, db.chapters), async () => {
     const scope = await resolveReadScopeLike(capturedScope)
     const work = await db.works.get(scope.workId)
-    if (!work || work.projectId !== scope.projectId || work.worldId !== scope.worldId) throw new Error('作品不存在')
+    if (!work || work.projectId !== scope.projectId || work.worldId !== scope.worldId) throw new SfProjectCopyError("/source_f33e8626ec87f694779b0ac9", '作品不存在')
     const [outlineNodes, chapters] = await Promise.all([
       readOwnedRows<OutlineNode>(scope, 'outlineNodes', { owner: 'work' }),
       readOwnedRows<Chapter>(scope, 'chapters', { owner: 'work' }),
@@ -31,12 +32,12 @@ async function prepareTextExport(scopeInput: WorkspaceScopeLike): Promise<{ titl
   })
   const walk = walkOutlineChaptersInCanonicalOrder(outlineNodes)
   if (walk.anomalies.some(anomaly => anomaly.kind === 'outline-cycle')) {
-    throw new Error('大纲存在循环，无法确定导出结构；原稿未修改，请先检查大纲。')
+    throw new SfProjectCopyError("/source_04b64e291d18b150b379d68f", '大纲存在循环，无法确定导出结构；原稿未修改，请先检查大纲。')
   }
   for (const chapter of chapters) {
     const node = walk.nodeById.get(chapter.outlineNodeId)
     if (node && node.type !== 'chapter') {
-      throw new Error(`正文「${chapter.title}」关联的不是章节节点，导出已停止；原稿未修改。`)
+      throw ((sfErrorP0) => new SfProjectCopyError("/source_8d198d5cedad32394ab9c238", `正文「${sfErrorP0}」关联的不是章节节点，导出已停止；原稿未修改。`, {p0: sfErrorP0}))(`${(chapter.title)}`)
     }
   }
   const canonical = resolveCanonicalChapterSequence(outlineNodes, chapters)
@@ -55,14 +56,14 @@ async function prepareTextExport(scopeInput: WorkspaceScopeLike): Promise<{ titl
   let chapterIndex = 0
   const visit = (node: OutlineNode, depth: number) => {
     if (node.type === 'chapter') {
-      if (walk.chapters[chapterIndex]?.outlineNode.id !== node.id) throw new Error('章节顺序无法完整核对，导出已停止；原稿未修改。')
+      if (walk.chapters[chapterIndex]?.outlineNode.id !== node.id) throw new SfProjectCopyError("/source_2b78b1017ecf703fc7d1676b", '章节顺序无法完整核对，导出已停止；原稿未修改。')
       chapterIndex += 1
     }
     entries.push({ node, chapter: node.type === 'chapter' ? chapterByOutline.get(node.id!) : undefined, depth })
     for (const child of children.get(node.id!) ?? []) visit(child, depth + 1)
   }
   for (const root of children.get(null) ?? []) visit(root, 0)
-  if (chapterIndex !== walk.chapters.length) throw new Error('存在未能导出的章节，导出已停止；原稿未修改。')
+  if (chapterIndex !== walk.chapters.length) throw new SfProjectCopyError("/source_6696281ab36cb70e862490d6", '存在未能导出的章节，导出已停止；原稿未修改。')
   // The established canonical recovery sequence preserves real bodies whose
   // outline is missing. It does not create or repair any persisted association.
   for (const entry of canonical.sequence) if (!entry.outlineNode) entries.push({ node: null, chapter: entry.chapter, depth: 0 })

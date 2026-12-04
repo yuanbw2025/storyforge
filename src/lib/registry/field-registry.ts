@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** FIELD_REGISTRY · 当前 AI/结构化采纳允许写入字段的单一事实源。 */
 import type { FieldSpec } from './types'
 import {parseChatAuthoringSettings} from '../character-interaction/authoring-contract'
@@ -870,7 +871,7 @@ const replacementFields: Record<string, Record<string, NonNullable<FieldSpec['te
 for (const [target, fields] of Object.entries(replacementFields)) {
   for (const [field, capability] of Object.entries(fields)) {
     const spec = FIELD_REGISTRY.find(item => item.target === target && item.field === field)
-    if (!spec) throw new Error(`Unregistered replacement field: ${target}.${field}`)
+    if (!spec) throw ((sfErrorP0, sfErrorP1) => new SfProjectCopyError("/source_770e455fd64bfc2ceedd6f77", `Unregistered replacement field: ${sfErrorP0}.${sfErrorP1}`, {p0: sfErrorP0, p1: sfErrorP1}))(`${(target)}`, `${(field)}`)
     spec.textReplacement = capability
   }
 }

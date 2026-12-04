@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { canonicalProductProductionJsonV2 } from '../product-production/hash'
 import type {
   TextOpenWorldEffectStateV1,
@@ -13,7 +14,7 @@ import { synchronizeTextOpenWorldDirectorQuestMirrorsV1 } from './director'
 
 const PLAYER_INTENTS = new Set<TextOpenWorldQuestTransitionIntentV1>(['accept', 'abandon'])
 
-function fail(message: string): never { throw new Error(`[text-open-world-quest-state] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_63aef60f0fc1296aa1f5ed77", `[text-open-world-quest-state] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 
 function intentFor(instance: TextOpenWorldQuestInstanceV1, toStatus: TextOpenWorldQuestStatusV1, stageKey: string | null): TextOpenWorldQuestTransitionIntentV1 {
   const fromStatus = instance.status

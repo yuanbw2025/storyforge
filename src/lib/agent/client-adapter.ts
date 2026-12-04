@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {
   chat,
   estimateChatRequestOptionsTokens,
@@ -63,7 +64,7 @@ export function resolveAgentToolTransportV1(input: {
   const capability = getAIProviderCapabilityProfileV1(input.config.provider)
   if (preference === 'native-tools-v1') {
     if (capability.nativeToolCalls !== 'supported') {
-      throw new Error(`${input.config.provider} 尚无 StoryForge 原生工具调用合同证据`)
+      throw ((sfErrorP0) => new SfProjectCopyError("/source_a21772547afb6373704004b9", `${sfErrorP0} 尚无 StoryForge 原生工具调用合同证据`, {p0: sfErrorP0}))(`${(input.config.provider)}`)
     }
     return 'native-tools-v1'
   }

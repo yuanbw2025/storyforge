@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3, useProjectCopy as useSfProjectCopy3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -722,8 +723,8 @@ function StageCard({ stage, index, total, onUpdate, onDelete, onGenerateKeyEvent
   useBeforeUnload(eventComposing || Boolean(newEvent.trim()) || Boolean(eventError) || eventBusy)
   useEffect(() => registerPendingDraftFlusherV1(() => {
     if (eventError) throw new Error(eventError)
-    if (eventComposingRef.current) throw new Error('请先完成关键事件的输入法输入。')
-    if (eventInputRef.current?.value.trim() || newEvent.trim()) throw new Error('请先添加或清空尚未提交的关键事件。')
+    if (eventComposingRef.current) throw new SfProjectCopyError("/source_a1ea8670fc5f8a0d7b1098a9", '请先完成关键事件的输入法输入。')
+    if (eventInputRef.current?.value.trim() || newEvent.trim()) throw new SfProjectCopyError("/source_8e15968f64dac7709912ec19", '请先添加或清空尚未提交的关键事件。')
   }), [eventError, newEvent])
   const eventAction = async (action: () => Promise<void>, flush = true) => {
     if (eventBusy || (flush && eventError)) return

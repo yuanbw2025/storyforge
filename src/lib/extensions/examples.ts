@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { createWorkspace } from '../workspace/create-workspace'
 import { createHistory } from './domain'
 import { readCatalog, installFromCatalog } from './catalog'
@@ -11,7 +12,7 @@ export async function createWorkshopExample(owner: ExtensionOwner): Promise<numb
   const packages: ExtensionPackage[] = []
   for (const id of ids) {
     const entry = catalog.entries.find(entry => entry.id === id)
-    if (!entry) throw new Error(`官方参考目录缺少 ${id}`)
+    if (!entry) throw ((sfErrorP0) => new SfProjectCopyError("/source_667b759fafe261ce8bdff8f5", `官方参考目录缺少 ${sfErrorP0}`, {p0: sfErrorP0}))(`${(id)}`)
     const installed = await installFromCatalog(entry, catalog)
     packages.push(installed.find(pkg => pkg.pluginId === id)!)
   }

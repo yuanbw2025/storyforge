@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { ProductProductionPlanV3 } from '../types'
 import {
   TEXT_OPEN_WORLD_PRODUCTION_ARTIFACT_DEFINITIONS_V1,
@@ -56,7 +57,7 @@ const CROSS_TRACK_OUTPUTS: Readonly<Record<string, TextOpenWorldResponsibilityTr
 }
 
 function fail(message: string): never {
-  throw new Error(`[text-open-world-responsibility] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_a76a98738e644cb1f0f445ed", `[text-open-world-responsibility] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 export function textOpenWorldTaskResponsibilityV1(taskKey: string): TextOpenWorldResponsibilityTrackV1 {

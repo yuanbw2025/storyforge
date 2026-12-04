@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
 /** Shared durable protocol for TTRPG decisions. Product commands remain the only state writers. */
 import { chat, resolveRequestConfig, type ChatResult } from '../ai/client'
@@ -59,7 +60,7 @@ export interface TtrpgDecisionInputV1 {
   signal?: AbortSignal
   onRunCreated?: (runId: number) => void | Promise<void>
 }
-function fail(message: string): never { throw new Error(`[ttrpg-decision] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_a9f620d540a1160a5ab75a44", `[ttrpg-decision] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 async function append(scope: WorkspaceScope, snapshot: AgentRunSnapshotV1, type: Parameters<typeof appendAgentRunEventV1>[0]['type'], payload: unknown) {
   return appendAgentRunEventV1({ scope, runId: snapshot.run.id, productRuntimeSessionId: snapshot.run.productRuntimeSessionId!,
     expectedLastSequence: snapshot.projection.lastSequence, type, payload } as Parameters<typeof appendAgentRunEventV1>[0])

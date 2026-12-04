@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /**
  * Workspace/World/Work 生命周期边界。
  *
@@ -50,15 +51,15 @@ export async function cascadeRegisteredReferences(
   if (visited.has(visitKey)) return
   visited.add(visitKey)
   const source = REGISTRY_BY_NAME.get(sourceTableName)
-  if (!source) throw new Error(`[workspace-lifecycle] 未登记表 ${sourceTableName}`)
+  if (!source) throw ((sfErrorP03) => new SfProjectCopyError("/source_0ea8b786768bdbf9e996d379", `[workspace-lifecycle] 未登记表 ${sfErrorP03}`, {p0: sfErrorP03}))(`${(sourceTableName)}`)
   if (registeredArrayReferencesTo(sourceTableName).length) await clearRegisteredArrayReferences(sourceTableName, sourceId)
   await remapNarrativeDomainReferencesV1({ table: sourceTableName, fromId: sourceId })
   for (const ref of source.refs ?? []) {
     if (ref.kind !== 'simple' || ref.onDelete === 'keep') continue
     const target = parseSimpleTarget(ref.target)
-    if (!target) throw new Error(`[workspace-lifecycle] 无效引用 ${sourceTableName} -> ${ref.target}`)
+    if (!target) throw ((sfErrorP02, sfErrorP1) => new SfProjectCopyError("/source_2eec6d88607cb91b8389a076", `[workspace-lifecycle] 无效引用 ${sfErrorP02} -> ${sfErrorP1}`, {p0: sfErrorP02, p1: sfErrorP1}))(`${(sourceTableName)}`, `${(ref.target)}`)
     const targetSpec = REGISTRY_BY_NAME.get(target.tableName)
-    if (!targetSpec) throw new Error(`[workspace-lifecycle] 引用目标未登记 ${target.tableName}`)
+    if (!targetSpec) throw ((sfErrorP0) => new SfProjectCopyError("/source_ae32a380574d738f657adb71", `[workspace-lifecycle] 引用目标未登记 ${sfErrorP0}`, {p0: sfErrorP0}))(`${(target.tableName)}`)
     const keys = await keysReferencingField(targetSpec.table, target.field, sourceId)
     for (const key of keys) {
       if (ref.onDelete === 'setNull') {
@@ -97,7 +98,7 @@ async function deleteOwnerRows(owner: 'world' | 'work', ownerId: number): Promis
 export async function deleteWork(workId: number, options?: { expected: Work }): Promise<void> {
   const work = await db.works.get(workId)
   if (!work) {
-    if (options?.expected) throw new Error('作品已变化或删除，请刷新作品库后重新确认。')
+    if (options?.expected) throw new SfProjectCopyError("/source_132cf567026805c4dfa87c3e", '作品已变化或删除，请刷新作品库后重新确认。')
     return
   }
   await resolveWorkspaceOwnership(work.projectId)
@@ -106,7 +107,7 @@ export async function deleteWork(workId: number, options?: { expected: Work }): 
     const expected = options?.expected
     if (!current || (expected && (expected.id !== workId || current.projectId !== expected.projectId
       || current.worldId !== expected.worldId || current.kind !== expected.kind || current.updatedAt !== expected.updatedAt))) {
-      throw new Error('作品已变化或删除，请刷新作品库后重新确认。')
+      throw new SfProjectCopyError("/source_132cf567026805c4dfa87c3e", '作品已变化或删除，请刷新作品库后重新确认。')
     }
     await cascadeRegisteredReferences('works', workId)
     await deleteOwnerRows('work', workId)
@@ -116,7 +117,7 @@ export async function deleteWork(workId: number, options?: { expected: Work }): 
       const replacement = await db.works.where('worldId').equals(work.worldId).sortBy('updatedAt')
       const nextWork = replacement[replacement.length - 1]
       const world = await db.worlds.get(work.worldId)
-      if (!world) throw new Error('[workspace-lifecycle] Work 的语义作用域根在删除过程中丢失')
+      if (!world) throw new SfProjectCopyError("/source_b25dfa35e7c22aeb024b16ad", '[workspace-lifecycle] Work 的语义作用域根在删除过程中丢失')
       await db.projects.update(work.projectId, {
         activeWorldId: world.id!,
         activeWorkId: nextWork?.id ?? null,
@@ -132,7 +133,7 @@ export async function deleteWorld(worldId: number, options: { confirm: boolean }
   if (!world) return
   const works = await db.works.where('worldId').equals(worldId).toArray()
   if (works.length && !options.confirm) {
-    throw new Error('[workspace-lifecycle] 删除 World 前必须显式确认其 Works 将一并删除')
+    throw new SfProjectCopyError("/source_f006526faefa09d75d468850", '[workspace-lifecycle] 删除 World 前必须显式确认其 Works 将一并删除')
   }
   const projectRoot = await db.projects.get(world.projectId)
   if (projectRoot?.workspacePurpose === 'world-engine') {

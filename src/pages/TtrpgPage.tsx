@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../i18n/project-copy-react"
@@ -308,12 +309,12 @@ export default function TtrpgPage() {
     assertCurrentProductEntryV1('upper.ttrpg')
 
     if (flush) await flushPendingEditsV1();
-    if (!row && readCreatedRouteHandoff()) throw new Error('刚保存的作品正在载入，请稍后继续；已保留原作品');
-    if (loading || (projectId && !row)) throw new Error("作品正在加载或已不存在，请从作品库重新选择");
+    if (!row && readCreatedRouteHandoff()) throw new SfProjectCopyError("/source_9c585f3a5142c90bac0d7bee", '刚保存的作品正在载入，请稍后继续；已保留原作品');
+    if (loading || (projectId && !row)) throw new SfProjectCopyError("/source_f158dee0b2906558cb396dd7", "作品正在加载或已不存在，请从作品库重新选择");
     if (editBasis && (!sameScope(scope, editBasis.scope) || !row?.draft))
-      throw new Error('正在编辑的方案与当前作品不一致，本窗口修改已保留，请先下载修改副本再载入最新方案');
+      throw new SfProjectCopyError("/source_672d3af92c02aa2059beac34", '正在编辑的方案与当前作品不一致，本窗口修改已保留，请先下载修改副本再载入最新方案');
     if (row && scope && row.draft) {
-      if (!editBasis) throw new Error('方案尚未载入完成，请稍后再保存');
+      if (!editBasis) throw new SfProjectCopyError("/source_853cc209aed70c9ed2ae64b8", '方案尚未载入完成，请稍后再保存');
       const nextTitle = title || '未命名战役';
       const saved = await saveTtrpgDraft(
         scope,
@@ -335,9 +336,7 @@ export default function TtrpgPage() {
       return row;
     }
     if (row)
-      throw new Error(
-        "此作品已有旧制作记录，请在制作流程中继续；新配置请从作品库新建",
-      );
+      throw new SfProjectCopyError("/source_6a8644e0b8fe3ed62f7decba", "此作品已有旧制作记录，请在制作流程中继续；新配置请从作品库新建");
     const made = await createTtrpgDraft(title || "未命名战役", settings);
     const target = { project: made.project, work: made.work };
     createdRouteHandoff.current = target;
@@ -352,21 +351,21 @@ export default function TtrpgPage() {
   const prepareOpenDesign = async (saveEdits: boolean) => {
     // Called by the assistant before any model request or canonical adoption.
     // Flush once; save(false) must not re-enter its own pending-edit barrier.
-    if (designPreparing.current || busy || !scope || !row?.draft) throw new Error('请先保存并载入当前作品');
+    if (designPreparing.current || busy || !scope || !row?.draft) throw new SfProjectCopyError("/source_f70667f5ab92a6743a34b8a7", '请先保存并载入当前作品');
     const captured = scope;
     designPreparing.current = true; setBusy(true);
     try {
       await flushPendingEditsV1();
-      if (!sameScope(currentScope.current, captured)) throw new Error('作品已切换，请在当前作品重新操作');
+      if (!sameScope(currentScope.current, captured)) throw new SfProjectCopyError("/source_8795295b02bad697d66f2cd3", '作品已切换，请在当前作品重新操作');
       if (dirty) {
-        if (!saveEdits) throw new Error('本窗口尚有人工修改，请先保存并重新检查原候选');
+        if (!saveEdits) throw new SfProjectCopyError("/source_ac8a82b87028bf8147aee903", '本窗口尚有人工修改，请先保存并重新检查原候选');
         await save(false);
       }
       const draft = await readTtrpgDraft(captured);
-      if (!sameScope(currentScope.current, captured)) throw new Error('作品已切换，未发起新请求');
+      if (!sameScope(currentScope.current, captured)) throw new SfProjectCopyError("/source_9f1f250246a81774cd9fb017", '作品已切换，未发起新请求');
       if (!draft.selectionJson || !draft.suggestionKey || !selection || suggestionKey !== draft.suggestionKey ||
         canonicalProductProductionJsonV2(selection) !== canonicalProductProductionJsonV2(JSON.parse(draft.selectionJson)))
-        throw new Error('请先到世界出口页明确保存读取范围，再起草设计');
+        throw new SfProjectCopyError("/source_1f08a2333d39358ff61d96b7", '请先到世界出口页明确保存读取范围，再起草设计');
       return draft.revision;
     } finally { designPreparing.current = false; setBusy(false) }
   };
@@ -427,7 +426,7 @@ export default function TtrpgPage() {
       const latest = await readTtrpgDraft(targetScope);
       if (!latest.worldReleaseId) {
         navigate(path("confirm", target));
-        throw new Error("需要一个世界引擎；配置已保存，请到世界引擎页选择版本");
+        throw new SfProjectCopyError("/source_1e118ab4bbcd8c9b30c316fd", "需要一个世界引擎；配置已保存，请到世界引擎页选择版本");
       }
       const id = revisionChoice
         ? await prepareTtrpgOpenProductionBriefV3({ scope: targetScope, revision: latest.revision, ...(revisionChoice === 'revise-pending-stage-policy' ? { stagePolicyRevision: revisionChoice } : revisionChoice === 'revise-pending-authoring' ? { authoringRevision: revisionChoice } : { openingRevision: revisionChoice }) })
@@ -445,14 +444,14 @@ export default function TtrpgPage() {
     const raw = params.get("worldHandoff");
     if (raw) {
       const handoff = parseProductProductionHandoffV1(JSON.parse(raw));
-      if (handoff.productType !== "ttrpg") throw new Error("交接产品不匹配");
+      if (handoff.productType !== "ttrpg") throw new SfProjectCopyError("/source_270cde992677f32d24e337b8", "交接产品不匹配");
       handoffId = handoff.worldReleaseId;
       if (
         worlds.some(
           (w) => w.id === handoffId && w.hash !== handoff.worldContentHash,
         )
       )
-        throw new Error("交接版本不一致");
+        throw new SfProjectCopyError("/source_58a20946a7c9e65480d8cde9", "交接版本不一致");
     }
   } catch (e) {
     handoffError = String(e);
@@ -622,10 +621,10 @@ export default function TtrpgPage() {
                   if (!await dialog.confirm({ title: '载入最新方案？',
                     message: '这会替换本窗口未保存的修改。请先下载修改副本，再对照最新方案继续编辑。',
                     confirmText: '载入最新方案', cancelText: '保留本窗口修改' })) return;
-                  if (!scope) throw new Error('请先选择当前作品');
+                  if (!scope) throw new SfProjectCopyError("/source_6d07a78c0a628a2791e56ff9", '请先选择当前作品');
                   const latest = await readTtrpgDraft(scope), work = await db.works.get(scope.workId);
-                  if (!sameScope(currentScope.current, scope)) throw new Error('当前作品已切换，本窗口内容未替换，请重新核对');
-                  if (!work || work.projectId !== scope.projectId || work.worldId !== scope.worldId) throw new Error('作品已不存在或不属于当前范围');
+                  if (!sameScope(currentScope.current, scope)) throw new SfProjectCopyError("/source_bd36e1324fab99d7e34d0339", '当前作品已切换，本窗口内容未替换，请重新核对');
+                  if (!work || work.projectId !== scope.projectId || work.worldId !== scope.worldId) throw new SfProjectCopyError("/source_20ab9e5805b1454628aa9db1", '作品已不存在或不属于当前范围');
                   setRows(current => current.map(item => item.work.id === scope.workId &&
                     (!item.draft || item.draft.revision <= latest.revision) ? { ...item, draft: latest, work } : item));
                   setSettings(settingsFromTtrpgDraft(latest)); setTitle(work.title); setEditBasis({ scope, revision: latest.revision }); setDirty(false);
@@ -775,7 +774,7 @@ export default function TtrpgPage() {
                           key={`approvals:${scope.projectId}:${scope.worldId}:${scope.workId}`} owner={scope} revision={editBasis.revision} value={settings}
                           onVision={() => go('vision')} onDiscard={discardSeatApprovalCopy} onApply={(pending, plan, policy) => {
                             if (!sameScope(currentScope.current, scope) || !sameScope(editBasis.scope, scope) || row.draft?.revision !== editBasis.revision)
-                              throw new Error('作品或方案已变化，请先恢复原作品并核对版本');
+                              throw new SfProjectCopyError("/source_60cb40e3b153d07871e03a86", '作品或方案已变化，请先恢复原作品并核对版本');
                             // Recheck in the owner before merging only these two Settings fields.
                             reviewSeatApprovalDraft(pending, scope, editBasis.revision, settings);
                             const next = { ...settings, authoringSeatPlan: plan, openAuthoring: { ...settings.openAuthoring, companionPolicy: policy } };

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
 import { create } from 'zustand'
 import { db } from '../lib/db/schema'
 import { availableAdventureActions } from '../lib/adventure/runtime'
@@ -203,7 +204,7 @@ async function readLibrary(scope: WorkspaceScope): Promise<TextOpenWorldLibraryI
       const verifiedRelease = await assertProductReleaseUnchanged(release.id!)
       const verified = await verifyProductReleaseManifestV1(verifiedRelease.manifestJson)
       if (verifiedRelease.productionKey !== verified.productionProvenance.productionKey) {
-        throw new Error('[text-open-world] ProductRelease 与生产谱系不一致。')
+        throw new SfProjectCopyError("/source_e1e0004db31c238580f71959", '[text-open-world] ProductRelease 与生产谱系不一致。')
       }
       return {
         release: verifiedRelease,
@@ -224,7 +225,7 @@ async function readLibrary(scope: WorkspaceScope): Promise<TextOpenWorldLibraryI
 
 async function assertSession(scope: WorkspaceScope, sessionId: number): Promise<ProductRuntimeSession> {
   const session = await assertInstanceBinding(sessionId, scope)
-  if (session.kind !== 'text-open-world') throw new Error('[text-open-world] 该存档不是文字开放世界。')
+  if (session.kind !== 'text-open-world') throw new SfProjectCopyError("/source_34e7718008150e56a9b04394", '[text-open-world] 该存档不是文字开放世界。')
   return session
 }
 
@@ -235,7 +236,7 @@ async function assertSessionProjection(
 ): Promise<ProductRuntimeSession> {
   const session = await assertSession(scope, sessionId)
   if ((session.worldGroupId ?? null) !== (worldGroupId ?? null)) {
-    throw new Error('[text-open-world] 该存档不属于当前世界分组。')
+    throw new SfProjectCopyError("/source_8326ebe21f6cfb51dc0b859e", '[text-open-world] 该存档不属于当前世界分组。')
   }
   return session
 }
@@ -269,7 +270,7 @@ function emptySelectionState(error = '') {
 
 function playableManifest(runtimePackage: Awaited<ReturnType<typeof verifyProductRuntimeSessionSourceV1>>['runtimePackage']) {
   if (runtimePackage.productType !== 'text-open-world') {
-    throw new Error('[text-open-world] 该存档没有绑定有效的 Product Build 或 ProductRelease。')
+    throw new SfProjectCopyError("/source_7ed37ad74dec156acbda8c9f", '[text-open-world] 该存档没有绑定有效的 Product Build 或 ProductRelease。')
   }
   classifyTextOpenWorldRuntimePackageShapeV1(runtimePackage)
   return structuredClone(runtimePackage) as PlayableTextOpenWorldProductRuntimePackageV1
@@ -288,16 +289,16 @@ function assertActionFeedbackIdentity(
   if (feedback.sessionId !== request.sessionId
     || feedback.actionKey !== request.actionKey
     || feedback.targetKey !== request.targetKey) {
-    throw new Error('[text-open-world] Action回执与发起请求的Session或目标不一致。')
+    throw new SfProjectCopyError("/source_eb7cfc3da6c4ccbeefb87b1e", '[text-open-world] Action回执与发起请求的Session或目标不一致。')
   }
   if (request.expectedBaseSequence != null
     && feedback.baseSequence !== request.expectedBaseSequence) {
-    throw new Error('[text-open-world] Action回执属于过期的Session事件基线。')
+    throw new SfProjectCopyError("/source_006969193afdc8ed354bd475", '[text-open-world] Action回执属于过期的Session事件基线。')
   }
   if (feedback.phase !== 'preflight'
     && request.commandId != null
     && feedback.commandId !== request.commandId) {
-    throw new Error('[text-open-world] Action回执与发起请求的commandId不一致。')
+    throw new SfProjectCopyError("/source_d1f6dd817d734cc518411310", '[text-open-world] Action回执与发起请求的commandId不一致。')
   }
 }
 
@@ -341,7 +342,7 @@ async function readDetails(scope: WorkspaceScope, worldGroupId: number | null, s
     const binding = await verifyTextOpenWorldVNextSessionBindingV1(session)
     if (!selectedManifest.textOpenWorldVNext
       || binding.runtimePackage.metadata.packageKey !== selectedManifest.textOpenWorldVNext.metadata.packageKey) {
-      throw new Error('[text-open-world] vNext 运行投影与冻结产品来源不一致。')
+      throw new SfProjectCopyError("/source_9e7768057bfa7081216cb81e", '[text-open-world] vNext 运行投影与冻结产品来源不一致。')
     }
   }
   return {
@@ -571,7 +572,7 @@ export const useTextOpenWorldPlayerStore = create<TextOpenWorldPlayerState>((set
     const scope = get().scope
     if (selectedSessionId == null || !scope) {
       return run(async () => {
-        throw new Error('[text-open-world] 请先开始正式开放世界。')
+        throw new SfProjectCopyError("/source_65aff740b2fdcc81b496734a", '[text-open-world] 请先开始正式开放世界。')
       })
     }
     const operationKey = `${selectedSessionId}:${identity}`
@@ -586,7 +587,7 @@ export const useTextOpenWorldPlayerStore = create<TextOpenWorldPlayerState>((set
     const operation = run(async () => {
       const projection = sessionOperationProjection(request)
       if (!projection || request.selectedSessionId !== selectedSessionId) {
-        throw new Error('[text-open-world] 运行中的操作不属于当前存档。')
+        throw new SfProjectCopyError("/source_284607e1029f2ccbf3562c6b", '[text-open-world] 运行中的操作不属于当前存档。')
       }
       await assertSessionProjection(projection.scope, projection.worldGroupId, selectedSessionId)
       const base = await readProductRuntimeStateVersion(selectedSessionId)
@@ -689,7 +690,7 @@ export const useTextOpenWorldPlayerStore = create<TextOpenWorldPlayerState>((set
       const item = get().releases.find(row => row.release.id === productReleaseId)
       if (!request || !item?.manifest) {
         return run(async () => {
-          throw new Error('[text-open-world] 请选择有效发布。')
+          throw new SfProjectCopyError("/source_ab285011af1a5b4ef4059902", '[text-open-world] 请选择有效发布。')
         })
       }
       const displayTitle = item.manifest.definition.title
@@ -742,7 +743,7 @@ export const useTextOpenWorldPlayerStore = create<TextOpenWorldPlayerState>((set
     executeVNextAction: async (actionKey, targetKey, options) => {
       const sessionId = get().selectedSessionId
       const request = captureProjectionRequest()
-      if (sessionId == null || !request) throw new Error('[text-open-world] 请先开始正式开放世界。')
+      if (sessionId == null || !request) throw new SfProjectCopyError("/source_65aff740b2fdcc81b496734a", '[text-open-world] 请先开始正式开放世界。')
       const requestedTargetKey = targetKey ?? null
       const expectedBaseSequence = options?.expectedBaseSequence ?? get().runtimeState.lastSequence
       // The player client owns one stable identity before dispatch. If the
@@ -758,7 +759,7 @@ export const useTextOpenWorldPlayerStore = create<TextOpenWorldPlayerState>((set
         && isCurrentSessionRequest(request, sessionId)
       return run(async () => {
         const session = await assertSession(request.scope, sessionId)
-        if (!(await readProductRuntimeState(session.id!)).textOpenWorld) throw new Error('[text-open-world] 当前存档不是vNext运行包。')
+        if (!(await readProductRuntimeState(session.id!)).textOpenWorld) throw new SfProjectCopyError("/source_78606f5c4be8cf5e02fddd87", '[text-open-world] 当前存档不是vNext运行包。')
         try {
           const feedback = await executeTextOpenWorldActionV1({
             sessionId,
@@ -820,7 +821,7 @@ export const useTextOpenWorldPlayerStore = create<TextOpenWorldPlayerState>((set
             }
           }
           if (commandNeedsSettlement) {
-            throw new Error('[text-open-world] 请求结果未知；原命令已记录，必须核对并恢复，不能重新提交。')
+            throw new SfProjectCopyError("/source_6e3baed58c50ed54e823b0ca", '[text-open-world] 请求结果未知；原命令已记录，必须核对并恢复，不能重新提交。')
           }
           throw error
         }
@@ -835,7 +836,7 @@ export const useTextOpenWorldPlayerStore = create<TextOpenWorldPlayerState>((set
       const request = captureProjectionRequest()
       const sessionId = get().selectedSessionId
       if (!request || sessionId == null) {
-        return Promise.reject(new Error('[text-open-world] 请先开始正式开放世界。'))
+        return Promise.reject(new SfProjectCopyError("/source_65aff740b2fdcc81b496734a", '[text-open-world] 请先开始正式开放世界。'))
       }
       const revision = ++presentationRequestRevision
       const controller = new AbortController()
@@ -893,7 +894,7 @@ export const useTextOpenWorldPlayerStore = create<TextOpenWorldPlayerState>((set
       return run(async () => {
         const sessionId = request.selectedSessionId
         const projection = sessionOperationProjection(request)
-        if (sessionId == null || !projection) throw new Error('[text-open-world] 请先开始正式开放世界。')
+        if (sessionId == null || !projection) throw new SfProjectCopyError("/source_65aff740b2fdcc81b496734a", '[text-open-world] 请先开始正式开放世界。')
         await assertSessionProjection(projection.scope, projection.worldGroupId, sessionId)
         await createTextOpenWorldManualSaveV1({
           owner: { scope: projection.scope, worldGroupId: projection.worldGroupId },
@@ -910,7 +911,7 @@ export const useTextOpenWorldPlayerStore = create<TextOpenWorldPlayerState>((set
       return run(async () => {
         const sessionId = request.selectedSessionId
         const projection = sessionOperationProjection(request)
-        if (sessionId == null || !projection) throw new Error('[text-open-world] 请先开始正式开放世界。')
+        if (sessionId == null || !projection) throw new SfProjectCopyError("/source_65aff740b2fdcc81b496734a", '[text-open-world] 请先开始正式开放世界。')
         await assertSessionProjection(projection.scope, projection.worldGroupId, sessionId)
         const child = await branchTextOpenWorldPlayerSaveV1({
           owner: { scope: projection.scope, worldGroupId: projection.worldGroupId },
@@ -918,7 +919,7 @@ export const useTextOpenWorldPlayerStore = create<TextOpenWorldPlayerState>((set
           title: title?.trim() || '开放世界存档分支',
         })
         const childSessionId = child.id
-        if (childSessionId == null) throw new Error('[text-open-world] 分支Session缺少身份。')
+        if (childSessionId == null) throw new SfProjectCopyError("/source_3aee2c3c623eb3583dc270d0", '[text-open-world] 分支Session缺少身份。')
         await reloadSessionOperation(request, childSessionId)
         return childSessionId
       }, mayPublish)
@@ -929,7 +930,7 @@ export const useTextOpenWorldPlayerStore = create<TextOpenWorldPlayerState>((set
       return run(async () => {
         const sessionId = request.selectedSessionId
         const projection = sessionOperationProjection(request)
-        if (sessionId == null || !projection) throw new Error('[text-open-world] 请先开始正式开放世界。')
+        if (sessionId == null || !projection) throw new SfProjectCopyError("/source_65aff740b2fdcc81b496734a", '[text-open-world] 请先开始正式开放世界。')
         await deleteTextOpenWorldPlayerCheckpointV1({
           owner: { scope: projection.scope, worldGroupId: projection.worldGroupId },
           checkpointId,
@@ -943,7 +944,7 @@ export const useTextOpenWorldPlayerStore = create<TextOpenWorldPlayerState>((set
       return run(async () => {
         const sessionId = request.selectedSessionId
         const projection = sessionOperationProjection(request)
-        if (sessionId == null || !projection) throw new Error('[text-open-world] 请先开始正式开放世界。')
+        if (sessionId == null || !projection) throw new SfProjectCopyError("/source_65aff740b2fdcc81b496734a", '[text-open-world] 请先开始正式开放世界。')
         await repairTextOpenWorldPlayerCheckpointV1({
           owner: { scope: projection.scope, worldGroupId: projection.worldGroupId },
           checkpointId,
@@ -957,7 +958,7 @@ export const useTextOpenWorldPlayerStore = create<TextOpenWorldPlayerState>((set
       return run(async () => {
         const sessionId = request.selectedSessionId
         const projection = sessionOperationProjection(request)
-        if (sessionId == null || !projection) throw new Error('[text-open-world] 请先开始正式开放世界。')
+        if (sessionId == null || !projection) throw new SfProjectCopyError("/source_65aff740b2fdcc81b496734a", '[text-open-world] 请先开始正式开放世界。')
         await repairTextOpenWorldPlayerRuntimeHeadV1({
           owner: { scope: projection.scope, worldGroupId: projection.worldGroupId },
           sessionId: targetSessionId,
@@ -971,7 +972,7 @@ export const useTextOpenWorldPlayerStore = create<TextOpenWorldPlayerState>((set
       return run(async () => {
         const sessionId = request.selectedSessionId
         const projection = sessionOperationProjection(request)
-        if (sessionId == null || !projection) throw new Error('[text-open-world] 请先开始正式开放世界。')
+        if (sessionId == null || !projection) throw new SfProjectCopyError("/source_65aff740b2fdcc81b496734a", '[text-open-world] 请先开始正式开放世界。')
         await refresh(projection, sessionId, mayPublish)
       }, mayPublish)
     },
@@ -979,7 +980,7 @@ export const useTextOpenWorldPlayerStore = create<TextOpenWorldPlayerState>((set
       const scope = get().scope
       const sourceSessionId = get().selectedSessionId
       if (!scope || sourceSessionId == null) {
-        throw new Error('[text-open-world] 请先打开正式Release存档。')
+        throw new SfProjectCopyError("/source_14ce1bf334cd45be7b107b1a", '[text-open-world] 请先打开正式Release存档。')
       }
       return previewTextOpenWorldSaveMigrationV1({
         scope,
@@ -994,7 +995,7 @@ export const useTextOpenWorldPlayerStore = create<TextOpenWorldPlayerState>((set
         const sourceSessionId = request.selectedSessionId
         const projection = sessionOperationProjection(request)
         if (sourceSessionId == null || !projection) {
-          throw new Error('[text-open-world] 请先打开正式Release存档。')
+          throw new SfProjectCopyError("/source_14ce1bf334cd45be7b107b1a", '[text-open-world] 请先打开正式Release存档。')
         }
         await assertSessionProjection(
           projection.scope,
@@ -1013,14 +1014,14 @@ export const useTextOpenWorldPlayerStore = create<TextOpenWorldPlayerState>((set
     },
     recover: async () => {
       const recovery = get().recovery
-      if (!recovery) throw new Error('[text-open-world] 当前没有可执行的恢复请求。')
+      if (!recovery) throw new SfProjectCopyError("/source_db11b15a92a5d9ecf5b6ace8", '[text-open-world] 当前没有可执行的恢复请求。')
       let nextRecovery: TextOpenWorldPlayerRecoveryRequestV1 | null = recovery
       const request = beginSessionOperation()
       const mayPublish = () => isCurrentSessionOperation(request)
       return run(async () => {
         const projection = sessionOperationProjection(request)
         if (!projection || request.selectedSessionId !== recovery.sessionId) {
-          throw new Error('[text-open-world] 恢复请求不属于当前存档。')
+          throw new SfProjectCopyError("/source_c66ce6564e4c6ee5c4079c2f", '[text-open-world] 恢复请求不属于当前存档。')
         }
         await assertSessionProjection(projection.scope, projection.worldGroupId, recovery.sessionId)
         let feedback: TextOpenWorldFeedbackReceiptV1 | null = null
@@ -1034,7 +1035,7 @@ export const useTextOpenWorldPlayerStore = create<TextOpenWorldPlayerState>((set
             // resume-settlement for an identity that canonical storage cannot
             // prove; downgrade the next action to a fresh read-only verification.
             nextRecovery = { kind: 'refresh-session', sessionId: recovery.sessionId }
-            throw new Error('[text-open-world] 原命令记录未通过完整性校验，已停止续结。')
+            throw new SfProjectCopyError("/source_aefdbc9359ccf95665eefd1a", '[text-open-world] 原命令记录未通过完整性校验，已停止续结。')
           }
           await resumeTextOpenWorldSystemWorkV1(recovery.sessionId)
           feedback = await readTextOpenWorldFeedbackV1({
@@ -1042,7 +1043,7 @@ export const useTextOpenWorldPlayerStore = create<TextOpenWorldPlayerState>((set
             commandId: recovery.commandId,
           })
           if (feedback.phase !== 'terminal') {
-            throw new Error('[text-open-world] 请求结果未知；原命令仍未形成终态。')
+            throw new SfProjectCopyError("/source_0ce50725d46523662017ef04", '[text-open-world] 请求结果未知；原命令仍未形成终态。')
           }
         }
         await refresh(projection, recovery.sessionId, mayPublish)
@@ -1071,11 +1072,11 @@ export const useTextOpenWorldPlayerStore = create<TextOpenWorldPlayerState>((set
       return run(async () => {
         const sessionId = request.selectedSessionId
         const projection = sessionOperationProjection(request)
-        if (sessionId == null || !projection) throw new Error('[text-open-world] 请先开始正式开放世界。')
+        if (sessionId == null || !projection) throw new SfProjectCopyError("/source_65aff740b2fdcc81b496734a", '[text-open-world] 请先开始正式开放世界。')
         await assertSessionProjection(projection.scope, projection.worldGroupId, sessionId)
         const child = await retryDefeatedTextOpenWorldCombatV1({ sessionId, title })
         const childSessionId = child.id
-        if (childSessionId == null) throw new Error('[text-open-world] 重试Session缺少身份。')
+        if (childSessionId == null) throw new SfProjectCopyError("/source_57ddc9d8667bb59df7457a92", '[text-open-world] 重试Session缺少身份。')
         await reloadSessionOperation(request, childSessionId)
         return childSessionId
       }, mayPublish)
@@ -1086,14 +1087,14 @@ export const useTextOpenWorldPlayerStore = create<TextOpenWorldPlayerState>((set
       return run(async () => {
         const sessionId = request.selectedSessionId
         const projection = sessionOperationProjection(request)
-        if (sessionId == null || !projection) throw new Error('[text-open-world] 请先开始正式开放世界。')
+        if (sessionId == null || !projection) throw new SfProjectCopyError("/source_65aff740b2fdcc81b496734a", '[text-open-world] 请先开始正式开放世界。')
         const session = await assertSessionProjection(projection.scope, projection.worldGroupId, sessionId)
         if (session.productReleaseId == null || session.productBuildId != null) {
-          throw new Error('[text-open-world] 制作预览不提供正式手动存档或时间线分支；请先发布Release。')
+          throw new SfProjectCopyError("/source_8cbabfecaf79105ecc518679", '[text-open-world] 制作预览不提供正式手动存档或时间线分支；请先发布Release。')
         }
         const state = await readProductRuntimeState(sessionId)
         if (state.textOpenWorld?.state.endings.reachedKey != null) {
-          throw new Error('[text-open-world] 结局后的当前进度只能读取；请从结局前存档建立分支。')
+          throw new SfProjectCopyError("/source_76517dd14225d546ded7ac9d", '[text-open-world] 结局后的当前进度只能读取；请从结局前存档建立分支。')
         }
         const child = state.textOpenWorld
           ? await (async () => {
@@ -1115,7 +1116,7 @@ export const useTextOpenWorldPlayerStore = create<TextOpenWorldPlayerState>((set
               title: title?.trim() || '开放世界分支',
             })
         const childSessionId = child.id
-        if (childSessionId == null) throw new Error('[text-open-world] 分支Session缺少身份。')
+        if (childSessionId == null) throw new SfProjectCopyError("/source_3aee2c3c623eb3583dc270d0", '[text-open-world] 分支Session缺少身份。')
         await reloadSessionOperation(request, childSessionId)
         return childSessionId
       }, mayPublish)
@@ -1128,7 +1129,7 @@ export const useTextOpenWorldPlayerStore = create<TextOpenWorldPlayerState>((set
       const mayPublish = () => isCurrentSessionOperation(request)
       return run(async () => {
         const projection = sessionOperationProjection(request)
-        if (!projection) throw new Error('[text-open-world] scope 缺失。')
+        if (!projection) throw new SfProjectCopyError("/source_dc7c5c2b5ee7db334ffaae64", '[text-open-world] scope 缺失。')
         await deleteTextOpenWorldPlayerBranchV1({
           owner: { scope: projection.scope, worldGroupId: projection.worldGroupId },
           sessionId,

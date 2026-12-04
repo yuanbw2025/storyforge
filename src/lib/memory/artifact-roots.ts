@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Pure extraction of registered owner references. These roots confer retention, never read/write authority. */
 import type { ExactArtifactRootSpecV1 } from '../registry/types'
 import type { ExactRunArtifactIdentityV1, ExactRunArtifactKindV1 } from '../types'
@@ -5,7 +6,7 @@ import type { ExactRunArtifactIdentityV1, ExactRunArtifactKindV1 } from '../type
 const KINDS = new Set<ExactRunArtifactKindV1>(['context-manifest', 'selector-result', 'context-packet', 'source-snapshot', 'tool-result', 'rendered-request', 'raw-response'])
 const HASH = /^[a-f0-9]{64}$/
 const own = (value: object, key: string) => Object.prototype.hasOwnProperty.call(value, key)
-function fail(): never { throw new Error('已登记拥有者的逐字证据引用损坏，清理已停止。') }
+function fail(): never { throw new SfProjectCopyError("/source_046f79ff151328d39c944ac6", '已登记拥有者的逐字证据引用损坏，清理已停止。') }
 
 export function extractExactArtifactOwnerRootsV1(row: Readonly<Record<string, unknown>>, specs: readonly ExactArtifactRootSpecV1[]): ExactRunArtifactIdentityV1[] {
   const refs = new Map<string, ExactRunArtifactIdentityV1>()

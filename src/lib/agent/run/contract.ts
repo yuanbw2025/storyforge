@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { SUPPORTED_LOCALES } from '../../../i18n/catalog'
 import { CONTEXT_SOURCE_BY_KEY } from '../../registry/context-sources'
 import { FIELD_BY_TARGET } from '../../registry/field-registry'
@@ -974,7 +975,7 @@ export function readRunBudgetSemanticsV2(contract: AgentRunContract):
     const allocation = parseTaskRunBudgetAllocationV2(contract.budget.allocation)
     if (contract.version === 1 || contract.budget.capacityPolicy !== undefined || contract.budget.serviceCapacityOnly !== undefined
       || contract.executionBindings.length !== 1 || !['world-origin.codex-extract.v2', 'world-origin.worldview-field.v2', 'prose.generate.v2', 'prose.continue.v2'].includes(contract.executionBindings[0].skillId)
-      || contract.executionBindings[0].taskRequest?.planHash !== allocation.planHash) throw new Error('新预算语义与执行绑定不匹配。')
+      || contract.executionBindings[0].taskRequest?.planHash !== allocation.planHash) throw new SfProjectCopyError("/source_a53bb3dd92c571c567ca7ca2", '新预算语义与执行绑定不匹配。')
     return { mode: 'adaptive-plan', allocation }
   }
   if (contract.budget.capacityPolicy === 'service') return { mode: 'reference-service' }

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { useAdventureGamePlayerStore } from '../../stores/adventure-game-player'
 import type { ProductRuntimeSession, WorkspaceScope } from '../types'
 
@@ -26,7 +27,7 @@ export async function openBuiltinAdventurePlayer(installed: { scope: WorkspaceSc
 /** A failed switch must not pair the old rendered state with a different save ID. */
 export async function selectBuiltinAdventureSession(sessionId:number, releaseId:number) {
   const before=useAdventureGamePlayerStore.getState()
-  if (!builtinAdventureSessions(before.sessions,releaseId).some(session=>session.id===sessionId)) throw new Error('该存档不属于当前游戏。')
+  if (!builtinAdventureSessions(before.sessions,releaseId).some(session=>session.id===sessionId)) throw new SfProjectCopyError("/source_336d7bd2a1f3d16cb045f331", '该存档不属于当前游戏。')
   const previousId=before.selectedSessionId
   await before.select(sessionId)
   const problem=useAdventureGamePlayerStore.getState().error

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   AiTownDailyDigestV1,
   AiTownDaySlotV1,
@@ -19,7 +20,7 @@ const MAJOR_CHANGE_KINDS = new Set([
 ])
 
 function fail(message: string): never {
-  throw new Error(`[ai-town] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_0cbda420fb0afe84e5220f70", `[ai-town] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function object(value: unknown, label: string): Record<string, unknown> {

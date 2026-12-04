@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Terminal proof of the human intent's actual committed event. This verifies
  * bookkeeping only; no Context Manifest, model result or adoption is invented. */
 import type { WorkspaceScope } from '../types'
@@ -63,7 +64,7 @@ export async function finishTtrpgOpenVoiceIntentForKernelV1(input: { scope: Work
       if (!(error instanceof AgentRunStoreError && error.code === 'sequence_conflict') && !(error instanceof AgentRunArtifactStoreError && error.code === 'sequence-conflict')) throw error
     }
   }
-  throw new Error('配音意图终验持续竞争，请恢复原记录；不会启动模型或重建预留')
+  throw new SfProjectCopyError("/source_0482585a92d3eb6ff192b8d7", '配音意图终验持续竞争，请恢复原记录；不会启动模型或重建预留')
 }
 
 /** Explicit recovery of bookkeeping, useful after a lost reserve return. */

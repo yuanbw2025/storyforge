@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { captureTextOpenWorldTaskExecutionInputV1, assertTextOpenWorldBuildNewWorkV1 } from './source-admission'
 import { TEXT_OPEN_WORLD_CREATOR_ENDING_COUNT_V1, TEXT_OPEN_WORLD_CREATOR_ENDING_COUNT_ERROR_V1, isTextOpenWorldCreatorEndingCountV1 } from './creator-ending-count'
 import type { ChatResult } from '../ai/client'
@@ -142,7 +143,7 @@ interface ExperienceDraftV1 {
 }
 
 function fail(message: string): never {
-  throw new Error(`[text-open-world-experience-design] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_933bac1770df54beec71c416", `[text-open-world-experience-design] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function record(value: unknown, label: string): Record<string, unknown> {

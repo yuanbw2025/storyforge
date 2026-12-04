@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Exact existing author-command authority for a zero-provider budget claim. */
 import { db } from '../db/schema'
 import type { WorkspaceScope } from '../types'
@@ -15,7 +16,7 @@ export async function assertTtrpgOpenAuthorDraftBudgetAuthorityV1(input: {
       productBuildId: input.buildId, productProductionTaskKey: input.taskKey, expectedState: 'resolved' })
     return
   }
-  const fail = () => { throw Error('[ttrpg-author-budget] 作者命令回执、草稿或制作轮次已变化') }
+  const fail = () => { throw new SfProjectCopyError("/source_e65ad50b64044c057a2bd82a", '[ttrpg-author-budget] 作者命令回执、草稿或制作轮次已变化') }
   if (failure.blockerKey !== input.taskKey || failure.resolution?.action !== 'author-edit'
     || typeof failure.commandId !== 'string') return fail()
   const receipt = await db.productProductionCommands.where('[productionId+commandId]')

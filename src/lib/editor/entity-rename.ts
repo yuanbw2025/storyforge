@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import type {
   Character,
@@ -229,7 +230,7 @@ function addChange(
   if (record.id == null || sameValue(before, after)) return
   const field = getTableSpec(target).resourceIdentity?.field
   const resourceUid = field && (record as Record<string, unknown>)[field]
-  if (typeof resourceUid !== 'string' || !resourceUid) throw new Error(`记录缺少稳定身份：${target} #${record.id}`)
+  if (typeof resourceUid !== 'string' || !resourceUid) throw ((sfErrorP08, sfErrorP16) => new SfProjectCopyError("/source_dc1212acccc80804aef1da85", `记录缺少稳定身份：${sfErrorP08} #${sfErrorP16}`, {p0: sfErrorP08, p1: sfErrorP16}))(`${(target)}`, `${(record.id)}`)
   changes.push({ target, id: record.id, resourceUid, before, after })
 }
 
@@ -283,7 +284,7 @@ export async function buildEntityRenamePreview(
   const scope = await resolveScopeLike(scopeInput)
   const { entities, characters, categories, codexEntries, locations } = await projectEntities(scope)
   const entity = targetEntity(entities, target)
-  if (!entity) throw new Error('目标实体不存在或不属于当前项目')
+  if (!entity) throw new SfProjectCopyError("/source_a44653efef9454fd167d9cea", '目标实体不存在或不属于当前项目')
 
   const blockers: string[] = []
   const warnings: string[] = []
@@ -483,7 +484,7 @@ async function assertCurrentScope(scope: WorkspaceScope): Promise<void> {
   // as authority after a dialog or snapshot has awaited another action.
   const project = await db.projects.get(scope.projectId)
   if (project?.activeWorldId !== scope.worldId || project.activeWorkId !== scope.workId) {
-    throw new Error('改名作用域已切换，请回到原作品并重新预览')
+    throw new SfProjectCopyError("/source_5e666f6d9ae444576a41455a", '改名作用域已切换，请回到原作品并重新预览')
   }
   await resolveScope({ scope })
 }
@@ -497,14 +498,14 @@ async function getRecord(
 
 async function assertRecordState(scope: WorkspaceScope, change: EntityRenameRecordChange, side: 'before' | 'after'): Promise<void> {
   const current = await getRecord(change.target, change.id)
-  if (!current) throw new Error(`记录已不存在：${change.target} #${change.id}`)
-  if (!await assertRecordInScope(scope, change.target, current)) throw new Error(`记录已离开本次改名作用域：${change.target} #${change.id}`)
+  if (!current) throw ((sfErrorP07, sfErrorP15) => new SfProjectCopyError("/source_ae57901f8a4dab06360cc8cb", `记录已不存在：${sfErrorP07} #${sfErrorP15}`, {p0: sfErrorP07, p1: sfErrorP15}))(`${(change.target)}`, `${(change.id)}`)
+  if (!await assertRecordInScope(scope, change.target, current)) throw ((sfErrorP06, sfErrorP14) => new SfProjectCopyError("/source_58049c60affd4d0f545b959b", `记录已离开本次改名作用域：${sfErrorP06} #${sfErrorP14}`, {p0: sfErrorP06, p1: sfErrorP14}))(`${(change.target)}`, `${(change.id)}`)
   const field = getTableSpec(change.target).resourceIdentity?.field
-  if (!field || current[field] !== change.resourceUid) throw new Error(`记录身份已变化：${change.target} #${change.id}，请重新预览`)
+  if (!field || current[field] !== change.resourceUid) throw ((sfErrorP05, sfErrorP13) => new SfProjectCopyError("/source_52c2dec38883c940c873295c", `记录身份已变化：${sfErrorP05} #${sfErrorP13}，请重新预览`, {p0: sfErrorP05, p1: sfErrorP13}))(`${(change.target)}`, `${(change.id)}`)
   const expected = change[side]
   for (const [field, value] of Object.entries(expected)) {
     if (!sameValue(current[field], value)) {
-      throw new Error(`记录已被修改：${change.target} #${change.id}.${field}，请重新预览`)
+      throw ((sfErrorP04, sfErrorP12, sfErrorP2) => new SfProjectCopyError("/source_afeb7179148c8786e06ed185", `记录已被修改：${sfErrorP04} #${sfErrorP12}.${sfErrorP2}，请重新预览`, {p0: sfErrorP04, p1: sfErrorP12, p2: sfErrorP2}))(`${(change.target)}`, `${(change.id)}`, `${(field)}`)
     }
   }
 }
@@ -520,9 +521,9 @@ async function applyChange(
   if (change.target === 'temporalFacts') {
     // Registered fact-ledger domain extension: only the redundant display name
     // may change, after the same owner, identity and field-CAS checks above.
-    if (Object.keys(data).length !== 1 || typeof data.subjectName !== 'string') throw new Error('事实改名仅允许更新主体显示名')
+    if (Object.keys(data).length !== 1 || typeof data.subjectName !== 'string') throw new SfProjectCopyError("/source_97d6a587a79f3a15b2d73bd1", '事实改名仅允许更新主体显示名')
     const updated = await db.temporalFacts.update(change.id, { subjectName: data.subjectName, updatedAt: Date.now() })
-    if (updated !== 1) throw new Error(`事实记录未保存：temporalFacts #${change.id}`)
+    if (updated !== 1) throw ((sfErrorP03) => new SfProjectCopyError("/source_d7c09334564ba1fcd1ca445b", `事实记录未保存：temporalFacts #${sfErrorP03}`, {p0: sfErrorP03}))(`${(change.id)}`)
     return
   }
   const result = await adopt({
@@ -534,7 +535,7 @@ async function applyChange(
     data,
   })
   if (result.written.length !== 1 || result.skipped.length || result.typeErrors.length || result.fkErrors.length) {
-    throw new Error(`注册表拒绝更新 ${change.target} #${change.id}`)
+    throw ((sfErrorP02, sfErrorP1) => new SfProjectCopyError("/source_3a52df323a4c8589ef95a946", `注册表拒绝更新 ${sfErrorP02} #${sfErrorP1}`, {p0: sfErrorP02, p1: sfErrorP1}))(`${(change.target)}`, `${(change.id)}`)
   }
 }
 
@@ -544,7 +545,7 @@ export async function executeEntityRename(
   const workspaceScope = await resolveScope({ projectId: args.projectId, scope: args.scope })
   await assertCurrentScope(workspaceScope)
   const preview = await buildEntityRenamePreview(workspaceScope, args.entity, args.newName)
-  if (preview.baseline !== args.expectedBaseline) throw new Error('项目数据已变化，请重新预览后再执行')
+  if (preview.baseline !== args.expectedBaseline) throw new SfProjectCopyError("/source_7852ec0b0ad95dbe582ae8ba", '项目数据已变化，请重新预览后再执行')
   if (preview.blockers.length) throw new Error(preview.blockers.join('；'))
 
   const snapshotId = await args.createSnapshot(args.projectId, args.label, 'manual')
@@ -552,7 +553,7 @@ export async function executeEntityRename(
     await assertCurrentScope(workspaceScope)
     const current = await buildEntityRenamePreview(workspaceScope, args.entity, args.newName)
     if (current.baseline !== args.expectedBaseline || current.blockers.length) {
-      throw new Error('创建快照后项目数据发生变化，已取消改名，请重新预览')
+      throw new SfProjectCopyError("/source_24e2a17417139c212dac5026", '创建快照后项目数据发生变化，已取消改名，请重新预览')
     }
     for (const change of current.changes) await applyChange(args.projectId, workspaceScope, change, 'after')
   })
@@ -575,7 +576,7 @@ export async function executeEntityRename(
 }
 
 export async function undoEntityRename(patch: EntityRenameUndoPatch): Promise<number> {
-  if (!patch.scope) throw new Error('撤销记录缺少原作品作用域，请使用项目快照恢复')
+  if (!patch.scope) throw new SfProjectCopyError("/source_5b48fa388644aa1552baa070", '撤销记录缺少原作品作用域，请使用项目快照恢复')
   const workspaceScope = await resolveScope({ projectId: patch.projectId, scope: patch.scope })
   await assertCurrentScope(workspaceScope)
   await db.transaction('rw', transactionTablesFor('importProject'), async () => {
@@ -586,7 +587,7 @@ export async function undoEntityRename(patch: EntityRenameUndoPatch): Promise<nu
       patch.oldName,
     )
     if (reversePreview.blockers.length) {
-      throw new Error(`${reversePreview.blockers.join('；')}，请改用项目快照恢复`)
+      throw ((sfErrorP0) => new SfProjectCopyError("/source_f656116adc5d56e2b88037f3", `${sfErrorP0}，请改用项目快照恢复`, {p0: sfErrorP0}))(`${(reversePreview.blockers.join('；'))}`)
     }
     const changeShape = (change: EntityRenameRecordChange) => JSON.stringify({
       target: change.target,
@@ -599,7 +600,7 @@ export async function undoEntityRename(patch: EntityRenameUndoPatch): Promise<nu
     const expectedShapes = patch.changes.map(changeShape).sort()
     const currentShapes = reversePreview.changes.map(changeShape).sort()
     if (!sameValue(expectedShapes, currentShapes)) {
-      throw new Error('改名后新增了相关正文或结构化记录，请改用项目快照恢复')
+      throw new SfProjectCopyError("/source_47dd053a4c367eec04fb15f9", '改名后新增了相关正文或结构化记录，请改用项目快照恢复')
     }
     for (const change of [...patch.changes].reverse()) {
       await applyChange(patch.projectId, workspaceScope, change, 'before')

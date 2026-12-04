@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../i18n/project-copy-react"
 import { evaluateCurrentProductEntryV1 } from '../lib/product/product-catalog'
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
@@ -30,10 +31,10 @@ export default function CommunityPage() {
   const projectId = selected?.project.id, workId = selected?.work.id, worldId = selected?.work.worldId
   const scope = useMemo<WorkspaceScope | undefined>(() => projectId != null && workId != null && worldId != null ? {projectId, workId, worldId} : undefined, [projectId, workId, worldId])
   const join = async (handoff: OnlineRoomJoinHandoffV1) => {
-    if (!scope || !selected) throw new Error('请先选择拥有该跑团发行版本的作品。')
+    if (!scope || !selected) throw new SfProjectCopyError("/source_ebd422371d803d1666ce068c", '请先选择拥有该跑团发行版本的作品。')
     const releases = await db.productReleases.where('workId').equals(scope.workId).toArray()
     const release = releases.find(row => row.contentHash === handoff.releaseHash && row.projectId === scope.projectId && row.worldId === scope.worldId && row.productType === 'ttrpg')
-    if (!release?.id) throw new Error('这部作品中没有该跑团发行版本，请先领取或导入，再进入在线房间。')
+    if (!release?.id) throw new SfProjectCopyError("/source_317ee782a290578c6d953862", '这部作品中没有该跑团发行版本，请先领取或导入，再进入在线房间。')
     const worldGroupId = selected.project.enableMultiWorld ? activeWorldGroupId : null
     const sessions = await db.productRuntimeSessions.where('projectId').equals(scope.projectId).toArray()
     const session = sessions.find(row => row.kind === 'ttrpg' && row.productReleaseId === release.id && row.workId === scope.workId && row.worldId === scope.worldId && (row.worldGroupId ?? null) === worldGroupId)

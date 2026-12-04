@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { countWords } from '../utils/html'
 import { buildBestChapterByOutlineMap } from '../chapters/selectors'
 import { walkOutlineChaptersInCanonicalOrder } from '../outline/canonical-outline-walk'
@@ -96,7 +97,7 @@ function findMatchesInText(text: string, options: FindReplaceOptions, budget: Ma
   // matchAll advances empty Unicode matches by a complete code point rather
   // than leaving lastIndex inside a surrogate pair and revisiting its start.
   for (const match of text.matchAll(regex)) {
-    if (--budget.remaining < 0) throw new Error(`单章查找超过 ${MAX_SEARCH_MATCHES} 次匹配，请缩小范围或修改查找条件。`)
+    if (--budget.remaining < 0) throw ((sfErrorP0) => new SfProjectCopyError("/source_d24ff211c431d21bfff3ed56", `单章查找超过 ${sfErrorP0} 次匹配，请缩小范围或修改查找条件。`, {p0: sfErrorP0}))(`${(MAX_SEARCH_MATCHES)}`)
     if (match[0] === '') continue
     const start = match.index
     const end = start + match[0].length

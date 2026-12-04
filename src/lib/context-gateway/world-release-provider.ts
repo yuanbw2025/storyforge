@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { WORLDVIEW_GENERATABLE_FIELD_SPECS } from '../registry/field-registry'
 import { estimateTokens } from '../ai/context-budget'
 import { sha256Text } from '../ai/chapter-memory/text-normalization'
@@ -441,7 +442,7 @@ function decodeCursor(value: string | undefined): CursorV1 | null {
   try {
     const parsed = JSON.parse(decodeURIComponent(value)) as CursorV1
     if (parsed.version !== 1 || !Number.isSafeInteger(parsed.offset) || parsed.offset < 0
-      || !HASH.test(parsed.requestHash) || !HASH.test(parsed.fingerprint)) throw new Error('invalid')
+      || !HASH.test(parsed.requestHash) || !HASH.test(parsed.fingerprint)) throw new SfProjectCopyError("/source_f1234d75178d892a133a4103", 'invalid')
     return parsed
   } catch { return fail('cursor', '世界资源 cursor 非法') }
 }

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { parseAvgAudioProcessingRecipeV1, type AvgAudioProcessingRecipeV1, type AvgAudioPcmKindV1 } from './audio-processing-contract'
 import { avgEnum, avgKey, avgList, avgProtocolBody, avgRecord, avgUnique } from './protocol-validation'
 import { parseAvgAudioProcessingRecipe, type AvgAudioProcessingRecipe } from './audio-processing-versioned-contract'
@@ -24,7 +25,7 @@ export type AvgAudioProductionProcessingPlan = AvgAudioProductionProcessingPlanV
 export function parseAvgAudioProductionProcessingPlanV1(value: unknown): AvgAudioProductionProcessingPlanV1 {
   const r = avgRecord(avgProtocolBody(value), ['schema', 'version', 'entries'], 'audio production processing plan')
   if (r.schema !== 'storyforge.avg.audio-production-processing-plan' || r.version !== 1) {
-    throw new Error('[avg-audio-process] 正式音频加工方案版本无效')
+    throw new SfProjectCopyError("/source_632ef9e4c86f3bbabfe4a978", '[avg-audio-process] 正式音频加工方案版本无效')
   }
   const entries = avgUnique(avgList(r.entries, 'audio processing entries', value => {
     const e = avgRecord(value, ['domain', 'requirementKey', 'recipe'], 'audio processing entry')
@@ -35,7 +36,7 @@ export function parseAvgAudioProductionProcessingPlanV1(value: unknown): AvgAudi
     avgAudioProcessingGateIdV1(domain, requirementKey)
     return { domain, requirementKey, recipe: parseAvgAudioProcessingRecipeV1(e.recipe) }
   }, 100), e => `${e.domain}:${e.requirementKey}`, 'audio processing entries')
-  if (!entries.length) throw new Error('[avg-audio-process] 空加工方案须省略，不能隐式选择全部声音')
+  if (!entries.length) throw new SfProjectCopyError("/source_aacebe1d5ab4e0d939a6f697", '[avg-audio-process] 空加工方案须省略，不能隐式选择全部声音')
   return { schema: r.schema, version: 1, entries }
 }
 
@@ -63,9 +64,9 @@ export function assertAvgAudioProcessingPlanTargetsV1(value: unknown, targets: R
   for (const e of plan.entries) {
     const matches = targets.filter(t => t.domain === e.domain && t.requirementKey === e.requirementKey)
     if (matches.length !== 1 || (matches[0].kind === 'voice') !== (e.domain === 'voice')) {
-      throw new Error('[avg-audio-process] 加工需求缺失、重复或不属于准确配音/声音域')
+      throw new SfProjectCopyError("/source_5d2513e848348396070807b8", '[avg-audio-process] 加工需求缺失、重复或不属于准确配音/声音域')
     }
-    if (matches[0].mimeType !== 'audio/wav') throw new Error('[avg-audio-process] PCM保持配方不能隐式转码OGG；请保留原音频或使用明确的后继转码合同')
+    if (matches[0].mimeType !== 'audio/wav') throw new SfProjectCopyError("/source_694a3b702119bb8f2f2654be", '[avg-audio-process] PCM保持配方不能隐式转码OGG；请保留原音频或使用明确的后继转码合同')
   }
   return plan
 }
@@ -75,7 +76,7 @@ export function assertAvgAudioProcessingPlanTargetsV1(value: unknown, targets: R
 export function parseAvgAudioProductionProcessingPlanV2(value: unknown): AvgAudioProductionProcessingPlanV2 {
   const r = avgRecord(avgProtocolBody(value), ['schema', 'version', 'entries'], 'audio production processing plan V2')
   if (r.schema !== 'storyforge.avg.audio-production-processing-plan' || r.version !== 2) {
-    throw new Error('[avg-audio-process] 后继音频加工方案版本无效')
+    throw new SfProjectCopyError("/source_ad2f9bf5200d378b4ddd4b5e", '[avg-audio-process] 后继音频加工方案版本无效')
   }
   const entries = avgUnique(avgList(r.entries, 'audio processing entries', value => {
     const e = avgRecord(value, ['domain', 'requirementKey', 'recipe'], 'audio processing entry')
@@ -87,7 +88,7 @@ export function parseAvgAudioProductionProcessingPlanV2(value: unknown): AvgAudi
     return { domain, requirementKey, recipe: parseAvgAudioProcessingRecipe(e.recipe) }
   }, 100), e => `${e.domain}:${e.requirementKey}`, 'audio processing entries')
   if (!entries.length || !entries.some(e => e.recipe.version === 2)) {
-    throw new Error('[avg-audio-process] 后继加工方案须明确包含V2配方；空方案省略，全V1方案保留原版本')
+    throw new SfProjectCopyError("/source_f487fe86cd9d98c8cd75696a", '[avg-audio-process] 后继加工方案须明确包含V2配方；空方案省略，全V1方案保留原版本')
   }
   return { schema: r.schema, version: 2, entries }
 }
@@ -108,9 +109,9 @@ export function assertAvgAudioProcessingPlanTargets(value: unknown,
   for (const e of plan.entries) {
     const matches = targets.filter(t => t.domain === e.domain && t.requirementKey === e.requirementKey)
     if (matches.length !== 1 || (matches[0].kind === 'voice') !== (e.domain === 'voice')) {
-      throw new Error('[avg-audio-process] 加工需求缺失、重复或不属于准确配音/声音域')
+      throw new SfProjectCopyError("/source_5d2513e848348396070807b8", '[avg-audio-process] 加工需求缺失、重复或不属于准确配音/声音域')
     }
-    if (matches[0].mimeType !== 'audio/wav') throw new Error('[avg-audio-process] PCM后继配方不能隐式转码OGG；请保留原音频或使用明确的后继转码合同')
+    if (matches[0].mimeType !== 'audio/wav') throw new SfProjectCopyError("/source_a17f8b856ede890f4a6d8bc9", '[avg-audio-process] PCM后继配方不能隐式转码OGG；请保留原音频或使用明确的后继转码合同')
   }
   return plan
 }

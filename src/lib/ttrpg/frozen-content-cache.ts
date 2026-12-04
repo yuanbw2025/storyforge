@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Pure V2 parsing memo: actual closed JSON bytes, never a claimed hash or mutable object identity. */
 import type { TtrpgVersionedRuntimeContent } from './content-version'
 
@@ -21,30 +22,30 @@ function snapshot(value: unknown): Snapshot | undefined {
   const parts: string[] = []
   let nodes = 0, characters = 0
   function visit(value: unknown, depth: number): void {
-    if (++nodes > 50000 || depth > 128) throw new Error('uncached content')
+    if (++nodes > 50000 || depth > 128) throw new SfProjectCopyError("/source_3b807eed461ada7dde73a043", 'uncached content')
     if (value === null || typeof value === 'boolean' || typeof value === 'number' && Number.isFinite(value) || typeof value === 'string') {
       const key = Object.is(value, -0) ? '-0' : JSON.stringify(value)
       characters += key.length
-      if (characters > MAX_INPUT_CHARACTERS) throw new Error('uncached content')
+      if (characters > MAX_INPUT_CHARACTERS) throw new SfProjectCopyError("/source_3b807eed461ada7dde73a043", 'uncached content')
       parts.push(key)
       return
     }
-    if (!value || typeof value !== 'object' || visiting.has(value)) throw new Error('uncached content')
+    if (!value || typeof value !== 'object' || visiting.has(value)) throw new SfProjectCopyError("/source_3b807eed461ada7dde73a043", 'uncached content')
     const array = Array.isArray(value), prototype = Object.getPrototypeOf(value)
-    if (array ? prototype !== Array.prototype : prototype !== Object.prototype && prototype !== null) throw new Error('uncached content')
+    if (array ? prototype !== Array.prototype : prototype !== Object.prototype && prototype !== null) throw new SfProjectCopyError("/source_3b807eed461ada7dde73a043", 'uncached content')
     visiting.add(value)
     const keys = Reflect.ownKeys(value)
-    if (array && (keys.length !== value.length + 1 || !keys.includes('length'))) throw new Error('uncached content')
+    if (array && (keys.length !== value.length + 1 || !keys.includes('length'))) throw new SfProjectCopyError("/source_3b807eed461ada7dde73a043", 'uncached content')
     parts.push(array ? '[' : '{')
     let index = 0
     for (const name of keys) {
       if (array && name === 'length') continue
       const descriptor = Object.getOwnPropertyDescriptor(value, name)
       if (typeof name !== 'string' || !descriptor?.enumerable || !('value' in descriptor)
-        || array && name !== String(index)) throw new Error('uncached content')
+        || array && name !== String(index)) throw new SfProjectCopyError("/source_3b807eed461ada7dde73a043", 'uncached content')
       const key = JSON.stringify(name)
       characters += key.length + 3
-      if (characters > MAX_INPUT_CHARACTERS) throw new Error('uncached content')
+      if (characters > MAX_INPUT_CHARACTERS) throw new SfProjectCopyError("/source_3b807eed461ada7dde73a043", 'uncached content')
       if (index++) parts.push(',')
       if (!array) parts.push(key, ':')
       visit(descriptor.value, depth + 1)

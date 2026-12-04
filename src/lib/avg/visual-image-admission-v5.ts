@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import { db } from '../db/schema'
 import type { ProductProductionBriefV3 } from '../types'
@@ -29,14 +30,14 @@ export async function assertAvgCompiledImageProducerAdmissionV5(input:Parameters
     if(task.contextProfile!=='avg-visual-planning-v5'||task.executionMode!=='deterministic'||task.skillId!==null
       ||task.outputArtifactKeys.length!==1||task.outputArtifactKeys[0]!==a.artifactKey||task.capabilityRequirementKeys.length
       ||task.budgetReservation.modelCalls!==0||task.budgetReservation.mediaCalls!==0||task.budgetReservation.maximumCostUsd!==0
-      ||!task.inputArtifactKeys.includes(d.definition.compilation.artifactKey))throw new Error('[avg-visual-raw-reuse] V5 原图复验不属于准确零调用任务')
+      ||!task.inputArtifactKeys.includes(d.definition.compilation.artifactKey))throw new SfProjectCopyError("/source_56873af053b3b558354c2a95", '[avg-visual-raw-reuse] V5 原图复验不属于准确零调用任务')
     const run=await readAgentRunV1(input.scope,input.producerRunId)
     if(run.events.some(event=>event.type==='model.requested'||event.type==='tool.called'
-      ||event.type==='evidence.artifact.recorded'&&event.payload.artifactKind==='raw-response'))throw new Error('[avg-visual-raw-reuse] 本地复验 Run 不能产生供应商调用或原始响应')
+      ||event.type==='evidence.artifact.recorded'&&event.payload.artifactKind==='raw-response'))throw new SfProjectCopyError("/source_12f23e5b22ffcd56dc080662", '[avg-visual-raw-reuse] 本地复验 Run 不能产生供应商调用或原始响应')
     if(run.contract.runtimeBindingHash!==await hashAvgTaskRuntimeBindingV1({
-      planHash:input.build.planHash,task,capabilityBindings:[]}))throw new Error('[avg-visual-raw-reuse] V5 零调用复验不属于准确 Harness claim')
+      planHash:input.build.planHash,task,capabilityBindings:[]}))throw new SfProjectCopyError("/source_964c43f837c22cf3ca619a90", '[avg-visual-raw-reuse] V5 零调用复验不属于准确 Harness claim')
     await assertContext(q.sourceContextHash)
-    if(checked.asset.contentHash!==a.contentHash)throw new Error('[avg-visual-raw-reuse] V5 原图字节与复验候选不一致')
+    if(checked.asset.contentHash!==a.contentHash)throw new SfProjectCopyError("/source_5ba94c280f561c3011579a49", '[avg-visual-raw-reuse] V5 原图字节与复验候选不一致')
     return
   }
   if(a.artifactKey.startsWith('avg.media.processed.')){
@@ -45,19 +46,19 @@ export async function assertAvgCompiledImageProducerAdmissionV5(input:Parameters
     const processed=await inspectAvgVisualProcessedImageV5({scope:input.scope,compiled:d,raw,artifact:a})
     const run=await db.agentRuns.get(input.producerRunId)
     if(!run||(JSON.parse(run.contractJson) as {runtimeBindingHash?:string}).runtimeBindingHash!==await hashAvgTaskRuntimeBindingV1({
-      planHash:input.build.planHash,task,capabilityBindings:[]}))throw new Error('[avg-process] 新版加工不属于准确无能力绑定的 Harness')
+      planHash:input.build.planHash,task,capabilityBindings:[]}))throw new SfProjectCopyError("/source_18104e2baa2b4efc5ba91652", '[avg-process] 新版加工不属于准确无能力绑定的 Harness')
     await assertContext(processed.sourceContextHash);return
   }
   if(task.kind!=='avg-media-image-generate'||task.executionMode!=='media-provider'||task.skillId!==AVG_COMPILED_IMAGE_SKILL_V5
     ||task.maxAttempts!==1||task.budgetReservation.mediaCalls!==1||task.budgetReservation.modelCalls!==0
     ||task.outputArtifactKeys.length!==1||task.outputArtifactKeys[0]!==a.artifactKey
-    ||!task.inputArtifactKeys.includes(d.definition.compilation.artifactKey))throw new Error('[avg-visual-image] 新原图不是准确编译需求的单次图片任务')
+    ||!task.inputArtifactKeys.includes(d.definition.compilation.artifactKey))throw new SfProjectCopyError("/source_2c8e5095fa95effadc446af6", '[avg-visual-image] 新原图不是准确编译需求的单次图片任务')
   const raw=await assertAvgRawImageArtifactFromDefinitionV2({...d.definition,capability:d.capability,qualityProfile:brief.qualityProfile},a)
-  if(task.taskKey!==`avg.media.generate.${raw.payload.requirement.requirementKey}`)throw new Error('[avg-visual-image] 新原图需求写域不一致')
+  if(task.taskKey!==`avg.media.generate.${raw.payload.requirement.requirementKey}`)throw new SfProjectCopyError("/source_f96db1d200e9fb6c4a64a02b", '[avg-visual-image] 新原图需求写域不一致')
   const binding={requirementKey:d.capability.requirementKey,adapterId:raw.payload.request.request.adapterId,bindingHash:raw.payload.capabilityBindingHash}
   const run=await db.agentRuns.get(input.producerRunId)
   if(!run||(JSON.parse(run.contractJson) as {runtimeBindingHash?:string}).runtimeBindingHash!==await hashAvgTaskRuntimeBindingV1({
-    planHash:input.build.planHash,task,capabilityBindings:[binding]}))throw new Error('[avg-visual-image] 新原图路由与真实 Harness 不一致')
+    planHash:input.build.planHash,task,capabilityBindings:[binding]}))throw new SfProjectCopyError("/source_0f3078bbc52242511af31f40", '[avg-visual-image] 新原图路由与真实 Harness 不一致')
   const q=assertAvgRawImageReceptionV2(a.qualityJson,{request:raw.payload.request,rule:d.source.artifact,scripts:d.source.scripts.map(s=>s.artifact),compilation:d.definition.compilation})
   await assertAvgOriginalImageResponseV1(input.scope,input.producerRunId,task.taskKey,q)
   await assertContext(q.sourceContextHash)
@@ -68,6 +69,6 @@ export async function assertAvgCompiledImageProducerAdmissionV5(input:Parameters
       inputBudgetTokens:task.budgetReservation.inputTokens,sourceTransformer:preserveProductProductionContextV1})
     if(assembled.overBudgetAfterTrim||assembled.segments.length!==1||!same(assembled.included,[AVG_VISUAL_PLANNING_CONTEXT_V5])
       ||!assembled.sourceEvidence?.length||assembled.sourceEvidence.some(s=>s.status!=='included'||s.delivery!=='full')
-      ||sourceContextHash!==await hashProductProductionValueV2(assembled.text))throw new Error('[avg-visual-image] 新原图登记输入与真实编译来源不一致')
+      ||sourceContextHash!==await hashProductProductionValueV2(assembled.text))throw new SfProjectCopyError("/source_7dcbbf612bf67548fddae65c", '[avg-visual-image] 新原图登记输入与真实编译来源不一致')
   }
 }

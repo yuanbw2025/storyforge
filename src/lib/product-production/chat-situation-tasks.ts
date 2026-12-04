@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {CHAT_OPENING_REVIEW_KEY, assertChatOpeningReviewedV1, minimumChatOpeningReviewVersionV1} from '../character-interaction/situation-production-review'
 import type { ProductProductionBriefV3, ProductProductionRecordV1 } from '../types'
 import type { ProductProductionTaskExecutionInputV1, ProductProductionTaskExecutionResultV1 } from './scheduler'
@@ -12,7 +13,7 @@ import {
   type ChatNarrativeProductionSourceV1, type ChatSituationSelectionV1,
 } from '../character-interaction/narrative-production'
 
-function fail(message: string): never {throw new Error(`[chat-production] ${message}`)}
+function fail(message: string): never {throw ((sfErrorP0) => new SfProjectCopyError("/source_9d93e2c43bec52fcb6141240", `[chat-production] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)}
 export function chatProductionArtifactPayloadV1(input: Pick<ProductProductionTaskExecutionInputV1, 'inputArtifacts'>, key: string): unknown {
   const rows = input.inputArtifacts.filter(row => row.artifactKey === key)
   if (rows.length !== 1) fail(`缺少唯一情境生产依赖:${key}`)

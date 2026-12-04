@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Reconcile a real E5 into the Instance Harness; this function never writes another runtime fact. */
 import { db } from '../db/schema'
 import { readProductRuntimeState, parseProductRuntimeState, replayProductRuntimeEvents, hashProductRuntimeStateV1 } from '../product/runtime-core'
@@ -31,22 +32,22 @@ export async function reconcileTtrpgOpenOracleFactRunV1(input: TtrpgOpenCandidat
   const VERIFIER = common ? 'ttrpg-open-common-oracle-interpret-v1' : candidate.normalizationOf ? 'ttrpg-open-fact-normalize-v1' : ORACLE_VERIFIER
   const entries = runtime?.openRun?.factLedger?.entries.filter(entry => entry.modelCandidate?.requestKey === input.requestKey
     && entry.modelCandidate.candidateHash === input.candidateHash) ?? []
-  if (!session || reviews.length > 1 || (!review && entries.length !== 1)) throw new Error('[ttrpg-open-oracle] 终验需要唯一真实已确认事实或完整审阅，不能从候选直接宣布成功')
+  if (!session || reviews.length > 1 || (!review && entries.length !== 1)) throw new SfProjectCopyError("/source_9859f80e39975d2ca4f95a48", '[ttrpg-open-oracle] 终验需要唯一真实已确认事实或完整审阅，不能从候选直接宣布成功')
   const entry = entries[0], sourceRef = review?.sourceRef ?? entry.sourceRef
   const events = await db.productRuntimeEvents.where('sessionId').equals(input.sessionId).sortBy('sequence')
   const factEvent = events.find(event => event.sequence === sourceRef.sequence)
-  if (!factEvent || !factEvent.commandId || factEvent.baseSequence == null || sourceRef.sessionKey !== runtime!.sessionKey) throw new Error('[ttrpg-open-oracle] 终验缺少真实提交事件')
+  if (!factEvent || !factEvent.commandId || factEvent.baseSequence == null || sourceRef.sessionKey !== runtime!.sessionKey) throw new SfProjectCopyError("/source_e5d7f79e27b47b48a8ce727b", '[ttrpg-open-oracle] 终验缺少真实提交事件')
   if (review) {
     await verifyTtrpgOpenOracleReviewHashesV1([review])
     if (factEvent.type !== 'ttrpg.open.oracle.reviewed' || review.viewerKey !== input.viewerKey
       || await hashCanonicalValue(parseTtrpgOpenOracleReviewV1(JSON.parse(factEvent.payloadJson).review)) !== await hashCanonicalValue(review)
       || await hashCanonicalValue(review.proposals) !== await hashCanonicalValue(candidate.facts) || review.interpretation !== candidate.interpretation) {
-      throw new Error('[ttrpg-open-oracle] 终验完整审阅与真实候选或提交字节不一致')
+      throw new SfProjectCopyError("/source_e16f9c7bdab634d277b636c4", '[ttrpg-open-oracle] 终验完整审阅与真实候选或提交字节不一致')
     }
   } else if (factEvent.type !== 'ttrpg.fact.asserted' || entry.viewerKey !== input.viewerKey
     || await hashCanonicalValue(parseTtrpgOpenFactEntryV1(JSON.parse(factEvent.payloadJson).entry)) !== await hashCanonicalValue(entry)
     || await hashCanonicalValue(ttrpgOpenOracleFactProposalFromFactV1(entry.fact)) !== await hashCanonicalValue(candidate.facts![entry.modelCandidate!.proposalIndex])) {
-    throw new Error('[ttrpg-open-oracle] 终验事实、真人确认与实际 E5 字节不一致')
+    throw new SfProjectCopyError("/source_4b2463be8468beac4aa2e4bd", '[ttrpg-open-oracle] 终验事实、真人确认与实际 E5 字节不一致')
   }
   const postState = replayProductRuntimeEvents(parseProductRuntimeState(session.initialStateJson), events.filter(event => event.sequence <= factEvent.sequence))
   const postStateHash = await hashProductRuntimeStateV1(postState)
@@ -63,7 +64,7 @@ export async function reconcileTtrpgOpenOracleFactRunV1(input: TtrpgOpenCandidat
     const adopted = snapshot.events.find(event => event.type === 'runtime.candidate.adopted' && event.payload.candidateHash === input.candidateHash)
     if (adopted?.type === 'runtime.candidate.adopted' && (adopted.payload.adoptionHash !== adoptionHash
       || adopted.payload.resultingSequence !== factEvent.sequence || adopted.payload.commandIds.join(',') !== factEvent.commandId)) {
-      throw new Error('[ttrpg-open-oracle] 终验不能更换已采用的事实事件')
+      throw new SfProjectCopyError("/source_b773256dc908175a3ff40eb3", '[ttrpg-open-oracle] 终验不能更换已采用的事实事件')
     }
     const append = (type: Parameters<typeof appendAgentRunEventV1>[0]['type'], payload: unknown) => appendAgentRunEventV1({
       scope: input.scope, productRuntimeSessionId: input.sessionId, runId: input.runId, type, payload,
@@ -79,14 +80,14 @@ export async function reconcileTtrpgOpenOracleFactRunV1(input: TtrpgOpenCandidat
         }
         await readAgentRunArtifactExactV1({ projectId: input.scope.projectId, artifactKind: 'source-snapshot', contentHash: rejectionArtifactHash! })
         if (!step.confirmation) { await append('confirmation.recorded', { stepId: call.stepId, candidateHash: input.candidateHash, decision: 'reject' }); continue }
-        if (step.confirmation !== 'reject') throw new Error('[ttrpg-open-oracle] 拒绝审阅不能变成采用')
+        if (step.confirmation !== 'reject') throw new SfProjectCopyError("/source_096dcabd16b94f5d4773ce84", '[ttrpg-open-oracle] 拒绝审阅不能变成采用')
         if (snapshot.projection.state === 'failed' && snapshot.events.some(event => event.type === 'run.failed' && event.payload.code === 'oracle-interpretation-rejected')) return review.reviewHash
         await append('run.failed', { code: 'oracle-interpretation-rejected', retryable: false }); continue
       }
       if (!step.confirmation) {
         await append('confirmation.recorded', { stepId: call.stepId, candidateHash: input.candidateHash, decision: 'adopt' }); continue
       }
-      if (step.confirmation !== 'adopt') throw new Error('[ttrpg-open-oracle] 已拒绝候选不能签发成功回执')
+      if (step.confirmation !== 'adopt') throw new SfProjectCopyError("/source_c898da0f609ad05b01a9f6a9", '[ttrpg-open-oracle] 已拒绝候选不能签发成功回执')
       if (!adopted) {
         await appendRuntimeCandidateAdoptedV1({ scope: input.scope, runId: input.runId, expectedLastSequence: snapshot.projection.lastSequence,
           payload: { stepId: call.stepId, candidateHash: input.candidateHash, adoptionHash, commandIds: [factEvent.commandId],
@@ -98,7 +99,7 @@ export async function reconcileTtrpgOpenOracleFactRunV1(input: TtrpgOpenCandidat
       if (snapshot.projection.state === 'running') {
         await append('verification.started', { verifierSetVersion: VERIFIER }); continue
       }
-      if (!['verifying', 'completed'].includes(snapshot.projection.state)) throw new Error('[ttrpg-open-oracle] 运行不在可恢复终验状态')
+      if (!['verifying', 'completed'].includes(snapshot.projection.state)) throw new SfProjectCopyError("/source_69646636e115a8d41390db06", '[ttrpg-open-oracle] 运行不在可恢复终验状态')
       const receipt = await createVerificationReceiptV1({ version: 1, runId: input.runId, generation: snapshot.projection.generation,
         contractHash: snapshot.run.contractHash, contextManifestHashes: snapshot.events.filter(event => event.type === 'context.assembled' && event.payload.stepId === call.stepId && event.payload.attempt === call.attempt).slice(-1).map(event => event.type === 'context.assembled' ? event.payload.manifestHash : candidate.inputManifestHash),
         candidateHashes: [input.candidateHash], adoptionEventIds: [], postStateHash, verifierSetVersion: VERIFIER,
@@ -113,18 +114,18 @@ export async function reconcileTtrpgOpenOracleFactRunV1(input: TtrpgOpenCandidat
         if (body.schema !== 'storyforge.ttrpg-oracle-fact-verification') continue
         const saved = parseVerificationReceiptV1(body.receipt)
         if (body.adoptionHash !== adoptionHash || !await verifyVerificationReceiptIntegrityV1(saved) || saved.receiptHash !== receipt.receiptHash) {
-          throw new Error('[ttrpg-open-oracle] 已保存终验回执与真实事实不一致')
+          throw new SfProjectCopyError("/source_992cb728d69adbda3860db73", '[ttrpg-open-oracle] 已保存终验回执与真实事实不一致')
         }
         retained = true
       }
       if (!retained) {
-        if (snapshot.projection.state === 'completed') throw new Error('[ttrpg-open-oracle] 完成运行缺少可回读终验工件')
+        if (snapshot.projection.state === 'completed') throw new SfProjectCopyError("/source_0b36951ae96e18ae8cc7828a", '[ttrpg-open-oracle] 完成运行缺少可回读终验工件')
         await recordAgentRunArtifactV1({ scope: input.scope, productRuntimeSessionId: input.sessionId, runId: input.runId,
           artifactKind: 'source-snapshot', content: JSON.stringify({ schema: 'storyforge.ttrpg-oracle-fact-verification', version: 1, adoptionHash, receipt }),
           stepId: call.stepId, attempt: call.attempt, expectedLastSequence: snapshot.projection.lastSequence }); continue
       }
       if (snapshot.projection.state === 'completed') {
-        if (snapshot.projection.terminalReceiptHash !== receipt.receiptHash) throw new Error('[ttrpg-open-oracle] 终态 hash 与实际回执不一致')
+        if (snapshot.projection.terminalReceiptHash !== receipt.receiptHash) throw new SfProjectCopyError("/source_3c96b60d37619bb1b99af628", '[ttrpg-open-oracle] 终态 hash 与实际回执不一致')
         return receipt.receiptHash
       }
       await append('verification.accepted', { receiptHash: receipt.receiptHash })
@@ -134,5 +135,5 @@ export async function reconcileTtrpgOpenOracleFactRunV1(input: TtrpgOpenCandidat
       if (!journalConflict && !artifactConflict) throw error
     }
   }
-  throw new Error('[ttrpg-open-oracle] 终验存在持续并发竞争，已保留 E5，请稍后恢复确认回执')
+  throw new SfProjectCopyError("/source_c0d7e09baf51c6d7a9e769d6", '[ttrpg-open-oracle] 终验存在持续并发竞争，已保留 E5，请稍后恢复确认回执')
 }

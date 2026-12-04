@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import { PROJECT_TABLES } from '../registry/project-tables'
 import { WORLD_CAPABILITY_AREAS_V3 as WORLD_CAPABILITY_AREAS, WORLD_SEMANTIC_REGISTRY_V3 as V3_TABLES, type WorldSemanticTableV3 } from './semantic-registry-v3'
@@ -141,12 +142,12 @@ async function buildWorldSemanticSnapshot(input: {
   const snapshot = input.strictSnapshot
     ?? await deriveStrictExportProjectSnapshot(input.scope.projectId)
   const backup = snapshot.data
-  if (!backup.ownership || !backup.worlds || !backup.works) throw new Error('[release] 当前严格快照缺少所有权根')
+  if (!backup.ownership || !backup.worlds || !backup.works) throw new SfProjectCopyError("/source_9b4367f387c4731cea96caa4", '[release] 当前严格快照缺少所有权根')
   const worldExportId = snapshot.exportIds.get('worlds')?.get(input.scope.worldId)
   const workExportId = snapshot.exportIds.get('works')?.get(input.scope.workId)
   const worldRoot = backup.worlds.find(row => row._exportId === worldExportId)
   const workRoot = backup.works.find(row => row._exportId === workExportId)
-  if (!worldRoot || !workRoot) throw new Error('[release] 当前 World/Work 不在严格备份中')
+  if (!worldRoot || !workRoot) throw new SfProjectCopyError("/source_bd531890c6e23e86afcf3e9b", '[release] 当前 World/Work 不在严格备份中')
   const portableWorldId = worldRoot._exportId
   const portableWorkId = workRoot._exportId
   const sourceProject = clone(backup.project) as Record<string, unknown>
@@ -204,13 +205,13 @@ async function buildWorldSemanticSnapshot(input: {
     if (tableName === 'worlds' || tableName === 'works' || tableName === 'worldReleases') continue
     const rows = Array.isArray(source[tableName]) ? clone(source[tableName] as Record<string, unknown>[]) : []
     const spec = V3_TABLES.find(candidate => candidate.name === tableName)
-    if (!spec?.worldSemantic) throw new Error(`[release] ${tableName} 未登记为世界语义资源`)
+    if (!spec?.worldSemantic) throw ((sfErrorP02) => new SfProjectCopyError("/source_d4752b3a52e55e0c13c81afb", `[release] ${sfErrorP02} 未登记为世界语义资源`, {p0: sfErrorP02}))(`${(tableName)}`)
     records[tableName] = rows
       .filter(row => rowMatchesScope(row, portableWorldId, portableWorkId))
       .filter(row => isSemanticCanonRow(spec, row))
     if ((records[tableName] as Record<string, unknown>[]).some(row => NARRATIVE_DOMAIN_FIELDS_V1
       .some(field => field in row || `_${field}Portable` in row))) {
-      throw new Error('[release] 带叙事注释的来源需要 v4 封存；v3 无法表达其证据与可见范围')
+      throw new SfProjectCopyError("/source_4cb5ed6d8ec8f6c6cbb89942", '[release] 带叙事注释的来源需要 v4 封存；v3 无法表达其证据与可见范围')
     }
   }
   const portableWorks = semanticSnapshot.works
@@ -251,14 +252,14 @@ async function buildWorldReleaseManifestInternal(input: {
 }): Promise<WorldReleaseManifestV3> {
   const scope = await resolveScope({ scope: input.scope })
   const world = await db.worlds.get(scope.worldId)
-  if (!world || world.projectId !== scope.projectId) throw new Error('[release] World 不属于当前工作区')
+  if (!world || world.projectId !== scope.projectId) throw new SfProjectCopyError("/source_f57942bd11a0559574ef9317", '[release] World 不属于当前工作区')
   if (!options?.allowInternalSource && !isShareableWorld(world)) {
-    throw new Error('[release] 独立作品的内部作用域不能直接发布；请先显式派生世界草稿')
+    throw new SfProjectCopyError("/source_38b680d0698a2c109d8d3c70", '[release] 独立作品的内部作用域不能直接发布；请先显式派生世界草稿')
   }
   const publishable = V3_TABLES.filter(spec => spec.worldSemantic)
   const requested = input.selectedTables ?? publishable.map(spec => spec.name)
   const unknown = requested.filter(name => !publishable.some(spec => spec.name === name))
-  if (unknown.length) throw new Error(`[release] 表未登记为可发布:${unknown.join(', ')}`)
+  if (unknown.length) throw ((sfErrorP0) => new SfProjectCopyError("/source_7785c4a06fb1a4b17524ae89", `[release] 表未登记为可发布:${sfErrorP0}`, {p0: sfErrorP0}))(`${(unknown.join(', '))}`)
   const selectedTables = [...new Set(requested)]
   const { semanticSnapshot, records, semanticSelectionStats } = await buildWorldSemanticSnapshot({
     scope,
@@ -327,7 +328,7 @@ async function buildWorldReleaseManifestInternal(input: {
   const work = await db.works.get(scope.workId)
   const project = await db.projects.get(scope.projectId)
   if (!project || !work || !isWorkspaceUid(project.workspaceUid) || !isWorkCode(work.code)) {
-    throw new Error('[release] 工作区或作品缺少当前架构的稳定身份')
+    throw new SfProjectCopyError("/source_7894a64b583a0744be4d51c9", '[release] 工作区或作品缺少当前架构的稳定身份')
   }
   const semanticResourceId = (spec: WorldSemanticTableV3) =>
     `world:${world.code}:semantic:${spec.worldSemantic!.area}:${spec.worldSemantic!.resourceKind}`
@@ -380,12 +381,12 @@ export async function buildIndependentWorkWorldSnapshot(input: {
     db.worlds.get(scope.worldId),
     db.works.get(scope.workId),
   ])
-  if (!project || !world || !work) throw new Error('[derivation] 源作品作用域不存在')
+  if (!project || !world || !work) throw new SfProjectCopyError("/source_09a8818caf50953235880c33", '[derivation] 源作品作用域不存在')
   if (project.workspacePurpose === 'world-engine' || isShareableWorld(world)) {
-    throw new Error('[derivation] 该来源已经是世界引擎，不需要再次派生')
+    throw new SfProjectCopyError("/source_912b77ad91b703025531d246", '[derivation] 该来源已经是世界引擎，不需要再次派生')
   }
   if (effectiveWorkKind(work) !== 'novel') {
-    throw new Error('[derivation] 只有长篇或短篇小说可以显式派生世界')
+    throw new SfProjectCopyError("/source_59472c79b838325f639fbf23", '[derivation] 只有长篇或短篇小说可以显式派生世界')
   }
   const manifest = await buildWorldReleaseManifestInternal({
     scope,
@@ -411,14 +412,14 @@ export async function createWorldRevision(input: {
   signal?: AbortSignal
 }): Promise<WorldRevision> {
   input = { ...input, scope: { ...input.scope }, selectedTables: input.selectedTables && [...input.selectedTables] }
-  if (input.formatVersion !== undefined && input.formatVersion !== 3 && input.formatVersion !== 4) throw new Error('[release] 未知封存格式')
-  if (input.compilerVersion !== undefined && input.formatVersion !== 4) throw new Error('[release] 编译器版本只能用于明确的 v4 封存')
+  if (input.formatVersion !== undefined && input.formatVersion !== 3 && input.formatVersion !== 4) throw new SfProjectCopyError("/source_967a645f6a499afa1b2827f4", '[release] 未知封存格式')
+  if (input.compilerVersion !== undefined && input.formatVersion !== 4) throw new SfProjectCopyError("/source_8c63e53021aae9519cb5517a", '[release] 编译器版本只能用于明确的 v4 封存')
   if (input.formatVersion === 4) return createNarrativeWorldRevisionV4(input)
   const scope = await resolveScope({ scope: input.scope })
   if (input.parentRevisionId != null) {
     const parent = await db.worldRevisions.get(input.parentRevisionId)
     if (!parent || parent.worldId !== scope.worldId || parent.projectId !== scope.projectId) {
-      throw new Error('[release] 父修订不属于当前 World')
+      throw new SfProjectCopyError("/source_bd66f61479d5e9bf9d28926a", '[release] 父修订不属于当前 World')
     }
   }
   const sourceSnapshot = await deriveStrictExportProjectSnapshot(scope.projectId)
@@ -433,7 +434,7 @@ export async function createWorldRevision(input: {
     if (input.parentRevisionId != null) {
       const parent = await db.worldRevisions.get(input.parentRevisionId)
       if (!parent || parent.worldId !== currentScope.worldId || parent.projectId !== currentScope.projectId) {
-        throw new Error('[release] 父修订不属于当前 World')
+        throw new SfProjectCopyError("/source_bd66f61479d5e9bf9d28926a", '[release] 父修订不属于当前 World')
       }
     }
     const strictSnapshot = await deriveStrictExportProjectSnapshotInCurrentTransaction(
@@ -441,7 +442,7 @@ export async function createWorldRevision(input: {
       currentScope,
     )
     if (strictSnapshotContentJson(strictSnapshot) !== sourceSnapshotJson) {
-      throw new Error('[release] 世界内容在修订冻结过程中发生变化，请重试')
+      throw new SfProjectCopyError("/source_cf78078f90de95cf8c073f3f", '[release] 世界内容在修订冻结过程中发生变化，请重试')
     }
     const revisions = await db.worldRevisions.where('worldId').equals(currentScope.worldId).toArray()
     const ts = Date.now()
@@ -484,7 +485,7 @@ export async function sealPreparedNarrativeWorldRevisionV4(input: {
   const request = clone(input)
   const { narrative: _narrative, semanticRootHash: _root, indexDescriptor: _index, ...compiledSource } = request.result.manifest
   const inputJson = canonicalNarrativeJsonV1(request.capturedInput)
-  if (canonicalNarrativeJsonV1(compiledSource) !== inputJson) throw new Error('[release] 编译结果与捕获来源不一致')
+  if (canonicalNarrativeJsonV1(compiledSource) !== inputJson) throw new SfProjectCopyError("/source_f7ec0b5376cebc5864efee01", '[release] 编译结果与捕获来源不一致')
   await verifyWorldReleaseContentV4({ manifest: request.result.manifest, expectedContentHash: request.result.contentHash, index: request.result.index })
   return commitNarrativeWorldRevisionV4({ scope: request.scope, label: request.label, parentRevisionId: request.parentRevisionId,
     selectedTables: request.capturedInput.selectedTables, includeWorkSources: request.includeWorkSources,
@@ -500,11 +501,11 @@ async function commitNarrativeWorldRevisionV4(input: {
   return db.transaction('rw', [...narrativeReleaseCaptureTablesV4(), db.worldRevisions], async () => {
     if (input.signal?.aborted) throw new DOMException('编译已取消', 'AbortError')
     const current = await Dexie.Promise.resolve(captureWorldReleaseInputInTransactionV4(input))
-    if (canonicalNarrativeJsonV1(current) !== inputJson) throw new Error('[release] 封存期间来源或审核状态已变化，请重新捕获')
+    if (canonicalNarrativeJsonV1(current) !== inputJson) throw new SfProjectCopyError("/source_8e2eb5347e34cdb8c93b104b", '[release] 封存期间来源或审核状态已变化，请重新捕获')
     const parentRevisionId = input.parentRevisionId ?? null
     if (parentRevisionId !== null) {
       const parent = await db.worldRevisions.get(parentRevisionId)
-      if (!parent || parent.worldId !== input.scope.worldId || parent.projectId !== input.scope.projectId) throw new Error('[release] 父修订不属于当前 World')
+      if (!parent || parent.worldId !== input.scope.worldId || parent.projectId !== input.scope.projectId) throw new SfProjectCopyError("/source_bd66f61479d5e9bf9d28926a", '[release] 父修订不属于当前 World')
     }
     const revisions = await db.worldRevisions.where('worldId').equals(input.scope.worldId).toArray()
     const existing = revisions.find(row => row.publicationOrigin?.kind === 'author-seal'
@@ -526,22 +527,22 @@ async function commitNarrativeWorldRevisionV4(input: {
 
 export async function publishWorldRevision(revisionId: number, label?: string): Promise<WorldRelease> {
   const revision = await db.worldRevisions.get(revisionId)
-  if (!revision) throw new Error('[release] 修订不存在')
+  if (!revision) throw new SfProjectCopyError("/source_86748034daab7d80da6dc89a", '[release] 修订不存在')
   const verified = await verifyWorldReleaseManifestV1({ manifest: revision.manifestJson, expectedContentHash: revision.contentHash })
   return db.transaction('rw', db.worldRevisions, db.worldReleases, db.worlds, db.projects, db.works, async () => {
     const currentRevision = await db.worldRevisions.get(revisionId)
     if (!currentRevision
       || currentRevision.manifestJson !== revision.manifestJson
       || currentRevision.contentHash !== revision.contentHash) {
-      throw new Error('[release] 修订在发布过程中发生变化')
+      throw new SfProjectCopyError("/source_e8fec83aba510372f73b37b1", '[release] 修订在发布过程中发生变化')
     }
     const world = await db.worlds.get(currentRevision.worldId)
-    if (!world || world.projectId !== currentRevision.projectId) throw new Error('[release] 修订 World 不存在')
-    if (!isShareableWorld(world)) throw new Error('[release] 内部作用域不能发布为 WorldRelease')
-    if (verified.manifest.worldCode !== world.code) throw new Error('[release] 冻结内容与目标 World 身份不一致')
+    if (!world || world.projectId !== currentRevision.projectId) throw new SfProjectCopyError("/source_b29078d8efbcdda6aca8eb59", '[release] 修订 World 不存在')
+    if (!isShareableWorld(world)) throw new SfProjectCopyError("/source_3f02584aa7258380b21bfaf5", '[release] 内部作用域不能发布为 WorldRelease')
+    if (verified.manifest.worldCode !== world.code) throw new SfProjectCopyError("/source_3cbc688996974d88df8320bf", '[release] 冻结内容与目标 World 身份不一致')
     const authority = await readWorldPublicationAuthorityV1({ ...currentRevision, revisionId,
       sourceWorldCode: world.code }, verified)
-    if (!authority.author) throw Error('[release] 只读缓存或未知作者来源不能冒充本地封存发布')
+    if (!authority.author) throw new SfProjectCopyError("/source_eaa123f4dedbf8593400ee24", '[release] 只读缓存或未知作者来源不能冒充本地封存发布')
     const existing = await db.worldReleases.where('revisionId').equals(revisionId).first()
     if (existing) return existing
     const releases = await db.worldReleases.where('worldId').equals(currentRevision.worldId).toArray()
@@ -574,7 +575,7 @@ export async function diffWorldRevisions(leftId: number, rightId: number): Promi
   changed: string[]
 }> {
   const [left, right] = await Promise.all([db.worldRevisions.get(leftId), db.worldRevisions.get(rightId)])
-  if (!left || !right || left.worldId !== right.worldId) throw new Error('[release] 只能比较同一 World 的修订')
+  if (!left || !right || left.worldId !== right.worldId) throw new SfProjectCopyError("/source_3ffcd22e7f57da74429ae81a", '[release] 只能比较同一 World 的修订')
   const [leftContent, rightContent] = await Promise.all([
     verifyWorldReleaseManifestV1({ manifest: left.manifestJson, expectedContentHash: left.contentHash }),
     verifyWorldReleaseManifestV1({ manifest: right.manifestJson, expectedContentHash: right.contentHash }),
@@ -593,14 +594,14 @@ export async function diffWorldRevisions(leftId: number, rightId: number): Promi
 
 export async function assertReleaseUnchanged(releaseId: number): Promise<void> {
   const release = await db.worldReleases.get(releaseId)
-  if (!release) throw new Error('[release] 发布版本不存在')
+  if (!release) throw new SfProjectCopyError("/source_4ec8b10323b2e202f351977a", '[release] 发布版本不存在')
   await verifyWorldReleaseRecordV1(release as WorldRelease & { id: number })
 }
 
 export async function listWorldRevisions(scope: WorkspaceScope): Promise<WorldRevision[]> {
   scope = await resolveScope({ scope })
   const world = await db.worlds.get(scope.worldId)
-  if (!world || world.projectId !== scope.projectId) throw new Error('[release] World 不属于当前工作区')
+  if (!world || world.projectId !== scope.projectId) throw new SfProjectCopyError("/source_f57942bd11a0559574ef9317", '[release] World 不属于当前工作区')
   const rows = await db.worldRevisions.where('worldId').equals(scope.worldId).toArray()
   return rows.sort((left, right) => right.revision - left.revision)
 }
@@ -608,7 +609,7 @@ export async function listWorldRevisions(scope: WorkspaceScope): Promise<WorldRe
 export async function listWorldReleases(scope: WorkspaceScope): Promise<WorldRelease[]> {
   scope = await resolveScope({ scope })
   const world = await db.worlds.get(scope.worldId)
-  if (!world || world.projectId !== scope.projectId) throw new Error('[release] World 不属于当前工作区')
+  if (!world || world.projectId !== scope.projectId) throw new SfProjectCopyError("/source_f57942bd11a0559574ef9317", '[release] World 不属于当前工作区')
   const rows = await db.worldReleases.where('worldId').equals(scope.worldId).toArray()
   return rows.sort((left, right) => right.version - left.version)
 }

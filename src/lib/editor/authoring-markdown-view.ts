@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { EditorState, StateEffect, StateField, type Range } from '@codemirror/state'
 import { defaultKeymap, historyKeymap } from '@codemirror/commands'
 import { syntaxTree } from '@codemirror/language'
@@ -212,7 +213,7 @@ export class AuthoringMarkdownViewV1 {
         const source = transaction.newDoc.toString(), rows = transaction.startState.field(this.protectedField).rows
         if (transaction.newSelection.ranges.some(range => !validBoundary(source, range.from) || !validBoundary(source, range.to)
           || rows.some(row => range.from > row.from && range.from < row.to || range.to > row.from && range.to < row.to))) {
-          report(new Error('请选择完整字符；旧格式块请使用富文本编辑。')); return []
+          report(new SfProjectCopyError("/source_97c9b663682565a96db83dfa", '请选择完整字符；旧格式块请使用富文本编辑。')); return []
         }
         return transaction
       }),
@@ -247,7 +248,7 @@ export class AuthoringMarkdownViewV1 {
           const text = event.clipboardData?.getData('text/plain') ?? ''
           if (text.length < 10000) return false
           event.preventDefault()
-          if (!input.onLargePaste) { report(new Error('大段粘贴需要先预览确认，原稿未改变；内容仍在剪贴板中。')); return true }
+          if (!input.onLargePaste) { report(new SfProjectCopyError("/source_d372d35dc35f770780df3c6c", '大段粘贴需要先预览确认，原稿未改变；内容仍在剪贴板中。')); return true }
           this.pasteAbort?.abort()
           const controller = this.pasteAbort = new AbortController()
           const draft = this.preparePaste(text, controller.signal)
@@ -373,7 +374,7 @@ export class AuthoringMarkdownViewV1 {
     if (rows.length === old.length && rows.every((row, index) => row.from === old[index].from && row.to === old[index].to && row.key === old[index].key && row.hash === old[index].hash)) return
     this.view.dispatch({ effects: refreshProtected.of(rows) })
   }
-  private assertLive() { if (this.destroyed) throw new Error('编辑视图已关闭，迟到操作未写入原稿。') }
+  private assertLive() { if (this.destroyed) throw new SfProjectCopyError("/source_0df127b2988f17025a59be31", '编辑视图已关闭，迟到操作未写入原稿。') }
   setDisplayMode(mode: 'source' | 'preview') {
     this.assertLive()
     const transaction = this.adapter.setDisplayMode(mode)
@@ -390,7 +391,7 @@ export class AuthoringMarkdownViewV1 {
   preparePaste(text: string, signal: AbortSignal): Promise<AuthoringPasteDraftV1> {
     this.assertLive()
     const selection = this.view.state.selection
-    if (selection.ranges.length !== 1) return Promise.reject(new Error('大段粘贴需要一个明确的插入范围。'))
+    if (selection.ranges.length !== 1) return Promise.reject(new SfProjectCopyError("/source_3c6a31fc7cd100669159283d", '大段粘贴需要一个明确的插入范围。'))
     return this.adapter.preparePaste({ identity: this.adapter.identity, sourceRevision: this.adapter.sourceRevision, baselineEpoch: this.adapter.baselineEpoch,
       from: selection.main.from, to: selection.main.to, text, signal })
   }

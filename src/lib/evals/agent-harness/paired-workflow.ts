@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import type { AgentHarnessBenchmarkArtifactV1 } from '../../types/agent-run'
 import { createAgentHarnessBenchmarkArtifactV1, parseAgentHarnessBenchmarkArtifactV1, verifyAgentHarnessBenchmarkArtifactV1 } from '../../agent/run/benchmark-artifact'
 import { canonicalStringify, hashCanonicalValue } from '../../agent/run/hash'
@@ -431,7 +432,7 @@ function aggregateVariant(results: readonly AgentHarnessWorkflowCaseResultV1[]):
 export function aggregateAgentHarnessWorkflowPairsV1(
   pairs: readonly AgentHarnessWorkflowCasePairV1[],
 ): AgentHarnessWorkflowAggregateV1 {
-  if (pairs.length === 0) throw new Error('HARNESS-26 配对评测至少需要一个样例')
+  if (pairs.length === 0) throw new SfProjectCopyError("/source_ff5129768e8a98c0802cc5c7", 'HARNESS-26 配对评测至少需要一个样例')
   const sequential = aggregateVariant(pairs.map(pair => pair.sequential))
   const fanOut = aggregateVariant(pairs.map(pair => pair.fanOut))
   const sequentialTokens = sequential.inputTokens + sequential.outputTokens
@@ -631,11 +632,11 @@ export async function runAgentHarnessWorkflowPairedEvalV1(input: {
   if (
     execution.generator.provider === execution.verifier.provider
     && execution.generator.model === execution.verifier.model
-  ) throw new Error('HARNESS-26 发布评测要求生成器与评审器使用不同 provider/model 身份')
+  ) throw new SfProjectCopyError("/source_ecc4383bad62415a9c063471", 'HARNESS-26 发布评测要求生成器与评审器使用不同 provider/model 身份')
   const fixtures = input.fixtures.map((fixture, index) => parseFixture(fixture, `fixtures[${index}]`))
-  if (fixtures.length === 0) throw new Error('HARNESS-26 配对评测至少需要一个样例')
+  if (fixtures.length === 0) throw new SfProjectCopyError("/source_ff5129768e8a98c0802cc5c7", 'HARNESS-26 配对评测至少需要一个样例')
   assertUnique(fixtures.map(fixture => fixture.id), 'fixtures.id')
-  if (fixtures.some(fixture => fixture.split !== input.split)) throw new Error('HARNESS-26 fixture split 不一致')
+  if (fixtures.some(fixture => fixture.split !== input.split)) throw new SfProjectCopyError("/source_5cf3a86566c703d64310b501", 'HARNESS-26 fixture split 不一致')
   const thresholds = parseThresholds(input.thresholds ?? H26_WORKFLOW_PAIRED_THRESHOLDS, 'thresholds')
   const codeRevision = readString(input.codeRevision, 'codeRevision', { max: 120 })
   const fixtureSetHash = await hashCanonicalValue(fixtures)
@@ -655,7 +656,7 @@ export async function runAgentHarnessWorkflowPairedEvalV1(input: {
       executions.set(variant, executed)
     }
     if (executions.get('sequential')!.expectedReceiptCount !== executions.get('fan-out')!.expectedReceiptCount) {
-      throw new Error(`HARNESS-26 fixture ${fixture.id} 两个变体的预期回执数不一致`)
+      throw ((sfErrorP0) => new SfProjectCopyError("/source_149dacd19a17d146b300bd1f", `HARNESS-26 fixture ${sfErrorP0} 两个变体的预期回执数不一致`, {p0: sfErrorP0}))(`${(fixture.id)}`)
     }
     const raw = new Map<AgentHarnessWorkflowVariantV1, RawCase>()
     for (const variant of order) {

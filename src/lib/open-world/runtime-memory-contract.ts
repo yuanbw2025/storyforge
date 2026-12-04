@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   ProductRuntimeEvent,
   TextOpenWorldMemoryCommittedEventPayloadV1,
@@ -9,7 +10,7 @@ const STABLE_KEY = /^[a-z][a-z0-9._:-]{0,199}$/
 const HASH = /^[a-f0-9]{64}$/
 
 function fail(message: string): never {
-  throw new Error(`[text-open-world-runtime-memory-contract] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_5a17194fb5147e226ff72c5e", `[text-open-world-runtime-memory-contract] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function row(value: unknown, label: string): Record<string, unknown> {

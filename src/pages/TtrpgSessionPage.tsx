@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../i18n/project-copy-react"
 import ProductFrame from '../components/navigation/ProductFrame'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -28,9 +29,9 @@ export function TtrpgSessionView({ sessionId, embedded = false }: { sessionId: n
   const request = useRef(0), mounted = useRef(true), restoringRef = useRef(false)
   const refresh = useCallback(async () => {
     const revision = ++request.current
-    if (!Number.isSafeInteger(sessionId) || sessionId < 1) throw new Error('存档地址无效')
+    if (!Number.isSafeInteger(sessionId) || sessionId < 1) throw new SfProjectCopyError("/source_b674449c64bf2fb506d83b80", '存档地址无效')
     const session = await db.productRuntimeSessions.get(sessionId)
-    if (!session || session.kind !== 'ttrpg' || session.worldId == null || session.workId == null) throw new Error('当前浏览器中没有这份跑团存档')
+    if (!session || session.kind !== 'ttrpg' || session.worldId == null || session.workId == null) throw new SfProjectCopyError("/source_58c3bd6c1b0f78681d9e0500", '当前浏览器中没有这份跑团存档')
     const [scope, state, rows] = await Promise.all([
       resolveScope({ scope: { projectId: session.projectId, worldId: session.worldId, workId: session.workId } }),
       readProductRuntimeState(sessionId),
@@ -52,7 +53,7 @@ export function TtrpgSessionView({ sessionId, embedded = false }: { sessionId: n
     if (!loaded || restoringRef.current || playing) return
     restoringRef.current = true; setRestoring(true); setRestoreError('')
     try {
-      if (!await verifyProductRuntimeCheckpoint(checkpoint.id!)) throw new Error('存档校验失败，无法读取')
+      if (!await verifyProductRuntimeCheckpoint(checkpoint.id!)) throw new SfProjectCopyError("/source_ce64d52fdeca7ae57a473dbe", '存档校验失败，无法读取')
       if (!mounted.current) return
       const child = await branchProductRuntimeSession({ parentSessionId: sessionId, throughSequence: checkpoint.throughSequence,
         title: `${loaded.session.title} · ${checkpoint.name}` })

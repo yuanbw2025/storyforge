@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   TextOpenWorldMainlineRecognitionSelectionV1,
   TextOpenWorldQuestDesignDocumentsV1,
@@ -8,7 +9,7 @@ import { buildTextOpenWorldObjectiveFulfillmentDemandsV1 } from './objective-ful
 
 export const MAINLINE_RECOGNITION_CONTRACT_V1 = 'mainline-faction-recognition-v1' as const
 type Context = TextOpenWorldQuestFinalizeInputContextV1
-function fail(message: string): never { throw new Error(`[text-open-world-mainline-recognition] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_0a2e8d5a1817ef7318181ecb", `[text-open-world-mainline-recognition] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 
 /** A faction must be an actual catalog fulfillment of this fixed mainline
  * objective's requirement. Nearby factions or free semantic labels confer no authority. */

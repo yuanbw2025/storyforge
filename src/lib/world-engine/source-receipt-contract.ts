@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Pure registered row checks. Full wire verification is asynchronous and
  * runs outside the import/export transaction via the registered portable kind. */
 export const WORLD_SOURCE_WIRE_MAX_BYTES = 32 * 1024 * 1024
@@ -6,7 +7,7 @@ const COMMON = ['receiptVersion', 'wireJson', 'packageDigest', 'declarationHash'
 function record(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
 }
-function fail(message: string): never { throw Error(`[world-source-receipt] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_ee779b2111896ccba36d4fe0", `[world-source-receipt] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 function integer(value: unknown, minimum: number): boolean {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= minimum
 }

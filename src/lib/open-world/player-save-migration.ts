@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import { assertTextOpenWorldRuntimeNewWorkV1 } from './source-admission'
 import { db } from '../db/schema'
@@ -95,7 +96,7 @@ interface PreparedMigrationV1 {
 }
 
 function fail(message: string): never {
-  throw new Error(`[text-open-world-save-migration] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_34363709b84babaeae863d3e", `[text-open-world-save-migration] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function isVNextOnlyRelease(release: VerifiedTextOpenWorldPlayerReleaseV1): boolean {

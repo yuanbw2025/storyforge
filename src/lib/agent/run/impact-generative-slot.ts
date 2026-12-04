@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import type { WorkspaceScope } from '../../types'
 import type { AgentRunRecord } from '../../types/agent-run'
 import { readOwnedRows } from '../../workspace/scope'
@@ -43,7 +44,7 @@ export async function assertImpactGenerativeSlotAvailableV1(input: {
   const siblings = await readImpactGenerativeSiblingRunsV1(input)
   const active = siblings.filter(isActiveImpactGenerativeRunV1)
   if (active.length > 0) {
-    throw new Error(`H57 当前已有待处理的生成式 child #${active[0].id ?? '?'}，请先确认、放弃或完成恢复。`)
+    throw ((sfErrorP0) => new SfProjectCopyError("/source_fd4f5c484bc9cc20bb2366f4", `H57 当前已有待处理的生成式 child #${sfErrorP0}，请先确认、放弃或完成恢复。`, {p0: sfErrorP0}))(`${(active[0].id ?? '?')}`)
   }
   return siblings
 }

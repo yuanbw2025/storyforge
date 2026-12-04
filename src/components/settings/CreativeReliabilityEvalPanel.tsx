@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
@@ -220,7 +221,7 @@ export default function CreativeReliabilityEvalPanel() {
     try {
       const completedDevelopment = checkpoint?.status === 'completed' && checkpoint.split === 'development'
       if (checkpoint?.status === 'completed' && checkpoint.split === 'held-out') {
-        throw new Error('sealed held-out 已完成，禁止创建第二次运行')
+        throw new SfProjectCopyError("/source_7989a392f0febdc0fec79df3", 'sealed held-out 已完成，禁止创建第二次运行')
       }
       const resumeCheckpoint = completedDevelopment ? null : checkpoint
       if (completedDevelopment) {
@@ -229,12 +230,12 @@ export default function CreativeReliabilityEvalPanel() {
           getCreativeReliabilityFixturesV1(checkpoint.split),
         ))
       }
-      if (!generatorConfig || !verifierConfig) throw new Error('请先选择 generator 与独立 verifier 预设')
+      if (!generatorConfig || !verifierConfig) throw new SfProjectCopyError("/source_53f6d2eaaa7912473efd4db1", '请先选择 generator 与独立 verifier 预设')
       if (!isAIConfigReady(generatorConfig) || !isAIConfigReady(verifierConfig)) {
-        throw new Error('所选预设缺少可用 API Key、Base URL 或模型')
+        throw new SfProjectCopyError("/source_fe4c983d8c91f0284a2c554e", '所选预设缺少可用 API Key、Base URL 或模型')
       }
       if (generatorConfig.provider === verifierConfig.provider && generatorConfig.model === verifierConfig.model) {
-        throw new Error('generator 与 verifier 必须使用不同 provider/model 身份')
+        throw new SfProjectCopyError("/source_20eab1274d715b0f925b23ab", 'generator 与 verifier 必须使用不同 provider/model 身份')
       }
       const selectedFixtures = getCreativeReliabilityFixturesV1(resumeCheckpoint?.split ?? split)
       if (!resumeCheckpoint && split === 'held-out') {
@@ -259,7 +260,7 @@ export default function CreativeReliabilityEvalPanel() {
         || resumeCheckpoint.generator.model !== generatorConfig.model
         || resumeCheckpoint.verifier.provider !== verifierConfig.provider
         || resumeCheckpoint.verifier.model !== verifierConfig.model
-      )) throw new Error('当前预设与 checkpoint 冻结模型身份不一致')
+      )) throw new SfProjectCopyError("/source_e9b2ff59ea3de56b4cba2dd9", '当前预设与 checkpoint 冻结模型身份不一致')
       await cleanupStrandedCreativeReliabilityWorkspacesV1(runId)
       const next = await runCreativeReliabilityEvalV1({
         suiteVersion: CREATIVE_RELIABILITY_FIXTURE_SET_VERSION_V1,
@@ -352,7 +353,7 @@ export default function CreativeReliabilityEvalPanel() {
     try {
       const raw = await file.text()
       const parsed = JSON.parse(raw) as { split?: CreativeReliabilityEvalSplitV1 }
-      if (parsed.split !== 'development' && parsed.split !== 'held-out') throw new Error('CREL split 无效')
+      if (parsed.split !== 'development' && parsed.split !== 'held-out') throw new SfProjectCopyError("/source_d43a9fac00c0900a1adc026f", 'CREL split 无效')
       const imported = await importCreativeReliabilityEvalCheckpointV1(
         raw,
         getCreativeReliabilityFixturesV1(parsed.split),
@@ -372,7 +373,7 @@ export default function CreativeReliabilityEvalPanel() {
       const reviewerIdHash = await hashCanonicalValue(reviewer.trim())
       const existingReviewer = record.cases.find(item => item.humanReview)?.humanReview?.reviewerIdHash
       if (existingReviewer && existingReviewer !== reviewerIdHash) {
-        throw new Error('请使用与已有盲评相同的复核者标识')
+        throw new SfProjectCopyError("/source_01a49ac9a751fd1799e790a2", '请使用与已有盲评相同的复核者标识')
       }
       const reviews = Object.fromEntries(record.cases.flatMap(item => (
         item.humanReview ? [[item.fixtureId, item.humanReview] as const] : []

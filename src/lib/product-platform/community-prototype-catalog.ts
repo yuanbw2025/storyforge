@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { ProductionProductKindV1 } from '../types'
 
 export interface CommunityPrototypeCatalogEntryV1 {
@@ -39,7 +40,7 @@ export function resolveCommunityPrototypePublicPathV1(
 }
 
 function fail(message: string): never {
-  throw new Error(`[community-prototype-catalog] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_ecbc6f61264516a60403ec4f", `[community-prototype-catalog] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function record(value: unknown, label: string): Record<string, unknown> {

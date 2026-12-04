@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { cleanupOwnedEvalWorkspacesV1, withEvalWorkspaceRunLeaseV1, type EvalWorkspaceRunLeaseV1 } from '../workspace-ownership'
 import type { AIConfig, ChatMessage } from '../../types'
 import { hashCanonicalValue } from '../../agent/run/hash'
@@ -418,10 +419,10 @@ export function evaluateH86MachineGateV1(aggregate: H86AggregateV1): H86MachineG
 }
 
 function validateUsage(value: H86UsageV1): void {
-  if (!Number.isInteger(value.inputTokens) || value.inputTokens < 0) throw new Error('H86 inputTokens 无效')
-  if (!Number.isInteger(value.outputTokens) || value.outputTokens < 0) throw new Error('H86 outputTokens 无效')
-  if (!(value.durationMs > 0) || !Number.isFinite(value.durationMs)) throw new Error('H86 durationMs 无效')
-  if (value.costUsd < 0 || !Number.isFinite(value.costUsd)) throw new Error('H86 costUsd 无效')
+  if (!Number.isInteger(value.inputTokens) || value.inputTokens < 0) throw new SfProjectCopyError("/source_9a7af519d34d7bd145b1a885", 'H86 inputTokens 无效')
+  if (!Number.isInteger(value.outputTokens) || value.outputTokens < 0) throw new SfProjectCopyError("/source_b3adb54fae6ad0db7e9e516e", 'H86 outputTokens 无效')
+  if (!(value.durationMs > 0) || !Number.isFinite(value.durationMs)) throw new SfProjectCopyError("/source_a685e75045616768f3e403d8", 'H86 durationMs 无效')
+  if (value.costUsd < 0 || !Number.isFinite(value.costUsd)) throw new SfProjectCopyError("/source_3dad9a1e5dd0e61d5423abc1", 'H86 costUsd 无效')
 }
 
 async function validateCall(
@@ -433,16 +434,16 @@ async function validateCall(
     promptVersion?: string
   },
 ): Promise<void> {
-  if (call.stage !== expected.stage || call.variant !== expected.variant) throw new Error('H86 调用 stage/variant 不匹配')
+  if (call.stage !== expected.stage || call.variant !== expected.variant) throw new SfProjectCopyError("/source_6536198f3b957c18ff5f241a", 'H86 调用 stage/variant 不匹配')
   if (
     call.provider !== expected.identity.provider
     || call.model !== expected.identity.model
     || call.promptVersion !== (expected.promptVersion ?? expected.identity.promptVersion)
-  ) throw new Error('H86 调用身份与冻结配置不匹配')
-  if (!isHash(call.inputHash) || !isHash(call.traceHash)) throw new Error('H86 调用 hash 无效')
-  if (call.outputHash != null && !isHash(call.outputHash)) throw new Error('H86 outputHash 无效')
+  ) throw new SfProjectCopyError("/source_e77aafd64e9bdc085fa92b9c", 'H86 调用身份与冻结配置不匹配')
+  if (!isHash(call.inputHash) || !isHash(call.traceHash)) throw new SfProjectCopyError("/source_91db130fa957542f5bf179a2", 'H86 调用 hash 无效')
+  if (call.outputHash != null && !isHash(call.outputHash)) throw new SfProjectCopyError("/source_8d463ddb884cc11310103e82", 'H86 outputHash 无效')
   if (call.usage) validateUsage(call.usage)
-  if (call.status === 'succeeded' && (!call.outputHash || !call.usage)) throw new Error('H86 成功调用缺少输出或用量')
+  if (call.status === 'succeeded' && (!call.outputHash || !call.usage)) throw new SfProjectCopyError("/source_1fb3aa49c489f65d188b23ef", 'H86 成功调用缺少输出或用量')
 }
 
 async function validateGenerationAttempt(
@@ -450,15 +451,15 @@ async function validateGenerationAttempt(
   variant: H86StoryArcVariantV1,
   generator: H86ModelIdentityV1,
 ): Promise<void> {
-  if (!Number.isInteger(attempt.attempt) || attempt.attempt < 1) throw new Error('H86 generation attempt 无效')
-  if (!attempt.calls.length) throw new Error('H86 generation attempt 缺少调用账本')
+  if (!Number.isInteger(attempt.attempt) || attempt.attempt < 1) throw new SfProjectCopyError("/source_72602dfb8df6eb8d72d87359", 'H86 generation attempt 无效')
+  if (!attempt.calls.length) throw new SfProjectCopyError("/source_366c3112e7c79775af1bdb1f", 'H86 generation attempt 缺少调用账本')
   const promptVersion = attempt.calls[0].promptVersion
   if (variant === 'baseline-direct' && promptVersion !== H86_BASELINE_PROMPT_VERSION_V1) {
-    throw new Error('H86 基线直连 Prompt 版本无效')
+    throw new SfProjectCopyError("/source_4f43e1b74373856948db1532", 'H86 基线直连 Prompt 版本无效')
   }
   if (variant === 'agent-harness'
     && !H86_AGENT_PROMPT_VERSIONS_V1.includes(promptVersion as typeof H86_AGENT_PROMPT_VERSIONS_V1[number])) {
-    throw new Error('H86 Agent/Harness Prompt 版本无效')
+    throw new SfProjectCopyError("/source_fb299babe432ea286acdc82c", 'H86 Agent/Harness Prompt 版本无效')
   }
   for (const call of attempt.calls) await validateCall(call, {
     stage: 'generation',
@@ -467,10 +468,10 @@ async function validateGenerationAttempt(
     promptVersion,
   })
   if (attempt.status === 'succeeded') {
-    if (!attempt.output.trim() || !attempt.outputHash || !attempt.parserPassed) throw new Error('H86 成功生成缺少严格输出')
-    if (await hashCanonicalValue(attempt.output) !== attempt.outputHash) throw new Error('H86 generation outputHash 不匹配')
+    if (!attempt.output.trim() || !attempt.outputHash || !attempt.parserPassed) throw new SfProjectCopyError("/source_e59cec849459470f21381d43", 'H86 成功生成缺少严格输出')
+    if (await hashCanonicalValue(attempt.output) !== attempt.outputHash) throw new SfProjectCopyError("/source_e25477e3af9e51fadd1d4f9b", 'H86 generation outputHash 不匹配')
     if (variant === 'agent-harness' && !attempt.durableEvidence?.candidatePersisted) {
-      throw new Error('H86 Agent/Harness 成功生成缺少 durable 候选证据')
+      throw new SfProjectCopyError("/source_36092cae406fd85f88d506b0", 'H86 Agent/Harness 成功生成缺少 durable 候选证据')
     }
   }
 }
@@ -481,18 +482,18 @@ async function validateVerificationAttempt(
   variant: H86StoryArcVariantV1,
   verifier: H86ModelIdentityV1,
 ): Promise<void> {
-  if (!Number.isInteger(attempt.attempt) || attempt.attempt < 1) throw new Error('H86 verification attempt 无效')
-  if (!attempt.calls.length) throw new Error('H86 verification attempt 缺少调用账本')
+  if (!Number.isInteger(attempt.attempt) || attempt.attempt < 1) throw new SfProjectCopyError("/source_f0d81b023d1cc7b1b09755b8", 'H86 verification attempt 无效')
+  if (!attempt.calls.length) throw new SfProjectCopyError("/source_177706a55a0d4de2215d61b5", 'H86 verification attempt 缺少调用账本')
   for (const call of attempt.calls) await validateCall(call, { stage: 'verification', variant, identity: verifier })
   if (attempt.status !== 'succeeded' || !attempt.assessment) return
   const allowed = new Set(fixture.requiredFacts.map(item => item.id))
   const matched = attempt.assessment.matchedRequiredFactIds
   const missing = attempt.assessment.missingRequiredFactIds
-  if (new Set([...matched, ...missing]).size !== allowed.size) throw new Error('H86 verifier fact id 不完整')
-  if ([...matched, ...missing].some(id => !allowed.has(id))) throw new Error('H86 verifier 返回未知 fact id')
-  if (matched.some(id => missing.includes(id))) throw new Error('H86 verifier fact id 重复归类')
+  if (new Set([...matched, ...missing]).size !== allowed.size) throw new SfProjectCopyError("/source_b6f55cfcfb441b522577271f", 'H86 verifier fact id 不完整')
+  if ([...matched, ...missing].some(id => !allowed.has(id))) throw new SfProjectCopyError("/source_3cb7fc10d09be5dd3ff755f3", 'H86 verifier 返回未知 fact id')
+  if (matched.some(id => missing.includes(id))) throw new SfProjectCopyError("/source_555a27cbea9d0c6f786a1d5b", 'H86 verifier fact id 重复归类')
   for (const score of [attempt.assessment.semanticScore, attempt.assessment.causalCoherence, attempt.assessment.specificity]) {
-    if (score < 0 || score > 1 || !Number.isFinite(score)) throw new Error('H86 verifier score 无效')
+    if (score < 0 || score > 1 || !Number.isFinite(score)) throw new SfProjectCopyError("/source_c6fd43ebe2b1c6f93973df1b", 'H86 verifier score 无效')
   }
 }
 
@@ -562,21 +563,21 @@ export async function runH86StoryArcMainPathEvalV1(input: {
 
 async function runH86WithLeaseV1(input: Parameters<typeof runH86StoryArcMainPathEvalV1>[0], lease: EvalWorkspaceRunLeaseV1): Promise<H86CheckpointV1> {
   const fixtures = input.fixtures ?? H86_STORY_ARC_DEVELOPMENT_FIXTURES_V1
-  if (!fixtures.length) throw new Error('H86 至少需要一个 fixture')
+  if (!fixtures.length) throw new SfProjectCopyError("/source_bc8587d07055b6c46b5485db", 'H86 至少需要一个 fixture')
   if (input.generator.provider === input.verifier.provider && input.generator.model === input.verifier.model) {
-    throw new Error('H86 要求 generator 与 verifier 使用不同 provider/model 身份')
+    throw new SfProjectCopyError("/source_fb1f5219fa9395ed76fb3cfe", 'H86 要求 generator 与 verifier 使用不同 provider/model 身份')
   }
   const fixtureSetHash = await hashCanonicalValue(fixtures)
   let checkpoint: H86CheckpointV1
   if (input.resumeFrom) {
-    if (!await verifyH86CheckpointV1(input.resumeFrom, fixtures)) throw new Error('H86 resume checkpoint 验签失败')
+    if (!await verifyH86CheckpointV1(input.resumeFrom, fixtures)) throw new SfProjectCopyError("/source_ffbf268c36915dd35b33a287", 'H86 resume checkpoint 验签失败')
     if (
       input.resumeFrom.fixtureSetHash !== fixtureSetHash
       || JSON.stringify(input.resumeFrom.generator) !== JSON.stringify(input.generator)
       || JSON.stringify(input.resumeFrom.verifier) !== JSON.stringify(input.verifier)
       || input.resumeFrom.runId !== input.runId
       || input.resumeFrom.codeRevision !== input.codeRevision
-    ) throw new Error('H86 resume checkpoint 与当前冻结执行不一致')
+    ) throw new SfProjectCopyError("/source_6f95f89169448aa3d330fb7c", 'H86 resume checkpoint 与当前冻结执行不一致')
     if (input.resumeFrom.status === 'completed') return input.resumeFrom
     if (
       (input.resumeFrom.status === 'failed' || input.resumeFrom.status === 'provider-blocked')
@@ -933,7 +934,7 @@ export async function createH86CallEvidenceV1(input: {
 }
 
 export async function persistH86CheckpointV1(checkpoint: H86CheckpointV1): Promise<void> {
-  if (!await verifyH86CheckpointV1(checkpoint)) throw new Error('拒绝持久化未通过验签的 H86 checkpoint')
+  if (!await verifyH86CheckpointV1(checkpoint)) throw new SfProjectCopyError("/source_e5c1d0a3d2ed02e3488fe7da", '拒绝持久化未通过验签的 H86 checkpoint')
   localStorage.setItem(H86_STORY_ARC_STORAGE_KEY_V1, JSON.stringify(checkpoint))
 }
 
@@ -941,7 +942,7 @@ export async function loadH86CheckpointV1(): Promise<H86CheckpointV1 | null> {
   const raw = localStorage.getItem(H86_STORY_ARC_STORAGE_KEY_V1)
   if (!raw) return null
   const checkpoint = JSON.parse(raw) as H86CheckpointV1
-  if (!await verifyH86CheckpointV1(checkpoint)) throw new Error('本机 H86 checkpoint 验签失败')
+  if (!await verifyH86CheckpointV1(checkpoint)) throw new SfProjectCopyError("/source_d34bf3ae63c08fe1849b4dc1", '本机 H86 checkpoint 验签失败')
   return checkpoint
 }
 
@@ -949,23 +950,23 @@ export async function clearH86CheckpointV1(runId: string): Promise<void> {
   await withEvalWorkspaceRunLeaseV1({ suite: 'h86-story-arc', runId }, async lease => {
     const raw = localStorage.getItem(H86_STORY_ARC_STORAGE_KEY_V1)
     const current = raw == null ? null : JSON.parse(raw) as H86CheckpointV1
-    if (raw != null && current?.runId !== runId) throw new Error('H86 checkpoint 已切换到其他运行；原记录保留，请重新载入。')
+    if (raw != null && current?.runId !== runId) throw new SfProjectCopyError("/source_dde91cb3dbe14c0a52bbe04d", 'H86 checkpoint 已切换到其他运行；原记录保留，请重新载入。')
     await cleanupOwnedEvalWorkspacesV1({ suite: 'h86-story-arc', runId, lease })
     if (localStorage.getItem(H86_STORY_ARC_STORAGE_KEY_V1) !== raw) {
-      throw new Error('H86 checkpoint 已更新；原记录保留，请重新载入。')
+      throw new SfProjectCopyError("/source_d621f22deb5a7e3c4028b81a", 'H86 checkpoint 已更新；原记录保留，请重新载入。')
     }
     localStorage.removeItem(H86_STORY_ARC_STORAGE_KEY_V1)
   })
 }
 
 export async function exportH86CheckpointV1(checkpoint: H86CheckpointV1): Promise<string> {
-  if (!await verifyH86CheckpointV1(checkpoint)) throw new Error('拒绝导出未通过验签的 H86 checkpoint')
+  if (!await verifyH86CheckpointV1(checkpoint)) throw new SfProjectCopyError("/source_bda41417aaf66d863c6237d1", '拒绝导出未通过验签的 H86 checkpoint')
   return JSON.stringify(checkpoint, null, 2)
 }
 
 export async function importH86CheckpointV1(raw: string): Promise<H86CheckpointV1> {
   const checkpoint = JSON.parse(raw) as H86CheckpointV1
-  if (!await verifyH86CheckpointV1(checkpoint)) throw new Error('H86 checkpoint 验签失败')
+  if (!await verifyH86CheckpointV1(checkpoint)) throw new SfProjectCopyError("/source_6ab02c6456924dfec519401a", 'H86 checkpoint 验签失败')
   return checkpoint
 }
 

@@ -1,10 +1,11 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { readAgentRunV1, type AgentRunSnapshotV1 } from '../agent/run/event-store'
 import { replayAgentRunEventsV1 } from '../agent/run/projection'
 import type { ProductBuildArtifactRecordV1, ProductBuildRecordV1, WorkspaceScope } from '../types'
 import { verifyProductBuildRootBudgetEvidenceV1 } from './root-budget-evidence'
 
 function fail(detail: string): never {
-  throw new Error(`[product-build-root-evidence] ${detail}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_ec1ad734e74a99bdf4cb20e5", `[product-build-root-evidence] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(detail)}`)
 }
 
 /** Verifies retained preimage bytes against current, independently read Run ownership. */

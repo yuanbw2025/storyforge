@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import type { LangCode } from '../../../i18n/catalog'
 import { CODEX_ENTRY_LIMITS_V1 as CODEX_LIMITS, codexGenerationTranslator } from '../../../i18n/codex-generation'
 import { codexContentTemplateVariablesV1 } from '../../creation/world-entry-content-skill'
@@ -127,10 +128,10 @@ export function parseCodexEntriesStrictV1(
   try {
     parsed = JSON.parse(source)
   } catch {
-    throw new Error('词条提取输出不是严格 JSON。')
+    throw new SfProjectCopyError("/source_5fba123332fe029d8df55f9c", '词条提取输出不是严格 JSON。')
   }
-  if (!Array.isArray(parsed)) throw new Error('词条提取输出必须是 JSON 数组。')
-  if (parsed.length > CODEX_LIMITS.entries) throw new Error(`词条候选超过单次协议上限 ${CODEX_LIMITS.entries}。`)
+  if (!Array.isArray(parsed)) throw new SfProjectCopyError("/source_2a5bbdb02ae0088da673609e", '词条提取输出必须是 JSON 数组。')
+  if (parsed.length > CODEX_LIMITS.entries) throw ((sfErrorP035) => new SfProjectCopyError("/source_3a3ede7af71c66a8bcf08f55", `词条候选超过单次协议上限 ${sfErrorP035}。`, {p0: sfErrorP035}))(`${(CODEX_LIMITS.entries)}`)
   const fieldDefs = new Map<string, CodexFieldDef>()
   for (const value of allowedFields) {
     const field = typeof value === 'string' ? { key: value, label: value, type: 'text' as const } : value
@@ -143,11 +144,11 @@ export function parseCodexEntriesStrictV1(
   const names = new Set<string>()
   return parsed.map((value, index) => {
     if (!value || typeof value !== 'object' || Array.isArray(value)) {
-      throw new Error(`词条候选 ${index + 1} 不是对象。`)
+      throw ((sfErrorP034) => new SfProjectCopyError("/source_d85aaff34b20480c6689a28c", `词条候选 ${sfErrorP034} 不是对象。`, {p0: sfErrorP034}))(`${(index + 1)}`)
     }
     const row = value as Record<string, unknown>
     if (Object.keys(row).length !== exactKeys.length || Object.keys(row).some(key => !exactKeys.includes(key as typeof exactKeys[number]))) {
-      throw new Error(`词条候选 ${index + 1} 字段不在允许闭集。`)
+      throw ((sfErrorP033) => new SfProjectCopyError("/source_ef341ab3e4c8b51ec119233f", `词条候选 ${sfErrorP033} 字段不在允许闭集。`, {p0: sfErrorP033}))(`${(index + 1)}`)
     }
     if (
       typeof row.name !== 'string' || !row.name.trim() || row.name.trim().length > CODEX_LIMITS.name
@@ -160,49 +161,49 @@ export function parseCodexEntriesStrictV1(
       || !Array.isArray(row.evidenceQuotes) || row.evidenceQuotes.length > CODEX_LIMITS.evidenceQuotes
       || row.evidenceQuotes.some(quote => typeof quote !== 'string' || !quote.trim() || quote.trim().length > CODEX_LIMITS.quote)
       || !['verbatim-extraction', 'ai-created-suggestion'].includes(String(row.provenance))
-    ) throw new Error(`词条候选 ${index + 1} 字段类型、长度或范围无效。${Array.isArray(row.tags) && row.tags.length > CODEX_LIMITS.tags ? `tags 最多 ${CODEX_LIMITS.tags} 项，实际 ${row.tags.length} 项。` : ''}`)
+    ) throw ((sfErrorP032, sfErrorP114) => new SfProjectCopyError("/source_f02a4b6b876e32f85584049e", `词条候选 ${sfErrorP032} 字段类型、长度或范围无效。${sfErrorP114}`, {p0: sfErrorP032, p1: sfErrorP114}))(`${(index + 1)}`, `${(Array.isArray(row.tags) && row.tags.length > CODEX_LIMITS.tags ? `tags 最多 ${CODEX_LIMITS.tags} 项，实际 ${row.tags.length} 项。` : '')}`)
     const normalizedName = row.name.trim().toLocaleLowerCase()
-    if (names.has(normalizedName)) throw new Error(`词条候选 ${index + 1} 名称重复。`)
+    if (names.has(normalizedName)) throw ((sfErrorP031) => new SfProjectCopyError("/source_9aba97cb7a7a1e6943d077d3", `词条候选 ${sfErrorP031} 名称重复。`, {p0: sfErrorP031}))(`${(index + 1)}`)
     names.add(normalizedName)
     const fields: Record<string, string> = {}
     for (const [key, fieldValue] of Object.entries(row.fields as Record<string, unknown>)) {
       const field = fieldDefs.get(key)
-      if (!field) throw new Error(`词条候选 ${index + 1} 包含未登记字段 ${key}。`)
+      if (!field) throw ((sfErrorP030, sfErrorP113) => new SfProjectCopyError("/source_13590ec5f825f22605f24fbc", `词条候选 ${sfErrorP030} 包含未登记字段 ${sfErrorP113}。`, {p0: sfErrorP030, p1: sfErrorP113}))(`${(index + 1)}`, `${(key)}`)
       if (typeof fieldValue !== 'string' || !fieldValue.trim() || fieldValue.trim().length > CODEX_LIMITS.fieldValue) {
-        throw new Error(`词条候选 ${index + 1} 字段 ${key} 的值无效。`)
+        throw ((sfErrorP029, sfErrorP112) => new SfProjectCopyError("/source_1b69ae6a26d0988c49a5294e", `词条候选 ${sfErrorP029} 字段 ${sfErrorP112} 的值无效。`, {p0: sfErrorP029, p1: sfErrorP112}))(`${(index + 1)}`, `${(key)}`)
       }
       const normalized = fieldValue.trim()
-      if (field.type === 'ref') throw new Error(`词条候选 ${index + 1} 不得伪造引用字段 ${key}。`)
+      if (field.type === 'ref') throw ((sfErrorP028, sfErrorP111) => new SfProjectCopyError("/source_38ca502ab26d74761af6a35b", `词条候选 ${sfErrorP028} 不得伪造引用字段 ${sfErrorP111}。`, {p0: sfErrorP028, p1: sfErrorP111}))(`${(index + 1)}`, `${(key)}`)
       if (field.type === 'number' && !Number.isFinite(Number(normalized))) {
-        throw new Error(`词条候选 ${index + 1} 数值字段 ${key} 无效。`)
+        throw ((sfErrorP027, sfErrorP110) => new SfProjectCopyError("/source_ea5dd8fe4c0f85f38d9833fe", `词条候选 ${sfErrorP027} 数值字段 ${sfErrorP110} 无效。`, {p0: sfErrorP027, p1: sfErrorP110}))(`${(index + 1)}`, `${(key)}`)
       }
       if (field.type === 'select' && field.options?.length && !field.options.includes(normalized)) {
-        throw new Error(`词条候选 ${index + 1} 枚举字段 ${key} 不在登记选项内。`)
+        throw ((sfErrorP026, sfErrorP19) => new SfProjectCopyError("/source_9898e300c33e56c2aba18499", `词条候选 ${sfErrorP026} 枚举字段 ${sfErrorP19} 不在登记选项内。`, {p0: sfErrorP026, p1: sfErrorP19}))(`${(index + 1)}`, `${(key)}`)
       }
       fields[key] = normalized
     }
     const tags = row.tags.map((tag, tagIndex) => {
       if (typeof tag !== 'string' || !tag.trim() || tag.trim().length > CODEX_LIMITS.tag) {
-        throw new Error(`词条候选 ${index + 1} 标签 ${tagIndex + 1} 无效。`)
+        throw ((sfErrorP025, sfErrorP18) => new SfProjectCopyError("/source_4ad8db47330d13c6a4648f61", `词条候选 ${sfErrorP025} 标签 ${sfErrorP18} 无效。`, {p0: sfErrorP025, p1: sfErrorP18}))(`${(index + 1)}`, `${(tagIndex + 1)}`)
       }
       return tag.trim()
     })
     if (new Set(tags.map(tag => tag.toLocaleLowerCase())).size !== tags.length) {
-      throw new Error(`词条候选 ${index + 1} 标签重复。`)
+      throw ((sfErrorP024) => new SfProjectCopyError("/source_5c3f93649bdcf45b5ea57790", `词条候选 ${sfErrorP024} 标签重复。`, {p0: sfErrorP024}))(`${(index + 1)}`)
     }
     const evidenceQuotes = (row.evidenceQuotes as string[]).map(quote => quote.trim())
     if (evidencePolicy.operation === 'extract') {
       if (row.provenance !== 'verbatim-extraction' || evidenceQuotes.length < 1) {
-        throw new Error(`词条候选 ${index + 1} 缺少逐字抽取来源。`)
+        throw ((sfErrorP023) => new SfProjectCopyError("/source_9d0e820f4c39033491dee334", `词条候选 ${sfErrorP023} 缺少逐字抽取来源。`, {p0: sfErrorP023}))(`${(index + 1)}`)
       }
       if (evidenceQuotes.some(quote => !evidencePolicy.sourceText.includes(quote))) {
-        throw new Error(`词条候选 ${index + 1} 的来源引文不存在于原文。`)
+        throw ((sfErrorP022) => new SfProjectCopyError("/source_cca3181e308b69db5a71e9f2", `词条候选 ${sfErrorP022} 的来源引文不存在于原文。`, {p0: sfErrorP022}))(`${(index + 1)}`)
       }
       if (!evidencePolicy.sourceText.includes(row.name.trim())) {
-        throw new Error(`词条候选 ${index + 1} 的名称未在原文中出现。`)
+        throw ((sfErrorP021) => new SfProjectCopyError("/source_572d327dcff3e68a1c14a0e1", `词条候选 ${sfErrorP021} 的名称未在原文中出现。`, {p0: sfErrorP021}))(`${(index + 1)}`)
       }
     } else if (row.provenance !== 'ai-created-suggestion' || evidenceQuotes.length !== 0) {
-      throw new Error(`词条候选 ${index + 1} 的 AI 新建 provenance 无效。`)
+      throw ((sfErrorP020) => new SfProjectCopyError("/source_4fa5a57a9ad8ae9d0050770f", `词条候选 ${sfErrorP020} 的 AI 新建 provenance 无效。`, {p0: sfErrorP020}))(`${(index + 1)}`)
     }
     return {
       name: row.name.trim(),
@@ -333,18 +334,18 @@ export function parseLocations(raw: string): ExtractedLocation[] {
   try {
     parsed = JSON.parse(source)
   } catch {
-    throw new Error('地点提取输出不是有效 JSON。')
+    throw new SfProjectCopyError("/source_cf56107c4572b34c0483d7ea", '地点提取输出不是有效 JSON。')
   }
-  if (!Array.isArray(parsed)) throw new Error('地点提取输出必须是 JSON 数组。')
+  if (!Array.isArray(parsed)) throw new SfProjectCopyError("/source_39132a7126e8030d43828722", '地点提取输出必须是 JSON 数组。')
   const tagOrder = new Map<string, number>(ALL_LOCATION_TAGS.map((tag, index) => [tag, index]))
   return parsed.map((value, index) => {
     if (!value || typeof value !== 'object' || Array.isArray(value)) {
-      throw new Error(`地点候选 ${index + 1} 不是对象。`)
+      throw ((sfErrorP019) => new SfProjectCopyError("/source_f86eb0c7acb31e05176f3cff", `地点候选 ${sfErrorP019} 不是对象。`, {p0: sfErrorP019}))(`${(index + 1)}`)
     }
     const row = value as Record<string, unknown>
     const keys = ['name', 'tags', 'description', 'significance'] as const
     if (Object.keys(row).length !== keys.length || Object.keys(row).some(key => !keys.includes(key as typeof keys[number]))) {
-      throw new Error(`地点候选 ${index + 1} 字段不在允许闭集。`)
+      throw ((sfErrorP018) => new SfProjectCopyError("/source_8b9998e658e78386268a8999", `地点候选 ${sfErrorP018} 字段不在允许闭集。`, {p0: sfErrorP018}))(`${(index + 1)}`)
     }
     if (
       typeof row.name !== 'string' || !row.name.trim() || row.name.trim().length > 120
@@ -352,10 +353,10 @@ export function parseLocations(raw: string): ExtractedLocation[] {
       || typeof row.significance !== 'string' || row.significance.trim().length > 2_000
       || (!row.description.trim() && !row.significance.trim())
       || !Array.isArray(row.tags)
-    ) throw new Error(`地点候选 ${index + 1} 字段类型、长度或必需内容无效。`)
+    ) throw ((sfErrorP017) => new SfProjectCopyError("/source_1f6fb857e1d85afd9e7b7d55", `地点候选 ${sfErrorP017} 字段类型、长度或必需内容无效。`, {p0: sfErrorP017}))(`${(index + 1)}`)
     let tags: LocationTag[]
     try { tags = parseLocationTagsV1(row.tags) }
-    catch (error) { throw new Error(`地点候选 ${index + 1} ${error instanceof Error ? error.message : String(error)}`) }
+    catch (error) { throw ((sfErrorP016, sfErrorP17) => new SfProjectCopyError("/source_1b9d14b6fccfa9bb6217bbbc", `地点候选 ${sfErrorP016} ${sfErrorP17}`, {p0: sfErrorP016, p1: sfErrorP17}))(`${(index + 1)}`, `${(error instanceof Error ? error.message : String(error))}`) }
     return {
       name: row.name.trim(),
       tags: [...tags].sort((left, right) => tagOrder.get(left)! - tagOrder.get(right)!),
@@ -380,9 +381,9 @@ function parseCodexEntriesCoreV2(
   try {
     parsed = JSON.parse(source)
   } catch {
-    throw new Error('词条提取输出不是严格 JSON。')
+    throw new SfProjectCopyError("/source_5fba123332fe029d8df55f9c", '词条提取输出不是严格 JSON。')
   }
-  if (!Array.isArray(parsed)) throw new Error('词条提取输出必须是 JSON 数组。')
+  if (!Array.isArray(parsed)) throw new SfProjectCopyError("/source_2a5bbdb02ae0088da673609e", '词条提取输出必须是 JSON 数组。')
   const fieldDefs = new Map<string, CodexFieldDef>()
   for (const value of allowedFields) {
     const field = typeof value === 'string' ? { key: value, label: value, type: 'text' as const } : value
@@ -395,13 +396,13 @@ function parseCodexEntriesCoreV2(
   const names = new Set<string>()
   return parsed.map((value, index) => {
     if (!value || typeof value !== 'object' || Array.isArray(value)) {
-      throw new Error(`词条候选 ${index + 1} 不是对象。`)
+      throw ((sfErrorP015) => new SfProjectCopyError("/source_d85aaff34b20480c6689a28c", `词条候选 ${sfErrorP015} 不是对象。`, {p0: sfErrorP015}))(`${(index + 1)}`)
     }
     const row = value as Record<string, unknown>
     const requiredKeys = exactKeys.filter(key => key !== 'evidenceQuotes')
     if (requiredKeys.some(key => !Object.prototype.hasOwnProperty.call(row, key))
       || Object.keys(row).some(key => !exactKeys.includes(key as typeof exactKeys[number]))) {
-      throw new Error(`词条候选 ${index + 1} 字段不在允许闭集。`)
+      throw ((sfErrorP014) => new SfProjectCopyError("/source_ef341ab3e4c8b51ec119233f", `词条候选 ${sfErrorP014} 字段不在允许闭集。`, {p0: sfErrorP014}))(`${(index + 1)}`)
     }
     if (
       typeof row.name !== 'string' || !row.name.trim()
@@ -414,50 +415,50 @@ function parseCodexEntriesCoreV2(
       || (row.evidenceQuotes !== undefined && (!Array.isArray(row.evidenceQuotes)
         || row.evidenceQuotes.some(quote => typeof quote !== 'string' || !quote.trim())))
       || !['verbatim-extraction', 'ai-created-suggestion'].includes(String(row.provenance))
-    ) throw new Error(`词条候选 ${index + 1} 字段类型或范围无效。`)
+    ) throw ((sfErrorP013) => new SfProjectCopyError("/source_d8213d7dab830edb492c2688", `词条候选 ${sfErrorP013} 字段类型或范围无效。`, {p0: sfErrorP013}))(`${(index + 1)}`)
     const normalizedName = row.name.trim().toLocaleLowerCase()
-    if (names.has(normalizedName)) throw new Error(`词条候选 ${index + 1} 名称重复。`)
+    if (names.has(normalizedName)) throw ((sfErrorP012) => new SfProjectCopyError("/source_9aba97cb7a7a1e6943d077d3", `词条候选 ${sfErrorP012} 名称重复。`, {p0: sfErrorP012}))(`${(index + 1)}`)
     names.add(normalizedName)
     const fields: Record<string, string> = {}
     for (const [key, fieldValue] of Object.entries(row.fields as Record<string, unknown>)) {
       const field = fieldDefs.get(key)
-      if (!field) throw new Error(`词条候选 ${index + 1} 包含未登记字段 ${key}。`)
+      if (!field) throw ((sfErrorP011, sfErrorP16) => new SfProjectCopyError("/source_13590ec5f825f22605f24fbc", `词条候选 ${sfErrorP011} 包含未登记字段 ${sfErrorP16}。`, {p0: sfErrorP011, p1: sfErrorP16}))(`${(index + 1)}`, `${(key)}`)
       if (typeof fieldValue !== 'string' || !fieldValue.trim()) {
-        throw new Error(`词条候选 ${index + 1} 字段 ${key} 的值无效。`)
+        throw ((sfErrorP010, sfErrorP15) => new SfProjectCopyError("/source_1b69ae6a26d0988c49a5294e", `词条候选 ${sfErrorP010} 字段 ${sfErrorP15} 的值无效。`, {p0: sfErrorP010, p1: sfErrorP15}))(`${(index + 1)}`, `${(key)}`)
       }
       const normalized = fieldValue.trim()
-      if (field.type === 'ref') throw new Error(`词条候选 ${index + 1} 不得伪造引用字段 ${key}。`)
+      if (field.type === 'ref') throw ((sfErrorP09, sfErrorP14) => new SfProjectCopyError("/source_38ca502ab26d74761af6a35b", `词条候选 ${sfErrorP09} 不得伪造引用字段 ${sfErrorP14}。`, {p0: sfErrorP09, p1: sfErrorP14}))(`${(index + 1)}`, `${(key)}`)
       if (field.type === 'number' && !Number.isFinite(Number(normalized))) {
-        throw new Error(`词条候选 ${index + 1} 数值字段 ${key} 无效。`)
+        throw ((sfErrorP08, sfErrorP13) => new SfProjectCopyError("/source_ea5dd8fe4c0f85f38d9833fe", `词条候选 ${sfErrorP08} 数值字段 ${sfErrorP13} 无效。`, {p0: sfErrorP08, p1: sfErrorP13}))(`${(index + 1)}`, `${(key)}`)
       }
       if (field.type === 'select' && field.options?.length && !field.options.includes(normalized)) {
-        throw new Error(`词条候选 ${index + 1} 枚举字段 ${key} 不在登记选项内。`)
+        throw ((sfErrorP07, sfErrorP12) => new SfProjectCopyError("/source_9898e300c33e56c2aba18499", `词条候选 ${sfErrorP07} 枚举字段 ${sfErrorP12} 不在登记选项内。`, {p0: sfErrorP07, p1: sfErrorP12}))(`${(index + 1)}`, `${(key)}`)
       }
       fields[key] = normalized
     }
     const tags = row.tags.map((tag, tagIndex) => {
       if (typeof tag !== 'string' || !tag.trim()) {
-        throw new Error(`词条候选 ${index + 1} 标签 ${tagIndex + 1} 无效。`)
+        throw ((sfErrorP06, sfErrorP1) => new SfProjectCopyError("/source_4ad8db47330d13c6a4648f61", `词条候选 ${sfErrorP06} 标签 ${sfErrorP1} 无效。`, {p0: sfErrorP06, p1: sfErrorP1}))(`${(index + 1)}`, `${(tagIndex + 1)}`)
       }
       return tag.trim()
     })
     if (new Set(tags.map(tag => tag.toLocaleLowerCase())).size !== tags.length) {
-      throw new Error(`词条候选 ${index + 1} 标签重复。`)
+      throw ((sfErrorP05) => new SfProjectCopyError("/source_5c3f93649bdcf45b5ea57790", `词条候选 ${sfErrorP05} 标签重复。`, {p0: sfErrorP05}))(`${(index + 1)}`)
     }
-    if (evidencePolicy.supplementTags === false && tags.length) throw new Error('作者未启用补充标签。')
+    if (evidencePolicy.supplementTags === false && tags.length) throw new SfProjectCopyError("/source_8b27a433581130ac398d615e", '作者未启用补充标签。')
     const evidenceQuotes = ((row.evidenceQuotes ?? []) as string[]).map(quote => quote.trim())
     if (evidencePolicy.operation === 'extract') {
       if (row.provenance !== 'verbatim-extraction') {
-        throw new Error(`词条候选 ${index + 1} 缺少逐字抽取来源。`)
+        throw ((sfErrorP04) => new SfProjectCopyError("/source_9d0e820f4c39033491dee334", `词条候选 ${sfErrorP04} 缺少逐字抽取来源。`, {p0: sfErrorP04}))(`${(index + 1)}`)
       }
       if (evidenceQuotes.some(quote => !evidencePolicy.sourceText.includes(quote))) {
-        throw new Error(`词条候选 ${index + 1} 的来源引文不存在于原文。`)
+        throw ((sfErrorP03) => new SfProjectCopyError("/source_cca3181e308b69db5a71e9f2", `词条候选 ${sfErrorP03} 的来源引文不存在于原文。`, {p0: sfErrorP03}))(`${(index + 1)}`)
       }
       if (!authorDraft && !evidencePolicy.sourceText.includes(row.name.trim()) && !evidencePolicy.verifiedProgressNames?.includes(row.name.trim())) {
-        throw new Error(`词条候选 ${index + 1} 的名称未在原文中出现。`)
+        throw ((sfErrorP02) => new SfProjectCopyError("/source_572d327dcff3e68a1c14a0e1", `词条候选 ${sfErrorP02} 的名称未在原文中出现。`, {p0: sfErrorP02}))(`${(index + 1)}`)
       }
     } else if (row.provenance !== 'ai-created-suggestion' || evidenceQuotes.length !== 0) {
-      throw new Error(`词条候选 ${index + 1} 的 AI 新建 provenance 无效。`)
+      throw ((sfErrorP0) => new SfProjectCopyError("/source_4fa5a57a9ad8ae9d0050770f", `词条候选 ${sfErrorP0} 的 AI 新建 provenance 无效。`, {p0: sfErrorP0}))(`${(index + 1)}`)
     }
     return {
       name: row.name.trim(),

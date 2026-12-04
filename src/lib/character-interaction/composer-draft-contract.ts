@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {z} from 'zod'
 import type {ChatComposerDraftV1} from '../types/character-interaction'
 
@@ -10,8 +11,8 @@ const schema = z.object({version: z.literal(1), text: z.string().max(CHAT_COMPOS
 }).strict()
 export function parseChatComposerDraftV1(value: unknown, participantKeys?: readonly string[]): ChatComposerDraftV1 {
   const parsed = schema.safeParse(value)
-  if (!parsed.success) throw new Error('未发送消息草稿的格式或长度无效。')
-  if (participantKeys && parsed.data.audienceKeys?.some(key => !participantKeys.includes(key))) throw new Error('聊天草稿的收件人不属于此作品。')
+  if (!parsed.success) throw new SfProjectCopyError("/source_5cf32101f4659beab50e142a", '未发送消息草稿的格式或长度无效。')
+  if (participantKeys && parsed.data.audienceKeys?.some(key => !participantKeys.includes(key))) throw new SfProjectCopyError("/source_b2d6a00414a1cb3ca58c3866", '聊天草稿的收件人不属于此作品。')
   return parsed.data
 }
 export function chatComposerAudienceEqualV1(left: ChatComposerDraftV1['audienceKeys'], right: ChatComposerDraftV1['audienceKeys']): boolean {

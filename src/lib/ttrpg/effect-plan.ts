@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   TtrpgDegreeV2,
   TtrpgEffectAudienceV2,
@@ -12,7 +13,7 @@ const DEGREES = new Set<TtrpgDegreeV2>([
 ])
 
 function fail(message: string): never {
-  throw new Error(`[ttrpg-effect-plan] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_15a9eeaa1151ecce826dddc4", `[ttrpg-effect-plan] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function object(value: unknown, label: string): Record<string, unknown> {

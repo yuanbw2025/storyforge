@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {InteractionRuntimeMessage} from '../types'
 import type {ChatNarrativeTriggerStateV1} from '../types/chat-narrative'
 import type {InteractionVisibilityView} from './runtime'
@@ -33,7 +34,7 @@ export function planChatRecentDialogueV1(
   }
   const byId = new Map(view.messages.map(message => [message.messageId, message]))
   const bySequence = new Map(view.messages.map((message, index) => [message.eventSequence, {message, index}]))
-  function fail(): never {throw new Error('近期回应缺少可检索的明确消息依据，已停止；不会补回被排除或不可见的消息。')}
+  function fail(): never {throw new SfProjectCopyError("/source_fcde66b43ea6b16d5e8f67fe", '近期回应缺少可检索的明确消息依据，已停止；不会补回被排除或不可见的消息。')}
   const protect = (message: InteractionRuntimeMessage, reason: string) => {
     const existing = reasons.get(message.messageId) ?? []
     if (!existing.includes(reason)) reasons.set(message.messageId, [...existing, reason])

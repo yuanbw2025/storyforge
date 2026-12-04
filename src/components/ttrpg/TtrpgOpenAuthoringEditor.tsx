@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useRef, useState } from 'react'
 import type { TtrpgOpenAuthoringV1 } from '../../lib/ttrpg/open-contract'
@@ -36,7 +37,7 @@ export default function TtrpgOpenAuthoringEditor({ value, onChange, releaseBase 
   }, [])
   useEffect(() => { if (!pending) setText(JSON.stringify(value, null, 2)) }, [value, pending])
   useEffect(() => registerPendingDraftFlusherV1(() => {
-    if (blocked.current) throw new Error('请先应用或放弃开放设计的未保存修改')
+    if (blocked.current) throw new SfProjectCopyError("/source_3ec8765eaa0e2b22327b5932", '请先应用或放弃开放设计的未保存修改')
   }), [])
   useEffect(() => {
     const beforeUnload = (event: BeforeUnloadEvent) => { if (blocked.current) { event.preventDefault(); event.returnValue = '' } }
@@ -55,7 +56,7 @@ export default function TtrpgOpenAuthoringEditor({ value, onChange, releaseBase 
   const apply = () => {
     if (!candidate) return
     try {
-      if (basis.current !== JSON.stringify(current.current)) throw new Error('原草稿已变化，请重新检查这份设计；未应用的内容已保留')
+      if (basis.current !== JSON.stringify(current.current)) throw new SfProjectCopyError("/source_1b6321fe04dcff63df345909", '原草稿已变化，请重新检查这份设计；未应用的内容已保留')
       const next = reviewTtrpgOpenAuthoringEditV1(candidate, confirmed)
       epoch.current++; blocked.current = false; setPending(false); setCandidate(null); setConfirmed([]); setError('')
       onChange(next)

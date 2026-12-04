@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import { sha256Text } from '../ai/chapter-memory/text-normalization'
 import type { ChunkPlan } from '../import/chunker'
@@ -36,11 +37,11 @@ export async function encodeReferenceSourceReaderV1(reader: ReferenceSourceReade
     if (!Number.isSafeInteger(chunk.index) || chunk.index < 0 || seen.has(chunk.index)
       || !Number.isSafeInteger(chunk.startChar) || !Number.isSafeInteger(chunk.endChar)
       || chunk.startChar < 0 || chunk.endChar <= chunk.startChar
-      || chunk.charCount !== chunk.endChar - chunk.startChar) throw new Error('参考原文分块计划异常，未创建分析版本。')
+      || chunk.charCount !== chunk.endChar - chunk.startChar) throw new SfProjectCopyError("/source_99d7a6338a628f908a00ce39", '参考原文分块计划异常，未创建分析版本。')
     const text = await read(chunk.index)
     signal?.throwIfAborted()
     if (typeof text !== 'string' || !text.length || text.length !== chunk.charCount)
-      throw new Error('参考原文分块不完整，未创建分析版本。')
+      throw new SfProjectCopyError("/source_80f7ba5dfc11d31bc8a5d08a", '参考原文分块不完整，未创建分析版本。')
     // JSON escapes unpaired UTF-16 surrogates without changing the original
     // range. Its UTF-8 bytes avoid doubling ordinary ASCII-heavy source files.
     const json = JSON.stringify(text)
@@ -68,7 +69,7 @@ export async function readReferenceSourceChunkV1(source: ReferenceAnalysisSource
   if (!chunk) return undefined
   if (source.sourceStorageV1 === undefined) {
     if (chunk.textBlobV1 !== undefined || chunk.textHashV1 !== undefined || typeof chunk.text !== 'string')
-      throw new Error('参考原文存储格式异常，未使用不完整原文。')
+      throw new SfProjectCopyError("/source_227bbb3adc076b5429fe5a08", '参考原文存储格式异常，未使用不完整原文。')
     return { ...metadata(chunk), text: chunk.text }
   }
   const jsonUTF8 = source.sourceStorageV1 === 'json-utf8-blob-chunks'
@@ -76,7 +77,7 @@ export async function readReferenceSourceChunkV1(source: ReferenceAnalysisSource
     || !chunk.textBlobV1 || typeof chunk.textBlobV1.arrayBuffer !== 'function'
     || (jsonUTF8 ? chunk.textBlobV1.size < 2 || chunk.textBlobV1.size > chunk.charCount * 6 + 2 : chunk.textBlobV1.size !== chunk.charCount * 2)
     || typeof chunk.textHashV1 !== 'string' || !/^[a-f0-9]{64}$/.test(chunk.textHashV1))
-    throw new Error('参考原文存储格式异常，未使用不完整原文。')
+    throw new SfProjectCopyError("/source_227bbb3adc076b5429fe5a08", '参考原文存储格式异常，未使用不完整原文。')
   // Authority may run within the original native transaction. Bridge each
   // selected Blob/hash read without opening a second transaction or writer.
   const reading = (async () => {
@@ -85,10 +86,10 @@ export async function readReferenceSourceChunkV1(source: ReferenceAnalysisSource
     try {
       json = jsonUTF8 ? new TextDecoder('utf-8', { fatal: true }).decode(bytes) : undefined
       value = jsonUTF8 ? JSON.parse(json!) : decodeText(bytes)
-    } catch { throw new Error('参考原文存储格式异常，未使用不完整原文。') }
+    } catch { throw new SfProjectCopyError("/source_227bbb3adc076b5429fe5a08", '参考原文存储格式异常，未使用不完整原文。') }
     if (typeof value !== 'string' || value.length !== chunk.charCount
       || (jsonUTF8 && JSON.stringify(value) !== json) || await sha256Text(JSON.stringify(value)) !== chunk.textHashV1)
-      throw new Error('参考原文分块摘要已变化，未发送模型请求。')
+      throw new SfProjectCopyError("/source_b3d0e44b9e02232402c9df98", '参考原文分块摘要已变化，未发送模型请求。')
     return value
   })()
   const text = await (bridgeTransaction ? Dexie.waitFor(reading) : reading)

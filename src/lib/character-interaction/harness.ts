@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
 import {CHAT_PLAYER_ACKNOWLEDGEMENT_PRODUCER_V1, CHAT_PLAYER_ACKNOWLEDGEMENT_RULES_V1, supportsChatPlayerAcknowledgementV1} from './player-acknowledgement-control'
 import {CHAT_INQUIRY_SETTLEMENT_ACTION_PRODUCER_V1, chatInquirySettlementActionPromptV1, CHAT_CONSOLIDATED_ACTION_PRODUCER_V1, CHAT_REVIEWED_DISCLOSURE_ACTION_PRODUCER_V1, chatConsolidatedActionPromptV1, chatReviewedDisclosureActionPromptV1} from './action-instructions'
@@ -209,7 +210,7 @@ type InteractionRuntimeCandidateDraftV1 =
   | Pick<ChatSituationCandidateV1, 'kind' | 'draft' | 'review'>
 
 function fail(message: string): never {
-  throw new Error(`[interaction-harness] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_6a7b91f75c805d27e5552148", `[interaction-harness] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function record(value: unknown, label: string): Record<string, unknown> {
@@ -1211,7 +1212,7 @@ export async function adoptInteractionRuntimeCandidateV1(input: {
         candidateHash: candidate.candidateHash,
         reason: error instanceof Error ? error.message.slice(0, 1_000) : 'runtime-input-stale',
       })
-      throw Object.assign(error instanceof Error ? error : new Error('运行时候选已过期'), { snapshot })
+      throw Object.assign(error instanceof Error ? error : new SfProjectCopyError("/source_8fc5ae1c0d75d8018c0b0510", '运行时候选已过期'), { snapshot })
     }
   }
   if (options && !confirmation) {

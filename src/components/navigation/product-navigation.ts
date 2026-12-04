@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { products } from '../../../ui-preview/src/catalog'
 import { translate, useTranslation, type LangCode, type MessageKey } from '../../i18n'
 import {
@@ -17,7 +18,7 @@ const NAVIGATION_LABEL_KEYS = {
 } as const satisfies Record<string, MessageKey>
 
 function navigationLabelKey(id: string): MessageKey {
-  if (!Object.prototype.hasOwnProperty.call(NAVIGATION_LABEL_KEYS, id)) throw new Error(`I18N_NAVIGATION_ID_UNREGISTERED: ${id}`)
+  if (!Object.prototype.hasOwnProperty.call(NAVIGATION_LABEL_KEYS, id)) throw ((sfErrorP0) => new SfProjectCopyError("/source_517a682df846f662540f0a75", `I18N_NAVIGATION_ID_UNREGISTERED: ${sfErrorP0}`, {p0: sfErrorP0}))(`${(id)}`)
   return NAVIGATION_LABEL_KEYS[id as keyof typeof NAVIGATION_LABEL_KEYS]
 }
 

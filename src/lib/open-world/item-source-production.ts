@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   TextOpenWorldCraftingEconomyCatalogV1,
   TextOpenWorldItemRewardCatalogV1,
@@ -99,7 +100,7 @@ export function unpackTextOpenWorldRewardDemandsV1(value: RewardDemandV1[] | Tex
 type SourceContext = Pick<TextOpenWorldItemRewardCatalogInputContextV1,
   'itemDemands' | 'questSkeletons' | 'contentRequirementManifest' | 'enemyEncounterCatalog'> & { rewardDemands: RewardDemandV1[] }
 const kinds = ['initial', 'reward', 'drop', 'craft', 'vendor', 'acquisition'] as const
-function fail(message: string): never { throw new Error(`[text-open-world-item-source] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_07119abb97484f2b4f3fa5eb", `[text-open-world-item-source] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 const identity = (source: { kind: string; sourceKey: string }) => `${source.kind}:${source.sourceKey}`
 
 /** Producer choices are frozen semantic references, not extra runtime grants.

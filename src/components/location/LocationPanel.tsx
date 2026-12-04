@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -518,8 +519,8 @@ export default function LocationPanel({ project }: Props) {
           const scope = await resolveScopeLike(project.id!)
           const current = await db.importantLocations.get(location.id!)
           if (viewScopeKeyRef.current !== viewScopeKey || !current
-            || !await assertRecordInScope(scope, 'importantLocations', current, { owner: 'world' })) throw new Error('地点已删除或当前世界已切换，原修复输入仍已保留。')
-          if (viewScopeKeyRef.current !== viewScopeKey) throw new Error('当前世界已切换，原修复输入仍已保留。')
+            || !await assertRecordInScope(scope, 'importantLocations', current, { owner: 'world' })) throw new SfProjectCopyError("/source_0d86fe09375790bd3443a72f", '地点已删除或当前世界已切换，原修复输入仍已保留。')
+          if (viewScopeKeyRef.current !== viewScopeKey) throw new SfProjectCopyError("/source_7f2a187df9fa0587a825c725", '当前世界已切换，原修复输入仍已保留。')
           return current
         }} />)}
 

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -193,7 +194,7 @@ export default function ForeshadowPanel({ project }: Props) {
   }
 
   const handleUpdate = (field: keyof Foreshadow, value: string | number | null, expected: unknown = selectedF?.[field], confirmation?: LocalSaveIntentV1) => {
-    if (!selectedF?.id) return Promise.reject(new Error('原伏笔记录已变化，输入已保留。'))
+    if (!selectedF?.id) return Promise.reject(new SfProjectCopyError("/source_b0b89fb7b58256fa9e7cecc8", '原伏笔记录已变化，输入已保留。'))
     const expectedPatch = { [field]: expected } as Partial<Foreshadow>
     return confirmation ? updateForeshadow(selectedF.id, { [field]: value }, { scope: projectScope, expected: expectedPatch, confirmation })
       : updateForeshadow(selectedF.id, { [field]: value }, { scope: projectScope, expected: expectedPatch })

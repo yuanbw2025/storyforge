@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {canonicalStringify} from '../agent/run/hash'
 import {parseChatAuthoringSettings, type ChatAuthoringSettings} from './authoring-contract'
 
@@ -33,10 +34,10 @@ export function chatPlanValuesV1(settings: ChatAuthoringSettings): Partial<Recor
 export function applyChatPlanChangesV1(settings: ChatAuthoringSettings, changes: readonly Pick<ChatPlanChangeV1, 'field' | 'value'>[]) {
   const next = structuredClone(settings), seen = new Set<string>()
   for (const change of changes) {
-    if (!Object.prototype.hasOwnProperty.call(CHAT_PLAN_FIELDS, change.field) || seen.has(change.field)) throw new Error('方案字段无效或重复')
+    if (!Object.prototype.hasOwnProperty.call(CHAT_PLAN_FIELDS, change.field) || seen.has(change.field)) throw new SfProjectCopyError("/source_66d711867269f59e67eae2b1", '方案字段无效或重复')
     seen.add(change.field)
     if (change.field.startsWith('narrative.')) {
-      if (next.version !== 3) throw new Error('旧版方案不支持主动叙事设置')
+      if (next.version !== 3) throw new SfProjectCopyError("/source_b729fedb56507a2953f4d7dd", '旧版方案不支持主动叙事设置')
       Object.assign(next.narrative, {[change.field.slice(10)]: change.value})
     } else Object.assign(next, {[change.field]: change.value})
   }
@@ -48,5 +49,5 @@ export function assertChatPlanAdoptionV1(before: unknown, after: unknown) {
   const previous = parseChatAuthoringSettings(typeof before === 'string' ? JSON.parse(before) : before)
   const next = parseChatAuthoringSettings(typeof after === 'string' ? JSON.parse(after) : after)
   const allowed = applyChatPlanChangesV1(previous, Object.entries(chatPlanValuesV1(next)).map(([field, value]) => ({field: field as ChatPlanFieldV1, value: value!})))
-  if (canonicalStringify(allowed) !== canonicalStringify(next)) throw new Error('方案采纳不能修改角色身份、来源、知情范围、运行权限或作品使用说明')
+  if (canonicalStringify(allowed) !== canonicalStringify(next)) throw new SfProjectCopyError("/source_1a25d157e6199ad44673a32c", '方案采纳不能修改角色身份、来源、知情范围、运行权限或作品使用说明')
 }

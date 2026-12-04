@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { assertAgentRunArtifactRecordIntegrityV1 } from '../memory/artifact-record'
 import Dexie from 'dexie'
 /** Export-frozen historical runtime evidence. This proves provenance, never current dispatch/adoption authority. */
@@ -31,7 +32,7 @@ function hash(value: unknown): Promise<string> {
   const pending = hashCanonicalValue(value)
   return Dexie.currentTransaction ? Dexie.waitFor(pending) : pending
 }
-function fail(message: string): never { throw new Error(`[ttrpg-run-portability] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_9471e476e165ff5bfeac77ba", `[ttrpg-run-portability] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 
 /** Closed, zero-model human intent. This is not an executable voice profile. */
 function isVoiceIntentContract(contract: AgentRunContract): boolean {

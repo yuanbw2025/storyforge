@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useState } from 'react'
 import type { FrozenRuntimeMediaAssetV2, WorkspaceScope } from '../../lib/types'
@@ -22,7 +23,7 @@ function initial(workspace:AvgAuthorWorkspaceV1):Form{
     width:576,height:768,resolutionTier:'1K',alpha:'required',variants:[{variantKey:'v1',name:'',mediaKind:'character-expression',changeDescription:'',sceneKey:script?.sceneKey??'',lineKey:script?.lines[0]?.lineKey??''}]}
 }
 function baselineOf(asset:FrozenRuntimeMediaAssetV2):NonNullable<Form['baseline']>{
-  if(!['image/png','image/jpeg','image/webp'].includes(asset.mimeType))throw new Error('家族基准只接受 PNG、JPEG 或 WebP')
+  if(!['image/png','image/jpeg','image/webp'].includes(asset.mimeType))throw new SfProjectCopyError("/source_0849a117525d37adab4b9e59", '家族基准只接受 PNG、JPEG 或 WebP')
   return {assetKey:asset.assetKey,assetVersion:asset.version,contentHash:asset.contentHash,mimeType:asset.mimeType as NonNullable<Form['baseline']>['mimeType'],byteSize:asset.byteSize,license:asset.license}
 }
 function savedForegroundDeclaration(workspace:AvgAuthorWorkspaceV1){
@@ -121,7 +122,7 @@ export default function CharacterFamilyPanel({scope,view,workspace,disabled,visi
       </fieldset>)}
       <button className="lf-action" disabled={form.variants.length>=8} onClick={()=>{let key=`v${form.variants.length+1}`;while(form.variants.some(v=>v.variantKey===key))key=`${key}a`;const next=workspace.scripts.flatMap(s=>s.lines.map(line=>({sceneKey:s.sceneKey,lineKey:line.lineKey}))).find(line=>!form.variants.some(v=>v.sceneKey===line.sceneKey&&v.lineKey===line.lineKey));change({variants:[...form.variants,{variantKey:key,name:'',mediaKind:'character-expression',changeDescription:'',sceneKey:next?.sceneKey??'',lineKey:next?.lineKey??''}]})}}><SfProjectMessage id="/source_32d61d4e4ffdcd280ac2bf59" /></button>
       <button className="lf-action" disabled={!form.baseline||foreground&&(!foregroundDeclaration.trim()||foregroundVersion===0)} onClick={()=>void onAction(async()=>{
-        const plan=makePlan();if(foreground){if(foregroundVersion===0)throw new Error('[avg-family] 请明确选择本批边缘处理方式');buildAvgCharacterFamilyForegroundProcessingPlan(plan,foregroundDeclaration,foregroundVersion)}
+        const plan=makePlan();if(foreground){if(foregroundVersion===0)throw new SfProjectCopyError("/source_6c8bcdefa265a30f7675eb32", '[avg-family] 请明确选择本批边缘处理方式');buildAvgCharacterFamilyForegroundProcessingPlan(plan,foregroundDeclaration,foregroundVersion)}
         const reviewed=await prepareAvgCharacterFamilyProposalV1({scope,expectedDraftRevision:view.draft.revision,plan});setProposal(reviewed);setExternal(false);setDerivative(false);setPending(true)
       })}><SfProjectMessage id="/source_d1ec006111a1ef114e752eba" /></button>
       {proposal&&<section aria-label={sfProjectCopy.text("/source_9163982d2acbd3b3e9246867")}><p><SfProjectMessage id="/source_698a03b6fa2cfd6a5df18426" params={{p0: (proposal.plan.variants.length), p1: (proposal.proposalHash.slice(0,12))}} /></p>

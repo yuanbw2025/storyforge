@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { verifyTtrpgOpenContextSelectionEvidenceV1 } from './open-context-selection-evidence'
 import type { TtrpgOpenModelCallV1 } from './open-model-calls'
 /** Frozen, exact Gateway evidence available before the model response exists. */
@@ -51,7 +52,7 @@ export async function verifyTtrpgOpenInputEvidenceV1(input: {
     || manifest.manifestHash !== input.inputManifestHash
     || e.preflight.promptHash !== input.requestHash
     || manifest.sources.map(source => source.key).sort().join(',') !== [...sourceKeys].sort().join(',')) {
-    throw new Error('[ttrpg-open-input] 冻结 Gateway 输入不属于此请求/角色工作区')
+    throw new SfProjectCopyError("/source_cf0dacfd1cad21f8cd688c85", '[ttrpg-open-input] 冻结 Gateway 输入不属于此请求/角色工作区')
   }
   const bodies = await verifyContextGatewayPreflightEvidenceV1({ ...input, preflight: e.preflight,
     selector: e.selector, sufficiency: e.sufficiency, retrievalTrace: e.retrievalTrace,
@@ -60,13 +61,13 @@ export async function verifyTtrpgOpenInputEvidenceV1(input: {
   const prefix = `fact:ttrpg-open:${input.sessionKey}:${input.actorKey}:`
   if (e.selector.selected.some(item => !item.resourceKey.startsWith(prefix)
     || !sourceKeys.includes(item.sourceKey))) {
-    throw new Error('[ttrpg-open-input] 输入读取越过当前角色权限')
+    throw new SfProjectCopyError("/source_7742703375ebda256d259095", '[ttrpg-open-input] 输入读取越过当前角色权限')
   }
   if (input.mode !== 'finish') {
     const providers = new Map<string, { provider: import('../registry/types').ContextResourceProviderV1; assertCurrent?: () => Promise<void> }>()
     for (const sourceKey of new Set(e.selector.selected.map(item => item.sourceKey))) {
       const registered = CONTEXT_SOURCE_BY_KEY.get(sourceKey)?.resources
-      if (!registered) throw new Error('[ttrpg-open-input] 冻结来源缺少正式 Provider')
+      if (!registered) throw new SfProjectCopyError("/source_b27aa1f0597884ca2668fc8f", '[ttrpg-open-input] 冻结来源缺少正式 Provider')
       const session = await registered.openReadSession?.({ ...input.scope, productRuntimeSessionId: input.sessionId, runtimeActorKey: input.actorKey })
       providers.set(sourceKey, session ?? { provider: registered })
     }
@@ -74,7 +75,7 @@ export async function verifyTtrpgOpenInputEvidenceV1(input: {
       const read = await providers.get(item.sourceKey)!.provider.read({ scope: { ...input.scope, productRuntimeSessionId: input.sessionId,
         runtimeActorKey: input.actorKey }, resourceKey: item.resourceKey, depth: 'full', maxTokens: manifest.inputBudget })
       if (read.contentHash !== item.contentHash || read.descriptor.policyHash !== item.policyHash) {
-        throw new Error('[ttrpg-open-input] 实际角色输入或读取权限已经 stale')
+        throw new SfProjectCopyError("/source_9159edab2087c63a9cd6a809", '[ttrpg-open-input] 实际角色输入或读取权限已经 stale')
       }
     }
     for (const session of providers.values()) await session.assertCurrent?.()
@@ -84,14 +85,14 @@ export async function verifyTtrpgOpenInputEvidenceV1(input: {
       .sort((a, b) => (a.resourceKey ?? '').localeCompare(b.resourceKey ?? ''))
     const content = refs.map(ref => {
       const snapshot = JSON.parse(bodies[ref.contentHash]) as { content: unknown }
-      if (typeof snapshot.content !== 'string') throw new Error('[ttrpg-open-input] 角色输入必须保留完整 JSON 原文')
+      if (typeof snapshot.content !== 'string') throw new SfProjectCopyError("/source_efc23790845a23471ce7e4cc", '[ttrpg-open-input] 角色输入必须保留完整 JSON 原文')
       return snapshot.content
     }).join('\n')
     if (!refs.length || source.status !== 'included' || source.delivery !== 'full'
       || source.contentHash !== await sha256Text(content) || source.tokens !== estimateTokens(content)
       || refs.some(ref => !e.selector.selected.some(item => item.resourceKey === ref.resourceKey
         && item.sourceKey === source.key && item.depth === 'full' && item.contentHash === ref.sourceContentHash))) {
-      throw new Error('[ttrpg-open-input] Manifest 与实际角色读取证据不一致')
+      throw new SfProjectCopyError("/source_2d712bf40d399c6e7d260cc5", '[ttrpg-open-input] Manifest 与实际角色读取证据不一致')
     }
   }
 }

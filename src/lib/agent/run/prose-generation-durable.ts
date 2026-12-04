@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import { parseProseInstructionLanguageV1, ProseInstructionErrorV1 } from '../../../i18n/prose-authoring-source'
 import { MULTILINGUAL_PROSE_BOUNDARY_V1 } from '../information-boundary-language'
@@ -173,7 +174,7 @@ export interface ProseGenerationCandidateV1 {
 }
 
 async function assertProseTaskCandidateV2(scope: WorkspaceScope, candidate: ProseGenerationCandidateV1, snapshot?: AgentRunSnapshotV1) {
-  if (snapshot && isProseGenerationRunV4(snapshot) !== Boolean(candidate.taskLengthV2)) throw new Error('正文候选与新旧 Run 身份不一致。')
+  if (snapshot && isProseGenerationRunV4(snapshot) !== Boolean(candidate.taskLengthV2)) throw new SfProjectCopyError("/source_6489ffef52635743eaf9c101", '正文候选与新旧 Run 身份不一致。')
   if (!candidate.taskLengthV2) {
     if (candidate.instructionLanguage !== undefined) throw new ProseInstructionErrorV1('errorInvalid')
     return null
@@ -188,7 +189,7 @@ async function assertProseTaskCandidateV2(scope: WorkspaceScope, candidate: Pros
     || (candidate.perspectiveCharacterId ?? null) !== proof.root.informationBoundary.perspectiveCharacterId
     || candidate.perspectiveFromChapter !== proof.root.perspectiveFromChapter || candidate.durable.contextManifestHash !== proof.round.manifestHash
     || candidate.outputTextHash !== await hashCanonicalValue(candidate.outputText) || candidate.durable.candidateHash !== candidate.outputTextHash) {
-    throw new Error('正文候选与实际正文、目标或来源证明不一致。')
+    throw new SfProjectCopyError("/source_ae3db36087204115dbe9e857", '正文候选与实际正文、目标或来源证明不一致。')
   }
   return proof
 }
@@ -299,7 +300,7 @@ export async function buildProseGenerationRunContractV2(
   const generationBinding = input.generationBinding ?? expectedGeneration
   await assertAgentSkillExecutionBindingIntegrityV2(generationBinding, '正文生成 binding')
   if (await hashCanonicalValue(generationBinding) !== await hashCanonicalValue(expectedGeneration)) {
-    throw new Error('正文生成 binding 与本轮 Skill/视角边界不一致。')
+    throw new SfProjectCopyError("/source_fbd55767847869fdf52ce09a", '正文生成 binding 与本轮 Skill/视角边界不一致。')
   }
 
   const stepBindings: AgentRunStepExecutionBindingV2[] = [{
@@ -368,7 +369,7 @@ export async function buildProseGenerationRunContractV4(input: {
     || await hashCanonicalValue(materialBody) !== allocationHash
     || input.request.version !== 'ai-request-evidence-v2' || input.request.profile !== 'task-request-v2'
     || input.request.materialAllocationHash !== allocationHash || input.request.policyHash !== expectedPolicyHash) {
-    throw new Error('正文 V4 合同与实际准备请求、来源或篇幅计划不一致。')
+    throw new SfProjectCopyError("/source_5a33173091191aefce2a0b3d", '正文 V4 合同与实际准备请求、来源或篇幅计划不一致。')
   }
   const skill = getAgentSkillV1(input.operation === 'continue' ? 'prose.continue.v2' : 'prose.generate.v2', 'prose')
   const binding = await createAgentSkillExecutionBindingV2(skill, {
@@ -421,11 +422,11 @@ export function assertProseGenerationExecutionBindingsV1(snapshot: AgentRunSnaps
     const binding = snapshot.contract.executionBindings[0]
     if (binding.version !== 2 || binding.stepId !== PROSE_GENERATION_STEP_ID_V1
       || !binding.taskRequest || binding.taskRequest.planHash !== snapshot.contract.budget.allocation?.planHash
-      || !snapshot.contract.runtimeBindingHash) throw new Error('正文 V4 缺少同一准备计划的执行绑定。')
+      || !snapshot.contract.runtimeBindingHash) throw new SfProjectCopyError("/source_f797762dda17f8714db11a29", '正文 V4 缺少同一准备计划的执行绑定。')
     return
   }
   const executionBindings = snapshot.contract.executionBindings
-  if (!executionBindings) throw new Error('正文生成 RunContract 缺少当前 execution bindings。')
+  if (!executionBindings) throw new SfProjectCopyError("/source_42d4d85b7145faf83347aa14", '正文生成 RunContract 缺少当前 execution bindings。')
   const operation = snapshot.contract.executionBindings?.find(binding => binding.stepId === PROSE_GENERATION_STEP_ID_V1)?.skillId === 'prose.quality-revise' ? 'quality-revise' : snapshot.contract.objective.startsWith('续写') ? 'continue' : 'generate'
   const expected = new Map<string, ReturnType<typeof getAgentSkillV1>>([
     [PROSE_GENERATION_STEP_ID_V1, getAgentSkillV1(`prose.${operation}`, 'prose')],
@@ -437,16 +438,16 @@ export function assertProseGenerationExecutionBindingsV1(snapshot: AgentRunSnaps
     ] as const : []),
   ])
   if (executionBindings.length !== expected.size) {
-    throw new Error('正文生成 RunContract execution bindings 数量无效。')
+    throw new SfProjectCopyError("/source_e40e3a2e884a9235f32f4386", '正文生成 RunContract execution bindings 数量无效。')
   }
   for (const binding of executionBindings) {
     const skill = expected.get(binding.stepId)
-    if (!skill) throw new Error(`正文生成 RunContract 包含未知 execution binding：${binding.stepId}`)
+    if (!skill) throw ((sfErrorP08) => new SfProjectCopyError("/source_8f0b1a4706adc7a00f726eea", `正文生成 RunContract 包含未知 execution binding：${sfErrorP08}`, {p0: sfErrorP08}))(`${(binding.stepId)}`)
     const { stepId: _stepId, formalEntry: _formalEntry, ...skillBinding } = binding
     if (skillBinding.version === 1) {
       assertAgentSkillExecutionBindingV1(skillBinding, skill, `正文生成 ${binding.stepId}`)
     } else if (skillBinding.skillId !== skill.id) {
-      throw new Error(`正文生成 ${binding.stepId} 与冻结 Skill 身份不一致`)
+      throw ((sfErrorP07) => new SfProjectCopyError("/source_ea8136c8aabec022570618a5", `正文生成 ${sfErrorP07} 与冻结 Skill 身份不一致`, {p0: sfErrorP07}))(`${(binding.stepId)}`)
     }
   }
 }
@@ -467,7 +468,7 @@ async function verifySemanticReviewEvidence(
         assertAgentSkillExecutionBindingV1(binding, getAgentSkillV1(skillId, 'prose'), label)
       } else {
         await assertAgentSkillExecutionBindingIntegrityV2(binding, label)
-        if (binding.skillId !== skillId) throw new Error(`${label} Skill 身份不一致`)
+        if (binding.skillId !== skillId) throw ((sfErrorP06) => new SfProjectCopyError("/source_99247578dd37823843ade6b5", `${sfErrorP06} Skill 身份不一致`, {p0: sfErrorP06}))(`${(label)}`)
       }
     }
     await verifyBinding(evidence.initial.reviewer.executionBinding, 'prose.review', '正文语义初审 execution binding')
@@ -690,28 +691,28 @@ export async function beginProseGenerationGatewayStepV1(input: {
   const taskRequestV2 = isProseGenerationRunV4(input.snapshot)
   if (taskRequestV2 ? !input.preparedRequestV2 || !input.frozenContextV2 || input.requestSettings !== undefined
     : input.preparedRequestV2 !== undefined || input.frozenContextV2 !== undefined) {
-    throw new Error('正文新旧请求证据不能混用。')
+    throw new SfProjectCopyError("/source_386b10f9020f5a91a3dc8782", '正文新旧请求证据不能混用。')
   }
   if (input.preparedRequestV2 && (canonicalStringify(input.preparedRequestV2.messages) !== canonicalStringify(input.messages)
     || await sha256Text(input.preparedRequestV2.wireBody) !== input.preparedRequestV2.wireBodyHash
-    || await hashCanonicalValue(input.messages) !== input.binding.promptHash)) throw new Error('正文实际准备字节或提示词已变化。')
+    || await hashCanonicalValue(input.messages) !== input.binding.promptHash)) throw new SfProjectCopyError("/source_0782cf45d9fa3bd9fa3a84cc", '正文实际准备字节或提示词已变化。')
   const frozen = input.snapshot.contract.executionBindings?.find(item => item.stepId === PROSE_GENERATION_STEP_ID_V1)
   if (frozen?.version === 2) {
     const { stepId: _stepId, formalEntry: _formalEntry, ...skillBinding } = frozen
     await assertAgentSkillExecutionBindingIntegrityV2(skillBinding, '正文 required Gateway binding')
   }
   const execution = taskRequestV2 ? input.frozenContextV2 : proseGatewayExecutionFromAssemblyV1(input.assembled)
-  if (!execution) throw new Error('正式正文生成缺少 required Context Gateway 执行结果。')
+  if (!execution) throw new SfProjectCopyError("/source_35abdc7cfde608a8b78717e2", '正式正文生成缺少 required Context Gateway 执行结果。')
   if (!input.messages.some(message => message.content.includes(execution.contextPacket.content))) {
-    throw new Error('正文请求未完整包含已冻结的必读资料，已阻止模型调用。')
+    throw new SfProjectCopyError("/source_7f2e0e551497816e8b973ad5", '正文请求未完整包含已冻结的必读资料，已阻止模型调用。')
   }
   const formalEntry = frozen?.formalEntry
-  if (!formalEntry) throw new Error('正文生成 RunContract 缺少 FormalAIEntry snapshot。')
+  if (!formalEntry) throw new SfProjectCopyError("/source_c1ad802b1c5358eaa49812f0", '正文生成 RunContract 缺少 FormalAIEntry snapshot。')
   const entry = await assertFormalAIEntrySnapshotIntegrityV1(formalEntry)
   if (entry.entryId !== `${proseGenerationFormalEntryIdV1(input.binding.operation)}${taskRequestV2 ? '.v2' : ''}`
     || entry.skillId !== `prose.${input.binding.operation}${taskRequestV2 ? '.v2' : ''}` || !entry.adoptAllowed
     || !entry.adoptionTargets.includes('chapters')) {
-    throw new Error('正文生成 FormalAIEntry 与 operation/Skill/采纳目标不匹配。')
+    throw new SfProjectCopyError("/source_365b4c198e336c4a773b878d", '正文生成 FormalAIEntry 与 operation/Skill/采纳目标不匹配。')
   }
   const manifestV1 = await proseGenerationManifestV1({
     runId: input.snapshot.run.id,
@@ -756,12 +757,12 @@ export async function beginProseGenerationGatewayStepV1(input: {
 
 function parseObservedProseUsageV1(value: unknown): TokenUsage | null {
   if (value == null) return null
-  if (typeof value !== 'object' || Array.isArray(value)) throw new Error('正文供应商用量观测格式无效。')
+  if (typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_3b0e5d37a97f3815b65c933f", '正文供应商用量观测格式无效。')
   const row = value as Record<string, unknown>
   const { inputTokens, outputTokens, totalTokens } = row
   if (typeof inputTokens !== 'number' || !Number.isSafeInteger(inputTokens) || inputTokens < 0
     || typeof outputTokens !== 'number' || !Number.isSafeInteger(outputTokens) || outputTokens < 0
-    || typeof totalTokens !== 'number' || !Number.isSafeInteger(totalTokens) || totalTokens < 0) throw new Error('正文供应商用量必须是完整、非负的实际观测。')
+    || typeof totalTokens !== 'number' || !Number.isSafeInteger(totalTokens) || totalTokens < 0) throw new SfProjectCopyError("/source_0fdf21fe4852c4b5412d9592", '正文供应商用量必须是完整、非负的实际观测。')
   return { inputTokens, outputTokens, totalTokens }
 }
 
@@ -770,7 +771,7 @@ function parseObservedProseUsageV1(value: unknown): TokenUsage | null {
 export async function readProseGenerationObservedUsageV1(input: {
   scope: WorkspaceScope; runId: number; attempt: number
 }): Promise<TokenUsage | null> {
-  if (!Number.isSafeInteger(input.attempt) || input.attempt < 1) throw new Error('正文用量读取缺少真实 attempt。')
+  if (!Number.isSafeInteger(input.attempt) || input.attempt < 1) throw new SfProjectCopyError("/source_f5205894a5ac1ba356b6866d", '正文用量读取缺少真实 attempt。')
   const snapshot = await readAgentRunV1(input.scope, input.runId)
   if (isProseGenerationRunV4(snapshot)) {
     const requested = new Set(snapshot.events.filter(event => event.type === 'model.requested'
@@ -792,7 +793,7 @@ export async function readProseGenerationObservedUsageV1(input: {
     const total = { inputTokens: 0, outputTokens: 0, totalTokens: 0 }
     for (const usage of observed.values()) for (const key of ['inputTokens', 'outputTokens', 'totalTokens'] as const) {
       total[key] += usage[key]
-      if (!Number.isSafeInteger(total[key])) throw new Error('正文实际用量无法可靠求和；不以估算冒充服务计量。')
+      if (!Number.isSafeInteger(total[key])) throw new SfProjectCopyError("/source_4426753542fe3dd672b7ce75", '正文实际用量无法可靠求和；不以估算冒充服务计量。')
     }
     return total
   }
@@ -816,9 +817,9 @@ export async function readProseGenerationObservedUsageV1(input: {
         || responded.payload.outputHash !== await hashCanonicalValue(row.text)) continue
     } else if (responded || !['failed', 'cancelled', 'unknown'].includes(String(row.completion))) continue
     const usage = parseObservedProseUsageV1(row.observedUsage)
-    if (row.usageBasis !== (usage ? 'provider-observed' : 'unknown')) throw new Error('正文用量观测来源不一致。')
+    if (row.usageBasis !== (usage ? 'provider-observed' : 'unknown')) throw new SfProjectCopyError("/source_04b3fb1ecc9608f743f1287c", '正文用量观测来源不一致。')
     if (row.version === 'prose-interrupted-response-v1' ? row.budgetTokenBasis !== 'reserved'
-      : usage ? row.budgetTokenBasis !== 'provider-observed' : !['estimated', 'not-settled'].includes(String(row.budgetTokenBasis))) throw new Error('正文用量预算依据不一致。')
+      : usage ? row.budgetTokenBasis !== 'provider-observed' : !['estimated', 'not-settled'].includes(String(row.budgetTokenBasis))) throw new SfProjectCopyError("/source_8fede120e4eb48a9e6f3b835", '正文用量预算依据不一致。')
     if (usage) return usage
   }
   return null
@@ -853,7 +854,7 @@ export async function finalizeProseGenerationGatewayStepV2(input: {
   if (!isProseGenerationRunV4(input.snapshot) || raw.version !== 'prose-task-response-v2'
     || raw.runId !== input.snapshot.run.id || raw.generation !== input.snapshot.projection.generation
     || raw.contractHash !== input.snapshot.projection.contractHash || raw.planHash !== input.snapshot.contract.budget.allocation?.planHash
-    || ![raw.requestHash, raw.wireBodyHash].every(hash => /^[a-f0-9]{64}$/.test(hash))) throw new Error('正文原答不属于当前 V4 准备请求。')
+    || ![raw.requestHash, raw.wireBodyHash].every(hash => /^[a-f0-9]{64}$/.test(hash))) throw new SfProjectCopyError("/source_f5a560120834cbd937c97f04", '正文原答不属于当前 V4 准备请求。')
   const recorded = await recordAgentRunArtifactV1({ scope: input.scope, runId: input.snapshot.run.id,
     expectedLastSequence: input.snapshot.projection.lastSequence, stepId: PROSE_GENERATION_STEP_ID_V1, attempt: 1,
     artifactKind: 'raw-response', content: canonicalStringify(raw) })
@@ -867,10 +868,10 @@ export async function finalizeProseGenerationGatewayStepV2(input: {
     stepId: PROSE_GENERATION_STEP_ID_V1, attempt: 1, outputHash: recorded.artifact.contentHash,
   })
   else if (responded.length !== 1 || responded[0].type !== 'model.responded'
-    || responded[0].payload.outputHash !== recorded.artifact.contentHash) throw new Error('正文原答与已保存执行边界不一致。')
+    || responded[0].payload.outputHash !== recorded.artifact.contentHash) throw new SfProjectCopyError("/source_4eedcd23a5673d13ab4c95a0", '正文原答与已保存执行边界不一致。')
   const tokens = raw.response.usage.totalTokens
   if (tokens !== undefined && !current().some(event => event.type === 'budget.settled' && event.payload.stepId === PROSE_GENERATION_STEP_ID_V1)) {
-    if (!Number.isSafeInteger(tokens) || tokens < 0) throw new Error('正文服务用量无效；原答已经保留。')
+    if (!Number.isSafeInteger(tokens) || tokens < 0) throw new SfProjectCopyError("/source_510f97789cca79dca30de8d2", '正文服务用量无效；原答已经保留。')
     snapshot = await append(input.scope, snapshot, 'budget.settled', { stepId: PROSE_GENERATION_STEP_ID_V1,
       modelCalls: 1, toolCalls: 0, tokens })
   }
@@ -884,7 +885,7 @@ export async function finalizeProseGenerationGatewayStepV2(input: {
     gatewayVersionHash: input.attempt.execution.contextPacket.gatewayVersionHash,
     policyHash: input.attempt.execution.contextPacket.policyHash, rawResponse: raw,
     candidateHash, expectedLastSequence: snapshot.projection.lastSequence })
-  if (finalized.manifest.candidate.candidateHash !== candidateHash) throw new Error('正文恢复的候选与原执行证据不一致。')
+  if (finalized.manifest.candidate.candidateHash !== candidateHash) throw new SfProjectCopyError("/source_a2c6e69a3f10d24d8a889326", '正文恢复的候选与原执行证据不一致。')
   return { snapshot: finalized.snapshot, manifest: finalized.manifest,
     rawRef: { artifactKind: 'raw-response', contentHash: recorded.artifact.contentHash, byteLength: recorded.artifact.byteLength,
       stepId: PROSE_GENERATION_STEP_ID_V1, attempt: 1 } }
@@ -911,7 +912,7 @@ export async function finalizeProseGenerationGatewayStepV1(input: {
   let snapshot = input.snapshot
   if (declaresUsage) {
     const step = snapshot.projection.steps[PROSE_GENERATION_STEP_ID_V1]
-    if (!step || step.status !== 'running' || step.attempt !== 1) throw new Error('正文用量观测不属于正在执行的原始 attempt。')
+    if (!step || step.status !== 'running' || step.attempt !== 1) throw new SfProjectCopyError("/source_dcf049ac2554882b254563e4", '正文用量观测不属于正在执行的原始 attempt。')
     // Retain paid text and metering before subsequent budget/manifest writes.
     // The gateway below reuses this exact canonical body and existing identity.
     snapshot = (await recordAgentRunArtifactV1({ scope: input.scope, runId: snapshot.run.id,
@@ -971,12 +972,12 @@ export async function beginProseSemanticStepV1(input: {
     input.contextManifest.runId !== input.snapshot.run.id
     || input.contextManifest.stepId !== input.stepId
     || input.contextManifest.attempt !== 1
-  ) throw new Error(`正文语义步骤 ${input.stepId} Context Manifest 不匹配。`)
+  ) throw ((sfErrorP05) => new SfProjectCopyError("/source_8c76247bfb0f0a158612e06d", `正文语义步骤 ${sfErrorP05} Context Manifest 不匹配。`, {p0: sfErrorP05}))(`${(input.stepId)}`)
   const contractBinding = input.snapshot.contract.executionBindings?.find(binding => binding.stepId === input.stepId)
-  if (!contractBinding) throw new Error(`正文语义步骤 ${input.stepId} 缺少冻结 execution binding。`)
+  if (!contractBinding) throw ((sfErrorP04) => new SfProjectCopyError("/source_0119d2bc200b030a955f7769", `正文语义步骤 ${sfErrorP04} 缺少冻结 execution binding。`, {p0: sfErrorP04}))(`${(input.stepId)}`)
   const { stepId: _stepId, ...expectedBinding } = contractBinding
   if (JSON.stringify(expectedBinding) !== JSON.stringify(input.executionBinding)) {
-    throw new Error(`正文语义步骤 ${input.stepId} execution binding 与 RunContract 不一致。`)
+    throw ((sfErrorP03) => new SfProjectCopyError("/source_431e8aacedafad0b1dc96370", `正文语义步骤 ${sfErrorP03} execution binding 与 RunContract 不一致。`, {p0: sfErrorP03}))(`${(input.stepId)}`)
   }
   let snapshot = await append(input.scope, input.snapshot, 'step.scheduled', { stepId: input.stepId })
   snapshot = await append(input.scope, snapshot, 'step.started', { stepId: input.stepId, attempt: 1 })
@@ -1019,13 +1020,13 @@ export async function recordProseSemanticModelOutputV1(input: {
 }): Promise<AgentRunSnapshotV1> {
   const step = input.snapshot.projection.steps[input.stepId]
   if (!step || step.status !== 'running' || step.attempt !== 1) {
-    throw new Error(`正文语义步骤 ${input.stepId} 不在模型响应状态。`)
+    throw ((sfErrorP02) => new SfProjectCopyError("/source_de8e4ae17b437c5bcf597260", `正文语义步骤 ${sfErrorP02} 不在模型响应状态。`, {p0: sfErrorP02}))(`${(input.stepId)}`)
   }
   if (input.request.stepId !== input.stepId || input.request.attempt !== 1
     || input.request.scope.projectId !== input.scope.projectId
     || input.request.scope.worldId !== input.scope.worldId
     || input.request.scope.workId !== input.scope.workId) {
-    throw new Error('正文语义响应不属于原始请求的步骤或作用域。')
+    throw new SfProjectCopyError("/source_55c16632a8f7e5ab7166f03b", '正文语义响应不属于原始请求的步骤或作用域。')
   }
   let snapshot = await recordCreationModelResponseV1({
     snapshot: input.snapshot, request: input.request, raw: input.output, result: input.result,
@@ -1135,30 +1136,30 @@ export async function persistProseGenerationCandidateV1(input: {
 }): Promise<{ conversation: AgentConversation & { id: number }; event: AgentEvent & { id: number } }> {
   const { durable, ...candidateBody } = input.candidate
   if (await hashProseGenerationCandidateV1(candidateBody) !== durable.candidateHash) {
-    throw new Error('正文生成候选 hash 不匹配。')
+    throw new SfProjectCopyError("/source_a2972f26698de50458d796c7", '正文生成候选 hash 不匹配。')
   }
   if (input.candidate.operation === 'quality-revise') {
     const snapshot = await readAgentRunV1(input.scope, durable.runId)
     if (!input.candidate.qualityRevision || !await verifyQualityRevisionEvidenceV1(input.candidate.qualityRevision, input.candidate.outputText)
       || !verifyQualityRevisionDurableEvidence(snapshot, input.candidate)
-      || !await verifyQualityRevisionGatewayEvidence(input.scope, input.candidate)) throw new Error('范围修订候选没有完整的保护与复核证据。')
+      || !await verifyQualityRevisionGatewayEvidence(input.scope, input.candidate)) throw new SfProjectCopyError("/source_3648c7d96d63a856d220a94d", '范围修订候选没有完整的保护与复核证据。')
   }
   if (input.candidate.semanticReview && !await verifySemanticReviewEvidence(input.candidate)) {
-    throw new Error('正文生成候选的语义评审证据无效。')
+    throw new SfProjectCopyError("/source_fe36c271a26dece74c1fa5a1", '正文生成候选的语义评审证据无效。')
   }
   if (input.candidate.semanticReview) {
     const snapshot = await readAgentRunV1(input.scope, input.candidate.durable.runId)
     assertProseGenerationExecutionBindingsV1(snapshot)
     if (!verifySemanticReviewDurableEvidence(snapshot, input.candidate)) {
-      throw new Error('正文生成候选的语义评审证据与 durable ledger 不一致。')
+      throw new SfProjectCopyError("/source_ff2029446e837f10b42a4e0c", '正文生成候选的语义评审证据与 durable ledger 不一致。')
     }
   }
   const candidateRun = input.candidate.taskLengthV2 || input.recordRunCandidate ? await readAgentRunV1(input.scope, durable.runId) : null
-  if (candidateRun && (!isProseGenerationRunV4(candidateRun) || !input.candidate.taskLengthV2 || !input.recordRunCandidate)) throw new Error('正文 V4 候选必须携带原篇幅证明并在同一事务发布。')
+  if (candidateRun && (!isProseGenerationRunV4(candidateRun) || !input.candidate.taskLengthV2 || !input.recordRunCandidate)) throw new SfProjectCopyError("/source_ed431c9a8193856f0cc0e475", '正文 V4 候选必须携带原篇幅证明并在同一事务发布。')
   await assertProseTaskCandidateV2(input.scope, input.candidate, candidateRun ?? undefined)
   const chapter = await db.chapters.get(input.candidate.chapterId)
   if (!chapter || !await assertRecordInScope(input.scope, 'chapters', chapter, { owner: 'work' })) {
-    throw new Error('正文生成候选的章节不存在或越界。')
+    throw new SfProjectCopyError("/source_4e4b45f291e4f7c2ac362795", '正文生成候选的章节不存在或越界。')
   }
   const now = Date.now()
   const conversation = stampNewRecord(input.scope, 'agentConversations', {
@@ -1177,7 +1178,7 @@ export async function persistProseGenerationCandidateV1(input: {
     async () => {
       const publication = input.recordRunCandidate ? await readVerifiedAgentRunInTransactionV1(input.scope, durable.runId) : null
       if (publication && (publication.projection.lastSequence !== candidateRun?.projection.lastSequence
-        || publication.projection.steps[PROSE_GENERATION_STEP_ID_V1]?.status !== 'running')) throw new Error('正文候选发布前 Run 已变化。')
+        || publication.projection.steps[PROSE_GENERATION_STEP_ID_V1]?.status !== 'running')) throw new SfProjectCopyError("/source_b3fa20913a72bf6ec27d2952", '正文候选发布前 Run 已变化。')
       const conversationId = await db.agentConversations.add(conversation) as number
       const event = stampNewRecord(input.scope, 'agentEvents', {
         projectId: input.scope.projectId,
@@ -1211,22 +1212,22 @@ export async function recordProseGenerationCandidateV1(input: {
   candidate: ProseGenerationCandidateV1
 }): Promise<AgentRunSnapshotV1> {
   const durable = input.candidate.durable
-  if (durable.runId !== input.snapshot.run.id) throw new Error('正文生成候选 durable evidence 不匹配。')
+  if (durable.runId !== input.snapshot.run.id) throw new SfProjectCopyError("/source_6592a40e1c69abdf77a56ab2", '正文生成候选 durable evidence 不匹配。')
   const { durable: _durable, ...candidateBody } = input.candidate
   if (await hashProseGenerationCandidateV1(candidateBody) !== durable.candidateHash) {
-    throw new Error('正文生成候选 hash 不匹配。')
+    throw new SfProjectCopyError("/source_a2972f26698de50458d796c7", '正文生成候选 hash 不匹配。')
   }
   assertProseGenerationExecutionBindingsV1(input.snapshot)
   if (requiresSemanticReview(input.snapshot) && !await verifySemanticReviewEvidence(input.candidate)) {
-    throw new Error('正文生成候选缺少新鲜语义评审证据。')
+    throw new SfProjectCopyError("/source_ba081b6f6fe3101d5264db90", '正文生成候选缺少新鲜语义评审证据。')
   }
   if (requiresSemanticReview(input.snapshot)
     && !verifySemanticReviewDurableEvidence(input.snapshot, input.candidate)) {
-    throw new Error('正文生成候选的语义评审证据与 durable ledger 不一致。')
+    throw new SfProjectCopyError("/source_ff2029446e837f10b42a4e0c", '正文生成候选的语义评审证据与 durable ledger 不一致。')
   }
   const step = input.snapshot.projection.steps[PROSE_GENERATION_STEP_ID_V1]
   if (!step || step.status !== 'running' || step.attempt !== durable.attempt) {
-    throw new Error('正文生成 durable step 不在候选持久化状态。')
+    throw new SfProjectCopyError("/source_d22023f338d40f7f9d28f00c", '正文生成 durable step 不在候选持久化状态。')
   }
   const alreadyResponded = input.snapshot.events.some(event => (
     event.type === 'model.responded'
@@ -1291,10 +1292,10 @@ export async function recordInterruptedProseGenerationV1(input: {
   response: InterruptedProseGenerationV1
 }): Promise<AgentRunSnapshotV1> {
   const step = input.snapshot.projection.steps[PROSE_GENERATION_STEP_ID_V1]
-  if (!step || step.status !== 'running') throw new Error('中断片段缺少正在执行的正文步骤。')
+  if (!step || step.status !== 'running') throw new SfProjectCopyError("/source_d2d7b9e0b3eaf882e4213523", '中断片段缺少正在执行的正文步骤。')
   const response = structuredClone(input.response)
   const declaresUsage = Object.prototype.hasOwnProperty.call(response, 'observedUsage')
-  if (!declaresUsage && (response.usageBasis != null || response.budgetTokenBasis != null)) throw new Error('正文用量依据缺少原始观测字段。')
+  if (!declaresUsage && (response.usageBasis != null || response.budgetTokenBasis != null)) throw new SfProjectCopyError("/source_ef6ebd514f655cd0ea9fa3c2", '正文用量依据缺少原始观测字段。')
   if (declaresUsage) {
     response.observedUsage = parseObservedProseUsageV1(response.observedUsage)
     response.usageBasis = response.observedUsage ? 'provider-observed' : 'unknown'
@@ -1344,8 +1345,8 @@ export async function readLatestInterruptedProseGenerationV1(input: {
     if (snapshot.events.some(event => event.type === 'model.responded'
       && event.payload.stepId === PROSE_GENERATION_STEP_ID_V1 && event.payload.attempt === evidence.payload.attempt)) return null
     row.observedUsage = parseObservedProseUsageV1(row.observedUsage)
-    if (row.usageBasis !== (row.observedUsage ? 'provider-observed' : 'unknown') || row.budgetTokenBasis !== 'reserved') throw new Error('中断正文用量观测的来源或预算依据不一致。')
-  } else if (row.usageBasis != null || row.budgetTokenBasis != null) throw new Error('中断正文用量依据缺少原始观测字段。')
+    if (row.usageBasis !== (row.observedUsage ? 'provider-observed' : 'unknown') || row.budgetTokenBasis !== 'reserved') throw new SfProjectCopyError("/source_77f86698f6e0b3391d74a2b4", '中断正文用量观测的来源或预算依据不一致。')
+  } else if (row.usageBasis != null || row.budgetTokenBasis != null) throw new SfProjectCopyError("/source_5dadd370405b887d821b43bb", '中断正文用量依据缺少原始观测字段。')
   return { ...row, operation: snapshot.contract.objective.startsWith('续写') ? 'continue' : 'generate' }
 }
 
@@ -1356,18 +1357,18 @@ export async function reviseProseGenerationCandidateV1(input: {
   outputText: string
 }): Promise<ProseGenerationCandidateV1> {
   const previous = input.candidate
-  if (previous.operation === 'quality-revise') throw new Error('范围修订不能直接编辑整章候选；请在作者原稿中修改或重新选择修订范围。')
+  if (previous.operation === 'quality-revise') throw new SfProjectCopyError("/source_e273556a5cdc6020a7e57e8e", '范围修订不能直接编辑整章候选；请在作者原稿中修改或重新选择修订范围。')
   const outputText = input.outputText
-  if (!normalizeProseForEditorV1(outputText).trim()) throw new Error('正文候选不能为空。')
+  if (!normalizeProseForEditorV1(outputText).trim()) throw new SfProjectCopyError("/source_28f23111d15c480b6676f913", '正文候选不能为空。')
   if (outputText === previous.outputText) return previous
   const chapter = await db.chapters.get(previous.chapterId)
   if (!chapter || !await assertRecordInScope(input.scope, 'chapters', chapter, { owner: 'work' })) {
-    throw new Error('正文候选的章节不存在或越界。')
+    throw new SfProjectCopyError("/source_ab72b62ff79723ced681cd3c", '正文候选的章节不存在或越界。')
   }
   await assertWorkspaceContentRevisionFreshV1(previous.contentRevision, {
     scope: input.scope, worldGroupId: previous.worldGroupId,
   })
-  if (!await isProseGenerationCandidateCurrentV1(previous)) throw new Error('正文候选已过期，请重新生成。')
+  if (!await isProseGenerationCandidateCurrentV1(previous)) throw new SfProjectCopyError("/source_3226f501a15d2908e41a4643", '正文候选已过期，请重新生成。')
   const outputTextHash = await hashCanonicalValue(outputText)
   const taskLengthV2 = previous.taskLengthV2 ? await (await import('./prose-length-task-v2')).reviseProseTaskEvidenceV2({
     scope: input.scope, runId: previous.durable.runId, evidence: previous.taskLengthV2, previousText: previous.outputText, text: outputText,
@@ -1383,7 +1384,7 @@ export async function reviseProseGenerationCandidateV1(input: {
     durable: { ...previous.durable, candidateHash: outputTextHash },
   }
   if (!await isProseGenerationCandidateCurrentV1(revised)) {
-    throw new Error('修订内容未通过信息边界校验，或旧候选需要重新评审。')
+    throw new SfProjectCopyError("/source_99cd4200f4fab01c8f3607b0", '修订内容未通过信息边界校验，或旧候选需要重新评审。')
   }
   const events = await readOwnedRows<AgentEvent>(input.scope, 'agentEvents', { owner: 'work' })
   const event = events.find(row => {
@@ -1395,19 +1396,19 @@ export async function reviseProseGenerationCandidateV1(input: {
         && value.chapterId === previous.chapterId
     } catch { return false }
   })
-  if (!event?.id) throw new Error('未找到可修订的正文候选。')
+  if (!event?.id) throw new SfProjectCopyError("/source_5d2f3f4b89ac4ddf41bfe18d", '未找到可修订的正文候选。')
   if (await hashCanonicalValue(JSON.parse(event.payload)) !== await hashCanonicalValue(previous)) {
-    throw new Error('正文候选与已保存的证据不一致。')
+    throw new SfProjectCopyError("/source_b1bd726571da5e38dfbdb7b2", '正文候选与已保存的证据不一致。')
   }
   await db.transaction('rw', scopeTransactionTables(db.agentEvents, db.agentRuns, db.agentRunEvents), async () => {
     const snapshot = await readVerifiedAgentRunInTransactionV1(input.scope, previous.durable.runId)
     assertProseGenerationExecutionBindingsV1(snapshot)
-    if (requiresSemanticReview(snapshot)) throw new Error('该候选需要重新语义评审，不能直接修订采纳。')
+    if (requiresSemanticReview(snapshot)) throw new SfProjectCopyError("/source_d2088d91a8652290a811927b", '该候选需要重新语义评审，不能直接修订采纳。')
     const step = snapshot.projection.steps[PROSE_GENERATION_STEP_ID_V1]
     const latestEvent = await db.agentEvents.get(event.id!)
     if (step?.status !== 'awaiting_confirmation'
       || step.candidateHash !== previous.durable.candidateHash
-      || latestEvent?.payload !== event.payload) throw new Error('正文候选已变化，请重新确认。')
+      || latestEvent?.payload !== event.payload) throw new SfProjectCopyError("/source_949eea01dd14ef3bc0075032", '正文候选已变化，请重新确认。')
     await appendPrivilegedAgentRunEventInTransactionV1(snapshot, parseAgentRunEventV1({
       version: 1, runId: snapshot.run.id, sequence: snapshot.projection.lastSequence + 1,
       generation: snapshot.projection.generation, projectId: snapshot.run.projectId,
@@ -1492,7 +1493,7 @@ async function resolveScopeForCandidate(candidate: ProseGenerationCandidateV1): 
       return { projectId: candidate.projectId, worldId: work.worldId, workId: work.id }
     }
   }
-  throw new Error('正文候选来源章节缺少当前 Work 身份。')
+  throw new SfProjectCopyError("/source_28ee6e50ccc8c38139270661", '正文候选来源章节缺少当前 Work 身份。')
 }
 
 /** Recover an event-store crash window without calling the model again. */
@@ -1566,7 +1567,7 @@ export async function rejectProseGenerationCandidateV1(input: {
   return db.transaction('rw', scopeTransactionTables(db.agentRuns, db.agentRunEvents), async () => {
     let snapshot = await readAgentRunV1(input.scope, input.runId)
     assertProseGenerationExecutionBindingsV1(snapshot)
-    if (input.candidate.durable.runId !== snapshot.run.id) throw new Error('正文候选与运行不一致。')
+    if (input.candidate.durable.runId !== snapshot.run.id) throw new SfProjectCopyError("/source_060e5a37d83632976dfeac44", '正文候选与运行不一致。')
     const step = snapshot.projection.steps[PROSE_GENERATION_STEP_ID_V1]
     if (step?.candidateHash !== input.candidate.durable.candidateHash) return snapshot
     if (['completed', 'failed', 'cancelled', 'recovery_required'].includes(snapshot.projection.state)) return snapshot
@@ -1592,7 +1593,7 @@ export async function rejectProseGenerationCandidateV1(input: {
 async function prosePostStateHash(input: { scope: WorkspaceScope; chapterId: number }): Promise<string> {
   const chapter = await db.chapters.get(input.chapterId)
   if (!chapter || !await assertRecordInScope(input.scope, 'chapters', chapter, { owner: 'work' })) {
-    throw new Error('正文生成终态校验找不到章节。')
+    throw new SfProjectCopyError("/source_9ca040f334e10cd9802f2f54", '正文生成终态校验找不到章节。')
   }
   return Dexie.waitFor(hashCanonicalValue({
     version: 1,
@@ -1610,7 +1611,7 @@ export async function commitProseGenerationAdoptionV1(input: {
   wordCount: number
 }): Promise<{ snapshot: AgentRunSnapshotV1; receiptHash: string; receipt?: VerificationReceiptV1 }> {
   input = structuredClone(input)
-  if (input.runId !== input.candidate.durable.runId) throw new Error('正文候选与 Run 不一致。')
+  if (input.runId !== input.candidate.durable.runId) throw new SfProjectCopyError("/source_ce525c5a156c9b6111cb2c4c", '正文候选与 Run 不一致。')
   const intentBody = {
     version: 1, candidateHash: input.candidate.durable.candidateHash,
     chapterId: input.candidate.chapterId, operation: input.candidate.operation,
@@ -1622,7 +1623,7 @@ export async function commitProseGenerationAdoptionV1(input: {
   const taskProof = await assertProseTaskCandidateV2(input.scope, input.candidate, previous)
   const frame = observeDuplicatedProseFrameV1(input.candidate.outputText)
   if (frame) throw new Error(frame.message)
-  if (input.candidate.taskLengthV2?.disposition === 'needs-attention') throw new Error('该 AI 正文仍未满足篇幅；可保留、拒绝，或由作者编辑后明确采用，不会自动重发。')
+  if (input.candidate.taskLengthV2?.disposition === 'needs-attention') throw new SfProjectCopyError("/source_7a17ec40d486d2874f8c7552", '该 AI 正文仍未满足篇幅；可保留、拒绝，或由作者编辑后明确采用，不会自动重发。')
   if (previous.projection.state === 'completed' && previous.projection.terminalReceiptHash) {
     const { durable, ...body } = input.candidate
     const chapter = await db.chapters.get(input.candidate.chapterId)
@@ -1636,7 +1637,7 @@ export async function commitProseGenerationAdoptionV1(input: {
       || !started || !committed || !chapter
       || !await assertRecordInScope(input.scope, 'chapters', chapter, { owner: 'work' })
       || chapter.content !== input.contentHtml || chapter.wordCount !== input.wordCount) {
-      throw new Error('正文完成证明与原确认载荷或当前正式正文不一致，不能重放采纳。')
+      throw new SfProjectCopyError("/source_abf2a21e551484ec870ec93e", '正文完成证明与原确认载荷或当前正式正文不一致，不能重放采纳。')
     }
     return { snapshot: previous, receiptHash: previous.projection.terminalReceiptHash }
   }
@@ -1644,7 +1645,7 @@ export async function commitProseGenerationAdoptionV1(input: {
     const protectionError = qualityRevisionProtectionErrorV1(input.candidate.qualityRevision.plan, input.candidate.outputText)
     if (protectionError) throw new Error(protectionError)
   }
-  if (input.candidate.operation === 'quality-revise' && input.contentHtml !== input.candidate.qualityRevision?.contentHtml) throw new Error('范围修订待写回的富文本与冻结候选不一致。')
+  if (input.candidate.operation === 'quality-revise' && input.contentHtml !== input.candidate.qualityRevision?.contentHtml) throw new SfProjectCopyError("/source_bf980eccb2317337dbe7911a", '范围修订待写回的富文本与冻结候选不一致。')
   try {
     await assertWorkspaceContentRevisionFreshV1(input.candidate.contentRevision, {
       scope: input.scope,
@@ -1656,7 +1657,7 @@ export async function commitProseGenerationAdoptionV1(input: {
       runId: input.runId,
       reason: error instanceof Error ? error.message : 'content_revision_changed',
     })
-    throw new Error(`正文候选已过期：${error instanceof Error ? error.message : String(error)}`)
+    throw ((sfErrorP0) => new SfProjectCopyError("/source_2cad4f2860647c2c94f211d2", `正文候选已过期：${sfErrorP0}`, {p0: sfErrorP0}))(`${(error instanceof Error ? error.message : String(error))}`)
   }
   await assertContextGatewayCandidateAdoptableV1({
     skill: getAgentSkillV1(`prose.${input.candidate.operation}${taskProof ? '.v2' : ''}`, 'prose'),
@@ -1678,7 +1679,7 @@ export async function commitProseGenerationAdoptionV1(input: {
       runId: input.runId,
       reason: '正文 hash 已变化；旧正文候选不可提交。',
     })
-    throw new Error('章节正文已变化，这批正文候选已过期；请重新生成。')
+    throw new SfProjectCopyError("/source_4546eb594ae37798b99f0794", '章节正文已变化，这批正文候选已过期；请重新生成。')
   }
   let snapshot = await readAgentRunV1(input.scope, input.runId)
   assertProseGenerationExecutionBindingsV1(snapshot)
@@ -1686,11 +1687,11 @@ export async function commitProseGenerationAdoptionV1(input: {
     !await verifySemanticReviewEvidence(input.candidate)
       || !verifySemanticReviewDurableEvidence(snapshot, input.candidate)
   )) {
-    throw new Error('正文候选没有通过当前合同要求的语义评审。')
+    throw new SfProjectCopyError("/source_b935edee305e3855b0975cc1", '正文候选没有通过当前合同要求的语义评审。')
   }
   const step = snapshot.projection.steps[PROSE_GENERATION_STEP_ID_V1]
   if (!step || step.status !== 'awaiting_confirmation' || step.candidateHash !== input.candidate.durable.candidateHash) {
-    throw new Error('正文生成候选不在等待作者确认状态。')
+    throw new SfProjectCopyError("/source_a6f74b503e65dfacc2abec39", '正文生成候选不在等待作者确认状态。')
   }
   const outputContentHash = await hashChapterText(input.contentHtml)
   if (outputContentHash !== input.candidate.expectedContentHash) {
@@ -1704,7 +1705,7 @@ export async function commitProseGenerationAdoptionV1(input: {
       candidateHash: input.candidate.durable.candidateHash,
       code: 'prose_adoption_output_mismatch',
     })
-    throw new Error('正文编辑器的待写入内容与作者确认的候选不一致。')
+    throw new SfProjectCopyError("/source_ae1701982593a5d45982079a", '正文编辑器的待写入内容与作者确认的候选不一致。')
   }
   await assertProseTerminalCandidateEvidence(input, snapshot)
   const preflightSequence = snapshot.projection.lastSequence
@@ -1718,7 +1719,7 @@ export async function commitProseGenerationAdoptionV1(input: {
     async () => {
       snapshot = await readVerifiedAgentRunInTransactionV1(input.scope, input.runId)
       if (snapshot.projection.lastSequence !== preflightSequence) {
-        throw new Error('正文 Run 已推进，请重新读取原候选后确认。')
+        throw new SfProjectCopyError("/source_cb67971a9b773e4b317abbeb", '正文 Run 已推进，请重新读取原候选后确认。')
       }
       await assertWorkspaceContentRevisionFreshV1(input.candidate.contentRevision, {
         scope: input.scope, worldGroupId: input.candidate.worldGroupId,
@@ -1756,7 +1757,7 @@ export async function commitProseGenerationAdoptionV1(input: {
       }
       const writtenChapter = await db.chapters.get(input.candidate.chapterId)
       if (!writtenChapter || writtenChapter.content !== input.contentHtml || writtenChapter.wordCount !== input.wordCount) {
-        throw new Error('正文写入后的完整 HTML 或字数与冻结确认不一致。')
+        throw new SfProjectCopyError("/source_fc079c312c89d3aed0166ea5", '正文写入后的完整 HTML 或字数与冻结确认不一致。')
       }
       const adoptionHash = await Dexie.waitFor(hashCanonicalValue({
         version: 1,
@@ -1796,7 +1797,7 @@ async function assertProseTerminalCandidateEvidence(input: {
     const state = snapshot
     if (!input.candidate.qualityRevision || !await verifyQualityRevisionEvidenceV1(input.candidate.qualityRevision, input.candidate.outputText)
       || !verifyQualityRevisionDurableEvidence(state, input.candidate)
-      || !await verifyQualityRevisionGatewayEvidence(input.scope, input.candidate)) throw new Error('范围修订保护与复核证据不一致，不能通过终验。')
+      || !await verifyQualityRevisionGatewayEvidence(input.scope, input.candidate)) throw new SfProjectCopyError("/source_84ef465818f47ddaf5ad35f0", '范围修订保护与复核证据不一致，不能通过终验。')
   }
   assertProseGenerationExecutionBindingsV1(snapshot)
   const semanticRequired = requiresSemanticReview(snapshot)
@@ -1804,7 +1805,7 @@ async function assertProseTerminalCandidateEvidence(input: {
     !await verifySemanticReviewEvidence(input.candidate)
       || !verifySemanticReviewDurableEvidence(snapshot, input.candidate)
   )) {
-    throw new Error('正文生成终态校验发现语义评审证据缺失、过期或被篡改。')
+    throw new SfProjectCopyError("/source_e8a4c8ced9a998fa855e265e", '正文生成终态校验发现语义评审证据缺失、过期或被篡改。')
   }
 }
 
@@ -1851,14 +1852,14 @@ async function verifyProseGenerationRunState(input: {
       }
     })
   if (!step || step.status !== 'succeeded' || !adoption || adoptionRecord?.id == null) {
-    throw new Error('正文生成 durable 运行尚未满足终态验证条件。')
+    throw new SfProjectCopyError("/source_d3aa5eb4905aea90abe05b7a", '正文生成 durable 运行尚未满足终态验证条件。')
   }
   const chapter = await db.chapters.get(input.candidate.chapterId)
   if (!chapter || !await assertRecordInScope(input.scope, 'chapters', chapter, { owner: 'work' })) {
-    throw new Error('正文生成终态校验找不到来源章节。')
+    throw new SfProjectCopyError("/source_5c149c90c7dc760329b33cf3", '正文生成终态校验找不到来源章节。')
   }
   if (await Dexie.waitFor(hashChapterText(chapter.content ?? '')) !== input.candidate.expectedContentHash) {
-    throw new Error('正文生成终态校验发现章节正文与候选不一致。')
+    throw new SfProjectCopyError("/source_f685db4c616201bf388808e6", '正文生成终态校验发现章节正文与候选不一致。')
   }
   const currentBoundary = await buildChapterInformationBoundaryV1({
     scope: input.scope,
@@ -1871,7 +1872,7 @@ async function verifyProseGenerationRunState(input: {
   if (
     currentBoundary.manifestHash !== input.candidate.informationBoundaryHash
     || validateProseInformationBoundaryV1(input.candidate.outputText, currentBoundary, input.candidate.instructionLanguage?.locale).length > 0
-  ) throw new Error('正文生成终态校验发现信息边界已变化或候选包含提前泄漏。')
+  ) throw new SfProjectCopyError("/source_6a0d9e1f22508ffca025ffef", '正文生成终态校验发现信息边界已变化或候选包含提前泄漏。')
   const verifierSetVersion = isProseGenerationRunV4(snapshot) ? PROSE_GENERATION_VERIFIER_SET_V4 : semanticRequired
     ? PROSE_GENERATION_VERIFIER_SET_V3
     : PROSE_GENERATION_VERIFIER_SET_V2

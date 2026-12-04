@@ -316,6 +316,10 @@ export function collectCodeText(file, source, { includeEnglish = false, bilingua
   const localBilingualHelpers = bilingualHelperNames(tree)
   const bilingual = new Set([...bilingualHelpers, ...localBilingualHelpers])
   const roles = createSourceCodeRoles(tree)
+  const bindings = collectProjectCopyBindings(tree)
+  const bindingKeys = new Set(bindings.map(binding => binding.keyStart + ':' + binding.keyEnd))
+  const legacyDiagnostics = new Map(bindings.filter(binding => ['project-copy-error', 'project-copy-value'].includes(binding.kind))
+    .map(binding => [binding.legacyStart + ':' + binding.legacyEnd, binding]))
   const jsxText = node => jsx.get(node) ?? jsxWhitespace(node.text)
   function retain(node, kind, extra = {}) {
     if (findHan(node.getText(tree)).length || includeEnglish && ['markdown-parser-rule-identity', 'font-family-identity', 'local-matching-rule', 'step-identity-value'].includes(kind)) retained.push({ start: node.getStart(tree), end: node.end, kind, ...extra })
@@ -363,6 +367,21 @@ export function collectCodeText(file, source, { includeEnglish = false, bilingua
     }
   }
   function visit(node) {
+    if (bindingKeys.has(node.getStart(tree) + ':' + node.end)) {
+      retained.push({ start: node.getStart(tree), end: node.end, kind: 'project-copy-key-identity' })
+      literalRanges.push([node.getStart(tree), node.end])
+      return
+    }
+    const diagnostic = legacyDiagnostics.get(node.getStart(tree) + ':' + node.end)
+    if (diagnostic) {
+      const frame = messageFrame(messageParts(node), tree)
+      diagnostic.legacySource = frame.encodedText
+      diagnostic.legacyText = frame.text
+      retained.push({ start: node.getStart(tree), end: node.end,
+        kind: diagnostic.kind === 'project-copy-error' ? 'legacy-diagnostic-original' : 'fixed-message-original', lookupKey: diagnostic.key })
+      literalRanges.push([node.getStart(tree), node.end])
+      return
+    }
     if (ts.isStringLiteralLike(node) || ts.isRegularExpressionLiteral(node) || ts.isJsxText(node)
       || ts.isTemplateHead(node) || ts.isTemplateMiddle(node) || ts.isTemplateTail(node)) {
       literalRanges.push([node.getStart(tree), node.end])
@@ -461,7 +480,7 @@ export function collectCodeText(file, source, { includeEnglish = false, bilingua
       }
     }
   }
-  return { records, retained, bindings: collectProjectCopyBindings(tree), parseErrors: tree.parseDiagnostics.length, bilingualHelpers: localBilingualHelpers }
+  return { records, retained, bindings, parseErrors: tree.parseDiagnostics.length, bilingualHelpers: localBilingualHelpers }
 }
 
 function cssText(source, { includeEnglish = false } = {}) {
@@ -1007,9 +1026,16 @@ export function collectRepositorySource({ table, files, readFile, reviews = new 
         const entry = sourceIdentities.get(binding.key)
         if (!entry) throw Error('I18N_PROJECT_BINDING_SOURCE_MISSING: ' + file.path + ':' + binding.key)
         if (JSON.stringify(messageParameters(entry.source).sort()) !== JSON.stringify(binding.parameterNames)) throw Error('I18N_PROJECT_BINDING_PARAMETERS_CHANGED: ' + file.path + ':' + binding.key)
+        if (['project-copy-error', 'project-copy-value'].includes(binding.kind)) {
+          const slots = Object.fromEntries(binding.parameterNames.map(name => [name, '{' + name + '}']))
+          if (entry.reference ? !['zh-CN', 'en'].some(locale => formatMessage(locale, entry.key, entry.row[LOCALES.indexOf(locale) + 2], slots) === binding.legacyText)
+            : entry.source !== binding.legacySource) throw Error('I18N_PROJECT_BINDING_DIAGNOSTIC_CHANGED: ' + file.path + ':' + binding.key)
+        }
         if (!entry.reference) newRows.set(binding.key, [...entry.row])
-        const { key, ...position } = binding
+        const { key, legacySource, ...position } = binding
+        delete position.legacyText
         file.occurrences.push({ ...position, sourceHash: entry.sourceHash,
+          ...(legacySource !== undefined ? { diagnosticSourceHash: sha(legacySource) } : {}),
           ...(entry.reference ? { lookupKey: key, resourceKind: entry.resourceKind } : {}),
           references: [entry.reference ?? [pendingCatalog, key]], reusedExistingTranslation: true })
       }

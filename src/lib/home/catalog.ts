@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import type { Project, Work, World, AgentRunRecord } from '../types'
 import { effectiveWorkKind, effectiveNovelProfile } from '../workspace/work-kind'
@@ -26,7 +27,7 @@ export function workPath(row: HomeWork, module = 'info'): string {
 export async function openHomeWork(row: HomeWork): Promise<void> {
  await flushPendingEditsV1()
  const current=await db.works.get(row.work.id!)
- if(!current||current.code!==row.work.code||current.projectId!==row.project.id||current.worldId!==row.world.id)throw new Error('作品已经变化或被移除，请刷新后重试。')
+ if(!current||current.code!==row.work.code||current.projectId!==row.project.id||current.worldId!==row.world.id)throw new SfProjectCopyError("/source_2ab2b8f580c322905268b823", '作品已经变化或被移除，请刷新后重试。')
  await switchActiveWork(current.projectId,current.id!)
  await useProjectStore.getState().loadProjects()
 }

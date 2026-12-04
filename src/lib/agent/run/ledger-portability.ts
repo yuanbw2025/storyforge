@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import { db } from '../../db/schema'
 import { assertWorldHistoryRunContractV1 } from './owner-scope'
@@ -35,7 +36,7 @@ interface GenerationHashPair {
 }
 
 function fail(message: string): never {
-  throw new Error(`[agent-run-portability] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_1c69d298daab53bf4c4b6ccc", `[agent-run-portability] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function parsePayload(row: ExportRow): Record<string, any> {

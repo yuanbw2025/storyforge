@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import { assertTextOpenWorldProductionNewWorkV1 } from './source-admission'
 import type {
@@ -39,7 +40,7 @@ import { readTextOpenWorldArtifactGovernanceV1 } from './creator-artifact-govern
 const CREATOR_EDIT_RELATION_PREFIX = 'creator-edit:'
 
 function fail(message: string): never {
-  throw new Error(`[text-open-world-creator-repair] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_d008187c3bdfb2ad626df266", `[text-open-world-creator-repair] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function sameJson(left: unknown, right: unknown): boolean {

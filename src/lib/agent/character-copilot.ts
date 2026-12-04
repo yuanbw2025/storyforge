@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { characterUiTranslator, CharacterUiGuardErrorV1 } from '../../i18n/character-ui'
 import { requireFixedBudgetValueV1 } from './finite-budget'
 import type { LangCode } from '../../i18n/catalog'
@@ -198,7 +199,7 @@ export async function readCharacterRosterSnapshot(
 
 function assertAuthorRequest(value: string): string {
   const request = value.trim()
-  if (request.length < 2) throw new Error('请至少输入 2 个字符的角色要求。')
+  if (request.length < 2) throw new SfProjectCopyError("/source_75af5f99e5496058843b7261", '请至少输入 2 个字符的角色要求。')
 
   return request
 }
@@ -210,9 +211,9 @@ function stringField(
 ): string {
   const raw = source[field]
   if (raw == null && !options.required) return ''
-  if (typeof raw !== 'string') throw new Error(`角色候选字段 ${field} 必须是字符串。`)
+  if (typeof raw !== 'string') throw ((sfErrorP03) => new SfProjectCopyError("/source_99d6f57be434f957ec368b14", `角色候选字段 ${sfErrorP03} 必须是字符串。`, {p0: sfErrorP03}))(`${(field)}`)
   const value = raw.trim()
-  if (options.required && !value) throw new Error(`角色候选缺少 ${field}。`)
+  if (options.required && !value) throw ((sfErrorP02) => new SfProjectCopyError("/source_1924f5a904a26200697f23db", `角色候选缺少 ${sfErrorP02}。`, {p0: sfErrorP02}))(`${(field)}`)
 
   return value
 }
@@ -233,19 +234,19 @@ export function parseCharacterCandidateDraft(draft: string): CharacterCopilotCan
     parse: value => {
       const source = value as Record<string, unknown>
       const unknown = Object.keys(source).filter(field => !CANDIDATE_FIELD_SET.has(field))
-      if (unknown.length) throw new Error(`角色候选包含不允许的字段：${unknown.join('、')}。`)
+      if (unknown.length) throw ((sfErrorP0) => new SfProjectCopyError("/source_7fcd7cb229ca1b9c91d35578", `角色候选包含不允许的字段：${sfErrorP0}。`, {p0: sfErrorP0}))(`${(unknown.join('、'))}`)
 
       const roleWeight = source.roleWeight
       const moralAxis = source.moralAxis
       const orderAxis = source.orderAxis
       if (!ROLE_WEIGHTS.includes(roleWeight as CharacterRoleWeight)) {
-        throw new Error('roleWeight 只能是 main / secondary / npc / extra。')
+        throw new SfProjectCopyError("/source_c9c13721c7a5d45f88e3182f", 'roleWeight 只能是 main / secondary / npc / extra。')
       }
       if (!MORAL_AXES.includes(moralAxis as CharacterMoralAxis)) {
-        throw new Error('moralAxis 只能是 good / neutral / evil。')
+        throw new SfProjectCopyError("/source_c318eec1a50c0a5744ef6659", 'moralAxis 只能是 good / neutral / evil。')
       }
       if (!ORDER_AXES.includes(orderAxis as CharacterOrderAxis)) {
-        throw new Error('orderAxis 只能是 lawful / neutral / chaotic。')
+        throw new SfProjectCopyError("/source_b629c76fb5ad161f962c76f5", 'orderAxis 只能是 lawful / neutral / chaotic。')
       }
 
       const dimensions = Object.fromEntries(
@@ -351,15 +352,15 @@ export async function prepareCharacterCopilot(input: {
   await prepareBuiltinPromptLocale(locale)
   const t = masterGenerationTranslator(locale)
   const project = await db.projects.get(input.projectId)
-  if (!project) throw new Error('项目不存在。')
+  if (!project) throw new SfProjectCopyError("/source_0f5ac0f0ed2a30154840433e", '项目不存在。')
   if (project.enableMultiWorld && input.worldGroupId == null) {
-    throw new Error('多世界项目必须先选择一个世界，才能生成角色。')
+    throw new SfProjectCopyError("/source_76458432e1042ff8c96e58ea", '多世界项目必须先选择一个世界，才能生成角色。')
   }
   const worldGroupId = project.enableMultiWorld ? input.worldGroupId : null
   const readScope = input.scope ?? await resolveReadScopeLike(input.projectId)
   const scope = readScope
   const work = await db.works.get(scope.workId)
-  if (!work || work.projectId !== input.projectId) throw new Error('当前作品不存在。')
+  if (!work || work.projectId !== input.projectId) throw new SfProjectCopyError("/source_bbd013684d6c0b64282461ac", '当前作品不存在。')
   const beforeRead = await readCharacterRosterSnapshot(input.projectId, worldGroupId, scope)
   const routingCategory = input.routingCategory ?? 'character.generate'
   const config = input.configOverride ?? resolveRequestConfig(
@@ -372,7 +373,7 @@ export async function prepareCharacterCopilot(input: {
   const contextPolicy = resolveAgentContextPolicy(skill.contextTaskKind, contextProfile)
   const gatewayRequired = isContextGatewayRequiredForWriteTargetV1(skill, 'characters.name')
   if (gatewayRequired && !scope) {
-    throw new Error('角色创建 Gateway required 入口需要完整的当前 WorkspaceScope。')
+    throw new SfProjectCopyError("/source_2ac69e4e097b394032746176", '角色创建 Gateway required 入口需要完整的当前 WorkspaceScope。')
   }
   const contextGatewayExecution = gatewayRequired
     ? await executeContextGatewayV1({
@@ -388,7 +389,7 @@ export async function prepareCharacterCopilot(input: {
       })
     : undefined
   if (!contextGatewayExecution) {
-    throw new Error('角色创建正式入口缺少 required Context Gateway。')
+    throw new SfProjectCopyError("/source_54be068ae50574230cfbd651", '角色创建正式入口缺少 required Context Gateway。')
   }
   const assembled = assembleContextGatewayPacketV1(
     contextGatewayExecution,
@@ -565,7 +566,7 @@ export function createCharacterCopilotNode(
         || result.fkErrors.length > 0
         || result.skipped.length > 0
       ) {
-        throw new Error('角色候选未能经正式注册表新增一条完整主档。')
+        throw new SfProjectCopyError("/source_98e23d0f3b9aa4ef06ee5353", '角色候选未能经正式注册表新增一条完整主档。')
       }
       return result
     },

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
 import { parseStructuredOutputV1, StructuredOutputPipelineErrorV1 } from '../agent/structured-output-pipeline';
 import { chat, resolveRequestConfig, type ChatResult } from '../ai/client'
@@ -76,7 +77,7 @@ export interface TtrpgPlayerActionCandidateV1 {
 
 type RunAI = (messages: ChatMessage[], signal?: AbortSignal) => Promise<string>
 
-function fail(message: string): never { throw new Error(`[ttrpg-player-harness] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_bfd76727ed3180c561845acf", `[ttrpg-player-harness] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 function record(value: unknown, label: string): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) fail(`${label}必须是对象`)
   return value as Record<string, unknown>
@@ -442,7 +443,7 @@ export async function adoptTtrpgPlayerActionCandidateV1(input: {
           reason: error instanceof Error ? error.message.slice(0, 1_000) : 'runtime-input-stale',
         })
       }
-      throw Object.assign(error instanceof Error ? error : new Error('AI 玩家候选已过期'), { snapshot })
+      throw Object.assign(error instanceof Error ? error : new SfProjectCopyError("/source_d007ebcdd55cf921b2c44c55", 'AI 玩家候选已过期'), { snapshot })
     }
     const step = snapshot.projection.steps[TTRPG_PLAYER_RUNTIME_STEP_ID_V1]
     if (candidate.requiresHumanConfirmation) {

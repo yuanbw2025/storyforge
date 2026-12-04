@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { ProductProductionCapabilityBindingV1 } from '../product-production/scheduler'
 import { canonicalProductProductionJsonV2, hashProductProductionValueV2 } from '../product-production/hash'
 import { assertExactRunArtifactBodySafeV1 } from '../memory/evidence-policy'
@@ -22,9 +23,9 @@ export function avgSoundBase64V1(data: ArrayBuffer) {
   return btoa(text)
 }
 export function avgSoundFromBase64V1(value: unknown): ArrayBuffer {
-  if (typeof value !== 'string' || value.length > 12 * 1024 * 1024 || value.length % 4 || /[^A-Za-z0-9+/=]/.test(value)) throw new Error('[avg-sound] 原始音频编码无效或越界')
+  if (typeof value !== 'string' || value.length > 12 * 1024 * 1024 || value.length % 4 || /[^A-Za-z0-9+/=]/.test(value)) throw new SfProjectCopyError("/source_0270f2976349bfee53a9cabb", '[avg-sound] 原始音频编码无效或越界')
   const decoded = atob(value)
-  if (btoa(decoded) !== value) throw new Error('[avg-sound] 原始音频编码不是准确规范字节')
+  if (btoa(decoded) !== value) throw new SfProjectCopyError("/source_0c6c7a311633a19277fa8177", '[avg-sound] 原始音频编码不是准确规范字节')
   return Uint8Array.from(decoded, c => c.charCodeAt(0)).buffer
 }
 function interrupted<T>(pending: Promise<T>, signal: AbortSignal): Promise<T> {
@@ -66,7 +67,7 @@ async function readIdentity(fetcher: Fetcher, parent?: AbortSignal) {
 /** Read-only local preflight; never loads a model or creates a production. */
 export async function resolveAvgLocalMusicCapabilityV1(fetcher: Fetcher = globalThis.fetch) {
   const capability = await readIdentity(fetcher)
-  if (capability.version !== 2 || !capability.journalId) throw new Error('[avg-sound] 旧版或记录身份缺失的音乐服务仅可只读核验，不能准备新生成')
+  if (capability.version !== 2 || !capability.journalId) throw new SfProjectCopyError("/source_bbda8b8f530fe5e0d84ddafd", '[avg-sound] 旧版或记录身份缺失的音乐服务仅可只读核验，不能准备新生成')
   const route = await avgLocalMusicRouteV1(capability)
   return { capability, ...route, binding: { requirementKey: AVG_SOUND_MUSIC_CAPABILITY_V1, adapterId: AVG_LOCAL_MUSIC_ADAPTER_V1,
     bindingHash: route.bindingHash, provider: 'storyforge-local-music', model: AVG_LOCAL_MUSIC_MODEL_V1 } satisfies ProductProductionCapabilityBindingV1 }
@@ -89,19 +90,19 @@ export function createConfiguredAvgSoundTransportV1(input: { declaration: unknow
       let dispatched = false, recorded = false
       try {
         avgKey(request.idempotencyKey, 'sound request id'); avgHash(req.identityHash, 'sound request identity')
-        if (request.signal.aborted || typeof request.onResponse !== 'function') throw new Error('preflight')
+        if (request.signal.aborted || typeof request.onResponse !== 'function') throw new SfProjectCopyError("/source_6f851dc660025ec06e880e89", 'preflight')
         let bridgeHash: string | null = null, jobId: string | null = null
         let capability: ReturnType<typeof parseAvgLocalMusicCapabilityV1> | null = null
         if (generated) {
-          if (!binding || !sound.musicBinding) throw new Error('unfrozen route')
+          if (!binding || !sound.musicBinding) throw new SfProjectCopyError("/source_e3577d25c3b0de7cc8726661", 'unfrozen route')
           const identity = await readIdentity(fetcher, controller.signal), route = await avgLocalMusicRouteV1(identity)
-          if (identity.version !== 2 || !identity.journalId || route.bindingHash !== binding.bindingHash || route.endpointRouteHash !== sound.musicBinding.endpointRouteHash) throw new Error('local bridge or journal changed')
+          if (identity.version !== 2 || !identity.journalId || route.bindingHash !== binding.bindingHash || route.endpointRouteHash !== sound.musicBinding.endpointRouteHash) throw new SfProjectCopyError("/source_5e5683b6813c94eb7949ccb2", 'local bridge or journal changed')
           bridgeHash = identity.bridgeHash
           capability = identity
           jobId = await hashAvgSoundBytesV1(new TextEncoder().encode(request.idempotencyKey).buffer)
         } else assertAvgLicensedSoundSourceV1(req)
         await request.beforeDispatch?.(capability)
-        if (controller.signal.aborted || request.signal.aborted) throw new Error('cancelled before dispatch')
+        if (controller.signal.aborted || request.signal.aborted) throw new SfProjectCopyError("/source_701d77c3ecf68712434cae52", 'cancelled before dispatch')
         const url = req.dispatch.operation === 'generate-music' ? `${AVG_LOCAL_SOUND_BASE_URL_V1}/audio/music`
           : `${AVG_LOCAL_SOUND_BASE_URL_V1}/library/audio/${req.dispatch.source.archiveHash}/${req.dispatch.source.memberHash}`
         dispatched = true
@@ -132,13 +133,13 @@ export function createConfiguredAvgSoundTransportV1(input: { declaration: unknow
           bodyBase64: bodyAllowed ? avgSoundBase64V1(body.data) : null, bodyOmitted: bodyAllowed ? null : 'policy',
           hashScope: body.complete ? 'full-body' : 'retained-prefix', automaticRetryAllowed: false })
         assertExactRunArtifactBodySafeV1({ artifactKind: 'raw-response', body: JSON.parse(evidence) })
-        if (await request.onResponse(evidence) === 'discarded-stale') throw new Error('stale response')
+        if (await request.onResponse(evidence) === 'discarded-stale') throw new SfProjectCopyError("/source_b398a038e9f9f4ed8cc250b0", 'stale response')
         recorded = true
         if (!body.complete || controller.signal.aborted || request.signal.aborted) throw new AvgSoundTransportErrorV1('result-unknown', '已发送但结果不完整/已取消，原记录保留且禁止重发')
         if (!response.ok || !bodyAllowed) throw new AvgSoundTransportErrorV1('response-recorded', `原声音响应HTTP ${response.status}已保存，未产生可用候选`)
         const valid = await validateAvgSoundProviderResultV1({ requirement: req, data: body.data, result: providerResult, jobId, bridgeHash,
           providerJournalId: capability?.journalId ?? null })
-        if (valid.mimeType !== contentType || generated && response.headers.get('x-request-id') !== jobId) throw new Error('original MIME/request id differs')
+        if (valid.mimeType !== contentType || generated && response.headers.get('x-request-id') !== jobId) throw new SfProjectCopyError("/source_7dc0efbbb4f29b5add61efeb", 'original MIME/request id differs')
         return { status: response.status, contentType: valid.mimeType, providerRequestId: jobId, result: providerResult,
           body: body.data, costUsd: 0, evidenceHash: await hashAvgSoundBytesV1(new TextEncoder().encode(evidence).buffer) }
       } catch (error) {

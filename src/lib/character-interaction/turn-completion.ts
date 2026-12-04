@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {CharacterInteractionRuntimeState} from '../types'
 import type {ChatNarrativeActionV1, ChatTurnCompletionV1} from '../types/chat-narrative'
 import {supportsChatActionChoiceMessagesV1} from './action-choice-message-evidence'
@@ -13,7 +14,7 @@ export function supportsChatTurnCompletionReviewV1(version: string | undefined):
   return version === CHAT_TURN_COMPLETION_REVIEWER_V1 || version === 'chat-narrative-action-review-v36' || (version === 'chat-narrative-action-review-v37' || version === 'chat-narrative-action-review-v38' || version === 'chat-narrative-action-review-v39' || version === 'chat-narrative-action-review-v40' || (version === 'chat-narrative-action-review-v41' || version === 'chat-narrative-action-review-v42'))
 }
 
-function fail(reason: string): never {throw new Error(`[chat-turn-completion] ${reason}`)}
+function fail(reason: string): never {throw ((sfErrorP0) => new SfProjectCopyError("/source_877d050419d994e41f73b31c", `[chat-turn-completion] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(reason)}`)}
 
 /** This is a disposition of the same reviewed action, not another speech,
  * consequence, goal state or model call. Historical actions omit it. */

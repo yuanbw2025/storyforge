@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { captureTextOpenWorldTaskExecutionInputV1, assertTextOpenWorldBuildNewWorkV1 } from './source-admission'
 import type { ChatResult } from '../ai/client'
 import { estimateTokens } from '../ai/context-budget'
@@ -142,7 +143,7 @@ interface StoryArchitectureDraftV1 {
 }
 
 function fail(message: string): never {
-  throw new Error(`[text-open-world-story-architecture] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_0ead4b3985f607e8181d2fb6", `[text-open-world-story-architecture] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function record(value: unknown, label: string): Record<string, unknown> {

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { parseAuthoringNodeSystemTextV1, parseAuthoringSystemTextRefV1 } from './system-text-contract'
 import {
   AUTHORING_GRAPH_VERSION,
@@ -10,19 +11,19 @@ import {
 
 function assertObject(value: unknown, label: string): asserts value is Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
-    throw new Error(`${label} 必须是对象。`)
+    throw ((sfErrorP08) => new SfProjectCopyError("/source_4a747097b1adff315666fc8a", `${sfErrorP08} 必须是对象。`, {p0: sfErrorP08}))(`${(label)}`)
   }
 }
 
 function parseAuthoringPort(value: unknown, label: string): AuthoringPortDefinition {
   assertObject(value, label)
   if (typeof value.id !== 'string' || typeof value.label !== 'string') {
-    throw new Error(`${label} 缺少 ID 或名称。`)
+    throw ((sfErrorP07) => new SfProjectCopyError("/source_bf743e2b3d3f54fbcd6382c0", `${sfErrorP07} 缺少 ID 或名称。`, {p0: sfErrorP07}))(`${(label)}`)
   }
-  if (!isAuthoringSemantic(value.semantic)) throw new Error(`${label} 使用未知语义。`)
-  if (value.cardinality !== 'one' && value.cardinality !== 'many') throw new Error(`${label} 基数无效。`)
+  if (!isAuthoringSemantic(value.semantic)) throw ((sfErrorP06) => new SfProjectCopyError("/source_d0bb254e4644158b94b03368", `${sfErrorP06} 使用未知语义。`, {p0: sfErrorP06}))(`${(label)}`)
+  if (value.cardinality !== 'one' && value.cardinality !== 'many') throw ((sfErrorP05) => new SfProjectCopyError("/source_5b8360cc26b74f9e66538ff3", `${sfErrorP05} 基数无效。`, {p0: sfErrorP05}))(`${(label)}`)
   if (!['canon', 'draft', 'candidate', 'control', 'any'].includes(String(value.state))) {
-    throw new Error(`${label} 状态无效。`)
+    throw ((sfErrorP04) => new SfProjectCopyError("/source_b2d6c8e904cf814e47ada693", `${sfErrorP04} 状态无效。`, {p0: sfErrorP04}))(`${(label)}`)
   }
   return value as unknown as AuthoringPortDefinition
 }
@@ -33,10 +34,10 @@ export function parseAuthoringGraph(value: string | null | undefined): Authoring
   const parsed = JSON.parse(value) as unknown
   assertObject(parsed, '节点图')
   if (parsed.version !== AUTHORING_GRAPH_VERSION) {
-    throw new Error(`不支持的节点图版本：${String(parsed.version)}`)
+    throw ((sfErrorP03) => new SfProjectCopyError("/source_cc9120efbecfcd6d53f2647e", `不支持的节点图版本：${sfErrorP03}`, {p0: sfErrorP03}))(`${(String(parsed.version))}`)
   }
   if (!Array.isArray(parsed.nodes) || !Array.isArray(parsed.edges)) {
-    throw new Error('领域节点图缺少 nodes 或 edges。')
+    throw new SfProjectCopyError("/source_2eaa263e0c7a86a71e7f43d4", '领域节点图缺少 nodes 或 edges。')
   }
   const viewport = parsed.viewport && typeof parsed.viewport === 'object'
     ? parsed.viewport as Record<string, unknown>
@@ -54,7 +55,7 @@ export function parseAuthoringGraph(value: string | null | undefined): Authoring
         || !Array.isArray(raw.inputs)
         || !Array.isArray(raw.outputs)
       ) {
-        throw new Error(`nodes[${index}] 结构无效。`)
+        throw ((sfErrorP02) => new SfProjectCopyError("/source_e115df2e94be2481c6d71799", `nodes[${sfErrorP02}] 结构无效。`, {p0: sfErrorP02}))(`${(index)}`)
       }
       const systemTextV1 = raw.systemTextV1 === undefined ? undefined : parseAuthoringNodeSystemTextV1(raw.systemTextV1)
       if (systemTextV1?.config?.request && (!raw.config || typeof raw.config !== 'object' || Array.isArray(raw.config)
@@ -79,7 +80,7 @@ export function parseAuthoringGraph(value: string | null | undefined): Authoring
         || typeof raw.targetNodeId !== 'string'
         || typeof raw.targetPortId !== 'string'
       ) {
-        throw new Error(`edges[${index}] 结构无效。`)
+        throw ((sfErrorP0) => new SfProjectCopyError("/source_1e74359f966117f2d7870c50", `edges[${sfErrorP0}] 结构无效。`, {p0: sfErrorP0}))(`${(index)}`)
       }
       return raw as unknown as AuthoringNodeGraph['edges'][number]
     }),

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { canonicalProductProductionJsonV2 } from '../product-production/hash'
 import type {
   ProductRuntimeEvent,
@@ -36,7 +37,7 @@ interface PlayerDisclosureScope {
   regionKeys: Set<string>
 }
 
-function fail(message: string): never { throw new Error(`[text-open-world-player-notifications] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_c0d3106554bb7ec3f3acafa1", `[text-open-world-player-notifications] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 function eventPayload(event: ProductRuntimeEvent): unknown {
   try { return JSON.parse(event.payloadJson) } catch { fail(`事件${event.sequence}不是合法JSON`) }
 }

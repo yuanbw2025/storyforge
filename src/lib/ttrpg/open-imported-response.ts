@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Historical output belongs to its original human. Reading never restores an executable candidate. */
 import { db } from '../db/schema'
 import type { WorkspaceScope } from '../types'
@@ -16,18 +17,18 @@ import { assertTtrpgOpenAgentEvidenceUnchangedV1 } from './open-model-call-evide
 
 /** Current human read authority is independent of permission to send another model request. */
 function assertHistoricalReader(authorization: TtrpgOpenAuthorizationV1, call: TtrpgOpenModelCallV1, viewerKey: string) {
-  if (call.skillId === 'prose.ttrpg-open-public-situation-propose' || call.skillId === 'prose.ttrpg-open-entity-propose') throw new Error('[ttrpg-imported-response] 共同局势历史需要独立定义审计，不能经旧回答入口转换或执行')
+  if (call.skillId === 'prose.ttrpg-open-public-situation-propose' || call.skillId === 'prose.ttrpg-open-entity-propose') throw new SfProjectCopyError("/source_f0bea03b439480592ea6438b", '[ttrpg-imported-response] 共同局势历史需要独立定义审计，不能经旧回答入口转换或执行')
   const requester = authorization.seats.find(seat => seat.viewerKey === viewerKey)
-  if (!requester || requester.controller === 'ai' || requester.assignmentState !== 'claimed') throw new Error('[ttrpg-imported-response] 需要当前本人已认领的真人席位')
+  if (!requester || requester.controller === 'ai' || requester.assignmentState !== 'claimed') throw new SfProjectCopyError("/source_683f819d2d23979e64bc64c0", '[ttrpg-imported-response] 需要当前本人已认领的真人席位')
   if (ttrpgOpenModelPurposeForSkillV1(call.skillId).actorRole === 'gm') {
     assertTtrpgOpenHumanHostV1(authorization, viewerKey)
-    if (call.skillId === 'prose.ttrpg-open-situation-propose' && requester.role !== 'gm') throw new Error('局势私域历史只允许当前真人 GM 读取')
-    if (call.actorKey !== 'gm') throw new Error('[ttrpg-imported-response] 原回答的主持角色无效')
+    if (call.skillId === 'prose.ttrpg-open-situation-propose' && requester.role !== 'gm') throw new SfProjectCopyError("/source_d5f870249d13f7d221a42e80", '局势私域历史只允许当前真人 GM 读取')
+    if (call.actorKey !== 'gm') throw new SfProjectCopyError("/source_726aac1ee18f86a653266472", '[ttrpg-imported-response] 原回答的主持角色无效')
   } else {
     const actor = authorization.seats.find(seat => seat.actorKey === call.actorKey)
     if (!actor || !authorization.selectedActorKeys.includes(call.actorKey) || (requester.actorKey !== call.actorKey
       && (!['ai', 'hybrid'].includes(actor.controller) || !authorization.approvalBindings.some(binding => binding.companionActorKey === call.actorKey
-        && binding.approverSeatKeys.includes(requester.seatKey))))) throw new Error('[ttrpg-imported-response] 当前没有该角色的历史复核权限')
+        && binding.approverSeatKeys.includes(requester.seatKey))))) throw new SfProjectCopyError("/source_a46421d87726a5da6432391a", '[ttrpg-imported-response] 当前没有该角色的历史复核权限')
   }
 }
 
@@ -53,7 +54,7 @@ export async function listTtrpgOpenHistoricalResponsesV1(input: HistoricalInput)
     const owners = origins.filter(row => row.origin.sessionKey === runtime.sessionKey && row.origin.contractHash === call.runContractHash
       && row.origin.events.some(event => event.type === 'model.requested' && event.payload.stepId === call.stepId
         && event.payload.attempt === call.attempt && event.payload.bindingHash === call.requestHash))
-    if (owners.length > 1) throw new Error('[ttrpg-imported-response] 原回答不能唯一定位')
+    if (owners.length > 1) throw new SfProjectCopyError("/source_9343d95653d4b9398a9b0310", '[ttrpg-imported-response] 原回答不能唯一定位')
     if (owners.length) result.push({ runId: owners[0].runId, requestKey: call.requestKey,
       purpose: ({ intent: '行动建议', companion: '队友行动', 'kp-narration': 'KP 叙述', 'stage-brief': '阶段复盘', 'situation-proposal': '私域局势候选', 'oracle-interpret': 'Oracle 解释', 'fact-normalize': '事实整理' })[purpose] })
   }
@@ -70,7 +71,7 @@ export async function readTtrpgOpenHistoricalResponseV1(input: HistoricalInput &
   const epoch = runtime?.openRun?.coordination.epochs.find(row => row.epochKey === call?.authorizationEpochKey)
   if (!runtime?.authorization || !call || call.status !== 'succeeded' || !call.responseArtifactHash || !call.terminalRef
     || !call.usage || call.usage.inputTokens === null || call.usage.outputTokens === null
-    || (call.narrationBinding?.viewerKey ?? epoch?.viewerKey) !== input.viewerKey) throw new Error('[ttrpg-imported-response] 缺少本人原始成功回答及用量')
+    || (call.narrationBinding?.viewerKey ?? epoch?.viewerKey) !== input.viewerKey) throw new SfProjectCopyError("/source_ffdc65fbf9cb623ad88936d2", '[ttrpg-imported-response] 缺少本人原始成功回答及用量')
   const authorize = async () => {
     assertTtrpgOpenAuthorizationCurrentV1({ authorization: runtime.authorization!,
       participants: await readTtrpgSessionParticipantsV2(input.sessionId), viewerKey: input.viewerKey })
@@ -78,22 +79,22 @@ export async function readTtrpgOpenHistoricalResponseV1(input: HistoricalInput &
   }
   await authorize()
   const owner = await readTtrpgOpenImportedCallOwnerV1(input)
-  if (!owner) throw new Error('[ttrpg-imported-response] 缺少可回读的原始运行证明')
+  if (!owner) throw new SfProjectCopyError("/source_f7e9c81ac5f286d4d411d8d0", '[ttrpg-imported-response] 缺少可回读的原始运行证明')
   const terminal = await db.productRuntimeEvents.where('[sessionId+sequence]').equals([input.sessionId, call.terminalRef.sequence]).first()
   const originalTerminal = terminal?.type === 'ttrpg.open.call.finished' ? JSON.parse(terminal.payloadJson) : null
   // A later explicit rejection does not rewrite the original successful transport receipt.
   const transportIdentity = (value: TtrpgOpenModelCallV1) => { const copy = { ...value };delete copy.intentRejection;return copy }
   if (call.terminalRef.sessionKey !== runtime.sessionKey || originalTerminal?.viewerKey !== input.viewerKey
-    || stable(transportIdentity(parseTtrpgOpenModelCallV1(originalTerminal.call))) !== stable(transportIdentity(call))) throw new Error('[ttrpg-imported-response] 成功状态与实际原始事件不一致')
+    || stable(transportIdentity(parseTtrpgOpenModelCallV1(originalTerminal.call))) !== stable(transportIdentity(call))) throw new SfProjectCopyError("/source_ea7d71463fb3288103ad55ba", '[ttrpg-imported-response] 成功状态与实际原始事件不一致')
   const responded = owner.origin.events.filter(event => event.type === 'model.responded' && event.payload.stepId === call.stepId
     && event.payload.attempt === call.attempt && event.payload.outputHash === call.responseArtifactHash)
   const receipts = owner.origin.events.filter(event => event.type === 'evidence.artifact.recorded' && event.payload.artifactKind === 'raw-response'
     && event.payload.stepId === call.stepId && event.payload.attempt === call.attempt && event.payload.contentHash === call.responseArtifactHash)
-  if (responded.length !== 1 || receipts.length !== 1) throw new Error('[ttrpg-imported-response] 缺少同一次实际响应与工件回执')
+  if (responded.length !== 1 || receipts.length !== 1) throw new SfProjectCopyError("/source_cd525a26b0d3c1c9df210739", '[ttrpg-imported-response] 缺少同一次实际响应与工件回执')
   const text = await readAgentRunArtifactExactV1({ projectId: input.scope.projectId, artifactKind: 'raw-response', contentHash: call.responseArtifactHash })
   await assertTtrpgOpenAgentEvidenceUnchangedV1(owner.evidence)
   await authorize()
-  if (stable(before) !== stable(await readProductRuntimeStateVersion(input.sessionId))) throw new Error('[ttrpg-imported-response] 读取期间团局已变化，请重新打开')
+  if (stable(before) !== stable(await readProductRuntimeStateVersion(input.sessionId))) throw new SfProjectCopyError("/source_2f129a7ce078fbb74eb4bd6c", '[ttrpg-imported-response] 读取期间团局已变化，请重新打开')
   return { requestKey: call.requestKey, rawResponseHash: call.responseArtifactHash, originHash: owner.origin.originHash,
     text, usage: structuredClone(call.usage), executable: false as const }
 }

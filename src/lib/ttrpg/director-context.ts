@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ttrpgCampaignNavigationV1 } from './campaign-navigation'
 import { hashCanonicalValue } from '../agent/run/hash'
 import type { AssembleContextInput } from '../registry/types'
@@ -13,7 +14,7 @@ export function ttrpgDirectorOptionsV1(state: ProductRuntimeState, campaign: Ttr
   const product = state.ttrpg?.product, scene = campaign.scenes.find(item => item.sceneKey === state.ttrpg?.scene?.sceneKey)
   const action = product?.actionHistory[product.actionHistory.length - 1]
   if (!product?.sessionZero.completed || product.safety.status !== 'active' || product.ending || !scene || !action?.receipt
-    || action.receipt.context.sceneKey !== scene.sceneKey) throw new Error('[ttrpg-director] 当前没有可主持的已结算行动')
+    || action.receipt.context.sceneKey !== scene.sceneKey) throw new SfProjectCopyError("/source_9c5f83fc7c2cc2738351f16b", '[ttrpg-director] 当前没有可主持的已结算行动')
   const isPlayer = campaign.characterTemplates.some(actor => actor.characterKey === action.actorKey && actor.role === 'player')
   const failed = action.outcome === 'failure' || action.outcome === 'critical-failure'
   const eligibleReveals = !isPlayer ? [] : campaign.clues.flatMap(clue => {
@@ -31,7 +32,7 @@ export function ttrpgDirectorOptionsV1(state: ProductRuntimeState, campaign: Ttr
 export function assertTtrpgDirectorAuthorityV1(participants: TtrpgSessionParticipantRecordV2[]) {
   const gm = participants.find(seat => seat.role === 'gm')
   if (!gm || !['ai', 'hybrid'].includes(gm.controller) || !gm.consent.aiIdentityDisclosed || !gm.consent.safetyBoundariesAccepted)
-    throw new Error('[ttrpg-director] 尚未授权 AI KP 主持')
+    throw new SfProjectCopyError("/source_3e2b381edb8f404d772413d9", '[ttrpg-director] 尚未授权 AI KP 主持')
   return gm
 }
 export async function captureTtrpgDirectorViewV1(input: { scope: WorkspaceScope; productRuntimeSessionId: number }) {
@@ -42,7 +43,7 @@ export async function captureTtrpgDirectorViewV1(input: { scope: WorkspaceScope;
   const gm = assertTtrpgDirectorAuthorityV1(participants)
   const options = ttrpgDirectorOptionsV1(state, campaign)
   if (state.ttrpg?.product?.directorDecisions?.some(item => item.basisActionSequence === options.basisActionSequence))
-    throw new Error('[ttrpg-director] 本次行动已经主持')
+    throw new SfProjectCopyError("/source_9ffd2dc4a438b53e7ebde360", '[ttrpg-director] 本次行动已经主持')
   const view = { schema: 'storyforge.ttrpg-director-view', version: 1, gmView, options,
     priorDecisions: state.ttrpg!.product!.directorDecisions ?? [] }
   return { view, worldGroupId: gmView.session.worldGroupId, releaseHash: gmView.session.releaseHash,
@@ -53,9 +54,9 @@ export function parseTtrpgDirectorOutputV1(output: string, view: Awaited<ReturnT
   if (plan.revealClueKeys.some(key => !view.options.eligibleReveals.some(item => item.clueKey === key))
     || plan.recommendedSceneKeys.some(key => !view.options.nextScenes.some(item => item.sceneKey === key))
     || plan.recommendedEndingKeys.some(key => !view.options.eligibleEndings.some(item => item.endingKey === key)))
-    throw new Error('[ttrpg-director] 决策超出冻结规则、线索或场景权限')
-  if (plan.pacing === 'conclude' && !plan.recommendedEndingKeys.length) throw new Error('[ttrpg-director] 尚未满足结局条件')
-  if (plan.pacing === 'move' && !plan.recommendedSceneKeys.length) throw new Error('[ttrpg-director] 缺少可选后继场景')
+    throw new SfProjectCopyError("/source_c9b703a99f2858777c32e5ea", '[ttrpg-director] 决策超出冻结规则、线索或场景权限')
+  if (plan.pacing === 'conclude' && !plan.recommendedEndingKeys.length) throw new SfProjectCopyError("/source_4ed879d7e49edb28959f6eaf", '[ttrpg-director] 尚未满足结局条件')
+  if (plan.pacing === 'move' && !plan.recommendedSceneKeys.length) throw new SfProjectCopyError("/source_6bddf2abd2e075e0fcb73497", '[ttrpg-director] 缺少可选后继场景')
   return plan
 }
 export async function readTtrpgDirectorContextV1(input: AssembleContextInput): Promise<string> {

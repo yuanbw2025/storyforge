@@ -1,10 +1,11 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {CharacterInteractionRuntimeState} from '../types'
 import {CHAT_INQUIRY_REVIEW_CHECKS_V1, type ChatInquiryResultV1, type ChatInquiryReviewV1, type ChatNarrativeStateV1} from '../types/chat-narrative'
 import {isChatMessageRetrievableV1} from './narrative-retrieval'
 import {recordChatFactEvidenceV1} from './fact-evidence'
 import {chatInquiryContextForVersionV1, parseChatInquiryEvidenceVersionV1} from './inquiry-evidence'
 
-function fail(message: string): never {throw new Error(`[chat-inquiry] ${message}`)}
+function fail(message: string): never {throw ((sfErrorP0) => new SfProjectCopyError("/source_ce7e8ac80144a948cafe6521", `[chat-inquiry] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)}
 function object(value: unknown, fields: string): asserts value is Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).sort().join(',') !== fields.split(',').sort().join(',')) fail('询问结果字段无效')
 }

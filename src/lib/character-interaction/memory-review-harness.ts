@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
 import {boundedChatOutputTokensV1} from './action-output-contract'
 import {chat, resolveRequestConfig} from '../ai/client'
@@ -13,7 +14,7 @@ import {readChatMemoryReviewSourceV1} from './memory-review-source'
 import type {ChatMessage, WorkspaceScope} from '../types'
 import type {InteractionMemoryCandidateV1, InteractionRuntimeGenerationInputV1} from './harness'
 
-function fail(message: string): never {throw new Error(`[chat-memory-review] ${message}`)}
+function fail(message: string): never {throw ((sfErrorP0) => new SfProjectCopyError("/source_8f0d4b443323c1e5b6562fb3", `[chat-memory-review] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)}
 async function append(scope: WorkspaceScope, snapshot: AgentRunSnapshotV1, type: Parameters<typeof appendAgentRunEventV1>[0]['type'], payload: unknown) {
   return appendAgentRunEventV1({scope, runId: snapshot.run.id, productRuntimeSessionId: snapshot.run.productRuntimeSessionId!,
     type, payload, expectedLastSequence: snapshot.projection.lastSequence} as Parameters<typeof appendAgentRunEventV1>[0])

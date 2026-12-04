@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { TtrpgViewerProjectionV1 } from '../ttrpg/viewer-projection'
 import type { OnlineDiceCommitmentSeriesV1 } from './verifiable-dice'
 
@@ -20,7 +21,7 @@ export interface OnlineTtrpgRoomProjectionV1 {
 }
 
 function fail(message: string): never {
-  throw new Error(`[online-ttrpg-projection] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_ce1341b351a78fe8eef2458e", `[online-ttrpg-projection] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function record(value: unknown, label: string): Record<string, unknown> {

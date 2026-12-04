@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { FrozenRuntimeMediaAssetV2 } from '../types'
 import { hashProductProductionValueV2 } from '../product-production/hash'
 import { avgHash, avgKey, avgNumber, avgProtocolBody, avgRecord, avgText } from './protocol-validation'
@@ -42,7 +43,7 @@ export interface AvgSoundLocalRepairV1 {
 export function parseAvgSoundLocalRepairV1(value: unknown): AvgSoundLocalRepairV1 {
   const r = avgRecord(avgProtocolBody(value), ['schema', 'version', 'source', 'sourceBuildRevision', 'sourceScope',
     'sourcePlan', 'sourceAsset', 'parent', 'recipe', 'declaration'], 'local sound repair')
-  if (r.schema !== 'storyforge.avg.sound-local-repair' || r.version !== 1) throw new Error('[avg-sound-repair] 局部返修合同版本无效')
+  if (r.schema !== 'storyforge.avg.sound-local-repair' || r.version !== 1) throw new SfProjectCopyError("/source_50c54465f8ce3286856c049c", '[avg-sound-repair] 局部返修合同版本无效')
   const source = parseAvgGeneratedSoundSource(r.source), sourceScope = parseAvgSoundPlanningScopeV1(r.sourceScope)
   const sourcePlan = parseAvgSoundPlanV1(r.sourcePlan), recipe = parseAvgAudioProcessingRecipe(r.recipe)
   const sourceAsset = parseAvgExecutableStageV1({ version: 1, cues: [], assets: [r.sourceAsset] }).assets[0]!
@@ -50,25 +51,25 @@ export function parseAvgSoundLocalRepairV1(value: unknown): AvgSoundLocalRepairV
   const entry = sourcePlan.entries.find(e => e.requirementKey === source.requirementKey)
   if (!t || !entry || sourcePlan.entries.length !== sourceScope.templates.length
     || sourcePlan.entries.some(e => !sourceScope.templates.some(t => t.requirementKey === e.requirementKey))) {
-    throw new Error('[avg-sound-repair] 须保留完整原声音范围与方案，不能裁成单项后重算请求')
+    throw new SfProjectCopyError("/source_75d316bd430e2270d4dc48cf", '[avg-sound-repair] 须保留完整原声音范围与方案，不能裁成单项后重算请求')
   }
   const contentHash = source.version === 2 ? source.processing.contentHash : source.raw.contentHash
   if (sourceAsset.assetKey !== t.assetKey || sourceAsset.kind !== t.channel || sourceAsset.sceneTag !== t.consumer.sceneKey
     || sourceAsset.characterTag !== '' || sourceAsset.mimeType !== 'audio/wav'
     || sourceAsset.contentHash !== contentHash || sourceAsset.blobContentHash !== contentHash
     || sourceAsset.byteSize < 44 || sourceAsset.byteSize > 8 * 1024 * 1024) {
-    throw new Error('[avg-sound-repair] 返修须选择准确已采用WAV声音，不能转码OGG或替换消费槽')
+    throw new SfProjectCopyError("/source_bbf5fa139b23f28e8d0caa83", '[avg-sound-repair] 返修须选择准确已采用WAV声音，不能转码OGG或替换消费槽')
   }
   const durationMs = avgNumber(sourceAsset.durationMs, 'adopted sound duration', 1, 120_000, false)
-  if (recipe.maximumDurationMs < durationMs) throw new Error('[avg-sound-repair] 加工时长上限短于准确已采用声音')
+  if (recipe.maximumDurationMs < durationMs) throw new SfProjectCopyError("/source_aefc4fa5956212044647c989", '[avg-sound-repair] 加工时长上限短于准确已采用声音')
   if (t.source.kind === 'licensed-library') {
     const key = entry.librarySourceKey, member = sourceScope.librarySources.find(s => s.sourceKey === key)
     if (entry.prompt !== null || key === null || !t.source.allowedSourceKeys.includes(key)
       || !member || !member.memberPath.toLowerCase().endsWith('.wav') || source.raw.contentHash !== member.memberHash) {
-      throw new Error('[avg-sound-repair] 所选原库成员必须是准确WAV，不能把OGG暗转为加工来源')
+      throw new SfProjectCopyError("/source_bc99d73c6dc2a36376ada266", '[avg-sound-repair] 所选原库成员必须是准确WAV，不能把OGG暗转为加工来源')
     }
   } else if (entry.prompt === null || entry.librarySourceKey !== null) {
-    throw new Error('[avg-sound-repair] 所选原音乐必须保留准确生成说明')
+    throw new SfProjectCopyError("/source_e8b8cf3aeaa1a97b5a0d4a95", '[avg-sound-repair] 所选原音乐必须保留准确生成说明')
   }
   const p = avgRecord(r.parent, ['productionKey', 'buildNumber', 'buildRevision', 'briefHash', 'planHash', 'previewHash', 'manifestHash'], 'sound repair parent Preview')
   const parent: AvgSoundLocalRepairParentV1 = { productionKey: avgKey(p.productionKey, 'sound repair parent production'),
@@ -77,7 +78,7 @@ export function parseAvgSoundLocalRepairV1(value: unknown): AvgSoundLocalRepairV
     briefHash: avgHash(p.briefHash, 'sound repair parent Brief'), planHash: avgHash(p.planHash, 'sound repair parent Plan'),
     previewHash: avgHash(p.previewHash, 'sound repair parent Preview'), manifestHash: avgHash(p.manifestHash, 'sound repair parent manifest') }
   if (parent.productionKey === source.productionKey && source.buildNumber > parent.buildNumber) {
-    throw new Error('[avg-sound-repair] 原采用声音不能来自父预览之后的版本')
+    throw new SfProjectCopyError("/source_c0f97067b9a3a59fd6e83793", '[avg-sound-repair] 原采用声音不能来自父预览之后的版本')
   }
   return { schema: r.schema, version: 1, source, sourceBuildRevision: avgNumber(r.sourceBuildRevision, 'sound repair source revision', 0, 1e9),
     sourceScope, sourcePlan, sourceAsset, parent, recipe, declaration: avgText(r.declaration, 'sound repair declaration', 2000) }
@@ -92,7 +93,7 @@ export async function assertAvgSoundLocalRepairV1(value: unknown) {
   const requirement = compiled.requirements.find(r => r.template.requirementKey === repair.source.requirementKey)
   if (await hashProductProductionValueV2(compiled) !== repair.source.compiled.contentHash
     || !requirement || requirement.identityHash !== repair.source.requestIdentityHash) {
-    throw new Error('[avg-sound-repair] 完整原compiled hash或所选原请求身份已变化，不能裁编或改写原请求')
+    throw new SfProjectCopyError("/source_43299a0f3b97ce756739ac45", '[avg-sound-repair] 完整原compiled hash或所选原请求身份已变化，不能裁编或改写原请求')
   }
   return { repair, compiled, requirement }
 }

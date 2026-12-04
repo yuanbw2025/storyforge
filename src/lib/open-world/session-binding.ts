@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { canonicalProductProductionJsonV2 } from '../product-production/hash'
 import {
   verifyFormalRuntimeSourceV1,
@@ -10,7 +11,7 @@ import type {
 } from '../types'
 import { parseTextOpenWorldSessionProjectionV1 } from './session-projection'
 
-function fail(message: string): never { throw new Error(`[text-open-world-binding] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_aaced336ed1f97c1ad0b79b5", `[text-open-world-binding] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 function packageMatches(
   projection: TextOpenWorldSessionProjectionV1,
   runtimePackage: TextOpenWorldRuntimePackageV1,

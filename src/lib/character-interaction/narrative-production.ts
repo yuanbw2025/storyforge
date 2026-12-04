@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { LangCode } from '../../i18n/catalog'
 import { productProductionText } from '../../i18n/product-production'
 import {chatOpeningAgencyCreationRuleV2} from './opening-agency'
@@ -41,7 +42,7 @@ export interface ChatSituationSelectionV1 {
   authorCommandId: string
 }
 
-function fail(message: string): never {throw new Error(`[chat-production] ${message}`)}
+function fail(message: string): never {throw ((sfErrorP0) => new SfProjectCopyError("/source_9d93e2c43bec52fcb6141240", `[chat-production] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)}
 function record(value: unknown, fields: string): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).sort().join(',') !== fields.split(',').sort().join(',')) fail('情境生产字段无效')
   return value as Record<string, unknown>

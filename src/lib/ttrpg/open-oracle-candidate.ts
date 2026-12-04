@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Model-owned text stays a candidate. Only this closed proposal shape can enter fact validation. */
 import type { CreativeArtifactV1 } from '../agent/creative-reliability'
 import type { TtrpgOpenOracleFactProposalV1 } from './open-fact-ledger'
@@ -113,7 +114,7 @@ export async function verifyTtrpgOpenOracleCandidateProofV1(input: TtrpgOpenCand
     ? await readTtrpgOpenFactNormalizationCandidateV1(input) : await readTtrpgOpenOracleCandidateV1(input)
   if (!candidate || candidate.candidateHash !== input.candidateHash || !candidate.interpretation || candidate.facts === null
     || !['ready', 'usable-with-warnings'].includes(candidate.artifact.status)) {
-    throw new Error('[ttrpg-open-oracle] 候选需要修订、已受阻或不是本次确认的版本')
+    throw new SfProjectCopyError("/source_0c4265aa2123747af59a8e14", '[ttrpg-open-oracle] 候选需要修订、已受阻或不是本次确认的版本')
   }
   if (call?.supportSlot && (candidate.normalizationOf?.reviewHash !== call.supportSlot.sourceHash
     || JSON.stringify(candidate.normalizationOf.sourceRef) !== JSON.stringify(call.supportSlot.sourceRef))) p.fail('归一候选与冻结的已确认来源不一致')

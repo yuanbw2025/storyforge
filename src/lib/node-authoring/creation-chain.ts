@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { LangCode } from '../../i18n/catalog'
 import { withNewOfficialGraphDefaultsV1 } from '../../i18n/node-defaults'
 import { nanoid } from 'nanoid'
@@ -39,7 +40,7 @@ function node(
   config: Record<string, unknown> = {},
 ): AuthoringNodeInstance {
   const template = AUTHORING_NODE_BY_ID.get(templateId)
-  if (!template) throw new Error(`完整创作链缺少节点模板：${templateId}`)
+  if (!template) throw ((sfErrorP0) => new SfProjectCopyError("/source_f9e70ee1fa4aa62442436266", `完整创作链缺少节点模板：${sfErrorP0}`, {p0: sfErrorP0}))(`${(templateId)}`)
   return {
     id: AUTHORING_CREATION_CHAIN_NODE_IDS[key],
     templateId,

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { assertAtlasPaintPackageV2, type AtlasPaintPackageV2 } from '../world-map/atlas/paint-package'
 import type { AtlasViewStyle } from '../world-map/atlas/view-style'
 import type { AtlasSymbolStyle } from '../world-map/atlas/symbols'
@@ -10,7 +11,7 @@ interface Entry { owner: string; art: AtlasPaintPackageV2; error?: string }
 const memory = new Map<string, Entry>()
 const queues = new Map<string, Promise<unknown>>()
 function cacheKey(owner: string, style: AtlasViewStyle, symbols: AtlasSymbolStyle) {
-  if (!owner || owner.length > 300) throw Error('地图视图缺少有效归属。')
+  if (!owner || owner.length > 300) throw new SfProjectCopyError("/source_11f79d11b66a87520551992d", '地图视图缺少有效归属。')
   return prefix + encodeURIComponent(owner) + '/' + style + '/' + symbols
 }
 function serial<T>(key: string, task: () => Promise<T>): Promise<T> {
@@ -26,7 +27,7 @@ export async function readAtlasView(owner: string, style: AtlasViewStyle, symbol
   const value = await authorViewCache.get(key) as Entry | undefined
   if (!value) return undefined
   assertAtlasPaintPackageV2(value.art)
-  if (value.owner !== owner || value.art.style !== style || value.art.symbols !== symbols) throw Error('本机增强图归属无效。')
+  if (value.owner !== owner || value.art.style !== style || value.art.symbols !== symbols) throw new SfProjectCopyError("/source_28baa721a8cd02dca34a6257", '本机增强图归属无效。')
   memory.set(key, value)
   return structuredClone(value)
 }

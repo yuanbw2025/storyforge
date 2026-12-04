@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /**
  * WEH-0D · local candidate draft persistence coordinator.
  *
@@ -38,7 +39,7 @@ const entries = new Map<string, CandidateDraftEntryV1>()
 
 function normalizeKey(key: string): string {
   const normalized = key.trim()
-  if (!normalized) throw new Error('Candidate draft key 不能为空')
+  if (!normalized) throw new SfProjectCopyError("/source_dfd0b3a550359de88e107a1b", 'Candidate draft key 不能为空')
   return normalized
 }
 
@@ -186,7 +187,7 @@ export function candidateDraftDiagnosticsV1(): Array<{
 
 /** Test-only reset. In-flight browser storage operations cannot be cancelled. */
 export function resetCandidateDraftCoordinatorForTestsV1(): void {
-  if (import.meta.env.PROD) throw new Error('生产环境不能重置 CandidateDraftCoordinator')
+  if (import.meta.env.PROD) throw new SfProjectCopyError("/source_dcd3ea317cddb18cfddfd4c6", '生产环境不能重置 CandidateDraftCoordinator')
   for (const entry of entries.values()) clearTimer(entry)
   entries.clear()
 }

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Reconcile model runs superseded by a real human narration; never send a request. */
 import { db } from '../db/schema'
 import type { WorkspaceScope } from '../types'
@@ -63,25 +64,25 @@ export async function readTtrpgOpenHumanNarrationRepairKeysV1(input: NarrationOw
 export async function reconcileTtrpgOpenHumanNarrationV1(input: { scope: WorkspaceScope; sessionId: number; operationKey: string; viewerKey: string }) {
   await assertInstanceBinding(input.sessionId, input.scope)
   const runtime = parseTtrpgRuntimeStateV2((await readProductRuntimeState(input.sessionId)).ttrpg), receipt = runtime?.openRun?.narrations?.find(r => r.binding.operationKey === input.operationKey)
-  if (!runtime?.authorization || !receipt || isTtrpgOpenModelNarrationReceiptV1(receipt) || receipt.sourceRef.sessionKey !== runtime.sessionKey || receipt.binding.viewerKey !== input.viewerKey) throw new Error('缺少本人在本团局实际保存的人工叙述')
+  if (!runtime?.authorization || !receipt || isTtrpgOpenModelNarrationReceiptV1(receipt) || receipt.sourceRef.sessionKey !== runtime.sessionKey || receipt.binding.viewerKey !== input.viewerKey) throw new SfProjectCopyError("/source_0dc49ec61557d7d6826210cd", '缺少本人在本团局实际保存的人工叙述')
   assertTtrpgOpenAuthorizationCurrentV1({ authorization: runtime.authorization, participants: await readTtrpgSessionParticipantsV2(input.sessionId), viewerKey: input.viewerKey })
   assertTtrpgOpenHumanHostV1(runtime.authorization, input.viewerKey)
   const event = await db.productRuntimeEvents.where('[sessionId+sequence]').equals([input.sessionId, receipt.sourceRef.sequence]).first()
-  if (!event || event.type !== 'ttrpg.open.narration.recorded' || stable(parseTtrpgOpenNarrationReceiptV1(JSON.parse(event.payloadJson).receipt)) !== stable(receipt)) throw new Error('人工叙述回执没有原始提交事件')
+  if (!event || event.type !== 'ttrpg.open.narration.recorded' || stable(parseTtrpgOpenNarrationReceiptV1(JSON.parse(event.payloadJson).receipt)) !== stable(receipt)) throw new SfProjectCopyError("/source_d39ef6e5f54fe70ed8745ff5", '人工叙述回执没有原始提交事件')
   for (const previous of receipt.basis.previousRequests) {
     const call = runtime.openRun!.coordination.calls.find(c => c.requestKey === previous.requestKey)
     if (!call || call.skillId !== 'prose.ttrpg-open-kp' || call.narrationBinding?.operationKey !== receipt.binding.operationKey
       || call.narrationBinding.viewerKey !== input.viewerKey || previous.status !== call.status
-      || stable(previous.terminalRef) !== stable(call.terminalRef) || previous.responseArtifactHash !== call.responseArtifactHash) throw new Error('原模型记录已变化，不能伪造停止回执')
+      || stable(previous.terminalRef) !== stable(call.terminalRef) || previous.responseArtifactHash !== call.responseArtifactHash) throw new SfProjectCopyError("/source_67e323fcd96cc2374d936f86", '原模型记录已变化，不能伪造停止回执')
     let owner = await narrationRequestOwner(input, call)
-    if (!owner) throw new Error('原模型缺少准确的运行与输入证明，人工叙述已保留，请找回原证据')
+    if (!owner) throw new SfProjectCopyError("/source_ff5f55d57c888923cdb8631b", '原模型缺少准确的运行与输入证明，人工叙述已保留，请找回原证据')
     for (let attempt = 0; attempt < 12; attempt++) {
       try {
         owner = await narrationRequestOwner(input, call)
-        if (!owner) throw new Error('原模型运行证明已变化，不能完成替代回执')
+        if (!owner) throw new SfProjectCopyError("/source_fa404304c8c623cfc5b92924", '原模型运行证明已变化，不能完成替代回执')
         const snapshot = await readInstanceAgentRunV1(input.scope, owner.runId), step = snapshot.projection.steps[call.stepId]
         if (snapshot.projection.state === 'failed' || snapshot.projection.state === 'cancelled') break
-        if (!step || step.confirmation === 'adopt' || snapshot.projection.state === 'completed') throw new Error('原模型已被采用，不能改写为人工替代')
+        if (!step || step.confirmation === 'adopt' || snapshot.projection.state === 'completed') throw new SfProjectCopyError("/source_2095b463695f90205f05a10c", '原模型已被采用，不能改写为人工替代')
         const candidate = owner.origin ? null : await readTtrpgOpenKpCandidateV1({ ...input, runId: owner.runId, requestKey: call.requestKey })
         const candidateHash = owner.origin && step.candidateHash && owner.origin.events.some(e => e.type === 'candidate.persisted'
           && e.payload.stepId === call.stepId && e.payload.attempt === call.attempt && e.payload.candidateHash === step.candidateHash)
@@ -93,7 +94,7 @@ export async function reconcileTtrpgOpenHumanNarrationV1(input: { scope: Workspa
           await recordAgentRunArtifactV1({ scope: input.scope, productRuntimeSessionId: input.sessionId, runId: owner.runId, artifactKind: 'source-snapshot', content,
             stepId: call.stepId, attempt: call.attempt, expectedLastSequence: snapshot.projection.lastSequence });continue
         }
-        if (await readAgentRunArtifactExactV1({ projectId: input.scope.projectId, artifactKind: 'source-snapshot', contentHash }) !== content) throw new Error('人工替代的停止依据缺失或已变化')
+        if (await readAgentRunArtifactExactV1({ projectId: input.scope.projectId, artifactKind: 'source-snapshot', contentHash }) !== content) throw new SfProjectCopyError("/source_cb96323d5759759fb1c9bba3", '人工替代的停止依据缺失或已变化')
         if (candidateHash && step.candidateHash === candidateHash && step.status === 'awaiting_confirmation' && !step.confirmation) {
           await appendAgentRunEventV1({ scope: input.scope, productRuntimeSessionId: input.sessionId, runId: owner.runId, type: 'confirmation.recorded',
             payload: { stepId: call.stepId, candidateHash, decision: 'reject' }, expectedLastSequence: snapshot.projection.lastSequence });continue
@@ -102,10 +103,10 @@ export async function reconcileTtrpgOpenHumanNarrationV1(input: { scope: Workspa
         break
       } catch (error) {
         if (!(error instanceof AgentRunStoreError && error.code === 'sequence_conflict') && !(error instanceof AgentRunArtifactStoreError && error.code === 'sequence-conflict')) throw error
-        if (attempt === 11) throw new Error('原模型停止回执持续竞争，请读取已保存的人工叙述后重试')
+        if (attempt === 11) throw new SfProjectCopyError("/source_4ddca2b8c8ee558f8f79239d", '原模型停止回执持续竞争，请读取已保存的人工叙述后重试')
       }
     }
     const terminal = await readInstanceAgentRunV1(input.scope, owner!.runId)
-    if (!['failed', 'cancelled'].includes(terminal.projection.state)) throw new Error('原候选停止回执尚未完成，请重试已保存的人工叙述')
+    if (!['failed', 'cancelled'].includes(terminal.projection.state)) throw new SfProjectCopyError("/source_f07a9b901fd7d67cca577da8", '原候选停止回执尚未完成，请重试已保存的人工叙述')
   }
 }

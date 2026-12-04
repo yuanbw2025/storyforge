@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {ChatActionChoiceV1} from './action-choice-contract'
 import type {InteractionContextWindow} from './runtime'
 import {supportsChatPlayerAcknowledgementV1, assertChatPlayerAcknowledgementContextV1} from './player-acknowledgement-control'
@@ -34,7 +35,7 @@ export function chatChoiceContinuationExpressionRuleV1(version: string | undefin
     : CHAT_CHOICE_CONTINUATION_EXPRESSION_RULE_V1
 }
 
-function fail(reason: string): never {throw new Error(`[chat-choice-continuation] ${reason}`)}
+function fail(reason: string): never {throw ((sfErrorP0) => new SfProjectCopyError("/source_8b9764bd32387a4bf4aed8ed", `[chat-choice-continuation] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(reason)}`)}
 
 /** Full coverage of the delivered role plans, not a claim that the model's
  * semantic assessment is correct. Never consult coordinator-only plans. */

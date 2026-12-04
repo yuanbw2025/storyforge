@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
 import { create } from 'zustand'
 import Dexie from 'dexie'
 import { isPortableResourceUidV1 } from '../lib/context-gateway/resource-uid'
@@ -67,7 +68,7 @@ export const useCultivationStore = create<CultivationStore>((set, get) => ({
         if (request !== readRequest) return
         if (observed === writeRevision) break
       }
-      if (observed !== writeRevision) throw new Error('读取期间修炼体系持续变化，请重新读取。')
+      if (observed !== writeRevision) throw new SfProjectCopyError("/source_65ff195e327efbd93291bf89", '读取期间修炼体系持续变化，请重新读取。')
       if (request === readRequest) set({ systems, loadedScope: scope })
     } catch (error) {
       if (request === readRequest) set({ loadError: error instanceof Error ? error.message : String(error) })
@@ -80,7 +81,7 @@ export const useCultivationStore = create<CultivationStore>((set, get) => ({
     const validation = validateCultivationStages(decodePowerStagesStrictV1(system.stages))
     if (!validation.valid) throw new Error(validation.errors.join('；'))
     const timestamp = now(), scope = await resolveScopeLike(frozenScope ?? system.projectId)
-    if (scope.projectId !== system.projectId) throw new Error('修炼体系工作区不匹配。')
+    if (scope.projectId !== system.projectId) throw new SfProjectCopyError("/source_ce51251babd33350ab727dae", '修炼体系工作区不匹配。')
     const row = stampNewRecord(
       scope,
       'cultivationSystems',
@@ -88,36 +89,36 @@ export const useCultivationStore = create<CultivationStore>((set, get) => ({
       { owner: 'world' },
     ) as CultivationSystem
     const id = await db.transaction('rw', scopeTransactionTables(db.cultivationSystems, db.worldGroups), async () => {
-      if (system.worldGroupId != null && !await assertRecordInScope(scope, 'worldGroups', await db.worldGroups.get(system.worldGroupId), { owner: 'world' })) throw new Error('修炼体系世界组不属于原 World。')
-      if (typeof system.name !== 'string' || !system.name.trim() || typeof system.description !== 'string') throw new Error('请填写有效的修炼体系名称和原理。')
+      if (system.worldGroupId != null && !await assertRecordInScope(scope, 'worldGroups', await db.worldGroups.get(system.worldGroupId), { owner: 'world' })) throw new SfProjectCopyError("/source_5ebea79a0ac6478bb4d2356e", '修炼体系世界组不属于原 World。')
+      if (typeof system.name !== 'string' || !system.name.trim() || typeof system.description !== 'string') throw new SfProjectCopyError("/source_3a1c7f983cc3807849553dd7", '请填写有效的修炼体系名称和原理。')
       const added = await db.cultivationSystems.add(row) as number
       const written = await db.cultivationSystems.get(added)
       if (!written || !isPortableResourceUidV1(Reflect.get(written, 'ragDocumentId'), 'cultivation-system')
         || !await assertRecordInScope(scope, 'cultivationSystems', written, { owner: 'world' })
-        || Object.entries(row).some(([field, value]) => JSON.stringify(Reflect.get(written, field)) !== JSON.stringify(value))) throw new Error('修炼体系创建后原文或身份未能回读。')
+        || Object.entries(row).some(([field, value]) => JSON.stringify(Reflect.get(written, field)) !== JSON.stringify(value))) throw new SfProjectCopyError("/source_bf979afceb6fc6f262f2f7d0", '修炼体系创建后原文或身份未能回读。')
       return added
     })
     writeRevision++
     const actual = await db.cultivationSystems.get(id)
-    if (!actual || !await assertRecordInScope(scope, 'cultivationSystems', actual, { owner: 'world' }) || actual.stages !== row.stages || actual.name !== row.name || actual.description !== row.description) throw new Error('修炼体系创建后无法确认相同原文。')
+    if (!actual || !await assertRecordInScope(scope, 'cultivationSystems', actual, { owner: 'world' }) || actual.stages !== row.stages || actual.name !== row.name || actual.description !== row.description) throw new SfProjectCopyError("/source_7fb28268c5e867c926734da9", '修炼体系创建后无法确认相同原文。')
     if (sameScope(get().loadedScope, scope)) set({ systems: [...get().systems, actual] })
     return id
   },
 
   updateSystem: async (id, input, options) => {
     const patch = structuredClone(input), config = options ? structuredClone(options) : undefined
-    if (Object.keys(patch).some(field => !['name', 'description', 'stages'].includes(field))) throw new Error('修炼体系更新包含身份或非作者字段。')
-    if (Object.values(patch).some(value => typeof value !== 'string')) throw new Error('修炼体系字段必须是原文。')
-    if (config?.stageEdit && Object.keys(patch).length) throw new Error('阶段定点编辑不能混入其它字段。')
-    if (config?.confirmation && Dexie.currentTransaction) throw new Error('本机保存确认需要独立提交事务。')
+    if (Object.keys(patch).some(field => !['name', 'description', 'stages'].includes(field))) throw new SfProjectCopyError("/source_d84959e99e4bf06bc6f24f48", '修炼体系更新包含身份或非作者字段。')
+    if (Object.values(patch).some(value => typeof value !== 'string')) throw new SfProjectCopyError("/source_20b3d0ad6da403cb51413f9e", '修炼体系字段必须是原文。')
+    if (config?.stageEdit && Object.keys(patch).length) throw new SfProjectCopyError("/source_096aa45ee55f138e7aafb2c9", '阶段定点编辑不能混入其它字段。')
+    if (config?.confirmation && Dexie.currentTransaction) throw new SfProjectCopyError("/source_369d77103de0a67912cd8c8c", '本机保存确认需要独立提交事务。')
     const proof = config?.confirmation
     const request = proof ? recordTextSaveRequestV1('cultivationSystems', id, config?.stageEdit?.patch ?? patch, config?.scope, proof) : undefined
-    if (config?.stageEdit && proof && request?.identity.entryId !== config.stageEdit.stageId) throw new Error('阶段保存凭据与原 ID 不一致。')
-    if (proof && Boolean(request?.identity.entryId) !== Boolean(config?.stageEdit)) throw new Error('阶段字段凭据与更新方式不一致。')
+    if (config?.stageEdit && proof && request?.identity.entryId !== config.stageEdit.stageId) throw new SfProjectCopyError("/source_14a6cad87ddf49508f379a00", '阶段保存凭据与原 ID 不一致。')
+    if (proof && Boolean(request?.identity.entryId) !== Boolean(config?.stageEdit)) throw new SfProjectCopyError("/source_3c6cbb5dc5ff73f913bbad1e", '阶段字段凭据与更新方式不一致。')
     const initialRead = db.cultivationSystems.get(id)
     void initialRead.catch(() => undefined)
     const selected = config?.scope ? resolveScopeLike(config.scope) : initialRead.then(row => {
-      if (!row) throw new Error('修炼体系已不存在，输入已保留。')
+      if (!row) throw new SfProjectCopyError("/source_4184f20109a0e9820984f56c", '修炼体系已不存在，输入已保留。')
       return resolveScopeLike(row.projectId)
     })
     void selected.catch(() => undefined)
@@ -128,14 +129,14 @@ export const useCultivationStore = create<CultivationStore>((set, get) => ({
         return Dexie.waitFor((async () => {
           const current = await table.get(id)
           if (!current || !initial || Reflect.get(current, 'ragDocumentId') !== Reflect.get(initial, 'ragDocumentId')
-            || !await assertRecordInScope(scope, 'cultivationSystems', current, { owner: 'world' })) throw new Error('修炼体系已删除或不属于原 World，输入已保留。')
-          if (config?.expectedStages !== undefined && current.stages !== config.expectedStages) throw new Error('阶段图谱已被其他页面修改，输入已保留。')
+            || !await assertRecordInScope(scope, 'cultivationSystems', current, { owner: 'world' })) throw new SfProjectCopyError("/source_000e2390f9e56c63da4b38ba", '修炼体系已删除或不属于原 World，输入已保留。')
+          if (config?.expectedStages !== undefined && current.stages !== config.expectedStages) throw new SfProjectCopyError("/source_5b3915d1bcd68158f07e0a69", '阶段图谱已被其他页面修改，输入已保留。')
           if (proof) await assertRecordTextSaveExpectedV1(current as unknown as RecordTextRowV1, proof, transaction)
           let write = { ...patch }
           if (config?.stageEdit) {
             let text = current.stages
             const entries = Object.entries(config.stageEdit.patch)
-            if (!entries.length) throw new Error('阶段更新为空。')
+            if (!entries.length) throw new SfProjectCopyError("/source_bd1a41b5616c68b7fb077f1d", '阶段更新为空。')
             for (const [field, value] of entries) text = preparePowerAuthoringEditV1({
               scope: { ...scope, worldGroupId: current.worldGroupId ?? null },
               target: { table: 'cultivationSystems', recordId: id, field: 'stages', stageId: config.stageEdit.stageId, stageField: field as PowerStageFieldV1 },
@@ -143,18 +144,18 @@ export const useCultivationStore = create<CultivationStore>((set, get) => ({
             }).patch.stages
             write = { stages: text }
           }
-          if (write.name !== undefined && !write.name.trim()) throw new Error('请填写体系名称，输入已保留。')
+          if (write.name !== undefined && !write.name.trim()) throw new SfProjectCopyError("/source_fde773ab943f53d330786ac6", '请填写体系名称，输入已保留。')
           let removed = new Set<string>()
           if (write.stages !== undefined) {
             const next = decodePowerStagesStrictV1(write.stages), before = decodePowerStagesStrictV1(current.stages), ids = new Set(next.map(stage => stage.id))
             removed = new Set(before.map(stage => stage.id).filter(stageId => !ids.has(stageId)))
           }
-          if (await update(id, { ...write, updatedAt: now() }) !== 1) throw new Error('修炼体系更新0行，输入已保留。')
+          if (await update(id, { ...write, updatedAt: now() }) !== 1) throw new SfProjectCopyError("/source_a68178baf80f5f132ca273e8", '修炼体系更新0行，输入已保留。')
           await clearRemovedCultivationStageReferences(current.projectId, id, removed, transaction)
           if (write.stages !== undefined) await refreshCultivationProgressStageSources({ projectId: current.projectId, systemId: id, previousStages: current.stages, nextStages: write.stages }, transaction)
           const actual = await table.get(id)
           if (!actual || Reflect.get(actual, 'ragDocumentId') !== Reflect.get(current, 'ragDocumentId') || !await assertRecordInScope(scope, 'cultivationSystems', actual, { owner: 'world' }) || (actual.worldGroupId ?? null) !== (current.worldGroupId ?? null)
-            || Object.entries(write).some(([field, value]) => Reflect.get(actual, field) !== value)) throw new Error('修炼体系精确保存校验失败，输入已保留。')
+            || Object.entries(write).some(([field, value]) => Reflect.get(actual, field) !== value)) throw new SfProjectCopyError("/source_b7375644a3dd61a0f61743b7", '修炼体系精确保存校验失败，输入已保留。')
           if (proof) await recordTextSaveAckV1(actual as unknown as RecordTextRowV1, proof, request!.raw)
           return { actual, write }
         })())
@@ -164,7 +165,7 @@ export const useCultivationStore = create<CultivationStore>((set, get) => ({
       const committed = await db.cultivationSystems.get(id)
       if (!committed || Reflect.get(committed, 'ragDocumentId') !== Reflect.get(result.actual, 'ragDocumentId')
         || !await assertRecordInScope(scope, 'cultivationSystems', committed, { owner: 'world' }) || (committed.worldGroupId ?? null) !== (result.actual.worldGroupId ?? null)
-        || Object.entries(result.write).some(([field, value]) => Reflect.get(committed, field) !== value)) throw new Error('修炼体系提交后内容已变化，未确认保存。')
+        || Object.entries(result.write).some(([field, value]) => Reflect.get(committed, field) !== value)) throw new SfProjectCopyError("/source_2bcb006372cda30f09b43437", '修炼体系提交后内容已变化，未确认保存。')
       const ack = proof ? await recordTextSaveAckV1(committed as unknown as RecordTextRowV1, proof, request!.raw) : undefined
       if (sameScope(get().loadedScope, scope)) set({ systems: get().systems.map(system => system.id === id ? committed : system) })
       return ack

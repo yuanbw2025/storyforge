@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {CharacterInteractionRuntimeState, InteractionRuntimeMessage} from '../types'
 import {chatRelationshipEvidenceV1} from './narrative-relationships'
 import type {ChatHistoryPlanV1} from './history-selection'
@@ -32,7 +33,7 @@ export function addChatRelationshipHistoryV1(plan: ChatHistoryPlanV1, rows: Retu
       row.required ? ['current-relationship-cause'] : [])
     for (const message of row.messages) {
       // Callers add these exact authorized messages before creating links.
-      if (!plan.entries.has(`messages:${message.messageId}`)) throw new Error('关系历史缺少原话，已停止读取；不会用摘要补足原因。')
+      if (!plan.entries.has(`messages:${message.messageId}`)) throw new SfProjectCopyError("/source_b9cf22c029125feb654ba031", '关系历史缺少原话，已停止读取；不会用摘要补足原因。')
       plan.link('relationships', row.key, 'messages', message.messageId)
     }
   }

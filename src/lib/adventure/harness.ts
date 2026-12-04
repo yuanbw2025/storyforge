@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { chat, resolveRequestConfig, type ChatResult } from '../ai/client'
 import { evidencedInputBudgetV1, prepareModelCapacityV1 } from '../ai/model-capacity'
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
@@ -75,7 +76,7 @@ export type AdventureRuntimeCandidateV1 = AdventureIntentCandidateV1 | Adventure
 
 type RunAI = (messages: ChatMessage[], signal?: AbortSignal) => Promise<string>
 
-function fail(message: string): never { throw new Error(`[adventure-harness] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_49bbdefc868f0f3a0d734b82", `[adventure-harness] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 function record(value: unknown, label: string): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) fail(`${label}必须是对象`)
   return value as Record<string, unknown>
@@ -567,7 +568,7 @@ export async function adoptAdventureRuntimeCandidateV1(input: {
         stepId: ADVENTURE_RUNTIME_STEP_ID_V1, candidateHash: candidate.candidateHash,
         reason: error instanceof Error ? error.message.slice(0, 1_000) : 'runtime-input-stale',
       })
-      throw Object.assign(error instanceof Error ? error : new Error('运行时候选已过期'), { snapshot })
+      throw Object.assign(error instanceof Error ? error : new SfProjectCopyError("/source_8fc5ae1c0d75d8018c0b0510", '运行时候选已过期'), { snapshot })
     }
   }
   const event = prior ?? (candidate.kind === 'adventure-intent-candidate'

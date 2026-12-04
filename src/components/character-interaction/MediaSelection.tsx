@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
@@ -15,13 +16,13 @@ function suggestedBindings(source: ChatMediaReviewSourceV1) {
       const assets = source.assets.filter(asset => ['character-pose', 'character-expression'].includes(asset.kind)
         && [profile.characterKey, profile.participantKey].includes(asset.characterTag))
       if (!assets.length) return []
-      if (assets.length !== 1) throw new Error('同一角色有多张图片，需要重新检查当前制作')
+      if (assets.length !== 1) throw new SfProjectCopyError("/source_5e82bfa6f6e0865cb149aa61", '同一角色有多张图片，需要重新检查当前制作')
       return [{participantKey: profile.participantKey, avatarAssetKey: assets[0].assetKey, portraitAssetKey: assets[0].assetKey}]
     }),
     scenes: source.interaction.sceneTemplates.flatMap(scene => {
       const assets = source.assets.filter(asset => asset.kind === 'background' && asset.sceneTag === scene.sceneKey)
       if (!assets.length) return []
-      if (assets.length !== 1) throw new Error('同一场景有多张背景，需要重新检查当前制作')
+      if (assets.length !== 1) throw new SfProjectCopyError("/source_ded06c9405016212be55fa47", '同一场景有多张背景，需要重新检查当前制作')
       return [{sceneKey: scene.sceneKey, location: scene.location, backgroundAssetKey: assets[0].assetKey}]
     }),
   }, source.interaction, source.assets)

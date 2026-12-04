@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 export const CHARACTER_ALPHA_MATTING_ID_V1 = 'storyforge.character-alpha.edge-connected.v2'
 export const DECLARED_MAGENTA_ALPHA_MATTING_ID_V1 = 'storyforge.character-alpha.declared-magenta.v1'
 export const DECLARED_MAGENTA_PIXEL_LIMIT_V1 = 4 * 1024 * 1024
@@ -66,7 +67,7 @@ function removeTransparentMagentaFringe(data: Uint8ClampedArray, width: number, 
 }
 
 function fail(message: string): never {
-  throw new Error(`[product-character-alpha] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_f0ce0bf537e41cb99b17d176", `[product-character-alpha] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function squaredDistance(data: Uint8ClampedArray, offset: number, color: readonly number[]): number {
@@ -272,7 +273,7 @@ export function matteDeclaredMagentaCharacterBackdropV1(input: RgbaRasterV1) {
 
 async function canvasBlob(canvas: HTMLCanvasElement): Promise<Blob> {
   return new Promise((resolve, reject) => canvas.toBlob(
-    blob => blob ? resolve(blob) : reject(new Error('[product-character-alpha] PNG 编码失败')),
+    blob => blob ? resolve(blob) : reject(new SfProjectCopyError("/source_cd980495dd0c017515a4cae6", '[product-character-alpha] PNG 编码失败')),
     'image/png',
   ))
 }

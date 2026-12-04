@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { parseTtrpgOpenCommonOracleArchiveReceiptV1, assertTtrpgOpenCommonOracleArchiveStateV1, type TtrpgOpenCommonOracleArchiveReceiptV1 } from './open-common-oracle-archive-contract'
 import { parseTtrpgOpenCommonOracleAuthorizationV1, TTRPG_OPEN_COMMON_ORACLE_SKILL_V1, type TtrpgOpenCommonOracleAuthorizationV1 } from './open-common-oracle-request'
 import { assertTtrpgOpenEntityWindowEventV1 } from './open-entity-window'
@@ -72,7 +73,7 @@ export interface TtrpgOpenCoordinationV1 {
   calls: TtrpgOpenModelCallV1[]
 }
 
-function fail(message: string): never { throw new Error(`[ttrpg-open-coordination] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_d7e2000490c3ad4ea30091cd", `[ttrpg-open-coordination] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 export function parseTtrpgOpenSourceRefV1(value: unknown): TtrpgOpenSourceRefV1 {
   const row = record(value, ['sessionKey', 'sequence'], 'sourceRef')
   return { sessionKey: key(row.sessionKey, 'sourceRef.sessionKey'),

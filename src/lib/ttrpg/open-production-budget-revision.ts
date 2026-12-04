@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Manual open-TTRPG budget revision on the existing stopped Production lineage. */
 import { db } from '../db/schema'
 import type { WorkspaceScope, ProductProductionBriefV3, ProductProductionCommandV1 } from '../types'
@@ -26,7 +27,7 @@ export interface TtrpgOpenProductionBudgetOwnerV1 {
   failureHash: string
 }
 const KEYS = ['maximumModelCalls', 'maximumInputTokens', 'maximumOutputTokens'] as const
-function fail(message: string): never { throw Error(`[ttrpg-open-budget-revision] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_ee3889799159d240fd495af4", `[ttrpg-open-budget-revision] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 function explicitScope(scope: WorkspaceScope) {
   if (!scope || [scope.projectId, scope.worldId, scope.workId].some(id => !Number.isSafeInteger(id) || Number(id) < 1)) {
     fail('必须明确当前作品、世界和工作区，不能回退到活动作品')

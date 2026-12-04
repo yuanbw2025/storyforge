@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -50,12 +51,12 @@ export default function CommercialOperationsPanel(props: { client: OperationsCli
   }, [])
   const token = props.accessToken.trim()
   const requireAccount = () => {
-    if (!props.client) throw new Error('请先配置平台服务地址。')
-    if (!token) throw new Error('请输入账号访问凭据。')
+    if (!props.client) throw new SfProjectCopyError("/source_053aee2cab2ccce9fa930929", '请先配置平台服务地址。')
+    if (!token) throw new SfProjectCopyError("/source_fd8139f938d0b605aee9c681", '请输入账号访问凭据。')
     return props.client
   }
   const loadStatus = useCallback(() => run('status', async () => {
-    if (!props.client) throw new Error('请先配置平台服务地址。')
+    if (!props.client) throw new SfProjectCopyError("/source_053aee2cab2ccce9fa930929", '请先配置平台服务地址。')
     setIncidents(await props.client.status())
   }), [props.client, run])
   useEffect(() => { if (props.client) void loadStatus() }, [loadStatus, props.client])
@@ -65,7 +66,7 @@ export default function CommercialOperationsPanel(props: { client: OperationsCli
     setTickets(current => [ticket, ...current]); setSelectedTicketId(ticket.ticketId); setMessage('工单已提交，正文只对你和客服可见。')
   })
   const reply = () => run('ticket-reply', async () => {
-    if (!selectedTicketId) throw new Error('请先选择工单。')
+    if (!selectedTicketId) throw new SfProjectCopyError("/source_5c95530c0bddf15dac03d8f3", '请先选择工单。')
     const ticket = await requireAccount().replyTicket({ accessToken: token, requestId: requestId(`reply:${selectedTicketId}:${replyBody}`), ticketId: selectedTicketId, body: replyBody.trim() })
     setTickets(current => current.map(row => row.ticketId === ticket.ticketId ? ticket : row)); setReplyBody('')
   })
@@ -80,7 +81,7 @@ export default function CommercialOperationsPanel(props: { client: OperationsCli
   })
   const requestPayout = () => run('payout', async () => {
     const account = accounts.find(row => row.status === 'verified')
-    if (!account) throw new Error('没有已验证的 CNY 结算账户。')
+    if (!account) throw new SfProjectCopyError("/source_1b8bdb19734afff5cf786f2c", '没有已验证的 CNY 结算账户。')
     const payout = await requireAccount().requestPayout({ accessToken: token, requestId: requestId(`payout:${account.accountId}:${payoutAmount}`), accountId: account.accountId, currency: 'CNY', amountMinor: payoutAmount })
     setPayouts(current => [payout, ...current]); setBalance(current => current - payout.amountMinor); setMessage('提现申请已创建，金额已从可用余额预留。')
   })

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   AdventureContentV1,
   FrozenInteractionCharacterProfile,
@@ -39,7 +40,7 @@ const QUEST_CATEGORIES = ['mainline', 'issue', 'character', 'exploration', 'grow
 const TRIGGERS = ['observe', 'social', 'explore', 'rest', 'travel', 'combat'] as const
 const CHANNEL_KINDS = ['conversation', 'rumor', 'notice', 'letter', 'broadcast', 'encounter', 'object', 'dream'] as const
 
-function fail(message: string): never { throw new Error(`[text-open-world] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_0d99a640aa4d19371a2a365c", `[text-open-world] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 function row(value: unknown, label: string): JsonRow {
   if (!value || typeof value !== 'object' || Array.isArray(value)) fail(`${label}必须是对象`)
   return value as JsonRow

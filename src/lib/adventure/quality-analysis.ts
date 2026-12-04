@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   AdventureContentV2,
   FrozenProductNarrativeV1,
@@ -288,7 +289,7 @@ export function analyzeTextAdventureRouteQualityV1(
   options: { maximumRoutes?: number } = {},
 ): TextAdventureRouteQualityAnalysisV1 {
   if (runtimePackage.productType !== 'text-adventure' || runtimePackage.adventure?.version !== 2) {
-    throw new Error('[text-adventure-quality] 只接受 AdventureContentV2 文字冒险发布包')
+    throw new SfProjectCopyError("/source_7bfb0c0606b049f9cc6a5d05", '[text-adventure-quality] 只接受 AdventureContentV2 文字冒险发布包')
   }
   const adventure = runtimePackage.adventure
   const routeResult = narrativeRoutes(runtimePackage.narrative, adventure, options.maximumRoutes ?? 512)

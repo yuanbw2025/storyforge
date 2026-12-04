@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { ProductProductionPlanTaskV3 } from '../types'
 import { canonicalProductProductionJsonV2,hashProductProductionValueV2 } from '../product-production/hash'
 import { parseProductionModelJsonObjectV1 } from '../product-production/model-json-object'
@@ -21,16 +22,16 @@ export function avgVisualRoleTargetV5(task:ProductProductionPlanTaskV3,value:Avg
   if(isAvgVisualReuseTaskV5(task)){
     const targets=avgVisualPlanningTargetKeysV4(scope).filter(key=>task.outputArtifactKeys.length===1
       &&task.outputArtifactKeys[0]===key.replace(/^avg\.media\./,'avg.proposal.'))
-    if(targets.length!==1)throw new Error('[avg-visual-reuse] V5 确定性任务与准确岗位不一致')
+    if(targets.length!==1)throw new SfProjectCopyError("/source_8e0467b1b82f4cb550b406da", '[avg-visual-reuse] V5 确定性任务与准确岗位不一致')
     return targets[0]
   }
   const role=AVG_VISUAL_PLANNING_ROLES_V5.find(r=>r.skillId===task.skillId)
   if(!role||task.executionMode!=='model'||task.outputArtifactKeys.length!==1||task.maxAttempts!==1
-    ||task.kind!==(role.subjectKind===null?'avg-v5-visual-direction-proposal':'avg-v5-subject-visual-proposal'))throw new Error('[avg-visual-plan] 新方案任务不属于准确新版岗位')
+    ||task.kind!==(role.subjectKind===null?'avg-v5-visual-direction-proposal':'avg-v5-subject-visual-proposal'))throw new SfProjectCopyError("/source_13cc04944e35f5d83a74c48e", '[avg-visual-plan] 新方案任务不属于准确新版岗位')
   if(role.subjectKind===null&&task.outputArtifactKeys[0]===avgVisualProposalArtifactKeyV4(null))return 'avg.media.visual-bible'
   const selected=[...new Map(scope.templates.map(t=>[t.parameters.family.subjectKey,t.subjectKind])).entries()]
     .filter(([key,kind])=>kind===role.subjectKind&&task.outputArtifactKeys[0]===avgVisualProposalArtifactKeyV4(kind,key))
-  if(selected.length!==1)throw new Error('[avg-visual-plan] 新岗位与准确主体写域不一致')
+  if(selected.length!==1)throw new SfProjectCopyError("/source_bc7b10075fd847aa688fc316", '[avg-visual-plan] 新岗位与准确主体写域不一致')
   return avgMediaBriefArtifactKeyV1(selected[0][1],selected[0][0])
 }
 export async function prepareAvgVisualRoleProposalV5(output:string,task:ProductProductionPlanTaskV3,scope:AvgVisualPlanningScopeV2):Promise<AvgVisualRoleProposalV5>{
@@ -42,12 +43,12 @@ export async function assertAvgVisualRoleProposalV5(value:unknown,task:ProductPr
   const reuse=isAvgVisualReuseTaskV5(task)
   const r=avgRecord(avgProtocolBody(value),['schema','version','targetArtifactKey','scopeHash','payload',...(reuse?['modelPayload']:[])],'V5 visual role proposal')
   if(r.schema!=='storyforge.avg.visual-role-proposal'||r.version!==(reuse?4:3)||avgKey(r.targetArtifactKey,'proposal target')!==avgVisualRoleTargetV5(task,scope)
-    ||avgHash(r.scopeHash,'scopeHash')!==await hashProductProductionValueV2(scope))throw new Error('[avg-visual-plan] 新原始方案与准确冻结范围/岗位不一致')
+    ||avgHash(r.scopeHash,'scopeHash')!==await hashProductProductionValueV2(scope))throw new SfProjectCopyError("/source_ce12fa110f8d7307f7d0e16a", '[avg-visual-plan] 新原始方案与准确冻结范围/岗位不一致')
   const payload=validateAvgVisualSemanticV4(r.payload,scope,String(r.targetArtifactKey))
-  if(canonicalProductProductionJsonV2(payload)!==canonicalProductProductionJsonV2(r.payload))throw new Error('[avg-visual-plan] 新原始方案不是严格语义输出')
+  if(canonicalProductProductionJsonV2(payload)!==canonicalProductProductionJsonV2(r.payload))throw new SfProjectCopyError("/source_726ae7f7a55bd5d5ae6412f0", '[avg-visual-plan] 新原始方案不是严格语义输出')
   const base={schema:r.schema,targetArtifactKey:String(r.targetArtifactKey),scopeHash:String(r.scopeHash),payload}
   if(!reuse)return {...base,version:3 as const}
   const modelPayload=validateAvgVisualSemanticV4(r.modelPayload,scope,String(r.targetArtifactKey))
-  if(canonicalProductProductionJsonV2(modelPayload)!==canonicalProductProductionJsonV2(r.modelPayload))throw new Error('[avg-visual-reuse] V5 原模型内容不是准确语义输出')
+  if(canonicalProductProductionJsonV2(modelPayload)!==canonicalProductProductionJsonV2(r.modelPayload))throw new SfProjectCopyError("/source_af3da33be896a8dcaf5935a6", '[avg-visual-reuse] V5 原模型内容不是准确语义输出')
   return {...base,version:4 as const,modelPayload}
 }

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   ProductBuildArtifactRecordV1, ProductBuildRecordV1, ProductProductionRecordV1, ProductProductionCommandV1, ProductProductionPlanV3,
   TextAdventureContentRevisionV1,
@@ -55,7 +56,7 @@ export function assertStableMediaBindings(before: unknown, after: unknown): void
     return bindings
   }
   if (canonicalProductProductionJsonV2(project(before)) !== canonicalProductProductionJsonV2(project(after))) {
-    throw new Error('[text-content-revision] 场景、发言者、选择或插图绑定已变化，请使用内容与视觉演化')
+    throw new SfProjectCopyError("/source_3a44f0b7b9f51273587856bf", '[text-content-revision] 场景、发言者、选择或插图绑定已变化，请使用内容与视觉演化')
   }
 }
 
@@ -65,9 +66,9 @@ export async function createTextContentRevisionPlanV1(input: {
   artifacts: ProductBuildArtifactRecordV1[]
 }): Promise<{ plan: ProductProductionPlanV3; carriedArtifactKeys: string[] }> {
   const { base, command } = input
-  if (base.productType !== 'text-adventure') throw new Error('[text-content-revision] 产品无效')
+  if (base.productType !== 'text-adventure') throw new SfProjectCopyError("/source_812747f6ecb252432cd75916", '[text-content-revision] 产品无效')
   const artifacts = new Map(input.artifacts.map(row => [row.artifactKey, row]))
-  if (artifacts.size !== input.artifacts.length) throw new Error('[text-content-revision] 原稿重复')
+  if (artifacts.size !== input.artifacts.length) throw new SfProjectCopyError("/source_8a046dbc8db7b81d222ca862", '[text-content-revision] 原稿重复')
   const revisions = new Map(command.revisions.map(revision => [revision.artifactKey, revision]))
   for (const revision of command.revisions) {
     const source = artifacts.get(revision.artifactKey)
@@ -77,7 +78,7 @@ export async function createTextContentRevisionPlanV1(input: {
       || task.outputArtifactKeys[0] !== revision.artifactKey || source.blobObjectId != null
       || source.version !== revision.expectedArtifactVersion || source.contentHash !== revision.expectedArtifactHash
       || await hashProductProductionValueV2(JSON.parse(source.payloadJson)) !== source.contentHash) {
-      throw new Error(`[text-content-revision] 原稿或修订边界无效:${revision.artifactKey}`)
+      throw ((sfErrorP02) => new SfProjectCopyError("/source_35076dfdb0ce2295cd133f4f", `[text-content-revision] 原稿或修订边界无效:${sfErrorP02}`, {p0: sfErrorP02}))(`${(revision.artifactKey)}`)
     }
     // Script schema V2 -> V3 may add inventory and cost objects, but never
     // changes visual scene/beat identity. Those scripts have no media slots.
@@ -114,7 +115,7 @@ export async function createTextContentRevisionPlanV1(input: {
     }
     const outputs = task.outputArtifactKeys.map(key => artifacts.get(key))
     if (!outputs.length || outputs.some(row => !row)) {
-      throw new Error(`[text-content-revision] 父 Build 缺少可验证工件:${task.taskKey}`)
+      throw ((sfErrorP0) => new SfProjectCopyError("/source_e2caf70b4be9732bab8293cd", `[text-content-revision] 父 Build 缺少可验证工件:${sfErrorP0}`, {p0: sfErrorP0}))(`${(task.taskKey)}`)
     }
     const source = outputs[0]!
     const reuseKey = await hashProductProductionValueV2({

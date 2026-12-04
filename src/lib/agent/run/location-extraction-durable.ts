@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../finite-budget'
 import { chat } from '../../ai/client'
 import {
@@ -154,7 +155,7 @@ function isHash(value: unknown): value is string {
 
 function assertExactKeys(row: Record<string, unknown>, keys: readonly string[], label: string): void {
   if (Object.keys(row).length !== keys.length || Object.keys(row).some(key => !keys.includes(key))) {
-    throw new Error(`${label}字段不在允许闭集。`)
+    throw ((sfErrorP07) => new SfProjectCopyError("/source_a6e54eb748fde1ce88ff6aa2", `${sfErrorP07}字段不在允许闭集。`, {p0: sfErrorP07}))(`${(label)}`)
   }
 }
 
@@ -216,7 +217,7 @@ async function prepareSources(scope: WorkspaceScope): Promise<PreparedSourcesV1>
   const chapters = chapterRows
     .filter(chapter => chapter.id != null && htmlToPlainText(chapter.content || '').trim().length > 50)
     .sort((left, right) => left.order - right.order || left.id! - right.id!)
-  if (!chapters.length) throw new Error('还没有已写正文的章节。')
+  if (!chapters.length) throw new SfProjectCopyError("/source_ac4dd21804b2dc8ee29c9178", '还没有已写正文的章节。')
   const preparedChapters = [] as PreparedSourcesV1['chapters']
   for (const chapter of chapters) {
     const assembled = await assembleContext({
@@ -228,9 +229,9 @@ async function prepareSources(scope: WorkspaceScope): Promise<PreparedSourcesV1>
     if (chunks.length) preparedChapters.push({ chapter: chapter as Chapter & { id: number }, assembled, chunks })
   }
   const callCount = preparedChapters.reduce((sum, chapter) => sum + chapter.chunks.length, 0)
-  if (!callCount) throw new Error('已写章节没有可提取的正文。')
+  if (!callCount) throw new SfProjectCopyError("/source_b1e8c7be8fd9f5f28c2fba95", '已写章节没有可提取的正文。')
   if (callCount > MAX_MODEL_CALLS) {
-    throw new Error(`当前正文需要 ${callCount} 个地点提取分块，超过单次上限 ${MAX_MODEL_CALLS}。`)
+    throw ((sfErrorP06, sfErrorP1) => new SfProjectCopyError("/source_85c260d629bc56d396e63751", `当前正文需要 ${sfErrorP06} 个地点提取分块，超过单次上限 ${sfErrorP1}。`, {p0: sfErrorP06, p1: sfErrorP1}))(`${(callCount)}`, `${(MAX_MODEL_CALLS)}`)
   }
   const originalLocations = stableLocations(locationRows)
   const promptTemplateHash = await hashCanonicalValue(readLocationExtractPromptTemplateSnapshotV1())
@@ -349,7 +350,7 @@ function contract(scope: WorkspaceScope, maxModelCalls: number) {
 }
 
 async function parsePlan(value: unknown): Promise<LocationExtractionPlanV1> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('地点提取计划检查点无效。')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_c5908e426cc6cc724e0d188e", '地点提取计划检查点无效。')
   const row = value as Record<string, any>
   const keys = [
     'version', 'kind', 'portable', 'projectId', 'workId', 'promptTemplateHash',
@@ -366,9 +367,9 @@ async function parsePlan(value: unknown): Promise<LocationExtractionPlanV1> {
     || !isHash(row.chapterSourceHash) || !isHash(row.planHash)
     || !Array.isArray(row.originalLocations) || !Array.isArray(row.chunks)
     || row.chunks.length < 1 || row.chunks.length > MAX_MODEL_CALLS
-  ) throw new Error('地点提取计划检查点不完整。')
+  ) throw new SfProjectCopyError("/source_25c7a8b1b45d6d70c5639396", '地点提取计划检查点不完整。')
   const originalLocations = row.originalLocations.map((value: unknown, index: number) => {
-    if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error(`地点原始基线 ${index + 1} 无效。`)
+    if (!value || typeof value !== 'object' || Array.isArray(value)) throw ((sfErrorP05) => new SfProjectCopyError("/source_c10a0a1937f3f43e96f2e37a", `地点原始基线 ${sfErrorP05} 无效。`, {p0: sfErrorP05}))(`${(index + 1)}`)
     const location = value as Record<string, unknown>
     assertExactKeys(location, ['id', 'name', 'tags', 'description', 'significance', 'parentId', 'sortOrder'], '地点原始基线 ')
     if (
@@ -379,14 +380,14 @@ async function parsePlan(value: unknown): Promise<LocationExtractionPlanV1> {
       || typeof location.significance !== 'string'
       || (location.parentId !== null && !Number.isInteger(location.parentId))
       || !Number.isInteger(location.sortOrder)
-    ) throw new Error(`地点原始基线 ${index + 1} 不完整。`)
+    ) throw ((sfErrorP04) => new SfProjectCopyError("/source_8742f70ac3ee48efffed77c0", `地点原始基线 ${sfErrorP04} 不完整。`, {p0: sfErrorP04}))(`${(index + 1)}`)
     return location as unknown as StableLocationV1
   })
   if (new Set(originalLocations.map(location => location.id)).size !== originalLocations.length) {
-    throw new Error('地点原始基线 ID 重复。')
+    throw new SfProjectCopyError("/source_49c72ba2236c4012be0177ce", '地点原始基线 ID 重复。')
   }
   const chunks = row.chunks.map((value: unknown, index: number) => {
-    if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error(`地点提取分块 ${index + 1} 无效。`)
+    if (!value || typeof value !== 'object' || Array.isArray(value)) throw ((sfErrorP03) => new SfProjectCopyError("/source_bde2c69ac0513b3a0866dd9a", `地点提取分块 ${sfErrorP03} 无效。`, {p0: sfErrorP03}))(`${(index + 1)}`)
     const chunk = value as Record<string, unknown>
     assertExactKeys(
       chunk,
@@ -402,7 +403,7 @@ async function parsePlan(value: unknown): Promise<LocationExtractionPlanV1> {
       || !Number.isInteger(chunk.chunkCount) || (chunk.chunkCount as number) < 1
       || (chunk.chunkIndex as number) >= (chunk.chunkCount as number)
       || !isHash(chunk.chunkHash) || !isHash(chunk.contextManifestHash)
-    ) throw new Error(`地点提取分块 ${index + 1} 不完整。`)
+    ) throw ((sfErrorP02) => new SfProjectCopyError("/source_ff7a67870ed75e543ad8c31e", `地点提取分块 ${sfErrorP02} 不完整。`, {p0: sfErrorP02}))(`${(index + 1)}`)
     return chunk as unknown as LocationExtractionChunkV1
   })
   for (let cursor = 0; cursor < chunks.length;) {
@@ -418,29 +419,29 @@ async function parsePlan(value: unknown): Promise<LocationExtractionPlanV1> {
         || chunk.chunkCount !== first.chunkCount
         || chunk.chunkIndex !== index
       ))
-    ) throw new Error('地点提取章节分块序列无效。')
+    ) throw new SfProjectCopyError("/source_ed18c8fb8f8d6d55648ed367", '地点提取章节分块序列无效。')
     cursor += first.chunkCount
   }
   const { planHash, ...body } = row
-  if (await hashCanonicalValue(body) !== planHash) throw new Error('地点提取计划 hash 不匹配。')
+  if (await hashCanonicalValue(body) !== planHash) throw new SfProjectCopyError("/source_82c3a9b00e876015748d3ad0", '地点提取计划 hash 不匹配。')
   if (await hashCanonicalValue(originalLocations) !== row.originalLocationsHash) {
-    throw new Error('地点提取原始基线 hash 不匹配。')
+    throw new SfProjectCopyError("/source_7dfd113c02ec82e4df093c12", '地点提取原始基线 hash 不匹配。')
   }
   return { ...row, originalLocations, chunks } as LocationExtractionPlanV1
 }
 
 function parseCallEvidence(value: unknown, index: number): LocationExtractionCallEvidenceV1 {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('地点提取调用证据无效。')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_fcee0ed31f2d8747e01337a4", '地点提取调用证据无效。')
   const row = value as Record<string, unknown>
   assertExactKeys(row, ['callIndex', 'promptInputHash', 'outputHash', 'discoveredHash'], '地点提取调用证据 ')
   if (row.callIndex !== index || !isHash(row.promptInputHash) || !isHash(row.outputHash) || !isHash(row.discoveredHash)) {
-    throw new Error('地点提取调用证据不完整。')
+    throw new SfProjectCopyError("/source_9560ffa4b9d58c80899439a2", '地点提取调用证据不完整。')
   }
   return row as unknown as LocationExtractionCallEvidenceV1
 }
 
 async function parseProgress(value: unknown): Promise<LocationExtractionProgressV1> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('地点提取进度检查点无效。')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_24d0581d65043c47279262a7", '地点提取进度检查点无效。')
   const row = value as Record<string, any>
   assertExactKeys(row, ['version', 'kind', 'portable', 'plan', 'nextCallIndex', 'found', 'calls', 'progressHash'], '地点提取进度 ')
   const plan = await parsePlan(row.plan)
@@ -449,22 +450,22 @@ async function parseProgress(value: unknown): Promise<LocationExtractionProgress
     || !Number.isInteger(row.nextCallIndex) || row.nextCallIndex < 0 || row.nextCallIndex > plan.chunks.length
     || !Array.isArray(row.found) || !Array.isArray(row.calls) || !isHash(row.progressHash)
     || row.calls.length !== row.nextCallIndex
-  ) throw new Error('地点提取进度检查点不完整。')
+  ) throw new SfProjectCopyError("/source_a8f46c33828cbb80cb37c8f7", '地点提取进度检查点不完整。')
   const found = parseLocations(JSON.stringify(row.found))
   if (
     new Set(found.map(location => location.name.toLocaleLowerCase())).size !== found.length
     || found.some(location => plan.originalLocations.some(original => (
       original.name.toLocaleLowerCase() === location.name.toLocaleLowerCase()
     )))
-  ) throw new Error('地点提取进度候选名称无效。')
+  ) throw new SfProjectCopyError("/source_e3e343553e7ca1befe3cf2a9", '地点提取进度候选名称无效。')
   const calls = row.calls.map(parseCallEvidence)
   const { progressHash, ...body } = row
-  if (await hashCanonicalValue(body) !== progressHash) throw new Error('地点提取进度 hash 不匹配。')
+  if (await hashCanonicalValue(body) !== progressHash) throw new SfProjectCopyError("/source_e7bf7ee295126c5f9bb01a4a", '地点提取进度 hash 不匹配。')
   return { ...row, plan, found, calls } as LocationExtractionProgressV1
 }
 
 async function parseCandidate(value: unknown): Promise<LocationExtractionCandidateV1> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('地点提取候选检查点无效。')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_e400098fb0d5149eef8b1bd6", '地点提取候选检查点无效。')
   const row = value as Record<string, any>
   assertExactKeys(row, ['version', 'kind', 'portable', 'plan', 'calls', 'locations', 'candidateHash'], '地点提取候选 ')
   const plan = await parsePlan(row.plan)
@@ -472,14 +473,14 @@ async function parseCandidate(value: unknown): Promise<LocationExtractionCandida
     row.version !== 1 || row.kind !== 'location-extraction-candidate' || row.portable !== false
     || !Array.isArray(row.calls) || row.calls.length !== plan.chunks.length
     || !Array.isArray(row.locations) || !isHash(row.candidateHash)
-  ) throw new Error('地点提取候选检查点不完整。')
+  ) throw new SfProjectCopyError("/source_10dff6855f31eaa96c3bfa88", '地点提取候选检查点不完整。')
   const calls = row.calls.map(parseCallEvidence)
   const locations = parseLocations(JSON.stringify(row.locations))
   if (new Set(locations.map(location => location.name.toLocaleLowerCase())).size !== locations.length) {
-    throw new Error('地点提取候选名称重复。')
+    throw new SfProjectCopyError("/source_19b4f2fda38baa56005ed4cd", '地点提取候选名称重复。')
   }
   const { candidateHash, ...body } = row
-  if (await hashCanonicalValue(body) !== candidateHash) throw new Error('地点提取候选 hash 不匹配。')
+  if (await hashCanonicalValue(body) !== candidateHash) throw new SfProjectCopyError("/source_95b1f504ae356b584b4687ac", '地点提取候选 hash 不匹配。')
   return { ...row, plan, calls, locations } as LocationExtractionCandidateV1
 }
 
@@ -489,7 +490,7 @@ async function candidateFromProgress(
   if (
     progress.nextCallIndex !== progress.plan.chunks.length
     || progress.calls.length !== progress.plan.chunks.length
-  ) throw new Error('地点提取进度尚未完成，不能重建候选。')
+  ) throw new SfProjectCopyError("/source_d3b9dbf9fd4cb1a10115626e", '地点提取进度尚未完成，不能重建候选。')
   const body = {
     version: 1 as const, kind: 'location-extraction-candidate' as const, portable: false as const,
     plan: progress.plan, calls: progress.calls, locations: progress.found,
@@ -503,9 +504,9 @@ async function latestState(scope: WorkspaceScope, runId: number): Promise<{
   intent: LocationExtractionAdoptionIntentV1 | null
 }> {
   const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(scope, runId)
-  if (!checkpoint) throw new Error('地点提取运行缺少可验证检查点。')
+  if (!checkpoint) throw new SfProjectCopyError("/source_c9928bc66940ef4f1fb05c5a", '地点提取运行缺少可验证检查点。')
   const value = checkpoint.resumePayload
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('地点提取检查点无效。')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_fe5af93d487bc8555cc4ffbe", '地点提取检查点无效。')
   const kind = (value as Record<string, unknown>).kind
   if (kind === 'location-extraction-progress') {
     const progress = await parseProgress(value)
@@ -517,19 +518,19 @@ async function latestState(scope: WorkspaceScope, runId: number): Promise<{
       && candidateHash
     ) {
       const candidate = await candidateFromProgress(progress)
-      if (candidate.candidateHash !== candidateHash) throw new Error('地点候选事件与完整进度不匹配。')
+      if (candidate.candidateHash !== candidateHash) throw new SfProjectCopyError("/source_56b440680f3feb67d44b7352", '地点候选事件与完整进度不匹配。')
       return { progress: null, candidate, intent: null }
     }
     return { progress, candidate: null, intent: null }
   }
   if (kind === 'location-extraction-candidate') return { progress: null, candidate: await parseCandidate(value), intent: null }
-  if (kind !== 'location-extraction-adoption-intent') throw new Error('地点提取检查点类型无效。')
+  if (kind !== 'location-extraction-adoption-intent') throw new SfProjectCopyError("/source_6b8301f4320152438b8526f5", '地点提取检查点类型无效。')
   const row = value as Record<string, any>
   assertExactKeys(row, ['version', 'kind', 'portable', 'candidate', 'selectedIndexes', 'formalItems', 'intentHash'], '地点采纳意图 ')
   if (
     row.version !== 1 || row.portable !== false || !Array.isArray(row.selectedIndexes)
     || !Array.isArray(row.formalItems) || !isHash(row.intentHash)
-  ) throw new Error('地点采纳意图不完整。')
+  ) throw new SfProjectCopyError("/source_e79a6e84a681ae4e2ab0bb40", '地点采纳意图不完整。')
   const candidate = await parseCandidate(row.candidate)
   if (
     row.selectedIndexes.length < 1
@@ -539,25 +540,25 @@ async function latestState(scope: WorkspaceScope, runId: number): Promise<{
       || (position > 0 && row.selectedIndexes[position - 1] >= (index as number))
     ))
     || row.formalItems.length !== row.selectedIndexes.length
-  ) throw new Error('地点采纳意图选择无效。')
+  ) throw new SfProjectCopyError("/source_7bc12f90fc70437b63e82b78", '地点采纳意图选择无效。')
   const expectedFormalItems = row.selectedIndexes.map((index: number, order: number) => formalItem(
     candidate.locations[index], candidate.plan.originalLocations.length + order,
   ))
   if (!row.formalItems.every((item: unknown, index: number) => sameFormalItem(item, expectedFormalItems[index]))) {
-    throw new Error('地点采纳意图正式项不匹配。')
+    throw new SfProjectCopyError("/source_b8286cdac6b11760dad933a4", '地点采纳意图正式项不匹配。')
   }
   const { intentHash, ...body } = row
-  if (await hashCanonicalValue(body) !== intentHash) throw new Error('地点采纳意图 hash 不匹配。')
+  if (await hashCanonicalValue(body) !== intentHash) throw new SfProjectCopyError("/source_7e927f8cf599ce63e5135394", '地点采纳意图 hash 不匹配。')
   return { progress: null, candidate, intent: { ...row, candidate, formalItems: expectedFormalItems } as LocationExtractionAdoptionIntentV1 }
 }
 
 async function verifyCurrentPlan(scope: WorkspaceScope, plan: LocationExtractionPlanV1): Promise<PreparedSourcesV1> {
-  if (plan.projectId !== scope.projectId || plan.workId !== scope.workId) throw new Error('地点提取计划与当前 Work 不匹配。')
+  if (plan.projectId !== scope.projectId || plan.workId !== scope.workId) throw new SfProjectCopyError("/source_c9042aa3b9efa56c3371e7c3", '地点提取计划与当前 Work 不匹配。')
   let current: PreparedSourcesV1
   try {
     current = await prepareSources(scope)
   } catch {
-    throw new Error('已写正文、已有地点或提示词模板已变化，请重新提取。')
+    throw new SfProjectCopyError("/source_5a905857f95e74a5ac13eeab", '已写正文、已有地点或提示词模板已变化，请重新提取。')
   }
   if (
     current.promptTemplateHash !== plan.promptTemplateHash
@@ -565,7 +566,7 @@ async function verifyCurrentPlan(scope: WorkspaceScope, plan: LocationExtraction
     || current.originalLocationsHash !== plan.originalLocationsHash
     || current.chapterSourceHash !== plan.chapterSourceHash
     || current.callCount !== plan.chunks.length
-  ) throw new Error('已写正文、已有地点或提示词模板已变化，请重新提取。')
+  ) throw new SfProjectCopyError("/source_5a905857f95e74a5ac13eeab", '已写正文、已有地点或提示词模板已变化，请重新提取。')
   return current
 }
 
@@ -594,7 +595,7 @@ async function continueExtraction(input: {
     const chunkText = chunkTexts[callIndex]
     if (!chunkText || await hashCanonicalValue(chunkText) !== chunk.chunkHash) {
       snapshot = await pauseUnsafeRun(input.scope, snapshot, 'location-extraction-chunk-rebind-mismatch')
-      throw new Error('地点提取分块无法重绑，Run 已暂停。')
+      throw new SfProjectCopyError("/source_f6f49df1a73047cba9d4e3f0", '地点提取分块无法重绑，Run 已暂停。')
     }
     const discoveredNames = progress.found.map(location => location.name)
     const messages = buildLocationExtractPromptFromContext(
@@ -648,7 +649,7 @@ async function continueExtraction(input: {
         category: 'protocol', action: 'fail',
       })
       await append(input.scope, snapshot, 'run.failed', { code: 'location-extraction-candidate-limit', retryable: false })
-      throw new Error(`地点候选超过上限 ${MAX_CANDIDATES}。`)
+      throw ((sfErrorP0) => new SfProjectCopyError("/source_e1e0ee70c8f5d1598a980ccd", `地点候选超过上限 ${sfErrorP0}。`, {p0: sfErrorP0}))(`${(MAX_CANDIDATES)}`)
     }
     const callEvidence: LocationExtractionCallEvidenceV1 = {
       callIndex, promptInputHash, outputHash, discoveredHash: await hashCanonicalValue(parsed),
@@ -725,7 +726,7 @@ export async function readRecoverableLocationExtractionV1(input: {
     const snapshot = await readAgentRunV1(input.scope, row.id)
     try {
       const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(input.scope, row.id)
-      if (!checkpoint) throw new Error('缺少地点提取检查点。')
+      if (!checkpoint) throw new SfProjectCopyError("/source_62b70bb7d62d283c79ad2ec4", '缺少地点提取检查点。')
       const progress = await parseProgress(checkpoint.resumePayload)
       const safeTail = checkpoint.snapshot.projection.lastSequence === checkpoint.checkpoint.throughSequence + 1
       return {
@@ -756,12 +757,12 @@ export async function resumeLocationExtractionCandidateV1(input: {
   onDurableBoundary?: (boundary: LocationExtractionBoundaryV1, snapshot: AgentRunSnapshotV1, callIndex: number) => void | Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: LocationExtractionCandidateV1 }> {
   const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(input.scope, input.runId)
-  if (!checkpoint) throw new Error('地点提取运行缺少可恢复检查点。')
+  if (!checkpoint) throw new SfProjectCopyError("/source_af5b87b756ac8c44b0daaf35", '地点提取运行缺少可恢复检查点。')
   const progress = await parseProgress(checkpoint.resumePayload)
   if (
     checkpoint.snapshot.projection.state !== 'running'
     || checkpoint.snapshot.projection.lastSequence !== checkpoint.checkpoint.throughSequence + 1
-  ) throw new Error('地点提取停在模型结果不可判定窗口，不会自动重试。')
+  ) throw new SfProjectCopyError("/source_493f83ebe6a27e9454c68e0d", '地点提取停在模型结果不可判定窗口，不会自动重试。')
   let prepared: PreparedSourcesV1
   try {
     prepared = await verifyCurrentPlan(input.scope, progress.plan)
@@ -878,9 +879,9 @@ async function assertAdoptionFresh(input: {
       candidateHash: input.candidate.candidateHash,
       reason: 'location-extraction-source-or-location-baseline-changed',
     })
-    throw Object.assign(new Error('已写正文、已有地点或候选正式状态已变化，请重新提取。'), { snapshot })
+    throw Object.assign(new SfProjectCopyError("/source_6679f11d34830bc7d3597a7d", '已写正文、已有地点或候选正式状态已变化，请重新提取。'), { snapshot })
   }
-  throw new Error('地点提取采纳基线已变化。')
+  throw new SfProjectCopyError("/source_c91fcb2f826342a65e0ce21f", '地点提取采纳基线已变化。')
 }
 
 export async function adoptLocationExtractionCandidateV1(input: {
@@ -892,13 +893,13 @@ export async function adoptLocationExtractionCandidateV1(input: {
   let snapshot = await readAgentRunV1(input.scope, input.runId)
   const state = await latestState(input.scope, input.runId)
   const candidate = state.candidate ?? state.intent?.candidate
-  if (!candidate) throw new Error('地点候选不在可采纳状态。')
+  if (!candidate) throw new SfProjectCopyError("/source_a735003d5ee684289c167ef6", '地点候选不在可采纳状态。')
   let intent = state.intent
   const indexes = [...new Set(input.selectedIndexes)].sort((left, right) => left - right)
   if (!indexes.length || indexes.some(index => !Number.isInteger(index) || index < 0 || index >= candidate.locations.length)) {
-    throw new Error('请选择有效的地点候选。')
+    throw new SfProjectCopyError("/source_b166dc06fb001f017d8ed452", '请选择有效的地点候选。')
   }
-  if (intent && !sameValue(intent.selectedIndexes, indexes)) throw new Error('地点采纳选择与冻结意图不一致。')
+  if (intent && !sameValue(intent.selectedIndexes, indexes)) throw new SfProjectCopyError("/source_ce1114e0f802216190878ace", '地点采纳选择与冻结意图不一致。')
   const step = snapshot.projection.steps[LOCATION_EXTRACTION_STEP_ID_V1]
   if (snapshot.projection.state === 'completed' && snapshot.projection.terminalReceiptHash && intent) {
     const freshness = await adoptionFreshness({
@@ -916,7 +917,7 @@ export async function adoptLocationExtractionCandidateV1(input: {
         stepId: LOCATION_EXTRACTION_STEP_ID_V1, candidateHash: candidate.candidateHash,
         reason: 'location-extraction-terminal-evidence-stale',
       })
-      throw new Error('地点提取完成回执已过期。')
+      throw new SfProjectCopyError("/source_faf198be8741698c5043aff5", '地点提取完成回执已过期。')
     }
     return { snapshot, receiptHash: snapshot.projection.terminalReceiptHash, written: intent.formalItems.length }
   }
@@ -944,7 +945,7 @@ export async function adoptLocationExtractionCandidateV1(input: {
     })
     await input.onDurableBoundary?.('adoption.started', snapshot)
   } else if (step?.confirmation !== 'adopt' || !intent) {
-    throw new Error('地点候选不在可恢复采纳状态。')
+    throw new SfProjectCopyError("/source_d6cc9e14c1b9ec1c31994d72", '地点候选不在可恢复采纳状态。')
   }
 
   let adoptionHash = snapshot.projection.steps[LOCATION_EXTRACTION_STEP_ID_V1]?.adoptionHash
@@ -957,13 +958,13 @@ export async function adoptLocationExtractionCandidateV1(input: {
         target: 'importantLocations', mode: 'add-many', data: intent.formalItems,
       })
       if (result.unknown.length || result.typeErrors.length || result.fkErrors.length || result.skipped.length) {
-        throw new Error('地点采纳未完整通过注册表校验。')
+        throw new SfProjectCopyError("/source_2e293dc8761c99bb54b83efb", '地点采纳未完整通过注册表校验。')
       }
       currentRows = await readOwnedRows<any>(input.scope, 'importantLocations', { owner: 'world' })
     }
     const selectedRows = intent.formalItems.map(item => currentRows.find(row => row.name === item.name))
     if (selectedRows.some((row, index) => !formalMatches(intent!.formalItems[index], row))) {
-      throw new Error('地点采纳后正式状态与冻结意图不一致。')
+      throw new SfProjectCopyError("/source_b28b09e3b40d446a2e4648c1", '地点采纳后正式状态与冻结意图不一致。')
     }
     await input.onDurableBoundary?.('formal.written', snapshot)
     adoptionHash = await hashCanonicalValue({
@@ -984,7 +985,7 @@ export async function adoptLocationExtractionCandidateV1(input: {
       stepId: LOCATION_EXTRACTION_STEP_ID_V1, candidateHash: candidate.candidateHash,
       reason: 'location-extraction-source-or-formal-state-changed-before-terminal',
     })
-    throw new Error('地点提取上游或正式状态在采纳后、终验前发生变化。')
+    throw new SfProjectCopyError("/source_ad217bb373405d6043b5c215", '地点提取上游或正式状态在采纳后、终验前发生变化。')
   }
   if (snapshot.projection.steps[LOCATION_EXTRACTION_STEP_ID_V1]?.status === 'running') {
     snapshot = await append(input.scope, snapshot, 'step.succeeded', {
@@ -1029,7 +1030,7 @@ export async function abandonLocationExtractionV1(input: {
   }
   if (snapshot.projection.state === 'awaiting_confirmation') {
     const state = await latestState(input.scope, input.runId)
-    if (!state.candidate) throw new Error('地点候选检查点无效。')
+    if (!state.candidate) throw new SfProjectCopyError("/source_0e908b9491553ee3d22cbc42", '地点候选检查点无效。')
     snapshot = await append(input.scope, snapshot, 'confirmation.recorded', {
       stepId: LOCATION_EXTRACTION_STEP_ID_V1,
       candidateHash: state.candidate.candidateHash,

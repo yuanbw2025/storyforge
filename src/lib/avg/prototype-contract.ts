@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { AnyProductRuntimePackage, ProductBuildQualityReportV1, ProductProductionBriefV3 } from '../types';
 import { avgExecutableModule } from './executable-module';
 import { avgVoiceProductionEnabledV3, parseAvgAssemblyBriefV2, type AvgAssemblyBrief } from './assembly-contract';
@@ -54,17 +55,17 @@ export function classifyAvgAuthorPrototypeBriefV1(brief: ProductProductionBriefV
 /** Check at actual write boundaries, including the final transaction. Frozen
  * source/Release reads and successful command replay remain independent. */
 export function assertAvgSoundPrototypeWriteEnabledV1(): void {
-    if (!avgSoundProductionExecutionReadyV1()) throw new Error('[avg-sound] 声音原型验收与发布尚未启用，已有声音与版本仍可只读播放');
+    if (!avgSoundProductionExecutionReadyV1()) throw new SfProjectCopyError("/source_4260a7de831401063719e37a", '[avg-sound] 声音原型验收与发布尚未启用，已有声音与版本仍可只读播放');
 }
 /** Generated-voice prototype writes require both existing media and voice
  * switches. Stored contracts and immutable playback remain readable. */
 export function assertAvgVoicePrototypeWriteEnabledV3(): void {
-    if (!avgVoiceProductionEnabledV3()) throw new Error('[avg-voice] 配音原型验收与发布尚未启用，已有配音与版本仍可只读播放');
+    if (!avgVoiceProductionEnabledV3()) throw new SfProjectCopyError("/source_53c8b6be797eaa0edb39b596", '[avg-voice] 配音原型验收与发布尚未启用，已有配音与版本仍可只读播放');
 }
 /** The two existing image/planning switches fence actual prototype writes;
  * classification and immutable original reads do not require an open factory. */
 export function assertAvgVisualPrototypeWriteEnabledV5(): void {
-    if (!avgVisualPlanningExecutionReadyV5()) throw new Error('[avg-visual-plan] 专业视觉原型验收与发布尚未启用，已有图片与版本仍可只读播放');
+    if (!avgVisualPlanningExecutionReadyV5()) throw new SfProjectCopyError("/source_4ac05f8f99dd778e954d245a", '[avg-visual-plan] 专业视觉原型验收与发布尚未启用，已有图片与版本仍可只读播放');
 }
 /** Frozen pre-preview QA is technical only. Real full-catalog decoding and an
  * explicit completed-route author receipt must still qualify it after preview;

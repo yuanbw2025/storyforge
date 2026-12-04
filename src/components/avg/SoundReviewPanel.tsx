@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -66,7 +67,7 @@ function CurrentSoundReview({ scope, productionId, raw, processed, processingReq
   const a = observation?.audition
   const complete = !!a && a.outcome === 'ended' && !a.muted && a.volume > 0 && a.playbackRate === 1 && !a.seeked && a.completedCycles >= 1 && a.playedMs >= a.durationMs * a.completedCycles - 1
   const report = (): AvgSoundReviewIssuesV3 => {
-    if (!selected) throw new Error('准确声音尚未核验')
+    if (!selected) throw new SfProjectCopyError("/source_ddd3ebc3d9aef9ef1c373e15", '准确声音尚未核验')
     const t = selected.payload.requirement.template
     return { schema: 'storyforge.avg.review-issues', version: 3, targetKey: t.requirementKey,
       observations: observation ? ['audio'] : [], unobserved: [...(!complete ? ['尚未完整原速审听准确声音'] : []), ...checks.filter(c => c.result === 'unknown').map(c => `未观察：${LABELS[c.criterion]}`)],

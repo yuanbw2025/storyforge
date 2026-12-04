@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { situation as parseSituation } from './open-content-situations'
 import { OPEN_FACT_PREDICATES } from './open-contract'
 import type {
@@ -153,7 +154,7 @@ const SITUATION_CAPACITY = 5
 const COOLDOWN_WORLD_TURNS = 3
 
 function fail(message: string): never {
-  throw new Error(`[ttrpg-situation] ${message}`)
+  throw ((sfErrorP02) => new SfProjectCopyError("/source_da77b70e8555a7a2845fee3b", `[ttrpg-situation] ${sfErrorP02}`, {p0: sfErrorP02}))(`${(message)}`)
 }
 
 function record(value: unknown): Record<string, unknown> {
@@ -915,7 +916,7 @@ export function assertTtrpgSituationInstanceGatesV1(
     }
   })
   if (failures.length > 0) {
-    throw new Error(`[ttrpg-situation] ${failures.map(failure => `${failure.gate}:${failure.reason}`).join('; ')}`)
+    throw ((sfErrorP0) => new SfProjectCopyError("/source_da77b70e8555a7a2845fee3b", `[ttrpg-situation] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(failures.map(failure => `${failure.gate}:${failure.reason}`).join('; '))}`)
   }
   result.passed = true
   return result

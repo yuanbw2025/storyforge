@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -399,7 +400,7 @@ export default function TtrpgCampaignGuide(props: {
       if (props.session.productReleaseId != null) {
         playableSource = { kind: "release", productReleaseId: props.session.productReleaseId };
         const release = await db.productReleases.get(props.session.productReleaseId);
-        if (!release) throw new Error("正式战役发布不存在。");
+        if (!release) throw new SfProjectCopyError("/source_5adaff1459eeccb503581270", "正式战役发布不存在。");
         const manifest = await verifyProductReleaseManifestV1(
           release.manifestJson,
         );
@@ -423,10 +424,10 @@ export default function TtrpgCampaignGuide(props: {
                 }
               : null;
         if (!scope)
-          throw new Error("TTRPG Build Preview 缺少正式工作区 owner。");
+          throw new SfProjectCopyError("/source_aceb907c3b7ccd0a1bddc05b", "TTRPG Build Preview 缺少正式工作区 owner。");
         const build = await db.productBuilds.get(props.session.productBuildId);
         if (!build?.previewHash)
-          throw new Error("TTRPG Build Preview 不存在或尚未冻结。");
+          throw new SfProjectCopyError("/source_3c401343280e97239ee56516", "TTRPG Build Preview 不存在或尚未冻结。");
         playableSource = {
           kind: "build",
           productBuildId: props.session.productBuildId,
@@ -436,19 +437,19 @@ export default function TtrpgCampaignGuide(props: {
           scope,
           source: playableSource,
         });
-        if (resolved.runtimePackage.productType !== 'ttrpg') throw new Error('冻结来源不是 TTRPG 运行包')
+        if (resolved.runtimePackage.productType !== 'ttrpg') throw new SfProjectCopyError("/source_f302dc52adaf78a8b07d8113", '冻结来源不是 TTRPG 运行包')
         runtimePackage = resolved.runtimePackage;
       } else {
-        throw new Error("TTRPG 会话没有绑定 ProductRelease 或 Build Preview。");
+        throw new SfProjectCopyError("/source_1dad5842b15fa95072f5bb56", "TTRPG 会话没有绑定 ProductRelease 或 Build Preview。");
       }
       if (runtimePackage.productType !== "ttrpg" || !runtimePackage.ttrpg) {
-        throw new Error("会话绑定的不是正式 TTRPG 产品包。");
+        throw new SfProjectCopyError("/source_1d0f172d166bde86913a2bc7", "会话绑定的不是正式 TTRPG 产品包。");
       }
       if (
         runtimePackage.ttrpg.campaign.campaignKey !== productCampaignKey ||
         runtimePackage.ttrpg.rulePack.contentHash !== productRulePackContentHash
       ) {
-        throw new Error("运行状态与冻结 TTRPG 产品包 hash 不一致。");
+        throw new SfProjectCopyError("/source_d5fa2c314f78fd3e7c6c1c73", "运行状态与冻结 TTRPG 产品包 hash 不一致。");
       }
       const rulePack = parseRulePackV1(runtimePackage.ttrpg.rulePack.content);
       const campaign = parseTtrpgCampaignContentV1(
@@ -891,7 +892,7 @@ export default function TtrpgCampaignGuide(props: {
           props.workspaceScope?.projectId ?? props.session.projectId;
         const project = await db.projects.get(projectId);
         if (!project)
-          throw new Error("当前项目不存在，无法保存 AI GM 实验授权。");
+          throw new SfProjectCopyError("/source_82224038490dff492d42f105", "当前项目不存在，无法保存 AI GM 实验授权。");
         await updateWorkspace(projectId, {
           productPlatformOptIns: {
             ...project.productPlatformOptIns,
@@ -955,7 +956,7 @@ export default function TtrpgCampaignGuide(props: {
     terminalStatus: "interrupted" | "queued/deferred" | "cancelled";
     reason: string;
   }) => {
-    if (!selectedActor) throw new Error("当前没有可处置行动的角色。");
+    if (!selectedActor) throw new SfProjectCopyError("/source_4e15b3970db98b1e3aed1cd7", "当前没有可处置行动的角色。");
     await run(async () => {
       const version = await readProductRuntimeStateVersion(props.session.id!);
       await commitTtrpgIntentDispositionV2({
@@ -2738,9 +2739,7 @@ export default function TtrpgCampaignGuide(props: {
                               onClick={() =>
                                 void run(async () => {
                                   if (!props.workspaceScope)
-                                    throw new Error(
-                                      "AI KP 角色行动缺少 WorkspaceScope。",
-                                    );
+                                    throw new SfProjectCopyError("/source_a9085d89145bbfa514af439c", "AI KP 角色行动缺少 WorkspaceScope。");
                                   const {
                                     adoptTtrpgGmActorActionCandidateV1,
                                     generateTtrpgGmActorActionCandidateV1,
@@ -2819,9 +2818,7 @@ export default function TtrpgCampaignGuide(props: {
                                 onClick={() =>
                                   void run(async () => {
                                     if (!props.workspaceScope)
-                                      throw new Error(
-                                        "混合 KP 确认缺少 WorkspaceScope。",
-                                      );
+                                      throw new SfProjectCopyError("/source_59d0aeb3dcf733f3748b315c", "混合 KP 确认缺少 WorkspaceScope。");
                                     const {
                                       adoptTtrpgGmActorActionCandidateV1,
                                     } = await import(
@@ -2851,9 +2848,7 @@ export default function TtrpgCampaignGuide(props: {
                                   void run(
                                     async () => {
                                         if (!props.workspaceScope)
-                                          throw new Error(
-                                            "混合 KP 拒绝缺少 WorkspaceScope。",
-                                          );
+                                          throw new SfProjectCopyError("/source_f57c4e5a5d82b0982c7c651d", "混合 KP 拒绝缺少 WorkspaceScope。");
                                         const {
                                           rejectTtrpgGmActorActionCandidateV1,
                                         } = await import(
@@ -2924,9 +2919,7 @@ export default function TtrpgCampaignGuide(props: {
                               onClick={() =>
                                 void run(async () => {
                                   if (!props.workspaceScope)
-                                    throw new Error(
-                                      "AI 玩家缺少 WorkspaceScope。",
-                                    );
+                                    throw new SfProjectCopyError("/source_09bcfeb5a691854fccf52545", "AI 玩家缺少 WorkspaceScope。");
                                   const cycle = await runTtrpgAiPlayerCycleV1({
                                     scope: props.workspaceScope,
                                     productRuntimeSessionId: props.session.id!,
@@ -2988,9 +2981,7 @@ export default function TtrpgCampaignGuide(props: {
                                 onClick={() =>
                                   void run(async () => {
                                     if (!props.workspaceScope)
-                                      throw new Error(
-                                        "混合席位确认缺少 WorkspaceScope。",
-                                      );
+                                      throw new SfProjectCopyError("/source_96c33b33a38dc431112d1144", "混合席位确认缺少 WorkspaceScope。");
                                     await adoptTtrpgPlayerActionCandidateV1({
                                       scope: props.workspaceScope,
                                       runId: playerCandidate.runId,
@@ -3007,9 +2998,7 @@ export default function TtrpgCampaignGuide(props: {
                                   void run(
                                     async () => {
                                       if (!props.workspaceScope)
-                                        throw new Error(
-                                          "混合席位拒绝缺少 WorkspaceScope。",
-                                        );
+                                        throw new SfProjectCopyError("/source_44b225c1f2efe2d0e6767894", "混合席位拒绝缺少 WorkspaceScope。");
                                       await rejectTtrpgPlayerActionCandidateV1({
                                         scope: props.workspaceScope,
                                         runId: playerCandidate.runId,
@@ -4109,9 +4098,7 @@ export default function TtrpgCampaignGuide(props: {
                           onClick={() =>
                             void run(async () => {
                               if (!props.workspaceScope)
-                                throw new Error(
-                                  "正式 AI GM 缺少 WorkspaceScope。",
-                                );
+                                throw new SfProjectCopyError("/source_cbc312097e06e96f9d211b6b", "正式 AI GM 缺少 WorkspaceScope。");
                               const generated =
                                 await generateTtrpgGmNarrationCandidateV1({
                                   scope: props.workspaceScope,
@@ -4210,9 +4197,7 @@ export default function TtrpgCampaignGuide(props: {
                           onClick={() =>
                             void run(async () => {
                               if (!props.workspaceScope)
-                                throw new Error(
-                                  "正式 AI GM 缺少 WorkspaceScope。",
-                                );
+                                throw new SfProjectCopyError("/source_cbc312097e06e96f9d211b6b", "正式 AI GM 缺少 WorkspaceScope。");
                               await adoptTtrpgGmNarrationCandidateV1({
                                 scope: props.workspaceScope,
                                 runId: gmCandidate.runId,
@@ -4227,9 +4212,7 @@ export default function TtrpgCampaignGuide(props: {
                           onClick={() =>
                             void run(async () => {
                               if (!props.workspaceScope)
-                                throw new Error(
-                                  "正式 AI GM 缺少 WorkspaceScope。",
-                                );
+                                throw new SfProjectCopyError("/source_cbc312097e06e96f9d211b6b", "正式 AI GM 缺少 WorkspaceScope。");
                               await rejectTtrpgGmNarrationCandidateV1({
                                 scope: props.workspaceScope,
                                 runId: gmCandidate.runId,
@@ -5258,7 +5241,7 @@ export default function TtrpgCampaignGuide(props: {
                                   continuationTargetReleaseId,
                               );
                               if (!targetRelease)
-                                throw new Error("目标 TTRPG 发布不存在。");
+                                throw new SfProjectCopyError("/source_01b7029ccdc16a944634f83c", "目标 TTRPG 发布不存在。");
                               const targetManifest =
                                 await verifyProductReleaseManifestV1(
                                   targetRelease.manifestJson,
@@ -5266,7 +5249,7 @@ export default function TtrpgCampaignGuide(props: {
                               const targetTtrpg =
                                 targetManifest.runtimePackage.ttrpg;
                               if (!targetTtrpg)
-                                throw new Error("目标发布缺少 TTRPG 内容。");
+                                throw new SfProjectCopyError("/source_83018337f4f8e76f2fe79ed4", "目标发布缺少 TTRPG 内容。");
                               const targetRule = parseRulePackV1(
                                 targetTtrpg.rulePack.content,
                               );
@@ -5313,7 +5296,7 @@ export default function TtrpgCampaignGuide(props: {
                         onClick={() =>
                           void run(async () => {
                             if (!continuationPlan)
-                              throw new Error("请先预览并确认迁移计划。");
+                              throw new SfProjectCopyError("/source_e2614a52341dae1f32610e1a", "请先预览并确认迁移计划。");
                             const child =
                               await createTtrpgContinuationFromPlanV2({
                                 scope: props.workspaceScope ?? {

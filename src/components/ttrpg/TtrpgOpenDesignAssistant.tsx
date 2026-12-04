@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -54,7 +55,7 @@ export default function TtrpgOpenDesignAssistant({ scope, revision, hasUnsavedEd
     return () => { live.current = false; generation.current++; transport.current?.abort() }
   }, [])
   useEffect(() => registerPendingDraftFlusherV1(() => {
-    if (!ownFlush.current && (blocked.current || activeOperation.current)) throw new Error('请先处理设计请求或明确放弃本页未保存的选择，再切换页面')
+    if (!ownFlush.current && (blocked.current || activeOperation.current)) throw new SfProjectCopyError("/source_fdee11ecf953f4149e75e46a", '请先处理设计请求或明确放弃本页未保存的选择，再切换页面')
   }), [])
   useEffect(() => {
     const handler = (event: BeforeUnloadEvent) => { if (blocked.current || activeOperation.current) { event.preventDefault(); event.returnValue = '' } }
@@ -129,7 +130,7 @@ export default function TtrpgOpenDesignAssistant({ scope, revision, hasUnsavedEd
     } finally { if (controller.current === abort) controller.current = null }
   })
   const adopt = () => void act(async () => {
-    if (!review || selectedId == null || !composition.value || hasUnsavedEdits || requestDirty) throw new Error('请先处理当前未保存修改或未发送要求，并重新检查原候选')
+    if (!review || selectedId == null || !composition.value || hasUnsavedEdits || requestDirty) throw new SfProjectCopyError("/source_b7e3b2d71f94d698a001ac33", '请先处理当前未保存修改或未发送要求，并重新检查原候选')
     await preflight(beforeAdopt)
     if (!live.current) return
     const result = await design.adoptTtrpgOpenAuthoringDesignV1({ scope, runId: selectedId, candidateHash: review.candidate.candidateHash,

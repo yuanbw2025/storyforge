@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { composeAvgCharacterFamilyRequirementsWithReferences,parseAvgCharacterFamilyBatchWithProposal,
   parseAvgCharacterFamilyPlanWithBaseline,parseAvgCharacterFamilyProposalWithPlan,
   type AvgCharacterFamilyPlanV1,type AvgCharacterFamilyBatchV1 } from './character-family-contract'
@@ -22,7 +23,7 @@ export interface AvgCharacterFamilyBatchV2 {
 export function parseAvgCharacterFamilyPlanV2(value:unknown):AvgCharacterFamilyPlanV2 {
   return parseAvgCharacterFamilyPlanWithBaseline(value,2,value=>{
     const baseline=parseAvgMediaReferencesV2([value])[0]!
-    if(baseline.purpose!=='identity')throw new Error('[avg-family] 人物家族基准必须明确用于身份参考')
+    if(baseline.purpose!=='identity')throw new SfProjectCopyError("/source_7e4c275d0822591c4ed1ba7b", '[avg-family] 人物家族基准必须明确用于身份参考')
     return baseline
   })
 }

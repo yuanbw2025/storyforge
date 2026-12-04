@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { readTextOpenWorldObservedTokenPairV1 } from "./production-usage"
 import { assertCurrentProductEntryV1 } from '../product/product-catalog'
 import Dexie from 'dexie'
@@ -1420,7 +1421,7 @@ async function ensureRunStarted(
       snapshot = await readAgentRunV1(scope, snapshot.run.id)
       if (snapshot.projection.steps[TEXT_OPEN_WORLD_CREATOR_ARTIFACT_EDIT_STEP_ID_V1]
         && snapshot.projection.state !== 'planned') continue
-      throw new Error('Creator edit Run 无法进入唯一执行步骤')
+      throw new SfProjectCopyError("/source_06de26ea9bb761cf0e39fe4a", 'Creator edit Run 无法进入唯一执行步骤')
     }
   }
   return readAgentRunV1(scope, snapshot.run.id)

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { LangCode } from '../../i18n/catalog'
 import { translateProseGeneration, prepareProseGenerationLocale, ProseGenerationError } from '../../i18n/prose-generation'
 import type { ChatMessage } from '../types'
@@ -83,16 +84,16 @@ function paragraphNumber(text: string, start: number, promptVersion: typeof REVI
 }
 
 function record(value: unknown, label: string): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error(`${label} 必须是对象。`)
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw ((sfErrorP03) => new SfProjectCopyError("/source_4a747097b1adff315666fc8a", `${sfErrorP03} 必须是对象。`, {p0: sfErrorP03}))(`${(label)}`)
   return value as Record<string, unknown>
 }
 
 function keys(value: Record<string, unknown>, expected: string[], label: string) {
-  if (Object.keys(value).sort().join('|') !== [...expected].sort().join('|')) throw new Error(`${label} 字段不符合报告契约。`)
+  if (Object.keys(value).sort().join('|') !== [...expected].sort().join('|')) throw ((sfErrorP02) => new SfProjectCopyError("/source_1d62ac2da4c279bf8ced3ebd", `${sfErrorP02} 字段不符合报告契约。`, {p0: sfErrorP02}))(`${(label)}`)
 }
 
 function text(value: unknown, label: string, _max?: number): string {
-  if (typeof value !== 'string' || !value.trim()) throw new Error(`${label} 必须是有效文本。`)
+  if (typeof value !== 'string' || !value.trim()) throw ((sfErrorP0) => new SfProjectCopyError("/source_63b516a0b3a948c5d8fc3b22", `${sfErrorP0} 必须是有效文本。`, {p0: sfErrorP0}))(`${(label)}`)
   return value
 }
 
@@ -146,41 +147,41 @@ export async function parseWholeChapterQualityReviewV1(input: {
   createdAt?: number
   promptVersion?: typeof REVIEW_PROMPT_VERSIONS[number]
 }): Promise<QualityReviewArtifactV1> {
-  if (!Object.prototype.hasOwnProperty.call(labels, input.mode)) throw new Error('评审模式无效。')
-  if (input.responseCompletion !== 'complete') throw new Error('评审响应未完成，不能显示全文报告。')
-  if (!input.messages.some(message => message.content.includes(input.chapterText))) throw new Error('实际评审请求缺少完整正文。')
-  if (!HASH.test(input.targetTextHash) || input.targetTextHash !== await hashCanonicalValue(input.chapterText)) throw new Error('报告目标正文已变化。')
+  if (!Object.prototype.hasOwnProperty.call(labels, input.mode)) throw new SfProjectCopyError("/source_5b9c7c8a6c80e1d636d58d43", '评审模式无效。')
+  if (input.responseCompletion !== 'complete') throw new SfProjectCopyError("/source_c98abc2caef3254e48d94052", '评审响应未完成，不能显示全文报告。')
+  if (!input.messages.some(message => message.content.includes(input.chapterText))) throw new SfProjectCopyError("/source_a913aca969cdfd6b3f800485", '实际评审请求缺少完整正文。')
+  if (!HASH.test(input.targetTextHash) || input.targetTextHash !== await hashCanonicalValue(input.chapterText)) throw new SfProjectCopyError("/source_4e7bce8bdd017f50ebfb31cb", '报告目标正文已变化。')
   const promptVersion = input.promptVersion ?? QUALITY_REVIEW_PROMPT_VERSION_V1
-  if (!REVIEW_PROMPT_VERSIONS.includes(promptVersion)) throw new Error('评审请求版本无效。')
+  if (!REVIEW_PROMPT_VERSIONS.includes(promptVersion)) throw new SfProjectCopyError("/source_dbeef351c66d419150ea4d72", '评审请求版本无效。')
   // Only strip a complete enclosing JSON fence. Never extract guessed fields,
   // repair quotations, remove prose, or dispatch another model request.
   const received = input.raw.trim()
   const fence = /^```(?:json)?[\t ]*\r?\n([\s\S]*)\r?\n```$/.exec(received)
   const raw = fence ? fence[1].trim() : received
   let decoded: unknown
-  try { decoded = JSON.parse(raw) } catch { throw new Error('评审响应格式不完整或无效，不能形成报告。') }
+  try { decoded = JSON.parse(raw) } catch { throw new SfProjectCopyError("/source_9d170afc0dd4ee2e5268bf59", '评审响应格式不完整或无效，不能形成报告。') }
   const root = record(decoded, '评审结果')
   keys(root, ['summary', 'strengths', 'issues'], '评审结果')
   const summary = text(root.summary, 'summary')
-  if (!Array.isArray(root.strengths) || !Array.isArray(root.issues)) throw new Error('评审列表格式无效。')
+  if (!Array.isArray(root.strengths) || !Array.isArray(root.issues)) throw new SfProjectCopyError("/source_a1dbf6089d2cb2162d8c53b8", '评审列表格式无效。')
   const strengths = root.strengths.map(value => text(value, 'strength'))
   const anchors = new Map(qualityReviewAnchorsV1(input.chapterText, promptVersion).map(anchor => [anchor.anchorId, anchor]))
   const issues = root.issues.map((value, index): QualityReviewIssueV1 => {
     const row = record(value, `issues[${index}]`)
     const anchored = ['whole-chapter-quality-review-v6', 'whole-chapter-quality-review-v7', 'whole-chapter-quality-review-v8', 'whole-chapter-quality-review-v9', 'whole-chapter-quality-review-v10', 'whole-chapter-quality-review-v11', QUALITY_REVIEW_PROMPT_VERSION_V1].includes(promptVersion) && Object.prototype.hasOwnProperty.call(row, 'anchorId')
     keys(row, anchored ? ['dimension', 'confidence', 'anchorId', 'reason', 'suggestion'] : ['dimension', 'confidence', 'quote', 'start', 'end', 'reason', 'suggestion'], `issues[${index}]`)
-    if (!QUALITY_REVIEW_DIMENSIONS_V1.includes(row.dimension as QualityReviewDimensionV1) || !['suggestion', 'uncertain'].includes(String(row.confidence))) throw new Error('问题维度或不确定性标识无效。')
+    if (!QUALITY_REVIEW_DIMENSIONS_V1.includes(row.dimension as QualityReviewDimensionV1) || !['suggestion', 'uncertain'].includes(String(row.confidence))) throw new SfProjectCopyError("/source_77a69e0ec164fe02d8d447b6", '问题维度或不确定性标识无效。')
     const anchor = anchored && typeof row.anchorId === 'string' ? anchors.get(row.anchorId) : undefined
-    if (anchored && !anchor) throw new Error('问题定位编号不属于当前正文，不能猜测引文。')
+    if (anchored && !anchor) throw new SfProjectCopyError("/source_2354e3323acf634dbaaa4037", '问题定位编号不属于当前正文，不能猜测引文。')
     const quote = anchor?.quote ?? text(row.quote, 'quote')
     let start = anchor?.start ?? row.start; let end = anchor?.end ?? row.end
     if (start === null && end === null) {
       const occurrence = input.chapterText.indexOf(quote)
-      if (occurrence < 0 || input.chapterText.indexOf(quote, occurrence + 1) >= 0) throw new Error('引文不存在或重复，不能猜测问题位置。')
+      if (occurrence < 0 || input.chapterText.indexOf(quote, occurrence + 1) >= 0) throw new SfProjectCopyError("/source_4e85415033bcce720fb99e8e", '引文不存在或重复，不能猜测问题位置。')
       start = occurrence; end = occurrence + quote.length
     }
     if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || (start as number) < 0 || (end as number) <= (start as number)
-      || (end as number) > input.chapterText.length || input.chapterText.slice(start as number, end as number) !== quote) throw new Error('问题引文与正文位置不一致。')
+      || (end as number) > input.chapterText.length || input.chapterText.slice(start as number, end as number) !== quote) throw new SfProjectCopyError("/source_4094dd9c414530b1a1eb510c", '问题引文与正文位置不一致。')
     return { id: `${input.targetTextHash.slice(0, 12)}:${index + 1}`, dimension: row.dimension as QualityReviewDimensionV1, confidence: row.confidence as 'suggestion' | 'uncertain', quote, start: start as number, end: end as number,
       paragraph: paragraphNumber(input.chapterText, start as number, promptVersion),
       reason: text(row.reason, 'reason'), suggestion: text(row.suggestion, 'suggestion') }
@@ -193,7 +194,7 @@ export async function parseWholeChapterQualityReviewV1(input: {
     text(generator.model, 'generator.model', 300)
   }
   const createdAt = input.createdAt ?? Date.now()
-  if (!Number.isSafeInteger(createdAt) || createdAt < 0) throw new Error('评审时间无效。')
+  if (!Number.isSafeInteger(createdAt) || createdAt < 0) throw new SfProjectCopyError("/source_6c7bbfdd3ec799a3636d074f", '评审时间无效。')
   const body: Omit<QualityReviewArtifactV1, 'artifactHash'> = {
     version: 1, type: 'whole-chapter-quality-review', mode: input.mode, targetTextHash: input.targetTextHash,
     coverage: { kind: 'whole-input', start: 0, end: input.chapterText.length, utf16Length: input.chapterText.length, paragraphs: input.chapterText.split(promptVersion === 'whole-chapter-quality-review-v1' || promptVersion === 'whole-chapter-quality-review-v2' ? /\n\s*\n/ : /\n+/).filter(value => value.trim()).length, requestHash: await hashCanonicalValue(input.messages) },

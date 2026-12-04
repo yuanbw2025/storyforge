@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ttrpgOpenDeliveredKpSourceKeysV1 } from './open-kp-delivered-sources'
 import type { TtrpgOpenInputEvidenceV1 } from './open-input-evidence'
 import { parseTtrpgOpenKpNarrationV1, type TtrpgOpenKpNarrationV1 } from './open-kp-narration'
@@ -15,14 +16,14 @@ export async function readTtrpgOpenKpCandidateV1(input: TtrpgOpenCandidateReadV1
 }
 export async function verifyTtrpgOpenKpCandidateProofV1(input: TtrpgOpenCandidateReadV1 & { candidateHash: string }) {
   const candidate = await readTtrpgOpenKpCandidateV1(input)
-  if (!candidate || candidate.candidateHash !== input.candidateHash || !candidate.narration || !['ready', 'usable-with-warnings'].includes(candidate.artifact.status)) throw new Error('[ttrpg-kp] 本次叙述候选需修订/已受阻或不是明确确认的版本')
+  if (!candidate || candidate.candidateHash !== input.candidateHash || !candidate.narration || !['ready', 'usable-with-warnings'].includes(candidate.artifact.status)) throw new SfProjectCopyError("/source_664b8346840fe6419a572879", '[ttrpg-kp] 本次叙述候选需修订/已受阻或不是明确确认的版本')
   const evidence = await verifyTtrpgOpenRuntimeCandidateEvidenceV1(input)
   const frozen = evidence.artifacts.map(row => { try { return JSON.parse(row.content ?? 'null') as Partial<TtrpgOpenInputEvidenceV1> } catch { return null } })
     .find(value => value?.schema === 'storyforge.ttrpg-open-input-evidence' && value.manifest?.manifestHash === candidate.inputManifestHash)
-  if (!frozen?.preflight) throw new Error('[ttrpg-kp] 缺少原始交付引用证据')
+  if (!frozen?.preflight) throw new SfProjectCopyError("/source_3519078eaa7061d0091b15d2", '[ttrpg-kp] 缺少原始交付引用证据')
   const values = frozen.preflight.artifacts.filter(ref => ref.role === 'source-snapshot').map(ref => {
     const retained = evidence.artifacts.find(row => row.artifactKind === ref.artifactKind && row.contentHash === ref.contentHash)
-    if (!retained) throw new Error('[ttrpg-kp] 引用条目没有准确保留的读取工件')
+    if (!retained) throw new SfProjectCopyError("/source_e4ac21a6ffe32929916f8331", '[ttrpg-kp] 引用条目没有准确保留的读取工件')
     const wrapper = JSON.parse(retained.content ?? 'null') as { content: string }
     return JSON.parse(wrapper.content) as unknown
   })

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {
   TEXT_OPEN_WORLD_AUTHOR_REPAIR_TASK_SKILL_IDS_V1,
   type TextOpenWorldAuthorRepairTaskKeyV1,
@@ -247,7 +248,7 @@ const ENTITY_COLLECTIONS: Readonly<Partial<Record<
 }
 
 function fail(message: string): never {
-  throw new Error(`[creator-artifact-edit-dispatch] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_fb692e0a90e8de39ea377cd4", `[creator-artifact-edit-dispatch] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function record(value: unknown, label: string): Record<string, unknown> {

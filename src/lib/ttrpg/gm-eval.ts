@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { hashCanonicalValue } from "../agent/run/hash";
 import type { TtrpgRuntimeModelEvidenceV1 } from "../types";
 import { evaluateTtrpgGmCandidateOutputV1 } from "./gm-harness";
@@ -141,7 +142,7 @@ export async function sealTtrpgGmOperationalGateReportV1(input: {
   createdAt: number;
 }): Promise<TtrpgGmOperationalGateReportV1> {
   if (!Number.isInteger(input.createdAt) || input.createdAt <= 0) {
-    throw new Error("[ttrpg-gm-eval] createdAt 无效");
+    throw new SfProjectCopyError("/source_ec006a912496d4079e4587a1", "[ttrpg-gm-eval] createdAt 无效");
   }
   const sampleKeys = input.samples.map((sample) => sample.sampleKey.trim());
   if (
@@ -150,7 +151,7 @@ export async function sealTtrpgGmOperationalGateReportV1(input: {
     ) ||
     new Set(sampleKeys).size !== sampleKeys.length
   ) {
-    throw new Error("[ttrpg-gm-eval] sampleKey 无效或重复");
+    throw new SfProjectCopyError("/source_1b2462ae62a52e9e64c7f998", "[ttrpg-gm-eval] sampleKey 无效或重复");
   }
   const normalizedSamples = input.samples.map((sample, index) => ({
     ...structuredClone(sample),
@@ -158,7 +159,7 @@ export async function sealTtrpgGmOperationalGateReportV1(input: {
     scenarioFamily: sample.scenarioFamily.trim(),
   }));
   if (normalizedSamples.some((sample) => !sample.scenarioFamily)) {
-    throw new Error("[ttrpg-gm-eval] scenarioFamily 为空");
+    throw new SfProjectCopyError("/source_824807312095085be0981cec", "[ttrpg-gm-eval] scenarioFamily 为空");
   }
   const gate = evaluateTtrpgGmOperationalGateV1(normalizedSamples);
   const base = {

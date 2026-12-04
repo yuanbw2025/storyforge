@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { getLang } from '../../i18n'
 import { prepareRegisteredContextLocale, registeredContextTranslator } from '../../i18n/registered-context'
 import { prepareModelCapacityV1, modelInputBudgetV1 } from '../ai/model-capacity'
@@ -120,7 +121,7 @@ export async function prepareOutlineGatewayAssemblyV1(input: {
   }, t)
   const skill = resolveAgentSkillV1('outline', input.skillId ?? outlineSkillId(input.request))
   if (skill.contextGateway?.rollout !== 'required') {
-    throw new Error(`${skill.id} 尚未进入 required Context Gateway。`)
+    throw ((sfErrorP0) => new SfProjectCopyError("/source_9ed961ce51ff473a2e42eaa6", `${sfErrorP0} 尚未进入 required Context Gateway。`, {p0: sfErrorP0}))(`${(skill.id)}`)
   }
   const policy = resolveAgentContextPolicy(skill.contextTaskKind, input.contextProfile ?? 'full')
   const inputBudget = Math.min(policy.maxInputTokens, skill.contextGateway.maxRetrievedTokens, Math.max(1, modelInputBudgetV1(input.config.modelCapacity!, input.config.maxTokens).inputBudget - 1024))
@@ -183,7 +184,7 @@ export async function prepareOutlineGatewayAssemblyV1(input: {
     ? null
     : outlines.find(row => row.id === targetParentId && inWorld(row, input.worldGroupId)) ?? null
   if (targetParentId != null && !targetParent?.ragDocumentId) {
-    throw new Error('大纲目标父节点缺少稳定资源身份，不能开始正式生成。')
+    throw new SfProjectCopyError("/source_0695fb3741278177e300a947", '大纲目标父节点缺少稳定资源身份，不能开始正式生成。')
   }
   const parentRecordKeys = targetParent?.ragDocumentId
     ? [`outline-node:${targetParent.ragDocumentId}`]
@@ -198,7 +199,7 @@ export async function prepareOutlineGatewayAssemblyV1(input: {
     ? null
     : outlines.find(row => row.id === targetNodeId && inWorld(row, input.worldGroupId)) ?? null
   if (targetNodeId != null && !targetNode?.ragDocumentId) {
-    throw new Error('大纲定点生成目标缺少稳定资源身份，不能开始正式生成。')
+    throw new SfProjectCopyError("/source_f087ec05c84800a9cb0a3eca", '大纲定点生成目标缺少稳定资源身份，不能开始正式生成。')
   }
   const targetNodeRecordKeys = targetNode?.ragDocumentId
     ? [`outline-node:${targetNode.ragDocumentId}`]
@@ -224,7 +225,7 @@ export async function prepareOutlineGatewayAssemblyV1(input: {
     ? null
     : modules.find(row => row.id === activeModuleId) ?? null
   if (activeModuleId != null && !activeModule?.ragDocumentId) {
-    throw new Error('当前激活叙事蓝图缺少稳定资源身份，不能开始正式生成。')
+    throw new SfProjectCopyError("/source_cc9652826ddbce5ea813c96b", '当前激活叙事蓝图缺少稳定资源身份，不能开始正式生成。')
   }
   const blueprintKeys = activeModule?.ragDocumentId
     ? [

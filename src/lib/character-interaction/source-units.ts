@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {canonicalStringify} from '../agent/run/hash'
 import type {ChatSourceReviewContextV1} from './source-review-context'
 
@@ -13,7 +14,7 @@ export interface ChatSourceUnitsReviewV1 {
     constraints: Array<{key: string; faithful: boolean; reason: string}>
   }>
 }
-function fail(message: string): never {throw new Error(`事实整理无效：${message}`)}
+function fail(message: string): never {throw ((sfErrorP0) => new SfProjectCopyError("/source_0f4a28ccf9e7183e46a79381", `事实整理无效：${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)}
 function record(value: unknown, fields: string): asserts value is Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).sort().join(',') !== fields.split(',').sort().join(',')) fail('字段不在允许范围')
 }

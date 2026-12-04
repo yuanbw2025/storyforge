@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   TextOpenWorldConditionExpressionV1,
   TextOpenWorldItemAcquisitionSelectionV1,
@@ -11,7 +12,7 @@ import { hasTextOpenWorldExplicitItemSourcesV1, itemHasPlannedSourceV1 } from '.
 import { assertTextOpenWorldOrdinaryDeliveryFulfillmentV1 } from './ordinary-delivery-production'
 
 type Context = TextOpenWorldQuestFinalizeInputContextV1
-function fail(message: string): never { throw new Error(`[text-open-world-item-acquisition] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_221140df15ebd0e4b3de9142", `[text-open-world-item-acquisition] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 function row(value: unknown, fields: string[]): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)
     || Object.keys(value).sort().join(',') !== [...fields].sort().join(',')) fail('领取选择字段不精确')

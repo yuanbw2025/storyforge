@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { translateRegisteredContextSource, type RegisteredContextTranslator } from '../../i18n/registered-context-source'
 import { formatStoryProgressContext, type StoryProgressPresentationV1 } from './progress-context-text'
 /**
@@ -216,16 +217,16 @@ function assertExactCandidateRecord(
   label: string,
 ): asserts value is Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
-    throw new Error(`${label} 必须是对象。`)
+    throw ((sfErrorP06) => new SfProjectCopyError("/source_4a747097b1adff315666fc8a", `${sfErrorP06} 必须是对象。`, {p0: sfErrorP06}))(`${(label)}`)
   }
   const keys = Object.keys(value)
   const unknown = keys.filter(key => !allowed.includes(key))
   const missing = allowed.filter(key => !(key in value))
   if (unknown.length || missing.length) {
-    throw new Error(`${label} 字段不符合当前契约：${[
+    throw ((sfErrorP05, sfErrorP13) => new SfProjectCopyError("/source_379542de1d96ba5f42430b94", `${sfErrorP05} 字段不符合当前契约：${sfErrorP13}。`, {p0: sfErrorP05, p1: sfErrorP13}))(`${(label)}`, `${([
       unknown.length ? `未知 ${unknown.join('、')}` : '',
       missing.length ? `缺少 ${missing.join('、')}` : '',
-    ].filter(Boolean).join('；')}。`)
+    ].filter(Boolean).join('；'))}`)
   }
 }
 
@@ -234,7 +235,7 @@ export function parseCanonicalStorylineCandidateV1(value: unknown): StorylineAna
   assertExactCandidateRecord(value, CANONICAL_STORYLINE_ROOT_FIELDS, '故事线候选')
   const root = value as Record<string, unknown>
   for (const key of CANONICAL_STORYLINE_ROOT_FIELDS) {
-    if (!Array.isArray(root[key])) throw new Error(`故事线候选.${key} 必须是数组。`)
+    if (!Array.isArray(root[key])) throw ((sfErrorP04) => new SfProjectCopyError("/source_66656edff0c5932ce3577faa", `故事线候选.${sfErrorP04} 必须是数组。`, {p0: sfErrorP04}))(`${(key)}`)
     root[key].forEach((row, index) => {
       assertExactCandidateRecord(row, CANONICAL_STORYLINE_ROW_FIELDS[key], `故事线候选.${key}[${index}]`)
     })
@@ -280,7 +281,7 @@ export function validateCanonicalStorylineCandidateV1(args: {
     validated.progress.length !== candidate.progress.length
     || validated.crossings.length !== candidate.crossings.length
     || validated.newArcs.length !== candidate.newArcs.length
-  ) throw new Error('故事线候选没有通过当前闭集或逐字证据校验。')
+  ) throw new SfProjectCopyError("/source_8892336471acb3554e7d9d4b", '故事线候选没有通过当前闭集或逐字证据校验。')
   return validated
 }
 
@@ -326,7 +327,7 @@ export async function acceptStorylineCrossingCandidate(args: {
   scope?: WorkspaceScope
 }): Promise<number> {
   const scope = await resolveScope({ projectId: args.projectId, scope: args.scope })
-  if (args.candidate.arcIdA === args.candidate.arcIdB) throw new Error('故事线不能与自身交汇')
+  if (args.candidate.arcIdA === args.candidate.arcIdB) throw new SfProjectCopyError("/source_97c4f880c4612c9784bde85c", '故事线不能与自身交汇')
   const chapter = await assertChapterEvidence(
     scope,
     args.chapterId,
@@ -365,7 +366,7 @@ export async function acceptNewStorylineCandidate(args: {
   const scope = await resolveScope({ projectId: args.projectId, scope: args.scope })
   const existing = await readOwnedRows<StoryArc>(scope, 'storyArcs', { owner: 'work' })
   if (existing.some(arc => normalizeName(arc.name) === normalizeName(args.candidate.name))) {
-    throw new Error('同名故事线已登记，请重新映射后再处理')
+    throw new SfProjectCopyError("/source_06a353e4a36930e44fb4290c", '同名故事线已登记，请重新映射后再处理')
   }
   const result = await adopt({
     projectId: args.projectId,
@@ -399,7 +400,7 @@ export async function adoptStorylineAnalysisCandidates(args: {
   const content = htmlToPlainText(chapter.content || '')
   const contentHash = await hashStorylineContent(content)
   if (contentHash !== args.snapshot.chapterContentHash) {
-    throw new Error('正文已变化，候选证据不再成立，请重新映射')
+    throw new SfProjectCopyError("/source_cb7f5a0910f19f77727f1a4e", '正文已变化，候选证据不再成立，请重新映射')
   }
   const arcs = await readOwnedRows<StoryArc>(scope, 'storyArcs', { owner: 'work' })
   const parsed = validateCanonicalStorylineCandidateV1({
@@ -409,7 +410,7 @@ export async function adoptStorylineAnalysisCandidates(args: {
   })
   if (
     parsed.progress.length + parsed.crossings.length + parsed.newArcs.length === 0
-  ) throw new Error('故事线候选没有通过确定性证据校验。')
+  ) throw new SfProjectCopyError("/source_e3e9d52d5e84325f6ec3af81", '故事线候选没有通过确定性证据校验。')
   return db.transaction(
     'rw',
     scopeTransactionTables(db.storylineProgress, db.storylineCrossings, db.storyArcs, db.chapters),
@@ -438,7 +439,7 @@ export async function adoptStorylineAnalysisCandidates(args: {
         }), '故事线进度'))
       }
       for (const candidate of parsed.crossings) {
-        if (candidate.arcIdA === candidate.arcIdB) throw new Error('故事线不能与自身交汇')
+        if (candidate.arcIdA === candidate.arcIdB) throw new SfProjectCopyError("/source_97c4f880c4612c9784bde85c", '故事线不能与自身交汇')
         await assertArcStageBoundary(scope, candidate.arcIdA, null)
         await assertArcStageBoundary(scope, candidate.arcIdB, null)
         const [arcIdA, arcIdB] = candidate.arcIdA < candidate.arcIdB
@@ -462,7 +463,7 @@ export async function adoptStorylineAnalysisCandidates(args: {
       const existingNames = new Set(arcs.map(arc => normalizeName(arc.name)))
       for (const candidate of parsed.newArcs) {
         const key = normalizeName(candidate.name)
-        if (existingNames.has(key)) throw new Error(`同名故事线“${candidate.name}”已登记，请重新映射。`)
+        if (existingNames.has(key)) throw ((sfErrorP03) => new SfProjectCopyError("/source_27b3ac81f78909f8cf3290a3", `同名故事线“${sfErrorP03}”已登记，请重新映射。`, {p0: sfErrorP03}))(`${(candidate.name)}`)
         existingNames.add(key)
         results.push(assertCommittedAdoptResult(await adopt({
           projectId: args.projectId,
@@ -541,20 +542,20 @@ export async function readStorylineProgressContext(
 async function assertArcStageBoundary(scope: WorkspaceScope, arcId: number, stageId: string | null): Promise<void> {
   const arc = await db.storyArcs.get(arcId)
   if (!arc || !await assertRecordInScope(scope, 'storyArcs', arc, { owner: 'work' })) {
-    throw new Error('故事线不存在或不属于当前作品')
+    throw new SfProjectCopyError("/source_1528e08634d265c43cd26ad2", '故事线不存在或不属于当前作品')
   }
   if (stageId != null && !parseStages(arc.stages).some(stage => stage.id === stageId)) {
-    throw new Error('阶段不属于目标故事线')
+    throw new SfProjectCopyError("/source_98e02ed27d7dbecbb1784a89", '阶段不属于目标故事线')
   }
 }
 
 async function assertChapterEvidence(scope: WorkspaceScope, chapterId: number, quote: string) {
   const chapter = await db.chapters.get(chapterId)
   if (!chapter || !await assertRecordInScope(scope, 'chapters', chapter, { owner: 'work' })) {
-    throw new Error('章节不存在或不属于当前作品')
+    throw new SfProjectCopyError("/source_85a633104574224b87bbbb7d", '章节不存在或不属于当前作品')
   }
   const content = htmlToPlainText(chapter.content || '')
-  if (!isExactQuote(content, quote)) throw new Error('正文已变化，候选证据不再成立，请重新映射')
+  if (!isExactQuote(content, quote)) throw new SfProjectCopyError("/source_cb7f5a0910f19f77727f1a4e", '正文已变化，候选证据不再成立，请重新映射')
   return chapter
 }
 
@@ -564,7 +565,7 @@ function requireWrittenId(result: Awaited<ReturnType<typeof adopt>>, label: stri
     const reason = result.skipped[0]?.reason
       || result.fkErrors.map(item => `${item.field}=${String(item.refValue)}`).join(', ')
       || '未知原因'
-    throw new Error(`${label}采纳失败：${reason}`)
+    throw ((sfErrorP02, sfErrorP12) => new SfProjectCopyError("/source_69524c1b3179749f62f78c1a", `${sfErrorP02}采纳失败：${sfErrorP12}`, {p0: sfErrorP02, p1: sfErrorP12}))(`${(label)}`, `${(reason)}`)
   }
   return id
 }
@@ -647,7 +648,7 @@ function assertCommittedAdoptResult(
         ? `${result.fkErrors[0].field}=${String(result.fkErrors[0].refValue)}`
         : undefined)
       ?? '未知原因'
-    throw new Error(`${label}采纳未完整写入：${reason}`)
+    throw ((sfErrorP0, sfErrorP1) => new SfProjectCopyError("/source_dd54e8ffb7d9e0ce27efb93f", `${sfErrorP0}采纳未完整写入：${sfErrorP1}`, {p0: sfErrorP0, p1: sfErrorP1}))(`${(label)}`, `${(reason)}`)
   }
   return result
 }

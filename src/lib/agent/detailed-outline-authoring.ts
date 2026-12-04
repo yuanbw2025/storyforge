@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import { db } from '../db/schema'
 import { readOwnedRows, resolveScope } from '../workspace/scope'
@@ -73,9 +74,9 @@ export async function adoptDetailedOutlineAuthoringV1(scope: WorkspaceScope, wor
     const outline = (await readOwnedRows<OutlineNode>(scope, 'outlineNodes', { owner: 'work' })).find(row => row.id === snapshot.outlineNodeId)
     const detailed = (await readOwnedRows<DetailedOutline>(scope, 'detailedOutlines', { owner: 'work' })).find(row => row.outlineNodeId === snapshot.outlineNodeId) ?? null
     if (!outline || (outline.worldGroupId ?? null) !== worldGroupId
-      || await Dexie.waitFor(hashCanonicalValue({ outline, detailed })) !== snapshot.baselineHash) throw new Error('章纲或场景细纲已变化，请重新生成候选。')
+      || await Dexie.waitFor(hashCanonicalValue({ outline, detailed })) !== snapshot.baselineHash) throw new SfProjectCopyError("/source_c7cfd08107d44ba93d17f8b3", '章纲或场景细纲已变化，请重新生成候选。')
     const result = await adopt({ projectId: scope.projectId, scope, worldGroupId, target: 'detailedOutlines', mode: 'add', data: { outlineNodeId: snapshot.outlineNodeId, ...patch } })
-    if (!result.written.length || result.skipped.length || result.unknown.length || result.typeErrors.length || result.fkErrors.length) throw new Error('场景细纲未能完整写入，已回滚。')
+    if (!result.written.length || result.skipped.length || result.unknown.length || result.typeErrors.length || result.fkErrors.length) throw new SfProjectCopyError("/source_8513db77b559259f973cfa46", '场景细纲未能完整写入，已回滚。')
   })
 }
 

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import { assertRecordInScope } from '../workspace/scope'
 import { parseProductProductionBriefV3 } from '../product-production/contracts'
@@ -18,7 +19,7 @@ import type { AvgHistoricalVisualBoundary } from './visual-history-authority'
 
 const same = (a: unknown, b: unknown) => canonicalProductProductionJsonV2(a) === canonicalProductProductionJsonV2(b)
 const code = 'task-executor-nonretryable'
-const fail = (): never => { throw new Error('[avg-held-model-auth] 原文字请求、授权拒绝或终态不闭合；保留未知预留') }
+const fail = (): never => { throw new SfProjectCopyError("/source_73ba3ec672c423f3cb307a8f", '[avg-held-model-auth] 原文字请求、授权拒绝或终态不闭合；保留未知预留') }
 
 /** Only the complete AI transport error envelope retained by the failed Run.
  * A cached Build message, an author assertion, partial JSON, a transport loss

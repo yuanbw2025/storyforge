@@ -1,9 +1,10 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {CharacterInteractionRuntimeState} from '../types'
 import type {ChatNarrativeActionV1, ChatNarrativeTriggerStateV1} from '../types/chat-narrative'
 import {chatCanRespondAfterClosureV1} from './narrative-scheduling'
 import {isChatMessageRetrievableV1} from './narrative-retrieval'
 
-function fail(message: string): never {throw new Error(`[chat-followup] ${message}`)}
+function fail(message: string): never {throw ((sfErrorP0) => new SfProjectCopyError("/source_afe5ebdfac6105cdbaf28cd4", `[chat-followup] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)}
 
 /** Called only on the private action preview. No background, ownership or
  * permissions come from the model; rejection discards this entire preview. */

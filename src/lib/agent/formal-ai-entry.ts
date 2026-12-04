@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import registryJson from './ai-entry-registry.json'
 import { AGENT_SKILL_BY_ID, assertProseTaskProfileV2, type AgentSkillDefinitionV1 } from './skill-registry'
 import {
@@ -64,7 +65,7 @@ const EXECUTION_BOUNDARIES = new Set<FormalAIExecutionBoundaryV1>([
 ])
 
 function fail(message: string): never {
-  throw new Error(`FormalAIEntryBindingV1: ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_357c12631afd2486739d7bcc", `FormalAIEntryBindingV1: ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function asRecord(value: unknown, path: string): Record<string, unknown> {

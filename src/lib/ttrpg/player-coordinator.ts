@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { AIConfig, ChatMessage, WorkspaceScope } from '../types'
 import { db } from '../db/schema'
 import { readLatestVerifiedAgentRunCheckpointV1 } from '../agent/run/checkpoint'
@@ -108,7 +109,7 @@ export async function runTtrpgAiPlayerCycleV1(input: {
 }): Promise<{ decisions: TtrpgAiPlayerCoordinatorResultV1[]; committedActions: number }> {
   const maximum = input.maxCommittedActions ?? 8
   if (!Number.isInteger(maximum) || maximum < 1 || maximum > 32) {
-    throw new Error('[ttrpg-player-coordinator] maxCommittedActions 必须为 1–32')
+    throw new SfProjectCopyError("/source_6feb8c271d040405aef1c56e", '[ttrpg-player-coordinator] maxCommittedActions 必须为 1–32')
   }
   const decisions: TtrpgAiPlayerCoordinatorResultV1[] = []
   let committedActions = 0

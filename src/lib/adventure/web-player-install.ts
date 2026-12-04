@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import { createWorkspaceForAdventureWebPackageV1 } from '../product-platform/workspace-install'
 import { importTextAdventureCommunityPackageV1, verifyTextAdventureCommunityPackageV1 } from './community-package'
@@ -19,7 +20,7 @@ export async function installAdventureWebPackageV1(value: unknown) {
     project = created.workspace.project
     candidate = created.package
   }
-  if (!project.id || !project.activeWorldId || !project.activeWorkId) throw new Error('游戏存档工作区不完整。')
+  if (!project.id || !project.activeWorldId || !project.activeWorkId) throw new SfProjectCopyError("/source_caa08166ec101025690e3e40", '游戏存档工作区不完整。')
   const scope = { projectId: project.id, worldId: project.activeWorldId, workId: project.activeWorkId }
   const imported = await importTextAdventureCommunityPackageV1({ scope, package: candidate })
   return { project, scope, release: imported.release, title }

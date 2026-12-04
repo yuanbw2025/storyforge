@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Public projection proof. A clock observation, rule affordance or actor name is never
  * relabeled as a full GM definition, effect plan, private biography or current owner. */
 import type { ContextGatewaySourceSnapshotInputV1 } from '../context-gateway/attempt-evidence'
@@ -32,14 +33,14 @@ export function assertTtrpgOpenPublicSituationDraftMaterialV1(snapshot: TtrpgOpe
       : entry.kind === 'release-observation' ? ['world:' + entry.value.subjectRef + ':' + entry.value.predicateKey] : [])])
   if (snapshot.resources.some(row => row.mandatory && !full.includes(row)) || !frame?.clocks.length || !identities?.personalization.length
     || !rules || !rules.actions.length && !rules.genericChecks.length || whyNow.size < 2
-    || !currentFacts.length && !identities.npcDriverKeys.length) throw new Error('[ttrpg-public-situation] 本次完整共同资料不足以起草合法局势；未调用模型，请补充共同资料或结束本次窗口')
+    || !currentFacts.length && !identities.npcDriverKeys.length) throw new SfProjectCopyError("/source_d0c42793f0afea17084b8dcd", '[ttrpg-public-situation] 本次完整共同资料不足以起草合法局势；未调用模型，请补充共同资料或结束本次窗口')
 }
 export async function reviewTtrpgOpenDeliveredPublicSituationV1(input: {
   value: unknown; snapshot: TtrpgOpenPublicSituationKernelV1; reads: readonly ContextGatewaySourceSnapshotInputV1[];
 }) {
   const { snapshot } = input, prefix = `fact:ttrpg-open:${snapshot.basis.sessionKey}:gm:`
   const delivered = new Map<string, { resourceKey: string; contentHash: string }>()
-  const reject = (): never => { throw new Error('[ttrpg-public-situation] 候选引用缺少本次完整共同资料证明') }
+  const reject = (): never => { throw new SfProjectCopyError("/source_1e6c466a7ec1103f5542b745", '[ttrpg-public-situation] 候选引用缺少本次完整共同资料证明') }
   for (const read of input.reads) {
     if (read.sourceKey !== 'ttrpgOpenPublicSituationInput' || !read.resourceKey?.startsWith(prefix) || typeof read.content !== 'string') reject()
     const suffix = read.resourceKey!.slice(prefix.length), expected = snapshot.resources.find(row => row.suffix === suffix)

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {CHAT_MAINTAINED_PAUSE_CHECKS_V1, parseChatMaintainedPauseControlV1, previewChatMaintainedPauseControlV1, readChatMaintainedPauseBasisV1, type ChatMaintainedPauseControlV1} from './maintained-pause-control'
 import {canonicalStringify} from '../agent/run/hash'
 import type {CharacterInteractionRuntimeState} from '../types'
@@ -37,7 +38,7 @@ export interface ChatControlHandoffReviewV1 {
  * This allowance is not a provider token limit or a story advancement count. */
 export const CHAT_CONTROL_HANDOFF_CALL_ALLOWANCE_V1 = 3
 
-function fail(reason: string): never {throw new Error(`[chat-control-handoff] ${reason}`)}
+function fail(reason: string): never {throw ((sfErrorP0) => new SfProjectCopyError("/source_894a057b72623057ae04a74a", `[chat-control-handoff] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(reason)}`)}
 function record(value: unknown, keys: readonly string[]): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) fail('交还控制合同必须是对象')
   const row = value as Record<string, unknown>

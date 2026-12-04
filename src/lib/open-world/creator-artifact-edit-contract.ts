@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {
   canonicalProductProductionJsonV2,
   hashProductProductionValueV2,
@@ -364,7 +365,7 @@ export interface TextOpenWorldCreatorEditTerminalReceiptV1 {
 }
 
 function fail(message: string): never {
-  throw new Error(`[text-open-world-creator-edit] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_b5d68962bb094ec4ae38da56", `[text-open-world-creator-edit] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function record(value: unknown, label: string): Record<string, unknown> {

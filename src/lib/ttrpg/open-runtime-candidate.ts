@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { TtrpgOpenSituationCandidateV1 } from './open-generated-situation-candidate'
 import type { TtrpgOpenPublicSituationCandidateV1 } from './open-public-situation-candidate'
 import type { TtrpgOpenEntityCandidateV1 } from './open-entity-candidate'
@@ -53,13 +54,13 @@ export async function readTtrpgOpenUnfinishedCandidateForKernelV1(input: TtrpgOp
 
 async function readCandidateArtifact(input: TtrpgOpenCandidateReadV1, purpose: TtrpgOpenModelPurposeV1, unfinished: boolean): Promise<TtrpgOpenRuntimeCandidateV1 | null> {
   const snapshot = await readInstanceAgentRunV1(input.scope, input.runId)
-  if (snapshot.run.portableRuntimeOriginJson) throw new Error('[ttrpg-open-candidate] 导入前候选仅供历史复核，请由当前玩家重新提出人工行动')
-  if (snapshot.run.productRuntimeSessionId !== input.sessionId) throw new Error('[ttrpg-open-intent] 候选不属于此实例')
+  if (snapshot.run.portableRuntimeOriginJson) throw new SfProjectCopyError("/source_40bebfa5e6e2e769d5345863", '[ttrpg-open-candidate] 导入前候选仅供历史复核，请由当前玩家重新提出人工行动')
+  if (snapshot.run.productRuntimeSessionId !== input.sessionId) throw new SfProjectCopyError("/source_1dc03d7cc45491f521472df8", '[ttrpg-open-intent] 候选不属于此实例')
   const runtime = parseTtrpgRuntimeStateV2((await readProductRuntimeState(input.sessionId)).ttrpg)
   const call = runtime?.openRun?.coordination.calls.find(call => call.requestKey === input.requestKey)
   const epoch = runtime?.openRun?.coordination.epochs.find(epoch => epoch.epochKey === call?.authorizationEpochKey)
-  if (!call || call.runContractHash !== snapshot.run.contractHash || (call?.narrationBinding?.viewerKey ?? epoch?.viewerKey) !== input.viewerKey) throw new Error('[ttrpg-open-intent] 无权读取其他人的候选')
-  if (ttrpgOpenModelPurposeForSkillV1(call.skillId).purpose !== purpose) throw new Error('[ttrpg-open-candidate] 候选入口与冻结 Skill 不一致')
+  if (!call || call.runContractHash !== snapshot.run.contractHash || (call?.narrationBinding?.viewerKey ?? epoch?.viewerKey) !== input.viewerKey) throw new SfProjectCopyError("/source_e12027bdd9f1f4142b19d0a8", '[ttrpg-open-intent] 无权读取其他人的候选')
+  if (ttrpgOpenModelPurposeForSkillV1(call.skillId).purpose !== purpose) throw new SfProjectCopyError("/source_30d61a561d00b5645538b4ca", '[ttrpg-open-candidate] 候选入口与冻结 Skill 不一致')
   if (call.status !== 'succeeded') return null
   const candidates: TtrpgOpenRuntimeCandidateV1[] = []
   for (const event of snapshot.events) {
@@ -75,16 +76,16 @@ async function readCandidateArtifact(input: TtrpgOpenCandidateReadV1, purpose: T
       || body.rawResponseHash !== call.responseArtifactHash || body.admissionStateHash !== call.admissionStateHash
       || body.visibilityHash !== call.visibilityHash || body.runtimeSourceHash !== call.runtimeSourceHash
       || await hashCanonicalValue(payload) !== candidateHash) {
-      throw new Error('[ttrpg-open-intent] 候选绑定或原始字节已变化')
+      throw new SfProjectCopyError("/source_dfa79f4042685e1a5d025e65", '[ttrpg-open-intent] 候选绑定或原始字节已变化')
     }
-    if (body.schema === 'storyforge.ttrpg-open-common-oracle-candidate' && (body.basisHash !== call.commonOracle?.basisHash || body.normalizationOf !== undefined)) throw new Error('共同事实候选不能替换原 basis 或冒充事实归一')
+    if (body.schema === 'storyforge.ttrpg-open-common-oracle-candidate' && (body.basisHash !== call.commonOracle?.basisHash || body.normalizationOf !== undefined)) throw new SfProjectCopyError("/source_e67bbc76b84243e604f6a804", '共同事实候选不能替换原 basis 或冒充事实归一')
     if (!unfinished && !snapshot.events.some(event => event.type === 'candidate.persisted' && event.payload.stepId === call.stepId
       && event.payload.attempt === call.attempt && event.payload.candidateHash === candidateHash)) continue
     if (!unfinished) await verifyContextGatewayCandidateEvidenceV1({ scope: input.scope, runId: input.runId, stepId: call.stepId,
       attempt: call.attempt, candidateHash })
     candidates.push(body)
   }
-  if (candidates.length > 1) throw new Error('[ttrpg-open-intent] 同一请求产生了多个候选')
+  if (candidates.length > 1) throw new SfProjectCopyError("/source_72faeb44b8a5e0d9c4c582af", '[ttrpg-open-intent] 同一请求产生了多个候选')
   return candidates[0] ?? null
 }
 
@@ -92,7 +93,7 @@ async function readCandidateArtifact(input: TtrpgOpenCandidateReadV1, purpose: T
 export async function verifyTtrpgOpenRuntimeCandidateEvidenceV1(input: TtrpgOpenCandidateReadV1) {
   const runtime = parseTtrpgRuntimeStateV2((await readProductRuntimeState(input.sessionId)).ttrpg)
   const call = runtime?.openRun?.coordination.calls.find(call => call.requestKey === input.requestKey)
-  if (!call) throw new Error('[ttrpg-open-intent] 请求账本不存在')
+  if (!call) throw new SfProjectCopyError("/source_c494bbaf31b98f9d9dafebc5", '[ttrpg-open-intent] 请求账本不存在')
   const evidence = await verifyTtrpgOpenModelCallEvidenceV1({ ...input, call, mode: 'finish' })
   for (const event of evidence.events) {
     if (event.type !== 'evidence.artifact.recorded') continue
@@ -100,10 +101,10 @@ export async function verifyTtrpgOpenRuntimeCandidateEvidenceV1(input: TtrpgOpen
     if (payload.stepId !== call.stepId || payload.attempt !== call.attempt) continue
     const row = await db.agentRunArtifacts.where('[projectId+artifactKind+contentHash]')
       .equals([input.scope.projectId, payload.artifactKind, payload.contentHash]).first()
-    if (!row || row.retentionState !== 'available') throw new Error('[ttrpg-open-intent] 候选提交缺少原始工件')
+    if (!row || row.retentionState !== 'available') throw new SfProjectCopyError("/source_f99bf58ebf4209ee01771059", '[ttrpg-open-intent] 候选提交缺少原始工件')
     const body = await readAgentRunArtifactExactV1({ projectId: input.scope.projectId, artifactKind: row.artifactKind,
       contentHash: payload.contentHash })
-    if (row.content !== body || row.byteLength !== payload.byteLength) throw new Error('[ttrpg-open-intent] 候选提交字节证据已变化')
+    if (row.content !== body || row.byteLength !== payload.byteLength) throw new SfProjectCopyError("/source_ade0673d1e13b56ae29b490f", '[ttrpg-open-intent] 候选提交字节证据已变化')
     if (!evidence.artifacts.some(previous => previous.id === row.id)) evidence.artifacts.push(row)
   }
   return evidence

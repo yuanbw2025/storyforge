@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { resolveLongformChapterNavigationV1 } from './longform-chapter-navigation'
 import type { AuthoringCandidate, AuthoringNodeInstance } from '../node-authoring/contracts'
 import type { Chapter, Project, Work, WorkspaceScope } from '../types'
@@ -38,7 +39,7 @@ export async function resolveNodeAuthoringChapterHandoffV1(input: {
     workKind: input.work.kind,
     novelProfile: input.work.novelProfile,
   })) {
-    throw new Error('当前用途或作品不开放正文 Markdown 编辑；请继续使用富文本。')
+    throw new SfProjectCopyError("/source_7a514ad9d2d43f5f3960a793", '当前用途或作品不开放正文 Markdown 编辑；请继续使用富文本。')
   }
   const outlineNodeId = await resolveNodeChapterOutlineNodeIdV1(input.scope, input.node, input.candidate ?? null)
   return resolveLongformChapterNavigationV1({ scope: input.scope, outlineNodeId, module: 'chapters-list' })
@@ -53,17 +54,17 @@ async function resolveNodeChapterOutlineNodeIdV1(
   if (candidate?.status === 'adopted' && candidate.domain?.kind === 'prose') {
     const id = candidate.domain.outlineNodeId
     if (Number.isSafeInteger(id) && id > 0) return id
-    throw new Error('已采纳正文缺少可用章纲身份，不能跳转。')
+    throw new SfProjectCopyError("/source_4b445c966fb63d9dbe95f983", '已采纳正文缺少可用章纲身份，不能跳转。')
   }
   // 2) 已验证 live 章节绑定：绑定必须回当前作品唯一章纲。
   const ref = node.binding?.ref
   if (node.binding?.mode === 'live' && ref?.documentId) {
     const chapters = await readOwnedRows<Chapter>(scope, 'chapters', { owner: 'work' })
     const matches = chapters.filter(chapter => chapter.ragDocumentId === ref.documentId)
-    if (matches.length !== 1) throw new Error('节点章节绑定已失效或不是当前作品的唯一章节，不能跳转。')
+    if (matches.length !== 1) throw new SfProjectCopyError("/source_09407d4fc2e8a92e4fdd0eee", '节点章节绑定已失效或不是当前作品的唯一章节，不能跳转。')
     const id = matches[0].outlineNodeId
     if (Number.isSafeInteger(id) && id > 0) return id
-    throw new Error('节点章节绑定缺少可用章纲身份，不能跳转。')
+    throw new SfProjectCopyError("/source_8cf2ffd481347d30afeae503", '节点章节绑定缺少可用章纲身份，不能跳转。')
   }
-  throw new Error('该节点尚未采用为正式正文，也没有已验证的章节绑定，不能跳转。')
+  throw new SfProjectCopyError("/source_88eb30c6b730e7e9eb874b3b", '该节点尚未采用为正式正文，也没有已验证的章节绑定，不能跳转。')
 }

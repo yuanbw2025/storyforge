@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { RuleItemDefinitionV1, TtrpgInventoryStateV2, TtrpgItemDefinitionV2, TtrpgItemInstanceV2 } from '../types'
 
 const KEY = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/
@@ -14,7 +15,7 @@ export type TtrpgItemCommandV2 =
   | { commandId: string; kind: 'repair'; instanceId: string; amount: number }
 
 function fail(message: string): never {
-  throw new Error(`[ttrpg-item] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_9d17b609d8ae7abb1179d002", `[ttrpg-item] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function key(value: unknown, label: string): string {

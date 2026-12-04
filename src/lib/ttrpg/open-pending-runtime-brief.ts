@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { isTtrpgRuntimeContentV2 } from './content-version'
 import { ttrpgCompatibleOpeningAuthoringBaseV1, assertTtrpgCompatibleOpeningAuthoringV1, appendedTtrpgCompatibleOpeningEffectPlanKeysV2, isTtrpgCompatibleOpeningTextFreeProfileV1, type TtrpgCompatibleOpeningRevision } from './open-compatible-opening-contract'
 /** S2 revision of an unstarted release-based open Brief. No DB writes/start. */
@@ -10,7 +11,7 @@ import { parseProductProductionBriefV3 } from '../product-production/contracts'
 import { verifyProductReleaseManifestV1 } from '../product-production/runtime-package'
 import { createTtrpgProductionBriefContentV3 } from './production-brief-v3'
 
-function fail(message: string): never { throw Error(`[ttrpg-open-pending-brief] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_46a901d2d8657643b1429ad8", `[ttrpg-open-pending-brief] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 // The existing visible S2 runtime controls. Failure/unknown-result semantics,
 // output protocol and content/rule settings are not budget edits.
 const RUNTIME_BUDGET_FIELDS = ['enabled', 'maximumCallsPerEpoch', 'maxAiActions', 'maximumOutputTokens',

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Pure request shapes shared by frozen rule plans and durable clarification records. */
 import * as p from './open-contract-parse'
 import type { RuleActionDefinitionV1 } from '../types'
@@ -46,7 +47,7 @@ export interface TtrpgOpenRuleRequestV1 {
   effectBindings: Record<string, Record<string, string | null>>
   discovery?: TtrpgOpenDiscoveryRequestV1
 }
-function fail(message: string): never { throw new Error(`[ttrpg-open-rule-plan] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_2d84faa85650ef680b21c05f", `[ttrpg-open-rule-plan] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 
 export function parseTtrpgOpenDiscoveryRequestV1(value: unknown): TtrpgOpenDiscoveryRequestV1 {
   const r = p.record(value, ['situationKey', 'evidenceRef', 'interventionPointKey', 'effectBindings'], 'discovery request')

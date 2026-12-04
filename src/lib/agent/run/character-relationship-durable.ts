@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { modelDispatchWasCancelledV1, ModelDispatchGuardRejectedV1 } from '../../ai/codex-transport'
 import { db } from '../../db/schema'
 import type { AIConfig, Character, CharacterRelation, ChatMessage, WorkspaceScope } from '../../types'
@@ -72,15 +73,15 @@ export function parseCharacterRelationshipCandidateDraftV1(output: string): Extr
   try {
     parsed = JSON.parse(source)
   } catch {
-    throw new Error('角色关系模型输出不是有效 JSON 数组。')
+    throw new SfProjectCopyError("/source_437425224e9dac5d72259800", '角色关系模型输出不是有效 JSON 数组。')
   }
-  if (!Array.isArray(parsed)) throw new Error('角色关系模型输出必须是 JSON 数组。')
+  if (!Array.isArray(parsed)) throw new SfProjectCopyError("/source_5651509bae53fdfb591ff088", '角色关系模型输出必须是 JSON 数组。')
   return parsed.map((value, index) => {
-    if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error(`角色关系候选 ${index + 1} 不是对象。`)
+    if (!value || typeof value !== 'object' || Array.isArray(value)) throw ((sfErrorP04) => new SfProjectCopyError("/source_95676ab1566b9b07bb9ab6db", `角色关系候选 ${sfErrorP04} 不是对象。`, {p0: sfErrorP04}))(`${(index + 1)}`)
     const row = value as Record<string, unknown>
     const keys = ['char1', 'char2', 'type', 'label', 'description', 'bidirectional']
     if (Object.keys(row).length !== keys.length || Object.keys(row).some(key => !keys.includes(key))) {
-      throw new Error(`角色关系候选 ${index + 1} 字段不在允许闭集。`)
+      throw ((sfErrorP03) => new SfProjectCopyError("/source_1474b0f68f927b3ab1383687", `角色关系候选 ${sfErrorP03} 字段不在允许闭集。`, {p0: sfErrorP03}))(`${(index + 1)}`)
     }
     if (
       typeof row.char1 !== 'string' || !row.char1.trim()
@@ -89,7 +90,7 @@ export function parseCharacterRelationshipCandidateDraftV1(output: string): Extr
       || typeof row.label !== 'string'
       || typeof row.description !== 'string'
       || typeof row.bidirectional !== 'boolean'
-    ) throw new Error(`角色关系候选 ${index + 1} 字段类型或枚举无效。`)
+    ) throw ((sfErrorP02) => new SfProjectCopyError("/source_9b5fca88be14ed09912512bf", `角色关系候选 ${sfErrorP02} 字段类型或枚举无效。`, {p0: sfErrorP02}))(`${(index + 1)}`)
     return {
       char1: row.char1.trim(), char2: row.char2.trim(), type: row.type as ExtractedRelation['type'],
       label: row.label.trim(), description: row.description.trim(), bidirectional: row.bidirectional,
@@ -110,7 +111,7 @@ function matchRelationsStrict(
   }
   for (const relation of extracted) {
     if ((byName.get(relation.char1)?.length ?? 0) !== 1 || (byName.get(relation.char2)?.length ?? 0) !== 1) {
-      throw new Error(`角色关系候选无法唯一精确匹配：${relation.char1} / ${relation.char2}。`)
+      throw ((sfErrorP0, sfErrorP1) => new SfProjectCopyError("/source_94c92f56c8d3981dda793a4d", `角色关系候选无法唯一精确匹配：${sfErrorP0} / ${sfErrorP1}。`, {p0: sfErrorP0, p1: sfErrorP1}))(`${(relation.char1)}`, `${(relation.char2)}`)
     }
   }
   return matchRelations(extracted, characters, existing)
@@ -161,16 +162,16 @@ async function baseline(scope: WorkspaceScope, worldGroupId: number | null) {
 }
 
 async function parseCandidate(value: unknown): Promise<CharacterRelationshipCandidateV1> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('角色关系候选检查点无效。')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_442389679e19bbb41a3c3bd9", '角色关系候选检查点无效。')
   const row = value as Record<string, any>
   if (
     row.version !== 1 || row.kind !== 'character-relationship-candidate' || row.portable !== false
     || !Array.isArray(row.relations) || !/^[a-f0-9]{64}$/.test(row.rosterHash)
     || !/^[a-f0-9]{64}$/.test(row.relationHash) || !/^[a-f0-9]{64}$/.test(row.contextManifestHash)
     || !/^[a-f0-9]{64}$/.test(row.candidateHash)
-  ) throw new Error('角色关系候选检查点不完整。')
+  ) throw new SfProjectCopyError("/source_22a9953a9402b0830533fa40", '角色关系候选检查点不完整。')
   const { candidateHash, ...body } = row
-  if (await hashCanonicalValue(body) !== candidateHash) throw new Error('角色关系候选 hash 不匹配。')
+  if (await hashCanonicalValue(body) !== candidateHash) throw new SfProjectCopyError("/source_41aeae054135e4cf5d0e1f11", '角色关系候选 hash 不匹配。')
   return row as CharacterRelationshipCandidateV1
 }
 
@@ -188,16 +189,16 @@ async function parseResumeState(value: unknown): Promise<{
       || new Set(row.selectedIndexes).size !== row.selectedIndexes.length
       || row.selectedIndexes.some((index: number, position: number) => position > 0 && row.selectedIndexes[position - 1] >= index)
       || !/^[a-f0-9]{64}$/.test(row.intentHash)
-    ) throw new Error('角色关系采纳意图检查点无效。')
+    ) throw new SfProjectCopyError("/source_69b4afbad5b6c611e5825e9b", '角色关系采纳意图检查点无效。')
     const candidate = await parseCandidate(row.candidate)
     if (row.selectedIndexes.some((index: number) => index >= candidate.relations.length)) {
-      throw new Error('角色关系采纳意图选择越界。')
+      throw new SfProjectCopyError("/source_33203769ff2565d056cae500", '角色关系采纳意图选择越界。')
     }
     const body = {
       version: 1 as const, kind: 'character-relationship-adoption-intent' as const, portable: false as const,
       candidate, selectedIndexes: row.selectedIndexes,
     }
-    if (await hashCanonicalValue(body) !== row.intentHash) throw new Error('角色关系采纳意图 hash 不匹配。')
+    if (await hashCanonicalValue(body) !== row.intentHash) throw new SfProjectCopyError("/source_2a57cc65a636bca1752f1bf2", '角色关系采纳意图 hash 不匹配。')
     return { candidate, intent: row as CharacterRelationshipAdoptionIntentV1 }
   }
   return { candidate: await parseCandidate(value), intent: null }
@@ -205,7 +206,7 @@ async function parseResumeState(value: unknown): Promise<{
 
 async function latestState(scope: WorkspaceScope, runId: number) {
   const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(scope, runId)
-  if (!checkpoint) throw new Error('角色关系候选缺少可验证检查点。')
+  if (!checkpoint) throw new SfProjectCopyError("/source_3a240ce0fab6f3b23ff35c7d", '角色关系候选缺少可验证检查点。')
   return parseResumeState(checkpoint.resumePayload)
 }
 
@@ -256,7 +257,7 @@ export async function generateCharacterRelationshipCandidateV1(input: {
   signal?: AbortSignal
 }): Promise<CharacterRelationshipCandidateRunV1> {
   const before = await baseline(input.scope, input.worldGroupId)
-  if (before.characters.length < 2) throw new Error('至少需要两个当前 World 的角色。')
+  if (before.characters.length < 2) throw new SfProjectCopyError("/source_42597d5385e7c2417596b9ee", '至少需要两个当前 World 的角色。')
   let snapshot = await createAgentRunV1({
     scope: input.scope, worldGroupId: input.worldGroupId, contract: contract(input.scope, input.worldGroupId),
   })
@@ -304,7 +305,7 @@ export async function generateCharacterRelationshipCandidateV1(input: {
       // A prepared request intent exists, but no dispatcher was entered.
       try { await append(input.scope, snapshot, 'run.paused', { reason: cancelled ? 'character-relationship-pre-dispatch-cancelled' : 'character-relationship-pre-dispatch-source-changed', recoverable: false }) }
       catch (persistenceFailure) {
-        throw Object.assign(new Error('关系候选未发送，暂停证据保存失败。'), { cause, persistenceFailures: [persistenceFailure] })
+        throw Object.assign(new SfProjectCopyError("/source_852506ed65c7778467352038", '关系候选未发送，暂停证据保存失败。'), { cause, persistenceFailures: [persistenceFailure] })
       }
     }
     throw cause
@@ -368,13 +369,13 @@ export async function adoptCharacterRelationshipCandidateV1(input: {
   let intent = persistedIntent
   const indexes = [...new Set(input.selectedIndexes)].sort((left, right) => left - right)
   if (!indexes.length || indexes.some(index => !Number.isInteger(index) || index < 0 || index >= candidate.relations.length)) {
-    throw new Error('请选择有效的角色关系候选。')
+    throw new SfProjectCopyError("/source_0643432ca720a402eb329398", '请选择有效的角色关系候选。')
   }
   if (intent && JSON.stringify(intent.selectedIndexes) !== JSON.stringify(indexes)) {
-    throw new Error('角色关系采纳选择与冻结意图不一致。')
+    throw new SfProjectCopyError("/source_5507582129978466f3675f84", '角色关系采纳选择与冻结意图不一致。')
   }
   const selected = indexes.map(index => candidate.relations[index]).filter(relation => !relation.isDuplicate)
-  if (!selected.length) throw new Error('选中项均为已存在关系。')
+  if (!selected.length) throw new SfProjectCopyError("/source_6d35b53f73e842d623783cb5", '选中项均为已存在关系。')
   const step = snapshot.projection.steps[CHARACTER_RELATIONSHIP_STEP_ID_V1]
   if (snapshot.projection.state === 'completed' && snapshot.projection.terminalReceiptHash && intent) {
     return {
@@ -390,7 +391,7 @@ export async function adoptCharacterRelationshipCandidateV1(input: {
         stepId: CHARACTER_RELATIONSHIP_STEP_ID_V1, candidateHash: candidate.candidateHash,
         reason: 'character-relationship-baseline-changed',
       })
-      throw new Error('角色或关系基线已变化，请重新提取。')
+      throw new SfProjectCopyError("/source_39480fdd73deb3035b895a5c", '角色或关系基线已变化，请重新提取。')
     }
     if (!intent) {
       const body = {
@@ -411,7 +412,7 @@ export async function adoptCharacterRelationshipCandidateV1(input: {
     })
     await input.onDurableBoundary?.('adoption.started', snapshot)
   } else if (step?.confirmation !== 'adopt' || !intent) {
-    throw new Error('角色关系候选不在可恢复采纳状态。')
+    throw new SfProjectCopyError("/source_54d59fb8a8dff6c723ef9d87", '角色关系候选不在可恢复采纳状态。')
   }
   let adoptionHash = snapshot.projection.steps[CHARACTER_RELATIONSHIP_STEP_ID_V1]?.adoptionHash
   let currentState = await baseline(input.scope, snapshot.run.worldGroupId ?? null)
@@ -434,7 +435,7 @@ export async function adoptCharacterRelationshipCandidateV1(input: {
         && currentRow.fromCharacterId === relation.fromCharacterId
         && currentRow.toCharacterId === relation.toCharacterId
       ))
-      if (!row) throw new Error('角色关系正式写入终验失败。')
+      if (!row) throw new SfProjectCopyError("/source_c4405dd5a2d15adacdf2e335", '角色关系正式写入终验失败。')
       await syncRelationToCharacterFields({ projectId: input.scope.projectId, scope: input.scope, relation: row, characters })
     }
     await input.onDurableBoundary?.('formal.written', snapshot)
@@ -486,7 +487,7 @@ export async function rejectCharacterRelationshipCandidateV1(input: {
 }): Promise<AgentRunSnapshotV1> {
   let snapshot = await readAgentRunV1(input.scope, input.runId)
   const { candidate } = await latestState(input.scope, input.runId)
-  if (snapshot.projection.state !== 'awaiting_confirmation') throw new Error('角色关系候选不在等待确认状态。')
+  if (snapshot.projection.state !== 'awaiting_confirmation') throw new SfProjectCopyError("/source_c1d6be0bc052bdc999a41a1a", '角色关系候选不在等待确认状态。')
   snapshot = await append(input.scope, snapshot, 'confirmation.recorded', {
     stepId: CHARACTER_RELATIONSHIP_STEP_ID_V1, candidateHash: candidate.candidateHash, decision: 'reject',
   })

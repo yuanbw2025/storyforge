@@ -1,7 +1,8 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {CharacterInteractionRuntimeState, ProductRuntimeState} from '../types'
 import type {ChatMessageEditBranchIntentV1, ChatMessageEditDraftV1} from '../types/chat-narrative'
 
-function fail(message: string): never {throw new Error(`[chat-edit] ${message}`)}
+function fail(message: string): never {throw ((sfErrorP0) => new SfProjectCopyError("/source_1f90ab2aba66a130528c3543", `[chat-edit] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)}
 
 export function validateChatMessageEditDraftV1(value: unknown, state: {playerKey: string; profiles: Array<{participantKey: string}>}, _maxCharacters: number): asserts value is ChatMessageEditDraftV1 {
   if (!value || typeof value !== 'object' || Array.isArray(value)

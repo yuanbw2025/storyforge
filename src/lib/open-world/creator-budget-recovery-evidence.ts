@@ -1,10 +1,11 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { readAgentRunV1 } from '../agent/run/event-store'
 import { canonicalProductProductionJsonV2 } from '../product-production/hash'
 import type { ProductBuildRecordV1, ProductProductionPlanV3, WorkspaceScope } from '../types'
 import { isTextOpenWorldBudgetRecoveryFailureV1 } from './creator-budget-recovery-policy'
 
 function fail(message: string): never {
-  throw new Error(`[text-open-world-budget-recovery] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_ea5f492f533e8a7070cfa81d", `[text-open-world-budget-recovery] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function object(value: unknown): Record<string, unknown> {

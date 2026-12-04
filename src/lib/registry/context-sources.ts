@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { motionModelTargetV1, prepareMotionGenerationLocaleV1, motionGenerationTextV1 } from '../../i18n/motion-generation'
 import { prepareComicGenerationLocaleV1, comicGenerationTextV1 } from '../../i18n/comic-generation'
 import { ScreenplayMessageErrorV1 } from '../../i18n/screenplay-diagnostics'
@@ -754,12 +755,12 @@ async function readMotionDramaProductionContext(input: AssembleContextInput): Pr
 export async function assertRuntimeContextOwner(input: AssembleContextInput) {
   const { projectId, productRuntimeSessionId, scope: requestedScope } = input
   if (productRuntimeSessionId == null || !Number.isSafeInteger(productRuntimeSessionId) || productRuntimeSessionId < 1) {
-    throw new Error('[runtime-context] 运行实例标识无效')
+    throw new SfProjectCopyError("/source_93e8a7009317a648cdd4c244", '[runtime-context] 运行实例标识无效')
   }
   const scope = await resolveScope({ projectId, scope: requestedScope && { ...requestedScope } })
   const session = await db.productRuntimeSessions.get(productRuntimeSessionId)
   if (!session || session.projectId !== scope.projectId || session.worldId !== scope.worldId || session.workId !== scope.workId) {
-    throw new Error('[runtime-context] 运行实例不属于当前 Project/World/Work')
+    throw new SfProjectCopyError("/source_4de1928c4e45f9d1d24ce7a3", '[runtime-context] 运行实例不属于当前 Project/World/Work')
   }
   return { scope, session }
 }
@@ -828,12 +829,12 @@ async function readProductRuntimeContext(input: AssembleContextInput): Promise<s
   let sourceHash: string
   let sourceLines: string[]
   if (session.runtimeSourceHash) {
-    if (session.worldId == null || session.workId == null) throw new Error('正式产品实例缺少 Workspace 绑定。')
+    if (session.worldId == null || session.workId == null) throw new SfProjectCopyError("/source_1727b510e558634b32fb5346", '正式产品实例缺少 Workspace 绑定。')
     const playable = await verifyPlayableRuntimeSession({
       scope,
       session,
     })
-    if (playable.runtimeSourceHash !== session.runtimeSourceHash) throw new Error('RuntimePackage 校验失败。')
+    if (playable.runtimeSourceHash !== session.runtimeSourceHash) throw new SfProjectCopyError("/source_91ac207ca51dbea4e05ca0d4", 'RuntimePackage 校验失败。')
     sourceLabel = playable.runtimePackage.definition.title
     sourceWorldGroupId = session.worldGroupId ?? null
     sourceHash = playable.runtimeSourceHash
@@ -842,7 +843,7 @@ async function readProductRuntimeContext(input: AssembleContextInput): Promise<s
   } else {
     const snapshot = parseProductRuntimeCanonSnapshot(session.canonSnapshotJson)
     if (!snapshot || !(await verifyProductRuntimeCanonSnapshot(snapshot))) {
-      throw new Error('冻结运行时 Canon 快照校验失败。')
+      throw new SfProjectCopyError("/source_b51de99cd82acc8a16ce4fef", '冻结运行时 Canon 快照校验失败。')
     }
     sourceLabel = snapshot.worldLabel
     sourceWorldGroupId = snapshot.worldGroupId ?? null
@@ -1009,7 +1010,7 @@ async function readChatSituationRuntimeProjection(input: AssembleContextInput) {
       const producer = await readInstanceAgentRunV1(scope, input.chatSituationConstructionRunId)
       if (producer.run.productRuntimeSessionId !== session.id || producer.projection.state !== 'running'
         || !producer.contract.executionBindings?.some(b => b.stepId === 'interaction:runtime-candidate' && b.skillId === 'character.chat-situation-construction')) {
-        throw new Error('情境证据读取缺少当前实例的生成合同')
+        throw new SfProjectCopyError("/source_20b588b132937d203d1adf08", '情境证据读取缺少当前实例的生成合同')
       }
       const {assertRuntimeHarnessFreshV1} = await import('../agent/run/runtime-scope')
       await assertRuntimeHarnessFreshV1({scope, contractScope: producer.contract.scope, participantKey: 'player', view: 'chat-situation'})
@@ -1043,7 +1044,7 @@ async function readChatSituationRuntimeContext(input: AssembleContextInput): Pro
 export async function readChatCoordinatorSelectionEvidenceV1(input: AssembleContextInput, assembledText: string) {
   const projection = await readChatSituationRuntimeProjection(input)
   if (!('selection' in projection) || !projection.selection) return undefined
-  if (!projection.text || !assembledText.includes(projection.text)) throw new Error('协调历史选择证据与实际输入不一致。')
+  if (!projection.text || !assembledText.includes(projection.text)) throw new SfProjectCopyError("/source_b3d3c25bd289396126fff984", '协调历史选择证据与实际输入不一致。')
   return projection.selection
 }
 
@@ -1055,14 +1056,14 @@ async function readInteractionRuntimeContext(input: AssembleContextInput, townOn
   if (!bound) return ''
   const { session, scope } = bound
   if (session.worldId == null || session.workId == null || !session.runtimeSourceHash) {
-    throw new Error('正式角色互动实例缺少产品运行源。')
+    throw new SfProjectCopyError("/source_dbbbdd5de50eb1e15f8db876", '正式角色互动实例缺少产品运行源。')
   }
   const playable = await verifyPlayableRuntimeSession({
     scope,
     session,
   })
   if (playable.runtimeSourceHash !== session.runtimeSourceHash) {
-    throw new Error('角色互动 RuntimePackage 校验失败。')
+    throw new SfProjectCopyError("/source_893951fdbac9972721a4c744", '角色互动 RuntimePackage 校验失败。')
   }
   const state = await readProductRuntimeStateForContext(session)
   if (!state.interaction) return ''
@@ -1071,14 +1072,14 @@ async function readInteractionRuntimeContext(input: AssembleContextInput, townOn
   const { buildInteractionContextWindow } = await import('../character-interaction/runtime')
   let retrievalVersion: import('../character-interaction/context-selection').ChatRetrievalVersion = 'chat-relevance-v10'
   if (input.chatActionContextRunId != null) {
-    if (!input.scope || session.kind !== 'character-interaction') throw new Error('角色对话标识读取缺少实例作用域')
+    if (!input.scope || session.kind !== 'character-interaction') throw new SfProjectCopyError("/source_d11ebb20ea2f6ad0310760ac", '角色对话标识读取缺少实例作用域')
     const {readInstanceAgentRunV1} = await import('../agent/run/event-store')
     const producer = await readInstanceAgentRunV1(scope, input.chatActionContextRunId)
     const {chatActionContextVersionsV1, usesChatActionBoundContextV1} = await import('../character-interaction/context-selection')
     const binding = producer.contract.executionBindings?.find(b => b.stepId === 'interaction:runtime-candidate')
     if (producer.run.productRuntimeSessionId !== session.id || producer.projection.state !== 'running'
       || !binding || !usesChatActionBoundContextV1(binding)) {
-      throw new Error('角色对话标识读取缺少当前实例的生成合同')
+      throw new SfProjectCopyError("/source_f6a55073cd788e4f8d2034d0", '角色对话标识读取缺少当前实例的生成合同')
     }
     const {assertRuntimeHarnessFreshV1} = await import('../agent/run/runtime-scope')
     await assertRuntimeHarnessFreshV1({scope, contractScope: producer.contract.scope, participantKey})
@@ -1128,7 +1129,7 @@ async function readAiTownDirectorRuntimeContext(input: AssembleContextInput): Pr
   if (!bound) return ''
   const { session, scope } = bound
   if (session.productReleaseId == null && session.productBuildId == null) return ''
-  if (session.worldId == null || session.workId == null) throw new Error('正式 AI 小镇实例缺少工作区作用域。')
+  if (session.worldId == null || session.workId == null) throw new SfProjectCopyError("/source_a5da07c30bb3d2bed9ce8ef9", '正式 AI 小镇实例缺少工作区作用域。')
   const [playable, runtimeModule, state] = await Promise.all([
     verifyPlayableRuntimeSession({
       scope,
@@ -1139,7 +1140,7 @@ async function readAiTownDirectorRuntimeContext(input: AssembleContextInput): Pr
   ])
   if (playable.runtimePackage.productType !== 'ai-town' || !playable.runtimePackage.town
     || playable.runtimeSourceHash !== session.runtimeSourceHash || !state.town) {
-    throw new Error('AI 小镇 RuntimePackage 校验失败。')
+    throw new SfProjectCopyError("/source_d08142e260a5cc5b9c82c6fc", 'AI 小镇 RuntimePackage 校验失败。')
   }
   const town = state.town
   const residents = town.content.residents.map(definition => {
@@ -1179,7 +1180,7 @@ async function readAdventureRuntimeContext(input: AssembleContextInput): Promise
   if (!bound) return ''
   const { session, scope } = bound
   if (session.productReleaseId == null && session.productBuildId == null) return ''
-  if (session.worldId == null || session.workId == null) throw new Error('正式文字冒险实例缺少工作区作用域。')
+  if (session.worldId == null || session.workId == null) throw new SfProjectCopyError("/source_a0ba0e086d49cdf4e3a62239", '正式文字冒险实例缺少工作区作用域。')
   const [playable, { adventureNarrativeActionContext, availableAdventureActions }] = await Promise.all([
     verifyPlayableRuntimeSession({
       scope,
@@ -1193,13 +1194,13 @@ async function readAdventureRuntimeContext(input: AssembleContextInput): Promise
   if (runtimePackage.textOpenWorldVNext) return ''
   if ((runtimePackage.productType !== 'text-adventure' && runtimePackage.productType !== 'text-open-world')
     || !runtimePackage.adventure || playable.runtimeSourceHash !== session.runtimeSourceHash) {
-    throw new Error('文字冒险 RuntimePackage 校验失败。')
+    throw new SfProjectCopyError("/source_0a3e31cc361599744f42b6ce", '文字冒险 RuntimePackage 校验失败。')
   }
   const adventure = runtimePackage.adventure
   const state = await readProductRuntimeStateForContext(session)
   if (!state.adventure) return ''
   const location = adventure.locations.find(item => item.key === state.adventure!.currentLocationKey)
-  if (!location) throw new Error('文字冒险当前位置不在冻结发布中。')
+  if (!location) throw new SfProjectCopyError("/source_01df08d39476f7027c34d21a", '文字冒险当前位置不在冻结发布中。')
   const actions = availableAdventureActions(
     adventure, state.adventure, adventureNarrativeActionContext(state.narrative),
   ).filter(item => runtimePackage.productType !== 'text-adventure'
@@ -1241,7 +1242,7 @@ async function readTextOpenWorldEvolutionRuntimeContext(input: AssembleContextIn
   if (!bound) return ''
   const { session, scope } = bound
   if (session.productReleaseId == null && session.productBuildId == null) return ''
-  if (session.worldId == null || session.workId == null) throw new Error('文字开放世界内部状态演化实例缺少工作区作用域。')
+  if (session.worldId == null || session.workId == null) throw new SfProjectCopyError("/source_fb987e2353c932dd9c4d2abc", '文字开放世界内部状态演化实例缺少工作区作用域。')
   const [playable, runtimeModule] = await Promise.all([
     verifyPlayableRuntimeSession({
       scope,
@@ -1254,7 +1255,7 @@ async function readTextOpenWorldEvolutionRuntimeContext(input: AssembleContextIn
   if (runtimePackage.textOpenWorldVNext) return ''
   if (runtimePackage.productType !== 'text-open-world'
     || !runtimePackage.openWorldEvolution || playable.runtimeSourceHash !== session.runtimeSourceHash) {
-    throw new Error('文字开放世界内部状态演化 RuntimePackage 校验失败。')
+    throw new SfProjectCopyError("/source_00e3df0e47c626d87e3bfeda", '文字开放世界内部状态演化 RuntimePackage 校验失败。')
   }
   const state = await readProductRuntimeStateForContext(session)
   if (!state.openWorldEvolution) return ''
@@ -1286,7 +1287,7 @@ async function readOpenWorldRuntimeContext(input: AssembleContextInput): Promise
   if (!bound) return ''
   const { session, scope } = bound
   if (session.productReleaseId == null && session.productBuildId == null) return ''
-  if (session.worldId == null || session.workId == null) throw new Error('正式开放世界实例缺少工作区作用域。')
+  if (session.worldId == null || session.workId == null) throw new SfProjectCopyError("/source_35369103b991255c3c2bd338", '正式开放世界实例缺少工作区作用域。')
   const playable = await verifyPlayableRuntimeSession({
     scope,
     session,
@@ -1294,7 +1295,7 @@ async function readOpenWorldRuntimeContext(input: AssembleContextInput): Promise
   const manifest = playable.runtimePackage
   if (manifest.productType !== 'text-open-world'
     || playable.runtimeSourceHash !== session.runtimeSourceHash) {
-    throw new Error('开放世界 RuntimePackage 校验失败。')
+    throw new SfProjectCopyError("/source_8ac53577fcc4c8e94266cfa7", '开放世界 RuntimePackage 校验失败。')
   }
   const state = await readProductRuntimeStateForContext(session)
   if (manifest.textOpenWorldVNext) {
@@ -1328,9 +1329,9 @@ async function readOpenWorldRuntimeContext(input: AssembleContextInput): Promise
     const inventoryQuantities = inventoryModule.deriveTextOpenWorldInventoryQuantitiesV1(modules, runtime.inventory)
     const equippedItemKeys = inventoryModule.deriveTextOpenWorldEquippedItemKeysV1(modules, runtime.inventory)
     const location = modules.world.locations.find(item => item.key === runtime.map.currentLocationKey)
-    if (!location) throw new Error('文字开放世界当前位置不在冻结ProductRelease/Build中。')
+    if (!location) throw new SfProjectCopyError("/source_288f94e9d6f603981eb4a1bd", '文字开放世界当前位置不在冻结ProductRelease/Build中。')
     const region = modules.world.regions.find(item => item.key === location.regionKey)
-    if (!region) throw new Error('文字开放世界当前区域不在冻结ProductRelease/Build中。')
+    if (!region) throw new SfProjectCopyError("/source_8f51c6b77ecb99aa80485492", '文字开放世界当前区域不在冻结ProductRelease/Build中。')
     const itemByKey = new Map(modules.items.items.map(item => [item.key, item]))
     const clockWeather = weatherModule.projectTextOpenWorldClockWeatherV1({ runtimePackage, state: runtime, parsedModules: modules })
     const playerMap = mapViewModule.projectTextOpenWorldPlayerMapV1({ runtimePackage, state: runtime })
@@ -1432,7 +1433,7 @@ async function readOpenWorldRuntimeContext(input: AssembleContextInput): Promise
     ].join('\n')
   }
   if (!state.openWorld) return ''
-  if (!manifest.openWorld) throw new Error('开放世界 RuntimePackage 缺少旧版运行模块。')
+  if (!manifest.openWorld) throw new SfProjectCopyError("/source_f62b09947e1253e483a874bb", '开放世界 RuntimePackage 缺少旧版运行模块。')
   const world = state.openWorld
   const region = manifest.openWorld.regions.find(item => item.key === world.currentRegionKey)
   const projection = world.regionalProjections.find(item => item.regionKey === world.currentRegionKey)
@@ -1559,10 +1560,10 @@ async function readInspirationWorkspaceContext(
   const comparisonMode = mode === 'position-defined' ? 'position-open' : 'compare'
   let comparison = mode === 'deepen' || (mode === 'position-defined' && directionIndex != null) ? latestInspirationVersion(versions, comparisonMode) : null
   if (directionIndex != null) {
-    if (!comparison) throw new Error('没有可引用的已确认方向比较，请先确认比较版本。')
+    if (!comparison) throw new SfProjectCopyError("/source_b797b60b8c2c65279dfe78b4", '没有可引用的已确认方向比较，请先确认比较版本。')
     const parsed = parseInspirationPreparationDraft(comparison.resultJson, comparisonMode)
     const selected = parsed.proposals[directionIndex - 1]
-    if (!selected) throw new Error('选择的方向已不存在，请重新选择。')
+    if (!selected) throw new SfProjectCopyError("/source_1ad7b16a1be3029f7717379f", '选择的方向已不存在，请重新选择。')
     comparison = { ...comparison, resultJson: JSON.stringify({ ...parsed, proposals: [selected] }) }
   }
   return buildInspirationFusionInput({
@@ -2163,124 +2164,124 @@ export const CONTEXT_SOURCES: ContextSource[] = [
     scope: 'runtime', layer: 'L0', ownerFrom: 'instance', budgetTokens: 10_000,
     protectedFromTrim: true, atomic: true, requiresProductRuntimeSessionId: true,
     requiresResourceKeyAllowList: true, resources: ttrpgOpenProvider('ttrpgOpenAuthority'),
-    read: async () => { throw new Error('[ttrpg-open-context] 角色来源只经有明确 POV/allow-list 的 Context Gateway 渐进读取') },
+    read: async () => { throw new SfProjectCopyError("/source_3f0a4c25747485aa7ead987a", '[ttrpg-open-context] 角色来源只经有明确 POV/allow-list 的 Context Gateway 渐进读取') },
   },
   {
     key: 'ttrpgOpenKnowledge', label: 'open 跑团当前角色知识',
     scope: 'runtime', layer: 'L0', ownerFrom: 'instance', budgetTokens: 10_000,
     protectedFromTrim: true, atomic: true, requiresProductRuntimeSessionId: true,
     requiresResourceKeyAllowList: true, resources: ttrpgOpenProvider('ttrpgOpenKnowledge'),
-    read: async () => { throw new Error('[ttrpg-open-context] 角色来源只经有明确 POV/allow-list 的 Context Gateway 渐进读取') },
+    read: async () => { throw new SfProjectCopyError("/source_3f0a4c25747485aa7ead987a", '[ttrpg-open-context] 角色来源只经有明确 POV/allow-list 的 Context Gateway 渐进读取') },
   },
   {
     key: 'ttrpgOpenCommonIdentities', label: 'open 跑团全体当前队员共同身份与原可靠性',
     scope: 'runtime', layer: 'L0', ownerFrom: 'instance', budgetTokens: 6000,
     protectedFromTrim: true, atomic: true, requiresProductRuntimeSessionId: true,
     requiresResourceKeyAllowList: true, resources: ttrpgCommonIdentityProvider(),
-    read: async () => { throw new Error('[ttrpg-common-identities] 共同身份只经全体现队员交集与完整资源 allow-list 读取') },
+    read: async () => { throw new SfProjectCopyError("/source_a71a5e32ef5ff023ca2fe57b", '[ttrpg-common-identities] 共同身份只经全体现队员交集与完整资源 allow-list 读取') },
   },
   {
     key: 'ttrpgOpenLearnedIdentities', label: 'open 跑团角色已识别身份与原可靠性',
     scope: 'runtime', layer: 'L0', ownerFrom: 'instance', budgetTokens: 6000,
     protectedFromTrim: true, atomic: true, requiresProductRuntimeSessionId: true,
     requiresResourceKeyAllowList: true, resources: ttrpgLearnedIdentityProvider(),
-    read: async () => { throw new Error('[ttrpg-identities] 身份知识只经本人 POV 与完整资源 allow-list 读取') },
+    read: async () => { throw new SfProjectCopyError("/source_c326e255d497f26c88ed424d", '[ttrpg-identities] 身份知识只经本人 POV 与完整资源 allow-list 读取') },
   },
   {
     key: 'ttrpgOpenOracleHistory', label: 'open 跑团角色可读 Oracle 历史',
     scope: 'runtime', layer: 'L0', ownerFrom: 'instance', budgetTokens: 6000,
     protectedFromTrim: true, atomic: true, requiresProductRuntimeSessionId: true,
     requiresResourceKeyAllowList: true, resources: ttrpgOpenProvider('ttrpgOpenOracleHistory'),
-    read: async () => { throw new Error('[ttrpg-open-context] Oracle 历史只经明确 POV/allow-list 的 Context Gateway 读取') },
+    read: async () => { throw new SfProjectCopyError("/source_6d9cf6fe9540bd6dafcc05cd", '[ttrpg-open-context] Oracle 历史只经明确 POV/allow-list 的 Context Gateway 读取') },
   },
   {
     key: 'ttrpgOpenFacts', label: 'open 跑团角色可读会话叙事事实',
     scope: 'runtime', layer: 'L0', ownerFrom: 'instance', budgetTokens: 10000,
     protectedFromTrim: true, atomic: true, requiresProductRuntimeSessionId: true,
     requiresResourceKeyAllowList: true, resources: ttrpgOpenProvider('ttrpgOpenFacts'),
-    read: async () => { throw new Error('[ttrpg-open-context] 会话事实只经明确 POV/allow-list 的 Context Gateway 读取') },
+    read: async () => { throw new SfProjectCopyError("/source_83ad21a41590434ffb0e8894", '[ttrpg-open-context] 会话事实只经明确 POV/allow-list 的 Context Gateway 读取') },
   },
   {
     key: 'ttrpgOpenKpInput', label: 'open 跑团共同可见结算叙述输入', scope: 'runtime', layer: 'L0', ownerFrom: 'instance', budgetTokens: 16000,
     protectedFromTrim: true, atomic: true, requiresProductRuntimeSessionId: true, requiresResourceKeyAllowList: true, resources: ttrpgOpenProvider('ttrpgOpenKpInput'),
-    read: async () => { throw new Error('[ttrpg-kp] KP 只经登记 Skill、实际叙述步骤与冻结共同可见 allow-list 读取') },
+    read: async () => { throw new SfProjectCopyError("/source_5538c000f5f17ecece9ae938", '[ttrpg-kp] KP 只经登记 Skill、实际叙述步骤与冻结共同可见 allow-list 读取') },
   },
   {
     key: 'ttrpgOpenGmOracleInput', label: 'open 跑团受限 GM Oracle 解释输入',
     scope: 'runtime', layer: 'L0', ownerFrom: 'instance', budgetTokens: 16000,
     protectedFromTrim: true, atomic: true, requiresProductRuntimeSessionId: true,
     requiresResourceKeyAllowList: true, resources: ttrpgOpenProvider('ttrpgOpenGmOracleInput'),
-    read: async () => { throw new Error('[ttrpg-open-gm] 主持解释只经登记 Skill、明确 GM POV 和冻结单个 Oracle allow-list 读取') },
+    read: async () => { throw new SfProjectCopyError("/source_2156df633523aca00f150b3f", '[ttrpg-open-gm] 主持解释只经登记 Skill、明确 GM POV 和冻结单个 Oracle allow-list 读取') },
   },
   {
     key: 'ttrpgOpenActorContext', label: 'open 跑团角色情境指引与已保存叙述',
     scope: 'runtime', layer: 'L0', ownerFrom: 'instance', budgetTokens: 16000,
     protectedFromTrim: true, atomic: true, requiresProductRuntimeSessionId: true,
     requiresResourceKeyAllowList: true, resources: ttrpgOpenGuidanceProvider('actor', 'ttrpgOpenActorContext'),
-    read: async () => { throw new Error('[ttrpg-open-context] 情境只经准确消费角色、冻结 allow-list 与完整 JSON 渐进读取') },
+    read: async () => { throw new SfProjectCopyError("/source_c89ef2d6ee2481df91780b98", '[ttrpg-open-context] 情境只经准确消费角色、冻结 allow-list 与完整 JSON 渐进读取') },
   },
   {
     key: 'ttrpgOpenPartyContext', label: 'open 跑团共同叙述情境指引与已保存叙述',
     scope: 'runtime', layer: 'L0', ownerFrom: 'instance', budgetTokens: 16000,
     protectedFromTrim: true, atomic: true, requiresProductRuntimeSessionId: true,
     requiresResourceKeyAllowList: true, resources: ttrpgOpenGuidanceProvider('party-narrator', 'ttrpgOpenPartyContext'),
-    read: async () => { throw new Error('[ttrpg-open-context] 情境只经准确消费角色、冻结 allow-list 与完整 JSON 渐进读取') },
+    read: async () => { throw new SfProjectCopyError("/source_c89ef2d6ee2481df91780b98", '[ttrpg-open-context] 情境只经准确消费角色、冻结 allow-list 与完整 JSON 渐进读取') },
   },
   {
     key: 'ttrpgOpenGmContext', label: 'open 跑团GM 助手情境指引与已保存叙述',
     scope: 'runtime', layer: 'L0', ownerFrom: 'instance', budgetTokens: 16000,
     protectedFromTrim: true, atomic: true, requiresProductRuntimeSessionId: true,
     requiresResourceKeyAllowList: true, resources: ttrpgOpenGuidanceProvider('gm-assistant', 'ttrpgOpenGmContext'),
-    read: async () => { throw new Error('[ttrpg-open-context] 情境只经准确消费角色、冻结 allow-list 与完整 JSON 渐进读取') },
+    read: async () => { throw new SfProjectCopyError("/source_c89ef2d6ee2481df91780b98", '[ttrpg-open-context] 情境只经准确消费角色、冻结 allow-list 与完整 JSON 渐进读取') },
   },
   {
     key: 'ttrpgOpenMemory', label: 'open 跑团活动角色获准接收的记忆',
     scope: 'runtime', layer: 'L0', ownerFrom: 'instance', budgetTokens: 8000,
     protectedFromTrim: true, atomic: true, requiresProductRuntimeSessionId: true,
     requiresResourceKeyAllowList: true, resources: ttrpgOpenMemoryProvider('actor', 'ttrpgOpenMemory'),
-    read: async () => { throw new Error('[ttrpg-memory] 记忆只经准确角色、冻结 allow-list 与完整 JSON 渐进读取') },
+    read: async () => { throw new SfProjectCopyError("/source_6eaf69c02b330d086daa450b", '[ttrpg-memory] 记忆只经准确角色、冻结 allow-list 与完整 JSON 渐进读取') },
   },
   {
     key: 'ttrpgOpenPartyMemory', label: 'open 跑团全队共同可见的记忆',
     scope: 'runtime', layer: 'L0', ownerFrom: 'instance', budgetTokens: 8000,
     protectedFromTrim: true, atomic: true, requiresProductRuntimeSessionId: true,
     requiresResourceKeyAllowList: true, resources: ttrpgOpenMemoryProvider('party-narrator', 'ttrpgOpenPartyMemory'),
-    read: async () => { throw new Error('[ttrpg-memory] 共同记忆只经全队接收者交集、冻结 allow-list 与完整 JSON 渐进读取') },
+    read: async () => { throw new SfProjectCopyError("/source_04d0690256bbc870f4320fad", '[ttrpg-memory] 共同记忆只经全队接收者交集、冻结 allow-list 与完整 JSON 渐进读取') },
   },
   {
     key: 'ttrpgOpenBriefInput', label: 'open 跑团阶段复盘的全队共同资料',
     scope: 'runtime', layer: 'L0', ownerFrom: 'instance', budgetTokens: 16000,
     protectedFromTrim: true, atomic: true, requiresProductRuntimeSessionId: true,
     requiresResourceKeyAllowList: true, resources: ttrpgOpenBriefProvider(),
-    read: async () => { throw new Error('[ttrpg-brief] 复盘只经准确本桌交集、冻结 allow-list 和实际交付来源读取') },
+    read: async () => { throw new SfProjectCopyError("/source_e300ce3e7b7d7dfc838a497c", '[ttrpg-brief] 复盘只经准确本桌交集、冻结 allow-list 和实际交付来源读取') },
   },
   {
     key: 'ttrpgOpenSituationInput', label: 'open 跑团独立局势生成的模型 GM 资料',
     scope: 'runtime', layer: 'L0', ownerFrom: 'instance', budgetTokens: 16000,
     protectedFromTrim: true, atomic: true, requiresProductRuntimeSessionId: true,
     requiresResourceKeyAllowList: true, resources: ttrpgOpenSituationProvider(),
-    read: async () => { throw new Error('[ttrpg-situation] 局势资料只经本桌独立生成窗口、模型 GM 权限与完整 JSON 资源读取') },
+    read: async () => { throw new SfProjectCopyError("/source_4ab316680a847f3862039b56", '[ttrpg-situation] 局势资料只经本桌独立生成窗口、模型 GM 权限与完整 JSON 资源读取') },
   },
   {
     key: 'ttrpgOpenPublicSituationInput', label: 'open 跑团共同局势的全体玩家资料交集',
     scope: 'runtime', layer: 'L0', ownerFrom: 'instance', budgetTokens: 16000,
     protectedFromTrim: true, atomic: true, requiresProductRuntimeSessionId: true,
     requiresResourceKeyAllowList: true, resources: ttrpgOpenPublicSituationProvider(),
-    read: async () => { throw new Error('[ttrpg-public-situation] 共同局势只经真实全体交集、冻结 allow-list 与完整来源读取') },
+    read: async () => { throw new SfProjectCopyError("/source_1a79209275285d1230ad25dd", '[ttrpg-public-situation] 共同局势只经真实全体交集、冻结 allow-list 与完整来源读取') },
   },
   {
     key: 'ttrpgOpenEntityInput', label: 'open 跑团原咨询下的分范围实体提案资料',
     scope: 'runtime', layer: 'L0', ownerFrom: 'instance', budgetTokens: 16000,
     protectedFromTrim: true, atomic: true, requiresProductRuntimeSessionId: true,
     requiresResourceKeyAllowList: true, resources: ttrpgOpenEntityProvider(),
-    read: async () => { throw new Error('[ttrpg-entity] 实体提案只经原咨询、单一接收者范围和完整模板/地点资源读取') },
+    read: async () => { throw new SfProjectCopyError("/source_f2d54e7b897df9fd05b3cfa1", '[ttrpg-entity] 实体提案只经原咨询、单一接收者范围和完整模板/地点资源读取') },
   },
   {
     key: 'ttrpgOpenCommonOracleInput', label: 'open 跑团共同 Oracle 事实的全体玩家资料交集',
     scope: 'runtime', layer: 'L0', ownerFrom: 'instance', budgetTokens: 16000,
     protectedFromTrim: true, atomic: true, requiresProductRuntimeSessionId: true,
     requiresResourceKeyAllowList: true, resources: ttrpgOpenCommonOracleProvider(),
-    read: async () => { throw new Error('[ttrpg-common-oracle] 共同事实只经真实全体交集、冻结单个 Oracle allow-list 与完整来源读取') },
+    read: async () => { throw new SfProjectCopyError("/source_3370dc198c2e6c3d99a8031d", '[ttrpg-common-oracle] 共同事实只经真实全体交集、冻结单个 Oracle allow-list 与完整来源读取') },
   },
   {
     key: 'ttrpgPrivateGuidance', label: '正式 TTRPG 单角色私密指引', scope: 'runtime', layer: 'L0', ownerFrom: 'work',
@@ -2359,7 +2360,7 @@ export const CONTEXT_SOURCES: ContextSource[] = [
     budgetTokens: 12000, protectedFromTrim: true, atomic: true,
     enabled: input => Number.isInteger(input.productRuntimeSessionId),
     read: async input => {
-      if (!input.productRuntimeSessionId) throw new Error('请选择当前聊天存档')
+      if (!input.productRuntimeSessionId) throw new SfProjectCopyError("/source_f11aa4859cb68464d3a3159f", '请选择当前聊天存档')
       const {readChatRuntimeVisualContextV1} = await import('../character-interaction/runtime-visual-context')
       return JSON.stringify(await readChatRuntimeVisualContextV1(await resolveScope(input), input.productRuntimeSessionId))
     },
@@ -2382,7 +2383,7 @@ export const CONTEXT_SOURCES: ContextSource[] = [
     budgetTokens: 20_000, protectedFromTrim: true, atomic: true,
     enabled: input => input.chatConsultationRequest !== undefined,
     read: async input => {
-      if (!input.chatConsultationRequest) throw new Error('请指定本轮方案会谈')
+      if (!input.chatConsultationRequest) throw new SfProjectCopyError("/source_c735fcbb3db61048c379212b", '请指定本轮方案会谈')
       const {readChatConsultationContextV2} = await import('../character-interaction/consultation-context')
       return JSON.stringify(await readChatConsultationContextV2(await resolveScope(input), input.chatConsultationRequest))
     },
@@ -2392,7 +2393,7 @@ export const CONTEXT_SOURCES: ContextSource[] = [
     budgetTokens: 20_000, protectedFromTrim: true, atomic: true,
     enabled: input => input.chatSourceReviewRequest !== undefined,
     read: async input => {
-      if (!input.chatSourceReviewRequest) throw new Error('请明确选择需要整理的原文片段')
+      if (!input.chatSourceReviewRequest) throw new SfProjectCopyError("/source_a549fe86ef1aee31ea29164a", '请明确选择需要整理的原文片段')
       const request = structuredClone(input.chatSourceReviewRequest)
       const {readChatSourceReviewContextV1} = await import('../character-interaction/source-review-context')
       return JSON.stringify(await readChatSourceReviewContextV1(await resolveScope(input), request))
@@ -2403,7 +2404,7 @@ export const CONTEXT_SOURCES: ContextSource[] = [
     budgetTokens: 20_000, protectedFromTrim: true, atomic: true,
     enabled: input => input.chatSourceUnitsRequest !== undefined,
     read: async input => {
-      if (!input.chatSourceUnitsRequest) throw new Error('请指定事实整理原文')
+      if (!input.chatSourceUnitsRequest) throw new SfProjectCopyError("/source_551e99d37dcc4bf4df2a80b0", '请指定事实整理原文')
       const {readChatSourceUnitsContextV1} = await import('../character-interaction/source-units-context')
       return JSON.stringify(await readChatSourceUnitsContextV1(await resolveScope(input), input.chatSourceUnitsRequest))
     },
@@ -2413,7 +2414,7 @@ export const CONTEXT_SOURCES: ContextSource[] = [
     budgetTokens: 20_000, protectedFromTrim: true, atomic: true,
     enabled: input => input.chatSourceUnitsReviewRequest !== undefined,
     read: async input => {
-      if (!input.chatSourceUnitsReviewRequest) throw new Error('请指定事实复核候选')
+      if (!input.chatSourceUnitsReviewRequest) throw new SfProjectCopyError("/source_16c1d3c5088a55feb2b982bc", '请指定事实复核候选')
       const {readChatSourceUnitsReviewContextV1} = await import('../character-interaction/source-units-context')
       return JSON.stringify(await readChatSourceUnitsReviewContextV1(await resolveScope(input), input.chatSourceUnitsReviewRequest))
     },
@@ -2423,7 +2424,7 @@ export const CONTEXT_SOURCES: ContextSource[] = [
     budgetTokens: 20_000, protectedFromTrim: true, atomic: true,
     enabled: input => input.chatSourceUnitConfirmationRequest !== undefined,
     read: async input => {
-      if (!input.chatSourceUnitConfirmationRequest) throw new Error('请指定待确认的事实与权限')
+      if (!input.chatSourceUnitConfirmationRequest) throw new SfProjectCopyError("/source_21811ff079d1a74abb1f8062", '请指定待确认的事实与权限')
       const {readChatSourceUnitConfirmationContextV1} = await import('../character-interaction/source-unit-confirmation-context')
       return JSON.stringify(await readChatSourceUnitConfirmationContextV1(await resolveScope(input), input.chatSourceUnitConfirmationRequest))
     },
@@ -3287,7 +3288,7 @@ export const CONTEXT_SOURCES: ContextSource[] = [
     enabled: input => !!input.ragEntryKeys?.length || !!input.ragAnnotationTarget,
     resources: CANON_RESOURCE_PROVIDER_V1,
     read: input => {
-      if (input.ragAnnotationTarget && input.productRuntimeSessionId != null) throw new Error('产品运行只能读取冻结世界，不能读取作者草稿注释')
+      if (input.ragAnnotationTarget && input.productRuntimeSessionId != null) throw new SfProjectCopyError("/source_400e4d6dbd115f15995b0251", '产品运行只能读取冻结世界，不能读取作者草稿注释')
       return readRagSelectionContext({
       locale: input.locale,
       projectId: input.projectId,
@@ -3331,7 +3332,7 @@ export const CONTEXT_SOURCES: ContextSource[] = [
       if (session.importTarget !== 'project' || session.status === 'cancelled' || session.status === 'done' ||
         input.scope?.projectId !== original.projectId || input.scope?.worldId !== original.worldId ||
         input.scope?.workId !== original.workId || (input.worldGroupId ?? null) !== (session.targetWorldGroupId ?? null))
-        throw new Error('词条类别目录不属于原导入目标。')
+        throw new SfProjectCopyError("/source_6b3287e6611986aa4356d851", '词条类别目录不属于原导入目标。')
       const categories = await loadCodexImportCategoryOptions(original, { initialize: false })
       await readImportSessionAuthorityV1(input.documentImportSessionId!, input.projectId, session)
       // No local ID, existing Codex entries or other Work material enters the prompt.
@@ -3402,7 +3403,7 @@ export const CONTEXT_SOURCES: ContextSource[] = [
     read: async input => {
       const { readReferenceChunkAuthorityV1 } = await import('../reference-analysis/lifecycle')
       const { run, chunk } = await readReferenceChunkAuthorityV1(input.scope!, input.referenceAnalysisRunId!, input.referenceAnalysisChunkIndex!)
-      if (run.status !== 'analyzing') throw new Error('参考分析来源未确认或已失效。')
+      if (run.status !== 'analyzing') throw new SfProjectCopyError("/source_9f893a4bbe149724dde143f1", '参考分析来源未确认或已失效。')
       return chunk.text
     },
   },
@@ -4111,7 +4112,7 @@ async function readRegisteredCodexProgressV2(input: import('./types').AssembleCo
     || !Array.isArray(selector.verifiedResultHashes) || !Number.isSafeInteger(selector.runId) || selector.runId < 1
     || !/^[a-f0-9]{64}$/.test(selector.rootHash) || !selector.verifiedResultHashes.length
     || new Set(selector.verifiedResultHashes).size !== selector.verifiedResultHashes.length
-    || selector.verifiedResultHashes.some(hash => !/^[a-f0-9]{64}$/.test(hash))) throw new Error('提取草稿来源定位无效。')
+    || selector.verifiedResultHashes.some(hash => !/^[a-f0-9]{64}$/.test(hash))) throw new SfProjectCopyError("/source_32adc78555dd966935596b6f", '提取草稿来源定位无效。')
   // Dynamic imports resolve already initialized primitives, never the product
   // runtime. This avoids a registry -> runtime -> registry initialization cycle.
   const { readAgentRunV1 } = await import('../agent/run/event-store')
@@ -4125,31 +4126,31 @@ async function readRegisteredCodexProgressV2(input: import('./types').AssembleCo
     || snapshot.contract.version !== 3 || snapshot.contract.budget.allocation?.mode !== 'adaptive-plan'
     || !snapshot.contract.executionBindings.some(binding => binding.skillId === 'world-origin.codex-extract.v2'
       && binding.taskRequest?.planHash === snapshot.contract.budget.allocation?.planHash)
-    || ['cancelled','failed','completed'].includes(snapshot.projection.state)) throw new Error('提取草稿不属于当前真实Work或准确执行profile。')
+    || ['cancelled','failed','completed'].includes(snapshot.projection.state)) throw new SfProjectCopyError("/source_d35c51106dd8e7e8b8c74814", '提取草稿不属于当前真实Work或准确执行profile。')
   const skillBinding = snapshot.contract.executionBindings.find(binding => binding.skillId === 'world-origin.codex-extract.v2')!
   const frozenSkill = JSON.parse(skillBinding.skillDefinitionJson) as Record<string, unknown>
-  if (!Array.isArray(frozenSkill.optionalContextSourceKeys) || !frozenSkill.optionalContextSourceKeys.includes('codexExtractionProgressV2')) throw new Error('冻结Skill没有声明该可选草稿来源。')
+  if (!Array.isArray(frozenSkill.optionalContextSourceKeys) || !frozenSkill.optionalContextSourceKeys.includes('codexExtractionProgressV2')) throw new SfProjectCopyError("/source_b75c4fbbc87c6a34d0ba9e7b", '冻结Skill没有声明该可选草稿来源。')
   const read = async (artifactKind: import('../types/memory-engineering').ExactRunArtifactKindV1, hash: string) => {
     const event = snapshot.events.find(event => event.type === 'evidence.artifact.recorded'
       && event.payload.artifactKind === artifactKind && event.payload.contentHash === hash)
-    if (!event || event.type !== 'evidence.artifact.recorded') throw new Error('草稿引用未在同一Run提交。')
+    if (!event || event.type !== 'evidence.artifact.recorded') throw new SfProjectCopyError("/source_496ecb8f4498486c5bff8507", '草稿引用未在同一Run提交。')
     const text = await readAgentRunArtifactExactV1({ projectId: scope.projectId, artifactKind, contentHash: hash })
-    if (await sha256Text(text) !== hash || new TextEncoder().encode(text).byteLength !== event.payload.byteLength) throw new Error('草稿准确工件已变化。')
+    if (await sha256Text(text) !== hash || new TextEncoder().encode(text).byteLength !== event.payload.byteLength) throw new SfProjectCopyError("/source_713b2696602b493301a0390d", '草稿准确工件已变化。')
     return { body: JSON.parse(text) as Record<string, unknown>, event }
   }
   const root = (await read('source-snapshot', selector.rootHash)).body
   if (root.version !== 'codex-extraction-root-v2' || root.portable !== false || root.lengthPlan !== null
     || canonicalStringify(root.scope) !== canonicalStringify(scope) || root.worldGroupId !== (input.worldGroupId ?? null)
-    || root.categoryId !== input.codexCategoryId) throw new Error('提取草稿root/分类/世界目标不匹配。')
+    || root.categoryId !== input.codexCategoryId) throw new SfProjectCopyError("/source_2e7c70a0ecbd07635650c965", '提取草稿root/分类/世界目标不匹配。')
   const planHash = snapshot.contract.budget.allocation!.planHash
   const plan = (await read('tool-result', planHash)).body
   if (plan.version !== 'codex-extraction-plan-v2' || plan.rootHash !== selector.rootHash
-    || !Array.isArray(plan.frames) || !Array.isArray(plan.predecessorResultHashes)) throw new Error('当前计划不接纳该草稿root。')
+    || !Array.isArray(plan.frames) || !Array.isArray(plan.predecessorResultHashes)) throw new SfProjectCopyError("/source_b08561ac8b7484ff53c4d4c0", '当前计划不接纳该草稿root。')
   const source = (await read('source-snapshot', String(root.sourceCaptureHash))).body
   if (source.sourceKey !== 'manualText' || typeof source.rawText !== 'string'
-    || canonicalStringify(source.scope) !== canonicalStringify(scope)) throw new Error('缺少原作品的准确来源。')
+    || canonicalStringify(source.scope) !== canonicalStringify(scope)) throw new SfProjectCopyError("/source_4c18da82e96a0943ed96d7f3", '缺少原作品的准确来源。')
   const baseline = await readCodexExtractionBaselineV1({ scope, categoryId: input.codexCategoryId!, worldGroupId: input.worldGroupId ?? null })
-  if (await hashCanonicalValue(baseline) !== root.baselineStateHash) throw new Error('登记分类或既有词条已变化，草稿进度不能继续读取。')
+  if (await hashCanonicalValue(baseline) !== root.baselineStateHash) throw new SfProjectCopyError("/source_62cd8e2fbc2b9cf4c6fc10a3", '登记分类或既有词条已变化，草稿进度不能继续读取。')
   if (root.productionPolicy) assertCodexProductionPolicyV1(root.productionPolicy as import('../agent/run/codex-extraction-v2-source-units').CodexProductionPolicyV1, source.rawText)
   const previous = new Map<string, readonly import('../ai/adapters/structured-extract-adapter').ExtractedCodexEntry[]>()
   const names: string[] = [], results: Array<Record<string, unknown>> = []
@@ -4161,24 +4162,24 @@ async function readRegisteredCodexProgressV2(input: import('./types').AssembleCo
       || result.generation !== event.generation || result.contractHash !== event.contractHash
       || (result.planHash !== planHash && !plan.predecessorResultHashes.includes(hash))
       || typeof result.frameHash !== 'string' || !Array.isArray(result.entries)
-      || !result.responseRef || typeof result.responseRef !== 'object') throw new Error('草稿结果的顺序、代际、合同或前缀不一致。')
+      || !result.responseRef || typeof result.responseRef !== 'object') throw new SfProjectCopyError("/source_647fbc0e4368ed5f28ab36f6", '草稿结果的顺序、代际、合同或前缀不一致。')
     const frame = (await read('rendered-request', result.frameHash)).body
     if (frame.version !== 'codex-extraction-frame-v2' || frame.rootHash !== selector.rootHash
       || !Number.isSafeInteger(frame.startChar) || !Number.isSafeInteger(frame.endChar)
-      || Number(frame.startChar) < 0 || Number(frame.endChar) > source.rawText.length || Number(frame.endChar) <= Number(frame.startChar)) throw new Error('草稿原始来源范围无效。')
+      || Number(frame.startChar) < 0 || Number(frame.endChar) > source.rawText.length || Number(frame.endChar) <= Number(frame.startChar)) throw new SfProjectCopyError("/source_8d968daa1a058e8f8f782107", '草稿原始来源范围无效。')
     const actualSource = source.rawText.slice(Number(frame.startChar), Number(frame.endChar))
-    if (await hashCanonicalValue(actualSource) !== frame.sourceRangeHash) throw new Error('草稿实际发送原文范围已变化。')
+    if (await hashCanonicalValue(actualSource) !== frame.sourceRangeHash) throw new SfProjectCopyError("/source_85e397c7853ce43790aca870", '草稿实际发送原文范围已变化。')
     const responseRef = result.responseRef as Record<string, unknown>
-    if (responseRef.artifactKind !== 'raw-response' || typeof responseRef.contentHash !== 'string') throw new Error('草稿缺少准确原答引用。')
+    if (responseRef.artifactKind !== 'raw-response' || typeof responseRef.contentHash !== 'string') throw new SfProjectCopyError("/source_0966b0e41ff22ea4578c65b7", '草稿缺少准确原答引用。')
     const raw = (await read('raw-response', responseRef.contentHash)).body
     if (raw.version !== 'codex-extraction-response-v2' || raw.runId !== selector.runId || raw.rootHash !== selector.rootHash
       || raw.frameHash !== result.frameHash || raw.callId !== result.callId || raw.generation !== result.generation
       || raw.contractHash !== result.contractHash
       || !snapshot.events.some(event => event.type === 'model.requested' && event.payload.bindingHash === result.callId
         && event.generation === result.generation && event.contractHash === result.contractHash)
-      || !raw.response || typeof raw.response !== 'object') throw new Error('草稿与原答身份不一致。')
+      || !raw.response || typeof raw.response !== 'object') throw new SfProjectCopyError("/source_22e1c27424c099d2e094d885", '草稿与原答身份不一致。')
     const response = raw.response as Record<string, unknown>
-    if (response.completion !== 'complete' || typeof response.text !== 'string' || await sha256Text(response.text) !== raw.rawTextHash) throw new Error('草稿原答并未可靠完成。')
+    if (response.completion !== 'complete' || typeof response.text !== 'string' || await sha256Text(response.text) !== raw.rawTextHash) throw new SfProjectCopyError("/source_21cfa0aeba2da1c38db0d65e", '草稿原答并未可靠完成。')
     const verifiedProgressNames = root.productionPolicy ? await readSentCodexProgressNamesV1({
       runId: selector.runId, rootHash: selector.rootHash, scope, sourceText: source.rawText,
       frame: frame as unknown as Parameters<typeof readSentCodexProgressNamesV1>[0]['frame'], previous,
@@ -4187,7 +4188,7 @@ async function readRegisteredCodexProgressV2(input: import('./types').AssembleCo
     const entries = parseCodexEntriesStrictV2(response.text, baseline.category.fields,
       { operation: 'extract', sourceText: actualSource, supplementTags: root.supplementTags === true,
         ...(verifiedProgressNames ? { verifiedProgressNames } : {}) })
-    if (canonicalStringify(entries) !== canonicalStringify(result.entries)) throw new Error('草稿不是准确原答的已验证结果。')
+    if (canonicalStringify(entries) !== canonicalStringify(result.entries)) throw new SfProjectCopyError("/source_a7fd3fe207cd706cf2e93a45", '草稿不是准确原答的已验证结果。')
     previous.set(hash, entries)
     names.push(...entries.map(entry => entry.name))
     results.push({ contentHash: hash, sequence: event.sequence, generation: event.generation, contractHash: event.contractHash,
@@ -4197,7 +4198,7 @@ async function readRegisteredCodexProgressV2(input: import('./types').AssembleCo
     previousSequence = event.sequence
   }
   const current = await readAgentRunV1(scope, selector.runId)
-  if (current.projection.lastSequence !== snapshot.projection.lastSequence || current.projection.contractHash !== snapshot.projection.contractHash) throw new Error('读取草稿期间Run已变化。')
+  if (current.projection.lastSequence !== snapshot.projection.lastSequence || current.projection.contractHash !== snapshot.projection.contractHash) throw new SfProjectCopyError("/source_a65d122ebaefe62513912f67", '读取草稿期间Run已变化。')
   return canonicalStringify({ version: 'codex-extraction-progress-context-v2', scope, runId: selector.runId,
     generation: snapshot.projection.generation, contractHash: snapshot.projection.contractHash, rootHash: selector.rootHash,
     results, names, authority: 'draft-not-canon' })
@@ -4207,7 +4208,7 @@ async function readRegisteredCodexProgressV2(input: import('./types').AssembleCo
  * confirmed Canon assertions enter. No L2/8000, .slice or formatted summary.
  * Current worldview is delivered once by baseline, not repeated in this recipe. */
 async function readWorldviewFieldFullConstraintsV2(input: AssembleContextInput): Promise<string> {
-  if (!input.scope) throw new Error('完整世界约束需要真实作品作用域。')
+  if (!input.scope) throw new SfProjectCopyError("/source_a0f0bb457500256b3f8cd5b2", '完整世界约束需要真实作品作用域。')
   const scope = input.scope, worldGroupId = input.worldGroupId ?? null
   if (!worldviewFullFieldsV2 || !worldviewFullSnapshotReaderV2) await preloadWorldviewFullReadersV2()
   const { FIELD_BY_TARGET, WORLDVIEW_GENERATABLE_FIELD_SPECS } = worldviewFullFieldsV2!
@@ -4216,7 +4217,7 @@ async function readWorldviewFieldFullConstraintsV2(input: AssembleContextInput):
       .map(field => [field.field, row[field.field]])))
   const group = (row: Record<string, unknown>) => (row.worldGroupId ?? null) === worldGroupId
   const work = await db.works.get(scope.workId)
-  if (!work || work.projectId !== scope.projectId || work.worldId !== scope.worldId) throw new Error('原作品不属于冻结世界。')
+  if (!work || work.projectId !== scope.projectId || work.worldId !== scope.worldId) throw new SfProjectCopyError("/source_8479a3ca519eacb00d1adb8a", '原作品不属于冻结世界。')
   const storyCores = await readOwnedRows<Record<string, unknown>>(scope, 'storyCores', { owner: 'work' })
   const creativeRules = await readOwnedRows<Record<string, unknown>>(scope, 'creativeRules', { owner: 'work' })
   const powerSystems = (await readOwnedRows<Record<string, unknown>>(scope, 'powerSystems', { owner: 'world' })).filter(group)
@@ -4244,7 +4245,7 @@ export function worldviewFieldCaptureTransactionTablesV2() {
 let worldviewFullSnapshotReaderV2: typeof import('../agent/worldview-field-copilot').readWorldviewFieldSnapshotV2 | undefined
 let worldviewFullFieldsV2: Pick<typeof import('./field-registry'),'FIELD_BY_TARGET'|'WORLDVIEW_GENERATABLE_FIELD_SPECS'> | undefined
 async function preloadWorldviewFullReadersV2():Promise<void> {
-  if(Dexie.currentTransaction)throw new Error('完整来源读者尚未准备；请先沿普通预检完整捕获，不在原生事务内冷加载模块。')
+  if(Dexie.currentTransaction)throw new SfProjectCopyError("/source_869621df92896f32955f5e2a", '完整来源读者尚未准备；请先沿普通预检完整捕获，不在原生事务内冷加载模块。')
   const [copilot,fields]=await Promise.all([import('../agent/worldview-field-copilot'),import('./field-registry')])
   worldviewFullSnapshotReaderV2=copilot.readWorldviewFieldSnapshotV2
   worldviewFullFieldsV2=fields

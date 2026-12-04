@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   ProductRuntimeEvent,
   TextOpenWorldEffectDefinitionV1,
@@ -202,7 +203,7 @@ const CATEGORY_ORDER: Record<TextOpenWorldPlayerQuestLogCategoryV1, number> = {
   random: 3,
 }
 
-function fail(message: string): never { throw new Error(`[text-open-world-player-quest-log] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_ab9404b70b24bbb6fe3d38be", `[text-open-world-player-quest-log] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 
 function isVisibleStatus(value: TextOpenWorldQuestStatusV1): value is TextOpenWorldPlayerQuestLogStatusV1 {
   return VISIBLE_STATUS_SET.has(value)

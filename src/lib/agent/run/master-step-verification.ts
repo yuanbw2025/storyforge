@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { parseHistoryKeywordRefineCandidateV1, parseHistoryKeywordRefineSnapshotV1 } from '../../history/keyword-refine'
 import { parseHistoryKeywordContentV1, parseHistoryKeywordContentSnapshotV1 } from '../../history/keyword-content'
 import { parseHistoryKeywordSuggestionsV1, parseHistoryKeywordSuggestionsSnapshotV1 } from '../../history/keyword-suggestions'
@@ -46,35 +47,35 @@ function validateCandidateDraft(payload: MasterCandidatePayload, draft: string):
     if (payload.skillId === 'world-origin.worldview-field') {
       const candidate = parseWorldviewFieldCandidateDraft(draft)
       if (candidate.field !== payload.worldviewField) {
-        throw new Error('世界基座候选字段与持久化目标不一致。')
+        throw new SfProjectCopyError("/source_bd28661a5782a380b1e9c388", '世界基座候选字段与持久化目标不一致。')
       }
       return
     }
     if (payload.skillId === 'world-origin.story-core') {
       const candidate = parseStoryCoreCandidateDraft(draft)
       if (candidate.field !== payload.storyCoreField) {
-        throw new Error('故事核心候选字段与持久化目标不一致。')
+        throw new SfProjectCopyError("/source_25e200d17e309bec8c185c5a", '故事核心候选字段与持久化目标不一致。')
       }
       return
     }
     if (payload.skillId === 'world-origin.creative-rules') {
       const candidate = parseCreativeRulesCandidateDraftV1(draft)
       if (candidate.field !== payload.creativeRulesField) {
-        throw new Error('创作规则候选字段与持久化目标不一致。')
+        throw new SfProjectCopyError("/source_ea01962d679dfbad19fc05ab", '创作规则候选字段与持久化目标不一致。')
       }
       return
     }
-    throw new Error(`世界领域候选使用了未登记的当前 Skill：${payload.skillId}`)
+    throw ((sfErrorP0) => new SfProjectCopyError("/source_ffef49144b517dcd4342969e", `世界领域候选使用了未登记的当前 Skill：${sfErrorP0}`, {p0: sfErrorP0}))(`${(payload.skillId)}`)
   }
   if (payload.agentId === 'character') {
     parseCharacterCandidateDraft(draft)
     return
   }
   if (payload.agentId === 'inspiration') {
-    if (!payload.mode) throw new Error('灵感反推候选缺少生成模式。')
+    if (!payload.mode) throw new SfProjectCopyError("/source_5e25e9c9299126362ac9810d", '灵感反推候选缺少生成模式。')
     const parsed = parseInspirationCandidateDraft(draft, payload.mode)
     if (!hasInspirationCandidateMaterialV1(parsed, payload.mode)) {
-      throw new Error('灵感反推候选未通过确定性校验：空壳候选。')
+      throw new SfProjectCopyError("/source_21bde2dd50ba724f4a2f356b", '灵感反推候选未通过确定性校验：空壳候选。')
     }
     return
   }
@@ -105,7 +106,7 @@ export async function createMasterCandidateStepReceiptV1(input: {
 }): Promise<AgentRunStepVerificationReceiptV1> {
   const stepId = input.payload.runStepId
   const candidateHash = input.payload.candidateHash
-  if (!stepId || !candidateHash) throw new Error('主 Agent 候选缺少步骤或候选哈希。')
+  if (!stepId || !candidateHash) throw new SfProjectCopyError("/source_a2e495d07fa767d47b1bcb97", '主 Agent 候选缺少步骤或候选哈希。')
   validateCandidateDraft(input.payload, input.draft)
   const outputHash = await hashCanonicalValue(input.draft)
   const verifierSetVersion = input.verifierSetVersion ?? MASTER_CANDIDATE_STEP_VERIFIER_SET_VERSION_V1
@@ -125,7 +126,7 @@ export async function createMasterCandidateStepReceiptV1(input: {
         candidateText: input.draft,
         generator,
       })
-    ) throw new Error('主 Agent 候选缺少通过且可验证的独立语义终验 artifact。')
+    ) throw new SfProjectCopyError("/source_ac8b5abd83e97976f1961122", '主 Agent 候选缺少通过且可验证的独立语义终验 artifact。')
   }
   return createAgentRunStepVerificationReceiptV1({
     version: 1,

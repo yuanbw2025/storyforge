@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import {useEffect, useRef, useState} from 'react'
@@ -42,7 +43,7 @@ export default function ExperiencePackages({scope, disabled, releases, onInstall
     if (!file) return
     working.current = true; setBusy(true)
     try {
-      if (!file.size || file.size > CHAT_EXPERIENCE_FILE_LIMIT) throw new Error('请选择不超过 384 MiB 的完整体验包 JSON')
+      if (!file.size || file.size > CHAT_EXPERIENCE_FILE_LIMIT) throw new SfProjectCopyError("/source_4683511d30fece6b74945c69", '请选择不超过 384 MiB 的完整体验包 JSON')
       const next = await previewChatExperiencePackageV1({scope, bytes: await file.arrayBuffer()})
       if (generation.current === id) setPreview(next)
     } catch (cause) {if (generation.current === id) setError(cause instanceof Error ? cause.message : String(cause))}

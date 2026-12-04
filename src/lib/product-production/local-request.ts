@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Exact local transport evidence for one already-authorized TTRPG task.
  * Reading a receipt never grants dispatch, accounting, candidate or adoption. */
 import { db } from '../db/schema'
@@ -47,7 +48,7 @@ interface ResponseEvidence {
   status: 'completed'
   usage: CodexReceipt['usage'] | null
 }
-function fail(message: string): never { throw new Error(`[production-local-request] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_3948d56669ab88830e91ee9c", `[production-local-request] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 function imported(snapshot: AgentRunSnapshotV1) {
   return snapshot.events.some(event => (event.type === 'run.cancelled' && event.payload.reason === 'project-import-nonportable-checkpoint')
     || (event.type === 'verification.staled' && event.payload.reason === 'project-import-scope-rebound'))

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -295,7 +296,7 @@ export default function TtrpgOnlineRoomPanel(props: {
     credentials: OnlineRoomCredentialBundleV1,
   ) => {
     if (credentials.releaseHash !== props.releaseHash) {
-      throw new Error("该邀请绑定了另一份 ProductRelease，请从对应发布进入。");
+      throw new SfProjectCopyError("/source_f7d514a891a06cde59b9d762", "该邀请绑定了另一份 ProductRelease，请从对应发布进入。");
     }
     const client = new OnlineRoomClientV1(
       {
@@ -318,7 +319,7 @@ export default function TtrpgOnlineRoomPanel(props: {
     actorKey?: string | null,
   ) => {
     const client = clientRef.current;
-    if (!client) throw new Error("请先创建或加入在线房间。");
+    if (!client) throw new SfProjectCopyError("/source_121d9f5e7a6794342df07fb9", "请先创建或加入在线房间。");
     setSnapshot(await client.enqueue({ kind, payload, actorKey }));
   };
 
@@ -2274,7 +2275,7 @@ export default function TtrpgOnlineRoomPanel(props: {
                       incomingTransfer?.transferId ||
                       "";
                     if (!transferId)
-                      throw new Error("请输入当前主持人发出的移交编号。");
+                      throw new SfProjectCopyError("/source_a2e5cff61c08e44617df2670", "请输入当前主持人发出的移交编号。");
                     await transport.acceptGmTransfer({
                       roomId,
                       memberId: member.memberId,

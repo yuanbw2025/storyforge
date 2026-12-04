@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { chat, resolveRequestConfig } from '../ai/client'
 import { evidencedInputBudgetV1, prepareModelCapacityV1 } from '../ai/model-capacity'
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
@@ -59,7 +60,7 @@ export type OpenWorldEvolutionRuntimeCandidateV1 = CandidateBaseV1
 
 type RunAI = (messages: ChatMessage[], signal?: AbortSignal) => Promise<string>
 
-function fail(message: string): never { throw new Error(`[text-open-world-evolution-harness] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_f991bff30f12ec802b8786de", `[text-open-world-evolution-harness] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 function record(value: unknown, label: string): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) fail(`${label}必须是对象`)
   return value as Record<string, unknown>
@@ -395,7 +396,7 @@ export async function adoptOpenWorldEvolutionRuntimeCandidateV1(input: {
       candidateHash: candidate.candidateHash,
       reason: error instanceof Error ? error.message.slice(0, 1_000) : 'runtime-input-stale',
     })
-    throw Object.assign(error instanceof Error ? error : new Error('运行时候选已过期'), { snapshot })
+    throw Object.assign(error instanceof Error ? error : new SfProjectCopyError("/source_8fc5ae1c0d75d8018c0b0510", '运行时候选已过期'), { snapshot })
   }
   const [state, events, version, session] = await Promise.all([
     readProductRuntimeState(candidate.productRuntimeSessionId),

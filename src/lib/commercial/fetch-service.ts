@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { CommercialGatewayRequestV1, CommercialGatewayResponseV1 } from './gateway'
 import type {
   CommercialReleaseDeliveryGatewayHandlerV1,
@@ -19,7 +20,7 @@ function normalizeOrigin(value: string): string {
   const url = new URL(value)
   if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password
     || url.pathname !== '/' || url.search || url.hash) {
-    throw new Error('[commercial-fetch:configuration] allowedOrigins 必须是纯 http(s) origin')
+    throw new SfProjectCopyError("/source_9e68185252babe4b0f6b9a0b", '[commercial-fetch:configuration] allowedOrigins 必须是纯 http(s) origin')
   }
   return url.origin
 }
@@ -107,7 +108,7 @@ export function createCommercialFetchHandlerV1(input: {
 }) {
   const allowedOrigins = new Set(input.allowedOrigins.map(normalizeOrigin))
   if (allowedOrigins.size !== input.allowedOrigins.length) {
-    throw new Error('[commercial-fetch:configuration] allowedOrigins 不能重复')
+    throw new SfProjectCopyError("/source_4b7c83e317aa1c99ed638f5a", '[commercial-fetch:configuration] allowedOrigins 不能重复')
   }
   const maximumCommandBytes = input.maximumCommandBytes ?? 96_000
   const maximumDistributionBytes = input.maximumDistributionBytes ?? 360 * 1024 * 1024
@@ -123,11 +124,11 @@ export function createCommercialFetchHandlerV1(input: {
     || maximumCommandBodyReadMs > 60_000
     || !Number.isInteger(maximumDistributionBodyReadMs) || maximumDistributionBodyReadMs < 10
     || maximumDistributionBodyReadMs > 10 * 60_000) {
-    throw new Error('[commercial-fetch:configuration] 请求大小限制无效')
+    throw new SfProjectCopyError("/source_c76620316344dda573c438a4", '[commercial-fetch:configuration] 请求大小限制无效')
   }
   const serviceVersion = input.serviceVersion?.trim() || 'development'
   if (serviceVersion.length > 100 || /[\r\n]/.test(serviceVersion)) {
-    throw new Error('[commercial-fetch:configuration] serviceVersion 无效')
+    throw new SfProjectCopyError("/source_c281282279359fe27dcdc024", '[commercial-fetch:configuration] serviceVersion 无效')
   }
   let activeDistributionUploads = 0
 

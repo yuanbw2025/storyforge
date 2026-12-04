@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Original published RootV2 identity across registered backup ID rebinding. */
 import { db } from '../db/schema'
 import { sha256Text } from '../ai/chapter-memory/text-normalization'
@@ -21,7 +22,7 @@ interface PublishedRootOriginV1 {
   rootTerminalReceiptHash: string
   body: RootBody
 }
-function fail(message: string): never { throw new Error(`[published-root-origin] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_2b6e3cc6775ba370923de19d", `[published-root-origin] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 function record(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) fail('证明对象损坏')
   return value as Record<string, unknown>

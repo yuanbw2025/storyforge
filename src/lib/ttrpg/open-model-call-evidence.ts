@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
 import { reviewTtrpgOpenOracleRuntimeDeliveryV1, reviewTtrpgOpenNormalizationRuntimeDeliveryV1 } from './open-oracle-runtime-delivery'
 import { resolveTtrpgOpenNormalizationRuntimeOriginV1 } from './open-runtime-entity-references'
@@ -38,7 +39,7 @@ export interface TtrpgOpenCommonOracleArchiveWitnessV1 {
 export async function assertTtrpgOpenCommonOracleArchiveWitnessV1(w: TtrpgOpenCommonOracleArchiveWitnessV1) {
   const original = await db.agentRuns.get(w.originalRunId)
   const rows = await db.agentRuns.where('productRuntimeSessionId').equals(w.sessionId).sortBy('id')
-  if (stable(original ?? null) !== stable(w.originalRun ?? null) || stable(rows) !== stable(w.sessionRuns)) throw new Error('共同请求原记录在归档提交期间发生变化，请重新核对')
+  if (stable(original ?? null) !== stable(w.originalRun ?? null) || stable(rows) !== stable(w.sessionRuns)) throw new SfProjectCopyError("/source_48efbca9ff50bc2f2873ca35", '共同请求原记录在归档提交期间发生变化，请重新核对')
 }
 
 export async function ttrpgOpenCallBindingHashV1(input: Pick<TtrpgOpenModelCallV1,
@@ -61,10 +62,10 @@ export async function verifyTtrpgOpenModelCallEvidenceV1(input: {
     const grant = runtime?.openRun?.coordination.epochs.find(row => row.epochKey === call.authorizationEpochKey)?.commonOracle
     if (((!grant || input.runId !== grant.run.runId || call.runContractHash !== grant.run.contractHash || call.requestKey !== grant.requestKey
       || call.actorKey !== 'gm' || call.stepId !== 'ttrpg.open.common-oracle-interpret' || call.attempt !== 1
-      || stable(call.commonOracle) !== stable((await import('./open-common-oracle-request')).ttrpgOpenCommonOracleCallMarkerV1(grant))) || (call.reservedOutputTokens !== grant.basis.budget.maximumOutputTokens)) || (call.reservedCostUsd > grant.basis.budget.maximumCostUsd)) throw new Error('共同事实调用必须绑定本次原本地 Run、原请求、范围和预算')
+      || stable(call.commonOracle) !== stable((await import('./open-common-oracle-request')).ttrpgOpenCommonOracleCallMarkerV1(grant))) || (call.reservedOutputTokens !== grant.basis.budget.maximumOutputTokens)) || (call.reservedCostUsd > grant.basis.budget.maximumCostUsd)) throw new SfProjectCopyError("/source_4f5bdd967404a39d92c739db", '共同事实调用必须绑定本次原本地 Run、原请求、范围和预算')
     const session = await assertInstanceBinding(input.sessionId, input.scope)
     const source = await verifyProductRuntimeSessionSourceV1({ scope: input.scope, session, ttrpgProtocol: 2 })
-    if (!source.runtimePackage.ttrpg || !isTtrpgRuntimeContentV2(source.runtimePackage.ttrpg) || source.runtimeSourceHash !== call.runtimeSourceHash) throw new Error('共同事实缺少本次准确冻结来源')
+    if (!source.runtimePackage.ttrpg || !isTtrpgRuntimeContentV2(source.runtimePackage.ttrpg) || source.runtimeSourceHash !== call.runtimeSourceHash) throw new SfProjectCopyError("/source_3e269a146f496bf880eb7631", '共同事实缺少本次准确冻结来源')
     commonDelivery = { basis: grant.basis, content: source.runtimePackage.ttrpg }
     if (input.mode !== 'finish') originalAuthorizationEvidence = (await (await import('./open-common-oracle-authorization-proof')).verifyTtrpgOpenCommonOracleAuthorizationV1({ ...input, viewerKey: grant.basis.requester.viewerKey, authorization: grant, phase: input.mode === 'reserve' ? 'prepare' : 'dispatch' })).evidence
   }
@@ -75,7 +76,7 @@ export async function verifyTtrpgOpenModelCallEvidenceV1(input: {
       || call.actorKey !== 'gm' || call.stepId !== 'ttrpg.open.public-situation-propose' || call.attempt !== 1
       || call.runtimeSourceHash !== grant.basis.runtimeSourceHash || call.visibilityHash !== grant.basis.sourceVisibilityHash
       || call.admissionStateHash !== grant.admissionStateHash) || (call.reservedOutputTokens !== grant.budget.maximumOutputTokens)) || (call.reservedCostUsd > grant.budget.maximumCostUsd)) {
-      throw new Error('[ttrpg-public-situation] 模型调用只能使用本次原 Run、原请求身份与冻结预算')
+      throw new SfProjectCopyError("/source_6d5e970db3f33c7d56669b6c", '[ttrpg-public-situation] 模型调用只能使用本次原 Run、原请求身份与冻结预算')
     }
     if (input.mode !== 'finish') originalAuthorizationEvidence = (await (await import('./open-public-situation-authorization-proof')).verifyTtrpgOpenPublicSituationAuthorizationV1({
       ...input, viewerKey: grant.basis.requester.viewerKey, authorization: grant, phase: input.mode === 'reserve' ? 'prepare' : 'dispatch' })).evidence
@@ -85,10 +86,10 @@ export async function verifyTtrpgOpenModelCallEvidenceV1(input: {
   const step = snapshot.projection.steps[call.stepId]
   if (call.oracleInterpretation?.runtimeReferencePolicy && (binding?.version !== 2
     || projectFrozenAgentSkillDefinitionV1(binding).promptVersion !== 'ttrpg-open-oracle-interpret-v3')) {
-    throw new Error('实例事实读取必须绑定明确支持本协议的原 V3 Skill，旧冻结 Skill 不取得新权限')
+    throw new SfProjectCopyError("/source_b72e2f1a774209d8a4a982cd", '实例事实读取必须绑定明确支持本协议的原 V3 Skill，旧冻结 Skill 不取得新权限')
   }
   if (call.supportSlot?.runtimeReferencePolicy && (binding?.version !== 2
-    || projectFrozenAgentSkillDefinitionV1(binding).promptVersion !== 'ttrpg-open-fact-normalize-v3')) throw new Error('实例归一必须使用支持本协议的原 V3 Skill，旧冻结归一不能扩权')
+    || projectFrozenAgentSkillDefinitionV1(binding).promptVersion !== 'ttrpg-open-fact-normalize-v3')) throw new SfProjectCopyError("/source_8fdd071bfa1eaa30ddc2011e", '实例归一必须使用支持本协议的原 V3 Skill，旧冻结归一不能扩权')
   if (snapshot.run.productRuntimeSessionId !== input.sessionId || snapshot.run.contractHash !== call.runContractHash
     || !bound || bound.productRuntimeSessionId !== input.sessionId || bound.visibilityHash !== call.visibilityHash
     || bound.releaseHash !== call.runtimeSourceHash || binding?.skillId !== call.skillId
@@ -103,7 +104,7 @@ export async function verifyTtrpgOpenModelCallEvidenceV1(input: {
       ...(call.entityProposal ? { entityProposal: call.entityProposal } : {}),
       ...(call.hostingDelegationRef ? { hostingDelegationRef: call.hostingDelegationRef } : {}),
       ...(call.oracleInterpretation ? { oracleInterpretation: call.oracleInterpretation } : {}),...(call.supportSlot ? { supportSlot: call.supportSlot } : {}), ...(call.narrationBinding ? { narrationBinding: call.narrationBinding } : {}) })) {
-    throw new Error('[ttrpg-open-call] 模型请求没有同一实例/角色/Skill 的真实运行契约')
+    throw new SfProjectCopyError("/source_39fcf37260ba63f79d6f8907", '[ttrpg-open-call] 模型请求没有同一实例/角色/Skill 的真实运行契约')
   }
   if (binding.version === 1 && input.mode !== 'finish') {
     const { stepId: _stepId, formalEntry: _formalEntry, promptExecution: _promptExecution, ...skillBinding } = binding
@@ -113,36 +114,36 @@ export async function verifyTtrpgOpenModelCallEvidenceV1(input: {
     await assertAgentSkillExecutionBindingIntegrityV2(binding)
     if (binding.contextSourceKeys.slice().sort().join(',') !== expectedSources
       || binding.writeTargets.length) {
-      throw new Error('[ttrpg-open-call] 冻结 Skill 来源/写权限/预算不一致')
+      throw new SfProjectCopyError("/source_1b967bd7d766ed8a1f8f6a12", '[ttrpg-open-call] 冻结 Skill 来源/写权限/预算不一致')
     }
-    if (!binding.formalEntry) throw new Error('[ttrpg-open-call] 正式调用缺少冻结 AI 入口')
+    if (!binding.formalEntry) throw new SfProjectCopyError("/source_cc1e97cbda222dbd901ac5cd", '[ttrpg-open-call] 正式调用缺少冻结 AI 入口')
     const entry = await assertFormalAIEntrySnapshotIntegrityV1(binding.formalEntry,
       new Map([[call.skillId, projectFrozenAgentSkillDefinitionV1(binding)]]))
     if (entry.entryId !== definition.entryId || entry.adoptAllowed || entry.executionBoundary !== 'product-runtime') {
-      throw new Error('[ttrpg-open-call] 正式入口不能获得机械状态写权限')
+      throw new SfProjectCopyError("/source_44ebc9fe90b8e8dbe5dc2ef1", '[ttrpg-open-call] 正式入口不能获得机械状态写权限')
     }
   }
   if (input.mode === 'reserve') {
     const state = await readProductRuntimeState(input.sessionId)
     const alreadyCounted = parseTtrpgRuntimeStateV2(state.ttrpg)?.openRun?.coordination.calls.filter(previous => previous.runContractHash === call.runContractHash).length ?? 0
-    if ((alreadyCounted >= requireFixedBudgetValueV1(snapshot.contract.budget.maxModelCalls)) || (call.attempt > snapshot.contract.budget.maxAttemptsPerStep)) throw new Error('[ttrpg-open-call] 请求超过冻结 Run/Skill 硬预算')
+    if ((alreadyCounted >= requireFixedBudgetValueV1(snapshot.contract.budget.maxModelCalls)) || (call.attempt > snapshot.contract.budget.maxAttemptsPerStep)) throw new SfProjectCopyError("/source_9be9b8e6a098f6a7cf17a220", '[ttrpg-open-call] 请求超过冻结 Run/Skill 硬预算')
   }
   if (!snapshot.events.some(event => event.type === 'model.requested' && event.payload.stepId === call.stepId
     && event.payload.attempt === call.attempt && event.payload.bindingHash === call.requestHash)) {
-    throw new Error('[ttrpg-open-call] 缺少同一 attempt 的真实模型请求绑定')
+    throw new SfProjectCopyError("/source_08ed5be726660f1996f8de9f", '[ttrpg-open-call] 缺少同一 attempt 的真实模型请求绑定')
   }
   const artifacts: AgentRunArtifactRecordV1[] = [...(originalAuthorizationEvidence?.artifacts ?? [])]
   const exact = async (kind: AgentRunArtifactRecordV1['artifactKind'], hash: string) => {
     if (!snapshot.events.some(event => event.type === 'evidence.artifact.recorded' && event.payload.artifactKind === kind
       && event.payload.contentHash === hash && event.payload.stepId === call.stepId && event.payload.attempt === call.attempt)) {
-      throw new Error('[ttrpg-open-call] 原始请求/响应缺少同一 attempt 的真实工件回执')
+      throw new SfProjectCopyError("/source_859f8cd4b6e72e2c4c49e4c8", '[ttrpg-open-call] 原始请求/响应缺少同一 attempt 的真实工件回执')
     }
     const body = await readAgentRunArtifactExactV1({ projectId: input.scope.projectId, artifactKind: kind, contentHash: hash })
     const row = await db.agentRunArtifacts.where('[projectId+artifactKind+contentHash]').equals([input.scope.projectId, kind, hash]).first()
-    if (!row || row.content !== body || row.retentionState !== 'available') throw new Error('[ttrpg-open-call] 工件读取期间发生变化')
+    if (!row || row.content !== body || row.retentionState !== 'available') throw new SfProjectCopyError("/source_efc1e8d398bb4fa599035476", '[ttrpg-open-call] 工件读取期间发生变化')
     if (!snapshot.events.some(event => event.type === 'evidence.artifact.recorded' && event.payload.artifactKind === kind
       && event.payload.contentHash === hash && event.payload.byteLength === row.byteLength
-      && event.payload.stepId === call.stepId && event.payload.attempt === call.attempt)) throw new Error('[ttrpg-open-call] 原始工件的字节回执不一致')
+      && event.payload.stepId === call.stepId && event.payload.attempt === call.attempt)) throw new SfProjectCopyError("/source_1d5e2bb419be404d091f5742", '[ttrpg-open-call] 原始工件的字节回执不一致')
     artifacts.push(row)
     return body
   }
@@ -163,7 +164,7 @@ export async function verifyTtrpgOpenModelCallEvidenceV1(input: {
       if (evidence.manifest?.manifestHash !== call.inputManifestHash) continue
       if (definition.purpose === 'public-situation-proposal') {
         const rendered = JSON.parse(renderedRequest) as { publicKernelHash?: string }
-        if (!evidence.publicKernelHash || rendered.publicKernelHash !== evidence.publicKernelHash) throw new Error('[ttrpg-public-situation] 原请求未绑定独立内核快照')
+        if (!evidence.publicKernelHash || rendered.publicKernelHash !== evidence.publicKernelHash) throw new SfProjectCopyError("/source_2e8310bdd1f3dd49d60d79fc", '[ttrpg-public-situation] 原请求未绑定独立内核快照')
         const kernel = JSON.parse(await exact('source-snapshot', evidence.publicKernelHash)) as import('./open-public-situation-kernel').TtrpgOpenPublicSituationKernelV1
         const runtime = parseTtrpgRuntimeStateV2((await readProductRuntimeState(input.sessionId)).ttrpg)!
         const epoch = runtime.openRun!.coordination.epochs.find(e => e.epochKey === call.authorizationEpochKey)!
@@ -184,12 +185,12 @@ export async function verifyTtrpgOpenModelCallEvidenceV1(input: {
           oracleDelivery.push({ sourceKey: ref.sourceKey!, content: source.content })
           const packet = JSON.parse(source.content) as { schema: string; sourceRef: unknown;reviewHash?: string;oracleSourceRef?: unknown }
           if (packet.schema === 'storyforge.ttrpg-open-gm-oracle-input') {
-            if (await hashProductProductionValueV2(packet.sourceRef) !== await hashProductProductionValueV2(oracleRef)) throw new Error('[ttrpg-open-call] Oracle 槽位与实际读取不一致')
+            if (await hashProductProductionValueV2(packet.sourceRef) !== await hashProductProductionValueV2(oracleRef)) throw new SfProjectCopyError("/source_55dacb45b990f10aac3fc569", '[ttrpg-open-call] Oracle 槽位与实际读取不一致')
             oracleInputMatched = true
           }
           if (packet.schema === 'storyforge.ttrpg-open-gm-fact-normalization-input' && call.supportSlot) {
             if (packet.reviewHash !== call.supportSlot.sourceHash || await hashProductProductionValueV2(packet.sourceRef) !== await hashProductProductionValueV2(call.supportSlot.sourceRef)
-              || await hashProductProductionValueV2(packet.oracleSourceRef) !== await hashProductProductionValueV2(oracleRef)) throw new Error('[ttrpg-open-call] 事实归一与实际已确认解释读取不一致')
+              || await hashProductProductionValueV2(packet.oracleSourceRef) !== await hashProductProductionValueV2(oracleRef)) throw new SfProjectCopyError("/source_1f90053fd73e6faf8f43cf43", '[ttrpg-open-call] 事实归一与实际已确认解释读取不一致')
             acceptedReviewMatched = true
           }
         }
@@ -207,9 +208,9 @@ export async function verifyTtrpgOpenModelCallEvidenceV1(input: {
           reviewSourceRef: policy.reviewSourceRef, recipientActorKeys: policy.recipientActorKeys, consumerRef: epoch.startedRef })
         reviewTtrpgOpenNormalizationRuntimeDeliveryV1(policy, oracleDelivery, original.review)
       }
-      else if (oracleDelivery.some(row => { const value = JSON.parse(row.content); return value.schema === 'storyforge.ttrpg-open-gm-oracle-input' && value.version === 2 })) throw new Error('旧模型调用不能使用新实例 Oracle 正文')
-      if (!oracleInputMatched) throw new Error('[ttrpg-open-call] 缺少指定 Oracle 的真实输入字节')
-      if (!acceptedReviewMatched) throw new Error('[ttrpg-open-call] 缺少已接受解释的真实完整输入字节')
+      else if (oracleDelivery.some(row => { const value = JSON.parse(row.content); return value.schema === 'storyforge.ttrpg-open-gm-oracle-input' && value.version === 2 })) throw new SfProjectCopyError("/source_52ae068a0f01d228a66d826d", '旧模型调用不能使用新实例 Oracle 正文')
+      if (!oracleInputMatched) throw new SfProjectCopyError("/source_89b7dd1b021fa8c51cd18bdc", '[ttrpg-open-call] 缺少指定 Oracle 的真实输入字节')
+      if (!acceptedReviewMatched) throw new SfProjectCopyError("/source_7f0e2587ca2f90a7c243ab49", '[ttrpg-open-call] 缺少已接受解释的真实完整输入字节')
       verifiedPreflight = true
       manifest = evidence.manifest
     }
@@ -218,28 +219,28 @@ export async function verifyTtrpgOpenModelCallEvidenceV1(input: {
     const valid = version === 1 ? await verifyContextManifestIntegrityV1(manifest)
       : version === 2 ? await verifyContextManifestIntegrityV2(manifest) : version === 3 ? await verifyContextManifestIntegrityV3(manifest) : false
     if (!valid || !('runId' in manifest) || manifest.runId !== input.runId || !('stepId' in manifest) || manifest.stepId !== call.stepId
-      || !('attempt' in manifest) || manifest.attempt !== call.attempt) throw new Error('[ttrpg-open-call] 实际 Context Manifest 完整性或 attempt 不一致')
+      || !('attempt' in manifest) || manifest.attempt !== call.attempt) throw new SfProjectCopyError("/source_54105929ceea3207ea552f25", '[ttrpg-open-call] 实际 Context Manifest 完整性或 attempt 不一致')
     const scope = 'scope' in manifest && manifest.scope && typeof manifest.scope === 'object' ? manifest.scope : null
     if (!scope || !('projectId' in scope) || scope.projectId !== input.scope.projectId
       || !('worldGroupId' in scope) || scope.worldGroupId !== snapshot.contract.scope.worldGroupId) {
-      throw new Error('[ttrpg-open-call] 实际 Context Manifest 不属于冻结工作区')
+      throw new SfProjectCopyError("/source_e1da660da8805ed8282ba263", '[ttrpg-open-call] 实际 Context Manifest 不属于冻结工作区')
     }
     const sources = 'sources' in manifest && Array.isArray(manifest.sources) ? manifest.sources : []
     if (sources.map(source => source.key).sort().join(',') !== expectedSources
       || sources.some(source => source.status !== 'included' || source.delivery !== 'full' || !source.contentHash)
-      || !('totalInputTokens' in manifest) || typeof manifest.totalInputTokens !== 'number') throw new Error('[ttrpg-open-call] 角色契约/知识来源不完整或超过实际输入预算')
+      || !('totalInputTokens' in manifest) || typeof manifest.totalInputTokens !== 'number') throw new SfProjectCopyError("/source_a82d7f65d0fb4efa22254d67", '[ttrpg-open-call] 角色契约/知识来源不完整或超过实际输入预算')
     foundManifest = true; break
   }
-  if (!foundManifest) throw new Error('[ttrpg-open-call] 缺少可回读的实际 Context Manifest')
+  if (!foundManifest) throw new SfProjectCopyError("/source_f1c44d7e38ba2ac288113447", '[ttrpg-open-call] 缺少可回读的实际 Context Manifest')
   if (!verifiedPreflight && !snapshot.events.some(event => event.type === 'context.assembled' && event.payload.stepId === call.stepId
     && event.payload.attempt === call.attempt && event.payload.manifestHash === call.inputManifestHash)) {
-    throw new Error('[ttrpg-open-call] 缺少同一 attempt 的实际上下文回执')
+    throw new SfProjectCopyError("/source_7f01b44f2be26319008dc311", '[ttrpg-open-call] 缺少同一 attempt 的实际上下文回执')
   }
   if (call.responseArtifactHash !== null) {
     await exact('raw-response', call.responseArtifactHash)
     if (!snapshot.events.some(event => event.type === 'model.responded' && event.payload.stepId === call.stepId
       && event.payload.attempt === call.attempt && event.payload.outputHash === call.responseArtifactHash)) {
-      throw new Error('[ttrpg-open-call] 原始响应缺少同一 attempt 的实际模型回执')
+      throw new SfProjectCopyError("/source_2f59e14c1f4fc5e3f92ac7c8", '[ttrpg-open-call] 原始响应缺少同一 attempt 的实际模型回执')
     }
   }
   if (input.mode !== 'finish') {
@@ -248,7 +249,7 @@ export async function verifyTtrpgOpenModelCallEvidenceV1(input: {
       || context.readEvidence.runtimeSourceHash !== call.runtimeSourceHash
       || (input.mode === 'reserve' && definition.purpose !== 'public-situation-proposal' && definition.purpose !== 'common-oracle-interpret'
         && (context.readEvidence.sequence !== bound.baseSequence || context.readEvidence.stateHash !== bound.stateHash))) {
-      throw new Error('[ttrpg-open-call] 模型派发输入已 stale，不能使用旧权限或机械状态')
+      throw new SfProjectCopyError("/source_49f12895be8354ab4cd520e5", '[ttrpg-open-call] 模型派发输入已 stale，不能使用旧权限或机械状态')
     }
   }
   const events = await db.agentRunEvents.where('runId').equals(input.runId).sortBy('sequence')
@@ -258,7 +259,7 @@ export async function verifyTtrpgOpenModelCallEvidenceV1(input: {
       const expected = snapshot.events[index]
       return event.sequence !== expected.sequence || event.type !== expected.type || event.contractHash !== expected.contractHash
         || stable(JSON.parse(event.payloadJson)) !== stable(expected.payload)
-    })) throw Object.assign(new Error('[ttrpg-open-call] 运行证据读取期间发生变化'), { code: 'sequence-conflict' })
+    })) throw Object.assign(new SfProjectCopyError("/source_1f2ac368522ad69e06f8a162", '[ttrpg-open-call] 运行证据读取期间发生变化'), { code: 'sequence-conflict' })
   return { run: snapshot.run, events, artifacts }
 }
 
@@ -266,9 +267,9 @@ export async function verifyTtrpgOpenModelCallEvidenceV1(input: {
 export async function assertTtrpgOpenAgentEvidenceUnchangedV1(evidence: TtrpgOpenAgentEvidenceV1): Promise<void> {
   const run = await db.agentRuns.get(evidence.run.id)
   const events = await db.agentRunEvents.where('runId').equals(evidence.run.id).sortBy('sequence')
-  if (stable(run) !== stable(evidence.run) || stable(events) !== stable(evidence.events)) throw new Error('[ttrpg-open-call] 提交期间运行证据已变化')
+  if (stable(run) !== stable(evidence.run) || stable(events) !== stable(evidence.events)) throw new SfProjectCopyError("/source_1a081f0b18402612533ea229", '[ttrpg-open-call] 提交期间运行证据已变化')
   for (const artifact of evidence.artifacts) {
-    if (stable(await db.agentRunArtifacts.get(artifact.id!)) !== stable(artifact)) throw new Error('[ttrpg-open-call] 提交期间原始工件已变化')
+    if (stable(await db.agentRunArtifacts.get(artifact.id!)) !== stable(artifact)) throw new SfProjectCopyError("/source_a4e665e3f5d0004d420d98ea", '[ttrpg-open-call] 提交期间原始工件已变化')
   }
 }
 
@@ -285,7 +286,7 @@ export async function readTtrpgOpenModelCallRunsV1(input: {
     if (sameContract.length <= 1) continue
     const matching: number[] = []
     for (const row of sameContract) {
-      if (!row.id) throw new Error('[ttrpg-open-call] 原 Run 缺少稳定身份')
+      if (!row.id) throw new SfProjectCopyError("/source_9d358b176264cc8e19704290", '[ttrpg-open-call] 原 Run 缺少稳定身份')
       const snapshot = await readInstanceAgentRunV1(input.scope, row.id)
       if (!snapshot.events.some(event => event.type === 'model.requested' && event.payload.stepId === call.stepId
         && event.payload.attempt === call.attempt && event.payload.bindingHash === call.requestHash)) continue
@@ -301,7 +302,7 @@ export async function readTtrpgOpenModelCallRunsV1(input: {
       if (matched) matching.push(row.id)
     }
     if (matching.length !== 1 || selected.has(call.runContractHash) && selected.get(call.runContractHash) !== matching[0]) {
-      throw new Error('[ttrpg-open-call] 原请求不能由唯一的实际 Run/input 证据定位，不得创建替代请求')
+      throw new SfProjectCopyError("/source_7e902b8b50d3b379bea2d19a", '[ttrpg-open-call] 原请求不能由唯一的实际 Run/input 证据定位，不得创建替代请求')
     }
     selected.set(call.runContractHash, matching[0])
   }
@@ -316,6 +317,6 @@ export async function readTtrpgOpenOriginalLocalCallRunV1(input: { scope: Worksp
     if (snapshot.run.productRuntimeSessionId === input.sessionId && snapshot.events.some(event => event.type === 'model.requested'
       && event.payload.stepId === input.call.stepId && event.payload.attempt === input.call.attempt && event.payload.bindingHash === input.call.requestHash)) matches.push(snapshot)
   }
-  if (matches.length > 1) throw new Error('原模型请求的本地运行身份不唯一，请保留原记录。')
+  if (matches.length > 1) throw new SfProjectCopyError("/source_46e09da2811cdec7d95e0319", '原模型请求的本地运行身份不唯一，请保留原记录。')
   return matches[0] ?? null
 }

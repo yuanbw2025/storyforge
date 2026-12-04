@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { canonicalProductProductionJsonV2,hashProductProductionValueV2 } from '../product-production/hash'
 import { parseAvgVisualProductionBatchV2,type AvgVisualProductionBatchV2 } from './media-production-contract-v2'
 import { composeAvgCharacterFamilyRequirementsV2,hashAvgCharacterFamilyProposalV2 } from './character-family-contract-v2'
@@ -12,14 +13,14 @@ import { avgList,avgProtocolBody,avgRecord,avgUnique } from './protocol-validati
 export async function validateAvgVisualProductionBatchSourceV2(value:unknown,input:AvgMediaSourceInputV1):Promise<AvgVisualProductionBatchV2>{
   const batch=parseAvgVisualProductionBatchV2(value),source=normalizeAvgMediaSourceInputV1(input)
   if(batch.aspectRatio!==source.aspectRatio||batch.sourceInputHash!==await hashProductProductionValueV2(source)){
-    throw new Error('[avg-media] 系统、文本或画幅已变化，请重新冻结媒资需求')
+    throw new SfProjectCopyError("/source_0e4cf7b1eac1c496ae3cb49f", '[avg-media] 系统、文本或画幅已变化，请重新冻结媒资需求')
   }
   if(batch.characterFamily){
     const {proposal}=batch.characterFamily,{proposalHash,...body}=proposal
     if(proposalHash!==await hashAvgCharacterFamilyProposalV2(body)||proposal.sourceInputHash!==batch.sourceInputHash
       ||!source.systemPlan.characters.some(c=>c.key===proposal.plan.subjectKey)
       ||canonicalProductProductionJsonV2(composeAvgCharacterFamilyRequirementsV2(proposal.plan))!==canonicalProductProductionJsonV2(batch.requirements)){
-      throw new Error('[avg-family] 家族提案、授权或准确变体需求已变化，请重新核对')
+      throw new SfProjectCopyError("/source_b1dcb8ccbd6d89cd85c6c2bd", '[avg-family] 家族提案、授权或准确变体需求已变化，请重新核对')
     }
   }
   assertAvgVisualRequirementSourceConsumersV1(batch.requirements,source)
@@ -35,7 +36,7 @@ async function validatePlanningScopeSourceV2(scope:AvgVisualPlanningScopeV2,sour
     requirements:avgVisualPlanningTemplateRequirementsV2(scope)},source)
   assertAvgMediaConsumerDeclarationsV1(skeleton,source.systemPlan)
   for(const t of scope.templates){
-    if(!hasAvgVisualPlanningSubjectV1(source.systemPlan,t.subjectKind,t.parameters.family.subjectKey))throw new Error('[avg-visual-plan] 策划主体种类与准确系统来源不一致')
+    if(!hasAvgVisualPlanningSubjectV1(source.systemPlan,t.subjectKind,t.parameters.family.subjectKey))throw new SfProjectCopyError("/source_5f21ef8ca16d8a3463b7cae8", '[avg-visual-plan] 策划主体种类与准确系统来源不一致')
   }
 }
 export async function freezeAvgVisualPlanningScopeV2(value:Omit<AvgVisualPlanningScopeV2,'sourceInputHash'|'aspectRatio'>,input:AvgMediaSourceInputV1):Promise<AvgVisualPlanningScopeV2>{
@@ -65,6 +66,6 @@ export async function compileAvgVisualPlanningProposalV2(input:{scope:unknown;vi
 export async function assertAvgVisualPlanningProposalV2(value:unknown,input:Parameters<typeof compileAvgVisualPlanningProposalV2>[0]){
   const row=avgRecord(avgProtocolBody(value),['schema','version','batch','inputHashes','batchHash'],'visual planning proposal')
   const expected=await compileAvgVisualPlanningProposalV2(input)
-  if(canonicalProductProductionJsonV2(row)!==canonicalProductProductionJsonV2(expected))throw new Error('[avg-visual-plan] 策划提案、语义输入或冻结范围已变化')
+  if(canonicalProductProductionJsonV2(row)!==canonicalProductProductionJsonV2(expected))throw new SfProjectCopyError("/source_8222eef82d13d53f03e4f6d1", '[avg-visual-plan] 策划提案、语义输入或冻结范围已变化')
   return expected
 }

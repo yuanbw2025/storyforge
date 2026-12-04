@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { parseProductInstructionLocaleV1 } from '../../i18n/product-production'
 import { parseWorldSourcePurposeProofV1 } from '../world-engine/source-purpose-contract'
 import { parseAvgAssemblyBrief, AVG_ASSEMBLY_GATE_IDS_V1 } from '../avg/assembly-contract'
@@ -73,7 +74,7 @@ export function productProductionTaskUsageBudgetViolationsV1(
 }
 
 function fail(message: string): never {
-  throw new Error(`[product-production-contract] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_957c99e5e70670bb0e93c1af", `[product-production-contract] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function record(value: unknown, label: string): Record<string, unknown> {

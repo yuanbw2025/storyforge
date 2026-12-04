@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect,useRef,useState } from 'react'
@@ -42,7 +43,7 @@ export default function HistoricalImagePanelV5({scope,view,disabled,visible,onAc
     const ticket=++fence.current.request;setSaved(null);setLoading(true);setError('')
     try{
       const briefRow=details.briefHistory.find(row=>row.revision===source.briefRevision&&row.briefHash===source.briefHash)
-      if(!briefRow)throw new Error('原制作方案不存在')
+      if(!briefRow)throw new SfProjectCopyError("/source_ca2a95719b8696ab3f912ed3", '原制作方案不存在')
       const brief=parseProductProductionBriefV3(briefRow.briefJson),plan=parseProductProductionPlanV3(source.planJson,brief,source.briefHash)
       const result=await readAvgHistoricalImageCandidatesV5({scope,productionId:details.production.id!,historical:{buildId:source.id!,expectedBuildRevision:source.stateRevision,
         expectedBriefHash:source.briefHash,expectedPlanHash:source.planHash,controlEpoch:plan.controlEpoch}})

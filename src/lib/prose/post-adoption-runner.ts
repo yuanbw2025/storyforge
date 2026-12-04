@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { buildPostAdoptionAuthorizationSnapshotV1, invalidateChapterPostAdoptionDerivativesV1, preflightPostAdoptionAutoV1, readWorkPostAdoptionSettingsV1 } from './post-adoption-policy'
 import { db } from '../db/schema'
 import type { Project, AIConfig, Character, CharacterRelation, Foreshadow, StoryArc, ItemLedgerEntry } from '../types'
@@ -57,7 +58,7 @@ export async function runChapterPostAdoptionV1(input: {
   const requestedLocale = task.instructionLocale ?? getLang()
     const scope = await resolveScopeLike(project.id!)
     const transitionChapter = await db.chapters.get(task.chapterId)
-    if (!await assertRecordInScope(scope, 'chapters', transitionChapter, { owner: 'work' })) throw new Error('章后处理目标不属于当前作品。')
+    if (!await assertRecordInScope(scope, 'chapters', transitionChapter, { owner: 'work' })) throw new SfProjectCopyError("/source_1204f5994834faac4b21f145", '章后处理目标不属于当前作品。')
     const [characters, itemEntries, foreshadows, storyArcs] = await Promise.all([
       readOwnedRows<Character>(scope, 'characters', { owner: 'world' }),
       readOwnedRows<ItemLedgerEntry>(scope, 'itemLedger', { owner: 'work' }),
@@ -88,13 +89,13 @@ export async function runChapterPostAdoptionV1(input: {
     const memoryPromptExecution = memoryBinding?.version === 1 ? memoryBinding.promptExecution : undefined
     if (memoryLocale !== undefined && (!memoryPromptExecution || memoryPromptExecution.moduleKey !== 'chapter.memory')) throw new Error(chapterMemoryTextV1(getLang(), 'changed'))
     if (snapshot.contract.scope.chapterIds?.length !== 1 || snapshot.contract.scope.chapterIds[0] !== task.chapterId) {
-      throw new Error('章节后处理恢复运行与当前章节不匹配。')
+      throw new SfProjectCopyError("/source_6d278342ac32b2f157008e72", '章节后处理恢复运行与当前章节不匹配。')
     }
     if (task.resumeRunId != null) {
       const resumePlan = buildChapterPostAdoptionResumePlanV1(snapshot)
       if (resumePlan.terminal) return
       if (!resumePlan.canResume) {
-        throw new Error(`章节后处理当前不可自动恢复：${resumePlan.blockedReason ?? '需要检查运行证据'}`)
+        throw ((sfErrorP02) => new SfProjectCopyError("/source_29bdefe2365b43cc0b474e74", `章节后处理当前不可自动恢复：${sfErrorP02}`, {p0: sfErrorP02}))(`${(resumePlan.blockedReason ?? '需要检查运行证据')}`)
       }
     }
     callbacks.onSnapshot?.(snapshot)
@@ -136,7 +137,7 @@ export async function runChapterPostAdoptionV1(input: {
       const latest = await db.chapters.get(task.chapterId)
       if (signal?.aborted) throw new DOMException('已取消章后处理', 'AbortError')
       if (!latest || await hashChapterText(latest.content ?? '') !== expectedSourceTextHash) {
-        throw new Error('正文已变化，章节后处理候选已过期。')
+        throw new SfProjectCopyError("/source_a3c4b425b4a5431fdc1cf81e", '正文已变化，章节后处理候选已过期。')
       }
     }
     const updateSnapshot = (next: AgentRunSnapshotV1) => {
@@ -304,7 +305,7 @@ export async function runChapterPostAdoptionV1(input: {
       })
       const result = memoryResult.status
       if (result === 'written') callbacks.onMemoryWritten?.(task.chapterId)
-      if (result !== 'written') throw new Error(`章节记忆后处理未写入：${result}`)
+      if (result !== 'written') throw ((sfErrorP0) => new SfProjectCopyError("/source_4365ddf52c765072f01f5765", `章节记忆后处理未写入：${sfErrorP0}`, {p0: sfErrorP0}))(`${(result)}`)
       updateSnapshot(await recordChapterPostAdoptionOutputV1({
         scope,
         snapshot,
@@ -347,7 +348,7 @@ export async function runChapterPostAdoptionV1(input: {
         model: false,
       }))
       const chapter = await db.chapters.get(task.chapterId)
-      if (!chapter) throw new Error('章节在后处理期间不可见。')
+      if (!chapter) throw new SfProjectCopyError("/source_e0cbf5c88469196e38c4b1ab", '章节在后处理期间不可见。')
       const chunks = await rebuildChapterChunks({
         projectId: project.id!,
         chapter: { ...chapter, content: task.chapterContent },

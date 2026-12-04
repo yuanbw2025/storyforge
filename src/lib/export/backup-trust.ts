@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /**
  * 便携备份预检（PRODUCT-1）。
  *
@@ -447,7 +448,7 @@ export function inspectProjectBackup(input: unknown): BackupTrustReport {
 /** 在任何写库动作前调用；错误信息保持面向用户且可定位。 */
 export function assertTrustedProjectBackup(input: unknown): asserts input is Record<string, unknown> & { version: number } {
   const report = inspectProjectBackup(input)
-  if (!report.valid) throw new Error(`备份预检失败：${report.errors.join('；')}`)
+  if (!report.valid) throw ((sfErrorP0) => new SfProjectCopyError("/source_d9f07a54c5bc68adb2b56e77", `备份预检失败：${sfErrorP0}`, {p0: sfErrorP0}))(`${(report.errors.join('；'))}`)
 }
 
 /** Validate the exact legacy contract before adding registry-declared missing tables. */

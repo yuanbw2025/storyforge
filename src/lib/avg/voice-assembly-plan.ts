@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { ProductProductionBriefV3, ProductProductionPlanTaskV3, ProductProductionPlanV3 } from '../types'
 import { buildAvgAssemblyPlanV1, buildAvgMediaAssemblyPlanV2, AVG_IMAGE_CAPABILITY_REQUIREMENT_KEY_V1 } from './assembly-plan'
 import { AVG_VOICE_CAPABILITY_REQUIREMENT_KEY_V1, assertAvgVoiceCapabilityDeclarationV1, avgRawVoiceArtifactKeyV1,
@@ -30,7 +31,7 @@ function buildAvgVoiceAssemblyBasePlanV3(input: {
   const voiceCapabilities = input.brief.capabilityRequirements.filter(c => c.requirementKey === AVG_VOICE_CAPABILITY_REQUIREMENT_KEY_V1)
   const imageCapabilities = input.brief.capabilityRequirements.filter(c => c.requirementKey === AVG_IMAGE_CAPABILITY_REQUIREMENT_KEY_V1)
   if (voiceCapabilities.length !== 1 || imageCapabilities.length !== (assembly.image ? 1 : 0)
-    || input.brief.capabilityRequirements.length !== 1 + imageCapabilities.length) throw new Error('[avg-voice] 组装只接受准确图片/配音能力，不能夹带文本或其他调用')
+    || input.brief.capabilityRequirements.length !== 1 + imageCapabilities.length) throw new SfProjectCopyError("/source_e66e05b40628edc4ef622c51", '[avg-voice] 组装只接受准确图片/配音能力，不能夹带文本或其他调用')
   const capability = voiceCapabilities[0]!
   assertAvgVoiceCapabilityDeclarationV1(assembly, capability)
   const baseAssembly = { schema: assembly.schema, version: 1 as const, title: assembly.title,

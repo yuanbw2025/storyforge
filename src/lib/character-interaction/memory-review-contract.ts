@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {canonicalStringify} from '../agent/run/hash'
 import type {CharacterInteractionRuntimeState, InteractionRuntimeMemory} from '../types'
 import type {ChatMemoryCheckV1, ChatMemoryReviewReceiptV1, ChatMemoryReviewV1} from '../types/chat-memory'
@@ -7,7 +8,7 @@ export const CHAT_MEMORY_REVIEW_STEP = 'interaction:memory-review'
 export const CHAT_MEMORY_REVIEW_SKILL = 'character.interaction-memory-review'
 export const CHAT_MEMORY_CHECKS: ChatMemoryCheckV1[] = ['source-fidelity', 'player-visibility', 'no-private-inference']
 export type ChatMemoryBodyV1 = Pick<InteractionRuntimeMemory, 'participantKey' | 'kind' | 'content' | 'importance' | 'sourceEventSequences' | 'evidenceExcerpt'>
-function fail(message: string): never {throw new Error(`[chat-memory] ${message}`)}
+function fail(message: string): never {throw ((sfErrorP0) => new SfProjectCopyError("/source_0c39b6feb9b9b3d20bf37d58", `[chat-memory] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)}
 
 /** Stable message identities and exact text survive branch sequence rebasing.
  * This is evidence, not a second source of facts. Never send the receipt body

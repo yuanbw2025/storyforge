@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import type { AssembleContextInput } from '../registry/types'
 import type { ProductBuildArtifactRecordV1, ProductBuildRecordV1, ProductProductionBriefRecordV1,
@@ -38,23 +39,23 @@ export async function readAvgSoundLocalRepairContextV1(boundary: {
     || task.capabilityRequirementKeys.length || task.maxAttempts !== 1 || task.fallbackTaskKey !== null || task.reuse !== null
     || task.budgetReservation.modelCalls !== 0 || task.budgetReservation.mediaCalls !== 0
     || task.budgetReservation.outputTokens !== 0 || task.budgetReservation.maximumCostUsd !== 0) {
-    throw new Error('[avg-sound-repair] Context仅属于准确单次零调用复验、加工或组装；封存只读不授予新执行权')
+    throw new SfProjectCopyError("/source_08b8a00847ce38d6aa5332be", '[avg-sound-repair] Context仅属于准确单次零调用复验、加工或组装；封存只读不授予新执行权')
   }
   const expectedProcessing = parseAvgAudioProductionProcessingPlan({ schema: 'storyforge.avg.audio-production-processing-plan',
     version: repair.recipe.version, entries: [{ domain: 'sound', requirementKey: key, recipe: repair.recipe }] })
   if (!brief.avgAudioProcessing || !same(parseAvgAudioProductionProcessingPlan(brief.avgAudioProcessing), expectedProcessing)) {
-    throw new Error('[avg-sound-repair] 加工要求与返修单一配方不一致，不能回退原件')
+    throw new SfProjectCopyError("/source_660db6da3223f2b717a13d85", '[avg-sound-repair] 加工要求与返修单一配方不一致，不能回退原件')
   }
   // The shared helper proves real original producers/compiled/request/bytes,
   // adoption and exact parent Stage membership. Do not reconstruct a second
   // history/adoption verifier or copy the old plan's author receipt.
   const evidence = await readAvgSoundLocalRepairEvidenceV1({ scope, productionId: production.id, repair })
   if (evidence.selected.sourceWorldContentHash !== brief.source.worldContentHash
-    || evidence.parentStage.aspectRatio !== declaration.aspectRatio) throw new Error('[avg-sound-repair] 返修不能替换原冻结世界或父演出画幅')
+    || evidence.parentStage.aspectRatio !== declaration.aspectRatio) throw new SfProjectCopyError("/source_b8f8a12ca84b71ca7218d22b", '[avg-sound-repair] 返修不能替换原冻结世界或父演出画幅')
   const sourceInput = { scope, buildId: build.id, expectedBuildRevision: build.stateRevision, controlEpoch: build.controlEpoch }
   const source = frozen ? await readAvgFrozenSoundSourceInputsV1(sourceInput)
     : await readAvgSystemPlanForCompilationV1({ ...sourceInput, includeSceneScripts: true, includeAuthorStage: assembly })
-  if (!source.plan.scenes.some(s => s.key === evidence.requirement.template.consumer.sceneKey)) throw new Error('[avg-sound-repair] 所选原声音场景不属于当前已采用规则')
+  if (!source.plan.scenes.some(s => s.key === evidence.requirement.template.consumer.sceneKey)) throw new SfProjectCopyError("/source_a9da0d12fb5aa093068f32c3", '[avg-sound-repair] 所选原声音场景不属于当前已采用规则')
   assertAvgInheritedSoundBindingV1({ asset: repair.sourceAsset, raw: evidence.selected.rawPayload,
     payload: evidence.parentStage, scripts: source.scripts.map(s => s.payload) })
   const refs: Ref[] = [source.artifact, ...source.scripts.map(s => s.artifact), ...(assembly && source.authorStage ? [source.authorStage.artifact] : [])]
@@ -62,20 +63,20 @@ export async function readAvgSoundLocalRepairContextV1(boundary: {
   for (const key of task.inputArtifactKeys.filter(key => !refs.some(r => r.artifactKey === key))) {
     const matches = await db.productBuildArtifacts.where('[buildId+artifactKey]').equals([build.id, key])
       .filter(r => r.status === 'accepted' && r.controlEpoch === build.controlEpoch).limit(2).toArray()
-    if (matches.length !== 1) throw new Error('[avg-sound-repair] 当前复验任务的准确依赖缺失或不唯一')
+    if (matches.length !== 1) throw new SfProjectCopyError("/source_c755f92afd7e65e60e688941", '[avg-sound-repair] 当前复验任务的准确依赖缺失或不唯一')
     const actual = frozen ? await verifyHistoricalAvgSoundArtifactV1({ scope, buildId: build.id,
       expectedBuildRevision: build.stateRevision, expectedBriefHash: build.briefHash, expectedPlanHash: build.planHash,
       sourceControlEpoch: build.controlEpoch, ...ref(matches[0]!) }) : await verifyAcceptedProductBuildArtifactV1({ scope, buildId: build.id, ...ref(matches[0]!) })
     rows.set(key, actual); refs.push(ref(actual))
   }
   if (refs.length !== task.inputArtifactKeys.length || refs.some(r => !task.inputArtifactKeys.includes(r.artifactKey))) {
-    throw new Error('[avg-sound-repair] 登记Context须完整覆盖当前准确规则、脚本及生产依赖')
+    throw new SfProjectCopyError("/source_359d4a3af67ef6cb19602698", '[avg-sound-repair] 登记Context须完整覆盖当前准确规则、脚本及生产依赖')
   }
   if (raw || processing) {
     const compiled = rows.get(AVG_SOUND_COMPILED_KEY_V1)
     if (!compiled || !compiled.producerReceiptHash || compiled.contentHash !== repair.source.compiled.contentHash
       || compiled.payloadJson !== canonicalProductProductionJsonV2(evidence.compiled)) {
-      throw new Error('[avg-sound-repair] 本Build缺少完整原compiled的准确零调用复验结果')
+      throw new SfProjectCopyError("/source_3a526980db0086fafefbf6aa", '[avg-sound-repair] 本Build缺少完整原compiled的准确零调用复验结果')
     }
   }
   const common = { schema: 'storyforge.avg.sound-planning-inputs', version: 2,
@@ -96,12 +97,12 @@ export async function readAvgSoundLocalRepairContextV1(boundary: {
   }
   else if (processing) {
     const original = rows.get(`avg.sound.raw.${key}`)
-    if (!original?.producerReceiptHash || original.contentHash !== repair.source.raw.contentHash) throw new Error('[avg-sound-repair] 本Build缺少所选原件的准确复验producer')
+    if (!original?.producerReceiptHash || original.contentHash !== repair.source.raw.contentHash) throw new SfProjectCopyError("/source_16aff3f45646121a1cc7a9d5", '[avg-sound-repair] 本Build缺少所选原件的准确复验producer')
     packet = { ...common, operation: 'process-compiled-sound', requirement: evidence.requirement,
       processing: expectedProcessing.entries[0]!, raw: { ...ref(original), producerReceiptHash: original.producerReceiptHash } }
   } else {
     if (!source.authorStage || source.soundChoices?.length !== 1 || source.soundChoices[0]!.payload.requirementKey !== key) {
-      throw new Error('[avg-sound-repair] 组装需要所选新声音的独立审听采用及准确新演出')
+      throw new SfProjectCopyError("/source_f1157903af5d70261afa6013", '[avg-sound-repair] 组装需要所选新声音的独立审听采用及准确新演出')
     }
     packet = { ...common, operation: task.kind === 'avg-assembly-integrate' ? 'integrate-adopted-sound-stage' : 'verify-adopted-sound-stage',
       stage: source.authorStage.artifact, soundChoices: source.soundChoices.map(c => ({ choice: c.artifact, authorReceiptHash: c.authorReceiptHash,
@@ -112,7 +113,7 @@ export async function readAvgSoundLocalRepairContextV1(boundary: {
     || !same(await db.productProductionBriefs.get(row.id), row)
     || !same(await db.productBuilds.get(evidence.parent.id!), evidence.parent)
     || !same(await db.productBuilds.get(evidence.selected.build.id!), evidence.selected.build)) {
-    throw new Error('[avg-sound-repair] Context读取期间当前制作、父预览或原声音版本已变化')
+    throw new SfProjectCopyError("/source_6d81309812b1a65bdfc33df6", '[avg-sound-repair] Context读取期间当前制作、父预览或原声音版本已变化')
   }
   return canonicalProductProductionJsonV2({ ...packet, taskKey: task.taskKey, productionKey: production.productionKey,
     buildNumber: build.buildNumber, controlEpoch: build.controlEpoch, planHash: build.planHash, briefHash: build.briefHash,

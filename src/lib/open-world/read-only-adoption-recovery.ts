@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import {
   appendAgentRunEventWithSettlementInTransactionV1,
@@ -27,7 +28,7 @@ const BOUNDARIES = {
   'text-open-world:evolution-runtime-candidate': { source: 'textOpenWorldEvolutionRuntime', verifier: 'text-open-world-evolution-runtime-terminal-v1' },
 } as const
 
-function fail(message: string): never { throw new Error(`[text-open-world-readonly-recovery] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_db4fc96c8b7eefbdcda41b55", `[text-open-world-readonly-recovery] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 
 /** Completes only an adoption that is already persisted by the reserved
  * runtime API. It cannot create a candidate, adoption, command or Session.

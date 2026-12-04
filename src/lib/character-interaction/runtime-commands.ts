@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Product-owned deterministic runtime commands: character. */
 import { db } from "../db/schema";
 import {scopeTransactionTables} from '../workspace/scope';
@@ -21,7 +22,7 @@ export async function saveChatComposerDraftV1(input: {scope: WorkspaceScope; ses
   const request = structuredClone(input);
   return db.transaction('rw', scopeTransactionTables(db.productRuntimeSessions), async () => {
     const session = await readChatComposerSessionV1(request.scope, request.sessionId);
-    if (!['active', 'paused'].includes(session.status)) throw new Error('已结束或归档的存档不能修改输入草稿。');
+    if (!['active', 'paused'].includes(session.status)) throw new SfProjectCopyError("/source_7fd77f3a5c042318f24930e8", '已结束或归档的存档不能修改输入草稿。');
     const current = session.chatComposerDraft === undefined ? null : parseChatComposerDraftV1(session.chatComposerDraft);
     if ((current?.revision ?? 0) !== request.expectedRevision) throw new ChatComposerConflictError(current);
     // An old text-only caller cannot silently widen a saved private draft.
@@ -46,16 +47,16 @@ async function appendInteractionCommand(
   const commandId = normalizeCommandId(input.commandId);
   const baseStateHash = input.baseStateHash.trim();
   if (!Number.isInteger(input.baseSequence) || input.baseSequence < 0) {
-    throw new Error("互动命令 baseSequence 无效。");
+    throw new SfProjectCopyError("/source_2f386844e94549d269e02300", "互动命令 baseSequence 无效。");
   }
   if (!/^[a-f0-9]{64}$/.test(baseStateHash))
-    throw new Error("互动命令 baseStateHash 无效。");
+    throw new SfProjectCopyError("/source_53232b5f804b03383defe2b8", "互动命令 baseStateHash 无效。");
   const previewSession = await db.productRuntimeSessions.get(input.sessionId);
-  if (!previewSession) throw new Error("角色互动会话不存在。");
+  if (!previewSession) throw new SfProjectCopyError("/source_16a8710929bef55ce42f1437", "角色互动会话不存在。");
   const previewEvents = await readSessionEvents(previewSession);
   if (input.type === 'interaction.narrative.action-reviewed.committed'
     && (input.payload.action as unknown as ChatNarrativeActionV1)?.turnCompletion != null && input.payload.actionChoiceVersion !== 1) {
-    throw new Error('本轮结束必须绑定实际选择、表达与独立审查运行。');
+    throw new SfProjectCopyError("/source_eefbb06bb28bb5d15c72c9b3", '本轮结束必须绑定实际选择、表达与独立审查运行。');
   }
   // A retained OW command is its original immutable evidence, including when
   // the old Release is no longer present. This branch grants no new command.
@@ -65,7 +66,7 @@ async function appendInteractionCommand(
       const payload = { ...input.payload, commandId, baseSequence: input.baseSequence, baseStateHash };
       if (prior.type !== input.type || prior.baseSequence !== input.baseSequence || prior.baseStateHash !== baseStateHash
         || stableJson(parseEventPayload(prior)) !== stableJson(payload)) {
-        throw new Error('互动命令 commandId 已被不同命令使用。');
+        throw new SfProjectCopyError("/source_312cab04674bf5626e6d108d", '互动命令 commandId 已被不同命令使用。');
       }
       return prior;
     }
@@ -75,7 +76,7 @@ async function appendInteractionCommand(
   const sourceTables = frozenOpenWorld ? [db.productReleases, db.productBuilds,
     db.productProductions, db.productProductionBriefs] : [];
   if (input.type === 'interaction.narrative.control-handoff.committed' && !previewEvents.some(event => event.commandId === commandId)) {
-    if (!input.harnessRun) throw new Error('交还控制必须绑定原已审查运行。');
+    if (!input.harnessRun) throw new SfProjectCopyError("/source_dd0652e60a88b6ab9866bc79", '交还控制必须绑定原已审查运行。');
     const {assertChatActionChoiceCommitEvidenceV1} = await import('./action-choice-evidence');
     await assertChatActionChoiceCommitEvidenceV1({scope: {projectId: previewSession.projectId, worldId: previewSession.worldId, workId: previewSession.workId},
       runId: input.harnessRun.id, lastSequence: input.harnessRun.lastSequence, sessionId: input.sessionId, baseSequence: input.baseSequence,
@@ -84,10 +85,10 @@ async function appendInteractionCommand(
   }
   if (input.type === 'interaction.narrative.action-reviewed.committed' && input.payload.actionChoiceVersion !== undefined
     && !previewEvents.some(event => event.commandId === commandId)) {
-    if (!input.harnessRun) throw new Error('角色行动选择额度必须绑定原运行。');
+    if (!input.harnessRun) throw new SfProjectCopyError("/source_939e325750895e91d5cb88ce", '角色行动选择额度必须绑定原运行。');
     const run = await db.agentRuns.get(input.harnessRun.id);
     if (!run || chatActionChoiceVersionForContractV1(JSON.parse(run.contractJson)) !== parseChatActionChoiceVersionV1(input.payload.actionChoiceVersion)) {
-      throw new Error('角色行动选择额度与原运行合同不一致。');
+      throw new SfProjectCopyError("/source_9ab34fc0e64f73c886d8fcf2", '角色行动选择额度与原运行合同不一致。');
     }
     assertChatTurnCompletionBindingV1(input.payload.action as unknown as ChatNarrativeActionV1, JSON.parse(run.contractJson));
     const {assertChatActionChoiceCommitEvidenceV1} = await import('./action-choice-evidence');
@@ -133,9 +134,9 @@ async function appendInteractionCommand(
       : [db.productRuntimeSessions, db.productRuntimeEvents, db.agentRuns, ...sourceTables],
     async () => {
       const session = await db.productRuntimeSessions.get(input.sessionId);
-      if (!session) throw new Error("角色互动会话不存在。");
+      if (!session) throw new SfProjectCopyError("/source_16a8710929bef55ce42f1437", "角色互动会话不存在。");
       if (input.composerDraft) {
-        if (input.type !== 'interaction.player.message.committed' || input.composerDraft.sessionId !== input.sessionId) throw new Error('草稿只能由对应存档的玩家发送。');
+        if (input.type !== 'interaction.player.message.committed' || input.composerDraft.sessionId !== input.sessionId) throw new SfProjectCopyError("/source_417917f2124328e64fd5f845", '草稿只能由对应存档的玩家发送。');
         await readChatComposerSessionV1(input.composerDraft.scope, input.sessionId);
       }
       if (
@@ -144,7 +145,7 @@ async function appendInteractionCommand(
         session.kind !== "text-adventure" &&
         session.kind !== "text-open-world"
       ) {
-        throw new Error("角色互动命令只能写入带冻结互动状态的正式会话。");
+        throw new SfProjectCopyError("/source_832793245601bde925efd8aa", "角色互动命令只能写入带冻结互动状态的正式会话。");
       }
       const events = await readSessionEvents(session);
       const prior = events.find((event) => event.commandId === commandId);
@@ -161,7 +162,7 @@ async function appendInteractionCommand(
           prior.baseStateHash !== baseStateHash ||
           stableJson(parseEventPayload(prior)) !== stableJson(commandPayload)
         ) {
-          throw new Error("互动命令 commandId 已被不同命令使用。");
+          throw new SfProjectCopyError("/source_312cab04674bf5626e6d108d", "互动命令 commandId 已被不同命令使用。");
         }
         return prior;
       }
@@ -169,7 +170,7 @@ async function appendInteractionCommand(
         if (session.kind !== previewSession.kind || session.projectId !== previewSession.projectId
           || session.worldId !== previewSession.worldId || session.workId !== previewSession.workId
           || session.initialStateJson !== previewSession.initialStateJson) {
-          throw new Error('开放世界互动实例在命令提交前发生变化。');
+          throw new SfProjectCopyError("/source_b797aa8f6eed3eceac285a2d", '开放世界互动实例在命令提交前发生变化。');
         }
         assertTextOpenWorldRuntimeNewWorkV1(frozenOpenWorld.runtimePackage, '新增互动兼容事件');
         await assertFormalRuntimeSourceUnchangedV1({ previewSession, session, frozen: frozenOpenWorld });
@@ -184,49 +185,49 @@ async function appendInteractionCommand(
         consumedDraft = parseChatComposerDraftV1({...current, text: '', revision: current.revision + 1, updatedAt: Date.now()});
       }
       if (session.status !== "active")
-        throw new Error("只有 active 会话可以提交互动命令。");
+        throw new SfProjectCopyError("/source_a381bb3abb503d401137d4bb", "只有 active 会话可以提交互动命令。");
       if (input.harnessRun) {
         const run = await db.agentRuns.get(input.harnessRun.id);
         if (!run || run.projectId !== session.projectId || run.productRuntimeSessionId !== session.id
           || run.status !== 'running' || run.lastSequence !== input.harnessRun.lastSequence) {
-          throw new Error('角色行动运行已取消、暂停或变化，未提交后果。');
+          throw new SfProjectCopyError("/source_bba862786fbc1e0d787d4214", '角色行动运行已取消、暂停或变化，未提交后果。');
         }
         if (input.type === 'interaction.narrative.action-reviewed.committed'
           && chatActionChoiceVersionForContractV1(JSON.parse(run.contractJson)) !== parseChatActionChoiceVersionV1(input.payload.actionChoiceVersion)) {
-          throw new Error('角色行动选择额度与原运行合同不一致。');
+          throw new SfProjectCopyError("/source_9ab34fc0e64f73c886d8fcf2", '角色行动选择额度与原运行合同不一致。');
         }
         if (input.type === 'interaction.narrative.control-handoff.committed') assertChatControlHandoffBindingsV1(JSON.parse(run.contractJson), input.payload.handoff as unknown as ChatControlHandoffV1);
         if (input.type === 'interaction.narrative.situation.committed'
           && chatInquiryEvidenceVersionForContractV1(JSON.parse(run.contractJson)) !== parseChatInquiryEvidenceVersionV1(input.payload.inquiryEvidenceVersion)) {
-          throw new Error('询问前提证据与原运行合同不一致。');
+          throw new SfProjectCopyError("/source_7dfb657380aca91cfe45fff6", '询问前提证据与原运行合同不一致。');
         }
       } else if (input.type === 'interaction.narrative.action-reviewed.committed' && input.payload.actionChoiceVersion !== undefined) {
-        throw new Error('角色行动选择额度必须绑定原运行。');
+        throw new SfProjectCopyError("/source_939e325750895e91d5cb88ce", '角色行动选择额度必须绑定原运行。');
       } else if (input.type === 'interaction.narrative.control-handoff.committed') {
-        throw new Error('交还控制必须绑定原已审查运行。');
+        throw new SfProjectCopyError("/source_dd0652e60a88b6ab9866bc79", '交还控制必须绑定原已审查运行。');
       } else if (input.type === 'interaction.narrative.situation.committed' && input.payload.inquiryEvidenceVersion !== undefined) {
-        throw new Error('询问前提证据必须绑定原已审查运行。');
+        throw new SfProjectCopyError("/source_0dc6ea79014325c4a7a732da", '询问前提证据必须绑定原已审查运行。');
       }
       const state = session.kind === 'character-interaction'
         ? replayChatRuntimeEventsV1(session.initialStateJson, events)
         : replayProductRuntimeEvents(parseProductRuntimeState(session.initialStateJson), events);
       if (!state.interaction)
-        throw new Error("当前会话不是角色互动存档。");
+        throw new SfProjectCopyError("/source_27cd25d85bf2339c906ca5a1", "当前会话不是角色互动存档。");
       if (state.interaction.chatNarrative && input.type === 'interaction.relationship.changed')
-        throw new Error('主动叙事关系变化必须随已审查的行动一起提交。');
+        throw new SfProjectCopyError("/source_4efafaae51cbfc2cc13f6348", '主动叙事关系变化必须随已审查的行动一起提交。');
       if (input.type.startsWith('interaction.narrative.') && session.kind !== 'character-interaction')
-        throw new Error('主动叙事命令只属于角色聊天。');
+        throw new SfProjectCopyError("/source_237e7e7ef357a4313ec543e8", '主动叙事命令只属于角色聊天。');
       if (state.lastSequence !== input.baseSequence)
-        throw new Error("互动状态已变化，请刷新后重试。");
+        throw new SfProjectCopyError("/source_83f1ed407d74035497d55945", "互动状态已变化，请刷新后重试。");
       if (
         previewState.lastSequence !== state.lastSequence ||
         previewStateHash !== baseStateHash
       ) {
-        throw new Error("互动状态哈希已变化，请刷新后重试。");
+        throw new SfProjectCopyError("/source_fdab56afe4ea63490efd4e10", "互动状态哈希已变化，请刷新后重试。");
       }
       if (preparedHead && (JSON.stringify(state) !== previewStateJson || session.kind !== previewSession.kind
         || session.projectId !== previewSession.projectId || session.worldId !== previewSession.worldId || session.workId !== previewSession.workId
-        || session.runtimeSourceHash !== previewSession.runtimeSourceHash || session.initialStateJson !== previewSession.initialStateJson)) throw new Error('互动状态已变化，请刷新后重试。');
+        || session.runtimeSourceHash !== previewSession.runtimeSourceHash || session.initialStateJson !== previewSession.initialStateJson)) throw new SfProjectCopyError("/source_83f1ed407d74035497d55945", '互动状态已变化，请刷新后重试。');
       const event: ProductRuntimeEvent = {
         projectId: session.projectId,
         worldGroupId: session.worldGroupId ?? null,
@@ -242,7 +243,7 @@ async function appendInteractionCommand(
         createdAt: preparedHead ? preparedAt : Date.now(),
       };
       const committed = applyProductRuntimeEvent(state, event);
-      if (preparedHead && JSON.stringify(committed) !== preparedHead.stateJson) throw new Error('互动事件与预计算运行态不一致，未提交。');
+      if (preparedHead && JSON.stringify(committed) !== preparedHead.stateJson) throw new SfProjectCopyError("/source_a0eeb32ab705251b585e5657", '互动事件与预计算运行态不一致，未提交。');
       event.id = (await db.productRuntimeEvents.add(event)) as number;
       if (preparedHead) await updateProductRuntimeSessionHeadV1({sessionId: input.sessionId, sequence: committed.lastSequence,
         stateJson: preparedHead.stateJson, stateHash: preparedHead.stateHash, updatedAt: event.createdAt});

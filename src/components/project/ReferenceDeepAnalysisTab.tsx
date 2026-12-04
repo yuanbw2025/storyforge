@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -178,9 +179,9 @@ export default function ReferenceDeepAnalysisTab({ reference }: Props) {
     setPreparing(true)
     try {
       if (!/\.(txt|md)$/i.test(file.name)) {
-        throw new Error('此入口只接受 TXT / Markdown；EPUB 请通过侧边栏“导入”解析')
+        throw new SfProjectCopyError("/source_672fef5d948d8b6a68d0da91", '此入口只接受 TXT / Markdown；EPUB 请通过侧边栏“导入”解析')
       }
-      if (!rightsConfirmed) throw new Error('请先确认来源声明')
+      if (!rightsConfirmed) throw new SfProjectCopyError("/source_2796515e051e3d30399dd17e", '请先确认来源声明')
       setProgress(0)
       const plan = await planReferenceUploadSourceV1(file, {
         signal: controller.signal,

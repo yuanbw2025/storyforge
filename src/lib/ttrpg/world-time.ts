@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 const WORLD_TIME_REASONS = [
   'game-action',
   'ai-companion-action',
@@ -23,7 +24,7 @@ export interface TtrpgWorldTimeAdvanceInputV1 {
 }
 
 function fail(message: string): never {
-  throw new Error(`[ttrpg-world-time] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_7acab67ae0dfe98740de1200", `[ttrpg-world-time] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function record(value: unknown, label: string): Record<string, unknown> {

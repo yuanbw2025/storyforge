@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { sha256 } from '@noble/hashes/sha2.js'
 import { canonicalStringify } from '../agent/run/hash'
 import type { WorldPackageManifest, WorldSourceDeclarationV1 } from '../types/world-sharing'
@@ -10,7 +11,7 @@ type DeclarationBody = Omit<WorldSourceDeclarationV1, 'declarationHash'>
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
 }
-function fail(message: string): never { throw new Error(`[world-source-declaration] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_dfb63d9706a5f1f5f7932168", `[world-source-declaration] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 function hashBody(body: DeclarationBody): string {
   return Array.from(sha256(new TextEncoder().encode(canonicalStringify(body))),
     byte => byte.toString(16).padStart(2, '0')).join('')

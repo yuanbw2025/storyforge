@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -65,10 +66,10 @@ export default function TtrpgOpenCommonOraclePanel(props: { input: TtrpgOpenFact
     try {
       if (continueOriginal && request) await resume({ ...input(), requestKey: request.requestKey, aiConfig: config, signal: abort.signal })
       else {
-        if (!page || !selected || !allowed) throw new Error('请明确核对本次共同资料、原咨询与一次预留上限。')
+        if (!page || !selected || !allowed) throw new SfProjectCopyError("/source_3d4d999d1a2599f4341734f5", '请明确核对本次共同资料、原咨询与一次预留上限。')
         await requestCandidate({ ...input(), ...selected, expectedSequence: page.sequence, submissionKey: crypto.randomUUID(), maximumCostUsd: Number(cost),
           decision: 'request-this-one-common-oracle-candidate', aiConfig: config, signal: abort.signal, onAuthorized: key => {
-            if (!owns()) throw new Error('身份已变化，原授权已保留；不会继续发送。')
+            if (!owns()) throw new SfProjectCopyError("/source_6e75b1d5f3875120ca38adef", '身份已变化，原授权已保留；不会继续发送。')
             activeRequest.current = key; setPage(null); setRequestKey(key); setReviewed(false)
           } })
       }

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { DECLARED_MAGENTA_ALPHA_MATTING_ID_V1, DECLARED_MAGENTA_PIXEL_LIMIT_V1,
   matteDeclaredMagentaCharacterBackdropV1 } from '../product-production/character-alpha-matting'
 import { parseAvgForegroundPolicyV1, type AvgForegroundPolicyV1 } from './image-foreground-contract'
@@ -34,11 +35,11 @@ export type AvgForegroundWorkerReplyV1 = {
 export function assertAvgForegroundRasterV1(width: number, height: number, byteLength: number) {
   if (!Number.isInteger(width) || !Number.isInteger(height) || width < 2 || height < 2
     || width > 10_000 || height > 10_000 || width * height > DECLARED_MAGENTA_PIXEL_LIMIT_V1
-    || byteLength !== width * height * 4) throw new Error('[avg-foreground] Worker 源栅格或像素上限无效')
+    || byteLength !== width * height * 4) throw new SfProjectCopyError("/source_6b08501a0773c4b800374a58", '[avg-foreground] Worker 源栅格或像素上限无效')
 }
 export function parseAvgForegroundWorkerRequestV1(value: unknown): AvgForegroundWorkerRequestV1 {
   const r = avgRecord(value, ['schema', 'version', 'jobId', 'width', 'height', 'rgba', 'policy'], 'foreground Worker request')
-  if (r.schema !== 'storyforge.avg.foreground-worker-request' || r.version !== 1 || !(r.rgba instanceof ArrayBuffer)) throw new Error('[avg-foreground] Worker 请求版本或像素字节无效')
+  if (r.schema !== 'storyforge.avg.foreground-worker-request' || r.version !== 1 || !(r.rgba instanceof ArrayBuffer)) throw new SfProjectCopyError("/source_2ff4730546dcc52a7bc8b8c8", '[avg-foreground] Worker 请求版本或像素字节无效')
   const width = avgNumber(r.width, 'worker.width', 2, 10_000), height = avgNumber(r.height, 'worker.height', 2, 10_000)
   assertAvgForegroundRasterV1(width, height, r.rgba.byteLength)
   return { schema: r.schema, version: 1, jobId: avgText(r.jobId, 'worker.jobId', 100), width, height,
@@ -49,10 +50,10 @@ export function parseAvgForegroundWorkerReplyV1(value: unknown): AvgForegroundWo
   const ok = record?.ok
   const r = avgRecord(value, ok === true ? ['schema', 'version', 'jobId', 'ok', 'width', 'height', 'rgba', 'observation']
     : ['schema', 'version', 'jobId', 'ok', 'message'], 'foreground Worker reply')
-  if (r.schema !== 'storyforge.avg.foreground-worker-reply' || r.version !== 1 || typeof ok !== 'boolean') throw new Error('[avg-foreground] Worker 返回版本无效')
+  if (r.schema !== 'storyforge.avg.foreground-worker-reply' || r.version !== 1 || typeof ok !== 'boolean') throw new SfProjectCopyError("/source_ee8ac0402708531cdf040185", '[avg-foreground] Worker 返回版本无效')
   const jobId = avgText(r.jobId, 'worker.jobId', 100)
   if (!ok) return { schema: r.schema, version: 1, jobId, ok: false, message: avgText(r.message, 'worker.message', 1000) }
-  if (!(r.rgba instanceof ArrayBuffer)) throw new Error('[avg-foreground] Worker 未返回真实像素字节')
+  if (!(r.rgba instanceof ArrayBuffer)) throw new SfProjectCopyError("/source_0206619e66ec2804ba673c1f", '[avg-foreground] Worker 未返回真实像素字节')
   const width = avgNumber(r.width, 'worker.width', 2, 10_000), height = avgNumber(r.height, 'worker.height', 2, 10_000)
   assertAvgForegroundRasterV1(width, height, r.rgba.byteLength)
   const observation = parseAvgForegroundPixelObservationV1(r.observation, width, height)
@@ -71,7 +72,7 @@ export function parseAvgForegroundPixelObservationV1(value: unknown, width: numb
     translucentPixelCount: avgNumber(o.translucentPixelCount, 'worker.translucentPixelCount', 0, width * height),
     opaquePixelCount: avgNumber(o.opaquePixelCount, 'worker.opaquePixelCount', 1, width * height) }
   if (observation.clearedPixelCount + observation.translucentPixelCount + observation.opaquePixelCount !== width * height
-    || observation.removedPixelRatio !== (observation.clearedPixelCount + observation.translucentPixelCount) / (width * height)) throw new Error('[avg-foreground] Worker 像素统计不闭合')
+    || observation.removedPixelRatio !== (observation.clearedPixelCount + observation.translucentPixelCount) / (width * height)) throw new SfProjectCopyError("/source_17c0c07135f4ff9b5bfa1415", '[avg-foreground] Worker 像素统计不闭合')
   return observation
 }
 

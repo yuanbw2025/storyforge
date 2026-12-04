@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Independent common candidate kind; old GM candidates cannot be relabelled as common output. */
 import type { TtrpgOpenOracleCandidateV1 } from './open-oracle-candidate'
 import { parseTtrpgOpenOracleSemanticFieldsV1 } from './open-oracle-candidate'
@@ -33,12 +34,12 @@ export async function assertTtrpgOpenCommonOracleCandidateReaderV1(input: TtrpgO
   const grant = loaded.runtime.openRun!.coordination.epochs.find(row => row.commonOracle?.requestKey === input.requestKey)?.commonOracle
   if (!grant || grant.run.runId !== input.runId || grant.basis.requester.viewerKey !== input.viewerKey || grant.basis.requester.seatKey !== seat.seatKey
     || grant.basis.requester.seatRevision !== seat.revision || grant.basis.authorizationRevision !== loaded.authorization.revision
-    || stable(grant.basis.recipientActorKeys) !== stable([...loaded.authorization.selectedActorKeys].sort())) throw new Error('此共同事实候选不属于当前本人及原准确接收者')
+    || stable(grant.basis.recipientActorKeys) !== stable([...loaded.authorization.selectedActorKeys].sort())) throw new SfProjectCopyError("/source_142609eae5d079477d00f76f", '此共同事实候选不属于当前本人及原准确接收者')
   await loaded.assertCurrent()
 }
 export async function readTtrpgOpenCommonOracleCandidateV1(input: TtrpgOpenCandidateReadV1): Promise<TtrpgOpenCommonOracleCandidateV1 | null> {
   try {
     const candidate = await readTtrpgOpenRuntimeCandidateV1(input, 'common-oracle-interpret')
     return candidate?.schema === 'storyforge.ttrpg-open-common-oracle-candidate' ? candidate : null
-  } catch { throw new Error('当前不能读取本人的原共同事实候选；请核对准确身份与原请求。') }
+  } catch { throw new SfProjectCopyError("/source_b00df467e4c89266e54d8924", '当前不能读取本人的原共同事实候选；请核对准确身份与原请求。') }
 }

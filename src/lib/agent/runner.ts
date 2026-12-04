@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { isLangCode } from '../../i18n/catalog'
 import { MessageContractError } from '../../i18n/message-contract.mjs'
 import { prepareRegisteredContextLocale, registeredContextTranslator } from '../../i18n/registered-context'
@@ -263,7 +264,7 @@ export async function runReadOnlyAgent(input: RunReadOnlyAgentInput): Promise<Re
   if (locale !== 'zh-CN') await prepareRegisteredContextLocale(locale)
   const t = registeredContextTranslator(locale)
   const goal = input.goal.trim()
-  if (!goal) throw new Error('Agent 目标不能为空')
+  if (!goal) throw new SfProjectCopyError("/source_0cdec70c60f2e5a06a304f87", 'Agent 目标不能为空')
   const limits = resolveReadOnlyAgentLimits(input.limits)
   const events: ReadOnlyAgentEvent[] = []
   const emit = (event: ReadOnlyAgentEvent) => {
@@ -272,11 +273,11 @@ export async function runReadOnlyAgent(input: RunReadOnlyAgentInput): Promise<Re
   }
   const allowedToolNames = new Set(input.allowedToolNames)
   if (allowedToolNames.size !== input.allowedToolNames.length) {
-    throw new Error('Agent 只读工具授权不得重复')
+    throw new SfProjectCopyError("/source_344f6d79909992e4591f5b71", 'Agent 只读工具授权不得重复')
   }
   for (const name of allowedToolNames) {
     const tool = AGENT_TOOL_BY_NAME.get(name)
-    if (!tool || tool.risk !== 'read') throw new Error(`Agent 未登记只读工具授权：${name}`)
+    if (!tool || tool.risk !== 'read') throw ((sfErrorP0) => new SfProjectCopyError("/source_1da07c0a9640183c671dac59", `Agent 未登记只读工具授权：${sfErrorP0}`, {p0: sfErrorP0}))(`${(name)}`)
   }
   const transcript: ChatMessage[] = [
     { role: 'system', content: input.model.systemPrompt ?? buildAgentProtocolSystemPrompt(input.allowedToolNames, t) },

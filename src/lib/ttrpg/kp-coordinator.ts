@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ttrpgCampaignNavigationV1 } from './campaign-navigation'
 import { createTtrpgViewerProjectionV1 } from './viewer-projection'
 import { db } from '../db/schema'
@@ -43,7 +44,7 @@ export async function runTtrpgKpCycleV1(input: {
 }): Promise<TtrpgKpCycleResultV1> {
   const sessionId = input.productRuntimeSessionId
   const maximum = input.maxAiActions ?? 4
-  if (!Number.isInteger(maximum) || maximum < 1 || maximum > 8) throw new Error('[ttrpg-kp] 单次 AI 回合预算必须为 1～8')
+  if (!Number.isInteger(maximum) || maximum < 1 || maximum > 8) throw new SfProjectCopyError("/source_793fb22add51fcf6fd19b3df", '[ttrpg-kp] 单次 AI 回合预算必须为 1～8')
   const execute = async (): Promise<TtrpgKpCycleResultV1> => {
     if (inFlight.has(sessionId)) return { status: 'busy', aiActions: 0 }
     inFlight.add(sessionId)

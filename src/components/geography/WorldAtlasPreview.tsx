@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -345,7 +346,7 @@ export default function WorldAtlasPreview({ config, onReference, navigation, own
                 setLoading(true)
                 setError('')
                 try {
-                  if (file.size > 2_000_000) throw Error('参考布局文件超过 2 MB。')
+                  if (file.size > 2_000_000) throw new SfProjectCopyError("/source_a4ac3be3b4d91db9009a0b21", '参考布局文件超过 2 MB。')
                   const ref = parseAtlasReference(JSON.parse(await file.text()))
                   await onReference(ref)
                   setAuto(false)

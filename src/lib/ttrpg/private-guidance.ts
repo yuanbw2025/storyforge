@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { hashCanonicalValue } from '../agent/run/hash'
 import type { AssembleContextInput } from '../registry/types'
 import type { WorkspaceScope } from '../types'
@@ -16,11 +17,11 @@ export async function captureTtrpgPrivateGuidanceViewV1(input: { scope: Workspac
   const seat = seats.find(seat => seat.role === 'player' && seat.actorKey === input.actorKey)
   const product = state.ttrpg?.product
   if (!seat || !['human', 'hybrid'].includes(seat.controller) || !seat.consent.aiAdviceAllowed || !product?.sessionZero.completed
-    || product.safety.status !== 'active' || product.ending) throw new Error('[ttrpg-private] 本角色未授权私密指引或会话已暂停')
+    || product.safety.status !== 'active' || product.ending) throw new SfProjectCopyError("/source_c8d12f75d4997870136af851", '[ttrpg-private] 本角色未授权私密指引或会话已暂停')
   const projection = createTtrpgViewerProjectionV1({ state, campaign, rulePack, role: 'player', actorKey: seat.actorKey,
     participantControllers: Object.fromEntries(seats.flatMap(seat => seat.actorKey ? [[seat.actorKey, seat.controller]] : [])) })
   const self = projection.actors.find(actor => actor.actorKey === seat.actorKey)
-  if (!self) throw new Error('[ttrpg-private] 本角色不在当前场景')
+  if (!self) throw new SfProjectCopyError("/source_f0238e0904679f7c37a64478", '[ttrpg-private] 本角色不在当前场景')
   const view = { schema: 'storyforge.ttrpg-private-guidance-view', version: 1,
     actorKey: seat.actorKey!, self: { name: self.name, profile: self.privateProfile, attributes: self.attributes, resources: self.resources },
     scene: projection.scenes.filter(scene => scene.status === 'current').map(scene => ({ title: scene.title, description: scene.description })),
@@ -34,7 +35,7 @@ export async function captureTtrpgPrivateGuidanceViewV1(input: { scope: Workspac
 export function parseTtrpgPrivateGuidanceOutputV1(output: string, view: Awaited<ReturnType<typeof captureTtrpgPrivateGuidanceViewV1>>['view']) {
   const advice = parseTtrpgPrivateGuidanceV1(JSON.parse(output.trim().replace(/^```(?:json)?\s*|\s*```$/g, '')))
   if (advice.actorKey !== view.actorKey || (advice.suggestedActionKey != null && !view.availableActions.some(action => action.actionKey === advice.suggestedActionKey)))
-    throw new Error('[ttrpg-private] 指引越过角色或可用行动边界')
+    throw new SfProjectCopyError("/source_cf9e9bd0430c8ab1f4c37923", '[ttrpg-private] 指引越过角色或可用行动边界')
   return advice
 }
 export async function readTtrpgPrivateGuidanceContextV1(input: AssembleContextInput): Promise<string> {

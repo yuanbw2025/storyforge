@@ -1,7 +1,8 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** One shared, bounded provider JSON-object normalizer. Pure transport parsing
  * stays independent of production dispatchers and product Context readers. */
 type JsonRecord = Record<string, unknown>
-function fail(message: string): never { throw new Error(`[product-production-executor] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_35356b9875781d4aefc04e33", `[product-production-executor] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 function record(value: unknown, label: string): JsonRecord {
   if (!value || typeof value !== 'object' || Array.isArray(value)) fail(`${label} 必须是对象`)
   return value as JsonRecord

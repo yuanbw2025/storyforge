@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   AdventureAbilityRoleV2,
   AdventureResourceRoleV2,
@@ -7,7 +8,7 @@ import type {
 const KEY = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/
 
 function fail(message: string): never {
-  throw new Error(`[text-adventure-production-artifact] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_f307b636416f446e47c840af", `[text-adventure-production-artifact] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function record(value: unknown, label: string): Record<string, unknown> {

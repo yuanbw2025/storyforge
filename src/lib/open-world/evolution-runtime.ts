@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /**
  * Text-open-world private state-evolution kernel.
  *
@@ -35,7 +36,7 @@ type ProductRuntimeEventDescriptor = {
 const STABLE_KEY = /^[a-zA-Z0-9._:-]+$/
 const MAX_SAFE_VALUE = 1_000_000_000
 
-function fail(message: string): never { throw new Error(`[text-open-world/evolution] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_bc7ae1965e6c2c1203e3c921", `[text-open-world/evolution] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 function row(value: unknown, label: string): Row {
   if (!value || typeof value !== 'object' || Array.isArray(value)) fail(`${label} 必须是对象`)
   return value as Row

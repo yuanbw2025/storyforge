@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { canonicalProductProductionJsonV2, hashProductProductionValueV2, isSha256Hash } from '../product-production/hash'
 import type { TextOpenWorldCommandEnvelopeV1, TextOpenWorldCommandEventPayloadV1 } from '../types'
 
@@ -8,7 +9,7 @@ const STABLE_KEY = /^[a-z][a-z0-9._:-]{0,199}$/
 const SOURCES = ['system-action', 'fixed-choice', 'mapped-intent'] as const
 const MAX_PAYLOAD_BYTES = 65_536
 
-function fail(message: string): never { throw new Error(`[text-open-world-command] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_9898451d03119dc3f72cfac1", `[text-open-world-command] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 function row(value: unknown, label: string): Row {
   if (!value || typeof value !== 'object' || Array.isArray(value)) fail(`${label} 必须是对象`)
   return value as Row

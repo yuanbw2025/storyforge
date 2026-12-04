@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { ChatMessage } from '../types'
 
 export type GenerationGateStatus = 'pass' | 'blocked'
@@ -66,9 +67,9 @@ function cloneMessages(messages: ChatMessage[]): ChatMessage[] {
 }
 
 function assertMessages(messages: ChatMessage[]): void {
-  if (messages.length === 0) throw new Error('生成节点没有可发送的消息。')
+  if (messages.length === 0) throw new SfProjectCopyError("/source_68c3f892ef6cabcdf8e77fb2", '生成节点没有可发送的消息。')
   if (messages.some(message => !message.content.trim())) {
-    throw new Error('生成节点包含空消息，已阻止调用模型。')
+    throw new SfProjectCopyError("/source_3a3dcf1e1ff096080f5ce1ab", '生成节点包含空消息，已阻止调用模型。')
   }
 }
 
@@ -127,7 +128,7 @@ export async function runGenerationNode<TInput, TOutput, TAdoption>(
   } = {},
 ): Promise<GenerationNodeRunResult<TOutput, TAdoption>> {
   if (prepared.nodeId !== node.id || prepared.kind !== node.kind) {
-    throw new Error('生成节点输入快照与当前节点不匹配。')
+    throw new SfProjectCopyError("/source_6baad85ff0b0db177be29f62", '生成节点输入快照与当前节点不匹配。')
   }
   const messages = cloneMessages(options.messages ?? prepared.messages)
   assertMessages(messages)

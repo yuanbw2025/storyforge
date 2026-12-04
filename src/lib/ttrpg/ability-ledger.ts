@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   TtrpgAbilityDefinitionV2,
   TtrpgAbilityRuntimeStateV2,
@@ -12,7 +13,7 @@ const RESET_TRIGGERS = new Set<TtrpgResetTriggerV2>([
 ])
 
 function fail(message: string): never {
-  throw new Error(`[ttrpg-ability] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_3c1bcacf1d174033b897550d", `[ttrpg-ability] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function key(value: unknown, label: string): string {

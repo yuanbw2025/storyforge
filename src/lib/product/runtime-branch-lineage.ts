@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import type { ProductRuntimeSession } from '../types'
 
@@ -13,7 +14,7 @@ export async function bindPreparedProductRuntimeBranchLineageV1(
   if (origin !== "branch" || !parent || parent.projectId !== session.projectId
     || parent.worldId !== session.worldId || parent.workId !== session.workId || parent.kind !== session.kind
     || !Number.isSafeInteger(parentThroughSequence) || parentThroughSequence < 0) {
-    throw new Error("正式产品分支的父会话或序列不属于当前作用域。");
+    throw new SfProjectCopyError("/source_aab58e318ebfda44efea6811", "正式产品分支的父会话或序列不属于当前作用域。");
   }
   // A missing, stale, or oversized head cache cannot authorize a branch cut.
   // Only this parent's actual indexed events establish its sequence boundary.
@@ -22,7 +23,7 @@ export async function bindPreparedProductRuntimeBranchLineageV1(
     .between([parentSessionId, 0], [parentSessionId, Number.MAX_SAFE_INTEGER], true, true)
     .last())?.sequence ?? 0;
   if (!Number.isSafeInteger(latest) || latest < 0 || parentThroughSequence > latest) {
-    throw new Error("正式产品分支的父会话或序列不属于当前作用域。");
+    throw new SfProjectCopyError("/source_aab58e318ebfda44efea6811", "正式产品分支的父会话或序列不属于当前作用域。");
   }
   session.parentSessionId = parentSessionId;
   session.parentThroughSequence = parentThroughSequence;

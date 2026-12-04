@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {CharacterInteractionRuntimeState} from '../types'
 import {createContextTextScorerV1} from '../context-gateway/lexical-query'
 import {isChatMessageRetrievableV1} from './narrative-retrieval'
@@ -15,12 +16,12 @@ export function planChatCoordinatorDialogueV1(state: CharacterInteractionRuntime
   const bySequence = new Map(available.map(m => [m.eventSequence, m]))
   const reasons = new Map<string, string[]>()
   const protect = (id: string, reason: string) => {
-    if (!byId.has(id)) throw new Error('协调上下文缺少必需的原消息，已停止；不会用摘要或其它消息替代。')
+    if (!byId.has(id)) throw new SfProjectCopyError("/source_237bf9942053838ce4806c08", '协调上下文缺少必需的原消息，已停止；不会用摘要或其它消息替代。')
     reasons.set(id, [...new Set([...(reasons.get(id) ?? []), reason])])
   }
   const protectSequence = (sequence: number, reason: string) => {
     const message = bySequence.get(sequence)
-    if (!message) throw new Error('协调上下文的必需消息引用不存在或已被排除，已停止。')
+    if (!message) throw new SfProjectCopyError("/source_35c932abcca3283cdfbc67dd", '协调上下文的必需消息引用不存在或已被排除，已停止。')
     protect(message.messageId, reason)
   }
   // All current-scene player statements stay mandatory: an old refusal must

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback,useEffect, useMemo, useState } from 'react'
@@ -178,8 +179,8 @@ export default function MediaProductionPanel({ scope, view, workspace, disabled,
   const resetReferenceConsent = () => { setExternalAllowed(false); setDerivativeAllowed(false) }
   const addRequirement = () => {
     try {
-      if (!target) throw new Error('请先在系统规则中声明图片主体')
-      if (requirements.length >= 8) throw new Error('每批最多 8 项，请分批制作')
+      if (!target) throw new SfProjectCopyError("/source_2587c8b01ace1fb4488cf073", '请先在系统规则中声明图片主体')
+      if (requirements.length >= 8) throw new SfProjectCopyError("/source_1c8e286dd5b2bbda2a82ed2e", '每批最多 8 项，请分批制作')
       const id = crypto.randomUUID(), isReference = kind === 'reference', stage = !itemKind && !isReference
       const r = parseAvgVisualProductionRequirementV1({ requirementKey: `image.${id}`, revision: 1, assetKey: `avg.generated.${id}`, name, altText: name,
         family: { subjectKey: target.key, familyKey: `avg.family.${target.kind}.${target.key}`, variantKey: `variant.${id}`, revision: 1 },
@@ -197,7 +198,7 @@ export default function MediaProductionPanel({ scope, view, workspace, disabled,
     try {
       const generated=generatedReference?await readAvgGeneratedReferenceImageV1({scope,source:generatedReference.source}):null
       const asset = generated?.asset??importImages.find(asset => asset.assetKey === referenceKey)
-      if (!asset) throw new Error('请选择当前作品的导入参考或已核验生成图')
+      if (!asset) throw new SfProjectCopyError("/source_0608a16f6d92b2253a0c1afe", '请选择当前作品的导入参考或已核验生成图')
       const next = parseAvgMediaReferencesV1([...references, { assetKey: asset.assetKey, assetVersion: asset.version, contentHash: asset.contentHash,
         mimeType: asset.mimeType, byteSize: asset.byteSize, purpose, allowedChange, dataClass: 'avg-authorized-reference', license: asset.license,
         providerInputAllowed: externalAllowed, derivativeUseAllowed: derivativeAllowed, crop: null, mask: null,
@@ -216,7 +217,7 @@ export default function MediaProductionPanel({ scope, view, workspace, disabled,
       <label><SfProjectMessage id="/source_7e743b00ee88dfcfb56362a2" params={{p0: (<input type="file" accept="image/png,image/jpeg,image/webp" onChange={event => setReferenceFile(event.target.files?.[0] ?? null)} />)}} /></label>
       <label><SfProjectMessage id="/source_21d2ffe1c873138126474bd8" params={{p0: (<input value={referenceLicense} onChange={event => setReferenceLicense(event.target.value)} />)}} /></label>
       <button className="lf-action" disabled={!referenceFile || !referenceLicense.trim()} onClick={() => void onAction(async () => {
-        if (!referenceFile || referenceFile.size > 8 * 1024 * 1024) throw new Error('单份参考图最多 8 MiB')
+        if (!referenceFile || referenceFile.size > 8 * 1024 * 1024) throw new SfProjectCopyError("/source_bb862c820b99dfef1cb679f4", '单份参考图最多 8 MiB')
         const type = referenceFile.type || ({ png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp' } as Record<string, string>)[referenceFile.name.split('.').pop()?.toLowerCase() ?? '']
         await importAvgMediaForAssemblyV1({ scope, data: await referenceFile.arrayBuffer(), mimeType: type, kind: 'background', name: referenceFile.name,
           license: referenceLicense, altText: referenceFile.name, characterTag: '' })

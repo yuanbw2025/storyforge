@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { executeRegisteredAIEntryV1 } from '../agent/formal-ai-entry';
 import { assertCurrentProductEntryV1 } from '../product/product-catalog'
 import { resolveRequestConfig } from "../ai/client";
@@ -31,7 +32,7 @@ export async function consultAiTownV1(input: {
   assertCurrentProductEntryV1('upper.ai-town')
   const question = input.question.trim();
   if (!question)
-    throw new Error("请填写问题");
+    throw new SfProjectCopyError("/source_762e1f5014831a44f5c8752a", "请填写问题");
   const initial = await readAiTownDraft(input.scope);
   const skill = getAgentSkillV1("ai-town.consult.v1");
   const assembled = await assembleContext({
@@ -41,7 +42,7 @@ export async function consultAiTownV1(input: {
     inputBudgetMaxTokens: 20000,
   });
   if (assembled.overBudgetAfterTrim)
-    throw new Error("会谈超过上下文容量，请先保存当前方案并开始新会谈");
+    throw new SfProjectCopyError("/source_f08b434326bbc338412fd240", "会谈超过上下文容量，请先保存当前方案并开始新会谈");
   const binding = createAgentSkillExecutionBindingV1(skill);
   const resolved = input.config
     ? resolveRequestConfig(
@@ -53,7 +54,7 @@ export async function consultAiTownV1(input: {
         },
       )
     : null;
-  if (!input.runAI && !resolved) throw new Error("请先配置全局 AI");
+  if (!input.runAI && !resolved) throw new SfProjectCopyError("/source_cf6f0f8e0f44686f17c8d565", "请先配置全局 AI");
   const messages: ChatMessage[] = [
     {
       role: "system",
@@ -193,7 +194,7 @@ export async function consultAiTownV1(input: {
       typeof parsed.answer !== "string" ||
       !parsed.answer.trim()
     )
-      throw new Error("Agent 回复格式无效，未应用任何方案变更");
+      throw new SfProjectCopyError("/source_d291df1de626cf946e9ea16f", "Agent 回复格式无效，未应用任何方案变更");
     const candidate = {
       ...turn,
       answer: parsed.answer,

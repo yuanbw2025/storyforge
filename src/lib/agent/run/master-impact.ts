@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { isWorkAgentRunScopeV1, type AgentRunOwnerScopeV1 } from './owner-scope'
 import { appendAgentEvent } from '../conversations'
 import { buildEditImpactGraphV1, type EditImpactGraphV1 } from '../../consistency/impact-analysis'
@@ -145,7 +146,7 @@ export async function appendMasterAgentImpactReportV1(input: {
   candidate: MasterAgentDurableCandidateV1
 }): Promise<{ event: AgentEvent; report: MasterAgentImpactReportV1 }> {
   const conversationId = input.snapshot.run.conversationId
-  if (conversationId == null) throw new Error('主 Agent run 缺少影响报告对话')
+  if (conversationId == null) throw new SfProjectCopyError("/source_b364b11839cd06dce3e6d8c6", '主 Agent run 缺少影响报告对话')
   const report = await buildReport(input)
   const event = await appendAgentEvent({
     projectId: input.scope.projectId,

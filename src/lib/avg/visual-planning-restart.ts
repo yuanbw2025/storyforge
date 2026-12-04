@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { readAvgHeldImageQueueFailureV4 } from './visual-held-image-failure'
 import { readAvgHeldVisualModelRejectionV2 } from './visual-held-model-auth-failure'
 import { db } from '../db/schema'
@@ -25,7 +26,7 @@ export async function assertAvgVisualStageRetentionKnownV4(scope:WorkspaceScope,
 }
 
 export async function assertAvgProductionRequestsKnownV1(scope:WorkspaceScope,source:ProductBuildRecordV1,family:'visual'|'sound'='visual'){
-  const fail=(message:string)=>new Error(`[avg-${family}-restart] ${message}`)
+  const fail=(message:string)=>((sfErrorP0, sfErrorP1) => new SfProjectCopyError("/source_d74c34de2255007fb91cae17", `[avg-${sfErrorP0}-restart] ${sfErrorP1}`, {p0: sfErrorP0, p1: sfErrorP1}))(`${(family)}`, `${(message)}`)
   const originals:ProductBuildRecordV1[]=[]
   let build:ProductBuildRecordV1|undefined=source
   const visited=new Set<number>()
@@ -103,9 +104,9 @@ export async function assertAvgProductionRequestsKnownV1(scope:WorkspaceScope,so
 export async function assertAvgVisualPlanningOtherRequestsKnownV4(scope:WorkspaceScope,current:Pick<ProductBuildRecordV1,'id'>|null){
   const others=await db.productBuilds.where('projectId').equals(scope.projectId).filter(row=>row.workId===scope.workId&&row.id!==current?.id).toArray()
   for(const build of others){
-    if(!await assertRecordInScope(scope,'productBuilds',build,{owner:'work'}))throw new Error('[avg-visual-restart] 历史版本跨作品')
+    if(!await assertRecordInScope(scope,'productBuilds',build,{owner:'work'}))throw new SfProjectCopyError("/source_392779c1f8b3f3273dcc7dc0", '[avg-visual-restart] 历史版本跨作品')
     const row=await db.productProductionBriefs.where('[productionId+revision]').equals([build.productionId,build.briefRevision]).first()
-    if(!row||!await assertRecordInScope(scope,'productProductionBriefs',row,{owner:'work'}))throw new Error('[avg-visual-restart] 历史版本缺少方案')
+    if(!row||!await assertRecordInScope(scope,'productProductionBriefs',row,{owner:'work'}))throw new SfProjectCopyError("/source_1a562c2f3c069092a8777666", '[avg-visual-restart] 历史版本缺少方案')
     if(parseProductProductionBriefV3(row.briefJson).avgVisualPlanning)await assertAvgVisualPlanningRestartKnownV4(scope,build)
   }
 }
@@ -116,9 +117,9 @@ export async function assertAvgVisualPlanningOtherRequestsKnownV4(scope:Workspac
 export async function assertAvgSoundOtherRequestsKnownV1(scope:WorkspaceScope,current:Pick<ProductBuildRecordV1,'id'>|null){
   const others=await db.productBuilds.where('projectId').equals(scope.projectId).filter(row=>row.workId===scope.workId&&row.id!==current?.id).toArray()
   for(const build of others){
-    if(!await assertRecordInScope(scope,'productBuilds',build,{owner:'work'}))throw new Error('[avg-sound-restart] 历史版本跨作品')
+    if(!await assertRecordInScope(scope,'productBuilds',build,{owner:'work'}))throw new SfProjectCopyError("/source_bd1801c49ff2a98c20fae462", '[avg-sound-restart] 历史版本跨作品')
     const row=await db.productProductionBriefs.where('[productionId+revision]').equals([build.productionId,build.briefRevision]).first()
-    if(!row||!await assertRecordInScope(scope,'productProductionBriefs',row,{owner:'work'}))throw new Error('[avg-sound-restart] 历史制作方案缺失或跨作品')
+    if(!row||!await assertRecordInScope(scope,'productProductionBriefs',row,{owner:'work'}))throw new SfProjectCopyError("/source_3b04d38f47456875ad21ad69", '[avg-sound-restart] 历史制作方案缺失或跨作品')
     const brief=parseProductProductionBriefV3(row.briefJson)
     if(brief.intent.productType==='avg')await assertAvgProductionRequestsKnownV1(scope,build,'sound')
   }

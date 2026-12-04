@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import type {
   GenerationNodeShadowTrace,
   PreparedGenerationNode,
@@ -58,13 +59,13 @@ export async function createGenerationNodeShadowTraceV1(input: {
   const { contract, contractHash } = input.acceptedContract
   if (input.manifest) {
     if (input.manifest.runId !== input.runId || input.manifest.stepId !== input.stepId) {
-      throw new Error('Shadow trace 的 Context Manifest 与 run/step 不匹配')
+      throw new SfProjectCopyError("/source_7624b982025d7f782fa6a2fa", 'Shadow trace 的 Context Manifest 与 run/step 不匹配')
     }
     if (
       input.manifest.scope.projectId !== contract.scope.projectId
       || input.manifest.scope.worldGroupId !== contract.scope.worldGroupId
     ) {
-      throw new Error('Shadow trace 的 Context Manifest 与 contract scope 不匹配')
+      throw new SfProjectCopyError("/source_aa78901eb016bf36cef58905", 'Shadow trace 的 Context Manifest 与 contract scope 不匹配')
     }
   }
   const events: AnyAgentRunEventV1[] = []

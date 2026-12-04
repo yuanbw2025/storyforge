@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { ChatMessage } from '../types'
 import type { ImpactRemediationItemV1 } from './impact-remediation-plan'
 
@@ -12,15 +13,15 @@ export interface ImpactOutlineRegenerationResultV1 {
 function exactKeys(row: Record<string, unknown>, keys: readonly string[]): void {
   const actual = Object.keys(row)
   if (actual.length !== keys.length || actual.some(key => !keys.includes(key))) {
-    throw new Error('影响章纲重建结果含有协议外字段。')
+    throw new SfProjectCopyError("/source_822bd275ec95244627cbcbb3", '影响章纲重建结果含有协议外字段。')
   }
 }
 
 function normalizeText(value: unknown, label: string, maxLength: number): string {
-  if (typeof value !== 'string') throw new Error(`影响章纲重建结果缺少 ${label}。`)
+  if (typeof value !== 'string') throw ((sfErrorP02) => new SfProjectCopyError("/source_cbaaab406849350ada632409", `影响章纲重建结果缺少 ${sfErrorP02}。`, {p0: sfErrorP02}))(`${(label)}`)
   const normalized = value.trim()
   if (!normalized || normalized.length > maxLength) {
-    throw new Error(`影响章纲重建结果的 ${label} 为空或超过长度上限。`)
+    throw ((sfErrorP0) => new SfProjectCopyError("/source_709afc5082be7c6ede61a79f", `影响章纲重建结果的 ${sfErrorP0} 为空或超过长度上限。`, {p0: sfErrorP0}))(`${(label)}`)
   }
   return normalized
 }
@@ -33,20 +34,20 @@ export function parseImpactOutlineRegenerationResultStrictV1(
   try {
     parsed = JSON.parse(raw.trim())
   } catch {
-    throw new Error('影响章纲重建必须返回单个严格 JSON 对象。')
+    throw new SfProjectCopyError("/source_312a524b2bfcb64c685b6650", '影响章纲重建必须返回单个严格 JSON 对象。')
   }
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-    throw new Error('影响章纲重建结果不是 JSON 对象。')
+    throw new SfProjectCopyError("/source_12b7dce2f097e1b4deff0afe", '影响章纲重建结果不是 JSON 对象。')
   }
   const row = parsed as Record<string, unknown>
   exactKeys(row, ['summary', 'reason', 'evidenceRefs'])
   if (!Array.isArray(row.evidenceRefs) || row.evidenceRefs.length < 1 || row.evidenceRefs.length > 8) {
-    throw new Error('影响章纲重建必须引用 1～8 个登记 Context 分段。')
+    throw new SfProjectCopyError("/source_979733bd51d1ce1e31ecb45a", '影响章纲重建必须引用 1～8 个登记 Context 分段。')
   }
   const allowed = new Set(allowedEvidenceRefs)
   const evidenceRefs = row.evidenceRefs.map(value => normalizeText(value, 'evidenceRefs', 120))
   if (new Set(evidenceRefs).size !== evidenceRefs.length || evidenceRefs.some(ref => !allowed.has(ref))) {
-    throw new Error('影响章纲重建引用了未进入模型的 Context 分段或重复证据。')
+    throw new SfProjectCopyError("/source_ea57722b29b3e211d5d28cd0", '影响章纲重建引用了未进入模型的 Context 分段或重复证据。')
   }
   return {
     summary: normalizeText(row.summary, 'summary', 4_000),

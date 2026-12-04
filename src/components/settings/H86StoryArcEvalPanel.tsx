@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -113,19 +114,19 @@ export default function H86StoryArcEvalPanel() {
     setError('')
     setCopied(false)
     try {
-      if (!generatorConfig || !verifierConfig) throw new Error('请先选择 generator 与独立 verifier 预设')
+      if (!generatorConfig || !verifierConfig) throw new SfProjectCopyError("/source_53f6d2eaaa7912473efd4db1", '请先选择 generator 与独立 verifier 预设')
       if (!isAIConfigReady(generatorConfig) || !isAIConfigReady(verifierConfig)) {
-        throw new Error('所选预设缺少可用 API Key、Base URL 或模型')
+        throw new SfProjectCopyError("/source_fe4c983d8c91f0284a2c554e", '所选预设缺少可用 API Key、Base URL 或模型')
       }
       if (generatorConfig.provider === verifierConfig.provider && generatorConfig.model === verifierConfig.model) {
-        throw new Error('generator 与 verifier 必须使用不同 provider/model 身份')
+        throw new SfProjectCopyError("/source_20eab1274d715b0f925b23ab", 'generator 与 verifier 必须使用不同 provider/model 身份')
       }
       if (checkpoint && (
         checkpoint.generator.provider !== generatorConfig.provider
         || checkpoint.generator.model !== generatorConfig.model
         || checkpoint.verifier.provider !== verifierConfig.provider
         || checkpoint.verifier.model !== verifierConfig.model
-      )) throw new Error(`请切回 checkpoint 冻结身份再继续：${frozenIdentity}`)
+      )) throw ((sfErrorP0) => new SfProjectCopyError("/source_166f88613cc54ea19eb323d3", `请切回 checkpoint 冻结身份再继续：${sfErrorP0}`, {p0: sfErrorP0}))(`${(frozenIdentity)}`)
       const runId = checkpoint?.runId ?? `h86-story-arc-${crypto.randomUUID()}`
       await cleanupStrandedH86WorkspacesV1(runId)
       const next = await runH86StoryArcMainPathEvalV1({

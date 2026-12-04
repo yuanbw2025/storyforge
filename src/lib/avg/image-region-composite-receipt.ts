@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { canonicalProductProductionJsonV2, hashProductProductionValueV2 } from '../product-production/hash'
 import { avgBoolean, avgEnum, avgHash, avgKey, avgList, avgNumber, avgProtocolBody, avgRecord, avgText } from './protocol-validation'
 import { AVG_REGION_COMPOSITE_ALGORITHM_V1, assertAvgRegionCompositeRasterV1, deriveAvgRegionCompositeGeometryV1,
@@ -45,7 +46,7 @@ function parsePixelRect(value: unknown, label: string) {
 }
 export function parseAvgImageRegionCompositeReceiptV3(value: unknown): AvgImageRegionCompositeReceiptV3 {
   const r = avgRecord(avgProtocolBody(value), ['schema', 'version', 'processor', 'recipeHash', 'source', 'base', 'inputProof', 'output', 'geometry', 'preservation', 'renderer', 'receiptHash'], 'region receipt')
-  if (r.schema !== 'storyforge.avg.image-processing-receipt' || r.version !== 3 || r.processor !== AVG_IMAGE_PROCESSOR_V3) throw new Error('[avg-composite] 合成回执版本无效')
+  if (r.schema !== 'storyforge.avg.image-processing-receipt' || r.version !== 3 || r.processor !== AVG_IMAGE_PROCESSOR_V3) throw new SfProjectCopyError("/source_92ada616faed9491ff4f2281", '[avg-composite] 合成回执版本无效')
   const base = avgRecord(r.base, ['contentHash', 'mimeType', 'byteSize', 'width', 'height', 'assetKey', 'assetVersion'], 'region base')
   const { assetKey, assetVersion, ...physicalBase } = base
   const output = avgRecord(r.output, ['contentHash', 'mimeType', 'byteSize', 'width', 'height', 'pixelHash', 'hasAlpha'], 'region output')
@@ -58,7 +59,7 @@ export function parseAvgImageRegionCompositeReceiptV3(value: unknown): AvgImageR
     const g = avgRecord(value, ['source', 'target', 'featherPx'], label)
     return { source: parsePixelRect(g.source, label), target: parsePixelRect(g.target, label), featherPx: avgNumber(g.featherPx, label, 0, 16) }
   }, 4)
-  if (!geometry.length) throw new Error('[avg-composite] 合成回执缺少实际几何')
+  if (!geometry.length) throw new SfProjectCopyError("/source_0298a4464377c14d376e7c43", '[avg-composite] 合成回执缺少实际几何')
   return { schema: r.schema, version: 3, processor: AVG_IMAGE_PROCESSOR_V3, recipeHash: avgHash(r.recipeHash, 'region recipeHash'), source,
     base: { ...parsedBase, assetKey: avgKey(assetKey, 'region base.assetKey'), assetVersion: avgNumber(assetVersion, 'region base.assetVersion', 1, 1_000_000) },
     inputProof: parseAvgRegionInputProofV1(r.inputProof), output: { ...parsedOutput, pixelHash: avgHash(pixelHash, 'region output.pixelHash'), hasAlpha: avgBoolean(hasAlpha, 'region output.hasAlpha') },
@@ -78,7 +79,7 @@ export async function assertAvgImageRegionCompositeReceiptV3(recipeInput: AvgIma
     || !sameAvgRegionValueV1(receipt.geometry, geometry) || receipt.preservation.regionPixelCount !== regionPixels
     || !sameAvgRegionValueV1(recipe.baseReference, { assetKey: receipt.base.assetKey, assetVersion: receipt.base.assetVersion, contentHash: receipt.base.contentHash })
     || receipt.base.width !== recipe.width || receipt.base.height !== recipe.height || receipt.output.width !== recipe.width || receipt.output.height !== recipe.height) {
-    throw new Error('[avg-composite] 合成回执未绑定准确配方、基准、几何或输出')
+    throw new SfProjectCopyError("/source_3ee44c3b9b777f7381505feb", '[avg-composite] 合成回执未绑定准确配方、基准、几何或输出')
   }
   return receipt
 }

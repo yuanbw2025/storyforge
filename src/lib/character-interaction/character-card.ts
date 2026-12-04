@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {createChatPrivateCharacterV1, parseChatPrivateCharactersV1, type ChatCharacterCardOriginV1} from './private-character'
 
 export const CHAT_CARD_FILE_LIMIT = 16 * 1024 * 1024
@@ -7,7 +8,7 @@ export interface ChatCharacterCardPreviewV1 {
   name: string; background: string; personality: string; voice: string
   scenario: string; origin: ChatCharacterCardOriginV1
 }
-function fail(message: string): never {throw new Error(`角色卡：${message}`)}
+function fail(message: string): never {throw ((sfErrorP0) => new SfProjectCopyError("/source_63bf7d9a31a793c310f0a270", `角色卡：${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)}
 function object(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) fail('需要 JSON 对象')
   return value as Record<string, unknown>

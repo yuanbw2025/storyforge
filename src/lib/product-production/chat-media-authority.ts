@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import {db} from '../db/schema'
 import type {ProductBuildRecordV1, ProductProductionCommandV1, WorkspaceScope} from '../types'
@@ -13,7 +14,7 @@ export const CHAT_MEDIA_REVIEW_ARTIFACT = 'media.chat-review'
 export const CHAT_MEDIA_AUTHOR_GATE = 'media.chat-author-gate'
 export const CHAT_MEDIA_SELECTION_ARTIFACT = 'media.chat-selection'
 type Command = Extract<ProductProductionCommandV1, {type: 'resolve-blocker'}>
-function fail(message: string): never {throw new Error(`[chat-media-authority] ${message}`)}
+function fail(message: string): never {throw ((sfErrorP0) => new SfProjectCopyError("/source_81eed12bd5a0f987f1ed80a1", `[chat-media-authority] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)}
 
 /** Read exactly the current Build's accepted review and original bytes. This
  * does not borrow Release assets, write an approval, or invoke a provider. */

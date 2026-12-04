@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { LangCode } from '../../i18n/catalog'
 import { productProductionText } from '../../i18n/product-production'
 import type {ChatNarrativeProductionSourceV1, ChatSituationCandidatesV1} from './narrative-production'
@@ -8,7 +9,7 @@ import {parseChatOpeningDevelopmentV3} from './opening-development'
 
 export const CHAT_OPENING_REVIEW_PROOF_PRODUCER_V1 = 'chat-opening-review-v13'
 const proofChecks = {'viable-agency': 'agency', 'open-development': 'development'} as const
-function fail(message: string): never {throw new Error(`[chat-opening-proof-citation] ${message}`)}
+function fail(message: string): never {throw ((sfErrorP0) => new SfProjectCopyError("/source_96f3d4115cd894d1a4e6fbd0", `[chat-opening-proof-citation] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)}
 function record(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) fail('需要完整对象')
   return value as Record<string, unknown>

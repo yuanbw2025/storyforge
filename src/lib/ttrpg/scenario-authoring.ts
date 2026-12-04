@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { RulePackV1, TtrpgCampaignContentV1, TtrpgCharacterTemplateV1, TtrpgProductionBriefV2 } from '../types'
 import { createCompleteTtrpgCharacterSheetV2 } from './character-sheet'
 import { evaluateRuleNumberExpressionV1 } from './rule-pack'
@@ -15,7 +16,7 @@ export interface TtrpgAuthoredScenarioV1 {
   quests: Array<{ key: string; title: string; objective: string; requiredConclusionKeys: string[] }>
   endings: Array<{ nodeKey: string; title: string; epilogue: string; requiredConclusionKeys: string[]; forbiddenConclusionKeys: string[] }>
 }
-function fail(message: string): never { throw new Error(`[ttrpg-scenario] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_0e02d17b498044e5880961c0", `[ttrpg-scenario] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 function object(value: unknown, fields: string[], label: string) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) fail(`${label} 必须为对象`)
   const row = value as Record<string, unknown>

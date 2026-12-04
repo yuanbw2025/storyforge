@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { canonicalProductProductionJsonV2 } from '../product-production/hash'
 import type {
   TextOpenWorldDirectorDecksV1,
@@ -9,7 +10,7 @@ import type {
 type KnowledgeProductionModeV1 = 'legacy' | 'governed-v18'
 
 function fail(message: string): never {
-  throw new Error(`[text-open-world-knowledge-production] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_2b4d86474d25814af8d34761", `[text-open-world-knowledge-production] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function same(left: unknown, right: unknown): boolean {

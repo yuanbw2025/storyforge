@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   ProductBuildArtifactRecordV1,
   ProductBuildRecordV1,
@@ -43,14 +44,14 @@ export interface ProductProductionPortableTaskUsageV1 {
 
 function evidenceRecord(value: unknown, label: string): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
-    throw new Error(`[product-production-evidence] ${label} 必须是对象`)
+    throw ((sfErrorP05) => new SfProjectCopyError("/source_0d40c36bdae0527348243b6b", `[product-production-evidence] ${sfErrorP05} 必须是对象`, {p0: sfErrorP05}))(`${(label)}`)
   }
   return value as Record<string, unknown>
 }
 
 function safeNonNegativeInteger(value: unknown, label: string): number {
   if (!Number.isSafeInteger(value) || Number(value) < 0) {
-    throw new Error(`[product-production-evidence] ${label} 必须是非负整数`)
+    throw ((sfErrorP04) => new SfProjectCopyError("/source_1c4a75367fb5ec061775a204", `[product-production-evidence] ${sfErrorP04} 必须是非负整数`, {p0: sfErrorP04}))(`${(label)}`)
   }
   return Number(value)
 }
@@ -61,11 +62,11 @@ function portableUsage(value: unknown, label: string): ProductProductionPortable
     'modelCalls', 'inputTokens', 'outputTokens', 'mediaCalls', 'costUsd', 'durationMs', 'storageBytes',
   ]
   if (Object.keys(row).some(key => !exact.includes(key)) || exact.some(key => !(key in row))) {
-    throw new Error(`[product-production-evidence] ${label} 字段不精确`)
+    throw ((sfErrorP03) => new SfProjectCopyError("/source_bc412d111d5701de85d84b23", `[product-production-evidence] ${sfErrorP03} 字段不精确`, {p0: sfErrorP03}))(`${(label)}`)
   }
   const costUsd = row.costUsd
   if (costUsd !== null && (typeof costUsd !== 'number' || !Number.isFinite(costUsd) || costUsd < 0)) {
-    throw new Error(`[product-production-evidence] ${label}.costUsd 无效`)
+    throw ((sfErrorP02) => new SfProjectCopyError("/source_d5b441a0ea4cdb086a99c5af", `[product-production-evidence] ${sfErrorP02}.costUsd 无效`, {p0: sfErrorP02}))(`${(label)}`)
   }
   return {
     modelCalls: safeNonNegativeInteger(row.modelCalls, `${label}.modelCalls`),
@@ -89,18 +90,18 @@ export function parseProductProductionPortableTaskLedgerV1(input: {
 }): ProductProductionPortableTaskLedgerEntryV1[] {
   let parsed: unknown
   try { parsed = JSON.parse(input.budgetLedgerJson) } catch {
-    throw new Error('[product-production-evidence] budget ledger JSON 损坏')
+    throw new SfProjectCopyError("/source_bbad2d7cff38f524e0b6fcdc", '[product-production-evidence] budget ledger JSON 损坏')
   }
   const ledger = evidenceRecord(parsed, 'budget ledger')
   if (ledger.schema !== 'storyforge.product-production-budget-ledger'
     || ![1, 2].includes(Number(ledger.version))) {
-    throw new Error('[product-production-evidence] budget ledger 版本无效')
+    throw new SfProjectCopyError("/source_df291859eb435e98fe7c8419", '[product-production-evidence] budget ledger 版本无效')
   }
   const tasks = evidenceRecord(ledger.tasks, 'budget ledger.tasks')
   const planKeys = [...input.plan.tasks.map(task => task.taskKey)].sort()
   const ledgerKeys = Object.keys(tasks).sort()
   if (JSON.stringify(planKeys) !== JSON.stringify(ledgerKeys)) {
-    throw new Error('[product-production-evidence] terminal ledger 未精确覆盖 Plan tasks')
+    throw new SfProjectCopyError("/source_d780b5712b4b679f2e4b1b38", '[product-production-evidence] terminal ledger 未精确覆盖 Plan tasks')
   }
   return planKeys.map(taskKey => {
     const row = evidenceRecord(tasks[taskKey], `budget ledger.tasks.${taskKey}`)
@@ -117,7 +118,7 @@ export function parseProductProductionPortableTaskLedgerV1(input: {
       || !Array.isArray(row.passedGateIds)
       || row.passedGateIds.some(gate => typeof gate !== 'string' || !gate.trim())
       || new Set(row.passedGateIds).size !== row.passedGateIds.length) {
-      throw new Error(`[product-production-evidence] terminal ledger task 无效:${taskKey}`)
+      throw ((sfErrorP0) => new SfProjectCopyError("/source_272ee62247d16e39f78a26e6", `[product-production-evidence] terminal ledger task 无效:${sfErrorP0}`, {p0: sfErrorP0}))(`${(taskKey)}`)
     }
     return {
       taskKey,

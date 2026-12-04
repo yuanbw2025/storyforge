@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { canonicalStringify, hashCanonicalValue } from '../agent/run/hash'
 import { parseAvgSpeechProtocolV1, type AvgSpeechProtocolV1 } from './voice-request-contract'
 
@@ -28,5 +29,5 @@ export function assertAvgLocalVoiceServiceV1(value: unknown) {
     provider: AVG_LOCAL_VOICE_PROVIDER_V1, model: AVG_LOCAL_VOICE_MODEL_V1, modelRevision: AVG_LOCAL_VOICE_REVISION_V1,
     voices: [...AVG_LOCAL_VOICE_IDS_V1], locale: 'zh-CN', outputFormat: 'wav', maximumInputCharacters: 256,
     supportsInstructions: true, maximumInstructionsCharacters: 2048, speedRange: null, license: 'Apache-2.0', voiceMode: 'fixed-preset' }
-  if (canonicalStringify(value) !== canonicalStringify(expected)) throw new Error('[avg-voice] 本地配音服务版本、音色或能力与冻结方案不一致')
+  if (canonicalStringify(value) !== canonicalStringify(expected)) throw new SfProjectCopyError("/source_1414958df01e49775b45bd73", '[avg-voice] 本地配音服务版本、音色或能力与冻结方案不一致')
 }

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { bytesToHex } from '@noble/hashes/utils.js'
 import { marked } from 'marked'
 import TurndownService from 'turndown'
@@ -105,10 +106,10 @@ interface StoryforgeMemoryIndexEnvelopeV1 {
 function currentProjectionWorkspaceUid(documents: readonly ProjectionDocumentV1[]): string {
   const workspaceUid = documents[0]?.identity.workspaceUid
   if (!isWorkspaceUid(workspaceUid)) {
-    throw new Error('[memory-workspace] 当前投影缺少有效 Workspace 身份')
+    throw new SfProjectCopyError("/source_aaa2f7dcd6f0e1d43165c819", '[memory-workspace] 当前投影缺少有效 Workspace 身份')
   }
   if (documents.some(document => document.identity.workspaceUid !== workspaceUid)) {
-    throw new Error('[memory-workspace] 当前投影混入了其他 Workspace 身份')
+    throw new SfProjectCopyError("/source_09223f41454444404a89cf2f", '[memory-workspace] 当前投影混入了其他 Workspace 身份')
   }
   return workspaceUid
 }
@@ -134,11 +135,11 @@ function portableSegment(value: string): string {
 
 function assertRelativePath(relativePath: string): string[] {
   if (!relativePath || relativePath.startsWith('/') || relativePath.includes('\\')) {
-    throw new Error(`[memory-workspace] 非法相对路径: ${relativePath}`)
+    throw ((sfErrorP063) => new SfProjectCopyError("/source_82bd4ccd18b54c6d3737e2c3", `[memory-workspace] 非法相对路径: ${sfErrorP063}`, {p0: sfErrorP063}))(`${(relativePath)}`)
   }
   const parts = relativePath.split('/')
   if (parts.some(part => !part || part === '.' || part === '..' || part.includes('\0'))) {
-    throw new Error(`[memory-workspace] 非法相对路径: ${relativePath}`)
+    throw ((sfErrorP062) => new SfProjectCopyError("/source_82bd4ccd18b54c6d3737e2c3", `[memory-workspace] 非法相对路径: ${sfErrorP062}`, {p0: sfErrorP062}))(`${(relativePath)}`)
   }
   return parts
 }
@@ -178,11 +179,11 @@ async function fileAt(root: FileSystemDirectoryHandle, relativePath: string): Pr
 
 async function boundedWorkspaceFileBytes(file: File, relativePath: string): Promise<ArrayBuffer> {
   if (Number.isFinite(file.size) && file.size > WORKSPACE_FILE_SCAN_MAX_BYTES_V1) {
-    throw new Error(`[memory-workspace] 文件超过单文件扫描上限: ${relativePath}`)
+    throw ((sfErrorP061) => new SfProjectCopyError("/source_7918194261c5c2c4023b759e", `[memory-workspace] 文件超过单文件扫描上限: ${sfErrorP061}`, {p0: sfErrorP061}))(`${(relativePath)}`)
   }
   const bytes = await file.arrayBuffer()
   if (bytes.byteLength > WORKSPACE_FILE_SCAN_MAX_BYTES_V1) {
-    throw new Error(`[memory-workspace] 文件超过单文件扫描上限: ${relativePath}`)
+    throw ((sfErrorP060) => new SfProjectCopyError("/source_7918194261c5c2c4023b759e", `[memory-workspace] 文件超过单文件扫描上限: ${sfErrorP060}`, {p0: sfErrorP060}))(`${(relativePath)}`)
   }
   return bytes
 }
@@ -198,7 +199,7 @@ async function assertWorkspaceFilePreimage(
 ): Promise<ArrayBuffer | null> {
   const bytes = file == null ? null : await boundedWorkspaceFileBytes(file, relativePath)
   if ((bytes == null ? null : await workspaceByteHash(bytes)) !== expectedByteHash) {
-    throw new Error(`[memory-workspace] 硬盘文件已变化，拒绝覆盖，请重新检查: ${relativePath}`)
+    throw ((sfErrorP059) => new SfProjectCopyError("/source_6e9ca0033940fca8a8277c77", `[memory-workspace] 硬盘文件已变化，拒绝覆盖，请重新检查: ${sfErrorP059}`, {p0: sfErrorP059}))(`${(relativePath)}`)
   }
   return bytes
 }
@@ -241,7 +242,7 @@ async function writeFileAt(
 function projectionSpec(tableName: string): WorkspaceProjectionSpecV1 {
   const spec = PROJECT_TABLES.find(candidate => candidate.name === tableName)?.workspaceProjection
   if (!spec || spec.classification !== 'editable') {
-    throw new Error(`[memory-workspace] ${tableName} 未登记可编辑文件投影`)
+    throw ((sfErrorP058) => new SfProjectCopyError("/source_23b1c441dd1928ce355fe0f9", `[memory-workspace] ${sfErrorP058} 未登记可编辑文件投影`, {p0: sfErrorP058}))(`${(tableName)}`)
   }
   return spec
 }
@@ -261,7 +262,7 @@ async function readCurrentPortableRoots(projectId: number): Promise<{
   for (const world of worlds) {
     if (!world.id || !isCurrentWorldCode(world.identityKind, world.code)
       || worldIds.has(world.id) || worldCodes.has(world.code)) {
-      throw new Error(`[memory-workspace] World ${world.id ?? '?'} 缺少唯一、有效的当前身份`)
+      throw ((sfErrorP057) => new SfProjectCopyError("/source_f67c0d06a12bc048dec9a0dc", `[memory-workspace] World ${sfErrorP057} 缺少唯一、有效的当前身份`, {p0: sfErrorP057}))(`${(world.id ?? '?')}`)
     }
     worldIds.add(world.id)
     worldCodes.add(world.code)
@@ -269,7 +270,7 @@ async function readCurrentPortableRoots(projectId: number): Promise<{
   const workCodes = new Set<string>()
   for (const work of works) {
     if (!work.id || !worldIds.has(work.worldId) || !isWorkCode(work.code) || workCodes.has(work.code)) {
-      throw new Error(`[memory-workspace] Work ${work.id ?? '?'} 缺少唯一、有效的当前身份或 World owner`)
+      throw ((sfErrorP056) => new SfProjectCopyError("/source_c1b91a11da9287a9a096af78", `[memory-workspace] Work ${sfErrorP056} 缺少唯一、有效的当前身份或 World owner`, {p0: sfErrorP056}))(`${(work.id ?? '?')}`)
     }
     workCodes.add(work.code)
   }
@@ -441,14 +442,14 @@ function assertExactObjectKeys(
   const unknown = Object.keys(value).filter(key => !expectedSet.has(key))
   const missing = expected.filter(key => !Object.prototype.hasOwnProperty.call(value, key))
   if (unknown.length || missing.length) {
-    throw new Error(`${label} 字段不匹配（未知: ${unknown.join(',') || '无'}；缺少: ${missing.join(',') || '无'}）`)
+    throw ((sfErrorP055, sfErrorP111, sfErrorP2) => new SfProjectCopyError("/source_b2aa699cd33c3a583ad8af30", `${sfErrorP055} 字段不匹配（未知: ${sfErrorP111}；缺少: ${sfErrorP2}）`, {p0: sfErrorP055, p1: sfErrorP111, p2: sfErrorP2}))(`${(label)}`, `${(unknown.join(',') || '无')}`, `${(missing.join(',') || '无')}`)
   }
 }
 
 function strictString(value: unknown, field: string, nonEmpty = false): string {
-  if (typeof value !== 'string') throw new Error(`${field} 必须是字符串`)
+  if (typeof value !== 'string') throw ((sfErrorP054) => new SfProjectCopyError("/source_105f4c9e14088064ffa0f788", `${sfErrorP054} 必须是字符串`, {p0: sfErrorP054}))(`${(field)}`)
   const normalized = value.trim()
-  if (nonEmpty && !normalized) throw new Error(`${field} 不得为空`)
+  if (nonEmpty && !normalized) throw ((sfErrorP053) => new SfProjectCopyError("/source_96eca5170efc9cd1f27e8a00", `${sfErrorP053} 不得为空`, {p0: sfErrorP053}))(`${(field)}`)
   return normalized
 }
 
@@ -458,14 +459,14 @@ function strictNullableString(value: unknown, field: string): string | null {
 
 function strictGenres(value: unknown, field: string): string[] {
   if (!Array.isArray(value) || value.some(item => typeof item !== 'string')) {
-    throw new Error(`${field} 必须是字符串数组`)
+    throw ((sfErrorP052) => new SfProjectCopyError("/source_e5af7f28cd64b084bce38f83", `${sfErrorP052} 必须是字符串数组`, {p0: sfErrorP052}))(`${(field)}`)
   }
   return [...value]
 }
 
 function strictStringList(value: unknown, field: string): string[] {
   if (!Array.isArray(value) || value.some(item => typeof item !== 'string')) {
-    throw new Error(`${field} 必须是字符串列表`)
+    throw ((sfErrorP051) => new SfProjectCopyError("/source_66289ed235519ca76ab5fc4d", `${sfErrorP051} 必须是字符串列表`, {p0: sfErrorP051}))(`${(field)}`)
   }
   return value.map(item => item.trim()).filter(Boolean)
 }
@@ -474,20 +475,20 @@ function parseStoredStringList(value: string | undefined, field: string): string
   try {
     return strictStringList(JSON.parse(value || '[]'), field)
   } catch (error) {
-    throw new Error(`[memory-workspace] ${field} 不是有效字符串列表：${(error as Error).message}`)
+    throw ((sfErrorP050, sfErrorP110) => new SfProjectCopyError("/source_931fbae9cbc19b4750f381ae", `[memory-workspace] ${sfErrorP050} 不是有效字符串列表：${sfErrorP110}`, {p0: sfErrorP050, p1: sfErrorP110}))(`${(field)}`, `${((error as Error).message)}`)
   }
 }
 
 function strictNumber(value: unknown, field: string, integer = false): number {
   if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || (integer && !Number.isInteger(value))) {
-    throw new Error(`${field} 必须是${integer ? '非负整数' : '非负数字'}`)
+    throw ((sfErrorP049, sfErrorP19) => new SfProjectCopyError("/source_bc688100c990ee1f02d4dad2", `${sfErrorP049} 必须是${sfErrorP19}`, {p0: sfErrorP049, p1: sfErrorP19}))(`${(field)}`, `${(integer ? '非负整数' : '非负数字')}`)
   }
   return value
 }
 
 function strictEnum(value: unknown, field: string, allowed: ReadonlySet<string>): string {
   if (typeof value !== 'string' || !allowed.has(value)) {
-    throw new Error(`${field} 不是允许的枚举值`)
+    throw ((sfErrorP048) => new SfProjectCopyError("/source_ec811761bf6d3ab7c57f5c46", `${sfErrorP048} 不是允许的枚举值`, {p0: sfErrorP048}))(`${(field)}`)
   }
   return value
 }
@@ -501,7 +502,7 @@ function normalizeWorkspaceSemanticV1(
     const normalized = {
       name: strictString(semanticValue.name, 'name', true),
       enableMultiWorld: (() => {
-        if (typeof semanticValue.enableMultiWorld !== 'boolean') throw new Error('enableMultiWorld 必须是布尔值')
+        if (typeof semanticValue.enableMultiWorld !== 'boolean') throw new SfProjectCopyError("/source_5ec995bd53416085b32d2569", 'enableMultiWorld 必须是布尔值')
         return semanticValue.enableMultiWorld
       })(),
     }
@@ -528,7 +529,7 @@ function normalizeWorkspaceSemanticV1(
       methodologyId: strictNullableString(semanticValue.methodologyId, 'methodologyId'),
       includeCultivationProgressInAI: (() => {
         if (typeof semanticValue.includeCultivationProgressInAI !== 'boolean') {
-          throw new Error('includeCultivationProgressInAI 必须是布尔值')
+          throw new SfProjectCopyError("/source_9b3b27bb765ba5c5e4345181", 'includeCultivationProgressInAI 必须是布尔值')
         }
         return semanticValue.includeCultivationProgressInAI
       })(),
@@ -581,7 +582,7 @@ function normalizeWorkspaceSemanticV1(
     assertExactObjectKeys(semanticValue, CREATIVE_RULES_DISK_FIELDS, '创作规则')
     const povLabel = strictString(semanticValue.叙事视角, '叙事视角', true)
     const narrativePOV = POV_FROM_DISK[povLabel]
-    if (!narrativePOV) throw new Error('叙事视角必须是第一人称、第三人称有限、第三人称全知或多视角')
+    if (!narrativePOV) throw new SfProjectCopyError("/source_0a4fc8afa1bc8f2952bdb48c", '叙事视角必须是第一人称、第三人称有限、第三人称全知或多视角')
     const normalized = {
       写作风格: strictString(semanticValue.写作风格, '写作风格'),
       叙事视角: povLabel,
@@ -603,7 +604,7 @@ function normalizeWorkspaceSemanticV1(
       compareAndSetFields: Object.values(CREATIVE_RULES_FIELD_MAP),
     }
   }
-  throw new Error(`[memory-workspace] ${tableName} 没有登记反向字段映射`)
+  throw ((sfErrorP047) => new SfProjectCopyError("/source_208daa046c7c498e56d4920e", `[memory-workspace] ${sfErrorP047} 没有登记反向字段映射`, {p0: sfErrorP047}))(`${(tableName)}`)
 }
 
 function chapterSemantic(chapter: Chapter): Record<string, unknown> {
@@ -630,7 +631,7 @@ function storyCoreSemantic(row: StoryCore): Record<string, unknown> {
 
 function creativeRulesSemantic(row: CreativeRules): Record<string, unknown> {
   const pov = POV_TO_DISK[row.narrativePOV]
-  if (!pov) throw new Error(`[memory-workspace] creativeRules#${row.id ?? '?'} 叙事视角无效`)
+  if (!pov) throw ((sfErrorP046) => new SfProjectCopyError("/source_07d5c6cc780134b3169ab3d2", `[memory-workspace] creativeRules#${sfErrorP046} 叙事视角无效`, {p0: sfErrorP046}))(`${(row.id ?? '?')}`)
   return {
     写作风格: row.writingStyle ?? '',
     叙事视角: pov,
@@ -777,7 +778,7 @@ async function buildWorkspaceProjectionWithChapterSourcesV1(
 
   for (const work of works.sort((left, right) => left.code!.localeCompare(right.code!))) {
     const world = worldById.get(work.worldId)
-    if (!world) throw new Error(`[memory-workspace] Work ${work.id} 缺少同项目 World`)
+    if (!world) throw ((sfErrorP045) => new SfProjectCopyError("/source_ff249382cf674eeda8b2c7a6", `[memory-workspace] Work ${sfErrorP045} 缺少同项目 World`, {p0: sfErrorP045}))(`${(work.id)}`)
     documents.push(await createProjectionDocument({
       projectId, workspaceUid, tableName: 'works', recordId: work.id!,
       worldCode: world.code, workCode: work.code,
@@ -799,14 +800,14 @@ async function buildWorkspaceProjectionWithChapterSourcesV1(
       const workId = (row as typeof row & { workId?: number }).workId
       const work = workId == null ? undefined : workById.get(workId)
       if (!row.id || !work) {
-        throw new Error(`[memory-workspace] ${tableName}#${row.id ?? '?'} 缺少明确 Work owner`)
+        throw ((sfErrorP044, sfErrorP18) => new SfProjectCopyError("/source_523bffe3b2fc1ed30395afc7", `[memory-workspace] ${sfErrorP044}#${sfErrorP18} 缺少明确 Work owner`, {p0: sfErrorP044, p1: sfErrorP18}))(`${(tableName)}`, `${(row.id ?? '?')}`)
       }
       if (seenWorkIds.has(work.id!)) {
-        throw new Error(`[memory-workspace] Work ${work.id} 存在多份 ${tableName} 单例，拒绝生成歧义文件`)
+        throw ((sfErrorP043, sfErrorP17) => new SfProjectCopyError("/source_5071d779935e29be343b9fcb", `[memory-workspace] Work ${sfErrorP043} 存在多份 ${sfErrorP17} 单例，拒绝生成歧义文件`, {p0: sfErrorP043, p1: sfErrorP17}))(`${(work.id)}`, `${(tableName)}`)
       }
       seenWorkIds.add(work.id!)
       const world = worldById.get(work.worldId)
-      if (!world) throw new Error(`[memory-workspace] ${tableName}#${row.id} 的 World owner 无效`)
+      if (!world) throw ((sfErrorP042, sfErrorP16) => new SfProjectCopyError("/source_0c66f926b404e946b142cd5f", `[memory-workspace] ${sfErrorP042}#${sfErrorP16} 的 World owner 无效`, {p0: sfErrorP042, p1: sfErrorP16}))(`${(tableName)}`, `${(row.id)}`)
       documents.push(await createProjectionDocument({
         projectId,
         workspaceUid,
@@ -829,9 +830,9 @@ async function buildWorkspaceProjectionWithChapterSourcesV1(
   for (const chapter of chapters.sort((left, right) => left.order - right.order || (left.id ?? 0) - (right.id ?? 0))) {
     const workId = (chapter as Chapter & { workId?: number }).workId
     const work = workId == null ? undefined : workById.get(workId)
-    if (!work) throw new Error(`[memory-workspace] Chapter ${chapter.id} 缺少 Work owner`)
+    if (!work) throw ((sfErrorP041) => new SfProjectCopyError("/source_9aa0cf1173536f3e202dd485", `[memory-workspace] Chapter ${sfErrorP041} 缺少 Work owner`, {p0: sfErrorP041}))(`${(chapter.id)}`)
     const world = worldById.get(work.worldId)
-    if (!world) throw new Error(`[memory-workspace] Chapter ${chapter.id} 的 World owner 无效`)
+    if (!world) throw ((sfErrorP040) => new SfProjectCopyError("/source_5ab2066c05e44e602ea5f8d0", `[memory-workspace] Chapter ${sfErrorP040} 的 World owner 无效`, {p0: sfErrorP040}))(`${(chapter.id)}`)
     chapterSources?.set(chapter.id!, {
       id: chapter.id!, recordPreimage: canonicalStringify(chapter),
       scope: { projectId, worldId: work.worldId, workId: work.id! },
@@ -856,7 +857,7 @@ function assertDocumentIdentity(
   raw: unknown,
   expected: ProjectionDocumentV1,
 ): asserts raw is StoryforgeDocumentEnvelopeV1['storyforge'] {
-  if (!raw || typeof raw !== 'object') throw new Error('缺少 storyforge 文档身份')
+  if (!raw || typeof raw !== 'object') throw new SfProjectCopyError("/source_1557aaaf9ef5c6bdc74fc384", '缺少 storyforge 文档身份')
   const identity = raw as Record<string, unknown>
   if (
     identity.version !== 1
@@ -867,7 +868,7 @@ function assertDocumentIdentity(
     || identity.tableName !== expected.binding.tableName
     || (expected.identity.worldCode != null && identity.worldCode !== expected.identity.worldCode)
     || (expected.identity.workCode != null && identity.workCode !== expected.identity.workCode)
-  ) throw new Error('storyforge 文档身份、作用域或 schema 不匹配')
+  ) throw new SfProjectCopyError("/source_ccf7d6e75fb8ed5672f24b73", 'storyforge 文档身份、作用域或 schema 不匹配')
 }
 
 async function parseProjectionDocument(
@@ -887,7 +888,7 @@ async function parseProjectionDocument(
         workspaceDirty: decoded.index.workspaceDirty,
         runs: decoded.index.runs,
       }) !== decoded.index.indexHash) {
-      throw new Error('记忆产物索引格式或 hash 无效')
+      throw new SfProjectCopyError("/source_f25777ee05eea47a70a33572", '记忆产物索引格式或 hash 无效')
     }
     semanticValue = decoded.index as unknown as Record<string, unknown>
     return { semanticValue, canonicalHash: await hashCanonicalValue(semanticValue) }
@@ -898,19 +899,19 @@ async function parseProjectionDocument(
     assertTrustedProjectBackup(decoded.backup)
     const backupWorkspaceUid = (decoded.backup.project as Project).workspaceUid
     if (backupWorkspaceUid !== expected.identity.workspaceUid) {
-      throw new Error('恢复胶囊 workspaceUid 与工作区身份不匹配')
+      throw new SfProjectCopyError("/source_5396582a8e6bb55157453354", '恢复胶囊 workspaceUid 与工作区身份不匹配')
     }
     semanticValue = decoded.backup as unknown as Record<string, unknown>
     return { semanticValue, canonicalHash: await hashCanonicalValue(semanticValue) }
   }
   if (expected.binding.codec === 'markdown-frontmatter') {
     const normalized = normalizeLineEndings(text)
-    if (!normalized.startsWith('---\n')) throw new Error('Markdown 缺少 YAML front matter')
+    if (!normalized.startsWith('---\n')) throw new SfProjectCopyError("/source_b55b8f53941ecb7a11c75b98", 'Markdown 缺少 YAML front matter')
     const marker = normalized.indexOf('\n---\n', 4)
-    if (marker < 0) throw new Error('Markdown front matter 未闭合')
+    if (marker < 0) throw new SfProjectCopyError("/source_a32783450f1d11810ad6c76c", 'Markdown front matter 未闭合')
     const header = parseYaml(normalized.slice(4, marker)) as Partial<StoryforgeDocumentEnvelopeV1>
     assertDocumentIdentity(header?.storyforge, expected)
-    if (!header.data || typeof header.data !== 'object') throw new Error('Markdown 缺少 data 元数据')
+    if (!header.data || typeof header.data !== 'object') throw new SfProjectCopyError("/source_afa049186a0b97573f204a99", 'Markdown 缺少 data 元数据')
     semanticValue = {
       ...header.data,
       contentMarkdown: normalized.slice(marker + 5),
@@ -921,7 +922,7 @@ async function parseProjectionDocument(
       : parseYaml(text) as Partial<StoryforgeDocumentEnvelopeV1>
     assertDocumentIdentity(decoded?.storyforge, expected)
     if (!decoded.data || typeof decoded.data !== 'object' || Array.isArray(decoded.data)) {
-      throw new Error('结构化文档缺少 data 对象')
+      throw new SfProjectCopyError("/source_e4b76f492195d4920ea8ee46", '结构化文档缺少 data 对象')
     }
     semanticValue = decoded.data
   }
@@ -989,7 +990,7 @@ async function readManifest(root: FileSystemDirectoryHandle): Promise<WorkspaceM
   const parsed = JSON.parse(raw) as WorkspaceManifestV1
   const { manifestHash, ...body } = parsed
   if (parsed.version !== 1 || await hashCanonicalValue(body) !== manifestHash) {
-    throw new Error('[memory-workspace] manifest 完整性校验失败')
+    throw new SfProjectCopyError("/source_d82c6bc6eb70a967717c3112", '[memory-workspace] manifest 完整性校验失败')
   }
   return parsed
 }
@@ -1021,16 +1022,16 @@ async function buildWorkspaceSelfCheckWithChapterSourcesV1(
         // identity: external editors can preserve both size and lastModified.
         const declaredBytes = Number.isFinite(file.size) && file.size > 0 ? file.size : 0
         if (declaredBytes > WORKSPACE_FILE_SCAN_MAX_BYTES_V1) {
-          throw new Error(`[memory-workspace] 文件超过单文件扫描上限: ${document.binding.relativePath}`)
+          throw ((sfErrorP039) => new SfProjectCopyError("/source_7918194261c5c2c4023b759e", `[memory-workspace] 文件超过单文件扫描上限: ${sfErrorP039}`, {p0: sfErrorP039}))(`${(document.binding.relativePath)}`)
         }
         if (scannedBytes >= WORKSPACE_SCAN_MAX_TOTAL_BYTES_V1
           || declaredBytes > WORKSPACE_SCAN_MAX_TOTAL_BYTES_V1 - scannedBytes) {
-          throw new Error(`[memory-workspace] 工作区本次扫描超过大小上限: ${document.binding.relativePath}`)
+          throw ((sfErrorP038) => new SfProjectCopyError("/source_9d2e98ec6b25ec99b04f7450", `[memory-workspace] 工作区本次扫描超过大小上限: ${sfErrorP038}`, {p0: sfErrorP038}))(`${(document.binding.relativePath)}`)
         }
         const bytes = await boundedWorkspaceFileBytes(file, document.binding.relativePath)
         scannedBytes += Math.max(declaredBytes, bytes.byteLength)
         if (scannedBytes > WORKSPACE_SCAN_MAX_TOTAL_BYTES_V1) {
-          throw new Error(`[memory-workspace] 工作区本次扫描超过大小上限: ${document.binding.relativePath}`)
+          throw ((sfErrorP037) => new SfProjectCopyError("/source_9d2e98ec6b25ec99b04f7450", `[memory-workspace] 工作区本次扫描超过大小上限: ${sfErrorP037}`, {p0: sfErrorP037}))(`${(document.binding.relativePath)}`)
         }
         fileByteHash = await workspaceByteHash(bytes)
         fileCanonicalHash = (await parseProjectionDocument(document, workspaceUtf8.decode(bytes))).canonicalHash
@@ -1133,7 +1134,7 @@ function candidatePatchForSemanticChanges(
       : CREATIVE_RULES_FIELD_MAP
     return Object.fromEntries(changed.map(key => {
       const internalField = fieldMap[key]
-      if (!internalField) throw new Error(`[memory-workspace] ${tableName} 磁盘字段 ${key} 没有 FIELD_REGISTRY 映射`)
+      if (!internalField) throw ((sfErrorP036, sfErrorP15) => new SfProjectCopyError("/source_298ac1f4ceaf021c23f9c041", `[memory-workspace] ${sfErrorP036} 磁盘字段 ${sfErrorP15} 没有 FIELD_REGISTRY 映射`, {p0: sfErrorP036, p1: sfErrorP15}))(`${(tableName)}`, `${(key)}`)
       return [internalField, fullPatch[internalField]]
     }))
   }
@@ -1142,9 +1143,9 @@ function candidatePatchForSemanticChanges(
 
 async function readProjectionRecord(document: ProjectionDocumentV1): Promise<Record<string, unknown>> {
   const table = PROJECT_TABLES.find(spec => spec.name === document.binding.tableName)?.table
-  if (!table) throw new Error(`[memory-workspace] ${document.binding.tableName} 未登记`)
+  if (!table) throw ((sfErrorP035) => new SfProjectCopyError("/source_f0993d0566fd9e3dcb3c7e9b", `[memory-workspace] ${sfErrorP035} 未登记`, {p0: sfErrorP035}))(`${(document.binding.tableName)}`)
   const record = await table.get(document.binding.recordId)
-  if (!record) throw new Error(`[memory-workspace] ${document.binding.tableName}#${document.binding.recordId} 已不存在`)
+  if (!record) throw ((sfErrorP034, sfErrorP14) => new SfProjectCopyError("/source_b9ea99c19aa56e497675801b", `[memory-workspace] ${sfErrorP034}#${sfErrorP14} 已不存在`, {p0: sfErrorP034, p1: sfErrorP14}))(`${(document.binding.tableName)}`, `${(document.binding.recordId)}`)
   return record as Record<string, unknown>
 }
 
@@ -1160,7 +1161,7 @@ export async function buildWorkspaceFileAdoptionCandidatesV1(input: {
 }): Promise<WorkspaceFileCandidateSetV1> {
   const report = await buildWorkspaceSelfCheckReportV1(input.projectId, input.root)
   if (input.expectedPlanHash != null && report.plan.planHash !== input.expectedPlanHash) {
-    throw new Error('[memory-workspace] 自检后项目或硬盘已变化，请重新检查')
+    throw new SfProjectCopyError("/source_1d70c6de6ee8cd9b4ec1999d", '[memory-workspace] 自检后项目或硬盘已变化，请重新检查')
   }
   const documents = await buildWorkspaceProjectionV1(input.projectId)
   const byId = new Map(documents.map(document => [document.identity.documentId, document]))
@@ -1170,13 +1171,13 @@ export async function buildWorkspaceFileAdoptionCandidatesV1(input: {
       || (input.includeConflicts === true && item.changeKind === 'conflict')
     if (!adoptable) continue
     const document = byId.get(item.identity.documentId)
-    if (!document) throw new Error(`[memory-workspace] 候选文档 ${item.identity.documentId} 已不存在`)
+    if (!document) throw ((sfErrorP033) => new SfProjectCopyError("/source_dce67ce4d42e221b40af2c7c", `[memory-workspace] 候选文档 ${sfErrorP033} 已不存在`, {p0: sfErrorP033}))(`${(item.identity.documentId)}`)
     const file = await fileAt(input.root, document.binding.relativePath)
-    if (file == null) throw new Error(`[memory-workspace] 候选文件 ${document.binding.relativePath} 已不存在`)
+    if (file == null) throw ((sfErrorP032) => new SfProjectCopyError("/source_c2542308bca0b22e80ed07a6", `[memory-workspace] 候选文件 ${sfErrorP032} 已不存在`, {p0: sfErrorP032}))(`${(document.binding.relativePath)}`)
     const bytes = await boundedWorkspaceFileBytes(file, document.binding.relativePath)
     const parsed = await parseProjectionDocument(document, workspaceUtf8.decode(bytes))
     if (await workspaceByteHash(bytes) !== item.fileByteHash || parsed.canonicalHash !== item.fileCanonicalHash) {
-      throw new Error(`[memory-workspace] 候选文件已变化，请重新检查: ${document.binding.relativePath}`)
+      throw ((sfErrorP031) => new SfProjectCopyError("/source_72629dc75ecde37e28f91202", `[memory-workspace] 候选文件已变化，请重新检查: ${sfErrorP031}`, {p0: sfErrorP031}))(`${(document.binding.relativePath)}`)
     }
     const normalized = normalizeWorkspaceSemanticV1(document.binding.tableName, parsed.semanticValue)
     const patch = candidatePatchForSemanticChanges(
@@ -1233,14 +1234,14 @@ async function scopeForWorkspaceCandidateV1(
   const workspaceScope = (await resolveWorkspaceOwnership(projectId)).scope
   if (candidate.tableName === 'works') {
     const work = await db.works.get(candidate.recordId)
-    if (!work) throw new Error(`[memory-workspace] Work ${candidate.recordId} 已不存在`)
+    if (!work) throw ((sfErrorP030) => new SfProjectCopyError("/source_7707ba2b1c8860cae2cc8273", `[memory-workspace] Work ${sfErrorP030} 已不存在`, {p0: sfErrorP030}))(`${(candidate.recordId)}`)
     return { projectId, worldId: work.worldId, workId: candidate.recordId }
   }
   if (candidate.tableName === 'chapters') {
     const chapter = await db.chapters.get(candidate.recordId) as (Chapter & { workId?: number }) | undefined
     const workId = chapter?.workId
     const work = workId == null ? undefined : await db.works.get(workId)
-    if (!chapter || !work) throw new Error(`[memory-workspace] Chapter ${candidate.recordId} 缺少有效 Work owner`)
+    if (!chapter || !work) throw ((sfErrorP029) => new SfProjectCopyError("/source_7c6530c27c8442a38c2d5f5b", `[memory-workspace] Chapter ${sfErrorP029} 缺少有效 Work owner`, {p0: sfErrorP029}))(`${(candidate.recordId)}`)
     return { projectId, worldId: work.worldId, workId: workId! }
   }
   if (candidate.tableName === 'storyCores' || candidate.tableName === 'creativeRules') {
@@ -1248,7 +1249,7 @@ async function scopeForWorkspaceCandidateV1(
     const record = await table.get(candidate.recordId) as ({ workId?: number } & Record<string, unknown>) | undefined
     const work = record?.workId == null ? undefined : await db.works.get(record.workId)
     if (!record || !work || work.projectId !== projectId) {
-      throw new Error(`[memory-workspace] ${candidate.tableName}#${candidate.recordId} 缺少有效 Work owner`)
+      throw ((sfErrorP028, sfErrorP13) => new SfProjectCopyError("/source_4d8a0b608ac890a8223b3b27", `[memory-workspace] ${sfErrorP028}#${sfErrorP13} 缺少有效 Work owner`, {p0: sfErrorP028, p1: sfErrorP13}))(`${(candidate.tableName)}`, `${(candidate.recordId)}`)
     }
     return { projectId, worldId: work.worldId, workId: work.id! }
   }
@@ -1274,10 +1275,10 @@ export async function adoptWorkspaceFileChangesV1(input: {
     includeConflicts,
   })
   if (candidateSet.blockedDocumentIds.length) {
-    throw new Error(`[memory-workspace] 仍有 ${candidateSet.blockedDocumentIds.length} 个冲突、额外或损坏文档待处理`)
+    throw ((sfErrorP027) => new SfProjectCopyError("/source_d52a3f553ed018478bbcab23", `[memory-workspace] 仍有 ${sfErrorP027} 个冲突、额外或损坏文档待处理`, {p0: sfErrorP027}))(`${(candidateSet.blockedDocumentIds.length)}`)
   }
   if (candidateSet.candidates.length === 0) {
-    throw new Error('[memory-workspace] 没有可采纳的本地改动')
+    throw new SfProjectCopyError("/source_13fa8159c8682ae2be59ecf0", '[memory-workspace] 没有可采纳的本地改动')
   }
   const impactPlan = await buildWorkspaceImpactPlanV1({
     projectId: input.projectId,
@@ -1300,7 +1301,7 @@ export async function adoptWorkspaceFileChangesV1(input: {
       },
     })
     if (result.written.length !== 1 || result.skipped.length || result.unknown.length || result.typeErrors.length) {
-      throw new Error(`[memory-workspace] 候选 ${candidate.candidateId} 采纳失败或已过期，请重新检查`)
+      throw ((sfErrorP026) => new SfProjectCopyError("/source_a5de455658a3b8b74533a8be", `[memory-workspace] 候选 ${sfErrorP026} 采纳失败或已过期，请重新检查`, {p0: sfErrorP026}))(`${(candidate.candidateId)}`)
     }
     if (candidate.tableName === 'chapters' && candidate.changedFields.includes('content')) {
       await propagateChapterEditStale(scope, candidate.recordId)
@@ -1312,7 +1313,7 @@ export async function adoptWorkspaceFileChangesV1(input: {
     ['file-changed', 'conflict', 'file-extra', 'invalid'].includes(item.changeKind)
   ))
   if (unresolved.length) {
-    throw new Error(`[memory-workspace] 已安全停止：采纳后仍有 ${unresolved.length} 项需重新核对`)
+    throw ((sfErrorP025) => new SfProjectCopyError("/source_802f167658df2241fc90dcf3", `[memory-workspace] 已安全停止：采纳后仍有 ${sfErrorP025} 项需重新核对`, {p0: sfErrorP025}))(`${(unresolved.length)}`)
   }
   const receipt = await synchronizeProjectChangesToFolderV1({
     projectId: input.projectId,
@@ -1346,7 +1347,7 @@ function assertProjectToFileSafe(
     item.changeKind === 'invalid' && approvedRecoveryDocuments.has(item.identity.documentId)
   ))
   if (blocked.length) {
-    throw new Error(`[memory-workspace] 存在 ${blocked.length} 个硬盘改动、冲突或损坏项，拒绝覆盖`)
+    throw ((sfErrorP024) => new SfProjectCopyError("/source_db230bc32c8ff5faf247114b", `[memory-workspace] 存在 ${sfErrorP024} 个硬盘改动、冲突或损坏项，拒绝覆盖`, {p0: sfErrorP024}))(`${(blocked.length)}`)
   }
 }
 
@@ -1387,7 +1388,7 @@ export async function synchronizeProjectChangesToFolderV1(input: {
 }): Promise<WorkspaceSyncReceiptV1> {
   const currentReport = await buildWorkspaceSelfCheckReportV1(input.projectId, input.root)
   if (currentReport.plan.planHash !== input.expectedPlanHash) {
-    throw new Error('[memory-workspace] 自检后项目或硬盘已变化，请重新检查')
+    throw new SfProjectCopyError("/source_1d70c6de6ee8cd9b4ec1999d", '[memory-workspace] 自检后项目或硬盘已变化，请重新检查')
   }
   const approvedDatabaseWins = new Set(input.approvedDatabaseWinsDocumentIds ?? [])
   const approvedRemovedDocuments = new Set(input.approvedRemovedDocumentIds ?? [])
@@ -1406,14 +1407,14 @@ export async function synchronizeProjectChangesToFolderV1(input: {
       && !approvedDatabaseWins.has(item.identity.documentId)
       && !approvedRecoveryDocuments.has(item.identity.documentId)) continue
     const document = byId.get(item.identity.documentId)
-    if (!document) throw new Error(`[memory-workspace] 计划文档 ${item.identity.documentId} 已不存在`)
+    if (!document) throw ((sfErrorP023) => new SfProjectCopyError("/source_5f67e74679305513577fab75", `[memory-workspace] 计划文档 ${sfErrorP023} 已不存在`, {p0: sfErrorP023}))(`${(item.identity.documentId)}`)
     if (document.canonicalHash !== item.databaseCanonicalHash) {
-      throw new Error(`[memory-workspace] 计划中的项目内容已变化，请重新检查: ${document.binding.relativePath}`)
+      throw ((sfErrorP022) => new SfProjectCopyError("/source_5bdbc31e151098f744488add", `[memory-workspace] 计划中的项目内容已变化，请重新检查: ${sfErrorP022}`, {p0: sfErrorP022}))(`${(document.binding.relativePath)}`)
     }
     const path = document.binding.relativePath
     const expectedByteHash = item.fileByteHash
     if (expectedByteHash === undefined) {
-      throw new Error(`[memory-workspace] 文件未通过实际内容核对，拒绝覆盖: ${path}`)
+      throw ((sfErrorP021) => new SfProjectCopyError("/source_7aaa0e56d500fa44eb7701ec", `[memory-workspace] 文件未通过实际内容核对，拒绝覆盖: ${sfErrorP021}`, {p0: sfErrorP021}))(`${(path)}`)
     }
     const previous = await assertWorkspaceFilePreimage(await fileAt(input.root, path), path, expectedByteHash)
     if (previous != null) {
@@ -1428,7 +1429,7 @@ export async function synchronizeProjectChangesToFolderV1(input: {
     const readBack = readBackFile == null ? null : await boundedWorkspaceFileBytes(readBackFile, path)
     if (readBack == null || await workspaceByteHash(readBack) !== await sha256Text(document.text)
       || (await parseProjectionDocument(document, workspaceUtf8.decode(readBack))).canonicalHash !== document.canonicalHash) {
-      throw new Error(`[memory-workspace] 写后回读失败: ${document.binding.relativePath}`)
+      throw ((sfErrorP020) => new SfProjectCopyError("/source_d391cbb9fb7a46c4e2fb44c3", `[memory-workspace] 写后回读失败: ${sfErrorP020}`, {p0: sfErrorP020}))(`${(document.binding.relativePath)}`)
     }
   }
 
@@ -1487,15 +1488,15 @@ export async function resolveWorkspaceConflictsUsingDatabaseV1(input: {
 }): Promise<WorkspaceSyncReceiptV1> {
   const report = await buildWorkspaceSelfCheckReportV1(input.projectId, input.root)
   if (report.plan.planHash !== input.expectedPlanHash) {
-    throw new Error('[memory-workspace] 自检后项目或硬盘已变化，请重新检查')
+    throw new SfProjectCopyError("/source_1d70c6de6ee8cd9b4ec1999d", '[memory-workspace] 自检后项目或硬盘已变化，请重新检查')
   }
   const conflicts = report.plan.items.filter(item => item.changeKind === 'conflict')
-  if (!conflicts.length) throw new Error('[memory-workspace] 没有需要选择项目版本的冲突')
+  if (!conflicts.length) throw new SfProjectCopyError("/source_5214bf41d776b82c7b35c27a", '[memory-workspace] 没有需要选择项目版本的冲突')
   const independentDiskChanges = report.plan.items.filter(item => (
     ['file-changed', 'file-extra', 'invalid'].includes(item.changeKind)
   ))
   if (independentDiskChanges.length) {
-    throw new Error('[memory-workspace] 另有独立本地改动或损坏项，请先分别处理')
+    throw new SfProjectCopyError("/source_74ad38167e1a54ab7767bbf7", '[memory-workspace] 另有独立本地改动或损坏项，请先分别处理')
   }
   return synchronizeProjectChangesToFolderV1({
     ...input,
@@ -1518,19 +1519,19 @@ export async function confirmMissingChapterFileDeletionsV1(input: {
   const chapterSources = new Map<number, ChapterDeletionSourceV1>()
   const report = await buildWorkspaceSelfCheckWithChapterSourcesV1(projectId, root, chapterSources)
   if (report.plan.planHash !== expectedPlanHash) {
-    throw new Error('[memory-workspace] 自检后项目或硬盘已变化，请重新检查')
+    throw new SfProjectCopyError("/source_1d70c6de6ee8cd9b4ec1999d", '[memory-workspace] 自检后项目或硬盘已变化，请重新检查')
   }
   const missing = report.plan.items.filter(item => item.changeKind === 'file-missing')
-  if (!missing.length) throw new Error('[memory-workspace] 没有待确认的缺失文件')
+  if (!missing.length) throw new SfProjectCopyError("/source_aaad792215910f952e49a7e1", '[memory-workspace] 没有待确认的缺失文件')
   const documents = await buildWorkspaceProjectionV1(projectId)
   const byId = new Map(documents.map(document => [document.identity.documentId, document]))
   const chapterDocuments = missing.map(item => {
     const document = byId.get(item.identity.documentId)
     if (!document || document.binding.tableName !== 'chapters') {
-      throw new Error('[memory-workspace] Workspace/World/Work、语义单例和恢复证据缺失只能恢复，不允许按文件删除根记录或语义正式记录')
+      throw new SfProjectCopyError("/source_fc871903d3c1beef196bb1de", '[memory-workspace] Workspace/World/Work、语义单例和恢复证据缺失只能恢复，不允许按文件删除根记录或语义正式记录')
     }
     if (document.canonicalHash !== item.databaseCanonicalHash) {
-      throw new Error('[memory-workspace] 确认后章节已变化，请重新检查')
+      throw new SfProjectCopyError("/source_99781cf6e27f261a943841c2", '[memory-workspace] 确认后章节已变化，请重新检查')
     }
     return document
   })
@@ -1538,9 +1539,9 @@ export async function confirmMissingChapterFileDeletionsV1(input: {
     ['file-changed', 'conflict', 'file-extra', 'invalid'].includes(item.changeKind)
   ))
   if (otherDiskRisks.length) {
-    throw new Error('[memory-workspace] 另有本地改动、冲突或损坏项，删除前必须先处理')
+    throw new SfProjectCopyError("/source_49a9bcef7ba45b35225c5fd0", '[memory-workspace] 另有本地改动、冲突或损坏项，删除前必须先处理')
   }
-  const changed = () => new Error('[memory-workspace] 章节、绑定或所属作品已变化，删除未执行，请重新检查')
+  const changed = () => new SfProjectCopyError("/source_87221b858ca1a9feb428ca9d", '[memory-workspace] 章节、绑定或所属作品已变化，删除未执行，请重新检查')
   // Capture only actual rows in a native read transaction. Rendering, hashing
   // and filesystem IO stay outside the transaction.
   const captured = await db.transaction('r', scopeTransactionTables(db.chapters, db.workspaceDocuments), async () => {
@@ -1580,7 +1581,7 @@ export async function confirmMissingChapterFileDeletionsV1(input: {
     const trashPath = `.storyforge/trash/${report.plan.planId}/${document.binding.relativePath}`
     await writeFileAt(root, trashPath, document.text)
     if (await readTextAt(root, trashPath) !== document.text) {
-      throw new Error('[memory-workspace] 回收副本写后核对失败，原章节未删除，请重新检查')
+      throw new SfProjectCopyError("/source_3f073c6692ab4c49e611a41f", '[memory-workspace] 回收副本写后核对失败，原章节未删除，请重新检查')
     }
   }
   for (const { document } of captured) {
@@ -1621,11 +1622,11 @@ interface PortableWorkspaceBindingV1 {
 
 function parsePortableBindingsV1(raw: string, workspaceUid: string): PortableWorkspaceBindingV1[] {
   const decoded = JSON.parse(raw) as unknown
-  if (!Array.isArray(decoded)) throw new Error('[memory-workspace] bindings.json 不是数组')
+  if (!Array.isArray(decoded)) throw new SfProjectCopyError("/source_69b33742e07d4da44e4383d9", '[memory-workspace] bindings.json 不是数组')
   const documentIds = new Set<string>()
   const paths = new Set<string>()
   return decoded.map((value, index) => {
-    if (!value || typeof value !== 'object') throw new Error(`[memory-workspace] binding #${index} 非法`)
+    if (!value || typeof value !== 'object') throw ((sfErrorP019) => new SfProjectCopyError("/source_bbcd7d42d95ca64df6a1cb5b", `[memory-workspace] binding #${sfErrorP019} 非法`, {p0: sfErrorP019}))(`${(index)}`)
     const binding = value as PortableWorkspaceBindingV1
     assertRelativePath(binding.relativePath)
     if (
@@ -1638,7 +1639,7 @@ function parsePortableBindingsV1(raw: string, workspaceUid: string): PortableWor
       || !/^[a-f0-9]{64}$/.test(binding.canonicalHash)
       || documentIds.has(binding.documentId)
       || paths.has(binding.relativePath)
-    ) throw new Error(`[memory-workspace] binding #${index} 身份、路径或 hash 非法/重复`)
+    ) throw ((sfErrorP018) => new SfProjectCopyError("/source_df205198aa28abe278104a9d", `[memory-workspace] binding #${sfErrorP018} 身份、路径或 hash 非法/重复`, {p0: sfErrorP018}))(`${(index)}`)
     documentIds.add(binding.documentId)
     paths.add(binding.relativePath)
     return binding
@@ -1649,13 +1650,13 @@ type BackupRowV1 = Record<string, unknown>
 function backupRowsV1(backup: BackupRowV1, table: string): BackupRowV1[] {
   const rows = backup[table]
   if (!Array.isArray(rows) || rows.some(row => !row || typeof row !== 'object' || Array.isArray(row))) {
-    throw new Error(`[memory-workspace] 恢复转换缺少有效表 ${table}`)
+    throw ((sfErrorP017) => new SfProjectCopyError("/source_04e392b17d9ed7acd23777b1", `[memory-workspace] 恢复转换缺少有效表 ${sfErrorP017}`, {p0: sfErrorP017}))(`${(table)}`)
   }
   return rows as BackupRowV1[]
 }
 function assertSameRestoreValueV1(expected: unknown, actual: unknown, label: string): void {
   if (canonicalStringify(expected) !== canonicalStringify(actual)) {
-    throw new Error(`[memory-workspace] 恢复转换出现未解释差异: ${label}`)
+    throw ((sfErrorP016) => new SfProjectCopyError("/source_1314851339e67c5b09dbff93", `[memory-workspace] 恢复转换出现未解释差异: ${sfErrorP016}`, {p0: sfErrorP016}))(`${(label)}`)
   }
 }
 
@@ -1669,7 +1670,7 @@ async function verifyRestoredRunTransitionsV1(expected: BackupRowV1, actual: Bac
   const originalEvents = backupRowsV1(expected, 'agentRunEvents'), currentEvents = backupRowsV1(actual, 'agentRunEvents')
   const checkpoints = backupRowsV1(expected, 'agentRunCheckpoints')
   const byId = new Map(current.map(row => [row._exportId, row]))
-  if (byId.size !== originals.length || current.length !== originals.length) throw new Error('[memory-workspace] 恢复Run集合变化')
+  if (byId.size !== originals.length || current.length !== originals.length) throw new SfProjectCopyError("/source_294e83a9822cb16fb2ff1a78", '[memory-workspace] 恢复Run集合变化')
   assertSameRestoreValueV1(originalEvents, currentEvents.slice(0, originalEvents.length), 'Run原事件完整前缀')
   const changed = new Map<number, RestoredRunTransitionV1>()
   const tails = currentEvents.slice(originalEvents.length)
@@ -1687,14 +1688,14 @@ async function verifyRestoredRunTransitionsV1(expected: BackupRowV1, actual: Bac
   const expectedRuns: BackupRowV1[] = []
   for (const original of originals) {
     const run = byId.get(original._exportId)
-    if (!run) throw new Error('[memory-workspace] 恢复Run坐标缺失')
+    if (!run) throw new SfProjectCopyError("/source_977cc2a085be01efa235226e", '[memory-workspace] 恢复Run坐标缺失')
     const originalStream = originalStreams.get(original._exportId) ?? []
     const stream = currentStreams.get(original._exportId) ?? []
     const before = await verifyPortableAgentRunProjectionV1(original, originalStream)
     const after = await verifyPortableAgentRunProjectionV1(run, stream)
     const appended = appendedStreams.get(original._exportId) ?? []
     if (!appended.length) { assertSameRestoreValueV1(original, run, '未新增尾事件的Run'); expectedRuns.push(original); continue }
-    if (appended.length !== 1 || stream.length !== originalStream.length + 1) throw new Error('[memory-workspace] 恢复Run不是唯一安全尾事件')
+    if (appended.length !== 1 || stream.length !== originalStream.length + 1) throw new SfProjectCopyError("/source_a21841de268239959459d9fc", '[memory-workspace] 恢复Run不是唯一安全尾事件')
     const last = after.events[after.events.length - 1]!
     const nodeRetirementReason = expectedNodeProducerImportRetirementReasonV1({
       run: original, projection: before.projection, events: before.events, portable: true,
@@ -1715,13 +1716,13 @@ async function verifyRestoredRunTransitionsV1(expected: BackupRowV1, actual: Bac
         try { await verifyPortableCompletedAgentRunEvidenceV1(original, originalStream); completedHistory = true } catch { /* Not an imported completed prefix. */ }
       }
       if (!nonportable || ['failed', 'cancelled'].includes(before.projection.state) || completedHistory) {
-        throw new Error('[memory-workspace] 恢复Run没有允许取消的不可移植检查点')
+        throw new SfProjectCopyError("/source_bc79fa9e10c2cbd8d01ff8c5", '[memory-workspace] 恢复Run没有允许取消的不可移植检查点')
       }
       type = 'run.cancelled'; payload = { reason: 'project-import-nonportable-checkpoint' }
     }
     if (!Number.isSafeInteger(last.createdAt) || last.createdAt < startedAt || last.createdAt > Date.now()
       || typeof run.updatedAt !== 'number' || run.updatedAt < last.createdAt || run.updatedAt > Date.now()) {
-      throw new Error('[memory-workspace] 恢复Run尾事件时间不属于本次导入')
+      throw new SfProjectCopyError("/source_3450e18b631ec5641317cbc7", '[memory-workspace] 恢复Run尾事件时间不属于本次导入')
     }
     assertSameRestoreValueV1({ type, payloadJson: canonicalStringify(payload),
       sequence: before.projection.lastSequence + 1, generation: before.projection.generation,
@@ -1736,7 +1737,7 @@ async function verifyRestoredRunTransitionsV1(expected: BackupRowV1, actual: Bac
     expectedRuns.push(expectedRun)
     changed.set(original._exportId as number, { ...after, run })
   }
-  if (tails.length !== changed.size) throw new Error('[memory-workspace] 恢复Run出现额外事件')
+  if (tails.length !== changed.size) throw new SfProjectCopyError("/source_d4f196c29a0dd1c45715b778", '[memory-workspace] 恢复Run出现额外事件')
   expected.agentRuns = expectedRuns
   expected.agentRunEvents = currentEvents
   return changed
@@ -1747,26 +1748,26 @@ async function verifyRestoredMemoryIndexV1(input: {
   current: BackupRowV1; changedRuns: ReadonlyMap<number, RestoredRunTransitionV1>
 }): Promise<void> {
   const item = input.report.plan.items.find(candidate => candidate.identity.documentKind === 'memory-artifact-index')
-  if (!item) throw new Error('[memory-workspace] 恢复记忆索引缺失')
+  if (!item) throw new SfProjectCopyError("/source_27d10379603b79819f7be5e7", '[memory-workspace] 恢复记忆索引缺失')
   const raw = await readTextAt(input.root, item.relativePath)
   const original = raw == null ? null : JSON.parse(raw) as Partial<StoryforgeMemoryIndexEnvelopeV1>
-  if (!original?.index || await hashCanonicalValue(original.index) !== item.fileCanonicalHash) throw new Error('[memory-workspace] 恢复记忆索引原证据变化')
+  if (!original?.index || await hashCanonicalValue(original.index) !== item.fileCanonicalHash) throw new SfProjectCopyError("/source_0a6263312b519c72908d6d0c", '[memory-workspace] 恢复记忆索引原证据变化')
   const expected = structuredClone({ ...original.index, runs: [...original.index.runs] })
   for (const [coordinate, verified] of input.changedRuns) {
     const work = backupRowsV1(input.current, 'works').find(row => row._exportId === verified.run._workOwnerExportId)
     if (!work) {
       if (verified.run._instanceOwnerExportId != null) continue // Existing index contains Work runs only.
-      throw new Error('[memory-workspace] 恢复记忆索引Run缺少Work')
+      throw new SfProjectCopyError("/source_ca54ba7b0c9ecfb4525355c2", '[memory-workspace] 恢复记忆索引Run缺少Work')
     }
     const world = backupRowsV1(input.current, 'worlds').find(row => row._exportId === work._worldExportId)
-    if (!world || typeof work.code !== 'string' || typeof world.code !== 'string') throw new Error('[memory-workspace] 恢复记忆索引owner缺失')
+    if (!world || typeof work.code !== 'string' || typeof world.code !== 'string') throw new SfProjectCopyError("/source_8645e66fe1f9c8819d543ba1", '[memory-workspace] 恢复记忆索引owner缺失')
     const snapshot = { ...verified,
       run: { id: coordinate + 1, contractHash: verified.run.contractHash as string, createdAt: verified.run.createdAt as number },
       contract: parseAgentRunContract(JSON.parse(verified.run.contractJson as string)) }
     const id = memoryRunExportIdV1(snapshot)
     const position = expected.runs.findIndex(entry => entry.runExportId === id)
     const previous = expected.runs[position]
-    if (!previous || expected.runs.filter(entry => entry.runExportId === id).length !== 1) throw new Error('[memory-workspace] 恢复记忆索引Run身份不唯一')
+    if (!previous || expected.runs.filter(entry => entry.runExportId === id).length !== 1) throw new SfProjectCopyError("/source_30653ac2cc348fcbc3ceedd2", '[memory-workspace] 恢复记忆索引Run身份不唯一')
     // Same pure settlement projection, with no new settlement event/receipt or
     // current identity lookup. Imported stale/cancel evidence is not completion.
     const projected = await buildMemorySettlementReceiptFromFrozenLedgerV1({ snapshot,
@@ -1782,7 +1783,7 @@ async function verifyRestoredMemoryIndexV1(input: {
   expected.indexHash = await hashCanonicalValue(body)
   const current = await buildMemoryArtifactIndexV1(input.projectId, { projectedWorkspaceDirty: false })
   assertSameRestoreValueV1(expected, current, '恢复记忆索引完整投影')
-  if (await hashCanonicalValue(current) !== item.databaseCanonicalHash) throw new Error('[memory-workspace] 恢复记忆索引在核验时变化')
+  if (await hashCanonicalValue(current) !== item.databaseCanonicalHash) throw new SfProjectCopyError("/source_82fef3d8b939ea55188f1645", '[memory-workspace] 恢复记忆索引在核验时变化')
 }
 
 /** Node links require the existing finalizer's read-only retirement on import.
@@ -1797,7 +1798,7 @@ async function verifyNodeWorkspaceRestoreV1(input: {
   assertSameRestoreValueV1(expected, input.current, '节点恢复胶囊全量内容')
   const recoveryItem = input.report.plan.items.find(item => item.identity.documentKind === 'recovery-capsule')
   if (!recoveryItem || await hashCanonicalValue(input.current) !== recoveryItem.databaseCanonicalHash) {
-    throw new Error('[memory-workspace] 节点恢复胶囊在核验时变化')
+    throw new SfProjectCopyError("/source_1becb08677ed8d7cc1aa6005", '[memory-workspace] 节点恢复胶囊在核验时变化')
   }
   await verifyRestoredMemoryIndexV1({ ...input, changedRuns })
   return changedRuns.size
@@ -1815,47 +1816,47 @@ async function restoredRecordIdForBindingV1(input: {
   if (binding.tableName === 'projects') return input.projectId
   if (binding.tableName === 'worlds') {
     const world = binding.worldCode == null ? undefined : input.worldsByCode.get(binding.worldCode)
-    if (!world?.id) throw new Error(`[memory-workspace] 无法重绑 World ${binding.worldCode ?? ''}`)
+    if (!world?.id) throw ((sfErrorP015) => new SfProjectCopyError("/source_01e6b2f19b77f1d3f75d5704", `[memory-workspace] 无法重绑 World ${sfErrorP015}`, {p0: sfErrorP015}))(`${(binding.worldCode ?? '')}`)
     return world.id
   }
   if (binding.tableName === 'works') {
     const work = binding.workCode == null ? undefined : input.worksByCode.get(binding.workCode)
-    if (!work?.id) throw new Error(`[memory-workspace] 无法重绑 Work ${binding.workCode ?? ''}`)
+    if (!work?.id) throw ((sfErrorP014) => new SfProjectCopyError("/source_b0e4b1c9129191df9073af62", `[memory-workspace] 无法重绑 Work ${sfErrorP014}`, {p0: sfErrorP014}))(`${(binding.workCode ?? '')}`)
     return work.id
   }
   if (binding.tableName === 'chapters') {
     const work = binding.workCode == null ? undefined : input.worksByCode.get(binding.workCode)
-    if (!work?.id) throw new Error(`[memory-workspace] 章节 ${binding.documentId} 缺少 Work owner`)
+    if (!work?.id) throw ((sfErrorP013) => new SfProjectCopyError("/source_5a1ba567719770e6a9b9d656", `[memory-workspace] 章节 ${sfErrorP013} 缺少 Work owner`, {p0: sfErrorP013}))(`${(binding.documentId)}`)
     const raw = await readTextAt(input.root, binding.relativePath)
-    if (raw == null) throw new Error(`[memory-workspace] 章节文件 ${binding.relativePath} 缺失`)
+    if (raw == null) throw ((sfErrorP012) => new SfProjectCopyError("/source_5b060281a36308f977268a6f", `[memory-workspace] 章节文件 ${sfErrorP012} 缺失`, {p0: sfErrorP012}))(`${(binding.relativePath)}`)
     const normalized = normalizeLineEndings(raw)
     const marker = normalized.indexOf('\n---\n', 4)
-    if (!normalized.startsWith('---\n') || marker < 0) throw new Error(`[memory-workspace] 章节文件 ${binding.relativePath} front matter 非法`)
+    if (!normalized.startsWith('---\n') || marker < 0) throw ((sfErrorP011) => new SfProjectCopyError("/source_c7af017f2fc3de7e807c8209", `[memory-workspace] 章节文件 ${sfErrorP011} front matter 非法`, {p0: sfErrorP011}))(`${(binding.relativePath)}`)
     const header = parseYaml(normalized.slice(4, marker)) as Partial<StoryforgeDocumentEnvelopeV1>
     const data = header.data as Record<string, unknown> | undefined
     if (header.storyforge?.documentId !== binding.documentId || !data) {
-      throw new Error(`[memory-workspace] 章节文件 ${binding.relativePath} 身份非法`)
+      throw ((sfErrorP010) => new SfProjectCopyError("/source_ae71ed82fc3db2f0dd858279", `[memory-workspace] 章节文件 ${sfErrorP010} 身份非法`, {p0: sfErrorP010}))(`${(binding.relativePath)}`)
     }
     const candidates = (await db.chapters.where('projectId').equals(input.projectId).toArray())
       .filter(chapter => (chapter as Chapter & { workId?: number }).workId === work.id)
       .filter(chapter => chapter.order === data.order && chapter.title.trim() === String(data.title ?? '').trim())
     if (candidates.length !== 1 || candidates[0].id == null) {
-      throw new Error(`[memory-workspace] 章节 ${binding.documentId} 无法唯一重绑`)
+      throw ((sfErrorP09) => new SfProjectCopyError("/source_47e02fdc057b41b53fbb533f", `[memory-workspace] 章节 ${sfErrorP09} 无法唯一重绑`, {p0: sfErrorP09}))(`${(binding.documentId)}`)
     }
     return candidates[0].id
   }
   if (binding.tableName === 'storyCores' || binding.tableName === 'creativeRules') {
     const work = binding.workCode == null ? undefined : input.worksByCode.get(binding.workCode)
-    if (!work?.id) throw new Error(`[memory-workspace] ${binding.tableName} ${binding.documentId} 缺少 Work owner`)
+    if (!work?.id) throw ((sfErrorP08, sfErrorP12) => new SfProjectCopyError("/source_50c35ea3806c7d7923d04e17", `[memory-workspace] ${sfErrorP08} ${sfErrorP12} 缺少 Work owner`, {p0: sfErrorP08, p1: sfErrorP12}))(`${(binding.tableName)}`, `${(binding.documentId)}`)
     const table = binding.tableName === 'storyCores' ? db.storyCores : db.creativeRules
     const candidates = (await table.where('projectId').equals(input.projectId).toArray())
       .filter(row => (row as typeof row & { workId?: number }).workId === work.id)
     if (candidates.length !== 1 || candidates[0].id == null) {
-      throw new Error(`[memory-workspace] ${binding.tableName} ${binding.documentId} 无法唯一重绑`)
+      throw ((sfErrorP07, sfErrorP1) => new SfProjectCopyError("/source_0d2ef2e28f09c41c7c9304bc", `[memory-workspace] ${sfErrorP07} ${sfErrorP1} 无法唯一重绑`, {p0: sfErrorP07, p1: sfErrorP1}))(`${(binding.tableName)}`, `${(binding.documentId)}`)
     }
     return candidates[0].id
   }
-  throw new Error(`[memory-workspace] 不支持恢复 binding 目标 ${binding.tableName}`)
+  throw ((sfErrorP06) => new SfProjectCopyError("/source_f942132172f78df855d36f70", `[memory-workspace] 不支持恢复 binding 目标 ${sfErrorP06}`, {p0: sfErrorP06}))(`${(binding.tableName)}`)
 }
 
 /**
@@ -1878,7 +1879,7 @@ async function restoreWorkspaceFromSourceV1(
     readTextAt(root, '.storyforge/bindings.json'),
   ])
   if (recoveryRaw == null || bindingsRaw == null) {
-    throw new Error('[memory-workspace] 工作区缺少恢复胶囊或 bindings.json')
+    throw new SfProjectCopyError("/source_fe6d9f46535b485b6692abf4", '[memory-workspace] 工作区缺少恢复胶囊或 bindings.json')
   }
   const recovery = JSON.parse(recoveryRaw) as Partial<StoryforgeRecoveryEnvelopeV1>
   assertTrustedProjectBackup(recovery.backup)
@@ -1886,18 +1887,18 @@ async function restoreWorkspaceFromSourceV1(
   if (!isWorkspaceUid(workspaceUid)
     || recovery.storyforge?.workspaceUid !== workspaceUid
     || recovery.storyforge?.tableName !== '__recovery__') {
-    throw new Error('[memory-workspace] 恢复胶囊稳定身份不匹配')
+    throw new SfProjectCopyError("/source_e358b14fb7bdfd9550b561eb", '[memory-workspace] 恢复胶囊稳定身份不匹配')
   }
   if (await db.projects.where('workspaceUid').equals(workspaceUid).first()) {
-    throw new Error('[memory-workspace] 该 LocalWorkspace 已存在；恢复只用于浏览器数据丢失后的重建')
+    throw new SfProjectCopyError("/source_16356ebade0829f3783bc6a7", '[memory-workspace] 该 LocalWorkspace 已存在；恢复只用于浏览器数据丢失后的重建')
   }
   const manifest = await readManifest(root)
   if (!manifest || manifest.workspaceUid !== workspaceUid) {
-    throw new Error('[memory-workspace] manifest 缺失或与恢复胶囊身份不匹配')
+    throw new SfProjectCopyError("/source_64dc3f72a0aeebe9728a0420", '[memory-workspace] manifest 缺失或与恢复胶囊身份不匹配')
   }
   const recoveryEntry = manifest.documents.find(entry => entry.documentId === recovery.storyforge?.documentId)
   if (!recoveryEntry || recoveryEntry.canonicalHash !== await hashCanonicalValue(recovery.backup)) {
-    throw new Error('[memory-workspace] 恢复胶囊与 manifest hash 不一致')
+    throw new SfProjectCopyError("/source_9ee63101061749e77fe909de", '[memory-workspace] 恢复胶囊与 manifest hash 不一致')
   }
   const portableBindings = parsePortableBindingsV1(bindingsRaw, workspaceUid)
   const originalProject = recovery.backup.project as Project
@@ -1924,7 +1925,7 @@ async function restoreWorkspaceFromSourceV1(
       if (!manifestEntry
         || manifestEntry.relativePath !== binding.relativePath
         || manifestEntry.canonicalHash !== binding.canonicalHash) {
-        throw new Error(`[memory-workspace] binding ${binding.documentId} 与 manifest 不一致`)
+        throw ((sfErrorP05) => new SfProjectCopyError("/source_575541e27c49fe8ba4d1e696", `[memory-workspace] binding ${sfErrorP05} 与 manifest 不一致`, {p0: sfErrorP05}))(`${(binding.documentId)}`)
       }
       const recordId = await restoredRecordIdForBindingV1({
         projectId, root, binding, worldsByCode, worksByCode,
@@ -2025,14 +2026,14 @@ async function restoreWorkspaceFromSourceV1(
             }
           }).length
         if (!cleanReport.plan.items.every(item => item.changeKind === 'clean')) {
-          throw new Error('[memory-workspace] Harness 重绑定证据写回后仍未收敛')
+          throw new SfProjectCopyError("/source_63c8b512715a035c96c13424", '[memory-workspace] Harness 重绑定证据写回后仍未收敛')
         }
         return { projectId, report: cleanReport, reboundHarnessRunCount }
       }
       const sectionDetails = changedSections.length
         ? `；差异分区:${changedSections.join(',')}`
         : ''
-      throw new Error(`[memory-workspace] 恢复后回读核对未收敛，已撤销新项目${details ? `（${details}${sectionDetails}）` : ''}`)
+      throw ((sfErrorP04) => new SfProjectCopyError("/source_7cba10a21ea6ae44789a124a", `[memory-workspace] 恢复后回读核对未收敛，已撤销新项目${sfErrorP04}`, {p0: sfErrorP04}))(`${(details ? `（${details}${sectionDetails}）` : '')}`)
     }
     return { projectId, report, reboundHarnessRunCount: 0 }
   } catch (error) {
@@ -2102,11 +2103,11 @@ async function workspacePackageFromFilesV1(
     assertRelativePath(relativePath)
     const bytes = new TextEncoder().encode(text).byteLength
     if (bytes > WORKSPACE_PACKAGE_MAX_FILE_BYTES_V1) {
-      throw new Error(`[memory-workspace] 单文件超过工作区包上限: ${relativePath}`)
+      throw ((sfErrorP03) => new SfProjectCopyError("/source_76d528b9a7cff6d38f564cd3", `[memory-workspace] 单文件超过工作区包上限: ${sfErrorP03}`, {p0: sfErrorP03}))(`${(relativePath)}`)
     }
     totalBytes += bytes
     if (totalBytes > WORKSPACE_PACKAGE_MAX_TOTAL_BYTES_V1) {
-      throw new Error('[memory-workspace] 工作区包超过总大小上限')
+      throw new SfProjectCopyError("/source_38d9a95593ac665d56125a1c", '[memory-workspace] 工作区包超过总大小上限')
     }
     files.push({ relativePath, text, textHash: await hashWorkspaceFileTextV1(text) })
   }
@@ -2122,7 +2123,7 @@ async function workspacePackageFromFilesV1(
 /** Manual package export path for browsers without File System Access API. */
 export async function exportWorkspacePackageFromProjectV1(projectId: number): Promise<WorkspacePackageV1> {
   const documents = await buildWorkspaceProjectionV1(projectId)
-  if (!documents.length) throw new Error('[memory-workspace] 没有可导出的工作区文档')
+  if (!documents.length) throw new SfProjectCopyError("/source_3d79de1dd7675444b1bc41a2", '[memory-workspace] 没有可导出的工作区文档')
   const revision = Math.max(0, ...documents.map(document => document.binding.lastSyncRevision)) + 1
   const manifest = await buildManifest(documents, revision)
   const portableBindings = documents.map(document => ({
@@ -2153,14 +2154,14 @@ export async function exportWorkspacePackageV1(
 ): Promise<WorkspacePackageV1> {
   const report = await buildWorkspaceSelfCheckReportV1(projectId, root)
   if (report.plan.items.some(item => item.changeKind !== 'clean')) {
-    throw new Error('[memory-workspace] 导出工作区包前必须先完成核对同步')
+    throw new SfProjectCopyError("/source_0c19a9a55f1bd11e98ac8ed8", '[memory-workspace] 导出工作区包前必须先完成核对同步')
   }
   const manifestRaw = await readTextAt(root, '.storyforge/manifest.json')
   const bindingsRaw = await readTextAt(root, '.storyforge/bindings.json')
   const recoveryRaw = await readTextAt(root, '.storyforge/recovery/project.json')
   const manifest = await readManifest(root)
   if (!manifestRaw || !bindingsRaw || !recoveryRaw || !manifest) {
-    throw new Error('[memory-workspace] 工作区缺少 manifest、bindings 或恢复胶囊')
+    throw new SfProjectCopyError("/source_a7811bacd42b306c84ac0ea4", '[memory-workspace] 工作区缺少 manifest、bindings 或恢复胶囊')
   }
   const paths = [...new Set([
     ...manifest.documents.map(entry => entry.relativePath),
@@ -2171,18 +2172,18 @@ export async function exportWorkspacePackageV1(
   const files = [] as Array<{ relativePath: string; text: string }>
   for (const relativePath of paths) {
     const text = await readTextAt(root, relativePath)
-    if (text == null) throw new Error(`[memory-workspace] 工作区包文件缺失: ${relativePath}`)
+    if (text == null) throw ((sfErrorP02) => new SfProjectCopyError("/source_75987ce9bb3369a65d47c492", `[memory-workspace] 工作区包文件缺失: ${sfErrorP02}`, {p0: sfErrorP02}))(`${(relativePath)}`)
     files.push({ relativePath, text })
   }
   return workspacePackageFromFilesV1(manifest.workspaceUid, files)
 }
 
 async function validateWorkspacePackageV1(input: unknown): Promise<WorkspacePackageV1> {
-  if (!input || typeof input !== 'object') throw new Error('[memory-workspace] 工作区包不是对象')
+  if (!input || typeof input !== 'object') throw new SfProjectCopyError("/source_332f3e25f1f76e3a951e1577", '[memory-workspace] 工作区包不是对象')
   const pkg = input as WorkspacePackageV1
   if (pkg.format !== 'storyforge-workspace-package' || pkg.version !== 1 || !isWorkspaceUid(pkg.workspaceUid)
     || !Array.isArray(pkg.files) || !/^[a-f0-9]{64}$/.test(pkg.packageHash)) {
-    throw new Error('[memory-workspace] 工作区包格式或身份无效')
+    throw new SfProjectCopyError("/source_1ed996915ac704d9548709cd", '[memory-workspace] 工作区包格式或身份无效')
   }
   const paths = new Set<string>()
   let totalBytes = 0
@@ -2194,12 +2195,12 @@ async function validateWorkspacePackageV1(input: unknown): Promise<WorkspacePack
       || bytes > WORKSPACE_PACKAGE_MAX_FILE_BYTES_V1
       || totalBytes > WORKSPACE_PACKAGE_MAX_TOTAL_BYTES_V1
       || await hashWorkspaceFileTextV1(file.text) !== file.textHash) {
-      throw new Error(`[memory-workspace] 工作区包文件重复、超限或 hash 错误: ${file.relativePath}`)
+      throw ((sfErrorP0) => new SfProjectCopyError("/source_772adb57e7e6c8151aa84687", `[memory-workspace] 工作区包文件重复、超限或 hash 错误: ${sfErrorP0}`, {p0: sfErrorP0}))(`${(file.relativePath)}`)
     }
     paths.add(file.relativePath)
   }
   const { packageHash, ...body } = pkg
-  if (await hashCanonicalValue(body) !== packageHash) throw new Error('[memory-workspace] 工作区包完整性校验失败')
+  if (await hashCanonicalValue(body) !== packageHash) throw new SfProjectCopyError("/source_9b9cd83d11eb4aef54891857", '[memory-workspace] 工作区包完整性校验失败')
   return pkg
 }
 

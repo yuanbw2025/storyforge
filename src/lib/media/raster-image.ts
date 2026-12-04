@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 // Container checks run before the platform allocates a decoded bitmap.
 // PNG: https://www.w3.org/TR/png-3/
 // JPEG: ITU-T T.81. WebP: https://developers.google.com/speed/webp/docs/riff_container
@@ -11,7 +12,7 @@ const maxFrames = 120
 const maxAnimationPixels = 64 * 1024 * 1024
 
 function fail(detail: string): never {
-  throw new Error(`[media] 图片${detail}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_e14c5748f21e44318a9cea61", `[media] 图片${sfErrorP0}`, {p0: sfErrorP0}))(`${(detail)}`)
 }
 
 export function isRasterImageMimeV1(value: string): value is RasterImageMimeV1 {
@@ -331,7 +332,7 @@ async function decodeAnimationV1(data: ArrayBuffer, container: RasterContainerV1
   catch { return fail('动画解码器无法读取容器') }
   let timer: ReturnType<typeof setTimeout> | undefined
   const timeout = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => reject(new Error('[media] 图片动画解码超时')), 15_000)
+    timer = setTimeout(() => reject(new SfProjectCopyError("/source_1d6cdfe1f13549d7610f0a8c", '[media] 图片动画解码超时')), 15_000)
   })
   try {
     await Promise.race([timeout, (async () => {
@@ -370,7 +371,7 @@ export async function decodeRasterImageV1(data: ArrayBuffer): Promise<RasterImag
   const timeout = new Promise<never>((_, reject) => {
     timer = setTimeout(() => {
       timedOut = true
-      reject(new Error('[media] 图片解码超时'))
+      reject(new SfProjectCopyError("/source_9d5321073640170147215266", '[media] 图片解码超时'))
     }, 15_000)
   })
   const decode = Promise.resolve().then(() => createImageBitmap(new Blob([data], { type: mimeType }))).then(bitmap => {

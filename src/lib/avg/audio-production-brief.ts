@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { canonicalProductProductionJsonV2 } from '../product-production/hash'
 import { assertAvgSoundProcessingDraft } from './sound-processing-draft-contract'
 import type { ProductProductionBriefV3, ProductProductionBudgetV3 } from '../types'
@@ -43,14 +44,14 @@ export function avgAudioProcessingForSoundV1(value: unknown, input: AvgSoundPlan
     const plan = assertAvgAudioProcessingPlanTargets(value, avgAudioProcessingSoundTargetsV1(sound))
     const expected = { schema: 'storyforge.avg.audio-production-processing-plan', version: sound.repair.recipe.version,
       entries: [{ domain: 'sound', requirementKey: sound.repair.source.requirementKey, recipe: sound.repair.recipe }] }
-    if (canonicalProductProductionJsonV2(plan) !== canonicalProductProductionJsonV2(expected)) throw new Error('[avg-sound-repair] 加工声明必须准确来自所选原件的单一返修配方')
+    if (canonicalProductProductionJsonV2(plan) !== canonicalProductProductionJsonV2(expected)) throw new SfProjectCopyError("/source_2f45c434b31bbc42e1e27c7e", '[avg-sound-repair] 加工声明必须准确来自所选原件的单一返修配方')
     return plan
   }
   const plan = assertAvgSoundProcessingDraft(value, sound.scope)
   for (const e of plan.entries) {
     const source = sound.scope.templates.find(t => t.requirementKey === e.requirementKey)!.source
     if (source.kind === 'generate-music' && e.recipe.maximumDurationMs < source.durationSeconds * 1000) {
-      throw new Error('[avg-audio-process] 加工时长上限短于准确已冻结音乐，不能先收费再发现已知不兼容')
+      throw new SfProjectCopyError("/source_be83c1f4a257295bdf1c936e", '[avg-audio-process] 加工时长上限短于准确已冻结音乐，不能先收费再发现已知不兼容')
     }
   }
   return plan
@@ -62,7 +63,7 @@ export function assertAvgAudioProcessingBriefV1(brief: ProductProductionBriefV3)
   if (!brief.avgAudioProcessing) return
   if (brief.intent.productType !== 'avg' || brief.avgVisualPlanning || brief.avgRevision
     || (!!brief.avgSoundPlanning === (brief.avgAssembly?.version === 3))) {
-    throw new Error('[avg-audio-process] 加工声明只属于准确AVG配音或声音Brief，不能借给其他产品或旧组装')
+    throw new SfProjectCopyError("/source_e9b3b3c2146ed98f96ecf906", '[avg-audio-process] 加工声明只属于准确AVG配音或声音Brief，不能借给其他产品或旧组装')
   }
   if (brief.avgSoundPlanning) avgAudioProcessingForSoundV1(brief.avgAudioProcessing, brief.avgSoundPlanning)
   else avgAudioProcessingForVoiceV3(brief.avgAudioProcessing, parseAvgStoredAssemblyBriefV3(brief.avgAssembly).assembly)

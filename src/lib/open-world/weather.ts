@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { canonicalProductProductionJsonV2 } from '../product-production/hash'
 import type {
   TextOpenWorldEffectStateV1,
@@ -10,7 +11,7 @@ import type {
 import { parseTextOpenWorldRandomEvidenceV1 } from './event-contract'
 import { parseTextOpenWorldModulesV1 } from './modules'
 
-function fail(message: string): never { throw new Error(`[text-open-world-weather] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_7dd4c5e1c71a874196d813fe", `[text-open-world-weather] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 
 function requestFor(modules: TextOpenWorldParsedModulesV1, regionKey: string, weatherEpoch: number): TextOpenWorldRandomRequestV1 {
   const table = modules['time-weather'].regionWeatherTables.find(candidate => candidate.regionKey === regionKey)

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { hashCanonicalValue } from '../agent/run/hash'
 import { canonicalProductProductionJsonV2 } from '../product-production/hash'
 import type { RulePackV1, TtrpgCampaignContentV1 } from '../types'
@@ -172,7 +173,7 @@ const REVOCATION_REASONS = new Set<TtrpgCreatorRevocationReasonV1>([
 const MAX_CREATOR_PACKAGE_BYTES = 16 * 1024 * 1024
 
 function fail(message: string): never {
-  throw new Error(`[ttrpg-creator-sdk] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_7c67e558bd976656e0c52764", `[ttrpg-creator-sdk] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function record(value: unknown, label: string): Record<string, unknown> {

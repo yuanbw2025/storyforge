@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { assertAvgPendingVisualParentV1,avgPendingVisualWorldSourceV4 } from './visual-pending-source'
 import type { WorkspaceScope } from '../types'
 import { readProductProductionDetailsV1 } from '../product-production/service'
@@ -35,7 +36,7 @@ async function prepareVisualImageRoute(input:Parameters<typeof prepareAvgVisualI
   if(!(version===5?avgVisualPlanningExecutionReadyV5():avgVisualPlanningExecutionReadyV4())||brief?.avgVisualPlanning?.version!==version||details.production.status!=='brief-ready'
     ||details.brief!.briefHash!==input.expectedBriefHash||draft.revision!==input.expectedDraftRevision||draft.productionId!==input.productionId
     ||(build?(!input.expectedBuild||build.id!==input.expectedBuild.id||build.stateRevision!==input.expectedBuild.revision
-      ||details.brief!.revision<=build.briefRevision):input.expectedBuild!==null))throw new Error('[avg-visual-image] 尚未开始的方案、父版本或草稿已变化')
+      ||details.brief!.revision<=build.briefRevision):input.expectedBuild!==null))throw new SfProjectCopyError("/source_ade570159686c81e5d55434a", '[avg-visual-image] 尚未开始的方案、父版本或草稿已变化')
   const workspace=parseAvgAuthorWorkspaceV1(draft.editorJson)
   await assertAvgPendingVisualParentV1({build,parentRecord:details.briefHistory.find(r=>r.revision===build?.briefRevision&&r.briefHash===build.briefHash),brief,workspace})
   if(build)await assertAvgVisualPlanningRestartKnownV4(input.scope,build)
@@ -56,7 +57,7 @@ async function prepareVisualImageRoute(input:Parameters<typeof prepareAvgVisualI
   const current=await readProductProductionDetailsV1(input.scope,input.productionId,['avg']),currentDraft=await readAvgDraftV1(input.scope)
   const same=(a:unknown,b:unknown)=>canonicalProductProductionJsonV2(a)===canonicalProductProductionJsonV2(b)
   if(currentDraft.revision!==draft.revision||!same(current.build,build)||current.production.stateRevision!==details.production.stateRevision
-    ||current.brief?.briefHash!==input.expectedBriefHash)throw new Error('[avg-visual-image] 核对图片配置期间来源已变化')
+    ||current.brief?.briefHash!==input.expectedBriefHash)throw new SfProjectCopyError("/source_c7739b5c1748077f6cd6e5a2", '[avg-visual-image] 核对图片配置期间来源已变化')
   if(same(parsed,brief))return current
   const receipt=await executeProductProductionCommand({scope:input.scope,productionId:input.productionId,command:{type:'save-brief-revision',
     commandId:`avg.visual.image-route.${crypto.randomUUID()}`,expectedStateRevision:details.production.stateRevision,parentRevision:details.brief!.revision,brief:parsed}})

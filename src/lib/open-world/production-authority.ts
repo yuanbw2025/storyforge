@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   ProductBuildRecordV1,
   ProductProductionBriefRecordV1,
@@ -319,7 +320,7 @@ async function verifyTextOpenWorldProductionPlanAuthorityV1(input: {
       || startCommand.completedAt == null
       || startCommand.createdAt > startCommand.completedAt
       || !isSha256Hash(startCommand.payloadHash)) {
-      throw new Error('Creator Brief、Build 或成功启动命令身份不闭合')
+      throw new SfProjectCopyError("/source_b7c7b84235831d6fbcb4c190", 'Creator Brief、Build 或成功启动命令身份不闭合')
     }
     const contracts = await readTextOpenWorldCreatorExecutionBriefV1({
       briefRow,
@@ -353,7 +354,7 @@ async function verifyTextOpenWorldProductionPlanAuthorityV1(input: {
       || build.authorizedAt !== contracts.start.authorizedAt
       || briefRow.authorizedAt !== contracts.start.authorizedAt
       || startCommand.expectedStateRevision !== contracts.start.authorStartRevision) {
-      throw new Error('当前 Plan 不能由作者冻结输入和官方编译器逐字节重建')
+      throw new SfProjectCopyError("/source_1a6134e241e41cd9433fdf17", '当前 Plan 不能由作者冻结输入和官方编译器逐字节重建')
     }
     const commandResult = exactCreatorStartResultV1(startCommand.resultJson)
     if (!commandResult
@@ -365,7 +366,7 @@ async function verifyTextOpenWorldProductionPlanAuthorityV1(input: {
       || commandResult.sourcePlanHash !== contracts.sourcePlan.planHash
       || commandResult.planHash !== contracts.start.productionPlanHash
       || commandResult.startHash !== contracts.start.startHash) {
-      throw new Error('成功启动命令回执与 Creator 冻结链不一致')
+      throw new SfProjectCopyError("/source_9ad4c9545bf2782efa13c43f", '成功启动命令回执与 Creator 冻结链不一致')
     }
     if (build.parentBuildNumber != null) {
       const parent = input.restartParent
@@ -375,10 +376,10 @@ async function verifyTextOpenWorldProductionPlanAuthorityV1(input: {
         || parent.briefRevision >= build.briefRevision
         || commandResult.parentBuildNumber !== parent.buildNumber
         || commandResult.parentBriefHash !== parent.briefHash) {
-        throw new Error('后继制作的已取消父 Build 与重新授权回执不闭合')
+        throw new SfProjectCopyError("/source_ec807ec6500f90675aa5f512", '后继制作的已取消父 Build 与重新授权回执不闭合')
       }
     } else if ('parentBuildNumber' in commandResult || 'parentBriefHash' in commandResult) {
-      throw new Error('初始制作不能声明不存在的父 Build')
+      throw new SfProjectCopyError("/source_6b923594f0eebc17795f4ad2", '初始制作不能声明不存在的父 Build')
     }
     const authorityReceiptHash = await hashProductProductionValueV2({
       schema: 'storyforge.text-open-world-production-plan-authority-receipt',
@@ -442,7 +443,7 @@ export async function readTextOpenWorldProductionPlanAuthorityV1(input: {
     || productionValue.productType !== 'text-open-world'
     || buildValue.productionId !== productionValue.id
     || productionValue.currentBuildNumber !== buildValue.buildNumber) {
-    throw new Error('[text-open-world-production-authority] 当前 Production/Build 不存在或作用域不闭合')
+    throw new SfProjectCopyError("/source_843d1cbfe7213a9a9682e088", '[text-open-world-production-authority] 当前 Production/Build 不存在或作用域不闭合')
   }
   const production = productionValue as ProductProductionRecordV1 & { id: number }
   const build = buildValue as ProductBuildRecordV1 & { id: number }
@@ -452,12 +453,12 @@ export async function readTextOpenWorldProductionPlanAuthorityV1(input: {
     || !['building', 'recovery-required'].includes(build.resumeState ?? '')
     || production.controlEpoch !== build.controlEpoch
     || build.releasedProductReleaseId != null || build.rootTerminalReceiptHash != null)) {
-    throw new Error('[text-open-world-production-authority] 只有未完成 Preview 的暂停 Build 可读取修订权威')
+    throw new SfProjectCopyError("/source_5a2a4d35d969266e2e189922", '[text-open-world-production-authority] 只有未完成 Preview 的暂停 Build 可读取修订权威')
   }
   if (plan.buildNumber !== build.buildNumber
     || (pausedRevision ? plan.controlEpoch > build.controlEpoch : plan.controlEpoch !== build.controlEpoch)
     || build.planHash !== await hashProductProductionValueV2(plan)) {
-    throw new Error('[text-open-world-production-authority] 当前 Build Plan 身份不闭合')
+    throw new SfProjectCopyError("/source_3964ce25c76128efc7372d50", '[text-open-world-production-authority] 当前 Build Plan 身份不闭合')
   }
   if (build.parentBuildNumber != null) {
     try {
@@ -549,12 +550,12 @@ export async function readTextOpenWorldCreatorStartPlanAuthorityV1(input: {
   if (!build?.id || !production?.id || production.productType !== 'text-open-world'
     || !await assertRecordInScope(scope, 'productBuilds', build, { owner: 'work' })
     || !await assertRecordInScope(scope, 'productProductions', production, { owner: 'work' })) {
-    throw new Error('[text-open-world-production-authority] Creator Start Build 不存在或越界')
+    throw new SfProjectCopyError("/source_65f9b18f93774739fcdb6f05", '[text-open-world-production-authority] Creator Start Build 不存在或越界')
   }
   const plan = parseProductProductionPlanV3(build.planJson, undefined, build.briefHash)
   if (plan.buildNumber !== build.buildNumber || plan.controlEpoch > build.controlEpoch
     || await hashProductProductionValueV2(plan) !== build.planHash) {
-    throw new Error('[text-open-world-production-authority] Creator Start Plan 身份不闭合')
+    throw new SfProjectCopyError("/source_25f90e5332a2e6457b3fa379", '[text-open-world-production-authority] Creator Start Plan 身份不闭合')
   }
   return readCreatorStartSnapshotV1({
     scope, production: production as ProductProductionRecordV1 & { id: number },
@@ -574,7 +575,7 @@ async function readCreatorStartSnapshotV1(input: {
   const parent = build.parentBuildNumber == null ? null : await db.productBuilds
     .where('[productionId+buildNumber]').equals([production.id, build.parentBuildNumber]).first()
   if (parent && !await assertRecordInScope(scope, 'productBuilds', parent, { owner: 'work' })) {
-    throw new Error('[text-open-world-production-authority] Creator Start 父 Build 越界')
+    throw new SfProjectCopyError("/source_a25ec1305b04583fa6c5db1a", '[text-open-world-production-authority] Creator Start 父 Build 越界')
   }
   const brief = await db.productProductionBriefs
     .where('[productionId+revision]')
@@ -583,7 +584,7 @@ async function readCreatorStartSnapshotV1(input: {
   if (brief && (!await assertRecordInScope(
     scope, 'productProductionBriefs', brief, { owner: 'work' },
   ) || brief.productionId !== production.id)) {
-    throw new Error('[text-open-world-production-authority] Creator Brief 作用域完整性错误')
+    throw new SfProjectCopyError("/source_db447cf1613a404096a87110", '[text-open-world-production-authority] Creator Brief 作用域完整性错误')
   }
   const commandRows = await db.productProductionCommands
     .where('[productionId+status]')
@@ -592,13 +593,13 @@ async function readCreatorStartSnapshotV1(input: {
     .limit(MAX_PRODUCTION_AUTHORITY_COMMAND_ROWS + 1)
     .toArray()
   if (commandRows.length > MAX_PRODUCTION_AUTHORITY_COMMAND_ROWS) {
-    throw new Error('[text-open-world-production-authority] Creator Start 命令历史超过安全上限')
+    throw new SfProjectCopyError("/source_8bb75076e8b9a9cec3f229bc", '[text-open-world-production-authority] Creator Start 命令历史超过安全上限')
   }
   for (const command of commandRows) {
     if (!await assertRecordInScope(
       scope, 'productProductionCommands', command, { owner: 'work' },
     ) || command.productionId !== production.id) {
-      throw new Error('[text-open-world-production-authority] Creator Start 命令作用域完整性错误')
+      throw new SfProjectCopyError("/source_0e06c8cc3d2c49328b68aa48", '[text-open-world-production-authority] Creator Start 命令作用域完整性错误')
     }
   }
   const briefRow = brief?.id == null

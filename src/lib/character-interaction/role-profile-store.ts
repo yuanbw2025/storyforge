@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {assertCurrentProductEntryV1} from '../product/product-catalog'
 import {db} from '../db/schema'
 import {adopt} from '../registry/adopt'
@@ -20,7 +21,7 @@ export async function prepareChatRoleProfileWriteV1(scopeInput: WorkspaceScope, 
   const context = await readChatSourceReviewContextV1(scope, request)
   const draft = await readChatDraftV1(scope)
   const settings = parseChatAuthoringSettings(JSON.parse(draft.settingsJson))
-  if (draft.revision !== request.draftRevision || settings.version === 1 || !settings.sourceReview) throw new Error('方案或资料确认已变化，请重新整理')
+  if (draft.revision !== request.draftRevision || settings.version === 1 || !settings.sourceReview) throw new SfProjectCopyError("/source_1943cbde4f8fa3aa1a794047", '方案或资料确认已变化，请重新整理')
   const profile = prepareChatRoleProfileV1({candidate, context, sourceReview: settings.sourceReview})
   const before = draft.roleProfilesJson === undefined ? [] : parseChatRoleProfileSetV1(JSON.parse(draft.roleProfilesJson)).profiles
   const profiles = [...before.filter(row => row.actorKey !== profile.actorKey), profile].sort((a, b) => a.actorKey.localeCompare(b.actorKey))
@@ -41,9 +42,9 @@ export async function commitChatRoleProfileWriteV1(input: Awaited<ReturnType<typ
 /** Removing one obsolete interpretation does not discard other authored profiles. */
 export async function removeChatRoleProfileV1(scopeInput: WorkspaceScope, revision: number, actorKey: string) {
   const scope = structuredClone(scopeInput), draft = await readChatDraftV1(scope)
-  if (draft.revision !== revision) throw new Error('方案已变化，请刷新后再移除人物整理')
+  if (draft.revision !== revision) throw new SfProjectCopyError("/source_eb3ba6fd45150d0ed3036e2a", '方案已变化，请刷新后再移除人物整理')
   const current = draft.roleProfilesJson === undefined ? undefined : parseChatRoleProfileSetV1(JSON.parse(draft.roleProfilesJson))
-  if (!current?.profiles.some(row => row.actorKey === actorKey)) throw new Error('未找到该人物的已保存整理')
+  if (!current?.profiles.some(row => row.actorKey === actorKey)) throw new SfProjectCopyError("/source_89623ca35d69ebadf66fc5cb", '未找到该人物的已保存整理')
   return write(scope, draft, {...current, profiles: current.profiles.filter(row => row.actorKey !== actorKey)})
 }
 
@@ -51,10 +52,10 @@ async function write(scope: WorkspaceScope, expected: ChatAuthoringDraftV1, set:
   return db.transaction('rw', scopeTransactionTables(db.chatAuthoringDrafts), async () => {
     const current = await readChatDraftV1(scope)
     if (current.revision !== expected.revision || current.roleProfilesJson !== expected.roleProfilesJson
-      || current.settingsJson !== expected.settingsJson || current.worldReleaseId !== expected.worldReleaseId) throw new Error('方案已变化，本次人物整理没有写入')
+      || current.settingsJson !== expected.settingsJson || current.worldReleaseId !== expected.worldReleaseId) throw new SfProjectCopyError("/source_26b717c27f77a03f75b1287d", '方案已变化，本次人物整理没有写入')
     assertCurrentProductEntryV1('upper.character-interaction')
     const result = await adopt({projectId: scope.projectId, scope, target: 'chatAuthoringDrafts', recordId: current.id!, mode: 'replace', data: {roleProfilesJson: canonicalStringify(set)}})
-    if (result.written.length !== 1 || result.skipped.length || result.unknown.length || result.typeErrors.length) throw new Error('人物整理采纳未完整完成')
+    if (result.written.length !== 1 || result.skipped.length || result.unknown.length || result.typeErrors.length) throw new SfProjectCopyError("/source_6929c6cd6dd00f2770acb8ce", '人物整理采纳未完整完成')
     // Revision is system lifecycle state, never a model-writable field.
     await db.chatAuthoringDrafts.update(current.id!, {revision: current.revision + 1})
     return readChatDraftV1(scope)

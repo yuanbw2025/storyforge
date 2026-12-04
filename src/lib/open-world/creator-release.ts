@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   TextOpenWorldCreatorReleaseAuthorizationV1,
   WorkspaceScope,
@@ -25,7 +26,7 @@ export interface TextOpenWorldCreatorPublicationAcknowledgementV1 {
 }
 
 function fail(message: string): never {
-  throw new Error(`[text-open-world-creator-release] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_ba4e20348cff9e60019e1bf6", `[text-open-world-creator-release] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 export async function prepareTextOpenWorldCreatorReleaseV1(input: {

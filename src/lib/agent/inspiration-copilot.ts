@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { LangCode } from '../../i18n/catalog'
 import { prepareMasterGenerationLocale, masterGenerationTranslator } from '../../i18n/master-generation'
 import { prepareBuiltinPromptLocale, resolveBuiltinPrompt } from '../../i18n/builtin-prompts'
@@ -157,7 +158,7 @@ async function readWorkspaceSnapshot(scopeInput: WorkspaceScopeLike): Promise<In
 
 function assertAuthorRequest(value: string): string {
   const request = value.trim()
-  if (request.length < 2) throw new Error('请至少输入 2 个字符的本轮反推要求。')
+  if (request.length < 2) throw new SfProjectCopyError("/source_c13fa4ed1825b99b0f102957", '请至少输入 2 个字符的本轮反推要求。')
   return request
 }
 
@@ -217,7 +218,7 @@ export function parseInspirationCandidateDraft(
     },
     parse: value => {
       const parsed = parseResult(JSON.stringify(value), mode)
-      if (!parsed) throw new Error('候选不是有效的灵感反推 JSON 结构。')
+      if (!parsed) throw new SfProjectCopyError("/source_11cd322fe03fe34bf5a80ebe", '候选不是有效的灵感反推 JSON 结构。')
       return parsed
     },
   })
@@ -256,21 +257,21 @@ export async function prepareInspirationCopilot(input: {
   await prepareBuiltinPromptLocale(locale)
   const t = masterGenerationTranslator(locale)
   const project = await db.projects.get(input.projectId)
-  if (!project) throw new Error('项目不存在。')
+  if (!project) throw new SfProjectCopyError("/source_0f5ac0f0ed2a30154840433e", '项目不存在。')
   const mode: InspirationResultMode = preparationMode ?? (project.enableMultiWorld ? 'multiworld' : 'single')
   const readScope = await resolveReadScopeLike(input.scope ?? input.projectId)
   const scope = readScope
   const work = await db.works.get(scope.workId)
-  if (!work || work.projectId !== input.projectId) throw new Error('当前作品不存在。')
+  if (!work || work.projectId !== input.projectId) throw new SfProjectCopyError("/source_bbd013684d6c0b64282461ac", '当前作品不存在。')
   const snapshot = await snapshotFromResolvedScope(readScope)
   const fragments = parseInspirationFragments(snapshot.fragments)
   const selectedFragmentIds = [...new Set(input.selectedFragmentIds)]
   if (
     selectedFragmentIds.length === 0
-  ) throw new Error(`请选择已保存的灵感碎片。`)
+  ) throw new SfProjectCopyError("/source_9fdadfe77843dafac9e20888", `请选择已保存的灵感碎片。`)
   const existingIds = new Set(fragments.map(fragment => fragment.id))
   if (selectedFragmentIds.some(id => !existingIds.has(id))) {
-    throw new Error('所选灵感碎片已不存在或不属于当前项目。')
+    throw new SfProjectCopyError("/source_015c6dfaa214a32faac3bed6", '所选灵感碎片已不存在或不属于当前项目。')
   }
 
   const routingCategory = input.routingCategory ?? 'inspiration.reverse'
@@ -295,7 +296,7 @@ export async function prepareInspirationCopilot(input: {
   const directionIndex = ['deepen', 'position-defined'].includes(mode) ? inspirationDirectionIndexFromRequest(authorRequest) : undefined
   const [readToolName] = skill.readToolNames
   if (!readToolName || skill.readToolNames.length !== 1) {
-    throw new Error(`Agent Skill ${skill.id} 的只读工具契约无效`)
+    throw ((sfErrorP0) => new SfProjectCopyError("/source_3c3dae04edbe75f05594c612", `Agent Skill ${sfErrorP0} 的只读工具契约无效`, {p0: sfErrorP0}))(`${(skill.id)}`)
   }
   const contextPolicy = resolveAgentContextPolicy(skill.contextTaskKind, contextProfile)
   const context = await executeAgentTool(
@@ -317,7 +318,7 @@ export async function prepareInspirationCopilot(input: {
 
   if (isInspirationPreparationMode(mode) && (context.meta.trimmed.includes('inspirationWorkspace')
     || context.meta.sourceEvidence?.some(source => source.key === 'inspirationWorkspace' && source.delivery === 'truncated'))) {
-    throw new Error('所选素材与上一版准备内容超过本次上下文预算，请减少选择或缩小任务；未截断材料生成。')
+    throw new SfProjectCopyError("/source_255ae9cd4fa41fa9874ab73b", '所选素材与上一版准备内容超过本次上下文预算，请减少选择或缩小任务；未截断材料生成。')
   }
 
   const versions = parseInspirationVersions(snapshot.versions)

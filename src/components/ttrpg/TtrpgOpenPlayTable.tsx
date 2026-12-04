@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -83,7 +84,7 @@ export default function TtrpgOpenPlayTable(props: TtrpgPlayTablePropsV1) {
   const input = () => ({ scope: props.scope, sessionId, viewerKey: activeViewer.current })
   const request = (purpose: 'intent' | 'companion' | 'kp', actorKey?: string) => perform(async signal => {
     const maximumCostUsd = Number(costLimit)
-    if (!Number.isFinite(maximumCostUsd) || maximumCostUsd < 0 || maximumCostUsd > 1000) throw new Error('请填写有效的本次调用预算预留')
+    if (!Number.isFinite(maximumCostUsd) || maximumCostUsd < 0 || maximumCostUsd > 1000) throw new SfProjectCopyError("/source_ad154b7596cdb708fdbe08dc", '请填写有效的本次调用预算预留')
     await requestTtrpgOpenTableCandidateV1({ ...input(), purpose, actorKey, rawInput: purpose === 'intent' ? draft.trim() : '根据已知情况继续当前行动。', aiConfig: config, maximumCostUsd, signal })
   })
   const p = view?.player, op = p?.operation
@@ -92,7 +93,7 @@ export default function TtrpgOpenPlayTable(props: TtrpgPlayTablePropsV1) {
     try {
       if (grant) {
         const maximumCostUsdPerCall = Number(costLimit)
-        if (!Number.isFinite(maximumCostUsdPerCall) || maximumCostUsdPerCall < 0) throw new Error('请填写有效的每次调用预留上限')
+        if (!Number.isFinite(maximumCostUsdPerCall) || maximumCostUsdPerCall < 0) throw new SfProjectCopyError("/source_95d0186749ddbe018dcb866a", '请填写有效的每次调用预留上限')
         await delegateTtrpgOpenTableHostingV1({ ...input(), maximumCostUsdPerCall, decision: 'delegate-this-epoch' })
         await refresh()
       }

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
 /**
  * 情感节拍卡 Store — 管理章节的情感节拍规划
  */
@@ -74,7 +75,7 @@ export const useEmotionBeatStore = create<EmotionBeatStore>((set, get) => ({
       const scope = await resolveScopeLike(card.projectId)
       const chapter = await db.chapters.get(card.chapterId)
       if (!chapter || !await assertRecordInScope(scope, 'chapters', chapter, { owner: 'work' })) {
-        throw new Error('情感节拍卡关联章节不属于当前作品')
+        throw new SfProjectCopyError("/source_4e829fb9b8555750ab198cf8", '情感节拍卡关联章节不属于当前作品')
       }
       const dbCard = stampNewRecord(scope, 'emotionBeatCards', {
         ...card,

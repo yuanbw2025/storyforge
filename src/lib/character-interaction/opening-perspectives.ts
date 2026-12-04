@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { LangCode } from '../../i18n/catalog'
 import { productProductionText } from '../../i18n/product-production'
 import type {ChatNarrativeProductionSourceV1, ChatSituationCandidatesV1} from './narrative-production'
@@ -9,7 +10,7 @@ import {buildChatOpeningReviewReferencesV1} from './opening-review-references'
 export const CHAT_OPENING_PERSPECTIVE_PRODUCTION_V1 = 'chat-situation-production-v15'
 export const CHAT_OPENING_PERSPECTIVE_REVIEW_V1 = 'chat-opening-review-v15'
 const object = (properties: Record<string, unknown>) => ({type: 'object', properties, required: Object.keys(properties), additionalProperties: false})
-function fail(): never {throw new Error('[chat-opening-perspective] 行动归属、原文依据与审查结论不一致，不能改写候选或自动改判')}
+function fail(): never {throw new SfProjectCopyError("/source_53e96e344dccdda8296d3d01", '[chat-opening-perspective] 行动归属、原文依据与审查结论不一致，不能改写候选或自动改判')}
 function record(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) fail()
   return value as Record<string, unknown>

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {chatSettingsForAIContextV1} from '../character-interaction/experience-info'
 import {readChatOpeningAutomaticRepairFeedbackV1} from '../character-interaction/opening-repair-evidence'
 import { db } from '../db/schema'
@@ -75,12 +76,12 @@ export const preserveProductProductionContextV1: ContextSourceTransformer = asyn
 }
 
 function requiredScope(input: AssembleContextInput): WorkspaceScope {
-  if (!input.scope) throw new Error('[product-production-context] 缺少已解析 WorkspaceScope')
+  if (!input.scope) throw new SfProjectCopyError("/source_8ff22a2f8235b0ce8448ba23", '[product-production-context] 缺少已解析 WorkspaceScope')
   return input.scope
 }
 
 function requiredId(value: number | undefined, label: string): number {
-  if (!Number.isInteger(value) || (value ?? 0) <= 0) throw new Error(`[product-production-context] 缺少 ${label}`)
+  if (!Number.isInteger(value) || (value ?? 0) <= 0) throw ((sfErrorP07) => new SfProjectCopyError("/source_890920b26fbd642f7a0050e8", `[product-production-context] 缺少 ${sfErrorP07}`, {p0: sfErrorP07}))(`${(label)}`)
   return value!
 }
 
@@ -89,13 +90,13 @@ async function productionAndBuild(input: AssembleContextInput) {
   const productionId = requiredId(input.productProductionId, 'productProductionId')
   const production = await db.productProductions.get(productionId)
   if (!production || !await assertRecordInScope(scope, 'productProductions', production, { owner: 'work' })) {
-    throw new Error('[product-production-context] Production 不存在或跨 Work')
+    throw new SfProjectCopyError("/source_7bb56fcde55df6d51ef0e4d9", '[product-production-context] Production 不存在或跨 Work')
   }
   const buildId = input.productBuildId
   const build = buildId == null ? null : await db.productBuilds.get(buildId)
   if (build && (build.productionId !== productionId
     || !await assertRecordInScope(scope, 'productBuilds', build, { owner: 'work' }))) {
-    throw new Error('[product-production-context] Build 不属于当前 Production/Work')
+    throw new SfProjectCopyError("/source_9d969fbcd9bfd7ce15679f3c", '[product-production-context] Build 不属于当前 Production/Work')
   }
   return { scope, production, build }
 }
@@ -173,7 +174,7 @@ export async function validateProductProductionRecoveryDirectiveV1(input: {
   let failureState: Record<string, unknown>
   try {
     const parsed = JSON.parse(build.failureJson)
-    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('invalid')
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new SfProjectCopyError("/source_f1234d75178d892a133a4103", 'invalid')
     failureState = parsed as Record<string, unknown>
   } catch {
     throw new ProductProductionRecoveryDirectiveErrorV1('[product-production-context] 修复指令不是合法对象')
@@ -342,10 +343,10 @@ export async function validateProductProductionRecoveryDirectiveV1(input: {
 
 export async function readProductProductionBriefContext(input: AssembleContextInput): Promise<string> {
   const { production, scope } = await productionAndBuild(input)
-  if (production.currentBriefRevision == null) throw new Error('[product-production-context] Production 尚无当前 Brief')
+  if (production.currentBriefRevision == null) throw new SfProjectCopyError("/source_4c6897d7d695adf6ac07c33d", '[product-production-context] Production 尚无当前 Brief')
   const brief = await db.productProductionBriefs
     .where('[productionId+revision]').equals([production.id!, production.currentBriefRevision]).first()
-  if (!brief || brief.status !== 'authorized') throw new Error('[product-production-context] 当前 Brief 未授权')
+  if (!brief || brief.status !== 'authorized') throw new SfProjectCopyError("/source_bef033e56879c40ef549fcb1", '[product-production-context] 当前 Brief 未授权')
   const content = JSON.parse(brief.briefJson)
   if (content.intent?.productType === 'character-interaction' && content.characterChat) {
     content.characterChat = chatSettingsForAIContextV1(content.characterChat)
@@ -365,18 +366,18 @@ export async function readProductProductionBriefContext(input: AssembleContextIn
 
 async function ttrpgOpenTaskProjectionInputV3(input: AssembleContextInput) {
   const { production, scope, build } = await productionAndBuild(input)
-  if (input.projectId !== scope.projectId) throw new Error('[ttrpg-task-brief] projectId 与原作用域不一致')
-  if (!build || !production.currentBriefRevision || !input.productProductionTaskKey) throw new Error('[ttrpg-task-brief] 缺少原 Build/任务')
+  if (input.projectId !== scope.projectId) throw new SfProjectCopyError("/source_0d3b4f8db0d59c95606ce884", '[ttrpg-task-brief] projectId 与原作用域不一致')
+  if (!build || !production.currentBriefRevision || !input.productProductionTaskKey) throw new SfProjectCopyError("/source_fc1793b80a822f9ac9d355d0", '[ttrpg-task-brief] 缺少原 Build/任务')
   const row = await db.productProductionBriefs.where('[productionId+revision]')
     .equals([production.id!, production.currentBriefRevision]).first()
-  if (!row || row.status !== 'authorized' || row.briefHash !== build.briefHash) throw new Error('[ttrpg-task-brief] 原 Brief 未授权或已变更')
+  if (!row || row.status !== 'authorized' || row.briefHash !== build.briefHash) throw new SfProjectCopyError("/source_fd32d74e509c2228eeb7079e", '[ttrpg-task-brief] 原 Brief 未授权或已变更')
   const brief = parseProductProductionBriefV3(row.briefJson)
-  if (await hashProductProductionValueV2(brief) !== row.briefHash) throw new Error('[ttrpg-task-brief] 原 Brief hash 不一致')
-  if (!brief.ttrpgOpen || production.productType !== 'ttrpg') throw new Error('[ttrpg-task-brief] 不是原开放跑团')
+  if (await hashProductProductionValueV2(brief) !== row.briefHash) throw new SfProjectCopyError("/source_12f8b8f47c3bebbda51a06d9", '[ttrpg-task-brief] 原 Brief hash 不一致')
+  if (!brief.ttrpgOpen || production.productType !== 'ttrpg') throw new SfProjectCopyError("/source_b9a3b46cb6536169e71f12ac", '[ttrpg-task-brief] 不是原开放跑团')
   const plan = parseProductProductionPlanV3(build.planJson, brief, row.briefHash)
   const task = plan.tasks.find(task => task.taskKey === input.productProductionTaskKey)
   if (!task || !isTtrpgOpenProductionTaskV3(task) || plan.controlEpoch !== build.controlEpoch
-    || await hashProductProductionValueV2(plan) !== build.planHash) throw new Error('[ttrpg-task-brief] 只接受原 V3 闭合计划的准确任务')
+    || await hashProductProductionValueV2(plan) !== build.planHash) throw new SfProjectCopyError("/source_32bcb2162e72a7efc2221973", '[ttrpg-task-brief] 只接受原 V3 闭合计划的准确任务')
   return { scope, production, build, row, brief, task }
 }
 
@@ -397,7 +398,7 @@ export async function readTtrpgOpenProductionTaskBriefContextV3(input: AssembleC
 export async function readTtrpgOpenProductionMediaInputsV3(input: AssembleContextInput): Promise<string> {
   const { brief, task } = await ttrpgOpenTaskProjectionInputV3(input)
   if (task.taskKey !== 'ttrpg.open.media-plan' || JSON.stringify([...(input.productArtifactKeys ?? [])].sort())
-    !== JSON.stringify([...task.inputArtifactKeys].sort())) throw new Error('[ttrpg-media-inputs] 任务依赖未闭合')
+    !== JSON.stringify([...task.inputArtifactKeys].sort())) throw new SfProjectCopyError("/source_32d7ec63a2f5d8faeb68a90e", '[ttrpg-media-inputs] 任务依赖未闭合')
   const original = JSON.parse(await readProductProductionArtifactInputs(input)) as {
     buildNumber: number; artifacts: Array<{ artifactKey: string; version: number; contentHash: string; producerReceiptHash: string; payload: unknown }>
   }
@@ -412,9 +413,9 @@ export async function readTtrpgOpenProductionMediaInputsV3(input: AssembleContex
 
 export async function readProductProductionArtifactInputs(input: AssembleContextInput): Promise<string> {
   const { build } = await productionAndBuild(input)
-  if (!build) throw new Error('[product-production-context] artifact inputs 需要 productBuildId')
+  if (!build) throw new SfProjectCopyError("/source_3ce62ee98fbe117f6a778fce", '[product-production-context] artifact inputs 需要 productBuildId')
   const requested = new Set(input.productArtifactKeys ?? [])
-  if (requested.size === 0) throw new Error('[product-production-context] artifact inputs 必须显式选择 artifact keys')
+  if (requested.size === 0) throw new SfProjectCopyError("/source_26bca1595711f4846d590e8d", '[product-production-context] artifact inputs 必须显式选择 artifact keys')
   const artifacts = (await db.productBuildArtifacts.where('buildId').equals(build.id!).toArray())
     .filter(row => requested.has(row.artifactKey) && (row.status === 'accepted' || row.status === 'carried-forward'))
     .map(row => ({
@@ -422,7 +423,7 @@ export async function readProductProductionArtifactInputs(input: AssembleContext
       producerReceiptHash: row.producerReceiptHash, payload: JSON.parse(row.payloadJson),
       metadata: JSON.parse(row.metadataJson),
     }))
-  if (artifacts.length !== requested.size) throw new Error('[product-production-context] 选择的 Artifact 缺失或未验收')
+  if (artifacts.length !== requested.size) throw new SfProjectCopyError("/source_5273cec536b935a60e5df968", '[product-production-context] 选择的 Artifact 缺失或未验收')
   return JSON.stringify({ schema: 'storyforge.product-production.artifact-inputs', version: 1, buildNumber: build.buildNumber, artifacts })
 }
 
@@ -455,10 +456,10 @@ async function requiredContextArtifactsV1(input: AssembleContextInput, options: 
   requiredKeys: readonly string[]
 }) {
   const { build } = await productionAndBuild(input)
-  if (!build) throw new Error(`[product-production-context] ${options.label} 需要 productBuildId`)
+  if (!build) throw ((sfErrorP06) => new SfProjectCopyError("/source_e94c751f8327a68981ab6b1e", `[product-production-context] ${sfErrorP06} 需要 productBuildId`, {p0: sfErrorP06}))(`${(options.label)}`)
   const requested = new Set(input.productArtifactKeys ?? [])
   if (options.requiredKeys.some(key => !requested.has(key))) {
-    throw new Error(`[product-production-context] ${options.label} Artifact 选择不完整`)
+    throw ((sfErrorP05) => new SfProjectCopyError("/source_8400363bf08d69dac97588b9", `[product-production-context] ${sfErrorP05} Artifact 选择不完整`, {p0: sfErrorP05}))(`${(options.label)}`)
   }
   const candidateRows = (await db.productBuildArtifacts.where('buildId').equals(build.id!).toArray())
     .filter(row => options.requiredKeys.includes(row.artifactKey)
@@ -470,7 +471,7 @@ async function requiredContextArtifactsV1(input: AssembleContextInput, options: 
     return row ? [row] : []
   })
   if (rows.length !== options.requiredKeys.length) {
-    throw new Error(`[product-production-context] ${options.label} Artifact 缺失或未验收`)
+    throw ((sfErrorP04) => new SfProjectCopyError("/source_aab7fec7189064a0f1f273cd", `[product-production-context] ${sfErrorP04} Artifact 缺失或未验收`, {p0: sfErrorP04}))(`${(options.label)}`)
   }
   return {
     build,
@@ -486,7 +487,7 @@ async function requiredContextArtifactsV1(input: AssembleContextInput, options: 
  */
 export async function readTextAdventureSceneScriptInputsV1(input: AssembleContextInput): Promise<string> {
   const match = /^content\.scene-script\.act-([123])\.part-([12])$/.exec(input.productProductionTaskKey ?? '')
-  if (!match) throw new Error('[product-production-context] 分场投影缺少精确 act/part taskKey')
+  if (!match) throw new SfProjectCopyError("/source_720ef8906f371f42902ddb7b", '[product-production-context] 分场投影缺少精确 act/part taskKey')
   const actIndex = Number(match[1]) - 1
   const partIndex = Number(match[2]) - 1
   const requiredKeys = [
@@ -506,7 +507,7 @@ export async function readTextAdventureSceneScriptInputsV1(input: AssembleContex
   const questScript = payloadByKey.get('content.quest-script') ?? {}
   const acts = contextRows(arc.acts)
   const currentAct = acts[actIndex]
-  if (!currentAct) throw new Error(`[product-production-context] 第 ${actIndex + 1} 幕叙事弧缺失`)
+  if (!currentAct) throw ((sfErrorP03) => new SfProjectCopyError("/source_21858a9fecd9a9b8cac31a7c", `[product-production-context] 第 ${sfErrorP03} 幕叙事弧缺失`, {p0: sfErrorP03}))(`${(actIndex + 1)}`)
   const fullActSceneCards = contextRows(currentAct.sceneCards)
   const firstPartCount = Math.ceil(fullActSceneCards.length / 2)
   const sceneParts = fullActSceneCards.length <= 1
@@ -514,7 +515,7 @@ export async function readTextAdventureSceneScriptInputsV1(input: AssembleContex
     : [fullActSceneCards.slice(0, firstPartCount), fullActSceneCards.slice(firstPartCount)]
   const sceneCards = sceneParts[partIndex]
   if (!sceneCards?.length) {
-    throw new Error(`[product-production-context] 第 ${actIndex + 1} 幕不存在正文分包 ${partIndex + 1}`)
+    throw ((sfErrorP02, sfErrorP1) => new SfProjectCopyError("/source_65a5dfc53e7781c965d3021f", `[product-production-context] 第 ${sfErrorP02} 幕不存在正文分包 ${sfErrorP1}`, {p0: sfErrorP02, p1: sfErrorP1}))(`${(actIndex + 1)}`, `${(partIndex + 1)}`)
   }
   const sceneKeys = new Set(sceneCards.map(scene => contextText(scene.key, 200)).filter(Boolean))
   const castKeys = new Set(sceneCards.flatMap(scene => (
@@ -780,7 +781,7 @@ export async function readTextAdventureSceneScriptInputsV1(input: AssembleContex
 /** Full-text but role-specific packet for the independent Dialogue Editor. */
 export async function readTextAdventureDialogueInputsV1(input: AssembleContextInput): Promise<string> {
   const match = /^content\.dialogue-pass\.act-([123])$/.exec(input.productProductionTaskKey ?? '')
-  if (!match) throw new Error('[product-production-context] 对白投影缺少精确 act taskKey')
+  if (!match) throw new SfProjectCopyError("/source_dc16a66fa628ee33a54d6ef6", '[product-production-context] 对白投影缺少精确 act taskKey')
   const act = Number(match[1])
   const requiredKeys = [
     'content.story-bible', 'content.cast-bible', 'content.adventure-architecture',
@@ -883,11 +884,11 @@ export async function readTextAdventureDialogueInputsV1(input: AssembleContextIn
  * so every illustration can still bind to the deterministic narrative owner. */
 export async function readTextAdventureVisualDirectionInputsV1(input: AssembleContextInput): Promise<string> {
   if (input.productProductionTaskKey !== 'media.requirements') {
-    throw new Error('[product-production-context] 美术定向投影需要 media.requirements taskKey')
+    throw new SfProjectCopyError("/source_0a25062c891682fdc733f2f1", '[product-production-context] 美术定向投影需要 media.requirements taskKey')
   }
   const { production } = await productionAndBuild(input)
   if (production.productType !== 'text-adventure') {
-    throw new Error('[product-production-context] 美术定向投影只适用于文字冒险')
+    throw new SfProjectCopyError("/source_6f7fb3ca2a7e5046e9c1605c", '[product-production-context] 美术定向投影只适用于文字冒险')
   }
   const { build, rows, payloadByKey } = await requiredContextArtifactsV1(input, {
     label: '文字冒险美术定向投影',
@@ -897,7 +898,7 @@ export async function readTextAdventureVisualDirectionInputsV1(input: AssembleCo
     ],
   })
   const quality = payloadByKey.get('quality.adventure-review')!
-  if (quality.passed !== true) throw new Error('[product-production-context] 美术定向需要已通过的叙事审查')
+  if (quality.passed !== true) throw new SfProjectCopyError("/source_1735c26d22d352deb460cdea", '[product-production-context] 美术定向需要已通过的叙事审查')
   const cast = payloadByKey.get('content.cast-bible')!
   const narrative = payloadByKey.get('content.narrative')!
   const packet = {
@@ -932,11 +933,11 @@ export async function readTextAdventureVisualDirectionInputsV1(input: AssembleCo
 
 export async function readTextAdventureVisualQualityInputsV1(input: AssembleContextInput): Promise<string> {
   if (!/^media\.visual-quality-review\.batch-[1-9]\d*$/.test(input.productProductionTaskKey ?? '')) {
-    throw new Error('[product-production-context] 视觉审查投影缺少有界批次 taskKey')
+    throw new SfProjectCopyError("/source_bf6287cd46e8c5b4f9f6726d", '[product-production-context] 视觉审查投影缺少有界批次 taskKey')
   }
   const requested = [...new Set(input.productArtifactKeys ?? [])]
   const visualKeys = requested.filter(key => /^media\.visual\.\d{3}$/.test(key)).sort()
-  if (!visualKeys.length) throw new Error('[product-production-context] 视觉审查缺少图片 Artifact')
+  if (!visualKeys.length) throw new SfProjectCopyError("/source_a7cf3618dbfd2d83ce6e2c59", '[product-production-context] 视觉审查缺少图片 Artifact')
   const requiredKeys = [
     'content.cast-bible', 'media.requirements', 'media.visual-bible', 'media.audit', ...visualKeys,
   ]
@@ -955,7 +956,7 @@ export async function readTextAdventureVisualQualityInputsV1(input: AssembleCont
     .filter(asset => visualKeySet.has(String(asset.artifactKey)))
   if (visualKeys.some(key => requirements.filter(row => row.artifactKey === key).length !== 1
     || auditAssets.filter(row => row.artifactKey === key).length !== 1)) {
-    throw new Error('[product-production-context] 视觉审查批次的需求或审计证据缺失或重复')
+    throw new SfProjectCopyError("/source_40c161fcb124694b266349d9", '[product-production-context] 视觉审查批次的需求或审计证据缺失或重复')
   }
   const packet = {
     schema: 'storyforge.text-adventure-visual-quality-inputs', version: 1,
@@ -1006,7 +1007,7 @@ export async function readTextAdventureVisualQualityInputsV1(input: AssembleCont
 export async function readTextAdventureQualityInputsV1(input: AssembleContextInput): Promise<string> {
   const scope = textAdventureQualityReviewScopeFromTaskKeyV1(input.productProductionTaskKey ?? '')
   if (!scope) {
-    throw new Error('[product-production-context] 旧版整包文字冒险质量审查不可继续执行；必须升级冻结生产计划后按 structure/act scope 重跑')
+    throw new SfProjectCopyError("/source_36e90ce77c971b1bbc8882b8", '[product-production-context] 旧版整包文字冒险质量审查不可继续执行；必须升级冻结生产计划后按 structure/act scope 重跑')
   }
   const requiredKeys = [
     'content.story-bible', 'content.cast-bible', 'content.adventure-architecture',
@@ -1032,7 +1033,7 @@ export async function readTextAdventureQualityInputsV1(input: AssembleContextInp
   const actIndex = scope === 'structure' ? null : Number(scope.slice('act-'.length)) - 1
   const activeAct = actIndex == null ? null : acts[actIndex]
   if (actIndex != null && !activeAct) {
-    throw new Error(`[product-production-context] 文字冒险质量审查缺少第 ${actIndex + 1} 幕`)
+    throw ((sfErrorP0) => new SfProjectCopyError("/source_35e1e460ac1ce2333b0f1b3e", `[product-production-context] 文字冒险质量审查缺少第 ${sfErrorP0} 幕`, {p0: sfErrorP0}))(`${(actIndex + 1)}`)
   }
   const activeSceneKeys = new Set(contextRows(activeAct?.sceneCards).map(scene => (
     contextText(scene.key, 200)
@@ -1639,7 +1640,7 @@ export async function readTextAdventureQualityInputsV1(input: AssembleContextInp
  */
 export async function readTextAdventurePlaytestInputsV1(input: AssembleContextInput): Promise<string> {
   if (input.productProductionTaskKey !== 'qa.playtest-strategy') {
-    throw new Error('[product-production-context] 试玩策略投影缺少精确 taskKey')
+    throw new SfProjectCopyError("/source_3079ef5e2e0c877a1d507752", '[product-production-context] 试玩策略投影缺少精确 taskKey')
   }
   const requiredKeys = ['runtime.package', 'quality.autoplay', 'quality.report']
   const { build, rows, payloadByKey } = await requiredContextArtifactsV1(input, {
@@ -1696,7 +1697,7 @@ export async function readTextAdventurePlaytestInputsV1(input: AssembleContextIn
  */
 export async function readTextAdventureRepairFeedbackV1(input: AssembleContextInput): Promise<string> {
   const { production, build } = await productionAndBuild(input)
-  if (!build) throw new Error('[product-production-context] 文字冒险修复反馈需要 productBuildId')
+  if (!build) throw new SfProjectCopyError("/source_b2f3288dd0002ffcf5df0421", '[product-production-context] 文字冒险修复反馈需要 productBuildId')
   const failureState = contextRecord(JSON.parse(build.failureJson))
   const resolution = contextRecord(failureState.resolution)
   // Notes are bound to this exact resolved blocker. The executor receives the
@@ -2169,7 +2170,7 @@ export async function readTextAdventureRepairFeedbackV1(input: AssembleContextIn
 
 export async function readProductProductionQualityFeedback(input: AssembleContextInput): Promise<string> {
   const { build } = await productionAndBuild(input)
-  if (!build) throw new Error('[product-production-context] quality feedback 需要 productBuildId')
+  if (!build) throw new SfProjectCopyError("/source_ed1ddf7f2181fc907db71aa8", '[product-production-context] quality feedback 需要 productBuildId')
   const requested = new Set(input.productArtifactKeys ?? [])
   const artifacts = requested.size === 0 ? [] : (await db.productBuildArtifacts.where('buildId').equals(build.id!).toArray())
     .filter(row => requested.has(row.artifactKey))
@@ -2184,7 +2185,7 @@ export async function readProductProductionQualityFeedback(input: AssembleContex
 /** Last rejected draft for this exact Build/task, never another product or a live world read. */
 export async function readProductProductionRepairFeedback(input: AssembleContextInput): Promise<string> {
   const { scope, production, build } = await productionAndBuild(input)
-  if (!build || !input.productProductionTaskKey) throw new Error('[product-production-context] 修复反馈需要 Build 与 task key')
+  if (!build || !input.productProductionTaskKey) throw new SfProjectCopyError("/source_498d4b67818f3f1659f05b5d", '[product-production-context] 修复反馈需要 Build 与 task key')
   if (production.productType === 'character-interaction') {
     const automatic = await readChatOpeningAutomaticRepairFeedbackV1({scope, build, taskKey: input.productProductionTaskKey})
     if (automatic) return JSON.stringify(automatic)
@@ -2209,7 +2210,7 @@ export async function readProductProductionRepairFeedback(input: AssembleContext
     const boundary = snapshot.contract.scope.productProduction
     if (!boundary || boundary.productBuildId !== build.id
       || boundary.taskKey !== input.productProductionTaskKey) {
-      throw new Error('[product-production-context] 修复草稿与 Build/task 不一致')
+      throw new SfProjectCopyError("/source_472bd939ca78279e2fa5b99b", '[product-production-context] 修复草稿与 Build/task 不一致')
     }
     const events = snapshot.events.filter(event => event.type === 'evidence.artifact.recorded'
       && event.payload.stepId === input.productProductionTaskKey
@@ -2299,9 +2300,9 @@ export async function readProductProductionRepairFeedback(input: AssembleContext
 
 export async function readProductProductionEvolutionBase(input: AssembleContextInput): Promise<string> {
   const { production, build } = await productionAndBuild(input)
-  if (!build) throw new Error('[product-production-context] evolution base 需要 productBuildId')
+  if (!build) throw new SfProjectCopyError("/source_a9bf668ac54793a11e98adc9", '[product-production-context] evolution base 需要 productBuildId')
   if (!['preview-ready', 'release-ready', 'released'].includes(build.status)) {
-    throw new Error('[product-production-context] evolution base 必须是冻结可玩 Build')
+    throw new SfProjectCopyError("/source_f4247bb4829cd450bc67da38", '[product-production-context] evolution base 必须是冻结可玩 Build')
   }
   return JSON.stringify({
     schema: 'storyforge.product-production.evolution-base', version: 1,

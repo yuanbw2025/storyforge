@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { db } from '../../db/schema'
 import type { ImpactHandoffModuleV2 } from '../../consistency/impact-handoff'
 import type { ImpactRemediationItemV1 } from '../../consistency/impact-remediation-plan'
@@ -76,7 +77,7 @@ export interface ImpactDownstreamScheduleV1 {
 function topologicalItems(items: ImpactRemediationItemV1[]): ImpactRemediationItemV1[] {
   const byNode = new Map<string, ImpactRemediationItemV1>()
   for (const item of items) {
-    if (byNode.has(item.nodeId)) throw new Error(`H57 当前计划包含重复节点 ${item.nodeId}。`)
+    if (byNode.has(item.nodeId)) throw ((sfErrorP0) => new SfProjectCopyError("/source_315a7393555489b35ad2dd92", `H57 当前计划包含重复节点 ${sfErrorP0}。`, {p0: sfErrorP0}))(`${(item.nodeId)}`)
     byNode.set(item.nodeId, item)
   }
   const remaining = new Map(items.map(item => [
@@ -89,7 +90,7 @@ function topologicalItems(items: ImpactRemediationItemV1[]): ImpactRemediationIt
       .filter(([, dependencies]) => dependencies.size === 0)
       .map(([nodeId]) => byNode.get(nodeId)!)
       .sort((left, right) => left.id.localeCompare(right.id))
-    if (ready.length === 0) throw new Error('H57 当前计划的下游依赖图存在环，调度已停止。')
+    if (ready.length === 0) throw new SfProjectCopyError("/source_a9969aa251c6a748a7d5fb32", 'H57 当前计划的下游依赖图存在环，调度已停止。')
     for (const item of ready) {
       ordered.push(item)
       remaining.delete(item.nodeId)
@@ -111,11 +112,11 @@ export async function readImpactDownstreamScheduleV1(input: {
   const replan = await assertExpectedImpactReplanCurrentV1(input)
   const source = await db.chapters.get(replan.output.sourceChapterId)
   if (!source || !await assertRecordInScope(input.scope, 'chapters', source, { owner: 'work' })) {
-    throw new Error('H57 下游调度的来源章节不存在或越界。')
+    throw new SfProjectCopyError("/source_7501fb226f13ff7d4d23fad6", 'H57 下游调度的来源章节不存在或越界。')
   }
   const activeIds = new Set([...replan.output.remainingItemIds, ...replan.output.newItemIds])
   const activeItems = replan.output.plan.items.filter(item => activeIds.has(item.id))
-  if (activeItems.length !== activeIds.size) throw new Error('H57 当前差异项未完整映射到计划。')
+  if (activeItems.length !== activeIds.size) throw new SfProjectCopyError("/source_6d9ce330015729553ace5a52", 'H57 当前差异项未完整映射到计划。')
   const ordered = topologicalItems(activeItems)
   const itemByNode = new Map(activeItems.map(item => [item.nodeId, item]))
 
@@ -137,13 +138,13 @@ export async function readImpactDownstreamScheduleV1(input: {
   ])
 
   const activeGenerative = siblings.filter(isActiveImpactGenerativeRunV1)
-  if (activeGenerative.length > 1) throw new Error('H57 存在多个活动生成式 child，调度证据冲突。')
+  if (activeGenerative.length > 1) throw new SfProjectCopyError("/source_7780237ffbd09694ae2bc6c7", 'H57 存在多个活动生成式 child，调度证据冲突。')
   const pendingRuns = [pendingOutline, pendingTimeline].filter(candidate => candidate != null)
-  if (pendingRuns.length > 1) throw new Error('H57 同时恢复出多个待确认生成式候选，调度已停止。')
+  if (pendingRuns.length > 1) throw new SfProjectCopyError("/source_63d2b35d3bf44701b6d909b7", 'H57 同时恢复出多个待确认生成式候选，调度已停止。')
   if ((activeGenerative.length === 1 && pendingRuns.length !== 1)
     || (pendingRuns.length === 1
       && (activeGenerative.length !== 1 || pendingRuns[0]?.snapshot.run.id !== activeGenerative[0]?.id))) {
-    throw new Error('H57 活动生成式 child 无法恢复为可信候选，调度已停止。')
+    throw new SfProjectCopyError("/source_f4c176dc8b7a3881b814130f", 'H57 活动生成式 child 无法恢复为可信候选，调度已停止。')
   }
 
   const reviewByItem = new Map(reviews.map(review => [review.output.itemId, review]))

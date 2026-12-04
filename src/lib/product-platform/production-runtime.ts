@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {
   PRODUCT_PLATFORM_PRODUCTION_DEPENDENCIES_V1,
   evaluateProductPlatformProductionReadinessV1,
@@ -138,10 +139,10 @@ export function createProductPlatformActiveReadinessV1(input: {
   const probeTimeoutMs = input.probeTimeoutMs ?? 2_000
   const cacheTtlMs = input.cacheTtlMs ?? 10_000
   if (!Number.isInteger(probeTimeoutMs) || probeTimeoutMs < 50 || probeTimeoutMs > 30_000) {
-    throw new Error('[product-platform-readiness:configuration] probeTimeoutMs 无效')
+    throw new SfProjectCopyError("/source_c73dae36cb99ff493cb1ecdf", '[product-platform-readiness:configuration] probeTimeoutMs 无效')
   }
   if (!Number.isInteger(cacheTtlMs) || cacheTtlMs < 0 || cacheTtlMs > 60_000) {
-    throw new Error('[product-platform-readiness:configuration] cacheTtlMs 无效')
+    throw new SfProjectCopyError("/source_eb315a9308d246f3d5b34e3f", '[product-platform-readiness:configuration] cacheTtlMs 无效')
   }
   // Reuse the shared validator and preserve development semantics.
   const development = evaluateProductPlatformProductionReadinessV1({

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Human desk only. Model recall uses distinct registered consumers. */
 import type { WorkspaceScope } from '../types'
 import { assertInstanceBinding } from '../product/runtime-instances'
@@ -9,7 +10,7 @@ import * as p from './open-contract-parse'
 export async function readTtrpgOpenNarrativeMemoriesV1(input: { scope: WorkspaceScope; sessionId: number; viewerKey: string }) {
   const loaded = await loadTtrpgOpenMemoryReadStateV1({ ...input, reader: { kind: 'human', viewerKey: input.viewerKey } })
   const { runtime, state, stateHash, content, authorization, seat, humanHost } = loaded
-  if (!seat) throw new Error('[ttrpg-memory] 当前真人席位缺失')
+  if (!seat) throw new SfProjectCopyError("/source_77a5cf457e08d6c612f9d4aa", '[ttrpg-memory] 当前真人席位缺失')
   const entries = loaded.entries.filter(({ receipt }) => receipt.draft.audience === 'public'
     || receipt.draft.audience === 'party' && (humanHost || seat.actorKey !== null && receipt.recipientActorKeys.includes(seat.actorKey))
     || receipt.draft.audience === 'gm-only' && humanHost
@@ -32,7 +33,7 @@ export async function recordTtrpgOpenDeskMemoryV1(input: {
 }) {
   p.record(input, ['scope', 'sessionId', 'viewerKey', 'submissionKey', 'baseSequence', 'baseStateHash', 'draft'], 'human memory desk submission')
   await assertInstanceBinding(input.sessionId, input.scope)
-  if (!/^[a-zA-Z0-9._-]{1,96}$/.test(input.submissionKey)) throw new Error('[ttrpg-memory] 记录提交标识无效')
+  if (!/^[a-zA-Z0-9._-]{1,96}$/.test(input.submissionKey)) throw new SfProjectCopyError("/source_1e3927d66783d782601e1109", '[ttrpg-memory] 记录提交标识无效')
   return recordTtrpgOpenNarrativeMemoryV1({ sessionId: input.sessionId, viewerKey: input.viewerKey,
     commandId: `memory.desk.${input.submissionKey}`, baseSequence: input.baseSequence, baseStateHash: input.baseStateHash,
     draft: { ...input.draft, revisionKey: `memory.desk.${input.submissionKey}` } })

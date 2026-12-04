@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { WORLD_HISTORY_MASTER_PURPOSE_V1 } from '../conversation-channel'
 import Dexie from 'dexie'
 import { db } from '../../db/schema'
@@ -699,10 +700,10 @@ export async function verifyRecordedMemorySettlementV1(input: {
     ),
   )
   if (events.length === 0) {
-    throw new Error(`[memory-settlement] Run ${input.snapshot.run.id} 缺少当前终态记忆结算事件`)
+    throw ((sfErrorP04) => new SfProjectCopyError("/source_7ef3c56506cac671ee77f5c6", `[memory-settlement] Run ${sfErrorP04} 缺少当前终态记忆结算事件`, {p0: sfErrorP04}))(`${(input.snapshot.run.id)}`)
   }
   if (events.length !== 1) {
-    throw new Error(`[memory-settlement] Run ${input.snapshot.run.id} 存在重复终态记忆结算事件`)
+    throw ((sfErrorP03) => new SfProjectCopyError("/source_8f3c5e0d2a66986ef0a9279f", `[memory-settlement] Run ${sfErrorP03} 存在重复终态记忆结算事件`, {p0: sfErrorP03}))(`${(input.snapshot.run.id)}`)
   }
   const event = events[0]!
   const projection = input.snapshot.projection.memorySettlement
@@ -714,7 +715,7 @@ export async function verifyRecordedMemorySettlementV1(input: {
     || projection.artifactIndexHash !== event.payload.artifactIndexHash
     || projection.workspaceDirty !== event.payload.workspaceDirty
     || projection.recordedAt !== event.createdAt) {
-    throw new Error(`[memory-settlement] Run ${input.snapshot.run.id} 的终态记忆结算投影不匹配`)
+    throw ((sfErrorP02) => new SfProjectCopyError("/source_a63951c0526d5f1973cce651", `[memory-settlement] Run ${sfErrorP02} 的终态记忆结算投影不匹配`, {p0: sfErrorP02}))(`${(input.snapshot.run.id)}`)
   }
   const receipt = await buildMemorySettlementReceiptFromSnapshotV1({
     snapshot: input.snapshot,
@@ -729,7 +730,7 @@ export async function verifyRecordedMemorySettlementV1(input: {
     || artifactIndexHash !== event.payload.artifactIndexHash
     || JSON.stringify(receipt.contextManifestHashes) !== JSON.stringify(event.payload.contextManifestHashes)
     || JSON.stringify(receipt.adoptionHashes) !== JSON.stringify(event.payload.adoptionHashes)) {
-    throw new Error(`[memory-settlement] Run ${input.snapshot.run.id} 的终态记忆结算完整性验证失败`)
+    throw ((sfErrorP0) => new SfProjectCopyError("/source_824e173ce4a3e09cc3f7641a", `[memory-settlement] Run ${sfErrorP0} 的终态记忆结算完整性验证失败`, {p0: sfErrorP0}))(`${(input.snapshot.run.id)}`)
   }
   return { event, receipt, artifactIndexHash }
 }

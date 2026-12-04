@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -47,7 +48,7 @@ export default function TtrpgOpenWorldPatchPanel(props: { input: TtrpgWorldPatch
     const token = generation.current
     setChecked(null); setError(''); setMatches(false)
     try {
-      if (file.size > MAX_TTRPG_WORLD_PATCH_BYTES_V1) throw new Error('补丁文件超过 32 MB，请选择原始审阅文件。')
+      if (file.size > MAX_TTRPG_WORLD_PATCH_BYTES_V1) throw new SfProjectCopyError("/source_ee1f12a4500c7dbac7f330f0", '补丁文件超过 32 MB，请选择原始审阅文件。')
       const result = await verifyTtrpgWorldPatchCandidateV1(await file.text())
       let matching = false
       if (desk?.canExport) { try { await verifyTtrpgWorldPatchCandidateV1(result, desk.source); matching = true } catch { /* Valid file from another release remains inspectable. */ } }

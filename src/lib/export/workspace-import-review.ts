@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { canonicalStringify, hashCanonicalValue } from '../agent/run/hash'
 import { sha256Text } from '../ai/chapter-memory/text-normalization'
 import type {
@@ -15,7 +16,7 @@ const BODY_KEYS = [
 ] as const
 
 function fail(message: string): never {
-  throw new Error(`[workspace-import-review] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_42ea62de7f565dd6cd83a8a9", `[workspace-import-review] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 /**

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import { readProductRuntimeState } from '../product/runtime-core'
 import type { TextOpenWorldFeedbackReceiptV1 } from '../types'
@@ -9,7 +10,7 @@ import { createTextOpenWorldRewardCatalogV1 } from './rewards'
 import { parseTextOpenWorldSessionProjectionV1, deriveTextOpenWorldContextsV1 } from './session-projection'
 import { assertTextOpenWorldVNextProjectionBindingV1, verifyTextOpenWorldVNextSessionBindingV1 } from './session-binding'
 
-function fail(message: string): never { throw new Error(`[text-open-world-reward-executor] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_13b2930d605bbe75efd63de9", `[text-open-world-reward-executor] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 
 /**
  * Settles a reward for a command already accepted by its owning quest/combat/exploration system.

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 /**
@@ -231,14 +232,14 @@ export default function WorldMapPanel({ project }: Props) {
 
   const handleMapConfigChange = useCallback(async (patch: Partial<MapGenConfig>) => {
     const nextConfig = { ...(voronoiConfig ?? {}), ...patch }
-    if (!activeWorldId) throw new Error('请先选择地图所属世界')
+    if (!activeWorldId) throw new SfProjectCopyError("/source_87df88ab3f974ffcdbbd8571", '请先选择地图所属世界')
     await updateNode(activeWorldId, { mapConfigJSON: JSON.stringify(nextConfig) })
     // The scoped node store drives the active-node effect; do not apply a late
     // completion to another world selected while this write was in flight.
   }, [activeWorldId, updateNode, voronoiConfig])
 
   const saveReference = async (atlasReference: NonNullable<MapGenConfig['atlasReference']>) => {
-    if (!scope || !activeNode?.id || !activeNode.mapConfigJSON) throw Error('地图配置尚未就绪。')
+    if (!scope || !activeNode?.id || !activeNode.mapConfigJSON) throw new SfProjectCopyError("/source_24406cb5ab81593003b42ee9", '地图配置尚未就绪。')
     const { adopt, hashAdoptFieldValueV1 } = await import('../../lib/registry/adopt')
     const mapConfigJSON = JSON.stringify({ ...JSON.parse(activeNode.mapConfigJSON), atlasReference })
     const result = await adopt({
@@ -250,7 +251,7 @@ export default function WorldMapPanel({ project }: Props) {
       },
     })
     if (!result.written.some(row => row.id === activeNode.id && row.fields.includes('mapConfigJSON'))) {
-      throw Error('地图已改变或保存失败，请重新打开核对。')
+      throw new SfProjectCopyError("/source_92e8df45b30c915370a45898", '地图已改变或保存失败，请重新打开核对。')
     }
     if (isCurrentTarget(activeNode.id, scopedGroupId)) await loadNodes(scope, scopedGroupId)
   }

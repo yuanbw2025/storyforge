@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { useEffect, useRef, useState } from 'react'
@@ -37,21 +38,21 @@ export default function TtrpgOpenOriginalResponseHandoff(props: {
   const nativeUsageKnown = !!captured?.usage && Number.isSafeInteger(captured.usage.inputTokens)
     && Number.isSafeInteger(captured.usage.outputTokens) && captured.usage.inputTokens > 0 && captured.usage.outputTokens > 0
   const book = () => perform(async (before, token) => {
-    if (!captured) throw new Error('请先保留完整原回答。')
+    if (!captured) throw new SfProjectCopyError("/source_278917c3fdea6cd8388a9f30", '请先保留完整原回答。')
     const { bookTtrpgOpenOriginalResponseV1 } = await import('../../lib/ttrpg/open-original-response-review-service')
     const result = await bookTtrpgOpenOriginalResponseV1({ owner: before.owner, expectedStateRevision: before.expectedStateRevision,
       source: { captureRunId: captured.runId, captureReceiptHash: captured.receiptHash },
       disposition: nativeUsageKnown ? 'use-native-token-usage' : upperBound ? 'charge-reservation-upper-bound'
-        : (() => { throw new Error('没有可核对的用量；请明确选择原预留上限。') })() })
+        : (() => { throw new SfProjectCopyError("/source_0626f4a5932f0670869e65c4", '没有可核对的用量；请明确选择原预留上限。') })() })
     if (valid(before, token)) before.onBooked(result)
   })
   const load = () => perform(async (before, token) => {
-    if (!captured) throw new Error('请先读取已保留的完整回答。')
+    if (!captured) throw new SfProjectCopyError("/source_a632ac6a51951745ca58f000", '请先读取已保留的完整回答。')
     const { readTtrpgOpenOriginalResponseDraftV1 } = await import('../../lib/ttrpg/open-original-response-review-service')
     const result = await readTtrpgOpenOriginalResponseDraftV1({ owner: before.owner, existingDraft: before.value,
       source: { captureRunId: captured.runId, captureReceiptHash: captured.receiptHash } })
     if (!valid(before, token)) return
-    if (current.current.value !== before.value) throw new Error('读取期间你修改了修订稿，已保留你的修改；请重新关联。')
+    if (current.current.value !== before.value) throw new SfProjectCopyError("/source_d031d85d28bf1a2a0fc11989", '读取期间你修改了修订稿，已保留你的修改；请重新关联。')
     before.onDraft(result.authorDraftJson, result.originalResponseSource)
   })
   const booked = captured && props.booking?.captureRunId === captured.runId && props.booking.captureReceiptHash === captured.receiptHash

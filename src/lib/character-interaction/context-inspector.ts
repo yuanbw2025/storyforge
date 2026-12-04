@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {db} from '../db/schema'
 import {readInstanceAgentRunV1} from '../agent/run/event-store'
 import {parseContextManifestV1, verifyContextManifestIntegrityV1} from '../agent/run/context-manifest'
@@ -17,7 +18,7 @@ import {chatRelationshipHistoryRowsV1} from './relationship-history-context'
 const STEP = 'interaction:runtime-candidate'
 const SKILLS = ['character.chat-narrative-action', 'character.chat-narrative-options']
 const matches = (contract: {executionBindings?: Array<{skillId: string}>}) => contract.executionBindings?.some(b => SKILLS.includes(b.skillId))
-function fail(): never {throw new Error('这次调用的上下文证据不完整或不一致，无法展示。现有故事不受影响。')}
+function fail(): never {throw new SfProjectCopyError("/source_ea7cdcb80726780bc610e083", '这次调用的上下文证据不完整或不一致，无法展示。现有故事不受影响。')}
 
 export async function listChatContextInspectionsV1(scope: WorkspaceScope, sessionId: number) {
   const owner = await assertInstanceBinding(sessionId, scope)

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { ProductQualityGateReceiptStatusV1 } from '../types'
 import { isSha256Hash } from '../product-production/hash'
 
@@ -465,7 +466,7 @@ export interface TextOpenWorldCreatorQualityReceiptV1<T> {
 }
 
 function fail(message: string): never {
-  throw new Error(`[text-open-world-creator-quality-contract] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_b745742d3f035d7a8447fa75", `[text-open-world-creator-quality-contract] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function record(value: unknown, label: string): Record<string, unknown> {

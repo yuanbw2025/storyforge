@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { createImportQuickHashV1 } from './chunker'
 
 /** Local IO limits, independent of the model request budget. Never put the full
@@ -48,7 +49,7 @@ export async function openImportBlobTextSourceV1(blob: Blob, options: {
   blockBytes?: number
 } = {}): Promise<ImportBlobTextSourceV1> {
   const blockBytes = options.blockBytes ?? BLOCK_BYTES
-  if (!Number.isSafeInteger(blockBytes) || blockBytes < 8 || blockBytes > BLOCK_BYTES) throw new Error('无效的文件读取窗口。')
+  if (!Number.isSafeInteger(blockBytes) || blockBytes < 8 || blockBytes > BLOCK_BYTES) throw new SfProjectCopyError("/source_3d370b899760db1063e5f950", '无效的文件读取窗口。')
   const anchors: { byte: number; char: number }[] = []
   const hash = createImportQuickHashV1()
   let byte = 0, totalChars = 0, preview = '', hasText = false
@@ -67,7 +68,7 @@ export async function openImportBlobTextSourceV1(blob: Blob, options: {
     async read(startChar: number, endChar: number, signal?: AbortSignal) {
       check(signal)
       if (!Number.isSafeInteger(startChar) || !Number.isSafeInteger(endChar) || startChar < 0 || endChar < startChar || endChar > totalChars)
-        throw new Error('原文读取范围无效。')
+        throw new SfProjectCopyError("/source_29845eae7c6b2da5f482f775", '原文读取范围无效。')
       if (startChar === endChar) return ''
       let lo = 0, hi = anchors.length - 1
       while (lo < hi) {

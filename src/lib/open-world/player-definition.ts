@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { hashProductProductionValueV2 } from '../product-production/hash'
 import type {
   TextOpenWorldPlayerCharacterDefinitionV1,
@@ -23,7 +24,7 @@ export type TextOpenWorldPlayerDefinitionOriginV1 =
 const STABLE_KEY = /^[a-z][a-z0-9._:-]{0,199}$/
 
 function fail(message: string): never {
-  throw new Error(`[text-open-world-player] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_10ee1911eaaba745dbc6825a", `[text-open-world-player] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function stableKey(value: unknown, label: string): string {

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import { verifyAcceptedProductBuildArtifactV1 } from '../product-production/artifact-store'
 import type { AssembleContextInput } from '../registry/types'
@@ -19,12 +20,12 @@ import { AVG_COMPILED_IMAGE_SKILL_V5 } from './visual-planning-plan-v5'
 export function projectAvgVisualPlanningTaskV5(input:{planning:AvgVisualPlanningBriefV5;task:ProductProductionPlanTaskV3;source:AvgMediaSourceInputV1;visualBible?:AvgVisualBibleV1}){
   const planning=parseAvgVisualPlanningBriefV5(input.planning),scope=planning.scope,target=avgVisualRoleTargetV5(input.task,scope),direction=target==='avg.media.visual-bible',reuse=isAvgVisualReuseTaskV5(input.task)
   const reuseSource=reuse?planning.proposalReuse?.find(r=>r.artifact.artifactKey===target):undefined
-  if(reuse&&!reuseSource)throw new Error('[avg-visual-reuse] V5 准确岗位没有冻结来源')
+  if(reuse&&!reuseSource)throw new SfProjectCopyError("/source_61398ff23af379d1859dabcb", '[avg-visual-reuse] V5 准确岗位没有冻结来源')
   const selected=[...new Map(scope.templates.map(t=>[t.parameters.family.subjectKey,t.subjectKind])).entries()]
     .filter(([key,kind])=>direction||target===`avg.media.${kind}-brief.${key}`)
   const templates=scope.templates.filter(t=>selected.some(([key])=>key===t.parameters.family.subjectKey))
   const bible=input.visualBible?parseAvgVisualBibleV1(input.visualBible):null
-  if(!direction&&(!bible||selected.some(([key,kind])=>!bible.subjects.some(s=>s.subjectKey===key&&s.subjectKind===kind))))throw new Error('[avg-visual-plan] 新主体方案缺少准确已确认视觉基准')
+  if(!direction&&(!bible||selected.some(([key,kind])=>!bible.subjects.some(s=>s.subjectKey===key&&s.subjectKind===kind))))throw new SfProjectCopyError("/source_65306c96a6dead0d45dfeceb", '[avg-visual-plan] 新主体方案缺少准确已确认视觉基准')
   const usedReferences=new Set(templates.flatMap(t=>t.allowedReferenceKeys))
   return {schema:'storyforge.avg.visual-planning-inputs' as const,version:5 as const,...(reuse?{operation:'reuse-confirmed-visual-proposal',reuseSource}:{}),sourceInputHash:scope.sourceInputHash,aspectRatio:scope.aspectRatio,
     subjects:selected.map(([subjectKey,subjectKind])=>({subjectKey,subjectKind,
@@ -55,16 +56,16 @@ export async function readAvgVisualPlanningContextV5(input:AssembleContextInput)
   const canonicalSource={systemPlan:source.plan,scripts:source.scripts.map(s=>s.payload),presentation:{aspectRatio:planning.scope.aspectRatio}}
   const {sourceInputHash:_hash,aspectRatio:_ratio,...unhashed}=planning.scope
   const checked=await freezeAvgVisualPlanningScopeV2(unhashed,canonicalSource)
-  if(canonicalProductProductionJsonV2(checked)!==canonicalProductProductionJsonV2(planning.scope))throw new Error('[avg-visual-plan] 新岗位规则、文本或策划输入已 stale')
+  if(canonicalProductProductionJsonV2(checked)!==canonicalProductProductionJsonV2(planning.scope))throw new SfProjectCopyError("/source_77b2fbc3b8f06e4bd5881a18", '[avg-visual-plan] 新岗位规则、文本或策划输入已 stale')
   const keys=task.inputArtifactKeys.filter(k=>k==='avg.media.visual-bible'||/^avg\.media\.(character|environment|prop)-brief\./.test(k))
   const adopted=keys.length?await readAvgConfirmedVisualArtifactsV5({scope,buildId:build.id!,expectedBuildRevision:build.stateRevision,controlEpoch:build.controlEpoch,artifactKeys:keys}):[]
   const bible=adopted.find(r=>r.payload.schema==='storyforge.avg.visual-bible')?.payload
   const requirement=image?.definition.mediaBatch.requirements.find(r=>task.taskKey===`${processing?'avg.media.process':'avg.media.generate'}.${r.requirementKey}`)
-  if(image&&!requirement)throw new Error('[avg-visual-image] 新图片任务没有准确编译需求')
+  if(image&&!requirement)throw new SfProjectCopyError("/source_7f1378d906e7521baefa398f", '[avg-visual-image] 新图片任务没有准确编译需求')
   const processEntry=processing?planning.imageProcessing?.entries.find(e=>e.requirementKey===requirement!.requirementKey):undefined
   const rawRows=processing?await db.productBuildArtifacts.where('[buildId+artifactKey]').equals([build.id!,`avg.media.raw.${requirement!.requirementKey}`])
     .filter(r=>r.status==='accepted'&&r.controlEpoch===build.controlEpoch).limit(2).toArray():[]
-  if(processing&&(!processEntry||rawRows.length!==1))throw new Error('[avg-process] 新版加工缺少准确冻结配方或唯一原图')
+  if(processing&&(!processEntry||rawRows.length!==1))throw new SfProjectCopyError("/source_ae19f820d94a3d220ff94937", '[avg-process] 新版加工缺少准确冻结配方或唯一原图')
   const raw=processing?await verifyAcceptedProductBuildArtifactV1({scope,buildId:build.id!,artifactKey:rawRows[0].artifactKey,
     version:rawRows[0].version,contentHash:rawRows[0].contentHash}):null
   // No portable proof, license packet or Run id is disclosed in this context.
@@ -90,7 +91,7 @@ export async function readAvgVisualPlanningContextV5(input:AssembleContextInput)
     else await readAvgDraftReferenceBytesV2(scope,reference)
   }
   const availableRefs=[source.artifact,...source.scripts.map(s=>s.artifact),...adopted.map(r=>r.artifact),...(image?[image.definition.compilation]:[]),...(raw?[{artifactKey:raw.artifactKey,version:raw.version,contentHash:raw.contentHash}]:[])]
-  if(availableRefs.length!==task.inputArtifactKeys.length||availableRefs.some(r=>!task.inputArtifactKeys.includes(r.artifactKey)))throw new Error('[avg-visual-plan] 新岗位准确作者依赖不闭合')
+  if(availableRefs.length!==task.inputArtifactKeys.length||availableRefs.some(r=>!task.inputArtifactKeys.includes(r.artifactKey)))throw new SfProjectCopyError("/source_bbd84a21fbd9fb419d2679c1", '[avg-visual-plan] 新岗位准确作者依赖不闭合')
   const refs=task.inputArtifactKeys.map(key=>availableRefs.find(r=>r.artifactKey===key)!)
   await assertAvgVisualContextFresh(authority)
   return canonicalProductProductionJsonV2({...packet,taskKey:task.taskKey,productionKey:production.productionKey,buildNumber:build.buildNumber,

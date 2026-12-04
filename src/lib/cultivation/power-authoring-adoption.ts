@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie, { type Table, type Transaction } from 'dexie'
 import { db } from '../db/schema'
 import { FIELD_BY_TARGET } from '../registry/field-registry'
@@ -41,7 +42,7 @@ export interface AdoptPowerAuthoringInputV1 {
   mode: 'replace'
 }
 
-function fail(message: string): never { throw new Error(`[PowerAuthoring] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_bfdf77f20c023af9f0d823e6", `[PowerAuthoring] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 function exact(value: unknown, fields: readonly string[], label: string): asserts value is Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value) || ![Object.prototype, null].includes(Object.getPrototypeOf(value))
     || Object.keys(value).some(key => !fields.includes(key))) fail(`${label} 包含未登记字段或结构异常`)

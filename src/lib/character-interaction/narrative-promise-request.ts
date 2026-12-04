@@ -1,10 +1,11 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {CharacterInteractionRuntimeState} from '../types'
 import type {ChatNarrativeActionV1, ChatNarrativeTriggerStateV1} from '../types/chat-narrative'
 import {requireChatPlayerRequestV1} from './narrative-player-pause'
 import {interactionMessageVisibleTo} from './message-visibility'
 import {isChatMessageRetrievableV1} from './narrative-retrieval'
 
-function fail(message: string): never {throw new Error(`[chat-promise-request] ${message}`)}
+function fail(message: string): never {throw ((sfErrorP0) => new SfProjectCopyError("/source_7fedb6bbf9257ba912a1ed58", `[chat-promise-request] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)}
 
 /** Eligibility is deterministic. The independent commitment review must still
  * establish that the quoted request warrants exactly this own future duty. */

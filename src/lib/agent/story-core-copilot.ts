@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { workAuthoringIntentResourceKeyV1 } from '../context-gateway/work-intent-provider'
 import type { LangCode } from '../../i18n/catalog'
 import { prepareMasterGenerationLocale, masterGenerationTranslator } from '../../i18n/master-generation'
@@ -196,7 +197,7 @@ async function readSnapshot(
 
 function assertAuthorRequest(value: string): string {
   const request = value.trim()
-  if (request.length < 2) throw new Error('请至少输入 2 个字符的故事核心要求。')
+  if (request.length < 2) throw new SfProjectCopyError("/source_928e5e53e49a54eb3d7ea31f", '请至少输入 2 个字符的故事核心要求。')
   return request
 }
 
@@ -215,7 +216,7 @@ export function resolveStoryCoreFieldV1(request: string): StoryCoreField {
     ['subPlots', /故事复线|故事副线/],
   ]
   const matched = aliases.find(([, pattern]) => pattern.test(request))?.[0]
-  if (!matched) throw new Error('故事核心任务缺少明确的目标字段。')
+  if (!matched) throw new SfProjectCopyError("/source_260525fc634f6beee375806c", '故事核心任务缺少明确的目标字段。')
   return matched
 }
 
@@ -240,11 +241,11 @@ export function parseStoryCoreCandidateDraft(draft: string): StoryCoreCopilotCan
     parse: value => {
       const source = value as Record<string, unknown>
       if (!STORY_CORE_FIELDS.includes(source.field as StoryCoreField)) {
-        throw new Error('故事核心候选 field 不在允许范围。')
+        throw new SfProjectCopyError("/source_f00fc7605ecf43d5b3cf86d8", '故事核心候选 field 不在允许范围。')
       }
       const field = source.field as StoryCoreField
       if (typeof source.value !== 'string' || source.value.trim().length < 2) {
-        throw new Error(`故事核心候选 ${field}.value 至少需要 2 个字符。`)
+        throw ((sfErrorP03) => new SfProjectCopyError("/source_41bda980ee29d5144dbcf289", `故事核心候选 ${sfErrorP03}.value 至少需要 2 个字符。`, {p0: sfErrorP03}))(`${(field)}`)
       }
       const fieldValue = source.value.trim()
 
@@ -339,7 +340,7 @@ async function adoptCandidate(input: {
         || result.fkErrors.length
         || result.skipped.length
         || !result.written[0]?.fields.includes(input.targetField)
-      ) throw new Error('故事核心候选没有完整通过字段注册表校验，已回滚。')
+      ) throw new SfProjectCopyError("/source_a51d5cdfeb664e423950fddc", '故事核心候选没有完整通过字段注册表校验，已回滚。')
       return result
     },
   )
@@ -395,24 +396,24 @@ export async function prepareStoryCoreCopilot(
   const t = masterGenerationTranslator(locale)
   const request = assertAuthorRequest(input.authorRequest)
   const skill = resolveAgentSkillV1('world-origin', input.skillId ?? 'world-origin.story-core')
-  if (skill.executionMode !== 'story-core') throw new Error('故事核心 Copilot 只接受 world-origin.story-core Skill。')
+  if (skill.executionMode !== 'story-core') throw new SfProjectCopyError("/source_132a2d0ca82f3fe41040bb35", '故事核心 Copilot 只接受 world-origin.story-core Skill。')
   const project = await db.projects.get(input.projectId)
-  if (!project) throw new Error('项目不存在。')
+  if (!project) throw new SfProjectCopyError("/source_0f5ac0f0ed2a30154840433e", '项目不存在。')
   if (project.enableMultiWorld && input.worldGroupId == null) {
-    throw new Error('多世界项目必须先选择一个世界，才能生成故事核心。')
+    throw new SfProjectCopyError("/source_047b09b54316a1fa6a44601d", '多世界项目必须先选择一个世界，才能生成故事核心。')
   }
   const worldGroupId = project.enableMultiWorld ? input.worldGroupId : null
   const readScope = input.scope ?? await resolveReadScopeLike(input.projectId)
   const scope = readScope
   const work = await db.works.get(scope.workId)
-  if (!work || work.projectId !== input.projectId) throw new Error('当前作品不存在。')
+  if (!work || work.projectId !== input.projectId) throw new SfProjectCopyError("/source_bbd013684d6c0b64282461ac", '当前作品不存在。')
   const before = await readSnapshot(input.projectId, scope)
   const targetField = resolveStoryCoreFieldV1(request)
   const capability = STORY_CORE_FIELD_CAPABILITIES.get(targetField)
-  if (!capability) throw new Error(`故事核心字段 ${targetField} 缺少可生成能力声明。`)
+  if (!capability) throw ((sfErrorP02) => new SfProjectCopyError("/source_75827ebe9a82aa9186cf9813", `故事核心字段 ${sfErrorP02} 缺少可生成能力声明。`, {p0: sfErrorP02}))(`${(targetField)}`)
   const requestedMode = resolveStoryCoreModeV1(request)
   if (!capability.modes.includes(requestedMode)) {
-    throw new Error(`故事核心字段 ${targetField} 不支持 ${requestedMode} 模式。`)
+    throw ((sfErrorP0, sfErrorP1) => new SfProjectCopyError("/source_f6bc6f5ec5be073c41294cf7", `故事核心字段 ${sfErrorP0} 不支持 ${sfErrorP1} 模式。`, {p0: sfErrorP0, p1: sfErrorP1}))(`${(targetField)}`, `${(requestedMode)}`)
   }
   const routingCategory = input.routingCategory ?? 'agent.world-foundation.story-core'
   const config = await prepareModelCapacityV1(input.configOverride ?? resolveRequestConfig(
@@ -438,7 +439,7 @@ export async function prepareStoryCoreCopilot(
     : undefined
   const gatewayRequired = isContextGatewayRequiredForWriteTargetV1(skill, `storyCores.${targetField}`)
   if (gatewayRequired && !scope) {
-    throw new Error('故事核心 Gateway required 字段需要完整的当前 WorkspaceScope。')
+    throw new SfProjectCopyError("/source_a7cbdee6b855c9bd44776f8e", '故事核心 Gateway required 字段需要完整的当前 WorkspaceScope。')
   }
   const targetResourceKey = before.values[targetField].trim() && before.ragDocumentId
     ? `story-core-field:${before.ragDocumentId}:field:${targetField}`

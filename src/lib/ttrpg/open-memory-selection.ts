@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Bounded metadata retrieval. Body text still enters the model exclusively through Context Gateway. */
 import type { ContextResourceDescriptorV1, FrozenResourceScopeV1 } from '../registry/types'
 import type { AgentSkillDefinitionV1 } from '../agent/skill-registry'
@@ -25,7 +26,7 @@ export async function selectTtrpgOpenMemoryResourcesV1(input: {
   const matches = new Map<string, Set<string>>()
   for (const sourceKey of new Set(input.rows.map(row => row.sourceKey))) {
     const registered = CONTEXT_SOURCE_BY_KEY.get(sourceKey)?.resources
-    if (!registered) throw new Error('[ttrpg-memory] 记忆检索缺少登记来源')
+    if (!registered) throw new SfProjectCopyError("/source_42965bdbfb5ee7ab0ad7922f", '[ttrpg-memory] 记忆检索缺少登记来源')
     const snapshot = await registered.openReadSession?.(input.scope), provider = snapshot?.provider ?? registered
     for (const query of queries(input.rawInput)) {
       let cursor: string | undefined

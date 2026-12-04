@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../finite-budget'
 import Dexie from 'dexie'
 import { chat, resolveRequestConfig, type ChatResult } from '../../ai/client'
@@ -169,7 +170,7 @@ function sameValue(left: unknown, right: unknown): boolean {
 function exactKeys(row: Record<string, unknown>, keys: readonly string[], label: string): void {
   const actual = Object.keys(row)
   if (actual.length !== keys.length || actual.some(key => !keys.includes(key))) {
-    throw new Error(`${label}字段不在允许闭集。`)
+    throw ((sfErrorP05) => new SfProjectCopyError("/source_a6e54eb748fde1ce88ff6aa2", `${sfErrorP05}字段不在允许闭集。`, {p0: sfErrorP05}))(`${(label)}`)
   }
 }
 
@@ -241,7 +242,7 @@ function assertEligibleItem(
   if (!item || !activeIds.has(item.id) || item.mode !== 'author-confirmed'
     || item.action !== 'review-outline' || item.kind !== 'outline'
     || item.table !== 'outlineNodes' || !Number.isInteger(item.recordId)) {
-    throw new Error('当前 H57 plan 中不存在可生成式重建的后续章纲摘要项。')
+    throw new SfProjectCopyError("/source_2fd42f387be65272e24ab9ff", '当前 H57 plan 中不存在可生成式重建的后续章纲摘要项。')
   }
   return item
 }
@@ -266,14 +267,14 @@ async function prepareInput(input: {
 }): Promise<PreparedInputV1> {
   const source = await db.chapters.get(input.replan.output.sourceChapterId)
   if (!source || !await assertRecordInScope(input.scope, 'chapters', source, { owner: 'work' })) {
-    throw new Error('生成式重建的来源章节不存在或越界。')
+    throw new SfProjectCopyError("/source_0d5940128d2115b0abaad0df", '生成式重建的来源章节不存在或越界。')
   }
   const target = await db.outlineNodes.get(input.item.recordId!)
   if (!target || !await assertRecordInScope(input.scope, 'outlineNodes', target, { owner: 'work' })) {
-    throw new Error('生成式重建的目标章纲不存在或越界。')
+    throw new SfProjectCopyError("/source_eb40f1185472447746c8c534", '生成式重建的目标章纲不存在或越界。')
   }
   if (target.id === source.outlineNodeId || target.type !== 'chapter') {
-    throw new Error('生成式重建当前只允许选择受影响的后续章纲摘要。')
+    throw new SfProjectCopyError("/source_255f21be29ec62d35f46d212", '生成式重建当前只允许选择受影响的后续章纲摘要。')
   }
   const baseline = targetBaseline(target as Record<string, any>)
   const assembled = await assembleContext({
@@ -288,7 +289,7 @@ async function prepareInput(input: {
   for (const key of ['chapterContent', 'chapterOutline'] as const) {
     const evidence = assembled.sourceEvidence?.find(item => item.key === key)
     if (evidence?.status !== 'included' || evidence.delivery !== 'full') {
-      throw new Error(`生成式重建关键 Context “${key}”未无损进入模型。`)
+      throw ((sfErrorP04) => new SfProjectCopyError("/source_012286ede87cdf3130448bb0", `生成式重建关键 Context “${sfErrorP04}”未无损进入模型。`, {p0: sfErrorP04}))(`${(key)}`)
     }
   }
   const allowedEvidenceRefs = [...new Set(assembled.segments.map(segment => segment.label))]
@@ -302,7 +303,7 @@ async function prepareInput(input: {
   })
   const modelInput = messages.map(message => message.content).join('\n')
   const missing = assembled.segments.find(segment => !modelInput.includes(segment.content))
-  if (missing) throw new Error(`生成式重建登记来源“${missing.label}”未实际进入模型 Prompt。`)
+  if (missing) throw ((sfErrorP03) => new SfProjectCopyError("/source_52bd7ef3eab1c4420b7b11c6", `生成式重建登记来源“${sfErrorP03}”未实际进入模型 Prompt。`, {p0: sfErrorP03}))(`${(missing.label)}`)
   return {
     sourceTextHash: await hashChapterText(source.content ?? ''),
     targetBaseline: baseline,
@@ -380,30 +381,30 @@ function isImpactOutlineRegenerationRun(row: AgentRunRecord): boolean {
 }
 
 function assertItem(value: unknown): asserts value is ImpactRemediationItemV1 {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('生成式重建影响项无效。')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_d1b89fd6a4ff351b9a5c75d9", '生成式重建影响项无效。')
   const row = value as Record<string, unknown>
   exactKeys(row, ['id', 'nodeId', 'kind', 'table', 'recordId', 'action', 'mode', 'reason', 'dependencyNodeIds'], '生成式重建影响项 ')
   if (typeof row.id !== 'string' || typeof row.nodeId !== 'string' || row.kind !== 'outline'
     || row.table !== 'outlineNodes' || !Number.isInteger(row.recordId)
     || row.action !== 'review-outline' || row.mode !== 'author-confirmed'
     || typeof row.reason !== 'string' || !Array.isArray(row.dependencyNodeIds)) {
-    throw new Error('生成式重建影响项不完整。')
+    throw new SfProjectCopyError("/source_d6849d3381d2f89635faf743", '生成式重建影响项不完整。')
   }
 }
 
 function assertTargetBaseline(value: unknown): asserts value is TargetOutlineBaselineV1 {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('目标章纲 baseline 无效。')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_d8850de4381c87772416a148", '目标章纲 baseline 无效。')
   const row = value as Record<string, unknown>
   exactKeys(row, ['id', 'title', 'summary', 'type', 'parentId', 'worldGroupId'], '目标章纲 baseline ')
   if (!Number.isInteger(row.id) || typeof row.title !== 'string' || typeof row.summary !== 'string'
     || row.type !== 'chapter' || !(row.parentId == null || Number.isInteger(row.parentId))
     || !(row.worldGroupId == null || Number.isInteger(row.worldGroupId))) {
-    throw new Error('目标章纲 baseline 不完整。')
+    throw new SfProjectCopyError("/source_5573c0eded4dadecb1a65d69", '目标章纲 baseline 不完整。')
   }
 }
 
 async function parseCandidate(value: unknown): Promise<ImpactOutlineRegenerationCandidateV1> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('生成式重建候选检查点无效。')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_f24f5ba89a1b4b83b0be687e", '生成式重建候选检查点无效。')
   const row = value as Record<string, any>
   exactKeys(row, [
     'version', 'kind', 'portable', 'projectId', 'worldId', 'workId', 'worldGroupId',
@@ -423,29 +424,29 @@ async function parseCandidate(value: unknown): Promise<ImpactOutlineRegeneration
       row.resultHash, row.candidateHash,
     ].every(isHash)
     || !Array.isArray(row.allowedEvidenceRefs) || !Array.isArray(row.dependencyProofs)) {
-    throw new Error('生成式重建候选检查点不完整。')
+    throw new SfProjectCopyError("/source_0cf7c6d65315d782f31cd1be", '生成式重建候选检查点不完整。')
   }
   assertItem(row.item)
   assertTargetBaseline(row.targetBaseline)
   row.dependencyProofs.forEach(assertImpactDependencyProofV1)
   if (await hashCanonicalValue(row.dependencyProofs) !== row.dependencyProofHash) {
-    throw new Error('生成式重建依赖证明 hash 不匹配。')
+    throw new SfProjectCopyError("/source_92e633d7cea851db01b9f7db", '生成式重建依赖证明 hash 不匹配。')
   }
-  if (!row.lineage || typeof row.lineage !== 'object' || Array.isArray(row.lineage)) throw new Error('生成式重建 lineage 无效。')
+  if (!row.lineage || typeof row.lineage !== 'object' || Array.isArray(row.lineage)) throw new SfProjectCopyError("/source_38b05724999047877ccfbb09", '生成式重建 lineage 无效。')
   exactKeys(row.lineage, ['replanRunId', 'replanReceiptHash', 'replanOutputHash', 'planHash', 'graphHash', 'itemId'], '生成式重建 lineage ')
   if (!Number.isInteger(row.lineage.replanRunId)
     || ![row.lineage.replanReceiptHash, row.lineage.replanOutputHash, row.lineage.planHash, row.lineage.graphHash].every(isHash)
     || row.lineage.itemId !== row.item.id || row.targetOutlineNodeId !== row.item.recordId
     || row.targetBaseline.id !== row.targetOutlineNodeId
     || await hashCanonicalValue(row.targetBaseline) !== row.targetBaselineHash) {
-    throw new Error('生成式重建 lineage 或目标 baseline 不匹配。')
+    throw new SfProjectCopyError("/source_65b12fe5b0a306182c539189", '生成式重建 lineage 或目标 baseline 不匹配。')
   }
   const result = parseImpactOutlineRegenerationResultStrictV1(JSON.stringify(row.result), row.allowedEvidenceRefs)
   if (!sameValue(result, row.result) || await hashCanonicalValue(result) !== row.resultHash) {
-    throw new Error('生成式重建结果或 hash 不匹配。')
+    throw new SfProjectCopyError("/source_86e9ae9da3e33fb0a9460255", '生成式重建结果或 hash 不匹配。')
   }
   const { candidateHash, ...body } = row
-  if (await hashCanonicalValue(body) !== candidateHash) throw new Error('生成式重建候选 hash 不匹配。')
+  if (await hashCanonicalValue(body) !== candidateHash) throw new SfProjectCopyError("/source_ac7d9fd44eefe112fe9c0372", '生成式重建候选 hash 不匹配。')
   return row as ImpactOutlineRegenerationCandidateV1
 }
 
@@ -458,13 +459,13 @@ async function parseState(value: unknown): Promise<{
     const row = value as Record<string, any>
     exactKeys(row, ['version', 'kind', 'portable', 'candidate', 'summary', 'summaryHash', 'intentHash'], '生成式重建采纳意图 ')
     if (row.version !== 1 || row.portable !== false || typeof row.summary !== 'string'
-      || !isHash(row.summaryHash) || !isHash(row.intentHash)) throw new Error('生成式重建采纳意图不完整。')
+      || !isHash(row.summaryHash) || !isHash(row.intentHash)) throw new SfProjectCopyError("/source_033247eb14fbb96778f45999", '生成式重建采纳意图不完整。')
     const candidate = await parseCandidate(row.candidate)
     if (row.summary !== candidate.result.summary || await hashCanonicalValue({ summary: row.summary }) !== row.summaryHash) {
-      throw new Error('生成式重建冻结摘要与候选不匹配。')
+      throw new SfProjectCopyError("/source_932949d256184716c405a7bd", '生成式重建冻结摘要与候选不匹配。')
     }
     const { intentHash, ...body } = row
-    if (await hashCanonicalValue(body) !== intentHash) throw new Error('生成式重建采纳意图 hash 不匹配。')
+    if (await hashCanonicalValue(body) !== intentHash) throw new SfProjectCopyError("/source_33932ea8f19f2e5c7c0ea122", '生成式重建采纳意图 hash 不匹配。')
     return { candidate, intent: row as ImpactOutlineRegenerationAdoptionIntentV1 }
   }
   return { candidate: await parseCandidate(value), intent: null }
@@ -472,7 +473,7 @@ async function parseState(value: unknown): Promise<{
 
 async function latestState(scope: WorkspaceScope, runId: number) {
   const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(scope, runId)
-  if (!checkpoint) throw new Error('生成式重建运行缺少可信检查点。')
+  if (!checkpoint) throw new SfProjectCopyError("/source_f5c8367601a958ecd732b32f", '生成式重建运行缺少可信检查点。')
   return parseState(checkpoint.resumePayload)
 }
 
@@ -483,7 +484,7 @@ async function repairCandidateEventIfNeeded(
 ): Promise<AgentRunSnapshotV1> {
   const step = snapshot.projection.steps[IMPACT_OUTLINE_REGENERATION_STEP_ID_V1]
   if (step?.candidateHash) return snapshot
-  if (step?.status !== 'running') throw new Error('生成式重建候选事件无法安全恢复。')
+  if (step?.status !== 'running') throw new SfProjectCopyError("/source_f0ec4f214cfd10f2f26d4f08", '生成式重建候选事件无法安全恢复。')
   return append(scope, snapshot, 'candidate.persisted', {
     stepId: IMPACT_OUTLINE_REGENERATION_STEP_ID_V1,
     attempt: 1,
@@ -511,12 +512,12 @@ function assertCandidateScope(
     || snapshot.contract.lineage.parent.receiptHash !== candidate.lineage.replanReceiptHash
     || snapshot.contract.lineage.parent.artifactHash !== candidate.lineage.replanOutputHash
     || snapshot.contract.executionBindings?.[0]?.stepId !== IMPACT_OUTLINE_REGENERATION_STEP_ID_V1) {
-    throw new Error('生成式重建候选与当前 Work 或 H57 lineage 不匹配。')
+    throw new SfProjectCopyError("/source_575050291c79ffc3690c49df", '生成式重建候选与当前 Work 或 H57 lineage 不匹配。')
   }
   const target = snapshot.contract.permissions.writeTargets[0]
   if (snapshot.contract.permissions.writeTargets.length !== 1 || target.table !== 'outlineNodes'
     || !sameValue(target.fields, ['summary']) || target.mode !== 'author-confirmed') {
-    throw new Error('生成式重建 Run 写权限已损坏。')
+    throw new SfProjectCopyError("/source_0e06257efb280f2c746e1330", '生成式重建 Run 写权限已损坏。')
   }
 }
 
@@ -598,7 +599,7 @@ export async function generateImpactOutlineRegenerationCandidateV1(input: {
     aiConfig: input.aiConfig ? { ...input.aiConfig } : undefined }
   const notify = (boundary: ImpactOutlineRegenerationBoundaryV1, current: AgentRunSnapshotV1) =>
     onDurableBoundary?.call(callbackReceiver, boundary, current)
-  if (!input.runAI && !input.aiConfig) throw new Error('生成式重建缺少 AI 配置。')
+  if (!input.runAI && !input.aiConfig) throw new SfProjectCopyError("/source_2b829e25283e3796fabdac48", '生成式重建缺少 AI 配置。')
   const requestMeta = {
     category: 'outline.impact-regenerate' as const,
     projectId: input.scope.projectId,
@@ -613,7 +614,7 @@ export async function generateImpactOutlineRegenerationCandidateV1(input: {
   const item = assertEligibleItem(replan, input.itemId)
   const readiness = await resolveImpactDependencyReadinessV1({ scope: input.scope, replan, item })
   if (!readiness.ready) {
-    throw new Error(`生成式重建依赖未就绪：${readiness.blockers.join('；')}`)
+    throw ((sfErrorP02) => new SfProjectCopyError("/source_7abd9711443e91effc90b16e", `生成式重建依赖未就绪：${sfErrorP02}`, {p0: sfErrorP02}))(`${(readiness.blockers.join('；'))}`)
   }
   const prepared = await prepareInput({ scope: input.scope, replan, item })
   const relation = await nextImpactGenerativeSlotRelationV1({ scope: input.scope, replan })
@@ -674,7 +675,7 @@ export async function generateImpactOutlineRegenerationCandidateV1(input: {
     const failed = await recordUnavailableCreationResponseV1({ snapshot, request: requestEvidence.request, result: resultMeta, error })
     try { snapshot = await pauseUnsafeRun(input.scope, failed.snapshot, 'impact-outline-model-outcome-unknown') }
     catch (persistenceFailure) {
-      throw Object.assign(new Error('生成式重建请求结果未知，暂停证据未能完整保存。'), {
+      throw Object.assign(new SfProjectCopyError("/source_9d38c4674795b21ae06c1b06", '生成式重建请求结果未知，暂停证据未能完整保存。'), {
         cause: failed.report, persistenceFailures: [persistenceFailure],
       })
     }
@@ -691,7 +692,7 @@ export async function generateImpactOutlineRegenerationCandidateV1(input: {
   } catch (error) {
     try { snapshot = await pauseUnsafeRun(input.scope, snapshot, 'impact-outline-model-result-uncheckpointed') }
     catch (persistenceFailure) {
-      throw Object.assign(new Error('生成式重建结果已留存，暂停证据未能完整保存。'), {
+      throw Object.assign(new SfProjectCopyError("/source_3a8085b20c2b21e623adfbf2", '生成式重建结果已留存，暂停证据未能完整保存。'), {
         cause: error, persistenceFailures: [persistenceFailure],
       })
     }
@@ -815,11 +816,11 @@ async function writeSummaryAtomic(
     const target = await db.outlineNodes.get(candidate.targetOutlineNodeId)
     if (!source || !await assertRecordInScope(scope, 'chapters', source, { owner: 'work' })
       || await Dexie.waitFor(hashChapterText(source.content ?? '')) !== candidate.sourceTextHash) {
-      throw new Error('生成式重建 CAS 失败：来源正文已变化。')
+      throw new SfProjectCopyError("/source_fe522201656e0b74860d35ee", '生成式重建 CAS 失败：来源正文已变化。')
     }
     if (!target || !await assertRecordInScope(scope, 'outlineNodes', target, { owner: 'work' })
       || !sameValue(targetBaseline(target as Record<string, any>), candidate.targetBaseline)) {
-      throw new Error('生成式重建 CAS 失败：目标章纲已变化。')
+      throw new SfProjectCopyError("/source_b3765edea612490fd8fa4635", '生成式重建 CAS 失败：目标章纲已变化。')
     }
     const result = await adopt({
       projectId: scope.projectId,
@@ -831,7 +832,7 @@ async function writeSummaryAtomic(
     })
     if (result.written.length !== 1 || result.unknown.length || result.typeErrors.length
       || result.fkErrors.length || result.skipped.length) {
-      throw new Error(`生成式重建摘要未完整通过注册表：${result.skipped[0]?.reason ?? '字段校验失败'}。`)
+      throw ((sfErrorP0) => new SfProjectCopyError("/source_b7d4305761e6335c950c0215", `生成式重建摘要未完整通过注册表：${sfErrorP0}。`, {p0: sfErrorP0}))(`${(result.skipped[0]?.reason ?? '字段校验失败')}`)
     }
   })
 }
@@ -861,7 +862,7 @@ export async function adoptImpactOutlineRegenerationCandidateV1(input: {
       snapshot = await staleAgentRunVerificationV1({
         scope: input.scope, runId: snapshot.run.id, reason: 'impact-outline-terminal-evidence-stale',
       })
-      throw new Error('生成式重建完成回执已过期。')
+      throw new SfProjectCopyError("/source_e92e21685cc755f8ad066608", '生成式重建完成回执已过期。')
     }
     return { snapshot, candidate, receiptHash: snapshot.projection.terminalReceiptHash }
   }
@@ -873,7 +874,7 @@ export async function adoptImpactOutlineRegenerationCandidateV1(input: {
         candidateHash: candidate.candidateHash,
         reason: 'impact-outline-source-target-context-or-parent-changed',
       })
-      throw new Error('来源、目标、登记 Context、Prompt 或 H57 plan 已变化，请重新生成。')
+      throw new SfProjectCopyError("/source_438fae9608b5bc981d806959", '来源、目标、登记 Context、Prompt 或 H57 plan 已变化，请重新生成。')
     }
     const body = {
       version: 1 as const,
@@ -888,7 +889,7 @@ export async function adoptImpactOutlineRegenerationCandidateV1(input: {
     snapshot = saved.snapshot
     await input.onDurableBoundary?.('intent.checkpoint', snapshot)
   }
-  if (!intent) throw new Error('生成式重建缺少冻结采纳意图。')
+  if (!intent) throw new SfProjectCopyError("/source_a48e368f12dba14a5a3c7057", '生成式重建缺少冻结采纳意图。')
   if (snapshot.projection.steps[IMPACT_OUTLINE_REGENERATION_STEP_ID_V1]?.confirmation !== 'adopt') {
     snapshot = await append(input.scope, snapshot, 'confirmation.recorded', {
       stepId: IMPACT_OUTLINE_REGENERATION_STEP_ID_V1,
@@ -909,12 +910,12 @@ export async function adoptImpactOutlineRegenerationCandidateV1(input: {
   if (!evidence.lineageFresh || !evidence.itemFresh || !evidence.dependencyFresh || !evidence.sourceFresh || !evidence.templateFresh
     || (!evidence.targetPostMatches && (!evidence.contextFresh || !evidence.promptFresh))) {
     await pauseUnsafeRun(input.scope, snapshot, 'impact-outline-source-or-parent-changed-after-confirmation')
-    throw new Error('确认后来源 Context、Prompt 模板或 H57 plan 已变化，正式写入已停止。')
+    throw new SfProjectCopyError("/source_f7b6db94b44dcd41997dc47e", '确认后来源 Context、Prompt 模板或 H57 plan 已变化，正式写入已停止。')
   }
   if (!evidence.targetPostMatches) {
     if (!evidence.targetOriginalFresh) {
       await pauseUnsafeRun(input.scope, snapshot, 'impact-outline-target-diverged')
-      throw new Error('确认后目标章纲已变化，正式写入已停止。')
+      throw new SfProjectCopyError("/source_8e67b70fd565d3cf3c0659f4", '确认后目标章纲已变化，正式写入已停止。')
     }
     await writeSummaryAtomic(input.scope, candidate, intent)
     await input.onDurableBoundary?.('formal.written', snapshot)
@@ -950,7 +951,7 @@ export async function adoptImpactOutlineRegenerationCandidateV1(input: {
   if (!evidence.lineageFresh || !evidence.itemFresh || !evidence.dependencyFresh || !evidence.sourceFresh
     || !evidence.templateFresh || !evidence.targetPostMatches) {
     await pauseUnsafeRun(input.scope, snapshot, 'impact-outline-terminal-evidence-stale')
-    throw new Error('生成式重建终验时父计划、来源或正式摘要已变化。')
+    throw new SfProjectCopyError("/source_639cfb29b7c9539b4448546f", '生成式重建终验时父计划、来源或正式摘要已变化。')
   }
   const postStateHash = await hashCanonicalValue({
     table: 'outlineNodes',
@@ -997,7 +998,7 @@ export async function rejectImpactOutlineRegenerationCandidateV1(input: {
   assertCandidateScope(input.scope, snapshot, candidate)
   snapshot = await repairCandidateEventIfNeeded(input.scope, snapshot, candidate)
   if (snapshot.projection.state !== 'awaiting_confirmation' || intent) {
-    throw new Error('生成式重建候选不在可拒绝状态。')
+    throw new SfProjectCopyError("/source_d540cec96d76ade4fc0509f3", '生成式重建候选不在可拒绝状态。')
   }
   snapshot = await append(input.scope, snapshot, 'confirmation.recorded', {
     stepId: IMPACT_OUTLINE_REGENERATION_STEP_ID_V1,

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { AIConfig, ProviderCapabilityRequirementV1 } from '../types'
 import type { ProductProductionCapabilityBindingV1 } from '../product-production/scheduler'
 import { canonicalStringify, hashCanonicalValue } from '../agent/run/hash'
@@ -38,11 +39,11 @@ function speechEndpoint(baseUrl: string): URL {
   try {
     const root = baseUrl.trim().replace(/\/+$/, '').replace(/\/(?:chat\/completions|images\/generations|audio\/speech)$/i, '')
     endpoint = new URL(`${root}/audio/speech`)
-  } catch { throw new Error('[avg-voice] Agnes 配音 Base URL 无效') }
+  } catch { throw new SfProjectCopyError("/source_aa49bee3b00e6824a7447d10", '[avg-voice] Agnes 配音 Base URL 无效') }
   const loopback = ['127.0.0.1', 'localhost', '[::1]'].includes(endpoint.hostname)
   if (endpoint.username || endpoint.password || endpoint.search || endpoint.hash
     || endpoint.protocol !== 'https:' && !(loopback && endpoint.protocol === 'http:')) {
-    throw new Error('[avg-voice] 配音地址须使用 HTTPS 或本机 HTTP，且不能含凭据、查询或片段')
+    throw new SfProjectCopyError("/source_1f445522a0d2fffad2317cb1", '[avg-voice] 配音地址须使用 HTTPS 或本机 HTTP，且不能含凭据、查询或片段')
   }
   return endpoint
 }
@@ -69,7 +70,7 @@ async function hashBytes(bytes: Uint8Array) {
 
 function untilAborted<T>(pending: Promise<T>, signal: AbortSignal): Promise<T> {
   return new Promise<T>((resolve, reject) => {
-    const abort = () => { signal.removeEventListener('abort', abort); reject(new Error('voice transport interrupted')) }
+    const abort = () => { signal.removeEventListener('abort', abort); reject(new SfProjectCopyError("/source_ee40669a6b633b494bd1c5c8", 'voice transport interrupted')) }
     const finish = () => signal.removeEventListener('abort', abort)
     signal.addEventListener('abort', abort, { once: true })
     pending.then(value => { finish(); resolve(value) }, error => { finish(); reject(error) })
@@ -106,7 +107,7 @@ function headersReceipt(response: Response, privateKey: string) {
   const rawUsage = response.headers.get('x-storyforge-usage')
   if (rawUsage !== null) {
     try {
-      if (new TextEncoder().encode(rawUsage).byteLength > 8192 || (privateKey && rawUsage.includes(privateKey))) throw new Error('usage')
+      if (new TextEncoder().encode(rawUsage).byteLength > 8192 || (privateKey && rawUsage.includes(privateKey))) throw new SfProjectCopyError("/source_0a4e4c29432ecb01b95f87d8", 'usage')
       usage = JSON.parse(rawUsage)
       assertExactRunArtifactBodySafeV1({ artifactKind: 'raw-response', body: usage })
     } catch { usage = null; omissions.push('usage-policy') }
@@ -137,13 +138,13 @@ export async function createConfiguredAvgVoiceTransportV1(input: {
   const capability = structuredClone(input.capability)
   assertAvgVoiceCapabilityDeclarationV1(assembly, capability)
   if (config.provider !== 'agnes' || assembly.voice.protocol.provider !== 'agnes' || !config.apiKey.trim()
-    || /[\r\n\u0000]/.test(config.apiKey)) throw new Error('[avg-voice] 需使用当前明确配置的 Agnes 服务与凭据')
+    || /[\r\n\u0000]/.test(config.apiKey)) throw new SfProjectCopyError("/source_33fcf26bfbdd98d05c02f6a7", '[avg-voice] 需使用当前明确配置的 Agnes 服务与凭据')
   if (capability.maximumRequestCost !== null || capability.maximumTotalCost !== null) {
-    throw new Error('[avg-voice] 尚无可核实的配音报价，不能开始有现金硬上限的请求')
+    throw new SfProjectCopyError("/source_6b20ea5fd3d5f90a6f80673e", '[avg-voice] 尚无可核实的配音报价，不能开始有现金硬上限的请求')
   }
   const endpoint = speechEndpoint(config.baseUrl)
   const endpointRouteHash = await configuredAvgVoiceEndpointHashV1({ baseUrl: config.baseUrl, model: assembly.voice.protocol.model })
-  if (endpointRouteHash !== assembly.voice.binding.endpointRouteHash) throw new Error('[avg-voice] 配音服务路由已变化，请重新准备并确认')
+  if (endpointRouteHash !== assembly.voice.binding.endpointRouteHash) throw new SfProjectCopyError("/source_da86a69a67233817a0793ea0", '[avg-voice] 配音服务路由已变化，请重新准备并确认')
   const binding: ProductProductionCapabilityBindingV1 = { requirementKey: capability.requirementKey,
     adapterId: assembly.voice.protocol.adapterId, bindingHash: assembly.voice.binding.bindingHash,
     provider: 'agnes', model: assembly.voice.protocol.model }
@@ -162,9 +163,9 @@ export async function createConfiguredAvgLocalVoiceTransportV1(input: {
   assertAvgVoiceCapabilityDeclarationV1(assembly, input.capability)
   const protocol = await avgLocalVoiceProtocolV1()
   if (canonicalProductProductionJsonV2(assembly.voice.protocol) !== canonicalProductProductionJsonV2(protocol)
-    || assembly.voice.binding.endpointRouteHash !== protocol.endpointRouteHash) throw new Error('[avg-voice] 本地配音必须使用准确冻结的固定音色能力')
+    || assembly.voice.binding.endpointRouteHash !== protocol.endpointRouteHash) throw new SfProjectCopyError("/source_0e703bf59b5834edb01c32f9", '[avg-voice] 本地配音必须使用准确冻结的固定音色能力')
   if (input.capability.maximumRequestCost !== null || input.capability.maximumTotalCost !== null) {
-    throw new Error('[avg-voice] 当前配音合同仍要求保留未知费用边界，不可改写旧现金上限')
+    throw new SfProjectCopyError("/source_b7af00eadff651799460b9f2", '[avg-voice] 当前配音合同仍要求保留未知费用边界，不可改写旧现金上限')
   }
   return createAvgVoiceWireTransportV1({ assembly, requests, endpoint: new URL(`${AVG_LOCAL_VOICE_BASE_URL_V1}/audio/speech`),
     endpointRouteHash: protocol.endpointRouteHash, binding: { requirementKey: input.capability.requirementKey,
@@ -191,7 +192,7 @@ function createAvgVoiceWireTransportV1(input: {
     try {
       avgKey(idempotencyKey, 'voice idempotency key')
       if (!request || request.identityHash !== requestInput.requestIdentityHash || signal.aborted
-        || typeof onResponse !== 'function') throw new Error('preflight')
+        || typeof onResponse !== 'function') throw new SfProjectCopyError("/source_6f851dc660025ec06e880e89", 'preflight')
     } catch { throw new AvgVoiceTransportErrorV1('not-dispatched', '请求身份、取消状态或回执通道无效，未发送') }
     const frozen = request!, controller = new AbortController()
     const abort = () => controller.abort()
@@ -206,16 +207,16 @@ function createAvgVoiceWireTransportV1(input: {
           const identity = await untilAborted(fetcher(`${AVG_LOCAL_VOICE_BASE_URL_V1}/capabilities`, {
             method: 'GET', credentials: 'omit', redirect: 'error', cache: 'no-store', referrerPolicy: 'no-referrer', signal: controller.signal,
           }), controller.signal)
-          if (!identity.ok || !identity.headers.get('content-type')?.startsWith('application/json')) throw new Error('local identity unavailable')
+          if (!identity.ok || !identity.headers.get('content-type')?.startsWith('application/json')) throw new SfProjectCopyError("/source_14f247361ea4e0cd737435cf", 'local identity unavailable')
           const reader = identity.body?.getReader()
-          if (!reader) throw new Error('local identity missing')
+          if (!reader) throw new SfProjectCopyError("/source_65903ea23f33e44a99e05f61", 'local identity missing')
           const chunks: Uint8Array[] = []; let size = 0
           try {
             while (true) {
               const next = await untilAborted(reader.read(), controller.signal)
               if (next.done) break
               size += next.value.byteLength
-              if (size > 8192) throw new Error('local identity too large')
+              if (size > 8192) throw new SfProjectCopyError("/source_ccba77baecb93244417ca7ce", 'local identity too large')
               chunks.push(next.value)
             }
           } finally { void reader.cancel().catch(() => {}); reader.releaseLock() }
@@ -259,7 +260,7 @@ function createAvgVoiceWireTransportV1(input: {
         ...receipt, bodyComplete: complete, observedBytes, bodyHash: contentHash, hashScope: complete ? 'full-body' : 'retained-prefix',
         bodyBase64: allowed ? base64(bytes) : null, bodyOmitted: !complete ? readIssue : allowed ? null : 'policy' })
       assertExactRunArtifactBodySafeV1({ artifactKind: 'raw-response', body: JSON.parse(evidence) })
-      if (await onResponse(evidence) === 'discarded-stale') throw new Error('stale')
+      if (await onResponse(evidence) === 'discarded-stale') throw new SfProjectCopyError("/source_a03f2386ae06b21109577020", 'stale')
       recorded = { status: receipt.status, contentType: receipt.contentType, providerRequestId: receipt.providerRequestId,
         usage: receipt.usage, costUsd: receipt.costUsd, body: allowed ? bytes.buffer : new ArrayBuffer(0),
         evidenceHash: await hashBytes(new TextEncoder().encode(evidence)) }

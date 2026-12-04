@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import { db } from '../../db/schema'
 import type { AgentRunRecord, WorkspaceScope } from '../../types'
@@ -125,7 +126,7 @@ async function assertCurrentPlan(
     current.planHash !== plan.planHash
     || current.graphHash !== plan.graphHash
     || current.source.sourceTextHash !== plan.source.sourceTextHash
-  ) throw new Error('影响复核计划已过期，正文、影响图或计划 hash 已变化。')
+  ) throw new SfProjectCopyError("/source_621e700b55bf606b6d326777", '影响复核计划已过期，正文、影响图或计划 hash 已变化。')
   return { graphHash: graph.graphHash, sourceTextHash: graph.source.sourceTextHash }
 }
 
@@ -263,7 +264,7 @@ export async function readImpactAuthorReviewsV1(input: {
   plan: ImpactRemediationPlanV1
 }): Promise<ImpactAuthorReviewRecordV1[]> {
   if (input.plan.source.table !== 'chapters' || input.plan.source.recordId == null) {
-    throw new Error('影响复核计划来源章节无效。')
+    throw new SfProjectCopyError("/source_542a487794e0899639ab6d4f", '影响复核计划来源章节无效。')
   }
   await assertCurrentPlan(input.scope, input.plan)
   const reviews = await readFrozenImpactAuthorReviewsV1(input)
@@ -294,11 +295,11 @@ export async function readCurrentImpactAuthorReviewStateV1(input: {
   reviews: ImpactAuthorReviewRecordV1[]
 } | null> {
   if (!Number.isInteger(input.chapterId) || input.chapterId < 1) {
-    throw new Error('影响复核恢复的来源章节无效。')
+    throw new SfProjectCopyError("/source_f14cbb6e2108d17b4719d3d3", '影响复核恢复的来源章节无效。')
   }
   const chapter = await db.chapters.get(input.chapterId)
   if (!chapter || !await assertRecordInScope(input.scope, 'chapters', chapter, { owner: 'work' })) {
-    throw new Error('影响复核恢复的来源章节不存在或越界。')
+    throw new SfProjectCopyError("/source_72031b1dd3695452d9e30493", '影响复核恢复的来源章节不存在或越界。')
   }
   const graph = await buildEditImpactGraphV1(input.scope, input.chapterId)
   const plan = await buildImpactRemediationPlanV1(graph)
@@ -321,18 +322,18 @@ export async function executeImpactAuthorReviewV1(input: {
   reused: boolean
 }> {
   const item = input.plan.items.find(candidate => candidate.id === input.itemId)
-  if (!item || item.mode !== 'author-confirmed') throw new Error('只能复核影响计划中的作者确认项。')
+  if (!item || item.mode !== 'author-confirmed') throw new SfProjectCopyError("/source_322302802642d9ba1ee36136", '只能复核影响计划中的作者确认项。')
   const note = input.note.trim()
-  if (note.length < 2 || note.length > 2_000) throw new Error('作者复核理由需要 2-2000 个字符。')
+  if (note.length < 2 || note.length > 2_000) throw new SfProjectCopyError("/source_fdab6735f0c8ad1c90f62420", '作者复核理由需要 2-2000 个字符。')
   if (input.plan.source.table !== 'chapters' || input.plan.source.recordId == null) {
-    throw new Error('影响复核计划来源章节无效。')
+    throw new SfProjectCopyError("/source_542a487794e0899639ab6d4f", '影响复核计划来源章节无效。')
   }
   const chapter = await db.chapters.get(input.plan.source.recordId)
   if (!chapter || !await assertRecordInScope(input.scope, 'chapters', chapter, { owner: 'work' })) {
-    throw new Error('影响复核计划来源章节不存在或越界。')
+    throw new SfProjectCopyError("/source_ea8f23953971ae34761dc553", '影响复核计划来源章节不存在或越界。')
   }
   if (await hashChapterText(chapter.content ?? '') !== input.plan.source.sourceTextHash) {
-    throw new Error('影响复核计划已过期，来源正文 hash 已变化。')
+    throw new SfProjectCopyError("/source_9c998734f4355f51bd8efaaf", '影响复核计划已过期，来源正文 hash 已变化。')
   }
   const current = await assertCurrentPlan(input.scope, input.plan)
   const existing = await readExistingCompletedRun(input.scope, input.plan, input.itemId, input.decision)

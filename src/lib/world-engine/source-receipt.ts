@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import type { World, WorldDerivationV1, WorldOwnerScope, WorldRelease, WorldSourceReceiptV1 } from '../types'
 import { PROJECT_TABLES } from '../registry/project-tables'
@@ -15,7 +16,7 @@ type Coordinate = 'local' | 'portable'
 function captureOwner(scope: WorldOwnerScope): WorldOwnerScope {
   return { projectId: scope.projectId, worldId: scope.worldId }
 }
-function fail(message: string): never { throw Error(`[world-source-receipt] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_ee779b2111896ccba36d4fe0", `[world-source-receipt] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 function record(value: unknown): value is Row { return value !== null && typeof value === 'object' && !Array.isArray(value) }
 function json(value: unknown): unknown {
   if (typeof value !== 'string') fail('缺少规范 JSON 来源字段')

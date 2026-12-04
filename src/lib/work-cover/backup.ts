@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { canonicalStringify, hashCanonicalValue } from '../agent/run/hash'
 import { sha256BinaryV1 } from '../media/blob-store'
 import { assertWorkCoverCandidateHashV1, assertWorkCoverPortableRowV1, parseWorkCoverImageCandidateV1 } from './contracts'
@@ -6,7 +7,7 @@ import { verifyPortableAgentRunProjectionV1, verifyPortableCompletedAgentRunEvid
 import type { WorkCoverAssetV1 } from './types'
 
 type Row = Record<string, unknown>
-function fail(): never { throw new Error('[work-cover] 备份封面 owner、引用或不可变证据不一致') }
+function fail(): never { throw new SfProjectCopyError("/source_c25559fb0170a0e82838766e", '[work-cover] 备份封面 owner、引用或不可变证据不一致') }
 function rows(value: Record<string, unknown>, key: string): Row[] {
   const list = value[key]
   if (!Array.isArray(list)) fail()

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { AUTHORING_NODE_BY_ID } from './catalog'
 import { authoringPortsCompatible } from './compatibility'
 import type {
@@ -122,7 +123,7 @@ export function validateAuthoringGraph(graph: AuthoringNodeGraph): AuthoringGrap
 /** A local run validates its ancestors; unfinished unrelated branches remain editable. */
 export function authoringExecutionSubgraph(graph: AuthoringNodeGraph, targetNodeId?: string | null): AuthoringNodeGraph {
   if (!targetNodeId) return graph
-  if (!graph.nodes.some(node => node.id === targetNodeId)) throw new Error('要运行的节点不存在。')
+  if (!graph.nodes.some(node => node.id === targetNodeId)) throw new SfProjectCopyError("/source_b742f3ccacc658a51b1f1cbb", '要运行的节点不存在。')
   const included = new Set<string>()
   const collect = (nodeId: string) => {
     if (included.has(nodeId)) return

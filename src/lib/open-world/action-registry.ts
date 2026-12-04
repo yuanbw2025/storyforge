@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   TextOpenWorldActionAvailabilityV1,
   TextOpenWorldActionCatalogEntryV1,
@@ -21,7 +22,7 @@ import { createTextOpenWorldSkillCatalogV1 } from './skills'
 
 const STABLE_KEY = /^[a-z][a-z0-9._:-]{0,199}$/
 
-function fail(message: string): never { throw new Error(`[text-open-world-actions] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_eca89149804f817c2267789a", `[text-open-world-actions] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 
 function stableKey(value: unknown, label: string): string {
   if (typeof value !== 'string' || !STABLE_KEY.test(value)) fail(`${label}无效`)

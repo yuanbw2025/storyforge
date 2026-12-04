@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { avgProtocolBody, avgRecord } from './protocol-validation'
 import { parseAvgSoundPlanningScopeV1, type AvgSoundPlanningScopeV1 } from './sound-scope-contract'
 
@@ -12,6 +13,6 @@ export interface AvgSoundProductionDraftV1 {
 }
 export function parseAvgSoundProductionDraftV1(value: unknown): AvgSoundProductionDraftV1 {
   const row = avgRecord(avgProtocolBody(value), ['schema', 'version', 'scope'], 'sound production draft')
-  if (row.schema !== 'storyforge.avg.sound-production-draft' || row.version !== 1) throw new Error('[avg-sound] 声音需求草稿版本无效')
+  if (row.schema !== 'storyforge.avg.sound-production-draft' || row.version !== 1) throw new SfProjectCopyError("/source_b1ad10c238a822ca78312ace", '[avg-sound] 声音需求草稿版本无效')
   return { schema: row.schema, version: 1, scope: parseAvgSoundPlanningScopeV1(row.scope) }
 }

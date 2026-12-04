@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { assertAvgPrototypeBuildWriteEnabledV1 } from '../avg/prototype-write-guard'
 import { avgRuntimeStage } from '../avg/executable-module'
 import { classifyAvgAuthorPrototypeBriefV1, assertAvgSoundPrototypeWriteEnabledV1, assertAvgVoicePrototypeWriteEnabledV3, assertAvgVisualPrototypeWriteEnabledV5, avgPrototypeTechnicalQualitySatisfiedV1 } from '../avg/prototype-contract'
@@ -183,7 +184,7 @@ interface VerifiedAdoption extends PreparedProductProductionAdoptionV1 {
 }
 
 function fail(message: string): never {
-  throw new Error(`[product-production-adoption] ${message}`)
+  throw ((sfErrorP02) => new SfProjectCopyError("/source_54a37430cd7ba653911db479", `[product-production-adoption] ${sfErrorP02}`, {p0: sfErrorP02}))(`${(message)}`)
 }
 
 function object(value: unknown, label: string): Record<string, unknown> {
@@ -1286,6 +1287,6 @@ export async function publishProductProductionBuild(input: {
     })
   } catch (cause) {
     const message = cause instanceof Error ? cause.message : String(cause)
-    throw new Error(`[product-production-adoption:${transactionStage}] ${message}`)
+    throw ((sfErrorP0, sfErrorP1) => new SfProjectCopyError("/source_3c8773912aa08673f01c1808", `[product-production-adoption:${sfErrorP0}] ${sfErrorP1}`, {p0: sfErrorP0, p1: sfErrorP1}))(`${(transactionStage)}`, `${(message)}`)
   }
 }

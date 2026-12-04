@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import { readAvgCompiledImageAuthority } from './visual-image-authority'
 import type { ProductBuildRecordV1, ProductProductionBriefV3, WorkspaceScope } from '../types'
@@ -22,7 +23,7 @@ export async function readAvgCompiledImageDefinitionV4(input: {
   const {scope,build,production,briefRow,brief,planning,capability,plan,compiler,frozen,same}=await readAvgCompiledImageAuthority(input,4)
   const rows = await db.productBuildArtifacts.where('[buildId+artifactKey]').equals([build.id, AVG_VISUAL_REQUIREMENTS_ARTIFACT_V4])
     .filter(r => r.status === 'accepted' && r.controlEpoch === build.controlEpoch).toArray()
-  if (rows.length !== 1) throw new Error('[avg-visual-image] 图片需求尚未准确编译/接收')
+  if (rows.length !== 1) throw new SfProjectCopyError("/source_c3b2ff17c6cf50f2e70d7888", '[avg-visual-image] 图片需求尚未准确编译/接收')
   const compilation = await verifyAcceptedProductBuildArtifactV1({ scope, buildId: build.id, artifactKey: rows[0].artifactKey,
     version: rows[0].version, contentHash: rows[0].contentHash })
   const boundary={scope,buildId:build.id,expectedBuildRevision:build.stateRevision,controlEpoch:build.controlEpoch}
@@ -38,7 +39,7 @@ export async function readAvgCompiledImageDefinitionV4(input: {
   const inputs = compiler.inputArtifactKeys.map(key => available.find(r => r.artifactKey === key))
   if (available.length !== inputs.length || new Set(available.map(r => r.artifactKey)).size !== inputs.length || inputs.some(r => !r)
     || !same(JSON.parse(compilation.qualityJson), { schema: 'storyforge.avg.visual-compilation-evidence', version: 1,
-      scopeHash: await hashProductProductionValueV2(planning.scope), inputs })) throw new Error('[avg-visual-image] 需求工件未绑定准确已采用输入')
+      scopeHash: await hashProductProductionValueV2(planning.scope), inputs })) throw new SfProjectCopyError("/source_8c5210156e78dd78f81a3b39", '[avg-visual-image] 需求工件未绑定准确已采用输入')
   for (const requirement of proposal.batch.requirements) {
     for (const reference of requirement.references) await verifyAvgReferenceBytesV1(reference, await readAvgDraftReferenceBytesV1(scope, reference))
     await validateAvgGeneratedReferencesV1(scope, requirement.references, requirement.family)
@@ -46,7 +47,7 @@ export async function readAvgCompiledImageDefinitionV4(input: {
   const current = await db.productBuilds.get(build.id)
   if (!same(current, build) || !same(await db.productProductions.get(production.id!), production)
     || !same(await db.productProductionBriefs.get(briefRow.id!), briefRow)
-    || !same(await db.productBuildArtifacts.get(compilation.id!), compilation)) throw new Error('[avg-visual-image] 编译来源在读取期间变化')
+    || !same(await db.productBuildArtifacts.get(compilation.id!), compilation)) throw new SfProjectCopyError("/source_76cd5079972cc08668592ba9", '[avg-visual-image] 编译来源在读取期间变化')
   return { brief, planning, build:build as ProductBuildRecordV1, production, plan, compiler, compilation, proposal, source, visual, capability,
     definition: { schema: 'storyforge.avg.compiled-image-definition' as const, version: 4 as const,
       assembly: planning.assembly, mediaBatch: proposal.batch, imageBinding: planning.imageBinding,
@@ -57,7 +58,7 @@ export async function readAvgCompiledImageDefinitionV4(input: {
 export async function prepareAvgCompiledImageRequestV4(input: Parameters<typeof readAvgCompiledImageDefinitionV4>[0] & {
   requirementKey: string; idempotencyKey: string
 }) {
-  if(input.purpose)throw new Error('[avg-visual-image] 组装或冻结只读证明不能授予图片请求权')
+  if(input.purpose)throw new SfProjectCopyError("/source_a6b0db82776c593609f432fe", '[avg-visual-image] 组装或冻结只读证明不能授予图片请求权')
   const resolved = await readAvgCompiledImageDefinitionV4(input)
   const frozen = await prepareAvgRawImageRequestFromBatchV1({ batch: resolved.definition.mediaBatch, capability: resolved.capability,
     qualityProfile: resolved.brief.qualityProfile, requirementKey: input.requirementKey, idempotencyKey: input.idempotencyKey,adapterId:resolved.definition.imageBinding.adapterId })

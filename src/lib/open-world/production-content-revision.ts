@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import { readTextOpenWorldProductionPlanAuthorityV1 } from './production-authority'
 import type {
@@ -14,7 +15,7 @@ type RevisionTarget = Pick<TextOpenWorldContentRevisionV1,
   'taskKey' | 'expectedPlanHash' | 'expectedControlEpoch' | 'expectedArtifacts'>
 
 function fail(message: string): never {
-  throw new Error(`[text-open-world-content-revision] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_f02cf6956a11a2ef26b89d6d", `[text-open-world-content-revision] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function taskFor(plan: ProductProductionPlanV3, taskKey: string) {

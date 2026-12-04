@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
 import {chatSituationDevelopmentReviewRulesV1} from './situation-development'
 import {CHAT_MAINTAINED_PAUSE_REVIEW_RULES_V1} from './maintained-pause-control'
@@ -48,7 +49,7 @@ import type {ChatSituationCandidateV1, ChatControlHandoffCandidateV1, ChatNarrat
 export const CHAT_SITUATION_REVIEW_STEP_V1 = 'interaction:situation-review'
 export const CHAT_ACTION_REVIEW_STEP_V1 = 'interaction:action-review'
 const candidateStep = 'interaction:runtime-candidate'
-function fail(message: string): never {throw new Error(`[narrative-review] ${message}`)}
+function fail(message: string): never {throw ((sfErrorP0) => new SfProjectCopyError("/source_d3434e64e28a9e4eb61e6f64", `[narrative-review] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)}
 async function append(scope: WorkspaceScope, snapshot: AgentRunSnapshotV1, type: Parameters<typeof appendAgentRunEventV1>[0]['type'], payload: unknown) {
   return appendAgentRunEventV1({scope, runId: snapshot.run.id, productRuntimeSessionId: snapshot.run.productRuntimeSessionId!,
     type, payload, expectedLastSequence: snapshot.projection.lastSequence} as Parameters<typeof appendAgentRunEventV1>[0])

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { detailGenerationTranslatorV1 } from '../../i18n/detail-generation-source'
 import type { DetailSceneInstructionsV1 } from '../../i18n/detail-generation'
 import type { DetailedOutline, DetailedScene, EmotionArc, ScenePace } from '../types'
@@ -71,7 +72,7 @@ export interface DetailedOutlineCopilotDraftV1 {
 }
 
 function fail(message: string): never {
-  throw new Error(`细纲候选协议错误：${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_b44b6948933528cebec6ee56", `细纲候选协议错误：${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function exactKeys(

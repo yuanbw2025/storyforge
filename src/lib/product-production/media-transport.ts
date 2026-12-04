@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { useAIConfigStore } from '../../stores/ai-config'
 import { getAIConfigRequiredMessage, isAIConfigReady } from '../ai/config-readiness'
 import type { AIConfig, ProviderCapabilityRequirementV1 } from '../types'
@@ -140,7 +141,7 @@ interface AuthoredImagePackManifestV1 {
 }
 
 function fail(message: string): never {
-  throw new Error(`[product-media-relay] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_1f8dce90302a042f5c9cb00f", `[product-media-relay] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function exactKeys(value: Record<string, unknown>, keys: readonly string[], label: string): void {

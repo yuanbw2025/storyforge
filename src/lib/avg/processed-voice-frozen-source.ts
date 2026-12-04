@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import { assertRecordInScope } from '../workspace/scope'
 import { canonicalProductProductionJsonV2, hashProductProductionValueV2 } from '../product-production/hash'
@@ -27,7 +28,7 @@ export async function readAvgFrozenProcessedVoiceSourceV1(input: Omit<Parameters
     || build.stateRevision !== frozen.expectedBuildRevision || build.briefHash !== frozen.expectedBriefHash
     || build.planHash !== frozen.expectedPlanHash || !['authorized', 'superseded'].includes(stored.status)
     || stored.briefHash !== build.briefHash || stored.authorizedAt !== build.authorizedAt) {
-    throw new Error('[avg-audio-process] 历史加工配音缺少准确同作品冻结版本及原授权')
+    throw new SfProjectCopyError("/source_6faafb802c8102d8e9c962cb", '[avg-audio-process] 历史加工配音缺少准确同作品冻结版本及原授权')
   }
   const brief = parseProductProductionBriefV3(stored.briefJson)
   assertAvgAudioProcessingBriefV1(brief)
@@ -37,19 +38,19 @@ export async function readAvgFrozenProcessedVoiceSourceV1(input: Omit<Parameters
     && captured.processed.artifactKey === `avg.voice.processed.${e.requirementKey}`)
   if (!entry || brief.avgAssembly?.version !== 3 || plan.controlEpoch !== frozen.sourceControlEpoch
     || await hashProductProductionValueV2(brief) !== build.briefHash || await hashProductProductionValueV2(plan) !== build.planHash) {
-    throw new Error('[avg-audio-process] 历史读取不能替换原加工配方、需求或生产图')
+    throw new SfProjectCopyError("/source_7fc6b58430659bd8664db46a", '[avg-audio-process] 历史读取不能替换原加工配方、需求或生产图')
   }
   const original = await readAvgRawVoiceSourceV1({ scope, buildId, assembly: captured.assembly,
     capability: captured.capability, raw: captured.raw, historicalReadOnly: frozen })
   const raw = await verifyAvgHistoricalRawVoiceArtifactV1({ scope, buildId, ...frozen, ...captured.raw })
   const processing = await verifyHistoricalAvgAudioProcessingProducerV1({ scope, buildId, ...frozen, ...captured.processed })
-  if (!same(raw.artifact, original.raw)) throw new Error('[avg-audio-process] 历史加工原件与原响应证明不一致')
+  if (!same(raw.artifact, original.raw)) throw new SfProjectCopyError("/source_8f35ca02d6d32314ec7ed423", '[avg-audio-process] 历史加工原件与原响应证明不一致')
   const sourceContextHash = avgHash(JSON.parse(processing.artifact.qualityJson).sourceContextHash, 'frozen sealed processing context')
   const selected = await inspectAvgProcessedAudioSourceV1({ scope, entry, row: processing.artifact, sourceContextHash,
     original: { row: original.raw, asset: original.asset, requestIdentityHash: original.payload.request.identityHash } })
-  if (processing.artifact.producerRunId === original.raw.producerRunId) throw new Error('[avg-audio-process] 原件与加工结果须有各自真实producer')
+  if (processing.artifact.producerRunId === original.raw.producerRunId) throw new SfProjectCopyError("/source_f0d4e252cd5900dcc821d24d", '[avg-audio-process] 原件与加工结果须有各自真实producer')
   if (!same(await db.productBuilds.get(buildId), build) || !same(await db.productProductionBriefs.get(stored.id!), stored)) {
-    throw new Error('[avg-audio-process] 历史加工读取期间版本或原授权已变化')
+    throw new SfProjectCopyError("/source_7fe9676998a09834783cb1cc", '[avg-audio-process] 历史加工读取期间版本或原授权已变化')
   }
   return { ...selected, row: processing.artifact, original, rawProof: raw.provenance,
     processingProof: processing.provenance, sourceContextHash, entry, build, brief }

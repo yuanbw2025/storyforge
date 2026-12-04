@@ -1,6 +1,7 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Pure, closed JSON readers. No parser returns an unchecked domain cast. */
 export { parseTtrpgOpenAuthoringV1 } from './open-content-authoring'
-export function fail(label: string): never { throw new Error(`[ttrpg-open] ${label}`) }
+export function fail(label: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_f26504fcf30e078cf8a8e21e", `[ttrpg-open] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(label)}`) }
 export function object(value: unknown, label: string): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return fail(`${label}: 必须是对象`)
   const prototype = Object.getPrototypeOf(value)

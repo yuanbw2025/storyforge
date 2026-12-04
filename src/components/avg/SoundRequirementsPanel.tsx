@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -97,7 +98,7 @@ export default function SoundRequirementsPanel({ scope, workspace, expectedDraft
       <div className="avg-actions">{(['bgm', 'ambience', 'sfx'] as const).map(channel => <button key={channel} className="lf-action" disabled={!lines.length || templates.length >= 8} onClick={() => add(channel)}>添加{NAMES[channel]}</button>)}</div>
       <div className="avg-actions"><button className="lf-action lf-action-primary" disabled={(!dirty && !sourceStale) || !templates.length} onClick={() => void onAction(async () => {
         const keys = new Set(templates.flatMap(t => t.source.kind === 'licensed-library' ? t.source.allowedSourceKeys : []))
-        const sources = [...keys].map(key => { const found = library.find(s => s.sourceKey === key); if (!found) throw new Error('声音来源已变化，请重新选择'); return found })
+        const sources = [...keys].map(key => { const found = library.find(s => s.sourceKey === key); if (!found) throw new SfProjectCopyError("/source_9b4d47da2523ea963c9652fe", '声音来源已变化，请重新选择'); return found })
         await saveAvgSoundProductionDraftV1({ scope, expectedDraftRevision, planning: { schema: 'storyforge.avg.sound-planning-scope', version: 1,
           templates: templates.map(t => ({ ...t, constraints: t.constraints.map(s => s.trim()).filter(Boolean) })), librarySources: sources } })
         setDirty(false); await onReload(); onNotice('声音用途与准确位置已保存，可在刷新后继续核对。')

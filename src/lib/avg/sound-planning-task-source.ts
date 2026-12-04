@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { ProductProductionBriefV3 } from '../types'
 import type { ProductProductionTaskExecutionInputV1 } from '../product-production/scheduler'
 import { db } from '../db/schema'
@@ -17,10 +18,10 @@ export async function readAvgSoundPlanningExecutionSourcesV1(input: ProductProdu
   const planning = brief.avgSoundPlanning, build = await db.productBuilds.get(input.buildId)
   if (!planning || !build || !await assertRecordInScope(input.scope, 'productBuilds', build, { owner: 'work' }) || !(['avg-assembly-integrate', 'avg-assembly-verify'].includes(input.task.kind) ? ['building', 'integrating'] : ['building']).includes(build.status)
     || build.productionId !== input.productionId || build.buildNumber !== input.buildNumber || build.controlEpoch !== input.controlEpoch
-    || build.planHash !== input.planHash || build.briefHash !== await hashProductProductionValueV2(brief)) throw new Error('[avg-sound-plan] 执行来源或完整Brief已stale')
+    || build.planHash !== input.planHash || build.briefHash !== await hashProductProductionValueV2(brief)) throw new SfProjectCopyError("/source_c99b874fb03d99b451c4c2d4", '[avg-sound-plan] 执行来源或完整Brief已stale')
   const claim = await assertAvgTaskHarnessClaimV1(input, build.budgetLedgerJson)
   await (await import('./visual-planning-restart')).assertAvgSoundOtherRequestsKnownV1(input.scope, build)
-  if (claim.child.contract.runtimeBindingHash !== await hashAvgTaskRuntimeBindingV1(input)) throw new Error('[avg-sound-plan] 本次路由不是实际Harness claim')
+  if (claim.child.contract.runtimeBindingHash !== await hashAvgTaskRuntimeBindingV1(input)) throw new SfProjectCopyError("/source_ba4b791b5c19f84f14da09d2", '[avg-sound-plan] 本次路由不是实际Harness claim')
   const normal = await assembleContext({ projectId: input.scope.projectId, scope: input.scope,
     productProductionId: input.productionId, productBuildId: input.buildId, productProductionTaskKey: input.task.taskKey,
     productArtifactKeys: input.task.inputArtifactKeys, sourceKeys: [AVG_SOUND_CONTEXT_V1],
@@ -32,7 +33,7 @@ export async function readAvgSoundPlanningExecutionSourcesV1(input: ProductProdu
       worldContentHash: original.contextPacket.contentHash, worldTokens: original.contextPacket.tokenCount, inputBudget: input.task.budgetReservation.inputTokens })
     if (original.renderedRequestJson !== canonicalStringify({ schema: 'storyforge.product-production-task-request', version: 1,
       taskKey: input.task.taskKey, planHash: input.planHash, executionMode: input.task.executionMode, contextText: assembled.text,
-      inputArtifacts: input.inputArtifacts.map(r => ({ artifactKey: r.artifactKey, contentHash: r.contentHash })) })) throw new Error('[avg-sound-plan] 世界Gateway原预检请求与准确组装输入不一致')
+      inputArtifacts: input.inputArtifacts.map(r => ({ artifactKey: r.artifactKey, contentHash: r.contentHash })) })) throw new SfProjectCopyError("/source_ca0c35216b227f1840d3a834", '[avg-sound-plan] 世界Gateway原预检请求与准确组装输入不一致')
   }
   if (assembled.text !== input.contextText || assembled.overBudgetAfterTrim || normal.segments.length !== 1
     || canonicalProductProductionJsonV2(normal.included) !== canonicalProductProductionJsonV2([AVG_SOUND_CONTEXT_V1])
@@ -43,12 +44,12 @@ export async function readAvgSoundPlanningExecutionSourcesV1(input: ProductProdu
   const supplied = input.inputArtifacts.map(r => ({ artifactKey: r.artifactKey, version: r.version, contentHash: r.contentHash }))
   const refs = input.task.inputArtifactKeys.map(key => supplied.find(r => r.artifactKey === key))
   if (supplied.length !== refs.length || new Set(supplied.map(r => r.artifactKey)).size !== refs.length || refs.some(r => !r)
-    || canonicalProductProductionJsonV2(packet.artifacts) !== canonicalProductProductionJsonV2(refs)) throw new Error('[avg-sound-plan] Harness准确依赖与作者来源不一致')
+    || canonicalProductProductionJsonV2(packet.artifacts) !== canonicalProductProductionJsonV2(refs)) throw new SfProjectCopyError("/source_26f42353d0955dc92328a3a4", '[avg-sound-plan] Harness准确依赖与作者来源不一致')
   for (const row of input.inputArtifacts) {
     if (row.kind === 'image' || row.kind === 'audio') {
       const actual = await verifyAcceptedProductBuildArtifactV1({ scope: input.scope, buildId: input.buildId, artifactKey: row.artifactKey, version: row.version, contentHash: row.contentHash })
-      if (canonicalProductProductionJsonV2(actual) !== canonicalProductProductionJsonV2(row)) throw new Error('[avg-sound-plan] 实际媒体依赖与Harness输入不同')
-    } else if (await hashProductProductionValueV2(JSON.parse(row.payloadJson)) !== row.contentHash) throw new Error('[avg-sound-plan] 依赖字节已损坏')
+      if (canonicalProductProductionJsonV2(actual) !== canonicalProductProductionJsonV2(row)) throw new SfProjectCopyError("/source_b5bf6026879b4f3ae6fce561", '[avg-sound-plan] 实际媒体依赖与Harness输入不同')
+    } else if (await hashProductProductionValueV2(JSON.parse(row.payloadJson)) !== row.contentHash) throw new SfProjectCopyError("/source_cdb54e774f6e793cb1b57b29", '[avg-sound-plan] 依赖字节已损坏')
   }
   return { ...claim, planning, build, refs, packet }
 }

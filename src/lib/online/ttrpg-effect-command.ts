@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   TtrpgEffectLedgerEntryV2,
   TtrpgEffectPlanV2,
@@ -23,7 +24,7 @@ export interface OnlineTtrpgEffectChoiceResolutionCommandV1 {
 }
 
 function fail(message: string): never {
-  throw new Error(`[online-ttrpg-effect] ${message}`);
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_57aab3b0d8abe1b61039f5e8", `[online-ttrpg-effect] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`);
 }
 
 function record(value: unknown, label: string): Record<string, unknown> {

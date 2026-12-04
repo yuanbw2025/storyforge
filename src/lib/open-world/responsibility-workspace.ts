@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import type { TextOpenWorldMediaRequirementsV1, WorkspaceScope } from '../types'
 import { assertRecordInScope, resolveScope } from '../workspace/scope'
@@ -24,11 +25,11 @@ export async function readTextOpenWorldResponsibilityWorkspaceV1(input: {
   const build = await db.productBuilds.get(input.buildId)
   if (!build || build.productionId !== input.productionId
     || !await assertRecordInScope(scope, 'productBuilds', build, { owner: 'work' })) {
-    throw new Error('[text-open-world-responsibility] Build 不存在或跨作用域')
+    throw new SfProjectCopyError("/source_a72328009242ba2049b949f8", '[text-open-world-responsibility] Build 不存在或跨作用域')
   }
   const plan = parseProductProductionPlanV3(build.planJson, undefined, build.briefHash)
   if (await hashProductProductionValueV2(plan) !== build.planHash) {
-    throw new Error('[text-open-world-responsibility] Plan Hash 不一致')
+    throw new SfProjectCopyError("/source_e0d34f3297f4165893981854", '[text-open-world-responsibility] Plan Hash 不一致')
   }
   assertProductProductionBudgetLedgerV1(build.budgetLedgerJson)
   const ledger = JSON.parse(build.budgetLedgerJson || '{}') as {
@@ -47,7 +48,7 @@ export async function readTextOpenWorldResponsibilityWorkspaceV1(input: {
   ])
   const current = await db.productBuilds.get(input.buildId)
   if (JSON.stringify(current) !== JSON.stringify(build) || governance.build.id !== input.buildId) {
-    throw new Error('[text-open-world-responsibility] 读取期间 Build 已变化，请刷新')
+    throw new SfProjectCopyError("/source_cf21446e1e26c5ca138dd2f5", '[text-open-world-responsibility] 读取期间 Build 已变化，请刷新')
   }
   const verifiedRequirement = governance.artifacts.find(row => row.artifactKey === 'text-open-world.media-requirements'
     && row.currentEpoch && row.health === 'verified' && row.productionValidation === 'production-validated')

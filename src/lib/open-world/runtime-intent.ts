@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { assertTextOpenWorldSessionNewWorkV1 } from './source-admission'
 import { sha256Text } from '../ai/chapter-memory/text-normalization'
 import { createAgentRunCheckpointV1, readLatestVerifiedAgentRunCheckpointV1 } from '../agent/run/checkpoint'
@@ -153,7 +154,7 @@ interface ProjectedOptionV1 {
 }
 
 function fail(code: string, message: string): never {
-  throw new Error(`[text-open-world-runtime-intent:${code}] ${message}`)
+  throw ((sfErrorP0, sfErrorP1) => new SfProjectCopyError("/source_bca3adbf5f37bc98e0ad0e89", `[text-open-world-runtime-intent:${sfErrorP0}] ${sfErrorP1}`, {p0: sfErrorP0, p1: sfErrorP1}))(`${(code)}`, `${(message)}`)
 }
 
 function record(value: unknown, label: string): Record<string, unknown> {

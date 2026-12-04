@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {CharacterInteractionRuntimeState, InteractionRuntimeMemory, InteractionRuntimeMessage} from '../types'
 import type {ChatSituationV1, ChatGoalCommitmentV1} from '../types/chat-narrative'
 
@@ -16,7 +17,7 @@ export function createChatHistoryPlanV1(state: CharacterInteractionRuntimeState,
   const id = chatHistoryIdV1
   const add = (kind: ChatHistoryKindV1, key: string, text: string, reasons: string[] = [], importance = 0) => {
     const identity = id(kind, key)
-    if (entries.has(identity)) throw new Error('历史选择条目身份重复')
+    if (entries.has(identity)) throw new SfProjectCopyError("/source_10f27c697f9700d10fcaa968", '历史选择条目身份重复')
     entries.set(identity, {kind, key, text, required: [...reasons], dependencies: new Set(), order: entries.size, importance})
   }
   const require = (kind: ChatHistoryKindV1, key: string, reason: string) => {
@@ -106,7 +107,7 @@ export function createChatHistoryPlanV1(state: CharacterInteractionRuntimeState,
       const key = queue.pop()!
       if (next.has(key)) continue
       const entry = entries.get(key)
-      if (!entry) throw new Error('历史选择缺少已授权的必要来源')
+      if (!entry) throw new SfProjectCopyError("/source_5befa6418eaf88d79a7bfc68", '历史选择缺少已授权的必要来源')
       next.add(key); queue.push(...entry.dependencies)
     }
     return next
@@ -114,7 +115,7 @@ export function createChatHistoryPlanV1(state: CharacterInteractionRuntimeState,
   const required = () => closure(new Set(), [...entries].filter(([, e]) => e.required.length).map(([key]) => key))
   const choose = (fits: (selected: ReadonlySet<string>) => boolean, score: (text: string) => number) => {
     let selected = required()
-    if (!fits(selected)) throw new Error('当前事实、未处理事项及必需历史依据超过预算，已停止；不会静默省略必要来源，也不会静默省略固定记忆。')
+    if (!fits(selected)) throw new SfProjectCopyError("/source_610e201715cc5ea92f5a6acf", '当前事实、未处理事项及必需历史依据超过预算，已停止；不会静默省略必要来源，也不会静默省略固定记忆。')
     const ranked = [...entries].map(([key, e]) => ({key, score: score(e.text), order: e.order, importance: e.importance})).sort((a, b) => b.score - a.score || b.importance - a.importance || a.order - b.order)
     for (const entry of ranked) {
       if (selected.has(entry.key)) continue

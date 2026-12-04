@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import type { AgentRunOwnerScopeV1 } from './owner-scope'
 import { acknowledgeBoundCodexReceiptV1, type CodexRequestRefV1 } from '../../ai/codex-transport'
 import { sha256Text } from '../../ai/chapter-memory/text-normalization'
@@ -36,7 +37,7 @@ function assertPrefix(snapshot: AgentRunSnapshotV1, request: CreationRequestEvid
     || (snapshot.run.productRuntimeSessionId ?? undefined) !== request.productRuntimeSessionId
     || snapshot.projection.contractHash !== request.contractHash
     || snapshot.projection.steps[request.stepId]?.attempt !== request.attempt) {
-    throw new Error('模型响应证据不属于原运行、代际或当前 attempt。')
+    throw new SfProjectCopyError("/source_29189fe40936b08b8c3175d7", '模型响应证据不属于原运行、代际或当前 attempt。')
   }
 }
 function record(snapshot: AgentRunSnapshotV1, request: CreationRequestEvidenceV1, kind: 'raw-response' | 'tool-result', content: string) {
@@ -65,7 +66,7 @@ export async function recordCreationModelRequestV1(input: {
       || !/^[a-f0-9]{64}$/.test(selection.rootSourceHash)
       || ![selection.start, selection.end, selection.sourceLength].every(Number.isSafeInteger)
       || selection.start < 0 || selection.end <= selection.start || selection.end > selection.sourceLength
-      || !['source', 'review'].includes(selection.phase)) throw new Error('拆书选读范围与运行策略不匹配。')
+      || !['source', 'review'].includes(selection.phase)) throw new SfProjectCopyError("/source_43e74d3270c6b408967b1998", '拆书选读范围与运行策略不匹配。')
   }
   const bound = {
     scope: Object.freeze({ ...input.scope }), runId: input.snapshot.run.id,
@@ -119,7 +120,7 @@ export async function recordCreationModelResponseV1(input: {
     }))
     snapshot = saved.snapshot
   } catch (error) { failures.push(error) }
-  if (failures.length) throw Object.assign(new Error('模型响应证据未完整保存；已停止后续解析、修复和模型调用。'), {
+  if (failures.length) throw Object.assign(new SfProjectCopyError("/source_75cee204fad5483001a9e9cd", '模型响应证据未完整保存；已停止后续解析、修复和模型调用。'), {
     name: 'CreationResponseEvidenceError', cause: failures[0], persistenceFailures: failures,
     observation, observationArtifactHash,
   })
@@ -146,7 +147,7 @@ export async function recordUnavailableCreationResponseV1(input: {
     return { snapshot: saved.snapshot, error, report: error, observation, persistenceFailures: [] }
   } catch (persistenceError) {
     return { snapshot, error, observation, persistenceFailures: [persistenceError],
-      report: Object.assign(new Error('模型请求未形成完整文本，观测证据也未能完整保存。'), {
+      report: Object.assign(new SfProjectCopyError("/source_b4fb45b2908ae18db8e4fea2", '模型请求未形成完整文本，观测证据也未能完整保存。'), {
         cause: error, persistenceFailures: [persistenceError], observation,
       }),
     }

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -130,7 +131,7 @@ export default function OutlinePreview({ outlineNodeId, onClose }: Props) {
             <SectionLabel icon={<BookOpen className="w-3 h-3" />} label={sfProjectCopy.text("/source_edb0ff72d26a74d0e7a3eacf")} />
             <AcknowledgedTextField key={node.id} label={sfProjectCopy.text("/source_7c9cd38b2c1a772da4b463d4")} value={node.summary} localSave={localSave('summary')} markdownRead
               onCommit={(summary, expected, intent) => {
-                if (node.id == null) throw new Error('原章纲已不存在，摘要输入已保留。')
+                if (node.id == null) throw new SfProjectCopyError("/source_87a942b974d5af6dbb3e4d30", '原章纲已不存在，摘要输入已保留。')
                 const options = { expected: { summary: expected as string } }
                 if (!intent) return updateNode(node.id, { summary }, options)
                 const { projectId, worldId, workId } = intent.expected.identity

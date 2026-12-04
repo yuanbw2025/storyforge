@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import { canonicalProductProductionJsonV2 } from '../product-production/hash'
 import {
@@ -20,7 +21,7 @@ import type {
 import { replayTextOpenWorldEventProtocolV1 } from './event-contract'
 import { parseTextOpenWorldModulesV1 } from './modules'
 
-function fail(message: string): never { throw new Error(`[text-open-world-checkpoint] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_e87cdd14427cbe7ae2110edb", `[text-open-world-checkpoint] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 async function sha256Text(value: string): Promise<string> { const bytes = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value))); return [...bytes].map(byte => byte.toString(16).padStart(2, '0')).join('') }
 async function eventsFor(session: ProductRuntimeSession, throughSequence = Number.MAX_SAFE_INTEGER): Promise<ProductRuntimeEvent[]> {
   const events = await db.productRuntimeEvents.where('sessionId').equals(session.id!).sortBy('sequence')

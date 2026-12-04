@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { getLang } from '../../../i18n'
 import type { LangCode } from '../../../i18n/catalog'
 import { prepareProseGenerationLocale, translateProseGeneration } from '../../../i18n/prose-generation'
@@ -54,9 +55,9 @@ export async function runWholeChapterQualityReviewV1(input: {
   const locale = input.locale ?? getLang()
   await prepareProseGenerationLocale(locale)
   const chapter = await db.chapters.get(input.chapterId)
-  if (!chapter || chapter.outlineNodeId !== input.outlineNodeId || !await assertRecordInScope(input.scope, 'chapters', chapter, { owner: 'work' })) throw new Error('评审章节不存在或越过当前作品。')
+  if (!chapter || chapter.outlineNodeId !== input.outlineNodeId || !await assertRecordInScope(input.scope, 'chapters', chapter, { owner: 'work' })) throw new SfProjectCopyError("/source_4f8c69da6b083c81ab567f82", '评审章节不存在或越过当前作品。')
   const chapterText = htmlToPlainText(chapter.content ?? '')
-  if (!chapterText.trim()) throw new Error('正文为空，不能全文评审。')
+  if (!chapterText.trim()) throw new SfProjectCopyError("/source_94664ba38780647b3f90a360", '正文为空，不能全文评审。')
   const revision = await captureWorkspaceContentRevisionV1({ scope: input.scope, worldGroupId: input.worldGroupId })
   const config = input.configOverride ?? useAIConfigStore.getState().config
   const resolution = await prepareQualityResolutionV1(resolveRequestConfig(config, { category: categories[input.mode], projectId: input.scope.projectId, configOverrides: input.generationOverrides }))
@@ -65,7 +66,7 @@ export async function runWholeChapterQualityReviewV1(input: {
   const request = await buildWholeChapterQualityReviewRequestV1({ locale, mode: input.mode, chapterTitle: chapter.title, chapterText, registeredContext: assembled.text, authorRequest: input.authorRequest })
   await assertWorkspaceContentRevisionFreshV1(revision, { scope: input.scope, worldGroupId: input.worldGroupId })
   const skill = getAgentSkillV1('prose.quality-review', 'prose')
-  if (skill.promptVersion !== QUALITY_REVIEW_PROMPT_VERSION_V1) throw new Error('全文评审 Skill 与请求版本不一致。')
+  if (skill.promptVersion !== QUALITY_REVIEW_PROMPT_VERSION_V1) throw new SfProjectCopyError("/source_29c1d12ff0918455d9288427", '全文评审 Skill 与请求版本不一致。')
   const binding = await createAgentSkillExecutionBindingV2(skill, { optionalContextActivations: [], writeTargets: [] })
   const formalEntry = await freezeFormalAIEntryBindingV1(entries[input.mode])
   const runtimeBindingHash = await hashCanonicalValue({ targetTextHash: request.targetTextHash, promptVersion: QUALITY_REVIEW_PROMPT_VERSION_V1, settings, mode: input.mode })
@@ -107,7 +108,7 @@ export async function runWholeChapterQualityReviewV1(input: {
       await assertWorkspaceContentRevisionFreshV1(revision, { scope: input.scope, worldGroupId: input.worldGroupId })
     } catch (error) { staleInput = true; throw error }
     await verifyContextGatewayCandidateEvidenceV1({ scope: input.scope, runId: snapshot.run.id, stepId: QUALITY_REVIEW_STEP_V1, attempt: 1, candidateHash: report.artifactHash })
-    if (!await verifyWholeChapterQualityReviewV1(report, chapterText, request.messages)) throw new Error('报告引文或覆盖证据验证失败。')
+    if (!await verifyWholeChapterQualityReviewV1(report, chapterText, request.messages)) throw new SfProjectCopyError("/source_59822307a842bef4fde0cada", '报告引文或覆盖证据验证失败。')
     snapshot = await append(input.scope, snapshot, 'step.succeeded', { stepId: QUALITY_REVIEW_STEP_V1, attempt: 1, outputHash: report.artifactHash })
     snapshot = await append(input.scope, snapshot, 'verification.started', { verifierSetVersion: VERIFIER })
     const receipt = await createVerificationReceiptV1({ version: 1, runId: snapshot.run.id, generation: snapshot.projection.generation, contractHash: snapshot.projection.contractHash, contextManifestHashes: [finalized.manifest.manifestHash], candidateHashes: [report.artifactHash], adoptionEventIds: [], postStateHash: runtimeBindingHash, verifierSetVersion: VERIFIER, criteria: contract.acceptance.map(item => ({ id: item.id, status: 'passed' as const, evidenceRefs: [`report:${report.artifactHash}`, `target:${report.targetTextHash}`] })), acceptedAt: Date.now() })
@@ -149,11 +150,11 @@ export async function readLatestWholeChapterQualityReviewV1(input: { scope: Work
     if (!candidate || candidate.type !== 'candidate.persisted') continue
     const evidence = await verifyContextGatewayCandidateEvidenceV1({ scope: input.scope, runId: row.id!, stepId: QUALITY_REVIEW_STEP_V1, attempt: 1, candidateHash: candidate.payload.candidateHash })
     const ref = evidence.manifest.artifacts.find(item => item.role === 'raw-response')
-    if (!ref) throw new Error('报告原响应证据缺失。')
+    if (!ref) throw new SfProjectCopyError("/source_fd25e7a6a997e1dbbc1b55ab", '报告原响应证据缺失。')
     const payload = JSON.parse(await readAgentRunArtifactExactV1({ projectId: input.scope.projectId, artifactKind: 'raw-response', contentHash: ref.contentHash })) as { version: string; chapterText: string; report: QualityReviewArtifactV1; revision: WorkspaceContentRevisionVectorV1; authorRequest?: string }
     const requestRef = evidence.manifest.artifacts.find(item => item.role === 'rendered-request')!
     const request = JSON.parse(await readAgentRunArtifactExactV1({ projectId: input.scope.projectId, artifactKind: 'rendered-request', contentHash: requestRef.contentHash })) as { messages: ChatMessage[] }
-    if (payload.version !== 'quality-review-response-v1' || payload.report.artifactHash !== candidate.payload.candidateHash || !await keepReviewIntegrityAlive(verifyWholeChapterQualityReviewV1(payload.report, payload.chapterText, request.messages))) throw new Error('报告证据已损坏。')
+    if (payload.version !== 'quality-review-response-v1' || payload.report.artifactHash !== candidate.payload.candidateHash || !await keepReviewIntegrityAlive(verifyWholeChapterQualityReviewV1(payload.report, payload.chapterText, request.messages))) throw new SfProjectCopyError("/source_4466a5f5ee41733541820387", '报告证据已损坏。')
     let current = payload.report.targetTextHash === await keepReviewIntegrityAlive(hashCanonicalValue(htmlToPlainText(chapter.content ?? '')))
     try { await assertWorkspaceContentRevisionFreshV1(payload.revision, { scope: input.scope, worldGroupId: snapshot.contract.scope.worldGroupId }) } catch { current = false }
     const session = await createContextGatewayToolSessionV1({ scope: { ...input.scope, worldGroupId: snapshot.contract.scope.worldGroupId ?? null, chapterId: input.chapterId, characterId: chapter.perspectiveCharacterId ?? null }, policy: createContextAccessPolicyForExecutionV1(getAgentSkillV1('prose.quality-review', 'prose')) })

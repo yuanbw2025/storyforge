@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { assertCurrentProductEntryV1 } from '../product/product-catalog'
 import { db } from "../db/schema";
 import {
@@ -42,9 +43,9 @@ export async function createTtrpgDraft(
   settings: TtrpgAuthoringSettings = defaultTtrpgSettings(),
 ) {
   if (!title.trim() || title.length > 200)
-    throw new Error("请填写 1～200 字的战役名称");
+    throw new SfProjectCopyError("/source_fc5e7766b0c53cc1b5d91d94", "请填写 1～200 字的战役名称");
   const serialized = serializeTtrpgSettings(settings);
-  if (serialized.savedRulePackId != null) throw new Error("新作品请先保存，再选择属于本作品的规则包");
+  if (serialized.savedRulePackId != null) throw new SfProjectCopyError("/source_7a60edf74fefb9400e127f74", "新作品请先保存，再选择属于本作品的规则包");
   return db.transaction(
     "rw",
     [...workspaceCreationTransactionTablesV1(), db.ttrpgAuthoringDrafts],
@@ -95,7 +96,7 @@ export async function readTtrpgDraft(input: WorkspaceScope) {
       owner: "work",
     }))
   )
-    throw new Error("跑团方案不存在或不属于当前作品");
+    throw new SfProjectCopyError("/source_ff67c0127cfff40c5fc449f5", "跑团方案不存在或不属于当前作品");
   settingsFromTtrpgDraft(row);
   return row;
 }
@@ -107,9 +108,9 @@ export async function saveTtrpgDraft(
 ) {
   assertCurrentProductEntryV1('upper.ttrpg')
   if (!title.trim() || title.length > 200)
-    throw new Error("请填写 1～200 字的战役名称");
+    throw new SfProjectCopyError("/source_fc5e7766b0c53cc1b5d91d94", "请填写 1～200 字的战役名称");
   if (!Number.isSafeInteger(revision) || revision < 0 || revision >= Number.MAX_SAFE_INTEGER)
-    throw new Error("方案 revision 无效");
+    throw new SfProjectCopyError("/source_d114b97be5a7fbeb4421ccdc", "方案 revision 无效");
   const snapshot = parseTtrpgSettings(settings);
   const data = serializeTtrpgSettings(snapshot);
   return db.transaction(
@@ -118,10 +119,10 @@ export async function saveTtrpgDraft(
     async () => {
       const row = await readTtrpgDraft(scope);
       if (row.revision !== revision)
-        throw new Error("方案已在其他页面修改，请刷新后再保存");
+        throw new SfProjectCopyError("/source_e4a56e3543c3c7a17de5ce40", "方案已在其他页面修改，请刷新后再保存");
       if (isTtrpgAuthoringSettingsV2(settingsFromTtrpgDraft(row)) &&
         !isTtrpgAuthoringSettingsV2(snapshot))
-        throw new Error("不能以 legacy 配置覆盖 Settings V2，请刷新并保留版本字段");
+        throw new SfProjectCopyError("/source_d1628a9070b0b28d308bd37c", "不能以 legacy 配置覆盖 Settings V2，请刷新并保留版本字段");
       if (data.savedRulePackId != null) {
         const rule = await db.ttrpgRulePacks.get(data.savedRulePackId);
         if (
@@ -130,7 +131,7 @@ export async function saveTtrpgDraft(
             owner: "work",
           }))
         )
-          throw new Error("规则包不属于当前作品");
+          throw new SfProjectCopyError("/source_ae909f1eaabed4ecf201b8c7", "规则包不属于当前作品");
       }
       const next = {
         ...row,
@@ -154,7 +155,7 @@ export async function selectTtrpgWorld(
 ) {
   assertCurrentProductEntryV1('upper.ttrpg')
   const row = await readTtrpgDraft(scope);
-  if (row.revision !== revision) throw new Error("方案已变化，请重新选择");
+  if (row.revision !== revision) throw new SfProjectCopyError("/source_aadb2a0746f23b1c74942d24", "方案已变化，请重新选择");
   const { localId, sourcePurpose } = await selectWorldReferenceForProductPurposeV1(scope, releaseId, 'ttrpg', { sourceDeclarationHash });
   return db.transaction(
     "rw",
@@ -162,7 +163,7 @@ export async function selectTtrpgWorld(
     async () => {
       const latest = await readTtrpgDraft(scope);
       if (latest.revision !== revision)
-        throw new Error("方案已变化，请重新选择");
+        throw new SfProjectCopyError("/source_aadb2a0746f23b1c74942d24", "方案已变化，请重新选择");
       const next = {
         ...latest,
         worldReleaseId: localId,
@@ -188,7 +189,7 @@ export async function saveTtrpgSourceSelection(
 ) {
   assertCurrentProductEntryV1('upper.ttrpg')
   const row = await readTtrpgDraft(scope);
-  if (!row.worldReleaseId) throw new Error("请选择世界版本");
+  if (!row.worldReleaseId) throw new SfProjectCopyError("/source_77c5de03e4070df8fef0018b", "请选择世界版本");
   const { consultProductProductionStartV1 } = await import(
     "../product-production/service"
   );
@@ -197,7 +198,7 @@ export async function saveTtrpgSourceSelection(
     worldReleaseId: row.worldReleaseId,
   });
   if (!catalog.suggestions.some((s) => s.suggestionKey === suggestionKey))
-    throw new Error("起点不属于此世界");
+    throw new SfProjectCopyError("/source_5b72559c3ef4af97bef75fc5", "起点不属于此世界");
   const pairs = [
     ["storyResourceKeys", "storySources"],
     ["characterResourceKeys", "characters"],
@@ -213,7 +214,7 @@ export async function saveTtrpgSourceSelection(
         (v) => !catalog.sourceOptions[field].some((o) => o.resourceKey === v),
       )
     )
-      throw new Error("选择了世界出口之外的资源");
+      throw new SfProjectCopyError("/source_b2b46efaec2c28825477ea19", "选择了世界出口之外的资源");
   }
   return db.transaction(
     "rw",
@@ -221,7 +222,7 @@ export async function saveTtrpgSourceSelection(
     async () => {
       const current = await readTtrpgDraft(scope);
       if (current.revision !== revision)
-        throw new Error("方案已变化，请重新选择");
+        throw new SfProjectCopyError("/source_aadb2a0746f23b1c74942d24", "方案已变化，请重新选择");
       const next = {
         ...current,
         suggestionKey,
@@ -242,13 +243,13 @@ export async function prepareTtrpgBrief(
   revision: number,
 ) {
   const row = await readTtrpgDraft(scope);
-  if (row.revision !== revision) throw new Error("方案已变化，请刷新");
+  if (row.revision !== revision) throw new SfProjectCopyError("/source_f2da56722e5c8ac7cb6ea0b2", "方案已变化，请刷新");
   const settings = settingsFromTtrpgDraft(row);
   if (isTtrpgAuthoringSettingsV2(settings) && settings.runFormat === 'open') {
     return prepareTtrpgOpenProductionBriefV3({ scope, revision })
   }
   assertTtrpgScriptedAuthoringSettings(settings);
-  if (!row.worldReleaseId) throw new Error("开始制作，需要一个世界引擎");
+  if (!row.worldReleaseId) throw new SfProjectCopyError("/source_d16873e8db5278f7edc36f91", "开始制作，需要一个世界引擎");
   const {
     consultProductProductionStartV1,
     compileProductProductionBriefV3,
@@ -271,12 +272,12 @@ export async function prepareTtrpgBrief(
       s.recommendedProductTypes.includes("ttrpg"),
     ) ??
     sources.suggestions[0];
-  if (!suggestion) throw new Error("世界没有可用起点");
+  if (!suggestion) throw new SfProjectCopyError("/source_dace53c6426326e6d1a8dc66", "世界没有可用起点");
   const selection = row.selectionJson
     ? JSON.parse(row.selectionJson)
     : sources.selectionDefaults[suggestion.suggestionKey];
   const work = await db.works.get(scope.workId);
-  if (!work) throw new Error("作品不存在");
+  if (!work) throw new SfProjectCopyError("/source_f33e8626ec87f694779b0ac9", "作品不存在");
   const compiled = await compileProductProductionBriefV3({
     scope,
     worldReleaseId: row.worldReleaseId,
@@ -300,7 +301,7 @@ export async function prepareTtrpgBrief(
   });
   const brief = row.sourcePurpose ? { ...compiled, source: { ...compiled.source, sourcePurpose: row.sourcePurpose } } : compiled
   if ((await readTtrpgDraft(scope)).revision !== revision)
-    throw new Error("编译期间方案已变化，请重新生成");
+    throw new SfProjectCopyError("/source_3c5cf7a3aac304b207d06ba4", "编译期间方案已变化，请重新生成");
   let id = row.productionId;
   const prior = id
     ? await readProductProductionDetailsV1(scope, id, ["ttrpg"])
@@ -337,7 +338,7 @@ export async function prepareTtrpgBrief(
     async () => {
       const latest = await readTtrpgDraft(scope);
       if (latest.revision !== revision)
-        throw new Error("方案已变化，已编译版本保留在制作记录中，请重新核对");
+        throw new SfProjectCopyError("/source_551e15cf22439ee10826406c", "方案已变化，已编译版本保留在制作记录中，请重新核对");
       await db.ttrpgAuthoringDrafts.put({
         ...latest,
         productionId: id,
@@ -357,29 +358,29 @@ export async function prepareTtrpgOpenProductionBriefV3(input: {
   openingRevision?: 'revise-pending-compatible-opening'
   authoringRevision?: 'revise-pending-authoring'
 }): Promise<number> {
-  if (input.authoringRevision !== undefined && input.authoringRevision !== 'revise-pending-authoring' || input.authoringRevision && (input.openingRevision || input.stagePolicyRevision)) throw new Error('完整方案修订需要独立的明确选择')
-  if (input.openingRevision !== undefined && input.openingRevision !== 'revise-pending-compatible-opening' || input.openingRevision && input.stagePolicyRevision) throw new Error('兼容开局修订需要独立的明确选择')
-  if (input.stagePolicyRevision !== undefined && input.stagePolicyRevision !== 'revise-pending-stage-policy') throw new Error('阶段条件修订需要本次明确选择')
+  if (input.authoringRevision !== undefined && input.authoringRevision !== 'revise-pending-authoring' || input.authoringRevision && (input.openingRevision || input.stagePolicyRevision)) throw new SfProjectCopyError("/source_dae7dd2e5d0463588279334f", '完整方案修订需要独立的明确选择')
+  if (input.openingRevision !== undefined && input.openingRevision !== 'revise-pending-compatible-opening' || input.openingRevision && input.stagePolicyRevision) throw new SfProjectCopyError("/source_8c94f7f78ae84a440526c79d", '兼容开局修订需要独立的明确选择')
+  if (input.stagePolicyRevision !== undefined && input.stagePolicyRevision !== 'revise-pending-stage-policy') throw new SfProjectCopyError("/source_16d0f5201521e76b7c2e4fd3", '阶段条件修订需要本次明确选择')
   const scope = await resolveScope({ scope: input.scope }), draft = await readTtrpgDraft(scope)
-  if (draft.revision !== input.revision) throw new Error('open 方案已变化，请刷新')
+  if (draft.revision !== input.revision) throw new SfProjectCopyError("/source_8e2e05911d1c8e9d37e96140", 'open 方案已变化，请刷新')
   const settings = settingsFromTtrpgDraft(draft)
-  if (!isTtrpgAuthoringSettingsV2(settings) || settings.runFormat !== 'open') throw new Error('需要 open Settings V2')
-  if (!draft.worldReleaseId) throw new Error('open 制作需要明确选择冻结世界版本')
-  if (settings.wizard.ruleOrigin !== 'saved-rule-pack' || !draft.savedRulePackId) throw new Error('open 制作需要本作品已保存的 RulePack V2')
+  if (!isTtrpgAuthoringSettingsV2(settings) || settings.runFormat !== 'open') throw new SfProjectCopyError("/source_f13d3ffd2a0e0f1e2d3486ef", '需要 open Settings V2')
+  if (!draft.worldReleaseId) throw new SfProjectCopyError("/source_0b1e7436dd650264dfd09127", 'open 制作需要明确选择冻结世界版本')
+  if (settings.wizard.ruleOrigin !== 'saved-rule-pack' || !draft.savedRulePackId) throw new SfProjectCopyError("/source_e403b9dd3d043b777138abc5", 'open 制作需要本作品已保存的 RulePack V2')
   if ([settings.wizard.initiativeDiceSides, settings.wizard.actionsPerTurn, settings.wizard.reactionsPerRound,
     settings.wizard.deathRecoveryHeroicDiceCost].some(value => value !== null) || settings.wizard.customHouseRulePatches.length) {
-    throw new Error('open 村规请先确认并保存为新的 RulePack V2')
+    throw new SfProjectCopyError("/source_d9fc86f6b84ab5734421f1b6", 'open 村规请先确认并保存为新的 RulePack V2')
   }
   const work = await db.works.get(scope.workId)
-  if (!work || work.kind !== 'ttrpg') throw new Error('open 制作必须属于跑团 Work')
+  if (!work || work.kind !== 'ttrpg') throw new SfProjectCopyError("/source_1b998aa645067581bcfba3ce", 'open 制作必须属于跑团 Work')
   // Capture the original CAS basis before source/contract preparation. A
   // concurrent author-start must never lend its newer state to this save.
   const { prior, priorBuilds, priorBrief } = await db.transaction('r', scopeTransactionTables(
     db.ttrpgAuthoringDrafts, db.productProductions, db.productBuilds, db.productProductionBriefs,
   ), async () => {
-    if (JSON.stringify(await readTtrpgDraft(scope)) !== JSON.stringify(draft)) throw new Error('open 方案已变化，请刷新')
+    if (JSON.stringify(await readTtrpgDraft(scope)) !== JSON.stringify(draft)) throw new SfProjectCopyError("/source_8e2e05911d1c8e9d37e96140", 'open 方案已变化，请刷新')
     const prior = draft.productionId ? await db.productProductions.get(draft.productionId) : null
-    if (prior && !(await assertRecordInScope(scope, 'productProductions', prior, { owner: 'work' }))) throw new Error('open 当前制作记录不属于本作品')
+    if (prior && !(await assertRecordInScope(scope, 'productProductions', prior, { owner: 'work' }))) throw new SfProjectCopyError("/source_52192fe15e8b8d5a0767d46f", 'open 当前制作记录不属于本作品')
     const priorBuilds = prior?.id ? await db.productBuilds.where('productionId').equals(prior.id).toArray() : []
     const priorBrief = prior?.id && prior.currentBriefRevision !== null ? await db.productProductionBriefs
       .where('[productionId+revision]').equals([prior.id, prior.currentBriefRevision]).first() : null
@@ -387,11 +388,11 @@ export async function prepareTtrpgOpenProductionBriefV3(input: {
   })
   const { parseProductProductionBriefV3 } = await import('../product-production/contracts')
   const priorEnvelope = priorBuilds.length > 0 && priorBrief ? parseProductProductionBriefV3(priorBrief.briefJson) : null
-  if (priorEnvelope?.ttrpgOpen && prior?.status === 'producing') throw new Error('open 当前方案已开始制作，请先在原制作记录核对当前轮次')
+  if (priorEnvelope?.ttrpgOpen && prior?.status === 'producing') throw new SfProjectCopyError("/source_610bfeeb83a28318c26c3ad6", 'open 当前方案已开始制作，请先在原制作记录核对当前轮次')
   const releaseRevision = priorEnvelope?.ttrpgOpen != null && priorEnvelope.evolution?.base.kind === 'release'
-  if ((input.stagePolicyRevision || input.openingRevision || input.authoringRevision) && !releaseRevision) throw new Error('请先在原制作记录建立尚未开始的发布后新版本，再明确更新阶段条件')
+  if ((input.stagePolicyRevision || input.openingRevision || input.authoringRevision) && !releaseRevision) throw new SfProjectCopyError("/source_d5015fc8d7c2d4ff6a31218a", '请先在原制作记录建立尚未开始的发布后新版本，再明确更新阶段条件')
   const rule = await readTtrpgRulePackVersionedV1({ scope, rulePackId: draft.savedRulePackId })
-  if (rule.rulePack.version !== 2) throw new Error('open 制作不能使用旧 RulePack V1')
+  if (rule.rulePack.version !== 2) throw new SfProjectCopyError("/source_598f54f370444fb21134cc64", 'open 制作不能使用旧 RulePack V1')
   const rulePack = rule.rulePack
   const { draftTtrpgOpenProductionCommonBriefV3, suggestProductStartingPoints } = await import('../product-production/consultation')
   const { createTtrpgProductSourcePlanV1 } = await import('./production-source-plan')
@@ -402,7 +403,7 @@ export async function prepareTtrpgOpenProductionBriefV3(input: {
   const suggestions = await suggestProductStartingPoints({ scope, worldReleaseId: draft.worldReleaseId })
   const suggestion = suggestions.suggestions.find(item => item.suggestionKey === draft.suggestionKey)
     ?? suggestions.suggestions.find(item => item.recommendedProductTypes.includes('ttrpg'))
-  if (!suggestion) throw new Error('open 世界没有可用起点')
+  if (!suggestion) throw new SfProjectCopyError("/source_26ebbeb1ffedbec221f43f93", 'open 世界没有可用起点')
   const selection = draft.selectionJson ? JSON.parse(draft.selectionJson) : suggestions.selectionDefaults[suggestion.suggestionKey]
   const compiledCommon = await draftTtrpgOpenProductionCommonBriefV3({ scope, worldReleaseId: draft.worldReleaseId,
     suggestionKey: suggestion.suggestionKey, qualityProfile: settings.qualityProfile, scale: 'campaign',
@@ -438,7 +439,7 @@ export async function prepareTtrpgOpenProductionBriefV3(input: {
     : await createTtrpgOpenProductionBriefV3({ common, content })
   if (JSON.stringify(await readTtrpgDraft(scope)) !== JSON.stringify(draft)
     || JSON.stringify((await readTtrpgRulePackVersionedV1({ scope, rulePackId: draft.savedRulePackId })).record) !== JSON.stringify(rule.record)) {
-    throw new Error('open 编译期间方案或规则已 stale，未保存制作方案')
+    throw new SfProjectCopyError("/source_9a90e8af294cb7f880a16326", 'open 编译期间方案或规则已 stale，未保存制作方案')
   }
   await assertWorldSemanticReleaseCurrentV1({ localReleaseRecordId: draft.worldReleaseId,
     expectedProjectId: scope.projectId, expectedWorldId: scope.worldId, expectedReleaseHash: worldReference.releaseHash })
@@ -456,7 +457,7 @@ export async function prepareTtrpgOpenProductionBriefV3(input: {
   if (!saved.ok) throw new Error(String(saved.result.message ?? 'open 制作方案保存失败'))
   await db.transaction('rw', scopeTransactionTables(db.ttrpgAuthoringDrafts), async () => {
     const latest = await readTtrpgDraft(scope)
-    if (JSON.stringify(latest) !== JSON.stringify(draft)) throw new Error('open 方案已变化，已保存版本保留在制作记录中，请重新核对')
+    if (JSON.stringify(latest) !== JSON.stringify(draft)) throw new SfProjectCopyError("/source_3b2516bcc3203d0ff7e7ebdd", 'open 方案已变化，已保存版本保留在制作记录中，请重新核对')
     await db.ttrpgAuthoringDrafts.put({ ...latest, productionId, preparedRevision: input.revision + 1,
       revision: input.revision + 1, updatedAt: Date.now() })
   })
@@ -488,10 +489,10 @@ async function withTtrpgOpenBriefSnapshotV3<T>(
   if (!Number.isSafeInteger(request.revision) || request.revision < 0 ||
     !Number.isSafeInteger(request.productionId) || request.productionId < 1 ||
     !Number.isSafeInteger(request.expectedStateRevision) || request.expectedStateRevision < 1)
-    throw new Error("open Brief revision/production 无效");
+    throw new SfProjectCopyError("/source_ad0c177ee5829c92048e95bd", "open Brief revision/production 无效");
   const selectedDraft = await readTtrpgDraft(request.scope);
-  if (selectedDraft.revision !== request.revision) throw new Error("open Brief Settings revision 已 stale");
-  if (!selectedDraft.worldReleaseId) throw new Error("open Brief 尚未选择世界版本");
+  if (selectedDraft.revision !== request.revision) throw new SfProjectCopyError("/source_bb65c9355279fad09a03daaf", "open Brief Settings revision 已 stale");
+  if (!selectedDraft.worldReleaseId) throw new SfProjectCopyError("/source_9fa6e27b87585f290bd71f1f", "open Brief 尚未选择世界版本");
   const worldReference = await createWorldReferenceV1(selectedDraft.worldReleaseId);
   const readSnapshot = () => db.transaction("r", scopeTransactionTables(
     db.ttrpgAuthoringDrafts, db.ttrpgRulePacks,
@@ -500,43 +501,43 @@ async function withTtrpgOpenBriefSnapshotV3<T>(
   ), async () => {
     const scope = await resolveScope({ scope: request.scope });
     const work = await db.works.get(scope.workId);
-    if (work?.kind !== "ttrpg") throw new Error("open Brief 必须属于真实跑团 Work");
+    if (work?.kind !== "ttrpg") throw new SfProjectCopyError("/source_a2db6c7179b7917594b7ff8e", "open Brief 必须属于真实跑团 Work");
     const draft = await readTtrpgDraft(scope);
-    if (draft.worldId !== scope.worldId) throw new Error("open Brief 草稿世界作用域不一致");
-    if (draft.revision !== request.revision) throw new Error("open Brief Settings revision 已 stale");
+    if (draft.worldId !== scope.worldId) throw new SfProjectCopyError("/source_b3f25f2f21f660ff45e3de29", "open Brief 草稿世界作用域不一致");
+    if (draft.revision !== request.revision) throw new SfProjectCopyError("/source_bb65c9355279fad09a03daaf", "open Brief Settings revision 已 stale");
     const settings = settingsFromTtrpgDraft(draft);
     if (!isTtrpgAuthoringSettingsV2(settings) || settings.runFormat !== "open")
-      throw new Error("open Brief 必须使用当前 Settings V2/open");
-    if (!draft.worldReleaseId) throw new Error("open Brief 尚未选择世界版本");
+      throw new SfProjectCopyError("/source_e49c3c292065144f4a4cdc44", "open Brief 必须使用当前 Settings V2/open");
+    if (!draft.worldReleaseId) throw new SfProjectCopyError("/source_9fa6e27b87585f290bd71f1f", "open Brief 尚未选择世界版本");
     if (settings.wizard.ruleOrigin !== "saved-rule-pack" || !draft.savedRulePackId)
-      throw new Error("open Brief 必须选择已保存的 RulePack V2");
+      throw new SfProjectCopyError("/source_57e7a8538dba3a4e48f4d44a", "open Brief 必须选择已保存的 RulePack V2");
     if ([settings.wizard.initiativeDiceSides, settings.wizard.actionsPerTurn,
       settings.wizard.reactionsPerRound, settings.wizard.deathRecoveryHeroicDiceCost].some((v) => v !== null) ||
       settings.wizard.customHouseRulePatches.length)
-      throw new Error("open 村规修改须先确认为新的 RulePack V2");
+      throw new SfProjectCopyError("/source_54f70d98f7b848ec8297cb11", "open 村规修改须先确认为新的 RulePack V2");
     const production = await db.productProductions.get(request.productionId);
     if (!production || production.productType !== "ttrpg" || production.worldId !== scope.worldId ||
       draft.productionId !== production.id ||
       !(await assertRecordInScope(scope, "productProductions", production, { owner: "work" })))
-      throw new Error("open Brief production 不属于当前作品或未关联草稿");
+      throw new SfProjectCopyError("/source_f0ff4e26d5c1bd99b6720d20", "open Brief production 不属于当前作品或未关联草稿");
     if (production.stateRevision !== request.expectedStateRevision)
-      throw new Error("open Brief production revision 已 stale");
+      throw new SfProjectCopyError("/source_0054fdc03d00c6fe78831c47", "open Brief production revision 已 stale");
     const currentBriefRevision = production.currentBriefRevision;
     if (currentBriefRevision === null || !Number.isSafeInteger(currentBriefRevision) || currentBriefRevision < 1)
-      throw new Error("open Brief 缺少当前有效的 Brief revision/SourcePlan");
+      throw new SfProjectCopyError("/source_cc30c0e7d32e2b563cc16470", "open Brief 缺少当前有效的 Brief revision/SourcePlan");
     const row = await db.productProductionBriefs.where("[productionId+revision]")
       .equals([request.productionId, currentBriefRevision]).first();
     if (!row || row.worldId !== scope.worldId ||
       !(await assertRecordInScope(scope, "productProductionBriefs", row, { owner: "work" })) ||
       row.status === "withdrawn" || row.status === "superseded" ||
       (row.sourceKind !== undefined && row.sourceKind !== "world-release"))
-      throw new Error("open Brief 缺少当前作品有效的世界 SourcePlan");
+      throw new SfProjectCopyError("/source_e911412149b7bda434b3775a", "open Brief 缺少当前作品有效的世界 SourcePlan");
     if (draft.worldReleaseId !== selectedDraft.worldReleaseId)
-      throw new Error("open Brief 世界在核验期间已 stale");
+      throw new SfProjectCopyError("/source_a2a93cf61ada46adad174254", "open Brief 世界在核验期间已 stale");
     const ruleRecord = await db.ttrpgRulePacks.get(draft.savedRulePackId);
     if (!ruleRecord || ruleRecord.worldId !== scope.worldId ||
       !(await assertRecordInScope(scope, "ttrpgRulePacks", ruleRecord, { owner: "work" })))
-      throw new Error("open Brief 规则 locator 不属于当前作品");
+      throw new SfProjectCopyError("/source_bdf82b14d16838c7493e2c03", "open Brief 规则 locator 不属于当前作品");
     return { scope, work, draft, settings, production, row, ruleRecord };
   });
   const snapshot = await readSnapshot();
@@ -554,14 +555,14 @@ async function withTtrpgOpenBriefSnapshotV3<T>(
     row.sourceWorldContentHash !== worldReference.releaseHash ||
     sourcePlan.worldReference.localReleaseRecordId !== draft.worldReleaseId ||
     sourcePlan.worldReference.referenceHash !== worldReference.referenceHash)
-    throw new Error("open Brief 世界或 SourcePlan 已 stale/不属于当前 production");
+    throw new SfProjectCopyError("/source_3d406e75533339e7a862bd69", "open Brief 世界或 SourcePlan 已 stale/不属于当前 production");
   const { record, rulePack } = await readTtrpgRulePackVersionedV1({
     scope, rulePackId: snapshot.ruleRecord.id!,
   });
   if (JSON.stringify(record) !== JSON.stringify(snapshot.ruleRecord))
-    throw new Error("open Brief 规则在核验期间已 stale");
+    throw new SfProjectCopyError("/source_c646df5f502bef03250fcaaa", "open Brief 规则在核验期间已 stale");
   if (record.status !== "validated" || rulePack.version !== 2)
-    throw new Error("open Brief 必须绑定当前作品已验证的 RulePack V2");
+    throw new SfProjectCopyError("/source_2bf9ab127ad9c36981c527fe", "open Brief 必须绑定当前作品已验证的 RulePack V2");
   await verifyTtrpgOpenAuthoringSourceProvenanceV1({ sourcePlan, facts: settings.openAuthoring.factPolicy.map(item => item.fact) });
   const content = await createTtrpgProductionBriefContentV3({
     settingsRevision: draft.revision, settings, rulePack, worldReference, sourcePlan,
@@ -580,7 +581,7 @@ async function withTtrpgOpenBriefSnapshotV3<T>(
     expectedReleaseHash: worldReference.releaseHash,
   });
   if (JSON.stringify(afterSnapshot) !== JSON.stringify(snapshot))
-    throw new Error("open Brief 核验期间草稿、规则或 production 已 stale");
+    throw new SfProjectCopyError("/source_ddd1b3d5751d78492832b854", "open Brief 核验期间草稿、规则或 production 已 stale");
   return result;
 }
 
@@ -650,7 +651,7 @@ export async function startTtrpgOpenBriefV3(
     || (current.status !== "draft"
       && !(current.status === "authorized" && input.candidate))
     || current.briefKind === "text-open-world-creator-v1") {
-    throw new Error("open Brief 尚未按当前候选正式保存，不能开始");
+    throw new SfProjectCopyError("/source_4d96dda72bec8171b8ebd7fc", "open Brief 尚未按当前候选正式保存，不能开始");
   }
   const { executeProductProductionCommand } = await import(
     "../product-production/commands"
@@ -693,13 +694,13 @@ export async function verifyTtrpgOpenBriefV3(
   input: TtrpgOpenBriefRequestV3 & { expectedConfirmationHash: string },
 ): Promise<TtrpgProductionBriefV3> {
   const expectedHash = input.expectedConfirmationHash;
-  if (!/^[a-f0-9]{64}$/.test(expectedHash)) throw new Error("open Brief confirmed hash 无效");
+  if (!/^[a-f0-9]{64}$/.test(expectedHash)) throw new SfProjectCopyError("/source_eb6032b9b6a45a4412fb8ebc", "open Brief confirmed hash 无效");
   return withTtrpgOpenBriefSnapshotV3(input, async (candidate, row) => {
     if (row.status !== "authorized" || row.confirmedBriefHash !== expectedHash || !row.authorizedAt)
-      throw new Error("open Brief 缺少当前 production 的开始确认或 confirmed hash 已 stale");
+      throw new SfProjectCopyError("/source_966a9d930c4e48e1d5a4b4bf", "open Brief 缺少当前 production 的开始确认或 confirmed hash 已 stale");
     if (row.briefHash !== candidate.contentHash ||
       await hashTtrpgProductionBriefContentV3(JSON.parse(row.briefJson)) !== candidate.contentHash)
-      throw new Error("open Brief 已保存内容与当前 Settings revision 不一致");
+      throw new SfProjectCopyError("/source_d109b632cae21c2d273763a1", "open Brief 已保存内容与当前 Settings revision 不一致");
     const startAuthorization = await parseConfirmedProductBriefV1({
       row, sourcePlan: candidate.content.sourcePlan,
     });
@@ -707,11 +708,11 @@ export async function verifyTtrpgOpenBriefV3(
       startAuthorization.sourcePlanHash !== candidate.content.sourcePlan.planHash ||
       startAuthorization.briefRevision !== candidate.briefRevision ||
       startAuthorization.briefContentHash !== candidate.contentHash)
-      throw new Error("open Brief 开始确认未绑定此 Brief");
+      throw new SfProjectCopyError("/source_6abcf2241ecec49ff21c3923", "open Brief 开始确认未绑定此 Brief");
     if (startAuthorization.briefRevision !== candidate.briefRevision ||
       startAuthorization.authorStartRevision >= candidate.productionStateRevision ||
       startAuthorization.confirmedAt !== row.authorizedAt)
-      throw new Error("open Brief 开始确认 revision/时间与 production 不一致");
+      throw new SfProjectCopyError("/source_910d21a7bed31373469265f9", "open Brief 开始确认 revision/时间与 production 不一致");
     return createTtrpgProductionBriefV3({ content: candidate.content, startAuthorization });
   });
 }

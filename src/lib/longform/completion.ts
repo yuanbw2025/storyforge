@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import { scopeTransactionTables } from '../workspace/scope'
 import { recordLongformWorkCompletionV1 } from '../workspace/works'
@@ -18,7 +19,7 @@ export async function readLongformCompletionV1(scope: WorkspaceScope) {
     readOwnedRows<Chapter>(scope, 'chapters', { owner: 'work' }),
     readOwnedRows<{ id?: number; status: string }>(scope, 'agentRuns', { owner: 'work' }),
   ])
-  if (!work || work.projectId !== scope.projectId || work.worldId !== scope.worldId) throw new Error('作品归属已变化。')
+  if (!work || work.projectId !== scope.projectId || work.worldId !== scope.worldId) throw new SfProjectCopyError("/source_d11fc18d1e4b490fd333f020", '作品归属已变化。')
   const canonical = walkOutlineChaptersInCanonicalOrder(nodes)
   const chapterByOutline = buildBestChapterByOutlineMap(chapters)
   const missing = canonical.chapters.filter(row => !htmlToPlainText(chapterByOutline.get(row.outlineNode.id!)?.content ?? '').trim()).map(row => row.outlineNode.title)
@@ -61,7 +62,7 @@ export async function readLongformCompletionV1(scope: WorkspaceScope) {
 export async function commitLongformCompletionV1(scope: WorkspaceScope, expectedContentHash: string): Promise<void> {
   await db.transaction('rw', scopeTransactionTables(db.outlineNodes, db.chapters, db.agentRuns, db.agentRunEvents), async () => {
     const report = await readLongformCompletionV1(scope)
-    if (!report.ready || report.contentHash !== expectedContentHash) throw new Error('作品或运行状态已变化，请重新检查并确认。')
+    if (!report.ready || report.contentHash !== expectedContentHash) throw new SfProjectCopyError("/source_98e5354ff94b7fbac232fa2a", '作品或运行状态已变化，请重新检查并确认。')
     await recordLongformWorkCompletionV1(scope)
   })
 }

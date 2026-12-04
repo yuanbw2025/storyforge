@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   AdventureActionDefinition,
   AdventureCheckOutcome,
@@ -125,7 +126,7 @@ export interface TextAdventurePlaytestStrategyArtifactV1 {
 }
 
 function fail(message: string): never {
-  throw new Error(`[text-adventure-playtest] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_5d9b9dfb232e76b7425af4c9", `[text-adventure-playtest] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function record(value: unknown, label: string): Record<string, unknown> {

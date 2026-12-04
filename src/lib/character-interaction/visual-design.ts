@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { LangCode } from '../../i18n/catalog'
 import { productProductionText } from '../../i18n/product-production'
 import {canonicalProductProductionJsonV2, hashProductProductionValueV2} from '../product-production/hash'
@@ -28,7 +29,7 @@ export interface ChatVisualDesignDraftV1 {
   scene: {depiction: string; evidenceKeys: string[]}
 }
 export const CHAT_DESIGNED_CHARACTER_CONSTRAINTS_V1 = ['单人完整衣着，中性站姿，不持道具，不加文字；独立人物图片卡片，简洁自然背景，无需透明或品红底']
-function fail(message: string): never {throw new Error(`[chat-visual-design] ${message}`)}
+function fail(message: string): never {throw ((sfErrorP0) => new SfProjectCopyError("/source_423949cc40ad9a4123541d49", `[chat-visual-design] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)}
 function exact(value: unknown, keys: string): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).sort().join(',') !== keys.split(',').sort().join(',')) fail('设计字段无效')
   return value as Record<string, unknown>

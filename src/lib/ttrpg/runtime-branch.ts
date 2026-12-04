@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import { db } from '../db/schema'
 import type {
@@ -33,7 +34,7 @@ export async function createTtrpgRuntimeOwnedBranchV1(input: {
   const { parent, state, childInput, events, throughSequence } = input
   if (!state.ttrpg || !('runFormat' in state.ttrpg) || state.ttrpg.runFormat !== 'open') return null
   if (parent.kind !== 'ttrpg' || childInput.kind !== 'ttrpg' || parent.id == null) {
-    throw new Error('[ttrpg] open 分支不属于跑团实例')
+    throw new SfProjectCopyError("/source_661bfeccb0aac529381a1bd3", '[ttrpg] open 分支不属于跑团实例')
   }
   // Preparing a real branch needs source verification; replay imports stay pure.
   const { prepareReleasedProductRuntimeSessionRecordV1, preparePreviewProductRuntimeSessionRecordV1,
@@ -47,7 +48,7 @@ export async function createTtrpgRuntimeOwnedBranchV1(input: {
     : build ? await preparePreviewProductRuntimeSessionRecordV1({ ...childInput, worldId: parent.worldId, workId: parent.workId,
       productBuildId: parent.productBuildId!, expectedPreviewHash: build.previewHash!, runtimeSourceHash: parent.runtimeSourceHash!,
       origin: 'branch' }, lineage)
-      : (() => { throw new Error('[ttrpg] open 分支冻结运行源不存在') })()
+      : (() => { throw new SfProjectCopyError("/source_116fc4a96630151e80855658", '[ttrpg] open 分支冻结运行源不存在') })()
   const cutEvents = events.filter(event => event.sequence <= throughSequence).sort((a, b) => a.sequence - b.sequence)
   const tables = [...new Set([db.productReleases, db.productBuilds, ...runtimeInstanceTablesV1(),
     ...transactionTablesForReferenceCascade('productRuntimeSessions'), ...transactionTablesForReferenceCascade('mediaBlobObjects')])]
@@ -57,7 +58,7 @@ export async function createTtrpgRuntimeOwnedBranchV1(input: {
     const currentEvents = (await db.productRuntimeEvents.where('sessionId').equals(parent.id!).toArray())
       .filter(event => event.sequence <= throughSequence).sort((a, b) => a.sequence - b.sequence)
     if (stable(currentParent) !== stable(parent) || stable(currentSource) !== stable(release ?? build)
-      || stable(currentEvents) !== stable(cutEvents)) throw new Error('[ttrpg] open 分支创建期间父切点或冻结来源已变化')
+      || stable(currentEvents) !== stable(cutEvents)) throw new SfProjectCopyError("/source_ed8e1c395438480cf74a565c", '[ttrpg] open 分支创建期间父切点或冻结来源已变化')
     const child = await insertPreparedProductRuntimeSessionV1(prepared)
     await cloneTtrpgRuntimeBranchExtensionsV1({ parent, child, throughSequence, state, events })
     return child
@@ -99,10 +100,10 @@ export async function cloneTtrpgRuntimePreservedExtensionsV1(input: Parameters<t
     const parentKey = childRuntime.branchLineage!.parentSessionKey
     for (const receipt of childRuntime.openRun.memoryReceipts) {
       const original = parentRows.find(row => row.revisionKey === receipt.draft.revisionKey)
-      if (!original) throw new Error('[ttrpg-memory] 分支缺少切点记忆原记录')
+      if (!original) throw new SfProjectCopyError("/source_8ebdca71c046484dc053627b", '[ttrpg-memory] 分支缺少切点记忆原记录')
       if (original.sourceSessionId !== null) assertTtrpgOpenMemoryLocatorV1(receipt, await db.productRuntimeSessions.get(original.sourceSessionId), input.parent)
       const { id: _id, ...fields } = original
-      if (stable(fields) !== stable(projectTtrpgOpenMemoryRowV1(receipt, input.parent, original.sourceSessionId))) throw new Error('[ttrpg-memory] 分支原记忆与已确认回执不一致')
+      if (stable(fields) !== stable(projectTtrpgOpenMemoryRowV1(receipt, input.parent, original.sourceSessionId))) throw new SfProjectCopyError("/source_82fb11309f1c061fd8e02c71", '[ttrpg-memory] 分支原记忆与已确认回执不一致')
       const sourceId = receipt.sourceRef.sessionKey === parentKey ? input.parent.id : original.sourceSessionId
       await db.ttrpgNarrativeMemories.add(projectTtrpgOpenMemoryRowV1(receipt, input.child, sourceId))
     }
@@ -117,7 +118,7 @@ export async function cloneTtrpgRuntimePreservedExtensionsV1(input: Parameters<t
   const { parseProductRuntimeState, finalizeInsertedRuntimeBranchProjectionV1 } =
     await Dexie.waitFor(import('../product/runtime-core'))
   const originalInitial = parseProductRuntimeState(input.child.initialStateJson)
-  if (stable(originalInitial) !== stable(input.state)) throw new Error('TTRPG 分支初态与已验证插入记录不一致')
+  if (stable(originalInitial) !== stable(input.state)) throw new SfProjectCopyError("/source_640b06cbbaa3764f8a2be350", 'TTRPG 分支初态与已验证插入记录不一致')
   const remappedInitial = structuredClone(originalInitial)
 
   const reflectedSlots = media.slots.filter(
@@ -166,7 +167,7 @@ export async function cloneTtrpgRuntimePreservedExtensionsV1(input: Parameters<t
     const source = parentRows.find(
       row => row.requestKey === slot.requestKey && row.slotKey === slot.slotKey,
     )
-    if (!source) throw new Error(`TTRPG 分支缺少媒资请求证据:${slot.requestKey}`)
+    if (!source) throw ((sfErrorP0) => new SfProjectCopyError("/source_89bf967723e7741d058e6a7c", `TTRPG 分支缺少媒资请求证据:${sfErrorP0}`, {p0: sfErrorP0}))(`${(slot.requestKey)}`)
 
     const failuresThroughBranch = (historicalMediaEvents.get(source.requestKey) ?? [])
       .filter(event => event.type === 'ttrpg.media.failed').length
@@ -182,22 +183,22 @@ export async function cloneTtrpgRuntimePreservedExtensionsV1(input: Parameters<t
         .filter(asset => asset.assetKey === slot.assetKey && asset.version === slot.mediaAssetVersion &&
           asset.contentHash === slot.mediaContentHash).toArray()
       const asset = assets[0]
-      if (assets.length !== 1 || !asset?.id) throw new Error('TTRPG 分支缺少切点媒资原版本')
+      if (assets.length !== 1 || !asset?.id) throw new SfProjectCopyError("/source_0dbc6fdd91239dc883262487", 'TTRPG 分支缺少切点媒资原版本')
       const bindings = await db.productMediaBlobs.where('mediaAssetId').equals(asset.id).toArray()
-      if (bindings.length !== 1) throw new Error('TTRPG 分支缺少切点媒资强绑定')
+      if (bindings.length !== 1) throw new SfProjectCopyError("/source_bad8beda291d121c7200d51b", 'TTRPG 分支缺少切点媒资强绑定')
       await cloneProductRuntimeMediaBindingV1({ asset, binding: bindings[0], targetSessionId: input.child.id! })
       const local = await db.productMediaAssets.where('productRuntimeSessionId').equals(input.child.id!)
         .filter(row => row.assetKey === asset.assetKey && row.version === asset.version && row.contentHash === asset.contentHash).first()
-      if (!local?.id) throw new Error('TTRPG 分支缺少子实例媒资绑定')
+      if (!local?.id) throw new SfProjectCopyError("/source_52c63232272e16d6e13633ab", 'TTRPG 分支缺少子实例媒资绑定')
       const localBindings = await db.productMediaBlobs.where('mediaAssetId').equals(local.id).toArray()
       const omitBindingIdentity = ({ id: _id, mediaAssetId: _assetId, createdAt: _createdAt, ...value }: typeof bindings[number]) => value
       if (localBindings.length !== 1 || !sameLegacyBindingBytes(bindings[0].data, localBindings[0]?.data)
         || stable(omitBindingIdentity(localBindings[0])) !== stable(omitBindingIdentity(bindings[0]))) {
-        throw new Error('TTRPG 子实例媒资与本次克隆的原强绑定不一致')
+        throw new SfProjectCopyError("/source_068cbab6ab587f4f27ae434b", 'TTRPG 子实例媒资与本次克隆的原强绑定不一致')
       }
       localMediaAssetId = local.id
       const expectedSlot = remappedInitial.ttrpg?.product?.media.slots[media.slots.indexOf(slot)]
-      if (!expectedSlot || stable(expectedSlot) !== stable(slot)) throw new Error('TTRPG 分支媒资切点已变化')
+      if (!expectedSlot || stable(expectedSlot) !== stable(slot)) throw new SfProjectCopyError("/source_1a4d35444329661cc43d2378", 'TTRPG 分支媒资切点已变化')
       expectedSlot.mediaAssetId = local.id
       slot.mediaAssetId = local.id
       remappedInitialMedia = true
@@ -255,7 +256,7 @@ export async function cloneTtrpgRuntimePreservedExtensionsV1(input: Parameters<t
   if (remappedInitialMedia) {
     // Only exact child asset IDs from the verified clone may change. The
     // shared kernel owns the one-time write to the newly inserted session.
-    if (stable(input.state) !== stable(remappedInitial)) throw new Error('TTRPG 分支投影含有媒资重映射之外的修改')
+    if (stable(input.state) !== stable(remappedInitial)) throw new SfProjectCopyError("/source_2dd8d378e0ec9164ae6097ef", 'TTRPG 分支投影含有媒资重映射之外的修改')
     const projection = await finalizeInsertedRuntimeBranchProjectionV1(input)
     Object.assign(input.child, projection)
   }

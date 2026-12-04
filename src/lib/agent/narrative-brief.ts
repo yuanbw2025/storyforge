@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { sha256 } from '@noble/hashes/sha2.js'
 import type { LangCode } from '../../i18n/catalog'
 import { NARRATIVE_BRIEF_CATALOGS, narrativeBriefTranslatorV1, type NarrativeBriefMessagesV1 } from '../../i18n/narrative-brief-source'
@@ -46,40 +47,40 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 function assertExactKeys(value: Record<string, unknown>, expected: readonly string[]): void {
   const actual = Object.keys(value)
   if (actual.length !== expected.length || actual.some(key => !expected.includes(key))) {
-    throw new Error(`叙事任务合同字段必须严格为 ${expected.join('、')}。`)
+    throw ((sfErrorP04) => new SfProjectCopyError("/source_0794499f9c90926f8a1d94d6", `叙事任务合同字段必须严格为 ${sfErrorP04}。`, {p0: sfErrorP04}))(`${(expected.join('、'))}`)
   }
 }
 
 function readString(value: unknown, label: string, _maxChars = MAX_FIELD_CHARS): string {
-  if (typeof value !== 'string' || !value.trim()) throw new Error(`${label} 必须是非空字符串。`)
+  if (typeof value !== 'string' || !value.trim()) throw ((sfErrorP03) => new SfProjectCopyError("/source_d309958a4ee1bba89eced05a", `${sfErrorP03} 必须是非空字符串。`, {p0: sfErrorP03}))(`${(label)}`)
   const normalized = value.trim()
   return normalized
 }
 
 function readStringArray(value: unknown, label: string, max = 50): string[] {
-  if (!Array.isArray(value) || value.length > max) throw new Error(`${label} 必须是最多 ${max} 项的数组。`)
+  if (!Array.isArray(value) || value.length > max) throw ((sfErrorP02, sfErrorP1) => new SfProjectCopyError("/source_cdf62ccc71861c3fe837abf0", `${sfErrorP02} 必须是最多 ${sfErrorP1} 项的数组。`, {p0: sfErrorP02, p1: sfErrorP1}))(`${(label)}`, `${(max)}`)
   const result = value.map((item, index) => readString(item, `${label}[${index}]`))
-  if (new Set(result).size !== result.length) throw new Error(`${label} 不能有重复项。`)
+  if (new Set(result).size !== result.length) throw ((sfErrorP0) => new SfProjectCopyError("/source_675cd006045b1296f82d8fc7", `${sfErrorP0} 不能有重复项。`, {p0: sfErrorP0}))(`${(label)}`)
   return result
 }
 
 export function parseNarrativeBriefV1(value: unknown): NarrativeBriefV1 {
-  if (!isRecord(value)) throw new Error('叙事任务合同必须是对象。')
+  if (!isRecord(value)) throw new SfProjectCopyError("/source_1375ba4a9aff1e4790ff4f40", '叙事任务合同必须是对象。')
   assertExactKeys(value, [
     'version', 'creativeGoal', 'protagonistDesire', 'obstacle', 'stakes',
     'requiredChoice', 'entryState', 'exitChange', 'nextPressure', 'mustHonor',
     'mustNotReveal', 'creativeFreedom', 'assumptions',
   ])
-  if (value.version !== 1) throw new Error('叙事任务合同版本不支持。')
+  if (value.version !== 1) throw new SfProjectCopyError("/source_6ed14b99d76c3bc07bd277eb", '叙事任务合同版本不支持。')
   if (!Array.isArray(value.assumptions) || value.assumptions.length > 100) {
-    throw new Error('叙事任务合同 assumptions 必须是最多 100 项的数组。')
+    throw new SfProjectCopyError("/source_59ac9157a4508877c3f5ca04", '叙事任务合同 assumptions 必须是最多 100 项的数组。')
   }
   const assumptions = value.assumptions.map(parseCreativeAssumptionV1)
   if (assumptions.some(assumption => assumption.status !== 'provisional')) {
-    throw new Error('运行时叙事任务只能携带 provisional 假设。')
+    throw new SfProjectCopyError("/source_fd9f618a98b753e995b12e64", '运行时叙事任务只能携带 provisional 假设。')
   }
   if (new Set(assumptions.map(assumption => assumption.id)).size !== assumptions.length) {
-    throw new Error('叙事任务合同 assumptions 不能有重复身份。')
+    throw new SfProjectCopyError("/source_e28b4e0a4adc198581120ca3", '叙事任务合同 assumptions 不能有重复身份。')
   }
   return {
     version: 1,

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ADVENTURE_V2_CORE_CAPABILITIES } from '../types'
 import { parseProductRuntimeDiceExpressionV1 } from '../product/runtime-dice'
 import type {
@@ -16,7 +17,7 @@ import type {
 
 const STABLE_KEY = /^[a-zA-Z0-9._:-]+$/
 
-function fail(message: string): never { throw new Error(`[adventure] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_c33b91fb71ac55ff679514c2", `[adventure] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 function record(value: unknown, label: string): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) fail(`${label}必须是对象`)
   return value as Record<string, unknown>

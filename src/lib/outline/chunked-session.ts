@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import { appendAgentEvent, getOrCreateAgentConversation, readAgentEvents } from '../agent/conversations'
 import { parseAgentEventPayload, type ChatMessage, type OutlineNode, type WorkspaceScope } from '../types'
@@ -41,7 +42,7 @@ export async function saveChunkedOutlineSession(session: ChunkedOutlineSession):
   await db.transaction('rw', db.agentConversations, db.agentEvents, async () => {
     const events = await readAgentEvents(session.conversationId, session.scope)
     const latest = [...events].reverse().find(event => parseAgentEventPayload<{ type?: string }>(event, {}).type === TYPE)
-    if ((latest?.sequence ?? 0) !== session.sequence) throw new Error('精细生成进度已在其他页面更新，请刷新后继续。')
+    if ((latest?.sequence ?? 0) !== session.sequence) throw new SfProjectCopyError("/source_862371b08ad44d8c68b8d6a4", '精细生成进度已在其他页面更新，请刷新后继续。')
     const event = await appendAgentEvent({ projectId: session.scope.projectId, scope: session.scope, conversationId: session.conversationId, kind: 'plan', content: `精细章纲：${session.volumeTitle} · ${session.blocks.length}/${session.config.blockCount} 块 · ${session.phase}`, payload: session })
     session.sequence = event.sequence
   })
@@ -49,17 +50,17 @@ export async function saveChunkedOutlineSession(session: ChunkedOutlineSession):
 
 export async function createChunkedOutlineSession(input: { projectId: number; volumeId: number; config: ChunkedGenerationConfig; totalChapters: number; authorHint?: string }): Promise<ChunkedOutlineSession> {
   if (!Number.isInteger(input.config.blockCount) || input.config.blockCount < 3 || input.config.blockCount > 7
-    || !Number.isInteger(input.totalChapters) || input.totalChapters < input.config.blockCount || input.totalChapters > 500) throw new Error('精细生成需要 3–7 块，目标章数须不小于分块数且不超过 500。')
+    || !Number.isInteger(input.totalChapters) || input.totalChapters < input.config.blockCount || input.totalChapters > 500) throw new SfProjectCopyError("/source_a600d507bb215bf72f87a033", '精细生成需要 3–7 块，目标章数须不小于分块数且不超过 500。')
   const scope = await resolveScope({ projectId: input.projectId })
   const volume = await db.outlineNodes.get(input.volumeId)
-  if (!volume || volume.type !== 'volume' || !await assertRecordInScope(scope, 'outlineNodes', volume, { owner: 'work' })) throw new Error('目标卷不属于当前作品。')
+  if (!volume || volume.type !== 'volume' || !await assertRecordInScope(scope, 'outlineNodes', volume, { owner: 'work' })) throw new SfProjectCopyError("/source_c771d50a16b52231557ed461", '目标卷不属于当前作品。')
   const worldGroupId = volume.worldGroupId ?? null
   const conversation = await getOrCreateAgentConversation({ projectId: input.projectId, scope, worldGroupId, purpose: `outline-chunked:${input.volumeId}`, title: `精细章纲 · ${volume.title}` })
   const events = await readAgentEvents(conversation.id!, scope)
   const latest = [...events].reverse().find(event => parseAgentEventPayload<{ type?: string }>(event, {}).type === TYPE)
   if (latest) {
     const previous = parseAgentEventPayload<ChunkedOutlineSession>(latest, {} as ChunkedOutlineSession)
-    if (!['dismissed', 'adopted'].includes(previous.phase)) throw new Error('该卷已有未处理的精细生成任务，请先继续或关闭它。')
+    if (!['dismissed', 'adopted'].includes(previous.phase)) throw new SfProjectCopyError("/source_3dc22f3f5a1b79aa360b43db", '该卷已有未处理的精细生成任务，请先继续或关闭它。')
   }
   const session: ChunkedOutlineSession = { type: TYPE, sessionId: `chunked-${crypto.randomUUID()}`, conversationId: conversation.id!, sequence: latest?.sequence ?? 0, scope, worldGroupId, volumeId: input.volumeId, volumeTitle: volume.title, volumeSummary: volume.summary, config: input.config, totalChapters: input.totalChapters, authorHint: input.authorHint, revision: await captureWorkspaceContentRevisionV1({ scope, worldGroupId }), blocks: [], choices: [], phase: 'ready' }
   await saveChunkedOutlineSession(session)
@@ -81,7 +82,7 @@ export async function restoreChunkedOutlineSession(projectId: number): Promise<C
       if (candidate?.chunked?.sessionId === session.sessionId) {
         const blockIndex = candidate.chunked.blockIndex
         const choice = session.choices.find(row => row.id === session.selectedChoiceId)
-        if (!choice || blockIndex !== session.blocks.length) throw new Error('精细章纲的方向 checkpoint 与候选不匹配。')
+        if (!choice || blockIndex !== session.blocks.length) throw new SfProjectCopyError("/source_de706df209c80939c42987a3", '精细章纲的方向 checkpoint 与候选不匹配。')
         session.blocks.push({ blockIndex, blockLabel: getBlockLabels(session.config.blockCount)[blockIndex], chapterRange: divideChaptersIntoBlocks(session.totalChapters, session.config.blockCount)[blockIndex].chapterRange, chapters: parseChapterOutlineOutput(candidate.chunked.rawOutput), selectedChoiceId: choice.id, selectedChoice: choice })
         session.candidateRunId = candidate.runId; session.inFlightRunId = undefined
         session.choices = []; session.selectedChoiceId = undefined; session.phase = session.blocks.length === session.config.blockCount ? 'completed' : 'ready'
@@ -111,11 +112,11 @@ export async function runChunkedChapterModel(session: ChunkedOutlineSession, mes
     await trace.modelResponded(raw)
     const expected = divideChaptersIntoBlocks(session.totalChapters, session.config.blockCount)[blockIndex].chapterCount
     if (parseChapterOutlineOutput(raw).length !== expected) {
-      const error = new Error(`第 ${blockIndex + 1} 块需要 ${expected} 章，返回内容未通过章数校验。`)
+      const error = ((sfErrorP0, sfErrorP1) => new SfProjectCopyError("/source_7cd12e1c48b99250f14c39ce", `第 ${sfErrorP0} 块需要 ${sfErrorP1} 章，返回内容未通过章数校验。`, {p0: sfErrorP0, p1: sfErrorP1}))(`${(blockIndex + 1)}`, `${(expected)}`)
       await trace.stepFailed({ phase: 'gate', error }); throw error
     }
     const candidate = await trace.persistCandidate(JSON.stringify([...(prior ? parseChapterOutlineOutput(prior) : []), ...parseChapterOutlineOutput(raw)]), { sessionId: session.sessionId, blockIndex, blockTotal: session.config.blockCount, predecessorRunId: predecessor?.runId, rawOutput: raw })
-    if (!candidate) throw new Error('精细章纲候选未能持久化，已停止。')
+    if (!candidate) throw new SfProjectCopyError("/source_df031ef0f4353571c531bb34", '精细章纲候选未能持久化，已停止。')
     session.candidateRunId = candidate.runId
     // Keep inFlightRunId until the block checkpoint commits, so refresh can recover this exact response.
     return raw
@@ -126,9 +127,9 @@ export async function runChunkedChapterModel(session: ChunkedOutlineSession, mes
 }
 
 export async function adoptChunkedOutlineSession(session: ChunkedOutlineSession): Promise<void> {
-  if (!session.candidateRunId) throw new Error('没有可采纳的已保存章纲候选。')
+  if (!session.candidateRunId) throw new SfProjectCopyError("/source_30d6fde6f7d58d3668f229af", '没有可采纳的已保存章纲候选。')
   const candidate = await readOutlineGenerationCandidateV1(session.scope, session.candidateRunId)
-  if (!candidate || candidate.chunked?.sessionId !== session.sessionId) throw new Error('精细章纲候选来源不匹配。')
+  if (!candidate || candidate.chunked?.sessionId !== session.sessionId) throw new SfProjectCopyError("/source_d530ebf68a19265860b4b7b7", '精细章纲候选来源不匹配。')
   const run = await readAgentRunV1(session.scope, candidate.runId)
   if (run.projection.state !== 'completed') {
     const nodes = await readOwnedRows<OutlineNode>(session.scope, 'outlineNodes', { owner: 'work' })

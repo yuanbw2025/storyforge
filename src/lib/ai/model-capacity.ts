@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { sha256 } from '@noble/hashes/sha2.js'
 import { bytesToHex } from '@noble/hashes/utils.js'
 import type { AIConfig } from '../types'
@@ -61,7 +62,7 @@ export function parseModelCapacityV1(value: unknown): ModelCapacityV1 {
     || typeof row.verifiedAt !== 'number' || !Number.isSafeInteger(row.verifiedAt)
     || typeof row.expiresAt !== 'number' || !Number.isSafeInteger(row.expiresAt) || row.expiresAt <= row.verifiedAt
     || typeof row.source !== 'string' || !(['internal-conservative-policy-v1', 'https://ai.google.dev/api/models', 'https://docs.ollama.com/api/ps', 'https://lmstudio.ai/docs/developer/rest/list', ...Object.values(OFFICIAL).map(item => item.source)]).includes(row.source)) {
-    throw new Error('模型能力快照无效。')
+    throw new SfProjectCopyError("/source_5c96786878200aaffbd4fff1", '模型能力快照无效。')
   }
   return structuredClone(value) as ModelCapacityV1
 }
@@ -207,7 +208,7 @@ export function modelInputBudgetV1(capacity: ModelCapacityV1, requestedOutput = 
 export function projectModelCapacityFactsV2(
   config: AIConfig, routeHash: string, now = Date.now(),
 ): ModelCapacityFactsV2 {
-  if (!/^[a-f0-9]{64}$/.test(routeHash)) throw new Error('请求路由身份无效。')
+  if (!/^[a-f0-9]{64}$/.test(routeHash)) throw new SfProjectCopyError("/source_849d760b473ecb26ad8a1f54", '请求路由身份无效。')
   const snapshot = getModelCapacityV1(config, now)
   const valid = bound(config, snapshot) && snapshot.expiresAt > now && snapshot.verifiedAt <= now
   const basis = valid && snapshot.confidence === 'service' ? 'service'
@@ -232,7 +233,7 @@ export function projectModelCapacityFactsV2(
 export function parseModelCapacityFactsV2(value: unknown): ModelCapacityFactsV2 {
   const row = record(value)
   if (Object.keys(row).sort().join('|') !== ['contextTokens','inputTokens','outputTokens','routeHash','version'].sort().join('|')
-    || row.version !== 2 || typeof row.routeHash !== 'string' || !/^[a-f0-9]{64}$/.test(row.routeHash)) throw new Error('逐维模型能力证据无效。')
+    || row.version !== 2 || typeof row.routeHash !== 'string' || !/^[a-f0-9]{64}$/.test(row.routeHash)) throw new SfProjectCopyError("/source_499f7bc9110bf3ed0302272c", '逐维模型能力证据无效。')
   const parse = (value: unknown): CapacityFactV2 => {
     if (value === null) return null
     const item = record(value)
@@ -240,7 +241,7 @@ export function parseModelCapacityFactsV2(value: unknown): ModelCapacityFactsV2 
       || !positive(item.tokens) || !['service','official-endpoint','declared-model'].includes(String(item.basis))
       || typeof item.sourceId !== 'string' || !item.sourceId || item.sourceId.length > 2000
       || !Number.isSafeInteger(item.verifiedAt) || !Number.isSafeInteger(item.expiresAt)
-      || Number(item.expiresAt) <= Number(item.verifiedAt)) throw new Error('逐维模型能力事实无效。')
+      || Number(item.expiresAt) <= Number(item.verifiedAt)) throw new SfProjectCopyError("/source_3a98ee490f984b3e09241083", '逐维模型能力事实无效。')
     return { tokens: item.tokens, basis: item.basis as NonNullable<CapacityFactV2>['basis'],
       sourceId: item.sourceId, verifiedAt: Number(item.verifiedAt), expiresAt: Number(item.expiresAt) }
   }

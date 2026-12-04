@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Portable Session Zero authority. No local row IDs, model calls or writes. */
 import type { TtrpgSessionParticipantRecordV2 } from '../types'
 import type { TtrpgCampaignContentV2 } from './open-contract'
@@ -36,7 +37,7 @@ export interface TtrpgOpenAuthorizationV1 {
   approvalBindings: TtrpgCampaignContentV2['companionPolicy']['approvalBindings']
 }
 
-function fail(message: string): never { throw new Error(`[ttrpg-open-authorization] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_fee588f50927794e77a2c4a6", `[ttrpg-open-authorization] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 function parseSeat(value: unknown): TtrpgOpenSeatAuthorityV1 {
   const row = record(value, ['seatKey', 'actorKey', 'viewerKey', 'role', 'controller',
     'assignmentState', 'revision', 'sessionZeroAcceptedAtSequence', 'consent'], 'seat authority')

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   ProductBuildArtifactRecordV1,
   ProviderCapabilityRequirementV1,
@@ -10,7 +11,7 @@ import {
 } from './creator-media-contract'
 
 function fail(message: string): never {
-  throw new Error(`[text-open-world-media-quality] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_283b462c27a813c569003137", `[text-open-world-media-quality] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function object(value: unknown, label: string): Record<string, unknown> {

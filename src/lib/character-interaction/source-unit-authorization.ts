@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {canonicalStringify} from '../agent/run/hash'
 import {isSha256Hash} from '../product-production/hash'
 import {parseChatSourceReviewV1, type ChatSourceProjectionDraftV1, type ChatSourceReviewV1, chatProjectionResourcesV1, readPreparedChatSourceProjectionViewV1} from './source-projection'
@@ -22,7 +23,7 @@ export interface ChatSourceUnitBundleV1 {
 }
 export interface ChatSourceUnitSetV1 {schema: 'storyforge.chat-source-units'; version: 1; bundles: ChatSourceUnitBundleV1[]}
 const identity = (fragmentKey: string, unitKey: string) => canonicalStringify([fragmentKey, unitKey])
-function fail(message: string): never {throw new Error(`事实确认无效：${message}`)}
+function fail(message: string): never {throw ((sfErrorP0) => new SfProjectCopyError("/source_4b5a89c6a73eba83662881cb", `事实确认无效：${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)}
 function record(value: unknown, fields: string): asserts value is Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).sort().join(',') !== fields.split(',').sort().join(',')) fail('字段无效')
 }

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   TextOpenWorldDerivedPlayerStatBreakdownV1,
   TextOpenWorldDerivedPlayerStatKeyV1,
@@ -18,7 +19,7 @@ type Attributes = { power: number; vitality: number; agility: number }
 type Component = TextOpenWorldDerivedPlayerStatBreakdownV1['components'][number]
 type Equipment = TextOpenWorldParsedModulesV1['items']['items'][number]
 
-function fail(message: string): never { throw new Error(`[text-open-world-player-stats] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_fcb67227f62c46469dd13bd7", `[text-open-world-player-stats] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 
 function finite(value: unknown, label: string, minimum: number, maximum: number): number {
   if (typeof value !== 'number' || !Number.isFinite(value) || value < minimum || value > maximum) {

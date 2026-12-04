@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { assertCurrentProductEntryV1, evaluateCurrentProductEntryV1 } from '../../lib/product/product-catalog'
 import { useEffect, useRef, useState } from "react";
@@ -62,9 +63,9 @@ export default function AuthorProposal({
   const save = async (next: TtrpgCampaignDesignV2) => {
     assertCurrentProductEntryV1('upper.ttrpg')
     if (!details?.brief || details.build)
-      throw new Error("已进入制作的版本不可在这里改写，请从方案页生成新一版");
+      throw new SfProjectCopyError("/source_341e476c6e3e2646104b371d", "已进入制作的版本不可在这里改写，请从方案页生成新一版");
     const brief = parseProductProductionBriefV3(details.brief.briefJson);
-    if (!brief.ttrpg) throw new Error("缺少跑团方案");
+    if (!brief.ttrpg) throw new SfProjectCopyError("/source_a4404349a9f2c9799786e709", "缺少跑团方案");
     const receipt = await executeProductProductionCommand({
       scope,
       productionId,
@@ -100,7 +101,7 @@ export default function AuthorProposal({
   };
   const flushRef = useRef<() => Promise<void>>(async () => {});
   flushRef.current = async () => {
-    if (busy) throw new Error("提案正在处理，请完成后再切换");
+    if (busy) throw new SfProjectCopyError("/source_839bc2df65e2611b13965ab8", "提案正在处理，请完成后再切换");
     if (dirty && design) await save(design);
   };
   useEffect(() => registerPendingDraftFlusherV1(() => flushRef.current()), []);
@@ -125,7 +126,7 @@ export default function AuthorProposal({
   };
   const generate = (sections?: TtrpgCampaignProposalSectionV2[]) =>
     void run(async () => {
-      if (!details?.brief || !design) throw new Error("请先准备方案");
+      if (!details?.brief || !design) throw new SfProjectCopyError("/source_0b7620af216f44813c6281f5", "请先准备方案");
       const brief = parseProductProductionBriefV3(details.brief.briefJson);
       const t = brief.ttrpg!;
       const result = await generateTtrpgCampaignProposalCandidateV2({

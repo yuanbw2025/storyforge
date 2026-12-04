@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { sha256 } from '@noble/hashes/sha2.js'
 import { createSHA256, type IHasher } from 'hash-wasm'
 
@@ -34,7 +35,7 @@ export function createNarrativeSha256V1() {
   const original = accelerated ? undefined : sha256.create()
   let released = false, finished = false
   const assertOpen = () => {
-    if (released || finished) throw Error('[narrative-sha256] Hash state is already finished or released')
+    if (released || finished) throw new SfProjectCopyError("/source_20599473e70dee826d7b5bd3", '[narrative-sha256] Hash state is already finished or released')
   }
   return {
     update(bytes: Uint8Array): void {

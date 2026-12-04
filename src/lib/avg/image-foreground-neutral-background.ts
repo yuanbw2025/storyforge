@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { sha256MediaData } from '../product-production/media-blob-store'
 import { avgHash, avgNumber, avgRecord } from './protocol-validation'
 import { assertAvgForegroundRasterV1 } from './image-foreground-worker-protocol'
@@ -25,7 +26,7 @@ const yieldHost = () => new Promise<void>(resolve => {
 function atRank(histogram: Uint32Array, index: number): number {
   let count = 0
   for (let value = 0; value < histogram.length; value++) { count += histogram[value]!; if (count > index) return value }
-  throw new Error('[avg-neutral-background] 边缘统计不足')
+  throw new SfProjectCopyError("/source_f40c0680e1328809dd9a83ad", '[avg-neutral-background] 边缘统计不足')
 }
 /** Pure source analysis. Four-connected colour continuity can remove an open
  * background gap while leaving an enclosed similarly-coloured shirt alone.
@@ -34,10 +35,10 @@ export async function deriveAvgNeutralBackgroundV1(input: { width: number; heigh
   const { width, height, signal } = input, started = performance.now()
   const active = () => {
     if (signal?.aborted) throw new DOMException('Neutral background analysis aborted', 'AbortError')
-    if (performance.now() - started > 20_000) throw new Error('[avg-neutral-background] 背景分析超时；原件保留且不自动重试')
+    if (performance.now() - started > 20_000) throw new SfProjectCopyError("/source_16b70631c6bea872a8faf058", '[avg-neutral-background] 背景分析超时；原件保留且不自动重试')
   }
   active()
-  if (!(input.rgba instanceof Uint8ClampedArray)) throw new Error('[avg-neutral-background] 原图必须为 RGBA 字节')
+  if (!(input.rgba instanceof Uint8ClampedArray)) throw new SfProjectCopyError("/source_f20982fc51b1bfa5583a51ff", '[avg-neutral-background] 原图必须为 RGBA 字节')
   assertAvgForegroundRasterV1(width, height, input.rgba.byteLength)
   const rgba = input.rgba.slice(), pixels = width * height, border: number[] = []
   for (let x = 0; x < width; x++) { border.push(x, (height - 1) * width + x) }
@@ -45,7 +46,7 @@ export async function deriveAvgNeutralBackgroundV1(input: { width: number; heigh
   const histograms = [new Uint32Array(256), new Uint32Array(256), new Uint32Array(256)]
   for (const index of border) for (let channel = 0; channel < 3; channel++) histograms[channel]![rgba[index * 4 + channel]!]!++
   const median = histograms.map(hist => (atRank(hist, Math.floor((border.length - 1) / 2)) + atRank(hist, Math.floor(border.length / 2))) / 2) as [number, number, number]
-  if (Math.min(...median) < 180 || Math.max(...median) - Math.min(...median) > 8) throw new Error('[avg-neutral-background] 原图边缘不是均匀亮灰底色')
+  if (Math.min(...median) < 180 || Math.max(...median) - Math.min(...median) > 8) throw new SfProjectCopyError("/source_7f7e7f6084d508171327508a", '[avg-neutral-background] 原图边缘不是均匀亮灰底色')
   const deviations = new Uint32Array(511)
   for (const index of border) {
     const offset = index * 4
@@ -53,13 +54,13 @@ export async function deriveAvgNeutralBackgroundV1(input: { width: number; heigh
     deviations[Math.round(delta * 2)]!++
   }
   const borderP99Deviation = atRank(deviations, Math.floor((99 * border.length + 99) / 100) - 1) / 2
-  if (borderP99Deviation > 10) throw new Error('[avg-neutral-background] 原图边缘颜色不够稳定，拒绝推断背景')
+  if (borderP99Deviation > 10) throw new SfProjectCopyError("/source_a9457fa8173b7c9bfa3c6d87", '[avg-neutral-background] 原图边缘颜色不够稳定，拒绝推断背景')
   const radius = Math.max(8, 2 * borderP99Deviation + 4), allowed = new Uint8Array(pixels), rgb = new Uint8Array(pixels * 3)
   for (let begin = 0; begin < pixels; begin += 65_536) {
     const end = Math.min(pixels, begin + 65_536)
     for (let index = begin; index < end; index++) {
       const offset = index * 4, r = rgba[offset]!, g = rgba[offset + 1]!, b = rgba[offset + 2]!
-      if (rgba[offset + 3] !== 255) throw new Error('[avg-neutral-background] 原件已有透明度；不能重分割隐藏颜色')
+      if (rgba[offset + 3] !== 255) throw new SfProjectCopyError("/source_6c75b65287ab321b82c18dac", '[avg-neutral-background] 原件已有透明度；不能重分割隐藏颜色')
       rgb[index * 3] = r; rgb[index * 3 + 1] = g; rgb[index * 3 + 2] = b
       if (Math.max(r, g, b) - Math.min(r, g, b) <= 8 && Math.max(Math.abs(r - median[0]), Math.abs(g - median[1]), Math.abs(b - median[2])) <= radius) allowed[index] = 1
     }
@@ -67,7 +68,7 @@ export async function deriveAvgNeutralBackgroundV1(input: { width: number; heigh
     active()
   }
   const borderCoverage = border.reduce((count, index) => count + allowed[index]!, 0) / border.length
-  if (borderCoverage < 0.95) throw new Error('[avg-neutral-background] 可确认的亮灰背景未覆盖95%边缘')
+  if (borderCoverage < 0.95) throw new SfProjectCopyError("/source_1d91ce4093663e2961b0f11a", '[avg-neutral-background] 可确认的亮灰背景未覆盖95%边缘')
   const flood = new Uint8Array(pixels), queue = new Uint32Array(pixels)
   let head = 0, tail = 0
   const push = (index: number) => { if (allowed[index] && !flood[index]) { flood[index] = 1; queue[tail++] = index } }
@@ -84,7 +85,7 @@ export async function deriveAvgNeutralBackgroundV1(input: { width: number; heigh
     if (head < tail) await yieldHost()
     active()
   }
-  if (tail === pixels) throw new Error('[avg-neutral-background] 整幅原图都被识别为背景；不产出空主体')
+  if (tail === pixels) throw new SfProjectCopyError("/source_a15bd7a5e0cd582c755d97b1", '[avg-neutral-background] 整幅原图都被识别为背景；不产出空主体')
   const [floodMaskSha256, sourcePixelHash] = await Promise.all([sha256MediaData(flood.buffer), sha256MediaData(rgb.buffer)])
   active()
   return { flood, sourcePixelHash, observation: { median, borderP99Deviation, radius, borderCoverage,
@@ -92,7 +93,7 @@ export async function deriveAvgNeutralBackgroundV1(input: { width: number; heigh
 }
 export function parseAvgNeutralBackgroundObservationV1(value: unknown, width: number, height: number, maskCoverage: number): AvgNeutralBackgroundObservationV1 {
   const r = avgRecord(value, ['rule', 'median', 'borderP99Deviation', 'radius', 'borderCoverage', 'floodPixelCount', 'floodMaskSha256', 'removedMaskPixelCount'], 'neutral background observation')
-  if (r.rule !== AVG_NEUTRAL_BACKGROUND_RULE_V1 || !Array.isArray(r.median) || r.median.length !== 3) throw new Error('[avg-neutral-background] 未登记的背景统计')
+  if (r.rule !== AVG_NEUTRAL_BACKGROUND_RULE_V1 || !Array.isArray(r.median) || r.median.length !== 3) throw new SfProjectCopyError("/source_55b4d147ea166d48e21f84c3", '[avg-neutral-background] 未登记的背景统计')
   const median = r.median.map((v, i) => avgNumber(v, `background.median.${i}`, 180, 255, false)) as [number, number, number]
   const borderP99Deviation = avgNumber(r.borderP99Deviation, 'background.borderP99Deviation', 0, 10, false)
   const radius = avgNumber(r.radius, 'background.radius', 8, 24)
@@ -100,7 +101,7 @@ export function parseAvgNeutralBackgroundObservationV1(value: unknown, width: nu
   const pixels = width * height, selectedPixels = Math.round(maskCoverage * pixels)
   if (median.some(v => !Number.isInteger(v * 2)) || Math.max(...median) - Math.min(...median) > 8
     || !Number.isInteger(borderP99Deviation * 2) || radius !== Math.max(8, 2 * borderP99Deviation + 4)
-    || Math.abs(borderCoverage * borderCount - Math.round(borderCoverage * borderCount)) > 0.000001) throw new Error('[avg-neutral-background] 背景估色与固定规则不符')
+    || Math.abs(borderCoverage * borderCount - Math.round(borderCoverage * borderCount)) > 0.000001) throw new SfProjectCopyError("/source_1f988df923d70f0fb24f867d", '[avg-neutral-background] 背景估色与固定规则不符')
   const floodPixelCount = avgNumber(r.floodPixelCount, 'background.floodPixelCount', 1, pixels - 1)
   const removedMaskPixelCount = avgNumber(r.removedMaskPixelCount, 'background.removedMaskPixelCount', 0,
     Math.min(floodPixelCount, Math.floor(selectedPixels * AVG_NEUTRAL_BACKGROUND_MAX_MASK_REMOVAL_V1)))

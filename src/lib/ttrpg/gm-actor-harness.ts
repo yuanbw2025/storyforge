@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
 import { parseStructuredOutputV1, StructuredOutputPipelineErrorV1 } from '../agent/structured-output-pipeline';
 import { assertTtrpgNoRestrictedTextV1 } from './information-boundary';
@@ -84,7 +85,7 @@ export interface TtrpgGmActorActionCandidateV1 {
 type RunAI = (messages: ChatMessage[], signal?: AbortSignal) => Promise<string>;
 
 function fail(message: string): never {
-  throw new Error(`[ttrpg-gm-actor-harness] ${message}`);
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_d796b2b4bb3e38d5c04de494", `[ttrpg-gm-actor-harness] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`);
 }
 function record(value: unknown, label: string): Record<string, unknown> {
   if (!value || typeof value !== "object" || Array.isArray(value))
@@ -724,7 +725,7 @@ export async function adoptTtrpgGmActorActionCandidateV1(input: {
         });
       }
       throw Object.assign(
-        error instanceof Error ? error : new Error("AI KP 角色行动候选已过期"),
+        error instanceof Error ? error : new SfProjectCopyError("/source_6eb90dab80e2018b4fa8500d", "AI KP 角色行动候选已过期"),
         { snapshot },
       );
     }

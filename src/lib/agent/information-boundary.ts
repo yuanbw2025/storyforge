@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import { db } from '../db/schema'
 import type { GenerationGateIssue } from '../generation/generation-node'
@@ -70,51 +71,51 @@ function boundaryRecord(value: unknown): value is Record<string, unknown> {
 
 function boundaryInteger(value: unknown, label: string, nullable = false): number | null {
   if (nullable && value === null) return null
-  if (!Number.isInteger(value) || (value as number) < 0) throw new Error(`${label} 必须是非负整数。`)
+  if (!Number.isInteger(value) || (value as number) < 0) throw ((sfErrorP05) => new SfProjectCopyError("/source_53b78180259d975aad2294f3", `${sfErrorP05} 必须是非负整数。`, {p0: sfErrorP05}))(`${(label)}`)
   return value as number
 }
 
 function boundaryString(value: unknown, label: string, nullable = false): string | null {
   if (nullable && value === null) return null
-  if (typeof value !== 'string' || !value.trim()) throw new Error(`${label} 必须是非空字符串。`)
+  if (typeof value !== 'string' || !value.trim()) throw ((sfErrorP04) => new SfProjectCopyError("/source_d309958a4ee1bba89eced05a", `${sfErrorP04} 必须是非空字符串。`, {p0: sfErrorP04}))(`${(label)}`)
   return value.trim()
 }
 
 export function parseInformationBoundaryManifestV1(value: unknown): InformationBoundaryManifestV1 {
-  if (!boundaryRecord(value)) throw new Error('信息边界清单必须是对象。')
+  if (!boundaryRecord(value)) throw new SfProjectCopyError("/source_fffe856ab1ea920fa4394b8e", '信息边界清单必须是对象。')
   const keys = [
     'version', 'projectId', 'worldGroupId', 'chapterId', 'outlineNodeId', 'chapterOrdinal',
     'perspectiveCharacterId', 'perspectiveCharacterName', 'allowedKnowledgeKeys',
     'forbiddenClaims', 'manifestHash',
   ]
   if (keys.some(key => !(key in value)) || Object.keys(value).some(key => !keys.includes(key) && key !== 'analysisProtocol')) {
-    throw new Error('信息边界清单字段无效。')
+    throw new SfProjectCopyError("/source_2cea20492b913410bcde3c45", '信息边界清单字段无效。')
   }
   assertBoundaryProtocol(value.analysisProtocol)
-  if (value.version !== INFORMATION_BOUNDARY_VERSION_V1) throw new Error('信息边界清单版本无效。')
+  if (value.version !== INFORMATION_BOUNDARY_VERSION_V1) throw new SfProjectCopyError("/source_a65709ae6b411e46d4fa0637", '信息边界清单版本无效。')
   if (!Array.isArray(value.allowedKnowledgeKeys) || value.allowedKnowledgeKeys.length > 10_000) {
-    throw new Error('信息边界清单 allowedKnowledgeKeys 无效。')
+    throw new SfProjectCopyError("/source_bc7cda4a74e20230647a8a84", '信息边界清单 allowedKnowledgeKeys 无效。')
   }
   const allowedKnowledgeKeys = value.allowedKnowledgeKeys.map((item, index) => (
     boundaryString(item, `allowedKnowledgeKeys[${index}]`)!
   ))
   if (new Set(allowedKnowledgeKeys).size !== allowedKnowledgeKeys.length) {
-    throw new Error('信息边界清单 allowedKnowledgeKeys 重复。')
+    throw new SfProjectCopyError("/source_26b7ea2e093da910242ef0ea", '信息边界清单 allowedKnowledgeKeys 重复。')
   }
   if (!Array.isArray(value.forbiddenClaims) || value.forbiddenClaims.length > 10_000) {
-    throw new Error('信息边界清单 forbiddenClaims 无效。')
+    throw new SfProjectCopyError("/source_3e70e2c88f29f064b87f977b", '信息边界清单 forbiddenClaims 无效。')
   }
   const forbiddenClaims = value.forbiddenClaims.map((item, index): InformationBoundaryClaimV1 => {
-    if (!boundaryRecord(item)) throw new Error(`forbiddenClaims[${index}] 必须是对象。`)
+    if (!boundaryRecord(item)) throw ((sfErrorP03) => new SfProjectCopyError("/source_5371d98ec5f948cb5f620cbb", `forbiddenClaims[${sfErrorP03}] 必须是对象。`, {p0: sfErrorP03}))(`${(index)}`)
     const required = ['id', 'kind', 'text', 'sourceId']
     const optional = ['characterId', 'characterName']
     const actual = Object.keys(item)
     if (required.some(key => !(key in item)) || actual.some(key => !required.includes(key) && !optional.includes(key))) {
-      throw new Error(`forbiddenClaims[${index}] 字段无效。`)
+      throw ((sfErrorP02) => new SfProjectCopyError("/source_deb017cc93752ad26d7b25fc", `forbiddenClaims[${sfErrorP02}] 字段无效。`, {p0: sfErrorP02}))(`${(index)}`)
     }
     const kind = item.kind
     if (!['future-outline', 'private-knowledge', 'character-future', 'storyline-future'].includes(String(kind))) {
-      throw new Error(`forbiddenClaims[${index}].kind 无效。`)
+      throw ((sfErrorP0) => new SfProjectCopyError("/source_892c1844e0e1c7b80185e27d", `forbiddenClaims[${sfErrorP0}].kind 无效。`, {p0: sfErrorP0}))(`${(index)}`)
     }
     return {
       id: boundaryString(item.id, `forbiddenClaims[${index}].id`)!,
@@ -130,10 +131,10 @@ export function parseInformationBoundaryManifestV1(value: unknown): InformationB
     }
   })
   if (new Set(forbiddenClaims.map(claim => claim.id)).size !== forbiddenClaims.length) {
-    throw new Error('信息边界清单 forbiddenClaims 身份重复。')
+    throw new SfProjectCopyError("/source_21c40bf26ff8b2061c7f57e1", '信息边界清单 forbiddenClaims 身份重复。')
   }
   const manifestHash = boundaryString(value.manifestHash, 'manifestHash')!
-  if (!/^[a-f0-9]{64}$/i.test(manifestHash)) throw new Error('信息边界清单 manifestHash 无效。')
+  if (!/^[a-f0-9]{64}$/i.test(manifestHash)) throw new SfProjectCopyError("/source_f9f74a9d4277dea83ea4e3b3", '信息边界清单 manifestHash 无效。')
   return {
     version: INFORMATION_BOUNDARY_VERSION_V1,
     ...(value.analysisProtocol === undefined ? {} : { analysisProtocol: MULTILINGUAL_PROSE_BOUNDARY_V1 }),
@@ -263,7 +264,7 @@ function appendFutureOutlineClaims(
 ): number {
   const walk = walkOutlineChaptersInCanonicalOrder(outlineNodes)
   const target = walk.chapters.find(item => item.outlineNode.id === outlineNodeId)
-  if (!target) throw new Error('信息边界无法定位当前章节的规范序位。')
+  if (!target) throw new SfProjectCopyError("/source_6ea598b546eceaaaa346b2da", '信息边界无法定位当前章节的规范序位。')
   for (const item of walk.chapters) {
     if (item.ordinal <= target.ordinal || item.worldGroupId !== worldGroupId) continue
     appendClaims(claims, {
@@ -388,7 +389,7 @@ export async function buildChapterInformationBoundaryV1(input: {
     ),
   ])
   const target = outlineNodes.find(node => node.id === input.outlineNodeId)
-  if (!target) throw new Error('信息边界找不到当前章节大纲。')
+  if (!target) throw new SfProjectCopyError("/source_7141112bc596e85e6b7e1004", '信息边界找不到当前章节大纲。')
   const visibleCharacters = characters.filter(character => (
     character.isCrossWorld || (character.homeWorldGroupId ?? null) === input.worldGroupId
   ))
@@ -396,7 +397,7 @@ export async function buildChapterInformationBoundaryV1(input: {
     ? null
     : visibleCharacters.find(character => character.id === perspectiveCharacterId) ?? null
   if (perspectiveCharacterId != null && !perspective) {
-    throw new Error('信息边界中的视角角色不存在或不属于当前世界。')
+    throw new SfProjectCopyError("/source_7452b91d8659c4fa86d5146f", '信息边界中的视角角色不存在或不属于当前世界。')
   }
 
   const forbiddenClaims: InformationBoundaryClaimV1[] = []

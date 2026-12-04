@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   TextOpenWorldEffectStateV1,
   TextOpenWorldParsedModulesV1,
@@ -5,7 +6,7 @@ import type {
 } from '../types'
 import { parseTextOpenWorldModulesV1 } from './modules'
 
-function fail(message: string): never { throw new Error(`[text-open-world-relationships] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_4fd5ba14bfcc9896bdacd625", `[text-open-world-relationships] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 function rounded(value: number): number { return Math.round(value * 10_000) / 10_000 }
 
 export interface TextOpenWorldActorAttitudeProjectionV1 {

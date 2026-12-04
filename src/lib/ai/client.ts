@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { ContextMaterialAllocationV2, ExplicitAuthorConsumptionConstraintsV2, ModelCapacityFactsV2 } from '../types/agent-run'
 import { projectModelCapacityFactsV2 } from './model-capacity'
 import { assessCompleteRequestCapacityV2, type CompleteRequestMeasurementV2 } from './context-budget'
@@ -243,7 +244,7 @@ function buildRequest(
     body.tool_choice = options.toolChoice
   }
   if (options?.responseFormat && options.jsonSchema) {
-    throw new Error('ChatRequestOptions 不能同时声明 json_object 与 json_schema')
+    throw new SfProjectCopyError("/source_b465faad1cf494f8f833663c", 'ChatRequestOptions 不能同时声明 json_object 与 json_schema')
   }
   if (options?.responseFormat) body.response_format = { type: options.responseFormat }
   if (options?.jsonSchema) {
@@ -327,14 +328,14 @@ export interface ChatImageInputV1 {
 
 function parseChatImageInputV1(input: ChatImageInputV1, index: number): ChatImageInputV1 {
   if (!input.label.trim() || input.label.length > 500) {
-    throw new Error(`[AI] images[${index}].label 无效`)
+    throw ((sfErrorP03) => new SfProjectCopyError("/source_539558a0b9d1739aec6064d9", `[AI] images[${sfErrorP03}].label 无效`, {p0: sfErrorP03}))(`${(index)}`)
   }
   if (!/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(input.dataUrl)
     || input.dataUrl.length > 24_000_000) {
-    throw new Error(`[AI] images[${index}].dataUrl 不是受支持且有界的图片`)
+    throw ((sfErrorP02) => new SfProjectCopyError("/source_3cfc6e045e7a5b9b93a93c6f", `[AI] images[${sfErrorP02}].dataUrl 不是受支持且有界的图片`, {p0: sfErrorP02}))(`${(index)}`)
   }
   if (input.detail !== 'low' && input.detail !== 'high') {
-    throw new Error(`[AI] images[${index}].detail 无效`)
+    throw ((sfErrorP0) => new SfProjectCopyError("/source_7071813be8b6d7aeca40df06", `[AI] images[${sfErrorP0}].detail 无效`, {p0: sfErrorP0}))(`${(index)}`)
   }
   return { label: input.label.trim(), dataUrl: input.dataUrl, detail: input.detail }
 }
@@ -355,7 +356,7 @@ export async function chatWithImagesV1(
   frozenResolution?: AIRequestConfigResolution,
 ): Promise<string> {
   assertGenerationAvailable()
-  if (!images.length || images.length > 12) throw new Error('[AI] 多模态请求必须包含 1–12 张图片')
+  if (!images.length || images.length > 12) throw new SfProjectCopyError("/source_4f4ff6812570b52012e1d9b3", '[AI] 多模态请求必须包含 1–12 张图片')
   const parsedImages = images.map(parseChatImageInputV1)
   const resolved = frozenResolution ?? resolveRequestConfig(config, meta)
   warnRouteFallback(resolved, meta)
@@ -369,7 +370,7 @@ export async function chatWithImagesV1(
   for (let index = trimmed.messages.length - 1; index >= 0; index--) {
     if (trimmed.messages[index].role === 'user') { userIndex = index; break }
   }
-  if (userIndex < 0) throw new Error('[AI] 多模态请求缺少 user 消息')
+  if (userIndex < 0) throw new SfProjectCopyError("/source_5f6009fde738e0f99ae198ce", '[AI] 多模态请求缺少 user 消息')
   const requestMessages: Array<{ role: ChatMessage['role']; content: unknown }> = trimmed.messages.map(message => ({ ...message }))
   requestMessages[userIndex] = {
     role: 'user',
@@ -418,7 +419,7 @@ export async function* streamChat(
     yield* streamPreparedRequestV2(messages, config, meta, signal, result, options, frozenResolution)
     return
   }
-  if (options && Object.keys(options).length) throw new Error('旧流式入口不能混入新的请求选项。')
+  if (options && Object.keys(options).length) throw new SfProjectCopyError("/source_5d4eb538e0cad058c2d18415", '旧流式入口不能混入新的请求选项。')
   assertGenerationAvailable()
   const resolved = frozenResolution ?? resolveRequestConfig(config, meta)
   warnRouteFallback(resolved, meta)
@@ -582,7 +583,7 @@ export async function chat(
 ): Promise<string> {
   if (options?.preparedRequestV2) return dispatchPreparedRequestV2(messages, config, meta, signal, result, options, frozenResolution)
   if (options?.capacityPolicy === 'reference-service' && !['reference.analysis', 'reference.summary', 'reference.characters'].includes(meta?.category ?? '')) {
-    throw new Error('服务容量策略只适用于已登记的拆书请求。')
+    throw new SfProjectCopyError("/source_daaae52180141080f0c9048c", '服务容量策略只适用于已登记的拆书请求。')
   }
   if (result?.captureProviderTokenUsage) result.providerTokenUsage = {}
   if (result) delete result.modelDispatchGuardCancelled
@@ -603,7 +604,7 @@ export async function chat(
     let text = ''
     for await (const delta of loggedCodex(trimmed.messages, config, resolved.taskKind, meta, signal, result, options?.jsonSchema?.schema, options?.responseFormat, options?.capacityPolicy)) text += delta
     if (options?.responseFormat === 'json_object') {
-      try { const value: unknown = JSON.parse(text); if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('not object') }
+      try { const value: unknown = JSON.parse(text); if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_7794b1ff44c101179a0af48f", 'not object') }
       catch { throw new CodexRequestError('Codex 没有返回有效 JSON 对象；保留请求记录，未自动重发。') }
     }
     return text
@@ -790,7 +791,7 @@ const preparedRequestsV2 = new WeakMap<PreparedAIRequestV2Handle, PreparedStateV
 const boundRequestsV2 = new WeakMap<BoundPreparedAIRequestV2, PreparedStateV2>()
 function requestOpaqueV2<T extends object>(): T {
   return Object.freeze(Object.defineProperty(Object.create(null), 'toJSON', {
-    value: () => { throw new Error('准备请求的本机句柄不得序列化。') },
+    value: () => { throw new SfProjectCopyError("/source_773d300a3f43207bf2806774", '准备请求的本机句柄不得序列化。') },
   })) as T
 }
 function requestGuardV2(resolution: AIRequestConfigResolution): string {
@@ -799,9 +800,9 @@ function requestGuardV2(resolution: AIRequestConfigResolution): string {
     fallbackReason: resolution.fallbackReason ?? null, config: { ...resolution.config, modelCapacity: undefined } })
 }
 function plainOptionsV2(options: ChatRequestOptions): ChatRequestOptions {
-  if (options.preparedRequestV2 || options.capacityPolicy) throw new Error('冻结请求不能混入旧服务策略或另一准备句柄。')
+  if (options.preparedRequestV2 || options.capacityPolicy) throw new SfProjectCopyError("/source_4d6dd57e78116bbc2b43e7b6", '冻结请求不能混入旧服务策略或另一准备句柄。')
   const allowed = ['tools','toolChoice','responseFormat','thinkingMode','jsonSchema']
-  if (Object.keys(options).some(key => !allowed.includes(key))) throw new Error('冻结请求选项含未登记字段。')
+  if (Object.keys(options).some(key => !allowed.includes(key))) throw new SfProjectCopyError("/source_a046d4209d791dc8f785a727", '冻结请求选项含未登记字段。')
   return structuredClone(options)
 }
 /** Metadata preparation is outside fits. The existing capacity discovery and
@@ -830,16 +831,16 @@ function sentParametersV2(wire: string): Record<string, unknown> {
 }
 export function createAIRequestAssessorV2(context: FrozenRequestAssessmentContextV2) {
   const state = assessmentsV2.get(context)
-  if (!state) throw new Error('完整请求评估身份无效。')
+  if (!state) throw new SfProjectCopyError("/source_f928ae361b2533b8c6b81cc8", '完整请求评估身份无效。')
   return { assess(messages: readonly ChatMessage[], rawOptions: ChatRequestOptions,
     constraints: ExplicitAuthorConsumptionConstraintsV2 | null = null, stream = false): RequestAssessmentV2 {
     const options = plainOptionsV2(rawOptions)
     const explicit = constraints?.maxOutputTokens ?? null
-    if (!(explicit === null || Number.isSafeInteger(explicit) && explicit > 0)) throw new Error('作者输出消费约束无效。')
+    if (!(explicit === null || Number.isSafeInteger(explicit) && explicit > 0)) throw new SfProjectCopyError("/source_eadf6890f5dd93e130d0aa1c", '作者输出消费约束无效。')
     // A forecast or config default is never converted into the wire limit.
     const output = explicit
     const outputBasis: AIRequestEvidenceV2['wireOutputBasis'] = explicit !== null ? 'explicit-author-constraint' : 'provider-managed'
-    if (state.native && options.tools?.length) throw new Error('本机 Codex 不支持原生 tool_calls。')
+    if (state.native && options.tools?.length) throw new SfProjectCopyError("/source_14235b6ade64ff2f3a34001b", '本机 Codex 不支持原生 tool_calls。')
     const wire = state.native
       ? serializeNativeCodexAssessmentV2(state.native, messages, options.jsonSchema?.schema, options.responseFormat)
       : buildRequest(state.resolution.config, messages, stream, options, { tokens: output }).body
@@ -865,11 +866,11 @@ export async function prepareAIRequestV2(input: {
 }): Promise<{ handle: PreparedAIRequestV2Handle; evidence: AIRequestEvidenceV2 }> {
   const state = assessmentsV2.get(input.assessmentContext)
   if (!state || requestGuardV2(state.resolution) !== requestGuardV2(input.resolution)
-    || typeof input.stream !== 'boolean') throw new Error('准备请求的路由或产品模式不匹配。')
+    || typeof input.stream !== 'boolean') throw new SfProjectCopyError("/source_fde2fe17034e47f19dd78bd9", '准备请求的路由或产品模式不匹配。')
   const lengthPlan = input.lengthPlan === null ? null
     : (await import('./author-length-intent')).parseTaskLengthPlanV1(input.lengthPlan)
   if (input.stream && (!lengthPlan || lengthPlan.taskKind !== 'chapter'
-    || !['create', 'continue'].includes(lengthPlan.operation))) throw new Error('新流式请求必须绑定正文篇幅计划。')
+    || !['create', 'continue'].includes(lengthPlan.operation))) throw new SfProjectCopyError("/source_ad31ddb613bf402462c55283", '新流式请求必须绑定正文篇幅计划。')
   const options = plainOptionsV2(input.options), messages = structuredClone([...input.messages])
   const material = structuredClone(input.contextMaterial)
   const { allocationHash, ...materialBody } = material
@@ -882,10 +883,10 @@ export async function prepareAIRequestV2(input: {
     || !hashes(material.capturedSourceHashes) || !hashes(material.selectedSourceHashes)
     || material.selectedSourceHashes.some(hash => !material.capturedSourceHashes.includes(hash))
     || !Number.isSafeInteger(material.inputTokenForecast) || material.inputTokenForecast < 0
-    || !/^[a-f0-9]{64}$/.test(allocationHash) || await hashCanonicalValue(materialBody) !== allocationHash) throw new Error('完整来源分配身份无效。')
+    || !/^[a-f0-9]{64}$/.test(allocationHash) || await hashCanonicalValue(materialBody) !== allocationHash) throw new SfProjectCopyError("/source_86b22457e07f516a6bf30e18", '完整来源分配身份无效。')
   const assessed = createAIRequestAssessorV2(input.assessmentContext).assess(messages, options, input.explicitConstraints, input.stream)
   const native = state.native ? await prepareNativeCodexRequestV2(state.native, messages, options.jsonSchema?.schema, options.responseFormat) : undefined
-  if (native && native.wire !== assessed.wire) throw new Error('本机冻结请求字节发生变化。')
+  if (native && native.wire !== assessed.wire) throw new SfProjectCopyError("/source_58502c252f3e66aba33a7b65", '本机冻结请求字节发生变化。')
   const wireBodyHash = await sha256Text(assessed.wire)
   const evidence: AIRequestEvidenceV2 = {
     version: 'ai-request-evidence-v2', profile: 'task-request-v2', routeHash: state.routeHash,
@@ -908,7 +909,7 @@ export function bindPreparedRequestObserversV2(
 ): BoundPreparedAIRequestV2 {
   const state = preparedRequestsV2.get(handle)
   if (!state || state.observer || state.attempted || typeof observer.beforeDispatch !== 'function'
-    || typeof observer.onPublicResponse !== 'function' || (state.native || state.stream) && typeof observer.onPublicDelta !== 'function') throw new Error('准备请求必须且只能绑定一次持久化观察器。')
+    || typeof observer.onPublicResponse !== 'function' || (state.native || state.stream) && typeof observer.onPublicDelta !== 'function') throw new SfProjectCopyError("/source_2656bafee76fbb161076ad47", '准备请求必须且只能绑定一次持久化观察器。')
   state.observer = Object.freeze({ ...observer })
   state.guard = async () => { await state.observer!.beforeDispatch(); state.currentCheck?.() }
   const bound = requestOpaqueV2<BoundPreparedAIRequestV2>()
@@ -919,7 +920,7 @@ export function bindPreparedRequestObserversV2(
  * it with an independently invoked second before-dispatch callback. */
 export function preparedRequestDispatchGuardV2(bound: BoundPreparedAIRequestV2): () => Promise<void> {
   const state = boundRequestsV2.get(bound)
-  if (!state?.guard) throw new Error('冻结请求尚未绑定。')
+  if (!state?.guard) throw new SfProjectCopyError("/source_762bee89b57ae7a580873370", '冻结请求尚未绑定。')
   return state.guard
 }
 /** The existing prepared dispatcher remains the sole POST owner. Streaming only
@@ -977,14 +978,14 @@ async function dispatchPreparedRequestV2(
     || requestGuardV2(resolved) !== requestGuardV2(state.assessment.resolution)
     || canonicalStringify(messages) !== canonicalStringify(state.messages)
     || canonicalStringify(actualOptions) !== canonicalStringify(state.options)
-    || result?.beforeModelDispatch && result.beforeModelDispatch !== state.guard) throw new Error('实际请求与冻结准备身份不一致，未发送。')
+    || result?.beforeModelDispatch && result.beforeModelDispatch !== state.guard) throw new SfProjectCopyError("/source_b951804b1722a96d1b57d5d4", '实际请求与冻结准备身份不一致，未发送。')
   if (Object.values(state.assessment.capacity).some(value => value && typeof value === 'object'
-    && 'expiresAt' in value && value.expiresAt <= Date.now())) throw new Error('准备请求的能力证据已过期，请保留来源并重新准备未派发任务。')
+    && 'expiresAt' in value && value.expiresAt <= Date.now())) throw new SfProjectCopyError("/source_1c1813702b078b4cb730f0eb", '准备请求的能力证据已过期，请保留来源并重新准备未派发任务。')
   assertGenerationAvailable()
   state.currentCheck = () => {
     if (requestGuardV2(resolveRequestConfig(config, meta)) !== requestGuardV2(state.assessment.resolution)
       || canonicalStringify(messages) !== canonicalStringify(state.messages)
-      || canonicalStringify(actualOptions) !== canonicalStringify(state.options)) throw new Error('派发前路由或请求已变化，未发送。')
+      || canonicalStringify(actualOptions) !== canonicalStringify(state.options)) throw new SfProjectCopyError("/source_911a88efcb115539eaa49007", '派发前路由或请求已变化，未发送。')
   }
   state.currentCheck()
   const receipt = result ?? {}
@@ -1017,7 +1018,7 @@ async function dispatchPreparedRequestV2(
       response.completion = receipt.finishReason === 'stop' ? 'complete' : 'unknown'
     } else {
       const req = buildRequest(state.assessment.resolution.config, state.messages, state.stream, state.options, { tokens: state.output })
-      if (req.body !== state.wire) throw new Error('派发字节与冻结字节不一致。')
+      if (req.body !== state.wire) throw new SfProjectCopyError("/source_0e2483f9ce987f8825e4a1e9", '派发字节与冻结字节不一致。')
       await assertModelDispatchGuardV1(receipt, signal)
       signal?.throwIfAborted()
       receipt.requestLifecycle = { phase: 'request-dispatched', responseStatus: null }
@@ -1120,7 +1121,7 @@ async function dispatchPreparedRequestV2(
     await state.observer.onPublicResponse(structuredClone(response))
     await state.observer.onTerminal?.(response.completion)
     if (log) updateLog(log.id, { status: response.completion === 'complete' ? 'success' : 'error', duration: Date.now() - startedAt })
-    if (response.completion !== 'complete') throw new Error('已保留可见原答与真实终态，当前请求尚未完整完成，不会自动重发。')
+    if (response.completion !== 'complete') throw new SfProjectCopyError("/source_9ea219cd2e7007fd82a3d8d4", '已保留可见原答与真实终态，当前请求尚未完整完成，不会自动重发。')
     return response.text
   } catch (error) {
     // A native failure can still carry observed usage; preserve only measured
@@ -1134,7 +1135,7 @@ async function dispatchPreparedRequestV2(
       publicObserverInvoked = true
       try { await state.observer.onPublicResponse(structuredClone(response)) }
       catch (saveFailure) {
-        stoppedBy = Object.defineProperties(new Error('原请求与可见结果保存均停止；不得重发。'), {
+        stoppedBy = Object.defineProperties(new SfProjectCopyError("/source_14e123812e0bd0f39615d1a8", '原请求与可见结果保存均停止；不得重发。'), {
           name: { value: 'AggregateError', configurable: true, writable: true },
           errors: { value: [error, saveFailure], configurable: true, writable: true },
         })
@@ -1169,13 +1170,13 @@ async function dispatchPreparedRequestV2(
  * and credentials stay inside the host handle and are never returned. */
 export function readPreparedRequestFrameV2(handle: PreparedAIRequestV2Handle) {
   const state = preparedRequestsV2.get(handle)
-  if (!state) throw new Error('冻结请求句柄不存在。')
+  if (!state) throw new SfProjectCopyError("/source_58d39973f74fd67aaa6b9868", '冻结请求句柄不存在。')
   return { version: 'prepared-ai-request-frame-v2' as const, messages: structuredClone(state.messages),
     options: structuredClone(state.options), wireBody: state.wire, wireBodyHash: state.evidence.wireBodyHash }
 }
 
 export function readPreparedNativeRequestRefV2(handle: PreparedAIRequestV2Handle): Readonly<CodexRequestRefV1> | null {
   const state = preparedRequestsV2.get(handle)
-  if (!state) throw new Error('冻结请求句柄不存在。')
+  if (!state) throw new SfProjectCopyError("/source_58d39973f74fd67aaa6b9868", '冻结请求句柄不存在。')
   return state.nativeBinding ? Object.freeze(structuredClone(state.nativeBinding)) : null
 }

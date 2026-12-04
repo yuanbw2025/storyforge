@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { LangCode } from '../../i18n/catalog'
 import { outlineCopilotTranslatorV1, OutlineCopilotTargetErrorV1 } from '../../i18n/outline-copilot-source'
 import { captureOutlineCopilotResourcesV1, outlineCopilotVersionForResourcesV1, outlineCopilotInputGuidanceV1, type OutlineCopilotResourcesV1 } from '../../i18n/outline-copilot'
@@ -225,7 +226,7 @@ async function readSnapshot(
 
 function assertAuthorRequest(value: string): string {
   const request = value.trim()
-  if (request.length < 2) throw new Error('请至少输入 2 个字符的大纲要求。')
+  if (request.length < 2) throw new SfProjectCopyError("/source_b8268d4ec65c455a821fca3d", '请至少输入 2 个字符的大纲要求。')
 
   return request
 }
@@ -282,30 +283,30 @@ export function parseOutlineCandidateDraft(draft: string): GeneratedOutlineItem[
     },
     parse: value => {
       const rows = value as unknown[]
-      if (!rows.length) throw new Error('大纲候选至少需要一项。')
-      if (rows.length > MAX_ITEMS) throw new Error(`单次大纲候选不能超过 ${MAX_ITEMS} 项。`)
+      if (!rows.length) throw new SfProjectCopyError("/source_579ce2c87070083e337ee268", '大纲候选至少需要一项。')
+      if (rows.length > MAX_ITEMS) throw ((sfErrorP07) => new SfProjectCopyError("/source_ac1f9ace9fb50a12562b2dfd", `单次大纲候选不能超过 ${sfErrorP07} 项。`, {p0: sfErrorP07}))(`${(MAX_ITEMS)}`)
       const result = rows.map((row, index) => {
         if (!row || typeof row !== 'object' || Array.isArray(row)) {
-          throw new Error(`大纲候选第 ${index + 1} 项必须是对象。`)
+          throw ((sfErrorP06) => new SfProjectCopyError("/source_e225a64b3d9f006a1c66e2cb", `大纲候选第 ${sfErrorP06} 项必须是对象。`, {p0: sfErrorP06}))(`${(index + 1)}`)
         }
         const source = row as Record<string, unknown>
         const unknown = Object.keys(source).filter(key => key !== 'title' && key !== 'summary')
         if (unknown.length) {
-          throw new Error(`大纲候选第 ${index + 1} 项包含不允许的字段：${unknown.join('、')}。`)
+          throw ((sfErrorP05, sfErrorP12) => new SfProjectCopyError("/source_df648974c7e04812d4842653", `大纲候选第 ${sfErrorP05} 项包含不允许的字段：${sfErrorP12}。`, {p0: sfErrorP05, p1: sfErrorP12}))(`${(index + 1)}`, `${(unknown.join('、'))}`)
         }
         if (typeof source.title !== 'string' || !source.title.trim()) {
-          throw new Error(`大纲候选第 ${index + 1} 项缺少 title。`)
+          throw ((sfErrorP04) => new SfProjectCopyError("/source_2e74c4da58fd4a81df5437aa", `大纲候选第 ${sfErrorP04} 项缺少 title。`, {p0: sfErrorP04}))(`${(index + 1)}`)
         }
         if (typeof source.summary !== 'string' || !source.summary.trim()) {
-          throw new Error(`大纲候选第 ${index + 1} 项缺少 summary。`)
+          throw ((sfErrorP03) => new SfProjectCopyError("/source_d5c4aac2997989346cca8d06", `大纲候选第 ${sfErrorP03} 项缺少 summary。`, {p0: sfErrorP03}))(`${(index + 1)}`)
         }
         const title = source.title.trim()
         const summary = source.summary.trim()
-        if (title.length > MAX_TITLE_CHARS) throw new Error(`大纲候选标题“${title.slice(0, 20)}”过长。`)
+        if (title.length > MAX_TITLE_CHARS) throw ((sfErrorP02) => new SfProjectCopyError("/source_a6ff2943d181f438cd8717cf", `大纲候选标题“${sfErrorP02}”过长。`, {p0: sfErrorP02}))(`${(title.slice(0, 20))}`)
         return { title, summary }
       })
       const titles = result.map(item => normalizeTitle(item.title))
-      if (new Set(titles).size !== titles.length) throw new Error('大纲候选包含重复标题。')
+      if (new Set(titles).size !== titles.length) throw new SfProjectCopyError("/source_a9d2d8adfe633ad4cb5f7dd4", '大纲候选包含重复标题。')
       return result
     },
   })
@@ -341,7 +342,7 @@ function candidateIssues(
 
 function generationRequest(input: OutlineCopilotInput): OutlineGenerationRequest {
   if (input.mode === 'volumes') return { kind: 'volumes' }
-  if (input.parentVolumeId == null) throw new Error('章节大纲缺少目标卷。')
+  if (input.parentVolumeId == null) throw new SfProjectCopyError("/source_45a9c68ef25b423d524bbcfa", '章节大纲缺少目标卷。')
   return { kind: 'chapters', volumeId: input.parentVolumeId }
 }
 
@@ -405,7 +406,7 @@ async function adoptCandidate(input: {
       startingOrder: current.startingOrder,
     })
     if (result.writtenCount !== input.items.length || result.skippedReasons.length) {
-      throw new Error(`大纲候选只写入 ${result.writtenCount}/${input.items.length} 项，已回滚。`)
+      throw ((sfErrorP0, sfErrorP1) => new SfProjectCopyError("/source_d1980c633e3019ab118fb687", `大纲候选只写入 ${sfErrorP0}/${sfErrorP1} 项，已回滚。`, {p0: sfErrorP0, p1: sfErrorP1}))(`${(result.writtenCount)}`, `${(input.items.length)}`)
     }
     return result
   })
@@ -460,9 +461,9 @@ export async function prepareOutlineCopilot(input: {
   } : undefined
   const instructionResources = languageAware ? await captureOutlineCopilotResourcesV1(locale) : undefined
   const project = await db.projects.get(input.projectId)
-  if (!project) throw new Error('项目不存在。')
+  if (!project) throw new SfProjectCopyError("/source_0f5ac0f0ed2a30154840433e", '项目不存在。')
   if (project.enableMultiWorld && input.worldGroupId == null) {
-    throw new Error('多世界项目必须先选择一个世界，才能生成大纲。')
+    throw new SfProjectCopyError("/source_938dc66c6309a50ed577468e", '多世界项目必须先选择一个世界，才能生成大纲。')
   }
   const worldGroupId = project.enableMultiWorld ? input.worldGroupId : null
   const request = assertAuthorRequest(input.authorRequest)
@@ -471,7 +472,7 @@ export async function prepareOutlineCopilot(input: {
   const scope = readScope
   const work = await db.works.get(scope.workId)
   if (!work || work.projectId !== input.projectId || work.worldId !== scope.worldId) {
-    throw new Error('当前作品不存在。')
+    throw new SfProjectCopyError("/source_bbd013684d6c0b64282461ac", '当前作品不存在。')
   }
   const allNodes = await readOwnedRows<OutlineNode>(readScope, 'outlineNodes', { owner: 'work' })
   const nodes = rowsInWorld(allNodes, worldGroupId)
@@ -483,7 +484,7 @@ export async function prepareOutlineCopilot(input: {
   const targetVolume = mode === 'chapters' ? chooseTargetVolume(request, volumes, languageAware ? locale : undefined) : null
   if (mode === 'chapters' && !targetVolume?.id) {
     if (languageAware) throw new OutlineCopilotTargetErrorV1('targetNoVolumes')
-    throw new Error('当前世界没有可展开的卷纲。')
+    throw new SfProjectCopyError("/source_3ade5c947f55383d87b11f4c", '当前世界没有可展开的卷纲。')
   }
 
   const moduleKey = mode === 'volumes' ? 'outline.volume' : 'outline.chapter'

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { currentProviderUsageCountsV1, PROVIDER_USAGE_POLICY_V1 } from './model-usage'
 import { normalizeChapterText } from '../../ai/chapter-memory/text-normalization'
 import { canonicalStringify, hashCanonicalValue } from '../../agent/run/hash'
@@ -138,7 +139,7 @@ function defaultThresholds(split: H4LongConsistencyRunCheckpointV1['split']): H4
 }
 
 function unit(value: number, path: string): number {
-  if (!Number.isFinite(value) || value < 0 || value > 1) throw new Error(`${path} 必须在 0 到 1 之间`)
+  if (!Number.isFinite(value) || value < 0 || value > 1) throw ((sfErrorP05) => new SfProjectCopyError("/source_19146c1159b9be1bd213e966", `${sfErrorP05} 必须在 0 到 1 之间`, {p0: sfErrorP05}))(`${(path)}`)
   return value
 }
 
@@ -163,7 +164,7 @@ export function resolveH4LongConsistencyReleaseThresholdsV1(
     ...override,
   }
   if (!Number.isInteger(thresholds.minimumCompletedCases) || thresholds.minimumCompletedCases < 1) {
-    throw new Error('minimumCompletedCases 必须是正整数')
+    throw new SfProjectCopyError("/source_c0d1d9ce3e12a01a74973e7b", 'minimumCompletedCases 必须是正整数')
   }
   unit(thresholds.minimumHighSeverityHardPrecision, 'minimumHighSeverityHardPrecision')
   unit(thresholds.minimumHighSeverityHardRecall, 'minimumHighSeverityHardRecall')
@@ -177,7 +178,7 @@ export function resolveH4LongConsistencyReleaseThresholdsV1(
     || thresholds.minimumEvidenceVerificationRate < baseline.minimumEvidenceVerificationRate
     || thresholds.maximumIntentEscalationRate > baseline.maximumIntentEscalationRate
     || thresholds.maximumCleanHardFalsePositiveRate > baseline.maximumCleanHardFalsePositiveRate
-  ) throw new Error('H4 发布阈值不得弱于默认门槛')
+  ) throw new SfProjectCopyError("/source_2d5fbcd7f3275c46b9a751ce", 'H4 发布阈值不得弱于默认门槛')
   return thresholds
 }
 
@@ -186,12 +187,12 @@ function expectedSpan(
   evidence: H4LongConsistencyExpectedIssueV1['factEvidence'],
 ): ExpectedSpan {
   const source = fixture.sources.find(item => item.id === evidence.sourceId)
-  if (!source) throw new Error(`fixture ${fixture.id} 缺少标签来源 ${evidence.sourceId}`)
+  if (!source) throw ((sfErrorP04, sfErrorP1) => new SfProjectCopyError("/source_eae6dc81c448e249157b9eca", `fixture ${sfErrorP04} 缺少标签来源 ${sfErrorP1}`, {p0: sfErrorP04, p1: sfErrorP1}))(`${(fixture.id)}`, `${(evidence.sourceId)}`)
   const content = normalizeChapterText(source.content)
   const quote = normalizeChapterText(evidence.quote)
   const startOffset = content.indexOf(quote)
   if (startOffset < 0 || content.indexOf(quote, startOffset + quote.length) >= 0) {
-    throw new Error(`fixture ${fixture.id} 的标签引文不存在或不唯一`)
+    throw ((sfErrorP03) => new SfProjectCopyError("/source_5b5bdcc1f3232606f62a8a0d", `fixture ${sfErrorP03} 的标签引文不存在或不唯一`, {p0: sfErrorP03}))(`${(fixture.id)}`)
   }
   return { sourceId: source.id, startOffset, endOffset: startOffset + quote.length }
 }
@@ -238,10 +239,10 @@ export function computeH4LongConsistencyMetricSummaryV1(
   )))
   const seen = new Set<string>()
   const completedFixtures = cases.map(item => {
-    if (seen.has(item.fixtureId)) throw new Error(`H4 score 重复 fixture ${item.fixtureId}`)
+    if (seen.has(item.fixtureId)) throw ((sfErrorP02) => new SfProjectCopyError("/source_d581f95007b59e9a8e495e35", `H4 score 重复 fixture ${sfErrorP02}`, {p0: sfErrorP02}))(`${(item.fixtureId)}`)
     seen.add(item.fixtureId)
     const fixture = fixtureById.get(item.fixtureId)
-    if (!fixture) throw new Error(`H4 score 包含未知 fixture ${item.fixtureId}`)
+    if (!fixture) throw ((sfErrorP0) => new SfProjectCopyError("/source_136b4f64b8f18747998536e6", `H4 score 包含未知 fixture ${sfErrorP0}`, {p0: sfErrorP0}))(`${(item.fixtureId)}`)
     return fixture
   })
   let truePositive = 0
@@ -375,10 +376,10 @@ export async function scoreH4LongConsistencyCheckpointV1(input: ScoreH4InputV1):
 
 async function calculateScore(input: ScoreH4InputV1, historical: boolean): Promise<H4LongConsistencySealedScoreV1> {
   if (!await verifyH4LongConsistencyRunCheckpointV1(input.checkpoint)) {
-    throw new Error('H4 checkpoint 无法通过完整性验证')
+    throw new SfProjectCopyError("/source_8cada203f3bd793670027b8e", 'H4 checkpoint 无法通过完整性验证')
   }
   const checkpoint = parseH4LongConsistencyRunCheckpointV1(input.checkpoint)
-  if (historical && checkpoint.usagePolicy !== undefined) throw new Error('新版 checkpoint 不适用历史用量评分')
+  if (historical && checkpoint.usagePolicy !== undefined) throw new SfProjectCopyError("/source_61593235905be0f85274e56f", '新版 checkpoint 不适用历史用量评分')
   const metrics = computeH4LongConsistencyMetricSummaryV1(
     checkpoint.split,
     checkpoint.completed.map(item => ({
@@ -459,7 +460,7 @@ export async function exportH4LongConsistencySealedScoreV1(
   checkpoint: unknown,
 ): Promise<string> {
   if (!await verifyH4LongConsistencySealedScoreV1(score, checkpoint)) {
-    throw new Error('H4 sealed score 完整性验证失败，拒绝导出')
+    throw new SfProjectCopyError("/source_47275b438e2b19f1e8a59984", 'H4 sealed score 完整性验证失败，拒绝导出')
   }
   return JSON.stringify(score, null, 2)
 }
@@ -472,10 +473,10 @@ export async function importH4LongConsistencySealedScoreV1(
   try {
     value = JSON.parse(raw)
   } catch {
-    throw new Error('H4 sealed score 不是有效 JSON')
+    throw new SfProjectCopyError("/source_5199a6b6af582ce975ffadf2", 'H4 sealed score 不是有效 JSON')
   }
   if (!await verifyH4LongConsistencySealedScoreV1(value, checkpoint)) {
-    throw new Error('H4 sealed score 完整性验证失败，拒绝导入')
+    throw new SfProjectCopyError("/source_3a47b889f54151fd96321e7f", 'H4 sealed score 完整性验证失败，拒绝导入')
   }
   return value as H4LongConsistencySealedScoreV1
 }

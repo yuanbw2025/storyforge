@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -59,7 +60,7 @@ export default function TtrpgOpenFactPanel(props: { input: TtrpgOpenFactDeskInpu
   const table = page?.tables.find(row => row.key === tableKey) ?? page?.tables[0]
   const sourceKeys = [...new Set([...form.sources, ...(form.supersedes ? [form.supersedes] : [])])]
   const prepare = () => act(async () => {
-    if (!oracle || !predicate || !kind) throw new Error('请先保存原咨询结果，并选择完整事实内容。')
+    if (!oracle || !predicate || !kind) throw new SfProjectCopyError("/source_ffb6df69ed7268b973854b2e", '请先保存原咨询结果，并选择完整事实内容。')
     const canonicalValue = predicate.valueType === 'boolean' ? form.value === 'true' : predicate.valueType === 'number' ? Number(form.value) : form.value
     const own = owner, value = await prepareTtrpgOpenFactDeskAssertionV1({ ...input(), submissionKey: crypto.randomUUID(), oracleSourceRef: oracle.sourceRef,
       includeRuntimeEntities: form.runtime, proposal: { kind, subjectRef: form.subject, predicateKey: predicate.predicateKey,

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   ContextResourceKind,
   WorldCapabilityArea,
@@ -221,7 +222,7 @@ export function getUpperProductWorldRequirementAdapterV1(
   productType: ProductionProductKindV1,
 ): WorldRequirementAdapterV1<UpperProductWorldRequirementGoalV1> {
   const adapter = UPPER_PRODUCT_WORLD_REQUIREMENT_ADAPTERS_V1.get(productType)
-  if (!adapter) throw new Error(`[product-requirements] 未登记上层产品：${productType}`)
+  if (!adapter) throw ((sfErrorP0) => new SfProjectCopyError("/source_ad6c1a6801dd0ece3bf4db3b", `[product-requirements] 未登记上层产品：${sfErrorP0}`, {p0: sfErrorP0}))(`${(productType)}`)
   return adapter
 }
 

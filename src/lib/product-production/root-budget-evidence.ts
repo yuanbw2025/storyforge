@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {
   canonicalProductProductionJsonV2,
   isSha256Hash,
@@ -24,7 +25,7 @@ export interface ProductBuildBudgetRunReferenceV1 {
 }
 
 function fail(message: string): never {
-  throw new Error(`[product-build-root-evidence] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_ec1ad734e74a99bdf4cb20e5", `[product-build-root-evidence] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function record(value: unknown, label: string): JsonRecord {

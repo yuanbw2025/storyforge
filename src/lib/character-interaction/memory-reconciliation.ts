@@ -1,9 +1,10 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {CharacterInteractionRuntimeState} from '../types'
 import type {ChatMemoryReconciliationCheckV1, ChatNarrativeActionReviewV1, ChatNarrativeStateV1} from '../types/chat-narrative'
 import {chatMemoryReviewBindingV1, interactionMemoryForContextV1} from './memory-review-contract'
 
 const LIMIT = 5000
-function fail(message: string): never {throw new Error(`[chat-memory-reconciliation] ${message}`)}
+function fail(message: string): never {throw ((sfErrorP0) => new SfProjectCopyError("/source_3206aba5a9ff4bf3baee0391", `[chat-memory-reconciliation] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)}
 function object(value: unknown, keys: string): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).sort().join(',') !== keys.split(',').sort().join(',')) fail('修正核对字段无效')
   return value as Record<string, unknown>

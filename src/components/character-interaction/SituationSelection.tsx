@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
@@ -17,16 +18,16 @@ export default function SituationSelection({artifacts, disabled, onSelect, planJ
     try {
       const source = artifacts.find(a => a.artifactKey === 'design.game')
       const candidates = artifacts.find(a => a.artifactKey === 'content.chat-candidates')
-      if (!source || !candidates) throw new Error('情境候选尚未加载完整，请重新打开制作页。')
+      if (!source || !candidates) throw new SfProjectCopyError("/source_30fe05ac5a39865aae669a53", '情境候选尚未加载完整，请重新打开制作页。')
       const content = source.payload as ChatNarrativeProductionSourceV1
       const parsedCandidates = parseChatSituationCandidatesV1(candidates.payload, content)
       const authorTask = planJson ? parseProductProductionPlanV3(planJson).tasks.find(t => t.taskKey === 'content.chat-author-gate') : null
       const minimumVersion = minimumChatOpeningReviewVersionV1(authorTask?.acceptanceGateIds ?? [])
       const required = minimumVersion > 1 || !!authorTask?.inputArtifactKeys.includes(CHAT_OPENING_REVIEW_KEY)
       const reports = artifacts.filter(a => a.artifactKey === CHAT_OPENING_REVIEW_KEY)
-      if (reports.length > 1 || required && reports.length !== 1) throw new Error('开场叙事审查尚未完整加载，请重新打开制作页。')
+      if (reports.length > 1 || required && reports.length !== 1) throw new SfProjectCopyError("/source_ff43b4a20c39ddb977014b49", '开场叙事审查尚未完整加载，请重新打开制作页。')
       const review = reports.length ? readChatOpeningReviewV1(reports[0].payload, {source: content, candidates: parsedCandidates, sourceHash: source.contentHash, candidatesHash: candidates.contentHash}) : null
-      if (review && review.version < minimumVersion) throw new Error('当前开场需要带行动与背景依据的新审查，请完成制作后再选择。')
+      if (review && review.version < minimumVersion) throw new SfProjectCopyError("/source_f0454b17695219efb1ae3613", '当前开场需要带行动与背景依据的新审查，请完成制作后再选择。')
       return {source, candidates, content, options: parsedCandidates.options, review, error: null}
     } catch (e) {return {error: e instanceof Error ? e.message : String(e)}}
   }, [artifacts, planJson])

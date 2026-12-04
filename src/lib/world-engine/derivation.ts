@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import { importProjectJSON } from '../export/json-export'
 import { hashCanonicalValue } from '../agent/run/hash'
@@ -57,7 +58,7 @@ export async function nameDerivedWorldV1(scope: WorkspaceScope, name: string, de
   scope = { ...scope }
   await db.transaction('rw', scopeTransactionTables(), async () => {
     const resolved = await resolveScope({ scope })
-    if ((await db.projects.get(resolved.projectId))?.workspacePurpose !== 'world-engine') throw Error('[derivation] 目标不是独立世界草稿')
+    if ((await db.projects.get(resolved.projectId))?.workspacePurpose !== 'world-engine') throw new SfProjectCopyError("/source_05af42a8b2315a6db5fdfda8", '[derivation] 目标不是独立世界草稿')
     const updatedAt = Date.now()
     await db.projects.update(resolved.projectId, { name, updatedAt })
     await db.worlds.update(resolved.worldId, { name, description, updatedAt })
@@ -77,22 +78,22 @@ export async function deriveNovelToWorld(
   input: DeriveNovelToWorldInput,
 ): Promise<DerivedNovelWorldResult> {
   const expectedSourceRevision = input.expectedSourceRevision && structuredClone(input.expectedSourceRevision)
-  if (input.formatVersion !== undefined && input.formatVersion !== 3 && input.formatVersion !== 4) throw Error('[derivation] 未知派生封存格式')
+  if (input.formatVersion !== undefined && input.formatVersion !== 3 && input.formatVersion !== 4) throw new SfProjectCopyError("/source_29fef1ba5b4e7f24b34d7a69", '[derivation] 未知派生封存格式')
   if (input.formatVersion === 4) return (await import('./narrative-derivation')).deriveNarrativeNovelToWorldV4(input)
   const sourceScope = await resolveScope({ scope: input.sourceScope })
   const [sourceProject, sourceWork] = await Promise.all([
     db.projects.get(sourceScope.projectId),
     db.works.get(sourceScope.workId),
   ])
-  if (!sourceProject || !sourceWork) throw new Error('[derivation] 源作品不存在')
+  if (!sourceProject || !sourceWork) throw new SfProjectCopyError("/source_f138c28a57b78f675b076d35", '[derivation] 源作品不存在')
   if (sourceProject.workspacePurpose === 'world-engine') {
-    throw new Error('[derivation] 世界引擎不能再次作为独立作品派生')
+    throw new SfProjectCopyError("/source_52834030050bf55b715169b0", '[derivation] 世界引擎不能再次作为独立作品派生')
   }
   if (effectiveWorkKind(sourceWork) !== 'novel') {
-    throw new Error('[derivation] 只有长篇或短篇小说可以派生世界')
+    throw new SfProjectCopyError("/source_1821eafa4cba51a378fd5919", '[derivation] 只有长篇或短篇小说可以派生世界')
   }
   if (!isWorkspaceUid(sourceProject.workspaceUid) || !isWorkCode(sourceWork.code)) {
-    throw new Error('[derivation] 源作品缺少当前架构的稳定工作区或作品身份')
+    throw new SfProjectCopyError("/source_f426e1d135747c999be1b571", '[derivation] 源作品缺少当前架构的稳定工作区或作品身份')
   }
 
   const sourceRevision = await captureWorkspaceContentRevisionV1({
@@ -102,7 +103,7 @@ export async function deriveNovelToWorld(
   if (expectedSourceRevision) {
     const expected = await verifyWorkspaceContentRevisionV1(expectedSourceRevision, { scope: sourceScope, worldGroupId: null })
     if (!expected.fresh || expected.current.vectorHash !== sourceRevision.vectorHash) {
-      throw new Error('[derivation] 作者预览后源作品已变化，请重新检查来源再派生世界草稿')
+      throw new SfProjectCopyError("/source_10ad4940b8bec9897360439c", '[derivation] 作者预览后源作品已变化，请重新检查来源再派生世界草稿')
     }
   }
   const snapshot = await buildIndependentWorkWorldSnapshot({
@@ -114,7 +115,7 @@ export async function deriveNovelToWorld(
     worldGroupId: null,
   })
   if (!freshness.fresh) {
-    throw new Error(`[derivation] 捕获期间源作品发生变化：${freshness.changedTables.join('、') || '未知表'}`)
+    throw ((sfErrorP02) => new SfProjectCopyError("/source_3db13feef2f10882b26ab3b4", `[derivation] 捕获期间源作品发生变化：${sfErrorP02}`, {p0: sfErrorP02}))(`${(freshness.changedTables.join('、') || '未知表')}`)
   }
 
   let targetProjectId: number | null = null
@@ -173,7 +174,7 @@ export async function deriveNovelToWorld(
       } catch (cleanupCause) {
         const primary = cause instanceof Error ? cause.message : String(cause)
         const cleanup = cleanupCause instanceof Error ? cleanupCause.message : String(cleanupCause)
-        throw new Error(`[derivation] 派生失败，且新目标工作区回滚失败：${primary}；回滚：${cleanup}`)
+        throw ((sfErrorP0, sfErrorP1) => new SfProjectCopyError("/source_a704aa40ead64794a157a9f4", `[derivation] 派生失败，且新目标工作区回滚失败：${sfErrorP0}；回滚：${sfErrorP1}`, {p0: sfErrorP0, p1: sfErrorP1}))(`${(primary)}`, `${(cleanup)}`)
       }
     }
     throw cause

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useState } from 'react'
@@ -33,7 +34,7 @@ export default function CommunitySafetyPanel(props: {
   const [requestIntents] = useState(createCommunityRequestIntentsV1)
 
   const token = () => {
-    if (!props.accessToken.trim()) throw new Error('请输入当前账号的访问凭据。')
+    if (!props.accessToken.trim()) throw new SfProjectCopyError("/source_c3f2962892f21bcb1aa1b48e", '请输入当前账号的访问凭据。')
     return props.accessToken.trim()
   }
   const run = async (operation: () => Promise<void>) => {
@@ -42,14 +43,14 @@ export default function CommunitySafetyPanel(props: {
     finally { setBusy(false) }
   }
   const refresh = () => run(async () => {
-    if (!props.client) throw new Error('请先配置社区服务地址。')
+    if (!props.client) throw new SfProjectCopyError("/source_88cfbbce23bfc2cb81c62a01", '请先配置社区服务地址。')
     const accessToken = token()
     const [nextReports] = await Promise.all([props.client.myReports(accessToken), props.client.myAppeals(accessToken)])
     setReports(nextReports)
   })
   const submitReport = () => run(async () => {
     const client = props.client
-    if (!client) throw new Error('请先配置社区服务地址。')
+    if (!client) throw new SfProjectCopyError("/source_88cfbbce23bfc2cb81c62a01", '请先配置社区服务地址。')
     const accessToken = token()
     const bodyInput = { subjectType, subjectId: subjectId.trim(), category, details: details.trim() }
     await requestIntents.send(client, accessToken, 'safety.report', bodyInput, ({ requestId }) => client.createReport({
@@ -60,7 +61,7 @@ export default function CommunitySafetyPanel(props: {
   })
   const submitAppeal = () => run(async () => {
     const client = props.client
-    if (!client) throw new Error('请先配置社区服务地址。')
+    if (!client) throw new SfProjectCopyError("/source_88cfbbce23bfc2cb81c62a01", '请先配置社区服务地址。')
     const accessToken = token()
     const bodyInput = { reportId: appealReportId, statement: appealStatement.trim() }
     await requestIntents.send(client, accessToken, 'safety.appeal', bodyInput, ({ requestId }) => client.createAppeal({

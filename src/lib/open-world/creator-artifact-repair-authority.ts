@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import type {
   ProductBuildArtifactRecordV1,
@@ -32,7 +33,7 @@ import type {
 const MAXIMUM_REPAIR_COMMANDS = 128
 
 function fail(message: string): never {
-  throw new Error(`[text-open-world-creator-repair-authority] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_2b1f636bd893aad086beab79", `[text-open-world-creator-repair-authority] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function sameJson(left: unknown, right: unknown): boolean {

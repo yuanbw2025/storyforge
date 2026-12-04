@@ -1,6 +1,7 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {CharacterInteractionRuntimeState, InteractionRuntimeMessage} from '../types'
 
-function fail(message: string): never {throw new Error(`[chat-retrieval] ${message}`)}
+function fail(message: string): never {throw ((sfErrorP0) => new SfProjectCopyError("/source_b25ff702b9ba72023f338a70", `[chat-retrieval] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)}
 
 export function isChatMessageRetrievableV1(state: CharacterInteractionRuntimeState, message: InteractionRuntimeMessage): boolean {
   return !state.chatNarrative?.excludedMessageIds?.includes(message.messageId)

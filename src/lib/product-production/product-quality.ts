@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { ProductProductionBriefV3, ProductRuntimePackageV1 } from '../types'
 import { analyzeTextAdventureRouteQualityV1 } from '../adventure/quality-analysis'
 import { TEXT_ADVENTURE_COMMERCIAL_VISUAL_BASELINE_V1 } from '../adventure/media-composition'
@@ -41,7 +42,7 @@ export function evaluateProductRuntimeProductQualityV1(input: {
 }): ProductQualityReportV1 {
   const { runtimePackage, brief } = input
   if (runtimePackage.productType === 'text-open-world') {
-    throw new Error('[product-quality] 文字开放世界必须使用专属V1/V2/QA质量链，禁止回退旧四模块通用质量门')
+    throw new SfProjectCopyError("/source_425af2f282d40261a7b5c695", '[product-quality] 文字开放世界必须使用专属V1/V2/QA质量链，禁止回退旧四模块通用质量门')
   }
   const narrative = runtimePackage.narrative
   const endingCount = narrative.nodes.filter(node => node.kind === 'ending').length

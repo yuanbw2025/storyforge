@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { AIConfig, ChatMessage, PromptTemplate } from '../types'
 import { renderPrompt } from '../ai/prompt-engine'
 import { estimateChatRequestOptionsTokens, type ChatRequestOptions } from '../ai/client'
@@ -39,7 +40,7 @@ export function assessDocumentParseRequestV1(input: {
   maxOutputTokens: number
 }) {
   if (![input.maxInputTokens, input.maxOutputTokens].every(value => Number.isSafeInteger(value) && value >= 0)) {
-    throw new Error('文档解析任务预算无效。')
+    throw new SfProjectCopyError("/source_4b327ef2b3816455917980c4", '文档解析任务预算无效。')
   }
   const inputTokens = estimateTokens(JSON.stringify(input.messages)) + estimateChatRequestOptionsTokens(input.options)
   return {

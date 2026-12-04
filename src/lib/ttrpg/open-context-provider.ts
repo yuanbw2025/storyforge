@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { createTtrpgOpenRuntimeResourceProviderV1 } from './open-runtime-resource-provider'
 /** Progressive actor context. Full resources are indivisible; original runtime heads are never disclosed. */
 import type { ContextResourceProviderV1, ContextResourceDescriptorV1, FrozenResourceScopeV1 } from '../registry/types'
@@ -48,7 +49,7 @@ export async function ttrpgOpenKnowledgeResourceTitleV2(entry: TtrpgOpenKnowledg
   return `${entry.title} · ${entry.reliability} · ${identity}`
 }
 async function catalog(scope: FrozenResourceScopeV1, sourceKey: SourceKey) {
-  if (!scope.productRuntimeSessionId || !scope.worldId || !scope.workId || !scope.runtimeActorKey) throw new Error('[ttrpg-open-provider] 需要明确 instance、World/Work 与角色 POV')
+  if (!scope.productRuntimeSessionId || !scope.worldId || !scope.workId || !scope.runtimeActorKey) throw new SfProjectCopyError("/source_178e08f6fa66c037eddf414e", '[ttrpg-open-provider] 需要明确 instance、World/Work 与角色 POV')
   const workspace = await resolveScope({ scope: { projectId: scope.projectId, worldId: scope.worldId, workId: scope.workId } })
   const input = { scope: workspace, sessionId: scope.productRuntimeSessionId, actorKey: scope.runtimeActorKey }
   const kpContext = sourceKey === 'ttrpgOpenKpInput' ? await loadTtrpgOpenKpContextV1(input) : undefined

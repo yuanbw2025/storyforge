@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
 import { IS_MODEL_DISABLED_BUILD, MODEL_DISABLED_NOTICE } from '../lib/showcase/policy'
 import { streamCodex } from '../lib/ai/codex-transport'
 import { create } from 'zustand'
@@ -139,12 +140,12 @@ export function getAIConfigPresetApiKeyV1(preset: AIConfigPreset): string {
 export function readPersistedAIConfigPresetV1(id: string): AIConfigPreset | null {
   let rows: unknown
   try { rows = JSON.parse(localStorage.getItem(PRESETS_KEY) ?? '[]') }
-  catch { throw new Error('连接预设数据无效，请重新配置。') }
-  if (!Array.isArray(rows)) throw new Error('连接预设数据无效，请重新配置。')
+  catch { throw new SfProjectCopyError("/source_c32ab30c6e9d16d192c7eb92", '连接预设数据无效，请重新配置。') }
+  if (!Array.isArray(rows)) throw new SfProjectCopyError("/source_c32ab30c6e9d16d192c7eb92", '连接预设数据无效，请重新配置。')
   const preset = rows.find(row => row && typeof row === 'object' && row.id === id) as AIConfigPreset | undefined
   if (!preset) return null
   if (!preset.config || typeof preset.config.provider !== 'string' || typeof preset.config.baseUrl !== 'string'
-    || typeof preset.config.apiKey !== 'string') throw new Error('连接预设数据无效，请重新配置。')
+    || typeof preset.config.apiKey !== 'string') throw new SfProjectCopyError("/source_c32ab30c6e9d16d192c7eb92", '连接预设数据无效，请重新配置。')
   return preset
 }
 
@@ -398,7 +399,7 @@ export const useAIConfigStore = create<AIConfigStore>((set, get) => ({
   workCoverPresetId: IS_MODEL_DISABLED_BUILD ? null : localStorage.getItem(WORK_COVER_PRESET_KEY_V1),
   setWorkCoverPresetId: id => {
     if (IS_MODEL_DISABLED_BUILD) return
-    if (id && !get().presets.some(preset => preset.id === id)) throw new Error('图片连接预设不存在。')
+    if (id && !get().presets.some(preset => preset.id === id)) throw new SfProjectCopyError("/source_f15c376f46a0d4f8b282f581", '图片连接预设不存在。')
     if (id) localStorage.setItem(WORK_COVER_PRESET_KEY_V1, id)
     else localStorage.removeItem(WORK_COVER_PRESET_KEY_V1)
     set({ workCoverPresetId: id })

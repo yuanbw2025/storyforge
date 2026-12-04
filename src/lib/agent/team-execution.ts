@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   GenerationGateIssue,
   GenerationGateResult,
@@ -226,7 +227,7 @@ export async function runBudgetedGenerationNode<TInput, TOutput, TAdoption>(inpu
         repaired: false,
       }))
     }
-    throw new Error(`确定性 Canon 校验打回后仍未通过：${retry.issues.map(issue => issue.message).join('；')}`)
+    throw ((sfErrorP0) => new SfProjectCopyError("/source_5f50317004cfb5f834e04175", `确定性 Canon 校验打回后仍未通过：${sfErrorP0}`, {p0: sfErrorP0}))(`${(retry.issues.map(issue => issue.message).join('；'))}`)
   }
   return addEvidence(
     retry.result,

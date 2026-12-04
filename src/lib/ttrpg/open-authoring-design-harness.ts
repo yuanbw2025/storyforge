@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
 /** One explicit S2 request. Exact raw output is durable before parsing.
  * Recovery materializes retained bytes only; it never obtains a send permit. */
@@ -42,7 +43,7 @@ const CANDIDATE = 'storyforge.ttrpg-open-authoring-design-candidate'
 const TRANSPORT = 'storyforge.ttrpg-open-design-local-request'
 const RESPONSE = 'storyforge.ttrpg-open-design-response-metadata'
 const terminal = new Set(['completed', 'failed', 'cancelled'])
-function fail(message: string): never { throw new Error(`[ttrpg-authoring-design] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_0aece4643fd67b45ec18c44a", `[ttrpg-authoring-design] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 
 interface RequestEvidence {
   schema: typeof EVIDENCE; version: 1; source: TtrpgOpenAuthoringDesignSourceV1; request: TtrpgOpenAuthoringDesignRequestV1
@@ -316,7 +317,7 @@ async function generateOwned(input: Parameters<typeof generateTtrpgOpenAuthoring
       resumePayload: { schema: 'storyforge.ttrpg-open-design-prepared-checkpoint', version: 1, portable: false, requestArtifactHash: recordedRequest.artifact.contentHash },
       expectedLastSequence: snapshot.projection.lastSequence })).snapshot
     await assertTtrpgOpenAuthoringDesignSourceCurrentV1(source)
-    if (input.signal?.aborted) throw input.signal.reason ?? new Error('请求已取消，尚未发送')
+    if (input.signal?.aborted) throw input.signal.reason ?? new SfProjectCopyError("/source_f6952bb2c54f242c1ca17ad8", '请求已取消，尚未发送')
     await assertFirstPending(input.scope, snapshot)
     snapshot = await append(input.scope, snapshot, 'model.requested', { stepId: STEP, attempt: 1, bindingHash: requestBindingHash })
     const result: ChatResult = {}, started = Date.now()

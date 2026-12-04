@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Read-only S2 basis. Preparing an assisted design is neither a formal Brief
  * nor production authorization; it may start from empty situation templates. */
 import { db } from '../db/schema'
@@ -27,7 +28,7 @@ export interface TtrpgOpenAuthoringDesignSourceV1 {
   basisHash: string
 }
 
-function fail(message: string): never { throw new Error(`[ttrpg-authoring-design] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_0aece4643fd67b45ec18c44a", `[ttrpg-authoring-design] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 function freeze(value: unknown): void {
   if (!value || typeof value !== 'object' || Object.isFrozen(value)) return
   for (const item of Object.values(value)) freeze(item)

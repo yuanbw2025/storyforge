@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { hashCanonicalValue } from '../agent/run/hash'
 import { extractExactArtifactOwnerRootsV1 } from '../memory/artifact-roots'
 import { isWorkCode } from '../memory/identity'
@@ -8,7 +9,7 @@ export const WORK_COVER_MAX_PROMPT_CHARS_V1 = 8_000
 export const WORK_COVER_LAYOUT_V1 = null
 const HASH = /^[a-f0-9]{64}$/
 const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i
-function fail(): never { throw new Error('[work-cover] 封面记录或证据损坏') }
+function fail(): never { throw new SfProjectCopyError("/source_f591551a907d013a50dd6851", '[work-cover] 封面记录或证据损坏') }
 function text(row: Record<string, unknown>, key: string, max = 200): string {
   const value = row[key]
   if (typeof value !== 'string' || !value.trim() || value.length > max) fail()

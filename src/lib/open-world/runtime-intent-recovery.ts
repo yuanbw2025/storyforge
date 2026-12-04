@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import { readLatestVerifiedAgentRunCheckpointV1 } from '../agent/run/checkpoint'
 import { hashCanonicalValue } from '../agent/run/hash'
@@ -12,7 +13,7 @@ import { TEXT_OPEN_WORLD_RUNTIME_INTENT_CONFIDENCE_V1, TEXT_OPEN_WORLD_RUNTIME_I
   type TextOpenWorldRuntimeIntentEvidenceV1 } from './runtime-intent'
 import { deriveTextOpenWorldContextsV1, parseTextOpenWorldSessionProjectionV1 } from './session-projection'
 
-function fail(message: string): never { throw new Error(`[text-open-world-action-executor] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_562836ad453cc5863066af16", `[text-open-world-action-executor] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 
 /** The committed command owns this portable proof. Recovery must neither
  * mint a new authorization nor depend on a local Run ID after backup import. */

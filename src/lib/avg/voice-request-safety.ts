@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import { db } from '../db/schema'
 import type { WorkspaceScope } from '../types'
@@ -20,7 +21,7 @@ interface LedgerProjection {
   attempts: Array<{ taskKey: string; runId: number; attempt: number; usageKnown: boolean; errorCode: string | null; resolution?: string }>
 }
 
-function fail(detail: string): never { throw new Error(`[avg-voice] ${detail}`) }
+function fail(detail: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_70c340962f02ab0988040527", `[avg-voice] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(detail)}`) }
 const wireKey = (request: AvgVoiceSpeechRequestV1) => `${request.endpointRouteHash}:${request.requestBodyHash}`
 const isUnknownResult = (code: string | null) => code?.includes('result-unknown') === true || code?.includes('unknown-result') === true
 

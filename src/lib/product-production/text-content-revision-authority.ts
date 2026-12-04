@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import type { ProductBuildRecordV1, ProductProductionPlanTaskV3, WorkspaceScope } from '../types'
 import { assertRecordInScope } from '../workspace/scope'
@@ -10,7 +11,7 @@ export async function validateTextContentRevisionAuthorityV1(
 ): Promise<{ revision: NonNullable<ProductProductionPlanTaskV3['authorRevision']>; authorizedAt: number } | undefined> {
   const revision = task.authorRevision
   if (!revision) return undefined
-  const reject = (reason: string): never => { throw new Error(`[text-content-revision] 作者修订授权、原稿或候选已变化：${reason}`) }
+  const reject = (reason: string): never => { throw ((sfErrorP0) => new SfProjectCopyError("/source_6bf472f3478d835a2ae2adb2", `[text-content-revision] 作者修订授权、原稿或候选已变化：${sfErrorP0}`, {p0: sfErrorP0}))(`${(reason)}`) }
   const build = expectedBuild.id == null ? null : await db.productBuilds.get(expectedBuild.id)
   if (!build || build.buildNumber !== expectedBuild.buildNumber || build.controlEpoch !== expectedBuild.controlEpoch
     || build.planHash !== expectedBuild.planHash || !await assertRecordInScope(scope, 'productBuilds', build, { owner: 'work' })) return reject('当前 Build 已变化')

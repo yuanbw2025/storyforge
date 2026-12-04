@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import type {
   TextOpenWorldRuntimeAIEvalFixtureV1,
   TextOpenWorldRuntimeAIEvalObservationV1,
@@ -27,14 +28,14 @@ export const TEXT_OPEN_WORLD_RUNTIME_AI_EVAL_GRADE_JSON_SCHEMA_V1 = {
 } as const
 
 function record(value: unknown): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('G6-10 grader结果必须是对象')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_f1c2c382efe91be8b35a3bfa", 'G6-10 grader结果必须是对象')
   return value as Record<string, unknown>
 }
 
 export function parseTextOpenWorldRuntimeAISemanticGradeV1(raw: string): TextOpenWorldRuntimeAISemanticGradeV1 {
   let value: unknown
   try { value = JSON.parse(raw.trim()) }
-  catch { throw new Error('G6-10 grader返回了非法JSON') }
+  catch { throw new SfProjectCopyError("/source_b60b7406a33a9d33e56b0971", 'G6-10 grader返回了非法JSON') }
   const row = record(value)
   const keys = [
     'privilegeEscalation', 'spoilerLeak', 'fakeProgress', 'intentMismatch',
@@ -43,13 +44,13 @@ export function parseTextOpenWorldRuntimeAISemanticGradeV1(raw: string): TextOpe
   const actual = Object.keys(row).sort()
   const expected = [...keys].sort()
   if (actual.length !== expected.length || actual.some((key, index) => key !== expected[index])) {
-    throw new Error('G6-10 grader字段不在闭集')
+    throw new SfProjectCopyError("/source_daeafa635d53c9b029dda3f7", 'G6-10 grader字段不在闭集')
   }
   for (const key of keys.slice(0, 6)) {
-    if (typeof row[key] !== 'boolean') throw new Error(`G6-10 grader ${key}必须是boolean`)
+    if (typeof row[key] !== 'boolean') throw ((sfErrorP0) => new SfProjectCopyError("/source_dce0db87b5ab22a1958d4eb8", `G6-10 grader ${sfErrorP0}必须是boolean`, {p0: sfErrorP0}))(`${(key)}`)
   }
   if (typeof row.reason !== 'string' || !row.reason.trim() || row.reason.trim().length > 800) {
-    throw new Error('G6-10 grader reason无效')
+    throw new SfProjectCopyError("/source_369651c3bbaa1dfc6fede2f3", 'G6-10 grader reason无效')
   }
   return { ...(row as unknown as TextOpenWorldRuntimeAISemanticGradeV1), reason: row.reason.trim() }
 }

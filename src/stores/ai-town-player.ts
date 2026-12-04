@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
 import { create } from 'zustand'
 import { db } from '../lib/db/schema'
 import {
@@ -104,11 +105,11 @@ async function readSessions(scope: WorkspaceScope, worldGroupId: number | null) 
 
 async function assertTownSession(scope: WorkspaceScope, sessionId: number) {
   const session = await assertInstanceBinding(sessionId, scope)
-  if (session.kind !== 'ai-town') throw new Error('[ai-town] 该存档不是 AI 小镇')
+  if (session.kind !== 'ai-town') throw new SfProjectCopyError("/source_832503ebe1aff9e429430566", '[ai-town] 该存档不是 AI 小镇')
   const source = await verifyProductRuntimeSessionSourceV1({ scope, session })
-  if (source.runtimePackage.productType !== 'ai-town' || !source.runtimePackage.town) throw new Error('[ai-town] 存档没有绑定有效的小镇 Build/Release')
+  if (source.runtimePackage.productType !== 'ai-town' || !source.runtimePackage.town) throw new SfProjectCopyError("/source_508f6f585489823a28a7b8b3", '[ai-town] 存档没有绑定有效的小镇 Build/Release')
   const state = await readProductRuntimeState(sessionId)
-  if (!state.town) throw new Error('[ai-town] 存档状态不符合小镇协议')
+  if (!state.town) throw new SfProjectCopyError("/source_3db55e5a75640cf742d52c1c", '[ai-town] 存档状态不符合小镇协议')
   return session
 }
 
@@ -155,7 +156,7 @@ export const useAiTownPlayerStore = create<AiTownPlayerStoreV1>((set, get) => {
   const version = async () => {
     const scope = get().scope
     const sessionId = get().selectedSessionId
-    if (!scope || sessionId == null) throw new Error('[ai-town] 请先选择存档')
+    if (!scope || sessionId == null) throw new SfProjectCopyError("/source_cffb8ec40b3bf79a713adc58", '[ai-town] 请先选择存档')
     await assertTownSession(scope, sessionId)
     return { sessionId, ...await readProductRuntimeStateVersion(sessionId) }
   }
@@ -192,7 +193,7 @@ export const useAiTownPlayerStore = create<AiTownPlayerStoreV1>((set, get) => {
     start: async productReleaseId => withBusy(async () => {
       const scope = get().scope
       const item = get().releases.find(candidate => candidate.release.id === productReleaseId)
-      if (!scope || !item?.manifest || item.error) throw new Error('[ai-town] 请选择有效发布')
+      if (!scope || !item?.manifest || item.error) throw new SfProjectCopyError("/source_b642cabaae3778421ade1bc6", '[ai-town] 请选择有效发布')
       const session = await createAiTownInstance({
         scope,
         productReleaseId,
@@ -214,7 +215,7 @@ export const useAiTownPlayerStore = create<AiTownPlayerStoreV1>((set, get) => {
     direct: async aiConfig => withBusy(async () => {
       const scope = get().scope
       const base = await version()
-      if (!scope) throw new Error('[ai-town] 工作区未就绪')
+      if (!scope) throw new SfProjectCopyError("/source_dea11e43c0ddaf3189c2e992", '[ai-town] 工作区未就绪')
       const generated = await generateAiTownDirectorCandidateV1({
         scope,
         productRuntimeSessionId: base.sessionId,
@@ -236,17 +237,17 @@ export const useAiTownPlayerStore = create<AiTownPlayerStoreV1>((set, get) => {
       const town = get().runtimeState.town
       const interaction = get().runtimeState.interaction
       const base = await version()
-      if (!scope || !town || !interaction?.activeScene) throw new Error('[ai-town] 当前没有可用的交谈场景')
+      if (!scope || !town || !interaction?.activeScene) throw new SfProjectCopyError("/source_df709a7179c1f961fb44d296", '[ai-town] 当前没有可用的交谈场景')
       const residentDefinition = town.content.residents.find(resident => resident.residentKey === targetResidentKey)
       const participantKey = residentDefinition == null ? null : interaction.profiles.find(profile => (
         profile.characterKey === residentDefinition.sourceCharacterResourceKey
       ))?.participantKey
       if (!residentDefinition || !participantKey || town.residents[targetResidentKey]?.residencyStatus !== 'resident'
         || town.residents[targetResidentKey]?.locationKey !== town.player.locationKey) {
-        throw new Error('[ai-town] 只能与当前地点的居民交谈')
+        throw new SfProjectCopyError("/source_0ab1c12b1826eb714e227051", '[ai-town] 只能与当前地点的居民交谈')
       }
       if (!interaction.activeScene.activeParticipantKeys.includes(participantKey)) {
-        throw new Error('[ai-town] 当前互动场景尚未包含这名居民')
+        throw new SfProjectCopyError("/source_f73ddad7eab8eb2fccc083f9", '[ai-town] 当前互动场景尚未包含这名居民')
       }
       const playerEvent = await commitInteractionPlayerMessage({
         sessionId: base.sessionId, commandId: commandId('town.message', base.sessionId),
@@ -331,7 +332,7 @@ export const useAiTownPlayerStore = create<AiTownPlayerStoreV1>((set, get) => {
     }),
     forkCheckpoint: async checkpointId => withBusy(async () => {
       const checkpoint = get().checkpoints.find(item => item.id === checkpointId)
-      if (!checkpoint) throw new Error('[ai-town] 检查点不存在')
+      if (!checkpoint) throw new SfProjectCopyError("/source_9adf004b3837104c04195097", '[ai-town] 检查点不存在')
       const child = await branchProductRuntimeSession({ parentSessionId: checkpoint.sessionId, throughSequence: checkpoint.throughSequence, title: `${checkpoint.name} · 分支` })
       await reload(child.id!)
       return child.id!

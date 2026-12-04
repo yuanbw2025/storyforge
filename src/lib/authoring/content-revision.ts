@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { isWorkAgentRunScopeV1, type AgentRunOwnerScopeV1 } from '../agent/run/owner-scope'
 import { PROJECT_TABLES } from '../registry/project-tables'
 import type { TableSpec } from '../registry/types'
@@ -58,22 +59,22 @@ export function contentRevisionTableSpecsV1(): TableSpec[] {
 
 export function parseWorkspaceContentRevisionV1(value: unknown): WorkspaceContentRevisionVectorV1 {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
-    throw new Error('内容修订向量必须是对象')
+    throw new SfProjectCopyError("/source_29ce49de78dca4c63a56dd0d", '内容修订向量必须是对象')
   }
   const record = value as Partial<WorkspaceContentRevisionVectorV1>
   if (record.version !== 1 || !Array.isArray(record.entries) || !hash(record.vectorHash)) {
-    throw new Error('内容修订向量身份或哈希无效')
+    throw new SfProjectCopyError("/source_84570b9208ef1e7fcf6afe7a", '内容修订向量身份或哈希无效')
   }
   const allowed = new Set(contentRevisionTableSpecsV1().map(spec => spec.name))
   const entries = record.entries.map(entry => {
     if (!entry || typeof entry.table !== 'string' || !allowed.has(entry.table)
       || !Number.isInteger(entry.rowCount) || entry.rowCount < 0 || !hash(entry.contentHash)) {
-      throw new Error('内容修订向量表项无效')
+      throw new SfProjectCopyError("/source_c942280541966846a09306bc", '内容修订向量表项无效')
     }
     return { table: entry.table, rowCount: entry.rowCount, contentHash: entry.contentHash }
   })
   if (new Set(entries.map(entry => entry.table)).size !== entries.length) {
-    throw new Error('内容修订向量包含重复表项')
+    throw new SfProjectCopyError("/source_a617063cfee2c485d8a9d07c", '内容修订向量包含重复表项')
   }
   const parsed: WorkspaceContentRevisionVectorV1 = {
     version: 1,
@@ -163,7 +164,7 @@ async function captureRevision(input: {
           || !isPortableResourceUidV1(addition.resourceUid, 'outline-node')
           || row.ragDocumentId !== addition.resourceUid
           || await Dexie.waitFor(hashCanonicalValue(row)) !== addition.contentHash) {
-          throw new Error('本批已采纳行的身份或完整来源证据已变化')
+          throw new SfProjectCopyError("/source_41c935b1f5a8a6adfb39f4b3", '本批已采纳行的身份或完整来源证据已变化')
         }
         ids.set(addition.id, true); uids.set(addition.resourceUid, true)
       }
@@ -204,7 +205,7 @@ async function verifyRevision(
     version: parsed.version,
     entries: parsed.entries,
   })))
-  if (expectedFrozenHash !== parsed.vectorHash) throw new Error('内容修订向量完整性校验失败')
+  if (expectedFrozenHash !== parsed.vectorHash) throw new SfProjectCopyError("/source_c9d735adad351a914b4864d0", '内容修订向量完整性校验失败')
   const current = await captureRevision({
     scope: input.scope,
     worldGroupId: input.worldGroupId,
@@ -238,7 +239,7 @@ export async function assertWorkspaceContentRevisionAfterOutlineAppendV1(
 ): Promise<void> {
   const result = await verifyRevision(frozen, input, input.additions)
   if (!result.fresh) {
-    throw new Error(`候选生成后项目内容已变化，必须重新审查。变化表：${result.changedTables.join('、') || '未知'}`)
+    throw ((sfErrorP04) => new SfProjectCopyError("/source_0b5b542696a4995936cb28b0", `候选生成后项目内容已变化，必须重新审查。变化表：${sfErrorP04}`, {p0: sfErrorP04}))(`${(result.changedTables.join('、') || '未知')}`)
   }
 }
 
@@ -260,7 +261,7 @@ async function outlineBatchRevisionContext(input: {
 }): Promise<OutlineBatchRevisionContextV1> {
   const snapshot = await readAgentRunV1(input.scope, input.runId)
   if (snapshot.run.productRuntimeSessionId != null || snapshot.run.conversationId == null
-    || (snapshot.run.worldGroupId ?? null) !== input.worldGroupId) throw new Error('批次内容证据越出作品或世界作用域')
+    || (snapshot.run.worldGroupId ?? null) !== input.worldGroupId) throw new SfProjectCopyError("/source_8555e6f118cda61c8c597a02", '批次内容证据越出作品或世界作用域')
   const events = (await readOwnedRows<AgentEvent>(input.scope, 'agentEvents', { owner: 'work' }))
     .filter(event => event.conversationId === snapshot.run.conversationId)
   for (const event of [...events].reverse()) {
@@ -275,22 +276,22 @@ async function outlineBatchRevisionContext(input: {
       || await revisionEvidenceHash(event.content) !== payload.candidateHash
       || !batch || typeof batch.batchGroupId !== 'string' || !/^[a-zA-Z0-9_-]{8,120}$/.test(batch.batchGroupId)
       || !Number.isInteger(batch.batchIndex) || !Number.isInteger(batch.batchTotal)
-      || batch.batchIndex < 0 || batch.batchIndex >= batch.batchTotal) throw new Error('批次候选原始来源证据无效')
+      || batch.batchIndex < 0 || batch.batchIndex >= batch.batchTotal) throw new SfProjectCopyError("/source_86dc92e34002035a73691226", '批次候选原始来源证据无效')
     return { snapshot, candidateHash: payload.candidateHash, stepId: payload.stepId, batch,
       revision: parseWorkspaceContentRevisionV1(payload.contentRevision), events }
   }
-  throw new Error('批次运行缺少原始候选内容证据')
+  throw new SfProjectCopyError("/source_e25b46b9e4b8f49173c4e442", '批次运行缺少原始候选内容证据')
 }
 
 function expectedOutlineAppend(intent: OutlineBatchAppendEvidenceV1['intent']) {
   if (!intent || intent.version !== 1 || intent.kind !== 'chapters' || !Number.isInteger(intent.destinationVolumeId)
     || !Array.isArray(intent.items) || !Array.isArray(intent.baseExistingTitles)
     || !intent.baseExistingTitles.every(title => typeof title === 'string')
-    || !Number.isInteger(intent.startingOrder) || intent.startingOrder < 0) throw new Error('批次采纳意图不合法')
+    || !Number.isInteger(intent.startingOrder) || intent.startingOrder < 0) throw new SfProjectCopyError("/source_b868c54d3927943c8c3f6f1c", '批次采纳意图不合法')
   const normalize = (title: string) => title.normalize('NFKC').trim().toLocaleLowerCase('zh-CN')
   const titles = new Map(intent.baseExistingTitles.map(title => [normalize(title), true]))
   return intent.items.map((item, index) => {
-    if (typeof item?.title !== 'string' || typeof item.summary !== 'string') throw new Error('批次采纳条目不合法')
+    if (typeof item?.title !== 'string' || typeof item.summary !== 'string') throw new SfProjectCopyError("/source_c975814efeab1cbada8d1f13", '批次采纳条目不合法')
     return { ...item, order: intent.startingOrder + index }
   }).filter(item => {
     const key = normalize(item.title)
@@ -306,7 +307,7 @@ async function assertOutlineAppendIntent(context: OutlineBatchRevisionContextV1,
     && event.payload.stepId === context.stepId && event.payload.candidateHash === context.candidateHash)
   if (!expected.length || context.stepId !== `outline.chapter:batch:${intent.destinationVolumeId}`
     || started?.type !== 'adoption.started' || started.payload.intentHash !== await revisionEvidenceHash(intent)) {
-    throw new Error('批次追加缺少同一候选的作者确认意图')
+    throw new SfProjectCopyError("/source_48265d28e64e525f5b2f722a", '批次追加缺少同一候选的作者确认意图')
   }
   return expected
 }
@@ -330,12 +331,12 @@ async function completedOutlineBatchAdditions(input: {
     const prior = await outlineBatchRevisionContext({ ...input, runId: run.id! })
     if (prior.batch.batchTotal !== context.batch.batchTotal || prior.revision.vectorHash !== context.revision.vectorHash
       || (run.id !== input.runId && !prior.snapshot.projection.terminalReceiptHash)
-      || indices.has(prior.batch.batchIndex)) throw new Error('本批已采纳来源与原冻结批次不匹配')
+      || indices.has(prior.batch.batchIndex)) throw new SfProjectCopyError("/source_a78f4ccec5d4f6760aded819", '本批已采纳来源与原冻结批次不匹配')
     indices.set(prior.batch.batchIndex, run.id!)
     const records = prior.events.map(item => ({ item, payload: parseAgentEventPayload<{ type?: string; evidence?: OutlineBatchAppendEvidenceV1 }>(item, {}) }))
       .filter(({ item, payload }) => item.kind === 'plan' && item.durableRunId === run.id
         && payload.type === OUTLINE_BATCH_APPEND_PAYLOAD_TYPE_V1)
-    if (records.length !== 1) throw new Error('本批已采纳运行缺少唯一追加证明')
+    if (records.length !== 1) throw new SfProjectCopyError("/source_70adc9b315b226ea49cd4074", '本批已采纳运行缺少唯一追加证明')
     const proof = records[0].payload.evidence
     const committed = prior.snapshot.events.filter(item => item.type === 'adoption.committed' && item.payload.stepId === prior.stepId)
     if (!proof || proof.version !== 1 || proof.type !== 'outline-batch-append-v1' || proof.portable !== false
@@ -345,10 +346,10 @@ async function completedOutlineBatchAdditions(input: {
       || !Array.isArray(proof.additions) || committed.length !== 1
       || committed[0].type !== 'adoption.committed'
       || committed[0].payload.adoptionHash !== await revisionEvidenceHash({ candidateHash: prior.candidateHash, evidence: proof })) {
-      throw new Error('本批追加证明与真实采纳回执不匹配')
+      throw new SfProjectCopyError("/source_148c203ea0b3316119ea12c1", '本批追加证明与真实采纳回执不匹配')
     }
     const expected = await assertOutlineAppendIntent(prior, proof.intent)
-    if (proof.additions.length !== expected.length) throw new Error('本批追加证明未覆盖全部写入行')
+    if (proof.additions.length !== expected.length) throw new SfProjectCopyError("/source_0b51f58f1683f8f9d3e43316", '本批追加证明未覆盖全部写入行')
     for (let index = 0; index < proof.additions.length; index++) {
       const addition = proof.additions[index]
       const row = Number.isSafeInteger(addition?.id) ? await db.outlineNodes.get(addition.id) : undefined
@@ -358,7 +359,7 @@ async function completedOutlineBatchAdditions(input: {
         || row.title.normalize('NFKC').trim().toLocaleLowerCase('zh-CN') !== item.title.normalize('NFKC').trim().toLocaleLowerCase('zh-CN')
         || row.summary !== item.summary || row.order !== item.order || (row.worldGroupId ?? null) !== input.worldGroupId
         || !hash(addition.contentHash) || !isPortableResourceUidV1(addition.resourceUid, 'outline-node')) {
-        throw new Error('本批已采纳行不再符合冻结的作者意图')
+        throw new SfProjectCopyError("/source_03e283882fe501eb27e3c04f", '本批已采纳行不再符合冻结的作者意图')
       }
     }
     additions.push(...proof.additions)
@@ -375,10 +376,10 @@ export async function assertOutlineBatchContentRevisionFreshV1(
 ): Promise<void> {
   const context = await outlineBatchRevisionContext(input)
   if (await revisionEvidenceHash(parseWorkspaceContentRevisionV1(frozen)) !== await revisionEvidenceHash(context.revision)) {
-    throw new Error('批次候选不能替换原始冻结内容向量')
+    throw new SfProjectCopyError("/source_4cb6d53eeaa567d2b27a1c05", '批次候选不能替换原始冻结内容向量')
   }
   const result = await verifyRevision(frozen, input, await completedOutlineBatchAdditions(input, context))
-  if (!result.fresh) throw new Error(`候选生成后项目内容已变化，必须重新生成。变化表：${result.changedTables.join('、') || '未知'}`)
+  if (!result.fresh) throw ((sfErrorP03) => new SfProjectCopyError("/source_aa0a9ce1726a866fa5c176a3", `候选生成后项目内容已变化，必须重新生成。变化表：${sfErrorP03}`, {p0: sfErrorP03}))(`${(result.changedTables.join('、') || '未知')}`)
 }
 
 /** Prove only the actual confirmed append in this run. A concurrent or unknown
@@ -389,7 +390,7 @@ export async function proveOutlineBatchAppendV1(input: {
 }): Promise<OutlineBatchAppendEvidenceV1> {
   const context = await outlineBatchRevisionContext(input)
   const expected = await assertOutlineAppendIntent(context, input.intent)
-  if (input.targetIds.length !== expected.length || new Set(input.targetIds).size !== input.targetIds.length) throw new Error('本批追加缺少准确的完整写入ID')
+  if (input.targetIds.length !== expected.length || new Set(input.targetIds).size !== input.targetIds.length) throw new SfProjectCopyError("/source_f56dbba5903bfc265065e465", '本批追加缺少准确的完整写入ID')
   const additions: OutlineBatchAppendEvidenceV1['additions'] = []
   for (let index = 0; index < input.targetIds.length; index++) {
     const row: OutlineNode | undefined = await db.outlineNodes.get(input.targetIds[index])
@@ -398,12 +399,12 @@ export async function proveOutlineBatchAppendV1(input: {
       || row.type !== 'chapter' || row.parentId !== input.intent.destinationVolumeId
       || row.title.normalize('NFKC').trim().toLocaleLowerCase('zh-CN') !== item.title.normalize('NFKC').trim().toLocaleLowerCase('zh-CN')
       || row.summary !== item.summary || row.order !== item.order || (row.worldGroupId ?? null) !== input.worldGroupId
-      || !isPortableResourceUidV1(row.ragDocumentId, 'outline-node')) throw new Error('本批追加行与作者意图或资源身份不一致')
+      || !isPortableResourceUidV1(row.ragDocumentId, 'outline-node')) throw new SfProjectCopyError("/source_c78c02bcb7c41216fdb01ab7", '本批追加行与作者意图或资源身份不一致')
     additions.push({ id: input.targetIds[index], resourceUid: row.ragDocumentId, contentHash: await revisionEvidenceHash(row) })
   }
   const prior = await completedOutlineBatchAdditions(input, context)
   const result = await verifyRevision(context.revision, input, [...prior, ...additions])
-  if (!result.fresh) throw new Error(`本批采纳期间其它内容已变化：${result.changedTables.join('、')}`)
+  if (!result.fresh) throw ((sfErrorP02) => new SfProjectCopyError("/source_157e2128cea8b8b94b572c51", `本批采纳期间其它内容已变化：${sfErrorP02}`, {p0: sfErrorP02}))(`${(result.changedTables.join('、'))}`)
   return { version: 1, type: 'outline-batch-append-v1', portable: false,
     runId: input.runId, candidateHash: context.candidateHash, originalVectorHash: context.revision.vectorHash,
     batch: context.batch, intent: input.intent, additions, adoptionEvidence: input.adoptionEvidence }
@@ -415,6 +416,6 @@ export async function assertWorkspaceContentRevisionFreshV1(
 ): Promise<void> {
   const result = await verifyWorkspaceContentRevisionV1(frozen, input)
   if (!result.fresh) {
-    throw new Error(`候选生成后项目内容已变化，必须重新生成。变化表：${result.changedTables.join('、') || '未知'}`)
+    throw ((sfErrorP0) => new SfProjectCopyError("/source_aa0a9ce1726a866fa5c176a3", `候选生成后项目内容已变化，必须重新生成。变化表：${sfErrorP0}`, {p0: sfErrorP0}))(`${(result.changedTables.join('、') || '未知')}`)
   }
 }

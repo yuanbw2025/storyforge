@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Pure formal-purpose identity and source grants. No DB or model execution. */
 export const TTRPG_OPEN_CONTEXT_CONSUMERS_V1 = ['actor', 'party-narrator', 'gm-assistant'] as const
 export type TtrpgOpenContextConsumerV1 = typeof TTRPG_OPEN_CONTEXT_CONSUMERS_V1[number]
@@ -60,12 +61,12 @@ export function assertTtrpgOpenFrozenContextSourcesV1(skillId: string, actual: r
   const key = [...actual].sort().join(',')
   const supported = ['entity-proposal', 'situation-proposal', 'public-situation-proposal', 'common-oracle-interpret'].includes(definition.purpose) ? [definition.sourceKeys] : definition.purpose === 'stage-brief' ? [TTRPG_OPEN_LEGACY_BRIEF_SOURCES_V1, definition.sourceKeys] : [legacy, modern, memory, current]
   if (new Set(actual).size !== actual.length || !supported.some(keys => [...keys].sort().join(',') === key)) {
-    throw new Error('[ttrpg-open-call] 冻结来源不是此目的登记的准确协议权限')
+    throw new SfProjectCopyError("/source_e8e7408db57bbab466de7597", '[ttrpg-open-call] 冻结来源不是此目的登记的准确协议权限')
   }
   return actual
 }
 export function ttrpgOpenModelPurposeForSkillV1(skillId: string) {
   const pair = Object.entries(TTRPG_OPEN_MODEL_PURPOSES_V1).find(([, definition]) => definition.skillId === skillId)
-  if (!pair) throw new Error('[ttrpg-open-call] Skill 没有登记的正式运行目的')
+  if (!pair) throw new SfProjectCopyError("/source_76d8ffa2aee2cd51dafd248b", '[ttrpg-open-call] Skill 没有登记的正式运行目的')
   return { purpose: pair[0] as TtrpgOpenModelPurposeV1, ...pair[1] }
 }

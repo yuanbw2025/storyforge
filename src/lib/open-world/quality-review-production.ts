@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { captureTextOpenWorldTaskExecutionInputV1, assertTextOpenWorldBuildNewWorkV1 } from './source-admission'
 import type { ChatResult } from '../ai/client'
 import { estimateTokens } from '../ai/context-budget'
@@ -233,7 +234,7 @@ const SEMANTIC_TARGETS: Record<SemanticMetric, { artifact: TextOpenWorldProducti
   'duration-and-guidance': { artifact: 'text-open-world.quest-design-documents', task: 'p8f.quest-finalize', question: '内容密度、时长与下一步引导是否支持完整体验而不过度拖沓？' },
 }
 
-function fail(message: string): never { throw new Error(`[text-open-world-quality-review] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_03f01510cc749d1ac0deace1", `[text-open-world-quality-review] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 function record(value: unknown, label: string): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) fail(`${label}必须是对象`)
   return value as Record<string, unknown>

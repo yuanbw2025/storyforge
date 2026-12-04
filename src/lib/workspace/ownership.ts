@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import Dexie, { type Table, type Transaction } from 'dexie'
 import { isWorkspaceUid, isWorkCode } from '../memory/identity'
@@ -43,7 +44,7 @@ export function resolveWorldAuthoringOwnershipV1(input: WorldOwnerScope, transac
 export function resolveHistoryWorkAuthorScopeV1(input: WorkspaceScope, transaction?: Transaction): Promise<WorkspaceScope> {
   try {
     const origin = copyHistoryAuthorOriginV1({ version: 1, kind: 'work', scope: input })
-    if (origin.kind !== 'work') throw new Error('历史 Work 作者入口无效')
+    if (origin.kind !== 'work') throw new SfProjectCopyError("/source_511b193743f2a44d2fea944f", '历史 Work 作者入口无效')
     const scope = origin.scope
     const read = historyAuthorRootReaderV1(transaction)
     return read(db.projects).get(scope.projectId).then(project => read(db.worlds).get(scope.worldId).then(world =>
@@ -71,7 +72,7 @@ function historyAuthorRootReaderV1(transaction?: Transaction) {
     if (transaction.db !== db || !transaction.active || !native || transaction.idbtrans !== native
       || !root.active || root.idbtrans !== native
       || !transaction.storeNames.includes(table.name) || !native.objectStoreNames.contains(table.name)) {
-      throw new Error('历史作者根读取的原事务已失效或缺少作用域表')
+      throw new SfProjectCopyError("/source_f9ba5d4a3c737c4da9df34fc", '历史作者根读取的原事务已失效或缺少作用域表')
     }
     return transaction.table<T, number>(table.name)
   }

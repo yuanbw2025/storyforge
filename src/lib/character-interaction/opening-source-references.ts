@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {canonicalStringify, hashCanonicalValue} from '../agent/run/hash'
 import {parseChatSituationCandidatesV1, validateChatNarrativeProductionSourceV1, validateChatSituationOptionSubsetV1,
   type ChatNarrativeProductionSourceV1, type ChatSituationCandidatesV1} from './narrative-production'
@@ -19,7 +20,7 @@ export interface ChatOpeningFactCatalogV1 {
 export interface ChatOpeningFactCatalogV2 extends Omit<ChatOpeningFactCatalogV1, 'version'> {version: 2}
 type FactCatalog = ChatOpeningFactCatalogV1 | ChatOpeningFactCatalogV2
 type Row = Record<string, unknown>
-function fail(reason: string): never {throw new Error(`[chat-opening-references] ${reason}`)}
+function fail(reason: string): never {throw ((sfErrorP0) => new SfProjectCopyError("/source_83a384d48c673c03be1ea2ca", `[chat-opening-references] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(reason)}`)}
 function row(value: unknown, fields: readonly string[]): Row {
   if (!value || typeof value !== 'object' || Array.isArray(value)) fail('候选必须是对象')
   const result = value as Row

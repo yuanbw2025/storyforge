@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Scoped event operations reuse the story-arc Skill, candidate and adopt path. */
 import { parseAuthorStoryStagesV1 } from '../types/story-arc'
 import { canonicalStringify } from './run/hash'
@@ -12,31 +13,31 @@ export function readStoryArcStageEventTargetV1(snapshot: StoryArcCopilotSnapshot
   if (!request || request.version !== 1 || !['append', 'sort'].includes(request.kind)
     || typeof request.stageId !== 'string' || !request.stageId.trim() || request.stageId.length > 160
     || Object.keys(request).sort().join('|') !== 'kind|stageId|version'
-    || (request.kind === 'append' ? mutation.operation !== 'expand' : mutation.operation !== 'replan')) throw new Error('阶段事件范围请求无效。')
+    || (request.kind === 'append' ? mutation.operation !== 'expand' : mutation.operation !== 'replan')) throw new SfProjectCopyError("/source_dc7caade83dc79089fa3b7b4", '阶段事件范围请求无效。')
   const arc = snapshot.arcs?.find(row => row.id === mutation.targetArcId)
-  if (!arc) throw new Error('阶段事件的原故事线不存在或不属于当前作品。')
+  if (!arc) throw new SfProjectCopyError("/source_5fd36b550a69aec3fef194ea", '阶段事件的原故事线不存在或不属于当前作品。')
   const stages = parseAuthorStoryStagesV1(arc.stages)
   const stage = stages.find(row => row.id === request.stageId)
-  if (!stage) throw new Error('阶段事件的目标阶段不存在，不能改用其他阶段。')
-  if (request.kind === 'sort' && stage.keyEvents.length < 2) throw new Error('阶段事件排序至少需要两个既有事件。')
+  if (!stage) throw new SfProjectCopyError("/source_e9dd2b3379d1a87a83f1bfeb", '阶段事件的目标阶段不存在，不能改用其他阶段。')
+  if (request.kind === 'sort' && stage.keyEvents.length < 2) throw new SfProjectCopyError("/source_239c5e1abf6973531aff46d6", '阶段事件排序至少需要两个既有事件。')
   return { arc, stages, stage, request }
 }
 
 function validateEvents(value: unknown, before: string[], request: StoryArcStageEventRequestV1): string[] {
-  if (!Array.isArray(value) || Array.from(value).some(event => typeof event !== 'string')) throw new Error('阶段 keyEvents 必须是完整字符串数组。')
+  if (!Array.isArray(value) || Array.from(value).some(event => typeof event !== 'string')) throw new SfProjectCopyError("/source_dbf1378069d3210ec2fb46d7", '阶段 keyEvents 必须是完整字符串数组。')
   const events = value as string[]
   if (request.kind === 'sort') {
-    if (events.length !== before.length || canonicalStringify([...events].sort()) !== canonicalStringify([...before].sort())) throw new Error('阶段事件排序只能重排既有事件，不得新增、删除或改写。')
+    if (events.length !== before.length || canonicalStringify([...events].sort()) !== canonicalStringify([...before].sort())) throw new SfProjectCopyError("/source_9a3990c2635689ffca393f93", '阶段事件排序只能重排既有事件，不得新增、删除或改写。')
   } else {
     const added = events.slice(before.length)
-    if (added.length < 1 || added.length > STORY_ARC_STAGE_EVENT_LIMITS_V1.additionalEvents) throw new Error(`阶段事件必须新增1—${STORY_ARC_STAGE_EVENT_LIMITS_V1.additionalEvents}项，已有事件不计入新增上限。`)
-    if (canonicalStringify(events.slice(0, before.length)) !== canonicalStringify(before)) throw new Error('新增阶段事件必须原样保留全部既有事件和顺序。')
+    if (added.length < 1 || added.length > STORY_ARC_STAGE_EVENT_LIMITS_V1.additionalEvents) throw ((sfErrorP0) => new SfProjectCopyError("/source_ffcc1c5a67fc9aa3b595205c", `阶段事件必须新增1—${sfErrorP0}项，已有事件不计入新增上限。`, {p0: sfErrorP0}))(`${(STORY_ARC_STAGE_EVENT_LIMITS_V1.additionalEvents)}`)
+    if (canonicalStringify(events.slice(0, before.length)) !== canonicalStringify(before)) throw new SfProjectCopyError("/source_adbdf576712edebea44a9934", '新增阶段事件必须原样保留全部既有事件和顺序。')
     const normalize = (text: string) => text.normalize('NFKC').trim().toLocaleLowerCase('zh-CN')
     const seen = new Set(before.map(normalize))
     for (const event of added) {
-      if (!event.trim()) throw new Error(`新增阶段事件须为非空文本。`)
+      if (!event.trim()) throw new SfProjectCopyError("/source_fa86727c41b4e4a123f69ff8", `新增阶段事件须为非空文本。`)
       const identity = normalize(event)
-      if (seen.has(identity)) throw new Error('新增阶段事件不得重复既有或本轮新增事件。')
+      if (seen.has(identity)) throw new SfProjectCopyError("/source_8667ef3fa84a799d3f331d43", '新增阶段事件不得重复既有或本轮新增事件。')
       seen.add(identity)
     }
   }
@@ -67,16 +68,16 @@ export function parseStoryArcStageEventDraftV1(raw: string, snapshot: StoryArcCo
 
 /** Runtime node callers cannot bypass the compact draft's selected-field gate. */
 export function assertStoryArcStageEventCandidatesV1(value: unknown, snapshot: StoryArcCopilotSnapshot, mutation: StoryArcMutationRequestV1): StoryArcCopilotCandidate[] {
-  if (!Array.isArray(value) || value.length !== 1 || !Array.isArray(value[0]?.stages)) throw new Error('阶段事件候选必须绑定原故事线。')
+  if (!Array.isArray(value) || value.length !== 1 || !Array.isArray(value[0]?.stages)) throw new SfProjectCopyError("/source_20c1d71dd94348340718c4b7", '阶段事件候选必须绑定原故事线。')
   const events = value[0].stages.find((row: any) => row?.stageId === mutation.stageEvents?.stageId)?.keyEvents
   const expected = materialize(snapshot, mutation, events)
-  if (canonicalStringify(value) !== canonicalStringify(expected)) throw new Error('阶段事件候选不得修改所选阶段事件以外的内容。')
+  if (canonicalStringify(value) !== canonicalStringify(expected)) throw new SfProjectCopyError("/source_f6febfbf9b5d53380dfea057", '阶段事件候选不得修改所选阶段事件以外的内容。')
   return expected
 }
 
 export function formatStoryArcStageEventDraftV1(candidates: StoryArcCopilotCandidate[], mutation: StoryArcMutationRequestV1): string {
   const events = candidates[0]?.stages.find(row => row.stageId === mutation.stageEvents?.stageId)?.keyEvents
-  if (!events) throw new Error('阶段事件候选缺少原阶段。')
+  if (!events) throw new SfProjectCopyError("/source_36258198a5c050b8c1297d0c", '阶段事件候选缺少原阶段。')
   return JSON.stringify({ keyEvents: events }, null, 2)
 }
 

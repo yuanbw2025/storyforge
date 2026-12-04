@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -172,7 +173,7 @@ async function evalChatWithRetry(
       raw: output, ...(result.usage ? { usage: result.usage } : {}) })
     return { output, usage: result.usage }
   }
-  throw new Error('H17 已用尽明确限流重试额度')
+  throw new SfProjectCopyError("/source_82e72721f27c60e06c656a9d", 'H17 已用尽明确限流重试额度')
 }
 
 async function callH4Verifier(
@@ -180,7 +181,7 @@ async function callH4Verifier(
   config: AIConfig,
 ) {
   if (input.verifier.provider !== config.provider || input.verifier.model !== config.model) {
-    throw new Error('当前模型与 H4 checkpoint 冻结的 verifier 身份不一致')
+    throw new SfProjectCopyError("/source_bee44dcde6727d4bc86eaabf", '当前模型与 H4 checkpoint 冻结的 verifier 身份不一致')
   }
   const controller = new AbortController()
   const timeout = setTimeout(() => controller.abort(), 180_000)
@@ -214,7 +215,7 @@ async function callH4SubtypeAdjudicator(
   config: AIConfig,
 ) {
   if (input.adjudicator.provider !== config.provider || input.adjudicator.model !== config.model) {
-    throw new Error('当前模型与 H85 checkpoint 冻结的 adjudicator 身份不一致')
+    throw new SfProjectCopyError("/source_1976d7ea7dd6c424bf5c342f", '当前模型与 H85 checkpoint 冻结的 adjudicator 身份不一致')
   }
   const controller = new AbortController()
   const timeout = setTimeout(() => controller.abort(), 180_000)
@@ -346,9 +347,7 @@ export default function HarnessEvalPanel() {
         && (existing.execution.verifier.provider !== config.provider
           || existing.execution.verifier.model !== config.model)
       ) {
-        throw new Error(
-          `请先切回 ${existing.execution.verifier.provider}/${existing.execution.verifier.model} 再继续该 checkpoint`,
-        )
+        throw ((sfErrorP03, sfErrorP13) => new SfProjectCopyError("/source_7322f77b18dd28202116a498", `请先切回 ${sfErrorP03}/${sfErrorP13} 再继续该 checkpoint`, {p0: sfErrorP03, p1: sfErrorP13}))(`${(existing.execution.verifier.provider)}`, `${(existing.execution.verifier.model)}`)
       }
       const checkpoint = await runH4LongConsistencyVerifierV1({
         runId: existing?.runId ?? `h4-${split}-${crypto.randomUUID()}`,
@@ -430,7 +429,7 @@ export default function HarnessEvalPanel() {
   const importSplitRaw = async (split: EvalSplit, raw: string) => {
     try {
       const checkpoint = await importH4LongConsistencyRunCheckpointV1(raw)
-      if (checkpoint.split !== split) throw new Error(`导入文件属于 ${checkpoint.split}，不能写入 ${split} 槽`)
+      if (checkpoint.split !== split) throw ((sfErrorP02, sfErrorP12) => new SfProjectCopyError("/source_a08da6873c3db44aa0b67458", `导入文件属于 ${sfErrorP02}，不能写入 ${sfErrorP12} 槽`, {p0: sfErrorP02, p1: sfErrorP12}))(`${(checkpoint.split)}`, `${(split)}`)
       if (splits[split].checkpoint) {
         const confirmed = await dialog.confirm({
           title: `替换 ${split} checkpoint？`,
@@ -470,7 +469,7 @@ export default function HarnessEvalPanel() {
     setProgress(`${existing?.completed.length ?? 0}/${frozenBaseCheckpoint?.fixtureIds.length ?? 0}`)
     try {
       if (!frozenBaseCheckpoint || frozenBaseCheckpoint.status !== 'completed') {
-        throw new Error('H85 需要同 split 已完成并验签的 H4 judge v7 checkpoint')
+        throw new SfProjectCopyError("/source_389eec1e0a194529259abcbd", 'H85 需要同 split 已完成并验签的 H4 judge v7 checkpoint')
       }
       if (
         resumable
@@ -479,9 +478,7 @@ export default function HarnessEvalPanel() {
           || existing.execution.adjudicator.model !== config.model
         )
       ) {
-        throw new Error(
-          `请先切回 ${existing.execution.adjudicator.provider}/${existing.execution.adjudicator.model} 再继续该 H85 checkpoint`,
-        )
+        throw ((sfErrorP0, sfErrorP1) => new SfProjectCopyError("/source_f9d6840bca1b05d8aa290a2a", `请先切回 ${sfErrorP0}/${sfErrorP1} 再继续该 H85 checkpoint`, {p0: sfErrorP0, p1: sfErrorP1}))(`${(existing.execution.adjudicator.provider)}`, `${(existing.execution.adjudicator.model)}`)
       }
       const checkpoint = await runH4SubtypeAdjudicationV1({
         runId: existing?.runId ?? `h85-${split}-${crypto.randomUUID()}`,
@@ -598,7 +595,7 @@ export default function HarnessEvalPanel() {
       catch {
         unsavedCompressionEvidence.current = { key, text }
         setCompressionSaveBlocked(true)
-        throw new Error('评测证据保存失败。请先重存证据，系统不会重新发送原请求。')
+        throw new SfProjectCopyError("/source_894068f158eee1b7565a17dc", '评测证据保存失败。请先重存证据，系统不会重新发送原请求。')
       }
       if (entry.state === 'retryable') setProgress('服务限流，按上限等待一次重试')
     }

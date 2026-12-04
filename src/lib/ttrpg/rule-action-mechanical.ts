@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Shared deterministic mechanical resolution; scheduling and authority stay with the format owner. */
 import type { ProductRuntimeState, RulePackV1, RuleActionDefinitionV1, TtrpgRuntimeCheck, TtrpgRuntimeRuleActionResultV1 } from '../types'
 import { ttrpgAbilityStateKeyV2, consumeTtrpgAbilityV2 } from './ability-ledger'
@@ -40,28 +41,28 @@ export function parseTtrpgMechanicalResultV1(value: unknown): TtrpgMechanicalRes
 /** Mechanical owners alone receive final values; receipt/operation data are audit references. */
 export function applyTtrpgMechanicalResultV1(state: ProductRuntimeState, result: TtrpgMechanicalResultV1): void {
   const product = state.ttrpg?.product
-  if (!product?.sessionZero.completed) throw new Error('[ttrpg] mechanical state missing')
+  if (!product?.sessionZero.completed) throw new SfProjectCopyError("/source_1613aa71a0c0ff734ba5c74e", '[ttrpg] mechanical state missing')
   for (const change of result.resourceChanges) {
     const entity = state.entities[change.entityKey]
-    if (!entity) throw new Error(`正式规则资源目标不存在:${change.entityKey}`)
+    if (!entity) throw ((sfErrorP07) => new SfProjectCopyError("/source_f8b15a2c81ee9b0532a5571d", `正式规则资源目标不存在:${sfErrorP07}`, {p0: sfErrorP07}))(`${(change.entityKey)}`)
     if (entity.attributes[`resource.${change.resourceKey}`] !== change.before
       || entity.attributes[`resourceMax.${change.resourceKey}`] !== change.maximum
-      || change.after !== Math.max(0, Math.min(change.maximum, change.before + change.delta))) throw new Error(`正式规则资源变化与当前状态不一致:${change.resourceKey}`)
+      || change.after !== Math.max(0, Math.min(change.maximum, change.before + change.delta))) throw ((sfErrorP06) => new SfProjectCopyError("/source_128cd280d0ce29c87d4ded2f", `正式规则资源变化与当前状态不一致:${sfErrorP06}`, {p0: sfErrorP06}))(`${(change.resourceKey)}`)
     entity.attributes[`resource.${change.resourceKey}`] = change.after
     if (change.resourceKey === 'vigor') entity.attributes.hp = change.after
   }
   for (const change of result.conditionChanges) {
-    if (!state.entities[change.entityKey]) throw new Error(`正式规则状态目标不存在:${change.entityKey}`)
+    if (!state.entities[change.entityKey]) throw ((sfErrorP05) => new SfProjectCopyError("/source_25a82e59341954ecd8377232", `正式规则状态目标不存在:${sfErrorP05}`, {p0: sfErrorP05}))(`${(change.entityKey)}`)
     const without = (product.conditions[change.entityKey] ?? []).filter(condition => condition.conditionKey !== change.conditionKey)
     product.conditions[change.entityKey] = change.stacks > 0 ? [...without, {
       conditionKey: change.conditionKey, stacks: change.stacks, duration: change.duration }] : without
   }
   const change = result.abilityChange
   if (change) {
-    if (stable(product.abilityStates[change.stateKey]) !== stable(change.before)) throw new Error('正式规则行动的能力账本基线不一致。')
+    if (stable(product.abilityStates[change.stateKey]) !== stable(change.before)) throw new SfProjectCopyError("/source_70a42eee381efeb67e9fda8b", '正式规则行动的能力账本基线不一致。')
     product.abilityStates[change.stateKey] = structuredClone(change.after)
     if (change.sharedPoolKey !== null) {
-      if (stable(product.usagePools[change.sharedPoolKey]) !== stable(change.sharedPoolBefore) || !change.sharedPoolAfter) throw new Error('正式规则行动的共享次数池基线不一致。')
+      if (stable(product.usagePools[change.sharedPoolKey]) !== stable(change.sharedPoolBefore) || !change.sharedPoolAfter) throw new SfProjectCopyError("/source_0a94bde01dd99162f71ffcc8", '正式规则行动的共享次数池基线不一致。')
       product.usagePools[change.sharedPoolKey] = structuredClone(change.sharedPoolAfter)
     }
   }
@@ -90,7 +91,7 @@ export async function resolveTtrpgRuleActionMechanicalV1(input: {
   const actionKey = action.key
   const ttrpg = state.ttrpg
   const product = ttrpg?.product
-  if (!ttrpg || !product?.sessionZero.completed) throw new Error('[ttrpg] mechanical resolution requires accepted Session Zero')
+  if (!ttrpg || !product?.sessionZero.completed) throw new SfProjectCopyError("/source_8e4b1f62bb456e4406aac550", '[ttrpg] mechanical resolution requires accepted Session Zero')
 
 const resourceChanges: import("../types").TtrpgRuntimeRuleActionResultV1["resourceChanges"] =
   [];
@@ -113,9 +114,7 @@ const resourceCurrent = (
     !Number.isInteger(maximum) ||
     Number(maximum) <= 0
   ) {
-    throw new Error(
-      `[ttrpg] 角色缺少规则资源:${entityKey}.${resourceKey}`,
-    );
+    throw ((sfErrorP04, sfErrorP1) => new SfProjectCopyError("/source_ec3d1897402d440901ca0d25", `[ttrpg] 角色缺少规则资源:${sfErrorP04}.${sfErrorP1}`, {p0: sfErrorP04, p1: sfErrorP1}))(`${(entityKey)}`, `${(resourceKey)}`);
   }
   return { current: Number(current), maximum: Number(maximum) };
 };
@@ -140,7 +139,7 @@ const addResourceChange = (
 const abilityStateKey = ttrpgAbilityStateKeyV2(actorKey, actionKey);
 const beforeAbility = product.abilityStates?.[abilityStateKey];
 if (!beforeAbility)
-  throw new Error(`[ttrpg] 角色缺少冻结能力次数账本:${abilityStateKey}`);
+  throw ((sfErrorP03) => new SfProjectCopyError("/source_f042ccfdbe0978f15550e40c", `[ttrpg] 角色缺少冻结能力次数账本:${sfErrorP03}`, {p0: sfErrorP03}))(`${(abilityStateKey)}`);
 const sharedPoolKey = action.usage.sharedPoolKey;
 const beforeSharedPool =
   sharedPoolKey == null
@@ -183,7 +182,7 @@ const abilityChange: import("../types").TtrpgRuntimeRuleActionResultV1["abilityC
 if (action.costResourceKey && action.costAmount > 0) {
   const resource = resourceCurrent(actorKey, action.costResourceKey);
   if (resource.current < action.costAmount)
-    throw new Error(`[ttrpg] ${action.name}所需资源不足。`);
+    throw ((sfErrorP02) => new SfProjectCopyError("/source_6b0b9d7ed895058aa777e573", `[ttrpg] ${sfErrorP02}所需资源不足。`, {p0: sfErrorP02}))(`${(action.name)}`);
   addResourceChange(
     actorKey,
     action.costResourceKey,
@@ -197,7 +196,7 @@ const checkEffects = action.effects.filter(
     effect.kind === "check",
 );
 if (checkEffects.length > 1)
-  throw new Error("[ttrpg] v1 规则行动最多包含一个检定效果。");
+  throw new SfProjectCopyError("/source_d4bb51fb199f0fa4032f649a", "[ttrpg] v1 规则行动最多包含一个检定效果。");
 const activeConditions = product.conditions[actorKey] ?? [];
 const conditionModifier = activeConditions.reduce((sum, condition) => {
   const definition = rulePack.conditions.find(
@@ -337,9 +336,7 @@ for (const [effectIndex, effect] of action.effects.entries()) {
             ],
           );
     if (!Number.isFinite(modifier))
-      throw new Error(
-        `[ttrpg] 伤害修正属性无效:${effect.modifierAttributeKey}`,
-      );
+      throw ((sfErrorP0) => new SfProjectCopyError("/source_29167210dd065c3dd6cdfadb", `[ttrpg] 伤害修正属性无效:${sfErrorP0}`, {p0: sfErrorP0}))(`${(effect.modifierAttributeKey)}`);
     const damage = await resolveRulePackDiceModelV1({
       rulePack,
       diceModelKey: effect.diceModelKey,

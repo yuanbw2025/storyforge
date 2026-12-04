@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {supportsChatOrdinarySelfActionV1, CHAT_ORDINARY_SELF_ACTION_SELECTION_RULE_V1, CHAT_ORDINARY_SELF_ACTION_PROPOSAL_RULE_V1} from './ordinary-action-prompt'
 import type {ChatRequestOptions} from '../ai/client'
 import type {AIProvider, CharacterInteractionRuntimeState, ChatMessage} from '../types'
@@ -60,7 +61,7 @@ export function chatActionModelCallAllowanceV1(input: Parameters<typeof chatNeed
   return chatNeedsActionChoiceV1(input) ? 3 : 2
 }
 
-function fail(reason: string): never {throw new Error(`[chat-action-choice] ${reason}`)}
+function fail(reason: string): never {throw ((sfErrorP0) => new SfProjectCopyError("/source_a66377b23c9db633a07223e8", `[chat-action-choice] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(reason)}`)}
 function object(value: unknown, keys: readonly string[]): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) fail('选择草稿必须是对象')
   const row = value as Record<string, unknown>

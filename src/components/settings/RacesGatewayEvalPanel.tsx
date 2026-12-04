@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useState } from 'react'
@@ -139,13 +140,13 @@ export default function RacesGatewayEvalPanel() {
     setDiscoveringModels(true)
     setError('')
     try {
-      if (!graderConfig || !isAIConfigReady(graderConfig)) throw new Error('请先选择包含可用 API Key 的 grader 预设')
+      if (!graderConfig || !isAIConfigReady(graderConfig)) throw new SfProjectCopyError("/source_8b89c1144f448b53dd733a7d", '请先选择包含可用 API Key 的 grader 预设')
       const models = await fetchOpenAIModels({
         baseUrl: graderConfig.baseUrl,
         apiKey: graderConfig.apiKey,
         timeoutMs: 30_000,
       })
-      if (!models.length) throw new Error('模型服务返回了空目录')
+      if (!models.length) throw new SfProjectCopyError("/source_835372c80d4ba78fedb37127", '模型服务返回了空目录')
       setLiveGraderModels(models)
     } catch (value) {
       setError(value instanceof Error ? value.message : String(value))
@@ -160,13 +161,13 @@ export default function RacesGatewayEvalPanel() {
     try {
       if (!generatorConfig || !graderConfig
         || !isAIConfigReady(generatorConfig) || !isAIConfigReady(graderConfig)) {
-        throw new Error('RACE-6 generator 或 grader 缺少可用 API Key、Base URL 或模型')
+        throw new SfProjectCopyError("/source_ecd514db3edecf7df592746c", 'RACE-6 generator 或 grader 缺少可用 API Key、Base URL 或模型')
       }
       if (generatorConfig.provider === graderConfig.provider) {
-        throw new Error('RACE-6 V21 generator 与盲评 grader 必须使用不同提供商预设')
+        throw new SfProjectCopyError("/source_25e56cf9910306f3fd6e486b", 'RACE-6 V21 generator 与盲评 grader 必须使用不同提供商预设')
       }
       if (checkpoint?.status === 'completed') {
-        throw new Error('当前 RACE-6 冻结运行已经完成；如需新运行，请先导出后清除。')
+        throw new SfProjectCopyError("/source_4fb5c6e7c2e84439b2a3215f", '当前 RACE-6 冻结运行已经完成；如需新运行，请先导出后清除。')
       }
       const grade = async (input: { title: string; seedText: string; candidateText: string }) => {
           const messages = buildRacesGatewayBlindGraderMessagesV1(input)
@@ -216,7 +217,7 @@ export default function RacesGatewayEvalPanel() {
             }
           } catch (value) {
             if (controller.signal.aborted) {
-              throw new Error(`RACE-6 grader 超过 ${RACES_GATEWAY_GRADER_TIMEOUT_MS_V21 / 1_000} 秒未完成严格 JSON`)
+              throw ((sfErrorP0) => new SfProjectCopyError("/source_59e48710b5c3d4370e8609aa", `RACE-6 grader 超过 ${sfErrorP0} 秒未完成严格 JSON`, {p0: sfErrorP0}))(`${(RACES_GATEWAY_GRADER_TIMEOUT_MS_V21 / 1_000)}`)
             }
             throw value
           } finally {

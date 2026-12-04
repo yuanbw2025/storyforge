@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   AdventureActionDefinition,
   AvgPresentationCue,
@@ -87,7 +88,7 @@ export function compileMistHarbor(
   brief: ProductProductionBriefV3,
   assets: FrozenRuntimeMediaAssetV2[] = [],
 ): ProductRuntimePackageV1 {
-  if (brief.intent.productType !== mistProductType(edition)) throw new Error('雾港作品与 Brief 身份不匹配')
+  if (brief.intent.productType !== mistProductType(edition)) throw new SfProjectCopyError("/source_0a88ec4141a130127de7c46e", '雾港作品与 Brief 身份不匹配')
   const choices = CHOICES.map((choice, order) => {
     const clue = edition === 'adventure' ? CLUES.find((item) => item.node === choice.sourceNodeKey) : null
     return {

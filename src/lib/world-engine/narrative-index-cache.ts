@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import { db } from '../db/schema'
 import type { WorldRelease } from '../types'
@@ -22,7 +23,7 @@ class StaleReleaseError extends Error {}
 
 async function assertScope(scope: Scope): Promise<void> {
   const world = await db.worlds.get(scope.worldId)
-  if (!world || world.projectId !== scope.projectId || !await db.projects.get(scope.projectId)) throw Error('[narrative-index-cache] World 不属于请求工作区')
+  if (!world || world.projectId !== scope.projectId || !await db.projects.get(scope.projectId)) throw new SfProjectCopyError("/source_434dea049f1d8134a0559043", '[narrative-index-cache] World 不属于请求工作区')
 }
 function releaseMatches(a: WorldRelease | undefined, b: WorldRelease): boolean {
   return !!a && a.id === b.id && a.projectId === b.projectId && a.worldId === b.worldId
@@ -36,7 +37,7 @@ async function readRelease(scope: Scope, releaseId: number): Promise<WorldReleas
   return db.transaction('r', db.projects, db.worlds, db.worldReleases, async () => {
     await Dexie.Promise.resolve(assertScope(scope))
     const release = await db.worldReleases.get(releaseId)
-    if (!release || release.projectId !== scope.projectId || release.worldId !== scope.worldId) throw Error('[narrative-index-cache] Release 不属于请求 World')
+    if (!release || release.projectId !== scope.projectId || release.worldId !== scope.worldId) throw new SfProjectCopyError("/source_c053287e3bb1493a0353f6b3", '[narrative-index-cache] Release 不属于请求 World')
     return release
   })
 }
@@ -110,17 +111,17 @@ export async function readWorldNarrativeIndexV1(input: Scope & { releaseId: numb
     try {
       if (cached.projectId !== release.projectId || cached.worldId !== release.worldId || cached.releaseUid !== release.releaseUid
         || cached.contentHash !== release.contentHash || typeof cached.indexJson !== 'string'
-        || size(cached.indexJson) > NARRATIVE_INDEX_CACHE_LIMITS_V1.maxEntryBytes) throw Error('cache binding mismatch')
+        || size(cached.indexJson) > NARRATIVE_INDEX_CACHE_LIMITS_V1.maxEntryBytes) throw new SfProjectCopyError("/source_f123eee676c8d9892faf3138", 'cache binding mismatch')
       verified = await verifyWorldReleaseManifestV1({ manifest: release.manifestJson, expectedContentHash: release.contentHash,
         expectedWorldCode: release.sourceWorldCode, index: JSON.parse(cached.indexJson) })
       if (verified.version !== 4 || !verified.index || cached.inputRootHash !== verified.manifest.semanticRootHash
         || cached.recipeVersion !== verified.index.recipeVersion || cached.indexHash !== verified.index.indexHash
-        || cached.byteLength !== size(cached.indexJson)) throw Error('cache descriptor mismatch')
+        || cached.byteLength !== size(cached.indexJson)) throw new SfProjectCopyError("/source_70d6c2f648036a16b97b783e", 'cache descriptor mismatch')
     } catch { verified = null; diagnostics.push('cache-corrupt-or-stale-rebuilt') }
   }
   const usedStored = verified !== null
   verified ??= await verifyWorldReleaseManifestV1({ manifest: release.manifestJson, expectedContentHash: release.contentHash, expectedWorldCode: release.sourceWorldCode })
-  if (verified.version !== 4 || !verified.index) throw Error('[narrative-index-cache] 该版本不提供可用的 v4 索引')
+  if (verified.version !== 4 || !verified.index) throw new SfProjectCopyError("/source_51b1772a78ffa332c76775d8", '[narrative-index-cache] 该版本不提供可用的 v4 索引')
   await assertCurrent(release)
   let cacheState: NarrativeIndexCacheStateV1 = usedStored ? 'stored' : 'rebuilt'
   try {

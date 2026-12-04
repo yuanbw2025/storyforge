@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import type { EvalSplit } from './types'
 import {
   exportH4LongConsistencyRunCheckpointV1,
@@ -25,7 +26,7 @@ export function h4LongConsistencyBrowserStorageKeyV1(split: EvalSplit): string {
 
 function resolveStorage(storage?: CheckpointStorageV1): CheckpointStorageV1 {
   if (storage) return storage
-  if (typeof localStorage === 'undefined') throw new Error('当前环境不支持 H4 浏览器 checkpoint')
+  if (typeof localStorage === 'undefined') throw new SfProjectCopyError("/source_d8e07d0e6adfd59a6fe00fef", '当前环境不支持 H4 浏览器 checkpoint')
   return localStorage
 }
 
@@ -36,7 +37,7 @@ export async function loadH4LongConsistencyBrowserStateV1(
   const raw = resolveStorage(storage).getItem(h4LongConsistencyBrowserStorageKeyV1(split))
   if (raw == null) return null
   const checkpoint = await importH4LongConsistencyRunCheckpointV1(raw)
-  if (checkpoint.split !== split) throw new Error(`H4 ${split} 存储槽包含错误 split`)
+  if (checkpoint.split !== split) throw ((sfErrorP0) => new SfProjectCopyError("/source_019e785f4fb0efccb784666f", `H4 ${sfErrorP0} 存储槽包含错误 split`, {p0: sfErrorP0}))(`${(split)}`)
   return {
     checkpoint,
     score: await scoreH4LongConsistencyCheckpointV1({ checkpoint }),

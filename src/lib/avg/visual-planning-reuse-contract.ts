@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { avgHash, avgKey, avgList, avgNumber, avgProtocolBody, avgRecord, avgUnique } from './protocol-validation'
 import { avgMediaBriefArtifactKeyV1, type AvgVisualPlanningScopeV1 } from './visual-planning-contract'
 
@@ -29,10 +30,10 @@ export function parseAvgVisualArtifactRefV4(value: unknown): AvgVisualArtifactRe
 export function parseAvgVisualProposalReuseSourceV4(value: unknown): AvgVisualProposalReuseSourceV4 {
   const r = avgRecord(avgProtocolBody(value),['schema','version','productionKey','buildNumber','buildRevision','controlEpoch',
     'briefHash','planHash','artifact','authorReceiptHash','proposal','producerReceiptHash','requestSnapshotHash','rawResponseHash'],'visual proposal reuse source')
-  if(r.schema!=='storyforge.avg.visual-proposal-reuse-source'||r.version!==1)throw new Error('[avg-visual-reuse] 来源版本无效')
+  if(r.schema!=='storyforge.avg.visual-proposal-reuse-source'||r.version!==1)throw new SfProjectCopyError("/source_fcd2c7dbe0d526ea7df000d5", '[avg-visual-reuse] 来源版本无效')
   const artifact=parseAvgVisualArtifactRefV4(r.artifact),proposal=parseAvgVisualArtifactRefV4(r.proposal)
   if(!/^avg\.media\.(visual-bible|(?:environment|character|prop)-brief\.[A-Za-z0-9._:-]+)$/.test(artifact.artifactKey)
-    ||proposal.artifactKey!==artifact.artifactKey.replace(/^avg\.media\./,'avg.proposal.'))throw new Error('[avg-visual-reuse] 来源岗位与原始方案不一致')
+    ||proposal.artifactKey!==artifact.artifactKey.replace(/^avg\.media\./,'avg.proposal.'))throw new SfProjectCopyError("/source_43c272316c6eb5259d60d0f3", '[avg-visual-reuse] 来源岗位与原始方案不一致')
   return {schema:r.schema,version:1,productionKey:avgKey(r.productionKey,'productionKey'),
     buildNumber:avgNumber(r.buildNumber,'source buildNumber',1,Number.MAX_SAFE_INTEGER-1),
     buildRevision:avgNumber(r.buildRevision,'source buildRevision',0,Number.MAX_SAFE_INTEGER),
@@ -45,10 +46,10 @@ export function parseAvgVisualProposalReuseSourceV4(value: unknown): AvgVisualPr
 export function parseAvgVisualProposalReuseSourceV5(value:unknown):AvgVisualProposalReuseSourceV5{
   const r=avgRecord(avgProtocolBody(value),['schema','version','productionKey','buildNumber','buildRevision','controlEpoch',
     'briefHash','planHash','artifact','authorReceiptHash','proposal','producerReceiptHash','requestSnapshotHash','rawResponseHash'],'V5 visual proposal reuse source')
-  if(r.schema!=='storyforge.avg.visual-proposal-reuse-source'||r.version!==2)throw new Error('[avg-visual-reuse] V5 来源版本无效')
+  if(r.schema!=='storyforge.avg.visual-proposal-reuse-source'||r.version!==2)throw new SfProjectCopyError("/source_1e57ecae46cc9e6b4123190a", '[avg-visual-reuse] V5 来源版本无效')
   const artifact=parseAvgVisualArtifactRefV4(r.artifact),proposal=parseAvgVisualArtifactRefV4(r.proposal)
   if(!/^avg\.media\.(visual-bible|(?:environment|character|prop)-brief\.[A-Za-z0-9._:-]+)$/.test(artifact.artifactKey)
-    ||proposal.artifactKey!==artifact.artifactKey.replace(/^avg\.media\./,'avg.proposal.'))throw new Error('[avg-visual-reuse] V5 来源岗位与原始方案不一致')
+    ||proposal.artifactKey!==artifact.artifactKey.replace(/^avg\.media\./,'avg.proposal.'))throw new SfProjectCopyError("/source_15840cfdd1f2fff16fa599bb", '[avg-visual-reuse] V5 来源岗位与原始方案不一致')
   return {schema:r.schema,version:2,productionKey:avgKey(r.productionKey,'V5 productionKey'),buildNumber:avgNumber(r.buildNumber,'V5 source buildNumber',1,Number.MAX_SAFE_INTEGER-1),
     buildRevision:avgNumber(r.buildRevision,'V5 source buildRevision',0,Number.MAX_SAFE_INTEGER),controlEpoch:avgNumber(r.controlEpoch,'V5 source controlEpoch',0,Number.MAX_SAFE_INTEGER),
     briefHash:avgHash(r.briefHash,'V5 source briefHash'),planHash:avgHash(r.planHash,'V5 source planHash'),artifact,
@@ -62,12 +63,12 @@ export function avgVisualPlanningTargetKeysV4(scope:Pick<AvgVisualPlanningScopeV
 export function parseAvgVisualProposalReuseSourcesV4(value:unknown,scope:AvgVisualPlanningScopeV1){
   const items=avgUnique(avgList(value,'proposal reuse',parseAvgVisualProposalReuseSourceV4,9),r=>r.artifact.artifactKey,'reuse target')
   const targets=avgVisualPlanningTargetKeysV4(scope)
-  if(!items.length||items.some(r=>!targets.includes(r.artifact.artifactKey)))throw new Error('[avg-visual-reuse] 复用来源为空或超出本批准确岗位')
+  if(!items.length||items.some(r=>!targets.includes(r.artifact.artifactKey)))throw new SfProjectCopyError("/source_f948ae5ecd795b2191ac00ea", '[avg-visual-reuse] 复用来源为空或超出本批准确岗位')
   return items
 }
 export function parseAvgVisualProposalReuseSourcesV5(value:unknown,scope:Pick<AvgVisualPlanningScopeV1,'templates'>){
   const items=avgUnique(avgList(value,'V5 proposal reuse',parseAvgVisualProposalReuseSourceV5,9),r=>r.artifact.artifactKey,'V5 reuse target')
   const targets=avgVisualPlanningTargetKeysV4(scope)
-  if(!items.length||items.some(r=>!targets.includes(r.artifact.artifactKey)))throw new Error('[avg-visual-reuse] V5 复用来源为空或超出本批准确岗位')
+  if(!items.length||items.some(r=>!targets.includes(r.artifact.artifactKey)))throw new SfProjectCopyError("/source_ead099365cee92c31b323f16", '[avg-visual-reuse] V5 复用来源为空或超出本批准确岗位')
   return items
 }

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { AIRequestConfigResolution, ChatResult } from '../ai/client'
 import { supportsVerifiedJsonObjectResponseV1 } from '../ai/provider-capabilities'
 import { executeRegisteredAIEntryV1 } from '../agent/formal-ai-entry'
@@ -113,7 +114,7 @@ export class TextOpenWorldCreatorCalibrationOutputErrorV1 extends Error {
 }
 
 function fail(message: string): never {
-  throw new Error(`[text-open-world-creator-calibration] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_26216c711f69ff5c420b31c0", `[text-open-world-creator-calibration] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function record(value: unknown, label: string): Record<string, unknown> {

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { TaskLengthPlanV1 } from '../types/agent-run'
 import { countWords, htmlToPlainText } from '../utils/html'
 import { describeTaskLengthPlanV1, parseTaskLengthPlanV1 } from './author-length-intent'
@@ -22,8 +23,8 @@ export interface AuthorLengthRoundV1 {
   observation: AuthorLengthObservationV1
 }
 function readable(text: string, representation: 'plain-text' | 'editor-html'): string {
-  if (typeof text !== 'string') throw new Error('待计数内容必须是字符串。')
-  if (!['plain-text', 'editor-html'].includes(representation)) throw new Error('计数表示无效。')
+  if (typeof text !== 'string') throw new SfProjectCopyError("/source_7923c8a04763f056d8f8cafe", '待计数内容必须是字符串。')
+  if (!['plain-text', 'editor-html'].includes(representation)) throw new SfProjectCopyError("/source_f435f55334062bdf283219ed", '计数表示无效。')
   return representation === 'editor-html' ? htmlToPlainText(text) : text
 }
 function lengthState(plan: TaskLengthPlanV1, measured: number): Pick<AuthorLengthObservationV1, 'status' | 'distance'> {
@@ -40,8 +41,8 @@ export function observeAuthorLengthV1(input: {
 }): AuthorLengthObservationV1 {
   const plan = parseTaskLengthPlanV1(input.plan)
   if (!['plain-text', 'editor-html'].includes(input.representation)
-    || !['complete-replacement', 'additional-fragment'].includes(input.candidateKind)) throw new Error('计数表示或候选范围无效。')
-  if (plan.basis === 'additional-text' && input.candidateKind === 'complete-replacement' && !input.baseline) throw new Error('完整替换稿的净新增计数需要冻结原稿。')
+    || !['complete-replacement', 'additional-fragment'].includes(input.candidateKind)) throw new SfProjectCopyError("/source_e9aee021d6835363b32c4cf2", '计数表示或候选范围无效。')
+  if (plan.basis === 'additional-text' && input.candidateKind === 'complete-replacement' && !input.baseline) throw new SfProjectCopyError("/source_8562b4a7b18eb7359d13799d", '完整替换稿的净新增计数需要冻结原稿。')
   const textWords = countWords(readable(input.text, input.representation))
   const baselineWords = input.baseline ? countWords(readable(input.baseline.text, input.baseline.representation)) : 0
   const finalWords = input.candidateKind === 'additional-fragment' ? baselineWords + textWords : textWords
@@ -56,16 +57,16 @@ function verifyRound(plan: TaskLengthPlanV1, round: AuthorLengthRoundV1): void {
   const keys = ['version', 'countingVersion', 'mode', 'basis', 'representation', 'candidateKind', 'textWords', 'baselineWords', 'finalWords', 'additionalWords', 'measuredWords', 'status', 'distance']
   if (Object.keys(row).sort().join('|') !== keys.sort().join('|')
     || !['plain-text', 'editor-html'].includes(row.representation)
-    || !['complete-replacement', 'additional-fragment'].includes(row.candidateKind)) throw new Error('修订计数范围无效。')
+    || !['complete-replacement', 'additional-fragment'].includes(row.candidateKind)) throw new SfProjectCopyError("/source_641a1d55cdff3a1e10ce3e43", '修订计数范围无效。')
   if (!/^[a-f0-9]{64}$/.test(round.resultHash) || row.version !== 1 || row.countingVersion !== plan.countingVersion
     || row.mode !== plan.mode || row.basis !== plan.basis
-    || [row.textWords, row.baselineWords, row.finalWords, row.additionalWords, row.measuredWords].some(value => !Number.isSafeInteger(value) || value < 0)) throw new Error('修订计数证据无效。')
+    || [row.textWords, row.baselineWords, row.finalWords, row.additionalWords, row.measuredWords].some(value => !Number.isSafeInteger(value) || value < 0)) throw new SfProjectCopyError("/source_107f2673c088728a10890561", '修订计数证据无效。')
   const expectedFinal = row.candidateKind === 'additional-fragment' ? row.baselineWords + row.textWords : row.textWords
   const expectedAdditional = row.candidateKind === 'additional-fragment' ? row.textWords : Math.max(0, row.textWords - row.baselineWords)
-  if (row.finalWords !== expectedFinal || row.additionalWords !== expectedAdditional) throw new Error('修订计数的全文与净新增不一致。')
+  if (row.finalWords !== expectedFinal || row.additionalWords !== expectedAdditional) throw new SfProjectCopyError("/source_99654e04827a9d5016c49fca", '修订计数的全文与净新增不一致。')
   const derived = lengthState(plan, row.measuredWords)
   if (row.status !== derived.status || row.distance !== derived.distance
-    || row.measuredWords !== (plan.basis === 'additional-text' ? row.additionalWords : row.finalWords)) throw new Error('修订计数与作者目标不一致。')
+    || row.measuredWords !== (plan.basis === 'additional-text' ? row.additionalWords : row.finalWords)) throw new SfProjectCopyError("/source_b161bb226720cd879b1a74b1", '修订计数与作者目标不一致。')
 }
 export type AuthorLengthRevisionDecisionV1 = {
   action: 'ready' | 'revise-length' | 'continue-incomplete' | 'continue-task' | 'needs-attention' | 'cancelled' | 'stale'
@@ -113,6 +114,6 @@ export function planAuthorLengthRevisionV1(input: {
     : decision('needs-attention', '没有可验证内容进展，保留已有稿件。')
 }
 export function authorLengthRevisionInstructionV1(plan: TaskLengthPlanV1, observation: AuthorLengthObservationV1): string {
-  if (plan.mode !== 'explicit' || observation.distance === null || observation.distance === 0) throw new Error('没有待校正的明确字数偏差。')
+  if (plan.mode !== 'explicit' || observation.distance === null || observation.distance === 0) throw new SfProjectCopyError("/source_c75f294226304a4989fd854d", '没有待校正的明确字数偏差。')
   return `${describeTaskLengthPlanV1(plan)}当前计入${observation.measuredWords}字，${observation.status === 'short' ? '请补齐必要细节' : '请精炼重复表述'}，保留全部已确认事实、人物与任务边界。交付完整目标候选；程序不会截稿或填充凑字。`
 }

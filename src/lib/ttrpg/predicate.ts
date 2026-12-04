@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ttrpgOpenActorKnowsEvidenceV1, type TtrpgOpenKnowledgeEntryV1 } from './open-knowledge'
 import { parsePredicate } from './open-content-predicates'
 import { json } from './open-contract-parse'
@@ -71,7 +72,7 @@ export interface TtrpgPredicateEvaluationContextV1 {
 }
 
 function fail(message: string): never {
-  throw new Error(`[ttrpg-predicate] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_a2424fd464a849c7dde1f324", `[ttrpg-predicate] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function referenceError(ref: string, label: string): never {

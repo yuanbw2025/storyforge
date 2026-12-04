@@ -1,7 +1,8 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {CharacterInteractionRuntimeState} from '../types'
 import type {ChatNarrativeActionV1, ChatNarrativeStateV1, ChatResolutionEvidenceRecordV1} from '../types/chat-narrative'
 
-function fail(message: string): never {throw new Error(`[chat-resolution-evidence] ${message}`)}
+function fail(message: string): never {throw ((sfErrorP0) => new SfProjectCopyError("/source_61367f16ca95dd213fa2b907", `[chat-resolution-evidence] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)}
 export function parseChatResolutionEvidenceVersionV1(value: unknown): 1 | undefined {
   if (value === undefined) return undefined
   if (value !== 1) fail('收束依据提交版本无效')

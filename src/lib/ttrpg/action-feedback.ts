@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   RuleActionDefinitionV1,
   RulePackV1,
@@ -15,7 +16,7 @@ import type {
 } from "../types";
 
 function fail(message: string): never {
-  throw new Error(`[ttrpg-action-feedback] ${message}`);
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_20ed9add614c9dcb56e28080", `[ttrpg-action-feedback] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`);
 }
 function object(value: unknown, label: string): Record<string, unknown> {
   if (!value || typeof value !== "object" || Array.isArray(value))

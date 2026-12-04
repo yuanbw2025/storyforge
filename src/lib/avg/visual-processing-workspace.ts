@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { assertAvgPendingVisualParentV1,avgPendingVisualWorldSourceV4 } from './visual-pending-source'
 import type { WorkspaceScope } from '../types'
 import { readProductProductionDetailsV1 } from '../product-production/service'
@@ -31,7 +32,7 @@ async function prepareVisualProcessing(input:Parameters<typeof prepareAvgVisualI
   if(!(version===5?avgVisualPlanningExecutionReadyV5():avgVisualPlanningExecutionReadyV4())||brief?.avgVisualPlanning?.version!==version||details.production.status!=='brief-ready'
     ||details.brief!.briefHash!==input.expectedBriefHash||draft.revision!==input.expectedDraftRevision||draft.productionId!==input.productionId
     ||(build?(!input.expectedBuild||build.id!==input.expectedBuild.id||build.stateRevision!==input.expectedBuild.revision
-      ||details.brief!.revision<=build.briefRevision):input.expectedBuild!==null))throw new Error('[avg-process] 尚未开始的专业方案、父版本或草稿已变化')
+      ||details.brief!.revision<=build.briefRevision):input.expectedBuild!==null))throw new SfProjectCopyError("/source_95982aeb5e6bf2e7a6bde3ce", '[avg-process] 尚未开始的专业方案、父版本或草稿已变化')
   const workspace=parseAvgAuthorWorkspaceV1(draft.editorJson)
   await assertAvgPendingVisualParentV1({build,parentRecord:details.briefHistory.find(r=>r.revision===build?.briefRevision&&r.briefHash===build.briefHash),brief,workspace})
   if(build)await assertAvgVisualPlanningRestartKnownV4(input.scope,build)
@@ -52,7 +53,7 @@ async function prepareVisualProcessing(input:Parameters<typeof prepareAvgVisualI
   const parsed=parseProductProductionBriefV3(next)
   const latest=await readProductProductionDetailsV1(input.scope,input.productionId,['avg']),currentDraft=await readAvgDraftV1(input.scope)
   if(currentDraft.revision!==draft.revision||latest.production.stateRevision!==details.production.stateRevision
-    ||latest.brief?.briefHash!==input.expectedBriefHash||!same(latest.build,build))throw new Error('[avg-process] 核对期间方案或草稿已变化')
+    ||latest.brief?.briefHash!==input.expectedBriefHash||!same(latest.build,build))throw new SfProjectCopyError("/source_b8fc9e2449d216e777b7a656", '[avg-process] 核对期间方案或草稿已变化')
   if(same(parsed,brief))return latest
   const receipt=await executeProductProductionCommand({scope:input.scope,productionId:input.productionId,command:{type:'save-brief-revision',
     commandId:`avg.visual.process.${crypto.randomUUID()}`,expectedStateRevision:details.production.stateRevision,parentRevision:details.brief!.revision,brief:parsed}})

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Read-only historical no-dispatch proof. No native requests, model calls or
  * artifact adoption. Only the scoped command may apply the prepared ledger. */
 import { db } from '../db/schema'
@@ -16,7 +17,7 @@ type Command = Extract<ProductProductionCommandV1, { type: 'book-local-no-dispat
 export type LocalNoDispatchBookingViewV1 = Omit<Command, 'type' | 'commandId' | 'ledgerHash' | 'proofs'>
 type Attempt = ReturnType<typeof readProductProductionUnreportedFailedAttemptsV1>[number]
 const contentKeys = new Set(['ttrpg.open.source-facts', 'ttrpg.open.rule-system', 'ttrpg.open.situation-layer'])
-function fail(message: string): never { throw Error(`[local-no-dispatch] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_60efd40c675f36e3510d298c", `[local-no-dispatch] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 function exactKeys(value: unknown, expected: string[]) {
   return value != null && typeof value === 'object' && !Array.isArray(value)
     && json(Object.keys(value).sort()) === json([...expected].sort())

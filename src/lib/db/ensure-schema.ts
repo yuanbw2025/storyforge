@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {
   db,
   STORYFORGE_SCHEMA_VERSION,
@@ -152,7 +153,7 @@ export function assertCurrentSchemaDefinition(): void {
   const required = [...REQUIRED_TABLES].sort()
   if (declared.length !== required.length
     || declared.some((name, index) => name !== required[index])) {
-    throw new Error('[schema] REQUIRED_TABLES 与唯一当前 schema 不一致')
+    throw new SfProjectCopyError("/source_717970412e0071dc382a3487", '[schema] REQUIRED_TABLES 与唯一当前 schema 不一致')
   }
 }
 
@@ -172,7 +173,7 @@ export async function openCurrentSchema(): Promise<CurrentSchemaState> {
   if (tables.length !== expected.length
     || tables.some((name, index) => name !== expected[index])) {
     db.close()
-    throw new Error('[schema] 当前数据库表集合与代码定义不一致')
+    throw new SfProjectCopyError("/source_c048bdcc0c21ecd80b8254b1", '[schema] 当前数据库表集合与代码定义不一致')
   }
   return { version: db.verno, tables }
 }

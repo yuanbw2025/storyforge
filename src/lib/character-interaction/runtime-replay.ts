@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {db} from '../db/schema'
 import type {ProductRuntimeEvent, ProductRuntimeState} from '../types'
 import {parseProductRuntimeState, readProductRuntimeState, readSessionEvents, replayProductRuntimeEvents} from '../product/runtime-core'
@@ -9,7 +10,7 @@ const maximumRetainedBytes = 16 * 1024 * 1024
  * No session ID, sequence or stored runtime head stands in for those bytes.
  * The one retained prefix is process-local, bounded and isolated from callers. */
 export function createChatRuntimeReplayV1(maximumBytes = maximumRetainedBytes) {
-  if (!Number.isSafeInteger(maximumBytes) || maximumBytes < 1 || maximumBytes > maximumRetainedBytes) throw new Error('Invalid chat replay cache bound')
+  if (!Number.isSafeInteger(maximumBytes) || maximumBytes < 1 || maximumBytes > maximumRetainedBytes) throw new SfProjectCopyError("/source_df66de5176065b6f76446133", 'Invalid chat replay cache bound')
   let previous: {initialJson: string; events: string[]; stateJson: string} | undefined
   return (initialJson: string, events: readonly ProductRuntimeEvent[], throughSequence = Number.MAX_SAFE_INTEGER) => {
     const ordered = events.filter(event => event.sequence <= throughSequence).sort((a, b) => a.sequence - b.sequence)
@@ -36,7 +37,7 @@ export const replayChatRuntimeEventsV1 = createChatRuntimeReplayV1()
  * authoritative event collection before any exact-prefix reuse. */
 export async function readChatRuntimeStateAtSequenceV1(sessionId: number, throughSequence: number) {
   const session = await db.productRuntimeSessions.get(sessionId)
-  if (!session) throw new Error('产品运行会话不存在。')
+  if (!session) throw new SfProjectCopyError("/source_7208fd017e0c2ee04a16ef00", '产品运行会话不存在。')
   if (session.kind !== 'character-interaction') return readProductRuntimeState(sessionId, throughSequence)
   const events = await readSessionEvents(session, throughSequence)
   return replayChatRuntimeEventsV1(session.initialStateJson, events, throughSequence)

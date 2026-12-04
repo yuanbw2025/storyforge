@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {
   TEXT_OPEN_WORLD_RUNTIME_DIALOGUE_WINDOW_V1,
   textOpenWorldRuntimeDialogueRecordLimitV1,
@@ -144,7 +145,7 @@ interface MemorySurfaceV1 {
 }
 
 function fail(code: string, message: string): never {
-  throw new Error(`[text-open-world-runtime-memory:${code}] ${message}`)
+  throw ((sfErrorP0, sfErrorP1) => new SfProjectCopyError("/source_576db4bf5506a900cc56bcef", `[text-open-world-runtime-memory:${sfErrorP0}] ${sfErrorP1}`, {p0: sfErrorP0, p1: sfErrorP1}))(`${(code)}`, `${(message)}`)
 }
 
 function record(value: unknown, label: string): Record<string, unknown> {

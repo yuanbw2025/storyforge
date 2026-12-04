@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { FrozenRuntimeMediaAssetV2,ProductBuildArtifactRecordV1,ProductProductionPlanTaskV3 } from '../types'
 import type { AvgVisualProductionRequirementV1 } from './media-production-contract'
 import { canonicalProductProductionJsonV2 } from '../product-production/hash'
@@ -25,7 +26,7 @@ export async function inspectAvgVisualProcessingBinding<R extends Omit<AvgVisual
 }){
   const {task,raw,artifact:a,version}=input,image=await assertAvgProcessedImageArtifactFromDefinition<R>(input.definition,a)
   const composed=image.payload.version===3
-  if(composed&&version!==2)throw new Error('[avg-composite] 只有准确 V5 编译来源可以解释局部合成')
+  if(composed&&version!==2)throw new SfProjectCopyError("/source_c2bee1487910b93c5b9458f3", '[avg-composite] 只有准确 V5 编译来源可以解释局部合成')
   const same=(a:unknown,b:unknown)=>canonicalProductProductionJsonV2(a)===canonicalProductProductionJsonV2(b)
   const q=avgRecord(JSON.parse(a.qualityJson),['schema','version','noProviderRequest','decoderVerified','processingReceiptHash','rawProducerReceiptHash',
     'sourceCompilation','sourceRule','sourceScripts','sourceContextHash',...(composed?['inputProof']:[])],version===1?'V4 processing evidence':'V5 processing evidence')
@@ -37,6 +38,6 @@ export async function inspectAvgVisualProcessingBinding<R extends Omit<AvgVisual
     ||!task.inputArtifactKeys.includes(raw.artifactKey)||!task.inputArtifactKeys.includes(input.binding.compilation.artifactKey)
     ||a.requirementKey!==null||!same(image.payload.raw,{artifactKey:raw.artifactKey,version:raw.version,contentHash:raw.contentHash,producerReceiptHash:raw.producerReceiptHash})
     ||!same(image.payload.sourceAsset,input.original)
-    ||!same(q,composed&&image.payload.version===3?{...expectedQuality,version:3,inputProof:image.payload.receipt.inputProof}:expectedQuality))throw new Error('[avg-process] 加工图没有绑定准确原图、配方、当前编译与零调用任务')
+    ||!same(q,composed&&image.payload.version===3?{...expectedQuality,version:3,inputProof:image.payload.receipt.inputProof}:expectedQuality))throw new SfProjectCopyError("/source_ac2a4cb82aeece077607a0c0", '[avg-process] 加工图没有绑定准确原图、配方、当前编译与零调用任务')
   return {...image,sourceContextHash:q.sourceContextHash as string}
 }

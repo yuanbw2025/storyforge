@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { parseAvgAssemblyBriefV1, type AvgAssemblyBriefV1 } from './assembly-contract'
 import { avgEnum, avgHash, avgProtocolBody, avgRecord } from './protocol-validation'
 import { parseAvgSoundPlanningScopeV1, type AvgSoundPlanningScopeV1 } from './sound-scope-contract'
@@ -26,17 +27,17 @@ export interface AvgSoundPlanningBriefV1 {
 
 export function parseAvgSoundPlanningBriefV1(value: unknown): AvgSoundPlanningBriefV1 {
   const r = avgRecord(avgProtocolBody(value), ['schema', 'version', 'assembly', 'aspectRatio', 'scope', 'musicBinding'], 'sound production Brief')
-  if (r.schema !== 'storyforge.avg.sound-planning-brief' || r.version !== 1) throw new Error('[avg-sound] 声音制作 Brief 版本无效')
+  if (r.schema !== 'storyforge.avg.sound-planning-brief' || r.version !== 1) throw new SfProjectCopyError("/source_170540406b7cd4986e6014a2", '[avg-sound] 声音制作 Brief 版本无效')
   const assembly = parseAvgAssemblyBriefV1(r.assembly), scope = parseAvgSoundPlanningScopeV1(r.scope)
   if (scope.templates.some(t => !assembly.sceneKeys.includes(t.consumer.sceneKey!) || !assembly.mediaAssetKeys.includes(t.assetKey))) {
-    throw new Error('[avg-sound] 声音场景和媒资必须属于本次准确组装目录')
+    throw new SfProjectCopyError("/source_dbe5aaedc4af745253e6bd98", '[avg-sound] 声音场景和媒资必须属于本次准确组装目录')
   }
   const needsMusic = scope.templates.some(t => t.source.kind === 'generate-music')
-  if (needsMusic === (r.musicBinding === null)) throw new Error('[avg-sound] 音乐路由必须准确对应本批实际生成需求')
+  if (needsMusic === (r.musicBinding === null)) throw new SfProjectCopyError("/source_e25d1b818d8f79c1644778e3", '[avg-sound] 音乐路由必须准确对应本批实际生成需求')
   let musicBinding: AvgSoundPlanningBriefV1['musicBinding'] = null
   if (r.musicBinding !== null) {
     const b = avgRecord(r.musicBinding, ['adapterId', 'requirementKey', 'bindingHash', 'endpointRouteHash'], 'local music binding')
-    if (b.adapterId !== 'storyforge.avg.local-music.v1' || b.requirementKey !== AVG_SOUND_MUSIC_CAPABILITY_V1) throw new Error('[avg-sound] 不接受未登记音乐接口或其他媒资路由')
+    if (b.adapterId !== 'storyforge.avg.local-music.v1' || b.requirementKey !== AVG_SOUND_MUSIC_CAPABILITY_V1) throw new SfProjectCopyError("/source_e1fda1cb66592cda66fb27be", '[avg-sound] 不接受未登记音乐接口或其他媒资路由')
     musicBinding = { adapterId: b.adapterId, requirementKey: b.requirementKey,
       bindingHash: avgHash(b.bindingHash, 'music binding hash'), endpointRouteHash: avgHash(b.endpointRouteHash, 'music route hash') }
   }
@@ -72,11 +73,11 @@ export type AvgSoundPlanningBrief = AvgSoundPlanningBriefV1 | AvgSoundPlanningBr
 
 export function parseAvgSoundPlanningBriefV2(value: unknown): AvgSoundPlanningBriefV2 {
   const r = avgRecord(avgProtocolBody(value), ['schema', 'version', 'assembly', 'aspectRatio', 'repair'], 'sound repair Brief')
-  if (r.schema !== 'storyforge.avg.sound-planning-brief' || r.version !== 2) throw new Error('[avg-sound-repair] 声音返修Brief版本无效')
+  if (r.schema !== 'storyforge.avg.sound-planning-brief' || r.version !== 2) throw new SfProjectCopyError("/source_25fe3589cc4fc7af5c7c3a90", '[avg-sound-repair] 声音返修Brief版本无效')
   const assembly = parseAvgAssemblyBriefV1(r.assembly), repair = parseAvgSoundLocalRepairV1(r.repair)
   const template = repair.sourceScope.templates.find(t => t.requirementKey === repair.source.requirementKey)!
   if (!assembly.sceneKeys.includes(template.consumer.sceneKey!) || !assembly.mediaAssetKeys.includes(template.assetKey)) {
-    throw new Error('[avg-sound-repair] 所选声音必须属于本次准确组装场景与媒资目录')
+    throw new SfProjectCopyError("/source_c7f8492233e957ac059f5ba5", '[avg-sound-repair] 所选声音必须属于本次准确组装场景与媒资目录')
   }
   return { schema: r.schema, version: 2, assembly,
     aspectRatio: avgEnum(r.aspectRatio, ['16:9', '4:3'] as const, 'sound repair aspect ratio'), repair }

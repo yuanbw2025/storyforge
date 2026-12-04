@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
@@ -62,11 +63,11 @@ export default function TtrpgOpenAudioPlayer(props: {
         return { element: node, dispose: silence }
       },
       follow: async (fadeMs: number, volume: number) => {
-        if (transferred || node.getAttribute('src') !== url || node.muted || !node.paused || node.volume !== 1) throw new Error('local audio follow is no longer available')
+        if (transferred || node.getAttribute('src') !== url || node.muted || !node.paused || node.volume !== 1) throw new SfProjectCopyError("/source_c787160d13215300f271339a", 'local audio follow is no longer available')
         const epoch = ++followEpoch.current
         nextFade.current = fadeMs; node.volume = volume
         try { await node.play() } catch (error) { nextFade.current = null; throw error }
-        if (followEpoch.current !== epoch || !isPlaying()) throw new Error('local audio follow was cancelled')
+        if (followEpoch.current !== epoch || !isPlaying()) throw new SfProjectCopyError("/source_1f87d5ca7c5636b6ac1af296", 'local audio follow was cancelled')
       },
     })
     register(track.clipKey, handle)

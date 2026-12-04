@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Explicit, local recovery for a mostly uniform but slightly shifted magenta
  * backdrop. This is a separate algorithm from exact-key V1 and boundary
  * unmix V2; it never changes the frozen provider request or accepts uncertain
@@ -24,7 +25,7 @@ export interface AvgForegroundEstimatedMagentaResultV3 {
   maxCompositeResidual: number
 }
 
-function fail(message: string): never { throw new Error(`[avg-foreground] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_61d26c40c927a0e1e47c99f2", `[avg-foreground] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 function borderPixels(width: number, height: number) {
   const pixels: number[] = []
   for (let x = 0; x < width; x += 1) {

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -67,7 +68,7 @@ export default function TtrpgOpenEntityModelPanel(props: { input: TtrpgOpenEntit
     try {
       if (resume && request) await resumeTtrpgOpenEntityModelDeskV1({ ...input(), requestKey: request.requestKey, aiConfig: config, signal: abort.signal })
       else {
-        if (!page || !selected || !allowed || !templates.length) throw new Error('请先选择本次原咨询、披露范围及模板，并确认预算。')
+        if (!page || !selected || !allowed || !templates.length) throw new SfProjectCopyError("/source_782d996aa775e32d0aaf1e17", '请先选择本次原咨询、披露范围及模板，并确认预算。')
         await requestTtrpgOpenEntityModelDeskV1({ ...input(), aiConfig: config, signal: abort.signal,
           expectedSequence: page.sequence, submissionKey: crypto.randomUUID(), maximumCostUsd: Number(cost), decision: 'request-this-entity-draft',
           selection: { schema: 'storyforge.ttrpg-open-entity-model-selection', version: 1,

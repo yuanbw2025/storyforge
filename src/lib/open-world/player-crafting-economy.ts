@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   TextOpenWorldActionAvailabilityV1,
   TextOpenWorldActionUnavailableCodeV1,
@@ -37,7 +38,7 @@ type Vendor = TextOpenWorldParsedModulesV1['economy']['vendors'][number]
 type TransactionKind = 'buy' | 'sell'
 
 function fail(message: string): never {
-  throw new Error(`[text-open-world-player-crafting-economy] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_73eb9e0ee7e6fba7de374bfd", `[text-open-world-player-crafting-economy] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 export type TextOpenWorldPlayerCraftingEconomyUnavailableCodeV1 =

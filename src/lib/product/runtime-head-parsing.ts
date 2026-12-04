@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Pure exact-input parsing only; never stores hashes, authority or promises. */
 export function createProductRuntimeHeadParsingV1<T>(
   parse: (json: string) => T,
@@ -7,7 +8,7 @@ export function createProductRuntimeHeadParsingV1<T>(
   if (
     !Number.isSafeInteger(limits.maxEntries) || limits.maxEntries < 1 ||
     !Number.isSafeInteger(limits.maxCodeUnits) || limits.maxCodeUnits < 1
-  ) throw new Error("Invalid runtime parsing bounds");
+  ) throw new SfProjectCopyError("/source_0e7078d781bb716933a21652", "Invalid runtime parsing bounds");
 
   const entries = new Map<string, T>();
   let retained = 0;

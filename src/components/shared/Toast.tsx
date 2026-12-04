@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { useState, useEffect, useCallback, createContext, useContext } from 'react'
 import { CheckCircle, AlertCircle, Info, X } from 'lucide-react'
 import { useTranslation } from '../../i18n'
@@ -60,7 +61,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
 
 export function useToast(): ToastContextValue {
   const ctx = useContext(ToastContext)
-  if (!ctx) throw new Error('useToast must be used within ToastProvider')
+  if (!ctx) throw new SfProjectCopyError("/source_61b7ca458ca45b23f09cb371", 'useToast must be used within ToastProvider')
   return ctx
 }
 

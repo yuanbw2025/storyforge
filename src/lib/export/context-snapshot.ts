@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /**
  * 上下文快照 — 生成一份紧凑、AI 可读的项目状态摘要
  *
@@ -45,7 +46,7 @@ export async function generateContextSnapshot(scopeInput: WorkspaceScopeLike): P
     readOwnedRows<any>(scope, 'foreshadows', { owner: 'work' }),
   ])
 
-  if (!project || !work || work.projectId !== projectId) throw new Error('工作区或作品不存在')
+  if (!project || !work || work.projectId !== projectId) throw new SfProjectCopyError("/source_03ecec1eb0e487959856be70", '工作区或作品不存在')
 
   const sections: string[] = []
 

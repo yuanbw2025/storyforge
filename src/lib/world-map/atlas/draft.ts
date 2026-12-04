@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import type { ChatMessage } from '../../types'
 import type { MapGenConfig, SpatialEntityKind } from '../engine/types'
 import { parseAtlasReference, type AtlasKind } from './geometry'
@@ -44,7 +45,7 @@ export function parseAtlasDraft(raw: string, source: string, options: { existing
     !Array.isArray(doc.features) ||
     doc.features.length > 300
   )
-    throw Error('地图草图只接受名称和至多 300 个地理要素。')
+    throw new SfProjectCopyError("/source_cb69d632a08daedf5723684c", '地图草图只接受名称和至多 300 个地理要素。')
   const features = doc.features.map((row: unknown) => {
     if (
       !Array.isArray(row) ||
@@ -52,12 +53,12 @@ export function parseAtlasDraft(raw: string, source: string, options: { existing
       typeof row[3] !== 'string' ||
       row[3].length > 4000
     )
-      throw Error('地图草图中的地理要素格式无效。')
+      throw new SfProjectCopyError("/source_51fdf65c4a266f601416dbf8", '地图草图中的地理要素格式无效。')
     const points = row[3]
       .trim()
       .split(/\s+/)
       .map((p: string) => {
-        if (!/^-?\d+(\.\d+)?,-?\d+(\.\d+)?$/.test(p)) throw Error('地图坐标必须为 x,y。')
+        if (!/^-?\d+(\.\d+)?,-?\d+(\.\d+)?$/.test(p)) throw new SfProjectCopyError("/source_55262b52ab751fca22f0b7ef", '地图坐标必须为 x,y。')
         return p.split(',').map(Number)
       })
     return { kind: row[0], name: row[1], rank: row[2], points }

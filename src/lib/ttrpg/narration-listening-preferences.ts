@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { useSyncExternalStore } from 'react'
 
 /** Presentation preference on this browser only. No manuscript, game state,
@@ -28,11 +29,11 @@ export function readTtrpgNarrationRateV1(): number {
   } catch { return TTRPG_NARRATION_DEFAULT_RATE_V1 }
 }
 export function saveTtrpgNarrationRateV1(rate: number): boolean {
-  if (!TTRPG_NARRATION_RATES_V1.some(value => value === rate)) throw new Error('请选择支持的旁白语速')
+  if (!TTRPG_NARRATION_RATES_V1.some(value => value === rate)) throw new SfProjectCopyError("/source_47a23d42d02b452253cf6af7", '请选择支持的旁白语速')
   return save({ version: 1, rate, voice: readTtrpgNarratorVoiceV1() })
 }
 export function saveTtrpgNarratorVoiceV1(voice: TtrpgNarratorVoiceV1): boolean {
-  if (!TTRPG_NARRATOR_VOICES_V1.some(value => value.id === voice)) throw new Error('请选择支持的旁白声线')
+  if (!TTRPG_NARRATOR_VOICES_V1.some(value => value.id === voice)) throw new SfProjectCopyError("/source_2bb4a4e758a2bd63a42ad13e", '请选择支持的旁白声线')
   return save({ version: 1, rate: readTtrpgNarrationRateV1(), voice })
 }
 function save(value: { version: 1; rate: number; voice: TtrpgNarratorVoiceV1 }): boolean {

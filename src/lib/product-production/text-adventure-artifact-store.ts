@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { readAgentRunV1 } from '../agent/run/event-store'
 import Dexie from 'dexie'
 import { db } from '../db/schema'
@@ -15,7 +16,7 @@ const STABLE_KEY = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/
 
 function stableKey(value: string, label: string): string {
   const normalized = value.trim()
-  if (!STABLE_KEY.test(normalized)) throw new Error(`[product-production-artifact] ${label} 无效`)
+  if (!STABLE_KEY.test(normalized)) throw ((sfErrorP010) => new SfProjectCopyError("/source_2f99a8853f462ebeebb1d7b5", `[product-production-artifact] ${sfErrorP010} 无效`, {p0: sfErrorP010}))(`${(label)}`)
   return normalized
 }
 
@@ -43,13 +44,13 @@ async function rebindBuildLocalTextAdventureMediaV1(input: {
     payload = JSON.parse(input.source.payloadJson) as Record<string, unknown>
     metadata = JSON.parse(input.source.metadataJson) as Record<string, unknown>
   } catch {
-    throw new Error(`[product-production-artifact] 文字冒险媒资缺少可重绑定 JSON:${input.source.artifactKey}`)
+    throw ((sfErrorP09) => new SfProjectCopyError("/source_cd843ac90738d5e4499e24eb", `[product-production-artifact] 文字冒险媒资缺少可重绑定 JSON:${sfErrorP09}`, {p0: sfErrorP09}))(`${(input.source.artifactKey)}`)
   }
   if (!payload || Array.isArray(payload) || payload.schema !== 'storyforge.generated-media-artifact'
     || payload.version !== 1 || typeof payload.assetKey !== 'string' || !payload.assetKey.trim()
     || !metadata || Array.isArray(metadata)
     || typeof metadata.assetKey !== 'string' || !metadata.assetKey.trim()) {
-    throw new Error(`[product-production-artifact] 文字冒险媒资缺少可重绑定生成合同:${input.source.artifactKey}`)
+    throw ((sfErrorP08) => new SfProjectCopyError("/source_3170be1c90242d71bb368e1c", `[product-production-artifact] 文字冒险媒资缺少可重绑定生成合同:${sfErrorP08}`, {p0: sfErrorP08}))(`${(input.source.artifactKey)}`)
   }
   const assetKey = `${input.productionKey}.build-${input.targetBuildNumber}.${input.source.artifactKey}`
   if (payload.assetKey === assetKey && metadata.assetKey === assetKey) {
@@ -99,19 +100,19 @@ export async function acceptProductBuildArtifact(input: {
   const scope = await resolveScope({ scope: input.scope })
   const artifactKey = stableKey(input.artifactKey, 'artifactKey')
   const requirementKey = input.requirementKey == null ? null : stableKey(input.requirementKey, 'requirementKey')
-  if (!isSha256Hash(input.inputHash)) throw new Error('[product-production-artifact] inputHash 无效')
+  if (!isSha256Hash(input.inputHash)) throw new SfProjectCopyError("/source_7fa51a72f1cb4d7db6d31d92", '[product-production-artifact] inputHash 无效')
   if (input.producerReceiptHash != null && !isSha256Hash(input.producerReceiptHash)) {
-    throw new Error('[product-production-artifact] producerReceiptHash 无效')
+    throw new SfProjectCopyError("/source_355fb991a57033690c9e215a", '[product-production-artifact] producerReceiptHash 无效')
   }
   const payloadJson = boundedJson(input.payload, 'payload')
   const metadataJson = boundedJson(input.metadata ?? {}, 'metadata')
   const qualityJson = boundedJson(input.quality ?? {}, 'quality')
   const rightsJson = boundedJson(input.rights ?? {}, 'rights')
   const contentHash = input.contentHash ?? await hashProductProductionValueV2(JSON.parse(payloadJson))
-  if (!isSha256Hash(contentHash)) throw new Error('[product-production-artifact] contentHash 无效')
+  if (!isSha256Hash(contentHash)) throw new SfProjectCopyError("/source_f5b91cfecf832b2059f5ce46", '[product-production-artifact] contentHash 无效')
   const byteSize = input.byteSize ?? new TextEncoder().encode(payloadJson).byteLength
   if (!Number.isInteger(byteSize) || byteSize < 0 || byteSize > 100 * 1024 * 1024) {
-    throw new Error('[product-production-artifact] byteSize 无效')
+    throw new SfProjectCopyError("/source_265eb2e321c85ba902408532", '[product-production-artifact] byteSize 无效')
   }
   const professional = isAvgProfessionalArtifactV1({ artifactKey, payload: input.payload, metadata: input.metadata })
   return db.transaction('rw', scopeTransactionTables(
@@ -120,15 +121,15 @@ export async function acceptProductBuildArtifact(input: {
   ), async () => {
     const build = await db.productBuilds.get(input.buildId)
     if (!build || !await assertRecordInScope(scope, 'productBuilds', build, { owner: 'work' })) {
-      throw new Error('[product-production-artifact] Build 不存在或跨 Work')
+      throw new SfProjectCopyError("/source_b4e51fef6afd502633e7b488", '[product-production-artifact] Build 不存在或跨 Work')
     }
     if (build.controlEpoch !== input.controlEpoch || ['paused', 'cancelled', 'failed', 'archived', 'released'].includes(build.status)) {
-      throw new Error('[product-production-artifact] Build epoch 已过期或不可写')
+      throw new SfProjectCopyError("/source_6b8409ade088e642fc41ca01", '[product-production-artifact] Build epoch 已过期或不可写')
     }
     if (professional) {
       const production = await db.productProductions.get(build.productionId)
       if (!production || !await assertRecordInScope(scope, 'productProductions', production, { owner: 'work' })) {
-        throw new Error('[product-production-artifact] Production 不存在或跨 Work')
+        throw new SfProjectCopyError("/source_defe52fe3fa0a5fa915ea418", '[product-production-artifact] Production 不存在或跨 Work')
       }
       assertAvgProfessionalArtifactAdmissionV1({ productType: production.productType, artifactKey,
         kind: input.kind, payload: input.payload, metadata: input.metadata ?? {} })
@@ -144,7 +145,7 @@ export async function acceptProductBuildArtifact(input: {
       } catch { /* malformed contracts are rejected below */ }
       if (!run || run.productBuildId !== build.id || run.projectId !== scope.projectId
         || run.workId !== scope.workId || runControlEpoch !== input.controlEpoch) {
-        throw new Error('[product-production-artifact] producer Run 不属于当前 Build/epoch')
+        throw new SfProjectCopyError("/source_6f996ff108ce5137990a805d", '[product-production-artifact] producer Run 不属于当前 Build/epoch')
       }
     }
     if (input.blobObjectId != null) {
@@ -152,10 +153,10 @@ export async function acceptProductBuildArtifact(input: {
       if (!blob || !await assertRecordInScope(scope, 'mediaBlobObjects', blob, { owner: 'work' })
         || blob.storageState !== 'ready' || blob.contentHash !== contentHash
         || blob.byteSize !== byteSize || blob.mimeType !== input.mimeType) {
-        throw new Error('[product-production-artifact] 媒资对象与 Artifact 不一致')
+        throw new SfProjectCopyError("/source_7009b20477e2f988701ca5d0", '[product-production-artifact] 媒资对象与 Artifact 不一致')
       }
     } else if (input.mimeType != null) {
-      throw new Error('[product-production-artifact] 非媒资 Artifact 不能声明 mimeType')
+      throw new SfProjectCopyError("/source_0519ffc11a8de3c053f4eee2", '[product-production-artifact] 非媒资 Artifact 不能声明 mimeType')
     }
     const rows = await db.productBuildArtifacts.where('buildId').equals(build.id!).toArray()
     const same = rows.find(row => row.artifactKey === artifactKey && row.contentHash === contentHash
@@ -244,10 +245,10 @@ export async function carryForwardProductBuildArtifactsToEpochV1(input: {
   const scope = await resolveScope({ scope: input.scope })
   if (!Number.isInteger(input.fromControlEpoch) || !Number.isInteger(input.toControlEpoch)
     || input.fromControlEpoch < 0 || input.toControlEpoch <= input.fromControlEpoch) {
-    throw new Error('[product-production-artifact] carry-forward epoch 无效')
+    throw new SfProjectCopyError("/source_7bbb842ff88fd0a202a5ff1a", '[product-production-artifact] carry-forward epoch 无效')
   }
   const keys = [...new Set(input.artifactKeys.map(value => stableKey(value, 'artifactKey')))]
-  if (keys.length !== input.artifactKeys.length) throw new Error('[product-production-artifact] carry-forward keys 重复')
+  if (keys.length !== input.artifactKeys.length) throw new SfProjectCopyError("/source_b93237c88e1c92e0fca63cae", '[product-production-artifact] carry-forward keys 重复')
   const importProofs = await verifiedHumanImportCarryProofsV1(input)
   const hasImportProof = (row: ProductBuildArtifactRecordV1) => row.id != null
     && importProofs.get(row.id) === canonicalProductProductionJsonV2(row)
@@ -258,11 +259,11 @@ export async function carryForwardProductBuildArtifactsToEpochV1(input: {
     if (!build || !await assertRecordInScope(scope, 'productBuilds', build, { owner: 'work' })
       || build.controlEpoch !== input.toControlEpoch
       || ['cancelled', 'failed', 'archived', 'released'].includes(build.status)) {
-      throw new Error('[product-production-artifact] carry-forward Build/epoch 不可写')
+      throw new SfProjectCopyError("/source_551a6804a42fda163e10a451", '[product-production-artifact] carry-forward Build/epoch 不可写')
     }
     const production = await db.productProductions.get(build.productionId)
     if (!production || !await assertRecordInScope(scope, 'productProductions', production, { owner: 'work' })) {
-      throw new Error('[product-production-artifact] carry-forward Production 缺失或跨 Work')
+      throw new SfProjectCopyError("/source_6b39acad345826d302663d08", '[product-production-artifact] carry-forward Production 缺失或跨 Work')
     }
     const productionKey = production.productType === 'text-adventure' ? production.productionKey : null
     const allRows = await db.productBuildArtifacts.where('buildId').equals(build.id!).toArray()
@@ -274,7 +275,7 @@ export async function carryForwardProductBuildArtifactsToEpochV1(input: {
         && (row.status === 'accepted' || row.status === 'carried-forward'
           || (input.allowInvalidSourceAtFromEpoch === true && row.status === 'invalid')))
       if (immediate.length > 1) {
-        throw new Error(`[product-production-artifact] carry-forward 当前来源 key 不唯一:${artifactKey}`)
+        throw ((sfErrorP07) => new SfProjectCopyError("/source_36697c4fc34460a4fc5a0e90", `[product-production-artifact] carry-forward 当前来源 key 不唯一:${sfErrorP07}`, {p0: sfErrorP07}))(`${(artifactKey)}`)
       }
       let source = immediate[0]
       // A previous recovery may have skipped an import solely because its
@@ -285,7 +286,7 @@ export async function carryForwardProductBuildArtifactsToEpochV1(input: {
           && row.controlEpoch <= input.fromControlEpoch && hasImportProof(row))
           .sort((left, right) => right.controlEpoch - left.controlEpoch || right.version - left.version)
         if (imports.filter(row => row.controlEpoch === imports[0]?.controlEpoch).length > 1) {
-          throw new Error(`[product-production-artifact] import 来源不唯一:${artifactKey}`)
+          throw ((sfErrorP06) => new SfProjectCopyError("/source_e24ae7cb3c56d8431c3b1e20", `[product-production-artifact] import 来源不唯一:${sfErrorP06}`, {p0: sfErrorP06}))(`${(artifactKey)}`)
         }
         source = imports[0]
       }
@@ -300,7 +301,7 @@ export async function carryForwardProductBuildArtifactsToEpochV1(input: {
         const latest = latestEpoch == null
           ? [] : historical.filter(row => row.controlEpoch === latestEpoch)
         if (latest.length > 1) {
-          throw new Error(`[product-production-artifact] carry-forward 历史来源 key 不唯一:${artifactKey}`)
+          throw ((sfErrorP05) => new SfProjectCopyError("/source_b48120b901d2129799cd73f3", `[product-production-artifact] carry-forward 历史来源 key 不唯一:${sfErrorP05}`, {p0: sfErrorP05}))(`${(artifactKey)}`)
         }
         source = latest[0]
       }
@@ -314,7 +315,7 @@ export async function carryForwardProductBuildArtifactsToEpochV1(input: {
         && (row.status === 'accepted' || row.status === 'carried-forward'))
       if (current) {
         if (current.contentHash !== source.contentHash) {
-          throw new Error(`[product-production-artifact] carry-forward 当前 epoch 内容冲突:${source.artifactKey}`)
+          throw ((sfErrorP04) => new SfProjectCopyError("/source_32a56810c1c504b036879fd0", `[product-production-artifact] carry-forward 当前 epoch 内容冲突:${sfErrorP04}`, {p0: sfErrorP04}))(`${(source.artifactKey)}`)
         }
         carried.push(current)
         continue
@@ -324,7 +325,7 @@ export async function carryForwardProductBuildArtifactsToEpochV1(input: {
         if (!blob || !await assertRecordInScope(scope, 'mediaBlobObjects', blob, { owner: 'work' })
           || blob.storageState !== 'ready' || blob.contentHash !== source.contentHash
           || blob.mimeType !== source.mimeType || blob.byteSize !== source.byteSize) {
-          throw new Error(`[product-production-artifact] carry-forward 媒资对象损坏:${source.artifactKey}`)
+          throw ((sfErrorP03) => new SfProjectCopyError("/source_c23b4fff3aab2b31aef23949", `[product-production-artifact] carry-forward 媒资对象损坏:${sfErrorP03}`, {p0: sfErrorP03}))(`${(source.artifactKey)}`)
         }
       }
       const version = Math.max(0, ...allRows.filter(row => row.artifactKey === source.artifactKey)
@@ -380,11 +381,11 @@ export async function carryForwardProductBuildArtifactsAcrossBuildsV1(input: {
   const scope = await resolveScope({ scope: input.scope })
   if (input.sourceBuildId === input.targetBuildId || !Number.isInteger(input.targetControlEpoch)
     || input.targetControlEpoch < 0) {
-    throw new Error('[product-production-artifact] cross-build carry-forward 参数无效')
+    throw new SfProjectCopyError("/source_27475944fcba2c4f441bd2d4", '[product-production-artifact] cross-build carry-forward 参数无效')
   }
   const keys = [...new Set(input.artifactKeys.map(value => stableKey(value, 'artifactKey')))]
   if (!keys.length || keys.length !== input.artifactKeys.length) {
-    throw new Error('[product-production-artifact] cross-build carry-forward keys 为空或重复')
+    throw new SfProjectCopyError("/source_e720bb470be57322b0109c3e", '[product-production-artifact] cross-build carry-forward keys 为空或重复')
   }
   return db.transaction('rw', scopeTransactionTables(
     db.productProductions, db.productBuilds, db.productBuildArtifacts, db.mediaBlobObjects,
@@ -434,11 +435,11 @@ export async function carryForwardProductBuildArtifactsAcrossBuildsV1(input: {
       || (!['preview-ready', 'release-ready', 'released'].includes(sourceBuild.status)
         && !recoverySourceAllowed)
       || ['cancelled', 'failed', 'archived', 'released'].includes(targetBuild.status)) {
-      throw new Error('[product-production-artifact] cross-build 来源/目标关系不可复用')
+      throw new SfProjectCopyError("/source_a975fcc18d0eabe1d33f30a3", '[product-production-artifact] cross-build 来源/目标关系不可复用')
     }
     const production = await db.productProductions.get(targetBuild.productionId)
     if (!production || !await assertRecordInScope(scope, 'productProductions', production, { owner: 'work' })) {
-      throw new Error('[product-production-artifact] cross-build Production 缺失或跨 Work')
+      throw new SfProjectCopyError("/source_7d27808503aeac96c6350379", '[product-production-artifact] cross-build Production 缺失或跨 Work')
     }
     const productionKey = production.productType === 'text-adventure' ? production.productionKey : null
     const [sourceRows, targetRows] = await Promise.all([
@@ -466,14 +467,14 @@ export async function carryForwardProductBuildArtifactsAcrossBuildsV1(input: {
       qualityRollbackVerified = verifiedReviews.length === 1
     }
     if (!qualityRollbackVerified) {
-      throw new Error('[product-production-artifact] cross-build 无效审查回滚证据不可验证')
+      throw new SfProjectCopyError("/source_762b08104681cbc589991ea0", '[product-production-artifact] cross-build 无效审查回滚证据不可验证')
     }
     const sources = sourceRows.filter(row => keys.includes(row.artifactKey)
       && row.controlEpoch === sourceControlEpoch
       && (row.status === 'accepted' || row.status === 'carried-forward'
         || (requestedQualityRollback != null && row.status === 'invalid')))
     if (sources.length !== keys.length || new Set(sources.map(row => row.artifactKey)).size !== keys.length) {
-      throw new Error('[product-production-artifact] cross-build 来源 Artifact 不完整或不唯一')
+      throw new SfProjectCopyError("/source_ba29b67654422e4b3f7e87f9", '[product-production-artifact] cross-build 来源 Artifact 不完整或不唯一')
     }
     const carried: ProductBuildArtifactRecordV1[] = []
     const now = Date.now()
@@ -483,7 +484,7 @@ export async function carryForwardProductBuildArtifactsAcrossBuildsV1(input: {
         && (row.status === 'accepted' || row.status === 'carried-forward'))
       if (existing) {
         if (existing.contentHash !== source.contentHash || existing.parentArtifactHash !== source.contentHash) {
-          throw new Error(`[product-production-artifact] cross-build 当前内容冲突:${source.artifactKey}`)
+          throw ((sfErrorP02) => new SfProjectCopyError("/source_0f65c1569720432965b4c22b", `[product-production-artifact] cross-build 当前内容冲突:${sfErrorP02}`, {p0: sfErrorP02}))(`${(source.artifactKey)}`)
         }
         carried.push(existing)
         continue
@@ -493,7 +494,7 @@ export async function carryForwardProductBuildArtifactsAcrossBuildsV1(input: {
         if (!blob || !await assertRecordInScope(scope, 'mediaBlobObjects', blob, { owner: 'work' })
           || blob.storageState !== 'ready' || blob.contentHash !== source.contentHash
           || blob.mimeType !== source.mimeType || blob.byteSize !== source.byteSize) {
-          throw new Error(`[product-production-artifact] cross-build 媒资对象损坏:${source.artifactKey}`)
+          throw ((sfErrorP0) => new SfProjectCopyError("/source_2aab985fd165f11272af1775", `[product-production-artifact] cross-build 媒资对象损坏:${sfErrorP0}`, {p0: sfErrorP0}))(`${(source.artifactKey)}`)
         }
       }
       const version = Math.max(0, ...targetRows.filter(row => row.artifactKey === source.artifactKey)

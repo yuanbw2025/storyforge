@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { APP_BUILD_ID } from '../version'
 import { readRuntimeDiagnosticErrors } from './runtime-errors'
 import { parseFailureSummary, type FailureSummary } from './failure-summary'
@@ -20,6 +21,6 @@ export async function buildFailureSummary(): Promise<FailureSummary> {
   const report = parseFailureSummary({ format: 'storyforge-failure-summary', version: 1,
     application: APP_BUILD_ID, platform, browser,
     errors: readRuntimeDiagnosticErrors().slice(-5).map(error => ({ ...error, frames: error.frames.slice(0, 3) })), launcher })
-  if (!report) throw new Error('诊断摘要格式不可用')
+  if (!report) throw new SfProjectCopyError("/source_6466d4dd3ac27e5db7545321", '诊断摘要格式不可用')
   return report
 }

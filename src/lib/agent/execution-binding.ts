@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { AgentSkillDefinitionV1 } from './skill-registry'
 import { assertRegisteredFullCaptureProfileV2, resolveAgentSkillContextSourceKeysV1 } from './skill-registry'
 import { getAgentToolSchemaSnapshotV1 } from './tool-registry'
@@ -51,7 +52,7 @@ export function parseTaskRequestBindingV2(value: unknown, skillId: string): Task
   if (!['world-origin.codex-extract.v2', 'world-origin.worldview-field.v2', 'prose.generate.v2', 'prose.continue.v2'].includes(skillId)
     || Object.keys(row).sort().join('|') !== ['version','planHash','materialAllocationHash'].sort().join('|')
     || row.version !== 'task-request-binding-v2' || typeof row.planHash !== 'string' || !/^[a-f0-9]{64}$/.test(row.planHash)
-    || typeof row.materialAllocationHash !== 'string' || !/^[a-f0-9]{64}$/.test(row.materialAllocationHash)) throw new Error('完整请求Skill绑定无效。')
+    || typeof row.materialAllocationHash !== 'string' || !/^[a-f0-9]{64}$/.test(row.materialAllocationHash)) throw new SfProjectCopyError("/source_b2584ddc078fcc76de0c7eb9", '完整请求Skill绑定无效。')
   return { version: 'task-request-binding-v2', planHash: row.planHash, materialAllocationHash: row.materialAllocationHash }
 }
 function taskRequestPolicyBodyV2(definition: AgentSkillDefinitionV2, taskRequest?: TaskRequestBindingV2) {
@@ -64,7 +65,7 @@ function taskRequestPolicyBodyV2(definition: AgentSkillDefinitionV2, taskRequest
 }
 
 function failV2(message: string): never {
-  throw new Error(`[agent-skill-binding-v2] ${message}`)
+  throw ((sfErrorP02) => new SfProjectCopyError("/source_547e2944be3d9cce65b189e5", `[agent-skill-binding-v2] ${sfErrorP02}`, {p0: sfErrorP02}))(`${(message)}`)
 }
 
 function toSkillDefinitionV2(skill: AgentSkillDefinitionV1): AgentSkillDefinitionV2 {
@@ -381,7 +382,7 @@ export function assertAgentSkillExecutionBindingV1(
     || !AGENT_TOOL_SCHEMA_BINDING_HISTORY_V1.some(pair => (
       pair.version === binding.toolSchemaVersion && pair.hash === binding.toolSchemaHash
     ))
-  ) throw new Error(`${label} 与当前 Skill/Prompt/Tool 版本不一致`)
+  ) throw ((sfErrorP0) => new SfProjectCopyError("/source_fc393015c4091b7ba20f9098", `${sfErrorP0} 与当前 Skill/Prompt/Tool 版本不一致`, {p0: sfErrorP0}))(`${(label)}`)
 }
 
 export async function verifyAgentToolSchemaBindingV1(): Promise<boolean> {

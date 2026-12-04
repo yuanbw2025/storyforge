@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Historical proof may be checked internally without disclosing unrevealed GM prose or kernel state. */
 import type { WorkspaceScope } from '../types'
 import { assertTtrpgOpenSituationRequesterV1 } from './open-generated-situation-candidate'
@@ -16,14 +17,14 @@ export async function readTtrpgOpenPublicSessionSituationAuditV1(input: { scope:
   try {
     const loaded = await assertTtrpgOpenSituationRequesterV1(input), run = loaded.runtime.openRun!
     const receipt = run.situationReceipts?.find(row => row.template.templateKey === input.templateKey)
-    if (receipt?.version !== 2 || !loaded.seat?.actorKey || !ttrpgOpenSessionSituationActorAccessV1(run, input.templateKey, loaded.seat.actorKey)) throw new Error('scope')
+    if (receipt?.version !== 2 || !loaded.seat?.actorKey || !ttrpgOpenSessionSituationActorAccessV1(run, input.templateKey, loaded.seat.actorKey)) throw new SfProjectCopyError("/source_10d702932d7286de4916cb86", 'scope')
     await verifyTtrpgOpenSessionSituationHashesV1([receipt])
     const origin = await parseTtrpgOpenRunOriginV1(receipt.runOriginJson), bodies = new Map<string, string>()
     for (const event of origin.events) {
       if (event.type !== 'evidence.artifact.recorded') continue
       const ref = event.payload, key = ref.artifactKind + ':' + ref.contentHash
       const content = bodies.get(key) ?? await readAgentRunArtifactExactV1({ projectId: input.scope.projectId, artifactKind: ref.artifactKind, contentHash: ref.contentHash })
-      if (new TextEncoder().encode(content).byteLength !== ref.byteLength) throw new Error('bytes')
+      if (new TextEncoder().encode(content).byteLength !== ref.byteLength) throw new SfProjectCopyError("/source_277089d91c0bdf4f2e6862ba", 'bytes')
       bodies.set(key, content)
     }
     const snapshots: unknown[] = [...bodies.entries()].filter(([key]) => key.startsWith('source-snapshot:')).map(([, body]) => JSON.parse(body))
@@ -40,7 +41,7 @@ export async function readTtrpgOpenPublicSessionSituationAuditV1(input: { scope:
       || candidate.review?.basisHash !== receipt.model.basisHash || candidate.visibilityHash !== receipt.model.contextHash
       || evidence.manifest.runId !== origin.sourceRunId || evidence.manifest.scope.projectId !== origin.sourceProjectId
       || evidence.manifest.scope.workspaceUid !== origin.workspaceUid || evidence.manifest.scope.worldCode !== origin.worldCode
-      || evidence.manifest.scope.workCode !== origin.workCode || !await verifyContextManifestIntegrityV2(evidence.manifest)) throw new Error('binding')
+      || evidence.manifest.scope.workCode !== origin.workCode || !await verifyContextManifestIntegrityV2(evidence.manifest)) throw new SfProjectCopyError("/source_80f70afeef3caa57646fd20a", 'binding')
     const kernelBody = bodies.get('source-snapshot:' + evidence.publicKernelHash)
     if (!kernelBody || !evidence.publicKernelHash) throw new Error('original-kernel')
     const kernel = await verifyTtrpgOpenPublicSituationKernelV1({ snapshot: JSON.parse(kernelBody) as TtrpgOpenPublicSituationKernelV1,
@@ -64,5 +65,5 @@ export async function readTtrpgOpenPublicSessionSituationAuditV1(input: { scope:
       title: receipt.template.title, sourceRef: receipt.sourceRef, authorizationRef: receipt.authorizationRef,
       originalRequestKey: receipt.model.requestKey, originalCandidateHash: receipt.model.candidateHash,
       originalSharedBasisHash: receipt.disclosure.authorization.basisHash }
-  } catch { throw new Error('当前不能核验该共同局势的完整原始采用记录；未授予发送、采用或私域正文读取权限。') }
+  } catch { throw new SfProjectCopyError("/source_dc53ee78a279b4b3a20d32d1", '当前不能核验该共同局势的完整原始采用记录；未授予发送、采用或私域正文读取权限。') }
 }

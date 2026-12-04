@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type JSZip from 'jszip'
 
 /** Read-only XLSX v1 projection. Coordinates replace a dense grid, so even XFD1048576
@@ -12,7 +13,7 @@ const PACKAGE_REL = 'http://schemas.openxmlformats.org/package/2006/relationship
 const NOTICE = 'XLSX：保留工作表、单元格坐标和合并区域；公式仅保留原式与缓存值，不重新计算。数值与日期保留底层原值和样式编号；图片、图表、批注及排版未提取，请对照原件。'
 type Entry = { size: number; crc: number }
 
-function invalid(detail: string): never { throw new Error(`XLSX 无法完整解析：${detail}；原文件未改动，请在 Excel / WPS 修复或另存后重试。`) }
+function invalid(detail: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_2b04d637f1e270f78197d16f", `XLSX 无法完整解析：${sfErrorP0}；原文件未改动，请在 Excel / WPS 修复或另存后重试。`, {p0: sfErrorP0}))(`${(detail)}`) }
 function safePath(path: string) {
   return path.length > 0 && !/[\\\u0000]/.test(path) && !path.startsWith('/')
     && path.split('/').every(part => part !== '..' && part !== '.')
@@ -74,12 +75,12 @@ async function readPart(zip: JSZip, entries: Map<string, Entry>, path: string, s
     stream.on('data', chunk => {
       if (settled) return
       size += chunk.length
-      if (size > entry.size || size > MAX_PART) { fail(new Error('XLSX 实际展开内容超过声明上限，未返回部分内容。')); return }
+      if (size > entry.size || size > MAX_PART) { fail(new SfProjectCopyError("/source_2ef298c37116c94ed278a8ae", 'XLSX 实际展开内容超过声明上限，未返回部分内容。')); return }
       for (const byte of chunk) crc = crcTable[(crc ^ byte) & 255] ^ (crc >>> 8)
       chunks.push(chunk)
     }).on('error', fail).on('end', () => {
       if (settled) return
-      if (size !== entry.size || ((crc ^ 0xffffffff) >>> 0) !== entry.crc) { fail(new Error('XLSX 文件内容校验失败。')); return }
+      if (size !== entry.size || ((crc ^ 0xffffffff) >>> 0) !== entry.crc) { fail(new SfProjectCopyError("/source_ea5bac7870e4480ca90190ea", 'XLSX 文件内容校验失败。')); return }
       settled = true; signal?.removeEventListener('abort', abort)
       const data = new Uint8Array(size)
       let offset = 0

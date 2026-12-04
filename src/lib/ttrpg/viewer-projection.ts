@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   RulePackV1,
   ProductRuntimeState,
@@ -639,7 +640,7 @@ export function createTtrpgAutomaticSessionRecapsV2(input: {
 }
 
 function fail(message: string): never {
-  throw new Error(`[ttrpg-viewer] ${message}`);
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_e8cc94e3e07772ffbd76c92b", `[ttrpg-viewer] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`);
 }
 
 /**

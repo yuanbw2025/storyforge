@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {chatCanFollowThreadV1} from './narrative-thread-followup'
 import type {CharacterInteractionRuntimeState} from '../types'
 import type {ChatNarrativeTriggerStateV1, ChatNarrativeTriggerV1, ChatTurnDirectionV1} from '../types/chat-narrative'
@@ -67,7 +68,7 @@ export function createChatScheduledDirectionV1(state: CharacterInteractionRuntim
   const participantKeys = chatSchedulingPoolV1(state, input.kind, input.sourceSequence).filter(key => !input.audienceParticipantKeys || input.audienceParticipantKeys.includes(key))
   const eligible = ['player-seed', 'player-response'].includes(input.kind) ? participantKeys : participantKeys.filter(key => chatCanFollowThreadV1(state, key, {kind: input.kind, actionSequences: []}) || chatHasPendingPlayerFollowupV1(state, key) || state.chatNarrative!.situation.goals.some(g => g.actorKey === key && g.status === 'active'))
   const actorKey = choose(state, eligible, input.mode, undefined, participantKeys)
-  if (!actorKey) throw new Error('当前没有能听到这轮对话且仍有可推进目标的角色；可指定角色或提出新情境。')
+  if (!actorKey) throw new SfProjectCopyError("/source_749bb862252c13796efbb490", '当前没有能听到这轮对话且仍有可推进目标的角色；可指定角色或提出新情境。')
   return {actorKey, actionLimit: input.actionLimit, scheduling: {mode: input.mode, participantKeys}}
 }
 
@@ -85,5 +86,5 @@ export function nextChatScheduledActorV1(state: CharacterInteractionRuntimeState
 }
 
 export function assertChatTurnActorV1(state: CharacterInteractionRuntimeState, trigger: ChatNarrativeTriggerStateV1, actorKey: string): void {
-  if (trigger.direction && nextChatScheduledActorV1(state, trigger) !== actorKey) throw new Error('行动角色与本轮明确选择或调度结果不一致。')
+  if (trigger.direction && nextChatScheduledActorV1(state, trigger) !== actorKey) throw new SfProjectCopyError("/source_e6aab94fa6d29b5507611243", '行动角色与本轮明确选择或调度结果不一致。')
 }

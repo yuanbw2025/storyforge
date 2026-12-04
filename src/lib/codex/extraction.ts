@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { CodexCategory, CodexEntry, CodexFieldDef } from '../types/codex'
 import { filterCodexEntriesByWorld, parseFieldSchema } from '../types/codex'
 import type { WorkspaceScope } from '../types/world-ownership'
@@ -62,7 +63,7 @@ function assertFieldSchema(fields: CodexFieldDef[]): void {
       || !['text', 'longtext', 'select', 'number', 'ref'].includes(field.type)
       || keys.has(field.key)
       || (field.options != null && (!Array.isArray(field.options) || field.options.some(option => typeof option !== 'string')))
-    ) throw new Error(`Codex 分类字段 schema 第 ${index + 1} 项无效。`)
+    ) throw ((sfErrorP0) => new SfProjectCopyError("/source_5fa5fe2690044848a15e9982", `Codex 分类字段 schema 第 ${sfErrorP0} 项无效。`, {p0: sfErrorP0}))(`${(index + 1)}`)
     keys.add(field.key)
   }
 }
@@ -122,7 +123,7 @@ export async function readCodexExtractionBaselineV1(input: {
     readOwnedRows<CodexEntry>(input.scope, 'codexEntries', { owner: 'world' }),
   ])
   const category = categories.find(row => row.id === input.categoryId)
-  if (!category?.id) throw new Error('目标 Codex 分类不存在或不属于当前 World。')
+  if (!category?.id) throw new SfProjectCopyError("/source_a7b3e0672d1ee4b59c7b0302", '目标 Codex 分类不存在或不属于当前 World。')
   const scoped = filterCodexEntriesByWorld(entries, input.worldGroupId)
     .filter(row => row.id != null && row.categoryId === input.categoryId)
     .map(row => entrySnapshot(row as CodexEntry & { id: number }))

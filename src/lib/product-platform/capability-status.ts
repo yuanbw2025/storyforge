@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 export const PRODUCT_PLATFORM_ROLLOUT_STAGES_V1 = [
   'disabled',
   'developer',
@@ -109,7 +110,7 @@ export function getProductPlatformCapabilityStatusV1(
   id: ProductPlatformCapabilityIdV1,
 ): ProductPlatformCapabilityStatusV1 {
   const capability = CAPABILITY_BY_ID.get(id)
-  if (!capability) throw new Error(`[product-platform-capability] 未登记能力:${id}`)
+  if (!capability) throw ((sfErrorP0) => new SfProjectCopyError("/source_7c506df4dcab976969b00931", `[product-platform-capability] 未登记能力:${sfErrorP0}`, {p0: sfErrorP0}))(`${(id)}`)
   return structuredClone(capability)
 }
 

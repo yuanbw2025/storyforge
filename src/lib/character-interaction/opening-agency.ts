@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { LangCode } from '../../i18n/catalog'
 import { productProductionText } from '../../i18n/product-production'
 import type {ChatSituationCandidatesV1} from './narrative-production'
@@ -14,7 +15,7 @@ export interface ChatOpeningAgencyV2 {
   unresolved: string
 }
 export function parseChatOpeningAgencyV2(value: unknown, option: ChatSituationCandidatesV1['options'][number]): ChatOpeningAgencyV2 {
-  const fail = (message: string): never => {throw new Error(`[chat-opening-agency] ${message}`)}
+  const fail = (message: string): never => {throw ((sfErrorP0) => new SfProjectCopyError("/source_0de283e6b8391656dd0adc9b", `[chat-opening-agency] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)}
   if (!value || typeof value !== 'object' || Array.isArray(value)) fail('缺少可核验的行动机会')
   const row = value as Record<string, unknown>
   if (Object.keys(row).sort().join(',') !== 'actorKey,basisFactKeys,expectedChange,goalKey,mode,possibilityIndex,unresolved') fail('行动机会字段不完整')

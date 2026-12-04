@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -146,7 +147,7 @@ export default function NarrativeAnnotationPanel({ project, onBack }: { project:
     if (!scope || !targetEntry) return
     if (!isAIConfigReady(config)) throw new Error(getAIConfigRequiredMessage(config))
     const work = await db.works.get(scope.workId)
-    if (!work) throw new Error('当前作品不存在')
+    if (!work) throw new SfProjectCopyError("/source_f760417032fa9e171ca64c59", '当前作品不存在')
     const generated = await generateNarrativeAnnotationCandidateV1({ scope, aiConfig: config, instruction,
       selection: { table: targetEntry.tableName, sourceUid: targetEntry.documentId,
         owner: { kind: 'work', workCode: work.code }, entryKeys: selected } })

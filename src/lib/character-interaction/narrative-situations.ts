@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {parseChatFactDiscoveriesV1, applyChatFactDiscoveriesV1} from './narrative-discovery'
 import {parseChatInquiryResultV1, parseChatInquiryReviewV1, chatInquiryReviewPassedV1, applyChatInquiryResultV1} from './narrative-inquiry'
 import {parseChatInquiryEvidenceVersionV1} from './inquiry-evidence'
@@ -12,7 +13,7 @@ import {chatSituationConstructionBlockedV1, chatSituationConstructionRequestV1} 
 import {chatRelationshipEvidenceV1} from './narrative-relationships'
 import {assertChatTurnAudienceV1, chatTurnAudienceBoundaryV1, chatTurnAudienceGuidanceV1, chatTurnHasPrivateSceneBoundaryV1} from './narrative-audience'
 
-function fail(message: string): never {throw new Error(`[chat-situation] ${message}`)}
+function fail(message: string): never {throw ((sfErrorP0) => new SfProjectCopyError("/source_71f6e46354670bca93b61f96", `[chat-situation] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)}
 function object(value: unknown, fields: string): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)
     || Object.keys(value).sort().join(',') !== fields.split(',').sort().join(',')) fail('情境字段不在允许闭集')

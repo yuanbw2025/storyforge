@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useRef, useState } from 'react'
 import { listTextOpenWorldCreatorBriefRunsV1, type TextOpenWorldCreatorBriefSessionV1 } from '../../lib/open-world/creator-brief'
@@ -30,7 +31,7 @@ export default function TextOpenWorldCreatorBriefEvidence({ session }: { session
     setEvidence(''); setError('')
     try {
       const snapshot = await readAgentRunV1(session.scope, runId)
-      if (snapshot.run.conversationId !== session.conversation.id) throw new Error('调用证据不属于此原会谈。')
+      if (snapshot.run.conversationId !== session.conversation.id) throw new SfProjectCopyError("/source_0199f7268932fc1aa24663d5", '调用证据不属于此原会谈。')
       const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(session.scope, runId)
         .then(value => ({ state: 'verified', resumePayload: value?.resumePayload ?? null }))
         .catch(cause => ({ state: 'invalid', diagnostic: cause instanceof Error ? cause.message : String(cause) }))

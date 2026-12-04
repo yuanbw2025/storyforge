@@ -1,0 +1,42 @@
+import { useCallback, useState } from 'react'
+import { getLang, useTranslation } from './index'
+import type { LangCode } from './catalog'
+import { displayTranslation, translate } from './core'
+import { LocalizedDomainError } from './domain-error'
+import { LocalizedMessageError } from './message-error'
+import { ProjectCopyError, ProjectCopyText } from './project-copy-value'
+
+class ProjectUiErrorText {
+  constructor(readonly error: LocalizedDomainError | LocalizedMessageError | ProjectCopyError, readonly prefix: string) {}
+  formatNative(locale: LangCode): string { return this.prefix + messageText(this.error, locale) }
+}
+
+export type ProjectUiMessage = string | LocalizedDomainError | LocalizedMessageError | ProjectCopyError | ProjectCopyText | ProjectUiErrorText
+export type ProjectUiMessageSetter = (value: ProjectUiMessage | ((previous: string) => ProjectUiMessage)) => void
+
+/** Only known project errors retain identities; all other values use the
+ * caller's original diagnostic conversion, without guessing their language. */
+export function preserveProjectUiMessage(value: unknown, legacyDisplay: ProjectUiMessage, style: 'message' | 'string' = 'message'): ProjectUiMessage {
+  if (value instanceof ProjectCopyText) return value
+  if (value instanceof LocalizedDomainError || value instanceof LocalizedMessageError || value instanceof ProjectCopyError) {
+    return style === 'string' ? new ProjectUiErrorText(value, value.name ? value.name + ': ' : '') : value
+  }
+  return legacyDisplay
+}
+
+function messageText(value: ProjectUiMessage, locale: LangCode): string {
+  if (typeof value === 'string') return value
+  if (value instanceof LocalizedMessageError) return translate(locale, value.key, value.params)
+  return displayTranslation(locale, () => value.formatNative(locale), { strict: import.meta.env.DEV })
+}
+
+/** Ephemeral UI feedback only. The outward value stays a string, so existing
+ * text attributes, empty checks and string consumers retain their contracts. */
+export function useProjectMessageState(initial: string): readonly [string, ProjectUiMessageSetter] {
+  const [value, setValue] = useState<ProjectUiMessage>(initial)
+  const { lang } = useTranslation()
+  const setMessage: ProjectUiMessageSetter = useCallback(next => {
+    setValue(previous => typeof next === 'function' ? next(messageText(previous, getLang())) : next)
+  }, [])
+  return [messageText(value, lang), setMessage]
+}

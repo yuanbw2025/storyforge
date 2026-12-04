@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
 import {estimateChatRequestOptionsTokens, type ChatRequestOptions} from '../ai/client'
 import {estimateTokens} from '../ai/context-budget'
@@ -8,7 +9,7 @@ import type {ChatMessage, WorkspaceScope} from '../types'
 import {chatActionChoiceVersionForContractV1} from './action-choice-budget'
 import {readChatActionOutputBudgetV1} from './action-choice-output-budget'
 
-function fail(message: string): never {throw new Error(`[chat-action-budget] ${message}`)}
+function fail(message: string): never {throw ((sfErrorP0) => new SfProjectCopyError("/source_99f45c140b6ee02fa543999f", `[chat-action-budget] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)}
 
 /** Same input estimate used by the client window guard. Includes all
  * system/user messages and schema options, not just registered source text.

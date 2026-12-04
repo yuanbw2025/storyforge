@@ -3,8 +3,7 @@ import ts from 'typescript'
 
 /** Resolve actual import symbols, including local shadowing. Source is parsed,
  * never imported or executed. Only the public reader APIs count as bindings. */
-export function collectProjectCopyBindings(tree) {
-  if (!tree.text.includes('project-copy-')) return []
+export function createSourceSymbolChecker(tree) {
   const host = {
     getSourceFile: name => name === tree.fileName ? tree : undefined,
     getDefaultLibFileName: () => '', writeFile() {}, getCurrentDirectory: () => '/',
@@ -13,7 +12,12 @@ export function collectProjectCopyBindings(tree) {
     getCanonicalFileName: name => name, useCaseSensitiveFileNames: () => true,
     getNewLine: () => '\n',
   }
-  const checker = ts.createProgram([tree.fileName], { noLib: true, noResolve: true, jsx: ts.JsxEmit.ReactJSX }, host).getTypeChecker()
+  return ts.createProgram([tree.fileName], { noLib: true, noResolve: true, jsx: ts.JsxEmit.Preserve }, host).getTypeChecker()
+}
+
+export function collectProjectCopyBindings(tree) {
+  if (!tree.text.includes('project-copy-')) return []
+  const checker = createSourceSymbolChecker(tree)
   const importNames = new Set(tree.statements.filter(ts.isImportDeclaration)
     .flatMap(statement => statement.importClause?.namedBindings && ts.isNamedImports(statement.importClause.namedBindings)
       ? statement.importClause.namedBindings.elements.map(element => element.name.text) : []))
@@ -60,9 +64,18 @@ export function collectProjectCopyBindings(tree) {
   function add(node, key, params, kind) {
     if (!key || !ts.isStringLiteralLike(key) || !/^\/source_[a-f0-9]{24}$/.test(key.text)) throw Error('I18N_PROJECT_BINDING_KEY_INVALID')
     bindings.push({ start: node.getStart(tree), end: node.end, line: tree.getLineAndCharacterOfPosition(node.getStart(tree)).line + 1,
-      key: key.text, parameterNames: params, kind, binding: 'bound-table-lookup' })
+      key: key.text, keyStart: key.getStart(tree), keyEnd: key.end, parameterNames: params, kind, binding: 'bound-table-lookup' })
   }
   function visit(node) {
+    if (ts.isNewExpression(node) && (imported(node.expression, 'project-copy-value', 'ProjectCopyError')
+      || imported(node.expression, 'project-copy-value', 'ProjectCopyText'))) {
+      if (!node.arguments || node.arguments.length < 2 || node.arguments.length > 3) throw Error('I18N_PROJECT_BINDING_ARGUMENTS_INVALID')
+      add(node, node.arguments[0], parameters(node.arguments[2]), imported(node.expression, 'project-copy-value', 'ProjectCopyError') ? 'project-copy-error' : 'project-copy-value')
+      const legacy = node.arguments[1]
+      if (!ts.isStringLiteralLike(legacy) && !ts.isTemplateExpression(legacy)) throw Error('I18N_PROJECT_BINDING_DIAGNOSTIC_DYNAMIC')
+      bindings.at(-1).legacyStart = legacy.getStart(tree)
+      bindings.at(-1).legacyEnd = legacy.end
+    }
     if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression)
       && ['text', 'parts'].includes(node.expression.name.text) && reader(node.expression.expression)) {
       if (node.arguments.length > 2) throw Error('I18N_PROJECT_BINDING_ARGUMENTS_INVALID')

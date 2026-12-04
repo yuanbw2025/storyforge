@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { canonicalProductProductionJsonV2, isSha256Hash } from '../product-production/hash'
 import type {
   TextOpenWorldRuntimeModuleEnvelopeV1,
@@ -13,7 +14,7 @@ const STABLE_KEY = /^[a-z][a-z0-9._:-]{0,199}$/
 const LOCALE = /^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/
 
 function fail(message: string): never {
-  throw new Error(`[text-open-world-package] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_725a15427142fb2566803f9a", `[text-open-world-package] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function record(value: unknown, label: string): JsonRecord {

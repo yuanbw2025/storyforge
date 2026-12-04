@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   TextOpenWorldEffectStateV1,
   TextOpenWorldParsedModulesV1,
@@ -12,7 +13,7 @@ const STABLE_KEY = /^[a-z][a-z0-9._:-]{0,199}$/
 const QUEST_DEFINITION_KEY = /^[a-z][a-z0-9._:-]{0,79}$/
 const INSTANCE_SOURCE_KEY = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$/
 
-function fail(message: string): never { throw new Error(`[text-open-world-quest] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_24ad9ea19f3184b114bb10cc", `[text-open-world-quest] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 function stableKey(value: string, label: string, pattern = STABLE_KEY): string {
   if (!pattern.test(value)) fail(`${label}无效`)
   return value

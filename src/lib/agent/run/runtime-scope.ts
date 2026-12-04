@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { db } from "../../db/schema";
 import type { AgentRunScopeV1, WorkspaceScope } from "../../types";
 import { hashCanonicalValue } from "./hash";
@@ -8,7 +9,7 @@ export interface RuntimeHarnessBoundaryV1 {
 }
 
 function fail(message: string): never {
-  throw new Error(`[runtime-harness] ${message}`);
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_43c7fbbcf6d2caead254d1ee", `[runtime-harness] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`);
 }
 
 // Runtime Skills are a formal but route-local subsystem. Lazy boundaries keep

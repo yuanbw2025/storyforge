@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {CharacterInteractionRuntimeState, FrozenInteractionRuntimeV2, FrozenRuntimeMediaAssetV2, ProductRuntimePackageV1} from '../types'
 
 /** Author-confirmed, player-visible art only. Bindings never schedule a beat,
@@ -9,7 +10,7 @@ export interface ChatMediaBindingsV1 {
   scenes: Array<{sceneKey: string; location: string; backgroundAssetKey: string}>
 }
 
-function fail(message: string): never {throw new Error(`[chat-media] ${message}`)}
+function fail(message: string): never {throw ((sfErrorP0) => new SfProjectCopyError("/source_ce0500b077e359856aa2b037", `[chat-media] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)}
 function row(value: unknown, keys: string[]): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)
     || Object.keys(value).sort().join(',') !== [...keys].sort().join(',')) fail('媒资绑定字段无效')

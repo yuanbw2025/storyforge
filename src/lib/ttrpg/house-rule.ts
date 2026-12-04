@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   RulePackV1,
   TtrpgHouseRuleDiffV2,
@@ -17,7 +18,7 @@ export type {
 };
 
 function fail(message: string): never {
-  throw new Error(`[ttrpg-house-rule] ${message}`);
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_79b1f0605c7e0c1217e5af3a", `[ttrpg-house-rule] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`);
 }
 
 function key(value: unknown, label: string): string {

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { frozenProductProductionTaskExecutionIdentityHashV1, productProductionTaskExecutionIdentityHashV1, type ProductProductionTaskExecutionInputV1 } from '../product-production/scheduler'
 import { canonicalProductProductionJsonV2, hashProductProductionValueV2 } from '../product-production/hash'
 import { readAgentRunV1 } from '../agent/run/event-store'
@@ -28,17 +29,17 @@ async function hashAvgTaskRuntimeIdentity(input: Pick<ProductProductionTaskExecu
 /** Shared within AVG: an actual root/child claim and frozen Skill write domain,
  * not authority inferred from an executor argument or an arbitrary Run id. */
 export async function assertAvgTaskHarnessClaimV1(input: ProductProductionTaskExecutionInputV1, budgetLedgerJson: string, expectedSkillId: string | null = input.task.skillId) {
-  if (!input.taskRunId) throw new Error('[avg-task] 生产任务调用缺少实际 durable 子 Run')
+  if (!input.taskRunId) throw new SfProjectCopyError("/source_ba34e071a2208945a2702c50", '[avg-task] 生产任务调用缺少实际 durable 子 Run')
   let parsed: unknown
-  try { parsed = JSON.parse(budgetLedgerJson) } catch { throw new Error('[avg-task] 生产任务预算 ledger 损坏') }
-  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('[avg-task] 生产任务预算 ledger 无效')
+  try { parsed = JSON.parse(budgetLedgerJson) } catch { throw new SfProjectCopyError("/source_2608b425770fa2422e51d27f", '[avg-task] 生产任务预算 ledger 损坏') }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new SfProjectCopyError("/source_79675a93a4fe31a71cadbba8", '[avg-task] 生产任务预算 ledger 无效')
   const ledger = parsed as { schema?: string; version?: number; rootRunId?: number;
     tasks?: Record<string, { runId?: number; attempt?: number; status?: string; idempotencyKey?: string }> }
   const claim = ledger.tasks?.[input.task.taskKey]
   if (ledger.schema !== 'storyforge.product-production-budget-ledger' || ledger.version !== 2
     || !Number.isSafeInteger(ledger.rootRunId) || ledger.rootRunId! < 1 || claim?.runId !== input.taskRunId
     || claim.attempt !== input.attempt || claim.status !== 'claimed' || claim.idempotencyKey !== input.idempotencyKey) {
-    throw new Error('[avg-task] 生产任务子 Run 没有当前预算 ledger 的准确领取')
+    throw new SfProjectCopyError("/source_11ef2732d96397ce0ee43b8e", '[avg-task] 生产任务子 Run 没有当前预算 ledger 的准确领取')
   }
   const child = await readAgentRunV1(input.scope, input.taskRunId), root = await readAgentRunV1(input.scope, ledger.rootRunId!)
   const boundary = child.contract.scope.productProduction, rootBoundary = root.contract.scope.productProduction
@@ -57,7 +58,7 @@ export async function assertAvgTaskHarnessClaimV1(input: ProductProductionTaskEx
     || root.run.productBuildId !== input.buildId || root.run.parentRunId != null || root.projection.state !== 'running'
     || rootBoundary?.productBuildId !== input.buildId || rootBoundary.buildNumber !== input.buildNumber
     || rootBoundary.controlEpoch !== input.controlEpoch || rootBoundary.planHash !== input.planHash || rootBoundary.taskKey !== '$root') {
-    throw new Error('[avg-task] 实际 root/子 Run、Skill 快照或候选写域与当前任务不一致')
+    throw new SfProjectCopyError("/source_febf8ed9d6d30ac71e178aef", '[avg-task] 实际 root/子 Run、Skill 快照或候选写域与当前任务不一致')
   }
   return { child, root }
 }

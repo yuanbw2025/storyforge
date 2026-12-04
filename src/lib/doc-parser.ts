@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
 /**
  * 多格式文档文本抽取器
  *
@@ -141,7 +142,7 @@ export async function extractTextFromFile(file: File, options: { signal?: AbortS
   options.signal?.throwIfAborted()
 
   if (extRaw === 'xls' || extRaw === 'xlsm' || extRaw === 'xlsb') {
-    throw new Error(`.${extRaw} 暂不支持，请在 Excel / WPS 中另存为无宏 .xlsx 后上传；原文件未改动。`)
+    throw ((sfErrorP02) => new SfProjectCopyError("/source_753658f8eb0e4fecc4606c89", `.${sfErrorP02} 暂不支持，请在 Excel / WPS 中另存为无宏 .xlsx 后上传；原文件未改动。`, {p0: sfErrorP02}))(`${(extRaw)}`)
   }
 
   // 明确不支持的
@@ -154,9 +155,7 @@ export async function extractTextFromFile(file: File, options: { signal?: AbortS
 
   // 不认识的
   if (!(extRaw in FILE_SIZE_LIMITS)) {
-    throw new Error(
-      `不支持的文件格式：.${extRaw}。当前支持：${ACCEPT_ATTR}`,
-    )
+    throw ((sfErrorP0, sfErrorP1) => new SfProjectCopyError("/source_b90783eb4872d35b957a1b80", `不支持的文件格式：.${sfErrorP0}。当前支持：${sfErrorP1}`, {p0: sfErrorP0, p1: sfErrorP1}))(`${(extRaw)}`, `${(ACCEPT_ATTR)}`)
   }
 
   const ext = extRaw as SupportedExt

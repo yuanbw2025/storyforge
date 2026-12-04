@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { FrozenRuntimeMediaAssetV2, ProductBuildArtifactRecordV1, ProviderCapabilityRequirementV1 } from '../types'
 import { canonicalStringify } from '../agent/run/hash'
 import { sha256Text } from '../ai/chapter-memory/text-normalization'
@@ -62,7 +63,7 @@ export function parseAvgVoiceByteMeasurementV1(value: unknown): AvgVoiceByteMeas
   }
   if (result.byteSize < 44 + result.sampleCount * result.channelCount * 2 || result.truePeakDbtp <= -100
     || Math.abs(result.durationMs - Math.max(1, Math.round(result.sampleCount / result.sourceSampleRateHz * 1000))) > 1) {
-    throw new Error('[avg-voice] 配音测量的帧数、时长、字节或声音不一致')
+    throw new SfProjectCopyError("/source_451199fe6dd09ac1f1568045", '[avg-voice] 配音测量的帧数、时长、字节或声音不一致')
   }
   return result
 }
@@ -83,7 +84,7 @@ export async function assertAvgRawVoiceArtifactV1(input: {
   const decoded = await decodeAvgVoiceExactStorageV1(row.payloadJson, 'raw-voice')
   const r = avgRecord(decoded.payload, ['schema', 'version', 'sourceInputHash', 'requirement', 'preset',
     'request', 'measurement', 'capabilityBindingHash', 'provider', 'rights'], 'raw voice')
-  if (r.schema !== 'storyforge.avg.raw-voice' || r.version !== 1) throw new Error('[avg-voice] 原始配音版本无效')
+  if (r.schema !== 'storyforge.avg.raw-voice' || r.version !== 1) throw new SfProjectCopyError("/source_54502ed377c865ab26644116", '[avg-voice] 原始配音版本无效')
   const single = parseAvgVoiceProductionBatchV1({ schema: 'storyforge.avg.voice-production-batch', version: 1,
     sourceInputHash: r.sourceInputHash, outputFormat: 'wav', presets: [r.preset], requirements: [r.requirement] })
   const requirement = single.requirements[0]!, preset = single.presets[0]!
@@ -91,32 +92,32 @@ export async function assertAvgRawVoiceArtifactV1(input: {
   const frozenPreset = assembly.voice.batch.presets.find(item => item.presetKey === preset.presetKey)
   if (single.sourceInputHash !== assembly.voice.batch.sourceInputHash || !same(requirement, frozen) || !same(preset, frozenPreset)
     || r.capabilityBindingHash !== assembly.voice.binding.bindingHash || row.artifactKey !== avgRawVoiceArtifactKeyV1(requirement.requirementKey)
-    || row.kind !== 'audio' || row.mediaKind !== 'voice' || row.mimeType !== 'audio/wav') throw new Error('[avg-voice] 配音候选与冻结需求、版本或输出域不一致')
+    || row.kind !== 'audio' || row.mediaKind !== 'voice' || row.mimeType !== 'audio/wav') throw new SfProjectCopyError("/source_4e8f5d30a01de2288cb1966b", '[avg-voice] 配音候选与冻结需求、版本或输出域不一致')
   const request = requests.find(item => item.requirementKey === requirement.requirementKey)!
-  if (!same(r.request, request)) throw new Error('[avg-voice] 原始配音没有绑定准确台词、音色、演法与实际请求体')
+  if (!same(r.request, request)) throw new SfProjectCopyError("/source_6c2a3075890299a0a4ecb94a", '[avg-voice] 原始配音没有绑定准确台词、音色、演法与实际请求体')
   const measurement = parseAvgVoiceByteMeasurementV1(r.measurement)
   if (measurement.contentHash !== row.contentHash || measurement.byteSize !== row.byteSize
     || measurement.durationMs > requirement.maximumDurationMs
-    || measurement.sampleCount * 1000 > requirement.maximumDurationMs * measurement.sourceSampleRateHz) throw new Error('[avg-voice] 配音实际时长、字节或 hash 超出准确候选')
+    || measurement.sampleCount * 1000 > requirement.maximumDurationMs * measurement.sourceSampleRateHz) throw new SfProjectCopyError("/source_675aa19ef66d6355707fd43a", '[avg-voice] 配音实际时长、字节或 hash 超出准确候选')
   const provider = avgRecord(r.provider, ['providerRequestId', 'executionLocation', 'costUsd', 'usage'], 'voice provider receipt')
   assertExactRunArtifactBodySafeV1({ artifactKind: 'raw-response', body: provider })
   const costUsd = provider.costUsd === null ? null : avgNumber(provider.costUsd, 'voice actual cost', 0, Number.MAX_SAFE_INTEGER, false)
   const providerRequestId = provider.providerRequestId === null ? null : avgKey(provider.providerRequestId, 'voice provider request ID')
   if (provider.executionLocation !== 'browser-direct' || capability.maximumRequestCost !== null
     && (costUsd === null || costUsd > capability.maximumRequestCost)) {
-    throw new Error('[avg-voice] 配音回执的实际执行位置或费用越界')
+    throw new SfProjectCopyError("/source_bf6706234a7898592beef495", '[avg-voice] 配音回执的实际执行位置或费用越界')
   }
   const rights: AvgRawVoicePayloadV1['rights'] = { origin: 'generated', basis: 'provider-preset', presetKey: preset.presetKey,
     presetRevision: preset.revision, declaration: preset.rights.declaration, reference: preset.rights.reference,
     rightsPolicyVersion: capability.rightsPolicyVersion, requiresProviderTermsReview: true, commercialUse: null }
-  if (!same(r.rights, rights) || !same(JSON.parse(row.rightsJson), await avgVoiceRightsReceiptV1(rights))) throw new Error('[avg-voice] 配音权利声明不属于冻结预设，或擅自签发商用通过')
+  if (!same(r.rights, rights) || !same(JSON.parse(row.rightsJson), await avgVoiceRightsReceiptV1(rights))) throw new SfProjectCopyError("/source_ffcd85aee941e242bc376f8a", '[avg-voice] 配音权利声明不属于冻结预设，或擅自签发商用通过')
   const asset = parseAvgExecutableStageV1({ version: 1, cues: [], assets: [JSON.parse(row.metadataJson)] }).assets[0]!
   const expected: FrozenRuntimeMediaAssetV2 = { assetKey: requirement.assetKey, version: 1, kind: 'voice',
     name: `配音 · ${requirement.lineKey}`, altText: `配音 · ${requirement.lineKey}`, mimeType: 'audio/wav', byteSize: measurement.byteSize,
     contentHash: measurement.contentHash, blobContentHash: measurement.contentHash, width: null, height: null,
     durationMs: measurement.durationMs, source: request.provider + ':' + assembly.voice.protocol.adapterId,
     license: `rights-policy:${capability.rightsPolicyVersion}`, characterTag: requirement.speakerKey ?? '', sceneTag: requirement.sceneKey }
-  if (!same(asset, expected)) throw new Error('[avg-voice] 配音媒资元数据与准确说话人、场景或原始字节不一致')
+  if (!same(asset, expected)) throw new SfProjectCopyError("/source_f5a578762552d29c975ff4f4", '[avg-voice] 配音媒资元数据与准确说话人、场景或原始字节不一致')
   return { asset, payload: { schema: r.schema, version: 1, sourceInputHash: single.sourceInputHash, requirement, preset, request, measurement,
     capabilityBindingHash: avgHash(r.capabilityBindingHash, 'voice capability binding hash'), rights,
     provider: { providerRequestId, executionLocation: 'browser-direct', costUsd, usage: provider.usage } } }

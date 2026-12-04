@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {chatTurnAudienceGuidanceV2} from './narrative-audience'
 import {selectChatHistoryActorContextV1} from './history-actor-context'
 import {validateFrozenChatSourceUnitsV1} from './source-unit-runtime'
@@ -63,7 +64,7 @@ function isObject(value: unknown): value is JsonObject {
 
 function text(value: unknown, label: string, maximum = 20_000): string {
   const result = String(value ?? '').trim()
-  if (!result || result.length > maximum) throw new Error(`${label}无效。`)
+  if (!result || result.length > maximum) throw ((sfErrorP013) => new SfProjectCopyError("/source_2a545dbf835200608291dcec", `${sfErrorP013}无效。`, {p0: sfErrorP013}))(`${(label)}`)
   return result
 }
 
@@ -74,22 +75,22 @@ function nullableText(value: unknown, label: string, maximum = 20_000): string |
 
 function integer(value: unknown, label: string, minimum = 0, maximum = Number.MAX_SAFE_INTEGER): number {
   if (!Number.isInteger(value) || Number(value) < minimum || Number(value) > maximum) {
-    throw new Error(`${label}无效。`)
+    throw ((sfErrorP012) => new SfProjectCopyError("/source_2a545dbf835200608291dcec", `${sfErrorP012}无效。`, {p0: sfErrorP012}))(`${(label)}`)
   }
   return Number(value)
 }
 
 function finite(value: unknown, label: string, minimum: number, maximum: number): number {
   if (!Number.isFinite(value) || Number(value) < minimum || Number(value) > maximum) {
-    throw new Error(`${label}无效。`)
+    throw ((sfErrorP011) => new SfProjectCopyError("/source_2a545dbf835200608291dcec", `${sfErrorP011}无效。`, {p0: sfErrorP011}))(`${(label)}`)
   }
   return Number(value)
 }
 
 function strings(value: unknown, label: string, maximum = 200): string[] {
-  if (!Array.isArray(value)) throw new Error(`${label}必须是数组。`)
+  if (!Array.isArray(value)) throw ((sfErrorP010) => new SfProjectCopyError("/source_18c43e15943c0d027cbd979c", `${sfErrorP010}必须是数组。`, {p0: sfErrorP010}))(`${(label)}`)
   const result = value.map(item => text(item, label, maximum))
-  if (new Set(result).size !== result.length) throw new Error(`${label}不能重复。`)
+  if (new Set(result).size !== result.length) throw ((sfErrorP09) => new SfProjectCopyError("/source_241e2fc2a68f2fa28708956a", `${sfErrorP09}不能重复。`, {p0: sfErrorP09}))(`${(label)}`)
   return result
 }
 
@@ -98,11 +99,11 @@ function optionalStrings(value: unknown, label: string, maximum = 200): string[]
 }
 
 function assertUnique(values: readonly string[], label: string): void {
-  if (new Set(values).size !== values.length) throw new Error(`${label}不能重复。`)
+  if (new Set(values).size !== values.length) throw ((sfErrorP08) => new SfProjectCopyError("/source_241e2fc2a68f2fa28708956a", `${sfErrorP08}不能重复。`, {p0: sfErrorP08}))(`${(label)}`)
 }
 
 function profile(value: unknown): InteractionRuntimeProfile {
-  if (!isObject(value)) throw new Error('互动角色快照必须是对象。')
+  if (!isObject(value)) throw new SfProjectCopyError("/source_29b75b26fd4919565602a75a", '互动角色快照必须是对象。')
   return {
     participantKey: text(value.participantKey, '互动角色 key', 160),
     // Portable WorldRelease resource keys include the release hash, semantic
@@ -116,13 +117,13 @@ function profile(value: unknown): InteractionRuntimeProfile {
 }
 
 function relationshipRule(value: unknown): InteractionRelationshipRule {
-  if (!isObject(value)) throw new Error('互动关系规则必须是对象。')
+  if (!isObject(value)) throw new SfProjectCopyError("/source_db8e828768dfeee48c6e933b", '互动关系规则必须是对象。')
   const dimensionKey = text(value.dimensionKey, '关系规则维度', 160) as InteractionRelationshipRule['dimensionKey']
   if (!['trust', 'closeness', 'wariness', 'respect'].includes(dimensionKey)) {
-    throw new Error('关系规则维度无效。')
+    throw new SfProjectCopyError("/source_8f862bdb6041dfd9bc99740e", '关系规则维度无效。')
   }
   const delta = finite(value.delta, '关系规则变化量', -1_000_000, 1_000_000)
-  if (delta === 0) throw new Error('关系规则变化量不能为零。')
+  if (delta === 0) throw new SfProjectCopyError("/source_9636a5bd040c9d8b26d7afc2", '关系规则变化量不能为零。')
   return {
     ruleKey: text(value.ruleKey, '关系规则 key', 160),
     label: text(value.label, '关系规则名称', 240),
@@ -137,7 +138,7 @@ function relationshipRule(value: unknown): InteractionRelationshipRule {
 }
 
 function sceneTemplate(value: unknown): InteractionRuntimeSceneTemplate {
-  if (!isObject(value)) throw new Error('互动场景模板必须是对象。')
+  if (!isObject(value)) throw new SfProjectCopyError("/source_e76acd5b86ed0401850a5610", '互动场景模板必须是对象。')
   const relationshipRules = Array.isArray(value.relationshipRules)
     ? value.relationshipRules.map(relationshipRule)
     : []
@@ -162,10 +163,10 @@ function sceneTemplate(value: unknown): InteractionRuntimeSceneTemplate {
 }
 
 function scene(value: unknown): InteractionRuntimeScene {
-  if (!isObject(value)) throw new Error('互动场景状态必须是对象。')
+  if (!isObject(value)) throw new SfProjectCopyError("/source_038884bdc34078705de58b37", '互动场景状态必须是对象。')
   const template = sceneTemplate(value)
   const status = String(value.status ?? '')
-  if (status !== 'active' && status !== 'ended') throw new Error('互动场景状态无效。')
+  if (status !== 'active' && status !== 'ended') throw new SfProjectCopyError("/source_378ec9151dbde708c2b54faf", '互动场景状态无效。')
   return {
     ...template,
     sceneId: text(value.sceneId, '互动场景 ID', 200),
@@ -180,10 +181,10 @@ function scene(value: unknown): InteractionRuntimeScene {
 }
 
 function message(value: unknown): InteractionRuntimeMessage {
-  if (!isObject(value)) throw new Error('互动消息必须是对象。')
+  if (!isObject(value)) throw new SfProjectCopyError("/source_2ae8808fe8c5cd2b992cc2b5", '互动消息必须是对象。')
   const role = String(value.role ?? '')
-  if (role !== 'player' && role !== 'character' && role !== 'system') throw new Error('互动消息角色无效。')
-  if (value.playerConversation !== undefined && (role !== 'player' || value.playerConversation !== 'private' && value.playerConversation !== 'present' || !Array.isArray(value.audienceKeys))) throw new Error('玩家对话范围标记无效。')
+  if (role !== 'player' && role !== 'character' && role !== 'system') throw new SfProjectCopyError("/source_9296c03b98c599a6838d1713", '互动消息角色无效。')
+  if (value.playerConversation !== undefined && (role !== 'player' || value.playerConversation !== 'private' && value.playerConversation !== 'present' || !Array.isArray(value.audienceKeys))) throw new SfProjectCopyError("/source_e507b62f0d5c6f7fd6e842d4", '玩家对话范围标记无效。')
   return {
     messageId: text(value.messageId, '互动消息 ID', 200),
     eventSequence: integer(value.eventSequence, '互动消息事件序号', Number.MIN_SAFE_INTEGER),
@@ -202,9 +203,9 @@ function message(value: unknown): InteractionRuntimeMessage {
 }
 
 function knowledge(value: unknown): InteractionRuntimeKnowledge {
-  if (!isObject(value)) throw new Error('互动知识必须是对象。')
+  if (!isObject(value)) throw new SfProjectCopyError("/source_2e7fce7ea1112916ac12c0c0", '互动知识必须是对象。')
   const status = String(value.status ?? '') as RuntimeMemoryStatus
-  if (!KNOWLEDGE_STATUSES.has(status)) throw new Error('互动知识状态无效。')
+  if (!KNOWLEDGE_STATUSES.has(status)) throw new SfProjectCopyError("/source_612e183d3857d82fad5ca3a2", '互动知识状态无效。')
   return {
     knowledgeKey: text(value.knowledgeKey, '互动知识 key', 160),
     participantKey: text(value.participantKey, '互动知识角色', 160),
@@ -216,13 +217,13 @@ function knowledge(value: unknown): InteractionRuntimeKnowledge {
 }
 
 function memory(value: unknown): InteractionRuntimeMemory {
-  if (!isObject(value)) throw new Error('互动记忆必须是对象。')
+  if (!isObject(value)) throw new SfProjectCopyError("/source_54cd0c766067b6c587ca5367", '互动记忆必须是对象。')
   const kind = String(value.kind ?? '') as InteractionMemoryKind
   const status = String(value.status ?? '') as InteractionRuntimeMemory['status']
-  if (!MEMORY_KINDS.has(kind)) throw new Error('互动记忆类型无效。')
-  if (!MEMORY_STATUSES.has(status)) throw new Error('互动记忆状态无效。')
-  if (value.authorship !== undefined && value.authorship !== 'player-correction') throw new Error('互动记忆内容来源无效。')
-  if (value.playerPinned !== undefined && value.playerPinned !== true) throw new Error('记忆固定设置无效。')
+  if (!MEMORY_KINDS.has(kind)) throw new SfProjectCopyError("/source_8ba00ecf5d56bf67e4880559", '互动记忆类型无效。')
+  if (!MEMORY_STATUSES.has(status)) throw new SfProjectCopyError("/source_6235ccb477a72934514a4f88", '互动记忆状态无效。')
+  if (value.authorship !== undefined && value.authorship !== 'player-correction') throw new SfProjectCopyError("/source_d5fb580c4467921cba2a256c", '互动记忆内容来源无效。')
+  if (value.playerPinned !== undefined && value.playerPinned !== true) throw new SfProjectCopyError("/source_a4f78e2acfa83a8f44ea3329", '记忆固定设置无效。')
   return {
     memoryId: text(value.memoryId, '互动记忆 ID', 200),
     participantKey: text(value.participantKey, '互动记忆角色', 160),
@@ -245,7 +246,7 @@ function memory(value: unknown): InteractionRuntimeMemory {
 }
 
 function relationship(value: unknown): InteractionRuntimeRelationship {
-  if (!isObject(value)) throw new Error('互动关系必须是对象。')
+  if (!isObject(value)) throw new SfProjectCopyError("/source_4ec695b7309869a53588b176", '互动关系必须是对象。')
   const minimum = finite(value.minimum, '关系下限', -1_000_000, 1_000_000)
   const maximum = finite(value.maximum, '关系上限', minimum, 1_000_000)
   return {
@@ -262,7 +263,7 @@ function relationship(value: unknown): InteractionRuntimeRelationship {
 }
 
 function relationshipChange(value: unknown): InteractionRelationshipChange {
-  if (!isObject(value)) throw new Error('互动关系历史必须是对象。')
+  if (!isObject(value)) throw new SfProjectCopyError("/source_08c794c30f06dbd249094f92", '互动关系历史必须是对象。')
   return {
     eventSequence: integer(value.eventSequence, '关系变化序号', Number.MIN_SAFE_INTEGER),
     fromParticipantKey: text(value.fromParticipantKey, '关系变化来源角色', 160),
@@ -279,9 +280,9 @@ function relationshipChange(value: unknown): InteractionRelationshipChange {
 }
 
 function thread(value: unknown): InteractionRuntimeThread {
-  if (!isObject(value)) throw new Error('互动线索必须是对象。')
+  if (!isObject(value)) throw new SfProjectCopyError("/source_d90e84eb76146d31442e3da1", '互动线索必须是对象。')
   const status = String(value.status ?? '')
-  if (status !== 'open' && status !== 'resolved') throw new Error('互动线索状态无效。')
+  if (status !== 'open' && status !== 'resolved') throw new SfProjectCopyError("/source_82ddb2bcb45c5a0baed8ad69", '互动线索状态无效。')
   return {
     threadKey: text(value.threadKey, '互动线索 key', 160),
     title: text(value.title, '互动线索标题', 1_000),
@@ -298,35 +299,35 @@ export function parseFrozenChatSourceV1(value: unknown, participantKeys: readonl
     || Object.keys(value).sort().join(',') !== (value.version === 6 ? 'backgroundSources,knowledge,playerCharacterSource,playerRole,privateCharacterSources,projectionHash,schema,sourceUnits,version,worldReleaseHash' : value.version === 5 ? 'backgroundSources,knowledge,playerCharacterSource,playerRole,privateCharacterSources,projectionHash,schema,version,worldReleaseHash' : value.version === 3 || value.version === 4 ? 'backgroundSources,knowledge,playerCharacterSource,playerRole,projectionHash,schema,version,worldReleaseHash' : value.version === 2 ? 'backgroundSources,knowledge,playerRole,projectionHash,schema,version,worldReleaseHash' : 'knowledge,playerRole,projectionHash,schema,version,worldReleaseHash')
     || !isSha256Hash(value.projectionHash) || !isSha256Hash(value.worldReleaseHash)
     || typeof value.playerRole !== 'string'
-    || !Array.isArray(value.knowledge) || value.knowledge.length > 2000) throw new Error('角色资料运行投影无效')
+    || !Array.isArray(value.knowledge) || value.knowledge.length > 2000) throw new SfProjectCopyError("/source_b43d2faa76ed80f402e11412", '角色资料运行投影无效')
   const background = new Map<string, NonNullable<FrozenChatSourceProjectionV1['backgroundSources']>[number]>()
   const authored = new Map<string, string>()
   if (value.version === 5 || value.version === 6) {
-    if (!Array.isArray(value.privateCharacterSources) || value.version === 5 && !value.privateCharacterSources.length || value.privateCharacterSources.length > 8) throw new Error('体验新角色来源数量无效')
+    if (!Array.isArray(value.privateCharacterSources) || value.version === 5 && !value.privateCharacterSources.length || value.privateCharacterSources.length > 8) throw new SfProjectCopyError("/source_bb18496fe8ac76d153b23c6e", '体验新角色来源数量无效')
     for (const source of value.privateCharacterSources) {
       if (!isObject(source) || Object.keys(source).sort().join(',') !== 'resourceKey,sourceHash' || !isChatPrivateCharacterKeyV1(source.resourceKey)
-        || !characterKeys.includes(source.resourceKey) || authored.has(source.resourceKey) || !isSha256Hash(source.sourceHash)) throw new Error('体验新角色来源身份或证据无效')
+        || !characterKeys.includes(source.resourceKey) || authored.has(source.resourceKey) || !isSha256Hash(source.sourceHash)) throw new SfProjectCopyError("/source_f29d5c641af6029fe391e18e", '体验新角色来源身份或证据无效')
       authored.set(source.resourceKey, source.sourceHash)
     }
   }
-  if (characterKeys.some(key => isChatPrivateCharacterKeyV1(key) && !authored.has(key))) throw new Error('体验新角色缺少独立来源身份')
+  if (characterKeys.some(key => isChatPrivateCharacterKeyV1(key) && !authored.has(key))) throw new SfProjectCopyError("/source_c593cf95c26ef397a857da3f", '体验新角色缺少独立来源身份')
   const playerSource = value.version === 3 || value.version === 4 || value.version === 5 || value.version === 6 ? value.playerCharacterSource : undefined
   if ((value.version === 3 || (value.version === 4 || value.version === 5 || value.version === 6) && playerSource !== null) && (!isObject(playerSource) || Object.keys(playerSource).sort().join(',') !== 'resourceKey,sourceHash'
     || typeof playerSource.resourceKey !== 'string' || !playerSource.resourceKey.trim() || playerSource.resourceKey.length > 500
-    || isChatPrivateCharacterKeyV1(playerSource.resourceKey) || characterKeys.includes(playerSource.resourceKey) || !isSha256Hash(playerSource.sourceHash))) throw new Error('玩家人物来源身份或证据无效')
+    || isChatPrivateCharacterKeyV1(playerSource.resourceKey) || characterKeys.includes(playerSource.resourceKey) || !isSha256Hash(playerSource.sourceHash))) throw new SfProjectCopyError("/source_232426e4db972baaa4d3f702", '玩家人物来源身份或证据无效')
   const playerSourceKey = isObject(playerSource) ? String(playerSource.resourceKey) : undefined
   if (value.version === 2 || value.version === 3 || value.version === 4 || value.version === 5 || value.version === 6) {
-    if (!Array.isArray(value.backgroundSources) || value.backgroundSources.length > 128) throw new Error('背景资料来源数量无效')
+    if (!Array.isArray(value.backgroundSources) || value.backgroundSources.length > 128) throw new SfProjectCopyError("/source_3dcc3ef1619993fbe235476f", '背景资料来源数量无效')
     for (const source of value.backgroundSources) {
       if (!isObject(source) || Object.keys(source).sort().join(',') !== (Object.prototype.hasOwnProperty.call(source, 'relatedResourceKeys') ? 'relatedResourceKeys,resourceKey,resourceKind,sourceHash' : 'resourceKey,resourceKind,sourceHash')
         || typeof source.resourceKey !== 'string' || !source.resourceKey || source.resourceKey.length > 500
         || isChatPrivateCharacterKeyV1(source.resourceKey) || background.has(source.resourceKey) || characterKeys.includes(source.resourceKey) || source.resourceKey === playerSourceKey || !isSha256Hash(source.sourceHash)
         || typeof source.resourceKind !== 'string' || !/^[a-z][a-z-]{0,63}$/.test(source.resourceKind)
-        || ['character', 'world', 'world-link', 'codex-category'].includes(source.resourceKind)) throw new Error('背景资料来源身份或证据无效')
+        || ['character', 'world', 'world-link', 'codex-category'].includes(source.resourceKind)) throw new SfProjectCopyError("/source_ad8fa9dd3f7fe0c2709939c6", '背景资料来源身份或证据无效')
       if (Object.prototype.hasOwnProperty.call(source, 'relatedResourceKeys') && (!['character-relation', 'relation'].includes(source.resourceKind)
         || !Array.isArray(source.relatedResourceKeys) || !source.relatedResourceKeys.length || source.relatedResourceKeys.length > 2
         || source.relatedResourceKeys.some(key => typeof key !== 'string' || !key || key.length > 500)
-        || new Set(source.relatedResourceKeys).size !== source.relatedResourceKeys.length)) throw new Error('关系背景的便携来源端点无效')
+        || new Set(source.relatedResourceKeys).size !== source.relatedResourceKeys.length)) throw new SfProjectCopyError("/source_d907d464b6af5943c41c96ce", '关系背景的便携来源端点无效')
       background.set(source.resourceKey, source as unknown as NonNullable<FrozenChatSourceProjectionV1['backgroundSources']>[number])
     }
   }
@@ -345,11 +346,11 @@ export function parseFrozenChatSourceV1(value: unknown, participantKeys: readonl
         ? 'pointer,purpose,resourceKey,sourceHash,textRange' : 'pointer,purpose,resourceKey,sourceHash')
       || !isSha256Hash(seed.source.sourceHash) || typeof seed.source.pointer !== 'string' || !seed.source.pointer.startsWith('/') || seed.source.pointer.length > 1000
       || !['identity', 'motivation', 'voice', 'knowledge'].includes(String(seed.source.purpose))) {
-      throw new Error('角色资料来源或可见性无效')
+      throw new SfProjectCopyError("/source_0c3962d92670d6b7c547a144", '角色资料来源或可见性无效')
     }
     if (seed.source.unit !== undefined && (value.version !== 6 || !isObject(seed.source.unit) || Object.keys(seed.source.unit).sort().join(',') !== 'fragmentKey,unitKey'
       || typeof seed.source.unit.fragmentKey !== 'string' || !seed.source.unit.fragmentKey || seed.source.unit.fragmentKey.length > 1000
-      || typeof seed.source.unit.unitKey !== 'string' || !/^[a-z][a-z0-9-]{0,79}$/.test(seed.source.unit.unitKey))) throw new Error('事实单位来源身份无效')
+      || typeof seed.source.unit.unitKey !== 'string' || !/^[a-z][a-z0-9-]{0,79}$/.test(seed.source.unit.unitKey))) throw new SfProjectCopyError("/source_7a5cc0815b3f792d7aa64b09", '事实单位来源身份无效')
     if (seed.discovery !== undefined) {
       const rule = seed.discovery
       if (value.version !== 4 && value.version !== 5 && value.version !== 6 || seed.source.purpose !== 'knowledge' || !isObject(rule)
@@ -360,27 +361,27 @@ export function parseFrozenChatSourceV1(value: unknown, participantKeys: readonl
         || new Set(rule.actorKeys).size !== rule.actorKeys.length
         || !Array.isArray(rule.prerequisiteKnowledgeKeys) || !rule.prerequisiteKnowledgeKeys.length || rule.prerequisiteKnowledgeKeys.length > 200
         || rule.prerequisiteKnowledgeKeys.some(key => typeof key !== 'string' || !key || key.length > 160 || key === seed.key)
-        || new Set(rule.prerequisiteKnowledgeKeys).size !== rule.prerequisiteKnowledgeKeys.length) throw new Error('世界隐情发现来源授权无效')
+        || new Set(rule.prerequisiteKnowledgeKeys).size !== rule.prerequisiteKnowledgeKeys.length) throw new SfProjectCopyError("/source_1534620512cc62fbf2403cb7", '世界隐情发现来源授权无效')
     }
-    if (authored.has(String(seed.source.resourceKey)) && authored.get(String(seed.source.resourceKey)) !== seed.source.sourceHash) throw new Error('体验新角色资料的来源证据不一致')
+    if (authored.has(String(seed.source.resourceKey)) && authored.get(String(seed.source.resourceKey)) !== seed.source.sourceHash) throw new SfProjectCopyError("/source_7938a0d2596997a7a60d08e3", '体验新角色资料的来源证据不一致')
     if (background.has(String(seed.source.resourceKey)) && (seed.source.purpose !== 'knowledge'
-      || background.get(String(seed.source.resourceKey))!.sourceHash !== seed.source.sourceHash)) throw new Error('背景资料不能替代人物身份且必须保持来源证据')
+      || background.get(String(seed.source.resourceKey))!.sourceHash !== seed.source.sourceHash)) throw new SfProjectCopyError("/source_b45e79ba37363bbd2f069a36", '背景资料不能替代人物身份且必须保持来源证据')
     if (seed.source.resourceKey === playerSourceKey && (!['identity', 'knowledge'].includes(String(seed.source.purpose))
-      || (playerSource as Record<string, unknown>).sourceHash !== seed.source.sourceHash)) throw new Error('玩家资料不能成为 AI 动机或口吻且必须保持来源证据')
+      || (playerSource as Record<string, unknown>).sourceHash !== seed.source.sourceHash)) throw new SfProjectCopyError("/source_f5fbdd176143d39fc1c58d31", '玩家资料不能成为 AI 动机或口吻且必须保持来源证据')
     if (Object.prototype.hasOwnProperty.call(seed.source, 'textRange')) {
       const range = seed.source.textRange
       let original: unknown
-      try { original = JSON.parse(seed.content) } catch { throw new Error('角色原文片段不是合法文本') }
+      try { original = JSON.parse(seed.content) } catch { throw new SfProjectCopyError("/source_6d0f948d4c7f7cd84a061520", '角色原文片段不是合法文本') }
       if (!isObject(range) || Object.keys(range).sort().join(',') !== 'end,start'
         || !Number.isSafeInteger(range.start) || !Number.isSafeInteger(range.end)
         || Number(range.start) < 0 || Number(range.end) <= Number(range.start)
         || typeof original !== 'string' || original.length !== Number(range.end) - Number(range.start)) {
-        throw new Error('角色原文片段范围与正文不一致')
+        throw new SfProjectCopyError("/source_6d6e45473df0b283135c6bee", '角色原文片段范围与正文不一致')
       }
       const groupKey = JSON.stringify([seed.source.resourceKey, seed.source.pointer])
       const previous = ranges.get(groupKey) ?? []
       const current = {start: Number(range.start), end: Number(range.end)}
-      if (previous.some(r => current.start < r.end && current.end > r.start)) throw new Error('角色原文片段范围重复或重叠')
+      if (previous.some(r => current.start < r.end && current.end > r.start)) throw new SfProjectCopyError("/source_1d71641aca2bc310a8846295", '角色原文片段范围重复或重叠')
       ranges.set(groupKey, [...previous, current])
     }
     known.add(seed.key)
@@ -389,7 +390,7 @@ export function parseFrozenChatSourceV1(value: unknown, participantKeys: readonl
     for (const key of seed.discovery.prerequisiteKnowledgeKeys) {
       const prerequisite = value.knowledge.find(item => item.key === key)
       if (!prerequisite || prerequisite.source.purpose !== 'knowledge'
-        || seed.discovery.actorKeys.some((actor: string) => !prerequisite.audienceKeys.includes(actor))) throw new Error('世界隐情的发现前提缺少角色可知原文依据')
+        || seed.discovery.actorKeys.some((actor: string) => !prerequisite.audienceKeys.includes(actor))) throw new SfProjectCopyError("/source_3309147dfc62a6d8263b077a", '世界隐情的发现前提缺少角色可知原文依据')
     }
   }
   if (value.version === 6) validateFrozenChatSourceUnitsV1(value as unknown as FrozenChatSourceProjectionV1, participantKeys, characterKeys)
@@ -417,7 +418,7 @@ export function createInitialInteractionState(input: {
   chatNarrative?: FrozenChatNarrativeV1
 }): CharacterInteractionRuntimeState {
   const playerKey = input.playerKey?.trim() || 'player'
-  if (input.chatNarrative !== undefined && playerKey !== 'player') throw new Error('叙事情境的玩家身份标识必须为 player')
+  if (input.chatNarrative !== undefined && playerKey !== 'player') throw new SfProjectCopyError("/source_4c350d05d37d0d9ef23ff2ac", '叙事情境的玩家身份标识必须为 player')
   const profiles: InteractionRuntimeProfile[] = input.profiles.map(item => ({
     participantKey: item.participantKey,
     characterKey: item.characterKey,
@@ -427,7 +428,7 @@ export function createInitialInteractionState(input: {
     maxMemoryEntries: item.maxMemoryEntries,
   }))
   const participantKeys = new Set(profiles.map(item => item.participantKey))
-  if (participantKeys.has(playerKey)) throw new Error('玩家 key 不能与互动角色重复。')
+  if (participantKeys.has(playerKey)) throw new SfProjectCopyError("/source_5d9e582b8132b53c0f86fb9d", '玩家 key 不能与互动角色重复。')
   const sceneTemplates: InteractionRuntimeSceneTemplate[] = input.sceneTemplates.map(item => ({
     ...structuredClone(item),
     relationshipRules: structuredClone(item.relationshipRules ?? []),
@@ -437,7 +438,7 @@ export function createInitialInteractionState(input: {
   const remember = (knowledgeKey: string, targetKey: string, content: string, importance: number) => {
     const knownContent = contentByKey.get(knowledgeKey)
     if (knownContent != null && knownContent !== content) {
-      throw new Error(`初始知识 ${knowledgeKey} 内容冲突。`)
+      throw ((sfErrorP07) => new SfProjectCopyError("/source_c1c44208ce312b648e03818f", `初始知识 ${sfErrorP07} 内容冲突。`, {p0: sfErrorP07}))(`${(knowledgeKey)}`)
     }
     contentByKey.set(knowledgeKey, content)
     const mapKey = `${knowledgeKey}\u0000${targetKey}`
@@ -464,7 +465,7 @@ export function createInitialInteractionState(input: {
     for (const scene of sceneTemplates) for (const knowledgeKey of scene.publicKnowledgeKeys) {
       const source = projected.knowledge.find(k => k.key === knowledgeKey)
       if (source && [playerKey, ...scene.participantKeys].some(viewer => !source.audienceKeys.includes(viewer))) {
-        throw new Error('场景公开知识不能扩大已确认资料的知情范围。')
+        throw new SfProjectCopyError("/source_9ebd6c96cc12b188edf0aac9", '场景公开知识不能扩大已确认资料的知情范围。')
       }
     }
     for (const seed of projected.knowledge) for (const target of seed.audienceKeys) {
@@ -506,7 +507,7 @@ export function createInitialInteractionState(input: {
     remainingDirectorBudget: 0,
   }
   if (input.chatNarrative !== undefined) {
-    if (!input.chatSource) throw new Error('主动叙事情境需要已确认的角色资料投影')
+    if (!input.chatSource) throw new SfProjectCopyError("/source_8990436687248eaf1c924318", '主动叙事情境需要已确认的角色资料投影')
     const content = parseFrozenChatNarrativeV1(input.chatNarrative, {source: input.chatSource,
       participantKeys: profiles.map(p => p.participantKey), characterKeys: profiles.map(p => p.characterKey), sceneKeys: sceneTemplates.map(s => s.sceneKey)})
     state.chatNarrative = createChatNarrativeStateV1(content)
@@ -517,14 +518,14 @@ export function createInitialInteractionState(input: {
 export function parseInteractionState(value: unknown): CharacterInteractionRuntimeState | null {
   if (value == null) return null
   if (!isObject(value) || value.schema !== 'storyforge.character-interaction' || value.version !== 1) {
-    throw new Error('不支持的角色互动状态。')
+    throw new SfProjectCopyError("/source_32932f457693a70ae643baef", '不支持的角色互动状态。')
   }
   if (!Array.isArray(value.profiles) || !Array.isArray(value.sceneTemplates)
     || !Array.isArray(value.sceneHistory) || !Array.isArray(value.messages)
     || !Array.isArray(value.knowledge) || !Array.isArray(value.memories)
     || !Array.isArray(value.relationships) || !Array.isArray(value.relationshipHistory)
     || !Array.isArray(value.threads)) {
-    throw new Error('角色互动状态集合无效。')
+    throw new SfProjectCopyError("/source_400a430650d31176a741ddfa", '角色互动状态集合无效。')
   }
   const result: CharacterInteractionRuntimeState = {
     schema: 'storyforge.character-interaction',
@@ -550,7 +551,7 @@ export function parseInteractionState(value: unknown): CharacterInteractionRunti
   assertUnique(result.threads.map(item => item.threadKey), '互动线索 key')
   assertUnique(result.relationships.map(relationshipKey), '互动关系维度')
   if (value.chatNarrative !== undefined) {
-    if (result.playerKey !== 'player') throw new Error('叙事情境的玩家身份标识必须为 player')
+    if (result.playerKey !== 'player') throw new SfProjectCopyError("/source_4c350d05d37d0d9ef23ff2ac", '叙事情境的玩家身份标识必须为 player')
     result.chatNarrative = parseChatNarrativeStateV1(value.chatNarrative, {
       participantKeys: result.profiles.map(p => p.participantKey), characterKeys: result.profiles.map(p => p.characterKey), sceneKeys: result.sceneTemplates.map(s => s.sceneKey),
     })
@@ -573,7 +574,7 @@ function relationshipKey(value: Pick<InteractionRuntimeRelationship, 'fromPartic
 
 function payload(event: ProductRuntimeEvent): JsonObject {
   const parsed: unknown = JSON.parse(event.payloadJson)
-  if (!isObject(parsed)) throw new Error(`互动事件 ${event.type} 载荷必须是对象。`)
+  if (!isObject(parsed)) throw ((sfErrorP06) => new SfProjectCopyError("/source_0579f37d1c36e160ea9cdd30", `互动事件 ${sfErrorP06} 载荷必须是对象。`, {p0: sfErrorP06}))(`${(event.type)}`)
   return parsed
 }
 
@@ -582,27 +583,27 @@ function verifyEnvelope(event: ProductRuntimeEvent, body: JsonObject): void {
   const baseSequence = integer(body.baseSequence, '互动命令基线序号', 0)
   const baseStateHash = text(body.baseStateHash, '互动命令状态哈希', 64)
   if (!/^[a-zA-Z0-9._:-]+$/.test(commandId) || !/^[a-f0-9]{64}$/.test(baseStateHash)) {
-    throw new Error('互动命令信封无效。')
+    throw new SfProjectCopyError("/source_ca4027773db6404933a7bd83", '互动命令信封无效。')
   }
   if (event.commandId !== commandId || event.baseSequence !== baseSequence
     || event.baseStateHash !== baseStateHash || baseSequence !== event.sequence - 1) {
-    throw new Error('互动命令信封与事件位置不一致。')
+    throw new SfProjectCopyError("/source_cebf7adf77da518f33b2029a", '互动命令信封与事件位置不一致。')
   }
 }
 
 function requireInteraction(state: CharacterInteractionRuntimeState | null): CharacterInteractionRuntimeState {
-  if (!state) throw new Error('当前会话没有角色互动状态。')
+  if (!state) throw new SfProjectCopyError("/source_5bc13dffd300b3fd3353ce9d", '当前会话没有角色互动状态。')
   return state
 }
 
 function requireScene(state: CharacterInteractionRuntimeState): InteractionRuntimeScene {
-  if (!state.activeScene || state.activeScene.status !== 'active') throw new Error('当前没有进行中的互动场景。')
+  if (!state.activeScene || state.activeScene.status !== 'active') throw new SfProjectCopyError("/source_5150dc2098fbd467dce7b045", '当前没有进行中的互动场景。')
   return state.activeScene
 }
 
 function requireParticipant(state: CharacterInteractionRuntimeState, participantKey: string): InteractionRuntimeProfile {
   const result = state.profiles.find(item => item.participantKey === participantKey)
-  if (!result) throw new Error(`互动角色不存在: ${participantKey}`)
+  if (!result) throw ((sfErrorP05) => new SfProjectCopyError("/source_e8754927a5e01aaab253dafa", `互动角色不存在: ${sfErrorP05}`, {p0: sfErrorP05}))(`${(participantKey)}`)
   return result
 }
 
@@ -612,16 +613,16 @@ function requireEvidence(
   sourceEventSequences: number[],
   evidenceExcerpt: string,
 ): InteractionRuntimeMessage[] {
-  if (sourceEventSequences.length === 0) throw new Error('互动事实必须引用至少一条真实消息。')
+  if (sourceEventSequences.length === 0) throw new SfProjectCopyError("/source_569e3d788570665c4708518f", '互动事实必须引用至少一条真实消息。')
   const sources = sourceEventSequences.map(sequence => {
     const source = state.messages.find(item => item.eventSequence === sequence)
     if (!source || source.supersededBySequence != null || !visibleTo(source, participantKey)) {
-      throw new Error('互动事实引用了不存在、已替代或角色不可见的消息。')
+      throw new SfProjectCopyError("/source_593a0028b048fb3ea52894ea", '互动事实引用了不存在、已替代或角色不可见的消息。')
     }
     return source
   })
   if (!sources.some(source => source.text.includes(evidenceExcerpt))) {
-    throw new Error('互动事实证据摘录无法在引用消息中验证。')
+    throw new SfProjectCopyError("/source_50e1f2e2b5bf474758ede0b9", '互动事实证据摘录无法在引用消息中验证。')
   }
   return sources
 }
@@ -639,11 +640,11 @@ function parseAudience(value: unknown, state: CharacterInteractionRuntimeState):
  * boundary. Old events retain their original null/public semantics; replay
  * must never reinterpret already saved model inputs or checkpoint hashes. */
 function playerMessageAudience(body: Record<string, unknown>, state: CharacterInteractionRuntimeState): string[] | null {
-  if (body.playerAudienceVersion !== undefined && body.playerAudienceVersion !== 1 && body.playerAudienceVersion !== 2) throw new Error('玩家消息听众版本不受支持。')
+  if (body.playerAudienceVersion !== undefined && body.playerAudienceVersion !== 1 && body.playerAudienceVersion !== 2) throw new SfProjectCopyError("/source_80cc975a27d5c83a3877ccef", '玩家消息听众版本不受支持。')
   const audience = parseAudience(body.audienceKeys, state)
   if (!state.chatNarrative || body.playerAudienceVersion === undefined) return audience
   const active = requireScene(state).activeParticipantKeys
-  if (audience?.some(key => key !== state.playerKey && !active.includes(key))) throw new Error('玩家消息只能发送给当前在场角色；离场角色不会自动听见。')
+  if (audience?.some(key => key !== state.playerKey && !active.includes(key))) throw new SfProjectCopyError("/source_2140f79f4974861f0a6cd1ba", '玩家消息只能发送给当前在场角色；离场角色不会自动听见。')
   return [...new Set([state.playerKey, ...(audience ?? active)])]
 }
 
@@ -658,14 +659,14 @@ function applyKnowledgeDisclosure(input: {
 }): void {
   const source = input.state.knowledge.find(item => item.knowledgeKey === input.knowledgeKey
     && item.participantKey === input.fromParticipantKey && item.status === 'known')
-  if (!source) throw new Error('告知者并不知道要共享的知识。')
+  if (!source) throw new SfProjectCopyError("/source_fc86ee165dc739731c16991d", '告知者并不知道要共享的知识。')
   if (input.sourceMessage.speakerKey !== input.fromParticipantKey
     || !input.sourceMessage.text.includes(input.evidenceExcerpt)) {
-    throw new Error('知识共享必须引用告知者真实说出的内容。')
+    throw new SfProjectCopyError("/source_af234f8803bc563decb55fa0", '知识共享必须引用告知者真实说出的内容。')
   }
   for (const targetKey of input.toParticipantKeys) {
     if (targetKey !== input.state.playerKey) requireParticipant(input.state, targetKey)
-    if (!visibleTo(input.sourceMessage, targetKey)) throw new Error(`知识共享消息对接收者不可见: ${targetKey}`)
+    if (!visibleTo(input.sourceMessage, targetKey)) throw ((sfErrorP04) => new SfProjectCopyError("/source_f12d27eec4d6cef609aa35a2", `知识共享消息对接收者不可见: ${sfErrorP04}`, {p0: sfErrorP04}))(`${(targetKey)}`)
     const existing = input.state.knowledge.find(item => item.knowledgeKey === input.knowledgeKey
       && item.participantKey === targetKey)
     if (existing) {
@@ -690,21 +691,21 @@ export function applyInteractionEvent(
   if (!event.type.startsWith('interaction.')) return stateValue
   const state = requireInteraction(stateValue)
   const body = payload(event)
-  if (body.inquiryEvidenceVersion !== undefined && event.type !== 'interaction.narrative.situation.committed') throw new Error('询问前提证据只能用于已审查情境事件')
+  if (body.inquiryEvidenceVersion !== undefined && event.type !== 'interaction.narrative.situation.committed') throw new SfProjectCopyError("/source_b71ddf2ba9cd993f07b5f355", '询问前提证据只能用于已审查情境事件')
   verifyEnvelope(event, body)
-  if (body.actionChoiceVersion !== undefined && event.type !== 'interaction.narrative.action-reviewed.committed') throw new Error('行动选择额度只能随已审查角色行动提交')
+  if (body.actionChoiceVersion !== undefined && event.type !== 'interaction.narrative.action-reviewed.committed') throw new SfProjectCopyError("/source_89b97bcd222ea3c33b1699f0", '行动选择额度只能随已审查角色行动提交')
 
   switch (event.type) {
     // The composition root validates the frozen target and portable receipt.
     // An upgrade records a copy; it never advances or rewrites the fiction.
     case 'interaction.release.upgraded': return state
     case 'interaction.scene.started': {
-      if (state.activeScene) throw new Error('结束当前互动场景后才能开始新场景。')
+      if (state.activeScene) throw new SfProjectCopyError("/source_c3cca70a550a81e29df6613f", '结束当前互动场景后才能开始新场景。')
       const sceneId = text(body.sceneId, '互动场景 ID', 200)
       const sceneKey = text(body.sceneKey, '互动场景 key', 160)
-      if (state.sceneHistory.some(item => item.sceneId === sceneId)) throw new Error('互动场景 ID 已使用。')
+      if (state.sceneHistory.some(item => item.sceneId === sceneId)) throw new SfProjectCopyError("/source_4e29d3ed399f7f342433ebbc", '互动场景 ID 已使用。')
       const template = state.sceneTemplates.find(item => item.sceneKey === sceneKey)
-      if (!template) throw new Error(`互动场景模板不存在: ${sceneKey}`)
+      if (!template) throw ((sfErrorP03) => new SfProjectCopyError("/source_53d5253ef4cf77ee9a5ec184", `互动场景模板不存在: ${sfErrorP03}`, {p0: sfErrorP03}))(`${(sceneKey)}`)
       for (const participantKey of template.participantKeys) requireParticipant(state, participantKey)
       state.activeScene = {
         ...structuredClone(template),
@@ -727,7 +728,7 @@ export function applyInteractionEvent(
       for (const knowledgeKey of template.publicKnowledgeKeys) {
         const sources = state.knowledge.filter(item => item.knowledgeKey === knowledgeKey && item.status === 'known')
         if (!sources.length || new Set(sources.map(item => item.content)).size !== 1) {
-          throw new Error(`场景公开知识缺失或内容冲突: ${knowledgeKey}`)
+          throw ((sfErrorP02) => new SfProjectCopyError("/source_3ce28c90c511dbe661b26dbc", `场景公开知识缺失或内容冲突: ${sfErrorP02}`, {p0: sfErrorP02}))(`${(knowledgeKey)}`)
         }
         const source = sources[0]
         for (const participantKey of [state.playerKey, ...template.participantKeys]) {
@@ -748,7 +749,7 @@ export function applyInteractionEvent(
     }
     case 'interaction.scene.ended': {
       const active = requireScene(state)
-      if (text(body.sceneId, '互动场景 ID', 200) !== active.sceneId) throw new Error('互动场景已经变化。')
+      if (text(body.sceneId, '互动场景 ID', 200) !== active.sceneId) throw new SfProjectCopyError("/source_9d2a3fa272d78d6bc4fc9a1c", '互动场景已经变化。')
       text(body.reason, '互动场景结束理由', Number.POSITIVE_INFINITY)
       interruptChatNarrativeTriggerV1(state, event.sequence)
       active.status = 'ended'
@@ -762,22 +763,22 @@ export function applyInteractionEvent(
       const active = requireScene(state)
       const participantKey = text(body.participantKey, '加入角色 key', 160)
       requireParticipant(state, participantKey)
-      if (active.activeParticipantKeys.includes(participantKey)) throw new Error('角色已经在当前场景中。')
+      if (active.activeParticipantKeys.includes(participantKey)) throw new SfProjectCopyError("/source_6f2144033ace74282d0c3a9c", '角色已经在当前场景中。')
       active.activeParticipantKeys.push(participantKey)
       break
     }
     case 'interaction.participant.left': {
       const active = requireScene(state)
       const participantKey = text(body.participantKey, '离场角色 key', 160)
-      if (!active.activeParticipantKeys.includes(participantKey)) throw new Error('角色不在当前场景中。')
+      if (!active.activeParticipantKeys.includes(participantKey)) throw new SfProjectCopyError("/source_5071574865ed3a735d0ce6e0", '角色不在当前场景中。')
       active.activeParticipantKeys = active.activeParticipantKeys.filter(key => key !== participantKey)
       break
     }
     case 'interaction.player.message.committed': {
       const active = requireScene(state)
-      if (active.playerTurns >= active.maxTurns) throw new Error('当前互动场景已达到最大玩家回合数。')
+      if (active.playerTurns >= active.maxTurns) throw new SfProjectCopyError("/source_537dfa63a3db0ba8e936afac", '当前互动场景已达到最大玩家回合数。')
       const messageId = text(body.messageId, '互动消息 ID', 200)
-      if (state.messages.some(item => item.messageId === messageId)) throw new Error('互动消息 ID 已使用。')
+      if (state.messages.some(item => item.messageId === messageId)) throw new SfProjectCopyError("/source_bdca6fb9e0be9367ff30b00f", '互动消息 ID 已使用。')
       state.messages.push({
         messageId,
         eventSequence: event.sequence,
@@ -802,28 +803,28 @@ export function applyInteractionEvent(
     case 'interaction.narrative.trigger.requested':
       return requestChatNarrativeTriggerV1(state, {sequence: event.sequence, kind: body.kind, sourceEventSequence: body.sourceEventSequence, seed: body.seed, direction: body.direction})
     case 'interaction.narrative.situation.committed':
-      if (body.resolutionEvidenceVersion !== undefined) throw new Error('情境事件不能写入角色行动的收束依据')
+      if (body.resolutionEvidenceVersion !== undefined) throw new SfProjectCopyError("/source_1627281635e2c3f6ea44dd6f", '情境事件不能写入角色行动的收束依据')
       return applyChatSituationV1(state, {sequence: event.sequence, triggerSequence: body.triggerSequence, draft: body.draft, review: body.review, factEvidenceVersion: body.factEvidenceVersion, inquiryEvidenceVersion: body.inquiryEvidenceVersion})
     case 'interaction.narrative.action-reviewed.committed':
       return applyReviewedChatNarrativeActionV1(state, {sequence: event.sequence, triggerSequence: body.triggerSequence, actorKey: body.actorKey, messageId: body.messageId, action: body.action, review: body.review, factEvidenceVersion: body.factEvidenceVersion, resolutionEvidenceVersion: body.resolutionEvidenceVersion, actionChoiceVersion: body.actionChoiceVersion})
     case 'interaction.narrative.control-handoff.committed':
       if (Object.keys(body).sort().join(',') !== 'actorKey,baseSequence,baseStateHash,commandId,handoff,review,triggerSequence'
-        || event.actorKey !== body.actorKey || typeof body.actorKey !== 'string' || typeof body.triggerSequence !== 'number') throw new Error('交还控制事件载荷无效')
+        || event.actorKey !== body.actorKey || typeof body.actorKey !== 'string' || typeof body.triggerSequence !== 'number') throw new SfProjectCopyError("/source_35ea320ae659f3324acaa5a5", '交还控制事件载荷无效')
       return applyReviewedChatControlHandoffV1(state, {sequence: event.sequence, triggerSequence: body.triggerSequence, actorKey: body.actorKey, handoff: body.handoff, review: body.review})
     case 'interaction.narrative.action.committed':
       return applyChatNarrativeActionV1(state, {sequence: event.sequence, triggerSequence: body.triggerSequence, actorKey: body.actorKey, messageId: body.messageId, action: body.action, factEvidenceVersion: body.factEvidenceVersion, resolutionEvidenceVersion: body.resolutionEvidenceVersion})
     case 'interaction.character.reply.committed': {
-      if (state.chatNarrative) throw new Error('叙事情境中的角色表达必须与后果通过行动候选一起提交。')
+      if (state.chatNarrative) throw new SfProjectCopyError("/source_88c7d2464c0451e058a2d623", '叙事情境中的角色表达必须与后果通过行动候选一起提交。')
       const active = requireScene(state)
       const speakerKey = text(body.speakerKey, '回复角色 key', 160)
-      if (!active.activeParticipantKeys.includes(speakerKey)) throw new Error('回复角色不在当前场景中。')
+      if (!active.activeParticipantKeys.includes(speakerKey)) throw new SfProjectCopyError("/source_df3b37ab4349d59640ec5099", '回复角色不在当前场景中。')
       const replyToSequence = integer(body.replyToSequence, '回复目标序号', Number.MIN_SAFE_INTEGER, event.sequence - 1)
       const target = state.messages.find(item => item.eventSequence === replyToSequence)
       if (!target || target.supersededBySequence != null || !visibleTo(target, speakerKey)) {
-        throw new Error('角色回复目标不存在、已替代或对角色不可见。')
+        throw new SfProjectCopyError("/source_6caadb097993127cd73884fe", '角色回复目标不存在、已替代或对角色不可见。')
       }
       const messageId = text(body.messageId, '互动消息 ID', 200)
-      if (state.messages.some(item => item.messageId === messageId)) throw new Error('互动消息 ID 已使用。')
+      if (state.messages.some(item => item.messageId === messageId)) throw new SfProjectCopyError("/source_bdca6fb9e0be9367ff30b00f", '互动消息 ID 已使用。')
       const supersedesSequence = body.supersedesSequence == null
         ? null
         : integer(body.supersedesSequence, '替代回复序号', Number.MIN_SAFE_INTEGER, event.sequence - 1)
@@ -831,15 +832,15 @@ export function applyInteractionEvent(
         && item.speakerKey === speakerKey && item.replyToSequence === replyToSequence
         && item.supersededBySequence == null)
       if (activeReplies.length > 0 && !activeReplies.some(item => item.eventSequence === supersedesSequence)) {
-        throw new Error('该角色已有当前回复；重试必须明确替代原回复。')
+        throw new SfProjectCopyError("/source_cbfc161bed048cffd17ffed2", '该角色已有当前回复；重试必须明确替代原回复。')
       }
       if (supersedesSequence != null) {
         const superseded = activeReplies.find(item => item.eventSequence === supersedesSequence)
-        if (!superseded) throw new Error('待替代的角色回复无效。')
+        if (!superseded) throw new SfProjectCopyError("/source_82b9b048ca2323582e8de266", '待替代的角色回复无效。')
         superseded.supersededBySequence = event.sequence
       }
       const budgetCost = integer(body.budgetCost ?? 0, '互动回复预算消耗', 0, 1_000_000)
-      if (budgetCost > state.remainingDirectorBudget) throw new Error('互动场景导演预算不足。')
+      if (budgetCost > state.remainingDirectorBudget) throw new SfProjectCopyError("/source_6faa7696fd1c023d7ae8c343", '互动场景导演预算不足。')
       state.remainingDirectorBudget -= budgetCost
       const committed: InteractionRuntimeMessage = {
         messageId,
@@ -853,12 +854,12 @@ export function applyInteractionEvent(
       }
       state.messages.push(committed)
       if (body.disclosures != null) {
-        if (!Array.isArray(body.disclosures)) throw new Error('角色回复知识披露必须是数组。')
+        if (!Array.isArray(body.disclosures)) throw new SfProjectCopyError("/source_49705a414025c9345fbb1bfa", '角色回复知识披露必须是数组。')
         for (const raw of body.disclosures) {
-          if (!isObject(raw)) throw new Error('角色回复知识披露必须是对象。')
+          if (!isObject(raw)) throw new SfProjectCopyError("/source_7bf68c8b3f208eff111d51e1", '角色回复知识披露必须是对象。')
           const knowledgeKey = text(raw.knowledgeKey, '披露知识 key', 160)
           const toParticipantKeys = strings(raw.toParticipantKeys, '披露知识接收者', 160)
-          if (toParticipantKeys.length === 0) throw new Error('知识披露至少需要一名接收者。')
+          if (toParticipantKeys.length === 0) throw new SfProjectCopyError("/source_288f0d209c8193bc34e6455c", '知识披露至少需要一名接收者。')
           applyKnowledgeDisclosure({
             state,
             knowledgeKey,
@@ -876,9 +877,9 @@ export function applyInteractionEvent(
       const participantKey = text(body.participantKey, '记忆角色 key', 160)
       requireParticipant(state, participantKey)
       const memoryId = text(body.memoryId, '互动记忆 ID', 200)
-      if (state.memories.some(item => item.memoryId === memoryId)) throw new Error('互动记忆 ID 已使用。')
+      if (state.memories.some(item => item.memoryId === memoryId)) throw new SfProjectCopyError("/source_de955e9e106be39d26f37b82", '互动记忆 ID 已使用。')
       const kind = text(body.kind, '互动记忆类型', 40) as InteractionMemoryKind
-      if (!MEMORY_KINDS.has(kind)) throw new Error('互动记忆类型无效。')
+      if (!MEMORY_KINDS.has(kind)) throw new SfProjectCopyError("/source_8ba00ecf5d56bf67e4880559", '互动记忆类型无效。')
       const sourceEventSequences = strings(body.sourceEventSequences, '互动记忆来源序号')
         .map(item => integer(Number(item), '互动记忆来源序号', Number.MIN_SAFE_INTEGER, event.sequence - 1))
       const evidenceExcerpt = text(body.evidenceExcerpt, '互动记忆证据摘录', Number.POSITIVE_INFINITY)
@@ -897,30 +898,30 @@ export function applyInteractionEvent(
         supersededByMemoryId: null,
         ...(body.contentReview === undefined ? {} : {contentReview: parseChatMemoryReceiptV1(body.contentReview)}),
       }
-      if (proposed.contentReview && !hasChatMemoryContentReviewV1(state, proposed)) throw new Error('记忆审查凭据与正文或来源不一致。')
+      if (proposed.contentReview && !hasChatMemoryContentReviewV1(state, proposed)) throw new SfProjectCopyError("/source_0be3d9866265c0f24676de9c", '记忆审查凭据与正文或来源不一致。')
       state.memories.push(proposed)
       break
     }
     case 'interaction.narrative.memory-control.changed':
     case 'interaction.narrative.memory.corrected': {
-      if (event.actorKey !== state.playerKey) throw new Error('记忆管理需要玩家明确操作。')
+      if (event.actorKey !== state.playerKey) throw new SfProjectCopyError("/source_a31e61fbccb8424c0d2e2613", '记忆管理需要玩家明确操作。')
       const memoryId = text(body.memoryId, '互动记忆 ID', 200)
       const target = state.memories.find(item => item.memoryId === memoryId)
       const allowedStatuses = event.type === 'interaction.narrative.memory.corrected' ? ['accepted', 'disabled', 'proposed'] : ['accepted', 'disabled']
-      if (!target || !allowedStatuses.includes(target.status) || target.supersededByMemoryId != null) throw new Error('这条记忆已变化，不能继续本次管理操作。')
+      if (!target || !allowedStatuses.includes(target.status) || target.supersededByMemoryId != null) throw new SfProjectCopyError("/source_f0ee81521f532ed75634c782", '这条记忆已变化，不能继续本次管理操作。')
       // A player may stop using a memory whose old message was superseded,
       // but cannot inspect or manipulate another role's private sources.
       if (!target.sourceEventSequences.length || target.sourceEventSequences.some(sequence => {
         const source = state.messages.find(item => item.eventSequence === sequence)
         return !source || !visibleTo(source, state.playerKey) || !visibleTo(source, target.participantKey)
-      })) throw new Error('玩家不能管理来源不可见的角色记忆。')
+      })) throw new SfProjectCopyError("/source_6bbf6aeda8085f72b22ffe0d", '玩家不能管理来源不可见的角色记忆。')
       text(body.reason, '记忆调整原因', Number.POSITIVE_INFINITY)
       if (event.type === 'interaction.narrative.memory-control.changed') {
         const action = body.action
-        if ((action === 'pin' || action === 'unpin') && !state.chatNarrative) throw new Error('固定检索需要主动叙事聊天。')
+        if ((action === 'pin' || action === 'unpin') && !state.chatNarrative) throw new SfProjectCopyError("/source_52b322d8e93f38c7c74ccb1f", '固定检索需要主动叙事聊天。')
         if (action === 'pin' && !target.playerPinned) {
           requireEvidence(state, target.participantKey, target.sourceEventSequences, target.evidenceExcerpt)
-          if (target.authorship !== 'player-correction' && !hasChatMemoryContentReviewV1(state, target)) throw new Error('旧摘要尚未检查，请先依据原消息修正后再固定。')
+          if (target.authorship !== 'player-correction' && !hasChatMemoryContentReviewV1(state, target)) throw new SfProjectCopyError("/source_1b488b760c4624d14bd604fb", '旧摘要尚未检查，请先依据原消息修正后再固定。')
           target.playerPinned = true
         } else if (action === 'unpin' && target.playerPinned) delete target.playerPinned
         else if (action === 'disable' && target.status === 'accepted') target.status = 'disabled'
@@ -928,21 +929,21 @@ export function applyInteractionEvent(
         else if (action === 'enable' && target.status === 'disabled') {
           requireEvidence(state, target.participantKey, target.sourceEventSequences, target.evidenceExcerpt)
           const max = requireParticipant(state, target.participantKey).maxMemoryEntries
-          if (state.memories.filter(item => item.participantKey === target.participantKey && item.status === 'accepted').length >= max) throw new Error('角色持久记忆已达上限，不能恢复这条记忆。')
+          if (state.memories.filter(item => item.participantKey === target.participantKey && item.status === 'accepted').length >= max) throw new SfProjectCopyError("/source_2d6fd41e539b4f7bbfa6ec03", '角色持久记忆已达上限，不能恢复这条记忆。')
           target.status = 'accepted'
-        } else throw new Error('记忆状态不支持本次调整。')
+        } else throw new SfProjectCopyError("/source_ea2fbc2bc4a03ce246c45965", '记忆状态不支持本次调整。')
         target.decisionSequence = event.sequence
       } else {
         const replacementId = text(body.replacementMemoryId, '修正记忆 ID', 200)
-        if (state.memories.some(item => item.memoryId === replacementId)) throw new Error('修正记忆 ID 已使用。')
+        if (state.memories.some(item => item.memoryId === replacementId)) throw new SfProjectCopyError("/source_f8c0d81e89f6ddf6e52d6976", '修正记忆 ID 已使用。')
         const sourceEventSequences = strings(body.sourceEventSequences, '修正记忆来源序号')
           .map(item => integer(Number(item), '修正记忆来源序号', Number.MIN_SAFE_INTEGER, event.sequence - 1))
         const evidenceExcerpt = text(body.evidenceExcerpt, '修正记忆证据摘录', Number.POSITIVE_INFINITY)
         const sources = requireEvidence(state, target.participantKey, sourceEventSequences, evidenceExcerpt)
-        if (sources.some(source => !visibleTo(source, state.playerKey))) throw new Error('修正记忆不能引用玩家不可见的消息。')
+        if (sources.some(source => !visibleTo(source, state.playerKey))) throw new SfProjectCopyError("/source_78e02b6ea38b66203ca82518", '修正记忆不能引用玩家不可见的消息。')
         if (target.status === 'proposed') {
           const max = requireParticipant(state, target.participantKey).maxMemoryEntries
-          if (state.memories.filter(item => item.participantKey === target.participantKey && item.status === 'accepted').length >= max) throw new Error('角色持久记忆已达上限，请先停用或撤回其他记忆。')
+          if (state.memories.filter(item => item.participantKey === target.participantKey && item.status === 'accepted').length >= max) throw new SfProjectCopyError("/source_89da28a0199656f808745470", '角色持久记忆已达上限，请先停用或撤回其他记忆。')
         }
         // One event replaces the active entry at capacity. A disabled entry
         // stays disabled; correction is not an implicit re-enable operation.
@@ -960,12 +961,12 @@ export function applyInteractionEvent(
     case 'interaction.memory.rejected': {
       const memoryId = text(body.memoryId, '互动记忆 ID', 200)
       const target = state.memories.find(item => item.memoryId === memoryId)
-      if (!target || target.status !== 'proposed') throw new Error('待处理的互动记忆提议不存在。')
+      if (!target || target.status !== 'proposed') throw new SfProjectCopyError("/source_f2a35e3e05ccfe1b8d57f43b", '待处理的互动记忆提议不存在。')
       if (event.type === 'interaction.memory.accepted') {
         const maxEntries = requireParticipant(state, target.participantKey).maxMemoryEntries
         const activeCount = state.memories.filter(item => item.participantKey === target.participantKey
           && item.status === 'accepted').length
-        if (activeCount >= maxEntries) throw new Error('角色持久记忆已达上限，请先替代旧记忆。')
+        if (activeCount >= maxEntries) throw new SfProjectCopyError("/source_c127e5475ef93db58cc8303a", '角色持久记忆已达上限，请先替代旧记忆。')
         target.status = 'accepted'
       } else {
         target.status = 'rejected'
@@ -980,7 +981,7 @@ export function applyInteractionEvent(
       const replacement = state.memories.find(item => item.memoryId === supersededByMemoryId)
       if (!target || target.status !== 'accepted' || !replacement || replacement.status !== 'accepted'
         || target.participantKey !== replacement.participantKey || memoryId === supersededByMemoryId) {
-        throw new Error('互动记忆替代关系无效。')
+        throw new SfProjectCopyError("/source_5370e1a6d23e1d324739b034", '互动记忆替代关系无效。')
       }
       target.status = 'superseded'
       target.decisionSequence = event.sequence
@@ -991,7 +992,7 @@ export function applyInteractionEvent(
       const knowledgeKey = text(body.knowledgeKey, '共享知识 key', 160)
       const fromParticipantKey = text(body.fromParticipantKey, '知识告知者', 160)
       const toParticipantKeys = strings(body.toParticipantKeys, '知识接收者', 160)
-      if (toParticipantKeys.length === 0) throw new Error('知识共享至少需要一名接收者。')
+      if (toParticipantKeys.length === 0) throw new SfProjectCopyError("/source_c7148fbe1058d0eb9ad58360", '知识共享至少需要一名接收者。')
       const sourceEventSequence = integer(body.sourceEventSequence, '知识共享来源序号', Number.MIN_SAFE_INTEGER, event.sequence - 1)
       const evidenceExcerpt = text(body.evidenceExcerpt, '知识共享证据摘录', Number.POSITIVE_INFINITY)
       const sourceMessages = requireEvidence(state, fromParticipantKey, [sourceEventSequence], evidenceExcerpt)
@@ -1015,22 +1016,22 @@ export function applyInteractionEvent(
       if (toParticipantKey !== state.playerKey) requireParticipant(state, toParticipantKey)
       const target = state.relationships.find(item => relationshipKey(item)
         === relationshipKey({ fromParticipantKey, toParticipantKey, dimensionKey }))
-      if (!target) throw new Error('待变化的关系维度不存在。')
+      if (!target) throw new SfProjectCopyError("/source_ec5d241c19f912bafd392812", '待变化的关系维度不存在。')
       const delta = finite(body.delta, '关系变化量', -1_000_000, 1_000_000)
-      if (delta === 0) throw new Error('关系变化量不能为零。')
+      if (delta === 0) throw new SfProjectCopyError("/source_7b02c574ea727b5273852d20", '关系变化量不能为零。')
       const sourceEventSequence = integer(body.sourceEventSequence, '关系变化来源序号', Number.MIN_SAFE_INTEGER, event.sequence - 1)
       const source = state.messages.find(item => item.eventSequence === sourceEventSequence)
       if (!source || source.supersededBySequence != null || !visibleTo(source, fromParticipantKey)) {
-        throw new Error('关系变化缺少该角色可见的真实互动依据。')
+        throw new SfProjectCopyError("/source_296e04df4c2617a30f5abcff", '关系变化缺少该角色可见的真实互动依据。')
       }
       const significantEventKey = nullableText(body.significantEventKey, '重大事件 key', 160)
       if (Math.abs(delta) > target.largeChangeThreshold && !significantEventKey) {
-        throw new Error('大幅关系变化必须绑定明确的重大事件。')
+        throw new SfProjectCopyError("/source_86aaddd59d9710c2efdde318", '大幅关系变化必须绑定明确的重大事件。')
       }
       const before = target.value
       const after = Math.min(target.maximum, Math.max(target.minimum, before + delta))
       const actualDelta = after - before
-      if (actualDelta === 0) throw new Error('关系值已在边界，当前变化不会产生状态差异。')
+      if (actualDelta === 0) throw new SfProjectCopyError("/source_5dd0b2025a1a506699bb5400", '关系值已在边界，当前变化不会产生状态差异。')
       target.value = after
       target.lastChangedSequence = event.sequence
       state.relationshipHistory.push({
@@ -1050,7 +1051,7 @@ export function applyInteractionEvent(
     }
     case 'interaction.thread.opened': {
       const threadKey = text(body.threadKey, '互动线索 key', 160)
-      if (state.threads.some(item => item.threadKey === threadKey)) throw new Error('互动线索 key 已使用。')
+      if (state.threads.some(item => item.threadKey === threadKey)) throw new SfProjectCopyError("/source_6b4259f61b24d54aded58479", '互动线索 key 已使用。')
       state.threads.push({
         threadKey,
         title: text(body.title, '互动线索标题', 1_000),
@@ -1063,14 +1064,14 @@ export function applyInteractionEvent(
     case 'interaction.thread.resolved': {
       const threadKey = text(body.threadKey, '互动线索 key', 160)
       const target = state.threads.find(item => item.threadKey === threadKey)
-      if (!target || target.status !== 'open') throw new Error('待解决的互动线索不存在。')
+      if (!target || target.status !== 'open') throw new SfProjectCopyError("/source_db5d88e77aa71a7267f558e3", '待解决的互动线索不存在。')
       text(body.resolution, '互动线索解决说明', 2_000)
       target.status = 'resolved'
       target.resolvedSequence = event.sequence
       break
     }
     default:
-      throw new Error(`未知角色互动事件: ${event.type}`)
+      throw ((sfErrorP0) => new SfProjectCopyError("/source_0df81bf0cfb4d75faa2274d3", `未知角色互动事件: ${sfErrorP0}`, {p0: sfErrorP0}))(`${(event.type)}`)
   }
   return state
 }
@@ -1136,7 +1137,7 @@ export function buildInteractionContextWindow(
   options: { maxCharacters?: number; maxRecentMessages?: number; retrievalVersion?: import('./context-selection').ChatRetrievalVersion } = {},
 ): InteractionContextWindow {
   if (state.chatNarrative && state.activeScene && state.chatNarrative.situation.sceneKey !== state.activeScene.sceneKey) {
-    throw new Error('当前场景尚未衔接叙事情境，请完成情境切换后继续')
+    throw new SfProjectCopyError("/source_8f7e0ff3db2027e338aabb5d", '当前场景尚未衔接叙事情境，请完成情境切换后继续')
   }
   const maxCharacters = Math.max(2_000, Math.min(options.maxCharacters ?? 24_000, 100_000))
   const maxRecentMessages = Math.max(4, Math.min(options.maxRecentMessages ?? 32, 200))
@@ -1144,7 +1145,7 @@ export function buildInteractionContextWindow(
   const visible = interactionRetrievalView(state, participantKey)
   if (state.chatNarrative && options.retrievalVersion !== 'legacy') {
     const profile = state.profiles.find(p => p.participantKey === participantKey)
-    if (!profile) throw new Error('缺少角色视角，无法选择来源资料')
+    if (!profile) throw new SfProjectCopyError("/source_7a22a79da4cf6060bb0a489c", '缺少角色视角，无法选择来源资料')
     if (supportsChatCorrectionContextV1(options.retrievalVersion ?? 'chat-relevance-v10')) visible.memoryCorrections = chatMemoryCorrectionContextV1(state, participantKey)
     if ((options.retrievalVersion === 'chat-relevance-v12' || (options.retrievalVersion === 'chat-relevance-v13' || options.retrievalVersion === 'chat-relevance-v14')) && visible.chatNarrative) {
       visible.chatNarrative = {...visible.chatNarrative, ...chatTurnAudienceGuidanceV2(state.chatNarrative.triggers.slice(-1)[0]?.direction)}
@@ -1181,11 +1182,11 @@ export function rebaseInteractionStateForBranch(
   const state = requireInteraction(parseInteractionState(stateValue))
   const rebase = (sequence: number | null): number | null => {
     if (sequence == null || sequence === 0) return sequence
-    if (sequence > parentThroughSequence) throw new Error('互动分支状态包含目标序号之后的引用。')
+    if (sequence > parentThroughSequence) throw new SfProjectCopyError("/source_4493f4eded15f2168b64a9be", '互动分支状态包含目标序号之后的引用。')
     // Shift older prehistory too: otherwise a branch of a branch can alias an
     // old negative reference with a newly rebased event of the child session.
     const next = sequence - parentThroughSequence - 1
-    if (!Number.isSafeInteger(next)) throw new Error('互动分支事件引用超出安全范围。')
+    if (!Number.isSafeInteger(next)) throw new SfProjectCopyError("/source_a3f5cd3c988810ae645d00a5", '互动分支事件引用超出安全范围。')
     return next
   }
   for (const item of state.messages) {

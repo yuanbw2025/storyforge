@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import { assertRecordInScope, resolveScope } from '../workspace/scope'
 import { canonicalProductProductionJsonV2 as json, hashProductProductionValueV2 as hash, isSha256Hash } from '../product-production/hash'
@@ -10,7 +11,7 @@ import { assertProductBuildTerminalReadSetUnchangedV1 } from '../product-product
 const TYPE = 'authorize-text-open-world-creator-budget-recovery' as const
 const VALIDATION_TASKS = new Set(['v1.deterministic-preflight', 'v2.balance-review', 'v2.semantic-review', 'v3.runtime-package', 'qa.release'])
 export const CREATOR_BUDGET_REUSE_IMPACT = ['production-budget']
-function fail(message: string): never { throw new Error(`[text-open-world-budget-recovery] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_ea5f492f533e8a7070cfa81d", `[text-open-world-budget-recovery] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 
 export interface TextOpenWorldBudgetRecoveryAuthorizationV1 {
   schema: 'storyforge.text-open-world-budget-recovery-authorization'

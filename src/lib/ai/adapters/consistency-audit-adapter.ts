@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import type { LangCode } from '../../../i18n/catalog'
 import { translateProseGeneration } from '../../../i18n/prose-generation'
 import type { ChatMessage } from '../../types'
@@ -90,7 +91,7 @@ export function buildConsistencyAuditPrompt(args: {
 
 function exactQuoteOffset(source: string, quote: string): number {
   const start = quote.trim() ? source.indexOf(quote) : -1
-  if (start < 0 || source.indexOf(quote, start + 1) >= 0) throw new Error('Invalid or ambiguous evidence quote')
+  if (start < 0 || source.indexOf(quote, start + 1) >= 0) throw new SfProjectCopyError("/source_f66c8d32eee5b843e0c023c0", 'Invalid or ambiguous evidence quote')
   return start
 }
 
@@ -115,14 +116,14 @@ export function parseConsistencyAuditResult(args: {
     } => {
       if (Object.prototype.hasOwnProperty.call(value, 'anchorId')) {
         const anchor = typeof value.anchorId === 'string' ? anchors.get(value.anchorId) : undefined
-        if (!anchor) throw new Error('Invalid chapter anchor')
+        if (!anchor) throw new SfProjectCopyError("/source_460726198a38841c3db36756", 'Invalid chapter anchor')
         return { quote: anchor.quote, anchorId: anchor.anchorId, start: anchor.start,
           ...(value.quote !== undefined && value.quote !== anchor.quote ? { citationWarning: true } : {}) }
       }
       return { quote: typeof value.quote === 'string' ? value.quote.trim() : '' }
     }
     const findings = parsed.findings.map((raw): ConsistencyFinding => {
-      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('Invalid finding')
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new SfProjectCopyError("/source_6fedb77a028d674ccb99e223", 'Invalid finding')
       const item = raw as Record<string, unknown>
       const { quote, anchorId, citationWarning: targetWarning } = currentQuote(item)
       let citationWarning = targetWarning === true
@@ -132,12 +133,12 @@ export function parseConsistencyAuditResult(args: {
         || !['hard', 'risk', 'unknown'].includes(String(item.severity))
         || !Array.isArray(item.evidence)
         || (item.suggestion !== undefined && typeof item.suggestion !== 'string')) {
-        throw new Error('Invalid finding contract or prose anchor')
+        throw new SfProjectCopyError("/source_847bf85bffa0d70c5d61ca1a", 'Invalid finding contract or prose anchor')
       }
       const evidence = item.evidence.map((entry): ConsistencyFinding['evidence'][number] => {
-        if (!entry || typeof entry !== 'object' || Array.isArray(entry)) throw new Error('Invalid evidence')
+        if (!entry || typeof entry !== 'object' || Array.isArray(entry)) throw new SfProjectCopyError("/source_5a954a9c1eb1bdb7f59711e2", 'Invalid evidence')
         const value = entry as Record<string, unknown>
-        if (!Number.isSafeInteger(value.sourceId) || (value.sourceId as number) < 0) throw new Error('Invalid evidence identity')
+        if (!Number.isSafeInteger(value.sourceId) || (value.sourceId as number) < 0) throw new SfProjectCopyError("/source_e80dba9406aac1ecbffd97cf", 'Invalid evidence identity')
         const sourceId = value.sourceId as number
         if (value.sourceType === 'chapter' && sourceId === 0) {
           const cited = currentQuote(value)
@@ -149,10 +150,10 @@ export function parseConsistencyAuditResult(args: {
             position: { sourceKey: 'currentChapter', versionHash: args.chapterVersionHash, start, end: start + cited.quote.length },
           }
         }
-        if (Object.prototype.hasOwnProperty.call(value, 'anchorId')) throw new Error('External evidence cannot use chapter anchors')
-        if (value.sourceType !== 'canon' && value.sourceType !== 'observation') throw new Error('Unbound evidence type')
+        if (Object.prototype.hasOwnProperty.call(value, 'anchorId')) throw new SfProjectCopyError("/source_0a0180ab1ffc94f007090dff", 'External evidence cannot use chapter anchors')
+        if (value.sourceType !== 'canon' && value.sourceType !== 'observation') throw new SfProjectCopyError("/source_6ce5db28ee437ce07268c6c2", 'Unbound evidence type')
         const source = sources.get(`${value.sourceType}:${sourceId}`)
-        if (!source || typeof value.quote !== 'string') throw new Error('Unbound evidence identity')
+        if (!source || typeof value.quote !== 'string') throw new SfProjectCopyError("/source_164d8b3d1b9c3c0b8e3fc94e", 'Unbound evidence identity')
         const start = source.start + exactQuoteOffset(source.text, value.quote)
         return {
           sourceType: source.sourceType, sourceId, quote: value.quote,

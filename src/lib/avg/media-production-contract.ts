@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { FrozenRuntimeMediaAssetV2, ProductMediaKind } from '../types'
 import { parseAvgConsumerV1, type AvgConsumerV1 } from './runtime-contract-v2'
 import { parseAvgExecutableStageV1 } from './stage-contract'
@@ -87,7 +88,7 @@ export function parseAvgVisualProductionRequirementWithReferences<R>(value:unkno
   const consumer = parseAvgConsumerV1(r.consumer)
   const mediaKind = avgEnum(r.mediaKind, ['background', 'character-pose', 'character-expression', 'cg', 'ui'] as const, 'mediaKind')
   const subjectKey = avgKey(f.subjectKey, 'family.subjectKey')
-  if (subjectKey !== consumer.subjectKey) throw new Error('[avg-media] 家族与 consumer 主体不一致')
+  if (subjectKey !== consumer.subjectKey) throw new SfProjectCopyError("/source_48442ab56fb92eb6a8f549d7", '[avg-media] 家族与 consumer 主体不一致')
   const supported = consumer.domain === 'stage' && (
     consumer.slot === 'background' && mediaKind === 'background'
     || consumer.slot === 'actor' && ['character-pose', 'character-expression'].includes(mediaKind)
@@ -95,12 +96,12 @@ export function parseAvgVisualProductionRequirementWithReferences<R>(value:unkno
   ) || consumer.domain === 'inventory' && consumer.slot === 'icon' && mediaKind === 'ui'
     || consumer.domain === 'evidence' && consumer.slot === 'detail' && mediaKind === 'cg'
     || consumer.domain === 'reference' && ['identity', 'style'].includes(consumer.slot)
-  if (!supported) throw new Error('[avg-media] 媒资用途与已实现的图像消费者不闭合')
+  if (!supported) throw new SfProjectCopyError("/source_613f52bf038ddd1590b66f2b", '[avg-media] 媒资用途与已实现的图像消费者不闭合')
   const triggerBeatKey = r.triggerBeatKey === null ? null : avgKey(r.triggerBeatKey, 'triggerBeatKey')
   const itemVariantKey = r.itemVariantKey === null ? null : avgKey(r.itemVariantKey, 'itemVariantKey')
   if ((consumer.domain === 'stage') !== (triggerBeatKey !== null)
     || consumer.domain !== 'stage' && consumer.sceneKey !== null
-    || itemVariantKey !== null && !['inventory', 'evidence'].includes(consumer.domain)) throw new Error('[avg-media] 消费触发拍或物件显示变体与用途不符')
+    || itemVariantKey !== null && !['inventory', 'evidence'].includes(consumer.domain)) throw new SfProjectCopyError("/source_01e023268b78c94a0fd3d3dd", '[avg-media] 消费触发拍或物件显示变体与用途不符')
   const invariants = texts(r.invariants, 'invariants'), forbiddenDepictions = texts(r.forbiddenDepictions, 'forbiddenDepictions')
   const prompt = avgText(r.prompt, 'prompt', 12_000), negativePrompt = avgText(r.negativePrompt, 'negativePrompt', 4000, true)
 
@@ -123,9 +124,9 @@ export function parseAvgVisualProductionBatchV1(value: unknown): AvgVisualProduc
 export function parseAvgVisualProductionBatchWithCodecs<V extends 1|2,R extends Pick<AvgVisualProductionRequirementV1,'requirementKey'|'assetKey'|'consumer'|'triggerBeatKey'|'itemVariantKey'>,F>(value:unknown,expectedVersion:V,parseRequirement:(value:unknown)=>R,parseFamily:(value:unknown)=>F) {
   const body=avgProtocolBody(value),hasFamily=!!body&&Object.prototype.hasOwnProperty.call(body,'characterFamily'),hasReview=!!body&&Object.prototype.hasOwnProperty.call(body,'visualReviewPolicy')
   const r = avgRecord(body, ['schema', 'version', 'batchKey', 'revision', 'aspectRatio', 'sourceInputHash', 'requirements',...(hasFamily?['characterFamily']:[]),...(hasReview?['visualReviewPolicy']:[])], 'visual batch')
-  if (r.schema !== 'storyforge.avg.visual-production-batch' || r.version !== expectedVersion) throw new Error('[avg-media] 未登记的视觉批次版本')
+  if (r.schema !== 'storyforge.avg.visual-production-batch' || r.version !== expectedVersion) throw new SfProjectCopyError("/source_c4e43de3465c29d0bb774b14", '[avg-media] 未登记的视觉批次版本')
   const requirements = avgUnique(avgList(r.requirements, 'requirements', parseRequirement, AVG_VISUAL_BATCH_LIMIT_V1), r => r.requirementKey, 'requirements')
-  if (!requirements.length) throw new Error('[avg-media] 视觉批次必须有明确需求')
+  if (!requirements.length) throw new SfProjectCopyError("/source_77c7ebfb16aff0259125b994", '[avg-media] 视觉批次必须有明确需求')
   avgUnique(requirements, r => r.assetKey, 'generated asset keys')
   // Same target twice is a visible choice/conflict, never last-write-wins binding.
   avgUnique(requirements.filter(r => r.consumer.domain !== 'reference'), r => [r.consumer.domain, r.consumer.slot, r.consumer.subjectKey,
@@ -138,16 +139,16 @@ export function parseAvgVisualProductionBatchWithCodecs<V extends 1|2,R extends 
 
 export function parseAvgAuthorMediaChoiceV1(value: unknown): AvgAuthorMediaChoiceV1 {
   const r = avgRecord(avgProtocolBody(value), ['schema', 'version', 'requirementKey', 'requirementRevision', 'raw', 'asset', 'referenceOnly', 'declaration'], 'author media choice')
-  if (r.schema !== 'storyforge.avg.media-choice' || r.version !== 1) throw new Error('[avg-media] 未登记的媒资选择版本')
+  if (r.schema !== 'storyforge.avg.media-choice' || r.version !== 1) throw new SfProjectCopyError("/source_6535b2a116a3d91bfdd97465", '[avg-media] 未登记的媒资选择版本')
   return {...parseAuthorMediaChoiceFields(r,true),version:1}
 }
 function parseAuthorMediaChoiceFields(r:Record<string,unknown>,rawOnly:boolean):Omit<AvgAuthorMediaChoiceV1,'version'>{
   const raw = avgRecord(r.raw, ['artifactKey', 'version', 'contentHash'], 'raw media artifact')
   const key = requirementKey(r.requirementKey)
-  if (avgKey(raw.artifactKey, 'raw.artifactKey') !== avgRawMediaArtifactKeyV1(key)) throw new Error('[avg-media] 原始候选与需求 key 不一致')
+  if (avgKey(raw.artifactKey, 'raw.artifactKey') !== avgRawMediaArtifactKeyV1(key)) throw new SfProjectCopyError("/source_cc20185dd293e74b1b2dd20a", '[avg-media] 原始候选与需求 key 不一致')
   const asset = parseAvgExecutableStageV1({ version: 1, cues: [], assets: [r.asset] }).assets[0]!
   if (!asset.mimeType.startsWith('image/') || !['background', 'character-pose', 'character-expression', 'cg', 'ui'].includes(asset.kind)
-    || rawOnly&&asset.contentHash !== raw.contentHash) throw new Error('[avg-media] V1 媒资选择只接受原始图片；加工产物须独立 lineage 合同')
+    || rawOnly&&asset.contentHash !== raw.contentHash) throw new SfProjectCopyError("/source_40cb2cc54676f9bd8571fc98", '[avg-media] V1 媒资选择只接受原始图片；加工产物须独立 lineage 合同')
   return { schema: 'storyforge.avg.media-choice', requirementKey: key,
     requirementRevision: avgNumber(r.requirementRevision, 'requirementRevision', 1, 1_000_000),
     raw: { artifactKey: raw.artifactKey as string, version: avgNumber(raw.version, 'raw.version', 1, 1_000_000), contentHash: avgHash(raw.contentHash, 'raw.contentHash') },
@@ -159,9 +160,9 @@ export function parseAvgAuthorMediaChoice(value:unknown):AvgAuthorMediaChoice{
   const body=avgProtocolBody(value)
   if((body as {version?:unknown}|null)?.version!==2)return parseAvgAuthorMediaChoiceV1(body)
   const r=avgRecord(body,['schema','version','requirementKey','requirementRevision','raw','processed','asset','referenceOnly','declaration'],'processed media choice')
-  if(r.schema!=='storyforge.avg.media-choice')throw new Error('[avg-process] 未登记的加工图选择版本')
+  if(r.schema!=='storyforge.avg.media-choice')throw new SfProjectCopyError("/source_783ac64adc25ae4a5a7bbdd2", '[avg-process] 未登记的加工图选择版本')
   const p=avgRecord(r.processed,['artifactKey','version','contentHash'],'processed choice'),parsed=parseAuthorMediaChoiceFields(r,false),asset=parsed.asset
-  if(p.artifactKey!==`avg.media.processed.${parsed.requirementKey}`||p.contentHash!==asset.contentHash)throw new Error('[avg-process] 作者选择与准确加工图不一致')
+  if(p.artifactKey!==`avg.media.processed.${parsed.requirementKey}`||p.contentHash!==asset.contentHash)throw new SfProjectCopyError("/source_8ee866ebfb18302ef22308de", '[avg-process] 作者选择与准确加工图不一致')
   return {...parsed,version:2,asset,processed:{artifactKey:p.artifactKey,version:avgNumber(p.version,'processed.version',1,1e9),contentHash:avgHash(p.contentHash,'processed.contentHash')}}
 }
 

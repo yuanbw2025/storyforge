@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { parseAvgReadingStateV1 } from '../avg/reading-contract'
 import { applyAvgOnceAudioEventV1, assertAvgOnceAudioStateV1 } from '../avg/once-audio-runtime'
 import { createAvgBranchOriginV1, verifyAvgBranchOriginV1 } from '../avg/branch-origin'
@@ -90,10 +91,10 @@ export async function createProductOwnedBranchOriginV1(input: {
 export type ProductRuntimeBranchIntentV1 = ChatMessageEditBranchIntentV1 | ChatHistoricalOptionBranchIntentV1
 
 export async function prepareProductRuntimeBranchIntentV1(parent: ProductRuntimeSession, before: ProductRuntimeState, after: ProductRuntimeState, intent: ProductRuntimeBranchIntentV1): Promise<void> {
-  if (parent.kind !== 'character-interaction') throw new Error('分支改写请求与产品不匹配。')
+  if (parent.kind !== 'character-interaction') throw new SfProjectCopyError("/source_2931bf3f66586f515c98fb5b", '分支改写请求与产品不匹配。')
   if (intent.kind === 'character-chat-option-switch') await prepareChatHistoricalOptionBranchV1(parent, before, after, intent)
   else if (intent.kind === 'character-chat-message-edit') prepareChatMessageEditBranchV1(before, after, intent)
-  else throw new Error('分支改写请求与产品不匹配。')
+  else throw new SfProjectCopyError("/source_2931bf3f66586f515c98fb5b", '分支改写请求与产品不匹配。')
 }
 
 export type ProductRuntimePackageForAdaptersV1 = AnyProductRuntimePackage
@@ -159,13 +160,13 @@ export function applyProductOwnedRuntimeEventV1(
   payload: ProductRuntimeJsonObjectV1,
 ): ProductRuntimeState | null {
   if (event.type.startsWith('avg.audio.')) {
-    if (event.actorKey !== 'player' || event.targetKey !== payload.cueKey) throw new Error('[avg-audio] 观察身份无效')
+    if (event.actorKey !== 'player' || event.targetKey !== payload.cueKey) throw new SfProjectCopyError("/source_8359352783b91e1a684aefd1", '[avg-audio] 观察身份无效')
     applyAvgOnceAudioEventV1(state, event.type, payload, event.sequence)
     state.lastSequence = event.sequence
     return state
   }
   if (event.type.startsWith('avg.reading.')) {
-    if (event.actorKey !== 'player' || event.targetKey !== payload.lineKey) throw new Error('[avg-reading] 观察身份无效')
+    if (event.actorKey !== 'player' || event.targetKey !== payload.lineKey) throw new SfProjectCopyError("/source_ed0b704b2d6f6691ff4bf0a3", '[avg-reading] 观察身份无效')
     applyAvgVoiceEventV1(state, event.type, payload)
     state.lastSequence = event.sequence
     return state
@@ -173,7 +174,7 @@ export function applyProductOwnedRuntimeEventV1(
   if (state.avgReading && event.type === 'presentation.beat.reached') recordAvgReadingHistoryV1(state, 'line', String(payload.beatKey))
   if (state.avgReading && event.type === 'narrative.choice.committed') recordAvgReadingHistoryV1(state, 'choice', String(payload.choiceKey))
   if (event.type.startsWith('avg.inventory.')) {
-    if (event.type !== 'avg.inventory.action.committed' || event.actorKey !== 'player' || event.targetKey !== payload.actionKey) throw new Error('[avg-inventory] 事件身份无效')
+    if (event.type !== 'avg.inventory.action.committed' || event.actorKey !== 'player' || event.targetKey !== payload.actionKey) throw new SfProjectCopyError("/source_8ba846b758906f55f799a9e5", '[avg-inventory] 事件身份无效')
     applyAvgInventoryActionV1(state, payload)
     refreshNarrativeChoices(state)
     state.lastSequence = event.sequence
@@ -184,7 +185,7 @@ export function applyProductOwnedRuntimeEventV1(
     const plan = state.avgRules.systemPlan
     const action = plan.actions.find(action => action.key === payload.choiceKey && action.fromSceneKey === state.narrative?.currentNodeKey)
     const target = action && plan.scenes.find(scene => scene.key === action.toSceneKey)
-    if (!action || !target || !state.narrative) throw new Error('[avg] 规则行动与当前场景不一致')
+    if (!action || !target || !state.narrative) throw new SfProjectCopyError("/source_b2a4c22ede503bde53aced42", '[avg] 规则行动与当前场景不一致')
     const afterAction = previewAvgSystemEffectsV1(plan, state.narrative.variables, action.effects)
     previewAvgSystemEffectsV1(plan, afterAction, target.onEnter)
   }
@@ -212,14 +213,14 @@ export function applyProductOwnedRuntimeEventV1(
         || state.narrative.version !== 2
         || !isProductRuntimeJsonObjectV1(payload.projection)
       ) {
-        throw new Error('[text-open-world] Narrative 同步需要正式开放世界与冻结叙事状态。')
+        throw new SfProjectCopyError("/source_a3f44227de168ea34d5807a5", '[text-open-world] Narrative 同步需要正式开放世界与冻结叙事状态。')
       }
       const expected = openWorldMainlineProjection(
         state.openWorld,
         state.openWorld.mainlineQuestKeys,
       )
       if (stableProductRuntimeJsonV1(payload.projection) !== stableProductRuntimeJsonV1(expected)) {
-        throw new Error('[text-open-world] Narrative 投影与开放世界状态不一致。')
+        throw new SfProjectCopyError("/source_4452f98ebaeab9a6c31cbe3f", '[text-open-world] Narrative 投影与开放世界状态不一致。')
       }
       state.narrative.variables = {
         ...state.narrative.variables,
@@ -241,11 +242,11 @@ export function applyProductOwnedRuntimeEventV1(
         || state.narrative.version !== 2
         || !isProductRuntimeJsonObjectV1(payload.projection)
       ) {
-        throw new Error('[text-open-world/evolution] Narrative 同步需要正式演化状态与冻结叙事状态。')
+        throw new SfProjectCopyError("/source_5ed43a5e49552e3f34c31ee1", '[text-open-world/evolution] Narrative 同步需要正式演化状态与冻结叙事状态。')
       }
       const expected = openWorldEvolutionProjection(state.openWorldEvolution)
       if (stableProductRuntimeJsonV1(payload.projection) !== stableProductRuntimeJsonV1(expected)) {
-        throw new Error('[text-open-world/evolution] Narrative 投影与演化状态不一致。')
+        throw new SfProjectCopyError("/source_bd28ac33c8361a19000b75d1", '[text-open-world/evolution] Narrative 投影与演化状态不一致。')
       }
       state.narrative.variables = {
         ...state.narrative.variables,
@@ -274,14 +275,14 @@ export function applyProductOwnedRuntimeEventV1(
   }
   if (event.type === 'adventure.narrative.synced') {
     if (!state.adventure || !state.narrative || state.narrative.version !== 2) {
-      throw new Error('[adventure] Narrative 同步需要正式冒险与冻结叙事状态。')
+      throw new SfProjectCopyError("/source_116ac845ca6db3ee083ff400", '[adventure] Narrative 同步需要正式冒险与冻结叙事状态。')
     }
     if (!isProductRuntimeJsonObjectV1(payload.projection)) {
-      throw new Error('[adventure] Narrative 投影无效。')
+      throw new SfProjectCopyError("/source_4a6241566cb9aa1cba989fe4", '[adventure] Narrative 投影无效。')
     }
     const expected = adventureNarrativeProjection(state.adventure)
     if (stableProductRuntimeJsonV1(payload.projection) !== stableProductRuntimeJsonV1(expected)) {
-      throw new Error('[adventure] Narrative 投影与冒险状态不一致。')
+      throw new SfProjectCopyError("/source_483b4523d1ed04607ec450c0", '[adventure] Narrative 投影与冒险状态不一致。')
     }
     state.narrative.variables = {
       ...state.narrative.variables,
@@ -355,25 +356,25 @@ export function assertFrozenProductRuntimeStateV1(input: {
 }): void {
   const { initial, runtimePackage, runtimeSourceHash } = input
   const avgModule = avgExecutableModule(runtimePackage)
-  if (initial.presentation?.onceAudio && (input.origin !== 'branch' || !avgModule)) throw new Error('[avg-audio] 新游戏/旧来源不得预置播放回执')
+  if (initial.presentation?.onceAudio && (input.origin !== 'branch' || !avgModule)) throw new SfProjectCopyError("/source_3bf96f5090dbfaad8718bc2f", '[avg-audio] 新游戏/旧来源不得预置播放回执')
   assertAvgOnceAudioStateV1(initial)
-  if (initial.avgReading && !avgModule?.reading) throw new Error('[avg-reading] 来源未启用阅读协议')
+  if (initial.avgReading && !avgModule?.reading) throw new SfProjectCopyError("/source_0152df0b06bf8381d79ceb05", '[avg-reading] 来源未启用阅读协议')
   if (avgModule?.reading) {
     const expected = createAvgReadingStateV1(avgModule)!
     if (!initial.avgReading || stableProductRuntimeJsonV1(initial.avgReading.plan) !== stableProductRuntimeJsonV1(expected.plan)
-      || stableProductRuntimeJsonV1(initial.avgReading.lines) !== stableProductRuntimeJsonV1(expected.lines)) throw new Error('[avg-reading] 阅读状态与冻结来源不一致')
-    if (input.origin !== 'branch' && (initial.avgReading.current !== null || initial.avgReading.history.length)) throw new Error('[avg-reading] 初始来源不能预置播放/阅读历史')
+      || stableProductRuntimeJsonV1(initial.avgReading.lines) !== stableProductRuntimeJsonV1(expected.lines)) throw new SfProjectCopyError("/source_4598b891586cd561ec9e65be", '[avg-reading] 阅读状态与冻结来源不一致')
+    if (input.origin !== 'branch' && (initial.avgReading.current !== null || initial.avgReading.history.length)) throw new SfProjectCopyError("/source_bfbccb5122934d9e13f67aab", '[avg-reading] 初始来源不能预置播放/阅读历史')
     assertAvgReadingHistoryV1(initial.avgReading, initial)
   }
-  if (initial.avgRules && !avgModule) throw new Error('[avg] 旧来源不得注入新规则状态')
+  if (initial.avgRules && !avgModule) throw new SfProjectCopyError("/source_52cefa32379feecc94ace24a", '[avg] 旧来源不得注入新规则状态')
   if (avgModule) {
-    if (!initial.avgRules || stableProductRuntimeJsonV1(initial.avgRules.systemPlan) !== stableProductRuntimeJsonV1(avgModule.systemPlan) || !initial.narrative) throw new Error('[avg] 规则状态与冻结来源不一致')
+    if (!initial.avgRules || stableProductRuntimeJsonV1(initial.avgRules.systemPlan) !== stableProductRuntimeJsonV1(avgModule.systemPlan) || !initial.narrative) throw new SfProjectCopyError("/source_7163625255a0827065bc597d", '[avg] 规则状态与冻结来源不一致')
     assertAvgSystemStateV1(avgModule.systemPlan, initial.narrative.variables)
     if (input.origin !== 'branch') {
       const compiled = buildAvgSystemGraphV1(avgModule.systemPlan)
       const entry = avgModule.systemPlan.scenes.find(scene => scene.key === avgModule.systemPlan.entrySceneKey)!
       const expected = previewAvgSystemEffectsV1(avgModule.systemPlan, compiled.initialVariables, entry.onEnter)
-      if (stableProductRuntimeJsonV1(expected) !== stableProductRuntimeJsonV1(initial.narrative.variables)) throw new Error('[avg] 入口规则状态与冻结初值不一致')
+      if (stableProductRuntimeJsonV1(expected) !== stableProductRuntimeJsonV1(initial.narrative.variables)) throw new SfProjectCopyError("/source_3d287fe3af801326b0ae9db6", '[avg] 入口规则状态与冻结初值不一致')
     }
   }
   if (runtimePackage.productType === 'character-interaction') {
@@ -397,7 +398,7 @@ export function assertFrozenProductRuntimeStateV1(input: {
     const entryStateMismatch = input.origin !== 'branch'
       && stableProductRuntimeJsonV1(interaction) !== stableProductRuntimeJsonV1(expected)
     if (frozenMismatch || entryStateMismatch) {
-      throw new Error('character-interaction 初始状态必须来自绑定 RuntimePackage 的冻结互动内容。')
+      throw new SfProjectCopyError("/source_8dbda4345a1051275a8106ae", 'character-interaction 初始状态必须来自绑定 RuntimePackage 的冻结互动内容。')
     }
     return
   }
@@ -422,7 +423,7 @@ export function assertFrozenProductRuntimeStateV1(input: {
       && (stableProductRuntimeJsonV1(initial.town) !== stableProductRuntimeJsonV1(expected)
         || stableProductRuntimeJsonV1(initial.interaction) !== stableProductRuntimeJsonV1(expectedInteraction))
     if (frozenMismatch || entryStateMismatch) {
-      throw new Error('ai-town 初始状态必须来自绑定 RuntimePackage 的冻结小镇内容。')
+      throw new SfProjectCopyError("/source_7255c4b0d797e1f1e2943fd3", 'ai-town 初始状态必须来自绑定 RuntimePackage 的冻结小镇内容。')
     }
     return
   }
@@ -439,7 +440,7 @@ export function assertFrozenProductRuntimeStateV1(input: {
     const entryStateMismatch = input.origin !== 'branch'
       && stableProductRuntimeJsonV1(adventure) !== stableProductRuntimeJsonV1(expected)
     if (frozenMismatch || entryStateMismatch) {
-      throw new Error('text-adventure 初始状态必须来自绑定 RuntimePackage 的冻结冒险内容。')
+      throw new SfProjectCopyError("/source_395f7e11a923d443eb544137", 'text-adventure 初始状态必须来自绑定 RuntimePackage 的冻结冒险内容。')
     }
     return
   }
@@ -459,7 +460,7 @@ export function assertFrozenProductRuntimeStateV1(input: {
     const entryStateMismatch = input.origin !== 'branch'
       && stableProductRuntimeJsonV1(presentation) !== stableProductRuntimeJsonV1(expected)
     if (frozenMismatch || entryStateMismatch) {
-      throw new Error('avg 初始演出必须来自绑定 RuntimePackage 的冻结内容。')
+      throw new SfProjectCopyError("/source_68186f1a3caa9f9260153590", 'avg 初始演出必须来自绑定 RuntimePackage 的冻结内容。')
     }
     return
   }
@@ -483,7 +484,7 @@ export function assertFrozenProductRuntimeStateV1(input: {
       const entryStateMismatch = input.origin !== 'branch'
         && stableProductRuntimeJsonV1(initial.textOpenWorld) !== stableProductRuntimeJsonV1(expected)
       if (frozenMismatch || entryStateMismatch) {
-        throw new Error('text-open-world vNext初始状态必须来自绑定RuntimePackage的统一投影。')
+        throw new SfProjectCopyError("/source_4e24f4b58654622ac8bbfd67", 'text-open-world vNext初始状态必须来自绑定RuntimePackage的统一投影。')
       }
     }
     if (hasLegacyRuntime) {
@@ -515,7 +516,7 @@ export function assertFrozenProductRuntimeStateV1(input: {
           || (!runtimePackage.textOpenWorldVNext && initial.textOpenWorld != null)
         )
       if (frozenMismatch || entryStateMismatch) {
-        throw new Error('text-open-world 初始状态必须来自绑定 RuntimePackage 的全部冻结内容。')
+        throw new SfProjectCopyError("/source_a7f41dde549173e75df59f90", 'text-open-world 初始状态必须来自绑定 RuntimePackage 的全部冻结内容。')
       }
     }
     return
@@ -528,7 +529,7 @@ export function assertFrozenProductRuntimeStateV1(input: {
     return
   }
   if (!runtimePackage.ttrpg || !isTtrpgRuntimeContentV1(runtimePackage.ttrpg)) {
-    throw new Error('scripted TTRPG 初始状态缺少 protocol-1 内容。')
+    throw new SfProjectCopyError("/source_4bca31086c98a90ca907b6e0", 'scripted TTRPG 初始状态缺少 protocol-1 内容。')
   }
   assertInitialTtrpgProductStateV1({
     state: initial,
@@ -542,7 +543,7 @@ export function rebaseProductRuntimeStateForBranchV1(
   throughSequence: number,
 ): ProductRuntimeState {
   if (state.ttrpg && 'runFormat' in state.ttrpg && state.ttrpg.runFormat === 'open') {
-    throw new Error('[ttrpg] open 分支血缘与来源继承尚未交付，不能按 scripted 静默克隆')
+    throw new SfProjectCopyError("/source_5763a0a64b89c37240faca8c", '[ttrpg] open 分支血缘与来源继承尚未交付，不能按 scripted 静默克隆')
   }
   if (state.interaction) {
     state.interaction = rebaseInteractionStateForBranch(state.interaction, throughSequence)
@@ -600,7 +601,7 @@ export function assertProductNarrativeChoiceReadyV1(input: {
       ? nodeBeats.findIndex(beat => beat.beatKey === state.presentation!.currentBeatKey)
       : -1
     if (nodeBeats.slice(reachedIndex + 1).length) {
-      throw new Error('[avg] 必须先读完当前节点的全部 Beat 才能选择。')
+      throw new SfProjectCopyError("/source_c5ae5b216d3dc1b1801363d1", '[avg] 必须先读完当前节点的全部 Beat 才能选择。')
     }
   }
 
@@ -610,14 +611,14 @@ export function assertProductNarrativeChoiceReadyV1(input: {
     && actionTags.length
   ) {
     if (actionTags.length !== 1 || !state.adventure) {
-      throw new Error('[adventure] Narrative Choice 公共行动绑定无效。')
+      throw new SfProjectCopyError("/source_04ee0993098e2fa8f728fbd8", '[adventure] Narrative Choice 公共行动绑定无效。')
     }
     const actionKey = actionTags[0].slice('adventure-action:'.length)
     const requiredCommandId = adventureNarrativeActionCommandIdV1(session.id!, choice.choiceKey)
     if (!state.adventure.actionHistory.some(
       item => item.actionKey === actionKey && item.commandId === requiredCommandId,
     )) {
-      throw new Error('[adventure] Narrative Choice 必须先通过公共 Adventure 行动桥接。')
+      throw new SfProjectCopyError("/source_76ea779f3faebf2fd59459f8", '[adventure] Narrative Choice 必须先通过公共 Adventure 行动桥接。')
     }
   }
 }
@@ -637,11 +638,11 @@ export async function cloneProductRuntimeBranchExtensionsV1(input: {
 export function assertProductOwnedRuntimeInvariantsV1(state: ProductRuntimeState): void {
   assertAvgOnceAudioStateV1(state)
   if (state.avgReading) {
-    if (!state.avgRules || !state.narrative || !state.presentation) throw new Error('[avg-reading] 阅读状态缺少原生规则/舞台')
+    if (!state.avgRules || !state.narrative || !state.presentation) throw new SfProjectCopyError("/source_0daf1a45e9ab0420f0f61d38", '[avg-reading] 阅读状态缺少原生规则/舞台')
     assertAvgReadingHistoryV1(state.avgReading, state)
   }
   if (state.avgRules) {
-    if (!state.narrative) throw new Error('[avg] 规则状态缺少叙事投影')
+    if (!state.narrative) throw new SfProjectCopyError("/source_7e1d75cecc373ec34d4d33de", '[avg] 规则状态缺少叙事投影')
     assertAvgSystemStateV1(state.avgRules.systemPlan, state.narrative.variables)
   }
 }

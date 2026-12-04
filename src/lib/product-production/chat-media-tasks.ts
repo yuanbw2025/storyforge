@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {db} from '../db/schema'
 import type {FrozenInteractionRuntimeV2, FrozenRuntimeMediaAssetV2, ProductProductionBriefV3, ProductProductionRecordV1} from '../types'
 import {createChatVisualRequirementsV1} from '../character-interaction/visual-intent'
@@ -12,7 +13,7 @@ import {CHAT_MEDIA_AUTHOR_GATE, CHAT_MEDIA_REVIEW_ARTIFACT, CHAT_MEDIA_SELECTION
   createChatMediaAuthorConfirmationV1, readCurrentChatMediaReviewV1} from './chat-media-authority'
 import type {ProductProductionTaskExecutionInputV1, ProductProductionTaskExecutionResultV1} from './scheduler'
 
-function fail(message: string): never {throw new Error(`[chat-media-production] ${message}`)}
+function fail(message: string): never {throw ((sfErrorP0) => new SfProjectCopyError("/source_b24d128e509e7531222d4d90", `[chat-media-production] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)}
 
 /** The same reviewed world and selected story compiler as final assembly.
  * This runs locally through the registered Gateway; only confirmed public content crosses the later visual handoff. */

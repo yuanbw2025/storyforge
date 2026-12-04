@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { CommercialOperationsGatewayRequestV1, CommercialOperationsGatewayResponseV1 } from './operations-gateway'
 
 type HandlerV1 = (request: CommercialOperationsGatewayRequestV1) => Promise<CommercialOperationsGatewayResponseV1>
@@ -5,7 +6,7 @@ type HandlerV1 = (request: CommercialOperationsGatewayRequestV1) => Promise<Comm
 function origin(value: string): string {
   const url = new URL(value)
   if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password || url.pathname !== '/' || url.search || url.hash) {
-    throw new Error('[commercial-operations-fetch:configuration] allowedOrigins 必须是纯 http(s) origin')
+    throw new SfProjectCopyError("/source_33f2d4c99afac36c268d9f39", '[commercial-operations-fetch:configuration] allowedOrigins 必须是纯 http(s) origin')
   }
   return url.origin
 }
@@ -18,11 +19,11 @@ export function createCommercialOperationsFetchHandlerV1(input: {
   maximumBodyBytes?: number
 }) {
   const origins = new Set(input.allowedOrigins.map(origin))
-  if (origins.size !== input.allowedOrigins.length) throw new Error('[commercial-operations-fetch:configuration] allowedOrigins 不能重复')
+  if (origins.size !== input.allowedOrigins.length) throw new SfProjectCopyError("/source_890b1dbb4f3a2cf84df020e9", '[commercial-operations-fetch:configuration] allowedOrigins 不能重复')
   const maximumBodyBytes = input.maximumBodyBytes ?? 96_000
-  if (!Number.isInteger(maximumBodyBytes) || maximumBodyBytes < 1_024 || maximumBodyBytes > 1_000_000) throw new Error('[commercial-operations-fetch:configuration] maximumBodyBytes 无效')
+  if (!Number.isInteger(maximumBodyBytes) || maximumBodyBytes < 1_024 || maximumBodyBytes > 1_000_000) throw new SfProjectCopyError("/source_a4845426dd69b85755c5b43e", '[commercial-operations-fetch:configuration] maximumBodyBytes 无效')
   const serviceVersion = input.serviceVersion?.trim() || 'development'
-  if (serviceVersion.length > 100 || /[\r\n]/.test(serviceVersion)) throw new Error('[commercial-operations-fetch:configuration] serviceVersion 无效')
+  if (serviceVersion.length > 100 || /[\r\n]/.test(serviceVersion)) throw new SfProjectCopyError("/source_2441286306364fe726dae7d6", '[commercial-operations-fetch:configuration] serviceVersion 无效')
   return async (request: Request): Promise<Response> => {
     const url = new URL(request.url)
     const requestOrigin = request.headers.get('origin')

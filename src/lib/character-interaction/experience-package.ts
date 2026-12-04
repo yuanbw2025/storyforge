@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {db} from '../db/schema'
 import {resolveScope, assertRecordInScope} from '../workspace/scope'
 import {assertProductReleaseUnchanged, parseInteractionProductReleaseManifest} from '../product/releases'
@@ -38,17 +39,17 @@ function describe(pkg: CharacterInteractionProductRuntimePackageV1) {
 
 async function chatScope(input: WorkspaceScope) {
   const scope = await resolveScope({scope: {...input}})
-  if ((await db.works.get(scope.workId))?.kind !== 'character-interaction') throw new Error('请选择角色聊天作品来安装体验包')
+  if ((await db.works.get(scope.workId))?.kind !== 'character-interaction') throw new SfProjectCopyError("/source_deca537e80de3285fb15140d", '请选择角色聊天作品来安装体验包')
   return scope
 }
 
 /** Verify every byte locally, then expose only a player-safe description.
  * The hidden immutable package is retained only while this preview is alive. */
 export async function previewChatExperiencePackageV1(input: {scope: WorkspaceScope; bytes: ArrayBuffer}): Promise<ChatExperiencePackagePreviewV1> {
-  if (!input.bytes.byteLength || input.bytes.byteLength > CHAT_EXPERIENCE_FILE_LIMIT) throw new Error('体验包为空或超过 384 MiB')
+  if (!input.bytes.byteLength || input.bytes.byteLength > CHAT_EXPERIENCE_FILE_LIMIT) throw new SfProjectCopyError("/source_8c085be5dabe10c3338af9bd", '体验包为空或超过 384 MiB')
   let value: unknown
   try {value = JSON.parse(new TextDecoder('utf-8', {fatal: true}).decode(input.bytes))}
-  catch {throw new Error('体验包不是有效的 UTF-8 JSON 文件')}
+  catch {throw new SfProjectCopyError("/source_9fec17619315d6dcf2b78678", '体验包不是有效的 UTF-8 JSON 文件')}
   const scope = await chatScope(input.scope)
   const bundle = await verifyProductDistributionBundleV2(value)
   const manifest = bundle.productRelease.manifest
@@ -58,13 +59,13 @@ export async function previewChatExperiencePackageV1(input: {scope: WorkspaceSco
     .sort((a, b) => b.version - a.version)
   const existing: ChatExperiencePackagePreviewV1['existing'] = []
   for (const row of releases) {
-    if (!await assertRecordInScope(scope, 'productReleases', row, {owner: 'work'})) throw new Error('本地版本越过当前作品')
+    if (!await assertRecordInScope(scope, 'productReleases', row, {owner: 'work'})) throw new SfProjectCopyError("/source_65b9a2a26ff4dca7bbb24149", '本地版本越过当前作品')
     let summary: Summary | null = null, error: string | null = null
     try {
       const verified = await assertProductReleaseUnchanged(row.id!)
       const manifest = JSON.parse(verified.manifestJson)
       if (verified.version !== manifest.lineage.releaseVersion || verified.productionKey !== manifest.productionProvenance.productionKey) {
-        throw new Error('本机发行身份与冻结清单不一致')
+        throw new SfProjectCopyError("/source_c4ef7fd6ee4d663ab4fb6758", '本机发行身份与冻结清单不一致')
       }
       summary = describe(parseInteractionProductReleaseManifest(verified.manifestJson))
     }
@@ -79,7 +80,7 @@ export async function previewChatExperiencePackageV1(input: {scope: WorkspaceSco
 
 export async function installChatExperiencePackageV1(preview: ChatExperiencePackagePreviewV1) {
   const saved = previews.get(preview)
-  if (!saved || saved.fingerprint !== JSON.stringify(preview)) throw new Error('安装预览已变化，请重新选择原体验包')
+  if (!saved || saved.fingerprint !== JSON.stringify(preview)) throw new SfProjectCopyError("/source_85a1b64f449b4e0524c4ef19", '安装预览已变化，请重新选择原体验包')
   const scope = await chatScope(saved.scope)
   return importLocalProductBundleV1({scope, bundle: saved.bundle, productType: 'character-interaction'})
 }
@@ -88,7 +89,7 @@ export async function exportChatExperiencePackageV1(input: {scope: WorkspaceScop
   const releaseId = input.productReleaseId, scope = await chatScope(input.scope)
   const release = await assertProductReleaseUnchanged(releaseId)
   if (!await assertRecordInScope(scope, 'productReleases', release, {owner: 'work'}) || release.productType !== 'character-interaction') {
-    throw new Error('所选版本不属于当前角色聊天作品')
+    throw new SfProjectCopyError("/source_95db670332d4b8f5a460e0da", '所选版本不属于当前角色聊天作品')
   }
   return exportProductDistributionBundleV2({scope, productReleaseId: releaseId})
 }

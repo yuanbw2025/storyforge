@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { useAIConfigStore } from '../../stores/ai-config'
 import {
   prepareGenerationNode,
@@ -138,9 +139,9 @@ export async function runBatchOutlineGeneration(
     onProgress,
     signal,
   } = options
-  if (project.id == null) throw new Error('批量章纲生成缺少项目 ID')
+  if (project.id == null) throw new SfProjectCopyError("/source_255c091aeb71b261dc730e06", '批量章纲生成缺少项目 ID')
   const batchGroupId = options.batchGroupId ?? newBatchGroupId()
-  if (!/^[a-zA-Z0-9_-]{8,120}$/.test(batchGroupId)) throw new Error('批量章纲任务 ID 不符合受控格式')
+  if (!/^[a-zA-Z0-9_-]{8,120}$/.test(batchGroupId)) throw new SfProjectCopyError("/source_74d7304377b15274e5e1f0d2", '批量章纲任务 ID 不符合受控格式')
 
   const config = useAIConfigStore.getState().config
   const chaptersByVolume = new Map<number, ParsedChapter[]>()
@@ -226,7 +227,7 @@ export async function runBatchOutlineGeneration(
         contentRevision,
       })
       if (!trace.durable) {
-        throw new Error(`durable 运行初始化失败：${trace.initializationError ?? '未知原因'}`)
+        throw ((sfErrorP0) => new SfProjectCopyError("/source_a4df3f9152dfc2e9924e93eb", `durable 运行初始化失败：${sfErrorP0}`, {p0: sfErrorP0}))(`${(trace.initializationError ?? '未知原因')}`)
       }
       const generation = await runGenerationNode(node, prepared, {
         shadowTrace: trace,
@@ -236,9 +237,9 @@ export async function runBatchOutlineGeneration(
         throw new Error(generation.gate.issues.map(issue => issue.message).join('；'))
       }
       const parsed = parseChapterOutlineOutput(generation.output)
-      if (parsed.length === 0) throw new Error('模型输出无法确定性解析为章节大纲')
+      if (parsed.length === 0) throw new SfProjectCopyError("/source_30ef47b5669e9dc9b6c24aac", '模型输出无法确定性解析为章节大纲')
       const candidate = await trace.persistCandidate(generation.output)
-      if (!candidate) throw new Error('durable 候选未能持久化')
+      if (!candidate) throw new SfProjectCopyError("/source_548b25a618a3841cd1d4c95d", 'durable 候选未能持久化')
 
       chaptersByVolume.set(volumeId, parsed)
       candidatesByVolume.set(volumeId, candidate)

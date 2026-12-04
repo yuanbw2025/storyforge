@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { assembleContext } from '../registry/assemble-context'
 import Dexie from 'dexie'
 import { assertCurrentNodeContextLanguageV1, prepareNodeContextLocaleV1 } from '../../i18n/node-context'
@@ -78,7 +79,7 @@ export function assertAuthoringCanonReceipt(receipt: NonNullable<AuthoringCandid
       || !hash(record.hash) || !Array.isArray(record.fields) || !record.fields.length
       || record.fields.some(field => !allowed.has(field)) || new Set(record.fields).size !== record.fields.length)
     || new Set(receipt.records.map(record => record.documentId)).size !== receipt.records.length) {
-    throw new Error('节点正式采纳回执无效。')
+    throw new SfProjectCopyError("/source_f06f407ea79f5ec032229844", '节点正式采纳回执无效。')
   }
 }
 
@@ -173,7 +174,7 @@ async function resolveChapterScope(node: AuthoringNodeInstance, scope: Workspace
     return (chapterId == null ? chapter.title === title : chapter.id === chapterId && outline?.id != null)
       && (outline?.worldGroupId ?? null) === worldGroupId
   })
-  if (chapterId != null && !match) throw new Error('原节点来源章节已删除或不属于本次作品。')
+  if (chapterId != null && !match) throw new SfProjectCopyError("/source_3da72f08b3d5158b5e00a90f", '原节点来源章节已删除或不属于本次作品。')
   return match?.id == null ? undefined : match
 }
 
@@ -214,7 +215,7 @@ export async function readAuthoringCanonBinding(input: {
       || typeof canonical.provider !== 'string' || !canonical.provider
       || typeof canonical.model !== 'string' || !canonical.model
       || !Number.isSafeInteger(input.chapterId) || input.chapterId! <= 0) {
-      throw new Error('节点缺少可核验的原来源指纹参数；请明确开始新一轮。')
+      throw new SfProjectCopyError("/source_52bd965ac17ba42543154991", '节点缺少可核验的原来源指纹参数；请明确开始新一轮。')
     }
   }
   const exactKeys = canonical ? [] : exactEntryKeysFor(input.node)

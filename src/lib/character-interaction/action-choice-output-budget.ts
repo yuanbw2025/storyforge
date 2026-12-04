@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
 import {z} from 'zod'
 import type {ChatResult} from '../ai/client'
@@ -20,7 +21,7 @@ const receiptSchema = z.object({
   estimatedVisibleOutputTokens: z.number().int().nonnegative(),
 }).strict()
 
-function fail(message: string): never {throw new Error(`[chat-action-budget] ${message}`)}
+function fail(message: string): never {throw ((sfErrorP0) => new SfProjectCopyError("/source_99f45c140b6ee02fa543999f", `[chat-action-budget] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)}
 
 /** A new frozen acceptance criterion opts in. Historical completed runs retain
  * their original contract and are never relabelled as measured output runs. */

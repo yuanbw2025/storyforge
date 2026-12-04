@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -69,7 +70,7 @@ export default function RoleProfiles(props: {
       const label = props.projection.characters.find(row => row.resourceKey === profile.actorKey)?.label ?? '历史人物'
       let issue = ''
       try {
-        if (props.settings.version === 1 || !props.settings.sourceReview) throw new Error('须重新确认资料知情范围')
+        if (props.settings.version === 1 || !props.settings.sourceReview) throw new SfProjectCopyError("/source_53886d28df32f6df102c97f6", '须重新确认资料知情范围')
         validateChatRoleProfilesForSourceV1({...saved!, profiles: [profile]}, props.projection, props.settings.sourceReview)
       } catch (cause) {issue = cause instanceof Error ? cause.message : String(cause)}
       return <article key={profile.actorKey} data-testid="chat-role-profile" className="space-y-2 rounded bg-bg-base p-3">

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { useWorldGroupStore } from '../../stores/world-group'
@@ -35,7 +36,7 @@ function PlaceLinks({ project }: { project: Project }) {
       })
       for (const geography of geographies.filter(item => (item.worldGroupId ?? null) === worldGroupId)) {
         const tree: unknown = JSON.parse(geography.locations || '[]')
-        if (!Array.isArray(tree)) throw new Error('地理层级格式有误，原始资料仍保留。')
+        if (!Array.isArray(tree)) throw new SfProjectCopyError("/source_8ae50a8ef7d8e5f0f8d657f2", '地理层级格式有误，原始资料仍保留。')
         for (const node of tree as Location[]) {
           const sameName = places.filter(place => place.name === node.name)
           descriptions.push(`地理树「${node.name}」${sameName.length ? `：地点库有 ${sameName.length} 个同名地点，尚未建立身份映射` : '：独立地理节点'}；上级 ${node.parentId ? (tree as Location[]).find(parent => parent.id === node.parentId)?.name ?? '待核对' : '无'}`)

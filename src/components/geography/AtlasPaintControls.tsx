@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -107,7 +108,7 @@ export default function AtlasPaintControls({ geometry, seed, sheet, style = 'pai
     if (controller.current || problem || !config || fingerprint?.key !== key) return
     const ticket = ++epoch.current, abort = new AbortController()
     controller.current = abort; setBusy(true); setError('')
-    const timer = window.setTimeout(() => abort.abort(Error('已等待 90 秒，已停止等待。服务端可能仍在处理，请核对结果后再决定是否重试。')), 90_000)
+    const timer = window.setTimeout(() => abort.abort(new SfProjectCopyError("/source_db778015752457615a264a66", '已等待 90 秒，已停止等待。服务端可能仍在处理，请核对结果后再决定是否重试。')), 90_000)
     try {
       const terrain = drawTerrain(geometry, seed, sheet, { ...DEFAULT_ATLAS_LAYERS, rivers: false, roads: false,
         borders: false, provinces: false, walls: false, rifts: false, passages: false }, undefined, style, false)
@@ -115,7 +116,7 @@ export default function AtlasPaintControls({ geometry, seed, sheet, style = 'pai
       const width = Math.round(geometry.width * ratio), height = Math.round(geometry.height * ratio)
       const reference = document.createElement('canvas'); reference.width = width; reference.height = height
       reference.getContext('2d')!.drawImage(terrain, 0, 0, width, height)
-      const blob = await new Promise<Blob>((resolve, reject) => reference.toBlob(b => b ? resolve(b) : reject(Error('参考图导出失败。')), 'image/png'))
+      const blob = await new Promise<Blob>((resolve, reject) => reference.toBlob(b => b ? resolve(b) : reject(new SfProjectCopyError("/source_7b33ae98afb8a8fab68575b0", '参考图导出失败。')), 'image/png'))
       if (epoch.current !== ticket) return
       const art = await generateAtlasPaintPreview({ geometry, seed, reference: blob, aiConfig: atlasImageConfig(connection, config),
         imageModel: connection.model, protocol: connection.protocol, style, symbols, width, height, signal: abort.signal })
@@ -175,7 +176,7 @@ export default function AtlasPaintControls({ geometry, seed, sheet, style = 'pai
           <option value="unknown"><SfProjectMessage3 id="/source_8ff3a0f84e739b859f08303a" /></option><option value="text"><SfProjectMessage id="/source_934552786a27d9f6bbcc9651" /></option><option value="vision"><SfProjectMessage id="/source_97097b3fe854ff31e4ece338" /></option>
           <option value="text-to-image"><SfProjectMessage id="/source_61d072603234d5b5ad62c598" /></option><option value="reference-image"><SfProjectMessage id="/source_04f4c41b8fe7a856104adddd" /></option></select>)}} /></label>
         <button type="button" disabled={busy || restoring || !!problem || !!candidate || fingerprint?.key !== key} onClick={() => { void generate() }}>{busy ? '正在处理…' : <SfProjectMessage2 id="/source_213df8757e3123c6a805ac77" />}</button>
-        {busy && controller.current && <button type="button" onClick={() => controller.current?.abort(Error('已停止等待。服务端可能仍在处理，请核对后再重试。'))}><SfProjectMessage3 id="/source_a05d2ba20af6edb605b1b150" /></button>}
+        {busy && controller.current && <button type="button" onClick={() => controller.current?.abort(new SfProjectCopyError("/source_f1a0646d7144c2a0839d1ca4", '已停止等待。服务端可能仍在处理，请核对后再重试。'))}><SfProjectMessage3 id="/source_a05d2ba20af6edb605b1b150" /></button>}
       </div>
       <p className="mt-2 text-xs text-text-muted"><SfProjectMessage id="/source_86e77e99d5d3edcc588bf7c7" params={{p0: (problem || '使用所选连接与型号生成一次参考图候选，可能消耗该服务额度。结果由你核对后使用，不自动重发。')}} /></p>
     </details>

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../finite-budget'
 import { chat } from '../../ai/client'
 import {
@@ -105,7 +106,7 @@ function isHash(value: unknown): value is string {
 function assertExactKeys(row: Record<string, unknown>, keys: readonly string[], label: string): void {
   const actual = Object.keys(row)
   if (actual.length !== keys.length || actual.some(key => !keys.includes(key))) {
-    throw new Error(`${label}字段不在允许闭集。`)
+    throw ((sfErrorP02) => new SfProjectCopyError("/source_a6e54eb748fde1ce88ff6aa2", `${sfErrorP02}字段不在允许闭集。`, {p0: sfErrorP02}))(`${(label)}`)
   }
 }
 
@@ -146,7 +147,7 @@ function registeredSegment(
   const evidence = assembled.sourceEvidence?.find(item => item.key === key)
   const segment = assembled.segments.find(item => item.label === label)
   if (!segment || evidence?.status !== 'included' || evidence.delivery !== 'full') {
-    throw new Error(`修炼进度登记来源 ${key} 未无损进入 Context Gateway。`)
+    throw ((sfErrorP0) => new SfProjectCopyError("/source_cc6c4acf58e1e69a24ba05b1", `修炼进度登记来源 ${sfErrorP0} 未无损进入 Context Gateway。`, {p0: sfErrorP0}))(`${(key)}`)
   }
   return segment.content
 }
@@ -168,7 +169,7 @@ async function prepareInput(
     }),
   ])
   if (!baseline.characters.length) {
-    throw new Error('本章世界没有已关联有效修炼体系的角色，请先在角色卡设置主修体系。')
+    throw new SfProjectCopyError("/source_8e30a9530a8122fd57bb5cd3", '本章世界没有已关联有效修炼体系的角色，请先在角色卡设置主修体系。')
   }
   const chapterContent = registeredSegment(assembled, 'chapterContent', '章节正文')
   const baselineContext = registeredSegment(
@@ -178,9 +179,9 @@ async function prepareInput(
   )
   if (chapterContent !== baseline.chapter.content
     || baselineContext !== formatCultivationProgressExtractionBaselineV1(baseline)) {
-    throw new Error('修炼进度登记来源在读取期间变化；未调用模型，请重试。')
+    throw new SfProjectCopyError("/source_80f88b86f3e16125b294944c", '修炼进度登记来源在读取期间变化；未调用模型，请重试。')
   }
-  if (chapterContent.trim().length < 20) throw new Error('目标章节正文不足 20 字，无法可靠提取修炼进度。')
+  if (chapterContent.trim().length < 20) throw new SfProjectCopyError("/source_c3111027569872a97b50fa5c", '目标章节正文不足 20 字，无法可靠提取修炼进度。')
   const messages = buildCultivationProgressExtractionMessagesV1({ chapterContent, baselineContext })
   return {
     baseline,
@@ -251,13 +252,13 @@ function isCultivationRun(contractJson: unknown, chapterId?: number): boolean {
 }
 
 function assertBaselineShape(value: unknown): asserts value is CultivationProgressExtractionBaselineV1 {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('修炼进度 baseline 无效。')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_2ff54ecbc6e7a4290a664bec", '修炼进度 baseline 无效。')
   const row = value as Record<string, any>
   assertExactKeys(row, ['version', 'chapter', 'chapterSequence', 'characters', 'systems', 'progress'], '修炼进度 baseline ')
   if (row.version !== 1 || !row.chapter || typeof row.chapter !== 'object' || Array.isArray(row.chapter)
     || !Array.isArray(row.chapterSequence) || !Array.isArray(row.characters)
     || !Array.isArray(row.systems) || !Array.isArray(row.progress)) {
-    throw new Error('修炼进度 baseline 不完整。')
+    throw new SfProjectCopyError("/source_3292cca0106ba63f69f71164", '修炼进度 baseline 不完整。')
   }
   assertExactKeys(row.chapter, ['id', 'title', 'outlineNodeId', 'worldGroupId', 'content', 'updatedAt'], '修炼进度章节 baseline ')
   if (!Number.isInteger(row.chapter.id) || !Number.isInteger(row.chapter.outlineNodeId)
@@ -265,28 +266,28 @@ function assertBaselineShape(value: unknown): asserts value is CultivationProgre
     || typeof row.chapter.title !== 'string' || typeof row.chapter.content !== 'string'
     || !Number.isFinite(row.chapter.updatedAt)
     || row.chapterSequence.some((id: unknown) => !Number.isInteger(id))) {
-    throw new Error('修炼进度章节 baseline 无效。')
+    throw new SfProjectCopyError("/source_9cd7f79a25cfe6d7cdc30344", '修炼进度章节 baseline 无效。')
   }
   for (const character of row.characters) {
-    if (!character || typeof character !== 'object' || Array.isArray(character)) throw new Error('修炼进度角色 baseline 无效。')
+    if (!character || typeof character !== 'object' || Array.isArray(character)) throw new SfProjectCopyError("/source_2096028a87b827fa012574e4", '修炼进度角色 baseline 无效。')
     assertExactKeys(character, ['id', 'name', 'cultivationSystemId', 'homeWorldGroupId', 'isCrossWorld', 'updatedAt'], '修炼进度角色 baseline ')
     if (!Number.isInteger(character.id) || typeof character.name !== 'string'
       || !Number.isInteger(character.cultivationSystemId)
       || (character.homeWorldGroupId !== null && !Number.isInteger(character.homeWorldGroupId))
       || typeof character.isCrossWorld !== 'boolean' || !Number.isFinite(character.updatedAt)) {
-      throw new Error('修炼进度角色 baseline 不完整。')
+      throw new SfProjectCopyError("/source_9165039d895260710a73e37f", '修炼进度角色 baseline 不完整。')
     }
   }
   for (const system of row.systems) {
-    if (!system || typeof system !== 'object' || Array.isArray(system)) throw new Error('修炼体系 baseline 无效。')
+    if (!system || typeof system !== 'object' || Array.isArray(system)) throw new SfProjectCopyError("/source_77fc77ea6b5c609aacb4345a", '修炼体系 baseline 无效。')
     assertExactKeys(system, ['id', 'name', 'worldGroupId', 'stages', 'stagesJson', 'updatedAt'], '修炼体系 baseline ')
     if (!Number.isInteger(system.id) || typeof system.name !== 'string'
       || (system.worldGroupId !== null && !Number.isInteger(system.worldGroupId))
       || !Array.isArray(system.stages) || typeof system.stagesJson !== 'string'
-      || !Number.isFinite(system.updatedAt)) throw new Error('修炼体系 baseline 不完整。')
+      || !Number.isFinite(system.updatedAt)) throw new SfProjectCopyError("/source_f840bb118cc4ad5fd0716473", '修炼体系 baseline 不完整。')
   }
   for (const progress of row.progress) {
-    if (!progress || typeof progress !== 'object' || Array.isArray(progress)) throw new Error('修炼事件 baseline 无效。')
+    if (!progress || typeof progress !== 'object' || Array.isArray(progress)) throw new SfProjectCopyError("/source_9b04db2149a0c859a4d54b94", '修炼事件 baseline 无效。')
     assertExactKeys(progress, [
       'id', 'worldGroupId', 'characterId', 'characterName', 'cultivationSystemId',
       'cultivationSystemName', 'stageId', 'stageName', 'transition', 'sourceChapterId',
@@ -295,13 +296,13 @@ function assertBaselineShape(value: unknown): asserts value is CultivationProgre
     ], '修炼事件 baseline ')
     if (!Number.isInteger(progress.id) || !Number.isFinite(progress.createdAt)
       || !Number.isFinite(progress.updatedAt) || !Number.isFinite(progress.sourceOffset)) {
-      throw new Error('修炼事件 baseline 不完整。')
+      throw new SfProjectCopyError("/source_ab6d927d4ed56c1fd343492a", '修炼事件 baseline 不完整。')
     }
   }
 }
 
 async function parseCandidate(value: unknown): Promise<CultivationProgressExtractionCandidateV1> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('修炼进度候选检查点无效。')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_ec4571c4769f3cdf0ec5f9ec", '修炼进度候选检查点无效。')
   const row = value as Record<string, any>
   assertExactKeys(row, [
     'version', 'kind', 'portable', 'projectId', 'worldId', 'workId', 'chapterId',
@@ -313,14 +314,14 @@ async function parseCandidate(value: unknown): Promise<CultivationProgressExtrac
     || (row.worldGroupId !== null && (!Number.isInteger(row.worldGroupId) || row.worldGroupId <= 0))
     || ![row.baselineHash, row.contextManifestHash, row.contextInputHash, row.promptTemplateHash,
       row.promptHash, row.modelOutputHash, row.eventsHash, row.candidateHash].every(isHash)) {
-    throw new Error('修炼进度候选检查点不完整。')
+    throw new SfProjectCopyError("/source_50cc91a1f2c4fe344c433927", '修炼进度候选检查点不完整。')
   }
   assertBaselineShape(row.baseline)
   if (row.baseline.chapter.id !== row.chapterId || row.baseline.chapter.worldGroupId !== row.worldGroupId
     || await hashCanonicalValue(row.baseline) !== row.baselineHash) {
-    throw new Error('修炼进度候选 baseline 不匹配。')
+    throw new SfProjectCopyError("/source_8a0862da33a9ec64925fc4ae", '修炼进度候选 baseline 不匹配。')
   }
-  if (!Array.isArray(row.events)) throw new Error('修炼进度候选事件无效。')
+  if (!Array.isArray(row.events)) throw new SfProjectCopyError("/source_77e13e86d0155b4a5e0b13bc", '修炼进度候选事件无效。')
   const events = parseCultivationProgressExtractionStrictV1({
     raw: JSON.stringify({
       events: row.events.map((event: Record<string, unknown>) => ({
@@ -334,19 +335,19 @@ async function parseCandidate(value: unknown): Promise<CultivationProgressExtrac
     baseline: row.baseline,
   })
   if (!sameValue(events, row.events) || await hashCanonicalValue(events) !== row.eventsHash) {
-    throw new Error('修炼进度候选事件或 hash 不匹配。')
+    throw new SfProjectCopyError("/source_7c230e844a9796a4c86fde9a", '修炼进度候选事件或 hash 不匹配。')
   }
   const { candidateHash, ...body } = row
-  if (await hashCanonicalValue(body) !== candidateHash) throw new Error('修炼进度候选 hash 不匹配。')
+  if (await hashCanonicalValue(body) !== candidateHash) throw new SfProjectCopyError("/source_e38c543759c95fc3320cec87", '修炼进度候选 hash 不匹配。')
   return { ...row, events } as CultivationProgressExtractionCandidateV1
 }
 
 function assertProjectionShape(value: unknown): asserts value is CultivationProgressExpectedProjectionV1 {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('修炼进度正式投影无效。')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_23ca3aa721c3cbce087acaab", '修炼进度正式投影无效。')
   const row = value as Record<string, unknown>
   assertExactKeys(row, ['formalItems', 'originalTransitions'], '修炼进度正式投影 ')
   if (!Array.isArray(row.formalItems) || !Array.isArray(row.originalTransitions)) {
-    throw new Error('修炼进度正式投影不完整。')
+    throw new SfProjectCopyError("/source_d3bc3ffda58b0a043b84d152", '修炼进度正式投影不完整。')
   }
 }
 
@@ -363,7 +364,7 @@ async function parseState(value: unknown): Promise<{
     ], '修炼进度采纳意图 ')
     if (row.version !== 1 || row.portable !== false || !Array.isArray(row.selectedIndexes)
       || !isHash(row.projectionHash) || !Number.isInteger(row.transitionTimestamp)
-      || !isHash(row.intentHash)) throw new Error('修炼进度采纳意图不完整。')
+      || !isHash(row.intentHash)) throw new SfProjectCopyError("/source_f3b3b7c8695460e3146c5950", '修炼进度采纳意图不完整。')
     const candidate = await parseCandidate(row.candidate)
     const emptySelectionIsValid = candidate.events.length === 0 && row.selectedIndexes.length === 0
     if ((!emptySelectionIsValid && row.selectedIndexes.length < 1)
@@ -371,14 +372,14 @@ async function parseState(value: unknown): Promise<{
       || row.selectedIndexes.some((index: unknown, position: number) => (
         !Number.isInteger(index) || (index as number) < 0 || (index as number) >= candidate.events.length
         || (position > 0 && row.selectedIndexes[position - 1] >= (index as number))
-      ))) throw new Error('修炼进度采纳选择无效。')
+      ))) throw new SfProjectCopyError("/source_2d8f7118ecaabc7085a7d7b5", '修炼进度采纳选择无效。')
     assertProjectionShape(row.projection)
     const projection = buildCultivationProgressExpectedProjectionV1(
       candidate.baseline,
       row.selectedIndexes.map((index: number) => candidate.events[index]),
     )
     if (!sameValue(projection, row.projection) || await hashCanonicalValue(projection) !== row.projectionHash) {
-      throw new Error('修炼进度采纳投影不匹配。')
+      throw new SfProjectCopyError("/source_a5e40d37a7afc77ea2878016", '修炼进度采纳投影不匹配。')
     }
     const body = {
       version: 1 as const,
@@ -390,7 +391,7 @@ async function parseState(value: unknown): Promise<{
       projectionHash: row.projectionHash,
       transitionTimestamp: row.transitionTimestamp,
     }
-    if (await hashCanonicalValue(body) !== row.intentHash) throw new Error('修炼进度采纳意图 hash 不匹配。')
+    if (await hashCanonicalValue(body) !== row.intentHash) throw new SfProjectCopyError("/source_720e87b9f79fff9e97054989", '修炼进度采纳意图 hash 不匹配。')
     return { candidate, intent: { ...row, candidate, projection } as CultivationProgressExtractionAdoptionIntentV1 }
   }
   return { candidate: await parseCandidate(value), intent: null }
@@ -398,7 +399,7 @@ async function parseState(value: unknown): Promise<{
 
 async function latestState(scope: WorkspaceScope, runId: number) {
   const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(scope, runId)
-  if (!checkpoint) throw new Error('修炼进度运行缺少可验证检查点。')
+  if (!checkpoint) throw new SfProjectCopyError("/source_6959a3b968af64e50236a6e7", '修炼进度运行缺少可验证检查点。')
   return parseState(checkpoint.resumePayload)
 }
 
@@ -410,7 +411,7 @@ function assertCandidateScope(
   if (candidate.projectId !== scope.projectId || candidate.worldId !== scope.worldId
     || candidate.workId !== scope.workId || snapshot.run.projectId !== scope.projectId
     || snapshot.run.worldGroupId !== candidate.worldGroupId) {
-    throw new Error('修炼进度候选与当前 World/Work 不匹配。')
+    throw new SfProjectCopyError("/source_0eef04893a84e31fc72f32f5", '修炼进度候选与当前 World/Work 不匹配。')
   }
 }
 
@@ -508,7 +509,7 @@ async function staleBeforeWrite(
     candidateHash: candidate.candidateHash,
     reason: 'cultivation-progress-source-or-prompt-changed',
   })
-  throw Object.assign(new Error('章节、章序、角色、体系 DAG、既有进度、Context 或 Prompt 已变化，请重新分析。'), { snapshot: next })
+  throw Object.assign(new SfProjectCopyError("/source_ddf7a63346afe3bcfbfa1119", '章节、章序、角色、体系 DAG、既有进度、Context 或 Prompt 已变化，请重新分析。'), { snapshot: next })
 }
 
 export async function generateCultivationProgressExtractionCandidateV1(input: {
@@ -522,7 +523,7 @@ export async function generateCultivationProgressExtractionCandidateV1(input: {
     snapshot: AgentRunSnapshotV1,
   ) => void | Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: CultivationProgressExtractionCandidateV1 }> {
-  if (!input.runAI && !input.aiConfig) throw new Error('修炼进度提取缺少 AI 配置。')
+  if (!input.runAI && !input.aiConfig) throw new SfProjectCopyError("/source_1909daceff70917bc2bbc0ab", '修炼进度提取缺少 AI 配置。')
   const prepared = await prepareInput(input.scope, input.chapterId, input.worldGroupId)
   let snapshot = await createAgentRunV1({
     scope: input.scope,
@@ -636,7 +637,7 @@ async function repairCandidateEventIfNeeded(
 ): Promise<AgentRunSnapshotV1> {
   const step = snapshot.projection.steps[CULTIVATION_PROGRESS_EXTRACTION_STEP_ID_V1]
   if (step?.candidateHash) return snapshot
-  if (step?.status !== 'running') throw new Error('修炼进度候选事件无法安全重建。')
+  if (step?.status !== 'running') throw new SfProjectCopyError("/source_bdc8eea2e178af7a5f57feda", '修炼进度候选事件无法安全重建。')
   return append(scope, snapshot, 'candidate.persisted', {
     stepId: CULTIVATION_PROGRESS_EXTRACTION_STEP_ID_V1,
     attempt: 1,
@@ -731,10 +732,10 @@ export async function adoptCultivationProgressExtractionCandidateV1(input: {
   const emptySelectionIsValid = candidate.events.length === 0 && indexes.length === 0
   if ((!emptySelectionIsValid && indexes.length < 1)
     || indexes.some(index => !Number.isInteger(index) || index < 0 || index >= candidate.events.length)) {
-    throw new Error('请选择有效的修炼进度候选。')
+    throw new SfProjectCopyError("/source_66b4a7e96700f37528901a8e", '请选择有效的修炼进度候选。')
   }
   if (intent && input.selectedIndexes && !sameValue(intent.selectedIndexes, [...input.selectedIndexes].sort((a, b) => a - b))) {
-    throw new Error('修炼进度采纳选择与冻结意图不一致。')
+    throw new SfProjectCopyError("/source_45060905504ef527deba2f73", '修炼进度采纳选择与冻结意图不一致。')
   }
   let evidence = await currentEvidence(input.scope, candidate, intent)
   if (snapshot.projection.state === 'completed' && snapshot.projection.terminalReceiptHash && intent) {
@@ -749,7 +750,7 @@ export async function adoptCultivationProgressExtractionCandidateV1(input: {
         candidateHash: candidate.candidateHash,
         reason: 'cultivation-progress-terminal-evidence-stale',
       })
-      throw new Error('修炼进度完成回执已过期。')
+      throw new SfProjectCopyError("/source_a8b6c5291fc595a534959eb5", '修炼进度完成回执已过期。')
     }
     return {
       snapshot,
@@ -797,7 +798,7 @@ export async function adoptCultivationProgressExtractionCandidateV1(input: {
     })
     await input.onDurableBoundary?.('adoption.started', snapshot)
   } else if (snapshot.projection.steps[CULTIVATION_PROGRESS_EXTRACTION_STEP_ID_V1]?.confirmation !== 'adopt' || !intent) {
-    throw new Error('修炼进度候选不在可恢复采纳状态。')
+    throw new SfProjectCopyError("/source_5464514e0bb70a2f97cf1e5d", '修炼进度候选不在可恢复采纳状态。')
   }
   let adoptionHash = snapshot.projection.steps[CULTIVATION_PROGRESS_EXTRACTION_STEP_ID_V1]?.adoptionHash
   if (!adoptionHash) {
@@ -805,7 +806,7 @@ export async function adoptCultivationProgressExtractionCandidateV1(input: {
     if (!evidence.postMatches) {
       if (!evidence.baselineFresh || !evidence.templateFresh) {
         await pauseUnsafeRun(input.scope, snapshot, 'cultivation-progress-formal-state-diverged')
-        throw new Error('修炼进度正式状态与冻结 baseline 或意图不一致。')
+        throw new SfProjectCopyError("/source_884c1a20b89dac521e5ed00f", '修炼进度正式状态与冻结 baseline 或意图不一致。')
       }
       await adoptCultivationProgressExtractionAtomicV1({
         scope: input.scope,
@@ -817,7 +818,7 @@ export async function adoptCultivationProgressExtractionCandidateV1(input: {
     }
     if (!evidence.postMatches) {
       await pauseUnsafeRun(input.scope, snapshot, 'cultivation-progress-post-state-diverged')
-      throw new Error('修炼进度写入后正式状态与冻结意图不一致。')
+      throw new SfProjectCopyError("/source_4fb8d364889ad191f7d5822d", '修炼进度写入后正式状态与冻结意图不一致。')
     }
     await input.onDurableBoundary?.('formal.written', snapshot)
     adoptionHash = await hashCanonicalValue({
@@ -835,7 +836,7 @@ export async function adoptCultivationProgressExtractionCandidateV1(input: {
   evidence = await currentEvidence(input.scope, candidate, intent)
   if (!evidence.postMatches || !evidence.templateFresh) {
     await pauseUnsafeRun(input.scope, snapshot, 'cultivation-progress-terminal-evidence-stale')
-    throw new Error('修炼进度在采纳后、终验前发生漂移，本次回执不会通过。')
+    throw new SfProjectCopyError("/source_b1722ddc8989e2e0ea19ba74", '修炼进度在采纳后、终验前发生漂移，本次回执不会通过。')
   }
   if (snapshot.projection.steps[CULTIVATION_PROGRESS_EXTRACTION_STEP_ID_V1]?.status === 'running') {
     snapshot = await append(input.scope, snapshot, 'step.succeeded', {
@@ -891,7 +892,7 @@ export async function rejectCultivationProgressExtractionCandidateV1(input: {
   const { candidate, intent } = await latestState(input.scope, input.runId)
   assertCandidateScope(input.scope, snapshot, candidate)
   if (snapshot.projection.state !== 'awaiting_confirmation' || intent) {
-    throw new Error('修炼进度候选不在可拒绝状态。')
+    throw new SfProjectCopyError("/source_b35120194f2a93f9bdd43a7a", '修炼进度候选不在可拒绝状态。')
   }
   snapshot = await append(input.scope, snapshot, 'confirmation.recorded', {
     stepId: CULTIVATION_PROGRESS_EXTRACTION_STEP_ID_V1,
@@ -907,11 +908,11 @@ export async function abandonCultivationProgressExtractionRunV1(input: {
 }): Promise<AgentRunSnapshotV1> {
   const snapshot = await readAgentRunV1(input.scope, input.runId)
   if (!['running', 'paused', 'awaiting_confirmation', 'verifying'].includes(snapshot.projection.state)) {
-    throw new Error('修炼进度运行不在可放弃状态。')
+    throw new SfProjectCopyError("/source_fa498e007aa6090028094085", '修炼进度运行不在可放弃状态。')
   }
   const state = await latestState(input.scope, input.runId).catch(() => null)
   if (state?.intent || snapshot.projection.steps[CULTIVATION_PROGRESS_EXTRACTION_STEP_ID_V1]?.confirmation === 'adopt') {
-    throw new Error('修炼进度采纳选择已冻结，不能取消；请继续写入与终验。')
+    throw new SfProjectCopyError("/source_20397bfc63ebd77342b623c8", '修炼进度采纳选择已冻结，不能取消；请继续写入与终验。')
   }
   return append(input.scope, snapshot, 'run.cancelled', { reason: 'author-abandoned-cultivation-progress-extraction' })
 }

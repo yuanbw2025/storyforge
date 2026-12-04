@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { parseTtrpgPrivateGuidanceReceiptV1 } from './private-guidance-model'
 import { parseTtrpgDirectorReceiptV1 } from './director-model'
 /** TTRPG-owned runtime state parsing and deterministic reducers. */
@@ -23,7 +24,7 @@ function assertExactKeys(
     actual.length !== wanted.length ||
     actual.some((key, index) => key !== wanted[index])
   ) {
-    throw new Error(`${label} 字段不精确：${actual.join(", ")}`);
+    throw ((sfErrorP062, sfErrorP12) => new SfProjectCopyError("/source_b448d08f608b7da9391c8a35", `${sfErrorP062} 字段不精确：${sfErrorP12}`, {p0: sfErrorP062, p1: sfErrorP12}))(`${(label)}`, `${(actual.join(", "))}`);
   }
 }
 
@@ -32,7 +33,7 @@ export function isNpcRuntimeEntity(entity: RuntimeEntityState): boolean {
     && (entity.attributes.role === "npc" || entity.attributes.roleWeight === "npc"));
 }
 export function assertTtrpgScene(value: unknown): TtrpgRuntimeScene {
-  if (!isObject(value)) throw new Error("跑团场景必须是对象。");
+  if (!isObject(value)) throw new SfProjectCopyError("/source_1167ac895cb6c0c07b91dc8e", "跑团场景必须是对象。");
   assertExactKeys(
     value,
     ["sceneId", "sceneKey", "title", "description", "locationKey", "status"],
@@ -46,16 +47,16 @@ export function assertTtrpgScene(value: unknown): TtrpgRuntimeScene {
     value.locationKey == null ? null : String(value.locationKey).trim() || null;
   const status = String(value.status ?? "");
   if (!sceneId || sceneId.length > 160)
-    throw new Error("跑团场景缺少有效 ID。");
+    throw new SfProjectCopyError("/source_3817486aba0e75693642958c", "跑团场景缺少有效 ID。");
   if (
     !sceneKey || sceneKey.length > 200 || !/^[A-Za-z0-9][A-Za-z0-9._:-]*$/.test(sceneKey)
   ) {
-    throw new Error("跑团 Campaign 场景 key 无效。");
+    throw new SfProjectCopyError("/source_468ae2f22357eb152f63bcb9", "跑团 Campaign 场景 key 无效。");
   }
-  if (!title || title.length > 200) throw new Error("跑团场景标题无效。");
-  if (description.length > 8_000) throw new Error("跑团场景描述过长。");
+  if (!title || title.length > 200) throw new SfProjectCopyError("/source_f7e4bb6dcc489ebeb5e84c7f", "跑团场景标题无效。");
+  if (description.length > 8_000) throw new SfProjectCopyError("/source_f729231032de99efe675cbac", "跑团场景描述过长。");
   if (status !== "active" && status !== "resolved")
-    throw new Error("跑团场景状态无效。");
+    throw new SfProjectCopyError("/source_b23a6df08b028bb40ee11492", "跑团场景状态无效。");
   return {
     sceneId,
     sceneKey,
@@ -67,7 +68,7 @@ export function assertTtrpgScene(value: unknown): TtrpgRuntimeScene {
 }
 
 export function assertTtrpgAction(value: unknown): TtrpgRuntimeAction {
-  if (!isObject(value)) throw new Error("跑团动作必须是对象。");
+  if (!isObject(value)) throw new SfProjectCopyError("/source_a41a401b6b27c1699af0b93b", "跑团动作必须是对象。");
   assertExactKeys(value, ["eventSequence", "actorKey", "text"], "跑团动作");
   const eventSequence = assertFiniteInteger(
     value.eventSequence,
@@ -78,8 +79,8 @@ export function assertTtrpgAction(value: unknown): TtrpgRuntimeAction {
   const actorKey = String(value.actorKey ?? "").trim();
   const text = String(value.text ?? "").trim();
   if (!actorKey || actorKey.length > 160)
-    throw new Error("跑团动作缺少行动者。");
-  if (!text || text.length > 4_000) throw new Error("跑团动作文本无效。");
+    throw new SfProjectCopyError("/source_764ee309183d5061c4ab1a14", "跑团动作缺少行动者。");
+  if (!text || text.length > 4_000) throw new SfProjectCopyError("/source_59e5fa4b044e63dbab0f7082", "跑团动作文本无效。");
   return { eventSequence, actorKey, text };
 }
 
@@ -96,7 +97,7 @@ export function ttrpgDegreeSucceededV2(
 }
 
 export function assertTtrpgCheck(value: unknown): TtrpgRuntimeCheck {
-  if (!isObject(value)) throw new Error("跑团检定必须是对象。");
+  if (!isObject(value)) throw new SfProjectCopyError("/source_2744482c99f9f78dceb9d868", "跑团检定必须是对象。");
   assertExactKeys(
     value,
     [
@@ -117,12 +118,12 @@ export function assertTtrpgCheck(value: unknown): TtrpgRuntimeCheck {
   const dc = assertFiniteInteger(value.dc, "检定难度", 0, 1_000);
   const dice = value.dice;
   if (!actorKey || actorKey.length > 160)
-    throw new Error("跑团检定缺少行动者。");
-  if (!skill || skill.length > 120) throw new Error("跑团检定技能无效。");
-  if (!Array.isArray(dice)) throw new Error("跑团检定缺少骰子结果。");
+    throw new SfProjectCopyError("/source_f8d52e4d733ea017155256dd", "跑团检定缺少行动者。");
+  if (!skill || skill.length > 120) throw new SfProjectCopyError("/source_4d6f5347084f3181fe2446c4", "跑团检定技能无效。");
+  if (!Array.isArray(dice)) throw new SfProjectCopyError("/source_78e959f2d3c76a8f370e264d", "跑团检定缺少骰子结果。");
   const parsed = parseProductRuntimeDiceExpressionV1(expression);
   if (dice.length !== parsed.count)
-    throw new Error("跑团检定骰子数量与骰式不一致。");
+    throw new SfProjectCopyError("/source_e33fce548870a48d93038631", "跑团检定骰子数量与骰式不一致。");
   const normalizedDice = dice.map((die) =>
     assertFiniteInteger(die, "检定骰子点数", 1, parsed.sides),
   );
@@ -131,9 +132,9 @@ export function assertTtrpgCheck(value: unknown): TtrpgRuntimeCheck {
   const success = value.success;
   const visibility = String(value.visibility ?? "");
   if (!["public", "gm-only"].includes(visibility)) {
-    throw new Error("跑团检定可见性无效。");
+    throw new SfProjectCopyError("/source_7e34556a34e7b2e58d077361", "跑团检定可见性无效。");
   }
-  if (!isObject(value.rule)) throw new Error("正式规则检定证据必须是对象。");
+  if (!isObject(value.rule)) throw new SfProjectCopyError("/source_55523356d0ff736cb664e2b4", "正式规则检定证据必须是对象。");
   assertExactKeys(
     value.rule,
     [
@@ -149,7 +150,7 @@ export function assertTtrpgCheck(value: unknown): TtrpgRuntimeCheck {
     modifier !== parsed.modifier ||
     total !== normalizedDice.reduce((sum, die) => sum + die, modifier)
   ) {
-    throw new Error("跑团检定合计与骰式不一致。");
+    throw new SfProjectCopyError("/source_ce3ee093492f13277d9b68a7", "跑团检定合计与骰式不一致。");
   }
   const expectedSuccess = [
           "partial-success",
@@ -159,7 +160,7 @@ export function assertTtrpgCheck(value: unknown): TtrpgRuntimeCheck {
           "critical-success",
         ].includes(formalDegree);
   if (success !== expectedSuccess)
-    throw new Error("跑团检定成功状态与合计不一致。");
+    throw new SfProjectCopyError("/source_8800652f5dec6a65526a7d07", "跑团检定成功状态与合计不一致。");
   let rule: TtrpgRuntimeCheck["rule"];
   {
     const actionKey = String(value.rule.actionKey ?? "").trim();
@@ -184,7 +185,7 @@ export function assertTtrpgCheck(value: unknown): TtrpgRuntimeCheck {
         /^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/.test(key),
       )
     ) {
-      throw new Error("正式规则检定 key 无效。");
+      throw new SfProjectCopyError("/source_d20d1ef84b79010bbc3949ce", "正式规则检定 key 无效。");
     }
     if (
       (skillKey == null) !== (skillValue == null) ||
@@ -193,7 +194,7 @@ export function assertTtrpgCheck(value: unknown): TtrpgRuntimeCheck {
           !Number.isFinite(skillValue) ||
           Math.abs(skillValue!) > 1_000))
     ) {
-      throw new Error("正式规则检定技能证据无效。");
+      throw new SfProjectCopyError("/source_d2cd5cbb8b28e923507245ef", "正式规则检定技能证据无效。");
     }
     if (
       ![
@@ -206,32 +207,32 @@ export function assertTtrpgCheck(value: unknown): TtrpgRuntimeCheck {
         "critical-success",
       ].includes(degree)
     ) {
-      throw new Error("正式规则检定结果等级无效。");
+      throw new SfProjectCopyError("/source_4b548416277008bd443238a3", "正式规则检定结果等级无效。");
     }
     if (
       !["total-vs-target", "roll-under", "success-pool", "opposed"].includes(
         mode,
       )
     ) {
-      throw new Error("正式规则检定裁决模式无效。");
+      throw new SfProjectCopyError("/source_ad352cfc97ce7ccc2cf2b54b", "正式规则检定裁决模式无效。");
     }
     if (
       !/^[0-9a-f]{64}$/.test(proofHash) ||
       !/^[0-9a-f]{64}$/.test(rulePackContentHash)
     ) {
-      throw new Error("正式规则检定 hash 无效。");
+      throw new SfProjectCopyError("/source_7fd12ef852eb9bbe11e752e5", "正式规则检定 hash 无效。");
     }
     if (
       (seedCommitment != null && !/^[0-9a-f]{64}$/.test(seedCommitment)) ||
       (nonce != null && (!nonce || nonce.length > 10_000))
     ) {
-      throw new Error("正式规则检定承诺证据无效。");
+      throw new SfProjectCopyError("/source_552bc5f879b39c0c64875ec7", "正式规则检定承诺证据无效。");
     }
     if (
       !Array.isArray(value.rule.rolledDice) ||
       !Array.isArray(value.rule.keptDice)
     ) {
-      throw new Error("正式规则检定骰子证据无效。");
+      throw new SfProjectCopyError("/source_58797fa19afef50218e21c80", "正式规则检定骰子证据无效。");
     }
     const rolledDice = value.rule.rolledDice.map((die) =>
       assertFiniteInteger(die, "正式规则原始骰点", 1, 100),
@@ -240,7 +241,7 @@ export function assertTtrpgCheck(value: unknown): TtrpgRuntimeCheck {
       assertFiniteInteger(die, "正式规则保留骰点", 1, 100),
     );
     if (!keptDice.length || keptDice.some((die) => !rolledDice.includes(die))) {
-      throw new Error("正式规则保留骰点不属于原始骰点。");
+      throw new SfProjectCopyError("/source_381eaa6976b44d4431ad7f28", "正式规则保留骰点不属于原始骰点。");
     }
     const stableKeyPattern = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/;
     const winnerRef =
@@ -258,12 +259,12 @@ export function assertTtrpgCheck(value: unknown): TtrpgRuntimeCheck {
       calculationTrace.length > 100 ||
       calculationTrace.some((item) => !item || item.length > 500)
     ) {
-      throw new Error("正式规则检定裁决轨迹无效。");
+      throw new SfProjectCopyError("/source_c4af18de6c85a5d9dd1bd7f4", "正式规则检定裁决轨迹无效。");
     }
     let opponent: NonNullable<TtrpgRuntimeCheck["rule"]>["opponent"] = null;
     if (value.rule.opponent != null) {
       if (!isObject(value.rule.opponent))
-        throw new Error("对抗检定目标证据必须是对象。");
+        throw new SfProjectCopyError("/source_16557f9ed5ad10a3199c7eb2", "对抗检定目标证据必须是对象。");
       const contestantRef = String(
         value.rule.opponent.contestantRef ?? "",
       ).trim();
@@ -285,13 +286,13 @@ export function assertTtrpgCheck(value: unknown): TtrpgRuntimeCheck {
         ].includes(opponentDegree) ||
         !/^[0-9a-f]{64}$/.test(String(value.rule.opponent.proofHash ?? ""))
       ) {
-        throw new Error("对抗检定目标证据字段无效。");
+        throw new SfProjectCopyError("/source_9072f51dc5db7b46b5b427ae", "对抗检定目标证据字段无效。");
       }
       if (
         !Array.isArray(value.rule.opponent.rolledDice) ||
         !Array.isArray(value.rule.opponent.keptDice)
       ) {
-        throw new Error("对抗检定目标骰子证据无效。");
+        throw new SfProjectCopyError("/source_df1be4aabf108441aee6be06", "对抗检定目标骰子证据无效。");
       }
       const opponentRolledDice = value.rule.opponent.rolledDice.map((die) =>
         assertFiniteInteger(die, "对抗检定目标原始骰点", 1, 100),
@@ -310,7 +311,7 @@ export function assertTtrpgCheck(value: unknown): TtrpgRuntimeCheck {
         opponentTotal !==
           opponentKeptDice.reduce((sum, die) => sum + die, opponentModifier)
       ) {
-        throw new Error("对抗检定目标合计证据无效。");
+        throw new SfProjectCopyError("/source_4a072a4b3c253dea9da9c4d6", "对抗检定目标合计证据无效。");
       }
       opponent = {
         contestantRef,
@@ -328,7 +329,7 @@ export function assertTtrpgCheck(value: unknown): TtrpgRuntimeCheck {
       (mode === "opposed" && opponent == null) ||
       (mode !== "opposed" && opponent != null)
     ) {
-      throw new Error("正式规则对抗证据与裁决模式不一致。");
+      throw new SfProjectCopyError("/source_8bd5533fe7d6195760511784", "正式规则对抗证据与裁决模式不一致。");
     }
     rule = {
       actionKey,
@@ -355,7 +356,7 @@ export function assertTtrpgCheck(value: unknown): TtrpgRuntimeCheck {
       proofHash,
       rulePackContentHash,
     };
-    if (!rule.seedCommitment || !rule.nonce) throw new Error("正式规则随机数承诺证据不完整。");
+    if (!rule.seedCommitment || !rule.nonce) throw new SfProjectCopyError("/source_00089ed0b73394baf508151d", "正式规则随机数承诺证据不完整。");
   }
   return {
     eventSequence,
@@ -375,7 +376,7 @@ export function assertTtrpgCheck(value: unknown): TtrpgRuntimeCheck {
 export function assertTtrpgRuleActionResult(
   value: unknown,
 ): import("../types").TtrpgRuntimeRuleActionResultV1 {
-  if (!isObject(value)) throw new Error("正式规则行动结果必须是对象。");
+  if (!isObject(value)) throw new SfProjectCopyError("/source_93d1d2d0948feadaee97f4a1", "正式规则行动结果必须是对象。");
   assertExactKeys(
     value,
     [
@@ -418,7 +419,7 @@ export function assertTtrpgRuleActionResult(
       "critical-success",
     ].includes(outcome)
   ) {
-    throw new Error("正式规则行动身份或结果无效。");
+    throw new SfProjectCopyError("/source_f44472b486520c0c55035d1e", "正式规则行动身份或结果无效。");
   }
   const check =
     value.check == null
@@ -428,10 +429,10 @@ export function assertTtrpgRuleActionResult(
     !Array.isArray(value.resourceChanges) ||
     !Array.isArray(value.conditionChanges)
   ) {
-    throw new Error("正式规则行动效果必须是数组。");
+    throw new SfProjectCopyError("/source_80a6187f59d3c54a4eed22fe", "正式规则行动效果必须是数组。");
   }
   const resourceChanges = value.resourceChanges.map((raw, index) => {
-    if (!isObject(raw)) throw new Error(`规则资源变化 ${index} 无效。`);
+    if (!isObject(raw)) throw ((sfErrorP061) => new SfProjectCopyError("/source_6926bfe76bb98832e9d0016c", `规则资源变化 ${sfErrorP061} 无效。`, {p0: sfErrorP061}))(`${(index)}`);
     const entityKey = String(raw.entityKey ?? "").trim();
     const resourceKey = String(raw.resourceKey ?? "").trim();
     const before = assertFiniteInteger(
@@ -465,12 +466,12 @@ export function assertTtrpgRuleActionResult(
       after > maximum ||
       (proofHash != null && !/^[0-9a-f]{64}$/.test(proofHash))
     ) {
-      throw new Error(`规则资源变化 ${index} 字段无效。`);
+      throw ((sfErrorP060) => new SfProjectCopyError("/source_7c3c589821061c66b4b1a9b7", `规则资源变化 ${sfErrorP060} 字段无效。`, {p0: sfErrorP060}))(`${(index)}`);
     }
     return { entityKey, resourceKey, before, delta, after, maximum, proofHash };
   });
   const conditionChanges = value.conditionChanges.map((raw, index) => {
-    if (!isObject(raw)) throw new Error(`规则状态变化 ${index} 无效。`);
+    if (!isObject(raw)) throw ((sfErrorP059) => new SfProjectCopyError("/source_8cf58ab5ab0e3eabcca69ed8", `规则状态变化 ${sfErrorP059} 无效。`, {p0: sfErrorP059}))(`${(index)}`);
     const entityKey = String(raw.entityKey ?? "").trim();
     const conditionKey = String(raw.conditionKey ?? "").trim();
     const stacks = assertFiniteInteger(raw.stacks, "规则状态层数", 0, 1_000);
@@ -479,14 +480,14 @@ export function assertTtrpgRuleActionResult(
         ? null
         : assertFiniteInteger(raw.duration, "规则状态持续时间", 0, 1_000_000);
     if (!entityKey || !conditionKey)
-      throw new Error(`规则状态变化 ${index} 字段无效。`);
+      throw ((sfErrorP058) => new SfProjectCopyError("/source_3217844880cbfd7cd9887e32", `规则状态变化 ${sfErrorP058} 字段无效。`, {p0: sfErrorP058}))(`${(index)}`);
     return { entityKey, conditionKey, stacks, duration };
   });
   let abilityChange: import("../types").TtrpgRuntimeRuleActionResultV1["abilityChange"] =
     null;
   if (value.abilityChange != null) {
     if (!isObject(value.abilityChange))
-      throw new Error("规则能力变化必须是对象。");
+      throw new SfProjectCopyError("/source_8dc0f32da2cdaee479b68c30", "规则能力变化必须是对象。");
     const change = value.abilityChange;
     const stateKey = String(change.stateKey ?? "").trim();
     const before = parseTtrpgAbilityRuntimeStateV2(change.before);
@@ -515,7 +516,7 @@ export function assertTtrpgRuleActionResult(
         (sharedPoolBefore?.poolKey !== sharedPoolKey ||
           sharedPoolAfter?.poolKey !== sharedPoolKey))
     ) {
-      throw new Error("规则能力变化身份不一致。");
+      throw new SfProjectCopyError("/source_7d5cc140e660540bd0d59b5f", "规则能力变化身份不一致。");
     }
     abilityChange = {
       stateKey,
@@ -530,7 +531,7 @@ export function assertTtrpgRuleActionResult(
     null;
   if (value.actorAuthority != null) {
     if (!isObject(value.actorAuthority))
-      throw new Error("AI 行动授权必须是对象。");
+      throw new SfProjectCopyError("/source_2baf35dc2d510e1bdc679919", "AI 行动授权必须是对象。");
     const source = String(value.actorAuthority.source ?? "");
     const viewerKey = String(value.actorAuthority.viewerKey ?? "").trim();
     const runId = assertFiniteInteger(
@@ -565,7 +566,7 @@ export function assertTtrpgRuleActionResult(
       approach.length > 4_000 ||
       (spokenIntent?.length ?? 0) > 2_000
     ) {
-      throw new Error("AI 行动授权字段无效。");
+      throw new SfProjectCopyError("/source_78849559bae71591c30524cf", "AI 行动授权字段无效。");
     }
     actorAuthority = {
       source: source as
@@ -591,7 +592,7 @@ export function assertTtrpgRuleActionResult(
           : String(value.nextActorKey).trim() || null) ||
       receipt.nextRound !== Number(value.nextRound)
   ) {
-    throw new Error("ActionReceipt 与规则行动结果身份或回合推进不一致。");
+    throw new SfProjectCopyError("/source_7997051fa25ddd7452af9548", "ActionReceipt 与规则行动结果身份或回合推进不一致。");
   }
   return {
     eventSequence,
@@ -628,7 +629,7 @@ export function parseTtrpgIntentReceiptV2(
     value.schema !== "storyforge.ttrpg-intent-receipt" ||
     value.version !== 2
   ) {
-    throw new Error("正式行动意图收据 schema/version 无效。");
+    throw new SfProjectCopyError("/source_4f7018ed43a1e257c78e6a95", "正式行动意图收据 schema/version 无效。");
   }
   const allowed = [
     "schema",
@@ -645,7 +646,7 @@ export function parseTtrpgIntentReceiptV2(
     "suggestedActionKeys",
   ];
   if (Object.keys(value).some((field) => !allowed.includes(field))) {
-    throw new Error("正式行动意图收据包含未知字段。");
+    throw new SfProjectCopyError("/source_53078505b771cc2fdfe8c830", "正式行动意图收据包含未知字段。");
   }
   const eventSequence = assertFiniteInteger(
     value.eventSequence,
@@ -657,7 +658,7 @@ export function parseTtrpgIntentReceiptV2(
     if (nullable && raw == null) return null;
     const parsed = String(raw ?? "").trim();
     if (!/^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/.test(parsed))
-      throw new Error(`${label} 无效。`);
+      throw ((sfErrorP057) => new SfProjectCopyError("/source_7a8e18cbd69095bac521f89b", `${sfErrorP057} 无效。`, {p0: sfErrorP057}))(`${(label)}`);
     return parsed;
   };
   const receiptKey = stable(value.receiptKey, "行动意图收据 key")!;
@@ -695,7 +696,7 @@ export function parseTtrpgIntentReceiptV2(
     suggestedActionKeys.length > 32 ||
     new Set(suggestedActionKeys).size !== suggestedActionKeys.length
   ) {
-    throw new Error("正式行动意图收据字段无效。");
+    throw new SfProjectCopyError("/source_4ab72e8ec0981a8489fc05ca", "正式行动意图收据字段无效。");
   }
   return {
     schema: "storyforge.ttrpg-intent-receipt",
@@ -722,7 +723,7 @@ export function parseTtrpgHumanResponseV2(
     value.schema !== "storyforge.ttrpg-human-response" ||
     value.version !== 2
   ) {
-    throw new Error("真人角色回应 schema/version 无效。");
+    throw new SfProjectCopyError("/source_8d62c3edfc6ca4c21d61484c", "真人角色回应 schema/version 无效。");
   }
   const expected = [
     "schema",
@@ -738,7 +739,7 @@ export function parseTtrpgHumanResponseV2(
     "viewerKey",
   ];
   if (Object.keys(value).sort().join(",") !== expected.sort().join(",")) {
-    throw new Error("真人角色回应字段不精确。");
+    throw new SfProjectCopyError("/source_f8b66d67d76db9b32057c708", "真人角色回应字段不精确。");
   }
   const eventSequence = assertFiniteInteger(
     value.eventSequence,
@@ -755,7 +756,7 @@ export function parseTtrpgHumanResponseV2(
   const stable = (raw: unknown, label: string) => {
     const parsed = String(raw ?? "").trim();
     if (!/^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/.test(parsed))
-      throw new Error(`${label} 无效。`);
+      throw ((sfErrorP056) => new SfProjectCopyError("/source_7a8e18cbd69095bac521f89b", `${sfErrorP056} 无效。`, {p0: sfErrorP056}))(`${(label)}`);
     return parsed;
   };
   const responseKey = stable(value.responseKey, "真人回应 key");
@@ -775,7 +776,7 @@ export function parseTtrpgHumanResponseV2(
     text.length > 10_000 ||
     (kind === "decline" && text !== "本角色选择不作额外回应。")
   ) {
-    throw new Error("真人角色回应内容无效。");
+    throw new SfProjectCopyError("/source_1326ad75e332ee29216a7726", "真人角色回应内容无效。");
   }
   return {
     schema: "storyforge.ttrpg-human-response",
@@ -798,7 +799,7 @@ export function parseTtrpgRestReceiptV2(value: unknown): TtrpgRuntimeRestReceipt
     value.schema !== "storyforge.ttrpg-rest-receipt" ||
     value.version !== 2
   ) {
-    throw new Error("正式休息收据 schema/version 无效。");
+    throw new SfProjectCopyError("/source_7687e1b1364dac07ae49fd7e", "正式休息收据 schema/version 无效。");
   }
   const eventSequence = assertFiniteInteger(
     value.eventSequence,
@@ -826,10 +827,10 @@ export function parseTtrpgRestReceiptV2(value: unknown): TtrpgRuntimeRestReceipt
     new Set(actorKeys).size !== actorKeys.length ||
     !Array.isArray(value.abilityChanges)
   ) {
-    throw new Error("正式休息收据字段无效。");
+    throw new SfProjectCopyError("/source_0847dbb7e20f3f4800c16087", "正式休息收据字段无效。");
   }
   const abilityChanges = value.abilityChanges.map((raw, index) => {
-    if (!isObject(raw)) throw new Error(`休息能力恢复 ${index} 无效。`);
+    if (!isObject(raw)) throw ((sfErrorP055) => new SfProjectCopyError("/source_2e94e23fdebc2ccd4751fd46", `休息能力恢复 ${sfErrorP055} 无效。`, {p0: sfErrorP055}))(`${(index)}`);
     const stateKey = String(raw.stateKey ?? "").trim();
     const actorKey = String(raw.actorKey ?? "").trim();
     const abilityKey = String(raw.abilityKey ?? "").trim();
@@ -843,7 +844,7 @@ export function parseTtrpgRestReceiptV2(value: unknown): TtrpgRuntimeRestReceipt
       after.abilityKey !== abilityKey ||
       !actorKeys.includes(actorKey)
     ) {
-      throw new Error(`休息能力恢复 ${index} 身份不一致。`);
+      throw ((sfErrorP054) => new SfProjectCopyError("/source_d1c2a97dbe565b74d4f85738", `休息能力恢复 ${sfErrorP054} 身份不一致。`, {p0: sfErrorP054}))(`${(index)}`);
     }
     return { stateKey, actorKey, abilityKey, before, after };
   });
@@ -851,7 +852,7 @@ export function parseTtrpgRestReceiptV2(value: unknown): TtrpgRuntimeRestReceipt
     new Set(abilityChanges.map((item) => item.stateKey)).size !==
     abilityChanges.length
   ) {
-    throw new Error("正式休息收据包含重复能力状态。");
+    throw new SfProjectCopyError("/source_af26479666d68e2c02a736f5", "正式休息收据包含重复能力状态。");
   }
   return {
     schema: "storyforge.ttrpg-rest-receipt",
@@ -867,7 +868,7 @@ export function parseTtrpgRestReceiptV2(value: unknown): TtrpgRuntimeRestReceipt
 }
 
 function assertTtrpgResource(value: unknown): TtrpgRuntimeResource {
-  if (!isObject(value)) throw new Error("跑团资源必须是对象。");
+  if (!isObject(value)) throw new SfProjectCopyError("/source_b0b33e9d8a39a920d9accc7d", "跑团资源必须是对象。");
   const current = assertFiniteInteger(
     value.current,
     "资源当前值",
@@ -880,12 +881,12 @@ function assertTtrpgResource(value: unknown): TtrpgRuntimeResource {
     1,
     1_000_000_000,
   );
-  if (current > maximum) throw new Error("资源当前值不能超过上限。");
+  if (current > maximum) throw new SfProjectCopyError("/source_700c0c1185f2b0d60bb541bd", "资源当前值不能超过上限。");
   return { current, maximum };
 }
 
 export function assertTtrpgCondition(value: unknown): TtrpgRuntimeCondition {
-  if (!isObject(value)) throw new Error("跑团状态效果必须是对象。");
+  if (!isObject(value)) throw new SfProjectCopyError("/source_a9fa45264c60d3b9c7eedfad", "跑团状态效果必须是对象。");
   const conditionId = String(value.conditionId ?? "").trim();
   const name = String(value.name ?? "").trim();
   const description = String(value.description ?? "").trim();
@@ -900,14 +901,14 @@ export function assertTtrpgCondition(value: unknown): TtrpgRuntimeCondition {
     1_000,
   );
   if (!conditionId || conditionId.length > 160)
-    throw new Error("状态效果缺少有效 ID。");
-  if (!name || name.length > 120) throw new Error("状态效果名称无效。");
-  if (description.length > 2_000) throw new Error("状态效果描述过长。");
+    throw new SfProjectCopyError("/source_c4ae4485bc63982011731228", "状态效果缺少有效 ID。");
+  if (!name || name.length > 120) throw new SfProjectCopyError("/source_0ab0a387aa840627077e381b", "状态效果名称无效。");
+  if (description.length > 2_000) throw new SfProjectCopyError("/source_64cd461fa87d38224564eddb", "状态效果描述过长。");
   return { conditionId, name, description, duration, stacks };
 }
 
 function assertTtrpgCombatant(value: unknown): TtrpgRuntimeCombatant {
-  if (!isObject(value)) throw new Error("战斗参与者必须是对象。");
+  if (!isObject(value)) throw new SfProjectCopyError("/source_41a6e131c18ebfd32ce88fc2", "战斗参与者必须是对象。");
   const entityKey = String(value.entityKey ?? "").trim();
   const initiative = assertFiniteInteger(value.initiative, "先攻值", 0, 1_000);
   const armorClass = assertFiniteInteger(
@@ -917,28 +918,28 @@ function assertTtrpgCombatant(value: unknown): TtrpgRuntimeCombatant {
     1_000,
   );
   if (!entityKey || entityKey.length > 160)
-    throw new Error("战斗参与者缺少实体键。");
-  if (!isObject(value.resources)) throw new Error("战斗资源必须是对象。");
+    throw new SfProjectCopyError("/source_11cb22b8918f026b9ded7666", "战斗参与者缺少实体键。");
+  if (!isObject(value.resources)) throw new SfProjectCopyError("/source_df37434e317d58bf1936a253", "战斗资源必须是对象。");
   const resources: Record<string, TtrpgRuntimeResource> = {};
   for (const [key, resource] of Object.entries(value.resources)) {
-    if (!key.trim() || key.length > 80) throw new Error("战斗资源键无效。");
+    if (!key.trim() || key.length > 80) throw new SfProjectCopyError("/source_4794f06a677e9de8c0fadca6", "战斗资源键无效。");
     resources[key] = assertTtrpgResource(resource);
   }
-  if (!resources.hp) throw new Error("战斗参与者必须拥有 hp 资源。");
+  if (!resources.hp) throw new SfProjectCopyError("/source_6a2e7d7b2f0280d872577b84", "战斗参与者必须拥有 hp 资源。");
   if (!Array.isArray(value.conditions))
-    throw new Error("战斗状态效果必须是数组。");
+    throw new SfProjectCopyError("/source_f283658eadf8e10146c0dd72", "战斗状态效果必须是数组。");
   const conditions = value.conditions.map(assertTtrpgCondition);
   if (
     new Set(conditions.map((condition) => condition.conditionId)).size !==
     conditions.length
   ) {
-    throw new Error("战斗状态效果不能重复。");
+    throw new SfProjectCopyError("/source_6151b3c703bec8bb81609d27", "战斗状态效果不能重复。");
   }
   return { entityKey, initiative, armorClass, resources, conditions };
 }
 
 export function assertTtrpgEncounter(value: unknown): TtrpgRuntimeEncounter {
-  if (!isObject(value)) throw new Error("跑团遭遇必须是对象。");
+  if (!isObject(value)) throw new SfProjectCopyError("/source_2386011f0727af13ab8cac77", "跑团遭遇必须是对象。");
   const encounterId = String(value.encounterId ?? "").trim();
   const title = String(value.title ?? "").trim();
   const description = String(value.description ?? "").trim();
@@ -954,35 +955,35 @@ export function assertTtrpgEncounter(value: unknown): TtrpgRuntimeEncounter {
       ? null
       : String(value.activeActorKey).trim() || null;
   if (!encounterId || encounterId.length > 160)
-    throw new Error("遭遇缺少有效 ID。");
-  if (!title || title.length > 200) throw new Error("遭遇标题无效。");
-  if (description.length > 8_000) throw new Error("遭遇描述过长。");
+    throw new SfProjectCopyError("/source_a904a224dab91d6224329f19", "遭遇缺少有效 ID。");
+  if (!title || title.length > 200) throw new SfProjectCopyError("/source_11de45df71e5dbd60c8318ba", "遭遇标题无效。");
+  if (description.length > 8_000) throw new SfProjectCopyError("/source_867e89024525dd6c36a12f5e", "遭遇描述过长。");
   if (status !== "active" && status !== "resolved")
-    throw new Error("遭遇状态无效。");
+    throw new SfProjectCopyError("/source_a4dadf87a2d4391e9dc96b53", "遭遇状态无效。");
   if (!Array.isArray(value.turnOrder) || value.turnOrder.length === 0)
-    throw new Error("遭遇必须有回合顺序。");
+    throw new SfProjectCopyError("/source_43ea6391ba0e4c662414c079", "遭遇必须有回合顺序。");
   const turnOrder = value.turnOrder.map((raw) => String(raw).trim());
   if (
     turnOrder.some((key) => !key || key.length > 160) ||
     new Set(turnOrder).size !== turnOrder.length
   ) {
-    throw new Error("遭遇回合顺序包含无效或重复参与者。");
+    throw new SfProjectCopyError("/source_b5e0c037d84114e8cb694296", "遭遇回合顺序包含无效或重复参与者。");
   }
   if (activeActorKey != null && !turnOrder.includes(activeActorKey))
-    throw new Error("遭遇当前行动者不在回合顺序中。");
-  if (!isObject(value.combatants)) throw new Error("遭遇缺少战斗参与者。");
+    throw new SfProjectCopyError("/source_8e64e2491a39788e40d4df75", "遭遇当前行动者不在回合顺序中。");
+  if (!isObject(value.combatants)) throw new SfProjectCopyError("/source_b930e0ae24747d254a3b410a", "遭遇缺少战斗参与者。");
   const combatants: Record<string, TtrpgRuntimeCombatant> = {};
   for (const [key, raw] of Object.entries(value.combatants)) {
     const combatant = assertTtrpgCombatant(raw);
     if (combatant.entityKey !== key)
-      throw new Error(`遭遇参与者索引与实体键不一致: ${key}`);
+      throw ((sfErrorP053) => new SfProjectCopyError("/source_5a6bbca6ee222eeecceb33d0", `遭遇参与者索引与实体键不一致: ${sfErrorP053}`, {p0: sfErrorP053}))(`${(key)}`);
     combatants[key] = combatant;
   }
   if (
     turnOrder.some((key) => !combatants[key]) ||
     Object.keys(combatants).some((key) => !turnOrder.includes(key))
   ) {
-    throw new Error("遭遇回合顺序与参与者不一致。");
+    throw new SfProjectCopyError("/source_6016fe2ff4e254b11b952b00", "遭遇回合顺序与参与者不一致。");
   }
   return {
     encounterId,
@@ -997,7 +998,7 @@ export function assertTtrpgEncounter(value: unknown): TtrpgRuntimeEncounter {
 }
 
 export function assertTtrpgAttackResult(value: unknown): TtrpgRuntimeAttackResult {
-  if (!isObject(value)) throw new Error("攻击结果必须是对象。");
+  if (!isObject(value)) throw new SfProjectCopyError("/source_9140ea25edad9b0277dd8244", "攻击结果必须是对象。");
   const actorKey = String(value.actorKey ?? "").trim();
   const targetKey = String(value.targetKey ?? "").trim();
   const attackExpression = String(value.attackExpression ?? "").trim();
@@ -1013,11 +1014,11 @@ export function assertTtrpgAttackResult(value: unknown): TtrpgRuntimeAttackResul
     actorKey.length > 160 ||
     targetKey.length > 160
   )
-    throw new Error("攻击缺少有效行动者或目标。");
+    throw new SfProjectCopyError("/source_18f0f3a66eab7a67e408bfab", "攻击缺少有效行动者或目标。");
   const attack = parseProductRuntimeDiceExpressionV1(attackExpression);
   const attackDice = value.attackDice;
   if (!Array.isArray(attackDice) || attackDice.length !== attack.count)
-    throw new Error("攻击骰子数量与骰式不一致。");
+    throw new SfProjectCopyError("/source_db3c454b735bdde65b94e758", "攻击骰子数量与骰式不一致。");
   const normalizedAttackDice = attackDice.map((die) =>
     assertFiniteInteger(die, "攻击骰子点数", 1, attack.sides),
   );
@@ -1035,10 +1036,10 @@ export function assertTtrpgAttackResult(value: unknown): TtrpgRuntimeAttackResul
     attackTotal !==
       normalizedAttackDice.reduce((sum, die) => sum + die, attackModifier)
   ) {
-    throw new Error("攻击合计与骰式不一致。");
+    throw new SfProjectCopyError("/source_b0250c5e5dc0826bfadd5b7e", "攻击合计与骰式不一致。");
   }
   if (hit !== attackTotal >= armorClass)
-    throw new Error("攻击命中状态与合计不一致。");
+    throw new SfProjectCopyError("/source_a48618dbb9003d0a16098f82", "攻击命中状态与合计不一致。");
   let normalizedDamageExpression: string | null = null;
   let damageDice: number[] = [];
   let damageModifier = 0;
@@ -1049,7 +1050,7 @@ export function assertTtrpgAttackResult(value: unknown): TtrpgRuntimeAttackResul
       !Array.isArray(value.damageDice) ||
       value.damageDice.length !== damage.count
     )
-      throw new Error("伤害骰子数量与骰式不一致。");
+      throw new SfProjectCopyError("/source_5c1a73395760a49619acb0a1", "伤害骰子数量与骰式不一致。");
     damageDice = value.damageDice.map((die) =>
       assertFiniteInteger(die, "伤害骰子点数", 1, damage.sides),
     );
@@ -1058,15 +1059,15 @@ export function assertTtrpgAttackResult(value: unknown): TtrpgRuntimeAttackResul
       damageModifier !== damage.modifier ||
       damageTotal !== damageDice.reduce((sum, die) => sum + die, damageModifier)
     ) {
-      throw new Error("伤害合计与骰式不一致。");
+      throw new SfProjectCopyError("/source_ffa6e68a0463949e04613a17", "伤害合计与骰式不一致。");
     }
-    if (damageTotal < 0) throw new Error("伤害合计不能为负数。");
+    if (damageTotal < 0) throw new SfProjectCopyError("/source_c43b9bf6a9e3d4ecb9e44ac8", "伤害合计不能为负数。");
     normalizedDamageExpression = damage.normalized;
   } else if (
     damageTotal !== 0 ||
     (Array.isArray(value.damageDice) && value.damageDice.length > 0)
   ) {
-    throw new Error("没有伤害骰式时不能提交伤害结果。");
+    throw new SfProjectCopyError("/source_59d60bf6f0bcf3cb58ec4c97", "没有伤害骰式时不能提交伤害结果。");
   }
   const resourceDelta = assertFiniteInteger(
     value.resourceDelta,
@@ -1075,12 +1076,12 @@ export function assertTtrpgAttackResult(value: unknown): TtrpgRuntimeAttackResul
     1_000_000_000,
   );
   if (!hit && (damageTotal !== 0 || resourceDelta !== 0))
-    throw new Error("未命中攻击不能造成伤害。");
+    throw new SfProjectCopyError("/source_d7a502f90c9c9a8263ee29ef", "未命中攻击不能造成伤害。");
   if (hit && resourceDelta !== -damageTotal)
-    throw new Error("攻击资源变化必须等于伤害负值。");
+    throw new SfProjectCopyError("/source_f0efaf19c6409b73df321d73", "攻击资源变化必须等于伤害负值。");
   if (!resourceKey || resourceKey.length > 80)
-    throw new Error("攻击资源键无效。");
-  if (reason.length > 2_000) throw new Error("攻击理由过长。");
+    throw new SfProjectCopyError("/source_4baca8916df460852c8a37d7", "攻击资源键无效。");
+  if (reason.length > 2_000) throw new SfProjectCopyError("/source_ee2b72dfccca0f74946fabd2", "攻击理由过长。");
   return {
     actorKey,
     targetKey,
@@ -1104,7 +1105,7 @@ export function parseTtrpgModelEvidenceV1(
   value: unknown,
 ): TtrpgRuntimeModelEvidenceV1 | null {
   if (value == null) return null;
-  if (!isObject(value)) throw new Error("正式 TTRPG 模型调用证据无效。");
+  if (!isObject(value)) throw new SfProjectCopyError("/source_1563b26f83f77eade35d3c35", "正式 TTRPG 模型调用证据无效。");
   const provider = String(value.provider ?? "").trim();
   const model = String(value.model ?? "").trim();
   const usageSource = String(value.usageSource ?? "");
@@ -1144,7 +1145,7 @@ export function parseTtrpgModelEvidenceV1(
     (estimatedCostUsd != null &&
       (!Number.isFinite(estimatedCostUsd) || estimatedCostUsd < 0))
   ) {
-    throw new Error("正式 TTRPG 模型调用证据字段无效。");
+    throw new SfProjectCopyError("/source_e250acdfd9ca47ee1d8f939b", "正式 TTRPG 模型调用证据字段无效。");
   }
   return {
     provider,
@@ -1169,7 +1170,7 @@ function parseTtrpgTabletopStateV1(
     !Array.isArray(value.visibleLayerKeys) ||
     !Array.isArray(value.revealedFogKeys)
   ) {
-    throw new Error("正式 TTRPG 桌面状态无效。");
+    throw new SfProjectCopyError("/source_74d483d85178aa5a1d8c08b0", "正式 TTRPG 桌面状态无效。");
   }
   assertExactKeys(
     value,
@@ -1189,13 +1190,13 @@ function parseTtrpgTabletopStateV1(
       !Array.isArray(raw.gmAreaKeys) ||
       !Array.isArray(raw.fogKeys)
     ) {
-      throw new Error(`正式 TTRPG 桌面地图 ${index} 无效。`);
+      throw ((sfErrorP052) => new SfProjectCopyError("/source_ab522e18296b0f577b72aa7f", `正式 TTRPG 桌面地图 ${sfErrorP052} 无效。`, {p0: sfErrorP052}))(`${(index)}`);
     }
     const mapKey = String(raw.mapKey ?? "").trim();
     const toKeys = (items: unknown[], label: string) => {
       const keys = items.map((item) => String(item).trim());
       if (keys.some((key) => !key) || new Set(keys).size !== keys.length)
-        throw new Error(`${label} 无效或重复。`);
+        throw ((sfErrorP051) => new SfProjectCopyError("/source_096f852afcc4edfd94ddacb8", `${sfErrorP051} 无效或重复。`, {p0: sfErrorP051}))(`${(label)}`);
       return keys;
     };
     const sceneKeys = toKeys(raw.sceneKeys, "桌面场景索引");
@@ -1209,7 +1210,7 @@ function parseTtrpgTabletopStateV1(
       publicLayerKeys.some((key) => gmLayerKeys.includes(key)) ||
       areaKeys.some((key) => gmAreaKeys.includes(key))
     ) {
-      throw new Error(`正式 TTRPG 桌面地图 ${index} 字段冲突。`);
+      throw ((sfErrorP050) => new SfProjectCopyError("/source_b684bb75f7c4aed9e94d6032", `正式 TTRPG 桌面地图 ${sfErrorP050} 字段冲突。`, {p0: sfErrorP050}))(`${(index)}`);
     }
     return {
       mapKey,
@@ -1227,7 +1228,7 @@ function parseTtrpgTabletopStateV1(
     !maps.length ||
     new Set(maps.map((map) => map.mapKey)).size !== maps.length
   )
-    throw new Error("正式 TTRPG 桌面地图索引无效。");
+    throw new SfProjectCopyError("/source_b8519fe126816175df3f4583", "正式 TTRPG 桌面地图索引无效。");
   const knownLayers = new Set(
     maps.flatMap((map) => [...map.publicLayerKeys, ...map.gmLayerKeys]),
   );
@@ -1244,11 +1245,11 @@ function parseTtrpgTabletopStateV1(
     revealedFogKeys.some((key) => !knownFog.has(key)) ||
     new Set(revealedFogKeys).size !== revealedFogKeys.length
   ) {
-    throw new Error("正式 TTRPG 桌面图层或迷雾投影无效。");
+    throw new SfProjectCopyError("/source_6dfcfa1e0e9a68c11b8fcb7b", "正式 TTRPG 桌面图层或迷雾投影无效。");
   }
   const tokens = value.tokens.map((raw, index) => {
     if (!isObject(raw))
-      throw new Error(`正式 TTRPG 桌面 token ${index} 无效。`);
+      throw ((sfErrorP049) => new SfProjectCopyError("/source_0e24e7cdfb4d7919804f35ce", `正式 TTRPG 桌面 token ${sfErrorP049} 无效。`, {p0: sfErrorP049}))(`${(index)}`);
     const tokenKey = String(raw.tokenKey ?? "").trim();
     const entityKey = String(raw.entityKey ?? "").trim();
     const mapKey = String(raw.mapKey ?? "").trim();
@@ -1262,7 +1263,7 @@ function parseTtrpgTabletopStateV1(
       !maps.some((map) => map.mapKey === mapKey) ||
       typeof raw.hidden !== "boolean"
     ) {
-      throw new Error(`正式 TTRPG 桌面 token ${index} 字段无效。`);
+      throw ((sfErrorP048) => new SfProjectCopyError("/source_d38095bd4328c4f0b49eac35", `正式 TTRPG 桌面 token ${sfErrorP048} 字段无效。`, {p0: sfErrorP048}))(`${(index)}`);
     }
     return {
       tokenKey,
@@ -1276,13 +1277,13 @@ function parseTtrpgTabletopStateV1(
     };
   });
   if (new Set(tokens.map((token) => token.tokenKey)).size !== tokens.length)
-    throw new Error("正式 TTRPG 桌面 token 重复。");
+    throw new SfProjectCopyError("/source_4e6d66a50223fe1d3f064295", "正式 TTRPG 桌面 token 重复。");
   const currentMapKey =
     value.currentMapKey == null
       ? null
       : String(value.currentMapKey).trim() || null;
   if (currentMapKey && !maps.some((map) => map.mapKey === currentMapKey))
-    throw new Error("正式 TTRPG 当前桌面地图无效。");
+    throw new SfProjectCopyError("/source_8e251edcf6451f388e768a3b", "正式 TTRPG 当前桌面地图无效。");
   return {
     currentMapKey,
     maps,
@@ -1309,7 +1310,7 @@ function parseTtrpgMediaStateV1(
     !isObject(value.runtimePolicy) ||
     !Array.isArray(value.slots)
   ) {
-    throw new Error("正式 TTRPG 媒资状态无效。");
+    throw new SfProjectCopyError("/source_026ffcdac3bf176a7160f921", "正式 TTRPG 媒资状态无效。");
   }
   assertExactKeys(
     value,
@@ -1319,7 +1320,7 @@ function parseTtrpgMediaStateV1(
   const visualBibleHash =
     value.visualBibleHash == null ? null : String(value.visualBibleHash);
   if (visualBibleHash != null && !/^[a-f0-9]{64}$/.test(visualBibleHash))
-    throw new Error("正式 TTRPG 视觉圣经 hash 无效。");
+    throw new SfProjectCopyError("/source_bd996ffe655152f5fe243bed", "正式 TTRPG 视觉圣经 hash 无效。");
   const generatedCount = assertFiniteInteger(
     value.generatedCount,
     "运行时已生成媒资数",
@@ -1336,7 +1337,7 @@ function parseTtrpgMediaStateV1(
     policy.maximumSessionCostUsd > 10_000 ||
     typeof policy.allowProviderFallback !== "boolean"
   )
-    throw new Error("正式 TTRPG 媒资策略无效。");
+    throw new SfProjectCopyError("/source_05c81f92f8501206c2f8c1fa", "正式 TTRPG 媒资策略无效。");
   const runtimePolicy = {
     enabled: policy.enabled,
     networkPolicy: String(policy.networkPolicy) as
@@ -1363,9 +1364,9 @@ function parseTtrpgMediaStateV1(
     allowProviderFallback: policy.allowProviderFallback,
   };
   if (!runtimePolicy.enabled && runtimePolicy.maximumGeneratedAssets !== 0)
-    throw new Error("禁用媒资策略仍声明生成数量。");
+    throw new SfProjectCopyError("/source_05028f3ba8c08f3aab82dcd8", "禁用媒资策略仍声明生成数量。");
   const slots = value.slots.map((raw, index) => {
-    if (!isObject(raw)) throw new Error(`正式 TTRPG 媒资槽 ${index} 无效。`);
+    if (!isObject(raw)) throw ((sfErrorP047) => new SfProjectCopyError("/source_c573c8bb230a51e0baa8bda4", `正式 TTRPG 媒资槽 ${sfErrorP047} 无效。`, {p0: sfErrorP047}))(`${(index)}`);
     const slotKey = String(raw.slotKey ?? "").trim();
     const targetRef = String(raw.targetRef ?? "").trim();
     const kind = String(raw.kind);
@@ -1429,13 +1430,13 @@ function parseTtrpgMediaStateV1(
       (lastErrorCode != null &&
         !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/.test(lastErrorCode))
     ) {
-      throw new Error(`正式 TTRPG 媒资槽 ${index} 字段无效。`);
+      throw ((sfErrorP046) => new SfProjectCopyError("/source_c2e5961f84e729ab0aaf198d", `正式 TTRPG 媒资槽 ${sfErrorP046} 字段无效。`, {p0: sfErrorP046}))(`${(index)}`);
     }
     if (
       (status === "queued" || status === "failed" || status === "cancelled") &&
       requestKey == null
     ) {
-      throw new Error(`正式 TTRPG 媒资槽 ${index} 缺少请求身份。`);
+      throw ((sfErrorP045) => new SfProjectCopyError("/source_ad8563eff3a1a29ccb50c875", `正式 TTRPG 媒资槽 ${sfErrorP045} 缺少请求身份。`, {p0: sfErrorP045}))(`${(index)}`);
     }
     if (
       mediaAssetId != null &&
@@ -1444,13 +1445,13 @@ function parseTtrpgMediaStateV1(
         mediaContentHash == null ||
         assetKey == null)
     ) {
-      throw new Error(`正式 TTRPG 媒资槽 ${index} 动态资产证据不完整。`);
+      throw ((sfErrorP044) => new SfProjectCopyError("/source_0cd9adb3265e8b14cf674c42", `正式 TTRPG 媒资槽 ${sfErrorP044} 动态资产证据不完整。`, {p0: sfErrorP044}))(`${(index)}`);
     }
     if (
       mediaAssetId == null &&
       (mediaAssetVersion != null || mediaContentHash != null)
     )
-      throw new Error("媒资槽存在悬空动态资产元数据。");
+      throw new SfProjectCopyError("/source_5a014f923c7785983c450708", "媒资槽存在悬空动态资产元数据。");
     return {
       slotKey,
       kind: kind as import("../types").TtrpgRuntimeMediaKindV1,
@@ -1485,7 +1486,7 @@ function parseTtrpgMediaStateV1(
       ).length ||
     generatedCount > runtimePolicy.maximumGeneratedAssets
   )
-    throw new Error("正式 TTRPG 媒资槽重复或计数不一致。");
+    throw new SfProjectCopyError("/source_681c60687741213ad4dd29d2", "正式 TTRPG 媒资槽重复或计数不一致。");
   return { visualBibleHash, generatedCount, runtimePolicy, slots };
 }
 
@@ -1497,7 +1498,7 @@ function parseTtrpgProductState(
     !isObject(value) ||
     !/^[0-9a-f]{64}$/.test(String(value.rulePackContentHash ?? ""))
   ) {
-    throw new Error("正式 TTRPG 产品状态无效。");
+    throw new SfProjectCopyError("/source_07e16610e6796df71ff25d28", "正式 TTRPG 产品状态无效。");
   }
   assertExactKeys(
     value,
@@ -1520,13 +1521,13 @@ function parseTtrpgProductState(
   const openingSceneKey = String(value.openingSceneKey ?? "").trim();
   if (!campaignKey || !campaignTitle || (format === "scripted" && !openingSceneKey)
     || (format === "open" && typeof value.openingSceneKey !== "string"))
-    throw new Error("正式 TTRPG 产品身份不完整。");
+    throw new SfProjectCopyError("/source_4f575c539a488199a9788af3", "正式 TTRPG 产品身份不完整。");
   if (
     !isObject(value.sessionZero) ||
     !Array.isArray(value.sessionZero.requiredItemKeys) ||
     !Array.isArray(value.sessionZero.acceptedItemKeys)
   ) {
-    throw new Error("正式 TTRPG Session Zero 状态无效。");
+    throw new SfProjectCopyError("/source_5e0948f2cef0550c7aec250c", "正式 TTRPG Session Zero 状态无效。");
   }
   assertExactKeys(
     value.sessionZero,
@@ -1543,7 +1544,7 @@ function parseTtrpgProductState(
     String(item).trim(),
   );
   if (!Array.isArray(value.sessionZero.selectedCharacterKeys)) {
-    throw new Error("正式 TTRPG Session Zero 缺少角色选择。");
+    throw new SfProjectCopyError("/source_43e866583ec92fd040ff0caf", "正式 TTRPG Session Zero 缺少角色选择。");
   }
   const selectedCharacterKeys = value.sessionZero.selectedCharacterKeys.map(
     (item) => String(item).trim(),
@@ -1556,7 +1557,7 @@ function parseTtrpgProductState(
     selectedCharacterKeys.some((item) => !item) ||
     new Set(selectedCharacterKeys).size !== selectedCharacterKeys.length
   ) {
-    throw new Error("Session Zero 确认项无效或重复。");
+    throw new SfProjectCopyError("/source_a190531a1cb84b1aba5c7065", "Session Zero 确认项无效或重复。");
   }
   const completed = value.sessionZero.completed === true;
   const completedBy =
@@ -1573,9 +1574,9 @@ function parseTtrpgProductState(
           Number.MAX_SAFE_INTEGER,
         );
   if (completed !== (completedBy != null && completedAtSequence != null))
-    throw new Error("Session Zero 完成状态不一致。");
+    throw new SfProjectCopyError("/source_e2a746eb8b7b7773ca6b576c", "Session Zero 完成状态不一致。");
   const rawSafety = value.safety;
-  if (!isObject(rawSafety)) throw new Error("正式 TTRPG 安全状态无效。");
+  if (!isObject(rawSafety)) throw new SfProjectCopyError("/source_8bb0e30ae2818e253ca9a13a", "正式 TTRPG 安全状态无效。");
   assertExactKeys(
     rawSafety,
     ["status", "reason", "changedBy", "changedAtSequence"],
@@ -1604,11 +1605,11 @@ function parseTtrpgProductState(
     (safetyChangedAtSequence == null) !== (safetyChangedBy == null) ||
     (safetyStatus === "paused" && !safetyReason)
   ) {
-    throw new Error("正式 TTRPG 安全状态无效。");
+    throw new SfProjectCopyError("/source_8bb0e30ae2818e253ca9a13a", "正式 TTRPG 安全状态无效。");
   }
   const hiddenDicePolicy = String(value.hiddenDicePolicy ?? "");
   if (!["never", "gm-only", "allowed"].includes(hiddenDicePolicy)) {
-    throw new Error("正式 TTRPG 暗骰策略无效。");
+    throw new SfProjectCopyError("/source_06fbe0f01576d67ac7fe5f31", "正式 TTRPG 暗骰策略无效。");
   }
   if (
     !Array.isArray(value.sceneKeys) ||
@@ -1617,7 +1618,7 @@ function parseTtrpgProductState(
     !Array.isArray(value.clockCatalog) ||
     !Array.isArray(value.discoveredClues)
   ) {
-    throw new Error("正式 TTRPG 战役索引无效。");
+    throw new SfProjectCopyError("/source_f0514a9381dd6ca20f7075e6", "正式 TTRPG 战役索引无效。");
   }
   const sceneKeys = value.sceneKeys.map((item) => String(item).trim());
   if (
@@ -1625,7 +1626,7 @@ function parseTtrpgProductState(
     sceneKeys.some((item) => !item) ||
     new Set(sceneKeys).size !== sceneKeys.length
   ) {
-    throw new Error("正式 TTRPG 场景索引无效。");
+    throw new SfProjectCopyError("/source_51961a0798c74532e879dabc", "正式 TTRPG 场景索引无效。");
   }
   const openedSceneKeys = value.openedSceneKeys.map((item) =>
     String(item).trim(),
@@ -1634,10 +1635,10 @@ function parseTtrpgProductState(
     openedSceneKeys.some((key) => !sceneKeys.includes(key)) ||
     new Set(openedSceneKeys).size !== openedSceneKeys.length
   ) {
-    throw new Error("正式 TTRPG 已开启场景索引无效。");
+    throw new SfProjectCopyError("/source_68eee42457ac460eaa5750c0", "正式 TTRPG 已开启场景索引无效。");
   }
   const clueCatalog = value.clueCatalog.map((raw, index) => {
-    if (!isObject(raw)) throw new Error(`正式 TTRPG 线索索引 ${index} 无效。`);
+    if (!isObject(raw)) throw ((sfErrorP043) => new SfProjectCopyError("/source_8c429bf1cf1ccd25f71ac21b", `正式 TTRPG 线索索引 ${sfErrorP043} 无效。`, {p0: sfErrorP043}))(`${(index)}`);
     const clueKey = String(raw.clueKey ?? "").trim();
     const conclusionKey = String(raw.conclusionKey ?? "").trim();
     const sourceVisibility = String(raw.sourceVisibility ?? "");
@@ -1647,7 +1648,7 @@ function parseTtrpgProductState(
       typeof raw.required !== "boolean" ||
       !["gm-only", "discoverable", "public"].includes(sourceVisibility)
     ) {
-      throw new Error(`正式 TTRPG 线索索引 ${index} 字段无效。`);
+      throw ((sfErrorP042) => new SfProjectCopyError("/source_d4f8800dbedec4184f6e5215", `正式 TTRPG 线索索引 ${sfErrorP042} 字段无效。`, {p0: sfErrorP042}))(`${(index)}`);
     }
     return {
       clueKey,
@@ -1660,10 +1661,10 @@ function parseTtrpgProductState(
   if (
     new Set(clueCatalog.map((item) => item.clueKey)).size !== clueCatalog.length
   ) {
-    throw new Error("正式 TTRPG 线索索引重复。");
+    throw new SfProjectCopyError("/source_e325f983b472abaa18fb158e", "正式 TTRPG 线索索引重复。");
   }
   const clockCatalog = value.clockCatalog.map((raw, index) => {
-    if (!isObject(raw)) throw new Error(`正式 TTRPG Clock ${index} 无效。`);
+    if (!isObject(raw)) throw ((sfErrorP041) => new SfProjectCopyError("/source_7a3456ad4141cb02ab5316c9", `正式 TTRPG Clock ${sfErrorP041} 无效。`, {p0: sfErrorP041}))(`${(index)}`);
     const clockKey = String(raw.clockKey ?? "").trim();
     const title = String(raw.title ?? "").trim();
     const visibility = String(raw.visibility ?? "");
@@ -1682,7 +1683,7 @@ function parseTtrpgProductState(
       initialValue >= maximum ||
       !["gm-only", "party", "public"].includes(visibility)
     ) {
-      throw new Error(`正式 TTRPG Clock ${index} 字段无效。`);
+      throw ((sfErrorP040) => new SfProjectCopyError("/source_07d5bb408cff8213403f654e", `正式 TTRPG Clock ${sfErrorP040} 字段无效。`, {p0: sfErrorP040}))(`${(index)}`);
     }
     return {
       clockKey,
@@ -1697,15 +1698,15 @@ function parseTtrpgProductState(
     new Set(clockCatalog.map((item) => item.clockKey)).size !==
     clockCatalog.length
   ) {
-    throw new Error("正式 TTRPG Clock 索引重复。");
+    throw new SfProjectCopyError("/source_33190d4b5e14e2f7e774ced1", "正式 TTRPG Clock 索引重复。");
   }
   const discoveredClues = value.discoveredClues.map((raw, index) => {
-    if (!isObject(raw)) throw new Error(`已发现线索 ${index} 无效。`);
+    if (!isObject(raw)) throw ((sfErrorP039) => new SfProjectCopyError("/source_ab9169b7788668be05df2ace", `已发现线索 ${sfErrorP039} 无效。`, {p0: sfErrorP039}))(`${(index)}`);
     const clueKey = String(raw.clueKey ?? "").trim();
     const actorKey = String(raw.actorKey ?? "").trim();
     const visibility = String(raw.visibility ?? "");
     if (!clueKey || !actorKey || !["private", "party"].includes(visibility))
-      throw new Error(`已发现线索 ${index} 字段无效。`);
+      throw ((sfErrorP038) => new SfProjectCopyError("/source_8f0fccb0284e35feb23528be", `已发现线索 ${sfErrorP038} 字段无效。`, {p0: sfErrorP038}))(`${(index)}`);
     return {
       clueKey,
       actorKey,
@@ -1722,7 +1723,7 @@ function parseTtrpgProductState(
     new Set(discoveredClues.map((item) => item.clueKey)).size !==
     discoveredClues.length
   )
-    throw new Error("同一线索不能重复发现。");
+    throw new SfProjectCopyError("/source_819b0676ffba386df289f98f", "同一线索不能重复发现。");
   if (
     !isObject(value.conditions) ||
     !Array.isArray(value.actionHistory) ||
@@ -1731,19 +1732,19 @@ function parseTtrpgProductState(
     !Array.isArray(value.endingCatalog) ||
     !isObject(value.advancement)
   ) {
-    throw new Error("正式 TTRPG 规则效果状态无效。");
+    throw new SfProjectCopyError("/source_6d9f3b72f1fe54802848fd86", "正式 TTRPG 规则效果状态无效。");
   }
   const conditions: NonNullable<TtrpgRuntimeState["product"]>["conditions"] =
     {};
   for (const [entityKey, rawConditions] of Object.entries(value.conditions)) {
     if (!entityKey || !Array.isArray(rawConditions))
-      throw new Error("正式 TTRPG 状态效果索引无效。");
+      throw new SfProjectCopyError("/source_6328a1da37d565677dfedc0f", "正式 TTRPG 状态效果索引无效。");
     const parsed = rawConditions.map((raw, index) => {
       if (!isObject(raw))
-        throw new Error(`正式 TTRPG 状态效果 ${index} 无效。`);
+        throw ((sfErrorP037) => new SfProjectCopyError("/source_915236c8025e9b7ec4e0b735", `正式 TTRPG 状态效果 ${sfErrorP037} 无效。`, {p0: sfErrorP037}))(`${(index)}`);
       const conditionKey = String(raw.conditionKey ?? "").trim();
       if (!conditionKey)
-        throw new Error(`正式 TTRPG 状态效果 ${index} key 无效。`);
+        throw ((sfErrorP036) => new SfProjectCopyError("/source_39606c9b79a5670b3928f7f2", `正式 TTRPG 状态效果 ${sfErrorP036} key 无效。`, {p0: sfErrorP036}))(`${(index)}`);
       return {
         conditionKey,
         stacks: assertFiniteInteger(
@@ -1764,7 +1765,7 @@ function parseTtrpgProductState(
       };
     });
     if (new Set(parsed.map((item) => item.conditionKey)).size !== parsed.length)
-      throw new Error("正式 TTRPG 状态效果重复。");
+      throw new SfProjectCopyError("/source_584e64fc73549d0c6fea1940", "正式 TTRPG 状态效果重复。");
     conditions[entityKey] = parsed;
   }
   if (
@@ -1774,7 +1775,7 @@ function parseTtrpgProductState(
     !Array.isArray(value.restHistory) ||
     !Array.isArray(value.itemHistory)
   ) {
-    throw new Error("正式 TTRPG 当前账本不完整。");
+    throw new SfProjectCopyError("/source_09ed3b4fb6037bf37730b0e6", "正式 TTRPG 当前账本不完整。");
   }
   const characterCustomizations = value.characterCustomizations.map((raw, index) => {
     if (
@@ -1782,7 +1783,7 @@ function parseTtrpgProductState(
       !isObject(raw.attributes) ||
       !isObject(raw.characterSheet)
     )
-      throw new Error(`正式 TTRPG 自定义角色 ${index} 无效。`);
+      throw ((sfErrorP035) => new SfProjectCopyError("/source_1a327303b51d33d4d807ae95", `正式 TTRPG 自定义角色 ${sfErrorP035} 无效。`, {p0: sfErrorP035}))(`${(index)}`);
     const characterKey = String(raw.characterKey ?? "").trim();
     const name = String(raw.name ?? "").trim();
     const description = String(raw.description ?? "").trim();
@@ -1795,7 +1796,7 @@ function parseTtrpgProductState(
           parsed < -1_000_000 ||
           parsed > 1_000_000
         ) {
-          throw new Error(`正式 TTRPG 自定义角色 ${index} 属性无效。`);
+          throw ((sfErrorP034) => new SfProjectCopyError("/source_85af356c571800ca8471ceef", `正式 TTRPG 自定义角色 ${sfErrorP034} 属性无效。`, {p0: sfErrorP034}))(`${(index)}`);
         }
         return [key.trim(), parsed];
       }),
@@ -1808,7 +1809,7 @@ function parseTtrpgProductState(
       description.length > 20_000 ||
       !Object.keys(attributes).length
     )
-      throw new Error(`正式 TTRPG 自定义角色 ${index} 字段无效。`);
+      throw ((sfErrorP033) => new SfProjectCopyError("/source_489c26866a9a9d046b724641", `正式 TTRPG 自定义角色 ${sfErrorP033} 字段无效。`, {p0: sfErrorP033}))(`${(index)}`);
     return {
       characterKey,
       name,
@@ -1829,7 +1830,7 @@ function parseTtrpgProductState(
     new Set(characterCustomizations.map((item) => item.characterKey)).size !==
     characterCustomizations.length
   ) {
-    throw new Error("同一正式角色不能存在多份当前定制。");
+    throw new SfProjectCopyError("/source_e2eea2c1a95c6d229a05bf80", "同一正式角色不能存在多份当前定制。");
   }
   const actionHistory = value.actionHistory.map(assertTtrpgRuleActionResult);
   const intentReceipts = value.intentReceipts.map(parseTtrpgIntentReceiptV2);
@@ -1842,7 +1843,7 @@ function parseTtrpgProductState(
         item.eventSequence <= intentReceipts[index - 1].eventSequence,
     )
   ) {
-    throw new Error("正式 TTRPG 行动意图收据重复或乱序。");
+    throw new SfProjectCopyError("/source_052099fac45f45ed5905a969", "正式 TTRPG 行动意图收据重复或乱序。");
   }
   const humanResponses = value.humanResponses.map(parseTtrpgHumanResponseV2);
   if (
@@ -1854,7 +1855,7 @@ function parseTtrpgProductState(
         item.eventSequence <= humanResponses[index - 1].eventSequence,
     )
   ) {
-    throw new Error("真人角色回应重复或乱序。");
+    throw new SfProjectCopyError("/source_f6860e34a1c796623075f5a7", "真人角色回应重复或乱序。");
   }
   const restHistory = value.restHistory.map(parseTtrpgRestReceiptV2);
   if (
@@ -1865,10 +1866,10 @@ function parseTtrpgProductState(
         index > 0 && item.eventSequence <= restHistory[index - 1].eventSequence,
     )
   ) {
-    throw new Error("正式 TTRPG 休息账本重复或乱序。");
+    throw new SfProjectCopyError("/source_a818350a105daa0db5a2c838", "正式 TTRPG 休息账本重复或乱序。");
   }
   const gmNarrations = value.gmNarrations.map((raw, index) => {
-    if (!isObject(raw)) throw new Error(`正式 TTRPG GM 叙事 ${index} 无效。`);
+    if (!isObject(raw)) throw ((sfErrorP032) => new SfProjectCopyError("/source_d3f1385a6a8f5836b318b526", `正式 TTRPG GM 叙事 ${sfErrorP032} 无效。`, {p0: sfErrorP032}))(`${(index)}`);
     const text = String(raw.text ?? "").trim();
     const source = String(raw.source ?? "");
     const candidateHash =
@@ -1884,7 +1885,7 @@ function parseTtrpgProductState(
           );
     const modelEvidence = parseTtrpgModelEvidenceV1(raw.modelEvidence);
     if (!Array.isArray(raw.modelCalls)) {
-      throw new Error(`正式 TTRPG GM 叙事 ${index} 缺少模型调用账本。`);
+      throw ((sfErrorP031) => new SfProjectCopyError("/source_aaaa04d790f9e3167c3b9de3", `正式 TTRPG GM 叙事 ${sfErrorP031} 缺少模型调用账本。`, {p0: sfErrorP031}))(`${(index)}`);
     }
     const modelCalls = raw.modelCalls
       .map(parseTtrpgModelEvidenceV1)
@@ -1900,9 +1901,7 @@ function parseTtrpgProductState(
       actionHistory.find((action) => action.eventSequence === actionSequence)
         ?.receipt ?? null;
     if (!actionReceipt) {
-      throw new Error(
-        `正式 TTRPG GM 叙事 ${index} 的综合帧缺少 ActionReceipt。`,
-      );
+      throw ((sfErrorP030) => new SfProjectCopyError("/source_2cf45840ff8f54f55aae627d", `正式 TTRPG GM 叙事 ${sfErrorP030} 的综合帧缺少 ActionReceipt。`, {p0: sfErrorP030}))(`${(index)}`);
     }
     const synthesisFrame = parseTtrpgGmSynthesisFrameV2(
       raw.synthesisFrame,
@@ -1926,7 +1925,7 @@ function parseTtrpgProductState(
           modelCalls.length ||
           repairApplied))
     ) {
-      throw new Error(`正式 TTRPG GM 叙事 ${index} 字段无效。`);
+      throw ((sfErrorP029) => new SfProjectCopyError("/source_364404f86b62a7f7e0482c21", `正式 TTRPG GM 叙事 ${sfErrorP029} 字段无效。`, {p0: sfErrorP029}))(`${(index)}`);
     }
     return {
       eventSequence: assertFiniteInteger(
@@ -1959,11 +1958,11 @@ function parseTtrpgProductState(
     new Set(gmNarrations.map((item) => item.actionSequence)).size !==
     gmNarrations.length
   ) {
-    throw new Error("同一正式规则行动不能记录多份 GM 叙事。");
+    throw new SfProjectCopyError("/source_627f94200d480cc5e5621e8f", "同一正式规则行动不能记录多份 GM 叙事。");
   }
   const questProgress = value.questProgress.map((raw, index) => {
     if (!isObject(raw) || !Array.isArray(raw.requiredConclusionKeys)) {
-      throw new Error(`正式 TTRPG 任务进度 ${index} 无效。`);
+      throw ((sfErrorP028) => new SfProjectCopyError("/source_bb92522805ed49fad3c99756", `正式 TTRPG 任务进度 ${sfErrorP028} 无效。`, {p0: sfErrorP028}))(`${(index)}`);
     }
     const questKey = String(raw.questKey ?? "").trim();
     const requiredConclusionKeys = raw.requiredConclusionKeys.map((item) =>
@@ -1987,7 +1986,7 @@ function parseTtrpgProductState(
       !["active", "completed"].includes(status) ||
       (status === "completed") !== (completedAtSequence != null)
     ) {
-      throw new Error(`正式 TTRPG 任务进度 ${index} 字段无效。`);
+      throw ((sfErrorP027) => new SfProjectCopyError("/source_836a93aed057723fe1be356e", `正式 TTRPG 任务进度 ${sfErrorP027} 字段无效。`, {p0: sfErrorP027}))(`${(index)}`);
     }
     return {
       questKey,
@@ -2001,10 +2000,10 @@ function parseTtrpgProductState(
     new Set(questProgress.map((item) => item.questKey)).size !==
       questProgress.length
   ) {
-    throw new Error("正式 TTRPG 任务索引无效或重复。");
+    throw new SfProjectCopyError("/source_e0035e194cacbd15ce18bfd1", "正式 TTRPG 任务索引无效或重复。");
   }
   const endingCatalog = value.endingCatalog.map((raw, index) => {
-    if (!isObject(raw)) throw new Error(`正式 TTRPG 结局 ${index} 无效。`);
+    if (!isObject(raw)) throw ((sfErrorP026) => new SfProjectCopyError("/source_497cd5fa8f3e78060757a1ae", `正式 TTRPG 结局 ${sfErrorP026} 无效。`, {p0: sfErrorP026}))(`${(index)}`);
     const endingKey = String(raw.endingKey ?? "").trim();
     const title = String(raw.title ?? "").trim();
     const epilogue = String(raw.epilogue ?? "").trim();
@@ -2015,14 +2014,14 @@ function parseTtrpgProductState(
       title.length > 300 ||
       epilogue.length > 20_000
     ) {
-      throw new Error(`正式 TTRPG 结局 ${index} 字段无效。`);
+      throw ((sfErrorP025) => new SfProjectCopyError("/source_21aa6a138c6d9d1bd9d33f8a", `正式 TTRPG 结局 ${sfErrorP025} 字段无效。`, {p0: sfErrorP025}))(`${(index)}`);
     }
     if (
       !isObject(raw.trigger) ||
       !Array.isArray(raw.trigger.requiredConclusionKeys) ||
       !Array.isArray(raw.trigger.forbiddenConclusionKeys)
     ) {
-      throw new Error(`正式 TTRPG 结局 ${index} trigger 无效。`);
+      throw ((sfErrorP024) => new SfProjectCopyError("/source_be82c36436228020f917c054", `正式 TTRPG 结局 ${sfErrorP024} trigger 无效。`, {p0: sfErrorP024}))(`${(index)}`);
     }
     const sceneKey = String(raw.trigger.sceneKey ?? "").trim();
     const requiredConclusionKeys = raw.trigger.requiredConclusionKeys.map(
@@ -2045,7 +2044,7 @@ function parseTtrpgProductState(
           requiredConclusionKeys.length ||
         new Set(forbiddenConclusionKeys).size !== forbiddenConclusionKeys.length
       ) {
-        throw new Error(`正式 TTRPG 结局 ${index} trigger 字段无效。`);
+        throw ((sfErrorP023) => new SfProjectCopyError("/source_1ed30d7e4a2ca2c87e302d8a", `正式 TTRPG 结局 ${sfErrorP023} trigger 字段无效。`, {p0: sfErrorP023}))(`${(index)}`);
       }
     const trigger = { sceneKey, requiredConclusionKeys, forbiddenConclusionKeys };
     return { endingKey, title, epilogue, trigger };
@@ -2055,14 +2054,14 @@ function parseTtrpgProductState(
     new Set(endingCatalog.map((item) => item.endingKey)).size !==
       endingCatalog.length
   ) {
-    throw new Error("正式 TTRPG 结局索引无效或重复。");
+    throw new SfProjectCopyError("/source_197786a26633b5a91329177d", "正式 TTRPG 结局索引无效或重复。");
   }
   let ending: NonNullable<TtrpgRuntimeState["product"]>["ending"] = null;
   if (value.ending != null) {
-    if (!isObject(value.ending)) throw new Error("正式 TTRPG 已选结局无效。");
+    if (!isObject(value.ending)) throw new SfProjectCopyError("/source_48f2ba8d78dfa732115920ee", "正式 TTRPG 已选结局无效。");
     const endingKey = String(value.ending.endingKey ?? "").trim();
     if (!endingCatalog.some((item) => item.endingKey === endingKey))
-      throw new Error("正式 TTRPG 已选结局不在目录中。");
+      throw new SfProjectCopyError("/source_122045b219efde309605e94e", "正式 TTRPG 已选结局不在目录中。");
     ending = {
       endingKey,
       eventSequence: assertFiniteInteger(
@@ -2085,10 +2084,10 @@ function parseTtrpgProductState(
     !Array.isArray(value.advancement.milestones) ||
     !Array.isArray(value.advancement.awardedMilestoneKeys)
   ) {
-    throw new Error("正式 TTRPG 成长里程碑无效。");
+    throw new SfProjectCopyError("/source_d0256dd2db2cba0ec852ed82", "正式 TTRPG 成长里程碑无效。");
   }
   const milestones = value.advancement.milestones.map((raw, index) => {
-    if (!isObject(raw)) throw new Error(`成长里程碑 ${index} 无效。`);
+    if (!isObject(raw)) throw ((sfErrorP022) => new SfProjectCopyError("/source_f05108130f9685076e084a88", `成长里程碑 ${sfErrorP022} 无效。`, {p0: sfErrorP022}))(`${(index)}`);
     const milestoneKey = String(raw.milestoneKey ?? "").trim();
     const title = String(raw.title ?? "").trim();
     const award = assertFiniteInteger(
@@ -2098,7 +2097,7 @@ function parseTtrpgProductState(
       1_000_000,
     );
     if (!milestoneKey || !title || title.length > 300)
-      throw new Error(`成长里程碑 ${index} 字段无效。`);
+      throw ((sfErrorP021) => new SfProjectCopyError("/source_8cfb51d45d71854bfe307286", `成长里程碑 ${sfErrorP021} 字段无效。`, {p0: sfErrorP021}))(`${(index)}`);
     return { milestoneKey, title, award };
   });
   const awardedMilestoneKeys = value.advancement.awardedMilestoneKeys.map(
@@ -2119,7 +2118,7 @@ function parseTtrpgProductState(
         .filter((item) => awardedMilestoneKeys.includes(item.milestoneKey))
         .reduce((sum, item) => sum + item.award, 0)
   ) {
-    throw new Error("正式 TTRPG 成长投影不一致。");
+    throw new SfProjectCopyError("/source_0570260c6baafc530841cc41", "正式 TTRPG 成长投影不一致。");
   }
   const tabletop = parseTtrpgTabletopStateV1(value.tabletop);
   const media = parseTtrpgMediaStateV1(value.media);
@@ -2139,14 +2138,12 @@ function parseTtrpgProductState(
         appliedCommandIds: [],
       }).items[itemInstanceId];
     } catch (error) {
-      throw new Error(
-        `${label} 无效：${error instanceof Error ? error.message : String(error)}`,
-      );
+      throw ((sfErrorP020, sfErrorP1) => new SfProjectCopyError("/source_f4381f65ae3e090d8709e32c", `${sfErrorP020} 无效：${sfErrorP1}`, {p0: sfErrorP020, p1: sfErrorP1}))(`${(label)}`, `${(error instanceof Error ? error.message : String(error))}`);
     }
   };
   const itemHistory: TtrpgRuntimeItemReceiptV2[] = value.itemHistory.map((raw, index) => {
         if (!isObject(raw) || !isObject(raw.requestedBy)) {
-          throw new Error(`正式 TTRPG 物品收据 ${index} 无效。`);
+          throw ((sfErrorP019) => new SfProjectCopyError("/source_b4c3689acde34e8c110c40aa", `正式 TTRPG 物品收据 ${sfErrorP019} 无效。`, {p0: sfErrorP019}))(`${(index)}`);
         }
         const itemInstanceId = String(raw.itemInstanceId ?? "").trim();
         const definitionRef = String(raw.definitionRef ?? "").trim();
@@ -2182,7 +2179,7 @@ function parseTtrpgProductState(
           !["gm", "player"].includes(role) ||
           !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/.test(actorKey)
         ) {
-          throw new Error(`正式 TTRPG 物品收据 ${index} 字段无效。`);
+          throw ((sfErrorP018) => new SfProjectCopyError("/source_eeccf4457aaa9bf687a65ea1", `正式 TTRPG 物品收据 ${sfErrorP018} 字段无效。`, {p0: sfErrorP018}))(`${(index)}`);
         }
         const before = itemSnapshot(
           raw.before,
@@ -2198,7 +2195,7 @@ function parseTtrpgProductState(
           (!before && !after) ||
           (before?.definitionRef ?? after?.definitionRef) !== definitionRef
         ) {
-          throw new Error(`正式 TTRPG 物品收据 ${index} 前后状态不一致。`);
+          throw ((sfErrorP017) => new SfProjectCopyError("/source_713cc3a91087167f79711d4d", `正式 TTRPG 物品收据 ${sfErrorP017} 前后状态不一致。`, {p0: sfErrorP017}))(`${(index)}`);
         }
         return {
           schema: "storyforge.ttrpg-item-receipt",
@@ -2220,14 +2217,14 @@ function parseTtrpgProductState(
     new Set(itemHistory.map((item) => item.commandId)).size !==
       itemHistory.length
   ) {
-    throw new Error("正式 TTRPG 物品收据过多或重复。");
+    throw new SfProjectCopyError("/source_3681018c112d112b5b5f56f8", "正式 TTRPG 物品收据过多或重复。");
   }
   const abilityStates = (() => {
           if (
             !isObject(value.abilityStates) ||
             Object.keys(value.abilityStates).length > 10_000
           ) {
-            throw new Error("正式 TTRPG 能力状态无效。");
+            throw new SfProjectCopyError("/source_ad444f32dd6df35a32203f27", "正式 TTRPG 能力状态无效。");
           }
           return Object.fromEntries(
             Object.entries(value.abilityStates).map(([stateKey, raw]) => {
@@ -2239,7 +2236,7 @@ function parseTtrpgProductState(
                   parsed.abilityKey,
                 )
               ) {
-                throw new Error(`正式 TTRPG 能力状态索引不一致:${stateKey}`);
+                throw ((sfErrorP016) => new SfProjectCopyError("/source_0a6a0e3b9a8cb39ecc154611", `正式 TTRPG 能力状态索引不一致:${sfErrorP016}`, {p0: sfErrorP016}))(`${(stateKey)}`);
               }
               return [stateKey, parsed];
             }),
@@ -2250,13 +2247,13 @@ function parseTtrpgProductState(
             !isObject(value.usagePools) ||
             Object.keys(value.usagePools).length > 1_000
           ) {
-            throw new Error("正式 TTRPG 共享次数池无效。");
+            throw new SfProjectCopyError("/source_95f4047b0beb054037d0904a", "正式 TTRPG 共享次数池无效。");
           }
           return Object.fromEntries(
             Object.entries(value.usagePools).map(([poolKey, raw]) => {
               const parsed = parseTtrpgUsagePoolStateV2(raw);
               if (parsed.poolKey !== poolKey)
-                throw new Error(`正式 TTRPG 共享次数池索引不一致:${poolKey}`);
+                throw ((sfErrorP015) => new SfProjectCopyError("/source_dad76cbc36890347d3b59755", `正式 TTRPG 共享次数池索引不一致:${sfErrorP015}`, {p0: sfErrorP015}))(`${(poolKey)}`);
               return [poolKey, parsed];
             }),
           );
@@ -2269,7 +2266,7 @@ function parseTtrpgProductState(
             !isObject(value.characterProgression) ||
             Object.keys(value.characterProgression).length > 256
           ) {
-            throw new Error("正式 TTRPG 角色成长索引无效。");
+            throw new SfProjectCopyError("/source_f44216bb996e40a20dcaf934", "正式 TTRPG 角色成长索引无效。");
           }
           return Object.fromEntries(
             Object.entries(value.characterProgression).map(
@@ -2282,7 +2279,7 @@ function parseTtrpgProductState(
                   !Array.isArray(raw.history) ||
                   raw.history.length > 10_000
                 ) {
-                  throw new Error(`正式 TTRPG 角色成长无效:${characterKey}`);
+                  throw ((sfErrorP014) => new SfProjectCopyError("/source_01ae72a171a34ee3acbda25b", `正式 TTRPG 角色成长无效:${sfErrorP014}`, {p0: sfErrorP014}))(`${(characterKey)}`);
                 }
                 const model = String(raw.model);
                 if (
@@ -2290,7 +2287,7 @@ function parseTtrpgProductState(
                     model,
                   )
                 )
-                  throw new Error("角色成长模式无效。");
+                  throw new SfProjectCopyError("/source_88334d50dfcb227405a0d174", "角色成长模式无效。");
                 const level =
                   raw.level == null
                     ? null
@@ -2303,9 +2300,7 @@ function parseTtrpgProductState(
                   (model === "numeric-level") !== (level != null) ||
                   (model === "rank") !== (rankKey != null)
                 ) {
-                  throw new Error(
-                    `角色成长等级/阶位与模式不一致:${characterKey}`,
-                  );
+                  throw ((sfErrorP013) => new SfProjectCopyError("/source_58fdc15630516f43407d52a7", `角色成长等级/阶位与模式不一致:${sfErrorP013}`, {p0: sfErrorP013}))(`${(characterKey)}`);
                 }
                 const parseIncreases = (
                   source: Record<string, unknown>,
@@ -2314,7 +2309,7 @@ function parseTtrpgProductState(
                   Object.fromEntries(
                     Object.entries(source).map(([entryKey, amount]) => {
                       if (!entryKey.trim())
-                        throw new Error(`${label} key 无效。`);
+                        throw ((sfErrorP012) => new SfProjectCopyError("/source_94b035ecfee9f631d1ea0328", `${sfErrorP012} key 无效。`, {p0: sfErrorP012}))(`${(label)}`);
                       return [
                         entryKey,
                         assertFiniteInteger(amount, label, 0, 1_000_000),
@@ -2328,7 +2323,7 @@ function parseTtrpgProductState(
                       String(entry.kind),
                     )
                   ) {
-                    throw new Error(`角色成长历史 ${index} 无效。`);
+                    throw ((sfErrorP011) => new SfProjectCopyError("/source_6d3c179bbd7b5eb06f278134", `角色成长历史 ${sfErrorP011} 无效。`, {p0: sfErrorP011}))(`${(index)}`);
                   }
                   const targetKey = String(entry.targetKey ?? "").trim();
                   const before = entry.before;
@@ -2339,7 +2334,7 @@ function parseTtrpgProductState(
                     !["string", "number"].includes(typeof after) ||
                     typeof before !== typeof after
                   )
-                    throw new Error(`角色成长历史 ${index} 前后值无效。`);
+                    throw ((sfErrorP010) => new SfProjectCopyError("/source_3b0388aad2faa6eef9407953", `角色成长历史 ${sfErrorP010} 前后值无效。`, {p0: sfErrorP010}))(`${(index)}`);
                   return {
                     eventSequence: assertFiniteInteger(
                       entry.eventSequence,
@@ -2370,7 +2365,7 @@ function parseTtrpgProductState(
                   history.reduce((sum, entry) => sum + entry.cost, 0) !==
                   spentCurrency
                 )
-                  throw new Error("成长历史消费与余额不一致。");
+                  throw new SfProjectCopyError("/source_0c1b7449199611536e3ee585", "成长历史消费与余额不一致。");
                 return [
                   characterKey,
                   {
@@ -2435,15 +2430,15 @@ function parseTtrpgProductState(
     gmNarrations,
     ...(Object.prototype.hasOwnProperty.call(value, 'privateGuidance') ? {
       privateGuidance: (() => {
-        if (!Array.isArray(value.privateGuidance)) throw new Error('私密指引账本无效');
+        if (!Array.isArray(value.privateGuidance)) throw new SfProjectCopyError("/source_f42faa71c5595ea3f2525f90", '私密指引账本无效');
         return value.privateGuidance.map(parseTtrpgPrivateGuidanceReceiptV1);
       })(),
     } : {}),
     ...(Object.prototype.hasOwnProperty.call(value, 'directorDecisions') ? {
       directorDecisions: (() => {
-        if (!Array.isArray(value.directorDecisions)) throw new Error('主持决策账本无效');
+        if (!Array.isArray(value.directorDecisions)) throw new SfProjectCopyError("/source_17dcacacc7e354bb4aecca55", '主持决策账本无效');
         const receipts = value.directorDecisions.map(parseTtrpgDirectorReceiptV1);
-        if (new Set(receipts.map(item => item.basisActionSequence)).size !== receipts.length) throw new Error('主持决策重复');
+        if (new Set(receipts.map(item => item.basisActionSequence)).size !== receipts.length) throw new SfProjectCopyError("/source_4466f85d97837bf1c9fad83f", '主持决策重复');
         return receipts;
       })(),
     } : {}),
@@ -2467,7 +2462,7 @@ function parseTtrpgMechanicalState(
   format: "scripted" | "open",
 ): TtrpgRuntimeState | null {
   if (value == null) return null;
-  if (!isObject(value)) throw new Error("跑团状态必须是对象或 null。");
+  if (!isObject(value)) throw new SfProjectCopyError("/source_77ebf293b490cb67e39729bd", "跑团状态必须是对象或 null。");
   assertExactKeys(
     value,
     [
@@ -2488,16 +2483,16 @@ function parseTtrpgMechanicalState(
       ? null
       : String(value.activeActorKey).trim() || null;
   if (!Array.isArray(value.turnOrder))
-    throw new Error("跑团回合顺序必须是数组。");
+    throw new SfProjectCopyError("/source_483ce909543e8ea5dcd8839d", "跑团回合顺序必须是数组。");
   const turnOrder = value.turnOrder.map((raw) => String(raw).trim());
   if (
     turnOrder.some((key) => !key || key.length > 160) ||
     new Set(turnOrder).size !== turnOrder.length
   ) {
-    throw new Error("跑团回合顺序包含无效或重复行动者。");
+    throw new SfProjectCopyError("/source_cdd007dba75662901b76bfbf", "跑团回合顺序包含无效或重复行动者。");
   }
   if (activeActorKey != null && !turnOrder.includes(activeActorKey))
-    throw new Error("跑团当前行动者不在回合顺序中。");
+    throw new SfProjectCopyError("/source_387e9f5da798335792071b3f", "跑团当前行动者不在回合顺序中。");
   const initiative: TtrpgRuntimeState["initiative"] =
     value.initiative == null
       ? null
@@ -2506,7 +2501,7 @@ function parseTtrpgMechanicalState(
             !isObject(value.initiative) ||
             !Array.isArray(value.initiative.entries)
           )
-            throw new Error("跑团先攻收据无效。");
+            throw new SfProjectCopyError("/source_f19530c30c837f7d8a1bbd27", "跑团先攻收据无效。");
           const sceneKey = String(value.initiative.sceneKey ?? "").trim();
           const diceModelKey = String(
             value.initiative.diceModelKey ?? "",
@@ -2520,7 +2515,7 @@ function parseTtrpgMechanicalState(
               !Array.isArray(raw.rolledDice) ||
               !Array.isArray(raw.keptDice)
             )
-              throw new Error(`跑团先攻项 ${index} 无效。`);
+              throw ((sfErrorP09) => new SfProjectCopyError("/source_9a83c950b996e3b45c355e16", `跑团先攻项 ${sfErrorP09} 无效。`, {p0: sfErrorP09}))(`${(index)}`);
             const actorKey = String(raw.actorKey ?? "").trim();
             const rolledDice = raw.rolledDice.map((die) =>
               assertFiniteInteger(die, "先攻原始骰点", 1, 100),
@@ -2552,7 +2547,7 @@ function parseTtrpgMechanicalState(
               nonce.length > 10_000 ||
               !/^[a-f0-9]{64}$/.test(proofHash)
             ) {
-              throw new Error(`跑团先攻项 ${index} 证据不一致。`);
+              throw ((sfErrorP08) => new SfProjectCopyError("/source_4325d5122cdddbfff567b51c", `跑团先攻项 ${sfErrorP08} 证据不一致。`, {p0: sfErrorP08}))(`${(index)}`);
             }
             return {
               actorKey,
@@ -2573,7 +2568,7 @@ function parseTtrpgMechanicalState(
             entries.length !== turnOrder.length ||
             entries.some((entry, index) => entry.actorKey !== turnOrder[index])
           )
-            throw new Error("跑团先攻顺序与回合顺序不一致。");
+            throw new SfProjectCopyError("/source_223a38103339ae5883d2eb01", "跑团先攻顺序与回合顺序不一致。");
           return { sceneKey, diceModelKey, attributeKey, entries };
         })();
   if (
@@ -2583,7 +2578,7 @@ function parseTtrpgMechanicalState(
     !isObject(value.campaign) ||
     !isObject(value.product)
   ) {
-    throw new Error("跑团当前运行态结构不完整。");
+    throw new SfProjectCopyError("/source_a26a7f8c84a2ce88256408a1", "跑团当前运行态结构不完整。");
   }
   return {
     scene,
@@ -2627,16 +2622,16 @@ export function emptyTtrpgCampaignState(): TtrpgRuntimeCampaignState {
 }
 
 export function assertTtrpgQuest(value: unknown): TtrpgRuntimeQuest {
-  if (!isObject(value)) throw new Error("战役任务必须是对象。");
+  if (!isObject(value)) throw new SfProjectCopyError("/source_1181f713b8b2c6f11b67f946", "战役任务必须是对象。");
   const questId = String(value.questId ?? "").trim();
   const title = String(value.title ?? "").trim();
   const description = String(value.description ?? "").trim();
   const status = String(value.status ?? "") as TtrpgRuntimeQuestStatus;
-  if (!questId || questId.length > 160) throw new Error("战役任务 ID 无效。");
-  if (!title || title.length > 240) throw new Error("战役任务标题无效。");
-  if (description.length > 8_000) throw new Error("战役任务描述过长。");
+  if (!questId || questId.length > 160) throw new SfProjectCopyError("/source_6643314c4c63e364df2154e9", "战役任务 ID 无效。");
+  if (!title || title.length > 240) throw new SfProjectCopyError("/source_fe63f9682384bfcf184d56a9", "战役任务标题无效。");
+  if (description.length > 8_000) throw new SfProjectCopyError("/source_113f46b07387e18e2e325b74", "战役任务描述过长。");
   if (!SIMULATION_TTRPG_QUEST_STATUSES.includes(status))
-    throw new Error(`未知战役任务状态: ${status}`);
+    throw ((sfErrorP07) => new SfProjectCopyError("/source_64e67d2c6e0f53d41c433bff", `未知战役任务状态: ${sfErrorP07}`, {p0: sfErrorP07}))(`${(status)}`);
   const dueClock =
     value.dueClock == null
       ? null
@@ -2663,19 +2658,19 @@ export function assertTtrpgQuest(value: unknown): TtrpgRuntimeQuest {
 }
 
 export function assertTtrpgNpcSchedule(value: unknown): TtrpgRuntimeNpcSchedule {
-  if (!isObject(value)) throw new Error("NPC 日程必须是对象。");
+  if (!isObject(value)) throw new SfProjectCopyError("/source_1af515d0c950b67fd87c22a6", "NPC 日程必须是对象。");
   const scheduleId = String(value.scheduleId ?? "").trim();
   const entityKey = String(value.entityKey ?? "").trim();
   const activity = String(value.activity ?? "").trim();
   const recurrence = String(value.recurrence ?? "once");
   if (!scheduleId || scheduleId.length > 160)
-    throw new Error("NPC 日程 ID 无效。");
+    throw new SfProjectCopyError("/source_76a2e81c53b6a8598472d47d", "NPC 日程 ID 无效。");
   if (!entityKey || entityKey.length > 160)
-    throw new Error("NPC 日程缺少 NPC。");
+    throw new SfProjectCopyError("/source_55fa3e0851a242e30f29218c", "NPC 日程缺少 NPC。");
   if (!activity || activity.length > 2_000)
-    throw new Error("NPC 日程活动无效。");
+    throw new SfProjectCopyError("/source_d17abe4b75beb97c37060436", "NPC 日程活动无效。");
   if (!["once", "daily", "weekly"].includes(recurrence))
-    throw new Error(`未知 NPC 日程重复方式: ${recurrence}`);
+    throw ((sfErrorP06) => new SfProjectCopyError("/source_1b640b3f92189aa34553b7f7", `未知 NPC 日程重复方式: ${sfErrorP06}`, {p0: sfErrorP06}))(`${(recurrence)}`);
   const startClock = assertFiniteInteger(
     value.startClock,
     "NPC 日程开始时间",
@@ -2716,7 +2711,7 @@ export const TTRPG_SHA256 = /^[0-9a-f]{64}$/;
 export function longCampaignKey(value: unknown, label: string): string {
   const parsed = String(value ?? "").trim();
   if (!TTRPG_LONG_CAMPAIGN_KEY.test(parsed))
-    throw new Error(`${label} 不是稳定 key。`);
+    throw ((sfErrorP05) => new SfProjectCopyError("/source_e7a67f7255d6c9f3f06d019a", `${sfErrorP05} 不是稳定 key。`, {p0: sfErrorP05}))(`${(label)}`);
   return parsed;
 }
 
@@ -2730,17 +2725,17 @@ export function longCampaignText(
     .trim()
     .normalize("NFC");
   if ((!allowEmpty && !parsed) || parsed.length > maximum)
-    throw new Error(`${label} 为空或过长。`);
+    throw ((sfErrorP04) => new SfProjectCopyError("/source_eb98c64c838e6e28f62244e0", `${sfErrorP04} 为空或过长。`, {p0: sfErrorP04}))(`${(label)}`);
   return parsed;
 }
 
 export function assertTtrpgCampaignPlaySessionV2(
   value: unknown,
 ): TtrpgRuntimeCampaignSessionV2 {
-  if (!isObject(value)) throw new Error("长期战役分场必须是对象。");
+  if (!isObject(value)) throw new SfProjectCopyError("/source_6439ddedc817ff8b9cef4179", "长期战役分场必须是对象。");
   const status = String(value.status ?? "");
   if (!Array.isArray(value.participantKeys))
-    throw new Error("长期战役分场缺少参与者。");
+    throw new SfProjectCopyError("/source_77c6aa6f55488b0f341f610c", "长期战役分场缺少参与者。");
   const participantKeys = value.participantKeys.map((item) =>
     longCampaignKey(item, "长期战役参与者"),
   );
@@ -2751,7 +2746,7 @@ export function assertTtrpgCampaignPlaySessionV2(
     !["active", "completed", "cancelled"].includes(status) ||
     !TTRPG_SHA256.test(String(value.rulePackContentHash ?? ""))
   ) {
-    throw new Error("长期战役分场字段无效。");
+    throw new SfProjectCopyError("/source_d56875a8d792bafa357048b5", "长期战役分场字段无效。");
   }
   const completedSequence =
     value.completedSequence == null
@@ -2763,7 +2758,7 @@ export function assertTtrpgCampaignPlaySessionV2(
           Number.MAX_SAFE_INTEGER,
         );
   if ((status === "active") !== (completedSequence == null))
-    throw new Error("长期战役分场状态与完成序号不一致。");
+    throw new SfProjectCopyError("/source_613fa5895c933ceb9610d88f", "长期战役分场状态与完成序号不一致。");
   return {
     sessionKey: longCampaignKey(value.sessionKey, "长期战役分场 key"),
     ordinal: assertFiniteInteger(value.ordinal, "长期战役分场序号", 1, 10_000),
@@ -2791,10 +2786,10 @@ export function assertTtrpgCampaignPlaySessionV2(
 export function assertTtrpgRosterEntryV2(
   value: unknown,
 ): TtrpgRuntimeRosterEntryV2 {
-  if (!isObject(value)) throw new Error("长期战役编组必须是对象。");
+  if (!isObject(value)) throw new SfProjectCopyError("/source_a425f99f29785d025a5e7ac1", "长期战役编组必须是对象。");
   const status = String(value.status ?? "");
   if (!["active", "reserve", "retired"].includes(status))
-    throw new Error("长期战役编组状态无效。");
+    throw new SfProjectCopyError("/source_d4695c794f8eac40cace6870", "长期战役编组状态无效。");
   const joinedSessionKey =
     value.joinedSessionKey == null
       ? null
@@ -2808,7 +2803,7 @@ export function assertTtrpgRosterEntryV2(
       ? null
       : longCampaignKey(value.replacementFor, "补员替代角色");
   if ((status === "retired") !== (leftSessionKey != null))
-    throw new Error("退场角色必须记录离开分场，未退场角色不得记录离开分场。");
+    throw new SfProjectCopyError("/source_175d0c2e4b9ac516a176e2b5", "退场角色必须记录离开分场，未退场角色不得记录离开分场。");
   return {
     characterKey: longCampaignKey(value.characterKey, "长期战役角色"),
     status: status as TtrpgRuntimeRosterEntryV2["status"],
@@ -2828,14 +2823,14 @@ export function assertTtrpgRosterEntryV2(
 export function assertTtrpgCampaignMemoryV2(
   value: unknown,
 ): TtrpgRuntimeCampaignMemoryV2 {
-  if (!isObject(value)) throw new Error("长期战役记忆必须是对象。");
+  if (!isObject(value)) throw new SfProjectCopyError("/source_dc92e2ecf360f740d966c19c", "长期战役记忆必须是对象。");
   const audience = String(value.audience ?? "");
   if (
     audience !== "party" &&
     audience !== "gm-only" &&
     !/^actor:[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/.test(audience)
   ) {
-    throw new Error("长期战役记忆受众无效。");
+    throw new SfProjectCopyError("/source_63718ea8fb1e71fa09022273", "长期战役记忆受众无效。");
   }
   return {
     memoryKey: longCampaignKey(value.memoryKey, "长期战役记忆 key"),
@@ -2855,13 +2850,13 @@ export function assertTtrpgCampaignMemoryV2(
 export function assertTtrpgSupplementReceiptV2(
   value: unknown,
 ): TtrpgRuntimeSupplementReceiptV2 {
-  if (!isObject(value)) throw new Error("补充包收据必须是对象。");
+  if (!isObject(value)) throw new SfProjectCopyError("/source_e5da69ef5b7249e51ba49123", "补充包收据必须是对象。");
   const compatibility = String(value.compatibility ?? "");
   if (
     !["same-release", "next-release"].includes(compatibility) ||
     !TTRPG_SHA256.test(String(value.contentHash ?? ""))
   ) {
-    throw new Error("补充包收据字段无效。");
+    throw new SfProjectCopyError("/source_b40079d6768dfc3caceeadfe", "补充包收据字段无效。");
   }
   return {
     supplementKey: longCampaignKey(value.supplementKey, "补充包 key"),
@@ -2887,7 +2882,7 @@ export function assertTtrpgSupplementReceiptV2(
 export function assertTtrpgWorldEvolutionV2(
   value: unknown,
 ): TtrpgRuntimeWorldEvolutionV2 {
-  if (!isObject(value)) throw new Error("世界演化候选必须是对象。");
+  if (!isObject(value)) throw new SfProjectCopyError("/source_ee35cc33ea9a7da1ebdaa0c3", "世界演化候选必须是对象。");
   const category = String(value.category ?? "");
   const status = String(value.status ?? "");
   if (
@@ -2896,7 +2891,7 @@ export function assertTtrpgWorldEvolutionV2(
     ) ||
     !["proposed", "approved-for-world-review", "rejected"].includes(status)
   ) {
-    throw new Error("世界演化候选字段无效。");
+    throw new SfProjectCopyError("/source_6c41547c0db8feee9fe10701", "世界演化候选字段无效。");
   }
   return {
     candidateKey: longCampaignKey(value.candidateKey, "世界演化候选 key"),
@@ -2927,7 +2922,7 @@ export function assertTtrpgWorldEvolutionV2(
 export function assertTtrpgVersionTransitionV2(
   value: unknown,
 ): TtrpgRuntimeVersionTransitionV2 {
-  if (!isObject(value)) throw new Error("版本迁移记录必须是对象。");
+  if (!isObject(value)) throw new SfProjectCopyError("/source_6d28fdb829e53bb82c10f247", "版本迁移记录必须是对象。");
   const compatibility = String(value.compatibility ?? "");
   const status = String(value.status ?? "");
   if (
@@ -2938,7 +2933,7 @@ export function assertTtrpgVersionTransitionV2(
     !TTRPG_SHA256.test(String(value.fromRulePackContentHash ?? "")) ||
     !TTRPG_SHA256.test(String(value.toRulePackContentHash ?? ""))
   ) {
-    throw new Error("版本迁移记录字段无效。");
+    throw new SfProjectCopyError("/source_53871f02c8fc0e7926678493", "版本迁移记录字段无效。");
   }
   return {
     transitionKey: longCampaignKey(value.transitionKey, "版本迁移 key"),
@@ -2964,7 +2959,7 @@ export function assertTtrpgVersionTransitionV2(
 }
 
 function parseTtrpgCampaignState(value: unknown): TtrpgRuntimeCampaignState {
-  if (!isObject(value)) throw new Error("长期战役状态必须是对象。");
+  if (!isObject(value)) throw new SfProjectCopyError("/source_0e6f28645022aed0ac2781d6", "长期战役状态必须是对象。");
   assertExactKeys(
     value,
     [
@@ -2974,7 +2969,7 @@ function parseTtrpgCampaignState(value: unknown): TtrpgRuntimeCampaignState {
     "长期战役状态",
   );
   const summary = String(value.summary ?? "").trim();
-  if (summary.length > 20_000) throw new Error("长期战役摘要过长。");
+  if (summary.length > 20_000) throw new SfProjectCopyError("/source_fe873bab81f21c6fdd31d77d", "长期战役摘要过长。");
   if (
     !Array.isArray(value.quests) ||
     !Array.isArray(value.npcSchedules) ||
@@ -2985,17 +2980,17 @@ function parseTtrpgCampaignState(value: unknown): TtrpgRuntimeCampaignState {
     !Array.isArray(value.worldEvolution) ||
     !Array.isArray(value.versionTransitions)
   ) {
-    throw new Error("长期战役当前账本结构不完整。");
+    throw new SfProjectCopyError("/source_77224eb2130f0c7f253017ec", "长期战役当前账本结构不完整。");
   }
   const quests = value.quests.map(assertTtrpgQuest);
   const npcSchedules = value.npcSchedules.map(assertTtrpgNpcSchedule);
   if (new Set(quests.map((quest) => quest.questId)).size !== quests.length)
-    throw new Error("战役任务 ID 不能重复。");
+    throw new SfProjectCopyError("/source_d12047808516df9b8b4faa46", "战役任务 ID 不能重复。");
   if (
     new Set(npcSchedules.map((schedule) => schedule.scheduleId)).size !==
     npcSchedules.length
   )
-    throw new Error("NPC 日程 ID 不能重复。");
+    throw new SfProjectCopyError("/source_14e3b1162935daa75749c01e", "NPC 日程 ID 不能重复。");
   const playSessions = value.playSessions.map(assertTtrpgCampaignPlaySessionV2);
   const roster = value.roster.map(assertTtrpgRosterEntryV2);
   const memories = value.memories.map(assertTtrpgCampaignMemoryV2);
@@ -3010,7 +3005,7 @@ function parseTtrpgCampaignState(value: unknown): TtrpgRuntimeCampaignState {
       : longCampaignKey(value.activeSessionKey, "当前长期战役分场");
   const unique = <T>(items: T[], pick: (item: T) => string, label: string) => {
     if (new Set(items.map(pick)).size !== items.length)
-      throw new Error(`${label} 不能重复。`);
+      throw ((sfErrorP03) => new SfProjectCopyError("/source_3f9f415d47a4fb4cce1311a9", `${sfErrorP03} 不能重复。`, {p0: sfErrorP03}))(`${(label)}`);
   };
   unique(playSessions, (item) => item.sessionKey, "长期战役分场 key");
   unique(playSessions, (item) => String(item.ordinal), "长期战役分场序号");
@@ -3025,7 +3020,7 @@ function parseTtrpgCampaignState(value: unknown): TtrpgRuntimeCampaignState {
     (activeSessionKey == null) !== (active.length === 0) ||
     (activeSessionKey != null && active[0]?.sessionKey !== activeSessionKey)
   ) {
-    throw new Error("长期战役当前分场索引不一致。");
+    throw new SfProjectCopyError("/source_696185fd7793379fde2f164e", "长期战役当前分场索引不一致。");
   }
   const sessionKeys = new Set(playSessions.map((item) => item.sessionKey));
   if (
@@ -3038,7 +3033,7 @@ function parseTtrpgCampaignState(value: unknown): TtrpgRuntimeCampaignState {
     memories.some((item) => !sessionKeys.has(item.sourceSessionKey)) ||
     worldEvolution.some((item) => !sessionKeys.has(item.sourceSessionKey))
   ) {
-    throw new Error("长期战役引用了不存在的分场。");
+    throw new SfProjectCopyError("/source_7442893a71f9c6689e0c414d", "长期战役引用了不存在的分场。");
   }
   return {
     summary,
@@ -3058,7 +3053,7 @@ export function requireTtrpgState(
   state: ProductRuntimeState,
 ): TtrpgRuntimeState {
   if (!state.ttrpg) {
-    throw new Error("当前产品实例尚未初始化正式 TTRPG 运行态。");
+    throw new SfProjectCopyError("/source_6658b028fc461ad073a17b9b", "当前产品实例尚未初始化正式 TTRPG 运行态。");
   }
   return state.ttrpg;
 }
@@ -3066,7 +3061,7 @@ export function requireTtrpgState(
 export function parseTtrpgRuntimeTurnCandidate(
   value: unknown,
 ): TtrpgRuntimeTurnCandidate {
-  if (!isObject(value)) throw new Error("跑团回合候选必须是对象。");
+  if (!isObject(value)) throw new SfProjectCopyError("/source_048df91c053c020b07350b24", "跑团回合候选必须是对象。");
   const allowed = new Set([
     "baseSequence",
     "actorKey",
@@ -3078,7 +3073,7 @@ export function parseTtrpgRuntimeTurnCandidate(
   ]);
   const unknown = Object.keys(value).filter((key) => !allowed.has(key));
   if (unknown.length)
-    throw new Error(`跑团回合候选包含未知字段: ${unknown.join(", ")}`);
+    throw ((sfErrorP02) => new SfProjectCopyError("/source_234b4731fe92405157d9f5f7", `跑团回合候选包含未知字段: ${sfErrorP02}`, {p0: sfErrorP02}))(`${(unknown.join(", "))}`);
   const baseSequence = assertFiniteInteger(
     value.baseSequence,
     "跑团候选基线序号",
@@ -3093,28 +3088,28 @@ export function parseTtrpgRuntimeTurnCandidate(
       ? null
       : String(value.nextActorKey).trim() || null;
   if (!actorKey || actorKey.length > 160)
-    throw new Error("跑团候选缺少行动者。");
-  if (!action || action.length > 4_000) throw new Error("跑团候选动作无效。");
+    throw new SfProjectCopyError("/source_42acc76c5ec984bfe750efbd", "跑团候选缺少行动者。");
+  if (!action || action.length > 4_000) throw new SfProjectCopyError("/source_46091e9621593b9d94c3d338", "跑团候选动作无效。");
   if (!narrative || narrative.length > 20_000)
-    throw new Error("跑团候选叙事无效。");
+    throw new SfProjectCopyError("/source_34d7858c41179281b2d35b82", "跑团候选叙事无效。");
   let check: TtrpgRuntimeCheckRequest | null = null;
   if (value.check != null) {
     if (!isObject(value.check))
-      throw new Error("跑团检定候选必须是对象或 null。");
+      throw new SfProjectCopyError("/source_a7ca4469a191942334a12f4e", "跑团检定候选必须是对象或 null。");
     const skill = String(value.check.skill ?? "").trim();
     const expression = String(value.check.expression ?? "").trim();
     const reason = String(value.check.reason ?? "").trim();
     const dc = assertFiniteInteger(value.check.dc, "检定难度", 0, 1_000);
     parseProductRuntimeDiceExpressionV1(expression);
-    if (!skill || skill.length > 120) throw new Error("跑团候选技能无效。");
+    if (!skill || skill.length > 120) throw new SfProjectCopyError("/source_f4eb8f49ba2848c8e25b0d5f", "跑团候选技能无效。");
     if (!reason || reason.length > 1_000)
-      throw new Error("跑团候选检定理由无效。");
+      throw new SfProjectCopyError("/source_0354535e16a9eaec00d57c11", "跑团候选检定理由无效。");
     check = { skill, expression, dc, reason };
   }
   let outcomes: TtrpgRuntimeTurnCandidate["outcomes"] = null;
   if (value.outcomes != null) {
     if (!isObject(value.outcomes))
-      throw new Error("跑团检定分支叙事必须是对象或 null。");
+      throw new SfProjectCopyError("/source_8c54eef05ff7a9ee5d63f92b", "跑团检定分支叙事必须是对象或 null。");
     const success = String(value.outcomes.success ?? "").trim();
     const failure = String(value.outcomes.failure ?? "").trim();
     if (
@@ -3123,12 +3118,12 @@ export function parseTtrpgRuntimeTurnCandidate(
       success.length > 20_000 ||
       failure.length > 20_000
     ) {
-      throw new Error("跑团检定成功/失败叙事无效。");
+      throw new SfProjectCopyError("/source_87e81e5d6590c1e5a8a66080", "跑团检定成功/失败叙事无效。");
     }
     outcomes = { success, failure };
   }
   if ((check == null) !== (outcomes == null))
-    throw new Error("跑团检定与成功/失败叙事必须同时提供。");
+    throw new SfProjectCopyError("/source_64788f5ccc4d66dfb95d2730", "跑团检定与成功/失败叙事必须同时提供。");
   return {
     baseSequence,
     actorKey,
@@ -3149,18 +3144,18 @@ export type TtrpgTabletopOperationV1 =
 export function parseTtrpgTabletopOperationV1(
   value: unknown,
 ): TtrpgTabletopOperationV1 {
-  if (!isObject(value)) throw new Error("桌面操作必须是对象。");
+  if (!isObject(value)) throw new SfProjectCopyError("/source_c7386678958fc33f69ff56b4", "桌面操作必须是对象。");
   const kind = String(value.kind ?? "");
   const actual = Object.keys(value).sort().join(",");
   const key = (raw: unknown, label: string) => {
     const result = String(raw ?? "").trim();
     if (!/^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/.test(result))
-      throw new Error(`${label} 无效。`);
+      throw ((sfErrorP0) => new SfProjectCopyError("/source_7a8e18cbd69095bac521f89b", `${sfErrorP0} 无效。`, {p0: sfErrorP0}))(`${(label)}`);
     return result;
   };
   if (kind === "move-token") {
     if (actual !== "kind,tokenKey,x,y")
-      throw new Error("移动 token 操作字段不精确。");
+      throw new SfProjectCopyError("/source_2bb01354d639a0da772fa308", "移动 token 操作字段不精确。");
     return {
       kind,
       tokenKey: key(value.tokenKey, "桌面 token key"),
@@ -3170,7 +3165,7 @@ export function parseTtrpgTabletopOperationV1(
   }
   if (kind === "set-token-hidden") {
     if (actual !== "hidden,kind,tokenKey" || typeof value.hidden !== "boolean")
-      throw new Error("token 可见性操作字段无效。");
+      throw new SfProjectCopyError("/source_d7eb9799835e24bcbdd93cd8", "token 可见性操作字段无效。");
     return {
       kind,
       tokenKey: key(value.tokenKey, "桌面 token key"),
@@ -3182,7 +3177,7 @@ export function parseTtrpgTabletopOperationV1(
       actual !== "fogKey,kind,revealed" ||
       typeof value.revealed !== "boolean"
     )
-      throw new Error("迷雾操作字段无效。");
+      throw new SfProjectCopyError("/source_96ad27f6628c9ec9ec4910a9", "迷雾操作字段无效。");
     return {
       kind,
       fogKey: key(value.fogKey, "桌面迷雾 key"),
@@ -3194,14 +3189,14 @@ export function parseTtrpgTabletopOperationV1(
       actual !== "kind,layerKey,visible" ||
       typeof value.visible !== "boolean"
     )
-      throw new Error("图层操作字段无效。");
+      throw new SfProjectCopyError("/source_f94f27b7908355a13257084a", "图层操作字段无效。");
     return {
       kind,
       layerKey: key(value.layerKey, "桌面图层 key"),
       visible: value.visible,
     };
   }
-  throw new Error("桌面操作 kind 无效。");
+  throw new SfProjectCopyError("/source_bbab777cc293b06dea2dfcc0", "桌面操作 kind 无效。");
 }
 
 export function applyTtrpgTabletopOperationV1(input: {
@@ -3213,7 +3208,7 @@ export function applyTtrpgTabletopOperationV1(input: {
 }): void {
   const mapKey = input.tabletop.currentMapKey;
   const map = input.tabletop.maps.find((item) => item.mapKey === mapKey);
-  if (!map) throw new Error("当前场景没有可操作的冻结桌面地图。");
+  if (!map) throw new SfProjectCopyError("/source_0171b9ae17d9d3e8cc8ade8a", "当前场景没有可操作的冻结桌面地图。");
   const operation = input.operation;
   if (
     operation.kind === "move-token" ||
@@ -3223,26 +3218,26 @@ export function applyTtrpgTabletopOperationV1(input: {
       (item) =>
         item.tokenKey === operation.tokenKey && item.mapKey === map.mapKey,
     );
-    if (!token) throw new Error("桌面 token 不属于当前地图。");
+    if (!token) throw new SfProjectCopyError("/source_f746e9edc24e98abead6a706", "桌面 token 不属于当前地图。");
     if (
       input.role === "player" &&
       (operation.kind !== "move-token" ||
         token.controllerKey !== input.actorKey ||
         token.hidden)
     ) {
-      throw new Error("玩家只能移动自己控制且已公开的 token。");
+      throw new SfProjectCopyError("/source_659651cf3099bf2bd2f44a85", "玩家只能移动自己控制且已公开的 token。");
     }
     if (operation.kind === "move-token") {
       token.x = operation.x;
       token.y = operation.y;
     } else {
       if (input.role !== "gm")
-        throw new Error("只有 GM 可以改变 token 可见性。");
+        throw new SfProjectCopyError("/source_9828d2c10e121c9cb7767b1f", "只有 GM 可以改变 token 可见性。");
       token.hidden = operation.hidden;
     }
   } else if (operation.kind === "set-fog") {
     if (input.role !== "gm" || !map.fogKeys.includes(operation.fogKey))
-      throw new Error("只有 GM 可以操作当前地图迷雾。");
+      throw new SfProjectCopyError("/source_e117a41d96ad942e6e4268af", "只有 GM 可以操作当前地图迷雾。");
     input.tabletop.revealedFogKeys = operation.revealed
       ? [...new Set([...input.tabletop.revealedFogKeys, operation.fogKey])]
       : input.tabletop.revealedFogKeys.filter(
@@ -3253,7 +3248,7 @@ export function applyTtrpgTabletopOperationV1(input: {
       input.role !== "gm" ||
       ![...map.publicLayerKeys, ...map.gmLayerKeys].includes(operation.layerKey)
     ) {
-      throw new Error("只有 GM 可以操作当前地图图层。");
+      throw new SfProjectCopyError("/source_1130e83d53dd7d3c09847b41", "只有 GM 可以操作当前地图图层。");
     }
     input.tabletop.visibleLayerKeys = operation.visible
       ? [...new Set([...input.tabletop.visibleLayerKeys, operation.layerKey])]

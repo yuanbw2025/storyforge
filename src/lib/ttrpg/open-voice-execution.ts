@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Original completed intent -> one durable, independently governed speech Run.
  * Preparation is resumable bookkeeping, never a model dispatch or audio result. */
 import type { WorkspaceScope } from '../types'
@@ -193,7 +194,7 @@ export async function prepareTtrpgOpenLocalVoiceExecutionV1(request: Locator & {
         && !(error instanceof AgentRunArtifactStoreError && error.code === 'sequence-conflict')) throw error
     }
   }
-  throw new Error('原语音执行准备持续竞争，请恢复同一任务；没有重新预留或发送')
+  throw new SfProjectCopyError("/source_7025131dc52d3f35809d2e22", '原语音执行准备持续竞争，请恢复同一任务；没有重新预留或发送')
 }
 
 /** Reload is read-only. Partial preparation must be explicitly resumed. */

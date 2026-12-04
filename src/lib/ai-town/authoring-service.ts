@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { assertCurrentProductEntryV1 } from '../product/product-catalog'
 import { db } from "../db/schema";
 import {
@@ -26,7 +27,7 @@ export async function createAiTownDraft(
   settings = defaultAiTownSettings(),
 ) {
   if (!title.trim() || title.length > 200)
-    throw new Error("请填写 1～200 字的小镇名称");
+    throw new SfProjectCopyError("/source_626b766c2e751f76a9fc7e5b", "请填写 1～200 字的小镇名称");
   const serialized = serializeAiTownSettings(settings);
   return db.transaction(
     "rw",
@@ -79,7 +80,7 @@ export async function readAiTownDraft(input: WorkspaceScope) {
       owner: "work",
     }))
   )
-    throw new Error("小镇方案不存在或不属于当前作品");
+    throw new SfProjectCopyError("/source_43139a3459fb82f311770649", "小镇方案不存在或不属于当前作品");
   settingsFromAiTownDraft(row);
   return row;
 }
@@ -94,9 +95,9 @@ export async function saveAiTownDraft(
   const capturedScope = { ...scope };
   const expectedWorkTitle = options?.expectedWorkTitle;
   if (options && typeof expectedWorkTitle !== "string")
-    throw new Error("缺少本次编辑时载入的作品名称");
+    throw new SfProjectCopyError("/source_47a1bfc1bc9716f93cfb298a", "缺少本次编辑时载入的作品名称");
   if (!title.trim() || title.length > 200)
-    throw new Error("请填写 1～200 字的小镇名称");
+    throw new SfProjectCopyError("/source_626b766c2e751f76a9fc7e5b", "请填写 1～200 字的小镇名称");
   const data = serializeAiTownSettings(settings);
   return db.transaction(
     "rw",
@@ -104,11 +105,11 @@ export async function saveAiTownDraft(
     async () => {
       const row = await readAiTownDraft(capturedScope);
       if (row.revision !== revision)
-        throw new Error("方案已在其他页面修改，请刷新后再保存");
+        throw new SfProjectCopyError("/source_e4a56e3543c3c7a17de5ce40", "方案已在其他页面修改，请刷新后再保存");
       if (expectedWorkTitle !== undefined) {
         const work = await db.works.get(capturedScope.workId);
         if (!work || work.title !== expectedWorkTitle)
-          throw new Error("作品名称已在其他页面修改，请先比较并确认本地输入后再保存");
+          throw new SfProjectCopyError("/source_6d10644680cdac21761f6d56", "作品名称已在其他页面修改，请先比较并确认本地输入后再保存");
       }
       const next = {
         ...row,
@@ -132,7 +133,7 @@ export async function selectAiTownWorld(
 ) {
   assertCurrentProductEntryV1('upper.ai-town')
   const row = await readAiTownDraft(scope);
-  if (row.revision !== revision) throw new Error("方案已变化，请重新选择");
+  if (row.revision !== revision) throw new SfProjectCopyError("/source_aadb2a0746f23b1c74942d24", "方案已变化，请重新选择");
   const { localId, sourcePurpose } = await selectWorldReferenceForProductPurposeV1(scope, releaseId, 'ai-town', { sourceDeclarationHash });
   return db.transaction(
     "rw",
@@ -140,7 +141,7 @@ export async function selectAiTownWorld(
     async () => {
       const latest = await readAiTownDraft(scope);
       if (latest.revision !== revision)
-        throw new Error("方案已变化，请重新选择");
+        throw new SfProjectCopyError("/source_aadb2a0746f23b1c74942d24", "方案已变化，请重新选择");
       const next = {
         ...latest,
         worldReleaseId: localId,
@@ -166,7 +167,7 @@ export async function saveAiTownSourceSelection(
 ) {
   assertCurrentProductEntryV1('upper.ai-town')
   const row = await readAiTownDraft(scope);
-  if (!row.worldReleaseId) throw new Error("请选择世界版本");
+  if (!row.worldReleaseId) throw new SfProjectCopyError("/source_77c5de03e4070df8fef0018b", "请选择世界版本");
   const { consultProductProductionStartV1 } = await import(
     "../product-production/service"
   );
@@ -175,7 +176,7 @@ export async function saveAiTownSourceSelection(
     worldReleaseId: row.worldReleaseId,
   });
   if (!catalog.suggestions.some((s) => s.suggestionKey === suggestionKey))
-    throw new Error("起点不属于此世界");
+    throw new SfProjectCopyError("/source_5b72559c3ef4af97bef75fc5", "起点不属于此世界");
   const pairs = [
     ["storyResourceKeys", "storySources"],
     ["characterResourceKeys", "characters"],
@@ -191,7 +192,7 @@ export async function saveAiTownSourceSelection(
         (v) => !catalog.sourceOptions[field].some((o) => o.resourceKey === v),
       )
     )
-      throw new Error("选择了世界出口之外的资源");
+      throw new SfProjectCopyError("/source_b2b46efaec2c28825477ea19", "选择了世界出口之外的资源");
   }
   return db.transaction(
     "rw",
@@ -199,7 +200,7 @@ export async function saveAiTownSourceSelection(
     async () => {
       const current = await readAiTownDraft(scope);
       if (current.revision !== revision)
-        throw new Error("方案已变化，请重新选择");
+        throw new SfProjectCopyError("/source_aadb2a0746f23b1c74942d24", "方案已变化，请重新选择");
       const next = {
         ...current,
         suggestionKey,
@@ -237,8 +238,8 @@ export async function prepareAiTownBrief(
     "../product-production/commands"
   );
   const row = await readAiTownDraft(scope);
-  if (row.revision !== revision) throw new Error("方案已变化，请刷新");
-  if (!row.worldReleaseId) throw new Error("开始制作，需要一个世界引擎");
+  if (row.revision !== revision) throw new SfProjectCopyError("/source_f2da56722e5c8ac7cb6ea0b2", "方案已变化，请刷新");
+  if (!row.worldReleaseId) throw new SfProjectCopyError("/source_d16873e8db5278f7edc36f91", "开始制作，需要一个世界引擎");
   const settings = settingsFromAiTownDraft(row);
   const sources = await consultProductProductionStartV1({
     scope,
@@ -250,12 +251,12 @@ export async function prepareAiTownBrief(
       s.recommendedProductTypes.includes("ai-town"),
     ) ??
     sources.suggestions[0];
-  if (!suggestion) throw new Error("世界没有可用起点");
+  if (!suggestion) throw new SfProjectCopyError("/source_dace53c6426326e6d1a8dc66", "世界没有可用起点");
   const selection = row.selectionJson
     ? JSON.parse(row.selectionJson)
     : sources.selectionDefaults[suggestion.suggestionKey];
   const work = await db.works.get(scope.workId);
-  if (!work) throw new Error("作品不存在");
+  if (!work) throw new SfProjectCopyError("/source_f33e8626ec87f694779b0ac9", "作品不存在");
   const compiled = await compileProductProductionBriefV3({
     scope,
     worldReleaseId: row.worldReleaseId,
@@ -272,7 +273,7 @@ export async function prepareAiTownBrief(
   });
   const brief = row.sourcePurpose ? { ...compiled, source: { ...compiled.source, sourcePurpose: row.sourcePurpose } } : compiled
   if ((await readAiTownDraft(scope)).revision !== revision)
-    throw new Error("编译期间方案已变化，请重新生成");
+    throw new SfProjectCopyError("/source_3c5cf7a3aac304b207d06ba4", "编译期间方案已变化，请重新生成");
   let id = row.productionId;
   const prior = id
     ? await readProductProductionDetailsV1(scope, id, ["ai-town"])
@@ -309,7 +310,7 @@ export async function prepareAiTownBrief(
     async () => {
       const latest = await readAiTownDraft(scope);
       if (latest.revision !== revision)
-        throw new Error("方案已变化，已编译版本保留在制作记录中，请重新核对");
+        throw new SfProjectCopyError("/source_551e15cf22439ee10826406c", "方案已变化，已编译版本保留在制作记录中，请重新核对");
       const next: AiTownAuthoringDraftV1 = {
         ...latest,
         productionId: id!,
@@ -340,7 +341,7 @@ export async function saveAiTownConversationV1(
   turn: AiTownConversationTurnV1,
 ) {
   if (typeof turn.question !== 'string')
-    throw new Error("AI 小镇 会谈内容过长");
+    throw new SfProjectCopyError("/source_b192974786c59bc7117299df", "AI 小镇 会谈内容过长");
   if (turn.settings) parseAiTownSettings(turn.settings);
   return db.transaction(
     "rw",
@@ -348,7 +349,7 @@ export async function saveAiTownConversationV1(
     async () => {
       const row = await readAiTownDraft(scope);
       if (row.revision !== revision)
-        throw new Error("方案已变化，候选保留在任务记录中，请重新对照当前方案");
+        throw new SfProjectCopyError("/source_facbf0d7afdb68b9ccb6eec6", "方案已变化，候选保留在任务记录中，请重新对照当前方案");
       const history = JSON.parse(
         row.conversationJson,
       ) as AiTownConversationTurnV1[];
@@ -370,5 +371,5 @@ export async function saveAiTownConversationV1(
 /** Add an AI 小镇 authoring draft to a pre-existing AI 小镇 production without moving its Work. */
 
 export async function archiveAiTownConversationV1(scope:WorkspaceScope,revision:number){
- return db.transaction('rw',scopeTransactionTables(db.aiTownAuthoringDrafts),async()=>{const row=await readAiTownDraft(scope);if(row.revision!==revision)throw new Error('会谈已变化，请刷新后重试');const turns=JSON.parse(row.conversationJson) as AiTownConversationTurnV1[];await db.aiTownAuthoringDrafts.put({...row,conversationJson:JSON.stringify(turns.map(t=>({...t,archived:true}))),revision:revision+1,updatedAt:Date.now()})})
+ return db.transaction('rw',scopeTransactionTables(db.aiTownAuthoringDrafts),async()=>{const row=await readAiTownDraft(scope);if(row.revision!==revision)throw new SfProjectCopyError("/source_496242cebecff52c6cb80ba0", '会谈已变化，请刷新后重试');const turns=JSON.parse(row.conversationJson) as AiTownConversationTurnV1[];await db.aiTownAuthoringDrafts.put({...row,conversationJson:JSON.stringify(turns.map(t=>({...t,archived:true}))),revision:revision+1,updatedAt:Date.now()})})
 }

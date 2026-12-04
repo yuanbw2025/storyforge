@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   AnyProductBuildPreviewManifest, ProductReleaseManifestV1, ProductRuntimePackageV1,
   ProductRuntimeSourceManifestV1, ProductSourcePlan,
@@ -13,7 +14,7 @@ import { verifyProductBuildPreviewManifest } from '../product-production/preview
 type RuntimePackageSourceEnvelopeV1 = Pick<ProductRuntimePackageV1, 'productType' | 'sourceWorld'>
 
 function fail(message: string): never {
-  throw new Error(`[product-runtime-source-manifest] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_7a0b4f4318c9eb6725d9e92f", `[product-runtime-source-manifest] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 async function createManifest(input: {

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { CLIENT_SUPPORT_URL } from './client-support'
 import { feedbackProgressSchema, type FeedbackRecord } from './followup-contract'
 import { changeFeedback, feedbackSnapshot } from './followup-storage'
@@ -30,16 +31,16 @@ async function check(entry: FeedbackRecord, force: boolean) {
     const revoking = entry.state === 'revoking'
     const response = await request(entry, revoking)
     if (revoking && response.ok) {
-      if (response.ok && (await response.json() as { revoked?: boolean }).revoked !== true) throw new Error('Invalid revocation receipt')
+      if (response.ok && (await response.json() as { revoked?: boolean }).revoked !== true) throw new SfProjectCopyError("/source_e76ddf89cdabdcb3c5e5ed16", 'Invalid revocation receipt')
       await update(entry.id, entry.token, () => null); return
     }
     if (response.status === 404 && entry.state !== 'pending') {
       await update(entry.id, entry.token, row => row.state === 'revoking' ? row : { ...row, state: 'unavailable' }); return
     }
-    if (!response.ok) throw new Error('Feedback follow-up unavailable')
+    if (!response.ok) throw new SfProjectCopyError("/source_9104396b82ca78af154c389d", 'Feedback follow-up unavailable')
     const body = await response.json() as { progress?: unknown }
     const progress = feedbackProgressSchema.parse(body.progress)
-    if (progress.expiresAt <= now || progress.updatedAt > now + 300_000) throw new Error('Invalid progress time')
+    if (progress.expiresAt <= now || progress.updatedAt > now + 300_000) throw new SfProjectCopyError("/source_d71b3d2c0f83aab68c730a67", 'Invalid progress time')
     await update(entry.id, entry.token, row => row.state === 'revoking' ? row : {
       ...row, state: 'active', failures: 0, nextCheckAt: now + 10 * 60_000,
       progress: progress.revision >= (row.progress?.revision ?? 0) ? progress : row.progress,

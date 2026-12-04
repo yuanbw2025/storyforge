@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {
   CommercialAuthorityErrorV1,
   CommercialPlatformAuthorityV1,
@@ -269,10 +270,10 @@ export function createCommercialGatewayV1(input: {
   discoveryVerificationTimeoutMs?: number
 }) {
   if ((typeof input.webhookSecret === 'string') === Boolean(input.webhookSecrets)) {
-    throw new Error('[commercial-gateway:configuration] webhookSecret 与 webhookSecrets 必须且只能配置一个')
+    throw new SfProjectCopyError("/source_6ddfaa81c5727e47de8624a5", '[commercial-gateway:configuration] webhookSecret 与 webhookSecrets 必须且只能配置一个')
   }
   if (typeof input.webhookSecret === 'string' && input.webhookSecret.length < 16) {
-    throw new Error('[commercial-gateway:configuration] webhookSecret 长度不足')
+    throw new SfProjectCopyError("/source_aae73c34ac404222c25a5372", '[commercial-gateway:configuration] webhookSecret 长度不足')
   }
   const maximumDiscoveryPageSize = input.maximumDiscoveryPageSize ?? 50
   const discoveryVerificationConcurrency = input.discoveryVerificationConcurrency ?? 4
@@ -283,7 +284,7 @@ export function createCommercialGatewayV1(input: {
     || discoveryVerificationConcurrency > 16
     || !Number.isInteger(discoveryVerificationTimeoutMs) || discoveryVerificationTimeoutMs < 10
     || discoveryVerificationTimeoutMs > 30_000) {
-    throw new Error('[commercial-gateway:configuration] 发现分页或验证并发配置无效')
+    throw new SfProjectCopyError("/source_33e2f44f95cc45152ff896e8", '[commercial-gateway:configuration] 发现分页或验证并发配置无效')
   }
   const discoveryVerificationSemaphore = createSharedSemaphore(discoveryVerificationConcurrency)
   const verifyDiscoveryCandidate = async (listing: {

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { useEffect, useState } from 'react'
@@ -26,7 +27,7 @@ export default function LongformCompletion({ project }: { project: Project }) {
       await flushPendingEditsV1()
       const scope = await resolveScope({ projectId: project.id! })
       const fresh = await readLongformCompletionV1(scope)
-      if (fresh.contentHash !== report.contentHash || !fresh.ready) throw new Error('作品或运行状态已变化，请重新检查并确认。')
+      if (fresh.contentHash !== report.contentHash || !fresh.ready) throw new SfProjectCopyError("/source_98e5354ff94b7fbac232fa2a", '作品或运行状态已变化，请重新检查并确认。')
       // Registered export validates the complete lifecycle before the author marks the work complete.
       const backup = await exportProjectJSON(project.id!)
       await downloadJSON(backup, `${fresh.work.title}-完稿备份.json`)

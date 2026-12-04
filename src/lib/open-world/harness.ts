@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { assertTextOpenWorldSessionNewWorkV1 } from './source-admission'
 import { chat, resolveRequestConfig, type ChatResult } from '../ai/client'
 import { evidencedInputBudgetV1, prepareModelCapacityV1 } from '../ai/model-capacity'
@@ -46,7 +47,7 @@ interface CandidateBaseV1 {
 export type OpenWorldRuntimeCandidateV1 = CandidateBaseV1 & OpenWorldExpressionCandidateV1
 type RunAI = (messages: ChatMessage[], signal?: AbortSignal) => Promise<string>
 
-function fail(message: string): never { throw new Error(`[text-open-world-harness] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_f58414a3939fcfa2b84afaa0", `[text-open-world-harness] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 function record(value: unknown, label: string): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) fail(`${label}必须是对象`)
   return value as Record<string, unknown>
@@ -241,7 +242,7 @@ export async function adoptOpenWorldRuntimeCandidateV1(input: { scope: Workspace
   catch (error) {
     if (adopted) throw error
     snapshot = await append(input.scope, snapshot, 'candidate.staled', { stepId: OPEN_WORLD_RUNTIME_STEP_ID_V1, candidateHash: candidate.candidateHash, reason: error instanceof Error ? error.message.slice(0, 1_000) : 'runtime-input-stale' })
-    throw Object.assign(error instanceof Error ? error : new Error('运行时候选已过期'), { snapshot })
+    throw Object.assign(error instanceof Error ? error : new SfProjectCopyError("/source_8fc5ae1c0d75d8018c0b0510", '运行时候选已过期'), { snapshot })
   }
   const [state, events, version, session] = await Promise.all([readProductRuntimeState(candidate.productRuntimeSessionId), db.productRuntimeEvents.where('sessionId').equals(candidate.productRuntimeSessionId).sortBy('sequence'), readProductRuntimeStateVersion(candidate.productRuntimeSessionId), db.productRuntimeSessions.get(candidate.productRuntimeSessionId)])
   if (!state.openWorld || !session || session.worldId == null || session.workId == null) fail('开放世界实例已失效')

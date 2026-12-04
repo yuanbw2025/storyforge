@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {CharacterInteractionProductRuntimePackageV1} from '../types'
 
 /** A player-facing projection of an already verified release. No author draft,
@@ -24,6 +25,6 @@ export function chatReleasePreviewV1(pkg: CharacterInteractionProductRuntimePack
 export function resolveChatOpeningSceneV1(pkg: CharacterInteractionProductRuntimePackageV1, sceneKey?: string) {
   const scenes = chatReleasePreviewV1(pkg).scenes
   const scene = sceneKey === undefined ? scenes[0] : scenes.find(s => s.sceneKey === sceneKey)
-  if (!scene) throw new Error('此版本没有已准备好的所选开场，请重新选择作品或开场。')
+  if (!scene) throw new SfProjectCopyError("/source_0edeb2fbe868d38f734b1c31", '此版本没有已准备好的所选开场，请重新选择作品或开场。')
   return scene.sceneKey
 }

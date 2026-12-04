@@ -1,8 +1,9 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { AI_TOWN_DAY_SLOTS, type AiTownProductionBriefV1, type AiTownWorldSourceSelectionV1 } from '../types'
 import { hashProductProductionValueV2 } from '../product-production/hash'
 
 function fail(message: string): never {
-  throw new Error(`[ai-town-contract] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_6cd532ce580150e83a58b4de", `[ai-town-contract] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function record(value: unknown, label: string): Record<string, unknown> {

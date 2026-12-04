@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { avgEnum, avgHash, avgNumber, avgRecord, avgText } from './protocol-validation'
 import { parseAvgAudioProcessingRecipeV2, parseAvgAudioDynamicsObservationV2,
   type AvgAudioProcessingRecipeV2, type AvgAudioDynamicsObservationV2 } from './audio-processing-contract-v2'
@@ -16,39 +17,39 @@ const baseKeys = ['schema', 'version', 'jobId', 'mode', 'pcm', 'channelCount', '
 export function parseAvgAudioDspWorkerRequestV2(value: unknown): AvgAudioDspWorkerRequestV2 {
   const mode = avgEnum((value as { mode?: unknown } | null)?.mode, ['compute', 'verify'] as const, 'DSP Worker mode')
   const r = avgRecord(value, [...baseKeys, ...(mode === 'verify' ? ['output', 'outputPcmHash'] : [])], 'DSP Worker request')
-  if (r.schema !== 'storyforge.avg.audio-dsp-worker-request' || r.version !== 2) throw new Error('[avg-audio-process] DSP Worker请求版本无效')
+  if (r.schema !== 'storyforge.avg.audio-dsp-worker-request' || r.version !== 2) throw new SfProjectCopyError("/source_aa81756043c83e3299df9836", '[avg-audio-process] DSP Worker请求版本无效')
   const recipe = parseAvgAudioProcessingRecipeV2(r.recipe)
   const layout = planAvgAudioDspLayoutV2({ channelCount: r.channelCount as number, sampleCount: r.sampleCount as number, sourceSampleRateHz: r.sourceSampleRateHz as number, recipe })
-  if (!(r.pcm instanceof ArrayBuffer) || r.pcm.byteLength !== layout.sampleCount * layout.channelCount * 2) throw new Error('[avg-audio-process] DSP Worker原件布局无效')
+  if (!(r.pcm instanceof ArrayBuffer) || r.pcm.byteLength !== layout.sampleCount * layout.channelCount * 2) throw new SfProjectCopyError("/source_f1a42fa298cd1b7642903b77", '[avg-audio-process] DSP Worker原件布局无效')
   const common: Base = { schema: r.schema, version: 2, jobId: avgText(r.jobId, 'DSP job', 100), pcm: r.pcm,
     channelCount: layout.channelCount, sampleCount: layout.sampleCount, sourceSampleRateHz: layout.sourceSampleRateHz,
     recipe, sourcePcmHash: avgHash(r.sourcePcmHash, 'DSP source hash'), recipeHash: avgHash(r.recipeHash, 'DSP recipe hash') }
   if (mode === 'compute') return { ...common, mode }
   const output = parseOutput(r.output)
   if (output.channelCount !== layout.channelCount || output.sampleCount !== layout.outputSampleCount || output.sampleRateHz !== layout.outputSampleRateHz) {
-    throw new Error('[avg-audio-process] DSP复算输出布局不属于冻结来源与配方')
+    throw new SfProjectCopyError("/source_0f1fe2bf8bd93c933736fd17", '[avg-audio-process] DSP复算输出布局不属于冻结来源与配方')
   }
   return { ...common, mode, output, outputPcmHash: avgHash(r.outputPcmHash, 'DSP output hash') }
 }
 function parseOutput(value: unknown): AvgAudioDspOutputV2 {
   const r = avgRecord(value, ['pcm', 'channelCount', 'sampleCount', 'sampleRateHz', 'dynamicsObservation'], 'DSP output')
   const channelCount = avgNumber(r.channelCount, 'DSP output channels', 1, 2), sampleCount = avgNumber(r.sampleCount, 'DSP output frames', 2, 48000 * 120)
-  if (!(r.pcm instanceof ArrayBuffer) || r.pcm.byteLength > 32 * 1024 * 1024 || r.pcm.byteLength !== sampleCount * channelCount * 2) throw new Error('[avg-audio-process] DSP输出PCM布局无效')
+  if (!(r.pcm instanceof ArrayBuffer) || r.pcm.byteLength > 32 * 1024 * 1024 || r.pcm.byteLength !== sampleCount * channelCount * 2) throw new SfProjectCopyError("/source_ad2bab700708a965af63255b", '[avg-audio-process] DSP输出PCM布局无效')
   return { pcm: r.pcm, channelCount, sampleCount, sampleRateHz: avgNumber(r.sampleRateHz, 'DSP output rate', 8000, 48000),
     dynamicsObservation: parseAvgAudioDynamicsObservationV2(r.dynamicsObservation, sampleCount) }
 }
 export function parseAvgAudioDspWorkerReplyV2(value: unknown): AvgAudioDspWorkerReplyV2 {
   const ok = (value as { ok?: unknown } | null)?.ok
-  if (typeof ok !== 'boolean') throw new Error('[avg-audio-process] DSP Worker返回状态无效')
+  if (typeof ok !== 'boolean') throw new SfProjectCopyError("/source_9d09bd2c41eefec1cc3c188d", '[avg-audio-process] DSP Worker返回状态无效')
   if (!ok) {
     const r = avgRecord(value, ['schema', 'version', 'jobId', 'ok', 'message'], 'DSP Worker failure')
-    if (r.schema !== 'storyforge.avg.audio-dsp-worker-reply' || r.version !== 2) throw new Error('[avg-audio-process] DSP Worker失败版本无效')
+    if (r.schema !== 'storyforge.avg.audio-dsp-worker-reply' || r.version !== 2) throw new SfProjectCopyError("/source_d2b195b7b66caf7a316c7ee5", '[avg-audio-process] DSP Worker失败版本无效')
     return { schema: r.schema, version: 2, jobId: avgText(r.jobId, 'DSP job', 100), ok: false, message: avgText(r.message, 'DSP error', 1000) }
   }
   const mode = avgEnum((value as { mode?: unknown })?.mode, ['compute', 'verify'] as const, 'DSP reply mode')
   const r = avgRecord(value, ['schema', 'version', 'jobId', 'ok', 'mode', 'sourcePcmHash', 'recipeHash', 'channelCount',
     'sampleCount', 'sampleRateHz', 'dynamicsObservation', ...(mode === 'compute' ? ['pcm'] : ['verified', 'outputPcmHash'])], 'DSP Worker reply')
-  if (r.schema !== 'storyforge.avg.audio-dsp-worker-reply' || r.version !== 2) throw new Error('[avg-audio-process] DSP Worker返回版本无效')
+  if (r.schema !== 'storyforge.avg.audio-dsp-worker-reply' || r.version !== 2) throw new SfProjectCopyError("/source_0859be7bf3cc1c41f9c98548", '[avg-audio-process] DSP Worker返回版本无效')
   const sampleCount = avgNumber(r.sampleCount, 'DSP output frames', 2, 48000 * 120)
   const common: Success = { schema: r.schema, version: 2, jobId: avgText(r.jobId, 'DSP job', 100), ok: true,
     sourcePcmHash: avgHash(r.sourcePcmHash, 'DSP source hash'), recipeHash: avgHash(r.recipeHash, 'DSP recipe hash'),
@@ -56,7 +57,7 @@ export function parseAvgAudioDspWorkerReplyV2(value: unknown): AvgAudioDspWorker
     sampleRateHz: avgNumber(r.sampleRateHz, 'DSP output rate', 8000, 48000), dynamicsObservation: parseAvgAudioDynamicsObservationV2(r.dynamicsObservation, sampleCount) }
   if (mode === 'compute') return { ...common, mode, pcm: parseOutput({ pcm: r.pcm, channelCount: common.channelCount,
     sampleCount, sampleRateHz: common.sampleRateHz, dynamicsObservation: common.dynamicsObservation }).pcm }
-  if (r.verified !== true) throw new Error('[avg-audio-process] DSP Worker未完成逐字节复算')
+  if (r.verified !== true) throw new SfProjectCopyError("/source_32a03316deb3cfca4fc6b39a", '[avg-audio-process] DSP Worker未完成逐字节复算')
   return { ...common, mode, verified: true, outputPcmHash: avgHash(r.outputPcmHash, 'DSP verified output hash') }
 }
 
@@ -72,8 +73,8 @@ export function executeAvgAudioDspWorkerRequestV2(value: unknown): AvgAudioDspWo
     if (request.mode === 'compute') return { ...common, mode: 'compute', pcm: computed.pcm }
     const expected = new Uint8Array(computed.pcm), actual = new Uint8Array(request.output.pcm)
     if (expected.length !== actual.length || computed.dynamicsObservation.limitedFrameCount !== request.output.dynamicsObservation.limitedFrameCount
-      || computed.dynamicsObservation.maximumReductionMilliDb !== request.output.dynamicsObservation.maximumReductionMilliDb) throw new Error('[avg-audio-process] 独立复算的动态观察或字节数不一致')
-    for (let offset = 0; offset < expected.length; offset++) if (expected[offset] !== actual[offset]) throw new Error('[avg-audio-process] 独立DSP复算逐字节不一致')
+      || computed.dynamicsObservation.maximumReductionMilliDb !== request.output.dynamicsObservation.maximumReductionMilliDb) throw new SfProjectCopyError("/source_5b6cc8c4d33df7c61ba59f12", '[avg-audio-process] 独立复算的动态观察或字节数不一致')
+    for (let offset = 0; offset < expected.length; offset++) if (expected[offset] !== actual[offset]) throw new SfProjectCopyError("/source_2f375d876459d742f7d5e742", '[avg-audio-process] 独立DSP复算逐字节不一致')
     return { ...common, mode: 'verify', verified: true, outputPcmHash: request.outputPcmHash }
   } catch (error) {
     return { schema: 'storyforge.avg.audio-dsp-worker-reply', version: 2, jobId, ok: false,

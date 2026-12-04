@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {ChatAuthoringSettings} from './authoring-contract'
 
 /** Public statements supplied by the author, not verified identity or a
@@ -18,7 +19,7 @@ export function parseChatExperienceInfoV1(value: unknown): ChatExperienceInfoV1 
       typeof row[key as keyof typeof CHAT_EXPERIENCE_INFO_LIMITS] !== 'string'
       || row[key as keyof typeof CHAT_EXPERIENCE_INFO_LIMITS].length > limit)
     || !row.author.trim() || !row.usageTerms.trim()) {
-    throw new Error('请填写作品署名和使用说明；署名最多 200 字，归属与使用说明各最多 8000 字')
+    throw new SfProjectCopyError("/source_4ce299466b98e09cfde8ff3d", '请填写作品署名和使用说明；署名最多 200 字，归属与使用说明各最多 8000 字')
   }
   return structuredClone(row)
 }

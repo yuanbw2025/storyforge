@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { UpperProductKindV1 } from '../types/product-identity';
 import Dexie from 'dexie';
 import { db } from "../db/schema";
@@ -15,7 +16,7 @@ interface NarrativeProductReferenceOption {
 }
 function enhanced(option: NarrativeProductReferenceOption): boolean {
   if (option.narrativeProductType === undefined) return false;
-  if (!['character-interaction', 'avg'].includes(option.narrativeProductType)) throw new Error('此产品尚未支持增强世界引用');
+  if (!['character-interaction', 'avg'].includes(option.narrativeProductType)) throw new SfProjectCopyError("/source_14164938f320e445c0505a39", '此产品尚未支持增强世界引用');
   return true;
 }
 
@@ -26,14 +27,14 @@ export async function cacheFrozenWorldReleaseInTransactionV1(
   scopeInput: WorldOwnerScope,
   source: Omit<WorldRelease, 'id' | 'projectId' | 'worldId' | 'revisionId'>,
 ): Promise<number> {
-  if (!Dexie.currentTransaction) throw Error('冻结来源写入需要调用方事务')
+  if (!Dexie.currentTransaction) throw new SfProjectCopyError("/source_abfea279645a551c89dd6598", '冻结来源写入需要调用方事务')
   const scope = await resolveWorldOwnerScopeLike(scopeInput)
   const matches = (await db.worldReleases.where('worldId').equals(scope.worldId).toArray())
     .filter(row => row.releaseUid === source.releaseUid)
   for (const row of matches) {
     if (row.projectId !== scope.projectId || row.manifestJson !== source.manifestJson
       || row.contentHash !== source.contentHash || row.version !== source.version
-      || row.sourceWorldCode !== source.sourceWorldCode) throw Error('缓存世界版本损坏')
+      || row.sourceWorldCode !== source.sourceWorldCode) throw new SfProjectCopyError("/source_4e62f3b11864ca73de2e3d3f", '缓存世界版本损坏')
   }
   if (matches[0]?.id) return matches[0].id
   const now = Date.now()
@@ -57,13 +58,13 @@ export async function cacheWorldReferenceForProductV1(
   const supportsNarrative = enhanced(option);
   const reference = await (supportsNarrative ? createWorldReference : createWorldReferenceV1)(releaseId);
   const verified = await db.worldReleases.get(releaseId);
-  if (!verified) throw new Error("来源世界版本已不存在");
+  if (!verified) throw new SfProjectCopyError("/source_80c2cc8c08b6642356b515a4", "来源世界版本已不存在");
   if (supportsNarrative) await verifyWorldReleaseRecordV1(verified);
   else await verifyPureWorldReleaseRecordV3(verified);
   return db.transaction("rw", scopeTransactionTables(db.worldReleases, db.worldRevisions), async () => {
     await resolveScope({ scope });
     const source = await db.worldReleases.get(releaseId);
-    if (!source) throw new Error("来源世界版本已不存在");
+    if (!source) throw new SfProjectCopyError("/source_80c2cc8c08b6642356b515a4", "来源世界版本已不存在");
     if (
       source.manifestJson !== verified.manifestJson ||
       source.contentHash !== verified.contentHash ||
@@ -71,9 +72,9 @@ export async function cacheWorldReferenceForProductV1(
       || source.projectId !== verified.projectId || source.worldId !== verified.worldId
       || source.revisionId !== verified.revisionId || source.version !== verified.version
     )
-      throw new Error("来源世界在选择期间变化");
+      throw new SfProjectCopyError("/source_a5104d35917deb8d3d53ca2c", "来源世界在选择期间变化");
     if (source.contentHash !== reference.releaseHash)
-      throw new Error("来源世界版本已变化");
+      throw new SfProjectCopyError("/source_90b838909edeafd8c0fd61c7", "来源世界版本已变化");
     const { id: _sourceId, projectId: _projectId, worldId: _worldId, revisionId: _revisionId, ...frozen } = source;
     return cacheFrozenWorldReleaseInTransactionV1(scope, frozen);
   });
@@ -87,7 +88,7 @@ export async function selectWorldReferenceForProductPurposeV1(
 ) {
   const scope = await resolveScope({ scope: scopeInput })
   const original = await db.worldReleases.get(releaseId)
-  if (!original) throw new Error('所选原始世界版本不存在。')
+  if (!original) throw new SfProjectCopyError("/source_1d02d1636464d72deb109ab1", '所选原始世界版本不存在。')
   await (enhanced(selection) ? createWorldReference : createWorldReferenceV1)(releaseId)
   const { freezeWorldSourcePurposeV1, readWorldSourcePurposeDeclarationV1, revalidateWorldSourcePurposeV1 } = await import('./source-purpose')
   const proof = await freezeWorldSourcePurposeV1({ worldReleaseId: releaseId, expectedProjectId: original.projectId,

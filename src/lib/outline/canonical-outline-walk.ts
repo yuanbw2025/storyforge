@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { OutlineNode } from '../types'
 
 export type OutlineWalkAnomalyKind =
@@ -41,10 +42,10 @@ export function resolveCanonicalOutlineAncestry(
   let cursor: number | null = outlineNodeId
   let worldGroupId: number | null = null
   while (cursor != null) {
-    if (seen.has(cursor)) throw new Error('大纲父节点形成循环。')
+    if (seen.has(cursor)) throw new SfProjectCopyError("/source_33018bdf42fb254b6932bf6a", '大纲父节点形成循环。')
     seen.add(cursor)
     const node = nodeById.get(cursor)
-    if (!node || node.id !== cursor) throw new Error('大纲父节点已删除或越过当前作品。')
+    if (!node || node.id !== cursor) throw new SfProjectCopyError("/source_c37d01359ccd7d5226282f0b", '大纲父节点已删除或越过当前作品。')
     path.push(node)
     worldGroupId ??= node.worldGroupId ?? null
     cursor = node.parentId

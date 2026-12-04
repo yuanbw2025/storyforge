@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useState } from 'react'
@@ -17,7 +18,7 @@ const lines=(s:string)=>s.split('\n')
 const sameFamily=(a:AvgVisualRequirementTemplateV1,b:AvgVisualRequirementTemplateV1)=>a.subjectKind===b.subjectKind
   &&a.parameters.family.subjectKey===b.parameters.family.subjectKey&&a.parameters.family.familyKey===b.parameters.family.familyKey
 function initial(workspace:AvgAuthorWorkspaceV1,prepared:AvgVisualPlanningScopeV1|AvgVisualPlanningScopeV2|undefined,version:4|5):AvgVisualFormDraft {
-  if(prepared&&prepared.version!==(version===5?2:1))throw new Error('[avg-visual-form] 保存方案与表单版本不一致')
+  if(prepared&&prepared.version!==(version===5?2:1))throw new SfProjectCopyError("/source_9b656c38fa9f7a611b2fedee", '[avg-visual-form] 保存方案与表单版本不一致')
   if(prepared){const {sourceInputHash:_hash,aspectRatio:_ratio,...value}=structuredClone(prepared);return value}
   return {schema:'storyforge.avg.visual-planning-scope',version:version===5?2:1,batchKey:`visual.batch.${crypto.randomUUID()}`,revision:1,
     templates:[createAvgVisualFormTemplateV4(workspace,'background')],referenceCatalog:[]}
@@ -123,7 +124,7 @@ export default function VisualPlanningScopeForm({scope,workspace,view,prepared,v
       refreshKey={`${view.details?.build?.id??''}:${view.details?.build?.stateRevision??''}:${generatedFor}`} onAction={onAction}
       onSelect={selected=>{if(selected)replaceReference(generatedFor,avgVisualFormReferenceV4(selected.asset,generatedFor==='style'?'style':'identity',selected.source))}}/>}
       <button className="lf-action" onClick={()=>setGeneratedFor(null)}><SfProjectMessage id="/source_906e686e817f59c836801a75" /></button></section>}
-    {version===5&&draft.referenceCatalog.map(entry=>{const ref=entry.reference;if(!('contentPolicy' in ref))throw new Error('[avg-visual-form] 新版表单缺少参考范围')
+    {version===5&&draft.referenceCatalog.map(entry=>{const ref=entry.reference;if(!('contentPolicy' in ref))throw new SfProjectCopyError("/source_378e89634a1a7c5be9ad7257", '[avg-visual-form] 新版表单缺少参考范围')
       return <fieldset key={entry.referenceKey} aria-label={sfProjectCopy2.text("/source_2ad99463ef92944b3cc3bf4b", {p0: (`${(entry.referenceKey)}`)})}><legend><SfProjectMessage id="/source_28b169f4ee317c1e743293ec" params={{p0: (ref.purpose), p1: (ref.assetKey)}} /></legend>
         <p><SfProjectMessage id="/source_d7bfe8c4a37ea2d44a015eeb" /></p>
         {(['permittedFeatures','excludedFeatures'] as const).map((field,i)=><label key={field}>{i===0?<SfProjectMessage2 id="/source_213bfa7fe093a784bd09b297" />:<SfProjectMessage2 id="/source_bea54202aeff8d72ce2addb1" />}<textarea aria-label={`${i===0?'允许参考':'必须排除'}：${entry.referenceKey}`} value={ref.contentPolicy[field].join('\n')} onChange={e=>{
@@ -136,7 +137,7 @@ export default function VisualPlanningScopeForm({scope,workspace,view,prepared,v
       <label><SfProjectMessage id="/source_e1385012262b28a89747fbe2" params={{p0: (<input type="checkbox" checked={external} onChange={e=>{setExternal(e.target.checked);setPending(true)}}/>)}} /></label>
       <label><SfProjectMessage id="/source_42d2cdbf32c93fbcafd4c340" params={{p0: (<input type="checkbox" checked={derivative} onChange={e=>{setDerivative(e.target.checked);setPending(true)}}/>)}} /></label></>}
     <button className="lf-action" disabled={!valid||!view.draft.worldReleaseId} onClick={()=>void onAction(async()=>{
-      if(!valid)throw new Error('请核对全部用途、准确台词和本次参考授权')
+      if(!valid)throw new SfProjectCopyError("/source_8434102aaf4f9a31c4f71a76", '请核对全部用途、准确台词和本次参考授权')
       const value=pruneAvgVisualFormReferences({...draft,revision:(prepared?.revision??0)+1})
       for(const t of value.templates){t.requiredDetails=t.requiredDetails.map(v=>v.trim()).filter(Boolean);t.forbiddenDepictions=t.forbiddenDepictions.map(v=>v.trim()).filter(Boolean)}
       if(version===5){

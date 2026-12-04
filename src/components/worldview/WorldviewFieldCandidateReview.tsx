@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { useTranslation } from '../../i18n'
 import { formatNumber } from '../../i18n/format'
 import { worldFieldUiTranslator, type WorldFieldUiKey } from '../../i18n/world-field-ui'
@@ -160,9 +161,9 @@ function WorldviewFieldCandidateReviewV1({candidate,busy,visibleDraft,onUpdate,o
     let content:string|null=null
     try {
       if(target.kind==='raw-artifact')content=raw
-      else {if(!parsed)throw new Error('候选编辑类型未确定。');const value=typeof parsed.value==='string'?raw:JSON.parse(raw);content=JSON.stringify({...parsed,value},null,2)}
+      else {if(!parsed)throw new SfProjectCopyError("/source_15580efdbd9e71ec17e5f194", '候选编辑类型未确定。');const value=typeof parsed.value==='string'?raw:JSON.parse(raw);content=JSON.stringify({...parsed,value},null,2)}
       const validated=parseWorldviewFieldCandidateDraft(content)
-      if(validated.field!==(candidate.payload.worldviewField??parsed?.field))throw new Error('不能修改候选对应的世界字段。')
+      if(validated.field!==(candidate.payload.worldviewField??parsed?.field))throw new SfProjectCopyError("/source_a4dbc67c94d72f74e2ab2f4b", '不能修改候选对应的世界字段。')
     }catch(error){content=null;target.issued={content:null,raw,kind:target.kind};onInvalidEdit?.(raw,error instanceof SyntaxError?`对象 JSON 无效：${error.message}`:error instanceof Error?error.message:String(error))}
     if(content!==null){target.issued={content,raw,kind:target.kind};onUpdate(content,raw)}
     if(target.tailPending){target.tailDuplicate=raw;target.compositionActive=false;target.tailPending=false;compositionOwner.current=null;notify(target)}
@@ -393,7 +394,7 @@ function WorldviewFieldCandidateReviewMainV2({
       content = parsed ? serializeWithValue(parsed, value) : raw
       const validated = parseDraft(content)
       const field = parsed?.field ?? candidate.payload.worldviewField
-      if (field && validated.field !== field) throw new Error('不能修改候选对应的世界字段。')
+      if (field && validated.field !== field) throw new SfProjectCopyError("/source_a4dbc67c94d72f74e2ab2f4b", '不能修改候选对应的世界字段。')
     } catch (cause) {
       const detail = cause instanceof Error ? cause.message : String(cause)
       onInvalidEdit?.(raw, cause instanceof SyntaxError ? `对象 JSON 无效：${detail}` : detail)

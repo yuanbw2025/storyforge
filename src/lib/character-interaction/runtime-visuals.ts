@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {AIError} from '../types'
 import {classifyHarnessFailureV1, type HarnessFailureClassV1} from '../agent/run/harness-failure'
 import {db} from '../db/schema'
@@ -116,7 +117,7 @@ async function readVisualResult(snapshot: AgentRunSnapshotV1, payload: VisualPay
 
 async function readVerifiedVisualBlob(scope: WorkspaceScope, asset: ProductMediaAsset) {
   const bindings = await db.productMediaBlobs.where('mediaAssetId').equals(asset.id!).toArray()
-  if (bindings.length !== 1) throw new Error('已生成图片缺少唯一的持久化字节')
+  if (bindings.length !== 1) throw new SfProjectCopyError("/source_019a251399b862c689e250d1", '已生成图片缺少唯一的持久化字节')
   await readProductMediaBlobData({scope, blob: bindings[0]!, expected: asset})
 }
 
@@ -140,7 +141,7 @@ interface DurableVisualJob {
 async function readDurableVisualJobs(scope: WorkspaceScope, sessionId: number): Promise<DurableVisualJob[]> {
   scope = {...scope}
   const session = await db.productRuntimeSessions.get(sessionId)
-  if (!session || session.kind !== 'character-interaction' || session.projectId !== scope.projectId || session.workId !== scope.workId || session.worldId !== scope.worldId) throw new Error('聊天图片不属于当前存档')
+  if (!session || session.kind !== 'character-interaction' || session.projectId !== scope.projectId || session.workId !== scope.workId || session.worldId !== scope.worldId) throw new SfProjectCopyError("/source_f9612f1fa2d63a250395fc5f", '聊天图片不属于当前存档')
   const runs = (await db.agentRuns.where('productRuntimeSessionId').equals(sessionId).toArray()).filter(run => run.contractJson.includes(`"skillId":"${SKILL}"`))
   const assets = await db.productMediaAssets.where('productRuntimeSessionId').equals(sessionId).toArray()
   const jobs: DurableVisualJob[] = []
@@ -152,7 +153,7 @@ async function readDurableVisualJobs(scope: WorkspaceScope, sessionId: number): 
       || saved.snapshot.contract.scope.runtime?.releaseHash !== payload.context.releaseHash) continue
     const snapshot = saved.snapshot
     const boundHash = await hashCanonicalValue({context: payload.context, request: payload.request})
-    if (boundHash !== snapshot.contract.runtimeBindingHash) throw new Error('图片请求与冻结情境绑定不一致')
+    if (boundHash !== snapshot.contract.runtimeBindingHash) throw new SfProjectCopyError("/source_52ce15a9825af006a75b91fa", '图片请求与冻结情境绑定不一致')
     const assetKey = visualAssetKey(payload.request.key, payload.slotAttempt ?? 1)
     const owned = assets.filter(asset => asset.ownerKind === 'runtime' && asset.productType === 'character-interaction'
       && asset.productRuntimeSessionId === sessionId && asset.productReleaseId === null && asset.projectId === scope.projectId
@@ -194,7 +195,7 @@ async function settleSavedVisual(
   scope: WorkspaceScope, initial: AgentRunSnapshotV1, payload: VisualPayload, asset: ProductMediaAsset, proof: SavedVisualResult,
 ) {
   let snapshot = initial
-  if (!visualAssetHasProof(asset, proof)) throw new Error('原图片与已保存的返回证据不一致')
+  if (!visualAssetHasProof(asset, proof)) throw new SfProjectCopyError("/source_294578786a306f290cea3348", '原图片与已保存的返回证据不一致')
   await readVerifiedVisualBlob(scope, asset)
   if (snapshot.projection.state === 'paused' || snapshot.projection.state === 'recovering') {
     const owner = {scope, runId: snapshot.run.id, productRuntimeSessionId: snapshot.run.productRuntimeSessionId ?? undefined}
@@ -205,11 +206,11 @@ async function settleSavedVisual(
   const outputHash = proof.outputHash
   const step = snapshot.projection.steps[STEP]
   if (!step || step.attempt !== 1 || (step.candidateHash && step.candidateHash !== outputHash)
-    || (step.outputHash && step.outputHash !== outputHash)) throw new Error('原图片候选或已结算指纹不一致')
+    || (step.outputHash && step.outputHash !== outputHash)) throw new SfProjectCopyError("/source_ae069874c4157d82fc05772e", '原图片候选或已结算指纹不一致')
   const responses = snapshot.events.filter(event => event.type === 'model.responded' && event.generation === snapshot.projection.generation
     && event.payload.stepId === STEP && event.payload.attempt === 1)
   if (responses.some(event => event.type === 'model.responded' && event.payload.outputHash !== outputHash)) {
-    throw new Error('原图片返回指纹不一致')
+    throw new SfProjectCopyError("/source_63d3821d8895856c93c0f682", '原图片返回指纹不一致')
   }
   if (!responses.length) snapshot = await append(scope, snapshot, 'model.responded', {stepId: STEP, attempt: 1, outputHash})
   if (!step.candidateHash) snapshot = await append(scope, snapshot, 'candidate.persisted', {
@@ -238,9 +239,9 @@ async function settleSavedVisual(
     const receipt = parseVerificationReceiptV1(body)
     const expected = await createVerificationReceiptV1({...receiptBody, acceptedAt: receipt.acceptedAt})
     if (!await verifyVerificationReceiptIntegrityV1(receipt) || receipt.receiptHash !== expected.receiptHash) {
-      throw new Error('原图片已有终验回执与当前证据不一致')
+      throw new SfProjectCopyError("/source_ebfba658d82e8e71b5bfa00e", '原图片已有终验回执与当前证据不一致')
     }
-    if (receiptHash && receiptHash !== receipt.receiptHash) throw new Error('原图片存在多个终验回执')
+    if (receiptHash && receiptHash !== receipt.receiptHash) throw new SfProjectCopyError("/source_ad188beeabab6d92ddf95afb", '原图片存在多个终验回执')
     receiptHash = receipt.receiptHash
   }
   if (!receiptHash) {
@@ -269,7 +270,7 @@ export async function generateChatRuntimeVisualsV1(input: {
     const assembled = await assembleContext({projectId: input.scope.projectId, scope: input.scope, productRuntimeSessionId: input.sessionId,
       sourceKeys: [SOURCE], inputBudgetMaxTokens: 12000})
     if (assembled.included.join(',') !== SOURCE || assembled.trimmed.length || assembled.overBudgetAfterTrim
-      || assembled.sourceEvidence?.some(source => source.delivery !== 'full')) throw new Error('当前画面资料无法完整读取，未调用图片服务')
+      || assembled.sourceEvidence?.some(source => source.delivery !== 'full')) throw new SfProjectCopyError("/source_dff810ec2a5f8b6d7c42454d", '当前画面资料无法完整读取，未调用图片服务')
     const context = JSON.parse(assembled.segments[0].content) as ChatRuntimeVisualContextV1
     const before = await readDurableVisualJobs(input.scope, input.sessionId)
     for (const saved of before) {
@@ -285,7 +286,7 @@ export async function generateChatRuntimeVisualsV1(input: {
       || input.retryFailed === true && latest.get(request.key)?.status === 'failed'
         && jobs.filter(job => job.request.key === request.key).length < 3)
     if (!pending.length) return jobs
-    if (jobs.length + pending.length > context.maximumImages) throw new Error('此存档的剧情配图次数已用完，仍可继续文字聊天')
+    if (jobs.length + pending.length > context.maximumImages) throw new SfProjectCopyError("/source_5a2e422f427800962d407476", '此存档的剧情配图次数已用完，仍可继续文字聊天')
     const capability = input.capability ?? await resolveConfiguredAgnesImageCapabilityV1({projectId: input.scope.projectId, requirement: {
       requirementKey: 'chat.runtime.image', mediaClass: 'image', operation: 'generate', adapterFamily: 'image', minimumCapabilityVersion: '1',
       allowedDataClasses: ['product-public-presentation'], maximumRequestCost: null, maximumTotalCost: null,
@@ -333,13 +334,13 @@ export async function generateChatRuntimeVisualsV1(input: {
       try {
         const candidates = await capability.adapter.generate(mediaRequest, capability.transport, input.signal ?? new AbortController().signal)
         stage = 'parse'
-        if (candidates.length !== 1) throw new Error('图片返回数量不符合请求')
+        if (candidates.length !== 1) throw new SfProjectCopyError("/source_e07fbe4304fdeb02e674fb16", '图片返回数量不符合请求')
         const candidate = await capability.adapter.parseAndVerify(candidates[0])
         // Chat consumes an image card, not a composited stage sprite. Keep the
         // provider's original pixels instead of risking destructive keying.
         const data = candidate.data, mimeType = candidate.mimeType
         const dimensions = detectProductImageDimensionsV1(data)
-        if (!dimensions) throw new Error('图片格式或尺寸无法验证')
+        if (!dimensions) throw new SfProjectCopyError("/source_1caf959d0589aac0973d10bc", '图片格式或尺寸无法验证')
         // Keep the exact provider response proof before binding any bytes.
         // The media transaction records the same evidence reference, so a
         // later write failure cannot turn an already paid image into a retry.
@@ -396,7 +397,7 @@ export async function generateChatRuntimeVisualsV1(input: {
       if (!lock) return readChatRuntimeVisualJobsV1(input.scope, input.sessionId)
       return action()
     })
-    if (typeof window !== 'undefined' && !input.capability) throw new Error('当前浏览器不支持图片请求锁定')
+    if (typeof window !== 'undefined' && !input.capability) throw new SfProjectCopyError("/source_01fe6836041a603468e189fa", '当前浏览器不支持图片请求锁定')
     return await action()
   } finally {locks.delete(input.sessionId)}
 }

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { AssembleContextInput } from '../registry/types'
 import { resolveScope } from '../workspace/scope'
 import { createDeterministicGmSynthesisFrameV2 } from './action-feedback'
@@ -6,7 +7,7 @@ import { loadTtrpgGmRuntimeViewV1, type TtrpgGmRuntimeViewV1 } from './gm-contex
 /** Public prose has no access to the director's truth, private clues or character profiles. */
 export function projectTtrpgPublicNarrationViewV1(view: TtrpgGmRuntimeViewV1) {
   const action = view.latestAction
-  if (!view.scene || !action?.receipt) throw new Error('[ttrpg-narrator-context] 缺少已结算行动')
+  if (!view.scene || !action?.receipt) throw new SfProjectCopyError("/source_74dd9f49b42c71d1cb5961ea", '[ttrpg-narrator-context] 缺少已结算行动')
   return {
     schema: 'storyforge.ttrpg-public-narration-view' as const,
     version: 1 as const,

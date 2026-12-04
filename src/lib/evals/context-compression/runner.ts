@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { createAgentContextCompressionSessionV1 } from '../../agent/context-compression'
 import { getAgentSkillV1 } from '../../agent/skill-registry'
 import { AgentTeamBudgetTracker } from '../../agent/team-budget'
@@ -146,7 +147,7 @@ async function runVariantCase(input: {
   const sourceText = buildContextCompressionEvalSourceV1(input.fixture)
   const sourceOriginalTokens = estimateTokens(sourceText)
   if (sourceOriginalTokens <= input.contextTargetTokens) {
-    throw new Error(`H17 fixture ${input.fixture.id} 未超过上下文压缩目标，无法形成有效对照`)
+    throw ((sfErrorP03) => new SfProjectCopyError("/source_75856ad079a28067ddf0349e", `H17 fixture ${sfErrorP03} 未超过上下文压缩目标，无法形成有效对照`, {p0: sfErrorP03}))(`${(input.fixture.id)}`)
   }
   let deliveredContext = sourceText
   let delivery: ContextCompressionEvalCaseResultV1['delivery'] = 'full'
@@ -156,7 +157,7 @@ async function runVariantCase(input: {
 
   if (input.variant === 'deterministic-truncation') {
     const capped = capContextSourceByBudget(sourceText, input.contextTargetTokens)
-    if (!capped.truncated) throw new Error(`H17 fixture ${input.fixture.id} 未触发确定性截断`)
+    if (!capped.truncated) throw ((sfErrorP02) => new SfProjectCopyError("/source_bac633f527d6b43a92ef14a0", `H17 fixture ${sfErrorP02} 未触发确定性截断`, {p0: sfErrorP02}))(`${(input.fixture.id)}`)
     deliveredContext = capped.content
     delivery = 'truncated'
   } else if (input.variant === 'semantic-compression') {
@@ -202,7 +203,7 @@ async function runVariantCase(input: {
     // evaluation, an unresolved attempt cannot trigger a generation request.
     if (callFailures.length) throw callFailures[0]
     if (!transformed?.content || !transformed.delivery) {
-      throw new Error(`H17 fixture ${input.fixture.id} 语义压缩未交付可比较上下文`)
+      throw ((sfErrorP0) => new SfProjectCopyError("/source_8d24cdb816a7f528e486e2cd", `H17 fixture ${sfErrorP0} 语义压缩未交付可比较上下文`, {p0: sfErrorP0}))(`${(input.fixture.id)}`)
     }
     deliveredContext = transformed.content
     delivery = transformed.delivery === 'compressed' ? 'compressed' : 'full'

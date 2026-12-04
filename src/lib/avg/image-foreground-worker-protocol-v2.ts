@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { DECLARED_MAGENTA_ALPHA_MATTING_ID_V1 } from '../product-production/character-alpha-matting'
 import { AVG_FOREGROUND_BOUNDARY_UNMIX_ID_V2, matteAvgForegroundBoundaryUnmixV2 } from './image-foreground-boundary-unmix'
 import { AVG_FOREGROUND_ESTIMATED_MAGENTA_BASE_ID_V3, AVG_FOREGROUND_ESTIMATED_MAGENTA_ID_V3,
@@ -59,7 +60,7 @@ export type AvgForegroundWorkerReplyV2 = ReplyFields & ({ ok: false; phase: 'com
 export function parseAvgForegroundPixelObservationV2(value: unknown, width: number, height: number): AvgForegroundPixelObservationV2 {
   assertAvgForegroundRasterV1(width, height, width * height * 4)
   const r = avgRecord(value, [...AVG_FOREGROUND_OBSERVATION_KEYS_V2], 'foreground boundary observation')
-  if (r.version !== 2) throw new Error('[avg-foreground] 边缘还原观察版本无效')
+  if (r.version !== 2) throw new SfProjectCopyError("/source_66fd6ff6401cab124e375081", '[avg-foreground] 边缘还原观察版本无效')
   const result: AvgForegroundPixelObservationV2 = { version: 2,
     algorithm: avgEnum(r.algorithm, [AVG_FOREGROUND_BOUNDARY_UNMIX_ID_V2] as const, 'foreground.algorithm'),
     baseAlgorithm: avgEnum(r.baseAlgorithm, [DECLARED_MAGENTA_ALPHA_MATTING_ID_V1] as const, 'foreground.baseAlgorithm'),
@@ -74,13 +75,13 @@ export function parseAvgForegroundPixelObservationV2(value: unknown, width: numb
     maxCompositeResidual: avgNumber(r.maxCompositeResidual, 'foreground.maxCompositeResidual', 0, 1.5, false) }
   if (result.clearedPixelCount + result.translucentPixelCount + result.opaquePixelCount !== width * height
     || result.removedPixelRatio !== (result.clearedPixelCount + result.translucentPixelCount) / (width * height)
-    || result.correctedPixelCount + result.unsupportedBoundaryPixelCount > 200_000) throw new Error('[avg-foreground] 边缘还原像素统计不闭合')
+    || result.correctedPixelCount + result.unsupportedBoundaryPixelCount > 200_000) throw new SfProjectCopyError("/source_edfbf139366fb25d296a823e", '[avg-foreground] 边缘还原像素统计不闭合')
   return result
 }
 export function parseAvgForegroundPixelObservationV3(value: unknown, width: number, height: number): AvgForegroundPixelObservationV3 {
   assertAvgForegroundRasterV1(width, height, width * height * 4)
   const r = avgRecord(value, [...AVG_FOREGROUND_OBSERVATION_KEYS_V3], 'estimated foreground observation')
-  if (r.version !== 3) throw new Error('[avg-foreground] 估色边缘观察版本无效')
+  if (r.version !== 3) throw new SfProjectCopyError("/source_0dd6e107105ec9d7f56d4fc2", '[avg-foreground] 估色边缘观察版本无效')
   const color = avgRecord(r.backdropColor, ['red', 'green', 'blue'], 'foreground.backdropColor')
   const result: AvgForegroundPixelObservationV3 = { version: 3,
     algorithm: avgEnum(r.algorithm, [AVG_FOREGROUND_ESTIMATED_MAGENTA_ID_V3] as const, 'foreground.algorithm'),
@@ -99,7 +100,7 @@ export function parseAvgForegroundPixelObservationV3(value: unknown, width: numb
     maxCompositeResidual: avgNumber(r.maxCompositeResidual, 'foreground.maxCompositeResidual', 0, 12, false) }
   if (result.clearedPixelCount + result.translucentPixelCount + result.opaquePixelCount !== width * height
     || result.removedPixelRatio !== (result.clearedPixelCount + result.translucentPixelCount) / (width * height)
-    || result.correctedPixelCount + result.unsupportedBoundaryPixelCount > 200_000) throw new Error('[avg-foreground] 估色边缘像素统计不闭合')
+    || result.correctedPixelCount + result.unsupportedBoundaryPixelCount > 200_000) throw new SfProjectCopyError("/source_9365751e22c6afb80589c6db", '[avg-foreground] 估色边缘像素统计不闭合')
   return result
 }
 export function parseAvgForegroundPixelObservation(value: unknown, width: number, height: number): AvgForegroundPixelObservation {
@@ -111,17 +112,17 @@ export function parseAvgForegroundWorkerRequestV2(value: unknown): AvgForeground
   const r = avgRecord(value, ['schema', 'version', 'phase', 'jobId', 'width', 'height', 'rgba', 'policy',
     ...(phase === 'verify' ? ['expectedRGBA', 'expectedObservation'] : [])], 'foreground boundary Worker request')
   if (r.schema !== 'storyforge.avg.foreground-worker-request' || r.version !== 2 || !(r.rgba instanceof ArrayBuffer)
-    || phase !== 'compute' && phase !== 'verify') throw new Error('[avg-foreground] 边缘还原 Worker 请求版本或原字节无效')
+    || phase !== 'compute' && phase !== 'verify') throw new SfProjectCopyError("/source_ce316b462caa18897d9b6d1d", '[avg-foreground] 边缘还原 Worker 请求版本或原字节无效')
   const width = avgNumber(r.width, 'worker.width', 2, 10_000), height = avgNumber(r.height, 'worker.height', 2, 10_000)
   assertAvgForegroundRasterV1(width, height, r.rgba.byteLength)
   const fields: RequestFields = { schema: r.schema, version: 2, jobId: avgText(r.jobId, 'worker.jobId', 100),
     width, height, rgba: r.rgba, policy: (() => {
       const parsed = parseAvgForegroundPolicy(r.policy)
-      if (parsed.version !== 2 && parsed.version !== 3) throw new Error('[avg-foreground] 边缘 Worker 仅接受登记的本地像素算法')
+      if (parsed.version !== 2 && parsed.version !== 3) throw new SfProjectCopyError("/source_be721b83bf33b9648e7d31ea", '[avg-foreground] 边缘 Worker 仅接受登记的本地像素算法')
       return parsed
     })() }
   if (phase === 'compute') return { ...fields, phase }
-  if (!(r.expectedRGBA instanceof ArrayBuffer)) throw new Error('[avg-foreground] 缺少准确待核验像素')
+  if (!(r.expectedRGBA instanceof ArrayBuffer)) throw new SfProjectCopyError("/source_5b9250a37c951265a0b7be36", '[avg-foreground] 缺少准确待核验像素')
   assertAvgForegroundRasterV1(width, height, r.expectedRGBA.byteLength)
   return { ...fields, phase, expectedRGBA: r.expectedRGBA,
     expectedObservation: parseAvgForegroundPixelObservation(r.expectedObservation, width, height) }
@@ -132,13 +133,13 @@ export function parseAvgForegroundWorkerReplyV2(value: unknown): AvgForegroundWo
   const r = avgRecord(value, ['schema', 'version', 'jobId', 'phase', 'ok', ...(ok !== true ? ['message']
     : ['width', 'height', 'observation', ...(phase === 'compute' ? ['rgba'] : ['sourcePixelHash', 'verifiedCandidatePixelHash'])])], 'foreground boundary Worker reply')
   if (r.schema !== 'storyforge.avg.foreground-worker-reply' || r.version !== 2 || typeof ok !== 'boolean'
-    || phase !== 'compute' && phase !== 'verify') throw new Error('[avg-foreground] 边缘还原 Worker 返回版本无效')
+    || phase !== 'compute' && phase !== 'verify') throw new SfProjectCopyError("/source_044205cc501c86987b5ec94e", '[avg-foreground] 边缘还原 Worker 返回版本无效')
   const base: ReplyFields = { schema: r.schema, version: 2, jobId: avgText(r.jobId, 'worker.jobId', 100) }
   if (!ok) return { ...base, phase, ok: false, message: avgText(r.message, 'worker.message', 1000) }
   const width = avgNumber(r.width, 'worker.width', 2, 10_000), height = avgNumber(r.height, 'worker.height', 2, 10_000)
   const observation = parseAvgForegroundPixelObservation(r.observation, width, height)
   if (phase === 'compute') {
-    if (!(r.rgba instanceof ArrayBuffer)) throw new Error('[avg-foreground] Worker 未返回实际边缘像素')
+    if (!(r.rgba instanceof ArrayBuffer)) throw new SfProjectCopyError("/source_92d8207173b4c50ea5dcbe73", '[avg-foreground] Worker 未返回实际边缘像素')
     assertAvgForegroundRasterV1(width, height, r.rgba.byteLength)
     return { ...base, phase, ok: true, width, height, rgba: r.rgba, observation }
   }
@@ -185,9 +186,9 @@ export async function executeAvgForegroundWorkerRequestV2(value: unknown): Promi
     const base = { schema: 'storyforge.avg.foreground-worker-reply' as const, version: 2 as const, jobId,
       width: request.width, height: request.height, observation }
     if (request.phase === 'compute') return { ...base, phase: 'compute', ok: true, rgba: new Uint8ClampedArray(output).buffer }
-    if (!expected || JSON.stringify(observation) !== JSON.stringify(request.expectedObservation)) throw new Error('[avg-foreground] 独立复算的边缘观察不一致')
+    if (!expected || JSON.stringify(observation) !== JSON.stringify(request.expectedObservation)) throw new SfProjectCopyError("/source_2f5502f16bc5dfc67664aa48", '[avg-foreground] 独立复算的边缘观察不一致')
     for (let offset = 0; offset < output.length; offset += 1) {
-      if (output[offset] !== expected[offset]) throw new Error('[avg-foreground] 独立复算的实际边缘像素不一致')
+      if (output[offset] !== expected[offset]) throw new SfProjectCopyError("/source_d96dd26a1bbc62e3dc78d2ef", '[avg-foreground] 独立复算的实际边缘像素不一致')
     }
     const [sourcePixelHash, verifiedCandidatePixelHash] = await Promise.all([hashAvgForegroundPixelsV2(source), hashAvgForegroundPixelsV2(output)])
     return { ...base, phase: 'verify', ok: true, sourcePixelHash, verifiedCandidatePixelHash }

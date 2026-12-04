@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { PromptSeed } from './prompt-seed-type'
 import { NOVEL_PROMPT_SEED_BINDINGS } from './prompt-seed-bindings-novel'
 
@@ -1311,7 +1312,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
 export const NOVEL_CONTENT_PROMPT_SEEDS: PromptSeed[] = NOVEL_CONTENT_PROMPT_SEEDS_RAW.map(seed => {
   const assetId = seed.assetId
   const binding = assetId ? NOVEL_PROMPT_SEED_BINDINGS[assetId] : undefined
-  if (!binding) throw new Error(`[prompt-seeds-novel] missing binding for ${seed.name}`)
+  if (!binding) throw ((sfErrorP0) => new SfProjectCopyError("/source_1d29440238a8e1d27b2f967e", `[prompt-seeds-novel] missing binding for ${sfErrorP0}`, {p0: sfErrorP0}))(`${(seed.name)}`)
   return {
     ...seed,
     assetId: binding.assetId,

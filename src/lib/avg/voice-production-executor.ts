@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { FrozenRuntimeMediaAssetV2 } from '../types'
 import { sha256Text } from '../ai/chapter-memory/text-normalization'
 import { canonicalProductProductionJsonV2 } from '../product-production/hash'
@@ -33,7 +34,7 @@ export async function executeAvgVoiceTaskV3(input: ProductProductionTaskExecutio
     durationMs: Date.now() - started, storageBytes: evidenceBytes + storedBlobBytes + additionalBytes,
   })
   try {
-    if (!avgMediaProductionEnabledV2() || !avgVoiceProductionEnabledV3()) throw new Error('[avg-voice] 实验性配音生产未启用，未发送请求')
+    if (!avgMediaProductionEnabledV2() || !avgVoiceProductionEnabledV3()) throw new SfProjectCopyError("/source_4501c72ed380f3f9fa68642b", '[avg-voice] 实验性配音生产未启用，未发送请求')
     const source = () => readAvgVoiceTaskSourcesV3(input, brief)
     const frozen = await source(), assembly = frozen.assembly
     const r = assembly.voice.batch.requirements.find(r => input.task.taskKey === `avg.voice.generate.${r.requirementKey}`)
@@ -45,7 +46,7 @@ export async function executeAvgVoiceTaskV3(input: ProductProductionTaskExecutio
       || input.task.budgetReservation.modelCalls !== 0 || input.task.budgetReservation.mediaCalls !== 1
       || input.task.budgetReservation.outputTokens !== 0 || input.task.budgetReservation.storageBytes !== 96 * 1024 * 1024
       || input.task.timeoutMs !== AVG_VOICE_TASK_TIMEOUT_MS_V1 || input.task.budgetReservation.durationMs !== AVG_VOICE_TASK_TIMEOUT_MS_V1) {
-      throw new Error('[avg-voice] 任务不属于准确冻结的 Harness/Skill/单句单次调用域')
+      throw new SfProjectCopyError("/source_eb1622489e08596b4b95666c", '[avg-voice] 任务不属于准确冻结的 Harness/Skill/单句单次调用域')
     }
     const capability = brief.capabilityRequirements.find(c => c.requirementKey === AVG_VOICE_CAPABILITY_REQUIREMENT_KEY_V1)!
     const bindings = input.capabilityBindings.filter(b => b.requirementKey === capability.requirementKey)
@@ -54,12 +55,12 @@ export async function executeAvgVoiceTaskV3(input: ProductProductionTaskExecutio
       || transport.endpointRouteHash !== expectedBinding.endpointRouteHash || transport.binding.requirementKey !== expectedBinding.requirementKey
       || transport.binding.bindingHash !== expectedBinding.bindingHash || transport.binding.adapterId !== expectedBinding.adapterId
       || transport.binding.provider !== assembly.voice.protocol.provider || transport.binding.model !== assembly.voice.protocol.model) {
-      throw new Error('[avg-voice] 执行能力与冻结模型、音色协议或服务路由不一致')
+      throw new SfProjectCopyError("/source_42774c19ccb72d51e9395aed", '[avg-voice] 执行能力与冻结模型、音色协议或服务路由不一致')
     }
-    if (brief.productionBudget.maximumCostUsd !== null) throw new Error('[avg-voice] 尚无可核实配音报价，不能执行现金硬上限请求')
+    if (brief.productionBudget.maximumCostUsd !== null) throw new SfProjectCopyError("/source_73bea53f2fd42a4ee3d01b2a", '[avg-voice] 尚无可核实配音报价，不能执行现金硬上限请求')
     const available = await navigator.storage?.estimate?.()
     if (available?.quota !== undefined && available.usage !== undefined && available.quota - available.usage < input.task.budgetReservation.storageBytes) {
-      throw new Error('[avg-voice] 浏览器剩余存储不足以保留音频和原始回执，请释放空间后再开始')
+      throw new SfProjectCopyError("/source_44208e621963a6b325c9e5a5", '[avg-voice] 浏览器剩余存储不足以保留音频和原始回执，请释放空间后再开始')
     }
     const request = frozen.requests.find(request => request.requirementKey === r.requirementKey)!
     await assertAvgNoUnresolvedVoiceRequestsV1({ scope: input.scope, requests: [request], ownClaim: {
@@ -73,7 +74,7 @@ export async function executeAvgVoiceTaskV3(input: ProductProductionTaskExecutio
     response = await transport.request({ requirementKey: r.requirementKey, requestIdentityHash: request.identityHash,
       idempotencyKey: input.idempotencyKey, signal: input.signal, onResponse: async evidence => {
         const size = new TextEncoder().encode(evidence).byteLength
-        if (size > 48 * 1024 * 1024) throw new Error('[avg-voice] 有界原始响应超过当前回执上限')
+        if (size > 48 * 1024 * 1024) throw new SfProjectCopyError("/source_8424636e49e3ffa6eb828b1a", '[avg-voice] 有界原始响应超过当前回执上限')
         evidenceBytes += size
         if (await input.onMediaOutput!(evidence) === 'discarded-stale') return 'discarded-stale'
         responseEvidenceHash = await sha256Text(evidence)

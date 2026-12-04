@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { AdaptationProject, ScreenplayBlock, ScreenplayScene, WorkCharacterBinding } from '../types'
 import { assertAdaptationProjectInvariant } from '../adaptation/contracts'
 
@@ -103,5 +104,5 @@ export function validateScreenplaySceneV1(input: {
 
 export function assertValidScreenplaySceneV1(input: Parameters<typeof validateScreenplaySceneV1>[0]): void {
   const report = validateScreenplaySceneV1(input)
-  if (!report.valid) throw new Error(`[screenplay] ${report.issues.filter(item => item.level === 'error').map(item => item.message).join('；')}`)
+  if (!report.valid) throw ((sfErrorP0) => new SfProjectCopyError("/source_126c27f6b3dc909372594c66", `[screenplay] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(report.issues.filter(item => item.level === 'error').map(item => item.message).join('；'))}`)
 }

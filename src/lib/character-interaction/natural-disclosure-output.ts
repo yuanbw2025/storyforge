@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** New generated disclosures use the existing per-fact semantic review path.
  * No historical action, source text or raw response is rewritten. */
 export function requiresChatReviewedDisclosureV1(version: string | undefined): boolean {
@@ -13,6 +14,6 @@ export function assertChatReviewedDisclosureOutputV1(value: unknown, version: st
   if (!Array.isArray(disclosures)) return // The canonical parser rejects a missing or invalid array.
   for (const item of disclosures) {
     if (item === null || typeof item !== 'object' || Array.isArray(item)
-      || (item as Record<string, unknown>).wording !== 'equivalent') throw new Error('[chat-output] 披露必须显式声明完整等义审查')
+      || (item as Record<string, unknown>).wording !== 'equivalent') throw new SfProjectCopyError("/source_8089152534930e8e1c828c08", '[chat-output] 披露必须显式声明完整等义审查')
   }
 }

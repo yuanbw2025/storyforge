@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {chatCanFollowThreadV1} from './narrative-thread-followup'
 import {chatNewTurnAllowanceV1, chatPreparedTurnAllowanceV1, chatSituationAndActionAllowanceV1} from './narrative-budget'
 import {resolveChatTurnAudienceV1} from './narrative-audience'
@@ -86,22 +87,22 @@ export async function resumeChatNarrativeTurnV1(input: {
   aiConfig: AIConfig; situationAiConfig?: AIConfig; signal?: AbortSignal; onRunCreated?: (id: number) => void
 }): Promise<void> {
   await assertInstanceBinding(input.sessionId, input.scope)
-  if (input.signal?.aborted) throw new Error('角色行动已取消。')
+  if (input.signal?.aborted) throw new SfProjectCopyError("/source_e646466e8ed3375a529e32f2", '角色行动已取消。')
   const state = await readProductRuntimeState(input.sessionId)
-  if (state.lastSequence !== input.expectedSequence || !state.interaction) throw new Error('当前情境已变化，请刷新后继续。')
+  if (state.lastSequence !== input.expectedSequence || !state.interaction) throw new SfProjectCopyError("/source_7904d6efe92561a7c3f8d76b", '当前情境已变化，请刷新后继续。')
   const view = await readChatNarrativeTurnResumeV1(input.scope, input.sessionId, state.interaction)
-  if (!view) throw new Error('当前没有可以补齐的未完成轮次。')
+  if (!view) throw new SfProjectCopyError("/source_cd7277495061e1925089f3c0", '当前没有可以补齐的未完成轮次。')
   if (view.blockedReason) throw new Error(view.blockedReason)
-  if (!view.schedulingMode && view.actorKey && input.participantKey && input.participantKey !== view.actorKey) throw new Error('补齐本轮须沿用原行动角色；换角色请开始下一轮。')
+  if (!view.schedulingMode && view.actorKey && input.participantKey && input.participantKey !== view.actorKey) throw new SfProjectCopyError("/source_712f4443d00311456dc531b9", '补齐本轮须沿用原行动角色；换角色请开始下一轮。')
   const trigger = state.interaction.chatNarrative!.triggers.slice(-1)[0]!
   const actor = view.schedulingMode || chatSituationConstructionRequestV1(state.interaction)?.origin === 'player-request'
     ? view.actorKey ?? input.participantKey ?? null : actorFor(state.interaction, trigger.kind === 'player-seed' ? 'continue' : trigger.kind, view.actorKey ?? input.participantKey)
-  if (!actor) throw new Error('角色当前目标已经结束，无需补齐行动。')
-  if (state.interaction.remainingDirectorBudget < chatPreparedTurnAllowanceV1(state.interaction, actor)) throw new Error('本轮剩余额度不足，不能继续生成。')
-  if ((await readProductRuntimeStateVersion(input.sessionId)).sequence !== input.expectedSequence) throw new Error('当前情境已变化，请刷新后继续。')
+  if (!actor) throw new SfProjectCopyError("/source_b79ad32c24642fa303b49096", '角色当前目标已经结束，无需补齐行动。')
+  if (state.interaction.remainingDirectorBudget < chatPreparedTurnAllowanceV1(state.interaction, actor)) throw new SfProjectCopyError("/source_3b91018999e063edf925bd2f", '本轮剩余额度不足，不能继续生成。')
+  if ((await readProductRuntimeStateVersion(input.sessionId)).sequence !== input.expectedSequence) throw new SfProjectCopyError("/source_7904d6efe92561a7c3f8d76b", '当前情境已变化，请刷新后继续。')
   const request = chatSituationConstructionRequestV1(state.interaction, actor)
   if (request?.origin === 'player-request') {
-    if (state.interaction.remainingDirectorBudget < chatSituationAndActionAllowanceV1()) throw new Error('当前预算不足以构建、审查并演绎新情境。')
+    if (state.interaction.remainingDirectorBudget < chatSituationAndActionAllowanceV1()) throw new SfProjectCopyError("/source_b261456f3b625c5e6c081a1e", '当前预算不足以构建、审查并演绎新情境。')
     const generated = await generateInteractionRuntimeCandidateV1({scope: input.scope, productRuntimeSessionId: input.sessionId,
       skillId: 'character.chat-situation-construction', participantKey: 'player', narrativeTriggerSequence: trigger.requestedSequence,
       objective: '补齐本轮尚未发起的情境构建，承接原玩家请求与旧局面，保留玩家选择。',
@@ -135,10 +136,10 @@ function actorFor(state: CharacterInteractionRuntimeState, kind: ChatPlayerTrigg
     && (!audience || audience.includes(key))
     && (kind === 'player-response' || chatCanFollowThreadV1(state, key, {kind, actionSequences: []}) || chatHasPendingPlayerFollowupV1(state, key) || chatHasUnfinishedGoalV1(state, key)))
   if (preferred) {
-    if (!active.includes(preferred)) throw new Error('选定角色不在场、听不到此消息或当前目标已结束。')
+    if (!active.includes(preferred)) throw new SfProjectCopyError("/source_37074e973f6143abaaad3af8", '选定角色不在场、听不到此消息或当前目标已结束。')
     return preferred
   }
-  if (active.length > 1) throw new Error('请选择本轮行动的角色。多人自动调度尚未开启。')
+  if (active.length > 1) throw new SfProjectCopyError("/source_142dc10960e7907d2a44b78b", '请选择本轮行动的角色。多人自动调度尚未开启。')
   return active[0] ?? null
 }
 
@@ -163,35 +164,35 @@ export async function advanceChatNarrativeTurnV1(input: {
 }): Promise<void> {
   const selectedAudience = input.audienceKeys == null ? input.audienceKeys : [...input.audienceKeys]
   await assertInstanceBinding(input.sessionId, input.scope)
-  if (input.signal?.aborted) throw new Error('角色行动已取消。')
+  if (input.signal?.aborted) throw new SfProjectCopyError("/source_e646466e8ed3375a529e32f2", '角色行动已取消。')
   const version = await readProductRuntimeStateVersion(input.sessionId)
   const state = (await readProductRuntimeState(input.sessionId)).interaction
-  if (version.sequence !== input.expectedSequence || !state?.activeScene || !state.chatNarrative) throw new Error('当前情境已变化，请刷新后继续。')
-  if (state.remainingDirectorBudget < 2) throw new Error('当前预算不足以生成并审查角色行动。')
+  if (version.sequence !== input.expectedSequence || !state?.activeScene || !state.chatNarrative) throw new SfProjectCopyError("/source_7904d6efe92561a7c3f8d76b", '当前情境已变化，请刷新后继续。')
+  if (state.remainingDirectorBudget < 2) throw new SfProjectCopyError("/source_d69aa1571aab801d077269c0", '当前预算不足以生成并审查角色行动。')
   const source = input.kind === 'scene-start' ? state.activeScene.startedAtSequence
     : input.kind === 'player-response' ? input.replyToSequence : version.sequence
-  if (source == null) throw new Error('缺少玩家消息。')
+  if (source == null) throw new SfProjectCopyError("/source_e8494c5d5bd40b552741541e", '缺少玩家消息。')
   const previous = state.chatNarrative.triggers.find(t => t.kind === input.kind && t.sourceEventSequence === source)
   if (['scene-start', 'player-response'].includes(input.kind) && previous) {
     if (previous.status === 'complete' || previous.status === 'waiting-player') return
-    throw new Error('这次开场或回应已发起。请恢复候选，或明确选择继续，不会重复发送同一请求。')
+    throw new SfProjectCopyError("/source_11bee274fdf18530e5c4acd7", '这次开场或回应已发起。请恢复候选，或明确选择继续，不会重复发送同一请求。')
   }
   const pending = await readPendingChatNarrativeRunsV1(input.scope, input.sessionId, state)
-  if (pending.length) throw new Error(`上次行动尚未结束（运行 #${pending.join('、#')}），请先恢复候选或取消该运行。`)
+  if (pending.length) throw ((sfErrorP0) => new SfProjectCopyError("/source_b1278c0c7bd5893e3557f005", `上次行动尚未结束（运行 #${sfErrorP0}），请先恢复候选或取消该运行。`, {p0: sfErrorP0}))(`${(pending.join('、#'))}`)
   // Autonomous continuation needs unfinished goals; fresh player input can still receive a reply.
   const conversation = resolveChatTurnAudienceV1(state, input.kind, source, selectedAudience)
   const audienceParticipantKeys = conversation?.audienceParticipantKeys
   const direction = input.schedulingMode && input.schedulingMode !== 'manual'
     ? createChatScheduledDirectionV1(state, {mode: input.schedulingMode, kind: input.kind, sourceSequence: source, actionLimit: input.actionLimit ?? 1, audienceParticipantKeys}) : undefined
   const actor = direction?.actorKey ?? actorFor(state, input.kind, input.participantKey, audienceParticipantKeys)
-  if (!actor) throw new Error('角色当前目标已经结束，可以结束场景或稍后设置新情境。')
+  if (!actor) throw new SfProjectCopyError("/source_9c5bf5f37abf17f302b224c3", '角色当前目标已经结束，可以结束场景或稍后设置新情境。')
   let requestedDirection = input.settleSituation && !input.compare && state.chatNarrative.permissions.allowActorSituationExpansion
     ? {...(direction ?? {actorKey: actor, actionLimit: input.actionLimit ?? state.chatNarrative.permissions.maxActionsPerTrigger}), settleSituationVersion: 1 as const}
     : direction ?? (input.actionLimit === undefined ? undefined : {actorKey: actor, actionLimit: input.actionLimit})
   if (conversation) requestedDirection = {...(requestedDirection ?? {actorKey: actor, actionLimit: input.actionLimit ?? state.chatNarrative.permissions.maxActionsPerTrigger}), ...conversation}
   const allowance = chatNewTurnAllowanceV1(state, {sequence: version.sequence + 1, kind: input.kind, sourceEventSequence: source,
     seed: null, ...(requestedDirection ? {direction: requestedDirection} : {})}, actor, input.compare)
-  if (state.remainingDirectorBudget < allowance) throw new Error('当前预算不足以完成本次角色行动及所需的局面发展。')
+  if (state.remainingDirectorBudget < allowance) throw new SfProjectCopyError("/source_c9d9f5253b8e463849fc06a3", '当前预算不足以完成本次角色行动及所需的局面发展。')
   const requested = await requestChatNarrativeTrigger({sessionId: input.sessionId,
     commandId: `chat.turn:${crypto.randomUUID()}`, baseSequence: version.sequence, baseStateHash: version.stateHash,
     kind: input.kind, sourceEventSequence: source, ...(requestedDirection ? {direction: requestedDirection} : {})})
@@ -218,7 +219,7 @@ async function performPreparedTurn(input: {
       && chatSituationConstructionBlockedV1(current)) return
     const request = chatSituationConstructionRequestV1(current, actor)
     if (request?.actorKey === actor) {
-      if (current.remainingDirectorBudget < chatSituationAndActionAllowanceV1(input.compare)) throw new Error('当前预算不足以发展角色方向并继续演绎。')
+      if (current.remainingDirectorBudget < chatSituationAndActionAllowanceV1(input.compare)) throw new SfProjectCopyError("/source_2dec00dfd6e12e7d82b97b70", '当前预算不足以发展角色方向并继续演绎。')
       const situation = await generateInteractionRuntimeCandidateV1({scope: input.scope, productRuntimeSessionId: input.sessionId,
         skillId: 'character.chat-situation-construction', participantKey: 'player', narrativeTriggerSequence: input.triggerSequence,
         objective: '依已经审查的角色方向补足当前局面中的开放条件，承接自己的未完成事项或玩家明确提出的新事项，保留已完成结果、其他角色的打算与玩家选择。',
@@ -245,7 +246,7 @@ async function performPreparedTurn(input: {
   const current = (await readProductRuntimeState(input.sessionId)).interaction!
   if (current.chatNarrative!.triggers.slice(-1)[0]?.requestedSequence !== input.triggerSequence
     || !chatHasPendingTurnSettlementV1(current)) return
-  if (current.remainingDirectorBudget < 2) throw new Error('角色这一步已保存；本轮情境尚未补齐，剩余预算不足。')
+  if (current.remainingDirectorBudget < 2) throw new SfProjectCopyError("/source_73cd1f96fa7258efdbaa959f", '角色这一步已保存；本轮情境尚未补齐，剩余预算不足。')
   const settlement = await generateInteractionRuntimeCandidateV1({scope: input.scope, productRuntimeSessionId: input.sessionId,
     skillId: 'character.chat-situation-construction', participantKey: 'player', narrativeTriggerSequence: input.triggerSequence,
     objective: '补齐本轮最后一步已审查方向所需的背景或已完成观察的结果。保留拒绝与暂停，不把打算写成已经执行，不替玩家作决定，不继续角色行动。',
@@ -262,19 +263,19 @@ export async function createChatNarrativeSituationV1(input: {
 }): Promise<void> {
   const selectedAudience = input.audienceKeys == null ? input.audienceKeys : [...input.audienceKeys]
   await assertInstanceBinding(input.sessionId, input.scope)
-  if (input.signal?.aborted) throw new Error('情境构建已取消。')
+  if (input.signal?.aborted) throw new SfProjectCopyError("/source_931b43e87271823c286b69ea", '情境构建已取消。')
   const version = await readProductRuntimeStateVersion(input.sessionId)
   const state = (await readProductRuntimeState(input.sessionId)).interaction
-  if (version.sequence !== input.expectedSequence || !state?.activeScene || !state.chatNarrative) throw new Error('当前情境已变化，请刷新后继续。')
+  if (version.sequence !== input.expectedSequence || !state?.activeScene || !state.chatNarrative) throw new SfProjectCopyError("/source_7904d6efe92561a7c3f8d76b", '当前情境已变化，请刷新后继续。')
   const conversation = resolveChatTurnAudienceV1(state, 'player-seed', version.sequence, selectedAudience)
   const audienceParticipantKeys = conversation?.audienceParticipantKeys
   const active = state.activeScene.activeParticipantKeys.filter(key => !audienceParticipantKeys || audienceParticipantKeys.includes(key))
   const direction = input.schedulingMode && input.schedulingMode !== 'manual'
     ? createChatScheduledDirectionV1(state, {mode: input.schedulingMode, kind: 'player-seed', sourceSequence: version.sequence, actionLimit: input.actionLimit ?? 1, audienceParticipantKeys}) : undefined
   const actor = direction?.actorKey ?? (input.participantKey || (active.length === 1 ? active[0] : null))
-  if (!actor || !active.includes(actor)) throw new Error('请选择新情境中行动的在场角色。')
-  if (state.remainingDirectorBudget < chatSituationAndActionAllowanceV1()) throw new Error('当前预算不足以构建、审查并演绎新情境。')
-  if ((await readPendingChatNarrativeRunsV1(input.scope, input.sessionId, state)).length) throw new Error('请先恢复或取消尚未完成的行动。')
+  if (!actor || !active.includes(actor)) throw new SfProjectCopyError("/source_a2d7341df3de18ed87213537", '请选择新情境中行动的在场角色。')
+  if (state.remainingDirectorBudget < chatSituationAndActionAllowanceV1()) throw new SfProjectCopyError("/source_b261456f3b625c5e6c081a1e", '当前预算不足以构建、审查并演绎新情境。')
+  if ((await readPendingChatNarrativeRunsV1(input.scope, input.sessionId, state)).length) throw new SfProjectCopyError("/source_0f48b1019b01eb5c9aea476a", '请先恢复或取消尚未完成的行动。')
   let requestedDirection = input.settleSituation && state.chatNarrative.permissions.allowActorSituationExpansion
     ? {...(direction ?? {actorKey: actor, actionLimit: input.actionLimit ?? state.chatNarrative.permissions.maxActionsPerTrigger}), settleSituationVersion: 1 as const}
     : direction ?? (input.actionLimit === undefined ? undefined : {actorKey: actor, actionLimit: input.actionLimit})

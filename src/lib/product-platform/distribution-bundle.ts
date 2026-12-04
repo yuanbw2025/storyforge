@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import {
   canonicalProductProductionJsonV2,
@@ -98,16 +99,16 @@ function decodeBase64(value: unknown, expectedBytes: number): ArrayBuffer {
   if (typeof value !== 'string'
     || value.length > Math.ceil(expectedBytes / 3) * 4 + 4
     || !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(value)) {
-    throw new Error('[distribution] 媒资 base64 无效或超限')
+    throw new SfProjectCopyError("/source_7e5c217b4b8a40ba0ae6c7f5", '[distribution] 媒资 base64 无效或超限')
   }
   let binary: string
   try {
     binary = atob(value)
   } catch {
-    throw new Error('[distribution] 媒资 base64 无法解码')
+    throw new SfProjectCopyError("/source_9867ea5056ff52a474ec9a18", '[distribution] 媒资 base64 无法解码')
   }
   if (binary.length !== expectedBytes) {
-    throw new Error('[distribution] 媒资解码大小与清单不一致')
+    throw new SfProjectCopyError("/source_e3e2050ea2cec9f729126d5c", '[distribution] 媒资解码大小与清单不一致')
   }
   const bytes = new Uint8Array(binary.length)
   for (let index = 0; index < binary.length; index += 1) {
@@ -121,24 +122,24 @@ function assertDistributionSvgAlreadySanitized(data: ArrayBuffer, assetKey: stri
   try {
     raw = new TextDecoder('utf-8', { fatal: true }).decode(data)
   } catch {
-    throw new Error(`[distribution] SVG 不是有效 UTF-8:${assetKey}`)
+    throw ((sfErrorP08) => new SfProjectCopyError("/source_32589fcbc5c874fd261ee299", `[distribution] SVG 不是有效 UTF-8:${sfErrorP08}`, {p0: sfErrorP08}))(`${(assetKey)}`)
   }
   const report = sanitizeSvgWithReportV1(raw)
   if (!report.sanitized || report.removedUnsafeContent) {
-    throw new Error(`[distribution] SVG 未经受治理净化或包含不安全内容:${assetKey}`)
+    throw ((sfErrorP07) => new SfProjectCopyError("/source_83c42554f5bc11cb91f985c2", `[distribution] SVG 未经受治理净化或包含不安全内容:${sfErrorP07}`, {p0: sfErrorP07}))(`${(assetKey)}`)
   }
 }
 
 function exactKeys(value: Record<string, unknown>, expected: string[], label: string): void {
   const actual = Object.keys(value)
   if (actual.length !== expected.length || actual.some(key => !expected.includes(key))) {
-    throw new Error(`[distribution] ${label} 字段不符合合同`)
+    throw ((sfErrorP06) => new SfProjectCopyError("/source_e92be5f5e7e3006f6a1efe84", `[distribution] ${sfErrorP06} 字段不符合合同`, {p0: sfErrorP06}))(`${(label)}`)
   }
 }
 
 function record(value: unknown, label: string): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
-    throw new Error(`[distribution] ${label} 必须是对象`)
+    throw ((sfErrorP05) => new SfProjectCopyError("/source_24aae047b5e1ba4578a8ebd3", `[distribution] ${sfErrorP05} 必须是对象`, {p0: sfErrorP05}))(`${(label)}`)
   }
   return value as Record<string, unknown>
 }
@@ -153,26 +154,26 @@ async function verifiedBundle(value: unknown): Promise<{
     || raw.version !== 2
     || !isSha256Hash(raw.bundleHash)
     || !Array.isArray(raw.media)) {
-    throw new Error('[distribution] 分发包结构无效')
+    throw new SfProjectCopyError("/source_304214b93338edc9716752d0", '[distribution] 分发包结构无效')
   }
   const game = record(raw.productRelease, 'productRelease')
   const sourceWorld = record(raw.sourceWorld, 'sourceWorld')
   exactKeys(game, ['contentHash', 'manifest'], 'productRelease')
   exactKeys(sourceWorld, ['contentHash'], 'sourceWorld')
   if (!isSha256Hash(game.contentHash) || !isSha256Hash(sourceWorld.contentHash)) {
-    throw new Error('[distribution] Release contentHash 无效')
+    throw new SfProjectCopyError("/source_59e7357b350d3c0a4c40648e", '[distribution] Release contentHash 无效')
   }
   const productManifest = await verifyProductReleaseManifestV1(game.manifest)
   if (await hashProductProductionValueV2(productManifest) !== game.contentHash) {
-    throw new Error('[distribution] ProductRelease contentHash 不一致')
+    throw new SfProjectCopyError("/source_707fd7849f04fc6e3416c176", '[distribution] ProductRelease contentHash 不一致')
   }
   if (productManifest.sourceWorldRelease.contentHash !== sourceWorld.contentHash) {
-    throw new Error('[distribution] ProductRelease 世界来源证明不一致')
+    throw new SfProjectCopyError("/source_7ea61c72660e25003af0a9ec", '[distribution] ProductRelease 世界来源证明不一致')
   }
 
   const expectedAssets = productManifest.runtimePackage.presentation?.assets ?? []
   if (raw.media.length !== expectedAssets.length) {
-    throw new Error('[distribution] 分发媒资数量不闭合')
+    throw new SfProjectCopyError("/source_1314727ee9dd9e7c5596a669", '[distribution] 分发媒资数量不闭合')
   }
   const expectedByKey = new Map(
     expectedAssets.map(asset => [`${asset.assetKey}\u0000${asset.version}`, asset]),
@@ -189,19 +190,19 @@ async function verifiedBundle(value: unknown): Promise<{
     const asset = media.asset as FrozenRuntimeMediaAssetV2
     const expected = expectedByKey.get(`${asset?.assetKey}\u0000${asset?.version}`)
     if (!expected || canonicalProductProductionJsonV2(asset) !== canonicalProductProductionJsonV2(expected)) {
-      throw new Error('[distribution] 媒资元数据未被 RuntimePackage 冻结')
+      throw new SfProjectCopyError("/source_cc3430daee06866ead78a968", '[distribution] 媒资元数据未被 RuntimePackage 冻结')
     }
     if (!Number.isInteger(asset.byteSize) || asset.byteSize < 1) {
-      throw new Error('[distribution] 媒资 byteSize 无效')
+      throw new SfProjectCopyError("/source_186776978662044230489b45", '[distribution] 媒资 byteSize 无效')
     }
     totalBytes += asset.byteSize
     if (totalBytes > MAXIMUM_DISTRIBUTION_BYTES) {
-      throw new Error('[distribution] 分发包媒资超过 256MiB')
+      throw new SfProjectCopyError("/source_192a2ef6c9fe6cf577079e73", '[distribution] 分发包媒资超过 256MiB')
     }
     const data = decodeBase64(media.dataBase64, asset.byteSize)
     if (await sha256MediaData(data) !== asset.blobContentHash
       || asset.contentHash !== asset.blobContentHash) {
-      throw new Error(`[distribution] 媒资哈希不一致:${asset.assetKey}`)
+      throw ((sfErrorP04) => new SfProjectCopyError("/source_319f11a8e96cac4fb449e13b", `[distribution] 媒资哈希不一致:${sfErrorP04}`, {p0: sfErrorP04}))(`${(asset.assetKey)}`)
     }
     const sanitizedSvg = asset.mimeType === 'image/svg+xml'
     if (sanitizedSvg) assertDistributionSvgAlreadySanitized(data, asset.assetKey)
@@ -209,7 +210,7 @@ async function verifiedBundle(value: unknown): Promise<{
     expectedByKey.delete(`${asset.assetKey}\u0000${asset.version}`)
   }
   if (expectedByKey.size) {
-    throw new Error('[distribution] RuntimePackage 媒资未完整交付')
+    throw new SfProjectCopyError("/source_332c340a46235d60ae07f107", '[distribution] RuntimePackage 媒资未完整交付')
   }
   const payload = {
     schema: raw.schema,
@@ -219,7 +220,7 @@ async function verifiedBundle(value: unknown): Promise<{
     media: raw.media,
   }
   if (await hashProductProductionValueV2(payload) !== raw.bundleHash) {
-    throw new Error('[distribution] 分发包 bundleHash 不一致')
+    throw new SfProjectCopyError("/source_139b74028db80debb8c19a8b", '[distribution] 分发包 bundleHash 不一致')
   }
   return {
     bundle: { ...payload, bundleHash: raw.bundleHash } as ProductDistributionBundleV2,
@@ -238,7 +239,7 @@ export async function exportProductDistributionBundleV2(input: {
   const scope = await resolveScope({ scope: input.scope })
   const release = await db.productReleases.get(input.productReleaseId)
   if (!release || !await assertRecordInScope(scope, 'productReleases', release, { owner: 'work' })) {
-    throw new Error('[distribution] ProductRelease 不存在或跨 Work')
+    throw new SfProjectCopyError("/source_af9f38d3e45bd0aa7e3cb2ff", '[distribution] ProductRelease 不存在或跨 Work')
   }
   await assertProductReleaseUnchanged(release.id!)
   const manifest = await verifyProductReleaseManifestV1(release.manifestJson)
@@ -289,7 +290,7 @@ export async function exportCommunityPrototypeDistributionBundleV2(input: {
     for (const asset of prepared.productRelease.manifest.runtimePackage.presentation?.assets ?? []) {
       totalBytes += asset.byteSize
       if (totalBytes > MAXIMUM_DISTRIBUTION_BYTES) {
-        throw new Error('[distribution] 社区原型媒资超过 256MiB')
+        throw new SfProjectCopyError("/source_4a54d868494a299c4b01d6f3", '[distribution] 社区原型媒资超过 256MiB')
       }
       const data = await (await resolver.read(asset.assetKey)).arrayBuffer()
       media.push({ asset: structuredClone(asset), dataBase64: encodeBase64(data) })
@@ -334,28 +335,28 @@ function validateProvenance(value: MarketplaceImportProvenanceV2): MarketplaceIm
     || (value.entitlementId != null && !/^entitlement\.[A-Za-z0-9._:-]+$/.test(value.entitlementId))
     || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/.test(value.license.licenseId)
     || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/.test(value.license.licenseVersion)) {
-    throw new Error('[distribution] 市场导入许可或来源回执无效')
+    throw new SfProjectCopyError("/source_dc2e19f6e9375b08224d397a", '[distribution] 市场导入许可或来源回执无效')
   }
   let termsUrl: URL
   try {
     termsUrl = new URL(value.license.termsUrl)
   } catch {
-    throw new Error('[distribution] 市场许可条款 URL 无效')
+    throw new SfProjectCopyError("/source_8328f89e8d9a598527d8c49a", '[distribution] 市场许可条款 URL 无效')
   }
   if (termsUrl.protocol !== 'https:' || value.license.termsUrl.length > 2_000) {
-    throw new Error('[distribution] 市场许可条款必须使用 HTTPS')
+    throw new SfProjectCopyError("/source_2987eaa357cbe4b7faa66b48", '[distribution] 市场许可条款必须使用 HTTPS')
   }
   const attribution = value.attribution.map((item, index) => {
     if (typeof item !== 'string' || !item.trim() || item.length > 1_000) {
-      throw new Error(`[distribution] attribution[${index}] 无效`)
+      throw ((sfErrorP03) => new SfProjectCopyError("/source_f48dfe10cd2c3e7c8fada6fd", `[distribution] attribution[${sfErrorP03}] 无效`, {p0: sfErrorP03}))(`${(index)}`)
     }
     return item.trim().normalize('NFC')
   })
   if (new Set(attribution).size !== attribution.length) {
-    throw new Error('[distribution] attribution 不能重复')
+    throw new SfProjectCopyError("/source_2fa0f06e94537c498d610345", '[distribution] attribution 不能重复')
   }
   if (value.license.requiresAttribution && attribution.length === 0) {
-    throw new Error('[distribution] 当前许可要求归因信息')
+    throw new SfProjectCopyError("/source_f77d6eb427b7fa58bcd9b1f1", '[distribution] 当前许可要求归因信息')
   }
   return { ...structuredClone(value), attribution }
 }
@@ -392,7 +393,7 @@ export async function importLocalProductDistributionV2(input: {
   if (!isSha256Hash(input.provenance?.candidatePackageHash)
     || input.provenance?.originalReleaseHash !== verified.bundle.productRelease.contentHash
     || input.provenance?.candidateStatus !== 'eligible-for-community-submission') {
-    throw new Error('[distribution] 本地文字冒险候选包来源无效')
+    throw new SfProjectCopyError("/source_e0440ad487a40b74ee8dcd1a", '[distribution] 本地文字冒险候选包来源无效')
   }
   return importVerifiedProductDistributionV2({
     scope,
@@ -424,7 +425,7 @@ export async function importLocalProductBundleV1(input: {
   const scope = await resolveScope({ scope: { ...input.scope } })
   const verified = await verifiedBundle(bundle)
   if (verified.bundle.productRelease.manifest.productType !== expectedProduct) {
-    throw new Error('[distribution] 本地体验包与当前产品不一致')
+    throw new SfProjectCopyError("/source_fab3a993dc6e479ade3b2cfc", '[distribution] 本地体验包与当前产品不一致')
   }
   return importVerifiedProductDistributionV2({
     scope,
@@ -452,7 +453,7 @@ export async function listImportedProductReleasesV1(input: {
   for (const row of rows) {
     if (!row.distributionProvenance || (input.productType && row.productType !== input.productType)) continue
     if (!await assertRecordInScope(scope, 'productReleases', row, { owner: 'work' })) {
-      throw new Error('[distribution] 导入 ProductRelease 越过当前 Work')
+      throw new SfProjectCopyError("/source_3cd6473a0aaec53c94ddb4ae", '[distribution] 导入 ProductRelease 越过当前 Work')
     }
     imported.push(row)
   }
@@ -471,10 +472,10 @@ export async function deleteImportedProductReleaseV1(input: {
   confirmation: typeof DELETE_IMPORTED_PRODUCT_RELEASE_CONFIRMATION_V1
 }): Promise<DeleteImportedProductReleaseResultV1> {
   if (input.confirmation !== DELETE_IMPORTED_PRODUCT_RELEASE_CONFIRMATION_V1) {
-    throw new Error('[distribution] 删除导入副本需要明确确认')
+    throw new SfProjectCopyError("/source_be0625046b17313dbf85d580", '[distribution] 删除导入副本需要明确确认')
   }
   if (!Number.isInteger(input.productReleaseId) || input.productReleaseId <= 0) {
-    throw new Error('[distribution] ProductRelease id 无效')
+    throw new SfProjectCopyError("/source_459a8e1b5f17950933a3e017", '[distribution] ProductRelease id 无效')
   }
   const scope = await resolveScope({ scope: input.scope })
   const cascadeTables = transactionTablesForReferenceCascade('productReleases')
@@ -485,10 +486,10 @@ export async function deleteImportedProductReleaseV1(input: {
   ), async () => {
     const release = await db.productReleases.get(input.productReleaseId)
     if (!release || !await assertRecordInScope(scope, 'productReleases', release, { owner: 'work' })) {
-      throw new Error('[distribution] 导入 ProductRelease 不存在或跨 Work')
+      throw new SfProjectCopyError("/source_a91c915771a5cd9d29c7f98c", '[distribution] 导入 ProductRelease 不存在或跨 Work')
     }
     if (!release.distributionProvenance) {
-      throw new Error('[distribution] 原创 ProductRelease 不允许通过导入副本入口删除')
+      throw new SfProjectCopyError("/source_8f6d7587b3d845778a3d8cf3", '[distribution] 原创 ProductRelease 不允许通过导入副本入口删除')
     }
     const [releasedBuild, sourceBuild, currentProduction] = await Promise.all([
       db.productBuilds.where('releasedProductReleaseId').equals(release.id!).first(),
@@ -496,7 +497,7 @@ export async function deleteImportedProductReleaseV1(input: {
       db.productProductions.where('currentProductReleaseId').equals(release.id!).first(),
     ])
     if (releasedBuild || sourceBuild || currentProduction) {
-      throw new Error('[distribution] ProductRelease 已进入本地生产血缘，必须先处理引用它的 Production/Build')
+      throw new SfProjectCopyError("/source_be86b3959a0d06b560c62dc1", '[distribution] ProductRelease 已进入本地生产血缘，必须先处理引用它的 Production/Build')
     }
 
     const sessions = await db.productRuntimeSessions.where('productReleaseId').equals(release.id!).toArray()
@@ -590,7 +591,7 @@ async function importVerifiedProductDistributionV2(input: {
       if (!current || !await assertRecordInScope(scope, 'mediaBlobObjects', current, { owner: 'work' })
         || current.storageState !== 'ready' || current.contentHash !== asset.blobContentHash
         || current.mimeType !== asset.mimeType || current.byteSize !== asset.byteSize) {
-        throw new Error('[distribution] 暂存媒资已变化或被回收，未安装发行版本，请重新选择原体验包')
+        throw new SfProjectCopyError("/source_443d92e730e1618a6e740b78", '[distribution] 暂存媒资已变化或被回收，未安装发行版本，请重新选择原体验包')
       }
     }
     const manifest = bundle.productRelease.manifest
@@ -605,21 +606,21 @@ async function importVerifiedProductDistributionV2(input: {
       if (!await assertRecordInScope(scope, 'productReleases', release, { owner: 'work' })
         || release.productType !== manifest.productType || release.productionKey !== productionKey
         || release.version !== manifest.lineage.releaseVersion) {
-        throw new Error('[distribution] 已有 ProductRelease 身份与分发包冲突')
+        throw new SfProjectCopyError("/source_979b701fd04c4270956c441a", '[distribution] 已有 ProductRelease 身份与分发包冲突')
       }
       // A retained contentHash is not evidence that the local payload survived
       // intact. Never overwrite damaged content or silently reuse it on reinstall.
       let storedManifest: unknown
       try { storedManifest = JSON.parse(release.manifestJson) }
-      catch { throw new Error('[distribution] 已有 ProductRelease 内容损坏，原存档已保留') }
+      catch { throw new SfProjectCopyError("/source_059e9c3737a04ec9abefc3f5", '[distribution] 已有 ProductRelease 内容损坏，原存档已保留') }
       if (canonicalProductProductionJsonV2(storedManifest) !== canonicalProductProductionJsonV2(manifest)) {
-        throw new Error('[distribution] 已有 ProductRelease 内容与分发包冲突，原存档已保留')
+        throw new SfProjectCopyError("/source_e8fd8f661f20c464d38b74d3", '[distribution] 已有 ProductRelease 内容与分发包冲突，原存档已保留')
       }
     } else {
       const prior = (await db.productReleases.where('workId').equals(scope.workId).toArray())
         .filter(row => row.productionKey === productionKey)
       if (prior.some(row => row.version === manifest.lineage.releaseVersion)) {
-        throw new Error('[distribution] 本作品已有同一发行版本号的不同内容，请选择另一部作品安装；原版本与存档保持不变')
+        throw new SfProjectCopyError("/source_879acc087652e5291eb55620", '[distribution] 本作品已有同一发行版本号的不同内容，请选择另一部作品安装；原版本与存档保持不变')
       }
       const importedAt = distributionProvenance.importedAt
       const releaseRow = stampNewRecord(scope, 'productReleases', {
@@ -657,7 +658,7 @@ async function importVerifiedProductDistributionV2(input: {
           || existing.ownerKind !== 'release'
           || existing.productRuntimeSessionId !== null
           || existing.productType !== manifest.productType) {
-          throw new Error(`[distribution] 本地媒资版本冲突:${asset.assetKey}@${asset.version}`)
+          throw ((sfErrorP02, sfErrorP1) => new SfProjectCopyError("/source_03307e7ea3d88cd148128901", `[distribution] 本地媒资版本冲突:${sfErrorP02}@${sfErrorP1}`, {p0: sfErrorP02, p1: sfErrorP1}))(`${(asset.assetKey)}`, `${(asset.version)}`)
         }
         assetId = existing.id!
       } else {
@@ -680,7 +681,7 @@ async function importVerifiedProductDistributionV2(input: {
       if (existingBlob) {
         if (!await assertRecordInScope(scope, 'productMediaBlobs', existingBlob, { owner: 'work' })
           || existingBlob.blobObjectId !== blobObjects[index].id) {
-          throw new Error(`[distribution] 本地媒资二进制绑定冲突:${asset.assetKey}`)
+          throw ((sfErrorP0) => new SfProjectCopyError("/source_9e5e2c9b5dd20f1f02d4ebe2", `[distribution] 本地媒资二进制绑定冲突:${sfErrorP0}`, {p0: sfErrorP0}))(`${(asset.assetKey)}`)
         }
       } else {
         await db.productMediaBlobs.add(stampNewRecord(scope, 'productMediaBlobs', {
@@ -715,7 +716,7 @@ export function importCommunityProductDistributionV1(input: {
   scope: WorkspaceScope; bundle: unknown; catalogKey: string;
   license: MarketplaceImportProvenanceV2['license']; attribution: string[]
 }): Promise<ProductRelease> {
-  if (!/^[a-z0-9][a-z0-9.-]{0,99}$/.test(input.catalogKey)) throw new Error('[distribution] 社区目录 key 无效')
+  if (!/^[a-z0-9][a-z0-9.-]{0,99}$/.test(input.catalogKey)) throw new SfProjectCopyError("/source_7c144015725964826ff41c29", '[distribution] 社区目录 key 无效')
   return installProductDistributionV2({ scope: input.scope, bundle: input.bundle, source: 'community-bundle', provenance: {
     listingId: `listing.community.${input.catalogKey}`, orderId: null, entitlementId: null,
     license: input.license, attribution: input.attribution, localCopyPreserved: true, acquiredAt: Date.now(),

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { TextOpenWorldParsedModulesV1 } from '../types'
 import { parseTextOpenWorldModulesV1 } from './modules'
 
@@ -50,7 +51,7 @@ export interface TextOpenWorldRoutePlanV1 {
   steps: TextOpenWorldRouteStepV1[]
 }
 
-function fail(message: string): never { throw new Error(`[text-open-world-map] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_91f5afb3b6bbabe0cfacb82d", `[text-open-world-map] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 
 function stableUnique(values: readonly string[]): string[] {
   return [...new Set(values)].sort((left, right) => left.localeCompare(right))

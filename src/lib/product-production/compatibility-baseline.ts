@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { productRuntimeContentReaderV1 } from '../product/runtime-product-adapters'
 import type { ProductBuildArtifactRecordV1, ProductBuildRecordV1, ProductProductionRecordV1,
   AnyProductRuntimePackage } from '../types'
@@ -6,7 +7,7 @@ import { canonicalProductProductionJsonV2, hashProductProductionValueV2, isSha25
 import { parseProductRuntimePackage, productProductionTerminalArtifactKeysV1 } from './runtime-package'
 
 function fail(detail: string): never {
-  throw new Error(`[product-production-compatibility] ${detail}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_64618366677946e35dbf96a1", `[product-production-compatibility] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(detail)}`)
 }
 
 /**

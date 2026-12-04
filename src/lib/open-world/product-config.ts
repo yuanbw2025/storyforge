@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 export const TEXT_OPEN_WORLD_CALIBRATION_DECISION_IDS_V1 = [
   'OW-CAL-001-default-content-scale',
   'OW-CAL-002-relationship-thresholds',
@@ -125,7 +126,7 @@ export const DEFAULT_TEXT_OPEN_WORLD_CALIBRATION_V1: TextOpenWorldCalibrationCon
 type JsonRecord = Record<string, unknown>
 
 function fail(message: string): never {
-  throw new Error(`[text-open-world-config] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_2ef729ae0a317753afcbe549", `[text-open-world-config] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function record(value: unknown, label: string): JsonRecord {

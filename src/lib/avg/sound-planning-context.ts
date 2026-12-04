@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import { db } from '../db/schema'
 import type { AssembleContextInput } from '../registry/types'
@@ -20,7 +21,7 @@ import { avgAudioProcessingTaskKeyV1 } from './audio-production-contract'
  * catalogue, never whole dialogue, rules/secrets, binary media or local paths. */
 export async function projectAvgSoundPlanningInputsV1(declaration: unknown, source: AvgMediaSourceInputV1) {
   const sound = parseAvgSoundPlanningBriefV1(declaration)
-  if (source.presentation.aspectRatio !== sound.aspectRatio) throw new Error('[avg-sound-context] 画幅不属于准确冻结声音来源')
+  if (source.presentation.aspectRatio !== sound.aspectRatio) throw new SfProjectCopyError("/source_b855a5e40416b17807f0e4e7", '[avg-sound-context] 画幅不属于准确冻结声音来源')
   const scope = await validateAvgSoundPlanningSourcesV1(sound.scope, source)
   return { schema: 'storyforge.avg.sound-planning-inputs' as const, version: 1 as const,
     sourceInputHash: scope.sourceInputHash, scopeHash: await hashProductProductionValueV2(scope),
@@ -34,7 +35,7 @@ export async function projectAvgSoundPlanningInputsV1(declaration: unknown, sour
 export async function readAvgSoundPlanningContextV1(input: AssembleContextInput): Promise<string> {
   const { scope } = input
   if (!scope || input.projectId !== scope.projectId || !input.productBuildId || !input.productProductionId
-    || !input.productProductionTaskKey) throw new Error('[avg-sound-context] 缺少准确Work/Build/任务')
+    || !input.productProductionTaskKey) throw new SfProjectCopyError("/source_33d948df2b9fbccc0e73666b", '[avg-sound-context] 缺少准确Work/Build/任务')
   const build = await db.productBuilds.get(input.productBuildId), production = await db.productProductions.get(input.productProductionId)
   const frozen = !!build && ['validating', 'preview-ready', 'release-ready', 'released'].includes(build.status)
     && !!build.packageHash && !!build.previewHash && !!build.rootTerminalReceiptHash
@@ -42,16 +43,16 @@ export async function readAvgSoundPlanningContextV1(input: AssembleContextInput)
     || !await assertRecordInScope(scope, 'productProductions', production, { owner: 'work' }) || build.productionId !== production.id
     || production.productType !== 'avg' || !frozen && (production.status !== 'producing' || production.currentBuildNumber !== build.buildNumber
       || production.currentBriefRevision !== build.briefRevision || production.controlEpoch !== build.controlEpoch || !['building', 'integrating'].includes(build.status))) {
-    throw new Error('[avg-sound-context] 制作来源已stale或跨Work')
+    throw new SfProjectCopyError("/source_1e66e23205f93f0ab15e4649", '[avg-sound-context] 制作来源已stale或跨Work')
   }
   const row = await db.productProductionBriefs.where('[productionId+revision]').equals([production.id!, build.briefRevision]).first()
   if (!row || !await assertRecordInScope(scope, 'productProductionBriefs', row, { owner: 'work' }) || !(frozen ? ['authorized', 'superseded'] : ['authorized']).includes(row.status)
-    || row.briefHash !== build.briefHash || row.authorizedAt !== build.authorizedAt) throw new Error('[avg-sound-context] 缺少准确授权Brief')
+    || row.briefHash !== build.briefHash || row.authorizedAt !== build.authorizedAt) throw new SfProjectCopyError("/source_f2903fd7826ca8fb76857716", '[avg-sound-context] 缺少准确授权Brief')
   const parsedBrief = parseProductProductionBriefV3(row.briefJson)
-  if (!parsedBrief.avgSoundPlanning || await hashProductProductionValueV2(parsedBrief) !== build.briefHash) throw new Error('[avg-sound-context] 必须保留完整原始声音Brief/hash，不能借用旧图声合同')
+  if (!parsedBrief.avgSoundPlanning || await hashProductProductionValueV2(parsedBrief) !== build.briefHash) throw new SfProjectCopyError("/source_cf6c9f08604f877fa77ba3c6", '[avg-sound-context] 必须保留完整原始声音Brief/hash，不能借用旧图声合同')
   const plan = parseProductProductionPlanV3(build.planJson, parsedBrief, build.briefHash), task = plan.tasks.find(t => t.taskKey === input.productProductionTaskKey)
   if (!task || await hashProductProductionValueV2(plan) !== build.planHash || plan.buildNumber !== build.buildNumber || plan.controlEpoch !== build.controlEpoch
-    || canonicalProductProductionJsonV2(input.productArtifactKeys ?? []) !== canonicalProductProductionJsonV2(task.inputArtifactKeys)) throw new Error('[avg-sound-context] 任务及准确依赖已变化')
+    || canonicalProductProductionJsonV2(input.productArtifactKeys ?? []) !== canonicalProductProductionJsonV2(task.inputArtifactKeys)) throw new SfProjectCopyError("/source_42543fb7ba7cbcd839321706", '[avg-sound-context] 任务及准确依赖已变化')
   const declaration = parseAvgSoundPlanningBrief(parsedBrief.avgSoundPlanning)
   if (declaration.version === 2) {
     const load = () => import('./sound-local-repair-context')
@@ -74,7 +75,7 @@ export async function readAvgSoundPlanningContextV1(input: AssembleContextInput)
     .find(e => task.taskKey === avgAudioProcessingTaskKeyV1(e.domain, e.requirementKey)) : undefined
   const assembly = ['avg-assembly-integrate', 'avg-assembly-verify'].includes(task.kind) && task.executionMode === 'deterministic'
     && task.skillId === null && task.contextProfile === 'avg-sound-planning-v1'
-  if (!proposal && !compilation && !raw && !assembly && !processingEntry || frozen && !raw) throw new Error('[avg-sound-context] 当前任务不属于准确声音生产；封存读取仅重验原音频来源，不授予执行权')
+  if (!proposal && !compilation && !raw && !assembly && !processingEntry || frozen && !raw) throw new SfProjectCopyError("/source_5b0f12c4de9711b3418e7992", '[avg-sound-context] 当前任务不属于准确声音生产；封存读取仅重验原音频来源，不授予执行权')
   // This existing reader checks actual start command, SourcePlan/confirmed
   // Brief, author candidates/receipts and physical source hashes in its own
   // complete snapshot. It does not inherit another Build's adoption authority.
@@ -84,11 +85,11 @@ export async function readAvgSoundPlanningContextV1(input: AssembleContextInput)
   const adopted = compilation || raw || processingEntry ? await readAvgConfirmedSoundPlanV1(sourceInput, frozen) : assembly ? source.soundPlan : null
   const refs = [source.artifact, ...source.scripts.map(s => s.artifact), ...(assembly ? source.authorStage ? [source.authorStage.artifact] : [] : adopted ? [adopted.artifact] : [])]
   if (assembly) {
-    if (!source.authorStage || !adopted || source.soundChoices?.length !== brief.avgSoundPlanning.scope.templates.length) throw new Error('[avg-sound-context] 组装需要全部真实已采用声音及演出')
+    if (!source.authorStage || !adopted || source.soundChoices?.length !== brief.avgSoundPlanning.scope.templates.length) throw new SfProjectCopyError("/source_a8eb03caee79cfc343525bf9", '[avg-sound-context] 组装需要全部真实已采用声音及演出')
     for (const key of task.inputArtifactKeys.filter(k => !refs.some(r => r.artifactKey === k))) {
       const matches = await db.productBuildArtifacts.where('[buildId+artifactKey]').equals([build.id!, key])
         .filter(r => r.status === 'accepted' && r.controlEpoch === build.controlEpoch).toArray()
-      if (matches.length !== 1) throw new Error('[avg-sound-context] 组装依赖缺失或不唯一')
+      if (matches.length !== 1) throw new SfProjectCopyError("/source_47d0819a621402949dcf72f7", '[avg-sound-context] 组装依赖缺失或不唯一')
       const row = await verifyAcceptedProductBuildArtifactV1({ scope, buildId: build.id!, artifactKey: key, version: matches[0].version, contentHash: matches[0].contentHash })
       refs.push({ artifactKey: row.artifactKey, version: row.version, contentHash: row.contentHash })
     }
@@ -102,26 +103,26 @@ export async function readAvgSoundPlanningContextV1(input: AssembleContextInput)
     const rows = await db.productBuildArtifacts.where('[buildId+artifactKey]').equals([build.id!, AVG_SOUND_COMPILED_KEY_V1])
       .filter(r => r.status === 'accepted' && r.controlEpoch === build.controlEpoch).toArray()
     const row = rows[0]
-    if (rows.length !== 1 || !row || canonicalProductProductionJsonV2(compiled) !== row.payloadJson) throw new Error('[avg-sound-context] 需要原producer的准确已编译声音需求')
+    if (rows.length !== 1 || !row || canonicalProductProductionJsonV2(compiled) !== row.payloadJson) throw new SfProjectCopyError("/source_9bd49eea3120eecd63325fbe", '[avg-sound-context] 需要原producer的准确已编译声音需求')
     await exactSoundInput({ artifactKey: row.artifactKey, version: row.version, contentHash: row.contentHash })
     refs.push({ artifactKey: row.artifactKey, version: row.version, contentHash: row.contentHash })
     requirement = compiled.requirements.find(r => processingEntry ? processingEntry.requirementKey === r.template.requirementKey
       : task.taskKey === `avg.sound.generate.${r.template.requirementKey}`)
     if (!requirement || raw && (task.outputArtifactKeys[0] !== `avg.sound.raw.${requirement.template.requirementKey}`
-      || (requirement.dispatch.operation === 'generate-music') !== (task.kind === 'avg-sound-music-generate'))) throw new Error('[avg-sound-context] 原声音任务与准确编译项不一致')
+      || (requirement.dispatch.operation === 'generate-music') !== (task.kind === 'avg-sound-music-generate'))) throw new SfProjectCopyError("/source_6b7cdbb89053b9b160d44902", '[avg-sound-context] 原声音任务与准确编译项不一致')
     if (processingEntry) {
       const key = `avg.sound.raw.${processingEntry.requirementKey}`
       const matches = await db.productBuildArtifacts.where('[buildId+artifactKey]').equals([build.id!, key])
         .filter(r => r.status === 'accepted' && r.controlEpoch === build.controlEpoch).toArray()
-      if (matches.length !== 1) throw new Error('[avg-sound-context] 加工原音频缺失或不唯一')
+      if (matches.length !== 1) throw new SfProjectCopyError("/source_7febee98f084ce9c937a8c50", '[avg-sound-context] 加工原音频缺失或不唯一')
       const original = await verifyAcceptedProductBuildArtifactV1({ scope, buildId: build.id!, artifactKey: key,
         version: matches[0].version, contentHash: matches[0].contentHash })
-      if (!original.producerReceiptHash) throw new Error('[avg-sound-context] 加工缺少原始producer回执')
+      if (!original.producerReceiptHash) throw new SfProjectCopyError("/source_283756a85dc1916de9c6a2ce", '[avg-sound-context] 加工缺少原始producer回执')
       rawForProcessing = { artifactKey: key, version: original.version, contentHash: original.contentHash, producerReceiptHash: original.producerReceiptHash }
       refs.push({ artifactKey: key, version: original.version, contentHash: original.contentHash })
     }
   }
-  if (refs.length !== task.inputArtifactKeys.length || refs.some(r => !task.inputArtifactKeys.includes(r.artifactKey))) throw new Error('[avg-sound-context] 已采用规则/脚本未覆盖准确任务输入')
+  if (refs.length !== task.inputArtifactKeys.length || refs.some(r => !task.inputArtifactKeys.includes(r.artifactKey))) throw new SfProjectCopyError("/source_90b9c628923012d9971e4ec3", '[avg-sound-context] 已采用规则/脚本未覆盖准确任务输入')
   const projected = await projectAvgSoundPlanningInputsV1(brief.avgSoundPlanning, { systemPlan: source.plan,
     scripts: source.scripts.map(s => s.payload), presentation: { aspectRatio: brief.avgSoundPlanning.aspectRatio } })
   const packet = assembly ? { schema: projected.schema, version: projected.version, sourceInputHash: projected.sourceInputHash,
@@ -139,7 +140,7 @@ export async function readAvgSoundPlanningContextV1(input: AssembleContextInput)
   if (!current || !owner || current.stateRevision !== build.stateRevision || current.controlEpoch !== build.controlEpoch
     || current.planHash !== build.planHash || current.briefHash !== build.briefHash || current.status !== build.status
     || owner.status !== production.status || owner.controlEpoch !== production.controlEpoch || owner.currentBriefRevision !== production.currentBriefRevision
-    || owner.currentBuildNumber !== production.currentBuildNumber) throw new Error('[avg-sound-context] 读取期间制作状态已变化')
+    || owner.currentBuildNumber !== production.currentBuildNumber) throw new SfProjectCopyError("/source_8006665652f014c1635ec4ce", '[avg-sound-context] 读取期间制作状态已变化')
   return canonicalProductProductionJsonV2({ ...packet, taskKey: task.taskKey, productionKey: production.productionKey,
     buildNumber: build.buildNumber, controlEpoch: build.controlEpoch, planHash: build.planHash, briefHash: build.briefHash,
     briefRevision: row.revision, sourcePlanHash: row.sourcePlanHash, confirmedBriefHash: row.confirmedBriefHash,

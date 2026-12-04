@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
 import { commitAvgVoiceCommandV1 } from '../lib/avg/runtime-api'
 import { commitAvgOnceAudioCommandV1 } from '../lib/avg/runtime-api'
 import type { AvgOnceAudioActionV1 } from '../lib/avg/once-audio-commands'
@@ -33,7 +34,7 @@ interface AvgGamePlayerState {
 
 function playableManifest(runtimePackage: AnyProductRuntimePackage): AvgPlayableRuntimePackage {
   if (runtimePackage.productType !== 'avg' || !avgRuntimeStage(runtimePackage)) {
-    throw new Error('[avg] 当前可玩来源不是完整 AVG RuntimePackage')
+    throw new SfProjectCopyError("/source_096e2300ef38c123ee43fa95", '[avg] 当前可玩来源不是完整 AVG RuntimePackage')
   }
   return structuredClone(runtimePackage) as AvgPlayableRuntimePackage
 }
@@ -50,7 +51,7 @@ async function library(scope: WorkspaceScope): Promise<AvgLibraryItem[]> {
 
 async function assertSession(scope: WorkspaceScope, id: number): Promise<ProductRuntimeSession> {
   const session = await assertInstanceBinding(id, scope)
-  if (session.kind !== 'avg') throw new Error('[avg] 该存档不是视觉小说存档')
+  if (session.kind !== 'avg') throw new SfProjectCopyError("/source_97e03e113b3216c06e973d19", '[avg] 该存档不是视觉小说存档')
   return session
 }
 
@@ -67,7 +68,7 @@ export const useAvgGamePlayerStore = create<AvgGamePlayerState>((set, get) => {
   let detailRequest = 0, libraryRequest = 0, ownerEpoch = 0, viewRequest = 0, actionRequest = 0
   const owner = () => {
     const scope=get().scope
-    if(!scope)throw new Error('[avg] 请先读取作品')
+    if(!scope)throw new SfProjectCopyError("/source_80276e36ae49f671d1785ba9", '[avg] 请先读取作品')
     return {scope:{...scope},worldGroupId:get().worldGroupId,epoch:ownerEpoch,view:viewRequest}
   }
   const isCurrentOwner = (context:ReturnType<typeof owner>) => context.epoch===ownerEpoch&&context.view===viewRequest
@@ -98,7 +99,7 @@ export const useAvgGamePlayerStore = create<AvgGamePlayerState>((set, get) => {
         : session.productReleaseId != null
           ? { kind: 'release' as const, productReleaseId: session.productReleaseId }
           : null
-      if (!source) throw new Error('[avg] 正式 AVG 存档缺少 Build/Release 可玩来源')
+      if (!source) throw new SfProjectCopyError("/source_0af1440a7919f0e09a955f2d", '[avg] 正式 AVG 存档缺少 Build/Release 可玩来源')
       const resolved = await resolveProductRuntimeSource({ scope, source })
       createdResolver = true
       selectedManifest = playableManifest(resolved.runtimePackage)
@@ -130,7 +131,7 @@ export const useAvgGamePlayerStore = create<AvgGamePlayerState>((set, get) => {
     if (id != null) await details(id,context); else clearSource()
   }
   const act = async (fn: (context:ReturnType<typeof owner>) => Promise<unknown>) => {
-    if(get().loading)throw new Error('[avg] 当前存档正在读取，请等待完成')
+    if(get().loading)throw new SfProjectCopyError("/source_c8092c7dd95b8721bfc2b98b", '[avg] 当前存档正在读取，请等待完成')
     const context=owner(),request=++actionRequest
     set({busy:true,error:''})
     try{await fn(context)}catch(error){if(isCurrentOwner(context))set({error:error instanceof Error?error.message:String(error)});throw error}
@@ -142,7 +143,7 @@ export const useAvgGamePlayerStore = create<AvgGamePlayerState>((set, get) => {
   const transportAct = (sessionId: number, fn: (context:ReturnType<typeof owner>) => Promise<unknown>) => {
     const context = owner()
     const result = transportTail.then(() => {
-      if (!isCurrentOwner(context) || get().selectedSessionId !== sessionId) throw new Error('[avg] 声音回调不属于当前存档')
+      if (!isCurrentOwner(context) || get().selectedSessionId !== sessionId) throw new SfProjectCopyError("/source_3a444ae27e4a4cd98e7e2e2e", '[avg] 声音回调不属于当前存档')
       return act(fn)
     })
     transportTail = result.catch(() => undefined)
@@ -167,7 +168,7 @@ export const useAvgGamePlayerStore = create<AvgGamePlayerState>((set, get) => {
       catch(error){if(request===viewRequest&&isCurrentOwner(context))set({selectedSessionId:null,error:error instanceof Error?error.message:String(error)});throw error}
       finally{if(request===viewRequest&&isCurrentOwner(context))set({loading:false})}
     },
-    start: async (releaseId, title) => { let id = 0; await act(async context => { const item = get().releases.find(row => row.release.id === releaseId); if (!item?.manifest) throw new Error('[avg] 请选择有效发布'); const session = await createAvgGameInstance({ scope: context.scope, productReleaseId: releaseId, title: title || `${item.manifest.definition.title} · 新游戏`, worldGroupId: context.worldGroupId }); id = session.id!; await ensureAutomaticCheckpoint(id); await reload(id,context) }); return id },
+    start: async (releaseId, title) => { let id = 0; await act(async context => { const item = get().releases.find(row => row.release.id === releaseId); if (!item?.manifest) throw new SfProjectCopyError("/source_142c8b404cbee9100065e479", '[avg] 请选择有效发布'); const session = await createAvgGameInstance({ scope: context.scope, productReleaseId: releaseId, title: title || `${item.manifest.definition.title} · 新游戏`, worldGroupId: context.worldGroupId }); id = session.id!; await ensureAutomaticCheckpoint(id); await reload(id,context) }); return id },
     preloadMedia: async (maximumBytes = 64 * 1024 * 1024, windowKeys) => {
       const resolver = get().selectedMediaResolver
       const selected = get().selectedManifest
@@ -177,16 +178,16 @@ export const useAvgGamePlayerStore = create<AvgGamePlayerState>((set, get) => {
         ...(windowKeys ? {retainOnlyRequested:true} : {}) })
       return { urls: result.urls, failures: result.failures }
     },
-    reachBeat: async beatKey => act(async context => { const id = get().selectedSessionId; if (id == null) throw new Error('[avg] 请先开始游戏'); const nodeKey = get().runtimeState.narrative?.currentNodeKey ?? 'unknown'; const visit = get().runtimeState.narrative?.visitedNodeKeys.filter(key => key === nodeKey).length ?? 0; await assertSession(context.scope, id); const base = await readProductRuntimeStateVersion(id); await reachAvgPresentationBeat({ sessionId: id, beatKey, commandId: `avg:beat:${id}:${nodeKey}:${visit}:${beatKey}`, baseSequence: base.sequence, baseStateHash: base.stateHash, snapshotKey: `node:${nodeKey}:visit:${visit}` }); await details(id,context) }),
-    choose: async choiceKey => act(async context => { const id = get().selectedSessionId; if (id == null) throw new Error('[avg] 请先开始游戏'); await assertSession(context.scope, id); const base = await readProductRuntimeStateVersion(id); await commitNarrativeChoice({ sessionId: id, choiceKey, commandId: `avg:choice:${id}:${crypto.randomUUID()}`, baseSequence: base.sequence, baseStateHash: base.stateHash }); await ensureAutomaticCheckpoint(id); await details(id,context) }),
+    reachBeat: async beatKey => act(async context => { const id = get().selectedSessionId; if (id == null) throw new SfProjectCopyError("/source_728f6aec0ce65a905f494b67", '[avg] 请先开始游戏'); const nodeKey = get().runtimeState.narrative?.currentNodeKey ?? 'unknown'; const visit = get().runtimeState.narrative?.visitedNodeKeys.filter(key => key === nodeKey).length ?? 0; await assertSession(context.scope, id); const base = await readProductRuntimeStateVersion(id); await reachAvgPresentationBeat({ sessionId: id, beatKey, commandId: `avg:beat:${id}:${nodeKey}:${visit}:${beatKey}`, baseSequence: base.sequence, baseStateHash: base.stateHash, snapshotKey: `node:${nodeKey}:visit:${visit}` }); await details(id,context) }),
+    choose: async choiceKey => act(async context => { const id = get().selectedSessionId; if (id == null) throw new SfProjectCopyError("/source_728f6aec0ce65a905f494b67", '[avg] 请先开始游戏'); await assertSession(context.scope, id); const base = await readProductRuntimeStateVersion(id); await commitNarrativeChoice({ sessionId: id, choiceKey, commandId: `avg:choice:${id}:${crypto.randomUUID()}`, baseSequence: base.sequence, baseStateHash: base.stateHash }); await ensureAutomaticCheckpoint(id); await details(id,context) }),
     voiceCommand: async input => {
       let generation = ''
       const { expectedSessionId, ...command } = input
-      if (expectedSessionId !== undefined && expectedSessionId !== get().selectedSessionId) throw new Error('[avg] 声音回调不属于当前存档')
+      if (expectedSessionId !== undefined && expectedSessionId !== get().selectedSessionId) throw new SfProjectCopyError("/source_3a444ae27e4a4cd98e7e2e2e", '[avg] 声音回调不属于当前存档')
       await transportAct(expectedSessionId ?? get().selectedSessionId!, async context => {
         const id = get().selectedSessionId
-        if (id == null) throw new Error('[avg] 请先开始游戏')
-        if (expectedSessionId !== undefined && expectedSessionId !== id) throw new Error('[avg] 声音回调不属于当前存档')
+        if (id == null) throw new SfProjectCopyError("/source_728f6aec0ce65a905f494b67", '[avg] 请先开始游戏')
+        if (expectedSessionId !== undefined && expectedSessionId !== id) throw new SfProjectCopyError("/source_3a444ae27e4a4cd98e7e2e2e", '[avg] 声音回调不属于当前存档')
         await assertSession(context.scope, id)
         const base = await readProductRuntimeStateVersion(id)
         const event = await commitAvgVoiceCommandV1({ ...command, sessionId: id, commandId: `avg:voice:${crypto.randomUUID()}`, baseSequence: base.sequence, baseStateHash: base.stateHash })
@@ -212,7 +213,7 @@ export const useAvgGamePlayerStore = create<AvgGamePlayerState>((set, get) => {
       if (command.type === 'start') await transportTail
       return generation
     },
-    actOnItem: async (actionKey, target) => act(async context => { const id = get().selectedSessionId; if (id == null) throw new Error('[avg] 请先开始游戏'); await assertSession(context.scope, id); const base = await readProductRuntimeStateVersion(id); await commitAvgInventoryActionV1({ sessionId: id, actionKey, target, commandId: `avg:item:${id}:${crypto.randomUUID()}`, baseSequence: base.sequence, baseStateHash: base.stateHash }); await details(id,context) }),
+    actOnItem: async (actionKey, target) => act(async context => { const id = get().selectedSessionId; if (id == null) throw new SfProjectCopyError("/source_728f6aec0ce65a905f494b67", '[avg] 请先开始游戏'); await assertSession(context.scope, id); const base = await readProductRuntimeStateVersion(id); await commitAvgInventoryActionV1({ sessionId: id, actionKey, target, commandId: `avg:item:${id}:${crypto.randomUUID()}`, baseSequence: base.sequence, baseStateHash: base.stateHash }); await details(id,context) }),
     recordMediaFailures: async failures => {
       const id = get().selectedSessionId
       const manifest = get().selectedManifest
@@ -229,8 +230,8 @@ export const useAvgGamePlayerStore = create<AvgGamePlayerState>((set, get) => {
         await details(id,context)
       })
     },
-    saveCheckpoint: async name => act(async context => { const id = get().selectedSessionId; if (id == null) throw new Error('[avg] 请先开始游戏'); await assertSession(context.scope,id);await createProductRuntimeCheckpoint({ sessionId: id, name }); await details(id,context) }),
-    forkCheckpoint: async (checkpointId, title) => { let id = 0; await act(async context => { const checkpoint = get().checkpoints.find(row => row.id === checkpointId); if (!checkpoint || !await verifyProductRuntimeCheckpoint(checkpointId)) throw new Error('[avg] 检查点无效'); const child = await branchProductRuntimeSession({ parentSessionId: checkpoint.sessionId, throughSequence: checkpoint.throughSequence, title: title || `AVG 分支 · ${checkpoint.name}` }); id = child.id!; await reload(id,context) }); return id },
+    saveCheckpoint: async name => act(async context => { const id = get().selectedSessionId; if (id == null) throw new SfProjectCopyError("/source_728f6aec0ce65a905f494b67", '[avg] 请先开始游戏'); await assertSession(context.scope,id);await createProductRuntimeCheckpoint({ sessionId: id, name }); await details(id,context) }),
+    forkCheckpoint: async (checkpointId, title) => { let id = 0; await act(async context => { const checkpoint = get().checkpoints.find(row => row.id === checkpointId); if (!checkpoint || !await verifyProductRuntimeCheckpoint(checkpointId)) throw new SfProjectCopyError("/source_7ca135f8b2b783aabebd7185", '[avg] 检查点无效'); const child = await branchProductRuntimeSession({ parentSessionId: checkpoint.sessionId, throughSequence: checkpoint.throughSequence, title: title || `AVG 分支 · ${checkpoint.name}` }); id = child.id!; await reload(id,context) }); return id },
     remove: async id => act(async context => { const selected=get().selectedSessionId;await assertSession(context.scope, id); await deleteProductRuntimeSession(id); await reload(selected === id ? null : undefined,context) }),
   }
 })

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { evaluateCurrentProductEntryV1 } from '../../lib/product/product-catalog'
@@ -70,7 +71,7 @@ export default function SourceUnitConfirmation(props: {scope: WorkspaceScope; dr
   try {
     if (props.draft.sourceUnitsJson !== undefined) {
       saved = parseChatSourceUnitSetV1(JSON.parse(props.draft.sourceUnitsJson))
-      if (!props.settings.sourceReview) throw new Error('请重新确认来源资料')
+      if (!props.settings.sourceReview) throw new SfProjectCopyError("/source_06f1480989c2124dc35dbc14", '请重新确认来源资料')
       validateChatSourceUnitSetForProjectionV1(saved, props.projection, props.settings.sourceReview)
     }
   } catch (cause) {savedIssue = cause instanceof Error ? cause.message : String(cause)}

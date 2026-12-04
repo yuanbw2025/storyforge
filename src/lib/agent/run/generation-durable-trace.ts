@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import type {
   GenerationNodeShadowTrace,
   PreparedGenerationNode,
@@ -67,22 +68,22 @@ export function createGenerationNodeDurableTraceV1(input: {
   }) => Promise<AgentRunSnapshotV1>
   now?: () => number
 }): GenerationNodeDurableTraceV1 {
-  if (input.snapshot.run.id == null) throw new Error('Durable trace 缺少持久化 runId')
+  if (input.snapshot.run.id == null) throw new SfProjectCopyError("/source_615897028c3e4ec2a4664a00", 'Durable trace 缺少持久化 runId')
   if (input.snapshot.projection.state !== 'planned') {
-    throw new Error('Durable trace 只能绑定尚未执行的 planned run')
+    throw new SfProjectCopyError("/source_8075a8c03117e285ce58a823", 'Durable trace 只能绑定尚未执行的 planned run')
   }
   if (input.manifest) {
     if (input.beforeModelEvidence || input.afterModelRespondedEvidence) {
-      throw new Error('Durable trace 不得同时使用旧 ContextManifestV1 与 Gateway evidence hooks')
+      throw new SfProjectCopyError("/source_626077d9f98142eb9db49200", 'Durable trace 不得同时使用旧 ContextManifestV1 与 Gateway evidence hooks')
     }
     if (input.manifest.runId !== input.snapshot.run.id || input.manifest.stepId !== input.stepId) {
-      throw new Error('Durable trace 的 Context Manifest 与 run/step 不匹配')
+      throw new SfProjectCopyError("/source_49f35a90acd3bfd4f05bfe4a", 'Durable trace 的 Context Manifest 与 run/step 不匹配')
     }
     if (
       input.manifest.scope.projectId !== input.snapshot.run.projectId
       || input.manifest.scope.worldGroupId !== (input.snapshot.run.worldGroupId ?? null)
     ) {
-      throw new Error('Durable trace 的 Context Manifest 与 run scope 不匹配')
+      throw new SfProjectCopyError("/source_4d7fc021ef8ee9394379f0c5", 'Durable trace 的 Context Manifest 与 run scope 不匹配')
     }
   }
 
@@ -177,7 +178,7 @@ export function createGenerationNodeDurableTraceV1(input: {
       const outputHash = await hashCanonicalValue(output)
       if (input.afterModelRespondedEvidence) {
         if (modelOutputHash && modelOutputHash !== outputHash) {
-          throw new Error('同一 Gateway attempt 的模型响应已经冻结，不能以不同输出重试候选事务')
+          throw new SfProjectCopyError("/source_2f13f133ca33397de6da18a1", '同一 Gateway attempt 的模型响应已经冻结，不能以不同输出重试候选事务')
         }
         let nextSnapshot = snapshot
         if (!modelOutputHash) {

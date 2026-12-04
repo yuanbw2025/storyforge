@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import { adopt as governedAdopt } from '../registry/adopt'
 import { buildWorldReleaseManifest, createWorldRevision, publishWorldRevision } from './releases'
@@ -11,12 +12,12 @@ async function adopt(input: Parameters<typeof governedAdopt>[0]) {
   const result = await governedAdopt(input)
   if (result.typeErrors.length || result.unknown.length || result.fkErrors.length
     || result.skipped.length || !result.written.length) {
-    throw new Error(`盐脊来源采纳失败：${input.target} ${JSON.stringify({
+    throw ((sfErrorP0, sfErrorP1) => new SfProjectCopyError("/source_2cf2d0e20637458c38913d21", `盐脊来源采纳失败：${sfErrorP0} ${sfErrorP1}`, {p0: sfErrorP0, p1: sfErrorP1}))(`${(input.target)}`, `${(JSON.stringify({
       unknown: result.unknown,
       typeErrors: result.typeErrors,
       fkErrors: result.fkErrors,
       skipped: result.skipped,
-    })}`)
+    }))}`)
   }
   return result
 }
@@ -195,7 +196,7 @@ export async function createSaltRidgeWorldV1(name = '盐脊 · 断流之夜') {
     },
   })
   const categoryId = loreCategory.written[0]?.id
-  if (loreCategory.written.length !== 1 || !categoryId) throw new Error('盐脊地方知识分类采纳失败')
+  if (loreCategory.written.length !== 1 || !categoryId) throw new SfProjectCopyError("/source_fc61b8b2ef9ba460b595bfaa", '盐脊地方知识分类采纳失败')
   const codexSpecs = [
     ['潮脉与潮井', '潮脉在昼夜间推水，中央机与支井共享同一地下水路。', ['世界规则']],
     ['旧引潮机', '集中抽水能短期恢复港口供水，也可能再次压低盆地支井。', ['设施', '主线']],
@@ -284,19 +285,19 @@ const SALT_RIDGE_EDITION_HASHES = new Set([
 export async function verifySaltRidgeShowcaseSourceV1(scope: WorkspaceScope, worldReleaseId: number) {
   const release = await db.worldReleases.get(worldReleaseId)
   if (!release || release.projectId !== scope.projectId || release.worldId !== scope.worldId) {
-    throw new Error('盐脊展示冻结来源不属于该世界')
+    throw new SfProjectCopyError("/source_f807f5e7210d8820f4b4477b", '盐脊展示冻结来源不属于该世界')
   }
   const { sourceWorkCode } = await assertSaltRidgeEdition(release.manifestJson, release.contentHash, release.sourceWorldCode)
   const owners = await db.works.where('worldId').equals(scope.worldId)
     .filter(work => work.projectId === scope.projectId && work.code === sourceWorkCode).toArray()
-  if (owners.length !== 1 || owners[0]?.id == null) throw new Error('盐脊展示冻结作品归属不明确')
+  if (owners.length !== 1 || owners[0]?.id == null) throw new SfProjectCopyError("/source_93fb48160bbdff3187422225", '盐脊展示冻结作品归属不明确')
   return { contentHash: release.contentHash, scope: { ...scope, workId: owners[0].id } }
 }
 
 async function assertSaltRidgeEdition(manifest: unknown, expectedContentHash?: string, expectedWorldCode?: string) {
   const edition = await readWorldReleaseEditionV3({ manifest, expectedContentHash, expectedWorldCode })
   if (!SALT_RIDGE_EDITION_HASHES.has(edition.editionHash) || edition.sourceWorkspaceUid !== SALT_RIDGE_WORKSPACE_UID) {
-    throw new Error('冻结来源与内置盐脊展示作品不一致')
+    throw new SfProjectCopyError("/source_a43cc51f26dc208637ec757f", '冻结来源与内置盐脊展示作品不一致')
   }
   return edition
 }

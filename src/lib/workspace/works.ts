@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { WorkspaceSafetyError } from '../../i18n/workspace-safety'
 /** Work creation and switching inside one workspace semantic scope. */
 import { db } from '../db/schema'
@@ -153,7 +154,7 @@ export async function switchNovelProfile(input: {
     if (!work || work.projectId !== input.projectId) {
       throw new WorkspaceSafetyError('errorWorkWorkspace')
     }
-    if (effectiveWorkKind(work) !== 'novel') throw new Error('[works] 只有小说 Work 可以切换短篇/长篇 Profile')
+    if (effectiveWorkKind(work) !== 'novel') throw new SfProjectCopyError("/source_a4cb6cb6783fc40d2b85dd12", '[works] 只有小说 Work 可以切换短篇/长篇 Profile')
     const world = await db.worlds.get(work.worldId)
     if (!world || world.projectId !== input.projectId) throw new WorkspaceSafetyError('errorWorkWorldRoot')
 
@@ -167,14 +168,14 @@ export async function switchNovelProfile(input: {
         workId: work.id!,
       })
       if (currentWordCount > SHORT_NOVEL_MAX_WORDS) {
-        throw new Error(`[works] 正文已有 ${currentWordCount} 字，超过短篇上限 ${SHORT_NOVEL_MAX_WORDS} 字`)
+        throw ((sfErrorP04, sfErrorP12) => new SfProjectCopyError("/source_b75e860b8a232474ab59d47a", `[works] 正文已有 ${sfErrorP04} 字，超过短篇上限 ${sfErrorP12} 字`, {p0: sfErrorP04, p1: sfErrorP12}))(`${(currentWordCount)}`, `${(SHORT_NOVEL_MAX_WORDS)}`)
       }
     }
 
     const updatedAt = Date.now()
     if (effectiveNovelProfile(work) === 'short' && input.profile === 'long') {
       const tasks = await readOwnedRows<any>({projectId: work.projectId, worldId: work.worldId, workId: work.id!}, 'agentRuns', {owner: 'work'})
-      if (tasks.some(task => ['running', 'paused', 'awaiting_confirmation'].includes(task.status) && task.contractJson?.includes('short:'))) throw new Error('[works] 请先采纳或结束待处理短篇任务，再扩写为长篇')
+      if (tasks.some(task => ['running', 'paused', 'awaiting_confirmation'].includes(task.status) && task.contractJson?.includes('short:'))) throw new SfProjectCopyError("/source_6da0ebd2f724161411b4a96e", '[works] 请先采纳或结束待处理短篇任务，再扩写为长篇')
       const production = await db.shortNovelProductions.where('workId').equals(work.id!).first()
       if (production) await db.shortNovelProductions.update(production.id!, {expandedFromShort: {convertedAt: updatedAt, targetWordCount: work.targetWordCount, productionRevision: production.revision}, updatedAt})
     }
@@ -220,7 +221,7 @@ export type ActiveWorkPatch = Partial<Pick<
 export async function updateWorkspace(projectId: number, data: WorkspacePatch): Promise<void> {
   const allowed = new Set(['name', 'enableMultiWorld', 'productPlatformOptIns'])
   const unknown = Object.keys(data).filter(field => !allowed.has(field))
-  if (unknown.length) throw new Error(`[works] 工作区更新包含非工作区字段：${unknown.join('、')}`)
+  if (unknown.length) throw ((sfErrorP03) => new SfProjectCopyError("/source_dfa9dcc4eea72bb2b57a4fcc", `[works] 工作区更新包含非工作区字段：${sfErrorP03}`, {p0: sfErrorP03}))(`${(unknown.join('、'))}`)
   await db.projects.update(projectId, { ...data, updatedAt: Date.now() })
 }
 
@@ -230,14 +231,14 @@ export async function updateActiveWork(projectId: number, data: ActiveWorkPatch,
   return db.transaction('rw', scopeTransactionTables(db.chapters), async () => {
     const work = await db.works.get(scope.workId)
     if (!work || work.projectId !== projectId || work.worldId !== scope.worldId) {
-      throw new Error('[works] 当前 World/Work 根无效')
+      throw new SfProjectCopyError("/source_19925b2a24d5f4a7a2984c53", '[works] 当前 World/Work 根无效')
     }
     const allowed = new Set([
       'title', 'description', 'genres', 'customGenre', 'status', 'targetWordCount',
       'coverImage', 'writingStyleId', 'methodologyId', 'includeCultivationProgressInAI',
     ])
     const unknown = Object.keys(data).filter(field => !allowed.has(field))
-    if (unknown.length) throw new Error(`[works] 作品更新包含非作品字段：${unknown.join('、')}`)
+    if (unknown.length) throw ((sfErrorP02) => new SfProjectCopyError("/source_9a9613acedb72039bd3a6cfc", `[works] 作品更新包含非作品字段：${sfErrorP02}`, {p0: sfErrorP02}))(`${(unknown.join('、'))}`)
     const workPatch: Partial<Work> = {
       ...data,
       ...(data.genres ? { genres: [...data.genres] } : {}),
@@ -252,9 +253,7 @@ export async function updateActiveWork(projectId: number, data: ActiveWorkPatch,
     if (workPatch.status === 'completed' && kind === 'novel' && profile === 'short') {
       const actualWordCount = await readCanonicalWorkManuscriptWordCount(scope)
       if (actualWordCount < SHORT_NOVEL_MIN_WORDS || actualWordCount > SHORT_NOVEL_MAX_WORDS) {
-        throw new Error(
-          `[works] 短篇实际正文须为 ${SHORT_NOVEL_MIN_WORDS}～${SHORT_NOVEL_MAX_WORDS} 字；当前 ${actualWordCount} 字`,
-        )
+        throw ((sfErrorP0, sfErrorP1, sfErrorP2) => new SfProjectCopyError("/source_e3c1fd7a1991a260aa3a83c4", `[works] 短篇实际正文须为 ${sfErrorP0}～${sfErrorP1} 字；当前 ${sfErrorP2} 字`, {p0: sfErrorP0, p1: sfErrorP1, p2: sfErrorP2}))(`${(SHORT_NOVEL_MIN_WORDS)}`, `${(SHORT_NOVEL_MAX_WORDS)}`, `${(actualWordCount)}`)
       }
       workPatch.currentWordCount = actualWordCount
     }
@@ -274,7 +273,7 @@ export async function selectWorkNarrativeModule(
     if (moduleId != null) {
       const module = await db.narrativeModules.get(moduleId)
       if (!module || !await assertRecordInScope(scope, 'narrativeModules', module)) {
-        throw new Error('[works] 叙事模块不属于当前 scope')
+        throw new SfProjectCopyError("/source_8825b5ee46d1d75164136e2a", '[works] 叙事模块不属于当前 scope')
       }
     }
     await db.works.update(scope.workId, { activeNarrativeModuleId: moduleId, updatedAt: Date.now() })
@@ -293,7 +292,7 @@ export async function updateWorkPostAdoptionPolicyV1(input: {
     !work
     || work.projectId !== input.scope.projectId
     || work.worldId !== input.scope.worldId
-  ) throw new Error('[works] 章后策略不能写入其他 Work')
+  ) throw new SfProjectCopyError("/source_17a2bac1f05b6645fd26acf4", '[works] 章后策略不能写入其他 Work')
   await db.works.update(input.scope.workId, {
     postAdoptionPolicy: input.policy,
     postAdoptionTaskTypes: [...input.taskTypes],
@@ -307,19 +306,19 @@ export async function recordLongformWorkCompletionV1(scope: WorkspaceScope): Pro
   const project = await db.projects.get(scope.projectId)
   const work = await db.works.get(scope.workId)
   if (!project || project.activeWorkId !== scope.workId || !work || work.projectId !== scope.projectId || work.worldId !== scope.worldId
-    || effectiveWorkKind(work) !== 'novel' || effectiveNovelProfile(work) !== 'long') throw new Error('长篇完稿记录与当前作品不匹配。')
+    || effectiveWorkKind(work) !== 'novel' || effectiveNovelProfile(work) !== 'long') throw new SfProjectCopyError("/source_90db8129007c95432f4cb35e", '长篇完稿记录与当前作品不匹配。')
   await db.works.update(scope.workId, { status: 'completed', updatedAt: Date.now() })
 }
 
 /** Manual cover adoption targets an explicit Work, even if another tab changes the active pointer. */
 export async function updateWorkCover(scope: WorkspaceScope, coverImage: string, expectedUpdatedAt: number): Promise<number> {
   if (coverImage && (!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(coverImage) || coverImage.length > 7_000_000)) {
-    throw new Error('封面必须是 5 MB 以内的 PNG、JPEG 或 WebP 图片。')
+    throw new SfProjectCopyError("/source_88e46921b2cf962915aa0d38", '封面必须是 5 MB 以内的 PNG、JPEG 或 WebP 图片。')
   }
   return db.transaction('rw', db.projects, db.worlds, db.works, async () => {
     const current = await resolveScope({ scope })
     const work = await db.works.get(current.workId)
-    if (!work || work.updatedAt !== expectedUpdatedAt) throw new Error('作品已被修改，请重新打开封面后再保存。')
+    if (!work || work.updatedAt !== expectedUpdatedAt) throw new SfProjectCopyError("/source_3c847a7c1ef8d9a3d24da202", '作品已被修改，请重新打开封面后再保存。')
     const updatedAt = Math.max(Date.now(), work.updatedAt + 1)
     await db.works.update(current.workId, { coverImage, updatedAt })
     return updatedAt
@@ -328,7 +327,7 @@ export async function updateWorkCover(scope: WorkspaceScope, coverImage: string,
 
 /** Explicit author rename of a particular Work; never follows another tab's active pointer. */
 export async function updateWorkTitle(scope: WorkspaceScope, title: string): Promise<void> {
-  if (!title.trim() || title.length > 200) throw new Error('请填写 1～200 字的作品名称')
+  if (!title.trim() || title.length > 200) throw new SfProjectCopyError("/source_c34749f269b97b293e0e7ed3", '请填写 1～200 字的作品名称')
   await db.transaction('rw', db.projects, db.worlds, db.works, async () => {
     const current = await resolveScope({ scope })
     await db.works.update(current.workId, { title: title.trim(), updatedAt: Date.now() })

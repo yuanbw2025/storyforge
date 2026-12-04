@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { AdventureEffect, AdventureRequirement } from '../types'
 import {
   parseTextAdventureQuestScriptArtifactV2,
@@ -41,7 +42,7 @@ export function textAdventureQuestRecipientsV3(
 }
 
 function fail(message: string): never {
-  throw new Error(`[text-adventure-quest-settlement] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_fe1cfe16e3c1a17d957db2c8", `[text-adventure-quest-settlement] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 function object(value: unknown, label: string): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) fail(`${label} 必须是对象`)

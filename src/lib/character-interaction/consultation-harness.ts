@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import {assertCurrentProductEntryV1} from '../product/product-catalog'
 import {db} from '../db/schema'
@@ -34,19 +35,19 @@ type Payload = ChatSourceRunPayloadV1<ReturnType<typeof createChatPlanArtifactV2
 async function checked(scope: WorkspaceScope, runId: number) {
   const loaded = await harness.load(scope, runId), payload = loaded.payload as Payload, saved = payload.adoption
   const events = loaded.snapshot.events.filter(event => event.type === 'adoption.committed')
-  if (!!saved !== !!events.length) throw new Error('方案正文与采纳记录不一致')
+  if (!!saved !== !!events.length) throw new SfProjectCopyError("/source_83b525c3dec43bebef7c6f0a", '方案正文与采纳记录不一致')
   if (saved) {
     parseChatAuthoringSettings(saved.settings)
     const candidate = parseChatPlanCandidateV2(payload.result?.candidate, payload.context)
-    if (!saved.fields.length || new Set(saved.fields).size !== saved.fields.length || saved.fields.some(field => !candidate.changes.some(change => change.field === field))) throw new Error('方案采纳字段不属于原候选')
+    if (!saved.fields.length || new Set(saved.fields).size !== saved.fields.length || saved.fields.some(field => !candidate.changes.some(change => change.field === field))) throw new SfProjectCopyError("/source_265173658ba534e799cb2318", '方案采纳字段不属于原候选')
     const values = chatPlanValuesV1(saved.settings)
-    if (saved.revision !== payload.context.draftRevision + 1 || saved.fields.some(field => values[field] !== candidate.changes.find(change => change.field === field)!.value)) throw new Error('方案采纳值与作者选择的候选不一致')
+    if (saved.revision !== payload.context.draftRevision + 1 || saved.fields.some(field => values[field] !== candidate.changes.find(change => change.field === field)!.value)) throw new SfProjectCopyError("/source_6d5d64ecf782ff40f8e7deff", '方案采纳值与作者选择的候选不一致')
     const originalCandidateHash = await hash(payload.result), candidateHash = await hash({originalCandidateHash, fields: saved.fields})
     const postStateHash = await hash({settings: saved.settings, revision: saved.revision}), adoptionHash = await hash({candidateHash, postStateHash})
     if (saved.originalCandidateHash !== originalCandidateHash || saved.candidateHash !== candidateHash || saved.postStateHash !== postStateHash || saved.adoptionHash !== adoptionHash
       || events.length !== 1 || events[0].type !== 'adoption.committed' || events[0].payload.candidateHash !== candidateHash || events[0].payload.adoptionHash !== adoptionHash
       || !loaded.snapshot.events.some(event => event.type === 'candidate.revised' && event.payload.previousCandidateHash === originalCandidateHash && event.payload.candidateHash === candidateHash)
-      || !loaded.snapshot.events.some(event => event.type === 'confirmation.recorded' && event.payload.candidateHash === candidateHash && event.payload.decision === 'adopt')) throw new Error('方案选择、确认或采纳证据不一致')
+      || !loaded.snapshot.events.some(event => event.type === 'confirmation.recorded' && event.payload.candidateHash === candidateHash && event.payload.decision === 'adopt')) throw new SfProjectCopyError("/source_cfafcdba0643b211e09becab", '方案选择、确认或采纳证据不一致')
   }
   return {...loaded, payload}
 }
@@ -95,10 +96,10 @@ export async function readChatConsultationProductionEvidenceV1(scope: WorkspaceS
 async function verify(scope: WorkspaceScope, snapshot: AgentRunSnapshotV1, payload: Payload) {
   if (snapshot.projection.state === 'completed') return
   const saved = payload.adoption
-  if (!saved) throw new Error('方案尚未采纳')
+  if (!saved) throw new SfProjectCopyError("/source_f305437ffe50ffcde4489092", '方案尚未采纳')
   const committed = snapshot.events.find(event => event.type === 'adoption.committed')!
   const event = (await db.agentRunEvents.where('runId').equals(snapshot.run.id).toArray()).find(event => event.sequence === committed.sequence && event.type === 'adoption.committed')
-  if (!event?.id) throw new Error('缺少方案采纳事件身份')
+  if (!event?.id) throw new SfProjectCopyError("/source_5ec301afbda5cb91297d7a91", '缺少方案采纳事件身份')
   if (snapshot.projection.state !== 'verifying') snapshot = await harness.append(scope, snapshot, 'verification.started', {verifierSetVersion: VERIFIER})
   const receipt = await Dexie.waitFor(createVerificationReceiptV1({version: 1, runId: snapshot.run.id, generation: snapshot.projection.generation, contractHash: snapshot.run.contractHash,
     contextManifestHashes: [payload.manifestHash], candidateHashes: [saved.candidateHash], adoptionEventIds: [event.id], postStateHash: saved.postStateHash, verifierSetVersion: VERIFIER, acceptedAt: Date.now(),
@@ -128,7 +129,7 @@ export async function recoverChatConsultationV2(scope: WorkspaceScope, runId: nu
   })
 }
 export async function cancelChatConsultationV2(scope: WorkspaceScope, runId: number) {
-  if ((await readAgentRunV1(scope, runId)).events.some(event => event.type === 'adoption.committed')) throw new Error('方案已采纳，请恢复回执，不能取消已保存修改')
+  if ((await readAgentRunV1(scope, runId)).events.some(event => event.type === 'adoption.committed')) throw new SfProjectCopyError("/source_ea324e6555cdfe2778226da3", '方案已采纳，请恢复回执，不能取消已保存修改')
   return harness.cancel(scope, runId)
 }
 export async function adoptChatConsultationV2(input: {scope: WorkspaceScope; runId: number; expectedCandidateHash: string; fields: readonly ChatPlanFieldV1[];
@@ -136,29 +137,29 @@ export async function adoptChatConsultationV2(input: {scope: WorkspaceScope; run
   const scope = structuredClone(input.scope), fields = [...input.fields].sort(), {runId, expectedCandidateHash} = input
   return harness.withLock(scope, true, async () => {
     const loaded = await checked(scope, runId), payload = loaded.payload
-    if (await hash(payload.result) !== expectedCandidateHash || !payload.result?.candidate) throw new Error('本次方案候选已变化或不能采纳')
+    if (await hash(payload.result) !== expectedCandidateHash || !payload.result?.candidate) throw new SfProjectCopyError("/source_889368f885cfba4e83006f3a", '本次方案候选已变化或不能采纳')
     if (payload.adoption) {
-      if (canonicalStringify(fields) !== canonicalStringify(payload.adoption.fields)) throw new Error('本次运行已经采纳其他字段，请在已保存方案中编辑')
+      if (canonicalStringify(fields) !== canonicalStringify(payload.adoption.fields)) throw new SfProjectCopyError("/source_3c18d0f3487ee4edeb84de14", '本次运行已经采纳其他字段，请在已保存方案中编辑')
       await verify(scope, loaded.snapshot, payload)
       return readChatConsultationV2(scope, runId)
     }
     assertCurrentProductEntryV1('upper.character-interaction')
-    if (loaded.snapshot.projection.state !== 'awaiting_confirmation') throw new Error('本次方案不在等待作者确认状态')
+    if (loaded.snapshot.projection.state !== 'awaiting_confirmation') throw new SfProjectCopyError("/source_19c608a05b1d9ce8ce9ba8a4", '本次方案不在等待作者确认状态')
     const prepared = await prepareChatPlanWriteV2(scope, payload.request, payload.result.candidate, fields)
-    if (await hash(prepared.context) !== await hash(payload.context)) throw new Error('方案或来源已变化，请重新讨论')
+    if (await hash(prepared.context) !== await hash(payload.context)) throw new SfProjectCopyError("/source_266dced0e4f24b5f70cb42af", '方案或来源已变化，请重新讨论')
     const candidateHash = await hash({originalCandidateHash: expectedCandidateHash, fields})
     const postStateHash = await hash({settings: prepared.settings, revision: prepared.expected.revision + 1}), adoptionHash = await hash({candidateHash, postStateHash})
     payload.adoption = {fields, originalCandidateHash: expectedCandidateHash, candidateHash, settings: prepared.settings, revision: prepared.expected.revision + 1, postStateHash, adoptionHash}
     await input.onBoundary?.('before-commit')
     await db.transaction('rw', scopeTransactionTables(db.chatAuthoringDrafts, db.agentRuns, db.agentRunEvents, db.agentRunCheckpoints), async () => {
       let snapshot = await readAgentRunV1(scope, runId)
-      if (snapshot.projection.lastSequence !== loaded.snapshot.projection.lastSequence || snapshot.projection.state !== 'awaiting_confirmation') throw new Error('方案任务已变化，本次没有写入')
+      if (snapshot.projection.lastSequence !== loaded.snapshot.projection.lastSequence || snapshot.projection.state !== 'awaiting_confirmation') throw new SfProjectCopyError("/source_9963730d17911e8bdf75b300", '方案任务已变化，本次没有写入')
       assertCurrentProductEntryV1('upper.character-interaction')
       snapshot = await harness.append(scope, snapshot, 'candidate.revised', {stepId: STEP, attempt: 1, previousCandidateHash: expectedCandidateHash, candidateHash})
       snapshot = await harness.append(scope, snapshot, 'confirmation.recorded', {stepId: STEP, candidateHash, decision: 'adopt'})
       snapshot = await harness.append(scope, snapshot, 'adoption.started', {stepId: STEP, candidateHash, intentHash: adoptionHash})
       const saved = await commitChatPlanWriteV2(prepared)
-      if (await hash({settings: JSON.parse(saved.settingsJson), revision: saved.revision}) !== postStateHash) throw new Error('方案写入结果不一致')
+      if (await hash({settings: JSON.parse(saved.settingsJson), revision: saved.revision}) !== postStateHash) throw new SfProjectCopyError("/source_2a0c45ea5a386df504c5742f", '方案写入结果不一致')
       await input.onBoundary?.('written-in-transaction')
       snapshot = await harness.append(scope, snapshot, 'adoption.committed', {stepId: STEP, candidateHash, adoptionHash})
       snapshot = await harness.checkpoint(scope, snapshot, payload)

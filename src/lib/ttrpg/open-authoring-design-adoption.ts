@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Author-confirmed S2 adoption. The original Run, canonical draft and
  * immutable post-state checkpoint commit together; terminal repair never writes a draft. */
 import Dexie, { type Transaction } from 'dexie'
@@ -43,7 +44,7 @@ export interface TtrpgOpenDesignAdoptionInputV1 {
 }
 interface Authority { transaction: Transaction; scope: WorkspaceScope; revision: number; draftId: number; json: string; settings: Settings; title: string }
 const authorities = new WeakMap<object, Authority>()
-function fail(message: string): never { throw new Error(`[ttrpg-design-adoption] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_f1adb0fe941df44171ca933b", `[ttrpg-design-adoption] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 const equal = (left: unknown, right: unknown) => canonicalStringify(left) === canonicalStringify(right)
 
 /** Only adopt() may delegate this payload while the issuing business transaction

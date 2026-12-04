@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { stableRuntimeJsonV1 } from './runtime-stable-json'
 import type { WorldSemanticResourceSnapshotV1 } from '../context-gateway/world-release-client'
 import {
@@ -211,10 +212,10 @@ export async function buildProductWorldSourceBundleV1(
   const worldName = input.world.name.trim()
   const createdAt = input.release.createdAt
   const worldContentHash = input.release.contentHash
-  if (!worldCode || !worldName) throw new Error('[product-world-source] 语义来源缺少世界身份。')
-  if (!Number.isFinite(createdAt)) throw new Error('[product-world-source] 语义来源创建时间无效。')
+  if (!worldCode || !worldName) throw new SfProjectCopyError("/source_2dc3ba20ab6e0867b1659bcc", '[product-world-source] 语义来源缺少世界身份。')
+  if (!Number.isFinite(createdAt)) throw new SfProjectCopyError("/source_a20c2cd8c9e652ab597ea203", '[product-world-source] 语义来源创建时间无效。')
   if (!/^[0-9a-f]{64}$/.test(worldContentHash)) {
-    throw new Error('[product-world-source] WorldReference content hash 无效。')
+    throw new SfProjectCopyError("/source_3aa81e32826ea71019f69101", '[product-world-source] WorldReference content hash 无效。')
   }
 
   const diagnostics: ProductWorldSourceDiagnosticV1[] = []
@@ -358,9 +359,9 @@ export async function verifyProductWorldSourceBundleV1(bundle: ProductWorldSourc
 export function assertProductWorldSourceBundleSufficientV1(bundle: ProductWorldSourceBundleV1): void {
   const errors = bundle.diagnostics.filter(diagnostic => diagnostic.severity === 'error')
   if (errors.length === 0) return
-  throw new Error(`[product-world-source] 发布世界不能安全进入运行时: ${errors
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_c52fa41221b71cd1fb6936a4", `[product-world-source] 发布世界不能安全进入运行时: ${sfErrorP0}`, {p0: sfErrorP0}))(`${(errors
     .map(diagnostic => `${diagnostic.code}:${diagnostic.message}`)
-    .join('；')}`)
+    .join('；'))}`)
 }
 
 export function parseProductRuntimeCanonSnapshot(value: string): ProductRuntimeCanonSnapshotV1 | null {

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import { generateWorldCode } from '../workspace/identity'
 import { isPublicWorldCode } from './world-identity'
@@ -10,7 +11,7 @@ async function allocatePublicWorldCode(projectId: number): Promise<string> {
     const collision = await db.worlds.where('code').equals(candidate).first()
     if (!collision || collision.projectId === projectId) return candidate
   }
-  throw new Error('[world-promotion] 无法分配唯一世界编号')
+  throw new SfProjectCopyError("/source_ed92145cd696639b8bddddb8", '[world-promotion] 无法分配唯一世界编号')
 }
 
 /**
@@ -21,7 +22,7 @@ async function allocatePublicWorldCode(projectId: number): Promise<string> {
 export async function promoteNovelWorkspaceToWorldEngine(projectId: number): Promise<void> {
   const ownership = await resolveWorkspaceOwnership(projectId)
   if (effectiveWorkKind(ownership.work) !== 'novel') {
-    throw new Error('[world-promotion] 只有长篇或短篇小说可以派生为世界引擎')
+    throw new SfProjectCopyError("/source_0d6c399f09ae1ac91d78e509", '[world-promotion] 只有长篇或短篇小说可以派生为世界引擎')
   }
   if (ownership.project.workspacePurpose === 'world-engine'
     && ownership.world.identityKind === 'world-draft'
@@ -38,7 +39,7 @@ export async function promoteNovelWorkspaceToWorldEngine(projectId: number): Pro
       db.worlds.get(ownership.world.id!),
     ])
     if (!project || !world || world.projectId !== projectId) {
-      throw new Error('[world-promotion] 提升期间工作区作用域发生变化')
+      throw new SfProjectCopyError("/source_1c04e982df5cf32363a4ae97", '[world-promotion] 提升期间工作区作用域发生变化')
     }
     await db.worlds.update(world.id!, {
       identityKind: 'world-draft',

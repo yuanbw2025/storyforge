@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {parseChatVisualDesignV1} from '../character-interaction/visual-design'
 import {parseChatExperienceInfoV1} from '../character-interaction/experience-info'
 import { parseAdventureContent, assertAdventureRuntimeDiceSupportV1 } from '../adventure/runtime'
@@ -109,7 +110,7 @@ const PRODUCT_MODULE_KEYS: Record<ProductionProductKindV1, string[]> = {
 }
 
 function fail(message: string): never {
-  throw new Error(`[product-runtime-package] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_26e7e3b0f2449272958ee9b9", `[product-runtime-package] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function record(value: unknown, label: string): Record<string, unknown> {

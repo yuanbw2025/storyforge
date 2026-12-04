@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {db} from '../db/schema'
 import {canonicalStringify} from '../agent/run/hash'
 import {readAgentRunV1} from '../agent/run/event-store'
@@ -9,7 +10,7 @@ import {CHAT_OPENING_REPAIR_GATE_V2} from './opening-repair-patch'
 import {CHAT_OPENING_OPTION_REPAIR_GATE_V1, type ChatOpeningRepairPlanV5} from './opening-option-repair'
 import {CHAT_OPENING_FACT_CATALOG_KEY, CHAT_OPENING_REFERENCE_GATE_V1, CHAT_OPENING_SOURCE_COMPLETENESS_GATE_V1} from './opening-source-references'
 
-function fail(): never {throw new Error('[chat-opening-repair] 定向修复缺少同一冻结任务的完整原始证据')}
+function fail(): never {throw new SfProjectCopyError("/source_60a3673870d2adf8e9d32ed8", '[chat-opening-repair] 定向修复缺少同一冻结任务的完整原始证据')}
 
 export async function recordChatOpeningRepairV1(input: ProductProductionTaskExecutionInputV1, repair: ChatOpeningRepairPlanV5): Promise<void> {
   if (input.attempt !== 1 || input.taskRunId == null || input.signal.aborted) fail()

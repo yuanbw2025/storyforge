@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   ProductProductionMediaProfileV1,
   ProductProductionScaleV1,
@@ -22,7 +23,7 @@ export function minimumTextAdventureCommercialImageCountV1(
 }
 
 function fail(message: string): never {
-  throw new Error(`[text-adventure-production-brief] ${message}`)
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_0f889031769a6b9a711e008e", `[text-adventure-production-brief] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)
 }
 
 function record(value: unknown, label: string): Record<string, unknown> {

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {CharacterInteractionRuntimeState} from '../types'
 import type {ChatNarrativeTriggerStateV1, ChatNarrativeTriggerV1, ChatTurnDirectionV1} from '../types/chat-narrative'
 
@@ -9,12 +10,12 @@ export function resolveChatTurnAudienceV1(state: CharacterInteractionRuntimeStat
   sourceSequence: number, selected?: string[] | null): Pick<ChatTurnDirectionV1, 'audienceParticipantKeys' | 'conversationMode'> {
   const active = state.activeScene?.activeParticipantKeys ?? []
   if (selected != null && (!selected.length || new Set(selected).size !== selected.length || selected.some(key => !active.includes(key)))) {
-    throw new Error('对话收件人已离场或无效；请等待其回归，或明确更换收件人。')
+    throw new SfProjectCopyError("/source_d54d24838aeeade3c2bc2b6d", '对话收件人已离场或无效；请等待其回归，或明确更换收件人。')
   }
   const message = kind === 'player-response' ? state.messages.find(m => m.eventSequence === sourceSequence && m.role === 'player' && m.supersededBySequence == null) : null
   const listeners = message?.audienceKeys?.filter(key => key !== state.playerKey)
   const audience = (selected ?? active).filter(key => listeners == null || listeners.includes(key))
-  if (!audience.length) throw new Error('当前对话没有能听见该消息的在场角色。')
+  if (!audience.length) throw new SfProjectCopyError("/source_e7e479175d6883c6b5cf66a6", '当前对话没有能听见该消息的在场角色。')
   const privateMessage = message?.playerConversation === 'private' || listeners != null && message?.playerConversation !== 'present'
     && state.profiles.some(profile => !listeners.includes(profile.participantKey))
   return {audienceParticipantKeys: [...audience], conversationMode: selected != null || privateMessage ? 'private' : 'present'}
@@ -35,7 +36,7 @@ export function chatTurnAudienceBoundaryV1(state: CharacterInteractionRuntimeSta
 
 export function assertChatTurnAudienceV1(direction: ConversationBoundary | undefined, playerKey: string, recipients: readonly string[]): void {
   const audience = direction?.audienceParticipantKeys
-  if (audience && recipients.some(key => key !== playerKey && !audience.includes(key))) throw new Error('候选超出本轮私聊或对话的听众范围。')
+  if (audience && recipients.some(key => key !== playerKey && !audience.includes(key))) throw new SfProjectCopyError("/source_9afffd205cdf37a99cf8d7a8", '候选超出本轮私聊或对话的听众范围。')
 }
 
 export function chatTurnAudienceGuidanceV1(direction: ConversationBoundary | undefined) {

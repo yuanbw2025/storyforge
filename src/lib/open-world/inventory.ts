@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   TextOpenWorldEffectStateV1,
   TextOpenWorldParsedModulesV1,
@@ -9,7 +10,7 @@ type Inventory = TextOpenWorldEffectStateV1['inventory']
 type Item = TextOpenWorldParsedModulesV1['items']['items'][number]
 type EquipmentSlots = { weapon: string | null; armor: string | null; accessory: string | null }
 
-function fail(message: string): never { throw new Error(`[text-open-world-inventory] ${message}`) }
+function fail(message: string): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_bab8dda73121a51efb42d1f1", `[text-open-world-inventory] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`) }
 
 export function createInitialTextOpenWorldInventoryV1(modules: TextOpenWorldParsedModulesV1): Pick<Inventory, 'stackQuantities' | 'itemInstances'> {
   const stackQuantities: Record<string, number> = {}

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
 import { HistoryGuardErrorV1 } from '../lib/history/guard-errors'
 /**
  * Store 工厂集合
@@ -379,9 +380,9 @@ export function createProjectSingletonStore<K extends string, T extends ProjectS
         const geographyProof = confirmation?.kind === 'geography-form-save-v1' ? structuredClone(confirmation) : undefined
         const proof = confirmation?.kind === 'natural-field-local-save-v1' ? structuredClone(confirmation) : undefined
         const confirmed = Boolean(proof || geographyProof)
-        if (geographyProof && (table !== 'geographies' || typeof targetScope !== 'object')) throw new Error('地理保存凭据无效。')
-        if (proof && (table !== 'creativeRules' || typeof targetScope !== 'object')) throw new Error('本机保存字段或作用域凭据无效。')
-        if (confirmed && Dexie.currentTransaction) throw new Error('本机保存确认需要独立提交事务。')
+        if (geographyProof && (table !== 'geographies' || typeof targetScope !== 'object')) throw new SfProjectCopyError("/source_a90ab61274eb59ae9b1b9c33", '地理保存凭据无效。')
+        if (proof && (table !== 'creativeRules' || typeof targetScope !== 'object')) throw new SfProjectCopyError("/source_e9cdec0054fc07e7dc46d712", '本机保存字段或作用域凭据无效。')
+        if (confirmed && Dexie.currentTransaction) throw new SfProjectCopyError("/source_369d77103de0a67912cd8c8c", '本机保存确认需要独立提交事务。')
         const proofRequest = proof ? creativeRuleSaveRequestV1(data as Record<string, unknown>, targetScope as WorkspaceScope, proof) : undefined
         const geographyFields = geographyProof ? geographyFormRequestV1(data as Record<string, unknown>, targetScope as WorkspaceScope) : undefined
         let completedGeography: T | undefined
@@ -392,7 +393,7 @@ export function createProjectSingletonStore<K extends string, T extends ProjectS
         const suppliedGroup = (data as { worldGroupId?: number | null }).worldGroupId
         const groupId = spec.worldScoped ? (suppliedGroup !== undefined ? suppliedGroup : state.activeWorldGroupId) : null
         const pendingProjectId = data.projectId ?? (memoryCurrent as { projectId?: number } | null)?.projectId
-        if (pendingProjectId == null) throw new Error('单例保存缺少工作区')
+        if (pendingProjectId == null) throw new SfProjectCopyError("/source_ccfed8b9a032ba583c7a4fe2", '单例保存缺少工作区')
         // Start scope resolution before queue admission, never after a later owner switch.
         const scopeInput = typeof targetScope === 'object' ? { ...targetScope } : targetScope ?? pendingProjectId
         const scopePromise = resolveScopeLike(scopeInput)
@@ -405,9 +406,9 @@ export function createProjectSingletonStore<K extends string, T extends ProjectS
           persist: async () => {
             const projectId = pendingProjectId
             const scope = await scopePromise
-            if (scope.projectId !== projectId) throw new Error('单例保存目标与工作区作用域不一致')
+            if (scope.projectId !== projectId) throw new SfProjectCopyError("/source_66212800af47b319e2ba6dec", '单例保存目标与工作区作用域不一致')
             if (groupId != null && !await assertRecordInScope(scope, 'worldGroups', await db.worldGroups.get(groupId), { owner: 'world' })) {
-              throw new Error('单例保存世界组不属于指定作用域')
+              throw new SfProjectCopyError("/source_90d3cada4e8dd8a437c1f3b4", '单例保存世界组不属于指定作用域')
             }
             const publish = (record: T) => {
               const current = get()
@@ -439,22 +440,22 @@ export function createProjectSingletonStore<K extends string, T extends ProjectS
                 ? (all.find(r => ((r as { worldGroupId?: number | null }).worldGroupId ?? null) === null) ?? all[0])
                 : all.find(r => (r as { worldGroupId?: number | null }).worldGroupId === groupId)) ?? null
               if (geographyProof) {
-                if (all.filter(row => ((row as { worldGroupId?: number | null }).worldGroupId ?? null) === groupId).length > 1) throw new Error('地理分区记录不唯一。')
+                if (all.filter(row => ((row as { worldGroupId?: number | null }).worldGroupId ?? null) === groupId).length > 1) throw new SfProjectCopyError("/source_79b8e2dee30bfcc45f8803fc", '地理分区记录不唯一。')
                 await assertGeographyFormExpectedV1(current as unknown as GeographyFormRecordV1 | null, scope, groupId, geographyProof.expected, geographyFields!, transaction!)
-                if (!current && (data as Record<string, unknown>).overview === '' && !geographyFields!.includes('locations')) throw new Error('尚未填写：空字段未创建记录，不能确认已保存。')
+                if (!current && (data as Record<string, unknown>).overview === '' && !geographyFields!.includes('locations')) throw new SfProjectCopyError("/source_6e267076dae8ad347f239785", '尚未填写：空字段未创建记录，不能确认已保存。')
               }
               if (proof) {
-                if (all.length > 1) throw new Error('创作规则记录不唯一，已保留草稿。')
+                if (all.length > 1) throw new SfProjectCopyError("/source_662e0628233e7b7ecf9ac885", '创作规则记录不唯一，已保留草稿。')
                 await assertCreativeRuleSaveExpectedV1((current ?? undefined) as unknown as CreativeRules | undefined, scope, proof, transaction!)
-                if (!current && proofRequest!.raw === '') throw new Error('尚未填写：空字段未创建记录，不能确认已保存。')
+                if (!current && proofRequest!.raw === '') throw new SfProjectCopyError("/source_6e267076dae8ad347f239785", '尚未填写：空字段未创建记录，不能确认已保存。')
               }
               if (data.id != null && data.id !== current?.id) {
-                throw new Error('单例保存记录不属于指定作用域')
+                throw new SfProjectCopyError("/source_31bfa231a066e0b4535472f2", '单例保存记录不属于指定作用域')
               }
               if (ownerField !== 'projectId') {
                 const supplied = (data as Record<string, unknown>)[ownerField]
                 if (supplied != null && supplied !== scope[ownerField]) {
-                  throw new Error('单例保存不能更改数据 owner')
+                  throw new SfProjectCopyError("/source_e355802b7372474530276b75", '单例保存不能更改数据 owner')
                 }
               }
 
@@ -465,7 +466,7 @@ export function createProjectSingletonStore<K extends string, T extends ProjectS
                   current.id,
                   { ...data, updatedAt: ts } as UpdateSpec<T>,
                 )
-                if (!written) throw new Error('单例保存目标已不存在，请重新读取')
+                if (!written) throw new SfProjectCopyError("/source_b42e6145435c74b8e72a379a", '单例保存目标已不存在，请重新读取')
                 return confirmed ? await writeTable.get(current.id) : { ...current, ...data, updatedAt: ts }
               }
 
@@ -491,21 +492,21 @@ export function createProjectSingletonStore<K extends string, T extends ProjectS
                 assertGeographyFormWrittenV1(record as unknown as GeographyFormRecordV1 | undefined, scope, groupId, geographyProof.expected, data as Record<string, unknown>, geographyFields!)
                 return record
               }
-              if (!record || creativeRuleProofValueV1(proofRequest!.field, (record as unknown as Record<string, unknown>)[proofRequest!.field]) !== proofRequest!.raw) throw new Error('事务内精确保存校验失败。')
+              if (!record || creativeRuleProofValueV1(proofRequest!.field, (record as unknown as Record<string, unknown>)[proofRequest!.field]) !== proofRequest!.raw) throw new SfProjectCopyError("/source_4c699ed1f1e7315b804d5bc2", '事务内精确保存校验失败。')
               return creativeRuleTextWitnessV1(record as unknown as CreativeRules, scope, proofRequest!.field, 'committed-write').then(() => record)
             }))) : await write()
             if (!written) return
             if (geographyProof) {
               const row = await readGeographyFormV1(scope, groupId)
               const committed = assertGeographyFormWrittenV1(row ?? undefined, scope, groupId, geographyProof.expected, data as Record<string, unknown>, geographyFields!)
-              if (committed.id !== written.id || committed.ragDocumentId !== (written as unknown as GeographyFormRecordV1).ragDocumentId) throw new Error('地理提交后记录身份已变化。')
+              if (committed.id !== written.id || committed.ragDocumentId !== (written as unknown as GeographyFormRecordV1).ragDocumentId) throw new SfProjectCopyError("/source_b812a1b7a7957bb4554d69aa", '地理提交后记录身份已变化。')
               completedGeography = committed as unknown as T
               publish(completedGeography)
             } else if (proof) {
               await resolveScopeLike(scope)
               const rows = await readOwnedRows<CreativeRules>(scope, 'creativeRules', { owner: 'work' }), row = rows[0]
               if (rows.length !== 1 || row.id !== written.id || row.ragDocumentId !== (written as unknown as CreativeRules).ragDocumentId
-                || creativeRuleProofValueV1(proofRequest!.field, row[proofRequest!.field]) !== proofRequest!.raw) throw new Error('提交后字段已变化，未确认保存；已保留草稿。')
+                || creativeRuleProofValueV1(proofRequest!.field, row[proofRequest!.field]) !== proofRequest!.raw) throw new SfProjectCopyError("/source_664c3baf579ad9ae2b8851e8", '提交后字段已变化，未确认保存；已保留草稿。')
               completedAck = { kind: 'natural-field-local-save-ack-v1', session: proof.session, generation: proof.generation,
                 witness: await creativeRuleTextWitnessV1(row, scope, proofRequest!.field, 'committed-write') }
               publish(row as unknown as T)

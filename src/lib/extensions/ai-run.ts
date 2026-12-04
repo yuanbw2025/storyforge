@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import { db } from '../db/schema'
 import type { AIConfig, ChatMessage, WorkspaceScope, AgentRunEventTypeV1, AgentRunEventPayloadByTypeV1, AnyAgentRunEventV1 } from '../types'
@@ -46,8 +47,8 @@ function appendAtomic<T extends AgentRunEventTypeV1>(snapshot: AgentRunSnapshotV
   return appendPrivilegedAgentRunEventInTransactionV1(snapshot, { version: 1, runId: snapshot.run.id, projectId: snapshot.run.projectId, worldGroupId: snapshot.run.worldGroupId ?? null, contractHash: snapshot.run.contractHash, generation: snapshot.run.generation, sequence: snapshot.projection.lastSequence + 1, createdAt: Date.now(), type, payload } as AnyAgentRunEventV1)
 }
 export async function generateExtensionCandidate(input: { profileId: number; taskId: string; recordKey: string; instruction: string; aiConfig?: AIConfig; signal?: AbortSignal; runAI?: (messages: ChatMessage[]) => Promise<string> }) {
-  if (!input.aiConfig && !input.runAI) throw new Error('请先配置模型')
-  if (input.instruction.length > 8000) throw new Error('作者要求超过 8000 字符')
+  if (!input.aiConfig && !input.runAI) throw new SfProjectCopyError("/source_b09671ea513f6b5aed14cf18", '请先配置模型')
+  if (input.instruction.length > 8000) throw new SfProjectCopyError("/source_f7e63433c8cfe673e2a1e1b5", '作者要求超过 8000 字符')
   input.signal?.throwIfAborted()
   const registry = await freezeExtensionRegistry(input.profileId, input.taskId, input.recordKey)
   const scope = await domainScope(registry.profile), task = taskOf(registry)
@@ -101,13 +102,13 @@ export async function generateExtensionCandidate(input: { profileId: number; tas
 }
 export async function readExtensionCandidate(scope: WorkspaceScope, runId: number) {
   const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(scope, runId)
-  if (!checkpoint) throw new Error('插件任务检查点不存在')
+  if (!checkpoint) throw new SfProjectCopyError("/source_8fba88e2180d943bca28ead6", '插件任务检查点不存在')
   const raw = checkpoint.resumePayload
   const value = isObject(raw) && ['extension-ai-adopted', 'extension-ai-edited'].includes(String(raw.kind)) ? raw.candidate : raw
-  if (!isObject(value) || value.kind !== 'extension-ai-candidate') throw new Error('请求未完成或结果未知；不会自动重新调用模型')
+  if (!isObject(value) || value.kind !== 'extension-ai-candidate') throw new SfProjectCopyError("/source_7c09d124b4941644b1d6dedf", '请求未完成或结果未知；不会自动重新调用模型')
   const candidate = value as unknown as ExtensionAICandidate
   const { candidateHash, ...body } = candidate
-  if (candidate.version !== 1 || candidateHash !== await hash(body)) throw new Error('插件候选完整性失败')
+  if (candidate.version !== 1 || candidateHash !== await hash(body)) throw new SfProjectCopyError("/source_eac0f511a936857c1f4df01d", '插件候选完整性失败')
   await verifyExtensionRegistry(candidate.registry); parseCreativeArtifactV1(candidate.artifact)
   const historicalOnly = isExtensionHistoryCopy(checkpoint.snapshot, scope, candidate.scope)
   return { snapshot: checkpoint.snapshot, candidate, historicalOnly, draft: isObject(raw) && raw.kind === 'extension-ai-edited' ? String(raw.draft) : candidate.artifact.editableText, adopted: isObject(raw) && raw.kind === 'extension-ai-adopted' ? raw.authorText as string : undefined }
@@ -117,14 +118,14 @@ export async function adoptExtensionCandidate(scope: WorkspaceScope, runId: numb
   // coherent stale check and atomic receipt; there is no model/network work inside.
   return db.transaction('rw', db.tables, async () => {
     const state = await readExtensionCandidate(scope, runId)
-    if (state.historicalOnly) throw new Error('导入的历史副本只能查看，不能继续采纳旧任务')
+    if (state.historicalOnly) throw new SfProjectCopyError("/source_82def1630d0cbd2ed10020d2", '导入的历史副本只能查看，不能继续采纳旧任务')
     let { snapshot } = state
     const { candidate } = state
     if (snapshot.projection.state === 'completed') return snapshot
-    if (snapshot.projection.state !== 'awaiting_confirmation') throw new Error('任务不在可确认状态')
+    if (snapshot.projection.state !== 'awaiting_confirmation') throw new SfProjectCopyError("/source_a7ba7d0506f32129bf80446d", '任务不在可确认状态')
     await assertCurrentExtensionRegistry(candidate.registry)
     const assembled = await assembleContext(contextInput(candidate.registry, scope))
-    if (await hash(assembled.text) !== candidate.contextHash) throw new Error('候选读取的资料已改变，请重新生成或保留为参考，不会覆盖新内容')
+    if (await hash(assembled.text) !== candidate.contextHash) throw new SfProjectCopyError("/source_f7f4ea81f3336812fda32168", '候选读取的资料已改变，请重新生成或保留为参考，不会覆盖新内容')
     const payload: unknown = JSON.parse(authorText)
     const task = taskOf(candidate.registry)
     validateData(candidate.registry.manifest.schemas[task.outputSchema].schema, payload)
@@ -133,7 +134,7 @@ export async function adoptExtensionCandidate(scope: WorkspaceScope, runId: numb
     snapshot = await appendAtomic(snapshot, 'confirmation.recorded', { stepId: STEP, candidateHash: candidate.candidateHash, decision: 'adopt' })
     snapshot = await appendAtomic(snapshot, 'adoption.started', { stepId: STEP, candidateHash: candidate.candidateHash, intentHash })
     const result = await adopt({ projectId: scope.projectId, scope, target: 'extensionRecords', mode: 'add', data: { payload }, extensionSnapshot: candidate.registry })
-    if (result.written.length !== 1) throw new Error('插件候选未完整写入，事务已回滚')
+    if (result.written.length !== 1) throw new SfProjectCopyError("/source_700c65586b4031238edfcd53", '插件候选未完整写入，事务已回滚')
     const row = await db.extensionRecords.get(result.written[0].id)
     const postStateHash = await hash(row), adoptionHash = await hash({ intentHash, postStateHash })
     snapshot = await appendAtomic(snapshot, 'adoption.committed', { stepId: STEP, candidateHash: candidate.candidateHash, adoptionHash })
@@ -147,13 +148,13 @@ export async function adoptExtensionCandidate(scope: WorkspaceScope, runId: numb
 }
 export async function cancelExtensionCandidate(scope: WorkspaceScope, runId: number): Promise<void> {
   const snapshot = await readAgentRunV1(scope, runId)
-  if (!snapshot.contract.executionBindings?.some(binding => binding.skillId === 'extensions.generate')) throw new Error('这不是插件任务')
+  if (!snapshot.contract.executionBindings?.some(binding => binding.skillId === 'extensions.generate')) throw new SfProjectCopyError("/source_cca4cb8075909e586f01fd8d", '这不是插件任务')
   if (!['completed', 'failed', 'cancelled'].includes(snapshot.projection.state)) await append(scope, snapshot, 'run.cancelled', { reason: '作者取消插件任务；未自动重试' })
 }
 
 export async function saveExtensionDraft(scope: WorkspaceScope, runId: number, draft: string): Promise<void> {
   const state = await readExtensionCandidate(scope, runId)
-  if (state.historicalOnly) throw new Error('导入的历史副本只能查看')
-  if (state.snapshot.projection.state !== 'awaiting_confirmation') throw new Error('候选不能编辑')
+  if (state.historicalOnly) throw new SfProjectCopyError("/source_f071705cff3ada0d32040cda", '导入的历史副本只能查看')
+  if (state.snapshot.projection.state !== 'awaiting_confirmation') throw new SfProjectCopyError("/source_a40bfd5e98c259743e89365f", '候选不能编辑')
   await createAgentRunCheckpointV1({ scope, runId, expectedLastSequence: state.snapshot.projection.lastSequence, resumePayload: { version: 1, kind: 'extension-ai-edited', portable: false, candidate: state.candidate, draft } })
 }

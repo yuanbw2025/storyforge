@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {CharacterInteractionRuntimeState} from '../types'
 import {interactionMessageVisibleTo} from './message-visibility'
 import {isChatMessageRetrievableV1} from './narrative-retrieval'
@@ -21,7 +22,7 @@ export const CHAT_MAINTAINED_PAUSE_REVIEWER_V1 = 'chat-narrative-action-review-v
 export const CHAT_MAINTAINED_PAUSE_CHECKS_V1 = [
   'current-pause', 'current-opportunity', 'pending-obligations', 'available-direction', 'player-agency', 'visibility',
 ] as const
-function fail(reason: string): never {throw new Error(`[chat-maintained-pause] ${reason}`)}
+function fail(reason: string): never {throw ((sfErrorP0) => new SfProjectCopyError("/source_387c6f18bf510964e40f4beb", `[chat-maintained-pause] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(reason)}`)}
 function record(value: unknown, keys: string[]) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) fail('维持暂停必须是对象')
   const row = value as Record<string, unknown>

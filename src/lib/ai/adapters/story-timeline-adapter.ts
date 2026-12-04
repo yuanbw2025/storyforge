@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 /**
  * 故事进程年表提取适配器 — Phase 25.5.2-a
  * 从章节正文提取剧情大事。
@@ -41,24 +42,24 @@ export function parseStoryEvents(raw: string): ExtractedStoryEvent[] {
   try {
     parsed = JSON.parse(source)
   } catch {
-    throw new Error('故事年表提取输出不是有效 JSON。')
+    throw new SfProjectCopyError("/source_56e31a60c122b7fbd379c0f4", '故事年表提取输出不是有效 JSON。')
   }
-  if (!Array.isArray(parsed)) throw new Error('故事年表提取输出必须是 JSON 数组。')
+  if (!Array.isArray(parsed)) throw new SfProjectCopyError("/source_4fe0478890edb2b412505e4a", '故事年表提取输出必须是 JSON 数组。')
   return parsed.map((value, index) => {
     if (!value || typeof value !== 'object' || Array.isArray(value)) {
-      throw new Error(`故事年表候选 ${index + 1} 不是对象。`)
+      throw ((sfErrorP03) => new SfProjectCopyError("/source_d90f61da74254ffe4f0855e5", `故事年表候选 ${sfErrorP03} 不是对象。`, {p0: sfErrorP03}))(`${(index + 1)}`)
     }
     const row = value as Record<string, unknown>
     const keys = ['title', 'storyTime', 'importance', 'description'] as const
     if (Object.keys(row).length !== keys.length || Object.keys(row).some(key => !keys.includes(key as typeof keys[number]))) {
-      throw new Error(`故事年表候选 ${index + 1} 字段不在允许闭集。`)
+      throw ((sfErrorP02) => new SfProjectCopyError("/source_a9a06841669a629c24b74fa8", `故事年表候选 ${sfErrorP02} 字段不在允许闭集。`, {p0: sfErrorP02}))(`${(index + 1)}`)
     }
     if (
       typeof row.title !== 'string' || !row.title.trim()
       || typeof row.storyTime !== 'string'
       || !Number.isInteger(row.importance) || (row.importance as number) < 1 || (row.importance as number) > 3
       || typeof row.description !== 'string'
-    ) throw new Error(`故事年表候选 ${index + 1} 字段类型或重要度无效。`)
+    ) throw ((sfErrorP0) => new SfProjectCopyError("/source_cfe6d06ca920abca0c9227a2", `故事年表候选 ${sfErrorP0} 字段类型或重要度无效。`, {p0: sfErrorP0}))(`${(index + 1)}`)
     return {
       title: row.title.trim(),
       storyTime: row.storyTime.trim(),

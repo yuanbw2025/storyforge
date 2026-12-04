@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { parseTtrpgOpenReleaseContinuationV1, type TtrpgOpenReleaseContinuationV1 } from './open-release-continuation-contract'
 import { parseTtrpgOpenStageOpeningReceiptV1, type TtrpgOpenStageOpeningReceiptV1 } from './open-stage-opening-contract'
 import { assertTtrpgOpenVoiceJournalV1, parseTtrpgOpenVoiceRequestV1, type TtrpgOpenVoiceRequestV1 } from './open-voice-request-contract'
@@ -190,7 +191,7 @@ export type TtrpgRuntimeStateV2 = TtrpgRuntimeState & {
 };
 
 function fail(message: string): never {
-  throw new Error(`[ttrpg-open-runtime] ${message}`);
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_5acf767736938bc63ec3714c", `[ttrpg-open-runtime] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`);
 }
 
 function record(value: unknown, label: string): Record<string, unknown> {

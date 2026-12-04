@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3, useProjectCopy as useSfProjectCopy3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -89,7 +90,7 @@ export default function SceneVerifyPanel({ project }: Props) {
         sourceKeys: ['canonAssertions', 'worldview', 'storyCore', 'powerSystem', 'codex', 'historical', 'worldRules', 'locations', 'references', 'manualText'],
       })
       if (currentScope.current !== operationScope) return
-      if (sources.trim() && (!assembled.included.includes('manualText') || assembled.trimmed?.includes('manualText') || assembled.sourceEvidence?.some(source => source.key === 'manualText' && source.delivery === 'truncated'))) throw new Error('本次资料未完整进入上下文预算，请减少材料或缩小研究问题；未发起模型分析。')
+      if (sources.trim() && (!assembled.included.includes('manualText') || assembled.trimmed?.includes('manualText') || assembled.sourceEvidence?.some(source => source.key === 'manualText' && source.delivery === 'truncated'))) throw new SfProjectCopyError("/source_7bd3dc0a349cab91254d3434", '本次资料未完整进入上下文预算，请减少材料或缩小研究问题；未发起模型分析。')
       setReadSources(assembled.segments.map(segment => segment.label).filter(Boolean))
       const part = (key: string) => {
         const idx = assembled.included.indexOf(key)

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {assertInstanceBinding} from '../product/runtime-instances'
 import type {CharacterInteractionRuntimeState, InteractionRuntimeMemory, WorkspaceScope} from '../types'
 import {hasChatMemoryContentReviewV1} from './memory-review-contract'
@@ -46,12 +47,12 @@ export type ChatMemoryManagementActionV1 = {kind: 'accept' | 'reject' | 'disable
 
 export async function readChatMemoryManagementPlanV1(scope: WorkspaceScope, sessionId: number, memoryId: string): Promise<ChatMemoryManagementPlanV1> {
   const owner = await assertInstanceBinding(sessionId, scope)
-  if (owner.kind !== 'character-interaction') throw new Error('记忆管理只属于当前作品的角色聊天存档。')
+  if (owner.kind !== 'character-interaction') throw new SfProjectCopyError("/source_eb0175021f116f60ba1c1da6", '记忆管理只属于当前作品的角色聊天存档。')
   const version = await readProductRuntimeStateVersion(sessionId), runtime = await readProductRuntimeState(sessionId)
-  if (runtime.lastSequence !== version.sequence) throw new Error('聊天已变化，请重新查看记忆。')
+  if (runtime.lastSequence !== version.sequence) throw new SfProjectCopyError("/source_b75354b5cbbde74dcb079c1b", '聊天已变化，请重新查看记忆。')
   const state = runtime.interaction, memory = state?.memories.find(m => m.memoryId === memoryId)
   const view = state && memory && chatMemoryPlayerViewV1(state, memory)
-  if (!view) throw new Error('这条记忆或其共同可见来源不可用。')
+  if (!view) throw new SfProjectCopyError("/source_c8ab7ba4e1bc166c8c988333", '这条记忆或其共同可见来源不可用。')
   return {sessionId, baseSequence: version.sequence, stateHash: version.stateHash, memory: view,
     availableSources: state!.messages.filter(m => m.supersededBySequence == null
       && interactionMessageVisibleTo(m, state!.playerKey) && interactionMessageVisibleTo(m, view.participantKey)).map(m => sourceView(state!, m))}
@@ -61,15 +62,15 @@ export async function readChatMemoryManagementPlanV1(scope: WorkspaceScope, sess
  * explicit player decision. The underlying command repeats CAS atomically. */
 export async function applyChatMemoryManagementPlanV1(scope: WorkspaceScope, plan: ChatMemoryManagementPlanV1, action: ChatMemoryManagementActionV1) {
   const current = await readChatMemoryManagementPlanV1(scope, plan.sessionId, plan.memory.memoryId)
-  if (current.baseSequence !== plan.baseSequence || current.stateHash !== plan.stateHash) throw new Error('聊天或记忆已变化，修正尚未保存。请重新核对来源后提交。')
+  if (current.baseSequence !== plan.baseSequence || current.stateHash !== plan.stateHash) throw new SfProjectCopyError("/source_038597fd25a8bf971f4b836d", '聊天或记忆已变化，修正尚未保存。请重新核对来源后提交。')
   const envelope = {sessionId: current.sessionId, commandId: `chat.memory:${crypto.randomUUID()}`, baseSequence: current.baseSequence, baseStateHash: current.stateHash}
   if (action.kind === 'correct') {
-    if (action.sourceEventSequences.some(s => !current.availableSources.some(m => m.sequence === s))) throw new Error('修正只能引用角色与你共同可见且未被替换的消息。')
+    if (action.sourceEventSequences.some(s => !current.availableSources.some(m => m.sequence === s))) throw new SfProjectCopyError("/source_8f74d09f4e66ef63ba68d700", '修正只能引用角色与你共同可见且未被替换的消息。')
     return correctChatMemory({...envelope, memoryId: current.memory.memoryId, replacementMemoryId: `memory:player:${crypto.randomUUID()}`,
       content: action.content, sourceEventSequences: action.sourceEventSequences, evidenceExcerpt: action.evidenceExcerpt, reason: action.reason})
   }
   if (action.kind === 'accept' || action.kind === 'reject') {
-    if (action.kind === 'accept' && !current.memory.reviewed) throw new Error('这条记忆尚未完成正文检查；请依据原消息修正并采用，或拒绝提议。')
+    if (action.kind === 'accept' && !current.memory.reviewed) throw new SfProjectCopyError("/source_fa92e5aeecba7f28ec21f7b0", '这条记忆尚未完成正文检查；请依据原消息修正并采用，或拒绝提议。')
     return resolveInteractionMemory({...envelope, memoryId: current.memory.memoryId, resolution: action.kind === 'accept' ? 'accepted' : 'rejected'})
   }
   return changeChatMemoryUse({...envelope, memoryId: current.memory.memoryId, action: action.kind,

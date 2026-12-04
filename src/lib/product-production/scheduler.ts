@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
 import { admitsSaltRidgeInstall, type SaltRidgeInstallPermit } from '../salt-ridge/install-admission'
 import { parseProductRuntimePackage } from './runtime-package'
@@ -199,7 +200,7 @@ export function selectProductBuildCompatibilityBaselineV1(input: {
   if (input.parentBuildNumber == null) return null
   if (input.parentBuildNumber >= input.currentBuildNumber
     || !input.priorBuilds.some(row => row.buildNumber === input.parentBuildNumber)) {
-    throw new Error('[product-production-scheduler] compatibility lineage parent Build 缺失')
+    throw new SfProjectCopyError("/source_a77b83820b936dc9bff35395", '[product-production-scheduler] compatibility lineage parent Build 缺失')
   }
   return input.priorBuilds
     .filter(row => row.buildNumber < input.currentBuildNumber && row.packageHash.trim().length > 0)
@@ -407,14 +408,14 @@ export async function prepareLegacyPausedProductBuildV1<T extends ProductBuildRe
       || requireFixedBudgetValueV1(snapshot.contract.budget.maxInputTokens) !== (isTtrpgOpenEmptyMediaTaskV3(task) ? 0 : Math.max(1, task.budgetReservation.inputTokens))
       || requireFixedBudgetValueV1(snapshot.contract.budget.maxOutputTokens) !== (isTtrpgOpenEmptyMediaTaskV3(task) ? 0 : Math.max(1, task.budgetReservation.outputTokens))
       || requireFixedBudgetValueV1(snapshot.contract.budget.maxModelCalls) !== (isTtrpgOpenEmptyMediaTaskV3(task) ? 0 : Math.max(1, task.budgetReservation.modelCalls))) {
-      throw new Error('[product-production-scheduler] 旧暂停 Run 与冻结 Plan/预算不一致，不能恢复')
+      throw new SfProjectCopyError("/source_51f35a7d4b4c259c54b9d336", '[product-production-scheduler] 旧暂停 Run 与冻结 Plan/预算不一致，不能恢复')
     }
     // A complete task candidate deserves its original settlement path.
     // Bounded protocol fragments are retained evidence, not a settled task;
     // they must not hide an unresolved later dispatch during pause recovery.
     if (snapshot.projection.state === 'completed' || snapshot.run.terminalReceiptHash
       || snapshot.events.some(event => event.type === 'candidate.persisted' && event.payload.stepId === taskKey)) {
-      throw new Error('[product-production-scheduler] 旧暂停 Run 存在未结算候选，需先恢复原回执')
+      throw new SfProjectCopyError("/source_0e2e037957bae607d90834f7", '[product-production-scheduler] 旧暂停 Run 存在未结算候选，需先恢复原回执')
     }
     // A sibling can pause after step.started but before preflight updates
     // the claim's attempt=0. Recover the actual attempt from the verified
@@ -423,7 +424,7 @@ export async function prepareLegacyPausedProductBuildV1<T extends ProductBuildRe
     const actualAttempt = entry.attempt || snapshot.projection.steps[taskKey]?.attempt || 0
     if (actualAttempt === 0) {
       if (snapshot.events.some(event => event.type === 'model.requested' || event.type === 'tool.called')) {
-        throw new Error('[product-production-scheduler] 未启动 claim 与实际执行证据不一致，不能恢复')
+        throw new SfProjectCopyError("/source_0f149b720879b82f6edbad70", '[product-production-scheduler] 未启动 claim 与实际执行证据不一致，不能恢复')
       }
       onVerifiedRun?.(snapshot.run)
       continue
@@ -438,7 +439,7 @@ export async function prepareLegacyPausedProductBuildV1<T extends ProductBuildRe
       && event.payload.stepId === taskKey && event.payload.attempt === actualAttempt
     ))
     if (task.executionMode !== 'model' && task.executionMode !== 'deterministic') {
-      throw new Error('[product-production-scheduler] 旧媒资暂停需独立核对 provider 证据')
+      throw new SfProjectCopyError("/source_dcb933d0ab053f03800ecfa8", '[product-production-scheduler] 旧媒资暂停需独立核对 provider 证据')
     }
     const observed = observedTaskClaimUsageV1(entry) ?? await readObservedTaskUsageV1({ scope, snapshot, taskKey, attempt: actualAttempt,
       controlEpoch: binding.controlEpoch, idempotencyKey: entry.idempotencyKey })
@@ -563,7 +564,7 @@ function emptyLedger(attempts: LedgerAttemptV2[] = []): SchedulerLedgerV2 {
 
 function ledgerRecord(value: unknown, label: string): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
-    throw new Error(`[product-production-scheduler] ${label} 必须是对象`)
+    throw ((sfErrorP040) => new SfProjectCopyError("/source_c2b6488e637bad5e36f707ac", `[product-production-scheduler] ${sfErrorP040} 必须是对象`, {p0: sfErrorP040}))(`${(label)}`)
   }
   return value as Record<string, unknown>
 }
@@ -571,20 +572,20 @@ function ledgerRecord(value: unknown, label: string): Record<string, unknown> {
 function exactLedgerKeys(row: Record<string, unknown>, keys: string[], label: string): void {
   const expected = new Set(keys)
   if (Object.keys(row).some(key => !expected.has(key)) || keys.some(key => !(key in row))) {
-    throw new Error(`[product-production-scheduler] ${label} 字段不精确`)
+    throw ((sfErrorP039) => new SfProjectCopyError("/source_5af676f31b8ffa8929a5e558", `[product-production-scheduler] ${sfErrorP039} 字段不精确`, {p0: sfErrorP039}))(`${(label)}`)
   }
 }
 
 function ledgerInteger(value: unknown, label: string, minimum = 0): number {
   if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < minimum) {
-    throw new Error(`[product-production-scheduler] ${label} 整数无效`)
+    throw ((sfErrorP038) => new SfProjectCopyError("/source_f448045eee1c7b7e5f516647", `[product-production-scheduler] ${sfErrorP038} 整数无效`, {p0: sfErrorP038}))(`${(label)}`)
   }
   return value
 }
 
 function ledgerHash(value: unknown, label: string, allowEmpty = false): string {
   if (typeof value !== 'string' || (!isSha256Hash(value) && !(allowEmpty && value === ''))) {
-    throw new Error(`[product-production-scheduler] ${label} hash 无效`)
+    throw ((sfErrorP037) => new SfProjectCopyError("/source_5f6a3f3137c4495dd6838de2", `[product-production-scheduler] ${sfErrorP037} hash 无效`, {p0: sfErrorP037}))(`${(label)}`)
   }
   return value
 }
@@ -596,7 +597,7 @@ function parseLedgerUsage(value: unknown, label: string): ProductProductionTaskU
   ], label)
   const costUsd = row.costUsd === null ? null : row.costUsd
   if (costUsd !== null && (typeof costUsd !== 'number' || !Number.isFinite(costUsd) || costUsd < 0)) {
-    throw new Error(`[product-production-scheduler] ${label}.costUsd 无效`)
+    throw ((sfErrorP036) => new SfProjectCopyError("/source_3d3ee2e281e3ceda421c93f3", `[product-production-scheduler] ${sfErrorP036}.costUsd 无效`, {p0: sfErrorP036}))(`${(label)}`)
   }
   return {
     modelCalls: ledgerInteger(row.modelCalls, `${label}.modelCalls`),
@@ -612,7 +613,7 @@ function parseLedgerUsage(value: unknown, label: string): ProductProductionTaskU
 function parseLedger(value: string): SchedulerLedgerV2 {
   if (value === '{}' || !value.trim()) return emptyLedger()
   let candidate: unknown
-  try { candidate = JSON.parse(value) } catch { throw new Error('[product-production-scheduler] budget ledger JSON 损坏') }
+  try { candidate = JSON.parse(value) } catch { throw new SfProjectCopyError("/source_2d6f04bb297bb808032ddd49", '[product-production-scheduler] budget ledger JSON 损坏') }
   const row = ledgerRecord(candidate, 'budget ledger')
   const legacy = row.version === 1
   exactLedgerKeys(row, [
@@ -620,7 +621,7 @@ function parseLedger(value: string): SchedulerLedgerV2 {
   ], 'budget ledger')
   if (row.schema !== 'storyforge.product-production-budget-ledger' || ![1, 2].includes(Number(row.version))
     || !row.tasks || typeof row.tasks !== 'object' || Array.isArray(row.tasks)) {
-    throw new Error('[product-production-scheduler] budget ledger 基础字段无效')
+    throw new SfProjectCopyError("/source_668569aba54039f8e3b2af09", '[product-production-scheduler] budget ledger 基础字段无效')
   }
   const rootRunId = row.rootRunId === null ? null : ledgerInteger(row.rootRunId, 'rootRunId', 1)
   let rootClaim: SchedulerLedgerV2['rootClaim'] = null
@@ -628,14 +629,14 @@ function parseLedger(value: string): SchedulerLedgerV2 {
     const claim = ledgerRecord(row.rootClaim, 'rootClaim')
     exactLedgerKeys(claim, ['owner', 'expiresAt'], 'rootClaim')
     if (typeof claim.owner !== 'string' || !claim.owner || claim.owner.length > 300) {
-      throw new Error('[product-production-scheduler] rootClaim.owner 无效')
+      throw new SfProjectCopyError("/source_9f209cb29378ec04306dc2ec", '[product-production-scheduler] rootClaim.owner 无效')
     }
     rootClaim = { owner: claim.owner, expiresAt: ledgerInteger(claim.expiresAt, 'rootClaim.expiresAt') }
   }
   const tasks: Record<string, LedgerTaskV1> = {}
   for (const [taskKey, rawTask] of Object.entries(row.tasks as Record<string, unknown>)) {
     if (!/^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/.test(taskKey)) {
-      throw new Error('[product-production-scheduler] ledger taskKey 无效')
+      throw new SfProjectCopyError("/source_0575289cba2af5e51221a2a2", '[product-production-scheduler] ledger taskKey 无效')
     }
     const task = ledgerRecord(rawTask, `tasks.${taskKey}`)
     exactLedgerKeys(task, [
@@ -643,16 +644,16 @@ function parseLedger(value: string): SchedulerLedgerV2 {
       'passedGateIds', 'usage', 'errorCode',
     ], `tasks.${taskKey}`)
     if (!['claimed', 'settled', 'failed'].includes(String(task.status))) {
-      throw new Error(`[product-production-scheduler] tasks.${taskKey}.status 无效`)
+      throw ((sfErrorP035) => new SfProjectCopyError("/source_92ae03b2cf0492f0860ac1ae", `[product-production-scheduler] tasks.${sfErrorP035}.status 无效`, {p0: sfErrorP035}))(`${(taskKey)}`)
     }
     if (!Array.isArray(task.passedGateIds) || task.passedGateIds.length > 100
       || task.passedGateIds.some(gate => typeof gate !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/.test(gate))
       || new Set(task.passedGateIds).size !== task.passedGateIds.length) {
-      throw new Error(`[product-production-scheduler] tasks.${taskKey}.passedGateIds 无效`)
+      throw ((sfErrorP034) => new SfProjectCopyError("/source_0d3db25d32f79aadadaca874", `[product-production-scheduler] tasks.${sfErrorP034}.passedGateIds 无效`, {p0: sfErrorP034}))(`${(taskKey)}`)
     }
     const errorCode = task.errorCode === null ? null : task.errorCode
     if (errorCode !== null && (typeof errorCode !== 'string' || !errorCode || errorCode.length > 300)) {
-      throw new Error(`[product-production-scheduler] tasks.${taskKey}.errorCode 无效`)
+      throw ((sfErrorP033) => new SfProjectCopyError("/source_a1847d6a7412315a40414adf", `[product-production-scheduler] tasks.${sfErrorP033}.errorCode 无效`, {p0: sfErrorP033}))(`${(taskKey)}`)
     }
     tasks[taskKey] = {
       runId: ledgerInteger(task.runId, `tasks.${taskKey}.runId`, 1),
@@ -680,9 +681,9 @@ function parseLedger(value: string): SchedulerLedgerV2 {
         errorCode: task.errorCode,
       }])
     : Array.isArray(row.attempts) ? row.attempts : (() => {
-        throw new Error('[product-production-scheduler] budget ledger attempts 无效')
+        throw new SfProjectCopyError("/source_23b00df8a677113b65d44ac3", '[product-production-scheduler] budget ledger attempts 无效')
       })()
-  if (rawAttempts.length > 20_000) throw new Error('[product-production-scheduler] budget ledger attempts 超限')
+  if (rawAttempts.length > 20_000) throw new SfProjectCopyError("/source_0a0f95611783a4e835fcd59e", '[product-production-scheduler] budget ledger attempts 超限')
   const attempts = rawAttempts.map((rawAttempt, index): LedgerAttemptV2 => {
     const attempt = ledgerRecord(rawAttempt, `attempts[${index}]`)
     exactLedgerKeys(attempt, [
@@ -691,18 +692,18 @@ function parseLedger(value: string): SchedulerLedgerV2 {
       ...('resolution' in attempt ? ['resolution'] : []),
     ], `attempts[${index}]`)
     if (typeof attempt.taskKey !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/.test(attempt.taskKey)) {
-      throw new Error(`[product-production-scheduler] attempts[${index}].taskKey 无效`)
+      throw ((sfErrorP032) => new SfProjectCopyError("/source_def77b8e87ed3f74e358ad14", `[product-production-scheduler] attempts[${sfErrorP032}].taskKey 无效`, {p0: sfErrorP032}))(`${(index)}`)
     }
     if (!['settled', 'failed'].includes(String(attempt.outcome)) || typeof attempt.usageKnown !== 'boolean') {
-      throw new Error(`[product-production-scheduler] attempts[${index}] 终态无效`)
+      throw ((sfErrorP031) => new SfProjectCopyError("/source_30bd2c86d8cc23364490fa27", `[product-production-scheduler] attempts[${sfErrorP031}] 终态无效`, {p0: sfErrorP031}))(`${(index)}`)
     }
     const usage = attempt.usage === null ? null : parseLedgerUsage(attempt.usage, `attempts[${index}].usage`)
     if (attempt.usageKnown && usage === null) {
-      throw new Error(`[product-production-scheduler] attempts[${index}].usageKnown 缺少已知 usage`)
+      throw ((sfErrorP030) => new SfProjectCopyError("/source_12972ed813564016f76842f5", `[product-production-scheduler] attempts[${sfErrorP030}].usageKnown 缺少已知 usage`, {p0: sfErrorP030}))(`${(index)}`)
     }
     const errorCode = attempt.errorCode === null ? null : attempt.errorCode
     if (errorCode !== null && (typeof errorCode !== 'string' || !errorCode || errorCode.length > 300)) {
-      throw new Error(`[product-production-scheduler] attempts[${index}].errorCode 无效`)
+      throw ((sfErrorP029) => new SfProjectCopyError("/source_c0bbba320fcf9cdfc1092b6c", `[product-production-scheduler] attempts[${sfErrorP029}].errorCode 无效`, {p0: sfErrorP029}))(`${(index)}`)
     }
     const resolution = attempt.resolution
     if (resolution !== undefined && ![
@@ -711,7 +712,7 @@ function parseLedger(value: string): SchedulerLedgerV2 {
       'system-released-before-dispatch',
       'system-released-no-usage-reported',
     ].includes(String(resolution))) {
-      throw new Error(`[product-production-scheduler] attempts[${index}].resolution 无效`)
+      throw ((sfErrorP028) => new SfProjectCopyError("/source_c7c61fbc7b886681cc6ea585", `[product-production-scheduler] attempts[${sfErrorP028}].resolution 无效`, {p0: sfErrorP028}))(`${(index)}`)
     }
     return {
       controlEpoch: ledgerInteger(attempt.controlEpoch, `attempts[${index}].controlEpoch`),
@@ -728,7 +729,7 @@ function parseLedger(value: string): SchedulerLedgerV2 {
   })
   const identities = attempts.map(attempt => `${attempt.controlEpoch}:${attempt.runId}:${attempt.attempt}`)
   if (new Set(identities).size !== identities.length) {
-    throw new Error('[product-production-scheduler] budget ledger attempts 身份重复')
+    throw new SfProjectCopyError("/source_83e2958cded173ce8c5cab9e", '[product-production-scheduler] budget ledger attempts 身份重复')
   }
   return {
     schema: 'storyforge.product-production-budget-ledger', version: 2,
@@ -785,7 +786,7 @@ export function projectProductProductionObservedTextLatencyV1(value: string): {
   const modelCalls = samples.reduce((sum, sample) => sum + sample.calls, 0)
   const durationMs = samples.reduce((sum, sample) => sum + sample.durationMs, 0)
   if (!Number.isSafeInteger(modelCalls) || !Number.isSafeInteger(durationMs)) {
-    throw new Error('[product-production-scheduler] observed text latency 总量无效')
+    throw new SfProjectCopyError("/source_334dd15625f3b23de82ec0cc", '[product-production-scheduler] observed text latency 总量无效')
   }
   let cumulative = 0
   const p95 = samples.find(sample => {
@@ -835,7 +836,7 @@ export function resolveProductProductionUnknownResultReservationLedgerV2(input: 
     && attempt.controlEpoch === input.controlEpoch
   ))
   if (!entry) {
-    throw new Error('[product-production-scheduler] unknown-result attempt 与失败证据不一致')
+    throw new SfProjectCopyError("/source_185e5289de07845b7e0b37cc", '[product-production-scheduler] unknown-result attempt 与失败证据不一致')
   }
   if (entry.usageKnown) {
     const usage = entry.usage ?? zeroUsage()
@@ -844,7 +845,7 @@ export function resolveProductProductionUnknownResultReservationLedgerV2(input: 
       ? 'author-confirmed-not-charged'
       : 'author-charged-reservation-upper-bound'
     if (entry.resolution && entry.resolution !== expectedResolution) {
-      throw new Error('[product-production-scheduler] unknown-result attempt 已由另一项作者处置关闭')
+      throw new SfProjectCopyError("/source_85289d9e8a1b98df94bce325", '[product-production-scheduler] unknown-result attempt 已由另一项作者处置关闭')
     }
     return {
       budgetLedgerJson: canonicalProductProductionJsonV2(ledger),
@@ -861,7 +862,7 @@ export function resolveProductProductionUnknownResultReservationLedgerV2(input: 
   }
   const heldUsage = entry.usage
   if (!heldUsage) {
-    throw new Error('[product-production-scheduler] unknown-result attempt 缺少预算预留')
+    throw new SfProjectCopyError("/source_54272833e1d1454f1599ea21", '[product-production-scheduler] unknown-result attempt 缺少预算预留')
   }
   const effectiveDisposition = input.disposition === 'confirmed-not-charged'
     ? 'author-confirmed-not-charged' as const
@@ -960,7 +961,7 @@ function permitsAutomaticTaskRetry(failureCode: string | undefined): boolean {
 function boundedUsage(usage: ProductProductionTaskUsageV1, reservation: ProductTaskBudgetReservationV1): void {
   const violations = productProductionTaskUsageBudgetViolationsV1(usage, reservation)
   if (violations.length > 0) {
-    throw new Error(`[product-production-scheduler] task usage 超出 Plan 预算预留:${violations.join(',')}`)
+    throw ((sfErrorP027) => new SfProjectCopyError("/source_ad519013ed4516f9e1b5f6d8", `[product-production-scheduler] task usage 超出 Plan 预算预留:${sfErrorP027}`, {p0: sfErrorP027}))(`${(violations.join(','))}`)
   }
 }
 
@@ -1044,7 +1045,7 @@ async function assertBuildLifetimeBudgetCapacity(input: {
 }): Promise<void> {
   const current = await currentProductionBuild(input.scope, input.productionId)
   if (current.build.id !== input.buildId || current.build.controlEpoch !== input.controlEpoch) {
-    throw new Error('[product-production-scheduler] Build lifetime budget 复验 epoch 已过期')
+    throw new SfProjectCopyError("/source_3250b9247e5ce827a233eb99", '[product-production-scheduler] Build lifetime budget 复验 epoch 已过期')
   }
   const plan = parseProductProductionPlanV3(
     current.build.planJson, current.brief, current.briefRow.briefHash,
@@ -1055,7 +1056,7 @@ async function assertBuildLifetimeBudgetCapacity(input: {
     if (executing?.status !== 'claimed' || executing.runId !== input.executingAttempt.runId
       || executing.attempt !== input.executingAttempt.attempt
       || executing.idempotencyKey !== input.executingAttempt.idempotencyKey) {
-      throw new Error('[product-production-scheduler] Build lifetime budget 执行 attempt 已过期')
+      throw new SfProjectCopyError("/source_0540278453652de371003dbe", '[product-production-scheduler] Build lifetime budget 执行 attempt 已过期')
     }
     const exceeded = buildLifetimeBudgetExceededFieldsV1({ ledger, plan, brief: current.brief,
       controlEpoch: build.controlEpoch, currentClaim: input.executingAttempt })
@@ -1070,13 +1071,13 @@ async function assertBuildLifetimeBudgetCapacity(input: {
         || build.briefHash !== current.build.briefHash || build.status !== 'building'
         || build.productionId !== input.productionId || production?.controlEpoch !== input.controlEpoch
         || production.status !== 'producing') {
-        throw new Error('[product-production-scheduler] Build lifetime budget 复验授权已停止')
+        throw new SfProjectCopyError("/source_83b1d5c8d4fbf046e4825c37", '[product-production-scheduler] Build lifetime budget 复验授权已停止')
       }
       const checked = check(build)
       const usage = parseLedgerUsage(measured, 'measured-output-claim')
       const previous = observedTaskClaimUsageV1(checked.executing)
       if (previous && canonicalProductProductionJsonV2(previous) !== canonicalProductProductionJsonV2(usage)) {
-        throw new Error('[product-production-scheduler] Build lifetime budget 不可覆写原 attempt 计量')
+        throw new SfProjectCopyError("/source_c518231e18bccac5e01ab5ee", '[product-production-scheduler] Build lifetime budget 不可覆写原 attempt 计量')
       }
       // Publish this measurement before a sibling can check the same space.
       // A rejected response is still billed. Final disposition moves this one
@@ -1085,7 +1086,7 @@ async function assertBuildLifetimeBudgetCapacity(input: {
         checked.ledger.tasks[input.executingAttempt.taskKey] = { ...checked.executing, usage }
         const updatedAt = Date.now()
         const task = plan.tasks.find(value => value.taskKey === input.executingAttempt.taskKey)
-        if (!task) throw new Error('[product-production-scheduler] 计量缺少原 Plan task')
+        if (!task) throw new SfProjectCopyError("/source_341c4801a6cadb97bb50bd31", '[product-production-scheduler] 计量缺少原 Plan task')
         const failedStatus = task.failurePolicy === 'fail-build' ? 'failed' : 'recovery-required'
         const over = checked.exceeded.length > 0
         await db.productBuilds.update(input.buildId, {
@@ -1107,7 +1108,7 @@ async function assertBuildLifetimeBudgetCapacity(input: {
       return checked.exceeded
     })
   if (exceeded.length > 0) {
-    throw new Error(`[product-production-scheduler] Build lifetime budget 不足:${exceeded.join(',')}`)
+    throw ((sfErrorP026) => new SfProjectCopyError("/source_1c7be8e0cd83698599b0d783", `[product-production-scheduler] Build lifetime budget 不足:${sfErrorP026}`, {p0: sfErrorP026}))(`${(exceeded.join(','))}`)
   }
 }
 
@@ -1125,12 +1126,12 @@ function normalizedBindings(
   return task.capabilityRequirementKeys.map(requirementKey => {
     const binding = byKey.get(requirementKey)
     if (!binding || !isSha256Hash(binding.bindingHash) || !binding.adapterId.trim()) {
-      throw new Error(`[product-production-scheduler] 缺少非密钥 capability binding:${requirementKey}`)
+      throw ((sfErrorP025) => new SfProjectCopyError("/source_65ef669199a7cfa7b0ea71b6", `[product-production-scheduler] 缺少非密钥 capability binding:${sfErrorP025}`, {p0: sfErrorP025}))(`${(requirementKey)}`)
     }
     const provider = binding.provider?.trim()
     const model = binding.model?.trim()
     if ((provider && !model) || (!provider && model)) {
-      throw new Error(`[product-production-scheduler] capability provider/model 必须成对冻结:${requirementKey}`)
+      throw ((sfErrorP024) => new SfProjectCopyError("/source_76353326ea57f32e9ef770c5", `[product-production-scheduler] capability provider/model 必须成对冻结:${sfErrorP024}`, {p0: sfErrorP024}))(`${(requirementKey)}`)
     }
     return {
       requirementKey,
@@ -1156,16 +1157,12 @@ function isLocalProceduralMediaTaskV1(
     ? authorizedCreatorImportAdapter ?? 'storyforge.procedural-svg.v1'
     : 'storyforge.procedural-audio.v1'
   if (task.capabilityRequirementKeys.length === 0) {
-    throw new Error(
-      `[product-production-scheduler] ${task.taskKey} 零费用程序化任务缺少 capability 绑定`,
-    )
+    throw ((sfErrorP023) => new SfProjectCopyError("/source_b7f6bd4a94c269f91af1ab5f", `[product-production-scheduler] ${sfErrorP023} 零费用程序化任务缺少 capability 绑定`, {p0: sfErrorP023}))(`${(task.taskKey)}`)
   }
   for (const requirementKey of task.capabilityRequirementKeys) {
     const binding = bindings.find(item => item.requirementKey === requirementKey)
     if (!binding || binding.adapterId !== expectedAdapter || !isSha256Hash(binding.bindingHash)) {
-      throw new Error(
-        `[product-production-scheduler] ${task.taskKey} 未获匹配的本地程序化或Creator导入授权`,
-      )
+      throw ((sfErrorP022) => new SfProjectCopyError("/source_f680cd8858c59e3da1a18536", `[product-production-scheduler] ${sfErrorP022} 未获匹配的本地程序化或Creator导入授权`, {p0: sfErrorP022}))(`${(task.taskKey)}`)
     }
   }
   return true
@@ -1544,7 +1541,7 @@ async function currentProductionBuild(scope: WorkspaceScope, productionId: numbe
   const production = await db.productProductions.get(productionId)
   if (!production || !await assertRecordInScope(scope, 'productProductions', production, { owner: 'work' })
     || production.currentBuildNumber == null || production.currentBriefRevision == null) {
-    throw new Error('[product-production-scheduler] Production/当前 Build 不存在')
+    throw new SfProjectCopyError("/source_0e23610968b9961d63d3e3a0", '[product-production-scheduler] Production/当前 Build 不存在')
   }
   const [build, briefRow] = await Promise.all([
     db.productBuilds.where('[productionId+buildNumber]').equals([production.id!, production.currentBuildNumber]).first(),
@@ -1552,7 +1549,7 @@ async function currentProductionBuild(scope: WorkspaceScope, productionId: numbe
   ])
   if (!build || !briefRow || !await assertRecordInScope(scope, 'productBuilds', build, { owner: 'work' })
     || briefRow.status !== 'authorized' || build.briefHash !== briefRow.briefHash) {
-    throw new Error('[product-production-scheduler] Build/Brief 不满足调度条件')
+    throw new SfProjectCopyError("/source_2b6255b6a438d6558b16ea8c", '[product-production-scheduler] Build/Brief 不满足调度条件')
   }
   const creatorAuthority = briefRow.briefKind === 'text-open-world-creator-v1'
     ? await readTextOpenWorldCreatorDerivedBuildAuthorityV1({ scope, buildId: build.id! })
@@ -1560,7 +1557,7 @@ async function currentProductionBuild(scope: WorkspaceScope, productionId: numbe
   const brief = creatorAuthority?.contracts.executionBrief
     ?? parseProductProductionBriefV3(briefRow.briefJson)
   if (!creatorAuthority && await hashProductProductionValueV2(brief) !== briefRow.briefHash) {
-    throw new Error('[product-production-scheduler] Brief hash 校验失败')
+    throw new SfProjectCopyError("/source_0ad2bd77f78e1d636480ccd5", '[product-production-scheduler] Brief hash 校验失败')
   }
   return {
     production,
@@ -1588,7 +1585,7 @@ async function assertOpenWorldSchedulingSourceInTransactionV1(build: ProductBuil
     || brief.worldId !== build.worldId || brief.workId !== build.workId
     || brief.briefHash !== build.briefHash || production.currentBriefRevision !== build.briefRevision
     || production.currentBuildNumber !== build.buildNumber || production.controlEpoch !== build.controlEpoch) {
-    throw new Error('[product-production-scheduler] 新调度的来源/Build 身份已变化')
+    throw new SfProjectCopyError("/source_9ee4ca2b761a82a17b4933e4", '[product-production-scheduler] 新调度的来源/Build 身份已变化')
   }
   assertTextOpenWorldProductionNewWorkV1(production, brief, '领取新制作任务')
 }
@@ -1685,7 +1682,7 @@ export async function textAdventureInvalidQualityRollbackSourceV1(input: {
   declaredControlEpoch: number
 }): Promise<TextAdventureInvalidQualityRollbackSourceV1 | null> {
   if (!Number.isInteger(input.declaredControlEpoch) || input.declaredControlEpoch < 0) {
-    throw new Error('[product-production-scheduler] 无效审查回滚基线 epoch 无效')
+    throw new SfProjectCopyError("/source_019fe0f5997cc78de3270895", '[product-production-scheduler] 无效审查回滚基线 epoch 无效')
   }
   const originControlEpoch = await invalidTextAdventureQualityReviewRollbackEpochV1({
     buildId: input.buildId,
@@ -1716,7 +1713,7 @@ export async function textAdventureInvalidQualityRollbackSourceV1(input: {
       && await hashProductProductionValueV2(payload) === row.contentHash) verified.push(row)
   }
   if (verified.length !== 1) {
-    throw new Error('[product-production-scheduler] 无效审查原产 row 缺失或不唯一')
+    throw new SfProjectCopyError("/source_699cd5f6a9fdfb2858c0d72f", '[product-production-scheduler] 无效审查原产 row 缺失或不唯一')
   }
   return {
     originControlEpoch,
@@ -1770,7 +1767,7 @@ async function textAdventureParentQualityRollbackContextV1(input: {
     || parentBuild.briefHash !== base.briefHash
     || parentBuild.planHash !== base.planHash
     || parentBuild.controlEpoch !== base.controlEpoch) {
-    throw new Error('[product-production-scheduler] 子 Build 的恢复父链已变化')
+    throw new SfProjectCopyError("/source_bf7075cd5afd6013370f5b39", '[product-production-scheduler] 子 Build 的恢复父链已变化')
   }
   const qualityRollback = await textAdventureInvalidQualityRollbackSourceV1({
     buildId: parentBuild.id,
@@ -1859,11 +1856,11 @@ export async function applyCrossBuildEvolutionReuseV1(input: {
     .where('[productionId+buildNumber]').equals([input.build.productionId, input.build.parentBuildNumber]).first()
   if (!parentBuild || parentBuild.id == null
     || !await assertRecordInScope(input.scope, 'productBuilds', parentBuild, { owner: 'work' })) {
-    throw new Error('[product-production-scheduler] 演化 parent Build 缺失或跨 Work')
+    throw new SfProjectCopyError("/source_b991d9f0be9a9c45c3b69d4c", '[product-production-scheduler] 演化 parent Build 缺失或跨 Work')
   }
   if ((evolution.base.kind === 'build' || evolution.base.kind === 'recovery-build')
     && evolution.base.buildNumber !== parentBuild.buildNumber) {
-    throw new Error('[product-production-scheduler] 演化 impact 与 parent Build 不一致')
+    throw new SfProjectCopyError("/source_b0d61f61dc18b296f7ee228a", '[product-production-scheduler] 演化 impact 与 parent Build 不一致')
   }
   const parentFrozenPlanEpoch = evolution.base.kind === 'recovery-build'
     ? (() => {
@@ -1875,11 +1872,11 @@ export async function applyCrossBuildEvolutionReuseV1(input: {
       || evolution.base.planHash !== parentBuild.planHash
       || (evolution.base.controlEpoch !== parentBuild.controlEpoch
         && evolution.base.controlEpoch !== parentFrozenPlanEpoch))) {
-    throw new Error('[product-production-scheduler] 恢复 Build 的 Brief/Plan/epoch 已变化')
+    throw new SfProjectCopyError("/source_4b818f4e646c05be6e5cba32", '[product-production-scheduler] 恢复 Build 的 Brief/Plan/epoch 已变化')
   }
   const parentBriefRow = await db.productProductionBriefs
     .where('[productionId+revision]').equals([input.build.productionId, parentBuild.briefRevision]).first()
-  if (!parentBriefRow) throw new Error('[product-production-scheduler] 演化 parent Brief 缺失')
+  if (!parentBriefRow) throw new SfProjectCopyError("/source_b5903822270262bf1c0e8a5b", '[product-production-scheduler] 演化 parent Brief 缺失')
   const parentBrief = parseProductProductionBriefV3(parentBriefRow.briefJson)
   const immutableEnvelope = (brief: ProductProductionBriefV3) => brief.ttrpgOpen ? ttrpgOpenEvolutionReuseEnvelopeV1(brief) : ({
     sourceWorldContentHash: brief.source.worldContentHash,
@@ -2201,7 +2198,7 @@ export async function invalidateStaleCarriedTextAdventureVisionClosureV1(input: 
     const build = await db.productBuilds.get(input.buildId)
     if (!build || build.buildNumber !== input.buildNumber || build.controlEpoch !== input.controlEpoch
       || !await assertRecordInScope(input.scope, 'productBuilds', build, { owner: 'work' })) {
-      throw new Error('[product-production-scheduler] vision preflight 失效处理时 Build CAS 已过期')
+      throw new SfProjectCopyError("/source_ebd7b98ee9312c37e717f3c3", '[product-production-scheduler] vision preflight 失效处理时 Build CAS 已过期')
     }
     await db.productBuildArtifacts.where('buildId').equals(input.buildId).and(artifact => (
       artifact.controlEpoch === input.controlEpoch && artifact.status === 'carried-forward'
@@ -2377,7 +2374,7 @@ async function ensureCrossBuildCarryForPersistedPlanV1(input: {
     const sourceBuild = await db.productBuilds.where('[productionId+buildNumber]')
       .equals([input.build.productionId, sourceBuildNumber]).first()
     if (!sourceBuild?.id) {
-      throw new Error(`[product-production-scheduler] persisted reuse 来源 Build 缺失:${sourceBuildNumber}`)
+      throw ((sfErrorP021) => new SfProjectCopyError("/source_446b446e8804b9f3d97da05a", `[product-production-scheduler] persisted reuse 来源 Build 缺失:${sfErrorP021}`, {p0: sfErrorP021}))(`${(sourceBuildNumber)}`)
     }
     const artifactKeys = reusableTasks
       .filter(task => task.reuse!.sourceBuildNumber === sourceBuildNumber)
@@ -2426,7 +2423,7 @@ async function ensurePlan(input: {
 }) {
   let state = await currentProductionBuild(input.scope, input.productionId)
   if (['paused', 'cancelled', 'failed', 'recovery-required', 'archived', 'released'].includes(state.build.status)) {
-    throw new Error(`[product-production-scheduler] Build 状态 ${state.build.status} 不允许调度`)
+    throw ((sfErrorP020) => new SfProjectCopyError("/source_daf1f7b5766ffa9b79690fac", `[product-production-scheduler] Build 状态 ${sfErrorP020} 不允许调度`, {p0: sfErrorP020}))(`${(state.build.status)}`)
   }
   if (state.creatorContracts) assertTextOpenWorldCreatorDraftForNewWorkV1(state.creatorContracts.creatorBrief.draft)
   let currentPlan: ProductProductionPlanV3 | null = null
@@ -2442,7 +2439,7 @@ async function ensurePlan(input: {
           || build.controlEpoch !== state.build.controlEpoch
           || build.planHash !== state.build.planHash
           || build.stateRevision !== state.build.stateRevision) {
-          throw new Error('[product-production-scheduler] Build 启动 CAS 已过期')
+          throw new SfProjectCopyError("/source_b3481278367ff94c12100e02", '[product-production-scheduler] Build 启动 CAS 已过期')
         }
         await assertOpenWorldSchedulingSourceInTransactionV1(build)
         await db.productBuilds.update(build.id!, {
@@ -2477,13 +2474,13 @@ async function ensurePlan(input: {
   if (state.creatorContracts || (state.brief.ttrpgOpen && state.build.planRevision > 0)) {
     const frozenPlanOwner = state.creatorContracts ? 'Creator' : '开放跑团'
     if (!currentPlan || await hashProductProductionValueV2(currentPlan) !== state.build.planHash) {
-      throw new Error(`[product-production-scheduler] ${frozenPlanOwner} Build 的冻结 Plan 缺失或损坏，不能恢复`)
+      throw ((sfErrorP019) => new SfProjectCopyError("/source_f9a4226328fddd1686ba7358", `[product-production-scheduler] ${sfErrorP019} Build 的冻结 Plan 缺失或损坏，不能恢复`, {p0: sfErrorP019}))(`${(frozenPlanOwner)}`)
     }
     if (currentPlan.controlEpoch > state.build.controlEpoch) {
-      throw new Error(`[product-production-scheduler] ${frozenPlanOwner} Build 的 Plan epoch 超前，不能恢复`)
+      throw ((sfErrorP018) => new SfProjectCopyError("/source_6d2ef0f4b1648c9a5719c778", `[product-production-scheduler] ${sfErrorP018} Build 的 Plan epoch 超前，不能恢复`, {p0: sfErrorP018}))(`${(frozenPlanOwner)}`)
     }
     if (input.suppliedPlan) {
-      throw new Error(`[product-production-scheduler] ${frozenPlanOwner} Build 不接受外部 Plan 替换`)
+      throw ((sfErrorP017) => new SfProjectCopyError("/source_f88a56658807959bdf015588", `[product-production-scheduler] ${sfErrorP017} Build 不接受外部 Plan 替换`, {p0: sfErrorP017}))(`${(frozenPlanOwner)}`)
     }
     plan = parseProductProductionPlanV3({
       ...currentPlan,
@@ -2549,7 +2546,7 @@ async function ensurePlan(input: {
     }
   }
   if (plan.controlEpoch !== state.build.controlEpoch || plan.buildNumber !== state.build.buildNumber) {
-    throw new Error('[product-production-scheduler] Plan 与 Build epoch/number 不一致')
+    throw new SfProjectCopyError("/source_a8e0a06c8295ab838034d12c", '[product-production-scheduler] Plan 与 Build epoch/number 不一致')
   }
   const planHash = await hashProductProductionValueV2(plan)
   let commitEpochCarry: Awaited<ReturnType<typeof prepareTextOpenWorldProductBuildEpochCarryV1>> | null = null
@@ -2689,7 +2686,7 @@ async function ensurePlan(input: {
       const failure = parsedObject(state.build.failureJson)
       if (failure.code === 'author-revised-content') {
         const command = (await import('./contracts')).parseProductProductionCommandV1(failure.revisionCommand)
-        if (command.type !== 'resume' || !command.ttrpgContentRevision) throw Error('[ttrpg-content-impact] 缺少原返修授权')
+        if (command.type !== 'resume' || !command.ttrpgContentRevision) throw new SfProjectCopyError("/source_5d7041e5f76b8c28982c1713", '[ttrpg-content-impact] 缺少原返修授权')
         const revision = command.ttrpgContentRevision
         const { inspectTtrpgOpenContentRevisionImpactV1, assertTtrpgOpenContentRevisionImpactV1 } = await import('../ttrpg/open-production-content-revision-impact')
         const impact = await inspectTtrpgOpenContentRevisionImpactV1({ scope: input.scope, buildId: state.build.id!, plan,
@@ -2697,7 +2694,7 @@ async function ensurePlan(input: {
         assertTtrpgOpenContentRevisionImpactV1(impact, revision.expectedImpactHash)
         if (canonicalProductProductionJsonV2(impact.tasks.map(task => task.taskKey).sort())
           !== canonicalProductProductionJsonV2([...invalidatedTaskKeys].sort())) {
-          throw Error('[ttrpg-content-impact] 调度影响与已核对的影响不一致，拒绝开始')
+          throw new SfProjectCopyError("/source_ab3d171d63c5343efd191917", '[ttrpg-content-impact] 调度影响与已核对的影响不一致，拒绝开始')
         }
         await impact.assertCurrent()
       }
@@ -2770,7 +2767,7 @@ async function ensurePlan(input: {
       if (retainedKeys.length > 0) {
         const parent = await db.productBuilds.where('[productionId+buildNumber]')
           .equals([state.build.productionId, state.build.parentBuildNumber!]).first()
-        if (!parent?.id) throw new Error('[text-content-revision] 原视觉合同的父 Build 已丢失')
+        if (!parent?.id) throw new SfProjectCopyError("/source_c4ab582ed6b6255c5e6db5e0", '[text-content-revision] 原视觉合同的父 Build 已丢失')
         await carryForwardProductBuildArtifactsAcrossBuildsV1({ scope: input.scope, sourceBuildId: parent.id,
           targetBuildId: state.build.id!, targetControlEpoch: plan.controlEpoch, artifactKeys: retainedKeys,
           // The verified author command may retain art from a narrative-rejected
@@ -2816,14 +2813,14 @@ async function ensurePlan(input: {
     }
   }
   const outgoing = await db.productBuilds.get(state.build.id!)
-  if (!outgoing) throw new Error('[product-production-scheduler] Plan 提交前 Build 不存在')
+  if (!outgoing) throw new SfProjectCopyError("/source_6121b86ffb7ffad7442d478a", '[product-production-scheduler] Plan 提交前 Build 不存在')
   const claimAccounting = await prepareStoppedClaimAccountingV1(input.scope, outgoing)
   const commitPlan = () => db.transaction('rw', scopeTransactionTables(db.productBuilds, db.productBuildArtifacts, db.productProductions, db.productProductionBriefs, db.agentRuns), async () => {
     const build = await db.productBuilds.get(state.build.id!)
     if (!build || build.controlEpoch !== state.build.controlEpoch || build.stateRevision !== state.build.stateRevision
       || build.planHash !== outgoing.planHash || build.budgetLedgerJson !== outgoing.budgetLedgerJson
       || !await stoppedClaimWitnessesCurrentV1(claimAccounting.witnesses)) {
-      throw new Error('[product-production-scheduler] Plan CAS 已过期')
+      throw new SfProjectCopyError("/source_2243de207dd70ac4b318ef0f", '[product-production-scheduler] Plan CAS 已过期')
     }
     await assertOpenWorldSchedulingSourceInTransactionV1(build)
     await db.productBuildArtifacts.where('buildId').equals(build.id!).filter(row => (
@@ -3865,7 +3862,7 @@ export async function recoveryInvalidatedTaskKeys(input: {
     if (failure.code !== 'author-revised-content') return new Set()
     const build = await db.productBuilds.get(input.buildId)
     if (!build || build.failureJson !== input.failureJson || typeof failure.blockerKey !== 'string') {
-      throw new Error('[ttrpg-content-revision] 修订与当前制作状态不一致')
+      throw new SfProjectCopyError("/source_ba8c1a311dbccb6c6043b6b6", '[ttrpg-content-revision] 修订与当前制作状态不一致')
     }
     await validateProductProductionRecoveryDirectiveV1({
       scope: { projectId: build.projectId, worldId: build.worldId, workId: build.workId },
@@ -3879,7 +3876,7 @@ export async function recoveryInvalidatedTaskKeys(input: {
     if (recovery.code !== 'author-revised-content') return new Set()
     const task = input.plan.tasks.find(row => row.taskKey === recovery.blockerKey)
     if (!task || !resolveProductProductionTaskRecoveryPolicyV1({ productType: input.plan.productType, task }).authorDraftAllowed) {
-      throw new Error('开放世界修订未命中登记的文本岗位')
+      throw new SfProjectCopyError("/source_715d88d26ee99c92af63be32", '开放世界修订未命中登记的文本岗位')
     }
     return expandProductProductionInvalidatedTaskClosureV1(input.plan, [task.taskKey])
   }
@@ -3903,7 +3900,7 @@ export async function recoveryInvalidatedTaskKeys(input: {
       const baseline = (await db.productBuildArtifacts.where('buildId').equals(input.buildId).toArray())
         .find(row => row.artifactKey === recovery.blockerKey && row.version === source?.version && row.contentHash === source?.contentHash)
       if (!baseline || !isTextAdventureClockCapacityRevisionV1(JSON.parse(baseline.payloadJson),
-        JSON.parse(String(recoveryResolution.authorDraftJson)))) throw new Error('时间上限修订证据无效')
+        JSON.parse(String(recoveryResolution.authorDraftJson)))) throw new SfProjectCopyError("/source_5ce97c25a3d5d11d4f03be23", '时间上限修订证据无效')
       return new Set([recovery.blockerKey, ...expandProductProductionInvalidatedTaskClosureV1(input.plan, ['integration.package'])])
     }
     return expandProductProductionInvalidatedTaskClosureV1(input.plan, [recovery.blockerKey])
@@ -4191,11 +4188,11 @@ export async function recoveryInvalidatedTaskKeys(input: {
       || row.workId !== build.workId
       || !['accepted', 'carried-forward', 'invalid'].includes(row.status)
       || !isSha256Hash(row.producerReceiptHash ?? '') || !isSha256Hash(row.contentHash)) {
-      throw new Error(`文字冒险主线地点返修证据缺失或无效:${artifactKey}`)
+      throw ((sfErrorP016) => new SfProjectCopyError("/source_d602608f01b7b52c99cfa88f", `文字冒险主线地点返修证据缺失或无效:${sfErrorP016}`, {p0: sfErrorP016}))(`${(artifactKey)}`)
     }
     const payload = parsedObject(row.payloadJson)
     if (await hashProductProductionValueV2(payload) !== row.contentHash) {
-      throw new Error(`文字冒险主线地点返修工件哈希不符:${artifactKey}`)
+      throw ((sfErrorP015) => new SfProjectCopyError("/source_7d68a603a478525efd15f872", `文字冒险主线地点返修工件哈希不符:${sfErrorP015}`, {p0: sfErrorP015}))(`${(artifactKey)}`)
     }
     return payload
   }
@@ -4223,7 +4220,7 @@ export async function recoveryInvalidatedTaskKeys(input: {
     reviewedMainQuestPlan, reviewedLocationTitles,
   )
   if (recordedQuestLocationIssues.some(recorded => !questLocationIssues.some(issue => issue.detail === recorded.detail))) {
-    throw new Error('文字冒险主线地点返修证据无法重现已签收的冲突')
+    throw new SfProjectCopyError("/source_df0f5ebdc7faccf4056932dc", '文字冒险主线地点返修证据无法重现已签收的冲突')
   }
   const providerBlockingIssues = !reviewEvidenceInvalid && Array.isArray(reviewPayload.issues)
     ? reviewPayload.issues.flatMap(value => {
@@ -4436,7 +4433,7 @@ export async function recoveryInvalidatedTaskKeys(input: {
         return taskKey ? sceneScriptPartKeys(taskKey) : []
       }))
   if (questLocationIssues.length > 0 && !invalidated.has('content.main-quest-plan')) {
-    throw new Error('文字冒险主线地点返修缺少已登记的主线任务')
+    throw new SfProjectCopyError("/source_b666be8654ea947ef2264c2f", '文字冒险主线地点返修缺少已登记的主线任务')
   }
   // The recomputed fix changes objective copy while keeping the frozen
   // locations and scene keys. Keep the existing visual plan when no other
@@ -4476,7 +4473,7 @@ async function ensureRootRun(input: {
       || root.contract.scope.productProduction?.taskKey !== ROOT_TASK_KEY
       || root.contract.scope.productProduction.controlEpoch !== state.build.controlEpoch
       || root.contract.scope.productProduction.planHash !== state.build.planHash) {
-      throw new Error('[product-production-scheduler] root Run 与 Build 不一致')
+      throw new SfProjectCopyError("/source_3e9c79517bffb7331efcd959", '[product-production-scheduler] root Run 与 Build 不一致')
     }
     return { ...state, root, ledger }
   }
@@ -4485,13 +4482,13 @@ async function ensureRootRun(input: {
   await db.transaction('rw', [db.productBuilds, db.productProductions, db.productProductionBriefs], async () => {
     const current = await db.productBuilds.get(state.build.id!)
     if (!current || current.controlEpoch !== state.build.controlEpoch || current.planHash !== state.build.planHash) {
-      throw new Error('[product-production-scheduler] root claim 已过期')
+      throw new SfProjectCopyError("/source_0907b20486de9ece97f2facf", '[product-production-scheduler] root claim 已过期')
     }
     await assertOpenWorldSchedulingSourceInTransactionV1(current)
     const next = parseLedger(current.budgetLedgerJson)
     if (next.rootRunId != null) return
     if (next.rootClaim && next.rootClaim.owner !== claimOwner && next.rootClaim.expiresAt > Date.now()) {
-      throw new Error('[product-production-scheduler] root Run 正由其他调度器创建')
+      throw new SfProjectCopyError("/source_fbedd501fc69586c2179a394", '[product-production-scheduler] root Run 正由其他调度器创建')
     }
     next.rootClaim = { owner: claimOwner, expiresAt: Date.now() + CLAIM_TTL_MS }
     await db.productBuilds.update(current.id!, { budgetLedgerJson: canonicalProductProductionJsonV2(next), updatedAt: Date.now() })
@@ -4501,7 +4498,7 @@ async function ensureRootRun(input: {
   if (ledger.rootRunId != null) {
     return { ...state, build: refreshed!, root: await readAgentRunV1(input.scope, ledger.rootRunId), ledger }
   }
-  if (ledger.rootClaim?.owner !== claimOwner) throw new Error('[product-production-scheduler] root claim 丢失')
+  if (ledger.rootClaim?.owner !== claimOwner) throw new SfProjectCopyError("/source_75b91a3ad2f26d19075bcf43", '[product-production-scheduler] root claim 丢失')
   if (state.production.productType === 'text-open-world') await assertTextOpenWorldBuildNewWorkV1({
     scope: input.scope, productionId: input.productionId, buildId: state.build.id!, operation: '建立制作 Root Run',
   })
@@ -4516,13 +4513,13 @@ async function ensureRootRun(input: {
   root = await append(input.scope, root, 'step.started', { stepId: ROOT_STEP_ID, attempt: 1 })
   await db.transaction('rw', [db.productBuilds, db.productProductions, db.productProductionBriefs], async () => {
     const current = await db.productBuilds.get(state.build.id!)
-    if (!current) throw new Error('[product-production-scheduler] Build 在 root 提交前消失')
+    if (!current) throw new SfProjectCopyError("/source_138d2bb02cf04230c2a2931d", '[product-production-scheduler] Build 在 root 提交前消失')
     await assertOpenWorldSchedulingSourceInTransactionV1(current)
     const next = parseLedger(current.budgetLedgerJson)
     if (next.rootRunId != null && next.rootRunId !== root.run.id) {
-      throw new Error('[product-production-scheduler] 检测到并发 root Run')
+      throw new SfProjectCopyError("/source_02b5fb1a769cc7054a5a15dd", '[product-production-scheduler] 检测到并发 root Run')
     }
-    if (next.rootClaim?.owner !== claimOwner) throw new Error('[product-production-scheduler] root claim 已被替换')
+    if (next.rootClaim?.owner !== claimOwner) throw new SfProjectCopyError("/source_b7e041fbdd537c239be12da9", '[product-production-scheduler] root claim 已被替换')
     next.rootRunId = root.run.id
     next.rootClaim = null
     await db.productBuilds.update(current.id!, { budgetLedgerJson: canonicalProductProductionJsonV2(next), updatedAt: Date.now() })
@@ -4549,11 +4546,11 @@ async function settleCarriedTask(input: {
   candidateHash: string
 }): Promise<void> {
   const receiptHash = input.snapshot.projection.terminalReceiptHash
-  if (!receiptHash) throw new Error('[product-production-scheduler] carried task 缺少 terminal receipt')
+  if (!receiptHash) throw new SfProjectCopyError("/source_b9e9be4fc06edc0aec1cddaa", '[product-production-scheduler] carried task 缺少 terminal receipt')
   await db.transaction('rw', scopeTransactionTables(db.productBuilds, db.productBuildArtifacts), async () => {
     const build = await db.productBuilds.get(input.buildId)
     if (!build || build.controlEpoch !== input.controlEpoch) {
-      throw new Error('[product-production-scheduler] carried task settlement epoch 已过期')
+      throw new SfProjectCopyError("/source_ce06024069024a28f39a2524", '[product-production-scheduler] carried task settlement epoch 已过期')
     }
     const artifacts = (await db.productBuildArtifacts.where('buildId').equals(build.id!).toArray())
       .filter(row => row.controlEpoch === input.controlEpoch
@@ -4561,7 +4558,7 @@ async function settleCarriedTask(input: {
           || (input.task.executionMode === 'human-import' && row.status === 'accepted'))
         && input.task.outputArtifactKeys.includes(row.artifactKey))
     if (artifacts.length !== input.task.outputArtifactKeys.length) {
-      throw new Error(`[product-production-scheduler] carried task 输出不完整:${input.task.taskKey}`)
+      throw ((sfErrorP014) => new SfProjectCopyError("/source_cc4df423bc6acb59e251a3e8", `[product-production-scheduler] carried task 输出不完整:${sfErrorP014}`, {p0: sfErrorP014}))(`${(input.task.taskKey)}`)
     }
     const now = Date.now()
     // Open-world seals bind this zero-call carry Run and follow carriedFrom
@@ -4603,7 +4600,7 @@ async function invalidateCarriedTaskClosureV1(input: {
     const build = await db.productBuilds.get(input.buildId)
     if (!build || build.buildNumber !== input.buildNumber || build.controlEpoch !== input.controlEpoch
       || !await assertRecordInScope(input.scope, 'productBuilds', build, { owner: 'work' })) {
-      throw new Error('[product-production-scheduler] carried closure 失效处理时 Build CAS 已过期')
+      throw new SfProjectCopyError("/source_7a5233be81fcf4fd6ec76f9d", '[product-production-scheduler] carried closure 失效处理时 Build CAS 已过期')
     }
     await db.productBuildArtifacts.where('buildId').equals(input.buildId).and(row => (
       row.controlEpoch === input.controlEpoch && row.status === 'carried-forward'
@@ -4739,7 +4736,7 @@ async function ensureCarriedForwardTaskRuns(input: {
       try {
         if (input.plan.productType === 'text-open-world') {
           const build = await db.productBuilds.get(input.build.id)
-          if (!build) throw new Error('[product-production-scheduler] carry Build 已不存在')
+          if (!build) throw new SfProjectCopyError("/source_060f5598b8564b3b6cb7186c", '[product-production-scheduler] carry Build 已不存在')
           await assertTextOpenWorldBuildNewWorkV1({ scope: input.scope, productionId: build.productionId,
             buildId: build.id!, operation: '建立制作 carry Run' })
         }
@@ -4800,7 +4797,7 @@ async function acceptedInputs(buildId: number, controlEpoch: number, keys: strin
     .filter(row => wanted.has(row.artifactKey) && row.controlEpoch === controlEpoch
       && (row.status === 'accepted' || row.status === 'carried-forward'))
   if (rows.length !== wanted.size || new Set(rows.map(row => row.artifactKey)).size !== wanted.size) {
-    throw new Error('[product-production-scheduler] task 输入 Artifact 缺失、重复或 epoch 过期')
+    throw new SfProjectCopyError("/source_3272cfb6558be136485b89ac", '[product-production-scheduler] task 输入 Artifact 缺失、重复或 epoch 过期')
   }
   return rows.sort((a, b) => a.artifactKey.localeCompare(b.artifactKey))
 }
@@ -4811,14 +4808,14 @@ function validateExecutionResult(
   budget = task.budgetReservation,
 ): void {
   if (!result || !Array.isArray(result.artifacts) || !Array.isArray(result.passedGateIds)) {
-    throw new Error('[product-production-scheduler] executor 返回合同无效')
+    throw new SfProjectCopyError("/source_340a50320cefc0a420e071d0", '[product-production-scheduler] executor 返回合同无效')
   }
   const expected = [...task.outputArtifactKeys].sort()
   const actual = result.artifacts.map(row => row.artifactKey).sort()
   if (expected.length !== actual.length || expected.some((key, index) => key !== actual[index])
     || new Set(result.passedGateIds).size !== result.passedGateIds.length
     || task.acceptanceGateIds.some(gate => !result.passedGateIds.includes(gate))) {
-    throw new Error(`[product-production-scheduler] ${task.taskKey} 输出或 acceptance gates 不完整`)
+    throw ((sfErrorP013) => new SfProjectCopyError("/source_4aa559376fe8e65931e24a8e", `[product-production-scheduler] ${sfErrorP013} 输出或 acceptance gates 不完整`, {p0: sfErrorP013}))(`${(task.taskKey)}`)
   }
   boundedUsage(result.usage, budget)
 }
@@ -4826,12 +4823,12 @@ function validateExecutionResult(
 function parseResumeCandidate(
   value: unknown, task: ProductProductionPlanTaskV3, epoch: number, budget = task.budgetReservation,
 ): ResumeCandidateV1 {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('[product-production-scheduler] checkpoint candidate 缺失')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_03185578e2d9572471cc34f4", '[product-production-scheduler] checkpoint candidate 缺失')
   const candidate = value as ResumeCandidateV1
   if (candidate.schema !== 'storyforge.product-production-task-candidate' || candidate.version !== 1
     || candidate.taskKey !== task.taskKey || candidate.controlEpoch !== epoch
     || !isSha256Hash(candidate.inputHash) || !isSha256Hash(candidate.candidateHash)) {
-    throw new Error('[product-production-scheduler] checkpoint candidate 无效或过期')
+    throw new SfProjectCopyError("/source_18d1934efdc8610dfb8ec3a6", '[product-production-scheduler] checkpoint candidate 无效或过期')
   }
   validateExecutionResult(task, candidate.result, budget)
   return candidate
@@ -4910,7 +4907,7 @@ async function settleLedger(input: {
 }): Promise<void> {
   await db.transaction('rw', db.productBuilds, async () => {
     const build = await db.productBuilds.get(input.buildId)
-    if (!build || build.controlEpoch < input.controlEpoch) throw new Error('[product-production-scheduler] ledger epoch 已过期')
+    if (!build || build.controlEpoch < input.controlEpoch) throw new SfProjectCopyError("/source_12ae2c1acb128e39749a44fe", '[product-production-scheduler] ledger epoch 已过期')
     const ledger = parseLedger(build.budgetLedgerJson)
     const historical = build.controlEpoch !== input.controlEpoch
     const originalClaim = ledger.tasks[input.taskKey]
@@ -4923,16 +4920,16 @@ async function settleLedger(input: {
       && attempt.idempotencyKey === input.entry.idempotencyKey
     ))
     if (historical && (input.entry.status !== 'failed' || !retainsOriginalClaim && !originalAttempt)) {
-      throw new Error('[product-production-scheduler] historical ledger 缺少原 attempt 封账')
+      throw new SfProjectCopyError("/source_322697f9e4b909f9a5efb349", '[product-production-scheduler] historical ledger 缺少原 attempt 封账')
     }
     if (input.requireOriginalAttempt && !retainsOriginalClaim && !originalAttempt) {
-      throw new Error('[product-production-scheduler] late ledger 缺少匹配的原 attempt')
+      throw new SfProjectCopyError("/source_d5324e5694bd6500aa88d8f1", '[product-production-scheduler] late ledger 缺少匹配的原 attempt')
     }
     if (input.entry.status === 'failed' && build.rootTerminalReceiptHash
       && ['preview-ready', 'release-ready', 'released', 'archived'].includes(build.status)) {
       // A terminal receipt already binds the original charge or conservative
       // hold. A late callback cannot mutate those published receipt bytes.
-      if (!originalAttempt) throw new Error('[product-production-scheduler] sealed ledger 缺少原 attempt 封账')
+      if (!originalAttempt) throw new SfProjectCopyError("/source_8af57f92953c71b57ea15bf4", '[product-production-scheduler] sealed ledger 缺少原 attempt 封账')
       return
     }
     const laterClaim = input.entry.status === 'failed' && originalClaim != null
@@ -4967,7 +4964,7 @@ async function readObservedTaskUsageV1(input: {
     exactLedgerKeys(evidence, ['schema', 'version', 'taskKey', 'attempt', 'controlEpoch', 'idempotencyKey', 'usage'], 'observed-task-usage')
     if (evidence.version !== 1 || evidence.taskKey !== input.taskKey || evidence.attempt !== input.attempt
       || evidence.controlEpoch !== input.controlEpoch || evidence.idempotencyKey !== input.idempotencyKey) {
-      throw new Error('[product-production-scheduler] observed usage 与原 attempt 不一致')
+      throw new SfProjectCopyError("/source_e6f85e605da1189888378d2b", '[product-production-scheduler] observed usage 与原 attempt 不一致')
     }
     return parseLedgerUsage(evidence.usage, 'observed-task-usage')
   }
@@ -4984,7 +4981,7 @@ async function prepareStoppedClaimAccountingV1(scope: WorkspaceScope, build: Pro
   if (claims.length === 0) return { ledger, witnesses }
   const plan = parseProductProductionPlanV3(build.planJson)
   if (await hashProductProductionValueV2(plan) !== build.planHash) {
-    throw new Error('[product-production-scheduler] 停止任务的原 Plan 预算 hash 不一致')
+    throw new SfProjectCopyError("/source_009ac56f3faff9230258acb4", '[product-production-scheduler] 停止任务的原 Plan 预算 hash 不一致')
   }
   for (const [taskKey, entry] of claims) {
     if (ledger.attempts.some(row => row.controlEpoch === plan.controlEpoch && row.taskKey === taskKey
@@ -4996,17 +4993,17 @@ async function prepareStoppedClaimAccountingV1(scope: WorkspaceScope, build: Pro
       || boundary.buildNumber !== build.buildNumber || boundary.planHash !== build.planHash
       || boundary.controlEpoch !== plan.controlEpoch || snapshot.run.productBuildId !== build.id
       || snapshot.run.parentRunId !== ledger.rootRunId) {
-      throw new Error('[product-production-scheduler] 停止任务的 claim 与原 Run/Plan 不一致')
+      throw new SfProjectCopyError("/source_7e5d83fe9660c72e8eb5e919", '[product-production-scheduler] 停止任务的 claim 与原 Run/Plan 不一致')
     }
     witnesses.push(snapshot.run)
     const attempt = snapshot.projection.steps[taskKey]?.attempt ?? 0
     if (entry.attempt !== 0 && entry.attempt !== attempt) {
-      throw new Error('[product-production-scheduler] 停止任务的 claim attempt 不一致')
+      throw new SfProjectCopyError("/source_424f1f4a625e1a840cddf5c9", '[product-production-scheduler] 停止任务的 claim attempt 不一致')
     }
     if (attempt === 0) continue
     const start = snapshot.events.find(event => event.type === 'step.started'
       && event.payload.stepId === taskKey && event.payload.attempt === attempt)
-    if (!start) throw new Error('[product-production-scheduler] 停止任务缺少原 attempt 开始证据')
+    if (!start) throw new SfProjectCopyError("/source_5b296630ca1c7f8dabce1d0e", '[product-production-scheduler] 停止任务缺少原 attempt 开始证据')
     const dispatched = costBearing(task) && snapshot.events.some(event => event.sequence > start.sequence
       && (event.type === 'model.requested' || event.type === 'tool.called' && event.payload.toolName === 'game-media-provider'))
     const measured = observedTaskClaimUsageV1(entry) ?? await readObservedTaskUsageV1({ scope, snapshot, taskKey, attempt,
@@ -5046,14 +5043,14 @@ async function acceptCandidate(input: {
   candidate: ResumeCandidateV1
 }): Promise<void> {
   const receiptHash = input.snapshot.projection.terminalReceiptHash
-  if (!receiptHash) throw new Error('[product-production-scheduler] task Run 尚无 terminal receipt')
+  if (!receiptHash) throw new SfProjectCopyError("/source_6e4f594690a9b1f4c850dc05", '[product-production-scheduler] task Run 尚无 terminal receipt')
   if (input.task.taskKey === 'p0.source-lock') {
     const pinArtifact = input.candidate.result.artifacts.find(artifact => (
       artifact.artifactKey === 'text-open-world.source-pin'
         && artifact.kind === 'text-open-world.source-pin'
     ))
     if (!pinArtifact) {
-      throw new Error('[product-production-scheduler] P0 candidate 缺少 SourcePin closure marker')
+      throw new SfProjectCopyError("/source_69ab7bdd0f0c74907efc53a1", '[product-production-scheduler] P0 candidate 缺少 SourcePin closure marker')
     }
     const unitArtifacts = input.candidate.result.artifacts.filter(artifact => (
       artifact.kind === 'text-open-world.source-pin-unit'
@@ -5207,7 +5204,7 @@ async function runClaimedTaskCore(input: {
   // A missing retained visual output is a recovery failure, never permission
   // to generate a replacement design or spend on replacement images.
   if (isTextRevisionRetainedVisualTaskV1(input.task) && input.task.reuse?.reason.startsWith('文字修订：')) {
-    throw new Error('[text-content-revision] 已授权保留的视觉合同缺失；请恢复原合同，不能隐式重新生成')
+    throw new SfProjectCopyError("/source_3a5df38cd85936956c074ea2", '[text-content-revision] 已授权保留的视觉合同缺失；请恢复原合同，不能隐式重新生成')
   }
   const artifacts = await acceptedInputs(input.build.id, input.build.controlEpoch, input.task.inputArtifactKeys)
   const authorizedRepair = input.repairAuthority == null
@@ -5234,7 +5231,7 @@ async function runClaimedTaskCore(input: {
     if (!resolveProductProductionTaskRecoveryPolicyV1({
       productType: production.productType, task: input.task,
     }).authorDraftAllowed) {
-      throw new Error('[product-production-scheduler] 当前任务不支持作者修订')
+      throw new SfProjectCopyError("/source_4e411ea65c131c3f114b2107", '[product-production-scheduler] 当前任务不支持作者修订')
     }
     const verified = await validateProductProductionRecoveryDirectiveV1({
       scope: input.scope, productProductionId: input.productionId, productBuildId: input.build.id,
@@ -5242,7 +5239,7 @@ async function runClaimedTaskCore(input: {
     })
     if (typeof verified.resolution?.authorDraftJson !== 'string'
       || !verified.resolution.authorDraftJson.trim()) {
-      throw new Error('[product-production-scheduler] 作者修订缺少完整 JSON 草稿')
+      throw new SfProjectCopyError("/source_be9cb2f553dce1d1b3466d51", '[product-production-scheduler] 作者修订缺少完整 JSON 草稿')
     }
     authorDraftJson = verified.resolution.authorDraftJson
   }
@@ -5281,14 +5278,14 @@ async function runClaimedTaskCore(input: {
     ?? (frozenAuthorRevision ? { commandId: frozenAuthorRevision.commandId, blockerKey: input.task.taskKey,
       resolution: { action: 'author-edit' as const, note: frozenAuthorRevision.note }, resolvedAt: authorRevisionAuthority!.authorizedAt } : null)
   if (originalAuthorSource) {
-    if (!authorResolution || authorResolution.resolution.action !== 'author-edit') throw new Error('[original-response-author-source] 缺少明确作者修订')
+    if (!authorResolution || authorResolution.resolution.action !== 'author-edit') throw new SfProjectCopyError("/source_128613904829ee470f40e65c", '[original-response-author-source] 缺少明确作者修订')
     authorResolution.originalResponseSource = { sourceHash: originalAuthorSource.sourceHash,
       rawResponseHash: originalAuthorSource.source.captured.rawResponseHash, captureReceiptHash: originalAuthorSource.source.captured.receiptHash }
   }
   const dependencyRuns = await Promise.all(input.task.dependsOn.map(async taskKey => {
     const row = await db.agentRuns.where('[parentRunId+parentRelation]')
       .equals([snapshot.run.parentRunId!, `task:${taskKey}`]).first()
-    if (!row?.terminalReceiptHash) throw new Error(`[product-production-scheduler] dependency receipt 缺失:${taskKey}`)
+    if (!row?.terminalReceiptHash) throw ((sfErrorP012) => new SfProjectCopyError("/source_347882a449022358dd14f4fb", `[product-production-scheduler] dependency receipt 缺失:${sfErrorP012}`, {p0: sfErrorP012}))(`${(taskKey)}`)
     return { taskKey, receiptHash: row.terminalReceiptHash }
   }))
   const [executionIdentityHash, frozenExecutionIdentityHash] = await Promise.all([
@@ -5296,7 +5293,7 @@ async function runClaimedTaskCore(input: {
     frozenProductProductionTaskExecutionIdentityHashV1(input.task, snapshot),
   ])
   if (executionIdentityHash !== frozenExecutionIdentityHash) {
-    throw new Error(`[product-production-scheduler] Run Skill execution binding 已过期:${input.task.taskKey}`)
+    throw ((sfErrorP011) => new SfProjectCopyError("/source_950ad7f31b0ff00ab8437ba6", `[product-production-scheduler] Run Skill execution binding 已过期:${sfErrorP011}`, {p0: sfErrorP011}))(`${(input.task.taskKey)}`)
   }
   const structuralInput = {
     planHash: input.build.planHash, taskKey: input.task.taskKey, controlEpoch: input.build.controlEpoch,
@@ -5445,17 +5442,17 @@ async function runClaimedTaskCore(input: {
   if (worldGatewayUsed) {
     const production = await db.productProductions.get(input.productionId)
     if (!production?.id || production.currentBriefRevision == null) {
-      throw new Error('[product-production-scheduler] 模型任务缺少当前 Production/Brief')
+      throw new SfProjectCopyError("/source_f2ba01c6bfcb45fb71fef2dc", '[product-production-scheduler] 模型任务缺少当前 Production/Brief')
     }
     const briefRow = await db.productProductionBriefs
       .where('[productionId+revision]').equals([production.id, production.currentBriefRevision]).first()
     if (!briefRow || briefRow.status !== 'authorized') {
-      throw new Error('[product-production-scheduler] 模型任务缺少已授权 Brief')
+      throw new SfProjectCopyError("/source_0f746059c2237b9f268051c3", '[product-production-scheduler] 模型任务缺少已授权 Brief')
     }
     if (briefRow.briefKind === 'text-open-world-creator-v1') {
       const build = await db.productBuilds.get(input.build.id)
       if (!build || build.productionId !== input.productionId) {
-        throw new Error('[product-production-scheduler] Creator 模型任务缺少当前 Build')
+        throw new SfProjectCopyError("/source_bff5fdb50cec85bfe02ccafa", '[product-production-scheduler] Creator 模型任务缺少当前 Build')
       }
       const creator = await readTextOpenWorldCreatorDerivedBuildAuthorityV1({
         scope: input.scope,
@@ -5464,11 +5461,11 @@ async function runClaimedTaskCore(input: {
       sourcePlanHash = creator.contracts.sourcePlan.planHash
       confirmedBriefHash = creator.contracts.start.startHash
       if (worldGatewayRequired) {
-        throw new Error('[product-production-scheduler] Creator SourcePlan 尚未声明共享 World Gateway 适配器')
+        throw new SfProjectCopyError("/source_3f1de8a8ce0fa1deb1ecc09b", '[product-production-scheduler] Creator SourcePlan 尚未声明共享 World Gateway 适配器')
       }
     } else {
       const brief = parseProductProductionBriefV3(briefRow.briefJson)
-      if (openSystem && !brief.ttrpgOpen) throw new Error('[ttrpg-open-production] 新版本任务缺少原 open Brief；未调用模型')
+      if (openSystem && !brief.ttrpgOpen) throw new SfProjectCopyError("/source_616361af4d7c9fb00772b1e9", '[ttrpg-open-production] 新版本任务缺少原 open Brief；未调用模型')
       const sourcePlan = await parseProductProductionSourcePlanV1(briefRow)
       const confirmedBrief = await parseConfirmedProductBriefV1({ row: briefRow, sourcePlan })
       await assertFormalProductProductionStartV1({
@@ -5664,7 +5661,7 @@ async function runClaimedTaskCore(input: {
   if (boundedTextTask && input.task.executionMode === 'model'
     && authorizedDirectResult == null && authorDraftJson == null
     && attemptBudgetReservation.modelCalls === 0) {
-    throw new Error(`[product-production-scheduler] Build lifetime budget 不足:task=${input.task.taskKey},remainingModelCalls=0`)
+    throw ((sfErrorP010) => new SfProjectCopyError("/source_1b54bb7382c0ca13b6254671", `[product-production-scheduler] Build lifetime budget 不足:task=${sfErrorP010},remainingModelCalls=0`, {p0: sfErrorP010}))(`${(input.task.taskKey)}`)
   }
   // This is derived from verified durable evidence, never a caller bypass flag.
   const installBrief = input.saltRidgeInstall && sourceProduction?.currentBriefRevision != null
@@ -5673,7 +5670,7 @@ async function runClaimedTaskCore(input: {
   const assertAttemptCatalogAdmission = () => {
     if (originalAuthorSource) return
     try {
-      if (!sourceProduction) throw new Error('[product-catalog] Production 不存在')
+      if (!sourceProduction) throw new SfProjectCopyError("/source_4f61b350445937a9e3d2e2b8", '[product-catalog] Production 不存在')
       if (input.task.executionMode === 'deterministic' && (input.task.kind === 'runtime-package' || input.task.kind === 'quality-report')
         && admitsSaltRidgeInstall(input.saltRidgeInstall, sourceProduction.productType, input.scope, installBrief?.sourceWorldReleaseId ?? null,
           { contentHash: installBrief?.sourceWorldContentHash ?? undefined })) return
@@ -5791,9 +5788,7 @@ async function runClaimedTaskCore(input: {
   const startTimeout = () => new Promise<never>((_resolve, reject) => {
     timeoutHandle = globalThis.setTimeout(() => {
       timedOut = true
-      const timeoutError = new Error(
-        `[product-production-scheduler] ${input.task.taskKey} 超过任务合同 ${input.task.timeoutMs}ms`,
-      )
+      const timeoutError = ((sfErrorP09, sfErrorP1) => new SfProjectCopyError("/source_3ad78805efb445557351c009", `[product-production-scheduler] ${sfErrorP09} 超过任务合同 ${sfErrorP1}ms`, {p0: sfErrorP09, p1: sfErrorP1}))(`${(input.task.taskKey)}`, `${(input.task.timeoutMs)}`)
       timeoutError.name = 'TimeoutError'
       executionController.abort(timeoutError)
       // Provider adapters are required to observe AbortSignal, but Scheduler
@@ -5827,7 +5822,7 @@ async function runClaimedTaskCore(input: {
         signal: executionController.signal,
         beforeAdditionalModelRequest: async () => {
           if (!await refreshExecutionAttemptAuthority('provider')) return 'discarded-stale'
-          if (!sourceProduction) throw new Error('[product-catalog] Production 不存在')
+          if (!sourceProduction) throw new SfProjectCopyError("/source_4f61b350445937a9e3d2e2b8", '[product-catalog] Production 不存在')
           assertCurrentProductEntryV1(productCatalogIdForProductionV1(sourceProduction.productType))
         },
         onModelOutput: recordRawOutput,
@@ -6013,7 +6008,7 @@ async function runClaimedTaskCore(input: {
     input.signal.removeEventListener('abort', abortFromParent)
     closeAttempt()
   }
-  if (!result) throw new Error('[product-production-scheduler] executor 未返回结果')
+  if (!result) throw new SfProjectCopyError("/source_16c5834f3d9c38de4d76869b", '[product-production-scheduler] executor 未返回结果')
   const paidUsage = result.usage
   const discardStoppedResult = async (): Promise<boolean> => {
     if (await refreshExecutionAttemptAuthority('executor')) return false
@@ -6079,7 +6074,7 @@ async function runClaimedTaskCore(input: {
   }
   if (worldGatewayRequired) {
     if (!gatewayExecution || !gatewayBaseManifest || !gatewayPreflight) {
-      throw new Error('[product-production-scheduler] 世界来源任务缺少冻结 Gateway 证据')
+      throw new SfProjectCopyError("/source_573b91046d39a2420b0b3e31", '[product-production-scheduler] 世界来源任务缺少冻结 Gateway 证据')
     }
     const finalized = await finalizeContextGatewayAttemptEvidenceV1({
       scope: input.scope,
@@ -6266,7 +6261,7 @@ function taskFailureProvenanceV1(snapshot: AgentRunSnapshotV1, taskKey: string) 
   const boundary = snapshot.contract.scope.productProduction
   const step = snapshot.projection.steps[taskKey]
   if (!boundary || boundary.taskKey !== taskKey || snapshot.run.parentRunId == null || !step) {
-    throw new Error('[product-production-scheduler] 失败任务缺少真实 Run/Plan/attempt 归属')
+    throw new SfProjectCopyError("/source_b5ac469c0262a873ebd747c6", '[product-production-scheduler] 失败任务缺少真实 Run/Plan/attempt 归属')
   }
   return { runId: snapshot.run.id, rootRunId: snapshot.run.parentRunId,
     controlEpoch: boundary.controlEpoch, planHash: boundary.planHash, attempt: step.attempt }
@@ -6458,26 +6453,26 @@ async function compileTerminalBuild(input: {
   const build = await db.productBuilds.get(input.buildId)
   const production = await db.productProductions.get(input.productionId)
   if (!build || !production || build.controlEpoch !== input.plan.controlEpoch) {
-    throw new Error('[product-production-scheduler] terminal join Build 已过期')
+    throw new SfProjectCopyError("/source_3a28b379fd8f998c81d1cbf6", '[product-production-scheduler] terminal join Build 已过期')
   }
   const artifacts = (await db.productBuildArtifacts.where('buildId').equals(build.id!).toArray())
     .filter(row => row.controlEpoch === build.controlEpoch && (row.status === 'accepted' || row.status === 'carried-forward'))
     .sort((a, b) => a.artifactKey.localeCompare(b.artifactKey) || a.version - b.version)
   if (new Set(artifacts.map(row => row.artifactKey)).size !== artifacts.length) {
-    throw new Error('[product-production-scheduler] terminal Artifact key 不唯一')
+    throw new SfProjectCopyError("/source_4e99c5634ec1a961854925c4", '[product-production-scheduler] terminal Artifact key 不唯一')
   }
   const terminalArtifactKeys = productProductionTerminalArtifactKeysV1(input.plan.productType)
   const packageArtifact = artifacts.find(row => row.artifactKey === terminalArtifactKeys.runtimePackage)
   const qualityArtifact = artifacts.find(row => row.artifactKey === terminalArtifactKeys.qualityReport)
-  if (!packageArtifact || !qualityArtifact) throw new Error('[product-production-scheduler] terminal package/quality Artifact 缺失')
+  if (!packageArtifact || !qualityArtifact) throw new SfProjectCopyError("/source_08b6fbe06bea4b8640a80ae4", '[product-production-scheduler] terminal package/quality Artifact 缺失')
   const runtimePackage = parseProductRuntimePackage(packageArtifact.payloadJson, { ttrpgProtocol: 2 })
-  if (runtimePackage.version === 2 && !input.brief.avgAssembly&&!input.brief.avgVisualPlanning&&!input.brief.avgSoundPlanning) throw new Error('[avg] 原生终态必须来自冻结的 AVG 组装计划')
+  if (runtimePackage.version === 2 && !input.brief.avgAssembly&&!input.brief.avgVisualPlanning&&!input.brief.avgSoundPlanning) throw new SfProjectCopyError("/source_eaca4c06e8e037afcc1d4287", '[avg] 原生终态必须来自冻结的 AVG 组装计划')
   if (runtimePackage.version === 1 && input.brief.intent.productType === 'ttrpg'
     && (runtimePackage.ttrpg?.campaign.version === 2) !== Boolean(input.brief.ttrpgOpen)) {
-    throw new Error('[product-production-scheduler] terminal 跑团协议与冻结制作格式不一致')
+    throw new SfProjectCopyError("/source_6c89861e0ee08de43972a673", '[product-production-scheduler] terminal 跑团协议与冻结制作格式不一致')
   }
   const packageHash = await hashProductProductionValueV2(runtimePackage)
-  if (packageArtifact.contentHash !== packageHash) throw new Error('[product-production-scheduler] package Artifact hash 不一致')
+  if (packageArtifact.contentHash !== packageHash) throw new SfProjectCopyError("/source_44e27e75ba79549eade3a4f3", '[product-production-scheduler] package Artifact hash 不一致')
   let previousPackage: Parameters<typeof createProductBuildCompatibilityReportV1>[0]['previous'] = null
   let compatibilityReadSet: {
     priorBuilds: ProductBuildRecordV1[]
@@ -6491,7 +6486,7 @@ async function compileTerminalBuild(input: {
       .sort((left, right) => left.id! - right.id!)
     for (const priorBuild of priorBuilds) {
       if (!await assertRecordInScope(input.scope, 'productBuilds', priorBuild, { owner: 'work' })) {
-        throw new Error('[product-production-scheduler] compatibility lineage Build owner 不一致')
+        throw new SfProjectCopyError("/source_20f4df205f424e2e052f0c06", '[product-production-scheduler] compatibility lineage Build owner 不一致')
       }
     }
     const selected = selectProductBuildCompatibilityBaselineV1({
@@ -6510,7 +6505,7 @@ async function compileTerminalBuild(input: {
       parentArtifacts.sort((left, right) => left.id! - right.id!)
       for (const artifact of parentArtifacts) {
         if (!await assertRecordInScope(input.scope, 'productBuildArtifacts', artifact, { owner: 'work' })) {
-          throw new Error('[product-production-scheduler] compatibility package Artifact owner 不一致')
+          throw new SfProjectCopyError("/source_e9a821f1dc6dac8c663a9a33", '[product-production-scheduler] compatibility package Artifact owner 不一致')
         }
       }
       previousPackage = await resolveProductBuildCompatibilityPackageV1({
@@ -6521,7 +6516,7 @@ async function compileTerminalBuild(input: {
     }
   }
   const avgAssembly=input.brief.avgAssembly??input.brief.avgVisualPlanning?.assembly??input.brief.avgSoundPlanning?.assembly
-  if (avgAssembly && avgAssembly.basePackageHash !== (previousPackage?.packageHash ?? null)) throw new Error('[avg] 组装修订基线与实际 Build 谱系不一致')
+  if (avgAssembly && avgAssembly.basePackageHash !== (previousPackage?.packageHash ?? null)) throw new SfProjectCopyError("/source_2c391d4616756a459054c095", '[avg] 组装修订基线与实际 Build 谱系不一致')
   const compatibility = await createProductBuildCompatibilityReportV1({
     previous: previousPackage,
     current: { buildNumber: build.buildNumber, packageHash, runtimePackage },
@@ -6529,13 +6524,13 @@ async function compileTerminalBuild(input: {
   const quality = parseProductBuildQualityReportV1(qualityArtifact.payloadJson)
   const qualityReportHash = await hashProductProductionValueV2(quality)
   if (qualityArtifact.contentHash !== qualityReportHash || quality.packageHash !== packageHash) {
-    throw new Error('[product-production-scheduler] quality Artifact/package hash 不一致')
+    throw new SfProjectCopyError("/source_e636a694c77681f952d9eb14", '[product-production-scheduler] quality Artifact/package hash 不一致')
   }
   const ledger = parseLedger(build.budgetLedgerJson)
   if (!input.restoreImportedProofs) {
     const exceeded = buildLifetimeBudgetExceededFieldsV1({ ledger, plan: input.plan,
       brief: input.brief, controlEpoch: build.controlEpoch })
-    if (exceeded.length > 0) throw new Error(`[product-production-scheduler] Build lifetime budget 不足:${exceeded.join(',')}`)
+    if (exceeded.length > 0) throw ((sfErrorP08) => new SfProjectCopyError("/source_1c7be8e0cd83698599b0d783", `[product-production-scheduler] Build lifetime budget 不足:${sfErrorP08}`, {p0: sfErrorP08}))(`${(exceeded.join(','))}`)
   }
   const children = await childSnapshots(input.scope, build.id!, input.root.run.id)
   const taskReceipts = input.plan.tasks.map(task => {
@@ -6543,7 +6538,7 @@ async function compileTerminalBuild(input: {
     const entry = ledger.tasks[task.taskKey]
     if (!child?.projection.terminalReceiptHash || entry?.status !== 'settled'
       || entry.terminalReceiptHash !== child.projection.terminalReceiptHash) {
-      throw new Error(`[product-production-scheduler] terminal child receipt 未结算:${task.taskKey}`)
+      throw ((sfErrorP07) => new SfProjectCopyError("/source_3f242a21124e3da2877a6f61", `[product-production-scheduler] terminal child receipt 未结算:${sfErrorP07}`, {p0: sfErrorP07}))(`${(task.taskKey)}`)
     }
     return { taskKey: task.taskKey, receiptHash: child.projection.terminalReceiptHash }
   })
@@ -6570,7 +6565,7 @@ async function compileTerminalBuild(input: {
     const artifact = artifacts.find(row => row.blobObjectId != null && row.contentHash === asset.blobContentHash
       && (runtimePackage.version === 1 || canonicalProductProductionJsonV2(JSON.parse(row.metadataJson)) === canonicalProductProductionJsonV2(asset)))
     if (!artifact || artifact.mimeType !== asset.mimeType || artifact.byteSize !== asset.byteSize) {
-      throw new Error(`[product-production-scheduler] RuntimePackage 媒资未绑定 accepted Artifact:${asset.assetKey}`)
+      throw ((sfErrorP06) => new SfProjectCopyError("/source_b2445f94c59968b8f8395a8c", `[product-production-scheduler] RuntimePackage 媒资未绑定 accepted Artifact:${sfErrorP06}`, {p0: sfErrorP06}))(`${(asset.assetKey)}`)
     }
     return { assetKey: asset.assetKey, artifactKey: artifact.artifactKey, blobContentHash: asset.blobContentHash }
   })
@@ -6586,7 +6581,7 @@ async function compileTerminalBuild(input: {
   if (input.restoreImportedProofs && (manifestHash !== build.manifestHash
     || packageHash !== build.packageHash || preview.previewHash !== build.previewHash
     || qualityReportHash !== build.qualityReportHash)) {
-    throw new Error('[product-production-scheduler] 导入复验不得改变已封存 Build 内容或清单')
+    throw new SfProjectCopyError("/source_c5c9b6639ce4341fa788f029", '[product-production-scheduler] 导入复验不得改变已封存 Build 内容或清单')
   }
   const rootReceiptInput = {
     planHash: build.planHash, manifestHash, packageHash, qualityReportHash,
@@ -6616,7 +6611,7 @@ async function compileTerminalBuild(input: {
     } else if (importedRootReceipt) {
       const rootStep = root.projection.steps[ROOT_STEP_ID]
       if (rootStep?.status !== 'succeeded' || importedRootReceipt !== build.rootTerminalReceiptHash) {
-        throw new Error('[product-production-scheduler] 导入 root 完成证据无法在新 scope 复验')
+        throw new SfProjectCopyError("/source_d40dda385fdb15fafc1fd852", '[product-production-scheduler] 导入 root 完成证据无法在新 scope 复验')
       }
       root = await appendEvent(input.scope, root, 'verification.started', {
         verifierSetVersion: importedPublishedOrigin ? 'product-production-root-published-origin-rebind-v1' : 'product-production-root-import-rebind-v1',
@@ -6627,7 +6622,7 @@ async function compileTerminalBuild(input: {
       root = await appendEvent(input.scope, root, 'verification.started', { verifierSetVersion: 'product-production-root-v1' })
       root = await appendEvent(input.scope, root, 'verification.accepted', { receiptHash: rootTerminalReceiptHash })
     } else if (root.projection.terminalReceiptHash !== rootTerminalReceiptHash) {
-      throw new Error('[product-production-scheduler] root Run terminal receipt 与 Build join 不一致')
+      throw new SfProjectCopyError("/source_bb3f823f8da7a6e1bf7a8a67", '[product-production-scheduler] root Run terminal receipt 与 Build join 不一致')
     }
     return root
   }
@@ -6642,7 +6637,7 @@ async function compileTerminalBuild(input: {
     const currentProduction = await db.productProductions.get(production.id!)
     if (!current || !currentProduction || current.controlEpoch !== build.controlEpoch || current.planHash !== build.planHash
       || current.budgetLedgerJson !== build.budgetLedgerJson) {
-      throw new Error('[product-production-scheduler] terminal commit CAS 已过期')
+      throw new SfProjectCopyError("/source_7f1274a1b948bfa27647fceb", '[product-production-scheduler] terminal commit CAS 已过期')
     }
     // The comparison was read outside this transaction. A stopped/changed
     // baseline or a concurrently replaced package must not freeze an obsolete
@@ -6663,19 +6658,19 @@ async function compileTerminalBuild(input: {
           !== canonicalProductProductionJsonV2(compatibilityReadSet.priorBuilds)
         || canonicalProductProductionJsonV2(currentBaselineArtifacts)
           !== canonicalProductProductionJsonV2(compatibilityReadSet.artifacts)) {
-        throw new Error('[product-production-scheduler] compatibility baseline CAS 已过期')
+        throw new SfProjectCopyError("/source_1c76777a60b0d5e22c5791b3", '[product-production-scheduler] compatibility baseline CAS 已过期')
       }
     }
     const currentArtifacts = (await db.productBuildArtifacts.where('buildId').equals(build.id!).toArray())
       .filter(row => row.controlEpoch === build.controlEpoch && (row.status === 'accepted' || row.status === 'carried-forward'))
-    if (currentArtifacts.length !== artifacts.length) throw new Error('[product-production-scheduler] terminal commit Artifact 集合变化')
+    if (currentArtifacts.length !== artifacts.length) throw new SfProjectCopyError("/source_1df22a52f932b6cc8e83e6ba", '[product-production-scheduler] terminal commit Artifact 集合变化')
     if (!input.restoreImportedProofs) {
       // The new root events and Build seal share one IndexedDB transaction.
       // A late charge that invalidates this read set commits neither half.
       const root = await Dexie.Promise.resolve(readVerifiedAgentRunInTransactionV1(input.scope, input.root.run.id))
       if (root.projection.lastSequence !== input.root.projection.lastSequence
         || root.run.contractHash !== input.root.run.contractHash || root.run.productBuildId !== build.id) {
-        throw new Error('[product-production-scheduler] terminal root Run CAS 已过期')
+        throw new SfProjectCopyError("/source_e6daa822937444ed22af94d5", '[product-production-scheduler] terminal root Run CAS 已过期')
       }
       const appendAtomic: typeof append = (scope, snapshot, type, payload) => (
         Dexie.Promise.resolve(appendAgentRunEventWithSettlementInTransactionV1({
@@ -6701,7 +6696,7 @@ async function compileTerminalBuild(input: {
         || current.qualityReportJson !== canonicalProductProductionJsonV2(quality)
         || current.compatibilityJson !== canonicalProductProductionJsonV2(compatibility)
         || canonicalProductProductionJsonV2([...currentArtifacts].sort((a,b) => a.artifactKey.localeCompare(b.artifactKey) || a.version-b.version)) !== canonicalProductProductionJsonV2(artifacts)) {
-        throw new Error('[product-production-scheduler] 已发布 Build 的封存内容不一致，只读复验不得改写')
+        throw new SfProjectCopyError("/source_0a5beaf47d95fa899b662920", '[product-production-scheduler] 已发布 Build 的封存内容不一致，只读复验不得改写')
       }
       return // Reconfirm imported Run evidence while preserving every published Build/Production byte.
     }
@@ -6909,9 +6904,7 @@ async function revalidateImportedCheckpointedTaskV1(input: {
       || Object.entries(expectedArtifacts.get(row.artifactKey) ?? {}).some(([key, value]) => (
         row[key as keyof ProductBuildArtifactRecordV1] !== value
       )))) {
-    throw new Error(
-      `[product-production-scheduler] 导入 task 完成证据无法在新 scope 复验:${input.task.taskKey}`,
-    )
+    throw ((sfErrorP05) => new SfProjectCopyError("/source_6937e7946588f061425745b4", `[product-production-scheduler] 导入 task 完成证据无法在新 scope 复验:${sfErrorP05}`, {p0: sfErrorP05}))(`${(input.task.taskKey)}`)
   }
   let snapshot = await append(input.scope, input.snapshot, 'verification.started', {
     verifierSetVersion: 'product-production-task-import-rebind-v1',
@@ -6972,9 +6965,7 @@ async function revalidateImportedCarriedTaskV1(input: {
     || new Set(input.outputs.map(row => row.artifactKey)).size !== input.outputs.length
     || input.outputs.some(row => !input.task.outputArtifactKeys.includes(row.artifactKey)
       || preserveOrigin && (row.carriedFrom == null || !isSha256Hash(row.producerReceiptHash ?? '')))) {
-    throw new Error(
-      `[product-production-scheduler] 导入 carried task 完成证据无法在新 scope 复验:${input.task.taskKey}`,
-    )
+    throw ((sfErrorP04) => new SfProjectCopyError("/source_3440891b1eb666ca7834455b", `[product-production-scheduler] 导入 carried task 完成证据无法在新 scope 复验:${sfErrorP04}`, {p0: sfErrorP04}))(`${(input.task.taskKey)}`)
   }
   let snapshot = await append(input.scope, input.snapshot, 'verification.started', {
     verifierSetVersion: 'product-production-carried-task-import-rebind-v1',
@@ -7001,10 +6992,10 @@ async function revalidateImportedProductionTasksV1(input: {
   // restored content and physical media before signing any recovered child.
   for (const row of artifacts) {
     if (!await assertRecordInScope(scope, 'productBuildArtifacts', row, { owner: 'work' })) {
-      throw new Error('[product-production-scheduler] 导入 Artifact 跨 Work')
+      throw new SfProjectCopyError("/source_05ffcf984c4e70ec21b9714e", '[product-production-scheduler] 导入 Artifact 跨 Work')
     }
     if (row.blobObjectId != null) {
-      if (!row.mimeType) throw new Error('[product-production-scheduler] 导入媒资缺少 MIME')
+      if (!row.mimeType) throw new SfProjectCopyError("/source_bfd042e462baeb489b18f3da", '[product-production-scheduler] 导入媒资缺少 MIME')
       await readMediaBlobObjectData({
         scope, blobObjectId: row.blobObjectId,
         expected: { contentHash: row.contentHash, mimeType: row.mimeType, byteSize: row.byteSize },
@@ -7041,9 +7032,7 @@ async function revalidateImportedProductionTasksV1(input: {
       if (!syntheticCarry && outputs.every(row => row.status === 'accepted')) {
         const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(scope, snapshot.run.id)
         if (!checkpoint?.resumePayload) {
-          throw new Error(
-            `[product-production-scheduler] 导入 task 缺少可复验 checkpoint:${task.taskKey}`,
-          )
+          throw ((sfErrorP03) => new SfProjectCopyError("/source_9e37447647f88a377192de74", `[product-production-scheduler] 导入 task 缺少可复验 checkpoint:${sfErrorP03}`, {p0: sfErrorP03}))(`${(task.taskKey)}`)
         }
         recovered = await revalidateImportedCheckpointedTaskV1({
           scope,
@@ -7083,9 +7072,7 @@ async function revalidateImportedProductionTasksV1(input: {
         })
       }
       if (!recovered) {
-        throw new Error(
-          `[product-production-scheduler] 导入 task 不是单一可复验完成证据:${task.taskKey}`,
-        )
+        throw ((sfErrorP02) => new SfProjectCopyError("/source_0bfb20ba014c672944237d8d", `[product-production-scheduler] 导入 task 不是单一可复验完成证据:${sfErrorP02}`, {p0: sfErrorP02}))(`${(task.taskKey)}`)
       }
       children.set(task.taskKey, recovered)
       progressed = true
@@ -7094,7 +7081,7 @@ async function revalidateImportedProductionTasksV1(input: {
   if ([...children].some(([key, child]) => (!input.requiredTaskKeys || input.requiredTaskKeys.has(key))
     && (importedOnly ? importedScopeReboundReceiptV1(child) != null
       : child.projection.state !== 'completed' || !child.projection.terminalReceiptHash))) {
-    throw new Error('[product-production-scheduler] 导入 task 依赖闭包无法完成本地复验')
+    throw new SfProjectCopyError("/source_611174f343c0e609699367be", '[product-production-scheduler] 导入 task 依赖闭包无法完成本地复验')
   }
 }
 
@@ -7112,7 +7099,7 @@ export async function recoverImportedChatProductionPrefixV1(input: {
   const current = await currentProductionBuild(input.scope, input.productionId)
   if (current.brief.characterChat?.version !== 3) return
   if (current.production.stateRevision !== input.expectedStateRevision) {
-    throw new Error('[product-production-scheduler] 导入复验的作者命令已过期')
+    throw new SfProjectCopyError("/source_41f89a5cfbcba8a9b1446153", '[product-production-scheduler] 导入复验的作者命令已过期')
   }
   const ledger = parseLedger(current.build.budgetLedgerJson)
   if (ledger.rootRunId == null) return
@@ -7121,7 +7108,7 @@ export async function recoverImportedChatProductionPrefixV1(input: {
   const plan = parseProductProductionPlanV3(current.build.planJson, current.brief, current.briefRow.briefHash)
   if (plan.controlEpoch !== current.build.controlEpoch
     || await hashProductProductionValueV2(plan) !== current.build.planHash) {
-    throw new Error('[product-production-scheduler] 导入复验的 Plan/epoch 不一致')
+    throw new SfProjectCopyError("/source_bdf8c453837556c6470283f0", '[product-production-scheduler] 导入复验的 Plan/epoch 不一致')
   }
   await readProductProductionBuildWorldScopeV1({ ...input, buildId: current.build.id!, brief: current.brief })
   await revalidateImportedChatHistoricalProducersV1({scope: input.scope, current, plan, ledger})
@@ -7149,7 +7136,7 @@ async function revalidateImportedChatHistoricalProducersV1(input: {
     const receiptHash = importedScopeReboundReceiptV1(snapshot)
     if (!receiptHash) continue
     const task = plan.tasks.find(task => snapshot.run.parentRelation === `task:${task.taskKey}`)
-    if (!task) throw new Error('[product-production-scheduler] 导入历史 producer 缺少 task')
+    if (!task) throw new SfProjectCopyError("/source_1e7cce347eb2f0d4ef0d5ea3", '[product-production-scheduler] 导入历史 producer 缺少 task')
     const proof = await verifyImportedHistoricalProductProductionTaskV1({scope, build, task, anchor, allBuildRows})
     const attempts = ledger.attempts.filter(attempt => attempt.runId === runId && attempt.attempt === proof.attempt)
     if (attempts.length !== 1 || attempts[0].controlEpoch !== anchor.controlEpoch
@@ -7158,7 +7145,7 @@ async function revalidateImportedChatHistoricalProducersV1(input: {
       || !attempts[0].usageKnown || attempts[0].errorCode !== null
       || canonicalProductProductionJsonV2(attempts[0].usage) !== canonicalProductProductionJsonV2(proof.usage)
       || proof.receiptHash !== receiptHash) {
-      throw new Error(`[product-production-scheduler] 导入历史 producer 结算证据不闭合:${task.taskKey}`)
+      throw ((sfErrorP0) => new SfProjectCopyError("/source_8c22e3cd366bd7aeabef125d", `[product-production-scheduler] 导入历史 producer 结算证据不闭合:${sfErrorP0}`, {p0: sfErrorP0}))(`${(task.taskKey)}`)
     }
     verified.push({snapshot, receiptHash})
   }
@@ -7207,10 +7194,10 @@ async function recoverImportedChatProductionProofsV1(input: {
   const chatV3 = current.brief.intent.productType === 'character-interaction'
     && current.brief.characterChat?.version === 3
   if (!chatV3 && !['text-adventure', 'text-open-world'].includes(current.brief.intent.productType)) {
-    throw new Error('[product-production-scheduler] 当前产品不支持导入生产证明复验')
+    throw new SfProjectCopyError("/source_acfe8ba3a63c3f86371c0173", '[product-production-scheduler] 当前产品不支持导入生产证明复验')
   }
   if (!['preview-ready', 'release-ready', 'released'].includes(current.build.status)) {
-    throw new Error('[product-production-scheduler] 只有已封存的导入 Build 可以执行本地证明复验')
+    throw new SfProjectCopyError("/source_f5e211e7261a6f1413272766", '[product-production-scheduler] 只有已封存的导入 Build 可以执行本地证明复验')
   }
   const plan = parseProductProductionPlanV3(
     current.build.planJson,
@@ -7219,28 +7206,28 @@ async function recoverImportedChatProductionProofsV1(input: {
   )
   const ledger = parseLedger(current.build.budgetLedgerJson)
   if (ledger.rootRunId == null) {
-    throw new Error('[product-production-scheduler] 导入 Build 缺少已结算 root/预算证明')
+    throw new SfProjectCopyError("/source_713285fb3378b490cfcd9a23", '[product-production-scheduler] 导入 Build 缺少已结算 root/预算证明')
   }
   for (const attempt of ledger.attempts.filter(attempt => !attempt.usageKnown && attempt.resolution == null)) {
     // Older chat Builds recorded the deterministic author-choice pause with
     // null usage. Prove that exact failed gate never dispatched anything; keep
     // the original ledger and failure intact. Paid unknown requests still block.
     if (!chatV3 || !await verifiedLegacyChatAuthorGateNoChargeV1({scope, build: current.build, plan, attempt})) {
-      throw new Error('[product-production-scheduler] 导入 Build 缺少已结算 root/预算证明')
+      throw new SfProjectCopyError("/source_713285fb3378b490cfcd9a23", '[product-production-scheduler] 导入 Build 缺少已结算 root/预算证明')
     }
   }
   let root = await readAgentRunV1(scope, ledger.rootRunId)
   if (root.projection.state !== 'completed' && !importedScopeReboundReceiptV1(root)) {
-    throw new Error('[product-production-scheduler] root 不是可复验的导入完成态')
+    throw new SfProjectCopyError("/source_0e51fe3d97b6c6d6eedb6467", '[product-production-scheduler] root 不是可复验的导入完成态')
   }
   const children = await childSnapshots(scope, current.build.id!, root.run.id)
   if (children.size !== plan.tasks.length) {
-    throw new Error('[product-production-scheduler] 导入 Build 的 task Run 集合不完整')
+    throw new SfProjectCopyError("/source_21ef780ee0cc68b2e3d05c88", '[product-production-scheduler] 导入 Build 的 task Run 集合不完整')
   }
   if (chatV3) {
     if (plan.controlEpoch !== current.build.controlEpoch
       || await hashProductProductionValueV2(plan) !== current.build.planHash) {
-      throw new Error('[product-production-scheduler] 导入复验的 Plan/epoch 不一致')
+      throw new SfProjectCopyError("/source_bdf8c453837556c6470283f0", '[product-production-scheduler] 导入复验的 Plan/epoch 不一致')
     }
     await readProductProductionBuildWorldScopeV1({...input, scope, buildId: current.build.id!, brief: current.brief})
     await revalidateImportedChatHistoricalProducersV1({scope, current, plan, ledger})
@@ -7274,9 +7261,9 @@ async function recoverImportedTtrpgOriginProducersV1(input: {
     const task = input.plan.tasks.find(t => t.taskKey === boundary?.taskKey)
     const originRows = rows.filter(r => r.producerRunId === runId && r.controlEpoch === boundary?.controlEpoch && r.status === 'invalid' && r.carriedFrom === null)
     if (!task || !boundary || boundary.productBuildId !== input.buildId || boundary.controlEpoch >= input.controlEpoch
-      || originRows.length !== task.outputArtifactKeys.length) throw new Error('[product-production-scheduler] 导入跑团原始生产来源不完整，保留备份等待复核')
+      || originRows.length !== task.outputArtifactKeys.length) throw new SfProjectCopyError("/source_d68719ffb950762701552fe8", '[product-production-scheduler] 导入跑团原始生产来源不完整，保留备份等待复核')
     const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(input.scope,runId)
-    if (!checkpoint?.resumePayload) throw new Error('[product-production-scheduler] 导入跑团原始生产候选缺失，不能重造来源')
+    if (!checkpoint?.resumePayload) throw new SfProjectCopyError("/source_83399220963ec819972e850d", '[product-production-scheduler] 导入跑团原始生产候选缺失，不能重造来源')
     await revalidateImportedCheckpointedTaskV1({ ...input,expectedBuildControlEpoch: input.controlEpoch,controlEpoch: boundary.controlEpoch,task,snapshot,
       candidate: parseResumeCandidate(checkpoint.resumePayload,task,boundary.controlEpoch),historicalOrigin: true })
   }
@@ -7328,14 +7315,14 @@ async function recoverImportedProductProductionBuildProofsV1(
   const avgVisual=current.brief.intent.productType==='avg'&&!!current.brief.avgVisualPlanning
   const avgSound=current.brief.intent.productType==='avg'&&!!current.brief.avgSoundPlanning
   if (!['text-adventure', 'text-open-world', 'ttrpg'].includes(current.brief.intent.productType) && !avgVisual && !avgSound) {
-    throw new Error('[product-production-scheduler] 当前产品不支持导入生产证明复验')
+    throw new SfProjectCopyError("/source_acfe8ba3a63c3f86371c0173", '[product-production-scheduler] 当前产品不支持导入生产证明复验')
   }
   const sealed = ['preview-ready', 'release-ready', 'released'].includes(current.build.status)
   const partial = current.brief.intent.productType === 'text-open-world'
     && (['building', 'paused', 'recovery-required'].includes(current.build.status)
       || isRepairRetryableFailedProductBuildV1(current.build))
   if (!sealed && !partial) {
-    throw new Error('[product-production-scheduler] 只有已封存的导入 Build 可以执行本地证明复验')
+    throw new SfProjectCopyError("/source_f5e211e7261a6f1413272766", '[product-production-scheduler] 只有已封存的导入 Build 可以执行本地证明复验')
   }
   const plan = parseProductProductionPlanV3(
     current.build.planJson,
@@ -7348,11 +7335,11 @@ async function recoverImportedProductProductionBuildProofsV1(
   const proofControlEpoch = plan.controlEpoch
   if (proofControlEpoch !== current.build.controlEpoch
     && (!partial || !current.creatorAuthority || proofControlEpoch > current.build.controlEpoch)) {
-    throw new Error('[product-production-scheduler] 导入 Plan 不是当前执行或待恢复的冻结轮次')
+    throw new SfProjectCopyError("/source_c7292151d6707ca7f4f4d5e5", '[product-production-scheduler] 导入 Plan 不是当前执行或待恢复的冻结轮次')
   }
   const ledger = parseLedger(current.build.budgetLedgerJson)
   if (ledger.rootRunId == null) {
-    throw new Error('[product-production-scheduler] 导入 Build 缺少已结算 root/预算证明')
+    throw new SfProjectCopyError("/source_713285fb3378b490cfcd9a23", '[product-production-scheduler] 导入 Build 缺少已结算 root/预算证明')
   }
   if (sealed) for (const attempt of ledger.attempts.filter(row => !row.usageKnown && row.resolution == null)) {
     // Older local V3 failures recorded null usage, even though the frozen
@@ -7365,7 +7352,7 @@ async function recoverImportedProductProductionBuildProofsV1(
       || task.budgetReservation.inputTokens !== 0 || task.budgetReservation.outputTokens !== 0
       || attempt.outcome !== 'failed' || attempt.usage !== null
       || !['task-executor-failed', 'task-timeout', 'task-executor-nonretryable'].includes(attempt.errorCode ?? '')) {
-      throw new Error('[product-production-scheduler] 导入 Build 有未解决的供应商用量')
+      throw new SfProjectCopyError("/source_d73e44ee342ecab6abba3d22", '[product-production-scheduler] 导入 Build 有未解决的供应商用量')
     }
     const failed = await readAgentRunV1(scope, attempt.runId)
     const boundary = failed.contract.scope.productProduction
@@ -7383,7 +7370,7 @@ async function recoverImportedProductProductionBuildProofsV1(
         taskKey: task.taskKey, taskKind: task.kind, executionMode: task.executionMode, skillId: null,
         executionIdentityHash: await productProductionTaskExecutionIdentityHashV1(task), capabilityBindingHash: null,
       })) {
-      throw new Error('[product-production-scheduler] 导入 V3 零供应商历史证明不闭合')
+      throw new SfProjectCopyError("/source_2a9afa5968dd08b0a0bfcd48", '[product-production-scheduler] 导入 V3 零供应商历史证明不闭合')
     }
   }
   let root = await readAgentRunV1(scope, ledger.rootRunId)
@@ -7391,7 +7378,7 @@ async function recoverImportedProductProductionBuildProofsV1(
     || root.contract.scope.productProduction?.taskKey !== ROOT_TASK_KEY
     || root.contract.scope.productProduction.controlEpoch !== proofControlEpoch
     || root.contract.scope.productProduction.planHash !== current.build.planHash) {
-    throw new Error('[product-production-scheduler] 导入 root Run 与 Build 不一致')
+    throw new SfProjectCopyError("/source_7d161e98c638bf06d960591a", '[product-production-scheduler] 导入 root Run 与 Build 不一致')
   }
   let resumingPublishedRoot = false
   if (root.projection.state === 'verifying' && current.production.productType === 'ttrpg'
@@ -7410,7 +7397,7 @@ async function recoverImportedProductProductionBuildProofsV1(
     })
   }
   if (sealed && root.projection.state !== 'completed' && !importedScopeReboundReceiptV1(root) && !resumingPublishedRoot) {
-    throw new Error('[product-production-scheduler] root 不是可复验的导入完成态')
+    throw new SfProjectCopyError("/source_0e51fe3d97b6c6d6eedb6467", '[product-production-scheduler] root 不是可复验的导入完成态')
   }
   const children = await childSnapshots(scope, current.build.id!, root.run.id)
   const signedTaskKeys = new Set(Object.entries(ledger.tasks)
@@ -7420,14 +7407,14 @@ async function recoverImportedProductProductionBuildProofsV1(
   // reusable evidence. Restoring them must not change that root outcome.
   if (partial && (root.projection.state === 'completed' || importedScopeReboundReceiptV1(root)
     || ![...children.values()].some(child => importedScopeReboundReceiptV1(child) != null))) {
-    throw new Error('[product-production-scheduler] 当前 Build 没有待复验的导入任务证明')
+    throw new SfProjectCopyError("/source_7ad9e4247aeb9feef21b6609", '[product-production-scheduler] 当前 Build 没有待复验的导入任务证明')
   }
   if ([...children.keys()].some(key => !plan.tasks.some(task => task.taskKey === key))
     || [...signedTaskKeys].some(key => !children.has(key))
     || partial && [...children].some(([key, child]) => importedScopeReboundReceiptV1(child) != null
       && !signedTaskKeys.has(key))
     || sealed && children.size !== plan.tasks.length) {
-    throw new Error('[product-production-scheduler] 导入 Build 的 task Run 集合不完整')
+    throw new SfProjectCopyError("/source_21ef780ee0cc68b2e3d05c88", '[product-production-scheduler] 导入 Build 的 task Run 集合不完整')
   }
   if (plan.productType === 'text-open-world') {
     const rows = await db.productBuildArtifacts.where('buildId').equals(current.build.id!).toArray()
@@ -7436,14 +7423,14 @@ async function recoverImportedProductProductionBuildProofsV1(
       const visited = new Set<number>()
       let cursor = row
       while (cursor.carriedFrom?.buildNumber === current.build.buildNumber) {
-        if (cursor.id == null || visited.has(cursor.id)) throw new Error('[product-production-scheduler] imported carry cycle')
+        if (cursor.id == null || visited.has(cursor.id)) throw new SfProjectCopyError("/source_bad9ccfabc03f7c331d17da6", '[product-production-scheduler] imported carry cycle')
         visited.add(cursor.id)
         const ref = cursor.carriedFrom
         const parents = rows.filter(parent => parent.artifactKey === ref.artifactKey
           && parent.version === ref.version && parent.contentHash === ref.contentHash)
         if (parents.length !== 1 || parents[0].producerRunId == null
           || parents[0].controlEpoch >= cursor.controlEpoch || parents[0].status !== 'invalid') {
-          throw new Error('[product-production-scheduler] imported carry ancestor 不闭合')
+          throw new SfProjectCopyError("/source_7e8545b84cc911df205a5eb6", '[product-production-scheduler] imported carry ancestor 不闭合')
         }
         cursor = parents[0]
         ancestors.set(cursor.producerRunId!, cursor)
@@ -7473,14 +7460,14 @@ async function recoverImportedProductProductionBuildProofsV1(
     for (const row of artifacts) {
       if (avgVisual && row.artifactKey.startsWith('avg.proposal.')) {
         if (!await assertRecordInScope(scope, 'productBuildArtifacts', row, { owner: 'work' })) {
-          throw new Error('[product-production-scheduler] 导入 Artifact 跨 Work')
+          throw new SfProjectCopyError("/source_05ffcf984c4e70ec21b9714e", '[product-production-scheduler] 导入 Artifact 跨 Work')
         }
         const { readAvgVisualProposalEvidence } = await import('../avg/visual-planning-evidence')
         await readAvgVisualProposalEvidence(scope, row)
       }
       if (avgSound && row.artifactKey === 'avg.proposal.sound-plan') {
         if (!await assertRecordInScope(scope, 'productBuildArtifacts', row, { owner: 'work' })) {
-          throw new Error('[product-production-scheduler] 导入 Artifact 跨 Work')
+          throw new SfProjectCopyError("/source_05ffcf984c4e70ec21b9714e", '[product-production-scheduler] 导入 Artifact 跨 Work')
         }
         const { readAvgSoundProposalEvidenceV1 } = await import('../avg/sound-planning-evidence')
         await readAvgSoundProposalEvidenceV1(scope, row)
@@ -7659,7 +7646,7 @@ async function pauseBeforeMediaForFailedTextAdventureReviewV1(input: {
     .filter(row => row.controlEpoch === input.controlEpoch
       && (row.status === 'accepted' || row.status === 'carried-forward'))
   if (rows.length !== 1) {
-    throw new Error('[product-production-scheduler] 当前 epoch 的叙事质量审查 Artifact 不唯一')
+    throw new SfProjectCopyError("/source_3780d554a58bf3f7c3f791c3", '[product-production-scheduler] 当前 epoch 的叙事质量审查 Artifact 不唯一')
   }
   const review = parseTextAdventureQualityReviewArtifactV1(JSON.parse(rows[0].payloadJson))
   if (review.passed) return false
@@ -7699,7 +7686,7 @@ export async function runProductProductionSchedulerCycleV1(input: {
   const scope = await resolveScope({ scope: input.scope })
   const current = await currentProductionBuild(scope, input.productionId)
   if (current.brief.avgSoundPlanning && ['preview-ready', 'release-ready', 'released'].includes(current.build.status)) {
-    if (input.suppliedPlan && canonicalProductProductionJsonV2(input.suppliedPlan) !== current.build.planJson) throw new Error('[avg-sound] 已封存版本不能接受不同Plan')
+    if (input.suppliedPlan && canonicalProductProductionJsonV2(input.suppliedPlan) !== current.build.planJson) throw new SfProjectCopyError("/source_789bdb3a0c192dd24a115f4a", '[avg-sound] 已封存版本不能接受不同Plan')
     const { verifyProductBuildTerminalArtifactSetV1 } = await import('./artifact-store')
     await verifyProductBuildTerminalArtifactSetV1({ scope, productionId: input.productionId, buildId: current.build.id!,
       expectedControlEpoch: current.build.controlEpoch, expectedPlanHash: current.build.planHash })
@@ -7754,7 +7741,7 @@ export async function runProductProductionSchedulerCycleV1(input: {
         const rows = await db.productBuildArtifacts.where('buildId').equals(state.build.id!).toArray()
         if (!current || !production || production.status !== 'producing' || production.currentBuildNumber !== current.buildNumber
           || current.stateRevision !== state.build.stateRevision || current.controlEpoch !== state.build.controlEpoch
-          || canonicalProductProductionJsonV2(rows) !== canonicalProductProductionJsonV2(artifacts)) throw new Error('[avg] 组装输入已变化，请刷新后重新开始')
+          || canonicalProductProductionJsonV2(rows) !== canonicalProductProductionJsonV2(artifacts)) throw new SfProjectCopyError("/source_a6099c33d4c1d7f02e0ee6f0", '[avg] 组装输入已变化，请刷新后重新开始')
         await db.productBuilds.update(current.id!, { status: 'integrating', stateRevision: current.stateRevision + 1, updatedAt: Date.now() })
       })
     }
@@ -7968,7 +7955,7 @@ export async function runProductProductionUntilBlockedV1(input: {
     }
     previousSignature = signature
   }
-  throw new Error('[product-production-scheduler] 超出最大调度 cycle，拒绝隐藏循环')
+  throw new SfProjectCopyError("/source_2363f844762e1079f54cb6d4", '[product-production-scheduler] 超出最大调度 cycle，拒绝隐藏循环')
 }
 
 function buildLifetimeBudgetExceededFieldsV1(input: { ledger: SchedulerLedgerV2; plan: ProductProductionPlanV3; brief: ProductProductionBriefV3; controlEpoch: number
@@ -8030,11 +8017,11 @@ export function bookProductProductionOriginalUsageLedgerV1(input: {
     && row.attempt === input.attempt && row.controlEpoch === input.controlEpoch)
   const current = ledger.tasks[input.taskKey]
   if (!entry || entry.outcome !== 'failed' || !current || current.runId !== input.runId || current.attempt !== input.attempt || current.status !== 'failed'
-    || entry.idempotencyKey !== current.idempotencyKey) throw Error('[original-response-booking] 原失败尝试归属不一致')
+    || entry.idempotencyKey !== current.idempotencyKey) throw new SfProjectCopyError("/source_320c0da7b08257a667ffe294", '[original-response-booking] 原失败尝试归属不一致')
   if (entry.usageKnown && !entry.resolution && (!entry.usage || entry.usage.modelCalls !== 1
     || (input.nativeUsage && (entry.usage.inputTokens !== input.nativeUsage.inputTokens
       || entry.usage.outputTokens !== input.nativeUsage.outputTokens)))) {
-    throw Error('[original-response-booking] 原已知用量与准确原请求/回执冲突')
+    throw new SfProjectCopyError("/source_5b3704bc25f68ad84ac3935f", '[original-response-booking] 原已知用量与准确原请求/回执冲突')
   }
   if (input.disposition === 'charge-reservation-upper-bound') {
     const resolved = resolveProductProductionUnknownResultReservationLedgerV2({ ...input,
@@ -8044,11 +8031,11 @@ export function bookProductProductionOriginalUsageLedgerV1(input: {
   }
   const native = input.nativeUsage
   if (!native || !Number.isSafeInteger(native.inputTokens) || !Number.isSafeInteger(native.outputTokens)
-    || native.inputTokens <= 0 || native.outputTokens <= 0) throw Error('[original-response-booking] 完整回执没有可靠的 token 用量；需要明确按原预留上限暂记')
-  if (entry.resolution) throw Error('[original-response-booking] 原尝试已有明确处置，不能追写为另一项费用结论')
+    || native.inputTokens <= 0 || native.outputTokens <= 0) throw new SfProjectCopyError("/source_eaf1e6c889f7086f4371262a", '[original-response-booking] 完整回执没有可靠的 token 用量；需要明确按原预留上限暂记')
+  if (entry.resolution) throw new SfProjectCopyError("/source_1532c1c286d468f76a103f17", '[original-response-booking] 原尝试已有明确处置，不能追写为另一项费用结论')
   if (entry.usageKnown) {
     if (!entry.usage || entry.usage.modelCalls !== 1 || entry.usage.inputTokens !== native.inputTokens
-      || entry.usage.outputTokens !== native.outputTokens) throw Error('[original-response-booking] 原已知用量与保留回执冲突')
+      || entry.usage.outputTokens !== native.outputTokens) throw new SfProjectCopyError("/source_81e2789c75d8cbec045508c1", '[original-response-booking] 原已知用量与保留回执冲突')
   } else {
     entry.usage = parseLedgerUsage({ modelCalls: 1, inputTokens: native.inputTokens, outputTokens: native.outputTokens,
       mediaCalls: 0, costUsd: null, durationMs: input.observedDurationMs, storageBytes: 0 }, 'verified original native usage')
@@ -8071,24 +8058,24 @@ export function bookProductProductionVerifiedNoDispatchLedgerV1(input: {
   verified: Array<{ original: LedgerAttemptV2; durationMs: number }>
 }) {
   const ledger = parseLedger(input.budgetLedgerJson)
-  if (!input.verified.length || input.verified.length > 16) throw Error('[local-no-dispatch] 必须明确核对有界原尝试')
+  if (!input.verified.length || input.verified.length > 16) throw new SfProjectCopyError("/source_52981e3423376be94e6a82e5", '[local-no-dispatch] 必须明确核对有界原尝试')
   const seen = new Set<string>()
   for (const { original, durationMs } of input.verified) {
     const key = `${original.controlEpoch}:${original.runId}:${original.attempt}`
-    if (seen.has(key) || !Number.isSafeInteger(durationMs) || durationMs < 0) throw Error('[local-no-dispatch] 原尝试重复或时长无效')
+    if (seen.has(key) || !Number.isSafeInteger(durationMs) || durationMs < 0) throw new SfProjectCopyError("/source_1d8446f1c477debda6aef018", '[local-no-dispatch] 原尝试重复或时长无效')
     seen.add(key)
     const matches = ledger.attempts.filter(entry => `${entry.controlEpoch}:${entry.runId}:${entry.attempt}` === key)
     const entry = matches[0]
     if (matches.length !== 1 || canonicalProductProductionJsonV2(entry) !== canonicalProductProductionJsonV2(original)
       || entry.usageKnown || entry.usage !== null || entry.resolution !== undefined || entry.outcome !== 'failed') {
-      throw Error('[local-no-dispatch] 原未知记录已变化，不能覆盖旧用量或处置')
+      throw new SfProjectCopyError("/source_b81a692c37292592ca4a1144", '[local-no-dispatch] 原未知记录已变化，不能覆盖旧用量或处置')
     }
     entry.usage = { ...zeroUsage(), durationMs }
     entry.usageKnown = true
     entry.resolution = 'system-released-before-dispatch'
     const current = ledger.tasks[entry.taskKey]
     if (current?.runId === entry.runId && current.attempt === entry.attempt) {
-      if (current.status !== 'failed' || current.usage !== null) throw Error('[local-no-dispatch] 当前任务账本与旧未知记录冲突')
+      if (current.status !== 'failed' || current.usage !== null) throw new SfProjectCopyError("/source_85f09ac8d8cd37491969d1d0", '[local-no-dispatch] 当前任务账本与旧未知记录冲突')
       current.usage = structuredClone(entry.usage)
     }
   }
@@ -8101,7 +8088,7 @@ export function inspectProductProductionOriginalBookingBudgetV1(input: {
   taskKey: string; controlEpoch: number
 }) {
   const ledger = parseLedger(input.budgetLedgerJson), task = input.plan.tasks.find(row => row.taskKey === input.taskKey)
-  if (!task) throw Error('[original-response-booking] 原 Plan 没有该任务')
+  if (!task) throw new SfProjectCopyError("/source_cd9b8f8632b741bb9ec14674", '[original-response-booking] 原 Plan 没有该任务')
   const blockers: string[] = []
   const usage = sumTaskUsage(ledger.attempts.filter(row => row.taskKey === input.taskKey
     && row.controlEpoch === input.controlEpoch && row.usage != null).map(row => row.usage!))

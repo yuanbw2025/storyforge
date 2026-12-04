@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../i18n/project-copy-react"
@@ -204,9 +205,7 @@ export default function AvgPage() {
       return row;
     }
     if (row)
-      throw new Error(
-        "这是一份已有生产记录，请在制作流程中继续；新方案请从作品库新建 AVG。",
-      );
+      throw new SfProjectCopyError("/source_bd4a0f428c0ae8ff4de1d822", "这是一份已有生产记录，请在制作流程中继续；新方案请从作品库新建 AVG。");
     const created = await createAvgDraftV1(
       title.trim() || "未命名 AVG",
       settings,
@@ -283,10 +282,10 @@ export default function AvgPage() {
   if (handoff) {
     try {
       const v = parseProductProductionHandoffV1(JSON.parse(handoff));
-      if (v.productType !== "avg") throw new Error("世界交接的产品类型不匹配");
+      if (v.productType !== "avg") throw new SfProjectCopyError("/source_cd00d1a7ec8a44e835f3c06b", "世界交接的产品类型不匹配");
       const w = worlds.find((w) => w.id === v.worldReleaseId);
       if (w && w.hash !== v.worldContentHash)
-        throw new Error("交接世界版本已变化，请重新选择");
+        throw new SfProjectCopyError("/source_a8736b72a7a6a9e844c4b65b", "交接世界版本已变化，请重新选择");
       handedOffId = v.worldReleaseId;
     } catch (e) {
       handoffError = String(e);
@@ -662,7 +661,7 @@ export default function AvgPage() {
                                   .where("workId")
                                   .equals(targetScope.workId)
                                   .first();
-                                if (!draft) throw new Error("请新建 AVG 方案");
+                                if (!draft) throw new SfProjectCopyError("/source_ad307a937667a6aa2a33b350", "请新建 AVG 方案");
                                 await selectAvgWorldV1(
                                   targetScope,
                                   draft.revision,

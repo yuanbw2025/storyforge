@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {CHAT_NARRATIVE_OPTION_KEYS_V1} from './narrative-options'
 import type {ChatNarrativeActionV1} from '../types/chat-narrative'
 import type {CharacterInteractionRuntimeState} from '../types'
@@ -24,7 +25,7 @@ export function normalizeChatReviewResponseV1(input: {
 }): {output: Record<string, unknown>; removed: Array<{optionKey: string | null; factKey: string; basis?: 'already-known'}>} {
   const removed: Array<{optionKey: string | null; factKey: string; basis?: 'already-known'}> = []
   if (!supportsChatReviewNormalizationV1(input.promptVersion)) return {output: input.output, removed}
-  const fail = (message: string): never => {throw new Error(`[chat-review-normalization] ${message}`)}
+  const fail = (message: string): never => {throw ((sfErrorP0) => new SfProjectCopyError("/source_77e69552c16a054f7217179b", `[chat-review-normalization] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)}
   const object = (value: unknown): Record<string, unknown> => {
     if (!value || typeof value !== 'object' || Array.isArray(value)) fail('审查条目无效')
     return value as Record<string, unknown>

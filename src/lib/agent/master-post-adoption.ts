@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { appendAgentEvent, readAgentEvents } from './conversations'
 import { publishLongformContinuationV1 } from './longform-stage-queue'
 import { parseAgentEventPayload } from '../types'
@@ -22,9 +23,9 @@ export async function prepareMasterChapterPostAdoptionV1(input: {
   const instructionLocale = getLang()
   const restored = await restoreMasterAgentCandidatesV1(input)
   const parent = restored.snapshot
-  if (parent.projection.state !== 'completed' || !parent.projection.terminalReceiptHash) throw new Error('主 Agent 本阶段尚未通过终验。')
+  if (parent.projection.state !== 'completed' || !parent.projection.terminalReceiptHash) throw new SfProjectCopyError("/source_57c01d61f2229b31f0a1abde", '主 Agent 本阶段尚未通过终验。')
   const project = await db.projects.get(input.scope.projectId) as Project | undefined
-  if (!project) throw new Error('长篇工作区已不存在。')
+  if (!project) throw new SfProjectCopyError("/source_df6db35ba49457ad28d2dff0", '长篇工作区已不存在。')
   const chapters = await readOwnedRows<Chapter>(input.scope, 'chapters', { owner: 'work' })
   const messages: string[] = []
   const processed = new Set<number>()

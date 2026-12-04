@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { Chapter } from '../types'
 import { db } from '../db/schema'
 import { assertRecordInScope, resolveScope } from '../workspace/scope'
@@ -63,7 +64,7 @@ export async function executeFindReplace(args: ExecuteReplaceArgs): Promise<Exec
   const targetsWithMatches = args.targets
     .filter(target => (findChapterMatches(target, args.options)?.count ?? 0) > 0)
   if (!targetsWithMatches.length) {
-    throw new Error('没有可替换的命中')
+    throw new SfProjectCopyError("/source_6e0b30041b0d468744dda743", '没有可替换的命中')
   }
 
   const scope = await resolveScope({ projectId: args.projectId })
@@ -82,7 +83,7 @@ export async function executeFindReplace(args: ExecuteReplaceArgs): Promise<Exec
     affectedChapters += 1
     const chapter = await db.chapters.get(target.id)
     if (!chapter || !await assertRecordInScope(scope, 'chapters', chapter) || chapter.content !== target.content) {
-      throw new Error('正文已变化，请刷新查找结果后重试。')
+      throw new SfProjectCopyError("/source_f590da1ef20d34f834dc4599", '正文已变化，请刷新查找结果后重试。')
     }
     changes.push({ target: 'chapters', id: target.id, label: target.title,
       before: { content: chapter.content, wordCount: chapter.wordCount },

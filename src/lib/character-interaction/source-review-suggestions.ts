@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {createCreativeIssueV1} from '../agent/creative-execution'
 import {parseCreativeArtifactV1, type CreativeArtifactV1, type CreativeCallEvidenceV1} from '../agent/creative-reliability'
 import type {ChatSourceReviewContextV1} from './source-review-context'
@@ -23,7 +24,7 @@ export const CHAT_SOURCE_REVIEW_PROMPT_V1 = `你是角色聊天的作者资料�
 输出严格JSON {"suggestions":[{"fragmentKey":"原标识","purpose":"knowledge","interpretation":"有原文依据的解释及待作者判断的地方","caution":"uncertain","evidenceQuotes":["原文中的连续原句"]}]}。
 每个所选片段恰好一项，不遗漏、不重复、不引用未选片段。每项给出有依据的解释，引用1至4段完整原文。字符串值的引用取自JSON解码后的原文；数组/对象等值的引用取自valueJson原始文本。引用须逐字保留，不能改写或拼接。只返回以上字段。`
 
-function fail(message: string): never {throw new Error(`资料整理建议无效：${message}`)}
+function fail(message: string): never {throw ((sfErrorP0) => new SfProjectCopyError("/source_42720e1807b2d741884627bd", `资料整理建议无效：${sfErrorP0}`, {p0: sfErrorP0}))(`${(message)}`)}
 function exact(value: unknown, keys: string[]): asserts value is Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)
     || Object.keys(value).sort().join(',') !== [...keys].sort().join(',')) fail('字段不在允许范围')

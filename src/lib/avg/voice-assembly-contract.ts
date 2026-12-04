@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { ProviderCapabilityRequirementV1 } from '../types'
 import { hashProductProductionValueV2 } from '../product-production/hash'
 import { AVG_ASSEMBLY_GATE_IDS_V1, avgMediaAssemblyGateIdsV2, parseAvgAssemblyBriefV1, parseAvgAssemblyBriefV2,
@@ -41,7 +42,7 @@ export function parseAvgVoiceProductionDeclarationV1(value: unknown): AvgVoicePr
   if (binding.requirementKey !== AVG_VOICE_CAPABILITY_REQUIREMENT_KEY_V1 || binding.adapterId !== protocol.adapterId
     || binding.endpointRouteHash !== protocol.endpointRouteHash
     || batch.presets.some(p => p.adapterId !== protocol.adapterId || p.provider !== protocol.provider || p.model !== protocol.model
-      || p.endpointRouteHash !== protocol.endpointRouteHash)) throw new Error('[avg-voice] 配音预设与准确服务路由不一致')
+      || p.endpointRouteHash !== protocol.endpointRouteHash)) throw new SfProjectCopyError("/source_fae2f67f16e507d793a345b2", '[avg-voice] 配音预设与准确服务路由不一致')
   return { batch, protocol, binding: { requirementKey: AVG_VOICE_CAPABILITY_REQUIREMENT_KEY_V1,
     adapterId: protocol.adapterId, bindingHash: avgHash(binding.bindingHash, 'voice binding hash'),
     endpointRouteHash: protocol.endpointRouteHash } }
@@ -54,7 +55,7 @@ export async function assertAvgVoiceDeclarationRequestsV1(value: unknown) {
   const binding = voice.binding
   if (binding.bindingHash !== await avgVoiceRouteBindingHashV1({ requirementKey: binding.requirementKey,
     adapterId: binding.adapterId, capabilityHash: requests[0]!.capabilityHash, endpointRouteHash: binding.endpointRouteHash })) {
-    throw new Error('[avg-voice] 配音组装缺少准确的能力和路由绑定 hash')
+    throw new SfProjectCopyError("/source_e44abd99ee9a560820a32e06", '[avg-voice] 配音组装缺少准确的能力和路由绑定 hash')
   }
   return { voice, requests }
 }
@@ -73,7 +74,7 @@ export function avgVoiceAssemblyGateIdsV3(assembly: AvgAssemblyBriefV3): string[
 export function parseAvgAssemblyBriefV3(value: unknown): AvgAssemblyBriefV3 {
   const row = avgRecord(avgProtocolBody(value), ['schema', 'version', 'title', 'sceneKeys', 'mediaAssetKeys',
     'basePackageHash', 'image', 'voice'], 'AVG voice assembly')
-  if (row.version !== 3) throw new Error('[avg-voice] 配音组装 Brief 版本无效')
+  if (row.version !== 3) throw new SfProjectCopyError("/source_acf10b2e13b18ba30ecfa25a", '[avg-voice] 配音组装 Brief 版本无效')
   const { image: imageInput, voice: voiceInput, ...baseInput } = row
   const base = parseAvgAssemblyBriefV1({ ...baseInput, version: 1 })
   for (const sceneKey of base.sceneKeys) avgKey(`avg.content.scene-script.${sceneKey}`, 'voice scene input artifact')
@@ -101,13 +102,13 @@ export function parseAvgAssemblyBriefV3(value: unknown): AvgAssemblyBriefV3 {
     avgKey(`avg.author.voice-choice.${r.requirementKey}`, 'voice choice task')
     avgKey(`voice.${r.presetKey}`, 'voice subject lock')
     avgKey(r.script.artifactKey, 'voice script artifact')
-    if (!base.sceneKeys.includes(r.sceneKey) || !base.mediaAssetKeys.includes(r.assetKey)) throw new Error('[avg-voice] 配音句或音频不在冻结场景/消费目录中')
-    if (image?.mediaBatch.requirements.some(i => i.assetKey === r.assetKey)) throw new Error('[avg-voice] 图片与配音不能占用同一媒资身份')
+    if (!base.sceneKeys.includes(r.sceneKey) || !base.mediaAssetKeys.includes(r.assetKey)) throw new SfProjectCopyError("/source_0ed60aaf3a7a6306612779fc", '[avg-voice] 配音句或音频不在冻结场景/消费目录中')
+    if (image?.mediaBatch.requirements.some(i => i.assetKey === r.assetKey)) throw new SfProjectCopyError("/source_c42b26bcd2b27f0bfb1aeffe", '[avg-voice] 图片与配音不能占用同一媒资身份')
   }
   const imageTaskCount = image ? (image.mediaBatch.visualReviewPolicy ? 3 : 2) * image.mediaBatch.requirements.length
     + (image.imageProcessing?.entries.length ?? 0) : 0
   if (base.sceneKeys.length + 4 + imageTaskCount + 3 * batch.requirements.length > 100) {
-    throw new Error('[avg-voice] 图片、配音、审听、选择及组装超过共享 100 任务上限')
+    throw new SfProjectCopyError("/source_b1ebbce7615859ea13fa9cfd", '[avg-voice] 图片、配音、审听、选择及组装超过共享 100 任务上限')
   }
   const parsed: AvgAssemblyBriefV3 = { ...base, version: 3, image, voice }
   avgVoiceAssemblyGateIdsV3(parsed)
@@ -139,6 +140,6 @@ export function assertAvgVoiceCapabilityDeclarationV1(assembly: AvgAssemblyBrief
     || capability.adapterFamily !== protocol.adapterId || capability.minimumCapabilityVersion !== '1' || !capability.required
     || capability.allowedDataClasses.length !== 1 || capability.allowedDataClasses[0] !== 'voice-script'
     || batch.presets.some(p => p.capabilityHash !== capability.capabilityHash) || !capability.rightsPolicyVersion.trim()) {
-    throw new Error('[avg-voice] 配音能力、外发类别或权利版本与冻结预设不一致')
+    throw new SfProjectCopyError("/source_4adeb0d563b47e2299cd1db2", '[avg-voice] 配音能力、外发类别或权利版本与冻结预设不一致')
   }
 }
