@@ -290,6 +290,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_open_world_creator_edit_basis_read: '披露此文字开放世界工件的可编辑字段原值',
   storyforge_open_world_creator_edit_evidence: '披露此文字开放世界工件候选或模型原答',
   storyforge_open_world_creator_edit_generate: '生成此文字开放世界工件的修改候选',
+  storyforge_open_world_creator_edit_control: '处理此文字开放世界工件候选或中断任务',
   storyforge_avg_player_history: '披露 AVG 原生历史回看',
   storyforge_avg_player_media_read: '披露 AVG 当前场景或历史的冻结媒资',
   storyforge_avg_authoring_read: '披露 AVG 原生方案内容',
@@ -720,6 +721,8 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
     completeBundle: false, rightsAndProvenance: false, costAndProvider: false, oldBuildImmutable: false,
   })
   const [creatorRepairAcknowledged, setCreatorRepairAcknowledged] = useState(false)
+  const [creatorWarnings, setCreatorWarnings] = useState<string[]>([])
+  const [creatorPossibleCharge, setCreatorPossibleCharge] = useState(false)
   const navigate = useNavigate()
   const { lang } = useTranslation()
   const zh = lang === 'zh-CN'
@@ -729,6 +732,15 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
   const creatorVisual = approval.openWorldCreator?.visual
   const creatorMedia = approval.openWorldCreator?.media
   const creatorRebuild = approval.openWorldCreator?.rebuild
+  const creatorEdit = approval.openWorldCreator?.editControl
+  const creatorEditComplete = !creatorEdit || creatorEdit.warnings.every(warning => creatorWarnings.includes(warning.code))
+    && (creatorEdit.decision.kind !== 'abandon-unknown' || creatorPossibleCharge)
+  const creatorEditLabels = {
+    revise: zh ? '修订候选' : 'Revise the candidate', confirm: zh ? '确认修改意图' : 'Confirm the edit intent',
+    reject: zh ? '拒绝候选' : 'Reject the candidate', resume: zh ? '续接原任务' : 'Resume the original Run',
+    'cancel-intake': zh ? '取消未派发任务' : 'Cancel the undispatched Run',
+    'abandon-unknown': zh ? '放弃结果未知的请求' : 'Abandon the request with an unknown outcome',
+  }
   const creatorImagesComplete = creatorVisual?.assets.every(asset => creatorImagesViewed.has(asset.artifactKey)) ?? false
   const qualityCheckLabels: Record<keyof McpCreatorQualityChecks, string> = {
     sourceTextExcluded: zh ? '我确认问题报告没有引用来源原文' : 'I verified the report excludes original source text',
@@ -1378,6 +1390,25 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
           : 'I approve the edits for a new Build, rerunning affected tasks and revalidating reused tasks.'}</span>
       </label>}
     </fieldset>}
+    {creatorEdit && <fieldset className="mt-2 space-y-2 text-sm">
+      <legend>{creatorEditLabels[creatorEdit.decision.kind]}</legend>
+      {creatorEdit.proposedFields && <pre className="max-h-40 overflow-auto whitespace-pre-wrap break-words">{JSON.stringify(creatorEdit.proposedFields, null, 2)}</pre>}
+      {creatorEdit.decision.kind === 'revise' && <div>
+        <p>{zh ? '拟修订字段' : 'Proposed field changes'}</p>
+        <pre className="max-h-40 overflow-auto whitespace-pre-wrap break-words">{JSON.stringify(creatorEdit.decision.operations, null, 2)}</pre>
+      </div>}
+      {creatorEdit.warnings.map(warning => <label key={warning.code} className="flex items-start gap-2">
+        <input type="checkbox" checked={creatorWarnings.includes(warning.code)} onChange={event => {
+          const checked = event.currentTarget.checked
+          setCreatorWarnings(current => checked ? [...current, warning.code] : current.filter(code => code !== warning.code))
+        }} />
+        <span>{warning.messages.join(' · ')}</span>
+      </label>)}
+      {creatorEdit.decision.kind === 'abandon-unknown' && <label className="flex items-start gap-2">
+        <input type="checkbox" checked={creatorPossibleCharge} onChange={event => setCreatorPossibleCharge(event.currentTarget.checked)} />
+        <span>{zh ? '我确认该请求可能已经计费，仍决定放弃。' : 'I acknowledge the request may have incurred a charge and choose to abandon it.'}</span>
+      </label>}
+    </fieldset>}
     {approval.openWorldPlayer && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p>{approval.openWorldPlayer.location} · #{approval.openWorldPlayer.baseSequence}</p>
       <p>{approval.openWorldPlayer.label}{approval.openWorldPlayer.subject && ` · ${approval.openWorldPlayer.subject}`}{approval.openWorldPlayer.quantity != null && ` × ${approval.openWorldPlayer.quantity}`}</p>
@@ -1785,12 +1816,14 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         (creatorVisual && (!visualInspectionConfirmed || !creatorImagesComplete)) ||
         (creatorMedia && !Object.values(creatorMediaReview).every(Boolean)) ||
         (creatorRebuild?.kind === 'artifact-repair' && !creatorRepairAcknowledged) ||
+        !creatorEditComplete ||
         (approval.file?.kind === 'workspace-package' && approval.file.preview.alreadyExists && !approval.file.preview.resuming)}
         onClick={() => { void app.approve(approval.operationId, visualInspectionConfirmed, {
           brief: creatorAcknowledgements, preflight: creatorBudgetReview, publication: creatorPublication,
           quality: creatorQualityChecks,
           media: creatorMediaReview,
           repair: creatorRepairAcknowledged,
+          edit: { warningCodes: creatorWarnings, possibleCharge: creatorPossibleCharge },
         })
           .catch(() => setError(zh ? '操作已不可用。' : 'The operation is unavailable.')) }}>
         {appending ? (zh ? '确认追加' : 'Confirm append') : attachingSource ? (zh ? '确认保存' : 'Confirm storage')

@@ -2668,7 +2668,9 @@ export async function readTextOpenWorldCreatorArtifactEditRunV1(scope: Workspace
   const snapshot = state?.snapshot ?? intake?.snapshot
   if (!snapshot) return null
   const rawResponseHash = exactArtifactEvent(snapshot, 'raw-response')?.payload.contentHash ?? null
-  return { state, intake, snapshot, rawResponseHash }
+  const modelRequested = eventFor(snapshot, 'model.requested').length > 0
+  const modelResultRecorded = Boolean(exactArtifactEvent(snapshot, 'tool-result') || rawResponseHash)
+  return { state, intake, snapshot, rawResponseHash, modelRequested, modelResultRecorded }
 }
 
 async function repairCandidateEvent(
@@ -3738,6 +3740,7 @@ async function assertCandidateBaseFresh(
 export interface TextOpenWorldCreatorArtifactEditRevisionInputV1 {
   selection: TextOpenWorldCreatorArtifactEditSelectionV1
   runId: number
+  expectedCandidateHash?: string
   operations: readonly TextOpenWorldCreatorEditPatchOperationV1[]
   onDurableBoundary?: (
     boundary: TextOpenWorldCreatorArtifactEditBoundaryV1,
@@ -3764,6 +3767,9 @@ async function reviseTextOpenWorldCreatorArtifactEditCandidateLockedV1(
     fail('revision-state', 'Creator edit 没有可修订的待确认候选')
   }
   assertCandidateMatchesSelection(input.selection, state.candidate)
+  if (input.expectedCandidateHash !== undefined && input.expectedCandidateHash !== state.candidate.candidateHash) {
+    fail('revision-state', '已复核的 Creator edit 候选已变化')
+  }
   state = await repairCandidateEvent(input.selection.scope, state)
   if (state.snapshot.projection.state !== 'awaiting_confirmation') {
     fail('revision-state', 'Creator edit 候选事件无法恢复到等待确认状态')
@@ -3829,6 +3835,7 @@ async function reviseTextOpenWorldCreatorArtifactEditCandidateLockedV1(
 export function rejectTextOpenWorldCreatorArtifactEditCandidateV1(input: {
   selection: TextOpenWorldCreatorArtifactEditSelectionV1
   runId: number
+  expectedCandidateHash?: string
 }): Promise<AgentRunSnapshotV1> {
   input = { ...input, selection: structuredClone(input.selection) }
   return withCreatorEditOperationLockV1(
@@ -3839,6 +3846,9 @@ export function rejectTextOpenWorldCreatorArtifactEditCandidateV1(input: {
         fail('reject-state', 'Creator edit 没有可拒绝的待确认候选')
       }
       assertCandidateMatchesSelection(input.selection, state.candidate)
+      if (input.expectedCandidateHash !== undefined && input.expectedCandidateHash !== state.candidate.candidateHash) {
+        fail('reject-state', '已复核的 Creator edit 候选已变化')
+      }
       if (state.snapshot.projection.state === 'cancelled') {
         await verifyRecordedMemorySettlementV1({
           snapshot: state.snapshot,
@@ -4160,6 +4170,7 @@ async function persistIntentClaimV1(input: {
   runId: number
   candidate: TextOpenWorldCreatorEditCandidateV1
   checkpoint: Extract<TextOpenWorldCreatorArtifactEditCheckpointV1, { phase: 'intent' }> | null
+  assertCommitAuthority?: () => Promise<void>
 }): Promise<AgentRunSnapshotV1 | null> {
   const parentRunId = input.candidate.producerEvidence.runId
   return withAgentRunMutationLockV1(parentRunId, () => db.transaction(
@@ -4174,6 +4185,7 @@ async function persistIntentClaimV1(input: {
       db.productProductionBriefs,
     ),
     async () => {
+      await input.assertCommitAuthority?.()
       const current = await readVerifiedAgentRunInTransactionV1(input.scope, input.runId)
       await assertCreatorEditBaseRowsInTransactionV1({
         scope: input.scope,
@@ -4242,7 +4254,9 @@ async function persistIntentClaimV1(input: {
           decision: 'adopt',
         },
       })
-      return appendPrivilegedAgentRunEventInTransactionV1(checkpointed.snapshot, event)
+      const confirmed = await appendPrivilegedAgentRunEventInTransactionV1(checkpointed.snapshot, event)
+      await input.assertCommitAuthority?.()
+      return confirmed
     },
   ))
 }
@@ -4250,8 +4264,10 @@ async function persistIntentClaimV1(input: {
 export interface TextOpenWorldCreatorArtifactEditConfirmationInputV1 {
   selection: TextOpenWorldCreatorArtifactEditSelectionV1
   runId: number
+  expectedCandidateHash?: string
   warningAcknowledgementCodes: readonly string[]
   confirmedAt?: number
+  assertCommitAuthority?: () => Promise<void>
   onDurableBoundary?: (
     boundary: TextOpenWorldCreatorArtifactEditBoundaryV1,
     snapshot: AgentRunSnapshotV1,
@@ -4282,6 +4298,9 @@ async function confirmTextOpenWorldCreatorArtifactEditIntentLockedV1(
   let restored = await readState(scope, input.runId)
   if (!restored) fail('confirmation-state', 'Creator edit 缺少 durable candidate checkpoint')
   assertCandidateMatchesSelection(input.selection, restored.candidate)
+  if (input.expectedCandidateHash !== undefined && input.expectedCandidateHash !== restored.candidate.candidateHash) {
+    fail('confirmation-state', '已复核的 Creator edit 候选已变化')
+  }
   const warningAcknowledgementCodes = [...new Set(input.warningAcknowledgementCodes)]
     .sort((left, right) => left.localeCompare(right))
   if (restored.snapshot.projection.state === 'completed') {
@@ -4364,6 +4383,7 @@ async function confirmTextOpenWorldCreatorArtifactEditIntentLockedV1(
       runId: restored.snapshot.run.id,
       candidate: restored.candidate,
       checkpoint,
+      assertCommitAuthority: input.assertCommitAuthority,
     })
     if (claimed) {
       restored = {
@@ -4402,6 +4422,7 @@ async function confirmTextOpenWorldCreatorArtifactEditIntentLockedV1(
       runId: restored.snapshot.run.id,
       candidate: restored.candidate,
       checkpoint: null,
+      assertCommitAuthority: input.assertCommitAuthority,
     })
     if (claimed) snapshot = claimed
     else snapshot = (await readState(scope, input.runId)

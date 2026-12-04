@@ -75,6 +75,9 @@ import {
   resumeTextOpenWorldCreatorArtifactEditIntakeV1 as resumeTextOpenWorldCreatorArtifactEditIntakeCoreV1,
   reviseTextOpenWorldCreatorArtifactEditCandidateV1 as reviseTextOpenWorldCreatorArtifactEditCandidateCoreV1,
   type TextOpenWorldCreatorArtifactEditGenerationInputV1,
+  type TextOpenWorldCreatorArtifactEditConfirmationInputV1,
+  type TextOpenWorldCreatorArtifactEditIntakeResumeInputV1,
+  type TextOpenWorldCreatorArtifactEditRevisionInputV1,
   type TextOpenWorldCreatorArtifactEditSelectionV1,
 } from '../open-world/creator-artifact-edit'
 import type { TextOpenWorldCreatorEditPatchOperationV1 } from '../open-world/creator-artifact-edit-contract'
@@ -440,15 +443,13 @@ export function readLatestTextOpenWorldCreatorArtifactEditStateV1(input: {
   return readLatestTextOpenWorldCreatorArtifactEditStateCoreV1(input.selection)
 }
 
-export function resumeTextOpenWorldCreatorArtifactEditIntakeV1(input: {
-  selection: TextOpenWorldCreatorArtifactEditSelectionV1
-  runId: number
-  signal?: AbortSignal
-}) {
+export function resumeTextOpenWorldCreatorArtifactEditIntakeV1(input: Pick<TextOpenWorldCreatorArtifactEditIntakeResumeInputV1,
+  'selection' | 'runId' | 'signal' | 'onDurableBoundary'>) {
   return resumeTextOpenWorldCreatorArtifactEditIntakeCoreV1({
     selection: input.selection,
     runId: input.runId,
     signal: input.signal,
+    onDurableBoundary: input.onDurableBoundary,
     aiConfig: useAIConfigStore.getState().config,
   })
 }
@@ -463,11 +464,7 @@ export function cancelTextOpenWorldCreatorArtifactEditIntakeV1(input: {
   })
 }
 
-export function reviseTextOpenWorldCreatorArtifactEditCandidateV1(input: {
-  selection: TextOpenWorldCreatorArtifactEditSelectionV1
-  runId: number
-  operations: readonly TextOpenWorldCreatorEditPatchOperationV1[]
-}) {
+export function reviseTextOpenWorldCreatorArtifactEditCandidateV1(input: TextOpenWorldCreatorArtifactEditRevisionInputV1) {
   if (!input.operations.length) {
     throw new Error('[product-production-service] 候选修订必须提供字段操作；Agent 不会隐式追加第二次模型调用')
   }
@@ -475,6 +472,8 @@ export function reviseTextOpenWorldCreatorArtifactEditCandidateV1(input: {
     selection: input.selection,
     runId: input.runId,
     operations: input.operations,
+    expectedCandidateHash: input.expectedCandidateHash,
+    onDurableBoundary: input.onDurableBoundary,
   })
 }
 
@@ -493,22 +492,23 @@ export function abandonTextOpenWorldCreatorArtifactEditUnknownModelOutcomeV1(inp
 export function rejectTextOpenWorldCreatorArtifactEditCandidateV1(input: {
   selection: TextOpenWorldCreatorArtifactEditSelectionV1
   runId: number
+  expectedCandidateHash?: string
 }) {
   return rejectTextOpenWorldCreatorArtifactEditCandidateCoreV1({
     selection: input.selection,
     runId: input.runId,
+    expectedCandidateHash: input.expectedCandidateHash,
   })
 }
 
-export function confirmTextOpenWorldCreatorArtifactEditIntentV1(input: {
-  selection: TextOpenWorldCreatorArtifactEditSelectionV1
-  runId: number
-  warningAcknowledgementCodes: readonly string[]
-}) {
+export function confirmTextOpenWorldCreatorArtifactEditIntentV1(input: TextOpenWorldCreatorArtifactEditConfirmationInputV1) {
   return confirmTextOpenWorldCreatorArtifactEditIntentCoreV1({
     selection: input.selection,
     runId: input.runId,
     warningAcknowledgementCodes: input.warningAcknowledgementCodes,
+    expectedCandidateHash: input.expectedCandidateHash,
+    assertCommitAuthority: input.assertCommitAuthority,
+    onDurableBoundary: input.onDurableBoundary,
   })
 }
 

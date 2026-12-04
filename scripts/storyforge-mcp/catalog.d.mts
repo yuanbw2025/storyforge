@@ -634,6 +634,10 @@ export interface McpToolArguments {
   storyforge_open_world_creator_edit_state: { productionId: number; buildId: number; runId: number }
   storyforge_open_world_creator_edit_evidence: RequestKey & { productionId: number; buildId: number; runId: number;
     kind: 'candidate' | 'raw-response'; evidenceHash: string }
+  storyforge_open_world_creator_edit_control: RequestKey & { productionId: number; buildId: number; runId: number; expectedSequence: number;
+    decision: { kind: 'revise'; candidateHash: string; operations: TextOpenWorldCreatorEditPatchOperationV1[] }
+      | { kind: 'confirm' | 'reject'; candidateHash: string }
+      | { kind: 'resume' | 'cancel-intake' | 'abandon-unknown'; intakeHash: string } }
   storyforge_adventure_player_view: { sessionId: number }
   storyforge_adventure_player_action: RequestKey & RuntimeSaveHead & { sessionId: number; action:
     { type: 'act'; actionKey: string } | { type: 'choose'; choiceKey: string } | { type: 'allocate-skill-point'; abilityKey: string } }

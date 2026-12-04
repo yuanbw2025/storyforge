@@ -3,9 +3,15 @@ import { readAgentRunArtifactExactV1 } from '../memory/artifact-store'
 import {
   readTextOpenWorldCreatorArtifactEditRunV1, type TextOpenWorldCreatorArtifactEditGenerationInputV1,
 } from '../open-world/creator-artifact-edit'
-import { generateTextOpenWorldCreatorArtifactEditCandidateV1, prepareTextOpenWorldCreatorArtifactEditV1 } from '../product-production/service'
+import type { TextOpenWorldCreatorEditFieldV1, TextOpenWorldCreatorEditPatchOperationV1 } from '../open-world/creator-artifact-edit-contract'
+import {
+  abandonTextOpenWorldCreatorArtifactEditUnknownModelOutcomeV1, cancelTextOpenWorldCreatorArtifactEditIntakeV1,
+  confirmTextOpenWorldCreatorArtifactEditIntentV1, generateTextOpenWorldCreatorArtifactEditCandidateV1,
+  prepareTextOpenWorldCreatorArtifactEditV1, rejectTextOpenWorldCreatorArtifactEditCandidateV1,
+  resumeTextOpenWorldCreatorArtifactEditIntakeV1, reviseTextOpenWorldCreatorArtifactEditCandidateV1,
+} from '../product-production/service'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
-import { McpActionError, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
+import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
 import { assertMcpModelUnchanged, type captureMcpModel } from './model'
 import { requireOwnedCreatorBuild } from './open-world-creator-build'
 
@@ -14,6 +20,8 @@ type Target = McpToolArguments['storyforge_open_world_creator_edit_target']
 type Generate = McpToolArguments['storyforge_open_world_creator_edit_generate']
 type Run = McpToolArguments['storyforge_open_world_creator_edit_state']
 type Evidence = McpToolArguments['storyforge_open_world_creator_edit_evidence']
+type Control = McpToolArguments['storyforge_open_world_creator_edit_control']
+export type McpCreatorEditAcknowledgement = { warningCodes?: string[]; possibleCharge?: boolean }
 
 const changed = () => new McpActionError('conflict', 'Select the verified Creator edit target and its exact current hashes.')
 
@@ -42,13 +50,14 @@ export async function readMcpCreatorEditBasis(owner: Owner, input: McpToolArgume
 
 export async function checkMcpCreatorEditGeneration(owner: Owner, input: Generate) {
   const target = await prepareTarget(owner, input)
-  if (input.edit.mode === 'direct') {
-    const fields = new Map(target.summary.editableFields.map(field => [field.fieldId, field.baseValueHash]))
-    const seen = new Set(input.edit.operations.map(operation => operation.fieldId))
-    if (seen.size !== input.edit.operations.length
-      || input.edit.operations.some(operation => fields.get(operation.fieldId) !== operation.baseValueHash)) throw changed()
-  }
+  if (input.edit.mode === 'direct') assertEditFields(target.summary.editableFields, input.edit.operations)
   return { ...target, review: { target: target.summary.target, baseDraftHash: target.summary.baseDraftHash, edit: input.edit } }
+}
+
+function assertEditFields(known: Array<Pick<TextOpenWorldCreatorEditFieldV1, 'fieldId' | 'baseValueHash'>>, operations: TextOpenWorldCreatorEditPatchOperationV1[]) {
+  const fields = new Map(known.map(field => [field.fieldId, field.baseValueHash]))
+  const seen = new Set(operations.map(operation => operation.fieldId))
+  if (seen.size !== operations.length || operations.some(operation => fields.get(operation.fieldId) !== operation.baseValueHash)) throw changed()
 }
 
 async function readEditRun(owner: Owner, input: Run) {
@@ -63,7 +72,9 @@ async function readEditRun(owner: Owner, input: Run) {
     mode: candidate?.mode ?? intake?.mode, target: candidate?.target ?? (intake && { artifactKey: intake.selection.artifactKey,
       entityIdentity: intake.selection.entityIdentity }), candidateHash: candidate?.candidateHash ?? null,
     candidateStatus: candidate?.status ?? null, rawResponseHash: native.rawResponseHash, intentHash: native.state?.intent?.intentHash ?? null,
-    validationHash: candidate?.validation.validationHash ?? null,
+    validationHash: candidate?.validation.validationHash ?? null, intakeHash: intake?.intakeHash ?? null,
+    terminalReceiptHash: native.state?.terminalReceipt?.receiptHash ?? null, verificationReceiptHash: native.state?.verificationReceipt?.receiptHash ?? null,
+    modelDispatch: native.modelRequested ? (native.modelResultRecorded ? 'result-recorded' : 'outcome-unknown') : 'undispatched',
   } }
 }
 
@@ -101,4 +112,74 @@ export async function generateMcpCreatorEdit(owner: Owner, auth: McpAuthorizatio
   const actual = await readMcpCreatorEditState(await readAuthorizedWorkspace(auth), { ...input, runId })
   if (actual.candidateHash !== result.candidate.candidateHash) throw changed()
   return actual
+}
+
+export async function checkMcpCreatorEditControl(owner: Owner, input: Control) {
+  const { native, summary } = await readEditRun(owner, input)
+  if (summary.sequence !== input.expectedSequence) throw changed()
+  const { decision } = input
+  if ('candidateHash' in decision) {
+    const candidate = native.state?.candidate
+    if (!candidate || candidate.candidateHash !== decision.candidateHash) throw changed()
+    if (decision.kind === 'revise') assertEditFields(candidate.editableFields, decision.operations)
+    const warningIssues = decision.kind === 'confirm' ? candidate.validation.issues.filter(issue => issue.severity === 'warning') : []
+    const warnings = [...new Set(warningIssues.map(issue => issue.code))].map(code => ({ code,
+      messages: [...new Set(warningIssues.filter(issue => issue.code === code).map(issue => issue.message))] }))
+    const selection = { scope: owner.scope, productionId: input.productionId, buildId: input.buildId,
+      expectedSnapshotHash: candidate.governanceSnapshotHash, artifactKey: candidate.target.artifactKey, entityIdentity: candidate.target.entityIdentity }
+    return { selection, review: { decision, mode: candidate.mode, target: summary.target, warnings,
+      proposedFields: candidate.patch.operations, sendsModel: false } }
+  }
+  const intake = native.intake?.checkpoint.intake
+  if (!intake || intake.intakeHash !== decision.intakeHash || ['cancelled', 'failed', 'completed'].includes(summary.runState)) throw changed()
+  if (decision.kind === 'cancel-intake' && native.modelRequested) throw changed()
+  if (decision.kind === 'abandon-unknown' && (!native.modelRequested || native.modelResultRecorded)) throw changed()
+  if (decision.kind === 'resume' && native.modelRequested && !native.modelResultRecorded) throw changed()
+  return { selection: intake.selection, review: { decision, mode: intake.mode, target: summary.target, warnings: [],
+    proposedFields: undefined, sendsModel: decision.kind === 'resume' && intake.mode === 'agent' && !native.modelRequested } }
+}
+
+export function creatorEditAcknowledged(review: Awaited<ReturnType<typeof checkMcpCreatorEditControl>>['review'], input?: McpCreatorEditAcknowledgement) {
+  if (review.decision.kind === 'abandon-unknown') return input?.possibleCharge === true
+  const codes = new Set(input?.warningCodes ?? [])
+  return codes.size === review.warnings.length && review.warnings.every(warning => codes.has(warning.code))
+}
+
+export async function applyMcpCreatorEditControl(owner: Owner, auth: McpAuthorization, input: Control,
+  acknowledgement?: McpCreatorEditAcknowledgement, model?: Awaited<ReturnType<typeof captureMcpModel>>) {
+  const { selection, review } = await checkMcpCreatorEditControl(owner, input)
+  if (!creatorEditAcknowledged(review, acknowledgement)) throw mcpUnavailable()
+  const request = { selection, runId: input.runId }
+  const onDurableBoundary: NonNullable<TextOpenWorldCreatorArtifactEditGenerationInputV1['onDurableBoundary']> = async boundary => {
+    await readAuthorizedWorkspace(auth)
+    if (review.sendsModel && boundary === 'request.recorded') await assertMcpModelUnchanged(model)
+  }
+  if (review.sendsModel) await assertMcpModelUnchanged(model)
+  await readAuthorizedWorkspace(auth)
+  const { decision } = input
+  switch (decision.kind) {
+    case 'revise':
+      await reviseTextOpenWorldCreatorArtifactEditCandidateV1({ ...request, expectedCandidateHash: decision.candidateHash,
+        operations: decision.operations, onDurableBoundary })
+      break
+    case 'confirm':
+      await confirmTextOpenWorldCreatorArtifactEditIntentV1({ ...request, expectedCandidateHash: decision.candidateHash,
+        warningAcknowledgementCodes: acknowledgement?.warningCodes ?? [], onDurableBoundary,
+        assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
+      break
+    case 'reject':
+      await rejectTextOpenWorldCreatorArtifactEditCandidateV1({ ...request, expectedCandidateHash: decision.candidateHash })
+      break
+    case 'resume':
+      await resumeTextOpenWorldCreatorArtifactEditIntakeV1({ ...request, signal: auth.signal, onDurableBoundary })
+      break
+    case 'cancel-intake':
+      await cancelTextOpenWorldCreatorArtifactEditIntakeV1(request)
+      break
+    case 'abandon-unknown':
+      await abandonTextOpenWorldCreatorArtifactEditUnknownModelOutcomeV1({ ...request, acknowledgePossibleCharge: true })
+      break
+  }
+  const result = await readMcpCreatorEditState(await readAuthorizedWorkspace(auth), input)
+  return { state: decision.kind === 'revise' || decision.kind === 'resume' ? 'candidate_ready' as const : 'committed' as const, result }
 }
