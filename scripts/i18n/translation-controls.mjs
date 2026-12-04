@@ -1781,6 +1781,157 @@ function validateIndexedDisplay(source, translated, options) {
   return freeze({ ...result, valid: false, errors: [...result.errors, { code: 'MESSAGE_INDEXED_FIELD_CONTROLS_CHANGED', control: 'indexedFields' }] })
 }
 
+// Exact caller-reviewed object/type illustrations. Human placeholders can be
+// translated; the complete surrounding code signature remains immutable.
+const reviewedIllustrativeObjectSources = new Set([
+  "c81bc19fc7fe5fdb862be025bb98710907105a592bc1087b5bd239a8cc62c0f4",
+  "34f8d625e06aac206983013dae8c4232407c72df22d0ec3f5dc79de5b28b9589",
+  "720e5c056673755eb001892e050611b37dffa3ac1fcac14737aacb96808b388c",
+  "76a513bab5b937dd59dd1a7c257803760a36a626e7b26b20aadc845fb1df9827",
+  "8357460e4164b33bae2c717a3dc8f26c44f195f95473370ec31eec28eab0a352",
+  "975d8f8536da67b44ece676db6077a73363e4480090693828835e5fa91a52670",
+  "a350340ee648527579013a72724d298e5c979c25bc7b0d28f083711c614f5910",
+  "63077a7919b3aa9aa1404424770d0fb48730964a1388b3641369d12165cd12f9",
+  "4edf7fa37d30f34ba374079eafc49323681432ed40f02f59c98b6d8c339d86e2",
+  "f7f7b751f4c6032c7e47509e72b89af7c235c473ccae0c1378aadf0577740379",
+  "1cc7bacec5e291ef48669a4ea1062aa3b5e2dfedaa53d6646cd2cfca5c4389fb",
+  "13247392093f68bfb7683d16c84cd379991fad35f07675d116f4cc1a81db5c4d",
+  "5715662ab8f76b27a5ce83404d680b900f8f69002564f724ee0e2e6dc18e0fda",
+  "11b7b827948102be81cb894bb0124dbd91be84cd9521129c7d053a8047c4cf66",
+  "c8475553975e03ccf13e55543d725657233ee8247d4eb12ac06bb87f6ed6020d",
+  "c1733d33af8e2efb378003c4c7312c003f789d1c48e94d2379e8819f9d2ce7bf",
+  "7ddcb20570dd48ab199db00b2eb9c15a9ca3a9f19e6faf4575f0bd5d106be21f",
+  "1e7943d965d25a02cd3ec21fad9c9f712c475729ebbdb0aef52614d7db6482be",
+  "4d830aaaad2400dcb58c4a038b1113f8fe681b4cc1895f3d6711e3a5854c21bb",
+  "3a6ce4d56777ddba55ef5705fd14b847f1cdcba255d3d19b502dc07c2320c90b",
+  "3693d68e7a2f20c587443a579707d7019366b1fa74d511f58ac2ccb5634cd1eb",
+  "b0499f78b841b2efe39dbced54e127f3646497b8f5bb7f55822ce6e83edfc02e",
+  "e6f6b9c0da711038e927674eeac327b463149865b0ac30d40a5f81641d10ff21",
+  "8702ca2fe6b592afb231bfad4b1f4318b511bc328e7a9cdc01cd4f66e4b65095",
+  "bceec8ebc5b48051de42810f1bca0e5e497a760f1129366713fb1203896a7ad5",
+  "2be1bbae8e0004cfe3aa317a231bed33de1b3b27df949f5378550040d57ef4a3",
+  "ab9d7bf7318e9d7ae0412a6d16b3004fa79c6b2e6763153029cb92fcfac47758",
+  "96cfe33a14901761fc8a17c85c1d30ea8a6bd379d03c6d568f2d09fd0c7be4bb",
+  "ba3fdcb0d3fbc37a47f670e319461515a84a9872f3882f44f0f233dbe04e7f14",
+  "70134d506e84fc39e29f4876937cc575a290e049833608fd0f16ab7931ec1889",
+  "ef6b4bbda3af4fa861acd49d02a393c266b621cc462cd5f0553542b41b35ea8d",
+  "21fe9408ed46af8321a5d7211970f343d7c9a977dcc1818f81abf05a3f0cd820",
+  "e63519820cb7b9519b185e99581244ac2d7ba0e9f94b76fd67e949b581cbb713",
+  "671dab4fe92f927fdbe6cedd904434e87ae93f287a073139cec7ee2eb3ff0181",
+  "350c011bec8ee6b530d8f032836acbbe7e2fc4527f962d6708d8cae7a5a74887",
+  "c89cba394124cec8338e485059c52082bac986a53501b204361026cd533606e7",
+  "7f7d9a20d43fa84b2e7c9040422cf510eb4a1005fbb77f44f9433870a37a3976",
+  "d83672e49c9f305ef73d0dd3176bf1bed962e6e1fc57fa9c4e461fc988899edc",
+  "40683d4870813b3cf1fd0880c985f800eb1a36a26f90af327266f00de993e759",
+  "7e10f2f1d6353756a855346e706a1a2a2d60df5212d8192e37389c35282a7472",
+  "475ddf563293961c0b5d177ec3d8fb66ee8486eb2335c9a799802c7bd3054ea2",
+  "803c580b4a3fdd8e670d27b403462ebdb230e7d2bff408f9d3f2c8eade54f903",
+  "7cf6a402175d6c98663a1e8c19b398bcca553d4a9a46c316c1299b9c509e23d0",
+  "712c126317379df61b6d8708697f7ebef831f790b2f99bbb32d39926cd616829",
+  "0f25f788353a6be736938188f69abdaa2d2022a4c731abe7d24580f2cc9e9424",
+  "09af7b76816b9376e887889298a396c090e99c358480ac9730b68dfcdaba75ed",
+  "13f3408df1aebf23985890cf8a09b9bd6067a0de1cfe226a38c2e0c9b403d9d2",
+  "88355c08b660bee317f334f7af235fab5e1e572252bfd828218b6004bf7bac22",
+  "53846b329caaae07cea893249722cda150191846fe3a26a3adb7a3ef13869af8",
+  "052e09965ffb6dca2ba17ff509c5753e713609410c9a093a5f0c5b0f8915c68b",
+  "47df77c140d786a2de846b0ec46eead9e145017f3cc2bead28a8fc11cc291ce2",
+  "8985a5604962f1c52b1f7a60df87a43c0cfe1f4fc86ebbed4117f53b309e6bf9",
+  "dd006229edde82909b6e0795d383013b66fceb043b567951759220521689a485",
+  "3f28863de42312e6c7d22710f35d0081149e21d5de86ac973925400fea0075ff",
+  "4fce1b3ef7725fa6a2455a7a6e2bc51ee17f70b276532755c8756fb389fc249f",
+  "e31aab37c04b2d9d2a5f8ac8e9afc1b9c9969cf9c3d3174a07cd17ff3696743b",
+])
+function isReviewedIllustrativeObject(source) {
+  return typeof source === 'string' && reviewedIllustrativeObjectSources.has(createHash('sha256').update(source).digest('hex'))
+}
+function illustrativeObjectRanges(text) {
+  const ranges = []
+  for (let i = 0; i < text.length;) {
+    if (!text.startsWith('{{', i)) { i++; continue }
+    const start = i
+    let depth = 0, quote = '', closed = false
+    for (; i < text.length; i++) {
+      const char = text[i]
+      if (quote) {
+        if (char === '\\') { i++; continue }
+        if (char === quote) quote = ''
+        continue
+      }
+      if (char === '"' || char === "'") { quote = char; continue }
+      if (text.startsWith('//', i)) { const end = text.indexOf('\n', i); if (end < 0) break; i = end; continue }
+      if (char === '{') depth++
+      else if (char === '}' && --depth === 0) { ranges.push({ start, end: i + 1, text: text.slice(start, i + 1) }); i++; closed = true; break }
+    }
+    if (!closed) return null
+  }
+  return ranges.length ? ranges : null
+}
+const illustrativeEscape = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+function illustrativeObjectPattern(text) {
+  let pattern = '', i = 0
+  const holes = []
+  const human = (body, quoted = '') => {
+    holes.push({ body, quoted })
+    pattern += quoted ? '((?:\\\\[\\s\\S]|[^' + illustrativeEscape(quoted) + '\\\\\\r\\n])*)' : '([^{}\\[\\],:|;\\r\\n]+?)'
+  }
+  while (i < text.length) {
+    if (text.startsWith('//', i)) {
+      const end = text.indexOf('\n', i), stop = end < 0 ? text.length : end, line = text.slice(i, stop), first = line.search(/\p{Script=Han}/u)
+      if (first >= 0) { pattern += illustrativeEscape(line.slice(0, first)); human(line.slice(first)); i = stop; continue }
+    }
+    const char = text[i]
+    if (char === '"' || char === "'") {
+      let end = i + 1
+      for (; end < text.length; end++) { if (text[end] === '\\') end++; else if (text[end] === char) break }
+      if (end >= text.length) return null
+      const body = text.slice(i + 1, end)
+      const key = /^\s*:/.test(text.slice(end + 1))
+      if (!key && /\p{Script=Han}/u.test(body)) { pattern += illustrativeEscape(char); human(body, char); pattern += illustrativeEscape(char) }
+      else pattern += illustrativeEscape(text.slice(i, end + 1))
+      i = end + 1; continue
+    }
+    if (/\p{Script=Han}/u.test(char)) {
+      let end = i + 1
+      while (end < text.length && !/[{}[\],:|;\r\n]/.test(text[end])) end++
+      human(text.slice(i, end)); i = end; continue
+    }
+    if (/\s/.test(char)) { pattern += '\\s*'; do { i++ } while (i < text.length && /\s/.test(text[i])); continue }
+    pattern += illustrativeEscape(char); i++
+  }
+  return { pattern: new RegExp('^' + pattern + '$', 'u'), holes }
+}
+function illustrativeHumanControls(source, translated) {
+  const before = inspectMessage(source), after = inspectMessage(translated)
+  if (before.errors.length || after.errors.length || before.reviewRequired || after.reviewRequired) return false
+  return same(bag(source.match(/\d+(?:[.,]\d+)*/g) ?? []), bag(translated.match(/\d+(?:[.,]\d+)*/g) ?? []))
+    && ['slots', 'escapedBraces', 'templates', 'printf', 'bare', 'links'].every(field => same(before.controls[field], after.controls[field]))
+}
+function illustrativeObjectViews(source, translated) {
+  const before = illustrativeObjectRanges(source), after = illustrativeObjectRanges(translated)
+  if (!before || !after || before.length !== after.length) return null
+  for (let i = 0; i < before.length; i++) {
+    const shape = illustrativeObjectPattern(before[i].text), match = shape?.pattern.exec(after[i].text)
+    if (!match || match.length !== shape.holes.length + 1) return null
+    for (let j = 0; j < shape.holes.length; j++) if (!illustrativeHumanControls(shape.holes[j].body, match[j + 1])) return null
+  }
+  const view = (text, ranges) => { for (let i = ranges.length - 1; i >= 0; i--) text = text.slice(0, ranges[i].start) + 'null' + text.slice(ranges[i].end); return text }
+  return { source: view(source, before), translated: view(translated, after) }
+}
+function inspectReviewedIllustrativeObject(source) {
+  const views = illustrativeObjectViews(source, source)
+  if (!views) return inspectMessage(source)
+  return inspectMessage(views.source)
+}
+function validateReviewedIllustrativeObject(source, translated, options) {
+  if (!options || typeof options !== 'object' || Array.isArray(options) || Object.keys(options).some(key => key !== 'targetLocale')) return freeze({ valid: false, errors: [{ code: 'MESSAGE_TRANSLATION_OPTIONS_INVALID' }], reviewRequired: false, reviews: [] })
+  if (typeof translated !== 'string') return freeze({ valid: false, errors: [{ code: 'MESSAGE_UNSUPPORTED_SOURCE_TYPE' }], reviewRequired: false, reviews: [] })
+  const views = illustrativeObjectViews(source, translated)
+  if (!views) return freeze({ valid: false, errors: [{ code: 'MESSAGE_ILLUSTRATIVE_OBJECT_CHANGED' }], reviewRequired: false, reviews: [] })
+  const result = validateSourceTranslation(views.source, views.translated, options)
+  if (options?.targetLocale && options.targetLocale !== 'zh-CN' && findHan(translated).length) return freeze({ ...result, valid: false, errors: [...result.errors, { code: 'MESSAGE_UNTRANSLATED_HAN', side: 'translation' }] })
+  return result
+}
+
 // Only these complete, caller-reviewed diagrams have display-label slots.
 // This is a graph-shape contract, never permission to translate arbitrary code.
 const reviewedMermaidSources = new Set([
@@ -1907,6 +2058,7 @@ function inspectMessage(source, reviewedJsonRoles) {
 }
 
 export function inspectSourceMessage(source) {
+  if (isReviewedIllustrativeObject(source)) return inspectReviewedIllustrativeObject(source)
   if (isReviewedIndexedDisplay(source)) return inspectIndexedDisplay(source)
   if (isReviewedMermaid(source)) return inspectReviewedMermaid(source)
   return inspectMessage(source, jsonValueRolesForSource(source))
@@ -2053,6 +2205,7 @@ function reviewedServiceIdentityRanges(source, translated) {
  * leakage in project translations; this does not detect or constrain author input.
  */
 export function validateSourceTranslation(source, translated, options = {}) {
+  if (isReviewedIllustrativeObject(source)) return validateReviewedIllustrativeObject(source, translated, options)
   if (isReviewedIndexedDisplay(source)) return validateIndexedDisplay(source, translated, options)
   if (isReviewedMermaid(source)) return validateReviewedMermaid(source, translated, options)
   if (options?.sourceRole === 'typed-reference-instruction-example') {

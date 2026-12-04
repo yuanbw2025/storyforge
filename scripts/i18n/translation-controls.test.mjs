@@ -647,3 +647,44 @@ test('recognizes only trailing VitePress heading anchors and preserves their mac
   assert.equal(inspectSourceMessage('## 标题 {{#if ready}}').reviewRequired, true)
   assert.equal(inspectSourceMessage('## 标题 {{#custom-anchor}} 后文').reviewRequired, true)
 })
+
+test('translates reviewed pseudo-object placeholders while keeping schema and nullable alternatives exact', () => {
+  const source = '只输出 JSON：{{"goal":"角色想做什么","method":null或做法,"targetRefs":[],"declaredResources":[],"declaredAssumptions":[],"requestedOutcome":null或期待的结果}}。'
+  const translated = 'Output JSON only: {{"goal":"What the character wants to do","method":null or method description,"targetRefs":[],"declaredResources":[],"declaredAssumptions":[],"requestedOutcome":null or desired outcome}}.'
+  assert.equal(inspectSourceMessage(source).reviewRequired, false)
+  assert.equal(validateSourceTranslation(source, translated, { targetLocale: 'en' }).valid, true)
+  for (const value of [translated.replace('"goal":', '"objective":'), translated.replace('"targetRefs":[]', '"targetRefs":[1]'), translated.replace('null or method', 'false or method'), translated.replace('"declaredResources":[],', ''), translated.replace('What the character wants to do', ''), translated.replace('What the character wants to do', '角色想做什么')]) {
+    assert.equal(validateSourceTranslation(source, value, { targetLocale: 'en' }).valid, false, value)
+  }
+  assert.equal(validateSourceTranslation(source, translated, { targetLocale: 'en', sourceRole: 'download-filename' }).valid, false)
+  assert.equal(inspectSourceMessage(source + ' ').reviewRequired, true)
+})
+
+test('retains nested object identities, numbers and parameter slots in reviewed instructional examples', () => {
+  const table = JSON.parse(readFileSync(new URL('../../i18n/translations.json', import.meta.url), 'utf8'))
+  const get = prefix => table.rows.find(row => row[1].startsWith('/source_' + prefix))[2]
+  const source = get('ef6b4bbd')
+  assert.equal(validateSourceTranslation(source, source, { targetLocale: 'zh-CN' }).valid, true)
+  for (const value of [source.replace('version:3', 'version:4'), source.replace('messageId:', 'messageKey:'), source.replace('pause-still-applicable', 'finished'), source.replace('updatedSequence', 'sequence'), source.replace('source:{{', 'source:[')]) {
+    assert.equal(validateSourceTranslation(source, value, { targetLocale: 'zh-CN' }).valid, false, value)
+  }
+  const parameters = get('052e0996')
+  assert.equal(validateSourceTranslation(parameters, parameters, { targetLocale: 'zh-CN' }).valid, true)
+  assert.equal(validateSourceTranslation(parameters, parameters.replace('{p4}', '{p3}'), { targetLocale: 'zh-CN' }).valid, false)
+  const occurrence = get('a350340e')
+  assert.equal(validateSourceTranslation(occurrence, occurrence.replace('从0开始', '从1开始'), { targetLocale: 'zh-CN' }).valid, false)
+})
+
+test('binds the object illustration review to exact source hashes without exempting unknown programs', () => {
+  const fixture = JSON.parse(readFileSync(new URL('../../tests/fixtures/i18n/reviewed-contract-identity-groups-v1.json', import.meta.url), 'utf8'))
+  const table = JSON.parse(readFileSync(new URL('../../i18n/translations.json', import.meta.url), 'utf8'))
+  assert.equal(fixture.illustrativeObjects.length, 56)
+  for (const review of fixture.illustrativeObjects) {
+    const row = table.rows.find(row => row[1] === review.sourceKey), source = row[2] ?? row[3]
+    assert.equal(inspectSourceMessage(source).errors.length, 0, review.sourceKey)
+    assert.equal(inspectSourceMessage(source).reviewRequired, false, review.sourceKey)
+    assert.equal(validateSourceTranslation(source, source, { targetLocale: row[2] ? 'zh-CN' : 'en' }).valid, true, review.sourceKey)
+  }
+  assert.equal(inspectSourceMessage('例子 {{unreviewed:"显示说明",realId:"fixed"}}').reviewRequired, true)
+  assert.equal(validateSourceTranslation('例子 {{unreviewed:"显示说明",realId:"fixed"}}', 'Example {{unreviewed:"Display text",realId:"changed"}}', { targetLocale: 'en' }).valid, false)
+})

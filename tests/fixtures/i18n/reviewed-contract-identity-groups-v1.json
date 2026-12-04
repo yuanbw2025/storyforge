@@ -23031,5 +23031,911 @@
         }
       ]
     }
+  ],
+  "illustrativeObjects": [
+    {
+      "sourceKey": "/source_c81bc19fc7fe5fdb862be025",
+      "sourceHash": "c81bc19fc7fe5fdb862be025bb98710907105a592bc1087b5bd239a8cc62c0f4",
+      "reason": "Exact project-owned explanatory object/type illustration. Retain braces, keys, numbers, ASCII literals and enum values. Only source-contained human explanatory placeholders translate; no author data or real IDs are changed.",
+      "uses": [
+        {
+          "file": "docs/ARCHITECTURE.md",
+          "fileSha256": "62a8ba9299e07b4086d8d4c3902842d2e7a00658e492820048367a3fc97076b4",
+          "line": 121,
+          "start": 4715,
+          "end": 5549
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_34f8d625e06aac206983013d",
+      "sourceHash": "34f8d625e06aac206983013dae8c4232407c72df22d0ec3f5dc79de5b28b9589",
+      "reason": "Exact project-owned explanatory object/type illustration. Retain braces, keys, numbers, ASCII literals and enum values. Only source-contained human explanatory placeholders translate; no author data or real IDs are changed.",
+      "uses": [
+        {
+          "file": "docs/LOCAL-API-CONFIG.md",
+          "fileSha256": "360ef2cf36f5f0d647fddc77e28782b61b9d8d63efbbcfd6ff08f507e1f0eb7e",
+          "line": 42,
+          "start": 1563,
+          "end": 2014
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_720e5c056673755eb001892e",
+      "sourceHash": "720e5c056673755eb001892e050611b37dffa3ac1fcac14737aacb96808b388c",
+      "reason": "Exact project-owned explanatory object/type illustration. Retain braces, keys, numbers, ASCII literals and enum values. Only source-contained human explanatory placeholders translate; no author data or real IDs are changed.",
+      "uses": [
+        {
+          "file": "public/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/references/PLUGIN-DEVELOPMENT.md",
+          "fileSha256": "7fe5d68d168a93ebc907941592daeaec26a473b4313aa9d59eb4e077cddd1129",
+          "line": 135,
+          "start": 6779,
+          "end": 6933
+        },
+        {
+          "file": "docs/guides/PLUGIN-DEVELOPMENT.md",
+          "fileSha256": "7fe5d68d168a93ebc907941592daeaec26a473b4313aa9d59eb4e077cddd1129",
+          "line": 135,
+          "start": 6779,
+          "end": 6933
+        },
+        {
+          "file": "website-docs/public/downloads/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/references/PLUGIN-DEVELOPMENT.md",
+          "fileSha256": "7fe5d68d168a93ebc907941592daeaec26a473b4313aa9d59eb4e077cddd1129",
+          "line": 135,
+          "start": 6779,
+          "end": 6933
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_76a513bab5b937dd59dd1a7c",
+      "sourceHash": "76a513bab5b937dd59dd1a7c257803760a36a626e7b26b20aadc845fb1df9827",
+      "reason": "Exact project-owned explanatory object/type illustration. Retain braces, keys, numbers, ASCII literals and enum values. Only source-contained human explanatory placeholders translate; no author data or real IDs are changed.",
+      "uses": [
+        {
+          "file": "scripts/avg-audio-input-contract.mjs",
+          "fileSha256": "33f19c77c3d14b6ed3317b136d3a7305a14a5bdb9c38df20661c48a0b1ab8805",
+          "line": 9,
+          "start": 323,
+          "end": 1096,
+          "context": "AUDIO_INPUT_PROMPT",
+          "purpose": "project-fixed-text"
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_8357460e4164b33bae2c717a",
+      "sourceHash": "8357460e4164b33bae2c717a3dc8f26c44f195f95473370ec31eec28eab0a352",
+      "reason": "Exact project-owned explanatory object/type illustration. Retain braces, keys, numbers, ASCII literals and enum values. Only source-contained human explanatory placeholders translate; no author data or real IDs are changed.",
+      "uses": [
+        {
+          "file": "src/lib/agent/chapter-organization.ts",
+          "fileSha256": "17b6b9df7cfc6b9602a0e3f0e1074b1d25f96d79c664ba22e07436172b4b0617",
+          "line": 342,
+          "start": 13007,
+          "end": 14457,
+          "context": "content",
+          "purpose": "project-fixed-metadata"
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_975d8f8536da67b44ece676d",
+      "sourceHash": "975d8f8536da67b44ece676db6077a73363e4480090693828835e5fa91a52670",
+      "reason": "Exact project-owned explanatory object/type illustration. Retain braces, keys, numbers, ASCII literals and enum values. Only source-contained human explanatory placeholders translate; no author data or real IDs are changed.",
+      "uses": [
+        {
+          "file": "src/lib/agent/run/narrative-annotation-durable.ts",
+          "fileSha256": "7ad12c67e777fe4ee5c102624ca1017d0594379d6b69ae535205091f546824d8",
+          "line": 105,
+          "start": 7478,
+          "end": 7582,
+          "context": "ArrayLiteralExpression",
+          "purpose": "project-fixed-text"
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_a350340ee648527579013a72",
+      "sourceHash": "a350340ee648527579013a72724d298e5c979c25bc7b0d28f083711c614f5910",
+      "reason": "Exact project-owned explanatory object/type illustration. Retain braces, keys, numbers, ASCII literals and enum values. Only source-contained human explanatory placeholders translate; no author data or real IDs are changed.",
+      "uses": [
+        {
+          "file": "src/lib/agent/run/narrative-annotation-durable.ts",
+          "fileSha256": "7ad12c67e777fe4ee5c102624ca1017d0594379d6b69ae535205091f546824d8",
+          "line": 108,
+          "start": 7913,
+          "end": 8102,
+          "context": "ArrayLiteralExpression",
+          "purpose": "project-fixed-text"
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_63077a7919b3aa9aa1404424",
+      "sourceHash": "63077a7919b3aa9aa1404424770d0fb48730964a1388b3641369d12165cd12f9",
+      "reason": "Exact project-owned explanatory object/type illustration. Retain braces, keys, numbers, ASCII literals and enum values. Only source-contained human explanatory placeholders translate; no author data or real IDs are changed.",
+      "uses": [
+        {
+          "file": "src/lib/agent/run/narrative-annotation-durable.ts",
+          "fileSha256": "7ad12c67e777fe4ee5c102624ca1017d0594379d6b69ae535205091f546824d8",
+          "line": 110,
+          "start": 8443,
+          "end": 8644,
+          "context": "ArrayLiteralExpression",
+          "purpose": "project-fixed-text"
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_4edf7fa37d30f34ba374079e",
+      "sourceHash": "4edf7fa37d30f34ba374079eafc49323681432ed40f02f59c98b6d8c339d86e2",
+      "reason": "Exact project-owned explanatory object/type illustration. Retain braces, keys, numbers, ASCII literals and enum values. Only source-contained human explanatory placeholders translate; no author data or real IDs are changed.",
+      "uses": [
+        {
+          "file": "src/lib/agent/run/narrative-annotation-durable.ts",
+          "fileSha256": "7ad12c67e777fe4ee5c102624ca1017d0594379d6b69ae535205091f546824d8",
+          "line": 113,
+          "start": 9098,
+          "end": 9415,
+          "context": "ArrayLiteralExpression",
+          "purpose": "project-fixed-text"
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_f7f7b751f4c6032c7e47509e",
+      "sourceHash": "f7f7b751f4c6032c7e47509e72b89af7c235c473ccae0c1378aadf0577740379",
+      "reason": "Exact project-owned explanatory object/type illustration. Retain braces, keys, numbers, ASCII literals and enum values. Only source-contained human explanatory placeholders translate; no author data or real IDs are changed.",
+      "uses": [
+        {
+          "file": "src/lib/agent/run/narrative-annotation-durable.ts",
+          "fileSha256": "7ad12c67e777fe4ee5c102624ca1017d0594379d6b69ae535205091f546824d8",
+          "line": 114,
+          "start": 9421,
+          "end": 9721,
+          "context": "ArrayLiteralExpression",
+          "purpose": "project-fixed-text"
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_1cc7bacec5e291ef48669a4e",
+      "sourceHash": "1cc7bacec5e291ef48669a4ea1062aa3b5e2dfedaa53d6646cd2cfca5c4389fb",
+      "reason": "Exact project-owned explanatory object/type illustration. Retain braces, keys, numbers, ASCII literals and enum values. Only source-contained human explanatory placeholders translate; no author data or real IDs are changed.",
+      "uses": [
+        {
+          "file": "src/lib/agent/run/narrative-annotation-durable.ts",
+          "fileSha256": "7ad12c67e777fe4ee5c102624ca1017d0594379d6b69ae535205091f546824d8",
+          "line": 115,
+          "start": 9727,
+          "end": 10093,
+          "context": "ArrayLiteralExpression",
+          "purpose": "project-fixed-text"
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_13247392093f68bfb7683d16",
+      "sourceHash": "13247392093f68bfb7683d16c84cd379991fad35f07675d116f4cc1a81db5c4d",
+      "reason": "Exact project-owned explanatory object/type illustration. Retain braces, keys, numbers, ASCII literals and enum values. Only source-contained human explanatory placeholders translate; no author data or real IDs are changed.",
+      "uses": [
+        {
+          "file": "src/lib/agent/run/narrative-annotation-durable.ts",
+          "fileSha256": "7ad12c67e777fe4ee5c102624ca1017d0594379d6b69ae535205091f546824d8",
+          "line": 116,
+          "start": 10099,
+          "end": 10486,
+          "context": "ArrayLiteralExpression",
+          "purpose": "project-fixed-text"
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_5715662ab8f76b27a5ce8340",
+      "sourceHash": "5715662ab8f76b27a5ce83404d680b900f8f69002564f724ee0e2e6dc18e0fda",
+      "reason": "Exact project-owned explanatory object/type illustration. Retain braces, keys, numbers, ASCII literals and enum values. Only source-contained human explanatory placeholders translate; no author data or real IDs are changed.",
+      "uses": [
+        {
+          "file": "src/lib/agent/run/narrative-annotation-durable.ts",
+          "fileSha256": "7ad12c67e777fe4ee5c102624ca1017d0594379d6b69ae535205091f546824d8",
+          "line": 117,
+          "start": 10492,
+          "end": 10640,
+          "context": "ArrayLiteralExpression",
+          "purpose": "project-fixed-text"
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_11b7b827948102be81cb894b",
+      "sourceHash": "11b7b827948102be81cb894bb0124dbd91be84cd9521129c7d053a8047c4cf66",
+      "reason": "Exact project-owned explanatory object/type illustration. Retain braces, keys, numbers, ASCII literals and enum values. Only source-contained human explanatory placeholders translate; no author data or real IDs are changed.",
+      "uses": [
+        {
+          "file": "src/lib/ai-town/consultation.ts",
+          "fileSha256": "a2bbb7d5e9c72b88258b2ad10e357b25444e16750ca0a6d3c4eb041727de6812",
+          "line": 61,
+          "start": 2301,
+          "end": 2605,
+          "context": "messages.content",
+          "purpose": "project-fixed-metadata"
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_c8475553975e03ccf13e5554",
+      "sourceHash": "c8475553975e03ccf13e55543d725657233ee8247d4eb12ac06bb87f6ed6020d",
+      "reason": "Exact project-owned explanatory object/type illustration. Retain braces, keys, numbers, ASCII literals and enum values. Only source-contained human explanatory placeholders translate; no author data or real IDs are changed.",
+      "uses": [
+        {
+          "file": "src/lib/ai/adapters/voronoi-map-adapter.ts",
+          "fileSha256": "53e84c6931d841c2560326ff6d5979031b1be1ef3e52c4b2eddc20cce6b867fe",
+          "line": 98,
+          "start": 3380,
+          "end": 7375,
+          "context": "systemPrompt",
+          "purpose": "project-fixed-text"
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_c1733d33af8e2efb378003c4",
+      "sourceHash": "c1733d33af8e2efb378003c4c7312c003f789d1c48e94d2379e8819f9d2ce7bf",
+      "reason": "Exact project-owned explanatory object/type illustration. Retain braces, keys, numbers, ASCII literals and enum values. Only source-contained human explanatory placeholders translate; no author data or real IDs are changed.",
+      "uses": [
+        {
+          "file": "src/lib/ai/prompt-seeds-tools.ts",
+          "fileSha256": "c7a1be3b73f002f7a068854c79b6314b0d77e4b325e4372142d27d45b97f951b",
+          "line": 764,
+          "start": 21139,
+          "end": 21747,
+          "context": "TOOL_PROMPT_BASE_SEEDS.systemPrompt",
+          "purpose": "built-in-instruction"
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_7ddcb20570dd48ab199db00b",
+      "sourceHash": "7ddcb20570dd48ab199db00b2eb9c15a9ca3a9f19e6faf4575f0bd5d106be21f",
+      "reason": "Exact project-owned explanatory object/type illustration. Retain braces, keys, numbers, ASCII literals and enum values. Only source-contained human explanatory placeholders translate; no author data or real IDs are changed.",
+      "uses": [
+        {
+          "file": "src/lib/character-interaction/action-choice-continuation.ts",
+          "fileSha256": "99dd317f260ea4b484e9d95c572208ab4fb83cf50ddb937ad886c6739ffaa91d",
+          "line": 19,
+          "start": 1100,
+          "end": 1813,
+          "context": "CHAT_CHOICE_CONTINUATION_RULE_V1",
+          "purpose": "project-fixed-text"
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_1e7943d965d25a02cd3ec21f",
+      "sourceHash": "1e7943d965d25a02cd3ec21fad9c9f712c475729ebbdb0aef52614d7db6482be",
+      "reason": "Exact project-owned explanatory object/type illustration. Retain braces, keys, numbers, ASCII literals and enum values. Only source-contained human explanatory placeholders translate; no author data or real IDs are changed.",
+      "uses": [
+        {
+          "file": "src/lib/character-interaction/action-instructions.ts",
+          "fileSha256": "e9cf1305b537ba6cce53982b9114c4cb900fe512844eee6821f0c7ea4a4b1357",
+          "line": 16,
+          "start": 1241,
+          "end": 1525,
+          "context": "CHAT_LEGACY_CONSOLIDATED_DISCLOSURE_RULE_V1",
+          "purpose": "project-fixed-text"
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_4d830aaaad2400dcb58c4a03",
+      "sourceHash": "4d830aaaad2400dcb58c4a038b1113f8fe681b4cc1895f3d6711e3a5854c21bb",
+      "reason": "Exact project-owned explanatory object/type illustration. Retain braces, keys, numbers, ASCII literals and enum values. Only source-contained human explanatory placeholders translate; no author data or real IDs are changed.",
+      "uses": [
+        {
+          "file": "src/lib/character-interaction/action-instructions.ts",
+          "fileSha256": "e9cf1305b537ba6cce53982b9114c4cb900fe512844eee6821f0c7ea4a4b1357",
+          "line": 49,
+          "start": 6060,
+          "end": 6358,
+          "context": "ArrayLiteralExpression",
+          "purpose": "project-fixed-text"
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_3a6ce4d56777ddba55ef5705",
+      "sourceHash": "3a6ce4d56777ddba55ef5705fd14b847f1cdcba255d3d19b502dc07c2320c90b",
+      "reason": "Exact project-owned explanatory object/type illustration. Retain braces, keys, numbers, ASCII literals and enum values. Only source-contained human explanatory placeholders translate; no author data or real IDs are changed.",
+      "uses": [
+        {
+          "file": "src/lib/character-interaction/action-instructions.ts",
+          "fileSha256": "e9cf1305b537ba6cce53982b9114c4cb900fe512844eee6821f0c7ea4a4b1357",
+          "line": 51,
+          "start": 6568,
+          "end": 6841,
+          "context": "ArrayLiteralExpression",
+          "purpose": "project-fixed-text"
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_3693d68e7a2f20c587443a57",
+      "sourceHash": "3693d68e7a2f20c587443a579707d7019366b1fa74d511f58ac2ccb5634cd1eb",
+      "reason": "Exact project-owned explanatory object/type illustration. Retain braces, keys, numbers, ASCII literals and enum values. Only source-contained human explanatory placeholders translate; no author data or real IDs are changed.",
+      "uses": [
+        {
+          "file": "src/lib/character-interaction/action-instructions.ts",
+          "fileSha256": "e9cf1305b537ba6cce53982b9114c4cb900fe512844eee6821f0c7ea4a4b1357",
+          "line": 68,
+          "start": 10102,
+          "end": 10494,
+          "context": "ArrayLiteralExpression",
+          "purpose": "project-fixed-text"
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_b0499f78b841b2efe39dbced",
+      "sourceHash": "b0499f78b841b2efe39dbced54e127f3646497b8f5bb7f55822ce6e83edfc02e",
+      "reason": "Exact project-owned explanatory object/type illustration. Retain braces, keys, numbers, ASCII literals and enum values. Only source-contained human explanatory placeholders translate; no author data or real IDs are changed.",
+      "uses": [
+        {
+          "file": "src/lib/character-interaction/commitment-prompt.ts",
+          "fileSha256": "19868a0268126d2d8582501dee15e8dc4bdef03bfb324806ab3d3909c00a1beb",
+          "line": 4,
+          "start": 294,
+          "end": 514,
+          "context": "ArrayLiteralExpression",
+          "purpose": "project-fixed-text"
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_e6f6b9c0da711038e927674e",
+      "sourceHash": "e6f6b9c0da711038e927674eeac327b463149865b0ac30d40a5f81641d10ff21",
+      "reason": "Exact project-owned explanatory object/type illustration. Retain braces, keys, numbers, ASCII literals and enum values. Only source-contained human explanatory placeholders translate; no author data or real IDs are changed.",
+      "uses": [
+        {
+          "file": "src/lib/character-interaction/commitment-prompt.ts",
+          "fileSha256": "19868a0268126d2d8582501dee15e8dc4bdef03bfb324806ab3d3909c00a1beb",
+          "line": 5,
+          "start": 518,
+          "end": 740,
+          "context": "ArrayLiteralExpression",
+          "purpose": "project-fixed-text"
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_8702ca2fe6b592afb231bfad",
+      "sourceHash": "8702ca2fe6b592afb231bfad4b1f4318b511bc328e7a9cdc01cd4f66e4b65095",
+      "reason": "Exact project-owned explanatory object/type illustration. Retain braces, keys, numbers, ASCII literals and enum values. Only source-contained human explanatory placeholders translate; no author data or real IDs are changed.",
+      "uses": [
+        {
+          "file": "src/lib/character-interaction/commitment-prompt.ts",
+          "fileSha256": "19868a0268126d2d8582501dee15e8dc4bdef03bfb324806ab3d3909c00a1beb",
+          "line": 17,
+          "start": 3489,
+          "end": 3706,
+          "context": "ArrayLiteralExpression",
+          "purpose": "project-fixed-text"
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_bceec8ebc5b48051de42810f",
+      "sourceHash": "bceec8ebc5b48051de42810f1bca0e5e497a760f1129366713fb1203896a7ad5",
+      "reason": "Exact project-owned explanatory object/type illustration. Retain braces, keys, numbers, ASCII literals and enum values. Only source-contained human explanatory placeholders translate; no author data or real IDs are changed.",
+      "uses": [
+        {
+          "file": "src/lib/character-interaction/control-handoff-wire.ts",
+          "fileSha256": "03e33a34a224cb1ef494bedb6002d5ed01591e0bb9de0c2d74b1704772fc2bec",
+          "line": 65,
+          "start": 5416,
+          "end": 5777,
+          "context": "ArrayLiteralExpression",
+          "purpose": "project-fixed-text"
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_2be1bbae8e0004cfe3aa317a",
+      "sourceHash": "2be1bbae8e0004cfe3aa317a231bed33de1b3b27df949f5378550040d57ef4a3",
+      "reason": "Exact project-owned explanatory object/type illustration. Retain braces, keys, numbers, ASCII literals and enum values. Only source-contained human explanatory placeholders translate; no author data or real IDs are changed.",
+      "uses": [
+        {
+          "file": "src/lib/character-interaction/harness.ts",
+          "fileSha256": "206fea8c0e0cdd96e78fbfa5fa0cda8f2ef15e1e8f39a06a939378ea8f94cfd3",
+          "line": 412,
+          "start": 25420,
+          "end": 25712,
+          "context": "ArrayLiteralExpression",
+          "purpose": "project-fixed-text"
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_ab9d7bf7318e9d7ae0412a6d",
+      "sourceHash": "ab9d7bf7318e9d7ae0412a6d16b3004fa79c6b2e6763153029cb92fcfac47758",
+      "reason": "Exact project-owned explanatory object/type illustration. Retain braces, keys, numbers, ASCII literals and enum values. Only source-contained human explanatory placeholders translate; no author data or real IDs are changed.",
+      "uses": [
+        {
+          "file": "src/lib/character-interaction/inquiry-prompt.ts",
+          "fileSha256": "f842e5a803b00f54c774fa51691a80a85c7c58f4f2a01cedba2ad4838c29b61b",
+          "line": 37,
+          "start": 5414,
+          "end": 5757,
+          "context": "ArrayLiteralExpression",
+          "purpose": "project-fixed-text"
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_96cfe33a14901761fc8a17c8",
+      "sourceHash": "96cfe33a14901761fc8a17c85c1d30ea8a6bd379d03c6d568f2d09fd0c7be4bb",
+      "reason": "Exact project-owned explanatory object/type illustration. Retain braces, keys, numbers, ASCII literals and enum values. Only source-contained human explanatory placeholders translate; no author data or real IDs are changed.",
+      "uses": [
+        {
+          "file": "src/lib/character-interaction/inquiry-prompt.ts",
+          "fileSha256": "f842e5a803b00f54c774fa51691a80a85c7c58f4f2a01cedba2ad4838c29b61b",
+          "line": 67,
+          "start": 9603,
+          "end": 9871,
+          "context": "ArrayLiteralExpression",
+          "purpose": "project-fixed-text"
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_ba3fdcb0d3fbc37a47f670e3",
+      "sourceHash": "ba3fdcb0d3fbc37a47f670e319461515a84a9872f3882f44f0f233dbe04e7f14",
+      "reason": "Exact project-owned explanatory object/type illustration. Retain braces, keys, numbers, ASCII literals and enum values. Only source-contained human explanatory placeholders translate; no author data or real IDs are changed.",
+      "uses": [
+        {
+          "file": "src/lib/character-interaction/inquiry-prompt.ts",
+          "fileSha256": "f842e5a803b00f54c774fa51691a80a85c7c58f4f2a01cedba2ad4838c29b61b",
+          "line": 72,
+          "start": 10566,
+          "end": 10693,
+          "context": "ArrayLiteralExpression",
+          "purpose": "project-fixed-text"
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_70134d506e84fc39e29f4876",
+      "sourceHash": "70134d506e84fc39e29f4876937cc575a290e049833608fd0f16ab7931ec1889",
+      "reason": "Exact project-owned explanatory object/type illustration. Retain braces, keys, numbers, ASCII literals and enum values. Only source-contained human explanatory placeholders translate; no author data or real IDs are changed.",
+      "uses": [
+        {
+          "file": "src/lib/character-interaction/inquiry-settlement.ts",
+          "fileSha256": "63b53fb092f4973367aab5c6387d203f48f96ab9102a7ecd3b727907488828fc",
+          "line": 82,
+          "start": 6626,
+          "end": 7222,
+          "context": "CHAT_INQUIRY_SETTLEMENT_ACTION_RULE_V1",
+          "purpose": "project-fixed-text"
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_ef6b4bbda3af4fa861acd49d",
+      "sourceHash": "ef6b4bbda3af4fa861acd49d02a393c266b621cc462cd5f0553542b41b35ea8d",
+      "reason": "Exact project-owned explanatory object/type illustration. Retain braces, keys, numbers, ASCII literals and enum values. Only source-contained human explanatory placeholders translate; no author data or real IDs are changed.",
+      "uses": [
+        {
+          "file": "src/lib/character-interaction/maintained-pause-control.ts",
+          "fileSha256": "6d4e8eb05de79bcf92ae690c3fff0faf7c632ecc20bc1337cd46ee2ad4d5b27e",
+          "line": 87,
+          "start": 6457,
+          "end": 6784,
+          "context": "ArrayLiteralExpression",
+          "purpose": "project-fixed-text"
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_21fe9408ed46af8321a5d721",
+      "sourceHash": "21fe9408ed46af8321a5d7211970f343d7c9a977dcc1818f81abf05a3f0cd820",
+      "reason": "Exact project-owned explanatory object/type illustration. Retain braces, keys, numbers, ASCII literals and enum values. Only source-contained human explanatory placeholders translate; no author data or real IDs are changed.",
+      "uses": [
+        {
+          "file": "src/lib/character-interaction/narrative-action-prompt.ts",
+          "fileSha256": "a6034f9560a0d0dd6b4e3392b2c2409d358d1040000c2cad397a82ac5a95b4c6",
+          "line": 78,
+          "start": 11726,
+          "end": 12051,
+          "context": "ConditionalExpression",
+          "purpose": "project-fixed-text"
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_e63519820cb7b9519b185e99",
+      "sourceHash": "e63519820cb7b9519b185e99581244ac2d7ba0e9f94b76fd67e949b581cbb713",
+      "reason": "Exact project-owned explanatory object/type illustration. Retain braces, keys, numbers, ASCII literals and enum values. Only source-contained human explanatory placeholders translate; no author data or real IDs are changed.",
+      "uses": [
+        {
+          "file": "src/lib/character-interaction/narrative-player-pause.ts",
+          "fileSha256": "3da4b7d804bf1a8aa7960cf7ffb7899da0f573ad872b06868f60848413fb6189",
+          "line": 79,
+          "start": 8704,
+          "end": 9486,
+          "context": "CHAT_EXISTING_GOAL_PAUSE_ACTION_RULE_V1",
+          "purpose": "project-fixed-text"
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_671dab4fe92f927fdbe6cedd",
+      "sourceHash": "671dab4fe92f927fdbe6cedd904434e87ae93f287a073139cec7ee2eb3ff0181",
+      "reason": "Exact project-owned explanatory object/type illustration. Retain braces, keys, numbers, ASCII literals and enum values. Only source-contained human explanatory placeholders translate; no author data or real IDs are changed.",
+      "uses": [
+        {
+          "file": "src/lib/character-interaction/narrative-player-pause.ts",
+          "fileSha256": "3da4b7d804bf1a8aa7960cf7ffb7899da0f573ad872b06868f60848413fb6189",
+          "line": 129,
+          "start": 14959,
+          "end": 15517,
+          "context": "CHAT_PLAYER_PAUSE_ACTION_RULE_V1",
+          "purpose": "project-fixed-text"
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_350c011bec8ee6b530d8f032",
+      "sourceHash": "350c011bec8ee6b530d8f032836acbbe7e2fc4527f962d6708d8cae7a5a74887",
+      "reason": "Exact project-owned explanatory object/type illustration. Retain braces, keys, numbers, ASCII literals and enum values. Only source-contained human explanatory placeholders translate; no author data or real IDs are changed.",
+      "uses": [
+        {
+          "file": "src/lib/character-interaction/narrative-player-pause.ts",
+          "fileSha256": "3da4b7d804bf1a8aa7960cf7ffb7899da0f573ad872b06868f60848413fb6189",
+          "line": 130,
+          "start": 15567,
+          "end": 16027,
+          "context": "CHAT_PLAYER_RESUME_ACTION_RULE_V1",
+          "purpose": "project-fixed-text"
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_c89cba394124cec8338e4850",
+      "sourceHash": "c89cba394124cec8338e485059c52082bac986a53501b204361026cd533606e7",
+      "reason": "Exact project-owned explanatory object/type illustration. Retain braces, keys, numbers, ASCII literals and enum values. Only source-contained human explanatory placeholders translate; no author data or real IDs are changed.",
+      "uses": [
+        {
+          "file": "src/lib/character-interaction/narrative-promise-request.ts",
+          "fileSha256": "ad345660c7d7c2d11b4c219b36c6adff9ee809157b8e3ee1cdffd2dd28215026",
+          "line": 39,
+          "start": 5854,
+          "end": 6374,
+          "context": "CHAT_PROMISE_REQUEST_ACTION_RULE_V1",
+          "purpose": "project-fixed-text"
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_7f7d9a20d43fa84b2e7c9040",
+      "sourceHash": "7f7d9a20d43fa84b2e7c9040422cf510eb4a1005fbb77f44f9433870a37a3976",
+      "reason": "Exact project-owned explanatory object/type illustration. Retain braces, keys, numbers, ASCII literals and enum values. Only source-contained human explanatory placeholders translate; no author data or real IDs are changed.",
+      "uses": [
+        {
+          "file": "src/lib/character-interaction/narrative-scene-transition.ts",
+          "fileSha256": "31880371ed429ad603b075fdd2a31bae8d301cfadb8b56c747c8e5dd6129f595",
+          "line": 133,
+          "start": 13120,
+          "end": 13830,
+          "context": "CHAT_SCENE_TRANSITION_ACTION_RULE_V1",
+          "purpose": "project-fixed-text"
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_d83672e49c9f305ef73d0dd3",
+      "sourceHash": "d83672e49c9f305ef73d0dd3176bf1bed962e6e1fc57fa9c4e461fc988899edc",
+      "reason": "Exact project-owned explanatory object/type illustration. Retain braces, keys, numbers, ASCII literals and enum values. Only source-contained human explanatory placeholders translate; no author data or real IDs are changed.",
+      "uses": [
+        {
+          "file": "src/lib/character-interaction/natural-disclosure-output.ts",
+          "fileSha256": "6795eb6f54cc3886f94833b03ad283870ffdce895bc2ff6bc57da671634e4e09",
+          "line": 7,
+          "start": 554,
+          "end": 899,
+          "context": "CHAT_REVIEWED_DISCLOSURE_RULE_V1",
+          "purpose": "project-fixed-text"
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_40683d4870813b3cf1fd0880",
+      "sourceHash": "40683d4870813b3cf1fd0880c985f800eb1a36a26f90af327266f00de993e759",
+      "reason": "Exact project-owned explanatory object/type illustration. Retain braces, keys, numbers, ASCII literals and enum values. Only source-contained human explanatory placeholders translate; no author data or real IDs are changed.",
+      "uses": [
+        {
+          "file": "src/lib/character-interaction/source-unit-confirmation-candidate.ts",
+          "fileSha256": "a2b8be7abdd3d68f4ff05adffcaad5e17a182fc9012c4d52e60dfa1536f4825b",
+          "line": 7,
+          "start": 553,
+          "end": 1190,
+          "context": "CHAT_SOURCE_UNIT_CONFIRMATION_PROMPT_V1",
+          "purpose": "project-fixed-text"
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_7e10f2f1d6353756a855346e",
+      "sourceHash": "7e10f2f1d6353756a855346e706a1a2a2d60df5212d8192e37389c35282a7472",
+      "reason": "Exact project-owned explanatory object/type illustration. Retain braces, keys, numbers, ASCII literals and enum values. Only source-contained human explanatory placeholders translate; no author data or real IDs are changed.",
+      "uses": [
+        {
+          "file": "src/lib/character-interaction/turn-completion.ts",
+          "fileSha256": "666d688ba6234bb56be3cf3c20bae1cbcd285f042a29e93a5915bb07ff0b1e84",
+          "line": 72,
+          "start": 6025,
+          "end": 6387,
+          "context": "CHAT_TURN_COMPLETION_ACTION_RULE_V1",
+          "purpose": "project-fixed-text"
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_475ddf563293961c0b5d177e",
+      "sourceHash": "475ddf563293961c0b5d177ec3d8fb66ee8486eb2335c9a799802c7bd3054ea2",
+      "reason": "Exact project-owned explanatory object/type illustration. Retain braces, keys, numbers, ASCII literals and enum values. Only source-contained human explanatory placeholders translate; no author data or real IDs are changed.",
+      "uses": [
+        {
+          "file": "src/lib/character-interaction/turn-end-control.ts",
+          "fileSha256": "6eb0867eb587db6a9fea9b0b645a5d752b2920c9679773703f15a6cd6eb6842b",
+          "line": 96,
+          "start": 6588,
+          "end": 6867,
+          "context": "ArrayLiteralExpression",
+          "purpose": "project-fixed-text"
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_803c580b4a3fdd8e670d27b4",
+      "sourceHash": "803c580b4a3fdd8e670d27b403462ebdb230e7d2bff408f9d3f2c8eade54f903",
+      "reason": "Exact project-owned explanatory object/type illustration. Retain braces, keys, numbers, ASCII literals and enum values. Only source-contained human explanatory placeholders translate; no author data or real IDs are changed.",
+      "uses": [
+        {
+          "file": "src/lib/cultivation/progress.ts",
+          "fileSha256": "0baa41845093c16a435dd84c271b34e4a52e57ae9feb12cd14e9039715529632",
+          "line": 292,
+          "start": 9615,
+          "end": 9648,
+          "context": "ArrayLiteralExpression",
+          "purpose": "project-fixed-text"
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_7cf6a402175d6c98663a1e8c",
+      "sourceHash": "7cf6a402175d6c98663a1e8c19b398bcca553d4a9a46c316c1299b9c509e23d0",
+      "reason": "Exact project-owned explanatory object/type illustration. Retain braces, keys, numbers, ASCII literals and enum values. Only source-contained human explanatory placeholders translate; no author data or real IDs are changed.",
+      "uses": [
+        {
+          "file": "src/lib/fact-ledger/setting-assertions.ts",
+          "fileSha256": "5f30affa1c0e222f5e251a2e235abd5c2dccfece3b5cf355e5bde594a537ece6",
+          "line": 388,
+          "start": 15440,
+          "end": 15478,
+          "context": "ArrayLiteralExpression",
+          "purpose": "project-fixed-text"
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_712c126317379df61b6d8708",
+      "sourceHash": "712c126317379df61b6d8708697f7ebef831f790b2f99bbb32d39926cd616829",
+      "reason": "Exact project-owned explanatory object/type illustration. Retain braces, keys, numbers, ASCII literals and enum values. Only source-contained human explanatory placeholders translate; no author data or real IDs are changed.",
+      "uses": [
+        {
+          "file": "src/lib/open-world/npc-runtime-catalog-production.ts",
+          "fileSha256": "e3c848a14b2f8fcd8c22fec4a7f469c8440eb8352d06f38e1d444905794d83e1",
+          "line": 728,
+          "start": 48769,
+          "end": 49082,
+          "context": "ConditionalExpression",
+          "purpose": "project-fixed-text"
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_0f25f788353a6be736938188",
+      "sourceHash": "0f25f788353a6be736938188f69abdaa2d2022a4c731abe7d24580f2cc9e9424",
+      "reason": "Exact project-owned explanatory object/type illustration. Retain braces, keys, numbers, ASCII literals and enum values. Only source-contained human explanatory placeholders translate; no author data or real IDs are changed.",
+      "uses": [
+        {
+          "file": "src/lib/open-world/quest-finalize-production.ts",
+          "fileSha256": "54202ddfa5092c9c4a1276f6818b11c53f778e1567d401dead96b963308d4dd4",
+          "line": 3332,
+          "start": 207672,
+          "end": 207999,
+          "context": "ArrayLiteralExpression",
+          "purpose": "project-fixed-text"
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_09af7b76816b9376e8878892",
+      "sourceHash": "09af7b76816b9376e887889298a396c090e99c358480ac9730b68dfcdaba75ed",
+      "reason": "Exact project-owned explanatory object/type illustration. Retain braces, keys, numbers, ASCII literals and enum values. Only source-contained human explanatory placeholders translate; no author data or real IDs are changed.",
+      "uses": [
+        {
+          "file": "src/lib/open-world/quest-finalize-production.ts",
+          "fileSha256": "54202ddfa5092c9c4a1276f6818b11c53f778e1567d401dead96b963308d4dd4",
+          "line": 3332,
+          "start": 208004,
+          "end": 208288,
+          "context": "ArrayLiteralExpression",
+          "purpose": "project-fixed-text"
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_13f3408df1aebf23985890cf",
+      "sourceHash": "13f3408df1aebf23985890cf8a09b9bd6067a0de1cfe226a38c2e0c9b403d9d2",
+      "reason": "Exact project-owned explanatory object/type illustration. Retain braces, keys, numbers, ASCII literals and enum values. Only source-contained human explanatory placeholders translate; no author data or real IDs are changed.",
+      "uses": [
+        {
+          "file": "src/lib/open-world/quest-finalize-production.ts",
+          "fileSha256": "54202ddfa5092c9c4a1276f6818b11c53f778e1567d401dead96b963308d4dd4",
+          "line": 3344,
+          "start": 210483,
+          "end": 210907,
+          "context": "ArrayLiteralExpression",
+          "purpose": "project-fixed-text"
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_88355c08b660bee317f334f7",
+      "sourceHash": "88355c08b660bee317f334f7af235fab5e1e572252bfd828218b6004bf7bac22",
+      "reason": "Exact project-owned explanatory object/type illustration. Retain braces, keys, numbers, ASCII literals and enum values. Only source-contained human explanatory placeholders translate; no author data or real IDs are changed.",
+      "uses": [
+        {
+          "file": "src/lib/open-world/quest-finalize-production.ts",
+          "fileSha256": "54202ddfa5092c9c4a1276f6818b11c53f778e1567d401dead96b963308d4dd4",
+          "line": 3344,
+          "start": 210912,
+          "end": 211275,
+          "context": "ArrayLiteralExpression",
+          "purpose": "project-fixed-text"
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_53846b329caaae07cea89324",
+      "sourceHash": "53846b329caaae07cea893249722cda150191846fe3a26a3adb7a3ef13869af8",
+      "reason": "Exact project-owned explanatory object/type illustration. Retain braces, keys, numbers, ASCII literals and enum values. Only source-contained human explanatory placeholders translate; no author data or real IDs are changed.",
+      "uses": [
+        {
+          "file": "src/lib/open-world/quest-finalize-production.ts",
+          "fileSha256": "54202ddfa5092c9c4a1276f6818b11c53f778e1567d401dead96b963308d4dd4",
+          "line": 3360,
+          "start": 214034,
+          "end": 214465,
+          "context": "ArrayLiteralExpression",
+          "purpose": "project-fixed-text"
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_052e09965ffb6dca2ba17ff5",
+      "sourceHash": "052e09965ffb6dca2ba17ff509c5753e713609410c9a093a5f0c5b0f8915c68b",
+      "reason": "Exact project-owned explanatory object/type illustration. Retain braces, keys, numbers, ASCII literals and enum values. Only source-contained human explanatory placeholders translate; no author data or real IDs are changed.",
+      "uses": [
+        {
+          "file": "src/lib/open-world/quest-finalize-production.ts",
+          "fileSha256": "54202ddfa5092c9c4a1276f6818b11c53f778e1567d401dead96b963308d4dd4",
+          "line": 3365,
+          "start": 214990,
+          "end": 215790,
+          "context": "ArrayLiteralExpression",
+          "purpose": "project-fixed-text"
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_47df77c140d786a2de846b0e",
+      "sourceHash": "47df77c140d786a2de846b0ec46eead9e145017f3cc2bead28a8fc11cc291ce2",
+      "reason": "Exact project-owned explanatory object/type illustration. Retain braces, keys, numbers, ASCII literals and enum values. Only source-contained human explanatory placeholders translate; no author data or real IDs are changed.",
+      "uses": [
+        {
+          "file": "src/lib/open-world/scene-scripts-production.ts",
+          "fileSha256": "ef6e12c76a2587697caad14cf3cea5de365bff005cf8baf609532b7656c6e85f",
+          "line": 2364,
+          "start": 141256,
+          "end": 141482,
+          "context": "ArrayLiteralExpression",
+          "purpose": "project-fixed-text"
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_8985a5604962f1c52b1f7a60",
+      "sourceHash": "8985a5604962f1c52b1f7a60df87a43c0cfe1f4fc86ebbed4117f53b309e6bf9",
+      "reason": "Exact project-owned explanatory object/type illustration. Retain braces, keys, numbers, ASCII literals and enum values. Only source-contained human explanatory placeholders translate; no author data or real IDs are changed.",
+      "uses": [
+        {
+          "file": "src/lib/open-world/scene-scripts-production.ts",
+          "fileSha256": "ef6e12c76a2587697caad14cf3cea5de365bff005cf8baf609532b7656c6e85f",
+          "line": 2380,
+          "start": 142548,
+          "end": 142710,
+          "context": "ArrayLiteralExpression",
+          "purpose": "project-fixed-text"
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_dd006229edde82909b6e0795",
+      "sourceHash": "dd006229edde82909b6e0795d383013b66fceb043b567951759220521689a485",
+      "reason": "Exact project-owned explanatory object/type illustration. Retain braces, keys, numbers, ASCII literals and enum values. Only source-contained human explanatory placeholders translate; no author data or real IDs are changed.",
+      "uses": [
+        {
+          "file": "src/lib/outline/chunked-generator.ts",
+          "fileSha256": "70e4937fdd7ec8eb1d66daa8b6800888d55401cf3613b682547f9d99d6c34e9e",
+          "line": 134,
+          "start": 4056,
+          "end": 4277,
+          "context": "ConditionalExpression",
+          "purpose": "project-fixed-text"
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_3f28863de42312e6c7d22710",
+      "sourceHash": "3f28863de42312e6c7d22710f35d0081149e21d5de86ac973925400fea0075ff",
+      "reason": "Exact project-owned explanatory object/type illustration. Retain braces, keys, numbers, ASCII literals and enum values. Only source-contained human explanatory placeholders translate; no author data or real IDs are changed.",
+      "uses": [
+        {
+          "file": "src/lib/reference-analysis/derived-agent-plan.ts",
+          "fileSha256": "1d58e62f5ffb93bb03c3039e88c563cfe9e7b5bf8ee8315dbbd300a6821bc1cf",
+          "line": 39,
+          "start": 1778,
+          "end": 1889,
+          "context": "CHARACTERS_TEMPLATE.outputContract",
+          "purpose": "project-fixed-metadata"
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_4fce1b3ef7725fa6a2455a7a",
+      "sourceHash": "4fce1b3ef7725fa6a2455a7a6e2bc51ee17f70b276532755c8756fb389fc249f",
+      "reason": "Exact project-owned explanatory object/type illustration. Retain braces, keys, numbers, ASCII literals and enum values. Only source-contained human explanatory placeholders translate; no author data or real IDs are changed.",
+      "uses": [
+        {
+          "file": "src/lib/ttrpg/open-authoring-design-prompt.ts",
+          "fileSha256": "7e672d54277fe89e81e28caa1e2d14c8724f892034d25c680f69c3977a228f85",
+          "line": 29,
+          "start": 1734,
+          "end": 1893,
+          "context": "ArrayLiteralExpression",
+          "purpose": "project-fixed-text"
+        }
+      ]
+    },
+    {
+      "sourceKey": "/source_e31aab37c04b2d9d2a5f8ac8",
+      "sourceHash": "e31aab37c04b2d9d2a5f8ac8e9afc1b9c9969cf9c3d3174a07cd17ff3696743b",
+      "reason": "Exact project-owned explanatory object/type illustration. Retain braces, keys, numbers, ASCII literals and enum values. Only source-contained human explanatory placeholders translate; no author data or real IDs are changed.",
+      "uses": [
+        {
+          "file": "src/lib/ttrpg/open-intent-input.ts",
+          "fileSha256": "22c7a0be5b7667f300a1715eec8b1733c38c38b1895dc695d42c61b4c2793600",
+          "line": 345,
+          "start": 32803,
+          "end": 32943,
+          "context": "ArrayLiteralExpression",
+          "purpose": "project-fixed-text"
+        }
+      ]
+    }
   ]
 }
