@@ -707,6 +707,43 @@ test('MCP starts and advances each real built-in game edition using the author-a
       expect((await waitForOperation(client, applied.operationId!, 'committed')).result).toEqual(applied.result)
       expect((await invoke(client, 'device_example_state', { exampleId: exampleId === 'tidemark' ? 'tidemark-echo' : 'tidemark',
         sessionId: save.sessionId })).state).toBe('not_available')
+      const scope = { exampleId, sessionId: save.sessionId }
+      if (kind === 'text-adventure') {
+        const map = await invoke(client, 'device_example_state', { ...scope, view: 'map' })
+        expect(map.result?.state).toMatchObject({ baseStateHash: after.baseStateHash, regions: expect.any(Array) })
+      }
+      if (exampleId === 'mist-harbor-avg') {
+        const head = { baseSequence: after.baseSequence, baseStateHash: after.baseStateHash }
+        const timeline = await invoke(client, 'device_example_history', { ...scope, ...head, requestKey: 'mist-harbor-avg.history' })
+        expect(timeline.result).toBeUndefined()
+        const saved = await approve(timeline, 'completed')
+        const history = await readMcpAttachment(client, saved.result?.attachment as McpTestAttachment)
+        expect(JSON.parse(history.toString('utf8'))).toEqual(expect.arrayContaining([expect.objectContaining({ kind: 'line' })]))
+        const visible = await invoke(client, 'device_example_media_list', scope)
+        const first = (visible.result?.assets as { assetKey: string; assetHash: string; mimeType: string; byteSize: number }[])
+          .find(asset => asset.mimeType === 'image/webp')!
+        expect(first).toBeDefined()
+        const asset = { ...scope, ...head, assetKey: first.assetKey, assetHash: first.assetHash, runtimeSourceHash: save.runtimeSourceHash }
+        expect((await invoke(client, 'device_example_media_read', { ...asset, requestKey: 'wrong-hash-image', assetHash: '0'.repeat(64) })).state).toBe('conflict')
+        const disclosure = await invoke(client, 'device_example_media_read', { ...asset, requestKey: 'mist-harbor-avg.media' })
+        expect(disclosure.result).toBeUndefined()
+        const disclosed = await approve(disclosure, 'completed')
+        const attachment = disclosed.result?.attachment as McpTestAttachment
+        expect(attachment).toMatchObject({ sha256: first.assetHash, size: first.byteSize, mimeType: first.mimeType })
+        expect((await readMcpAttachment(client, attachment, 4)).subarray(8, 12).toString('ascii')).toBe('WEBP')
+      }
+      if (kind !== 'text-adventure') {
+        const checkpoint = await approve(await invoke(client, 'device_example_checkpoint_save', { ...scope,
+          requestKey: exampleId + '.save', name: 'MCP 原生检查点', baseSequence: after.baseSequence, baseStateHash: after.baseStateHash }))
+        const { checkpointId, checkpointHash } = checkpoint.result!
+        const listed = await invoke(client, 'device_example_checkpoint_list', scope)
+        expect(listed.result?.checkpoints).toEqual(expect.arrayContaining([expect.objectContaining({ checkpointId, checkpointHash })]))
+        const fork = await approve(await invoke(client, 'device_example_fork', { ...scope,
+          requestKey: exampleId + '.fork', checkpointId, checkpointHash, title: 'MCP 原生分支' }))
+        expect(fork.result).toMatchObject({ parentSessionId: save.sessionId, runtimeSourceHash: save.runtimeSourceHash })
+        expect(fork.result?.sessionId).not.toBe(save.sessionId)
+        expect((await read()).baseStateHash).toBe(after.baseStateHash)
+      }
     }
   } finally { await client.close() }
 })

@@ -14,6 +14,9 @@ type CheckpointList = McpToolArguments['storyforge_device_example_checkpoint_lis
 type CheckpointSave = McpToolArguments['storyforge_device_example_checkpoint_save']
 type Fork = McpToolArguments['storyforge_device_example_fork']
 type SaveMutation = CheckpointSave | Fork
+type History = McpToolArguments['storyforge_device_example_history']
+type MediaList = McpToolArguments['storyforge_device_example_media_list']
+type MediaRead = McpToolArguments['storyforge_device_example_media_read']
 type Installed = { scope: WorkspaceScope; releaseId: number }
 type PlayerKind = 'avg' | 'text-adventure' | 'text-open-world'
 type Installer = {
@@ -135,11 +138,20 @@ export async function readBuiltinExampleSession(auth: McpAuthorization, exampleI
 
 export async function readMcpBuiltinExampleState(auth: McpAuthorization, input: View) {
   const { owner, session } = await readBuiltinExampleSession(auth, input.exampleId, input.sessionId)
-  if (input.view && input.view !== 'scene' && session.kind !== 'text-open-world') throw mcpUnavailable()
+  const { view, sessionId } = input
   let state: object
-  if (session.kind === 'avg') state = await (await import('./avg-player')).readMcpAvgPlayback(owner, input.sessionId)
-  else if (session.kind === 'text-adventure') state = await (await import('./adventure-player')).getMcpAdventurePlayer(owner, input.sessionId)
-  else state = await (await import('./open-world-player')).readMcpOpenWorldPlayer(owner, input)
+  if (session.kind === 'avg') {
+    if (view && view !== 'scene') throw mcpUnavailable()
+    state = await (await import('./avg-player')).readMcpAvgPlayback(owner, sessionId)
+  } else if (session.kind === 'text-adventure') {
+    if (view && view !== 'scene' && view !== 'map') throw mcpUnavailable()
+    state = view === 'map' ? await (await import('./adventure-save-data')).getMcpAdventureMap(owner, sessionId)
+      : await (await import('./adventure-player')).getMcpAdventurePlayer(owner, sessionId)
+  } else {
+    const visibleReleaseIds = view === 'versions'
+      ? new Set((await installedVersions(input.exampleId)).map(version => version.releaseId)) : undefined
+    state = await (await import('./open-world-player')).readMcpOpenWorldPlayer(owner, input, visibleReleaseIds)
+  }
   assertExampleAuthority(auth)
   return { example: exampleInfo(input.exampleId), state }
 }
@@ -186,7 +198,7 @@ export async function startMcpBuiltinExample(auth: McpAuthorization, input: Star
 
 export type McpBuiltinExampleReview = Awaited<ReturnType<typeof previewMcpBuiltinExampleStart>>['review']
   & { actionLabel?: string; actionDescription?: string; baseSequence?: number; location?: string;
-    quantity?: number; price?: { amount: number; currency: string } }
+    quantity?: number; price?: { amount: number; currency: string }; entryCount?: number }
 
 function playerAuthority(auth: McpAuthorization, owner: WorkspaceOwnershipResolution, session: ProductRuntimeSession): McpAuthorization {
   if (session.id == null || session.productReleaseId == null) throw mcpUnavailable()
@@ -316,4 +328,56 @@ export async function recoverMcpBuiltinExampleSave(auth: McpAuthorization, examp
   }
   const native = await import('./open-world-saves')
   return (fork ? native.recoverMcpOpenWorldFork : native.recoverMcpOpenWorldCheckpoint)(owner, sessionId, operationId)
+}
+
+export async function readMcpBuiltinExampleHistory(auth: McpAuthorization, input: History) {
+  const { owner, session } = await readBuiltinExampleSession(auth, input.exampleId, input.sessionId)
+  const review = { ...exampleInfo(input.exampleId), existingTitle: session.title, installationNeeded: false }
+  if (session.kind === 'avg' && input.beforeCommandId === undefined) {
+    const { entries, throughSequence, nextBeforeIndex, view } = await (await import('./avg-player')).readMcpAvgHistory(owner, input)
+    assertExampleAuthority(auth)
+    return { entries, paging: { throughSequence, nextBeforeIndex }, review: { ...review,
+      location: view.scene?.title, baseSequence: throughSequence, entryCount: entries.length } }
+  }
+  if (session.kind === 'text-adventure' && input.beforeIndex === undefined) {
+    const { entries, throughSequence, nextBeforeCommandId, review: journal } =
+      await (await import('./adventure-player')).readMcpAdventureHistory(owner, input)
+    assertExampleAuthority(auth)
+    return { entries, paging: { throughSequence, nextBeforeCommandId }, review: { ...review,
+      location: journal.location, baseSequence: throughSequence, entryCount: entries.length } }
+  }
+  throw mcpUnavailable()
+}
+
+export async function listMcpBuiltinExampleMedia(auth: McpAuthorization, input: MediaList) {
+  const { owner, session } = await readBuiltinExampleSession(auth, input.exampleId, input.sessionId)
+  if (session.kind !== 'avg' && (session.kind !== 'text-adventure' || input.historyIndex !== undefined)) throw mcpUnavailable()
+  const result = session.kind === 'avg' ? await (await import('./avg-media')).listMcpAvgMedia(owner, input)
+    : await (await import('./adventure-save-data')).listMcpAdventureMedia(owner, input.sessionId)
+  assertExampleAuthority(auth)
+  return result
+}
+
+export async function previewMcpBuiltinExampleMedia(auth: McpAuthorization, input: MediaRead): Promise<McpBuiltinExampleReview> {
+  const { owner, session } = await readBuiltinExampleSession(auth, input.exampleId, input.sessionId)
+  const review = { ...exampleInfo(input.exampleId), existingTitle: session.title, installationNeeded: false, baseSequence: input.baseSequence }
+  if (session.kind === 'avg') {
+    const current = await (await import('./avg-media')).previewMcpAvgMedia(owner, input)
+    return { ...review, actionLabel: current.asset.name, actionDescription: current.asset.mimeType, location: current.review.scene }
+  }
+  if (session.kind === 'text-adventure' && input.historyIndex === undefined) {
+    const current = await (await import('./adventure-save-data')).previewMcpAdventureMedia(owner, input)
+    return { ...review, actionLabel: current.asset.name, actionDescription: current.asset.mimeType, location: current.review.location }
+  }
+  throw mcpUnavailable()
+}
+
+export async function readMcpBuiltinExampleMedia(auth: McpAuthorization, input: MediaRead) {
+  const { owner, session } = await readBuiltinExampleSession(auth, input.exampleId, input.sessionId)
+  const grant = playerAuthority(auth, owner, session)
+  if (session.kind === 'avg') return (await import('./avg-media')).readMcpAvgMedia(owner, grant, input)
+  if (session.kind === 'text-adventure' && input.historyIndex === undefined) {
+    return (await import('./adventure-save-data')).readMcpAdventureMedia(owner, grant, input)
+  }
+  throw mcpUnavailable()
 }

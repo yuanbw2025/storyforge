@@ -640,6 +640,11 @@ export class McpApplication {
           result = { state: 'available', result: await listMcpBuiltinExampleCheckpoints(this.auth, command.args) }
           break
         }
+        case 'storyforge_device_example_media_list': {
+          const { listMcpBuiltinExampleMedia } = await import('./builtin-examples')
+          result = { state: 'available', result: await listMcpBuiltinExampleMedia(this.auth, command.args) }
+          break
+        }
         case 'storyforge_device_appearance_get': {
           const { describeMcpAppearance } = await import('./appearance')
           result = { state: 'available', result: await describeMcpAppearance() }
@@ -2570,6 +2575,14 @@ export class McpApplication {
     if (command.name === 'storyforge_device_example_checkpoint_save' || command.name === 'storyforge_device_example_fork') {
       const { previewMcpBuiltinExampleSave } = await import('./builtin-examples')
       pending.builtinExample = await previewMcpBuiltinExampleSave(this.auth, command.args)
+    }
+    if (command.name === 'storyforge_device_example_history') {
+      const { readMcpBuiltinExampleHistory } = await import('./builtin-examples')
+      pending.builtinExample = (await readMcpBuiltinExampleHistory(this.auth, command.args)).review
+    }
+    if (command.name === 'storyforge_device_example_media_read') {
+      const { previewMcpBuiltinExampleMedia } = await import('./builtin-examples')
+      pending.builtinExample = await previewMcpBuiltinExampleMedia(this.auth, command.args)
     }
     if (command.name === 'storyforge_device_model_config_change') {
       const { previewMcpModelSettings } = await import('./model-settings')
@@ -4638,6 +4651,20 @@ export class McpApplication {
     if (command.name === 'storyforge_device_example_checkpoint_save' || command.name === 'storyforge_device_example_fork') {
       const { changeMcpBuiltinExampleSave } = await import('./builtin-examples')
       return { state: 'committed', result: await changeMcpBuiltinExampleSave(this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_device_example_history') {
+      const { readMcpBuiltinExampleHistory } = await import('./builtin-examples')
+      const { entries, paging } = await readMcpBuiltinExampleHistory(this.auth, command.args)
+      const { exampleId, sessionId } = command.args
+      const attachment = await this.attachments.add(new Blob([JSON.stringify(entries)], { type: 'application/json' }),
+        `storyforge-${exampleId}-${sessionId}-history.json`, this.auth.signal)
+      return { state: 'completed', result: { ...paging, attachment } }
+    }
+    if (command.name === 'storyforge_device_example_media_read') {
+      const { readMcpBuiltinExampleMedia } = await import('./builtin-examples')
+      const { blob, asset, filename } = await readMcpBuiltinExampleMedia(this.auth, command.args)
+      return { state: 'completed', result: { sessionId: command.args.sessionId, assetKey: asset.assetKey, assetHash: asset.assetHash,
+        attachment: await this.attachments.add(blob, filename, this.auth.signal, asset.assetHash) } }
     }
     if (command.name === 'storyforge_device_model_config_change') {
       const { changeMcpModelSettings } = await import('./model-settings')

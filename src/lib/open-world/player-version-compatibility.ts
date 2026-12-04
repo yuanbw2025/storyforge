@@ -181,6 +181,7 @@ function isVNextOnlyRelease(release: VerifiedTextOpenWorldPlayerReleaseV1): bool
 export async function projectTextOpenWorldPlayerVersionCompatibilityV1(input: {
   scope: WorkspaceScope
   currentSessionId: number
+  visibleReleaseIds?: ReadonlySet<number>
 }): Promise<TextOpenWorldPlayerVersionCompatibilityProjectionV1> {
   if (!Number.isSafeInteger(input.currentSessionId) || input.currentSessionId <= 0) {
     fail('currentSessionId 无效')
@@ -199,7 +200,7 @@ export async function projectTextOpenWorldPlayerVersionCompatibilityV1(input: {
   }
 
   const currentRoot = await db.productReleases.get(session.productReleaseId)
-  if (!currentRoot) {
+  if (!currentRoot || (input.visibleReleaseIds && !input.visibleReleaseIds.has(session.productReleaseId))) {
     return unavailable('unavailable', {
       code: 'current-release-missing',
       releaseVersion: null,
@@ -233,7 +234,8 @@ export async function projectTextOpenWorldPlayerVersionCompatibilityV1(input: {
   }
 
   const familyRoots = (await db.productReleases.where('workId').equals(scope.workId).toArray())
-    .filter(release => release.productionKey === pinned.release.productionKey)
+    .filter(release => release.productionKey === pinned.release.productionKey &&
+      (!input.visibleReleaseIds || (release.id != null && input.visibleReleaseIds.has(release.id))))
   const verified: VerifiedTextOpenWorldPlayerReleaseV1[] = []
   const diagnostics: TextOpenWorldPlayerVersionDiagnosticV1[] = []
   for (const release of familyRoots) {

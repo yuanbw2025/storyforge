@@ -95,11 +95,11 @@ async function readLegacyView(owner: Owner, session: ProductRuntimeSession, stat
   return null
 }
 
-export async function readMcpOpenWorldPlayer(owner: Owner, args: PlayerView) {
+export async function readMcpOpenWorldPlayer(owner: Owner, args: PlayerView, visibleReleaseIds?: ReadonlySet<number>) {
   const { sessionId, view = 'scene' } = args
   const { session, projection, runtime, legacy } = await readOpenWorldSession(owner, sessionId)
   const compatibility = view === 'versions'
-    ? await projectTextOpenWorldPlayerVersionCompatibilityV1({ scope: owner.scope, currentSessionId: sessionId }) : undefined
+    ? await projectTextOpenWorldPlayerVersionCompatibilityV1({ scope: owner.scope, currentSessionId: sessionId, visibleReleaseIds }) : undefined
   if (!projection) return { ...runtime, rules: 'legacy', view, data: compatibility ?? await readLegacyView(owner, session, legacy, view) }
   const rules = projection.runtimePackage.sourceManifest.kind === 'world-release' ? 'current' : 'historical'
   const events = () => eventsThrough(sessionId, runtime.baseSequence)

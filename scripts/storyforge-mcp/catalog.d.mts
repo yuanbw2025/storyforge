@@ -173,6 +173,9 @@ export interface McpToolArguments {
   storyforge_device_example_checkpoint_list: McpToolArguments['storyforge_avg_player_checkpoint_list'] & { exampleId: McpBuiltinExampleId }
   storyforge_device_example_checkpoint_save: McpToolArguments['storyforge_avg_player_checkpoint_save'] & { exampleId: McpBuiltinExampleId }
   storyforge_device_example_fork: McpToolArguments['storyforge_avg_player_fork'] & { exampleId: McpBuiltinExampleId }
+  storyforge_device_example_history: McpToolArguments['storyforge_avg_player_history'] & { exampleId: McpBuiltinExampleId; beforeCommandId?: string }
+  storyforge_device_example_media_list: McpToolArguments['storyforge_avg_player_media_list'] & { exampleId: McpBuiltinExampleId }
+  storyforge_device_example_media_read: McpToolArguments['storyforge_avg_player_media_read'] & { exampleId: McpBuiltinExampleId }
   storyforge_work_style_calibration_preview: { profileRevision: string; sourceText: string }
   storyforge_work_style_calibration_start: RequestKey & McpToolArguments['storyforge_work_style_calibration_preview'] & { inputHash: string }
   storyforge_work_style_calibration_read: RequestKey & { draftId: string; draftHash: string; part: 'draft' | 'original' }
