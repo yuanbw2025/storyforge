@@ -274,7 +274,7 @@ function ScopedGeographyPanel({ project, activeGroupId }: Props & { activeGroupI
       {!confirmedMode && saving && <p role="status" className="text-xs text-text-muted"><SfProjectMessage3 id="/source_b561848dc52ccfbce27f9067" /></p>}
       {confirmedMode && <LocalSaveStatus status={saveError ? 'failed' : saving ? 'saving' : dirty || composing ? 'dirty'
         : confirmedForm && confirmedForm.overview === overview && confirmedForm.locations === JSON.stringify(locations) ? 'saved' : 'unconfirmed'}
-        error={saveError} retryLabel="重试保存地理" retry={() => { void persistDraft(true).catch(() => undefined) }} />}
+        error={saveError} retryLabel={sfProjectCopy.text("/source_3694cabe713825bc2dd5e591")} retry={() => { void persistDraft(true).catch(() => undefined) }} />}
       <fieldset disabled={!readReady || !!readError || (confirmedMode && !proofReady)} inert={!readReady || !!readError || (confirmedMode && !proofReady)} className="contents" aria-label={sfProjectCopy.text("/source_5cd27e0c5711d72be4c9da1c")}
         onCompositionStartCapture={() => { composingRef.current = true; setComposing(true) }}
         onCompositionEndCapture={() => { composingRef.current = false; setComposing(false) }}>

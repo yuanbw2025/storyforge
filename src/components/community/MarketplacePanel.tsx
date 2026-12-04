@@ -508,7 +508,7 @@ export default function MarketplacePanel(props: {
       {nextDiscoveryCursor && typeof client?.discoverPage === 'function' && <div className="mt-4 flex justify-center">
         <button disabled={busy != null} onClick={() => void discover(true)} className="rounded border border-accent/50 px-4 py-2 text-xs text-accent disabled:opacity-40">{busy === 'discover-more' ? <SfProjectMessage2 id="/source_21bd738e0d7191a79734e976" /> : <SfProjectMessage2 id="/source_af90a08fec8ee28d12d84969" />}</button>
       </div>}
-      {reviewListingId && (() => { const listing = listings.find(item => item.listingId === reviewListingId); return listing ? <div className="mt-5"><CommunityReviewPanel client={communityClient} accessToken={accessToken} subjectType="release" releaseHash={listing.releaseHash} heading={`《${listing.title}》评价`} /></div> : null })()}
+      {reviewListingId && (() => { const listing = listings.find(item => item.listingId === reviewListingId); return listing ? <div className="mt-5"><CommunityReviewPanel client={communityClient} accessToken={accessToken} subjectType="release" releaseHash={listing.releaseHash} heading={sfProjectCopy.text("/source_ad0cbd0f3f219f50da13702a", { p0: `${(listing.title)}` })} /></div> : null })()}
     </section> : mode === 'groups' ? <LfgCenterPanel
       client={communityClient}
       accessToken={accessToken}

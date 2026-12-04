@@ -189,17 +189,17 @@ export default function ImportConfirmModal({
             <EstCard
               icon={Timer} label={sfProjectCopy.text("/source_1f3880de0423d50f977393c3")}
               value={fmtDuration(stats.totalSeconds)}
-              hint={`~${estSecondsPerChunk}s / 块 · 串行`}
+              hint={sfProjectCopy.text("/source_8dbd6675d9dd6c58da18d8b1", { p0: `${(estSecondsPerChunk)}` })}
             />
             <EstCard
               icon={Gauge} label={sfProjectCopy.text("/source_11de4cd93e67497125e0d8d1")}
               value={`${Math.round((stats.estInputTokens + stats.estOutputTokens) / 1000)}K`}
-              hint={`输入 ${Math.round(stats.estInputTokens / 1000)}K · 输出 ${Math.round(stats.estOutputTokens / 1000)}K`}
+              hint={sfProjectCopy.text("/source_ad4ba0138847e9fad0c0b9c3", { p0: `${(Math.round(stats.estInputTokens / 1000))}`, p1: `${(Math.round(stats.estOutputTokens / 1000))}` })}
             />
             <EstCard
               icon={Coins} label={sfProjectCopy.text("/source_807b533180b00ea8425cd965")}
               value={`¥${stats.estRmbLow.toFixed(2)} ~ ${stats.estRmbHigh.toFixed(2)}`}
-              hint="因模型定价而异"
+              hint={sfProjectCopy.text("/source_4bf711060c5f1cd751791274")}
             />
           </div>}
 

@@ -8,6 +8,15 @@ import { directTests, partitionUnits, plan, readUnitShard, runnerBatches, runUni
 
 const present = () => true
 
+test('frozen player recovery label changes retain class-boundary switching and original recovery checks', () => {
+  for (const file of ['src/components/text-game/TextOpenWorldPlayerErrorBoundary.tsx', 'src/components/text-game/TextOpenWorldPlayerStateNotice.tsx']) {
+    const result = plan([file], present)
+    assert.ok(result.units.includes('tests/regression/R-I18N-player-boundary-labels.test.tsx'))
+    assert.ok(result.units.includes('tests/regression/R-OPEN-WORLD4-player-resilience-ui.test.tsx'))
+  }
+  assert.ok(!plan(['i18n/translations.json'], present).units.includes('tests/regression/R-I18N-player-boundary-labels.test.tsx'))
+})
+
 test('workshop frame and nested feedback changes retain their shared English checks', () => {
   for (const file of ['src/pages/WorkshopPage.tsx', 'src/i18n/project-message-state.ts']) {
     const result = plan([file], present)

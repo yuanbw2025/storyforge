@@ -596,7 +596,7 @@ export default function OutlinePanel({ project, onOpenChapter, onOpenDetailedOut
     <PanelLayout
       mobileStack
       sidebar={sidebarContent}
-      sidebarTitle="📖 大纲"
+      sidebarTitle={sfProjectCopy.text("/source_39b3c994bf5172650366548c")}
       defaultWidth={220}
       minWidth={160}
       maxWidth={360}

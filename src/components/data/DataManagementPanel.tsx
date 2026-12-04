@@ -138,6 +138,8 @@ function RestoredReferenceReports({ projectId }: { projectId: number }) {
 
 // ── 导出/导入 Tab ────────────────────────────────────────────
 function ExportTab({ project, onImported, onOpenStorageSettings }: Props) {
+  const sfAttributeCopy = useSfDisplayCopy2()
+
   const sfProjectCopy3 = useSfProjectCopy2()
 
   const sfProjectCopy = useSfProjectCopy()
@@ -467,7 +469,7 @@ function ExportTab({ project, onImported, onOpenStorageSettings }: Props) {
       <SectionCard
         icon={<FileJson className="w-5 h-5 text-accent" />}
         title={sfProjectCopy.text("/source_4553bf60445011e709754bf9")}
-        desc="导出包含所有数据的完整备份文件，可用于恢复项目。"
+        desc={sfAttributeCopy.text("/source_5de54fd0f20925d9409d2b03")}
       >
         <p className="text-[11px] text-text-muted bg-bg-base border border-border rounded px-3 py-2">
           <SfProjectMessage id="/source_c630727effbf2424857216f0" /></p>
@@ -486,7 +488,7 @@ function ExportTab({ project, onImported, onOpenStorageSettings }: Props) {
       <SectionCard
         icon={<FileText className="w-5 h-5 text-blue-400" />}
         title={sfProjectCopy.text("/source_7b0b49b0118ea880ec809d2e")}
-        desc="按大纲结构导出所有章节正文。"
+        desc={sfAttributeCopy.text("/source_1783dfe78721af7433c31466")}
       >
         <ActionButton onClick={handleExportMarkdown} disabled={status === 'loading'} variant="blue"><SfProjectMessage id="/source_8181eba70ab3fd0ce0f6a6bd" params={{p0: (<Download className="w-4 h-4" />)}} /></ActionButton>
       </SectionCard>
@@ -495,7 +497,7 @@ function ExportTab({ project, onImported, onOpenStorageSettings }: Props) {
       <SectionCard
         icon={<FileType className="w-5 h-5 text-yellow-400" />}
         title={sfProjectCopy.text("/source_a106df10281bacae74316829")}
-        desc="适合直接发布到小说平台。"
+        desc={sfAttributeCopy.text("/source_7339ac72dc6058651abcfaaa")}
       >
         <ActionButton onClick={handleExportTXT} disabled={status === 'loading'} variant="yellow"><SfProjectMessage id="/source_a385827b011c4910c23c3c65" params={{p0: (<Download className="w-4 h-4" />)}} /></ActionButton>
       </SectionCard>
@@ -504,7 +506,7 @@ function ExportTab({ project, onImported, onOpenStorageSettings }: Props) {
       <SectionCard
         icon={<FolderOpen className="w-5 h-5 text-orange-400" />}
         title={sfProjectCopy.text("/source_0a57aea40b3de5ff1fe645f5")}
-        desc="存储位置统一在“设置 → 项目存储工作区”管理。这里负责人工核对、同步和恢复；完整 JSON 恢复快照仍是独立操作。"
+        desc={sfAttributeCopy.text("/source_2341117789c5f31808dffe46")}
         badge={!isFSASupported() ? '仅 Chrome/Edge 支持' : undefined}
       >
         <div className="flex items-center justify-between gap-3 rounded bg-bg-base px-3 py-2 text-xs">
@@ -614,7 +616,7 @@ function ExportTab({ project, onImported, onOpenStorageSettings }: Props) {
       <SectionCard
         icon={<Stethoscope className="w-5 h-5 text-teal-400" />}
         title={sfProjectCopy.text("/source_db3820cecd670c0a501bc40d")}
-        desc="仅包含应用/浏览器版本、数据库表记录数量和最近 7 天最多 20 条错误的位置；不包含作品正文、设定、API Key 或其他 localStorage 内容，也不会自动上传。问题反馈入口位于通用设置。"
+        desc={sfAttributeCopy.text("/source_95cb14c74a00775228dcb142")}
       >
         <ActionButton onClick={handleDownloadDiagnostics} disabled={status === 'loading'} variant="default"><SfProjectMessage id="/source_e2e67f63e2d0c4ff9e33ee68" params={{p0: (<Download className="w-4 h-4" />)}} /></ActionButton>
       </SectionCard>

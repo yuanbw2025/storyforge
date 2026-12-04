@@ -148,7 +148,7 @@ export default function TextOpenWorldLauncher(props: {
       {libraryIssue && <TextOpenWorldPlayerStateNotice
         issue={libraryIssue}
         compact
-        primaryLabel="重新加载游戏库"
+        primaryLabel={sfProjectCopy2.text("/source_02d9db010242f175e33293db")}
         onPrimary={() => void run(() => store.load(props.scope, props.worldGroupId))}
       />}
 
@@ -197,9 +197,9 @@ export default function TextOpenWorldLauncher(props: {
               ? <TextOpenWorldPlayerStateNotice
                 issue={selectedReleaseIssue}
                 compact
-                primaryLabel="重新核对版本"
+                primaryLabel={sfProjectCopy2.text("/source_c167ba9b63bb68194a0c2f62")}
                 onPrimary={() => void run(() => store.load(props.scope, props.worldGroupId))}
-                secondaryLabel="返回全部游戏"
+                secondaryLabel={sfProjectCopy2.text("/source_254497114f991863f01e3f82")}
                 onSecondary={closeRelease}
               />
               : <div className="textgame-title-actions">

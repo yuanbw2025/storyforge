@@ -446,7 +446,7 @@ export function TextOpenWorldCreatorBriefStudio(props: TextOpenWorldCreatorBrief
       </article>}
       <div className="mt-4 grid gap-4 md:grid-cols-2">
         <LinesField id="tow-unresolved" label={sfProjectCopy2.text("/source_1b03c7a7fb7953ec27f01da3", {p0: (`${(draft.unresolvedQuestions.length)}`)})} value={draft.unresolvedQuestions}
-          hint="正式确认前必须回答、删除或转成明确接受的假设。" onChange={unresolvedQuestions => updateDraft({ unresolvedQuestions })} />
+          hint={sfProjectCopy3.text("/source_69a5e785e57a949aa721809e")} onChange={unresolvedQuestions => updateDraft({ unresolvedQuestions })} />
         <LinesField id="tow-assumptions" label={sfProjectCopy.text("/source_f9c535b415c7e8d6d6d31d5e")} value={draft.acceptedAssumptions}
           onChange={acceptedAssumptions => updateDraft({ acceptedAssumptions })} />
       </div>

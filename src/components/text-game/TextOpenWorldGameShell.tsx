@@ -497,7 +497,7 @@ export default function TextOpenWorldGameShell(props: TextOpenWorldGameShellProp
           compact
           primaryLabel={issue.code === 'TOW-PLAYER-UNKNOWN-RESULT' ? '核对并恢复' : '重新核对当前存档'}
           onPrimary={issue.retryAllowed ? props.onRecover : undefined}
-          secondaryLabel="返回游戏库"
+          secondaryLabel={sfProjectCopy.text("/source_596a53ed74d56c17902b752a")}
           onSecondary={blocked ? props.onExit : undefined}
         />}
         {props.resultSupplement}

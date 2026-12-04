@@ -392,7 +392,7 @@ function StateFieldsEditor({ rawFields, sourceKey, onSave, onClose, confirmed }:
           onClick={() => { void saveDraft(true, rawFields).then(onClose).catch(() => undefined) }}><SfProjectMessage id="/source_43c5e48619423d49db1a911c" /></button>
       </div>}
       {confirmed !== undefined ? <LocalSaveStatus status={error ? 'failed' : saving ? 'saving' : dirty.current || composing ? 'dirty' : confirmed ? 'saved' : 'unconfirmed'}
-        error={error} retryLabel="重试保存状态" retry={() => { void saveDraft(true).then(onClose).catch(() => undefined) }} />
+        error={error} retryLabel={sfProjectCopy6.text("/source_dffaed4b54ce2c73c4b727f0")} retry={() => { void saveDraft(true).then(onClose).catch(() => undefined) }} />
         : error && <p role="alert" className="text-xs text-error">{error}</p>}
       <div className="flex items-center justify-between">
         <button type="button" className="text-xs text-accent" onClick={() => changeDraft([...draftRef.current, { key: '', value: '' }])}><SfProjectMessage id="/source_fd092dea09e57672959e7a59" /></button>

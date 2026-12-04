@@ -10960,6 +10960,41 @@
         "deployed": false,
         "released": false
       }
+    },
+    {
+      "id": "component-attributes-and-product-frame-20261205",
+      "date": "2026-12-05",
+      "baseCommit": "114acc4bb",
+      "status": "integrated-and-verified;whole-project-incomplete",
+      "scope": [
+        "Reviewed32actual component text props across20source files; added25complete6locale rows to the one master. Total77508rows,missing0. Captions, full guidance, review-title templates, accessibility/recovery labels retain original author values and controls.",
+        "Bound13adjacent ProductFrame title/navigation uses to existing master rows. Actual AST reader delta45. ReactNode recovery labels update within the existing failed class boundary without remounting it or changing callbacks/resetKey."
+      ],
+      "evidence": [
+        {
+          "command": "Six-language real project-resource reader and source/translation control checks",
+          "result": "36keys,216loads/reads,180control comparisons,0issues.304026existing runtime cells unchanged. App and focused test types, focused source/tool lint,6locale resource gate and incremental source gate pass."
+        },
+        {
+          "command": "Focused English class-boundary switch and original recovery UI",
+          "result": "3cases pass. English recovery/exit callbacks run once; German label switch retains DOM nodes and failed state without invoking recovery or replaying the failed child. Reset behavior and private author data preserved."
+        },
+        {
+          "command": "Current component-prop readback and direct dependency impact",
+          "result": "527page/component sources,0parse errors,0remaining unfamiliar prop candidates.126continuous routing cases pass. No modified independent-player dependency; prior builds reused, no per-language business/model runs or foreground windows."
+        }
+      ],
+      "remaining": [
+        "Refresh the full source index and actual source-to-reader proof; old queued/bound counts are not current. Zero remaining unfamiliar JSX props is only this syntactic scope.",
+        "Other UI/instructions, reference-plugin runtime locale, native/client/player/media/README/legal/service surfaces and language-sensitive matching remain unfinished; final whole-project gate/readiness unchanged."
+      ],
+      "delivery": {
+        "localBranch": true,
+        "pushed": false,
+        "merged": false,
+        "deployed": false,
+        "released": false
+      }
     }
   ],
   "verificationPolicy": {
@@ -10995,7 +11030,7 @@
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "All six master columns are complete: 77483 rows, missing0. Latest full source-index snapshot records 33168 technical bindings and44862 queued uses; do not treat that snapshot as a current count after later batches. The help projection separately verifies5347canonical paragraph bindings and269native UI keys. Entire project remains in integration. Current527page/component scan additionally identifies32previously exempted component-prop uses;26have no exact current master references and require consumer review before translation/binding.",
+    "translationStatus": "All six master columns are complete: 77508 rows, missing0. Latest full source-index snapshot records 33168 technical bindings and44862 queued uses; do not treat that snapshot as a current count after later batches. The help projection separately verifies5347canonical paragraph bindings and269native UI keys. Entire project remains in integration. The32unfamiliar component-prop occurrences are now reviewed and integrated;25new complete rows plus13adjacent frame uses yield45verified new bindings. The full source index still requires refresh before any current remaining-count claim.",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Every literal or encoded Han span must map to a collected record, a structural JSON pointer or a retained source category; one covered fragment cannot exempt its entire line.",
     "remainingInventory": [

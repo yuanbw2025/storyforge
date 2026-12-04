@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfAttributeCopy } from '../../i18n/project-copy-react'
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
@@ -22,6 +23,8 @@ export interface TextOpenWorldQuestPackagingPanelProps {
 export default function TextOpenWorldQuestPackagingPanel(
   props: TextOpenWorldQuestPackagingPanelProps,
 ) {
+  const sfAttributeCopy = useSfAttributeCopy()
+
   const presentation = props.presentation?.questInstanceKey === props.slot.questInstanceKey
     && props.presentation.templateKey === props.slot.templateKey
     && props.presentation.regionKey === props.slot.regionKey
@@ -57,7 +60,7 @@ export default function TextOpenWorldQuestPackagingPanel(
     {governedFailure ? <TextOpenWorldRuntimeAIFailureNotice
       failure={governedFailure}
       busy={props.busy}
-      retryLabel="明确重试AI包装"
+      retryLabel={sfAttributeCopy.text("/source_beec1f86bd1381818334a5dd")}
       onRetry={() => props.onGenerate(props.slot.questInstanceKey)}
     /> : props.issue ? <p role="status" className="open-world-runtime-quest-packaging-issue">
       <SfProjectMessage id="/source_23400c52afa61509c4c0e4be" /></p> : null}

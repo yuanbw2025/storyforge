@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfAttributeCopy } from '../../i18n/project-copy-react'
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Loader2 } from 'lucide-react'
@@ -28,6 +29,8 @@ export default function TextOpenWorldPlayer(props: {
   initialSessionId?: number | null
   onSessionSelected?(sessionId: number | null): void
 }) {
+  const sfAttributeCopy = useSfAttributeCopy()
+
   const store = useTextOpenWorldPlayerStore()
   const onSessionSelected = props.onSessionSelected
   const requestKey = `${props.scope.projectId}:${props.scope.worldId}:${props.scope.workId}:${props.worldGroupId}:${props.initialSessionId ?? null}`
@@ -125,9 +128,9 @@ export default function TextOpenWorldPlayer(props: {
     <main className="avg-title-content open-world-launcher-content">
       <TextOpenWorldPlayerStateNotice
         issue={textOpenWorldUnsupportedRuntimeIssueV1()}
-        primaryLabel="重新核对存档"
+        primaryLabel={sfAttributeCopy.text("/source_4a45b41924e2a903c783b7bd")}
         onPrimary={() => void store.select(store.selectedSessionId)}
-        secondaryLabel="返回游戏库"
+        secondaryLabel={sfAttributeCopy.text("/source_596a53ed74d56c17902b752a")}
         onSecondary={() => void store.select(null)}
       />
     </main>

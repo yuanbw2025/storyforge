@@ -13,9 +13,11 @@ import TtrpgPlayTable from '../components/ttrpg/TtrpgPlayTable'
 import './ttrpg-community.css'
 
 export default function TtrpgSessionPage() {
+  const sfAttributeCopy = useSfProjectCopy()
+
   const { sessionId } = useParams()
   // A route change must unmount the old table before any asynchronous reads.
-  return <ProductFrame product="ttrpg" title="跑团" page="跑团桌面" navigation={[{label:"作品库",path:"/ttrpg/library"},{label:"游玩",path:"/ttrpg/play",active:true},{label:"通用设置",path:"/home/settings"}]}><TtrpgSessionView key={sessionId} sessionId={Number(sessionId)} embedded /></ProductFrame>
+  return <ProductFrame product="ttrpg" title={sfAttributeCopy.text("/source_0f6269e3d60e6a02069ccd86")} page={sfAttributeCopy.text("/source_239eb704663bbd6795cb1a7a")} navigation={[{label:sfAttributeCopy.text("/source_197e5c77e1772f15174523ba"),path:"/ttrpg/library"},{label:sfAttributeCopy.text("/source_d76bb5d96f507128202c36ea"),path:"/ttrpg/play",active:true},{label:sfAttributeCopy.text("/source_581bc0c0e98540e978d81978"),path:"/home/settings"}]}><TtrpgSessionView key={sessionId} sessionId={Number(sessionId)} embedded /></ProductFrame>
 }
 
 export function TtrpgSessionView({ sessionId, embedded = false }: { sessionId: number; embedded?: boolean }) {

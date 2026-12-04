@@ -64,7 +64,7 @@ const KIND_LABELS: Record<TextOpenWorldRuntimeExpressionPresentationV1['kind'], 
       {governedFailure ? <TextOpenWorldRuntimeAIFailureNotice
         failure={governedFailure}
         busy={props.busy}
-        retryLabel="明确重试AI演绎"
+        retryLabel={sfDisplayCopy.text("/source_58e8408bcf09b02e9aa091ca")}
         onRetry={props.onGenerate}
       /> : props.issue ? <>
         <p role="status" className="open-world-runtime-expression-issue">

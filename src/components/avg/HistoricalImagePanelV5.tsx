@@ -73,8 +73,8 @@ export default function HistoricalImagePanelV5({scope,view,disabled,visible,onAc
           {c.processingIssue&&<p><SfProjectMessage id="/source_b6eba016db421429c85d441f" params={{p0: (c.processingIssue)}} /></p>}
           <button className="lf-action" onClick={()=>setExpanded(expanded===c.requirement.requirementKey?'':c.requirement.requirementKey)}>{expanded===c.requirement.requirementKey?<SfProjectMessage2 id="/source_1417bae3d17d6405b3af8809" />:<SfProjectMessage2 id="/source_3e975d2c325d8caf5096d620" />}</button>
           {visible&&expanded===c.requirement.requirementKey&&<div className="avg-visual-review-grid">
-            <MediaAssetPreview scope={scope} productionId={details.production.id!} asset={c.asset} caption="原始候选" raw={{visualVersion:5,historicalV5:snapshot.boundary,requirementKey:c.requirement.requirementKey,version:c.raw.version,contentHash:c.raw.contentHash}}/>
-            {c.processed&&<MediaAssetPreview scope={scope} productionId={details.production.id!} asset={c.processed.asset} caption="本地加工结果" raw={{visualVersion:5,historicalV5:snapshot.boundary,processed:true,requirementKey:c.requirement.requirementKey,version:c.processed.row.version,contentHash:c.processed.row.contentHash}}/>}
+            <MediaAssetPreview scope={scope} productionId={details.production.id!} asset={c.asset} caption={sfProjectCopy2.text("/source_f2ab2187a0ed08a9cf408557")} raw={{visualVersion:5,historicalV5:snapshot.boundary,requirementKey:c.requirement.requirementKey,version:c.raw.version,contentHash:c.raw.contentHash}}/>
+            {c.processed&&<MediaAssetPreview scope={scope} productionId={details.production.id!} asset={c.processed.asset} caption={sfProjectCopy2.text("/source_68f09e5dc13cc05bf4da04d9")} raw={{visualVersion:5,historicalV5:snapshot.boundary,processed:true,requirementKey:c.requirement.requirementKey,version:c.processed.row.version,contentHash:c.processed.row.contentHash}}/>}
           </div>}
         </>:<p role="alert">{c.issue}</p>}
       </article>)}

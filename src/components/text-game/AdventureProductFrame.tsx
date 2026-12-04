@@ -18,8 +18,8 @@ export default function AdventureProductFrame(props: {
 }) {
   const sfProjectCopy = useSfProjectCopy()
 
-  return <ProductFrame product="adventure" title="文字冒险" page={props.page}
-    productPath={props.libraryPath} navigationLabel="文字冒险制作导航"
+  return <ProductFrame product="adventure" title={sfProjectCopy.text("/source_1da628b0961ffbd71dfa58b4")} page={props.page}
+    productPath={props.libraryPath} navigationLabel={sfProjectCopy.text("/source_e2c1c1a60ed26f136320fc05")}
     className="adventure-product-page adventure-compact-ui" navigation={props.navigation}>
     <div className="adventure-workspace-toolbar">
       <nav aria-label={sfProjectCopy.text("/source_59e8d0a5c089a0e0d2354311")}>

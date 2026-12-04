@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfAttributeMessage } from '../../i18n/project-copy-react'
 import { Component, type ErrorInfo, type ReactNode } from 'react'
 import { textOpenWorldUnsupportedRuntimeIssueV1 } from '../../lib/open-world/player-resilience'
 import TextOpenWorldPlayerStateNotice from './TextOpenWorldPlayerStateNotice'
@@ -55,9 +56,9 @@ export default class TextOpenWorldPlayerErrorBoundary extends Component<
       <main className="avg-title-content open-world-launcher-content">
         <TextOpenWorldPlayerStateNotice
           issue={textOpenWorldUnsupportedRuntimeIssueV1()}
-          primaryLabel="重新核对存档"
+          primaryLabel={<SfAttributeMessage id="/source_4a45b41924e2a903c783b7bd"/>}
           onPrimary={this.props.onRecover}
-          secondaryLabel="返回游戏库"
+          secondaryLabel={<SfAttributeMessage id="/source_596a53ed74d56c17902b752a"/>}
           onSecondary={this.props.onExit}
         />
       </main>

@@ -111,6 +111,9 @@ export function plan(paths, exists = existsSync) {
   // Resource key changes can invalidate typed callers even when no TS file changed.
   if (paths.some(path => /^src\/i18n\/.*\.json$/.test(path))) typeConfigs.push('tsconfig.json')
   const units = present.filter(path => unit.test(path) && !manualMedia.has(path))
+  if (paths.some(path => ['src/components/text-game/TextOpenWorldPlayerErrorBoundary.tsx', 'src/components/text-game/TextOpenWorldPlayerStateNotice.tsx'].includes(path))) {
+    units.push('tests/regression/R-I18N-player-boundary-labels.test.tsx', 'tests/regression/R-OPEN-WORLD4-player-resilience-ui.test.tsx')
+  }
   if (paths.some(path => ['src/pages/WorkshopPage.tsx', 'src/i18n/project-message-state.ts'].includes(path))) {
     units.push('tests/regression/R-I18N-workshop-page.test.tsx', 'tests/regression/R-I18N-project-message-state.test.tsx')
   }

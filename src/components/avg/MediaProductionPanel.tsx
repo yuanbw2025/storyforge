@@ -72,7 +72,7 @@ function RawChoiceCard({ scope, productionId, requirement,visualVersion, raw, pr
   if(visualVersion===5)reviewReady=!reviewPolicy||policyReady
   else if(reviewPolicy&&review&&image)try{assertAvgVisualReviewSelectableV1(review.payloadJson,parseAvgVisualProductionRequirementV1(requirement),image.contentHash);reviewReady=true}catch{/* Unknown/blocking records cannot select. */}
   const displayReady=observed===image?.contentHash&&(visualVersion!==5||!needsProcessing||originalObserved===raw?.contentHash)
-  const original=image&&asset?<>{needsProcessing&&raw&&rawAsset&&<MediaAssetPreview scope={scope} asset={rawAsset} productionId={productionId} caption="供应商原图（保留）" onObserved={()=>setOriginalObserved(raw.contentHash)} onUnavailable={()=>setOriginalObserved('')}
+  const original=image&&asset?<>{needsProcessing&&raw&&rawAsset&&<MediaAssetPreview scope={scope} asset={rawAsset} productionId={productionId} caption={sfProjectCopy2.text("/source_a23cd95ff7655d3c5cd81457")} onObserved={()=>setOriginalObserved(raw.contentHash)} onUnavailable={()=>setOriginalObserved('')}
     raw={{visualVersion,requirementKey:requirement.requirementKey,version:raw.version,contentHash:raw.contentHash}}/>}<MediaAssetPreview scope={scope} asset={asset} productionId={productionId} caption={needsProcessing?'加工后候选':undefined}
     raw={{visualVersion,requirementKey:requirement.requirementKey,version:image.version,contentHash:image.contentHash,processed:needsProcessing}} comparisonAspectRatio={reviewPolicy?requirement.width/requirement.height:undefined}
     smallImageSizes={reviewPolicy&&requirement.consumer.slot==='icon'?[32,48]:undefined} onObserved={()=>setObserved(image.contentHash)} onUnavailable={()=>setObserved('')}/></>:null
@@ -81,7 +81,7 @@ function RawChoiceCard({ scope, productionId, requirement,visualVersion, raw, pr
     <p>{selected ? <SfProjectMessage2 id="/source_f20500bbda6feef51adc8933" /> : raw&&sourcePreviewOnly ? <SfProjectMessage2 id="/source_ae81e635e9bad9ca7f7fea87" /> : raw ? <SfProjectMessage2 id="/source_928e9013745ce4d7f42722bb" /> : <SfProjectMessage2 id="/source_1b130189d1a91ff1a79e3104" />}{pending ? <SfProjectMessage2 id="/source_bbd997fab6f249ec22182b8b" params={{p0: (`${(pending.version)}`)}} /> : ''}</p>
     {raw && rawAsset && <button className="lf-action" disabled={anyReviewPending} onClick={onExpand}>{expanded ? <SfProjectMessage2 id="/source_f0b5b542740c778f4515a544" /> : <SfProjectMessage2 id="/source_3bf80228de8cb64171a5a76e" />}：{requirement.name}</button>}
     {sourcePreviewOnly&&<p><SfProjectMessage id="/source_43996dfe69a3d212ab361de7" /></p>}
-    {sourcePreviewOnly&&expanded&&<MediaAssetPreview scope={scope} asset={rawAsset!} productionId={productionId} caption="供应商原图（保留，尚未加工）"
+    {sourcePreviewOnly&&expanded&&<MediaAssetPreview scope={scope} asset={rawAsset!} productionId={productionId} caption={sfProjectCopy2.text("/source_0d6ae3fa133504d25bc674bb")}
       raw={{visualVersion,requirementKey:requirement.requirementKey,version:raw!.version,contentHash:raw!.contentHash}}/>}
     {raw && image&&asset && expanded && <>{reviewPolicy?<VisualReviewPanel scope={scope} productionId={productionId} requirement={requirement} policyVersion={visualVersion===5?2:undefined} raw={raw} reviewedImage={image} accepted={review} pending={reviewCandidate}
       image={original} rawObserved={displayReady} disabled={disabled} canAdopt={canAdopt} locked={reviewLocked} declaration={declaration} onPending={reviewPendingChanged} onAction={onAction} onReload={onReload}/>:original}

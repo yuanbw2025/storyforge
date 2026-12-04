@@ -844051,6 +844051,256 @@
       "Das Ressourcenpaket enthält einen Skill, Schnittstellentypen, technische Konventionen, sechs Leitfäden, Referenzquellcode und eine Abnahme-Checkliste. Es ist kein Plugin-Installationspaket und enthält weder die vollständige StoryForge-Anwendung noch Entwicklungsabhängigkeiten.",
       "Il pacchetto di risorse include uno Skill, i tipi di interfaccia, le convenzioni tecniche, sei guide, codice sorgente di riferimento e una lista di controllo per l’accettazione. Non è un pacchetto di installazione per un plugin e non include l’applicazione StoryForge completa né le dipendenze di sviluppo.",
       "El paquete de recursos incluye un Skill, tipos de interfaz, convenciones técnicas, seis guías, código fuente de referencia y una lista de comprobación para la aceptación. No es un paquete de instalación de un complemento y no incluye la aplicación StoryForge completa ni las dependencias de desarrollo."
+    ],
+    [
+      "domain:project-source",
+      "/source_8dbd6675d9dd6c58da18d8b1",
+      "~{p0}s / 块 · 串行",
+      "~{p0}s / chunk · sequential",
+      "~{p0}s / bloc · séquentiel",
+      "~{p0}s / Block · sequenziell",
+      "~{p0}s / blocco · sequenziale",
+      "~{p0}s / bloque · secuencial"
+    ],
+    [
+      "domain:project-source",
+      "/source_ad0cbd0f3f219f50da13702a",
+      "《{p0}》评价",
+      "Reviews of “{p0}”",
+      "Avis sur « {p0} »",
+      "Bewertungen zu „{p0}“",
+      "Recensioni di «{p0}»",
+      "Reseñas de «{p0}»"
+    ],
+    [
+      "domain:project-source",
+      "/source_95cb14c74a00775228dcb142",
+      "仅包含应用/浏览器版本、数据库表记录数量和最近 7 天最多 20 条错误的位置；不包含作品正文、设定、API Key 或其他 localStorage 内容，也不会自动上传。问题反馈入口位于通用设置。",
+      "Includes only the app and browser versions, database table record counts, and the locations of up to 20 errors from the last 7 days. It excludes work text, story settings, API keys, and other localStorage content and is never uploaded automatically. Feedback is available under General settings.",
+      "Inclut uniquement les versions de l’application et du navigateur, le nombre d’enregistrements des tables de la base de données et l’emplacement de 20 erreurs au maximum sur les 7 derniers jours. Le texte des œuvres, les éléments de création, les clés API et les autres contenus de localStorage sont exclus. Aucun envoi automatique. Les retours se font dans les paramètres généraux.",
+      "Enthält nur die App- und Browserversionen, die Anzahl der Datensätze je Datenbanktabelle und die Fundstellen von höchstens 20 Fehlern aus den letzten 7 Tagen. Texte und inhaltliche Festlegungen der Werke, API-Schlüssel sowie andere localStorage-Inhalte sind ausgeschlossen. Es erfolgt kein automatischer Upload. Feedback ist in den allgemeinen Einstellungen verfügbar.",
+      "Include solo le versioni dell’app e del browser, il numero di record nelle tabelle del database e la posizione di un massimo di 20 errori degli ultimi 7 giorni. Sono esclusi il testo delle opere, le ambientazioni, le chiavi API e gli altri contenuti di localStorage. Non viene caricato automaticamente. La funzione di segnalazione si trova nelle impostazioni generali.",
+      "Incluye únicamente las versiones de la aplicación y del navegador, el número de registros de las tablas de la base de datos y las ubicaciones de hasta 20 errores de los últimos 7 días. Excluye el texto de las obras, su ambientación, las claves API y otros contenidos de localStorage. No se sube automáticamente. Los comentarios se envían desde los ajustes generales."
+    ],
+    [
+      "domain:project-source",
+      "/source_a23cd95ff7655d3c5cd81457",
+      "供应商原图（保留）",
+      "Provider’s original image (retained)",
+      "Image d’origine du fournisseur (conservée)",
+      "Originalbild des Anbieters (aufbewahrt)",
+      "Immagine originale del fornitore (conservata)",
+      "Imagen original del proveedor (conservada)"
+    ],
+    [
+      "domain:project-source",
+      "/source_0d6ae3fa133504d25bc674bb",
+      "供应商原图（保留，尚未加工）",
+      "Provider’s original image (retained, not yet processed)",
+      "Image d’origine du fournisseur (conservée, pas encore traitée)",
+      "Originalbild des Anbieters (aufbewahrt, noch nicht bearbeitet)",
+      "Immagine originale del fornitore (conservata, non ancora elaborata)",
+      "Imagen original del proveedor (conservada, aún sin procesar)"
+    ],
+    [
+      "domain:project-source",
+      "/source_f2ab2187a0ed08a9cf408557",
+      "原始候选",
+      "Original candidate",
+      "Candidat d’origine",
+      "Ursprünglicher Kandidat",
+      "Candidato originale",
+      "Candidato original"
+    ],
+    [
+      "domain:project-source",
+      "/source_4bf711060c5f1cd751791274",
+      "因模型定价而异",
+      "Varies by model pricing",
+      "Varie selon le tarif du modèle",
+      "Abhängig von den Modellpreisen",
+      "Varia in base ai prezzi del modello",
+      "Varía según los precios del modelo"
+    ],
+    [
+      "domain:project-source",
+      "/source_2341117789c5f31808dffe46",
+      "存储位置统一在“设置 → 项目存储工作区”管理。这里负责人工核对、同步和恢复；完整 JSON 恢复快照仍是独立操作。",
+      "Storage locations are managed under “Settings → Project storage workspace”. Use this panel for manual verification, synchronization, and recovery; complete JSON recovery snapshots remain a separate operation.",
+      "Les emplacements de stockage sont gérés dans « Paramètres → Espace de travail de stockage du projet ». Ce panneau permet la vérification manuelle, la synchronisation et la restauration ; les instantanés de restauration JSON complets restent une opération distincte.",
+      "Speicherorte werden unter „Einstellungen → Arbeitsbereich für die Projektspeicherung“ verwaltet. Hier erfolgen die manuelle Überprüfung, Synchronisierung und Wiederherstellung; vollständige JSON-Wiederherstellungsschnappschüsse bleiben ein separater Vorgang.",
+      "Le posizioni di archiviazione si gestiscono in «Impostazioni → Area di lavoro per l’archiviazione del progetto». Questo pannello serve per verifica manuale, sincronizzazione e ripristino; gli snapshot JSON completi per il ripristino rimangono un’operazione separata.",
+      "Las ubicaciones de almacenamiento se gestionan en «Ajustes → Espacio de trabajo para el almacenamiento del proyecto». Este panel permite verificar, sincronizar y recuperar manualmente; las instantáneas JSON completas de recuperación siguen siendo una operación independiente."
+    ],
+    [
+      "domain:project-source",
+      "/source_ee18320625e19d6823d0b077",
+      "实际参团评价 · {p0}",
+      "Actual-play reviews · {p0}",
+      "Avis de participants à la partie · {p0}",
+      "Bewertungen aus tatsächlichen Spielrunden · {p0}",
+      "Recensioni di partecipanti effettivi · {p0}",
+      "Reseñas de participantes de la partida · {p0}"
+    ],
+    [
+      "domain:project-source",
+      "/source_5de54fd0f20925d9409d2b03",
+      "导出包含所有数据的完整备份文件，可用于恢复项目。",
+      "Export a complete backup containing all data to restore the project.",
+      "Exportez une sauvegarde complète contenant toutes les données pour restaurer le projet.",
+      "Exportiere eine vollständige Sicherung aller Daten, um das Projekt wiederherzustellen.",
+      "Esporta un backup completo contenente tutti i dati per ripristinare il progetto.",
+      "Exporta una copia de seguridad completa con todos los datos para restaurar el proyecto."
+    ],
+    [
+      "domain:project-source",
+      "/source_1783dfe78721af7433c31466",
+      "按大纲结构导出所有章节正文。",
+      "Export all chapter text in outline order.",
+      "Exportez le texte de tous les chapitres selon la structure du plan.",
+      "Exportiere die Texte aller Kapitel entsprechend der Gliederung.",
+      "Esporta il testo di tutti i capitoli secondo la struttura della scaletta.",
+      "Exporta el texto de todos los capítulos según la estructura del esquema."
+    ],
+    [
+      "domain:project-source",
+      "/source_e2c1c1a60ed26f136320fc05",
+      "文字冒险制作导航",
+      "Text adventure production navigation",
+      "Navigation de création d’aventure textuelle",
+      "Navigation für die Produktion von Textabenteuern",
+      "Navigazione per la produzione di avventure testuali",
+      "Navegación de producción de aventuras de texto"
+    ],
+    [
+      "domain:project-source",
+      "/source_beec1f86bd1381818334a5dd",
+      "明确重试AI包装",
+      "Explicitly retry AI packaging",
+      "Relancer explicitement l’assemblage par l’IA",
+      "KI-Aufbereitung ausdrücklich erneut versuchen",
+      "Riprova esplicitamente la preparazione con IA",
+      "Reintentar explícitamente la preparación con IA"
+    ],
+    [
+      "domain:project-source",
+      "/source_58e8408bcf09b02e9aa091ca",
+      "明确重试AI演绎",
+      "Explicitly retry AI narration",
+      "Relancer explicitement la narration par l’IA",
+      "KI-Erzählung ausdrücklich erneut versuchen",
+      "Riprova esplicitamente la narrazione con IA",
+      "Reintentar explícitamente la narración con IA"
+    ],
+    [
+      "domain:project-source",
+      "/source_68f09e5dc13cc05bf4da04d9",
+      "本地加工结果",
+      "Locally processed result",
+      "Résultat du traitement local",
+      "Lokal bearbeitetes Ergebnis",
+      "Risultato dell’elaborazione locale",
+      "Resultado del procesamiento local"
+    ],
+    [
+      "domain:project-source",
+      "/source_69a5e785e57a949aa721809e",
+      "正式确认前必须回答、删除或转成明确接受的假设。",
+      "Before confirmation, answer, remove, or turn these into explicitly accepted assumptions.",
+      "Avant de confirmer, répondez à ces questions, supprimez-les ou transformez-les en hypothèses explicitement acceptées.",
+      "Beantworte oder entferne diese Fragen vor der Bestätigung, oder wandle sie in ausdrücklich akzeptierte Annahmen um.",
+      "Prima della conferma, rispondi a queste domande, eliminale o trasformale in ipotesi esplicitamente accettate.",
+      "Antes de confirmar, responde a estas preguntas, elimínalas o conviértelas en supuestos aceptados explícitamente."
+    ],
+    [
+      "domain:project-source",
+      "/source_ad4ba0138847e9fad0c0b9c3",
+      "输入 {p0}K · 输出 {p1}K",
+      "Input {p0}K · Output {p1}K",
+      "Entrée {p0}K · Sortie {p1}K",
+      "Eingabe {p0}K · Ausgabe {p1}K",
+      "Input {p0}K · Output {p1}K",
+      "Entrada {p0}K · Salida {p1}K"
+    ],
+    [
+      "domain:project-source",
+      "/source_254497114f991863f01e3f82",
+      "返回全部游戏",
+      "Back to all games",
+      "Retour à tous les jeux",
+      "Zurück zu allen Spielen",
+      "Torna a tutti i giochi",
+      "Volver a todos los juegos"
+    ],
+    [
+      "domain:project-source",
+      "/source_7339ac72dc6058651abcfaaa",
+      "适合直接发布到小说平台。",
+      "Suitable for publishing directly to fiction platforms.",
+      "Adapté à une publication directe sur les plateformes de romans.",
+      "Geeignet zur direkten Veröffentlichung auf Romanplattformen.",
+      "Adatto alla pubblicazione diretta sulle piattaforme di narrativa.",
+      "Adecuado para publicar directamente en plataformas de novelas."
+    ],
+    [
+      "domain:project-source",
+      "/source_02d9db010242f175e33293db",
+      "重新加载游戏库",
+      "Reload game library",
+      "Recharger la bibliothèque de jeux",
+      "Spielebibliothek neu laden",
+      "Ricarica la libreria dei giochi",
+      "Volver a cargar la biblioteca de juegos"
+    ],
+    [
+      "domain:project-source",
+      "/source_4a45b41924e2a903c783b7bd",
+      "重新核对存档",
+      "Recheck save",
+      "Revérifier la sauvegarde",
+      "Spielstand erneut prüfen",
+      "Ricontrolla il salvataggio",
+      "Volver a comprobar la partida guardada"
+    ],
+    [
+      "domain:project-source",
+      "/source_c167ba9b63bb68194a0c2f62",
+      "重新核对版本",
+      "Recheck version",
+      "Revérifier la version",
+      "Version erneut prüfen",
+      "Ricontrolla la versione",
+      "Volver a comprobar la versión"
+    ],
+    [
+      "domain:project-source",
+      "/source_3694cabe713825bc2dd5e591",
+      "重试保存地理",
+      "Retry saving geography",
+      "Réessayer d’enregistrer la géographie",
+      "Geografie erneut speichern",
+      "Riprova a salvare la geografia",
+      "Reintentar guardar la geografía"
+    ],
+    [
+      "domain:project-source",
+      "/source_dffaed4b54ce2c73c4b727f0",
+      "重试保存状态",
+      "Retry saving state",
+      "Réessayer d’enregistrer l’état",
+      "Zustand erneut speichern",
+      "Riprova a salvare lo stato",
+      "Reintentar guardar el estado"
+    ],
+    [
+      "domain:project-source",
+      "/source_39b3c994bf5172650366548c",
+      "📖 大纲",
+      "📖 Outline",
+      "📖 Plan",
+      "📖 Gliederung",
+      "📖 Scaletta",
+      "📖 Esquema"
     ]
   ]
 }

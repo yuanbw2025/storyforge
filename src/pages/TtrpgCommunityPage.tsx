@@ -65,5 +65,5 @@ export default function TtrpgCommunityPage({ embedded = false }: { embedded?: bo
       <footer><SfProjectMessage id="/source_c721f5e70e513c1ce6f72306" /></footer>
     </Content>
   </div>
-  return embedded ? content : <ProductFrame product="ttrpg" title="跑团" page="跑团作品" navigation={[{label:"作品库",path:"/ttrpg/library"},{label:"游玩",path:"/ttrpg/play",active:true},{label:"通用设置",path:"/home/settings"}]}>{content}</ProductFrame>
+  return embedded ? content : <ProductFrame product="ttrpg" title={sfProjectCopy.text("/source_0f6269e3d60e6a02069ccd86")} page={sfProjectCopy.text("/source_5fa2d334466d9b839dade817")} navigation={[{label:sfProjectCopy.text("/source_197e5c77e1772f15174523ba"),path:"/ttrpg/library"},{label:sfProjectCopy.text("/source_d76bb5d96f507128202c36ea"),path:"/ttrpg/play",active:true},{label:sfProjectCopy.text("/source_581bc0c0e98540e978d81978"),path:"/home/settings"}]}>{content}</ProductFrame>
 }

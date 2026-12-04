@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { useId } from 'react'
@@ -7,9 +8,9 @@ import type { TextOpenWorldPlayerIssueV1 } from '../../lib/open-world/player-res
 export interface TextOpenWorldPlayerStateNoticeProps {
   issue: TextOpenWorldPlayerIssueV1
   compact?: boolean
-  primaryLabel?: string
+  primaryLabel?: ReactNode
   onPrimary?(): void
-  secondaryLabel?: string
+  secondaryLabel?: ReactNode
   onSecondary?(): void
 }
 
