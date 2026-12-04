@@ -69,15 +69,18 @@ export async function assertDetailedOutlineTargetsUnwrittenFutureV1(input: {
   scope: WorkspaceScope
   worldGroupId: number | null
   outlineNodeId: number
+  transaction?: Transaction
 }): Promise<void> {
-  const target = await db.outlineNodes.get(input.outlineNodeId)
+  const target = await (input.transaction?.table<OutlineNode, number>(db.outlineNodes.name) ?? db.outlineNodes).get(input.outlineNodeId)
   if (!target
     || target.type !== 'chapter'
     || !await assertRecordInScope(input.scope, 'outlineNodes', target, { owner: 'work' })
     || !sameWorldGroup(target, input.worldGroupId)) {
     throw new Error('细纲目标章节不存在或越出当前世界作用域。')
   }
-  const written = (await readOwnedRows<Chapter>(input.scope, 'chapters', { owner: 'work' }))
+  const written = (await (input.transaction
+    ? readWorkContentRevisionRowsInTransactionV1<Chapter>(input.transaction, input.scope, 'chapters', { owner: 'work' })
+    : readOwnedRows<Chapter>(input.scope, 'chapters', { owner: 'work' })))
     .find(chapter => (
       chapter.outlineNodeId === input.outlineNodeId
       && normalizeChapterText(chapter.content).length > 0

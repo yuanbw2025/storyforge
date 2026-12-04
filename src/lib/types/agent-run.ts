@@ -769,7 +769,7 @@ export interface AgentRunEventPayloadByTypeV1 {
   'budget.exhausted': {
     resource: 'model-calls' | 'tool-calls' | 'input-tokens' | 'output-tokens' | 'attempts' | 'replans'
   }
-  'run.paused': { reason: string; recoverable: boolean }
+  'run.paused': { reason: string; recoverable: boolean; operationFingerprint?: string }
   'run.cancelled': { reason: string; operationFingerprint?: string }
   'run.failed': { code: string; retryable: boolean }
 }

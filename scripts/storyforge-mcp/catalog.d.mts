@@ -461,6 +461,12 @@ export interface McpToolArguments {
   storyforge_work_outline_batch_change: RequestKey & ExpectedRevision & { batchGroupId: string; decision: 'adopt' | 'reject' | 'stop' }
   storyforge_work_scene_outline_get: { nodeId: number }
   storyforge_work_scene_outline_read: RequestKey & ExpectedRevision & { nodeId: number }
+  storyforge_work_scene_outline_batch_get: { runId?: number }
+  storyforge_work_scene_outline_batch_start: RequestKey & ExpectedRevision & { nodeIds?: number[] }
+  storyforge_work_scene_outline_batch_read: RequestKey & { runId: number; expectedLastSequence: number; nodeId: number;
+    part: { kind: 'candidate'; candidateHash: string } | { kind: 'response' } }
+  storyforge_work_scene_outline_batch_change: RequestKey & { runId: number; expectedLastSequence: number;
+    decision: { kind: 'adopt' | 'reject'; nodeId: number; candidateHash: string } | { kind: 'stop' } }
   storyforge_work_scene_outline_write: RequestKey & ExpectedRevision & { nodeId: number; change:
     | { type: 'add'; scene: Partial<SceneFields> & Pick<SceneFields, 'title'> }
     | { type: 'edit'; sceneId: string; fields: Partial<SceneFields> }

@@ -144,13 +144,14 @@ export async function adopt(input: AdoptWorldHistoryAnalysisInputV1 | AdoptInput
   if (isPowerAuthoringAdoptionV1(input)) return adoptPowerAuthoringInTransactionV1(input, owner)
   if (isWorldHistoryAdoptionV1(input)) return adoptWorldHistoryTextV1(input, owner)
   assertCallerAdoptionTransaction(owner, owner ? callerOwnedAdoptionEffectTablesV1(input.target) : [])
-  if (owner?.bindOutlineTransaction && (input.target !== 'outlineNodes' || !input.scope)) {
+  const boundDetailedOutline = owner?.bindOutlineTransaction && input.target === 'detailedOutlines'
+  if (owner?.bindOutlineTransaction && (input.target !== 'outlineNodes' && !boundDetailedOutline || !input.scope)) {
     throw new Error('[adopt] 原事务的大纲写入需要已核对的作品作用域。')
   }
   const chapterReconciliationWrite = input.target === 'chapters' && input.recordId != null && input.mode === 'replace' &&
     !Array.isArray(input.data) && Object.keys(input.data).length === 1 && Object.prototype.hasOwnProperty.call(input.data, 'planReconciliation')
   const cultivationProgressBatch = input.target === 'cultivationProgress' && input.recordId == null && input.mode === 'add-many' && Array.isArray(input.data)
-  if (owner && ((!CALLER_OWNED_ADOPTION_TARGETS_V1.has(input.target) && !chapterReconciliationWrite && !cultivationProgressBatch) || input.narrativeCandidate || input.compareAndSet ||
+  if (owner && ((!CALLER_OWNED_ADOPTION_TARGETS_V1.has(input.target) && !boundDetailedOutline && !chapterReconciliationWrite && !cultivationProgressBatch) || input.narrativeCandidate || input.compareAndSet ||
     ADOPTION_BY_TARGET.get(input.target)?.writePolicy))
     throw new Error('[adopt] 当前采纳策略未开放调用方事务模式。')
   if (input.workCoverAdoption) {

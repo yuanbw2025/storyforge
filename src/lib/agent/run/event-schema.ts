@@ -615,10 +615,13 @@ function parsePayload<T extends AgentRunEventTypeV1>(
       break
     }
     case 'run.paused': {
-      const record = payloadRecord(value, type, ['reason', 'recoverable'])
+      const record = payloadRecord(value, type, ['reason', 'recoverable', 'operationFingerprint'], ['reason', 'recoverable'])
       payload = {
         reason: readString(record.reason, 'event.payload(run.paused).reason', { max: 1000 }),
         recoverable: readBoolean(record.recoverable, 'event.payload(run.paused).recoverable'),
+        ...(record.operationFingerprint === undefined ? {} : {
+          operationFingerprint: readHash(record.operationFingerprint, 'event.payload(run.paused).operationFingerprint'),
+        }),
       }
       break
     }

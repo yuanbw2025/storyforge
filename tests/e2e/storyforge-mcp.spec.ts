@@ -6429,6 +6429,152 @@ test('MCP applies exact scene outline edits without silently creating or replaci
   } finally { await client.close() }
 })
 
+test('MCP runs the native batch scene outlines one author decision at a time', async ({ page }) => {
+  test.setTimeout(120_000)
+  const baseUrl = 'https://mcp-batch-scenes.invalid/v1'
+  const model = 'mcp-batch-scenes-fixture'
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'scene-fixture-only',
+      model, baseUrl, temperature: 0, maxTokens: 4096 }))
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', model, baseUrl }, 64_000)
+  const output = (index: number) => ' \r\n' + JSON.stringify({
+    openingHook: '起潮', endingCliffhanger: '转舵', sceneLocation: '桥头', emotionArc: 'rising',
+    scenePlanMode: 'replace', appearingCharacterIds: [], foreshadowIds: [],
+    scenes: [{ action: 'add', title: `合成场景${index}`, summary: '船工先试绳再救人。', location: '桥头',
+      conflict: '救人与赶船', pace: 'medium', characterIds: [], estimatedWords: 800 }],
+  }) + '\r\n  '
+  let calls = 0
+  await page.route(baseUrl + '/chat/completions', async route => {
+    const request = route.request().postDataJSON() as { model: string; messages: { content: string }[] }
+    const index = ++calls
+    expect(request.model).toBe(model)
+    expect(request.messages.some(message => message.content.includes(['原待验一', '原待验二', '原待验三'][index - 1]))).toBe(true)
+    await route.fulfill({ json: { choices: [{ message: { content: output(index) }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 260, completion_tokens: 95, total_tokens: 355 } } })
+  })
+  await openHome(page)
+  const seeded = await page.evaluate(async () => {
+    const workspacePath = '/storyforge/src/lib/workspace/create-workspace.ts', outlinePath = '/storyforge/src/stores/outline.ts'
+    const detailPath = '/storyforge/src/stores/detailed-outline.ts'
+    const { createWorkspace } = await import(workspacePath) as typeof import('../../src/lib/workspace/create-workspace')
+    const { useOutlineStore } = await import(outlinePath) as typeof import('../../src/stores/outline')
+    const { useDetailedOutlineStore } = await import(detailPath) as typeof import('../../src/stores/detailed-outline')
+    const make = (title: string) => createWorkspace({ name: title, description: '', genres: [], status: 'drafting', targetWordCount: 20_000 },
+      { purpose: 'independent-work', kind: 'novel', novelProfile: 'long' })
+    const work = await make('批量细纲 MCP 原生验收'), other = await make('另一个作品的细纲')
+    const tree = useOutlineStore.getState()
+    const seed = async (scope: (typeof work)['scope'], titles: string[]) => {
+      const parentId = await tree.addNode({ projectId: scope.projectId, type: 'volume', parentId: null, title: '海峡卷', summary: '', order: 0 }, scope)
+      const ids: number[] = []
+      for (const [order, title] of titles.entries()) {
+        ids.push(await tree.addNode({ projectId: scope.projectId, type: 'chapter', parentId, title, summary: '码头传来求援信号。', order }, scope))
+      }
+      return ids
+    }
+    const [existing, one, two, three] = await seed(work.scope, ['已有细纲', '原待验一', '原待验二', '原待验三'])
+    const [foreign] = await seed(other.scope, ['别的作品'])
+    const drafts = useDetailedOutlineStore.getState()
+    const saved = await drafts.getOrCreate(work.scope, existing)
+    await drafts.editScene(saved.id!, { kind: 'add', scene: { sceneId: 'native-existing-scene', title: '保留原场景', summary: '原内容',
+      characterIds: [], pace: 'medium', location: '', conflict: '', notes: '', estimatedWords: 300 } }, work.scope, '码头传来求援信号。')
+    return { projectId: work.scope.projectId, existing, one, two, three, foreign, existingDetail: saved.id }
+  })
+  const settings = './home/settings?project=' + seeded.projectId
+  await page.goto(settings)
+  let client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const settle = async (operation: ToolResponse, expected: string) => {
+    expect(operation.state, JSON.stringify(operation)).toBe('awaiting_author')
+    await approve()
+    let reply: ToolResponse | undefined
+    await expect.poll(async () => {
+      reply = await invoke(client, 'operation_get', { operationId: operation.operationId })
+      return !['awaiting_author', 'running'].includes(reply.state)
+    }, { timeout: 25_000 }).toBe(true)
+    expect(reply?.state, JSON.stringify(reply)).toBe(expected)
+    return reply!
+  }
+  type Run = { runId: number; state: string; lastSequence: number; receiptHash?: string;
+    chapters: { nodeId: number; candidateHash: string; state: string; sceneCount: number }[] }
+  const start = async (requestKey: string, nodeIds: number[]) => invoke(client, 'work_scene_outline_batch_start', {
+    requestKey, nodeIds, expectedRevision: (await invoke(client, 'work_outline_list')).result?.expectedRevision,
+  })
+  const get = async (runId: number) => (await invoke(client, 'work_scene_outline_batch_get', { runId })).result as unknown as Run
+  const decide = (requestKey: string, current: Run, kind: 'adopt' | 'reject' | 'stop', nodeId?: number) => invoke(client, 'work_scene_outline_batch_change', {
+    requestKey, runId: current.runId, expectedLastSequence: current.lastSequence,
+    decision: kind === 'stop' ? { kind } : { kind, nodeId, candidateHash: current.chapters.find(chapter => chapter.nodeId === nodeId)?.candidateHash },
+  })
+  const readSaved = async (requestKey: string, nodeId: number) => {
+    const current = await invoke(client, 'work_scene_outline_get', { nodeId })
+    const granted = await settle(await invoke(client, 'work_scene_outline_read', {
+      requestKey, nodeId, expectedRevision: current.result?.expectedRevision,
+    }), 'completed')
+    return JSON.parse((await readMcpAttachment(client, granted.result!.attachment as McpTestAttachment)).toString('utf8'))
+  }
+  try {
+    expect((await start('batch-scenes-cross-work', [seeded.foreign])).state).toBe('not_available')
+    const pending = await start('batch-scenes-original-run', [seeded.existing, seeded.two, seeded.one])
+    expect(calls).toBe(0)
+    await expect(dialog).toContainText('已有细纲，本次跳过')
+    const first = (await settle(pending, 'candidate_ready')).result as unknown as Run
+    expect(first.chapters.map(row => row.nodeId)).toEqual([seeded.one, seeded.two])
+    expect(first.chapters[0]).toMatchObject({ state: 'awaiting_confirmation', sceneCount: 0 })
+    expect(calls).toBe(1)
+    const original = await settle(await invoke(client, 'work_scene_outline_batch_read', {
+      requestKey: 'batch-scenes-read-original-response', runId: first.runId, nodeId: seeded.one,
+      expectedLastSequence: first.lastSequence, part: { kind: 'response' },
+    }), 'completed')
+    expect((await readMcpAttachment(client, original.result!.attachment as McpTestAttachment)).toString('utf8')).toBe(output(1))
+    expect((await decide('batch-scenes-stale-approval', { ...first, lastSequence: first.lastSequence - 1 }, 'adopt', seeded.one)).state).toBe('conflict')
+    expect((await start('batch-scenes-repeated-start', [seeded.one, seeded.two])).state).toBe('conflict')
+    await settle(await decide('batch-scenes-adopt-original-first', first, 'adopt', seeded.one), 'committed')
+    await expect.poll(async () => (await get(first.runId)).chapters[1].state).toBe('awaiting_confirmation')
+    expect(calls).toBe(2)
+    const second = await get(first.runId)
+    expect(second.chapters[0]).toMatchObject({ state: 'succeeded', sceneCount: 1 })
+    expect(second.chapters[1]).toMatchObject({ state: 'awaiting_confirmation', sceneCount: 0 })
+    const stopped = await settle(await decide('batch-scenes-stop-with-original-candidate', second, 'stop'), 'completed')
+    expect(stopped.result).toMatchObject({ state: 'paused' })
+    await simulateMcpReplyLoss(page, stopped.operationId!)
+    await client.close()
+    await page.goto(settings)
+    client = await connect(page, '授权操作当前工作区')
+    expect((await waitForOperation(client, stopped.operationId!, 'completed')).result).toMatchObject({ runId: first.runId, state: 'paused' })
+    const paused = await get(first.runId)
+    expect(paused.chapters[1].candidateHash).toBe(second.chapters[1].candidateHash)
+    expect((await start('batch-scenes-restart-with-pending-candidate', [seeded.two])).state).toBe('conflict')
+    await settle(await decide('batch-scenes-restore-second-decision', paused, 'adopt', seeded.two), 'committed')
+    expect(await get(first.runId)).toMatchObject({ state: 'completed', receiptHash: expect.any(String) })
+    expect(await readSaved('batch-scenes-read-saved-first', seeded.one)).toMatchObject({ scenes: [{ title: '合成场景1' }] })
+    expect(await readSaved('batch-scenes-read-saved-second', seeded.two)).toMatchObject({ scenes: [{ title: '合成场景2' }] })
+    expect((await invoke(client, 'work_scene_outline_get', { nodeId: seeded.existing })).result).toMatchObject({ detailId: seeded.existingDetail })
+    expect(calls).toBe(2)
+
+    const last = (await settle(await start('batch-scenes-start-to-reject', [seeded.three]), 'candidate_ready')).result as unknown as Run
+    await page.evaluate(async () => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      let fail = true
+      db.agentRunEvents.hook('creating', (_id, row) => {
+        if (!fail || row.type !== 'adoption.committed') return
+        fail = false
+        sessionStorage.setItem('mcp-batch-scenes-test-fault', 'reached')
+        throw Error('Injected batch scene-outline commit fault')
+      })
+    })
+    const interrupted = await settle(await decide('batch-scenes-test-atomic-rollback', last, 'adopt', seeded.three), 'needs_verification')
+    expect(await page.evaluate(() => sessionStorage.getItem('mcp-batch-scenes-test-fault')), JSON.stringify(interrupted)).toBe('reached')
+    const restored = await get(last.runId)
+    expect(restored.chapters[0]).toMatchObject({ state: 'awaiting_confirmation', sceneCount: 0, candidateHash: last.chapters[0].candidateHash })
+    await settle(await decide('batch-scenes-reject-original-chapter', restored, 'reject', seeded.three), 'completed')
+    expect((await get(last.runId)).chapters[0]).toMatchObject({ state: 'failed', sceneCount: 0, decision: 'reject' })
+    expect(calls).toBe(3)
+  } finally { await client.close() }
+})
+
 test('MCP generates an exact scene outline candidate through the shared native Harness', async ({ page }) => {
   test.setTimeout(150_000)
   const baseUrl = 'https://scene-outline-mcp.invalid/v1'

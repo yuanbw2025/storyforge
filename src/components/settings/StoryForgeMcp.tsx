@@ -189,6 +189,9 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_outline_batch_change: '核对跨卷章纲的作者决定',
   storyforge_work_scene_outline_read: '披露已保存的场景细纲',
   storyforge_work_scene_outline_write: '保存作者确认的场景细纲改动',
+  storyforge_work_scene_outline_batch_start: '核对批量生成的章节',
+  storyforge_work_scene_outline_batch_read: '披露本批次的原生结果',
+  storyforge_work_scene_outline_batch_change: '处理本批次的章节候选或停止任务',
   storyforge_fact_read: '披露选定事实和来源证据',
   storyforge_fact_decide: '核对并处理选定的事实',
   storyforge_work_knowledge_read: '披露所选角色认知事件原件',
@@ -1381,6 +1384,17 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {zh ? '应用会将当前长篇的已保存设定交给所列模型。生成和按篇幅要求的修订可能产生模型费用，结果等待作者采纳。'
         : 'The listed model receives the novel’s saved settings. Generation and native length revisions may incur model charges. The result awaits adoption.'}
     </p>}
+    {approval.sceneOutlineBatch && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
+      <p>{(zh ? { start: '逐章生成并等待确认', candidate: '披露当前候选', response: '披露模型原答',
+        adopt: '采纳此章的细纲', reject: '拒绝此章候选并暂停批次', stop: '停止当前批次' } : {
+        start: 'Generate and review one chapter at a time', candidate: 'Disclose the candidate', response: 'Disclose the original model response',
+        adopt: 'Adopt this chapter’s outline', reject: 'Reject this candidate and pause the batch', stop: 'Stop the current batch',
+      })[approval.sceneOutlineBatch.action]}</p>
+      <ul className="space-y-1">{approval.sceneOutlineBatch.chapters.map(chapter => <li key={chapter.nodeId}>
+        {chapter.title || `#${chapter.nodeId}`}{chapter.hasOutline && (zh ? ' · 已有细纲，本次跳过' : ' · Existing outline, skipped')}
+      </li>)}</ul>
+      {approval.sceneOutlineBatch.candidate && <pre className="whitespace-pre-wrap">{approval.sceneOutlineBatch.candidate}</pre>}
+    </div>}
     {approval.sceneGeneration && <div className="mt-2 max-h-72 space-y-2 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p>{approval.sceneGeneration.mode === 'scenes' ? (zh ? '拆分场景' : 'Split into scenes') : (zh ? '完善场景细纲' : 'Enhance scene outline')}</p>
       {approval.model && <p>{zh ? '所列模型会接收该章已保存的创作资料，可能产生费用。结果等待作者采纳。'

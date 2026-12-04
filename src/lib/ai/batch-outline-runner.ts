@@ -80,16 +80,18 @@ const batchScopeKey = (scope: WorkspaceScope) => `${scope.projectId}:${scope.wor
 
 export async function withOutlineBatchWorkLockV1<T>(scope: WorkspaceScope, action: () => Promise<T>,
   busy: () => Error = () => new Error('当前作品已有正在运行的批量章纲任务。'),
+  purpose: 'outline-batch' | 'detailed-outline-batch' = 'outline-batch',
 ): Promise<T> {
   const key = batchScopeKey(scope)
+  const lockName = `storyforge:${purpose}:${db.name}:${key}`
   const execute = async () => {
-    if (lockedBatches.has(key)) throw busy()
-    lockedBatches.add(key)
+    if (lockedBatches.has(lockName)) throw busy()
+    lockedBatches.add(lockName)
     try { return await action() }
-    finally { lockedBatches.delete(key) }
+    finally { lockedBatches.delete(lockName) }
   }
   return typeof navigator !== 'undefined' && navigator.locks?.request
-    ? await navigator.locks.request('storyforge:outline-batch:' + db.name + ':' + key, { ifAvailable: true }, lock => {
+    ? await navigator.locks.request(lockName, { ifAvailable: true }, lock => {
       if (!lock) throw busy()
       return execute()
     })
