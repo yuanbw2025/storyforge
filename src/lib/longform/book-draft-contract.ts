@@ -56,9 +56,14 @@ function narrativeText(value: unknown): string | undefined {
   return undefined
 }
 
+function requireFields(row: Record<string, unknown>, keys: readonly string[], label: string) {
+  const missing = keys.filter(key => row[key] == null)
+  if (missing.length) throw new Error(label + '缺少必填字段 ' + missing.join('、') + '。')
+}
+
 function textFields<K extends string>(value: unknown, keys: readonly K[], label: string) {
   const row = object(value, label)
-  if (Object.keys(row).length !== keys.length) throw new Error(label + '字段与要求不一致。')
+  requireFields(row, keys, label)
   return Object.fromEntries(keys.map(key => [key, text(narrativeText(row[key]), label + ' ' + key)])) as Record<K, string>
 }
 
@@ -79,20 +84,21 @@ export function bookFoundationPrompt(targetWords: number, volumeCount: number) {
     'divineDesign 是 {hasDivinity:boolean,divineRank:string,divineNames:string,divineRules:string}，写实作品可明确无超自然神力。',
     'naturalResources 是 {rareCreatures:string,herbs:string,minerals:string,others:string}。',
     'history 是 {overview:string,eraSystem:string}，交代关键历史事件和故事年代。',
-    'storyCore 的字段是 ' + BOOK_STORY_FIELDS.join('、') + '，全部为非空文本。给出故事因果、高潮、人物结局与伏笔回收。',
+    'storyCore 必须逐项填写 ' + JSON.stringify(Object.fromEntries(BOOK_STORY_FIELDS.map(key => [key, '非空内容'])))
+      + ' 的七个字段。用 mainPlot 写起因、高潮和结局，用 subPlots 写支线与伏笔回收。',
     'characters 是角色对象数组，含核心、对手与推动支线的角色。字段是 ' + BOOK_CHARACTER_FIELDS.join('、') + '。',
     'roleWeight 取 main/secondary/npc/extra；moralAxis 取 good/neutral/evil；orderAxis 取 lawful/neutral/chaotic。其余角色字段都是字符串，尤其是 characters 中的 keyEvents、goals 和 relationships。shortDescription 必填。写清主要角色的动机、关系与变化。',
     '每个字段集中写必须沿用的事实，避免多栏重复，优先完整输出可解析 JSON。',
-    'storyArcs 是 {name,type,description,stages} 数组，含 main 与 sub，stages 各有 3–7 个不同阶段 {title,description,keyEvents:string[],startVolume?,endVolume?,turningPoint?}。卷数编号从 1 开始，起止卷须一并提供或省略。',
+    'storyArcs 是 {name,type,description,stages} 数组，必须各有至少一条 main 主线和一条 sub 支线，单卷故事也需要支线。每条故事线有 3–7 个不同阶段 {title,description,keyEvents:string[],turningPoint?}。具体阶段如何分卷交给下一步，先省略卷号。',
   ].join('\n')
 }
 
 export function parseBookFoundation(raw: string, volumeCount: number) {
   return bookOutput(raw, 'longform-book-foundation.v1', 'object', value => {
     const row = object(value, '全书设定')
-    if (Object.keys(row).length !== FOUNDATION_FIELDS.length) throw new Error('全书设定字段不齐全。')
+    requireFields(row, FOUNDATION_FIELDS, '全书设定')
     const world = object(row.worldview, '世界观')
-    if (Object.keys(world).length !== BOOK_WORLD_FIELDS.length) throw new Error('世界观字段与要求不一致。')
+    requireFields(world, BOOK_WORLD_FIELDS, '世界观')
     const worldview = Object.fromEntries(BOOK_WORLD_FIELDS.map(field => {
       const value = field === 'divineDesign' || field === 'naturalResources' ? world[field] : narrativeText(world[field])
       return [field, parseWorldviewFieldCandidateDraftV2(JSON.stringify({ field, value })).value]
@@ -100,21 +106,22 @@ export function parseBookFoundation(raw: string, volumeCount: number) {
     if (!Array.isArray(row.characters)) throw new Error('人物必须是数组。')
     const characters = row.characters.map(item => {
       const row = object(item, '全书角色')
-      const character = { ...row }
-      for (const field of BOOK_CHARACTER_FIELDS) {
+      const character = Object.fromEntries(BOOK_CHARACTER_FIELDS.map(field => {
         const value = row[field]
-        if (['name', 'roleWeight', 'moralAxis', 'orderAxis', 'shortDescription'].includes(field)) continue
-        if (value != null) character[field] = narrativeText(value) ?? value
-      }
+        return [field, ['name', 'roleWeight', 'moralAxis', 'orderAxis', 'shortDescription'].includes(field) ? value : narrativeText(value) ?? value]
+      }))
       return parseCharacterCandidateDraft(JSON.stringify(character))
     })
     if (!characters.some(character => character.roleWeight === 'main')
       || new Set(characters.map(character => character.name)).size !== characters.length) throw new Error('人物需要主角，且角色名称必须唯一。')
     if (!Array.isArray(row.storyArcs)) throw new Error('故事线必须是数组。')
-    const storyArcs = parseStoryArcCandidateDraft(JSON.stringify(row.storyArcs))
-    if (!storyArcs.some(arc => arc.type === 'main') || !storyArcs.some(arc => arc.type === 'sub')
-      || storyArcs.some(arc => arc.stages.some(stage => (stage.endVolume ?? 0) > volumeCount))) {
-      throw new Error('需要主线和支线，故事阶段不能超出全书卷数。')
+    const storyArcs = parseStoryArcCandidateDraft(JSON.stringify(row.storyArcs)).map(arc => ({
+      ...arc,
+      stages: arc.stages.map(({ startVolume, endVolume, ...stage }) =>
+        startVolume != null && endVolume != null && endVolume <= volumeCount ? { ...stage, startVolume, endVolume } : stage),
+    }))
+    if (!storyArcs.some(arc => arc.type === 'main') || !storyArcs.some(arc => arc.type === 'sub')) {
+      throw new Error('故事线需要至少一条 type 为 main 的主线和一条 type 为 sub 的支线。')
     }
     return {
       title: text(row.title, '书名'), worldview, characters, storyArcs,

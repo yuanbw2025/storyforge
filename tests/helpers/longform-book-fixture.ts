@@ -10,7 +10,7 @@ export const prologue = '午夜，港口所有的钟都停在第十三响。修�
 export const finale = '日光照到防波堤时，邮船顺着季禾留下的灯光穿过白雾。季禾把信递给船长，指向空白的落款。船长写下了自己的名字。等最后一滴墨水干透，镇上的时钟才重新向前走，远处传来一声久违的报时。'
 
 const stages = [
-  { title: '收到求助', description: '季禾发现旧钟拨动了港口的时间。', keyEvents: ['收到来信'] },
+  { title: '收到求助', description: '季禾发现旧钟拨动了港口的时间。', keyEvents: ['收到来信'], startVolume: 1, endVolume: 3 },
   { title: '改变潮讯', description: '季禾借灯光改变邮船的航线。', keyEvents: ['新的报时'] },
   { title: '交付回信', description: '季禾说服船长在落款处补上姓名。', keyEvents: ['邮路恢复'] },
 ]

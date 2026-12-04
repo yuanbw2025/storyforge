@@ -91,6 +91,7 @@ describe('炉娘全书一键写作', () => {
     expect((await db.histories.toArray())[0]).toMatchObject({ overview: expect.stringContaining('邮船失踪') })
     expect((await db.storyCores.toArray())[0]).toMatchObject({ mainPlot: expect.stringContaining('第十三响') })
     expect(await db.storyArcs.count()).toBe(2)
+    expect(JSON.parse((await db.storyArcs.toArray())[0].stages)[0]).not.toHaveProperty('endVolume')
     expect(await db.characters.count()).toBe(2)
     expect((await db.characters.toArray()).find(row => row.name === '季禾')).toMatchObject({
       keyEvents: '修理钟楼。\n辨认邮戳。', relationships: '船长：信任老船长。',
@@ -129,7 +130,7 @@ describe('炉娘全书一键写作', () => {
     await continueLongformBookV1(target, runId, { onProgress: progress => stages.push(progress.stage) })
     expect((await readLongformBookV1(target, runId)).state).toBe('review')
     expect(stages).toContain('输出格式校正')
-    expect(calls.mock.calls[1][4].map(message => message.content).join('\n')).toContain('全书设定字段不齐全')
+    expect(calls.mock.calls[1][4].map(message => message.content).join('\n')).toContain('全书设定缺少必填字段 worldview、history、storyCore、characters、storyArcs')
     expect(calls).toHaveBeenCalledTimes(8)
   }, 25_000)
 
