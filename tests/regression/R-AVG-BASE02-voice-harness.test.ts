@@ -248,7 +248,7 @@ describe('AVG voice actual command/Harness/producer/author/Preview path with con
     }
   }, 30_000)
 
-  it('refuses foreign scope, dependency omission, stale Plan, corrupt author source and under-budget context without a request', async () => {
+  it('refuses foreign scope, dependency omission, stale Plan, corrupt author source while delivering complete context without a request', async () => {
     const s = await setupVoice(false, { deferProvider: true }), build = (await db.productBuilds.get(s.buildId))!
     const task = JSON.parse(build.planJson).tasks.find((t: { kind: string }) => t.kind === 'avg-media-voice-generate')
     const input = { projectId: s.scope.projectId, scope: s.scope, productProductionId: s.productionId,
@@ -265,14 +265,23 @@ describe('AVG voice actual command/Harness/producer/author/Preview path with con
     await db.productBuildArtifacts.update(script.id!, { payloadJson: JSON.stringify(corrupt) })
     await expect(readAvgTaskExecutionContextV1(input)).rejects.toThrow()
     await db.productBuildArtifacts.update(script.id!, { payloadJson: script.payloadJson })
-    // Legacy inputBudgetTokens/MaxTokens are not physical service limits.
-    // Preserve both real-window rejection and complete adequate-window delivery.
-    await expect(contextAssembly.assembleContext({ ...input, sourceKeys: [AVG_TASK_CONTEXT_SOURCE_V1],
-      modelConfig: await finiteServiceConfigFixtureV1(128), sourceTransformer: preserveProductProductionContextV1 })).rejects.toThrow(/预算/)
+    // Capacity metadata cannot reintroduce the retired application token gate.
+    // Preserve exact complete registered input at both descriptor sizes; actual
+    // service rejection is a one-call transport result, never hidden trimming.
+    const exact = await readAvgTaskExecutionContextV1(input)
+    const small = await contextAssembly.assembleContext({ ...input, sourceKeys: [AVG_TASK_CONTEXT_SOURCE_V1],
+      modelConfig: await finiteServiceConfigFixtureV1(128), sourceTransformer: preserveProductProductionContextV1 })
     const adequate = await contextAssembly.assembleContext({ ...input, sourceKeys: [AVG_TASK_CONTEXT_SOURCE_V1],
       modelConfig: await finiteServiceConfigFixtureV1(128_000), sourceTransformer: preserveProductProductionContextV1 })
-    expect(adequate.text).toContain(await readAvgTaskExecutionContextV1(input))
-    expect(adequate.sourceEvidence?.find(source => source.key === AVG_TASK_CONTEXT_SOURCE_V1)?.delivery).toBe('full')
+    for (const context of [small, adequate]) {
+      expect(context.text).toBe(exact)
+      expect(context.trimmed).toEqual([])
+      expect(context.omitted).toEqual([])
+      expect(context.sourceEvidence?.find(source => source.key === AVG_TASK_CONTEXT_SOURCE_V1)).toMatchObject({
+        delivery: 'full', originalCharacters: exact.length, inputCharacters: exact.length,
+      })
+    }
+    expect(small.sourceEvidence).toEqual(adequate.sourceEvidence)
     expect(s.fetcher).not.toHaveBeenCalled()
     expect(await db.productBuilds.get(s.buildId)).toEqual(build)
   })

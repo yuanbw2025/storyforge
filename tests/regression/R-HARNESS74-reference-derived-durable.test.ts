@@ -141,7 +141,7 @@ describe.sequential('R-HARNESS74 · 参考分析派生 durable 候选与双投�
     expect((await db.referenceAnalysisRuns.get(fixture.analysisRunId))?.analysisSummary).toBeUndefined()
   })
 
-  it('实际小窗口下多批并形成跨范围综合，检查点恢复不重发已完成批次', async () => {
+  it('容量元数据不强制分批，真实检查点恢复不重发完整原文', async () => {
     const fixture = await seed('分批恢复')
     const first = await db.referenceChunkAnalysis.where('analysisRunId').equals(fixture.analysisRunId).first()
     await db.referenceChunkAnalysis.update(first!.id!, { narrativeStyle: '前段身份与时序。'.repeat(1000) + '末段反证：同名不能归并身份。' })
@@ -149,24 +149,33 @@ describe.sequential('R-HARNESS74 · 参考分析派生 durable 候选与双投�
     config.modelCapacity = { ...getModelCapacityV1(config), confidence: 'service', totalWindow: null, inputLimit: 2600, outputLimit: 1800, outputLimitSource: 'service' }
     let calls = 0
     let batches = 0
-    const transport = async () => { calls++; return summaryResult('完整跨批身份反证') }
+    const transport = async (messages: { content: string }[]) => {
+      calls++
+      const actual = messages.map(message => message.content).join('\n')
+      expect(actual).toContain('前段身份与时序。'.repeat(1000))
+      expect(actual).toContain('末段反证：同名不能归并身份。')
+      return summaryResult('完整身份反证')
+    }
     await expect(generateReferenceDerivedCandidateV1({ scope: fixture.scope, mode: 'summary', runId: fixture.analysisRunId,
       aiConfig: config, runAI: transport,
-      onDurableBoundary: async boundary => { if (boundary === 'batch.checkpoint' && ++batches === 2) throw new Error('检查点后隔离中断') },
+      onDurableBoundary: async boundary => { if (boundary === 'batch.checkpoint' && ++batches === 1) throw new Error('检查点后隔离中断') },
     })).rejects.toThrow('隔离中断')
     const pending = await readRecoverableReferenceDerivedRunV1({ scope: fixture.scope, analysisRunId: fixture.analysisRunId })
     expect(pending).toMatchObject({ safeToResume: true, progress: true })
     const savedCalls = calls
+    expect(savedCalls).toBe(1)
+    expect(batches).toBe(1)
     const generated = await generateReferenceDerivedCandidateV1({ scope: fixture.scope, mode: 'summary', runId: fixture.analysisRunId,
       aiConfig: config, runAI: transport, resumeRunId: pending!.snapshot.run.id,
     })
-    expect(calls).toBeGreaterThan(savedCalls)
+    expect(calls).toBe(savedCalls)
     expect(generated.snapshot.run.id).toBe(pending!.snapshot.run.id)
     expect(generated.snapshot.contract.budget.maxModelCalls).toBeNull()
     expect(generated.candidate.execution!.requestHashes).toHaveLength(calls)
     expect(new Set(generated.candidate.execution!.requestHashes).size).toBe(calls)
     expect(generated.candidate.execution!.responseHashes).toHaveLength(calls)
-    expect(generated.candidate.resultJson).toContain('跨范围关系综合')
+    expect(generated.candidate.resultJson).toContain('完整身份反证')
+    expect(generated.candidate.execution!.ranges).toHaveLength(1)
     expect(generated.candidate.execution!.ranges[0].start).toBe(0)
     const boundedForgery = structuredClone(generated.snapshot.contract)
     boundedForgery.budget.maxModelCalls = 999999
