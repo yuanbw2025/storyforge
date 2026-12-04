@@ -94,9 +94,10 @@ function manualChunkFor(moduleId: string): string | undefined {
   // or adoption. No loading state or business boundary changes are introduced.
   if (id.endsWith('/src/components/text-game/TextOpenWorldCraftingEconomyPanel.tsx')) return 'open-world-crafting-ui'
   if (/\/src\/components\/ttrpg\/(?:TtrpgNarrationListeningSettings|TtrpgOpenVoiceAuditionPlayer|TtrpgOpenAudioPlayer)\.tsx$/.test(id)) return 'ttrpg-listening-ui'
-  // This controller has no runtime imports; audio nodes are touched only by
-  // its existing explicit calls, keeping table initialization unchanged.
-  if (id.endsWith('/src/lib/ttrpg/open-audio-transition-playback.ts')) return 'ttrpg-transition-playback'
+  // These leaves do not import the table or open stores. The audio controller
+  // has no runtime imports; the fact parser uses the existing state-contract
+  // chunk. Their calls and table initialization stay synchronous and unchanged.
+  if (/\/src\/lib\/ttrpg\/(?:open-audio-transition-playback|open-fact-desk-contract)\.ts$/.test(id)) return 'ttrpg-table-leaves'
   // These synchronous narrative validators form a passive, acyclic closure
   // without DB, stores or React. Keep their growing fixed diagnostics outside
   // the shared context/store chunk without changing any parser call.
