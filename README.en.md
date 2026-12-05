@@ -190,6 +190,8 @@ In character-driven planning, clients can list the current Work's plans and revi
 
 Character-change analysis uses the app's three revision options. StoryForge protects existing written chapters. The author can select changes to unwritten outlines from one option. If the update is interrupted, the client can retrieve the current candidate revision and reconfirm the saved choices.
 
+Relationship extraction uses the workspace's native model task. Select a group in a multigroup workspace, then review, adopt or reject the candidates in StoryForge. If adoption is interrupted, the client can resume the reviewed choice with the original operation ID.
+
 Choose **Authorize device appearance changes** to let a client read the current language, theme, workspace opacity, and the editor's font, font size, line spacing and paragraph spacing. The author confirms each change in StoryForge. Typography preferences stay on this device and apply to open editors.
 
 Choose **Authorize local account actions** on the sign-in screen or in Settings. The client can read the sign-in state and ask the author to open email verification, enter existing local work, or sign out. Enter your email and code in StoryForge. Authorize a new connection after changing the signed-in identity or entering the workbench from the sign-in screen.

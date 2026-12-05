@@ -1441,6 +1441,14 @@ export class McpApplication {
           result = { state: 'available', result: await listMcpCharacterRelations(owner!, command.args.afterRelationId) }
           break
         }
+        case 'storyforge_character_relation_extract_source':
+        case 'storyforge_character_relation_extract_get': {
+          const native = await import('./character-relation-extract')
+          result = { state: 'available', result: command.name === 'storyforge_character_relation_extract_source'
+            ? await native.describeMcpRelationExtractionSource(owner!, command.args.worldGroupId)
+            : (await native.getMcpRelationExtractionRun(owner!, command.args.runId)).summary }
+          break
+        }
         case 'storyforge_story_arc_list': {
           const { listMcpStoryArcs } = await import('./story-arcs')
           result = { state: 'available', result: await listMcpStoryArcs(owner!, command.args.afterArcId) }
@@ -2845,6 +2853,13 @@ export class McpApplication {
       const { recoverMcpRelationChange } = await import('./character-relations')
       const result = await recoverMcpRelationChange(await readAuthorizedWorkspace(this.auth), row.id)
       if (result) return { state: 'committed', result, operationId: row.id }
+    }
+    if (row.nativeRunId && (row.name === 'storyforge_character_relation_extract_start' || row.name === 'storyforge_character_relation_extract_change')
+      && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpRelationExtraction } = await import('./character-relation-extract')
+      const operation = row.name === 'storyforge_character_relation_extract_change' ? row.nativeCharacterRelationResumeOperationId ?? row.id : undefined
+      const result = await recoverMcpRelationExtraction(await readAuthorizedWorkspace(this.auth), row.nativeRunId, operation).catch(() => undefined)
+      if (result) return { ...result, operationId: row.id }
     }
     if (row.name === 'storyforge_story_arc_create' || row.name === 'storyforge_story_arc_update' || row.name === 'storyforge_story_arc_stage_edit' || row.name === 'storyforge_story_arc_remove') {
       const { recoverMcpStoryArcChange } = await import('./story-arcs')
@@ -4599,6 +4614,17 @@ export class McpApplication {
       const { readMcpCharacterRelation } = await import('./character-relations')
       const row = await readMcpCharacterRelation(await readAuthorizedWorkspace(this.auth), command.args)
       pending.character = { label: row.label, before: { fromCharacterId: row.fromCharacterId, toCharacterId: row.toCharacterId, relationType: row.relationType } }
+    }
+    if (command.name === 'storyforge_character_relation_extract_start' || command.name === 'storyforge_character_relation_extract_read'
+      || command.name === 'storyforge_character_relation_extract_change') {
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const native = await import('./character-relation-extract')
+      if (command.name === 'storyforge_character_relation_extract_start') {
+        pending.character = (await native.previewMcpRelationExtractionStart(owner, command.args)).review
+        pending.model = await captureMcpModel(native.characterRelationModelCategory, owner.scope.projectId)
+      } else if (command.name === 'storyforge_character_relation_extract_read') {
+        pending.character = (await native.readMcpRelationExtractionAttachment(owner, command.args)).review
+      } else pending.character = (await native.previewMcpRelationExtractionDecision(owner, command.args)).review
     }
     if (command.name === 'storyforge_character_lifecycle_generate') {
       const owner = await readAuthorizedWorkspace(this.auth)
@@ -6465,6 +6491,8 @@ export class McpApplication {
       } : {}),
       ...(command.name === 'storyforge_work_style_control' ? { nativeStyleDecision: command.args.decision } : {}),
       ...(command.name === 'storyforge_character_lifecycle_decide' ? { nativeCharacterLifecycleDecision: command.args.decision } : {}),
+      ...(command.name === 'storyforge_character_relation_extract_change' && command.args.decision.kind === 'resume'
+        ? { nativeCharacterRelationResumeOperationId: command.args.decision.originalOperationId } : {}),
       ...(command.name === 'storyforge_device_example_start' && command.args.journey.kind === 'new' ? { nativeExampleId: command.args.exampleId } : {}),
       ...(command.name === 'storyforge_device_example_action' || command.name === 'storyforge_device_example_checkpoint_save' ||
         command.name === 'storyforge_device_example_fork'
@@ -6630,6 +6658,7 @@ export class McpApplication {
         || command.name === 'storyforge_story_arc_generate'
         || command.name === 'storyforge_work_character_driven_run_start'
         || command.name === 'storyforge_work_character_revision_start'
+        || command.name === 'storyforge_character_relation_extract_start'
         || command.name === 'storyforge_character_lifecycle_generate'
         || command.name === 'storyforge_node_run_start' || command.name === 'storyforge_node_run_model_start'
         || command.name === 'storyforge_extension_ai_start' || command.name === 'storyforge_extension_tool_start'
@@ -7591,6 +7620,24 @@ export class McpApplication {
       const blob = new Blob([JSON.stringify(row)], { type: 'application/json' })
       return { state: 'completed', result: { relationId: row.id, expectedRevision: command.args.expectedRevision,
         attachment: await this.attachments.add(blob, 'storyforge-relationship-' + row.id + '.json', this.auth.signal) } }
+    }
+    if (command.name === 'storyforge_character_relation_extract_start') {
+      const { startMcpRelationExtraction } = await import('./character-relation-extract')
+      return startMcpRelationExtraction(owner, this.auth, command.args, pending.model, async nativeRunId => {
+        const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running', patch: { nativeRunId } })
+        if (!saved) throw mcpUnavailable()
+      })
+    }
+    if (command.name === 'storyforge_character_relation_extract_read') {
+      const { readMcpRelationExtractionAttachment } = await import('./character-relation-extract')
+      const { content, type, filename } = await readMcpRelationExtractionAttachment(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const attachment = await this.attachments.add(new Blob([content], { type }), filename, this.auth.signal)
+      return { state: 'completed', result: { runId: command.args.runId, attachment } }
+    }
+    if (command.name === 'storyforge_character_relation_extract_change') {
+      const { decideMcpRelationExtraction } = await import('./character-relation-extract')
+      return decideMcpRelationExtraction(owner, this.auth, command.args, row.id)
     }
     if (command.name === 'storyforge_character_relation_create' || command.name === 'storyforge_character_relation_update') {
       const { writeMcpCharacterRelation } = await import('./character-relations')

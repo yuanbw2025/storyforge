@@ -567,6 +567,12 @@ export interface McpToolArguments {
   storyforge_character_relation_create: RequestKey & ExpectedRevision & { fields: RelationFields }
   storyforge_character_relation_update: McpToolArguments['storyforge_character_relation_read'] & { fields: Partial<RelationFields> }
   storyforge_character_relation_remove: McpToolArguments['storyforge_character_relation_read']
+  storyforge_character_relation_extract_source: { worldGroupId?: number }
+  storyforge_character_relation_extract_start: RequestKey & ExpectedRevision & { worldGroupId?: number; authorInstruction?: string }
+  storyforge_character_relation_extract_get: { runId: number }
+  storyforge_character_relation_extract_read: McpToolArguments['storyforge_work_character_driven_run_read']
+  storyforge_character_relation_extract_change: RequestKey & { runId: number; expectedLastSequence: number; candidateHash: string;
+    decision: { kind: 'adopt'; indexes: number[] } | { kind: 'resume'; originalOperationId: string } | { kind: 'reject' } }
   storyforge_story_arc_list: { afterArcId?: number }
   storyforge_story_arc_read: RequestKey & ExpectedRevision & { arcId: number }
   storyforge_story_arc_create: RequestKey & ExpectedRevision & { fields: StoryArcFields; worldGroupId?: number }

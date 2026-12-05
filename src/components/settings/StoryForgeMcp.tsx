@@ -1632,6 +1632,8 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         <pre className="whitespace-pre-wrap">{JSON.stringify(approval.character.before, null, 2)}</pre></div>}
       {approval.character.after && <div><p>{zh ? '拟保存字段' : 'Proposed fields'}</p>
         <pre className="whitespace-pre-wrap">{JSON.stringify(approval.character.after, null, 2)}</pre></div>}
+      {approval.character.originalText !== undefined && <div><p>{zh ? '原文' : 'Original text'}</p>
+        <pre className="whitespace-pre-wrap">{approval.character.originalText}</pre></div>}
       {!!approval.character.links?.length && <ul>{approval.character.links.map(link =>
         <li key={link.field}>{link.field} · #{link.id} · {link.title}</li>)}</ul>}
       {approval.character.affected && <div>

@@ -66,6 +66,7 @@ async function refreshCanonSourceAfterWrite(
   projectId: number,
   recordId: number,
   fields: readonly string[],
+  transaction?: Transaction,
 ): Promise<void> {
   if (!CANON_SOURCE_TABLES.has(target as CanonAssertionSourceTable)) return
   await refreshSettingAssertionSourceStatus({
@@ -73,7 +74,7 @@ async function refreshCanonSourceAfterWrite(
     table: target as CanonAssertionSourceTable,
     recordId,
     changedFields: fields,
-  })
+  }, transaction)
 }
 
 function callerOwnedAdoptionEffectTablesV1(target: string): Table[] {
@@ -87,9 +88,10 @@ interface CallerOwnedAdoptionV1 {
   transaction: Transaction
   bindOutlineTransaction?: true
   bindImpactTimelineTransaction?: true
+  bindCharacterRelationshipsTransaction?: true
 }
 
-const hasBoundRecordReads = (owner?: CallerOwnedAdoptionV1) => owner?.bindOutlineTransaction || owner?.bindImpactTimelineTransaction
+const hasBoundRecordReads = (owner?: CallerOwnedAdoptionV1) => owner?.bindOutlineTransaction || owner?.bindImpactTimelineTransaction || owner?.bindCharacterRelationshipsTransaction
 
 function assertCallerAdoptionTransaction(owner: CallerOwnedAdoptionV1 | undefined, tables: readonly Table[] = [], requireAmbient = true) {
   if (!owner) return
@@ -157,10 +159,17 @@ export async function adopt(input: AdoptWorldHistoryAnalysisInputV1 | AdoptInput
   if (owner?.bindImpactTimelineTransaction && (!boundImpactTimeline || owner.bindOutlineTransaction)) {
     throw new Error('[adopt] 原事务的年表重建只允许定点更新故事时间、重要度和说明。')
   }
+  const boundCharacterRelationships = owner?.bindCharacterRelationshipsTransaction && input.scope
+    && ((input.target === 'characterRelations' && input.recordId == null && input.mode === 'add-many' && Array.isArray(input.data))
+      || (input.target === 'characters' && input.recordId != null && input.mode === 'merge-diffs' && !Array.isArray(input.data)
+        && Object.keys(input.data).length === 1 && Object.prototype.hasOwnProperty.call(input.data, 'relationships')))
+  if (owner?.bindCharacterRelationshipsTransaction && (!boundCharacterRelationships || owner.bindOutlineTransaction || owner.bindImpactTimelineTransaction)) {
+    throw new Error('[adopt] 原事务的角色关系采纳只允许添加关系并同步原角色关系字段。')
+  }
   const chapterReconciliationWrite = input.target === 'chapters' && input.recordId != null && input.mode === 'replace' &&
     !Array.isArray(input.data) && Object.keys(input.data).length === 1 && Object.prototype.hasOwnProperty.call(input.data, 'planReconciliation')
   const cultivationProgressBatch = input.target === 'cultivationProgress' && input.recordId == null && input.mode === 'add-many' && Array.isArray(input.data)
-  if (owner && ((!CALLER_OWNED_ADOPTION_TARGETS_V1.has(input.target) && !boundDetailedOutline && !boundImpactTimeline && !chapterReconciliationWrite && !cultivationProgressBatch) || input.narrativeCandidate || input.compareAndSet ||
+  if (owner && ((!CALLER_OWNED_ADOPTION_TARGETS_V1.has(input.target) && !boundDetailedOutline && !boundImpactTimeline && !boundCharacterRelationships && !chapterReconciliationWrite && !cultivationProgressBatch) || input.narrativeCandidate || input.compareAndSet ||
     ADOPTION_BY_TARGET.get(input.target)?.writePolicy))
     throw new Error('[adopt] 当前采纳策略未开放调用方事务模式。')
   if (input.workCoverAdoption) {
@@ -527,7 +536,8 @@ async function adoptCollectionRecord(
     result.written.push({ id: input.recordId!, fields: Object.keys(patch) })
   })
   if (result.written.length) {
-    await awaitCallerAdoptionRead(owner, () => refreshCanonSourceAfterWrite(input.target, input.projectId, input.recordId!, result.written[0].fields))
+    await awaitCallerAdoptionRead(owner, () => refreshCanonSourceAfterWrite(input.target, input.projectId, input.recordId!, result.written[0].fields,
+      owner?.bindCharacterRelationshipsTransaction ? owner.transaction : undefined))
   }
   return result
 }
@@ -916,7 +926,7 @@ async function adoptCollection(
     let updated: { id: number; fields: string[] } | undefined
     await runRegisteredAdoptionTransaction(owner, adoptionTransactionTablesV1(input.target, prepared), async () => {
       let item = prepared
-      await awaitCallerAdoptionRead(owner, () => resolveScope(input, owner?.bindOutlineTransaction ? owner.transaction : undefined))
+      await awaitCallerAdoptionRead(owner, () => resolveScope(input, owner && hasBoundRecordReads(owner) ? owner.transaction : undefined))
       if (!await awaitCallerAdoptionRead(owner, () => applyFkChecks(item, raw, adoption, result, input.scope!, owner))) return
       await awaitCallerAdoptionRead(owner, () => applyArrayMemberChecks(item, adoption, result, input.scope!, owner))
       applyAutoStamps(item, input, tableSpec, adoption)
@@ -955,7 +965,8 @@ async function adoptCollection(
     })
     const written = updated
     if (written) {
-      await awaitCallerAdoptionRead(owner, () => refreshCanonSourceAfterWrite(input.target, input.projectId, written.id, written.fields))
+      await awaitCallerAdoptionRead(owner, () => refreshCanonSourceAfterWrite(input.target, input.projectId, written.id, written.fields,
+        owner?.bindCharacterRelationshipsTransaction ? owner.transaction : undefined))
     }
   }
   return result
@@ -1202,7 +1213,7 @@ async function findExisting(
       ? candidate
       : null
   }
-  const candidates = await (owner?.bindOutlineTransaction
+  const candidates = await (owner && hasBoundRecordReads(owner)
     ? readWorkContentRevisionRowsInTransactionV1(owner.transaction, scope, tableSpec.name, { owner: adoption.ownerFrom })
     : readOwnedRows(scope, tableSpec.name, { owner: adoption.ownerFrom }))
   return (candidates as any[]).find(row => identityMatches(row, item, adoption)) ?? null

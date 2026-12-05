@@ -1,26 +1,31 @@
+import Dexie, { type Transaction } from 'dexie'
 import { modelDispatchWasCancelledV1, ModelDispatchGuardRejectedV1 } from '../../ai/codex-transport'
 import { db } from '../../db/schema'
-import type { AIConfig, Character, CharacterRelation, ChatMessage, WorkspaceScope } from '../../types'
+import type { AgentRunRecord, AIConfig, Character, CharacterRelation, ChatMessage, WorkspaceScope } from '../../types'
 import { chat, type ChatResult } from '../../ai/client'
 import { assembleContext } from '../../registry/assemble-context'
 import { adopt } from '../../registry/adopt'
-import { readOwnedRows } from '../../workspace/scope'
+import { projectScopedTables } from '../../registry/lifecycle'
+import { readOwnedRows, readWorkContentRevisionRowsInTransactionV1, scopeTransactionTables } from '../../workspace/scope'
 import { usePromptStore } from '../../../stores/prompt'
 import { renderPrompt } from '../../ai/prompt-engine'
 import { matchRelations, type ExtractedRelation, type MatchedRelation } from '../../ai/relation-extractor'
-import { syncRelationToCharacterFields } from '../../relations/relationship-summary'
+import { buildRelationshipFieldPatches, syncRelationToCharacterFields } from '../../relations/relationship-summary'
 import { getAgentSkillV1 } from '../skill-registry'
 import { createAgentSkillExecutionBindingV1 } from '../execution-binding'
 import {
   appendAgentRunEventV1,
+  appendPrivilegedAgentRunEventInTransactionV1,
   createAgentRunV1,
   readAgentRunV1,
   type AgentRunSnapshotV1,
 } from './event-store'
 import { createContextManifestFromAssemblyV1 } from './context-manifest'
 import { createAgentRunCheckpointV1, readLatestVerifiedAgentRunCheckpointV1 } from './checkpoint'
+import { parseAgentRunEventV1 } from './event-schema'
 import { createVerificationReceiptV1 } from './verification-receipt'
-import { hashCanonicalValue } from './hash'
+import { hashCanonicalValue, hashCanonicalValueInTransactionV1 } from './hash'
+import { recordCreationModelRequestV1, recordCreationModelResponseV1, recordUnavailableCreationResponseV1 } from './creation-response-evidence'
 
 export const CHARACTER_RELATIONSHIP_STEP_ID_V1 = 'character:relationships' as const
 export const CHARACTER_RELATIONSHIP_VERIFIER_SET_V1 = 'character-relationships-terminal-v1' as const
@@ -60,6 +65,13 @@ interface CharacterRelationshipAdoptionIntentV1 {
   candidate: CharacterRelationshipCandidateV1
   selectedIndexes: number[]
   intentHash: string
+  authorOperation?: string
+}
+
+export interface CharacterRelationshipAuthorityV1 {
+  expectedLastSequence: number
+  authorOperation: string
+  assertCurrent: (transaction?: Transaction) => Promise<void>
 }
 
 type RunAI = (messages: ChatMessage[]) => Promise<string>
@@ -140,10 +152,34 @@ function stableRelation(row: CharacterRelation) {
   }
 }
 
-async function baseline(scope: WorkspaceScope, worldGroupId: number | null) {
+function exactAdoptedRelation(approved: MatchedRelation, row: CharacterRelation) {
+  return row.fromCharacterId === approved.fromCharacterId && row.toCharacterId === approved.toCharacterId
+    && row.relationType === approved.type && (row.label ?? '') === approved.label && (row.description ?? '') === approved.description
+    && row.isBidirectional === approved.bidirectional
+}
+
+async function assertRelationshipWriteHead(transaction: Transaction, snapshot: AgentRunSnapshotV1, scope: WorkspaceScope) {
+  const latest = await transaction.table<AgentRunRecord, number>('agentRuns').get(snapshot.run.id)
+  if (latest?.lastSequence !== snapshot.projection.lastSequence || latest.projectionHash !== snapshot.run.projectionHash
+    || latest.contractHash !== snapshot.run.contractHash || latest.workId !== scope.workId) throw new Error('关系确认状态已变化。')
+}
+
+function appendRelationshipDecision(transaction: Transaction, snapshot: AgentRunSnapshotV1,
+  type: 'adoption.committed' | 'confirmation.recorded' | 'run.cancelled', payload: unknown) {
+  return appendPrivilegedAgentRunEventInTransactionV1(snapshot, parseAgentRunEventV1({
+    version: 1, runId: snapshot.run.id, sequence: snapshot.projection.lastSequence + 1, generation: snapshot.projection.generation,
+    projectId: snapshot.run.projectId, worldGroupId: snapshot.run.worldGroupId ?? null, contractHash: snapshot.projection.contractHash,
+    type, payload, createdAt: Date.now(),
+  }), undefined, transaction)
+}
+
+async function baseline(scope: WorkspaceScope, worldGroupId: number | null, transaction?: Transaction) {
+  const read = <T>(name: 'characters' | 'characterRelations') => transaction
+    ? readWorkContentRevisionRowsInTransactionV1<T>(transaction, scope, name, { owner: 'world' })
+    : readOwnedRows<T>(scope, name, { owner: 'world' })
   const [characters, relations] = await Promise.all([
-    readOwnedRows<Character>(scope, 'characters', { owner: 'world' }),
-    readOwnedRows<CharacterRelation>(scope, 'characterRelations', { owner: 'world' }),
+    read<Character>('characters'),
+    read<CharacterRelation>('characterRelations'),
   ])
   const orderedCharacters = characters
     .filter(character => character.isCrossWorld || (character.homeWorldGroupId ?? null) === worldGroupId)
@@ -155,9 +191,13 @@ async function baseline(scope: WorkspaceScope, worldGroupId: number | null) {
   return {
     characters: orderedCharacters,
     relations: orderedRelations,
-    rosterHash: await hashCanonicalValue(orderedCharacters.map(stableCharacter)),
-    relationHash: await hashCanonicalValue(orderedRelations.map(stableRelation)),
+    rosterHash: hashCanonicalValueInTransactionV1(orderedCharacters.map(stableCharacter)),
+    relationHash: hashCanonicalValueInTransactionV1(orderedRelations.map(stableRelation)),
   }
+}
+
+export function readCharacterRelationshipBaselineV1(scope: WorkspaceScope, worldGroupId: number | null) {
+  return baseline(scope, worldGroupId)
 }
 
 async function parseCandidate(value: unknown): Promise<CharacterRelationshipCandidateV1> {
@@ -188,6 +228,7 @@ async function parseResumeState(value: unknown): Promise<{
       || new Set(row.selectedIndexes).size !== row.selectedIndexes.length
       || row.selectedIndexes.some((index: number, position: number) => position > 0 && row.selectedIndexes[position - 1] >= index)
       || !/^[a-f0-9]{64}$/.test(row.intentHash)
+      || (row.authorOperation !== undefined && !/^[a-f0-9]{64}$/.test(row.authorOperation))
     ) throw new Error('角色关系采纳意图检查点无效。')
     const candidate = await parseCandidate(row.candidate)
     if (row.selectedIndexes.some((index: number) => index >= candidate.relations.length)) {
@@ -196,6 +237,7 @@ async function parseResumeState(value: unknown): Promise<{
     const body = {
       version: 1 as const, kind: 'character-relationship-adoption-intent' as const, portable: false as const,
       candidate, selectedIndexes: row.selectedIndexes,
+      ...(row.authorOperation && { authorOperation: row.authorOperation }),
     }
     if (await hashCanonicalValue(body) !== row.intentHash) throw new Error('角色关系采纳意图 hash 不匹配。')
     return { candidate, intent: row as CharacterRelationshipAdoptionIntentV1 }
@@ -253,6 +295,7 @@ export async function generateCharacterRelationshipCandidateV1(input: {
   aiConfig?: AIConfig
   authorRequest?: string
   assertBeforeDispatch?: () => Promise<void>
+  onRunPrepared?: (runId: number) => Promise<void>
   signal?: AbortSignal
 }): Promise<CharacterRelationshipCandidateRunV1> {
   const before = await baseline(input.scope, input.worldGroupId)
@@ -260,6 +303,7 @@ export async function generateCharacterRelationshipCandidateV1(input: {
   let snapshot = await createAgentRunV1({
     scope: input.scope, worldGroupId: input.worldGroupId, contract: contract(input.scope, input.worldGroupId),
   })
+  await input.onRunPrepared?.(snapshot.run.id)
   snapshot = await append(input.scope, snapshot, 'step.scheduled', { stepId: CHARACTER_RELATIONSHIP_STEP_ID_V1 })
   snapshot = await append(input.scope, snapshot, 'step.started', { stepId: CHARACTER_RELATIONSHIP_STEP_ID_V1, attempt: 1 })
   const assembled = await assembleContext({
@@ -276,7 +320,7 @@ export async function generateCharacterRelationshipCandidateV1(input: {
   })
   const tpl = usePromptStore.getState().getActive('relation.extract')
   const { messages } = renderPrompt(tpl, {
-    projectName: (await db.projects.get(input.scope.projectId))?.name ?? '未命名项目',
+    projectName: (await db.works.get(input.scope.workId))?.title ?? '未命名作品',
     characterList: assembled.segments.find(segment => segment.label === '角色档案')?.content ?? '',
     outlineSummary: assembled.segments.find(segment => segment.label === '大纲标题与摘要（分析）')?.content ?? '',
     chapterContent: assembled.segments.find(segment => segment.label === '已写章节正文（分析摘录）')?.content ?? '',
@@ -286,9 +330,11 @@ export async function generateCharacterRelationshipCandidateV1(input: {
   snapshot = await append(input.scope, snapshot, 'model.requested', {
     stepId: CHARACTER_RELATIONSHIP_STEP_ID_V1, attempt: 1, bindingHash: await hashCanonicalValue(binding),
   })
+  const model = await recordCreationModelRequestV1({ scope: input.scope, snapshot, stepId: CHARACTER_RELATIONSHIP_STEP_ID_V1,
+    attempt: 1, contextManifestHash: manifest.manifestHash, messages })
+  snapshot = model.snapshot
   let raw: string
-  const dispatchResult: ChatResult | undefined = input.assertBeforeDispatch
-    ? { beforeModelDispatch: input.assertBeforeDispatch } : undefined
+  const dispatchResult: ChatResult = { beforeModelDispatch: input.assertBeforeDispatch }
   try {
     if (input.runAI && input.assertBeforeDispatch) {
       try { await input.assertBeforeDispatch() }
@@ -297,8 +343,11 @@ export async function generateCharacterRelationshipCandidateV1(input: {
     raw = await (input.runAI
       ? input.runAI(messages)
       : chat(messages, input.aiConfig!, { category: 'relation.extract', projectId: input.scope.projectId },
-        input.signal, ...(dispatchResult ? [dispatchResult] as const : [] as const)))
+        input.signal, dispatchResult))
   } catch (cause) {
+    const observation = await recordUnavailableCreationResponseV1({ snapshot, request: model.request, result: dispatchResult, error: cause })
+    snapshot = observation.snapshot
+    if (observation.persistenceFailures.length) throw observation.report
     const cancelled = modelDispatchWasCancelledV1(dispatchResult)
     if (cause instanceof ModelDispatchGuardRejectedV1 || cancelled) {
       // A prepared request intent exists, but no dispatcher was entered.
@@ -309,6 +358,7 @@ export async function generateCharacterRelationshipCandidateV1(input: {
     }
     throw cause
   }
+  snapshot = await recordCreationModelResponseV1({ snapshot, request: model.request, raw, result: dispatchResult })
   const outputHash = await hashCanonicalValue({ raw })
   snapshot = await append(input.scope, snapshot, 'model.responded', {
     stepId: CHARACTER_RELATIONSHIP_STEP_ID_V1, attempt: 1, outputHash,
@@ -326,6 +376,27 @@ export async function generateCharacterRelationshipCandidateV1(input: {
   })
   const saved = await createAgentRunCheckpointV1({ scope: input.scope, runId: snapshot.run.id, resumePayload: candidate })
   return { snapshot: saved.snapshot, candidate }
+}
+
+export async function readCharacterRelationshipRunV1(scope: WorkspaceScope, runId: number) {
+  const snapshot = await readAgentRunV1(scope, runId)
+  if (snapshot.contract.executionBindings?.length !== 1 || snapshot.contract.executionBindings[0].skillId !== 'character.relationships') {
+    throw new Error('运行不属于原生角色关系提取。')
+  }
+  const step = snapshot.projection.steps[CHARACTER_RELATIONSHIP_STEP_ID_V1]
+  const saved = step?.candidateHash ? await latestState(scope, runId) : null
+  if (saved && saved.candidate.candidateHash !== step.candidateHash) throw new Error('候选与原关系运行不匹配。')
+  return { snapshot, step, candidate: saved?.candidate ?? null, intent: saved?.intent ?? null }
+}
+
+export async function readAdoptedCharacterRelationshipsV1(scope: WorkspaceScope, runId: number) {
+  const { snapshot, candidate, intent } = await readCharacterRelationshipRunV1(scope, runId)
+  if (!candidate || !intent || snapshot.projection.state !== 'completed' || !snapshot.projection.terminalReceiptHash) return undefined
+  const { relations } = await baseline(scope, snapshot.run.worldGroupId ?? null)
+  const rows = intent.selectedIndexes.filter(index => !candidate.relations[index].isDuplicate)
+    .map(index => relations.find(row => exactAdoptedRelation(candidate.relations[index], row)))
+  if (rows.some(row => !row || row.id == null)) return undefined
+  return { relations: rows.map(row => ({ ...stableRelation(row!), relationId: row!.id! })), receiptHash: snapshot.projection.terminalReceiptHash }
 }
 
 /** Recover the latest pending candidate for the current Work. */
@@ -358,12 +429,16 @@ export async function adoptCharacterRelationshipCandidateV1(input: {
   scope: WorkspaceScope
   runId: number
   selectedIndexes: number[]
+  authority?: CharacterRelationshipAuthorityV1
   onDurableBoundary?: (
     boundary: CharacterRelationshipAdoptionBoundaryV1,
     snapshot: AgentRunSnapshotV1,
   ) => void | Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; receiptHash: string; written: number }> {
   let snapshot = await readAgentRunV1(input.scope, input.runId)
+  const { authority } = input
+  if (authority && authority.expectedLastSequence !== snapshot.projection.lastSequence) throw new Error('角色关系原运行序号已变化。')
+  await authority?.assertCurrent()
   const { candidate, intent: persistedIntent } = await latestState(input.scope, input.runId)
   let intent = persistedIntent
   const indexes = [...new Set(input.selectedIndexes)].sort((left, right) => left - right)
@@ -373,6 +448,7 @@ export async function adoptCharacterRelationshipCandidateV1(input: {
   if (intent && JSON.stringify(intent.selectedIndexes) !== JSON.stringify(indexes)) {
     throw new Error('角色关系采纳选择与冻结意图不一致。')
   }
+  if (authority && intent?.authorOperation && intent.authorOperation !== authority.authorOperation) throw new Error('角色关系采纳属于另一项作者决定。')
   const selected = indexes.map(index => candidate.relations[index]).filter(relation => !relation.isDuplicate)
   if (!selected.length) throw new Error('选中项均为已存在关系。')
   const step = snapshot.projection.steps[CHARACTER_RELATIONSHIP_STEP_ID_V1]
@@ -396,12 +472,14 @@ export async function adoptCharacterRelationshipCandidateV1(input: {
       const body = {
         version: 1 as const, kind: 'character-relationship-adoption-intent' as const, portable: false as const,
         candidate, selectedIndexes: indexes,
+        ...(authority && { authorOperation: authority.authorOperation }),
       }
       intent = { ...body, intentHash: await hashCanonicalValue(body) }
       const saved = await createAgentRunCheckpointV1({ scope: input.scope, runId: snapshot.run.id, resumePayload: intent })
       snapshot = saved.snapshot
       await input.onDurableBoundary?.('intent.checkpoint', snapshot)
     }
+    await authority?.assertCurrent()
     snapshot = await append(input.scope, snapshot, 'confirmation.recorded', {
       stepId: CHARACTER_RELATIONSHIP_STEP_ID_V1, candidateHash: candidate.candidateHash, decision: 'adopt',
     })
@@ -416,38 +494,54 @@ export async function adoptCharacterRelationshipCandidateV1(input: {
   let adoptionHash = snapshot.projection.steps[CHARACTER_RELATIONSHIP_STEP_ID_V1]?.adoptionHash
   let currentState = await baseline(input.scope, snapshot.run.worldGroupId ?? null)
   let formal = currentState.relations
-  const characters = currentState.characters
   if (!adoptionHash) {
-    await adopt({
-      projectId: input.scope.projectId, scope: input.scope, target: 'characterRelations', mode: 'add-many',
-      data: selected.map(relation => ({
-        fromCharacterId: relation.fromCharacterId, toCharacterId: relation.toCharacterId,
-        relationType: relation.type, label: relation.label, description: relation.description,
-        isBidirectional: relation.bidirectional,
-      })),
-    })
-    currentState = await baseline(input.scope, snapshot.run.worldGroupId ?? null)
-    formal = currentState.relations
-    for (const relation of selected) {
-      const row = formal.find(currentRow => (
-        currentRow.relationType === relation.type
-        && currentRow.fromCharacterId === relation.fromCharacterId
-        && currentRow.toCharacterId === relation.toCharacterId
-      ))
-      if (!row) throw new Error('角色关系正式写入终验失败。')
-      await syncRelationToCharacterFields({ projectId: input.scope.projectId, scope: input.scope, relation: row, characters })
-    }
-    await input.onDurableBoundary?.('formal.written', snapshot)
-    adoptionHash = await hashCanonicalValue({
+    const nextAdoptionHash = hashCanonicalValueInTransactionV1({
       intentHash: intent.intentHash,
       selected: selected.map(relation => ({
         fromCharacterId: relation.fromCharacterId, toCharacterId: relation.toCharacterId,
         relationType: relation.type,
       })),
     })
-    snapshot = await append(input.scope, snapshot, 'adoption.committed', {
-      stepId: CHARACTER_RELATIONSHIP_STEP_ID_V1, candidateHash: candidate.candidateHash, adoptionHash,
-    })
+    const payload = { stepId: CHARACTER_RELATIONSHIP_STEP_ID_V1, candidateHash: candidate.candidateHash, adoptionHash: nextAdoptionHash }
+    const writeFormal = async (transaction?: Transaction) => {
+      if (transaction && authority) {
+        await authority.assertCurrent(transaction)
+        await assertRelationshipWriteHead(transaction, snapshot, input.scope)
+        currentState = await baseline(input.scope, snapshot.run.worldGroupId ?? null, transaction)
+        if (currentState.rosterHash !== candidate.rosterHash || currentState.relationHash !== candidate.relationHash) throw new Error('角色或关系基线已变化。')
+      }
+      await adopt({
+        projectId: input.scope.projectId, scope: input.scope, target: 'characterRelations', mode: 'add-many',
+        data: selected.map(relation => ({
+          fromCharacterId: relation.fromCharacterId, toCharacterId: relation.toCharacterId,
+          relationType: relation.type, label: relation.label, description: relation.description,
+          isBidirectional: relation.bidirectional,
+        })),
+      }, transaction && { transaction, bindCharacterRelationshipsTransaction: true })
+      currentState = await baseline(input.scope, snapshot.run.worldGroupId ?? null, transaction)
+      formal = currentState.relations
+      for (const relation of selected) {
+        const row = formal.find(currentRow => exactAdoptedRelation(relation, currentRow))
+        if (!row) throw new Error('角色关系正式写入终验失败。')
+        await syncRelationToCharacterFields({ projectId: input.scope.projectId, scope: input.scope, relation: row, characters: currentState.characters }, transaction)
+        if (transaction) {
+          const refreshed = (await transaction.table<Character, number>('characters').bulkGet([row.fromCharacterId, row.toCharacterId]))
+            .filter((character): character is Character => character !== undefined)
+          if (refreshed.length !== 2 || buildRelationshipFieldPatches({ projectId: input.scope.projectId, relation: row, characters: refreshed }).length) {
+            throw new Error('未能确认原角色资料的关系同步。')
+          }
+        }
+      }
+      await input.onDurableBoundary?.('formal.written', snapshot)
+      if (!transaction || !authority) return append(input.scope, snapshot, 'adoption.committed', payload)
+      const next = await appendRelationshipDecision(transaction, snapshot, 'adoption.committed', payload)
+      await authority.assertCurrent(transaction)
+      return next
+    }
+    snapshot = authority
+      ? await db.transaction('rw', scopeTransactionTables(...projectScopedTables().map(spec => spec.table)), transaction => Dexie.waitFor(writeFormal(transaction)))
+      : await writeFormal()
+    adoptionHash = nextAdoptionHash
     await input.onDurableBoundary?.('adoption.committed', snapshot)
   }
   if (snapshot.projection.steps[CHARACTER_RELATIONSHIP_STEP_ID_V1]?.status === 'running') {
@@ -483,13 +577,24 @@ export async function adoptCharacterRelationshipCandidateV1(input: {
 export async function rejectCharacterRelationshipCandidateV1(input: {
   scope: WorkspaceScope
   runId: number
+  authority?: CharacterRelationshipAuthorityV1
 }): Promise<AgentRunSnapshotV1> {
   let snapshot = await readAgentRunV1(input.scope, input.runId)
   const { candidate } = await latestState(input.scope, input.runId)
   if (snapshot.projection.state !== 'awaiting_confirmation') throw new Error('角色关系候选不在等待确认状态。')
-  snapshot = await append(input.scope, snapshot, 'confirmation.recorded', {
-    stepId: CHARACTER_RELATIONSHIP_STEP_ID_V1, candidateHash: candidate.candidateHash, decision: 'reject',
+  const { authority } = input
+  if (authority && authority.expectedLastSequence !== snapshot.projection.lastSequence) throw new Error('角色关系原运行序号已变化。')
+  const payload = { stepId: CHARACTER_RELATIONSHIP_STEP_ID_V1, candidateHash: candidate.candidateHash, decision: 'reject' }
+  if (!authority) {
+    snapshot = await append(input.scope, snapshot, 'confirmation.recorded', payload)
+    return append(input.scope, snapshot, 'run.cancelled', { reason: 'author-rejected-character-relationships' })
+  }
+  return db.transaction('rw', scopeTransactionTables(db.agentRuns, db.agentRunEvents), async transaction => {
+    await authority.assertCurrent(transaction)
+    await assertRelationshipWriteHead(transaction, snapshot, input.scope)
+    const confirmed = await appendRelationshipDecision(transaction, snapshot, 'confirmation.recorded', payload)
+    const rejected = await appendRelationshipDecision(transaction, confirmed, 'run.cancelled', { reason: `author-rejected-character-relationships:${authority.authorOperation}` })
+    await authority.assertCurrent(transaction)
+    return rejected
   })
-  snapshot = await append(input.scope, snapshot, 'run.cancelled', { reason: 'author-rejected-character-relationships' })
-  return snapshot
 }

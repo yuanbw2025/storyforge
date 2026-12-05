@@ -32,6 +32,7 @@ const roleModule: Record<Character['roleWeight'], string> = {
 
 export type CharacterReview = {
   label: string; before?: Record<string, unknown>; after?: Record<string, unknown>;
+  originalText?: string
   links?: { field: string; id: number; title: string }[]
   affected?: { table: string; id: number; title: string; action?: 'delete' | 'detach'; fields?: string[] }[]
 }

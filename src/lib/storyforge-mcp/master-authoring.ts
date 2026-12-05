@@ -59,7 +59,7 @@ export async function readMcpMasterAuthoringSource(owner: WorkspaceOwnershipReso
     pendingRunId: pendingSkill ? pending.durableRunId ?? null : null, pendingOtherCandidate: !!pending && !pendingSkill }
 }
 
-async function readMcpOriginalResponses(projectId: number, snapshot: Awaited<ReturnType<typeof readAgentRunV1>>, stepId: string) {
+export async function readMcpOriginalResponses(projectId: number, snapshot: Awaited<ReturnType<typeof readAgentRunV1>>, stepId: string) {
   const responses: { responseHash: string; attempt: number; raw: string }[] = []
   for (const event of snapshot.events) {
     if (event.type !== 'evidence.artifact.recorded' || event.payload.artifactKind !== 'raw-response' || event.payload.stepId !== stepId) continue

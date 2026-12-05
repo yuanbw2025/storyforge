@@ -12179,6 +12179,129 @@ test('MCP saves native character relationships and binds confirmation to both Wo
   } finally { await client.close() }
 })
 
+test('MCP extracts native relationships from an authorized World group and resumes the exact selection', async ({ page }) => {
+  test.setTimeout(80_000)
+  const baseUrl = 'https://relationships-mcp.invalid/v1'
+  const model = 'relationships-fixture-model'
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'relationship-fixture-only',
+      model, baseUrl, temperature: 0, maxTokens: 4096 }))
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 64_000)
+  await openHome(page)
+  const { projectId } = await createFixture(page, 'world-engine', '双湾人物档案')
+  const fixture = await page.evaluate(async projectId => {
+    const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+    const { updateWorkspace } = await load<typeof import('../../src/lib/workspace/works')>('/storyforge/src/lib/workspace/works.ts')
+    const { resolveScopeLike } = await load<typeof import('../../src/lib/workspace/scope')>('/storyforge/src/lib/workspace/scope.ts')
+    const { useWorldGroupStore } = await load<typeof import('../../src/stores/world-group')>('/storyforge/src/stores/world-group.ts')
+    const { useCharacterStore } = await load<typeof import('../../src/stores/character')>('/storyforge/src/stores/character.ts')
+    const scope = await resolveScopeLike(projectId)
+    await updateWorkspace(projectId, { enableMultiWorld: true })
+    const create = (name: string, order: number) => useWorldGroupStore.getState().createGroup({ projectId, name, description: '', type: 'custom', order }, scope)
+    const worldGroupId = await create('北岸', 1)
+    const otherGroupId = await create('南岸', 2)
+    const add = (name: string, homeWorldGroupId: number) => useCharacterStore.getState().addCharacter({ projectId, name, homeWorldGroupId,
+      roleWeight: 'main', moralAxis: 'good', orderAxis: 'neutral', shortDescription: '', appearance: '', personality: '', background: '',
+      motivation: '', abilities: '', relationships: '', arc: '' })
+    return { worldGroupId, a: await add('守灯人', worldGroupId), b: await add('摆渡人', worldGroupId),
+      c: await add('巡桥员', worldGroupId), outsider: await add('另湾的同名客人', otherGroupId) }
+  }, projectId)
+  const evidence = [{ char1: '守灯人', char2: '摆渡人', type: 'ally', label: '共护北岸', description: '两人轮班护送渡船。', bidirectional: true },
+    { char1: '摆渡人', char2: '巡桥员', type: 'rival', label: '争取桥权', description: '两人对桥岗位的安排存在分歧。', bidirectional: false }]
+  const raw = '\r\n ' + JSON.stringify(evidence, null, 2) + '\r\n '
+  let calls = 0
+  await page.route(baseUrl + '/chat/completions', async route => {
+    const wire = route.request().postDataJSON()
+    expect(wire).toMatchObject({ model })
+    expect(JSON.stringify(wire.messages)).toContain('守灯人')
+    expect(JSON.stringify(wire.messages)).not.toContain('另湾的同名客人')
+    calls += 1
+    await route.fulfill({ json: { choices: [{ message: { content: raw }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 55, completion_tokens: 91, total_tokens: 146 } } })
+  })
+  await page.goto('./home/settings?project=' + projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  try {
+    expect((await invoke(client, 'character_relation_extract_source')).result).toMatchObject({ requiresGroup: true })
+    const source = (await invoke(client, 'character_relation_extract_source', { worldGroupId: fixture.worldGroupId })).result!
+    expect(source).toMatchObject({ characterCount: 3, relationCount: 0 })
+    const start = await invoke(client, 'character_relation_extract_start', { worldGroupId: fixture.worldGroupId,
+      expectedRevision: source.expectedRevision, requestKey: 'native-relationship-extract', authorInstruction: '提取北岸明确出现的关系。' })
+    expect(start.state, JSON.stringify(start)).toBe('awaiting_author')
+    expect(calls).toBe(0)
+    await approve()
+    const generated = await waitForOperation(client, start.operationId!, 'candidate_ready')
+    const { runId, candidateHash, lastSequence: expectedLastSequence, originalResponses } = generated.result!
+    expect(generated.result).toMatchObject({ worldGroupId: fixture.worldGroupId, count: 2, selectedIndexes: null })
+    expect((await invoke(client, 'character_relation_list')).result?.relations).toEqual([])
+    const responseHash = (originalResponses as { responseHash: string }[])[0].responseHash
+    const readReply = await invoke(client, 'character_relation_extract_read', { runId, expectedLastSequence, requestKey: 'native-relationship-original',
+      part: { kind: 'response', responseHash } })
+    expect(readReply.state).toBe('awaiting_author')
+    await approve()
+    const reply = await waitForOperation(client, readReply.operationId!, 'completed')
+    expect((await readMcpAttachment(client, reply.result?.attachment as McpTestAttachment)).toString('utf8')).toBe(raw)
+    const fault = (enable: boolean) => page.evaluate(async enable => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const holder = window as Window & { relationFailureHook?: () => void }
+      if (enable) {
+        holder.relationFailureHook = () => { throw new Error('Simulated original character-field write interruption') }
+        db.characters.hook('updating', holder.relationFailureHook)
+      } else if (holder.relationFailureHook) db.characters.hook('updating').unsubscribe(holder.relationFailureHook)
+    }, enable)
+    await fault(true)
+    const accepting = await invoke(client, 'character_relation_extract_change', { runId, expectedLastSequence, candidateHash,
+      requestKey: 'native-relationship-one-approved', decision: { kind: 'adopt', indexes: [0] } })
+    expect(accepting.state).toBe('awaiting_author')
+    await expect(dialog).toContainText('共护北岸')
+    await expect(dialog).not.toContainText('争取桥权')
+    await approve()
+    const pending = await waitForOperation(client, accepting.operationId!, 'needs_verification', 12_000)
+    expect(pending.result).toMatchObject({ runId, selectedIndexes: [0] })
+    expect((await invoke(client, 'character_relation_list')).result?.relations).toEqual([])
+    await fault(false)
+    const resuming = await invoke(client, 'character_relation_extract_change', { runId, expectedLastSequence: pending.result?.lastSequence, candidateHash,
+      requestKey: 'native-relationship-resume-original', decision: { kind: 'resume', originalOperationId: accepting.operationId } })
+    expect(resuming.state, JSON.stringify(resuming)).toBe('awaiting_author')
+    await approve()
+    await expect.poll(async () => (await invoke(client, 'operation_get', { operationId: resuming.operationId })).state,
+      { timeout: 10_000 }).toMatch(/^(committed|needs_verification|conflict|failed)$/)
+    const adopted = await invoke(client, 'operation_get', { operationId: resuming.operationId })
+    expect(adopted.state, JSON.stringify(adopted)).toBe('committed')
+    expect(adopted.result).toMatchObject({ runId, selectedIndexes: [0], receiptHash: expect.any(String), relations: [
+      { relationId: expect.any(Number), label: '共护北岸', fromCharacterId: fixture.a, toCharacterId: fixture.b, isBidirectional: true },
+    ] })
+    expect((await waitForOperation(client, accepting.operationId!, 'committed')).result).toEqual(adopted.result)
+    const fields = await page.evaluate(async fixture => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      return (await db.characters.bulkGet([fixture.a, fixture.b, fixture.c, fixture.outsider])).map(character => character?.relationships)
+    }, fixture)
+    expect(fields).toEqual([expect.stringContaining('摆渡人'), expect.stringContaining('守灯人'), '', ''])
+    expect(calls).toBe(1)
+    const nextSource = (await invoke(client, 'character_relation_extract_source', { worldGroupId: fixture.worldGroupId })).result!
+    const second = await invoke(client, 'character_relation_extract_start', { worldGroupId: fixture.worldGroupId,
+      expectedRevision: nextSource.expectedRevision, requestKey: 'native-relationship-extract-reject' })
+    expect(second.state).toBe('awaiting_author')
+    await approve()
+    const next = await waitForOperation(client, second.operationId!, 'candidate_ready')
+    const rejecting = await invoke(client, 'character_relation_extract_change', { requestKey: 'native-relationship-reject', runId: next.result?.runId,
+      expectedLastSequence: next.result?.lastSequence, candidateHash: next.result?.candidateHash, decision: { kind: 'reject' } })
+    expect(rejecting.state).toBe('awaiting_author')
+    await approve()
+    const rejected = await waitForOperation(client, rejecting.operationId!, 'cancelled', 12_000)
+    await simulateMcpReplyLoss(page, rejecting.operationId!)
+    expect((await waitForOperation(client, rejecting.operationId!, 'cancelled')).result).toEqual(rejected.result)
+    expect((await invoke(client, 'character_relation_list')).result?.relations).toHaveLength(1)
+    expect(calls).toBe(2)
+  } finally { await client.close() }
+})
+
 test('MCP writes native Work story arcs and detaches a removed stage from verified progress', async ({ page }) => {
   test.setTimeout(80_000)
   await openHome(page)
