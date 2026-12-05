@@ -13073,6 +13073,114 @@ test('MCP runs the native story arc Skill for one stage and preserves its origin
   } finally { await client.close() }
 })
 
+test('MCP binds native registered sources and exact fields to one scoped node run', async ({ page }) => {
+  test.setTimeout(80_000)
+  await openHome(page)
+  const owner = await createFixture(page, 'independent-work', '北岸记事')
+  const foreign = await createFixture(page, 'independent-work', '独立外部小说')
+  const exactBefore = '北岸第一声由木钟发出。'
+  const exactAfter = '北岸第一声由铜钟发出。'
+  const hidden = '已停用的石室结构，只能留在原资料。'
+  const otherGroup = '南岸的火警来自另一世界组。'
+  const otherWork = '另一部小说的沙湾记忆不可混入。'
+  const fixture = await page.evaluate(async ({ owner, foreign, exactBefore, hidden, otherGroup, otherWork }) => {
+    const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+    const { db } = await load<typeof import('../../src/lib/db/schema')>('/storyforge/src/lib/db/schema.ts')
+    const { resolveScopeLike, stampNewRecord } = await load<typeof import('../../src/lib/workspace/scope')>('/storyforge/src/lib/workspace/scope.ts')
+    const { useWorldGroupStore } = await load<typeof import('../../src/stores/world-group')>('/storyforge/src/stores/world-group.ts')
+    const { useNodeFlowStore } = await load<typeof import('../../src/stores/node-flow')>('/storyforge/src/stores/node-flow.ts')
+    const { AUTHORING_NODE_BY_ID, instantiateAuthoringNode } = await load<typeof import('../../src/lib/node-authoring/catalog')>('/storyforge/src/lib/node-authoring/catalog.ts')
+    const { emptyAuthoringGraph } = await load<typeof import('../../src/lib/node-authoring/contracts')>('/storyforge/src/lib/node-authoring/contracts.ts')
+    const { makeRagEntryKey, updateRagFieldPolicy } = await load<typeof import('../../src/lib/retrieval/rag-library')>('/storyforge/src/lib/retrieval/rag-library.ts')
+    const scope = await resolveScopeLike(owner.projectId)
+    const foreignScope = await resolveScopeLike(foreign.projectId)
+    const groups = useWorldGroupStore.getState()
+    await groups.enableMultiWorld(scope, { assertCurrent: async () => {}, record: async () => {} })
+    const makeGroup = (name: string, order: number) => groups.createGroup({ projectId: scope.projectId, name, order, description: '', type: 'traversal', icon: '🌐' }, scope)
+    const group = await makeGroup('北岸', 1), south = await makeGroup('南岸', 2)
+    const seed = async (scope: typeof foreignScope, worldGroupId: number | null, worldOrigin: string, worldStructure = '') => {
+      const row = stampNewRecord<import('../../src/lib/types/worldview').Worldview>(scope, 'worldviews', { projectId: scope.projectId, worldGroupId, worldOrigin, worldStructure,
+        createdAt: 1, updatedAt: 1 }, { owner: 'world' })
+      return { recordId: await db.worldviews.add(row), originKey: makeRagEntryKey(row.ragDocumentId!, 'worldOrigin'), structureKey: makeRagEntryKey(row.ragDocumentId!, 'worldStructure') }
+    }
+    const north = await seed(scope, group, exactBefore, hidden)
+    const southern = await seed(scope, south, otherGroup)
+    const external = await seed(foreignScope, null, otherWork)
+    await updateRagFieldPolicy({ projectId: owner.projectId, scope, tableName: 'worldviews', recordId: north.recordId,
+      fieldKey: 'worldStructure', patch: { enabled: false } })
+    const node = instantiateAuthoringNode(AUTHORING_NODE_BY_ID.get('source.project-context')!, 0, 'explicit-project-context')
+    const flowId = await useNodeFlowStore.getState().createFlow(owner.projectId, group, { graph: { ...emptyAuthoringGraph(), nodes: [node] } })
+    return { flowId, nodeId: node.id, group, north, southern, external }
+  }, { owner, foreign, exactBefore, hidden, otherGroup, otherWork })
+  await page.goto('./home/settings?project=' + owner.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const { flowId, nodeId } = fixture
+  const target = async () => ({ flowId, nodeId, expectedRevision: ((await invoke(client, 'node_flow_list')).result?.flows as { flowId: number; expectedRevision: string }[])
+    .find(row => row.flowId === flowId)!.expectedRevision })
+  const edit = async (requestKey: string, kind: string, keys: string[]) => {
+    const { expectedRevision } = await target()
+    return invoke(client, 'node_flow_edit', { flowId, expectedRevision, requestKey, edit: { kind: 'configure-context', nodeId, selection: { kind, keys } } })
+  }
+  try {
+    const registered = await invoke(client, 'node_context_catalog', { ...await target(), catalog: 'registered' })
+    expect(registered.result).toMatchObject({ worldGroupId: fixture.group,
+      registeredSources: expect.arrayContaining([expect.objectContaining({ key: 'worldview' })]) })
+    expect((await edit('reject-invented-node-context-source', 'registered', ['unchecked:database'])).state).toBe('invalid_input')
+    const regional = await edit('configure-registered-node-canon-source', 'registered', ['worldview'])
+    expect(regional.state).toBe('awaiting_author')
+    await approve()
+    await waitForOperation(client, regional.operationId!, 'committed')
+    const identity = await target()
+    const exact = await invoke(client, 'node_context_catalog', { ...identity, catalog: 'exact' })
+    const serialized = JSON.stringify(exact.result)
+    expect(exact.result).toMatchObject({ current: { kind: 'registered', sourceKeys: ['worldview'] },
+      fields: expect.arrayContaining([expect.objectContaining({ key: fixture.north.originKey, enabled: true })]) })
+    for (const privateValue of [exactBefore, hidden, otherGroup, otherWork, fixture.southern.originKey, fixture.external.originKey]) {
+      expect(serialized).not.toContain(privateValue)
+    }
+    expect((await invoke(client, 'node_context_catalog', { ...identity, catalog: 'exact', afterFieldKey: fixture.north.originKey, catalogRevision: '0'.repeat(64) })).state).toBe('conflict')
+    for (const [index, ineligible] of [fixture.north.structureKey, fixture.southern.originKey, fixture.external.originKey].entries()) {
+      expect((await edit(`reject-ineligible-node-rag-field-${index}`, 'exact', [ineligible])).state).toBe('not_available')
+    }
+    const stale = await edit('reject-stale-node-exact-source', 'exact', [fixture.north.originKey])
+    expect(stale.state).toBe('awaiting_author')
+    await expect(dialog).toContainText(fixture.north.originKey)
+    await page.evaluate(async ({ recordId, exactAfter }) => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      await db.worldviews.update(recordId, { worldOrigin: exactAfter, updatedAt: 2 })
+    }, { recordId: fixture.north.recordId, exactAfter })
+    await approve()
+    await waitForOperation(client, stale.operationId!, 'conflict')
+    const selecting = await edit('confirm-native-node-exact-source', 'exact', [fixture.north.originKey])
+    expect(selecting.state).toBe('awaiting_author')
+    await approve()
+    const configured = await waitForOperation(client, selecting.operationId!, 'committed')
+    await simulateMcpReplyLoss(page, selecting.operationId!)
+    expect((await waitForOperation(client, selecting.operationId!, 'committed')).result).toEqual(configured.result)
+    const selected = await target()
+    expect((await invoke(client, 'node_context_catalog', { ...selected, catalog: 'registered' })).result).toMatchObject({
+      current: { kind: 'exact', sourceKeys: ['ragSelection'], ragEntryKeys: [fixture.north.originKey] } })
+    const planInput = { flowId, expectedRevision: selected.expectedRevision, targetNodeId: nodeId }
+    const plan = await invoke(client, 'node_run_plan', planInput)
+    expect(plan.result).toMatchObject({ localExecution: true, estimatedAiCalls: 0 })
+    const starting = await invoke(client, 'node_run_start', { ...planInput, planHash: plan.result?.planHash, requestKey: 'run-native-node-with-exact-context' })
+    expect(starting.state).toBe('awaiting_author')
+    await approve()
+    const finished = await waitForOperation(client, starting.operationId!, 'completed')
+    const read = await invoke(client, 'node_run_read', { flowId, runId: finished.result?.runId, expectedRevision: finished.result?.expectedRevision,
+      requestKey: 'disclose-native-exact-node-context-result', part: 'results' })
+    expect(read.state).toBe('awaiting_author')
+    await approve()
+    const result = await waitForOperation(client, read.operationId!, 'completed')
+    const candidates = JSON.parse((await readMcpAttachment(client, result.result?.attachment as McpTestAttachment)).toString('utf8'))
+    expect(candidates[nodeId].output).toContain(exactAfter)
+    for (const unwanted of [exactBefore, hidden, otherGroup, otherWork]) expect(candidates[nodeId].output).not.toContain(unwanted)
+  } finally { await client.close() }
+})
+
 test('MCP groups, aligns, copies and lays out the original Work node canvas', async ({ page }) => {
   test.setTimeout(80_000)
   await openHome(page)

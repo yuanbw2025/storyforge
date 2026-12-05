@@ -80,6 +80,7 @@ import {
   groupAuthoringNodes,
   setAuthoringNodeFavorite,
 } from '../../lib/node-authoring/productivity'
+import { configureAuthoringProjectContext, readAuthoringProjectContextConfig, type AuthoringProjectContextSelection } from '../../lib/node-authoring/project-context'
 import {
   AUTHORING_OFFICIAL_TEMPLATES,
   buildOfficialAuthoringFlowForWork,
@@ -459,9 +460,8 @@ function NodeInspector(props: { readOnly?: boolean; node: AuthoringNodeInstance 
   const action = authoringDomainActionBindingV1(template)
   const updateNode = (patch: Partial<AuthoringNodeInstance>) => props.onChange({ ...props.graph, nodes: props.graph.nodes.map(item => item.id === node.id ? { ...item, ...patch } : item) })
   const updateConfig = (key: string, value: unknown) => updateNode({ config: { ...node.config, [key]: value } })
-  const sourceKeys = Array.isArray(node.config.sourceKeys) ? node.config.sourceKeys.filter((item): item is string => typeof item === 'string') : []
-  const ragEntryKeys = Array.isArray(node.config.ragEntryKeys) ? node.config.ragEntryKeys.filter((item): item is string => typeof item === 'string') : []
-  const selectionMode = node.config.selectionMode === 'exact' || (node.config.selectionMode == null && sourceKeys.includes('ragSelection')) ? 'exact' : 'registered'
+  const { kind: selectionMode, sourceKeys, ragEntryKeys } = readAuthoringProjectContextConfig(node.config)
+  const setContextSelection = (selection: AuthoringProjectContextSelection) => updateNode({ config: configureAuthoringProjectContext(node.config, selection) })
   return (
     <aside className="w-80 shrink-0 overflow-y-auto border-l border-border bg-bg-surface p-4">
       <fieldset disabled={props.readOnly} className="m-0 min-w-0 border-0 p-0">
@@ -472,12 +472,12 @@ function NodeInspector(props: { readOnly?: boolean; node: AuthoringNodeInstance 
       {template.writes?.target === 'characters' && template.writes.fields?.length === 1 && <CharacterBindingSelector node={node} projectId={props.projectId} worldGroupId={props.worldGroupId} fieldKey={template.writes.fields[0]} onChange={binding => updateNode({ binding })} />}
       {template.id === 'source.project-context' && <section className="mb-4 rounded border border-border bg-bg-base p-2">
         <div className="mb-2 grid grid-cols-2 rounded border border-border bg-bg-surface p-0.5 text-[10px]">
-          <button type="button" onClick={() => updateNode({ config: { ...node.config, selectionMode: 'exact', sourceKeys: ['ragSelection'] } })} className={`rounded px-2 py-1 ${selectionMode === 'exact' ? 'bg-accent text-white' : 'text-text-muted hover:bg-bg-hover'}`}>精确资料</button>
-          <button type="button" onClick={() => updateNode({ config: { ...node.config, selectionMode: 'registered', sourceKeys: sourceKeys.includes('ragSelection') ? ['worldview', 'storyCore'] : sourceKeys } })} className={`rounded px-2 py-1 ${selectionMode === 'registered' ? 'bg-accent text-white' : 'text-text-muted hover:bg-bg-hover'}`}>注册来源</button>
+          <button type="button" onClick={() => setContextSelection({ kind: 'exact', keys: ragEntryKeys })} className={`rounded px-2 py-1 ${selectionMode === 'exact' ? 'bg-accent text-white' : 'text-text-muted hover:bg-bg-hover'}`}>精确资料</button>
+          <button type="button" onClick={() => setContextSelection({ kind: 'registered', keys: sourceKeys.includes('ragSelection') ? ['worldview', 'storyCore'] : sourceKeys })} className={`rounded px-2 py-1 ${selectionMode === 'registered' ? 'bg-accent text-white' : 'text-text-muted hover:bg-bg-hover'}`}>注册来源</button>
         </div>
-        {selectionMode === 'exact' ? <RagEntrySelector projectId={props.projectId} worldGroupId={props.worldGroupId} selectedKeys={ragEntryKeys} onChange={keys => updateNode({ config: { ...node.config, selectionMode: 'exact', sourceKeys: ['ragSelection'], ragEntryKeys: keys } })} /> : <section>
+        {selectionMode === 'exact' ? <RagEntrySelector projectId={props.projectId} worldGroupId={props.worldGroupId} selectedKeys={ragEntryKeys} onChange={keys => setContextSelection({ kind: 'exact', keys })} /> : <section>
           <p className="mb-2 text-[10px] font-medium text-text-secondary">读取哪些登记来源</p>
-          <div className="max-h-48 space-y-1 overflow-y-auto">{CONTEXT_SOURCES.filter(source => source.key !== 'ragSelection').map(source => <label key={source.key} className="flex items-start gap-2 text-[10px] text-text-secondary"><input type="checkbox" checked={sourceKeys.includes(source.key)} onChange={() => updateConfig('sourceKeys', sourceKeys.includes(source.key) ? sourceKeys.filter(item => item !== source.key) : [...sourceKeys, source.key])} className="mt-0.5 accent-[var(--accent)]" /><span><span className="block">{source.label}</span><span className="block text-[9px] text-text-muted">{source.key}</span></span></label>)}</div>
+          <div className="max-h-48 space-y-1 overflow-y-auto">{CONTEXT_SOURCES.filter(source => source.key !== 'ragSelection').map(source => <label key={source.key} className="flex items-start gap-2 text-[10px] text-text-secondary"><input type="checkbox" checked={sourceKeys.includes(source.key)} onChange={() => setContextSelection({ kind: 'registered', keys: sourceKeys.includes(source.key) ? sourceKeys.filter(item => item !== source.key) : [...sourceKeys, source.key] })} className="mt-0.5 accent-[var(--accent)]" /><span><span className="block">{source.label}</span><span className="block text-[9px] text-text-muted">{source.key}</span></span></label>)}</div>
         </section>}
       </section>}
       {node.templateId === 'chapter.quality-review' && <QualityNodeActions projectId={props.projectId} worldGroupId={props.worldGroupId} node={node} inputs={props.qualityInputs} ready={props.qualityReady} />}

@@ -17,13 +17,16 @@ import { parseAuthoringGraph } from '../node-authoring/graph-codec'
 import { migrateLegacyWorkflowV1, previewLegacyWorkflowMigrationV1 } from '../node-authoring/legacy-workflow-migration'
 import { buildAuthoringOverviewGraph } from '../node-authoring/overview'
 import { alignAuthoringNodes, autoLayoutAuthoringGraph, copyAuthoringSubgraph, groupAuthoringNodes, setAuthoringNodeFavorite } from '../node-authoring/productivity'
+import { configureAuthoringProjectContext, readAuthoringProjectContextConfig } from '../node-authoring/project-context'
 import { AUTHORING_OFFICIAL_TEMPLATES, buildOfficialAuthoringFlowForWork } from '../node-authoring/templates'
 import { assertCurrentProductEntryV1 } from '../product/product-catalog'
+import { projectScopedTables } from '../registry/lifecycle'
 import type { NodeFlow, NodeRunRecord } from '../types'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertRecordInScope, readOwnedRows } from '../workspace/scope'
 import { readMcpSnapshotAuthorProof, writeMcpSnapshotEditReceipt } from './author-text'
 import { assertWorkspaceCommitAuthority, guardMcpTransaction, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
+import { describeMcpNodeProjectContext, prepareMcpNodeContextSelection, requireMcpNodeProjectContext } from './node-context'
 import { assertMcpOriginalAppendOwner } from './original-import'
 import { describeMcpRegisteredCascade, readMcpRegisteredCascade, verifyMcpRegisteredCascade, type McpCascadeReview } from './registered-cascade'
 import { inspectPromptWorkflow } from './prompt-workflows'
@@ -83,6 +86,18 @@ export async function readMcpNodeFlow(owner: Owner, input: Pick<Read, 'flowId' |
   const row = await requireFlow(owner, input.flowId)
   if (await hashCanonicalValue(row) !== input.expectedRevision) throw new McpActionError('conflict', 'Read the current native node graph revision.')
   return row
+}
+
+function parseMcpNodeCanvas(graphJson: string) {
+  try { return parseAuthoringGraph(graphJson) }
+  catch { throw new McpActionError('conflict', 'Open the original malformed node graph in StoryForge.') }
+}
+
+export async function getMcpNodeContextCatalog(owner: Owner, input: McpToolArguments['storyforge_node_context_catalog']) {
+  const flow = await readMcpNodeFlow(owner, input)
+  const node = requireMcpNodeProjectContext(parseMcpNodeCanvas(flow.graphJson), input.nodeId)
+  const group = await readGroup(owner, flow.worldGroupId)
+  return describeMcpNodeProjectContext({ scope: owner.scope, worldGroupId: group?.id ?? null }, node, input)
 }
 
 export function nativeNodeJsonForDisclosure(value: string) {
@@ -208,7 +223,7 @@ function editCanvasSelection(graph: AuthoringNodeGraph, edit: Extract<Edit['edit
   return { ...copied, before, after: { nodes: copies, internalConnections } }
 }
 
-function graphEdit(graph: AuthoringNodeGraph, edit: Exclude<Edit['edit'], { kind: 'rename' | 'apply-official-template' }>, operationId: string): CanvasEdit {
+function graphEdit(graph: AuthoringNodeGraph, edit: Exclude<Edit['edit'], { kind: 'rename' | 'apply-official-template' | 'configure-context' }>, operationId: string): CanvasEdit {
   if ('nodeIds' in edit) return editCanvasSelection(graph, edit)
   if (edit.kind === 'auto-layout') {
     const next = autoLayoutAuthoringGraph(graph)
@@ -283,9 +298,7 @@ export async function previewMcpNodeFlowEdit(owner: Owner, input: Edit, operatio
       before: { name: row.name, description: row.description }, after: { name: next.name, description: next.description } }
     return { row, group, next, review, changed: next.name !== row.name || next.description !== row.description }
   }
-  let graph: AuthoringNodeGraph
-  try { graph = parseAuthoringGraph(row.graphJson) }
-  catch { throw new McpActionError('conflict', 'Open the original malformed node graph in StoryForge.') }
+  const graph = parseMcpNodeCanvas(row.graphJson)
   if (edit.kind === 'apply-official-template') {
     const built = buildOfficialAuthoringFlowForWork(edit.templateId, owner.work.targetWordCount)
     if (!built) throw mcpUnavailable()
@@ -297,12 +310,21 @@ export async function previewMcpNodeFlowEdit(owner: Owner, input: Edit, operatio
     return { row, group, next, review, changed: next.graphJson !== row.graphJson || next.name !== row.name || next.description !== row.description,
       officialTemplateId: edit.templateId }
   }
-  const edited = graphEdit(graph, edit, operationId)
+  let edited: CanvasEdit
+  let contextRevision: string | null | undefined
+  if (edit.kind === 'configure-context') {
+    const node = requireMcpNodeProjectContext(graph, edit.nodeId)
+    const sourceSelection = await prepareMcpNodeContextSelection({ scope: owner.scope, worldGroupId: group?.id ?? null }, edit.selection)
+    contextRevision = sourceSelection.revision
+    const config = configureAuthoringProjectContext(node.config, edit.selection)
+    edited = { graph: { ...graph, nodes: graph.nodes.map(item => item.id === node.id ? { ...item, config } : item) }, nodeId: node.id,
+      before: readAuthoringProjectContextConfig(node.config), after: { kind: edit.selection.kind, sources: sourceSelection.sources } }
+  } else edited = graphEdit(graph, edit, operationId)
   const review: NodeFlowReview = { label: row.name, group: group?.name, action: edit.kind, before: edited.before, after: edited.after }
   const changed = canonicalStringify(graph) !== canonicalStringify(edited.graph)
   const graphJson = changed ? JSON.stringify({ ...JSON.parse(row.graphJson.trim() || '{}'), ...edited.graph }) : row.graphJson
   return { row, group, next: { ...row, graphJson }, review, changed, nodeId: edited.nodeId, edgeId: edited.edgeId,
-    groupId: edited.groupId, copiedNodeIds: edited.copiedNodeIds }
+    groupId: edited.groupId, copiedNodeIds: edited.copiedNodeIds, contextRevision }
 }
 
 export async function recoverMcpNodeFlowChange(owner: Owner, operationId: string) {
@@ -334,8 +356,9 @@ async function persistMcpNodeFlow(owner: Owner, auth: McpAuthorization, input: C
   const group = creating?.group ?? editing?.group
   const conflict = () => new McpActionError('conflict', 'The original graph, Work or World group changed after review.')
   const usesWordCount = usesWorkTemplateLength(input)
+  const context = 'edit' in input && input.edit.kind === 'configure-context' ? input.edit.selection : undefined
   const hash = creating?.approvalHash ?? await hashCanonicalValue({ revision: input.expectedRevision, group,
-    ...(usesWordCount && { wordCount: owner.work.targetWordCount }) })
+    ...(usesWordCount && { wordCount: owner.work.targetWordCount }), ...(context && { contextRevision: editing?.contextRevision }) })
   if (hash !== approvalHash) throw conflict()
   if (editing && !editing.changed) return { flowId: editing.row.id, changed: false, expectedRevision: input.expectedRevision }
   const assertCommitAuthority = () => assertWorkspaceCommitAuthority(auth)
@@ -344,6 +367,7 @@ async function persistMcpNodeFlow(owner: Owner, auth: McpAuthorization, input: C
   if (creating?.source && creating.source !== (await captureWorkspaceContentRevisionV1({ scope, worldGroupId: group?.id ?? null })).vectorHash) throw conflict()
   const authority: NodeFlowWriteAuthority = {
     scope,
+    ...(context?.kind === 'exact' && context.keys.length ? { tables: projectScopedTables().map(spec => spec.table) } : {}),
     assertCurrent: async transaction => {
       guardMcpTransaction(auth, transaction)
       await assertWorkspaceCommitAuthority(auth, transaction)
@@ -351,8 +375,10 @@ async function persistMcpNodeFlow(owner: Owner, auth: McpAuthorization, input: C
       const currentGroup = await readGroup(owner, group?.id)
       const revision = await Dexie.waitFor(hashCanonicalValue(baseline))
       const work = creating || usesWordCount ? await db.works.get(scope.workId) : undefined
+      const contextRevision = context ? (await prepareMcpNodeContextSelection({ scope, worldGroupId: currentGroup?.id ?? null }, context)).revision : undefined
       const current = { revision, group: currentGroup,
-        ...(creating && { source: creating.source }), ...((creating || usesWordCount) && { wordCount: work?.targetWordCount }) }
+        ...(creating && { source: creating.source }), ...((creating || usesWordCount) && { wordCount: work?.targetWordCount }),
+        ...(context && { contextRevision }) }
       if (await Dexie.waitFor(hashCanonicalValue(current)) !== approvalHash) throw conflict()
     },
     record: async (saved, transaction) => {
@@ -378,7 +404,8 @@ async function persistMcpNodeFlow(owner: Owner, auth: McpAuthorization, input: C
 export async function getMcpNodeFlowEditApproval(owner: Owner, input: Edit, operationId: string) {
   const plan = await previewMcpNodeFlowEdit(owner, input, operationId)
   return { review: plan.review, approvalHash: await hashCanonicalValue({ revision: input.expectedRevision, group: plan.group,
-    ...(usesWorkTemplateLength(input) && { wordCount: owner.work.targetWordCount }) }) }
+    ...(usesWorkTemplateLength(input) && { wordCount: owner.work.targetWordCount }),
+    ...(input.edit.kind === 'configure-context' && { contextRevision: plan.contextRevision }) }) }
 }
 
 export async function previewMcpNodeFlowRemoval(owner: Owner, input: Read) {
