@@ -1853,6 +1853,73 @@ test('MCP appearance permission only changes the current device settings after e
   }
 })
 
+test('MCP reads native model usage and updates the approved display exchange rate', async ({ page }) => {
+  await openHome(page)
+  const project = await page.evaluate(async () => {
+    const workspacePath = '/storyforge/src/lib/workspace/create-workspace.ts'
+    const usagePath = '/storyforge/src/lib/ai/usage-log.ts'
+    const { createWorkspace } = await import(workspacePath) as typeof import('../../src/lib/workspace/create-workspace')
+    const { recordUsage } = await import(usagePath) as typeof import('../../src/lib/ai/usage-log')
+    const make = async (name: string) => (await createWorkspace({ name, description: '', genres: [], status: 'drafting', targetWordCount: 1_000 },
+      { kind: 'novel', novelProfile: 'long' })).scope.projectId
+    const primary = await make('用量隔离甲')
+    const other = await make('用量隔离乙')
+    await recordUsage({ projectId: primary, timestamp: 10, category: 'chapter.content', provider: 'openai',
+      model: 'usage-fixture-model', taskKind: 'creation', inputTokens: 7, outputTokens: 9, costUsd: 0.25 })
+    await recordUsage({ projectId: primary, timestamp: 20, category: 'chapter.content', provider: 'codex',
+      model: 'https://private.fixture.invalid/sk-example-fixture', taskKind: 'creation', inputTokens: 5, outputTokens: 6 })
+    await recordUsage({ projectId: other, timestamp: 30, category: 'chapter.content', provider: 'openai',
+      model: 'other-work-model', taskKind: 'creation', inputTokens: 11, outputTokens: 8, costUsd: 0.50 })
+    return primary
+  })
+  const client = await connect(page, '授权管理本机模型配置')
+  const usage = (args: Record<string, unknown> = {}) => invoke(client, 'device_model_usage', args)
+  try {
+    const global = await usage()
+    expect(global.result).toMatchObject({ scope: 'local-device', calls: 3, unpricedCalls: 1, estimatedUsd: 0.75 })
+    const scoped = await usage({ projectId: project, detail: { limit: 1 } })
+    expect(scoped.result).toMatchObject({ scope: 'local-project', projectId: project, calls: 2, inputTokens: 12,
+      estimatedUsd: 0.25, unpricedCalls: 1, nextOffset: 1, records: [{ timestamp: 20, categoryLabel: '正文生成', provider: 'codex',
+        model: '[local endpoint]', estimatedUsd: null }] })
+    const revision = scoped.result?.revision
+    const next = await usage({ projectId: project, detail: { offset: 1, limit: 1, revision } })
+    expect(next.result).toMatchObject({ nextOffset: null, records: [{ timestamp: 10, model: 'usage-fixture-model' }] })
+    expect((await usage({ projectId: project, detail: { offset: 1 } })).state).toBe('invalid_input')
+    expect((await usage({ projectId: 123456789 })).state).toBe('not_available')
+    await page.evaluate(async projectId => {
+      const path = '/storyforge/src/lib/ai/usage-log.ts'
+      const { recordUsage } = await import(path) as typeof import('../../src/lib/ai/usage-log')
+      await recordUsage({ projectId, timestamp: 40, category: 'test', provider: 'openai', model: 'new-model', taskKind: null,
+        inputTokens: 1, outputTokens: 2, costUsd: 0.50 })
+    }, project)
+    expect((await usage({ projectId: project, detail: { offset: 1, limit: 1, revision } })).state).toBe('conflict')
+    const rate = async (requestKey: string) => invoke(client, 'device_model_config_change', {
+      requestKey, expectedRevision: (await invoke(client, 'device_model_config_get')).result?.revision, change: { kind: 'usage-rate', value: 7.55 },
+    })
+    const stale = await rate('usage-rate-stale')
+    const approval = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    await expect(approval.getByText('将改为 · 7.55', { exact: true })).toBeVisible()
+    expect((await usage()).result?.configuredUsdToCnyRate).toBe(7.2)
+    await page.evaluate(async () => {
+      const path = '/storyforge/src/lib/ai/usage-log.ts'
+      const { setUsdCnyRate } = await import(path) as typeof import('../../src/lib/ai/usage-log')
+      setUsdCnyRate(7.4)
+    })
+    const confirm = () => approval.getByRole('button', { name: '确认执行', exact: true }).click()
+    await confirm()
+    await waitForOperation(client, stale.operationId!, 'conflict', 8_000)
+    const approved = await rate('usage-rate-approved')
+    await confirm()
+    const applied = await waitForOperation(client, approved.operationId!, 'committed', 8_000)
+    expect(applied.result?.configuredUsdToCnyRate).toBe(7.55)
+    expect((await usage({ projectId: project, since: 40 })).result).toMatchObject({ calls: 1, configuredUsdToCnyRate: 7.55 })
+    await page.goto(`./workspace/${project}?module=usage-stats`)
+    await expect(page.getByRole('spinbutton')).toHaveValue('7.55')
+    await expect(page.getByText('usage-fixture-model', { exact: true })).toBeVisible()
+    await expect(page.getByText('other-work-model', { exact: true })).toHaveCount(0)
+  } finally { await client.close() }
+})
+
 test('MCP library grants find native works and can open a selected work only after author approval', async ({ page }) => {
   test.setTimeout(120_000)
   await openHome(page)

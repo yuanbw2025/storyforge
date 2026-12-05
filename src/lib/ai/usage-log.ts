@@ -195,14 +195,26 @@ export function computeKnownCostUsd(
 // ── 汇率（美元→人民币），可在页面调整，存 localStorage ──
 
 const RATE_KEY = 'sf-usd-cny-rate'
+const RATE_CHANGED = 'storyforge-usage-exchange-rate-changed'
 const DEFAULT_RATE = 7.2
 
 export function getUsdCnyRate(): number {
   const v = Number(localStorage.getItem(RATE_KEY))
-  return v > 0 ? v : DEFAULT_RATE
+  return Number.isFinite(v) && v > 0 ? v : DEFAULT_RATE
 }
 export function setUsdCnyRate(rate: number) {
   localStorage.setItem(RATE_KEY, String(rate))
+  window.dispatchEvent(new Event(RATE_CHANGED))
+}
+
+export function subscribeUsdCnyRate(update: () => void): () => void {
+  const onStorage = (event: StorageEvent) => { if (event.key === RATE_KEY || event.key === null) update() }
+  window.addEventListener(RATE_CHANGED, update)
+  window.addEventListener('storage', onStorage)
+  return () => {
+    window.removeEventListener(RATE_CHANGED, update)
+    window.removeEventListener('storage', onStorage)
+  }
 }
 
 // ── 记录入口（client.ts 在拿到 usage 后调用，失败静默不影响主流程） ──

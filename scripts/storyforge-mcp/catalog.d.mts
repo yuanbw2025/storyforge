@@ -321,7 +321,7 @@ export interface McpToolArguments {
     | { kind: 'clone'; workflowId: number; expectedRevision: string; name?: string }
     | { kind: 'delete'; workflowId: number; expectedRevision: string } }
   storyforge_device_model_config_get: Record<string, never>
-  storyforge_device_model_usage: { since?: number }
+  storyforge_device_model_usage: { projectId?: number; since?: number; detail?: { offset?: number; limit?: number; revision?: string } }
   storyforge_device_codex_status: Record<string, never>
   storyforge_device_codex_control: RequestKey & { expectedRevision: string;
     action: { kind: 'login' } | { kind: 'disconnect'; connectionRevision: string } }
@@ -337,7 +337,8 @@ export interface McpToolArguments {
     | { kind: 'temperature'; value: number }
     | { kind: 'team-budget'; profile: 'economy' | 'balanced' | 'expanded' | 'service-capacity' }
     | { kind: 'embedding-enabled'; enabled: boolean }
-    | { kind: 'remember-credential'; enabled: boolean } }
+    | { kind: 'remember-credential'; enabled: boolean }
+    | { kind: 'usage-rate'; value: number } }
   storyforge_workspace_get: Record<string, never>
   storyforge_workshop_status: Record<string, never>
   storyforge_workshop_safe_mode: RequestKey & { enabled: boolean; expectedSafeMode: boolean }

@@ -6,10 +6,11 @@ import { isAIConfigReady } from '../ai/config-readiness'
 import { buildOpenAIEndpoint, normalizeOpenAIBaseUrl } from '../ai/openai-endpoint'
 import { discoverModelCapacityV1, getModelCapacityV1, type ModelCapacityV1 } from '../ai/model-capacity'
 import { fetchOpenAIModels } from '../ai/model-list'
-import { getUsdCnyRate, readAIUsageEntries, summarizeAIUsage } from '../ai/usage-log'
+import { categoryMeta, getUsdCnyRate, readAIUsageEntries, setUsdCnyRate, summarizeAIUsage } from '../ai/usage-log'
 import { CodexConnectionResponseError, codexRequest, isLocalCodexHost, type CodexModel, type CodexStatus } from '../ai/codex-transport'
 import { disconnectLocalCodex, readLocalCodexConnectionHead, startLocalCodexLogin } from '../ai/codex-connection'
 import { resolveAgentTeamBudgetPolicy } from '../agent/team-budget'
+import { db } from '../db/schema'
 import { PROVIDER_PRESETS, type AIConfig, type AIProvider } from '../types'
 import { assertMcpAuthorization, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
 
@@ -30,7 +31,7 @@ function modelSettingState() {
   const stamp = JSON.stringify([state.config, state.embedding, state.rememberApiKey,
     state.presets.map(preset => [preset, getAIConfigPresetApiKeyV1(preset)]),
     state.activePresetId, state.workCoverPresetId, state.taskRoutes, state.agentTeamBudgetProfile,
-    state.agentContextProfiles, state.creativeQualityMode])
+    state.agentContextProfiles, state.creativeQualityMode, getUsdCnyRate()])
   return { state, stamp }
 }
 
@@ -64,6 +65,7 @@ function describeSettings(state: State) {
     embedding: { ...modelIdentity(state.embedding), enabled: state.embedding.enabled },
     teamBudget: resolveAgentTeamBudgetPolicy(state.agentTeamBudgetProfile),
     creativeQualityMode: state.creativeQualityMode,
+    configuredUsdToCnyRate: getUsdCnyRate(),
   }
 }
 
@@ -85,11 +87,37 @@ export async function describeMcpModelSettings(auth: McpAuthorization) {
 
 export async function readMcpModelUsage(auth: McpAuthorization, input: McpToolArguments['storyforge_device_model_usage']) {
   assertModelSettingsAuthority(auth)
-  const entries = await readAIUsageEntries({ since: input.since })
+  const { projectId, since, detail } = input
+  const entries = projectId === undefined ? await readAIUsageEntries({ since })
+    : await db.transaction('r', [db.projects, db.aiUsageLog], async () => {
+      if (!await db.projects.get(projectId)) throw mcpUnavailable()
+      return readAIUsageEntries({ projectId, since })
+    })
   assertModelSettingsAuthority(auth)
   const { input: inputTokens, output: outputTokens, usd, count, unpricedCount } = summarizeAIUsage(entries)
-  return { scope: 'local-device', since: input.since ?? null, calls: count, inputTokens, outputTokens, unpricedCalls: unpricedCount,
+  const summary = { ...(projectId === undefined ? { scope: 'local-device' } : { scope: 'local-project', projectId }),
+    since: since ?? null, calls: count, inputTokens, outputTokens, unpricedCalls: unpricedCount,
     estimatedUsd: count > unpricedCount ? usd : null, configuredUsdToCnyRate: getUsdCnyRate() }
+  if (!detail) return summary
+
+  const { offset = 0, limit = 50, revision: expectedRevision } = detail
+  if (offset > 0 && !expectedRevision) throw new McpActionError('invalid_input', 'Continue with the revision from the first usage page.')
+  const currentRevision = await revision(JSON.stringify({ projectId, since, entries }))
+  assertModelSettingsAuthority(auth)
+  if (expectedRevision && currentRevision !== expectedRevision) {
+    throw new McpActionError('conflict', 'The selected usage records changed. Read the first page again.')
+  }
+  const config = useAIConfigStore.getState()
+  const credentials = [config.config.apiKey, config.embedding.apiKey, ...config.presets.map(getAIConfigPresetApiKeyV1)].filter(Boolean)
+  const records = entries.slice(offset, offset + limit).map(entry => {
+    const model = entry.model || ''
+    return { timestamp: entry.timestamp, categoryLabel: categoryMeta(entry.category).label,
+      provider: entry.provider ?? null, taskKind: entry.taskKind ?? null,
+      model: credentials.some(credential => model.includes(credential)) ? '[private value]'
+        : safeLabel(model).replace(/\b(?:sk[-_]|sb_secret_|ghp_|github_pat_)[\w-]{4,}/gi, '[private value]').slice(0, 160),
+      inputTokens: entry.inputTokens, outputTokens: entry.outputTokens, estimatedUsd: entry.costUsd ?? null }
+  })
+  return { ...summary, records, revision: currentRevision, nextOffset: offset + records.length < count ? offset + records.length : null }
 }
 
 async function checkedCurrent(auth: McpAuthorization, expectedRevision: string) {
@@ -192,6 +220,13 @@ function planChange(state: State, change: Request['change']) {
       apply: () => {
         state.setRememberApiKey(change.enabled)
         return (after: State) => after.rememberApiKey === change.enabled
+      },
+    }
+    case 'usage-rate': return {
+      target: 'USD → CNY', current: String(getUsdCnyRate()), next: String(change.value), affectedRoutes: [],
+      apply: () => {
+        setUsdCnyRate(change.value)
+        return () => getUsdCnyRate() === change.value
       },
     }
   }

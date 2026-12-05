@@ -673,6 +673,7 @@ const MODEL_SETTING_NAMES = {
   'metadata-refresh': { zh: '读取服务元数据', en: 'Read service metadata' },
   'connection-edit': { zh: '编辑模型连接', en: 'Edit model connection' },
   'remember-credential': { zh: '设置本机密钥保存期限', en: 'Set local credential retention' },
+  'usage-rate': { zh: '修改消耗统计的换算汇率', en: 'Set the usage display exchange rate' },
   'codex-control': { zh: '确认本机 Codex 操作', en: 'Confirm local Codex action' },
 }
 const APPEARANCE_NAMES = {
