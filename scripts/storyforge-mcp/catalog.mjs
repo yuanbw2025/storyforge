@@ -220,6 +220,7 @@ const nodeGraphPreset = z.discriminatedUnion('kind', [
 ])
 const nodeGraphEdit = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('rename'), name: z.string().min(1).max(300), description: z.string().max(30_000).optional() }),
+  z.strictObject({ kind: z.literal('apply-official-template'), templateId: nativeNodeKey }),
   z.strictObject({ kind: z.literal('add-node'), templateId: nativeNodeKey, position: canvasPosition.optional() }),
   z.strictObject({ kind: z.literal('move-node'), nodeId: nativeNodeKey, position: canvasPosition }),
   z.strictObject({ kind: z.literal('remove-node'), nodeId: nativeNodeKey }),
@@ -1807,7 +1808,7 @@ const registry = Object.freeze({
     'Create a blank, official, project overview or native creation-chain graph in the current Work after review. The graph stays a draft and this action dispatches no model call.',
     { requestKey, expectedRevision: hash, worldGroupId: id.optional(), preset: nodeGraphPreset }, { destructiveHint: false }),
   storyforge_node_flow_edit: tool(author, 'Edit the node graph canvas',
-    'Review a native canvas edit in the current Work. The canvas supports moving, aligning, grouping, copying selected nodes with their internal connections, automatic layout and individual node and port edits.',
+    'Review a native canvas edit in the current Work. Move, align, group or copy nodes, arrange the canvas, edit ports, or replace the current canvas with an official template while preserving its original run history.',
     { requestKey, flowId: id, expectedRevision: hash, edit: nodeGraphEdit }, { destructiveHint: true }),
   storyforge_node_flow_remove: tool(author, 'Remove an idle native node graph',
     'Review the current Work graph and its registered run references. The native lifecycle removes its run records and detaches unrelated historical evidence references after confirmation.',

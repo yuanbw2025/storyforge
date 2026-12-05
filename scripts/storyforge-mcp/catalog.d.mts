@@ -114,6 +114,7 @@ type StoryArcCandidate = StoryArcRun & { candidateHash: string }
 type NodePosition = { x: number; y: number }
 type NodeGraphPreset = { kind: 'blank' | 'overview' | 'creation-chain' } | { kind: 'official'; templateId: string }
 type NodeGraphEdit = { kind: 'rename'; name: string; description?: string }
+  | { kind: 'apply-official-template'; templateId: string }
   | { kind: 'add-node'; templateId: string; position?: NodePosition }
   | { kind: 'move-node'; nodeId: string; position: NodePosition }
   | { kind: 'remove-node'; nodeId: string }

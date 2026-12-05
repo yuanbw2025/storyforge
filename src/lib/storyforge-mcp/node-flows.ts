@@ -11,19 +11,19 @@ import { AUTHORING_NODE_BY_ID, AUTHORING_NODE_CATALOG, instantiateAuthoringNode 
 import { emptyAuthoringGraph, redactAuthoringSecrets, safeAuthoringGraphJson, type AuthoringNodeGraph, type AuthoringNodeInstance } from '../node-authoring/contracts'
 import { buildAuthoringCreationChainGraph } from '../node-authoring/creation-chain'
 import { authoringDomainActionBindingV1 } from '../node-authoring/domain-action-registry'
-import { withAuthoringExecutionOwner } from '../node-authoring/executor'
+import { AuthoringFlowBusyError, withAuthoringExecutionOwner } from '../node-authoring/executor'
 import { addAuthoringEdge, removeAuthoringNode, validateAuthoringGraph } from '../node-authoring/graph'
 import { parseAuthoringGraph } from '../node-authoring/graph-codec'
 import { migrateLegacyWorkflowV1, previewLegacyWorkflowMigrationV1 } from '../node-authoring/legacy-workflow-migration'
 import { buildAuthoringOverviewGraph } from '../node-authoring/overview'
 import { alignAuthoringNodes, autoLayoutAuthoringGraph, copyAuthoringSubgraph, groupAuthoringNodes, setAuthoringNodeFavorite } from '../node-authoring/productivity'
-import { AUTHORING_OFFICIAL_TEMPLATES, buildOfficialAuthoringTemplate } from '../node-authoring/templates'
+import { AUTHORING_OFFICIAL_TEMPLATES, buildOfficialAuthoringFlowForWork } from '../node-authoring/templates'
 import { assertCurrentProductEntryV1 } from '../product/product-catalog'
 import type { NodeFlow, NodeRunRecord } from '../types'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertRecordInScope, readOwnedRows } from '../workspace/scope'
 import { readMcpSnapshotAuthorProof, writeMcpSnapshotEditReceipt } from './author-text'
-import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
+import { assertWorkspaceCommitAuthority, guardMcpTransaction, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
 import { assertMcpOriginalAppendOwner } from './original-import'
 import { describeMcpRegisteredCascade, readMcpRegisteredCascade, verifyMcpRegisteredCascade, type McpCascadeReview } from './registered-cascade'
 import { inspectPromptWorkflow } from './prompt-workflows'
@@ -165,11 +165,9 @@ async function nativeGraphTemplate(owner: Owner, preset: Create['preset'], world
     return { name: '项目资料概览', description: `从当前项目生成的实时绑定概览：${overview.entryCount} 个资料字段。`, graph: overview.graph }
   }
   if (!('templateId' in preset)) throw mcpUnavailable()
-  const template = AUTHORING_OFFICIAL_TEMPLATES.find(item => item.id === preset.templateId)
+  const template = buildOfficialAuthoringFlowForWork(preset.templateId, owner.work.targetWordCount)
   if (!template) throw mcpUnavailable()
-  const wordCount = owner.work.targetWordCount
-  return { name: template.name, description: template.description, graph: buildOfficialAuthoringTemplate(template.id,
-    { targetWordCount: wordCount >= 5_000 && wordCount <= 25_000 ? wordCount : undefined }) }
+  return template
 }
 
 export async function previewMcpNodeFlowCreate(owner: Owner, input: Create) {
@@ -210,7 +208,7 @@ function editCanvasSelection(graph: AuthoringNodeGraph, edit: Extract<Edit['edit
   return { ...copied, before, after: { nodes: copies, internalConnections } }
 }
 
-function graphEdit(graph: AuthoringNodeGraph, edit: Exclude<Edit['edit'], { kind: 'rename' }>, operationId: string): CanvasEdit {
+function graphEdit(graph: AuthoringNodeGraph, edit: Exclude<Edit['edit'], { kind: 'rename' | 'apply-official-template' }>, operationId: string): CanvasEdit {
   if ('nodeIds' in edit) return editCanvasSelection(graph, edit)
   if (edit.kind === 'auto-layout') {
     const next = autoLayoutAuthoringGraph(graph)
@@ -288,6 +286,17 @@ export async function previewMcpNodeFlowEdit(owner: Owner, input: Edit, operatio
   let graph: AuthoringNodeGraph
   try { graph = parseAuthoringGraph(row.graphJson) }
   catch { throw new McpActionError('conflict', 'Open the original malformed node graph in StoryForge.') }
+  if (edit.kind === 'apply-official-template') {
+    const built = buildOfficialAuthoringFlowForWork(edit.templateId, owner.work.targetWordCount)
+    if (!built) throw mcpUnavailable()
+    const next = { ...row, name: built.name, description: built.description, graphJson: JSON.stringify(built.graph) }
+    const review: NodeFlowReview = { label: row.name, group: group?.name, action: edit.kind,
+      before: { name: row.name, nodes: graph.nodes.length, connections: graph.edges.length },
+      after: { template: edit.templateId, name: built.name, description: built.description,
+        nodes: built.graph.nodes.length, connections: built.graph.edges.length } }
+    return { row, group, next, review, changed: next.graphJson !== row.graphJson || next.name !== row.name || next.description !== row.description,
+      officialTemplateId: edit.templateId }
+  }
   const edited = graphEdit(graph, edit, operationId)
   const review: NodeFlowReview = { label: row.name, group: group?.name, action: edit.kind, before: edited.before, after: edited.after }
   const changed = canonicalStringify(graph) !== canonicalStringify(edited.graph)
@@ -304,11 +313,29 @@ export async function recoverMcpNodeFlowChange(owner: Owner, operationId: string
 }
 
 export async function writeMcpNodeFlow(owner: Owner, auth: McpAuthorization, input: Create | Edit, operationId: string, approvalHash: string) {
+  const persist = () => persistMcpNodeFlow(owner, auth, input, operationId, approvalHash)
+  if (!('flowId' in input)) return persist()
+  // Verify ownership before reserving the original graph's native execution slot.
+  await readMcpNodeFlow(owner, input)
+  try { return await withAuthoringExecutionOwner(input.flowId, persist) }
+  catch (error) {
+    if (error instanceof AuthoringFlowBusyError) throw new McpActionError('conflict', 'Finish the active run or candidate adoption before editing this node graph.')
+    throw error
+  }
+}
+
+function usesWorkTemplateLength(input: Create | Edit) {
+  return 'edit' in input && input.edit.kind === 'apply-official-template' && input.edit.templateId === 'short-novel'
+}
+
+async function persistMcpNodeFlow(owner: Owner, auth: McpAuthorization, input: Create | Edit, operationId: string, approvalHash: string) {
   const creating = 'preset' in input ? await previewMcpNodeFlowCreate(owner, input) : undefined
   const editing = 'flowId' in input ? await previewMcpNodeFlowEdit(owner, input, operationId) : undefined
   const group = creating?.group ?? editing?.group
   const conflict = () => new McpActionError('conflict', 'The original graph, Work or World group changed after review.')
-  const hash = creating?.approvalHash ?? await hashCanonicalValue({ revision: input.expectedRevision, group })
+  const usesWordCount = usesWorkTemplateLength(input)
+  const hash = creating?.approvalHash ?? await hashCanonicalValue({ revision: input.expectedRevision, group,
+    ...(usesWordCount && { wordCount: owner.work.targetWordCount }) })
   if (hash !== approvalHash) throw conflict()
   if (editing && !editing.changed) return { flowId: editing.row.id, changed: false, expectedRevision: input.expectedRevision }
   const assertCommitAuthority = () => assertWorkspaceCommitAuthority(auth)
@@ -317,16 +344,18 @@ export async function writeMcpNodeFlow(owner: Owner, auth: McpAuthorization, inp
   if (creating?.source && creating.source !== (await captureWorkspaceContentRevisionV1({ scope, worldGroupId: group?.id ?? null })).vectorHash) throw conflict()
   const authority: NodeFlowWriteAuthority = {
     scope,
-    assertCurrent: async () => {
-      await assertCommitAuthority()
+    assertCurrent: async transaction => {
+      guardMcpTransaction(auth, transaction)
+      await assertWorkspaceCommitAuthority(auth, transaction)
       const baseline = editing ? await db.nodeFlows.get(editing.row.id) : await readFlows(owner)
       const currentGroup = await readGroup(owner, group?.id)
       const revision = await Dexie.waitFor(hashCanonicalValue(baseline))
-      const work = creating ? await db.works.get(scope.workId) : undefined
-      const current = { revision, group: creating ? currentGroup : (currentGroup ?? null), ...(creating && { source: creating.source, wordCount: work?.targetWordCount }) }
+      const work = creating || usesWordCount ? await db.works.get(scope.workId) : undefined
+      const current = { revision, group: currentGroup,
+        ...(creating && { source: creating.source }), ...((creating || usesWordCount) && { wordCount: work?.targetWordCount }) }
       if (await Dexie.waitFor(hashCanonicalValue(current)) !== approvalHash) throw conflict()
     },
-    record: async saved => {
+    record: async (saved, transaction) => {
       const expected = editing?.next
       const expectedGraph = expected?.graphJson ?? JSON.stringify(creating?.built.graph)
       if (saved.id === undefined || (saved.worldGroupId ?? null) !== (group?.id ?? null) || saved.name !== (expected?.name ?? creating?.built.name)
@@ -335,7 +364,7 @@ export async function writeMcpNodeFlow(owner: Owner, auth: McpAuthorization, inp
       const postStateHash = await Dexie.waitFor(hashCanonicalValue(saved))
       await writeMcpSnapshotEditReceipt(owner, auth, snapshotId, { operationId, changedRecords: 1, changeCount: 1, postStateHash,
         nodeFlowChange: { flowId: saved.id, action: creating ? 'create' : 'edit', nodeId: editing?.nodeId, edgeId: editing?.edgeId,
-          groupId: editing?.groupId, copiedNodeIds: editing?.copiedNodeIds } })
+          groupId: editing?.groupId, copiedNodeIds: editing?.copiedNodeIds, officialTemplateId: editing?.officialTemplateId } }, transaction)
     },
   }
   const store = useNodeFlowStore.getState()
@@ -348,7 +377,8 @@ export async function writeMcpNodeFlow(owner: Owner, auth: McpAuthorization, inp
 
 export async function getMcpNodeFlowEditApproval(owner: Owner, input: Edit, operationId: string) {
   const plan = await previewMcpNodeFlowEdit(owner, input, operationId)
-  return { review: plan.review, approvalHash: await hashCanonicalValue({ revision: input.expectedRevision, group: plan.group }) }
+  return { review: plan.review, approvalHash: await hashCanonicalValue({ revision: input.expectedRevision, group: plan.group,
+    ...(usesWorkTemplateLength(input) && { wordCount: owner.work.targetWordCount }) }) }
 }
 
 export async function previewMcpNodeFlowRemoval(owner: Owner, input: Read) {

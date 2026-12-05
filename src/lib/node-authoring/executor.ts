@@ -807,15 +807,19 @@ async function persistFieldNodeInputSnapshot(input: {
 
 // A flow has one executing owner across tabs. Recovery may only claim an idle flow.
 const activeAuthoringFlows = new Set<number>()
+
+export class AuthoringFlowBusyError extends Error {
+  constructor() { super('节点图正在其他页面运行或恢复，请先在原页面停止，避免重复生成。') }
+}
+
 export async function withAuthoringExecutionOwner<T>(flowId: number, operation: () => Promise<T>, recovery = false): Promise<T> {
-  const busy = () => new Error('节点图正在其他页面运行或恢复，请先在原页面停止，避免重复生成。')
   if (typeof navigator !== 'undefined' && navigator.locks?.request) {
     return navigator.locks.request(`storyforge:authoring-flow:${flowId}`, { ifAvailable: true }, lock => {
-      if (!lock) throw busy()
+      if (!lock) throw new AuthoringFlowBusyError()
       return operation()
     })
   }
-  if (activeAuthoringFlows.has(flowId)) throw busy()
+  if (activeAuthoringFlows.has(flowId)) throw new AuthoringFlowBusyError()
   if (recovery && typeof window !== 'undefined') throw new Error('当前浏览器无法确认其他页面是否仍在运行；请保留记录并在支持安全恢复的浏览器重试。')
   activeAuthoringFlows.add(flowId)
   try { return await operation() } finally { activeAuthoringFlows.delete(flowId) }

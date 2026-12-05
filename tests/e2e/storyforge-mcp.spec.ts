@@ -9,6 +9,7 @@ import JSZip from 'jszip'
 import { bookChapterOutline, bookFoundation, bookMemory, bookVolumeOutline, BOOK_IDEA, finale, prologue } from '../helpers/longform-book-fixture'
 import { xlsxImportFixtureV1 } from '../fixtures/xlsx-import'
 import { installBrowserServiceCapacityFixtureV1 } from './helpers/browser-ai-config'
+import { openLongformLeaf } from './helpers/longform-navigation'
 import { launchIsolatedVsCode } from './helpers/vscode-display'
 import type { ClientUpdateAction, ClientUpdateReceipt, ClientUpdateRequest, ClientUpdateState } from '../../src/lib/platform/client-updates'
 
@@ -13184,6 +13185,121 @@ test('MCP groups, aligns, copies and lays out the original Work node canvas', as
     expect(JSON.parse(saved.graphJson)).toEqual(JSON.parse(JSON.stringify(expectedLayout)))
     expect((await invoke(client, 'node_run_list', { flowId })).result?.runs).toEqual([])
   } finally { await client.close() }
+})
+
+test('MCP applies the official template to the original idle node canvas and retains old runs', async ({ page }) => {
+  test.setTimeout(75_000)
+  await openHome(page)
+  const { projectId } = await createFixture(page, 'independent-work', '节点画布的原手稿')
+  const fixture = await page.evaluate(async projectId => {
+    const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+    const { db } = await load<typeof import('../../src/lib/db/schema')>('/storyforge/src/lib/db/schema.ts')
+    const { useChapterStore } = await load<typeof import('../../src/stores/chapter')>('/storyforge/src/stores/chapter.ts')
+    const { useOutlineStore } = await load<typeof import('../../src/stores/outline')>('/storyforge/src/stores/outline.ts')
+    const { useNodeFlowStore } = await load<typeof import('../../src/stores/node-flow')>('/storyforge/src/stores/node-flow.ts')
+    const { AUTHORING_NODE_BY_ID, instantiateAuthoringNode } = await load<typeof import('../../src/lib/node-authoring/catalog')>('/storyforge/src/lib/node-authoring/catalog.ts')
+    const { emptyAuthoringGraph } = await load<typeof import('../../src/lib/node-authoring/contracts')>('/storyforge/src/lib/node-authoring/contracts.ts')
+    const { runAuthoringGraph } = await load<typeof import('../../src/lib/node-authoring/executor')>('/storyforge/src/lib/node-authoring/executor.ts')
+    const outlineNodeId = await useOutlineStore.getState().addNode({ projectId, parentId: null, type: 'chapter', order: 0, title: '未改的章纲', summary: '保留原稿' })
+    const chapterId = await useChapterStore.getState().addChapter({ projectId, outlineNodeId, title: '原章', content: '<p>原始的章节正文。</p>',
+      status: 'draft', order: 0, wordCount: 9, notes: '' })
+    const node = instantiateAuthoringNode(AUTHORING_NODE_BY_ID.get('input.manual-text')!, 0, 'official-template-original-node')
+    node.config.text = ' 保留这个运行原稿。\r\n '
+    const flowId = await useNodeFlowStore.getState().createFlow(projectId, null, { name: '原手稿节点图', description: '本作品原先的画布',
+      graph: { ...emptyAuthoringGraph(), nodes: [node] } })
+    const flow = (await db.nodeFlows.get(flowId))!
+    const { run } = await runAuthoringGraph({ flow, targetNodeId: node.id })
+    const persisted = (await db.nodeRuns.get(run.id!))!
+    return { flowId, oldFlow: flow, runId: run.id, oldGraph: persisted.graphSnapshotJson, oldResults: persisted.nodeResultsJson,
+      oldChapter: await db.chapters.get(chapterId) }
+  }, projectId)
+  await page.goto('./home/settings?project=' + projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const flowId = fixture.flowId
+  const revision = async () => ((await invoke(client, 'node_flow_list')).result?.flows as { flowId: number; expectedRevision: string }[])
+    .find(row => row.flowId === flowId)!.expectedRevision
+  const apply = async (requestKey: string, templateId = 'short-novel') => invoke(client, 'node_flow_edit', { flowId, requestKey,
+    expectedRevision: await revision(), edit: { kind: 'apply-official-template', templateId } })
+  const releaseRun = () => page.evaluate(() => (window as Window & { releaseTestNodeRun?: () => void }).releaseTestNodeRun?.())
+  try {
+    expect((await apply('reject-unknown-native-canvas-template', 'unknown-template')).state).toBe('not_available')
+    const before = await revision()
+    const stale = await apply('reject-stale-template-word-target')
+    expect(stale.state).toBe('awaiting_author')
+    await expect(dialog).toContainText('原手稿节点图')
+    await page.evaluate(async projectId => {
+      const path = '/storyforge/src/lib/workspace/works.ts'
+      const { updateActiveWork } = await import(path) as typeof import('../../src/lib/workspace/works')
+      await updateActiveWork(projectId, { targetWordCount: 24_000 })
+    }, projectId)
+    await approve()
+    await waitForOperation(client, stale.operationId!, 'conflict')
+    expect(await revision()).toBe(before)
+    const busy = await apply('reject-template-with-native-flow-owner')
+    expect(busy.state).toBe('awaiting_author')
+    await page.evaluate(async flowId => {
+      await new Promise<void>((ready, reject) => {
+        void navigator.locks.request(`storyforge:authoring-flow:${flowId}`, async () => {
+          await new Promise<void>(release => {
+            (window as Window & { releaseTestNodeRun?: () => void }).releaseTestNodeRun = release
+            ready()
+          })
+        }).catch(reject)
+      })
+    }, flowId)
+    await approve()
+    await waitForOperation(client, busy.operationId!, 'conflict')
+    expect(await revision()).toBe(before)
+    await releaseRun()
+    const opening = await invoke(client, 'workspace_open', { page: 'workbench', requestKey: 'open-original-node-template-workbench' })
+    expect(opening.state).toBe('awaiting_author')
+    await approve()
+    await waitForOperation(client, opening.operationId!, 'completed')
+    await openLongformLeaf(page, '节点模式')
+    await expect(page.getByLabel('节点图名称')).toHaveValue(fixture.oldFlow.name)
+    const replacement = await apply('confirm-native-official-template-in-place')
+    expect(replacement.state).toBe('awaiting_author')
+    await approve()
+    const committed = await waitForOperation(client, replacement.operationId!, 'committed')
+    expect(committed.result).toMatchObject({ flowId, officialTemplateId: 'short-novel' })
+    await simulateMcpReplyLoss(page, replacement.operationId!)
+    expect((await waitForOperation(client, replacement.operationId!, 'committed')).result).toEqual(committed.result)
+    const actual = await page.evaluate(async ({ flowId, chapterId, projectId }) => {
+      const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+      const { db } = await load<typeof import('../../src/lib/db/schema')>('/storyforge/src/lib/db/schema.ts')
+      const { resolveScopeLike } = await load<typeof import('../../src/lib/workspace/scope')>('/storyforge/src/lib/workspace/scope.ts')
+      const { buildOfficialAuthoringFlowForWork } = await load<typeof import('../../src/lib/node-authoring/templates')>('/storyforge/src/lib/node-authoring/templates.ts')
+      const flow = (await db.nodeFlows.get(flowId))!
+      const work = (await db.works.get((await resolveScopeLike(projectId)).workId))!
+      const template = buildOfficialAuthoringFlowForWork('short-novel', work.targetWordCount)!
+      const signature = (graph: typeof template.graph) => ({ ...graph, edges: graph.edges.map(({ id: _id, ...edge }) => edge) })
+      return { flow, work, chapter: await db.chapters.get(chapterId), title: template.name, description: template.description,
+        actual: signature(JSON.parse(flow.graphJson)), expected: JSON.parse(JSON.stringify(signature(template.graph))) }
+    }, { flowId, chapterId: fixture.oldChapter!.id!, projectId })
+    expect(actual.actual).toEqual(actual.expected)
+    await expect(page.getByLabel('节点图名称')).toHaveValue(actual.title)
+    expect(actual.flow).toMatchObject({ id: flowId, projectId, workId: fixture.oldFlow.workId,
+      name: actual.title, description: actual.description, createdAt: fixture.oldFlow.createdAt })
+    expect(actual.flow.worldGroupId).toBe(fixture.oldFlow.worldGroupId)
+    expect(actual.work).toMatchObject({ novelProfile: 'long', title: '节点画布的原手稿', targetWordCount: 24_000 })
+    expect(actual.chapter).toEqual(fixture.oldChapter)
+    expect(JSON.parse(fixture.oldResults)['official-template-original-node'].output).toBe(' 保留这个运行原稿。\r\n ')
+    const runs = (await invoke(client, 'node_run_list', { flowId })).result?.runs as { runId: number; expectedRevision: string }[]
+    expect(runs).toEqual([expect.objectContaining({ runId: fixture.runId, status: 'completed' })])
+    for (const [part, original] of [['graph', fixture.oldGraph], ['results', fixture.oldResults]] as const) {
+      const reading = await invoke(client, 'node_run_read', { flowId, runId: fixture.runId, part, expectedRevision: runs[0].expectedRevision,
+        requestKey: `old-canvas-${part}-after-native-template` })
+      expect(reading.state).toBe('awaiting_author')
+      await approve()
+      const completed = await waitForOperation(client, reading.operationId!, 'completed')
+      expect((await readMcpAttachment(client, completed.result?.attachment as McpTestAttachment)).toString('utf8')).toBe(original)
+    }
+  } finally {
+    await releaseRun()
+    await client.close()
+  }
 })
 
 test('MCP saves the native node canvas and discloses the original scoped node run', async ({ page }) => {

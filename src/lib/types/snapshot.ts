@@ -69,7 +69,7 @@ export interface SnapshotAuthorEditReceiptV1 {
   creativeRulesCandidateRevision?: { runId: number; previousCandidateHash: string; candidateHash: string }
   characterRevisionSelection?: { runId: number; candidateHash: string; outlineNodeIds: number[] }
   nodeFlowChange?: { flowId: number; action: 'create' | 'edit' | 'remove'; nodeId?: string; edgeId?: string; groupId?: string; copiedNodeIds?: string[];
-    affected?: { table: string; id: number; action: 'delete' | 'detach' }[] }
+    officialTemplateId?: string; affected?: { table: string; id: number; action: 'delete' | 'detach' }[] }
   nodeRunStarted?: { flowId: number; runId: number; planHash: string; modelExecution?: boolean }
   nodeCandidateChange?: { flowId: number; runId: number; nodeId: string; action: 'revise' | 'adopt' | 'reject'; candidateHash: string;
     canonReceipt?: AuthoringCandidate['canonReceipt'] }

@@ -82,7 +82,8 @@ import {
 } from '../../lib/node-authoring/productivity'
 import {
   AUTHORING_OFFICIAL_TEMPLATES,
-  buildOfficialAuthoringTemplate,
+  buildOfficialAuthoringFlowForWork,
+  type AuthoringOfficialTemplateId,
 } from '../../lib/node-authoring/templates'
 import { useNodeFlowStore } from '../../stores/node-flow'
 import { useAIConfigStore } from '../../stores/ai-config'
@@ -586,14 +587,28 @@ export default function NodeAuthoringWorkspace(props: { project: Project; worldG
     void useNodeFlowStore.getState().load(projectId).catch(cause => setSaveError(`节点图加载失败：${String(cause)}`))
   }, [projectId, props.project.activeWorkId, props.worldGroupId])
   useEffect(() => { if (selectedFlowId == null && flows.length) setSelectedFlowId(flows[0].id!) }, [flows, selectedFlowId])
+  const selectedSavedFlow = flows.find(item => item.id === selectedFlowId)
   useEffect(() => {
     if (selectedFlowId == null) { setDraft(null); setGraph(emptyAuthoringGraph()); setSavedGraph(emptyAuthoringGraph()); return }
-    const flow = flows.find(item => item.id === selectedFlowId)
+    const flow = selectedSavedFlow
     if (!flow) return
-    try { const parsed = parseAuthoringGraph(flow.graphJson); setDraft(flow); setGraph(parsed); setSavedGraph(structuredClone(parsed)); setSelectedNodeId(null); setSelectedNodeIds([]); setDirty(false); dirtyRef.current = false; void useNodeFlowStore.getState().loadRuns(projectId, selectedFlowId) } catch (error) { toast.error(`节点图读取失败：${error instanceof Error ? error.message : String(error)}。`) }
-  // A store refresh must not replace an in-progress local graph edit.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedFlowId, projectId])
+    const current = currentRef.current.draft
+    const sameFlow = current?.id === selectedFlowId
+    if (sameFlow && (dirtyRef.current || isRunning || adoptingRef.current
+      || (current.graphJson === flow.graphJson && current.name === flow.name && current.description === flow.description))) return
+    try {
+      const parsed = parseAuthoringGraph(flow.graphJson)
+      const ids = new Set(parsed.nodes.map(node => node.id))
+      setDraft(flow)
+      setGraph(parsed)
+      setSavedGraph(structuredClone(parsed))
+      setSelectedNodeId(id => sameFlow && id != null && ids.has(id) ? id : null)
+      setSelectedNodeIds(selected => sameFlow ? selected.filter(id => ids.has(id)) : [])
+      setDirty(false)
+      dirtyRef.current = false
+      if (!sameFlow) void useNodeFlowStore.getState().loadRuns(projectId, selectedFlowId)
+    } catch (error) { toast.error(`节点图读取失败：${error instanceof Error ? error.message : String(error)}。`) }
+  }, [selectedSavedFlow, selectedFlowId, projectId, isRunning, toast])
   useEffect(() => { const latest = runs.find(item => item.flowId === selectedFlowId) ?? null; setRun(latest); const data = runData(latest); setSnapshots(data.snapshots); setCandidates(data.candidates) }, [runs, selectedFlowId])
   useEffect(() => {
     setFieldAdoptions(Object.fromEntries(Object.values(runData(run).candidates)
@@ -700,21 +715,13 @@ export default function NodeAuthoringWorkspace(props: { project: Project; worldG
   const changeGraph = (next: AuthoringNodeGraph) => { if (!canAuthor || isRunning || adoptingRef.current) return; setGraph(next); setDirty(true); dirtyRef.current = true }
   const changeViewport = (next: AuthoringNodeGraph) => { if (canAuthor) changeGraph(next); else setGraph(current => ({ ...current, viewport: next.viewport })) }
   const createFlow = async () => { if (!canAuthor || abortRef.current || adoptingRef.current) return; try { await flushPendingEditsV1(); const id = await useNodeFlowStore.getState().createFlow(projectId, props.worldGroupId); setSelectedFlowId(id) } catch (cause) { toast.error(`创建失败：${String(cause)}`) } }
-  const createOfficialTemplate = async (templateId: Parameters<typeof buildOfficialAuthoringTemplate>[0]) => {
-    if (!canAuthor) return
-    const template = AUTHORING_OFFICIAL_TEMPLATES.find(item => item.id === templateId)
-    if (!template || abortRef.current || adoptingRef.current) return
+  const createOfficialTemplate = async (templateId: AuthoringOfficialTemplateId) => {
+    if (!canAuthor || abortRef.current || adoptingRef.current) return
     try {
       await flushPendingEditsV1()
-      const id = await useNodeFlowStore.getState().createFlow(projectId, props.worldGroupId, {
-        name: template.name,
-        description: template.description,
-        graph: buildOfficialAuthoringTemplate(templateId, {
-          targetWordCount: activeWork && activeWork.targetWordCount >= 5_000 && activeWork.targetWordCount <= 25_000
-            ? activeWork.targetWordCount
-            : undefined,
-        }),
-      })
+      const template = buildOfficialAuthoringFlowForWork(templateId, activeWork?.targetWordCount)
+      if (!template) return
+      const id = await useNodeFlowStore.getState().createFlow(projectId, props.worldGroupId, template)
       setSelectedFlowId(id)
       toast.success(`${template.name}已创建。`)
     } catch (error) {
@@ -791,16 +798,13 @@ export default function NodeAuthoringWorkspace(props: { project: Project; worldG
   const addTemplate = (template: AuthoringNodeTemplate, position?: { x: number; y: number }) => { const node = instantiateAuthoringNode(template, graph.nodes.length); if (position) { node.x = position.x; node.y = position.y } changeGraph({ ...graph, nodes: [...graph.nodes, node] }); setSelectedNodeId(node.id); setSelectedNodeIds([node.id]); return node }
   const removeNode = (id: string) => { changeGraph({ ...graph, nodes: graph.nodes.filter(node => node.id !== id), edges: graph.edges.filter(edge => edge.sourceNodeId !== id && edge.targetNodeId !== id) }); if (selectedNodeId === id) setSelectedNodeId(null); setSelectedNodeIds(current => current.filter(item => item !== id)) }
   const toggleFavorite = (id: string) => changeGraph(setAuthoringNodeFavorite(graph, id, !graph.nodes.find(node => node.id === id)?.favorite))
-  const applyOfficialTemplate = async (templateId: Parameters<typeof buildOfficialAuthoringTemplate>[0]) => {
+  const applyOfficialTemplate = async (templateId: AuthoringOfficialTemplateId) => {
     if (!canAuthor) return
     if (isRunning || adoptingRef.current) return
     if (graph.nodes.length && !await dialog.confirm({ title: '替换当前节点图？', message: '现有节点和连线将被模板替换。已保存的作品内容与运行记录保留。', confirmText: '替换节点图', tone: 'danger' })) return
-    const nextGraph = buildOfficialAuthoringTemplate(templateId, {
-      targetWordCount: activeWork && activeWork.targetWordCount >= 5_000 && activeWork.targetWordCount <= 25_000
-        ? activeWork.targetWordCount
-        : undefined,
-    })
-    const template = AUTHORING_OFFICIAL_TEMPLATES.find(item => item.id === templateId)!
+    const template = buildOfficialAuthoringFlowForWork(templateId, activeWork?.targetWordCount)
+    if (!template) return
+    const nextGraph = template.graph
     changeGraph(nextGraph)
     setSelectedNodeId(nextGraph.nodes[0]?.id ?? null)
     setSelectedNodeIds(nextGraph.nodes[0] ? [nextGraph.nodes[0].id] : [])
