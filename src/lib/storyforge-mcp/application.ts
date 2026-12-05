@@ -1449,6 +1449,11 @@ export class McpApplication {
           result = { state: 'available', result: await listMcpCharacterRelations(owner!, command.args.afterRelationId) }
           break
         }
+        case 'storyforge_character_relation_graph_source': {
+          const { describeMcpRelationshipGraph } = await import('./character-relations')
+          result = { state: 'available', result: await describeMcpRelationshipGraph(owner!, command.args.worldGroupId) }
+          break
+        }
         case 'storyforge_character_relation_extract_source':
         case 'storyforge_character_relation_extract_get': {
           const native = await import('./character-relation-extract')
@@ -4627,6 +4632,10 @@ export class McpApplication {
       pending.character = review
       pending.characterApprovalHash = approvalHash
     }
+    if (command.name === 'storyforge_character_relation_graph_read') {
+      const { readMcpRelationshipGraph } = await import('./character-relations')
+      pending.character = (await readMcpRelationshipGraph(await readAuthorizedWorkspace(this.auth), command.args)).review
+    }
     if (command.name === 'storyforge_character_relation_read') {
       const { readMcpCharacterRelation } = await import('./character-relations')
       const row = await readMcpCharacterRelation(await readAuthorizedWorkspace(this.auth), command.args)
@@ -7659,6 +7668,14 @@ export class McpApplication {
           return { state: 'committed', result: await native.reviseMcpCharacterLifecycle(owner, this.auth, command.args, row.id) }
         case 'storyforge_character_lifecycle_decide': return native.decideMcpCharacterLifecycle(owner, this.auth, command.args)
       }
+    }
+    if (command.name === 'storyforge_character_relation_graph_read') {
+      const { readMcpRelationshipGraph } = await import('./character-relations')
+      const { projection, expectedRevision } = await readMcpRelationshipGraph(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const file = new Blob([JSON.stringify(projection, null, 2)], { type: 'application/json' })
+      const attachment = await this.attachments.add(file, `storyforge-relationship-graph-${projection.worldGroupId ?? 'workspace'}.json`, this.auth.signal)
+      return { state: 'completed', result: { worldGroupId: projection.worldGroupId, expectedRevision, attachment } }
     }
     if (command.name === 'storyforge_character_relation_read') {
       const { readMcpCharacterRelation } = await import('./character-relations')

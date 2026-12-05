@@ -569,6 +569,8 @@ export interface McpToolArguments {
   storyforge_character_supplement_read: McpToolArguments['storyforge_work_character_driven_run_read']
   storyforge_character_supplement_change: McpToolArguments['storyforge_work_character_driven_run_change']
   storyforge_character_relation_list: { afterRelationId?: number }
+  storyforge_character_relation_graph_source: { worldGroupId?: number }
+  storyforge_character_relation_graph_read: RequestKey & ExpectedRevision & { worldGroupId?: number }
   storyforge_character_relation_read: RequestKey & ExpectedRevision & { relationId: number }
   storyforge_character_relation_create: RequestKey & ExpectedRevision & { fields: RelationFields }
   storyforge_character_relation_update: McpToolArguments['storyforge_character_relation_read'] & { fields: Partial<RelationFields> }

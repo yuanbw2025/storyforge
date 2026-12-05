@@ -8,7 +8,8 @@ import { workPath } from '../home/catalog'
 import { previewNarrativeReferenceRemovalV1 } from '../narrative-domain/lifecycle'
 import { registeredArrayReferencesTo } from '../registry/array-references'
 import { REGISTRY_BY_NAME } from '../registry/project-tables'
-import type { CharacterRelation } from '../types'
+import { buildRelationshipGraphV1, relationshipGraphLegendV1, selectRelationshipGraphRowsV1 } from '../relations/relationship-graph'
+import type { Character, CharacterRelation, WorldGroup } from '../types'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertRecordInScope, readOwnedRows } from '../workspace/scope'
 import { readMcpSnapshotAuthorProof, writeMcpSnapshotEditReceipt } from './author-text'
@@ -20,6 +21,37 @@ type Read = McpToolArguments['storyforge_character_relation_read']
 type Create = McpToolArguments['storyforge_character_relation_create']
 type Update = McpToolArguments['storyforge_character_relation_update']
 type Saved = CharacterRelation & { id: number }
+
+export async function readMcpRelationWorldGroup(owner: Owner, requested?: number) {
+  assertCharacterOwner(owner)
+  const groups = owner.project.enableMultiWorld
+    ? (await readOwnedRows<WorldGroup>(owner.scope, 'worldGroups', { owner: 'world' })).map(({ id, name }) => ({ id, name })) : []
+  const group = groups.find(row => row.id === requested)
+  if (requested !== undefined && !group) throw mcpUnavailable()
+  const worldGroupId = group?.id ?? null
+  return { groups, group, worldGroupId, requiresGroup: Boolean(owner.project.enableMultiWorld) && worldGroupId === null }
+}
+
+async function projectMcpRelationshipGraph(owner: Owner, requested?: number) {
+  const group = await readMcpRelationWorldGroup(owner, requested)
+  if (group.requiresGroup) return { ...group, expectedRevision: null, projection: null }
+  const [characters, rows] = await Promise.all([readOwnedRows<Character>(owner.scope, 'characters', { owner: 'world' }), relations(owner)])
+  const visible = selectRelationshipGraphRowsV1(owner.scope.projectId, group.worldGroupId, characters, rows)
+  const projection = { worldGroupId: group.worldGroupId, legend: relationshipGraphLegendV1, ...buildRelationshipGraphV1(visible.characters, visible.relations) }
+  return { ...group, expectedRevision: await hashCanonicalValue(projection), projection }
+}
+
+export async function describeMcpRelationshipGraph(owner: Owner, worldGroupId?: number) {
+  const { projection, ...source } = await projectMcpRelationshipGraph(owner, worldGroupId)
+  return { ...source, nodeCount: projection?.nodes.length ?? null, linkCount: projection?.links.length ?? null }
+}
+
+export async function readMcpRelationshipGraph(owner: Owner, input: McpToolArguments['storyforge_character_relation_graph_read']) {
+  const { projection, expectedRevision, group } = await projectMcpRelationshipGraph(owner, input.worldGroupId)
+  if (!projection || expectedRevision !== input.expectedRevision) throw new McpActionError('conflict', 'Read the current relationship graph revision for the selected World group.')
+  const review: CharacterReview = { label: group?.name ?? owner.work.title, before: { nodes: projection.nodes.length, links: projection.links.length } }
+  return { projection, review, expectedRevision }
+}
 
 async function relations(owner: Owner) {
   assertCharacterOwner(owner)

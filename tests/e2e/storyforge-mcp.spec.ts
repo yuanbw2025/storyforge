@@ -12333,6 +12333,8 @@ test('MCP extracts native relationships from an authorized World group and resum
     expect((await invoke(client, 'character_relation_extract_source')).result).toMatchObject({ requiresGroup: true })
     const source = (await invoke(client, 'character_relation_extract_source', { worldGroupId: fixture.worldGroupId })).result!
     expect(source).toMatchObject({ characterCount: 3, relationCount: 0 })
+    const emptyGraph = (await invoke(client, 'character_relation_graph_source', { worldGroupId: fixture.worldGroupId })).result!
+    expect(emptyGraph).toMatchObject({ nodeCount: 3, linkCount: 0 })
     const start = await invoke(client, 'character_relation_extract_start', { worldGroupId: fixture.worldGroupId,
       expectedRevision: source.expectedRevision, requestKey: 'native-relationship-extract', authorInstruction: '提取北岸明确出现的关系。' })
     expect(start.state, JSON.stringify(start)).toBe('awaiting_author')
@@ -12381,6 +12383,20 @@ test('MCP extracts native relationships from an authorized World group and resum
       { relationId: expect.any(Number), label: '共护北岸', fromCharacterId: fixture.a, toCharacterId: fixture.b, isBidirectional: true },
     ] })
     expect((await waitForOperation(client, accepting.operationId!, 'committed')).result).toEqual(adopted.result)
+    const graphRequest = { worldGroupId: fixture.worldGroupId, expectedRevision: emptyGraph.expectedRevision }
+    expect((await invoke(client, 'character_relation_graph_read', { ...graphRequest, requestKey: 'native-relationship-graph-obsolete' })).state).toBe('conflict')
+    const graphSource = (await invoke(client, 'character_relation_graph_source', { worldGroupId: fixture.worldGroupId })).result!
+    expect(graphSource).toMatchObject({ nodeCount: 3, linkCount: 1 })
+    const showingGraph = await invoke(client, 'character_relation_graph_read', { ...graphRequest, expectedRevision: graphSource.expectedRevision,
+      requestKey: 'native-relationship-graph-exact' })
+    expect(showingGraph.state).toBe('awaiting_author')
+    await approve()
+    const exported = await waitForOperation(client, showingGraph.operationId!, 'completed')
+    const graph = JSON.parse((await readMcpAttachment(client, exported.result?.attachment as McpTestAttachment)).toString('utf8'))
+    expect(graph.nodes.map((node: { id: string }) => node.id)).toEqual([fixture.a, fixture.b, fixture.c].map(String))
+    expect(graph.links).toEqual([{ relationId: (adopted.result?.relations as { relationId: number }[])[0].relationId,
+      source: String(fixture.a), target: String(fixture.b), type: 'ally', bidirectional: true, label: '共护北岸', color: '#14b8a6' }])
+    expect(graph.legend).toContainEqual({ type: 'ally', color: '#14b8a6', label: '盟友' })
     const fields = await page.evaluate(async fixture => {
       const path = '/storyforge/src/lib/db/schema.ts'
       const { db } = await import(path) as typeof import('../../src/lib/db/schema')

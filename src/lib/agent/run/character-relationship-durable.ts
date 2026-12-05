@@ -11,6 +11,7 @@ import { usePromptStore } from '../../../stores/prompt'
 import { renderPrompt } from '../../ai/prompt-engine'
 import { matchRelations, type ExtractedRelation, type MatchedRelation } from '../../ai/relation-extractor'
 import { buildRelationshipFieldPatches, syncRelationToCharacterFields } from '../../relations/relationship-summary'
+import { selectRelationshipGraphRowsV1 } from '../../relations/relationship-graph'
 import { getAgentSkillV1 } from '../skill-registry'
 import { createAgentSkillExecutionBindingV1 } from '../execution-binding'
 import {
@@ -181,13 +182,9 @@ async function baseline(scope: WorkspaceScope, worldGroupId: number | null, tran
     read<Character>('characters'),
     read<CharacterRelation>('characterRelations'),
   ])
-  const orderedCharacters = characters
-    .filter(character => character.isCrossWorld || (character.homeWorldGroupId ?? null) === worldGroupId)
-    .sort((left, right) => (left.id ?? 0) - (right.id ?? 0))
-  const visibleIds = new Set(orderedCharacters.flatMap(character => character.id == null ? [] : [character.id]))
-  const orderedRelations = relations
-    .filter(relation => visibleIds.has(relation.fromCharacterId) && visibleIds.has(relation.toCharacterId))
-    .sort((left, right) => (left.id ?? 0) - (right.id ?? 0))
+  const visible = selectRelationshipGraphRowsV1(scope.projectId, worldGroupId, characters, relations)
+  const orderedCharacters = visible.characters.sort((left, right) => (left.id ?? 0) - (right.id ?? 0))
+  const orderedRelations = visible.relations.sort((left, right) => (left.id ?? 0) - (right.id ?? 0))
   return {
     characters: orderedCharacters,
     relations: orderedRelations,

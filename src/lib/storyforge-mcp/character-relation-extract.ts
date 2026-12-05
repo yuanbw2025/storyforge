@@ -10,11 +10,10 @@ import {
 import { hashCanonicalValueInTransactionV1 as hash } from '../agent/run/hash'
 import { captureWorkspaceContentRevisionV1 } from '../authoring/content-revision'
 import { workPath } from '../home/catalog'
-import type { WorldGroup } from '../types'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
-import { readOwnedRows } from '../workspace/scope'
 import { assertWorkspaceCommitAuthority, guardMcpTransaction, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
 import { assertCharacterOwner, type CharacterReview } from './characters'
+import { readMcpRelationWorldGroup } from './character-relations'
 import { readMcpOriginalResponses } from './master-authoring'
 import { assertMcpModelUnchanged, type captureMcpModel } from './model'
 
@@ -28,17 +27,13 @@ const invalid = (message: string) => new McpActionError('invalid_input', message
 const fingerprint = (operationId: string) => hash({ operationId })
 
 async function sourceFor(owner: Owner, requested?: number) {
-  assertCharacterOwner(owner)
   const { scope } = owner
-  const groups = owner.project.enableMultiWorld
-    ? (await readOwnedRows<WorldGroup>(scope, 'worldGroups', { owner: 'world' })).map(({ id, name }) => ({ id, name })) : []
-  const group = groups.find(row => row.id === requested)
-  if (requested !== undefined && !group) throw mcpUnavailable()
-  const worldGroupId = group?.id ?? null
-  if (owner.project.enableMultiWorld && worldGroupId === null) return { groups, requiresGroup: true, expectedRevision: null }
+  const group = await readMcpRelationWorldGroup(owner, requested)
+  const { worldGroupId } = group
+  if (group.requiresGroup) return { ...group, requiresGroup: true as const, expectedRevision: null }
   const [revision, baseline, pending] = await Promise.all([captureWorkspaceContentRevisionV1({ scope, worldGroupId }),
     readCharacterRelationshipBaselineV1(scope, worldGroupId), readPendingCharacterRelationshipCandidateV1({ scope, worldGroupId })])
-  return { groups, group, worldGroupId, requiresGroup: false,
+  return { ...group, requiresGroup: false as const,
     expectedRevision: hash({ scope, worldGroupId, revision: revision.vectorHash, roster: baseline.rosterHash, relations: baseline.relationHash }),
     characterCount: baseline.characters.length, relationCount: baseline.relations.length, pendingRunId: pending?.snapshot.run.id ?? null,
     characters: baseline.characters.slice(0, 100).map(({ id, name }) => ({ id, name })) }
