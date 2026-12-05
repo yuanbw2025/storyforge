@@ -44,6 +44,10 @@ export default function ShortformPage() {
   const current = pages.some(([id])=>id===pageId) ? pageId : 'library'
   const [params] = useSearchParams()
   const projectId = Number(params.get('project')) || null
+  const workParam = Number(params.get('work'))
+  const requestedWorkId = Number.isSafeInteger(workParam) && workParam > 0 ? workParam : null
+  const chapterParam = Number(params.get('chapter'))
+  const initialOutlineNodeId = current === 'editor' && Number.isSafeInteger(chapterParam) && chapterParam > 0 ? chapterParam : null
   const navigate = useNavigate()
   const dialog = useDialog()
   const [rows,setRows] = useState<{project:Project;work:Work}[]>([])
@@ -58,7 +62,7 @@ export default function ShortformPage() {
   const [count,setCount] = useState(4)
   const [search,setSearch] = useState('')
   const [selected,setSelected] = useState('')
-  const row = rows.find(item=>item.project.id===projectId)
+  const row = rows.find(item=>item.project.id===projectId && (requestedWorkId===null || item.work.id===requestedWorkId))
   const [readyWorkId,setReadyWorkId] = useState<number|null>(null)
   useAutoBackup(row?.project.id ?? null)
   useGistAutoBackup(row?.project.id ?? null)
@@ -70,12 +74,13 @@ export default function ShortformPage() {
       const projects = await db.projects.toArray()
       const works = await db.works.toArray()
       return projects.flatMap(project=>{
-        const work=works.find(item=>item.projectId===project.id&&effectiveWorkKind(item)==='novel'&&effectiveNovelProfile(item)==='short')
+        const work=works.find(item=>item.projectId===project.id&&effectiveWorkKind(item)==='novel'&&effectiveNovelProfile(item)==='short'
+          && (project.id!==projectId || requestedWorkId===null || item.id===requestedWorkId))
         return project.workspacePurpose==='independent-work'&&work&&effectiveWorkKind(work)==='novel'&&effectiveNovelProfile(work)==='short' ? [{project,work}] : []
       }).sort((a,b)=>b.work.updatedAt-a.work.updatedAt)
     }).subscribe({next:value=>{setRows(value);setLoading(false)},error:cause=>{setError(String(cause));setLoading(false)}})
     return ()=>subscription.unsubscribe()
-  },[])
+  },[projectId,requestedWorkId])
   useEffect(()=>{
     let cancelled=false
     if(projectId&&selectedWorkId)void switchActiveWork(projectId,selectedWorkId).then(()=>{if(!cancelled)setReadyWorkId(selectedWorkId)}).catch(cause=>{if(!cancelled)setError(String(cause))})
@@ -86,8 +91,9 @@ export default function ShortformPage() {
     try { await flushPendingEditsV1();setChoosing(false);setMenu(false);setError('');navigate(path) }
     catch(cause){setError(String(cause))}
   },[navigate])
-  const pagePath = (id:string, targetProject:number|null=projectId)=>`/short/${id}${targetProject?`?project=${targetProject}`:''}`
-  const onStageChange = useCallback((stage:Stage)=>{ const id=Object.keys(stages).find(key=>stages[key]===stage)!;navigate(`/short/${id}?project=${projectId}`) },[navigate,projectId])
+  const workQuery = requestedWorkId===null ? '' : `&work=${requestedWorkId}`
+  const pagePath = (id:string, targetProject:number|null=projectId)=>`/short/${id}${targetProject?`?project=${targetProject}${targetProject===projectId?workQuery:''}`:''}`
+  const onStageChange = useCallback((stage:Stage)=>{ const id=Object.keys(stages).find(key=>stages[key]===stage)!;navigate(`/short/${id}?project=${projectId}${workQuery}`) },[navigate,projectId,workQuery])
   const create = async()=>{
     if(busy||!title.trim())return
     setBusy(true);setError('')
@@ -135,7 +141,7 @@ export default function ShortformPage() {
       {choosing&&<section className="lf-paper" aria-label="选择或创建短篇"><h3>这个操作需要一部短篇</h3>{rows.length>0&&<div className="short-choose"><select aria-label="选择短篇作品" value={selected} onChange={event=>setSelected(event.target.value)}><option value="">请选择作品</option>{rows.map(item=><option key={item.project.id} value={item.project.id}>{item.work.title}</option>)}</select><button className="lf-action" disabled={!rows.some(item=>String(item.project.id)===selected)} onClick={()=>void go(pagePath(current==='library'?'intent':current,Number(selected)))}>使用这部短篇</button></div>}<form onSubmit={event=>{event.preventDefault();void create()}}><div className="short-fields"><label>作品名称<input aria-label="新短篇名称" value={title} onChange={event=>setTitle(event.target.value)} maxLength={200}/></label><label>目标字数<input aria-label="新短篇目标字数" type="number" value={target} onChange={event=>setTarget(Number(event.target.value))}/></label><label>章节数<input aria-label="新短篇章节数" type="number" value={count} onChange={event=>setCount(Number(event.target.value))}/></label></div><button className="lf-action lf-action-primary" disabled={busy||!title.trim()}>{busy?'创建中…':'创建并进入当前页面'}</button><button type="button" className="lf-action" onClick={()=>setChoosing(false)}>继续浏览</button></form></section>}
       {(loading||(current!=='library'&&row&&readyWorkId!==row.work.id))?<p role="status">正在读取短篇作品…</p>:current==='library'?<><section className="lf-paper"><div className="short-between"><h3>我的短篇</h3><button className="lf-action lf-action-primary" onClick={()=>setChoosing(true)}>新建短篇</button></div><input aria-label="搜索短篇" placeholder="搜索作品名称或简介" value={search} onChange={event=>setSearch(event.target.value)}/></section><div className="lf-library-grid">{rows.filter(item=>`${item.work.title} ${item.work.description}`.includes(search)).map(item=><article className="lf-paper" key={item.work.id}><h3>{item.work.title}</h3><p>{item.work.description||'尚未填写故事简介'}</p><p>{item.work.currentWordCount} 字 · {item.work.status==='completed'?'已完成':'创作中'}</p><button className="lf-action lf-action-primary" onClick={()=>void go(pagePath('intent',item.project.id!))}>继续创作</button><div className="short-row-actions"><button onClick={()=>void rename(item.project,item.work)}>重命名</button><button onClick={()=>void go(pagePath('versions',item.project.id!))}>版本与备份</button><button onClick={()=>void remove(item.project,item.work)}>删除作品</button></div></article>)}</div>{rows.length===0&&<section className="lf-paper"><h3>从一个念头开始</h3><p>先浏览创作页面，准备好时再新建短篇。</p></section>}<ExampleLibrary kind="short"/></>:current==='settings'?<Suspense fallback={<p>加载设置…</p>}><div className="short-settings"><Settings project={row?.project}/></div></Suspense>:!row||!scope?<section className="lf-paper" aria-label="未选择短篇的功能页"><h3>{pages.find(([id])=>id===current)?.[1]}</h3><p>{descriptions[current]}</p><p>{projectId?'这部短篇不存在或已转换为其他作品。':'尚未选择作品，可以先浏览各个功能页。'}</p><button className="lf-action lf-action-primary" onClick={()=>setChoosing(true)}>选择或创建短篇</button></section>:<Suspense fallback={<p role="status">正在打开短篇功能…</p>}>
 
-        {stages[current]&&<Studio key={`${scope.workId}:${metadataRevision}`} project={row.project} scope={scope} activeStage={stages[current]} onStageChange={onStageChange} structured/>}
+        {stages[current]&&<Studio key={`${scope.workId}:${metadataRevision}:${initialOutlineNodeId??''}`} project={row.project} scope={scope} activeStage={stages[current]} onStageChange={onStageChange} initialOutlineNodeId={initialOutlineNodeId} structured/>}
         {current==='versions'&&<details className="lf-paper"><summary>完整备份、导入与恢复</summary><DataManagement project={row.project} onImported={async id=>{const imported=await db.projects.get(id);const work=imported?.activeWorkId?await db.works.get(imported.activeWorkId):null;navigate(work&&effectiveWorkKind(work)==='novel'&&effectiveNovelProfile(work)==='short'?`/short/intent?project=${id}`:`/workspace/${id}`)}} onOpenStorageSettings={()=>void go(pagePath('settings'))}/></details>}
         {(current==='derive'||current==='community')&&<>{current==='derive'&&<section className="lf-paper"><h3>扩写为长篇</h3><p>保留正文与历史版本，转入长篇工作台继续创作。与派生世界分别进行。</p><button className="lf-action lf-action-primary" disabled={busy} onClick={()=>void expand()}>扩写为长篇</button></section>}<Worlds project={row.project} community={current==='community'} onOpen={id=>navigate(`/workspace/${id}`)}/></>}
       </Suspense>}

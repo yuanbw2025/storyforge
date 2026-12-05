@@ -43,6 +43,7 @@ import ShortNovelFields from './ShortNovelFields'
 import { readShortAuthorDraft, saveShortAuthorDraft } from '../../lib/short-novel/author-drafts'
 import { queueCandidateDraftV1, flushCandidateDraftsV1 } from '../../lib/agent/candidate-draft-coordinator'
 import { registerPendingDraftFlusherV1, flushPendingEditsV1 } from '../../lib/authoring/pending-edit-coordinator'
+import { walkOutlineChaptersInCanonicalOrder } from '../../lib/outline/canonical-outline-walk'
 import { listShortNovelTasksV1, closeShortNovelTaskV1, resumeShortNovelAdoptionV1 } from '../../lib/agent/run/short-novel-durable'
 import ShortNovelShowcase from './ShortNovelShowcase'
 import './short-novel-studio.css'
@@ -50,7 +51,7 @@ import './short-novel-studio.css'
 const OutlinePanel = lazy(() => import('../outline/OutlinePanel'))
 const ChaptersListPanel = lazy(() => import('../editor/ChaptersListPanel'))
 
-interface Props { project: Project; scope: WorkspaceScope; activeStage?: Stage; onStageChange?: (stage:Stage)=>void; structured?: boolean }
+interface Props { project: Project; scope: WorkspaceScope; activeStage?: Stage; onStageChange?: (stage:Stage)=>void; structured?: boolean; initialOutlineNodeId?: number | null }
 export type Stage = 'brief' | 'design' | 'plan' | 'draft' | 'review' | 'release'
 
 const STAGES: Array<{ id: Stage; label: string; note: string }> = [
@@ -116,7 +117,7 @@ function planDraft(snapshot: ShortNovelManuscriptSnapshotV1): ShortNovelChapterP
 
 function reviewDraft(): ShortNovelReviewV1 { return { version: 1, summary: '', strengths: [], issues: [] } }
 
-export default function ShortNovelStudio({ project, scope, activeStage, onStageChange, structured = false }: Props) {
+export default function ShortNovelStudio({ project, scope, activeStage, onStageChange, structured = false, initialOutlineNodeId }: Props) {
   const [production, setProduction] = useState<(ShortNovelProductionV1 & { id: number }) | null>(null)
   const [snapshot, setSnapshot] = useState<ShortNovelManuscriptSnapshotV1 | null>(null)
   const [completion, setCompletion] = useState<ShortNovelCompletionReportV1 | null>(null)
@@ -126,7 +127,10 @@ export default function ShortNovelStudio({ project, scope, activeStage, onStageC
   const setStage = useCallback((next:Stage) => { setLocalStage(next); onStageChange?.(next) }, [onStageChange])
   const [editorText, setEditorText] = useState('')
   const [instruction, setInstruction] = useState('')
-  const [selectedChapterKey, setSelectedChapterKey] = useState('chapter-1')
+  const [chosenChapterKey, setSelectedChapterKey] = useState<string | null>(null)
+  const outlineChapters = useMemo(() => snapshot ? walkOutlineChaptersInCanonicalOrder(snapshot.outlineNodes).chapters : [], [snapshot])
+  const initialChapter = outlineChapters.find(chapter => chapter.outlineNode.id === initialOutlineNodeId)
+  const selectedChapterKey = chosenChapterKey ?? (initialChapter ? `chapter-${initialChapter.ordinal}` : 'chapter-1')
   const [selectedIssueKey, setSelectedIssueKey] = useState<string | null>(null)
   const [candidate, setCandidate] = useState<{ runId: number; kind: ShortNovelArtifactKindV1; draftId: string; text: string } | null>(null)
   const [busy, setBusy] = useState(false)
@@ -146,7 +150,7 @@ export default function ShortNovelStudio({ project, scope, activeStage, onStageC
     const [manuscript, report, releaseRows] = await Promise.all([buildShortNovelManuscriptSnapshotV1(scope), inspectShortNovelCompletionV1(scope), listShortNovelReleasesV1(scope)])
     setTasks(await listShortNovelTasksV1(scope))
     setProduction(root); setSnapshot(manuscript); setCompletion(report); setReleases(releaseRows)
-    setSelectedChapterKey(current => manuscript.chapters.some(chapter => chapter.stableKey === current) ? current : manuscript.chapters[0]?.stableKey ?? 'chapter-1')
+    setSelectedChapterKey(current => manuscript.chapters.some(chapter => chapter.stableKey === current) ? current : null)
     if (followPhase) setStage(PHASE_STAGE[root.phase])
     return { root, manuscript }
   }, [scope, setStage])
@@ -278,13 +282,7 @@ export default function ShortNovelStudio({ project, scope, activeStage, onStageC
       return { valid: false, chapter: null }
     }
   }, [candidate, snapshot, wordCount])
-  const selectedOutlineNodeId = useMemo(() => {
-    if (!snapshot) return undefined
-    const ordinal = Number(selectedChapterKey.split('-')[1])
-    return snapshot.outlineNodes
-      .filter(node => node.type === 'chapter')
-      .sort((left, right) => left.order - right.order)[ordinal - 1]?.id
-  }, [selectedChapterKey, snapshot])
+  const selectedOutlineNodeId = outlineChapters.find(chapter => `chapter-${chapter.ordinal}` === selectedChapterKey)?.outlineNode.id
 
   if (!production || !snapshot || !completion || !loadedOwner) return <div className="short-studio-loading">{error || '正在打开短篇工作台…'}</div>
 

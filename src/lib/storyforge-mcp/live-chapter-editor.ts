@@ -3,6 +3,7 @@ import { hashCanonicalValueInTransactionV1 } from '../agent/run/hash'
 import { db } from '../db/schema'
 import { findMountedChapterEditor, type ChapterEditorHistoryAction, type ChapterEditorSurfaceState } from '../editor/mounted-chapter-editor'
 import { normalizeRichEditorHTMLV1 } from '../editor/rich-editor-schema'
+import { readShortNovelProductionV1 } from '../short-novel/service'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertRecordInScope } from '../workspace/scope'
 import { assertMcpAuthorization, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
@@ -53,6 +54,10 @@ async function captureEditor(auth: McpAuthorization, owner: Owner, chapterId?: n
   assertMcpAuthorization(auth)
   const surface = findMountedChapterEditor(owner.scope)
   if (!surface || chapterId !== undefined && surface.chapterId !== chapterId) throw mcpUnavailable()
+  if (auth.product === 'independent.shortform') {
+    const production = await readShortNovelProductionV1(owner.scope)
+    if (!production || production.phase === 'complete') throw mcpUnavailable()
+  }
   const chapter = await readOwnedChapter(auth, owner, surface.chapterId)
   const detail = await describeMcpChapter(chapter)
   assertMcpAuthorization(auth)

@@ -5672,6 +5672,88 @@ test('MCP creates a native short-fiction workspace from a fresh library after au
   }
 })
 
+test('MCP opens and reads back the exact active chapter in the native short-novel editor', async ({ page }) => {
+  test.setTimeout(75_000)
+  await openHome(page)
+  const { scope, otherOutlineId } = await page.evaluate(async () => {
+    const workspaceModule = '/storyforge/src/lib/workspace/create-workspace.ts'
+    const dbModule = '/storyforge/src/lib/db/schema.ts'
+    const { createWorkspace } = await import(workspaceModule) as typeof import('../../src/lib/workspace/create-workspace')
+    const { db } = await import(dbModule) as typeof import('../../src/lib/db/schema')
+    const create = (name: string) => createWorkspace({ name, description: '', genres: [], status: 'drafting', targetWordCount: 8_000 },
+      { purpose: 'independent-work', kind: 'novel', novelProfile: 'short', preferredChapterCount: 3 })
+    const { scope } = await create('MCP 岩城短篇')
+    const { scope: other } = await create('MCP 另一部短篇')
+    const chapters = await db.chapters.where('projectId').equals(scope.projectId).filter(chapter => chapter.workId === scope.workId).sortBy('order')
+    await db.chapters.update(chapters[0].id!, { content: '<p>首章独有原文。</p>' })
+    await db.chapters.update(chapters[1].id!, { content: '<p>岩城下雪。</p>' })
+    const otherOutlineId = (await db.chapters.where('projectId').equals(other.projectId).filter(chapter => chapter.workId === other.workId).first())!.outlineNodeId
+    return { scope, otherOutlineId }
+  })
+  const settings = './home/settings?project=' + scope.projectId
+  await page.goto(settings)
+  let client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = (name: string) => dialog.getByRole('button', { name, exact: true }).click()
+  const editor = page.locator('.tiptap-editor')
+  const editorStatus = () => invoke(client, 'work_editor_status')
+  try {
+    const tools = (await client.listTools()).tools.map(item => item.name)
+    expect(tools).toContain('storyforge_work_chapter_open')
+    expect(tools).not.toContain('storyforge_work_chapter_save')
+    const initial = await invoke(client, 'work_chapter_list')
+    const [first, second] = initial.result?.chapters as { chapterId: number; outlineNodeId: number; expectedRevision: string }[]
+    const request = { requestKey: 'short-open-exact-second', outlineNodeId: second.outlineNodeId, expectedRevision: second.expectedRevision }
+    expect((await invoke(client, 'work_chapter_open', { ...request, requestKey: 'short-open-foreign', outlineNodeId: otherOutlineId })).state).toBe('not_available')
+    expect((await invoke(client, 'work_chapter_open', { ...request, requestKey: 'short-open-stale', expectedRevision: first.expectedRevision })).state).toBe('conflict')
+    const cancelled = await invoke(client, 'work_chapter_open', { ...request, requestKey: 'short-open-cancel' })
+    expect(cancelled.state).toBe('awaiting_author')
+    expect((await invoke(client, 'operation_cancel', { operationId: cancelled.operationId })).state).toBe('cancelled')
+    expect((await editorStatus()).state).toBe('not_available')
+
+    const pending = await invoke(client, 'work_chapter_open', request)
+    expect(pending.state).toBe('awaiting_author')
+    await expect(page).toHaveURL(/\/home\/settings/)
+    await approve('确认执行')
+    const opened = await waitForOperation(client, pending.operationId!, 'completed')
+    expect(opened.result).toMatchObject({ created: false, editorOpened: true,
+      path: '/short/editor?project=' + scope.projectId + '&work=' + scope.workId + '&chapter=' + second.outlineNodeId,
+      chapter: second })
+    await expect(editor).toHaveText('岩城下雪。')
+    await expect(page.getByRole('combobox', { name: '生成候选的章节' })).toHaveValue('chapter-2')
+    expect((await editorStatus()).result).toMatchObject({ chapterId: second.chapterId, saved: true, canUndo: false })
+
+    await editor.click()
+    await editor.press('ControlOrMeta+a')
+    const status = await editorStatus()
+    const read = await invoke(client, 'work_editor_read_selection', { requestKey: 'short-open-author-selection', chapterId: second.chapterId,
+      expectedEditorRevision: status.result?.revision })
+    await approve('共享选中文字')
+    const disclosed = await waitForOperation(client, read.operationId!, 'completed')
+    expect((await readMcpAttachment(client, disclosed.result!.attachment as McpTestAttachment)).toString()).toBe('岩城下雪。')
+
+    await page.goto(settings)
+    await client.close()
+    client = await connect(page, '授权操作当前工作区')
+    expect(await invoke(client, 'operation_get', { operationId: pending.operationId })).toEqual(opened)
+    expect((await editorStatus()).state).toBe('not_available')
+    expect(await invoke(client, 'work_chapter_list')).toEqual(initial)
+    const freezeDuringReview = await invoke(client, 'work_chapter_open', { ...request, requestKey: 'short-open-pending-freeze' })
+    expect(freezeDuringReview.state).toBe('awaiting_author')
+    const frozen = await page.evaluate(async workId => {
+      const dbModule = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(dbModule) as typeof import('../../src/lib/db/schema')
+      const production = await db.shortNovelProductions.where('workId').equals(workId).first()
+      return db.shortNovelProductions.update(production!.id!, { phase: 'complete', revision: production!.revision + 1 })
+    }, scope.workId)
+    expect(frozen).toBe(1)
+    await approve('确认执行')
+    await waitForOperation(client, freezeDuringReview.operationId!, 'conflict')
+    expect((await invoke(client, 'work_chapter_open', { ...request, requestKey: 'short-open-frozen' })).state).toBe('conflict')
+    await expect(page).toHaveURL(/\/home\/settings/)
+  } finally { await client.close() }
+})
+
 test('MCP creates screenplay, comic and motion adaptations from exact approved novel source ranges', async ({ page }) => {
   test.setTimeout(150_000)
   await openHome(page)

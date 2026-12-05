@@ -2406,13 +2406,18 @@ export class McpApplication {
         const persisted = await readMcpReceipt(this.auth.scopeKey, row.id)
         if (persisted && persisted.state !== 'running') return this.inspect(persisted)
       }
-      const { readMcpChapterOpening } = await import('./chapter-opening')
-      const actual = await readMcpChapterOpening(await readAuthorizedWorkspace(this.auth), row.nativeChapterOpening)
+      const { isMcpChapterEditorMounted, readMcpChapterOpening } = await import('./chapter-opening')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const actual = await readMcpChapterOpening(owner, row.nativeChapterOpening)
       await assertWorkspaceCommitAuthority(this.auth)
       if (!actual) return { state: 'needs_verification', operationId: row.id, message: 'Verify the original chapter before repeating the opening.' }
       const editorOpened = row.nativeChapterOpening.openEditor && this.isNativeViewOpen(actual.path)
+        && isMcpChapterEditorMounted(owner, actual.chapter.chapterId)
       const state = row.nativeChapterOpening.openEditor && !editorOpened ? 'needs_verification' : actual.created ? 'committed' : 'completed'
-      return { state, operationId: row.id, result: { ...actual, editorOpened } }
+      const readback = { ...actual, editorOpened }
+      if (state !== 'needs_verification') await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: row.state,
+        patch: { state, message: undefined, result: readback } })
+      return { state, operationId: row.id, result: readback }
     }
     const sceneBatchStart = row.name === 'storyforge_work_scene_outline_batch_start'
     if ((sceneBatchStart || row.name === 'storyforge_work_scene_outline_batch_change') && ['running', 'needs_verification'].includes(row.state)) {
@@ -7079,10 +7084,16 @@ export class McpApplication {
     }
     if (command.name === 'storyforge_work_chapter_open') {
       if (!row.nativeChapterOpening || !pending.chapterOpeningHash) throw mcpUnavailable()
-      const { openMcpChapter } = await import('./chapter-opening')
+      const { waitForMcpChapterEditor, openMcpChapter } = await import('./chapter-opening')
       const result = await openMcpChapter(owner, this.auth, command.args, row.nativeChapterOpening, pending.chapterOpeningHash)
-      if (row.nativeChapterOpening.openEditor) await this.navigateToNativeView(result.path)
-      return { state: result.created ? 'committed' : 'completed', result: { ...result, editorOpened: row.nativeChapterOpening.openEditor } }
+      if (!row.nativeChapterOpening.openEditor) return { state: result.created ? 'committed' : 'completed', result: { ...result, editorOpened: false } }
+      await this.navigateToNativeView(result.path)
+      const mounted = await waitForMcpChapterEditor(owner, result.chapter.chapterId, () => !this.auth.signal.aborted && this.isNativeViewOpen(result.path))
+      assertMcpAuthorization(this.auth)
+      if (!mounted) {
+        return { state: 'needs_verification', message: 'Waiting for the requested native chapter editor.', result: { ...result, editorOpened: false } }
+      }
+      return { state: result.created ? 'committed' : 'completed', result: { ...result, editorOpened: true } }
     }
     if (command.name === 'storyforge_work_chapter_save') {
       const { saveMcpChapter } = await import('./author-text')
