@@ -11036,6 +11036,42 @@
         "released": false
       },
       "sourceCommit": "821475f90425e828c969d0765bc5c99d5f573f53"
+    },
+    {
+      "id": "preview-bulk-rendered-copy-20261205",
+      "date": "2026-12-05",
+      "baseCommit": "fee26885d7fbd7713b59274e7ab5179afa1604b4",
+      "status": "bulk-integrated-and-focused-checks-passed;full-preview-and-project-incomplete",
+      "scope": [
+        "1285native readers across6preview files:1179JSX+106pure display maps. Current preview readers1341,using1254master keys. No master cell changed.",
+        "Player family dispatcher now renders React components;6family switches validated. IDs/routes/state values/callbacks/author content retained. Original implicit option values are explicit when labels translate. App53065project keys;player30198unchanged."
+      ],
+      "evidence": [
+        {
+          "command": "Actual6locale resource readers,source-target controls and prior-value comparison",
+          "result": "7524reads,6270control comparisons,0unresolvedissues.14default-file-control findings rechecked under3existing exact-role scopes; retained original rejection receipt.311892priorAppcells unchanged,6498cells added as1083aliases. Masterbytehash unchanged."
+        },
+        {
+          "command": "Preview and targeted test types,focused lint,existing control/routing contracts and English shared UI",
+          "result": "Strict types and zero-warning lint pass.60source-control and127routing contracts pass.2sharedUI cases cover native full labels,EN→DEdialog preservation,caller title/callbacks and6player-family switches. Existing cold-recovery case retained. Incremental source gate has0unreviewed additions."
+        }
+      ],
+      "remaining": [
+        "Finish fixed catalogue/sample data,initial project text,helper attrs and stable-value state-option displays; whole preview not accepted.",
+        "Reconcile source-index exact reviews after the grouped preview work, then one consolidated build/display check. AppV13 predates this reader batch; no current compile claim. Other product/instruction/native/player/media/rule surfaces remain in scope."
+      ],
+      "cleanup": {
+        "reproducibleSourceCopiesRemoved": 7,
+        "releasedAllocatedBytes": 221184,
+        "sourceReportsAndUniqueEvidenceRetained": true
+      },
+      "delivery": {
+        "localBranch": true,
+        "pushed": false,
+        "merged": false,
+        "deployed": false,
+        "released": false
+      }
     }
   ],
   "verificationPolicy": {
@@ -11071,7 +11107,7 @@
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "All six master columns complete:77561rows,missing0. Current source-index has33318technical reader occurrences and44105raw review markers; the latter includes already projected documents/native kits without reconciled consumption proof and is not actual remaining acceptance.53new preview source rows and56direct reads integrated; whole project remains incomplete.",
+    "translationStatus": "All77561master rows retain complete6locale columns. Current full source-index snapshot predates the1285new preview readers:33318technical readers plus a separately verified1285delta.44105raw review markers are not actual remaining acceptance. Entire project remains incomplete.",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Every literal or encoded Han span must map to a collected record, a structural JSON pointer or a retained source category; one covered fragment cannot exempt its entire line.",
     "remainingInventory": [
@@ -11157,7 +11193,7 @@
         "Ensure fixed UI labels react to language changes while existing form and saved Work values stay unchanged.",
         "Integrate native clients, independent players, documentation, archives and project media; resolve retained locale-sensitive rules."
       ],
-      "webProjectedSourceKeys": 51982,
+      "webProjectedSourceKeys": 53065,
       "playerProjectedSourceKeys": 30198,
       "sourceLiteralBindingComplete": false,
       "hostResourceSplit": "Web and standalone player derive their own source-key sets from the same master; raw imports avoid unused named JSON exports.",
@@ -11312,6 +11348,25 @@
         "modelCalls": 0,
         "playerRebuilt": false,
         "scope": "Current compiled preview integration only; complete preview body and entire project remain incomplete."
+      },
+      "readerDeltaSinceLatestSourceIndex": 1285,
+      "previewIntegration": {
+        "status": "bulk-jsx-and-display-maps-integrated;catalog-and-field-data-pending",
+        "baseCommit": "fee26885d7fbd7713b59274e7ab5179afa1604b4",
+        "changedSourceFiles": 6,
+        "previousReaders": 56,
+        "currentReaders": 1341,
+        "newReaders": 1285,
+        "jsxReaders": 1179,
+        "displayMapReaders": 106,
+        "involvedKeys": 1254,
+        "sixLocaleReads": 7524,
+        "sourceTranslationControls": 6270,
+        "sourceIndexPredatesThisBatch": true,
+        "masterChanged": false,
+        "authorDataChanged": false,
+        "actualBusinessModelCalls": 0,
+        "currentBatchBuildPending": true
       }
     },
     "documentProjection": {

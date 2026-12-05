@@ -4,12 +4,14 @@ import {afterAll,beforeAll,expect,it,vi} from 'vitest'
 import {PreviewApp} from '../../ui-preview/src/PreviewApp'
 import {Modal} from '../../ui-preview/src/modal'
 import {renderView} from '../../ui-preview/src/views'
+import {PlayerView} from '../../ui-preview/src/players'
 import {products} from '../../ui-preview/src/catalog'
 import {changeLanguage} from '../../src/i18n'
 import {projectCopyTranslator} from '../../src/i18n/project-copy'
 
-beforeAll(()=>{window.history.replaceState(null,'','/?i18nPreview=1')})
-afterAll(async()=>{await changeLanguage('zh-CN')})
+const priorActEnvironment=Reflect.get(globalThis,'IS_REACT_ACT_ENVIRONMENT')
+beforeAll(()=>{Reflect.set(globalThis,'IS_REACT_ACT_ENVIRONMENT',true);window.history.replaceState(null,'','/?i18nPreview=1')})
+afterAll(async()=>{await changeLanguage('zh-CN');if(priorActEnvironment===undefined)Reflect.deleteProperty(globalThis,'IS_REACT_ACT_ENVIRONMENT');else Reflect.set(globalThis,'IS_REACT_ACT_ENVIRONMENT',priorActEnvironment)})
 it('preview helper captions and complete node messages switch without altering callbacks or caller-owned titles',async()=>{
  const host=document.createElement('div');document.body.append(host);const root=createRoot(host)
  const close=vi.fn(),navigate=vi.fn(),setQuery=vi.fn(),fetch=vi.spyOn(globalThis,'fetch')
@@ -47,5 +49,11 @@ it('changing preview page kinds keeps language subscriptions inside their own Re
   await act(async()=>root.render(<PreviewApp route={['long','outline']} onNavigate={navigate}/>))
   expect(host.textContent).toContain('Generate Outline candidate')
   expect(navigate).not.toHaveBeenCalled()
+  // Player families have different subscriptions; switching in the same slot must keep a component boundary.
+  for(const [id,selector] of [['ttrpg','.ttrpg-layout'],['chat','.character-chat'],['town','.town-layout'],['avg','.avg-stage'],['adventure','.adventure-layout'],['openworld','.openworld-layout']]){
+   const product=products.find(p=>p.id===id)!
+   await act(async()=>root.render(<PlayerView product={product} page={product.pages[0]} state="常规" hasWorld/>))
+   expect(host.querySelector(selector),id).not.toBeNull()
+  }
  }finally{await act(async()=>root.unmount());host.remove()}
 })

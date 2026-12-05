@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
+import ts from 'typescript'
+import { collectProjectCopyBindings } from './project-copy-bindings.mjs'
 import { inspectSourceMessage, validateSourceTranslation } from './translation-controls.mjs'
 
 const fails = (source, translated, code) => assert.ok(validateSourceTranslation(source, translated).errors.some(issue => issue.code === code), code)
@@ -313,7 +315,9 @@ test('reviewed baseline command examples translate placeholders while preserving
 
 test('reviewed preview document rows retain extension and character count without renaming real files', () => {
   const source = '旧稿.txt · 28,432 字', options = { sourceRole: 'preview-document-description', targetLocale: 'en' }
-  assert.ok(readFileSync(new URL('../../ui-preview/src/workspaces.tsx', import.meta.url), 'utf8').includes(source))
+  const tree = ts.createSourceFile('ui-preview/src/workspaces.tsx', readFileSync(new URL('../../ui-preview/src/workspaces.tsx', import.meta.url), 'utf8'), ts.ScriptTarget.Latest, true)
+  const key = '/source_' + createHash('sha256').update(source).digest('hex').slice(0, 24)
+  assert.ok(collectProjectCopyBindings(tree).some(binding => binding.key === key))
   for (const target of ['Old Draft.txt · 28,432 characters', 'Ancien brouillon.txt · 28 432 caractères', 'Alter Entwurf.txt · 28.432 Zeichen', 'Vecchia bozza.txt · 28.432 caratteri', 'Borrador anterior.txt · 28.432 caracteres']) {
     assert.equal(validateSourceTranslation(source, target, options).valid, true)
     for (const changed of [target.replace('.txt', '.md'), target.replace('28', '29'), '../' + target, target + '\n', target.replace(' · ', ' / ')]) {

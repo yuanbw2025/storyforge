@@ -14,6 +14,8 @@ test('the separate preview entry keeps scoped language, cold recovery and shared
   assert.ok(entry.units.includes('tests/regression/R-I18N-preview-bootstrap.test.tsx'))
   assert.ok(entry.units.includes('tests/regression/R-I18N-design-preview.test.tsx'))
   assert.ok(entry.nodeTests.includes('scripts/i18n/project-source-projection.test.mjs'))
+  assert.ok(plan(['ui-preview/src/workspaces.tsx'], present).nodeTests.includes('scripts/i18n/translation-controls.test.mjs'))
+  assert.ok(!entry.nodeTests.includes('scripts/i18n/translation-controls.test.mjs'))
   const copy = plan(['i18n/translations.json'], present)
   assert.ok(!copy.units.includes('tests/regression/R-I18N-design-preview.test.tsx'))
 })

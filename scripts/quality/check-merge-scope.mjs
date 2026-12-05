@@ -112,6 +112,7 @@ export function plan(paths, exists = existsSync) {
     typeConfigs.push('ui-preview/tsconfig.json')
     nodeTests.add('scripts/i18n/project-source-projection.test.mjs')
   }
+  if (paths.includes('ui-preview/src/workspaces.tsx')) nodeTests.add('scripts/i18n/translation-controls.test.mjs')
   if (source.some(path => !exists(path)) || paths.some(path => ['package.json', 'package-lock.json'].includes(path))) typeConfigs.push('tsconfig.json')
   // Resource key changes can invalidate typed callers even when no TS file changed.
   if (paths.some(path => /^src\/i18n\/.*\.json$/.test(path))) typeConfigs.push('tsconfig.json')
