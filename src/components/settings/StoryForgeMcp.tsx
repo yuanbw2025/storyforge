@@ -7,6 +7,7 @@ import { describeTaskLengthPlanV1 } from '../../lib/ai/author-length-intent'
 import { useAIStream } from '../../hooks/useAIStream'
 import { useTranslation } from '../../i18n'
 import { subscribeClientAccount } from '../../lib/account/client-account'
+import { ClientAccountWindowContext } from '../account/account-window'
 import { communityClientConfig } from '../../lib/community-works/config'
 import CommunitySnapshotPreview from '../community-works/CommunitySnapshotPreview'
 import { feedbackStageLabels } from '../../lib/feedback/followup-contract'
@@ -63,6 +64,7 @@ const McpContext = createContext<SettingsContext | null>(null)
 const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_library_open: '打开选定的作品或世界',
   storyforge_device_appearance_set: '更改本机 StoryForge 外观',
+  storyforge_device_account_control: '确认本机账号操作',
   storyforge_device_example_start: '打开所选 StoryForge 内置作品旅程',
   storyforge_device_example_action: '在所选内置作品的指定存档中执行游玩动作',
   storyforge_device_example_checkpoint_save: '保存内置作品的当前进度',
@@ -603,6 +605,7 @@ const LOCAL_GRANT_TITLES: Partial<Record<McpGrantScope, { zh: string; en: string
   'project-import': { zh: '导入新工作区', en: 'Import a new workspace' },
   'device-appearance': { zh: '本机界面外观', en: 'Device appearance' },
   'device-model-config': { zh: '本机模型连接与预设', en: 'Local model connections and presets' },
+  'device-account': { zh: '本机登录和账号', en: 'Local sign-in and account' },
   'device-usage-maintenance': { zh: '本机 AI 消耗统计清空', en: 'Clearing local AI usage records' },
   'device-cloud-backup': { zh: 'GitHub 云备份账户与本机设置', en: 'GitHub backup account and local settings' },
   'device-community-works': { zh: '当前社区作品集账号的投稿', en: 'Submissions for the current community account' },
@@ -2472,6 +2475,11 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       <p>{zh ? '当前' : 'Current'} · {approval.appearance.current}</p>
       <p>{zh ? '将改为' : 'Change to'} · {approval.appearance.desired ?? (zh ? '当前主题默认' : 'Theme default')}</p>
     </div>}
+    {approval.account && <p className="mt-2 text-sm">{({
+      'open-login': zh ? '打开 StoryForge 邮箱验证界面。请在应用中填写邮箱和验证码。' : 'Open StoryForge email verification and enter your email and code in the app.',
+      'open-existing-work': zh ? '从登录页进入本机已有作品。进入后请在工作台重新授权。' : 'Open existing work on this device. Authorize again in the workbench.',
+      'sign-out': zh ? '退出当前本机账号。StoryForge 会撤销这个账号的连接并返回登录界面。' : 'Sign out locally. StoryForge revokes this account’s connections and opens the login screen.',
+    })[approval.account.action]}</p>}
     {approval.builtinExample && <div className="mt-2 space-y-1 break-words text-sm">
       <p>{approval.builtinExample.title}</p>
       {approval.builtinExample.baseSequence != null ? <>
@@ -3089,6 +3097,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
             : approval.shortNovelExpansion ? (zh ? '备份并扩写' : 'Back up and expand')
             : approval.workspaceDeletion ? (zh ? '查看备份选项' : 'Review backup options')
             : approval.usageClear ? (zh ? '确认清空' : 'Confirm clear')
+            : approval.account?.action === 'sign-out' ? (zh ? '确认退出' : 'Confirm sign-out')
             : approval.longformCandidate ? LONGFORM_CANDIDATE_BUTTONS[approval.longformCandidate.action][zh ? 'zh' : 'en']
             : LONGFORM_DRAFT_APPROVAL_BUTTONS[approval.name]?.[zh ? 'zh' : 'en'] ?? (filePicker ? (zh ? '确认导入' : 'Confirm import') : (zh ? '确认执行' : 'Confirm action'))}
       </button>
@@ -3237,8 +3246,9 @@ function ExtensionChangeApproval({ review, zh }: { review: NonNullable<McpApprov
   </div>
 }
 
-export default function StoryForgeMcpProvider({ children }: { children: ReactNode }) {
+export default function StoryForgeMcpProvider({ children, accountOnly = false }: { children: ReactNode; accountOnly?: boolean }) {
   const navigate = useNavigate()
+  const accountWindow = useContext(ClientAccountWindowContext)
   const safePluginsInUrl = new URLSearchParams(useLocation().search).get('safe-plugins') === '1'
   const [active, setActive] = useState<Connection | null>(null)
   const [approvals, setApprovals] = useState<McpApproval[]>([])
@@ -3247,6 +3257,7 @@ export default function StoryForgeMcpProvider({ children }: { children: ReactNod
   const [ready, setReady] = useState(false)
   const current = useRef<Connection>(null)
   const authorWindow = useRef<McpAuthorWindow>(null)
+  const windowLifetime = useRef<AbortController>(null)
   const opening = useRef(false)
   const [reviewing, setReviewing] = useState<string | null>(null)
   const proseStream = useAIStream()
@@ -3261,7 +3272,11 @@ export default function StoryForgeMcpProvider({ children }: { children: ReactNod
     connection.app.dispose()
     setActive(null)
     void revokeMcpWindow(connection.window.browserToken).catch(() => {})
-  }, [])
+    if (accountOnly) {
+      authorWindow.current?.close()
+      authorWindow.current = null
+    }
+  }, [accountOnly])
 
   const connectionLost = useCallback((connection: Connection) => {
     if (current.current !== connection) return
@@ -3270,23 +3285,29 @@ export default function StoryForgeMcpProvider({ children }: { children: ReactNod
   }, [close, zh])
 
   useEffect(() => {
-    captureMcpWorkshopSafeModeStartup()
-    const actor = new McpAuthorWindow()
-    authorWindow.current = actor
-    void actor.start().then(() => { if (authorWindow.current === actor) setReady(true) })
+    const lifetime = new AbortController()
+    windowLifetime.current = lifetime
+    if (!accountOnly) {
+      captureMcpWorkshopSafeModeStartup()
+      const actor = new McpAuthorWindow()
+      authorWindow.current = actor
+      void actor.start().then(() => { if (authorWindow.current === actor) setReady(true) })
+    }
     const unsubscribe = subscribeClientAccount(() => {
       const connection = current.current
       if (connection && connection.app.auth.accountSession !== readMcpAccount().session) close()
     })
     window.addEventListener('pagehide', close)
     return () => {
+      lifetime.abort()
       close()
-      actor.close()
+      authorWindow.current?.close()
       unsubscribe()
       authorWindow.current = null
+      windowLifetime.current = null
       window.removeEventListener('pagehide', close)
     }
-  }, [close])
+  }, [accountOnly, close])
 
   useEffect(() => {
     if (!active || !allowsMcpWorkshopTools(active.app.auth.capability, active.app.auth.product)) return
@@ -3338,13 +3359,21 @@ export default function StoryForgeMcpProvider({ children }: { children: ReactNod
   }
 
   async function open(capability: McpGrantScope, projectId?: number, recruitment?: CommunityRecruitmentDraft, onlineBindingKey?: string) {
-    const actor = authorWindow.current
-    if (!actor || opening.current || current.current) return
+    const lifetime = windowLifetime.current
+    let actor = authorWindow.current
+    if (!lifetime || (!actor && !accountOnly) || opening.current || current.current) return
+    if ((accountOnly && capability !== 'device-account') || (capability === 'device-account' && !accountWindow?.read().required)) return
     opening.current = true
     setBusy(true)
     setNotice('')
     let authorized: Connection | undefined
     try {
+      if (!actor) {
+        actor = new McpAuthorWindow()
+        authorWindow.current = actor
+        await actor.start()
+        if (lifetime.signal.aborted || authorWindow.current !== actor) return
+      }
       const grant = await prepareMcpGrant(capability, projectId)
       let extra: Awaited<ReturnType<typeof import('../../lib/storyforge-mcp/community-recruitment').prepareCommunityRecruitmentGrant>>
         | Awaited<ReturnType<typeof import('../../lib/storyforge-mcp/online-room').prepareMcpOnlineRoomGrant>> | undefined
@@ -3360,7 +3389,7 @@ export default function StoryForgeMcpProvider({ children }: { children: ReactNod
       }
       const scope = { ...grant, ...extra }
       const connection = await openMcpWindow(capability, scope.product)
-      if (scope.accountSession !== readMcpAccount().session || authorWindow.current !== actor) {
+      if (lifetime.signal.aborted || scope.accountSession !== readMcpAccount().session || authorWindow.current !== actor) {
         void revokeMcpWindow(connection.browserToken).catch(() => {})
         return
       }
@@ -3368,7 +3397,8 @@ export default function StoryForgeMcpProvider({ children }: { children: ReactNod
       const app = new McpApplication({
         ...scope, expiresAt: connection.expiresAt, signal: controller.signal,
       }, actor, setApprovals, setNotice, navigate, { start: proseStream.start },
-      capability === 'community-works-discovery' ? (query, signal) => readMcpPublicCommunity(connection.browserToken, query, signal) : undefined)
+      capability === 'community-works-discovery' ? (query, signal) => readMcpPublicCommunity(connection.browserToken, query, signal) : undefined,
+      capability === 'device-account' ? accountWindow : undefined)
       authorized = { app, window: connection, controller, workshopCatalogSequence: 0, workshopCatalogKey: '[]' }
       current.current = authorized
       if (allowsMcpWorkshopTools(capability, scope.product) && workshopPreviewEnabled()) {
@@ -3384,6 +3414,10 @@ export default function StoryForgeMcpProvider({ children }: { children: ReactNod
         ? (zh ? '请先在此窗口的社区作品集投稿界面登录，再授权管理投稿。' : 'Sign in to the community works collection in this window and authorize again.')
         : (zh ? '无法连接到此窗口。请检查应用和项目是否已经打开。' : 'This window could not connect. Check that the application and workspace are open.'))
     } finally {
+      if (accountOnly && !current.current && actor && authorWindow.current === actor) {
+        actor.close()
+        authorWindow.current = null
+      }
       opening.current = false
       setBusy(false)
     }
@@ -3392,7 +3426,7 @@ export default function StoryForgeMcpProvider({ children }: { children: ReactNod
   const approval = approvals[0]
   const visibleApproval = approval && reviewing !== approval.operationId
   return <McpContext.Provider value={{ connection: active, notice, busy, open, disconnect: close }}>
-    {ready ? children : <p role="status" className="p-5 text-sm">{zh ? '正在打开 StoryForge…' : 'Opening StoryForge…'}</p>}
+    {accountOnly || ready ? children : <p role="status" className="p-5 text-sm">{zh ? '正在打开 StoryForge…' : 'Opening StoryForge…'}</p>}
     {active && visibleApproval && <AuthorApproval key={approval.operationId} approval={approval} app={active.app}
       onReview={() => setReviewing(approval.operationId)} />}
     {active && approval && !visibleApproval && <button type="button" className="lf-action fixed bottom-4 right-4 z-40"
@@ -3445,8 +3479,9 @@ export function StoryForgeMcpOnlineRoom({ bindingKey, roomId }: { bindingKey: st
   </section>
 }
 
-export function StoryForgeMcpSettings({ project }: { project?: Project | null }) {
+export function StoryForgeMcpSettings({ project, accountOnly = false }: { project?: Project | null; accountOnly?: boolean }) {
   const context = useContext(McpContext)
+  const accountWindow = useContext(ClientAccountWindowContext)
   const [copied, setCopied] = useState('')
   const { lang } = useTranslation()
   const zh = lang === 'zh-CN'
@@ -3487,6 +3522,10 @@ export function StoryForgeMcpSettings({ project }: { project?: Project | null })
       <p className="my-2 text-sm text-text-secondary">{zh ? '选择本机客户端的授权范围。授权有效期为一小时。'
         : 'Choose the local client’s scope. Access lasts one hour.'}</p>
       <div className="flex flex-wrap gap-2 text-sm">
+        {accountWindow?.read().required && <button type="button" className="lf-action" disabled={busy} onClick={() => { void context.open('device-account') }}>
+          {zh ? '授权管理本机登录' : 'Authorize local account actions'}
+        </button>}
+        {!accountOnly && <>
         <button type="button" className="lf-action" disabled={busy} onClick={() => { void context.open('library') }}>
           {zh ? '授权浏览本机作品列表' : 'Authorize local library access'}
         </button>
@@ -3539,6 +3578,7 @@ export function StoryForgeMcpSettings({ project }: { project?: Project | null })
         <button type="button" className="lf-action" disabled={busy} onClick={() => { void context.open('device-example-play') }}>
           {zh ? '授权游玩内置作品' : 'Authorize built-in game play'}
         </button>
+        </>}
       </div>
     </>}
     {notice && <p role="status" className="mt-2 text-sm">{notice}</p>}

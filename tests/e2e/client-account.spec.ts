@@ -1,4 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
+import { Client } from '@modelcontextprotocol/client'
+import { StdioClientTransport } from '@modelcontextprotocol/client/stdio'
 async function localProjects(page: Page) {
   return page.evaluate(() => new Promise<string>((resolve, reject) => {
     const open = indexedDB.open('storyforge-core')
@@ -11,6 +13,150 @@ async function localProjects(page: Page) {
   }))
 }
 const session={token:'a'.repeat(43),userId:'36c67826-fcbb-43c7-9ad1-3b52ab709aa3',email:'reader@example.test'}
+
+test('MCP account actions follow native login, switching, sign-out and local work entry', async ({ page }) => {
+  test.setTimeout(90_000)
+  const second = { token: 'b'.repeat(43), userId: '2e819dfd-2314-483e-8c4f-a9d62e1867d2', email: 'second-author@example.test' }
+  let selected = session, starts = 0, verifies = 0, signOutRequests = 0
+  const clients: Client[] = []
+  await page.addInitScript(() => {
+    localStorage.setItem('sf_lang', 'zh-CN')
+    localStorage.setItem('storyforge_guide_completed', 'account-mcp')
+    Object.defineProperty(navigator.clipboard, 'writeText', { value: async (text: string) => {
+      (window as Window & { accountTestClipboard?: string }).accountTestClipboard = text
+    } })
+  })
+  await page.route('https://accounts.storyforge-lab.com/account/client/**', async route => {
+    const path = new URL(route.request().url()).pathname.split('/').at(-1)
+    const headers = { 'Access-Control-Allow-Origin': '*' }
+    if (path === 'start') {
+      starts++
+      selected = route.request().postDataJSON().email === second.email ? second : session
+      return route.fulfill({ json: { accepted: true, cooldownSeconds: 60 }, headers })
+    }
+    if (path === 'verify') {
+      verifies++
+      return route.fulfill({ json: selected, headers })
+    }
+    if (path === 'logout') {
+      signOutRequests++
+      return route.fulfill({ status: 503, json: { error: 'fixture-unavailable' }, headers })
+    }
+    return route.fulfill({ json: { accepted: true }, headers })
+  })
+  async function connectAccount() {
+    await page.getByRole('button', { name: '授权管理本机登录', exact: true }).click()
+    await page.getByRole('button', { name: '复制 MCP JSON', exact: true }).click()
+    const config = await page.evaluate(() => JSON.parse((window as Window & { accountTestClipboard: string }).accountTestClipboard).mcpServers.storyforge)
+    const client = new Client({ name: 'storyforge-account-e2e', version: '1.0.0' })
+    clients.push(client)
+    await client.connect(new StdioClientTransport({ ...config, stderr: 'pipe' }))
+    return client
+  }
+  async function invoke(client: Client, name: string, args: Record<string, unknown> = {}) {
+    const response = await client.callTool({ name: 'storyforge_' + name, arguments: args })
+    return response.structuredContent as { state: string; operationId?: string; result?: Record<string, unknown> }
+  }
+  const status = (client: Client) => invoke(client, 'device_account_status')
+  async function request(client: Client, action: string, requestKey: string) {
+    return invoke(client, 'device_account_control', { action, requestKey, expectedRevision: (await status(client)).result?.revision })
+  }
+  async function waitForReceipt(client: Client, operationId: string, state: string) {
+    let receipt: Awaited<ReturnType<typeof invoke>> | undefined
+    await expect.poll(async () => {
+      receipt = await invoke(client, 'operation_get', { operationId })
+      return receipt.state
+    }).toBe(state)
+    return receipt!
+  }
+  const approval = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const nativeLogin = page.getByRole('heading', { name: '邮箱登录，开始创作' })
+  const accountPanel = page.getByRole('region', { name: 'StoryForge 账号' })
+  async function verifyInApp(email: string) {
+    await page.getByLabel('邮箱', { exact: true }).fill(email)
+    await page.getByRole('button', { name: '发送验证码', exact: true }).click()
+    await expect(page.getByText(/验证码已申请/)).toBeVisible()
+    await page.getByLabel('邮件中的验证码').fill('12345678')
+    await page.getByRole('button', { name: '验证并进入' }).click()
+    await expect(nativeLogin).toHaveCount(0)
+    await expect(accountPanel.getByText(email, { exact: true })).toBeVisible()
+  }
+  try {
+    await page.goto('/storyforge/home/settings')
+    await expect(nativeLogin).toBeVisible({ timeout: 20_000 })
+    expect(await page.getByRole('button', { name: '授权浏览本机作品列表', exact: true }).count()).toBe(0)
+    const guest = await connectAccount()
+    const initial = await status(guest)
+    expect(initial.result).toMatchObject({ phase: 'sign-in-required', loginVisible: true, canOpenExistingWork: false })
+    expect((await invoke(guest, 'library_list')).state).toBe('not_available')
+    expect((await request(guest, 'open-existing-work', 'empty-offline')).state).toBe('not_available')
+    expect((await invoke(guest, 'device_account_control', { action: 'open-login', requestKey: 'reject-code', code: '12345678',
+      expectedRevision: initial.result?.revision })).state).toBe('invalid_input')
+    await verifyInApp(session.email)
+    expect((await status(guest)).state).toBe('application_unavailable')
+
+    const first = await connectAccount()
+    expect((await status(first)).result).toMatchObject({ phase: 'signed-in', loginVisible: false })
+    const originalWork = await page.evaluate(async () => {
+      const path = '/storyforge/src/lib/workspace/create-workspace.ts'
+      const { createWorkspace } = await import(path) as typeof import('../../src/lib/workspace/create-workspace')
+      const { work } = await createWorkspace({ name: '账号切换保留的作品', description: '不经过账号服务', genres: [], status: 'drafting', targetWordCount: 1_000 },
+        { kind: 'novel', novelProfile: 'long', importedNovelText: '# 第一章\n\n原稿还在本机。' })
+      return { id: work.id, title: work.title }
+    })
+    const switchRequest = await request(first, 'open-login', 'switch-account')
+    expect(switchRequest.state).toBe('awaiting_author')
+    await expect(nativeLogin).toHaveCount(0)
+    await approval.getByRole('button', { name: '确认执行', exact: true }).click()
+    const opened = await waitForReceipt(first, switchRequest.operationId!, 'completed')
+    expect(opened.result).toMatchObject({ action: 'open-login', loginVisible: true })
+    await expect(nativeLogin).toBeVisible()
+    expect(starts).toBe(1)
+    await verifyInApp(second.email)
+    expect((await status(first)).state).toBe('application_unavailable')
+
+    const active = await connectAccount()
+    const signedIn = await status(active)
+    expect(signedIn.result).toMatchObject({ phase: 'signed-in' })
+    expect(JSON.stringify(signedIn)).not.toContain(second.email)
+    expect(JSON.stringify(signedIn)).not.toContain(second.token)
+    expect((await invoke(active, 'operation_get', { operationId: switchRequest.operationId })).state).toBe('not_available')
+    const signOut = await request(active, 'sign-out', 'native-sign-out')
+    await approval.getByRole('button', { name: '确认退出', exact: true }).click()
+    await expect(nativeLogin).toBeVisible()
+    expect((await status(active)).state).toBe('application_unavailable')
+    await expect.poll(() => signOutRequests).toBe(1)
+
+    const locked = await connectAccount()
+    expect((await invoke(locked, 'operation_get', { operationId: signOut.operationId })).state).toBe('not_available')
+    await expect.poll(async () => (await status(locked)).result?.canOpenExistingWork).toBe(true)
+    const offline = await request(locked, 'open-existing-work', 'open-existing-local-work')
+    await approval.getByRole('button', { name: '确认执行', exact: true }).click()
+    await expect(nativeLogin).toHaveCount(0)
+    await expect(accountPanel).toBeVisible()
+    expect((await status(locked)).state).toBe('application_unavailable')
+    const local = await connectAccount()
+    const offlineReceipt = await waitForReceipt(local, offline.operationId!, 'committed')
+    expect(offlineReceipt.result).toMatchObject({ phase: 'local-work', reconnectRequired: true })
+    const existing = await page.evaluate(async id => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const work = await db.works.get(id!)
+      return { id: work?.id, title: work?.title }
+    }, originalWork.id)
+    expect(existing).toEqual(originalWork)
+
+    await page.getByRole('button', { name: '邮箱登录', exact: true }).click()
+    await verifyInApp(second.email)
+    const recovered = await connectAccount()
+    expect((await waitForReceipt(recovered, signOut.operationId!, 'committed')).result).toEqual({
+      action: 'sign-out', signedOutLocally: true, reconnectRequired: true,
+    })
+    expect(verifies).toBe(3)
+    expect(signOutRequests).toBe(1)
+  } finally { await Promise.allSettled(clients.map(client => client.close())) }
+})
+
 test('normal source build requires email, verifies, resumes offline and preserves local work across logout',async({page,context})=>{
   const activity:unknown[]=[], errors:string[]=[]
   let accountServiceAvailable = true

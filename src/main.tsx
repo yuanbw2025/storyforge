@@ -101,7 +101,7 @@ async function bootstrap() {
         <ErrorBoundary>
           <BrowserRouter basename="/storyforge/">
             <ToastProvider>
-              {IS_SHOWCASE ? <ShowcaseShell><App /></ShowcaseShell> : <ClientAccountGate>
+              {IS_SHOWCASE ? <ShowcaseShell><App /></ShowcaseShell> : <ClientAccountGate mcpLogin={canConnectStoryForgeMcp()}>
                 {canConnectStoryForgeMcp()
                   ? <React.Suspense fallback={null}><StoryForgeMcpProvider><App /></StoryForgeMcpProvider></React.Suspense>
                   : <App />}

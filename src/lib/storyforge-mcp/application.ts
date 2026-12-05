@@ -1,4 +1,6 @@
 import { listMcpTools, parseMcpTool, type McpToolArguments, type ParsedMcpTool } from '../../../scripts/storyforge-mcp/catalog.mjs'
+import type { ClientAccountWindow } from '../account/client-account'
+import type { McpAccountReview } from './account'
 import { allowsMcpWorkshopTools, isMcpWorkshopToolName, parseMcpWorkshopToolArgs } from '../../../scripts/storyforge-mcp/workshop-tools.mjs'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { hashCanonicalValue } from '../agent/run/hash'
@@ -316,6 +318,7 @@ interface PendingRequest {
   mapPath?: string
   model?: Awaited<ReturnType<typeof captureMcpModel>>
   appearance?: Awaited<ReturnType<typeof previewMcpAppearance>>
+  account?: McpAccountReview
   modelSettings?: McpModelSettingsReview
   usageClear?: McpUsageClearReview
   promptAsset?: McpPromptAssetReview
@@ -588,6 +591,7 @@ export interface McpApproval {
   ttrpgOpen?: TtrpgOpenConsent
   ttrpgSave?: TtrpgSaveConsent
   appearance?: Awaited<ReturnType<typeof previewMcpAppearance>>
+  account?: McpAccountReview
   modelSettings?: McpModelSettingsReview
   usageClear?: McpUsageClearReview
   promptAsset?: McpPromptAssetReview
@@ -727,6 +731,7 @@ export class McpApplication {
     private readonly navigate: (path: string, options?: { state: { onlineHandoffKey: string } }) => void | Promise<void>,
     private readonly proseStream: Pick<UseAIStreamReturn, 'start'>,
     private readonly communityGallery?: CommunityGalleryReader,
+    private readonly accountWindow?: ClientAccountWindow | null,
   ) {}
 
   dispose() {
@@ -776,7 +781,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, modelSettings, usageClear, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, builtinExample, workCoverImage, coverImageReview, shortNovel, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionTool, extensionAi, extensionPublication, extensionPublicationRead, workshopWorkflow, longformDraft, longformBook, longformConversation, longformCandidate, worldview, adaptation, document, authorText, outline, outlineGeneration, outlineBatch, detailedScene, sceneOutlineBatch, chunkedOutline, chapterOpening, sceneGeneration, selectionEdit, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, chapterMemory, chapterMemoryGeneration, location, geography, geographyPreview, codex, codexCategory, codexProduction, character, storyArc, nodeFlow, history, historyDraft, historyAnalysis, historyText, historyRun, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatPlayer, ttrpgOpen, ttrpgSave, sharing, folderBinding, folderReviewPaths, folderProposedText, folderRestore, cloudBackupRestore, cloudBackupUpload, cloudBackupControl, cloudBackupEndWaiting, communitySubmission, communityAction, communityLfgChange, communityLfgRoom, onlineSetup, onlineCommand, onlineConnection, onlineManagement, feedbackReport, feedbackAction, feedbackImages, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, account, modelSettings, usageClear, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, builtinExample, workCoverImage, coverImageReview, shortNovel, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionTool, extensionAi, extensionPublication, extensionPublicationRead, workshopWorkflow, longformDraft, longformBook, longformConversation, longformCandidate, worldview, adaptation, document, authorText, outline, outlineGeneration, outlineBatch, detailedScene, sceneOutlineBatch, chunkedOutline, chapterOpening, sceneGeneration, selectionEdit, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, chapterMemory, chapterMemoryGeneration, location, geography, geographyPreview, codex, codexCategory, codexProduction, character, storyArc, nodeFlow, history, historyDraft, historyAnalysis, historyText, historyRun, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatPlayer, ttrpgOpen, ttrpgSave, sharing, folderBinding, folderReviewPaths, folderProposedText, folderRestore, cloudBackupRestore, cloudBackupUpload, cloudBackupControl, cloudBackupEndWaiting, communitySubmission, communityAction, communityLfgChange, communityLfgRoom, onlineSetup, onlineCommand, onlineConnection, onlineManagement, feedbackReport, feedbackAction, feedbackImages, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: model ? { model: model.model, provider: model.provider, destination: model.destination } : comicImageReview?.model,
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -870,6 +875,7 @@ export class McpApplication {
       comic,
       motion,
       appearance,
+      account,
       modelSettings,
       usageClear,
       promptAsset,
@@ -953,6 +959,11 @@ export class McpApplication {
       switch (command.name) {
         case 'storyforge_operation_get': result = await this.getOperation(command.args.operationId); break
         case 'storyforge_operation_cancel': result = await this.cancel(command.args.operationId); break
+        case 'storyforge_device_account_status': {
+          const { readMcpAccountWindow } = await import('./account')
+          result = { state: 'available', result: await readMcpAccountWindow(this.auth, this.accountWindow) }
+          break
+        }
         case 'storyforge_library_list': {
           const { listMcpLibrary } = await import('./library')
           result = { state: 'available', result: await listMcpLibrary(command.args) }
@@ -3906,6 +3917,10 @@ export class McpApplication {
       const { previewMcpAppearance } = await import('./appearance')
       pending.appearance = await previewMcpAppearance(command.args)
     }
+    if (command.name === 'storyforge_device_account_control') {
+      const { reviewMcpAccountAction } = await import('./account')
+      pending.account = await reviewMcpAccountAction(this.auth, this.accountWindow, command.args)
+    }
     if (command.name === 'storyforge_device_example_start') {
       const { previewMcpBuiltinExampleStart } = await import('./builtin-examples')
       const { approvalHash, review } = await previewMcpBuiltinExampleStart(this.auth, command.args)
@@ -6405,6 +6420,7 @@ export class McpApplication {
         || command.name === 'storyforge_short_novel_release_publish' || command.name === 'storyforge_product_production_brief_save'
         || command.name === 'storyforge_short_novel_expand'
         || command.name === 'storyforge_workspace_delete' || command.name === 'storyforge_world_work_select' || command.name === 'storyforge_device_usage_clear'
+        || command.name === 'storyforge_device_account_control'
         || command.name === 'storyforge_product_runtime_create' || command.name === 'storyforge_town_player_action'
         || command.name === 'storyforge_avg_authoring_save' || command.name === 'storyforge_avg_authoring_world_select' || command.name === 'storyforge_avg_authoring_editor_save'
         || command.name === 'storyforge_avg_authoring_assembly_prepare'
@@ -6622,6 +6638,11 @@ export class McpApplication {
     if (command.name === 'storyforge_device_appearance_set') {
       const { setMcpAppearance } = await import('./appearance')
       return { state: 'committed', result: await setMcpAppearance(this.auth, command.args) }
+    }
+    if (command.name === 'storyforge_device_account_control') {
+      if (!pending.account) throw mcpUnavailable()
+      const { executeMcpAccountAction } = await import('./account')
+      return executeMcpAccountAction(this.auth, this.accountWindow, command.args)
     }
     if (command.name === 'storyforge_device_example_start') {
       const { startMcpBuiltinExample } = await import('./builtin-examples')

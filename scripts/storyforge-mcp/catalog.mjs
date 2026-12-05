@@ -7,6 +7,7 @@ const imports = ['project-import']
 const creation = ['project-create']
 const library = ['library']
 const appearance = ['device-appearance']
+const clientAccount = ['device-account']
 const modelConfig = ['device-model-config']
 const usageMaintenance = ['device-usage-maintenance']
 const cloudBackup = ['device-cloud-backup']
@@ -19,7 +20,7 @@ const feedback = ['device-feedback']
 const promptAssets = ['device-prompt-assets']
 const examples = ['device-example-play']
 const workshop = ['device-workshop']
-export const MCP_GRANT_SCOPES = Object.freeze([...library, ...creation, ...imports, ...workspace, ...lifecycle, ...appearance, ...modelConfig, ...usageMaintenance, ...cloudBackup, ...communityWorks, ...communityGallery, ...communityRecruitment, ...onlineTabletop, ...feedback, ...promptAssets, ...examples, ...workshop])
+export const MCP_GRANT_SCOPES = Object.freeze([...library, ...creation, ...imports, ...workspace, ...lifecycle, ...appearance, ...clientAccount, ...modelConfig, ...usageMaintenance, ...cloudBackup, ...communityWorks, ...communityGallery, ...communityRecruitment, ...onlineTabletop, ...feedback, ...promptAssets, ...examples, ...workshop])
 const id = z.number().int().min(1).max(Number.MAX_SAFE_INTEGER)
 const usageClearTarget = z.discriminatedUnion('kind', [z.strictObject({ kind: z.literal('device') }),
   z.strictObject({ kind: z.literal('project'), projectId: id })])
@@ -937,6 +938,12 @@ const registry = Object.freeze({
   storyforge_device_appearance_set: tool(appearance, 'Update a StoryForge appearance preference',
     'Ask the author to change exactly one preference using the current appearance revision. Use null for the theme opacity default or an empty value for an editor typography default.',
     { requestKey, expectedRevision: hash, change: appearanceChange }, { destructiveHint: true }),
+  storyforge_device_account_status: tool(clientAccount, 'Read the native StoryForge account window state',
+    'Read the sign-in state and whether the native login form or an existing local workbench is available in this window.',
+    {}, { readOnlyHint: true }),
+  storyforge_device_account_control: tool(clientAccount, 'Request an account action in StoryForge',
+    'After author approval, show the native login form for sign-in, registration or switching, open existing local work, or sign out locally. Login details stay in the StoryForge window.',
+    { requestKey, expectedRevision: hash, action: z.enum(['open-login', 'open-existing-work', 'sign-out']) }, { destructiveHint: true }),
   storyforge_device_model_config_get: tool(modelConfig, 'Inspect StoryForge model preferences',
     'Read model identities, preset references, task routing, embedding status, and the current revision. Credential values and private endpoints stay in StoryForge.',
     {}, { readOnlyHint: true }),

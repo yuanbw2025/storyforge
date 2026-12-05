@@ -188,6 +188,8 @@ Keep the authorizing window open. The copied local credential expires after one 
 
 Choose **Authorize device appearance changes** to let a client read the current language, theme, workspace opacity, and the editor's font, font size, line spacing and paragraph spacing. The author confirms each change in StoryForge. Typography preferences stay on this device and apply to open editors.
 
+Choose **Authorize local account actions** on the sign-in screen or in Settings. The client can read the sign-in state and ask the author to open email verification, enter existing local work, or sign out. Enter your email and code in StoryForge. Authorize a new connection after changing the signed-in identity or entering the workbench from the sign-in screen.
+
 Choose **Authorize local model configuration** to inspect models, presets, task routing, capacity evidence, and recorded usage for the device or a selected project. The author confirms changes to the exchange rate used by the usage display.
 
 Choose **Authorize clearing local AI usage records** to preview a clear for one workspace or the whole browser profile. The author reviews the number of records and confirms in StoryForge. Keep the operation ID to read the receipt after authorizing the same account again in that browser profile.
