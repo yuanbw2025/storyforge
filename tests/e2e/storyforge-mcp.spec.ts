@@ -19211,6 +19211,97 @@ test('MCP changes native chat scenes and removes only the approved save with a r
   } finally { await client.close() }
 })
 
+test('MCP discloses original frozen chat images and persists native device voice choices', async ({ page }) => {
+  test.setTimeout(85_000)
+  const fixtureVoice = 'storyforge-fixture-local-zh'
+  await page.addInitScript(uri => {
+    const voice = { name: '隔离设备音色', lang: 'zh-CN', voiceURI: uri, localService: true, default: false }
+    Object.defineProperty(speechSynthesis, 'getVoices', { value: () => [voice] })
+  }, fixtureVoice)
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const fixturePath = '/storyforge/tests/helpers/chat-media-fixture.ts'
+    const playerPath = '/storyforge/src/stores/character-interaction-player.ts'
+    const { seedChatMediaPlayerFixture } = await import(fixturePath) as typeof import('../helpers/chat-media-fixture')
+    const { useCharacterInteractionPlayerStore } = await import(playerPath) as typeof import('../../src/stores/character-interaction-player')
+    const f = await seedChatMediaPlayerFixture()
+    await useCharacterInteractionPlayerStore.getState().load(f.scope, null)
+    return { projectId: f.scope.projectId, oldSessionId: f.sessionId,
+      sessionId: await useCharacterInteractionPlayerStore.getState().start(f.releaseId), nativeAssets: f.runtimePackage.presentation!.assets }
+  })
+  const { sessionId, oldSessionId } = fixture
+  await page.goto('./home/settings?project=' + fixture.projectId)
+  let client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const head = async (id = sessionId) => {
+    const { result } = await invoke(client, 'chat_player_view', { sessionId: id })
+    return { sessionId: id, baseSequence: result?.baseSequence, baseStateHash: result?.baseStateHash }
+  }
+  const getVoice = (id = sessionId) => invoke(client, 'chat_player_voice_get', { sessionId: id })
+  try {
+    const initial = await head(), media = await invoke(client, 'chat_player_media_list', initial)
+    expect(media.result).toMatchObject({ assets: expect.arrayContaining([
+      expect.objectContaining({ assetKey: 'inn.background', usage: 'background', source: 'frozen' }),
+      expect.objectContaining({ assetKey: 'guard.portrait', usage: 'portrait', participantKey: 'guard' }),
+      expect.objectContaining({ assetKey: 'artisan.portrait', usage: 'avatar', participantKey: 'artisan' }),
+    ]) })
+    expect((await invoke(client, 'chat_player_media_list', await head(oldSessionId))).result?.assets).toEqual([])
+    const background = fixture.nativeAssets.find(asset => asset.assetKey === 'inn.background')!
+    expect((await invoke(client, 'chat_player_media_read', { ...initial, assetKey: background.assetKey,
+      assetHash: '0'.repeat(64), requestKey: 'reject-wrong-chat-image-hash' })).state).toBe('conflict')
+    const image = await invoke(client, 'chat_player_media_read', { ...initial, assetKey: background.assetKey,
+      assetHash: background.blobContentHash, requestKey: 'disclose-exact-chat-background' })
+    expect(image.state, JSON.stringify(image)).toBe('awaiting_author')
+    await expect(dialog).toContainText(background.blobContentHash)
+    await approve()
+    const disclosed = await waitForOperation(client, image.operationId!, 'completed')
+    const attachment = disclosed.result?.attachment as McpTestAttachment
+    expect(attachment).toMatchObject({ sha256: background.blobContentHash, size: background.byteSize, mimeType: 'image/png' })
+    expect((await readMcpAttachment(client, attachment)).toString('base64')).toBe('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC')
+    const leave = await invoke(client, 'chat_player_scene_change', { ...initial, requestKey: 'remove-portrait-from-visible-frame',
+      action: { kind: 'presence', participantKey: 'artisan', present: false } })
+    expect(leave.state).toBe('awaiting_author')
+    await approve()
+    await waitForOperation(client, leave.operationId!, 'committed')
+    const current = await head()
+    const artisan = fixture.nativeAssets.find(asset => asset.assetKey === 'artisan.portrait')!
+    expect((await invoke(client, 'chat_player_media_list', current)).result?.assets).not.toEqual(expect.arrayContaining([expect.objectContaining({ assetKey: artisan.assetKey })]))
+    expect((await invoke(client, 'chat_player_media_read', { ...current, assetKey: artisan.assetKey,
+      assetHash: artisan.blobContentHash, requestKey: 'reject-offstage-chat-image' })).state).toBe('not_available')
+    expect((await invoke(client, 'chat_player_media_read', { ...initial, assetKey: background.assetKey,
+      assetHash: background.blobContentHash, requestKey: 'reject-old-chat-image-head' })).state).toBe('conflict')
+
+    const original = await getVoice(), legacy = await getVoice(oldSessionId)
+    expect(original.result).toMatchObject({ storageAvailable: true, volume: 1, voices: [{ voiceURI: fixtureVoice, isLocal: true }] })
+    expect(original.result?.runtimeSourceHash).not.toBe(legacy.result?.runtimeSourceHash)
+    const choose = await invoke(client, 'chat_player_voice_change', { sessionId, expectedRevision: original.result?.revision,
+      requestKey: 'select-native-voice-for-this-version', change: { kind: 'voice', participantKey: 'guard', voiceURI: fixtureVoice } })
+    expect(choose.state, JSON.stringify(choose)).toBe('awaiting_author')
+    await expect(dialog).toContainText('仅此版本的 叶岑')
+    expect(await getVoice()).toEqual(original)
+    await approve()
+    const selected = await waitForOperation(client, choose.operationId!, 'committed')
+    expect(selected.result).toMatchObject({ roles: expect.arrayContaining([expect.objectContaining({ participantKey: 'guard', voiceURI: fixtureVoice })]) })
+    expect((await getVoice(oldSessionId)).result?.roles).toEqual(legacy.result?.roles)
+    expect((await invoke(client, 'chat_player_voice_change', { sessionId, expectedRevision: original.result?.revision,
+      requestKey: 'reject-stale-native-voice-preference', change: { kind: 'volume', volume: 0.35 } })).state).toBe('conflict')
+    const volume = await invoke(client, 'chat_player_voice_change', { sessionId, expectedRevision: selected.result?.revision,
+      requestKey: 'change-device-native-chat-volume', change: { kind: 'volume', volume: 0.35 } })
+    expect(volume.state).toBe('awaiting_author')
+    await expect(dialog).toContainText('此设备所有角色聊天的音量')
+    await approve()
+    await waitForOperation(client, volume.operationId!, 'committed')
+    await client.close()
+    await page.reload()
+    client = await connect(page, '授权操作当前工作区')
+    expect((await getVoice()).result).toMatchObject({ volume: 0.35,
+      roles: expect.arrayContaining([expect.objectContaining({ participantKey: 'guard', voiceURI: fixtureVoice })]) })
+    expect((await getVoice(oldSessionId)).result).toMatchObject({ volume: 0.35, roles: legacy.result?.roles })
+    expect(await head()).toEqual(current)
+  } finally { await client.close() }
+})
+
 test('MCP records independent human tabletop consent, opens play and restores a verified checkpoint', async ({ page }) => {
   test.setTimeout(120_000)
   await page.addInitScript(() => localStorage.setItem('storyforge:ttrpg:open-preview:v1', '1'))

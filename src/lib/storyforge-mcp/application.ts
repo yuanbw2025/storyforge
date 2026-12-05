@@ -2359,6 +2359,16 @@ export class McpApplication {
           result = { state: 'available', result: (await getMcpChatSaveRemoval(owner!, command.args.sessionId)).summary }
           break
         }
+        case 'storyforge_chat_player_media_list': {
+          const { listMcpChatMedia } = await import('./chat-media')
+          result = { state: 'available', result: await listMcpChatMedia(owner!, command.args) }
+          break
+        }
+        case 'storyforge_chat_player_voice_get': {
+          const { getMcpChatVoice } = await import('./chat-voice')
+          result = { state: 'available', result: await getMcpChatVoice(owner!, command.args.sessionId) }
+          break
+        }
         case 'storyforge_ttrpg_open_table_catalog': {
           const { listMcpTtrpgOpenSeats } = await import('./ttrpg-open')
           result = { state: 'available', result: await listMcpTtrpgOpenSeats(owner!, command.args.sessionId) }
@@ -6413,6 +6423,14 @@ export class McpApplication {
       pending.target = native.view.title
       pending.chatPlayer = review
     }
+    if (command.name === 'storyforge_chat_player_media_read' || command.name === 'storyforge_chat_player_voice_change') {
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const { view, review } = command.name === 'storyforge_chat_player_media_read'
+        ? await (await import('./chat-media')).prepareMcpChatMediaRead(owner, command.args)
+        : await (await import('./chat-voice')).prepareMcpChatVoiceChange(owner, command.args)
+      pending.target = view.title
+      pending.chatPlayer = review
+    }
     if (command.name === 'storyforge_ttrpg_open_seat_claim') {
       const { previewMcpTtrpgSeatClaim } = await import('./ttrpg-open')
       const { review } = await previewMcpTtrpgSeatClaim(await readAuthorizedWorkspace(this.auth), command.args)
@@ -7162,6 +7180,7 @@ export class McpApplication {
         || command.name === 'storyforge_town_player_checkpoint_save' || command.name === 'storyforge_town_player_fork'
         || command.name === 'storyforge_town_player_save_delete' || command.name === 'storyforge_town_authoring_save'
         || command.name === 'storyforge_chat_player_save_delete' || command.name === 'storyforge_chat_player_scene_change'
+        || command.name === 'storyforge_chat_player_voice_change'
         || command.name === 'storyforge_chat_player_memory_change' || command.name === 'storyforge_chat_player_narrative_compare'
         || command.name === 'storyforge_chat_player_narrative_select' || command.name === 'storyforge_chat_player_narrative_resume_review'
         || command.name === 'storyforge_town_authoring_world_select' || command.name === 'storyforge_town_authoring_source_save'
@@ -10159,6 +10178,16 @@ export class McpApplication {
     if (command.name === 'storyforge_chat_player_save_delete') {
       const { removeMcpChatSave } = await import('./chat-saves')
       return { state: 'committed', result: await removeMcpChatSave(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_chat_player_media_read') {
+      const { readMcpChatMedia } = await import('./chat-media')
+      const { blob, filename, ...result } = await readMcpChatMedia(owner, this.auth, command.args)
+      return { state: 'completed', result: { ...result,
+        attachment: await this.attachments.add(blob, filename, this.auth.signal, result.assetHash) } }
+    }
+    if (command.name === 'storyforge_chat_player_voice_change') {
+      const { changeMcpChatVoice } = await import('./chat-voice')
+      return { state: 'committed', result: await changeMcpChatVoice(this.auth, command.args) }
     }
     if (command.name === 'storyforge_ttrpg_open_table_read' || command.name === 'storyforge_ttrpg_open_discussion_read') {
       const { readMcpTtrpgOpenTable, readMcpTtrpgOpenDiscussion } = await import('./ttrpg-open')

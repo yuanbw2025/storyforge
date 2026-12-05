@@ -602,6 +602,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_chat_player_memory_change: '确认玩家对记忆的调整',
   storyforge_chat_player_scene_change: '确认当前角色聊天的场景操作',
   storyforge_chat_player_save_delete: '备份工作区并删除指定的角色聊天存档',
+  storyforge_chat_player_media_read: '确认披露玩家画面的原始图片',
+  storyforge_chat_player_voice_change: '确认更改此设备的角色语音设置',
   storyforge_ttrpg_open_table_read: '核对本人实际席位并披露跑团桌面',
   storyforge_ttrpg_open_seat_claim: '本人确认跑团席位和安全约定',
   storyforge_ttrpg_open_start: '核对全员确认的跑团开局约定',
@@ -2620,6 +2622,14 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
           {' · '}{approval.chatPlayer.sceneChange.label}</p>
         {approval.chatPlayer.text && <p>{approval.chatPlayer.text}</p>}
       </>}
+      {approval.chatPlayer.media && <>
+        <p>{approval.chatPlayer.media.name} · {approval.chatPlayer.media.mimeType} · {approval.chatPlayer.media.byteSize} bytes</p>
+        <p>{approval.chatPlayer.media.assetHash}</p>
+      </>}
+      {approval.chatPlayer.voice && <p>{approval.chatPlayer.voice.kind === 'volume'
+        ? (zh ? '此设备所有角色聊天的音量' : 'Voice volume for all chats on this device')
+        : (zh ? `仅此版本的 ${approval.chatPlayer.voice.role}` : `${approval.chatPlayer.voice.role} in this version`)} · {approval.chatPlayer.voice.label || (zh ? '设备默认音色' : 'Default device voice')}
+        {approval.chatPlayer.voice.local === false && ` · ${zh ? '网络音色' : 'Network voice'}`}</p>}
       {approval.chatPlayer.action === 'generate-reply' && <>
         <p>{zh ? '回复角色' : 'Speaking character'} · {approval.chatPlayer.audience?.join('、')}</p>
         <p>{zh ? '最多调用一次，输出上限' : 'One model call, output limit'} · {approval.chatPlayer.maxOutputTokens} tokens</p>

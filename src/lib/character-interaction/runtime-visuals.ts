@@ -1,7 +1,7 @@
 import {AIError} from '../types'
 import {classifyHarnessFailureV1, type HarnessFailureClassV1} from '../agent/run/harness-failure'
 import {db} from '../db/schema'
-import type {AgentRunEventTypeV1, ProductMediaAsset, WorkspaceScope} from '../types'
+import type {AgentRunEventTypeV1, CharacterInteractionRuntimeState, ProductMediaAsset, WorkspaceScope} from '../types'
 import {assembleContext} from '../registry/assemble-context'
 import {hashCanonicalValue} from '../agent/run/hash'
 import {createAgentSkillExecutionBindingV1} from '../agent/execution-binding'
@@ -19,7 +19,8 @@ import {resolveConfiguredAgnesImageCapabilityV1, type ResolvedProductMediaCapabi
 import {detectProductImageDimensionsV1, type ProductMediaCandidateV1, type ProductMediaRequestV1} from '../product-production/media-adapters'
 import {importProductRuntimeMediaAssetV1} from '../product/runtime-media-library'
 import {readProductMediaBlobData} from '../product-production/media-blob-store'
-import {readChatRuntimeVisualContextV1, type ChatRuntimeVisualContextV1, type ChatRuntimeVisualRequestV1} from './runtime-visual-context'
+import {planChatRuntimeVisualsV1, readChatRuntimeVisualContextV1, type ChatRuntimeVisualContextV1, type ChatRuntimeVisualRequestV1} from './runtime-visual-context'
+import type {ChatVisualDesignV1} from './visual-design'
 
 const SKILL = 'character.chat-runtime-visuals', STEP = 'chat:runtime-visual', SOURCE = 'chat.runtime-visuals'
 const VERIFIER = 'chat-runtime-visual-v1', KIND = 'storyforge.chat-runtime-visual-run'
@@ -188,6 +189,16 @@ async function readDurableVisualJobs(scope: WorkspaceScope, sessionId: number): 
 /** Refresh projects verified image bytes without writing receipts or dispatching. */
 export async function readChatRuntimeVisualJobsV1(scope: WorkspaceScope, sessionId: number): Promise<ChatRuntimeVisualJobV1[]> {
   return (await readDurableVisualJobs(scope, sessionId)).map(item => item.job)
+}
+
+export async function readChatCurrentVisualJobsV1(scope: WorkspaceScope, sessionId: number, design: ChatVisualDesignV1, state: CharacterInteractionRuntimeState) {
+  const [current, jobs] = await Promise.all([planChatRuntimeVisualsV1(design, state), readChatRuntimeVisualJobsV1(scope, sessionId)])
+  const latest = latestChatVisualJobsV1(jobs)
+  return { count: jobs.length, frameKey: current.frameKey, entries: current.requests.map(request => {
+    const job = latest.get(request.key)
+    return { request, job, canRetry: job?.status === 'failed' && jobs.length < design.runtime.maximumImages &&
+      jobs.filter(item => item.request.key === request.key).length < 3 }
+  }) }
 }
 
 async function settleSavedVisual(

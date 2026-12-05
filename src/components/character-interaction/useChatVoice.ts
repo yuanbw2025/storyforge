@@ -1,7 +1,7 @@
 import {useEffect, useRef, useState} from 'react'
 import {VoiceSession, type VoiceSnapshot} from '../../lib/longform-voice/session'
 import {DEFAULT_COMPANION, VOICE_MAX_TEXT} from '../../lib/longform-voice/contract'
-import {CHAT_VOICE_PREFERENCES_KEY, chatRoleVoiceV1, readChatVoicePreferencesV1, saveChatVoicePreferenceV1} from '../../lib/character-interaction/voice-preferences'
+import {CHAT_VOICE_PREFERENCES_CHANGED, CHAT_VOICE_PREFERENCES_KEY, chatRoleVoiceV1, readChatVoicePreferencesV1, saveChatVoicePreferenceV1} from '../../lib/character-interaction/voice-preferences'
 
 export interface ChatVoiceMessage {
   messageId: string; speakerKey: string; role: string; text: string
@@ -44,13 +44,19 @@ export function useChatVoice(input: {
     return () => window.speechSynthesis?.removeEventListener('voiceschanged', sync)
   }, [])
   useEffect(() => {
-    const sync = (event: StorageEvent) => {
-      if (event.key !== CHAT_VOICE_PREFERENCES_KEY && event.key !== null) return
+    const refresh = () => {
       owner.current?.session.cancel()
       setDevice(readChatVoicePreferencesV1())
     }
+    const sync = (event: StorageEvent) => {
+      if (event.key === CHAT_VOICE_PREFERENCES_KEY || event.key === null) refresh()
+    }
     window.addEventListener('storage', sync)
-    return () => window.removeEventListener('storage', sync)
+    window.addEventListener(CHAT_VOICE_PREFERENCES_CHANGED, refresh)
+    return () => {
+      window.removeEventListener('storage', sync)
+      window.removeEventListener(CHAT_VOICE_PREFERENCES_CHANGED, refresh)
+    }
   }, [])
   useEffect(() => {if (input.busy) {owner.current?.session.cancel(); setPending(null)}}, [input.busy])
   useEffect(() => {

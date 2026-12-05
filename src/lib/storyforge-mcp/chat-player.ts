@@ -25,7 +25,7 @@ type Fork = McpToolArguments['storyforge_chat_player_fork']
 export type ChatPlayerReview = {
   action: 'history' | 'send' | 'checkpoint' | 'fork' | 'generate-reply' | 'review-reply' |
     'narrative-compare' | 'narrative-read' | 'narrative-select' | 'narrative-resume-review' | 'narrative-cancel' | 'record-read' | 'memory-change' |
-    'change-scene' | 'remove-save'
+    'change-scene' | 'remove-save' | 'media-read' | 'voice-change'
   scene?: string
   baseSequence: number
   text?: string
@@ -43,6 +43,8 @@ export type ChatPlayerReview = {
   record?: ChatRecordReview
   sceneChange?: { kind: 'start' | 'end' | 'presence' | 'choice'; label: string; present?: boolean }
   branchCount?: number
+  media?: { name: string; mimeType: string; byteSize: number; assetHash: string }
+  voice?: { kind: 'volume' | 'voice'; label: string; role?: string; local?: boolean }
 }
 
 export async function readChat(owner: Owner, sessionId: number) {

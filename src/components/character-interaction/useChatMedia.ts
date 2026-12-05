@@ -2,8 +2,7 @@ import {useEffect, useRef, useState} from 'react'
 import type {CharacterInteractionRuntimeState, ProductRuntimeSession, WorkspaceScope} from '../../lib/types'
 import {productRuntimeSourceForSessionV1, resolveProductRuntimeSource} from '../../lib/product-production/preview-source'
 import {chatMediaFrameV1} from '../../lib/character-interaction/media-contract'
-import {planChatRuntimeVisualsV1} from '../../lib/character-interaction/runtime-visual-context'
-import {generateChatRuntimeVisualsV1, readChatRuntimeVisualJobsV1, latestChatVisualJobsV1} from '../../lib/character-interaction/runtime-visuals'
+import {generateChatRuntimeVisualsV1, readChatCurrentVisualJobsV1} from '../../lib/character-interaction/runtime-visuals'
 import {db} from '../../lib/db/schema'
 import {readProductMediaBlobData} from '../../lib/product-production/media-blob-store'
 
@@ -83,17 +82,14 @@ export function useChatMedia(input: {scope?: WorkspaceScope; session: ProductRun
       let background = image(frame.backgroundAssetKey), illustration: ChatImageView | null = null, count = 0, canRetry = false, currentIssue = ''
       const design = pkg.interaction?.chatVisualDesign
       if (design?.runtime.enabled) {
-        const current = await planChatRuntimeVisualsV1(design, interaction)
-        if (current.requests.some(request => request.kind === 'background')) background = null
-        const jobs = await readChatRuntimeVisualJobsV1(scope, session.id!)
-        count = jobs.length
-        const latest = latestChatVisualJobsV1(jobs)
-        for (const request of current.requests) {
-          const job = latest.get(request.key)
+        const current = await readChatCurrentVisualJobsV1(scope, session.id!, design, interaction)
+        if (current.entries.some(({request}) => request.kind === 'background')) background = null
+        count = current.count
+        for (const {request, job, canRetry: retryable} of current.entries) {
           if (job?.issue) currentIssue ||= job.issue
           if (job && job.status !== 'available') {
             currentIssue ||= '有图片请求的结果尚未确认；没有自动重发。'
-            canRetry ||= job.status === 'failed' && jobs.filter(item => item.request.key === request.key).length < 3 && count < design.runtime.maximumImages
+            canRetry ||= retryable
           }
           if (!job?.asset || job.status !== 'available') continue
           const blob = await db.productMediaBlobs.where('mediaAssetId').equals(job.asset.id!).first()
