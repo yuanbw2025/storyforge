@@ -640,7 +640,8 @@ export async function resumeChatNarrativeReviewV1(input: Pick<InteractionRuntime
   })
 }
 
-export async function resumeChatMemoryReviewV1(input: Pick<InteractionRuntimeGenerationInputV1, 'scope' | 'aiConfig' | 'runAI' | 'runReviewAI' | 'signal'> & {runId: number}) {
+export async function resumeChatMemoryReviewV1(input: Pick<InteractionRuntimeGenerationInputV1,
+  'scope' | 'aiConfig' | 'runAI' | 'runReviewAI' | 'signal' | 'assertModelDispatchAuthority'> & {runId: number}) {
   const saved = await readInteractionRuntimeCandidateV1(input.scope, input.runId)
   if (saved.candidate.kind !== 'memory-curator-candidate') fail('当前候选不是记忆')
   return withNarrativeGenerationLock(saved.candidate.productRuntimeSessionId, !!(input.runAI || input.runReviewAI), async () => {
@@ -1130,7 +1131,7 @@ async function applyCandidate(candidate: InteractionRuntimeCandidateV1, runSeque
     sourceEventSequences: candidate.sourceEventSequences,
     evidenceExcerpt: candidate.evidenceExcerpt,
     ...(candidate.contentReview ? {contentReview: candidate.contentReview, harnessRun: {id: candidate.runId, lastSequence: runSequence}} : {}),
-  })
+  }, assertCommitAuthority)
 }
 
 export async function adoptInteractionRuntimeCandidateV1(input: {
@@ -1140,6 +1141,7 @@ export async function adoptInteractionRuntimeCandidateV1(input: {
   expectedLastSequence?: number
   assertReplyCommitAuthority?: (session: ProductRuntimeSession) => Promise<void>
   assertOptionCommitAuthority?: (session: ProductRuntimeSession) => Promise<void>
+  assertMemoryCommitAuthority?: (session: ProductRuntimeSession) => Promise<void>
   /** Test/host crash-injection boundary; the durable event is already committed. */
   onDurableBoundary?: (eventType: string, snapshot: AgentRunSnapshotV1) => void | Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; event: ProductRuntimeEvent | null; receiptHash: string }> {
@@ -1152,6 +1154,7 @@ export async function adoptInteractionRuntimeCandidateV1(input: {
   const options = candidate.kind === 'chat-narrative-options-candidate'
   const assertOptionAuthority = input.assertOptionCommitAuthority
   if (assertOptionAuthority && !options) fail('该授权只适用于可比较的角色行动候选。')
+  if (input.assertMemoryCommitAuthority && candidate.kind !== 'memory-curator-candidate') fail('该授权只适用于角色记忆整理候选。')
   const confirmation = options ? snapshot.events.find(e => e.type === 'confirmation.recorded' && e.payload.stepId === INTERACTION_RUNTIME_STEP_ID_V1 && e.payload.decision === 'adopt') : null
   const recordedOption = confirmation?.type === 'confirmation.recorded' ? confirmation.payload.reviewItemId : undefined
   const optionKey = options ? input.optionKey ?? recordedOption : undefined
@@ -1266,7 +1269,8 @@ export async function adoptInteractionRuntimeCandidateV1(input: {
   }
   const event = adopted
     ? priorCommand
-    : await applyCandidate(candidate, snapshot.projection.lastSequence, optionKey, evidenceVersions, input.assertReplyCommitAuthority ?? assertOptionAuthority)
+    : await applyCandidate(candidate, snapshot.projection.lastSequence, optionKey, evidenceVersions,
+      input.assertReplyCommitAuthority ?? assertOptionAuthority ?? input.assertMemoryCommitAuthority)
   let version = await readProductRuntimeStateVersion(candidate.productRuntimeSessionId)
   if (adopted?.type === 'runtime.candidate.adopted') {
     if (

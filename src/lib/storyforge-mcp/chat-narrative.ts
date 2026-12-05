@@ -1,10 +1,7 @@
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
-import { useAIConfigStore } from '../../stores/ai-config'
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
 import { readInstanceAgentRunV1, type AgentRunSnapshotV1 } from '../agent/run/event-store'
 import { getAgentSkillV1 } from '../agent/skill-registry'
-import { resolveRequestConfig } from '../ai/client'
-import { isAIConfigReady } from '../ai/config-readiness'
 import { readChatActionTerminalReceiptV1 } from '../character-interaction/action-terminal-receipt'
 import {
   adoptInteractionRuntimeCandidateV1, cancelInteractionRuntimeRunV1, readInteractionRuntimeCandidateV1,
@@ -20,7 +17,7 @@ import type { ProductRuntimeSession } from '../types'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
 import { assertSameChatSave, checkMcpChatSaveHead, readMcpChatPlayer, type ChatPlayerReview } from './chat-player'
-import { assertMcpModelUnchanged, captureMcpModel, hashMcpModelConfig } from './model'
+import { assertMcpActualModel, captureMcpModel, readMcpConfirmedModelConfig, type McpCapturedModel } from './model'
 import type { McpResult } from './receipts'
 
 type Owner = WorkspaceOwnershipResolution
@@ -28,7 +25,7 @@ type Compare = McpToolArguments['storyforge_chat_player_narrative_compare']
 type ReadOptions = McpToolArguments['storyforge_chat_player_narrative_read']
 type Select = McpToolArguments['storyforge_chat_player_narrative_select']
 type RunRevision = McpToolArguments['storyforge_chat_player_narrative_resume_review']
-type Model = Awaited<ReturnType<typeof captureMcpModel>>
+type Model = McpCapturedModel
 type BindRun = (runId: number) => Promise<void>
 const optionsSkill = 'character.chat-narrative-options'
 const reviewerSkill = 'character.chat-narrative-options-review'
@@ -157,9 +154,7 @@ type DispatchAuthority = NonNullable<InteractionRuntimeGenerationInputV1['assert
 
 function assertDispatchAuthority(auth: McpAuthorization, models: Array<Model | undefined>, sessionId: number, readRunId: () => number | undefined): DispatchAuthority {
   return async (actual, category) => {
-    const model = models.find(item => item?.category === category)
-    await assertMcpModelUnchanged(model)
-    if (model?.hash !== await hashMcpModelConfig(actual)) throw conflict('The actual narrative model connection changed.')
+    await assertMcpActualModel(models, actual, category)
     const owner = await readAuthorizedWorkspace(auth)
     const runId = readRunId()
     if (runId === undefined) throw mcpUnavailable()
@@ -170,20 +165,11 @@ function assertDispatchAuthority(auth: McpAuthorization, models: Array<Model | u
   }
 }
 
-async function resolveModels(models: Array<Model | undefined>) {
-  const config = useAIConfigStore.getState().config
-  for (const model of models) {
-    await assertMcpModelUnchanged(model)
-    if (!model || !isAIConfigReady(resolveRequestConfig(config, model).config)) throw conflict('Configure the narrative model connection in StoryForge.')
-  }
-  return config
-}
-
 export async function generateMcpChatNarrativeCompare(owner: Owner, auth: McpAuthorization, input: Compare, operationId: string,
   model: Model | undefined, reviewer: Model | undefined, bind: BindRun): Promise<McpResult> {
   const { session } = await reviewCompare(owner, input)
   const models = [model, reviewer]
-  const aiConfig = await resolveModels(models)
+  const aiConfig = await readMcpConfirmedModelConfig(models, 'Configure the narrative model connection in StoryForge.')
   let runId: number | undefined
   const selection = { ...compareSelection(owner, input), aiConfig, signal: auth.signal,
     onRunCreated: async (id: number) => { await bind(id); runId = id } }
@@ -258,7 +244,7 @@ export async function prepareMcpChatNarrativeResume(owner: Owner, input: RunRevi
 
 export async function resumeMcpChatNarrativeReview(owner: Owner, auth: McpAuthorization, input: RunRevision, model: Model | undefined) {
   const { dispatch } = await prepareMcpChatNarrativeResume(owner, input)
-  const aiConfig = dispatch ? await resolveModels([model]) : undefined
+  const aiConfig = dispatch ? await readMcpConfirmedModelConfig([model], 'Configure the narrative review model connection in StoryForge.') : undefined
   await assertWorkspaceCommitAuthority(auth)
   await resumeChatNarrativeReviewV1({ scope: owner.scope, aiConfig, signal: auth.signal, runId: input.runId,
     assertModelDispatchAuthority: assertDispatchAuthority(auth, [model], input.sessionId, () => input.runId) })

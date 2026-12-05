@@ -436,6 +436,7 @@ export async function proposeInteractionMemory(
     contentReview?: import('../types/chat-memory').ChatMemoryReviewReceiptV1;
     harnessRun?: {id: number; lastSequence: number};
   },
+  assertCommitAuthority?: (session: ProductRuntimeSession) => Promise<void>,
 ): Promise<ProductRuntimeEvent> {
   return appendInteractionCommand({
     ...input,
@@ -452,7 +453,7 @@ export async function proposeInteractionMemory(
       evidenceExcerpt: input.evidenceExcerpt.trim(),
       ...(input.contentReview === undefined ? {} : {contentReview: input.contentReview}),
     },
-  });
+  }, assertCommitAuthority);
 }
 
 export async function resolveInteractionMemory(

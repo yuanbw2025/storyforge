@@ -323,7 +323,7 @@ interface PendingRequest {
   target?: string
   mapPath?: string
   model?: Awaited<ReturnType<typeof captureMcpModel>>
-  chatNarrativeReviewer?: Awaited<ReturnType<typeof captureMcpModel>>
+  chatReviewer?: Awaited<ReturnType<typeof captureMcpModel>>
   appearance?: Awaited<ReturnType<typeof previewMcpAppearance>>
   account?: McpAccountReview
   clientUpdate?: McpClientUpdateReview
@@ -2349,6 +2349,11 @@ export class McpApplication {
           result = { state: 'available', result: await listMcpChatRecords(owner!, command.args) }
           break
         }
+        case 'storyforge_chat_player_memory_run_get': {
+          const { getMcpChatMemoryRun } = await import('./chat-memory-model')
+          result = await getMcpChatMemoryRun(owner!, command.args.sessionId, command.args.runId)
+          break
+        }
         case 'storyforge_chat_player_scene_get': {
           const { getMcpChatScene } = await import('./chat-scenes')
           result = { state: 'available', result: await getMcpChatScene(owner!, command.args) }
@@ -3915,6 +3920,15 @@ export class McpApplication {
       const { recoverMcpChatMemoryChange } = await import('./chat-records')
       const native = await recoverMcpChatMemoryChange(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.id)
       if (native) return { state: 'committed', result: native, operationId: row.id }
+    }
+    if (row.nativeRuntimeSessionId && row.nativeRunId && ['running', 'needs_verification', 'candidate_ready'].includes(row.state) && !this.executing.has(row.id) &&
+      (row.name === 'storyforge_chat_player_memory_generate' || row.name === 'storyforge_chat_player_memory_review_resume' ||
+        row.name === 'storyforge_chat_player_memory_candidate_record' || row.name === 'storyforge_chat_player_memory_run_cancel')) {
+      const { getMcpChatMemoryRun } = await import('./chat-memory-model')
+      const native = await getMcpChatMemoryRun(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.nativeRunId)
+      if (row.name === 'storyforge_chat_player_memory_generate' || row.name === 'storyforge_chat_player_memory_review_resume' ||
+        row.name === 'storyforge_chat_player_memory_candidate_record' && native.state === 'committed' ||
+        row.name === 'storyforge_chat_player_memory_run_cancel' && native.state === 'cancelled') return { ...native, operationId: row.id }
     }
     if (row.nativeRuntimeSessionId && row.name === 'storyforge_chat_player_scene_change' && ['running', 'needs_verification'].includes(row.state)) {
       const { recoverMcpChatSceneChange } = await import('./chat-scenes')
@@ -6397,7 +6411,7 @@ export class McpApplication {
       pending.target = view.title
       pending.chatPlayer = review
       pending.model = model
-      pending.chatNarrativeReviewer = reviewer
+      pending.chatReviewer = reviewer
     }
     if (command.name === 'storyforge_chat_player_narrative_read' || command.name === 'storyforge_chat_player_narrative_select') {
       const { readMcpChatNarrativeOptions } = await import('./chat-narrative')
@@ -6421,6 +6435,30 @@ export class McpApplication {
         ? await readMcpChatRecord(owner, command.args) : await prepareMcpChatMemoryChange(owner, command.args)
       pending.target = view.title
       pending.chatPlayer = review
+    }
+    if (command.name === 'storyforge_chat_player_memory_generate') {
+      const { prepareMcpChatMemoryGeneration } = await import('./chat-memory-model')
+      const { view, review, model, reviewer } = await prepareMcpChatMemoryGeneration(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = view.title
+      pending.chatPlayer = review
+      pending.model = model
+      pending.chatReviewer = reviewer
+    }
+    if (command.name === 'storyforge_chat_player_memory_candidate_read' || command.name === 'storyforge_chat_player_memory_candidate_record') {
+      const { prepareMcpChatMemoryCandidate } = await import('./chat-memory-model')
+      const { native, review } = await prepareMcpChatMemoryCandidate(await readAuthorizedWorkspace(this.auth), command.args,
+        command.name === 'storyforge_chat_player_memory_candidate_record')
+      pending.target = native.view.title
+      pending.chatPlayer = review
+    }
+    if (command.name === 'storyforge_chat_player_memory_review_resume' || command.name === 'storyforge_chat_player_memory_run_cancel') {
+      const { prepareMcpChatMemoryReviewResume, prepareMcpChatMemoryRunCancel, captureMcpChatMemoryReviewer } = await import('./chat-memory-model')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const prepared = command.name === 'storyforge_chat_player_memory_review_resume'
+        ? await prepareMcpChatMemoryReviewResume(owner, command.args) : await prepareMcpChatMemoryRunCancel(owner, command.args)
+      pending.target = prepared.view.title
+      pending.chatPlayer = prepared.review
+      if ('dispatch' in prepared && prepared.dispatch) pending.model = await captureMcpChatMemoryReviewer(owner)
     }
     if (command.name === 'storyforge_chat_player_scene_change') {
       const { prepareMcpChatSceneChange } = await import('./chat-scenes')
@@ -6836,8 +6874,10 @@ export class McpApplication {
       ...(command.name === 'storyforge_open_world_player_resume' ? { nativeOpenWorldPendingCommand: {
         commandId: command.args.commandId, requestFingerprint: command.args.requestFingerprint } } : {}),
       ...(command.name === 'storyforge_chat_player_narrative_compare' || command.name === 'storyforge_chat_player_memory_change' || command.name === 'storyforge_chat_player_scene_change' ||
-        command.name === 'storyforge_chat_player_media_generate'
+        command.name === 'storyforge_chat_player_media_generate' || command.name === 'storyforge_chat_player_memory_generate'
         ? { nativeRuntimeSessionId: command.args.sessionId } : {}),
+      ...(command.name === 'storyforge_chat_player_memory_review_resume' || command.name === 'storyforge_chat_player_memory_candidate_record' ||
+        command.name === 'storyforge_chat_player_memory_run_cancel' ? { nativeRuntimeSessionId: command.args.sessionId, nativeRunId: command.args.runId } : {}),
       ...(command.name === 'storyforge_chat_player_narrative_resume_review' || command.name === 'storyforge_chat_player_narrative_select' ||
         command.name === 'storyforge_chat_player_narrative_cancel' ? {
           nativeRuntimeSessionId: command.args.sessionId, nativeRunId: command.args.runId,
@@ -7207,6 +7247,8 @@ export class McpApplication {
         || command.name === 'storyforge_chat_player_save_delete' || command.name === 'storyforge_chat_player_scene_change'
         || command.name === 'storyforge_chat_player_voice_change' || command.name === 'storyforge_chat_player_media_generate'
         || command.name === 'storyforge_chat_player_memory_change' || command.name === 'storyforge_chat_player_narrative_compare'
+        || command.name === 'storyforge_chat_player_memory_generate' || command.name === 'storyforge_chat_player_memory_review_resume'
+        || command.name === 'storyforge_chat_player_memory_candidate_record' || command.name === 'storyforge_chat_player_memory_run_cancel'
         || command.name === 'storyforge_chat_player_narrative_select' || command.name === 'storyforge_chat_player_narrative_resume_review'
         || command.name === 'storyforge_town_authoring_world_select' || command.name === 'storyforge_town_authoring_source_save'
         || command.name === 'storyforge_town_authoring_brief_prepare' || command.name === 'storyforge_town_authoring_consult_adopt'
@@ -10158,7 +10200,7 @@ export class McpApplication {
     }
     if (command.name === 'storyforge_chat_player_narrative_compare') {
       const { generateMcpChatNarrativeCompare } = await import('./chat-narrative')
-      return generateMcpChatNarrativeCompare(owner, this.auth, command.args, row.id, pending.model, pending.chatNarrativeReviewer, async nativeRunId => {
+      return generateMcpChatNarrativeCompare(owner, this.auth, command.args, row.id, pending.model, pending.chatReviewer, async nativeRunId => {
         const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running', patch: { nativeRunId } })
         if (!saved) throw mcpUnavailable()
       })
@@ -10195,6 +10237,33 @@ export class McpApplication {
     if (command.name === 'storyforge_chat_player_memory_change') {
       const { changeMcpChatMemory } = await import('./chat-records')
       return { state: 'committed', result: await changeMcpChatMemory(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_chat_player_memory_generate') {
+      const { generateMcpChatMemory } = await import('./chat-memory-model')
+      return generateMcpChatMemory(owner, this.auth, command.args, pending.model, pending.chatReviewer, async nativeRunId => {
+        const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running', patch: { nativeRunId } })
+        if (!saved) throw mcpUnavailable()
+      })
+    }
+    if (command.name === 'storyforge_chat_player_memory_candidate_read') {
+      const { prepareMcpChatMemoryCandidate } = await import('./chat-memory-model')
+      const { projection } = await prepareMcpChatMemoryCandidate(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const blob = new Blob([JSON.stringify(projection)], { type: 'application/json' })
+      return { state: 'completed', result: { runId: command.args.runId, candidateHash: command.args.candidateHash,
+        attachment: await this.attachments.add(blob, `storyforge-chat-memory-${command.args.runId}.json`, this.auth.signal) } }
+    }
+    if (command.name === 'storyforge_chat_player_memory_candidate_record') {
+      const { recordMcpChatMemoryCandidate } = await import('./chat-memory-model')
+      return recordMcpChatMemoryCandidate(owner, this.auth, command.args)
+    }
+    if (command.name === 'storyforge_chat_player_memory_review_resume') {
+      const { resumeMcpChatMemoryReview } = await import('./chat-memory-model')
+      return resumeMcpChatMemoryReview(owner, this.auth, command.args, pending.model)
+    }
+    if (command.name === 'storyforge_chat_player_memory_run_cancel') {
+      const { cancelMcpChatMemoryRun } = await import('./chat-memory-model')
+      return cancelMcpChatMemoryRun(owner, this.auth, command.args)
     }
     if (command.name === 'storyforge_chat_player_scene_change') {
       const { changeMcpChatScene } = await import('./chat-scenes')

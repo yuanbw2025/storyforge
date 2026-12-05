@@ -1,6 +1,7 @@
 import { useAIConfigStore } from '../../stores/ai-config'
 import { hashCanonicalValue } from '../agent/run/hash'
 import { resolveRequestConfig } from '../ai/client'
+import { isAIConfigReady } from '../ai/config-readiness'
 import type { AIConfig } from '../types'
 import { McpActionError } from './authorization'
 
@@ -24,4 +25,21 @@ export async function assertMcpModelUnchanged(confirmed: Awaited<ReturnType<type
   if (!confirmed || confirmed.hash !== (await captureMcpModel(confirmed.category, confirmed.projectId)).hash) {
     throw new McpActionError('conflict', 'The model connection changed. Request a new author confirmation.')
   }
+}
+
+export type McpCapturedModel = Awaited<ReturnType<typeof captureMcpModel>>
+
+export async function readMcpConfirmedModelConfig(models: ReadonlyArray<McpCapturedModel | undefined>, unavailable: string) {
+  const config = useAIConfigStore.getState().config
+  for (const model of models) {
+    await assertMcpModelUnchanged(model)
+    if (!model || !isAIConfigReady(resolveRequestConfig(config, model).config)) throw new McpActionError('conflict', unavailable)
+  }
+  return config
+}
+
+export async function assertMcpActualModel(models: ReadonlyArray<McpCapturedModel | undefined>, actual: AIConfig, category: string) {
+  const model = models.find(item => item?.category === category)
+  await assertMcpModelUnchanged(model)
+  if (model?.hash !== await hashMcpModelConfig(actual)) throw new McpActionError('conflict', 'The actual native model connection changed.')
 }

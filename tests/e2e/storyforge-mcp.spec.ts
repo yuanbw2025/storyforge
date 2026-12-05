@@ -19417,6 +19417,134 @@ test('MCP finishes native chat image receipts without paying twice or changing t
   } finally { await client.close() }
 })
 
+test('MCP reviews the original role memory, records a proposal and recovers the retained review', async ({ page }) => {
+  test.setTimeout(95_000)
+  const baseUrl = 'https://storyforge-chat-memory.invalid/v1', model = 'chat-memory-fixture'
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'test-chat-memory-only', model, baseUrl, maxTokens: 4096, temperature: 0 }))
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 64_000)
+  const playerText = '我想先休息。\n我会在周五回来。'
+  const privateText = '我对修理师另有私下委托。'
+  const memory = '玩家表示想先休息。\r\n他说周五再回来。'
+  const calls: { reviewer: boolean; prompt: string }[] = []
+  let originalSequence = 0
+  await page.route(baseUrl + '/chat/completions', async route => {
+    const body = route.request().postDataJSON()
+    expect(body.model).toBe(model)
+    const prompt = JSON.stringify(body.messages)
+    const reviewer = prompt.includes('记忆正文的独立审查步骤')
+    calls.push({ reviewer, prompt })
+    const response = reviewer ? { checks: ['source-fidelity', 'player-visibility', 'no-private-inference'].map(check => ({ check, passed: true,
+      reason: '按隔离夹具的原消息核对' })) } : { kind: 'memory-curator', memoryKind: 'key-memory', content: memory,
+      importance: 60, sourceEventSequences: [originalSequence], evidenceExcerpt: '先休息' }
+    await route.fulfill({ json: { choices: [{ message: { content: JSON.stringify(response) }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 200, completion_tokens: 100, total_tokens: 300 } } })
+  })
+  await openHome(page)
+  const fixture = await page.evaluate(async ({ playerText, privateText }) => {
+    const fixturePath = '/storyforge/tests/helpers/chat-narrative-fixture.ts'
+    const runtimePath = '/storyforge/src/lib/character-interaction/runtime-api.ts'
+    const { seedChatNarrativeRuntimeFixture } = await import(fixturePath) as typeof import('../helpers/chat-narrative-fixture')
+    const { readProductRuntimeStateVersion, commitInteractionPlayerMessage } = await import(runtimePath) as typeof import('../../src/lib/character-interaction/runtime-api')
+    const f = await seedChatNarrativeRuntimeFixture()
+    const send = async (key: string, text: string, to: string) => {
+      const v = await readProductRuntimeStateVersion(f.sessionId)
+      return commitInteractionPlayerMessage({ sessionId: f.sessionId, baseSequence: v.sequence, baseStateHash: v.stateHash,
+        commandId: `source:${key}`, messageId: key, text, audienceKeys: [to] })
+    }
+    const shared = await send('friday-shared', playerText, 'guard')
+    await send('private-discussion-artisan', privateText, 'artisan')
+    return { ...f, sequence: shared.sequence }
+  }, { playerText, privateText })
+  originalSequence = fixture.sequence
+  const { sessionId, scope } = fixture
+  await page.goto('./home/settings?project=' + scope.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const head = async () => {
+    const current = await invoke(client, 'chat_player_view', { sessionId })
+    return { sessionId, baseSequence: current.result?.baseSequence, baseStateHash: current.result?.baseStateHash }
+  }
+  const list = async () => invoke(client, 'chat_player_records_list', { ...await head(), kind: 'memory' })
+  try {
+    const originalHead = await head()
+    const args = { ...originalHead, participantKey: 'guard' }
+    const request = await invoke(client, 'chat_player_memory_generate', { ...args, requestKey: 'governed-native-memory-role' })
+    expect(request.state, JSON.stringify(request)).toBe('awaiting_author')
+    await expect(dialog).toContainText('叶岑')
+    await expect(dialog).toContainText('独立审查模型')
+    expect(calls).toHaveLength(0)
+    expect((await list()).result?.entries).toEqual([])
+    await approve()
+    const generated = await waitForOperation(client, request.operationId!, 'candidate_ready')
+    expect(generated.result).toMatchObject({ status: 'running', candidateHash: expect.any(String), proposalSaved: false })
+    expect(calls.map(call => call.reviewer)).toEqual([false, true])
+    expect(calls[0].prompt).not.toContain(privateText)
+    expect(calls[1].prompt).toContain('周五回来')
+    expect(calls[1].prompt).not.toContain(privateText)
+    expect(calls[1].prompt).not.toContain('掌柜把铜印留在柜台下')
+    expect((await invoke(client, 'chat_player_memory_generate', { ...args, requestKey: 'reject-duplicate-memory-run' })).state).toBe('conflict')
+    expect(await head()).toEqual(originalHead)
+    const candidate = { sessionId, runId: generated.result?.runId, expectedLastSequence: generated.result?.lastSequence, candidateHash: generated.result?.candidateHash }
+    const disclosure = await invoke(client, 'chat_player_memory_candidate_read', { ...candidate, requestKey: 'read-original-reviewed-role-memory' })
+    expect(disclosure.state, JSON.stringify(disclosure)).toBe('awaiting_author')
+    await approve()
+    const read = await waitForOperation(client, disclosure.operationId!, 'completed')
+    const bytes = (await readMcpAttachment(client, read.result?.attachment as McpTestAttachment)).toString('utf8')
+    expect(JSON.parse(bytes)).toMatchObject({ content: memory, sources: [{ text: playerText, sequence: originalSequence }] })
+    expect(bytes).not.toContain('bindingJson')
+    expect(bytes).not.toContain(privateText)
+    const recording = await invoke(client, 'chat_player_memory_candidate_record', { ...candidate, requestKey: 'record-native-reviewed-memory-proposal' })
+    expect(recording.state).toBe('awaiting_author')
+    expect((await list()).result?.entries).toEqual([])
+    await approve()
+    const recorded = await waitForOperation(client, recording.operationId!, 'committed')
+    expect(recorded.result).toMatchObject({ status: 'completed', memoryStatus: 'proposed', receiptHash: expect.any(String), memoryId: expect.any(String) })
+    const memoryId = recorded.result?.memoryId
+    expect((await list()).result?.entries).toMatchObject([{ memoryId, status: 'proposed', reviewed: true }])
+    const activation = await invoke(client, 'chat_player_memory_change', { ...await head(), memoryId, requestKey: 'accept-this-reviewed-native-memory', action: { kind: 'accept' } })
+    expect(activation.state).toBe('awaiting_author')
+    await approve()
+    await waitForOperation(client, activation.operationId!, 'committed')
+    expect((await list()).result?.entries).toMatchObject([{ memoryId, status: 'accepted', reviewed: true }])
+    await simulateMcpReplyLoss(page, recording.operationId!)
+    expect((await waitForOperation(client, recording.operationId!, 'committed')).result).toEqual(recorded.result)
+
+    const runId = await page.evaluate(async ({ scope, sessionId }) => {
+      const harnessPath = '/storyforge/src/lib/character-interaction/harness.ts', aiPath = '/storyforge/src/stores/ai-config.ts'
+      const { generateInteractionRuntimeCandidateV1 } = await import(harnessPath) as typeof import('../../src/lib/character-interaction/harness')
+      const { useAIConfigStore } = await import(aiPath) as typeof import('../../src/stores/ai-config')
+      let nativeId = 0
+      try {
+        await generateInteractionRuntimeCandidateV1({ scope, productRuntimeSessionId: sessionId, participantKey: 'guard',
+          skillId: 'character.interaction-memory-curator', aiConfig: useAIConfigStore.getState().config, objective: '保存审查证据后模拟宿主中断',
+          onRunCreated: id => { nativeId = id }, onMemoryReviewResponseSaved: () => { throw Error('retained original memory review response') } })
+      } catch (error) { if (!(error instanceof Error) || error.message !== 'retained original memory review response') throw error }
+      return nativeId
+    }, { scope, sessionId })
+    const interrupted = await invoke(client, 'chat_player_memory_run_get', { sessionId, runId })
+    expect(interrupted).toMatchObject({ state: 'needs_verification', result: { pendingReview: 'retained' } })
+    expect(calls).toHaveLength(4)
+    const resumed = await invoke(client, 'chat_player_memory_review_resume', { sessionId, runId, expectedLastSequence: interrupted.result?.lastSequence,
+      requestKey: 'resume-exact-retained-memory-review' })
+    expect(resumed.state).toBe('awaiting_author')
+    await expect(dialog).toContainText('使用已保存的审查答复')
+    await approve()
+    const ready = await waitForOperation(client, resumed.operationId!, 'candidate_ready')
+    expect(ready.result).toMatchObject({ runId, proposalSaved: false })
+    const cancel = await invoke(client, 'chat_player_memory_run_cancel', { sessionId, runId, expectedLastSequence: ready.result?.lastSequence,
+      requestKey: 'cancel-unrecorded-second-native-memory' })
+    expect(cancel.state).toBe('awaiting_author')
+    await approve()
+    await waitForOperation(client, cancel.operationId!, 'cancelled')
+    expect((await list()).result?.entries).toMatchObject([{ memoryId, status: 'accepted' }])
+    expect(calls).toHaveLength(4)
+  } finally { await client.close() }
+})
+
 test('MCP records independent human tabletop consent, opens play and restores a verified checkpoint', async ({ page }) => {
   test.setTimeout(120_000)
   await page.addInitScript(() => localStorage.setItem('storyforge:ttrpg:open-preview:v1', '1'))

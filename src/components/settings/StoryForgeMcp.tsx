@@ -600,6 +600,11 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_chat_player_narrative_cancel: '结束原行动比较',
   storyforge_chat_player_records_read: '披露当前玩家可见的聊天记录',
   storyforge_chat_player_memory_change: '确认玩家对记忆的调整',
+  storyforge_chat_player_memory_generate: '确认生成并审查指定角色的记忆提议',
+  storyforge_chat_player_memory_candidate_read: '披露已审查的玩家可见记忆候选',
+  storyforge_chat_player_memory_candidate_record: '确认将原候选保存为待采用的记忆',
+  storyforge_chat_player_memory_review_resume: '续接原记忆候选审查',
+  storyforge_chat_player_memory_run_cancel: '结束原记忆整理运行',
   storyforge_chat_player_scene_change: '确认当前角色聊天的场景操作',
   storyforge_chat_player_save_delete: '备份工作区并删除指定的角色聊天存档',
   storyforge_chat_player_media_read: '确认披露玩家画面的原始图片',
@@ -2664,7 +2669,14 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {approval.chatPlayer.narrativeActor && approval.chatPlayer.narrativeOptions && <p>{approval.chatPlayer.narrativeActor}</p>}
       {approval.chatPlayer.narrativeOptions?.map(option => <p key={option.key}>{option.key} · {option.text}</p>)}
       {approval.chatPlayer.narrativeRunId !== undefined && <p>{zh ? '原运行' : 'Original run'} #{approval.chatPlayer.narrativeRunId}</p>}
-      {approval.chatPlayer.action === 'narrative-resume-review' && <p>{approval.chatPlayer.maxOutputTokens
+      {approval.chatPlayer.memoryRunId !== undefined && <p>{zh ? '原运行' : 'Original run'} #{approval.chatPlayer.memoryRunId}</p>}
+      {approval.chatPlayer.action === 'memory-generate' && <>
+        <p>{zh ? '整理记忆的角色' : 'Character whose memory is reviewed'} · {approval.chatPlayer.audience?.join('、')}</p>
+        <p>{zh ? '生成上限' : 'Generation limit'} · {approval.chatPlayer.maxOutputTokens} tokens</p>
+        {approval.chatPlayer.narrativeReviewer && <p>{zh ? '独立审查模型' : 'Independent review model'} · {approval.chatPlayer.narrativeReviewer.model} · {approval.chatPlayer.narrativeReviewer.provider}
+          {' · '}{approval.chatPlayer.narrativeReviewer.destination} · {approval.chatPlayer.narrativeReviewer.maxOutputTokens} tokens</p>}
+      </>}
+      {(approval.chatPlayer.action === 'narrative-resume-review' || approval.chatPlayer.action === 'memory-resume-review') && <p>{approval.chatPlayer.maxOutputTokens
         ? `${zh ? '剩余一次审查调用' : 'One review call remains'} · ${approval.chatPlayer.maxOutputTokens} tokens`
         : zh ? '使用已保存的审查答复' : 'Use the retained review response'}</p>}
       {approval.chatPlayer.record && <>
