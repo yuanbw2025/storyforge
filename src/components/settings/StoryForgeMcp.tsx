@@ -588,6 +588,9 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_town_player_director_end: '结束原小镇导演运行并保留凭据',
   storyforge_chat_player_history: '披露角色聊天中玩家可见的消息',
   storyforge_chat_player_send: '核对并发送角色聊天的玩家消息',
+  storyforge_chat_player_draft_read: '确认披露存档中尚未发送的草稿',
+  storyforge_chat_player_draft_save: '核对并同步未发送文字和收件人',
+  storyforge_chat_player_draft_send: '确认发送原草稿并清空输入框',
   storyforge_chat_player_checkpoint_save: '核对并保存角色聊天检查点',
   storyforge_chat_player_fork: '核对并建立独立角色聊天存档分支',
   storyforge_chat_player_reply_generate: '核对模型后生成指定角色的回复候选',
@@ -2624,8 +2627,9 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         ? `保留 ${approval.chatPlayer.branchCount ?? 0} 个独立分支` : `Keep ${approval.chatPlayer.branchCount ?? 0} independent branches`}</p>}
       {approval.chatPlayer.sceneChange && <>
         <p>{zh ? ({ start: '打开场景', end: '结束场景并跳过记忆整理', presence: approval.chatPlayer.sceneChange.present ? '让角色回归' : '让角色离场',
-          choice: '选择剧情链接' })[approval.chatPlayer.sceneChange.kind] : ({ start: 'Open scene', end: 'End scene and skip memory curation',
-          presence: approval.chatPlayer.sceneChange.present ? 'Bring character back' : 'Let character leave', choice: 'Choose narrative link' })[approval.chatPlayer.sceneChange.kind]}
+          choice: '选择剧情链接', fixed: '使用经典互动选项' })[approval.chatPlayer.sceneChange.kind] : ({ start: 'Open scene', end: 'End scene and skip memory curation',
+          presence: approval.chatPlayer.sceneChange.present ? 'Bring character back' : 'Let character leave', choice: 'Choose narrative link',
+          fixed: 'Use the classic interaction option' })[approval.chatPlayer.sceneChange.kind]}
           {' · '}{approval.chatPlayer.sceneChange.label}</p>
         {approval.chatPlayer.text && <p>{approval.chatPlayer.text}</p>}
       </>}
@@ -2691,7 +2695,8 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         {approval.chatPlayer.record.reason && <p>{zh ? '修正原因' : 'Correction reason'} · {approval.chatPlayer.record.reason}</p>}
         {approval.chatPlayer.record.sources?.map(source => <blockquote key={source.messageId}>{source.speaker} · {source.text}</blockquote>)}
       </>}
-      {approval.chatPlayer.action === 'send' && <>
+      {approval.chatPlayer.draftRevision !== undefined && <p>{zh ? '原草稿修订' : 'Original draft revision'} #{approval.chatPlayer.draftRevision}</p>}
+      {(approval.chatPlayer.action === 'send' || approval.chatPlayer.draftRevision !== undefined) && <>
         <p>{approval.chatPlayer.privateConversation ? (zh ? '指定在场角色' : 'Selected participants')
           : (zh ? '所有在场角色' : 'All participants present')} · {approval.chatPlayer.audience?.join('、')}</p>
         <p>{approval.chatPlayer.text}</p>

@@ -2329,6 +2329,11 @@ export class McpApplication {
           result = { state: 'available', result: await readMcpChatPlayer(owner!, command.args.sessionId) }
           break
         }
+        case 'storyforge_chat_player_draft_get': {
+          const { getMcpChatDraft } = await import('./chat-draft')
+          result = { state: 'available', result: await getMcpChatDraft(owner!, command.args.sessionId) }
+          break
+        }
         case 'storyforge_chat_player_checkpoint_list': {
           const { listMcpChatCheckpoints } = await import('./chat-player')
           result = { state: 'available', result: await listMcpChatCheckpoints(owner!, command.args) }
@@ -3877,9 +3882,15 @@ export class McpApplication {
       const expected = row.nativeChatReplyDecision === 'adopt' ? 'committed' : 'cancelled'
       return { ...native, ...(row.name !== 'storyforge_town_player_director_generate' && native.state !== expected ? { state: 'needs_verification' as const } : {}), operationId: row.id }
     }
-    if (row.nativeRuntimeSessionId && row.name === 'storyforge_chat_player_send') {
+    if (row.nativeRuntimeSessionId && (row.name === 'storyforge_chat_player_send' ||
+      row.name === 'storyforge_chat_player_draft_send' && ['running', 'needs_verification'].includes(row.state))) {
       const { recoverMcpChatSend } = await import('./chat-player')
       const native = await recoverMcpChatSend(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.id)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.nativeRuntimeSessionId && row.name === 'storyforge_chat_player_draft_save' && ['running', 'needs_verification'].includes(row.state)) {
+      const { recoverMcpChatDraftSave } = await import('./chat-draft')
+      const native = await recoverMcpChatDraftSave(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.id)
       if (native) return { state: 'committed', operationId: row.id, result: native }
     }
     if (row.nativeRuntimeSessionId && (row.name === 'storyforge_chat_player_checkpoint_save' || row.name === 'storyforge_chat_player_fork')) {
@@ -6382,6 +6393,14 @@ export class McpApplication {
       pending.target = view.title
       pending.chatPlayer = review
     }
+    if (command.name === 'storyforge_chat_player_draft_read' || command.name === 'storyforge_chat_player_draft_save' || command.name === 'storyforge_chat_player_draft_send') {
+      const { prepareMcpChatDraftRead, prepareMcpChatDraftSave, prepareMcpChatDraftSend } = await import('./chat-draft')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const { view, review } = command.name === 'storyforge_chat_player_draft_read' ? await prepareMcpChatDraftRead(owner, command.args)
+        : command.name === 'storyforge_chat_player_draft_save' ? await prepareMcpChatDraftSave(owner, command.args) : await prepareMcpChatDraftSend(owner, command.args)
+      pending.target = view.title
+      pending.chatPlayer = review
+    }
     if (command.name === 'storyforge_chat_player_checkpoint_save' || command.name === 'storyforge_chat_player_fork') {
       const { checkMcpChatCheckpoint, checkMcpChatFork } = await import('./chat-player')
       const { view, review } = command.name === 'storyforge_chat_player_fork'
@@ -6874,7 +6893,8 @@ export class McpApplication {
       ...(command.name === 'storyforge_open_world_player_resume' ? { nativeOpenWorldPendingCommand: {
         commandId: command.args.commandId, requestFingerprint: command.args.requestFingerprint } } : {}),
       ...(command.name === 'storyforge_chat_player_narrative_compare' || command.name === 'storyforge_chat_player_memory_change' || command.name === 'storyforge_chat_player_scene_change' ||
-        command.name === 'storyforge_chat_player_media_generate' || command.name === 'storyforge_chat_player_memory_generate'
+        command.name === 'storyforge_chat_player_media_generate' || command.name === 'storyforge_chat_player_memory_generate' ||
+        command.name === 'storyforge_chat_player_draft_save' || command.name === 'storyforge_chat_player_draft_send'
         ? { nativeRuntimeSessionId: command.args.sessionId } : {}),
       ...(command.name === 'storyforge_chat_player_memory_review_resume' || command.name === 'storyforge_chat_player_memory_candidate_record' ||
         command.name === 'storyforge_chat_player_memory_run_cancel' ? { nativeRuntimeSessionId: command.args.sessionId, nativeRunId: command.args.runId } : {}),
@@ -7245,6 +7265,7 @@ export class McpApplication {
         || command.name === 'storyforge_town_player_checkpoint_save' || command.name === 'storyforge_town_player_fork'
         || command.name === 'storyforge_town_player_save_delete' || command.name === 'storyforge_town_authoring_save'
         || command.name === 'storyforge_chat_player_save_delete' || command.name === 'storyforge_chat_player_scene_change'
+        || command.name === 'storyforge_chat_player_draft_save' || command.name === 'storyforge_chat_player_draft_send'
         || command.name === 'storyforge_chat_player_voice_change' || command.name === 'storyforge_chat_player_media_generate'
         || command.name === 'storyforge_chat_player_memory_change' || command.name === 'storyforge_chat_player_narrative_compare'
         || command.name === 'storyforge_chat_player_memory_generate' || command.name === 'storyforge_chat_player_memory_review_resume'
@@ -10166,6 +10187,22 @@ export class McpApplication {
     if (command.name === 'storyforge_chat_player_send') {
       const { applyMcpChatSend } = await import('./chat-player')
       return { state: 'committed', result: await applyMcpChatSend(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_chat_player_draft_read') {
+      const { prepareMcpChatDraftRead } = await import('./chat-draft')
+      const { projection } = await prepareMcpChatDraftRead(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const blob = new Blob([JSON.stringify(projection)], { type: 'application/json' })
+      return { state: 'completed', result: { sessionId: projection.sessionId, revision: projection.revision,
+        attachment: await this.attachments.add(blob, `storyforge-chat-draft-${projection.sessionId}.json`, this.auth.signal) } }
+    }
+    if (command.name === 'storyforge_chat_player_draft_save') {
+      const { saveMcpChatDraft } = await import('./chat-draft')
+      return { state: 'committed', result: await saveMcpChatDraft(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_chat_player_draft_send') {
+      const { sendMcpChatDraft } = await import('./chat-draft')
+      return { state: 'committed', result: await sendMcpChatDraft(owner, this.auth, command.args, row.id) }
     }
     if (command.name === 'storyforge_chat_player_checkpoint_save') {
       const { saveMcpChatCheckpoint } = await import('./chat-player')

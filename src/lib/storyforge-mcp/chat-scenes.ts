@@ -1,6 +1,6 @@
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { readPendingChatNarrativeRunsV1 } from '../character-interaction/narrative-turn'
-import { endInteractionScene, joinInteractionParticipant, leaveInteractionParticipant, startInteractionScene } from '../character-interaction/runtime-commands'
+import { applyChatFixedRelationshipActionV1, endInteractionScene, joinInteractionParticipant, leaveInteractionParticipant, startInteractionScene } from '../character-interaction/runtime-commands'
 import { readChatRuntimeStateAtSequenceV1 } from '../character-interaction/runtime-replay'
 import { db } from '../db/schema'
 import { commitNarrativeChoiceWithStateV1, readNarrativeChoiceThroughSequenceV1 } from '../product/runtime-core'
@@ -25,6 +25,7 @@ function projectScene({ interaction, state, view }: Native) {
       name: profile.name, present: active.activeParticipantKeys.includes(profile.participantKey) })) : [],
     choices: narrative && !narrative.completed ? narrative.choices.filter(choice => narrative.visibleChoiceKeys.includes(choice.choiceKey))
       .map(choice => ({ choiceKey: choice.choiceKey, text: choice.text, available: narrative.availableChoiceKeys.includes(choice.choiceKey) })) : [],
+    fixedActions: active && !interaction.chatNarrative ? active.relationshipRules.map(rule => ({ ruleKey: rule.ruleKey, label: rule.label, text: rule.playerText })) : [],
   }
 }
 
@@ -61,10 +62,18 @@ export async function prepareMcpChatSceneChange(owner: Owner, input: Change) {
       const choice = current.choices.find(item => item.choiceKey === action.choiceKey)
       if (!choice?.available) throw conflict('The selected link is unavailable in the current scene.')
       selected = { kind: action.kind, label: choice.text }
+      break
+    }
+    case 'fixed': {
+      const rule = current.fixedActions.find(item => item.ruleKey === action.ruleKey)
+      if (!rule || !view.canSend) throw conflict('The original classic action is unavailable in the current scene.')
+      selected = { kind: action.kind, label: rule.label }
     }
   }
   const review: ChatPlayerReview = { action: 'change-scene', scene: scene?.title,
-    baseSequence: view.baseSequence, sceneChange: selected, ...(action.kind === 'end' && { text: action.reason }) }
+    baseSequence: view.baseSequence, sceneChange: selected,
+    ...(action.kind === 'end' && { text: action.reason }),
+    ...(action.kind === 'fixed' && { text: current.fixedActions.find(item => item.ruleKey === action.ruleKey)?.text }) }
   return { native, review }
 }
 
@@ -73,13 +82,20 @@ export async function recoverMcpChatSceneChange(owner: Owner, sessionId: number,
   const event = await db.productRuntimeEvents.where('[sessionId+commandId]').equals([sessionId, operationId]).first()
   if (!event || event.projectId !== owner.scope.projectId) return undefined
   if (event.type !== 'interaction.scene.started' && event.type !== 'interaction.scene.ended' && event.type !== 'interaction.participant.joined' &&
-    event.type !== 'interaction.participant.left' && event.type !== 'narrative.choice.committed') return undefined
+    event.type !== 'interaction.participant.left' && event.type !== 'narrative.choice.committed' && event.type !== 'interaction.relationship.changed') return undefined
   const throughSequence = event.type === 'narrative.choice.committed' ? await readNarrativeChoiceThroughSequenceV1(event) : event.sequence
   const state = await readChatRuntimeStateAtSequenceV1(sessionId, throughSequence)
   if (state.lastSequence !== throughSequence || !state.interaction) return undefined
   const scene = state.interaction.activeScene
+  const relationship = event.type === 'interaction.relationship.changed' ? state.interaction.relationshipHistory.find(item => item.eventSequence === event.sequence) : undefined
+  const source = relationship && state.interaction.messages.find(message => message.eventSequence === relationship.sourceEventSequence &&
+    message.messageId === `message:fixed:${operationId}` && message.role === 'player')
+  if (event.type === 'interaction.relationship.changed' && (!source || !relationship)) return undefined
   return { sessionId, type: event.type, targetKey: event.targetKey, eventSequence: event.sequence, throughSequence,
     scene: scene && { sceneId: scene.sceneId, sceneKey: scene.sceneKey, title: scene.title, participants: scene.activeParticipantKeys },
+    ...(source && { message: { messageId: source.messageId, sequence: source.eventSequence, text: source.text } }),
+    ...(relationship?.toParticipantKey === state.interaction.playerKey && { relationship: { participantKey: relationship.fromParticipantKey,
+      before: relationship.before, after: relationship.after, dimensionKey: relationship.dimensionKey, ruleKey: relationship.ruleKey } }),
     ...(event.type === 'narrative.choice.committed' && { narrative: { nodeKey: state.narrative?.currentNodeKey, endingKey: state.narrative?.endingKey } }) }
 }
 
@@ -97,6 +113,7 @@ export async function changeMcpChatScene(owner: Owner, auth: McpAuthorization, i
       case 'end': return endInteractionScene({ ...envelope, sceneId: native.interaction.activeScene!.sceneId,
         reason: action.reason ?? '玩家结束场景并跳过记忆整理' }, assertCommit)
       case 'presence': return (action.present ? joinInteractionParticipant : leaveInteractionParticipant)({ ...envelope, participantKey: action.participantKey }, assertCommit)
+      case 'fixed': return applyChatFixedRelationshipActionV1({ ...envelope, ruleKey: action.ruleKey }, assertCommit)
       case 'choice': return (await commitNarrativeChoiceWithStateV1({ ...envelope, choiceKey: action.choiceKey }, async transaction => {
         await assertWorkspaceCommitAuthority(auth, transaction)
         const session = await transaction.table<ProductRuntimeSession, number>(db.productRuntimeSessions.name).get(sessionId)

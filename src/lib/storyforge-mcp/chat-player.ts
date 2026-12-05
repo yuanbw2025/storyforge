@@ -26,7 +26,8 @@ export type ChatPlayerReview = {
   action: 'history' | 'send' | 'checkpoint' | 'fork' | 'generate-reply' | 'review-reply' |
     'narrative-compare' | 'narrative-read' | 'narrative-select' | 'narrative-resume-review' | 'narrative-cancel' | 'record-read' | 'memory-change' |
     'change-scene' | 'remove-save' | 'media-read' | 'voice-change' | 'media-generate' | 'media-auto' |
-    'memory-generate' | 'memory-candidate-read' | 'memory-candidate-record' | 'memory-resume-review' | 'memory-run-cancel'
+    'memory-generate' | 'memory-candidate-read' | 'memory-candidate-record' | 'memory-resume-review' | 'memory-run-cancel' |
+    'draft-read' | 'draft-save' | 'draft-send'
   scene?: string
   baseSequence: number
   text?: string
@@ -40,10 +41,11 @@ export type ChatPlayerReview = {
   narrativeActor?: string
   narrativeRunId?: number
   memoryRunId?: number
+  draftRevision?: number
   narrativeOptions?: { key: string; text: string }[]
   narrativeReviewer?: { model: string; provider: string; destination: string; maxOutputTokens: number }
   record?: ChatRecordReview
-  sceneChange?: { kind: 'start' | 'end' | 'presence' | 'choice'; label: string; present?: boolean }
+  sceneChange?: { kind: 'start' | 'end' | 'presence' | 'choice' | 'fixed'; label: string; present?: boolean }
   branchCount?: number
   media?: { name: string; mimeType: string; byteSize: number; assetHash: string }
   voice?: { kind: 'volume' | 'voice'; label: string; role?: string; local?: boolean }

@@ -1255,6 +1255,10 @@ export interface McpToolArguments {
   storyforge_chat_player_history: RequestKey & { sessionId: number; baseSequence: number; baseStateHash: string; beforeSequence?: number }
   storyforge_chat_player_send: RequestKey & { sessionId: number; baseSequence: number; baseStateHash: string;
     text: string; audienceKeys: string[] | null }
+  storyforge_chat_player_draft_get: { sessionId: number }
+  storyforge_chat_player_draft_read: RequestKey & { sessionId: number; expectedRevision: number }
+  storyforge_chat_player_draft_save: McpToolArguments['storyforge_chat_player_draft_read'] & { text: string; audienceKeys?: string[] | null }
+  storyforge_chat_player_draft_send: McpToolArguments['storyforge_chat_player_draft_read'] & McpToolArguments['storyforge_chat_player_scene_get']
   storyforge_chat_player_checkpoint_list: CheckpointList
   storyforge_chat_player_checkpoint_save: CheckpointSave
   storyforge_chat_player_fork: RuntimeSaveBranch & { title: string }
@@ -1287,7 +1291,7 @@ export interface McpToolArguments {
   storyforge_chat_player_scene_get: { sessionId: number; baseSequence: number; baseStateHash: string }
   storyforge_chat_player_scene_change: RequestKey & McpToolArguments['storyforge_chat_player_scene_get'] & { action:
     { kind: 'start'; sceneKey: string } | { kind: 'end'; reason?: string } |
-    { kind: 'presence'; participantKey: string; present: boolean } | { kind: 'choice'; choiceKey: string } }
+    { kind: 'presence'; participantKey: string; present: boolean } | { kind: 'choice'; choiceKey: string } | { kind: 'fixed'; ruleKey: string } }
   storyforge_chat_player_save_delete_preview: { sessionId: number }
   storyforge_chat_player_save_delete: RequestKey & { sessionId: number; expectedRevision: string }
   storyforge_chat_player_media_list: McpToolArguments['storyforge_chat_player_scene_get']

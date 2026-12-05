@@ -19545,6 +19545,125 @@ test('MCP reviews the original role memory, records a proposal and recovers the 
   } finally { await client.close() }
 })
 
+test('MCP consumes only the approved native chat draft and applies a classic fixed action atomically', async ({ page }) => {
+  test.setTimeout(100_000)
+  await openHome(page)
+  const original = '  未发送的驿站原稿。\r\n周五再说。  '
+  const changedText = '  玩家改好的驿站原稿。\r\n周六见。  '
+  const fixture = await page.evaluate(async text => {
+    const narrativePath = '/storyforge/tests/helpers/chat-narrative-fixture.ts'
+    const legacyPath = '/storyforge/tests/helpers/character-chat-fixture.ts'
+    const apiPath = '/storyforge/src/lib/character-interaction/runtime-api.ts'
+    const { seedChatNarrativeRuntimeFixture } = await import(narrativePath) as typeof import('../helpers/chat-narrative-fixture')
+    const { seedChatRuntimeFixture } = await import(legacyPath) as typeof import('../helpers/character-chat-fixture')
+    const { saveChatComposerDraftV1 } = await import(apiPath) as typeof import('../../src/lib/character-interaction/runtime-api')
+    const story = await seedChatNarrativeRuntimeFixture()
+    await saveChatComposerDraftV1({ scope: story.scope, sessionId: story.sessionId, expectedRevision: 0, text, audienceKeys: ['guard'] })
+    return { story, classic: await seedChatRuntimeFixture(false, { withFixedAction: true }) }
+  }, original)
+  const { scope, sessionId } = fixture.story
+  await page.goto('./home/settings?project=' + scope.projectId)
+  let client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const view = (id = sessionId) => invoke(client, 'chat_player_view', { sessionId: id })
+  const draft = () => invoke(client, 'chat_player_draft_get', { sessionId })
+  const head = async (id = sessionId) => {
+    const { result } = await view(id)
+    return { sessionId: id, baseSequence: result?.baseSequence, baseStateHash: result?.baseStateHash }
+  }
+  const staged = async (name: string, args: object) => {
+    const request = await invoke(client, name, args)
+    expect(request.state, JSON.stringify(request)).toBe('awaiting_author')
+    return request
+  }
+  try {
+    const before = await view()
+    const status = await draft()
+    expect(status.result).toMatchObject({ revision: 1, hasText: true, audienceKeys: ['guard'] })
+    expect(JSON.stringify(status)).not.toContain('未发送的驿站原稿')
+    expect((await invoke(client, 'chat_player_draft_get', { sessionId: fixture.classic.sessionId })).state).toBe('not_available')
+    const reading = await staged('chat_player_draft_read', { sessionId, expectedRevision: 1, requestKey: 'read-native-unsent-draft' })
+    await expect(dialog).toContainText('叶岑')
+    await approve()
+    const read = await waitForOperation(client, reading.operationId!, 'completed')
+    const source = JSON.parse((await readMcpAttachment(client, read.result?.attachment as McpTestAttachment)).toString('utf8'))
+    expect(source).toMatchObject({ revision: 1, text: original, audienceKeys: ['guard'] })
+    const stale = await staged('chat_player_draft_save', { sessionId, expectedRevision: 1, text: '将被拒绝的旧草稿', requestKey: 'refuse-stale-draft-after-native-write' })
+    await page.evaluate(async ({ scope, sessionId }) => {
+      const path = '/storyforge/src/lib/character-interaction/runtime-api.ts'
+      const { saveChatComposerDraftV1 } = await import(path) as typeof import('../../src/lib/character-interaction/runtime-api')
+      await saveChatComposerDraftV1({ scope, sessionId, expectedRevision: 1, text: '原应用窗口先保存。' })
+    }, { scope, sessionId })
+    await approve()
+    await waitForOperation(client, stale.operationId!, 'conflict')
+    const change = await staged('chat_player_draft_save', { sessionId, expectedRevision: 2, text: changedText, requestKey: 'save-draft-preserve-private-audience' })
+    await approve()
+    const saved = await waitForOperation(client, change.operationId!, 'committed')
+    expect(saved.result).toMatchObject({ revision: 3, audienceKeys: ['guard'], hasText: true })
+    expect(await view()).toEqual(before)
+    await simulateMcpReplyLoss(page, change.operationId!)
+    expect((await waitForOperation(client, change.operationId!, 'committed')).result).toEqual(saved.result)
+    const send = async (requestKey: string) => staged('chat_player_draft_send', { ...await head(), expectedRevision: 3, requestKey })
+    await page.evaluate(async () => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const failSave = (change: Record<string, unknown>) => {
+        if (change['chatComposerDraft.text'] === '' || (change.chatComposerDraft as { text?: string } | undefined)?.text === '') {
+          throw Error('test interruption consuming draft')
+        }
+      }
+      db.productRuntimeSessions.hook('updating', failSave)
+      ;(window as Window & { clearDraftFault?: () => void }).clearDraftFault = () => db.productRuntimeSessions.hook('updating').unsubscribe(failSave)
+    })
+    const interrupted = await send('interrupt-native-draft-consumption')
+    await approve()
+    await waitForOperation(client, interrupted.operationId!, 'needs_verification', 6_000)
+    expect(await view()).toEqual(before)
+    expect((await draft()).result).toMatchObject({ revision: 3, hasText: true, audienceKeys: ['guard'] })
+    await page.evaluate(() => (window as Window & { clearDraftFault?: () => void }).clearDraftFault?.())
+    const sending = await send('send-original-approved-draft')
+    await approve()
+    const sent = await waitForOperation(client, sending.operationId!, 'committed')
+    expect(sent.result?.message).toMatchObject({ text: changedText.trim(), audienceKeys: ['player', 'guard'] })
+    expect((await draft()).result).toMatchObject({ revision: 4, audienceKeys: ['guard'], hasText: false })
+    await simulateMcpReplyLoss(page, sending.operationId!)
+    expect((await waitForOperation(client, sending.operationId!, 'committed')).result).toEqual(sent.result)
+
+    await client.close()
+    const classic = fixture.classic
+    await page.goto('./home/settings?project=' + classic.scope.projectId)
+    client = await connect(page, '授权操作当前工作区')
+    const classicHead = await head(classic.sessionId)
+    const rules = await invoke(client, 'chat_player_scene_get', classicHead)
+    expect(rules.result?.fixedActions).toMatchObject([{ ruleKey: 'chat.original-letter', text: '我出示原来那封灯塔来信。' }])
+    await page.evaluate(async id => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const fault = (_pk: number, event: { sessionId: number; type: string }) => {
+        if (event.sessionId === id && event.type === 'interaction.relationship.changed') throw Error('test interruption committing fixed relationship')
+      }
+      db.productRuntimeEvents.hook('creating', fault)
+      ;(window as Window & { clearFixedFault?: () => void }).clearFixedFault = () => db.productRuntimeEvents.hook('creating').unsubscribe(fault)
+    }, classic.sessionId)
+    const choose = (requestKey: string) => staged('chat_player_scene_change', { ...classicHead, requestKey,
+      action: { kind: 'fixed', ruleKey: 'chat.original-letter' } })
+    const failed = await choose('classic-relationship-failure-rollback')
+    await approve()
+    await waitForOperation(client, failed.operationId!, 'needs_verification', 6_000)
+    expect(await head(classic.sessionId)).toEqual(classicHead)
+    await page.evaluate(() => (window as Window & { clearFixedFault?: () => void }).clearFixedFault?.())
+    const selection = await choose('commit-exact-classic-action')
+    await expect(dialog).toContainText('我出示原来那封灯塔来信。')
+    await approve()
+    const applied = await waitForOperation(client, selection.operationId!, 'committed')
+    expect(applied.result).toMatchObject({ type: 'interaction.relationship.changed', eventSequence: Number(classicHead.baseSequence) + 2,
+      relationship: { dimensionKey: 'trust', before: 0, after: 1 }, message: { text: '我出示原来那封灯塔来信。' } })
+    await simulateMcpReplyLoss(page, selection.operationId!)
+    expect((await waitForOperation(client, selection.operationId!, 'committed')).result).toEqual(applied.result)
+  } finally { await client.close() }
+})
+
 test('MCP records independent human tabletop consent, opens play and restores a verified checkpoint', async ({ page }) => {
   test.setTimeout(120_000)
   await page.addInitScript(() => localStorage.setItem('storyforge:ttrpg:open-preview:v1', '1'))

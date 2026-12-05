@@ -2,6 +2,7 @@
 
 /** Player-owned unsent text, outside the canonical story and all model contexts. */
 export interface ChatComposerDraftV1 {
+  mcpOperationId?: string
   version: 1
   text: string
   /** Intended role recipients. Missing/null means everybody currently present. */
