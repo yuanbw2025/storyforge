@@ -9,6 +9,12 @@ The USD/CNY exchange rate changes display conversion, not provider billing. Miss
 Reduce the task to a paragraph, chapter or shot and review upstream output before producing downstream material. After stopping, timing out or an unknown outcome, inspect the original task before creating a separately chargeable request.
 
 
+## Check call counts before whole-book production
+
+The companion's default whole-book target is one million prose characters across 21 volumes and 334 chapters, estimating 691 model calls. Settings, volume/chapter plans, prose and handoff memories use calls; format repair or expansion can add more. Reduce the goal in length settings and inspect a short sample first. See the [whole-book draft instructions](/en/guides/assistant#one-click-book).
+
+Removing software token-capacity gates can increase input cost by retaining complete material. Reservations are not hard output caps and estimated calls are not invoices. Spending/call authorization, explicit consumption constraints and actual service limits still apply. Recover returned responses without resending; preserve unknown-outcome runs.
+
 ## Which operations may cost money?
 
 | Operation | Model cost |

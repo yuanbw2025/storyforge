@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-05 · Whole-book drafts, login recovery and complete sources
+
+- **Companion whole-book drafting**: an independent longform Agent conversation can turn one idea into settings, characters, volume/chapter/scene plans, prose and handoff memories. The adjustable default targets one million prose characters, 21 volumes and 334 chapters. A new illustrated walkthrough explains call estimates, pause/resume, preview, TXT export and whole-book adoption. See the [companion guide](/en/guides/assistant#one-click-book) (#963/#965).
+- **Local login**: source ports, portable packages and desktop local runtimes share the current OS user's account cache; works and model settings remain separate by origin. Send-code controls, same-tab reload, signed-out state and cache failure recovery are improved. See [installation/login](/en/getting-started/install) (#939/#940/#956/#967).
+- **Complete sources**: text requests, imports and domain execution no longer use software token-capacity rejection gates. Explicit consumption authorization, actual usage, sources and adoption remain checked. Volume/chapter/scene-outline preparation retains all written-chapter identities beyond the former 200-resource threshold. See [models](/en/getting-started/model-config), [imports](/en/guides/import) and [costs](/en/guides/token-cost) (#934/#936/#945).
+- **Local Codex**: documented the explicit compatibility switch and source checks for existing global instructions, preserving request records and errors. See [connection steps](/en/getting-started/model-config#existing-codex-global-instructions) (#937).
+- **Plugin author kit**: Chinese/English downloads and source digests match current sources. Continue with the [plugin development guide](/en/workshop/develop) (#949).
+
+See [compatibility](/en/updates/compatibility) for released versions and [development status](/en/updates/development-status) for unmerged work.
+
 ## 2026-12-02 · Screenshots beside the interactive tutorials
 
 Added 25 actual app screenshots to the [TTRPG](/en/guides/ttrpg-first-campaign), [text adventure](/en/guides/text-adventure-first-game) and [text open world](/en/guides/open-world-first-game) tutorials. Captions identify controls, sample states and expected results; full-size images open on click, with Chinese/English instructions synchronized. The source is main `ace5cebe`.

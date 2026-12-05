@@ -1,5 +1,7 @@
 # 操作教程：按任务开始
 
+- [让炉娘从一句构思生成全书初稿](/guides/assistant#one-click-book)：篇幅设置、预计调用、暂停恢复、导出与整书采纳。
+
 - [制作并跑完第一次跑团](/guides/ttrpg-first-campaign)
 - [制作第一款文字冒险](/guides/text-adventure-first-game)
 - [制作第一个文字开放世界](/guides/open-world-first-game)
