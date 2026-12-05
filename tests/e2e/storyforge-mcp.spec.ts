@@ -347,7 +347,8 @@ test('MCP recruits through the native community gateway and opens the exact acce
         locale: 'zh-CN', timeZone: 'Asia/Shanghai', ageBand: 'adult' })
     }
     const calls: Observed[] = []
-    const fixtureState = { calls, dropCreate: true, dropChat: true, dropTransferReply: true, onlineRequests: 0,
+    const fixtureState = { calls, dropCreate: true, dropChat: true, dropTransferReply: true, dropInvitationReply: true,
+      holdInvitationReceipt: true, issuedInviteId: '', onlineRequests: 0,
       online: [] as { path: string; requestId?: string }[],
       async proposeFromHost() {
         const room = (await rooms.load(roomId))!
@@ -357,21 +358,32 @@ test('MCP recruits through the native community gateway and opens the exact acce
         await realtime.notify(roomId, proposal.acceptedSequence)
         return proposal
       },
+      async joinWithRestoredInvite(inviteId: string, inviteToken: string) {
+        const { member } = await rooms.joinAuthenticated({ requestId: 'join.recovered-invitation', roomId, inviteId, inviteToken,
+          memberAccessToken: 'synthetic-invite-guest', displayName: '恢复邀请玩家' })
+        return member.member
+      },
     }
     ;(window as Window & { __mcpCommunity?: typeof fixtureState }).__mcpCommunity = fixtureState
     const roomSnapshots = new Map<string, import('../../src/lib/online/room-authority').OnlineRoomSnapshotV1>()
+    const signingKey = await crypto.subtle.generateKey({ name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
     const rooms = new HostedFormalTtrpgRoomRegistryV1({
       releases: { loadByContentHash: async hash => hash === releaseHash ? { contentHash: hash,
         manifestJson: JSON.stringify(bundle.productRelease.manifest), status: 'published' } : null },
       identity: {
         authorizeRoomCreation: async input => input.creatorAccessToken === host ? { userId: 'fixture.host', entitled: true, allowedToHost: true } : null,
         authenticateRoomMembership: async input => input.memberAccessToken === host ? { userId: 'fixture.host' }
-          : input.memberAccessToken === player ? { userId: 'fixture.player' } : null,
+          : input.memberAccessToken === player ? { userId: 'fixture.player' }
+          : input.memberAccessToken === 'synthetic-invite-guest' ? { userId: 'fixture.guest' } : null,
       },
       credentials: {
         issueStableGmCredential: async () => 'fixture-room-gm-credential',
         issueStableRoomSessionCredential: async input => `fixture-session-credential.${input.userId}`,
-        issueStableInviteCredential: async () => ({ inviteId: 'invite.mcp-fixture', inviteToken: invite }),
+        issueStableInviteCredential: async input => {
+          if (!input.requestId.startsWith('room.reviewed.')) return { inviteId: 'invite.mcp-fixture', inviteToken: invite }
+          const signature = new Uint8Array(await crypto.subtle.sign('HMAC', signingKey, new TextEncoder().encode(JSON.stringify(input))))
+          return { inviteId: 'invite.fixture-signer', inviteToken: btoa(String.fromCharCode(...signature)) }
+        },
       },
       persistence: { forRoom: () => ({
         load: async id => structuredClone(roomSnapshots.get(id) ?? null),
@@ -408,6 +420,9 @@ test('MCP recruits through the native community gateway and opens the exact acce
         const request = new Request(input, init)
         const body = await request.clone().json() as { requestId?: string; kind?: string; review?: { requestId: string } }
         fixtureState.online.push({ path: url.pathname, requestId: body.requestId ?? body.review?.requestId })
+        if (url.pathname === '/v1/rooms/invites/receipt' && fixtureState.holdInvitationReceipt) {
+          throw new TypeError('Synthetic offline room receipt')
+        }
         const response = await onlineHandler(request)
         if (url.pathname === '/v1/rooms/commands' && body.kind === 'chat.message' && response.ok && fixtureState.dropChat) {
           fixtureState.dropChat = false
@@ -416,6 +431,12 @@ test('MCP recruits through the native community gateway and opens the exact acce
         if (url.pathname === '/v1/rooms/gm-transfer/accept' && response.ok && fixtureState.dropTransferReply) {
           fixtureState.dropTransferReply = false
           throw new TypeError('Lost response after committed synthetic GM handover')
+        }
+        if (url.pathname === '/v1/rooms/invites' && response.ok && fixtureState.dropInvitationReply) {
+          fixtureState.dropInvitationReply = false
+          fixtureState.issuedInviteId = (await response.clone().json() as { inviteId: string }).inviteId
+          rooms.evict(roomId)
+          throw new TypeError('Lost response after durable native invitation issuance')
         }
         return response
       }
@@ -600,14 +621,34 @@ test('MCP recruits through the native community gateway and opens the exact acce
     expect(generated.state).toBe('awaiting_author')
     expect((await onlineCalls()).filter(row => row.path.endsWith('/invites'))).toHaveLength(0)
     await approve('签发房间邀请')
+    const unverifiedInvitation = await waitForOperation(client, generated.operationId!, 'needs_verification')
+    const inviteRequestId = unverifiedInvitation.result?.requestId
+    expect(inviteRequestId).toMatch(/^mcp\./)
+    await expect(page.getByRole('button', { name: '复制三行邀请' })).toHaveCount(0)
+    await page.getByRole('button', { name: '撤销连接', exact: true }).click()
+    await client.close()
+    client = await connect(page, '授权操作当前在线房间')
+    const issuedInviteId = await page.evaluate(() => {
+      const room = (window as Window & { __mcpCommunity?: { holdInvitationReceipt: boolean; issuedInviteId: string } }).__mcpCommunity!
+      room.holdInvitationReceipt = false
+      return room.issuedInviteId
+    })
     const invitation = await waitForOperation(client, generated.operationId!, 'committed')
-    expect(invitation.result).toMatchObject({ action: 'invite', role: 'player', actorKey: availableActor, inviteId: expect.stringMatching(/^invite\./) })
+    expect(invitation.result).toMatchObject({ action: 'invite', role: 'player', actorKey: availableActor, inviteId: issuedInviteId,
+      inviteStatus: 'active', requestId: inviteRequestId })
+    expect(issuedInviteId).toMatch(/^invite\.reviewed\./)
+    expect((await onlineCalls()).filter(row => row.path.endsWith('/invites')).map(row => row.requestId)).toEqual([inviteRequestId])
+    expect((await onlineCalls()).filter(row => row.path.endsWith('/invites/receipt')).every(row => row.requestId === inviteRequestId)).toBe(true)
     const invitePreview = page.getByTestId('ttrpg-online-room').getByText(`邀请 ${invitation.result?.inviteId}`, { exact: false })
     await expect(invitePreview).toBeVisible()
     const secret = (await invitePreview.innerText()).match(/凭据\s+(\S+)/)?.[1]
     expect(secret).toBeTruthy()
     expect(JSON.stringify({ roster, invitation, state: await online('status') })).not.toContain(secret!)
     await expect(page.getByRole('button', { name: '复制三行邀请' })).toBeVisible()
+    const joinedInvite = await page.evaluate(({ inviteId, inviteToken }) => (window as Window & { __mcpCommunity?: {
+      joinWithRestoredInvite(id: string, token: string): Promise<{ actorKey: string; role: string }> } }).__mcpCommunity!
+      .joinWithRestoredInvite(inviteId, inviteToken), { inviteId: issuedInviteId, inviteToken: secret! })
+    expect(joinedInvite).toMatchObject({ role: 'player', actorKey: availableActor })
 
     const returnOffer = await online('manage', { ...scope, expectedCursor: await roomCursor(), requestKey: 'propose-new-gm-from-native-roster',
       action: { kind: 'propose-transfer', targetMemberId: formerGm.memberId } })

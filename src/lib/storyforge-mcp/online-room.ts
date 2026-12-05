@@ -299,7 +299,7 @@ export async function manageMcpOnlineRoom(auth: McpAuthorization, input: Manage,
       throw new McpActionError('invalid_input', 'The native room gateway refused the reviewed operation.')
     }
     return { state: 'needs_verification', result: { roomId, requestId, action: action.kind }, message: action.kind === 'invite'
-      ? 'Invitation issuance could not be verified. Review the native room before issuing another invitation.'
+      ? 'Check this original operation to recover the native invitation receipt.'
       : 'Check this original operation after the native room has synchronized its events.' }
   }
 }
@@ -312,7 +312,13 @@ export async function recoverMcpOnlineOperation(auth: McpAuthorization, operatio
     const receipt = port.readReceipt(operation.requestId)
     if (receipt) return showReceipt(receipt, current)
   }
-  if (operation.kind !== 'management' || current.member?.memberId !== operation.memberId || operation.action.kind === 'invite') return
+  if (operation.kind !== 'management' || current.member?.memberId !== operation.memberId) return
+  if (operation.action.kind === 'invite') {
+    const invitation = await port.readInvitation(operation.requestId, operation.action, () => { assertRoom(auth, operation.target) })
+    if (!invitation) return
+    const latest = assertRoom(auth, operation.target).current
+    return { ...invitation, roomId: operation.target.roomId, requestId: operation.requestId, visibleCursor: latest.snapshot?.cursor ?? null }
+  }
   const event = current.snapshot?.events.find(item => item.sequence === operation.cursor + 1)
   const types = { 'propose-transfer': 'room.gm-transfer.proposed', 'accept-transfer': 'room.gm-transferred',
     'cancel-transfer': 'room.gm-transfer.cancelled' }

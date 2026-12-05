@@ -2,7 +2,7 @@ import type { WorkspaceScope } from '../types'
 import type { OnlineRoomRosterV1 } from './http-transport'
 import type { OnlineRoomCommandKindV1, OnlineRoomCommandReceiptV1, OnlineRoomManagementReviewV1, OnlineRoomMemberV1 } from './room-authority'
 import type { OnlineRoomClientProjectionV1 } from './room-client'
-import type { OnlineRoomManagementAction, OnlineRoomManagementResult } from './room-management'
+import type { OnlineRoomInvitationAction, OnlineRoomInvitationResult, OnlineRoomManagementAction, OnlineRoomManagementResult } from './room-management'
 
 export type OnlineRoomSetupMode = 'create' | 'join' | 'resume'
 
@@ -30,6 +30,7 @@ export interface MountedOnlineRoom {
   read(): OnlineRoomPanelRead
   listMembers(assertMaySend: () => void): Promise<OnlineRoomRosterV1>
   manage(action: OnlineRoomManagementAction, review: OnlineRoomManagementReviewV1, assertMaySend: () => void): Promise<OnlineRoomManagementResult>
+  readInvitation(requestId: string, action: OnlineRoomInvitationAction, assertMaySend: () => void): Promise<OnlineRoomInvitationResult | null>
   reviewSetup(mode: OnlineRoomSetupMode): OnlineRoomSetupReview
   connect(review: OnlineRoomSetupReview, assertMaySend: () => void): Promise<OnlineRoomPanelRead>
   submit(input: { kind: OnlineRoomCommandKindV1; payload: object; actorKey: string | null; requestId: string;

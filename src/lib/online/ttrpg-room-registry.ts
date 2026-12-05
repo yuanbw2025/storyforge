@@ -5,6 +5,7 @@ import {
   AuthoritativeOnlineRoomV1,
   OnlineRoomAuthorityError,
   type OnlineRoomPersistenceV1,
+  type OnlineRoomReviewedInviteSignerV1,
 } from './room-authority'
 import type { OnlineRoomAuthorityRegistryV1 } from './room-gateway'
 import { DurableFormalTtrpgRoomAdapterV1 } from './ttrpg-durable-adapter'
@@ -53,6 +54,7 @@ export interface HostedOnlineRoomCredentialIssuerV1 {
   }): Promise<string>
   issueStableInviteCredential(input: {
     requestId: string
+    /** Account ID for matchmaking or a namespaced room seat for a reviewed invitation. */
     userId: string
     roomId: string
     releaseHash: string
@@ -321,6 +323,14 @@ export class HostedFormalTtrpgRoomRegistryV1 implements OnlineRoomAuthorityRegis
       stableInvite: stable,
     })
     return { roomId: room.roomId, releaseHash: room.releaseHash, ...invite }
+  }
+
+  readonly signReviewedInvite: OnlineRoomReviewedInviteSignerV1 = async input => {
+    const { inviteToken } = await this.input.credentials.issueStableInviteCredential({
+      requestId: `room.reviewed.${input.role}.${input.requestId}`, userId: `room-seat:${input.issuerMemberId}`,
+      actorKey: input.actorKey ?? 'spectator', expiresAt: input.expiresAt, roomId: input.roomId, releaseHash: input.releaseHash,
+    })
+    return inviteToken
   }
 
   /** Test/operations hook: eviction never deletes the durable room. */

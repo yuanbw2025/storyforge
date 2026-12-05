@@ -1,12 +1,16 @@
-import type { OnlineRoomMemberV1, OnlineRoomVisibleEventV1 } from './room-authority'
+import type { OnlineRoomMemberV1, OnlineRoomReviewedInviteReceiptV1, OnlineRoomVisibleEventV1 } from './room-authority'
+
+export type OnlineRoomInvitationAction = { kind: 'invite'; role: 'player' | 'spectator'; actorKey?: string }
 
 export type OnlineRoomManagementAction =
-  | { kind: 'invite'; role: 'player' | 'spectator'; actorKey?: string }
+  | OnlineRoomInvitationAction
   | { kind: 'propose-transfer'; targetMemberId: string }
   | { kind: 'accept-transfer' | 'cancel-transfer'; transferId: string }
 
+export type OnlineRoomInvitationResult = Omit<OnlineRoomReviewedInviteReceiptV1, 'inviteToken'> & { action: 'invite' }
+
 export type OnlineRoomManagementResult =
-  | { action: 'invite'; inviteId: string; role: 'player' | 'spectator'; actorKey: string | null; expiresAt: number }
+  | OnlineRoomInvitationResult
   | { action: 'propose-transfer'; transferId: string; target: OnlineRoomMemberV1; expiresAt: number; acceptedSequence: number }
   | { action: 'accept-transfer'; transferId: string; formerGm: OnlineRoomMemberV1; gm: OnlineRoomMemberV1; acceptedSequence: number }
   | { action: 'cancel-transfer'; transferId: string; cancelled: true; acceptedSequence: number }

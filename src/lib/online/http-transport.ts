@@ -3,6 +3,7 @@ import type {
   OnlineRoomCommandV1,
   OnlineRoomManagementReviewV1,
   OnlineRoomMemberV1,
+  OnlineRoomReviewedInviteReceiptV1,
   OnlineRoomVisibleEventV1,
 } from "./room-authority";
 import type {
@@ -93,6 +94,7 @@ export interface HostedOnlineRoomTransportV1 extends OnlineRoomTransportV1 {
     maximumUses: number;
     review?: OnlineRoomManagementReviewV1;
   }): Promise<{ inviteId: string; inviteToken: string }>;
+  readReviewedInvite?(input: OnlineRoomMemberLookupV1 & { requestId: string }): Promise<OnlineRoomReviewedInviteReceiptV1 | null>;
   joinRoom(input: {
     roomId: string;
     inviteId: string;
@@ -400,6 +402,26 @@ export class HttpOnlineRoomTransportV1 implements HostedOnlineRoomTransportV1 {
     return {
       inviteId: string(value.inviteId, "room invite.inviteId", 200),
       inviteToken: string(value.inviteToken, "room invite.inviteToken", 500),
+    };
+  }
+
+  async readReviewedInvite(input: OnlineRoomMemberLookupV1 & { requestId: string }): Promise<OnlineRoomReviewedInviteReceiptV1 | null> {
+    const response = record(await this.post('/v1/rooms/invites/receipt', { protocolVersion: 1, ...input }), 'invitation receipt');
+    exactKeys(response, ['receipt'], 'invitation receipt');
+    if (response.receipt === null) return null;
+    const row = record(response.receipt, 'reviewed invitation');
+    exactKeys(row, ['inviteId', 'role', 'actorKey', 'expiresAt', 'inviteStatus', 'inviteToken'], 'reviewed invitation');
+    const id = string(row.inviteId, 'reviewed invitation.inviteId', 200);
+    const { role, inviteStatus } = row;
+    if (!/^invite\.reviewed\.[0-9a-f]{64}$/.test(id) || (role !== 'player' && role !== 'spectator') ||
+      (inviteStatus !== 'active' && inviteStatus !== 'used' && inviteStatus !== 'expired' && inviteStatus !== 'revoked') ||
+      (role === 'spectator' && row.actorKey !== null) || (inviteStatus !== 'active' && row.inviteToken !== null)) {
+      fail('protocol', '审核邀请回执无效');
+    }
+    return {
+      inviteId: id, role, actorKey: role === 'player' ? string(row.actorKey, 'reviewed invitation.actorKey', 200) : null,
+      expiresAt: integer(row.expiresAt, 'reviewed invitation.expiresAt', 1), inviteStatus,
+      inviteToken: inviteStatus === 'active' ? string(row.inviteToken, 'reviewed invitation.inviteToken', 500) : null,
     };
   }
 

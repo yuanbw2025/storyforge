@@ -27,7 +27,7 @@ import {
   type OnlineRoomClientProjectionV1,
 } from "../../lib/online/room-client";
 import type { OnlineRoomManagementReviewV1, OnlineRoomMemberV1 } from "../../lib/online/room-authority";
-import { readPendingGmTransfer, type OnlineRoomManagementAction, type OnlineRoomManagementResult } from '../../lib/online/room-management';
+import { readPendingGmTransfer, type OnlineRoomInvitationAction, type OnlineRoomInvitationResult, type OnlineRoomManagementAction, type OnlineRoomManagementResult } from '../../lib/online/room-management';
 import { parseOnlineTtrpgRoomProjectionV1 } from "../../lib/online/ttrpg-projection";
 import { hashCanonicalValueInTransactionV1 } from '../../lib/agent/run/hash';
 import { registerMountedOnlineRoom, type MountedOnlineRoom, type OnlineRoomSetupMode, type OnlineRoomSetupReview } from '../../lib/online/mounted-room';
@@ -404,7 +404,7 @@ export default function TtrpgOnlineRoomPanel(props: {
       assertMaySend?.();
       const invite = await transport.issueInvite({ ...gm, role: action.role, actorKey, expiresAt, maximumUses: 1, review });
       if (credentialsRef.current === credentials && readOnlineRoom().member?.role === 'gm') setIssuedInvite(invite);
-      return { action: action.kind, inviteId: invite.inviteId, role: action.role, actorKey, expiresAt };
+      return { action: action.kind, inviteId: invite.inviteId, role: action.role, actorKey, expiresAt, inviteStatus: 'active' };
     }
     assertMaySend?.();
     let result: OnlineRoomManagementResult;
@@ -423,6 +423,23 @@ export default function TtrpgOnlineRoomPanel(props: {
     return result;
   }
 
+  async function readRoomInvitation(requestId: string, action: OnlineRoomInvitationAction,
+    assertMaySend: () => void): Promise<OnlineRoomInvitationResult | null> {
+    const { roomId: activeRoomId, member } = readOnlineRoom();
+    const credentials = credentialsRef.current;
+    if (!transport?.readReviewedInvite || !credentials || member?.role !== 'gm') return null;
+    assertMaySend();
+    const invitation = await transport.readReviewedInvite({ roomId: activeRoomId, memberId: member.memberId,
+      authToken: credentials.authToken, requestId });
+    assertMaySend();
+    if (!invitation || credentialsRef.current !== credentials || readOnlineRoom().member?.role !== 'gm') return null;
+    if (invitation.role !== action.role || invitation.actorKey !== (action.actorKey ?? null)) throw new Error('回执与原邀请范围不一致。');
+    const { inviteToken: restoredToken, ...receipt } = invitation;
+    if (restoredToken) setIssuedInvite({ inviteId: receipt.inviteId, inviteToken: restoredToken });
+    else setIssuedInvite(current => current?.inviteId === receipt.inviteId ? null : current);
+    return { action: 'invite', ...receipt };
+  }
+
   useEffect(() => {
     if (snapshot?.member?.role === 'gm') return;
     setIssuedInvite(null);
@@ -436,6 +453,7 @@ export default function TtrpgOnlineRoomPanel(props: {
       read: readOnlineRoom, reviewSetup,
       listMembers: authorize => performOperation(() => listRoomMembers(authorize)),
       manage: (action, review, authorize) => performOperation(() => manageRoom(action, review, authorize)),
+      readInvitation: readRoomInvitation,
       connect: (review, authorize) => performOperation(() => connectFromForm(review, authorize)),
       submit: input => performOperation(async () => {
         const client = clientRef.current;
@@ -457,6 +475,7 @@ export default function TtrpgOnlineRoomPanel(props: {
       read: () => latestRoomPort.current!.read(), reviewSetup: mode => latestRoomPort.current!.reviewSetup(mode),
       listMembers: authorize => latestRoomPort.current!.listMembers(authorize),
       manage: (action, review, authorize) => latestRoomPort.current!.manage(action, review, authorize),
+      readInvitation: (requestId, action, authorize) => latestRoomPort.current!.readInvitation(requestId, action, authorize),
       connect: (review, authorize) => latestRoomPort.current!.connect(review, authorize),
       submit: input => latestRoomPort.current!.submit(input), readReceipt: id => latestRoomPort.current!.readReceipt(id),
       resume: authorize => latestRoomPort.current!.resume(authorize), disconnect: authorize => latestRoomPort.current!.disconnect(authorize),

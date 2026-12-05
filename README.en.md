@@ -198,6 +198,8 @@ When a hosted tabletop service is configured, choose **Authorize this online roo
 
 The current GM can list members, issue one-use invitations, and propose or cancel a GM handover. Copy the invitation credentials in the tabletop room. The designated player confirms with their own seat and grant. Authorize the seat again in StoryForge after a role change. MCP room management requires a hosted service version that supports reviewed cursors.
 
+If an invitation reply is interrupted, check the original operation ID. The issuing GM can copy the credentials again in the tabletop room until the invitation is used, expires, or is revoked.
+
 #### Connect from another device
 
 On the data device, open **Settings → StoryForge MCP** and grant the required access. Pass `STORYFORGE_MCP_ENDPOINT` and `STORYFORGE_MCP_TOKEN` from the copied configuration to the remote service through the local process environment. Remote clients use the HTTPS MCP URL and sign in through your OAuth provider. Closing the authorizing window or revoking access in it stops remote delivery.

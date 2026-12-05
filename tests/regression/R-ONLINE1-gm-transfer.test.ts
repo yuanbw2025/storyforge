@@ -5,6 +5,7 @@ import {
   type OnlineRoomCommandV1,
   type OnlineRoomDomainAdapterV1,
   type OnlineRoomPersistenceV1,
+  type OnlineRoomReviewedInviteSignerV1,
   type OnlineRoomSnapshotV1,
 } from "../../src/lib/online/room-authority";
 
@@ -131,6 +132,49 @@ async function table(input: {
 }
 
 describe("PLATFORM-1B · two-party GM handover", () => {
+  it('recovers only the original reviewed invitation and keeps custody through restore and handover', async () => {
+    let now = 1_900_000_000_000;
+    const clock = () => now;
+    const persistence = new MemoryRoomStore();
+    const { room, gm, player, spectator } = await table({ now: clock, persistence });
+    const owner = { gmMemberId: gm.member.memberId, gmAuthToken: gm.authToken };
+    const receiver = { gmMemberId: player.member.memberId, gmAuthToken: player.authToken };
+    const signReviewedInvite: OnlineRoomReviewedInviteSignerV1 = input => hashCanonicalValue({ input, testSeed: 'isolated room fixture' });
+    const review = { requestId: 'mcp.fixture-original-invite', expectedSequence: 0 };
+    const output = await room.issueInvite({ ...owner, role: 'spectator', expiresAt: now + 30_000, review, signReviewedInvite });
+    expect(JSON.stringify(persistence.snapshots.get(room.roomId))).not.toContain(output.inviteToken);
+    const restored = await AuthoritativeOnlineRoomV1.restore({ roomId: room.roomId, adapter: adapter(), now: clock, persistence });
+    const lookup = { ...owner, requestId: review.requestId, signReviewedInvite };
+    const beforeRead = persistence.snapshots.get(room.roomId)?.revision;
+    await expect(restored.readReviewedInvite(lookup)).resolves.toMatchObject({ ...output, inviteStatus: 'active' });
+    await expect(restored.readReviewedInvite({ ...lookup, requestId: 'mcp.unknown-invite' })).resolves.toBeNull();
+    await expect(restored.readReviewedInvite({ ...lookup, signReviewedInvite: async () => 'incorrect-key-result' })).rejects.toMatchObject({ code: 'domain_configuration' });
+    await expect(restored.readReviewedInvite({ ...lookup, gmMemberId: spectator.member.memberId, gmAuthToken: spectator.authToken })).rejects.toMatchObject({ code: 'forbidden' });
+    expect(persistence.snapshots.get(room.roomId)?.revision).toBe(beforeRead);
+    await expect(restored.issueInvite({ ...owner, role: 'spectator', expiresAt: now + 30_000, review, signReviewedInvite })).resolves.toEqual(output);
+    await expect(restored.issueInvite({ ...owner, role: 'spectator', expiresAt: now + 60_000, review, signReviewedInvite })).rejects.toMatchObject({ code: 'request_conflict' });
+    await restored.join({ ...output, displayName: 'Original invitation guest' });
+    await expect(restored.join({ ...output, displayName: 'Second guest' })).rejects.toMatchObject({ code: 'invite_invalid' });
+    await expect(restored.readReviewedInvite(lookup)).resolves.toMatchObject({ inviteId: output.inviteId, inviteToken: null, inviteStatus: 'used' });
+
+    const outgoing = { ...review, requestId: 'mcp.fixture-before-handover' };
+    const revoked = await restored.issueInvite({ ...owner, role: 'spectator', expiresAt: now + 30_000, review: outgoing, signReviewedInvite });
+    const first = await restored.proposeGmTransfer({ ...owner, targetMemberId: receiver.gmMemberId, expiresAt: now + 60_000 });
+    await restored.acceptGmTransfer({ memberId: receiver.gmMemberId, authToken: receiver.gmAuthToken, transferId: first.transferId });
+    await expect(room.readReviewedInvite({ ...lookup, requestId: outgoing.requestId })).rejects.toMatchObject({ code: 'forbidden' });
+    await expect(restored.readReviewedInvite({ ...receiver, requestId: outgoing.requestId, signReviewedInvite })).resolves.toBeNull();
+    await expect(restored.join({ ...revoked, displayName: 'Revoked invitation guest' })).rejects.toMatchObject({ code: 'invite_invalid' });
+    const returning = await restored.proposeGmTransfer({ ...receiver, targetMemberId: owner.gmMemberId, expiresAt: now + 60_000 });
+    const role = await restored.acceptGmTransfer({ memberId: owner.gmMemberId, authToken: owner.gmAuthToken, transferId: returning.transferId });
+    await expect(room.readReviewedInvite({ ...lookup, requestId: outgoing.requestId })).resolves.toMatchObject({ inviteId: revoked.inviteId,
+      inviteToken: null, inviteStatus: 'revoked' });
+
+    const expiring = { requestId: 'mcp.fixture-expired-invite', expectedSequence: role.acceptedSequence };
+    await restored.issueInvite({ ...owner, role: 'spectator', expiresAt: now + 30_000, review: expiring, signReviewedInvite });
+    now += 30_000;
+    await expect(restored.readReviewedInvite({ ...lookup, requestId: expiring.requestId })).resolves.toMatchObject({ inviteToken: null, inviteStatus: 'expired' });
+  });
+
   it("checks approved room cursors inside the mutation and preserves the exact handover recovery reference", async () => {
     const now = 1_900_000_000_000;
     const { room, gm, player } = await table({ now: () => now });

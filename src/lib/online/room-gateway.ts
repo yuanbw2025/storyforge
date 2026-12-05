@@ -3,6 +3,7 @@ import {
   OnlineRoomAuthorityError,
   type OnlineRoomCommandV1,
   type OnlineRoomManagementReviewV1,
+  type OnlineRoomReviewedInviteSignerV1,
 } from "./room-authority";
 import type { OnlineRoomRealtimeCoordinatorV1 } from "./realtime-hub";
 
@@ -33,6 +34,7 @@ export interface OnlineRoomGatewayAuditV1 {
 
 export interface OnlineRoomAuthorityRegistryV1 {
   load(roomId: string): Promise<AuthoritativeOnlineRoomV1 | null>;
+  signReviewedInvite?: OnlineRoomReviewedInviteSignerV1;
   /** Deployment boundary: validates identity/entitlement before provisioning. */
   create?(input: {
     requestId: string;
@@ -88,12 +90,16 @@ function protocolError(message: string) {
   return new OnlineRoomAuthorityError("protocol", message);
 }
 
+function isReviewedRequestId(value: unknown): value is string {
+  return typeof value === 'string' && /^mcp\.[0-9a-f-]{36}$/.test(value);
+}
+
 function readManagementReview(body: Record<string, unknown>): OnlineRoomManagementReviewV1 | undefined {
   if (body.review === undefined) return undefined;
   const value = record(body.review);
   if (!value || !exactKeys(value, ["expectedSequence", "requestId"]) ||
     typeof value.expectedSequence !== "number" || !Number.isSafeInteger(value.expectedSequence) || value.expectedSequence < 0 ||
-    typeof value.requestId !== "string" || !/^mcp\.[0-9a-f-]{36}$/.test(value.requestId)) {
+    !isReviewedRequestId(value.requestId)) {
     throw protocolError("房间审核凭据不符合协议");
   }
   return { expectedSequence: value.expectedSequence, requestId: value.requestId };
@@ -192,6 +198,7 @@ export function createOnlineRoomGatewayV1(input: {
   now?: () => number;
 }) {
   const now = input.now ?? (() => Date.now());
+  const signReviewedInvite = input.rooms.signReviewedInvite?.bind(input.rooms);
   return async (
     request: OnlineRoomGatewayRequestV1,
   ): Promise<OnlineRoomGatewayResponseV1> => {
@@ -291,6 +298,10 @@ export function createOnlineRoomGatewayV1(input: {
             throw protocolError("房间邀请请求字段不符合协议");
           }
           memberId = body.gmMemberId;
+        } else if (request.path === '/v1/rooms/invites/receipt') {
+          if (!exactKeys(body, ['protocolVersion', 'roomId', 'memberId', 'authToken', 'requestId']) ||
+            body.protocolVersion !== 1 || !isReviewedRequestId(body.requestId)) throw protocolError('邀请回执查询字段不符合协议');
+          memberCredentials(body);
         } else if (request.path === "/v1/rooms/join") {
           if (
             !exactKeys(body, [
@@ -570,8 +581,14 @@ export function createOnlineRoomGatewayV1(input: {
                   expiresAt: Number(body.expiresAt),
                   maximumUses: Number(body.maximumUses),
                   review: managementReview,
+                  signReviewedInvite,
                 }),
               );
+            } else if (request.path === '/v1/rooms/invites/receipt') {
+              const credentials = memberCredentials(body);
+              const receipt = await room.readReviewedInvite({ gmMemberId: credentials.memberId,
+                gmAuthToken: credentials.authToken, requestId: String(body.requestId), signReviewedInvite });
+              result = response(200, { receipt });
             } else if (request.path === "/v1/rooms/join") {
               const joined = await room.join({
                 inviteId: String(body.inviteId),
