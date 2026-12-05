@@ -292,10 +292,10 @@ describe('R-TTRPGOPEN9 P7 context trigger and protected budget', () => {
   })
 
   it.each([
-    { budget: 41, demoted: [] },
-    { budget: 40, demoted: [] },
-    { budget: 38, demoted: [] },
-    { budget: 20, demoted: [] },
+    { budget: 41, demoted: [] as string[] },
+    { budget: 40, demoted: [] as string[] },
+    { budget: 38, demoted: [] as string[] },
+    { budget: 20, demoted: [] as string[] },
   ])('round-trips complete canonical receipts at token forecast $budget', ({ budget, demoted }) => {
     const blocks = [
       { tierKey: 'rules', tokens: 10 }, { tierKey: 'authority-state', tokens: 10 },

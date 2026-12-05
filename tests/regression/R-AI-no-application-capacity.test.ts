@@ -38,9 +38,9 @@ it('parses complete large model JSON instead of rejecting the old two-million-ch
 
 it('delivers earlier import identities and complete continuity text beyond the old rolling context caps', () => {
   const description = '完整描述'.repeat(300)
-  const input = {characters: Array.from({length: 45}, (_, index) => ({name: `人物${index}`, shortDescription: description})),
+  const input: Parameters<typeof buildRollingContext>[0] = {characters: Array.from({length: 45}, (_, index) => ({name: `人物${index}`, shortDescription: description})),
     worldview: {races: description}, history: {overview: description},
-    codexCandidates: Array.from({length: 35}, (_, index) => ({name: `词条${index}`}))} as Parameters<typeof buildRollingContext>[0]
+    codexCandidates: Array.from({length: 35}, (_, index) => ({categoryRef: 'builtin:concept', name: `词条${index}`, summary: '', description: '', fields: {}, tags: [], confidence: 1, evidence: []}))}
   const context = buildRollingContext(input)
   expect(context).toContain('人物0')
   expect(context).toContain('词条0')

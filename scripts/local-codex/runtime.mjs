@@ -87,7 +87,10 @@ export class CodexTurnError extends Error {
     this.codexDiagnostic = diagnostic
   }
 }
+/** @typedef {{cwd: string, env: NodeJS.ProcessEnv, stdio: ['pipe', 'pipe', 'pipe'], windowsHide: boolean}} RuntimeSpawnOptions */
+/** @typedef {Pick<import('node:child_process').ChildProcessWithoutNullStreams, 'stdin'|'stdout'|'stderr'> & {kill: () => unknown, on: (event: 'error'|'exit', listener: () => void) => unknown}} RuntimeProcess */
 export class CodexRuntime {
+  /** @param {{executable?: string, spawnProcess?: (executable: string, args: string[], options: RuntimeSpawnOptions) => RuntimeProcess, useGlobalInstructions?: boolean}} [options] */
   constructor({
     executable = process.env.STORYFORGE_CODEX_BIN || 'codex',
     spawnProcess = spawn,
@@ -234,7 +237,7 @@ export class CodexRuntime {
       if (instructionSources.length) {
         const [source] = instructionSources
         const isGlobalSource = instructionSources.length === 1 && typeof source === 'string'
-          && isAbsolute(source) && this.globalInstructionSources.has(source)
+          && isAbsolute(source) && this.globalInstructionSources?.has(source) === true
         if (!isGlobalSource) throw new Error('Codex 会话含有未预期的指令来源；未发送生成请求。')
         if (!this.useGlobalInstructions) {
           throw new Error('Codex 会话加载了本机全局指令。当前 StoryForge 服务未启用该来源；未发送生成请求。')
