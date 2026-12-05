@@ -951,13 +951,16 @@ async function beginAuthoringResumeV1(input: {
   scope: WorkspaceScope; flowId: number; worldGroupId: number | null; expected: NodeRunRecord;
   ordered: AuthoringNodeInstance[]; plan: AuthoringExecutionPlan; now: number
   verifyReusedSources?: (flow: NodeFlow) => Promise<void>
+  authority?: AuthoringRunResumeAuthority
 }): Promise<void> {
   const pendingFields = new Set(input.ordered.filter(fieldProducerNodeV1).map(node => node.id))
-  await db.transaction('rw', authoringResumeTables(Boolean(input.verifyReusedSources)), async () => {
+  const tables = [...new Set([...authoringResumeTables(Boolean(input.verifyReusedSources)), ...(input.authority?.tables ?? [])])]
+  await db.transaction('rw', tables, async transaction => {
     const { current, flow } = await readOwnedAuthoringResumeV1({ ...input, runId: input.expected.id!, graphHash: input.plan.graphHash })
     if (canonicalStringify(current) !== canonicalStringify(input.expected)) {
       throw new Error('原断点、节点图或作品已变化；未继续生产。')
     }
+    await input.authority?.assertCurrent(flow, current, transaction)
     if (pendingFields.size) {
       const known = new Set(parseAuthoringGraph(current.graphSnapshotJson ?? flow.graphJson).nodes.map(node => node.id))
       const rows = await db.agentRuns.where('workId').equals(input.scope.workId)
@@ -972,8 +975,13 @@ async function beginAuthoringResumeV1(input: {
     // Registered assembly keeps only its own WebCrypto awaits alive; wrapping
     // the database reads in waitFor would block them behind this transaction.
     if (input.verifyReusedSources) await input.verifyReusedSources(flow)
-    await db.nodeRuns.update(current.id!, { status: 'running', updatedAt: input.now, completedAt: null,
-      executionPlanJson: JSON.stringify(input.plan) })
+    const change = { status: 'running' as const, updatedAt: input.now, completedAt: null, executionPlanJson: JSON.stringify(input.plan) }
+    if (await db.nodeRuns.update(current.id!, change) !== 1) throw new Error('未能保存原节点运行的续跑状态。')
+    if (input.authority) {
+      const saved = await db.nodeRuns.get(current.id!)
+      if (!saved || canonicalStringify(saved) !== canonicalStringify({ ...current, ...change })) throw new Error('未能精确回读原节点运行的续跑状态。')
+      await input.authority.recordClaimed(saved, transaction)
+    }
   })
 }
 
@@ -1243,6 +1251,34 @@ export async function persistAdoptedAuthoringCandidate(input: {
   return run
 }
 
+type AuthorizeFieldDispatch = (node: AuthoringNodeInstance, config: AIConfig, variantIndex: number) => Promise<void>
+
+export interface AuthoringRunResumeAuthority {
+  tables: readonly Table[]
+  assertCurrent(flow: NodeFlow, run: NodeRunRecord, transaction: Transaction): Promise<void>
+  recordClaimed(run: NodeRunRecord, transaction: Transaction): Promise<void>
+  authorizeFieldDispatch?: AuthorizeFieldDispatch
+}
+
+/** The native resume command and its preview use the same frozen frontier. */
+export function prepareAuthoringResumeV1(input: { run: NodeRunRecord; graph: AuthoringNodeGraph; storedFlow: NodeFlow; worldGroupId: number | null }) {
+  const { run, graph, storedFlow } = input
+  if (run.status !== 'paused' && run.status !== 'failed') throw new Error('只有已暂停或失败的运行可以从断点恢复。')
+  const previousPlan = parseAuthoringExecutionPlan(run.executionPlanJson)
+  if (!previousPlan || !executionGraphMatches(previousPlan.graphHash, graph)
+    || !executionGraphMatches(previousPlan.graphHash, parseAuthoringGraph(storedFlow.graphJson))
+    || (storedFlow.worldGroupId ?? null) !== input.worldGroupId) throw new Error('节点图已变化，不能继续旧断点；请开始一次新的运行。')
+  const { snapshots, candidates } = parseRunMaps(run)
+  const completed = new Set(previousPlan.completedNodeIds)
+  if (previousPlan.completedNodeIds.some(nodeId => candidateNeedsAuthorRepair(candidates[nodeId]) || candidates[nodeId]?.status === 'rejected')) {
+    throw new Error('上次运行保留了需要手动修复的候选；请先编辑并确认采纳，再继续下游节点。')
+  }
+  const ordered = previousPlan.orderedNodeIds.filter(nodeId => !completed.has(nodeId)).map(nodeId => graph.nodes.find(node => node.id === nodeId))
+    .filter((node): node is AuthoringNodeInstance => Boolean(node))
+  if (!ordered.length) throw new Error('该运行没有待恢复节点。')
+  return { snapshots, candidates, ordered, plan: { ...previousPlan, pendingNodeIds: ordered.map(node => node.id) } }
+}
+
 export async function runAuthoringGraph(input: {
   flow: NodeFlow
   targetNodeId?: string | null
@@ -1256,8 +1292,9 @@ export async function runAuthoringGraph(input: {
   startAuthority?: {
     assertCurrent: (flow: NodeFlow) => Promise<void>
     recordStarted: (run: NodeRunRecord) => Promise<void>
-    authorizeFieldDispatch?: (node: AuthoringNodeInstance, config: AIConfig, variantIndex: number) => Promise<void>
+    authorizeFieldDispatch?: AuthorizeFieldDispatch
   }
+  resumeAuthority?: AuthoringRunResumeAuthority
 }): Promise<AuthoringRunUpdate> {
   if (input.flow.id == null) throw new Error('请先保存节点图。')
   return withAuthoringExecutionOwner(input.flow.id, () => runOwnedAuthoringGraph(input))
@@ -1265,8 +1302,10 @@ export async function runAuthoringGraph(input: {
 
 async function runOwnedAuthoringGraph(input: Parameters<typeof runAuthoringGraph>[0]): Promise<AuthoringRunUpdate> {
   if (input.flow.id == null) throw new Error('请先保存节点图。')
-  const startAuthority = input.startAuthority
+  const { startAuthority, resumeAuthority } = input
   if (startAuthority && (input.resumeRunId != null || input.baseRunId != null)) throw new Error('所选运行授权仅用于新建运行。')
+  if (resumeAuthority && input.resumeRunId == null) throw new Error('续跑授权必须绑定原生运行断点。')
+  const authorizeFieldDispatch = (startAuthority ?? resumeAuthority)?.authorizeFieldDispatch
   const scope = await resolveScopeLike(input.flow.projectId)
   const storedFlow = await db.nodeFlows.get(input.flow.id)
   if (!storedFlow || !await assertRecordInScope(scope, 'nodeFlows', storedFlow, { owner: 'work' })) {
@@ -1281,7 +1320,7 @@ async function runOwnedAuthoringGraph(input: Parameters<typeof runAuthoringGraph
   if (input.runNodeIds) ordered = ordered.filter(node => input.runNodeIds?.has(node.id))
   if (!ordered.length) throw new Error('本次执行计划没有需要运行的节点。')
   if (startAuthority && ordered.some(node => authoringNodeRequiresModel(node)
-    && (!startAuthority.authorizeFieldDispatch || !fieldProducerNodeV1(node)))) throw new Error('所选节点需要对应的模型授权。')
+    && (!authorizeFieldDispatch || !fieldProducerNodeV1(node)))) throw new Error('所选节点需要对应的模型授权。')
   await assertAuthoringWorkProductEntryV1(scope)
   const now = Date.now()
   let plan = buildAuthoringExecutionPlan({
@@ -1301,27 +1340,9 @@ async function runOwnedAuthoringGraph(input: Parameters<typeof runAuthoringGraph
       || !await assertRecordInScope(scope, 'nodeRuns', existing, { owner: 'work' })) {
       throw new Error('要恢复的运行记录不存在或不属于当前节点图。')
     }
-    if (existing.status !== 'paused' && existing.status !== 'failed') {
-      throw new Error('只有已暂停或失败的运行可以从断点恢复。')
-    }
-    const previousPlan = parseAuthoringExecutionPlan(existing.executionPlanJson)
-    if (!previousPlan || !executionGraphMatches(previousPlan.graphHash, graph)
-      || !executionGraphMatches(previousPlan.graphHash, parseAuthoringGraph(storedFlow.graphJson))
-      || (storedFlow.worldGroupId ?? null) !== (input.flow.worldGroupId ?? null)) {
-      throw new Error('节点图已变化，不能继续旧断点；请开始一次新的运行。')
-    }
-    ;({ snapshots, candidates } = parseRunMaps(existing))
-    const completed = new Set(previousPlan.completedNodeIds)
-    const unresolved = previousPlan.completedNodeIds.filter(nodeId => candidateNeedsAuthorRepair(candidates[nodeId]) || candidates[nodeId]?.status === 'rejected')
-    if (unresolved.length) {
-      throw new Error('上次运行保留了需要手动修复的候选；请先编辑并确认采纳，再继续下游节点。')
-    }
-    ordered = previousPlan.orderedNodeIds
-      .filter(nodeId => !completed.has(nodeId))
-      .map(nodeId => graph.nodes.find(node => node.id === nodeId))
-      .filter((node): node is AuthoringNodeInstance => Boolean(node))
-    if (!ordered.length) throw new Error('该运行没有待恢复节点。')
-    plan = { ...previousPlan, pendingNodeIds: ordered.map(node => node.id) }
+    ;({ ordered, plan, snapshots, candidates } = prepareAuthoringResumeV1({ run: existing, graph, storedFlow, worldGroupId: input.flow.worldGroupId ?? null }))
+    if (resumeAuthority && ordered.some(node => authoringNodeRequiresModel(node)
+      && (!authorizeFieldDispatch || !fieldProducerNodeV1(node)))) throw new Error('待续跑节点需要对应的模型授权。')
 
     // Check only the saved prefix consumed by the pending branch. Rereading
     // Canon/Prompt fingerprints is local work; stale history cannot become a
@@ -1349,10 +1370,10 @@ async function runOwnedAuthoringGraph(input: Parameters<typeof runAuthoringGraph
     } : undefined
     if (verifyReusedSources) await verifyReusedSources(storedFlow)
     await beginAuthoringResumeV1({ scope, flowId: input.flow.id, worldGroupId: input.flow.worldGroupId ?? null,
-      expected: existing, ordered, plan, now, verifyReusedSources })
+      expected: existing, ordered, plan, now, verifyReusedSources, authority: resumeAuthority })
     if (verifyReusedSources) {
       const identity = { scope, flowId: input.flow.id, worldGroupId: input.flow.worldGroupId ?? null,
-        runId: existing.id!, graphHash: previousPlan.graphHash }
+        runId: existing.id!, graphHash: plan.graphHash }
       resumedSourceProof = { before: existing, assertCurrent: () => db.transaction('r', authoringResumeTables(true), async () => {
         const { current, flow } = await readOwnedAuthoringResumeV1(identity)
         if (current.status !== 'running') throw new Error('原断点已停止；未继续生产。')
@@ -1480,7 +1501,7 @@ async function runOwnedAuthoringGraph(input: Parameters<typeof runAuthoringGraph
         signal: input.signal,
         nodeRunId: runId,
         assertResumeSourcesCurrent: resumedSourceProof?.assertCurrent,
-        authorizeFieldDispatch: startAuthority?.authorizeFieldDispatch && ((config, index) => startAuthority.authorizeFieldDispatch!(node, config, index)),
+        authorizeFieldDispatch: authorizeFieldDispatch && ((config, index) => authorizeFieldDispatch(node, config, index)),
       })
       const targetFingerprint = await readAuthoringTargetFingerprint({
         node,
