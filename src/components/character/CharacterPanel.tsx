@@ -17,10 +17,9 @@ import CharacterDimensionPicker from './CharacterDimensionPicker'
 import { CHARACTER_DIMENSIONS, type CharacterDimensionKey } from '../../lib/character/character-dimensions'
 import CharacterAxesPicker from './CharacterAxesPicker'
 import CharacterDetailCard from './CharacterDetailCard'
-import { formatCharacterGenerationRequestV1, parseCharacterCandidateDraft } from '../../lib/agent/character-copilot'
+import { buildCharacterGenerationRequestV1, parseCharacterCandidateDraft } from '../../lib/agent/character-copilot'
 import {
   MORAL_AXIS_LABELS,
-  ORDER_AXIS_LABELS,
   ROLE_WEIGHT_LABELS,
   filterCharactersByRoleWeight,
 } from '../../lib/character/character-axes'
@@ -143,31 +142,8 @@ export default function CharacterPanel({ project, view = 'generator', initialCha
   }
 
   const handleAIGenerate = async () => {
-    // 统计阵容缺口
-    const weightCounts: Record<CharacterRoleWeight, number> = {
-      main: 0, secondary: 0, npc: 0, extra: 0,
-    }
-    characters.forEach(c => { weightCounts[c.roleWeight]++ })
-    const rosterGap = `当前阵容：主要 ${weightCounts.main}、次要 ${weightCounts.secondary}、NPC ${weightCounts.npc}、路人 ${weightCounts.extra}`
-    const existing = characters.map(c =>
-      `${c.name}（${ROLE_WEIGHT_LABELS[c.roleWeight]} · ${ORDER_AXIS_LABELS[c.orderAxis]}${MORAL_AXIS_LABELS[c.moralAxis]}）`,
-    ).join('、')
-    // B：维度指令——始终告诉 AI 要设计哪些维度(基础提示词只覆盖老字段,新维度靠这里点名才会生成)。
-    // 全选→"完整设计全部"；部分→"只设计这些、其余留空"。走 CHARACTER_DIMENSIONS 单源,不动脆弱的基础模板。
-    const allKeys = CHARACTER_DIMENSIONS.map(d => d.key)
-    const selectedLabels = CHARACTER_DIMENSIONS.filter(d => genDims.has(d.key)).map(d => d.label).join('、')
-    const dimInstruction = genDims.size === 0
-      ? ''
-      : genDims.size < allKeys.length
-        ? `本次只需设计以下维度，其余维度一律留空：${selectedLabels}`
-        : `请尽量完整设计以下全部维度（有内容才写，没有的留空，不要编造硬凑）：${selectedLabels}`
     if (project.enableMultiWorld && (worldFilter === 'cross' || activeGroupId == null)) return
-    const enrichedHint = [hint, rosterGap, dimInstruction, `已有角色：${existing || '无'}`]
-      .filter(Boolean)
-      .join('\n')
-    const request = formatCharacterGenerationRequestV1({
-      hint: enrichedHint,
-    })
+    const request = buildCharacterGenerationRequestV1({ hint, characters, dimensions: genDims })
     await copilot.submitTargetedRequest(request, {
       agentId: 'character',
       skillId: 'character.create',

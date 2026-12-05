@@ -192,7 +192,7 @@ Character-change analysis uses the app's three revision options. StoryForge prot
 
 Relationship extraction uses the workspace's native model task. Select a group in a multigroup workspace, then review, adopt or reject the candidates in StoryForge. If adoption is interrupted, the client can resume the reviewed choice with the original operation ID. The author can also share the selected group's native graph nodes, links and legend.
 
-For character supplementation, choose the dimensions and whether to include existing narrative evidence. StoryForge saves the reviewed fields on the selected character after confirmation.
+New-character generation uses StoryForge's native Prompt and dimension selection. The author can revise the candidate and approve adding the new character to the selected World group. For character supplementation, choose the dimensions and whether to include existing narrative evidence. StoryForge saves the reviewed fields on the selected character after confirmation.
 
 Choose **Authorize device appearance changes** to let a client read the current language, theme, workspace opacity, and the editor's font, font size, line spacing and paragraph spacing. The author confirms each change in StoryForge. Typography preferences stay on this device and apply to open editors.
 

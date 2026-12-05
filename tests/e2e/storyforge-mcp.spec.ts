@@ -11704,6 +11704,105 @@ test('MCP generates native story core candidates with original replies and exact
   } finally { await client.close() }
 })
 
+test('MCP uses the native Character Agent and saves the approved new character in the selected World group', async ({ page }) => {
+  test.setTimeout(80_000)
+  const baseUrl = 'https://character-generation-mcp.invalid/v1'
+  const model = 'new-character-fixture-model'
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'new-character-fixture-only',
+      model, baseUrl, temperature: 0, maxTokens: 4096 }))
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 64_000)
+  await openHome(page)
+  const { projectId } = await createFixture(page, 'independent-work', '等候纸船的长篇')
+  const fixture = await page.evaluate(async projectId => {
+    const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+    const { updateWorkspace } = await load<typeof import('../../src/lib/workspace/works')>('/storyforge/src/lib/workspace/works.ts')
+    const { resolveScopeLike } = await load<typeof import('../../src/lib/workspace/scope')>('/storyforge/src/lib/workspace/scope.ts')
+    const { useWorldGroupStore } = await load<typeof import('../../src/stores/world-group')>('/storyforge/src/stores/world-group.ts')
+    const { useCharacterStore } = await load<typeof import('../../src/stores/character')>('/storyforge/src/stores/character.ts')
+    const scope = await resolveScopeLike(projectId)
+    await updateWorkspace(projectId, { enableMultiWorld: true })
+    const create = (name: string, order: number) => useWorldGroupStore.getState().createGroup({ projectId, name, description: '', type: 'custom', order }, scope)
+    const worldGroupId = await create('西岸港', 1)
+    const otherGroup = await create('东岸港', 2)
+    const add = (name: string, homeWorldGroupId: number) => useCharacterStore.getState().addCharacter({ projectId, name, homeWorldGroupId,
+      roleWeight: 'npc', moralAxis: 'good', orderAxis: 'neutral', shortDescription: '', appearance: '', personality: '', background: '',
+      motivation: '', abilities: '', relationships: '', arc: '' })
+    return { worldGroupId, existing: await add('守门人', worldGroupId), other: await add('东岸隔离档案', otherGroup) }
+  }, projectId)
+  const original = { name: '新引水师', roleWeight: 'secondary', moralAxis: 'neutral', orderAxis: 'lawful', shortDescription: '从浅滩引船回港。' }
+  const raw = '\r\n ' + JSON.stringify(original, null, 2) + '\r\n '
+  const override = '本轮附带旧航海册。'
+  let calls = 0
+  await page.route(baseUrl + '/chat/completions', async route => {
+    const wire = route.request().postDataJSON()
+    expect(wire).toMatchObject({ model })
+    const sent = JSON.stringify(wire.messages)
+    expect(sent).toContain('守门人')
+    expect(sent).toContain(override)
+    expect(sent).not.toContain('东岸隔离档案')
+    calls += 1
+    await route.fulfill({ json: { choices: [{ message: { content: raw }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 72, completion_tokens: 64, total_tokens: 136 } } })
+  })
+  await page.goto('./home/settings?project=' + projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const records = () => page.evaluate(async projectId => {
+    const path = '/storyforge/src/lib/db/schema.ts'
+    const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+    return db.characters.where('projectId').equals(projectId).toArray()
+  }, projectId)
+  try {
+    const baseline = await records()
+    const source = (await invoke(client, 'character_generation_source', { worldGroupId: fixture.worldGroupId })).result!
+    expect(source).toMatchObject({ characterCount: 1, prompt: { revision: expect.any(String) } })
+    const start = await invoke(client, 'character_generation_start', { requestKey: 'generate-one-native-character', expectedRevision: source.expectedRevision,
+      worldGroupId: fixture.worldGroupId, dimensions: ['shortDescription', 'identity'], authorInstruction: '为西岸设定一名引水师。', prompt: { userOverride: override } })
+    expect(start.state, JSON.stringify(start)).toBe('awaiting_author')
+    expect(calls).toBe(0)
+    await approve()
+    const generated = await waitForOperation(client, start.operationId!, 'candidate_ready')
+    const { runId, lastSequence: expectedLastSequence, candidateHash, originalResponses } = generated.result!
+    expect(generated.result).toMatchObject({ worldGroupId: fixture.worldGroupId, promptRevision: (source.prompt as { revision: string }).revision })
+    expect(await records()).toEqual(baseline)
+    const responseHash = (originalResponses as { responseHash: string }[])[0].responseHash
+    const read = await invoke(client, 'character_generation_read', { requestKey: 'native-new-character-raw', runId, expectedLastSequence, part: { kind: 'response', responseHash } })
+    expect(read.state).toBe('awaiting_author')
+    await approve()
+    const reply = await waitForOperation(client, read.operationId!, 'completed')
+    expect((await readMcpAttachment(client, reply.result?.attachment as McpTestAttachment)).toString('utf8')).toBe(raw)
+    const invalid = await invoke(client, 'character_generation_change', { requestKey: 'native-new-character-duplicate', runId, expectedLastSequence, candidateHash,
+      change: { kind: 'revise', draft: JSON.stringify({ ...original, name: '守门人' }) } })
+    expect(invalid.state).toBe('invalid_input')
+    const author = { ...original, name: '候潮人', roleWeight: 'npc', identity: '西岸纸船引水师' }
+    const revision = await invoke(client, 'character_generation_change', { requestKey: 'native-new-character-revision', runId, expectedLastSequence, candidateHash,
+      change: { kind: 'revise', draft: JSON.stringify(author) } })
+    expect(revision.state, JSON.stringify(revision)).toBe('awaiting_author')
+    await approve()
+    await waitForOperation(client, revision.operationId!, 'committed')
+    const run = (await invoke(client, 'character_generation_get', { runId })).result!
+    const accepting = await invoke(client, 'character_generation_change', { requestKey: 'native-new-character-adopt', runId,
+      expectedLastSequence: run.lastSequence, candidateHash: run.candidateHash, change: { kind: 'adopt' } })
+    expect(accepting.state, JSON.stringify(accepting)).toBe('awaiting_author')
+    await expect(dialog).toContainText(author.name)
+    await approve()
+    await expect.poll(async () => (await invoke(client, 'operation_get', { operationId: accepting.operationId })).state,
+      { timeout: 12_000 }).toMatch(/^(committed|needs_verification|conflict|failed)$/)
+    const applied = await invoke(client, 'operation_get', { operationId: accepting.operationId })
+    expect(applied.state, JSON.stringify(applied)).toBe('committed')
+    expect(applied.result).toMatchObject({ characterId: expect.any(Number), name: author.name, worldGroupId: fixture.worldGroupId, adoptionHash: expect.any(String) })
+    expect(await records()).toEqual([...baseline, expect.objectContaining({ ...author, id: applied.result?.characterId,
+      homeWorldGroupId: fixture.worldGroupId, isCrossWorld: false })])
+    await simulateMcpReplyLoss(page, accepting.operationId!)
+    expect((await waitForOperation(client, accepting.operationId!, 'committed')).result).toEqual(applied.result)
+    expect(calls).toBe(1)
+  } finally { await client.close() }
+})
+
 test('MCP uses the native character supplement Skill and saves only the approved dimensions', async ({ page }) => {
   test.setTimeout(80_000)
   const baseUrl = 'https://character-supplement-mcp.invalid/v1'

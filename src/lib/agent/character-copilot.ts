@@ -1,11 +1,14 @@
 import { requireFixedBudgetValueV1 } from './finite-budget'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { buildCharacterPrompt } from '../ai/adapters/character-adapter'
-import { chat, resolveRequestConfig } from '../ai/client'
+import { chat, resolveRequestConfig, type ChatResult } from '../ai/client'
 import {
   MORAL_AXES,
   ORDER_AXES,
   ROLE_WEIGHTS,
+  MORAL_AXIS_LABELS,
+  ORDER_AXIS_LABELS,
+  ROLE_WEIGHT_LABELS,
 } from '../character/character-axes'
 import {
   CHARACTER_DIMENSIONS,
@@ -117,6 +120,7 @@ export interface PreparedCharacterCopilot {
   modelIdentity: MasterCandidateModelIdentityV1
   promptExecutionEvidence?: PromptExecutionEvidenceV1
   contextGatewayExecution?: ContextGatewayExecutionV1
+  runRaw: (messages: ChatMessage[], result?: ChatResult) => Promise<string>
 }
 
 interface CharacterCopilotDependencies {
@@ -461,7 +465,8 @@ export async function prepareCharacterCopilot(input: {
     }
     nodeInput.generationOverrides = generationOverrides
   }
-  const node = createCharacterCopilotNode(nodeInput)
+  const runRaw: PreparedCharacterCopilot['runRaw'] = (messages, result) => runCharacterModel(nodeInput, messages, result)
+  const node = createCharacterCopilotNode(nodeInput, { runAI: runRaw })
   return {
     node,
     prepared: prepareGenerationNode(node, nodeInput),
@@ -472,7 +477,20 @@ export async function prepareCharacterCopilot(input: {
     modelIdentity: { provider: config.provider, model: config.model },
     promptExecutionEvidence: nodeInput.promptExecutionEvidence,
     contextGatewayExecution,
+    runRaw,
   }
+}
+
+function runCharacterModel(input: CharacterCopilotInput, messages: ChatMessage[], result?: ChatResult) {
+  return chat(messages, input.config, {
+    category: input.routingCategory ?? 'character.generate',
+    projectId: input.projectId,
+    configOverrides: {
+      ...(input.generationOverrides?.maxTokens != null ? { maxTokens: input.generationOverrides.maxTokens } : {}),
+      ...(input.generationOverrides?.temperature != null ? { temperature: input.generationOverrides.temperature } : {}),
+    },
+    contextOverflowPolicy: 'reject',
+  }, input.signal, result ?? (input.beforeModelDispatch ? { beforeModelDispatch: input.beforeModelDispatch } : undefined))
 }
 
 /**
@@ -512,23 +530,7 @@ export function createCharacterCopilotNode(
       },
     )
   })
-  const runAI = dependencies.runAI ?? (messages => chat(messages, input.config, {
-    category: input.routingCategory ?? 'character.generate',
-    projectId: input.projectId,
-    // B20a: only an explicit author limit caps the wire output; without one,
-    // dispatch follows the bound connection's evidenced capacity (the old
-    // fixed 6k application quota is gone).
-    configOverrides: {
-      ...(input.generationOverrides?.maxTokens != null
-        ? { maxTokens: input.generationOverrides.maxTokens }
-        : {}),
-      ...(input.generationOverrides?.temperature != null
-        ? { temperature: input.generationOverrides.temperature }
-        : {}),
-    },
-    contextOverflowPolicy: 'reject',
-  }, input.signal, ...(input.beforeModelDispatch
-    ? [{ beforeModelDispatch: input.beforeModelDispatch }] as const : [] as const)))
+  const runAI = dependencies.runAI ?? (messages => runCharacterModel(input, messages))
 
   return {
     id: `agent.chat-copilot.character:${input.projectId}:${input.worldGroupId ?? 'global'}:${input.snapshot.serialized.length}`,
@@ -615,4 +617,21 @@ export function formatCharacterGenerationRequestV1(input: {
   if (hint) parts.push(`作者要求与本轮维度：${hint}`)
   const request = parts.join('\n')
   return request
+}
+
+export function buildCharacterGenerationRequestV1(input: {
+  characters: readonly Character[]
+  dimensions: ReadonlySet<CharacterDimensionKey>
+  hint?: string
+}) {
+  const { characters, dimensions, hint } = input
+  const counts: Record<CharacterRoleWeight, number> = { main: 0, secondary: 0, npc: 0, extra: 0 }
+  for (const character of characters) counts[character.roleWeight]++
+  const roster = `当前阵容：主要 ${counts.main}、次要 ${counts.secondary}、NPC ${counts.npc}、路人 ${counts.extra}`
+  const existing = characters.map(character => `${character.name}（${ROLE_WEIGHT_LABELS[character.roleWeight]} · ${ORDER_AXIS_LABELS[character.orderAxis]}${MORAL_AXIS_LABELS[character.moralAxis]}）`).join('、')
+  const labels = CHARACTER_DIMENSIONS.filter(dimension => dimensions.has(dimension.key)).map(dimension => dimension.label).join('、')
+  const scope = dimensions.size === 0 ? '' : dimensions.size < CHARACTER_DIMENSIONS.length
+    ? `本次只需设计以下维度，其余维度一律留空：${labels}`
+    : `请尽量完整设计以下全部维度（有内容才写，没有的留空，不要编造硬凑）：${labels}`
+  return formatCharacterGenerationRequestV1({ hint: [hint, roster, scope, `已有角色：${existing || '无'}`].filter(Boolean).join('\n') })
 }

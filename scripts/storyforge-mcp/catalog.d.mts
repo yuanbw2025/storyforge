@@ -560,6 +560,13 @@ export interface McpToolArguments {
   storyforge_character_list: { afterCharacterId?: number }
   storyforge_character_read: RequestKey & ExpectedRevision & { characterId: number }
   storyforge_character_create: RequestKey & ExpectedRevision & { name: string; axes: CharacterAxes; fields?: CharacterFields }
+  storyforge_character_generation_source: { worldGroupId?: number }
+  storyforge_character_generation_start: RequestKey & ExpectedRevision & { worldGroupId?: number; authorInstruction?: string;
+    dimensions?: import('../../src/lib/character/character-dimensions').CharacterDimensionKey[];
+    prompt?: { parameterValues?: Record<string, unknown>; systemOverride?: string; userOverride?: string } }
+  storyforge_character_generation_get: { runId: number }
+  storyforge_character_generation_read: McpToolArguments['storyforge_work_character_driven_run_read']
+  storyforge_character_generation_change: McpToolArguments['storyforge_work_character_driven_run_change']
   storyforge_character_update: McpToolArguments['storyforge_character_read'] & { fields: CharacterFields }
   storyforge_character_remove: McpToolArguments['storyforge_character_read']
   storyforge_character_supplement_source: { characterId: number; worldGroupId?: number }

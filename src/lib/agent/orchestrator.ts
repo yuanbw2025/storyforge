@@ -1716,8 +1716,10 @@ async function executeSequentialMasterAgentPlan(
               renderedRequest: prepared.prepared.messages,
             })
           }
+          const observed = observeMasterRawModelV1(task, async (messages, result) => ({ output: await prepared.runRaw(messages, result) }), input.executionTrace)
+          assertModelEvidenceSaved = observed.assertSaved
           const result = await runBudgetedGenerationNode({
-            node: prepared.node,
+            node: { ...prepared.node, run: async messages => parseCharacterCandidateDraft((await observed.runRaw(messages)).output) },
             prepared: prepared.prepared,
             budget,
             callLabel: '角色领域 Agent',

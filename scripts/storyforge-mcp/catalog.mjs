@@ -245,6 +245,9 @@ const worldRuleNodePatch = z.strictObject({ label: worldRuleLabel, icon: worldRu
 const historyTextFields = z.enum(['overview', 'eraSystem'])
 const historyRunPrompt = z.strictObject({ parameterValues: z.record(z.string(), z.json()).optional(),
   systemOverride: z.string().max(40_000).optional(), userOverride: z.string().max(40_000).optional() }).optional()
+const characterDimensionKey = z.enum(['shortDescription', 'identity', 'profile', 'appearance', 'location', 'personality', 'values', 'strengths', 'weaknesses',
+  'fears', 'motivation', 'goals', 'innerConflict', 'background', 'keyEvents', 'abilities', 'powerLevel', 'speechStyle', 'habits',
+  'signatureItem', 'arc', 'storyRole', 'ending'])
 const historyRunStatus = { target: z.union([z.strictObject({ runId: id }), z.strictObject({ worldGroupId: id.optional(), beforeRunId: id.optional() })]) }
 const historyRunIdentity = { runId: id, expectedLastSequence: z.number().int().positive() }
 const outlineChunkedId = z.string().regex(/^chunked-[a-f0-9-]{36}$/)
@@ -1491,15 +1494,32 @@ const registry = Object.freeze({
   storyforge_character_remove: tool(author, 'Remove a native character and update its references',
     'Review the exact saved character and the original records that will be removed or detached. Confirm in StoryForge, preserve a native backup and read the actual result.',
     { requestKey, characterId: id, expectedRevision: hash }, { destructiveHint: true }),
+  storyforge_character_generation_source: tool(workspace, 'Inspect the native new-character source',
+    'Read the native roster and Prompt revision, original World groups and available character dimensions.',
+    { worldGroupId: id.optional() }, { readOnlyHint: true }),
+  storyforge_character_generation_start: tool(author, 'Generate a new character through the native Character Agent',
+    'Review the original World group, dimension selection and Prompt options for one candidate. Adoption requires its own author decision.',
+    { requestKey, expectedRevision: hash, worldGroupId: id.optional(), dimensions: z.array(characterDimensionKey).max(23).optional(),
+      authorInstruction: z.string().trim().max(4_000).optional(), prompt: historyRunPrompt }),
+  storyforge_character_generation_get: tool(workspace, 'Read the original character creation run',
+    'Read the exact run sequence, candidate identity and model reply identities.', { runId: id }, { readOnlyHint: true }),
+  storyforge_character_generation_read: tool(workspace, 'Disclose the original new-character candidate or model reply',
+    'Ask the author to share the exact native draft or a verbatim reply.',
+    { requestKey, runId: id, expectedLastSequence: id, part: z.discriminatedUnion('kind', [
+      z.strictObject({ kind: z.literal('candidate'), candidateHash: hash }), z.strictObject({ kind: z.literal('response'), responseHash: hash }),
+    ]) }, { readOnlyHint: true }),
+  storyforge_character_generation_change: tool(author, 'Revise, adopt or reject the original new-character candidate',
+    'Review the actual character axes and fields. Adoption creates the validated record in the original World group.',
+    { requestKey, runId: id, expectedLastSequence: id, candidateHash: hash, change: z.discriminatedUnion('kind', [
+      z.strictObject({ kind: z.enum(['adopt', 'reject']) }), z.strictObject({ kind: z.literal('revise'), draft: z.string().min(1).max(40_000) }),
+    ]) }, { destructiveHint: true }),
   storyforge_character_supplement_source: tool(workspace, 'Inspect a character’s native supplement source',
     'Read the selected character and Work revision, and discover which registered dimensions are available for supplementation.',
     { characterId: id, worldGroupId: id.optional() }, { readOnlyHint: true }),
   storyforge_character_supplement_start: tool(author, 'Generate a native candidate for selected character dimensions',
     'Ask the author to use selected dimensions and, if enabled, existing narrative evidence. The original character stays unchanged until adoption.',
     { requestKey, characterId: id, worldGroupId: id.optional(), expectedRevision: hash, authorInstruction: z.string().trim().min(1).max(1_000).optional(),
-      dimensions: z.array(z.enum(['shortDescription', 'identity', 'profile', 'appearance', 'location', 'personality', 'values', 'strengths', 'weaknesses',
-        'fears', 'motivation', 'goals', 'innerConflict', 'background', 'keyEvents', 'abilities', 'powerLevel', 'speechStyle', 'habits',
-        'signatureItem', 'arc', 'storyRole', 'ending'])).min(1).max(23), useEvidence: z.boolean() }),
+      dimensions: z.array(characterDimensionKey).min(1).max(23), useEvidence: z.boolean() }),
   storyforge_character_supplement_get: tool(workspace, 'Read a native character supplement run',
     'Read the run sequence, selected dimensions and original candidate and response identities.', { runId: id }, { readOnlyHint: true }),
   storyforge_character_supplement_read: tool(workspace, 'Disclose the original character supplement candidate or reply',
