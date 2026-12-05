@@ -115,7 +115,7 @@ export async function refreshCultivationProgressStageSources(args: {
       await verifyCultivationReferencePatchV1(table, row, patch, await update(row.id, patch))
       continue
     }
-    if (before && stageDefinitionChanged(before, after) && row.status === 'confirmed') {
+    if (before && cultivationStageDefinitionChangedV1(before, after) && row.status === 'confirmed') {
       const patch = {
         status: 'stale' as const,
         updatedAt: Date.now(),
@@ -125,7 +125,7 @@ export async function refreshCultivationProgressStageSources(args: {
   }
 }
 
-function stageDefinitionChanged(left: CultivationStage, right: CultivationStage): boolean {
+export function cultivationStageDefinitionChangedV1(left: CultivationStage, right: CultivationStage): boolean {
   return left.name !== right.name
     || [...left.parentStageIds].sort().join('\u0000') !== [...right.parentStageIds].sort().join('\u0000')
 }

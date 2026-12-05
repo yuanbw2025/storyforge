@@ -244,6 +244,8 @@ Open a specific chapter of a long or short novel in the authorizing window. For 
 
 After reauthorizing the same workspace, find a registered text replacement by its original snapshot receipt. Review and approve the undo in StoryForge. The app checks the affected fields against the saved replacement and preserves unrelated later edits.
 
+List power rules and cultivation paths in an authorized long novel or independent world. The author approves disclosure of the original record. In a long novel, request a candidate for a specific rule, stage field or whole path. StoryForge allocates identities for new stages, and the author reviews affected references before confirming a stage removal.
+
 In browsers with directory access, authors can select, change or remove a workspace folder binding in StoryForge. MCP can inspect the native difference plan and, after author approval, write a full snapshot or the verified project changes to the bound folder. The result includes the snapshot checksum or the native synchronization receipt.
 
 ## Choose your starting point

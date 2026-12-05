@@ -10,6 +10,7 @@ import type { ProductProductionBriefDraftInputV3 } from '../../src/lib/product-p
 import type { StoryArc, StoryStage } from '../../src/lib/types/story-arc'
 import type { CharacterRelation } from '../../src/lib/types/character-relation'
 import type { HistoricalKeyword, HistoricalTimelineEvent } from '../../src/lib/types/history'
+import type { PowerAuthoringTargetV1 } from '../../src/lib/cultivation/power-authoring-contract'
 import type { WorldGroup, WorldGroupLink } from '../../src/lib/types/world-group'
 import type { TtrpgOpenTableMessageRequestV1 } from '../../src/lib/ttrpg/open-table-conversation'
 import type { TtrpgOpenRuleRequestV1 } from '../../src/lib/ttrpg/open-rule-request-contract'
@@ -43,6 +44,7 @@ export type McpBuiltinExampleId = 'mist-harbor-avg' | 'mist-harbor-adventure' | 
 type InventoryExtractionRange = { mode: 'all' } | { mode: 'range'; startOrdinal: number; endOrdinal: number }
 type RuntimeSaveHead = { baseSequence: number; baseStateHash: string }
 type CharacterLifecycleSource = CharacterLifecycleTaskInputV1 & { worldGroupId?: number }
+type PowerRecord = { table: PowerAuthoringTargetV1['table']; worldGroupId?: number }
 type CharacterLifecycleCandidateRef = RequestKey & { runId: number; expectedLastSequence: number; candidateHash: string }
 type OpenWorldCreatorPreflight = { conversationId: number; briefHash: string; resourceProfile?: 'standard-v1' | 'bounded-repair-v1';
   pricing?: { mode: 'catalog' | 'local-zero' } | { mode: 'manual'; manual: { inputUsdPerMillionTokens: number | null;
@@ -619,6 +621,13 @@ export interface McpToolArguments {
     | ({ kind: 'refine' } & import('../../src/lib/history/keyword-refine').HistoryKeywordRefineRequestV1) }
   storyforge_history_keyword_run_read: McpToolArguments['storyforge_history_text_run_read']
   storyforge_history_keyword_run_change: McpToolArguments['storyforge_history_text_run_change']
+  storyforge_world_power_list: PowerRecord & { afterRecordId?: number }
+  storyforge_world_power_record_read: RequestKey & ExpectedRevision & PowerRecord & { recordId: number }
+  storyforge_world_power_run_source: { worldGroupId?: number; powerTarget: PowerAuthoringTargetV1 }
+  storyforge_world_power_run_status: McpToolArguments['storyforge_history_text_run_status']
+  storyforge_world_power_run_start: RequestKey & ExpectedRevision & McpToolArguments['storyforge_world_power_run_source'] & { newStageCount?: number; instruction?: string }
+  storyforge_world_power_run_read: McpToolArguments['storyforge_history_text_run_read']
+  storyforge_world_power_run_change: McpToolArguments['storyforge_history_text_run_change']
   storyforge_history_analysis_source: HistoryAnalysisTarget
   storyforge_history_analysis_status: { target: { runId: number } | Pick<HistoryAnalysisTarget, 'worldGroupId' | 'mode'> }
   storyforge_history_analysis_start: RequestKey & HistoryAnalysisTarget & { sourceHash: string }

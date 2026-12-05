@@ -253,6 +253,15 @@ const historyRunChange = { requestKey, ...historyRunIdentity, change: z.discrimi
 const outlineBatchGroup = z.string().regex(/^[a-zA-Z0-9_-]{8,120}$/)
 const historyRunDraftCount = z.number().int().min(1).max(1_000)
 const historyKeywordRunFields = z.array(z.enum(['description', 'conceptNote', 'customTimeRange', 'location', 'aiBrainstorm'])).min(1).max(5)
+const powerTable = z.enum(['worldviews', 'powerSystems', 'cultivationSystems'])
+const powerRecord = { table: powerTable, recordId: id, worldGroupId: id.optional() }
+const powerTarget = z.union([
+  z.strictObject({ table: z.literal('worldviews'), recordId: id, field: z.literal('powerHierarchy') }),
+  z.strictObject({ table: z.literal('powerSystems'), recordId: id, field: z.enum(['name', 'description', 'rules', 'levels']) }),
+  z.strictObject({ table: z.literal('cultivationSystems'), recordId: id, field: z.enum(['name', 'description', 'stages']) }),
+  z.strictObject({ table: z.literal('cultivationSystems'), recordId: id, field: z.literal('stages'), stageId: z.string().min(1),
+    stageField: z.enum(['name', 'features', 'breakthrough', 'parentStageIds', 'branchLabel', 'tier']) }),
+])
 const historyCommon = { era: z.string().min(1).max(300), description: historyText,
   conceptNote: historyText.optional(), consultPrompt: historyText.optional(), stormPrompt: historyText.optional(),
   relatedChapterIds: z.array(id).max(1_000).refine(ids => ids.length === new Set(ids).size).optional(),
@@ -1655,6 +1664,24 @@ const registry = Object.freeze({
   storyforge_history_keyword_run_change: tool(author, 'Review a native history keyword candidate or run',
     'Save edits to the original candidate JSON, adopt the author-selected draft entries or fields, reject the candidate, or manage the original run. Use the stop operation ID to verify native cancellation.',
     historyRunChange),
+  storyforge_world_power_list: tool(workspace, 'List native power records and cultivation paths',
+    'Read World-scoped record identities, the original cultivation stage identities and the current record revision. Choose the exact rules record or cultivation path before starting a change.',
+    { table: powerTable, worldGroupId: id.optional(), afterRecordId: id.optional() }, { readOnlyHint: true }),
+  storyforge_world_power_record_read: tool(workspace, 'Disclose a saved power record or cultivation path',
+    'Ask the author to disclose the original saved record at its listed revision. The attachment retains the native stage representation.',
+    { requestKey, ...powerRecord, expectedRevision: hash }, { readOnlyHint: true }),
+  storyforge_world_power_run_source: tool(workspace, 'Inspect an exact native power authoring source',
+    'Verify a World overview field, rules field, existing stage field, or entire cultivation path. The source revision includes its native reference state.',
+    { worldGroupId: id.optional(), powerTarget }, { readOnlyHint: true }),
+  storyforge_world_power_run_status: tool(workspace, 'Find native power authoring runs and candidates',
+    'Read native candidate and original response references. For candidate removals, use the reported removal impact hash in an author-reviewed candidate edit before adopting.', historyRunStatus, { readOnlyHint: true }),
+  storyforge_world_power_run_start: tool(author, 'Start native power and cultivation drafting',
+    'Ask the author to review the exact target, its current state and the configured StoryForge model. Whole-path drafting may allocate identities for new stages before the model runs.',
+    { requestKey, ...historyTextRevision, powerTarget, newStageCount: z.number().int().min(0).max(1_000).optional(), instruction: z.string().max(7_500).optional() }),
+  storyforge_world_power_run_read: tool(workspace, 'Disclose an exact power candidate or model response',
+    'Ask the author to disclose the saved native candidate JSON or the exact model response from the selected run revision.', historyRunRead, { readOnlyHint: true }),
+  storyforge_world_power_run_change: tool(author, 'Review a native power candidate or run',
+    'Save a candidate edit, adopt the approved change on the original record, reject it, or manage the run. When stages are removed, review the exact affected references and record the native confirmation hash in the candidate before adoption.', historyRunChange),
   storyforge_history_analysis_source: tool(workspace, 'Identify the saved source of historical research or brainstorming',
     'Choose an original event or keyword and its history partition. Return the current registered source revision for author review.',
     historyAnalysisTarget, { readOnlyHint: true }),
@@ -3316,6 +3343,8 @@ const productTools = /** @type {const} */ ([
   ['storyforge_story_arc_', mapProducts],
   ['storyforge_node_', mapProducts],
   ['storyforge_history_', mapProducts],
+  ['storyforge_world_power_run_', ['independent.longform']],
+  ['storyforge_world_power_', mapProducts],
   ['storyforge_world_structure_', mapProducts],
   ['storyforge_world_work_', ['world-engine']],
   ['storyforge_work_chapter_', novelProducts],

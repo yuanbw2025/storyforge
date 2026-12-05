@@ -9298,6 +9298,178 @@ test('MCP drafts, bridges and refines native history events in their original Wo
   } finally { await client.close() }
 })
 
+test('MCP drafts native power rules and a cultivation path with their original reference checks', async ({ page }) => {
+  test.setTimeout(105_000)
+  const baseUrl = 'https://power-authoring-fixture.invalid/v1'
+  const model = 'power-authoring-fixture'
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'power-fixture-only',
+      model, baseUrl, temperature: 0, maxTokens: 4096 }))
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 64_000)
+  const calls: string[] = []
+  const exactRules = '  一夜只取一缕潮息。\r\n余潮须归还。  '
+  const exactFeature = '  能越断桥，过岸后须归潮。\r\n留下回潮时辰。  '
+  let rawRule = '', newStageId = ''
+  await page.route(baseUrl + '/chat/completions', async route => {
+    const request = route.request().postDataJSON() as { model: string; messages: { content: string }[] }
+    expect(request.model).toBe(model)
+    const prompt = request.messages.map(message => message.content).join('\n')
+    const target = JSON.parse(prompt.match(/本次目标：(\{[^\r\n]+\})/u)![1]) as { table: string; field: string; stageId?: string; stageField?: string }
+    calls.push(target.table + '.' + target.field + (target.stageField ? '.' + target.stageField : ''))
+    let raw: string
+    if (target.table === 'powerSystems') {
+      expect(prompt).toContain('原试航规则与代价')
+      raw = ' \r\n' + JSON.stringify({ version: 1, value: exactRules }) + '\n '
+      rawRule = raw
+    } else if (target.stageId) {
+      expect(target).toMatchObject({ stageId: 'root', stageField: 'features' })
+      expect(prompt).toContain('原路径断桥旁的能力')
+      expect(prompt).toContain('一夜只取一缕潮息。')
+      raw = JSON.stringify({ version: 1, value: exactFeature })
+    } else {
+      expect(prompt).toContain('一夜只取一缕潮息。')
+      expect(prompt).toContain('能越断桥，过岸后须归潮。')
+      const allocated = JSON.parse(prompt.match(/允许新增阶段 ID：(\[[^\r\n]+\])/u)![1]) as string[]
+      expect(allocated).toHaveLength(1)
+      newStageId = allocated[0]
+      raw = JSON.stringify({ version: 1, value: { version: 1,
+        updates: [{ id: 'root', patch: { name: '候选试图更改其它作品引用的起境' } }],
+        additions: [{ id: newStageId, name: '新合流', parentStageIds: ['left', 'right'] }], removals: ['join'],
+      } })
+    }
+    await route.fulfill({ json: { choices: [{ message: { content: raw }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 300, completion_tokens: 120, total_tokens: 420 } } })
+  })
+  await openHome(page)
+  const work = await createFixture(page, 'independent-work', '渡口长篇')
+  const world = await createFixture(page, 'world-engine', '渡口独立世界')
+  const seed = await page.evaluate(async ({ workProject, worldProject }) => {
+    const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+    const { db } = await load<typeof import('../../src/lib/db/schema')>('/storyforge/src/lib/db/schema.ts')
+    const { resolveWorkspaceOwnership } = await load<typeof import('../../src/lib/workspace/ownership')>('/storyforge/src/lib/workspace/ownership.ts')
+    const { createWorldWork } = await load<typeof import('../../src/lib/workspace/works')>('/storyforge/src/lib/workspace/works.ts')
+    const { stampNewRecord } = await load<typeof import('../../src/lib/workspace/scope')>('/storyforge/src/lib/workspace/scope.ts')
+    const { useWorldviewStore } = await load<typeof import('../../src/stores/worldview')>('/storyforge/src/stores/worldview.ts')
+    const { useCultivationStore } = await load<typeof import('../../src/stores/cultivation')>('/storyforge/src/stores/cultivation.ts')
+    const { scope } = await resolveWorkspaceOwnership(workProject)
+    const worldScope = (await resolveWorkspaceOwnership(worldProject)).scope
+    const otherWork = await createWorldWork(workProject, { title: '同 World 的另一部草稿', kind: 'novel', novelProfile: 'long' })
+    const foreignScope = { ...scope, workId: otherWork.id! }
+    await useWorldviewStore.getState().savePowerSystem({ projectId: workProject, name: '潮息规则', description: '原规则原理',
+      rules: '原试航规则与代价', levels: '独立保留的原手写层级' }, scope)
+    const rulesId = (await db.powerSystems.where('projectId').equals(workProject).first())!.id!
+    const stages = JSON.stringify([{ id: 'root', name: '起境', parentStageIds: [], features: '原路径断桥旁的能力', extra: { preserved: true } },
+      { id: 'left', name: '左境', parentStageIds: ['root'] }, { id: 'right', name: '右境', parentStageIds: ['root'] },
+      { id: 'join', name: '旧合流', parentStageIds: ['left', 'right'] }])
+    const pathId = await useCultivationStore.getState().addSystem({ projectId: workProject, name: '原潮行路径', description: '原路径原理', stages }, scope)
+    const otherPathId = await useCultivationStore.getState().addSystem({ projectId: worldProject, name: 'World 自己的路径', description: '独立原理', stages }, worldScope)
+    const characterId = await db.characters.add(stampNewRecord(scope, 'characters', { projectId: workProject, name: '旧合流的守渡人', roleWeight: 'main',
+      moralAxis: 'neutral', orderAxis: 'neutral', cultivationSystemId: pathId, cultivationStageId: 'join', createdAt: 1, updatedAt: 1 }, { owner: 'world' }) as never)
+    const progressId = await db.cultivationProgress.add(stampNewRecord(foreignScope, 'cultivationProgress', { projectId: workProject,
+      characterName: '异 Work 独立进度', cultivationSystemId: pathId, cultivationSystemName: '原潮行路径', stageId: 'root', stageName: '起境',
+      transition: 'enter', sourceChapterTitle: '本书第一章', sourceQuote: '保留另一作品的证据', sourceOffset: 0, trigger: '入境', status: 'confirmed',
+      createdAt: 1, updatedAt: 1 }, { owner: 'work' }) as never)
+    return { rulesId, pathId, otherPathId, characterId, progressId, stages }
+  }, { workProject: work.projectId, worldProject: world.projectId })
+  const settings = './home/settings?project=' + work.projectId
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  await page.goto('./home/settings?project=' + world.projectId)
+  let client = await connect(page, '授权操作当前工作区')
+  const settle = async (operation: ToolResponse, state: string) => {
+    expect(operation.state, JSON.stringify(operation)).toBe('awaiting_author')
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    return waitForOperation(client, operation.operationId!, state, 15_000)
+  }
+  const source = async (powerTarget: object) => {
+    const result = await invoke(client, 'world_power_run_source', { powerTarget })
+    expect(result.state, JSON.stringify(result)).toBe('available')
+    return result.result!
+  }
+  const start = (requestKey: string, powerTarget: object, expectedRevision: unknown, newStageCount?: number) =>
+    invoke(client, 'world_power_run_start', { requestKey, powerTarget, expectedRevision, ...(newStageCount !== undefined && { newStageCount }) })
+  const runRef = (entry: Record<string, unknown>) => ({ runId: entry.runId, expectedLastSequence: entry.lastSequence })
+  const candidateHash = (entry: Record<string, unknown>) => (entry.candidate as { hash: string }).hash
+  const change = (requestKey: string, entry: Record<string, unknown>, decision: object) => invoke(client, 'world_power_run_change',
+    { requestKey, ...runRef(entry), change: { candidateHash: candidateHash(entry), ...decision } })
+  const read = async (requestKey: string, entry: Record<string, unknown>, part: object) => {
+    const opened = await settle(await invoke(client, 'world_power_run_read', { requestKey, ...runRef(entry), part }), 'completed')
+    return (await readMcpAttachment(client, opened.result!.attachment as McpTestAttachment)).toString('utf8')
+  }
+  try {
+    const worldTools = (await client.listTools()).tools.map(tool => tool.name)
+    expect(worldTools).toContain('storyforge_world_power_record_read')
+    expect(worldTools).not.toContain('storyforge_world_power_run_start')
+    const worldPaths = (await invoke(client, 'world_power_list', { table: 'cultivationSystems' })).result!.records as { recordId: number; expectedRevision: string }[]
+    expect(worldPaths).toHaveLength(1)
+    expect(worldPaths[0].recordId).toBe(seed.otherPathId)
+    const worldRead = await settle(await invoke(client, 'world_power_record_read', { requestKey: 'world-power-original', table: 'cultivationSystems',
+      recordId: seed.otherPathId, expectedRevision: worldPaths[0].expectedRevision }), 'completed')
+    expect(JSON.parse((await readMcpAttachment(client, worldRead.result!.attachment as McpTestAttachment)).toString('utf8'))).toMatchObject({ stages: seed.stages })
+    await client.close()
+    await page.goto(settings)
+    client = await connect(page, '授权操作当前工作区')
+    expect((await invoke(client, 'world_power_run_source', { powerTarget: { table: 'cultivationSystems', recordId: seed.otherPathId, field: 'stages' } })).state).toBe('not_available')
+
+    const rules = { table: 'powerSystems', recordId: seed.rulesId, field: 'rules' }
+    const original = await source(rules)
+    const ruleStart = await start('power-rule-start', rules, original.expectedRevision)
+    await expect(dialog).toContainText('原试航规则与代价')
+    expect(calls).toEqual([])
+    const ruleRun = (await settle(ruleStart, 'candidate_ready')).result!
+    expect(await read('power-rule-original-model', ruleRun, { kind: 'response', artifactHash: (ruleRun.responses as { hash: string }[])[0].hash })).toBe(rawRule)
+    expect(await settle(await change('power-rule-adopt', ruleRun, { kind: 'adopt' }), 'committed')).toMatchObject({ result: { target: rules, liveStateMatches: true } })
+    expect((await start('power-rule-stale', rules, original.expectedRevision)).state).toBe('conflict')
+
+    const path = { table: 'cultivationSystems', recordId: seed.pathId, field: 'stages' }
+    const stage = { ...path, stageId: 'root', stageField: 'features' }
+    const stageRun = (await settle(await start('power-single-stage', stage, (await source(stage)).expectedRevision), 'candidate_ready')).result!
+    expect(await settle(await change('power-single-stage-adopt', stageRun, { kind: 'adopt' }), 'committed'))
+      .toMatchObject({ result: { target: stage, liveStateMatches: true } })
+    const plan = (await settle(await start('power-path-start', path, (await source(path)).expectedRevision, 1), 'candidate_ready')).result!
+    expect(plan).toMatchObject({ target: path, removalImpact: { stageIds: ['join'], hash: expect.stringMatching(/^[a-f0-9]{64}$/) } })
+    expect((await change('power-path-foreign-work-guard', plan, { kind: 'adopt' }))).toMatchObject({ state: 'conflict', message: expect.stringContaining('其他作品') })
+    const draft = JSON.parse(await read('power-path-disclose', plan, { kind: 'candidate', candidateHash: candidateHash(plan) }))
+    draft.value.updates = []
+    const revised = (await settle(await change('power-path-revise', plan, { kind: 'edit', draft: JSON.stringify(draft) }), 'completed')).result!
+    expect((await change('power-path-no-removal-review', revised, { kind: 'adopt' })).state).toBe('conflict')
+    draft.confirmedRemovalHash = '0'.repeat(64)
+    expect((await change('power-path-wrong-removal-proof', revised, { kind: 'edit', draft: JSON.stringify(draft) })).state).toBe('invalid_input')
+    draft.confirmedRemovalHash = (revised.removalImpact as { hash: string }).hash
+    const confirmation = await change('power-path-confirm-impact', revised, { kind: 'edit', draft: JSON.stringify(draft) })
+    const impact = dialog.getByLabel('删除阶段及引用影响')
+    await expect(impact).toContainText('旧合流的守渡人')
+    await expect(impact).not.toContainText('异 Work 独立进度')
+    const confirmed = (await settle(confirmation, 'completed')).result!
+    const adopted = await settle(await change('power-path-adopt', confirmed, { kind: 'adopt' }), 'committed')
+    expect(adopted.result).toMatchObject({ target: path, removedStageIds: ['join'], liveStateMatches: true })
+    const native = await page.evaluate(async ({ rulesId, pathId, otherPathId, characterId, progressId }) => {
+      const databasePath = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(databasePath) as typeof import('../../src/lib/db/schema')
+      return { rules: await db.powerSystems.get(rulesId), path: await db.cultivationSystems.get(pathId), other: await db.cultivationSystems.get(otherPathId),
+        character: await db.characters.get(characterId), progress: await db.cultivationProgress.get(progressId) }
+    }, seed)
+    expect(native.rules).toMatchObject({ rules: exactRules, description: '原规则原理', levels: '独立保留的原手写层级' })
+    expect(native.path).toMatchObject({ name: '原潮行路径', description: '原路径原理' })
+    const [root, left, right] = JSON.parse(seed.stages)
+    expect(JSON.parse(native.path!.stages)).toEqual([{ ...root, features: exactFeature }, left, right,
+      expect.objectContaining({ id: newStageId, name: '新合流', parentStageIds: ['left', 'right'] })])
+    expect(native.other).toMatchObject({ stages: seed.stages })
+    expect(native.character).toMatchObject({ cultivationSystemId: seed.pathId, cultivationStageId: null })
+    expect(native.progress).toMatchObject({ stageId: 'root', stageName: '起境', status: 'confirmed', sourceQuote: '保留另一作品的证据' })
+    await simulateMcpReplyLoss(page, adopted.operationId!)
+    await client.close()
+    await page.goto(settings)
+    client = await connect(page, '授权操作当前工作区')
+    expect((await waitForOperation(client, adopted.operationId!, 'committed')).result).toEqual(adopted.result)
+    expect(calls).toEqual(['powerSystems.rules', 'cultivationSystems.stages.features', 'cultivationSystems.stages'])
+    await page.goto('./workspace/' + work.projectId + '?module=worldview-origin&originField=power')
+    await expect(page.getByRole('button', { name: '新合流', exact: true })).toBeVisible()
+    await expect(page.getByRole('button', { name: '旧合流', exact: true })).toHaveCount(0)
+  } finally { await client.close() }
+})
+
 test('MCP routes native keyword suggestions, fill, rewrite and refinement to their original owners', async ({ page }) => {
   test.setTimeout(120_000)
   const baseUrl = 'https://history-keyword-authoring-fixture.invalid/v1'
@@ -9760,10 +9932,10 @@ test('MCP resumes a safe history checkpoint, ends an uncertain request and stops
     expect((await waitForOperation(client, next.operationId!, 'cancelled')).result).toMatchObject({ runId: active.runId, candidate: null })
     const plainCancellation = await page.evaluate(async ({ projectId, runId, sequence }) => {
       const ownerModule = '/storyforge/src/lib/workspace/ownership.ts'
-      const historyModule = '/storyforge/src/lib/storyforge-mcp/history-runs.ts'
+      const historyModule = '/storyforge/src/lib/storyforge-mcp/world-origin-runs.ts'
       const { resolveWorkspaceOwnership } = await import(ownerModule) as typeof import('../../src/lib/workspace/ownership')
-      const { recoverMcpHistoryRun } = await import(historyModule) as typeof import('../../src/lib/storyforge-mcp/history-runs')
-      return recoverMcpHistoryRun(await resolveWorkspaceOwnership(projectId), 'text', runId, 'op_' + crypto.randomUUID(), { action: 'stop', sequence })
+      const { recoverMcpWorldOriginRun } = await import(historyModule) as typeof import('../../src/lib/storyforge-mcp/world-origin-runs')
+      return recoverMcpWorldOriginRun(await resolveWorkspaceOwnership(projectId), 'text', runId, 'op_' + crypto.randomUUID(), { action: 'stop', sequence })
     }, { projectId: source.projectId, runId: Number(active.runId), sequence: Number(active.lastSequence) })
     expect(plainCancellation).toBeUndefined()
     await simulateMcpReplyLoss(page, stop.operationId!)

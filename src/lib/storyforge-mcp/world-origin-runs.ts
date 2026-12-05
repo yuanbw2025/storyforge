@@ -12,6 +12,7 @@ import { masterConversationPendingCandidatesV1, prepareMasterConversationExecuti
 import { bindMasterCopilotStopV1, claimMasterCopilotScope, isMasterCopilotScopeBusy, masterCopilotAuthorScopeKeyV1,
   masterCopilotStopTokenV1, readVisibleCandidateDraft, releaseMasterCopilotScope, stopMasterCopilotV1 } from '../agent/master-copilot-session'
 import { createMasterAgentPlan, type PinnedMasterAgentTaskV1 } from '../agent/orchestrator'
+import { powerAuthoringLabelV1, type PowerAuthoringRequestV1 } from '../agent/power-authoring-copilot'
 import { parseAgentRunContract } from '../agent/run/contract'
 import { appendAgentRunEventV1, readAgentRunV1, type AgentRunSnapshotV1 } from '../agent/run/event-store'
 import { hashCanonicalValue } from '../agent/run/hash'
@@ -39,53 +40,60 @@ import { assertMcpHistoryKeywordCandidateReady, describeHistoryKeywordRun, histo
   type HistoryKeywordRunRequest, type McpHistoryKeywordReference } from './history-keyword-authoring'
 import { readMcpHistoryTextSource, staleHistoryText } from './history-text'
 import { assertMcpModelUnchanged, captureMcpModel } from './model'
+import { assertMcpOriginalAppendOwner } from './original-import'
+import { assertMcpPowerCandidateReady, POWER_AUTHORING_CATEGORY, POWER_AUTHORING_SKILL, prepareMcpPowerTask, readMcpPowerPartition,
+  readMcpPowerRunResult, readMcpPowerRunSource, refreshMcpPowerStores, reviewMcpPowerCandidate, stalePowerSource, type McpPowerReview } from './power-authoring'
 import type { McpResult } from './receipts'
 
 type Owner = WorkspaceOwnershipResolution
 type Status = McpToolArguments['storyforge_history_text_run_status']['target']
 type TextStart = McpToolArguments['storyforge_history_text_run_start']
 type Start = TextStart | McpToolArguments['storyforge_history_event_run_start'] | McpToolArguments['storyforge_history_keyword_run_start']
+  | McpToolArguments['storyforge_world_power_run_start']
 type Read = McpToolArguments['storyforge_history_text_run_read']
 type Change = McpToolArguments['storyforge_history_text_run_change']
 type Model = Awaited<ReturnType<typeof captureMcpModel>>
-export type HistoryRunRecovery = { action: Change['change']['kind']; sequence: number }
-export type HistoryRunKind = 'text' | 'event' | 'keyword'
+export type WorldOriginRunRecovery = { action: Change['change']['kind']; sequence: number }
+export type WorldOriginRunKind = 'text' | 'event' | 'keyword' | 'power'
 type RunRequest = { kind: 'text'; request: HistoryTextRequestV1 } | { kind: 'event'; request: HistoryEventCreationRequestV1 }
-  | { kind: 'keyword'; request: HistoryKeywordRunRequest }
+  | { kind: 'keyword'; request: HistoryKeywordRunRequest } | { kind: 'power'; request: PowerAuthoringRequestV1 }
 const textSkill = 'world-origin.history-text'
 const openStates = ['planned', 'running', 'paused', 'recovering', 'awaiting_confirmation', 'verifying']
 const interruptibleStates = ['planned', 'running', 'paused', 'recovering']
-const changed = () => new McpActionError('conflict', 'The native history run or author draft changed. Review its current state again.')
-const operationFingerprintKeys = { text: 'historyTextOperation', event: 'historyEventOperation', keyword: 'historyKeywordOperation' }
-const fingerprint = (operationId: string, kind: HistoryRunKind) => hashCanonicalValue({ [operationFingerprintKeys[kind]]: operationId })
+const changed = () => new McpActionError('conflict', 'The native run or author draft changed. Review its current state again.')
+const operationFingerprintKeys = { text: 'historyTextOperation', event: 'historyEventOperation', keyword: 'historyKeywordOperation', power: 'powerAuthoringOperation' }
+const fingerprint = (operationId: string, kind: WorldOriginRunKind) => hashCanonicalValue({ [operationFingerprintKeys[kind]]: operationId })
 
-export type McpHistoryRunReview = {
-  action: 'start' | 'candidate' | 'response' | Change['change']['kind']
+export type McpWorldOriginRunReview = {
+  action: 'start' | 'source' | 'candidate' | 'response' | Change['change']['kind']
   label: string
   group?: string
-  mode: HistoryTextRequestV1['mode'] | HistoryEventCreationRequestV1['mode'] | HistoryKeywordRunMode
-  kind: HistoryRunKind
+  mode: HistoryTextRequestV1['mode'] | HistoryEventCreationRequestV1['mode'] | HistoryKeywordRunMode | 'power'
+  kind: WorldOriginRunKind
   text?: string
   template?: string
-  prompt?: Start['prompt']
+  prompt?: TextStart['prompt']
   runId?: number
   count?: number
   references?: (McpHistoryEventReference | McpHistoryKeywordReference)[]
+  power?: McpPowerReview
 }
 
-function historySkillKind(skillId: string | undefined): HistoryRunKind | undefined {
+function worldOriginSkillKind(skillId: string | undefined): WorldOriginRunKind | undefined {
   if (skillId === textSkill) return 'text'
   if (skillId === 'world-origin.history-events' || skillId === 'world-origin.history-event-refine') return 'event'
   if (isHistoryKeywordSkill(skillId)) return 'keyword'
+  if (skillId === POWER_AUTHORING_SKILL) return 'power'
 }
 
-function historyContractKind(contract: AgentRunContract) {
+function worldOriginContractKind(contract: AgentRunContract) {
   const tasks = contract.executionBindings?.filter(binding => binding.stepId.startsWith('master:'))
-  return isMasterAgentRunWorkflowKindV1(contract.workflowKind) && tasks?.length === 1 ? historySkillKind(tasks[0].skillId) : undefined
+  return isMasterAgentRunWorkflowKindV1(contract.workflowKind) && tasks?.length === 1 ? worldOriginSkillKind(tasks[0].skillId) : undefined
 }
 
-async function channelFor(owner: Owner, worldGroupId: number | null) {
-  const partition = await getMcpHistoryPartition(owner, worldGroupId)
+async function channelFor(owner: Owner, worldGroupId: number | null, kind: WorldOriginRunKind) {
+  if (kind === 'power') assertMcpOriginalAppendOwner(owner)
+  const partition = await (kind === 'power' ? readMcpPowerPartition(owner, worldGroupId) : getMcpHistoryPartition(owner, worldGroupId))
   const worldHistory = partition.scope.workId === undefined
   const purpose = worldHistory ? WORLD_HISTORY_MASTER_PURPOSE_V1 : MASTER_AUTHOR_CONVERSATION_PURPOSE
   const conversation = await readActiveAgentConversationV1(partition.scope, purpose, worldGroupId)
@@ -95,28 +103,29 @@ async function channelFor(owner: Owner, worldGroupId: number | null) {
 
 type Channel = Awaited<ReturnType<typeof channelFor>>
 
-async function channelRuns({ scope, conversationId, worldGroupId }: Channel, kind?: HistoryRunKind, beforeRunId = Infinity) {
+async function channelRuns({ scope, conversationId, worldGroupId }: Channel, kind?: WorldOriginRunKind, beforeRunId = Infinity) {
   if (conversationId === undefined) return []
   const rows = await db.agentRuns.where('conversationId').equals(conversationId).toArray()
   return rows.filter(row => {
     if (row.id === undefined || row.id >= beforeRunId || row.projectId !== scope.projectId || (row.worldGroupId ?? null) !== worldGroupId) return false
     if (scope.workId === undefined ? row.worldId !== scope.worldId || row.workId != null : row.workId !== scope.workId) return false
     try {
-      const nativeKind = historyContractKind(parseAgentRunContract(JSON.parse(row.contractJson)))
+      const nativeKind = worldOriginContractKind(parseAgentRunContract(JSON.parse(row.contractJson)))
       return nativeKind !== undefined && (kind === undefined || nativeKind === kind)
     } catch { return false }
   }).sort((left, right) => right.id! - left.id!)
 }
 
-async function readRun(owner: Owner, kind: HistoryRunKind, runId: number, expectedLastSequence?: number) {
+async function readRun(owner: Owner, kind: WorldOriginRunKind, runId: number, expectedLastSequence?: number) {
+  if (kind === 'power') assertMcpOriginalAppendOwner(owner)
   const scope = getMcpHistoryAuthorScope(owner)
   const identity = await readAgentRunV1(scope, runId).catch(() => { throw mcpUnavailable() })
-  if (historyContractKind(identity.contract) !== kind) throw mcpUnavailable()
-  const channel = await channelFor(owner, identity.run.worldGroupId ?? null)
+  if (worldOriginContractKind(identity.contract) !== kind) throw mcpUnavailable()
+  const channel = await channelFor(owner, identity.run.worldGroupId ?? null, kind)
   if (channel.conversationId === undefined || identity.run.conversationId !== channel.conversationId) throw mcpUnavailable()
   const { snapshot, candidates, plan } = await restoreMasterAgentCandidatesV1({ scope, runId })
   const task = plan.tasks[0]
-  if (plan.tasks.length !== 1 || historySkillKind(task.skillId) !== kind) throw mcpUnavailable()
+  if (plan.tasks.length !== 1 || worldOriginSkillKind(task.skillId) !== kind) throw mcpUnavailable()
   const selection = selectRunRequest(kind, task)
   if (!selection) throw mcpUnavailable()
   if (expectedLastSequence !== undefined && snapshot.projection.lastSequence !== expectedLastSequence) throw changed()
@@ -127,9 +136,10 @@ async function readRun(owner: Owner, kind: HistoryRunKind, runId: number, expect
 
 type NativeRun = Awaited<ReturnType<typeof readRun>>
 
-function selectRunRequest(kind: HistoryRunKind, task: Parameters<typeof historyKeywordRunRequest>[0]): RunRequest | undefined {
+function selectRunRequest(kind: WorldOriginRunKind, task: Parameters<typeof historyKeywordRunRequest>[0]): RunRequest | undefined {
   if (kind === 'text' && task.historyTextRequest) return { kind, request: task.historyTextRequest }
   if (kind === 'event' && task.historyEventRequest) return { kind, request: task.historyEventRequest }
+  if (kind === 'power' && task.powerAuthoringRequest) return { kind, request: task.powerAuthoringRequest }
   if (kind === 'keyword') {
     const request = historyKeywordRunRequest(task)
     if (request) return { kind, request }
@@ -156,23 +166,27 @@ function describeRequest(selection: RunRequest) {
     case 'event': return { mode: selection.request.mode, count: selection.request.draftIds.length, anchorIds: selection.request.anchorIds,
       targetId: selection.request.targetId, fields: selection.request.fields }
     case 'keyword': return describeHistoryKeywordRun(selection.request)
+    case 'power': return { mode: 'power' as const, target: selection.request.target }
   }
 }
 
-function describe(run: NativeRun) {
+async function describe(run: NativeRun) {
   const { snapshot, candidate, step, channel, selection } = run
+  const removal = selection.kind === 'power' && candidate
+    ? (await reviewMcpPowerCandidate(candidate.payload.baseSnapshot, candidate.draft).catch(() => undefined))?.removal : undefined
   return { runId: snapshot.run.id, state: snapshot.projection.state, lastSequence: snapshot.projection.lastSequence,
     ...describeRequest(selection), worldGroupId: channel.worldGroupId, group: channel.groupName ?? null,
     authorOwner: channel.scope.workId === undefined ? 'world' : 'work', receiptHash: snapshot.projection.terminalReceiptHash ?? null,
     candidate: candidate && step ? { eventId: candidate.event.id!, hash: step.candidateHash!, state: step.status,
       confirmation: step.confirmation ?? null, adoptionHash: step.adoptionHash ?? null } : null,
     responses: responseArtifacts(snapshot), unknownResponse: unknownResponse(snapshot),
+    ...(removal && { removalImpact: { hash: removal.hash, stageIds: removal.stages.map(stage => stage.id) } }),
     canStop: !candidate && interruptibleStates.includes(snapshot.projection.state) && !!masterCopilotStopTokenV1(channel.scopeKey, snapshot.run.id) }
 }
 
-export async function describeMcpHistoryRun(owner: Owner, kind: HistoryRunKind, target: Status) {
+export async function describeMcpWorldOriginRun(owner: Owner, kind: WorldOriginRunKind, target: Status) {
   if ('runId' in target) return describe(await readRun(owner, kind, target.runId))
-  const channel = await channelFor(owner, target.worldGroupId ?? null)
+  const channel = await channelFor(owner, target.worldGroupId ?? null, kind)
   const rows = await channelRuns(channel, kind, target.beforeRunId)
   const page = rows.slice(0, 25)
   return { worldGroupId: channel.worldGroupId, group: channel.groupName ?? null,
@@ -182,6 +196,11 @@ export async function describeMcpHistoryRun(owner: Owner, kind: HistoryRunKind, 
 
 async function readStartSource(owner: Owner, input: Start) {
   const group = input.worldGroupId ?? null
+  if ('powerTarget' in input) {
+    const source = await readMcpPowerRunSource(owner, input)
+    if (source.revision !== input.expectedRevision) throw stalePowerSource()
+    return { kind: 'power' as const, input, source }
+  }
   if ('keywordTask' in input) {
     const keywordId = input.keywordTask.kind === 'refine' ? input.keywordTask.keywordId : undefined
     const source = await readMcpHistoryKeywordSource(owner, group, keywordId)
@@ -200,10 +219,10 @@ async function readStartSource(owner: Owner, input: Start) {
 
 async function readSource(owner: Owner, input: Start) {
   const selected = await readStartSource(owner, input)
-  const channel = await channelFor(owner, selected.source.partition.worldGroupId)
+  const channel = await channelFor(owner, selected.source.partition.worldGroupId, selected.kind)
   const events = channel.conversationId === undefined ? [] : await readAgentEvents(channel.conversationId, channel.scope)
   if (masterConversationPendingCandidatesV1(events).length || (await channelRuns(channel)).some(row => openStates.includes(row.status))) {
-    throw new McpActionError('conflict', 'Resolve the original history run or pending candidate before starting another.')
+    throw new McpActionError('conflict', 'Resolve the original run or pending candidate before starting another.')
   }
   return { selected, channel, head: events[events.length - 1]?.sequence ?? 0 }
 }
@@ -218,7 +237,7 @@ function prepareTextTask(input: TextStart) {
     authorRequest: `起草${fieldLabel}，等待我确认。${input.instruction ?? ''}` }
 }
 
-export async function prepareMcpHistoryRunStart(owner: Owner, input: Start) {
+export async function prepareMcpWorldOriginRunStart(owner: Owner, input: Start) {
   const { selected, channel, head } = await readSource(owner, input)
   if (isMasterCopilotScopeBusy(channel.scopeKey)) throw changed()
   let setup
@@ -227,26 +246,28 @@ export async function prepareMcpHistoryRunStart(owner: Owner, input: Start) {
       case 'text': setup = prepareTextTask(selected.input); break
       case 'event': setup = prepareMcpHistoryEventTask(selected.input, selected.source); break
       case 'keyword': setup = await prepareMcpHistoryKeywordTask(selected.input, selected.source); break
+      case 'power': setup = prepareMcpPowerTask(selected.input, selected.source); break
     }
   }
   catch (error) {
     if (error instanceof McpActionError) throw error
-    throw new McpActionError('invalid_input', error instanceof Error ? error.message : 'The native history request is invalid.')
+    throw new McpActionError('invalid_input', error instanceof Error ? error.message : 'The native authoring request is invalid.')
   }
   const { config } = resolveRequestConfig(useAIConfigStore.getState().config, { category: setup.modelCategory })
-  if (!isAIConfigReady(config)) throw new McpActionError('conflict', 'Set a model for history drafting in StoryForge.')
+  if (!isAIConfigReady(config)) throw new McpActionError('conflict', 'Set a model for this native drafting task in StoryForge.')
   if (!usePromptStore.getState().loaded) await usePromptStore.getState().init()
   const plan = await createMasterAgentPlan({ projectId: channel.scope.projectId, scope: channel.scope, worldGroupId: channel.worldGroupId,
     conversationId: channel.conversationId, request: setup.authorRequest, pinnedTask: setup.task }).catch(error => {
-    throw new McpActionError('invalid_input', error instanceof Error ? error.message : 'The native history prompt is invalid.')
+    throw new McpActionError('invalid_input', error instanceof Error ? error.message : 'The native authoring prompt is invalid.')
   })
-  const review: McpHistoryRunReview = { action: 'start', kind: selected.kind, label: setup.label, mode: setup.mode, group: channel.groupName,
-    text: setup.text, template: plan.tasks[0]?.promptExecution?.template.name, prompt: input.prompt,
-    ...('references' in setup && { references: setup.references }), ...('count' in setup && { count: setup.count }) }
+  const review: McpWorldOriginRunReview = { action: 'start', kind: selected.kind, label: setup.label, mode: setup.mode, group: channel.groupName,
+    text: setup.text, template: plan.tasks[0]?.promptExecution?.template.name, ...('prompt' in input && { prompt: input.prompt }),
+    ...('references' in setup && { references: setup.references }), ...('count' in setup && { count: setup.count }),
+    ...('power' in setup && { power: setup.power }) }
   return { kind: selected.kind, channel, head, plan, request: setup.authorRequest, modelCategory: setup.modelCategory, review }
 }
 
-export type HistoryRunStartReview = Awaited<ReturnType<typeof prepareMcpHistoryRunStart>>
+export type WorldOriginRunStartReview = Awaited<ReturnType<typeof prepareMcpWorldOriginRunStart>>
 
 function writer(auth: McpAuthorization) {
   return async (transaction?: Parameters<typeof guardMcpTransaction>[1]) => {
@@ -255,7 +276,7 @@ function writer(auth: McpAuthorization) {
   }
 }
 
-async function withHistoryRun<T>(channel: Channel, auth: McpAuthorization,
+async function withWorldOriginRun<T>(channel: Channel, auth: McpAuthorization,
   action: (signal: AbortSignal, bindRun: (runId: number) => void) => Promise<T>,
 ) {
   const owner = claimMasterCopilotScope(channel.scopeKey)
@@ -269,10 +290,10 @@ async function withHistoryRun<T>(channel: Channel, auth: McpAuthorization,
   } finally { releaseMasterCopilotScope(channel.scopeKey, owner) }
 }
 
-export async function startMcpHistoryRun(owner: Owner, auth: McpAuthorization, input: Start, prepared: HistoryRunStartReview,
+export async function startMcpWorldOriginRun(owner: Owner, auth: McpAuthorization, input: Start, prepared: WorldOriginRunStartReview,
   model: Model | undefined, operationId: string, onRunPrepared: (runId: number) => Promise<void>,
 ): Promise<McpResult> {
-  return withHistoryRun(prepared.channel, auth, async (signal, bindRun) => {
+  return withWorldOriginRun(prepared.channel, auth, async (signal, bindRun) => {
     const { channel, head } = await readSource(owner, input)
     if (channel.conversationId !== prepared.channel.conversationId || head !== prepared.head) throw changed()
     const assertMayDispatch = async () => {
@@ -297,7 +318,7 @@ export async function startMcpHistoryRun(owner: Owner, auth: McpAuthorization, i
   })
 }
 
-function runReview(run: NativeRun, action: McpHistoryRunReview['action'], text?: string): McpHistoryRunReview {
+async function runReview(run: NativeRun, action: McpWorldOriginRunReview['action'], text?: string): Promise<McpWorldOriginRunReview> {
   const { selection, candidate } = run
   const review = { action, kind: selection.kind, group: run.channel.groupName, runId: run.snapshot.run.id, text }
   switch (selection.kind) {
@@ -309,36 +330,43 @@ function runReview(run: NativeRun, action: McpHistoryRunReview['action'], text?:
     }
     case 'keyword': return { ...review, label: historyKeywordRunMetadata(selection.request).label, mode: describeHistoryKeywordRun(selection.request).mode,
       references: candidate ? keywordCandidateReferences(selection.request, candidate.payload.baseSnapshot) : undefined }
+    case 'power': {
+      const power = candidate ? await reviewMcpPowerCandidate(candidate.payload.baseSnapshot, action === 'edit' ? text : candidate.draft)
+        .catch(() => reviewMcpPowerCandidate(candidate.payload.baseSnapshot)) : undefined
+      return { ...review, label: powerAuthoringLabelV1(selection.request.target), mode: 'power', power }
+    }
   }
 }
 
-export async function readMcpHistoryRunPart(owner: Owner, kind: HistoryRunKind, input: Read) {
+export async function readMcpWorldOriginRunPart(owner: Owner, kind: WorldOriginRunKind, input: Read) {
   const run = await readRun(owner, kind, input.runId, input.expectedLastSequence)
   const { part } = input
   if (part.kind === 'candidate') {
     if (!run.candidate || run.step?.candidateHash !== part.candidateHash) throw changed()
-    return { review: runReview(run, 'candidate'), content: run.candidate.draft }
+    return { review: await runReview(run, 'candidate'), content: run.candidate.draft }
   }
   if (!responseArtifacts(run.snapshot).some(item => item.hash === part.artifactHash)) throw mcpUnavailable()
   const native = await readAgentRunArtifactExactV1({ projectId: run.channel.scope.projectId, artifactKind: 'raw-response', contentHash: part.artifactHash })
   const record = JSON.parse(native) as { version?: unknown; raw?: unknown }
   if (record.version !== 'creation-model-response-v1' || typeof record.raw !== 'string') throw mcpUnavailable()
-  return { review: runReview(run, 'response', part.artifactHash), content: record.raw }
+  return { review: await runReview(run, 'response', part.artifactHash), content: record.raw }
 }
 
-async function readChange(owner: Owner, kind: HistoryRunKind, input: Change) {
+async function readChange(owner: Owner, kind: WorldOriginRunKind, input: Change) {
   const run = await readRun(owner, kind, input.runId, input.expectedLastSequence)
   const { change } = input
   if ('candidateHash' in change) {
     if (!run.candidate || run.step?.candidateHash !== change.candidateHash
       || (run.step.status !== 'awaiting_confirmation' && !(change.kind === 'reject' && run.step.status === 'stale'))) throw changed()
     if (change.kind === 'edit') {
-      if (change.draft === run.candidate.draft) throw new McpActionError('invalid_input', 'Enter a changed history candidate.')
+      if (change.draft === run.candidate.draft) throw new McpActionError('invalid_input', 'Enter a changed candidate.')
       try {
         if (run.selection.kind === 'event') parseHistoryEventCandidatesV1(change.draft, run.selection.request)
         else if (run.selection.kind === 'keyword') validateMcpHistoryKeywordDraft(run.selection.request, change.draft)
+        else if (run.selection.kind === 'power') await reviewMcpPowerCandidate(run.candidate.payload.baseSnapshot, change.draft, true)
         else parseHistoryTextOutputV1(change.draft, run.selection.request)
-      } catch { throw new McpActionError('invalid_input', 'Supply the original history candidate JSON fields and identities.') }
+      } catch (error) { throw new McpActionError('invalid_input', run.selection.kind === 'power' && error instanceof Error
+        ? error.message : 'Supply the original candidate JSON fields and identities.') }
     }
     if (change.kind === 'adopt') {
       const { baseSnapshot } = run.candidate.payload
@@ -346,10 +374,11 @@ async function readChange(owner: Owner, kind: HistoryRunKind, input: Change) {
       try {
         if (run.selection.kind === 'event') await assertHistoryEventCandidateReadyV1({ ...entry, snapshot: parseHistoryEventCreationSnapshotV1(baseSnapshot) })
         else if (run.selection.kind === 'keyword') await assertMcpHistoryKeywordCandidateReady(run.selection.request, entry, baseSnapshot)
+        else if (run.selection.kind === 'power') await assertMcpPowerCandidateReady(owner, entry.worldGroupId, baseSnapshot, entry.draft)
         else await assertHistoryTextCandidateReadyV1({ ...entry, snapshot: parseHistoryTextSnapshotV1(baseSnapshot) })
       } catch (error) { throw new McpActionError('conflict', error instanceof Error ? error.message : changed().message) }
     }
-    return { run, review: runReview(run, change.kind, change.kind === 'edit' ? change.draft : run.candidate.draft), stopToken: undefined }
+    return { run, review: await runReview(run, change.kind, change.kind === 'edit' ? change.draft : run.candidate.draft), stopToken: undefined }
   }
   if (run.candidate || !interruptibleStates.includes(run.snapshot.projection.state)) throw changed()
   const stopToken = change.kind === 'stop' ? masterCopilotStopTokenV1(run.channel.scopeKey, input.runId) : undefined
@@ -358,35 +387,36 @@ async function readChange(owner: Owner, kind: HistoryRunKind, input: Change) {
     || await findResumableMasterAgentRunV1({ scope: run.channel.scope, conversationId: run.channel.conversationId! }) !== input.runId)) {
     throw new McpActionError('conflict', 'The original model request cannot be safely resumed. Check the run evidence or end it.')
   }
-  return { run, stopToken, review: runReview(run, change.kind) }
+  return { run, stopToken, review: await runReview(run, change.kind) }
 }
 
-export async function prepareMcpHistoryRunChange(owner: Owner, kind: HistoryRunKind, input: Change) {
+export async function prepareMcpWorldOriginRunChange(owner: Owner, kind: WorldOriginRunKind, input: Change) {
   const { run, stopToken, review } = await readChange(owner, kind, input)
   if (input.change.kind !== 'stop' && isMasterCopilotScopeBusy(run.channel.scopeKey)) throw changed()
-  const modelCategory = input.change.kind === 'resume' ? historyRunModelCategory(run.selection) : undefined
+  const modelCategory = input.change.kind === 'resume' ? worldOriginRunModelCategory(run.selection) : undefined
   return { review, stopToken, modelCategory }
 }
 
-function historyRunModelCategory(selection: RunRequest) {
+function worldOriginRunModelCategory(selection: RunRequest) {
   switch (selection.kind) {
     case 'text': return HISTORY_TEXT_MODEL_CATEGORY_V1
     case 'event': return historyEventModelCategoryV1(selection.request.mode)
     case 'keyword': return historyKeywordRunMetadata(selection.request).modelCategory
+    case 'power': return POWER_AUTHORING_CATEGORY
   }
 }
 
-export type HistoryRunChangeReview = Awaited<ReturnType<typeof prepareMcpHistoryRunChange>>
+export type WorldOriginRunChangeReview = Awaited<ReturnType<typeof prepareMcpWorldOriginRunChange>>
 
-function executionResult(run: NativeRun): McpResult {
-  const result = describe(run)
+async function executionResult(run: NativeRun): Promise<McpResult> {
+  const result = await describe(run)
   if (result.candidate) return { state: 'candidate_ready', result }
   if (result.state === 'cancelled') return { state: 'cancelled', result }
   if (result.state === 'failed') return { state: 'failed', result }
   return { state: 'needs_verification', result }
 }
 
-export async function recoverMcpHistoryRun(owner: Owner, kind: HistoryRunKind, runId: number, operationId: string, change?: HistoryRunRecovery): Promise<McpResult | undefined> {
+export async function recoverMcpWorldOriginRun(owner: Owner, kind: WorldOriginRunKind, runId: number, operationId: string, change?: WorldOriginRunRecovery): Promise<McpResult | undefined> {
   const run = await readRun(owner, kind, runId)
   if (change === undefined) return executionResult(run)
   const { action, sequence } = change
@@ -396,11 +426,11 @@ export async function recoverMcpHistoryRun(owner: Owner, kind: HistoryRunKind, r
       && event.payload.reason === 'master_agent_aborted' && event.payload.operationFingerprint === operationFingerprint)
     if (cancellation) return { state: 'completed', result: { runId, requested: 'stop', state: 'cancelled', cancellationSequence: cancellation.sequence,
       unknownResponse: unknownResponse(run.snapshot) } }
-    if (run.candidate) return { state: 'conflict', message: 'The original candidate became ready before a matching cancellation was recorded.', result: describe(run) }
+    if (run.candidate) return { state: 'conflict', message: 'The original candidate became ready before a matching cancellation was recorded.', result: await describe(run) }
     return undefined
   }
   if (action === 'end') return run.snapshot.events.some(event => event.type === 'run.cancelled' && event.payload.operationFingerprint === operationFingerprint)
-    ? { state: 'cancelled', result: describe(run) } : undefined
+    ? { state: 'cancelled', result: await describe(run) } : undefined
   const conversation = await readAgentEvents(run.channel.conversationId!, run.channel.scope)
   if (action === 'resume') {
     const proof = conversation.some(event => {
@@ -420,7 +450,7 @@ export async function recoverMcpHistoryRun(owner: Owner, kind: HistoryRunKind, r
   })
   if (!proof || (action === 'adopt' && !run.step?.adoptionHash)) return undefined
   const stored = parseAgentEventPayload<{ candidateHash?: string }>(proof, {})
-  const result = { ...describe(run), action, authorEventId: proof.id!, appliedCandidateHash: stored.candidateHash ?? run.step?.candidateHash }
+  const result = { ...await describe(run), action, authorEventId: proof.id!, appliedCandidateHash: stored.candidateHash ?? run.step?.candidateHash }
   if (action !== 'adopt') return { state: 'completed', result }
   if (run.selection.kind === 'event') {
     const snapshot = parseHistoryEventCreationSnapshotV1(candidate.payload.baseSnapshot)
@@ -432,12 +462,16 @@ export async function recoverMcpHistoryRun(owner: Owner, kind: HistoryRunKind, r
     const readback = await readMcpHistoryKeywordResult(run.selection.request, candidate.payload.baseSnapshot, candidate.draft)
     return { state: 'committed', result: { ...result, ...readback } }
   }
+  if (run.selection.kind === 'power') {
+    const readback = await readMcpPowerRunResult(owner, run.channel.worldGroupId, candidate.payload.baseSnapshot, candidate.draft)
+    return { state: 'committed', result: { ...result, ...readback } }
+  }
   const liveStateMatches = await historyTextCandidateMatchesBusinessV1({ scope: run.channel.scope, worldGroupId: run.channel.worldGroupId,
     snapshot: parseHistoryTextSnapshotV1(candidate.payload.baseSnapshot), draft: candidate.draft }).catch(() => false)
   return { state: 'committed', result: { ...result, liveStateMatches } }
 }
 
-export async function changeMcpHistoryRun(owner: Owner, auth: McpAuthorization, kind: HistoryRunKind, input: Change, prepared: HistoryRunChangeReview,
+export async function changeMcpWorldOriginRun(owner: Owner, auth: McpAuthorization, kind: WorldOriginRunKind, input: Change, prepared: WorldOriginRunChangeReview,
   model: Model | undefined, operationId: string,
 ): Promise<McpResult> {
   const { change } = input
@@ -455,21 +489,21 @@ export async function changeMcpHistoryRun(owner: Owner, auth: McpAuthorization, 
   const { run } = await readChange(owner, kind, input)
   const { channel } = run
   await assertWorkspaceCommitAuthority(auth)
-  return withHistoryRun(channel, auth, async (signal, bindRun) => {
+  return withWorldOriginRun(channel, auth, async (signal, bindRun) => {
     const current = (await readChange(owner, kind, input)).run
     const scope = current.channel.scope
     const assertCommitAuthority = writer(auth)
     const operationFingerprint = await fingerprint(operationId, kind)
     if (change.kind === 'end') {
       await appendAgentRunEventV1({ scope, runId: input.runId, expectedLastSequence: input.expectedLastSequence, type: 'run.cancelled',
-        payload: { reason: 'author-ended-history-drafting', operationFingerprint }, assertCommitAuthority })
+        payload: { reason: kind === 'power' ? 'author-ended-power-drafting' : 'author-ended-history-drafting', operationFingerprint }, assertCommitAuthority })
     } else if (change.kind === 'resume') {
       bindRun(input.runId)
       const assertMayDispatch = async () => { signal.throwIfAborted(); await assertWorkspaceCommitAuthority(auth); await assertMcpModelUnchanged(model) }
       await assertMayDispatch()
       await runMasterWithWorldviewV2({ scope, worldGroupId: channel.worldGroupId, runId: input.runId, signal, authority: { assertMayDispatch } })
       await appendAgentEvent({ scope, projectId: scope.projectId, conversationId: channel.conversationId!, durableRunId: input.runId, kind: 'task',
-        content: '作者从原有检查点恢复了历史任务。', payload: { operationFingerprint, resumedFromSequence: input.expectedLastSequence },
+        content: kind === 'power' ? '作者从原有检查点恢复了力量任务。' : '作者从原有检查点恢复了历史任务。', payload: { operationFingerprint, resumedFromSequence: input.expectedLastSequence },
         authority: { assertCommitAuthority } })
     } else {
       const candidateEventId = current.candidate!.event.id!
@@ -483,17 +517,20 @@ export async function changeMcpHistoryRun(owner: Owner, auth: McpAuthorization, 
           revisionProof: { expectedCandidateHash: change.candidateHash, expectedLastSequence: input.expectedLastSequence,
             assertCommitAuthority, async recordRevision(candidateHash) {
               await appendAgentEvent({ scope, projectId: scope.projectId, conversationId, durableRunId: input.runId, kind: 'task',
-                content: '作者已编辑原历史候选。', payload: { candidateEventId, decision: 'revised', operationFingerprint, candidateHash } })
+                content: kind === 'power' ? '作者已编辑原力量候选。' : '作者已编辑原历史候选。', payload: { candidateEventId, decision: 'revised', operationFingerprint, candidateHash } })
             } },
         })
       } else if (change.kind === 'reject') await rejectMasterWithWorldviewV2(ref)
       else {
         await adoptMasterWithWorldviewV2(ref)
         await verifyMasterWithWorldviewV2({ scope, runId: input.runId })
+        if (current.selection.kind === 'power') {
+          await refreshMcpPowerStores(owner.scope, channel.worldGroupId, current.selection.request.target.table).catch(() => undefined)
+        }
       }
     }
     await assertWorkspaceCommitAuthority(auth)
-    return await recoverMcpHistoryRun(owner, kind, input.runId, operationId, { action: change.kind, sequence: input.expectedLastSequence })
+    return await recoverMcpWorldOriginRun(owner, kind, input.runId, operationId, { action: change.kind, sequence: input.expectedLastSequence })
       ?? { state: 'needs_verification' }
   })
 }
