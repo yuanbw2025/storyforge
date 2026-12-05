@@ -287,9 +287,9 @@ function parseCommand(value: OnlineRoomCommandV1): OnlineRoomCommandV1 {
   };
 }
 
-function authorize(
+export function assertOnlineRoomCommandRoleV1(
   member: OnlineRoomMemberV1,
-  command: OnlineRoomCommandV1,
+  command: Pick<OnlineRoomCommandV1, 'kind' | 'actorKey'>,
 ): void {
   if (member.role === "spectator" && command.kind !== "chat.message") {
     fail("forbidden", "观战者不能提交游戏命令");
@@ -781,7 +781,7 @@ export class AuthoritativeOnlineRoomV1 {
         command.memberId,
         command.authToken,
       );
-      authorize(member, command);
+      assertOnlineRoomCommandRoleV1(member, command);
       const fingerprint = await hashCanonicalValue({
         ...command,
         authToken: undefined,

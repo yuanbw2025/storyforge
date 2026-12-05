@@ -61,4 +61,47 @@ describe('SFQA115: definitive rejection cannot permanently block an outbox', () 
     expect(history).toEqual(['accepted.request'])
     expect(transport.submit).toHaveBeenCalledTimes(1)
   })
+
+  it('does not rebase an explicitly reviewed cursor after the authority rejects it as stale', async () => {
+    const { client, transport, history } = await fixture()
+    await client.connect()
+    vi.mocked(transport.submit).mockRejectedValueOnce(new OnlineRoomAuthorityError('stale_cursor', 'The room advanced.'))
+    await expect(client.enqueue({ requestId: 'exact.stale', kind: 'chat.message', payload: { text: 'Stale' }, expectedSequence: 0 }))
+      .rejects.toMatchObject({ code: 'stale_cursor', requestId: 'exact.stale' })
+    expect(transport.submit).toHaveBeenCalledTimes(1)
+    expect(transport.reconnect).toHaveBeenCalledTimes(1)
+    expect(client.inspect().pendingRequestIds).toEqual([])
+    await client.enqueue({ requestId: 'exact.updated', kind: 'chat.message', payload: { text: 'Updated' }, expectedSequence: 0 })
+    expect(history).toEqual(['exact.updated'])
+    expect(client.readReceipt('exact.updated')).toMatchObject({ requestId: 'exact.updated', acceptedSequence: 1 })
+  })
+
+  it('drops an undispatched command when its approval is revoked while offline', async () => {
+    const { client, transport } = await fixture()
+    let allowed = true
+    await client.enqueue({ requestId: 'offline.revoked', kind: 'chat.message', payload: {}, expectedSequence: 0,
+      assertMaySend: () => { if (!allowed) throw new Error('Approval revoked') } })
+    allowed = false
+    await expect(client.connect()).rejects.toThrow('Approval revoked')
+    expect(transport.submit).not.toHaveBeenCalled()
+    expect(client.inspect().pendingRequestIds).toEqual([])
+  })
+
+  it('removes cached private events from the previous role when the server changes the seat', async () => {
+    let transferred = false
+    const client = new OnlineRoomClientV1({ roomId: 'role.room', releaseHash: 'a'.repeat(64),
+      memberId: 'same.account', authToken: 'fixture-credential', actorKey: null }, {
+      submit: async () => { throw new Error('No command expected') },
+      reconnect: async () => ({ cursor: transferred ? 2 : 1,
+        member: { memberId: 'same.account', displayName: 'Fixture', role: transferred ? 'player' : 'gm',
+          actorKey: transferred ? 'player.1' : null, connected: true, joinedAt: 1, lastSeenAt: 2 },
+        events: [{ sequence: transferred ? 2 : 1, eventType: 'role.fixture', publicPayload: {},
+          privatePayload: { note: transferred ? 'player-view' : 'gm-only' }, resultingStateHash: 'b'.repeat(64), createdAt: 1 }], projection: {},
+      }),
+    })
+    expect((await client.connect()).events[0].privatePayload).toEqual({ note: 'gm-only' })
+    transferred = true
+    const updated = await client.recover()
+    expect(updated.events.map(event => event.privatePayload)).toEqual([null, { note: 'player-view' }])
+  })
 })

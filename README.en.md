@@ -194,6 +194,8 @@ Choose **Authorize feedback in this browser** to prepare a bug report or feature
 
 After opting into the experimental marketplace in a local development build, open **Community Marketplace → Group Center** to authorize public recruitment discovery or manage applications and seats for the current account. To prepare an accepted online seat, select the local tabletop Work with the matching published release. StoryForge opens that Work’s room page for the player to review and confirm joining. Account and invitation credentials stay in browser memory.
 
+When a hosted tabletop service is configured, choose **Authorize this online room** on the tabletop room page. The client can request entry with the details already entered in StoryForge, read the current seat’s projection and events, and submit author-approved room commands. Review the new cursor if the room advances. If a reply is lost, use the original request ID to recover the room receipt.
+
 #### Connect from another device
 
 On the data device, open **Settings → StoryForge MCP** and grant the required access. Pass `STORYFORGE_MCP_ENDPOINT` and `STORYFORGE_MCP_TOKEN` from the copied configuration to the remote service through the local process environment. Remote clients use the HTTPS MCP URL and sign in through your OAuth provider. Closing the authorizing window or revoking access in it stops remote delivery.

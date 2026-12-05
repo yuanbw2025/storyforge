@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   BookOpenText,
   Copy,
@@ -27,6 +27,10 @@ import {
 } from "../../lib/online/room-client";
 import type { OnlineRoomMemberV1 } from "../../lib/online/room-authority";
 import { parseOnlineTtrpgRoomProjectionV1 } from "../../lib/online/ttrpg-projection";
+import { hashCanonicalValueInTransactionV1 } from '../../lib/agent/run/hash';
+import { registerMountedOnlineRoom, type MountedOnlineRoom, type OnlineRoomSetupMode, type OnlineRoomSetupReview } from '../../lib/online/mounted-room';
+import type { WorkspaceScope } from '../../lib/types';
+import { StoryForgeMcpOnlineRoom } from '../settings/StoryForgeMcp';
 import {
   currentProductPlatformEnvironmentV1,
   evaluateProductPlatformCapabilityV1,
@@ -86,6 +90,8 @@ export default function TtrpgOnlineRoomPanel(props: {
   initialHandoff?: OnlineRoomJoinHandoffV1 | null;
   onInitialHandoffConsumed?: () => void;
   publicPresentation?: boolean;
+  workspaceScope?: WorkspaceScope;
+  sessionId?: number;
 }) {
   const transport = useMemo(
     () =>
@@ -94,11 +100,14 @@ export default function TtrpgOnlineRoomPanel(props: {
         : props.transport,
     [props.transport],
   );
-  // Stable for the mounted provisioning attempt. If the server commits a room
-  // but the HTTP response is lost, retrying must not silently mint a new create
-  // request and strand the GM credential.
-  const createRequestIdRef = useRef(`create.${crypto.randomUUID()}`);
-  const joinRequestIdRef = useRef(`join.${crypto.randomUUID()}`);
+  const capabilityDecision = evaluateProductPlatformCapabilityV1('online-authoritative-room', {
+    environment: currentProductPlatformEnvironmentV1(), experimentalProject: false, authorOptIn: false,
+    onlineServiceConfigured: Boolean(transport), aiGmBetaGatePassed: false,
+  });
+  const setupAttempts = useRef(new Map<string, string>());
+  const performingRef = useRef(false);
+  const latestRoomPort = useRef<Omit<MountedOnlineRoom, 'scope' | 'sessionId' | 'releaseHash'> | null>(null);
+  const [onlineBindingKey] = useState(() => crypto.randomUUID());
   const clientRef = useRef<OnlineRoomClientV1 | null>(null);
   const credentialsRef = useRef<OnlineRoomCredentialBundleV1 | null>(null);
   const appliedHandoffRef = useRef("");
@@ -273,17 +282,22 @@ export default function TtrpgOnlineRoomPanel(props: {
     };
   }, [snapshot?.connection, snapshot?.cursor, transport]);
 
-  const run = async (operation: () => Promise<void>) => {
+  const performOperation = async <T,>(operation: () => Promise<T>) => {
+    if (performingRef.current) throw new Error('在线房间已有操作正在处理。');
+    performingRef.current = true;
     setBusy(true);
     setError("");
     try {
-      await operation();
+      return await operation();
     } catch (cause) {
       setError(displayError(cause));
+      throw cause;
     } finally {
+      performingRef.current = false;
       setBusy(false);
     }
   };
+  const run = (operation: () => Promise<unknown>) => performOperation(operation).then(() => {}, () => {});
   const connectCredentials = async (
     credentials: OnlineRoomCredentialBundleV1,
   ) => {
@@ -314,6 +328,104 @@ export default function TtrpgOnlineRoomPanel(props: {
     if (!client) throw new Error("请先创建或加入在线房间。");
     setSnapshot(await client.enqueue({ kind, payload, actorKey }));
   };
+
+  function readOnlineRoom() {
+    const active = clientRef.current?.inspect() ?? null;
+    const credentials = credentialsRef.current;
+    return { roomId: credentials?.roomId ?? roomId.trim(), member: active?.member ?? credentials?.member ?? null, snapshot: active };
+  }
+
+  function reviewSetup(mode: OnlineRoomSetupMode): OnlineRoomSetupReview {
+    const cleanRoomId = roomId.trim();
+    const cleanName = displayName.trim();
+    const hasAccount = Boolean(creatorAccessToken.trim());
+    const selectedCharacterKeys = mode === 'create' ? [...props.selectedCharacterKeys] : [];
+    const revision = hashCanonicalValueInTransactionV1({ mode, roomId: cleanRoomId, releaseHash: props.releaseHash,
+      account: creatorAccessToken, displayName: mode === 'resume' ? '' : cleanName, selectedCharacterKeys,
+      invite: mode === 'join' ? [inviteId.trim(), inviteToken] : null });
+    let requestId = setupAttempts.current.get(revision);
+    if (!requestId) {
+      requestId = `${mode}.${crypto.randomUUID()}`;
+      if (setupAttempts.current.size >= 32) setupAttempts.current.delete(setupAttempts.current.keys().next().value!);
+      setupAttempts.current.set(revision, requestId);
+    }
+    const ready = !credentialsRef.current && Boolean(cleanRoomId && hasAccount && (mode === 'resume' || cleanName)
+      && (mode !== 'join' || inviteId.trim() && inviteToken));
+    return { mode, roomId: cleanRoomId, displayName: mode === 'resume' ? '' : cleanName, releaseHash: props.releaseHash,
+      selectedCharacterKeys, ready, revision, requestId };
+  }
+
+  async function connectFromForm(review: OnlineRoomSetupReview, assertMaySend?: () => void) {
+    const current = reviewSetup(review.mode);
+    if (!transport || !capabilityDecision.enabled || !current.ready || current.revision !== review.revision || current.requestId !== review.requestId) {
+      throw new Error('在线房间资料已变化，请重新核对。');
+    }
+    assertMaySend?.();
+    const credentials = review.mode === 'create' ? await transport.createRoom({
+      requestId: review.requestId, roomId: review.roomId, releaseHash: review.releaseHash,
+      selectedCharacterKeys: [...review.selectedCharacterKeys], creatorAccessToken, gmDisplayName: review.displayName,
+    }) : review.mode === 'join' ? await transport.joinAuthenticatedRoom({
+      requestId: review.requestId, roomId: review.roomId, inviteId: inviteId.trim(), inviteToken,
+      memberAccessToken: creatorAccessToken, displayName: review.displayName,
+    }) : await transport.resumeAuthenticatedRoom({ roomId: review.roomId, memberAccessToken: creatorAccessToken });
+    if (credentials.roomId !== review.roomId || credentials.releaseHash !== review.releaseHash) {
+      throw new Error('托管服务返回了其他房间或发行版本。');
+    }
+    setCreatorAccessToken('');
+    if (review.mode === 'join') {
+      setInviteToken('');
+      props.onInitialHandoffConsumed?.();
+    }
+    await connectCredentials(credentials);
+    return readOnlineRoom();
+  }
+
+  async function recoverRoom(assertMaySend?: () => void) {
+    const client = clientRef.current;
+    if (!client) throw new Error('请先连接在线房间。');
+    assertMaySend?.();
+    setSnapshot(await client.recover());
+    return readOnlineRoom();
+  }
+
+  async function leaveRoom(assertMaySend?: () => void) {
+    const client = clientRef.current;
+    if (!client) throw new Error('请先连接在线房间。');
+    assertMaySend?.();
+    await client.disconnect();
+    clientRef.current = null;
+    credentialsRef.current = null;
+    setSnapshot(null);
+    setIssuedInvite(null);
+  }
+
+  useLayoutEffect(() => {
+    latestRoomPort.current = {
+      read: readOnlineRoom, reviewSetup,
+      connect: (review, authorize) => performOperation(() => connectFromForm(review, authorize)),
+      submit: input => performOperation(async () => {
+        const client = clientRef.current;
+        if (!client) throw new Error('请先连接在线房间。');
+        setSnapshot(await client.enqueue(input));
+        return readOnlineRoom();
+      }),
+      readReceipt: id => clientRef.current?.readReceipt(id) ?? null,
+      resume: authorize => performOperation(() => recoverRoom(authorize)),
+      disconnect: authorize => performOperation(() => leaveRoom(authorize)),
+    };
+  });
+  const { projectId, worldId, workId } = props.workspaceScope ?? {};
+  const mayRegister = capabilityDecision.enabled && Boolean(transport) && !props.publicPresentation;
+  useLayoutEffect(() => {
+    if (!mayRegister || !projectId || !worldId || !workId || !props.sessionId) return;
+    return registerMountedOnlineRoom(onlineBindingKey, {
+      scope: { projectId, worldId, workId }, sessionId: props.sessionId, releaseHash: props.releaseHash,
+      read: () => latestRoomPort.current!.read(), reviewSetup: mode => latestRoomPort.current!.reviewSetup(mode),
+      connect: (review, authorize) => latestRoomPort.current!.connect(review, authorize),
+      submit: input => latestRoomPort.current!.submit(input), readReceipt: id => latestRoomPort.current!.readReceipt(id),
+      resume: authorize => latestRoomPort.current!.resume(authorize), disconnect: authorize => latestRoomPort.current!.disconnect(authorize),
+    });
+  }, [mayRegister, onlineBindingKey, projectId, worldId, workId, props.sessionId, props.releaseHash]);
 
   if (props.publicPresentation) {
     return (
@@ -351,16 +463,6 @@ export default function TtrpgOnlineRoomPanel(props: {
     );
   }
 
-  const capabilityDecision = evaluateProductPlatformCapabilityV1(
-    "online-authoritative-room",
-    {
-      environment: currentProductPlatformEnvironmentV1(),
-      experimentalProject: false,
-      authorOptIn: false,
-      onlineServiceConfigured: true,
-      aiGmBetaGatePassed: false,
-    },
-  );
   if (!capabilityDecision.enabled) {
     return (
       <section
@@ -508,6 +610,7 @@ export default function TtrpgOnlineRoomPanel(props: {
           {snapshot ? ` · #${snapshot.cursor}` : ""}
         </span>
       </div>
+      {mayRegister && props.sessionId && props.workspaceScope && <StoryForgeMcpOnlineRoom bindingKey={onlineBindingKey} roomId={roomId.trim()} />}
 
       {!member && props.initialHandoff?.releaseHash === props.releaseHash && (
         <p
@@ -524,18 +627,7 @@ export default function TtrpgOnlineRoomPanel(props: {
             className="rounded border border-border bg-bg-surface p-3"
             onSubmit={(event) => {
               event.preventDefault();
-              void run(async () => {
-                const credentials = await transport.createRoom({
-                  requestId: createRequestIdRef.current,
-                  roomId: roomId.trim(),
-                  releaseHash: props.releaseHash,
-                  selectedCharacterKeys: props.selectedCharacterKeys,
-                  creatorAccessToken,
-                  gmDisplayName: displayName.trim(),
-                });
-                setCreatorAccessToken("");
-                await connectCredentials(credentials);
-              });
+              void run(() => connectFromForm(reviewSetup('create')));
             }}
           >
             <strong className="text-xs text-text-primary">创建房间</strong>
@@ -584,20 +676,7 @@ export default function TtrpgOnlineRoomPanel(props: {
             className="rounded border border-border bg-bg-surface p-3"
             onSubmit={(event) => {
               event.preventDefault();
-              void run(async () => {
-                const credentials = await transport.joinAuthenticatedRoom({
-                  requestId: joinRequestIdRef.current,
-                  roomId: roomId.trim(),
-                  inviteId: inviteId.trim(),
-                  inviteToken,
-                  memberAccessToken: creatorAccessToken,
-                  displayName: displayName.trim(),
-                });
-                setInviteToken("");
-                setCreatorAccessToken("");
-                await connectCredentials(credentials);
-                props.onInitialHandoffConsumed?.();
-              });
+              void run(() => connectFromForm(reviewSetup('join')));
             }}
           >
             <strong className="text-xs text-text-primary">
@@ -662,18 +741,7 @@ export default function TtrpgOnlineRoomPanel(props: {
               <button
                 type="button"
                 disabled={busy || !roomId.trim() || !creatorAccessToken.trim()}
-                onClick={() =>
-                  void run(async () => {
-                    const credentials = await transport.resumeAuthenticatedRoom(
-                      {
-                        roomId: roomId.trim(),
-                        memberAccessToken: creatorAccessToken,
-                      },
-                    );
-                    setCreatorAccessToken("");
-                    await connectCredentials(credentials);
-                  })
-                }
+                onClick={() => void run(() => connectFromForm(reviewSetup('resume')))}
                 className="rounded border border-border px-3 py-1.5 text-xs text-text-secondary disabled:opacity-40"
               >
                 恢复账号席位
@@ -698,11 +766,7 @@ export default function TtrpgOnlineRoomPanel(props: {
             <div className="ml-auto flex gap-1">
               <button
                 disabled={busy}
-                onClick={() =>
-                  void run(async () => {
-                    setSnapshot(await clientRef.current!.recover());
-                  })
-                }
+                onClick={() => void run(() => recoverRoom())}
                 className="rounded border border-border p-1.5"
                 aria-label="重新同步房间"
               >
@@ -710,15 +774,7 @@ export default function TtrpgOnlineRoomPanel(props: {
               </button>
               <button
                 disabled={busy}
-                onClick={() =>
-                  void run(async () => {
-                    await clientRef.current!.disconnect();
-                    clientRef.current = null;
-                    credentialsRef.current = null;
-                    setSnapshot(null);
-                    setIssuedInvite(null);
-                  })
-                }
+                onClick={() => void run(() => leaveRoom())}
                 className="rounded border border-border p-1.5"
                 aria-label="离开在线房间"
               >

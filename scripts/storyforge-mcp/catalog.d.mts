@@ -26,6 +26,7 @@ import type { TextOpenWorldCreatorEditPatchOperationV1 } from '../../src/lib/ope
 import type { CharacterLifecycleTaskInputV1 } from '../../src/lib/agent/character-lifecycle-copilot'
 import type { WorkspaceDeletionTargetV1 } from '../../src/lib/types/project'
 import type { Json } from '../../src/lib/extensions/types'
+import type { OnlineRoomCommandKindV1 } from '../../src/lib/online/room-authority'
 
 type CreatorEditKey = { productionId: number; buildId: number; snapshotHash: string; artifactKey: string; entityIdentity: string | null }
 
@@ -34,7 +35,7 @@ type CreatorMediaPlanInput = { productionId: number; buildId: number; mediaRequi
     source: string; license: string; rightsBasis: TextOpenWorldCreatorMediaRightsBasisV1; rightsNote: string }
     | { mode: 'provider-generate'; maximumCostUsd: number; providerBoundAt?: number } }
 
-export type McpGrantScope = 'library' | 'project-create' | 'project-import' | 'workspace-read' | 'workspace-author' | 'workspace-lifecycle' | 'device-appearance' | 'device-model-config' | 'device-cloud-backup' | 'device-community-works' | 'community-lfg-discovery' | 'community-lfg-account' | 'device-feedback' | 'device-prompt-assets' | 'device-example-play' | 'device-workshop'
+export type McpGrantScope = 'library' | 'project-create' | 'project-import' | 'workspace-read' | 'workspace-author' | 'workspace-lifecycle' | 'device-appearance' | 'device-model-config' | 'device-cloud-backup' | 'device-community-works' | 'community-lfg-discovery' | 'community-lfg-account' | 'workspace-ttrpg-online' | 'device-feedback' | 'device-prompt-assets' | 'device-example-play' | 'device-workshop'
 export const MCP_GRANT_SCOPES: readonly McpGrantScope[]
 
 type RequestKey = { requestKey: string }
@@ -444,6 +445,12 @@ export interface McpToolArguments {
     | { kind: 'promote'; postId: string; absentApplicationId: string; replacementApplicationId: string }
     | { kind: 'bind'; postId: string; releaseHash: string; roomId: string; bindings: { applicationId: string; actorKey: string }[] } }
   storyforge_community_lfg_prepare_room: RequestKey & { applicationId: string; releaseHash: string }
+  storyforge_ttrpg_online_room_status: { sessionId?: number; roomId?: string }
+  storyforge_ttrpg_online_room_events: { sessionId: number; roomId: string; afterSequence?: number; limit?: number }
+  storyforge_ttrpg_online_room_connect: RequestKey & { sessionId: number; roomId: string; mode: 'create' | 'join' | 'resume' }
+  storyforge_ttrpg_online_room_command: RequestKey & { sessionId: number; roomId: string;
+    expectedCursor: number; kind: OnlineRoomCommandKindV1; actorKey?: string | null; payload: Record<string, unknown> }
+  storyforge_ttrpg_online_room_connection: RequestKey & { sessionId: number; roomId: string; action: 'recover' | 'leave' }
   storyforge_device_feedback_list: Record<string, never>
   storyforge_device_feedback_get: { feedbackId: string }
   storyforge_device_feedback_submit: RequestKey & { screenshotCount?: number; followup?: boolean; recoverOperationId?: string;

@@ -23,8 +23,9 @@ export default function AuthorPlayer({
   const key: unknown = location.state?.onlineHandoffKey;
   const roomEntry = readCommunityRoomEntry(key, scope, sessionId);
   const [usedRoom, setUsedRoom] = useState<{ key: string; sessionId: number; worldGroupId: number | null } | null>(null);
+  const connectedHandoff = usedRoom?.key === key && usedRoom?.sessionId === sessionId ? usedRoom : null;
   const onlineHandoff = roomEntry?.handoff;
-  const worldGroupId = (roomEntry ?? (usedRoom?.key === key && usedRoom?.sessionId === sessionId ? usedRoom : null))?.worldGroupId ?? null;
+  const worldGroupId = (roomEntry ?? connectedHandoff)?.worldGroupId ?? null;
   const [releases, setReleases] = useState<ProductRelease[]>([]),
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
@@ -100,6 +101,7 @@ export default function AuthorPlayer({
           workspaceScope={scope}
           initialSessionId={sessionId}
           initialOnlineHandoff={onlineHandoff}
+          keepOnlineRoomOpen={Boolean(roomEntry || connectedHandoff)}
           onOnlineHandoffConsumed={() => {
             if (!roomEntry) return;
             setUsedRoom({ key: roomEntry.key, sessionId: roomEntry.sessionId, worldGroupId: roomEntry.worldGroupId });

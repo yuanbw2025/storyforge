@@ -25,6 +25,7 @@ export default function TtrpgRuntimePanel(props: {
   workspaceScope: WorkspaceScope
   initialSessionId?: number | null
   initialOnlineHandoff?: OnlineRoomJoinHandoffV1 | null
+  keepOnlineRoomOpen?: boolean
   onOnlineHandoffConsumed?: () => void
 }) {
   const store = useTtrpgRuntimePlayerStore()
@@ -135,6 +136,7 @@ export default function TtrpgRuntimePanel(props: {
           onRestoreCheckpoint={checkpointId => selectChild(store.restoreCheckpoint(checkpointId))}
           onChanged={() => store.select(selected.id!)}
           initialOnlineHandoff={props.initialOnlineHandoff}
+          keepOnlineRoomOpen={props.keepOnlineRoomOpen}
           onOnlineHandoffConsumed={props.onOnlineHandoffConsumed}
         />}
       </div> : <div className="rounded border border-danger/30 bg-danger/10 p-4 text-sm text-danger">该存档缺少正式跑团产品状态，已被拒绝进入运行界面。请从 ProductRelease 重新创建实例。</div>}

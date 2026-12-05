@@ -1,0 +1,48 @@
+import type { WorkspaceScope } from '../types'
+import type { OnlineRoomCommandKindV1, OnlineRoomCommandReceiptV1, OnlineRoomMemberV1 } from './room-authority'
+import type { OnlineRoomClientProjectionV1 } from './room-client'
+
+export type OnlineRoomSetupMode = 'create' | 'join' | 'resume'
+
+export interface OnlineRoomSetupReview {
+  mode: OnlineRoomSetupMode
+  ready: boolean
+  roomId: string
+  displayName: string
+  releaseHash: string
+  revision: string
+  requestId: string
+  selectedCharacterKeys: readonly string[]
+}
+
+export interface OnlineRoomPanelRead {
+  roomId: string
+  member: OnlineRoomMemberV1 | null
+  snapshot: OnlineRoomClientProjectionV1 | null
+}
+
+export interface MountedOnlineRoom {
+  scope: WorkspaceScope
+  sessionId: number
+  releaseHash: string
+  read(): OnlineRoomPanelRead
+  reviewSetup(mode: OnlineRoomSetupMode): OnlineRoomSetupReview
+  connect(review: OnlineRoomSetupReview, assertMaySend: () => void): Promise<OnlineRoomPanelRead>
+  submit(input: { kind: OnlineRoomCommandKindV1; payload: object; actorKey: string | null; requestId: string;
+    expectedSequence: number; assertMaySend: () => void }): Promise<OnlineRoomPanelRead>
+  readReceipt(id: string): OnlineRoomCommandReceiptV1 | null
+  resume(assertMaySend: () => void): Promise<OnlineRoomPanelRead>
+  disconnect(assertMaySend: () => void): Promise<void>
+}
+
+// A registered delegate belongs to its currently mounted tabletop. It never exposes connection credentials.
+const mountedRooms = new Map<string, MountedOnlineRoom>()
+
+export function registerMountedOnlineRoom(key: string, room: MountedOnlineRoom) {
+  mountedRooms.set(key, room)
+  return () => { if (mountedRooms.get(key) === room) mountedRooms.delete(key) }
+}
+
+export function readMountedOnlineRoom(key: string) {
+  return mountedRooms.get(key)
+}

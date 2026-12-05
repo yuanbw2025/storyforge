@@ -249,6 +249,7 @@ export default function TtrpgCampaignGuide(props: {
   onRestoreCheckpoint: (checkpointId: number) => Promise<number>;
   onChanged: () => Promise<void>;
   initialOnlineHandoff?: OnlineRoomJoinHandoffV1 | null;
+  keepOnlineRoomOpen?: boolean;
   onOnlineHandoffConsumed?: () => void;
 }) {
   const [frozen, setFrozen] = useState<FrozenCampaignView | null>(null);
@@ -1620,9 +1621,12 @@ export default function TtrpgCampaignGuide(props: {
         {props.panel === "room" && frozen.onlineReleaseHash == null && <p>在线房间需要已发布战役。当前是制作预览，可先进行本地试玩。</p>}
         {(!props.panel || props.panel === "room") && frozen.onlineReleaseHash != null &&
           (product.sessionZero.completed ||
+            props.keepOnlineRoomOpen ||
             props.initialOnlineHandoff != null) && (
             <TtrpgOnlineRoomPanel
               releaseHash={frozen.onlineReleaseHash}
+              workspaceScope={props.workspaceScope}
+              sessionId={props.session.id}
               selectedCharacterKeys={[
                 ...new Set([
                   ...product.sessionZero.selectedCharacterKeys,

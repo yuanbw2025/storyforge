@@ -10,7 +10,7 @@ import { listMcpTools } from './catalog.mjs'
 import { createStoryForgeMcpHttpHandler, SOURCE_MCP_PATH } from './http.mjs'
 import { WORKSHOP_TOOL_CHUNK_SIZE } from './workshop-tools.mjs'
 
-test('community recruitment grants expose exact public, account and tabletop scopes', t => {
+test('community and mounted tabletop grants expose only their exact authorized scopes', t => {
   const broker = createStoryForgeMcpBroker()
   t.after(() => broker.close())
   const owner = 'community-test-window'
@@ -27,6 +27,12 @@ test('community recruitment grants expose exact public, account and tabletop sco
   assert.ok(!names('community-lfg-account', 'platform.marketplace').includes('storyforge_community_lfg_prepare_room'))
   assert.ok(names('community-lfg-account', 'upper.ttrpg').includes('storyforge_community_lfg_prepare_room'))
   assert.deepEqual(names('workspace-author', 'upper.ttrpg'), [])
+  assert.throws(() => broker.open(owner, 'workspace-ttrpg-online', 'platform.marketplace'))
+  assert.throws(() => broker.open(owner, 'workspace-ttrpg-online'))
+  assert.ok(broker.open(owner, 'workspace-ttrpg-online', 'upper.ttrpg').accessToken)
+  const mounted = listMcpTools('workspace-ttrpg-online', 'upper.ttrpg').map(tool => tool.name)
+  assert.equal(mounted.filter(name => name.startsWith('storyforge_ttrpg_online_room_')).length, 5)
+  assert.ok(!mounted.includes('storyforge_community_lfg_change'))
 })
 
 test('SDK stdio discovery and delivery use separate, scope-bound window and agent tokens', async t => {

@@ -26,6 +26,7 @@ export interface McpAuthorization {
   product?: StoryForgeProductIdV1
   communityAccountId?: string
   communityRecruitment?: import('./community-recruitment').McpCommunityRecruitment
+  onlineRoom?: import('./online-room').McpOnlineRoomGrant
   narrativePreview?: boolean
   /** Internal player binding derived only after a native built-in release and save are verified. */
   builtinRuntime?: { sessionId: number; productReleaseId: number; runtimeSourceHash: string }

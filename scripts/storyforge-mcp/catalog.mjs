@@ -12,11 +12,12 @@ const cloudBackup = ['device-cloud-backup']
 const communityWorks = ['device-community-works']
 const communityRecruitment = ['community-lfg-discovery', 'community-lfg-account']
 const communityRecruitmentAccount = ['community-lfg-account']
+const onlineTabletop = ['workspace-ttrpg-online']
 const feedback = ['device-feedback']
 const promptAssets = ['device-prompt-assets']
 const examples = ['device-example-play']
 const workshop = ['device-workshop']
-export const MCP_GRANT_SCOPES = Object.freeze([...library, ...creation, ...imports, ...workspace, ...lifecycle, ...appearance, ...modelConfig, ...cloudBackup, ...communityWorks, ...communityRecruitment, ...feedback, ...promptAssets, ...examples, ...workshop])
+export const MCP_GRANT_SCOPES = Object.freeze([...library, ...creation, ...imports, ...workspace, ...lifecycle, ...appearance, ...modelConfig, ...cloudBackup, ...communityWorks, ...communityRecruitment, ...onlineTabletop, ...feedback, ...promptAssets, ...examples, ...workshop])
 const id = z.number().int().min(1).max(Number.MAX_SAFE_INTEGER)
 const exampleId = z.enum(['mist-harbor-avg', 'mist-harbor-adventure', 'salt-ridge', 'tidemark-echo', 'tidemark', 'aphelion'])
 const hash = z.string().regex(/^[a-f0-9]{64}$/)
@@ -50,6 +51,14 @@ const communityLfgAction = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('promote'), ...lfgPost, absentApplicationId: lfgId, replacementApplicationId: lfgId }),
   z.strictObject({ kind: z.literal('bind'), ...lfgPost, releaseHash: hash, roomId: lfgId,
     bindings: z.array(z.strictObject({ applicationId: lfgId, actorKey: lfgId })).min(1).max(20) }),
+])
+const onlineTabletopTarget = { sessionId: id, roomId: lfgId }
+const onlineCursor = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER)
+const onlineTabletopCommand = z.enum([
+  'safety.pause', 'safety.resume', 'scene.open', 'clue.reveal', 'ending.choose', 'gm.narrate', 'intent.submit',
+  'rule.action', 'human.response', 'item.command', 'rest.complete', 'effects.apply', 'effects.choice.propose',
+  'effects.choice.resolve', 'campaign.session.start', 'campaign.session.complete', 'ai.player.run', 'ai.gm.act', 'ai.gm.narrate',
+  'chat.message', 'dice.request', 'tabletop.move', 'tabletop.fog', 'tabletop.layer',
 ])
 const feedbackFields = {
   title: z.string().trim().min(2).max(160), module: z.string().trim().min(1).max(120),
@@ -984,6 +993,22 @@ const registry = Object.freeze({
   storyforge_community_lfg_prepare_room: tool(communityRecruitmentAccount, 'Open a tabletop room with the authorized account’s accepted seat',
     'Ask the author to prepare an accepted room handoff for the exact matching published tabletop Work. The invitation stays inside StoryForge for the player to confirm joining.',
     { requestKey, applicationId: lfgId, releaseHash: hash }, { destructiveHint: false, openWorldHint: true }),
+  storyforge_ttrpg_online_room_status: tool(onlineTabletop, 'Read this mounted online tabletop room',
+    'Read the authorized seat and its current authoritative projection. A room without a connected seat returns local connection readiness.',
+    { sessionId: id.optional(), roomId: lfgId.optional() }, { readOnlyHint: true }),
+  storyforge_ttrpg_online_room_events: tool(onlineTabletop, 'Read this seat’s visible online tabletop events',
+    'Page the native replay as it was projected for this seat. Use the returned cursor and do not request another seat’s private state.',
+    { ...onlineTabletopTarget, afterSequence: onlineCursor.optional(), limit: z.number().int().min(1).max(50).optional() }, { readOnlyHint: true }),
+  storyforge_ttrpg_online_room_connect: tool(onlineTabletop, 'Connect the room from the authorized native tabletop form',
+    'Review a native create, invited join, or account-seat resume. Credentials and the invited seat are already entered in StoryForge and remain there.',
+    { requestKey, ...onlineTabletopTarget, mode: z.enum(['create', 'join', 'resume']) }, { destructiveHint: false, openWorldHint: true }),
+  storyforge_ttrpg_online_room_command: tool(onlineTabletop, 'Submit a native authoritative tabletop command as the mounted seat',
+    'Review the exact game command and native payload at the current cursor. For chat use text, dice use expression, and tabletop move uses tokenKey, x and y. Other kinds use their native room command payload. Players use their own actor, and a GM must identify the actor when the native command requires it.',
+    { requestKey, ...onlineTabletopTarget, expectedCursor: onlineCursor, kind: onlineTabletopCommand, actorKey: lfgId.nullable().optional(),
+      payload: z.record(z.string(), z.unknown()) }, { destructiveHint: true, openWorldHint: true }),
+  storyforge_ttrpg_online_room_connection: tool(onlineTabletop, 'Recover pending commands or leave the native online room',
+    'Review the mounted room and current outbox. Recovery uses the original native request IDs. Leaving releases this seat’s browser connection.',
+    { requestKey, ...onlineTabletopTarget, action: z.enum(['recover', 'leave']) }, { destructiveHint: true, openWorldHint: true }),
   storyforge_device_feedback_list: tool(feedback, 'List native feedback follow-ups in this browser',
     'Read summaries and revisions for the local My Feedback inbox. Follow-up credentials stay in StoryForge.', {}, { readOnlyHint: true }),
   storyforge_device_feedback_get: tool(feedback, 'Read a native feedback follow-up in this browser',
@@ -3194,6 +3219,7 @@ const productTools = /** @type {const} */ ([
   ['storyforge_document_reference_analysis_', ['independent.longform']],
   ['storyforge_community_work_', mapProducts],
   ['storyforge_community_lfg_prepare_room', ['upper.ttrpg']],
+  ['storyforge_ttrpg_online_room_', ['upper.ttrpg']],
   ['storyforge_work_chapter_save', ['independent.longform']],
   ['storyforge_work_chapter_open', ['independent.longform']],
   ['storyforge_work_append_original', ['independent.longform']],

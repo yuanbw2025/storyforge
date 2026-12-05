@@ -54,7 +54,7 @@ interface SettingsContext {
   connection: Connection | null
   notice: string
   busy: boolean
-  open: (scope: McpGrantScope, projectId?: number, recruitment?: CommunityRecruitmentDraft) => Promise<void>
+  open: (scope: McpGrantScope, projectId?: number, recruitment?: CommunityRecruitmentDraft, onlineBindingKey?: string) => Promise<void>
   disconnect: () => void
 }
 
@@ -140,6 +140,9 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_device_community_works_action: '撤回或申诉社区投稿',
   storyforge_community_lfg_change: '处理社区跑团招募',
   storyforge_community_lfg_prepare_room: '准备已接受邀请的在线房间',
+  storyforge_ttrpg_online_room_connect: '连接原生在线跑团房间',
+  storyforge_ttrpg_online_room_command: '用当前席位发送在线跑团命令',
+  storyforge_ttrpg_online_room_connection: '恢复或离开在线跑团房间',
   storyforge_device_feedback_submit: '向 StoryForge 维护者发送反馈',
   storyforge_device_feedback_action: '管理本机反馈进展',
   storyforge_device_cloud_backup_restore: '从 GitHub 账户恢复备份为新工作区',
@@ -603,6 +606,7 @@ const LOCAL_GRANT_TITLES: Partial<Record<McpGrantScope, { zh: string; en: string
   'device-community-works': { zh: '当前社区作品集账号的投稿', en: 'Submissions for the current community account' },
   'community-lfg-discovery': { zh: '社区公开招募', en: 'Public community recruitment' },
   'community-lfg-account': { zh: '当前账号的社区招募与在线席位', en: 'Recruitment and online seats for the current community account' },
+  'workspace-ttrpg-online': { zh: '当前在线跑团房间和席位', en: 'The current online tabletop room and seat' },
   'device-feedback': { zh: '本机反馈与处理进展', en: 'Feedback and follow-up in this browser' },
   'device-prompt-assets': { zh: '本机提示词模板与实验工作流', en: 'Local prompt templates and experiments' },
   'device-example-play': { zh: '本机内置作品游玩', en: 'Local built-in games' },
@@ -1215,6 +1219,12 @@ const COMMUNITY_LFG_ACTIONS = {
   attendance: { zh: '登记实际出席情况', en: 'Record attendance' },
   promote: { zh: '将候补补入正式席位', en: 'Promote waitlisted applicant' },
   bind: { zh: '向正式席位发放在线房间交接', en: 'Assign online handoffs to accepted seats' },
+}
+
+const ONLINE_SETUP_BUTTONS = {
+  create: { zh: '创建并连接', en: 'Create and connect' },
+  join: { zh: '加入并连接', en: 'Join and connect' },
+  resume: { zh: '恢复账号席位', en: 'Resume account seat' },
 }
 
 function CommunityLfgApproval({ review, zh }: { review: NonNullable<McpApproval['communityLfgChange']>; zh: boolean }) {
@@ -2772,6 +2782,21 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       <p>{zh ? 'StoryForge 将在跑团页加载获准的席位。请在跑团页核对房间并确认加入。'
         : 'StoryForge loads the accepted seat in the tabletop page. Review the room there and confirm joining.'}</p>
     </div>}
+    {approval.onlineSetup && <div className="mt-2 space-y-2 break-words text-sm">
+      <p>{approval.onlineSetup.workTitle} · {approval.onlineSetup.roomId}</p>
+      {approval.onlineSetup.displayName && <p>{zh ? '房间显示名' : 'Room display name'} · {approval.onlineSetup.displayName}</p>}
+      <p>{zh ? '战役发行版本' : 'Published campaign'} · <code>{approval.onlineSetup.releaseHash}</code></p>
+      {approval.onlineSetup.mode === 'create' && <p>{zh ? '选定角色' : 'Selected characters'} · {approval.onlineSetup.selectedCharacterKeys.join(' · ')}</p>}
+    </div>}
+    {approval.onlineCommand && <div className="mt-2 space-y-2 break-words text-sm">
+      <p>{approval.onlineCommand.room.roomId} · {approval.onlineCommand.room.member?.displayName} · {approval.onlineCommand.room.member?.role}</p>
+      <p>{approval.onlineCommand.kind} · {zh ? '游标' : 'Cursor'} #{approval.onlineCommand.cursor}{approval.onlineCommand.actorKey && ` · ${approval.onlineCommand.actorKey}`}</p>
+      <pre className="max-h-60 overflow-auto whitespace-pre-wrap">{JSON.stringify(approval.onlineCommand.payload, null, 2)}</pre>
+    </div>}
+    {approval.onlineConnection && <div className="mt-2 space-y-2 break-words text-sm">
+      <p>{approval.onlineConnection.roomId} · {approval.onlineConnection.member?.displayName} · {approval.onlineConnection.connection}</p>
+      {approval.onlineConnection.pendingRequestIds.length > 0 && <ul>{approval.onlineConnection.pendingRequestIds.map(requestId => <li key={requestId}>{requestId}</li>)}</ul>}
+    </div>}
     {approval.feedbackReport && <div className="mt-2 space-y-3 text-sm">
       <FeedbackReportPreview review={approval.feedbackReport} zh={zh} />
       {approval.feedbackReport.screenshotCount > 0 && <>
@@ -3001,6 +3026,10 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
               ? (zh ? '确认撤回投稿' : 'Withdraw submission') : (zh ? '确认提交申诉' : 'Submit appeal'))
             : approval.communityLfgChange ? COMMUNITY_LFG_ACTIONS[approval.communityLfgChange.action.kind][zh ? 'zh' : 'en']
             : approval.communityLfgRoom ? (zh ? '打开跑团页核对席位' : 'Open tabletop page to review the seat')
+            : approval.onlineSetup ? ONLINE_SETUP_BUTTONS[approval.onlineSetup.mode][zh ? 'zh' : 'en']
+            : approval.onlineCommand ? (zh ? '发送房间命令' : 'Send tabletop command')
+            : approval.onlineConnection ? (approval.onlineConnection.action === 'recover'
+              ? (zh ? '恢复房间连接' : 'Recover room connection') : (zh ? '确认离开房间' : 'Leave the room'))
             : approval.feedbackReport ? (zh ? '发送反馈' : 'Send feedback')
             : approval.feedbackAction ? FEEDBACK_ACTION_BUTTONS[approval.feedbackAction.action.kind][zh ? 'zh' : 'en']
             : approval.extensionChange ? EXTENSION_CHANGE_BUTTONS[approval.extensionChange.kind][zh ? 'zh' : 'en']
@@ -3265,7 +3294,7 @@ export default function StoryForgeMcpProvider({ children }: { children: ReactNod
     }
   }
 
-  async function open(capability: McpGrantScope, projectId?: number, recruitment?: CommunityRecruitmentDraft) {
+  async function open(capability: McpGrantScope, projectId?: number, recruitment?: CommunityRecruitmentDraft, onlineBindingKey?: string) {
     const actor = authorWindow.current
     if (!actor || opening.current || current.current) return
     opening.current = true
@@ -3274,11 +3303,17 @@ export default function StoryForgeMcpProvider({ children }: { children: ReactNod
     let authorized: Connection | undefined
     try {
       const grant = await prepareMcpGrant(capability, projectId)
-      let extra: Awaited<ReturnType<typeof import('../../lib/storyforge-mcp/community-recruitment').prepareCommunityRecruitmentGrant>> | undefined
+      let extra: Awaited<ReturnType<typeof import('../../lib/storyforge-mcp/community-recruitment').prepareCommunityRecruitmentGrant>>
+        | Awaited<ReturnType<typeof import('../../lib/storyforge-mcp/online-room').prepareMcpOnlineRoomGrant>> | undefined
       if (capability === 'community-lfg-discovery' || capability === 'community-lfg-account') {
         if (!recruitment) throw new Error('Select the community service in the StoryForge group center.')
         const { prepareCommunityRecruitmentGrant } = await import('../../lib/storyforge-mcp/community-recruitment')
         extra = await prepareCommunityRecruitmentGrant(capability, recruitment, readMcpAccount().id)
+      }
+      if (capability === 'workspace-ttrpg-online') {
+        if (!onlineBindingKey) throw new Error('Open the native tabletop room before authorizing it.')
+        const { prepareMcpOnlineRoomGrant } = await import('../../lib/storyforge-mcp/online-room')
+        extra = await prepareMcpOnlineRoomGrant(onlineBindingKey, readMcpAccount().id)
       }
       const scope = { ...grant, ...extra }
       const connection = await openMcpWindow(capability, scope.product)
@@ -3346,6 +3381,21 @@ export function StoryForgeMcpRecruitment({ baseUrl, accessToken, scope, worldGro
     <button type="button" className="lf-action" disabled={context.busy || Boolean(context.connection) || !accessToken?.trim()}
       onClick={() => { void context.open('community-lfg-account', undefined, draft) }}>
       {zh ? '授权管理本账号招募和在线席位' : 'Authorize this account’s recruitment and seats'}
+    </button>
+    {context.notice && <p role="status">{context.notice}</p>}
+  </section>
+}
+
+export function StoryForgeMcpOnlineRoom({ bindingKey, roomId }: { bindingKey: string; roomId: string }) {
+  const context = useContext(McpContext)
+  const { lang } = useTranslation()
+  const zh = lang === 'zh-CN'
+  if (!context) return null
+  if (context.connection) return <StoryForgeMcpSettings />
+  return <section className="mt-3 text-sm" aria-label={zh ? '在线跑团 MCP' : 'Online tabletop MCP'}>
+    <button type="button" className="lf-action" disabled={context.busy || !roomId}
+      onClick={() => { void context.open('workspace-ttrpg-online', undefined, undefined, bindingKey) }}>
+      {zh ? '授权操作当前在线房间' : 'Authorize this online room'}
     </button>
     {context.notice && <p role="status">{context.notice}</p>}
   </section>
