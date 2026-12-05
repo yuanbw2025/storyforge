@@ -6575,6 +6575,139 @@ test('MCP runs the native batch scene outlines one author decision at a time', a
   } finally { await client.close() }
 })
 
+test('MCP advances the original fine-grained outline session and adopts only its complete candidate', async ({ page }) => {
+  test.setTimeout(120_000)
+  const baseUrl = 'https://mcp-fine-outline.invalid/v1', model = 'mcp-fine-outline-fixture'
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'fine-fixture-only', model, baseUrl, temperature: 0, maxTokens: 4096 }))
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', model, baseUrl }, 64_000)
+  const direction = (index: number) => ' \r\n' + JSON.stringify({ title: `审阅方向${index}`, coreConflict: '渡口的证人拒绝放行。',
+    characterChange: '两人从猜忌转向合作', keyEvents: ['发现信封', '返回渡口'], mainNarrativeTrack: '寻找寄件人', tension: 6 }) + '\r\n '
+  const chapters = (index: number) => ' \r\n' + JSON.stringify([{ title: `渡口第${index}章`, summary: '船工找到原来的绳结，再顺河寻找证人。' }]) + '\r\n '
+  let directions = 0, chapterCalls = 0, holdDirection = false
+  let releaseModel!: () => void
+  const heldResponse = new Promise<void>(resolve => { releaseModel = resolve })
+  await page.route(baseUrl + '/chat/completions', async route => {
+    const request = route.request().postDataJSON() as { model: string; messages: { content: string }[] }
+    expect(request.model).toBe(model)
+    const prompt = request.messages.map(message => message.content).join('\n')
+    const isDirection = prompt.includes('专业的小说结构师')
+    const content = isDirection ? direction(++directions) : chapters(++chapterCalls)
+    if (isDirection && holdDirection) {
+      await heldResponse
+      await route.abort().catch(() => undefined)
+      return
+    }
+    if (!isDirection) expect(prompt).toContain('选定的剧情走向方案')
+    await route.fulfill({ json: { choices: [{ message: { content }, finish_reason: 'stop' }], usage: { prompt_tokens: 260, completion_tokens: 95, total_tokens: 355 } } })
+  })
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const workspacePath = '/storyforge/src/lib/workspace/create-workspace.ts', outlinePath = '/storyforge/src/stores/outline.ts'
+    const { createWorkspace } = await import(workspacePath) as typeof import('../../src/lib/workspace/create-workspace')
+    const { useOutlineStore } = await import(outlinePath) as typeof import('../../src/stores/outline')
+    const make = (title: string) => createWorkspace({ name: title, description: '', genres: [], status: 'drafting', targetWordCount: 20_000 },
+      { purpose: 'independent-work', kind: 'novel', novelProfile: 'long' })
+    const original = await make('分块章纲 MCP 验收'), other = await make('另一个作品的卷')
+    const add = (scope: typeof original.scope, title: string, order: number) => useOutlineStore.getState().addNode({ projectId: scope.projectId,
+      type: 'volume', parentId: null, title, order, summary: '一封旧信把船工引回停用的渡口。' }, scope)
+    const volumeId = await add(original.scope, '渡口卷', 0)
+    const stopVolumeId = await add(original.scope, '灯塔卷', 1)
+    const foreignId = await add(other.scope, '异作品卷', 0)
+    return { projectId: original.scope.projectId, volumeId, stopVolumeId, foreignId }
+  })
+  const settings = './home/settings?project=' + fixture.projectId
+  await page.goto(settings)
+  let client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const settle = async (operation: ToolResponse, state: string) => {
+    expect(operation.state, JSON.stringify(operation)).toBe('awaiting_author')
+    await approve()
+    let reply: ToolResponse | undefined
+    await expect.poll(async () => {
+      reply = await invoke(client, 'operation_get', { operationId: operation.operationId })
+      return !['awaiting_author', 'running'].includes(reply.state)
+    }, { timeout: 20_000 }).toBe(true)
+    expect(reply?.state, JSON.stringify(reply)).toBe(state)
+    return reply!
+  }
+  type Session = { volumeId: number; sessionId: string; lastSequence: number; phase: string; candidateHash: string;
+    choices: { choiceId: string; title: string; favorite: boolean }[]; blocks: { runId: number }[] }
+  const args = ({ volumeId, sessionId, lastSequence }: Session) => ({ volumeId, sessionId, expectedLastSequence: lastSequence })
+  const get = async (volumeId: number, sessionId?: string) => {
+    const read = await invoke(client, 'work_outline_chunked_get', { volumeId, ...(sessionId && { sessionId }) })
+    expect(read.state, JSON.stringify(read)).toBe('available')
+    return read.result as unknown as Session
+  }
+  const change = (requestKey: string, session: Session, decision: object) => invoke(client, 'work_outline_chunked_change', { requestKey, ...args(session), decision })
+  const disclose = async (requestKey: string, session: Session, part: object) => {
+    const reply = await settle(await invoke(client, 'work_outline_chunked_read', { requestKey, ...args(session), part }), 'completed')
+    return (await readMcpAttachment(client, reply.result!.attachment as McpTestAttachment)).toString('utf8')
+  }
+  const start = async (requestKey: string, volumeId: number) => invoke(client, 'work_outline_chunked_start', { requestKey, volumeId, totalChapters: 3,
+    blockCount: 3, wordsPerChapter: 2100, enableNarrativeEngine: true, instruction: '保留原来渡口的证人。',
+    expectedRevision: (await invoke(client, 'work_outline_list')).result?.expectedRevision })
+  const saved = async () => ((await invoke(client, 'work_outline_list')).result!.nodes as { parentId: number; title: string }[]).filter(row => row.parentId === fixture.volumeId)
+  try {
+    expect((await start('fine-outline-foreign', fixture.foreignId)).state).toBe('not_available')
+    const pending = await start('fine-outline-first', fixture.volumeId)
+    await expect(dialog.getByText('保留原来渡口的证人。', { exact: true })).toBeVisible()
+    expect(directions).toBe(0)
+    await settle(pending, 'candidate_ready')
+    const original = await get(fixture.volumeId)
+    expect(original).toMatchObject({ phase: 'choice', choices: [{ title: '审阅方向1', favorite: false }], blocks: [] })
+    const firstChoice = original.choices[0].choiceId
+    expect(await disclose('fine-outline-direction-read', original, { kind: 'direction', choiceId: firstChoice })).toBe(direction(1))
+    await settle(await change('fine-outline-favorite', original, { kind: 'favorite', choiceId: firstChoice, favorite: true }), 'completed')
+    expect((await change('fine-outline-old-sequence', original, { kind: 'choose', choiceId: firstChoice })).state).toBe('conflict')
+    await settle(await change('fine-outline-regenerate', await get(fixture.volumeId), { kind: 'regenerate' }), 'candidate_ready')
+    const revised = await get(fixture.volumeId)
+    expect(revised.choices).toMatchObject([{ title: '审阅方向2', favorite: false }, { choiceId: firstChoice, favorite: true }])
+    const first = await settle(await change('fine-outline-choose-first', revised, { kind: 'choose', choiceId: firstChoice }), 'candidate_ready')
+    await simulateMcpReplyLoss(page, first.operationId!)
+    await client.close()
+    await page.goto(settings)
+    client = await connect(page, '授权操作当前工作区')
+    expect((await waitForOperation(client, first.operationId!, 'candidate_ready')).result).toMatchObject({ sessionId: original.sessionId, phase: 'ready' })
+    const recovered = await get(fixture.volumeId, original.sessionId)
+    expect(chapterCalls).toBe(1)
+    expect(await disclose('fine-outline-block-response', recovered, { kind: 'response', runId: recovered.blocks[0].runId })).toBe(chapters(1))
+    expect((await change('fine-outline-early-adopt', recovered, { kind: 'adopt', candidateHash: recovered.candidateHash })).state).toBe('conflict')
+    expect(await saved()).toEqual([])
+    for (const index of [2, 3]) {
+      await settle(await change(`fine-outline-resume-${index}`, await get(fixture.volumeId), { kind: 'resume' }), 'candidate_ready')
+      const current = await get(fixture.volumeId)
+      await settle(await change(`fine-outline-choose-${index}`, current, { kind: 'choose', choiceId: current.choices[0].choiceId }), 'candidate_ready')
+    }
+    const final = await get(fixture.volumeId)
+    expect(final).toMatchObject({ phase: 'completed', sessionId: original.sessionId })
+    expect(final.blocks).toHaveLength(3)
+    expect(JSON.parse(await disclose('fine-outline-final-candidate', final, { kind: 'candidate', runId: final.blocks[2].runId, candidateHash: final.candidateHash }))).toEqual([1, 2, 3].flatMap(index => JSON.parse(chapters(index))))
+    expect(await saved()).toEqual([])
+    const adopted = await settle(await change('fine-outline-adopt', final, { kind: 'adopt', candidateHash: final.candidateHash }), 'committed')
+    expect(adopted.result).toMatchObject({ receiptHash: expect.any(String), saved: expect.arrayContaining([{ id: expect.any(Number), title: '渡口第1章', parentId: fixture.volumeId, order: 0 }]) })
+    expect((await saved()).map(row => row.title)).toEqual(['渡口第1章', '渡口第2章', '渡口第3章'])
+    expect([directions, chapterCalls]).toEqual([4, 3])
+
+    holdDirection = true
+    const stoppedStart = await start('fine-outline-start-to-stop', fixture.stopVolumeId)
+    expect(stoppedStart.state).toBe('awaiting_author')
+    await approve()
+    await expect.poll(() => directions).toBe(5)
+    const stopped = await settle(await change('fine-outline-stop', await get(fixture.stopVolumeId), { kind: 'stop' }), 'completed')
+    expect(stopped.result).toMatchObject({ phase: 'direction', active: false, unknownResponse: false, choices: [] })
+    await settle(await change('fine-outline-dismiss', await get(fixture.stopVolumeId), { kind: 'dismiss' }), 'completed')
+    expect((await get(fixture.stopVolumeId)).phase).toBe('dismissed')
+    expect([directions, chapterCalls]).toEqual([5, 3])
+  } finally {
+    releaseModel()
+    await client.close()
+  }
+})
+
 test('MCP generates an exact scene outline candidate through the shared native Harness', async ({ page }) => {
   test.setTimeout(150_000)
   const baseUrl = 'https://scene-outline-mcp.invalid/v1'

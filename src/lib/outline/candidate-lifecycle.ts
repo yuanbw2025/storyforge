@@ -572,7 +572,7 @@ export async function beginOutlineGenerationAdoptionV1(
 ): Promise<void> {
   const tables = scopeTransactionTables(db.agentConversations, db.agentEvents, db.agentRuns, db.agentRunEvents)
   const original = await resolveOutlineCandidate(candidate)
-  if (!authority) {
+  if (!authority && !candidate.chunked) {
     const step = original.snapshot.projection.steps[candidate.stepId]
     if (step?.status === 'running' && step.confirmation === 'adopt') {
       await freezeOutlineAdoption(candidate, intent, original)
@@ -586,7 +586,7 @@ export async function beginOutlineGenerationAdoptionV1(
   const parsed = intent == null ? null : parseOutlineAdoptionIntent(intent)
   const intentHash = parsed == null ? undefined : await hashCanonicalValue(parsed)
   await db.transaction('rw', tables, async transaction => {
-    await Dexie.waitFor(authority.assertCommitAuthority(transaction))
+    if (authority) await Dexie.waitFor(authority.assertCommitAuthority(transaction))
     await Dexie.Promise.resolve(assertOutlineCandidateSnapshotInTransaction(transaction, original))
     await Dexie.Promise.resolve(freezeOutlineAdoption(candidate, intent, original, { transaction, authority, intentHash }))
   })
@@ -988,7 +988,8 @@ export async function adoptOutlineGenerationCandidateV1(input: {
   await input.authority?.assertCommitAuthority()
   const resolved = await resolveOutlineCandidate(input.candidate)
   const existing = resolved.snapshot.projection.steps[input.candidate.stepId]
-  if ((input.candidate.batch || input.authority) && existing?.adoptionHash && existing.status === 'succeeded') {
+  const atomicAdoption = !input.candidate.batch && Boolean(input.authority || input.candidate.chunked)
+  if ((input.candidate.batch || atomicAdoption) && existing?.adoptionHash && existing.status === 'succeeded') {
     const frozen = await adoptionIntentForSnapshot(resolved.scope, resolved.snapshot, input.candidate)
     if (!frozen) throw new Error('待恢复采纳缺少原确认计划')
     if (input.candidate.batch) await assertOutlineCandidateContentFresh(input.candidate, resolved.scope)
@@ -1025,7 +1026,7 @@ export async function adoptOutlineGenerationCandidateV1(input: {
   await inject('after-intent')
   const { scope } = resolved
   await inject('before-cas')
-  if (!input.candidate.batch && input.authority) {
+  if (atomicAdoption) {
     // Canon reads, formal outline writes and their adoption evidence commit together.
     // A failed row/proof write rolls back this operation; receipt retry never
     // replays an already evidenced formal write.
@@ -1361,6 +1362,8 @@ export async function rejectOutlineGenerationCandidateV1(
   authority?: OutlineGenerationAuthorityV1,
 ): Promise<void> {
   const content = reason.trim() || '作者未采纳大纲候选。'
+  // Resolve the full predecessor and original-response evidence before the write transaction.
+  const chunk = candidate.chunked ? await resolveOutlineCandidate(candidate) : undefined
   await db.transaction(
     'rw',
     scopeTransactionTables(
@@ -1371,7 +1374,8 @@ export async function rejectOutlineGenerationCandidateV1(
     ),
     async transaction => {
       if (authority) await Dexie.waitFor(authority.assertCommitAuthority(transaction))
-      const { scope, snapshot } = await resolveOutlineCandidate(candidate)
+      if (chunk) await Dexie.Promise.resolve(assertOutlineCandidateSnapshotInTransaction(transaction, chunk))
+      const { scope, snapshot } = chunk ?? await resolveOutlineCandidate(candidate)
       const step = snapshot.projection.steps[candidate.stepId]
       if (!step || step.status === 'failed' || step.status === 'stale') return
       if (candidate.batch && step.adoptionHash && snapshot.projection.state !== 'completed') {

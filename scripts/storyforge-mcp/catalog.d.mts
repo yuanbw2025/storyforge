@@ -459,6 +459,15 @@ export interface McpToolArguments {
     prompt?: McpToolArguments['storyforge_history_text_run_start']['prompt'] }
   storyforge_work_outline_batch_read: McpToolArguments['storyforge_history_text_run_read'] & { batchGroupId: string }
   storyforge_work_outline_batch_change: RequestKey & ExpectedRevision & { batchGroupId: string; decision: 'adopt' | 'reject' | 'stop' }
+  storyforge_work_outline_chunked_get: { volumeId: number; sessionId?: string }
+  storyforge_work_outline_chunked_start: RequestKey & ExpectedRevision & { volumeId: number; totalChapters: number;
+    blockCount?: number; wordsPerChapter?: number; enableNarrativeEngine?: boolean; instruction?: string }
+  storyforge_work_outline_chunked_read: RequestKey & { volumeId: number; sessionId: string; expectedLastSequence: number;
+    part: { kind: 'direction'; choiceId: string } | { kind: 'candidate'; runId: number; candidateHash: string }
+      | { kind: 'response'; runId: number } }
+  storyforge_work_outline_chunked_change: RequestKey & { volumeId: number; sessionId: string; expectedLastSequence: number;
+    decision: { kind: 'choose'; choiceId: string } | { kind: 'favorite'; choiceId: string; favorite: boolean }
+      | { kind: 'regenerate' | 'resume' | 'stop' | 'dismiss' } | { kind: 'adopt'; candidateHash: string } }
   storyforge_work_scene_outline_get: { nodeId: number }
   storyforge_work_scene_outline_read: RequestKey & ExpectedRevision & { nodeId: number }
   storyforge_work_scene_outline_batch_get: { runId?: number }

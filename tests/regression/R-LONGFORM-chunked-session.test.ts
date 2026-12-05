@@ -42,7 +42,8 @@ describe.sequential('chunked outline durable integration', () => {
     const { session, project } = await seed(); select(session); await saveChunkedOutlineSession(session)
     const first = JSON.stringify([{ title: '旧信', summary: '收到亲人的来信。' }])
     const second = JSON.stringify([{ title: '出发', summary: '告别故乡。' }, { title: '风雨', summary: '在海上遇到风浪。' }, { title: '港口', summary: '抵达灯塔港。' }])
-    const model = vi.spyOn(entries, 'executeRegisteredAIEntryV1').mockResolvedValueOnce(first).mockResolvedValueOnce(second)
+    const third = JSON.stringify([{ title: '重逢', summary: '遇见等候的亲人。' }, { title: '收尾', summary: '亲人交出旧信原件。' }])
+    const model = vi.spyOn(entries, 'executeRegisteredAIEntryV1').mockResolvedValueOnce(first).mockResolvedValueOnce(second).mockResolvedValueOnce(third)
     await runChunkedChapterModel(session, [{ role: 'user', content: '生成第一块一章' }], 0)
     const restored = (await restoreChunkedOutlineSession(project.id!))!
     select(restored); await saveChunkedOutlineSession(restored)
@@ -52,9 +53,13 @@ describe.sequential('chunked outline durable integration', () => {
     expect(JSON.parse(candidate!.output)).toEqual([...JSON.parse(first), ...JSON.parse(second)])
     expect(candidate?.chunked?.rawOutput).toBe(second)
     expect(JSON.stringify(model.mock.calls[1][1])).toContain('收到亲人的来信')
-    await adoptChunkedOutlineSession(recovered)
-    expect(await db.outlineNodes.where('parentId').equals(session.volumeId).count()).toBe(4)
-    expect((await readAgentRunV1(recovered.scope, candidate!.runId)).projection.state).toBe('completed')
+    await expect(adoptChunkedOutlineSession(recovered)).rejects.toThrow('完整章纲候选')
+    select(recovered); await saveChunkedOutlineSession(recovered)
+    await runChunkedChapterModel(recovered, [{ role: 'user', content: '生成第三块两章' }], 2)
+    const final = (await restoreChunkedOutlineSession(project.id!))!
+    await adoptChunkedOutlineSession(final)
+    expect(await db.outlineNodes.where('parentId').equals(session.volumeId).count()).toBe(6)
+    expect((await readAgentRunV1(final.scope, final.candidateRunId!)).projection.state).toBe('completed')
     expect(await restoreChunkedOutlineSession(project.id!)).toBeNull()
   })
   it('refuses stale source content before another model request', async () => {
@@ -82,8 +87,7 @@ describe.sequential('chunked outline durable integration', () => {
     expect(verified.manifest.artifacts.some(artifact => artifact.role === 'source-snapshot' && artifact.sourceKey === 'priorOutlineCandidate')).toBe(false)
     expect(JSON.parse(candidate.output)).toEqual([...JSON.parse(first), ...JSON.parse(second)])
     expect(await db.outlineNodes.where('parentId').equals(session.volumeId).count()).toBe(0)
-    await adoptChunkedOutlineSession(recovered)
-    expect((await readAgentRunV1(recovered.scope, candidate.runId)).projection.state).toBe('completed')
+    await expect(adoptChunkedOutlineSession(recovered)).rejects.toThrow('完整章纲候选')
   })
   it('rejects a second writer with an outdated checkpoint', async () => {
     const { session } = await seed(); const other = structuredClone(session)

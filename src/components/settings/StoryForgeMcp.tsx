@@ -192,6 +192,9 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_scene_outline_batch_start: '核对批量生成的章节',
   storyforge_work_scene_outline_batch_read: '披露本批次的原生结果',
   storyforge_work_scene_outline_batch_change: '处理本批次的章节候选或停止任务',
+  storyforge_work_outline_chunked_start: '核对精细章纲的原卷和分块设置',
+  storyforge_work_outline_chunked_read: '披露精细章纲会话的原始内容',
+  storyforge_work_outline_chunked_change: '处理原卷的精细章纲进度',
   storyforge_fact_read: '披露选定事实和来源证据',
   storyforge_fact_decide: '核对并处理选定的事实',
   storyforge_work_knowledge_read: '披露所选角色认知事件原件',
@@ -1384,6 +1387,27 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {zh ? '应用会将当前长篇的已保存设定交给所列模型。生成和按篇幅要求的修订可能产生模型费用，结果等待作者采纳。'
         : 'The listed model receives the novel’s saved settings. Generation and native length revisions may incur model charges. The result awaits adoption.'}
     </p>}
+    {approval.chunkedOutline && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
+      <p>{approval.chunkedOutline.volume} · {zh ? `${approval.chunkedOutline.chapters} 章 · 已完成 ${approval.chunkedOutline.completedBlocks}/${approval.chunkedOutline.blockCount} 块`
+        : `${approval.chunkedOutline.chapters} chapters · ${approval.chunkedOutline.completedBlocks}/${approval.chunkedOutline.blockCount} blocks complete`}</p>
+      <p>{({
+        start: zh ? '生成首块剧情走向' : 'Generate the first story direction',
+        direction: zh ? '披露所选走向的原答' : 'Disclose the selected direction response',
+        response: zh ? '披露所选块的章纲模型原答' : 'Disclose the selected block response',
+        candidate: zh ? '披露截至所选块的累积章纲' : 'Disclose the candidate through the selected block',
+        choose: zh ? '选定此走向并生成本块章纲' : 'Select this direction and generate its chapter outlines',
+        favorite: approval.chunkedOutline.favorite ? (zh ? '收藏此剧情走向' : 'Favorite this direction') : (zh ? '取消收藏此剧情走向' : 'Unfavorite this direction'),
+        regenerate: zh ? '为当前块生成一个备选走向' : 'Generate another direction for the current block',
+        resume: zh ? '继续原精细章纲会话' : 'Continue the original fine-grained outline session',
+        stop: zh ? '停止当前模型请求并保留进度' : 'Stop the current request and keep saved progress',
+        adopt: zh ? '确认将完整章纲写入所示卷' : 'Adopt the complete outline into this volume',
+        dismiss: zh ? '关闭本次会话并保留历史' : 'Close the session and keep its history',
+      })[approval.chunkedOutline.action]}</p>
+      {approval.chunkedOutline.wordsPerChapter && <p>{zh ? `每章约 ${approval.chunkedOutline.wordsPerChapter} 字` : `Target ${approval.chunkedOutline.wordsPerChapter} words per chapter`}
+        {approval.chunkedOutline.narrativeEngine && (zh ? ' · 启用五轨叙事引擎' : ' · Five-track narrative engine enabled')}</p>}
+      {approval.chunkedOutline.instruction && <p className="whitespace-pre-wrap">{approval.chunkedOutline.instruction}</p>}
+      {approval.chunkedOutline.content && <pre className="whitespace-pre-wrap">{approval.chunkedOutline.content}</pre>}
+    </div>}
     {approval.sceneOutlineBatch && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
       <p>{(zh ? { start: '逐章生成并等待确认', candidate: '披露当前候选', response: '披露模型原答',
         adopt: '采纳此章的细纲', reject: '拒绝此章候选并暂停批次', stop: '停止当前批次' } : {

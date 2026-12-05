@@ -171,6 +171,9 @@ const historyRunPrompt = z.strictObject({ parameterValues: z.record(z.string(), 
   systemOverride: z.string().max(40_000).optional(), userOverride: z.string().max(40_000).optional() }).optional()
 const historyRunStatus = { target: z.union([z.strictObject({ runId: id }), z.strictObject({ worldGroupId: id.optional(), beforeRunId: id.optional() })]) }
 const historyRunIdentity = { runId: id, expectedLastSequence: z.number().int().positive() }
+const outlineChunkedId = z.string().regex(/^chunked-[a-f0-9-]{36}$/)
+const outlineChunkedIdentity = { volumeId: id, sessionId: outlineChunkedId, expectedLastSequence: id }
+const outlineChunkedChoice = z.string().regex(/^choice-[\w-]{1,100}$/)
 const historyRunRead = { requestKey, ...historyRunIdentity, part: z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('candidate'), candidateHash: hash }), z.strictObject({ kind: z.literal('response'), artifactHash: hash }),
 ]) }
@@ -1170,6 +1173,30 @@ const registry = Object.freeze({
   storyforge_work_outline_batch_change: tool(author, 'Adopt, reject or stop the original multi-volume outline task',
     'Use the exact batch revision for author confirmation. Adoption freezes all pending volume plans before applying them in native order.',
     { requestKey, batchGroupId: outlineBatchGroup, expectedRevision: hash, decision: z.enum(['adopt', 'reject', 'stop']) }, { destructiveHint: true }),
+  storyforge_work_outline_chunked_get: tool(workspace, 'Read the original fine-grained chapter outline session',
+    'Read a volume’s current native session, exact direction and block references, and saved progress. Supply a session ID to read that exact session.',
+    { volumeId: id, sessionId: outlineChunkedId.optional() }, { readOnlyHint: true }),
+  storyforge_work_outline_chunked_start: tool(author, 'Start fine-grained chapter outline generation',
+    'Confirm the native volume, chapter count, block settings, author guidance and model. Generate the first direction for review.',
+    { requestKey, expectedRevision: hash, volumeId: id, totalChapters: z.number().int().min(3).max(500),
+      blockCount: z.number().int().min(3).max(7).optional(), wordsPerChapter: z.number().int().min(1).max(100000).optional(),
+      enableNarrativeEngine: z.boolean().optional(), instruction: z.string().max(7500).optional() }, { openWorldHint: true }),
+  storyforge_work_outline_chunked_read: tool(workspace, 'Disclose a direction or chapter outline candidate',
+    'Confirm disclosure of the exact native direction text, accumulated draft, or original chapter response for the specified block and session sequence.',
+    { requestKey, ...outlineChunkedIdentity, part: z.discriminatedUnion('kind', [
+      z.strictObject({ kind: z.literal('direction'), choiceId: outlineChunkedChoice }),
+      z.strictObject({ kind: z.literal('candidate'), runId: id, candidateHash: hash }),
+      z.strictObject({ kind: z.literal('response'), runId: id }),
+    ]) }, { readOnlyHint: true }),
+  storyforge_work_outline_chunked_change: tool(author, 'Advance or decide the original fine-grained outline session',
+    'Confirm one native action. Select a direction to generate a block of chapters, continue to the next direction, regenerate, change a favorite, stop the active request, adopt the final candidate, or close the session.',
+    { requestKey, ...outlineChunkedIdentity, decision: z.discriminatedUnion('kind', [
+      z.strictObject({ kind: z.literal('choose'), choiceId: outlineChunkedChoice }),
+      z.strictObject({ kind: z.literal('favorite'), choiceId: outlineChunkedChoice, favorite: z.boolean() }),
+      z.strictObject({ kind: z.literal('regenerate') }), z.strictObject({ kind: z.literal('resume') }),
+      z.strictObject({ kind: z.literal('stop') }), z.strictObject({ kind: z.literal('dismiss') }),
+      z.strictObject({ kind: z.literal('adopt'), candidateHash: hash }),
+    ]) }, { destructiveHint: true, openWorldHint: true }),
   storyforge_work_scene_outline_get: tool(workspace, 'Check the saved scene outline of a long novel chapter',
     'Read the scene count, saved scene identities and revision for one chapter outline node. A missing scene outline remains uncreated.',
     { nodeId: id }, { readOnlyHint: true }),

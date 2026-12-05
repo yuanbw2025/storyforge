@@ -78,6 +78,7 @@ import type { HistoryRunKind } from './history-runs'
 import type { McpOutlineBatchReview, OutlineBatchChangeReview, OutlineBatchRecovery, OutlineBatchStartReview } from './outline-batch'
 import type { McpOutlineGenerationReview, OutlineGenerationStartReview } from './outline-generation'
 import type { McpSceneOutlineBatchReview } from './scene-outline-batch'
+import type { McpChunkedOutlineReview } from './outline-chunked'
 
 type RequestedCommand = Extract<ParsedMcpTool, { args: { requestKey: string } }> | McpWorkshopWorkflowCommand
 type HistoryRunAction = 'start' | 'read' | 'change'
@@ -348,6 +349,8 @@ interface PendingRequest {
   detailedScene?: DetailedSceneReview
   sceneOutlineBatch?: McpSceneOutlineBatchReview
   sceneOutlineBatchStartHash?: string
+  chunkedOutline?: McpChunkedOutlineReview
+  chunkedOutlineStartHash?: string
   sceneGeneration?: SceneGenerationConsent
   prose?: ProseConsent
   fact?: FactConsent
@@ -486,6 +489,7 @@ export interface McpApproval {
   outlineGeneration?: McpOutlineGenerationReview
   outlineBatch?: McpOutlineBatchReview
   detailedScene?: DetailedSceneReview
+  chunkedOutline?: McpChunkedOutlineReview
   sceneOutlineBatch?: McpSceneOutlineBatchReview
   sceneGeneration?: SceneGenerationConsent
   prose?: ProseConsent
@@ -690,7 +694,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, modelSettings, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, builtinExample, workCoverImage, coverImageReview, shortNovel, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionTool, extensionAi, extensionPublication, extensionPublicationRead, workshopWorkflow, longformDraft, longformBook, longformConversation, longformCandidate, worldview, adaptation, document, authorText, outline, outlineGeneration, outlineBatch, detailedScene, sceneOutlineBatch, sceneGeneration, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, chapterMemory, chapterMemoryGeneration, location, geography, codex, codexCategory, codexProduction, character, storyArc, nodeFlow, history, historyDraft, historyAnalysis, historyText, historyRun, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatPlayer, ttrpgOpen, ttrpgSave, sharing, folderBinding, folderReviewPaths, folderProposedText, folderRestore, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, modelSettings, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, builtinExample, workCoverImage, coverImageReview, shortNovel, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionTool, extensionAi, extensionPublication, extensionPublicationRead, workshopWorkflow, longformDraft, longformBook, longformConversation, longformCandidate, worldview, adaptation, document, authorText, outline, outlineGeneration, outlineBatch, detailedScene, sceneOutlineBatch, chunkedOutline, sceneGeneration, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, chapterMemory, chapterMemoryGeneration, location, geography, codex, codexCategory, codexProduction, character, storyArc, nodeFlow, history, historyDraft, historyAnalysis, historyText, historyRun, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatPlayer, ttrpgOpen, ttrpgSave, sharing, folderBinding, folderReviewPaths, folderProposedText, folderRestore, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: model ? { model: model.model, provider: model.provider, destination: model.destination } : comicImageReview?.model,
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -741,6 +745,7 @@ export class McpApplication {
       outlineBatch,
       detailedScene,
       sceneOutlineBatch,
+      chunkedOutline,
       sceneGeneration,
       prose,
       fact,
@@ -1164,6 +1169,11 @@ export class McpApplication {
         case 'storyforge_work_scene_outline_candidate_get': {
           const { getMcpSceneCandidate } = await import('./scene-generation')
           result = { state: 'available', result: await getMcpSceneCandidate(owner!, command.args.nodeId) }
+          break
+        }
+        case 'storyforge_work_outline_chunked_get': {
+          const { getMcpChunkedOutline } = await import('./outline-chunked')
+          result = { state: 'available', result: await getMcpChunkedOutline(owner!, command.args) }
           break
         }
         case 'storyforge_work_scene_outline_batch_get': {
@@ -2026,6 +2036,19 @@ export class McpApplication {
 
   private async inspect(row: McpReceipt): Promise<McpResult> {
     const result = mcpReceiptResult(row)
+    if ((row.name === 'storyforge_work_outline_chunked_start' || row.name === 'storyforge_work_outline_chunked_change')
+      && ['running', 'needs_verification'].includes(row.state)) {
+      if (this.executing.has(row.id)) return result
+      if (row.state === 'running') {
+        const persisted = await readMcpReceipt(this.auth.scopeKey, row.id)
+        if (persisted && persisted.state !== 'running') return this.inspect(persisted)
+      }
+      const { recoverMcpChunkedOutline } = await import('./outline-chunked')
+      const actual = await recoverMcpChunkedOutline(await readAuthorizedWorkspace(this.auth), row.id)
+      await assertWorkspaceCommitAuthority(this.auth)
+      if (actual) return { ...actual, operationId: row.id }
+      if (row.state === 'needs_verification') return result
+    }
     const sceneBatchStart = row.name === 'storyforge_work_scene_outline_batch_start'
     if ((sceneBatchStart || row.name === 'storyforge_work_scene_outline_batch_change') && ['running', 'needs_verification'].includes(row.state)) {
       if (this.executing.has(row.id)) return result
@@ -3804,6 +3827,21 @@ export class McpApplication {
     if (command.name === 'storyforge_work_scene_outline_write') {
       const { previewMcpSceneWrite } = await import('./scene-outline')
       pending.detailedScene = await previewMcpSceneWrite(await readAuthorizedWorkspace(this.auth), command.args)
+    }
+    if (command.name === 'storyforge_work_outline_chunked_start' || command.name === 'storyforge_work_outline_chunked_read'
+      || command.name === 'storyforge_work_outline_chunked_change') {
+      const api = await import('./outline-chunked')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      if (command.name === 'storyforge_work_outline_chunked_start') {
+        const plan = await api.prepareMcpChunkedOutlineStart(owner, command.args)
+        pending.chunkedOutline = plan.review
+        pending.chunkedOutlineStartHash = plan.hash
+        pending.model = await captureMcpModel(plan.category, owner.scope.projectId)
+      } else if (command.name === 'storyforge_work_outline_chunked_change') {
+        const plan = await api.prepareMcpChunkedOutlineChange(owner, command.args)
+        pending.chunkedOutline = plan.review
+        if (plan.category) pending.model = await captureMcpModel(plan.category, owner.scope.projectId)
+      } else pending.chunkedOutline = (await api.readMcpChunkedOutlinePart(owner, command.args)).review
     }
     if (command.name === 'storyforge_work_scene_outline_batch_start' || command.name === 'storyforge_work_scene_outline_batch_read'
       || command.name === 'storyforge_work_scene_outline_batch_change') {
@@ -5708,6 +5746,7 @@ export class McpApplication {
         || command.name === 'storyforge_history_analysis_start'
         || command.name === 'storyforge_work_outline_batch_start' || command.name === 'storyforge_work_outline_generation_start'
         || command.name === 'storyforge_work_scene_outline_batch_start'
+        || command.name === 'storyforge_work_outline_chunked_start' || command.name === 'storyforge_work_outline_chunked_change' && Boolean(pending.model)
         || isHistoryRunCommand(command, 'start')
         || (isHistoryRunCommand(command, 'change') && command.args.change.kind === 'resume')
         || ((command.name === 'storyforge_codex_production_start' || command.name === 'storyforge_codex_production_control')
@@ -5724,6 +5763,7 @@ export class McpApplication {
       const needVerification = Boolean(row?.nativeRunId || row?.nativeWorkspaceUid || row?.nativeProductionId || row?.nativeVolumeUid || row?.nativeLongformDraftIntent || row?.nativeOutlineBatch
         || row?.nativeSourceDeclarationHash || row?.nativeLayoutHash || row?.nativeAdaptationWorkCode || row?.nativeDocumentSessionId || row?.nativeRuntimeSessionId || row?.nativeComicImageRequest
         || command.name === 'storyforge_work_outline_generation_start' || command.name === 'storyforge_work_scene_outline_batch_start'
+        || command.name === 'storyforge_work_outline_chunked_start' || command.name === 'storyforge_work_outline_chunked_change'
         || row?.nativeAdventurePackage || row?.nativeExampleId || row?.nativeWorkshopInstall || row?.nativeWorkshopRemoval
         || command.name === 'storyforge_device_prompt_asset_change' || command.name === 'storyforge_device_workflow_change'
         || command.name === 'storyforge_work_style_start' || command.name === 'storyforge_work_style_control'
@@ -6364,6 +6404,23 @@ export class McpApplication {
     if (command.name === 'storyforge_work_scene_outline_write') {
       const { writeMcpSceneOutline } = await import('./scene-outline')
       return { state: 'committed', result: await writeMcpSceneOutline(owner, this.auth, row.id, command.args) }
+    }
+    if (command.name === 'storyforge_work_outline_chunked_start') {
+      const { startMcpChunkedOutline } = await import('./outline-chunked')
+      if (!pending.chunkedOutlineStartHash) throw mcpUnavailable()
+      return startMcpChunkedOutline(owner, this.auth, command.args, row.id, pending.chunkedOutlineStartHash, pending.model)
+    }
+    if (command.name === 'storyforge_work_outline_chunked_read') {
+      const { readMcpChunkedOutlinePart } = await import('./outline-chunked')
+      const { content } = await readMcpChunkedOutlinePart(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' })
+      return { state: 'completed', result: { sessionId: command.args.sessionId, volumeId: command.args.volumeId, part: command.args.part.kind,
+        attachment: await this.attachments.add(blob, `storyforge-fine-outline-${command.args.volumeId}-${command.args.part.kind}.txt`, this.auth.signal) } }
+    }
+    if (command.name === 'storyforge_work_outline_chunked_change') {
+      const { changeMcpChunkedOutline } = await import('./outline-chunked')
+      return changeMcpChunkedOutline(owner, this.auth, command.args, row.id, pending.model)
     }
     if (command.name === 'storyforge_work_scene_outline_batch_start') {
       const { startMcpSceneOutlineBatch } = await import('./scene-outline-batch')

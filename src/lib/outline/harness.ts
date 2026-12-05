@@ -404,6 +404,7 @@ export async function createOutlineGenerationTraceV1(input: {
   assembled: AssembleContextResult
   priorOutlineCandidateText?: string
   batch?: OutlineGenerationBatchRefV1
+  chunkedStart?: Pick<ChunkedOutlineCandidateRefV1, 'sessionId' | 'blockIndex'>
   contentRevision?: WorkspaceContentRevisionVectorV1
   durable?: boolean
   executionBoundary?: AgentExecutionBoundaryV1
@@ -460,21 +461,22 @@ export async function createOutlineGenerationTraceV1(input: {
     if (conversation.id == null) throw new Error('大纲生成对话缺少持久化 ID')
     const conversationId = conversation.id
     const batch = input.batch
+    const chunked = input.chunkedStart
     const operationFingerprint = input.authority?.operationFingerprint
     created = await createAgentRunV1({
       scope,
       worldGroupId: input.worldGroupId,
       conversationId,
       contract: await outlineRunContract({ ...input, executionBoundary, binding }),
-      ...((batch || input.authority) && { initialize: {
+      ...((batch || chunked || input.authority) && { initialize: {
         tables: [db.agentConversations, db.agentEvents],
         async record(snapshot, transaction) {
           await input.authority?.assertCommitAuthority(transaction)
-          if (batch || operationFingerprint) await appendAgentEvent({ scope: resolvedScope, projectId: resolvedScope.projectId, conversationId,
+          if (batch || chunked || operationFingerprint) await appendAgentEvent({ scope: resolvedScope, projectId: resolvedScope.projectId, conversationId,
             durableRunId: snapshot.run.id, kind: 'task', content: '开始生成大纲候选。',
             payload: { version: 1, type: batch ? OUTLINE_BATCH_MEMBER_PAYLOAD_TYPE_V1 : OUTLINE_GENERATION_STARTED_PAYLOAD_TYPE_V1,
               runId: snapshot.run.id, operation: encodeGenerationOperation(input.request),
-              ...(batch && { batch }), ...(operationFingerprint && { operationFingerprint }) } })
+              ...(batch && { batch }), ...(chunked && { chunked }), ...(operationFingerprint && { operationFingerprint }) } })
           if (batch) await input.authority?.assertCommitAuthority(transaction)
           return snapshot
         },
