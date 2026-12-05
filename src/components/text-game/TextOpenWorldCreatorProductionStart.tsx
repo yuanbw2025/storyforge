@@ -1,3 +1,4 @@
+import {getProjectCopy as getProductionStartCopy} from '../../i18n/project-copy-browser'
 import {getLang as getSfDisplayLocale,useTranslation as useSfFormatLocale} from "../../i18n"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
@@ -45,19 +46,25 @@ function formatNumber(value: number): string {
 }
 
 function formatDuration(milliseconds: number): string {
+  const copy=getProductionStartCopy()
+
   const seconds = Math.max(1, Math.round(milliseconds / 1_000))
-  return seconds >= 3_600 ? `${(seconds / 3_600).toFixed(1)} 小时`
-    : seconds >= 60 ? `${Math.round(seconds / 60)} 分钟` : `${seconds} 秒`
+  return seconds >= 3_600 ? copy.text("/source_f34c8f0bb40c7d68829c7dd8",{p0:(`${((seconds / 3_600).toFixed(1))}`)})
+    : seconds >= 60 ? copy.text("/source_ef98cc7d85d2d76b52967cf8",{p0:(`${(Math.round(seconds / 60))}`)}) : copy.text("/source_67d54f9c74b780b7c8b29102",{p0:(`${(seconds)}`)})
 }
 
 function taskCost(value: number | null): string {
-  return value == null ? '待供应商回执' : `$${value.toFixed(value >= 1 ? 2 : 4)}`
+  const copy=getProductionStartCopy()
+
+  return value == null ? copy.text("/source_df9fc914e49f6e97e4b6312b") : `$${value.toFixed(value >= 1 ? 2 : 4)}`
 }
 
 function defaultRightsNote(basis: TextOpenWorldSourceRightsBasisV1): string {
-  if (basis === 'author-owned') return '我确认拥有该来源内容，并授权本次文字开放世界产品进行派生制作。'
-  if (basis === 'licensed') return '我确认已取得该来源用于本次文字开放世界派生制作的有效许可。'
-  return '我确认该来源属于公版内容，并已核对适用地域与版本。'
+  const copy=getProductionStartCopy()
+
+  if (basis === 'author-owned') return copy.text("/source_a055d7a2f4f3aa31d9618c38")
+  if (basis === 'licensed') return copy.text("/source_0c13bb96281ef6a98b323feb")
+  return copy.text("/source_8a11d3432e852547d5b213d5")
 }
 
 export function TextOpenWorldCreatorProductionStart(props: TextOpenWorldCreatorProductionStartProps) {

@@ -1272,7 +1272,7 @@ function main() {
         .filter(item => item.references.some(reference => reference[0] === pendingCatalog && reference[1] === row[1]))
         .map(item => ({ file: file.path, fileHash: file.sha256, ...item }))) }))
     fs.writeFileSync(pendingReport, JSON.stringify({ schema: 'storyforge.i18n.source-proposals.v1',
-      head: inventory.head, candidates }, null, 2) + '\n')
+      head: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim(), candidates }, null, 2) + '\n')
   }
   const summary = { files: result.indexed.length, chineseFiles: result.indexed.filter(file => (file.hanLines?.length ?? file.hanLineCount ?? 0)).length,
     projectFilesWithOccurrences: result.indexed.filter(file => file.occurrences.length).length,
