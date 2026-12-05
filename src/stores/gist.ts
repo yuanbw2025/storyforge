@@ -164,3 +164,10 @@ export const useGistStore = create<GistState>((set, get) => ({
 
   projBackup: (projectId) => readProj(projectId),
 }))
+
+export function readGistConnection() {
+  const { pat, username } = useGistStore.getState()
+  const saved = readSavedAuth()
+  if (!pat || !username || saved.pat !== pat || saved.username !== username) return null
+  return { pat, username }
+}

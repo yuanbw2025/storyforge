@@ -29,12 +29,16 @@ export async function readMcpWorkspaceByUid(workspaceUid: string) {
   return describeMcpWorkspace(owner)
 }
 
-export async function importMcpBackup(auth: McpAuthorization, backup: PreparedMcpBackup, destinationWorkspaceUid: string) {
+export async function importMcpBackup(auth: McpAuthorization, backup: PreparedMcpBackup, destinationWorkspaceUid: string,
+  assertAuthorApprovedSource?: () => Promise<void>) {
   assertMcpAuthorization(auth)
   const { importProjectJSON } = await import('../export/json-export')
   const projectId = await importProjectJSON(backup.data, {
     destinationWorkspaceUid,
-    finalizeInTransaction: async () => { assertMcpAuthorization(auth) },
+    finalizeInTransaction: async () => {
+      await assertAuthorApprovedSource?.()
+      assertMcpAuthorization(auth)
+    },
   })
   const workspace = await readMcpWorkspaceByUid(destinationWorkspaceUid)
   if (workspace?.projectId !== projectId) throw Error('Imported workspace readback could not be verified.')

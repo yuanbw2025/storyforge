@@ -128,6 +128,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_document_import_original_export: '向连接的客户端导出原件',
   storyforge_project_export_backup: '导出完整项目备份',
   storyforge_project_export_workspace_package: '导出工作区包',
+  storyforge_project_cloud_backup_restore: '从 GitHub 云备份恢复为新工作区',
   storyforge_project_snapshot_create: '在版本历史创建手动快照',
   storyforge_project_auto_snapshot_retry: '重试当前工作区的自动快照',
   storyforge_project_snapshot_restore: '将指定快照恢复为新工作区',
@@ -2600,6 +2601,14 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         <pre className="whitespace-pre-wrap">{JSON.stringify(approval.outlineBatch.prompt, null, 2)}</pre></details>}
     </div>}
     {approval.detailedScene && <DetailedSceneChangeReview scene={approval.detailedScene} zh={zh} />}
+    {approval.cloudBackupRestore && <div className="mt-2 space-y-1 break-words text-sm">
+      <p>{zh ? '将使用以下 GitHub 备份创建独立工作区。' : 'StoryForge will restore this GitHub backup into a separate workspace.'}</p>
+      <p>{approval.cloudBackupRestore.projectName ?? approval.cloudBackupRestore.filename} · GitHub @{approval.cloudBackupRestore.account}</p>
+      <p>{approval.cloudBackupRestore.filename} · {approval.cloudBackupRestore.size.toLocaleString()} {zh ? '字节' : 'bytes'}</p>
+      <p className="break-all">{zh ? '修订' : 'Revision'} <code>{approval.cloudBackupRestore.revision}</code></p>
+      <p className="break-all">SHA-256 <code>{approval.cloudBackupRestore.sourceSha256}</code></p>
+      {approval.cloudBackupRestore.warnings.map(warning => <p key={warning} className="text-warning">{warning}</p>)}
+    </div>}
     {approval.snapshot && <div className="mt-2 space-y-1 break-words text-sm">
       <p><strong>{approval.snapshot.label}</strong></p>
       {approval.snapshot.createdAt != null && <p>{new Date(approval.snapshot.createdAt).toLocaleString(zh ? 'zh-CN' : 'en')}

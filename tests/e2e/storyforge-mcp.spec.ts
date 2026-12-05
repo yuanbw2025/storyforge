@@ -15616,6 +15616,126 @@ test('MCP verifies native backup snapshots and restores the chosen revision as a
   } finally { await client.close() }
 })
 
+test('MCP restores the approved GitHub backup revision into its own workspace', async ({ page }) => {
+  test.setTimeout(120_000)
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const workspacePath = '/storyforge/src/lib/workspace/create-workspace.ts'
+    const exportPath = '/storyforge/src/lib/export/json-export.ts'
+    const [{ createWorkspace }, { exportProjectJSON }] = await Promise.all([import(workspacePath), import(exportPath)]) as
+      [typeof import('../../src/lib/workspace/create-workspace'), typeof import('../../src/lib/export/json-export')]
+    const make = async (name: string, manuscript: string) => (await createWorkspace({ name, description: '', genres: [],
+      status: 'drafting', targetWordCount: 12_000 }, { purpose: 'independent-work', kind: 'novel', novelProfile: 'long',
+      importedNovelText: `第一章 石桥\n${manuscript}` })).scope
+    const owner = await make('石桥云备份', '作者留在云端旧版的原句。')
+    const other = await make('其它云备份', '属于另外一部作品。')
+    const makeBytes = async (projectId: number) => JSON.stringify(await exportProjectJSON(projectId), null, 2).replaceAll('\n', '\r\n') + '\r\n'
+    return { owner, other, original: await makeBytes(owner.projectId), foreign: await makeBytes(other.projectId) }
+  })
+  const gistId = 'de98e8fbb7a31b76f782'
+  const oldRevision = 'a'.repeat(40), newRevision = 'b'.repeat(40), foreignRevision = 'c'.repeat(40)
+  const filename = 'storyforge-石桥云备份.json'
+  const account = 'storyforge-backup-fixture'
+  const originalDigest = createHash('sha256').update(fixture.original).digest('hex')
+  const rawUrl = `https://gist.githubusercontent.com/${account}/${gistId}/raw/${'1'.repeat(40)}/${encodeURIComponent(filename)}`
+  const history = [newRevision, oldRevision].map((version, index) => ({ version,
+    committed_at: `2026-11-${24 - index}T12:00:00Z`, change_status: { additions: index + 1, deletions: 0 } }))
+  const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization,accept' }
+  const remoteReads: string[] = []
+  let latest = newRevision
+  let rawReadCount = 0
+  await page.route('https://api.github.com/**', async route => {
+    if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors })
+    const path = new URL(route.request().url()).pathname
+    remoteReads.push(path)
+    if (path === '/user') return route.fulfill({ headers: cors, json: { login: account } })
+    expect(route.request().method()).toBe('GET')
+    const root = `/gists/${gistId}`
+    const revision = path === root ? latest : path.slice(root.length + 1)
+    if (!path.startsWith(root) || ![oldRevision, newRevision, foreignRevision].includes(revision)) {
+      return route.fulfill({ headers: cors, status: 404, json: {} })
+    }
+    const file = revision === oldRevision ? { filename, truncated: true, raw_url: rawUrl }
+      : { filename, content: revision === foreignRevision ? fixture.foreign : fixture.original.replace('云端旧版', '云端新版') }
+    return route.fulfill({ headers: cors, json: { id: gistId, public: false, owner: { login: account }, files: { [filename]: file },
+      history: latest === oldRevision ? history.slice(1) : history } })
+  })
+  await page.route(rawUrl, async route => {
+    rawReadCount++
+    expect(await route.request().headerValue('authorization')).toBeNull()
+    await route.fulfill({ headers: cors, contentType: 'application/json', body: fixture.original })
+  })
+  await page.goto('./home/settings?project=' + fixture.owner.projectId)
+  const updateConnection = (connected: boolean) => page.evaluate(async ({ connected, projectId, gistId }) => {
+    const storePath = '/storyforge/src/stores/gist.ts'
+    const { useGistStore } = await import(storePath) as typeof import('../../src/stores/gist')
+    if (!connected) { useGistStore.getState().disconnect(); return }
+    if (!await useGistStore.getState().connect('fixture-gist-token')) throw Error('The isolated Gist account did not connect')
+    localStorage.setItem(`sf-gist-proj-${projectId}`, JSON.stringify({ gistId, lastBackupAt: Date.now() }))
+  }, { connected, projectId: fixture.owner.projectId, gistId })
+  let client = await connect(page, '授权操作当前工作区')
+  try {
+    const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    const countWorkspaces = () => page.evaluate(async () => {
+      const schemaPath = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(schemaPath) as typeof import('../../src/lib/db/schema')
+      return db.projects.count()
+    })
+    expect((await invoke(client, 'project_cloud_backup_status')).result).toMatchObject({ connected: false, bound: false })
+    await updateConnection(true)
+    expect((await invoke(client, 'project_cloud_backup_status')).result).toMatchObject({ connected: true, bound: true })
+    const revisions = await invoke(client, 'project_cloud_backup_revisions')
+    expect(revisions.result).toMatchObject({ revisions: [expect.objectContaining({ version: newRevision }), expect.objectContaining({ version: oldRevision })] })
+    expect(JSON.stringify(revisions)).not.toMatch(/fixture-gist-token|de98e8fbb7a31b76f782/)
+    const restore = (revision: string, requestKey: string) => invoke(client, 'project_cloud_backup_restore', { revision, requestKey })
+    expect((await restore(foreignRevision, 'reject-foreign-cloud-backup')).state).toBe('not_available')
+    const before = await countWorkspaces()
+    const disconnected = await restore(oldRevision, 'disconnect-before-approving-cloud-restore')
+    expect(disconnected.state).toBe('awaiting_author')
+    await updateConnection(false)
+    await approve()
+    await waitForOperation(client, disconnected.operationId!, 'not_available')
+    expect(await countWorkspaces()).toBe(before)
+    await updateConnection(true)
+    latest = oldRevision
+    const args = { requestKey: 'restore-the-frozen-latest-github-revision' }
+    const requested = await invoke(client, 'project_cloud_backup_restore', args)
+    expect(requested.state).toBe('awaiting_author')
+    await expect(dialog.getByText(oldRevision, { exact: true })).toBeVisible()
+    await expect(dialog.getByText(originalDigest, { exact: true })).toBeVisible()
+    expect(requested.result).toBeUndefined()
+    expect(await countWorkspaces()).toBe(before)
+    latest = newRevision
+    const preApprovalReads = remoteReads.length
+    await approve()
+    const restored = await waitForOperation(client, requested.operationId!, 'committed')
+    expect(restored.result).toMatchObject({ revision: oldRevision, sourceSha256: originalDigest })
+    expect(remoteReads).toHaveLength(preApprovalReads)
+    expect(rawReadCount).toBeGreaterThanOrEqual(2)
+    expect(await countWorkspaces()).toBe(before + 1)
+    const workspace = restored.result!.workspace as { projectId: number; world: { id: number }; work: { id: number } }
+    expect(workspace.projectId).not.toBe(fixture.owner.projectId)
+    expect(workspace.world.id).not.toBe(fixture.owner.worldId)
+    expect(workspace.work.id).not.toBe(fixture.owner.workId)
+    await simulateMcpReplyLoss(page, requested.operationId!)
+    await client.close()
+    await page.reload()
+    client = await connect(page, '授权操作当前工作区')
+    expect(await invoke(client, 'project_cloud_backup_restore', args)).toMatchObject({ operationId: requested.operationId, state: 'committed', result: restored.result })
+    expect(await countWorkspaces()).toBe(before + 1)
+    await client.close()
+    await page.goto('./home/settings?project=' + workspace.projectId)
+    client = await connect(page, '授权操作当前工作区')
+    expect((await invoke(client, 'project_cloud_backup_status')).result).toMatchObject({ connected: true, bound: false })
+    const manuscript = await invoke(client, 'work_export_text', { format: 'markdown', requestKey: 'read-restored-github-manuscript' })
+    await approve()
+    const output = await waitForOperation(client, manuscript.operationId!, 'completed')
+    expect((await readMcpAttachment(client, output.result?.attachment as McpTestAttachment)).toString('utf8'))
+      .toContain('作者留在云端旧版的原句。')
+  } finally { await client.close() }
+})
+
 test('MCP updates native metadata using the exact work or world owner and rejects an intervening edit', async ({ page }) => {
   test.setTimeout(120_000)
   await openHome(page)

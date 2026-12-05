@@ -1,6 +1,34 @@
 import type { ProjectExportData } from './json-export'
+import { readProjectJSONFile } from './json-file'
 
 const GIST_API = 'https://api.github.com/gists'
+const BACKUP_FILENAME = /^storyforge-.*\.json$/i
+
+type GistFile = { filename: string; content?: string; truncated?: boolean; raw_url?: string }
+type GistRevision = { version: string; committed_at: string; change_status?: { additions?: number; deletions?: number } }
+type GistDetails = {
+  id: string
+  public?: boolean
+  owner?: { login?: string }
+  files?: Record<string, GistFile>
+  history?: GistRevision[]
+}
+
+type GistReadOptions = { signal?: AbortSignal; privateOwner?: string }
+
+function githubHeaders(pat: string) {
+  return { Authorization: `Bearer ${pat}`, Accept: 'application/vnd.github+json' }
+}
+
+async function readGist(gistId: string, pat: string, sha?: string, options: GistReadOptions = {}): Promise<GistDetails> {
+  const url = `${GIST_API}/${encodeURIComponent(gistId)}${sha ? `/${encodeURIComponent(sha)}` : ''}`
+  const response = await fetch(url, { headers: githubHeaders(pat), signal: options.signal, redirect: 'error' })
+  if (!response.ok) throw new Error(`GitHub API 错误 ${response.status}`)
+  const gist = await response.json() as GistDetails
+  if (gist.id !== gistId || (options.privateOwner && (gist.public !== false ||
+    gist.owner?.login?.toLowerCase() !== options.privateOwner.toLowerCase()))) throw new Error('未能确认该云备份的身份或归属。')
+  return gist
+}
 
 export interface GistConfig {
   pat: string       // GitHub Personal Access Token
@@ -97,25 +125,29 @@ export async function listStoryforgeGists(pat: string): Promise<GistBackupMeta[]
 /**
  * 从指定 Gist 拉回备份并解析成 ProjectExportData（再交给 importProjectJSON 恢复）。
  */
-export async function importFromGist(gistId: string, pat: string, sha?: string): Promise<ProjectExportData> {
-  const url = sha ? `${GIST_API}/${gistId}/${sha}` : `${GIST_API}/${gistId}`
-  const response = await fetch(url, {
-    headers: { Authorization: `Bearer ${pat}`, Accept: 'application/vnd.github+json' },
-  })
-  if (!response.ok) {
-    const err = await response.json().catch(() => ({}))
-    throw new Error(err.message ?? `GitHub API 错误 ${response.status}`)
-  }
-  const json = await response.json()
-  const file = Object.values(json.files || {}).find((f: any) => /^storyforge-.*\.json$/i.test(f?.filename || '')) as any
+export async function readGistBackupFile(gistId: string, pat: string, sha?: string, options: GistReadOptions = {}): Promise<File> {
+  return backupFileFromGist(await readGist(gistId, pat, sha, options), options.signal)
+}
+
+async function backupFileFromGist(gist: GistDetails, signal?: AbortSignal): Promise<File> {
+  const file = Object.values(gist.files ?? {}).find(candidate => BACKUP_FILENAME.test(candidate?.filename ?? ''))
   if (!file) throw new Error('该 Gist 里没有故事熔炉备份文件')
-  // 大文件 GitHub 会截断,truncated=true 时要去 raw_url 取全文
-  let content: string = file.content
-  if (file.truncated && file.raw_url) {
-    const raw = await fetch(file.raw_url)
-    content = await raw.text()
+  if (file.truncated) {
+    if (!file.raw_url) throw new Error('云备份原件不完整。')
+    const url = new URL(file.raw_url)
+    if (url.origin !== 'https://gist.githubusercontent.com' || url.username || url.password || url.pathname.split('/')[2] !== gist.id) {
+      throw new Error('云备份原件地址与该 Gist 不符。')
+    }
+    const raw = await fetch(url, { signal, credentials: 'omit', redirect: 'error' })
+    if (!raw.ok) throw new Error(`无法读取云备份原件（${raw.status}）。`)
+    return new File([await raw.blob()], file.filename, { type: 'application/json' })
   }
-  return JSON.parse(content) as ProjectExportData
+  if (typeof file.content !== 'string') throw new Error('云备份原件不完整。')
+  return new File([file.content], file.filename, { type: 'application/json' })
+}
+
+export async function importFromGist(gistId: string, pat: string, sha?: string): Promise<ProjectExportData> {
+  return await readProjectJSONFile(await readGistBackupFile(gistId, pat, sha)) as ProjectExportData
 }
 
 /** 一个 Gist 的历史版本（revision = 一次提交） */
@@ -134,17 +166,12 @@ export interface GistRevisionMeta {
  * Gist 底层是 git 仓库，每次「立即备份」都会自动生成一个 revision，GitHub 永久保留。
  * 注意：GitHub history API 大约只返回最近 ~30 个 revision，更早的会被截断。
  */
-export async function listGistRevisions(gistId: string, pat: string): Promise<GistRevisionMeta[]> {
-  const response = await fetch(`${GIST_API}/${gistId}`, {
-    headers: { Authorization: `Bearer ${pat}`, Accept: 'application/vnd.github+json' },
-  })
-  if (!response.ok) {
-    const err = await response.json().catch(() => ({}))
-    throw new Error(err.message ?? `GitHub API 错误 ${response.status}`)
-  }
-  const json = await response.json()
-  const history = Array.isArray(json.history) ? json.history : []
-  return history.map((h: any): GistRevisionMeta => ({
+export async function listGistRevisions(gistId: string, pat: string,
+  options?: GistReadOptions & { verifyBackup?: (file: File) => Promise<void> }): Promise<GistRevisionMeta[]> {
+  const gist = await readGist(gistId, pat, undefined, options)
+  await options?.verifyBackup?.(await backupFileFromGist(gist, options.signal))
+  const history = Array.isArray(gist.history) ? gist.history : []
+  return history.map((h): GistRevisionMeta => ({
     version: h.version,
     committedAt: h.committed_at,
     additions: h.change_status?.additions,
