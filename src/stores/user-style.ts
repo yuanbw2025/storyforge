@@ -6,7 +6,7 @@
  * prose.style-learn durable Run 确认后经 adopt() 写入。
  */
 import { create } from 'zustand'
-import type { Table, Transaction } from 'dexie'
+import Dexie, { type Table, type Transaction } from 'dexie'
 import { db } from '../lib/db/schema'
 import {
   createStyleCalibrationFeedback,
@@ -40,6 +40,13 @@ interface CaptureRevisionPairInput {
   authorNote?: string
 }
 
+interface CaptureRevisionPairAuthority {
+  scope: WorkspaceScope
+  transactionTables: Table[]
+  assertCommitAuthority: (transaction: Transaction) => Promise<void>
+  record: (sampleId: string, transaction: Transaction) => Promise<void>
+}
+
 interface AddCalibrationFeedbackInput {
   verdict: StyleCalibrationVerdict
   note: string
@@ -63,6 +70,7 @@ interface UserStyleState {
   captureRevisionPair: (
     projectId: number,
     input: CaptureRevisionPairInput,
+    authority?: CaptureRevisionPairAuthority,
   ) => Promise<StyleRevisionPair | null>
   /** 更新样本的人类说明，供后续学习优先使用 */
   updateRevisionPairNote: (pairId: string, note: string) => Promise<void>
@@ -205,25 +213,21 @@ export const useUserStyleStore = create<UserStyleState>((set, get) => ({
     if (saved === null) set({ profile: saved })
   },
 
-  captureRevisionPair: async (projectId, input) => {
+  captureRevisionPair: async (projectId, input, authority) => {
     const pair = createStyleRevisionPair(input)
     if (!pair) return null
-    const scope = await resolveScopeLike(projectId)
-    const existing = (await readOwnedRows<UserStyleProfile>(scope, 'userStyleProfiles', { owner: 'work' }))[0]
-    if (existing?.id) {
-      const saved = await changeUserStyleProfileV1({ scope, profileId: existing.id, edit: { kind: 'capture-pair', pair } })
-      if (!saved) return null
-      set({ profile: saved })
-      return pair
-    }
-    const revisionPairs = upsertStyleRevisionPair(
-      parseStyleRevisionPairs(existing?.revisionPairs),
-      pair,
-    )
-    const row = await upsertProfileRow(scope, {
-      revisionPairs: JSON.stringify(revisionPairs),
+    const scope = await resolveScopeLike(authority?.scope ?? projectId)
+    if (scope.projectId !== projectId) throw new Error('改稿样本必须属于原作品。')
+    const row = await db.transaction('rw', scopeTransactionTables(db.userStyleProfiles, ...(authority?.transactionTables ?? [])), async transaction => {
+      if (authority) await Dexie.Promise.resolve(authority.assertCommitAuthority(transaction))
+      const existing = (await readOwnedRows<UserStyleProfile>(scope, 'userStyleProfiles', { owner: 'work' }))[0]
+      const revisionPairs = upsertStyleRevisionPair(parseStyleRevisionPairs(existing?.revisionPairs), pair)
+      const saved = await upsertProfileRow(scope, { revisionPairs: JSON.stringify(revisionPairs) })
+      if (authority) await Dexie.Promise.resolve(authority.record(pair.id, transaction))
+      return saved
     })
-    set({ profile: row })
+    const displayed = get().profile
+    if (!displayed || displayed.workId === scope.workId) set({ profile: row })
     return pair
   },
 

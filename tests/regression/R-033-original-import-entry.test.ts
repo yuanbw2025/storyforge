@@ -5,7 +5,7 @@ import { db } from '../../src/lib/db/schema'
 import { createWorkspace } from '../../src/lib/workspace/create-workspace'
 import { prepareOriginalNovelImportV1 } from '../../src/lib/import/novel-original-import'
 import type { ImportBlobTextSourceV1 } from '../../src/lib/import/blob-text-source'
-import { quickHash } from '../../src/lib/import/chunker'
+import { quickHash, splitDocumentChapters } from '../../src/lib/import/chunker'
 import { exportProjectJSON, importProjectJSON } from '../../src/lib/export/json-export'
 import { assertRecordInScope } from '../../src/lib/workspace/scope'
 import { prepareMcpOriginal } from '../../src/lib/storyforge-mcp/original-import'
@@ -13,6 +13,14 @@ import { prepareMcpOriginal } from '../../src/lib/storyforge-mcp/original-import
 beforeEach(async () => { await db.delete(); await db.open() })
 afterEach(() => { vi.restoreAllMocks(); db.close() })
 const text = '\uFEFF 序言\r\n第一章 起\r\n\t原文😀 & <字>  \r\n\r\n第二章 末\r\n末尾  '
+it('retains named prologue and epilogue boundaries without splitting ordinary prose', () => {
+  const manuscript = '\uFEFF \r\n序章 雾里\r\n序章里的鹭鸟飞过港口。\r\n第一章 潮汐\r\n船工挥手。\r\n【尾声】 始发\r\n船已经离岸。\r\n'
+  const chapters = splitDocumentChapters(manuscript)
+  expect(chapters.map(chapter => chapter.label)).toEqual(['序章 雾里', '第一章 潮汐', '【尾声】 始发'])
+  expect(chapters[0].text).toContain('序章里的鹭鸟飞过港口。')
+  expect(chapters.map(chapter => chapter.text).join('')).toBe(manuscript)
+  expect(splitDocumentChapters('楔子是这块木板的一部分。')[0].label).toBe('全文')
+})
 it('uses complete large-file source rather than preview and rejects incomplete/unsupported/cancelled input before any creation', async () => {
   const read = vi.fn(async () => text)
   const source = { totalChars: text.length, read } as unknown as ImportBlobTextSourceV1

@@ -132,6 +132,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_project_snapshot_restore: '将指定快照恢复为新工作区',
   storyforge_project_snapshot_export: '向连接的客户端披露快照原件',
   storyforge_project_snapshot_delete: '永久删除指定备份快照',
+  storyforge_work_chapter_open: '核对要进入的正式章纲',
   storyforge_workspace_delete: '永久删除选定工作区或作品',
   storyforge_world_work_select: '更换世界的当前作品',
   storyforge_workshop_open: '打开创意工坊',
@@ -781,6 +782,13 @@ function AuthorTextReview({ edit, zh }: { edit: NonNullable<McpApproval['authorT
       {edit.caseSensitive && <div>{zh ? '区分大小写' : 'Case sensitive'}</div>}
     </dl>}
     {edit.unchanged && <p>{zh ? '拟保存内容与当前正文一致。' : 'The proposed text matches the saved chapter.'}</p>}
+    {edit.comparePolish && <div>
+      <p>{zh ? '对照润色会保留改写前的恢复快照，并将有文字差异的改稿保存为本作品的文风样本。'
+        : 'Compare polish keeps a pre-edit snapshot and saves substantive text changes as a style sample for this work.'}</p>
+      {edit.comparePolish.warnings.length > 0 && <ul className="mt-1 list-disc space-y-1 pl-4">
+        {edit.comparePolish.warnings.map(({ quote, reason }, index) => <li key={index}>{quote} · {reason}</li>)}
+      </ul>}
+    </div>}
     {edit.changes && <p>{zh ? '确认后先保存项目快照，再写入以下改动。' : 'Approval saves a workspace snapshot before committing these changes.'}</p>}
     {edit.changes?.map((change, index) => <details key={change.target + ':' + change.id} open={index === 0}>
       <summary>{change.label} · {change.fields.join(' · ')}</summary>
@@ -2522,6 +2530,13 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         <summary>{zh ? '查看本次采纳的完整候选' : 'Review the exact candidate'}</summary>
         <pre className="max-h-48 overflow-auto whitespace-pre-wrap">{JSON.stringify(approval.document.candidateResult, null, 2)}</pre>
       </details>}
+    </div>}
+    {approval.chapterOpening && <div className="mt-2 space-y-1 break-words text-sm">
+      <p>{approval.chapterOpening.title} · {zh ? '章纲' : 'Outline'} #{approval.chapterOpening.outlineNodeId}</p>
+      {approval.chapterOpening.chapterId == null
+        ? <p>{zh ? '将为此章纲建立所属作品的空白正文。' : 'An empty manuscript will be created for this outline in the authorized work.'}</p>
+        : <p>{zh ? '使用已保存正文' : 'Use the saved manuscript'} #{approval.chapterOpening.chapterId}</p>}
+      {approval.chapterOpening.openEditor && <p>{zh ? '在此窗口打开章节编辑器。' : 'Open the chapter editor in this window.'}</p>}
     </div>}
     {approval.authorText && <AuthorTextReview edit={approval.authorText} zh={zh} />}
     {approval.outline && <OutlineChangeReview outline={approval.outline} zh={zh} />}

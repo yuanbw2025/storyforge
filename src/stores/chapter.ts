@@ -1,13 +1,23 @@
 import { create } from 'zustand'
-import Dexie from 'dexie'
+import Dexie, { type Transaction } from 'dexie'
 import { db } from '../lib/db/schema'
-import { pickBestChapterForOutline } from '../lib/chapters/selectors'
+import { ChapterOpeningConflictV1, readChapterOpeningV1 } from '../lib/chapters/opening'
 import { cascadeDeleteChapterRecords } from '../lib/chapters/lifecycle'
 import type { Chapter, WorkspaceScope } from '../lib/types'
 import { assertRecordInScope, readOwnedRows, resolveReadScopeLike, resolveScopeLike, scopeTransactionTables, stampNewRecord, type WorkspaceScopeLike } from '../lib/workspace/scope'
 import { coordinatePendingEditV1 } from '../lib/authoring/pending-edit-coordinator'
 import { assertRecordTextSaveExpectedV1, recordTextSaveAckV1, recordTextSaveRequestV1 } from '../lib/authoring/record-text-save-evidence'
 import type { LocalSaveAckV1, LocalSaveIntentV1 } from '../lib/authoring/local-save-evidence'
+import { canonicalStringify } from '../lib/agent/run/hash'
+
+type NewChapterContent = Omit<Chapter, 'id' | 'projectId' | 'outlineNodeId' | 'createdAt' | 'updatedAt'>
+interface ChapterOpeningOptions {
+  scope: WorkspaceScope
+  expectedOutline: string
+  expectedChapterId: number | null
+  newChapterUid?: string
+  assertCommitAuthority: (transaction: Transaction) => Promise<void>
+}
 
 interface ChapterAuthorUpdateV1 {
   (id: number, data: Partial<Chapter>): Promise<void>
@@ -28,7 +38,8 @@ interface ChapterStore {
   getOrCreateByOutlineNode: (
     projectId: number,
     outlineNodeId: number,
-    create: Omit<Chapter, 'id' | 'projectId' | 'outlineNodeId' | 'createdAt' | 'updatedAt'>,
+    create?: NewChapterContent,
+    options?: ChapterOpeningOptions,
   ) => Promise<Chapter>
   updateChapter: ChapterAuthorUpdateV1
   /** adopt()/事务写回后只刷新内存，不重复写数据库。 */
@@ -83,32 +94,34 @@ export const useChapterStore = create<ChapterStore>((set, get) => ({
     return id
   },
 
-  getOrCreateByOutlineNode: async (projectId, outlineNodeId, create) => {
-    const scope = await resolveScopeLike(projectId)
-    const chapter = await db.transaction('rw', scopeTransactionTables(db.chapters), async () => {
-      const candidates = await db.chapters
-        .where('outlineNodeId')
-        .equals(outlineNodeId)
-        .toArray()
-      const existing = [] as Chapter[]
-      for (const row of candidates) {
-        if (row.projectId === projectId && await assertRecordInScope(scope, 'chapters', row, { owner: 'work' })) existing.push(row)
+  getOrCreateByOutlineNode: async (projectId, outlineNodeId, create, options) => {
+    const scope = await resolveScopeLike(options?.scope ?? projectId)
+    if (scope.projectId !== projectId) throw new ChapterOpeningConflictV1('章节与当前作品不一致。')
+    const { chapter, created } = await db.transaction('rw', scopeTransactionTables(db.chapters, db.outlineNodes), async transaction => {
+      if (options) await Dexie.waitFor(options.assertCommitAuthority(transaction))
+      const opening = await readChapterOpeningV1(scope, outlineNodeId, transaction)
+      if (!opening || options && (canonicalStringify(opening.outline) !== options.expectedOutline
+        || (opening.chapter?.id ?? null) !== options.expectedChapterId)) throw new ChapterOpeningConflictV1('章纲或对应的正文已变化，请重新打开。')
+      if (opening.chapter?.id) return { chapter: opening.chapter, created: false }
+      const initial = create ?? {
+        title: opening.outline.title, content: '', wordCount: 0, status: 'outline', notes: '',
+        order: (await readOwnedRows<Chapter>(scope, 'chapters', { owner: 'work' })).length,
       }
-      const best = pickBestChapterForOutline(existing)
-      if (best?.id) return best
-
       const ts = now()
       const newChapter = stampNewRecord(scope, 'chapters', {
-        ...create,
+        ...initial,
+        ...(options?.newChapterUid && { ragDocumentId: options.newChapterUid }),
         projectId,
         outlineNodeId,
         createdAt: ts,
         updatedAt: ts,
       }, { owner: 'work' }) as Chapter
       const id = await db.chapters.add(newChapter) as number
-      return { ...newChapter, id }
+      return { chapter: { ...newChapter, id }, created: true }
     })
 
+    if (created) writeRevision++
+    if (get().loadedScope !== null && !sameWork(get().loadedScope, scope)) return chapter
     const current = get().chapters
     const known = current.some(row => row.id === chapter.id)
     set({

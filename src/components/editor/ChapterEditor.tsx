@@ -959,10 +959,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
     if (!node || creatingChapterForOutlineRef.current.has(outlineNodeId)) return
 
     creatingChapterForOutlineRef.current.add(outlineNodeId)
-    void getOrCreateByOutlineNode(project.id!, outlineNodeId, {
-      title: node.title,
-      content: '', wordCount: 0, status: 'outline', order: chapters.length, notes: '',
-    })
+    void getOrCreateByOutlineNode(project.id!, outlineNodeId)
       .then(chapter => {
         if (chapter.id) selectChapter(chapter.id)
       })
@@ -1574,10 +1571,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
     if (!outlineNodeId) return
     const node = nodes.find(n => n.id === outlineNodeId)
     if (!node) return
-    const chapter = await getOrCreateByOutlineNode(project.id!, outlineNodeId, {
-      title: node.title,
-      content: '', wordCount: 0, status: 'outline', order: chapters.length, notes: '',
-    })
+    const chapter = await getOrCreateByOutlineNode(project.id!, outlineNodeId)
     if (chapter.id) selectChapter(chapter.id)
   }
 

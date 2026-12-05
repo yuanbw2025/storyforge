@@ -22,7 +22,8 @@ function revisionHash(chapter: Chapter) {
 
 export async function describeMcpChapter(chapter: Chapter) {
   return {
-    chapterId: chapter.id, title: chapter.title, words: chapter.wordCount, status: chapter.status,
+    chapterId: chapter.id, outlineNodeId: chapter.outlineNodeId, resourceUid: chapter.ragDocumentId,
+    title: chapter.title, words: chapter.wordCount, status: chapter.status,
     updatedAt: chapter.updatedAt, expectedRevision: await revisionHash(chapter),
   }
 }

@@ -82,6 +82,7 @@ export interface McpReceipt {
   nativeMotionRecoveryOperationId?: string
   nativeComicRecoveryOperationId?: string
   nativeComicImageRequest?: { hash: string; count: number }
+  nativeChapterOpening?: import('./chapter-opening').McpChapterOpeningIntent
   nativeProseChapterId?: number
   nativeParentRunId?: number
   nativeRunId?: number
@@ -135,7 +136,7 @@ type ReceiptUpdate = Partial<Pick<McpReceipt, 'state' | 'message' | 'result' | '
   'nativeAvgAssemblyPlanHash' | 'nativeOpenWorldCreatorStartCommandId' | 'nativeCreatorMediaStage' | 'nativeOpenWorldPendingCommand' | 'nativeStyleDecision' | 'nativeExampleId' |
   'nativeSourceSha256' | 'nativeSnapshotId' | 'nativeReferenceId' | 'nativeCoverAdoption' | 'nativeLongformDraftIntent' |
   'nativeSourceDeclarationHash' | 'nativeOriginalChapterCount' | 'nativeVolumeUid' | 'nativeDerivedRelease' | 'nativeProductionId' | 'nativeBuildId' | 'nativeRuntimeSessionId' | 'nativeAdventureDecision' | 'nativeChatReplyDecision' | 'nativeTtrpgViewer' | 'nativeTtrpgEpochKey' | 'nativeTtrpgManualResume' | 'nativeTtrpgStartBaseSequence' | 'nativeForeshadowDecision' | 'nativeCultivationProgressDecision' | 'nativeTimelineSelection' | 'nativeInventorySelection' | 'nativeEmotionDecision' | 'nativeSceneVerificationGroupId' | 'nativeSceneVerificationReportId' | 'nativeImpactAuthorReview' | 'nativeImpactHandoff' | 'nativeImpactPatchDecision' | 'nativeChapterMemoryDecision' | 'nativeTtrpgRisk' | 'nativeTtrpgSettlement' | 'nativeScreenplayRecoveryOperationId' | 'nativeMotionRecoveryOperationId' | 'nativeComicRecoveryOperationId' | 'nativeComicImageRequest' |
-  'nativeProseChapterId' | 'nativeParentRunId' | 'nativeRunId' | 'nativeHistoryDraftGroupId' | 'nativeHistoryRunChange' | 'nativeOutlineBatch' | 'nativeNodeId' | 'nativeLayoutHash' | 'nativeAdaptationWorkCode' | 'nativeDocumentSessionId' |
+  'nativeChapterOpening' | 'nativeProseChapterId' | 'nativeParentRunId' | 'nativeRunId' | 'nativeHistoryDraftGroupId' | 'nativeHistoryRunChange' | 'nativeOutlineBatch' | 'nativeNodeId' | 'nativeLayoutHash' | 'nativeAdaptationWorkCode' | 'nativeDocumentSessionId' |
   'nativeDocumentChunkIndex' | 'nativeDocumentCandidateHash' | 'nativeDocumentSourceTextHash' | 'nativeAtlasPaintTarget'>>
 
 export async function updateMcpReceipt(input: {

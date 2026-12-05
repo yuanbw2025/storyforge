@@ -2703,7 +2703,7 @@ test('MCP creates and appends author-selected manuscripts and exports the native
   let client = await connect(page, '授权导入新工作区')
   const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
   const filename = '潮声 原作.md'
-  const manuscript = Buffer.from('第一章 信号\n灰色堤岸亮起一盏灯。\n第二章 归航\n航船在黄昏时回来。')
+  const manuscript = Buffer.from('序章 雾里\n有人把旧钥匙交给船工。\n第一章 信号\n灰色堤岸亮起一盏灯。\n第二章 归航\n航船在黄昏时回来。')
   try {
     const requestKey = 'import-author-original-source'
     const operation = await invoke(client, 'project_import_original', { requestKey })
@@ -2717,10 +2717,10 @@ test('MCP creates and appends author-selected manuscripts and exports the native
     await expect(dialog.getByText(filename, { exact: true })).toBeVisible()
     const preview = await invoke(client, 'operation_get', { operationId: operation.operationId })
     const digest = createHash('sha256').update(manuscript).digest('hex')
-    expect(preview.result).toMatchObject({ projectName: '潮声 原作', chapterCount: 2, sha256: digest })
+    expect(preview.result).toMatchObject({ projectName: '潮声 原作', chapterCount: 3, sha256: digest })
     await confirm.click()
     const saved = await waitForOperation(client, operation.operationId!, 'committed')
-    expect(saved.result).toMatchObject({ chapterCount: 2, sourceSha256: digest, workspace: { work: { title: '潮声 原作' } } })
+    expect(saved.result).toMatchObject({ chapterCount: 3, sourceSha256: digest, workspace: { work: { title: '潮声 原作' } } })
     const stored = saved.result?.workspace as { projectId: number; workspaceUid: string }
     expect(await invoke(client, 'project_import_original', { requestKey })).toMatchObject({ state: 'committed', operationId: operation.operationId })
     const chapters = await page.evaluate(async projectId => {
@@ -2728,10 +2728,11 @@ test('MCP creates and appends author-selected manuscripts and exports the native
       const { db } = await import(path) as typeof import('../../src/lib/db/schema')
       return db.chapters.where('projectId').equals(projectId).sortBy('order')
     }, stored.projectId)
-    expect(chapters).toHaveLength(2)
-    expect(chapters[0].content).toContain('灰色堤岸亮起一盏灯。')
-    expect(chapters[1].content).toContain('航船在黄昏时回来。')
-    expect(chapters[1].notes).toContain(filename)
+    expect(chapters).toHaveLength(3)
+    expect(chapters[0]).toMatchObject({ title: '序章 雾里', content: expect.stringContaining('有人把旧钥匙交给船工。') })
+    expect(chapters[1].content).toContain('灰色堤岸亮起一盏灯。')
+    expect(chapters[2].content).toContain('航船在黄昏时回来。')
+    expect(chapters[2].notes).toContain(filename)
 
     await client.close()
     await page.goto('./home/settings?project=' + stored.projectId)
@@ -2744,7 +2745,7 @@ test('MCP creates and appends author-selected manuscripts and exports the native
       name: '追加原作.txt', mimeType: 'text/plain', buffer: appendSource,
     })
     await expect(dialog.getByText('追加原作.txt', { exact: true })).toBeVisible()
-    expect((await invoke(client, 'work_chapter_list')).result?.chapters).toHaveLength(2)
+    expect((await invoke(client, 'work_chapter_list')).result?.chapters).toHaveLength(3)
     await dialog.getByRole('button', { name: '确认追加', exact: true }).click()
     const appended = await waitForOperation(client, append.operationId!, 'committed')
     expect(appended.result).toMatchObject({
@@ -2753,7 +2754,7 @@ test('MCP creates and appends author-selected manuscripts and exports the native
     })
     expect(await invoke(client, 'work_append_original', appendArgs)).toMatchObject({ state: 'committed', operationId: append.operationId })
     expect((await invoke(client, 'work_chapter_list')).result?.chapters).toMatchObject([
-      { chapterId: chapters[0].id }, { chapterId: chapters[1].id }, { title: '第三章 渡口' },
+      { chapterId: chapters[0].id, title: '序章 雾里' }, { chapterId: chapters[1].id }, { chapterId: chapters[2].id }, { title: '第三章 渡口' },
     ])
     const exportRequest = await invoke(client, 'project_export_workspace_package', { requestKey: 'export-original-workspace-package' })
     expect(exportRequest).toMatchObject({ state: 'awaiting_author' })
@@ -2773,6 +2774,7 @@ test('MCP creates and appends author-selected manuscripts and exports the native
     const pkg = JSON.parse(raw.toString('utf8')) as { files: { relativePath: string; text: string }[] }
     expect(pkg).toMatchObject({ format: 'storyforge-workspace-package', version: 1, workspaceUid: stored.workspaceUid, packageHash: exported.result?.packageHash })
     const capsule = pkg.files.find(file => file.relativePath === '.storyforge/recovery/project.json')
+    expect(capsule?.text).toContain('有人把旧钥匙交给船工。')
     expect(capsule?.text).toContain('灰色堤岸亮起一盏灯。')
     expect(capsule?.text).toContain('原稿的结局停在渡口。')
   } finally {
@@ -5856,6 +5858,116 @@ test('MCP exports the native text of the authorized manuscript after disclosure 
   } finally {
     await client.close()
   }
+})
+
+test('MCP opens the original manuscript from an outline and saves the native compare-polish version', async ({ page }) => {
+  test.setTimeout(110_000)
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const workspacePath = '/storyforge/src/lib/workspace/create-workspace.ts', outlinePath = '/storyforge/src/stores/outline.ts'
+    const { createWorkspace } = await import(workspacePath) as typeof import('../../src/lib/workspace/create-workspace')
+    const { useOutlineStore } = await import(outlinePath) as typeof import('../../src/stores/outline')
+    const make = (name: string) => createWorkspace({ name, description: '', genres: [], status: 'drafting', targetWordCount: 20_000 },
+      { purpose: 'independent-work', kind: 'novel', novelProfile: 'long' })
+    const original = await make('正文原生入口验收'), other = await make('同名异作品')
+    const add = (scope: typeof original.scope) => useOutlineStore.getState().addNode({ projectId: scope.projectId, type: 'chapter',
+      parentId: null, title: '序章 雾桥', order: 0, summary: '船工在雾里等货。' }, scope)
+    return { outlineNodeId: await add(original.scope), otherId: await add(other.scope), projectId: original.scope.projectId, workId: original.scope.workId }
+  })
+  const settings = './home/settings?project=' + fixture.projectId
+  await page.goto(settings)
+  let client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const settle = async (request: ToolResponse, state: string) => {
+    expect(request.state, JSON.stringify(request)).toBe('awaiting_author')
+    await approve()
+    let reply: ToolResponse | undefined
+    await expect.poll(async () => {
+      reply = await invoke(client, 'operation_get', { operationId: request.operationId })
+      return !['running', 'awaiting_author'].includes(reply.state)
+    }, { timeout: 15_000 }).toBe(true)
+    expect(reply?.state, JSON.stringify(reply)).toBe(state)
+    return reply!
+  }
+  const open = async (requestKey: string, outlineNodeId = fixture.outlineNodeId, openEditor = false) => invoke(client, 'work_chapter_open', {
+    requestKey, outlineNodeId, openEditor, expectedRevision: (await invoke(client, 'work_outline_list')).result?.expectedRevision,
+  })
+  type Chapter = { chapterId: number; outlineNodeId: number; title: string; expectedRevision: string }
+  const chapters = async () => (await invoke(client, 'work_chapter_list')).result?.chapters as Chapter[]
+  const chapterArgs = ({ chapterId, expectedRevision }: Chapter) => ({ chapterId, expectedRevision })
+  try {
+    expect((await open('chapter-open-foreign', fixture.otherId)).state).toBe('not_available')
+    const obsolete = await open('chapter-open-old-outline')
+    expect(obsolete.state).toBe('awaiting_author')
+    await page.evaluate(async outlineNodeId => {
+      const dbPath = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+      await db.outlineNodes.update(outlineNodeId, { summary: '作者在确认期间补充了章纲。' })
+    }, fixture.outlineNodeId)
+    await settle(obsolete, 'conflict')
+    expect(await chapters()).toEqual([])
+    const request = await open('chapter-open-original')
+    await expect(dialog.getByText('将为此章纲建立所属作品的空白正文。', { exact: true })).toBeVisible()
+    const prepared = await settle(request, 'committed')
+    expect(prepared.result).toMatchObject({ created: true, editorOpened: false,
+      chapter: { outlineNodeId: fixture.outlineNodeId, resourceUid: expect.stringMatching(/^res:v1:chapter:/), title: '序章 雾桥', words: 0 } })
+    const [original] = await chapters()
+    await simulateMcpReplyLoss(page, prepared.operationId!)
+    await client.close()
+    await page.goto(settings)
+    client = await connect(page, '授权操作当前工作区')
+    expect((await waitForOperation(client, prepared.operationId!, 'committed')).result).toMatchObject({ chapter: original, created: true })
+    expect(await chapters()).toEqual([original])
+
+    const rewrite = { format: 'markdown', content: '**船工**再次获得青铜钥匙。\n\n他把钥匙抵在门缝。' }
+    const save = (requestKey: string, source: Chapter, body: object, compare?: true) => invoke(client, 'work_chapter_save', {
+      requestKey, ...chapterArgs(source), body, ...(compare && { workflow: 'compare-polish' }),
+    })
+    expect((await save('chapter-compare-empty-source', original, rewrite, true)).state).toBe('invalid_input')
+    await settle(await save('chapter-compare-base', original, { format: 'text', content: '原始草稿里的船工仍在等货。' }), 'committed')
+    const [source] = await chapters()
+    const createItem = () => page.evaluate(async projectId => {
+      const path = '/storyforge/src/stores/item-ledger.ts'
+      const { useItemLedgerStore } = await import(path) as typeof import('../../src/stores/item-ledger')
+      return useItemLedgerStore.getState().addEntry({ projectId, itemName: '青铜钥匙', action: 'gain', quantity: 1, heldByName: '船工', chapterId: null })
+    }, fixture.projectId)
+    const itemId = await createItem()
+    const lateWarning = await save('chapter-compare-stale-warning', source, rewrite, true)
+    await expect(dialog.getByText(/已处于持有状态/)).toBeVisible()
+    await page.evaluate(async id => {
+      const path = '/storyforge/src/stores/item-ledger.ts'
+      const { useItemLedgerStore } = await import(path) as typeof import('../../src/stores/item-ledger')
+      await useItemLedgerStore.getState().deleteEntry(id)
+    }, itemId)
+    await settle(lateWarning, 'conflict')
+    expect((await chapters())[0].expectedRevision).toBe(source.expectedRevision)
+    await createItem()
+    const comparison = await save('chapter-compare-confirmed', source, rewrite, true)
+    await expect(dialog.getByText(/已处于持有状态/)).toBeVisible()
+    const committed = await settle(comparison, 'committed')
+    expect(committed.result).toMatchObject({ comparePolish: { chapterId: original.chapterId, styleSampleId: expect.any(String) }, snapshotId: expect.any(Number) })
+    const [savedChapter] = await chapters()
+    const read = await settle(await invoke(client, 'work_chapter_read', { requestKey: 'chapter-compare-exact', ...chapterArgs(savedChapter), format: 'markdown' }), 'completed')
+    expect((await readMcpAttachment(client, read.result!.attachment as McpTestAttachment)).toString('utf8')).toBe(
+      '<!-- 含安全 HTML 格式片段；完整格式恢复请使用完整项目备份。 -->\n\n**船工**再次获得青铜钥匙。\n\n<p></p>\n\n他把钥匙抵在门缝。',
+    )
+    const native = await page.evaluate(async ({ projectId, workId, snapshotId }) => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const [snapshot, profile] = await Promise.all([db.snapshots.get(snapshotId), db.userStyleProfiles.where('projectId').equals(projectId).first()])
+      return { label: snapshot?.label, oldText: snapshot?.data.includes('原始草稿里的船工仍在等货。'), newText: snapshot?.data.includes('他把钥匙抵在门缝。'),
+        sample: profile?.workId === workId ? JSON.parse(profile.revisionPairs ?? '[]')[0] : null, receipt: snapshot?.authorEditReceipt?.comparePolish }
+    }, { ...fixture, snapshotId: committed.result!.snapshotId as number })
+    expect(native).toMatchObject({ label: '对照润色前 · 序章 雾桥', oldText: true, newText: false, receipt: committed.result!.comparePolish,
+      sample: { sourceChapterId: original.chapterId, beforeText: expect.stringContaining('原始草稿'), afterText: expect.stringContaining('他把钥匙抵在门缝。') } })
+    await simulateMcpReplyLoss(page, committed.operationId!)
+    expect((await waitForOperation(client, committed.operationId!, 'committed')).result).toMatchObject({ comparePolish: committed.result!.comparePolish })
+    const opened = await settle(await open('chapter-open-actual-editor', fixture.outlineNodeId, true), 'completed')
+    expect(opened.result).toMatchObject({ chapter: savedChapter, created: false, editorOpened: true })
+    await expect(page).toHaveURL(new RegExp(`chapter=${fixture.outlineNodeId}$`))
+    await expect(page.getByText('他把钥匙抵在门缝。', { exact: true })).toBeVisible()
+  } finally { await client.close() }
 })
 
 test('MCP saves reviewed chapter formatting and exact registered text replacement with native recovery evidence', async ({ page }) => {

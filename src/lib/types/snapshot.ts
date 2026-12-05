@@ -2,6 +2,7 @@ import type { CharacterRoleWeight } from './character'
 import type { AuthoringCandidate } from '../node-authoring/contracts'
 
 export interface SnapshotAuthorEditReceiptV1 {
+  comparePolish?: { chapterId: number; styleSampleId: string | null }
   styleProfileChange?: { profileId: number;
     action: 'text' | 'enabled' | 'note' | 'remove-pair' | 'clear' | 'capture-pair' | 'record-feedback'; pairId?: string; feedbackId?: string }
   referenceAnalysisActivation?: { referenceId: number; runId: number; version: number; previousRunId: number | null }

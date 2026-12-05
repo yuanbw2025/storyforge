@@ -1,4 +1,4 @@
-import Dexie from 'dexie'
+import Dexie, { type Transaction } from 'dexie'
 import { db } from '../db/schema'
 import { FIELD_REGISTRY } from '../registry/field-registry'
 import { REGISTRY_BY_NAME } from '../registry/project-tables'
@@ -8,7 +8,7 @@ import { assertRecordInScope, readOwnedRows, resolveScope } from '../workspace/s
 import type { WorkspaceScope } from '../types'
 import type { FieldSpec } from '../registry/types'
 import type { CodexCategory, CodexFieldDef } from '../types/codex'
-import { canonicalStringify, hashCanonicalValue } from '../agent/run/hash'
+import { canonicalStringify, hashCanonicalValueInTransactionV1 } from '../agent/run/hash'
 import type { SnapshotAuthorEditReceiptV1 } from '../types/snapshot'
 import { replaceChapterContent, replacePlainTextV1, type FindReplaceOptions } from './find-replace'
 
@@ -34,7 +34,9 @@ export interface AuthorTextEditReceiptV1 {
 }
 interface TextEditCommitAuthorityV1 {
   operationId: string
-  assertCommitAuthority: () => Promise<void>
+  assertCommitAuthority: (transaction?: Transaction) => Promise<void>
+  comparePolishChapterId?: number
+  assertReviewedChange?: (transaction: Transaction) => Promise<void>
 }
 
 function replaceField(value: unknown, spec: FieldSpec, options: FindReplaceOptions & { replacement: string }, textKeys: string[] = []) {
@@ -152,7 +154,8 @@ export async function commitAuthorTextChangesV1(args: {
 }): Promise<AuthorTextEditReceiptV1> {
   if (!args.changes.length) throw new Error('没有可替换的内容。')
   const snapshotId = await args.createSnapshot(args.scope.projectId, args.label, 'manual')
-  return db.transaction('rw', transactionTablesFor('importProject'), async () => {
+  let phase = '核对原稿'
+  return db.transaction('rw', transactionTablesFor('importProject'), async transaction => {
     const currentScope = await resolveScope({ projectId: args.scope.projectId })
     if (canonicalStringify(currentScope) !== canonicalStringify(args.scope)) throw new Error('作品已切换，请重新预览。')
     for (const change of args.changes) {
@@ -160,9 +163,15 @@ export async function commitAuthorTextChangesV1(args: {
       if (!row || !await assertRecordInScope(args.scope, change.target, row)
         || canonicalStringify(row) !== change.baseline) throw new Error('资料已变化，请重新预览；没有写入任何修改。')
     }
+    if (args.authorization?.assertReviewedChange) {
+      phase = '核对对照结果'
+      await Dexie.Promise.resolve(args.authorization.assertReviewedChange(transaction))
+    }
+    phase = '写入正文'
     await writeChanges(args.scope, args.worldGroupId, args.changes, 'after')
     let verification: SnapshotAuthorEditReceiptV1 | undefined
     if (args.authorization) {
+      phase = '保存恢复凭据'
       const snapshot = await db.snapshots.get(snapshotId)
       if (snapshot?.projectId !== args.scope.projectId || snapshot.type !== 'manual' || snapshot.authorEditReceipt) {
         throw new Error('未找到本次编辑的原生备份快照。')
@@ -170,12 +179,19 @@ export async function commitAuthorTextChangesV1(args: {
       verification = {
         operationId: args.authorization.operationId, worldId: args.scope.worldId, workId: args.scope.workId,
         changedRecords: args.changes.length, changeCount: args.changes.reduce((sum, change) => sum + change.count, 0),
-        postStateHash: await Dexie.waitFor(hashCanonicalValue(args.changes.map(({ target, id, after }) => ({ target, id, after })))),
+        postStateHash: hashCanonicalValueInTransactionV1(args.changes.map(({ target, id, after }) => ({ target, id, after }))),
+        ...(args.authorization.comparePolishChapterId && { comparePolish: { chapterId: args.authorization.comparePolishChapterId, styleSampleId: null } }),
       }
       if (await db.snapshots.update(snapshotId, { authorEditReceipt: verification }) !== 1) throw new Error('没有保存本次编辑凭据。')
-      await Dexie.waitFor(args.authorization.assertCommitAuthority())
+      if (args.authorization.assertReviewedChange) await Dexie.Promise.resolve(args.authorization.assertCommitAuthority(transaction))
+      else await Dexie.waitFor(args.authorization.assertCommitAuthority(transaction))
     }
     return { scope: args.scope, worldGroupId: args.worldGroupId, snapshotId, changes: args.changes, verification }
+  }).catch(error => {
+    if (args.authorization?.assertReviewedChange && error instanceof Error && ['PrematureCommitError', 'TransactionInactiveError'].includes(error.name)) {
+      throw Object.assign(new Error(`对照润色在${phase}时事务结束，请读取原稿及恢复快照后重试。`), { cause: error })
+    }
+    throw error
   })
 }
 
