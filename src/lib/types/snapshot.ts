@@ -25,6 +25,7 @@ export interface SnapshotAuthorEditReceiptV1 {
     action: 'save-overview' | 'save-rules' | 'create-path' | 'edit-path' | 'add-stage' | 'edit-stage' | 'remove-stage' | 'remove-path';
     expectedRevision: string | null; stageId?: string; affected: { table: string; id: number; fields: string[] }[] }
   townSaveRemoval?: { sessionId: number; title: string; detachedSessionIds: number[] }
+  chatSaveRemoval?: { sessionId: number; title: string; detachedSessionIds: number[] }
   adventureSaveRemoval?: { sessionId: number; title: string; detachedSessionIds: number[] }
   avgSaveRemoval?: { sessionId: number; title: string; detachedSessionIds: number[] }
   textOpenWorldSaveRemoval?: { sessionId: number; title: string; detachedSessionIds: number[] }

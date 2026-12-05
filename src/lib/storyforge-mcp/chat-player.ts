@@ -24,7 +24,8 @@ type Fork = McpToolArguments['storyforge_chat_player_fork']
 
 export type ChatPlayerReview = {
   action: 'history' | 'send' | 'checkpoint' | 'fork' | 'generate-reply' | 'review-reply' |
-    'narrative-compare' | 'narrative-read' | 'narrative-select' | 'narrative-resume-review' | 'narrative-cancel' | 'record-read' | 'memory-change'
+    'narrative-compare' | 'narrative-read' | 'narrative-select' | 'narrative-resume-review' | 'narrative-cancel' | 'record-read' | 'memory-change' |
+    'change-scene' | 'remove-save'
   scene?: string
   baseSequence: number
   text?: string
@@ -40,9 +41,11 @@ export type ChatPlayerReview = {
   narrativeOptions?: { key: string; text: string }[]
   narrativeReviewer?: { model: string; provider: string; destination: string; maxOutputTokens: number }
   record?: ChatRecordReview
+  sceneChange?: { kind: 'start' | 'end' | 'presence' | 'choice'; label: string; present?: boolean }
+  branchCount?: number
 }
 
-async function readChat(owner: Owner, sessionId: number) {
+export async function readChat(owner: Owner, sessionId: number) {
   if (!evaluateCurrentProductEntryV1('upper.character-interaction').enterable) throw mcpUnavailable()
   const session = await assertInstanceBinding(sessionId, owner.scope).catch(() => { throw mcpUnavailable() })
   if (session.kind !== 'character-interaction') throw mcpUnavailable()
@@ -65,7 +68,7 @@ async function readChat(owner: Owner, sessionId: number) {
     } } }),
     canSend: session.status === 'active' && scene?.status === 'active' && scene.playerTurns < scene.maxTurns && participants.length > 0,
   }
-  return { session, view, interaction, messages }
+  return { session, view, state, interaction, messages }
 }
 
 export async function readMcpChatPlayer(owner: Owner, sessionId: number) {

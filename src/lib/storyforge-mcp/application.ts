@@ -2349,6 +2349,16 @@ export class McpApplication {
           result = { state: 'available', result: await listMcpChatRecords(owner!, command.args) }
           break
         }
+        case 'storyforge_chat_player_scene_get': {
+          const { getMcpChatScene } = await import('./chat-scenes')
+          result = { state: 'available', result: await getMcpChatScene(owner!, command.args) }
+          break
+        }
+        case 'storyforge_chat_player_save_delete_preview': {
+          const { getMcpChatSaveRemoval } = await import('./chat-saves')
+          result = { state: 'available', result: (await getMcpChatSaveRemoval(owner!, command.args.sessionId)).summary }
+          break
+        }
         case 'storyforge_ttrpg_open_table_catalog': {
           const { listMcpTtrpgOpenSeats } = await import('./ttrpg-open')
           result = { state: 'available', result: await listMcpTtrpgOpenSeats(owner!, command.args.sessionId) }
@@ -3886,9 +3896,19 @@ export class McpApplication {
         if (native) return { state: 'needs_verification', result: native, operationId: row.id }
       }
     }
-    if (row.nativeRuntimeSessionId && row.name === 'storyforge_chat_player_memory_change' && row.state !== 'awaiting_author') {
+    if (row.nativeRuntimeSessionId && row.name === 'storyforge_chat_player_memory_change' && ['running', 'needs_verification'].includes(row.state)) {
       const { recoverMcpChatMemoryChange } = await import('./chat-records')
       const native = await recoverMcpChatMemoryChange(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.id)
+      if (native) return { state: 'committed', result: native, operationId: row.id }
+    }
+    if (row.nativeRuntimeSessionId && row.name === 'storyforge_chat_player_scene_change' && ['running', 'needs_verification'].includes(row.state)) {
+      const { recoverMcpChatSceneChange } = await import('./chat-scenes')
+      const native = await recoverMcpChatSceneChange(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.id)
+      if (native) return { state: 'committed', result: native, operationId: row.id }
+    }
+    if (row.name === 'storyforge_chat_player_save_delete') {
+      const { recoverMcpChatSaveRemoval } = await import('./chat-saves')
+      const native = await recoverMcpChatSaveRemoval(await readAuthorizedWorkspace(this.auth), row.id)
       if (native) return { state: 'committed', result: native, operationId: row.id }
     }
     if (row.nativeRuntimeSessionId && row.nativeTtrpgViewer && row.name === 'storyforge_ttrpg_open_discussion_send'
@@ -6381,6 +6401,18 @@ export class McpApplication {
       pending.target = view.title
       pending.chatPlayer = review
     }
+    if (command.name === 'storyforge_chat_player_scene_change') {
+      const { prepareMcpChatSceneChange } = await import('./chat-scenes')
+      const { native, review } = await prepareMcpChatSceneChange(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = native.view.title
+      pending.chatPlayer = review
+    }
+    if (command.name === 'storyforge_chat_player_save_delete') {
+      const { prepareMcpChatSaveRemoval } = await import('./chat-saves')
+      const { native, review } = await prepareMcpChatSaveRemoval(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = native.view.title
+      pending.chatPlayer = review
+    }
     if (command.name === 'storyforge_ttrpg_open_seat_claim') {
       const { previewMcpTtrpgSeatClaim } = await import('./ttrpg-open')
       const { review } = await previewMcpTtrpgSeatClaim(await readAuthorizedWorkspace(this.auth), command.args)
@@ -6761,7 +6793,7 @@ export class McpApplication {
         ? { nativeRuntimeSessionId: command.args.sessionId } : {}),
       ...(command.name === 'storyforge_open_world_player_resume' ? { nativeOpenWorldPendingCommand: {
         commandId: command.args.commandId, requestFingerprint: command.args.requestFingerprint } } : {}),
-      ...(command.name === 'storyforge_chat_player_narrative_compare' || command.name === 'storyforge_chat_player_memory_change'
+      ...(command.name === 'storyforge_chat_player_narrative_compare' || command.name === 'storyforge_chat_player_memory_change' || command.name === 'storyforge_chat_player_scene_change'
         ? { nativeRuntimeSessionId: command.args.sessionId } : {}),
       ...(command.name === 'storyforge_chat_player_narrative_resume_review' || command.name === 'storyforge_chat_player_narrative_select' ||
         command.name === 'storyforge_chat_player_narrative_cancel' ? {
@@ -7129,6 +7161,9 @@ export class McpApplication {
         || command.name === 'storyforge_town_player_director_generate' || command.name === 'storyforge_town_player_director_decide' || command.name === 'storyforge_town_player_director_end'
         || command.name === 'storyforge_town_player_checkpoint_save' || command.name === 'storyforge_town_player_fork'
         || command.name === 'storyforge_town_player_save_delete' || command.name === 'storyforge_town_authoring_save'
+        || command.name === 'storyforge_chat_player_save_delete' || command.name === 'storyforge_chat_player_scene_change'
+        || command.name === 'storyforge_chat_player_memory_change' || command.name === 'storyforge_chat_player_narrative_compare'
+        || command.name === 'storyforge_chat_player_narrative_select' || command.name === 'storyforge_chat_player_narrative_resume_review'
         || command.name === 'storyforge_town_authoring_world_select' || command.name === 'storyforge_town_authoring_source_save'
         || command.name === 'storyforge_town_authoring_brief_prepare' || command.name === 'storyforge_town_authoring_consult_adopt'
         || command.name === 'storyforge_town_authoring_consult_archive' || command.name === 'storyforge_town_authoring_consult_generate')
@@ -10116,6 +10151,14 @@ export class McpApplication {
     if (command.name === 'storyforge_chat_player_memory_change') {
       const { changeMcpChatMemory } = await import('./chat-records')
       return { state: 'committed', result: await changeMcpChatMemory(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_chat_player_scene_change') {
+      const { changeMcpChatScene } = await import('./chat-scenes')
+      return { state: 'committed', result: await changeMcpChatScene(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_chat_player_save_delete') {
+      const { removeMcpChatSave } = await import('./chat-saves')
+      return { state: 'committed', result: await removeMcpChatSave(owner, this.auth, command.args, row.id) }
     }
     if (command.name === 'storyforge_ttrpg_open_table_read' || command.name === 'storyforge_ttrpg_open_discussion_read') {
       const { readMcpTtrpgOpenTable, readMcpTtrpgOpenDiscussion } = await import('./ttrpg-open')

@@ -2,7 +2,7 @@ import type { ProductRuntimePackageV1, WorkspaceScope } from '../../src/lib/type
 import { readProductRuntimeStateVersion, startInteractionScene, commitInteractionPlayerMessage } from '../../src/lib/character-interaction/runtime-api';
 import { seedCurrentProductBuild } from './current-product-build';
 import { currentProductSelection, loadCurrentProductWorldSourceCatalogV1, seedCurrentProductWorld } from './current-product-world';
-export async function seedChatRuntimeFixture(multi = false): Promise<{
+export async function seedChatRuntimeFixture(multi = false, options: { withChoice?: boolean } = {}): Promise<{
     scope: WorkspaceScope;
     sessionId: number;
     playerSequence: number;
@@ -37,11 +37,14 @@ export async function seedChatRuntimeFixture(multi = false): Promise<{
             moduleTitle: '钟楼来信',
             entryNodeKey: 'tower.entry',
             nodes: [{
-                    key: 'tower.entry', kind: 'ending', title: '雨夜钟楼', summary: '角色互动场景由产品模块独立推进。',
-                    conditionJson: '{}', effectsJson: '[]', successorKeys: [],
-                }],
+                    key: 'tower.entry', kind: options.withChoice ? 'choice' : 'ending', title: '雨夜钟楼', summary: '角色互动场景由产品模块独立推进。',
+                    conditionJson: '{}', effectsJson: '[]', successorKeys: options.withChoice ? ['tower.ending'] : [],
+                }, ...(options.withChoice ? [{ key: 'tower.ending', kind: 'ending' as const, title: '原版钟楼结局', summary: '作者已封存的结局。',
+                    conditionJson: '{}', effectsJson: '[]', successorKeys: [] }] : [])],
             beats: [],
-            choices: [],
+            choices: options.withChoice ? [{ choiceKey: 'tower.choice.end', sourceNodeKey: 'tower.entry', targetNodeKey: 'tower.ending',
+                text: '听完钟楼的最后一声', description: '', unavailableReason: '', displayConditionJson: '{}', availableConditionJson: '{}',
+                effectsJson: '[]', tags: [], order: 0 }] : [],
         },
         interaction: {
             playerKey: 'player',

@@ -19101,6 +19101,116 @@ test('MCP discloses original chat records and changes only the player-approved m
   } finally { await client.close() }
 })
 
+test('MCP changes native chat scenes and removes only the approved save with a recoverable backup', async ({ page }) => {
+  test.setTimeout(110_000)
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const narrativePath = '/storyforge/tests/helpers/chat-narrative-fixture.ts'
+    const classicPath = '/storyforge/tests/helpers/character-chat-fixture.ts'
+    const { seedChatNarrativeRuntimeFixture } = await import(narrativePath) as typeof import('../helpers/chat-narrative-fixture')
+    const { seedChatRuntimeFixture } = await import(classicPath) as typeof import('../helpers/character-chat-fixture')
+    return { story: await seedChatNarrativeRuntimeFixture(), classic: await seedChatRuntimeFixture(false, { withChoice: true }) }
+  })
+  const { sessionId, scope } = fixture.story
+  await page.goto('./home/settings?project=' + scope.projectId)
+  let client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const view = (id = sessionId) => invoke(client, 'chat_player_view', { sessionId: id })
+  const head = async (id = sessionId) => {
+    const { result } = await view(id)
+    return { sessionId: id, baseSequence: result?.baseSequence, baseStateHash: result?.baseStateHash }
+  }
+  const confirm = async (name: string, args: object) => {
+    const pending = await invoke(client, name, args)
+    expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+    await approve()
+    return waitForOperation(client, pending.operationId!, 'committed')
+  }
+  try {
+    const original = await head()
+    expect((await invoke(client, 'chat_player_scene_get', original)).result).toMatchObject({
+      cast: [{ participantKey: 'guard', present: true }, { participantKey: 'artisan', present: true }], sceneTemplates: [], choices: [],
+    })
+    const leaving = await invoke(client, 'chat_player_scene_change', { ...original, requestKey: 'chat-native-leave-artist',
+      action: { kind: 'presence', participantKey: 'artisan', present: false } })
+    expect(leaving.state).toBe('awaiting_author')
+    await expect(dialog).toContainText('程素')
+    expect(await head()).toEqual(original)
+    await approve()
+    const left = await waitForOperation(client, leaving.operationId!, 'committed')
+    expect(left.result).toMatchObject({ type: 'interaction.participant.left', scene: { participants: ['guard'] } })
+    expect((await invoke(client, 'chat_player_scene_change', { ...original, requestKey: 'reject-old-chat-presence-head',
+      action: { kind: 'presence', participantKey: 'artisan', present: true } })).state).toBe('conflict')
+    const sent = await confirm('chat_player_send', { ...await head(), requestKey: 'send-while-chat-artist-away',
+      text: '请在驿站等我。', audienceKeys: null })
+    expect(sent.result?.message).toMatchObject({ audienceKeys: ['player', 'guard'] })
+    const returned = await confirm('chat_player_scene_change', { ...await head(), requestKey: 'return-original-chat-artist',
+      action: { kind: 'presence', participantKey: 'artisan', present: true } })
+    expect(returned.result).toMatchObject({ type: 'interaction.participant.joined', scene: { participants: ['guard', 'artisan'] } })
+    await simulateMcpReplyLoss(page, leaving.operationId!)
+    expect((await waitForOperation(client, leaving.operationId!, 'committed')).result).toEqual(left.result)
+    const beforeEnd = await head()
+    const ended = await confirm('chat_player_scene_change', { ...beforeEnd, requestKey: 'end-exact-chat-scene', action: { kind: 'end', reason: '我们在午夜离开' } })
+    expect(ended.result).toMatchObject({ type: 'interaction.scene.ended', scene: null })
+    const afterEnd = await head()
+    const available = await invoke(client, 'chat_player_scene_get', afterEnd)
+    expect(available.result).toMatchObject({ scene: null, sceneTemplates: [{ sceneKey: 'inn', title: '暴雨驿站' }] })
+    const reopened = await confirm('chat_player_scene_change', { ...afterEnd, requestKey: 'open-available-frozen-chat-scene', action: { kind: 'start', sceneKey: 'inn' } })
+    expect(reopened.result).toMatchObject({ type: 'interaction.scene.started', scene: { sceneKey: 'inn', participants: ['guard', 'artisan'] } })
+    const beforeFork = await invoke(client, 'chat_player_save_delete_preview', { sessionId })
+    const forking = await head()
+    const branch = await confirm('chat_player_fork', { sessionId, title: '驿站还灯分支', requestKey: 'keep-independent-chat-branch',
+      source: { kind: 'head', baseSequence: forking.baseSequence, baseStateHash: forking.baseStateHash } })
+    const childId = Number(branch.result?.sessionId)
+    expect((await invoke(client, 'chat_player_save_delete', { sessionId, requestKey: 'reject-delete-with-new-chat-branch',
+      expectedRevision: beforeFork.result?.expectedRevision })).state).toBe('conflict')
+    const nativeDelete = await invoke(client, 'chat_player_save_delete_preview', { sessionId })
+    expect(nativeDelete.result).toMatchObject({ childCount: 1, baseSequence: forking.baseSequence })
+    const remove = (requestKey: string) => invoke(client, 'chat_player_save_delete', { sessionId, requestKey, expectedRevision: nativeDelete.result?.expectedRevision })
+    await page.evaluate(async () => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const interrupt = (changes: Record<string, unknown>) => {
+        if ((changes.authorEditReceipt as { chatSaveRemoval?: unknown } | undefined)?.chatSaveRemoval) throw Error('test chat deletion receipt failure')
+      }
+      db.snapshots.hook('updating', interrupt)
+      ;(window as Window & { clearChatDeleteFault?: () => void }).clearChatDeleteFault = () => db.snapshots.hook('updating').unsubscribe(interrupt)
+    })
+    const interrupted = await remove('test-chat-save-removal-rollback')
+    expect(interrupted.state).toBe('awaiting_author')
+    await expect(dialog).toContainText('保留 1 个独立分支')
+    await approve()
+    await waitForOperation(client, interrupted.operationId!, 'needs_verification')
+    expect(await head()).toEqual(forking)
+    expect((await invoke(client, 'product_runtime_get', { sessionId: childId })).result).toMatchObject({ parentSessionId: sessionId })
+    await page.evaluate(() => (window as Window & { clearChatDeleteFault?: () => void }).clearChatDeleteFault?.())
+    const deletion = await remove('finish-checked-chat-save-removal')
+    expect(deletion.state).toBe('awaiting_author')
+    await approve()
+    const removed = await waitForOperation(client, deletion.operationId!, 'committed')
+    expect(removed.result).toMatchObject({ sessionId, detachedSessionIds: [childId], snapshotId: expect.any(Number) })
+    expect((await view()).state).toBe('not_available')
+    expect((await view(childId)).result).toMatchObject({ title: '驿站还灯分支', messageCount: 1 })
+    expect((await invoke(client, 'product_runtime_get', { sessionId: childId })).result).toMatchObject({ parentSessionId: null })
+    await simulateMcpReplyLoss(page, deletion.operationId!)
+    expect((await waitForOperation(client, deletion.operationId!, 'committed')).result).toEqual(removed.result)
+
+    await client.close()
+    await page.goto('./home/settings?project=' + fixture.classic.scope.projectId)
+    client = await connect(page, '授权操作当前工作区')
+    const choiceHead = await head(fixture.classic.sessionId)
+    expect((await invoke(client, 'chat_player_scene_get', choiceHead)).result).toMatchObject({
+      choices: [{ choiceKey: 'tower.choice.end', available: true, text: '听完钟楼的最后一声' }],
+    })
+    const choice = await confirm('chat_player_scene_change', { ...choiceHead, requestKey: 'native-classic-chat-choice', action: { kind: 'choice', choiceKey: 'tower.choice.end' } })
+    expect(choice.result).toMatchObject({ type: 'narrative.choice.committed', narrative: { nodeKey: 'tower.ending', endingKey: 'tower.ending' } })
+    expect(Number(choice.result?.throughSequence)).toBe(Number(choice.result?.eventSequence) + 2)
+    const finalHead = await head(fixture.classic.sessionId)
+    expect((await invoke(client, 'chat_player_scene_get', finalHead)).result?.choices).toEqual([])
+  } finally { await client.close() }
+})
+
 test('MCP records independent human tabletop consent, opens play and restores a verified checkpoint', async ({ page }) => {
   test.setTimeout(120_000)
   await page.addInitScript(() => localStorage.setItem('storyforge:ttrpg:open-preview:v1', '1'))

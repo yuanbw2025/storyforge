@@ -327,19 +327,21 @@ export async function endInteractionScene(
     sceneId: string;
     reason: string;
   },
+  assertCommitAuthority?: (session: ProductRuntimeSession) => Promise<void>,
 ): Promise<ProductRuntimeEvent> {
   return appendInteractionCommand({
     ...input,
     type: "interaction.scene.ended",
     targetKey: input.sceneId.trim(),
     payload: { sceneId: input.sceneId.trim(), reason: input.reason.trim() },
-  });
+  }, assertCommitAuthority);
 }
 
 export async function joinInteractionParticipant(
   input: ProductRuntimeCommandEnvelopeV1 & {
     participantKey: string;
   },
+  assertCommitAuthority?: (session: ProductRuntimeSession) => Promise<void>,
 ): Promise<ProductRuntimeEvent> {
   return appendInteractionCommand({
     ...input,
@@ -347,13 +349,14 @@ export async function joinInteractionParticipant(
     actorKey: input.participantKey.trim(),
     targetKey: input.participantKey.trim(),
     payload: { participantKey: input.participantKey.trim() },
-  });
+  }, assertCommitAuthority);
 }
 
 export async function leaveInteractionParticipant(
   input: ProductRuntimeCommandEnvelopeV1 & {
     participantKey: string;
   },
+  assertCommitAuthority?: (session: ProductRuntimeSession) => Promise<void>,
 ): Promise<ProductRuntimeEvent> {
   return appendInteractionCommand({
     ...input,
@@ -361,7 +364,7 @@ export async function leaveInteractionParticipant(
     actorKey: input.participantKey.trim(),
     targetKey: input.participantKey.trim(),
     payload: { participantKey: input.participantKey.trim() },
-  });
+  }, assertCommitAuthority);
 }
 
 export async function commitInteractionPlayerMessage(

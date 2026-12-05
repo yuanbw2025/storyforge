@@ -1278,6 +1278,12 @@ export interface McpToolArguments {
   storyforge_chat_player_memory_change: RequestKey & { sessionId: number; baseSequence: number; baseStateHash: string; memoryId: string; action:
     { kind: 'accept' | 'reject' | 'disable' | 'enable' | 'revoke' | 'pin' | 'unpin' } |
     { kind: 'correct'; content: string; sourceEventSequences: number[]; evidenceExcerpt: string; reason: string } }
+  storyforge_chat_player_scene_get: { sessionId: number; baseSequence: number; baseStateHash: string }
+  storyforge_chat_player_scene_change: RequestKey & McpToolArguments['storyforge_chat_player_scene_get'] & { action:
+    { kind: 'start'; sceneKey: string } | { kind: 'end'; reason?: string } |
+    { kind: 'presence'; participantKey: string; present: boolean } | { kind: 'choice'; choiceKey: string } }
+  storyforge_chat_player_save_delete_preview: { sessionId: number }
+  storyforge_chat_player_save_delete: RequestKey & { sessionId: number; expectedRevision: string }
   storyforge_ttrpg_open_table_catalog: { sessionId: number }
   storyforge_ttrpg_open_table_read: RequestKey & { sessionId: number; baseSequence: number; baseStateHash: string;
     viewerKey: string; role: 'player' | 'host' }

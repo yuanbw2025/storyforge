@@ -600,6 +600,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_chat_player_narrative_cancel: '结束原行动比较',
   storyforge_chat_player_records_read: '披露当前玩家可见的聊天记录',
   storyforge_chat_player_memory_change: '确认玩家对记忆的调整',
+  storyforge_chat_player_scene_change: '确认当前角色聊天的场景操作',
+  storyforge_chat_player_save_delete: '备份工作区并删除指定的角色聊天存档',
   storyforge_ttrpg_open_table_read: '核对本人实际席位并披露跑团桌面',
   storyforge_ttrpg_open_seat_claim: '本人确认跑团席位和安全约定',
   storyforge_ttrpg_open_start: '核对全员确认的跑团开局约定',
@@ -2609,6 +2611,15 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {approval.chatPlayer.action === 'history' && <p>{zh ? '玩家可见消息' : 'Player-visible messages'} · {approval.chatPlayer.messageCount}</p>}
       {approval.chatPlayer.action === 'checkpoint' && <p>{zh ? '检查点名称' : 'Checkpoint name'} · {approval.chatPlayer.saveName}</p>}
       {approval.chatPlayer.action === 'fork' && <p>{zh ? '新存档名称' : 'New save title'} · {approval.chatPlayer.saveName}</p>}
+      {approval.chatPlayer.action === 'remove-save' && <p>{approval.chatPlayer.saveName} · {zh
+        ? `保留 ${approval.chatPlayer.branchCount ?? 0} 个独立分支` : `Keep ${approval.chatPlayer.branchCount ?? 0} independent branches`}</p>}
+      {approval.chatPlayer.sceneChange && <>
+        <p>{zh ? ({ start: '打开场景', end: '结束场景并跳过记忆整理', presence: approval.chatPlayer.sceneChange.present ? '让角色回归' : '让角色离场',
+          choice: '选择剧情链接' })[approval.chatPlayer.sceneChange.kind] : ({ start: 'Open scene', end: 'End scene and skip memory curation',
+          presence: approval.chatPlayer.sceneChange.present ? 'Bring character back' : 'Let character leave', choice: 'Choose narrative link' })[approval.chatPlayer.sceneChange.kind]}
+          {' · '}{approval.chatPlayer.sceneChange.label}</p>
+        {approval.chatPlayer.text && <p>{approval.chatPlayer.text}</p>}
+      </>}
       {approval.chatPlayer.action === 'generate-reply' && <>
         <p>{zh ? '回复角色' : 'Speaking character'} · {approval.chatPlayer.audience?.join('、')}</p>
         <p>{zh ? '最多调用一次，输出上限' : 'One model call, output limit'} · {approval.chatPlayer.maxOutputTokens} tokens</p>
