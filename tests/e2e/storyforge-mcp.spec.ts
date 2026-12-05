@@ -5,11 +5,11 @@ import { createHash } from 'node:crypto'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { readFileSync } from 'node:fs'
-import { _electron } from 'playwright'
 import JSZip from 'jszip'
 import { bookChapterOutline, bookFoundation, bookMemory, bookVolumeOutline, BOOK_IDEA, finale, prologue } from '../helpers/longform-book-fixture'
 import { xlsxImportFixtureV1 } from '../fixtures/xlsx-import'
 import { installBrowserServiceCapacityFixtureV1 } from './helpers/browser-ai-config'
+import { launchIsolatedVsCode } from './helpers/vscode-display'
 import type { ClientUpdateAction, ClientUpdateReceipt, ClientUpdateRequest, ClientUpdateState } from '../../src/lib/platform/client-updates'
 
 interface ToolResponse {
@@ -3796,7 +3796,7 @@ test('MCP creates and switches native works in one world with a recoverable auth
 
 test('MCP imports a native backup through the installed VS Code tool host', async ({ page }, info) => {
   const executablePath = process.env.STORYFORGE_VSCODE_EXECUTABLE
-  test.skip(!executablePath, 'Run with an installed VS Code executable under an isolated display.')
+  test.skip(process.platform !== 'linux' || !executablePath, 'Run with an installed VS Code executable and Xvfb on Linux.')
   test.setTimeout(200_000)
   await openHome(page)
   const fixture = await createFixture(page, 'independent-work', 'VS Code 实际导入')
@@ -3812,7 +3812,7 @@ test('MCP imports a native backup through the installed VS Code tool host', asyn
     'telemetry.telemetryLevel': 'off', 'workbench.startupEditor': 'none',
   }))
   const extension = resolve('tests/fixtures/vscode-mcp-probe')
-  const editor = await _electron.launch({ executablePath, args: [
+  const { editor, close } = await launchIsolatedVsCode({ executablePath, args: [
     '--user-data-dir=' + userData, '--extensions-dir=' + info.outputPath('editor-extensions'),
     '--new-window', '--skip-welcome', '--skip-release-notes', '--extensionDevelopmentPath=' + extension,
     '--extensionTestsPath=' + resolve(extension, 'probe.cjs'),
@@ -3868,7 +3868,7 @@ test('MCP imports a native backup through the installed VS Code tool host', asyn
     }, { sourceId: fixture.projectId, importedId: imported.projectId })
     expect(readback).toEqual({ count: 2, projectIds: [fixture.projectId, imported.projectId], rootNames: [fixture.nodeName, fixture.nodeName] })
     await writeFile(resolve(evidence, 'readback.json'), JSON.stringify({ ...readback, originalSha256 }))
-  } finally { await editor.close() }
+  } finally { await close() }
 })
 
 test('MCP imports a user-selected native backup once and recovers its real workspace after reload', async ({ page }) => {
