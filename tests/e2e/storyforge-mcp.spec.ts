@@ -17892,6 +17892,143 @@ test('MCP confirms native multi-character authoring and frozen source visibility
   } finally { await client.close() }
 })
 
+test('MCP recovers a native chat author consultation and applies only the approved candidate fields', async ({ page }) => {
+  test.setTimeout(150_000)
+  const baseUrl = 'https://storyforge-chat-consultation.invalid/v1', model = 'chat-authoring-fixture'
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'chat-consultation-fixture-only', model, baseUrl, maxTokens: 0 }))
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 64_000)
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const moduleAt = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+    const { seedChatConsultationFixtureV2 } = await moduleAt<typeof import('../helpers/chat-consultation')>('/storyforge/tests/helpers/chat-consultation.ts')
+    const { saveChatConversationV1 } = await moduleAt<typeof import('../../src/lib/character-interaction/draft-service')>('/storyforge/src/lib/character-interaction/draft-service.ts')
+    const { scope, request, candidate, settings, confirmed } = await seedChatConsultationFixtureV2()
+    await saveChatConversationV1(scope, confirmed.revision, { id: 'legacy-chat-edit', question: '旧版作者问题', answer: '旧版作者原答\r\n结束。',
+      settings: null, runId: null, error: '', createdAt: 100 })
+    return { scope, source: request.source!, question: request.question, candidate, originalPlayerRole: settings.playerRole,
+      originalReview: settings.sourceReview }
+  })
+  const raw = '\n  ' + JSON.stringify(fixture.candidate, null, 2) + '\r\n'
+  let calls = 0
+  await page.route(baseUrl + '/chat/completions', async route => {
+    const request = route.request().postDataJSON() as { model: string; messages: { content: string }[] }
+    expect(request.model).toBe(model)
+    const input = request.messages.map(item => item.content).join('\n')
+    calls++
+    if (calls > 1) return route.abort('failed')
+    expect(input).toContain(fixture.question)
+    expect(input).toContain('自己检查工具')
+    expect(input).not.toContain('仅作者掌握的私域结局')
+    expect(input).not.toContain('知道失踪船队真相')
+    expect(input).not.toContain('旧版作者原答')
+    await route.fulfill({ contentType: 'application/json', json: {
+      choices: [{ message: { role: 'assistant', content: raw }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 110, completion_tokens: 60 },
+    } })
+  })
+  await page.goto('./home/settings?project=' + fixture.scope.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const finish = async (request: ToolResponse, state: ToolResponse['state']) => {
+    expect(request.state, JSON.stringify(request)).toBe('awaiting_author')
+    await approve()
+    return waitForOperation(client, request.operationId!, state)
+  }
+  const readFile = async (name: string, args: Record<string, unknown>) => {
+    const pending = await invoke(client, name, args)
+    expect(pending.result).toBeUndefined()
+    const response = await finish(pending, 'completed')
+    return (await readMcpAttachment(client, response.result?.attachment as McpTestAttachment)).toString('utf8')
+  }
+  const reference = (run: ToolResponse, requestKey: string) => ({ requestKey, runId: run.result?.runId, expectedLastSequence: run.result?.lastSequence })
+  const head = () => invoke(client, 'chat_authoring_get')
+  const fault = (eventType: 'model.responded' | 'adoption.committed') => page.evaluate(async eventType => {
+    const path = '/storyforge/src/lib/db/schema.ts'
+    const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+    const interrupt = (_key: number, row: { type: string }) => { if (row.type === eventType) throw Error('MCP QA interrupted native chat consultation') }
+    db.agentRunEvents.hook('creating', interrupt)
+    ;(window as Window & { clearConsultationFault?: () => void }).clearConsultationFault = () => db.agentRunEvents.hook('creating').unsubscribe(interrupt)
+  }, eventType)
+  const clear = () => page.evaluate(() => (window as Window & { clearConsultationFault?: () => void }).clearConsultationFault?.())
+  try {
+    const authoring = await head()
+    const expectedRevision = authoring.result?.expectedRevision
+    const legacy = JSON.parse(await readFile('chat_authoring_consult_legacy_read', { requestKey: 'read-original-legacy-chat-consultation', expectedRevision }))
+    expect(legacy).toMatchObject([{ id: 'legacy-chat-edit', answer: '旧版作者原答\r\n结束。' }])
+    const source = { projectionHash: fixture.source.projectionHash, fragmentKeys: fixture.source.fragmentKeys }
+    const generate = (requestKey: string, selection: typeof source | undefined = source) => invoke(client, 'chat_authoring_consult_generate', {
+      requestKey, expectedRevision, question: fixture.question, source: selection,
+    })
+    expect((await generate('reject-forged-chat-consultation-passage', { ...source, fragmentKeys: ['missing:fragment'] })).state).toBe('invalid_input')
+    expect(calls).toBe(0)
+    const pending = await generate('retain-exact-chat-consultation-reply-before-record-failure')
+    expect(pending.state).toBe('awaiting_author')
+    await expect(dialog).toContainText('自己检查工具')
+    await expect(dialog).toContainText(model)
+    await fault('model.responded')
+    let retained: ToolResponse
+    try {
+      await approve()
+      let observed: ToolResponse | undefined
+      await expect.poll(async () => {
+        observed = await invoke(client, 'operation_get', { operationId: pending.operationId })
+        return observed.state
+      }, { timeout: 8000 }).not.toBe('running')
+      retained = observed!
+      if (retained.state !== 'needs_verification') {
+        const native = await page.evaluate(async projectId => {
+          const moduleAt = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+          const { resolveWorkspaceOwnership } = await moduleAt<typeof import('../../src/lib/workspace/ownership')>('/storyforge/src/lib/workspace/ownership.ts')
+          const { getMcpChatConsultation } = await moduleAt<typeof import('../../src/lib/storyforge-mcp/chat-consultation')>('/storyforge/src/lib/storyforge-mcp/chat-consultation.ts')
+          try { return await getMcpChatConsultation(await resolveWorkspaceOwnership(projectId)) }
+          catch (error) { return { error: String(error) } }
+        }, fixture.scope.projectId)
+        expect(retained.state, JSON.stringify({ retained, native })).toBe('needs_verification')
+      }
+    } finally { await clear() }
+    expect(retained.result).toMatchObject({ runId: expect.any(Number), status: 'pending', responseHash: createHash('sha256').update(raw).digest('hex'), candidateHash: null })
+    expect(calls).toBe(1)
+    const original = await readFile('chat_authoring_consult_response_read', { ...reference(retained, 'disclose-original-retained-chat-consultation-reply'),
+      responseHash: retained.result?.responseHash })
+    expect(original).toBe(raw)
+    const resumed = await finish(await invoke(client, 'chat_authoring_consult_recover', reference(retained, 'recover-retained-chat-reply-without-model')), 'candidate_ready')
+    expect(resumed.result).toMatchObject({ runId: retained.result?.runId, candidateFields: ['openingSituation', 'playerRole'] })
+    expect((await head()).result).toEqual(authoring.result)
+    expect(calls).toBe(1)
+    const candidateHash = resumed.result?.candidateHash
+    const proposed = JSON.parse(await readFile('chat_authoring_consult_candidate_read', {
+      ...reference(resumed, 'disclose-native-chat-candidate-and-its-exact-citation'), candidateHash,
+    }))
+    expect(proposed).toEqual(fixture.candidate)
+    const adopt = (requestKey: string, fields = ['openingSituation']) => invoke(client, 'chat_authoring_consult_adopt', {
+      ...reference(resumed, requestKey), expectedRevision, candidateHash, fields,
+    })
+    expect((await adopt('reject-duplicate-approval-of-chat-field', ['openingSituation', 'openingSituation'])).state).toBe('conflict')
+    const interrupted = await adopt('roll-back-chat-setting-if-native-adoption-marker-fails')
+    await fault('adoption.committed')
+    try {
+      await finish(interrupted, 'needs_verification')
+      expect((await head()).result).toEqual(authoring.result)
+      expect((await invoke(client, 'chat_authoring_consult_get', { runId: resumed.result?.runId })).state).toBe('candidate_ready')
+    } finally { await clear() }
+    const ready = await adopt('apply-only-opening-from-exact-chat-consultation')
+    const committed = await finish(ready, 'committed')
+    expect(committed.result).toMatchObject({ runId: resumed.result?.runId, fields: ['openingSituation'], originalCandidateHash: candidateHash,
+      receiptHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
+    const stored = await head()
+    const saved = JSON.parse(await readFile('chat_authoring_read', { requestKey: 'read-actual-selectively-adopted-chat-plan', expectedRevision: stored.result?.expectedRevision }))
+    expect(saved.settings).toMatchObject({ openingSituation: fixture.candidate.changes[0].value, playerRole: fixture.originalPlayerRole,
+      sourceReview: fixture.originalReview })
+    await simulateMcpReplyLoss(page, ready.operationId!)
+    expect((await waitForOperation(client, ready.operationId!, 'committed')).result).toEqual(committed.result)
+    expect(calls).toBe(1)
+  } finally { await client.close() }
+})
+
 test('MCP creates and prepares the original AI town authoring workspace with durable approval', async ({ page }) => {
   test.setTimeout(200_000)
   await openHome(page)

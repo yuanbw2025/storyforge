@@ -97,10 +97,11 @@ interface CallerOwnedAdoptionV1 {
   bindChapterContentTransaction?: true
   bindInspirationTransaction?: 'workspace' | 'adoption'
   bindCreativeRulesTransaction?: true
+  bindChatPlanTransaction?: true
 }
 
 const hasBoundRecordReads = (owner?: CallerOwnedAdoptionV1) => owner?.bindOutlineTransaction || owner?.bindImpactTimelineTransaction
-  || owner?.bindCharacterRelationshipsTransaction || owner?.bindChapterContentTransaction || owner?.bindInspirationTransaction || owner?.bindCreativeRulesTransaction
+  || owner?.bindCharacterRelationshipsTransaction || owner?.bindChapterContentTransaction || owner?.bindInspirationTransaction || owner?.bindCreativeRulesTransaction || owner?.bindChatPlanTransaction
 
 function assertCallerAdoptionTransaction(owner: CallerOwnedAdoptionV1 | undefined, tables: readonly Table[] = [], requireAmbient = true) {
   if (!owner) return
@@ -126,6 +127,8 @@ function awaitCallerAdoptionRead<T>(owner: CallerOwnedAdoptionV1 | undefined, re
 function registeredAdoptionRecordInScope(owner: CallerOwnedAdoptionV1 | undefined, scope: WorkspaceScope,
   tableName: string, row: unknown, domainOwner: CollectionAdoptionSpec['ownerFrom'],
 ): Promise<boolean> {
+  // Chat draft rows carry their Work locator directly. They are outside the content revision reader.
+  if (owner?.bindChatPlanTransaction) return assertRecordInScope(scope, tableName, row, { owner: domainOwner })
   return owner && hasBoundRecordReads(owner)
     ? Dexie.Promise.resolve(assertWorkContentRevisionRowInTransactionV1(owner.transaction, scope, tableName, row, { owner: domainOwner }))
     : assertRecordInScope(scope, tableName, row, { owner: domainOwner })
@@ -200,10 +203,17 @@ export async function adopt(input: AdoptWorldHistoryAnalysisInputV1 | AdoptInput
     || owner.bindCharacterRelationshipsTransaction || owner.bindChapterContentTransaction || owner.bindInspirationTransaction)) {
     throw new Error('[adopt] 原事务的创作规则采纳只允许当前作品的一个原生模型字段。')
   }
+  const boundChatPlan = owner?.bindChatPlanTransaction && input.target === 'chatAuthoringDrafts' && input.scope
+    && input.recordId != null && input.mode === 'replace' && !Array.isArray(input.data) && Object.keys(input.data).length === 1
+    && typeof input.data.settingsJson === 'string'
+  if (owner?.bindChatPlanTransaction && (!boundChatPlan || owner.bindOutlineTransaction || owner.bindImpactTimelineTransaction
+    || owner.bindCharacterRelationshipsTransaction || owner.bindChapterContentTransaction || owner.bindInspirationTransaction || owner.bindCreativeRulesTransaction)) {
+    throw new Error('[adopt] 原事务的角色聊天方案采纳需要当前作品的一项已登记设置。')
+  }
   const chapterReconciliationWrite = input.target === 'chapters' && input.recordId != null && input.mode === 'replace' &&
     !Array.isArray(input.data) && Object.keys(input.data).length === 1 && Object.prototype.hasOwnProperty.call(input.data, 'planReconciliation')
   const cultivationProgressBatch = input.target === 'cultivationProgress' && input.recordId == null && input.mode === 'add-many' && Array.isArray(input.data)
-  if (owner && ((!CALLER_OWNED_ADOPTION_TARGETS_V1.has(input.target) && !boundDetailedOutline && !boundImpactTimeline && !boundCharacterRelationships && !boundChapterContent && !boundInspiration && !boundCreativeRules && !chapterReconciliationWrite && !cultivationProgressBatch) || input.narrativeCandidate || (input.compareAndSet && !boundChapterContent) ||
+  if (owner && ((!CALLER_OWNED_ADOPTION_TARGETS_V1.has(input.target) && !boundDetailedOutline && !boundImpactTimeline && !boundCharacterRelationships && !boundChapterContent && !boundInspiration && !boundCreativeRules && !boundChatPlan && !chapterReconciliationWrite && !cultivationProgressBatch) || input.narrativeCandidate || (input.compareAndSet && !boundChapterContent) ||
     ADOPTION_BY_TARGET.get(input.target)?.writePolicy))
     throw new Error('[adopt] 当前采纳策略未开放调用方事务模式。')
   if (input.workCoverAdoption) {
@@ -247,7 +257,7 @@ export async function adopt(input: AdoptWorldHistoryAnalysisInputV1 | AdoptInput
 
   if (input.target === 'chatAuthoringDrafts' && payloads.some(payload => payload && Object.prototype.hasOwnProperty.call(payload, 'settingsJson'))) {
     if (Array.isArray(input.data) || input.recordId == null || input.mode !== 'replace' || input.compareAndSet) throw new Error('角色聊天方案须通过同事务的指定记录确认写入')
-    if (!Dexie.currentTransaction) return db.transaction('rw', scopeTransactionTables(db.chatAuthoringDrafts), () => adopt(input))
+    if (!owner && !Dexie.currentTransaction) return db.transaction('rw', scopeTransactionTables(db.chatAuthoringDrafts), () => adopt(input))
   }
   const scope = owner && hasBoundRecordReads(owner)
     ? await resolveScope(input, owner.transaction) : await awaitCallerAdoptionRead(owner, () => resolveScope(input))

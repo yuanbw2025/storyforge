@@ -564,6 +564,13 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_chat_authoring_source_options: '披露可选角色和背景资料',
   storyforge_chat_authoring_source_review_read: '披露已选资料的原始片段',
   storyforge_chat_authoring_source_review_confirm: '确认已选资料的用途和可见范围',
+  storyforge_chat_authoring_consult_generate: '与原生角色聊天主 Agent 讨论方案',
+  storyforge_chat_authoring_consult_candidate_read: '披露角色聊天会谈候选与引用',
+  storyforge_chat_authoring_consult_response_read: '披露角色聊天会谈原答',
+  storyforge_chat_authoring_consult_adopt: '确认采用勾选的角色聊天方案修改',
+  storyforge_chat_authoring_consult_recover: '恢复已留存的角色聊天会谈结果',
+  storyforge_chat_authoring_consult_end: '结束这次角色聊天会谈',
+  storyforge_chat_authoring_consult_legacy_read: '披露角色聊天旧版会谈记录',
   storyforge_town_authoring_save: '核对并保存小镇定向设置',
   storyforge_town_authoring_world_select: '核对小镇使用的冻结世界与用途',
   storyforge_town_authoring_sources: '披露小镇已选世界的起点与可用资料',
@@ -2600,6 +2607,19 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         <code className="text-xs">{approval.chatAuthoring.review.projectionHash}</code>
         <pre className="whitespace-pre-wrap">{JSON.stringify(approval.chatAuthoring.review.decisions, null, 2)}</pre>
       </>}
+    </div>}
+    {approval.chatConsultation && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
+      <p className="font-medium">{approval.chatConsultation.title}</p>
+      <p>{zh ? '方案版本' : 'Draft revision'} {approval.chatConsultation.revision}
+        {approval.chatConsultation.runId && ` · #${approval.chatConsultation.runId}`}</p>
+      {approval.chatConsultation.question && <p>{approval.chatConsultation.question}</p>}
+      {approval.chatConsultation.priorRunId && <p>{zh ? '承接会谈' : 'Continue consultation'} #{approval.chatConsultation.priorRunId}</p>}
+      {approval.chatConsultation.fragments?.map(fragment => <blockquote key={fragment.key} className="border-l-2 pl-2">{fragment.value}</blockquote>)}
+      {!!approval.chatConsultation.history?.length && <pre>{JSON.stringify(approval.chatConsultation.history, null, 2)}</pre>}
+      {approval.chatConsultation.answer && <p>{approval.chatConsultation.answer}</p>}
+      {approval.chatConsultation.changes && <pre>{JSON.stringify(approval.chatConsultation.changes, null, 2)}</pre>}
+      {approval.chatConsultation.responseHash && <code className="text-xs">{approval.chatConsultation.responseHash}</code>}
+      {approval.chatConsultation.legacyTurns !== undefined && <p>{zh ? '此次披露轮数' : 'Turns in this disclosure'} {approval.chatConsultation.legacyTurns}</p>}
     </div>}
     {approval.townAuthoring && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p className="font-medium">{approval.townAuthoring.title}</p>

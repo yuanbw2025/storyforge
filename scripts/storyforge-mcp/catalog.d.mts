@@ -1210,6 +1210,16 @@ export interface McpToolArguments {
   storyforge_chat_authoring_source_options: McpToolArguments['storyforge_chat_authoring_read']
   storyforge_chat_authoring_source_review_read: McpToolArguments['storyforge_chat_authoring_read']
   storyforge_chat_authoring_source_review_confirm: McpToolArguments['storyforge_chat_authoring_read'] & { review: Record<string, Json> }
+  storyforge_chat_authoring_consult_get: { runId?: number }
+  storyforge_chat_authoring_consult_generate: McpToolArguments['storyforge_chat_authoring_read'] & { question: string; priorRunId?: number;
+    source?: { projectionHash: string; fragmentKeys: string[] } }
+  storyforge_chat_authoring_consult_recover: RequestKey & { runId: number; expectedLastSequence: number }
+  storyforge_chat_authoring_consult_end: McpToolArguments['storyforge_chat_authoring_consult_recover']
+  storyforge_chat_authoring_consult_candidate_read: McpToolArguments['storyforge_chat_authoring_consult_recover'] & { candidateHash: string }
+  storyforge_chat_authoring_consult_response_read: McpToolArguments['storyforge_chat_authoring_consult_recover'] & { responseHash: string }
+  storyforge_chat_authoring_consult_adopt: McpToolArguments['storyforge_chat_authoring_consult_candidate_read'] & { expectedRevision: string;
+    fields: import('../../src/lib/character-interaction/consultation-plan').ChatPlanFieldV1[] }
+  storyforge_chat_authoring_consult_legacy_read: McpToolArguments['storyforge_chat_authoring_read'] & { beforeTurnId?: string }
   storyforge_town_authoring_get: Record<string, never>
   storyforge_town_authoring_read: RequestKey & { expectedRevision: string }
   storyforge_town_authoring_save: RequestKey & { expectedRevision: string; title: string;
