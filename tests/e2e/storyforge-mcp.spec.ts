@@ -13073,8 +13073,8 @@ test('MCP runs the native story arc Skill for one stage and preserves its origin
   } finally { await client.close() }
 })
 
-test('MCP uses the native whole-chapter review node and reuses its durable report', async ({ page }) => {
-  test.setTimeout(85_000)
+test('MCP uses the native whole-chapter review node and revises only its approved range', async ({ page }) => {
+  test.setTimeout(95_000)
   const baseUrl = 'https://storyforge-node-review.invalid/v1'
   const model = 'storyforge-node-review-fixture'
   await page.addInitScript(({ baseUrl, model }) => {
@@ -13085,6 +13085,8 @@ test('MCP uses the native whole-chapter review node and reuses its durable repor
   await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 96_000)
   const before = '林雨站在码头，没有回头。'
   const reviewed = '林雨听着远处的汽笛，没有回头。'
+  const protectedQuote = '林雨'
+  const revised = '林雨循着汽笛转向了泊位。'
   const end = '蓝布还在风里。'
   const request = '只检查这一章开头的行动线索。'
   const otherWork = '另一个作品的孤岛私人正文。'
@@ -13092,15 +13094,30 @@ test('MCP uses the native whole-chapter review node and reuses its durable repor
     { dimension: 'causality', confidence: 'suggestion', anchorId: 'p1', reason: '动作缺少触发信号。', suggestion: '指出林雨听见的线索。' },
   ] }, null, 2) + '\r\n '
   let modelCalls = 0
+  let issueId = ''
+  const revisionResponses: string[] = []
   await page.route(baseUrl + '/chat/completions', route => {
     const wire = route.request().postDataJSON() as { model: string; temperature: number; messages: { content: string }[] }
     expect(wire.model).toBe(model)
     expect(wire.temperature).toBe(0.3)
     const prompt = wire.messages.map(item => item.content).join('\n')
-    for (const text of [request, reviewed, end]) expect(prompt).toContain(text)
     for (const text of [before, otherWork]) expect(prompt).not.toContain(text)
+    const last = wire.messages[wire.messages.length - 1].content
+    let response = raw
+    if (last.includes('【当前候选定位目录】')) {
+      expect(last).toContain(revised)
+      expect(last).toContain(end)
+      response = '\r\n ' + JSON.stringify({ review: { summary: '行动更清楚。', strengths: [], issues: [] },
+        outcomes: [{ issueId, status: 'improved', anchorId: 'p1', reason: '变化范围与原问题相符。' }] }, null, 2) + '\n '
+      revisionResponses.push(response)
+    } else if (last.includes('【允许替换的文字范围】')) {
+      const spans = JSON.parse(last.split('【允许替换的文字范围】\n')[1].split('\n')[0])
+      expect(spans).toMatchObject([{ id: 'p1.1', text: reviewed.slice(protectedQuote.length) }])
+      response = '\r\n ' + JSON.stringify({ edits: [{ spanId: 'p1.1', replacement: revised.slice(protectedQuote.length) }] }, null, 2) + '\n '
+      revisionResponses.push(response)
+    } else for (const text of [request, reviewed, end]) expect(prompt).toContain(text)
     modelCalls++
-    return route.fulfill({ json: { choices: [{ message: { content: raw }, finish_reason: 'stop' }],
+    return route.fulfill({ json: { choices: [{ message: { content: response }, finish_reason: 'stop' }],
       usage: { prompt_tokens: 61, completion_tokens: 42, total_tokens: 103 } } })
   })
   await openHome(page)
@@ -13121,10 +13138,15 @@ test('MCP uses the native whole-chapter review node and reuses its durable repor
     temperature.config.value = 0.3
     const node = instantiateAuthoringNode(AUTHORING_NODE_BY_ID.get('chapter.quality-review')!, 1, 'native-chapter-review')
     Object.assign(node.config, { chapterTitle: chapter.title, mode: '表达与重复', request })
-    const flowId = await useNodeFlowStore.getState().createFlow(scope.projectId, null, { graph: { ...emptyAuthoringGraph(), nodes: [temperature, node], edges: [
+    const revisionNode = instantiateAuthoringNode(AUTHORING_NODE_BY_ID.get('chapter.quality-revision')!, 2, 'native-chapter-review-revision')
+    Object.assign(revisionNode.config, { chapterTitle: chapter.title, mode: '表达与重复' })
+    const flowId = await useNodeFlowStore.getState().createFlow(scope.projectId, null, { graph: { ...emptyAuthoringGraph(), nodes: [temperature, node, revisionNode], edges: [
       { id: 'native-review-temperature-edge', sourceNodeId: temperature.id, sourcePortId: temperature.outputs[0].id, targetNodeId: node.id, targetPortId: 'temperature' },
+      { id: 'native-revision-temperature-edge', sourceNodeId: temperature.id, sourcePortId: temperature.outputs[0].id, targetNodeId: revisionNode.id, targetPortId: 'temperature' },
+      { id: 'native-revision-report-edge', sourceNodeId: node.id, sourcePortId: 'report', targetNodeId: revisionNode.id, targetPortId: 'report' },
     ] } })
-    return { flowId, chapterId: chapter.id!, chapterTitle: chapter.title, projectId: scope.projectId, foreignChapterId: foreignChapter.id!, nodeId: node.id }
+    return { flowId, chapterId: chapter.id!, chapterTitle: chapter.title, projectId: scope.projectId, foreignChapterId: foreignChapter.id!,
+      nodeId: node.id, revisionNodeId: revisionNode.id }
   }, { before, end, request, otherWork })
   await page.goto('./home/settings?project=' + fixture.projectId)
   const client = await connect(page, '授权操作当前工作区')
@@ -13181,13 +13203,54 @@ test('MCP uses the native whole-chapter review node and reuses its durable repor
     await approve()
     const cachedRun = await waitForOperation(client, cached.operationId!, 'candidate_ready')
     expect((await requestGraph(cachedRun, 'disclose-cached-native-chapter-review-node'))[nodeId].domain).toEqual(domain)
-    const manuscript = await page.evaluate(async chapterId => {
+    const manuscript = () => page.evaluate(async chapterId => {
       const path = '/storyforge/src/lib/db/schema.ts'
       const { db } = await import(path) as typeof import('../../src/lib/db/schema')
       return (await db.chapters.get(chapterId))?.content
     }, chapterId)
-    expect(manuscript).toBe(finalHtml)
+    expect(await manuscript()).toBe(finalHtml)
     expect(modelCalls).toBe(1)
+    const selection = await invoke(client, 'node_quality_revision_source', { flowId, nodeId: fixture.revisionNodeId, expectedRevision: flow.expectedRevision })
+    expect(selection.result).toMatchObject({ chapterId, report: { runId: domain.reviewRunId, reportHash: domain.reportHash, current: true } })
+    issueId = (selection.result?.report as { issues: { id: string }[] }).issues[0].id
+    const change = { kind: 'configure-quality-revision', nodeId: fixture.revisionNodeId, reportHash: domain.reportHash,
+      selectedIssueIds: [issueId], additionalParagraphs: [], protectedQuotes: [protectedQuote] }
+    const bind = (requestKey: string, edit: object) => invoke(client, 'node_flow_edit', { flowId, expectedRevision: flow.expectedRevision, requestKey, edit })
+    expect((await bind('reject-stale-report-on-native-revision-node', { ...change, reportHash: '0'.repeat(64) })).state).toBe('conflict')
+    expect((await bind('reject-foreign-issue-on-native-revision-node', { ...change, selectedIssueIds: ['foreign-issue'] })).state).toBe('invalid_input')
+    const binding = await bind('bind-native-node-revision-to-exact-report', change)
+    expect(binding.state).toBe('awaiting_author')
+    await expect(dialog).toContainText(reviewed.slice(protectedQuote.length))
+    await approve()
+    const bound = await waitForOperation(client, binding.operationId!, 'committed')
+    const revisionTarget = { flowId, expectedRevision: bound.result?.expectedRevision, targetNodeId: fixture.revisionNodeId }
+    const revisionPlan = await invoke(client, 'node_run_plan', revisionTarget)
+    expect(revisionPlan.result).toMatchObject({ modelNodes: [nodeId, fixture.revisionNodeId], authorizedModelExecution: true })
+    const revising = await invoke(client, 'node_run_model_start', { ...revisionTarget, planHash: revisionPlan.result?.planHash, requestKey: 'run-native-scoped-revision-and-recheck-node' })
+    expect(revising.state).toBe('awaiting_author')
+    await expect(dialog).toContainText('定向修订与复核 · 修订')
+    await expect(dialog).toContainText('定向修订与复核 · 复核')
+    await approve()
+    const completed = await waitForOperation(client, revising.operationId!, 'candidate_ready')
+    const revisionResult = (await requestGraph(completed, 'disclose-native-scoped-node-revision'))[fixture.revisionNodeId].domain
+    expect(revisionResult).toMatchObject({ kind: 'quality-revision', chapterId, revisionRunId: expect.any(Number), reportHash: domain.reportHash })
+    expect(await manuscript()).toBe(finalHtml)
+    const savedRevision = await invoke(client, 'work_quality_get', { chapterId, runId: revisionResult.revisionRunId, kind: 'revision' })
+    expect(savedRevision.result).toMatchObject({ candidateHash: revisionResult.candidateHash, canDecide: true, originalResponses: [{}, {}] })
+    const nativeRecheck = (savedRevision.result?.originalResponses as { stepId: string; responseHash: string }[]).find(item => item.stepId !== 'prose-generation')!
+    const reading = await invoke(client, 'work_quality_read', { chapterId, runId: revisionResult.revisionRunId, kind: 'revision', expectedLastSequence: savedRevision.result?.lastSequence,
+      requestKey: 'disclose-native-node-recheck-original-bytes', part: { kind: 'response', contentHash: nativeRecheck.responseHash } })
+    expect(reading.state).toBe('awaiting_author')
+    await approve()
+    const recheck = await waitForOperation(client, reading.operationId!, 'completed')
+    expect((await readMcpAttachment(client, recheck.result?.attachment as McpTestAttachment)).toString('utf8')).toBe(revisionResponses[1])
+    const adopt = await invoke(client, 'work_quality_decide', { chapterId, runId: revisionResult.revisionRunId, expectedLastSequence: savedRevision.result?.lastSequence,
+      candidateHash: revisionResult.candidateHash, decision: 'adopt', requestKey: 'adopt-native-chapter-revision-from-node' })
+    expect(adopt.state).toBe('awaiting_author')
+    await approve()
+    await waitForOperation(client, adopt.operationId!, 'committed')
+    expect(await manuscript()).toBe(`<p>${revised}</p><p>${end}</p>`)
+    expect(modelCalls).toBe(3)
   } finally { await client.close() }
 })
 

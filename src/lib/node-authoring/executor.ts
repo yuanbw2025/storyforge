@@ -858,7 +858,7 @@ export function fieldProducerNodeV1(node: AuthoringNodeInstance): boolean {
 }
 
 export function supportsAuthoringModelApprovalV1(node: AuthoringNodeInstance): boolean {
-  return fieldProducerNodeV1(node) || node.templateId === 'chapter.quality-review'
+  return fieldProducerNodeV1(node) || node.templateId === 'chapter.quality-review' || node.templateId === 'chapter.quality-revision'
 }
 
 function retainFieldPrefixV1(input: {

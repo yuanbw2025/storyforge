@@ -264,7 +264,7 @@ export interface AuthoringCandidate {
 
 export type AuthoringCandidateDomain =
   | { kind: 'quality-review'; chapterTitle: string; mode: 'quality' | 'style' | 'readability'; reportHash: string; chapterId?: number; reviewRunId?: number }
-  | { kind: 'quality-revision'; chapterTitle: string; candidateHash: string; reportHash: string }
+  | { kind: 'quality-revision'; chapterTitle: string; candidateHash: string; reportHash: string; chapterId?: number; revisionRunId?: number }
   | {
       kind: 'worldview-field'
       targetField: string

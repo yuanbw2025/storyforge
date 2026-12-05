@@ -3,7 +3,7 @@ import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.m
 import { useBackupStore } from '../../stores/backup'
 import { useNodeFlowStore } from '../../stores/node-flow'
 import { hashCanonicalValue } from '../agent/run/hash'
-import { wholeChapterQualityReviewCategoryV1 } from '../agent/run/quality-review-durable'
+import { readLatestWholeChapterQualityReviewV1, wholeChapterQualityReviewCategoryV1 } from '../agent/run/quality-review-durable'
 import { resolveRequestConfig } from '../ai/client'
 import { isAIConfigReady } from '../ai/config-readiness'
 import { estimateTokens } from '../ai/context-budget'
@@ -14,7 +14,8 @@ import { AUTHORING_NODE_BY_ID } from '../node-authoring/catalog'
 import { authoringExecutionSubgraph, validateAuthoringGraph } from '../node-authoring/graph'
 import { parseAuthoringGraph } from '../node-authoring/graph-codec'
 import { safeAuthoringGraphJson, type AuthoringInputEnvelope, type AuthoringNodeGraph, type AuthoringNodeInstance } from '../node-authoring/contracts'
-import { qualityAuthoringGenerationOverridesV1, qualityAuthoringModeV1, resolveQualityAuthoringChapterV1 } from '../node-authoring/quality-execution'
+import { freezeQualityAuthoringRevisionV1, qualityAuthoringGenerationOverridesV1, qualityAuthoringModeV1,
+  qualityAuthoringRequestV1, resolveQualityAuthoringChapterV1 } from '../node-authoring/quality-execution'
 import type { AIConfig, NodeRunRecord } from '../types'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertRecordInScope } from '../workspace/scope'
@@ -22,6 +23,7 @@ import { readMcpSnapshotAuthorProof, writeMcpSnapshotEditReceipt } from './autho
 import { assertWorkspaceCommitAuthority, guardMcpTransaction, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
 import { hashMcpModelConfig } from './model'
 import { readMcpNodeFlow, readMcpNodeRun, type NodeFlowReview } from './node-flows'
+import { readMcpNodeQualityTarget } from './node-quality'
 import { readMcpQualitySourceRevision } from './quality-review'
 import type { McpResult } from './receipts'
 
@@ -31,10 +33,14 @@ type Start = McpToolArguments['storyforge_node_run_start']
 type Recover = McpToolArguments['storyforge_node_run_recover']
 type ResumePlan = McpToolArguments['storyforge_node_run_resume_plan']
 type Resume = McpToolArguments['storyforge_node_run_resume']
-type QualitySource = McpToolArguments['storyforge_work_quality_source'] & { expectedRevision: string; title: string; sourceTextHash: string }
-export type NodeModelApproval = { nodeId: string; node: string; hash: string; model: string; provider: string; destination: string; qualitySource?: QualitySource }
+type QualitySource = McpToolArguments['storyforge_work_quality_source'] & { expectedRevision: string; title: string; sourceTextHash: string;
+  report?: { runId: number; hash: string; issueIds: string[]; protectedQuotes: string[]; allowedText: string[] } }
+export type NodeModelApproval = { nodeId: string; node: string; hash: string; model: string; provider: string; destination: string;
+  qualitySource?: QualitySource; callIndex?: number }
 
 const usesWholeChapterReview = (node: AuthoringNodeInstance) => node.templateId === 'chapter.quality-review'
+const usesQualityRevision = (node: AuthoringNodeInstance) => node.templateId === 'chapter.quality-revision'
+const usesQualityService = (node: AuthoringNodeInstance) => usesWholeChapterReview(node) || usesQualityRevision(node)
 
 export async function getMcpNodeRunPlan(owner: Owner, input: Plan) {
   const flow = await readMcpNodeFlow(owner, input)
@@ -48,7 +54,7 @@ export async function getMcpNodeRunPlan(owner: Owner, input: Plan) {
   const plan = issues.length ? undefined : buildAuthoringExecutionPlan({ graph, targetNodeId: input.targetNodeId })
   const nodes = plan?.orderedNodeIds.map(id => graph.nodes.find(node => node.id === id)!) ?? []
   const modelNodes = nodes.filter(authoringNodeRequiresModel)
-  const usesServiceCapacity = modelNodes.some(usesWholeChapterReview)
+  const usesServiceCapacity = modelNodes.some(usesQualityService)
   const detail = { flowId: input.flowId, expectedRevision: input.expectedRevision, targetNodeId: input.targetNodeId ?? null,
     nodes: nodes.map(({ id, title, templateId }) => ({ id, title, templateId })), issues, modelNodes: modelNodes.map(node => node.id),
     estimatedAiCalls: plan?.estimatedAiCalls ?? null, estimatedMaxAiCalls: plan?.estimatedMaxAiCalls ?? null,
@@ -60,7 +66,7 @@ export async function getMcpNodeRunPlan(owner: Owner, input: Plan) {
 }
 
 function plannedModelControls(graph: AuthoringNodeGraph, node: AuthoringNodeInstance): AuthoringInputEnvelope[] {
-  const controls = usesWholeChapterReview(node) ? ['control.ai-profile', 'control.temperature', 'control.max-tokens'] : ['control.ai-profile']
+  const controls = usesQualityService(node) ? ['control.ai-profile', 'control.temperature', 'control.max-tokens'] : ['control.ai-profile']
   const inputs: AuthoringInputEnvelope[] = []
   for (const edge of graph.edges.filter(edge => edge.targetNodeId === node.id)) {
     const source = graph.nodes.find(item => item.id === edge.sourceNodeId)
@@ -83,23 +89,37 @@ async function planNodeModelApprovals(owner: Owner, worldGroupId: number | null,
     const controls = plannedModelControls(graph, node)
     const aiConfig = requestedAIConfig(node, controls)
     let qualitySource: QualitySource | undefined
-    let category: string | undefined = AUTHORING_NODE_BY_ID.get(node.templateId)?.promptModuleKey
-    if (usesWholeChapterReview(node)) {
+    let roles: { category?: string; callIndex?: number; label?: string }[] = [{ category: AUTHORING_NODE_BY_ID.get(node.templateId)?.promptModuleKey }]
+    if (usesQualityService(node)) {
       const mode = qualityAuthoringModeV1(node.config.mode)
-      const { chapter } = await resolveQualityAuthoringChapterV1({ projectId: owner.scope.projectId, scope: owner.scope, worldGroupId, node }).catch(() => { throw mcpUnavailable() })
+      const target = { projectId: owner.scope.projectId, scope: owner.scope, worldGroupId, node }
+      const { chapter } = await resolveQualityAuthoringChapterV1(target).catch(() => { throw mcpUnavailable() })
       const { expectedRevision, sourceTextHash, hasManuscript } = await readMcpQualitySourceRevision(owner, { chapterId: chapter.id!, mode })
       if (!hasManuscript) throw new McpActionError('invalid_input', 'Save the selected chapter before running its native review node.')
       qualitySource = { chapterId: chapter.id!, mode, expectedRevision, title: chapter.title, sourceTextHash }
-      category = wholeChapterQualityReviewCategoryV1(mode)
+      roles = [{ category: wholeChapterQualityReviewCategoryV1(mode) }]
+      if (usesQualityRevision(node)) {
+        const { report } = await readMcpNodeQualityTarget(target)
+        if (!report?.current || report.report.artifactHash !== node.config.reportHash) throw new McpActionError('conflict', 'Select the current native whole-chapter report before revision.')
+        const { plan } = await freezeQualityAuthoringRevisionV1({ ...target, chapter, report, authorRequest: qualityAuthoringRequestV1(node, []) }).catch(error => {
+          throw new McpActionError('invalid_input', error instanceof Error ? error.message : 'Choose valid native revision issues.')
+        })
+        qualitySource.report = { runId: report.runId, hash: report.report.artifactHash, issueIds: plan.issueIds,
+          protectedQuotes: plan.protectedQuotes, allowedText: plan.allowedSpans.map(({ text }) => text) }
+        roles = [{ category: 'review.revise', callIndex: 0, label: '修订' }, { category: 'review.quality', callIndex: 1, label: '复核' }]
+      }
     }
-    const resolved = resolveRequestConfig(aiConfig, { category, ...(qualitySource && {
-      projectId: owner.scope.projectId, configOverrides: qualityAuthoringGenerationOverridesV1(node, controls),
-    }) }).config
-    if (!isAIConfigReady(resolved)) throw new McpActionError('conflict', 'Configure the model for this native field node in StoryForge.')
-    let destination: string = resolved.provider
-    try { destination = new URL(resolved.baseUrl).origin } catch { /* A native provider may use a local bridge. */ }
-    approvals.push({ nodeId: node.id, node: node.title, provider: resolved.provider, model: resolved.model, destination,
-      hash: await (qualitySource ? hashMcpModelConfig(resolved) : modelConnectionHash(resolved)), ...(qualitySource && { qualitySource }) })
+    for (const { category, callIndex, label } of roles) {
+      const resolved = resolveRequestConfig(aiConfig, { category, ...(qualitySource && {
+        projectId: owner.scope.projectId, configOverrides: qualityAuthoringGenerationOverridesV1(node, controls),
+      }) }).config
+      if (!isAIConfigReady(resolved)) throw new McpActionError('conflict', 'Configure the native node model in StoryForge.')
+      let destination: string = resolved.provider
+      try { destination = new URL(resolved.baseUrl).origin } catch { /* A native provider may use a local bridge. */ }
+      approvals.push({ nodeId: node.id, node: label ? `${node.title} · ${label}` : node.title, provider: resolved.provider, model: resolved.model, destination,
+        hash: await (qualitySource ? hashMcpModelConfig(resolved) : modelConnectionHash(resolved)),
+        ...(qualitySource && { qualitySource }), ...(callIndex !== undefined && { callIndex }) })
+    }
   }
   return approvals
 }
@@ -108,12 +128,18 @@ function authorizeNodeDispatch(owner: Owner, auth: McpAuthorization, models: Nod
   const requests = new Set<string>()
   return async (node: AuthoringNodeInstance, config: AIConfig, index: number) => {
     await assertWorkspaceCommitAuthority(auth)
-    const model = models.find(item => item.nodeId === node.id)
+    const model = models.find(item => item.nodeId === node.id && (item.callIndex === undefined || item.callIndex === index))
     if (!model || await (model.qualitySource ? hashMcpModelConfig(config) : modelConnectionHash(config)) !== model.hash) {
       throw new McpActionError('conflict', 'The frozen native request no longer matches the approved model.')
     }
     if (model.qualitySource && (await readMcpQualitySourceRevision(owner, model.qualitySource)).expectedRevision !== model.qualitySource.expectedRevision) {
       throw new McpActionError('conflict', 'The original chapter or review sources changed before dispatch.')
+    }
+    if (model.qualitySource?.report) {
+      const latest = await readLatestWholeChapterQualityReviewV1({ scope: owner.scope, chapterId: model.qualitySource.chapterId, mode: model.qualitySource.mode })
+      if (!latest?.current || latest.runId !== model.qualitySource.report.runId || latest.report.artifactHash !== model.qualitySource.report.hash) {
+        throw new McpActionError('conflict', 'The original scoped revision report changed before dispatch.')
+      }
     }
     const key = node.id + ':' + index
     if (!requests.has(key) && requests.size >= maxCalls) throw new McpActionError('conflict', 'The approved model-call budget is exhausted.')
@@ -132,7 +158,7 @@ export async function previewMcpNodeRun(owner: Owner, input: Start, modelExecuti
   }
   const models = modelExecution ? await planNodeModelApprovals(owner, prepared.flow.worldGroupId ?? null, prepared.graph, prepared.nodes) : []
   const review: NodeFlowReview = { label: prepared.flow.name, action: 'run', after: { ...prepared.detail,
-    chapterReviews: models.flatMap(item => item.qualitySource ? [item.qualitySource] : []) },
+    chapterReviews: models.flatMap(item => item.qualitySource && item.callIndex !== 1 ? [item.qualitySource] : []) },
     models: models.map(({ node, model, provider, destination }) => ({ node, model, provider, destination })) }
   return { ...prepared, plan: prepared.plan, review, models }
 }
@@ -246,7 +272,7 @@ export async function getMcpNodeResumePlan(owner: Owner, input: ResumePlan) {
   const branch = authoringExecutionSubgraph(graph, pending.plan.targetNodeId)
   const issues = validateAuthoringGraph(branch)
   const modelNodes = pending.ordered.filter(authoringNodeRequiresModel)
-  const usesServiceCapacity = modelNodes.some(usesWholeChapterReview)
+  const usesServiceCapacity = modelNodes.some(usesQualityService)
   const limits = buildAuthoringExecutionPlan({ graph, targetNodeId: pending.plan.targetNodeId, runNodeIds: new Set(pending.plan.pendingNodeIds) })
   const detail = { flowId: input.flowId, flowRevision: input.flowRevision, runId: input.runId, expectedRevision: input.expectedRevision,
     completedNodeIds: pending.plan.completedNodeIds, pendingNodes: pending.ordered.map(({ id, title, templateId }) => ({ id, title, templateId })),
@@ -265,7 +291,7 @@ export async function previewMcpNodeRunResume(owner: Owner, input: Resume) {
   }
   const models = await planNodeModelApprovals(owner, prepared.flow.worldGroupId ?? null, prepared.graph, prepared.pending.ordered)
   const review: NodeFlowReview = { label: prepared.flow.name, action: 'resume', after: { ...prepared.detail,
-    chapterReviews: models.flatMap(item => item.qualitySource ? [item.qualitySource] : []) },
+    chapterReviews: models.flatMap(item => item.qualitySource && item.callIndex !== 1 ? [item.qualitySource] : []) },
     models: models.map(({ node, model, provider, destination }) => ({ node, model, provider, destination })) }
   return { ...prepared, models, review }
 }

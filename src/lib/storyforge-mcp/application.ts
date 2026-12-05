@@ -1544,6 +1544,11 @@ export class McpApplication {
           result = { state: 'available', result: await getMcpNodePromptCatalog(owner!, command.args) }
           break
         }
+        case 'storyforge_node_quality_revision_source': {
+          const { getMcpNodeQualityRevisionSource } = await import('./node-flows')
+          result = { state: 'available', result: await getMcpNodeQualityRevisionSource(owner!, command.args) }
+          break
+        }
         case 'storyforge_node_legacy_workflow_preview': {
           const { previewMcpLegacyWorkflowCopy } = await import('./node-flows')
           result = { state: 'available', result: await previewMcpLegacyWorkflowCopy(owner!, command.args) }

@@ -1,6 +1,7 @@
 import type { Chapter, OutlineNode, WorkspaceScope } from '../types'
 import { readOwnedRows, resolveScopeLike } from '../workspace/scope'
-import { readLatestWholeChapterQualityReviewV1, runWholeChapterQualityReviewV1, wholeChapterQualityReviewCategoryV1 } from '../agent/run/quality-review-durable'
+import { readLatestWholeChapterQualityReviewV1, runWholeChapterQualityReviewV1, wholeChapterQualityReviewCategoryV1,
+  type DurableQualityReviewV1 } from '../agent/run/quality-review-durable'
 import { createWholeChapterQualityCallV1, createQualityRevisionCallV1 } from '../prose/quality-transport'
 import { runQualityRevisionV1, readLatestQualityRevisionV1, adoptQualityRevisionV1, rejectQualityRevisionV1 } from '../agent/run/quality-revision-durable'
 import { htmlToPlainText } from '../utils/html'
@@ -81,21 +82,41 @@ export async function isQualityAuthoringReportCurrentV1(input: { projectId: numb
   return result?.current === true && result.report.artifactHash === input.reportHash
 }
 
-export async function executeQualityRevisionAuthoringNodeV1(input: DomainExecutionInput): Promise<DomainExecutionResult> {
+export function bindQualityAuthoringRevisionV1(config: Record<string, unknown>, reportHash: string,
+  changes: { selectedIssueIds?: string[]; additionalParagraphs?: number[]; protectedText?: string }) {
+  const selection = config.reportHash === reportHash ? {} : { selectedIssueIds: [], additionalParagraphs: [], protectedText: '' }
+  return { ...config, ...selection, ...changes, reportHash }
+}
+
+export async function readQualityAuthoringRevisionTargetV1(input: Parameters<typeof resolveQualityAuthoringChapterV1>[0]) {
   const { scope, chapter } = await resolveQualityAuthoringChapterV1(input)
   const mode = qualityAuthoringModeV1(input.node.config.mode)
   const report = await readLatestWholeChapterQualityReviewV1({ scope, chapterId: chapter.id!, mode })
+  return { scope, chapter, mode, report }
+}
+
+export async function freezeQualityAuthoringRevisionV1(input: { scope: WorkspaceScope; chapter: Chapter; report: DurableQualityReviewV1;
+  node: AuthoringNodeInstance; authorRequest: string }) {
+  const { scope, chapter, report, node, authorRequest } = input
+  const issueIds = node.config.selectedIssueIds
+  const paragraphs = node.config.additionalParagraphs ?? []
+  if (!Array.isArray(issueIds) || issueIds.some(value => typeof value !== 'string') || !Array.isArray(paragraphs) || paragraphs.some(value => typeof value !== 'number')) throw new Error('请在节点设置里选择要处理的问题及允许范围。')
+  const protectedQuotes = typeof node.config.protectedText === 'string' ? node.config.protectedText.split('\n').filter(line => line.trim()) : []
+  const plan = await freezeQualityRevisionPlanV1({ scope, chapterId: chapter.id!, reportRunId: report.runId, report: report.report,
+    reviewMessages: report.messages, reviewCurrent: report.current, originalText: htmlToPlainText(chapter.content),
+    selectedIssueIds: issueIds, additionalParagraphs: paragraphs, protectedQuotes, previousCalls: 2, authorRequest })
+  return { issueIds, paragraphs, protectedQuotes, plan }
+}
+
+export async function executeQualityRevisionAuthoringNodeV1(input: DomainExecutionInput): Promise<DomainExecutionResult> {
+  const { scope, chapter, mode, report } = await readQualityAuthoringRevisionTargetV1(input)
   if (!report?.current || input.node.config.reportHash !== report.report.artifactHash) throw new Error('阅读报告已变化，请重新选择本轮问题。')
   const upstream = input.inputs.filter(row => row.targetPortId === 'report')
   if (upstream.length !== 1 || upstream[0].semantic !== 'chapter.quality-review' || await hashCanonicalValue(JSON.parse(upstream[0].content)) !== await hashCanonicalValue(report.report)) throw new Error('上游报告与本章已验证报告不一致，未发起修订。')
-  const issueIds = input.node.config.selectedIssueIds
-  const paragraphs = input.node.config.additionalParagraphs ?? []
-  if (!Array.isArray(issueIds) || issueIds.some(value => typeof value !== 'string') || !Array.isArray(paragraphs) || paragraphs.some(value => typeof value !== 'number')) throw new Error('请在节点设置里选择要处理的问题及允许范围。')
   const binding = await readAuthoringCanonBinding({ ...input, scope })
-  const protectedQuotes = typeof input.node.config.protectedText === 'string' ? input.node.config.protectedText.split('\n').filter(line => line.trim()) : []
   const generationOverrides = qualityAuthoringGenerationOverridesV1(input.node, input.inputs)
   const authorRequest = qualityAuthoringRequestV1(input.node, input.inputs)
-  const plan = await freezeQualityRevisionPlanV1({ scope, chapterId: chapter.id!, reportRunId: report.runId, report: report.report, reviewMessages: report.messages, reviewCurrent: true, originalText: htmlToPlainText(chapter.content), selectedIssueIds: issueIds, additionalParagraphs: paragraphs, protectedQuotes, previousCalls: 2, authorRequest })
+  const { issueIds, paragraphs, protectedQuotes, plan } = await freezeQualityAuthoringRevisionV1({ scope, chapter, report, node: input.node, authorRequest })
   const saved = await readLatestQualityRevisionV1({ scope, chapterId: chapter.id! })
   let result = saved?.current && saved.state === 'awaiting_confirmation' && saved.candidate && saved.draft.plan.planHash === plan.planHash ? saved : null
   if (result?.candidate) {
@@ -110,9 +131,19 @@ export async function executeQualityRevisionAuthoringNodeV1(input: DomainExecuti
       if (await hashCanonicalValue(identity(expected)) !== await hashCanonicalValue(identity(actual))) throw new Error('已保存修订的模型参数与当前选择不同，请先处理原候选，再明确开启新一轮。')
     }
   }
-  result ??= await runQualityRevisionV1({ scope, chapterId: chapter.id!, outlineNodeId: chapter.outlineNodeId, worldGroupId: input.worldGroupId, mode, reportRunId: report.runId, reportHash: report.report.artifactHash, selectedIssueIds: issueIds, additionalParagraphs: paragraphs, protectedQuotes, configOverride: input.aiConfig, generationOverrides, authorRequest, signal: input.signal, revise: createQualityRevisionCallV1(input.projectId, 'revision', input.signal, input.assertResumeSourcesCurrent), recheck: createQualityRevisionCallV1(input.projectId, 'recheck', input.signal, input.assertResumeSourcesCurrent) })
+  const beforeDispatch = (index: number): Parameters<typeof createQualityRevisionCallV1>[3] => input.assertResumeSourcesCurrent || input.authorizeFieldDispatch ? async config => {
+    await input.assertResumeSourcesCurrent?.()
+    await input.authorizeFieldDispatch?.(config, index)
+  } : undefined
+  result ??= await runQualityRevisionV1({ scope, chapterId: chapter.id!, outlineNodeId: chapter.outlineNodeId, worldGroupId: input.worldGroupId, mode,
+    reportRunId: report.runId, reportHash: report.report.artifactHash, selectedIssueIds: issueIds, additionalParagraphs: paragraphs, protectedQuotes,
+    configOverride: input.aiConfig, generationOverrides, authorRequest, signal: input.signal, assertMayPersist: input.assertMayPersist,
+    revise: createQualityRevisionCallV1(input.projectId, 'revision', input.signal, beforeDispatch(0)),
+    recheck: createQualityRevisionCallV1(input.projectId, 'recheck', input.signal, beforeDispatch(1)) })
   if (!result.candidate) throw new Error('修订复核未完成，已收到预演只供查看。')
-  return { output: result.candidate.outputText, semantic: 'chapter.prose', domain: { kind: 'quality-revision', chapterTitle: chapter.title, reportHash: report.report.artifactHash, candidateHash: result.candidate.durable.candidateHash }, sourceKeys: binding.sourceKeys, sourceHash: binding.sourceHash, sourceEvidence: binding }
+  return { output: result.candidate.outputText, semantic: 'chapter.prose', domain: { kind: 'quality-revision', chapterTitle: chapter.title,
+    chapterId: chapter.id, revisionRunId: result.candidate.durable.runId, reportHash: report.report.artifactHash, candidateHash: result.candidate.durable.candidateHash },
+  sourceKeys: binding.sourceKeys, sourceHash: binding.sourceHash, sourceEvidence: binding }
 }
 
 export async function readQualityAuthoringRevisionV1(input: { projectId: number; worldGroupId: number | null; node: AuthoringNodeInstance; domain: Extract<AuthoringCandidateDomain, { kind: 'quality-revision' }> }) {
