@@ -1,5 +1,5 @@
 import type { PromptExecutionRequestV1 } from '../lib/agent/prompt-execution'
-import { isInspirationPreparationMode, parseInspirationPreparationDraft, type InspirationPreparationMode, type InspirationPreparationResult } from '../lib/inspiration/preparation'
+import { buildInspirationUserRequestV1, isInspirationPreparationMode, parseInspirationPreparationDraft, type InspirationPreparationMode, type InspirationPreparationResult } from '../lib/inspiration/preparation'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useInspirationWorkspaceStore } from '../stores/inspiration-workspace'
 import {
@@ -246,10 +246,7 @@ export function useIncrementalInspiration(
     setFusionError('')
     onGenerationStarted()
 
-    const request = [
-      isInspirationPreparationMode(mode) ? `灵感准备任务=${mode}。基于所选素材生成准备候选。` : `灵感反推模式=${mode}。基于作者选择的灵感碎片生成结构化灵感反推候选。`,
-      userHint.trim() ? '作者补充要求：' + userHint.trim() : '',
-    ].filter(Boolean).join('\n')
+    const request = buildInspirationUserRequestV1(mode, userHint)
     await copilot.submitTargetedRequest(request, {
       agentId: 'inspiration',
       skillId: isInspirationPreparationMode(mode) ? 'inspiration.prepare' : 'inspiration.reverse',

@@ -25,7 +25,6 @@ import { useAIConfigStore } from '../../stores/ai-config'
 import { AGENT_ROLE_CATEGORIES } from '../ai/task-routing'
 import { useChapterStore } from '../../stores/chapter'
 import { useCharacterStore } from '../../stores/character'
-import { useInspirationWorkspaceStore } from '../../stores/inspiration-workspace'
 import { useOutlineStore } from '../../stores/outline'
 import { useStoryArcStore } from '../../stores/story-arc'
 import { useWorldviewStore } from '../../stores/worldview'
@@ -39,8 +38,6 @@ import {
 } from '../generation/generation-node'
 import {
   parseInspirationFragments,
-  parseInspirationVersions,
-  latestInspirationVersion,
 } from '../inspiration/workspace'
 import {
   parseAgentEventPayload,
@@ -60,7 +57,7 @@ import {
 import {
   parseInspirationCandidateDraft,
   prepareInspirationCopilot,
-  type InspirationCopilotResult,
+  adoptRestoredInspirationCandidateV1,
   type InspirationWorkspaceSnapshot,
 } from './inspiration-copilot'
 import {
@@ -1788,13 +1785,16 @@ async function executeSequentialMasterAgentPlan(
           signal: input.signal,
         })
         await attachMasterTaskRequestContextV1(prepared, task)
+        const observed = observeMasterRawModelV1(task, async (messages, result) => ({ output: await prepared.runRaw(messages, result) }),
+          input.executionTrace, prepared.contextEvidence)
         const result = await runBudgetedGenerationNode({
-          node: prepared.node,
+          node: { ...prepared.node, run: async messages => parseInspirationCandidateDraft((await observed.runRaw(messages)).output, prepared.mode) },
           prepared: prepared.prepared,
           budget,
           callLabel: '灵感领域 Agent',
           maxOutputTokens: requireFixedBudgetValueV1(skill.maxOutputTokens),
         })
+        observed.assertSaved()
         const draft = JSON.stringify(result.output, null, 2)
         candidates.push({
           payload: {
@@ -2388,16 +2388,6 @@ async function currentRosterSnapshot(scope: WorkspaceScope, worldGroupId: number
   }
 }
 
-async function currentInspirationSnapshot(scope: WorkspaceScope): Promise<InspirationWorkspaceSnapshot> {
-  const row = (await readOwnedRows<any>(scope, 'inspirationWorkspaces', { owner: 'work' }))[0]
-  return {
-    id: row?.id ?? null,
-    updatedAt: row?.updatedAt ?? null,
-    fragments: row?.fragments ?? '[]',
-    versions: row?.versions ?? '[]',
-  }
-}
-
 export async function assertMasterCandidateDependenciesAdoptedV1(
   event: AgentEvent,
   payload: MasterCandidatePayload,
@@ -2501,6 +2491,7 @@ export async function adoptMasterCandidate(input: {
   runtime?: ExecutedMasterCandidate
   assertStoryCoreCommitAuthority?: () => Promise<void>
   assertStoryArcCommitAuthority?: () => Promise<void>
+  inspirationTransaction?: import('dexie').Transaction
   refreshStores?: boolean
 }): Promise<string> {
   assertMasterCreativeArtifactAdoptableV1(input.payload)
@@ -2631,22 +2622,9 @@ export async function adoptMasterCandidate(input: {
       })
     }
   } else if (input.payload.agentId === 'inspiration') {
-    const base = input.payload.baseSnapshot as InspirationWorkspaceSnapshot
-    const current = await currentInspirationSnapshot(scope)
-    if (JSON.stringify(base) !== JSON.stringify(current)) throw new Error('灵感工作区已变化，请重新生成。')
-    const mode = input.payload.mode ?? 'single'
-    const result = parseInspirationCandidateDraft(input.draft, mode)
-    const parentVersionId = latestInspirationVersion(
-      parseInspirationVersions(base.versions),
-      mode,
-    )?.id ?? null
-    await useInspirationWorkspaceStore.getState().load(scope)
-    await useInspirationWorkspaceStore.getState().saveVersion(scope, {
-      mode,
-      parentVersionId,
-      fragmentIds: input.payload.selectedFragmentIds ?? [],
-      result: result as InspirationCopilotResult,
-    })
+    await adoptRestoredInspirationCandidateV1({ scope, snapshot: input.payload.baseSnapshot as InspirationWorkspaceSnapshot,
+      mode: input.payload.mode ?? 'single', selectedFragmentIds: input.payload.selectedFragmentIds ?? [], draft: input.draft,
+      transaction: input.inspirationTransaction })
   } else if (input.payload.agentId === 'outline') {
     if (input.payload.skillId === 'outline.details') {
       await adoptDetailedOutlineAuthoringV1(scope, input.worldGroupId, input.payload.baseSnapshot as DetailedOutlineAuthoringSnapshotV1, input.draft)

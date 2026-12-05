@@ -54,6 +54,8 @@ export interface SnapshotAuthorEditReceiptV1 {
   characterDrivenCandidateRevision?: { runId: number; previousCandidateHash: string; candidateHash: string }
   characterSupplementCandidateRevision?: { runId: number; previousCandidateHash: string; candidateHash: string }
   characterGenerationCandidateRevision?: { runId: number; previousCandidateHash: string; candidateHash: string }
+  inspirationFragmentChange?: { fragmentId: string; action: 'add' | 'remove'; changed: boolean; expectedRevision: string }
+  inspirationCandidateRevision?: { runId: number; previousCandidateHash: string; candidateHash: string }
   characterRevisionSelection?: { runId: number; candidateHash: string; outlineNodeIds: number[] }
   nodeFlowChange?: { flowId: number; action: 'create' | 'edit' | 'remove'; nodeId?: string; edgeId?: string;
     affected?: { table: string; id: number; action: 'delete' | 'detach' }[] }

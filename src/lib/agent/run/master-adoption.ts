@@ -374,7 +374,7 @@ export async function commitMasterAgentCandidateAdoptionV1(input: MasterAgentCan
   const result = await db.transaction('rw', scopeTransactionTables(...projectScopedTables().map(spec => spec.table)), async transaction => {
     await authority.assertCommitAuthority(transaction)
     if (authority.assertReviewedAdoption) await authority.assertReviewedAdoption(transaction)
-    const committed = await commitMasterCandidate(input, dependencies)
+    const committed = await commitMasterCandidate(input, dependencies, source.candidate.payload.agentId === 'inspiration' ? transaction : undefined)
     await authority.assertCommitAuthority(transaction)
     return committed
   })
@@ -386,6 +386,7 @@ export async function commitMasterAgentCandidateAdoptionV1(input: MasterAgentCan
 async function commitMasterCandidate(
   input: MasterAgentCandidateAdoptionRefV1,
   dependencies: MasterAgentAdoptionDependenciesV1 = {},
+  inspirationTransaction?: Transaction,
 ): Promise<MasterAgentCandidateAdoptionResultV1> {
   let resolved = await resolveCandidate(input)
   assertReviewedCandidate(input, resolved)
@@ -514,6 +515,7 @@ async function commitMasterCandidate(
     runtime: input.runtime,
     assertStoryCoreCommitAuthority: input.assertStoryCoreCommitAuthority,
     assertStoryArcCommitAuthority: input.assertStoryArcCommitAuthority,
+    inspirationTransaction,
     refreshStores: !input.external,
   })
   await dependencies.afterBusinessAdoption?.()

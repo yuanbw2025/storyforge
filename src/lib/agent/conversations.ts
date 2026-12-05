@@ -1,7 +1,7 @@
 import { isWorkAgentRunScopeV1, type AgentRunOwnerScopeV1 } from './run/owner-scope'
 import { appendAgentEvent } from './conversation-channel'
 export { getOrCreateAgentConversation, readAgentEvents, appendAgentEvent } from './conversation-channel'
-import Dexie, { type Transaction } from 'dexie'
+import Dexie, { type Table, type Transaction } from 'dexie'
 import { db } from '../db/schema'
 import type {
   AgentEvent,
@@ -39,6 +39,7 @@ export async function updateAgentEventCandidate(
     }) => CreativeArtifactV1
     refreshOutputHash?: boolean
     revisionProof?: {
+      tables?: readonly Table[]
       expectedLastSequence?: number
       expectedCandidateHash?: string
       assertCommitAuthority: (transaction: Transaction) => Promise<void>
@@ -115,7 +116,7 @@ export async function updateAgentEventCandidate(
       'rw',
       scopeTransactionTables(db.agentEvents, db.agentRuns, db.agentRunEvents,
         ...(isWorkAgentRunScopeV1(resolved) ? [] : [db.worldGroups]),
-        ...(options?.revisionProof ? [db.snapshots, db.agentConversations] : [])),
+        ...(options?.revisionProof ? [db.snapshots, db.agentConversations, ...(options.revisionProof.tables ?? [])] : [])),
       async transaction => {
         const durableRunId = event.durableRunId ?? payload!.runId as number
         let snapshot = await readVerifiedAgentRunInTransactionV1(resolved, durableRunId)

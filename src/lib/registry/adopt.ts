@@ -95,10 +95,11 @@ interface CallerOwnedAdoptionV1 {
   bindImpactTimelineTransaction?: true
   bindCharacterRelationshipsTransaction?: true
   bindChapterContentTransaction?: true
+  bindInspirationTransaction?: true
 }
 
 const hasBoundRecordReads = (owner?: CallerOwnedAdoptionV1) => owner?.bindOutlineTransaction || owner?.bindImpactTimelineTransaction
-  || owner?.bindCharacterRelationshipsTransaction || owner?.bindChapterContentTransaction
+  || owner?.bindCharacterRelationshipsTransaction || owner?.bindChapterContentTransaction || owner?.bindInspirationTransaction
 
 function assertCallerAdoptionTransaction(owner: CallerOwnedAdoptionV1 | undefined, tables: readonly Table[] = [], requireAmbient = true) {
   if (!owner) return
@@ -181,10 +182,17 @@ export async function adopt(input: AdoptWorldHistoryAnalysisInputV1 | AdoptInput
     || owner.bindImpactTimelineTransaction || owner.bindCharacterRelationshipsTransaction)) {
     throw new Error('[adopt] 原事务的正文采纳需要冻结的正文与字数。')
   }
+  const boundInspiration = owner?.bindInspirationTransaction && input.target === 'inspirationWorkspaces' && input.scope
+    && input.recordId == null && input.mode === 'replace' && !Array.isArray(input.data)
+    && Object.keys(input.data).length === 1 && Object.keys(input.data).every(field => field === 'fragments' || field === 'versions')
+  if (owner?.bindInspirationTransaction && (!boundInspiration || owner.bindOutlineTransaction || owner.bindImpactTimelineTransaction
+    || owner.bindCharacterRelationshipsTransaction || owner.bindChapterContentTransaction)) {
+    throw new Error('[adopt] 原事务的灵感保存只允许当前作品的碎片或版本。')
+  }
   const chapterReconciliationWrite = input.target === 'chapters' && input.recordId != null && input.mode === 'replace' &&
     !Array.isArray(input.data) && Object.keys(input.data).length === 1 && Object.prototype.hasOwnProperty.call(input.data, 'planReconciliation')
   const cultivationProgressBatch = input.target === 'cultivationProgress' && input.recordId == null && input.mode === 'add-many' && Array.isArray(input.data)
-  if (owner && ((!CALLER_OWNED_ADOPTION_TARGETS_V1.has(input.target) && !boundDetailedOutline && !boundImpactTimeline && !boundCharacterRelationships && !boundChapterContent && !chapterReconciliationWrite && !cultivationProgressBatch) || input.narrativeCandidate || (input.compareAndSet && !boundChapterContent) ||
+  if (owner && ((!CALLER_OWNED_ADOPTION_TARGETS_V1.has(input.target) && !boundDetailedOutline && !boundImpactTimeline && !boundCharacterRelationships && !boundChapterContent && !boundInspiration && !chapterReconciliationWrite && !cultivationProgressBatch) || input.narrativeCandidate || (input.compareAndSet && !boundChapterContent) ||
     ADOPTION_BY_TARGET.get(input.target)?.writePolicy))
     throw new Error('[adopt] 当前采纳策略未开放调用方事务模式。')
   if (input.workCoverAdoption) {
@@ -852,8 +860,8 @@ async function adoptSingleton(
 
   let updated: { id: number; fields: string[] } | undefined
   await runRegisteredAdoptionTransaction(owner, adoptionTransactionTablesV1(input.target, patch), async () => {
-    await awaitCallerAdoptionRead(owner, () => resolveScope(input))
-    const target = await awaitCallerAdoptionRead(owner, () => findSingleton(input, tableSpec))
+    await awaitCallerAdoptionRead(owner, () => resolveScope(input, owner?.bindInspirationTransaction ? owner.transaction : undefined))
+    const target = await awaitCallerAdoptionRead(owner, () => findSingleton(input, tableSpec, owner?.bindInspirationTransaction ? owner.transaction : undefined))
     const adoption = ADOPTION_BY_TARGET.get(input.target)
     if (adoption && !await awaitCallerAdoptionRead(owner, () => validateReferencePatch(patch, input, adoption, result, target?.id))) return
     if (input.mode === 'append') {
@@ -1109,9 +1117,11 @@ function validateAndCoerce(spec: FieldSpec, value: unknown, result: AdoptResult,
   return undefined
 }
 
-async function findSingleton(input: AdoptInput, tableSpec: TableSpec): Promise<any | null> {
+async function findSingleton(input: AdoptInput, tableSpec: TableSpec, inspirationTransaction?: Transaction): Promise<any | null> {
   const owner = tableSpec.domainOwner?.defaultOwner === 'world' ? 'world' : 'work'
-  const rows = await readOwnedRows<any>(input.scope!, input.target, { owner })
+  const rows = inspirationTransaction
+    ? await readOwnedRowsInTransactionV1<any>(inspirationTransaction, input.scope!, 'inspirationWorkspaces', { owner: 'work' })
+    : await readOwnedRows<any>(input.scope!, input.target, { owner })
   if (tableSpec.worldScoped) {
     const wgField = tableSpec.worldGroupField ?? 'worldGroupId'
     return (rows as any[]).find(r => (r[wgField] ?? null) === (input.worldGroupId ?? null)) ?? null

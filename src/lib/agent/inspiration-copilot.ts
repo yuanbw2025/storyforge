@@ -1,11 +1,12 @@
 import { hashCanonicalValue } from './run/hash'
+import type { Transaction } from 'dexie'
 import { usePromptStore } from '../../stores/prompt'
 import { INSPIRATION_PREPARATION_MODULES } from '../inspiration/preparation-contract'
 import { freezePromptExecutionOptionsV1, parsePromptExecutionOptionsV1, renderFrozenPromptExecutionV1, type PromptExecutionOptionsV1, type PromptExecutionEvidenceV1 } from './prompt-execution'
 import { supportsVerifiedJsonObjectResponseForModelV1 } from '../ai/provider-capabilities'
 import { buildInspirationPreparationPrompt, inspirationPreparationModeFromRequest, inspirationDirectionIndexFromRequest, isInspirationPreparationMode, parseInspirationPreparationDraft, type InspirationPreparationResult } from '../inspiration/preparation'
 import { useAIConfigStore } from '../../stores/ai-config'
-import { useInspirationWorkspaceStore } from '../../stores/inspiration-workspace'
+import { readInspirationWorkspaceV1, saveInspirationVersionInTransactionV1, useInspirationWorkspaceStore } from '../../stores/inspiration-workspace'
 import {
   buildInspirationReverseMultiWorldPrompt,
   buildInspirationReversePrompt,
@@ -14,7 +15,7 @@ import {
   type ReverseMultiWorldResult,
   type ReverseResult,
 } from '../ai/inspiration-reverse'
-import { chat, resolveRequestConfig } from '../ai/client'
+import { chat, resolveRequestConfig, type ChatResult } from '../ai/client'
 import { db } from '../db/schema'
 import type {
   GenerationGateIssue,
@@ -56,7 +57,6 @@ import {
 import type { MasterCandidateModelIdentityV1 } from './master-candidate-semantic-review'
 import { parseStructuredOutputV1 } from './structured-output-pipeline'
 import {
-  readOwnedRows,
   resolveReadScopeLike,
   type WorkspaceScopeLike,
 } from '../workspace/scope'
@@ -93,6 +93,7 @@ export interface InspirationCopilotInput {
 export interface PreparedInspirationCopilot {
   node: GenerationNode<InspirationCopilotInput, InspirationCopilotResult, InspirationVersion>
   prepared: PreparedGenerationNode
+  runRaw: (messages: import('../types').ChatMessage[], result?: ChatResult) => Promise<string>
   mode: InspirationResultMode
   previousResult: InspirationCopilotResult | null
   contextSources: string[]
@@ -106,6 +107,7 @@ export interface PreparedInspirationCopilot {
 interface InspirationCopilotDependencies {
   runAI?: (
     messages: ReturnType<typeof buildInspirationReversePrompt>,
+    result?: ChatResult,
   ) => Promise<string>
   readCurrent?: () => Promise<InspirationWorkspaceSnapshot>
   saveVersion?: (result: InspirationCopilotResult) => Promise<InspirationVersion>
@@ -118,7 +120,7 @@ export class InspirationCopilotStaleError extends Error {
   }
 }
 
-function snapshotOf(row: InspirationWorkspace | null): InspirationWorkspaceSnapshot {
+export function inspirationWorkspaceSnapshotV1(row: InspirationWorkspace | null): InspirationWorkspaceSnapshot {
   return {
     id: row?.id ?? null,
     updatedAt: row?.updatedAt ?? null,
@@ -138,12 +140,7 @@ function sameSnapshot(
 }
 
 async function snapshotFromResolvedScope(scope: WorkspaceScope): Promise<InspirationWorkspaceSnapshot> {
-  const row = (await readOwnedRows<InspirationWorkspace>(
-    scope,
-    'inspirationWorkspaces',
-    { owner: 'work' },
-  ))[0] ?? null
-  return snapshotOf(row)
+  return inspirationWorkspaceSnapshotV1(await readInspirationWorkspaceV1(scope))
 }
 
 async function readWorkspaceSnapshot(scopeInput: WorkspaceScopeLike): Promise<InspirationWorkspaceSnapshot> {
@@ -220,6 +217,25 @@ export function parseInspirationCandidateDraft(
   })
 }
 
+export async function assertInspirationCandidateSourceV1(scope: WorkspaceScope, expected: InspirationWorkspaceSnapshot, transaction?: Transaction) {
+  if (!sameSnapshot(expected, inspirationWorkspaceSnapshotV1(await readInspirationWorkspaceV1(scope, transaction)))) throw new InspirationCopilotStaleError()
+}
+
+export async function adoptRestoredInspirationCandidateV1(input: { scope: WorkspaceScope; snapshot: InspirationWorkspaceSnapshot;
+  mode: InspirationResultMode; selectedFragmentIds: string[]; draft: string; transaction?: Transaction }) {
+  const { scope, snapshot, mode, selectedFragmentIds, transaction } = input
+  const result = parseInspirationCandidateDraft(input.draft, mode)
+  if (!hasInspirationCandidateMaterialV1(result, mode)) throw new Error('候选没有可用的灵感内容。')
+  const version = { mode, parentVersionId: latestInspirationVersion(parseInspirationVersions(snapshot.versions), mode)?.id ?? null,
+    fragmentIds: selectedFragmentIds, result }
+  if (transaction) return saveInspirationVersionInTransactionV1(scope, version, transaction, current => {
+    if (!sameSnapshot(snapshot, inspirationWorkspaceSnapshotV1(current))) throw new InspirationCopilotStaleError()
+  })
+  await assertInspirationCandidateSourceV1(scope, snapshot)
+  await useInspirationWorkspaceStore.getState().load(scope)
+  return useInspirationWorkspaceStore.getState().saveVersion(scope, version)
+}
+
 /**
  * 只把作者明确选择的灵感碎片交给正式 Agent read tool，再冻结候选写回快照。
  * 用户本轮要求是手动输入，不作为项目事实写库。
@@ -259,7 +275,7 @@ export async function prepareInspirationCopilot(input: {
   const routingCategory = input.routingCategory ?? 'inspiration.reverse'
   const config = resolveRequestConfig(
     useAIConfigStore.getState().config,
-    { category: routingCategory },
+    { category: routingCategory, projectId: input.projectId },
   ).config
   const contextProfile = input.contextProfile ?? 'full'
   const skill = resolveAgentSkillV1('inspiration', input.skillId)
@@ -353,10 +369,11 @@ export async function prepareInspirationCopilot(input: {
     nodeInput.generationOverrides = { ...rendered.generationOverrides }
     nodeInput.promptExecutionEvidence = { ...rendered.evidence, effectiveMaxTokens: explicitMaxTokens ?? null }
   }
-  const node = createInspirationCopilotNode(nodeInput, dependencies)
+  const runRaw = dependencies.runAI ?? createInspirationModelCallV1(nodeInput)
+  const node = createInspirationCopilotNode(nodeInput, { ...dependencies, runAI: runRaw })
   return {
     node,
-    prepared: prepareGenerationNode(node, nodeInput),
+    prepared: prepareGenerationNode(node, nodeInput), runRaw,
     mode,
     previousResult,
     contextSources: context.meta.included,
@@ -368,9 +385,25 @@ export async function prepareInspirationCopilot(input: {
   }
 }
 
-/**
- * Phase 27.1-d 的首个领域节点：生成结构化灵感版本，作者确认后才复用既有版本写回。
- */
+function createInspirationModelCallV1(input: InspirationCopilotInput): NonNullable<InspirationCopilotDependencies['runAI']> {
+  return (messages, result) => chat(messages, input.config, {
+    category: input.routingCategory ?? 'inspiration.reverse',
+    projectId: input.projectId,
+    // B20a: only an explicit author limit caps the wire output; without one,
+    // dispatch follows the bound connection's evidenced capacity (the old
+    // fixed 6k application quota is gone). renderFrozenPromptExecutionV1
+    // upstream already clamps template overrides against the Skill's
+    // registered maxOutputTokens before reaching here.
+    configOverrides: { ...input.generationOverrides },
+    contextOverflowPolicy: 'reject',
+    ...(result?.beforeModelDispatch && { transportRetryPolicy: 'none' as const }),
+  }, input.signal, result, isInspirationPreparationMode(input.mode) ? {
+    ...(supportsVerifiedJsonObjectResponseForModelV1(input.config) ? { responseFormat: 'json_object' as const } : {}),
+    ...(input.config.provider === 'agnes' && input.config.model === 'agnes-2.5-flash' ? { thinkingMode: 'disabled' as const } : {}),
+  } : undefined)
+}
+
+/** Generate a structured inspiration version and save it after author confirmation. */
 export function createInspirationCopilotNode(
   input: InspirationCopilotInput,
   dependencies: InspirationCopilotDependencies = {},
@@ -386,20 +419,7 @@ export function createInspirationCopilotNode(
       result,
     })
   })
-  const runAI = dependencies.runAI ?? (messages => chat(messages, input.config, {
-    category: input.routingCategory ?? 'inspiration.reverse',
-    projectId: input.projectId,
-    // B20a: only an explicit author limit caps the wire output; without one,
-    // dispatch follows the bound connection's evidenced capacity (the old
-    // fixed 6k application quota is gone). renderFrozenPromptExecutionV1
-    // upstream already clamps template overrides against the Skill's
-    // registered maxOutputTokens before reaching here.
-    configOverrides: { ...input.generationOverrides },
-    contextOverflowPolicy: 'reject',
-  }, input.signal, undefined, isInspirationPreparationMode(input.mode) ? {
-    ...(supportsVerifiedJsonObjectResponseForModelV1(input.config) ? { responseFormat: 'json_object' as const } : {}),
-    ...(input.config.provider === 'agnes' && input.config.model === 'agnes-2.5-flash' ? { thinkingMode: 'disabled' as const } : {}),
-  } : undefined))
+  const runAI = dependencies.runAI ?? createInspirationModelCallV1(input)
 
   return {
     id: `agent.chat-copilot.inspiration:${input.projectId}:${input.mode}:${input.snapshot.updatedAt ?? 0}:${input.parentVersionId ?? 'root'}`,

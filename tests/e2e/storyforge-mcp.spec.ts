@@ -14883,6 +14883,160 @@ test('MCP resumes the original consistency report and discloses the verified cha
   } finally { await client.close() }
 })
 
+test('MCP saves native inspiration sources and confirms an edited comparison before deepening one direction', async ({ page }) => {
+  test.setTimeout(90_000)
+  const baseUrl = 'https://inspiration-mcp.invalid/v1'
+  const model = 'inspiration-fixture-model'
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'inspiration-fixture-only',
+      model, baseUrl, temperature: 0, maxTokens: 4096 }))
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 96_000)
+  await openHome(page)
+  const { projectId } = await createFixture(page, 'independent-work', '潮声账本')
+  const selectedText = '潮头带来了一张没有标记的铜票。'
+  const unselectedText = '切勿选入的铁桥观察记录。'
+  const foreignText = '异作品的银票登记簿。'
+  const sources = await page.evaluate(async ({ projectId, unselectedText, foreignText }) => {
+    const nativeUrl = '/storyforge/src/stores/inspiration-workspace.ts'
+    const workspaceUrl = '/storyforge/src/lib/workspace/create-workspace.ts'
+    const { useInspirationWorkspaceStore } = await import(nativeUrl) as typeof import('../../src/stores/inspiration-workspace')
+    const { createWorkspace } = await import(workspaceUrl) as typeof import('../../src/lib/workspace/create-workspace')
+    const { scope } = await createWorkspace({ name: '另一作品', description: '', genres: [], status: 'drafting', targetWordCount: 12_000 },
+      { purpose: 'independent-work', kind: 'novel', novelProfile: 'long' })
+    const unselected = await useInspirationWorkspaceStore.getState().addFragment(projectId, { text: unselectedText, label: '备用' })
+    const foreign = await useInspirationWorkspaceStore.getState().addFragment(scope, { text: foreignText })
+    return { unselected: unselected!.id, foreign: foreign!.id }
+  }, { projectId, unselectedText, foreignText })
+  const firstProposal = '从水手领到的铜票查起。'
+  const changedProposal = '作者指定从送信人的铜票查起。'
+  const secondProposal = '路线乙沿着断裂的吊桥追查。'
+  const original = { summary: '两条主线可比较。', authorMaterial: selectedText,
+    proposals: [{ title: '查铜票', content: firstProposal }, { title: '查吊桥', content: secondProposal }], openQuestions: [] }
+  const raw = '\r\n ' + JSON.stringify(original, null, 2) + '\r\n '
+  let calls = 0
+  await page.route(baseUrl + '/chat/completions', async route => {
+    const wire = route.request().postDataJSON() as { model: string; messages: { content: string }[] }
+    expect(wire.model).toBe(model)
+    const content = wire.messages.map(message => message.content).join('\n')
+    expect(content).toContain(selectedText)
+    expect(content).not.toContain(unselectedText)
+    expect(content).not.toContain(foreignText)
+    if (calls === 1) {
+      expect(content).toContain(changedProposal)
+      expect(content).not.toContain(secondProposal)
+    }
+    const answer = calls++ === 0 ? raw : JSON.stringify({ summary: '深化作者选中的查铜票路线。', authorMaterial: selectedText,
+      proposals: [{ title: '送信人密约', content: '铜票背面的刻痕只由送信人辨认。' }], openQuestions: [] })
+    await route.fulfill({ json: { choices: [{ message: { content: answer }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 92, completion_tokens: 81, total_tokens: 173 } } })
+  })
+  await page.goto('./home/settings?project=' + projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const list = async () => (await invoke(client, 'work_inspiration_list')).result!
+  const getRun = async (runId: unknown) => (await invoke(client, 'work_inspiration_run_get', { runId })).result!
+  const actual = () => page.evaluate(async projectId => {
+    const path = '/storyforge/src/lib/db/schema.ts'
+    const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+    return { inspiration: await db.inspirationWorkspaces.where('projectId').equals(projectId).first(),
+      stories: await db.storyCores.where('projectId').equals(projectId).toArray(), worlds: await db.worldviews.where('projectId').equals(projectId).toArray(),
+      characters: await db.characters.where('projectId').equals(projectId).toArray() }
+  }, projectId)
+  const fault = (enabled: boolean) => page.evaluate(async enabled => {
+    const path = '/storyforge/src/lib/agent/dev-fault-injection.ts'
+    const { configureHarnessFaultInjectionV1 } = await import(path) as typeof import('../../src/lib/agent/dev-fault-injection')
+    configureHarnessFaultInjectionV1(enabled ? ['adoption.after-write'] : [])
+  }, enabled)
+  const attachment = async (tool: string, args: Record<string, unknown>) => {
+    const read = await invoke(client, tool, args)
+    expect(read.state, JSON.stringify(read)).toBe('awaiting_author')
+    await approve()
+    const file = await waitForOperation(client, read.operationId!, 'completed')
+    return (await readMcpAttachment(client, file.result?.attachment as McpTestAttachment)).toString('utf8')
+  }
+  try {
+    const initial = await list()
+    expect(initial.fragments).toMatchObject([{ id: sources.unselected }])
+    const add = await invoke(client, 'work_inspiration_fragment_change', { requestKey: 'inspiration-add-author-fragment',
+      expectedRevision: initial.expectedRevision, change: { kind: 'add', text: selectedText, label: '铜票', sourceKind: 'author' } })
+    expect(add.state, JSON.stringify(add)).toBe('awaiting_author')
+    expect((await actual()).inspiration?.fragments).not.toContain(selectedText)
+    await approve()
+    const saved = (await waitForOperation(client, add.operationId!, 'committed')).result!
+    expect(saved).toMatchObject({ fragmentId: expect.any(String), changed: true })
+    await simulateMcpReplyLoss(page, add.operationId!)
+    expect((await waitForOperation(client, add.operationId!, 'committed')).result).toEqual(saved)
+    const ready = await list()
+    const fragment = (ready.fragments as { id: string; contentHash: string }[]).find(item => item.id === saved.fragmentId)!
+    expect(await attachment('work_inspiration_read', { requestKey: 'inspiration-read-author-fragment',
+      item: { kind: 'fragment', id: fragment.id, contentHash: fragment.contentHash } })).toBe(selectedText)
+    expect((await invoke(client, 'work_inspiration_start', { requestKey: 'inspiration-other-work-rejected', expectedRevision: ready.expectedRevision,
+      mode: 'compare', fragmentIds: [sources.foreign] })).state).toBe('not_available')
+    const comparison = await invoke(client, 'work_inspiration_start', { requestKey: 'inspiration-compare', expectedRevision: ready.expectedRevision,
+      mode: 'compare', fragmentIds: [fragment.id], authorHint: '比较两条内容方向。' })
+    expect(comparison.state, JSON.stringify(comparison)).toBe('awaiting_author')
+    expect(calls).toBe(0)
+    await expect(dialog).toContainText(selectedText)
+    await approve()
+    const generated = (await waitForOperation(client, comparison.operationId!, 'candidate_ready', 15_000)).result!
+    expect(generated).toMatchObject({ mode: 'compare', fragmentIds: [fragment.id], candidateHash: expect.any(String) })
+    const { runId } = generated
+    const response = (generated.originalResponses as { responseHash: string }[])[0]
+    expect(await attachment('work_inspiration_run_read', { requestKey: 'inspiration-compare-raw', runId, expectedLastSequence: generated.lastSequence,
+      part: { kind: 'response', contentHash: response.responseHash } })).toBe(raw)
+    const revision = JSON.stringify({ ...original, proposals: [{ title: '查铜票', content: changedProposal }, original.proposals[1]] })
+    const decide = (state: Record<string, unknown>, change: object, requestKey: string) => invoke(client, 'work_inspiration_run_change', {
+      runId: state.runId, candidateHash: state.candidateHash, expectedLastSequence: state.lastSequence, change, requestKey,
+    })
+    const edit = await decide(generated, { kind: 'revise', draft: revision }, 'inspiration-revise-comparison')
+    expect(edit.state, JSON.stringify(edit)).toBe('awaiting_author')
+    await approve()
+    await waitForOperation(client, edit.operationId!, 'candidate_ready', 8_000)
+    const reviewed = await getRun(runId)
+    expect(reviewed.candidateHash).not.toBe(generated.candidateHash)
+    expect((await decide(generated, { kind: 'adopt' }, 'inspiration-reject-old-approval')).state).toBe('conflict')
+    const baseline = await actual()
+    await fault(true)
+    const broken = await decide(reviewed, { kind: 'adopt' }, 'inspiration-compare-adopt-interrupted')
+    expect(broken.state, JSON.stringify(broken)).toBe('awaiting_author')
+    await approve()
+    await expect.poll(async () => (await invoke(client, 'operation_get', { operationId: broken.operationId })).state,
+      { timeout: 11_000 }).toMatch(/^(failed|needs_verification)$/)
+    expect(await actual()).toEqual(baseline)
+    await fault(false)
+    const restored = await getRun(runId)
+    expect(restored).toMatchObject({ candidateHash: reviewed.candidateHash, stepState: 'awaiting_confirmation' })
+    const decision = await decide(restored, { kind: 'adopt' }, 'inspiration-compare-adopt')
+    expect(decision.state, JSON.stringify(decision)).toBe('awaiting_author')
+    await approve()
+    const decisionResult = (await waitForOperation(client, decision.operationId!, 'committed', 14_000)).result!
+    expect(decisionResult).toMatchObject({ versionId: expect.any(String), adoptionHash: expect.any(String), mode: 'compare' })
+    await simulateMcpReplyLoss(page, decision.operationId!)
+    expect((await waitForOperation(client, decision.operationId!, 'committed')).result).toEqual(decisionResult)
+    expect(JSON.parse(await attachment('work_inspiration_read', { requestKey: 'inspiration-approved-version', item: { kind: 'version',
+      id: decisionResult.versionId, contentHash: decisionResult.versionHash } }))).toMatchObject({ proposals: [{ content: changedProposal }, { content: secondProposal }] })
+    const source = await list()
+    expect((await invoke(client, 'work_inspiration_fragment_change', { requestKey: 'inspiration-preserve-cited', expectedRevision: source.expectedRevision,
+      change: { kind: 'remove', fragmentId: fragment.id } })).state).toBe('conflict')
+    const deepen = await invoke(client, 'work_inspiration_start', { requestKey: 'inspiration-deepen-choice', expectedRevision: source.expectedRevision,
+      mode: 'deepen', directionIndex: 1, fragmentIds: [fragment.id] })
+    expect(deepen.state, JSON.stringify(deepen)).toBe('awaiting_author')
+    await approve()
+    const depth = (await waitForOperation(client, deepen.operationId!, 'candidate_ready', 14_000)).result!
+    const discard = await decide(depth, { kind: 'reject' }, 'inspiration-deepen-reject')
+    expect(discard.state, JSON.stringify(discard)).toBe('awaiting_author')
+    await approve()
+    await waitForOperation(client, discard.operationId!, 'cancelled')
+    const after = await actual()
+    expect(after).toMatchObject({ stories: baseline.stories, worlds: baseline.worlds, characters: baseline.characters })
+    expect(JSON.parse(after.inspiration!.versions)).toMatchObject([{ id: decisionResult.versionId, mode: 'compare' }])
+    expect(calls).toBe(2)
+  } finally { await client.close() }
+})
+
 test('MCP discloses the native whole-chapter review and applies only the approved revision', async ({ page }) => {
   test.setTimeout(80_000)
   const baseUrl = 'https://native-quality-mcp.invalid/v1'

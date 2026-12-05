@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import type { Table, Transaction } from 'dexie'
 import { parseInspirationPromptConfigV1, verifyInspirationPromptConfigV1, type InspirationPromptConfigV1 } from '../lib/inspiration/prompt-config'
 import { db } from '../lib/db/schema'
 import { adopt, adoptionTransactionTablesV1 } from '../lib/registry/adopt'
@@ -12,7 +13,15 @@ import type {
   InspirationWorkspace,
 } from '../lib/types/inspiration-workspace'
 import type { WorkspaceScope } from '../lib/types/world-ownership'
-import { readOwnedRows, resolveReadScopeLike, resolveScopeLike, stampNewRecord, type WorkspaceScopeLike } from '../lib/workspace/scope'
+import { readOwnedRows, readOwnedRowsInTransactionV1, resolveReadScopeLike, resolveScope, resolveScopeLike, stampNewRecord, type WorkspaceScopeLike } from '../lib/workspace/scope'
+
+type VersionInput = { mode: InspirationResultMode; parentVersionId?: string | null; fragmentIds: string[]; result: unknown }
+
+interface InspirationWriteAuthorityV1<T> {
+  tables: readonly Table[]
+  assertBeforeWrite: (current: InspirationWorkspace | null, transaction: Transaction) => Promise<void>
+  recordWrite: (value: T, workspace: InspirationWorkspace | null, transaction: Transaction) => Promise<void>
+}
 
 interface InspirationWorkspaceState {
   scope: WorkspaceScope | null
@@ -28,11 +37,9 @@ interface InspirationWorkspaceState {
   load: (scope: WorkspaceScopeLike) => Promise<void>
   addFragment: (scope: WorkspaceScopeLike, input: {
     text: string; label?: string; sourceKind?: InspirationSourceKind
-  }) => Promise<InspirationFragment | null>
-  removeFragment: (scope: WorkspaceScopeLike, fragmentId: string) => Promise<void>
-  saveVersion: (scope: WorkspaceScopeLike, input: {
-    mode: InspirationResultMode; parentVersionId?: string | null; fragmentIds: string[]; result: unknown
-  }) => Promise<InspirationVersion>
+  }, authority?: InspirationWriteAuthorityV1<InspirationFragment>) => Promise<InspirationFragment | null>
+  removeFragment: (scope: WorkspaceScopeLike, fragmentId: string, authority?: InspirationWriteAuthorityV1<void>) => Promise<void>
+  saveVersion: (scope: WorkspaceScopeLike, input: VersionInput) => Promise<InspirationVersion>
 }
 
 const sameScope = (a: WorkspaceScope | null, b: WorkspaceScope) => a?.projectId === b.projectId
@@ -40,8 +47,10 @@ const sameScope = (a: WorkspaceScope | null, b: WorkspaceScope) => a?.projectId 
 const snapshotScope = (scope: WorkspaceScopeLike): WorkspaceScopeLike => typeof scope === 'number' ? scope : { ...scope }
 let observationSequence = 0
 
-async function readWorkspace(scope: WorkspaceScope): Promise<InspirationWorkspace | null> {
-  const rows = await readOwnedRows<InspirationWorkspace>(scope, 'inspirationWorkspaces', { owner: 'work' })
+export async function readInspirationWorkspaceV1(scope: WorkspaceScope, transaction?: Transaction): Promise<InspirationWorkspace | null> {
+  const rows = transaction
+    ? await readOwnedRowsInTransactionV1<InspirationWorkspace>(transaction, scope, 'inspirationWorkspaces', { owner: 'work' })
+    : await readOwnedRows<InspirationWorkspace>(scope, 'inspirationWorkspaces', { owner: 'work' })
   if (rows.length > 1) throw new Error('当前作品存在多份灵感工作区，请先核验；原数据未修改')
   return rows[0] ?? null
 }
@@ -61,22 +70,46 @@ function writableArray<T extends object>(raw: string | undefined, parsed: T[], f
 
 type Content = { fragments: InspirationFragment[]; versions: InspirationVersion[] }
 type Patch = Partial<Pick<InspirationWorkspace, 'fragments' | 'versions'>>
-async function mutateWorkspace<T>(scope: WorkspaceScope, mutate: (content: Content) => { data?: Patch; value: T }) {
-  return db.transaction('rw', adoptionTransactionTablesV1('inspirationWorkspaces'), async () => {
-    await resolveScopeLike(scope)
-    const current = await readWorkspace(scope)
-    const outcome = mutate({
-      fragments: writableArray(current?.fragments, parseInspirationFragments(current?.fragments), '素材'),
-      versions: writableArray(current?.versions, parseInspirationVersions(current?.versions), '版本'),
-    })
-    if (outcome.data) {
-      const result = await adopt({ projectId: scope.projectId, scope, target: 'inspirationWorkspaces', mode: 'replace', data: outcome.data })
-      if (!result.written.length) throw new Error(`灵感工作区写回被拒绝：${result.skipped[0]?.reason ?? result.typeErrors[0]?.field ?? 'unknown'}`)
-    }
-    // Capture the observation inside the native transaction. Only publish after
-    // commit; a later-observed row cannot be replaced by a late Promise result.
-    return { value: outcome.value, workspace: await readWorkspace(scope), sequence: ++observationSequence }
-  })
+type WorkspaceMutation<T> = (content: Content, current: InspirationWorkspace | null) => { data?: Patch; value: T }
+
+async function mutateWorkspaceInTransaction<T>(scope: WorkspaceScope, transaction: Transaction, mutate: WorkspaceMutation<T>, authority?: InspirationWriteAuthorityV1<T>) {
+  await resolveScope({ scope }, transaction)
+  const current = await readInspirationWorkspaceV1(scope, transaction)
+  await authority?.assertBeforeWrite(current, transaction)
+  const outcome = mutate({
+    fragments: writableArray(current?.fragments, parseInspirationFragments(current?.fragments), '素材'),
+    versions: writableArray(current?.versions, parseInspirationVersions(current?.versions), '版本'),
+  }, current)
+  if (outcome.data) {
+    const result = await adopt({ projectId: scope.projectId, scope, target: 'inspirationWorkspaces', mode: 'replace', data: outcome.data },
+      { transaction, bindInspirationTransaction: true })
+    if (!result.written.length) throw new Error(`灵感工作区写回被拒绝：${result.skipped[0]?.reason ?? result.typeErrors[0]?.field ?? 'unknown'}`)
+  }
+  // Publish the captured observation only after the native transaction commits.
+  const workspace = await readInspirationWorkspaceV1(scope, transaction)
+  await authority?.recordWrite(outcome.value, workspace, transaction)
+  return { value: outcome.value, workspace, sequence: ++observationSequence }
+}
+
+function mutateWorkspace<T>(scope: WorkspaceScope, mutate: WorkspaceMutation<T>, authority?: InspirationWriteAuthorityV1<T>) {
+  return db.transaction('rw', [...adoptionTransactionTablesV1('inspirationWorkspaces'), ...(authority?.tables ?? [])],
+    transaction => mutateWorkspaceInTransaction(scope, transaction, mutate, authority))
+}
+
+function appendVersion(input: VersionInput, assertOriginal?: (workspace: InspirationWorkspace | null) => void): WorkspaceMutation<InspirationVersion> {
+  const version = createInspirationVersion(input)
+  return ({ fragments, versions }, current) => {
+    assertOriginal?.(current)
+    const ids = new Set(fragments.map(fragment => fragment.id))
+    if (version.fragmentIds.some(id => !ids.has(id))) throw new Error('确认版本的来源片段不在当前作品中；原数据未修改')
+    if (version.parentVersionId && !versions.some(item => item.id === version.parentVersionId)) throw new Error('确认版本的父版本已不存在或不属于当前作品；原数据未修改')
+    return { value: version, data: { versions: JSON.stringify(repairInspirationVersionParents([...versions, version])) } }
+  }
+}
+
+export async function saveInspirationVersionInTransactionV1(scope: WorkspaceScope, input: VersionInput, transaction: Transaction,
+  assertOriginal: (workspace: InspirationWorkspace | null) => void) {
+  return (await mutateWorkspaceInTransaction(scope, transaction, appendVersion(input, assertOriginal))).value
 }
 
 export const useInspirationWorkspaceStore = create<InspirationWorkspaceState>((set, get) => {
@@ -102,7 +135,7 @@ export const useInspirationWorkspaceStore = create<InspirationWorkspaceState>((s
         set({ scope })
         const observation = await db.transaction('r', adoptionTransactionTablesV1('inspirationWorkspaces'), async () => {
           await resolveReadScopeLike(scope)
-          return { workspace: await readWorkspace(scope), sequence: ++observationSequence }
+          return { workspace: await readInspirationWorkspaceV1(scope), sequence: ++observationSequence }
         })
         if (generation === loadGeneration) publish(scope, observation.workspace, observation.sequence)
       } finally { if (generation === loadGeneration) set({ loading: false }) }
@@ -122,7 +155,7 @@ export const useInspirationWorkspaceStore = create<InspirationWorkspaceState>((s
       const raw = JSON.stringify(config)
       const observation = await db.transaction('rw', adoptionTransactionTablesV1('inspirationWorkspaces'), async () => {
         await resolveScopeLike(scope)
-        const current = await readWorkspace(scope)
+        const current = await readInspirationWorkspaceV1(scope)
         if ((current?.id ?? null) !== (captured.expected?.id ?? null)
           || current?.promptConfig !== captured.expected?.promptConfig) {
           throw new Error('灵感模板配置已变化，请重新读取后保存；原数据未修改')
@@ -137,12 +170,12 @@ export const useInspirationWorkspaceStore = create<InspirationWorkspaceState>((s
             createdAt: now, updatedAt: now,
           }, { owner: 'work' }))
         }
-        return { workspace: await readWorkspace(scope), sequence: ++observationSequence }
+        return { workspace: await readInspirationWorkspaceV1(scope), sequence: ++observationSequence }
       })
       publish(scope, observation.workspace, observation.sequence)
       return config
     },
-    addFragment: async (inputScope, input) => {
+    addFragment: async (inputScope, input, authority) => {
       const fragment = createInspirationFragment(input)
       if (!fragment) return null
       const scope = await prepare(inputScope)
@@ -153,11 +186,11 @@ export const useInspirationWorkspaceStore = create<InspirationWorkspaceState>((s
           return { value: fragments.find(item => item.text.replace(/\s+/g, '').toLocaleLowerCase() === normalized)! }
         }
         return { value: fragment, data: { fragments: JSON.stringify(next) } }
-      })
+      }, authority)
       publish(scope, result.workspace, result.sequence)
       return result.value
     },
-    removeFragment: async (inputScope, fragmentId) => {
+    removeFragment: async (inputScope, fragmentId, authority) => {
       const scope = await prepare(inputScope)
       const result = await mutateWorkspace(scope, ({ fragments, versions }) => {
         if (versions.some(version => version.fragmentIds.includes(fragmentId))) {
@@ -165,18 +198,13 @@ export const useInspirationWorkspaceStore = create<InspirationWorkspaceState>((s
         }
         const next = fragments.filter(fragment => fragment.id !== fragmentId)
         return { value: undefined, ...(next.length === fragments.length ? {} : { data: { fragments: JSON.stringify(next) } }) }
-      })
+      }, authority)
       publish(scope, result.workspace, result.sequence)
     },
     saveVersion: async (inputScope, input) => {
-      const version = createInspirationVersion(input), scope = await prepare(inputScope)
-      const result = await mutateWorkspace(scope, ({ fragments, versions }) => {
-        const ids = new Set(fragments.map(fragment => fragment.id))
-        if (version.fragmentIds.some(id => !ids.has(id))) throw new Error('确认版本的来源片段不在当前作品中；原数据未修改')
-        if (version.parentVersionId && !versions.some(item => item.id === version.parentVersionId)) throw new Error('确认版本的父版本已不存在或不属于当前作品；原数据未修改')
-        const next = repairInspirationVersionParents([...versions, version])
-        return { value: version, data: { versions: JSON.stringify(next) } }
-      })
+      const append = appendVersion(input)
+      const scope = await prepare(inputScope)
+      const result = await mutateWorkspace(scope, append)
       publish(scope, result.workspace, result.sequence)
       return result.value
     },

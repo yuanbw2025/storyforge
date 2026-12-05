@@ -404,6 +404,11 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_quality_revise: '按选定问题范围修订并复核',
   storyforge_work_quality_decide: '审核原生范围修订的正式写入',
   storyforge_work_quality_abandon: '结束未完成的范围修订',
+  storyforge_work_inspiration_read: '披露指定灵感碎片或确认版本',
+  storyforge_work_inspiration_fragment_change: '核对并保存灵感碎片改动',
+  storyforge_work_inspiration_start: '按选定灵感素材生成原生候选',
+  storyforge_work_inspiration_run_read: '披露灵感候选或模型原答',
+  storyforge_work_inspiration_run_change: '审核原生灵感候选',
   storyforge_work_scene_outline_generate: '生成场景细纲候选',
   storyforge_work_scene_outline_candidate_read: '披露场景细纲候选',
   storyforge_work_scene_outline_candidate_revise: '保存作者修订后的场景细纲候选',
@@ -2045,6 +2050,18 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         <p className="whitespace-pre-wrap">{approval.qualityReview.before}</p></div>}
       {approval.qualityReview.after !== undefined && <div><p>{zh ? '拟保存正文' : 'Proposed manuscript'}</p>
         <p className="whitespace-pre-wrap">{approval.qualityReview.after}</p></div>}
+    </div>}
+    {approval.inspiration && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
+      <p className="font-medium">{approval.inspiration.title}{approval.inspiration.mode && ` · ${approval.inspiration.mode}`}</p>
+      {approval.inspiration.runId && <p>{zh ? '原运行' : 'Original run'} · #{approval.inspiration.runId}</p>}
+      {approval.inspiration.template && <p>{approval.inspiration.template.name} · <code>{approval.inspiration.template.hash}</code></p>}
+      {approval.inspiration.originals?.map((source, index) => <div key={index}>
+        <p>{source.label}</p><blockquote className="whitespace-pre-wrap">{source.text}</blockquote>
+      </div>)}
+      {approval.inspiration.originalText !== undefined && <pre className="whitespace-pre-wrap">{approval.inspiration.originalText}</pre>}
+      {approval.inspiration.proposedText !== undefined && <pre className="whitespace-pre-wrap">{approval.inspiration.proposedText}</pre>}
+      {approval.inspiration.action === 'adopt' && <p>{zh ? '确认后保存至本作品的灵感版本。' : 'Save this candidate as an inspiration version of this Work.'}</p>}
+      {approval.inspiration.action === 'reject' && <p>{zh ? '确认后放弃当前灵感候选。' : 'Reject the current inspiration candidate.'}</p>}
     </div>}
     {approval.impactRegeneration && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
       <p className="font-medium">{approval.impactRegeneration.title} · {approval.impactRegeneration.mode === 'outline'

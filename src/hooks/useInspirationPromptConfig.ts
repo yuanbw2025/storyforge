@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { createPromptExecutionRequestV1, freezePromptExecutionOptionsV1, type PromptTemplateSelectionV1 } from '../lib/agent/prompt-execution'
+import { createPromptExecutionRequestV1, type PromptTemplateSelectionV1 } from '../lib/agent/prompt-execution'
 import { acknowledgePendingEditFailureV1, capturePendingEditFailureV1, coordinatePendingEditV1, flushPendingEditsV1, registerPendingDraftFlusherV1 } from '../lib/authoring/pending-edit-coordinator'
-import { parseInspirationPromptConfigV1, verifyInspirationPromptConfigV1, type InspirationPromptChoiceV1, type InspirationPromptConfigModuleV1, type InspirationPromptConfigV1 } from '../lib/inspiration/prompt-config'
+import { resolveInspirationPromptSelectionV1, selectInspirationPromptTemplateV1 as selectTemplate,
+  type InspirationPromptChoiceV1, type InspirationPromptConfigModuleV1, type InspirationPromptConfigV1 } from '../lib/inspiration/prompt-config'
 import type { Project } from '../lib/types'
 import type { InspirationWorkspace } from '../lib/types/inspiration-workspace'
 import type { PromptTemplate } from '../lib/types/prompt'
@@ -20,11 +21,6 @@ const message = (cause: unknown) => cause instanceof Error ? cause.message : Str
 const asTemplate = (selection: PromptTemplateSelectionV1): PromptTemplate => ({
   ...selection.template, id: selection.template.id ?? undefined, isActive: false,
 })
-async function selectTemplate(template: PromptTemplate): Promise<PromptTemplateSelectionV1> {
-  if (template.moduleKey !== 'inspiration.reverse' && template.moduleKey !== 'inspiration.reverse.multiworld') throw new Error('请选择当前灵感模块的模板')
-  const frozen = await freezePromptExecutionOptionsV1({ request: createPromptExecutionRequestV1({ moduleKey: template.moduleKey }), template })
-  return { template: frozen.template, templateHash: frozen.templateHash }
-}
 function readDraftEnvelope(key: string): Record<string, unknown> {
   const value: unknown = JSON.parse(localStorage.getItem(key) ?? '{}')
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('灵感草稿无法完整读取，原数据保留')
@@ -89,22 +85,12 @@ export function useInspirationPromptConfig(project: Project, module: Inspiration
     let active = true
     setError('')
     void (async () => {
-      const config = parseInspirationPromptConfigV1(row?.promptConfig)
-      if (config) await verifyInspirationPromptConfigV1(config)
-      const stored = config?.modes[module]
-      const activeUser = !stored && templates.find(t => t.moduleKey === module && t.scope === 'user' && t.isActive)
-      const defaultTemplate = templates.find(t => t.moduleKey === module && t.scope === 'system' && t.isActive)
-        ?? templates.find(t => t.moduleKey === module && t.scope === 'system')
-      const template = activeUser || defaultTemplate
-      const selection = stored?.kind === 'bound' ? { template: stored.template, templateHash: stored.templateHash }
-        : template ? await selectTemplate(template) : null
-      if (!selection) throw new Error('当前模块的默认模板尚未加载，请重新读取')
-      const choice: InspirationPromptChoiceV1 = stored ?? (activeUser ? { kind: 'bound', ...selection } : { kind: 'follow-default' })
+      const { config, selection, choice, parameters } = await resolveInspirationPromptSelectionV1(module, templates, row?.promptConfig)
       const draft = readTextDraft(draftKey, module)
       if (!active || !live() || session.writes) return
       session.cursor = row ? { id: row.id, promptConfig: row.promptConfig } : null
       session.config = config
-      setView({ key, selection, choice, parameters: choice.kind === 'bound' ? choice.parameterValues ?? {} : {}, draft })
+      setView({ key, selection, choice, parameters, draft })
     })().catch(cause => { if (active && live()) { setView(null); setError(message(cause)) } })
     return () => { active = false }
   // Owner/module and the exact stored configuration fence asynchronous reads.
