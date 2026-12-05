@@ -8,6 +8,20 @@ import { inspectSourceMessage, validateSourceTranslation } from './translation-c
 
 const fails = (source, translated, code) => assert.ok(validateSourceTranslation(source, translated).errors.some(issue => issue.code === code), code)
 
+test('compact display fields translate labels and initial text without changing the widget type', () => {
+  const source = '视觉主体|顾晚汐 · 旧邮局|select'
+  for (const target of ['Visual subject|Gu Wanxi · Old Post Office|select', 'Sujet visuel|Gu Wanxi · Ancien bureau de poste|select', 'Visuelles Motiv|Gu Wanxi · Altes Postamt|select', 'Soggetto visivo|Gu Wanxi · Vecchio ufficio postale|select', 'Sujeto visual|Gu Wanxi · Antigua oficina de correos|select']) {
+    assert.equal(validateSourceTranslation(source, target).valid, true)
+    for (const changed of [target.replace(/select$/, 'sélectionnez'), target.replace(/select$/, ' select'), target.replace(/select$/, 'area'), target.replace('|', ' / '), target + '|extra']) {
+      fails(source, changed, 'MESSAGE_COMPACT_FIELD_CONTROLS_CHANGED')
+    }
+  }
+  for (const kind of ['area', 'text']) {
+    assert.equal(validateSourceTranslation('说明|{p0}|' + kind, 'Description|{p0}|' + kind).valid, true)
+    fails('说明|{p0}|' + kind, 'Description|{p0}|select', 'MESSAGE_COMPACT_FIELD_CONTROLS_CHANGED')
+  }
+})
+
 test('translates only the human instruction in a parsed public plugin propose example', () => {
   const signature = 'propose(taskId: string, recordKey: string, instruction?: string): void'
   for (const file of ['../../tools/plugin-sdk/index.d.ts', '../../src/lib/extensions/types.ts']) {

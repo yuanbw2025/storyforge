@@ -72,3 +72,56 @@ it('native catalog defaults change language while the existing uncontrolled form
   expect(host.querySelector('.heading h1')?.textContent).not.toMatch(/\p{Script=Han}/u)
  }finally{await act(async()=>root.unmount());host.remove()}
 })
+
+it('preview state labels switch language while original option values and the selected branch remain stable',async()=>{
+ const host=document.createElement('div');document.body.append(host);const root=createRoot(host)
+ try{
+  await act(async()=>{await changeLanguage('en');root.render(<PreviewApp route={['long','outline']}/>)})
+  const select=host.querySelector<HTMLSelectElement>('.preview-toolbar select')!
+  expect([...select.options].map(o=>o.value)).toEqual(['常规','未选世界','已选世界','运行中','待确认','失败','版本过期','空白'])
+  expect([...select.options].map(o=>o.textContent).join('')).not.toMatch(/\p{Script=Han}/u)
+  await act(async()=>{select.value='空白';select.dispatchEvent(new Event('change',{bubbles:true}))})
+  const empty=host.querySelector('.empty')
+  expect(empty).not.toBeNull()
+  const label=select.selectedOptions[0].textContent
+  await act(async()=>{await changeLanguage('de')})
+  expect(host.querySelector('.preview-toolbar select')).toBe(select)
+  expect(select.value).toBe('空白')
+  expect(select.selectedOptions[0].textContent).not.toBe(label)
+  expect(host.querySelector('.empty')).toBe(empty)
+ }finally{await act(async()=>root.unmount());host.remove()}
+})
+
+it('native modal titles and fixed checklist labels retain the existing checkbox nodes and user choices',async()=>{
+ const host=document.createElement('div');document.body.append(host);const root=createRoot(host)
+ const product=products.find(p=>p.id==='long')!,page=product.pages.find(p=>p.kind==='outline')!
+ const close=vi.fn(),navigate=vi.fn(),setQuery=vi.fn()
+ try{
+  await act(async()=>{await changeLanguage('en');root.render(<Modal type="safety" product={product} page={page} close={close} navigate={navigate} query="" setQuery={setQuery} hasWorld/>)})
+  const checkbox=host.querySelector<HTMLInputElement>('.check-list input')!
+  expect(checkbox).not.toBeNull()
+  checkbox.checked=!checkbox.checked
+  const checked=checkbox.checked
+  const title=host.querySelector('.modal-header h2')?.textContent
+  expect(title).not.toMatch(/\p{Script=Han}/u)
+  expect(host.querySelector('.check-list')?.textContent).not.toMatch(/\p{Script=Han}/u)
+  await act(async()=>{await changeLanguage('de')})
+  expect(host.querySelector('.check-list input')).toBe(checkbox)
+  expect(checkbox.checked).toBe(checked)
+  expect(host.querySelector('.modal-header h2')?.textContent).not.toBe(title)
+  expect(close).not.toHaveBeenCalled();expect(navigate).not.toHaveBeenCalled();expect(setQuery).not.toHaveBeenCalled()
+ }finally{await act(async()=>root.unmount());host.remove()}
+})
+
+it('the translated comic subject field keeps its select control instead of changing to a text input',async()=>{
+ const host=document.createElement('div');document.body.append(host);const root=createRoot(host)
+ try{
+  await act(async()=>{await changeLanguage('en');root.render(<PreviewApp route={['comic','layout']}/>)})
+  const field=[...host.querySelectorAll<HTMLLabelElement>('label.field')].find(e=>e.querySelector('span')?.textContent==='Visual subject')
+  expect(field).toBeDefined()
+  const select=field!.querySelector('select')
+  expect(select).not.toBeNull()
+  expect(select!.value).toBe('Gu Wanxi · Old Post Office')
+  expect(field!.querySelector('input')).toBeNull()
+ }finally{await act(async()=>root.unmount());host.remove()}
+})

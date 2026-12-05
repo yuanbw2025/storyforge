@@ -2,7 +2,7 @@
 
 `translations.json` 是集中编辑入口：`columns` 声明列名，每行依次为资源组、稳定 key、中文、英文、法文、德文、意大利文、西班牙文。完整指令保留全文；复数消息和内置模板使用结构化单元格，不拆掉其执行字段。`null` 明确表示缺译。
 
-当前总表 77,563 行、六列缺译 0，处于统一接入阶段；资源完整不代表全项目接入完成。最新实际绑定及剩余范围见[施工方案](../docs/roadmap/INTERNATIONALIZATION-IMPLEMENTATION-PLAN.md)。故事线指令 key/原文散列清单与纯 Node 共享错误子集分别由 `storyline-copy-resources.mjs` 和 `shared-error-copy.mjs` 从总表生成；两项均纳入 `check:i18n`，不构成新的译文维护入口。
+当前总表 77,571 行、六列缺译 0，处于统一接入阶段；资源完整不代表全项目接入完成。最新实际绑定及剩余范围见[施工方案](../docs/roadmap/INTERNATIONALIZATION-IMPLEMENTATION-PLAN.md)。故事线指令 key/原文散列清单与纯 Node 共享错误子集分别由 `storyline-copy-resources.mjs` 和 `shared-error-copy.mjs` 从总表生成；两项均纳入 `check:i18n`，不构成新的译文维护入口。
 
 目前总表收录已提取的核心、领域、预览、应急、内置模板、工作流和静态短片语言资源，并收录漫剧示例执行包的完整正文和客户端原生提示。尚未迁移的硬编码、其他示例正文和帮助内容继续纳入同一张表；表格存在不代表整个项目已经完成。
 
@@ -112,3 +112,6 @@ Codex 默认继续拒绝任何继承的本机指令文件。仅离线翻译可�
 
 
 只读预览目录由 `ui-preview/src/catalog.ts` 和同一总表派生 `catalog.generated.ts`。目录新增文字先完整归表并补齐六列，再运行 `node scripts/i18n/project-preview-catalog.mjs --write`；`--check` 校验派生字节、每处源文与真实读取的对应、字段类型、阶段标记和六列完整性。这两个命令已进入常规生成/检查链，相关修改会选择目录资源检查。施工位置与源/译摘要位于 `docs/roadmap/internationalization-preview-catalog-manifest.json`，不含另一套可编辑译文。正式导航仍从原目录读取稳定身份和顺序；预览渲染读取所选语言的只读目录。缓存入口只接收语言，不接收用户作品记录。
+
+
+预览控件中的 `标签|初始文字|select`、`|area`、`|text` 是带控件类型的紧凑数据：翻译前两格，末格按机器类型原样保留，不能增加空格或改译类型。`translation-controls` 对该结构执行正反例检查；新增控件类型须同步解析与检查。选项 ID、React 身份和条件值沿用既有值，显示从稳定 key 读取；固定顺序控件使用稳定键，沿用原生 defaultValue，不增加用户输入的语言检测或编辑跟踪。

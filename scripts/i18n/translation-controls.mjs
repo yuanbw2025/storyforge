@@ -2342,6 +2342,13 @@ export function validateSourceTranslation(source, translated, options = {}) {
   const actualReviews = actual.reviews.filter(issue => issue.code !== 'PROJECT_LANGUAGE_ASSUMPTION_REQUIRES_REVIEW')
   const errors = [...expected.errors.map(issue => ({ ...issue, side: 'source' })), ...actual.errors.map(issue => ({ ...issue, side: 'translation' }))]
   const reviews = [...expected.reviews.map(issue => ({ ...issue, side: 'source' })), ...actualReviews.map(issue => ({ ...issue, side: 'translation' }))]
+  // Fields' compact display data carries a literal widget type in its last
+  // cell. Translate the label/value, preserving this executable control.
+  if (typeof source === 'string' && typeof translated === 'string') {
+    const before = source.split('|'), after = translated.split('|')
+    if (before.length === 3 && ['area', 'select', 'text'].includes(before[2])
+      && (after.length !== 3 || after[2] !== before[2])) errors.push({ code: 'MESSAGE_COMPACT_FIELD_CONTROLS_CHANGED' })
+  }
   let filename = false, exampleViews, reviewedIdentityRanges = []
   if (options?.sourceRole !== undefined) {
     if (options.sourceRole === 'documented-service-identities') {

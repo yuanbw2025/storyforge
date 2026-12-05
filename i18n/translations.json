@@ -766206,11 +766206,11 @@
       "domain:project-source",
       "/source_240f097b00be7f5164490420",
       "视觉主体|顾晚汐 · 旧邮局|select",
-      "Visual subject | Gu Wanxi · Old Post Office | select",
-      "Sujet visuel | Gu Wanxi · Ancien bureau de poste | sélectionnez",
-      "Visuelles Motiv | Gu Wanxi · Altes Postamt | wählen",
-      "Soggetto visivo | Gu Wanxi · Vecchia posta | seleziona",
-      "Sujeto visual | Gu Wanxi · Correo antiguo | seleccionar"
+      "Visual subject|Gu Wanxi · Old Post Office|select",
+      "Sujet visuel|Gu Wanxi · Ancien bureau de poste|select",
+      "Visuelles Motiv|Gu Wanxi · Altes Postamt|select",
+      "Soggetto visivo|Gu Wanxi · Vecchio ufficio postale|select",
+      "Sujeto visual|Gu Wanxi · Antigua oficina de correos|select"
     ],
     [
       "domain:project-source",
@@ -844851,6 +844851,86 @@
       "Hauptfigur",
       "Personaggio principale",
       "Personaje principal"
+    ],
+    [
+      "domain:project-source",
+      "/source_3ec29d74103be24e3bc3e5bd",
+      "人物档案",
+      "Character profiles",
+      "Fiches des personnages",
+      "Figurenprofile",
+      "Profili dei personaggi",
+      "Perfiles de personajes"
+    ],
+    [
+      "domain:project-source",
+      "/source_ecf11c156b87a2b3d5357455",
+      "题材",
+      "Genre",
+      "Genre",
+      "Genre",
+      "Genere",
+      "Género"
+    ],
+    [
+      "domain:project-source",
+      "/source_a3ef24b93f725e68a8b4a5e2",
+      "作品标题",
+      "Work title",
+      "Titre de l’œuvre",
+      "Titel des Werkes",
+      "Titolo dell’opera",
+      "Título de la obra"
+    ],
+    [
+      "domain:project-source",
+      "/source_1228949e418eb03840e99340",
+      "克制",
+      "Restrained",
+      "Retenu",
+      "Zurückhaltend",
+      "Misurato",
+      "Contenido"
+    ],
+    [
+      "domain:project-source",
+      "/source_fd0d4b7258c28a997a702878",
+      "开场",
+      "Opening",
+      "Ouverture",
+      "Auftakt",
+      "Apertura",
+      "Apertura"
+    ],
+    [
+      "domain:project-source",
+      "/source_30b7a5d7edaaa1caa9f2f990",
+      "当前阶段",
+      "Current stage",
+      "Phase actuelle",
+      "Aktuelle Phase",
+      "Fase corrente",
+      "Etapa actual"
+    ],
+    [
+      "domain:project-source",
+      "/source_f1241a97b0821a990c660858",
+      "时间线",
+      "Timeline",
+      "Chronologie",
+      "Zeitlinie",
+      "Cronologia",
+      "Línea temporal"
+    ],
+    [
+      "domain:project-source",
+      "/source_7c2de9530df8b5e698ad9d6c",
+      "世界来源",
+      "World source",
+      "Monde source",
+      "Quellwelt",
+      "Mondo di origine",
+      "Mundo de origen"
     ]
   ]
 }

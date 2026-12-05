@@ -11104,6 +11104,43 @@
         "deployed": false,
         "released": false
       }
+    },
+    {
+      "id": "preview-dialog-options-and-compact-controls-20261205",
+      "date": "2026-12-05",
+      "baseCommit": "c7a33f1316aaac520171ee300ad2b74299912281",
+      "status": "integrated-and-focused-checks-passed;full-project-incomplete",
+      "scope": [
+        "780new readers in6preview modules for dialog titles,forms,tables,lists,fixed initials and native option labels. Original enum values,branching,callbacks and stable control identity retained;no Work or input-language business changes.",
+        "8new complete6locale fixed-label rows plus5corrected cells in one existing compact-field row. UI-only labels formerly nested in prompts are separate; prompt identities/options remain intact. Master77571rows,missing0.",
+        "Compact-field grammar now rejects translated/spaced/changed widget type. Corrected comic visual-subject select and its Italian/Spanish location wording. App54064sourcekeys;player30198unchanged."
+      ],
+      "evidence": [
+        {
+          "command": "6locale readers,translation controls,typed compact frames and prior-value preservation",
+          "result": "686keys,4116reads,3430source-target comparisons,475compact-field column checks,0issues.77562prior master rows/320844Appcells unchanged;8rows and3540runtimecells added. One prior row has exactly5corrected translation cells. No existing runtime cells or player resources removed/changed."
+        },
+        {
+          "command": "Shared English UI with required switch checks,types,lint,resource/projection and source gates",
+          "result": "6UIcases pass,including preserved raw enum/branch,checkbox/input DOM and choices,author title/callbacks,6view-family boundaries,and actual comic subject select.61control contracts pass. Strict preview/newtest types and zero-warning lint pass; generated catalogue and resource consistency pass. No model,per-language business,foreground browser or new build."
+        }
+      ],
+      "remaining": [
+        "Finish remaining local data/additional guidance and reconcile exact-source proofs at grouped preview completion; current whole-project source queue is not a current remaining count.",
+        "Consolidated preview build/display still pending. Other product/instruction/native/player/media/rule surfaces remain in full goal; public foreign readiness/final gate unchanged."
+      ],
+      "cleanup": {
+        "rebuildableSourceCopiesRemoved": 7,
+        "releasedAllocatedBytes": 290816,
+        "sourceAndUniqueEvidenceRetained": true
+      },
+      "delivery": {
+        "localBranch": true,
+        "pushed": false,
+        "merged": false,
+        "deployed": false,
+        "released": false
+      }
     }
   ],
   "verificationPolicy": {
@@ -11139,7 +11176,7 @@
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "All77563master rows have6complete locale columns;2context-specific label rows added,77561prior rows unchanged. Full source index predates1285JSX/map readers plus718catalogue readers.715canonical catalogue positions now have deterministic native-consumer proof; raw old queue is not actual remaining acceptance. Whole project remains incomplete.",
+    "translationStatus": "Master77571rows,6columns complete,missing0.8fixed-label rows added;77562of77563prior rows unchanged,one5locale compact-field translation repaired. Source-index snapshot predates2783new preview readers:1285JSX/maps+718catalogue+780controls. Preview scope2839technical readers,not whole-product acceptance.715canonical catalogue positions have exact derived proof; remaining local data and global surfaces unfinished.",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Every literal or encoded Han span must map to a collected record, a structural JSON pointer or a retained source category; one covered fragment cannot exempt its entire line.",
     "remainingInventory": [
@@ -11225,7 +11262,7 @@
         "Ensure fixed UI labels react to language changes while existing form and saved Work values stay unchanged.",
         "Integrate native clients, independent players, documentation, archives and project media; resolve retained locale-sensitive rules."
       ],
-      "webProjectedSourceKeys": 53474,
+      "webProjectedSourceKeys": 54064,
       "playerProjectedSourceKeys": 30198,
       "sourceLiteralBindingComplete": false,
       "hostResourceSplit": "Web and standalone player derive their own source-key sets from the same master; raw imports avoid unused named JSON exports.",
@@ -11381,14 +11418,14 @@
         "playerRebuilt": false,
         "scope": "Current compiled preview integration only; complete preview body and entire project remain incomplete."
       },
-      "readerDeltaSinceLatestSourceIndex": 2003,
+      "readerDeltaSinceLatestSourceIndex": 2783,
       "previewIntegration": {
-        "status": "jsx-display-maps-and-catalog-integrated;dialog-options-and-some-initial-copy-pending",
+        "status": "bulk-dialog-options-initial-copy-integrated;remaining-local-data-and-global-proof-pending",
         "baseCommit": "fee26885d7fbd7713b59274e7ab5179afa1604b4",
         "changedSourceFiles": 6,
         "previousReaders": 56,
-        "currentReaders": 2059,
-        "newReaders": 2003,
+        "currentReaders": 2839,
+        "newReaders": 2783,
         "jsxReaders": 1179,
         "displayMapReaders": 106,
         "involvedKeys": 1254,
@@ -11401,7 +11438,8 @@
         "currentBatchBuildPending": true,
         "catalogueReaders": 718,
         "catalogueSourceOccurrences": 715,
-        "newCompleteMasterRows": 2
+        "newCompleteMasterRows": 10,
+        "latestControlReaderDelta": 780
       }
     },
     "documentProjection": {
