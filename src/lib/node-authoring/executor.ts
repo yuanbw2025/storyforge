@@ -343,6 +343,7 @@ async function executeNode(input: {
   nodeRunId: number
   assertResumeSourcesCurrent?: () => Promise<void>
   authorizeFieldDispatch?: (config: AIConfig, variantIndex: number) => Promise<void>
+  assertMayPersist?: (transaction?: Transaction) => Promise<void>
 }): Promise<{
   output: string
   variants?: string[]
@@ -457,6 +458,7 @@ async function executeNode(input: {
       nodeRunId: input.nodeRunId,
       assertResumeSourcesCurrent: input.assertResumeSourcesCurrent,
       authorizeFieldDispatch: input.authorizeFieldDispatch,
+      assertMayPersist: input.assertMayPersist,
     })
     if (domain) return domain
     if (actionBinding?.mode === 'formal-domain-action') {
@@ -853,6 +855,10 @@ export function fieldProducerNodeV1(node: AuthoringNodeInstance): boolean {
   const action = template ? authoringDomainActionBindingV1(template) : null
   return !node.disabled && node.binding?.mode !== 'live' && action?.mode === 'formal-domain-action'
     && (action.actionId === 'worldview-field-copilot' || action.actionId === 'story-core-field-copilot')
+}
+
+export function supportsAuthoringModelApprovalV1(node: AuthoringNodeInstance): boolean {
+  return fieldProducerNodeV1(node) || node.templateId === 'chapter.quality-review'
 }
 
 function retainFieldPrefixV1(input: {
@@ -1274,6 +1280,7 @@ export interface AuthoringRunResumeAuthority {
   assertCurrent(flow: NodeFlow, run: NodeRunRecord, transaction: Transaction): Promise<void>
   recordClaimed(run: NodeRunRecord, transaction: Transaction): Promise<void>
   authorizeFieldDispatch?: AuthorizeFieldDispatch
+  assertMayPersist?: (transaction?: Transaction) => Promise<void>
 }
 
 /** The native resume command and its preview use the same frozen frontier. */
@@ -1309,6 +1316,7 @@ export async function runAuthoringGraph(input: {
     assertCurrent: (flow: NodeFlow) => Promise<void>
     recordStarted: (run: NodeRunRecord) => Promise<void>
     authorizeFieldDispatch?: AuthorizeFieldDispatch
+    assertMayPersist?: (transaction?: Transaction) => Promise<void>
   }
   resumeAuthority?: AuthoringRunResumeAuthority
 }): Promise<AuthoringRunUpdate> {
@@ -1325,7 +1333,7 @@ async function runOwnedAuthoringGraph(input: Parameters<typeof runAuthoringGraph
   const { startAuthority, resumeAuthority } = input
   if (startAuthority && (input.resumeRunId != null || input.baseRunId != null)) throw new Error('所选运行授权仅用于新建运行。')
   if (resumeAuthority && input.resumeRunId == null) throw new Error('续跑授权必须绑定原生运行断点。')
-  const authorizeFieldDispatch = (startAuthority ?? resumeAuthority)?.authorizeFieldDispatch
+  const { authorizeFieldDispatch, assertMayPersist } = startAuthority ?? resumeAuthority ?? {}
   const scope = await resolveScopeLike(input.flow.projectId)
   const storedFlow = await db.nodeFlows.get(input.flow.id)
   if (!storedFlow || !await assertRecordInScope(scope, 'nodeFlows', storedFlow, { owner: 'work' })) {
@@ -1340,7 +1348,7 @@ async function runOwnedAuthoringGraph(input: Parameters<typeof runAuthoringGraph
   if (input.runNodeIds) ordered = ordered.filter(node => input.runNodeIds?.has(node.id))
   if (!ordered.length) throw new Error('本次执行计划没有需要运行的节点。')
   if (startAuthority && ordered.some(node => authoringNodeRequiresModel(node)
-    && (!authorizeFieldDispatch || !fieldProducerNodeV1(node)))) throw new Error('所选节点需要对应的模型授权。')
+    && (!authorizeFieldDispatch || !supportsAuthoringModelApprovalV1(node)))) throw new Error('所选节点需要对应的模型授权。')
   await assertAuthoringWorkProductEntryV1(scope)
   const now = Date.now()
   let plan = buildAuthoringExecutionPlan({
@@ -1362,7 +1370,7 @@ async function runOwnedAuthoringGraph(input: Parameters<typeof runAuthoringGraph
     }
     ;({ ordered, plan, snapshots, candidates } = prepareAuthoringResumeV1({ run: existing, graph, storedFlow, worldGroupId: input.flow.worldGroupId ?? null }))
     if (resumeAuthority && ordered.some(node => authoringNodeRequiresModel(node)
-      && (!authorizeFieldDispatch || !fieldProducerNodeV1(node)))) throw new Error('待续跑节点需要对应的模型授权。')
+      && (!authorizeFieldDispatch || !supportsAuthoringModelApprovalV1(node)))) throw new Error('待续跑节点需要对应的模型授权。')
 
     // Check only the saved prefix consumed by the pending branch. Rereading
     // Canon/Prompt fingerprints is local work; stale history cannot become a
@@ -1523,6 +1531,7 @@ async function runOwnedAuthoringGraph(input: Parameters<typeof runAuthoringGraph
         nodeRunId: runId,
         assertResumeSourcesCurrent: resumedSourceProof?.assertCurrent,
         authorizeFieldDispatch: authorizeFieldDispatch && ((config, index) => authorizeFieldDispatch(node, config, index)),
+        assertMayPersist,
       })
       const targetFingerprint = await readAuthoringTargetFingerprint({
         node,

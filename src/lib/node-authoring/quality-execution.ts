@@ -1,6 +1,6 @@
 import type { Chapter, OutlineNode, WorkspaceScope } from '../types'
 import { readOwnedRows, resolveScopeLike } from '../workspace/scope'
-import { readLatestWholeChapterQualityReviewV1, runWholeChapterQualityReviewV1 } from '../agent/run/quality-review-durable'
+import { readLatestWholeChapterQualityReviewV1, runWholeChapterQualityReviewV1, wholeChapterQualityReviewCategoryV1 } from '../agent/run/quality-review-durable'
 import { createWholeChapterQualityCallV1, createQualityRevisionCallV1 } from '../prose/quality-transport'
 import { runQualityRevisionV1, readLatestQualityRevisionV1, adoptQualityRevisionV1, rejectQualityRevisionV1 } from '../agent/run/quality-revision-durable'
 import { htmlToPlainText } from '../utils/html'
@@ -58,14 +58,21 @@ export async function executeQualityAuthoringNodeV1(input: DomainExecutionInput)
   const cached = input.node.config.newReport === true ? null : await readLatestWholeChapterQualityReviewV1({ scope, chapterId: chapter.id!, mode })
   const generationOverrides = qualityAuthoringGenerationOverridesV1(input.node, input.inputs)
   const authorRequest = qualityAuthoringRequestV1(input.node, input.inputs)
-  const categories = { quality: 'review.quality', style: 'review.anti-ai', readability: 'review.readability' } as const
-  const resolution = await prepareQualityResolutionV1(resolveRequestConfig(input.aiConfig, { category: categories[mode], projectId: input.projectId, configOverrides: generationOverrides }))
+  const resolution = await prepareQualityResolutionV1(resolveRequestConfig(input.aiConfig, { category: wholeChapterQualityReviewCategoryV1(mode), projectId: input.projectId, configOverrides: generationOverrides }))
   const settings = describeResolvedAIRequestSettingsV1(resolution, false, wholeChapterQualityRequestOptionsV1(resolution.config))
   const identity = (value: typeof settings) => ({ provider: value.provider, model: value.model, parameters: value.parameters })
   const reusable = cached?.current && (cached.authorRequest ?? '') === authorRequest.trim() && await hashCanonicalValue(identity(cached.report.reviewer.settings)) === await hashCanonicalValue(identity(settings))
-  const result = reusable ? cached : await runWholeChapterQualityReviewV1({ scope, chapterId: chapter.id!, outlineNodeId: chapter.outlineNodeId, worldGroupId: input.worldGroupId, mode, configOverride: input.aiConfig, generationOverrides, authorRequest, signal: input.signal, call: createWholeChapterQualityCallV1(input.projectId, mode, input.signal, input.assertResumeSourcesCurrent) })
+  const beforeDispatch: Parameters<typeof createWholeChapterQualityCallV1>[3] = input.assertResumeSourcesCurrent || input.authorizeFieldDispatch ? async config => {
+    await input.assertResumeSourcesCurrent?.()
+    await input.authorizeFieldDispatch?.(config, 0)
+  } : undefined
+  const result = reusable ? cached : await runWholeChapterQualityReviewV1({ scope, chapterId: chapter.id!, outlineNodeId: chapter.outlineNodeId,
+    worldGroupId: input.worldGroupId, mode, configOverride: input.aiConfig, generationOverrides, authorRequest, signal: input.signal,
+    assertMayPersist: input.assertMayPersist, call: createWholeChapterQualityCallV1(input.projectId, mode, input.signal, beforeDispatch) })
   const binding = await readAuthoringCanonBinding({ ...input, scope })
-  return { output: JSON.stringify(result.report), semantic: 'chapter.quality-review', domain: { kind: 'quality-review', chapterTitle: chapter.title, mode, reportHash: result.report.artifactHash }, sourceKeys: binding.sourceKeys, sourceHash: binding.sourceHash, sourceEvidence: binding }
+  return { output: JSON.stringify(result.report), semantic: 'chapter.quality-review', domain: { kind: 'quality-review', chapterTitle: chapter.title,
+    chapterId: chapter.id, reviewRunId: result.runId, mode, reportHash: result.report.artifactHash },
+  sourceKeys: binding.sourceKeys, sourceHash: binding.sourceHash, sourceEvidence: binding }
 }
 
 export async function isQualityAuthoringReportCurrentV1(input: { projectId: number; worldGroupId: number | null; node: AuthoringNodeInstance; reportHash: string; mode: 'quality' | 'style' | 'readability' }) {

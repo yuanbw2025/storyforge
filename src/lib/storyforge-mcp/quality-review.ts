@@ -69,6 +69,8 @@ async function qualitySource(owner: Owner, input: Source) {
   return { ...target, expectedRevision, sourceTextHash, hasManuscript: Boolean(originalText.trim()) }
 }
 
+export { qualitySource as readMcpQualitySourceRevision }
+
 export async function describeMcpQualitySource(owner: Owner, input: Source) {
   const { chapter, worldGroupId, worldGroup, expectedRevision, sourceTextHash, hasManuscript } = await qualitySource(owner, input)
   const report = await readLatestWholeChapterQualityReviewV1({ ...input, scope: owner.scope })

@@ -13073,6 +13073,124 @@ test('MCP runs the native story arc Skill for one stage and preserves its origin
   } finally { await client.close() }
 })
 
+test('MCP uses the native whole-chapter review node and reuses its durable report', async ({ page }) => {
+  test.setTimeout(85_000)
+  const baseUrl = 'https://storyforge-node-review.invalid/v1'
+  const model = 'storyforge-node-review-fixture'
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'node-review-fixture-only', model, baseUrl,
+      maxTokens: 4096, temperature: 0 }))
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 96_000)
+  const before = '林雨站在码头，没有回头。'
+  const reviewed = '林雨听着远处的汽笛，没有回头。'
+  const end = '蓝布还在风里。'
+  const request = '只检查这一章开头的行动线索。'
+  const otherWork = '另一个作品的孤岛私人正文。'
+  const raw = '\r\n ' + JSON.stringify({ summary: '开头可以补足动机。', strengths: ['蓝布意象保留。'], issues: [
+    { dimension: 'causality', confidence: 'suggestion', anchorId: 'p1', reason: '动作缺少触发信号。', suggestion: '指出林雨听见的线索。' },
+  ] }, null, 2) + '\r\n '
+  let modelCalls = 0
+  await page.route(baseUrl + '/chat/completions', route => {
+    const wire = route.request().postDataJSON() as { model: string; temperature: number; messages: { content: string }[] }
+    expect(wire.model).toBe(model)
+    expect(wire.temperature).toBe(0.3)
+    const prompt = wire.messages.map(item => item.content).join('\n')
+    for (const text of [request, reviewed, end]) expect(prompt).toContain(text)
+    for (const text of [before, otherWork]) expect(prompt).not.toContain(text)
+    modelCalls++
+    return route.fulfill({ json: { choices: [{ message: { content: raw }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 61, completion_tokens: 42, total_tokens: 103 } } })
+  })
+  await openHome(page)
+  const fixture = await page.evaluate(async ({ before, end, request, otherWork }) => {
+    const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+    const { createWorkspace } = await load<typeof import('../../src/lib/workspace/create-workspace')>('/storyforge/src/lib/workspace/create-workspace.ts')
+    const { db } = await load<typeof import('../../src/lib/db/schema')>('/storyforge/src/lib/db/schema.ts')
+    const { useNodeFlowStore } = await load<typeof import('../../src/stores/node-flow')>('/storyforge/src/stores/node-flow.ts')
+    const { AUTHORING_NODE_BY_ID, instantiateAuthoringNode } = await load<typeof import('../../src/lib/node-authoring/catalog')>('/storyforge/src/lib/node-authoring/catalog.ts')
+    const { emptyAuthoringGraph } = await load<typeof import('../../src/lib/node-authoring/contracts')>('/storyforge/src/lib/node-authoring/contracts.ts')
+    const seed = (name: string, importedNovelText: string) => createWorkspace({ name, description: '', genres: [], status: 'drafting', targetWordCount: 12_000 },
+      { purpose: 'independent-work', kind: 'novel', novelProfile: 'long', importedNovelText })
+    const { scope } = await seed('蓝布评审节点的原作品', `第一章 港口\n${before}\n\n${end}\n\n第二章 瞭望台\n另一盏灯亮了。`)
+    const foreign = await seed('异作品', `第一章 港口\n${otherWork}`)
+    const chapter = (await db.chapters.where('projectId').equals(scope.projectId).toArray()).find(row => row.content.includes(before))!
+    const foreignChapter = (await db.chapters.where('projectId').equals(foreign.scope.projectId).first())!
+    const temperature = instantiateAuthoringNode(AUTHORING_NODE_BY_ID.get('control.temperature')!, 0, 'native-review-temperature')
+    temperature.config.value = 0.3
+    const node = instantiateAuthoringNode(AUTHORING_NODE_BY_ID.get('chapter.quality-review')!, 1, 'native-chapter-review')
+    Object.assign(node.config, { chapterTitle: chapter.title, mode: '表达与重复', request })
+    const flowId = await useNodeFlowStore.getState().createFlow(scope.projectId, null, { graph: { ...emptyAuthoringGraph(), nodes: [temperature, node], edges: [
+      { id: 'native-review-temperature-edge', sourceNodeId: temperature.id, sourcePortId: temperature.outputs[0].id, targetNodeId: node.id, targetPortId: 'temperature' },
+    ] } })
+    return { flowId, chapterId: chapter.id!, chapterTitle: chapter.title, projectId: scope.projectId, foreignChapterId: foreignChapter.id!, nodeId: node.id }
+  }, { before, end, request, otherWork })
+  await page.goto('./home/settings?project=' + fixture.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const { flowId, chapterId, nodeId } = fixture
+  const finalHtml = `<p>${reviewed}</p><p>${end}</p>`
+  try {
+    const flow = ((await invoke(client, 'node_flow_list')).result?.flows as { flowId: number; expectedRevision: string }[]).find(row => row.flowId === flowId)!
+    const target = { flowId, expectedRevision: flow.expectedRevision, targetNodeId: nodeId }
+    const plan = await invoke(client, 'node_run_plan', target)
+    expect(plan.result).toMatchObject({ modelNodes: [nodeId], authorizedModelExecution: true, fieldModelExecution: false,
+      usesServiceCapacity: true, estimatedMaxOutputTokens: null })
+    const run = (requestKey: string) => invoke(client, 'node_run_model_start', { ...target, planHash: plan.result?.planHash, requestKey })
+    const stale = await run('refuse-revised-manuscript-at-node-review-approval')
+    expect(stale.state).toBe('awaiting_author')
+    await expect(dialog).toContainText(fixture.chapterTitle)
+    await expect(dialog).toContainText(model)
+    await page.evaluate(async ({ chapterId, finalHtml }) => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      await db.chapters.update(chapterId, { content: finalHtml, updatedAt: Date.now() })
+    }, { chapterId, finalHtml })
+    await approve()
+    await waitForOperation(client, stale.operationId!, 'conflict')
+    expect(modelCalls).toBe(0)
+    const authorized = await run('run-whole-chapter-native-review-node')
+    expect(authorized.state).toBe('awaiting_author')
+    await approve()
+    const ready = await waitForOperation(client, authorized.operationId!, 'candidate_ready')
+    const requestGraph = async (value: ToolResponse, requestKey: string) => {
+      const read = await invoke(client, 'node_run_read', { flowId, runId: value.result?.runId, expectedRevision: value.result?.expectedRevision,
+        requestKey, part: 'results' })
+      expect(read.state).toBe('awaiting_author')
+      await approve()
+      const file = await waitForOperation(client, read.operationId!, 'completed')
+      return JSON.parse((await readMcpAttachment(client, file.result?.attachment as McpTestAttachment)).toString('utf8'))
+    }
+    const result = await requestGraph(ready, 'disclose-results-from-real-review-node')
+    const domain = result[nodeId].domain
+    expect(domain).toMatchObject({ kind: 'quality-review', chapterId, mode: 'style', reviewRunId: expect.any(Number), reportHash: expect.any(String) })
+    const native = await invoke(client, 'work_quality_get', { chapterId, runId: domain.reviewRunId, kind: 'review' })
+    expect(native.result).toMatchObject({ reportHash: domain.reportHash, issueCount: 1, current: true, receiptHash: expect.any(String) })
+    expect((await invoke(client, 'work_quality_get', { chapterId: fixture.foreignChapterId, runId: domain.reviewRunId, kind: 'review' })).state).toBe('not_available')
+    const [response] = native.result!.originalResponses as { responseHash: string }[]
+    const original = await invoke(client, 'work_quality_read', { chapterId, runId: domain.reviewRunId, kind: 'review', expectedLastSequence: native.result?.lastSequence,
+      requestKey: 'disclose-native-chapter-review-model-bytes', part: { kind: 'response', contentHash: response.responseHash } })
+    expect(original.state).toBe('awaiting_author')
+    await approve()
+    const disclosed = await waitForOperation(client, original.operationId!, 'completed')
+    expect((await readMcpAttachment(client, disclosed.result?.attachment as McpTestAttachment)).toString('utf8')).toBe(raw)
+    const cached = await run('reuse-saved-native-chapter-review-node')
+    expect(cached.state).toBe('awaiting_author')
+    await approve()
+    const cachedRun = await waitForOperation(client, cached.operationId!, 'candidate_ready')
+    expect((await requestGraph(cachedRun, 'disclose-cached-native-chapter-review-node'))[nodeId].domain).toEqual(domain)
+    const manuscript = await page.evaluate(async chapterId => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      return (await db.chapters.get(chapterId))?.content
+    }, chapterId)
+    expect(manuscript).toBe(finalHtml)
+    expect(modelCalls).toBe(1)
+  } finally { await client.close() }
+})
+
 test('MCP pauses a native node run and cancels a separate active execution by identity', async ({ page }) => {
   test.setTimeout(85_000)
   const baseUrl = 'https://storyforge-node-stop.invalid/v1'

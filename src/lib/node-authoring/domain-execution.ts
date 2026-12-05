@@ -1,3 +1,4 @@
+import type { Transaction } from 'dexie'
 import { modelDispatchWasCancelledV1, ModelDispatchGuardRejectedV1 } from '../ai/codex-transport'
 import { chat, resolveRequestConfig, type ChatResult } from '../ai/client'
 import {
@@ -118,6 +119,7 @@ export interface DomainExecutionInput {
   nodeRunId?: number
   assertResumeSourcesCurrent?: () => Promise<void>
   authorizeFieldDispatch?: (config: AIConfig, variantIndex: number) => Promise<void>
+  assertMayPersist?: (transaction?: Transaction) => Promise<void>
 }
 
 async function resolveDomainScope(input: Pick<DomainExecutionInput, 'projectId' | 'scope'>): Promise<WorkspaceScope> {
