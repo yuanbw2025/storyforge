@@ -1539,6 +1539,11 @@ export class McpApplication {
           result = { state: 'available', result: await getMcpNodeContextCatalog(owner!, command.args) }
           break
         }
+        case 'storyforge_node_prompt_catalog': {
+          const { getMcpNodePromptCatalog } = await import('./node-flows')
+          result = { state: 'available', result: await getMcpNodePromptCatalog(owner!, command.args) }
+          break
+        }
         case 'storyforge_node_legacy_workflow_preview': {
           const { previewMcpLegacyWorkflowCopy } = await import('./node-flows')
           result = { state: 'available', result: await previewMcpLegacyWorkflowCopy(owner!, command.args) }

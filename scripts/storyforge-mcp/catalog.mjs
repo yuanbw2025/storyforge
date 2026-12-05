@@ -215,6 +215,7 @@ const nativeNodeKey = z.string().min(1).max(180)
 const canvasPosition = z.strictObject({ x: z.number().finite(), y: z.number().finite() })
 const canvasSelection = minimum => z.array(nativeNodeKey).min(minimum).refine(ids => new Set(ids).size === ids.length)
 const nodeContextFieldKey = z.string().min(1).max(400)
+const nodePromptText = z.string().max(400_000)
 const nodeGraphPreset = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('blank') }), z.strictObject({ kind: z.literal('overview') }), z.strictObject({ kind: z.literal('creation-chain') }),
   z.strictObject({ kind: z.literal('official'), templateId: nativeNodeKey }),
@@ -230,6 +231,12 @@ const nodeGraphEdit = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('configure-context'), nodeId: nativeNodeKey, selection: z.strictObject({
     kind: z.enum(['registered', 'exact']), keys: z.array(nodeContextFieldKey).refine(keys => new Set(keys).size === keys.length),
   }) }),
+  z.strictObject({ kind: z.literal('configure-prompt'), nodeId: nativeNodeKey, change: z.discriminatedUnion('kind', [
+    z.strictObject({ kind: z.literal('bind'), templateId: id, templateRevision: hash }),
+    z.strictObject({ kind: z.literal('edit'), fields: z.strictObject({ system: nodePromptText.optional(), user: nodePromptText.optional(),
+      supplement: nodePromptText.optional(), parameters: z.record(nativeNodeKey, z.union([nodePromptText, z.number().finite(), z.boolean()])).optional(),
+      variables: z.record(nativeNodeKey, nodePromptText).optional() }).refine(fields => Object.keys(fields).length > 0) }),
+  ]) }),
   z.strictObject({ kind: z.literal('set-parameter'), nodeId: nativeNodeKey, parameter: nativeNodeKey,
     value: z.union([z.string().max(200_000), z.number().finite(), z.boolean()]) }),
   z.strictObject({ kind: z.literal('connect'), sourceNodeId: nativeNodeKey, sourcePortId: nativeNodeKey, targetNodeId: nativeNodeKey, targetPortId: nativeNodeKey }),
@@ -1809,6 +1816,10 @@ const registry = Object.freeze({
     'Read the saved selection mode, registered source labels and exact field identities from the native Work and World-group selector. Use a saved catalog revision to continue an exact-field listing.',
     { flowId: id, nodeId: nativeNodeKey, expectedRevision: hash, catalog: z.enum(['registered', 'exact']),
       afterFieldKey: nodeContextFieldKey.optional(), catalogRevision: hash.optional() }, { readOnlyHint: true }),
+  storyforge_node_prompt_catalog: tool(workspace, 'Read native template identities for a prompt control node',
+    'List selectable template versions and the editable parameter and variable definitions of the selected graph node.',
+    { flowId: id, nodeId: nativeNodeKey, expectedRevision: hash, query: z.string().trim().max(200).optional(),
+      afterTemplateId: id.optional(), catalogRevision: hash.optional() }, { readOnlyHint: true }),
   storyforge_node_flow_read: tool(workspace, 'Disclose a native node graph',
     'Review and disclose the saved graph at its original Work revision. Provider secrets are excluded by StoryForge’s native export contract.',
     { requestKey, flowId: id, expectedRevision: hash }, { readOnlyHint: true }),
@@ -1816,7 +1827,7 @@ const registry = Object.freeze({
     'Create a blank, official, project overview or native creation-chain graph in the current Work after review. The graph stays a draft and this action dispatches no model call.',
     { requestKey, expectedRevision: hash, worldGroupId: id.optional(), preset: nodeGraphPreset }, { destructiveHint: false }),
   storyforge_node_flow_edit: tool(author, 'Edit the node graph canvas',
-    'Review a native canvas edit in the current Work. Move, align, group or copy nodes, configure a project context node, arrange the canvas, edit ports, or apply an official template to the current canvas.',
+    'Review a native canvas edit in the current Work. Move, align, group or copy nodes, configure project context and prompt controls, arrange the canvas, edit ports, or apply an official template to the current canvas.',
     { requestKey, flowId: id, expectedRevision: hash, edit: nodeGraphEdit }, { destructiveHint: true }),
   storyforge_node_flow_remove: tool(author, 'Remove an idle native node graph',
     'Review the current Work graph and its registered run references. The native lifecycle removes its run records and detaches unrelated historical evidence references after confirmation.',

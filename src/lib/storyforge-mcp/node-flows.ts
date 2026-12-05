@@ -27,6 +27,7 @@ import { assertRecordInScope, readOwnedRows } from '../workspace/scope'
 import { readMcpSnapshotAuthorProof, writeMcpSnapshotEditReceipt } from './author-text'
 import { assertWorkspaceCommitAuthority, guardMcpTransaction, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
 import { describeMcpNodeProjectContext, prepareMcpNodeContextSelection, requireMcpNodeProjectContext } from './node-context'
+import { describeMcpNodePromptControl, prepareMcpNodePromptChange, requireMcpNodePromptControl, verifyMcpNodePromptBinding } from './node-prompt'
 import { assertMcpOriginalAppendOwner } from './original-import'
 import { describeMcpRegisteredCascade, readMcpRegisteredCascade, verifyMcpRegisteredCascade, type McpCascadeReview } from './registered-cascade'
 import { inspectPromptWorkflow } from './prompt-workflows'
@@ -98,6 +99,13 @@ export async function getMcpNodeContextCatalog(owner: Owner, input: McpToolArgum
   const node = requireMcpNodeProjectContext(parseMcpNodeCanvas(flow.graphJson), input.nodeId)
   const group = await readGroup(owner, flow.worldGroupId)
   return describeMcpNodeProjectContext({ scope: owner.scope, worldGroupId: group?.id ?? null }, node, input)
+}
+
+export async function getMcpNodePromptCatalog(owner: Owner, input: McpToolArguments['storyforge_node_prompt_catalog']) {
+  const flow = await readMcpNodeFlow(owner, input)
+  await readGroup(owner, flow.worldGroupId)
+  const node = requireMcpNodePromptControl(parseMcpNodeCanvas(flow.graphJson), input.nodeId)
+  return describeMcpNodePromptControl(node, input)
 }
 
 export function nativeNodeJsonForDisclosure(value: string) {
@@ -223,7 +231,7 @@ function editCanvasSelection(graph: AuthoringNodeGraph, edit: Extract<Edit['edit
   return { ...copied, before, after: { nodes: copies, internalConnections } }
 }
 
-function graphEdit(graph: AuthoringNodeGraph, edit: Exclude<Edit['edit'], { kind: 'rename' | 'apply-official-template' | 'configure-context' }>, operationId: string): CanvasEdit {
+function graphEdit(graph: AuthoringNodeGraph, edit: Exclude<Edit['edit'], { kind: 'rename' | 'apply-official-template' | 'configure-context' | 'configure-prompt' }>, operationId: string): CanvasEdit {
   if ('nodeIds' in edit) return editCanvasSelection(graph, edit)
   if (edit.kind === 'auto-layout') {
     const next = autoLayoutAuthoringGraph(graph)
@@ -319,6 +327,10 @@ export async function previewMcpNodeFlowEdit(owner: Owner, input: Edit, operatio
     const config = configureAuthoringProjectContext(node.config, edit.selection)
     edited = { graph: { ...graph, nodes: graph.nodes.map(item => item.id === node.id ? { ...item, config } : item) }, nodeId: node.id,
       before: readAuthoringProjectContextConfig(node.config), after: { kind: edit.selection.kind, sources: sourceSelection.sources } }
+  } else if (edit.kind === 'configure-prompt') {
+    const node = requireMcpNodePromptControl(graph, edit.nodeId)
+    const { config, before, after } = await prepareMcpNodePromptChange(node, edit.change)
+    edited = { graph: { ...graph, nodes: graph.nodes.map(item => item.id === node.id ? { ...item, config } : item) }, nodeId: node.id, before, after }
   } else edited = graphEdit(graph, edit, operationId)
   const review: NodeFlowReview = { label: row.name, group: group?.name, action: edit.kind, before: edited.before, after: edited.after }
   const changed = canonicalStringify(graph) !== canonicalStringify(edited.graph)
@@ -357,6 +369,7 @@ async function persistMcpNodeFlow(owner: Owner, auth: McpAuthorization, input: C
   const conflict = () => new McpActionError('conflict', 'The original graph, Work or World group changed after review.')
   const usesWordCount = usesWorkTemplateLength(input)
   const context = 'edit' in input && input.edit.kind === 'configure-context' ? input.edit.selection : undefined
+  const promptBinding = 'edit' in input && input.edit.kind === 'configure-prompt' && input.edit.change.kind === 'bind' ? input.edit.change : undefined
   const hash = creating?.approvalHash ?? await hashCanonicalValue({ revision: input.expectedRevision, group,
     ...(usesWordCount && { wordCount: owner.work.targetWordCount }), ...(context && { contextRevision: editing?.contextRevision }) })
   if (hash !== approvalHash) throw conflict()
@@ -367,7 +380,7 @@ async function persistMcpNodeFlow(owner: Owner, auth: McpAuthorization, input: C
   if (creating?.source && creating.source !== (await captureWorkspaceContentRevisionV1({ scope, worldGroupId: group?.id ?? null })).vectorHash) throw conflict()
   const authority: NodeFlowWriteAuthority = {
     scope,
-    ...(context?.kind === 'exact' && context.keys.length ? { tables: projectScopedTables().map(spec => spec.table) } : {}),
+    tables: promptBinding ? [db.promptTemplates] : context?.kind === 'exact' && context.keys.length ? projectScopedTables().map(spec => spec.table) : [],
     assertCurrent: async transaction => {
       guardMcpTransaction(auth, transaction)
       await assertWorkspaceCommitAuthority(auth, transaction)
@@ -376,6 +389,7 @@ async function persistMcpNodeFlow(owner: Owner, auth: McpAuthorization, input: C
       const revision = await Dexie.waitFor(hashCanonicalValue(baseline))
       const work = creating || usesWordCount ? await db.works.get(scope.workId) : undefined
       const contextRevision = context ? (await prepareMcpNodeContextSelection({ scope, worldGroupId: currentGroup?.id ?? null }, context)).revision : undefined
+      if (promptBinding) await verifyMcpNodePromptBinding(promptBinding)
       const current = { revision, group: currentGroup,
         ...(creating && { source: creating.source }), ...((creating || usesWordCount) && { wordCount: work?.targetWordCount }),
         ...(context && { contextRevision }) }

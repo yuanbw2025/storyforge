@@ -13073,6 +13073,117 @@ test('MCP runs the native story arc Skill for one stage and preserves its origin
   } finally { await client.close() }
 })
 
+test('MCP binds a native prompt template, edits its graph snapshot and renders the original local control', async ({ page }) => {
+  test.setTimeout(85_000)
+  await openHome(page)
+  const { projectId } = await createFixture(page, 'independent-work', '提示词节点工作台')
+  const title = '独有的北岸提示词模板'
+  const firstSystem = '{{tone}} · 第一份全局原字。'
+  const approvedSystem = '{{tone}} · 作者批准的全局版本。'
+  const latestSystem = '{{tone}} · 未进入节点的新全局版本。'
+  const catalogUser = '原全局用户提示词 {{authorNote}}。'
+  const localUser = '\r\n {{authorNote}} · 只属于图内的用户原文。\n  '
+  const fixture = await page.evaluate(async ({ projectId, title, firstSystem, catalogUser }) => {
+    const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+    const { usePromptStore } = await load<typeof import('../../src/stores/prompt')>('/storyforge/src/stores/prompt.ts')
+    const { useNodeFlowStore } = await load<typeof import('../../src/stores/node-flow')>('/storyforge/src/stores/node-flow.ts')
+    const { AUTHORING_NODE_BY_ID, instantiateAuthoringNode } = await load<typeof import('../../src/lib/node-authoring/catalog')>('/storyforge/src/lib/node-authoring/catalog.ts')
+    const { emptyAuthoringGraph } = await load<typeof import('../../src/lib/node-authoring/contracts')>('/storyforge/src/lib/node-authoring/contracts.ts')
+    await usePromptStore.getState().init()
+    const prompts = usePromptStore.getState()
+    const basis = prompts.getActive('inspiration.reverse')
+    const templateId = await prompts.saveTemplate({ ...basis, id: undefined, scope: 'user', name: title, isActive: false, isDefault: false,
+      systemPrompt: firstSystem, userPromptTemplate: catalogUser, variables: ['authorNote'],
+      parameters: [{ key: 'tone', label: '语气', type: 'select', options: ['克制', '舒缓'], default: '克制' }],
+      variableBindings: [{ variable: 'authorNote', label: '作者输入', manual: true, required: true }] })
+    const node = instantiateAuthoringNode(AUTHORING_NODE_BY_ID.get('control.prompt')!, 0, 'author-prompt-control')
+    const flowId = await useNodeFlowStore.getState().createFlow(projectId, null, { graph: { ...emptyAuthoringGraph(), nodes: [node] } })
+    return { templateId, flowId, nodeId: node.id }
+  }, { projectId, title, firstSystem, catalogUser })
+  await page.goto('./home/settings?project=' + projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const { flowId, nodeId, templateId } = fixture
+  const target = async () => ({ flowId, nodeId, expectedRevision: ((await invoke(client, 'node_flow_list')).result?.flows as { flowId: number; expectedRevision: string }[])
+    .find(row => row.flowId === flowId)!.expectedRevision })
+  const catalog = async () => (await invoke(client, 'node_prompt_catalog', { ...await target(), query: title })).result!
+  const configure = async (requestKey: string, change: object) => {
+    const { expectedRevision } = await target()
+    return invoke(client, 'node_flow_edit', { flowId, expectedRevision, requestKey, edit: { kind: 'configure-prompt', nodeId, change } })
+  }
+  const replaceGlobal = (systemPrompt: string) => page.evaluate(async ({ templateId, systemPrompt }) => {
+    const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+    const { db } = await load<typeof import('../../src/lib/db/schema')>('/storyforge/src/lib/db/schema.ts')
+    const { usePromptStore } = await load<typeof import('../../src/stores/prompt')>('/storyforge/src/stores/prompt.ts')
+    return usePromptStore.getState().saveTemplate({ ...(await db.promptTemplates.get(templateId))!, systemPrompt })
+  }, { templateId, systemPrompt })
+  try {
+    const initial = await catalog()
+    expect(initial).toMatchObject({ snapshot: null, templates: [{ templateId, name: title, scope: 'user' }] })
+    expect(JSON.stringify(initial)).not.toContain('第一份全局原字')
+    const binding = (catalog: Record<string, unknown>) => ({ kind: 'bind', templateId,
+      templateRevision: (catalog.templates as { templateRevision: string }[])[0].templateRevision })
+    const stale = await configure('reject-stale-native-node-prompt-template', binding(initial))
+    expect(stale.state).toBe('awaiting_author')
+    await expect(dialog).toContainText('第一份全局原字')
+    await replaceGlobal(approvedSystem)
+    await approve()
+    await waitForOperation(client, stale.operationId!, 'conflict')
+    expect(await catalog()).toMatchObject({ snapshot: null })
+    const requesting = await configure('bind-native-node-prompt-template', binding(await catalog()))
+    expect(requesting.state).toBe('awaiting_author')
+    await expect(dialog).toContainText('作者批准的全局版本')
+    await approve()
+    await waitForOperation(client, requesting.operationId!, 'committed')
+    const bound = await catalog()
+    expect(bound).toMatchObject({ snapshot: { templateId }, parameters: [{ key: 'tone', options: ['克制', '舒缓'] }],
+      variables: [{ variable: 'authorNote', required: true }] })
+    await replaceGlobal(latestSystem)
+    expect(await catalog()).toMatchObject({ snapshot: bound.snapshot })
+    const invalidValue = await configure('reject-invalid-native-node-prompt-parameter', { kind: 'edit', fields: { parameters: { tone: 5 } } })
+    const invalidVariable = await configure('reject-unknown-native-node-prompt-variable', { kind: 'edit', fields: { variables: { arbitrary: '未经登记' } } })
+    expect([invalidValue.state, invalidVariable.state]).toEqual(['invalid_input', 'invalid_input'])
+    const editing = await configure('edit-original-native-node-prompt-copy', { kind: 'edit', fields: { user: localUser, supplement: '北岸的补充指示',
+      parameters: { tone: '舒缓' }, variables: { authorNote: '作者逐字备注' } } })
+    expect(editing.state).toBe('awaiting_author')
+    await expect(dialog).toContainText('只属于图内的用户原文')
+    await approve()
+    const edited = await waitForOperation(client, editing.operationId!, 'committed')
+    await simulateMcpReplyLoss(page, editing.operationId!)
+    expect((await waitForOperation(client, editing.operationId!, 'committed')).result).toEqual(edited.result)
+    const { expectedRevision } = await target()
+    const graphRequest = await invoke(client, 'node_flow_read', { flowId, expectedRevision, requestKey: 'read-original-node-prompt-copy' })
+    expect(graphRequest.state).toBe('awaiting_author')
+    await approve()
+    const source = await waitForOperation(client, graphRequest.operationId!, 'completed')
+    const savedFlow = JSON.parse((await readMcpAttachment(client, source.result?.attachment as McpTestAttachment)).toString('utf8'))
+    expect(JSON.parse(savedFlow.graphJson).nodes[0].config).toMatchObject({ promptSnapshot: { systemPrompt: approvedSystem, userPromptTemplate: localUser },
+      parameterValues: { tone: '舒缓' }, manualValues: { authorNote: '作者逐字备注' } })
+    const runInput = { flowId, expectedRevision, targetNodeId: nodeId }
+    const plan = await invoke(client, 'node_run_plan', runInput)
+    expect(plan.result).toMatchObject({ localExecution: true, estimatedAiCalls: 0 })
+    const begin = await invoke(client, 'node_run_start', { ...runInput, planHash: plan.result?.planHash, requestKey: 'run-frozen-native-node-prompt-control' })
+    expect(begin.state).toBe('awaiting_author')
+    await approve()
+    const finished = await waitForOperation(client, begin.operationId!, 'completed')
+    const disclosure = await invoke(client, 'node_run_read', { flowId, runId: finished.result?.runId, expectedRevision: finished.result?.expectedRevision,
+      requestKey: 'read-rendered-native-node-prompt-control', part: 'results' })
+    expect(disclosure.state).toBe('awaiting_author')
+    await approve()
+    const rendered = await waitForOperation(client, disclosure.operationId!, 'completed')
+    const results = JSON.parse((await readMcpAttachment(client, rendered.result?.attachment as McpTestAttachment)).toString('utf8'))
+    for (const text of ['舒缓 · 作者批准的全局版本', '作者逐字备注 · 只属于图内的用户原文', '北岸的补充指示']) expect(results[nodeId].output).toContain(text)
+    expect(results[nodeId].output).not.toContain('未进入节点的新全局版本')
+    const original = await page.evaluate(async templateId => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      return db.promptTemplates.get(templateId)
+    }, templateId)
+    expect(original).toMatchObject({ systemPrompt: latestSystem, userPromptTemplate: catalogUser, isActive: false })
+  } finally { await client.close() }
+})
+
 test('MCP binds native registered sources and exact fields to one scoped node run', async ({ page }) => {
   test.setTimeout(80_000)
   await openHome(page)

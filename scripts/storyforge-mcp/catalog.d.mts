@@ -121,6 +121,8 @@ type NodeGraphEdit = { kind: 'rename'; name: string; description?: string }
   | { kind: 'rename-node'; nodeId: string; title: string }
   | { kind: 'favorite-node'; nodeId: string; favorite: boolean }
   | { kind: 'configure-context'; nodeId: string; selection: import('../../src/lib/node-authoring/project-context').AuthoringProjectContextSelection }
+  | { kind: 'configure-prompt'; nodeId: string; change: { kind: 'bind'; templateId: number; templateRevision: string }
+    | { kind: 'edit'; fields: import('../../src/lib/node-authoring/prompt-control-config').AuthoringPromptControlEdit } }
   | { kind: 'set-parameter'; nodeId: string; parameter: string; value: string | number | boolean }
   | { kind: 'connect'; sourceNodeId: string; sourcePortId: string; targetNodeId: string; targetPortId: string }
   | { kind: 'disconnect'; edgeId: string }
@@ -612,6 +614,7 @@ export interface McpToolArguments {
   storyforge_node_catalog: { afterTemplateId?: string }
   storyforge_node_flow_list: { afterFlowId?: number }
   storyforge_node_context_catalog: ExpectedRevision & { flowId: number; nodeId: string; catalog: 'registered' | 'exact'; afterFieldKey?: string; catalogRevision?: string }
+  storyforge_node_prompt_catalog: ExpectedRevision & { flowId: number; nodeId: string; query?: string; afterTemplateId?: number; catalogRevision?: string }
   storyforge_node_flow_read: RequestKey & ExpectedRevision & { flowId: number }
   storyforge_node_flow_create: RequestKey & ExpectedRevision & { worldGroupId?: number; preset: NodeGraphPreset }
   storyforge_node_flow_edit: McpToolArguments['storyforge_node_flow_read'] & { edit: NodeGraphEdit }
