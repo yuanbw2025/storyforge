@@ -116,6 +116,10 @@ export function groupAuthoringNodes(
   }
 }
 
+export function setAuthoringNodeFavorite(graph: AuthoringNodeGraph, nodeId: string, favorite: boolean): AuthoringNodeGraph {
+  return { ...graph, nodes: graph.nodes.map(node => node.id === nodeId && Boolean(node.favorite) !== favorite ? { ...node, favorite } : node) }
+}
+
 export function copyAuthoringSubgraph(
   graph: AuthoringNodeGraph,
   nodeIds: ReadonlySet<string>,

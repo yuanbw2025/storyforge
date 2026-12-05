@@ -13072,6 +13072,120 @@ test('MCP runs the native story arc Skill for one stage and preserves its origin
   } finally { await client.close() }
 })
 
+test('MCP groups, aligns, copies and lays out the original Work node canvas', async ({ page }) => {
+  test.setTimeout(80_000)
+  await openHome(page)
+  const owner = await createFixture(page, 'independent-work', '画布原工作台')
+  const foreign = await createFixture(page, 'independent-work', '异作品画布')
+  const fixture = await page.evaluate(async ({ owner, foreign }) => {
+    const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+    const { useNodeFlowStore } = await load<typeof import('../../src/stores/node-flow')>('/storyforge/src/stores/node-flow.ts')
+    const { AUTHORING_NODE_BY_ID, instantiateAuthoringNode } = await load<typeof import('../../src/lib/node-authoring/catalog')>('/storyforge/src/lib/node-authoring/catalog.ts')
+    const { emptyAuthoringGraph } = await load<typeof import('../../src/lib/node-authoring/contracts')>('/storyforge/src/lib/node-authoring/contracts.ts')
+    const make = (template: string, id: string, x: number, y: number) => ({ ...instantiateAuthoringNode(AUTHORING_NODE_BY_ID.get(template)!, 0, id), x, y })
+    const source = make('input.manual-text', 'canvas-source', 20, 118)
+    source.config.text = ' 保留字面值 \r\n 和断行。 '
+    const target = make('story.theme', 'canvas-target', 470, 294)
+    const outside = make('story.theme', 'canvas-outside', 470, 64)
+    const other = make('input.manual-text', 'foreign-canvas-node', 0, 0)
+    const edge = (id: string, destination: string) => ({ id, sourceNodeId: source.id, sourcePortId: 'text', targetNodeId: destination, targetPortId: 'context' })
+    const graph = { ...emptyAuthoringGraph(), nodes: [source, target, outside], edges: [edge('internal-canvas-edge', target.id), edge('outside-canvas-edge', outside.id)] }
+    const store = useNodeFlowStore.getState()
+    const flowId = await store.createFlow(owner.projectId, null, { graph })
+    await store.createFlow(foreign.projectId, null, { graph: { ...emptyAuthoringGraph(), nodes: [other] } })
+    return { flowId, original: source.config.text, source: source.id, target: target.id, outside: outside.id, foreignNode: other.id }
+  }, { owner, foreign })
+  await page.goto('./home/settings?project=' + owner.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const { flowId, source, target, outside, foreignNode } = fixture
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const revision = async () => ((await invoke(client, 'node_flow_list')).result?.flows as { flowId: number; expectedRevision: string }[])
+    .find(row => row.flowId === flowId)!.expectedRevision
+  const openEdit = async (requestKey: string, edit: object) => invoke(client, 'node_flow_edit', { flowId, requestKey, expectedRevision: await revision(), edit })
+  const commit = async (requestKey: string, edit: object) => {
+    const operation = await openEdit(requestKey, edit)
+    expect(operation.state, JSON.stringify(operation)).toBe('awaiting_author')
+    await approve()
+    return waitForOperation(client, operation.operationId!, 'committed')
+  }
+  const graph = (layout = false) => page.evaluate(async ({ flowId, layout }) => {
+    const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+    const { db } = await load<typeof import('../../src/lib/db/schema')>('/storyforge/src/lib/db/schema.ts')
+    const { parseAuthoringGraph } = await load<typeof import('../../src/lib/node-authoring/graph-codec')>('/storyforge/src/lib/node-authoring/graph-codec.ts')
+    const current = parseAuthoringGraph((await db.nodeFlows.get(flowId))!.graphJson)
+    if (!layout) return current
+    const { autoLayoutAuthoringGraph } = await load<typeof import('../../src/lib/node-authoring/productivity')>('/storyforge/src/lib/node-authoring/productivity.ts')
+    return autoLayoutAuthoringGraph(current)
+  }, { flowId, layout })
+  try {
+    const original = await graph()
+    expect((await openEdit('reject-foreign-canvas-node', { kind: 'group-selection', nodeIds: [source, foreignNode] })).state).toBe('not_available')
+    const group = { kind: 'group-selection', nodeIds: [source, target], title: '灯塔局部图' }
+    const stale = await openEdit('cancel-stale-native-canvas-group', group)
+    expect(stale.state).toBe('awaiting_author')
+    await expect(dialog).toContainText('灯塔局部图')
+    expect(await graph()).toEqual(original)
+    await page.evaluate(async ({ flowId, source }) => {
+      const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+      const { db } = await load<typeof import('../../src/lib/db/schema')>('/storyforge/src/lib/db/schema.ts')
+      const { useNodeFlowStore } = await load<typeof import('../../src/stores/node-flow')>('/storyforge/src/stores/node-flow.ts')
+      const { parseAuthoringGraph } = await load<typeof import('../../src/lib/node-authoring/graph-codec')>('/storyforge/src/lib/node-authoring/graph-codec.ts')
+      const flow = (await db.nodeFlows.get(flowId))!
+      const canvas = parseAuthoringGraph(flow.graphJson)
+      canvas.nodes.find(node => node.id === source)!.y = 138
+      await useNodeFlowStore.getState().saveFlow({ ...flow, graphJson: JSON.stringify(canvas) })
+    }, { flowId, source })
+    await approve()
+    await waitForOperation(client, stale.operationId!, 'conflict')
+    const grouped = await commit('save-native-canvas-selection-group', group)
+    const groupId = grouped.result?.groupId
+    expect(groupId).toEqual(expect.any(String))
+    expect((await graph()).groups).toContainEqual({ id: groupId, title: group.title })
+    await commit('align-native-canvas-selection', { kind: 'align-selection', nodeIds: [source, target], axis: 'y' })
+    await commit('favorite-original-canvas-node', { kind: 'favorite-node', nodeId: source, favorite: true })
+    const aligned = await graph()
+    expect(aligned.nodes).toMatchObject([{ id: source, y: 216, groupId, favorite: true }, { id: target, y: 216, groupId }, { id: outside, y: 64 }])
+    expect(aligned.edges).toEqual(original.edges)
+    const copy = { kind: 'copy-selection', nodeIds: [source, target] }
+    const failed = await openEdit('reject-canvas-copy-without-receipt', copy)
+    expect(failed.state).toBe('awaiting_author')
+    await page.evaluate(async () => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const rejectReceipt = (changes: { authorEditReceipt?: { nodeFlowChange?: { copiedNodeIds?: string[] } } }) => {
+        if (!changes.authorEditReceipt?.nodeFlowChange?.copiedNodeIds) return
+        db.snapshots.hook('updating').unsubscribe(rejectReceipt)
+        throw new Error('isolated canvas copy receipt failure')
+      }
+      db.snapshots.hook('updating', rejectReceipt)
+    })
+    await approve()
+    await waitForOperation(client, failed.operationId!, 'needs_verification')
+    expect(await graph()).toEqual(aligned)
+    const copied = await commit('copy-exact-native-canvas-selection', copy)
+    const [newSource, newTarget] = copied.result?.copiedNodeIds as string[]
+    expect(new Set([source, target, outside, newSource, newTarget]).size).toBe(5)
+    const afterCopy = await graph()
+    expect(afterCopy.nodes.slice(0, 3)).toEqual(aligned.nodes)
+    expect(afterCopy.nodes[3]).toMatchObject({ id: newSource, x: 68, y: 264, favorite: false, config: { text: fixture.original } })
+    expect(afterCopy.nodes[3].groupId).toBeUndefined()
+    expect(afterCopy.edges.slice(0, 2)).toEqual(original.edges)
+    expect(afterCopy.edges.slice(2)).toMatchObject([{ sourceNodeId: newSource, sourcePortId: 'text', targetNodeId: newTarget, targetPortId: 'context' }])
+    const expectedLayout = await graph(true)
+    await commit('auto-layout-native-canvas', { kind: 'auto-layout' })
+    await simulateMcpReplyLoss(page, copied.operationId!)
+    expect((await waitForOperation(client, copied.operationId!, 'committed')).result).toEqual(copied.result)
+    const reading = await invoke(client, 'node_flow_read', { flowId, expectedRevision: await revision(), requestKey: 'disclose-laid-out-native-canvas' })
+    expect(reading.state).toBe('awaiting_author')
+    await approve()
+    const exposed = await waitForOperation(client, reading.operationId!, 'completed')
+    const saved = JSON.parse((await readMcpAttachment(client, exposed.result?.attachment as McpTestAttachment)).toString('utf8'))
+    expect(JSON.parse(saved.graphJson)).toEqual(JSON.parse(JSON.stringify(expectedLayout)))
+    expect((await invoke(client, 'node_run_list', { flowId })).result?.runs).toEqual([])
+  } finally { await client.close() }
+})
+
 test('MCP saves the native node canvas and discloses the original scoped node run', async ({ page }) => {
   test.setTimeout(100_000)
   const baseUrl = 'https://storyforge-node-field.invalid/v1'

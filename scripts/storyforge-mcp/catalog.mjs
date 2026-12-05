@@ -213,6 +213,7 @@ const storyArcModelAction = z.discriminatedUnion('operation', [
 ])
 const nativeNodeKey = z.string().min(1).max(180)
 const canvasPosition = z.strictObject({ x: z.number().finite(), y: z.number().finite() })
+const canvasSelection = minimum => z.array(nativeNodeKey).min(minimum).max(500).refine(ids => new Set(ids).size === ids.length)
 const nodeGraphPreset = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('blank') }), z.strictObject({ kind: z.literal('overview') }), z.strictObject({ kind: z.literal('creation-chain') }),
   z.strictObject({ kind: z.literal('official'), templateId: nativeNodeKey }),
@@ -223,11 +224,16 @@ const nodeGraphEdit = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('move-node'), nodeId: nativeNodeKey, position: canvasPosition }),
   z.strictObject({ kind: z.literal('remove-node'), nodeId: nativeNodeKey }),
   z.strictObject({ kind: z.literal('rename-node'), nodeId: nativeNodeKey, title: z.string().max(300) }),
+  z.strictObject({ kind: z.literal('favorite-node'), nodeId: nativeNodeKey, favorite: z.boolean() }),
   z.strictObject({ kind: z.literal('set-parameter'), nodeId: nativeNodeKey, parameter: nativeNodeKey,
     value: z.union([z.string().max(200_000), z.number().finite(), z.boolean()]) }),
   z.strictObject({ kind: z.literal('connect'), sourceNodeId: nativeNodeKey, sourcePortId: nativeNodeKey, targetNodeId: nativeNodeKey, targetPortId: nativeNodeKey }),
   z.strictObject({ kind: z.literal('disconnect'), edgeId: nativeNodeKey }),
   z.strictObject({ kind: z.literal('viewport'), position: canvasPosition, zoom: z.number().min(0.1).max(5) }),
+  z.strictObject({ kind: z.literal('auto-layout') }),
+  z.strictObject({ kind: z.literal('align-selection'), nodeIds: canvasSelection(2), axis: z.enum(['x', 'y']) }),
+  z.strictObject({ kind: z.literal('group-selection'), nodeIds: canvasSelection(1), title: z.string().min(1).max(300).optional() }),
+  z.strictObject({ kind: z.literal('copy-selection'), nodeIds: canvasSelection(1) }),
 ])
 const nativeNodeRunPart = z.enum(['inputs', 'results', 'plan', 'graph'])
 const nativeNodeCandidate = { flowId: id, runId: id, nodeId: nativeNodeKey, expectedRevision: hash }
@@ -1801,7 +1807,7 @@ const registry = Object.freeze({
     'Create a blank, official, project overview or native creation-chain graph in the current Work after review. The graph stays a draft and this action dispatches no model call.',
     { requestKey, expectedRevision: hash, worldGroupId: id.optional(), preset: nodeGraphPreset }, { destructiveHint: false }),
   storyforge_node_flow_edit: tool(author, 'Edit the node graph canvas',
-    'Review the current graph and edit one native canvas operation. Structural checks reject invalid new ports or cycles. This action changes the graph draft.',
+    'Review a native canvas edit in the current Work. The canvas supports moving, aligning, grouping, copying selected nodes with their internal connections, automatic layout and individual node and port edits.',
     { requestKey, flowId: id, expectedRevision: hash, edit: nodeGraphEdit }, { destructiveHint: true }),
   storyforge_node_flow_remove: tool(author, 'Remove an idle native node graph',
     'Review the current Work graph and its registered run references. The native lifecycle removes its run records and detaches unrelated historical evidence references after confirmation.',

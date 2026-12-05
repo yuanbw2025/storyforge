@@ -118,10 +118,15 @@ type NodeGraphEdit = { kind: 'rename'; name: string; description?: string }
   | { kind: 'move-node'; nodeId: string; position: NodePosition }
   | { kind: 'remove-node'; nodeId: string }
   | { kind: 'rename-node'; nodeId: string; title: string }
+  | { kind: 'favorite-node'; nodeId: string; favorite: boolean }
   | { kind: 'set-parameter'; nodeId: string; parameter: string; value: string | number | boolean }
   | { kind: 'connect'; sourceNodeId: string; sourcePortId: string; targetNodeId: string; targetPortId: string }
   | { kind: 'disconnect'; edgeId: string }
   | { kind: 'viewport'; position: NodePosition; zoom: number }
+  | { kind: 'auto-layout' }
+  | { kind: 'align-selection'; nodeIds: string[]; axis: 'x' | 'y' }
+  | { kind: 'group-selection'; nodeIds: string[]; title?: string }
+  | { kind: 'copy-selection'; nodeIds: string[] }
 type HistoryKind = 'event' | 'keyword'
 type HistoryAnalysisMode = 'consult' | 'storm'
 type HistoryAnalysisTarget = { worldGroupId?: number; mode: HistoryAnalysisMode; targetKind: HistoryKind; targetId: number }

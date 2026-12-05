@@ -78,6 +78,7 @@ import {
   compareAuthoringGraphs,
   copyAuthoringSubgraph,
   groupAuthoringNodes,
+  setAuthoringNodeFavorite,
 } from '../../lib/node-authoring/productivity'
 import {
   AUTHORING_OFFICIAL_TEMPLATES,
@@ -789,7 +790,7 @@ export default function NodeAuthoringWorkspace(props: { project: Project; worldG
   }
   const addTemplate = (template: AuthoringNodeTemplate, position?: { x: number; y: number }) => { const node = instantiateAuthoringNode(template, graph.nodes.length); if (position) { node.x = position.x; node.y = position.y } changeGraph({ ...graph, nodes: [...graph.nodes, node] }); setSelectedNodeId(node.id); setSelectedNodeIds([node.id]); return node }
   const removeNode = (id: string) => { changeGraph({ ...graph, nodes: graph.nodes.filter(node => node.id !== id), edges: graph.edges.filter(edge => edge.sourceNodeId !== id && edge.targetNodeId !== id) }); if (selectedNodeId === id) setSelectedNodeId(null); setSelectedNodeIds(current => current.filter(item => item !== id)) }
-  const toggleFavorite = (id: string) => changeGraph({ ...graph, nodes: graph.nodes.map(node => node.id === id ? { ...node, favorite: !node.favorite } : node) })
+  const toggleFavorite = (id: string) => changeGraph(setAuthoringNodeFavorite(graph, id, !graph.nodes.find(node => node.id === id)?.favorite))
   const applyOfficialTemplate = async (templateId: Parameters<typeof buildOfficialAuthoringTemplate>[0]) => {
     if (!canAuthor) return
     if (isRunning || adoptingRef.current) return

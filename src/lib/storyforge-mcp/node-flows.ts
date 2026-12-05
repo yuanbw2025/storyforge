@@ -8,7 +8,7 @@ import { captureWorkspaceContentRevisionV1 } from '../authoring/content-revision
 import { db } from '../db/schema'
 import { workPath } from '../home/catalog'
 import { AUTHORING_NODE_BY_ID, AUTHORING_NODE_CATALOG, instantiateAuthoringNode } from '../node-authoring/catalog'
-import { emptyAuthoringGraph, redactAuthoringSecrets, safeAuthoringGraphJson, type AuthoringNodeGraph } from '../node-authoring/contracts'
+import { emptyAuthoringGraph, redactAuthoringSecrets, safeAuthoringGraphJson, type AuthoringNodeGraph, type AuthoringNodeInstance } from '../node-authoring/contracts'
 import { buildAuthoringCreationChainGraph } from '../node-authoring/creation-chain'
 import { authoringDomainActionBindingV1 } from '../node-authoring/domain-action-registry'
 import { withAuthoringExecutionOwner } from '../node-authoring/executor'
@@ -16,6 +16,7 @@ import { addAuthoringEdge, removeAuthoringNode, validateAuthoringGraph } from '.
 import { parseAuthoringGraph } from '../node-authoring/graph-codec'
 import { migrateLegacyWorkflowV1, previewLegacyWorkflowMigrationV1 } from '../node-authoring/legacy-workflow-migration'
 import { buildAuthoringOverviewGraph } from '../node-authoring/overview'
+import { alignAuthoringNodes, autoLayoutAuthoringGraph, copyAuthoringSubgraph, groupAuthoringNodes, setAuthoringNodeFavorite } from '../node-authoring/productivity'
 import { AUTHORING_OFFICIAL_TEMPLATES, buildOfficialAuthoringTemplate } from '../node-authoring/templates'
 import { assertCurrentProductEntryV1 } from '../product/product-catalog'
 import type { NodeFlow, NodeRunRecord } from '../types'
@@ -184,7 +185,38 @@ export async function previewMcpNodeFlowCreate(owner: Owner, input: Create) {
   return { review, built, group, source, approvalHash: await hashCanonicalValue({ revision: input.expectedRevision, group, source, wordCount: owner.work.targetWordCount }) }
 }
 
-function graphEdit(graph: AuthoringNodeGraph, edit: Exclude<Edit['edit'], { kind: 'rename' }>, operationId: string) {
+type CanvasEdit = { graph: AuthoringNodeGraph; before?: unknown; after?: unknown; nodeId?: string; edgeId?: string; groupId?: string; copiedNodeIds?: string[] }
+
+const describeCanvasNode = ({ id, title, x, y, groupId }: AuthoringNodeInstance) => ({ id, title, x, y, groupId })
+
+function editCanvasSelection(graph: AuthoringNodeGraph, edit: Extract<Edit['edit'], { nodeIds: string[] }>): CanvasEdit {
+  const selected = new Set(edit.nodeIds)
+  const nodes = graph.nodes.filter(node => selected.has(node.id))
+  if (nodes.length !== selected.size) throw mcpUnavailable()
+  const before = nodes.map(describeCanvasNode)
+  if (edit.kind === 'align-selection') {
+    const next = alignAuthoringNodes(graph, selected, edit.axis)
+    return { graph: next, before, after: next.nodes.filter(node => selected.has(node.id)).map(describeCanvasNode) }
+  }
+  if (edit.kind === 'group-selection') {
+    const next = groupAuthoringNodes(graph, selected, edit.title)
+    const groups = next.groups ?? []
+    const group = groups[groups.length - 1]
+    return { graph: next, before, after: { title: group?.title, nodes: nodes.map(node => node.title) }, groupId: group?.id }
+  }
+  const copied = copyAuthoringSubgraph(graph, selected)
+  const copies = copied.graph.nodes.slice(graph.nodes.length).map(({ title, x, y }) => ({ title, x, y }))
+  const internalConnections = graph.edges.filter(edge => selected.has(edge.sourceNodeId) && selected.has(edge.targetNodeId))
+  return { ...copied, before, after: { nodes: copies, internalConnections } }
+}
+
+function graphEdit(graph: AuthoringNodeGraph, edit: Exclude<Edit['edit'], { kind: 'rename' }>, operationId: string): CanvasEdit {
+  if ('nodeIds' in edit) return editCanvasSelection(graph, edit)
+  if (edit.kind === 'auto-layout') {
+    const next = autoLayoutAuthoringGraph(graph)
+    return { graph: next, before: { viewport: graph.viewport, nodes: graph.nodes.map(describeCanvasNode) },
+      after: { viewport: next.viewport, nodes: next.nodes.map(describeCanvasNode) } }
+  }
   const nodeId = 'nodeId' in edit ? edit.nodeId : undefined
   const node = graph.nodes.find(item => item.id === nodeId)
   if (nodeId !== undefined && !node) throw mcpUnavailable()
@@ -220,6 +252,8 @@ function graphEdit(graph: AuthoringNodeGraph, edit: Exclude<Edit['edit'], { kind
   if (!node) throw mcpUnavailable()
   if (edit.kind === 'remove-node') return { graph: removeAuthoringNode(graph, node.id), nodeId: node.id,
     before: { title: node.title, edges: graph.edges.filter(edge => edge.sourceNodeId === node.id || edge.targetNodeId === node.id) } }
+  if (edit.kind === 'favorite-node') return { graph: setAuthoringNodeFavorite(graph, node.id, edit.favorite), nodeId: node.id,
+    before: { title: node.title, favorite: Boolean(node.favorite) }, after: { title: node.title, favorite: edit.favorite } }
   let before: unknown = node.title
   let after: unknown
   let updated = node
@@ -258,7 +292,8 @@ export async function previewMcpNodeFlowEdit(owner: Owner, input: Edit, operatio
   const review: NodeFlowReview = { label: row.name, group: group?.name, action: edit.kind, before: edited.before, after: edited.after }
   const changed = canonicalStringify(graph) !== canonicalStringify(edited.graph)
   const graphJson = changed ? JSON.stringify({ ...JSON.parse(row.graphJson.trim() || '{}'), ...edited.graph }) : row.graphJson
-  return { row, group, next: { ...row, graphJson }, review, changed, nodeId: edited.nodeId, edgeId: edited.edgeId }
+  return { row, group, next: { ...row, graphJson }, review, changed, nodeId: edited.nodeId, edgeId: edited.edgeId,
+    groupId: edited.groupId, copiedNodeIds: edited.copiedNodeIds }
 }
 
 export async function recoverMcpNodeFlowChange(owner: Owner, operationId: string) {
@@ -299,7 +334,8 @@ export async function writeMcpNodeFlow(owner: Owner, auth: McpAuthorization, inp
         || saved.graphJson !== (creating ? expectedGraph : safeAuthoringGraphJson(expectedGraph))) throw Error('The original node graph could not be verified.')
       const postStateHash = await Dexie.waitFor(hashCanonicalValue(saved))
       await writeMcpSnapshotEditReceipt(owner, auth, snapshotId, { operationId, changedRecords: 1, changeCount: 1, postStateHash,
-        nodeFlowChange: { flowId: saved.id, action: creating ? 'create' : 'edit', nodeId: editing?.nodeId, edgeId: editing?.edgeId } })
+        nodeFlowChange: { flowId: saved.id, action: creating ? 'create' : 'edit', nodeId: editing?.nodeId, edgeId: editing?.edgeId,
+          groupId: editing?.groupId, copiedNodeIds: editing?.copiedNodeIds } })
     },
   }
   const store = useNodeFlowStore.getState()
