@@ -18237,6 +18237,142 @@ test('MCP imports native JSON and PNG character cards only into the approved cha
   } finally { await client.close() }
 })
 
+test('MCP installs exact native chat releases in an independent browser and preserves the old save', async ({ page, browser }) => {
+  test.setTimeout(150_000)
+  await openHome(page)
+  const source = await page.evaluate(async () => {
+    const load = new Function('p', 'return import(p)') as <T>(path: string) => Promise<T>
+    const { seedChatExperiencePackageFixture } = await load<typeof import('../helpers/chat-experience-package-fixture')>('/storyforge/tests/helpers/chat-experience-package-fixture.ts')
+    const { createChatDraftV3 } = await load<typeof import('../../src/lib/character-interaction/draft-service')>('/storyforge/src/lib/character-interaction/draft-service.ts')
+    const { previewChatExperiencePackageV1, installChatExperiencePackageV1 } = await load<typeof import('../../src/lib/character-interaction/experience-package')>('/storyforge/src/lib/character-interaction/experience-package.ts')
+    const info = { version: 1 as const, author: '体验包工程作者', attribution: '原图来源为隔离夹具', usageTerms: '允许用于本次体验包工程验收。' }
+    const fixture = await seedChatExperiencePackageFixture({ experienceInfo: info })
+    const { scope } = await createChatDraftV3('导出角色聊天的原作品')
+    const versions = []
+    for (const bundle of [fixture.original, fixture.illustrated]) {
+      const release = await installChatExperiencePackageV1(await previewChatExperiencePackageV1({ scope, bytes: new TextEncoder().encode(JSON.stringify(bundle)).buffer }))
+      versions.push({ releaseId: release.id, releaseHash: release.contentHash, bundleHash: bundle.bundleHash, version: release.version })
+    }
+    return { projectId: scope.projectId, versions }
+  })
+  await page.goto('./home/settings?project=' + source.projectId)
+  const sender = await connect(page, '授权操作当前工作区')
+  const sourceDialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const exported: Array<{ bytes: Buffer; digest: string }> = []
+  try {
+    for (const version of source.versions) {
+      const request = await invoke(sender, 'chat_experience_export', { releaseId: version.releaseId, releaseHash: version.releaseHash,
+        requestKey: `export-original-chat-experience-version-${version.version}` })
+      expect(request.state).toBe('awaiting_author')
+      await expect(sourceDialog).toContainText('体验包工程作者')
+      await sourceDialog.getByRole('button', { name: '确认执行', exact: true }).click()
+      const operation = await waitForOperation(sender, request.operationId!, 'completed')
+      expect(operation.result).toMatchObject({ releaseId: version.releaseId, releaseHash: version.releaseHash, bundleHash: version.bundleHash })
+      const attachment = operation.result?.attachment as McpTestAttachment
+      exported.push({ bytes: await readMcpAttachment(sender, attachment), digest: attachment.sha256 })
+    }
+  } finally { await sender.close() }
+
+  const context = await browser.newContext({ baseURL: new URL('/storyforge/', page.url()).href })
+  const receiver = await context.newPage()
+  let client: Client | undefined
+  try {
+    await openHome(receiver)
+    const dialog = receiver.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    const picker = dialog.getByLabel('选择 MCP 角色聊天体验包', { exact: true })
+    client = await connect(receiver, '授权创建新工作区')
+    const created = await invoke(client, 'workspace_create', { product: 'character-interaction', title: '独立接收角色聊天体验包', requestKey: 'create-isolated-chat-package-recipient' })
+    expect(created.state).toBe('awaiting_author')
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    const workspace = (await waitForOperation(client, created.operationId!, 'committed')).result?.workspace as { projectId: number }
+    await client.close()
+    await receiver.goto('./home/settings?project=' + workspace.projectId)
+    const connected = client = await connect(receiver, '授权操作当前工作区')
+    const releaseList = () => invoke(connected, 'product_release_list', { productType: 'character-interaction' })
+    expect((await releaseList()).result?.releases).toEqual([])
+    const select = (index: number) => picker.setInputFiles({ name: `original-chat-${index + 1}.game.json`, mimeType: 'application/json', buffer: exported[index].bytes })
+    const install = (index: number, requestKey: string) => invoke(connected, 'chat_experience_import', { requestKey, expectedSha256: exported[index].digest })
+    const finish = async (request: ToolResponse, state: ToolResponse['state'] = 'committed', button = '确认执行') => {
+      expect(request.state, JSON.stringify(request)).toBe('awaiting_author')
+      await dialog.getByRole('button', { name: button, exact: true }).click()
+      return waitForOperation(connected, request.operationId!, state, 10_000)
+    }
+    const beforeFirst = await install(0, 'install-original-chat-experience-first-version')
+    expect(beforeFirst.state).toBe('awaiting_author')
+    await select(1)
+    await expect(dialog.getByRole('alert')).toContainText('SHA-256')
+    await select(0)
+    await expect(dialog).toContainText('体验包工程作者')
+    expect((await invoke(connected, 'operation_get', { operationId: beforeFirst.operationId })).result).not.toHaveProperty('summary')
+    const first = await finish(beforeFirst, 'committed', '确认导入')
+    expect(first.result).toMatchObject({ releaseVersion: 1, releaseHash: source.versions[0].releaseHash, reused: false, assetCount: 0 })
+    const started = await finish(await invoke(connected, 'product_runtime_create', { requestKey: 'start-old-imported-chat-release',
+      title: '旧版独立存档', releaseId: first.result?.releaseId, releaseHash: first.result?.releaseHash }))
+    const sessionId = started.result?.sessionId
+    const opening = await invoke(connected, 'chat_player_view', { sessionId })
+    await finish(await invoke(connected, 'chat_player_scene_change', { requestKey: 'open-first-scene-of-old-imported-chat-release', sessionId,
+      baseSequence: opening.result?.baseSequence, baseStateHash: opening.result?.baseStateHash, action: { kind: 'start', sceneKey: 'inn' } }))
+    const view = await invoke(connected, 'chat_player_view', { sessionId })
+    const text = '旧版存档里的这句话要保留。'
+    await finish(await invoke(connected, 'chat_player_send', { requestKey: 'persist-original-chat-save-before-new-version', sessionId,
+      baseSequence: view.result?.baseSequence, baseStateHash: view.result?.baseStateHash, text, audienceKeys: null }))
+    const originalSave = await invoke(connected, 'product_runtime_get', { sessionId })
+
+    const interrupted = await install(1, 'interrupt-bindings-and-receipt-for-illustrated-chat-version')
+    expect(interrupted.state).toBe('awaiting_author')
+    await select(1)
+    await expect(dialog).toContainText('本机版本 1')
+    await receiver.evaluate(async () => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const fail = (change: Record<string, unknown>) => {
+        if (Object.prototype.hasOwnProperty.call(change, 'authorEditReceipt')) throw Error('MCP QA interrupted the package install receipt')
+      }
+      db.snapshots.hook('updating', fail)
+      ;(window as Window & { clearChatPackageFault?: () => void }).clearChatPackageFault = () => db.snapshots.hook('updating').unsubscribe(fail)
+    })
+    try {
+      await finish(interrupted, 'needs_verification', '确认导入')
+      expect((await releaseList()).result?.releases).toHaveLength(1)
+      expect(await receiver.evaluate(async () => {
+        const path = '/storyforge/src/lib/db/schema.ts'
+        const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+        return { assets: await db.productMediaAssets.count(), blobs: await db.mediaBlobObjects.count() }
+      })).toEqual({ assets: 0, blobs: 0 })
+    } finally { await receiver.evaluate(() => (window as Window & { clearChatPackageFault?: () => void }).clearChatPackageFault?.()) }
+    const newRequest = await install(1, 'install-original-illustrated-chat-release')
+    expect(newRequest.state).toBe('awaiting_author')
+    await select(1)
+    const second = await finish(newRequest, 'committed', '确认导入')
+    expect(second.result).toMatchObject({ releaseVersion: 2, releaseHash: source.versions[1].releaseHash, reused: false, assetCount: 3 })
+    expect(await invoke(connected, 'product_runtime_get', { sessionId })).toEqual(originalSave)
+    const oldHead = await invoke(connected, 'chat_player_view', { sessionId })
+    const history = await finish(await invoke(connected, 'chat_player_history', { requestKey: 'read-old-chat-save-after-new-version-install', sessionId,
+      baseSequence: oldHead.result?.baseSequence, baseStateHash: oldHead.result?.baseStateHash }), 'completed')
+    expect((await readMcpAttachment(connected, history.result?.attachment as McpTestAttachment)).toString('utf8')).toContain(text)
+    const duplicate = await install(1, 'confirm-idempotent-native-chat-package-reuse')
+    expect(duplicate.state).toBe('awaiting_author')
+    await select(1)
+    const reused = await finish(duplicate, 'committed', '确认导入')
+    expect(reused.result).toMatchObject({ reused: true, releaseId: second.result?.releaseId, bundleHash: source.versions[1].bundleHash })
+    await simulateMcpReplyLoss(receiver, duplicate.operationId!)
+    expect((await waitForOperation(connected, duplicate.operationId!, 'committed')).result).toEqual(reused.result)
+    const pending = await invoke(connected, 'chat_experience_export', { requestKey: 're-export-received-chat-release-original-bytes',
+      releaseId: second.result?.releaseId, releaseHash: second.result?.releaseHash })
+    const reexported = await finish(pending, 'completed')
+    expect(await readMcpAttachment(connected, reexported.result?.attachment as McpTestAttachment)).toEqual(exported[1].bytes)
+    expect((await releaseList()).result?.releases).toHaveLength(2)
+    expect(await receiver.evaluate(async () => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      return [await db.projects.count(), await db.worldReleases.count(), await db.agentRuns.count(), await db.productRuntimeSessions.count()]
+    })).toEqual([1, 0, 0, 1])
+  } finally {
+    await client?.close()
+    await context.close()
+  }
+})
+
 test('MCP creates and prepares the original AI town authoring workspace with durable approval', async ({ page }) => {
   test.setTimeout(200_000)
   await openHome(page)

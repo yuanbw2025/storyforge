@@ -579,6 +579,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_chat_author_media_review: '披露待确认图片的来源、许可和用途',
   storyforge_chat_author_media_review_asset: '披露当前待审核的图片原件',
   storyforge_chat_author_media_confirm: '查看原图并确认角色及场景用途',
+  storyforge_chat_experience_export: '披露指定冻结版本的完整体验包',
+  storyforge_chat_experience_import: '核对并安装本地角色聊天体验包',
   storyforge_town_authoring_save: '核对并保存小镇定向设置',
   storyforge_town_authoring_world_select: '核对小镇使用的冻结世界与用途',
   storyforge_town_authoring_sources: '披露小镇已选世界的起点与可用资料',
@@ -806,6 +808,11 @@ const FILE_CHOOSERS = {
     zh: ['选择本地 Character Card V2 JSON 或 PNG', '选择 MCP 角色卡文件'],
     en: ['Choose a local Character Card V2 JSON or PNG', 'Choose the MCP character card file'],
     accept: '.json,.png,application/json,image/png',
+  },
+  'chat-experience': {
+    zh: ['选择原生角色聊天体验包 JSON', '选择 MCP 角色聊天体验包'],
+    en: ['Choose the native character chat experience JSON', 'Choose the MCP character chat experience package'],
+    accept: '.json,application/json',
   },
   'adventure-package': {
     zh: ['选择已核验的文字冒险社区包', '选择 MCP 文字冒险社区包'],
@@ -1402,6 +1409,22 @@ function ChatBuildOriginalImage({ original, alt, onLoad, onError }: { original: 
   return <img ref={node} alt={alt} onLoad={onLoad} onError={onError} className="max-h-44 w-full object-contain" />
 }
 
+function ChatExperienceSummary({ summary, zh }: { summary: NonNullable<McpApproval['chatExperience']>['summary']; zh: boolean }) {
+  return <div className="space-y-1">
+    {summary.experienceInfo && <div className="whitespace-pre-wrap">
+      <p>{summary.experienceInfo.author}</p><p>{summary.experienceInfo.attribution}</p><p>{summary.experienceInfo.usageTerms}</p>
+    </div>}
+    <p>{summary.actors.map(actor => actor.name).join(' · ')}</p>
+    <p>{summary.opening.scenes.map(scene => scene.title).join(' · ')}</p>
+    {!!summary.credits.length && <details><summary>{zh ? '外部角色卡署名' : 'Character card attribution'}</summary>
+      {summary.credits.map((credit, index) => <p key={index}>{[credit.name, credit.creator, credit.version].filter(Boolean).join(' · ')}</p>)}
+    </details>}
+    {!!summary.media.length && <details><summary>{zh ? '素材与许可' : 'Media and licenses'} · {summary.media.length}</summary>
+      {summary.media.map((asset, index) => <p key={index}>{asset.name} · {asset.license}</p>)}
+    </details>}
+  </div>
+}
+
 function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; app: McpApplication; onReview: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [error, setError] = useState('')
@@ -1502,12 +1525,13 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
   const choosingAdventurePackage = approval.name === 'storyforge_adventure_package_import'
   const choosingAvgMedia = approval.name === 'storyforge_avg_authoring_media_import'
   const choosingChatCard = approval.name === 'storyforge_chat_authoring_card_import'
+  const choosingChatExperience = approval.name === 'storyforge_chat_experience_import'
   const choosingCreatorMedia = approval.name === 'storyforge_open_world_creator_media_stage'
   const choosingCover = approval.name === 'storyforge_work_cover_upload'
   const choosingWorkshopPackage = approval.name === 'storyforge_workshop_install_file'
   const restoringFolder = approval.name === 'storyforge_project_import_folder'
   const choosingFolder = approval.name === 'storyforge_project_folder_bind' || restoringFolder
-  const filePicker = choosingChatCard ? FILE_CHOOSERS['chat-card'] : choosingWorkshopPackage ? FILE_CHOOSERS['workshop-package'] : choosingCover ? FILE_CHOOSERS['work-cover'] : choosingCreatorMedia ? FILE_CHOOSERS['creator-media'] : choosingAvgMedia ? FILE_CHOOSERS['avg-author-media'] : choosingAdventurePackage ? FILE_CHOOSERS['adventure-package'] : choosingComicMedia ? FILE_CHOOSERS['comic-media'] : importingBackup ? FILE_CHOOSERS.backup : recoveringPackage ? FILE_CHOOSERS['workspace-package'] : importingOriginal ? FILE_CHOOSERS.original
+  const filePicker = choosingChatExperience ? FILE_CHOOSERS['chat-experience'] : choosingChatCard ? FILE_CHOOSERS['chat-card'] : choosingWorkshopPackage ? FILE_CHOOSERS['workshop-package'] : choosingCover ? FILE_CHOOSERS['work-cover'] : choosingCreatorMedia ? FILE_CHOOSERS['creator-media'] : choosingAvgMedia ? FILE_CHOOSERS['avg-author-media'] : choosingAdventurePackage ? FILE_CHOOSERS['adventure-package'] : choosingComicMedia ? FILE_CHOOSERS['comic-media'] : importingBackup ? FILE_CHOOSERS.backup : recoveringPackage ? FILE_CHOOSERS['workspace-package'] : importingOriginal ? FILE_CHOOSERS.original
     : choosingWorldPackage ? FILE_CHOOSERS['world-package'] : choosingAtlasReference ? FILE_CHOOSERS['atlas-reference']
       : choosingDocument ? FILE_CHOOSERS.document : choosingReferenceSource ? FILE_CHOOSERS['reference-source']
         : choosingAtlasPaint ? FILE_CHOOSERS['atlas-paint'] : undefined
@@ -2678,6 +2702,11 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         onChange={event => setVisualInspectionConfirmed(event.currentTarget.checked)} />
       {zh ? '我已查看每张原图，并确认来源、许可和对应角色或场景用途。' : 'I inspected each original image and confirmed its source, license, and role or scene use.'}
     </label>}
+    {approval.chatExperience && <div className="mt-2 max-h-60 space-y-1 overflow-auto break-words text-sm">
+      <p className="font-medium">{approval.chatExperience.label} · {zh ? '版本' : 'Version'} {approval.chatExperience.releaseVersion}</p>
+      <code className="text-xs">{approval.chatExperience.releaseHash}</code>
+      <ChatExperienceSummary summary={approval.chatExperience.summary} zh={zh} />
+    </div>}
     {approval.townAuthoring && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p className="font-medium">{approval.townAuthoring.title}</p>
       <p>{zh ? '方案版本' : 'Draft revision'} {approval.townAuthoring.revision}</p>
@@ -3414,7 +3443,16 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
           <p className="whitespace-pre-wrap">{approval.file.card.origin.creatorNotes}</p><p className="whitespace-pre-wrap">{approval.file.card.scenario}</p>
         </details>}
         {!!approval.file.card.origin.unsupportedFields.length && <p>{zh ? '未转换字段' : 'Unmapped fields'} · {approval.file.card.origin.unsupportedFields.join(' · ')}</p>}
-      </> : approval.file.kind === 'creator-media' ? <>
+      </> : approval.file.kind === 'chat-experience' ? <div className="max-h-72 space-y-1 overflow-auto">
+        <p className="font-medium">{approval.file.review.title} · {zh ? '版本' : 'Version'} {approval.file.preview.releaseVersion}</p>
+        <p className="whitespace-pre-wrap">{approval.file.review.description}</p>
+        <ChatExperienceSummary summary={approval.file.review.summary} zh={zh} />
+        {approval.file.review.existing.map(version => <p key={version.releaseId}>
+          {zh ? '本机版本' : 'Local version'} {version.localVersion} · {version.error || (version.sameContent
+            ? (zh ? '复用相同版本' : 'Reuse the identical version') : (zh ? '保留现有版本' : 'Keep the existing version'))}</p>)}
+        {approval.file.preview.blocked && <p role="alert">{zh ? '该发行版本在当前作品中有冲突或已损坏。请选择另一份有效体验包。'
+          : 'The existing release with this version is conflicting or damaged. Choose a different valid package.'}</p>}
+      </div> : approval.file.kind === 'creator-media' ? <>
         <p>{approval.file.preview.width} × {approval.file.preview.height} · {approval.file.preview.mimeType}</p>
       </> : approval.file.kind === 'work-cover' ? <>
         <img className="max-h-48 w-full object-contain" src={approval.file.image} alt={zh ? '选取的封面' : 'Selected cover'} />
@@ -3495,6 +3533,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
           (!modelConnectionDraft.baseUrl.trim() || !modelConnectionDraft.model.trim() ||
             (modelConnectionDraft.credential === 'replace' && !modelConnectionDraft.apiKey.trim())))) ||
         (connectingGitHub && !githubConnectionDraft.token.trim()) ||
+        (approval.file?.kind === 'chat-experience' && approval.file.preview.blocked) ||
         (approval.file?.kind === 'workspace-package' && approval.file.preview.alreadyExists && !approval.file.preview.resuming)}
         onClick={() => { void app.approve(approval.operationId, visualInspectionConfirmed, {
           brief: creatorAcknowledgements, preflight: creatorBudgetReview, publication: creatorPublication,

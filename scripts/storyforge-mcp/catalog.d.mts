@@ -1229,6 +1229,8 @@ export interface McpToolArguments {
   storyforge_chat_author_media_review: McpToolArguments['storyforge_chat_author_situation_read']
   storyforge_chat_author_media_confirm: McpToolArguments['storyforge_chat_author_media_review'] & { sourceHash: string }
   storyforge_chat_author_media_review_asset: McpToolArguments['storyforge_chat_author_media_confirm'] & { assetKey: string; assetHash: string }
+  storyforge_chat_experience_export: RequestKey & Release
+  storyforge_chat_experience_import: RequestKey & { expectedSha256?: string }
   storyforge_town_authoring_get: Record<string, never>
   storyforge_town_authoring_read: RequestKey & { expectedRevision: string }
   storyforge_town_authoring_save: RequestKey & { expectedRevision: string; title: string;

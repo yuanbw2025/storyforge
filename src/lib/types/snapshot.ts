@@ -41,6 +41,8 @@ export interface SnapshotAuthorEditReceiptV1 {
   chatDraftChange?: { draftId: number; title: string; revision: number; expectedRevision: string; settingsVersion: 1 | 2 | 3;
     worldReleaseId: number | null; worldReleaseHash: string | null; sourcePurposeHash: string | null; productionId: number | null;
     reviewedProjectionHash: string | null; importedCard?: { characterKey: string; name: string; origin: import('../character-interaction/private-character').ChatCharacterCardOriginV1 } }
+  chatExperienceInstall?: { releaseId: number; releaseHash: string; releaseVersion: number; bundleHash: string; sourceSha256: string;
+    title: string; reused: boolean; assetCount: number }
   outlineChange?: { changedNodeIds: number[]; removedNodeIds: number[] }
   locationChange?: { locationId: number; removedLocationIds: number[] }
   geographyChange?: { recordId: number; worldGroupId: number | null; nodeId: string | null; removedNodeIds: string[]; locationCount: number }

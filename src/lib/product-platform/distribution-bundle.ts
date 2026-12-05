@@ -1,4 +1,4 @@
-import Dexie, { type Transaction } from 'dexie'
+import Dexie, { type Table, type Transaction } from 'dexie'
 import { db } from '../db/schema'
 import {
   canonicalProductProductionJsonV2,
@@ -429,6 +429,12 @@ export async function importLocalProductDistributionV2(input: {
   })
 }
 
+export interface LocalProductBundleInstallAuthorityV1 {
+  tables: readonly Table[]
+  assertCommitAuthority: (transaction?: Transaction) => Promise<void>
+  recordInstall: (result: { release: ProductRelease; reused: boolean }, transaction: Transaction) => Promise<void>
+}
+
 /** Install an explicitly selected self-contained package, without inventing a
  * catalog entry, candidate review, license, order or entitlement. The expected
  * product closes the caller's UI boundary before any Blob or Release write. */
@@ -436,6 +442,7 @@ export async function importLocalProductBundleV1(input: {
   scope: WorkspaceScope
   bundle: unknown
   productType: ProductRelease['productType']
+  authority?: LocalProductBundleInstallAuthorityV1
 }): Promise<ProductRelease> {
   const bundle = structuredClone(input.bundle)
   const expectedProduct = input.productType
@@ -449,6 +456,8 @@ export async function importLocalProductBundleV1(input: {
     verified,
     productionKeyPrefix: 'local-bundle',
     labelSuffix: '本地体验包',
+    assertCommitAuthority: input.authority?.assertCommitAuthority,
+    recordInstall: input.authority,
     distributionProvenance: {
       source: 'local-bundle',
       bundleHash: verified.bundle.bundleHash,
@@ -586,6 +595,7 @@ async function importVerifiedProductDistributionV2(input: {
   labelSuffix: string
   distributionProvenance: ProductReleaseDistributionProvenanceV1
   assertCommitAuthority?: (transaction?: Transaction) => Promise<void>
+  recordInstall?: LocalProductBundleInstallAuthorityV1
 }): Promise<ProductRelease> {
   const { scope, verified, distributionProvenance } = input
   const { bundle, decodedMedia } = verified
@@ -621,6 +631,7 @@ async function importVerifiedProductDistributionV2(input: {
       db.productMediaAssets,
       db.productMediaBlobs,
       db.mediaBlobObjects,
+      ...(input.recordInstall?.tables ?? []),
     ), async transaction => {
     if (input.assertCommitAuthority) await input.assertCommitAuthority(transaction)
     // Staging is outside this transaction. Another failed install or GC may
@@ -645,6 +656,7 @@ async function importVerifiedProductDistributionV2(input: {
       .equals(bundle.productRelease.contentHash)
       .filter(row => row.workId === scope.workId)
       .first()
+    const reused = !!release
     if (release) {
       if (!await assertRecordInScope(scope, 'productReleases', release, { owner: 'work' })
         || release.productType !== manifest.productType || release.productionKey !== productionKey
@@ -739,6 +751,7 @@ async function importVerifiedProductDistributionV2(input: {
       }
     }
 
+      if (input.recordInstall) await Dexie.Promise.resolve(input.recordInstall.recordInstall({ release, reused }, transaction))
       if (input.assertCommitAuthority) await input.assertCommitAuthority(transaction)
       return release
     })
