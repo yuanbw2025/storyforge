@@ -307,6 +307,7 @@ export interface McpToolArguments {
   storyforge_device_appearance_get: Record<string, never>
   storyforge_device_appearance_set: RequestKey & { expectedRevision: string; change: McpAppearanceChange }
   storyforge_device_account_status: Record<string, never>
+  storyforge_device_account_privacy: Record<string, never>
   storyforge_device_account_control: RequestKey & { expectedRevision: string; action: 'open-login' | 'open-existing-work' | 'sign-out' }
   storyforge_device_prompt_asset_list: { moduleKey?: string; scope?: 'user' | 'system'; offset?: number }
   storyforge_device_prompt_asset_read: RequestKey & { templateId: number; expectedRevision: string }

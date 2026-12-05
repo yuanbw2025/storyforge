@@ -1,5 +1,9 @@
 import { readClientAccount, signOutClient, type ClientAccountWindow } from '../account/client-account'
 import { hashCanonicalValue } from '../agent/run/hash'
+import { getLang } from '../../i18n'
+import { diagnosticContextEnabled } from '../diagnostics/operation-trail'
+import { CLIENT_LEGAL_VERSION, CLIENT_TERMS, clientAgreementAccepted, clientAgreementRequired, clientLegalLinks } from '../feedback/client-legal'
+import { clientTelemetryAvailable, telemetryPreferences } from '../feedback/client-telemetry'
 import { assertMcpAuthorization, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 
@@ -24,6 +28,17 @@ export async function readMcpAccountWindow(auth: McpAuthorization, window: Clien
   if (JSON.stringify(window.read()) !== JSON.stringify(native)) throw changedAccountWindow()
   const phase = native.signedIn ? 'signed-in' : native.workbenchOpen ? 'local-work' : 'sign-in-required'
   return { phase, loginVisible: native.loginVisible, canOpenExistingWork: native.canOpenExistingWork, revision }
+}
+
+export function readMcpClientPrivacy(auth: McpAuthorization, window: ClientAccountWindow | null | undefined) {
+  assertAccountWindow(auth, window)
+  return {
+    agreement: { version: CLIENT_LEGAL_VERSION, sections: CLIENT_TERMS, accepted: clientAgreementAccepted(),
+      requiredForTelemetry: clientAgreementRequired() },
+    links: clientLegalLinks(getLang() === 'zh-CN'),
+    telemetry: { runtimeAvailable: clientTelemetryAvailable(), preferences: telemetryPreferences() },
+    localDiagnostics: { contextCollectionEnabled: diagnosticContextEnabled() },
+  }
 }
 
 export async function reviewMcpAccountAction(auth: McpAuthorization, window: ClientAccountWindow | null | undefined, input: AccountControl) {

@@ -964,6 +964,11 @@ export class McpApplication {
           result = { state: 'available', result: await readMcpAccountWindow(this.auth, this.accountWindow) }
           break
         }
+        case 'storyforge_device_account_privacy': {
+          const { readMcpClientPrivacy } = await import('./account')
+          result = { state: 'available', result: readMcpClientPrivacy(this.auth, this.accountWindow) }
+          break
+        }
         case 'storyforge_library_list': {
           const { listMcpLibrary } = await import('./library')
           result = { state: 'available', result: await listMcpLibrary(command.args) }

@@ -3,6 +3,7 @@ import { flushSync } from 'react-dom'
 import { Mail, LoaderCircle } from 'lucide-react'
 import { useTranslation } from '../../i18n'
 import { db } from '../../lib/db/schema'
+import { clientLegalLinks } from '../../lib/feedback/client-legal'
 import { ClientAccountError, LOGIN, LOGOUT, clientAccountRequired, clientLoginNonce, observeClientUse,
   readClientAccount, readClientLoginAttempt, saveClientLoginAttempt, requestClientLogin, sendClientCode, signOutClient,
   subscribeClientAccount, verifyClientCode, type ClientAccountWindow, type ClientAccountWindowState } from '../../lib/account/client-account'
@@ -41,6 +42,7 @@ function LoginForm({ onDone, onClose, recover, connection }: {
   onDone: () => void; onClose?: () => void; recover?: () => void; connection?: ReactNode
 }) {
   const { lang, setLang } = useTranslation(), zh = lang === 'zh-CN'
+  const legal = clientLegalLinks(zh)
   const [attempt] = useState(readClientLoginAttempt)
   const [email, setEmail] = useState(attempt?.email ?? ''), [code, setCode] = useState(''), [nonce, setNonce] = useState(() => attempt?.nonce ?? clientLoginNonce())
   const [busy, setBusy] = useState(false), [sending, setSending] = useState(false)
@@ -101,8 +103,8 @@ function LoginForm({ onDone, onClose, recover, connection }: {
       : (zh ? '本次申请已到期，请重新发送验证码。' : 'This request has expired. Please send a new code.')}</p>}
     <p className="mt-3 text-xs leading-5 text-text-muted">{zh ? '登录后可离线创作。仅记录账号、随机安装标识、版本、平台及联网使用日期，用于统计用户；不上传作品、提示词或模型密钥。' : 'Write offline after signing in. We record your account, random installation ID, version, platform and online usage dates to count users. No manuscripts, prompts or model keys are uploaded.'}</p>
     <div className="mt-3 flex flex-wrap gap-4 text-sm">
-      <a href={zh ? "https://storyforge-lab.com/privacy" : "https://global.storyforge-lab.com/en/privacy"} target="_blank" rel="noreferrer">{zh ? '隐私说明' : 'Privacy'}</a>
-      <a href={zh ? "https://storyforge-lab.com/terms" : "https://global.storyforge-lab.com/en/terms"} target="_blank" rel="noreferrer">{zh ? '使用条款' : 'Terms'}</a>
+      <a href={legal.privacy} target="_blank" rel="noreferrer">{zh ? '隐私说明' : 'Privacy'}</a>
+      <a href={legal.terms} target="_blank" rel="noreferrer">{zh ? '使用条款' : 'Terms'}</a>
       {onClose && <button onClick={onClose}>{zh ? '返回创作' : 'Back to writing'}</button>}
       {recover && <button onClick={recover}>{zh ? '先打开本机已有作品' : 'Open existing local work'}</button>}
     </div>

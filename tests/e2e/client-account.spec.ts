@@ -88,6 +88,20 @@ test('MCP account actions follow native login, switching, sign-out and local wor
     const guest = await connectAccount()
     const initial = await status(guest)
     expect(initial.result).toMatchObject({ phase: 'sign-in-required', loginVisible: true, canOpenExistingWork: false })
+    const privacy = await invoke(guest, 'device_account_privacy')
+    expect(privacy.result).toMatchObject({
+      links: { privacy: await page.getByRole('link', { name: '隐私说明' }).getAttribute('href'),
+        terms: await page.getByRole('link', { name: '使用条款' }).getAttribute('href') },
+      agreement: { accepted: false, requiredForTelemetry: false },
+      telemetry: { runtimeAvailable: false, preferences: { analytics: false, errors: false, decided: false } },
+      localDiagnostics: { contextCollectionEnabled: true },
+    })
+    await page.evaluate(async () => {
+      const path = '/storyforge/src/lib/diagnostics/operation-trail.ts'
+      const { setDiagnosticContextEnabled } = await import(path) as typeof import('../../src/lib/diagnostics/operation-trail')
+      setDiagnosticContextEnabled(false)
+    })
+    expect((await invoke(guest, 'device_account_privacy')).result?.localDiagnostics).toEqual({ contextCollectionEnabled: false })
     expect((await invoke(guest, 'library_list')).state).toBe('not_available')
     expect((await request(guest, 'open-existing-work', 'empty-offline')).state).toBe('not_available')
     expect((await invoke(guest, 'device_account_control', { action: 'open-login', requestKey: 'reject-code', code: '12345678',
@@ -97,6 +111,15 @@ test('MCP account actions follow native login, switching, sign-out and local wor
 
     const first = await connectAccount()
     expect((await status(first)).result).toMatchObject({ phase: 'signed-in', loginVisible: false })
+    await page.locator('summary').filter({ hasText: '用户协议' }).click()
+    const agreement = page.getByRole('region', { name: '用户协议正文' })
+    const sections = await agreement.locator('section').evaluateAll(rows => rows.map(row => ({
+      title: row.querySelector('h3')?.textContent, text: row.querySelector('p')?.textContent,
+    })))
+    expect(sections.length).toBeGreaterThan(10)
+    const legalResult = privacy.result?.agreement as { version: string; sections: unknown[] }
+    expect(legalResult.sections).toEqual(sections)
+    await expect(agreement.getByText(`版本：${legalResult.version} · 可离线阅读`, { exact: true })).toBeVisible()
     const originalWork = await page.evaluate(async () => {
       const path = '/storyforge/src/lib/workspace/create-workspace.ts'
       const { createWorkspace } = await import(path) as typeof import('../../src/lib/workspace/create-workspace')
