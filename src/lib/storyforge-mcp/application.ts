@@ -1408,6 +1408,14 @@ export class McpApplication {
           result = { state: 'available', result: await describeMcpCharacterDrivenPlans(owner!) }
           break
         }
+        case 'storyforge_work_character_driven_run_source':
+        case 'storyforge_work_character_driven_run_get': {
+          const native = await import('./character-driven-run')
+          result = { state: 'available', result: command.name === 'storyforge_work_character_driven_run_source'
+            ? await native.describeMcpCharacterDrivenSource(owner!, command.args)
+            : (await native.getMcpCharacterDrivenRun(owner!, command.args.runId)).summary }
+          break
+        }
         case 'storyforge_character_list': {
           const { listMcpCharacters } = await import('./characters')
           result = { state: 'available', result: await listMcpCharacters(owner!, command.args.afterCharacterId) }
@@ -2801,6 +2809,15 @@ export class McpApplication {
       const { recoverMcpCharacterDrivenChange } = await import('./character-driven')
       const result = await recoverMcpCharacterDrivenChange(await readAuthorizedWorkspace(this.auth), row.id)
       if (result) return { state: 'committed', result, operationId: row.id }
+    }
+    if (row.nativeRunId && (row.name === 'storyforge_work_character_driven_run_start' || row.name === 'storyforge_work_character_driven_run_change')
+      && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const native = await import('./character-driven-run')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const result = await (row.name === 'storyforge_work_character_driven_run_start'
+        ? native.recoverMcpCharacterDrivenStart(owner, row.nativeRunId)
+        : native.recoverMcpCharacterDrivenDecision(owner, row.nativeRunId, row.id)).catch(() => undefined)
+      if (result) return { ...result, operationId: row.id }
     }
     if (row.name === 'storyforge_character_lifecycle_revise' && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
       const { recoverMcpCharacterLifecycleRevision } = await import('./character-lifecycle')
@@ -4578,6 +4595,17 @@ export class McpApplication {
     if (command.name === 'storyforge_work_character_driven_read') {
       const { prepareMcpCharacterDrivenRead } = await import('./character-driven')
       pending.characterDriven = (await prepareMcpCharacterDrivenRead(await readAuthorizedWorkspace(this.auth), command.args)).review
+    }
+    if (command.name === 'storyforge_work_character_driven_run_start' || command.name === 'storyforge_work_character_driven_run_read'
+      || command.name === 'storyforge_work_character_driven_run_change') {
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const native = await import('./character-driven-run')
+      if (command.name === 'storyforge_work_character_driven_run_start') {
+        pending.characterDriven = (await native.previewMcpCharacterDrivenStart(owner, command.args)).review
+        pending.model = await captureMcpModel(native.characterDrivenModelCategory, owner.scope.projectId)
+      } else if (command.name === 'storyforge_work_character_driven_run_read') {
+        pending.characterDriven = (await native.readMcpCharacterDrivenRunAttachment(owner, command.args)).review
+      } else pending.characterDriven = (await native.previewMcpCharacterDrivenDecision(owner, command.args)).review
     }
     if (command.name === 'storyforge_work_character_driven_change' || command.name === 'storyforge_work_character_driven_remove'
       || command.name === 'storyforge_work_character_driven_adopt_volumes') {
@@ -6572,6 +6600,7 @@ export class McpApplication {
         || command.name === 'storyforge_longform_conversation_resume'
         || (command.name === 'storyforge_longform_candidate_change' && command.args.change.kind === 'adopt')
         || command.name === 'storyforge_story_arc_generate'
+        || command.name === 'storyforge_work_character_driven_run_start'
         || command.name === 'storyforge_character_lifecycle_generate'
         || command.name === 'storyforge_node_run_start' || command.name === 'storyforge_node_run_model_start'
         || command.name === 'storyforge_extension_ai_start' || command.name === 'storyforge_extension_tool_start'
@@ -7446,6 +7475,24 @@ export class McpApplication {
       const attachment = await this.attachments.add(new Blob([content], { type: 'application/json' }),
         `storyforge-character-driven-plan-${planId}.json`, this.auth.signal)
       return { state: 'completed', result: { planId, expectedRevision, attachment } }
+    }
+    if (command.name === 'storyforge_work_character_driven_run_start') {
+      const { startMcpCharacterDrivenRun } = await import('./character-driven-run')
+      return startMcpCharacterDrivenRun(owner, this.auth, command.args, pending.model, async nativeRunId => {
+        const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running', patch: { nativeRunId } })
+        if (!saved) throw mcpUnavailable()
+      })
+    }
+    if (command.name === 'storyforge_work_character_driven_run_read') {
+      const { readMcpCharacterDrivenRunAttachment } = await import('./character-driven-run')
+      const { content, type, filename } = await readMcpCharacterDrivenRunAttachment(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const attachment = await this.attachments.add(new Blob([content], { type }), filename, this.auth.signal)
+      return { state: 'completed', result: { runId: command.args.runId, attachment } }
+    }
+    if (command.name === 'storyforge_work_character_driven_run_change') {
+      const { decideMcpCharacterDrivenRun } = await import('./character-driven-run')
+      return decideMcpCharacterDrivenRun(owner, this.auth, command.args, row.id)
     }
     if (command.name === 'storyforge_work_character_driven_change' || command.name === 'storyforge_work_character_driven_remove'
       || command.name === 'storyforge_work_character_driven_adopt_volumes') {

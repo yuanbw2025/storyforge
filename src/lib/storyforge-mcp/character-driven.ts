@@ -26,14 +26,16 @@ const invalid = (message: string) => new McpActionError('invalid_input', message
 const planPath = (owner: Owner) => workPath(owner, 'character-driven-plot')
 
 export interface McpCharacterDrivenReview {
-  action: Mutation['action'] | 'read'
+  action: Mutation['action'] | 'read' | 'generate' | 'candidate-read' | 'response-read' | 'revise-candidate' | 'adopt-candidate' | 'reject-candidate'
   title?: string
   before?: object
   after?: object
+  originalText?: string
+  proposedText?: string
   affected?: { id: number; title: string }[]
 }
 
-function assertProduct(owner: Owner) {
+export function assertMcpCharacterDrivenOwner(owner: Owner) {
   if (owner.project.workspacePurpose !== 'world-engine') assertMcpOriginalAppendOwner(owner)
 }
 
@@ -54,7 +56,7 @@ async function readRoster(owner: Owner, transaction?: Transaction) {
   return { plans, activePlanId, expectedRevision: hash({ activePlanId, plans }) }
 }
 
-async function readPlan(owner: Owner, id: number, transaction?: Transaction) {
+export async function readMcpCharacterDrivenPlan(owner: Owner, id: number, transaction?: Transaction) {
   const table = transaction ? transaction.table<CharacterDrivenPlan, number>('characterDrivenPlans') : db.characterDrivenPlans
   const row = await table.get(id)
   if (!row || !await assertRecordInScope(owner.scope, 'characterDrivenPlans', row, { owner: 'work' })) throw mcpUnavailable()
@@ -62,7 +64,7 @@ async function readPlan(owner: Owner, id: number, transaction?: Transaction) {
 }
 
 export async function describeMcpCharacterDrivenPlans(owner: Owner) {
-  assertProduct(owner)
+  assertMcpCharacterDrivenOwner(owner)
   const { plans, activePlanId, expectedRevision } = await readRoster(owner)
   const characters = (await readOwnedRows<Character>(owner.scope, 'characters', { owner: 'world' }))
     .filter(character => character.roleWeight === 'main' || character.roleWeight === 'secondary')
@@ -73,8 +75,8 @@ export async function describeMcpCharacterDrivenPlans(owner: Owner) {
 }
 
 export async function prepareMcpCharacterDrivenRead(owner: Owner, input: Read) {
-  assertProduct(owner)
-  const plan = await readPlan(owner, input.planId)
+  assertMcpCharacterDrivenOwner(owner)
+  const plan = await readMcpCharacterDrivenPlan(owner, input.planId)
   if (hash(plan) !== input.expectedRevision) throw changed()
   const review: McpCharacterDrivenReview = { action: 'read', title: plan.name, before: plan }
   return { review, content: JSON.stringify(plan, null, 2) }
@@ -109,10 +111,10 @@ async function readInputChange(owner: Owner, plan: CharacterDrivenPlan, change: 
 }
 
 export async function previewMcpCharacterDrivenChange(owner: Owner, input: Input, transaction?: Transaction) {
-  assertProduct(owner)
+  assertMcpCharacterDrivenOwner(owner)
   const { scope } = owner, { change } = input
   const rosterChange = change.action === 'create' || change.action === 'set-active'
-  const plan = 'planId' in change && change.planId !== null ? await readPlan(owner, change.planId, transaction) : undefined
+  const plan = 'planId' in change && change.planId !== null ? await readMcpCharacterDrivenPlan(owner, change.planId, transaction) : undefined
   const roster = rosterChange ? await readRoster(owner, transaction) : undefined
   if ((roster ? roster.expectedRevision : hash(plan)) !== input.expectedRevision) throw changed()
   const review: McpCharacterDrivenReview = { action: change.action, title: plan?.name }

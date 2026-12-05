@@ -376,7 +376,7 @@ export interface MasterAgentExecutionTrace {
     task: MasterAgentTask,
     prepared: MasterContextGatewayPreparedV1,
   ) => Promise<void>
-  modelCallRequested?: (task: MasterAgentTask, call: { callIndex: number; messages: ChatMessage[] }) => Promise<void>
+  modelCallRequested?: (task: MasterAgentTask, call: { callIndex: number; messages: ChatMessage[]; registeredContextEvidence?: AgentContextEvidence }) => Promise<void>
   modelCallReturned?: (task: MasterAgentTask, call: { callIndex: number; raw: string; result: ChatResult }) => Promise<void>
   modelCallUnavailable?: (task: MasterAgentTask, call: { callIndex: number; result: ChatResult; error: unknown }) => Promise<void>
   candidateReady?: (task: MasterAgentTask, candidate: ExecutedMasterCandidate) => Promise<void>
@@ -390,6 +390,7 @@ function observeMasterRawModelV1<T extends { output: string }>(
   task: MasterAgentTask,
   runRaw: (messages: ChatMessage[], result?: ChatResult) => Promise<T>,
   trace?: MasterAgentExecutionTrace,
+  registeredContextEvidence?: AgentContextEvidence,
 ) {
   let callIndex = 0
   let evidenceFailure: { error: unknown } | null = null
@@ -402,7 +403,7 @@ function observeMasterRawModelV1<T extends { output: string }>(
     runRaw: async (messages: ChatMessage[]): Promise<T> => {
       assertSaved()
       const index = ++callIndex
-      await observe(() => trace?.modelCallRequested?.(task, { callIndex: index, messages }))
+      await observe(() => trace?.modelCallRequested?.(task, { callIndex: index, messages, registeredContextEvidence }))
       const result: ChatResult = trace?.assertMayDispatch ? { beforeModelDispatch: trace.assertMayDispatch } : {}
       let returned: T
       try { returned = await runRaw(messages, result) } catch (error) {
@@ -1937,8 +1938,10 @@ async function executeSequentialMasterAgentPlan(
             signal: input.signal,
           })
           await attachMasterTaskRequestContextV1(prepared, task)
+          const observed = observeMasterRawModelV1(task, async (messages, result) => ({ output: await prepared.runRaw(messages, result) }),
+            input.executionTrace, prepared.contextEvidence)
           const result = await runBudgetedGenerationNode({
-            node: prepared.node,
+            node: { ...prepared.node, run: async messages => parseCharacterDrivenCandidateDraftV1((await observed.runRaw(messages)).output) },
             prepared: prepared.prepared,
             budget,
             callLabel: '角色驱动卷章编排 Skill',
@@ -1950,6 +1953,7 @@ async function executeSequentialMasterAgentPlan(
               outputText: JSON.stringify(output),
             }),
           })
+          observed.assertSaved()
           const draft = JSON.stringify(result.output, null, 2)
           candidates.push({
             payload: {

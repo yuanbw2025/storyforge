@@ -42,6 +42,7 @@ import {
   structuredOutputFailureEvidenceV1,
 } from '../structured-output-pipeline'
 import { parseNarrativeBriefV1 } from '../narrative-brief'
+import type { AgentContextEvidence } from '../context-policy'
 import { parseInformationBoundaryManifestV1 } from '../information-boundary'
 import {
   getAgentSkillV1,
@@ -839,6 +840,10 @@ function requiredContextGatewayWriteTargetForTaskV1(task: MasterAgentTask): stri
   return skill.writeTargets
     .flatMap(target => target.fields.map(field => `${target.table}.${field}`))
     .find(target => isContextGatewayRequiredForWriteTargetV1(skill, target))
+}
+
+function registeredMasterContextManifest(runId: number, stepId: string, attempt: number, contextEvidence: AgentContextEvidence) {
+  return { version: 1, runId, stepId, attempt, contextSources: contextEvidence.included, contextEvidence }
 }
 
 export function buildMasterAgentRunContractV1(input: {
@@ -2433,12 +2438,28 @@ export async function runDurableMasterAgentPlanV1(
         const stepId = taskStepId(task.id)
         const step = snapshot.projection.steps[stepId]
         const previous = modelCalls.get(task.id)
-        if (!activeTasks.has(task.id) || !gateway || step?.status !== 'running'
+        if (!activeTasks.has(task.id) || step?.status !== 'running'
           || call.callIndex !== (previous?.callIndex ?? 0) + 1
           || previous?.completed === false) fail(`主 Agent 模型调用 ${task.id} 缺少原任务/attempt 或前次响应边界`)
+        let contextManifestHash = gateway?.baseManifest.manifestHash
+        if (!contextManifestHash) {
+          const skill = resolveAgentSkillV1(task.agentId, task.skillId)
+          if (skill.executionMode !== 'character-driven' || !call.registeredContextEvidence || requiredContextGatewayWriteTargetForTaskV1(task)) {
+            fail(`主 Agent 模型调用 ${task.id} 缺少登记的上下文证据`)
+          }
+          validateAgentSkillContextEvidenceV1(skill, call.registeredContextEvidence)
+          const manifest = registeredMasterContextManifest(snapshot.run.id, stepId, step.attempt, call.registeredContextEvidence)
+          contextManifestHash = await hashCanonicalValue(manifest)
+          if (!previous) {
+            const recorded = await recordAgentRunArtifactV1({ scope: input.scope, runId: snapshot.run.id, stepId,
+              attempt: step.attempt, artifactKind: 'tool-result', content: JSON.stringify({ kind: 'master-registered-context-v1', contextManifestHash, manifest }),
+              expectedLastSequence: snapshot.projection.lastSequence, now: now() })
+            snapshot = recorded.snapshot
+          }
+        }
         const saved = await recordCreationModelRequestV1({
           scope: input.scope, snapshot, stepId, attempt: step.attempt,
-          contextManifestHash: gateway.baseManifest.manifestHash, messages: call.messages,
+          contextManifestHash, messages: call.messages,
         })
         snapshot = saved.snapshot
         modelCalls.set(task.id, { callIndex: call.callIndex, request: saved.request, completed: false,
@@ -2678,14 +2699,7 @@ export async function runDurableMasterAgentPlanV1(
         }
       } else {
         contextManifestHash = payload.contextEvidence
-          ? await hashCanonicalValue({
-              version: 1,
-              runId: snapshot.run.id,
-              stepId,
-              attempt: snapshot.projection.steps[stepId].attempt,
-              contextSources: payload.contextSources,
-              contextEvidence: payload.contextEvidence,
-            })
+          ? await hashCanonicalValue(registeredMasterContextManifest(snapshot.run.id, stepId, snapshot.projection.steps[stepId].attempt, payload.contextEvidence))
           : null
         if (contextManifestHash) payload.contextManifestHash = contextManifestHash
       }

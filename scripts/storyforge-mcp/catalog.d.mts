@@ -626,6 +626,13 @@ export interface McpToolArguments {
   storyforge_work_character_driven_read: RequestKey & ExpectedRevision & { planId: number }
   storyforge_work_character_driven_remove: McpToolArguments['storyforge_work_character_driven_read']
   storyforge_work_character_driven_adopt_volumes: McpToolArguments['storyforge_work_character_driven_read'] & { volumeIndexes: number[] }
+  storyforge_work_character_driven_run_source: { planId: number; worldGroupId?: number }
+  storyforge_work_character_driven_run_start: RequestKey & ExpectedRevision & { planId: number; worldGroupId?: number; sourceHash: string; authorInstruction: string }
+  storyforge_work_character_driven_run_get: { runId: number }
+  storyforge_work_character_driven_run_read: RequestKey & { runId: number; expectedLastSequence: number;
+    part: { kind: 'candidate'; candidateHash: string } | { kind: 'response'; responseHash: string } }
+  storyforge_work_character_driven_run_change: RequestKey & { runId: number; expectedLastSequence: number; candidateHash: string;
+    change: { kind: 'adopt' | 'reject' } | { kind: 'revise'; draft: string } }
   storyforge_work_character_driven_change: RequestKey & ExpectedRevision & { change:
     | { action: 'create'; name?: string }
     | { action: 'copy'; planId: number }

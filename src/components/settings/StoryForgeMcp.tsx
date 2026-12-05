@@ -1601,10 +1601,15 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         read: '披露方案', create: '创建方案', copy: '复制为新版本', rename: '重命名方案', 'set-active': '设置当前作品的活动方案',
         'set-note': '保存作者要求', 'add-character': '加入角色', 'fill-arc': '从原档案预填弧光', 'remove-arc': '移除弧光',
         'set-arc': '编辑角色弧光', 'remove-plan': '删除原方案', 'adopt-volumes': '将选中卷章写入原大纲',
+        generate: '为原方案生成卷章候选', 'candidate-read': '披露角色驱动候选', 'response-read': '披露角色驱动模型原答',
+        'revise-candidate': '修订角色驱动候选', 'adopt-candidate': '采纳候选到原方案', 'reject-candidate': '拒绝角色驱动候选',
       } : {
         read: 'Disclose the plan', create: 'Create a plan', copy: 'Copy as a new version', rename: 'Rename the plan', 'set-active': 'Set the active plan in this Work',
         'set-note': 'Save the author’s notes', 'add-character': 'Add the character', 'fill-arc': 'Fill the arc from the original character', 'remove-arc': 'Remove the arc',
         'set-arc': 'Edit the character arc', 'remove-plan': 'Delete the original plan', 'adopt-volumes': 'Write the selected volumes to the original outline',
+        generate: 'Generate volumes and chapters for the saved plan', 'candidate-read': 'Disclose the character-driven candidate',
+        'response-read': 'Disclose the original model response', 'revise-candidate': 'Revise the character-driven candidate',
+        'adopt-candidate': 'Adopt the candidate into the original plan', 'reject-candidate': 'Reject the character-driven candidate',
       })[approval.characterDriven.action]}{approval.characterDriven.title && ' · ' + approval.characterDriven.title}</p>
       {approval.characterDriven.affected && <ul aria-label={zh ? '受影响的方案引用' : 'Affected plan references'}>
         {approval.characterDriven.affected.map(ref => <li key={`${ref.id}:${ref.title}`}>{ref.title} · #{ref.id}</li>)}
@@ -1613,6 +1618,10 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         <pre className="whitespace-pre-wrap">{JSON.stringify(approval.characterDriven.before, null, 2)}</pre></div>}
       {approval.characterDriven.after && <div><p>{zh ? '拟保存内容' : 'Proposed content'}</p>
         <pre className="whitespace-pre-wrap">{JSON.stringify(approval.characterDriven.after, null, 2)}</pre></div>}
+      {approval.characterDriven.originalText !== undefined && <div><p>{zh ? '原文' : 'Original text'}</p>
+        <pre className="whitespace-pre-wrap">{approval.characterDriven.originalText}</pre></div>}
+      {approval.characterDriven.proposedText !== undefined && <div><p>{zh ? '作者要求或修订' : 'Author instruction or revision'}</p>
+        <pre className="whitespace-pre-wrap">{approval.characterDriven.proposedText}</pre></div>}
     </div>}
     {approval.character && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
       <p className="font-medium">{approval.character.label}</p>
