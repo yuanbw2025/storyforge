@@ -5,15 +5,13 @@ import { readInspirationWorkspaceV1 } from '../../stores/inspiration-workspace'
 import { hashCanonicalValueInTransactionV1 as hash } from '../agent/run/hash'
 import { parseReverseMultiWorldOutput, parseReverseOutput } from '../ai/inspiration-reverse'
 import { db } from '../db/schema'
-import { workPath } from '../home/catalog'
 import { commitInspirationAdoptionV1, validateInspirationAdoptionV1 } from '../inspiration/adopt-result'
 import { parseInspirationVersions } from '../inspiration/workspace'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertWorkContentRevisionRowInTransactionV1, readOwnedRows, readWorkContentRevisionRowsInTransactionV1 } from '../workspace/scope'
 import { readMcpSnapshotAuthorProof, writeMcpSnapshotEditReceipt } from './author-text'
 import { assertWorkspaceCommitAuthority, guardMcpTransaction, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
-import type { McpInspirationApproval } from './inspiration'
-import { assertMcpOriginalAppendOwner } from './original-import'
+import { assertMcpInspirationOwner, inspirationMcpPath, type McpInspirationApproval } from './inspiration'
 
 type Owner = WorkspaceOwnershipResolution
 type Apply = McpToolArguments['storyforge_work_inspiration_version_apply']
@@ -35,7 +33,7 @@ async function readTargets(owner: Owner, selection: Apply['selection'], transact
 }
 
 async function adoptionPlan(owner: Owner, input: Apply, transaction?: Transaction) {
-  assertMcpOriginalAppendOwner(owner)
+  assertMcpInspirationOwner(owner)
   const [workspace, targets] = await Promise.all([readInspirationWorkspaceV1(owner.scope, transaction), readTargets(owner, input.selection, transaction)])
   const version = parseInspirationVersions(workspace?.versions).find(item => item.id === input.versionId)
   if (!version) throw mcpUnavailable()
@@ -65,10 +63,10 @@ export async function previewMcpInspirationAdoption(owner: Owner, input: Apply) 
 }
 
 export async function recoverMcpInspirationAdoption(owner: Owner, operationId: string) {
-  assertMcpOriginalAppendOwner(owner)
+  assertMcpInspirationOwner(owner)
   const proof = await readMcpSnapshotAuthorProof(owner, operationId)
   const version = proof?.receipt.inspirationVersionAdoption
-  return version && { ...version, postStateHash: proof.receipt.postStateHash, path: workPath(owner, 'inspiration') }
+  return version && { ...version, postStateHash: proof.receipt.postStateHash, path: inspirationMcpPath(owner) }
 }
 
 export async function applyMcpInspirationVersion(owner: Owner, auth: McpAuthorization, input: Apply, operationId: string, approved: string | undefined) {

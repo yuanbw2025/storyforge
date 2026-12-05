@@ -14883,6 +14883,106 @@ test('MCP resumes the original consistency report and discloses the verified cha
   } finally { await client.close() }
 })
 
+test('MCP binds the native inspiration template, uses the current local draft and restores the Work default', async ({ page }) => {
+  test.setTimeout(70_000)
+  const baseUrl = 'https://inspiration-binding-mcp.invalid/v1'
+  const model = 'inspiration-binding-fixture-model'
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'inspiration-binding-fixture-only',
+      model, baseUrl, temperature: 0, maxTokens: 4096 }))
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 64_000)
+  await openHome(page)
+  const { projectId } = await createFixture(page, 'world-engine', '潮灯独立世界')
+  const module = 'inspiration.reverse'
+  const material = '送灯人只凭岸线的石桩辨认归途。'
+  const boundMarker = '确认模板的岸线词。'
+  const localMarker = '作者当前原生文字草稿的灯塔词。'
+  const fixture = await page.evaluate(async ({ projectId, module, material, boundMarker }) => {
+    const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+    const { usePromptStore } = await load<typeof import('../../src/stores/prompt')>('/storyforge/src/stores/prompt.ts')
+    const { readInspirationWorkspaceV1, useInspirationWorkspaceStore } = await load<typeof import('../../src/stores/inspiration-workspace')>('/storyforge/src/stores/inspiration-workspace.ts')
+    const { resolveScopeLike } = await load<typeof import('../../src/lib/workspace/scope')>('/storyforge/src/lib/workspace/scope.ts')
+    const scope = await resolveScopeLike(projectId)
+    await usePromptStore.getState().init()
+    const store = usePromptStore.getState()
+    const basis = store.getActive(module)
+    const templateId = await store.saveTemplate({ ...basis, id: undefined, name: '作者岸线模板', scope: 'user', isActive: false,
+      systemPrompt: basis.systemPrompt + '\n' + boundMarker })
+    const inspiration = useInspirationWorkspaceStore.getState()
+    const fragment = await inspiration.addFragment(scope, { text: material })
+    await inspiration.saveVersion(scope, { mode: 'organize', fragmentIds: [fragment!.id], result: { summary: '检查岸线',
+      authorMaterial: material, proposals: [], openQuestions: [] } })
+    const row = await readInspirationWorkspaceV1(scope)
+    return { scope, templateId, fragmentId: fragment!.id, row: { versions: row!.versions, fragments: row!.fragments, updatedAt: row!.updatedAt } }
+  }, { projectId, module, material, boundMarker })
+  let calls = 0
+  await page.route(baseUrl + '/chat/completions', async route => {
+    const wire = route.request().postDataJSON() as { model: string; messages: { content: string }[] }
+    const prompt = wire.messages.map(message => message.content).join('\n')
+    expect(wire.model).toBe(model)
+    expect(prompt).toContain(localMarker)
+    expect(prompt).not.toContain(boundMarker)
+    expect(prompt).toContain(material)
+    calls++
+    const result = { worldview: { worldOrigin: '盐雾把低洼的灯塔围住。' }, history: { overview: '' }, storyCore: {}, characters: [] }
+    await route.fulfill({ json: { choices: [{ message: { content: JSON.stringify(result) }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 83, completion_tokens: 73, total_tokens: 156 } } })
+  })
+  await page.goto('./home/settings?project=' + projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  try {
+    const lookup = async () => (await invoke(client, 'work_inspiration_prompt_status', { module })).result!
+    const initial = await lookup()
+    const option = (initial.possibleTemplates as { templateId: number; templateRevision: string }[]).find(row => row.templateId === fixture.templateId)!
+    const bind = await invoke(client, 'work_inspiration_prompt_change', { module, expectedRevision: initial.expectedRevision,
+      change: { kind: 'bound', templateId: option.templateId, templateRevision: option.templateRevision }, requestKey: 'bind-original-inspiration-prompt' })
+    expect(bind.state, JSON.stringify(bind)).toBe('awaiting_author')
+    await expect(dialog).toContainText('作者岸线模板')
+    await approve()
+    const saved = (await waitForOperation(client, bind.operationId!, 'committed', 9_000)).result!
+    expect(saved).toMatchObject({ kind: 'bound', configurationRevision: 1, selectionHash: expect.any(String) })
+    await simulateMcpReplyLoss(page, bind.operationId!)
+    expect((await waitForOperation(client, bind.operationId!, 'committed')).result).toEqual(saved)
+    await page.evaluate(async ({ fixture, module, selectionHash, localMarker }) => {
+      const path = '/storyforge/src/lib/inspiration/prompt-draft.ts'
+      const { inspirationDraftStorageKeyV1, writeInspirationPromptTextDraftV1 } = await import(path) as typeof import('../../src/lib/inspiration/prompt-draft')
+      writeInspirationPromptTextDraftV1(inspirationDraftStorageKeyV1(fixture.scope), module, { baseTemplateHash: selectionHash, system: localMarker, user: null })
+    }, { fixture, module, selectionHash: saved.selectionHash as string, localMarker })
+    const active = await lookup()
+    expect(active).toMatchObject({ hasLocalDraft: true, localDraftCurrent: true, effectiveTemplate: { id: fixture.templateId } })
+    const exact = await invoke(client, 'work_inspiration_prompt_read', { module, expectedRevision: active.expectedRevision, requestKey: 'disclose-work-inspiration-prompt' })
+    expect(exact.state, JSON.stringify(exact)).toBe('awaiting_author')
+    await approve()
+    const artifact = (await waitForOperation(client, exact.operationId!, 'completed')).result?.attachment as McpTestAttachment
+    const details = JSON.parse((await readMcpAttachment(client, artifact)).toString('utf8'))
+    expect(details).toMatchObject({ localDraft: { baseTemplateHash: saved.selectionHash, system: localMarker }, selection: { template: { name: '作者岸线模板' } } })
+    const workspace = (await invoke(client, 'work_inspiration_list')).result!
+    const start = await invoke(client, 'work_inspiration_start', { requestKey: 'use-original-inspiration-prompt-in-world', expectedRevision: workspace.expectedRevision,
+      mode: 'single', fragmentIds: [fixture.fragmentId] })
+    expect(start.state, JSON.stringify(start)).toBe('awaiting_author')
+    await expect(dialog).toContainText(localMarker)
+    await approve()
+    await waitForOperation(client, start.operationId!, 'candidate_ready', 12_000)
+    const follow = await invoke(client, 'work_inspiration_prompt_change', { module, expectedRevision: active.expectedRevision,
+      change: { kind: 'follow-default' }, requestKey: 'follow-original-inspiration-default' })
+    expect(follow.state, JSON.stringify(follow)).toBe('awaiting_author')
+    await approve()
+    await waitForOperation(client, follow.operationId!, 'committed', 9_000)
+    expect(await lookup()).toMatchObject({ kind: 'follow-default', hasLocalDraft: true, localDraftCurrent: false, configurationRevision: 2 })
+    const actual = await page.evaluate(async scope => {
+      const path = '/storyforge/src/stores/inspiration-workspace.ts'
+      const { readInspirationWorkspaceV1 } = await import(path) as typeof import('../../src/stores/inspiration-workspace')
+      return readInspirationWorkspaceV1(scope)
+    }, fixture.scope)
+    expect(actual).toMatchObject(fixture.row)
+    expect(calls).toBe(1)
+  } finally { await client.close() }
+})
+
 test('MCP writes the original Work creative rules and adopts one scoped model field', async ({ page }) => {
   test.setTimeout(80_000)
   const baseUrl = 'https://creative-rules-mcp.invalid/v1'

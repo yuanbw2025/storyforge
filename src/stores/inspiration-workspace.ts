@@ -23,6 +23,12 @@ interface InspirationWriteAuthorityV1<T> {
   recordWrite: (value: T, workspace: InspirationWorkspace | null, transaction: Transaction) => Promise<void>
 }
 
+interface InspirationPromptWriteAuthorityV1 {
+  tables: readonly Table[]
+  assertBeforeWrite: (transaction: Transaction) => Promise<void>
+  recordWrite: (config: InspirationPromptConfigV1, workspace: InspirationWorkspace, transaction: Transaction) => Promise<void>
+}
+
 interface InspirationWorkspaceState {
   scope: WorkspaceScope | null
   workspace: InspirationWorkspace | null
@@ -33,7 +39,7 @@ interface InspirationWorkspaceState {
   savePromptConfig: (scope: WorkspaceScope, input: {
     expected: Pick<InspirationWorkspace, 'id' | 'promptConfig'> | null
     modes: InspirationPromptConfigV1['modes']
-  }) => Promise<InspirationPromptConfigV1>
+  }, authority?: InspirationPromptWriteAuthorityV1) => Promise<InspirationPromptConfigV1>
   load: (scope: WorkspaceScopeLike) => Promise<void>
   addFragment: (scope: WorkspaceScopeLike, input: {
     text: string; label?: string; sourceKind?: InspirationSourceKind
@@ -140,7 +146,7 @@ export const useInspirationWorkspaceStore = create<InspirationWorkspaceState>((s
         if (generation === loadGeneration) publish(scope, observation.workspace, observation.sequence)
       } finally { if (generation === loadGeneration) set({ loading: false }) }
     },
-    savePromptConfig: async (inputScope, input) => {
+    savePromptConfig: async (inputScope, input, authority) => {
       const capturedScope = snapshotScope(inputScope), captured = structuredClone(input)
       if (captured.expected && (!Number.isSafeInteger(captured.expected.id) || captured.expected.id! < 1)) {
         throw new Error('灵感模板配置缺少有效工作区身份；原数据未修改')
@@ -153,24 +159,31 @@ export const useInspirationWorkspaceStore = create<InspirationWorkspaceState>((s
       }))!
       await verifyInspirationPromptConfigV1(config)
       const raw = JSON.stringify(config)
-      const observation = await db.transaction('rw', adoptionTransactionTablesV1('inspirationWorkspaces'), async () => {
-        await resolveScopeLike(scope)
-        const current = await readInspirationWorkspaceV1(scope)
+      const tables = [...adoptionTransactionTablesV1('inspirationWorkspaces'), ...(authority?.tables ?? [])]
+      const observation = await db.transaction('rw', tables, async transaction => {
+        await resolveScope({ scope }, transaction)
+        await authority?.assertBeforeWrite(transaction)
+        const current = await readInspirationWorkspaceV1(scope, transaction)
         if ((current?.id ?? null) !== (captured.expected?.id ?? null)
           || current?.promptConfig !== captured.expected?.promptConfig) {
           throw new Error('灵感模板配置已变化，请重新读取后保存；原数据未修改')
         }
+        const workspaces = transaction.table<InspirationWorkspace, number>(db.inspirationWorkspaces.name)
         if (current?.id != null) {
           // Author config has its own revision. Never invalidate a candidate's content snapshot.
-          await db.inspirationWorkspaces.update(current.id, { promptConfig: raw })
+          const update = db.inspirationWorkspaces.update.bind(workspaces)
+          if (await update(current.id, { promptConfig: raw }) !== 1) throw new Error('原灵感模板配置已不存在。')
         } else {
           const now = Date.now()
-          await db.inspirationWorkspaces.add(stampNewRecord(scope, 'inspirationWorkspaces', {
+          await workspaces.add(stampNewRecord(scope, 'inspirationWorkspaces', {
             projectId: scope.projectId, fragments: '[]', versions: '[]', promptConfig: raw,
             createdAt: now, updatedAt: now,
           }, { owner: 'work' }))
         }
-        return { workspace: await readInspirationWorkspaceV1(scope), sequence: ++observationSequence }
+        const workspace = await readInspirationWorkspaceV1(scope, transaction)
+        if (!workspace || workspace.promptConfig !== raw) throw new Error('原灵感模板配置未通过精确回读。')
+        await authority?.recordWrite(config, workspace, transaction)
+        return { workspace, sequence: ++observationSequence }
       })
       publish(scope, observation.workspace, observation.sequence)
       return config

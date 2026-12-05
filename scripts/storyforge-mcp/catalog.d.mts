@@ -820,6 +820,10 @@ export interface McpToolArguments {
   storyforge_work_inspiration_version_export: RequestKey & { versionId: string; versionHash: string; sourceFragmentId?: string }
   storyforge_work_inspiration_version_apply: RequestKey & { versionId: string; versionHash: string; selection:
     { kind: 'single'; worldview: boolean; storyCore: boolean; characterIndexes: number[] } | { kind: 'multiworld' } }
+  storyforge_work_inspiration_prompt_status: { module: 'inspiration.reverse' | 'inspiration.reverse.multiworld' }
+  storyforge_work_inspiration_prompt_read: RequestKey & ExpectedRevision & McpToolArguments['storyforge_work_inspiration_prompt_status']
+  storyforge_work_inspiration_prompt_change: McpToolArguments['storyforge_work_inspiration_prompt_read'] & { change:
+    { kind: 'follow-default' } | { kind: 'bound'; templateId: number; templateRevision: string; parameterValues?: Record<string, unknown> } }
   storyforge_work_inspiration_fragment_change: RequestKey & ExpectedRevision & { change:
     { kind: 'add'; text: string; label?: string; sourceKind?: 'author' | 'reference' | 'research' | 'other' } | { kind: 'remove'; fragmentId: string } }
   storyforge_work_inspiration_start: RequestKey & ExpectedRevision & { mode: 'organize' | 'compare' | 'deepen' | 'position-open' | 'position-defined' | 'single' | 'multiworld';

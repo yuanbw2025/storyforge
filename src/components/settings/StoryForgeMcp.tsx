@@ -407,6 +407,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_inspiration_read: '披露指定灵感碎片或确认版本',
   storyforge_work_inspiration_version_export: '导出确认的灵感版本 Markdown',
   storyforge_work_inspiration_version_apply: '将确认的反推版本采纳为正式设定',
+  storyforge_work_inspiration_prompt_read: '披露本作品灵感模板、参数和本机文字草稿',
+  storyforge_work_inspiration_prompt_change: '审核本作品的灵感模板选择',
   storyforge_work_inspiration_fragment_change: '核对并保存灵感碎片改动',
   storyforge_work_inspiration_start: '按选定灵感素材生成原生候选',
   storyforge_work_inspiration_run_read: '披露灵感候选或模型原答',

@@ -1676,6 +1676,11 @@ export class McpApplication {
             ? await native.listMcpInspiration(owner!, command.args) : (await native.getMcpInspirationRun(owner!, command.args.runId)).summary }
           break
         }
+        case 'storyforge_work_inspiration_prompt_status': {
+          const { describeMcpInspirationPrompt } = await import('./inspiration-prompt')
+          result = { state: 'available', result: await describeMcpInspirationPrompt(owner!, command.args) }
+          break
+        }
         case 'storyforge_work_creative_rules_status': {
           const { describeMcpCreativeRules } = await import('./creative-rules')
           result = { state: 'available', result: await describeMcpCreativeRules(owner!) }
@@ -3234,6 +3239,11 @@ export class McpApplication {
     if (row.name === 'storyforge_work_inspiration_version_apply') {
       const { recoverMcpInspirationAdoption } = await import('./inspiration-adoption')
       const result = await recoverMcpInspirationAdoption(await readAuthorizedWorkspace(this.auth), row.id)
+      if (result) return { state: 'committed', result, operationId: row.id }
+    }
+    if (row.name === 'storyforge_work_inspiration_prompt_change') {
+      const { recoverMcpInspirationPromptChange } = await import('./inspiration-prompt')
+      const result = await recoverMcpInspirationPromptChange(await readAuthorizedWorkspace(this.auth), row.id)
       if (result) return { state: 'committed', result, operationId: row.id }
     }
     if (row.name === 'storyforge_work_creative_rules_write') {
@@ -5356,6 +5366,12 @@ export class McpApplication {
       const prepared = await previewMcpInspirationAdoption(await readAuthorizedWorkspace(this.auth), command.args)
       pending.inspiration = prepared.review
       pending.inspirationApprovalHash = prepared.approvalHash
+    }
+    if (command.name === 'storyforge_work_inspiration_prompt_read' || command.name === 'storyforge_work_inspiration_prompt_change') {
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const native = await import('./inspiration-prompt')
+      pending.inspiration = (command.name === 'storyforge_work_inspiration_prompt_read'
+        ? await native.readMcpInspirationPrompt(owner, command.args) : await native.previewMcpInspirationPromptChange(owner, command.args)).review
     }
     if (command.name === 'storyforge_work_creative_rules_read' || command.name === 'storyforge_work_creative_rules_write') {
       const owner = await readAuthorizedWorkspace(this.auth)
@@ -8589,6 +8605,17 @@ export class McpApplication {
       const { applyMcpInspirationVersion } = await import('./inspiration-adoption')
       const result = await applyMcpInspirationVersion(owner, this.auth, command.args, row.id, pending.inspirationApprovalHash)
       return { state: 'committed', result }
+    }
+    if (command.name === 'storyforge_work_inspiration_prompt_read') {
+      const { readMcpInspirationPrompt } = await import('./inspiration-prompt')
+      const { content } = await readMcpInspirationPrompt(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const attachment = await this.attachments.add(new Blob([content], { type: 'application/json' }), 'storyforge-inspiration-prompt.json', this.auth.signal)
+      return { state: 'completed', result: { attachment } }
+    }
+    if (command.name === 'storyforge_work_inspiration_prompt_change') {
+      const { changeMcpInspirationPrompt } = await import('./inspiration-prompt')
+      return { state: 'committed', result: await changeMcpInspirationPrompt(owner, this.auth, command.args, row.id) }
     }
     if (command.name === 'storyforge_work_inspiration_start') {
       const { startMcpInspiration } = await import('./inspiration')

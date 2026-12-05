@@ -3,6 +3,8 @@ import { createPromptExecutionRequestV1, type PromptTemplateSelectionV1 } from '
 import { acknowledgePendingEditFailureV1, capturePendingEditFailureV1, coordinatePendingEditV1, flushPendingEditsV1, registerPendingDraftFlusherV1 } from '../lib/authoring/pending-edit-coordinator'
 import { resolveInspirationPromptSelectionV1, selectInspirationPromptTemplateV1 as selectTemplate,
   type InspirationPromptChoiceV1, type InspirationPromptConfigModuleV1, type InspirationPromptConfigV1 } from '../lib/inspiration/prompt-config'
+import { readInspirationPromptTextDraftV1 as readTextDraft, writeInspirationPromptTextDraftV1 as writeTextDraft,
+  type InspirationPromptTextDraftV1 as TextDraft } from '../lib/inspiration/prompt-draft'
 import type { Project } from '../lib/types'
 import type { InspirationWorkspace } from '../lib/types/inspiration-workspace'
 import type { PromptTemplate } from '../lib/types/prompt'
@@ -11,7 +13,6 @@ import { readOwnedRows } from '../lib/workspace/scope'
 import { useInspirationWorkspaceStore } from '../stores/inspiration-workspace'
 import { usePromptStore } from '../stores/prompt'
 
-type TextDraft = { baseTemplateHash: string; system: string | null; user: string | null }
 type Cursor = Pick<InspirationWorkspace, 'id' | 'promptConfig'> | null
 type View = {
   key: string; selection: PromptTemplateSelectionV1; choice: InspirationPromptChoiceV1
@@ -21,32 +22,6 @@ const message = (cause: unknown) => cause instanceof Error ? cause.message : Str
 const asTemplate = (selection: PromptTemplateSelectionV1): PromptTemplate => ({
   ...selection.template, id: selection.template.id ?? undefined, isActive: false,
 })
-function readDraftEnvelope(key: string): Record<string, unknown> {
-  const value: unknown = JSON.parse(localStorage.getItem(key) ?? '{}')
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('灵感草稿无法完整读取，原数据保留')
-  return value as Record<string, unknown>
-}
-function draftMap(envelope: Record<string, unknown>): Record<string, unknown> {
-  const value = envelope.promptDrafts ?? {}
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('灵感模板草稿无法完整读取，原数据保留')
-  return value as Record<string, unknown>
-}
-function readTextDraft(key: string, module: InspirationPromptConfigModuleV1): TextDraft | null {
-  const value = draftMap(readDraftEnvelope(key))[module]
-  if (value === undefined) return null
-  const draft = value as TextDraft
-  if (!draft || typeof draft.baseTemplateHash !== 'string'
-    || (draft.system !== null && typeof draft.system !== 'string')
-    || (draft.user !== null && typeof draft.user !== 'string')) throw new Error('灵感模板草稿无法完整读取，原数据保留')
-  return draft
-}
-function writeTextDraft(key: string, module: InspirationPromptConfigModuleV1, draft: TextDraft | null) {
-  const envelope = readDraftEnvelope(key), drafts = { ...draftMap(envelope) }
-  if (draft) drafts[module] = draft
-  else delete drafts[module]
-  localStorage.setItem(key, JSON.stringify({ ...envelope, promptDrafts: drafts }))
-}
-
 /** Work-owned selection uses the existing CAS writer; only temporary text lives in the existing UI draft. */
 export function useInspirationPromptConfig(project: Project, module: InspirationPromptConfigModuleV1 | null) {
   const scope = useMemo<WorkspaceScope | null>(() => project.id != null && project.activeWorldId != null && project.activeWorkId != null

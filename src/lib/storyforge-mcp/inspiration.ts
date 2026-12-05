@@ -1,5 +1,6 @@
 import type { Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
+import { worldModulePath } from '../../components/world-engine/navigation'
 import { useBackupStore } from '../../stores/backup'
 import { readInspirationWorkspaceV1, useInspirationWorkspaceStore } from '../../stores/inspiration-workspace'
 import { usePromptStore } from '../../stores/prompt'
@@ -20,6 +21,7 @@ import { buildInspirationMarkdownV1 } from '../inspiration/export-result'
 import { buildInspirationUserRequestV1, INSPIRATION_PREPARATION_MODES, INSPIRATION_PREPARATION_MODULES,
   inspirationDirectionIndexFromRequest, inspirationPreparationModeFromRequest, isInspirationPreparationMode, parseInspirationPreparationDraft } from '../inspiration/preparation'
 import { resolveInspirationPromptSelectionV1 } from '../inspiration/prompt-config'
+import { inspirationDraftStorageKeyV1, readInspirationPromptTextDraftV1 } from '../inspiration/prompt-draft'
 import { latestInspirationVersion, parseInspirationFragments, parseInspirationVersions } from '../inspiration/workspace'
 import type { InspirationResultMode, InspirationWorkspace } from '../types/inspiration-workspace'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
@@ -43,10 +45,16 @@ const badInput = (message: string) => new McpActionError('invalid_input', messag
 const masterSkill = (mode: InspirationResultMode) => isInspirationPreparationMode(mode) ? 'inspiration.prepare' as const : 'inspiration.reverse' as const
 const fullMode = (owner: Owner) => owner.project.enableMultiWorld ? 'multiworld' as const : 'single' as const
 export const inspirationMcpModelCategory = AGENT_ROLE_CATEGORIES.inspiration
+export const inspirationMcpPath = (owner: Owner) => owner.project.workspacePurpose === 'world-engine'
+  ? worldModulePath(owner.scope.projectId, 'inspiration') : workPath(owner, 'inspiration')
+
+export function assertMcpInspirationOwner(owner: Owner) {
+  if (owner.project.workspacePurpose !== 'world-engine') assertMcpOriginalAppendOwner(owner)
+}
 
 export interface McpInspirationApproval {
   title: string
-  action: 'add' | 'remove' | 'fragment' | 'version' | 'export' | 'apply' | 'generate' | 'response' | 'candidate' | 'revise' | 'adopt' | 'reject'
+  action: 'add' | 'remove' | 'fragment' | 'version' | 'export' | 'apply' | 'generate' | 'response' | 'candidate' | 'revise' | 'adopt' | 'reject' | 'prompt-read' | 'prompt-change'
   mode?: InspirationResultMode
   template?: { name: string; hash: string }
   runId?: number
@@ -60,7 +68,7 @@ function workspaceRevision(owner: Owner, row: InspirationWorkspace | null) {
 }
 
 async function readWorkspace(owner: Owner) {
-  assertMcpOriginalAppendOwner(owner)
+  assertMcpInspirationOwner(owner)
   const row = await readInspirationWorkspaceV1(owner.scope)
   return { row, fragments: parseInspirationFragments(row?.fragments), versions: parseInspirationVersions(row?.versions), expectedRevision: workspaceRevision(owner, row) }
 }
@@ -76,7 +84,7 @@ export async function listMcpInspiration(owner: Owner, input: List) {
       contentHash: hash(version), createdAt: version.createdAt })),
     nextFragmentOffset: fragmentOffset + pageSize < fragments.length ? fragmentOffset + pageSize : null,
     nextVersionOffset: versionOffset + pageSize < versions.length ? versionOffset + pageSize : null,
-    modes: [...INSPIRATION_PREPARATION_MODES, fullMode(owner)], path: workPath(owner, 'inspiration') }
+    modes: [...INSPIRATION_PREPARATION_MODES, fullMode(owner)], path: inspirationMcpPath(owner) }
 }
 
 export async function readMcpInspirationItem(owner: Owner, { id, kind, contentHash }: Item) {
@@ -128,10 +136,10 @@ export async function previewMcpInspirationFragment(owner: Owner, input: Fragmen
 }
 
 export async function recoverMcpInspirationFragment(owner: Owner, operationId: string) {
-  assertMcpOriginalAppendOwner(owner)
+  assertMcpInspirationOwner(owner)
   const proof = await readMcpSnapshotAuthorProof(owner, operationId)
   const change = proof?.receipt.inspirationFragmentChange
-  return change && { ...change, path: workPath(owner, 'inspiration') }
+  return change && { ...change, path: inspirationMcpPath(owner) }
 }
 
 export async function changeMcpInspirationFragment(owner: Owner, auth: McpAuthorization, input: FragmentChange, operationId: string) {
@@ -162,7 +170,7 @@ export async function changeMcpInspirationFragment(owner: Owner, auth: McpAuthor
   return proof
 }
 
-async function preparePrompt(input: Start, row: InspirationWorkspace | null) {
+async function preparePrompt(owner: Owner, input: Start, row: InspirationWorkspace | null) {
   const store = usePromptStore.getState()
   if (!store.loaded) await store.init()
   const mode = input.mode
@@ -173,8 +181,10 @@ async function preparePrompt(input: Start, row: InspirationWorkspace | null) {
     return createPromptExecutionRequestV1({ moduleKey, selection: { template, templateHash } })
   }
   const moduleKey = mode === 'multiworld' ? 'inspiration.reverse.multiworld' : 'inspiration.reverse'
-  const { selection, parameters } = await resolveInspirationPromptSelectionV1(moduleKey, usePromptStore.getState().templates, row?.promptConfig)
-  return createPromptExecutionRequestV1({ moduleKey, selection, parameterValues: parameters })
+  const { selection, parameters } = await resolveInspirationPromptSelectionV1(moduleKey, await db.promptTemplates.where('moduleKey').equals(moduleKey).toArray(), row?.promptConfig)
+  const draft = readInspirationPromptTextDraftV1(inspirationDraftStorageKeyV1(owner.scope), moduleKey)
+  if (draft && draft.baseTemplateHash !== selection.templateHash) throw changed()
+  return createPromptExecutionRequestV1({ moduleKey, selection, parameterValues: parameters, systemOverride: draft?.system, userOverride: draft?.user })
 }
 
 export async function previewMcpInspirationStart(owner: Owner, input: Start) {
@@ -192,22 +202,23 @@ export async function previewMcpInspirationStart(owner: Owner, input: Start) {
     const comparison = latestInspirationVersion(versions, comparisonMode)
     if (!comparison || !parseInspirationPreparationDraft(comparison.resultJson, comparisonMode).proposals[directionIndex - 1]) throw changed()
   }
-  const prompt = await preparePrompt(input, row)
+  const prompt = await preparePrompt(owner, input, row)
   const review: McpInspirationApproval = { title: owner.work.title, action: 'generate', mode: input.mode, proposedText: instruction,
     template: { name: prompt.selection!.template.name, hash: prompt.selection!.templateHash },
-    originals: selected.map(({ label, sourceKind, text }) => ({ label: label || sourceKind, text })) }
+    originals: selected.map(({ label, sourceKind, text }) => ({ label: label || sourceKind, text })),
+    originalText: prompt.systemOverride != null || prompt.userOverride != null ? JSON.stringify({ system: prompt.systemOverride, user: prompt.userOverride }, null, 2) : undefined }
   return { instruction, review, prompt, approvalHash: hash({ expectedRevision, instruction, prompt }) }
 }
 
 export async function getMcpInspirationRun(owner: Owner, runId: number, expectedLastSequence?: number) {
-  assertMcpOriginalAppendOwner(owner)
+  assertMcpInspirationOwner(owner)
   const snapshot = await readAgentRunV1(owner.scope, runId).catch(() => { throw mcpUnavailable() })
   const skill = snapshot.contract.executionBindings?.[0]?.skillId
   if (skill !== 'inspiration.prepare' && skill !== 'inspiration.reverse') throw mcpUnavailable()
   const run = await readMcpMasterAuthoringRun(owner, skill, runId, expectedLastSequence)
   const mode = run.candidate?.payload.mode ?? (skill === 'inspiration.prepare'
     ? inspirationPreparationModeFromRequest(run.task.instruction) : run.task.instruction.includes('灵感反推模式=multiworld') ? 'multiworld' : 'single')
-  return { ...run, summary: { ...run.summary, mode, fragmentIds: run.task.inspirationFragmentIds ?? [], path: workPath(owner, 'inspiration') } }
+  return { ...run, summary: { ...run.summary, mode, fragmentIds: run.task.inspirationFragmentIds ?? [], path: inspirationMcpPath(owner) } }
 }
 
 export async function recoverMcpInspirationStart(owner: Owner, runId: number) {
@@ -264,10 +275,10 @@ export async function previewMcpInspirationCandidate(owner: Owner, input: RunCha
 }
 
 export async function recoverMcpInspirationCandidate(owner: Owner, runId: number, operationId: string) {
-  assertMcpOriginalAppendOwner(owner)
+  assertMcpInspirationOwner(owner)
   const edited = await readMcpSnapshotAuthorProof(owner, operationId)
   if (edited?.receipt.inspirationCandidateRevision?.runId === runId) {
-    return { state: 'candidate_ready' as const, result: { ...edited.receipt.inspirationCandidateRevision, path: workPath(owner, 'inspiration') } }
+    return { state: 'candidate_ready' as const, result: { ...edited.receipt.inspirationCandidateRevision, path: inspirationMcpPath(owner) } }
   }
   const { summary, snapshot, candidate, step } = await getMcpInspirationRun(owner, runId)
   if (candidate?.event.id == null || snapshot.run.conversationId == null || !await hasMcpMasterAuthorDecision(owner, {

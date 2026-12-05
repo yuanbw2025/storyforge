@@ -58,6 +58,7 @@ export interface SnapshotAuthorEditReceiptV1 {
   inspirationCandidateRevision?: { runId: number; previousCandidateHash: string; candidateHash: string }
   inspirationVersionAdoption?: { versionId: string; versionHash: string; mode: 'single' | 'multiworld';
     records: { table: 'worldviews' | 'histories' | 'storyCores' | 'characters' | 'worldGroups'; id: number; fields: string[] }[] }
+  inspirationPromptChange?: { module: 'inspiration.reverse' | 'inspiration.reverse.multiworld'; kind: 'bound' | 'follow-default'; configurationRevision: number; selectionHash: string }
   creativeRulesChange?: { recordId: number; fields: string[]; expectedRevision: string }
   creativeRulesCandidateRevision?: { runId: number; previousCandidateHash: string; candidateHash: string }
   characterRevisionSelection?: { runId: number; candidateHash: string; outlineNodeIds: number[] }
