@@ -1,3 +1,4 @@
+import {getLang as getSfDisplayLocale} from "../../i18n"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -74,7 +75,7 @@ function Status({ owner, compact = false }: { owner: BackupOwner; compact?: bool
     })
   }
   const latest = status?.lastSuccessAt != null
-    ? '最近可核对的自动快照：' + new Date(status.lastSuccessAt).toLocaleString('zh-CN')
+    ? '最近可核对的自动快照：' + new Date(status.lastSuccessAt).toLocaleString(getSfDisplayLocale())
     : '尚无可核对的自动快照。'
   return <aside data-auto-backup-notice role={problem ? 'alert' : 'status'} aria-label={sfProjectCopy.text("/source_6455059ad3f592b1e9a92749")}
     className={compact

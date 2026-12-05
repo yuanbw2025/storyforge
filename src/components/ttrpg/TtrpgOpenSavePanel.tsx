@@ -1,3 +1,4 @@
+import {getLang as getSfDisplayLocale} from "../../i18n"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
@@ -49,7 +50,7 @@ export default function TtrpgOpenSavePanel(props: {
       </div>
       <ul className="space-y-2">
         {props.checkpoints.filter(row => row.sessionId === props.session.id).map(row => <li key={row.id} className="flex flex-wrap items-center gap-2">
-          <span>{row.name} · {new Date(row.createdAt).toLocaleString('zh-CN')}</span>
+          <span>{row.name} · {new Date(row.createdAt).toLocaleString(getSfDisplayLocale())}</span>
           <button disabled={row.id == null} onClick={() => void run(() => props.onRestoreCheckpoint(row.id!), '已建立恢复分支。')} aria-label={sfProjectCopy2.text("/source_7af002381407c4c65d353812", {p0: (`${(row.name)}`)})}><SfProjectMessage id="/source_defd452ac99255391f510728" /></button>
         </li>)}
       </ul>

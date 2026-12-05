@@ -1,3 +1,4 @@
+import {getLang as getSfDisplayLocale} from "../../i18n"
 import { useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
@@ -57,7 +58,7 @@ const EMPTY_ACKNOWLEDGEMENT: TextOpenWorldCreatorPreflightAcknowledgementV1 = {
 }
 
 function formatTokens(value: number): string {
-  return new Intl.NumberFormat('zh-CN').format(value)
+  return new Intl.NumberFormat(getSfDisplayLocale()).format(value)
 }
 
 function formatDuration(milliseconds: number): string {

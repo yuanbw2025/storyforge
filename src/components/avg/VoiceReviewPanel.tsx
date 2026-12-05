@@ -1,3 +1,4 @@
+import {getLang as getSfDisplayLocale,useTranslation as useSfFormatLocale} from "../../i18n"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
@@ -48,7 +49,9 @@ function ChoiceSummary({ row }: { row: ProductBuildArtifactRecordV1 }) {
 
 type VoiceMeasurement = Awaited<ReturnType<typeof readAvgVoiceCandidateV3>>['payload']['measurement']
 function VoiceMeasurementSummary({ label, measurement }: { label: string; measurement: VoiceMeasurement }) {
-  return <p><SfProjectMessage id="/source_4e355a7ee683a29c72517ecb" params={{p0: (label), p1: (measurement.sourceSampleRateHz.toLocaleString('zh-CN')), p2: (measurement.decodedSampleRateHz.toLocaleString('zh-CN')), p3: (measurement.channelCount), p4: (measurement.integratedLufs.toFixed(1)), p5: (measurement.truePeakDbtp.toFixed(1))}} /></p>
+  useSfFormatLocale()
+
+  return <p><SfProjectMessage id="/source_4e355a7ee683a29c72517ecb" params={{p0: (label), p1: (measurement.sourceSampleRateHz.toLocaleString(getSfDisplayLocale())), p2: (measurement.decodedSampleRateHz.toLocaleString(getSfDisplayLocale())), p3: (measurement.channelCount), p4: (measurement.integratedLufs.toFixed(1)), p5: (measurement.truePeakDbtp.toFixed(1))}} /></p>
 }
 
 /** A single selected clip owns the bytes/URL and native playback generation.

@@ -1,3 +1,4 @@
+import {getLang as getSfDisplayLocale} from "../../i18n"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 /**
@@ -63,7 +64,7 @@ export default function CloudBackupCard({ projectId, onImported }: Props) {
   }
   const handleRestoreRevision = async (rev: GistRevisionMeta) => {
     if (!proj?.gistId) return
-    const when = new Date(rev.committedAt).toLocaleString('zh-CN')
+    const when = new Date(rev.committedAt).toLocaleString(getSfDisplayLocale())
     const ok = await dialog.confirm({
       title: `恢复 ${when} 这一版？`,
       message: '将新建一个项目，不会覆盖当前项目。',
@@ -135,7 +136,7 @@ export default function CloudBackupCard({ projectId, onImported }: Props) {
           <label className="flex items-center gap-2 text-xs text-text-secondary cursor-pointer"><SfProjectMessage id="/source_53859c6582190758c4415ba1" params={{p0: (<input type="checkbox" checked={autoBackup} onChange={e => setAutoBackup(e.target.checked)} className="accent-sky-400" />)}} /></label>
 
           {proj?.lastBackupAt && (
-            <p className="text-[11px] text-text-muted"><SfProjectMessage id="/source_2fac4f8ba64fa4b0f38be646" params={{p0: (new Date(proj.lastBackupAt).toLocaleString('zh-CN'))}} /></p>
+            <p className="text-[11px] text-text-muted"><SfProjectMessage id="/source_2fac4f8ba64fa4b0f38be646" params={{p0: (new Date(proj.lastBackupAt).toLocaleString(getSfDisplayLocale()))}} /></p>
           )}
 
           {backups && (
@@ -146,7 +147,7 @@ export default function CloudBackupCard({ projectId, onImported }: Props) {
                 <button key={b.gistId} onClick={() => handleRestore(b.gistId, b.description || b.filename)}
                   className="w-full text-left px-2 py-1.5 rounded hover:bg-bg-hover text-xs">
                   <div className="text-text-primary truncate">{b.description || b.filename}</div>
-                  <div className="text-[10px] text-text-muted"><SfProjectMessage id="/source_50f2ee34beb3fdce409b092f" params={{p0: (new Date(b.updatedAt).toLocaleString('zh-CN'))}} /></div>
+                  <div className="text-[10px] text-text-muted"><SfProjectMessage id="/source_50f2ee34beb3fdce409b092f" params={{p0: (new Date(b.updatedAt).toLocaleString(getSfDisplayLocale()))}} /></div>
                 </button>
               ))}
             </div>
@@ -163,7 +164,7 @@ export default function CloudBackupCard({ projectId, onImported }: Props) {
                   <button key={rev.version} onClick={() => handleRestoreRevision(rev)} disabled={busy}
                     className="w-full text-left px-2 py-1.5 rounded hover:bg-bg-hover text-xs disabled:opacity-50 flex items-center justify-between gap-2">
                     <span className="flex items-center gap-1.5">
-                      <span className="text-text-primary">{new Date(rev.committedAt).toLocaleString('zh-CN')}</span>
+                      <span className="text-text-primary">{new Date(rev.committedAt).toLocaleString(getSfDisplayLocale())}</span>
                       {i === 0 && <span className="text-[10px] px-1 rounded bg-sky-500/20 text-sky-400"><SfProjectMessage id="/source_569af1a47dbdf05386a101de" /></span>}
                     </span>
                     <span className="text-[10px] text-text-muted shrink-0">

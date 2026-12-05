@@ -1,3 +1,4 @@
+import {getLang as getSfDisplayLocale} from "../i18n"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../i18n/project-copy-react"
@@ -61,7 +62,7 @@ export default function TtrpgCommunityPage({ embedded = false }: { embedded?: bo
           <small><SfProjectMessage id="/source_9fefd5cb8c8dc2d52c8e9545" /></small>
         </div></article>)}</div>
       {savesError && <div className="sf-community-error" role="alert"><p><SfProjectMessage id="/source_0e60ea5456b24b6d9cf0a48b" params={{p0: (savesError)}} /></p><button onClick={() => setSavesAttempt(attempt => attempt + 1)}><SfProjectMessage id="/source_e08dcf4eedf885a82bbfcebd" /></button></div>}
-      {sessions.length > 0 && <section className="sf-community-saves" aria-label={sfProjectCopy.text("/source_e3b5ed22b6d1bbecd8ede21f")}><h2><SfProjectMessage id="/source_59090672a28112b508aff6ea" /></h2>{sessions.map(session => <Link key={session.id} to={`/ttrpg/play?project=${session.projectId}&work=${session.workId}&session=${session.id}`}><div><strong>{session.title}</strong><small>{session.parentSessionId != null ? <SfProjectMessage2 id="/source_93a83935c2d362595d18ca2f" /> : ''}{new Date(session.updatedAt).toLocaleString('zh-CN')}</small></div><ArrowRight size={18} /></Link>)}</section>}
+      {sessions.length > 0 && <section className="sf-community-saves" aria-label={sfProjectCopy.text("/source_e3b5ed22b6d1bbecd8ede21f")}><h2><SfProjectMessage id="/source_59090672a28112b508aff6ea" /></h2>{sessions.map(session => <Link key={session.id} to={`/ttrpg/play?project=${session.projectId}&work=${session.workId}&session=${session.id}`}><div><strong>{session.title}</strong><small>{session.parentSessionId != null ? <SfProjectMessage2 id="/source_93a83935c2d362595d18ca2f" /> : ''}{new Date(session.updatedAt).toLocaleString(getSfDisplayLocale())}</small></div><ArrowRight size={18} /></Link>)}</section>}
       <footer><SfProjectMessage id="/source_c721f5e70e513c1ce6f72306" /></footer>
     </Content>
   </div>

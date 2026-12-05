@@ -1,3 +1,4 @@
+import {getLang as getSfDisplayLocale,useTranslation as useSfFormatLocale} from "../../i18n"
 import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
@@ -87,7 +88,7 @@ const PURPOSE_ORDER: ReadonlyArray<TextOpenWorldPlayerCheckpointV1['purpose']> =
 
 function formatTimestamp(timestamp: number): string {
   if (!Number.isFinite(timestamp) || timestamp < 0) return '时间未知'
-  return new Intl.DateTimeFormat('zh-CN', {
+  return new Intl.DateTimeFormat(getSfDisplayLocale(), {
     year: 'numeric', month: '2-digit', day: '2-digit',
     hour: '2-digit', minute: '2-digit', hour12: false,
   }).format(new Date(timestamp))
@@ -516,6 +517,8 @@ function VersionPanel(props: {
   onPreview?: (targetProductReleaseId: number) => Promise<TextOpenWorldSaveMigrationPreviewV1>
   onMigrate?: (targetProductReleaseId: number, expectedPreviewHash: string) => Promise<unknown>
 }) {
+  useSfFormatLocale()
+
   const [preview, setPreview] = useState<TextOpenWorldSaveMigrationPreviewV1 | null>(null)
   const [acknowledged, setAcknowledged] = useState(false)
   const [pending, setPending] = useState(false)

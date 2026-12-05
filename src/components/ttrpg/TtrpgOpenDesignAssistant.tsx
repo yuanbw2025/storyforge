@@ -1,3 +1,4 @@
+import {getLang as getSfDisplayLocale} from "../../i18n"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
@@ -156,7 +157,7 @@ const statusLabels: Record<string, string> = { planned: sfDisplayCopy.text("/sou
       <fieldset><legend><SfProjectMessage id="/source_c4f677680da062896c2586da" /></legend>{design.TTRPG_OPEN_AUTHORING_DESIGN_SECTIONS_V1.map(key => <label className="ttrpg-check" key={key}>
         <input type="checkbox" checked={sections.includes(key)} onChange={event => { mark(); setRequestDirty(true); setSections(previous => event.target.checked ? [...previous, key] : previous.filter(item => item !== key)) }}/>{labels[key]}</label>)}</fieldset>
       {missingInitialFacts && <p><SfProjectMessage id="/source_ed91dc0dccf894c282e3edef" /></p>}
-      <p><SfProjectMessage id="/source_a03b4c351d71d0ed8c113740" params={{p0: (design.ttrpgOpenDesignOutputBudgetV1(sections).toLocaleString('zh-CN'))}} /></p>
+      <p><SfProjectMessage id="/source_a03b4c351d71d0ed8c113740" params={{p0: (design.ttrpgOpenDesignOutputBudgetV1(sections).toLocaleString(getSfDisplayLocale()))}} /></p>
       <button className="lf-action lf-action-primary" type="button" disabled={!instruction.trim() || !sections.length || missingInitialFacts || runs.some(item => !terminal.has(item.status))} onClick={generate}><SfProjectMessage id="/source_fa43e9dbca76568a61c435f7" /></button>
       {runs.some(item => !terminal.has(item.status)) && <p><SfProjectMessage id="/source_e47123b1472a9e2ce49f0ae1" /></p>}
       {pending && <button className="lf-action" type="button" onClick={() => {
@@ -171,7 +172,7 @@ const statusLabels: Record<string, string> = { planned: sfDisplayCopy.text("/sou
     {busy && <p role="status"><SfProjectMessage id="/source_6e24cb95c06a554a165575db" params={{p0: (controller.current && <button className="lf-action" type="button" onClick={() => controller.current?.abort()}><SfProjectMessage id="/source_0f505fbcf67e5bd4f2cc12d8" /></button>)}} /></p>}
     {loading && <p role="status"><SfProjectMessage id="/source_a314960cb3e53aedc6ac1f08" /></p>}
     {selectedRun && <p><SfProjectMessage id="/source_824384eabe47548922b5c10e" params={{p0: (statusLabels[selectedRun.status] ?? selectedRun.status)}} /></p>}
-    {selectedRun && frozenOutputBudget != null && <p><SfProjectMessage id="/source_6efc638857ba4cdbaa3c6a52" params={{p0: (frozenOutputBudget.toLocaleString('zh-CN'))}} /></p>}
+    {selectedRun && frozenOutputBudget != null && <p><SfProjectMessage id="/source_6efc638857ba4cdbaa3c6a52" params={{p0: (frozenOutputBudget.toLocaleString(getSfDisplayLocale()))}} /></p>}
     {raw != null && <details><summary><SfProjectMessage id="/source_7e793bda8f3cd2f2f2b25cbb" /></summary><pre className="ttrpg-design-json">{raw}</pre>
       <button className="lf-action" type="button" onClick={() => downloadTextFile(raw, `跑团设计请求-${selectedId}-原始回答.txt`, 'text/plain')}><SfProjectMessage id="/source_04f77438152460b91c6f617c" /></button></details>}
     {review && !adoption && <>

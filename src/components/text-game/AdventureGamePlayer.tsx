@@ -1,3 +1,4 @@
+import {getLang as getSfDisplayLocale} from "../../i18n"
 import { ProjectCopyMessage as SfProjectMessage5, useProjectCopy as useSfProjectCopy3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy2 } from "../../i18n/project-copy-react"
@@ -155,7 +156,7 @@ function gauge(value: number, minimum: number, maximum: number): number {
 }
 
 function formatTime(value: number): string {
-  return new Intl.DateTimeFormat('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).format(value)
+  return new Intl.DateTimeFormat(getSfDisplayLocale(), { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).format(value)
 }
 
 function currentBrowserEnvironment() {

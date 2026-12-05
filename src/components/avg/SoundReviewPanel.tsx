@@ -1,3 +1,4 @@
+import {getLang as getSfDisplayLocale} from "../../i18n"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
@@ -95,8 +96,8 @@ function CurrentSoundReview({ scope, productionId, raw, processed, processingReq
     {selected && <><h5><SfProjectMessage id="/source_968f4c95ee5ccacd1cbd64e9" params={{p0: (selected.payload.requirement.template.purpose)}} /></h5>
       {processed && <p><SfProjectMessage id="/source_217671fe7c6fc968ebee154b" /></p>}
       <p><SfProjectMessage id="/source_e8669f98c81fc62ba30ee9f2" params={{p0: (selected.measurement.durationMs), p1: (selected.measurement.channelCount)}} /></p>
-      {processed && selected.originalMeasurement && <p><SfProjectMessage id="/source_3b9c25530347b4afb248606f" params={{p0: (selected.originalMeasurement.decodedSampleRateHz.toLocaleString('zh-CN')), p1: (selected.originalMeasurement.integratedLufs.toFixed(1)), p2: (selected.originalMeasurement.truePeakDbtp.toFixed(1))}} /></p>}
-      <p><SfProjectMessage id="/source_78edd044531af3a3c9b4dc70" params={{p0: (processed ? '当前加工版本' : '当前原始版本'), p1: (selected.measurement.decodedSampleRateHz.toLocaleString('zh-CN')), p2: (selected.measurement.integratedLufs.toFixed(1)), p3: (selected.measurement.truePeakDbtp.toFixed(1)), p4: ('loopSeamDbfs' in selected.measurement && <><SfProjectMessage id="/source_3ab5dcde64e699aac1338c10" params={{p0: (selected.measurement.loopSeamDbfs.toFixed(1))}} /></>)}} /></p>
+      {processed && selected.originalMeasurement && <p><SfProjectMessage id="/source_3b9c25530347b4afb248606f" params={{p0: (selected.originalMeasurement.decodedSampleRateHz.toLocaleString(getSfDisplayLocale())), p1: (selected.originalMeasurement.integratedLufs.toFixed(1)), p2: (selected.originalMeasurement.truePeakDbtp.toFixed(1))}} /></p>}
+      <p><SfProjectMessage id="/source_78edd044531af3a3c9b4dc70" params={{p0: (processed ? '当前加工版本' : '当前原始版本'), p1: (selected.measurement.decodedSampleRateHz.toLocaleString(getSfDisplayLocale())), p2: (selected.measurement.integratedLufs.toFixed(1)), p3: (selected.measurement.truePeakDbtp.toFixed(1)), p4: ('loopSeamDbfs' in selected.measurement && <><SfProjectMessage id="/source_3ab5dcde64e699aac1338c10" params={{p0: (selected.measurement.loopSeamDbfs.toFixed(1))}} /></>)}} /></p>
       <p><SfProjectMessage id="/source_10927381b3e8f5d553c46939" /></p>
       <p><SfProjectMessage id="/source_2c5a4b2af2b69e764c1bbb6d" params={{p0: (selected.asset.license), p1: (selected.payload.requirement.dispatch.operation === 'import-licensed-audio' && <a href={selected.payload.requirement.dispatch.source.publisherPage} target="_blank" rel="noreferrer"><SfProjectMessage id="/source_f0019c94355ffb43b305aa70" /></a>)}} /></p>
       {audioMode === 'candidate' && <SoundAuditionPlayer sourceKey={selected.sourceKey} data={selected.data} assetKey={selected.asset.assetKey} contentHash={selected.asset.contentHash}

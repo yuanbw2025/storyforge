@@ -1,3 +1,4 @@
+import {getLang as getSfDisplayLocale} from "../../i18n"
 import { useProjectCopy as useSfDisplayCopy2 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
@@ -747,7 +748,7 @@ function BackupTab({ project }: Props) {
   const handleCreate = async () => {
     setCreating(true)
     try {
-      await createSnapshot(project.id!, label.trim() || `手动备份 ${new Date().toLocaleString('zh-CN')}`, 'manual', project.workspaceUid)
+      await createSnapshot(project.id!, label.trim() || `手动备份 ${new Date().toLocaleString(getSfDisplayLocale())}`, 'manual', project.workspaceUid)
       toast.success('快照创建成功')
       setListError('')
       setLabel(''); setShowForm(false)
@@ -817,7 +818,7 @@ function BackupTab({ project }: Props) {
           <div key={snap.id} className="bg-bg-surface border border-border rounded-lg p-3 flex items-center gap-3">
             <div className="flex-1 min-w-0">
               <p className="text-sm font-medium text-text-primary truncate">{snap.label}</p>
-              <p className="text-xs text-text-muted">{new Date(snap.createdAt).toLocaleString('zh-CN')}</p>
+              <p className="text-xs text-text-muted">{new Date(snap.createdAt).toLocaleString(getSfDisplayLocale())}</p>
             </div>
             <div className="flex items-center gap-1.5 shrink-0">
               <button

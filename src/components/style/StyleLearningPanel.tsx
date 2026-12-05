@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage4, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
@@ -23,7 +24,7 @@ interface Props {
 
 /** 可作为文风语料的章节状态:用户亲手打磨过的 */
 const CORPUS_STATUSES: ChapterStatus[] = ['revised', 'polished', 'final']
-const STATUS_LABEL: Record<string, string> = { revised: '已修改', polished: '已润色', final: '定稿' }
+
 
 function formatRecordedSampleCount(value: unknown): string {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0
@@ -32,6 +33,9 @@ function formatRecordedSampleCount(value: unknown): string {
 }
 
 export default function StyleLearningPanel({ project }: Props) {
+ const sfDisplayCopy=useSfDisplayCopy()
+const STATUS_LABEL: Record<string, string> = { revised: sfDisplayCopy.text("/source_d7170475b77e02d63efc16e6"), polished: sfDisplayCopy.text("/source_61855e098944d3124956d3f1"), final: sfDisplayCopy.text("/source_7f2a0520efffc2491a351dab") }
+
   const sfProjectCopy2 = useSfProjectCopy2()
 
   const sfProjectCopy = useSfProjectCopy()

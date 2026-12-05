@@ -1,3 +1,4 @@
+import {getLang as getSfDisplayLocale,useTranslation as useSfFormatLocale} from "../../../i18n"
 import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
 import { useImportStatusStore } from '../../../stores/import-status'
 import { Info, AlertTriangle, XCircle, CheckCircle2 } from 'lucide-react'
@@ -18,6 +19,8 @@ const COLORS: Record<ImportLogLevel, string> = {
 
 /** 滚动活动日志，仅展示内存里的最近 200 条（DB 里有完整归档） */
 export default function ImportActivityLog() {
+  useSfFormatLocale()
+
   const activity = useImportStatusStore(s => s.activity)
   if (activity.length === 0) return null
 
@@ -31,7 +34,7 @@ export default function ImportActivityLog() {
         {activity.map(entry => {
           const Icon = ICONS[entry.level]
           const color = COLORS[entry.level]
-          const time = new Date(entry.time).toLocaleTimeString('zh-CN', { hour12: false })
+          const time = new Date(entry.time).toLocaleTimeString(getSfDisplayLocale(), { hour12: false })
           return (
             <div key={entry.id} className={`flex items-start gap-2 text-xs ${color}`}>
               <Icon className="w-3 h-3 mt-0.5 flex-shrink-0" />

@@ -1,3 +1,4 @@
+import {getLang as getSfDisplayLocale,useTranslation as useSfFormatLocale} from "../../i18n"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
@@ -40,7 +41,7 @@ function compactHash(value: string): string {
 }
 
 function formatNumber(value: number): string {
-  return new Intl.NumberFormat('zh-CN').format(value)
+  return new Intl.NumberFormat(getSfDisplayLocale()).format(value)
 }
 
 function formatDuration(milliseconds: number): string {
@@ -60,6 +61,8 @@ function defaultRightsNote(basis: TextOpenWorldSourceRightsBasisV1): string {
 }
 
 export function TextOpenWorldCreatorProductionStart(props: TextOpenWorldCreatorProductionStartProps) {
+  useSfFormatLocale()
+
   const brief = props.session.confirmedBrief
   const [rightsBasis, setRightsBasis] = useState<TextOpenWorldSourceRightsBasisV1 | ''>('')
   const [rightsNote, setRightsNote] = useState('')

@@ -1,3 +1,4 @@
+import {getLang as getSfDisplayLocale} from "../i18n"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../i18n/project-message-state"
 import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../i18n/project-copy-react"
@@ -75,7 +76,7 @@ export function TtrpgSessionView({ sessionId, embedded = false }: { sessionId: n
         <p><SfProjectMessage id="/source_3b6263118cd8ba36e976ec84" /></p>
         {playing && <p><SfProjectMessage id="/source_5e69b611f7b6d617bb8cf851" /></p>}
         {checkpoints.map(checkpoint => <button key={checkpoint.id} disabled={restoring || playing} onClick={() => void restore(checkpoint)}>
-          {checkpoint.name} · {new Date(checkpoint.createdAt).toLocaleString('zh-CN')}</button>)}
+          {checkpoint.name} · {new Date(checkpoint.createdAt).toLocaleString(getSfDisplayLocale())}</button>)}
       </details>}
       {restoreError && <div className="sf-community-error" role="alert"><p>{restoreError}</p><p><SfProjectMessage id="/source_5f91ab02860200893e31c9c8" /></p><button onClick={() => setRestoreError('')}><SfProjectMessage id="/source_64eed5c5c2c2184af2f1dd7d" /></button></div>}
       {loadError && <div className="sf-community-error" role="alert"><p>{loadError}</p><button onClick={() => setLoadAttempt(attempt => attempt + 1)}><SfProjectMessage id="/source_06dc947683143ee11a326dfc" /></button></div>}

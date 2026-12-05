@@ -11176,7 +11176,7 @@
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "Master77575rows,6columns complete,missing0.77571prior rows unchanged;4short display rows added. Preview3170technical readers and199English selected-world routes clean. Latest official UI batch adds309actual readers across99source files. Full source index and whole-project acceptance remain pending.",
+    "translationStatus": "Master77575rows,6columns complete,missing0; master unchanged in latest metadata/format integration. Latest100readers cover source-review captions and3fixed display maps;38native date/number calls use current setting. All6metadata columns and one shared English-to-German UI path checked. Full source-index reconciliation and whole-project acceptance remain incomplete.",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Every literal or encoded Han span must map to a collected record, a structural JSON pointer or a retained source category; one covered fragment cannot exempt its entire line.",
     "remainingInventory": [
@@ -11211,7 +11211,7 @@
       "additionalCompleteResponseCellsRecoveredWithCopyOnlyPunctuationRepair": 5,
       "additionalDirectManualCellsFromCompleteOriginals": 14,
       "webProjectionGenerated": true,
-      "webProjectedSourceKeys": 54377,
+      "webProjectedSourceKeys": 54395,
       "playerProjectedSourceKeys": 30204,
       "collectedSourceRows": 62450,
       "actualBoundOccurrences": 33168,
@@ -11262,7 +11262,7 @@
         "Ensure fixed UI labels react to language changes while existing form and saved Work values stay unchanged.",
         "Integrate native clients, independent players, documentation, archives and project media; resolve retained locale-sensitive rules."
       ],
-      "webProjectedSourceKeys": 54377,
+      "webProjectedSourceKeys": 54395,
       "playerProjectedSourceKeys": 30204,
       "sourceLiteralBindingComplete": false,
       "hostResourceSplit": "Web and standalone player derive their own source-key sets from the same master; raw imports avoid unused named JSON exports.",
@@ -11418,7 +11418,7 @@
         "playerRebuilt": false,
         "scope": "Current compiled preview integration only; complete preview body and entire project remain incomplete."
       },
-      "readerDeltaSinceLatestSourceIndex": 3423,
+      "readerDeltaSinceLatestSourceIndex": 3523,
       "previewIntegration": {
         "status": "english-selected-world-main-routes-clean;alternate-states-dialogs-compile-and-global-proof-pending",
         "baseCommit": "fee26885d7fbd7713b59274e7ab5179afa1604b4",
@@ -11477,6 +11477,31 @@
           "Local display metadata and parameter words, including SourceReview field/visibility captions, require their actual consumers.",
           "Canonical sources with existing prompt/catalog/document/native projections need proof reconciliation rather than duplicate translation.",
           "Continue all remaining clients, players, media, language-sensitive rules and final whole-project validation."
+        ]
+      },
+      "metadataAndFormatsIntegration": {
+        "baseCommit": "a86234bbe4e9e47b51bf09cd6f6e7a7619c3fcfd",
+        "status": "source-review-fixed-captions-display-maps-and-explicit-Chinese-native-formats-integrated;global-pending",
+        "proof": "tests/fixtures/i18n/source-review-and-native-format-20261205.json",
+        "sourceFiles": 29,
+        "newReaders": 100,
+        "keysChecked": 89,
+        "sixLocaleReads": 534,
+        "sourceTranslationControls": 445,
+        "registryCharacterCaptions": 35,
+        "nativeFormatFiles": 24,
+        "nativeFormatCalls": 38,
+        "newDisplaySubscriptions": 6,
+        "masterChanged": false,
+        "masterRows": 77575,
+        "saveLoadChangeBodiesUnchanged": true,
+        "sharedTests": 3,
+        "actualModelCalls": 0,
+        "freshBuild": false,
+        "remaining": [
+          "Bind remaining local display helper returns and parameter/default strings at their real consumers.",
+          "Reconcile canonical prompt/catalog/native/document manifests with the full current source index rather than counting their originals as untranslated UI.",
+          "Continue remaining all-host loading/display, media, locale-sensitive rules and complete final acceptance."
         ]
       }
     },

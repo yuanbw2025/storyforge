@@ -1,3 +1,4 @@
+import {getLang as getSfDisplayLocale} from "../../i18n"
 import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
@@ -932,9 +933,9 @@ export default function TextOpenWorldCreatorArtifactEditor(
             <section className="rounded border border-border bg-bg-base p-3">
               <h6 className="text-[11px] font-medium"><SfProjectMessage id="/source_9667c7bc0be822f24a08f8f6" /></h6>
               <dl className="mt-2 grid grid-cols-2 gap-2 text-[10px]">
-                <div><dt className="text-text-muted"><SfProjectMessage3 id="/source_f2e1225c89ad5140b36dab8d" /></dt><dd>{(repairPreview.impactPlan.estimatedRerunBudget.inputTokens + repairPreview.impactPlan.estimatedRerunBudget.outputTokens).toLocaleString('zh-CN')}</dd></div>
+                <div><dt className="text-text-muted"><SfProjectMessage3 id="/source_f2e1225c89ad5140b36dab8d" /></dt><dd>{(repairPreview.impactPlan.estimatedRerunBudget.inputTokens + repairPreview.impactPlan.estimatedRerunBudget.outputTokens).toLocaleString(getSfDisplayLocale())}</dd></div>
                 <div><dt className="text-text-muted"><SfProjectMessage id="/source_00c2db94e00e7146e9b08e64" /></dt><dd><SfProjectMessage id="/source_67d54f9c74b780b7c8b29102" params={{p0: (Math.ceil(repairPreview.impactPlan.estimatedRerunBudget.durationMs / 1000))}} /></dd></div>
-                <div><dt className="text-text-muted"><SfProjectMessage id="/source_56da0c91e4af574d5fdde7ee" /></dt><dd><SfProjectMessage id="/source_bc6e9e8802708b892fef3341" params={{p0: (repairPreview.impactPlan.estimatedRerunBudget.storageBytes.toLocaleString('zh-CN'))}} /></dd></div>
+                <div><dt className="text-text-muted"><SfProjectMessage id="/source_56da0c91e4af574d5fdde7ee" /></dt><dd><SfProjectMessage id="/source_bc6e9e8802708b892fef3341" params={{p0: (repairPreview.impactPlan.estimatedRerunBudget.storageBytes.toLocaleString(getSfDisplayLocale()))}} /></dd></div>
                 <div><dt className="text-text-muted"><SfProjectMessage id="/source_0dfe4f48d9a95ca1b943b16f" /></dt><dd>{repairPreview.impactPlan.estimatedRerunBudget.maximumCostUsd == null ? <SfProjectMessage2 id="/source_b769180d023c4d197936da60" /> : `$${repairPreview.impactPlan.estimatedRerunBudget.maximumCostUsd.toFixed(4)}`}</dd></div>
               </dl>
             </section>

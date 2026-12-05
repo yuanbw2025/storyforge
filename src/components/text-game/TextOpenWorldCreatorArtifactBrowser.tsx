@@ -1,3 +1,4 @@
+import {getLang as getSfDisplayLocale,useTranslation as useSfFormatLocale} from "../../i18n"
 import { ProjectCopyMessage as SfProjectMessage4, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
@@ -81,7 +82,7 @@ const PRODUCTION_VALIDATION_LABELS: Record<TextOpenWorldArtifactProductionValida
 
 const PAGE_SIZES = [20, 30, 50] as const
 function formatDate(value: number): string {
-  return new Intl.DateTimeFormat('zh-CN', {
+  return new Intl.DateTimeFormat(getSfDisplayLocale(), {
     dateStyle: 'medium', timeStyle: 'short',
   }).format(new Date(value))
 }
@@ -184,6 +185,8 @@ function EntityDetail(props: { entity: TextOpenWorldGovernedEntityV1 }) {
 }
 
 function ArtifactDetail(props: { artifact: TextOpenWorldGovernedArtifactV1 }) {
+  useSfFormatLocale()
+
   const { artifact } = props
   return <article data-testid="text-open-world-creator-artifact-detail">
     <div className="flex flex-wrap items-start justify-between gap-3">
@@ -211,7 +214,7 @@ function ArtifactDetail(props: { artifact: TextOpenWorldGovernedArtifactV1 }) {
       <div className="rounded border border-border bg-bg-base p-3 sm:col-span-2"><dt className="text-text-muted"><SfProjectMessage id="/source_85b0457603f39560bb2b3782" /></dt><dd className="mt-1 break-all font-mono">{artifact.inputHash}</dd></div>
       {artifact.producerReceiptHash && <div className="rounded border border-border bg-bg-base p-3 sm:col-span-2"><dt className="text-text-muted"><SfProjectMessage id="/source_2d8278386e46a267b18cbd5c" /></dt><dd className="mt-1 break-all font-mono">{artifact.producerReceiptHash}</dd></div>}
       <div className="rounded border border-border bg-bg-base p-3"><dt className="text-text-muted"><SfProjectMessage id="/source_07b091a3fdc4e4c03cd047b5" /></dt><dd className="mt-1 break-all font-mono">{artifact.schema ?? <SfProjectMessage2 id="/source_524a0bd8be900fcf7e5f8276" />}</dd></div>
-      <div className="rounded border border-border bg-bg-base p-3"><dt className="text-text-muted"><SfProjectMessage id="/source_59e400da3b0ea4d5079cc50b" /></dt><dd className="mt-1"><SfProjectMessage id="/source_1e23bfb6ee58274cfee2eab9" params={{p0: (artifact.byteSize.toLocaleString('zh-CN')), p1: (formatDate(artifact.updatedAt))}} /></dd></div>
+      <div className="rounded border border-border bg-bg-base p-3"><dt className="text-text-muted"><SfProjectMessage id="/source_59e400da3b0ea4d5079cc50b" /></dt><dd className="mt-1"><SfProjectMessage id="/source_1e23bfb6ee58274cfee2eab9" params={{p0: (artifact.byteSize.toLocaleString(getSfDisplayLocale())), p1: (formatDate(artifact.updatedAt))}} /></dd></div>
       <div className="rounded border border-border bg-bg-base p-3 sm:col-span-2"><dt className="text-text-muted"><SfProjectMessage id="/source_6dab65ab7d7d8768991bdd14" /></dt><dd className="mt-1 break-all font-mono">{artifact.validatorId ?? <SfProjectMessage2 id="/source_7e9bd4afcb45d871f7f7afe4" />}</dd></div>
       {artifact.validationReceiptHash && <div className="rounded border border-border bg-bg-base p-3 sm:col-span-2"><dt className="text-text-muted"><SfProjectMessage id="/source_106bf962cdf614fcacc1ce2f" /></dt><dd className="mt-1 break-all font-mono">{artifact.validationReceiptHash}</dd></div>}
     </dl>

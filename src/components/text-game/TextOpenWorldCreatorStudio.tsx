@@ -1,3 +1,4 @@
+import {getLang as getSfDisplayLocale} from "../../i18n"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -63,7 +64,7 @@ const SOURCE_KINDS: CreatorSourceKindV1[] = ['world-release', 'novel']
 
 
 function formatDate(value: number): string {
-  return new Intl.DateTimeFormat('zh-CN', {
+  return new Intl.DateTimeFormat(getSfDisplayLocale(), {
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
@@ -73,7 +74,7 @@ function formatDate(value: number): string {
 }
 
 function formatCount(value: number): string {
-  return new Intl.NumberFormat('zh-CN').format(value)
+  return new Intl.NumberFormat(getSfDisplayLocale()).format(value)
 }
 
 function safeError(cause: unknown, fallback: string): string {

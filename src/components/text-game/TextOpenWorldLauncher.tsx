@@ -1,3 +1,4 @@
+import {getLang as getSfDisplayLocale} from "../../i18n"
 import { useProjectCopy as useSfProjectCopy3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -30,7 +31,7 @@ import TextOpenWorldPlayerStateNotice from './TextOpenWorldPlayerStateNotice'
 import './player-roadshow.css'
 
 function dateLabel(timestamp: number): string {
-  return new Intl.DateTimeFormat('zh-CN', {
+  return new Intl.DateTimeFormat(getSfDisplayLocale(), {
     year: 'numeric', month: '2-digit', day: '2-digit',
   }).format(new Date(timestamp))
 }

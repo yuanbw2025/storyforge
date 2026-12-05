@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
@@ -9,9 +10,12 @@ import { readTtrpgOpenEntityDeskV1, startTtrpgOpenEntityDeskV1, consultTtrpgOpen
   type TtrpgOpenEntityDeskInputV1 } from '../../lib/ttrpg/open-entity-desk'
 import TtrpgOpenEntityModelPanel from './TtrpgOpenEntityModelPanel'
 type Desk = Awaited<ReturnType<typeof readTtrpgOpenEntityDeskV1>>
-const kinds = { actor: 'NPC', location: '地点', item: '物品' }
+
 
 export default function TtrpgOpenEntityPanel(props: { input: TtrpgOpenEntityDeskInputV1; sequence: number; busy: boolean; perform: (job: () => Promise<void>) => Promise<void> }) {
+ const sfDisplayCopy=useSfDisplayCopy()
+const kinds = { actor: 'NPC', location: sfDisplayCopy.text("/source_55b8aaed71d132f626a13a11"), item: sfDisplayCopy.text("/source_64c7ae4a491326c7da0d5fc0") }
+
   const sfProjectCopy2 = useSfProjectCopy2()
 
   const sfProjectCopy = useSfProjectCopy()
