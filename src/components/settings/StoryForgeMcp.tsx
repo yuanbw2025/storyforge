@@ -325,6 +325,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_history_keyword_run_read: '披露历史关键词候选或模型原答',
   storyforge_history_keyword_run_change: '核对原历史关键词候选或任务的处理',
   storyforge_world_power_record_read: '披露原生力量记录或修炼路径',
+  storyforge_world_power_change: '核对力量规则或修炼编辑',
+  storyforge_world_power_remove: '确认删除境界或修炼路径',
   storyforge_world_power_run_start: '确认起草力量或修炼候选',
   storyforge_world_power_run_read: '披露力量候选或模型原答',
   storyforge_world_power_run_change: '核对原力量候选或任务的处理',
@@ -1775,6 +1777,27 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {approval.worldOriginRun.text && <pre className="whitespace-pre-wrap">{approval.worldOriginRun.text}</pre>}
       {approval.worldOriginRun.prompt && <details><summary>{zh ? '本次提示词参数和改写' : 'Prompt parameters and overrides'}</summary>
         <pre className="whitespace-pre-wrap">{JSON.stringify(approval.worldOriginRun.prompt, null, 2)}</pre></details>}
+    </div>}
+    {approval.powerManual && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
+      <p className="font-medium">{(zh ? {
+        'save-overview': '保存力量概览', 'save-rules': '保存力量规则', 'create-path': '新建修炼路径', 'edit-path': '编辑修炼路径',
+        'add-stage': '新增境界', 'edit-stage': '编辑境界', 'remove-stage': '删除境界', 'remove-path': '删除修炼路径',
+      } : {
+        'save-overview': 'Save the power overview', 'save-rules': 'Save power rules', 'create-path': 'Create a cultivation path',
+        'edit-path': 'Edit the cultivation path', 'add-stage': 'Add a stage', 'edit-stage': 'Edit the stage',
+        'remove-stage': 'Remove the stage', 'remove-path': 'Remove the cultivation path',
+      })[approval.powerManual.action]} · {approval.powerManual.title}
+        {approval.powerManual.group && ' · ' + approval.powerManual.group}
+        {approval.powerManual.recordId !== undefined && ' · #' + approval.powerManual.recordId}
+        {approval.powerManual.stageId && ' · ' + approval.powerManual.stageId}</p>
+      {approval.powerManual.before && <div><p>{zh ? '已保存内容' : 'Saved content'}</p>
+        <pre className="whitespace-pre-wrap">{JSON.stringify(approval.powerManual.before, null, 2)}</pre></div>}
+      {approval.powerManual.after && <div><p>{zh ? '拟保存内容' : 'Proposed content'}</p>
+        <pre className="whitespace-pre-wrap">{JSON.stringify(approval.powerManual.after, null, 2)}</pre></div>}
+      {!!approval.powerManual.affected.length && <ul aria-label={zh ? '修炼引用影响' : 'Affected power and cultivation references'}>
+        {approval.powerManual.affected.map(ref => <li key={`${ref.table}:${ref.id}`}>
+          {ref.title || ref.table} · #{ref.id} · {ref.fields.join(' · ')}</li>)}
+      </ul>}
     </div>}
     {approval.historyAnalysis && <HistoryAnalysisReview analysis={approval.historyAnalysis} zh={zh} />}
     {approval.historyDraft && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">

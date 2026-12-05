@@ -10,7 +10,8 @@ import type { ProductProductionBriefDraftInputV3 } from '../../src/lib/product-p
 import type { StoryArc, StoryStage } from '../../src/lib/types/story-arc'
 import type { CharacterRelation } from '../../src/lib/types/character-relation'
 import type { HistoricalKeyword, HistoricalTimelineEvent } from '../../src/lib/types/history'
-import type { PowerAuthoringTargetV1 } from '../../src/lib/cultivation/power-authoring-contract'
+import type { PowerAuthoringTargetV1, PowerStageFieldV1 } from '../../src/lib/cultivation/power-authoring-contract'
+import type { CultivationStage } from '../../src/lib/types/cultivation'
 import type { WorldGroup, WorldGroupLink } from '../../src/lib/types/world-group'
 import type { TtrpgOpenTableMessageRequestV1 } from '../../src/lib/ttrpg/open-table-conversation'
 import type { TtrpgOpenRuleRequestV1 } from '../../src/lib/ttrpg/open-rule-request-contract'
@@ -623,6 +624,16 @@ export interface McpToolArguments {
   storyforge_history_keyword_run_change: McpToolArguments['storyforge_history_text_run_change']
   storyforge_world_power_list: PowerRecord & { afterRecordId?: number }
   storyforge_world_power_record_read: RequestKey & ExpectedRevision & PowerRecord & { recordId: number }
+  storyforge_world_power_change: RequestKey & ExpectedRevision & { worldGroupId?: number; change:
+    | { action: 'save-overview'; recordId?: number; value: string }
+    | { action: 'save-rules'; recordId?: number; fields: Partial<Record<'name' | 'description' | 'levels' | 'rules', string>> }
+    | { action: 'create-path'; name: string }
+    | { action: 'edit-path'; recordId: number; fields: Partial<Record<'name' | 'description', string>> }
+    | { action: 'add-stage'; recordId: number }
+    | { action: 'edit-stage'; recordId: number; stageId: string; fields: Partial<Pick<CultivationStage, PowerStageFieldV1>> } }
+  storyforge_world_power_remove: RequestKey & ExpectedRevision & { worldGroupId?: number; change:
+    | { action: 'remove-stage'; recordId: number; stageId: string }
+    | { action: 'remove-path'; recordId: number } }
   storyforge_world_power_run_source: { worldGroupId?: number; powerTarget: PowerAuthoringTargetV1 }
   storyforge_world_power_run_status: McpToolArguments['storyforge_history_text_run_status']
   storyforge_world_power_run_start: RequestKey & ExpectedRevision & McpToolArguments['storyforge_world_power_run_source'] & { newStageCount?: number; instruction?: string }

@@ -9298,6 +9298,148 @@ test('MCP drafts, bridges and refines native history events in their original Wo
   } finally { await client.close() }
 })
 
+test('MCP authorizes manual power changes and verifies native cultivation removal and recovery', async ({ page }) => {
+  test.setTimeout(95_000)
+  await openHome(page)
+  const longform = await createFixture(page, 'independent-work', '手工力量长篇')
+  const world = await createFixture(page, 'world-engine', '手工力量独立世界')
+  const settings = './home/settings?project='
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  await page.goto(settings + world.projectId)
+  let client = await connect(page, '授权操作当前工作区')
+  type PowerTable = 'worldviews' | 'powerSystems' | 'cultivationSystems'
+  type RecordIdentity = { recordId: number; expectedRevision: string }
+  const list = async (table: PowerTable) => {
+    const result = await invoke(client, 'world_power_list', { table })
+    expect(result.state, JSON.stringify(result)).toBe('available')
+    return result.result as { collectionRevision: string; records: RecordIdentity[] }
+  }
+  const prepare = (requestKey: string, expectedRevision: string, change: object, removing = false) =>
+    invoke(client, removing ? 'world_power_remove' : 'world_power_change', { requestKey, expectedRevision, change })
+  const settle = async (operation: ToolResponse, state = 'committed') => {
+    expect(operation.state, JSON.stringify(operation)).toBe('awaiting_author')
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    return waitForOperation(client, operation.operationId!, state, 10_000)
+  }
+  const original = async (requestKey: string, table: PowerTable, record: RecordIdentity) => {
+    const { recordId, expectedRevision } = record
+    const result = await settle(await invoke(client, 'world_power_record_read', { requestKey, table, recordId, expectedRevision }), 'completed')
+    const content = await readMcpAttachment(client, result.result!.attachment as McpTestAttachment)
+    return JSON.parse(content.toString('utf8'))
+  }
+  try {
+    const beforeRules = await list('powerSystems')
+    expect(beforeRules.records).toEqual([])
+    const exact = '  以余烬换风。\r\n一次只换一阵。  '
+    const draft = { action: 'save-rules', fields: { name: '余烬规则', rules: exact } }
+    const pending = await prepare('manual-power-rules', beforeRules.collectionRevision, draft)
+    await expect(dialog).toContainText('余烬规则')
+    expect((await list('powerSystems')).records).toEqual([])
+    const rule = (await settle(pending)).result as RecordIdentity
+    expect(await original('manual-rule-original', 'powerSystems', rule)).toMatchObject({ id: rule.recordId, rules: exact })
+    expect(await prepare('manual-power-rules', beforeRules.collectionRevision, draft)).toMatchObject({ state: 'committed', operationId: pending.operationId })
+    expect((await prepare('stale-power-rules', beforeRules.collectionRevision, draft)).state).toBe('conflict')
+
+    const beforeOverview = await list('worldviews')
+    const overviewSource = beforeOverview.records[0]
+    const overview = (await settle(await prepare('manual-power-overview', overviewSource?.expectedRevision ?? beforeOverview.collectionRevision,
+      { action: 'save-overview', value: exact, ...(overviewSource && { recordId: overviewSource.recordId }) }))).result as RecordIdentity
+    expect(await original('manual-overview-original', 'worldviews', overview)).toMatchObject({ powerHierarchy: exact })
+
+    const paths = await list('cultivationSystems')
+    const path = (await settle(await prepare('manual-path-create', paths.collectionRevision, { action: 'create-path', name: '渡灰路' }))).result as RecordIdentity
+    const recordId = path.recordId
+    const patch = (await settle(await prepare('manual-path-edit', path.expectedRevision,
+      { action: 'edit-path', recordId, fields: { description: exact } }))).result as RecordIdentity
+    const first = (await settle(await prepare('manual-stage-one', patch.expectedRevision, { action: 'add-stage', recordId }))).result as RecordIdentity & { stageId: string }
+    const second = (await settle(await prepare('manual-stage-two', first.expectedRevision, { action: 'add-stage', recordId }))).result as typeof first
+    expect(second.stageId).not.toBe(first.stageId)
+    expect((await prepare('manual-stage-cycle', second.expectedRevision, { action: 'edit-stage', recordId, stageId: second.stageId,
+      fields: { parentStageIds: [second.stageId] } })).state).toBe('invalid_input')
+    const edit = (await settle(await prepare('manual-stage-edit', second.expectedRevision,
+      { action: 'edit-stage', recordId, stageId: second.stageId, fields: { name: '过灰门', features: exact } }))).result as typeof first
+    const saved = await original('manual-path-original', 'cultivationSystems', edit)
+    expect(saved.description).toBe(exact)
+    expect(JSON.parse(saved.stages)).toMatchObject([
+      { id: first.stageId, name: '新境界', parentStageIds: [] },
+      { id: second.stageId, name: '过灰门', parentStageIds: [first.stageId], features: exact },
+    ])
+
+    const characterId = await page.evaluate(async ({ projectId, recordId, stageId }) => {
+      const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+      const { db } = await load<typeof import('../../src/lib/db/schema')>('/storyforge/src/lib/db/schema.ts')
+      const { resolveWorkspaceOwnership } = await load<typeof import('../../src/lib/workspace/ownership')>('/storyforge/src/lib/workspace/ownership.ts')
+      const { stampNewRecord } = await load<typeof import('../../src/lib/workspace/scope')>('/storyforge/src/lib/workspace/scope.ts')
+      const { scope } = await resolveWorkspaceOwnership(projectId)
+      return db.characters.add(stampNewRecord(scope, 'characters', { projectId, name: '灰门守门人', roleWeight: 'main',
+        moralAxis: 'neutral', orderAxis: 'neutral', cultivationSystemId: recordId, cultivationStageId: stageId, createdAt: 1, updatedAt: 1 }, { owner: 'world' }) as never)
+    }, { projectId: world.projectId, recordId, stageId: second.stageId })
+    const inspectCharacter = (rename?: string) => page.evaluate(async ({ characterId, rename }) => {
+      const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+      const { db } = await load<typeof import('../../src/lib/db/schema')>('/storyforge/src/lib/db/schema.ts')
+      if (rename) await db.characters.update(characterId, { name: rename })
+      return db.characters.get(characterId)
+    }, { characterId, rename })
+    const removal = { action: 'remove-stage', recordId, stageId: second.stageId }
+    const stale = await prepare('manual-stage-stale-approval', edit.expectedRevision, removal, true)
+    await expect(dialog.getByLabel('修炼引用影响')).toContainText('灰门守门人')
+    await inspectCharacter('改名后的守门人')
+    await settle(stale, 'conflict')
+    expect(await inspectCharacter()).toMatchObject({ cultivationStageId: second.stageId })
+    const removeStage = await prepare('manual-stage-remove', edit.expectedRevision, removal, true)
+    await expect(dialog.getByLabel('修炼引用影响')).toContainText('改名后的守门人')
+    const removedStage = (await settle(removeStage)).result as RecordIdentity
+    expect(await inspectCharacter()).toMatchObject({ cultivationSystemId: recordId, cultivationStageId: null })
+    const removePath = await prepare('manual-path-remove', removedStage.expectedRevision, { action: 'remove-path', recordId }, true)
+    await expect(dialog.getByLabel('修炼引用影响')).toContainText('改名后的守门人')
+    const removedPath = await settle(removePath)
+    expect(removedPath.result).toMatchObject({ recordId, expectedRevision: null, snapshotId: expect.any(Number), postStateHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
+    expect(await inspectCharacter()).toMatchObject({ cultivationSystemId: null, cultivationStageId: null })
+    expect((await list('cultivationSystems')).records).toEqual([])
+    await simulateMcpReplyLoss(page, removePath.operationId!)
+    await client.close()
+    await page.reload()
+    client = await connect(page, '授权操作当前工作区')
+    expect(await waitForOperation(client, removePath.operationId!, 'committed')).toMatchObject({ result: removedPath.result })
+
+    await client.close()
+    await page.goto(settings + longform.projectId)
+    client = await connect(page, '授权操作当前工作区')
+    const longRules = await list('powerSystems')
+    expect(longRules.records).toEqual([])
+    expect((await prepare('manual-cross-world', rule.expectedRevision, { ...draft, recordId: rule.recordId })).state).toBe('not_available')
+    const longRule = (await settle(await prepare('manual-long-rules', longRules.collectionRevision, draft))).result as RecordIdentity
+    expect(await original('manual-long-rule-original', 'powerSystems', longRule)).toMatchObject({ projectId: longform.projectId, rules: exact })
+    const longPaths = await list('cultivationSystems')
+    const longPath = (await settle(await prepare('manual-long-path', longPaths.collectionRevision, { action: 'create-path', name: '长篇修炼路' }))).result as RecordIdentity
+    expect(await original('manual-long-path-original', 'cultivationSystems', longPath)).toMatchObject({ projectId: longform.projectId, stages: '[]' })
+    const longStage = (await settle(await prepare('manual-long-stage', longPath.expectedRevision,
+      { action: 'add-stage', recordId: longPath.recordId }))).result as typeof first
+    const foreignProgressId = await page.evaluate(async ({ projectId, pathId, stageId }) => {
+      const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+      const { db } = await load<typeof import('../../src/lib/db/schema')>('/storyforge/src/lib/db/schema.ts')
+      const { resolveWorkspaceOwnership } = await load<typeof import('../../src/lib/workspace/ownership')>('/storyforge/src/lib/workspace/ownership.ts')
+      const { createWorldWork } = await load<typeof import('../../src/lib/workspace/works')>('/storyforge/src/lib/workspace/works.ts')
+      const { stampNewRecord } = await load<typeof import('../../src/lib/workspace/scope')>('/storyforge/src/lib/workspace/scope.ts')
+      const { scope } = await resolveWorkspaceOwnership(projectId)
+      const other = await createWorldWork(projectId, { title: '同世界另一长篇', kind: 'novel', novelProfile: 'long' })
+      return db.cultivationProgress.add(stampNewRecord({ ...scope, workId: other.id! }, 'cultivationProgress', {
+        projectId, cultivationSystemId: pathId, cultivationSystemName: '长篇修炼路', stageId, stageName: '新境界', characterName: '另一位作者的修炼者',
+        transition: 'enter', sourceChapterTitle: '第一章', sourceQuote: '独立的原文证据', sourceOffset: 0, trigger: '入境', status: 'confirmed', createdAt: 1, updatedAt: 1,
+      }, { owner: 'work' }) as never)
+    }, { projectId: longform.projectId, pathId: longPath.recordId, stageId: longStage.stageId })
+    expect((await prepare('manual-other-work-stage', longStage.expectedRevision, { action: 'edit-stage', recordId: longPath.recordId,
+      stageId: longStage.stageId, fields: { name: '影响另一部作品的改名' } })).state).toBe('conflict')
+    expect((await prepare('manual-other-work-remove-path', longStage.expectedRevision, { action: 'remove-path', recordId: longPath.recordId }, true)).state).toBe('conflict')
+    const foreignProgress = await page.evaluate(async id => {
+      const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+      const { db } = await load<typeof import('../../src/lib/db/schema')>('/storyforge/src/lib/db/schema.ts')
+      return db.cultivationProgress.get(id)
+    }, foreignProgressId)
+    expect(foreignProgress).toMatchObject({ status: 'confirmed', sourceQuote: '独立的原文证据', cultivationSystemId: longPath.recordId, stageId: longStage.stageId })
+  } finally { await client.close() }
+})
+
 test('MCP drafts native power rules and a cultivation path with their original reference checks', async ({ page }) => {
   test.setTimeout(105_000)
   const baseUrl = 'https://power-authoring-fixture.invalid/v1'

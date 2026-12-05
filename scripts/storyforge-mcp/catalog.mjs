@@ -255,6 +255,12 @@ const historyRunDraftCount = z.number().int().min(1).max(1_000)
 const historyKeywordRunFields = z.array(z.enum(['description', 'conceptNote', 'customTimeRange', 'location', 'aiBrainstorm'])).min(1).max(5)
 const powerTable = z.enum(['worldviews', 'powerSystems', 'cultivationSystems'])
 const powerRecord = { table: powerTable, recordId: id, worldGroupId: id.optional() }
+const powerRulesPatch = z.strictObject({ name: historyText, description: historyText, levels: historyText, rules: historyText })
+  .partial().refine(value => Object.keys(value).length > 0)
+const powerPathPatch = z.strictObject({ name: z.string().min(1).max(400), description: historyText })
+  .partial().refine(value => Object.keys(value).length > 0)
+const powerStagePatch = z.strictObject({ name: z.string().min(1).max(400), features: historyText, breakthrough: historyText,
+  branchLabel: historyText, parentStageIds: z.array(z.string().min(1)), tier: z.number() }).partial().refine(value => Object.keys(value).length > 0)
 const powerTarget = z.union([
   z.strictObject({ table: z.literal('worldviews'), recordId: id, field: z.literal('powerHierarchy') }),
   z.strictObject({ table: z.literal('powerSystems'), recordId: id, field: z.enum(['name', 'description', 'rules', 'levels']) }),
@@ -1665,11 +1671,27 @@ const registry = Object.freeze({
     'Save edits to the original candidate JSON, adopt the author-selected draft entries or fields, reject the candidate, or manage the original run. Use the stop operation ID to verify native cancellation.',
     historyRunChange),
   storyforge_world_power_list: tool(workspace, 'List native power records and cultivation paths',
-    'Read World-scoped record identities, the original cultivation stage identities and the current record revision. Choose the exact rules record or cultivation path before starting a change.',
+    'Read World-scoped record and stage identities. Use the record revision for edits and the collection revision for a new record.',
     { table: powerTable, worldGroupId: id.optional(), afterRecordId: id.optional() }, { readOnlyHint: true }),
   storyforge_world_power_record_read: tool(workspace, 'Disclose a saved power record or cultivation path',
     'Ask the author to disclose the original saved record at its listed revision. The attachment retains the native stage representation.',
     { requestKey, ...powerRecord, expectedRevision: hash }, { readOnlyHint: true }),
+  storyforge_world_power_change: tool(author, 'Review a manual power or cultivation edit',
+    'Ask the author to confirm the exact change using the native editor. Save the overview or selected rules record, create or edit a cultivation path, or add or edit one native stage.',
+    { requestKey, ...historyTextRevision, change: z.discriminatedUnion('action', [
+      z.strictObject({ action: z.literal('save-overview'), recordId: id.optional(), value: historyText }),
+      z.strictObject({ action: z.literal('save-rules'), recordId: id.optional(), fields: powerRulesPatch }),
+      z.strictObject({ action: z.literal('create-path'), name: z.string().min(1).max(400) }),
+      z.strictObject({ action: z.literal('edit-path'), recordId: id, fields: powerPathPatch }),
+      z.strictObject({ action: z.literal('add-stage'), recordId: id }),
+      z.strictObject({ action: z.literal('edit-stage'), recordId: id, stageId: z.string().min(1), fields: powerStagePatch }),
+    ]) }),
+  storyforge_world_power_remove: tool(author, 'Review removal of a cultivation stage or path',
+    'Ask the author to confirm the affected references in StoryForge. Save a native backup and remove the exact stage or path through the original lifecycle.',
+    { requestKey, ...historyTextRevision, change: z.discriminatedUnion('action', [
+      z.strictObject({ action: z.literal('remove-stage'), recordId: id, stageId: z.string().min(1) }),
+      z.strictObject({ action: z.literal('remove-path'), recordId: id }),
+    ]) }, { destructiveHint: true }),
   storyforge_world_power_run_source: tool(workspace, 'Inspect an exact native power authoring source',
     'Verify a World overview field, rules field, existing stage field, or entire cultivation path. The source revision includes its native reference state.',
     { worldGroupId: id.optional(), powerTarget }, { readOnlyHint: true }),

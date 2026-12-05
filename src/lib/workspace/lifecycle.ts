@@ -60,7 +60,7 @@ type ReferenceAffectedRow = {
   fieldsSetNull: string[]
 }
 
-export async function previewRegisteredReferenceCascade(sourceTableName: string, sourceId: number): Promise<ReferenceAffectedRow[]> {
+export async function previewRegisteredReferenceCascade(sourceTableName: string, sourceId: number, transaction?: Transaction): Promise<ReferenceAffectedRow[]> {
   const changes = new Map<string, ReferenceAffectedRow>()
   await walkRegisteredReferenceRemoval(sourceTableName, sourceId, new Set(), change => {
     const id = `${change.table}:${change.key}`
@@ -70,7 +70,7 @@ export async function previewRegisteredReferenceCascade(sourceTableName: string,
       prior.fields = [...new Set([...prior.fields, ...change.fields])].sort()
       prior.fieldsSetNull = [...new Set([...prior.fieldsSetNull, ...change.fieldsSetNull])].sort()
     }
-  })
+  }, transaction)
   changes.delete(`${sourceTableName}:${sourceId}`)
   return [...changes.values()].sort((left, right) => left.table.localeCompare(right.table) || left.key - right.key)
 }
@@ -87,8 +87,8 @@ async function walkRegisteredReferenceRemoval(sourceTableName: string, sourceId:
   if (preview) {
     await visitRegisteredArrayReferenceRemovalV1(sourceTableName, sourceId, ({ table, key, row, patch }) => {
       preview({ table, key, row, action: 'detach', fields: Object.keys(patch).sort(), fieldsSetNull: Object.keys(patch).filter(field => patch[field] === null).sort() })
-    })
-    for (const { table, row, patch } of await previewNarrativeReferenceRemovalV1({ table: sourceTableName, fromId: sourceId })) {
+    }, transaction)
+    for (const { table, row, patch } of await previewNarrativeReferenceRemovalV1({ table: sourceTableName, fromId: sourceId }, transaction)) {
       preview({ table, key: row.id as number, row, action: 'detach', fields: Object.keys(patch).sort(), fieldsSetNull: [] })
     }
   } else {
@@ -105,12 +105,12 @@ async function walkRegisteredReferenceRemoval(sourceTableName: string, sourceId:
     const keys = await keysReferencingField(table, target.field, sourceId)
     for (const key of keys) {
       if (preview) {
-        const row = await targetSpec.table.get(key)
+        const row = await table.get(key)
         if (!row) continue
         const detaches = ref.onDelete === 'setNull'
         preview({ table: target.tableName, key, row, action: detaches ? 'detach' : 'delete',
           fields: detaches ? [target.field] : [], fieldsSetNull: detaches ? [target.field] : [] })
-        if (!detaches) await walkRegisteredReferenceRemoval(target.tableName, key, visited, preview)
+        if (!detaches) await walkRegisteredReferenceRemoval(target.tableName, key, visited, preview, transaction)
         continue
       }
       if (ref.onDelete === 'setNull') {

@@ -15,9 +15,9 @@ export type NarrativeReferenceRemovalV1 = {
   patch: Record<string, unknown>
 }
 
-export async function previewNarrativeReferenceRemovalV1(input: Omit<ReferenceRemapInput, 'toId'>): Promise<NarrativeReferenceRemovalV1[]> {
+export async function previewNarrativeReferenceRemovalV1(input: Omit<ReferenceRemapInput, 'toId'>, transaction?: Transaction): Promise<NarrativeReferenceRemovalV1[]> {
   const changes: NarrativeReferenceRemovalV1[] = []
-  await visitNarrativeReferenceRemap(input, (change) => { changes.push(change) })
+  await visitNarrativeReferenceRemap(input, change => { changes.push(change) }, transaction)
   return changes
 }
 

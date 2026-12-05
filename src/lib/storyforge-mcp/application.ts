@@ -420,6 +420,8 @@ interface PendingRequest {
   storyTimelineExtraction?: StoryTimelineExtractionConsent
   worldStructure?: WorldStructureConsent
   worldStructureApprovalHash?: string
+  powerManual?: import('./power-manual').McpPowerManualReview
+  powerManualApproval?: { hash: string; stageId?: string }
   locationExtraction?: LocationExtractionConsent
   screenplay?: AdaptationActionConsent
   screenplayReviewHash?: string
@@ -578,6 +580,7 @@ export interface McpApproval {
   storyTimeline?: StoryTimelineConsent
   storyTimelineExtraction?: StoryTimelineExtractionConsent
   worldStructure?: WorldStructureConsent
+  powerManual?: import('./power-manual').McpPowerManualReview
   locationExtraction?: LocationExtractionConsent
   screenplay?: AdaptationActionConsent
   comic?: AdaptationActionConsent
@@ -795,7 +798,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, account, clientUpdate, liveEditor, modelSettings, usageClear, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, builtinExample, workCoverImage, coverImageReview, shortNovel, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionTool, extensionAi, extensionPublication, extensionPublicationRead, workshopWorkflow, longformDraft, longformBook, longformConversation, longformCandidate, worldview, adaptation, document, authorText, outline, outlineGeneration, outlineBatch, detailedScene, sceneOutlineBatch, chunkedOutline, chapterOpening, sceneGeneration, selectionEdit, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, chapterMemory, chapterMemoryGeneration, location, geography, geographyPreview, codex, codexCategory, codexProduction, character, storyArc, nodeFlow, history, historyDraft, historyAnalysis, historyText, worldOriginRun, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatPlayer, ttrpgOpen, ttrpgSave, sharing, folderBinding, folderReviewPaths, folderProposedText, folderRestore, cloudBackupRestore, cloudBackupUpload, cloudBackupControl, cloudBackupEndWaiting, communitySubmission, communityAction, communityLfgChange, communityLfgRoom, onlineSetup, onlineCommand, onlineConnection, onlineManagement, feedbackReport, feedbackDiagnostics, feedbackAction, feedbackImages, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, account, clientUpdate, liveEditor, modelSettings, usageClear, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, builtinExample, workCoverImage, coverImageReview, shortNovel, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionTool, extensionAi, extensionPublication, extensionPublicationRead, workshopWorkflow, longformDraft, longformBook, longformConversation, longformCandidate, worldview, adaptation, document, authorText, outline, outlineGeneration, outlineBatch, detailedScene, sceneOutlineBatch, chunkedOutline, chapterOpening, sceneGeneration, selectionEdit, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, chapterMemory, chapterMemoryGeneration, location, geography, geographyPreview, codex, codexCategory, codexProduction, character, storyArc, nodeFlow, history, historyDraft, historyAnalysis, historyText, worldOriginRun, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, powerManual, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatPlayer, ttrpgOpen, ttrpgSave, sharing, folderBinding, folderReviewPaths, folderProposedText, folderRestore, cloudBackupRestore, cloudBackupUpload, cloudBackupControl, cloudBackupEndWaiting, communitySubmission, communityAction, communityLfgChange, communityLfgRoom, onlineSetup, onlineCommand, onlineConnection, onlineManagement, feedbackReport, feedbackDiagnostics, feedbackAction, feedbackImages, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: model ? { model: model.model, provider: model.provider, destination: model.destination } : comicImageReview?.model,
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -884,6 +887,7 @@ export class McpApplication {
       storyTimeline,
       storyTimelineExtraction,
       worldStructure,
+      powerManual,
       locationExtraction,
       screenplay,
       comic,
@@ -2875,6 +2879,11 @@ export class McpApplication {
       const result = await recoverMcpWorldStructure(await readAuthorizedWorkspace(this.auth), row.id)
       if (result) return { state: 'committed', result, operationId: row.id }
     }
+    if (row.name === 'storyforge_world_power_change' || row.name === 'storyforge_world_power_remove') {
+      const { recoverMcpPowerManual } = await import('./power-manual')
+      const result = await recoverMcpPowerManual(await readAuthorizedWorkspace(this.auth), row.id)
+      if (result) return { state: 'committed', result, operationId: row.id }
+    }
     if (row.name === 'storyforge_location_write') {
       const { recoverMcpLocationChange } = await import('./locations')
       const result = await recoverMcpLocationChange(await readAuthorizedWorkspace(this.auth), row.id)
@@ -4621,6 +4630,12 @@ export class McpApplication {
       const { readMcpPowerRecord } = await import('./power-authoring')
       const { review, group } = await readMcpPowerRecord(await readAuthorizedWorkspace(this.auth), command.args)
       pending.worldOriginRun = { action: 'source', kind: 'power', mode: 'power', label: '原生力量记录', group, power: review }
+    }
+    if (command.name === 'storyforge_world_power_change' || command.name === 'storyforge_world_power_remove') {
+      const { previewMcpPowerManual } = await import('./power-manual')
+      const { review, approvalHash, stageId } = await previewMcpPowerManual(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.powerManual = review
+      pending.powerManualApproval = { hash: approvalHash, stageId }
     }
     if (isWorldOriginRunCommand(command, 'start') || isWorldOriginRunCommand(command, 'change') || isWorldOriginRunCommand(command, 'read')) {
       const api = await import('./world-origin-runs')
@@ -6539,6 +6554,7 @@ export class McpApplication {
         || command.name === 'storyforge_work_story_timeline_generate' || command.name === 'storyforge_work_story_timeline_resume'
         || command.name === 'storyforge_work_story_timeline_adopt' || command.name === 'storyforge_work_story_timeline_abandon'
         || command.name === 'storyforge_world_structure_change'
+        || command.name === 'storyforge_world_power_change' || command.name === 'storyforge_world_power_remove'
         || command.name === 'storyforge_story_arc_generate' || command.name === 'storyforge_story_arc_candidate_decide' || command.name === 'storyforge_story_arc_candidate_revise'
         || command.name === 'storyforge_comic_media_upload' || command.name === 'storyforge_comic_media_select'
         || command.name === 'storyforge_comic_start' || command.name === 'storyforge_comic_release_publish'
@@ -7460,6 +7476,13 @@ export class McpApplication {
       const blob = new Blob([content], { type: 'application/json;charset=utf-8' })
       return { state: 'completed', result: { table, recordId,
         attachment: await this.attachments.add(blob, `storyforge-${table}-${recordId}.json`, this.auth.signal) } }
+    }
+    if (command.name === 'storyforge_world_power_change' || command.name === 'storyforge_world_power_remove') {
+      const { applyMcpPowerManual } = await import('./power-manual')
+      const approval = pending.powerManualApproval
+      if (!approval) throw mcpUnavailable()
+      const result = await applyMcpPowerManual(owner, this.auth, command.args, row.id, approval.hash, approval.stageId)
+      return { state: result.changed ? 'committed' : 'completed', result }
     }
     if (isWorldOriginRunCommand(command, 'start')) {
       if (!pending.worldOriginRunStart) throw mcpUnavailable()

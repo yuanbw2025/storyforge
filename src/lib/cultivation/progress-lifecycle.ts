@@ -66,16 +66,18 @@ export async function remapCultivationProgressCharacterRefs(args: {
 export async function detachCultivationProgressSystems(
   projectId: number,
   systemIds: ReadonlySet<number>,
+  transaction?: Transaction,
 ): Promise<void> {
   if (!systemIds.size) return
-  const rows = await db.cultivationProgress.where('projectId').equals(projectId).toArray()
+  const table = cultivationLifecycleTableV1(db.cultivationProgress, transaction)
+  const rows = await table.where('projectId').equals(projectId).toArray()
   for (const row of rows) {
     if (
       row.id == null
       || row.cultivationSystemId == null
       || !systemIds.has(row.cultivationSystemId)
     ) continue
-    await db.cultivationProgress.update(row.id, {
+    await table.update(row.id, {
       cultivationSystemId: null,
       stageId: null,
       status: 'source-missing',
@@ -104,25 +106,16 @@ export async function refreshCultivationProgressStageSources(args: {
     .toArray()
   for (const row of rows) {
     if (row.id == null || row.stageId == null) continue
-    const before = previous.get(row.stageId)
-    const after = next.get(row.stageId)
-    if (!after) {
-      const patch = {
-        stageId: null,
-        status: 'source-missing' as const,
-        updatedAt: Date.now(),
-      }
-      await verifyCultivationReferencePatchV1(table, row, patch, await update(row.id, patch))
-      continue
-    }
-    if (before && cultivationStageDefinitionChangedV1(before, after) && row.status === 'confirmed') {
-      const patch = {
-        status: 'stale' as const,
-        updatedAt: Date.now(),
-      }
-      await verifyCultivationReferencePatchV1(table, row, patch, await update(row.id, patch))
-    }
+    const fields = cultivationProgressStageSourceChangeV1(row.status, previous.get(row.stageId), next.get(row.stageId))
+    if (!fields) continue
+    const patch = { ...fields, updatedAt: Date.now() }
+    await verifyCultivationReferencePatchV1(table, row, patch, await update(row.id, patch))
   }
+}
+
+export function cultivationProgressStageSourceChangeV1(status: CultivationProgress['status'], before: CultivationStage | undefined, after: CultivationStage | undefined) {
+  if (!after) return { stageId: null, status: 'source-missing' as const }
+  if (before && cultivationStageDefinitionChangedV1(before, after) && status === 'confirmed') return { status: 'stale' as const }
 }
 
 export function cultivationStageDefinitionChangedV1(left: CultivationStage, right: CultivationStage): boolean {

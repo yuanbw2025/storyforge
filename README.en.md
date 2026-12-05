@@ -246,6 +246,8 @@ After reauthorizing the same workspace, find a registered text replacement by it
 
 List power rules and cultivation paths in an authorized long novel or independent world. The author approves disclosure of the original record. In a long novel, request a candidate for a specific rule, stage field or whole path. StoryForge allocates identities for new stages, and the author reviews affected references before confirming a stage removal.
 
+In a long novel or independent world, authors can approve manual changes to the power overview or rules, create and edit cultivation paths and stages, and review and remove stages or paths. StoryForge keeps a snapshot before the edit and returns the original record identity and affected references after saving.
+
 In browsers with directory access, authors can select, change or remove a workspace folder binding in StoryForge. MCP can inspect the native difference plan and, after author approval, write a full snapshot or the verified project changes to the bound folder. The result includes the snapshot checksum or the native synchronization receipt.
 
 ## Choose your starting point

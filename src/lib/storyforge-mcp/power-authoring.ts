@@ -1,4 +1,5 @@
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
+import type { Transaction } from 'dexie'
 import { useCultivationStore } from '../../stores/cultivation'
 import { useWorldviewStore } from '../../stores/worldview'
 import type { PinnedMasterAgentTaskV1 } from '../agent/orchestrator'
@@ -7,16 +8,16 @@ import {
   parsePowerAuthoringSnapshotV1, powerAuthoringCandidateMatchesBusinessV1, powerAuthoringCurrentValueV1,
   powerAuthoringLabelV1, preparePowerCandidateV1, type PowerAuthoringCopilotSnapshotV1,
 } from '../agent/power-authoring-copilot'
-import { hashCanonicalValue } from '../agent/run/hash'
+import { hashCanonicalValue, hashCanonicalValueInTransactionV1 } from '../agent/run/hash'
 import { powerRemovalImpactHashV1, readPowerAuthoringBaselineV1 } from '../cultivation/power-authoring-adoption'
 import { decodePowerStagesStrictV1 } from '../cultivation/power-authoring-contract'
 import { cultivationStageDefinitionChangedV1 } from '../cultivation/progress-lifecycle'
 import { db } from '../db/schema'
 import { workPath } from '../home/catalog'
 import { REGISTRY_BY_NAME } from '../registry/project-tables'
-import type { WorkspaceScope } from '../types'
+import type { Project, WorldGroup, WorkspaceScope } from '../types'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
-import { assertRecordInScope, readOwnedRows } from '../workspace/scope'
+import { assertRecordInScope, assertWorkContentRevisionRowInTransactionV1, readOwnedRows, readWorkContentRevisionRowsInTransactionV1 } from '../workspace/scope'
 import { McpActionError, mcpUnavailable } from './authorization'
 import { assertMcpOriginalAppendOwner } from './original-import'
 
@@ -25,31 +26,55 @@ type List = McpToolArguments['storyforge_world_power_list']
 type Read = McpToolArguments['storyforge_world_power_record_read']
 type Source = McpToolArguments['storyforge_world_power_run_source']
 type Start = McpToolArguments['storyforge_world_power_run_start']
-type RecordRow = Record<string, unknown> & { id?: number; name?: string; worldGroupId?: number | null }
+export type McpPowerRecordRow = Record<string, unknown> & { id?: number; name?: string; worldGroupId?: number | null }
 export const POWER_AUTHORING_SKILL = 'world-origin.power-authoring'
 export const POWER_AUTHORING_CATEGORY = 'agent.world-foundation.power-authoring'
 export const stalePowerSource = () => new McpActionError('conflict', 'The saved power record or its native references changed. Read its current revision.')
 
-export async function readMcpPowerPartition(owner: Owner, worldGroupId: number | null) {
+export async function readMcpPowerPartition(owner: Owner, worldGroupId: number | null, transaction?: Transaction) {
   if (owner.project.workspacePurpose !== 'world-engine') assertMcpOriginalAppendOwner(owner)
   const { scope } = owner
+  const project = transaction ? await transaction.table<Project, number>(db.projects.name).get(scope.projectId) : owner.project
+  if (!project) throw mcpUnavailable()
   if (worldGroupId === null) {
-    if (owner.project.enableMultiWorld) throw mcpUnavailable()
+    if (project.enableMultiWorld) throw mcpUnavailable()
     return { scope, worldGroupId, groupName: undefined }
   }
-  const group = await db.worldGroups.get(worldGroupId)
-  if (!group || !await assertRecordInScope(scope, 'worldGroups', group, { owner: 'world' })
-    || !owner.project.enableMultiWorld && group.type !== 'primary') throw mcpUnavailable()
-  return { scope, worldGroupId, groupName: group.name }
+  const group = await (transaction ? transaction.table<WorldGroup, number>(db.worldGroups.name) : db.worldGroups).get(worldGroupId)
+  if (!group || !await ownsPowerRow(scope, 'worldGroups', group, transaction)
+    || !project.enableMultiWorld && group.type !== 'primary') throw mcpUnavailable()
+  return { scope, worldGroupId, groupName: group.name, groupRevision: hashCanonicalValueInTransactionV1(group) }
 }
 
-const recordName = (row: Pick<RecordRow, 'id' | 'name'>, table: List['table']) =>
+function ownsPowerRow(scope: WorkspaceScope, table: string, row: unknown, transaction?: Transaction) {
+  return transaction ? assertWorkContentRevisionRowInTransactionV1(transaction, scope, table, row, { owner: 'world' })
+    : assertRecordInScope(scope, table, row, { owner: 'world' })
+}
+
+export const mcpPowerRecordName = (row: Pick<McpPowerRecordRow, 'id' | 'name'>, table: List['table']) =>
   row.name || (table === 'worldviews' ? '世界力量概览' : String(row.id))
-const powerPath = (owner: Owner) => workPath(owner, 'worldview-origin') + '&originField=power'
+export const mcpPowerPath = (owner: Owner) => workPath(owner, 'worldview-origin') + '&originField=power'
+
+function sortedPowerRows(rows: McpPowerRecordRow[], worldGroupId: number | null) {
+  return rows.filter((row): row is McpPowerRecordRow & { id: number } => row.id != null && (row.worldGroupId ?? null) === worldGroupId)
+    .sort((a, b) => a.id - b.id)
+}
+
+function powerCollectionRevision(table: List['table'], worldGroupId: number | null, rows: McpPowerRecordRow[]) {
+  return hashCanonicalValueInTransactionV1({ table, worldGroupId, rows })
+}
+
+export async function readMcpPowerRecordSet(owner: Owner, table: List['table'], worldGroupId: number | null, transaction?: Transaction) {
+  const partition = await readMcpPowerPartition(owner, worldGroupId, transaction)
+  const rows = sortedPowerRows(await (transaction
+    ? readWorkContentRevisionRowsInTransactionV1<McpPowerRecordRow>(transaction, partition.scope, table, { owner: 'world' })
+    : readOwnedRows<McpPowerRecordRow>(partition.scope, table, { owner: 'world' })), worldGroupId)
+  return { rows, partition, collectionRevision: powerCollectionRevision(table, worldGroupId, rows) }
+}
 
 export async function listMcpPowerRecords(owner: Owner, input: List) {
   const partition = await readMcpPowerPartition(owner, input.worldGroupId ?? null)
-  const rows = await readOwnedRows<RecordRow>(partition.scope, input.table, { owner: 'world' })
+  const rows = await readOwnedRows<McpPowerRecordRow>(partition.scope, input.table, { owner: 'world' })
   let groupId = partition.worldGroupId
   // The native overview and rules editors can still display primary records
   // from a previously grouped project, while the path editor stays on null.
@@ -57,24 +82,26 @@ export async function listMcpPowerRecords(owner: Owner, input: List) {
     const groups = await readOwnedRows<{ id?: number; type: string }>(partition.scope, 'worldGroups', { owner: 'world' })
     groupId = groups.find(group => group.type === 'primary')?.id ?? null
   }
-  const page = rows.filter(row => row.id != null && row.id > (input.afterRecordId ?? 0) && (row.worldGroupId ?? null) === groupId)
-    .sort((a, b) => a.id! - b.id!).slice(0, 26)
+  const roster = sortedPowerRows(rows, groupId)
+  const page = roster.filter(row => row.id > (input.afterRecordId ?? 0)).slice(0, 26)
   const records = await Promise.all(page.slice(0, 25).map(async row => {
     let stages: { id: string; name: string }[] | undefined
     if (input.table === 'cultivationSystems') {
       try { stages = decodePowerStagesStrictV1(row.stages).map(({ id, name }) => ({ id, name })) }
       catch { /* Keep the original record available for author inspection. */ }
     }
-    return { recordId: row.id, name: recordName(row, input.table), worldGroupId: row.worldGroupId ?? null,
+    return { recordId: row.id, name: mcpPowerRecordName(row, input.table), worldGroupId: row.worldGroupId ?? null,
       expectedRevision: await hashCanonicalValue(row), ...(stages && { stages }) }
   }))
-  return { table: input.table, records, nextAfterRecordId: page.length > 25 ? page[24].id : null, path: powerPath(owner) }
+  return { table: input.table, worldGroupId: groupId, collectionRevision: powerCollectionRevision(input.table, groupId, roster),
+    records, nextAfterRecordId: page.length > 25 ? page[24].id : null, path: mcpPowerPath(owner) }
 }
 
-async function readPowerRecord(owner: Owner, table: List['table'], recordId: number, worldGroupId: number | null) {
-  const partition = await readMcpPowerPartition(owner, worldGroupId)
-  const row = await REGISTRY_BY_NAME.get(table)!.table.get(recordId) as RecordRow | undefined
-  if (!row || (row.worldGroupId ?? null) !== worldGroupId || !await assertRecordInScope(partition.scope, table, row, { owner: 'world' })) {
+export async function readPowerRecord(owner: Owner, table: List['table'], recordId: number, worldGroupId: number | null, transaction?: Transaction) {
+  const partition = await readMcpPowerPartition(owner, worldGroupId, transaction)
+  const records = transaction ? transaction.table<McpPowerRecordRow, number>(table) : REGISTRY_BY_NAME.get(table)!.table
+  const row = await records.get(recordId) as McpPowerRecordRow | undefined
+  if (!row || (row.worldGroupId ?? null) !== worldGroupId || !await ownsPowerRow(partition.scope, table, row, transaction)) {
     throw mcpUnavailable()
   }
   return { row, partition }
@@ -96,7 +123,7 @@ export interface McpPowerReview {
 export async function readMcpPowerRecord(owner: Owner, input: Read) {
   const { row, partition } = await readPowerRecord(owner, input.table, input.recordId, input.worldGroupId ?? null)
   if (await hashCanonicalValue(row) !== input.expectedRevision) throw stalePowerSource()
-  const review: McpPowerReview = { table: input.table, recordId: input.recordId, name: recordName(row, input.table), original: row }
+  const review: McpPowerReview = { table: input.table, recordId: input.recordId, name: mcpPowerRecordName(row, input.table), original: row }
   return { review, group: partition.groupName, content: JSON.stringify(row) }
 }
 
@@ -119,15 +146,15 @@ export async function readMcpPowerRunSource(owner: Owner, input: Source) {
 export async function describeMcpPowerRunSource(owner: Owner, input: Source) {
   const { partition, snapshot, revision } = await readMcpPowerRunSource(owner, input)
   return { target: snapshot.request.target, label: powerAuthoringLabelV1(snapshot.request.target),
-    name: recordName(snapshot.baseline.snapshot.record, snapshot.request.target.table),
-    worldGroupId: partition.worldGroupId, group: partition.groupName ?? null, expectedRevision: revision, path: powerPath(owner) }
+    name: mcpPowerRecordName(snapshot.baseline.snapshot.record, snapshot.request.target.table),
+    worldGroupId: partition.worldGroupId, group: partition.groupName ?? null, expectedRevision: revision, path: mcpPowerPath(owner) }
 }
 
 function reviewPowerSource(snapshot: PowerAuthoringCopilotSnapshotV1): McpPowerReview {
   const { target } = snapshot.request
   const { record } = snapshot.baseline.snapshot
   const wholePath = target.table === 'cultivationSystems' && target.field === 'stages' && !target.stageId
-  return { table: target.table, recordId: target.recordId, name: recordName(record, target.table),
+  return { table: target.table, recordId: target.recordId, name: mcpPowerRecordName(record, target.table),
     original: wholePath ? decodePowerStagesStrictV1(Reflect.get(record, 'stages')) : powerAuthoringCurrentValueV1(snapshot),
     ...(target.table === 'cultivationSystems' && target.field === 'stages' && target.stageId && { stageId: target.stageId }) }
 }

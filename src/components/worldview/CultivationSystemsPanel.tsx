@@ -5,13 +5,12 @@ import { GitBranch, Plus, Trash2 } from 'lucide-react'
 import type { Project } from '../../lib/types'
 import {
   cultivationStageTiers,
-  stringifyCultivationStages,
-  validateCultivationStages,
   type CultivationStage,
   type CultivationSystem,
 } from '../../lib/types/cultivation'
 import { useCultivationStore, type CultivationSaveOptionsV1 } from '../../stores/cultivation'
 import { decodePowerStagesStrictV1 } from '../../lib/cultivation/power-authoring-contract'
+import { addCultivationStageV1, removeCultivationStageV1 } from '../../lib/cultivation/manual-authoring'
 import type { LocalSaveAckV1, LocalSaveIntentV1 } from '../../lib/authoring/local-save-evidence'
 import { AuthorRecordSaveScopeV1, useAuthorRecordSavesV1 } from '../shared/AuthorRecordSaveScope'
 import { flushPendingEditsV1 } from '../../lib/authoring/pending-edit-coordinator'
@@ -25,10 +24,6 @@ import {
   initialRecordTargetAttributes,
   useInitialRecordTarget,
 } from '../shared/initial-record-target'
-
-function nextStageId(): string {
-  return `stage-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`
-}
 
 interface Props { project: Project; resizableInputs?: boolean; initialSystemId?: number | null }
 export default function CultivationSystemsPanel(props: Props) {
@@ -198,28 +193,17 @@ function CultivationSystemEditor({
     try { await flushPendingEditsV1(); await action() }
     catch (cause) { toast.error(cause instanceof Error ? cause.message : String(cause)) }
   }
-  const latestGraph = () => {
-    const latest = useCultivationStore.getState().systems.find(row => row.id === system.id) ?? system
-    return { source: latest.stages, stages: decodePowerStagesStrictV1(latest.stages) }
-  }
-  const saveStages = async (next: CultivationStage[], expectedStages: string) => {
-    const validation = validateCultivationStages(next)
-    if (!validation.valid) throw new Error(validation.errors.join('；'))
-    await onUpdate({ stages: stringifyCultivationStages(next) }, { expectedStages })
-  }
+  const latestStages = () => useCultivationStore.getState().systems.find(row => row.id === system.id)?.stages ?? system.stages
   const patchStage = (stageId: string, patch: Partial<CultivationStage>, confirmation?: LocalSaveIntentV1) => onUpdate({}, {
     stageEdit: { stageId, patch }, confirmation, ...(confirmation ? {} : { expectedStages: system.stages }),
   })
   const addStage = async () => {
-    const current = latestGraph(), ids = cultivationStageTiers(current.stages), id = nextStageId()
-    const deepest = [...current.stages].sort((left, right) => (ids.get(right.id) ?? 0) - (ids.get(left.id) ?? 0))[0]
-    const next: CultivationStage = { id, name: '新境界', features: '', breakthrough: '', parentStageIds: deepest ? [deepest.id] : [], branchLabel: '' }
-    await saveStages([...current.stages, next], current.source); setSelectedStageId(id)
+    const expectedStages = latestStages(), next = addCultivationStageV1(expectedStages)
+    await onUpdate({ stages: next.stages }, { expectedStages }); setSelectedStageId(next.stageId)
   }
   const removeStage = async (id: string) => {
-    const current = latestGraph()
-    const next = current.stages.filter(stage => stage.id !== id).map(stage => ({ ...stage, parentStageIds: stage.parentStageIds.filter(parent => parent !== id) }))
-    await saveStages(next, current.source); setSelectedStageId(null)
+    const expectedStages = latestStages()
+    await onUpdate({ stages: removeCultivationStageV1(expectedStages, id) }, { expectedStages }); setSelectedStageId(null)
   }
 
   return (

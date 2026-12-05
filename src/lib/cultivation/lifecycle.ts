@@ -12,18 +12,22 @@ import {
 export async function clearCultivationSystemReferences(
   projectId: number,
   systemIds: ReadonlySet<number>,
+  transaction?: Transaction,
 ): Promise<void> {
   if (systemIds.size === 0) return
-  for (const id of systemIds) await remapNarrativeDomainReferencesV1({ table: 'cultivationSystems', fromId: id })
+  for (const id of systemIds) await remapNarrativeDomainReferencesV1({ table: 'cultivationSystems', fromId: id }, transaction)
+  const characterTable = cultivationLifecycleTableV1(db.characters, transaction)
+  const entryTable = cultivationLifecycleTableV1(db.codexEntries, transaction)
+  const factTable = cultivationLifecycleTableV1(db.temporalFacts, transaction)
   const [characters, entries, facts] = await Promise.all([
-    db.characters.where('projectId').equals(projectId).toArray(),
-    db.codexEntries.where('projectId').equals(projectId).toArray(),
-    db.temporalFacts.where('projectId').equals(projectId).toArray(),
+    characterTable.where('projectId').equals(projectId).toArray(),
+    entryTable.where('projectId').equals(projectId).toArray(),
+    factTable.where('projectId').equals(projectId).toArray(),
   ])
   for (const character of characters) {
     if (character.id != null && character.cultivationSystemId != null
       && systemIds.has(character.cultivationSystemId)) {
-      await db.characters.update(character.id, {
+      await characterTable.update(character.id, {
         cultivationSystemId: null,
         cultivationStageId: null,
         updatedAt: Date.now(),
@@ -33,7 +37,7 @@ export async function clearCultivationSystemReferences(
   for (const entry of entries) {
     if (entry.id != null && entry.cultivationSystemId != null
       && systemIds.has(entry.cultivationSystemId)) {
-      await db.codexEntries.update(entry.id, {
+      await entryTable.update(entry.id, {
         cultivationSystemId: null,
         cultivationStageId: null,
         updatedAt: Date.now(),
@@ -43,7 +47,7 @@ export async function clearCultivationSystemReferences(
   for (const fact of facts) {
     if (fact.id != null && fact.sourceCultivationSystemId != null
       && systemIds.has(fact.sourceCultivationSystemId)) {
-      await db.temporalFacts.update(fact.id, {
+      await factTable.update(fact.id, {
         sourceCultivationSystemId: null,
         status: fact.status === 'rejected' || fact.status === 'superseded'
           ? fact.status
@@ -52,7 +56,7 @@ export async function clearCultivationSystemReferences(
       })
     }
   }
-  await detachCultivationProgressSystems(projectId, systemIds)
+  await detachCultivationProgressSystems(projectId, systemIds, transaction)
 }
 
 /** 阶段从图谱删除时，只清该阶段引用，保留仍有效的体系关联。 */

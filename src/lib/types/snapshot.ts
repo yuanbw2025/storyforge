@@ -16,6 +16,9 @@ export interface SnapshotAuthorEditReceiptV1 {
   postStateHash: string
   cultivationProgressDelete?: { eventId: number; remainingEventIds: number[] }
   cultivationProgressContext?: { enabled: boolean; updatedAt: number }
+  powerRecordChange?: { table: 'worldviews' | 'powerSystems' | 'cultivationSystems'; recordId: number; worldGroupId: number | null;
+    action: 'save-overview' | 'save-rules' | 'create-path' | 'edit-path' | 'add-stage' | 'edit-stage' | 'remove-stage' | 'remove-path';
+    expectedRevision: string | null; stageId?: string; affected: { table: string; id: number; fields: string[] }[] }
   townSaveRemoval?: { sessionId: number; title: string; detachedSessionIds: number[] }
   adventureSaveRemoval?: { sessionId: number; title: string; detachedSessionIds: number[] }
   avgSaveRemoval?: { sessionId: number; title: string; detachedSessionIds: number[] }
