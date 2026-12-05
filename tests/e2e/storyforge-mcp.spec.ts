@@ -14771,6 +14771,118 @@ test('MCP shares the native scene research report, exact disclosure and cancella
   } finally { await worldClient.close() }
 })
 
+test('MCP resumes the original consistency report and discloses the verified chapter citations', async ({ page }) => {
+  test.setTimeout(75_000)
+  const baseUrl = 'https://chapter-audit-mcp.invalid/v1'
+  const model = 'chapter-audit-fixture-model'
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'chapter-audit-fixture-only',
+      model, baseUrl, temperature: 0, maxTokens: 4096 }))
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 64_000)
+  await openHome(page)
+  const { projectId } = await createFixture(page, 'independent-work', '港口的人名册')
+  const firstQuote = '纪梅把铜灯挂在码头。'
+  const secondQuote = '记梅取下了码头的铜灯。'
+  const body = `<p>${firstQuote}</p><p>${secondQuote}</p>`
+  const fixture = await page.evaluate(async ({ projectId, body }) => {
+    const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+    const { db } = await load<typeof import('../../src/lib/db/schema')>('/storyforge/src/lib/db/schema.ts')
+    const { resolveScopeLike, stampNewRecord } = await load<typeof import('../../src/lib/workspace/scope')>('/storyforge/src/lib/workspace/scope.ts')
+    const scope = await resolveScopeLike(projectId)
+    const now = Date.now()
+    const volume = await db.outlineNodes.add(stampNewRecord(scope, 'outlineNodes', { projectId, type: 'volume' as const, parentId: null,
+      title: '上卷', summary: '查清码头的人物名。', order: 0, createdAt: now, updatedAt: now }, { owner: 'work' }))
+    const makeChapter = async (title: string, content: string, order: number) => {
+      const outlineNodeId = await db.outlineNodes.add(stampNewRecord(scope, 'outlineNodes', { projectId, type: 'chapter' as const, parentId: volume,
+        title, summary: '检查人物身份。', order, createdAt: now, updatedAt: now }, { owner: 'work' }))
+      return db.chapters.add(stampNewRecord(scope, 'chapters', { projectId, title, outlineNodeId, content, wordCount: content.length, sortOrder: order,
+        status: 'draft' as const, createdAt: now, updatedAt: now }, { owner: 'work' }))
+    }
+    return { chapterId: await makeChapter('码头换灯', body, 0), otherChapterId: await makeChapter('隔壁哨站', '<p>此章只处置哨站。</p>', 1) }
+  }, { projectId, body })
+  let raw = '', calls = 0
+  await page.route(baseUrl + '/chat/completions', async route => {
+    const wire = route.request().postDataJSON() as { model: string; messages: { content: string }[] }
+    expect(wire.model).toBe(model)
+    const text = wire.messages.at(-1)!.content
+    expect(text).toContain(firstQuote)
+    expect(text).toContain(secondQuote)
+    const anchors = [...text.matchAll(/"anchorId":"(p\d+(?:-\d+)?)","text":"([^"\n]+)"/gu)]
+    const first = anchors.find(anchor => anchor[2] === firstQuote)![1]
+    const second = anchors.find(anchor => anchor[2] === secondQuote)![1]
+    raw = '\r\n ' + JSON.stringify({ findings: [{ category: '专名', severity: 'hard', anchorId: second,
+      evidence: [{ sourceType: 'chapter', sourceId: 0, anchorId: first }], reason: '同一盏灯的两处人名写法不一致。' }] }, null, 2) + '\r\n '
+    calls += 1
+    await route.fulfill({ json: { choices: [{ message: { content: raw }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 86, completion_tokens: 78, total_tokens: 164 } } })
+  })
+  await page.goto('./home/settings?project=' + projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const { chapterId } = fixture
+  const fault = (enabled: boolean) => page.evaluate(async enabled => {
+    const path = '/storyforge/src/lib/db/schema.ts'
+    const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+    const win = window as Window & { auditWriteFailure?: (key: unknown, row: { kind: string; payload: string }) => void }
+    if (enabled) {
+      win.auditWriteFailure = (_key, row) => {
+        if (row.kind === 'candidate' && JSON.parse(row.payload).type === 'consistency-agent') throw new Error('Simulated consistency report index interruption')
+      }
+      db.agentEvents.hook('creating', win.auditWriteFailure)
+    } else if (win.auditWriteFailure) db.agentEvents.hook('creating').unsubscribe(win.auditWriteFailure)
+  }, enabled)
+  try {
+    const input = { chapterId, mode: 'deep' }
+    const source = (await invoke(client, 'work_consistency_source', input)).result!
+    expect(source).toMatchObject({ chapterId, mode: 'deep', title: '码头换灯' })
+    await fault(true)
+    const start = await invoke(client, 'work_consistency_start', { ...input, expectedRevision: source.expectedRevision, requestKey: 'native-chapter-audit' })
+    expect(start.state, JSON.stringify(start)).toBe('awaiting_author')
+    expect(calls).toBe(0)
+    await approve()
+    const pending = await waitForOperation(client, start.operationId!, 'needs_verification', 15_000)
+    expect(pending.result).toMatchObject({ chapterId, canResume: true, findingCount: 1 })
+    const { runId, candidateHash, lastSequence: expectedLastSequence, originalResponses } = pending.result!
+    expect((await invoke(client, 'work_consistency_get', { chapterId: fixture.otherChapterId, runId })).state).toBe('not_available')
+    const responseHash = (originalResponses as { responseHash: string }[])[0].responseHash
+    const disclosure = await invoke(client, 'work_consistency_read', { chapterId, runId, expectedLastSequence, requestKey: 'native-chapter-audit-raw',
+      part: { kind: 'response', responseHash } })
+    expect(disclosure.state).toBe('awaiting_author')
+    await approve()
+    const response = await waitForOperation(client, disclosure.operationId!, 'completed')
+    expect((await readMcpAttachment(client, response.result?.attachment as McpTestAttachment)).toString('utf8')).toBe(raw)
+    await fault(false)
+    const resume = await invoke(client, 'work_consistency_resume', { chapterId, runId, candidateHash, expectedLastSequence, requestKey: 'resume-native-chapter-audit' })
+    expect(resume.state, JSON.stringify(resume)).toBe('awaiting_author')
+    await approve()
+    const verified = await waitForOperation(client, resume.operationId!, 'completed', 12_000)
+    expect(verified.result).toMatchObject({ chapterId, runId, receiptHash: expect.any(String), current: true, reportAvailable: true })
+    expect((await waitForOperation(client, start.operationId!, 'completed')).result).toEqual(verified.result)
+    const reportRequest = await invoke(client, 'work_consistency_read', { chapterId, runId, expectedLastSequence: verified.result?.lastSequence,
+      requestKey: 'native-chapter-audit-original-report', part: { kind: 'report', candidateHash } })
+    expect(reportRequest.state).toBe('awaiting_author')
+    await approve()
+    const reportFile = await waitForOperation(client, reportRequest.operationId!, 'completed')
+    const report = JSON.parse((await readMcpAttachment(client, reportFile.result?.attachment as McpTestAttachment)).toString('utf8'))
+    expect(report).toMatchObject({ chapterId, mode: 'deep', durable: { runId, candidateHash }, findings: [{ category: '专名', severity: 'hard',
+      quote: secondQuote, evidence: [{ quote: firstQuote, position: { sourceKey: 'currentChapter', versionHash: expect.any(String) } }] }] })
+    const bodyAfter = await page.evaluate(async chapterId => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const original = await db.chapters.get(chapterId)
+      await db.chapters.update(chapterId, { content: '<p>修正了人名。</p>' })
+      return original?.content
+    }, chapterId)
+    expect(bodyAfter).toBe(body)
+    const historical = await invoke(client, 'work_consistency_get', { chapterId, runId })
+    expect(historical.result).toMatchObject({ current: false, reportAvailable: true, receiptHash: verified.result?.receiptHash })
+    expect(calls).toBe(1)
+  } finally { await client.close() }
+})
+
 test('MCP discloses chapter impact evidence and verifies the exact native author review', async ({ page }) => {
   test.setTimeout(120_000)
   await openHome(page)

@@ -795,6 +795,12 @@ export interface McpToolArguments {
   storyforge_scene_verify_generate: RequestKey & McpToolArguments['storyforge_scene_verify_source'] & { sourceHash: string }
   storyforge_scene_verify_report_read: RequestKey & McpToolArguments['storyforge_scene_verify_report_status'] & { reportId: string; expectedRevision: string }
   storyforge_scene_verify_stop: RequestKey & McpToolArguments['storyforge_scene_verify_report_status'] & { reportId: string }
+  storyforge_work_consistency_source: { chapterId: number; mode: 'fast' | 'deep' }
+  storyforge_work_consistency_start: RequestKey & ExpectedRevision & McpToolArguments['storyforge_work_consistency_source']
+  storyforge_work_consistency_get: { chapterId: number; runId: number }
+  storyforge_work_consistency_read: RequestKey & McpToolArguments['storyforge_work_consistency_get'] & { expectedLastSequence: number;
+    part: { kind: 'report'; candidateHash: string } | { kind: 'response'; responseHash: string } }
+  storyforge_work_consistency_resume: RequestKey & McpToolArguments['storyforge_work_consistency_get'] & { expectedLastSequence: number; candidateHash: string }
   storyforge_work_impact_status: { chapterId: number }
   storyforge_work_impact_read: RequestKey & { chapterId: number; expectedRevision: string }
   storyforge_work_impact_review: McpToolArguments['storyforge_work_impact_read'] & {

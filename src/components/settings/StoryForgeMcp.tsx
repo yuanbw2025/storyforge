@@ -266,6 +266,9 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_impact_rebuild_start: '核对并重建受影响的检索块与摘要',
   storyforge_work_impact_rebuild_resume: '核对并继续原来的检索与摘要重建',
   storyforge_work_impact_regeneration_start: '确认按原影响计划生成重建候选',
+  storyforge_work_consistency_start: '确认运行原生一致性审计',
+  storyforge_work_consistency_read: '确认披露原生一致性审计原件',
+  storyforge_work_consistency_resume: '确认继续保存原一致性报告',
   storyforge_work_impact_regeneration_read: '披露重建候选或模型原答',
   storyforge_work_impact_regeneration_decide: '核对原生重建候选及作者决定',
   storyforge_work_memory_read: '披露原生章节记忆和证据',
@@ -2003,6 +2006,13 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         <p className="whitespace-pre-wrap">{approval.impactPatch.before}</p></div>}
       <div><p>{zh ? '拟保存摘要' : 'Proposed summary'}</p><p className="whitespace-pre-wrap">{approval.impactPatch.summary}</p></div>
       <div><p>{zh ? '修订理由' : 'Reason for repair'}</p><p className="whitespace-pre-wrap">{approval.impactPatch.reason}</p></div>
+    </div>}
+    {approval.consistencyAudit && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
+      <p className="font-medium">{approval.consistencyAudit.title} · {approval.consistencyAudit.mode === 'fast' ? 'Fast Guard' : 'Deep Audit'}</p>
+      {approval.consistencyAudit.worldGroup && <p>{approval.consistencyAudit.worldGroup}</p>}
+      {approval.consistencyAudit.runId && <p>{zh ? '原运行' : 'Original run'} · #{approval.consistencyAudit.runId}</p>}
+      {approval.consistencyAudit.contentHash && <p><code>{approval.consistencyAudit.contentHash}</code></p>}
+      {approval.consistencyAudit.current === false && approval.consistencyAudit.action === 'report' && <p>{zh ? '该报告对应较早版本的正文或设定。' : 'This report applies to an earlier manuscript or Canon revision.'}</p>}
     </div>}
     {approval.impactRegeneration && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
       <p className="font-medium">{approval.impactRegeneration.title} · {approval.impactRegeneration.mode === 'outline'

@@ -446,6 +446,7 @@ interface PendingRequest {
   impactPatch?: ImpactPatchConsent
   impactRebuild?: ImpactRebuildConsent
   impactRegeneration?: import('./impact-regeneration').McpImpactRegenerationReview
+  consistencyAudit?: import('./consistency-audit').McpConsistencyAuditReview
   chapterMemory?: ChapterMemoryConsent
   chapterMemoryForeshadowHash?: string
   chapterMemoryGeneration?: ChapterMemoryGenerationConsent
@@ -564,6 +565,7 @@ export interface McpApproval {
   impactPatch?: ImpactPatchConsent
   impactRebuild?: ImpactRebuildConsent
   impactRegeneration?: import('./impact-regeneration').McpImpactRegenerationReview
+  consistencyAudit?: import('./consistency-audit').McpConsistencyAuditReview
   chapterMemory?: ChapterMemoryConsent
   chapterMemoryGeneration?: ChapterMemoryGenerationConsent
   location?: LocationConsent
@@ -806,7 +808,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, account, clientUpdate, liveEditor, modelSettings, usageClear, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, builtinExample, workCoverImage, coverImageReview, shortNovel, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionTool, extensionAi, extensionPublication, extensionPublicationRead, workshopWorkflow, longformDraft, longformBook, longformConversation, longformCandidate, worldview, adaptation, document, authorText, outline, outlineGeneration, outlineBatch, detailedScene, sceneOutlineBatch, chunkedOutline, chapterOpening, sceneGeneration, selectionEdit, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, impactRegeneration, chapterMemory, chapterMemoryGeneration, location, geography, geographyPreview, codex, codexCategory, codexProduction, character, characterDriven, storyArc, nodeFlow, history, historyDraft, historyAnalysis, historyText, worldOriginRun, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, powerManual, worldRules, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatPlayer, ttrpgOpen, ttrpgSave, sharing, folderBinding, folderReviewPaths, folderProposedText, folderRestore, cloudBackupRestore, cloudBackupUpload, cloudBackupControl, cloudBackupEndWaiting, communitySubmission, communityAction, communityLfgChange, communityLfgRoom, onlineSetup, onlineCommand, onlineConnection, onlineManagement, feedbackReport, feedbackDiagnostics, feedbackAction, feedbackImages, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, account, clientUpdate, liveEditor, modelSettings, usageClear, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, builtinExample, workCoverImage, coverImageReview, shortNovel, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionTool, extensionAi, extensionPublication, extensionPublicationRead, workshopWorkflow, longformDraft, longformBook, longformConversation, longformCandidate, worldview, adaptation, document, authorText, outline, outlineGeneration, outlineBatch, detailedScene, sceneOutlineBatch, chunkedOutline, chapterOpening, sceneGeneration, selectionEdit, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, impactRegeneration, consistencyAudit, chapterMemory, chapterMemoryGeneration, location, geography, geographyPreview, codex, codexCategory, codexProduction, character, characterDriven, storyArc, nodeFlow, history, historyDraft, historyAnalysis, historyText, worldOriginRun, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, powerManual, worldRules, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatPlayer, ttrpgOpen, ttrpgSave, sharing, folderBinding, folderReviewPaths, folderProposedText, folderRestore, cloudBackupRestore, cloudBackupUpload, cloudBackupControl, cloudBackupEndWaiting, communitySubmission, communityAction, communityLfgChange, communityLfgRoom, onlineSetup, onlineCommand, onlineConnection, onlineManagement, feedbackReport, feedbackDiagnostics, feedbackAction, feedbackImages, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: model ? { model: model.model, provider: model.provider, destination: model.destination } : comicImageReview?.model,
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -874,6 +876,7 @@ export class McpApplication {
       impactPatch,
       impactRebuild,
       impactRegeneration,
+      consistencyAudit,
       chapterMemory,
       chapterMemoryGeneration,
       location,
@@ -1636,6 +1639,14 @@ export class McpApplication {
         case 'storyforge_scene_verify_report_status': {
           const { getMcpSceneReport } = await import('./scene-verification')
           result = { state: 'available', result: (await getMcpSceneReport(owner!, command.args)).summary }
+          break
+        }
+        case 'storyforge_work_consistency_source':
+        case 'storyforge_work_consistency_get': {
+          const native = await import('./consistency-audit')
+          result = { state: 'available', result: command.name === 'storyforge_work_consistency_source'
+            ? await native.describeMcpConsistencyAuditSource(owner!, command.args)
+            : (await native.readMcpConsistencyAuditRun(owner!, command.args)).summary }
           break
         }
         case 'storyforge_work_impact_status': {
@@ -3152,6 +3163,12 @@ export class McpApplication {
       const { recoverMcpFactDecision } = await import('./facts')
       const outcome = await recoverMcpFactDecision(await readAuthorizedWorkspace(this.auth), row.id)
       if (outcome) return { ...outcome, operationId: row.id }
+    }
+    if (row.nativeRunId && row.nativeProseChapterId && (row.name === 'storyforge_work_consistency_start' || row.name === 'storyforge_work_consistency_resume')
+      && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpConsistencyAudit } = await import('./consistency-audit')
+      const result = await recoverMcpConsistencyAudit(await readAuthorizedWorkspace(this.auth), { chapterId: row.nativeProseChapterId, runId: row.nativeRunId })
+      return { ...result, operationId: row.id }
     }
     if (row.name === 'storyforge_work_chapter_after_candidate_adopt' && row.nativeRunId && row.nativeParentRunId && row.nativeProseChapterId
       && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
@@ -5194,6 +5211,16 @@ export class McpApplication {
       pending.impactRebuild = command.name === 'storyforge_work_impact_rebuild_start' ? (await native.previewMcpImpactRebuild(owner, command.args)).review
         : (await native.previewMcpImpactRebuildResume(owner, command.args)).review
     }
+    if (command.name === 'storyforge_work_consistency_start' || command.name === 'storyforge_work_consistency_read' || command.name === 'storyforge_work_consistency_resume') {
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const native = await import('./consistency-audit')
+      if (command.name === 'storyforge_work_consistency_start') {
+        const prepared = await native.previewMcpConsistencyAuditStart(owner, command.args)
+        pending.consistencyAudit = prepared.review
+        pending.model = await captureMcpModel(prepared.modelCategory, owner.scope.projectId)
+      } else pending.consistencyAudit = (command.name === 'storyforge_work_consistency_read'
+        ? await native.readMcpConsistencyAuditAttachment(owner, command.args) : await native.previewMcpConsistencyAuditResume(owner, command.args)).review
+    }
     if (command.name === 'storyforge_work_impact_regeneration_start' || command.name === 'storyforge_work_impact_regeneration_read'
       || command.name === 'storyforge_work_impact_regeneration_decide') {
       const owner = await readAuthorizedWorkspace(this.auth)
@@ -6555,6 +6582,8 @@ export class McpApplication {
         nativeChapterMemoryDecision: command.name === 'storyforge_work_memory_decide' ? command.args.decision : 'abandon' as const,
       } : {}),
       ...(command.name === 'storyforge_work_style_control' ? { nativeStyleDecision: command.args.decision } : {}),
+      ...(command.name === 'storyforge_work_consistency_start' || command.name === 'storyforge_work_consistency_resume'
+        ? { nativeProseChapterId: command.args.chapterId } : {}),
       ...(command.name === 'storyforge_character_lifecycle_decide' ? { nativeCharacterLifecycleDecision: command.args.decision } : {}),
       ...(command.name === 'storyforge_character_relation_extract_change' && command.args.decision.kind === 'resume'
         ? { nativeCharacterRelationResumeOperationId: command.args.decision.originalOperationId } : {}),
@@ -6736,6 +6765,7 @@ export class McpApplication {
         || command.name === 'storyforge_work_outline_chunked_start' || command.name === 'storyforge_work_outline_chunked_change' && Boolean(pending.model)
         || command.name === 'storyforge_work_prose_selection_start' || command.name === 'storyforge_geography_concept_generate'
         || command.name === 'storyforge_work_impact_regeneration_start'
+        || command.name === 'storyforge_work_consistency_start'
         || isWorldOriginRunCommand(command, 'start')
         || (isWorldOriginRunCommand(command, 'change') && command.args.change.kind === 'resume')
         || ((command.name === 'storyforge_codex_production_start' || command.name === 'storyforge_codex_production_control')
@@ -8328,6 +8358,24 @@ export class McpApplication {
         const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running', patch: { nativeRunId } })
         if (!saved) throw mcpUnavailable()
       })
+    }
+    if (command.name === 'storyforge_work_consistency_start') {
+      const { startMcpConsistencyAudit } = await import('./consistency-audit')
+      return startMcpConsistencyAudit(owner, this.auth, command.args, pending.model, async nativeRunId => {
+        const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running', patch: { nativeRunId } })
+        if (!saved) throw mcpUnavailable()
+      })
+    }
+    if (command.name === 'storyforge_work_consistency_read') {
+      const { readMcpConsistencyAuditAttachment } = await import('./consistency-audit')
+      const { content, type, filename } = await readMcpConsistencyAuditAttachment(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const attachment = await this.attachments.add(new Blob([content], { type }), filename, this.auth.signal)
+      return { state: 'completed', result: { chapterId: command.args.chapterId, runId: command.args.runId, attachment } }
+    }
+    if (command.name === 'storyforge_work_consistency_resume') {
+      const { resumeMcpConsistencyAudit } = await import('./consistency-audit')
+      return resumeMcpConsistencyAudit(owner, this.auth, command.args)
     }
     if (command.name === 'storyforge_work_impact_regeneration_start') {
       const { startMcpImpactRegeneration } = await import('./impact-regeneration')

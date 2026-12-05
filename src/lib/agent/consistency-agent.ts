@@ -556,17 +556,24 @@ export async function persistConsistencyAgentCandidate(
 export async function readLatestConsistencyAgentRun(input: {
   projectId: number
   chapterId: number
+  scope?: WorkspaceScope
+  durableRunId?: number
+  durableStepId?: string
+  mode?: ConsistencyAgentMode
 }): Promise<ConsistencyAgentRun | null> {
-  const scope = await resolveReadScopeLike(input.projectId)
+  const scope = input.scope ?? await resolveReadScopeLike(input.projectId)
+  if (scope.projectId !== input.projectId) return null
   const chapter = await db.chapters.get(input.chapterId)
   if (!await assertRecordInScope(scope, 'chapters', chapter, { owner: 'work' })) return null
   const events = await readOwnedRows<AgentEvent>(scope, 'agentEvents', { owner: 'work' })
   const matches = events
-    .filter(event => event.kind === 'candidate')
+    .filter(event => event.kind === 'candidate' && (input.durableRunId === undefined || event.durableRunId === input.durableRunId))
     .map(event => ({ event, candidate: parseAgentEventPayload<unknown>(event, null) }))
     .filter((row): row is { event: AgentEvent; candidate: ConsistencyAgentCandidate } => (
       isConsistencyAgentCandidateV1(row.candidate)
       && row.candidate.chapterId === input.chapterId
+      && (input.durableStepId === undefined || row.candidate.durable?.stepId === input.durableStepId)
+      && (input.mode === undefined || row.candidate.mode === input.mode)
     ))
     .sort((left, right) => right.event.createdAt - left.event.createdAt)
   for (const latest of matches) {

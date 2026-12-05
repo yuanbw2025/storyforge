@@ -194,6 +194,8 @@ Relationship extraction uses the workspace's native model task. Select a group i
 
 New-character generation uses StoryForge's native Prompt and dimension selection. The author can revise the candidate and approve adding the new character to the selected World group. For character supplementation, choose the dimensions and whether to include existing narrative evidence. StoryForge saves the reviewed fields on the selected character after confirmation.
 
+Manuscript consistency checks use the chapter editor's Fast Guard and Deep Audit. Authors can read the original report with verified citations and the verbatim model reply. If report saving is interrupted, resume from the original run's checkpoint. Historical reports remain readable after the manuscript changes.
+
 Choose **Authorize device appearance changes** to let a client read the current language, theme, workspace opacity, and the editor's font, font size, line spacing and paragraph spacing. The author confirms each change in StoryForge. Typography preferences stay on this device and apply to open editors.
 
 Choose **Authorize local account actions** on the sign-in screen or in Settings. The client can read the sign-in state and ask the author to open email verification, enter existing local work, or sign out. Enter your email and code in StoryForge. Authorize a new connection after changing the signed-in identity or entering the workbench from the sign-in screen.
