@@ -8,6 +8,7 @@ import { readInstanceAgentRunV1 } from '../../src/lib/agent/run/event-store'
 import { readAgentRunArtifactExactV1 } from '../../src/lib/memory/artifact-store'
 import { verifyTtrpgOpenModelCallEvidenceV1 } from '../../src/lib/ttrpg/open-model-call-evidence'
 import { changeTtrpgSafetyStatus } from '../../src/lib/ttrpg/runtime-commands'
+import { parseTtrpgOpenRunStateV1 } from '../../src/lib/ttrpg/open-runtime-contract'
 import * as skills from '../../src/lib/agent/skill-registry'
 
 async function setup(configure?: Parameters<typeof readyOpenTtrpgSessionV1>[1]) {
@@ -57,7 +58,7 @@ describe('R-TTRPGOPEN10 complete shared input in the same original Run', { timeo
     const after = await readInstanceAgentRunV1(read.scope, read.runId)
     expect(after.contract).toEqual(before.contract)
     expect(after.events.filter(row => row.type === 'model.requested')).toHaveLength(1)
-    expect((await readProductRuntimeState(f.sessionId)).ttrpg!.openRun!.coordination.calls).toHaveLength(1)
+    expect(parseTtrpgOpenRunStateV1((await readProductRuntimeState(f.sessionId)).ttrpg!.openRun).coordination.calls).toHaveLength(1)
     expect(await db.agentRuns.count()).toBe(1)
   })
   it('repairs a cut after full model.requested evidence but before reservation by reusing original bytes and the same once-only identity', async () => {

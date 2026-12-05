@@ -6,14 +6,17 @@ import { join, resolve } from 'node:path'
 import { PassThrough, Writable } from 'node:stream'
 import { CodexRuntime, ISOLATION } from './runtime.mjs'
 
+/** @typedef {import('./runtime.mjs').RuntimeSpawnOptions} RuntimeSpawnOptions */
+/** @typedef {{account?: {type: string, email?: string}|null, config?: typeof ISOLATION, instructions?: unknown[]|((options: RuntimeSpawnOptions) => string[])|null, useGlobalInstructions?: boolean, model?: string, tool?: boolean, version?: string, terminal?: string, foreignTerminal?: boolean, disconnected?: boolean, codexErrorInfo?: unknown, events?: unknown[], completion?: Record<string, unknown>}} FixtureOptions */
+/** @param {import('node:test').TestContext} t @param {FixtureOptions} [options] */
 function fixture(t, { account = { type: 'chatgpt', email: 'test@example.com' }, config = ISOLATION, instructions = [], useGlobalInstructions = false, model = 'test', tool = false, version = '0.162.0', terminal = 'completed', foreignTerminal = false, disconnected = false, codexErrorInfo, events = [], completion } = {}) {
   const calls = []; const spawned = []
   const runtime = new CodexRuntime({ useGlobalInstructions, spawnProcess: (executable, args, options) => {
     spawned.push({ executable, args, options })
-    const child = new EventEmitter(); child.stdout = new PassThrough(); child.stderr = new PassThrough()
-    child.kill = () => { child.stdout.end() }
-    const emit = message => child.stdout.write(JSON.stringify(message) + '\n')
-    child.stdin = new Writable({ write(chunk, _encoding, done) {
+    const stdout = new PassThrough()
+    /** @param {unknown} message */
+    const emit = message => stdout.write(JSON.stringify(message) + '\n')
+    const child = Object.assign(new EventEmitter(), { stdout, stderr: new PassThrough(), kill: () => { stdout.end() }, stdin: new Writable({ write(chunk, _encoding, done) {
       const m = JSON.parse(chunk.toString()); calls.push(m)
       if (!m.id || !m.method) { done(); return }
       const replies = {
@@ -40,7 +43,7 @@ function fixture(t, { account = { type: 'chatgpt', email: 'test@example.com' }, 
         emit({ method: 'thread/tokenUsage/updated', params: { threadId: 'thread', tokenUsage: { last: { inputTokens: 10, outputTokens: 5, totalTokens: 15 } } } })
         emit({ method: 'turn/completed', params: { threadId: 'thread', turn: { id: 'turn', ...(completion ?? { status: terminal, error: { message: 'private provider diagnostic', additionalDetails: 'private input', codexErrorInfo } }) } } })
       })
-    } })
+    } }) })
     return child
   } })
   t.after(() => runtime.close())
@@ -79,6 +82,7 @@ test('unknown model, inherited instructions and too-old protocol fail before gen
   }
 })
 test('an explicit local configuration accepts only the inherited Codex global instructions', async t => {
+  /** @param {RuntimeSpawnOptions} options @param {string} [filename] */
   const globalPath = (options, filename = 'AGENTS.md') => {
     const home = options.env.CODEX_HOME ? resolve(options.cwd, options.env.CODEX_HOME) : join(homedir(), '.codex')
     return join(home, filename)
@@ -91,6 +95,7 @@ test('an explicit local configuration accepts only the inherited Codex global in
   assert.equal(thread.config.features.shell_tool, false)
   assert.deepEqual(thread.environments, [])
 
+  /** @type {FixtureOptions[]} */
   const disallowed = [
     { instructions: options => [globalPath(options)] },
     { useGlobalInstructions: true, instructions: options => [join(options.cwd, 'AGENTS.md')] },

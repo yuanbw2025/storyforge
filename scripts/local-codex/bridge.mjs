@@ -48,7 +48,9 @@ export function validateInput(input) {
   return input
 }
 
-/** Private transport receipts only; never a second Work/Canon database. */
+/** Private transport receipts only; never a second Work/Canon database.
+ * @param {{runtime?: Pick<CodexRuntime, 'account'|'models'|'generate'|'close'|'login'> & {version?: string}, journalDir?: string}} [options]
+ */
 export function createBridge({ runtime = new CodexRuntime(), journalDir = join(homedir(), '.storyforge', 'codex', createHash('sha256').update(resolve('.')).digest('hex').slice(0, 16)) } = {}) {
   let records = new Map(); const active = new Map(); const queue = []; let working = false; let storageFailed = false
   mkdirSync(journalDir, { recursive: true, mode: 0o700 })
