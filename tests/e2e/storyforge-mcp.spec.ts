@@ -13073,6 +13073,97 @@ test('MCP runs the native story arc Skill for one stage and preserves its origin
   } finally { await client.close() }
 })
 
+test('MCP pauses a native node run and cancels a separate active execution by identity', async ({ page }) => {
+  test.setTimeout(85_000)
+  const baseUrl = 'https://storyforge-node-stop.invalid/v1'
+  const model = 'storyforge-node-stop-fixture'
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'node-stop-fixture-only', model, baseUrl,
+      maxTokens: 4096, temperature: 0 }))
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 64_000)
+  const requests: (() => void)[] = []
+  await page.route(baseUrl + '/chat/completions', async route => {
+    await new Promise<void>(resolve => { requests.push(resolve) })
+    await route.fulfill({ json: { choices: [{ message: { content: '{"field":"theme","value":"请求中止后不应采纳的候选"}' }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 11, completion_tokens: 12, total_tokens: 23 } } }).catch(() => undefined)
+  })
+  await openHome(page)
+  const { projectId } = await createFixture(page, 'independent-work', '暂停的节点图')
+  const fixture = await page.evaluate(async projectId => {
+    const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+    const { useNodeFlowStore } = await load<typeof import('../../src/stores/node-flow')>('/storyforge/src/stores/node-flow.ts')
+    const { AUTHORING_NODE_BY_ID, instantiateAuthoringNode } = await load<typeof import('../../src/lib/node-authoring/catalog')>('/storyforge/src/lib/node-authoring/catalog.ts')
+    const { emptyAuthoringGraph } = await load<typeof import('../../src/lib/node-authoring/contracts')>('/storyforge/src/lib/node-authoring/contracts.ts')
+    const node = instantiateAuthoringNode(AUTHORING_NODE_BY_ID.get('story.theme')!, 0, 'pause-or-cancel-theme')
+    node.config.candidateCount = 1
+    const flowId = await useNodeFlowStore.getState().createFlow(projectId, null, { name: '原生停止校验的节点图', graph: { ...emptyAuthoringGraph(), nodes: [node] } })
+    return { flowId, nodeId: node.id }
+  }, projectId)
+  await page.goto('./home/settings?project=' + projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const { flowId, nodeId } = fixture
+  const runs = async () => (await invoke(client, 'node_run_list', { flowId })).result?.runs as { runId: number; status: string }[]
+  const state = async (runId: number) => (await invoke(client, 'node_run_control_status', { flowId, runId })).result!
+  try {
+    await page.evaluate(async flowId => {
+      const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+      const { db } = await load<typeof import('../../src/lib/db/schema')>('/storyforge/src/lib/db/schema.ts')
+      const { runAuthoringGraph } = await load<typeof import('../../src/lib/node-authoring/executor')>('/storyforge/src/lib/node-authoring/executor.ts')
+      const native = (window as Window & { nativeNodeStopResult?: Promise<string> })
+      native.nativeNodeStopResult = runAuthoringGraph({ flow: (await db.nodeFlows.get(flowId))! }).then(({ run }) => run.status)
+    }, flowId)
+    await expect.poll(() => requests.length).toBe(1)
+    const original = (await runs())[0]
+    expect(original.status).toBe('running')
+    const active = await state(original.runId)
+    expect(active).toMatchObject({ status: 'running', executionId: expect.any(String), actions: ['pause', 'cancel'] })
+    expect((await invoke(client, 'node_run_control', { flowId, runId: original.runId, executionId: 'another-native-execution', action: 'pause',
+      requestKey: 'reject-wrong-native-execution-for-pause' })).state).toBe('conflict')
+    const pausing = await invoke(client, 'node_run_control', { flowId, runId: original.runId, executionId: active.executionId, action: 'pause',
+      requestKey: 'pause-active-native-node-in-original-window' })
+    expect(pausing.state).toBe('awaiting_author')
+    expect(await state(original.runId)).toMatchObject({ status: 'running', executionId: active.executionId })
+    await approve()
+    const paused = await waitForOperation(client, pausing.operationId!, 'committed')
+    expect(paused.result).toMatchObject({ flowId, runId: original.runId, status: 'paused', action: 'pause', pendingNodeIds: [nodeId] })
+    expect(await page.evaluate(() => (window as Window & { nativeNodeStopResult?: Promise<string> }).nativeNodeStopResult)).toBe('paused')
+    expect(await state(original.runId)).toMatchObject({ status: 'paused', executionId: null, actions: [] })
+    requests[0]()
+    const flow = ((await invoke(client, 'node_flow_list')).result?.flows as { flowId: number; expectedRevision: string }[]).find(row => row.flowId === flowId)!
+    const plan = await invoke(client, 'node_run_plan', { flowId, expectedRevision: flow.expectedRevision, targetNodeId: nodeId })
+    const starting = await invoke(client, 'node_run_model_start', { flowId, expectedRevision: flow.expectedRevision, targetNodeId: nodeId,
+      planHash: plan.result?.planHash, requestKey: 'start-separate-native-node-run-for-cancel' })
+    expect(starting.state).toBe('awaiting_author')
+    await approve()
+    await expect.poll(() => requests.length).toBe(2)
+    await waitForOperation(client, starting.operationId!, 'running')
+    const second = (await runs()).find(row => row.status === 'running')!
+    expect(second.runId).not.toBe(original.runId)
+    const secondActive = await state(second.runId)
+    expect(secondActive.executionId).not.toEqual(active.executionId)
+    const cancelling = await invoke(client, 'node_run_control', { flowId, runId: second.runId, executionId: secondActive.executionId, action: 'cancel',
+      requestKey: 'cancel-second-native-node-execution' })
+    expect(cancelling.state).toBe('awaiting_author')
+    await approve()
+    const cancelled = await waitForOperation(client, cancelling.operationId!, 'committed')
+    expect(cancelled.result).toMatchObject({ flowId, runId: second.runId, status: 'cancelled', action: 'cancel', pendingNodeIds: [nodeId] })
+    await waitForOperation(client, starting.operationId!, 'cancelled')
+    expect(await state(original.runId)).toMatchObject({ status: 'paused', executionId: null })
+    await simulateMcpReplyLoss(page, pausing.operationId!)
+    expect((await waitForOperation(client, pausing.operationId!, 'committed')).result).toEqual(paused.result)
+    await simulateMcpReplyLoss(page, cancelling.operationId!)
+    expect((await waitForOperation(client, cancelling.operationId!, 'committed')).result).toEqual(cancelled.result)
+    expect(requests).toHaveLength(2)
+  } finally {
+    requests.forEach(release => release())
+    await client.close()
+  }
+})
+
 test('MCP resumes the exact native node checkpoint with its remaining approved model', async ({ page }) => {
   test.setTimeout(85_000)
   const baseUrl = 'https://storyforge-node-resume.invalid/v1'

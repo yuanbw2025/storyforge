@@ -628,6 +628,8 @@ export interface McpToolArguments {
   storyforge_node_run_recover: RequestKey & ExpectedRevision & { flowId: number; flowRevision: string; runId: number }
   storyforge_node_run_resume_plan: Omit<McpToolArguments['storyforge_node_run_recover'], 'requestKey'>
   storyforge_node_run_resume: McpToolArguments['storyforge_node_run_recover'] & { planHash: string }
+  storyforge_node_run_control_status: { flowId: number; runId: number }
+  storyforge_node_run_control: RequestKey & McpToolArguments['storyforge_node_run_control_status'] & { executionId: string; action: 'pause' | 'cancel' }
   storyforge_node_run_read: RequestKey & ExpectedRevision & { flowId: number; runId: number; part: 'inputs' | 'results' | 'plan' | 'graph' }
   storyforge_node_candidate_get: ExpectedRevision & { flowId: number; runId: number; nodeId: string }
   storyforge_node_candidate_read: RequestKey & McpToolArguments['storyforge_node_candidate_get'] & { candidateHash: string }

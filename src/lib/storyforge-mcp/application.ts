@@ -1564,6 +1564,11 @@ export class McpApplication {
           result = { state: 'available', result: (await getMcpNodeResumePlan(owner!, command.args)).detail }
           break
         }
+        case 'storyforge_node_run_control_status': {
+          const { getMcpNodeRunControl } = await import('./node-run-control')
+          result = { state: 'available', result: (await getMcpNodeRunControl(owner!, command.args)).status }
+          break
+        }
         case 'storyforge_node_candidate_get': {
           const { getMcpNodeCandidate } = await import('./node-candidates')
           result = { state: 'available', result: (await getMcpNodeCandidate(owner!, command.args)).summary }
@@ -3070,7 +3075,8 @@ export class McpApplication {
       const result = await recoverMcpNodeFlowChange(await readAuthorizedWorkspace(this.auth), row.id)
       if (result) return { state: 'committed', result, operationId: row.id }
     }
-    if (row.name === 'storyforge_node_run_start' || row.name === 'storyforge_node_run_model_start' || row.name === 'storyforge_node_run_resume') {
+    if ((row.name === 'storyforge_node_run_start' || row.name === 'storyforge_node_run_model_start' || row.name === 'storyforge_node_run_resume')
+      && !this.executing.has(row.id)) {
       const { recoverMcpLocalNodeRun } = await import('./node-runs')
       const result = await recoverMcpLocalNodeRun(await readAuthorizedWorkspace(this.auth), row.id)
       if (result) return { ...result, operationId: row.id }
@@ -3079,6 +3085,16 @@ export class McpApplication {
       const { recoverMcpNodeRecoveryReceipt } = await import('./node-runs')
       const result = await recoverMcpNodeRecoveryReceipt(await readAuthorizedWorkspace(this.auth), row.id)
       if (result) return { state: 'committed', result, operationId: row.id }
+    }
+    if (row.name === 'storyforge_node_run_control' && row.nativeNodeRunControl && ['running', 'needs_verification'].includes(row.state)
+      && !this.executing.has(row.id)) {
+      const { readMcpNodeRunStopReceipt } = await import('./node-run-control')
+      const actual = await readMcpNodeRunStopReceipt(await readAuthorizedWorkspace(this.auth), row.nativeNodeRunControl, row.id)
+      if (actual) {
+        await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: row.state, patch: { state: 'committed', result: actual, message: undefined } })
+        return { state: 'committed', result: actual, operationId: row.id }
+      }
+      return { ...result, state: 'needs_verification', operationId: row.id, message: 'The original stop receipt has not been verified.' }
     }
     if (row.name === 'storyforge_node_candidate_revise' || row.name === 'storyforge_node_candidate_decide') {
       const { recoverMcpNodeCandidateChange } = await import('./node-candidates')
@@ -5163,6 +5179,10 @@ export class McpApplication {
       const result = await previewMcpNodeRunResume(await readAuthorizedWorkspace(this.auth), command.args)
       pending.nodeFlow = result.review
       pending.nodeRunModels = result.models
+    }
+    if (command.name === 'storyforge_node_run_control') {
+      const { previewMcpNodeRunControl } = await import('./node-run-control')
+      pending.nodeFlow = await previewMcpNodeRunControl(await readAuthorizedWorkspace(this.auth), command.args)
     }
     if (command.name === 'storyforge_node_candidate_read') {
       const { readMcpNodeCandidate } = await import('./node-candidates')
@@ -7349,6 +7369,7 @@ export class McpApplication {
         || command.name === 'storyforge_character_supplement_start'
         || command.name === 'storyforge_character_generation_start'
         || command.name === 'storyforge_node_run_start' || command.name === 'storyforge_node_run_model_start' || command.name === 'storyforge_node_run_resume'
+        || command.name === 'storyforge_node_run_control'
         || command.name === 'storyforge_extension_ai_start' || command.name === 'storyforge_extension_tool_start'
         || command.name === 'storyforge_extension_tool_task'
         || command.name === 'storyforge_history_analysis_start'
@@ -7421,7 +7442,7 @@ export class McpApplication {
         || command.name === 'storyforge_story_arc_create' || command.name === 'storyforge_story_arc_update' || command.name === 'storyforge_story_arc_stage_edit' || command.name === 'storyforge_story_arc_remove'
         || command.name === 'storyforge_node_flow_create' || command.name === 'storyforge_node_flow_edit' || command.name === 'storyforge_node_flow_remove'
         || command.name === 'storyforge_node_legacy_workflow_copy' || command.name === 'storyforge_node_run_start' || command.name === 'storyforge_node_run_model_start'
-        || command.name === 'storyforge_node_run_recover' || command.name === 'storyforge_node_run_resume'
+        || command.name === 'storyforge_node_run_recover' || command.name === 'storyforge_node_run_resume' || command.name === 'storyforge_node_run_control'
         || command.name === 'storyforge_node_candidate_revise' || command.name === 'storyforge_node_candidate_decide'
         || command.name === 'storyforge_history_drafts_change' || command.name === 'storyforge_history_text_save'
         || isWorldOriginRunCommand(command, 'start') || isWorldOriginRunCommand(command, 'change')
@@ -8469,6 +8490,13 @@ export class McpApplication {
       const { resumeMcpNodeRun } = await import('./node-runs')
       if (!pending.nodeRunModels) throw mcpUnavailable()
       return resumeMcpNodeRun(owner, this.auth, command.args, row.id, pending.nodeRunModels)
+    }
+    if (command.name === 'storyforge_node_run_control') {
+      const { controlMcpNodeRun } = await import('./node-run-control')
+      const { flowId, runId, executionId } = command.args
+      if (!await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running',
+        patch: { nativeNodeRunControl: { flowId, runId, executionId } } })) throw mcpUnavailable()
+      return controlMcpNodeRun(owner, this.auth, command.args, row.id)
     }
     if (command.name === 'storyforge_node_candidate_read') {
       const { readMcpNodeCandidate } = await import('./node-candidates')

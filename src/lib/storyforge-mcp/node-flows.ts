@@ -472,10 +472,15 @@ export async function listMcpNodeRuns(owner: Owner, flowId: number, afterRunId?:
       expectedRevision: await hashCanonicalValue(row) }))) }
 }
 
-export async function readMcpNodeRun(owner: Owner, input: Pick<RunRead, 'flowId' | 'runId' | 'expectedRevision'>) {
+export async function readMcpNodeRunIdentity(owner: Owner, input: Pick<RunRead, 'flowId' | 'runId'>) {
   const flow = await requireFlow(owner, input.flowId)
   const row = await db.nodeRuns.get(input.runId)
   if (!row || row.flowId !== flow.id || !await assertRecordInScope(owner.scope, 'nodeRuns', row, { owner: 'work' })) throw mcpUnavailable()
+  return { flow, row }
+}
+
+export async function readMcpNodeRun(owner: Owner, input: Pick<RunRead, 'flowId' | 'runId' | 'expectedRevision'>) {
+  const { flow, row } = await readMcpNodeRunIdentity(owner, input)
   if (await hashCanonicalValue(row) !== input.expectedRevision) throw new McpActionError('conflict', 'Read the original node run revision.')
   return { flow, row }
 }

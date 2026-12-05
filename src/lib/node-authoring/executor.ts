@@ -16,6 +16,7 @@ import { adopt } from '../registry/adopt'
 import { projectScopedTables } from '../registry/lifecycle'
 import type { AdoptResult } from '../registry/types'
 import type { AIConfig, NodeFlow, NodeRunRecord, WorkspaceScope } from '../types'
+import type { NodeRunStopReceiptV1 } from '../types/node-flow'
 import { AUTHORING_NODE_BY_ID } from './catalog'
 import {
   hashAuthoringText,
@@ -47,6 +48,7 @@ import { withAgentRunMutationLockV1 } from '../agent/run/event-store'
 import { authoringDomainActionBindingV1 } from './domain-action-registry'
 import { rejectQualityAuthoringRevisionV1 } from './quality-execution'
 import { authoringCanonReadBudgetV1, inspectAuthoringGraphFreshness } from './freshness'
+import { appendAuthoringRunStopReceipt, createAuthoringRunControl } from './run-control'
 import { assertRecordInScope, readOwnedRows, resolveReadScope, resolveScopeLike, scopeTransactionTables, stampNewRecord } from '../workspace/scope'
 
 export interface AuthoringRunSnapshot {
@@ -763,14 +765,26 @@ async function persistAuthoringRun(
   candidates: AuthoringCandidateMap,
   plan: AuthoringExecutionPlan,
   completedAt?: number | null,
+  stopReceipt?: NodeRunStopReceiptV1,
 ) {
-  await db.nodeRuns.update(runId, {
+  const patch = {
     status,
     inputSnapshotsJson: JSON.stringify(snapshots),
     nodeResultsJson: JSON.stringify(candidates),
     executionPlanJson: JSON.stringify(plan),
     updatedAt: Date.now(),
     completedAt,
+  }
+  if (!stopReceipt) {
+    await db.nodeRuns.update(runId, patch)
+    return
+  }
+  await db.transaction('rw', db.nodeRuns, async () => {
+    const run = await db.nodeRuns.get(runId)
+    if (!run || run.status !== 'running') throw new Error('原节点运行已停止或变化；未覆盖结果。')
+    if (await db.nodeRuns.update(runId, { ...patch, stopReceipts: appendAuthoringRunStopReceipt(run, stopReceipt) }) !== 1) {
+      throw new Error('未能保存原节点运行的停止回执。')
+    }
   })
 }
 
@@ -1020,7 +1034,7 @@ async function recoverFieldPrefixesV1(input: { scope: WorkspaceScope; flow: Node
 
 async function retainPaidFieldPrefixV1(input: {
   scope: WorkspaceScope; runId: number; node: AuthoringNodeInstance; error: unknown;
-  signal?: AbortSignal
+  signal?: AbortSignal; control?: ReturnType<typeof createAuthoringRunControl>
 }): Promise<AuthoringRunUpdate | null> {
   if (!fieldProducerNodeV1(input.node)) return null
   const expected = await db.nodeRuns.get(input.runId)
@@ -1039,8 +1053,10 @@ async function retainPaidFieldPrefixV1(input: {
   const completedAt = Date.now()
   const status: NodeRunRecord['status'] = expected.status === 'completed' || expected.status === 'cancelled' ? expected.status
     : input.signal?.aborted ? input.signal.reason === 'paused' ? 'paused' : 'cancelled' : 'failed'
+  const stopReceipt = input.control?.stopReceipt(status, completedAt, parseAuthoringExecutionPlan(expected.executionPlanJson)?.pendingNodeIds ?? [])
   const next = { ...expected, status, inputSnapshotsJson: JSON.stringify(snapshots),
-    nodeResultsJson: JSON.stringify(candidates), updatedAt: completedAt, completedAt }
+    nodeResultsJson: JSON.stringify(candidates), updatedAt: completedAt, completedAt,
+    ...(stopReceipt && { stopReceipts: appendAuthoringRunStopReceipt(expected, stopReceipt) }) }
   await publishFieldRecoveryV1({ scope: input.scope, expected, flow, next, reads: [read] })
   return { run: next, snapshots, candidates }
 }
@@ -1297,10 +1313,14 @@ export async function runAuthoringGraph(input: {
   resumeAuthority?: AuthoringRunResumeAuthority
 }): Promise<AuthoringRunUpdate> {
   if (input.flow.id == null) throw new Error('请先保存节点图。')
-  return withAuthoringExecutionOwner(input.flow.id, () => runOwnedAuthoringGraph(input))
+  return withAuthoringExecutionOwner(input.flow.id, async () => {
+    const control = createAuthoringRunControl(input.signal)
+    try { return await runOwnedAuthoringGraph({ ...input, signal: control.signal }, control) }
+    finally { control.close() }
+  })
 }
 
-async function runOwnedAuthoringGraph(input: Parameters<typeof runAuthoringGraph>[0]): Promise<AuthoringRunUpdate> {
+async function runOwnedAuthoringGraph(input: Parameters<typeof runAuthoringGraph>[0], control: ReturnType<typeof createAuthoringRunControl>): Promise<AuthoringRunUpdate> {
   if (input.flow.id == null) throw new Error('请先保存节点图。')
   const { startAuthority, resumeAuthority } = input
   if (startAuthority && (input.resumeRunId != null || input.baseRunId != null)) throw new Error('所选运行授权仅用于新建运行。')
@@ -1444,6 +1464,7 @@ async function runOwnedAuthoringGraph(input: Parameters<typeof runAuthoringGraph
     run = { ...row, id: runId }
   }
   const emit = (nextRun: NodeRunRecord) => input.onUpdate?.({ run: nextRun, snapshots: { ...snapshots }, candidates: { ...candidates } })
+  control.register(scope, input.flow.id, runId)
   emit(run)
   if (resumedSourceProof) {
     try { await resumedSourceProof.assertCurrent() }
@@ -1569,7 +1590,7 @@ async function runOwnedAuthoringGraph(input: Parameters<typeof runAuthoringGraph
     } catch (error) {
       if (fieldProducerNodeV1(node)) {
         try {
-          const retained = await retainPaidFieldPrefixV1({ scope, runId, node, error, signal: input.signal })
+          const retained = await retainPaidFieldPrefixV1({ scope, runId, node, error, signal: input.signal, control })
           if (retained) { input.onUpdate?.(retained); return retained }
         } catch (recoveryFailure) {
           throw Object.assign(new Error(Array.from(new Set([error instanceof Error ? error.message : String(error),
@@ -1599,7 +1620,7 @@ async function runOwnedAuthoringGraph(input: Parameters<typeof runAuthoringGraph
   const status = input.signal?.aborted
     ? input.signal.reason === 'paused' ? 'paused' : 'cancelled'
     : 'completed'
-  await persistAuthoringRun(runId, status, snapshots, candidates, plan, completedAt)
+  await persistAuthoringRun(runId, status, snapshots, candidates, plan, completedAt, control.stopReceipt(status, completedAt, plan.pendingNodeIds))
   const completed = { ...run, status: status as NodeRunRecord['status'], updatedAt: completedAt, completedAt, executionPlanJson: JSON.stringify(plan) }
   emit(completed)
   return { run: completed, snapshots, candidates }
