@@ -35,7 +35,7 @@ type CreatorMediaPlanInput = { productionId: number; buildId: number; mediaRequi
     source: string; license: string; rightsBasis: TextOpenWorldCreatorMediaRightsBasisV1; rightsNote: string }
     | { mode: 'provider-generate'; maximumCostUsd: number; providerBoundAt?: number } }
 
-export type McpGrantScope = 'library' | 'project-create' | 'project-import' | 'workspace-read' | 'workspace-author' | 'workspace-lifecycle' | 'device-appearance' | 'device-model-config' | 'device-cloud-backup' | 'device-community-works' | 'community-works-discovery' | 'community-lfg-discovery' | 'community-lfg-account' | 'workspace-ttrpg-online' | 'device-feedback' | 'device-prompt-assets' | 'device-example-play' | 'device-workshop'
+export type McpGrantScope = 'library' | 'project-create' | 'project-import' | 'workspace-read' | 'workspace-author' | 'workspace-lifecycle' | 'device-appearance' | 'device-model-config' | 'device-usage-maintenance' | 'device-cloud-backup' | 'device-community-works' | 'community-works-discovery' | 'community-lfg-discovery' | 'community-lfg-account' | 'workspace-ttrpg-online' | 'device-feedback' | 'device-prompt-assets' | 'device-example-play' | 'device-workshop'
 export const MCP_GRANT_SCOPES: readonly McpGrantScope[]
 
 type RequestKey = { requestKey: string }
@@ -322,6 +322,8 @@ export interface McpToolArguments {
     | { kind: 'delete'; workflowId: number; expectedRevision: string } }
   storyforge_device_model_config_get: Record<string, never>
   storyforge_device_model_usage: { projectId?: number; since?: number; detail?: { offset?: number; limit?: number; revision?: string } }
+  storyforge_device_usage_clear_preview: { target: import('../../src/lib/ai/usage-log').AIUsageClearTarget }
+  storyforge_device_usage_clear: RequestKey & McpToolArguments['storyforge_device_usage_clear_preview'] & { expectedRevision: string }
   storyforge_device_codex_status: Record<string, never>
   storyforge_device_codex_control: RequestKey & { expectedRevision: string;
     action: { kind: 'login' } | { kind: 'disconnect'; connectionRevision: string } }

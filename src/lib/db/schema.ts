@@ -124,14 +124,14 @@ import type {
   WorldRulesProfile,
   Worldview,
 } from '../types'
-import type { AIUsageEntry } from '../ai/usage-log'
+import type { AIUsageClearReceiptV1, AIUsageEntry } from '../ai/usage-log'
 import type { KnowledgeLedgerEntry } from '../types/knowledge-ledger'
 import type { NarrativeSummaryNode } from '../types/narrative-summary'
 import type { RetrievalChunk } from '../types/retrieval-chunk'
 import type { TemporalFact } from '../types/temporal-fact'
 
 export const STORYFORGE_DATABASE_NAME = 'storyforge-core'
-export const STORYFORGE_SCHEMA_VERSION = 20
+export const STORYFORGE_SCHEMA_VERSION = 21
 
 /** The hard-cutover baseline released before independent creation releases. */
 export const STORYFORGE_STORES_V1 = {
@@ -359,9 +359,14 @@ export const STORYFORGE_STORES_V19 = {
   extensionScopeActionReceipts: '++id, &operationId, expiresAt',
 } as const satisfies Record<string, string>
 
-export const STORYFORGE_STORES = {
+export const STORYFORGE_STORES_V20 = {
   ...STORYFORGE_STORES_V19,
   codexRunOperationReceipts: '&operationId, expiresAt',
+} as const satisfies Record<string, string>
+
+export const STORYFORGE_STORES = {
+  ...STORYFORGE_STORES_V20,
+  usageClearReceipts: '&operationId, expiresAt',
 } as const satisfies Record<string, string>
 
 export class StoryForgeDB extends Dexie {
@@ -369,6 +374,7 @@ export class StoryForgeDB extends Dexie {
   worldWorkSelectionReceipts!: Table<import('../types/project').WorldWorkSelectionReceiptV1, number>
   extensionScopeActionReceipts!: Table<import('../extensions/types').ExtensionScopeActionReceiptV1, number>
   codexRunOperationReceipts!: Table<import('../types/codex').CodexRunOperationReceiptV1, string>
+  usageClearReceipts!: Table<AIUsageClearReceiptV1, string>
   workCoverDrafts!: Table<WorkCoverDraftV1, number>
   workCoverAssets!: Table<WorkCoverAssetV1, number>
   workCoverAdoptions!: Table<WorkCoverAdoptionV1, number>
@@ -528,6 +534,7 @@ export class StoryForgeDB extends Dexie {
     this.version(17).stores(STORYFORGE_STORES_V17)
     this.version(18).stores(STORYFORGE_STORES_V18)
     this.version(19).stores(STORYFORGE_STORES_V19)
+    this.version(20).stores(STORYFORGE_STORES_V20)
     this.version(STORYFORGE_SCHEMA_VERSION).stores(STORYFORGE_STORES)
   }
 }

@@ -111,6 +111,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_style_calibration_read: '披露校准稿或原始模型答复',
   storyforge_work_style_calibration_save: '保存作者确认的校准反馈或改稿样本',
   storyforge_device_model_config_change: '更改本机 StoryForge 模型配置',
+  storyforge_device_usage_clear: '清空选定的 AI 消耗统计',
   storyforge_device_model_connection_test: '运行一次本机模型最小连接测试',
   storyforge_device_model_connection_edit: '在本机填写 StoryForge 模型连接',
   storyforge_device_codex_control: '管理 StoryForge 的本机 Codex 连接',
@@ -602,6 +603,7 @@ const LOCAL_GRANT_TITLES: Partial<Record<McpGrantScope, { zh: string; en: string
   'project-import': { zh: '导入新工作区', en: 'Import a new workspace' },
   'device-appearance': { zh: '本机界面外观', en: 'Device appearance' },
   'device-model-config': { zh: '本机模型连接与预设', en: 'Local model connections and presets' },
+  'device-usage-maintenance': { zh: '本机 AI 消耗统计清空', en: 'Clearing local AI usage records' },
   'device-cloud-backup': { zh: 'GitHub 云备份账户与本机设置', en: 'GitHub backup account and local settings' },
   'device-community-works': { zh: '当前社区作品集账号的投稿', en: 'Submissions for the current community account' },
   'community-works-discovery': { zh: '社区公开作品', en: 'Public community works' },
@@ -2604,6 +2606,12 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {!!approval.modelSettings.affectedRoutes.length && <p>{zh ? '受影响的任务路由' : 'Affected task routes'} · {approval.modelSettings.affectedRoutes.join(' · ')}</p>}
       {approval.modelSettings.affectsCover && <p>{zh ? '此预设用于作品封面。' : 'This preset is used for work covers.'}</p>}
     </div>}
+    {approval.usageClear && <div className="mt-2 space-y-1 break-words text-sm">
+      <p>{approval.usageClear.target.kind === 'device' ? (zh ? '本机此浏览器配置的全部消耗记录' : 'All usage records in this browser profile')
+        : `${approval.usageClear.title ?? (zh ? '所选本机工作区' : 'Selected local workspace')} · ${approval.usageClear.target.workspaceUid}`}</p>
+      <p>{zh ? `将清空 ${approval.usageClear.recordCount.toLocaleString()} 条消耗记录。此操作不可撤销。`
+        : `${approval.usageClear.recordCount.toLocaleString()} usage records will be cleared. This action cannot be undone.`}</p>
+    </div>}
     {connectionEdit && modelConnectionDraft && <div className="mt-3 grid gap-2 text-sm">
       <label className="grid gap-1">
         {zh ? '模型服务提供商' : 'Model provider'}
@@ -3080,6 +3088,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
               : (zh ? '退出工坊安全模式' : 'Exit Workshop safe mode'))
             : approval.shortNovelExpansion ? (zh ? '备份并扩写' : 'Back up and expand')
             : approval.workspaceDeletion ? (zh ? '查看备份选项' : 'Review backup options')
+            : approval.usageClear ? (zh ? '确认清空' : 'Confirm clear')
             : approval.longformCandidate ? LONGFORM_CANDIDATE_BUTTONS[approval.longformCandidate.action][zh ? 'zh' : 'en']
             : LONGFORM_DRAFT_APPROVAL_BUTTONS[approval.name]?.[zh ? 'zh' : 'en'] ?? (filePicker ? (zh ? '确认导入' : 'Confirm import') : (zh ? '确认执行' : 'Confirm action'))}
       </button>
@@ -3503,6 +3512,9 @@ export function StoryForgeMcpSettings({ project }: { project?: Project | null })
         </button>
         {!IS_MODEL_DISABLED_BUILD && <button type="button" className="lf-action" disabled={busy} onClick={() => { void context.open('device-model-config') }}>
           {zh ? '授权管理本机模型配置' : 'Authorize local model configuration'}
+        </button>}
+        {!IS_MODEL_DISABLED_BUILD && <button type="button" className="lf-action" disabled={busy} onClick={() => { void context.open('device-usage-maintenance') }}>
+          {zh ? '授权清空本机 AI 消耗记录' : 'Authorize clearing local AI usage records'}
         </button>}
         <button type="button" className="lf-action" disabled={busy} onClick={() => { void context.open('device-cloud-backup') }}>
           {zh ? '授权管理 GitHub 云备份' : 'Authorize GitHub cloud backups'}

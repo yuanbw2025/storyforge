@@ -387,8 +387,8 @@ export interface ExactArtifactRootSpecV1 {
 }
 
 export interface TableSpec<T = any> {
-  /** Dexie 表对象(可直接操作) */
-  table: Table<T, number>
+  /** Dexie 表对象，主键以各表声明的 schema 为准。 */
+  table: Table<T>
   /** 表名(与 db 实例属性名一致) */
   name: string
   /** 归属方式 */

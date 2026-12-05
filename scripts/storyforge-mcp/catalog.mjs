@@ -8,6 +8,7 @@ const creation = ['project-create']
 const library = ['library']
 const appearance = ['device-appearance']
 const modelConfig = ['device-model-config']
+const usageMaintenance = ['device-usage-maintenance']
 const cloudBackup = ['device-cloud-backup']
 const communityWorks = ['device-community-works']
 const communityGallery = ['community-works-discovery']
@@ -18,8 +19,10 @@ const feedback = ['device-feedback']
 const promptAssets = ['device-prompt-assets']
 const examples = ['device-example-play']
 const workshop = ['device-workshop']
-export const MCP_GRANT_SCOPES = Object.freeze([...library, ...creation, ...imports, ...workspace, ...lifecycle, ...appearance, ...modelConfig, ...cloudBackup, ...communityWorks, ...communityGallery, ...communityRecruitment, ...onlineTabletop, ...feedback, ...promptAssets, ...examples, ...workshop])
+export const MCP_GRANT_SCOPES = Object.freeze([...library, ...creation, ...imports, ...workspace, ...lifecycle, ...appearance, ...modelConfig, ...usageMaintenance, ...cloudBackup, ...communityWorks, ...communityGallery, ...communityRecruitment, ...onlineTabletop, ...feedback, ...promptAssets, ...examples, ...workshop])
 const id = z.number().int().min(1).max(Number.MAX_SAFE_INTEGER)
+const usageClearTarget = z.discriminatedUnion('kind', [z.strictObject({ kind: z.literal('device') }),
+  z.strictObject({ kind: z.literal('project'), projectId: id })])
 const exampleId = z.enum(['mist-harbor-avg', 'mist-harbor-adventure', 'salt-ridge', 'tidemark-echo', 'tidemark', 'aphelion'])
 const hash = z.string().regex(/^[a-f0-9]{64}$/)
 const uuid = '[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}'
@@ -1083,6 +1086,12 @@ const registry = Object.freeze({
     { projectId: id.optional(), since: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER).optional(), detail: z.strictObject({
       offset, limit: z.number().int().min(1).max(50).optional(), revision: hash.optional(),
     }).optional() }, { readOnlyHint: true }),
+  storyforge_device_usage_clear_preview: tool(usageMaintenance, 'Inspect a local usage log clear',
+    'Preview the number and revision of usage records for a specific local project or the entire device profile.',
+    { target: usageClearTarget }, { readOnlyHint: true }),
+  storyforge_device_usage_clear: tool(usageMaintenance, 'Clear the selected local usage records',
+    'The author reviews the exact selection and count in StoryForge. The application checks the preview revision and records the committed result.',
+    { requestKey, target: usageClearTarget, expectedRevision: hash }, { destructiveHint: true }),
   storyforge_device_codex_status: tool(modelConfig, 'Read the local Codex connection in StoryForge',
     'Read the native login state and active request count. The local account identity is not included.',
     {}, { readOnlyHint: true }),

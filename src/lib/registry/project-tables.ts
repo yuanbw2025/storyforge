@@ -145,6 +145,9 @@ const PROJECT_TABLE_REGISTRATIONS: ProjectTableRegistration[] = [
   { table: db.codexRunOperationReceipts, name: 'codexRunOperationReceipts', owner: 'global', exportable: false,
     note: '本机作者的词条运行操作回执，与原生证据同事务提交；连接和操作标识不进入备份' },
 
+  { table: db.usageClearReceipts, name: 'usageClearReceipts', owner: 'global', exportable: false,
+    note: '本机作者的消耗统计清空回执，与删除同事务提交，按原操作和时限读取，不携带消耗明细或备份' },
+
   { table: db.extensionPackages, name: 'extensionPackages', owner: 'global', exportable: false, note: '本机插件字节，不随作品备份执行或传递' },
 
   { table: db.extensionProfiles, name: 'extensionProfiles', owner: 'project', exportable: true, exportIdField: true, introducedBackupVersion: 15,

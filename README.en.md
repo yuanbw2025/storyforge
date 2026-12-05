@@ -190,6 +190,8 @@ Choose **Authorize device appearance changes** to let a client read the current 
 
 Choose **Authorize local model configuration** to inspect models, presets, task routing, capacity evidence, and recorded usage for the device or a selected project. The author confirms changes to the exchange rate used by the usage display.
 
+Choose **Authorize clearing local AI usage records** to preview a clear for one workspace or the whole browser profile. The author reviews the number of records and confirms in StoryForge. Keep the operation ID to read the receipt after authorizing the same account again in that browser profile.
+
 To delete a workspace or one of its works, choose **Authorize deletion in this workspace**. The client previews the deletion, and the author reviews the target and backup options in StoryForge. Keep the operation ID. For 24 hours after the original request, the same author can authorize a fresh library connection and retrieve the local receipt with that ID.
 
 When the community works collection is available, clients can preview selected chapters or reference-book analyses from a longform workspace. Before submitting, the author reviews the exact content, public pen name, license and publication rights in StoryForge. The submission receipt records its moderation status. After signing in to the community account, choose **Authorize community submissions** to check status or approve a withdrawal or appeal.

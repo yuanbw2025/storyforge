@@ -27,11 +27,35 @@ export interface AIUsageEntry {
   costUsd: number | null
 }
 
+export type AIUsageClearTarget = { kind: 'device' } | { kind: 'project'; projectId: number }
+
+export interface AIUsageClearReceiptV1 {
+  operationId: string
+  actorKey: string
+  expiresAt: number
+  target: { kind: 'device' } | { kind: 'project'; projectId: number; workspaceUid: string }
+  revision: string
+  clearedEntries: number
+  clearedAt: number
+}
+
 export function readAIUsageEntries(input: { projectId?: number | null; since?: number } = {}) {
   const ordered = input.since === undefined
     ? db.aiUsageLog.orderBy('timestamp').reverse()
     : db.aiUsageLog.where('timestamp').aboveOrEqual(input.since).reverse()
   return (input.projectId == null ? ordered : ordered.filter(entry => entry.projectId === input.projectId)).toArray()
+}
+
+function usageRecords(projectId?: number | null) {
+  return projectId == null ? db.aiUsageLog.toCollection() : db.aiUsageLog.where('projectId').equals(projectId)
+}
+
+export function readAIUsageRecordKeys(projectId?: number | null) {
+  return usageRecords(projectId).primaryKeys()
+}
+
+export function clearAIUsageEntries(projectId?: number | null) {
+  return usageRecords(projectId).delete()
 }
 
 export function summarizeAIUsage(entries: readonly AIUsageEntry[]) {

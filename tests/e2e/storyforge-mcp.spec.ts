@@ -1920,6 +1920,87 @@ test('MCP reads native model usage and updates the approved display exchange rat
   } finally { await client.close() }
 })
 
+test('MCP clears selected usage logs through author approval and recovers the native receipt after reload', async ({ page }) => {
+  await openHome(page)
+  const fixtures = await page.evaluate(async () => {
+    const workspacePath = '/storyforge/src/lib/workspace/create-workspace.ts'
+    const usagePath = '/storyforge/src/lib/ai/usage-log.ts'
+    const { createWorkspace } = await import(workspacePath) as typeof import('../../src/lib/workspace/create-workspace')
+    const { recordUsage } = await import(usagePath) as typeof import('../../src/lib/ai/usage-log')
+    const create = async (name: string) => (await createWorkspace({ name, description: '', genres: [], status: 'drafting', targetWordCount: 1_000 },
+      { kind: 'novel', novelProfile: 'long' })).scope
+    const first = await create('指定清空的隔离工作区')
+    const second = await create('应保留用量的另一工作区')
+    for (const projectId of [first.projectId, second.projectId, undefined]) {
+      await recordUsage({ projectId, timestamp: 1, category: 'chapter.content', provider: 'openai', model: 'usage-fixture', taskKind: 'creation',
+        inputTokens: 5, outputTokens: 10, costUsd: 0.002 })
+    }
+    return { target: first.projectId, unrelated: second.projectId }
+  })
+  async function appendUsage(projectId: number) {
+    await page.evaluate(async target => {
+      const path = '/storyforge/src/lib/ai/usage-log.ts'
+      const { recordUsage } = await import(path) as typeof import('../../src/lib/ai/usage-log')
+      await recordUsage({ projectId: target, timestamp: 2, category: 'test', provider: 'openai', model: 'later-usage', taskKind: null,
+        inputTokens: 1, outputTokens: 2, costUsd: 0.003 })
+    }, projectId)
+  }
+  const scope = '授权清空本机 AI 消耗记录'
+  let client = await connect(page, scope)
+  const preview = (target: { kind: 'device' } | { kind: 'project'; projectId: number }) => invoke(client, 'device_usage_clear_preview', { target })
+  const target = { kind: 'project', projectId: fixtures.target } as const
+  const request = (requestKey: string, expectedRevision: unknown) => ({ requestKey, target, expectedRevision })
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const confirm = () => dialog.getByRole('button', { name: '确认清空', exact: true }).click()
+  try {
+    const first = await preview(target)
+    expect(first.result).toMatchObject({ title: '指定清空的隔离工作区', recordCount: 1 })
+    expect((await invoke(client, 'device_model_usage')).state).toBe('not_available')
+    expect((await preview({ kind: 'project', projectId: 123456789 })).state).toBe('not_available')
+    const canceled = await invoke(client, 'device_usage_clear', request('usage-clear-cancel', first.result?.revision))
+    expect(canceled.state).toBe('awaiting_author')
+    await expect(dialog.getByText('将清空 1 条消耗记录。此操作不可撤销。', { exact: true })).toBeVisible()
+    await invoke(client, 'operation_cancel', { operationId: canceled.operationId })
+    expect((await preview(target)).result?.recordCount).toBe(1)
+    const stale = await invoke(client, 'device_usage_clear', request('usage-clear-stale', first.result?.revision))
+    await appendUsage(fixtures.target)
+    await confirm()
+    await waitForOperation(client, stale.operationId!, 'conflict', 8_000)
+    const latest = await preview(target)
+    expect(latest.result?.recordCount).toBe(2)
+    const input = request('usage-clear-isolated', latest.result?.revision)
+    const pending = await invoke(client, 'device_usage_clear', input)
+    await confirm()
+    const completed = await waitForOperation(client, pending.operationId!, 'committed', 8_000)
+    expect(completed.result).toMatchObject({ target, clearedEntries: 2, remainingAtCommit: 0 })
+    expect((await preview({ kind: 'project', projectId: fixtures.unrelated })).result?.recordCount).toBe(1)
+    await appendUsage(fixtures.target)
+    expect(await invoke(client, 'device_usage_clear', input)).toEqual(completed)
+    expect((await preview(target)).result?.recordCount).toBe(1)
+    await page.evaluate(async id => {
+      const authorizationPath = '/storyforge/src/lib/storyforge-mcp/authorization.ts'
+      const journalPath = '/storyforge/src/lib/storyforge-mcp/receipts.ts'
+      const { prepareMcpGrant } = await import(authorizationPath) as typeof import('../../src/lib/storyforge-mcp/authorization')
+      const { updateMcpReceipt } = await import(journalPath) as typeof import('../../src/lib/storyforge-mcp/receipts')
+      const { scopeKey } = await prepareMcpGrant('device-usage-maintenance')
+      const journal = await updateMcpReceipt({ id, scopeKey, expectedState: 'committed', patch: { state: 'running', result: undefined } })
+      if (!journal) throw Error('Failed to simulate the interrupted acknowledgement.')
+    }, pending.operationId!)
+    await client.close()
+    await page.reload()
+    client = await connect(page, scope)
+    expect(await waitForOperation(client, pending.operationId!, 'committed', 8_000)).toEqual(completed)
+    expect((await preview(target)).result?.recordCount).toBe(1)
+    const entireDevice = { kind: 'device' } as const
+    const full = await preview(entireDevice)
+    expect(full.result?.recordCount).toBe(3)
+    const remaining = await invoke(client, 'device_usage_clear', { requestKey: 'usage-clear-all', target: entireDevice, expectedRevision: full.result?.revision })
+    await confirm()
+    expect((await waitForOperation(client, remaining.operationId!, 'committed', 8_000)).result).toMatchObject({ clearedEntries: 3, remainingAtCommit: 0 })
+    expect((await preview(entireDevice)).result?.recordCount).toBe(0)
+  } finally { await client.close() }
+})
+
 test('MCP library grants find native works and can open a selected work only after author approval', async ({ page }) => {
   test.setTimeout(120_000)
   await openHome(page)
