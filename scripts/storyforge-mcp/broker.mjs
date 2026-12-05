@@ -84,6 +84,10 @@ export function createStoryForgeMcpBroker({ now = Date.now } = {}) {
   }
 
   return {
+    /** @param {string | undefined} token @param {WindowOwner} owner @param {McpGrantScope} scope */
+    assertBrowserScope(token, owner, scope) {
+      if (browser(token, owner).scope !== scope) throw new McpHostError(403, 'The current StoryForge authorization does not include this operation.')
+    },
     /** @param {WindowOwner} owner @param {unknown} scope @param {unknown} [product] */
     open(owner, scope, product) {
       prune()

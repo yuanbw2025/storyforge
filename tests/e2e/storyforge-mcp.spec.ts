@@ -18,6 +18,100 @@ interface ToolResponse {
   result?: Record<string, unknown>
 }
 
+test('MCP reads public community works with native section links and revision-bound continuations', async ({ page }) => {
+  const deployment = JSON.parse(readFileSync(new URL('../../src/lib/community-works/public-deployment.json', import.meta.url), 'utf8')) as
+    { apiOrigin: string }
+  const origin = new URL(process.env.VITE_STORYFORGE_COMMUNITY_API_URL || deployment.apiOrigin).origin
+  const card = { slug: 'published-novel', kind: 'novel', title: '雾港', authorName: '海岬', description: '公开作品',
+    language: 'zh-CN', updatedAt: '2026-12-05T00:00:00Z', privateAccount: 'not-public@example.invalid' }
+  const analysis = { ...card, slug: 'published-analysis', kind: 'book-analysis', title: '作品拆解' }
+  const chapter = { index: 0, title: '第一章' }
+  const entry = { index: 0, label: '结构分析' }
+  const first = '甲'.repeat(11_999) + '𠮷' + 'B'.repeat(237_996) + '结尾\r\n'
+  const last = '\n出版原文  '
+  const revisionId = '11111111-1111-4111-8111-111111111111'
+  const revisionHash = createHash('sha256').update(first + last).digest('hex')
+  const requests: Record<string, unknown>[] = []
+  let replaced = false
+  await page.route('**/browser/public-community-read', async route => {
+    const input = route.request().postDataJSON() as Record<string, unknown>
+    requests.push(input)
+    const available = (body: unknown) => route.fulfill({ json: { state: 'available', body } })
+    if (input.slug === 'unpublished') return route.fulfill({ json: { state: 'not_available', message: 'Unavailable.' } })
+    if (input.operation === 'list') {
+      const offset = Number(input.offset)
+      const items = input.q === '翻页' ? Array.from({ length: 50 - offset }, (_, index) => ({
+        ...card, slug: 'volume-' + (index + offset), description: '集'.repeat(4000),
+      })) : [card]
+      return available({ items, nextOffset: null })
+    }
+    const novel = input.slug === card.slug
+    expect(novel || input.slug === analysis.slug).toBe(true)
+    if (input.operation === 'detail') return available(novel ? { ...card, toc: { kind: 'novel', total: 1, items: [chapter] } } : {
+      ...analysis, toc: { kind: 'book-analysis', total: 13, hasAuthorCommentary: true,
+        items: Array.from({ length: 13 }, (_, index) => ({ index, key: String(index), label: '维度', selected: index === 2, entryCount: index === 2 ? 1 : 0 })) },
+    })
+    if (input.operation === 'toc') {
+      expect(input.section).toBe(novel ? -1 : 2)
+      return available({ kind: novel ? 'novel' : 'book-analysis', total: 1, items: [novel ? chapter : entry] })
+    }
+    expect(input.operation).toBe('part')
+    expect(input.section).toBe(novel ? 0 : 13)
+    expect(input.entry).toBe(0)
+    return available({ text: novel ? (input.part === 0 ? first : last) : '作者评注原文\n',
+      hasMore: novel && input.part === 0, revisionId, revisionHash: replaced ? 'b'.repeat(64) : revisionHash })
+  })
+  await openHome(page)
+  const client = await connect(page, '授权浏览社区公开作品')
+  try {
+    const catalog = await invoke(client, 'community_publications_list', { kind: 'novel', q: '雾港' })
+    expect(catalog.result?.items).toMatchObject([{ slug: card.slug, readerUrl: origin + '/community-works/work/' + card.slug }])
+    expect(catalog.result?.items).not.toContainEqual(expect.objectContaining({ privateAccount: card.privateAccount }))
+    expect(requests[0]).toEqual({ operation: 'list', kind: 'novel', q: '雾港', offset: 0 })
+    const dense = await invoke(client, 'community_publications_list', { q: '翻页' })
+    const nextOffset = dense.result?.nextOffset as number
+    expect(dense.result?.items).toHaveLength(nextOffset)
+    expect(nextOffset).toBeGreaterThan(0)
+    expect(nextOffset).toBeLessThan(50)
+    const nextPage = await invoke(client, 'community_publications_list', { q: '翻页', offset: nextOffset })
+    expect((nextPage.result?.items as { slug: string }[])[0].slug).toBe('volume-' + nextOffset)
+    const detail = await invoke(client, 'community_publication_get', { slug: card.slug })
+    expect(detail.result?.toc).toMatchObject({ total: 1, items: [chapter] })
+    const chapters = await invoke(client, 'community_publication_contents', { slug: card.slug, selection: { kind: 'chapters' } })
+    expect(chapters.result?.items).toEqual([{ ...chapter, readerUrl: origin + '/community-works/work/' + card.slug + '#chapter-1' }])
+    const entries = await invoke(client, 'community_publication_contents', { slug: analysis.slug, selection: { kind: 'entries', dimension: 2 } })
+    expect(entries.result?.items).toEqual([{ ...entry, readerUrl: origin + '/community-works/work/' + analysis.slug + '?section=2&entry=0' }])
+    const selection = { slug: card.slug, selection: { kind: 'chapter', index: 0 } }
+    let segment = await invoke(client, 'community_publication_read', selection)
+    expect(segment.result?.text).toBe('甲'.repeat(11_999) + '𠮷')
+    const continuation = segment.result?.next
+    let actual = ''
+    for (let index = 0; index < 24; index++) {
+      expect(segment.state).toBe('available')
+      expect(segment.result?.revision).toEqual({ id: revisionId, sha256: revisionHash })
+      actual += segment.result!.text as string
+      if (segment.result!.next === null) break
+      segment = await invoke(client, 'community_publication_read', { ...selection, continuation: segment.result!.next })
+    }
+    expect(segment.result?.next).toBeNull()
+    expect(createHash('sha256').update(actual).digest('hex')).toBe(revisionHash)
+    const notes = await invoke(client, 'community_publication_read', { slug: analysis.slug, selection: { kind: 'commentary' } })
+    expect(notes.result).toMatchObject({ text: '作者评注原文\n', readerUrl: origin + '/community-works/work/' + analysis.slug + '#dimension-author-commentary' })
+    const wrongSection = await invoke(client, 'community_publication_read', { slug: analysis.slug, selection: { kind: 'commentary' }, continuation })
+    expect(wrongSection.state).toBe('invalid_input')
+    expect(requests.at(-1)?.operation).toBe('detail')
+    replaced = true
+    const stale = await invoke(client, 'community_publication_read', { ...selection, continuation })
+    expect(stale.state).toBe('conflict')
+    expect(stale.result).toBeUndefined()
+    expect((await invoke(client, 'community_publication_get', { slug: 'unpublished' })).state).toBe('not_available')
+    const observed = requests.length
+    expect((await invoke(client, 'device_community_works_list')).state).toBe('not_available')
+    expect((await invoke(client, 'community_publication_get', { slug: '../private' })).state).toBe('invalid_input')
+    expect(requests).toHaveLength(observed)
+  } finally { await client.close() }
+})
+
 test('MCP submits only the reviewed native community snapshot and withdraws through its original account', async ({ page }) => {
   test.setTimeout(100_000)
   const deployment = JSON.parse(readFileSync(new URL('../../src/lib/community-works/public-deployment.json', import.meta.url), 'utf8')) as

@@ -16,6 +16,7 @@ import type { describeMcpTextChanges } from './author-text'
 import type { previewMcpAppearance } from './appearance'
 import type { McpModelConnectionDraft, McpModelSettingsReview } from './model-settings'
 import type { McpGitHubConnectionDraft, PreparedMcpDeviceCloudBackupControl } from './device-cloud-backup'
+import type { CommunityGalleryReader } from './community-gallery'
 import type { PreparedMcpCommunitySubmission, PreparedMcpCommunityAction } from './community-works'
 import type { McpLfgChangeReview, McpLfgRoomReview } from './community-recruitment'
 import type { McpOnlineSetupReview, McpOnlineCommandReview, McpOnlineConnectionReview, McpOnlineManagementReview, McpOnlineRoomOperation } from './online-room'
@@ -722,6 +723,7 @@ export class McpApplication {
     private readonly onFailure: (message: string) => void,
     private readonly navigate: (path: string, options?: { state: { onlineHandoffKey: string } }) => void | Promise<void>,
     private readonly proseStream: Pick<UseAIStreamReturn, 'start'>,
+    private readonly communityGallery?: CommunityGalleryReader,
   ) {}
 
   dispose() {
@@ -1711,6 +1713,14 @@ export class McpApplication {
         case 'storyforge_community_lfg_host_status': {
           const { readMcpCommunityLfgHost } = await import('./community-recruitment')
           result = { state: 'available', result: await readMcpCommunityLfgHost(this.auth, command.args.postId) }
+          break
+        }
+        case 'storyforge_community_publications_list':
+        case 'storyforge_community_publication_get':
+        case 'storyforge_community_publication_contents':
+        case 'storyforge_community_publication_read': {
+          const { readMcpCommunityGallery } = await import('./community-gallery')
+          result = await readMcpCommunityGallery(this.auth, this.communityGallery, command)
           break
         }
         case 'storyforge_community_work_preview': {

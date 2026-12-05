@@ -1,11 +1,12 @@
 import { McpHostError } from './broker.mjs'
 import { parsePublishedMcpTool } from './workshop-tools.mjs'
+import { readCommunityGallery } from './community-gallery.mjs'
 
 export const SOURCE_MCP_PATH = '/storyforge/__storyforge_mcp/v1'
 export const DESKTOP_MCP_PATH = '/storyforge-mcp/v1'
 const LOOPBACK_ADDRESSES = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1'])
 const MAX_BODY_BYTES = 256 * 1024
-const BROWSER_OPERATIONS = new Set(['open', 'receive', 'reply', 'workshop-catalog', 'revoke'])
+const BROWSER_OPERATIONS = new Set(['open', 'receive', 'reply', 'workshop-catalog', 'public-community-read', 'revoke'])
 const CLIENT_OPERATIONS = new Set(['scope', 'invoke', 'workshop-revision'])
 
 /** @typedef {{ command: string, args: string[], env: Record<string, string> }} BrowserLaunch */
@@ -71,12 +72,24 @@ function send(response, status, value) {
 
 /** Electron uses the same browser-side protocol through verified IPC.
  * @param {{ broker: Broker, owner: string | object, operation: string, browserToken?: string,
- * input: Record<string, unknown>, endpoint: string, launch: BrowserLaunch, signal?: AbortSignal }} request
+ * input: Record<string, unknown>, endpoint: string, launch: BrowserLaunch, signal?: AbortSignal, galleryOrigin?: string | null }} request
  */
-export function browserOperation({ broker, owner, operation, browserToken, input, endpoint, launch, signal }) {
+export function browserOperation({ broker, owner, operation, browserToken, input, endpoint, launch, signal, galleryOrigin }) {
   switch (operation) {
-    case 'open': return { ...broker.open(owner, input.scope, input.product), endpoint, launch }
+    case 'open': {
+      if (input.scope === 'community-works-discovery' && !galleryOrigin) {
+        throw new McpHostError(503, 'The community works collection is disabled in StoryForge.')
+      }
+      return { ...broker.open(owner, input.scope, input.product), endpoint, launch }
+    }
     case 'receive': return broker.receive(browserToken, owner, signal)
+    case 'public-community-read': {
+      broker.assertBrowserScope(browserToken, owner, 'community-works-discovery')
+      return readCommunityGallery(galleryOrigin, input, signal).then(value => {
+        broker.assertBrowserScope(browserToken, owner, 'community-works-discovery')
+        return value
+      })
+    }
     case 'workshop-catalog': {
       if (!browserToken) throw new McpHostError(403, 'StoryForge window authorization is unavailable.')
       return broker.publishWorkshopTools(browserToken, owner, input)
@@ -93,8 +106,8 @@ export function browserOperation({ broker, owner, operation, browserToken, input
   }
 }
 
-/** @param {{broker: Broker, path: string, browserLaunch?: BrowserLaunch}} config @returns {HttpHandler} */
-export function createStoryForgeMcpHttpHandler({ broker, path, browserLaunch }) {
+/** @param {{broker: Broker, path: string, browserLaunch?: BrowserLaunch, galleryOrigin?: string | null}} config @returns {HttpHandler} */
+export function createStoryForgeMcpHttpHandler({ broker, path, browserLaunch, galleryOrigin }) {
   return function handle(request, response, next) {
     if (!request.url?.startsWith(path + '/')) return next()
     const [, peer, operation, extra] = request.url.slice(path.length).split('/')
@@ -116,7 +129,7 @@ export function createStoryForgeMcpHttpHandler({ broker, path, browserLaunch }) 
           const input = await readObject(request)
           const value = await browserOperation({
             broker, owner: origin, operation, browserToken, input,
-            endpoint: origin + path, launch: browserLaunch, signal: signal.signal,
+            endpoint: origin + path, launch: browserLaunch, signal: signal.signal, galleryOrigin,
           })
           send(response, 200, value)
           return

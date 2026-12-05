@@ -190,6 +190,8 @@ To delete a workspace or one of its works, choose **Authorize deletion in this w
 
 When the community works collection is available, clients can preview selected chapters or reference-book analyses from a longform workspace. Before submitting, the author reviews the exact content, public pen name, license and publication rights in StoryForge. The submission receipt records its moderation status. After signing in to the community account, choose **Authorize community submissions** to check status or approve a withdrawal or appeal.
 
+Choose **Authorize public community reading** to search the public catalog, read published novel chapters and book analyses in segments, and get links to the original reader. Continuations are tied to the same published revision. This connection uses the service's anonymous reading access.
+
 Choose **Authorize feedback in this browser** to prepare a bug report or feature suggestion and view the local feedback inbox. The author reviews the text, selects screenshots and confirms submission in StoryForge. With follow-up enabled, the same feedback receipt can be checked, marked as read or withdrawn from follow-up. Keep the original operation ID if the outcome of a submission is uncertain.
 
 After opting into the experimental marketplace in a local development build, open **Community Marketplace → Group Center** to authorize public recruitment discovery or manage applications and seats for the current account. To prepare an accepted online seat, select the local tabletop Work with the matching published release. StoryForge opens that Work’s room page for the player to review and confirm joining. Account and invitation credentials stay in browser memory.

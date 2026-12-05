@@ -25,7 +25,7 @@ import { McpAuthorWindow } from '../../lib/storyforge-mcp/author-window'
 import { prepareMcpGrant, readMcpAccount } from '../../lib/storyforge-mcp/authorization'
 import { captureMcpWorkshopSafeModeStartup } from '../../lib/storyforge-mcp/workshop-safe-mode'
 import {
-  mcpStdioConfiguration, openMcpWindow, publishMcpWorkshopTools, receiveMcpDelivery, replyToMcpDelivery, revokeMcpWindow,
+  mcpStdioConfiguration, openMcpWindow, publishMcpWorkshopTools, readMcpPublicCommunity, receiveMcpDelivery, replyToMcpDelivery, revokeMcpWindow,
   type McpWindowConnection,
 } from '../../lib/storyforge-mcp/channel'
 import { PROVIDER_PRESETS, type Project } from '../../lib/types'
@@ -604,6 +604,7 @@ const LOCAL_GRANT_TITLES: Partial<Record<McpGrantScope, { zh: string; en: string
   'device-model-config': { zh: '本机模型连接与预设', en: 'Local model connections and presets' },
   'device-cloud-backup': { zh: 'GitHub 云备份账户与本机设置', en: 'GitHub backup account and local settings' },
   'device-community-works': { zh: '当前社区作品集账号的投稿', en: 'Submissions for the current community account' },
+  'community-works-discovery': { zh: '社区公开作品', en: 'Public community works' },
   'community-lfg-discovery': { zh: '社区公开招募', en: 'Public community recruitment' },
   'community-lfg-account': { zh: '当前账号的社区招募与在线席位', en: 'Recruitment and online seats for the current community account' },
   'workspace-ttrpg-online': { zh: '当前在线跑团房间和席位', en: 'The current online tabletop room and seat' },
@@ -3351,7 +3352,8 @@ export default function StoryForgeMcpProvider({ children }: { children: ReactNod
       const controller = new AbortController()
       const app = new McpApplication({
         ...scope, expiresAt: connection.expiresAt, signal: controller.signal,
-      }, actor, setApprovals, setNotice, navigate, { start: proseStream.start })
+      }, actor, setApprovals, setNotice, navigate, { start: proseStream.start },
+      capability === 'community-works-discovery' ? (query, signal) => readMcpPublicCommunity(connection.browserToken, query, signal) : undefined)
       authorized = { app, window: connection, controller, workshopCatalogSequence: 0, workshopCatalogKey: '[]' }
       current.current = authorized
       if (allowsMcpWorkshopTools(capability, scope.product) && workshopPreviewEnabled()) {
@@ -3499,9 +3501,14 @@ export function StoryForgeMcpSettings({ project }: { project?: Project | null })
         <button type="button" className="lf-action" disabled={busy} onClick={() => { void context.open('device-cloud-backup') }}>
           {zh ? '授权管理 GitHub 云备份' : 'Authorize GitHub cloud backups'}
         </button>
-        {communityClientConfig() && <button type="button" className="lf-action" disabled={busy} onClick={() => { void context.open('device-community-works') }}>
-          {zh ? '授权管理社区作品集投稿' : 'Authorize community submissions'}
-        </button>}
+        {communityClientConfig() && <>
+          <button type="button" className="lf-action" disabled={busy} onClick={() => { void context.open('community-works-discovery') }}>
+            {zh ? '授权浏览社区公开作品' : 'Authorize public community reading'}
+          </button>
+          <button type="button" className="lf-action" disabled={busy} onClick={() => { void context.open('device-community-works') }}>
+            {zh ? '授权管理社区作品集投稿' : 'Authorize community submissions'}
+          </button>
+        </>}
         <button type="button" className="lf-action" disabled={busy} onClick={() => { void context.open('device-feedback') }}>
           {zh ? '授权管理本机反馈' : 'Authorize feedback in this browser'}
         </button>

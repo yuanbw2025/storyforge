@@ -35,7 +35,7 @@ type CreatorMediaPlanInput = { productionId: number; buildId: number; mediaRequi
     source: string; license: string; rightsBasis: TextOpenWorldCreatorMediaRightsBasisV1; rightsNote: string }
     | { mode: 'provider-generate'; maximumCostUsd: number; providerBoundAt?: number } }
 
-export type McpGrantScope = 'library' | 'project-create' | 'project-import' | 'workspace-read' | 'workspace-author' | 'workspace-lifecycle' | 'device-appearance' | 'device-model-config' | 'device-cloud-backup' | 'device-community-works' | 'community-lfg-discovery' | 'community-lfg-account' | 'workspace-ttrpg-online' | 'device-feedback' | 'device-prompt-assets' | 'device-example-play' | 'device-workshop'
+export type McpGrantScope = 'library' | 'project-create' | 'project-import' | 'workspace-read' | 'workspace-author' | 'workspace-lifecycle' | 'device-appearance' | 'device-model-config' | 'device-cloud-backup' | 'device-community-works' | 'community-works-discovery' | 'community-lfg-discovery' | 'community-lfg-account' | 'workspace-ttrpg-online' | 'device-feedback' | 'device-prompt-assets' | 'device-example-play' | 'device-workshop'
 export const MCP_GRANT_SCOPES: readonly McpGrantScope[]
 
 type RequestKey = { requestKey: string }
@@ -423,6 +423,14 @@ export interface McpToolArguments {
   storyforge_project_cloud_backup_restore: RequestKey & { revision?: string }
   storyforge_project_cloud_backup_upload: RequestKey
   storyforge_project_cloud_backup_end_waiting: RequestKey & { reference: string }
+  storyforge_community_publications_list: { kind?: 'novel' | 'book-analysis'; q?: string; offset?: number }
+  storyforge_community_publication_get: { slug: string }
+  storyforge_community_publication_contents: { slug: string; offset?: number; limit?: number;
+    selection: { kind: 'chapters' } | { kind: 'entries'; dimension: number } }
+  storyforge_community_publication_read: { slug: string;
+    selection: { kind: 'chapter'; index: number } | { kind: 'entry'; dimension: number; index: number } | { kind: 'commentary' };
+    continuation?: { part: number; offset: number; revision: { id: string; sha256: string };
+      source: { slug: string; section: number; entry: number } } }
   storyforge_community_work_preview: { selection: { kind: 'novel'; chapterIds: number[]; includeDescription?: boolean; includeGenres?: boolean }
     | { kind: 'book-analysis'; referenceId: number; runId: number; chunkIndices: number[]; dimensions: string[]; authorCommentary?: string } }
   storyforge_community_work_submit: McpToolArguments['storyforge_community_work_preview'] & RequestKey & {

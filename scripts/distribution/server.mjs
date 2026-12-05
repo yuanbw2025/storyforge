@@ -132,9 +132,11 @@ function isDirectEntrypoint() {
 }
 if (isDirectEntrypoint()) {
   monitorLauncherFailures()
-  const { installStoryForgeBrowserMcp } = await import('../storyforge-mcp/browser-host.mjs')
+  const { installStoryForgeBrowserMcp, readStoryForgeGalleryOrigin } = await import('../storyforge-mcp/browser-host.mjs')
   const launch = { command: process.execPath, args: [fileURLToPath(new URL('../storyforge-mcp/stdio.mjs', import.meta.url))], env: {} }
-  const server = createPortableServer({ browserMcp: httpServer => installStoryForgeBrowserMcp(httpServer, launch) })
+  const webRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../web')
+  const galleryOrigin = await readStoryForgeGalleryOrigin(webRoot)
+  const server = createPortableServer({ webRoot, browserMcp: httpServer => installStoryForgeBrowserMcp(httpServer, launch, galleryOrigin) })
   server.on('error', error => { recordLauncherFailure(error); console.error(error.code === 'EADDRINUSE' ? 'Port 1111 is already in use. Close the previous StoryForge window/service and try again. The port will not change, preserving browser storage.' : 'Unable to start the local service.'); process.exitCode = 1 })
   let endSession = () => {}
   server.listen(1111, '127.0.0.1', () => {

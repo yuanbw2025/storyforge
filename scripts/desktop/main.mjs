@@ -9,6 +9,7 @@ import { createMacUpdater, createArchUpdater } from './mac-updater.mjs'
 import { installHttpTransport } from './http-transport.mjs'
 import { installFileSystemPermissions } from './file-system-permissions.mjs'
 import { installDesktopStoryForgeMcp } from './storyforge-mcp.mjs'
+import { readStoryForgeGalleryOrigin } from '../storyforge-mcp/community-gallery.mjs'
 
 const root = dirname(fileURLToPath(import.meta.url))
 // The installed user's profile and origin are part of the data contract.
@@ -44,7 +45,8 @@ else {
   })
   app.whenReady().then(async () => {
     if (backgroundSmoke) app.dock?.hide()
-    const desktopServer = createPortableServer({ webRoot: join(root, '../../dist'),
+    const webRoot = join(root, '../../dist')
+    const desktopServer = createPortableServer({ webRoot,
       ...(app.isPackaged ? { localTtsRoot: join(process.resourcesPath, 'local-tts') } : {}) })
     server = desktopServer
     await new Promise((resolve, reject) => {
@@ -68,6 +70,7 @@ else {
     installHttpTransport({ window: mainWindow, ipcMain, origin, fetch: net.fetch })
     closeMcp = installDesktopStoryForgeMcp({
       window: mainWindow, ipcMain, origin, stdio: join(root, '../storyforge-mcp/stdio.mjs'),
+      galleryOrigin: await readStoryForgeGalleryOrigin(webRoot),
     })
     ipcMain.handle('client-diagnostics:read', event => {
       if (!event.senderFrame || event.sender !== mainWindow.webContents || event.senderFrame !== mainWindow.webContents.mainFrame || new URL(event.senderFrame.url).origin !== origin) throw new Error('Invalid diagnostics caller')

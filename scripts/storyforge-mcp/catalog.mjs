@@ -10,6 +10,7 @@ const appearance = ['device-appearance']
 const modelConfig = ['device-model-config']
 const cloudBackup = ['device-cloud-backup']
 const communityWorks = ['device-community-works']
+const communityGallery = ['community-works-discovery']
 const communityRecruitment = ['community-lfg-discovery', 'community-lfg-account']
 const communityRecruitmentAccount = ['community-lfg-account']
 const onlineTabletop = ['workspace-ttrpg-online']
@@ -17,12 +18,15 @@ const feedback = ['device-feedback']
 const promptAssets = ['device-prompt-assets']
 const examples = ['device-example-play']
 const workshop = ['device-workshop']
-export const MCP_GRANT_SCOPES = Object.freeze([...library, ...creation, ...imports, ...workspace, ...lifecycle, ...appearance, ...modelConfig, ...cloudBackup, ...communityWorks, ...communityRecruitment, ...onlineTabletop, ...feedback, ...promptAssets, ...examples, ...workshop])
+export const MCP_GRANT_SCOPES = Object.freeze([...library, ...creation, ...imports, ...workspace, ...lifecycle, ...appearance, ...modelConfig, ...cloudBackup, ...communityWorks, ...communityGallery, ...communityRecruitment, ...onlineTabletop, ...feedback, ...promptAssets, ...examples, ...workshop])
 const id = z.number().int().min(1).max(Number.MAX_SAFE_INTEGER)
 const exampleId = z.enum(['mist-harbor-avg', 'mist-harbor-adventure', 'salt-ridge', 'tidemark-echo', 'tidemark', 'aphelion'])
 const hash = z.string().regex(/^[a-f0-9]{64}$/)
 const uuid = '[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}'
 const uuidId = z.string().regex(new RegExp('^' + uuid + '$'))
+const publicWorkSlug = z.string().regex(/^[a-z0-9-]{1,100}$/)
+const publicReadingIndex = z.number().int().min(0).max(10_000_000)
+const publicDimensionIndex = z.number().int().min(0).max(12)
 const communitySelection = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('novel'), chapterIds: z.array(id).min(1).max(4_000),
     includeDescription: z.boolean().optional(), includeGenres: z.boolean().optional() }),
@@ -968,6 +972,26 @@ const registry = Object.freeze({
   storyforge_node_legacy_workflow_copy: tool(author, 'Copy a compatible native prompt experiment into the active Work',
     'Approve the exact native migration preview. StoryForge creates a formal node graph under the authorized Work.',
     { requestKey, workflowId: id, workflowRevision: hash, worldGroupId: id.optional(), previewHash: hash }, { destructiveHint: false }),
+  storyforge_community_publications_list: tool(communityGallery, 'Browse published community works',
+    'Search public novels and book analyses by title or pen name. Use the returned nextOffset with the same filters.',
+    { kind: z.enum(['novel', 'book-analysis']).optional(), q: z.string().trim().max(100).optional(), offset: publicReadingIndex.optional() },
+    { readOnlyHint: true, openWorldHint: true }),
+  storyforge_community_publication_get: tool(communityGallery, 'Read a public work and its source link',
+    'Read public attribution, the native reader URL and the chapter or analysis directory for this published slug.',
+    { slug: publicWorkSlug }, { readOnlyHint: true, openWorldHint: true }),
+  storyforge_community_publication_contents: tool(communityGallery, 'Page the native public work directory',
+    'Read exact native chapter or analysis-entry indexes and reader links. Indexes are zero-based.',
+    { slug: publicWorkSlug, offset: publicReadingIndex.optional(), limit: z.number().int().min(1).max(100).optional(),
+      selection: z.discriminatedUnion('kind', [z.strictObject({ kind: z.literal('chapters') }),
+        z.strictObject({ kind: z.literal('entries'), dimension: publicDimensionIndex })]) }, { readOnlyHint: true, openWorldHint: true }),
+  storyforge_community_publication_read: tool(communityGallery, 'Read original published text from the community reader',
+    'Read a chapter, analysis entry or author commentary. Pass the returned continuation unchanged for the next segment of that selection.',
+    { slug: publicWorkSlug, selection: z.discriminatedUnion('kind', [z.strictObject({ kind: z.literal('chapter'), index: publicReadingIndex }),
+      z.strictObject({ kind: z.literal('entry'), dimension: publicDimensionIndex, index: publicReadingIndex }),
+      z.strictObject({ kind: z.literal('commentary') })]), continuation: z.strictObject({ part: z.number().int().min(0).max(1000),
+      offset: z.number().int().min(0).max(250_000), revision: z.strictObject({ id: uuidId, sha256: hash }),
+      source: z.strictObject({ slug: publicWorkSlug, section: publicReadingIndex, entry: publicReadingIndex }) }).optional() },
+    { readOnlyHint: true, openWorldHint: true }),
   storyforge_community_work_preview: tool(workspace, 'Preview a selection for the community works collection',
     'Compute the native local submission snapshot and return its hash and size. Check the actual selected content in StoryForge.',
     { selection: communitySelection }, { readOnlyHint: true }),

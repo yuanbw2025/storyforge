@@ -1,5 +1,6 @@
 import type { McpGrantScope } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { WORKSHOP_TOOL_CHUNK_SIZE, type WorkshopTool } from '../../../scripts/storyforge-mcp/workshop-tools.mjs'
+import type { CommunityGalleryRequest } from './community-gallery'
 
 interface StdioLaunch {
   command: string
@@ -22,7 +23,7 @@ export interface McpDelivery {
 }
 
 export interface McpWindowMessage {
-  operation: 'open' | 'receive' | 'reply' | 'workshop-catalog' | 'revoke'
+  operation: 'open' | 'receive' | 'reply' | 'workshop-catalog' | 'public-community-read' | 'revoke'
   browserToken?: string
   input: object
 }
@@ -59,6 +60,10 @@ export async function receiveMcpDelivery(browserToken: string, signal: AbortSign
 
 export async function replyToMcpDelivery(browserToken: string, deliveryId: string, result: object): Promise<void> {
   await hostRequest({ operation: 'reply', browserToken, input: { deliveryId, result } })
+}
+
+export function readMcpPublicCommunity(browserToken: string, input: CommunityGalleryRequest, signal: AbortSignal): Promise<unknown> {
+  return hostRequest({ operation: 'public-community-read', browserToken, input }, signal)
 }
 
 export async function publishMcpWorkshopTools(
