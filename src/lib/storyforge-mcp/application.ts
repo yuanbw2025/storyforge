@@ -80,6 +80,7 @@ import type { McpOutlineGenerationReview, OutlineGenerationStartReview } from '.
 import type { McpSceneOutlineBatchReview } from './scene-outline-batch'
 import type { McpChunkedOutlineReview } from './outline-chunked'
 import type { McpChapterOpeningIntent, McpChapterOpeningReview } from './chapter-opening'
+import type { McpSelectionEditReview } from './selection-edit'
 
 type RequestedCommand = Extract<ParsedMcpTool, { args: { requestKey: string } }> | McpWorkshopWorkflowCommand
 type HistoryRunAction = 'start' | 'read' | 'change'
@@ -359,6 +360,7 @@ interface PendingRequest {
   chapterComparisonHash?: string
   sceneGeneration?: SceneGenerationConsent
   prose?: ProseConsent
+  selectionEdit?: McpSelectionEditReview
   fact?: FactConsent
   location?: LocationConsent
   geography?: GeographyConsent
@@ -397,6 +399,7 @@ interface PendingRequest {
   screenplay?: AdaptationActionConsent
   screenplayReviewHash?: string
   proseApprovalHash?: string
+  selectionEditApprovalHash?: string
   factApprovalHash?: string
   knowledge?: KnowledgeConsent
   knowledgeApprovalHash?: string
@@ -500,6 +503,7 @@ export interface McpApproval {
   sceneOutlineBatch?: McpSceneOutlineBatchReview
   sceneGeneration?: SceneGenerationConsent
   prose?: ProseConsent
+  selectionEdit?: McpSelectionEditReview
   fact?: FactConsent
   knowledge?: KnowledgeConsent
   inventory?: InventoryConsent
@@ -701,7 +705,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, modelSettings, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, builtinExample, workCoverImage, coverImageReview, shortNovel, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionTool, extensionAi, extensionPublication, extensionPublicationRead, workshopWorkflow, longformDraft, longformBook, longformConversation, longformCandidate, worldview, adaptation, document, authorText, outline, outlineGeneration, outlineBatch, detailedScene, sceneOutlineBatch, chunkedOutline, chapterOpening, sceneGeneration, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, chapterMemory, chapterMemoryGeneration, location, geography, codex, codexCategory, codexProduction, character, storyArc, nodeFlow, history, historyDraft, historyAnalysis, historyText, historyRun, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatPlayer, ttrpgOpen, ttrpgSave, sharing, folderBinding, folderReviewPaths, folderProposedText, folderRestore, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, modelSettings, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, builtinExample, workCoverImage, coverImageReview, shortNovel, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionTool, extensionAi, extensionPublication, extensionPublicationRead, workshopWorkflow, longformDraft, longformBook, longformConversation, longformCandidate, worldview, adaptation, document, authorText, outline, outlineGeneration, outlineBatch, detailedScene, sceneOutlineBatch, chunkedOutline, chapterOpening, sceneGeneration, selectionEdit, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, chapterMemory, chapterMemoryGeneration, location, geography, codex, codexCategory, codexProduction, character, storyArc, nodeFlow, history, historyDraft, historyAnalysis, historyText, historyRun, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatPlayer, ttrpgOpen, ttrpgSave, sharing, folderBinding, folderReviewPaths, folderProposedText, folderRestore, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: model ? { model: model.model, provider: model.provider, destination: model.destination } : comicImageReview?.model,
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -756,6 +760,7 @@ export class McpApplication {
       chapterOpening,
       sceneGeneration,
       prose,
+      selectionEdit,
       fact,
       knowledge,
       inventory,
@@ -1521,6 +1526,11 @@ export class McpApplication {
         case 'storyforge_work_chapter_after_status': {
           const { getMcpChapterAfterStatus } = await import('./chapter-after')
           result = { state: 'available', result: await getMcpChapterAfterStatus(owner!, command.args) }
+          break
+        }
+        case 'storyforge_work_prose_selection_get': {
+          const { getMcpSelectionEdit } = await import('./selection-edit')
+          result = { state: 'available', result: await getMcpSelectionEdit(owner!, command.args) }
           break
         }
         case 'storyforge_work_prose_task_get': {
@@ -2643,6 +2653,20 @@ export class McpApplication {
       const { recoverMcpChapterAfter } = await import('./chapter-after')
       return { ...await recoverMcpChapterAfter(await readAuthorizedWorkspace(this.auth),
         { chapterId: row.nativeProseChapterId, parentRunId: row.nativeParentRunId }, row.nativeRunId), operationId: row.id }
+    }
+    if ((row.name === 'storyforge_work_prose_selection_start' || row.name === 'storyforge_work_prose_selection_change')
+      && row.nativeRunId && row.nativeProseChapterId && ['running', 'needs_verification'].includes(row.state)) {
+      if (this.executing.has(row.id)) return result
+      if (row.state === 'running') {
+        const persisted = await readMcpReceipt(this.auth.scopeKey, row.id)
+        if (persisted && persisted.state !== 'running') return this.inspect(persisted)
+      }
+      const { recoverMcpSelectionEdit } = await import('./selection-edit')
+      const actual = await recoverMcpSelectionEdit(await readAuthorizedWorkspace(this.auth), row.nativeProseChapterId, row.nativeRunId,
+        row.name === 'storyforge_work_prose_selection_change' ? row.id : undefined)
+      await assertWorkspaceCommitAuthority(this.auth)
+      if (actual) return { ...actual, operationId: row.id }
+      if (row.state === 'needs_verification') return result
     }
     if ((row.name === 'storyforge_work_prose_generate' || row.name === 'storyforge_work_prose_task_resume') && row.nativeRunId && row.nativeProseChapterId
       && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
@@ -4540,6 +4564,19 @@ export class McpApplication {
       pending.prose = { title: review.chapter.title, downstream: { policy: review.settings.policy, tasks: review.settings.taskTypes,
         models: review.models.map(({ category, model, provider, destination }) => ({ category, model, provider, destination })) } }
     }
+    if (command.name === 'storyforge_work_prose_selection_start' || command.name === 'storyforge_work_prose_selection_read'
+      || command.name === 'storyforge_work_prose_selection_change') {
+      const api = await import('./selection-edit')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      if (command.name === 'storyforge_work_prose_selection_start') {
+        const plan = await api.prepareMcpSelectionStart(owner, command.args)
+        pending.selectionEdit = plan.review
+        pending.selectionEditApprovalHash = plan.hash
+        pending.model = await captureMcpModel(plan.category, owner.scope.projectId)
+      } else if (command.name === 'storyforge_work_prose_selection_change') {
+        pending.selectionEdit = (await api.prepareMcpSelectionChange(owner, command.args)).review
+      } else pending.selectionEdit = (await api.readMcpSelectionPart(owner, command.args)).review
+    }
     if (command.name === 'storyforge_work_prose_generate') {
       const { previewMcpProseGeneration, proseModelCategory } = await import('./prose')
       const review = await previewMcpProseGeneration(await readAuthorizedWorkspace(this.auth), command.args)
@@ -5687,6 +5724,8 @@ export class McpApplication {
         ? { nativeProductionId: command.args.existing.productionId } : {}),
       ...((command.name === 'storyforge_work_prose_generate' || command.name === 'storyforge_work_prose_task_resume'
         || command.name === 'storyforge_work_prose_task_end') ? { nativeProseChapterId: command.args.chapterId } : {}),
+      ...(command.name === 'storyforge_work_prose_selection_start' || command.name === 'storyforge_work_prose_selection_change'
+        ? { nativeProseChapterId: command.args.chapterId, ...(command.name === 'storyforge_work_prose_selection_change' && { nativeRunId: command.args.runId }) } : {}),
       ...(command.name === 'storyforge_work_chapter_after_candidate_adopt' ? {
         nativeProseChapterId: command.args.chapterId, nativeParentRunId: command.args.parentRunId, nativeRunId: command.args.childRunId,
       } : {}),
@@ -5783,6 +5822,7 @@ export class McpApplication {
         || command.name === 'storyforge_work_outline_batch_start' || command.name === 'storyforge_work_outline_generation_start'
         || command.name === 'storyforge_work_scene_outline_batch_start'
         || command.name === 'storyforge_work_outline_chunked_start' || command.name === 'storyforge_work_outline_chunked_change' && Boolean(pending.model)
+        || command.name === 'storyforge_work_prose_selection_start'
         || isHistoryRunCommand(command, 'start')
         || (isHistoryRunCommand(command, 'change') && command.args.change.kind === 'resume')
         || ((command.name === 'storyforge_codex_production_start' || command.name === 'storyforge_codex_production_control')
@@ -7375,6 +7415,26 @@ export class McpApplication {
           if (!saved) throw mcpUnavailable()
         })
       } finally { this.chapterAfterActive = false }
+    }
+    if (command.name === 'storyforge_work_prose_selection_start') {
+      if (!pending.selectionEditApprovalHash) throw mcpUnavailable()
+      const { startMcpSelectionEdit } = await import('./selection-edit')
+      return startMcpSelectionEdit(owner, this.auth, command.args, pending.selectionEditApprovalHash, pending.model, async nativeRunId => {
+        const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running', patch: { nativeRunId } })
+        if (!saved) throw mcpUnavailable()
+      })
+    }
+    if (command.name === 'storyforge_work_prose_selection_read') {
+      const { readMcpSelectionPart } = await import('./selection-edit')
+      const { content } = await readMcpSelectionPart(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' })
+      return { state: 'completed', result: { runId: command.args.runId, part: command.args.part.kind,
+        attachment: await this.attachments.add(blob, `storyforge-selection-${command.args.runId}-${command.args.part.kind}.txt`, this.auth.signal) } }
+    }
+    if (command.name === 'storyforge_work_prose_selection_change') {
+      const { changeMcpSelectionEdit } = await import('./selection-edit')
+      return changeMcpSelectionEdit(owner, this.auth, command.args, row.id)
     }
     if (command.name === 'storyforge_work_prose_generate') {
       if (!pending.proseApprovalHash) throw mcpUnavailable()

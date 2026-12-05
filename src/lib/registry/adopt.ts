@@ -724,7 +724,8 @@ async function adoptChapterMemoryRecordWithCas(
     return result
   }
 
-  await db.transaction('rw', adoptionTransactionTablesV1(input.target, patch), async () => {
+  await db.transaction('rw', adoptionTransactionTablesV1(input.target, patch), async transaction => {
+    if (cas.assertCommitAuthority) await Dexie.Promise.resolve(cas.assertCommitAuthority(transaction))
     await resolveScope(input)
     const target = await tableSpec.table.get(input.recordId!)
     if (!target || !await assertRecordInScope(input.scope!, input.target, target, {

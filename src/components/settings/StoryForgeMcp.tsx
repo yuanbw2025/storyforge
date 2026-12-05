@@ -338,6 +338,9 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_chapter_after_candidate_read: '披露选定章节的整理候选',
   storyforge_work_chapter_after_run: '运行已采纳正文的章后任务',
   storyforge_work_prose_generate: '为选定长篇章节生成正文候选',
+  storyforge_work_prose_selection_start: '核对原正文及选区处理方式',
+  storyforge_work_prose_selection_read: '披露选区运行的指定内容',
+  storyforge_work_prose_selection_change: '处理原生选区候选或运行',
   storyforge_work_prose_task_stop: '停止当前窗口的正文任务',
   storyforge_work_prose_task_end: '结束选定的正文任务并保留证据',
   storyforge_work_prose_task_resume: '恢复选定的正文任务',
@@ -1821,6 +1824,26 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {approval.fact.decision === 'replace-constitution' && <p>{zh ? '确认替换下列现有设定。' : 'Confirm replacement of these existing settings.'}</p>}
       {!!approval.fact.conflicts?.length && <ul>{approval.fact.conflicts.map(row =>
         <li key={row.factId}>#{row.factId} · {row.value}{row.locked && <> · {zh ? '已锁定' : 'Locked'}</>}</li>)}</ul>}
+    </div>}
+    {approval.selectionEdit && <div className="mt-2 max-h-72 space-y-2 overflow-auto whitespace-pre-wrap break-words text-sm">
+      <p>{approval.selectionEdit.title} · {zh ? '章节' : 'Chapter'} #{approval.selectionEdit.chapterId}</p>
+      <p>{(new Map<string, string>([
+        ['polish', zh ? '润色冻结选区' : 'Polish the frozen selection'], ['expand', zh ? '扩写冻结选区' : 'Expand the frozen selection'],
+        ['condense', zh ? '缩写冻结选区' : 'Condense the frozen selection'], ['rewrite', zh ? '改写冻结选区' : 'Rewrite the frozen selection'],
+        ['deai', zh ? '对冻结选区去 AI 味' : 'Remove AI-like style from the frozen selection'],
+        ['deai-full', zh ? '对整章去 AI 味' : 'Remove AI-like style from the entire chapter'], ['check', zh ? '查漏并保留报告' : 'Check the selection and keep the report'],
+        ['adopt', zh ? '确认替换所核对的正文范围' : 'Adopt the exact reviewed replacement'],
+        ['acknowledge', zh ? '确认查漏报告' : 'Acknowledge the read-only report'], ['reject', zh ? '拒绝此候选' : 'Reject this candidate'],
+        ['recover', zh ? '恢复已保存的候选' : 'Recover the saved candidate'], ['stop', zh ? '停止原请求' : 'Stop the original request'],
+        ['abandon', zh ? '结束原选区运行' : 'End the original selection run'],
+        ['source', zh ? '披露原选中文字' : 'Disclose the original selection'], ['candidate', zh ? '披露候选' : 'Disclose the candidate'],
+        ['response', zh ? '披露原模型输出' : 'Disclose the original model response'],
+      ])).get(approval.selectionEdit.action)}</p>
+      {approval.selectionEdit.range && <p>{approval.selectionEdit.range.whole ? (zh ? '范围为整章' : 'Scope is the entire chapter')
+        : `${zh ? '选区位置' : 'Selection positions'} ${approval.selectionEdit.range.from}–${approval.selectionEdit.range.to}`}</p>}
+      {approval.selectionEdit.instruction && <p>{approval.selectionEdit.instruction}</p>}
+      {approval.selectionEdit.source !== undefined && <div><p>{zh ? '原正文' : 'Original text'}</p><pre className="whitespace-pre-wrap">{approval.selectionEdit.source}</pre></div>}
+      {approval.selectionEdit.proposed !== undefined && <div><p>{zh ? '实际候选' : 'Saved candidate'}</p><pre className="whitespace-pre-wrap">{approval.selectionEdit.proposed}</pre></div>}
     </div>}
     {approval.prose && <div className="mt-2 max-h-72 space-y-2 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p>{approval.prose.title}</p>

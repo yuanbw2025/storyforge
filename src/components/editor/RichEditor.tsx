@@ -1,10 +1,10 @@
 import { forwardRef, useCallback, useImperativeHandle, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useEditor, EditorContent, type Editor } from '@tiptap/react'
-import { getHTMLFromFragment } from '@tiptap/core'
 import type { EditorView } from '@tiptap/pm/view'
 import { Decoration, DecorationSet } from '@tiptap/pm/view'
 import { Plugin, PluginKey } from '@tiptap/pm/state'
 import { richEditorExtensionsV1 } from '../../lib/editor/rich-editor-schema'
+import { previewSelectionEditReplacementV1 } from '../../lib/editor/selection-edit-document'
 import { countWords } from '../../lib/utils/html'
 import { loadEditorTypography, saveEditorTypography, applyEditorTypography, type EditorTypography } from '../../lib/editor-typography'
 import {
@@ -345,11 +345,7 @@ const RichEditor = forwardRef<RichEditorHandle, Props>(function RichEditor(
       },
       previewRangeReplacement: (from, to, text) => {
         if (!editor || editor.isDestroyed || from < 1 || to <= from || to > editor.state.doc.content.size) return null
-        const transaction = editor.captureTransaction(() => {
-          editor.commands.insertContentAt({ from, to }, text, { updateSelection: false })
-        })
-        if (!transaction) return null
-        return getHTMLFromFragment(transaction.doc.content, editor.schema)
+        return previewSelectionEditReplacementV1({ from, to, text: editor.state.doc.textBetween(from, to, '\n'), sourceHtml: editor.getHTML() }, text)
       },
       getSelectedText: () => {
         if (!editor || editor.isDestroyed) return ''

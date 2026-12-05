@@ -79,6 +79,7 @@ export async function recordAgentRunArtifactV1(input: {
   expectedLastSequence?: number
   now?: number
   transaction?: Transaction
+  assertCommitAuthority?: (transaction: Transaction) => Promise<void>
 }): Promise<{
   artifact: AgentRunArtifactRecordV1 & { id: number }
   snapshot: AgentRunSnapshotV1
@@ -99,6 +100,11 @@ export async function recordAgentRunArtifactV1(input: {
     ...(input.stepId == null ? {} : { stepId: input.stepId, attempt: input.attempt }),
   }
   const persist = async () => {
+    const transaction = input.transaction ?? Dexie.currentTransaction
+    if (input.assertCommitAuthority) {
+      if (!transaction?.active) fail('transaction', 'exact artifact 写入缺少原生事务')
+      await Dexie.Promise.resolve(input.assertCommitAuthority(transaction))
+    }
     let snapshot = await readVerifiedAgentRunInTransactionV1(input.scope, input.runId)
     if ((snapshot.run.productRuntimeSessionId ?? undefined) !== input.productRuntimeSessionId) {
       fail('runtime-owner', '运行实例 owner 与 artifact 参数不一致')

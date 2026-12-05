@@ -224,6 +224,7 @@ const scannedFiles = [
   'src/lib/agent/run/worldview-field-v2-durable.ts',
   'src/lib/agent/run/longform-draft-writing.ts',
   ...['src/components', 'src/hooks', 'src/pages', 'src/lib/generation', 'src/lib/outline'].flatMap(dir => walk(dir)),
+  'src/lib/agent/run/selection-edit-durable.ts',
   // DETAIL-1: this service is itself a formal generation entry and must not
   // remain outside the UI/generation scanners merely because it predates them.
   'src/lib/ai/batch-detail-runner.ts',

@@ -1,5 +1,5 @@
 /** 三注册表的当前共享类型；实际表数据只在 project-tables.ts 登记。 */
-import type { Table } from 'dexie'
+import type { Table, Transaction } from 'dexie'
 import type { AIProvider } from '../types/ai'
 import type { ContextLayer, ContextSegment } from '../ai/context-budget'
 import type { PreparedContinuityContext } from '../ai/chapter-memory/continuity-context'
@@ -624,6 +624,8 @@ export interface AdoptInput {
     textNormalizationVersion: string
     /** Optional exact HTML guard for range edits where formatting changes matter. */
     expectedContentHash?: string
+    /** Bind a reviewed chapter edit to the same transaction as its CAS write. */
+    assertCommitAuthority?: (transaction: Transaction) => Promise<void>
   } | {
     /** HARNESS-66: exact CAS for one FIELD_REGISTRY-governed record field. */
     kind: 'record-field-value-hash'

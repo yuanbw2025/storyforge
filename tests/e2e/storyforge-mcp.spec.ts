@@ -6935,6 +6935,143 @@ test('MCP generates an exact scene outline candidate through the shared native H
   } finally { await client.close() }
 })
 
+test('MCP runs the native exact selection edits, read-only check, and whole-chapter de-AI', async ({ page }) => {
+  test.setTimeout(150_000)
+  const baseUrl = 'https://mcp-selection.invalid/v1', model = 'native-selection-fixture'
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'selection-fixture-only', model, baseUrl, temperature: 0, maxTokens: 4096 }))
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', model, baseUrl }, 64_000)
+  const quote = '潮气沿石阶升起。'
+  const outputs = [' \r\n冷雾贴着石阶升起。\r\n ', '潮气沿石阶升起。船工停下脚步，发现码头边一盏坏掉的信号灯正在闪烁。', '潮气升起。',
+    '石阶上爬起了潮气。', '段落交代了天气，但没有说明船工为何返回。', '雾气贴着石阶往上走。', '船工把旧绳绕回木桩。他留下货单，转身走向渡口。']
+  let modelCalls = 0
+  let releaseModel!: () => void
+  const heldModel = new Promise<void>(resolve => { releaseModel = resolve })
+  await page.route(baseUrl + '/chat/completions', async route => {
+    const body = route.request().postDataJSON() as { model: string; messages: { content: string }[] }
+    const index = modelCalls++
+    const modelInput = body.messages.map(message => message.content).join('\n')
+    expect(body.model).toBe(model)
+    expect(modelInput).toContain(index === 6 ? '整章原稿的有效句子。' : quote)
+    if (index < 6) expect(modelInput).not.toContain('这一段保留原字样')
+    if (index >= outputs.length) {
+      if (index === outputs.length) await heldModel
+      await route.abort().catch(() => undefined)
+      return
+    }
+    await route.fulfill({ json: { choices: [{ message: { content: outputs[index] }, finish_reason: 'stop' }], usage: { prompt_tokens: 160, completion_tokens: 65, total_tokens: 225 } } })
+  })
+  await openHome(page)
+  const untouched = '<p>这一段保留原字样，<em>包括斜体。</em></p>'
+  const html = `${untouched}\r\n<p>第一处写着${quote}</p>\n<p>第二处写着${quote}收尾保留。</p>`
+  const seed = await page.evaluate(async ({ html }) => {
+    const workspacePath = '/storyforge/src/lib/workspace/create-workspace.ts', outlinePath = '/storyforge/src/stores/outline.ts', chapterPath = '/storyforge/src/stores/chapter.ts'
+    const { createWorkspace } = await import(workspacePath) as typeof import('../../src/lib/workspace/create-workspace')
+    const { useOutlineStore } = await import(outlinePath) as typeof import('../../src/stores/outline')
+    const { useChapterStore } = await import(chapterPath) as typeof import('../../src/stores/chapter')
+    const make = (name: string) => createWorkspace({ name, description: '', genres: [], status: 'drafting', targetWordCount: 20_000 },
+      { purpose: 'independent-work', kind: 'novel', novelProfile: 'long' })
+    const a = await make('原生选区验收'), b = await make('异作品选区')
+    const add = async (scope: typeof a.scope, title: string, content: string, order: number) => {
+      const node = await useOutlineStore.getState().addNode({ projectId: scope.projectId, type: 'chapter', parentId: null, title, summary: '', order }, scope)
+      return (await useChapterStore.getState().getOrCreateByOutlineNode(scope.projectId, node,
+        { title, content, wordCount: 25, status: 'draft', order, notes: '' })).id!
+    }
+    return { projectId: a.scope.projectId, chapterId: await add(a.scope, '冻选区', html, 0),
+      wholeId: await add(a.scope, '整章目标', '<p>整章原稿的有效句子。</p><p>先把货单留在桌上，再准备出港。</p>', 1), foreignId: await add(b.scope, '冻选区', html, 0) }
+  }, { html })
+  const settings = './home/settings?project=' + seed.projectId
+  await page.goto(settings)
+  let client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const settle = async (pending: ToolResponse, state: string) => {
+    expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+    await approve()
+    let actual: ToolResponse | undefined
+    await expect.poll(async () => {
+      actual = await invoke(client, 'operation_get', { operationId: pending.operationId })
+      return !['running', 'awaiting_author'].includes(actual.state)
+    }, { timeout: 20_000 }).toBe(true)
+    expect(actual?.state, JSON.stringify(actual)).toBe(state)
+    return actual!
+  }
+  type Run = { chapterId: number; runId: number; lastSequence: number; candidateHash: string; responses: string[]; range: { from: number; to: number } }
+  const readState = async (chapterId = seed.chapterId) => (await invoke(client, 'work_prose_selection_get', { chapterId })).result as unknown as Run
+  const revision = async (chapterId: number) => ((await invoke(client, 'work_chapter_list')).result?.chapters as { chapterId: number; expectedRevision: string }[])
+    .find(row => row.chapterId === chapterId)?.expectedRevision
+  const start = async (action: string, requestKey: string, chapterId = seed.chapterId, target: object = { kind: 'quote', text: quote, occurrence: 1 }) => invoke(client,
+    'work_prose_selection_start', { action, requestKey, chapterId, expectedRevision: await revision(chapterId) ?? 'a'.repeat(64), target })
+  const decide = (run: Run, kind: string, requestKey: string) => invoke(client, 'work_prose_selection_change', { requestKey,
+    chapterId: run.chapterId, runId: run.runId, expectedLastSequence: run.lastSequence, decision: { kind, candidateHash: run.candidateHash } })
+  const disclose = async (run: Run, part: object, requestKey: string) => {
+    const result = await settle(await invoke(client, 'work_prose_selection_read', { requestKey, chapterId: run.chapterId,
+      runId: run.runId, expectedLastSequence: run.lastSequence, part }), 'completed')
+    return (await readMcpAttachment(client, result.result!.attachment as McpTestAttachment)).toString('utf8')
+  }
+  const currentHtml = (chapterId = seed.chapterId) => page.evaluate(async id => {
+    const path = '/storyforge/src/lib/db/schema.ts'
+    const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+    return (await db.chapters.get(id))?.content
+  }, chapterId)
+  try {
+    expect((await start('polish', 'selection-cross-work', seed.foreignId)).state).toBe('not_available')
+    expect((await start('polish', 'selection-ambiguous', seed.chapterId, { kind: 'quote', text: quote })).state).toBe('invalid_input')
+    const pending = await start('polish', 'selection-second-quote', seed.chapterId, { kind: 'quote', text: quote, occurrence: 2 })
+    await expect(dialog.getByText(quote, { exact: true })).toBeVisible()
+    expect(modelCalls).toBe(0)
+    const generated = await settle(pending, 'candidate_ready')
+    expect(await currentHtml()).toBe(html)
+    await simulateMcpReplyLoss(page, generated.operationId!)
+    await client.close()
+    await page.goto(settings)
+    client = await connect(page, '授权操作当前工作区')
+    expect((await waitForOperation(client, generated.operationId!, 'candidate_ready')).result).toMatchObject({ runId: generated.result!.runId })
+    const polish = await readState()
+    expect(await disclose(polish, { kind: 'response', artifactHash: polish.responses[0] }, 'selection-exact-provider')).toBe(outputs[0])
+    expect((await decide({ ...polish, lastSequence: polish.lastSequence - 1 }, 'adopt', 'selection-old-sequence')).state).toBe('conflict')
+    const adopted = await settle(await decide(polish, 'adopt', 'selection-adopt-original'), 'committed')
+    expect(adopted.result).toMatchObject({ receiptHash: expect.any(String), saved: { chapterId: seed.chapterId } })
+    const afterPolish = html.replace('第二处写着' + quote, '第二处写着' + outputs[0].trim())
+    expect(await currentHtml()).toBe(afterPolish)
+    await simulateMcpReplyLoss(page, adopted.operationId!)
+    expect((await waitForOperation(client, adopted.operationId!, 'committed')).result).toMatchObject({ receiptHash: adopted.result!.receiptHash })
+    for (const action of ['expand', 'condense', 'rewrite', 'check', 'deai']) {
+      await settle(await start(action, `selection-generate-${action}`), 'candidate_ready')
+      const candidate = await readState()
+      if (action === 'check') expect((await decide(candidate, 'adopt', 'selection-check-read-only')).state).toBe('conflict')
+      await settle(await decide(candidate, action === 'check' ? 'acknowledge' : 'reject', `selection-decide-${action}`), 'completed')
+      expect(await currentHtml()).toBe(afterPolish)
+    }
+    await settle(await start('deai', 'selection-whole-chapter', seed.wholeId, { kind: 'chapter' }), 'candidate_ready')
+    const whole = await readState(seed.wholeId)
+    expect(whole).toMatchObject({ action: 'deai-full', range: { whole: true } })
+    await settle(await decide(whole, 'adopt', 'selection-whole-adopt'), 'committed')
+    expect(await currentHtml(seed.wholeId)).toBe(`<p>${outputs[6]}</p>`)
+    expect(modelCalls).toBe(outputs.length)
+    const control = (run: Run, kind: string, requestKey: string) => invoke(client, 'work_prose_selection_change', { requestKey,
+      chapterId: run.chapterId, runId: run.runId, expectedLastSequence: run.lastSequence, decision: { kind } })
+    const held = await start('polish', 'selection-request-to-stop')
+    expect(held.state).toBe('awaiting_author')
+    await approve()
+    await expect.poll(() => modelCalls).toBe(outputs.length + 1)
+    const stopped = await settle(await control(await readState(), 'stop', 'selection-author-stop'), 'completed')
+    releaseModel()
+    expect(stopped.result).toMatchObject({ state: 'cancelled', responses: [] })
+    expect((await waitForOperation(client, held.operationId!, 'cancelled')).result).toMatchObject({ runId: stopped.result!.runId })
+
+    const unknown = await settle(await start('polish', 'selection-outcome-unknown'), 'needs_verification')
+    expect(unknown.result).toMatchObject({ state: 'paused', candidateHash: null })
+    expect((await start('polish', 'selection-do-not-resend')).state).toBe('conflict')
+    const abandoned = await settle(await control(await readState(), 'abandon', 'selection-abandon-unknown'), 'completed')
+    expect(abandoned.result).toMatchObject({ runId: unknown.result!.runId, state: 'cancelled' })
+    expect(await currentHtml()).toBe(afterPolish)
+    expect(modelCalls).toBe(outputs.length + 2)
+  } finally { releaseModel(); await client.close() }
+})
+
 test('MCP uses the native longform chapter task for generation, continuation and author decisions', async ({ page }) => {
   test.setTimeout(150_000)
   const baseUrl = 'https://prose-mcp.invalid/v1'
