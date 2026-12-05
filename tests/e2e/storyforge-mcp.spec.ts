@@ -13244,11 +13244,38 @@ test('MCP uses the native whole-chapter review node and revises only its approve
     await approve()
     const recheck = await waitForOperation(client, reading.operationId!, 'completed')
     expect((await readMcpAttachment(client, recheck.result?.attachment as McpTestAttachment)).toString('utf8')).toBe(revisionResponses[1])
-    const adopt = await invoke(client, 'work_quality_decide', { chapterId, runId: revisionResult.revisionRunId, expectedLastSequence: savedRevision.result?.lastSequence,
-      candidateHash: revisionResult.candidateHash, decision: 'adopt', requestKey: 'adopt-native-chapter-revision-from-node' })
+    const candidateInput = { flowId, runId: completed.result?.runId, nodeId: fixture.revisionNodeId, expectedRevision: completed.result?.expectedRevision }
+    const projected = await invoke(client, 'node_candidate_get', candidateInput)
+    expect(projected.result).toMatchObject({ qualityRevision: true, status: 'candidate' })
+    const decision = { ...candidateInput, candidateHash: projected.result?.candidateHash, decision: 'adopt' }
+    const failing = await invoke(client, 'node_candidate_decide', { ...decision, requestKey: 'rollback-joint-node-and-chapter-revision-decision' })
+    expect(failing.state).toBe('awaiting_author')
+    await page.evaluate(async () => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const failProjection = (changes: { authorEditReceipt?: { nodeCandidateChange?: unknown; proseDecision?: unknown } }) => {
+        if (!changes.authorEditReceipt?.nodeCandidateChange || !changes.authorEditReceipt.proseDecision) return
+        db.snapshots.hook('updating').unsubscribe(failProjection)
+        throw new Error('isolated joint node and chapter decision receipt failure')
+      }
+      db.snapshots.hook('updating', failProjection)
+    })
+    await approve()
+    await waitForOperation(client, failing.operationId!, 'needs_verification')
+    expect(await manuscript()).toBe(finalHtml)
+    expect((await invoke(client, 'node_candidate_get', candidateInput)).result).toEqual(projected.result)
+    expect((await invoke(client, 'work_quality_get', { chapterId, runId: revisionResult.revisionRunId, kind: 'revision' })).result)
+      .toMatchObject({ lastSequence: savedRevision.result?.lastSequence, canDecide: true })
+    const adopt = await invoke(client, 'node_candidate_decide', { ...decision, requestKey: 'adopt-native-chapter-revision-from-node' })
     expect(adopt.state).toBe('awaiting_author')
     await approve()
-    await waitForOperation(client, adopt.operationId!, 'committed')
+    const adopted = await waitForOperation(client, adopt.operationId!, 'committed')
+    expect(adopted.result).toMatchObject({ flowId, runId: completed.result?.runId, action: 'adopt', canonReceipt: { target: 'chapters' },
+      chapterDecision: { runId: revisionResult.revisionRunId, chapterId, receiptHash: expect.any(String) } })
+    expect((await invoke(client, 'node_candidate_get', { ...candidateInput, expectedRevision: adopted.result?.expectedRevision })).result)
+      .toMatchObject({ status: 'adopted' })
+    await simulateMcpReplyLoss(page, adopt.operationId!)
+    expect((await waitForOperation(client, adopt.operationId!, 'committed')).result).toEqual(adopted.result)
     expect(await manuscript()).toBe(`<p>${revised}</p><p>${end}</p>`)
     expect(modelCalls).toBe(3)
   } finally { await client.close() }

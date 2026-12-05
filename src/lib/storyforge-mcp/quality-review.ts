@@ -1,4 +1,4 @@
-import type { Transaction } from 'dexie'
+import type { Table, Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
 import type { AgentRunSnapshotV1 } from '../agent/run/event-store'
@@ -14,7 +14,9 @@ import { workPath } from '../home/catalog'
 import { readAgentRunArtifactExactV1 } from '../memory/artifact-store'
 import { QUALITY_RECHECK_STEP_V1 } from '../prose/quality-revision-evidence'
 import { createQualityRevisionCallV1, createWholeChapterQualityCallV1 } from '../prose/quality-transport'
+import type { AdoptResult } from '../registry/types'
 import type { AIConfig } from '../types'
+import type { SnapshotAuthorEditReceiptV1 } from '../types/snapshot'
 import { htmlToPlainText } from '../utils/html'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { readMcpSnapshotAuthorProof, writeMcpSnapshotEditReceipt } from './author-text'
@@ -240,20 +242,31 @@ export async function recoverMcpQualityDecision(owner: Owner, operationId: strin
   return undefined
 }
 
-export async function decideMcpQualityRevision(owner: Owner, auth: McpAuthorization, input: Decide, operationId: string) {
+type QualityDecisionReceipt = NonNullable<SnapshotAuthorEditReceiptV1['proseDecision']>
+
+interface McpQualityDecisionProjection {
+  tables: readonly Table[]
+  record(decision: QualityDecisionReceipt, transaction: Transaction, adopted?: AdoptResult): Promise<{
+    postStateHash: string
+    nodeCandidateChange: NonNullable<SnapshotAuthorEditReceiptV1['nodeCandidateChange']>
+  }>
+}
+
+export async function decideMcpQualityRevision(owner: Owner, auth: McpAuthorization, input: Decide, operationId: string, projection?: McpQualityDecisionProjection) {
   const { candidate } = await previewMcpQualityDecision(owner, input)
   const assertCommitAuthority = (transaction?: Transaction) => assertWorkspaceCommitAuthority(auth, transaction)
   const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '审核范围修订前', 'manual', owner.project.workspaceUid, { assertCommitAuthority })
-  const recordDecision = async (receiptHash: string | null, transaction: Transaction) => {
+  const recordDecision = async (receiptHash: string | null, transaction: Transaction, adopted?: AdoptResult) => {
     const decision = { chapterId: input.chapterId, runId: input.runId, candidateHash: input.candidateHash, decision: input.decision, receiptHash }
+    const nodeProjection = await projection?.record(decision, transaction, adopted)
     await writeMcpSnapshotEditReceipt(owner, auth, snapshotId, {
-      operationId, changedRecords: receiptHash ? 1 : 0, changeCount: 1,
-      postStateHash: hashCanonicalValueInTransactionV1(decision), proseDecision: decision,
+      operationId, changedRecords: Number(Boolean(receiptHash)) + Number(Boolean(nodeProjection)), changeCount: 1,
+      postStateHash: hashCanonicalValueInTransactionV1(decision), proseDecision: decision, ...nodeProjection,
     }, transaction)
   }
-  if (input.decision === 'adopt') await adoptQualityRevisionV1({ scope: owner.scope, candidate, authority: { operationId, assertCommitAuthority,
-    recordDecision: (result, transaction) => recordDecision(result.receiptHash, transaction) } })
-  else await rejectQualityRevisionV1({ scope: owner.scope, candidate, authority: { assertCommitAuthority,
+  if (input.decision === 'adopt') await adoptQualityRevisionV1({ scope: owner.scope, candidate, authority: { operationId, assertCommitAuthority, tables: projection?.tables,
+    recordDecision: (result, transaction) => recordDecision(result.receiptHash, transaction, result.adopted) } })
+  else await rejectQualityRevisionV1({ scope: owner.scope, candidate, authority: { assertCommitAuthority, tables: projection?.tables,
     recordDecision: (_, transaction) => recordDecision(null, transaction) } })
   const outcome = await recoverMcpQualityDecision(owner, operationId)
   if (!outcome) throw new Error('The original revision decision could not be verified.')

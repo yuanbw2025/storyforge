@@ -49,7 +49,7 @@ import { authoringDomainActionBindingV1 } from './domain-action-registry'
 import { rejectQualityAuthoringRevisionV1 } from './quality-execution'
 import { authoringCanonReadBudgetV1, inspectAuthoringGraphFreshness } from './freshness'
 import { appendAuthoringRunStopReceipt, createAuthoringRunControl } from './run-control'
-import { assertRecordInScope, readOwnedRows, resolveReadScope, resolveScopeLike, scopeTransactionTables, stampNewRecord } from '../workspace/scope'
+import { assertRecordInScope, assertWorkContentRevisionRowInTransactionV1, readOwnedRows, resolveReadScope, resolveScopeLike, scopeTransactionTables, stampNewRecord } from '../workspace/scope'
 
 export interface AuthoringRunSnapshot {
   nodeId: string
@@ -767,7 +767,7 @@ async function persistAuthoringRun(
   candidates: AuthoringCandidateMap,
   plan: AuthoringExecutionPlan,
   completedAt?: number | null,
-  stopReceipt?: NodeRunStopReceiptV1,
+  options?: { stopReceipt?: NodeRunStopReceiptV1; transaction?: Transaction },
 ) {
   const patch = {
     status,
@@ -777,8 +777,10 @@ async function persistAuthoringRun(
     updatedAt: Date.now(),
     completedAt,
   }
+  const stopReceipt = options?.stopReceipt
   if (!stopReceipt) {
-    await db.nodeRuns.update(runId, patch)
+    const runs = options?.transaction ? options.transaction.table<NodeRunRecord, number>(db.nodeRuns.name) : db.nodeRuns
+    await runs.update(runId, patch)
     return
   }
   await db.transaction('rw', db.nodeRuns, async () => {
@@ -1185,7 +1187,7 @@ async function reviseIdleAuthoringCandidate(input: Parameters<typeof reviseAutho
     if (!candidate || candidate.status === 'adopted' || candidate.status === 'rejected') throw new Error('候选不存在或已处理。')
     if (candidate.domain?.kind === 'quality-revision' && (frozen?.domain?.kind !== 'quality-revision' || candidate.domain.candidateHash !== frozen.domain.candidateHash)) throw new Error('修订候选已变化，未更新节点决定。')
     if (candidate.domain?.kind === 'quality-review' && !input.reject) throw new Error('阅读报告只读，请在审修面板选择问题，不得改写原评审证据。')
-    if (input.reject) candidates[input.nodeId] = { ...candidate, status: 'rejected' }
+    if (input.reject) candidates[input.nodeId] = rejectedAuthoringCandidate(candidate)
     else if (input.selectedVariantIndex != null) {
       const index = input.selectedVariantIndex
       const output = candidate.variants?.[index]
@@ -1217,12 +1219,15 @@ async function recordAdoptedAuthoringCandidate(input: {
   output: string
   canonReceipt?: AuthoringCandidate['canonReceipt']
   scope?: WorkspaceScope
+  transaction?: Transaction
 }): Promise<NodeRunRecord> {
   if (input.flow.id == null) throw new Error('请先保存节点图。')
   // This helper also runs in the receipt's parent transaction. Rejoin after
   // nested async helpers before its next native database operation.
-  const scope = await Dexie.Promise.resolve(resolveReadScope({ projectId: input.flow.projectId, scope: input.scope }))
-  const run = await db.nodeRuns.get(input.runId)
+  const scope = input.transaction && input.scope ? input.scope
+    : await Dexie.Promise.resolve(resolveReadScope({ projectId: input.flow.projectId, scope: input.scope }))
+  const runs = input.transaction ? input.transaction.table<NodeRunRecord, number>(db.nodeRuns.name) : db.nodeRuns
+  const run = await runs.get(input.runId)
   if (!run || run.flowId !== input.flow.id
     || !await assertRecordInScope(scope, 'nodeRuns', run, { owner: 'work' })) {
     throw new Error('节点运行记录不存在或不属于当前节点图。')
@@ -1246,9 +1251,46 @@ async function recordAdoptedAuthoringCandidate(input: {
   const updatedAt = Date.now()
   const status = completed ? 'completed' : run.status
   const completedAt = completed ? updatedAt : run.completedAt
-  await Dexie.Promise.resolve(persistAuthoringRun(input.runId, status, snapshots, candidates, plan, completedAt))
-  const saved = await db.nodeRuns.get(input.runId)
+  await Dexie.Promise.resolve(persistAuthoringRun(input.runId, status, snapshots, candidates, plan, completedAt, { transaction: input.transaction }))
+  const saved = await runs.get(input.runId)
   if (!saved) throw new Error('已采纳节点投影没有持久化，保留原业务凭据待恢复。')
+  return saved
+}
+
+function rejectedAuthoringCandidate(candidate: AuthoringCandidate): AuthoringCandidate {
+  return { ...candidate, status: 'rejected' }
+}
+
+/** Project the same reviewed chapter decision inside the native decision transaction. */
+export async function recordQualityAuthoringNodeDecisionV1(input: { scope: WorkspaceScope; flow: NodeFlow; run: NodeRunRecord;
+  nodeId: string; chapterId: number; candidateHash: string; decision: 'adopt' | 'reject'; adopted?: AdoptResult; transaction: Transaction }) {
+  const { scope, flow, run, nodeId, transaction } = input
+  const { candidates } = parseRunMaps(run)
+  const candidate = candidates[nodeId]
+  if (run.id == null || run.status === 'running' || candidate?.status === 'adopted' || candidate?.status === 'rejected'
+    || candidate?.domain?.kind !== 'quality-revision' || candidate.domain.candidateHash !== input.candidateHash) {
+    throw new Error('原节点修订候选已变化，未记录章节决定。')
+  }
+  if (input.decision === 'adopt') {
+    if (!input.adopted?.written.some(item => item.id === input.chapterId && item.fields.includes('content'))) {
+      throw new Error('节点采纳需要同一原生事务的实际章节写入结果。')
+    }
+    const actualChapter = await transaction.table<Record<string, unknown>, number>(db.chapters.name).get(input.chapterId)
+    if (!actualChapter || !await assertWorkContentRevisionRowInTransactionV1(transaction, scope, 'chapters', actualChapter, { owner: 'work' })) {
+      throw new Error('未能回读原作品的章节修订。')
+    }
+    const graph = parseAuthoringGraph(run.graphSnapshotJson ?? flow.graphJson)
+    const canonReceipt = await Dexie.Promise.resolve(captureAuthoringCanonReceipt({ scope, target: 'chapters', beforeIds: new Set([input.chapterId]),
+      result: input.adopted, output: candidate.output, graph, nodeId, verifiedRows: [actualChapter] }))
+    if (!canonReceipt) throw new Error('未能回读原章节修订写入凭据。')
+    return recordAdoptedAuthoringCandidate({ scope, flow, runId: run.id, nodeId, output: candidate.output, canonReceipt, transaction })
+  }
+  candidates[nodeId] = rejectedAuthoringCandidate(candidate)
+  const updated = { ...run, nodeResultsJson: JSON.stringify(candidates), updatedAt: Date.now() }
+  const runs = transaction.table<NodeRunRecord, number>(db.nodeRuns.name)
+  await runs.put(updated)
+  const saved = await runs.get(run.id)
+  if (!saved || canonicalStringify(saved) !== canonicalStringify(updated)) throw new Error('未能回读原章节修订的节点拒绝结果。')
   return saved
 }
 
@@ -1629,7 +1671,7 @@ async function runOwnedAuthoringGraph(input: Parameters<typeof runAuthoringGraph
   const status = input.signal?.aborted
     ? input.signal.reason === 'paused' ? 'paused' : 'cancelled'
     : 'completed'
-  await persistAuthoringRun(runId, status, snapshots, candidates, plan, completedAt, control.stopReceipt(status, completedAt, plan.pendingNodeIds))
+  await persistAuthoringRun(runId, status, snapshots, candidates, plan, completedAt, { stopReceipt: control.stopReceipt(status, completedAt, plan.pendingNodeIds) })
   const completed = { ...run, status: status as NodeRunRecord['status'], updatedAt: completedAt, completedAt, executionPlanJson: JSON.stringify(plan) }
   emit(completed)
   return { run: completed, snapshots, candidates }

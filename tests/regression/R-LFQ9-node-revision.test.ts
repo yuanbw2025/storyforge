@@ -13,6 +13,9 @@ import { readLatestWholeChapterQualityReviewV1 } from '../../src/lib/agent/run/q
 import { readLatestQualityRevisionV1 } from '../../src/lib/agent/run/quality-revision-durable'
 import { exportProjectJSON, importProjectJSON } from '../../src/lib/export/json-export'
 import { cascadeDeleteProject } from '../../src/lib/registry/lifecycle'
+import { hashCanonicalValue } from '../../src/lib/agent/run/hash'
+import { prepareMcpGrant, readAuthorizedWorkspace } from '../../src/lib/storyforge-mcp/authorization'
+import { applyMcpNodeCandidateChange, getMcpNodeCandidate, previewMcpNodeCandidateChange, recoverMcpNodeCandidateChange } from '../../src/lib/storyforge-mcp/node-candidates'
 
 const old = useAIConfigStore.getState()
 const cfg = { ...old.config, provider: 'ollama' as const, model: 'node-revision', contextWindow: 128000, temperature: 0, maxTokens: 4000 }
@@ -93,6 +96,36 @@ describe('LFQ9 · 可组合的范围修订节点', () => {
     expect(JSON.parse(rejected.nodeResultsJson)[f.repair.id].status).toBe('rejected')
     expect((await readLatestQualityRevisionV1({ scope: f.scope, chapterId: f.chapterId }))!.state).toBe('cancelled')
     expect((await db.chapters.get(f.chapterId))!.content).toBe(f.content)
+  })
+
+  it('MCP 拒绝范围修订时正式决定与节点投影一并落库，回执失败则共同回滚', async () => {
+    const f = await seed()
+    const { run } = await runAuthoringGraph({ flow: f.flow, targetNodeId: f.repair.id })
+    const stored = (await db.nodeRuns.get(run.id!))!
+    const auth = { ...await prepareMcpGrant('workspace-author', f.scope.projectId), signal: new AbortController().signal, expiresAt: Date.now() + 30_000 }
+    const owner = await readAuthorizedWorkspace(auth)
+    const ref = { flowId: f.flow.id!, runId: stored.id!, nodeId: f.repair.id, expectedRevision: await hashCanonicalValue(stored) }
+    const original = await getMcpNodeCandidate(owner, ref)
+    const decision = { ...ref, candidateHash: original.summary.candidateHash, decision: 'reject' as const, requestKey: 'reject-scoped-node-revision' }
+    const operationId = 'op_native_quality_node_reject_test'
+    const { approvalHash } = await previewMcpNodeCandidateChange(owner, decision)
+    const nativeBefore = await readLatestQualityRevisionV1({ scope: f.scope, chapterId: f.chapterId })
+    const rejectReceipt = (changes: { authorEditReceipt?: { nodeCandidateChange?: unknown } }) => {
+      if (changes.authorEditReceipt?.nodeCandidateChange) throw new Error('isolated joint rejection receipt failure')
+    }
+    db.snapshots.hook('updating', rejectReceipt)
+    try { await expect(applyMcpNodeCandidateChange(owner, auth, decision, 'op_native_quality_reject_fail', approvalHash)).rejects.toThrow('isolated joint rejection receipt failure') }
+    finally { db.snapshots.hook('updating').unsubscribe(rejectReceipt) }
+    expect(await db.nodeRuns.get(stored.id!)).toEqual(stored)
+    expect((await readLatestQualityRevisionV1({ scope: f.scope, chapterId: f.chapterId }))?.state).toBe(nativeBefore?.state)
+    const receipt = await applyMcpNodeCandidateChange(owner, auth, decision, operationId, approvalHash)
+    expect(receipt).toMatchObject({ state: 'cancelled', result: { action: 'reject', chapterDecision: { chapterId: f.chapterId,
+      runId: nativeBefore?.runId, decision: 'reject' } } })
+    expect((await getMcpNodeCandidate(owner, { ...ref, expectedRevision: receipt.result.expectedRevision })).summary.status).toBe('rejected')
+    expect((await readLatestQualityRevisionV1({ scope: f.scope, chapterId: f.chapterId }))?.state).toBe('cancelled')
+    expect(await recoverMcpNodeCandidateChange(owner, operationId)).toEqual(receipt)
+    expect((await db.chapters.get(f.chapterId))?.content).toBe(f.content)
+    expect(executeRegisteredAIEntryV1).toHaveBeenCalledTimes(3)
   })
 
   it('作品已无准入时，节点拒绝前保留原修订候选及正式取消回执状态', async () => {

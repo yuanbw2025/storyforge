@@ -86,10 +86,11 @@ export async function captureAuthoringCanonReceipt(input: {
   output: string
   graph: AuthoringNodeGraph
   nodeId: string
+  verifiedRows?: Record<string, unknown>[]
 }): Promise<AuthoringCandidate['canonReceipt']> {
   if (!input.result.written.length || input.result.unknown.length || input.result.typeErrors.length
     || input.result.fkErrors.length || input.result.skipped.length) return undefined
-  const rows = await readAuthoringReceiptRows(input.scope, input.target)
+  const rows = input.verifiedRows ?? await readAuthoringReceiptRows(input.scope, input.target)
   const knownIds = new Set(input.result.written.filter(item => item.id > 0).map(item => item.id))
   // The shared outline adapter reports the first id and count. Resolve its other
   // newly created records from the scoped table, without inventing ids or content.

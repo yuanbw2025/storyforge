@@ -1,8 +1,9 @@
-import Dexie, { type Transaction } from 'dexie'
+import Dexie, { type Table, type Transaction } from 'dexie'
 import { db } from '../../db/schema'
 import { observeDuplicatedProseFrameV1 } from '../../prose/provider-frame-observation'
 import { normalizeProseForEditorV1, plainTextToHtml } from '../../utils/html'
 import { adopt, adoptionTransactionTablesV1 } from '../../registry/adopt'
+import type { AdoptResult } from '../../registry/types'
 import { hashChapterText, normalizeChapterText, sha256Text, CHAPTER_TEXT_NORMALIZATION_VERSION } from '../../ai/chapter-memory/text-normalization'
 import type { AgentConversation, AgentEvent, Chapter, ChatMessage, WorkspaceScope } from '../../types'
 import type {
@@ -1559,10 +1560,11 @@ export async function rejectProseGenerationCandidateV1(input: {
   runId: number
   candidate: ProseGenerationCandidateV1
   authority?: { assertCommitAuthority: (transaction?: Transaction) => Promise<void>;
+    tables?: readonly Table[];
     recordDecision: (snapshot: AgentRunSnapshotV1, transaction: Transaction) => Promise<void> }
 }): Promise<AgentRunSnapshotV1> {
   return withAgentRunMutationLockV1(input.runId, () => db.transaction('rw',
-    scopeTransactionTables(db.agentRuns, db.agentRunEvents, ...(input.authority ? [db.snapshots] : [])), async transaction => {
+    scopeTransactionTables(db.agentRuns, db.agentRunEvents, ...(input.authority ? [db.snapshots, ...(input.authority.tables ?? [])] : [])), async transaction => {
     let snapshot = await readVerifiedAgentRunInTransactionV1(input.scope, input.runId)
     await input.authority?.assertCommitAuthority(transaction)
     assertProseGenerationExecutionBindingsV1(snapshot)
@@ -1615,7 +1617,8 @@ export async function commitProseGenerationAdoptionV1(input: {
   contentHtml: string
   wordCount: number
   authority?: { operationId: string; assertCommitAuthority: (transaction?: Transaction) => Promise<void>;
-    recordDecision: (verification: { snapshot: AgentRunSnapshotV1; receiptHash: string }, transaction: Transaction) => Promise<void> }
+    tables?: readonly Table[];
+    recordDecision: (verification: { snapshot: AgentRunSnapshotV1; receiptHash: string; adopted: AdoptResult }, transaction: Transaction) => Promise<void> }
 }): Promise<{ snapshot: AgentRunSnapshotV1; receiptHash: string; receipt?: VerificationReceiptV1 }> {
   const { authority, ...prepared } = input
   input = structuredClone(prepared)
@@ -1723,7 +1726,7 @@ export async function commitProseGenerationAdoptionV1(input: {
     agentRunScopeTransactionTablesV1(input.runId,
       ...adoptionTransactionTablesV1('chapters', { content: input.contentHtml, wordCount: input.wordCount }),
       ...contentRevisionTableSpecsV1().map(spec => spec.table),
-      db.characterDrivenPlans, db.agentRuns, db.agentRunEvents, ...(authority ? [db.snapshots] : []),
+      db.characterDrivenPlans, db.agentRuns, db.agentRunEvents, ...(authority ? [db.snapshots, ...(authority.tables ?? [])] : []),
     ),
     async transaction => {
       await authority?.assertCommitAuthority(transaction)
@@ -1793,7 +1796,7 @@ export async function commitProseGenerationAdoptionV1(input: {
         candidate: input.candidate,
         snapshot,
       }, appendAdoptionInTransaction)
-      await authority?.recordDecision(verification, transaction)
+      await authority?.recordDecision({ ...verification, adopted: result }, transaction)
       await authority?.assertCommitAuthority(transaction)
       return verification
     },

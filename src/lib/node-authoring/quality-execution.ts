@@ -146,11 +146,13 @@ export async function executeQualityRevisionAuthoringNodeV1(input: DomainExecuti
   sourceKeys: binding.sourceKeys, sourceHash: binding.sourceHash, sourceEvidence: binding }
 }
 
-export async function readQualityAuthoringRevisionV1(input: { projectId: number; worldGroupId: number | null; node: AuthoringNodeInstance; domain: Extract<AuthoringCandidateDomain, { kind: 'quality-revision' }> }) {
+export async function readQualityAuthoringRevisionV1(input: { projectId: number; scope?: WorkspaceScope; worldGroupId: number | null; node: AuthoringNodeInstance; domain: Extract<AuthoringCandidateDomain, { kind: 'quality-revision' }> }) {
   if (input.node.config.chapterTitle !== input.domain.chapterTitle) throw new Error('修订目标已变化，不能处理旧节点候选。')
   const { scope, chapter } = await resolveQualityAuthoringChapterV1(input)
   const view = await readLatestQualityRevisionV1({ scope, chapterId: chapter.id! })
-  if (!view?.candidate || view.candidate.durable.candidateHash !== input.domain.candidateHash || view.draft.plan.reportHash !== input.domain.reportHash) throw new Error('当前作品中找不到匹配的正式修订证据。')
+  if (!view?.candidate || view.candidate.durable.candidateHash !== input.domain.candidateHash || view.draft.plan.reportHash !== input.domain.reportHash
+    || (input.domain.chapterId != null && input.domain.chapterId !== chapter.id)
+    || (input.domain.revisionRunId != null && input.domain.revisionRunId !== view.runId)) throw new Error('当前作品中找不到匹配的正式修订证据。')
   return { scope, chapter, view }
 }
 
