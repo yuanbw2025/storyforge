@@ -8,7 +8,7 @@ import { resolveRequestConfig } from '../ai/client'
 import { isAIConfigReady } from '../ai/config-readiness'
 import { estimateTokens } from '../ai/context-budget'
 import { db } from '../db/schema'
-import { AuthoringFlowBusyError, authoringNodeRequiresModel, buildAuthoringExecutionPlan, fieldProducerNodeV1, parseAuthoringExecutionPlan,
+import { AuthoringFlowBusyError, authoringNodeRequiresModel, buildAuthoringExecutionPlan, fieldProducerNodeV1, freeAuthoringModelRouteV1, parseAuthoringExecutionPlan,
   prepareAuthoringRerunV1, prepareAuthoringResumeV1, recoverInterruptedAuthoringRun, requestedAIConfig, runAuthoringGraph, supportsAuthoringModelApprovalV1 } from '../node-authoring/executor'
 import { AUTHORING_NODE_BY_ID } from '../node-authoring/catalog'
 import { characterRelationshipAuthoringConfigV1 } from '../node-authoring/domain-execution'
@@ -46,7 +46,8 @@ const usesWholeChapterReview = (node: AuthoringNodeInstance) => node.templateId 
 const usesQualityRevision = (node: AuthoringNodeInstance) => node.templateId === 'chapter.quality-revision'
 const usesQualityService = (node: AuthoringNodeInstance) => usesWholeChapterReview(node) || usesQualityRevision(node)
 const usesRelationshipService = (node: AuthoringNodeInstance) => node.templateId === 'character.relation'
-const usesCapacityService = (node: AuthoringNodeInstance) => usesQualityService(node) || usesRelationshipService(node)
+const usesFreeDraft = (node: AuthoringNodeInstance) => node.templateId === 'processor.free-generation'
+const usesCapacityService = (node: AuthoringNodeInstance) => usesQualityService(node) || usesRelationshipService(node) || usesFreeDraft(node)
 
 function describeRerun(choice: Rerun, result: Awaited<ReturnType<typeof prepareAuthoringRerunV1>>) {
   return { ...choice, requested: result.requested, reusedNodeIds: result.reusedNodeIds }
@@ -145,13 +146,14 @@ async function planNodeModelApprovals(owner: Owner, worldGroupId: number | null,
     }
     for (const { category, callIndex, label } of roles) {
       const configured = relationshipSource ? characterRelationshipAuthoringConfigV1(aiConfig, node, controls) : aiConfig
-      const resolved = resolveRequestConfig(configured, { category, projectId: owner.scope.projectId,
-        ...(qualitySource && { configOverrides: qualityAuthoringGenerationOverridesV1(node, controls) }) }).config
+      const route = usesFreeDraft(node) ? freeAuthoringModelRouteV1(owner.scope.projectId, node, controls, configured)
+        : { category, projectId: owner.scope.projectId, ...(qualitySource && { configOverrides: qualityAuthoringGenerationOverridesV1(node, controls) }) }
+      const resolved = resolveRequestConfig(configured, route).config
       if (!isAIConfigReady(resolved)) throw new McpActionError('conflict', 'Configure the native node model in StoryForge.')
       let destination: string = resolved.provider
       try { destination = new URL(resolved.baseUrl).origin } catch { /* A native provider may use a local bridge. */ }
       approvals.push({ nodeId: node.id, node: label ? `${node.title} · ${label}` : node.title, provider: resolved.provider, model: resolved.model, destination,
-        hash: await (qualitySource || relationshipSource ? hashMcpModelConfig(resolved) : modelConnectionHash(resolved)),
+        hash: await (usesCapacityService(node) ? hashMcpModelConfig(resolved) : modelConnectionHash(resolved)),
         ...(qualitySource && { qualitySource }), ...(relationshipSource && { relationshipSource }), ...(callIndex !== undefined && { callIndex }) })
     }
   }
@@ -163,7 +165,7 @@ function authorizeNodeDispatch(owner: Owner, auth: McpAuthorization, models: Nod
   return async (node: AuthoringNodeInstance, config: AIConfig, index: number) => {
     await assertWorkspaceCommitAuthority(auth)
     const model = models.find(item => item.nodeId === node.id && (item.callIndex === undefined || item.callIndex === index))
-    if (!model || await (model.qualitySource || model.relationshipSource ? hashMcpModelConfig(config) : modelConnectionHash(config)) !== model.hash) {
+    if (!model || await (usesCapacityService(node) ? hashMcpModelConfig(config) : modelConnectionHash(config)) !== model.hash) {
       throw new McpActionError('conflict', 'The frozen native request no longer matches the approved model.')
     }
     if (model.qualitySource && (await readMcpQualitySourceRevision(owner, model.qualitySource)).expectedRevision !== model.qualitySource.expectedRevision) {
@@ -251,7 +253,10 @@ export async function startMcpNodeRun(owner: Owner, auth: McpAuthorization, inpu
         nodeRunStarted: { flowId: input.flowId, runId: saved.id, planHash: input.planHash, ...(modelExecution && { modelExecution }), ...(rerun && { rerun }) } }, transaction)
     },
     authorizeFieldDispatch: approved ? authorizeNodeDispatch(owner, auth, approved, prepared.plan.estimatedMaxAiCalls) : undefined,
-    assertMayPersist: transaction => assertWorkspaceCommitAuthority(auth, transaction),
+    assertMayPersist: transaction => {
+      if (transaction) guardMcpTransaction(auth, transaction)
+      return assertWorkspaceCommitAuthority(auth, transaction)
+    },
   } })
   const proof = await recoverMcpLocalNodeRun(owner, operationId)
   if (!proof || !proof.result || !('runId' in proof.result) || proof.result.runId !== result.run.id) throw Error('The original node run could not be verified.')
@@ -368,7 +373,10 @@ export async function resumeMcpNodeRun(owner: Owner, auth: McpAuthorization, inp
           ...(approved.length && { modelExecution: true }) } }, transaction)
     },
     authorizeFieldDispatch: approved.length ? authorizeNodeDispatch(owner, auth, approved, prepared.detail.estimatedMaxAiCalls) : undefined,
-    assertMayPersist: transaction => assertWorkspaceCommitAuthority(auth, transaction),
+    assertMayPersist: transaction => {
+      if (transaction) guardMcpTransaction(auth, transaction)
+      return assertWorkspaceCommitAuthority(auth, transaction)
+    },
   } }).catch(error => {
     if (error instanceof AuthoringFlowBusyError) throw new McpActionError('conflict', 'The original node run is still active in StoryForge.')
     throw error

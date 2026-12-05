@@ -4,7 +4,7 @@ import { useBackupStore } from '../../stores/backup'
 import { readQualityRevisionRunV1 } from '../agent/run/quality-revision-durable'
 import { hashCanonicalValue, hashCanonicalValueInTransactionV1 as hashTransaction } from '../agent/run/hash'
 import { db } from '../db/schema'
-import { adoptAuthoringCandidate, authoringExecutionGraphHash, fieldProducerNodeV1, readAuthoringRunCandidate, recordQualityAuthoringNodeDecisionV1,
+import { adoptAuthoringCandidate, authoringExecutionGraphHash, editableAuthoringDraftNodeV1, fieldProducerNodeV1, readAuthoringRunCandidate, recordQualityAuthoringNodeDecisionV1,
   recordRelationshipAuthoringNodeDecisionV1, reviseAuthoringCandidate, withAuthoringExecutionOwner, type NodeCandidateWriteAuthority } from '../node-authoring/executor'
 import { authoringExecutionSubgraph } from '../node-authoring/graph'
 import { parseAuthoringGraph } from '../node-authoring/graph-codec'
@@ -34,6 +34,7 @@ export async function getMcpNodeCandidate(owner: Owner, input: Get) {
   const summary = { flowId: input.flowId, runId: input.runId, nodeId: node.id, title: node.title,
     candidateHash, expectedRevision: input.expectedRevision, status: candidate.status, selectedVariantIndex: candidate.selectedVariantIndex ?? 0,
     variantCount: candidate.variants?.length ?? 0, canonReceipt: candidate.canonReceipt ?? null, fieldProducer: fieldProducerNodeV1(node),
+    ...(!candidate.domain && editableAuthoringDraftNodeV1(node) && { editableDraft: true }),
     ...(candidate.domain?.kind === 'character-relation' && { relationshipCandidate: { runId: candidate.domain.producerRunId,
       candidateHash: candidate.domain.candidateHash } }),
     ...(candidate.domain?.kind === 'quality-revision' && { qualityRevision: true }) }
@@ -100,7 +101,9 @@ export async function previewMcpNodeCandidateChange(owner: Owner, input: Revise 
     return { current, action: input.decision, review, qualityDecision: decision,
       approvalHash: await hashCanonicalValue({ revision: input.expectedRevision, flow, decision }) }
   }
-  if (!current.summary.fieldProducer) throw new McpActionError('conflict', 'Select an editable native field candidate.')
+  if (!current.summary.fieldProducer && (!current.summary.editableDraft || ('decision' in input && input.decision === 'adopt'))) {
+    throw new McpActionError('conflict', 'Select a candidate that supports this native action.')
+  }
   const action: 'adopt' | 'reject' | 'revise' = 'decision' in input ? input.decision : 'revise'
   let proposedDraft: string | undefined
   if (!('decision' in input)) {
@@ -203,14 +206,16 @@ export async function applyMcpNodeCandidateChange(owner: Owner, auth: McpAuthori
   const assertCommitAuthority = () => assertWorkspaceCommitAuthority(auth)
   const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, '处理节点候选前', 'manual', owner.project.workspaceUid, { assertCommitAuthority })
   const authority: NodeCandidateWriteAuthority = {
-    assertCurrent: async () => {
-      await assertCommitAuthority()
-      const [flow, run] = await Promise.all([db.nodeFlows.get(input.flowId), db.nodeRuns.get(input.runId)])
+    assertCurrent: async (transaction = Dexie.currentTransaction ?? undefined) => {
+      if (transaction) guardMcpTransaction(auth, transaction)
+      await assertWorkspaceCommitAuthority(auth, transaction)
+      const flows = transaction?.table<NodeFlow, number>(db.nodeFlows.name) ?? db.nodeFlows
+      const runs = transaction?.table<NodeRunRecord, number>(db.nodeRuns.name) ?? db.nodeRuns
+      const [flow, run] = await Dexie.Promise.all([flows.get(input.flowId), runs.get(input.runId)])
       if (!flow || !run || run.flowId !== flow.id) throw changed()
-      const revision = await Dexie.waitFor(hashCanonicalValue(run))
-      if (await Dexie.waitFor(hashCanonicalValue({ revision, flow })) !== approvalHash) throw changed()
+      if (hashTransaction({ revision: hashTransaction(run), flow }) !== approvalHash) throw changed()
     },
-    record: async saved => {
+    record: async (saved, transaction) => {
       const actual = readAuthoringRunCandidate(saved, input.nodeId)
       if (!actual || (preview.action === 'adopt' && (actual.status !== 'adopted' || !actual.canonReceipt))
         || (preview.action === 'reject' && actual.status !== 'rejected')
@@ -218,11 +223,11 @@ export async function applyMcpNodeCandidateChange(owner: Owner, auth: McpAuthori
         || ('variantIndex' in input && input.variantIndex !== undefined && actual.selectedVariantIndex !== input.variantIndex)) {
         throw Error('The original native candidate change could not be verified.')
       }
-      const candidateHash = await Dexie.waitFor(hashCanonicalValue(actual))
+      const candidateHash = hashTransaction(actual)
       await writeMcpSnapshotEditReceipt(owner, auth, snapshotId, { operationId, changedRecords: preview.action === 'adopt' ? 2 : 1,
-        changeCount: 1, postStateHash: await Dexie.waitFor(hashCanonicalValue(saved)), nodeCandidateChange: {
+        changeCount: 1, postStateHash: hashTransaction(saved), nodeCandidateChange: {
           flowId: input.flowId, runId: input.runId, nodeId: input.nodeId, action: preview.action, candidateHash, canonReceipt: actual.canonReceipt,
-        } })
+        } }, transaction)
     },
   }
   const common = { scope, flow: preview.current.flow, runId: input.runId, nodeId: input.nodeId, authority }

@@ -13549,6 +13549,139 @@ test('MCP pauses a native node run and cancels a separate active execution by id
   }
 })
 
+test('MCP runs the native free draft node and keeps edits within its saved candidate', async ({ page }) => {
+  test.setTimeout(80_000)
+  const baseUrl = 'https://storyforge-free-draft.invalid/v1'
+  const model = 'native-free-draft-fixture'
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'free-draft-fixture-only', model, baseUrl, maxTokens: 4096, temperature: 0 }))
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 64_000)
+  const variants = ['灯塔守夜人选择留在原地。', '灯塔守夜人跟随归船进入雾里。']
+  let sends = 0
+  await page.route(baseUrl + '/chat/completions', route => {
+    const wire = route.request().postDataJSON()
+    expect(wire).toMatchObject({ model, temperature: 0.65 })
+    expect(JSON.stringify(wire.messages)).toContain('雾里的原始航标')
+    expect(JSON.stringify(wire.messages)).toContain('候选序号】\\n' + (sends + 1) + '/2')
+    const content = variants[sends++]
+    return route.fulfill({ json: { choices: [{ message: { content }, finish_reason: 'stop' }], usage: { prompt_tokens: 64, completion_tokens: 40, total_tokens: 104 } } })
+  })
+  await openHome(page)
+  const { projectId } = await createFixture(page, 'independent-work', '草稿节点外的长篇主题')
+  const { flowId, nodeId, originalTitle } = await page.evaluate(async projectId => {
+    const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+    const { resolveScopeLike } = await load<typeof import('../../src/lib/workspace/scope')>('/storyforge/src/lib/workspace/scope.ts')
+    const { db } = await load<typeof import('../../src/lib/db/schema')>('/storyforge/src/lib/db/schema.ts')
+    const { useNodeFlowStore } = await load<typeof import('../../src/stores/node-flow')>('/storyforge/src/stores/node-flow.ts')
+    const { AUTHORING_NODE_BY_ID, instantiateAuthoringNode } = await load<typeof import('../../src/lib/node-authoring/catalog')>('/storyforge/src/lib/node-authoring/catalog.ts')
+    const { emptyAuthoringGraph } = await load<typeof import('../../src/lib/node-authoring/contracts')>('/storyforge/src/lib/node-authoring/contracts.ts')
+    const make = (template: string, order: number, id: string, config: Record<string, unknown>) => ({
+      ...instantiateAuthoringNode(AUTHORING_NODE_BY_ID.get(template)!, order, id), config,
+    })
+    const source = make('input.manual-text', 0, 'free-draft-input', { text: '雾里的原始航标' })
+    const draft = make('processor.free-generation', 1, 'free-draft-processor', { instruction: '列举灯塔守夜人的后续选择。', candidateCount: 2 })
+    const temp = make('control.temperature', 2, 'free-draft-temperature', { value: 0.65 })
+    const flowId = await useNodeFlowStore.getState().createFlow(projectId, null, { graph: { ...emptyAuthoringGraph(), nodes: [source, draft, temp], edges: [
+      { id: 'free-draft-text-edge', sourceNodeId: source.id, sourcePortId: source.outputs[0].id, targetNodeId: draft.id, targetPortId: 'context' },
+      { id: 'free-draft-heat-edge', sourceNodeId: temp.id, sourcePortId: temp.outputs[0].id, targetNodeId: draft.id, targetPortId: 'temperature' },
+    ] } })
+    const scope = await resolveScopeLike(projectId)
+    return { flowId, nodeId: draft.id, originalTitle: (await db.works.get(scope.workId))?.title }
+  }, projectId)
+  await page.goto('./home/settings?project=' + projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const configureModel = (model: string) => page.evaluate(async model => {
+    const path = '/storyforge/src/stores/ai-config.ts'
+    const { useAIConfigStore } = await import(path) as typeof import('../../src/stores/ai-config')
+    useAIConfigStore.getState().setConfig({ model })
+  }, model)
+  try {
+    const flow = ((await invoke(client, 'node_flow_list')).result?.flows as { flowId: number; expectedRevision: string }[]).find(item => item.flowId === flowId)!
+    const requested = { flowId, expectedRevision: flow.expectedRevision, targetNodeId: nodeId }
+    const plan = await invoke(client, 'node_run_plan', requested)
+    expect(plan.result).toMatchObject({ authorizedModelExecution: true, modelNodes: [nodeId], estimatedMaxAiCalls: 2 })
+    const start = (requestKey: string) => invoke(client, 'node_run_model_start', { ...requested, planHash: plan.result?.planHash, requestKey })
+    const old = await start('free-draft-reject-model-changed-before-author-approval')
+    expect(old.state).toBe('awaiting_author')
+    await configureModel('changed-free-draft-model')
+    await approve()
+    await waitForOperation(client, old.operationId!, 'conflict')
+    expect(sends).toBe(0)
+    await configureModel(model)
+    const starting = await start('free-draft-author-approves-two-native-variants')
+    expect(starting.state).toBe('awaiting_author')
+    await approve()
+    const run = await waitForOperation(client, starting.operationId!, 'candidate_ready')
+    const base = { flowId, nodeId, runId: run.result?.runId }
+    const metadata = async (expectedRevision: unknown) => (await invoke(client, 'node_candidate_get', { ...base, expectedRevision })).result!
+    const original = await metadata(run.result?.expectedRevision)
+    expect(original).toMatchObject({ editableDraft: true, status: 'candidate', canonReceipt: null, variantCount: 2 })
+    const selecting = await invoke(client, 'node_candidate_revise', { ...base, expectedRevision: original.expectedRevision,
+      candidateHash: original.candidateHash, variantIndex: 1, requestKey: 'select-native-free-draft-variant' })
+    expect(selecting.state).toBe('awaiting_author')
+    await approve()
+    const selected = await waitForOperation(client, selecting.operationId!, 'committed')
+    const selectedInput = { ...base, expectedRevision: selected.result?.expectedRevision, candidateHash: selected.result?.candidateHash }
+    const read = async (input: typeof selectedInput, requestKey: string) => {
+      const pending = await invoke(client, 'node_candidate_read', { ...input, requestKey })
+      expect(pending.state).toBe('awaiting_author')
+      await approve()
+      const result = await waitForOperation(client, pending.operationId!, 'completed')
+      return (await readMcpAttachment(client, result.result?.attachment as McpTestAttachment)).toString('utf8')
+    }
+    expect(await read(selectedInput, 'disclose-selected-native-free-draft-version')).toBe(variants[1])
+    const draft = '  作者选择让人物退回灯塔。\r\n '
+    const edit = (requestKey: string) => invoke(client, 'node_candidate_revise', { ...selectedInput, draft, requestKey })
+    const failing = await edit('rollback-native-free-draft-before-writing-receipt')
+    expect(failing.state).toBe('awaiting_author')
+    await page.evaluate(async nodeId => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const fail = (changes: { authorEditReceipt?: { nodeCandidateChange?: { nodeId: string } } }) => {
+        if (changes.authorEditReceipt?.nodeCandidateChange?.nodeId !== nodeId) return
+        db.snapshots.hook('updating').unsubscribe(fail)
+        throw new Error('isolated saved free draft receipt failure')
+      }
+      db.snapshots.hook('updating', fail)
+    }, nodeId)
+    await approve()
+    await waitForOperation(client, failing.operationId!, 'needs_verification')
+    expect((await metadata(selectedInput.expectedRevision)).candidateHash).toBe(selectedInput.candidateHash)
+    const editing = await edit('save-original-native-free-draft-exact-author-text')
+    expect(editing.state).toBe('awaiting_author')
+    await approve()
+    const edited = await waitForOperation(client, editing.operationId!, 'committed')
+    const editedInput = { ...base, expectedRevision: edited.result?.expectedRevision, candidateHash: edited.result?.candidateHash }
+    expect(await read(editedInput, 'disclose-updated-native-free-draft-version')).toBe(draft)
+    const decide = (decision: string, requestKey: string) => invoke(client, 'node_candidate_decide', { ...editedInput, decision, requestKey })
+    expect((await decide('adopt', 'reject-writing-a-free-draft-into-work-canon')).state).toBe('conflict')
+    const rejecting = await decide('reject', 'reject-native-free-draft-original-candidate')
+    expect(rejecting.state).toBe('awaiting_author')
+    await approve()
+    const rejected = await waitForOperation(client, rejecting.operationId!, 'cancelled')
+    await simulateMcpReplyLoss(page, rejecting.operationId!)
+    expect((await waitForOperation(client, rejecting.operationId!, 'cancelled')).result).toEqual(rejected.result)
+    const originalData = await page.evaluate(async ({ projectId, runId, nodeId }) => {
+      const database = '/storyforge/src/lib/db/schema.ts'
+      const scopes = '/storyforge/src/lib/workspace/scope.ts'
+      const { db } = await import(database) as typeof import('../../src/lib/db/schema')
+      const { resolveScopeLike } = await import(scopes) as typeof import('../../src/lib/workspace/scope')
+      const scope = await resolveScopeLike(projectId)
+      const row = (await db.nodeRuns.get(runId))!
+      return { candidate: JSON.parse(row.nodeResultsJson)[nodeId], title: (await db.works.get(scope.workId))?.title,
+        storyCore: await db.storyCores.where('projectId').equals(projectId).toArray() }
+    }, { projectId, runId: run.result?.runId as number, nodeId })
+    expect(originalData.candidate).toMatchObject({ status: 'rejected', output: draft, variants })
+    expect(originalData.title).toBe(originalTitle)
+    expect(JSON.stringify(originalData.storyCore)).not.toContain('作者选择让人物退回灯塔。')
+    expect(sends).toBe(2)
+  } finally { await client.close() }
+})
+
 test('MCP reruns the native stale selection and reuses unchanged model results', async ({ page }) => {
   test.setTimeout(85_000)
   const baseUrl = 'https://storyforge-node-rerun.invalid/v1'

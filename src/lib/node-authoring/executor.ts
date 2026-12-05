@@ -3,7 +3,7 @@ import Dexie, { type Table, type Transaction } from 'dexie'
 import { assertCurrentProductEntryV1, productCatalogIdForWorkV1 } from '../product/product-catalog'
 import { renderAuthoringPromptControl } from './prompt-control'
 import { estimateTokens } from '../ai/context-budget'
-import { chat } from '../ai/client'
+import { chat, resolveRequestConfig, type AICallMeta, type ChatResult } from '../ai/client'
 import { resolveAIConfigPresetV1, useAIConfigStore } from '../../stores/ai-config'
 import { isAIConfigReady } from '../ai/config-readiness'
 import {
@@ -77,6 +77,12 @@ export function authoringNodeRequiresModel(node: AuthoringNodeInstance): boolean
   const capability = AUTHORING_NODE_BY_ID.get(node.templateId)?.capability
   return capability === 'generate-field' || capability === 'generate-collection'
     || (capability === 'transform' && node.templateId !== 'processor.compose')
+}
+
+export function editableAuthoringDraftNodeV1(node: AuthoringNodeInstance): boolean {
+  const template = AUTHORING_NODE_BY_ID.get(node.templateId)
+  return !node.disabled && node.binding?.mode !== 'live' && !template?.writes
+    && (template?.capability === 'manual-draft' || template?.capability === 'transform' || template?.class === 'control')
 }
 
 export interface AuthoringRunUpdate {
@@ -419,22 +425,20 @@ async function executeNode(input: {
     const aiConfig = requestedAIConfig(node, inputs)
     const promptTemplate = inputControl(inputs, 'control.prompt')
     const generationCount = Math.min(8, Math.max(1, Math.round(controlNumber(inputs, 'control.count', numberConfig(node, 'candidateCount', 1)))))
+    const meta = freeAuthoringModelRouteV1(input.projectId, node, inputs, aiConfig)
+    const authorize = input.authorizeFieldDispatch
+    const resolution = authorize ? resolveRequestConfig(aiConfig, meta) : undefined
     const variants: string[] = []
     for (let index = 0; index < generationCount; index += 1) {
       if (input.assertResumeSourcesCurrent) await input.assertResumeSourcesCurrent()
+      const resultGuard: ChatResult | undefined = (authorize || input.assertResumeSourcesCurrent) ? { async beforeModelDispatch() {
+        await input.assertResumeSourcesCurrent?.()
+        if (authorize && resolution) await authorize(resolution.config, index)
+      } } : undefined
       const result = await chat([
         { role: 'system', content: stringConfig(node, 'systemPrompt', '你是 StoryForge 的创作节点，只能使用作者提供的材料。') },
         { role: 'user', content: `${promptTemplate ? `【Prompt 模板补充】\n${promptTemplate}\n\n` : ''}【作者指令】\n${instruction}\n\n【节点输入】\n${composeInputs(inputs) || '（无上游输入）'}${generationCount > 1 ? `\n\n【候选序号】\n${index + 1}/${generationCount}` : ''}` },
-      ], aiConfig, {
-      category: 'node.creation',
-      projectId: input.projectId,
-      configOverrides: {
-        temperature: controlNumber(inputs, 'control.temperature', numberConfig(node, 'temperature', aiConfig.temperature)),
-        maxTokens: controlNumber(inputs, 'control.max-tokens', numberConfig(node, 'maxTokens', aiConfig.maxTokens)),
-      },
-      contextOverflowPolicy: 'reject',
-      }, input.signal, ...(input.assertResumeSourcesCurrent
-        ? [{ beforeModelDispatch: input.assertResumeSourcesCurrent }] as const : [] as const))
+      ], aiConfig, meta, input.signal, resultGuard, undefined, resolution)
       variants.push(result.trim())
     }
     return { output: variants.join('\n\n--- 候选分隔 ---\n\n'), variants, semantic: 'candidate' }
@@ -540,8 +544,8 @@ async function executeNode(input: {
 }
 
 export interface NodeCandidateWriteAuthority {
-  assertCurrent: () => Promise<void>
-  record: (run: NodeRunRecord) => Promise<void>
+  assertCurrent: (transaction?: Transaction) => Promise<void>
+  record: (run: NodeRunRecord, transaction: Transaction) => Promise<void>
 }
 
 /** Explicit author confirmation boundary for generated node candidates. */
@@ -590,8 +594,8 @@ async function adoptIdleAuthoringCandidate(input: Parameters<typeof adoptAuthori
     const business = await commitNodeFieldBusinessV1(choice)
     const terminal = await prepareNodeFieldAdoptionCompletionV1(choice)
     const terminalTables = input.authority ? [...terminal.tables, db.snapshots] : terminal.tables
-    await withAgentRunMutationLockV1(terminal.runId, () => db.transaction('rw', terminalTables, async () => {
-      await input.authority?.assertCurrent()
+    await withAgentRunMutationLockV1(terminal.runId, () => db.transaction('rw', terminalTables, async transaction => {
+      await input.authority?.assertCurrent(transaction)
       await Dexie.Promise.resolve(terminal.commitInTransaction())
       const current = await db.nodeRuns.get(run.id!)
       const saved = current ? parseRunMaps(current).candidates[node.id] : undefined
@@ -603,7 +607,7 @@ async function adoptIdleAuthoringCandidate(input: Parameters<typeof adoptAuthori
       }
       const updated = await Dexie.Promise.resolve(recordAdoptedAuthoringCandidate({ flow: input.flow, scope,
         runId: run.id!, nodeId: node.id, output: input.output, canonReceipt: terminal.canonReceipt }))
-      if (input.authority) await Dexie.Promise.resolve(input.authority.record(updated))
+      if (input.authority) await Dexie.Promise.resolve(input.authority.record(updated, transaction))
     }))
     return { ...(business.result ?? { written: [], unknown: [], typeErrors: [], fkErrors: [], skipped: [] }),
       recovered: !business.writtenNow }
@@ -862,7 +866,14 @@ export function fieldProducerNodeV1(node: AuthoringNodeInstance): boolean {
 
 export function supportsAuthoringModelApprovalV1(node: AuthoringNodeInstance): boolean {
   return fieldProducerNodeV1(node) || node.templateId === 'character.relation'
-    || node.templateId === 'chapter.quality-review' || node.templateId === 'chapter.quality-revision'
+    || node.templateId === 'chapter.quality-review' || node.templateId === 'chapter.quality-revision' || node.templateId === 'processor.free-generation'
+}
+
+export function freeAuthoringModelRouteV1(projectId: number, node: AuthoringNodeInstance, inputs: AuthoringInputEnvelope[], aiConfig: AIConfig): AICallMeta {
+  return { category: 'node.creation', projectId, contextOverflowPolicy: 'reject', configOverrides: {
+    temperature: controlNumber(inputs, 'control.temperature', numberConfig(node, 'temperature', aiConfig.temperature)),
+    maxTokens: controlNumber(inputs, 'control.max-tokens', numberConfig(node, 'maxTokens', aiConfig.maxTokens)),
+  } }
 }
 
 function retainFieldPrefixV1(input: {
@@ -1156,7 +1167,9 @@ async function reviseIdleAuthoringCandidate(input: Parameters<typeof reviseAutho
   if (!original || original.flowId !== input.flow.id || !await assertRecordInScope(scope, 'nodeRuns', original, { owner: 'work' })) throw new Error('候选运行不存在或不属于当前作品。')
   const frozen = parseRunMaps(original).candidates[input.nodeId]
   const originalNode = parseAuthoringGraph(original.graphSnapshotJson ?? flow.graphJson).nodes.find(row => row.id === input.nodeId)
-  if (input.authority && (!originalNode || !fieldProducerNodeV1(originalNode))) throw new Error('所选授权需要正式字段节点。')
+  if (input.authority && (!originalNode || !(fieldProducerNodeV1(originalNode) || (editableAuthoringDraftNodeV1(originalNode) && !frozen?.domain)))) {
+    throw new Error('所选授权需要正式字段或支持修改的原生草稿节点。')
+  }
   let fieldRead: FieldPrefixReadV1 | null = null
   if (originalNode && fieldProducerNodeV1(originalNode)) {
     const savedInput = parseRunMaps(original).snapshots[input.nodeId]
@@ -1177,9 +1190,11 @@ async function reviseIdleAuthoringCandidate(input: Parameters<typeof reviseAutho
     await assertAuthoringWorkProductEntryV1(scope)
     await rejectQualityAuthoringRevisionV1({ projectId: input.flow.projectId, worldGroupId: input.flow.worldGroupId ?? null, node, domain: frozen.domain })
   }
-  return db.transaction('rw', fieldRead ? scopeTransactionTables(db.nodeRuns, db.nodeFlows,
-    db.agentRuns, db.agentRunEvents, db.agentRunArtifacts, db.agentRunCheckpoints, ...(input.authority ? [db.snapshots] : [])) : [db.nodeRuns, db.works], async () => {
-    await input.authority?.assertCurrent()
+  const tables = fieldRead ? scopeTransactionTables(db.nodeRuns, db.nodeFlows,
+    db.agentRuns, db.agentRunEvents, db.agentRunArtifacts, db.agentRunCheckpoints, ...(input.authority ? [db.snapshots] : []))
+    : input.authority ? scopeTransactionTables(db.nodeRuns, db.nodeFlows, db.snapshots) : [db.nodeRuns, db.works]
+  return db.transaction('rw', tables, async transaction => {
+    await input.authority?.assertCurrent(transaction)
     if (fieldRead) await fieldRead.assertCurrent()
     const run = await db.nodeRuns.get(input.runId)
     if (!run || run.flowId !== input.flow.id || !await assertRecordInScope(scope, 'nodeRuns', run, { owner: 'work' })) throw new Error('候选运行不存在或不属于当前作品。')
@@ -1203,7 +1218,7 @@ async function reviseIdleAuthoringCandidate(input: Parameters<typeof reviseAutho
     const updated = { ...run, nodeResultsJson: JSON.stringify(candidates), updatedAt: Date.now() }
     await assertAuthoringWorkProductEntryV1(scope)
     await db.nodeRuns.put(updated)
-    if (input.authority) await Dexie.Promise.resolve(input.authority.record(updated))
+    if (input.authority) await Dexie.Promise.resolve(input.authority.record(updated, transaction))
     return updated
   })
 }
@@ -1610,6 +1625,8 @@ async function runOwnedAuthoringGraph(input: Parameters<typeof runAuthoringGraph
       emit(failed)
       return { run: failed, snapshots, candidates }
     }
+    const priorSnapshot = snapshots[node.id]
+    const guardedDraft = node.templateId === 'processor.free-generation' ? assertMayPersist : undefined
     snapshots[node.id] = {
       nodeId: node.id,
       nodeTitle: node.title,
@@ -1658,7 +1675,7 @@ async function runOwnedAuthoringGraph(input: Parameters<typeof runAuthoringGraph
       const selectedArtifact = executed.creativeArtifacts?.[0]
       const reliabilityBlocked = selectedArtifact?.status === 'manual-repair'
         || selectedArtifact?.status === 'blocked'
-      candidates[node.id] = {
+      const candidate: AuthoringCandidate = {
         nodeId: node.id,
         status: node.binding?.mode === 'live' ? 'adopted' : reliabilityBlocked ? 'blocked' : 'candidate',
         output: executed.output,
@@ -1675,11 +1692,24 @@ async function runOwnedAuthoringGraph(input: Parameters<typeof runAuthoringGraph
         } : {}),
         createdAt: Date.now(),
       }
-      plan = {
+      const nextPlan = {
         ...plan,
         completedNodeIds: Array.from(new Set([...plan.completedNodeIds, node.id])),
         pendingNodeIds: plan.pendingNodeIds.filter(nodeId => nodeId !== node.id),
       }
+      if (guardedDraft) {
+        await db.transaction('rw', scopeTransactionTables(db.nodeRuns), async transaction => {
+          await guardedDraft(transaction)
+          await persistAuthoringRun(runId, 'running', snapshots, { ...candidates, [node.id]: candidate }, nextPlan, null, { transaction })
+          await guardedDraft(transaction)
+        })
+        candidates[node.id] = candidate
+        plan = nextPlan
+        emit({ ...run, updatedAt: Date.now(), executionPlanJson: JSON.stringify(plan) })
+        continue
+      }
+      candidates[node.id] = candidate
+      plan = nextPlan
       // Keep the first received artifact and finish through the existing
       // cancelled/paused path when a repair never left the local process.
       if (input.signal?.aborted && selectedArtifact?.issues.some(
@@ -1711,6 +1741,10 @@ async function runOwnedAuthoringGraph(input: Parameters<typeof runAuthoringGraph
             cause: error, persistenceFailures: [recoveryFailure],
           })
         }
+      }
+      if (guardedDraft) {
+        if (priorSnapshot) snapshots[node.id] = priorSnapshot
+        else delete snapshots[node.id]
       }
       if (input.signal?.aborted) break
       candidates[node.id] = {
