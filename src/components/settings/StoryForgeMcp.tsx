@@ -148,6 +148,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_ttrpg_online_room_command: '用当前席位发送在线跑团命令',
   storyforge_ttrpg_online_room_connection: '恢复或离开在线跑团房间',
   storyforge_device_feedback_submit: '向 StoryForge 维护者发送反馈',
+  storyforge_device_feedback_diagnostics: '向授权客户端共享脱敏故障摘要',
   storyforge_device_feedback_action: '管理本机反馈进展',
   storyforge_device_cloud_backup_restore: '从 GitHub 账户恢复备份为新工作区',
   storyforge_device_cloud_backup_control: '更改本机 GitHub 云备份设置',
@@ -2858,6 +2859,8 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         ? '接任后，旧主持人接管你的角色，未使用邀请失效。请重新授权你的主持席位。'
         : 'The former GM takes over your character and outstanding invitations expire. Reauthorize your new GM seat.'}</p>}
     </div>}
+    {approval.feedbackDiagnostics && <pre className="mt-2 max-h-56 overflow-auto whitespace-pre-wrap break-words rounded bg-bg-base p-3 text-xs"
+      aria-label={zh ? '将共享的故障摘要' : 'Failure summary to share'}>{approval.feedbackDiagnostics}</pre>}
     {approval.feedbackReport && <div className="mt-2 space-y-3 text-sm">
       <FeedbackReportPreview review={approval.feedbackReport} zh={zh} />
       {approval.feedbackReport.screenshotCount > 0 && <>
@@ -3093,6 +3096,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
               ? (zh ? '恢复房间连接' : 'Recover room connection') : (zh ? '确认离开房间' : 'Leave the room'))
             : approval.onlineManagement ? ONLINE_MANAGEMENT_BUTTONS[approval.onlineManagement.action.kind][zh ? 'zh' : 'en']
             : approval.feedbackReport ? (zh ? '发送反馈' : 'Send feedback')
+            : approval.feedbackDiagnostics ? (zh ? '共享故障摘要' : 'Share failure summary')
             : approval.feedbackAction ? FEEDBACK_ACTION_BUTTONS[approval.feedbackAction.action.kind][zh ? 'zh' : 'en']
             : approval.extensionChange ? EXTENSION_CHANGE_BUTTONS[approval.extensionChange.kind][zh ? 'zh' : 'en']
             : approval.extensionRecord ? (zh ? '披露记录 JSON' : 'Disclose record JSON')

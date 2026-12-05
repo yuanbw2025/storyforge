@@ -950,6 +950,71 @@ test('MCP recruits through the native community gateway and opens the exact acce
   } finally { await client.close() }
 })
 
+test('MCP shares the native redacted failure summary only after the author reviews the same bytes', async ({ page }) => {
+  const nativeRow = { source: 'native', name: 'NativeUnresponsive', occurredAt: new Date().toISOString(), build: '4.0.12',
+    frames: ['/storyforge/assets/fixture-diagnostic.js:5:2', '/Users/sample/secret-draft.md'], message: 'private-diagnostic-password' }
+  await page.addInitScript(row => {
+    Object.defineProperty(window, 'storyforgeClient', { value: { diagnostics: async () => [row], telemetryAllowed: async () => false } })
+  }, nativeRow)
+  let feedbackPosts = 0
+  await page.context().route('**/*', async route => {
+    const request = route.request()
+    const url = new URL(request.url())
+    if (url.hostname === 'localhost' || url.hostname === '127.0.0.1') return route.continue()
+    if (request.method() === 'POST' && url.pathname.endsWith('/feedback')) feedbackPosts++
+    return route.abort()
+  })
+  await openHome(page)
+  const native = page.getByRole('region', { name: '问题与故障反馈' })
+  const nativePreview = native.getByLabel('故障摘要预览')
+  const openNativeSummary = () => native.getByRole('button', { name: '查看故障摘要并反馈', exact: true }).click()
+  await openNativeSummary()
+  await expect(nativePreview).toContainText('fixture-diagnostic.js:5:2')
+
+  let client = await connect(page, '授权管理本机反馈')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const review = dialog.getByLabel('将共享的故障摘要')
+  const confirm = () => dialog.getByRole('button', { name: '共享故障摘要', exact: true }).click()
+  const request = (requestKey: string) => invoke(client, 'device_feedback_diagnostics', { requestKey })
+  try {
+    const cancelled = await request('diagnostic-draft-cancel')
+    expect(cancelled).toMatchObject({ state: 'awaiting_author' })
+    expect(cancelled.result).toBeUndefined()
+    await expect(review).toContainText('fixture-diagnostic.js:5:2')
+    expect((await invoke(client, 'operation_cancel', { operationId: cancelled.operationId })).state).toBe('cancelled')
+    const stale = await request('diagnostic-draft-stale')
+    expect(stale.result).toBeUndefined()
+    await page.evaluate(() => {
+      window.dispatchEvent(new ErrorEvent('error', { error: new TypeError('private-browser-diagnostic'),
+        message: 'private-browser-diagnostic' }))
+    })
+    await confirm()
+    const conflicted = await waitForOperation(client, stale.operationId!, 'conflict')
+    expect(conflicted.result).toBeUndefined()
+
+    await openNativeSummary()
+    await expect(nativePreview).toContainText('TypeError')
+    const original = await nativePreview.textContent()
+    const approved = await request('diagnostic-draft-approved')
+    expect(approved.state).toBe('awaiting_author')
+    expect(await review.textContent()).toBe(original)
+    await confirm()
+    const completed = await waitForOperation(client, approved.operationId!, 'completed')
+    const attachment = completed.result!.attachment as McpTestAttachment
+    expect(attachment.mimeType).toBe('application/json')
+    const actual = (await readMcpAttachment(client, attachment)).toString('utf8')
+    expect(actual).toBe(original)
+    expect(actual).not.toMatch(/secret-draft|private-diagnostic-password|private-browser-diagnostic/)
+    expect(feedbackPosts).toBe(0)
+
+    await page.getByRole('button', { name: '撤销连接', exact: true }).click()
+    await client.close()
+    client = await connect(page, '授权管理本机反馈')
+    expect((await invoke(client, 'operation_get', { operationId: approved.operationId })).state).toBe('not_available')
+    expect((await invoke(client, 'attachment_read', { attachmentId: attachment.id, offset: 0, length: 50 })).state).toBe('not_available')
+  } finally { await client.close() }
+})
+
 test('MCP reports and follows up through the native StoryForge support inbox', async ({ page }) => {
   test.setTimeout(105_000)
   const fixture = JSON.parse(readFileSync(new URL('../fixtures/feedback-images.json', import.meta.url), 'utf8')) as { png: string }

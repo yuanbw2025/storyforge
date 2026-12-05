@@ -473,6 +473,7 @@ export interface McpToolArguments {
   storyforge_ttrpg_online_room_connection: RequestKey & { sessionId: number; roomId: string; action: 'recover' | 'leave' }
   storyforge_device_feedback_list: Record<string, never>
   storyforge_device_feedback_get: { feedbackId: string }
+  storyforge_device_feedback_diagnostics: RequestKey
   storyforge_device_feedback_submit: RequestKey & { screenshotCount?: number; followup?: boolean; recoverOperationId?: string;
     form: { title: string; module: string; description: string; expected: string; extra?: string } & (
       { kind: 'bug'; steps: string; actual: string; browser?: string; model?: string; includeDiagnostics?: boolean }

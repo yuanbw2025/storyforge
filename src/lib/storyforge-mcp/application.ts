@@ -485,6 +485,7 @@ interface PendingRequest {
   onlineConnection?: McpOnlineConnectionReview
   onlineManagement?: McpOnlineManagementReview
   feedbackReport?: McpFeedbackReportReview
+  feedbackDiagnostics?: string
   feedbackAction?: McpFeedbackActionReview
   feedbackImages?: FeedbackImage[]
 }
@@ -625,6 +626,7 @@ export interface McpApproval {
   onlineConnection?: McpOnlineConnectionReview
   onlineManagement?: McpOnlineManagementReview
   feedbackReport?: McpFeedbackReportReview
+  feedbackDiagnostics?: string
   feedbackAction?: McpFeedbackActionReview
   feedbackImages?: FeedbackImage[]
   file?: Omit<PreparedMcpBackup, 'data'> | Omit<PreparedMcpOriginal, 'original'> | Omit<PreparedMcpWorldPackage, 'wire'>
@@ -785,7 +787,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, account, clientUpdate, modelSettings, usageClear, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, builtinExample, workCoverImage, coverImageReview, shortNovel, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionTool, extensionAi, extensionPublication, extensionPublicationRead, workshopWorkflow, longformDraft, longformBook, longformConversation, longformCandidate, worldview, adaptation, document, authorText, outline, outlineGeneration, outlineBatch, detailedScene, sceneOutlineBatch, chunkedOutline, chapterOpening, sceneGeneration, selectionEdit, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, chapterMemory, chapterMemoryGeneration, location, geography, geographyPreview, codex, codexCategory, codexProduction, character, storyArc, nodeFlow, history, historyDraft, historyAnalysis, historyText, historyRun, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatPlayer, ttrpgOpen, ttrpgSave, sharing, folderBinding, folderReviewPaths, folderProposedText, folderRestore, cloudBackupRestore, cloudBackupUpload, cloudBackupControl, cloudBackupEndWaiting, communitySubmission, communityAction, communityLfgChange, communityLfgRoom, onlineSetup, onlineCommand, onlineConnection, onlineManagement, feedbackReport, feedbackAction, feedbackImages, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, account, clientUpdate, modelSettings, usageClear, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, builtinExample, workCoverImage, coverImageReview, shortNovel, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionTool, extensionAi, extensionPublication, extensionPublicationRead, workshopWorkflow, longformDraft, longformBook, longformConversation, longformCandidate, worldview, adaptation, document, authorText, outline, outlineGeneration, outlineBatch, detailedScene, sceneOutlineBatch, chunkedOutline, chapterOpening, sceneGeneration, selectionEdit, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, chapterMemory, chapterMemoryGeneration, location, geography, geographyPreview, codex, codexCategory, codexProduction, character, storyArc, nodeFlow, history, historyDraft, historyAnalysis, historyText, historyRun, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatPlayer, ttrpgOpen, ttrpgSave, sharing, folderBinding, folderReviewPaths, folderProposedText, folderRestore, cloudBackupRestore, cloudBackupUpload, cloudBackupControl, cloudBackupEndWaiting, communitySubmission, communityAction, communityLfgChange, communityLfgRoom, onlineSetup, onlineCommand, onlineConnection, onlineManagement, feedbackReport, feedbackDiagnostics, feedbackAction, feedbackImages, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: model ? { model: model.model, provider: model.provider, destination: model.destination } : comicImageReview?.model,
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -925,6 +927,7 @@ export class McpApplication {
       onlineConnection,
       onlineManagement,
       feedbackReport,
+      feedbackDiagnostics,
       feedbackAction,
       feedbackImages,
       sharing,
@@ -4123,6 +4126,10 @@ export class McpApplication {
       const { prepareMcpFeedbackReport } = await import('./feedback')
       pending.feedbackReport = await prepareMcpFeedbackReport(this.auth, command.args)
     }
+    if (command.name === 'storyforge_device_feedback_diagnostics') {
+      const { previewMcpFeedbackDiagnostics } = await import('./feedback')
+      pending.feedbackDiagnostics = await previewMcpFeedbackDiagnostics(this.auth)
+    }
     if (command.name === 'storyforge_device_feedback_action') {
       const { prepareMcpFeedbackAction } = await import('./feedback')
       pending.feedbackAction = prepareMcpFeedbackAction(this.auth, command.args.action)
@@ -6501,6 +6508,16 @@ export class McpApplication {
     extensionToolToken?: string, githubConnectionDraft?: McpGitHubConnectionDraft): Promise<McpResult> {
     assertMcpAuthorization(this.auth)
     const { command, file } = pending
+    if (command.name === 'storyforge_device_feedback_diagnostics') {
+      const { previewMcpFeedbackDiagnostics } = await import('./feedback')
+      const confirmed = await previewMcpFeedbackDiagnostics(this.auth)
+      if (confirmed !== pending.feedbackDiagnostics) {
+        throw new McpActionError('conflict', 'StoryForge’s diagnostic summary changed. Request a new author review.')
+      }
+      const attachment = await this.attachments.add(new Blob([confirmed], { type: 'application/json' }),
+        'storyforge-failure-summary.json', this.auth.signal)
+      return { state: 'completed', result: { attachment } }
+    }
     if (command.name === 'storyforge_device_cloud_backup_control') {
       if (!pending.cloudBackupControl) throw mcpUnavailable()
       const { controlMcpDeviceCloudBackup } = await import('./device-cloud-backup')

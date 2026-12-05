@@ -25,6 +25,13 @@ function assertFeedbackAccess(auth: McpAuthorization) {
   if (auth.capability !== 'device-feedback') throw mcpUnavailable()
 }
 
+export async function previewMcpFeedbackDiagnostics(auth: McpAuthorization) {
+  assertFeedbackAccess(auth)
+  const report = await buildFailureSummary({ includeLauncher: false })
+  assertFeedbackAccess(auth)
+  return JSON.stringify(report, null, 2)
+}
+
 function entries() {
   const snapshot = feedbackSnapshot()
   if (snapshot.error) throw new McpActionError('not_available', 'StoryForge could not read its local feedback inbox.')
