@@ -27,6 +27,7 @@ const planPath = (owner: Owner) => workPath(owner, 'character-driven-plot')
 
 export interface McpCharacterDrivenReview {
   action: Mutation['action'] | 'read' | 'generate' | 'candidate-read' | 'response-read' | 'revise-candidate' | 'adopt-candidate' | 'reject-candidate'
+    | 'analyze-revision' | 'read-revision' | 'apply-revision' | 'reject-revision'
   title?: string
   before?: object
   after?: object

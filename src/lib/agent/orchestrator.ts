@@ -121,6 +121,7 @@ import {
 import {
   adoptRestoredCharacterRevisionCandidateV1,
   parseCharacterRevisionCandidateDraftV1,
+  parseCharacterRevisionModelReplyV1,
   parseCharacterRevisionTaskInputV1,
   prepareCharacterRevisionCopilotV1,
   serializeCharacterRevisionCandidateV1,
@@ -1892,13 +1893,16 @@ async function executeSequentialMasterAgentPlan(
             signal: input.signal,
           })
           await attachMasterTaskRequestContextV1(prepared, task)
+          const observed = observeMasterRawModelV1(task, async (messages, result) => ({ output: await prepared.runRaw(messages, result) }),
+            input.executionTrace, prepared.contextEvidence)
           const result = await runBudgetedGenerationNode({
-            node: prepared.node,
+            node: { ...prepared.node, run: async messages => parseCharacterRevisionModelReplyV1((await observed.runRaw(messages)).output, prepared.snapshot) },
             prepared: prepared.prepared,
             budget,
             callLabel: '角色变更影响与中途重规划 Skill',
             maxOutputTokens: requireFixedBudgetValueV1(skill.maxOutputTokens),
           })
+          observed.assertSaved()
           const draft = serializeCharacterRevisionCandidateV1(result.output)
           candidates.push({
             payload: {

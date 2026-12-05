@@ -633,6 +633,15 @@ export interface McpToolArguments {
     part: { kind: 'candidate'; candidateHash: string } | { kind: 'response'; responseHash: string } }
   storyforge_work_character_driven_run_change: RequestKey & { runId: number; expectedLastSequence: number; candidateHash: string;
     change: { kind: 'adopt' | 'reject' } | { kind: 'revise'; draft: string } }
+  storyforge_work_character_revision_source: { worldGroupId?: number; planId?: number }
+  storyforge_work_character_revision_start: RequestKey & ExpectedRevision & McpToolArguments['storyforge_work_character_revision_source'] & { request: {
+    changeType: 'add-character' | 'revise-arc' | 'revise-ending' | 'remove-or-demote'; characterId: number | null;
+    changeDescription: string; protectedThroughOrdinal: number; transitionChapterCount: number; strategy: 'light' | 'balanced' | 'deep';
+    anchorNodeIds: number[]; extraRequirements: string } }
+  storyforge_work_character_revision_get: { runId: number }
+  storyforge_work_character_revision_read: McpToolArguments['storyforge_work_character_driven_run_read']
+  storyforge_work_character_revision_change: RequestKey & { runId: number; expectedLastSequence: number; candidateHash: string;
+    decision: { kind: 'apply'; optionId: string; outlineNodeIds: number[] } | { kind: 'reject' } }
   storyforge_work_character_driven_change: RequestKey & ExpectedRevision & { change:
     | { action: 'create'; name?: string }
     | { action: 'copy'; planId: number }

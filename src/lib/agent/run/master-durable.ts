@@ -2444,7 +2444,7 @@ export async function runDurableMasterAgentPlanV1(
         let contextManifestHash = gateway?.baseManifest.manifestHash
         if (!contextManifestHash) {
           const skill = resolveAgentSkillV1(task.agentId, task.skillId)
-          if (skill.executionMode !== 'character-driven' || !call.registeredContextEvidence || requiredContextGatewayWriteTargetForTaskV1(task)) {
+          if (!['character-driven', 'character-revision'].includes(skill.executionMode) || !call.registeredContextEvidence || requiredContextGatewayWriteTargetForTaskV1(task)) {
             fail(`主 Agent 模型调用 ${task.id} 缺少登记的上下文证据`)
           }
           validateAgentSkillContextEvidenceV1(skill, call.registeredContextEvidence)

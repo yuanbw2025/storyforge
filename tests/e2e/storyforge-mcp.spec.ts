@@ -12482,6 +12482,131 @@ test('MCP generates native character-driven plans and imports only the reviewed 
   } finally { await client.close() }
 })
 
+test('MCP applies selected native character-revision patches after protecting written chapters', async ({ page }) => {
+  test.setTimeout(75_000)
+  const baseUrl = 'https://character-revision-mcp.invalid/v1'
+  const model = 'character-revision-fixture-model'
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'character-revision-fixture-only',
+      model, baseUrl, temperature: 0, maxTokens: 4096 }))
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 64_000)
+  await openHome(page)
+  const work = await createFixture(page, 'independent-work', '旧城里的承诺')
+  const manuscript = '<p>林舟在旧城门前立下承诺，绝不让敌人入城。</p>'
+  const fixture = await page.evaluate(async ({ projectId, manuscript }) => {
+    const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+    const { db } = await load<typeof import('../../src/lib/db/schema')>('/storyforge/src/lib/db/schema.ts')
+    const { resolveScopeLike, stampNewRecord } = await load<typeof import('../../src/lib/workspace/scope')>('/storyforge/src/lib/workspace/scope.ts')
+    const { useCharacterStore } = await load<typeof import('../../src/stores/character')>('/storyforge/src/stores/character.ts')
+    const scope = await resolveScopeLike(projectId)
+    const characterId = await useCharacterStore.getState().addCharacter({ projectId, name: '林舟', roleWeight: 'main', moralAxis: 'good',
+      orderAxis: 'neutral', shortDescription: '', appearance: '', personality: '', background: '', motivation: '', abilities: '', relationships: '', arc: '' })
+    const now = Date.now()
+    const outline = (type: 'volume' | 'chapter', title: string, summary: string, order: number, parentId: number | null) =>
+      db.outlineNodes.add(stampNewRecord(scope, 'outlineNodes', { projectId, type, title, summary, order, parentId, createdAt: now, updatedAt: now }, { owner: 'work' }))
+    const volume = await outline('volume', '守城与旧案', '原卷摘要', 0, null)
+    const written = await outline('chapter', '旧城门', '原摘要一', 0, volume)
+    const future = await outline('chapter', '旧案浮现', '原摘要二', 1, volume)
+    const later = await outline('chapter', '终局会师', '原摘要三', 2, volume)
+    const savedManuscript = await db.chapters.add(stampNewRecord(scope, 'chapters', { projectId, outlineNodeId: written, title: '旧城门', content: manuscript,
+      wordCount: 24, sortOrder: 0, status: 'draft' as const, createdAt: now, updatedAt: now }, { owner: 'work' }))
+    const futureChapter = await db.chapters.add(stampNewRecord(scope, 'chapters', { projectId, outlineNodeId: future, title: '旧案浮现', content: '',
+      wordCount: 0, sortOrder: 1, status: 'draft' as const, createdAt: now, updatedAt: now }, { owner: 'work' }))
+    return { characterId, written, future, later, savedManuscript, futureChapter }
+  }, { projectId: work.projectId, manuscript })
+  const patch = (outlineNodeId: number, proposedTitle: string, proposedSummary: string) =>
+    ({ outlineNodeId, proposedTitle, proposedSummary, reason: '从既定承诺接入新的行动。' })
+  const futureSummary = '故人交出证物，林舟决定开始追查旧案。'
+  const futurePatch = patch(fixture.future, '旧案回声', futureSummary)
+  const laterPatch = patch(fixture.later, '终局会师', '先核对证物再与盟友会合。')
+  const modelPlan = { changeSummary: '林舟开始追查。', scopeSummary: '开篇已写，保留承诺。', affectedWrittenChapters: [],
+    immutableFacts: [], conflicts: [], foreshadowSuggestions: [], mainPlotSuggestion: '保持原先的守城主线。', warnings: [],
+    options: [
+      { id: 'light', intensity: 'light', label: '轻量融入', summary: '提前发现证物。', risks: [], patches: [futurePatch] },
+      { id: 'balanced', intensity: 'balanced', label: '中度改线', summary: '连接发现与会师。', risks: [], patches: [futurePatch, laterPatch] },
+      { id: 'deep', intensity: 'deep', label: '深度重构', summary: '建议复核后段。', risks: [],
+        patches: [patch(fixture.written, '不该覆盖标题', '不该覆盖已写章纲。'), laterPatch] },
+    ] }
+  const raw = '\r\n ' + JSON.stringify(modelPlan, null, 2) + '\r\n '
+  let calls = 0
+  await page.route(baseUrl + '/chat/completions', async route => {
+    expect(route.request().postDataJSON()).toMatchObject({ model })
+    expect(JSON.stringify(route.request().postDataJSON().messages)).toContain('主动追查旧案')
+    calls += 1
+    await route.fulfill({ json: { choices: [{ message: { content: raw }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 84, completion_tokens: 142, total_tokens: 226 } } })
+  })
+  await page.goto('./home/settings?project=' + work.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  try {
+    const source = (await invoke(client, 'work_character_revision_source')).result!
+    expect(source).toMatchObject({ lastWrittenOrdinal: 1, plannedChapterCount: 3 })
+    const request = { changeType: 'revise-arc', characterId: fixture.characterId, changeDescription: '让林舟主动追查旧案。',
+      protectedThroughOrdinal: 0, transitionChapterCount: 1, strategy: 'balanced', anchorNodeIds: [fixture.later], extraRequirements: '保留承诺原文。' }
+    const start = await invoke(client, 'work_character_revision_start', { expectedRevision: source.expectedRevision, request, requestKey: 'character-revision-native-start' })
+    expect(start.state, JSON.stringify(start)).toBe('awaiting_author')
+    expect(calls).toBe(0)
+    await approve()
+    const generated = await waitForOperation(client, start.operationId!, 'candidate_ready')
+    expect(generated.result?.protectedThroughOrdinal).toBe(1)
+    const { runId, lastSequence: expectedLastSequence, candidateHash, originalResponses } = generated.result!
+    const responseHash = (originalResponses as { responseHash: string }[])[0].responseHash
+    const readReply = await invoke(client, 'work_character_revision_read', { runId, expectedLastSequence, requestKey: 'character-revision-native-reply',
+      part: { kind: 'response', responseHash } })
+    expect(readReply.state).toBe('awaiting_author')
+    await approve()
+    const reply = await waitForOperation(client, readReply.operationId!, 'completed')
+    expect((await readMcpAttachment(client, reply.result?.attachment as McpTestAttachment)).toString('utf8')).toBe(raw)
+    const unsafe = await invoke(client, 'work_character_revision_change', { runId, expectedLastSequence, candidateHash, requestKey: 'character-revision-writing-guard',
+      decision: { kind: 'apply', optionId: 'deep', outlineNodeIds: [fixture.written] } })
+    expect(unsafe.state).toBe('invalid_input')
+    const decision = { kind: 'apply', optionId: 'balanced', outlineNodeIds: [fixture.future] }
+    const actualRows = () => page.evaluate(async fixture => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      return { outline: await db.outlineNodes.bulkGet([fixture.written, fixture.future, fixture.later]),
+        manuscripts: await db.chapters.bulkGet([fixture.savedManuscript, fixture.futureChapter]) }
+    }, fixture)
+    const failAfterFormalWrite = (enabled: boolean) => page.evaluate(async enabled => {
+      const path = '/storyforge/src/lib/agent/dev-fault-injection.ts'
+      const { configureHarnessFaultInjectionV1 } = await import(path) as typeof import('../../src/lib/agent/dev-fault-injection')
+      configureHarnessFaultInjectionV1(enabled ? ['adoption.after-write'] : [])
+    }, enabled)
+    const baseline = await actualRows()
+    await failAfterFormalWrite(true)
+    const interrupted = await invoke(client, 'work_character_revision_change', { runId, expectedLastSequence, candidateHash, decision,
+      requestKey: 'character-revision-native-write-interrupted' })
+    expect(interrupted.state, JSON.stringify(interrupted)).toBe('awaiting_author')
+    await approve()
+    const waiting = await waitForOperation(client, interrupted.operationId!, 'needs_verification', 12_000)
+    expect(waiting.result).toMatchObject({ runId, outlineNodeIds: [fixture.future], stepState: 'awaiting_confirmation' })
+    expect(await actualRows()).toEqual(baseline)
+    await failAfterFormalWrite(false)
+    const using = await invoke(client, 'work_character_revision_change', { runId, expectedLastSequence: waiting.result?.lastSequence,
+      candidateHash: waiting.result?.candidateHash, decision, requestKey: 'character-revision-native-apply' })
+    expect(using.state, JSON.stringify(using)).toBe('awaiting_author')
+    await expect(dialog).toContainText(futureSummary)
+    await expect(dialog).not.toContainText(laterPatch.proposedSummary)
+    await approve()
+    await expect.poll(async () => (await invoke(client, 'operation_get', { operationId: using.operationId })).state,
+      { timeout: 9_000 }).toMatch(/^(committed|needs_verification|conflict|failed)$/)
+    const applied = await invoke(client, 'operation_get', { operationId: using.operationId })
+    expect(applied.state, JSON.stringify(applied)).toBe('committed')
+    expect(applied.result).toMatchObject({ runId, outlineNodeIds: [fixture.future], adoptionHash: expect.any(String) })
+    await simulateMcpReplyLoss(page, using.operationId!)
+    expect((await waitForOperation(client, using.operationId!, 'committed')).result).toEqual(applied.result)
+    const actual = await actualRows()
+    expect(actual.outline).toMatchObject([{ title: '旧城门', summary: '原摘要一' }, { title: '旧案回声', summary: futureSummary },
+      { title: '终局会师', summary: '原摘要三' }])
+    expect(actual.manuscripts).toMatchObject([{ title: '旧城门', content: manuscript }, { title: '旧案回声', content: '' }])
+    expect(calls).toBe(1)
+  } finally { await client.close() }
+})
+
 test('MCP runs the native story arc Skill for one stage and preserves its original response', async ({ page }) => {
   test.setTimeout(105_000)
   const baseUrl = 'https://story-arc-mcp.invalid/v1'

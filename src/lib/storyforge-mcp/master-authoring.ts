@@ -1,6 +1,8 @@
-import { readActiveAgentConversationV1, readAgentEvents } from '../agent/conversation-channel'
+import { appendAgentEvent, getOrCreateAgentConversation, readActiveAgentConversationV1, readAgentEvents } from '../agent/conversation-channel'
+import { withSavedMasterCopilotV1 } from '../agent/master-copilot-session'
+import { createMasterAgentPlan, type PinnedMasterAgentTaskV1 } from '../agent/orchestrator'
 import { readAgentRunV1 } from '../agent/run/event-store'
-import { restoreMasterAgentCandidatesV1 } from '../agent/run/master-durable'
+import { findResumableMasterAgentRunV1, restoreMasterAgentCandidatesV1, runDurableMasterAgentPlanV1 } from '../agent/run/master-durable'
 import { captureWorkspaceContentRevisionV1 } from '../authoring/content-revision'
 import { readAgentRunArtifactExactV1 } from '../memory/artifact-store'
 import { parseAgentEventPayload, type WorldGroup } from '../types'
@@ -9,6 +11,31 @@ import { readOwnedRows } from '../workspace/scope'
 import { McpActionError, mcpUnavailable } from './authorization'
 
 export const MCP_MASTER_CONVERSATION = 'master-authoring'
+
+export async function startMcpPinnedMasterAuthoringRun(input: {
+  owner: WorkspaceOwnershipResolution
+  worldGroupId: number | null
+  instruction: string
+  pinnedTask: PinnedMasterAgentTaskV1
+  signal: AbortSignal
+  assertMayDispatch: () => Promise<void>
+  onRunPrepared: (runId: number) => Promise<void>
+}) {
+  const { scope } = input.owner
+  const { worldGroupId, instruction, pinnedTask, signal, assertMayDispatch, onRunPrepared } = input
+  const projectId = scope.projectId
+  return withSavedMasterCopilotV1(scope, worldGroupId, async () => {
+    await assertMayDispatch()
+    const { id: conversationId } = await getOrCreateAgentConversation({ scope, projectId, worldGroupId, purpose: MCP_MASTER_CONVERSATION, title: '创作总控' })
+    if (conversationId == null || await findResumableMasterAgentRunV1({ scope, conversationId })) {
+      throw new McpActionError('conflict', 'Resolve the current native authoring run before starting another.')
+    }
+    const plan = await createMasterAgentPlan({ scope, projectId, worldGroupId, request: instruction, pinnedTask })
+    await appendAgentEvent({ scope, projectId, conversationId, kind: 'message', role: 'user', content: instruction })
+    await appendAgentEvent({ scope, projectId, conversationId, kind: 'plan', content: plan.summary, payload: plan })
+    return runDurableMasterAgentPlanV1({ scope, worldGroupId, conversationId, plan, signal, authority: { assertMayDispatch, onRunPrepared } })
+  })
+}
 
 export async function readMcpMasterAuthoringSource(owner: WorkspaceOwnershipResolution, skill: string, requested?: number) {
   const groups = owner.project.enableMultiWorld

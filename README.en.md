@@ -188,6 +188,8 @@ Keep the authorizing window open. The copied local credential expires after one 
 
 In character-driven planning, clients can list the current Work's plans and revisions, request the original plan, edit character arcs, or copy a new version. Clients can also request generation and separately ask to read the original model reply, revise the candidate or adopt it. When adding an adopted plan to the outline, review the selected volumes in StoryForge. The client can use the original operation ID to read back the volumes and chapters that were saved.
 
+Character-change analysis uses the app's three revision options. StoryForge protects existing written chapters. The author can select changes to unwritten outlines from one option. If the update is interrupted, the client can retrieve the current candidate revision and reconfirm the saved choices.
+
 Choose **Authorize device appearance changes** to let a client read the current language, theme, workspace opacity, and the editor's font, font size, line spacing and paragraph spacing. The author confirms each change in StoryForge. Typography preferences stay on this device and apply to open editors.
 
 Choose **Authorize local account actions** on the sign-in screen or in Settings. The client can read the sign-in state and ask the author to open email verification, enter existing local work, or sign out. Enter your email and code in StoryForge. Authorize a new connection after changing the signed-in identity or entering the workbench from the sign-in screen.

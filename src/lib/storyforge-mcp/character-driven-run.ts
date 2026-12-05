@@ -4,13 +4,12 @@ import {
   assertCharacterDrivenCandidateSourceV1, characterDrivenCandidateMatchesPlanV1, parseCharacterDrivenCandidateDraftV1,
   validateCharacterDrivenDraftV1, type CharacterDrivenCopilotSnapshotV1,
 } from '../agent/character-driven-copilot'
-import { appendAgentEvent, getOrCreateAgentConversation, readAgentEvents } from '../agent/conversation-channel'
+import { readAgentEvents } from '../agent/conversation-channel'
 import { updateAgentEventCandidate } from '../agent/conversations'
 import { withSavedMasterCopilotV1 } from '../agent/master-copilot-session'
-import { assertMasterCreativeArtifactAdoptableV1, createMasterAgentPlan } from '../agent/orchestrator'
+import { assertMasterCreativeArtifactAdoptableV1 } from '../agent/orchestrator'
 import { hashCanonicalValueInTransactionV1 as hash } from '../agent/run/hash'
 import { commitMasterAgentCandidateAdoptionV1, rejectMasterAgentCandidateV1, type MasterAgentCandidateAuthorityV1 } from '../agent/run/master-adoption'
-import { findResumableMasterAgentRunV1, runDurableMasterAgentPlanV1 } from '../agent/run/master-durable'
 import { AGENT_ROLE_CATEGORIES } from '../ai/task-routing'
 import { workPath } from '../home/catalog'
 import { parseAgentEventPayload, parseCharacterDrivenPlanArcs } from '../types'
@@ -18,7 +17,7 @@ import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { readMcpSnapshotAuthorProof, writeMcpSnapshotEditReceipt } from './author-text'
 import { assertWorkspaceCommitAuthority, guardMcpTransaction, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
 import { assertMcpCharacterDrivenOwner, readMcpCharacterDrivenPlan, type McpCharacterDrivenReview } from './character-driven'
-import { MCP_MASTER_CONVERSATION, readMcpMasterAuthoringRun, readMcpMasterAuthoringSource } from './master-authoring'
+import { readMcpMasterAuthoringRun, readMcpMasterAuthoringSource, startMcpPinnedMasterAuthoringRun } from './master-authoring'
 import { assertMcpModelUnchanged, type captureMcpModel } from './model'
 
 const skillId = 'outline.character-driven' as const
@@ -63,26 +62,16 @@ export async function getMcpCharacterDrivenRun(owner: Owner, runId: number, expe
 export async function startMcpCharacterDrivenRun(owner: Owner, auth: McpAuthorization, input: Start,
   model: Awaited<ReturnType<typeof captureMcpModel>> | undefined, onRunPrepared: (runId: number) => Promise<void>) {
   const { worldGroupId } = await previewMcpCharacterDrivenStart(owner, input)
-  const { scope } = owner
-  return withSavedMasterCopilotV1(scope, worldGroupId, async () => {
-    const assertMayDispatch = async () => {
+  const instruction = input.authorInstruction
+  const { runId } = await startMcpPinnedMasterAuthoringRun({ owner, worldGroupId, instruction, signal: auth.signal, onRunPrepared,
+    pinnedTask: { agentId: 'outline', skillId, instruction, characterDrivenPlanId: input.planId },
+    async assertMayDispatch() {
       const current = await readAuthorizedWorkspace(auth)
       if ((await previewMcpCharacterDrivenStart(current, input)).worldGroupId !== worldGroupId) throw changed()
       await assertMcpModelUnchanged(model)
       await readAuthorizedWorkspace(auth)
-    }
-    await assertMayDispatch()
-    const request = input.authorInstruction
-    const { id: conversationId } = await getOrCreateAgentConversation({ scope, projectId: scope.projectId, worldGroupId, purpose: MCP_MASTER_CONVERSATION, title: '创作总控' })
-    if (conversationId == null || await findResumableMasterAgentRunV1({ scope, conversationId })) throw changed()
-    const plan = await createMasterAgentPlan({ scope, projectId: scope.projectId, worldGroupId, request,
-      pinnedTask: { agentId: 'outline', skillId, instruction: request, characterDrivenPlanId: input.planId } })
-    await appendAgentEvent({ scope, projectId: scope.projectId, conversationId, kind: 'message', role: 'user', content: request })
-    await appendAgentEvent({ scope, projectId: scope.projectId, conversationId, kind: 'plan', content: plan.summary, payload: plan })
-    const { runId } = await runDurableMasterAgentPlanV1({ scope, worldGroupId, conversationId, plan, signal: auth.signal,
-      authority: { assertMayDispatch, onRunPrepared } })
-    return recoverMcpCharacterDrivenStart(owner, runId)
-  })
+    } })
+  return recoverMcpCharacterDrivenStart(owner, runId)
 }
 
 export async function recoverMcpCharacterDrivenStart(owner: Owner, runId: number) {
