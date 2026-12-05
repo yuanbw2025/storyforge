@@ -40,6 +40,7 @@ import { getAIConfigRequiredMessage, isAIConfigReady } from '../../lib/ai/config
 import { db } from '../../lib/db/schema'
 import { useActiveWork } from '../../hooks/useActiveWork'
 import { LongformMarkdownSessionV1, buildLongformMarkdownIdentityV1, longformMarkdownMountKeyV1, type LongformMarkdownEditorModeV1 } from '../../lib/editor/longform-markdown-session'
+import { registerMountedChapterEditor } from '../../lib/editor/mounted-chapter-editor'
 import type { AuthoringPasteDraftV1 } from '../../lib/editor/authoring-document-adapter'
 import { assembleContext } from '../../lib/registry/assemble-context'
 import { prepareProseGatewayAssemblyV1, type ProseGatewayAssemblyV1 } from '../../lib/prose/gateway-context'
@@ -1269,6 +1270,18 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
       setMarkdownSwitching(false)
     }
   }, [markdownSwitching, markdownMode, flushChapterDrafts])
+
+  useEffect(() => {
+    const chapterId = currentChapter?.id
+    if (!editorWorkspaceScope || !chapterId || compareSourceHtml != null || markdownSwitching || manualSaving) return
+    const activeSurface = () => {
+      if (!matchesProseView(editorWorkspaceScope, chapterId) || pendingPasteRef.current) return null
+      return markdownCmActive ? markdownSessionRef.current?.view : editorRef.current
+    }
+    return registerMountedChapterEditor({ scope: editorWorkspaceScope, chapterId,
+      read: () => activeSurface()?.readSurfaceState() ?? null,
+      applyHistory: action => activeSurface()?.applyHistory(action) ?? false })
+  }, [currentChapter?.id, compareSourceHtml, editorWorkspaceScope, manualSaving, markdownCmActive, markdownSwitching, matchesProseView])
 
   const outlineNode = currentChapter ? nodes.find(n => n.id === currentChapter.outlineNodeId) : null
   useEffect(() => {
@@ -3725,8 +3738,10 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
           {markdownAdmitted && markdownMode !== 'richtext'
             ? <div ref={markdownHostRef} className="sf-manuscript-editor sf-md-session border-0 bg-transparent" aria-label="正文 Markdown 编辑区" />
             : <RichEditor
+              key={currentChapter.id}
               ref={editorRef}
-              value={content}
+              value={loadedEditorChapterIdRef.current === currentChapter.id ? content
+                : (currentChapter.id != null ? chapterDrafts.read(currentChapter.id)?.html : undefined) ?? currentChapter.content}
               onChange={stageEditorDraft}
               placeholder="开始写作..."
               minHeight={560}

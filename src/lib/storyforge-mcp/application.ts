@@ -2,6 +2,7 @@ import { listMcpTools, parseMcpTool, type McpToolArguments, type ParsedMcpTool }
 import type { ClientAccountWindow } from '../account/client-account'
 import type { McpAccountReview } from './account'
 import type { McpClientUpdateReview } from './client-update'
+import type { PreparedMcpLiveChapterEditor } from './live-chapter-editor'
 import { allowsMcpWorkshopTools, isMcpWorkshopToolName, parseMcpWorkshopToolArgs } from '../../../scripts/storyforge-mcp/workshop-tools.mjs'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { hashCanonicalValue } from '../agent/run/hash'
@@ -321,6 +322,7 @@ interface PendingRequest {
   appearance?: Awaited<ReturnType<typeof previewMcpAppearance>>
   account?: McpAccountReview
   clientUpdate?: McpClientUpdateReview
+  liveEditor?: PreparedMcpLiveChapterEditor['review']
   modelSettings?: McpModelSettingsReview
   usageClear?: McpUsageClearReview
   promptAsset?: McpPromptAssetReview
@@ -596,6 +598,7 @@ export interface McpApproval {
   appearance?: Awaited<ReturnType<typeof previewMcpAppearance>>
   account?: McpAccountReview
   clientUpdate?: McpClientUpdateReview
+  liveEditor?: PreparedMcpLiveChapterEditor
   modelSettings?: McpModelSettingsReview
   usageClear?: McpUsageClearReview
   promptAsset?: McpPromptAssetReview
@@ -787,7 +790,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, account, clientUpdate, modelSettings, usageClear, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, builtinExample, workCoverImage, coverImageReview, shortNovel, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionTool, extensionAi, extensionPublication, extensionPublicationRead, workshopWorkflow, longformDraft, longformBook, longformConversation, longformCandidate, worldview, adaptation, document, authorText, outline, outlineGeneration, outlineBatch, detailedScene, sceneOutlineBatch, chunkedOutline, chapterOpening, sceneGeneration, selectionEdit, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, chapterMemory, chapterMemoryGeneration, location, geography, geographyPreview, codex, codexCategory, codexProduction, character, storyArc, nodeFlow, history, historyDraft, historyAnalysis, historyText, historyRun, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatPlayer, ttrpgOpen, ttrpgSave, sharing, folderBinding, folderReviewPaths, folderProposedText, folderRestore, cloudBackupRestore, cloudBackupUpload, cloudBackupControl, cloudBackupEndWaiting, communitySubmission, communityAction, communityLfgChange, communityLfgRoom, onlineSetup, onlineCommand, onlineConnection, onlineManagement, feedbackReport, feedbackDiagnostics, feedbackAction, feedbackImages, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, account, clientUpdate, liveEditor, modelSettings, usageClear, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, builtinExample, workCoverImage, coverImageReview, shortNovel, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionTool, extensionAi, extensionPublication, extensionPublicationRead, workshopWorkflow, longformDraft, longformBook, longformConversation, longformCandidate, worldview, adaptation, document, authorText, outline, outlineGeneration, outlineBatch, detailedScene, sceneOutlineBatch, chunkedOutline, chapterOpening, sceneGeneration, selectionEdit, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, chapterMemory, chapterMemoryGeneration, location, geography, geographyPreview, codex, codexCategory, codexProduction, character, storyArc, nodeFlow, history, historyDraft, historyAnalysis, historyText, historyRun, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatPlayer, ttrpgOpen, ttrpgSave, sharing, folderBinding, folderReviewPaths, folderProposedText, folderRestore, cloudBackupRestore, cloudBackupUpload, cloudBackupControl, cloudBackupEndWaiting, communitySubmission, communityAction, communityLfgChange, communityLfgRoom, onlineSetup, onlineCommand, onlineConnection, onlineManagement, feedbackReport, feedbackDiagnostics, feedbackAction, feedbackImages, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: model ? { model: model.model, provider: model.provider, destination: model.destination } : comicImageReview?.model,
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -883,6 +886,7 @@ export class McpApplication {
       appearance,
       account,
       clientUpdate,
+      liveEditor: liveEditor?.review,
       modelSettings,
       usageClear,
       promptAsset,
@@ -1272,6 +1276,11 @@ export class McpApplication {
         case 'storyforge_work_chapter_list': {
           const { listMcpChapters } = await import('./chapters')
           result = { state: 'available', result: await listMcpChapters(owner!, command.args.afterChapterId) }
+          break
+        }
+        case 'storyforge_work_editor_status': {
+          const { readMcpLiveChapterEditor } = await import('./live-chapter-editor')
+          result = { state: 'available', result: await readMcpLiveChapterEditor(this.auth, owner!) }
           break
         }
         case 'storyforge_story_core_fields': {
@@ -2307,6 +2316,19 @@ export class McpApplication {
 
   private async inspect(row: McpReceipt): Promise<McpResult> {
     const result = mcpReceiptResult(row)
+    if (row.name === 'storyforge_work_editor_history' && ['running', 'needs_verification'].includes(row.state)) {
+      if (this.executing.has(row.id)) return result
+      if (row.nativeEditorHistory) {
+        const { recoverMcpLiveChapterHistory } = await import('./live-chapter-editor')
+        const actual = await recoverMcpLiveChapterHistory(this.auth, await readAuthorizedWorkspace(this.auth), row.nativeEditorHistory)
+        if (actual) {
+          await updateMcpReceipt({ scopeKey: row.scopeKey, id: row.id, expectedState: row.state,
+            patch: { state: 'committed', result: actual, message: undefined } })
+          return { state: 'committed', operationId: row.id, result: actual }
+        }
+      }
+      return { ...result, state: 'needs_verification', message: 'The native chapter save has not been verified for this operation.' }
+    }
     if (row.name === 'storyforge_device_update_control' && ['running', 'needs_verification'].includes(row.state)) {
       if (this.executing.has(row.id)) return result
       const { readMcpClientUpdateReceipt } = await import('./client-update')
@@ -3732,13 +3754,15 @@ export class McpApplication {
     let worldWorkSelection: McpWorldWorkSelectionReview | undefined
     let usageClear: McpUsageClearReview | undefined
     let clientUpdate: McpClientUpdateReview | undefined
+    let liveEditor: PreparedMcpLiveChapterEditor | undefined
     let workshopWorkflow: McpWorkshopWorkflowPreparation | undefined
+    const isLiveEditorCommand = command.name === 'storyforge_work_editor_read_selection' || command.name === 'storyforge_work_editor_history'
     if (command.name === 'storyforge_extension_workflow_copy') {
       const { prepareMcpWorkshopWorkflow } = await import('./workshop-workflows')
       workshopWorkflow = await prepareMcpWorkshopWorkflow(this.auth, command.args.toolName)
     }
     const prior = command.name === 'storyforge_workspace_delete' || command.name === 'storyforge_world_work_select'
-      || command.name === 'storyforge_device_usage_clear' || command.name === 'storyforge_device_update_control' || scopeKey !== this.auth.scopeKey
+      || command.name === 'storyforge_device_usage_clear' || command.name === 'storyforge_device_update_control' || isLiveEditorCommand || scopeKey !== this.auth.scopeKey
       ? await readMcpReceiptByRequest(this.auth.scopeKey, command.name, command.args.requestKey) : undefined
     if (!prior && command.name === 'storyforge_workspace_delete') {
       const { inspectMcpWorkspaceDeletion } = await import('./workspace-deletion')
@@ -3756,6 +3780,10 @@ export class McpApplication {
       const { reviewMcpClientUpdate } = await import('./client-update')
       clientUpdate = await reviewMcpClientUpdate(this.auth, this.updateBrowserToken, command.args)
     }
+    if (isLiveEditorCommand && (!prior || prior.state === 'awaiting_author' && prior.inputHash === inputHash && !this.pending.has(prior.id))) {
+      const { prepareMcpLiveChapterEditor } = await import('./live-chapter-editor')
+      liveEditor = await prepareMcpLiveChapterEditor(this.auth, await readAuthorizedWorkspace(this.auth), command.args)
+    }
     const row = prior ?? await getOrStartMcpReceipt({
       scopeKey, name: command.name, requestKey: command.args.requestKey, inputHash,
     })
@@ -3772,7 +3800,7 @@ export class McpApplication {
       throw new McpActionError('conflict', 'Review the pending requests in StoryForge before adding another.')
     }
     const title = workshopWorkflow ? 'Copy Workshop workflow' : listMcpTools(this.auth.capability, this.auth.product).find(tool => tool.name === command.name)!.title
-    const pending: PendingRequest = { command, receipt: row, title, workshopWorkflow, clientUpdate,
+    const pending: PendingRequest = { command, receipt: row, title, workshopWorkflow, clientUpdate, liveEditor,
       target: workshopWorkflow?.review.workTitle ?? this.auth.workspace?.title }
     if (command.name === 'storyforge_extension_open') {
       const { openMcpExtensionScope } = await import('./workshop-scope')
@@ -6250,6 +6278,25 @@ export class McpApplication {
       this.pending.delete(id)
       this.publishApprovals()
       if (!started) return
+      if (command.name === 'storyforge_work_editor_read_selection' || command.name === 'storyforge_work_editor_history') {
+        if (!pending.liveEditor) throw mcpUnavailable()
+        const approved = pending.liveEditor
+        const operations = await import('./live-chapter-editor')
+        if (command.name === 'storyforge_work_editor_history') {
+          const outcome = await this.window.withLiveAuthorState(async () => operations.applyMcpLiveChapterHistory(this.auth,
+            await readAuthorizedWorkspace(this.auth), command.args, approved, async nativeEditorHistory => {
+              if (!await update({ nativeEditorHistory })) throw new Error('Native editor history receipt write failed.')
+            }))
+          await update({ state: outcome.state, result: outcome.result, message: outcome.message })
+        } else {
+          const owner = await readAuthorizedWorkspace(this.auth)
+          const { text, ...selection } = await operations.readMcpLiveChapterSelection(this.auth, owner, command.args)
+          const attachment = await this.attachments.add(new Blob([text], { type: 'text/plain;charset=utf-8' }),
+            `storyforge-chapter-${selection.chapterId}-selection.txt`, this.auth.signal)
+          await update({ state: 'completed', result: { ...selection, attachment } })
+        }
+        return
+      }
       if (command.name === 'storyforge_ttrpg_online_room_connect' || command.name === 'storyforge_ttrpg_online_room_command'
         || command.name === 'storyforge_ttrpg_online_room_connection' || command.name === 'storyforge_ttrpg_online_room_manage') {
         const operations = await import('./online-room')
@@ -6400,6 +6447,7 @@ export class McpApplication {
         || command.name === 'storyforge_open_world_creator_open' || command.name === 'storyforge_open_world_creator_draft_save'
         || command.name === 'storyforge_open_world_creator_brief_confirm'
         || command.name === 'storyforge_document_import_prepare' || command.name === 'storyforge_work_chapter_save'
+        || command.name === 'storyforge_work_editor_history'
         || command.name === 'storyforge_story_core_field_save'
         || command.name === 'storyforge_story_core_candidate_revise'
         || command.name === 'storyforge_work_outline_write'

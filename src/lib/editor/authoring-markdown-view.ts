@@ -1,10 +1,11 @@
 import { EditorState, StateEffect, StateField, type Range } from '@codemirror/state'
-import { defaultKeymap, historyKeymap } from '@codemirror/commands'
+import { defaultKeymap, historyKeymap, redo, redoDepth, undo, undoDepth } from '@codemirror/commands'
 import { syntaxTree } from '@codemirror/language'
 import { Decoration, EditorView, ViewPlugin, WidgetType, keymap, type DecorationSet, type ViewUpdate } from '@codemirror/view'
 import { AuthoringDocumentAdapterV1, type AuthoringPasteDraftV1, type AuthoringSelectionSnapshotV1 } from './authoring-document-adapter'
 import { parseAuthoringHtmlV1 } from './authoring-html-blocks'
 import { findEditorEntityMatches, filterEditorEntityReferences, type EditorEntityReference } from './entity-reference'
+import type { ChapterEditorHistoryAction, ChapterEditorSurfaceState } from './mounted-chapter-editor'
 
 /** 投影给既有 FloatingToolbar 的选区快照（PM 坐标，不是 CM 源坐标）。 */
 export interface ToolbarSelectionProjectionV1 {
@@ -400,6 +401,22 @@ export class AuthoringMarkdownViewV1 {
     this.view.update([transaction]); this.refreshProtected(this.readProtected())
   }
   subscribeSelection(listener: () => void): () => void { this.listeners.add(listener); return () => { this.listeners.delete(listener) } }
+  readSurfaceState(): ChapterEditorSurfaceState | null {
+    if (this.destroyed || this.compositionEventStarted || this.view.compositionStarted || this.view.composing) return null
+    const { state } = this.view
+    const mapped = this.getSelectionSnapshot()
+    return { instance: this, document: state.doc, mode: this.adapter.displayMode, html: this.adapter.getHtml(),
+      sourceRevision: this.adapter.sourceRevision, baselineEpoch: this.adapter.baselineEpoch, ranges: state.selection.ranges,
+      selection: mapped?.ok ? { from: mapped.snapshot.from, to: mapped.snapshot.to, text: mapped.snapshot.text } : null,
+      undoDepth: undoDepth(state), redoDepth: redoDepth(state) }
+  }
+
+  applyHistory(action: ChapterEditorHistoryAction): boolean {
+    this.assertLive()
+    if (this.compositionEventStarted || this.view.compositionStarted || this.view.composing) return false
+    return (action === 'undo' ? undo : redo)(this.view)
+  }
+
   getSelectionSnapshot() {
     const selection = this.view.state.selection
     return selection.ranges.length === 1 && !selection.main.empty ? this.adapter.mapSelection(selection.main.from, selection.main.to) : null

@@ -197,6 +197,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_longform_candidate_change: '确认炉娘会谈候选操作',
   storyforge_work_export_text: '导出当前小说正文',
   storyforge_work_chapter_read: '读取已保存的小说章节',
+  storyforge_work_editor_read_selection: '共享当前正文选区',
+  storyforge_work_editor_history: '执行原生正文撤销或重做',
   storyforge_work_chapter_save: '保存作者确认的长篇正文',
   storyforge_work_outline_read: '披露已保存的大纲摘要',
   storyforge_story_core_field_read: '披露选定的故事核心字段',
@@ -2627,6 +2629,17 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {!!approval.modelSettings.affectedRoutes.length && <p>{zh ? '受影响的任务路由' : 'Affected task routes'} · {approval.modelSettings.affectedRoutes.join(' · ')}</p>}
       {approval.modelSettings.affectsCover && <p>{zh ? '此预设用于作品封面。' : 'This preset is used for work covers.'}</p>}
     </div>}
+    {approval.liveEditor && <div className="mt-2 space-y-1 break-words text-sm">
+      <p>{approval.liveEditor.title} · {({ richtext: zh ? '富文本' : 'Rich text', source: zh ? 'Markdown 源码' : 'Markdown source',
+        preview: zh ? '实时预览' : 'Live preview' })[approval.liveEditor.mode]}</p>
+      {approval.liveEditor.selection ? <>
+        <p>{approval.liveEditor.saved ? (zh ? '已保存正文的选区' : 'Selection from the saved chapter') : (zh ? '编辑中草稿的选区' : 'Selection from the live draft')}</p>
+        <pre className="max-h-56 overflow-auto whitespace-pre-wrap break-words rounded bg-bg-base p-3 text-xs"
+          aria-label={zh ? '将共享的选中文字' : 'Selected text to share'}>{approval.liveEditor.selection.text}</pre>
+      </> : <p>{approval.liveEditor.action === 'undo'
+        ? (zh ? '在当前编辑器撤销一步，结果进入正文的自动保存流程。' : 'Undo one step in this editor. The chapter’s normal autosave handles the result.')
+        : (zh ? '在当前编辑器重做一步，结果进入正文的自动保存流程。' : 'Redo one step in this editor. The chapter’s normal autosave handles the result.')}</p>}
+    </div>}
     {approval.usageClear && <div className="mt-2 space-y-1 break-words text-sm">
       <p>{approval.usageClear.target.kind === 'device' ? (zh ? '本机此浏览器配置的全部消耗记录' : 'All usage records in this browser profile')
         : `${approval.usageClear.title ?? (zh ? '所选本机工作区' : 'Selected local workspace')} · ${approval.usageClear.target.workspaceUid}`}</p>
@@ -3112,6 +3125,8 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
               : (zh ? '退出工坊安全模式' : 'Exit Workshop safe mode'))
             : approval.shortNovelExpansion ? (zh ? '备份并扩写' : 'Back up and expand')
             : approval.workspaceDeletion ? (zh ? '查看备份选项' : 'Review backup options')
+            : approval.liveEditor ? ({ selection: zh ? '共享选中文字' : 'Share selected text',
+              undo: zh ? '撤销一步' : 'Undo one step', redo: zh ? '重做一步' : 'Redo one step' })[approval.liveEditor.action]
             : approval.usageClear ? (zh ? '确认清空' : 'Confirm clear')
             : approval.account?.action === 'sign-out' ? (zh ? '确认退出' : 'Confirm sign-out')
             : approval.longformCandidate ? LONGFORM_CANDIDATE_BUTTONS[approval.longformCandidate.action][zh ? 'zh' : 'en']

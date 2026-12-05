@@ -1,0 +1,126 @@
+import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
+import { hashCanonicalValueInTransactionV1 } from '../agent/run/hash'
+import { db } from '../db/schema'
+import { findMountedChapterEditor, type ChapterEditorHistoryAction, type ChapterEditorSurfaceState } from '../editor/mounted-chapter-editor'
+import { normalizeRichEditorHTMLV1 } from '../editor/rich-editor-schema'
+import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
+import { assertRecordInScope } from '../workspace/scope'
+import { assertMcpAuthorization, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
+import { describeMcpChapter } from './chapters'
+import type { McpResult } from './receipts'
+
+type SelectionInput = McpToolArguments['storyforge_work_editor_read_selection']
+type HistoryInput = McpToolArguments['storyforge_work_editor_history']
+type Owner = WorkspaceOwnershipResolution
+const hash = hashCanonicalValueInTransactionV1
+const editorObjects = new WeakMap<object, string>()
+
+export interface McpEditorHistoryIntent {
+  chapterId: number
+  resourceUid?: string
+  action: ChapterEditorHistoryAction
+  mode: ChapterEditorSurfaceState['mode']
+  contentHash: string
+}
+
+function objectId(value: object) {
+  let id = editorObjects.get(value)
+  if (!id) { id = crypto.randomUUID(); editorObjects.set(value, id) }
+  return id
+}
+
+function changedEditor() {
+  return new McpActionError('conflict', 'The native chapter editor changed or is busy. Read its current state and request a new review.')
+}
+
+async function readOwnedChapter(auth: McpAuthorization, owner: Owner, chapterId: number) {
+  assertMcpAuthorization(auth)
+  const chapter = await db.chapters.get(chapterId)
+  if (!chapter || !await assertRecordInScope(owner.scope, 'chapters', chapter, { owner: 'work' })) throw mcpUnavailable()
+  assertMcpAuthorization(auth)
+  return chapter
+}
+
+function editorStatus(state: ChapterEditorSurfaceState) {
+  const ranges = state.ranges.map(({ anchor, head }) => ({ anchor, head }))
+  const revision = hash({ instance: objectId(state.instance), document: objectId(state.document), mode: state.mode,
+    sourceRevision: state.sourceRevision, baselineEpoch: state.baselineEpoch, undo: state.undoDepth, redo: state.redoDepth, ranges })
+  return { mode: state.mode, revision, selection: state.selection?.text ? 'available' : ranges.some(range => range.anchor !== range.head) ? 'unsupported' : 'none',
+    canUndo: state.undoDepth > 0, canRedo: state.redoDepth > 0 }
+}
+
+async function captureEditor(auth: McpAuthorization, owner: Owner, chapterId?: number) {
+  assertMcpAuthorization(auth)
+  const surface = findMountedChapterEditor(owner.scope)
+  if (!surface || chapterId !== undefined && surface.chapterId !== chapterId) throw mcpUnavailable()
+  const chapter = await readOwnedChapter(auth, owner, surface.chapterId)
+  const detail = await describeMcpChapter(chapter)
+  assertMcpAuthorization(auth)
+  if (findMountedChapterEditor(owner.scope) !== surface) throw changedEditor()
+  const state = surface.read()
+  if (!state) throw changedEditor()
+  const saved = state.html === chapter.content || state.mode === 'richtext' && normalizeRichEditorHTMLV1(chapter.content) === state.html
+  const status = { ...editorStatus(state), chapterId: surface.chapterId, title: chapter.title, saved,
+    ...(saved && { savedChapterRevision: detail.expectedRevision }) }
+  return { surface, state, status, chapter }
+}
+
+export async function readMcpLiveChapterEditor(auth: McpAuthorization, owner: Owner) {
+  return (await captureEditor(auth, owner)).status
+}
+
+type EditorRequest = SelectionInput | HistoryInput
+
+async function captureReviewedEditor(auth: McpAuthorization, owner: Owner, input: EditorRequest) {
+  const captured = await captureEditor(auth, owner, input.chapterId)
+  if (captured.status.revision !== input.expectedEditorRevision) throw changedEditor()
+  if ('action' in input) {
+    if (input.action === 'undo' ? !captured.status.canUndo : !captured.status.canRedo) throw changedEditor()
+  } else if (!captured.state.selection?.text) throw mcpUnavailable()
+  return captured
+}
+
+export async function prepareMcpLiveChapterEditor(auth: McpAuthorization, owner: Owner, input: EditorRequest) {
+  const { chapter, state, status } = await captureReviewedEditor(auth, owner, input)
+  const action: ChapterEditorHistoryAction | 'selection' = 'action' in input ? input.action : 'selection'
+  return { savedContentHash: hash(chapter.content), review: { action, title: status.title, mode: status.mode,
+    saved: status.saved, selection: action === 'selection' ? state.selection : null } }
+}
+
+export type PreparedMcpLiveChapterEditor = Awaited<ReturnType<typeof prepareMcpLiveChapterEditor>>
+
+export async function readMcpLiveChapterSelection(auth: McpAuthorization, owner: Owner, input: SelectionInput) {
+  const { state, status } = await captureReviewedEditor(auth, owner, input)
+  if (!state.selection) throw mcpUnavailable()
+  const { from, to, text } = state.selection
+  return { text, from, to, chapterId: status.chapterId, mode: status.mode, saved: status.saved,
+    sourceContentHash: hash(state.html), savedChapterRevision: status.savedChapterRevision }
+}
+
+export async function recoverMcpLiveChapterHistory(auth: McpAuthorization, owner: Owner, intent: McpEditorHistoryIntent) {
+  const chapter = await readOwnedChapter(auth, owner, intent.chapterId)
+  if (chapter.ragDocumentId !== intent.resourceUid || hash(chapter.content) !== intent.contentHash) return undefined
+  const detail = await describeMcpChapter(chapter)
+  assertMcpAuthorization(auth)
+  return { action: intent.action, mode: intent.mode, contentHash: intent.contentHash, chapter: detail }
+}
+
+export async function applyMcpLiveChapterHistory(auth: McpAuthorization, owner: Owner, input: HistoryInput,
+  approved: PreparedMcpLiveChapterEditor, record: (intent: McpEditorHistoryIntent) => Promise<void>): Promise<McpResult> {
+  const { surface, state, status, chapter } = await captureReviewedEditor(auth, owner, input)
+  if (hash(chapter.content) !== approved.savedContentHash && !status.saved) throw changedEditor()
+  assertMcpAuthorization(auth)
+  if (!surface.applyHistory(input.action)) throw changedEditor()
+  const after = surface.read()
+  if (!after || after.instance !== state.instance) throw new Error('Native editor history outcome is unavailable.')
+  const nextStatus = editorStatus(after)
+  if (nextStatus.revision === status.revision) throw changedEditor()
+  const intent: McpEditorHistoryIntent = { chapterId: input.chapterId, resourceUid: chapter.ragDocumentId,
+    action: input.action, mode: after.mode, contentHash: hash(after.html) }
+  if (chapter.content === after.html) {
+    return { state: 'completed', result: { action: input.action, chapterId: input.chapterId, ...nextStatus, contentHash: intent.contentHash, saved: true } }
+  }
+  await record(intent)
+  return { state: 'needs_verification', message: 'The history step changed the native editor. Check this operation for StoryForge’s normal save result.',
+    result: { action: input.action, chapterId: input.chapterId, ...nextStatus, contentHash: intent.contentHash } }
+}

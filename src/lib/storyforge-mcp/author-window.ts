@@ -35,6 +35,13 @@ export class McpAuthorWindow {
   }
 
   async withSavedAuthorState<T>(run: () => Promise<T>): Promise<T> {
+    return this.withLiveAuthorState(async () => {
+      await flushPendingEditsV1()
+      return run()
+    })
+  }
+
+  async withLiveAuthorState<T>(run: () => Promise<T>): Promise<T> {
     if (!navigator.locks || this.closed.signal.aborted || this.writing || !this.release) {
       throw new McpActionError('conflict', 'StoryForge cannot confirm that its authoring windows are ready.')
     }
@@ -47,7 +54,6 @@ export class McpAuthorWindow {
         if (!lock || this.composing || this.closed.signal.aborted) {
           throw new McpActionError('conflict', 'Finish active text composition and close other StoryForge tabs for this profile.')
         }
-        await flushPendingEditsV1()
         return run()
       })
     } finally {

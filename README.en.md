@@ -240,6 +240,8 @@ Use **Authorize built-in game play** to start a journey or continue a save in th
 
 Project backup imports and the two types of world map use the native import, generation, adoption and export workflows. In a long novel, location extraction reads the saved manuscript and retains the original model reply. The author selects which locations to adopt and reviews the source evidence before confirming individual facts in the ledger.
 
+Open the novel’s chapter editor in the authorizing window to let the client read the chapter, editor mode, and available history actions. Select text and approve its disclosure in StoryForge. The selection keeps its current draft or saved state. Approved undo and redo use the native editor history and follow the usual autosave. Use the original operation ID to verify the saved chapter revision.
+
 In browsers with directory access, authors can select, change or remove a workspace folder binding in StoryForge. MCP can inspect the native difference plan and, after author approval, write a full snapshot or the verified project changes to the bound folder. The result includes the snapshot checksum or the native synchronization receipt.
 
 ## Choose your starting point

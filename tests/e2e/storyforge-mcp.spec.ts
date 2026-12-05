@@ -7310,6 +7310,161 @@ test('MCP opens the original manuscript from an outline and saves the native com
   } finally { await client.close() }
 })
 
+test('MCP reads the mounted chapter selection and uses native rich-text and Markdown history', async ({ page }) => {
+  test.setTimeout(75_000)
+  await page.addInitScript(() => {
+    let holdAutosave = false
+    Object.defineProperty(window, 'holdChapterAutosave', { set: (hold: boolean) => { holdAutosave = hold } })
+    const schedule = window.setTimeout.bind(window)
+    window.setTimeout = (handler, delay, ...args) => schedule(handler, holdAutosave && delay === 1_500 ? 120_000 : delay, ...args)
+  })
+  await openHome(page)
+  const projectId = await page.evaluate(async () => {
+    const path = '/storyforge/src/lib/workspace/create-workspace.ts'
+    const { createWorkspace } = await import(path) as typeof import('../../src/lib/workspace/create-workspace')
+    const { scope } = await createWorkspace({ name: '编辑器原生验收', description: '', genres: [], status: 'drafting', targetWordCount: 20_000 },
+      { purpose: 'independent-work', kind: 'novel', novelProfile: 'long', importedNovelText: '第一章 夜渡\n北堤雾港。\n第二章 回信\n别章原稿。' })
+    return scope.projectId
+  })
+  const settings = './home/settings?project=' + projectId
+  await page.goto(settings)
+  let client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const rich = page.locator('.tiptap-editor')
+  const markdown = page.locator('.cm-content')
+  const approve = (name: string) => dialog.getByRole('button', { name, exact: true }).click()
+  const status = () => invoke(client, 'work_editor_status')
+  const inputFor = async (requestKey: string, chapterId: number) => ({ requestKey, chapterId, expectedEditorRevision: (await status()).result?.revision })
+  const savedText = (chapterId: number) => page.evaluate(async id => {
+    const path = '/storyforge/src/lib/db/schema.ts'
+    const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+    const body = document.createElement('div')
+    body.innerHTML = (await db.chapters.get(id))?.content ?? ''
+    return body.textContent
+  }, chapterId)
+  const history = async (requestKey: string, chapterId: number, action: 'undo' | 'redo') => {
+    const input = { ...await inputFor(requestKey, chapterId), action }
+    const pending = await invoke(client, 'work_editor_history', input)
+    expect(pending.state).toBe('awaiting_author')
+    return { input, operationId: pending.operationId! }
+  }
+  const mode = (label: string) => page.getByRole('group', { name: '编辑模式' }).getByRole('button', { name: label, exact: true }).click()
+  try {
+    expect((await status()).state).toBe('not_available')
+    const [first, other] = (await invoke(client, 'work_chapter_list')).result?.chapters as { chapterId: number; outlineNodeId: number }[]
+    const original = await savedText(first.chapterId)
+    const otherOriginal = await savedText(other.chapterId)
+    expect(original).toContain('北堤雾港。')
+    expect(otherOriginal).toContain('别章原稿。')
+    const richAppend = '富文本里的待存修改。'
+    const markdownAppend = '源码星屿。'
+    const open = await invoke(client, 'work_chapter_open', { requestKey: 'live-editor-native-open', outlineNodeId: first.outlineNodeId,
+      expectedRevision: (await invoke(client, 'work_outline_list')).result?.expectedRevision, openEditor: true })
+    await approve('确认执行')
+    await waitForOperation(client, open.operationId!, 'completed')
+    await expect(rich).toContainText('北堤雾港。')
+    await expect.poll(status).toMatchObject({ state: 'available', result: { mode: 'richtext' } })
+    expect((await status()).result).toMatchObject({ chapterId: first.chapterId, saved: true, canUndo: false, canRedo: false })
+
+    await page.evaluate(() => { (window as Window & { holdChapterAutosave: boolean }).holdChapterAutosave = true })
+    await rich.click()
+    await rich.press('ControlOrMeta+a')
+    await rich.press('ArrowRight')
+    await page.keyboard.insertText(richAppend)
+    await rich.press('ControlOrMeta+a')
+    await expect.poll(async () => (await status()).result).toMatchObject({ saved: false, selection: 'available', canUndo: true })
+    expect((await invoke(client, 'work_editor_read_selection', await inputFor('live-editor-wrong-chapter', other.chapterId))).state).toBe('not_available')
+    const cancelled = await invoke(client, 'work_editor_read_selection', await inputFor('live-editor-read-cancel', first.chapterId))
+    expect(cancelled).toMatchObject({ state: 'awaiting_author' })
+    expect(cancelled.result).toBeUndefined()
+    expect((await invoke(client, 'operation_cancel', { operationId: cancelled.operationId })).state).toBe('cancelled')
+    const otherWindow = await page.context().newPage()
+    try {
+      await openHome(otherWindow)
+      await expect.poll(() => page.evaluate(async () => (await navigator.locks.query()).held?.filter(lock => lock.name === 'storyforge-active-author-windows').length)).toBe(2)
+      const selection = await invoke(client, 'work_editor_read_selection', await inputFor('live-editor-read-draft', first.chapterId))
+      const preview = dialog.getByLabel('将共享的选中文字')
+      await expect(preview).toContainText('北堤雾港。')
+      await expect(preview).toContainText(richAppend)
+      const selectedDraft = await preview.textContent()
+      await approve('共享选中文字')
+      const disclosed = await waitForOperation(client, selection.operationId!, 'completed')
+      expect(disclosed.result).toMatchObject({ chapterId: first.chapterId, mode: 'richtext', saved: false, from: 1 })
+      expect((await readMcpAttachment(client, disclosed.result!.attachment as McpTestAttachment)).toString()).toBe(selectedDraft)
+      expect(await savedText(first.chapterId)).toBe(original)
+    } finally { await otherWindow.close() }
+
+    await page.evaluate(() => { (window as Window & { holdChapterAutosave: boolean }).holdChapterAutosave = false })
+    await page.getByRole('button', { name: '保存', exact: true }).click()
+    await expect.poll(() => savedText(first.chapterId)).toBe(original + richAppend)
+    const ime = await history('live-editor-ime-blocks-undo', first.chapterId, 'undo')
+    await page.evaluate(() => window.dispatchEvent(new CompositionEvent('compositionstart')))
+    await approve('撤销一步')
+    await waitForOperation(client, ime.operationId, 'conflict')
+    await page.evaluate(() => window.dispatchEvent(new CompositionEvent('compositionend')))
+    expect(await savedText(first.chapterId)).toBe(original + richAppend)
+
+    const richUndo = await history('live-editor-rich-undo', first.chapterId, 'undo')
+    await approve('撤销一步')
+    await waitForOperation(client, richUndo.operationId, 'committed')
+    await expect(rich).toContainText('北堤雾港。')
+    expect(await savedText(first.chapterId)).toBe(original)
+    const richRedo = await history('live-editor-rich-redo', first.chapterId, 'redo')
+    await approve('重做一步')
+    await waitForOperation(client, richRedo.operationId, 'committed')
+    expect(await savedText(first.chapterId)).toBe(original + richAppend)
+
+    await mode('Markdown 源码')
+    await expect(markdown).toBeVisible()
+    await markdown.click()
+    await markdown.press('ControlOrMeta+a')
+    await markdown.press('ArrowRight')
+    await page.keyboard.insertText(markdownAppend)
+    await expect(markdown).toContainText(markdownAppend)
+    const staleInput = await inputFor('live-editor-stale-display', first.chapterId)
+    await mode('实时预览')
+    await expect.poll(async () => (await status()).result).toMatchObject({ mode: 'preview', canUndo: true })
+    expect((await invoke(client, 'work_editor_history', { ...staleInput, action: 'undo' })).state).toBe('conflict')
+    await markdown.press('ControlOrMeta+a')
+    await markdown.press('ArrowRight')
+    for (let position = 0; position < markdownAppend.length; position++) await markdown.press('ArrowLeft')
+    await markdown.press('Shift+ArrowRight')
+    await markdown.press('Shift+ArrowRight')
+    await expect.poll(async () => (await status()).result?.selection).toBe('available')
+    const previewSelection = await invoke(client, 'work_editor_read_selection', await inputFor('live-editor-cm-selection', first.chapterId))
+    await expect(dialog.getByLabel('将共享的选中文字')).toHaveText('源码')
+    await approve('共享选中文字')
+    const mapped = await waitForOperation(client, previewSelection.operationId!, 'completed')
+    expect(mapped.result).toMatchObject({ from: expect.any(Number), to: expect.any(Number), mode: 'preview', saved: true })
+    expect(Number(mapped.result?.to) - Number(mapped.result?.from)).toBe(2)
+
+    const markdownUndo = await history('live-editor-cm-undo', first.chapterId, 'undo')
+    await approve('撤销一步')
+    await waitForOperation(client, markdownUndo.operationId, 'committed')
+    expect(await savedText(first.chapterId)).toBe(original + richAppend)
+    await mode('Markdown 源码')
+    await expect.poll(async () => (await status()).result).toMatchObject({ mode: 'source', canRedo: true })
+    const markdownRedo = await history('live-editor-cm-redo', first.chapterId, 'redo')
+    await approve('重做一步')
+    const completed = await waitForOperation(client, markdownRedo.operationId, 'committed')
+    expect(await savedText(first.chapterId)).toBe(original + richAppend + markdownAppend)
+    expect(await savedText(other.chapterId)).toBe(otherOriginal)
+    await simulateMcpReplyLoss(page, markdownRedo.operationId)
+    await client.close()
+    await page.goto(settings)
+    client = await connect(page, '授权操作当前工作区')
+    expect((await status()).state).toBe('not_available')
+    expect(await invoke(client, 'operation_get', { operationId: markdownRedo.operationId })).toEqual(completed)
+    expect(await invoke(client, 'work_editor_history', markdownRedo.input)).toEqual(completed)
+
+    await page.getByRole('button', { name: '撤销连接', exact: true }).click()
+    await client.close()
+    client = await connect(page, '授权读取当前工作区')
+    expect((await client.listTools()).tools.map(tool => tool.name)).toContain('storyforge_work_editor_read_selection')
+    expect((await invoke(client, 'work_editor_history', markdownRedo.input)).state).toBe('not_available')
+  } finally { await client.close() }
+})
+
 test('MCP saves reviewed chapter formatting and exact registered text replacement with native recovery evidence', async ({ page }) => {
   test.setTimeout(150_000)
   await openHome(page)

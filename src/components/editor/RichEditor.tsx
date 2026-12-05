@@ -2,7 +2,8 @@ import { forwardRef, useCallback, useImperativeHandle, useEffect, useMemo, useRe
 import { useEditor, EditorContent, type Editor } from '@tiptap/react'
 import type { EditorView } from '@tiptap/pm/view'
 import { Decoration, DecorationSet } from '@tiptap/pm/view'
-import { Plugin, PluginKey } from '@tiptap/pm/state'
+import { Plugin, PluginKey, TextSelection } from '@tiptap/pm/state'
+import { redoDepth, undoDepth } from '@tiptap/pm/history'
 import { richEditorExtensionsV1 } from '../../lib/editor/rich-editor-schema'
 import { previewSelectionEditReplacementV1 } from '../../lib/editor/selection-edit-document'
 import { countWords } from '../../lib/utils/html'
@@ -17,6 +18,7 @@ import {
 } from '../../lib/editor/rich-editor-theme'
 import RichEditorEntityOverlays from './RichEditorEntityOverlays'
 import RichEditorToolbar from './RichEditorToolbar'
+import type { ChapterEditorHistoryAction, ChapterEditorSurfaceState } from '../../lib/editor/mounted-chapter-editor'
 
 export interface RichEditorHandle {
   /** 在光标位置插入 HTML 内容（若有选区则替换选区） */
@@ -43,6 +45,8 @@ export interface RichEditorHandle {
   focus: () => void
   /** 获取底层 editor 实例（高级用法） */
   getEditor: () => Editor | null
+  readSurfaceState: () => ChapterEditorSurfaceState | null
+  applyHistory: (action: ChapterEditorHistoryAction) => boolean
 }
 
 interface Props {
@@ -368,6 +372,18 @@ const RichEditor = forwardRef<RichEditorHandle, Props>(function RichEditor(
         editor.commands.focus()
       },
       getEditor: () => editor && !editor.isDestroyed ? editor : null,
+      readSurfaceState: () => {
+        if (!editor || editor.isDestroyed || !editor.isEditable || editor.view.composing) return null
+        const state = editor.state
+        const { anchor, head, from, to, empty } = state.selection
+        const text = empty ? '' : state.doc.textBetween(from, to, '\n')
+        const range = text ? TextSelection.between(state.doc.resolve(from), state.doc.resolve(to)) : null
+        const selection = range && !range.empty && range.$from.parent.inlineContent && range.$to.parent.inlineContent
+          && state.doc.textBetween(range.from, range.to, '\n') === text ? { from: range.from, to: range.to, text } : null
+        return { instance: editor, document: state.doc, mode: 'richtext', html: editor.getHTML(), ranges: [{ anchor, head }],
+          selection, undoDepth: undoDepth(state), redoDepth: redoDepth(state) }
+      },
+      applyHistory: action => Boolean(editor && !editor.isDestroyed && editor.isEditable && !editor.view.composing && editor.commands[action]()),
     }),
     [editor],
   )

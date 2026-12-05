@@ -1,0 +1,37 @@
+import type { WorkspaceScope } from '../types'
+import type { LongformMarkdownEditorModeV1 } from './longform-markdown-session'
+
+export type ChapterEditorHistoryAction = 'undo' | 'redo'
+
+export interface ChapterEditorSurfaceState {
+  instance: object
+  document: object
+  mode: LongformMarkdownEditorModeV1
+  html: string
+  sourceRevision?: number
+  baselineEpoch?: number
+  ranges: readonly { anchor: number; head: number }[]
+  selection: { from: number; to: number; text: string } | null
+  undoDepth: number
+  redoDepth: number
+}
+
+interface MountedChapterEditor {
+  scope: WorkspaceScope
+  chapterId: number
+  read(): ChapterEditorSurfaceState | null
+  applyHistory(action: ChapterEditorHistoryAction): boolean
+}
+
+const mountedChapterEditors = new Set<MountedChapterEditor>()
+
+export function registerMountedChapterEditor(editor: MountedChapterEditor) {
+  mountedChapterEditors.add(editor)
+  return () => { mountedChapterEditors.delete(editor) }
+}
+
+export function findMountedChapterEditor(scope: WorkspaceScope) {
+  const matches = [...mountedChapterEditors].filter(({ scope: current }) => current.projectId === scope.projectId
+    && current.workId === scope.workId && current.worldId === scope.worldId)
+  return matches.length === 1 ? matches[0] : undefined
+}

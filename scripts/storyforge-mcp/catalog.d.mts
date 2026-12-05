@@ -495,6 +495,9 @@ export interface McpToolArguments {
   storyforge_project_snapshot_delete: RequestKey & SnapshotIdentity
   storyforge_work_export_text: RequestKey & { format: 'markdown' | 'text' }
   storyforge_work_chapter_list: { afterChapterId?: number }
+  storyforge_work_editor_status: Record<string, never>
+  storyforge_work_editor_read_selection: RequestKey & { chapterId: number; expectedEditorRevision: string }
+  storyforge_work_editor_history: RequestKey & { chapterId: number; expectedEditorRevision: string; action: 'undo' | 'redo' }
   storyforge_work_chapter_read: RequestKey & ExpectedRevision & { chapterId: number; format: 'html' | 'markdown' | 'text' }
   storyforge_work_chapter_open: RequestKey & ExpectedRevision & { outlineNodeId: number; openEditor?: boolean }
   storyforge_work_chapter_save: RequestKey & ExpectedRevision & { chapterId: number; workflow?: 'compare-polish'; body: { format: 'text' | 'markdown'; content: string } }
