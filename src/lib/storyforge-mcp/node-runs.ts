@@ -2,14 +2,14 @@ import Dexie from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
 import { useNodeFlowStore } from '../../stores/node-flow'
-import { hashCanonicalValue } from '../agent/run/hash'
+import { hashCanonicalValue, hashCanonicalValueInTransactionV1 } from '../agent/run/hash'
 import { readLatestWholeChapterQualityReviewV1, wholeChapterQualityReviewCategoryV1 } from '../agent/run/quality-review-durable'
 import { resolveRequestConfig } from '../ai/client'
 import { isAIConfigReady } from '../ai/config-readiness'
 import { estimateTokens } from '../ai/context-budget'
 import { db } from '../db/schema'
 import { AuthoringFlowBusyError, authoringNodeRequiresModel, buildAuthoringExecutionPlan, fieldProducerNodeV1, parseAuthoringExecutionPlan,
-  prepareAuthoringResumeV1, recoverInterruptedAuthoringRun, requestedAIConfig, runAuthoringGraph, supportsAuthoringModelApprovalV1 } from '../node-authoring/executor'
+  prepareAuthoringRerunV1, prepareAuthoringResumeV1, recoverInterruptedAuthoringRun, requestedAIConfig, runAuthoringGraph, supportsAuthoringModelApprovalV1 } from '../node-authoring/executor'
 import { AUTHORING_NODE_BY_ID } from '../node-authoring/catalog'
 import { authoringExecutionSubgraph, validateAuthoringGraph } from '../node-authoring/graph'
 import { parseAuthoringGraph } from '../node-authoring/graph-codec'
@@ -30,6 +30,7 @@ import type { McpResult } from './receipts'
 type Owner = WorkspaceOwnershipResolution
 type Plan = McpToolArguments['storyforge_node_run_plan']
 type Start = McpToolArguments['storyforge_node_run_start']
+type Rerun = NonNullable<Plan['rerun']>
 type Recover = McpToolArguments['storyforge_node_run_recover']
 type ResumePlan = McpToolArguments['storyforge_node_run_resume_plan']
 type Resume = McpToolArguments['storyforge_node_run_resume']
@@ -42,6 +43,10 @@ const usesWholeChapterReview = (node: AuthoringNodeInstance) => node.templateId 
 const usesQualityRevision = (node: AuthoringNodeInstance) => node.templateId === 'chapter.quality-revision'
 const usesQualityService = (node: AuthoringNodeInstance) => usesWholeChapterReview(node) || usesQualityRevision(node)
 
+function describeRerun(choice: Rerun, result: Awaited<ReturnType<typeof prepareAuthoringRerunV1>>) {
+  return { ...choice, requested: result.requested, reusedNodeIds: result.reusedNodeIds }
+}
+
 export async function getMcpNodeRunPlan(owner: Owner, input: Plan) {
   const flow = await readMcpNodeFlow(owner, input)
   let graph: AuthoringNodeGraph
@@ -51,7 +56,20 @@ export async function getMcpNodeRunPlan(owner: Owner, input: Plan) {
   const branch = authoringExecutionSubgraph(graph, input.targetNodeId)
   const issues = validateAuthoringGraph(branch)
   if (!branch.nodes.length) issues.push({ code: 'empty', message: '所选节点图还没有可运行的节点。' })
-  const plan = issues.length ? undefined : buildAuthoringExecutionPlan({ graph, targetNodeId: input.targetNodeId })
+  let rerun: ReturnType<typeof describeRerun> | undefined
+  let plan = issues.length ? undefined : buildAuthoringExecutionPlan({ graph, targetNodeId: input.targetNodeId })
+  if (plan && input.rerun) {
+    const choice = input.rerun
+    if (choice.mode === 'target' && !input.targetNodeId) throw new McpActionError('invalid_input', 'Pick the target node for this rerun.')
+    const { row } = await readMcpNodeRun(owner, { ...choice, flowId: input.flowId })
+    const prepared = await prepareAuthoringRerunV1({ scope: owner.scope, flow, base: row, graph, targetNodeId: input.targetNodeId,
+      selection: choice.mode }).catch(error => {
+      throw new McpActionError('conflict', error instanceof Error ? error.message : 'The saved native run cannot be reused.')
+    })
+    rerun = describeRerun(choice, prepared)
+    plan = prepared.ordered.length ? prepared.plan : undefined
+    if (!plan) issues.push({ code: 'empty', message: '所选范围中没有需要重跑的节点。' })
+  }
   const nodes = plan?.orderedNodeIds.map(id => graph.nodes.find(node => node.id === id)!) ?? []
   const modelNodes = nodes.filter(authoringNodeRequiresModel)
   const usesServiceCapacity = modelNodes.some(usesQualityService)
@@ -59,6 +77,7 @@ export async function getMcpNodeRunPlan(owner: Owner, input: Plan) {
     nodes: nodes.map(({ id, title, templateId }) => ({ id, title, templateId })), issues, modelNodes: modelNodes.map(node => node.id),
     estimatedAiCalls: plan?.estimatedAiCalls ?? null, estimatedMaxAiCalls: plan?.estimatedMaxAiCalls ?? null,
     estimatedMaxOutputTokens: usesServiceCapacity ? null : plan?.estimatedMaxOutputTokens ?? null,
+    ...(rerun && { rerun }),
     ...(usesServiceCapacity && { usesServiceCapacity }) }
   return { flow, plan, graph, nodes, detail: { ...detail, planHash: await hashCanonicalValue(detail), localExecution: !!plan && modelNodes.length === 0,
     fieldModelExecution: !!plan && modelNodes.length > 0 && modelNodes.every(fieldProducerNodeV1),
@@ -157,7 +176,7 @@ export async function previewMcpNodeRun(owner: Owner, input: Start, modelExecuti
       : 'The selected branch requires separate model authorization.')
   }
   const models = modelExecution ? await planNodeModelApprovals(owner, prepared.flow.worldGroupId ?? null, prepared.graph, prepared.nodes) : []
-  const review: NodeFlowReview = { label: prepared.flow.name, action: 'run', after: { ...prepared.detail,
+  const review: NodeFlowReview = { label: prepared.flow.name, action: input.rerun ? 'rerun' : 'run', after: { ...prepared.detail,
     chapterReviews: models.flatMap(item => item.qualitySource && item.callIndex !== 1 ? [item.qualitySource] : []) },
     models: models.map(({ node, model, provider, destination }) => ({ node, model, provider, destination })) }
   return { ...prepared, plan: prepared.plan, review, models }
@@ -176,7 +195,7 @@ export async function recoverMcpLocalNodeRun(owner: Owner, operationId: string):
   const state = row.status === 'completed' ? (started.modelExecution ? 'candidate_ready' : 'completed')
     : row.status === 'cancelled' ? 'cancelled' : row.status === 'failed' ? 'failed' : 'needs_verification'
   return { state, result: { ...describeNativeRun(row, started.planHash, await hashCanonicalValue(row)),
-    ...(started.resumedFromRevision && { resumedFromRevision: started.resumedFromRevision }) } }
+    ...(started.resumedFromRevision && { resumedFromRevision: started.resumedFromRevision }), ...(started.rerun && { rerun: started.rerun }) } }
 }
 
 export async function startMcpNodeRun(owner: Owner, auth: McpAuthorization, input: Start, operationId: string, approved: NodeModelApproval[] | undefined) {
@@ -187,19 +206,27 @@ export async function startMcpNodeRun(owner: Owner, auth: McpAuthorization, inpu
   }
   const assertCommitAuthority = () => assertWorkspaceCommitAuthority(auth)
   const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '运行节点前', 'manual', owner.project.workspaceUid, { assertCommitAuthority })
-  const result = await runAuthoringGraph({ flow: prepared.flow, targetNodeId: input.targetNodeId, signal: auth.signal, startAuthority: {
-    assertCurrent: async flow => {
-      await assertCommitAuthority()
-      if (await Dexie.waitFor(hashCanonicalValue(flow)) !== input.expectedRevision) throw new McpActionError('conflict', 'The original graph changed before execution.')
+  const rerun = input.rerun
+  const result = await runAuthoringGraph({ flow: prepared.flow, targetNodeId: input.targetNodeId, baseRunId: rerun?.runId, signal: auth.signal, startAuthority: {
+    assertCurrent: async (flow, transaction) => {
+      guardMcpTransaction(auth, transaction)
+      await assertWorkspaceCommitAuthority(auth, transaction)
+      if (hashCanonicalValueInTransactionV1(flow) !== input.expectedRevision) throw new McpActionError('conflict', 'The original graph changed before execution.')
     },
-    recordStarted: async saved => {
+    ...(rerun && { rerun: { selection: rerun.mode, assertReviewed(base, checked) {
+      if (hashCanonicalValueInTransactionV1(base) !== rerun.expectedRevision
+        || JSON.stringify(describeRerun(rerun, checked)) !== JSON.stringify(prepared.detail.rerun)) {
+        throw new McpActionError('conflict', 'The original run or native rerun selection changed before execution.')
+      }
+    } } }),
+    recordStarted: async (saved, transaction) => {
       const actualPlan = parseAuthoringExecutionPlan(saved.executionPlanJson)
       if (saved.id === undefined || saved.flowId !== input.flowId || saved.graphSnapshotJson !== safeAuthoringGraphJson(prepared.flow.graphJson)
         || !actualPlan || JSON.stringify(actualPlan) !== JSON.stringify({ ...prepared.plan, createdAt: actualPlan.createdAt })) {
         throw Error('The original native node execution plan could not be verified.')
       }
       await writeMcpSnapshotEditReceipt(owner, auth, snapshotId, { operationId, changedRecords: 1, changeCount: 1, postStateHash: input.planHash,
-        nodeRunStarted: { flowId: input.flowId, runId: saved.id, planHash: input.planHash, ...(modelExecution && { modelExecution }) } })
+        nodeRunStarted: { flowId: input.flowId, runId: saved.id, planHash: input.planHash, ...(modelExecution && { modelExecution }), ...(rerun && { rerun }) } }, transaction)
     },
     authorizeFieldDispatch: approved ? authorizeNodeDispatch(owner, auth, approved, prepared.plan.estimatedMaxAiCalls) : undefined,
     assertMayPersist: transaction => assertWorkspaceCommitAuthority(auth, transaction),

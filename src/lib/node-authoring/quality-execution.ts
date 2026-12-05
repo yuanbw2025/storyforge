@@ -76,7 +76,7 @@ export async function executeQualityAuthoringNodeV1(input: DomainExecutionInput)
   sourceKeys: binding.sourceKeys, sourceHash: binding.sourceHash, sourceEvidence: binding }
 }
 
-export async function isQualityAuthoringReportCurrentV1(input: { projectId: number; worldGroupId: number | null; node: AuthoringNodeInstance; reportHash: string; mode: 'quality' | 'style' | 'readability' }) {
+export async function isQualityAuthoringReportCurrentV1(input: { projectId: number; scope?: WorkspaceScope; worldGroupId: number | null; node: AuthoringNodeInstance; reportHash: string; mode: 'quality' | 'style' | 'readability' }) {
   const { scope, chapter } = await resolveQualityAuthoringChapterV1(input)
   const result = await readLatestWholeChapterQualityReviewV1({ scope, chapterId: chapter.id!, mode: input.mode })
   return result?.current === true && result.report.artifactHash === input.reportHash

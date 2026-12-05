@@ -13372,6 +13372,144 @@ test('MCP pauses a native node run and cancels a separate active execution by id
   }
 })
 
+test('MCP reruns the native stale selection and reuses unchanged model results', async ({ page }) => {
+  test.setTimeout(85_000)
+  const baseUrl = 'https://storyforge-node-rerun.invalid/v1'
+  const model = 'storyforge-node-rerun-fixture'
+  const originalTheme = '守灯人第一次相信失约的人。'
+  const newTheme = '守灯人让陌生人决定归船的航线。'
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'node-rerun-fixture-only', model, baseUrl,
+      maxTokens: 4096, temperature: 0 }))
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 64_000)
+  const requests: string[] = []
+  await page.route(baseUrl + '/chat/completions', route => {
+    const body = route.request().postDataJSON() as { model: string; messages: { content: string }[] }
+    expect(body.model).toBe(model)
+    requests.push(body.messages.map(item => item.content).join('\n'))
+    const value = requests.length === 1 ? originalTheme : newTheme
+    return route.fulfill({ json: { choices: [{ message: { content: JSON.stringify({ field: 'theme', value }) }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 12, completion_tokens: 18, total_tokens: 30 } } })
+  })
+  await openHome(page)
+  const { projectId } = await createFixture(page, 'independent-work', '原节点结果在重跑后仍可查')
+  const { flowId, runId, themeId, composeId, originalRow } = await page.evaluate(async projectId => {
+    const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+    const { db } = await load<typeof import('../../src/lib/db/schema')>('/storyforge/src/lib/db/schema.ts')
+    const { useNodeFlowStore } = await load<typeof import('../../src/stores/node-flow')>('/storyforge/src/stores/node-flow.ts')
+    const { AUTHORING_NODE_BY_ID, instantiateAuthoringNode } = await load<typeof import('../../src/lib/node-authoring/catalog')>('/storyforge/src/lib/node-authoring/catalog.ts')
+    const { emptyAuthoringGraph } = await load<typeof import('../../src/lib/node-authoring/contracts')>('/storyforge/src/lib/node-authoring/contracts.ts')
+    const { runAuthoringGraph } = await load<typeof import('../../src/lib/node-authoring/executor')>('/storyforge/src/lib/node-authoring/executor.ts')
+    const theme = instantiateAuthoringNode(AUTHORING_NODE_BY_ID.get('story.theme')!, 0, 'rerun-theme')
+    theme.config.candidateCount = 1
+    const compose = instantiateAuthoringNode(AUTHORING_NODE_BY_ID.get('processor.compose')!, 1, 'rerun-compose')
+    compose.config.template = '原整理：{{context}}'
+    const flowId = await useNodeFlowStore.getState().createFlow(projectId, null, { graph: { ...emptyAuthoringGraph(), nodes: [theme, compose], edges: [
+      { id: 'rerun-original-edge', sourceNodeId: theme.id, sourcePortId: 'candidate', targetNodeId: compose.id, targetPortId: 'context' },
+    ] } })
+    const { run } = await runAuthoringGraph({ flow: (await db.nodeFlows.get(flowId))! })
+    return { flowId, runId: run.id!, themeId: theme.id, composeId: compose.id, originalRow: (await db.nodeRuns.get(run.id!))! }
+  }, projectId)
+  expect(originalRow.status).toBe('completed')
+  expect(requests).toHaveLength(1)
+  await page.goto('./home/settings?project=' + projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const readRun = (id: number) => page.evaluate(async id => {
+    const dbPath = '/storyforge/src/lib/db/schema.ts'
+    const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+    return db.nodeRuns.get(id)
+  }, id)
+  const runs = async () => (await invoke(client, 'node_run_list', { flowId })).result?.runs as { runId: number; expectedRevision: string }[]
+  const canvas = async () => {
+    const flow = ((await invoke(client, 'node_flow_list')).result?.flows as { flowId: number; expectedRevision: string }[])
+      .find(row => row.flowId === flowId)!
+    return { flowId, expectedRevision: flow.expectedRevision }
+  }
+  const edit = async (nodeId: string, parameter: string, value: string, requestKey: string) => {
+    const pending = await invoke(client, 'node_flow_edit', { ...await canvas(), requestKey, edit: { kind: 'set-parameter', nodeId, parameter, value } })
+    expect(pending.state).toBe('awaiting_author')
+    await approve()
+    await waitForOperation(client, pending.operationId!, 'committed')
+  }
+  try {
+    const baseline = { mode: 'stale', runId, expectedRevision: (await runs())[0].expectedRevision }
+    const empty = await invoke(client, 'node_run_plan', { ...await canvas(), rerun: baseline })
+    expect(empty, JSON.stringify(empty)).toMatchObject({ state: 'available' })
+    expect(empty.result).toMatchObject({ localExecution: false, nodes: [], issues: [{ code: 'empty' }] })
+    await edit(composeId, 'template', '新整理：{{context}}', 'update-native-node-for-stale-local-rerun')
+    const localArgs = { ...await canvas(), rerun: baseline }
+    const local = await invoke(client, 'node_run_plan', localArgs)
+    expect(local.result).toMatchObject({ localExecution: true, estimatedAiCalls: 0, nodes: [{ id: composeId }],
+      rerun: { ...baseline, requested: [{ id: composeId, reasons: ['config-updated'] }], reusedNodeIds: [themeId] } })
+    expect((await invoke(client, 'node_run_plan', { ...localArgs, rerun: { ...baseline, expectedRevision: '0'.repeat(64) } })).state).toBe('conflict')
+    const startLocal = (requestKey: string) => invoke(client, 'node_run_start', { ...localArgs, planHash: local.result?.planHash, requestKey })
+    const failing = await startLocal('rollback-native-stale-node-run-admission')
+    expect(failing.state).toBe('awaiting_author')
+    await page.evaluate(async () => {
+      const dbPath = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+      const fail = (changes: { authorEditReceipt?: { nodeRunStarted?: { rerun?: unknown } } }) => {
+        if (!changes.authorEditReceipt?.nodeRunStarted?.rerun) return
+        db.snapshots.hook('updating').unsubscribe(fail)
+        throw new Error('isolated rerun admission failure')
+      }
+      db.snapshots.hook('updating', fail)
+    })
+    await approve()
+    await waitForOperation(client, failing.operationId!, 'needs_verification')
+    expect((await runs()).map(item => item.runId)).toEqual([runId])
+    expect(requests).toHaveLength(1)
+    const running = await startLocal('run-native-stale-local-node-with-existing-model')
+    expect(running.state).toBe('awaiting_author')
+    await approve()
+    const finished = await waitForOperation(client, running.operationId!, 'completed')
+    expect(finished.result).toMatchObject({ rerun: baseline, status: 'completed', runId: expect.any(Number) })
+    expect(finished.result?.runId).not.toBe(runId)
+    const localRow = (await readRun(finished.result?.runId as number))!
+    const originalCandidate = JSON.parse(originalRow.nodeResultsJson)[themeId]
+    expect(JSON.parse(originalCandidate.output)).toEqual({ field: 'theme', value: originalTheme })
+    expect(JSON.parse(localRow.nodeResultsJson)[themeId]).toEqual(originalCandidate)
+    expect(JSON.parse(localRow.nodeResultsJson)[composeId].output).toBe('新整理：' + originalCandidate.output)
+    expect(JSON.parse(localRow.inputSnapshotsJson)[themeId]).toEqual(JSON.parse(originalRow.inputSnapshotsJson)[themeId])
+    expect(await readRun(runId)).toEqual(originalRow)
+    await simulateMcpReplyLoss(page, running.operationId!)
+    expect((await waitForOperation(client, running.operationId!, 'completed')).result).toEqual(finished.result)
+    const targetArgs = { ...localArgs, targetNodeId: composeId, rerun: { ...baseline, mode: 'target' } }
+    const target = await invoke(client, 'node_run_plan', targetArgs)
+    expect(target.result).toMatchObject({ localExecution: true, nodes: [{ id: composeId }], rerun: { mode: 'target', reusedNodeIds: [themeId] } })
+    const targetRun = await invoke(client, 'node_run_start', { ...targetArgs, planHash: target.result?.planHash, requestKey: 'rerun-one-native-target-with-fresh-upstream' })
+    expect(targetRun.state).toBe('awaiting_author')
+    await approve()
+    const completedTarget = await waitForOperation(client, targetRun.operationId!, 'completed')
+    const targetRow = (await readRun(completedTarget.result?.runId as number))!
+    expect(completedTarget.result?.rerun).toEqual(targetArgs.rerun)
+    expect(JSON.parse(targetRow.nodeResultsJson)[composeId].output).toBe('新整理：' + originalCandidate.output)
+
+    await edit(themeId, 'request', '只改后来人掌灯的决定', 'update-native-node-for-stale-model-rerun')
+    const modelArgs = { ...await canvas(), rerun: baseline }
+    const modelPlan = await invoke(client, 'node_run_plan', modelArgs)
+    expect(modelPlan.result).toMatchObject({ authorizedModelExecution: true, nodes: [{ id: themeId }, { id: composeId }], modelNodes: [themeId], estimatedAiCalls: 1 })
+    expect((await invoke(client, 'node_run_plan', { ...modelArgs, targetNodeId: composeId, rerun: { ...baseline, mode: 'target' } })).state).toBe('conflict')
+    const modelRun = await invoke(client, 'node_run_model_start', { ...modelArgs, planHash: modelPlan.result?.planHash, requestKey: 'run-native-stale-model-node-with-new-input' })
+    expect(modelRun.state).toBe('awaiting_author')
+    await expect(dialog).toContainText(model)
+    expect(requests).toHaveLength(1)
+    await approve()
+    const regenerated = await waitForOperation(client, modelRun.operationId!, 'candidate_ready')
+    const regeneratedRow = (await readRun(regenerated.result?.runId as number))!
+    const regeneratedCandidates = JSON.parse(regeneratedRow.nodeResultsJson)
+    expect(JSON.parse(regeneratedCandidates[themeId].output)).toEqual({ field: 'theme', value: newTheme })
+    expect(regeneratedCandidates[composeId].output).toBe('新整理：' + regeneratedCandidates[themeId].output)
+    expect(requests).toHaveLength(2)
+    expect(requests[1]).toContain('只改后来人掌灯的决定')
+    expect(await readRun(runId)).toEqual(originalRow)
+  } finally { await client.close() }
+})
+
 test('MCP resumes the exact native node checkpoint with its remaining approved model', async ({ page }) => {
   test.setTimeout(85_000)
   const baseUrl = 'https://storyforge-node-resume.invalid/v1'

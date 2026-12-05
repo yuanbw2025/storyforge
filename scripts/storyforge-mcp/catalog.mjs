@@ -212,6 +212,8 @@ const storyArcModelAction = z.discriminatedUnion('operation', [
   z.strictObject({ operation: z.literal('sort-events'), arcId: id, expectedRevision: hash, stageId: storyStageId }),
 ])
 const nativeNodeKey = z.string().min(1).max(180)
+const nodeExecutionChoice = { flowId: id, expectedRevision: hash, targetNodeId: nativeNodeKey.optional(),
+  rerun: z.strictObject({ mode: z.enum(['stale', 'target']), runId: id, expectedRevision: hash }).optional() }
 const canvasPosition = z.strictObject({ x: z.number().finite(), y: z.number().finite() })
 const canvasSelection = minimum => z.array(nativeNodeKey).min(minimum).refine(ids => new Set(ids).size === ids.length)
 const nodeContextFieldKey = z.string().min(1).max(400)
@@ -1843,14 +1845,14 @@ const registry = Object.freeze({
     'Read the native history for the selected flow. Original run parts are disclosed separately after exact approval.',
     { flowId: id, afterRunId: id.optional() }, { readOnlyHint: true }),
   storyforge_node_run_plan: tool(workspace, 'Preview the native node execution plan',
-    'Check the selected graph revision and optional target node. Read the native ancestor order, validation issues and the model-call estimate before author approval.',
-    { flowId: id, expectedRevision: hash, targetNodeId: nativeNodeKey.optional() }, { readOnlyHint: true }),
+    'Check the exact graph revision. Preview a new run or select a saved run for stale-node rerun or target rerun with eligible upstream results. Read the node order, reused nodes and model-call estimate before author approval.',
+    nodeExecutionChoice, { readOnlyHint: true }),
   storyforge_node_run_start: tool(author, 'Run the approved local node plan',
-    'Run all selected local nodes, or a target and its ancestors, using the native executor. Only plans with no model dispatch are accepted. Obtain the actual native run identity and result state.',
-    { requestKey, flowId: id, expectedRevision: hash, targetNodeId: nativeNodeKey.optional(), planHash: hash }, { destructiveHint: false }),
+    'Run the approved native plan, including local reruns against a saved run. The plan must have zero model dispatch. Obtain the new native run identity and result state.',
+    { requestKey, ...nodeExecutionChoice, planHash: hash }, { destructiveHint: false }),
   storyforge_node_run_model_start: tool(author, 'Run an approved native model branch',
-    'Review the exact branch and model connections. Supported nodes call native durable producers for story core, worldview, whole-chapter review, scoped revision and recheck.',
-    { requestKey, flowId: id, expectedRevision: hash, targetNodeId: nativeNodeKey.optional(), planHash: hash }, { destructiveHint: false }),
+    'Review the exact branch or rerun selection and model connections. Supported nodes call native durable producers for story core, worldview, whole-chapter review, scoped revision and recheck.',
+    { requestKey, ...nodeExecutionChoice, planHash: hash }, { destructiveHint: false }),
   storyforge_node_run_recover: tool(author, 'Recover the original native node run',
     'After confirmation, recover already recorded results or an existing checkpoint on the same run. The recovery uses saved native evidence without dispatching model requests.',
     { requestKey, flowId: id, flowRevision: hash, runId: id, expectedRevision: hash }, { destructiveHint: false }),

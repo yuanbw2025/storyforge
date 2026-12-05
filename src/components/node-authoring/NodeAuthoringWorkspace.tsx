@@ -70,7 +70,7 @@ import CreativeArtifactSummary from '../agent/CreativeArtifactSummary'
 import { buildAuthoringOverviewGraph } from '../../lib/node-authoring/overview'
 import { buildAuthoringCreationChainGraph } from '../../lib/node-authoring/creation-chain'
 import { compareCandidateVariants } from '../../lib/node-authoring/candidate-diff'
-import { inspectAuthoringGraphFreshness, type AuthoringFreshnessMap } from '../../lib/node-authoring/freshness'
+import { inspectAuthoringGraphFreshness, staleAuthoringNodeIdsV1, type AuthoringFreshnessMap } from '../../lib/node-authoring/freshness'
 import {
   alignAuthoringNodes,
   autoLayoutAuthoringGraph,
@@ -840,7 +840,7 @@ export default function NodeAuthoringWorkspace(props: { project: Project; worldG
     if (issue) { toast.error(issue.message); return }
     changeGraph(next); setSelectedNodeId(node.id); setSelectedNodeIds([node.id]); setConnection(null); setMenu(null)
   }
-  const staleNodeIds = useMemo(() => new Set(Object.values(freshness).filter(item => candidates[item.nodeId]?.status !== 'rejected' && (item.status === 'stale' || item.status === 'never-run' || item.status === 'blocked')).map(item => item.nodeId)), [freshness, candidates])
+  const staleNodeIds = useMemo(() => staleAuthoringNodeIdsV1(freshness, candidates), [freshness, candidates])
   const graphDiff = useMemo(() => compareAuthoringGraphs(savedGraph, graph), [savedGraph, graph])
   const runGraph = async (targetNodeId?: string, mode: 'normal' | 'stale' | 'resume' = 'normal') => {
     if (!canAuthor) { toast.error('节点创作尚未开放；已保存内容可以只读查看。'); return }

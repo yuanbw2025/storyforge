@@ -70,7 +70,8 @@ export interface SnapshotAuthorEditReceiptV1 {
   characterRevisionSelection?: { runId: number; candidateHash: string; outlineNodeIds: number[] }
   nodeFlowChange?: { flowId: number; action: 'create' | 'edit' | 'remove'; nodeId?: string; edgeId?: string; groupId?: string; copiedNodeIds?: string[];
     officialTemplateId?: string; affected?: { table: string; id: number; action: 'delete' | 'detach' }[] }
-  nodeRunStarted?: { flowId: number; runId: number; planHash: string; modelExecution?: boolean; resumedFromRevision?: string }
+  nodeRunStarted?: { flowId: number; runId: number; planHash: string; modelExecution?: boolean; resumedFromRevision?: string;
+    rerun?: { mode: 'stale' | 'target'; runId: number; expectedRevision: string } }
   nodeRunRecovered?: { flowId: number; runId: number; previousRevision: string; status: import('./node-flow').NodeRunStatus;
     pendingNodeIds: string[]; changed: boolean }
   nodeCandidateChange?: { flowId: number; runId: number; nodeId: string; action: 'revise' | 'adopt' | 'reject'; candidateHash: string;

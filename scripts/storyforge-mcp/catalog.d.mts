@@ -624,7 +624,8 @@ export interface McpToolArguments {
   storyforge_node_legacy_workflow_preview: { workflowId: number; workflowRevision: string; worldGroupId?: number }
   storyforge_node_legacy_workflow_copy: RequestKey & McpToolArguments['storyforge_node_legacy_workflow_preview'] & { previewHash: string }
   storyforge_node_run_list: { flowId: number; afterRunId?: number }
-  storyforge_node_run_plan: ExpectedRevision & { flowId: number; targetNodeId?: string }
+  storyforge_node_run_plan: ExpectedRevision & { flowId: number; targetNodeId?: string;
+    rerun?: ExpectedRevision & { mode: 'stale' | 'target'; runId: number } }
   storyforge_node_run_start: RequestKey & McpToolArguments['storyforge_node_run_plan'] & { planHash: string }
   storyforge_node_run_model_start: McpToolArguments['storyforge_node_run_start']
   storyforge_node_run_recover: RequestKey & ExpectedRevision & { flowId: number; flowRevision: string; runId: number }

@@ -47,7 +47,7 @@ import { confirmNodeFieldAdoptionIntentV1, commitNodeFieldBusinessV1,
 import { withAgentRunMutationLockV1 } from '../agent/run/event-store'
 import { authoringDomainActionBindingV1 } from './domain-action-registry'
 import { rejectQualityAuthoringRevisionV1 } from './quality-execution'
-import { authoringCanonReadBudgetV1, inspectAuthoringGraphFreshness } from './freshness'
+import { authoringCanonReadBudgetV1, inspectAuthoringGraphFreshness, staleAuthoringNodeIdsV1 } from './freshness'
 import { appendAuthoringRunStopReceipt, createAuthoringRunControl } from './run-control'
 import { assertRecordInScope, assertWorkContentRevisionRowInTransactionV1, readOwnedRows, resolveReadScope, resolveScopeLike, scopeTransactionTables, stampNewRecord } from '../workspace/scope'
 
@@ -1344,6 +1344,58 @@ export function prepareAuthoringResumeV1(input: { run: NodeRunRecord; graph: Aut
   return { snapshots, candidates, ordered, plan: { ...previousPlan, pendingNodeIds: ordered.map(node => node.id) } }
 }
 
+/** Compare saved evidence and determine the native rerun order without writing or dispatching. */
+export async function prepareAuthoringRerunV1(input: {
+  scope: WorkspaceScope; flow: NodeFlow; base: NodeRunRecord; graph: AuthoringNodeGraph;
+  targetNodeId?: string | null; runNodeIds?: ReadonlySet<string>; selection?: 'stale' | 'target'
+}) {
+  const { scope, flow, base, graph, targetNodeId } = input
+  if (base.id == null || base.flowId !== flow.id || !await assertRecordInScope(scope, 'nodeRuns', base, { owner: 'work' })) {
+    throw new Error('过期重跑基线不存在或不属于当前节点图。')
+  }
+  if (input.selection && base.status === 'running') throw new Error('请先停止或恢复原运行，再核对重跑。')
+  const basePlan = parseAuthoringExecutionPlan(base.executionPlanJson)
+  if (!basePlan || (!executionGraphMatches(basePlan.graphHash, graph) && (!(input.runNodeIds || input.selection) || !base.graphSnapshotJson))) {
+    throw new Error('节点图已变化，不能复用旧运行候选；请开始一次新的运行。')
+  }
+  const { snapshots, candidates } = parseRunMaps(base)
+  const branch = topologicalAuthoringOrder(graph, targetNodeId)
+  const checkingSavedEvidence = input.selection || input.runNodeIds
+  const freshness = checkingSavedEvidence ? await inspectAuthoringGraphFreshness({ flow, scope, snapshots, candidates }) : {}
+  const selected = input.selection === 'stale' ? staleAuthoringNodeIdsV1(freshness, candidates)
+    : input.selection === 'target' && targetNodeId ? new Set([targetNodeId]) : input.runNodeIds
+  const requested = branch.filter(node => !selected || selected.has(node.id))
+  const rerunNodes = new Set(requested.map(node => node.id))
+  if (selected && requested.length) {
+    const originalGraph = parseAuthoringGraph(base.graphSnapshotJson ?? flow.graphJson)
+    for (const upstream of branch.filter(node => !rerunNodes.has(node.id))) {
+      const refreshLocal = canRefreshAuthoringNodeLocally(upstream)
+      const candidate = candidates[upstream.id], current = freshness[upstream.id]
+      if ((!refreshLocal && !candidate) || !originalGraph.nodes.some(node => node.id === upstream.id)
+        || authoringExecutionGraphHash(authoringExecutionSubgraph(originalGraph, upstream.id)) !== authoringExecutionGraphHash(authoringExecutionSubgraph(graph, upstream.id))
+        || (!refreshLocal && current?.status !== 'fresh'
+          && !(candidate.status === 'adopted' && candidate.canonReceipt && current?.reasons.every(reason => reason === 'upstream-stale')))) {
+        throw new Error(`要复用的上游节点、连线或来源已变化；请先重新运行上游。（${upstream.title}：${current?.reasons.join('、') || '节点结构变化'}）`)
+      }
+      // Refresh local Canon and controls instead of consuming their old payloads.
+      if (refreshLocal) rerunNodes.add(upstream.id)
+    }
+  }
+  const ordered = branch.filter(node => rerunNodes.has(node.id))
+  if (input.selection && ordered.some(fieldProducerNodeV1)) {
+    const producers = await db.agentRuns.where('workId').equals(scope.workId)
+      .filter(row => row.nodeRunId === base.id && !!row.nodeProducerNodeId && rerunNodes.has(row.nodeProducerNodeId)).toArray()
+    if (producers.some(row => ['running', 'paused', 'recovering', 'recovery_required', 'verifying'].includes(row.status))) {
+      throw new Error('所选节点的原模型结果尚待核验；请先恢复原运行。')
+    }
+  }
+  return { snapshots, candidates, ordered, plan: buildAuthoringExecutionPlan({ graph, targetNodeId, runNodeIds: rerunNodes }),
+    requested: requested.map(({ id }) => ({ id, reasons: freshness[id]?.reasons ?? [] })),
+    reusedNodeIds: branch.filter(node => !rerunNodes.has(node.id)).map(node => node.id) }
+}
+
+type AuthoringPreparedRerun = Awaited<ReturnType<typeof prepareAuthoringRerunV1>>
+
 export async function runAuthoringGraph(input: {
   flow: NodeFlow
   targetNodeId?: string | null
@@ -1355,8 +1407,9 @@ export async function runAuthoringGraph(input: {
   signal?: AbortSignal
   onUpdate?: (update: AuthoringRunUpdate) => void
   startAuthority?: {
-    assertCurrent: (flow: NodeFlow) => Promise<void>
-    recordStarted: (run: NodeRunRecord) => Promise<void>
+    rerun?: { selection: 'stale' | 'target'; assertReviewed: (run: NodeRunRecord, rerun: AuthoringPreparedRerun) => void }
+    assertCurrent: (flow: NodeFlow, transaction: Transaction) => Promise<void>
+    recordStarted: (run: NodeRunRecord, transaction: Transaction) => Promise<void>
     authorizeFieldDispatch?: AuthorizeFieldDispatch
     assertMayPersist?: (transaction?: Transaction) => Promise<void>
   }
@@ -1373,7 +1426,9 @@ export async function runAuthoringGraph(input: {
 async function runOwnedAuthoringGraph(input: Parameters<typeof runAuthoringGraph>[0], control: ReturnType<typeof createAuthoringRunControl>): Promise<AuthoringRunUpdate> {
   if (input.flow.id == null) throw new Error('请先保存节点图。')
   const { startAuthority, resumeAuthority } = input
-  if (startAuthority && (input.resumeRunId != null || input.baseRunId != null)) throw new Error('所选运行授权仅用于新建运行。')
+  if (startAuthority && (input.resumeRunId != null || Boolean(startAuthority.rerun) !== (input.baseRunId != null))) {
+    throw new Error('所选运行授权必须匹配这次新运行或重跑。')
+  }
   if (resumeAuthority && input.resumeRunId == null) throw new Error('续跑授权必须绑定原生运行断点。')
   const { authorizeFieldDispatch, assertMayPersist } = startAuthority ?? resumeAuthority ?? {}
   const scope = await resolveScopeLike(input.flow.projectId)
@@ -1389,8 +1444,6 @@ async function runOwnedAuthoringGraph(input: Parameters<typeof runAuthoringGraph
   let ordered = topologicalAuthoringOrder(graph, targetNodeId)
   if (input.runNodeIds) ordered = ordered.filter(node => input.runNodeIds?.has(node.id))
   if (!ordered.length) throw new Error('本次执行计划没有需要运行的节点。')
-  if (startAuthority && ordered.some(node => authoringNodeRequiresModel(node)
-    && (!authorizeFieldDispatch || !supportsAuthoringModelApprovalV1(node)))) throw new Error('所选节点需要对应的模型授权。')
   await assertAuthoringWorkProductEntryV1(scope)
   const now = Date.now()
   let plan = buildAuthoringExecutionPlan({
@@ -1456,62 +1509,48 @@ async function runOwnedAuthoringGraph(input: Parameters<typeof runAuthoringGraph
     runId = existing.id!
     run = { ...existing, status: 'running', updatedAt: now, completedAt: null, executionPlanJson: JSON.stringify(plan) }
   } else {
-    if (input.baseRunId != null) {
-      const base = await db.nodeRuns.get(input.baseRunId)
-      if (!base || base.flowId !== input.flow.id
-        || !await assertRecordInScope(scope, 'nodeRuns', base, { owner: 'work' })) {
-        throw new Error('过期重跑基线不存在或不属于当前节点图。')
+    const prepareRow = async (flow: NodeFlow, transaction?: Transaction) => {
+      if (input.baseRunId != null) {
+        const runs = transaction?.table<NodeRunRecord, number>(db.nodeRuns.name) ?? db.nodeRuns
+        const base = await runs.get(input.baseRunId)
+        if (!base) throw new Error('过期重跑基线不存在或不属于当前节点图。')
+        const prepared = await prepareAuthoringRerunV1({ scope, flow, base, graph, targetNodeId,
+          runNodeIds: input.runNodeIds, selection: startAuthority?.rerun?.selection })
+        startAuthority?.rerun?.assertReviewed(base, prepared)
+        ;({ snapshots, candidates, ordered, plan } = prepared)
+        if (!ordered.length) throw new Error('本次执行计划没有需要运行的节点。')
       }
-      const basePlan = parseAuthoringExecutionPlan(base.executionPlanJson)
-      if (!basePlan || (!executionGraphMatches(basePlan.graphHash, graph) && (!input.runNodeIds || !base.graphSnapshotJson))) {
-        throw new Error('节点图已变化，不能复用旧运行候选；请开始一次新的运行。')
-      }
-      ;({ snapshots, candidates } = parseRunMaps(base))
-      if (input.runNodeIds) {
-        const originalGraph = parseAuthoringGraph(base.graphSnapshotJson ?? input.flow.graphJson)
-        const freshness = await inspectAuthoringGraphFreshness({ flow: input.flow, snapshots, candidates })
-        const runNodeIds = new Set(input.runNodeIds)
-        for (const upstream of topologicalAuthoringOrder(graph, targetNodeId).filter(node => !input.runNodeIds!.has(node.id))) {
-          const refreshLocal = canRefreshAuthoringNodeLocally(upstream)
-          if ((!refreshLocal && !candidates[upstream.id]) || !originalGraph.nodes.some(node => node.id === upstream.id)
-            || authoringExecutionGraphHash(authoringExecutionSubgraph(originalGraph, upstream.id)) !== authoringExecutionGraphHash(authoringExecutionSubgraph(graph, upstream.id))
-            || (!refreshLocal && freshness[upstream.id]?.status !== 'fresh'
-              && !(candidates[upstream.id].status === 'adopted' && candidates[upstream.id].canonReceipt
-                && freshness[upstream.id]?.reasons.every(reason => reason === 'upstream-stale')))) {
-            throw new Error(`要复用的上游节点、连线或来源已变化；请先重新运行上游。（${upstream.title}：${freshness[upstream.id]?.reasons.join('、') || '节点结构变化'}）`)
-          }
-          // Explicitly starting a downstream run rereads registered Canon without
-          // model calls. Never label an old source payload as the current Canon.
-          if (refreshLocal) runNodeIds.add(upstream.id)
-        }
-        ordered = topologicalAuthoringOrder(graph, targetNodeId).filter(node => runNodeIds.has(node.id))
-        plan = buildAuthoringExecutionPlan({ graph, targetNodeId, runNodeIds })
-      }
+      return stampNewRecord(scope, 'nodeRuns', {
+        projectId: input.flow.projectId, flowId: input.flow.id, status: 'running',
+        inputSnapshotsJson: JSON.stringify(snapshots), nodeResultsJson: JSON.stringify(candidates),
+        executionPlanJson: JSON.stringify(plan), graphSnapshotJson: safeAuthoringGraphJson(input.flow.graphJson),
+        startedAt: now, updatedAt: now, completedAt: null,
+      } as NodeRunRecord, { owner: 'work' })
     }
-    const row = stampNewRecord(scope, 'nodeRuns', {
-      projectId: input.flow.projectId,
-      flowId: input.flow.id,
-      status: 'running',
-      inputSnapshotsJson: JSON.stringify(snapshots),
-      nodeResultsJson: JSON.stringify(candidates),
-      executionPlanJson: JSON.stringify(plan),
-      graphSnapshotJson: safeAuthoringGraphJson(input.flow.graphJson),
-      startedAt: now,
-      updatedAt: now,
-      completedAt: null,
-    } as NodeRunRecord, { owner: 'work' }) as NodeRunRecord
-    runId = startAuthority ? await db.transaction('rw', scopeTransactionTables(db.nodeFlows, db.nodeRuns, db.snapshots), async () => {
-      const current = await db.nodeFlows.get(input.flow.id!)
-      if (!current || !await assertRecordInScope(scope, 'nodeFlows', current, { owner: 'work' })
-        || input.signal?.aborted) throw new Error('原生节点图或运行授权已变化。')
-      await startAuthority.assertCurrent(current)
-      const id = await db.nodeRuns.add(row) as number
-      const saved = await db.nodeRuns.get(id)
-      if (!saved || saved.flowId !== current.id || !await assertRecordInScope(scope, 'nodeRuns', saved, { owner: 'work' })) throw new Error('原生节点运行未能回读。')
-      await Dexie.Promise.resolve(startAuthority.recordStarted(saved))
-      return id
-    }) : await db.nodeRuns.add(row) as number
-    run = { ...row, id: runId }
+    if (startAuthority) {
+      const tables = startAuthority.rerun ? [...new Set([...authoringResumeTables(true), db.snapshots])]
+        : scopeTransactionTables(db.nodeFlows, db.nodeRuns, db.snapshots)
+      run = await db.transaction('rw', tables, async transaction => {
+        const current = await db.nodeFlows.get(input.flow.id!)
+        if (!current || !await assertRecordInScope(scope, 'nodeFlows', current, { owner: 'work' })
+          || input.signal?.aborted) throw new Error('原生节点图或运行授权已变化。')
+        await startAuthority.assertCurrent(current, transaction)
+        const row = await prepareRow(current, transaction)
+        if (ordered.some(node => authoringNodeRequiresModel(node)
+          && (!authorizeFieldDispatch || !supportsAuthoringModelApprovalV1(node)))) throw new Error('所选节点需要对应的模型授权。')
+        const runs = transaction.table<NodeRunRecord, number>(db.nodeRuns.name)
+        const id = await runs.add(row)
+        const saved = await runs.get(id)
+        if (!saved || saved.flowId !== current.id || !await assertRecordInScope(scope, 'nodeRuns', saved, { owner: 'work' })) throw new Error('原生节点运行未能回读。')
+        await startAuthority.recordStarted(saved, transaction)
+        return saved
+      })
+      runId = run.id!
+    } else {
+      const row = await prepareRow(input.flow)
+      runId = await db.nodeRuns.add(row) as number
+      run = { ...row, id: runId }
+    }
   }
   const emit = (nextRun: NodeRunRecord) => input.onUpdate?.({ run: nextRun, snapshots: { ...snapshots }, candidates: { ...candidates } })
   control.register(scope, input.flow.id, runId)

@@ -26,6 +26,12 @@ export interface AuthoringNodeFreshness {
 
 export type AuthoringFreshnessMap = Record<string, AuthoringNodeFreshness>
 
+export function staleAuthoringNodeIdsV1(freshness: AuthoringFreshnessMap, candidates: AuthoringCandidateMap): ReadonlySet<string> {
+  return new Set(Object.values(freshness)
+    .filter(item => item.status !== 'fresh' && candidates[item.nodeId]?.status !== 'rejected')
+    .map(item => item.nodeId))
+}
+
 /** The same local Canon read budget is used at execution and at verification. */
 export function authoringCanonReadBudgetV1(node: AuthoringNodeInstance): number {
   const value = node.config.contextBudget
@@ -80,12 +86,12 @@ export async function inspectAuthoringGraphFreshness(input: {
     const reasons: AuthoringFreshnessReason[] = []
     if (candidate.domain?.kind === 'quality-review') {
       try {
-        if (!await isQualityAuthoringReportCurrentV1({ projectId: input.flow.projectId, worldGroupId: input.flow.worldGroupId ?? null, node, mode: candidate.domain.mode, reportHash: candidate.domain.reportHash })) reasons.push('source-updated')
+        if (!await isQualityAuthoringReportCurrentV1({ projectId: input.flow.projectId, scope, worldGroupId: input.flow.worldGroupId ?? null, node, mode: candidate.domain.mode, reportHash: candidate.domain.reportHash })) reasons.push('source-updated')
       } catch { reasons.push('source-missing') }
     }
     if (candidate.domain?.kind === 'quality-revision') {
       try {
-        const { chapter, view } = await readQualityAuthoringRevisionV1({ projectId: input.flow.projectId, worldGroupId: input.flow.worldGroupId ?? null, node, domain: candidate.domain })
+        const { chapter, view } = await readQualityAuthoringRevisionV1({ projectId: input.flow.projectId, scope, worldGroupId: input.flow.worldGroupId ?? null, node, domain: candidate.domain })
         if (!view.current && !(view.state === 'completed' && chapter.content === view.draft.contentHtml)) reasons.push('source-updated')
       } catch { reasons.push('source-missing') }
     }
