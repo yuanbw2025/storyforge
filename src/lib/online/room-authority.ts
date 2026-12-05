@@ -124,6 +124,13 @@ export interface OnlineRoomCommandReceiptV1 {
   duplicate: boolean;
 }
 
+export interface OnlineRoomCommandEvidenceV1 {
+  requestId: string;
+  acceptedSequence: number;
+  eventType: string;
+  resultingStateHash: string;
+}
+
 interface StoredRoomEventV1 extends OnlineRoomDomainEventV1 {
   sequence: number;
   createdAt: number;
@@ -699,10 +706,7 @@ export class AuthoritativeOnlineRoomV1 {
     signReviewedInvite?: OnlineRoomReviewedInviteSignerV1;
   }): Promise<OnlineRoomReviewedInviteReceiptV1 | null> {
     return this.withRoomLock(async () => {
-      const snapshot = await this.persistence?.load(this.roomId);
-      if (this.persistence && !snapshot) fail('room_not_found', '在线房间不存在');
-      const latest = snapshot && snapshot.revision !== this.revision ? snapshot : undefined;
-      if (latest) await verifyOnlineRoomSnapshotV1(latest, this.roomId);
+      const latest = await this.readNewerSnapshot();
       const gm = await this.authenticate(input.gmMemberId, input.gmAuthToken, latest?.members);
       if (gm.role !== 'gm') fail('forbidden', '只有当前主持人可查询本人签发的审核邀请');
       const inviteId = await this.reviewedInviteId(gm.memberId, input.requestId);
@@ -710,6 +714,14 @@ export class AuthoritativeOnlineRoomV1 {
       if (invite?.reviewed?.issuerMemberId !== gm.memberId) return null;
       return this.describeReviewedInvite(invite, gm.memberId, input.requestId, input.signReviewedInvite);
     });
+  }
+
+  private async readNewerSnapshot() {
+    const snapshot = await this.persistence?.load(this.roomId);
+    if (this.persistence && !snapshot) fail('room_not_found', '在线房间不存在');
+    if (!snapshot || snapshot.revision === this.revision) return undefined;
+    await verifyOnlineRoomSnapshotV1(snapshot, this.roomId);
+    return snapshot;
   }
 
   private async reviewedInviteId(issuerMemberId: string, requestId: string) {
@@ -920,6 +932,18 @@ export class AuthoritativeOnlineRoomV1 {
         receipt: structuredClone(receipt),
       });
       return receipt;
+    });
+  }
+
+  async readCommandEvidence(input: { memberId: string; authToken: string; requestId: string }): Promise<OnlineRoomCommandEvidenceV1 | null> {
+    return this.withRoomLock(async () => {
+      const latest = await this.readNewerSnapshot();
+      const member = await this.authenticate(input.memberId, input.authToken, latest?.members);
+      const receiptKey = `${member.memberId}\u0000${key(input.requestId, 'requestId')}`;
+      const stored = latest ? latest.receipts.find(([id]) => id === receiptKey)?.[1] : this.receipts.get(receiptKey);
+      if (!stored) return null;
+      const { requestId, acceptedSequence, event } = stored.receipt;
+      return { requestId, acceptedSequence, eventType: event.eventType, resultingStateHash: event.resultingStateHash };
     });
   }
 

@@ -1,4 +1,5 @@
 import type {
+  OnlineRoomCommandEvidenceV1,
   OnlineRoomCommandReceiptV1,
   OnlineRoomCommandV1,
   OnlineRoomManagementReviewV1,
@@ -76,6 +77,7 @@ interface OnlineRoomMemberLookupV1 {
 }
 
 export interface HostedOnlineRoomTransportV1 extends OnlineRoomTransportV1 {
+  readonly authorityKey?: string;
   createRoom(input: {
     requestId: string;
     roomId: string;
@@ -95,6 +97,7 @@ export interface HostedOnlineRoomTransportV1 extends OnlineRoomTransportV1 {
     review?: OnlineRoomManagementReviewV1;
   }): Promise<{ inviteId: string; inviteToken: string }>;
   readReviewedInvite?(input: OnlineRoomMemberLookupV1 & { requestId: string }): Promise<OnlineRoomReviewedInviteReceiptV1 | null>;
+  readCommandEvidence?(input: OnlineRoomMemberLookupV1 & { requestId: string }): Promise<OnlineRoomCommandEvidenceV1 | null>;
   joinRoom(input: {
     roomId: string;
     inviteId: string;
@@ -328,6 +331,8 @@ function normalizedBaseUrl(baseUrl: string): string {
 export class HttpOnlineRoomTransportV1 implements HostedOnlineRoomTransportV1 {
   private readonly baseUrl: string;
 
+  get authorityKey(): string { return this.baseUrl; }
+
   constructor(input: {
     baseUrl: string;
     fetch?: FetchLikeV1;
@@ -423,6 +428,18 @@ export class HttpOnlineRoomTransportV1 implements HostedOnlineRoomTransportV1 {
       expiresAt: integer(row.expiresAt, 'reviewed invitation.expiresAt', 1), inviteStatus,
       inviteToken: inviteStatus === 'active' ? string(row.inviteToken, 'reviewed invitation.inviteToken', 500) : null,
     };
+  }
+
+  async readCommandEvidence(input: OnlineRoomMemberLookupV1 & { requestId: string }): Promise<OnlineRoomCommandEvidenceV1 | null> {
+    const response = record(await this.post('/v1/rooms/commands/receipt', { protocolVersion: 1, ...input }), 'room command evidence');
+    exactKeys(response, ['receipt'], 'room command evidence');
+    if (response.receipt === null) return null;
+    const row = record(response.receipt, 'command receipt');
+    exactKeys(row, ['requestId', 'acceptedSequence', 'eventType', 'resultingStateHash'], 'command receipt');
+    const hash = string(row.resultingStateHash, 'command receipt.resultingStateHash', 64);
+    if (row.requestId !== input.requestId || !/^[0-9a-f]{64}$/.test(hash)) fail('protocol', '命令回执与原请求不一致');
+    return { requestId: input.requestId, acceptedSequence: integer(row.acceptedSequence, 'command receipt.acceptedSequence', 1),
+      eventType: string(row.eventType, 'command receipt.eventType', 200), resultingStateHash: hash };
   }
 
   async joinRoom(input: {

@@ -358,6 +358,10 @@ export function createOnlineRoomGatewayV1(input: {
           ) {
             throw protocolError("账号恢复房间请求字段不符合协议");
           }
+        } else if (request.path === '/v1/rooms/commands/receipt') {
+          if (!exactKeys(body, ['protocolVersion', 'roomId', 'memberId', 'authToken', 'requestId']) ||
+            body.protocolVersion !== 1 || !isReviewedRequestId(body.requestId)) throw protocolError('房间命令回执查询字段不符合协议');
+          memberCredentials(body);
         } else if (request.path === "/v1/rooms/commands") {
           if (
             !exactKeys(body, [
@@ -600,6 +604,11 @@ export function createOnlineRoomGatewayV1(input: {
                 releaseHash: room.releaseHash,
                 ...joined,
               });
+            } else if (request.path === '/v1/rooms/commands/receipt') {
+              const credentials = memberCredentials(body);
+              const receipt = await room.readCommandEvidence({ memberId: credentials.memberId, authToken: credentials.authToken,
+                requestId: String(body.requestId) });
+              result = response(200, { receipt });
             } else if (request.path === "/v1/rooms/commands") {
               const receipt = await room.submit(
                 body as unknown as OnlineRoomCommandV1,

@@ -9,7 +9,7 @@ import { readPendingGmTransfer, readRoomEventPayload } from '../online/room-mana
 import { parseOnlineTtrpgRoomProjectionV1 } from '../online/ttrpg-projection'
 import type { WorkspaceScope } from '../types'
 import { resolveScope } from '../workspace/scope'
-import { assertMcpAuthorization, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
+import { assertMcpAuthorization, McpActionError, mcpUnavailable, readMcpAccount, type McpAuthorization } from './authorization'
 import type { McpResult } from './receipts'
 
 type Target = { sessionId: number; roomId: string }
@@ -40,7 +40,7 @@ const unsafeRoomName = (roomId: string) => !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$
 const roomSeats = new WeakMap<MountedOnlineRoom, { signature: string; key: string }>()
 
 function seatSignature(port: MountedOnlineRoom, current: OnlineRoomPanelRead) {
-  return current.member ? `member:${current.member.memberId}` : `draft:${port.reviewSetup('resume').revision}`
+  return current.member ? `member:${current.connectionKey}:${current.member.memberId}` : `draft:${port.reviewSetup('resume').revision}`
 }
 
 async function roomOwner(port: MountedOnlineRoom, workspaceUid?: string) {
@@ -97,6 +97,21 @@ async function authorizedRoom(auth: McpAuthorization, target: Target, allowChang
   const binding = assertRoom(auth, target, allowChangedRole)
   await roomOwner(binding.port, binding.grant.workspaceUid)
   return assertRoom(auth, target, allowChangedRole)
+}
+
+export async function readMcpOnlineRoomJournalScope(auth: McpAuthorization, target: Target | undefined = auth.onlineRoom, allowChangedRole = false) {
+  if (!target) throw mcpUnavailable()
+  const { grant, port, current } = await authorizedRoom(auth, target, allowChangedRole)
+  if (!current.member || !port.authorityKey) return undefined
+  const owner = { accountId: readMcpAccount().id, workspaceUid: grant.workspaceUid, scope: grant.scope,
+    releaseHash: grant.releaseHash, roomId: grant.roomId, sessionId: grant.sessionId, authority: port.authorityKey, memberId: current.member.memberId }
+  const key = 'online-room-seat:' + await hashCanonicalValue(owner)
+  assertRoom(auth, target, allowChangedRole)
+  return key
+}
+
+export function isMcpRoomAcceptance(operation?: McpOnlineRoomOperation) {
+  return operation?.kind === 'management' && operation.action.kind === 'accept-transfer'
 }
 
 function describeRoom(port: MountedOnlineRoom, current: OnlineRoomPanelRead) {
@@ -305,12 +320,18 @@ export async function manageMcpOnlineRoom(auth: McpAuthorization, input: Manage,
 }
 
 export async function recoverMcpOnlineOperation(auth: McpAuthorization, operation: McpOnlineRoomOperation) {
-  const accepting = operation.kind === 'management' && operation.action.kind === 'accept-transfer'
+  const accepting = isMcpRoomAcceptance(operation)
   const { port, current } = await authorizedRoom(auth, operation.target, accepting)
   if (operation.kind === 'setup' && current.member) return { requestId: operation.requestId, ...describeRoom(port, current) }
   if (operation.kind === 'command' && current.member?.memberId === operation.memberId) {
     const receipt = port.readReceipt(operation.requestId)
     if (receipt) return showReceipt(receipt, current)
+    if (current.snapshot?.pendingRequestIds.includes(operation.requestId)) return
+    const evidence = await port.readCommandEvidence(operation.requestId, () => { assertRoom(auth, operation.target) })
+    if (!evidence) return
+    const latest = assertRoom(auth, operation.target).current
+    return { ...evidence, roomId: operation.target.roomId, visibleCursor: latest.snapshot?.cursor ?? null,
+      connection: latest.snapshot?.connection ?? 'offline' }
   }
   if (operation.kind !== 'management' || current.member?.memberId !== operation.memberId) return
   if (operation.action.kind === 'invite') {

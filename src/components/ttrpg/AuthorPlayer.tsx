@@ -25,10 +25,29 @@ export default function AuthorPlayer({
   const [usedRoom, setUsedRoom] = useState<{ key: string; sessionId: number; worldGroupId: number | null } | null>(null);
   const connectedHandoff = usedRoom?.key === key && usedRoom?.sessionId === sessionId ? usedRoom : null;
   const onlineHandoff = roomEntry?.handoff;
-  const worldGroupId = (roomEntry ?? connectedHandoff)?.worldGroupId ?? null;
+  const { projectId, worldId, workId } = scope ?? {};
+  const selectedRoom = roomEntry ?? connectedHandoff;
+  const roomKey = page === 'room' && !selectedRoom && scope && sessionId != null ? [projectId, worldId, workId, sessionId].join(':') : null;
+  const [persistedRoom, setPersistedRoom] = useState<{ key: string; worldGroupId: number | null } | null>(null);
+  const worldGroupId = selectedRoom ? selectedRoom.worldGroupId : persistedRoom?.key === roomKey ? persistedRoom.worldGroupId : null;
   const [releases, setReleases] = useState<ProductRelease[]>([]),
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
+  useEffect(() => {
+    if (!roomKey || sessionId == null) return;
+    let active = true;
+    void db.productRuntimeSessions.get(sessionId).then(session => {
+      if (!active) return;
+      const owned = session?.kind === 'ttrpg' && session.status !== 'archived' && session.projectId === projectId &&
+        session.worldId === worldId && session.workId === workId;
+      setPersistedRoom({ key: roomKey, worldGroupId: owned ? session.worldGroupId ?? null : null });
+    }).catch(cause => {
+      if (!active) return;
+      setPersistedRoom({ key: roomKey, worldGroupId: null });
+      setError(String(cause));
+    });
+    return () => { active = false; };
+  }, [roomKey, sessionId, projectId, worldId, workId]);
   useEffect(() => {
     let active = true;
     setReleases([]);
@@ -94,7 +113,7 @@ export default function AuthorPlayer({
         )}
       </section>
       <div className="ttrpg-runtime">
-        <TtrpgRuntimePanel
+        {roomKey && persistedRoom?.key !== roomKey ? <p role="status">正在读取团局…</p> : <TtrpgRuntimePanel
           key={`${scope.workId}:${sessionId ?? ""}`}
           project={project}
           worldGroupId={worldGroupId}
@@ -113,7 +132,7 @@ export default function AuthorPlayer({
               : (page as "inventory" | "tabletop" | "room" | "history")
           }
           onSessionSelected={onSession}
-        />
+        />}
       </div>
     </>
   );

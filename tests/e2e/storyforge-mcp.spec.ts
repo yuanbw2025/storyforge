@@ -325,9 +325,21 @@ test('MCP recruits through the native community gateway and opens the exact acce
     const { OnlineRoomRealtimeHubV1 } = await load<typeof import('../../src/lib/online/realtime-hub')>('/storyforge/src/lib/online/realtime-hub.ts')
     const bundle = await (await fetch('/storyforge/games/fog-harbor/game.json')).json()
     const releaseHash = bundle.productRelease.contentHash as string
-    const sessionId = await startCommunityTtrpgGameV1({ key: 'mcp-fixture-harbor', title: '隔离验收战役', tagline: '社区测试', description: '社区流程的隔离本地作品',
+    const rootSessionId = await startCommunityTtrpgGameV1({ key: 'mcp-fixture-harbor', title: '隔离验收战役', tagline: '社区测试', description: '社区流程的隔离本地作品',
       coverPath: null, bundlePath: 'games/fog-harbor/game.json', bundleHash: bundle.bundleHash, minutes: 30, playerCount: '合成玩家', version: '1.0.0' }, bundle)
-    const saved = (await db.productRuntimeSessions.get(sessionId))!
+    const original = (await db.productRuntimeSessions.get(rootSessionId))!
+    const scope = { projectId: original.projectId, worldId: original.worldId, workId: original.workId! }
+    const { updateWorkspace } = await load<typeof import('../../src/lib/workspace/works')>('/storyforge/src/lib/workspace/works.ts')
+    const { useWorldGroupStore } = await load<typeof import('../../src/stores/world-group')>('/storyforge/src/stores/world-group.ts')
+    const { createProductRuntimeInstance } = await load<typeof import('../../src/lib/product/runtime-instances')>('/storyforge/src/lib/product/runtime-instances.ts')
+    await updateWorkspace(scope.projectId, { enableMultiWorld: true })
+    const groups = useWorldGroupStore.getState()
+    const worldGroupId = await groups.createGroup({ projectId: scope.projectId, name: '隔离跑团世界组', description: '', type: 'custom', order: 1 }, scope)
+    await groups.loadAll(scope)
+    groups.setActiveGroup(worldGroupId)
+    const saved = await createProductRuntimeInstance({ scope, kind: 'ttrpg', title: '隔离世界组团局', worldGroupId,
+      productSource: { kind: 'release', productReleaseId: original.productReleaseId! } })
+    const sessionId = saved.id!
     let snapshot: import('../../src/lib/community/authority').CommunityPlatformSnapshotV1 | null = null
     const authority = await CommunityPlatformAuthorityV1.create({ persistence: {
       load: async () => snapshot ? structuredClone(snapshot) : null,
@@ -668,10 +680,94 @@ test('MCP recruits through the native community gateway and opens the exact acce
     await approve('撤销主持权移交')
     expect((await waitForOperation(client, cancel.operationId!, 'committed')).result).toMatchObject({ transferId, cancelled: true })
     expect((await online('status')).result?.pendingTransfer).toBeNull()
+
+    await page.evaluate(() => {
+      const room = (window as Window & { __mcpCommunity?: { dropChat: boolean; dropInvitationReply: boolean; holdInvitationReceipt: boolean } }).__mcpCommunity!
+      room.dropChat = room.dropInvitationReply = room.holdInvitationReceipt = true
+    })
+    const pendingReloadInvite = await online('manage', { ...scope, expectedCursor: await roomCursor(), requestKey: 'recover-native-invitation-after-reload',
+      action: { kind: 'invite', role: 'spectator' } })
+    expect(pendingReloadInvite.state).toBe('awaiting_author')
+    await approve('签发房间邀请')
+    const lostReloadInvite = await waitForOperation(client, pendingReloadInvite.operationId!, 'needs_verification')
+    const recentMessage = '关闭旧页面后只回读这条已提交消息。'
+    const reopenedChat = { ...scope, requestKey: 'read-committed-room-command-after-reload', expectedCursor: await roomCursor(),
+      kind: 'chat.message', payload: { text: recentMessage } }
+    const pendingChat = await online('command', reopenedChat)
+    expect(pendingChat.state).toBe('awaiting_author')
+    await approve('发送房间命令')
+    const ambiguousChat = await waitForOperation(client, pendingChat.operationId!, 'needs_verification')
+    const oldChatRequest = ambiguousChat.result?.requestId
+    expect(oldChatRequest).toMatch(/^mcp\./)
+    // The room can be ahead of its browser's cursor after the dropped reply.
+    // The scoped command is enough to prove post-reload recovery from the journal and authority.
     const leaving = await online('connection', { ...scope, requestKey: 'leave-authorized-native-room', action: 'leave' })
     await approve('确认离开房间')
     expect((await waitForOperation(client, leaving.operationId!, 'completed')).result).toMatchObject({ roomId, state: 'left' })
     expect((await online('status')).state).toBe('not_available')
+
+    const targetUrl = page.url()
+    const renewed = await page.context().newPage()
+    renewed.setDefaultTimeout(12_000)
+    type OnlineTestRequest = { url: string; body: string }
+    type OnlineTestResponse = { status: number; headers: Record<string, string>; text: string }
+    await renewed.exposeFunction('mcpTestRoomRequest', (input: OnlineTestRequest) => page.evaluate(async ({ url, body }) => {
+      const response = await window.fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body })
+      return { status: response.status, headers: Object.fromEntries(response.headers), text: await response.text() }
+    }, input))
+    await renewed.addInitScript(endpoint => {
+      const originalFetch = window.fetch.bind(window)
+      const relay = (window as Window & { mcpTestRoomRequest(input: OnlineTestRequest): Promise<OnlineTestResponse> }).mcpTestRoomRequest
+      window.fetch = async (input, init) => {
+        const url = new URL(input instanceof Request ? input.url : String(input), location.href)
+        if (url.origin !== endpoint) return originalFetch(input, init)
+        const request = new Request(input, init)
+        const response = await relay({ url: url.href, body: await request.text() })
+        return new Response(response.text, { status: response.status, headers: response.headers })
+      }
+    }, onlineService)
+    const resumeSeat = async (account: string) => {
+      await renewed.getByLabel('加入的房间 ID', { exact: true }).fill(roomId)
+      await renewed.getByLabel('加入账号访问凭据', { exact: true }).fill(account)
+      await renewed.getByRole('button', { name: '恢复账号席位', exact: true }).click()
+      await expect(renewed.getByRole('button', { name: '恢复账号席位', exact: true })).toHaveCount(0)
+    }
+    let renewedClient: Client | undefined
+    try {
+      await openHome(renewed)
+      await renewed.goto(targetUrl)
+      await resumeSeat(host)
+      renewedClient = await connect(renewed, '授权操作当前在线房间')
+      expect((await invoke(renewedClient, 'ttrpg_online_room_status')).result).toMatchObject({ member: { memberId: formerGm.memberId, role: 'player' } })
+      expect((await invoke(renewedClient, 'operation_get', { operationId: pendingChat.operationId })).state).toBe('not_available')
+      expect((await invoke(renewedClient, 'operation_get', { operationId: pendingReloadInvite.operationId })).state).toBe('not_available')
+      expect((await onlineCalls()).filter(row => row.path.endsWith('/commands/receipt'))).toHaveLength(0)
+      await renewed.getByRole('button', { name: '撤销连接', exact: true }).click()
+      await renewedClient.close()
+      renewedClient = undefined
+      await renewed.reload()
+      await resumeSeat(player)
+      renewedClient = await connect(renewed, '授权操作当前在线房间')
+      await page.evaluate(() => { (window as Window & { __mcpCommunity?: { holdInvitationReceipt: boolean } }).__mcpCommunity!.holdInvitationReceipt = false })
+      const reloadedInvite = await waitForOperation(renewedClient, pendingReloadInvite.operationId!, 'committed')
+      expect(reloadedInvite.result).toMatchObject({ inviteStatus: 'active', role: 'spectator', requestId: lostReloadInvite.result?.requestId })
+      await expect(renewed.getByRole('button', { name: '复制三行邀请' })).toBeVisible()
+      expect((await onlineCalls()).filter(row => row.path.endsWith('/invites') && row.requestId === lostReloadInvite.result?.requestId)).toHaveLength(1)
+      const reloaded = await waitForOperation(renewedClient, pendingChat.operationId!, 'committed')
+      expect(reloaded.result).toMatchObject({ requestId: oldChatRequest, eventType: expect.any(String),
+        acceptedSequence: Number(reopenedChat.expectedCursor) + 1, resultingStateHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
+      expect(JSON.stringify(reloaded.result)).not.toContain(recentMessage)
+      const sameCommand = await invoke(renewedClient, 'ttrpg_online_room_command', reopenedChat)
+      expect(sameCommand).toMatchObject({ state: 'committed', operationId: pendingChat.operationId })
+      const changedCommand = await invoke(renewedClient, 'ttrpg_online_room_command', { ...reopenedChat, payload: { text: '不同输入' } })
+      expect(changedCommand.state).toBe('conflict')
+      expect((await invoke(renewedClient, 'operation_get', { operationId: generated.operationId })).result).toEqual(invitation.result)
+      expect((await onlineCalls()).filter(row => row.path.endsWith('/commands/receipt')).map(row => row.requestId)).toEqual([oldChatRequest])
+      expect((await onlineCalls()).filter(row => row.path.endsWith('/commands') && row.requestId === oldChatRequest)).toHaveLength(1)
+    } finally {
+      await renewedClient?.close()
+      await renewed.close()
+    }
   } finally { await client.close() }
 })
 

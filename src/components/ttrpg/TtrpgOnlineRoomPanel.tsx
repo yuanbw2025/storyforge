@@ -73,10 +73,11 @@ export default function TtrpgOnlineRoomPanel(props: {
   });
   const setupAttempts = useRef(new Map<string, string>());
   const performingRef = useRef(false);
-  const latestRoomPort = useRef<Omit<MountedOnlineRoom, 'scope' | 'sessionId' | 'releaseHash'> | null>(null);
+  const latestRoomPort = useRef<Omit<MountedOnlineRoom, 'scope' | 'sessionId' | 'releaseHash' | 'authorityKey'> | null>(null);
   const [onlineBindingKey] = useState(() => crypto.randomUUID());
   const clientRef = useRef<OnlineRoomClientV1 | null>(null);
   const credentialsRef = useRef<OnlineRoomCredentialBundleV1 | null>(null);
+  const connectionKeyRef = useRef<string | null>(null);
   const appliedHandoffRef = useRef("");
   const [roomId, setRoomId] = useState(generatedRoomId);
   const [displayName, setDisplayName] = useState("主持人");
@@ -278,6 +279,7 @@ export default function TtrpgOnlineRoomPanel(props: {
       transport!,
     );
     credentialsRef.current = credentials;
+    connectionKeyRef.current = crypto.randomUUID();
     clientRef.current = client;
     setRoomId(credentials.roomId);
     setSnapshot(await client.connect());
@@ -295,7 +297,8 @@ export default function TtrpgOnlineRoomPanel(props: {
   function readOnlineRoom() {
     const active = clientRef.current?.inspect() ?? null;
     const credentials = credentialsRef.current;
-    return { roomId: credentials?.roomId ?? roomId.trim(), member: active?.member ?? credentials?.member ?? null, snapshot: active };
+    return { roomId: credentials?.roomId ?? roomId.trim(), connectionKey: connectionKeyRef.current,
+      member: active?.member ?? credentials?.member ?? null, snapshot: active };
   }
 
   function reviewSetup(mode: OnlineRoomSetupMode): OnlineRoomSetupReview {
@@ -313,7 +316,7 @@ export default function TtrpgOnlineRoomPanel(props: {
       setupAttempts.current.set(revision, requestId);
     }
     const ready = !credentialsRef.current && Boolean(cleanRoomId && hasAccount && (mode === 'resume' || cleanName)
-      && (mode !== 'join' || inviteId.trim() && inviteToken));
+      && (mode !== 'join' || inviteId.trim() && inviteToken) && (mode !== 'create' || selectedCharacterKeys.length));
     return { mode, roomId: cleanRoomId, displayName: mode === 'resume' ? '' : cleanName, releaseHash: props.releaseHash,
       selectedCharacterKeys, ready, revision, requestId };
   }
@@ -358,6 +361,7 @@ export default function TtrpgOnlineRoomPanel(props: {
     await client.disconnect();
     clientRef.current = null;
     credentialsRef.current = null;
+    connectionKeyRef.current = null;
     setSnapshot(null);
     setIssuedInvite(null);
   }
@@ -440,6 +444,16 @@ export default function TtrpgOnlineRoomPanel(props: {
     return { action: 'invite', ...receipt };
   }
 
+  async function readRoomCommandEvidence(requestId: string, assertMaySend: () => void) {
+    const credentials = credentialsRef.current;
+    if (!transport?.readCommandEvidence || !credentials) return null;
+    assertMaySend();
+    const evidence = await transport.readCommandEvidence({ roomId: credentials.roomId, memberId: credentials.member.memberId,
+      authToken: credentials.authToken, requestId });
+    assertMaySend();
+    return credentialsRef.current === credentials ? evidence : null;
+  }
+
   useEffect(() => {
     if (snapshot?.member?.role === 'gm') return;
     setIssuedInvite(null);
@@ -462,6 +476,7 @@ export default function TtrpgOnlineRoomPanel(props: {
         return readOnlineRoom();
       }),
       readReceipt: id => clientRef.current?.readReceipt(id) ?? null,
+      readCommandEvidence: readRoomCommandEvidence,
       resume: authorize => performOperation(() => recoverRoom(authorize)),
       disconnect: authorize => performOperation(() => leaveRoom(authorize)),
     };
@@ -472,15 +487,17 @@ export default function TtrpgOnlineRoomPanel(props: {
     if (!mayRegister || !projectId || !worldId || !workId || !props.sessionId) return;
     return registerMountedOnlineRoom(onlineBindingKey, {
       scope: { projectId, worldId, workId }, sessionId: props.sessionId, releaseHash: props.releaseHash,
+      authorityKey: transport?.authorityKey ?? null,
       read: () => latestRoomPort.current!.read(), reviewSetup: mode => latestRoomPort.current!.reviewSetup(mode),
       listMembers: authorize => latestRoomPort.current!.listMembers(authorize),
       manage: (action, review, authorize) => latestRoomPort.current!.manage(action, review, authorize),
       readInvitation: (requestId, action, authorize) => latestRoomPort.current!.readInvitation(requestId, action, authorize),
       connect: (review, authorize) => latestRoomPort.current!.connect(review, authorize),
       submit: input => latestRoomPort.current!.submit(input), readReceipt: id => latestRoomPort.current!.readReceipt(id),
+      readCommandEvidence: (id, authorize) => latestRoomPort.current!.readCommandEvidence(id, authorize),
       resume: authorize => latestRoomPort.current!.resume(authorize), disconnect: authorize => latestRoomPort.current!.disconnect(authorize),
     });
-  }, [mayRegister, onlineBindingKey, projectId, worldId, workId, props.sessionId, props.releaseHash]);
+  }, [mayRegister, onlineBindingKey, projectId, worldId, workId, props.sessionId, props.releaseHash, transport]);
 
   if (props.publicPresentation) {
     return (
@@ -721,7 +738,8 @@ export default function TtrpgOnlineRoomPanel(props: {
                 busy ||
                 !roomId.trim() ||
                 !displayName.trim() ||
-                !creatorAccessToken.trim()
+                !creatorAccessToken.trim() ||
+                !props.selectedCharacterKeys.length
               }
               className="mt-3 rounded bg-accent px-3 py-1.5 text-xs text-white disabled:opacity-40"
             >

@@ -200,6 +200,8 @@ The current GM can list members, issue one-use invitations, and propose or cance
 
 If an invitation reply is interrupted, check the original operation ID. The issuing GM can copy the credentials again in the tabletop room until the invitation is used, expires, or is revoked.
 
+After a browser reload, resume the same room seat in the original workspace and authorize it again. Use the original operation ID to read command and management receipts recorded under that seat.
+
 #### Connect from another device
 
 On the data device, open **Settings → StoryForge MCP** and grant the required access. Pass `STORYFORGE_MCP_ENDPOINT` and `STORYFORGE_MCP_TOKEN` from the copied configuration to the remote service through the local process environment. Remote clients use the HTTPS MCP URL and sign in through your OAuth provider. Closing the authorizing window or revoking access in it stops remote delivery.

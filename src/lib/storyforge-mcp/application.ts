@@ -2198,9 +2198,20 @@ export class McpApplication {
   }
 
   private async getOperation(id: string): Promise<McpResult> {
-    const row = await readMcpReceipt(this.auth.scopeKey, id)
+    const row = await this.findOperation(id)
     if (!row) throw mcpUnavailable()
     return this.inspect(row)
+  }
+
+  private async findOperation(id: string) {
+    const inWindow = await readMcpReceipt(this.auth.scopeKey, id)
+    if (!this.auth.onlineRoom || (inWindow?.name === 'storyforge_ttrpg_online_room_connection' &&
+      inWindow.state === 'completed' && (inWindow.result as { state?: string } | undefined)?.state === 'left')) return inWindow
+    const { isMcpRoomAcceptance, readMcpOnlineRoomJournalScope } = await import('./online-room')
+    const seatKey = inWindow ? undefined : await readMcpOnlineRoomJournalScope(this.auth, undefined, true)
+    const row = inWindow ?? (seatKey ? await readMcpReceipt(seatKey, id) : undefined)
+    if (row) await readMcpOnlineRoomJournalScope(this.auth, undefined, isMcpRoomAcceptance(row.nativeOnlineRoom))
+    return row
   }
 
   private async readTransitionReceipt(command: Extract<ParsedMcpTool, { name: 'storyforge_operation_get' | 'storyforge_short_novel_expand' }>) {
@@ -2240,7 +2251,7 @@ export class McpApplication {
       const actual = await recoverMcpOnlineOperation(this.auth, row.nativeOnlineRoom).catch(() => undefined)
       assertMcpAuthorization(this.auth)
       if (!actual) return { ...result, state: 'needs_verification' }
-      const confirmed = await updateMcpReceipt({ scopeKey: this.auth.scopeKey, id: row.id, expectedState: row.state,
+      const confirmed = await updateMcpReceipt({ scopeKey: row.scopeKey, id: row.id, expectedState: row.state,
         patch: { state: 'committed', result: actual, message: undefined } })
       return confirmed ? mcpReceiptResult(confirmed) : result
     }
@@ -3629,6 +3640,11 @@ export class McpApplication {
 
   private async queue(command: RequestedCommand): Promise<McpResult> {
     const inputHash = await hashCanonicalValue(command.args)
+    let scopeKey = this.auth.scopeKey
+    if (command.name === 'storyforge_ttrpg_online_room_command' || command.name === 'storyforge_ttrpg_online_room_manage') {
+      const { readMcpOnlineRoomJournalScope } = await import('./online-room')
+      scopeKey = await readMcpOnlineRoomJournalScope(this.auth, command.args) ?? scopeKey
+    }
     let workspaceDeletion: McpWorkspaceDeletionReview | undefined
     let worldWorkSelection: McpWorldWorkSelectionReview | undefined
     let workshopWorkflow: McpWorkshopWorkflowPreparation | undefined
@@ -3636,7 +3652,7 @@ export class McpApplication {
       const { prepareMcpWorkshopWorkflow } = await import('./workshop-workflows')
       workshopWorkflow = await prepareMcpWorkshopWorkflow(this.auth, command.args.toolName)
     }
-    const prior = command.name === 'storyforge_workspace_delete' || command.name === 'storyforge_world_work_select'
+    const prior = command.name === 'storyforge_workspace_delete' || command.name === 'storyforge_world_work_select' || scopeKey !== this.auth.scopeKey
       ? await readMcpReceiptByRequest(this.auth.scopeKey, command.name, command.args.requestKey) : undefined
     if (!prior && command.name === 'storyforge_workspace_delete') {
       const { inspectMcpWorkspaceDeletion } = await import('./workspace-deletion')
@@ -3647,7 +3663,7 @@ export class McpApplication {
       worldWorkSelection = await prepareMcpWorldWorkSelection(this.auth, command.args.selection, command.args.expectedRevision)
     }
     const row = prior ?? await getOrStartMcpReceipt({
-      scopeKey: this.auth.scopeKey, name: command.name, requestKey: command.args.requestKey, inputHash,
+      scopeKey, name: command.name, requestKey: command.args.requestKey, inputHash,
     })
     if (row.inputHash !== inputHash) {
       return { state: 'conflict', message: 'This request key is already bound to different input.' }
@@ -5901,8 +5917,10 @@ export class McpApplication {
 
   async cancel(id: string): Promise<McpResult> {
     assertMcpAuthorization(this.auth)
+    const target = await this.findOperation(id)
+    if (!target) throw mcpUnavailable()
     const row = await updateMcpReceipt({
-      id, scopeKey: this.auth.scopeKey, expectedState: 'awaiting_author', patch: { state: 'cancelled' },
+      id, scopeKey: target.scopeKey, expectedState: 'awaiting_author', patch: { state: 'cancelled' },
     })
     if (!row) return this.getOperation(id)
     this.pending.delete(id)
@@ -5917,6 +5935,7 @@ export class McpApplication {
     const pending = this.pending.get(id)
     if (!pending || this.executing.has(id)) return
     const { command, file } = pending
+    const { scopeKey } = pending.receipt
     if (pending.receipt.createdAt + APPROVAL_TIME_MS <= Date.now()) { await this.cancel(id); return }
     if (requiresAuthorFile(command.name) && !file) return
     if (command.name === 'storyforge_document_reference_analysis_prepare' && !referenceRightsConfirmed) return
@@ -6116,10 +6135,10 @@ export class McpApplication {
         worldGroupId: command.args.worldGroupId, change: command.args.change.kind } } : {}),
     }
     const update = (patch: Parameters<typeof updateMcpReceipt>[0]['patch']) =>
-      updateMcpReceipt({ id, scopeKey: this.auth.scopeKey, expectedState: 'running', patch })
+      updateMcpReceipt({ id, scopeKey, expectedState: 'running', patch })
     try {
       const started = await updateMcpReceipt({
-        id, scopeKey: this.auth.scopeKey, expectedState: 'awaiting_author',
+        id, scopeKey, expectedState: 'awaiting_author',
         patch: { state: 'running', ...identify },
       })
       this.pending.delete(id)
@@ -6256,7 +6275,7 @@ export class McpApplication {
         : await this.window.withSavedAuthorState(() => this.execute(pending, started, visualInspectionConfirmed, creatorAcknowledgements, modelConnectionDraft))
       await update({ state, result, message })
     } catch (error) {
-      const row = await readMcpReceipt(this.auth.scopeKey, id)
+      const row = await readMcpReceipt(scopeKey, id)
       const direct = issue(error)
       const interruptedOnlineRequest = Boolean((row?.nativeFeedback || row?.nativeLfgChange || row?.nativeLfgRoom || row?.nativeOnlineRoom)
         && (this.auth.signal.aborted || this.auth.expiresAt <= Date.now()))

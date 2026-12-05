@@ -1620,7 +1620,7 @@ export default function TtrpgCampaignGuide(props: {
         </>}
         {props.panel === "room" && frozen.onlineReleaseHash == null && <p>在线房间需要已发布战役。当前是制作预览，可先进行本地试玩。</p>}
         {(!props.panel || props.panel === "room") && frozen.onlineReleaseHash != null &&
-          (product.sessionZero.completed ||
+          (props.panel === 'room' || product.sessionZero.completed ||
             props.keepOnlineRoomOpen ||
             props.initialOnlineHandoff != null) && (
             <TtrpgOnlineRoomPanel
