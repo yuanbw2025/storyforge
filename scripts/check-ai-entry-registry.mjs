@@ -250,6 +250,7 @@ const scannedFiles = [
   'src/lib/reference-analysis/pipeline.ts',
   // Import candidate transport is governed even though its owner is not a UI component.
   'src/lib/import/document-parse-durable.ts',
+  'src/lib/agent/geography-concept-preview.ts',
   'src/lib/work-cover/run.ts',
   'src/lib/open-world/creator-brief.ts',
   // G5-06 Creator Artifact Agent edits are a formal durable service; direct

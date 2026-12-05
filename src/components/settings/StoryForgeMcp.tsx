@@ -253,6 +253,9 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_location_write: '核对并保存地点主档变更',
   storyforge_geography_read: '披露地理总述和地点树原件',
   storyforge_geography_change: '核对并保存地理设定',
+  storyforge_geography_concept_generate: '按当前地理与世界设定生成 SVG 概念地图',
+  storyforge_geography_concept_export: '披露当前概念地图 SVG 原件',
+  storyforge_geography_image_prompt_export: '披露原生地图图像提示词',
   storyforge_codex_entry_read: '披露选定词条原件',
   storyforge_codex_entry_change: '核对并保存设定词条',
   storyforge_codex_category_read: '披露词条分类与字段定义',
@@ -566,7 +569,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_world_source_export: '导出所选的原始世界来源包',
 }
 const CREATE_PRODUCT_NAMES: Record<string, string> = { longform: '长篇', 'short-novel': '短篇', 'world-engine': '独立世界', 'ai-town': 'AI 小镇', avg: 'AVG' }
-const VIEW_NAMES: Record<string, string> = { workbench: '工作台', settings: '设置', versions: '版本', backups: '数据与备份', map: '地图' }
+const VIEW_NAMES: Record<string, string> = { workbench: '工作台', settings: '设置', versions: '版本', backups: '数据与备份', map: '地图', geography: '地理设定' }
 const SEARCH_NAMES: Record<string, string> = { all: '全部', works: '作品', worlds: '世界草稿', chapters: '正文', characters: '人物', settings: '设定' }
 const PRODUCTION_ACTIONS: Record<string, string> = { pause: '暂停', stop: '停止并保留 Build', archive: '归档', restore: '恢复归档' }
 const WORLD_USE_NAMES: Record<WorldPackageUse, string> = {
@@ -1686,6 +1689,13 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
     </div>}
     {approval.location && <LocationChangeReview location={approval.location} zh={zh} />}
     {approval.geography && <GeographyReview geography={approval.geography} zh={zh} />}
+    {approval.geographyPreview && <div className="mt-3 space-y-1 break-words text-sm">
+      <p>{approval.geographyPreview.title}{approval.geographyPreview.groupName && ` · ${approval.geographyPreview.groupName}`}</p>
+      {'locationCount' in approval.geographyPreview && <p>{zh ? '地点数量' : 'Locations'} · {approval.geographyPreview.locationCount}</p>}
+      {'size' in approval.geographyPreview && <p>{approval.geographyPreview.size.toLocaleString()} {zh ? '字节' : 'bytes'}</p>}
+      {'sha256' in approval.geographyPreview ? <p className="break-all">SHA-256 <code>{approval.geographyPreview.sha256}</code></p>
+        : <p className="break-all">{zh ? '来源修订' : 'Source revision'} <code>{approval.geographyPreview.revision}</code></p>}
+    </div>}
     {approval.codex && <CodexReview codex={approval.codex} zh={zh} />}
     {approval.codexCategory && <CodexCategoryReview category={approval.codexCategory} zh={zh} />}
     {approval.codexProduction && <CodexProductionReview production={approval.codexProduction} zh={zh} />}

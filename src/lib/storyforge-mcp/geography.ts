@@ -29,7 +29,7 @@ function revisionOf(scope: GeographyScope, row: GeographyFormRecordV1 | null) {
     overview: row?.overview ?? null, locations: row?.locations ?? null })
 }
 
-async function geographySource(owner: Owner, worldGroupId: number | null) {
+export async function readGeographySource(owner: Owner, worldGroupId: number | null) {
   const world = owner.project.workspacePurpose === 'world-engine'
   if (!world) assertMcpOriginalAppendOwner(owner)
   if (Boolean(owner.project.enableMultiWorld) !== (worldGroupId != null)) throw mcpUnavailable()
@@ -46,7 +46,7 @@ function readTree(row: GeographyFormRecordV1 | null) {
 }
 
 export async function getMcpGeography(owner: Owner, input: Get) {
-  const source = await geographySource(owner, input.worldGroupId ?? null)
+  const source = await readGeographySource(owner, input.worldGroupId ?? null)
   if (input.expectedRevision != null && source.revision !== input.expectedRevision) throw stale()
   if (input.afterNodeId && !input.expectedRevision) throw new McpActionError('invalid_input', 'Supply the geography revision when opening a later page.')
   const state = { ...source.target, recordId: source.row?.id ?? null, expectedRevision: source.revision, path: geographyPath(owner),
@@ -66,7 +66,7 @@ export type McpGeographyReview = { title: string; groupName: string | null; acti
   original?: string; revised?: string; parent?: string; removed?: { id: string; name: string }[]; overviewLength?: number; treeLength?: number }
 
 export async function readMcpGeography(owner: Owner, input: Read) {
-  const source = await geographySource(owner, input.worldGroupId ?? null)
+  const source = await readGeographySource(owner, input.worldGroupId ?? null)
   if (source.revision !== input.expectedRevision) throw stale()
   const { row } = source
   if (!row?.id) throw mcpUnavailable()
@@ -77,7 +77,7 @@ export async function readMcpGeography(owner: Owner, input: Read) {
 }
 
 export async function prepareMcpGeographyChange(owner: Owner, input: Change) {
-  const source = await geographySource(owner, input.worldGroupId ?? null)
+  const source = await readGeographySource(owner, input.worldGroupId ?? null)
   if (source.revision !== input.expectedRevision) throw stale()
   let locations: Location[]
   try { locations = readTree(source.row) }
@@ -134,7 +134,7 @@ export async function recoverMcpGeographyChange(owner: Owner, operationId: strin
 
 export async function writeMcpGeography(owner: Owner, auth: McpAuthorization, prepared: McpGeographyPreparation, operationId: string) {
   const { target } = prepared.source
-  if ((await geographySource(owner, target.worldGroupId)).revision !== prepared.source.revision) throw stale()
+  if ((await readGeographySource(owner, target.worldGroupId)).revision !== prepared.source.revision) throw stale()
   const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '编辑地理设定前', 'manual', owner.project.workspaceUid,
     { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   const authority: GeographyFormWriteAuthorityV1 = {

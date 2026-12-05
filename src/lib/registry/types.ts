@@ -715,6 +715,7 @@ export interface AssembleContextInput {
   scope?: WorkspaceScope
   /** Explicit world target. null is a valid explicit single-world/global target. */
   worldGroupId?: number | null
+  worldviewProjection?: 'geography-concept-map'
   /** HARNESS-70: trusted target category for the registered Codex extraction baseline. */
   codexCategoryId?: number
   /** Same-Run verified draft predecessors; the registered reader verifies

@@ -382,7 +382,7 @@ export interface McpToolArguments {
   storyforge_workspace_deletion_preview: { target: WorkspaceDeletionTargetV1 }
   storyforge_workspace_delete: RequestKey & { target: WorkspaceDeletionTargetV1; expectedRevision: string }
   storyforge_workspace_deletion_receipt: { operationId: string }
-  storyforge_workspace_open: RequestKey & { page: 'workbench' | 'settings' | 'versions' | 'backups' | 'map' }
+  storyforge_workspace_open: RequestKey & { page: 'workbench' | 'settings' | 'versions' | 'backups' | 'map' | 'geography' }
   storyforge_workspace_search: RequestKey & { query: string; kind?: 'all' | 'works' | 'worlds' | 'chapters' | 'characters' | 'settings' }
   storyforge_workspace_update_metadata: RequestKey & { expectedUpdatedAt: number; title: string; description: string }
   storyforge_workspace_create: RequestKey & {
@@ -578,6 +578,10 @@ export interface McpToolArguments {
   storyforge_geography_get: { worldGroupId?: number; afterNodeId?: string; expectedRevision?: string }
   storyforge_geography_read: RequestKey & { worldGroupId?: number; expectedRevision: string }
   storyforge_geography_change: McpToolArguments['storyforge_geography_read'] & { change: GeographyChange }
+  storyforge_geography_preview_status: { worldGroupId?: number }
+  storyforge_geography_concept_generate: McpToolArguments['storyforge_geography_read']
+  storyforge_geography_concept_export: RequestKey & { worldGroupId?: number; sha256: string }
+  storyforge_geography_image_prompt_export: McpToolArguments['storyforge_geography_read']
   storyforge_codex_catalog: { category?: CodexCategorySelector; offset?: number; expectedRevision?: string }
   storyforge_codex_category_read: RequestKey & { categoryId: number; expectedRevision: string }
   storyforge_codex_category_change: RequestKey & { change: CodexCategoryChange }

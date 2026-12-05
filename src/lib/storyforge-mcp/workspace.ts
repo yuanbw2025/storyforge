@@ -13,6 +13,7 @@ export function mcpWorkspaceView(owner: WorkspaceOwnershipResolution, page: McpT
     case 'settings': return '/home/settings?project=' + owner.scope.projectId
     case 'backups': return '/home/data?project=' + owner.scope.projectId
     case 'map': return worldMapMcpPath(owner)
+    case 'geography': return worldMapMcpPath(owner, 'geography')
   }
 }
 

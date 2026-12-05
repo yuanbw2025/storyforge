@@ -246,6 +246,7 @@ type FactConsent = {
 }
 type LocationConsent = import('./locations').LocationReview
 type GeographyConsent = import('./geography').McpGeographyReview
+type GeographyPreviewConsent = import('./geography-preview').McpGeographyPreviewReview
 type CodexConsent = import('./codex').McpCodexReview
 type CodexCategoryConsent = import('./codex-categories').McpCodexCategoryReview
 type CharacterConsent = import('./characters').CharacterReview
@@ -367,6 +368,7 @@ interface PendingRequest {
   fact?: FactConsent
   location?: LocationConsent
   geography?: GeographyConsent
+  geographyPreview?: GeographyPreviewConsent
   geographyChange?: import('./geography').McpGeographyPreparation
   codex?: CodexConsent
   codexApprovalHash?: string
@@ -526,6 +528,7 @@ export interface McpApproval {
   chapterMemoryGeneration?: ChapterMemoryGenerationConsent
   location?: LocationConsent
   geography?: GeographyConsent
+  geographyPreview?: GeographyPreviewConsent
   codex?: CodexConsent
   codexCategory?: CodexCategoryConsent
   codexProduction?: CodexProductionConsent
@@ -716,7 +719,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, modelSettings, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, builtinExample, workCoverImage, coverImageReview, shortNovel, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionTool, extensionAi, extensionPublication, extensionPublicationRead, workshopWorkflow, longformDraft, longformBook, longformConversation, longformCandidate, worldview, adaptation, document, authorText, outline, outlineGeneration, outlineBatch, detailedScene, sceneOutlineBatch, chunkedOutline, chapterOpening, sceneGeneration, selectionEdit, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, chapterMemory, chapterMemoryGeneration, location, geography, codex, codexCategory, codexProduction, character, storyArc, nodeFlow, history, historyDraft, historyAnalysis, historyText, historyRun, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatPlayer, ttrpgOpen, ttrpgSave, sharing, folderBinding, folderReviewPaths, folderProposedText, folderRestore, cloudBackupRestore, cloudBackupUpload, cloudBackupControl, cloudBackupEndWaiting, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, modelSettings, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, builtinExample, workCoverImage, coverImageReview, shortNovel, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionTool, extensionAi, extensionPublication, extensionPublicationRead, workshopWorkflow, longformDraft, longformBook, longformConversation, longformCandidate, worldview, adaptation, document, authorText, outline, outlineGeneration, outlineBatch, detailedScene, sceneOutlineBatch, chunkedOutline, chapterOpening, sceneGeneration, selectionEdit, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, chapterMemory, chapterMemoryGeneration, location, geography, geographyPreview, codex, codexCategory, codexProduction, character, storyArc, nodeFlow, history, historyDraft, historyAnalysis, historyText, historyRun, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatPlayer, ttrpgOpen, ttrpgSave, sharing, folderBinding, folderReviewPaths, folderProposedText, folderRestore, cloudBackupRestore, cloudBackupUpload, cloudBackupControl, cloudBackupEndWaiting, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: model ? { model: model.model, provider: model.provider, destination: model.destination } : comicImageReview?.model,
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -787,6 +790,7 @@ export class McpApplication {
       chapterMemoryGeneration,
       location,
       geography,
+      geographyPreview,
       codex,
       codexCategory,
       codexProduction,
@@ -1227,6 +1231,11 @@ export class McpApplication {
         case 'storyforge_location_list': {
           const { listMcpLocations } = await import('./locations')
           result = { state: 'available', result: await listMcpLocations(owner!, command.args.afterLocationId) }
+          break
+        }
+        case 'storyforge_geography_preview_status': {
+          const { getMcpGeographyPreview } = await import('./geography-preview')
+          result = { state: 'available', result: await getMcpGeographyPreview(owner!, this.auth, command.args.worldGroupId ?? null) }
           break
         }
         case 'storyforge_geography_get': {
@@ -2565,6 +2574,13 @@ export class McpApplication {
       const { recoverMcpLocationChange } = await import('./locations')
       const result = await recoverMcpLocationChange(await readAuthorizedWorkspace(this.auth), row.id)
       if (result) return { state: 'committed', result, operationId: row.id }
+    }
+    if (row.name === 'storyforge_geography_concept_generate' && row.nativeGeographyConcept && !this.executing.has(row.id)
+      && ['running', 'needs_verification', 'failed'].includes(row.state)) {
+      const { recoverMcpGeographyConcept } = await import('./geography-preview')
+      const actual = await recoverMcpGeographyConcept(await readAuthorizedWorkspace(this.auth), this.auth, row.id, row.nativeGeographyConcept)
+        .catch(() => undefined)
+      if (actual) return { state: 'candidate_ready', operationId: row.id, result: actual }
     }
     if (row.name === 'storyforge_geography_change' && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
       const { recoverMcpGeographyChange } = await import('./geography')
@@ -4404,6 +4420,22 @@ export class McpApplication {
       pending.location = review
       pending.locationApprovalHash = approvalHash
     }
+    if (command.name === 'storyforge_geography_concept_generate') {
+      const { prepareMcpGeographyConcept } = await import('./geography-preview')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      pending.geographyPreview = (await prepareMcpGeographyConcept(owner, command.args.worldGroupId ?? null, command.args.expectedRevision)).review
+      pending.model = await captureMcpModel('geography.concept-map', owner.scope.projectId)
+    }
+    if (command.name === 'storyforge_geography_concept_export') {
+      const { readMcpGeographySvg } = await import('./geography-preview')
+      pending.geographyPreview = (await readMcpGeographySvg(await readAuthorizedWorkspace(this.auth), this.auth,
+        command.args.worldGroupId ?? null, command.args.sha256)).review
+    }
+    if (command.name === 'storyforge_geography_image_prompt_export') {
+      const { readMcpMapImagePrompt } = await import('./geography-preview')
+      pending.geographyPreview = (await readMcpMapImagePrompt(await readAuthorizedWorkspace(this.auth),
+        command.args.worldGroupId ?? null, command.args.expectedRevision)).review
+    }
     if (command.name === 'storyforge_geography_read') {
       const { readMcpGeography } = await import('./geography')
       pending.geography = (await readMcpGeography(await readAuthorizedWorkspace(this.auth), command.args)).review
@@ -5752,6 +5784,9 @@ export class McpApplication {
       ...(pending.cloudBackupRestore ? { nativeCloudBackupRevision: pending.cloudBackupRestore.review.revision,
         nativeSourceSha256: pending.cloudBackupRestore.review.sourceSha256 } : {}),
       ...(pending.cloudBackupUpload ? { nativeSourceSha256: pending.cloudBackupUpload.review.sourceSha256 } : {}),
+      ...(command.name === 'storyforge_geography_concept_generate' ? { nativeGeographyConcept: {
+        worldGroupId: command.args.worldGroupId ?? null, sourceRevision: command.args.expectedRevision,
+      } } : {}),
       ...(command.name === 'storyforge_project_snapshot_restore' ? {
         nativeSnapshotId: command.args.snapshotId, nativeSourceSha256: command.args.sourceSha256,
       } : {}),
@@ -5928,7 +5963,7 @@ export class McpApplication {
         || command.name === 'storyforge_work_outline_batch_start' || command.name === 'storyforge_work_outline_generation_start'
         || command.name === 'storyforge_work_scene_outline_batch_start'
         || command.name === 'storyforge_work_outline_chunked_start' || command.name === 'storyforge_work_outline_chunked_change' && Boolean(pending.model)
-        || command.name === 'storyforge_work_prose_selection_start'
+        || command.name === 'storyforge_work_prose_selection_start' || command.name === 'storyforge_geography_concept_generate'
         || isHistoryRunCommand(command, 'start')
         || (isHistoryRunCommand(command, 'change') && command.args.change.kind === 'resume')
         || ((command.name === 'storyforge_codex_production_start' || command.name === 'storyforge_codex_production_control')
@@ -7121,6 +7156,23 @@ export class McpApplication {
       const { writeMcpLocation } = await import('./locations')
       if (!pending.locationApprovalHash) throw mcpUnavailable()
       return { state: 'committed', result: await writeMcpLocation(owner, this.auth, command.args, row.id, pending.locationApprovalHash) }
+    }
+    if (command.name === 'storyforge_geography_concept_generate') {
+      const { generateMcpGeographyConcept } = await import('./geography-preview')
+      return { state: 'candidate_ready', result: await generateMcpGeographyConcept(owner, this.auth, row.id,
+        command.args.worldGroupId ?? null, command.args.expectedRevision, pending.model?.hash) }
+    }
+    if (command.name === 'storyforge_geography_concept_export') {
+      const { readMcpGeographySvg } = await import('./geography-preview')
+      const { file, sha256 } = await readMcpGeographySvg(owner, this.auth, command.args.worldGroupId ?? null, command.args.sha256)
+      await readAuthorizedWorkspace(this.auth)
+      return { state: 'completed', result: { sha256, attachment: await this.attachments.add(file, 'storyforge-concept-map.svg', this.auth.signal, sha256) } }
+    }
+    if (command.name === 'storyforge_geography_image_prompt_export') {
+      const { readMcpMapImagePrompt } = await import('./geography-preview')
+      const { file } = await readMcpMapImagePrompt(owner, command.args.worldGroupId ?? null, command.args.expectedRevision)
+      await readAuthorizedWorkspace(this.auth)
+      return { state: 'completed', result: { attachment: await this.attachments.add(file, 'storyforge-map-image-prompt.txt', this.auth.signal) } }
     }
     if (command.name === 'storyforge_geography_read') {
       const { readMcpGeography } = await import('./geography')

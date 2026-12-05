@@ -433,13 +433,13 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 
 ## 四、AI 调用点（消耗统计 category · 在哪触发)
 
-共 36 个 category。
+共 34 个 category。
 未分类调用: 0 个。动态 category 调用: 37 个。
 
 | category | 触发文件 |
 |---|---|
-| `agent.orchestrator` | `src/lib/agent/orchestrator.ts:949` |
-| `agent.orchestrator.replan` | `src/lib/agent/orchestrator.ts:1064` |
+| `agent.orchestrator` | `src/lib/agent/orchestrator.ts:951` |
+| `agent.orchestrator.replan` | `src/lib/agent/orchestrator.ts:1067` |
 | `agent.readonly` | `src/lib/agent/client-adapter.ts:118` |
 | `authoring.ttrpg-campaign` | `src/lib/ttrpg/campaign-proposal-harness.ts:438` |
 | `canon.narrative.extract` | `src/lib/agent/run/narrative-annotation-durable.ts:218` |
@@ -447,19 +447,17 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 | `chapter.content` | `src/lib/generation/chapter-generation-node.ts:44`<br/>`src/lib/generation/chapter-generation-node.ts:47` |
 | `chapter.continue` | `src/lib/generation/chapter-generation-node.ts:45`<br/>`src/lib/generation/chapter-generation-node.ts:48` |
 | `chapter.continuity` | `src/lib/node-authoring/domain-execution.ts:797`<br/>`src/lib/node-authoring/domain-execution.ts:856` |
-| `chapter.deai` | `src/components/editor/ChapterEditor.tsx:1951` |
-| `chapter.expand` | `src/components/editor/ChapterEditor.tsx:1929` |
-| `chapter.polish` | `src/components/editor/ChapterEditor.tsx:1919` |
-| `chapter.toolbar` | `src/lib/agent/run/selection-edit-durable.ts:567` |
+| `chapter.deai` | `src/components/editor/ChapterEditor.tsx:1945` |
+| `chapter.expand` | `src/components/editor/ChapterEditor.tsx:1923` |
+| `chapter.polish` | `src/components/editor/ChapterEditor.tsx:1913` |
 | `detail.chapter-planning` | `src/lib/node-authoring/domain-execution.ts:661` |
 | `detail.scene` | `src/components/outline/useDetailedOutlineGenerationController.ts:174` |
-| `geography.concept-map` | `src/components/geography/GeographyPanel.tsx:231` |
 | `geography.world-map` | `src/lib/agent/run/world-map-config-durable.ts:458` |
 | `location.extract` | `src/lib/agent/run/location-extraction-durable.ts:653` |
 | `node.creation` | `src/lib/node-authoring/executor.ts:421` |
-| `outline.chapter` | `src/lib/ai/batch-outline-runner.ts:200`<br/>`src/lib/outline/generation-node.ts:61` |
+| `outline.chapter` | `src/lib/ai/batch-outline-runner.ts:261`<br/>`src/lib/outline/generation-node.ts:55` |
 | `outline.impact-regenerate` | `src/lib/agent/run/impact-outline-regeneration-durable.ts:667` |
-| `outline.volume` | `src/lib/outline/generation-node.ts:56` |
+| `outline.volume` | `src/lib/outline/generation-node.ts:54` |
 | `outline.workshop.collision` | `src/lib/outline/workshop.ts:452` |
 | `outline.workshop.motivation` | `src/lib/outline/workshop.ts:447` |
 | `outline.workshop.scan` | `src/lib/outline/workshop.ts:442` |
@@ -485,11 +483,11 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 - `src/lib/agent/outline-copilot.ts:754 · chat`
 - `src/lib/agent/prose-copilot.ts:725 · chat`
 - `src/lib/agent/prose-copilot.ts:982 · chat`
-- `src/lib/agent/run/codex-extraction-durable.ts:832 · chat`
+- `src/lib/agent/run/codex-extraction-durable.ts:852 · chat`
 - `src/lib/agent/run/cultivation-progress-extraction-durable.ts:623 · chat`
 - `src/lib/agent/run/emotion-beat-durable.ts:500 · chat`
 - `src/lib/agent/run/foreshadow-suggestions-durable.ts:609 · chat`
-- `src/lib/agent/run/history-agent-durable.ts:516 · chat`
+- `src/lib/agent/run/history-agent-durable.ts:651 · chat`
 - `src/lib/agent/run/inventory-extraction-durable.ts:1008 · chat`
 - `src/lib/agent/run/reference-derived-durable.ts:588 · chat`
 - `src/lib/agent/run/short-novel-durable.ts:259 · chat`
@@ -517,7 +515,7 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 
 ## 五、正式 AI 入口（FormalAIEntryBindingV1）
 
-共 89 个操作级绑定。运行时按 entryId 校验 category 和 Skill；采纳权限不由文字说明决定。显式 outputModality=audio/image 分别使用冻结音频执行器或临时图片预览执行器，文本入口不补默认字段。
+共 91 个操作级绑定。运行时按 entryId 校验 category 和 Skill；采纳权限不由文字说明决定。显式 outputModality=audio/image 分别使用冻结音频执行器或临时图片预览执行器，文本入口不补默认字段。
 
 | entryId | Skill | category | 边界 | 候选 | 采纳目标 | 调用方 |
 |---|---|---|---|---|---|---|
@@ -564,6 +562,8 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 | `prose.chapter.generate` | `prose.generate` | `chapter.content` | formal / durable-run | `chapter-draft` | `chapters` | `src/lib/generation/chapter-generation-node.ts` |
 | `prose.chapter.continue` | `prose.continue` | `chapter.continue` | formal / durable-run | `chapter-continuation-draft` | `chapters` | `src/lib/generation/chapter-generation-node.ts` |
 | `reference.analysis.private-chunk` | `inspiration.reference-analysis-private-chunk` | `reference.analysis` | auxiliary / authoring-draft | `private-reference-chunk-report` | 禁止 | `src/lib/reference-analysis/pipeline.ts` |
+| `prose.selection.execute` | `prose.selection-edit` | `chapter.toolbar`<br/>`chapter.deai` | formal / durable-run | `selection-edit-candidate` | `chapters` | `src/lib/agent/run/selection-edit-durable.ts` |
+| `prose.selection.audit` | `prose.selection-check` | `chapter.toolbar` | auxiliary / durable-run | `selection-check-report` | 禁止 | `src/lib/agent/run/selection-edit-durable.ts` |
 | `prose.selection.polish` | `prose.selection-edit` | `chapter.polish` | auxiliary / authoring-draft | `selection-polish-preview` | 禁止 | `src/components/editor/ChapterEditor.tsx` |
 | `prose.selection.expand` | `prose.selection-edit` | `chapter.expand` | auxiliary / authoring-draft | `selection-expand-preview` | 禁止 | `src/components/editor/ChapterEditor.tsx` |
 | `prose.selection.deai` | `prose.selection-edit` | `chapter.deai` | auxiliary / authoring-draft | `selection-rewrite-preview` | 禁止 | `src/components/editor/ChapterEditor.tsx` |
@@ -576,7 +576,7 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 | `prose.chapter.quality-revise` | `prose.quality-revise` | `review.revise` | formal / durable-run | `prose-generation-candidate` | `chapters` | `src/lib/prose/quality-transport.ts` |
 | `prose.review.recheck` | `prose.quality-recheck` | `review.quality` | auxiliary / durable-run | `quality-revision-recheck` | 禁止 | `src/lib/prose/quality-transport.ts` |
 | `prose.review.consistency` | `prose.review` | `review.consistency.fast`<br/>`review.consistency.deep` | auxiliary / durable-run | `consistency-audit-report` | 禁止 | `src/components/editor/ReviewPanel.tsx` |
-| `world.map.concept` | `world-origin.map-config` | `geography.concept-map` | auxiliary / authoring-draft | `concept-map-svg` | 禁止 | `src/components/geography/GeographyPanel.tsx` |
+| `world.map.concept` | `world-origin.map-config` | `geography.concept-map` | auxiliary / authoring-draft | `concept-map-svg` | 禁止 | `src/lib/agent/geography-concept-preview.ts` |
 | `outline.workshop.scan` | `outline.chapters` | `outline.workshop.scan` | formal / generation-node | `outline-workshop-scan` | 禁止 | `src/lib/outline/workshop.ts` |
 | `outline.workshop.motivation` | `outline.chapters` | `outline.workshop.motivation` | formal / generation-node | `outline-workshop-motivation` | 禁止 | `src/lib/outline/workshop.ts` |
 | `outline.workshop.collision` | `outline.chapters` | `outline.workshop.collision` | formal / generation-node | `outline-workshop-collision` | 禁止 | `src/lib/outline/workshop.ts` |
@@ -625,4 +625,4 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 
 ---
 
-生成时间基准:commit `dbf13c7b3`
+生成时间基准:commit `7c607eb21`

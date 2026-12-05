@@ -8887,6 +8887,110 @@ test('MCP authorizes native Codex entries, city links and registered reference c
   } finally { await client.close() }
 })
 
+test('MCP reads the original concept SVG and image prompt in both native geography workspaces', async ({ page }) => {
+  test.setTimeout(100_000)
+  const model = 'isolated-concept-map-model'
+  const baseUrl = 'http://localhost:1234/v1'
+  await page.addInitScript(({ model, baseUrl }) => localStorage.setItem('storyforge-ai-config', JSON.stringify({
+    provider: 'ollama', apiKey: '', model, baseUrl, temperature: 0, maxTokens: 0,
+  })), { model, baseUrl })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'ollama', baseUrl, model }, 64000)
+  const calls: string[] = []
+  const targets = [{ purpose: 'independent-work', title: '霜汐长篇', location: '霜汐北塔', terrain: '霜汐旧大陆标界' },
+    { purpose: 'world-engine', title: '照星独立世界', location: '照星南港', terrain: '照星旧大陆标界' }] as const
+  await page.route(`${baseUrl}/chat/completions`, async route => {
+    const body = JSON.stringify(route.request().postDataJSON())
+    calls.push(body)
+    const fixture = targets.find(target => body.includes(target.location))!
+    expect(fixture).toBeDefined()
+    expect(body).toContain(fixture.terrain)
+    for (const other of targets.filter(target => target !== fixture)) expect(body).not.toContain(other.terrain)
+    expect(body).not.toContain('地图不读取的经济稿')
+    const content = '```svg\n' + `<svg xmlns="http://www.w3.org/2000/svg" width="128" height="90" viewBox="0 0 128 90"><rect width="128" height="90" fill="#a9c9d0"/><text x="6" y="42">${fixture.location}</text></svg>` + '\n```'
+    await route.fulfill({ contentType: 'text/event-stream', body:
+      `data: ${JSON.stringify({ choices: [{ delta: { content }, finish_reason: 'stop' }] })}\n\ndata: [DONE]\n\n` })
+  })
+  await openHome(page)
+  const previousSvg: string[] = []
+  for (const target of targets) {
+    const fixture = await createFixture(page, target.purpose, target.title)
+    const saveGeography = (overview: string) => page.evaluate(async ({ projectId, target, overview }) => {
+      const scopePath = '/storyforge/src/lib/workspace/scope.ts'
+      const geographyPath = '/storyforge/src/stores/project-singletons.ts'
+      const worldviewPath = '/storyforge/src/stores/worldview.ts'
+      const [{ resolveScope }, { useGeographyStore }, { useWorldviewStore }] = await Promise.all([import(scopePath), import(geographyPath), import(worldviewPath)]) as
+        [typeof import('../../src/lib/workspace/scope'), typeof import('../../src/stores/project-singletons'), typeof import('../../src/stores/worldview')]
+      const scope = await resolveScope({ projectId })
+      await useWorldviewStore.getState().saveWorldview({ projectId, worldGroupId: null, continentLayout: target.terrain, economyOverview: '地图不读取的经济稿' }, scope)
+      await useGeographyStore.getState().save({ projectId, worldGroupId: null, overview, locations: JSON.stringify([
+        { id: 'harbor', name: target.location, type: 'city', description: '渡船绕开礁石后进港。', significance: '', parentId: null, order: 0 },
+      ]) }, scope)
+    }, { projectId: fixture.projectId, target, overview })
+    await saveGeography(`${target.location}在有浅滩的海岸。`)
+    await page.goto('./home/settings?project=' + fixture.projectId)
+    const client = await connect(page, '授权操作当前工作区')
+    try {
+      const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+      const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+      const read = () => invoke(client, 'geography_preview_status')
+      let state = (await read()).result!
+      expect(state).toMatchObject({ locationCount: 1, preview: { state: 'empty' } })
+      if (previousSvg.length) expect((await invoke(client, 'geography_concept_export', {
+        requestKey: 'reject-concept-svg-from-foreign-world', sha256: previousSvg[0],
+      })).state).toBe('conflict')
+      if (target.purpose === 'independent-work') {
+        const obsolete = await invoke(client, 'geography_concept_generate', { requestKey: 'reject-changed-concept-map-context', expectedRevision: state.conceptRevision })
+        await saveGeography(`${target.location}的最新总述保留原有浅滩。`)
+        await approve()
+        await waitForOperation(client, obsolete.operationId!, 'conflict', 10_000)
+        expect(calls).toHaveLength(0)
+        state = (await read()).result!
+      }
+      const prompt = await invoke(client, 'geography_image_prompt_export', { requestKey: 'export-original-image-map-prompt', expectedRevision: state.imagePromptRevision })
+      expect(prompt.state).toBe('awaiting_author')
+      await approve()
+      const promptFile = (await waitForOperation(client, prompt.operationId!, 'completed', 10_000)).result!.attachment as McpTestAttachment
+      const promptText = (await readMcpAttachment(client, promptFile)).toString('utf8')
+      expect(promptText).toContain(target.location)
+      expect(calls).toHaveLength(previousSvg.length)
+
+      const args = { requestKey: 'generate-the-native-geography-svg', expectedRevision: state.conceptRevision }
+      const command = await invoke(client, 'geography_concept_generate', args)
+      expect(command.state).toBe('awaiting_author')
+      await expect(dialog.getByText(model, { exact: false })).toBeVisible()
+      expect(calls).toHaveLength(previousSvg.length)
+      await approve()
+      const generated = await waitForOperation(client, command.operationId!, 'candidate_ready', 15_000)
+      expect(calls).toHaveLength(previousSvg.length + 1)
+      const { sha256, path, worldId } = generated.result!
+      expect(worldId).toBe(state.worldId)
+      expect((await read()).result?.preview).toMatchObject({ state: 'ready', sha256 })
+      await simulateMcpReplyLoss(page, command.operationId!)
+      expect(await invoke(client, 'geography_concept_generate', args)).toMatchObject({ operationId: command.operationId, state: 'candidate_ready', result: generated.result })
+      expect(calls).toHaveLength(previousSvg.length + 1)
+      const exportSvg = await invoke(client, 'geography_concept_export', { requestKey: 'export-visible-native-svg', sha256 })
+      expect(exportSvg.state).toBe('awaiting_author')
+      expect(exportSvg.result).toBeUndefined()
+      await approve()
+      const svgFile = (await waitForOperation(client, exportSvg.operationId!, 'completed', 10_000)).result!.attachment as McpTestAttachment
+      const svg = (await readMcpAttachment(client, svgFile)).toString('utf8')
+      expect(svgFile).toMatchObject({ mimeType: 'image/svg+xml', sha256 })
+      expect(svg).toContain(`<text x="6" y="42">${target.location}</text>`)
+      previousSvg.push(svgFile.sha256)
+      const opening = await invoke(client, 'workspace_open', { requestKey: 'open-native-geography-preview', page: 'geography' })
+      expect(opening.state).toBe('awaiting_author')
+      await approve()
+      expect((await waitForOperation(client, opening.operationId!, 'completed', 10_000)).result?.path).toBe(path)
+      const nativeImage = page.getByAltText('地理概念地图')
+      await expect(nativeImage).toBeVisible()
+      expect(await nativeImage.evaluate(element => fetch((element as HTMLImageElement).src).then(file => file.text()))).toBe(svg)
+      await page.getByRole('button', { name: '生成图像 Prompt' }).click()
+      await page.getByRole('button', { name: '复制', exact: true }).click()
+      expect(await page.evaluate(() => (window as Window & { suiteClipboard?: string }).suiteClipboard)).toBe(promptText)
+    } finally { await client.close() }
+  }
+})
+
 test('MCP saves native geography trees and imports their exact World backup', async ({ page }) => {
   test.setTimeout(130_000)
   await openHome(page)

@@ -16,11 +16,11 @@ function assertMapProduct(owner: WorkspaceOwnershipResolution) {
     && (owner.work.kind !== 'novel' || effectiveNovelProfile(owner.work) !== 'long')) throw mcpUnavailable()
 }
 
-export function worldMapMcpPath(owner: WorkspaceOwnershipResolution) {
+export function worldMapMcpPath(owner: WorkspaceOwnershipResolution, module: 'world-map' | 'geography' = 'world-map') {
   assertMapProduct(owner)
   return owner.project.workspacePurpose === 'world-engine'
-    ? worldModulePath(owner.scope.projectId, 'world-map')
-    : workPath(owner, 'world-map')
+    ? worldModulePath(owner.scope.projectId, module)
+    : workPath(owner, module)
 }
 
 export async function readMcpMapNode(owner: WorkspaceOwnershipResolution, worldNodeId: number): Promise<Node> {
