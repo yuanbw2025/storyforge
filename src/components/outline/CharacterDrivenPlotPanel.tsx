@@ -17,10 +17,10 @@ import { useDialog } from '../shared/Dialog'
 import type { Project, WorkspaceScope, CharacterDrivenPlan, Character } from '../../lib/types'
 import {
   parseCharacterDrivenPlotVolumes,
-  type CharacterDrivenPlanArc,
   type CharacterDrivenPlotVolume,
 } from '../../lib/types'
 import { characterAxesLabel } from '../../lib/character/character-axes'
+import { fillCharacterDrivenArcV1, makeCharacterDrivenArcV1 } from '../../lib/authoring/character-driven-input-save'
 import { adoptCharacterDrivenVolumes } from '../../lib/story-planning/character-driven-adoption'
 import CharacterRevisionPanel from './CharacterRevisionPanel'
 import { useMasterCopilot } from '../agent/useMasterCopilot'
@@ -32,7 +32,6 @@ import { LocalSaveStatus } from '../shared/InlineEdit'
 import { flushPendingEditsV1 } from '../../lib/authoring/pending-edit-coordinator'
 import { useCharacterDrivenInputDraft } from './useCharacterDrivenInputDraft'
 
-type CharacterArcInput = CharacterDrivenPlanArc
 type PlotVolume = CharacterDrivenPlotVolume
 
 interface Props {
@@ -40,16 +39,7 @@ interface Props {
   worldGroupId: number | null
 }
 
-export function applyCharacterArcAutoFill(
-  arc: CharacterArcInput,
-  character: { background?: string; arc?: string },
-): CharacterArcInput {
-  return {
-    ...arc,
-    initialState: arc.initialState || character.background || '',
-    targetState: arc.targetState || character.arc || '',
-  }
-}
+export const applyCharacterArcAutoFill = fillCharacterDrivenArcV1
 
 export default function CharacterDrivenPlotPanel({ project, worldGroupId }: Props) {
   const admitted = useContext(AuthorRecordSaveScopeV1) !== null
@@ -78,7 +68,6 @@ function ScopedCharacterDrivenPlotPanel({ project, worldGroupId }: Props) {
     createPlan,
     copyAsNewVersion,
     renamePlan,
-    markAdopted,
     setActivePlan,
     deletePlan,
   } = useCharacterDrivenPlanStore()
@@ -146,13 +135,7 @@ function ScopedCharacterDrivenPlotPanel({ project, worldGroupId }: Props) {
   const handleAddArc = (charId: number) => {
     const ch = characters.find(c => c.id === charId)
     if (!ch) return
-    const next = [...arcs, {
-      characterId: charId,
-      name: ch.name,
-      role: characterAxesLabel(ch),
-      initialState: '',
-      targetState: '',
-    }]
+    const next = [...arcs, makeCharacterDrivenArcV1(ch)]
     setArcs(next)
     persistInputs()
   }
@@ -198,15 +181,12 @@ function ScopedCharacterDrivenPlotPanel({ project, worldGroupId }: Props) {
 
   // 采纳 → 写入大纲
   const handleAcceptToOutline = async () => {
-    if (!parsedVolumes || selectedVolumes.size === 0) return
+    if (!parsedVolumes || selectedVolumes.size === 0 || currentPlan?.id == null || currentPlan.status !== 'generated') return
     setImporting(true)
     try {
-      const selected = Array.from(selectedVolumes)
-        .sort((a, b) => a - b)
-        .flatMap(index => parsedVolumes[index] ? [parsedVolumes[index]] : [])
-      await adoptCharacterDrivenVolumes({ projectId: project.id!, scope: workspaceScope, volumes: selected })
-      if (currentPlan?.id != null) await markAdopted(currentPlan.id)
-      await loadOutline(scopeInput)
+      await adoptCharacterDrivenVolumes({ projectId: project.id!, scope: workspaceScope,
+        selection: { id: currentPlan.id, original: currentPlan.generatedVolumes, indexes: [...selectedVolumes] } })
+      await Promise.all([loadPlans(scopeInput), loadOutline(scopeInput)])
       setImportDone(true)
     } finally {
       setImporting(false)
@@ -726,7 +706,7 @@ function ScopedCharacterDrivenPlotPanel({ project, worldGroupId }: Props) {
               ) : (
                 <button
                   onClick={() => runAfterInputs(handleAcceptToOutline)}
-                  disabled={selectedVolumes.size === 0 || importing}
+                  disabled={selectedVolumes.size === 0 || importing || currentPlan.status !== 'generated'}
                   className="flex items-center gap-1.5 px-4 py-2 bg-green-600 text-white rounded-lg text-sm font-medium hover:bg-green-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                 >
                   {importing ? (

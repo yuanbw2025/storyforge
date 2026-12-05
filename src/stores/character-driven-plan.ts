@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import Dexie, { type Transaction } from 'dexie'
 import { db } from '../lib/db/schema'
 import type {
   CharacterDrivenPlan,
@@ -16,6 +17,7 @@ import {
   assertRecordInScope,
   readOwnedRows,
   resolveReadScopeLike,
+  resolveScope,
   resolveScopeLike,
   scopeTransactionTables,
   stampNewRecord,
@@ -25,9 +27,15 @@ import type { WorkspaceScope } from '../lib/types/world-ownership'
 import { coordinatePendingEditV1 } from '../lib/authoring/pending-edit-coordinator'
 import { assertCharacterDrivenInputSourceV1, assertCharacterDrivenInputExpectedV1, assertCharacterDrivenInputWrittenV1, type CharacterDrivenInputSaveV1 } from '../lib/authoring/character-driven-input-save'
 
+export interface CharacterDrivenPlanWriteAuthorityV1 {
+  scope: WorkspaceScope
+  assertCurrent(transaction: Transaction): Promise<void>
+  record(recordId: number | null, transaction: Transaction): Promise<void>
+}
+
 interface SavePlanInputs {
   (id: number, input: { arcs: CharacterDrivenPlanArc[]; userHint: string }): Promise<void>
-  (id: number, input: { arcs: CharacterDrivenPlanArc[]; userHint: string }, confirmation: CharacterDrivenInputSaveV1): Promise<CharacterDrivenPlan>
+  (id: number, input: { arcs: CharacterDrivenPlanArc[]; userHint: string }, confirmation: CharacterDrivenInputSaveV1, authority?: CharacterDrivenPlanWriteAuthorityV1): Promise<CharacterDrivenPlan>
 }
 
 interface CharacterDrivenPlanStore {
@@ -39,14 +47,14 @@ interface CharacterDrivenPlanStore {
 
   loadAll: (scope: WorkspaceScopeLike) => Promise<void>
   selectPlan: (id: number | null) => void
-  createPlan: (projectId: number, name?: string) => Promise<number>
-  copyAsNewVersion: (id: number) => Promise<number>
-  renamePlan: (id: number, name: string) => Promise<void>
+  createPlan: (projectId: number, name?: string, authority?: CharacterDrivenPlanWriteAuthorityV1) => Promise<number>
+  copyAsNewVersion: (id: number, authority?: CharacterDrivenPlanWriteAuthorityV1) => Promise<number>
+  renamePlan: (id: number, name: string, authority?: CharacterDrivenPlanWriteAuthorityV1) => Promise<void>
   saveInputs: SavePlanInputs
   saveGenerated: (id: number, volumes: CharacterDrivenPlotVolume[]) => Promise<void>
   markAdopted: (id: number) => Promise<void>
-  setActivePlan: (projectId: number, id: number | null) => Promise<void>
-  deletePlan: (id: number) => Promise<void>
+  setActivePlan: (projectId: number, id: number | null, authority?: CharacterDrivenPlanWriteAuthorityV1) => Promise<void>
+  deletePlan: (id: number, authority?: CharacterDrivenPlanWriteAuthorityV1) => Promise<void>
 }
 
 const now = () => Date.now()
@@ -60,16 +68,36 @@ function updatedPlan(
   return { ...plan, ...patch }
 }
 
-async function resolveOwnedPlan(id: number): Promise<{
+async function resolveOwnedPlan(id: number, frozenScope?: WorkspaceScope): Promise<{
   plan: CharacterDrivenPlan
   scope: WorkspaceScope
 } | null> {
   const existingRecord = await db.characterDrivenPlans.get(id)
   if (!existingRecord) return null
-  const scope = await resolveScopeLike(existingRecord.projectId)
+  const scope = await resolveScopeLike(frozenScope ?? existingRecord.projectId)
   const plan = await db.characterDrivenPlans.get(id)
   if (!plan || !await assertRecordInScope(scope, 'characterDrivenPlans', plan, { owner: 'work' })) return null
   return { plan, scope }
+}
+
+type PlanTable = typeof db.characterDrivenPlans
+
+async function requireNativePlan(scope: WorkspaceScope, table: PlanTable, id: number) {
+  const plan = await table.get(id)
+  if (!plan || !await assertRecordInScope(scope, 'characterDrivenPlans', plan, { owner: 'work' })) throw Error('原方案不存在或不属于当前作品。')
+  return { ...plan, id }
+}
+
+async function commitPlanEdit<T>(scope: WorkspaceScope, authority: CharacterDrivenPlanWriteAuthorityV1 | undefined,
+  write: (table: PlanTable, transaction: Transaction) => Promise<{ recordId: number | null; value: T }>) {
+  const tables = scopeTransactionTables(db.characterDrivenPlans, ...(authority ? [db.snapshots] : []))
+  return db.transaction('rw', tables, transaction => Dexie.waitFor((async () => {
+    await resolveScope({ scope }, transaction)
+    if (authority) await authority.assertCurrent(transaction)
+    const result = await write(transaction.table(db.characterDrivenPlans.name), transaction)
+    if (authority) await authority.record(result.recordId, transaction)
+    return result.value
+  })()))
 }
 
 export const useCharacterDrivenPlanStore = create<CharacterDrivenPlanStore>((set, get) => ({
@@ -113,63 +141,64 @@ export const useCharacterDrivenPlanStore = create<CharacterDrivenPlanStore>((set
 
   selectPlan: id => set({ currentPlanId: id }),
 
-  createPlan: async (projectId, name) => {
-    const ts = now()
-    const plan = stampNewRecord(await resolveScopeLike(projectId), 'characterDrivenPlans', {
-      projectId,
-      name: name?.trim() || `角色驱动方案 ${get().plans.length + 1}`,
-      arcs: '[]',
-      userHint: '',
-      generatedVolumes: '[]',
-      status: 'draft',
-      version: 1,
-      parentPlanId: null,
-      createdAt: ts,
-      updatedAt: ts,
-    } as CharacterDrivenPlan, { owner: 'work' }) as CharacterDrivenPlan
-    const id = await db.characterDrivenPlans.add(plan) as number
-    set({ plans: [{ ...plan, id }, ...get().plans], currentPlanId: id })
-    return id
+  createPlan: async (projectId, name, authority) => {
+    const scope = await resolveScope({ projectId, scope: authority?.scope })
+    const plan = await commitPlanEdit(scope, authority, async table => {
+      const timestamp = now()
+      const plans = await table.where('projectId').equals(scope.projectId).toArray()
+      const owned = await Promise.all(plans.map(row => assertRecordInScope(scope, 'characterDrivenPlans', row, { owner: 'work' })))
+      const id = await table.add(stampNewRecord(scope, 'characterDrivenPlans', {
+        projectId, name: name?.trim() || `角色驱动方案 ${owned.filter(Boolean).length + 1}`,
+        arcs: '[]', userHint: '', generatedVolumes: '[]', status: 'draft', version: 1, parentPlanId: null,
+        createdAt: timestamp, updatedAt: timestamp,
+      } as CharacterDrivenPlan, { owner: 'work' })) as number
+      return { recordId: id, value: await requireNativePlan(scope, table, id) }
+    })
+    if (!authority || sameWork(get().loadedScope, scope)) set({ plans: [plan, ...get().plans], currentPlanId: plan.id })
+    return plan.id
   },
 
-  copyAsNewVersion: async (id) => {
-    const resolved = await resolveOwnedPlan(id)
+  copyAsNewVersion: async (id, authority) => {
+    const resolved = await resolveOwnedPlan(id, authority?.scope)
     if (!resolved?.plan.id) throw new Error('来源方案不存在或不属于当前作品')
-    const { plan: source, scope } = resolved
-    const ts = now()
-    const version = Math.max(1, source.version) + 1
-    const copy = stampNewRecord(scope, 'characterDrivenPlans', {
-      ...source,
-      id: undefined,
-      // A copied plan is a new Canon resource. Never inherit the source's
-      // portable identity; stampNewRecord must allocate a fresh one.
-      ragDocumentId: undefined,
-      name: `${source.name} v${version}`,
-      arcs: stringifyCharacterDrivenPlanArcs(parseCharacterDrivenPlanArcs(source.arcs)),
-      generatedVolumes: stringifyCharacterDrivenPlotVolumes(
-        parseCharacterDrivenPlotVolumes(source.generatedVolumes),
-      ),
-      status: source.status === 'adopted' ? 'generated' : source.status,
-      version,
-      parentPlanId: source.id,
-      createdAt: ts,
-      updatedAt: ts,
-    } as CharacterDrivenPlan, { owner: 'work' }) as CharacterDrivenPlan
-    const newId = await db.characterDrivenPlans.add(copy) as number
-    set({ plans: [{ ...copy, id: newId }, ...get().plans], currentPlanId: newId })
-    return newId
+    const { scope } = resolved
+    const clone = await commitPlanEdit(scope, authority, async table => {
+      const source = await requireNativePlan(scope, table, id)
+      const timestamp = now(), version = Math.max(1, source.version) + 1
+      const newId = await table.add(stampNewRecord(scope, 'characterDrivenPlans', {
+        ...source, id: undefined, ragDocumentId: undefined, name: `${source.name} v${version}`,
+        arcs: stringifyCharacterDrivenPlanArcs(parseCharacterDrivenPlanArcs(source.arcs)),
+        generatedVolumes: stringifyCharacterDrivenPlotVolumes(parseCharacterDrivenPlotVolumes(source.generatedVolumes)),
+        status: source.status === 'adopted' ? 'generated' : source.status,
+        version, parentPlanId: id, createdAt: timestamp, updatedAt: timestamp,
+      } as CharacterDrivenPlan, { owner: 'work' })) as number
+      return { recordId: newId, value: await requireNativePlan(scope, table, newId) }
+    })
+    if (!authority || sameWork(get().loadedScope, scope)) set({ plans: [clone, ...get().plans], currentPlanId: clone.id })
+    return clone.id
   },
 
-  renamePlan: async (id, name) => {
+  renamePlan: async (id, name, authority) => {
     const trimmed = name.trim()
     if (!trimmed) return
-    if (!await resolveOwnedPlan(id)) return
-    const updatedAt = now()
-    await db.characterDrivenPlans.update(id, { name: trimmed, updatedAt })
-    set({ plans: get().plans.map(plan => plan.id === id ? updatedPlan(plan, { name: trimmed, updatedAt }) : plan) })
+    const resolved = await resolveOwnedPlan(id, authority?.scope)
+    if (!resolved) {
+      if (authority) throw Error('原方案不存在或不属于当前作品。')
+      return
+    }
+    const { scope } = resolved
+    const actual = await commitPlanEdit(scope, authority, async table => {
+      await requireNativePlan(scope, table, id)
+      if (await table.update(id, { name: trimmed, updatedAt: now() }) !== 1) throw Error('无法保存原角色驱动方案名称。')
+      const saved = await requireNativePlan(scope, table, id)
+      if (saved.name !== trimmed) throw Error('原角色驱动方案名称未能回读。')
+      return { recordId: id, value: saved }
+    })
+    if (!authority || sameWork(get().loadedScope, scope)) set({ plans: get().plans.map(plan => plan.id === id ? actual : plan) })
   },
 
-  saveInputs: ((id: number, payload: { arcs: CharacterDrivenPlanArc[]; userHint: string }, confirmation?: CharacterDrivenInputSaveV1) => {
+  saveInputs: ((id: number, payload: { arcs: CharacterDrivenPlanArc[]; userHint: string }, confirmation?: CharacterDrivenInputSaveV1,
+    authority?: CharacterDrivenPlanWriteAuthorityV1) => {
     const input = structuredClone(payload), proof = confirmation ? structuredClone(confirmation) : undefined
     const selected = proof ? resolveScopeLike(proof.scope) : resolveOwnedPlan(id).then(resolved => {
       if (!resolved) throw new Error('方案不存在或不属于当前作品')
@@ -178,33 +207,29 @@ export const useCharacterDrivenPlanStore = create<CharacterDrivenPlanStore>((set
     void selected.catch(() => undefined)
     return coordinatePendingEditV1({ key: `character-driven-inputs:${id}`, persist: async () => {
       const scope = await selected
+      if (authority && (!proof || !sameWork(authority.scope, scope))) throw Error('角色驱动方案的作者核对与作品归属不一致。')
       const parsed = parseCharacterDrivenPlanArcs(input.arcs)
       if (typeof input.userHint !== 'string') throw new Error('方案作者要求必须是原文。')
-      const saved = await db.transaction('rw', scopeTransactionTables(db.characterDrivenPlans, db.characters), async transaction => {
-      const table = transaction.table<CharacterDrivenPlan, number>('characterDrivenPlans'), current = await table.get(id)
-      await resolveScopeLike(scope)
-      if (!current || !await assertRecordInScope(scope, 'characterDrivenPlans', current, { owner: 'work' })) throw new Error('方案不存在或不属于当前作品')
-      if (proof) { await assertCharacterDrivenInputSourceV1(current, scope); assertCharacterDrivenInputExpectedV1(current, proof.expected) }
-      const characters = await transaction.table('characters').toArray(), validCharacterIds = new Set<number>()
-      for (const character of characters) if (await assertRecordInScope(scope, 'characters', character, { owner: 'world' })) validCharacterIds.add(character.id)
-      const normalizedArcs = parsed.map(arc => ({
-        ...arc,
-        characterId: arc.characterId != null && validCharacterIds.has(arc.characterId)
-          ? arc.characterId
-          : null,
-      }))
-      const patch: Partial<CharacterDrivenPlan> = {
-        arcs: stringifyCharacterDrivenPlanArcs(normalizedArcs),
-        userHint: input.userHint,
-        status: 'draft',
-        updatedAt: Math.max(now(), current.updatedAt + 1),
-      }
-      if (await db.characterDrivenPlans.update.bind(table)(id, patch) !== 1) throw new Error('方案输入写入0行，草稿已保留。')
-      const actual = await table.get(id)
-      if (!actual || !await assertRecordInScope(scope, 'characterDrivenPlans', actual, { owner: 'work' })) throw new Error('方案提交后归属异常，草稿已保留。')
-      assertCharacterDrivenInputWrittenV1(actual, current, normalizedArcs, input.userHint)
-      return actual
-      })
+      const tables = scopeTransactionTables(db.characterDrivenPlans, db.characters, ...(authority ? [db.snapshots] : []))
+      const saved = await db.transaction('rw', tables, transaction => Dexie.waitFor((async () => {
+        await resolveScope({ scope }, transaction)
+        if (authority) await authority.assertCurrent(transaction)
+        const table = transaction.table<CharacterDrivenPlan, number>('characterDrivenPlans')
+        const current = await requireNativePlan(scope, table, id)
+        if (proof) { await assertCharacterDrivenInputSourceV1(current, scope); assertCharacterDrivenInputExpectedV1(current, proof.expected) }
+        const characters = await transaction.table('characters').where('projectId').equals(scope.projectId).toArray()
+        const validCharacterIds = new Set<number>()
+        for (const character of characters) if (await assertRecordInScope(scope, 'characters', character, { owner: 'world' })) validCharacterIds.add(character.id)
+        const normalizedArcs = parsed.map(arc => ({ ...arc,
+          characterId: arc.characterId != null && validCharacterIds.has(arc.characterId) ? arc.characterId : null }))
+        const patch: Partial<CharacterDrivenPlan> = { arcs: stringifyCharacterDrivenPlanArcs(normalizedArcs), userHint: input.userHint,
+          status: 'draft', updatedAt: Math.max(now(), current.updatedAt + 1) }
+        if (await db.characterDrivenPlans.update.bind(table)(id, patch) !== 1) throw new Error('方案输入写入0行，草稿已保留。')
+        const actual = await requireNativePlan(scope, table, id)
+        assertCharacterDrivenInputWrittenV1(actual, current, normalizedArcs, input.userHint)
+        if (authority) await authority.record(id, transaction)
+        return actual
+      })()))
       const revision = ++inputWriteRevision
       let actual: CharacterDrivenPlan
       try {
@@ -241,48 +266,48 @@ export const useCharacterDrivenPlanStore = create<CharacterDrivenPlanStore>((set
     set({ plans: get().plans.map(plan => plan.id === id ? updatedPlan(plan, patch) : plan) })
   },
 
-  setActivePlan: async (projectId, id) => {
-    const scope = await resolveScopeLike(projectId)
-    if (id != null) {
-      const plan = await db.characterDrivenPlans.get(id)
-      if (!plan || !await assertRecordInScope(scope, 'characterDrivenPlans', plan, { owner: 'work' })) {
-        throw new Error('不能激活其它作品的角色驱动方案')
-      }
-    }
-    const updatedAt = now()
-    await db.transaction('rw', db.works, async () => {
-      await db.works.update(scope.workId, { activeCharacterDrivenPlanId: id, updatedAt })
+  setActivePlan: async (projectId, id, authority) => {
+    const scope = await resolveScope({ projectId, scope: authority?.scope })
+    await commitPlanEdit(scope, authority, async (table, transaction) => {
+      if (id != null) await requireNativePlan(scope, table, id)
+      const works = transaction.table<Work, number>('works')
+      if (await works.update(scope.workId, { activeCharacterDrivenPlanId: id, updatedAt: now() }) !== 1
+        || (await works.get(scope.workId))?.activeCharacterDrivenPlanId !== id) throw Error('当前作品的角色驱动方案未能核对。')
+      return { recordId: id, value: undefined }
     })
-    set({ activePlanId: id })
+    if (!authority || sameWork(get().loadedScope, scope)) set({ activePlanId: id })
   },
 
-  deletePlan: async (id) => {
-    const resolved = await resolveOwnedPlan(id)
-    if (!resolved?.plan.id) return
+  deletePlan: async (id, authority) => {
+    const resolved = await resolveOwnedPlan(id, authority?.scope)
+    if (!resolved?.plan.id) {
+      if (authority) throw Error('原方案不存在或不属于当前作品。')
+      return
+    }
     const { scope } = resolved
     const updatedAt = now()
-    await db.transaction('rw', db.characterDrivenPlans, db.works, async () => {
-      const children = (await readOwnedRows<CharacterDrivenPlan>(scope, 'characterDrivenPlans', { owner: 'work' }))
-        .filter(child => child.parentPlanId === id)
+    await commitPlanEdit(scope, authority, async (table, transaction) => {
+      await requireNativePlan(scope, table, id)
+      const candidates = await table.where('projectId').equals(scope.projectId).filter(row => row.parentPlanId === id).toArray()
+      const owned = await Promise.all(candidates.map(row => assertRecordInScope(scope, 'characterDrivenPlans', row, { owner: 'work' })))
+      const children = candidates.filter((row, index) => row.id != null && owned[index])
       if (children.length) {
-        await db.characterDrivenPlans.bulkUpdate(children.map(child => ({
-          key: child.id!,
-          changes: { parentPlanId: null, updatedAt },
-        })))
+        if (await table.bulkUpdate(children.map(row => ({ key: row.id!, changes: { parentPlanId: null, updatedAt } }))) !== children.length) {
+          throw Error('未能解除原角色驱动方案的子版本引用。')
+        }
       }
-      const work = await db.works.get(scope.workId)
-      if (work?.activeCharacterDrivenPlanId === id) {
-        await db.works.update(scope.workId, { activeCharacterDrivenPlanId: null, updatedAt })
+      const works = transaction.table<Work, number>('works')
+      if ((await works.get(scope.workId))?.activeCharacterDrivenPlanId === id) {
+        if (await works.update(scope.workId, { activeCharacterDrivenPlanId: null, updatedAt }) !== 1) throw Error('未能解除作品的活动方案。')
       }
-      await db.characterDrivenPlans.delete(id)
+      await table.delete(id)
+      if (await table.get(id)) throw Error('原角色驱动方案仍存在。')
+      return { recordId: id, value: undefined }
     })
-    const remaining = get().plans
-      .filter(item => item.id !== id)
+    if (authority && !sameWork(get().loadedScope, scope)) return
+    const remaining = get().plans.filter(item => item.id !== id)
       .map(item => item.parentPlanId === id ? updatedPlan(item, { parentPlanId: null, updatedAt }) : item)
-    set({
-      plans: remaining,
-      currentPlanId: get().currentPlanId === id ? (remaining[0]?.id ?? null) : get().currentPlanId,
-      activePlanId: get().activePlanId === id ? null : get().activePlanId,
-    })
+    set({ plans: remaining, currentPlanId: get().currentPlanId === id ? remaining[0]?.id ?? null : get().currentPlanId,
+      activePlanId: get().activePlanId === id ? null : get().activePlanId })
   },
 }))

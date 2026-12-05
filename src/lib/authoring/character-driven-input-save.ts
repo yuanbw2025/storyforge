@@ -1,8 +1,17 @@
 import { db } from '../db/schema'
+import { characterAxesLabel } from '../character/character-axes'
 import { assertRecordInScope, resolveScopeLike } from '../workspace/scope'
 import { isPortableResourceUidV1 } from '../context-gateway/resource-uid'
 import { parseCharacterDrivenPlanArcs, stringifyCharacterDrivenPlanArcs } from '../types'
-import type { CharacterDrivenPlan, CharacterDrivenPlanArc, WorkspaceScope } from '../types'
+import type { Character, CharacterDrivenPlan, CharacterDrivenPlanArc, WorkspaceScope } from '../types'
+
+export function makeCharacterDrivenArcV1(character: Character): CharacterDrivenPlanArc {
+  return { characterId: character.id ?? null, name: character.name, role: characterAxesLabel(character), initialState: '', targetState: '' }
+}
+
+export function fillCharacterDrivenArcV1(arc: CharacterDrivenPlanArc, character: { background?: string; arc?: string }): CharacterDrivenPlanArc {
+  return { ...arc, initialState: arc.initialState || character.background || '', targetState: arc.targetState || character.arc || '' }
+}
 
 export interface CharacterDrivenInputSaveV1 { scope: WorkspaceScope; expected: CharacterDrivenPlan }
 export function characterDrivenInputKeyV1(input: { arcs: CharacterDrivenPlanArc[]; userHint: string }) {

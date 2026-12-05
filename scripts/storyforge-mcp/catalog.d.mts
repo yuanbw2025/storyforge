@@ -622,6 +622,19 @@ export interface McpToolArguments {
     | ({ kind: 'refine' } & import('../../src/lib/history/keyword-refine').HistoryKeywordRefineRequestV1) }
   storyforge_history_keyword_run_read: McpToolArguments['storyforge_history_text_run_read']
   storyforge_history_keyword_run_change: McpToolArguments['storyforge_history_text_run_change']
+  storyforge_work_character_driven_list: Record<string, never>
+  storyforge_work_character_driven_read: RequestKey & ExpectedRevision & { planId: number }
+  storyforge_work_character_driven_remove: McpToolArguments['storyforge_work_character_driven_read']
+  storyforge_work_character_driven_adopt_volumes: McpToolArguments['storyforge_work_character_driven_read'] & { volumeIndexes: number[] }
+  storyforge_work_character_driven_change: RequestKey & ExpectedRevision & { change:
+    | { action: 'create'; name?: string }
+    | { action: 'copy'; planId: number }
+    | { action: 'rename'; planId: number; name: string }
+    | { action: 'set-active'; planId: number | null }
+    | { action: 'set-note'; planId: number; note: string }
+    | { action: 'add-character'; planId: number; characterId: number }
+    | { action: 'fill-arc' | 'remove-arc'; planId: number; arcIndex: number }
+    | { action: 'set-arc'; planId: number; arcIndex: number; fields: { initialState?: string; targetState?: string } } }
   storyforge_world_rules_state: { worldGroupId?: number }
   storyforge_world_rules_read: RequestKey & ExpectedRevision & { worldGroupId?: number; part: 'profile' | 'manifest' | 'draft' }
   storyforge_world_rules_change: RequestKey & ExpectedRevision & { worldGroupId?: number; change:

@@ -96,6 +96,10 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_character_lifecycle_candidate_read: '披露已保存的角色状态候选',
   storyforge_character_lifecycle_response_read: '披露角色状态模型原答',
   storyforge_character_lifecycle_revise: '保存作者修订后的角色状态候选',
+  storyforge_work_character_driven_read: '披露原角色驱动方案及卷章候选',
+  storyforge_work_character_driven_change: '核对角色驱动方案或角色弧光修改',
+  storyforge_work_character_driven_remove: '核对删除方案及子版本影响',
+  storyforge_work_character_driven_adopt_volumes: '确认将选中的原候选卷导入大纲',
   storyforge_character_lifecycle_decide: '确认采纳或拒绝角色状态候选',
   storyforge_device_prompt_asset_read: '向连接的客户端披露此提示词模板',
   storyforge_device_prompt_asset_change: '更改本机 StoryForge 提示词模板',
@@ -1591,6 +1595,24 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {approval.sceneGeneration.revisedDraft && <div><p>{zh ? '拟保存候选' : 'Proposed candidate'}</p>
         <pre className="whitespace-pre-wrap">{approval.sceneGeneration.revisedDraft}</pre>
       </div>}
+    </div>}
+    {approval.characterDriven && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
+      <p className="font-medium">{(zh ? {
+        read: '披露方案', create: '创建方案', copy: '复制为新版本', rename: '重命名方案', 'set-active': '设置当前作品的活动方案',
+        'set-note': '保存作者要求', 'add-character': '加入角色', 'fill-arc': '从原档案预填弧光', 'remove-arc': '移除弧光',
+        'set-arc': '编辑角色弧光', 'remove-plan': '删除原方案', 'adopt-volumes': '将选中卷章写入原大纲',
+      } : {
+        read: 'Disclose the plan', create: 'Create a plan', copy: 'Copy as a new version', rename: 'Rename the plan', 'set-active': 'Set the active plan in this Work',
+        'set-note': 'Save the author’s notes', 'add-character': 'Add the character', 'fill-arc': 'Fill the arc from the original character', 'remove-arc': 'Remove the arc',
+        'set-arc': 'Edit the character arc', 'remove-plan': 'Delete the original plan', 'adopt-volumes': 'Write the selected volumes to the original outline',
+      })[approval.characterDriven.action]}{approval.characterDriven.title && ' · ' + approval.characterDriven.title}</p>
+      {approval.characterDriven.affected && <ul aria-label={zh ? '受影响的方案引用' : 'Affected plan references'}>
+        {approval.characterDriven.affected.map(ref => <li key={`${ref.id}:${ref.title}`}>{ref.title} · #{ref.id}</li>)}
+      </ul>}
+      {approval.characterDriven.before && <div><p>{zh ? '原记录' : 'Original record'}</p>
+        <pre className="whitespace-pre-wrap">{JSON.stringify(approval.characterDriven.before, null, 2)}</pre></div>}
+      {approval.characterDriven.after && <div><p>{zh ? '拟保存内容' : 'Proposed content'}</p>
+        <pre className="whitespace-pre-wrap">{JSON.stringify(approval.characterDriven.after, null, 2)}</pre></div>}
     </div>}
     {approval.character && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
       <p className="font-medium">{approval.character.label}</p>

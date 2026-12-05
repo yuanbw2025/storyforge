@@ -12339,6 +12339,94 @@ test('MCP writes native Work story arcs and detaches a removed stage from verifi
   } finally { await client.close() }
 })
 
+test('MCP edits native character-driven plans and imports only the reviewed volumes', async ({ page }) => {
+  test.setTimeout(85_000)
+  await openHome(page)
+  const work = await createFixture(page, 'independent-work', '守灯人的选择')
+  const foreign = await createFixture(page, 'world-engine', '另一座港口')
+  const characters = await page.evaluate(async ({ work, foreign }) => {
+    const path = '/storyforge/src/stores/character.ts'
+    const { useCharacterStore } = await import(path) as typeof import('../../src/stores/character')
+    const add = (projectId: number, name: string) => useCharacterStore.getState().addCharacter({
+      projectId, name, roleWeight: 'main', moralAxis: 'good', orderAxis: 'lawful', shortDescription: '', appearance: '', personality: '',
+      background: '独自守灯。', motivation: '', abilities: '', relationships: '', arc: '交出最后一页轮值表。',
+    })
+    return { local: await add(work, '灯守芦澄'), foreign: await add(foreign, '外港人') }
+  }, { work: work.projectId, foreign: foreign.projectId })
+  await page.goto('./home/settings?project=' + work.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const status = async () => (await invoke(client, 'work_character_driven_list')).result as { activePlanId: number | null; expectedRevision: string;
+    plans: { planId: number; title: string; status: string; parentPlanId: number | null; expectedRevision: string }[] }
+  const edit = async (requestKey: string, expectedRevision: string, change: object) => {
+    const operation = await invoke(client, 'work_character_driven_change', { requestKey, expectedRevision, change })
+    expect(operation.state, JSON.stringify(operation)).toBe('awaiting_author')
+    await approve()
+    return waitForOperation(client, operation.operationId!, 'committed')
+  }
+  try {
+    const empty = await status()
+    const created = await edit('native-character-plan-create', empty.expectedRevision, { action: 'create', name: '向海交灯' })
+    const planId = created.result?.recordId as number
+    const current = async (id: number) => (await status()).plans.find(plan => plan.planId === id)!
+    const forbidden = await invoke(client, 'work_character_driven_change', { requestKey: 'native-character-plan-foreign',
+      expectedRevision: (await current(planId)).expectedRevision, change: { action: 'add-character', planId, characterId: characters.foreign } })
+    expect(forbidden.state).toBe('not_available')
+    const editPlan = async (action: string, fields: object = {}) => edit('native-character-plan-' + action,
+      (await current(planId)).expectedRevision, { action, planId, ...fields })
+    await editPlan('add-character', { characterId: characters.local })
+    await editPlan('fill-arc', { arcIndex: 0 })
+    const note = ' 保留灯守的原话。\r\n  留一格。 '
+    await editPlan('set-note', { note })
+    const read = await invoke(client, 'work_character_driven_read', { requestKey: 'native-character-plan-original', planId,
+      expectedRevision: (await current(planId)).expectedRevision })
+    expect(read.state).toBe('awaiting_author')
+    await approve()
+    const shown = await waitForOperation(client, read.operationId!, 'completed')
+    const original = JSON.parse((await readMcpAttachment(client, shown.result?.attachment as McpTestAttachment)).toString('utf8'))
+    expect(original).toMatchObject({ id: planId, name: '向海交灯', userHint: note, status: 'draft' })
+    expect(JSON.parse(original.arcs)).toMatchObject([{ characterId: characters.local, name: '灯守芦澄',
+      initialState: '独自守灯。', targetState: '交出最后一页轮值表。' }])
+    const copied = await editPlan('copy')
+    const childId = copied.result?.recordId as number
+    expect(await current(childId)).toMatchObject({ parentPlanId: planId, status: 'draft' })
+    await edit('native-character-plan-active', (await status()).expectedRevision, { action: 'set-active', planId: childId })
+    const volumes = ['留在原方案的序卷', '获准编入的卷'].map(volumeTitle => ({ volumeTitle, volumeSummary: '船靠岸时灯守走上旧桥。',
+      characterArcs: '灯守作出选择。', chapters: [{ title: '交换轮值表', summary: '灯守交出原页。', keyCharacters: ['灯守芦澄'], arcProgress: '离开港口。' }] }))
+    await page.evaluate(async ({ planId, volumes }) => {
+      const path = '/storyforge/src/stores/character-driven-plan.ts'
+      const { useCharacterDrivenPlanStore } = await import(path) as typeof import('../../src/stores/character-driven-plan')
+      await useCharacterDrivenPlanStore.getState().saveGenerated(planId, volumes)
+    }, { planId, volumes })
+    const select = { planId, expectedRevision: (await current(planId)).expectedRevision, volumeIndexes: [1] }
+    expect((await invoke(client, 'work_character_driven_adopt_volumes', { ...select, volumeIndexes: [3], requestKey: 'native-character-plan-invalid-index' })).state).toBe('invalid_input')
+    const adopting = await invoke(client, 'work_character_driven_adopt_volumes', { ...select, requestKey: 'native-character-plan-selected-outline' })
+    expect(adopting.state).toBe('awaiting_author')
+    await expect(dialog).toContainText('获准编入的卷')
+    await expect(dialog).not.toContainText('留在原方案的序卷')
+    expect((await current(planId)).status).toBe('generated')
+    await approve()
+    const adopted = await waitForOperation(client, adopting.operationId!, 'committed')
+    expect(adopted.result).toMatchObject({ recordId: planId, volumeIds: [expect.any(Number)], chapterIds: [expect.any(Number)] })
+    await simulateMcpReplyLoss(page, adopting.operationId!)
+    expect((await waitForOperation(client, adopting.operationId!, 'committed')).result).toEqual(adopted.result)
+    const after = await page.evaluate(async projectId => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      return db.outlineNodes.where('projectId').equals(projectId).toArray()
+    }, work.projectId)
+    expect(after.map(row => row.title)).toEqual(['获准编入的卷', '交换轮值表'])
+    expect((await current(planId)).status).toBe('adopted')
+    const removing = await invoke(client, 'work_character_driven_remove', { requestKey: 'native-character-plan-detach-source', planId,
+      expectedRevision: (await current(planId)).expectedRevision })
+    expect(removing.state).toBe('awaiting_author')
+    await approve()
+    expect((await waitForOperation(client, removing.operationId!, 'committed')).result).toMatchObject({ detachedPlanIds: [childId] })
+    expect(await status()).toMatchObject({ activePlanId: childId, plans: [{ planId: childId, parentPlanId: null }] })
+  } finally { await client.close() }
+})
+
 test('MCP runs the native story arc Skill for one stage and preserves its original response', async ({ page }) => {
   test.setTimeout(105_000)
   const baseUrl = 'https://story-arc-mcp.invalid/v1'

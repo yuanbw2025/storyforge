@@ -2,6 +2,9 @@ import type { CharacterRoleWeight } from './character'
 import type { AuthoringCandidate } from '../node-authoring/contracts'
 
 export interface SnapshotAuthorEditReceiptV1 {
+  characterDrivenChange?: { action: 'create' | 'copy' | 'rename' | 'set-active' | 'set-note' | 'add-character' | 'fill-arc'
+    | 'remove-arc' | 'set-arc' | 'remove-plan' | 'adopt-volumes'; recordId: number | null; activePlanId: number | null;
+    expectedRevision: string; volumeIds?: number[]; chapterIds?: number[]; detachedPlanIds?: number[] }
   worldRulesChange?: { action: 'set-entry' | 'set-note' | 'add-node' | 'edit-node' | 'clear-entry' | 'remove-node' | 'retry-draft';
     recordId: number; worldGroupId: number | null; expectedRevision: string; nodeId?: string; removedNodeIds?: string[] }
   comparePolish?: { chapterId: number; styleSampleId: string | null }

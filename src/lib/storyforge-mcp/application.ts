@@ -396,6 +396,8 @@ interface PendingRequest {
   codexCategoryChange?: import('./codex-categories').McpCodexCategoryPreparation
   codexProduction?: CodexProductionConsent
   character?: CharacterConsent
+  characterDriven?: import('./character-driven').McpCharacterDrivenReview
+  characterDrivenApprovalHash?: string
   characterApprovalHash?: string
   storyArc?: StoryArcConsent
   storyArcApprovalHash?: string
@@ -572,6 +574,7 @@ export interface McpApproval {
   codexProduction?: CodexProductionConsent
   character?: CharacterConsent
   storyArc?: StoryArcConsent
+  characterDriven?: import('./character-driven').McpCharacterDrivenReview
   nodeFlow?: NodeFlowConsent
   history?: HistoryConsent
   historyDraft?: HistoryDraftConsent
@@ -803,7 +806,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, account, clientUpdate, liveEditor, modelSettings, usageClear, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, builtinExample, workCoverImage, coverImageReview, shortNovel, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionTool, extensionAi, extensionPublication, extensionPublicationRead, workshopWorkflow, longformDraft, longformBook, longformConversation, longformCandidate, worldview, adaptation, document, authorText, outline, outlineGeneration, outlineBatch, detailedScene, sceneOutlineBatch, chunkedOutline, chapterOpening, sceneGeneration, selectionEdit, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, impactRegeneration, chapterMemory, chapterMemoryGeneration, location, geography, geographyPreview, codex, codexCategory, codexProduction, character, storyArc, nodeFlow, history, historyDraft, historyAnalysis, historyText, worldOriginRun, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, powerManual, worldRules, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatPlayer, ttrpgOpen, ttrpgSave, sharing, folderBinding, folderReviewPaths, folderProposedText, folderRestore, cloudBackupRestore, cloudBackupUpload, cloudBackupControl, cloudBackupEndWaiting, communitySubmission, communityAction, communityLfgChange, communityLfgRoom, onlineSetup, onlineCommand, onlineConnection, onlineManagement, feedbackReport, feedbackDiagnostics, feedbackAction, feedbackImages, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, account, clientUpdate, liveEditor, modelSettings, usageClear, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, builtinExample, workCoverImage, coverImageReview, shortNovel, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionTool, extensionAi, extensionPublication, extensionPublicationRead, workshopWorkflow, longformDraft, longformBook, longformConversation, longformCandidate, worldview, adaptation, document, authorText, outline, outlineGeneration, outlineBatch, detailedScene, sceneOutlineBatch, chunkedOutline, chapterOpening, sceneGeneration, selectionEdit, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, impactRegeneration, chapterMemory, chapterMemoryGeneration, location, geography, geographyPreview, codex, codexCategory, codexProduction, character, characterDriven, storyArc, nodeFlow, history, historyDraft, historyAnalysis, historyText, worldOriginRun, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, powerManual, worldRules, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatPlayer, ttrpgOpen, ttrpgSave, sharing, folderBinding, folderReviewPaths, folderProposedText, folderRestore, cloudBackupRestore, cloudBackupUpload, cloudBackupControl, cloudBackupEndWaiting, communitySubmission, communityAction, communityLfgChange, communityLfgRoom, onlineSetup, onlineCommand, onlineConnection, onlineManagement, feedbackReport, feedbackDiagnostics, feedbackAction, feedbackImages, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: model ? { model: model.model, provider: model.provider, destination: model.destination } : comicImageReview?.model,
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -880,6 +883,7 @@ export class McpApplication {
       codexCategory,
       codexProduction,
       character,
+      characterDriven,
       storyArc,
       nodeFlow,
       history,
@@ -1397,6 +1401,11 @@ export class McpApplication {
         case 'storyforge_places_links': {
           const { listMcpPlaceLinks } = await import('./codex')
           result = { state: 'available', result: await listMcpPlaceLinks(owner!, command.args) }
+          break
+        }
+        case 'storyforge_work_character_driven_list': {
+          const { describeMcpCharacterDrivenPlans } = await import('./character-driven')
+          result = { state: 'available', result: await describeMcpCharacterDrivenPlans(owner!) }
           break
         }
         case 'storyforge_character_list': {
@@ -2786,6 +2795,12 @@ export class McpApplication {
       const { recoverMcpCharacterLifecycleRun } = await import('./character-lifecycle')
       const actual = await recoverMcpCharacterLifecycleRun(await readAuthorizedWorkspace(this.auth), row.nativeRunId, row.nativeCharacterLifecycleDecision)
       if (actual) return { ...actual, operationId: row.id }
+    }
+    if (row.name === 'storyforge_work_character_driven_change' || row.name === 'storyforge_work_character_driven_remove'
+      || row.name === 'storyforge_work_character_driven_adopt_volumes') {
+      const { recoverMcpCharacterDrivenChange } = await import('./character-driven')
+      const result = await recoverMcpCharacterDrivenChange(await readAuthorizedWorkspace(this.auth), row.id)
+      if (result) return { state: 'committed', result, operationId: row.id }
     }
     if (row.name === 'storyforge_character_lifecycle_revise' && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
       const { recoverMcpCharacterLifecycleRevision } = await import('./character-lifecycle')
@@ -4559,6 +4574,20 @@ export class McpApplication {
         after: { narrativeStatus: review.targetStatus, ...(command.args.authorInstruction && { instruction: command.args.authorInstruction }) },
         links: review.evidence.map(item => ({ field: item.table, id: item.id, title: item.title })) }
       pending.model = await captureMcpModel(native.CHARACTER_LIFECYCLE_MCP_MODEL, owner.scope.projectId)
+    }
+    if (command.name === 'storyforge_work_character_driven_read') {
+      const { prepareMcpCharacterDrivenRead } = await import('./character-driven')
+      pending.characterDriven = (await prepareMcpCharacterDrivenRead(await readAuthorizedWorkspace(this.auth), command.args)).review
+    }
+    if (command.name === 'storyforge_work_character_driven_change' || command.name === 'storyforge_work_character_driven_remove'
+      || command.name === 'storyforge_work_character_driven_adopt_volumes') {
+      const { previewMcpCharacterDrivenChange } = await import('./character-driven')
+      const change = command.name === 'storyforge_work_character_driven_change' ? command.args.change
+        : command.name === 'storyforge_work_character_driven_remove' ? { action: 'remove-plan' as const, planId: command.args.planId }
+          : { action: 'adopt-volumes' as const, planId: command.args.planId, volumeIndexes: command.args.volumeIndexes }
+      const prepared = await previewMcpCharacterDrivenChange(await readAuthorizedWorkspace(this.auth), { expectedRevision: command.args.expectedRevision, change })
+      pending.characterDriven = prepared.review
+      pending.characterDrivenApprovalHash = prepared.approvalHash
     }
     if (command.name === 'storyforge_character_lifecycle_candidate_read' || command.name === 'storyforge_character_lifecycle_revise' ||
       command.name === 'storyforge_character_lifecycle_decide' || command.name === 'storyforge_character_lifecycle_response_read') {
@@ -6607,6 +6636,8 @@ export class McpApplication {
         || command.name === 'storyforge_codex_category_change'
         || command.name === 'storyforge_character_create' || command.name === 'storyforge_character_update' || command.name === 'storyforge_character_remove'
         || command.name === 'storyforge_character_lifecycle_revise'
+        || command.name === 'storyforge_work_character_driven_change' || command.name === 'storyforge_work_character_driven_remove'
+        || command.name === 'storyforge_work_character_driven_adopt_volumes'
         || command.name === 'storyforge_character_relation_create' || command.name === 'storyforge_character_relation_update' || command.name === 'storyforge_character_relation_remove'
         || command.name === 'storyforge_story_arc_create' || command.name === 'storyforge_story_arc_update' || command.name === 'storyforge_story_arc_stage_edit' || command.name === 'storyforge_story_arc_remove'
         || command.name === 'storyforge_node_flow_create' || command.name === 'storyforge_node_flow_edit' || command.name === 'storyforge_node_flow_remove'
@@ -7406,6 +7437,25 @@ export class McpApplication {
       const { removeMcpCharacter } = await import('./character-removal')
       if (!pending.characterApprovalHash) throw mcpUnavailable()
       return { state: 'committed', result: await removeMcpCharacter(owner, this.auth, command.args, row.id, pending.characterApprovalHash) }
+    }
+    if (command.name === 'storyforge_work_character_driven_read') {
+      const { prepareMcpCharacterDrivenRead } = await import('./character-driven')
+      const { content } = await prepareMcpCharacterDrivenRead(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const { planId, expectedRevision } = command.args
+      const attachment = await this.attachments.add(new Blob([content], { type: 'application/json' }),
+        `storyforge-character-driven-plan-${planId}.json`, this.auth.signal)
+      return { state: 'completed', result: { planId, expectedRevision, attachment } }
+    }
+    if (command.name === 'storyforge_work_character_driven_change' || command.name === 'storyforge_work_character_driven_remove'
+      || command.name === 'storyforge_work_character_driven_adopt_volumes') {
+      const { applyMcpCharacterDrivenChange } = await import('./character-driven')
+      if (!pending.characterDrivenApprovalHash) throw mcpUnavailable()
+      const change = command.name === 'storyforge_work_character_driven_change' ? command.args.change
+        : command.name === 'storyforge_work_character_driven_remove' ? { action: 'remove-plan' as const, planId: command.args.planId }
+          : { action: 'adopt-volumes' as const, planId: command.args.planId, volumeIndexes: command.args.volumeIndexes }
+      const result = await applyMcpCharacterDrivenChange(owner, this.auth, { expectedRevision: command.args.expectedRevision, change }, row.id, pending.characterDrivenApprovalHash)
+      return { state: result.changed ? 'committed' : 'completed', result }
     }
     if (command.name === 'storyforge_character_lifecycle_generate') {
       const { startMcpCharacterLifecycle } = await import('./character-lifecycle')
