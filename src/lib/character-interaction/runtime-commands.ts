@@ -268,9 +268,9 @@ export async function updateChatMessageEditDraft(input: ProductRuntimeCommandEnv
 
 export async function requestChatNarrativeTrigger(input: ProductRuntimeCommandEnvelopeV1 & {
   kind: ChatNarrativeTriggerV1; sourceEventSequence: number; seed?: string | null; direction?: import('../types/chat-narrative').ChatTurnDirectionV1;
-}): Promise<ProductRuntimeEvent> {
+}, assertCommitAuthority?: (session: ProductRuntimeSession) => Promise<void>): Promise<ProductRuntimeEvent> {
   return appendInteractionCommand({...input, type: 'interaction.narrative.trigger.requested', actorKey: 'player',
-    payload: {kind: input.kind, sourceEventSequence: input.sourceEventSequence, seed: input.seed ?? null, ...(input.direction === undefined ? {} : {direction: input.direction})}});
+    payload: {kind: input.kind, sourceEventSequence: input.sourceEventSequence, seed: input.seed ?? null, ...(input.direction === undefined ? {} : {direction: input.direction})}}, assertCommitAuthority);
 }
 
 export async function commitChatNarrativeAction(input: ProductRuntimeCommandEnvelopeV1 & {
@@ -279,12 +279,12 @@ export async function commitChatNarrativeAction(input: ProductRuntimeCommandEnve
   resolutionEvidenceVersion?: 1;
   actionChoiceVersion?: 1;
   harnessRun?: {id: number; lastSequence: number};
-}): Promise<ProductRuntimeEvent> {
+}, assertCommitAuthority?: (session: ProductRuntimeSession) => Promise<void>): Promise<ProductRuntimeEvent> {
   return appendInteractionCommand({...input, type: 'interaction.narrative.action-reviewed.committed',
     payload: {actorKey: input.actorKey, triggerSequence: input.triggerSequence, messageId: input.messageId, action: input.action, review: input.review,
       ...(input.factEvidenceVersion === undefined ? {} : {factEvidenceVersion: input.factEvidenceVersion}),
       ...(input.actionChoiceVersion === undefined ? {} : {actionChoiceVersion: input.actionChoiceVersion}),
-      ...(input.resolutionEvidenceVersion === undefined ? {} : {resolutionEvidenceVersion: input.resolutionEvidenceVersion})}});
+      ...(input.resolutionEvidenceVersion === undefined ? {} : {resolutionEvidenceVersion: input.resolutionEvidenceVersion})}}, assertCommitAuthority);
 }
 
 export async function commitChatControlHandoff(input: ProductRuntimeCommandEnvelopeV1 & {

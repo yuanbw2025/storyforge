@@ -22,7 +22,8 @@ type CheckpointSave = McpToolArguments['storyforge_chat_player_checkpoint_save']
 type Fork = McpToolArguments['storyforge_chat_player_fork']
 
 export type ChatPlayerReview = {
-  action: 'history' | 'send' | 'checkpoint' | 'fork' | 'generate-reply' | 'review-reply'
+  action: 'history' | 'send' | 'checkpoint' | 'fork' | 'generate-reply' | 'review-reply' |
+    'narrative-compare' | 'narrative-read' | 'narrative-select' | 'narrative-resume-review' | 'narrative-cancel'
   scene?: string
   baseSequence: number
   text?: string
@@ -32,6 +33,11 @@ export type ChatPlayerReview = {
   saveName?: string
   maxOutputTokens?: number
   decision?: 'adopt' | 'discard'
+  narrativeSource?: 'scene-start' | 'player-response' | 'continue' | 'return' | 'resume'
+  narrativeActor?: string
+  narrativeRunId?: number
+  narrativeOptions?: { key: string; text: string }[]
+  narrativeReviewer?: { model: string; provider: string; destination: string; maxOutputTokens: number }
 }
 
 async function readChat(owner: Owner, sessionId: number) {
@@ -46,11 +52,15 @@ async function readChat(owner: Owner, sessionId: number) {
   const participants = (scene?.activeParticipantKeys ?? []).map(key => ({
     key, name: interaction.profiles.find(profile => profile.participantKey === key)?.name ?? key,
   }))
+  const trigger = interaction.chatNarrative?.triggers.slice(-1)[0]
   const view = {
     sessionId, title: session.title, runtimeSourceHash: session.runtimeSourceHash, status: session.status,
     baseSequence: state.lastSequence, baseStateHash: await hashProductRuntimeStateV1(state),
     scene: scene && { key: scene.sceneKey, title: scene.title, playerTurns: scene.playerTurns, maxTurns: scene.maxTurns },
     participants, messageCount: messages.length,
+    ...(interaction.chatNarrative && { narrative: { trigger: trigger && {
+      sequence: trigger.requestedSequence, kind: trigger.kind, status: trigger.status,
+    } } }),
     canSend: session.status === 'active' && scene?.status === 'active' && scene.playerTurns < scene.maxTurns && participants.length > 0,
   }
   return { session, view, interaction, messages }
@@ -68,7 +78,7 @@ export async function checkMcpChatSaveHead(owner: Owner, input: SaveHead) {
   return current
 }
 
-function assertSameChatSave(current: ProductRuntimeSession, approved: ProductRuntimeSession) {
+export function assertSameChatSave(current: ProductRuntimeSession, approved: ProductRuntimeSession) {
   if (current.id !== approved.id || current.kind !== approved.kind || current.projectId !== approved.projectId || current.workId !== approved.workId ||
     current.worldId !== approved.worldId || current.productReleaseId !== approved.productReleaseId ||
     current.productBuildId !== approved.productBuildId || current.runtimeSourceHash !== approved.runtimeSourceHash ||

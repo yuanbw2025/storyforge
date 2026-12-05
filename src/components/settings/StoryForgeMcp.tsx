@@ -593,6 +593,11 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_chat_player_reply_generate: '核对模型后生成指定角色的回复候选',
   storyforge_chat_player_reply_read: '披露玩家可见的角色回复候选',
   storyforge_chat_player_reply_decide: '核对并决定是否采用角色回复',
+  storyforge_chat_player_narrative_compare: '生成并审查角色的两个行动方向',
+  storyforge_chat_player_narrative_read: '披露玩家可见的两个行动候选',
+  storyforge_chat_player_narrative_select: '确认玩家选择的行动',
+  storyforge_chat_player_narrative_resume_review: '续接原行动候选审查',
+  storyforge_chat_player_narrative_cancel: '结束原行动比较',
   storyforge_ttrpg_open_table_read: '核对本人实际席位并披露跑团桌面',
   storyforge_ttrpg_open_seat_claim: '本人确认跑团席位和安全约定',
   storyforge_ttrpg_open_start: '核对全员确认的跑团开局约定',
@@ -2613,6 +2618,22 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
             : (zh ? '读取此回复候选' : 'Read this reply candidate')} · {approval.chatPlayer.audience?.join('、')}</p>
         <p>{approval.chatPlayer.text}</p>
       </>}
+      {approval.chatPlayer.action === 'narrative-compare' && <>
+        <p>{zh ? '行动角色' : 'Acting character'} · {approval.chatPlayer.narrativeActor}</p>
+        {approval.chatPlayer.narrativeSource && <p>{zh ? ({ 'scene-start': '开场', 'player-response': '回复玩家消息', continue: '继续演绎',
+          return: '返回会话', resume: '补齐原轮次' })[approval.chatPlayer.narrativeSource] : approval.chatPlayer.narrativeSource}</p>}
+        <p>{zh ? '对话角色' : 'Conversation participants'} · {approval.chatPlayer.audience?.join('、')}</p>
+        {approval.chatPlayer.text && <p>{approval.chatPlayer.text}</p>}
+        <p>{zh ? '生成上限' : 'Generation limit'} · {approval.chatPlayer.maxOutputTokens} tokens</p>
+        {approval.chatPlayer.narrativeReviewer && <p>{zh ? '独立审查模型' : 'Independent review model'} · {approval.chatPlayer.narrativeReviewer.model} · {approval.chatPlayer.narrativeReviewer.provider}
+          {' · '}{approval.chatPlayer.narrativeReviewer.destination} · {approval.chatPlayer.narrativeReviewer.maxOutputTokens} tokens</p>}
+      </>}
+      {approval.chatPlayer.narrativeActor && approval.chatPlayer.narrativeOptions && <p>{approval.chatPlayer.narrativeActor}</p>}
+      {approval.chatPlayer.narrativeOptions?.map(option => <p key={option.key}>{option.key} · {option.text}</p>)}
+      {approval.chatPlayer.narrativeRunId !== undefined && <p>{zh ? '原运行' : 'Original run'} #{approval.chatPlayer.narrativeRunId}</p>}
+      {approval.chatPlayer.action === 'narrative-resume-review' && <p>{approval.chatPlayer.maxOutputTokens
+        ? `${zh ? '剩余一次审查调用' : 'One review call remains'} · ${approval.chatPlayer.maxOutputTokens} tokens`
+        : zh ? '使用已保存的审查答复' : 'Use the retained review response'}</p>}
       {approval.chatPlayer.action === 'send' && <>
         <p>{approval.chatPlayer.privateConversation ? (zh ? '指定在场角色' : 'Selected participants')
           : (zh ? '所有在场角色' : 'All participants present')} · {approval.chatPlayer.audience?.join('、')}</p>

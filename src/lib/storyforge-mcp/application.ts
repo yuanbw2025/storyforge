@@ -323,6 +323,7 @@ interface PendingRequest {
   target?: string
   mapPath?: string
   model?: Awaited<ReturnType<typeof captureMcpModel>>
+  chatNarrativeReviewer?: Awaited<ReturnType<typeof captureMcpModel>>
   appearance?: Awaited<ReturnType<typeof previewMcpAppearance>>
   account?: McpAccountReview
   clientUpdate?: McpClientUpdateReview
@@ -2338,6 +2339,11 @@ export class McpApplication {
           result = await getMcpChatReply(owner!, command.args.sessionId, command.args.runId)
           break
         }
+        case 'storyforge_chat_player_narrative_get': {
+          const { getMcpChatNarrative } = await import('./chat-narrative')
+          result = await getMcpChatNarrative(owner!, command.args.sessionId, command.args.runId)
+          break
+        }
         case 'storyforge_ttrpg_open_table_catalog': {
           const { listMcpTtrpgOpenSeats } = await import('./ttrpg-open')
           result = { state: 'available', result: await listMcpTtrpgOpenSeats(owner!, command.args.sessionId) }
@@ -3858,6 +3864,22 @@ export class McpApplication {
       const { getMcpChatReply } = await import('./chat-reply')
       const native = await getMcpChatReply(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.nativeRunId)
       if (native.state === (row.nativeChatReplyDecision === 'adopt' ? 'committed' : 'cancelled')) return { ...native, operationId: row.id }
+    }
+    if (row.nativeRuntimeSessionId && ['running', 'needs_verification', 'candidate_ready'].includes(row.state) && !this.executing.has(row.id) &&
+      (row.name === 'storyforge_chat_player_narrative_compare' || row.name === 'storyforge_chat_player_narrative_resume_review' ||
+        row.name === 'storyforge_chat_player_narrative_select' || row.name === 'storyforge_chat_player_narrative_cancel')) {
+      const { getMcpChatNarrative, recoverMcpChatNarrativeTrigger } = await import('./chat-narrative')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      if (row.nativeRunId) {
+        const native = await getMcpChatNarrative(owner, row.nativeRuntimeSessionId, row.nativeRunId)
+        if (row.name === 'storyforge_chat_player_narrative_compare' || row.name === 'storyforge_chat_player_narrative_resume_review' ||
+          (row.name === 'storyforge_chat_player_narrative_cancel' && native.state === 'cancelled') ||
+          (row.name === 'storyforge_chat_player_narrative_select' && native.state === 'committed' && native.result &&
+            'optionKey' in native.result && native.result.optionKey === row.nativeChatNarrativeOption)) return { ...native, operationId: row.id }
+      } else if (row.name === 'storyforge_chat_player_narrative_compare') {
+        const native = await recoverMcpChatNarrativeTrigger(owner, row.nativeRuntimeSessionId, row.id)
+        if (native) return { state: 'needs_verification', result: native, operationId: row.id }
+      }
     }
     if (row.nativeRuntimeSessionId && row.nativeTtrpgViewer && row.name === 'storyforge_ttrpg_open_discussion_send'
       && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
@@ -6318,6 +6340,29 @@ export class McpApplication {
       pending.target = view.title
       pending.chatPlayer = review
     }
+    if (command.name === 'storyforge_chat_player_narrative_compare') {
+      const { prepareMcpChatNarrativeCompare } = await import('./chat-narrative')
+      const { view, review, model, reviewer } = await prepareMcpChatNarrativeCompare(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = view.title
+      pending.chatPlayer = review
+      pending.model = model
+      pending.chatNarrativeReviewer = reviewer
+    }
+    if (command.name === 'storyforge_chat_player_narrative_read' || command.name === 'storyforge_chat_player_narrative_select') {
+      const { readMcpChatNarrativeOptions } = await import('./chat-narrative')
+      const { view, review } = await readMcpChatNarrativeOptions(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = view.title
+      pending.chatPlayer = review
+    }
+    if (command.name === 'storyforge_chat_player_narrative_resume_review' || command.name === 'storyforge_chat_player_narrative_cancel') {
+      const { prepareMcpChatNarrativeResume, prepareMcpChatNarrativeCancel, captureMcpChatNarrativeReviewer } = await import('./chat-narrative')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const prepared = command.name === 'storyforge_chat_player_narrative_resume_review'
+        ? await prepareMcpChatNarrativeResume(owner, command.args) : await prepareMcpChatNarrativeCancel(owner, command.args)
+      pending.target = prepared.view.title
+      pending.chatPlayer = prepared.review
+      if ('dispatch' in prepared && prepared.dispatch) pending.model = await captureMcpChatNarrativeReviewer(owner)
+    }
     if (command.name === 'storyforge_ttrpg_open_seat_claim') {
       const { previewMcpTtrpgSeatClaim } = await import('./ttrpg-open')
       const { review } = await previewMcpTtrpgSeatClaim(await readAuthorizedWorkspace(this.auth), command.args)
@@ -6698,6 +6743,12 @@ export class McpApplication {
         ? { nativeRuntimeSessionId: command.args.sessionId } : {}),
       ...(command.name === 'storyforge_open_world_player_resume' ? { nativeOpenWorldPendingCommand: {
         commandId: command.args.commandId, requestFingerprint: command.args.requestFingerprint } } : {}),
+      ...(command.name === 'storyforge_chat_player_narrative_compare' ? { nativeRuntimeSessionId: command.args.sessionId } : {}),
+      ...(command.name === 'storyforge_chat_player_narrative_resume_review' || command.name === 'storyforge_chat_player_narrative_select' ||
+        command.name === 'storyforge_chat_player_narrative_cancel' ? {
+          nativeRuntimeSessionId: command.args.sessionId, nativeRunId: command.args.runId,
+          ...(command.name === 'storyforge_chat_player_narrative_select' && { nativeChatNarrativeOption: command.args.optionKey }),
+        } : {}),
       ...(command.name === 'storyforge_adventure_player_model_decide' ? { nativeAdventureDecision: command.args.decision } : {}),
       ...(command.name === 'storyforge_town_player_reply_decide' || command.name === 'storyforge_town_player_reply_end'
         ? { nativeRunId: command.args.runId, nativeChatReplyDecision: command.name === 'storyforge_town_player_reply_end' ? 'discard' as const : command.args.decision } : {}),
@@ -10006,6 +10057,33 @@ export class McpApplication {
           patch: { nativeRunId, nativeChatReplyDecision: command.args.decision } })
         if (!saved) throw mcpUnavailable()
       })
+    }
+    if (command.name === 'storyforge_chat_player_narrative_compare') {
+      const { generateMcpChatNarrativeCompare } = await import('./chat-narrative')
+      return generateMcpChatNarrativeCompare(owner, this.auth, command.args, row.id, pending.model, pending.chatNarrativeReviewer, async nativeRunId => {
+        const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running', patch: { nativeRunId } })
+        if (!saved) throw mcpUnavailable()
+      })
+    }
+    if (command.name === 'storyforge_chat_player_narrative_read') {
+      const { readMcpChatNarrativeOptions } = await import('./chat-narrative')
+      const { candidate, projection } = await readMcpChatNarrativeOptions(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const blob = new Blob([JSON.stringify(projection.options)], { type: 'application/json' })
+      return { state: 'completed', result: { runId: candidate.runId, candidateHash: candidate.candidateHash,
+        attachment: await this.attachments.add(blob, `storyforge-chat-options-${candidate.runId}.json`, this.auth.signal) } }
+    }
+    if (command.name === 'storyforge_chat_player_narrative_select') {
+      const { chooseMcpChatNarrativeOption } = await import('./chat-narrative')
+      return chooseMcpChatNarrativeOption(owner, this.auth, command.args)
+    }
+    if (command.name === 'storyforge_chat_player_narrative_resume_review') {
+      const { resumeMcpChatNarrativeReview } = await import('./chat-narrative')
+      return resumeMcpChatNarrativeReview(owner, this.auth, command.args, pending.model)
+    }
+    if (command.name === 'storyforge_chat_player_narrative_cancel') {
+      const { cancelMcpChatNarrative } = await import('./chat-narrative')
+      return cancelMcpChatNarrative(owner, this.auth, command.args)
     }
     if (command.name === 'storyforge_ttrpg_open_table_read' || command.name === 'storyforge_ttrpg_open_discussion_read') {
       const { readMcpTtrpgOpenTable, readMcpTtrpgOpenDiscussion } = await import('./ttrpg-open')

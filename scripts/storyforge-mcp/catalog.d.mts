@@ -1263,6 +1263,14 @@ export interface McpToolArguments {
   storyforge_chat_player_reply_get: { sessionId: number; runId: number }
   storyforge_chat_player_reply_read: RequestKey & { sessionId: number; runId: number; expectedLastSequence: number; candidateHash: string }
   storyforge_chat_player_reply_decide: McpToolArguments['storyforge_chat_player_reply_read'] & { decision: 'adopt' | 'discard' }
+  storyforge_chat_player_narrative_compare: RequestKey & { sessionId: number; baseSequence: number; baseStateHash: string;
+    participantKey: string; source: { kind: 'scene-start' | 'continue' | 'return' } |
+      { kind: 'player-response'; replyToSequence: number } | { kind: 'resume'; triggerSequence: number }; audienceKeys?: string[] | null }
+  storyforge_chat_player_narrative_get: { sessionId: number; runId: number }
+  storyforge_chat_player_narrative_resume_review: RequestKey & { sessionId: number; runId: number; expectedLastSequence: number }
+  storyforge_chat_player_narrative_read: McpToolArguments['storyforge_chat_player_narrative_resume_review'] & { candidateHash: string }
+  storyforge_chat_player_narrative_select: McpToolArguments['storyforge_chat_player_narrative_read'] & { optionKey: 'option-1' | 'option-2' }
+  storyforge_chat_player_narrative_cancel: McpToolArguments['storyforge_chat_player_narrative_resume_review']
   storyforge_ttrpg_open_table_catalog: { sessionId: number }
   storyforge_ttrpg_open_table_read: RequestKey & { sessionId: number; baseSequence: number; baseStateHash: string;
     viewerKey: string; role: 'player' | 'host' }

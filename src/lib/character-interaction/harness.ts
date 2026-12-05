@@ -494,6 +494,7 @@ async function append(
   snapshot: AgentRunSnapshotV1,
   type: Parameters<typeof appendAgentRunEventV1>[0]['type'],
   payload: unknown,
+  assertCommitAuthority?: Parameters<typeof appendAgentRunEventV1>[0]['assertCommitAuthority'],
 ): Promise<AgentRunSnapshotV1> {
   return appendAgentRunEventV1({
     scope,
@@ -502,6 +503,7 @@ async function append(
     type,
     payload,
     expectedLastSequence: snapshot.projection.lastSequence,
+    assertCommitAuthority,
   } as Parameters<typeof appendAgentRunEventV1>[0])
 }
 
@@ -523,7 +525,7 @@ export interface InteractionRuntimeGenerationInputV1 {
   narrativeEditSequence?: number
   aiConfig?: AIConfig
   expectedSaveHead?: { sequence: number; stateHash: string }
-  assertModelDispatchAuthority?: (actual: AIConfig) => Promise<void>
+  assertModelDispatchAuthority?: (actual: AIConfig, category: string) => Promise<void>
   runAI?: RunAI
   runReviewAI?: RunAI
   signal?: AbortSignal
@@ -614,7 +616,8 @@ async function withNarrativeGenerationLock<T>(id: number, injected: boolean, gen
 
 /** Explicitly continue an unfinished review. A retained response is reused;
  * a requested-but-missing response is never automatically regenerated. */
-export async function resumeChatNarrativeReviewV1(input: Pick<InteractionRuntimeGenerationInputV1, 'scope' | 'aiConfig' | 'runAI' | 'runReviewAI' | 'signal'> & {runId: number}) {
+export async function resumeChatNarrativeReviewV1(input: Pick<InteractionRuntimeGenerationInputV1,
+  'scope' | 'aiConfig' | 'runAI' | 'runReviewAI' | 'signal' | 'assertModelDispatchAuthority'> & {runId: number}) {
   const loaded = await readInteractionRuntimeCandidateV1(input.scope, input.runId)
   if (loaded.candidate.kind !== 'chat-situation-candidate' && loaded.candidate.kind !== 'chat-narrative-action-candidate' && loaded.candidate.kind !== 'chat-control-handoff-candidate' && loaded.candidate.kind !== 'chat-narrative-options-candidate') fail('当前候选不支持叙事审查')
   const candidate = loaded.candidate
@@ -938,7 +941,7 @@ async function executeRuntimeExpressionV1(args: {
   const frozen = callConfig && input.assertModelDispatchAuthority ? resolveRequestConfig(callConfig, meta) : undefined
   if (frozen && input.assertModelDispatchAuthority) {
     const assertAuthority = input.assertModelDispatchAuthority
-    result.beforeModelDispatch = () => assertAuthority(frozen.config)
+    result.beforeModelDispatch = () => assertAuthority(frozen.config, meta.category)
   }
   const output = input.runAI ? await input.runAI(messages, input.signal)
     : await chat(messages, callConfig!, meta, input.signal, result, requestOptions, frozen)
@@ -1077,7 +1080,7 @@ export async function readInteractionRuntimeCandidateV1(scope: WorkspaceScope, r
 }
 
 async function applyCandidate(candidate: InteractionRuntimeCandidateV1, runSequence: number, optionKey?: string, evidenceVersions: {factEvidenceVersion?: 1; resolutionEvidenceVersion?: 1; actionChoiceVersion?: 1; inquiryEvidenceVersion?: 1 | 2 | 3 | 4 | 5} = {},
-  assertReplyCommitAuthority?: (session: ProductRuntimeSession) => Promise<void>): Promise<ProductRuntimeEvent | null> {
+  assertCommitAuthority?: (session: ProductRuntimeSession) => Promise<void>): Promise<ProductRuntimeEvent | null> {
   if (candidate.kind === 'scene-director-candidate') return null
   const envelope = {
     sessionId: candidate.productRuntimeSessionId,
@@ -1102,7 +1105,7 @@ async function applyCandidate(candidate: InteractionRuntimeCandidateV1, runSeque
   if (candidate.kind === 'chat-narrative-options-candidate') {
     const selected = selectedChatNarrativeOptionV1(candidate.options, candidate.review, optionKey)
     return commitChatNarrativeAction({...envelope, actorKey: candidate.participantKey, triggerSequence: candidate.triggerSequence,
-      messageId: `message:harness:${candidate.runId}`, ...selected, ...evidenceVersions, harnessRun: {id: candidate.runId, lastSequence: runSequence}})
+      messageId: `message:harness:${candidate.runId}`, ...selected, ...evidenceVersions, harnessRun: {id: candidate.runId, lastSequence: runSequence}}, assertCommitAuthority)
   }
   if (candidate.kind === 'character-reply-candidate') {
     return commitInteractionCharacterReply({
@@ -1115,7 +1118,7 @@ async function applyCandidate(candidate: InteractionRuntimeCandidateV1, runSeque
       audienceKeys: candidate.audienceKeys,
       budgetCost: candidate.budgetCost,
       disclosures: candidate.disclosures,
-    }, assertReplyCommitAuthority)
+    }, assertCommitAuthority)
   }
   return proposeInteractionMemory({
     ...envelope,
@@ -1134,16 +1137,21 @@ export async function adoptInteractionRuntimeCandidateV1(input: {
   scope: WorkspaceScope
   runId: number
   optionKey?: string
+  expectedLastSequence?: number
   assertReplyCommitAuthority?: (session: ProductRuntimeSession) => Promise<void>
+  assertOptionCommitAuthority?: (session: ProductRuntimeSession) => Promise<void>
   /** Test/host crash-injection boundary; the durable event is already committed. */
   onDurableBoundary?: (eventType: string, snapshot: AgentRunSnapshotV1) => void | Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; event: ProductRuntimeEvent | null; receiptHash: string }> {
   input = { ...input, scope: structuredClone(input.scope) }
   const loaded = await readInteractionRuntimeCandidateV1(input.scope, input.runId)
   let { snapshot } = loaded
+  if (input.expectedLastSequence !== undefined && snapshot.projection.lastSequence !== input.expectedLastSequence) fail('角色候选运行已推进，请刷新后重新确认。')
   const { candidate } = loaded
   if (input.assertReplyCommitAuthority && candidate.kind !== 'character-reply-candidate') fail('该授权只适用于角色回复候选。')
   const options = candidate.kind === 'chat-narrative-options-candidate'
+  const assertOptionAuthority = input.assertOptionCommitAuthority
+  if (assertOptionAuthority && !options) fail('该授权只适用于可比较的角色行动候选。')
   const confirmation = options ? snapshot.events.find(e => e.type === 'confirmation.recorded' && e.payload.stepId === INTERACTION_RUNTIME_STEP_ID_V1 && e.payload.decision === 'adopt') : null
   const recordedOption = confirmation?.type === 'confirmation.recorded' ? confirmation.payload.reviewItemId : undefined
   const optionKey = options ? input.optionKey ?? recordedOption : undefined
@@ -1229,7 +1237,12 @@ export async function adoptInteractionRuntimeCandidateV1(input: {
   }
   if (options && !confirmation) {
     snapshot = await append(input.scope, snapshot, 'confirmation.recorded', {stepId: INTERACTION_RUNTIME_STEP_ID_V1,
-      candidateHash: candidate.candidateHash, decision: 'adopt', reviewItemId: optionKey!, reviewDecision: 'acknowledged', note: `玩家选定行动候选 ${optionKey}`})
+      candidateHash: candidate.candidateHash, decision: 'adopt', reviewItemId: optionKey!, reviewDecision: 'acknowledged', note: `玩家选定行动候选 ${optionKey}`},
+      assertOptionAuthority && (async transaction => {
+        const session = await transaction!.table<ProductRuntimeSession, number>(db.productRuntimeSessions.name).get(candidate.productRuntimeSessionId)
+        if (!session) fail('角色互动会话不存在。')
+        await assertOptionAuthority(session)
+      }))
     await input.onDurableBoundary?.('confirmation.recorded', snapshot)
   }
   const evidenceVersions: {factEvidenceVersion?: 1; resolutionEvidenceVersion?: 1; actionChoiceVersion?: 1; inquiryEvidenceVersion?: 1 | 2 | 3 | 4 | 5} = {}
@@ -1253,7 +1266,7 @@ export async function adoptInteractionRuntimeCandidateV1(input: {
   }
   const event = adopted
     ? priorCommand
-    : await applyCandidate(candidate, snapshot.projection.lastSequence, optionKey, evidenceVersions, input.assertReplyCommitAuthority)
+    : await applyCandidate(candidate, snapshot.projection.lastSequence, optionKey, evidenceVersions, input.assertReplyCommitAuthority ?? assertOptionAuthority)
   let version = await readProductRuntimeStateVersion(candidate.productRuntimeSessionId)
   if (adopted?.type === 'runtime.candidate.adopted') {
     if (
@@ -1348,7 +1361,7 @@ export async function cancelInteractionRuntimeRunV1(input: {
   runId: number
   reason?: string
   expectedLastSequence?: number
-  assertCommitAuthority?: () => Promise<void>
+  assertCommitAuthority?: Parameters<typeof appendAgentRunEventV1>[0]['assertCommitAuthority']
 }): Promise<AgentRunSnapshotV1> {
   const snapshot = await readInstanceAgentRunV1(input.scope, input.runId)
   if (['completed', 'failed', 'cancelled'].includes(snapshot.projection.state)) return snapshot
