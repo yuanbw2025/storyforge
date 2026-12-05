@@ -26,6 +26,17 @@ Source and packaged versions containing this feature require email verification 
 Use **StoryForge account** in settings to switch accounts or sign out. Accounts do not automatically sync, separate or erase local work. Use separate operating-system accounts on shared devices. If login is unavailable, **Open existing local work** gives access to saved projects for continued saving and export. Do not clear app data to troubleshoot login.
 
 
+## Shared local login across source ports and desktop runtimes
+
+Source servers, portable packages and desktop local runtimes containing these mainline changes can share the **current OS user's** account cache. Existing login is restored after a normal server restart; changing branches or ports need not require another code. Hosted sites and Android keep their original login storage.
+
+- Shared identity does not share works: work databases and model settings remain separate between browser origins/ports. Export before migration rather than changing ports to recover work.
+- Logout saves a signed-out state that stale windows cannot revive. Other windows refresh identity on returning to the foreground. Use separate OS users on shared computers.
+- The send-code button shows sending, cooldown and server-provided expiry. Reloading the same tab retains the pending request without storing the OTP. Mail arrival still depends on the actual mail service.
+- Cache-write failures remain visible. Inspect local storage before retrying; do not delete works or repeatedly request codes for diagnosis.
+
+See [#939](https://github.com/yuanbw2025/storyforge/pull/939), [#940](https://github.com/yuanbw2025/storyforge/pull/940) and recovery fixes in [#956](https://github.com/yuanbw2025/storyforge/pull/956).
+
 ## Current stable version: v4.0.12
 
 Download [v4.0.12](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.12) and verify `SHA256SUMS.txt`. Arch x86_64 uses `sudo pacman -U StoryForge-4.0.12-arch-x64.pkg.tar.zst`; other Linux systems can use the portable ZIP. Save edits, export a complete backup, and retain the existing user directory when replacing the app. See [version compatibility](/en/updates/compatibility).

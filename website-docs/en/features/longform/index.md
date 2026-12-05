@@ -1,11 +1,13 @@
 ---
 productId: independent.longform
 status: released
-lastVerified: 2026-12-02
+lastVerified: 2026-12-05
 ---
 # Step-by-step longform
 
 For individual panels see the [post-chapter tools walkthrough](/en/guides/longform-tools): state, item history, timeline, cultivation, research and retrieval. [Assistant and voice](/en/guides/assistant) covers discussion, execution, recognition and reading.
+
+Want a continuous whole-book draft? Follow the [companion one-click walkthrough](/en/guides/assistant#one-click-book): configure length → start → pause/resume → preview → adopt whole book. It shares the same work and editable prose with staged writing.
 
 ## Finish a first chapter before expanding the novel
 

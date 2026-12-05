@@ -1,5 +1,22 @@
 # Pending development and branch audit
 
+## December 5: new local prototypes and undelivered work
+
+The initial audit enumerated 363 local branches and 36 worktrees (including two detached), with uncommitted state in 13. Mainline ancestry, patch equivalence, net files, remote reachability and PRs were checked; commit counts are not feature counts. Whole-book drafting (#963/#965) is merged and is not listed again as missing local work.
+
+| Branch / worktree identifier | Observed status and deduplication |
+| --- | --- |
+| `feat/storyforge-external-mcp-20261202` | External MCP integration/recovery remains unmerged. A remote branch exists; 53 commits at the local head are unreachable from fetched remote refs, plus 12 uncommitted paths. It is not documented as an available official entry |
+| `feat/document-import-whole-source-candidates-20261202`, `feat/longform-original-import-20261203` | The former's two local commits are patch-equivalent to the latter's first two. The latter adds a local original-upload-to-workbench commit. Five uncommitted paths also remain in the former. Neither is merged or part of the current import instructions |
+| `feat/i18n-implementation-20261127` | 521 non-merge patches not equivalent to mainline, plus three uncommitted paths. Local language/production development does not enable more website languages. Separate internationalization planning is retained |
+| `feat/world-atlas-skill` | [#915](https://github.com/yuanbw2025/storyforge/pull/915) remains an open draft. Three local commits are unreachable from remote refs, plus five uncommitted paths including import follow-ups. Unmerged work is not a live map capability |
+| `fix/remove-warm-xuan-brush-20261201` | The production theme removal is merged. Two additional unpushed commits are ten green visual studies and notes, not released themes |
+| `feat/luniang-3d-20261118` | Ten local commits and 430 uncommitted art/project paths include seated-animation follow-ups. Asset state, human review and product delivery remain distinct; private art is not published |
+| `feat/avg-optimization-20261201` | Seven uncommitted AVG layout, navigation, contract and related-case paths; observed scope only, not completion |
+| `refactor/chat-content-development-plan-20261030` | Four old commits have zero net file difference from mainline; two uncommitted paths affect world-resource browsing and character chat. Old planning is not counted again as a missing feature |
+
+Other uncommitted state is retained: feedback six paths, 032 import three, old extraction nine, old release five, private tooling metadata two and history/backup contracts thirty. The 032 branch has mainline-external commits but zero net file difference; old save, Markdown and layout sources are deduplicated by patch equivalence. Academy research/handoff records on their original branch do not establish an academy release this round. #574 remains open and is deduplicated against existing TTRPG semantic consumers; #675 is traffic archival only. This task does not commit, push, merge or clean these developments. Dated snapshots below are historical.
+
 ## December 2: undelivered development observed during tutorial review
 
 Read-only inventory covered 344 local branches and 34 worktrees, including detached trees. Ten trees had uncommitted state, including this documentation task. Ancestry, non-merge patch equivalence, net differences and PR state were checked; counts are not feature counts.

@@ -1,5 +1,11 @@
 # Import existing fiction and references
 
+## Current mainline handling of large text
+
+Plain-text imports are no longer rejected by the old 5 MiB, 512 MiB or five-million-character software quotas, or by an assumed 4k unknown-model window. Bounded file reads retain the complete source. Automatic planning no longer forces splitting solely from capacity metadata; explicit manual chunking remains available. Actual device memory, storage and model-service limits can still cause failure.
+
+Inspect the original file's beginning/end, source range and run error before resuming or adjusting input. Cancelling preparation makes no model call; completed steps are not resent on recovery. Old runs retain their frozen ranges and unknown outcomes are not automatically resent. Dated sections retain historical behavior. Unmerged whole-source candidate preparation is tracked in [development status](/en/updates/development-status), separately from the current import entry.
+
 ## Choose between two import routes first
 
 ### Bring in your own prose without AI extraction
