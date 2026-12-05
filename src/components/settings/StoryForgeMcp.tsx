@@ -557,6 +557,13 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_adventure_package_import: '在当前作品安装文字冒险社区包',
   storyforge_adventure_package_delete: '备份并删除本地文字冒险副本与所属存档',
   storyforge_town_authoring_read: '披露小镇当前定向设置',
+  storyforge_chat_authoring_read: '披露角色聊天已保存的方案',
+  storyforge_chat_authoring_save: '核对并保存角色聊天方案',
+  storyforge_chat_authoring_world_choices: '披露可选冻结世界',
+  storyforge_chat_authoring_world_select: '核对角色聊天使用的冻结世界与用途',
+  storyforge_chat_authoring_source_options: '披露可选角色和背景资料',
+  storyforge_chat_authoring_source_review_read: '披露已选资料的原始片段',
+  storyforge_chat_authoring_source_review_confirm: '确认已选资料的用途和可见范围',
   storyforge_town_authoring_save: '核对并保存小镇定向设置',
   storyforge_town_authoring_world_select: '核对小镇使用的冻结世界与用途',
   storyforge_town_authoring_sources: '披露小镇已选世界的起点与可用资料',
@@ -650,7 +657,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_world_source_attach: '保存只读世界来源',
   storyforge_world_source_export: '导出所选的原始世界来源包',
 }
-const CREATE_PRODUCT_NAMES: Record<string, string> = { longform: '长篇', 'short-novel': '短篇', 'world-engine': '独立世界', 'ai-town': 'AI 小镇', avg: 'AVG' }
+const CREATE_PRODUCT_NAMES: Record<string, string> = { longform: '长篇', 'short-novel': '短篇', 'world-engine': '独立世界',
+  'character-interaction': '角色聊天', 'ai-town': 'AI 小镇', avg: 'AVG' }
 const VIEW_NAMES: Record<string, string> = { workbench: '工作台', settings: '设置', versions: '版本', backups: '数据与备份', map: '地图', geography: '地理设定' }
 const SEARCH_NAMES: Record<string, string> = { all: '全部', works: '作品', worlds: '世界草稿', chapters: '正文', characters: '人物', settings: '设定' }
 const PRODUCTION_ACTIONS: Record<string, string> = { pause: '暂停', stop: '停止并保留 Build', archive: '归档', restore: '恢复归档' }
@@ -1578,6 +1586,8 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
     {approval.longformCandidate && <LongformCandidateApproval review={approval.longformCandidate} zh={zh} />}
     {approval.creation && <div className="mt-2 max-h-56 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p>{zh ? CREATE_PRODUCT_NAMES[approval.creation.product] : approval.creation.product}</p>
+      {approval.creation.chatMode && <p>{approval.creation.chatMode === 'story-preview'
+        ? (zh ? '单角色故事（技术预览）' : 'Single-character story (technical preview)') : (zh ? '经典角色聊天' : 'Classic character chat')}</p>}
       {approval.creation.targetWordCount != null && <p>{approval.creation.targetWordCount.toLocaleString()} {zh ? '目标字数' : 'target words'}</p>}
       {approval.creation.description && <p>{approval.creation.description}</p>}
     </div>}
@@ -2572,6 +2582,23 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       </> : <>
         <p>{zh ? '将删除的本地存档' : 'Local saves to remove'} {approval.adventurePackage.saveCount}</p>
         <p>{zh ? '受影响的媒资引用' : 'Affected media assets'} {approval.adventurePackage.mediaCount}</p>
+      </>}
+    </div>}
+    {approval.chatAuthoring && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
+      <p className="font-medium">{approval.chatAuthoring.title}</p>
+      <p>{zh ? '方案版本' : 'Draft revision'} {approval.chatAuthoring.revision}</p>
+      {approval.chatAuthoring.settings && <pre className="whitespace-pre-wrap">{JSON.stringify(approval.chatAuthoring.settings, null, 2)}</pre>}
+      {approval.chatAuthoring.source && <div>
+        <p>{approval.chatAuthoring.source.label}</p>
+        <code className="text-xs">{approval.chatAuthoring.source.hash}</code>
+        <p>{[approval.chatAuthoring.source.authorName, approval.chatAuthoring.source.license].filter(Boolean).join(' · ')}</p>
+        {approval.chatAuthoring.source.attribution && <p>{approval.chatAuthoring.source.attribution}</p>}
+        {approval.chatAuthoring.source.warnings?.map((warning, index) => <p key={index}>{warning}</p>)}
+      </div>}
+      {approval.chatAuthoring.disclosure && <p>{zh ? '此次披露项目数' : 'Items in this disclosure'} {approval.chatAuthoring.disclosure.count}</p>}
+      {approval.chatAuthoring.review && <>
+        <code className="text-xs">{approval.chatAuthoring.review.projectionHash}</code>
+        <pre className="whitespace-pre-wrap">{JSON.stringify(approval.chatAuthoring.review.decisions, null, 2)}</pre>
       </>}
     </div>}
     {approval.townAuthoring && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">

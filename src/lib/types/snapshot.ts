@@ -38,6 +38,9 @@ export interface SnapshotAuthorEditReceiptV1 {
     worldReleaseId: number | null; worldReleaseHash: string | null; sourcePurposeHash: string | null; suggestionKey: string | null;
     productionId: number | null; preparedRevision: number | null }
   townConsultCandidate?: { runId: number; candidateHash: string }
+  chatDraftChange?: { draftId: number; title: string; revision: number; expectedRevision: string; settingsVersion: 1 | 2 | 3;
+    worldReleaseId: number | null; worldReleaseHash: string | null; sourcePurposeHash: string | null; productionId: number | null;
+    reviewedProjectionHash: string | null }
   outlineChange?: { changedNodeIds: number[]; removedNodeIds: number[] }
   locationChange?: { locationId: number; removedLocationIds: number[] }
   geographyChange?: { recordId: number; worldGroupId: number | null; nodeId: string | null; removedNodeIds: string[]; locationCount: number }

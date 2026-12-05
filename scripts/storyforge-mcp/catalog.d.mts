@@ -399,10 +399,11 @@ export interface McpToolArguments {
   storyforge_workspace_search: RequestKey & { query: string; kind?: 'all' | 'works' | 'worlds' | 'chapters' | 'characters' | 'settings' }
   storyforge_workspace_update_metadata: RequestKey & { expectedUpdatedAt: number; title: string; description: string }
   storyforge_workspace_create: RequestKey & {
-    product: 'longform' | 'short-novel' | 'world-engine' | 'ai-town' | 'avg'
+    product: 'longform' | 'short-novel' | 'world-engine' | 'character-interaction' | 'ai-town' | 'avg'
     title: string
     description?: string
     targetWordCount?: number
+    chatMode?: 'classic' | 'story-preview'
   }
   storyforge_project_import_backup: RequestKey
   storyforge_project_import_workspace_package: RequestKey & { recoverOperationId?: string }
@@ -1201,6 +1202,14 @@ export interface McpToolArguments {
   storyforge_adventure_package_list: { beforeReleaseId?: number }
   storyforge_adventure_package_delete_preview: { releaseId: number }
   storyforge_adventure_package_delete: RequestKey & { releaseId: number; expectedRevision: string }
+  storyforge_chat_authoring_get: Record<string, never>
+  storyforge_chat_authoring_read: RequestKey & { expectedRevision: string }
+  storyforge_chat_authoring_save: McpToolArguments['storyforge_chat_authoring_read'] & { title?: string; settings: Record<string, Json> }
+  storyforge_chat_authoring_world_choices: McpToolArguments['storyforge_chat_authoring_read'] & { afterReleaseId?: number }
+  storyforge_chat_authoring_world_select: McpToolArguments['storyforge_chat_authoring_read'] & Release & { sourceDeclarationHash?: string }
+  storyforge_chat_authoring_source_options: McpToolArguments['storyforge_chat_authoring_read']
+  storyforge_chat_authoring_source_review_read: McpToolArguments['storyforge_chat_authoring_read']
+  storyforge_chat_authoring_source_review_confirm: McpToolArguments['storyforge_chat_authoring_read'] & { review: Record<string, Json> }
   storyforge_town_authoring_get: Record<string, never>
   storyforge_town_authoring_read: RequestKey & { expectedRevision: string }
   storyforge_town_authoring_save: RequestKey & { expectedRevision: string; title: string;

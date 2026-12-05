@@ -17741,6 +17741,157 @@ test('MCP exports the original text adventure packages and installs the exact co
   } finally { await client.close() }
 })
 
+test('MCP confirms native multi-character authoring and frozen source visibility for the exact chat Work', async ({ page }) => {
+  test.setTimeout(150_000)
+  await openHome(page)
+  const original = await page.evaluate(async () => {
+    const path = '/storyforge/tests/helpers/current-product-world.ts'
+    const { seedCurrentProductWorld } = await import(path) as typeof import('../helpers/current-product-world')
+    const { scope, release } = await seedCurrentProductWorld('铁港角色聊天冻结设定', { characterDetails: { background: '只有守灯人才知道回音钟井。' } })
+    return { projectId: scope.projectId, releaseId: release.id!, hash: release.contentHash, manifest: release.manifestJson, label: release.label }
+  })
+  let client = await connect(page, '授权创建新工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const finish = async (request: ToolResponse, state: ToolResponse['state'] = 'committed') => {
+    expect(request.state, JSON.stringify(request)).toBe('awaiting_author')
+    await approve()
+    return waitForOperation(client, request.operationId!, state)
+  }
+  const get = () => invoke(client, 'chat_authoring_get')
+  const exact = (head: ToolResponse, requestKey: string) => ({ expectedRevision: head.result?.expectedRevision, requestKey })
+  const disclose = async <T,>(name: string, args: Record<string, unknown>): Promise<T> => {
+    const request = await invoke(client, name, args)
+    expect(request.result).toBeUndefined()
+    const actual = await finish(request, 'completed')
+    return JSON.parse((await readMcpAttachment(client, actual.result?.attachment as McpTestAttachment)).toString('utf8')) as T
+  }
+  try {
+    const opening = await invoke(client, 'workspace_create', { product: 'character-interaction', chatMode: 'story-preview',
+      title: '铁港相遇', requestKey: 'create-original-chat-authoring-workspace' })
+    expect(opening.state).toBe('awaiting_author')
+    await expect(dialog).toContainText('单角色故事（技术预览）')
+    const created = await finish(opening)
+    const owner = created.result?.workspace as { projectId: number; work: { id: number; kind: string; title: string } }
+    expect(owner.work).toMatchObject({ kind: 'character-interaction', title: '铁港相遇' })
+    expect(created.result?.path).toBe(`/chat/vision?project=${owner.projectId}&work=${owner.work.id}`)
+    await simulateMcpReplyLoss(page, opening.operationId!)
+    expect((await waitForOperation(client, opening.operationId!, 'committed')).result).toEqual(created.result)
+    await client.close()
+    await page.goto('./home/settings?project=' + owner.projectId)
+    client = await connect(page, '授权操作当前工作区')
+
+    const initial = await get()
+    expect(initial.result).toMatchObject({ draftId: created.result?.draftId, settingsVersion: 3, revision: 0, worldReleaseId: null, productionId: null })
+    expect(initial.result).not.toHaveProperty('settings')
+    const choices = await disclose<{ choices: Array<{ id: number; hash: string; purposeAllowed: boolean }> }>(
+      'chat_authoring_world_choices', exact(initial, 'disclose-native-chat-frozen-world-picker'))
+    expect(choices.choices).toMatchObject([{ id: original.releaseId, hash: original.hash, purposeAllowed: true }])
+    const bind = (requestKey: string, releaseHash = original.hash) => invoke(client, 'chat_authoring_world_select', {
+      ...exact(initial, requestKey), releaseId: original.releaseId, releaseHash,
+    })
+    expect((await bind('reject-chat-world-reference-with-wrong-hash', 'e'.repeat(64))).state).toBe('not_available')
+    const getReleases = () => page.evaluate(async projectId => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      return db.worldReleases.where('projectId').equals(projectId).toArray()
+    }, owner.projectId)
+    const interrupted = await bind('interrupt-chat-world-link-after-frozen-copy')
+    expect(interrupted.state).toBe('awaiting_author')
+    await expect(dialog).toContainText(original.label)
+    await page.evaluate(async () => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const fail = (changes: Record<string, unknown>) => {
+        if (Object.prototype.hasOwnProperty.call(changes, 'authorEditReceipt')) throw Error('MCP QA interrupted character chat author receipt')
+      }
+      db.snapshots.hook('updating', fail)
+      ;(window as Window & { clearChatAuthoringFault?: () => void }).clearChatAuthoringFault = () => db.snapshots.hook('updating').unsubscribe(fail)
+    })
+    try {
+      await finish(interrupted, 'needs_verification')
+      expect((await get()).result).toEqual(initial.result)
+      expect(await getReleases()).toHaveLength(0)
+    } finally { await page.evaluate(() => (window as Window & { clearChatAuthoringFault?: () => void }).clearChatAuthoringFault?.()) }
+    const selected = await finish(await bind('select-exact-frozen-world-for-chat-work'))
+    expect(selected.result).toMatchObject({ worldReleaseHash: original.hash, revision: 1, productionId: null, snapshotId: expect.any(Number) })
+    expect(selected.result?.worldReleaseId).not.toBe(original.releaseId)
+    expect(await getReleases()).toMatchObject([{ id: selected.result?.worldReleaseId, contentHash: original.hash, manifestJson: original.manifest }])
+
+    const { settings } = await disclose<{ settings: import('../../src/lib/character-interaction/authoring-contract').ChatAuthoringSettingsV3 }>(
+      'chat_authoring_read', exact(selected, 'read-original-chat-draft-after-link'))
+    type Options = { worldReleaseHash: string; characters: Array<{ resourceKey: string; label: string }>; background: Array<{ resourceKey: string }> }
+    const options = await disclose<Options>('chat_authoring_source_options', exact(selected, 'read-chat-world-character-and-background-options'))
+    expect(options.worldReleaseHash).toBe(original.hash)
+    expect(options.characters.map(item => item.label)).toEqual(expect.arrayContaining(['林舟', '守潮人']))
+    const cast = options.characters.slice(0, 2).map(item => ({ sourceKey: item.resourceKey, privateKnowledge: '', voiceRules: '说完停顿。', initialTrust: 0 }))
+    const editing = { ...settings, mode: 'multi', openingSituation: '  潮门开始回响。\r\n守灯人还未现身。  ', playerRole: '访灯人', characters: cast,
+      backgroundResourceKeys: [options.background[0].resourceKey] }
+    const save = (requestKey: string, expectedRevision = selected.result?.expectedRevision, next = editing) => invoke(client, 'chat_authoring_save', {
+      expectedRevision, requestKey, settings: next, title: '铁港重逢',
+    })
+    expect((await save('reject-chat-cast-from-unrelated-world', selected.result?.expectedRevision, {
+      ...editing, characters: [{ ...cast[0], sourceKey: 'world-release:character:99999' }],
+    })).state).toBe('invalid_input')
+    expect((await save('reject-stale-chat-title-and-settings', initial.result?.expectedRevision)).state).toBe('conflict')
+    const saved = await finish(await save('confirm-multi-character-chat-work-settings'))
+    expect(saved.result).toMatchObject({ title: '铁港重逢', revision: 2, reviewedProjectionHash: null })
+    const stored = await disclose<{ settings: typeof editing }>('chat_authoring_read', exact(saved, 'read-native-chat-title-cast-and-exact-opening'))
+    expect(stored.settings).toEqual(editing)
+    const projection = await disclose<import('../../src/lib/character-interaction/source-projection').ChatSourceProjectionDraftV1>(
+      'chat_authoring_source_review_read', exact(saved, 'read-original-chat-source-projection-for-author'))
+    const { projectionHash } = projection
+    expect(projection.worldReleaseHash).toBe(original.hash)
+    expect(projection.background).toHaveLength(1)
+    const actor = projection.characters.find(item => item.label === '林舟')!
+    const secret = actor.fragments.find(item => item.valueJson.includes('只有守灯人才知道回音钟井。'))!
+    const publicFragment = actor.fragments.find(item => item.pointer === '/name')!
+    expect(secret.fragmentKey).toBeTruthy()
+    expect(publicFragment.valueJson).toBe('"林舟"')
+    const review = { projectionHash, classifications: [
+      { projectionHash, fragmentKey: publicFragment.fragmentKey, purpose: 'identity', visibility: 'public', audienceKeys: [] },
+      { projectionHash, fragmentKey: secret.fragmentKey, purpose: 'knowledge', visibility: 'participants', audienceKeys: [actor.resourceKey] },
+    ] }
+    expect((await invoke(client, 'chat_authoring_save', { ...exact(saved, 'reject-injected-chat-classifications-through-settings'),
+      settings: { ...editing, sourceReview: review } })).state).toBe('invalid_input')
+    const confirm = (requestKey: string, decisions = review) => invoke(client, 'chat_authoring_source_review_confirm', {
+      ...exact(saved, requestKey), review: decisions,
+    })
+    expect((await confirm('reject-unbound-chat-secret-audience', { ...review, classifications: [review.classifications[0],
+      { ...review.classifications[1], audienceKeys: ['world-release:character:99999'] }] })).state).toBe('invalid_input')
+    const confirming = await confirm('confirm-chat-original-fragment-visibility')
+    expect(confirming.state).toBe('awaiting_author')
+    await expect(dialog).toContainText('只有守灯人才知道回音钟井。')
+    const confirmed = await finish(confirming)
+    expect(confirmed.result).toMatchObject({ revision: 3, reviewedProjectionHash: projectionHash, productionId: null })
+    expect((await disclose<{ settings: { sourceReview: unknown } }>('chat_authoring_read', exact(confirmed, 'read-confirmed-original-chat-author-decision')))
+      .settings.sourceReview).toEqual(review)
+    await simulateMcpReplyLoss(page, confirmed.operationId!)
+    expect((await waitForOperation(client, confirmed.operationId!, 'committed')).result).toEqual(confirmed.result)
+
+    const readPlayers = await page.evaluate(async ({ projectId, revision }) => {
+      const moduleAt = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+      const { db } = await moduleAt<typeof import('../../src/lib/db/schema')>('/storyforge/src/lib/db/schema.ts')
+      const { resolveWorkspaceOwnership } = await moduleAt<typeof import('../../src/lib/workspace/ownership')>('/storyforge/src/lib/workspace/ownership.ts')
+      const { readChatDraftV1, loadChatSourceProjectionV1 } = await moduleAt<typeof import('../../src/lib/character-interaction/draft-service')>('/storyforge/src/lib/character-interaction/draft-service.ts')
+      const { readPreparedChatSourceProjectionViewV1 } = await moduleAt<typeof import('../../src/lib/character-interaction/source-projection')>('/storyforge/src/lib/character-interaction/source-projection.ts')
+      const { scope } = await resolveWorkspaceOwnership(projectId)
+      const originalRow = await readChatDraftV1(scope)
+      const originalProjection = await loadChatSourceProjectionV1(scope, revision)
+      const originalReview = JSON.parse(originalRow.settingsJson).sourceReview
+      const read = (viewerKey: string) => readPreparedChatSourceProjectionViewV1({ draft: originalProjection, review: originalReview, viewerKey }).map(item => item.valueJson)
+      return { player: read('player'), characters: originalProjection.characters.map(item => read(item.resourceKey)), productions: await db.productProductions.count() }
+    }, { projectId: owner.projectId, revision: 3 })
+    expect(readPlayers).toEqual({ player: ['"林舟"'], characters: projection.characters.map(item => item.resourceKey === actor.resourceKey
+      ? ['"林舟"', secret.valueJson] : ['"林舟"']), productions: 0 })
+    const changedScope = await finish(await save('remove-chat-role-and-require-native-source-recheck', confirmed.result?.expectedRevision,
+      { ...editing, sourceReview: review, characters: [cast[0]] }))
+    expect(changedScope.result).toMatchObject({ revision: 4, reviewedProjectionHash: null })
+    expect((await confirm('reject-old-classification-after-chat-cast-change')).state).toBe('conflict')
+    expect((await getReleases())[0].manifestJson).toBe(original.manifest)
+  } finally { await client.close() }
+})
+
 test('MCP creates and prepares the original AI town authoring workspace with durable approval', async ({ page }) => {
   test.setTimeout(200_000)
   await openHome(page)
