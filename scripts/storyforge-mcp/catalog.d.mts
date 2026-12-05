@@ -625,6 +625,7 @@ export interface McpToolArguments {
   storyforge_node_run_plan: ExpectedRevision & { flowId: number; targetNodeId?: string }
   storyforge_node_run_start: RequestKey & McpToolArguments['storyforge_node_run_plan'] & { planHash: string }
   storyforge_node_run_model_start: McpToolArguments['storyforge_node_run_start']
+  storyforge_node_run_recover: RequestKey & ExpectedRevision & { flowId: number; flowRevision: string; runId: number }
   storyforge_node_run_read: RequestKey & ExpectedRevision & { flowId: number; runId: number; part: 'inputs' | 'results' | 'plan' | 'graph' }
   storyforge_node_candidate_get: ExpectedRevision & { flowId: number; runId: number; nodeId: string }
   storyforge_node_candidate_read: RequestKey & McpToolArguments['storyforge_node_candidate_get'] & { candidateHash: string }

@@ -71,6 +71,8 @@ export interface SnapshotAuthorEditReceiptV1 {
   nodeFlowChange?: { flowId: number; action: 'create' | 'edit' | 'remove'; nodeId?: string; edgeId?: string; groupId?: string; copiedNodeIds?: string[];
     officialTemplateId?: string; affected?: { table: string; id: number; action: 'delete' | 'detach' }[] }
   nodeRunStarted?: { flowId: number; runId: number; planHash: string; modelExecution?: boolean }
+  nodeRunRecovered?: { flowId: number; runId: number; previousRevision: string; status: import('./node-flow').NodeRunStatus;
+    pendingNodeIds: string[]; changed: boolean }
   nodeCandidateChange?: { flowId: number; runId: number; nodeId: string; action: 'revise' | 'adopt' | 'reject'; candidateHash: string;
     canonReceipt?: AuthoringCandidate['canonReceipt'] }
   historyChange?: { kind: 'event' | 'keyword'; itemId: number; action: 'create' | 'edit' | 'remove';

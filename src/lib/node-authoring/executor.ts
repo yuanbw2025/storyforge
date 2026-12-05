@@ -1,5 +1,5 @@
 import { CREATIVE_REPAIR_PRE_DISPATCH_CANCELLED_V1 } from '../agent/creative-execution'
-import Dexie from 'dexie'
+import Dexie, { type Table, type Transaction } from 'dexie'
 import { assertCurrentProductEntryV1, productCatalogIdForWorkV1 } from '../product/product-catalog'
 import { renderAuthoringPromptControl } from './prompt-control'
 import { estimateTokens } from '../ai/context-budget'
@@ -827,6 +827,13 @@ export async function withAuthoringExecutionOwner<T>(flowId: number, operation: 
 
 type FieldPrefixReadV1 = Awaited<ReturnType<typeof readNodeFieldProducerPrefixV1>>
 
+export interface AuthoringRunRecoveryAuthority {
+  tables: readonly Table[]
+  assertReviewed(flow: NodeFlow, run: NodeRunRecord): Promise<void>
+  assertWritable(transaction: Transaction): Promise<void>
+  record(run: NodeRunRecord, transaction: Transaction): Promise<void>
+}
+
 export function fieldProducerNodeV1(node: AuthoringNodeInstance): boolean {
   const template = AUTHORING_NODE_BY_ID.get(node.templateId)
   const action = template ? authoringDomainActionBindingV1(template) : null
@@ -886,15 +893,23 @@ function restoreFieldSourceV1(snapshot: AuthoringRunSnapshot, read: FieldPrefixR
   snapshot.sourceEvidence = structuredClone(source)
 }
 
+async function recordAuthoringRunRecovery(authority: AuthoringRunRecoveryAuthority, expected: NodeRunRecord, transaction: Transaction) {
+  const saved = await db.nodeRuns.get(expected.id!)
+  if (!saved || canonicalStringify(saved) !== canonicalStringify(expected)) throw new Error('未能精确回读原节点运行的恢复结果。')
+  await authority.record(saved, transaction)
+}
+
 async function publishFieldRecoveryV1(input: {
   scope: WorkspaceScope
   expected: NodeRunRecord
   flow: NodeFlow
   next: NodeRunRecord
   reads: FieldPrefixReadV1[]
+  authority?: AuthoringRunRecoveryAuthority
 }) {
   await db.transaction('rw', scopeTransactionTables(db.nodeRuns, db.nodeFlows, db.agentRuns,
-    db.agentRunEvents, db.agentRunArtifacts, db.agentRunCheckpoints), async () => {
+    db.agentRunEvents, db.agentRunArtifacts, db.agentRunCheckpoints, ...(input.authority?.tables ?? [])), async transaction => {
+    await input.authority?.assertWritable(transaction)
     const current = await db.nodeRuns.get(input.expected.id!), flow = await db.nodeFlows.get(input.flow.id!)
     if (!current || !flow || canonicalStringify(current) !== canonicalStringify(input.expected)
       || canonicalStringify(flow) !== canonicalStringify(input.flow)
@@ -903,7 +918,8 @@ async function publishFieldRecoveryV1(input: {
       throw new Error('恢复期间原作品、节点图或作者结果已变化；未覆盖新内容。')
     }
     for (const read of input.reads) await read.assertCurrent()
-    await db.nodeRuns.put(input.next)
+    if (input.next !== input.expected) await db.nodeRuns.put(input.next)
+    if (input.authority) await recordAuthoringRunRecovery(input.authority, input.next, transaction)
   })
 }
 
@@ -961,9 +977,12 @@ async function beginAuthoringResumeV1(input: {
   })
 }
 
-async function recoverFieldPrefixesV1(input: { scope: WorkspaceScope; flow: NodeFlow; expected: NodeRunRecord }, lockedNodes: ReadonlySet<string> = new Set()) {
+async function recoverFieldPrefixesV1(input: { scope: WorkspaceScope; flow: NodeFlow; expected: NodeRunRecord; authority?: AuthoringRunRecoveryAuthority }, lockedNodes: ReadonlySet<string> = new Set()) {
   const { expected } = input
-  if (expected.status !== 'running' && expected.status !== 'failed' && expected.status !== 'paused') return expected
+  if (expected.status !== 'running' && expected.status !== 'failed' && expected.status !== 'paused') {
+    if (input.authority) await publishFieldRecoveryV1({ ...input, next: expected, reads: [] })
+    return expected
+  }
   const plan = parseAuthoringExecutionPlan(expected.executionPlanJson)
   if (!plan) throw new Error('运行计划损坏，请保留记录并开始新的运行。')
   const { snapshots, candidates } = parseRunMaps(expected)
@@ -985,10 +1004,10 @@ async function recoverFieldPrefixesV1(input: { scope: WorkspaceScope; flow: Node
   const next = { ...expected,
     status: expected.status === 'running' ? plan.pendingNodeIds.length ? 'paused' as const : 'completed' as const : expected.status,
     inputSnapshotsJson: JSON.stringify(snapshots), nodeResultsJson: JSON.stringify(candidates), updatedAt: Date.now() }
-  if (expected.status !== 'running' && next.inputSnapshotsJson === expected.inputSnapshotsJson
-    && next.nodeResultsJson === expected.nodeResultsJson) return expected
-  await publishFieldRecoveryV1({ ...input, next, reads })
-  return next
+  const changed = expected.status === 'running' || next.inputSnapshotsJson !== expected.inputSnapshotsJson || next.nodeResultsJson !== expected.nodeResultsJson
+  const recovered = changed ? next : expected
+  if (changed || input.authority) await publishFieldRecoveryV1({ ...input, next: recovered, reads })
+  return recovered
 }
 
 async function retainPaidFieldPrefixV1(input: {
@@ -1019,17 +1038,19 @@ async function retainPaidFieldPrefixV1(input: {
 }
 
 /** Recover durable evidence only. Continuing production requires a separate author action. */
-export async function recoverInterruptedAuthoringRun(input: { flow: NodeFlow; runId: number; scope?: WorkspaceScope }): Promise<NodeRunRecord> {
+export async function recoverInterruptedAuthoringRun(input: { flow: NodeFlow; runId: number; scope?: WorkspaceScope; authority?: AuthoringRunRecoveryAuthority }): Promise<NodeRunRecord> {
   if (input.flow.id == null) throw new Error('请先保存节点图。')
   return withAuthoringExecutionOwner(input.flow.id, () => recoverIdleAuthoringRun(input), true)
 }
 
 async function recoverIdleAuthoringRun(input: Parameters<typeof recoverInterruptedAuthoringRun>[0]): Promise<NodeRunRecord> {
+  const { authority } = input
   const scope = await resolveReadScope({ projectId: input.flow.projectId, scope: input.scope })
   const flow = await db.nodeFlows.get(input.flow.id!)
   if (!flow || !await assertRecordInScope(scope, 'nodeFlows', flow, { owner: 'work' })) throw new Error('节点图不存在或不属于当前作品。')
   const storedRun = await db.nodeRuns.get(input.runId)
   if (!storedRun || storedRun.flowId !== flow.id || !await assertRecordInScope(scope, 'nodeRuns', storedRun, { owner: 'work' })) throw new Error('运行不存在或不属于当前作品。')
+  await authority?.assertReviewed(flow, storedRun)
   let expected: NodeRunRecord = storedRun
   const original = parseAuthoringGraph(expected.graphSnapshotJson ?? flow.graphJson)
   if (original.nodes.some(fieldProducerNodeV1)) {
@@ -1042,23 +1063,33 @@ async function recoverIdleAuthoringRun(input: Parameters<typeof recoverInterrupt
       const terminal = await prepareNodeFieldAdoptionCompletionV1({ scope, flow, runId: input.runId,
         nodeId, selectedVariantIndex: candidate.selectedVariantIndex ?? 0, draft: candidate.output })
       if (!terminal.completed) throw new Error('原终验已变化；没有代作者继续确认或写入。')
-      expected = await withAgentRunMutationLockV1(terminal.runId, () => db.transaction('rw', terminal.tables, async () => {
+      expected = await withAgentRunMutationLockV1(terminal.runId, () => db.transaction('rw',
+        authority ? scopeTransactionTables(...terminal.tables, ...authority.tables) : terminal.tables, async transaction => {
+        await authority?.assertWritable(transaction)
         await Dexie.Promise.resolve(terminal.commitInTransaction())
         return Dexie.Promise.resolve(recordAdoptedAuthoringCandidate({ scope, flow, runId: input.runId,
           nodeId, output: candidate.output, canonReceipt: terminal.canonReceipt }))
       }))
     }
-    return recoverFieldPrefixesV1({ scope, flow, expected }, lockedNodes)
+    return recoverFieldPrefixesV1({ scope, flow, expected, authority }, lockedNodes)
   }
-  return db.transaction('rw', db.nodeRuns, async () => {
+  const tables = authority ? scopeTransactionTables(db.nodeRuns, db.nodeFlows, ...authority.tables) : [db.nodeRuns]
+  return db.transaction('rw', tables, async transaction => {
+    await authority?.assertWritable(transaction)
     const run = await db.nodeRuns.get(input.runId)
     if (!run || run.flowId !== flow.id || !await assertRecordInScope(scope, 'nodeRuns', run, { owner: 'work' })) throw new Error('运行不存在或不属于当前作品。')
-    if (run.status !== 'running') return run
-    const plan = parseAuthoringExecutionPlan(run.executionPlanJson)
-    if (!plan) throw new Error('运行计划损坏，请保留记录并开始新的运行。')
-    parseRunMaps(run)
-    const recovered = { ...run, status: plan.pendingNodeIds.length ? 'paused' as const : 'completed' as const, updatedAt: Date.now() }
-    await db.nodeRuns.put(recovered)
+    if (authority && (canonicalStringify(run) !== canonicalStringify(storedRun) || canonicalStringify(await db.nodeFlows.get(flow.id!)) !== canonicalStringify(flow))) {
+      throw new Error('恢复期间原作品或节点图已变化；未覆盖新内容。')
+    }
+    let recovered = run
+    if (run.status === 'running') {
+      const plan = parseAuthoringExecutionPlan(run.executionPlanJson)
+      if (!plan) throw new Error('运行计划损坏，请保留记录并开始新的运行。')
+      parseRunMaps(run)
+      recovered = { ...run, status: plan.pendingNodeIds.length ? 'paused' : 'completed', updatedAt: Date.now() }
+      await db.nodeRuns.put(recovered)
+    }
+    if (authority) await recordAuthoringRunRecovery(authority, recovered, transaction)
     return recovered
   })
 }

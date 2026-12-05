@@ -1,12 +1,14 @@
 import Dexie from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
+import { useNodeFlowStore } from '../../stores/node-flow'
 import { hashCanonicalValue } from '../agent/run/hash'
 import { resolveRequestConfig } from '../ai/client'
 import { isAIConfigReady } from '../ai/config-readiness'
 import { estimateTokens } from '../ai/context-budget'
 import { db } from '../db/schema'
-import { authoringNodeRequiresModel, buildAuthoringExecutionPlan, fieldProducerNodeV1, parseAuthoringExecutionPlan, requestedAIConfig, runAuthoringGraph } from '../node-authoring/executor'
+import { AuthoringFlowBusyError, authoringNodeRequiresModel, buildAuthoringExecutionPlan, fieldProducerNodeV1, parseAuthoringExecutionPlan,
+  recoverInterruptedAuthoringRun, requestedAIConfig, runAuthoringGraph } from '../node-authoring/executor'
 import { AUTHORING_NODE_BY_ID } from '../node-authoring/catalog'
 import { authoringExecutionSubgraph, validateAuthoringGraph } from '../node-authoring/graph'
 import { parseAuthoringGraph } from '../node-authoring/graph-codec'
@@ -15,14 +17,15 @@ import type { AIConfig, NodeRunRecord } from '../types'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertRecordInScope } from '../workspace/scope'
 import { readMcpSnapshotAuthorProof, writeMcpSnapshotEditReceipt } from './author-text'
-import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
+import { assertWorkspaceCommitAuthority, guardMcpTransaction, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
 import { hashMcpModelConfig } from './model'
-import { readMcpNodeFlow, type NodeFlowReview } from './node-flows'
+import { readMcpNodeFlow, readMcpNodeRun, type NodeFlowReview } from './node-flows'
 import type { McpResult } from './receipts'
 
 type Owner = WorkspaceOwnershipResolution
 type Plan = McpToolArguments['storyforge_node_run_plan']
 type Start = McpToolArguments['storyforge_node_run_start']
+type Recover = McpToolArguments['storyforge_node_run_recover']
 export type NodeModelApproval = { nodeId: string; node: string; hash: string; model: string; provider: string; destination: string }
 
 export async function getMcpNodeRunPlan(owner: Owner, input: Plan) {
@@ -136,4 +139,55 @@ export async function startMcpNodeRun(owner: Owner, auth: McpAuthorization, inpu
   const proof = await recoverMcpLocalNodeRun(owner, operationId)
   if (!proof || !proof.result || !('runId' in proof.result) || proof.result.runId !== result.run.id) throw Error('The original node run could not be verified.')
   return proof
+}
+
+const recoveryChanged = () => new McpActionError('conflict', 'The original node canvas or saved run changed. Review the latest revision.')
+
+export async function previewMcpNodeRunRecovery(owner: Owner, input: Recover) {
+  const { flow, row } = await readMcpNodeRun(owner, input)
+  if (await hashCanonicalValue(flow) !== input.flowRevision) throw recoveryChanged()
+  const plan = parseAuthoringExecutionPlan(row.executionPlanJson)
+  const review: NodeFlowReview = { label: flow.name, action: 'recover', before: { runId: row.id, status: row.status,
+    pendingNodeIds: plan?.pendingNodeIds ?? [] }, after: { recoverSavedResults: true, modelRequests: 0 } }
+  return { flow, review }
+}
+
+export async function recoverMcpNodeRecoveryReceipt(owner: Owner, operationId: string) {
+  const proof = await readMcpSnapshotAuthorProof(owner, operationId)
+  const recovered = proof?.receipt.nodeRunRecovered
+  return recovered && { ...recovered, expectedRevision: proof.receipt.postStateHash }
+}
+
+export async function recoverMcpNodeRun(owner: Owner, auth: McpAuthorization, input: Recover, operationId: string) {
+  const { flow } = await previewMcpNodeRunRecovery(owner, input)
+  const { scope } = owner
+  let snapshotId: number | undefined
+  const recovered = await recoverInterruptedAuthoringRun({ flow, runId: input.runId, scope, authority: {
+    tables: [db.snapshots],
+    async assertReviewed(currentFlow, currentRun) {
+      if (await hashCanonicalValue(currentFlow) !== input.flowRevision || await hashCanonicalValue(currentRun) !== input.expectedRevision) throw recoveryChanged()
+      const assertCommitAuthority = () => assertWorkspaceCommitAuthority(auth)
+      snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, '恢复原节点运行前', 'manual', owner.project.workspaceUid, { assertCommitAuthority })
+    },
+    async assertWritable(transaction) {
+      guardMcpTransaction(auth, transaction)
+      await assertWorkspaceCommitAuthority(auth, transaction)
+    },
+    async record(run, transaction) {
+      if (run.id !== input.runId || run.flowId !== input.flowId || snapshotId == null) throw recoveryChanged()
+      const postStateHash = await Dexie.waitFor(hashCanonicalValue(run))
+      const changed = postStateHash !== input.expectedRevision
+      await writeMcpSnapshotEditReceipt(owner, auth, snapshotId, { operationId, changedRecords: Number(changed), changeCount: Number(changed), postStateHash,
+        nodeRunRecovered: { flowId: run.flowId, runId: run.id, previousRevision: input.expectedRevision, status: run.status,
+          pendingNodeIds: parseAuthoringExecutionPlan(run.executionPlanJson)?.pendingNodeIds ?? [], changed } }, transaction)
+    },
+  } }).catch(error => {
+    if (error instanceof AuthoringFlowBusyError) throw new McpActionError('conflict', 'The original node run is still active in StoryForge.')
+    throw error
+  })
+  const result = await recoverMcpNodeRecoveryReceipt(owner, operationId)
+  if (!result || result.expectedRevision !== await hashCanonicalValue(recovered)) throw new Error('The native node recovery receipt could not be verified.')
+  const store = useNodeFlowStore.getState()
+  if (store.projectId === scope.projectId && store.workId === scope.workId) await store.loadRuns(scope, input.flowId)
+  return result
 }

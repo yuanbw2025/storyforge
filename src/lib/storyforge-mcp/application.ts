@@ -3070,6 +3070,11 @@ export class McpApplication {
       const result = await recoverMcpLocalNodeRun(await readAuthorizedWorkspace(this.auth), row.id)
       if (result) return { ...result, operationId: row.id }
     }
+    if (row.name === 'storyforge_node_run_recover') {
+      const { recoverMcpNodeRecoveryReceipt } = await import('./node-runs')
+      const result = await recoverMcpNodeRecoveryReceipt(await readAuthorizedWorkspace(this.auth), row.id)
+      if (result) return { state: 'committed', result, operationId: row.id }
+    }
     if (row.name === 'storyforge_node_candidate_revise' || row.name === 'storyforge_node_candidate_decide') {
       const { recoverMcpNodeCandidateChange } = await import('./node-candidates')
       const result = await recoverMcpNodeCandidateChange(await readAuthorizedWorkspace(this.auth), row.id)
@@ -5143,6 +5148,10 @@ export class McpApplication {
       const result = await previewMcpNodeRun(await readAuthorizedWorkspace(this.auth), command.args, modelExecution)
       pending.nodeFlow = result.review
       if (modelExecution) pending.nodeRunModels = result.models
+    }
+    if (command.name === 'storyforge_node_run_recover') {
+      const { previewMcpNodeRunRecovery } = await import('./node-runs')
+      pending.nodeFlow = (await previewMcpNodeRunRecovery(await readAuthorizedWorkspace(this.auth), command.args)).review
     }
     if (command.name === 'storyforge_node_candidate_read') {
       const { readMcpNodeCandidate } = await import('./node-candidates')
@@ -7401,6 +7410,7 @@ export class McpApplication {
         || command.name === 'storyforge_story_arc_create' || command.name === 'storyforge_story_arc_update' || command.name === 'storyforge_story_arc_stage_edit' || command.name === 'storyforge_story_arc_remove'
         || command.name === 'storyforge_node_flow_create' || command.name === 'storyforge_node_flow_edit' || command.name === 'storyforge_node_flow_remove'
         || command.name === 'storyforge_node_legacy_workflow_copy' || command.name === 'storyforge_node_run_start' || command.name === 'storyforge_node_run_model_start'
+        || command.name === 'storyforge_node_run_recover'
         || command.name === 'storyforge_node_candidate_revise' || command.name === 'storyforge_node_candidate_decide'
         || command.name === 'storyforge_history_drafts_change' || command.name === 'storyforge_history_text_save'
         || isWorldOriginRunCommand(command, 'start') || isWorldOriginRunCommand(command, 'change')
@@ -8439,6 +8449,10 @@ export class McpApplication {
       const { startMcpNodeRun } = await import('./node-runs')
       if (command.name === 'storyforge_node_run_model_start' && !pending.nodeRunModels?.length) throw mcpUnavailable()
       return startMcpNodeRun(owner, this.auth, command.args, row.id, pending.nodeRunModels)
+    }
+    if (command.name === 'storyforge_node_run_recover') {
+      const { recoverMcpNodeRun } = await import('./node-runs')
+      return { state: 'committed', result: await recoverMcpNodeRun(owner, this.auth, command.args, row.id) }
     }
     if (command.name === 'storyforge_node_candidate_read') {
       const { readMcpNodeCandidate } = await import('./node-candidates')

@@ -13073,6 +13073,129 @@ test('MCP runs the native story arc Skill for one stage and preserves its origin
   } finally { await client.close() }
 })
 
+test('MCP recovers the original paid node result from a native projection interruption', async ({ page }) => {
+  test.setTimeout(85_000)
+  const baseUrl = 'https://storyforge-node-recovery.invalid/v1'
+  const model = 'storyforge-node-recovery-fixture'
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'node-recovery-fixture-only', model, baseUrl,
+      maxTokens: 4096, temperature: 0 }))
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 64_000)
+  const raw = '\r\n  ' + JSON.stringify({ field: 'theme', value: '守灯人最终用自己的名字换回沉船上的孩子。' }, null, 3) + '\n\t '
+  const originalTheme = '此前作者正式确认的主题保持原样。'
+  let modelCalls = 0
+  await page.route(baseUrl + '/chat/completions', route => {
+    modelCalls++
+    return route.fulfill({ json: { choices: [{ message: { content: raw }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 27, completion_tokens: 29, total_tokens: 56 } } })
+  })
+  await openHome(page)
+  const { projectId } = await createFixture(page, 'independent-work', '原模型答复恢复')
+  const fixture = await page.evaluate(async ({ projectId, originalTheme }) => {
+    const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+    const { db } = await load<typeof import('../../src/lib/db/schema')>('/storyforge/src/lib/db/schema.ts')
+    const { resolveScopeLike } = await load<typeof import('../../src/lib/workspace/scope')>('/storyforge/src/lib/workspace/scope.ts')
+    const { useWorldviewStore } = await load<typeof import('../../src/stores/worldview')>('/storyforge/src/stores/worldview.ts')
+    const { useNodeFlowStore } = await load<typeof import('../../src/stores/node-flow')>('/storyforge/src/stores/node-flow.ts')
+    const { AUTHORING_NODE_BY_ID, instantiateAuthoringNode } = await load<typeof import('../../src/lib/node-authoring/catalog')>('/storyforge/src/lib/node-authoring/catalog.ts')
+    const { emptyAuthoringGraph } = await load<typeof import('../../src/lib/node-authoring/contracts')>('/storyforge/src/lib/node-authoring/contracts.ts')
+    const { runAuthoringGraph } = await load<typeof import('../../src/lib/node-authoring/executor')>('/storyforge/src/lib/node-authoring/executor.ts')
+    const { readAgentRunV1 } = await load<typeof import('../../src/lib/agent/run/event-store')>('/storyforge/src/lib/agent/run/event-store.ts')
+    const scope = await resolveScopeLike(projectId)
+    await useWorldviewStore.getState().loadAll(scope, null)
+    await useWorldviewStore.getState().saveStoryCore({ projectId, theme: originalTheme, centralConflict: '寻找沉船位置', plotPattern: '线性' }, scope)
+    const node = instantiateAuthoringNode(AUTHORING_NODE_BY_ID.get('story.theme')!, 0, 'original-recovery-theme')
+    node.config.candidateCount = 1
+    const flowId = await useNodeFlowStore.getState().createFlow(projectId, null, { graph: { ...emptyAuthoringGraph(), nodes: [node] } })
+    let faultArmed = false
+    const fault = (changes: { nodeResultsJson?: string }) => {
+      if (changes.nodeResultsJson?.includes('"variants"')) faultArmed = true
+      if (faultArmed) throw new Error('isolated native graph projection failure after producer response')
+    }
+    db.nodeRuns.hook('updating', fault)
+    try { await runAuthoringGraph({ flow: (await db.nodeFlows.get(flowId))! }) }
+    catch (error) { if (!faultArmed) throw error }
+    finally { db.nodeRuns.hook('updating').unsubscribe(fault) }
+    const current = (await db.nodeRuns.where('flowId').equals(flowId).first())!
+    const producer = (await db.agentRuns.where('workId').equals(scope.workId).filter(row => row.nodeRunId === current.id).first())!
+    const evidence = await readAgentRunV1(scope, producer.id!)
+    if (!faultArmed || current.status !== 'running' || evidence.projection.state !== 'awaiting_confirmation') throw new Error('Native paid projection gap fixture did not reach the durable candidate.')
+    return { flowId, nodeId: node.id, runId: current.id!, original: current, producerId: producer.id,
+      projectionSequence: evidence.events[evidence.events.length - 1]?.sequence }
+  }, { projectId, originalTheme })
+  expect(modelCalls).toBe(1)
+  await page.goto('./home/settings?project=' + projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const { flowId, runId, nodeId } = fixture
+  try {
+    const flow = ((await invoke(client, 'node_flow_list')).result?.flows as { flowId: number; expectedRevision: string }[]).find(row => row.flowId === flowId)!
+    const history = ((await invoke(client, 'node_run_list', { flowId })).result?.runs as { runId: number; expectedRevision: string }[])[0]
+    const input = { flowId, runId, flowRevision: flow.expectedRevision, expectedRevision: history.expectedRevision }
+    expect((await invoke(client, 'node_run_recover', { ...input, expectedRevision: '0'.repeat(64), requestKey: 'reject-stale-original-node-run-recovery' })).state).toBe('conflict')
+    const busy = await invoke(client, 'node_run_recover', { ...input, requestKey: 'reject-recovery-during-native-node-execution' })
+    expect(busy.state).toBe('awaiting_author')
+    await page.evaluate(async flowId => {
+      await new Promise<void>((ready, reject) => {
+        void navigator.locks.request(`storyforge:authoring-flow:${flowId}`, async () => {
+          await new Promise<void>(release => {
+            (window as Window & { releaseTestNodeRun?: () => void }).releaseTestNodeRun = release
+            ready()
+          })
+        }).catch(reject)
+      })
+    }, flowId)
+    try {
+      await approve()
+      await waitForOperation(client, busy.operationId!, 'conflict')
+    } finally { await page.evaluate(() => (window as Window & { releaseTestNodeRun?: () => void }).releaseTestNodeRun?.()) }
+    const failure = await invoke(client, 'node_run_recover', { ...input, requestKey: 'rollback-node-recovery-receipt-fault' })
+    expect(failure.state).toBe('awaiting_author')
+    await page.evaluate(async () => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const fail = (changes: { authorEditReceipt?: { nodeRunRecovered?: object } }) => {
+        if (!changes.authorEditReceipt?.nodeRunRecovered) return
+        db.snapshots.hook('updating').unsubscribe(fail)
+        throw new Error('isolated native node recovery receipt failure')
+      }
+      db.snapshots.hook('updating', fail)
+    })
+    await approve()
+    await waitForOperation(client, failure.operationId!, 'needs_verification')
+    expect(((await invoke(client, 'node_run_list', { flowId })).result?.runs as object[])[0]).toMatchObject({ status: 'running', expectedRevision: history.expectedRevision })
+    const operation = await invoke(client, 'node_run_recover', { ...input, requestKey: 'recover-same-paid-node-run' })
+    expect(operation.state).toBe('awaiting_author')
+    await expect(dialog).toContainText('modelRequests')
+    await approve()
+    const recovered = await waitForOperation(client, operation.operationId!, 'committed')
+    expect(recovered.result).toMatchObject({ flowId, runId, status: 'paused', previousRevision: history.expectedRevision, changed: true, pendingNodeIds: [nodeId] })
+    await simulateMcpReplyLoss(page, operation.operationId!)
+    expect((await waitForOperation(client, operation.operationId!, 'committed')).result).toEqual(recovered.result)
+    const reading = await invoke(client, 'node_run_read', { flowId, runId, expectedRevision: recovered.result?.expectedRevision,
+      requestKey: 'disclose-exact-recovered-node-producer-response', part: 'results' })
+    expect(reading.state).toBe('awaiting_author')
+    await approve()
+    const disclosed = await waitForOperation(client, reading.operationId!, 'completed')
+    const candidates = JSON.parse((await readMcpAttachment(client, disclosed.result?.attachment as McpTestAttachment)).toString('utf8'))
+    expect(candidates[nodeId]).toMatchObject({ status: 'blocked', creativeArtifacts: [{ originalText: raw }] })
+    const native = await page.evaluate(async ({ projectId, producerId, runId }) => {
+      const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+      const { db } = await load<typeof import('../../src/lib/db/schema')>('/storyforge/src/lib/db/schema.ts')
+      const { resolveScopeLike } = await load<typeof import('../../src/lib/workspace/scope')>('/storyforge/src/lib/workspace/scope.ts')
+      const { readAgentRunV1 } = await load<typeof import('../../src/lib/agent/run/event-store')>('/storyforge/src/lib/agent/run/event-store.ts')
+      const evidence = await readAgentRunV1(await resolveScopeLike(projectId), producerId!)
+      return { projectionSequence: evidence.events[evidence.events.length - 1]?.sequence, graph: (await db.nodeRuns.get(runId))?.graphSnapshotJson,
+        theme: (await db.storyCores.where('projectId').equals(projectId).first())?.theme }
+    }, { projectId, producerId: fixture.producerId, runId })
+    expect(native).toEqual({ projectionSequence: fixture.projectionSequence, graph: fixture.original.graphSnapshotJson, theme: originalTheme })
+    expect(modelCalls).toBe(1)
+  } finally { await client.close() }
+})
+
 test('MCP binds a native prompt template, edits its graph snapshot and renders the original local control', async ({ page }) => {
   test.setTimeout(85_000)
   await openHome(page)
