@@ -1630,11 +1630,12 @@ async function executeSequentialMasterAgentPlan(
           outputs.set(task.id, draft)
         } else if (skill.executionMode === 'supplement') {
           if (!task.characterSupplementRequest) throw new Error('角色补全任务缺少固定目标与字段。')
+          const request = task.characterSupplementRequest
           const prepared = await prepareCharacterSupplementCopilotV1({
             projectId: input.projectId,
             scope,
             worldGroupId: input.worldGroupId,
-            request: task.characterSupplementRequest,
+            request,
             authorRequest: task.instruction,
             skillId: skill.id as AgentSkillId,
             routingCategory: `${AGENT_ROLE_CATEGORIES.character}.supplement`,
@@ -1650,8 +1651,10 @@ async function executeSequentialMasterAgentPlan(
               renderedRequest: prepared.prepared.messages,
             })
           }
+          const observed = observeMasterRawModelV1(task, async (messages, result) => ({ output: await prepared.runRaw(messages, result) }), input.executionTrace)
+          assertModelEvidenceSaved = observed.assertSaved
           const result = await runBudgetedGenerationNode({
-            node: prepared.node,
+            node: { ...prepared.node, run: async messages => parseCharacterSupplementCandidateDraftV1((await observed.runRaw(messages)).output, request) },
             prepared: prepared.prepared,
             budget,
             callLabel: '已有角色定向补全 Skill',

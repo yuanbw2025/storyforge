@@ -6,7 +6,6 @@ import {
   decideCharacterRevisionCandidateV1, parseCharacterRevisionCandidateDraftV1, parseCharacterRevisionTaskInputV1,
   serializeCharacterRevisionCandidateV1, type CharacterRevisionCopilotSnapshotV1,
 } from '../agent/character-revision-copilot'
-import { readAgentEvents } from '../agent/conversation-channel'
 import { updateAgentEventCandidate } from '../agent/conversations'
 import { withSavedMasterCopilotV1 } from '../agent/master-copilot-session'
 import { readAgentRunV1 } from '../agent/run/event-store'
@@ -15,13 +14,12 @@ import { commitMasterAgentCandidateAdoptionV1, rejectMasterAgentCandidateV1, typ
 import { AGENT_ROLE_CATEGORIES } from '../ai/task-routing'
 import { db } from '../db/schema'
 import { buildCharacterRevisionSnapshot } from '../story-planning/character-revision'
-import { parseAgentEventPayload } from '../types'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertRecordInScope } from '../workspace/scope'
 import { readMcpSnapshotAuthorProof, writeMcpSnapshotEditReceipt } from './author-text'
 import { assertWorkspaceCommitAuthority, guardMcpTransaction, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
 import { assertMcpCharacterDrivenOwner, readMcpCharacterDrivenPlan, type McpCharacterDrivenReview } from './character-driven'
-import { readMcpMasterAuthoringRun, readMcpMasterAuthoringSource, startMcpPinnedMasterAuthoringRun } from './master-authoring'
+import { hasMcpMasterAuthorDecision, readMcpMasterAuthoringRun, readMcpMasterAuthoringSource, startMcpPinnedMasterAuthoringRun } from './master-authoring'
 import { assertMcpModelUnchanged, type captureMcpModel } from './model'
 
 const skillId = 'outline.character-revision' as const
@@ -140,11 +138,8 @@ export async function recoverMcpCharacterRevisionDecision(owner: Owner, runId: n
   const candidate = run.candidate
   const saved = await readMcpSnapshotAuthorProof(owner, operationId)
   const selection = saved?.receipt.characterRevisionSelection
-  const confirmed = (await readAgentEvents(run.snapshot.run.conversationId, owner.scope)).some(event => {
-    if (event.kind !== 'confirmation') return false
-    const proof = parseAgentEventPayload<{ runId?: number; candidateEventId?: number; operationFingerprint?: string }>(event, {})
-    return proof.runId === runId && proof.candidateEventId === candidate.event.id && proof.operationFingerprint === hash({ operationId })
-  })
+  const confirmed = await hasMcpMasterAuthorDecision(owner, { runId, conversationId: run.snapshot.run.conversationId,
+    candidateEventId: candidate.event.id, operationId })
   if (!confirmed) return selection?.runId === runId && selection.candidateHash === run.summary.candidateHash
     ? { state: 'needs_verification' as const, result: { ...run.summary, outlineNodeIds: selection.outlineNodeIds } }
     : undefined

@@ -562,6 +562,12 @@ export interface McpToolArguments {
   storyforge_character_create: RequestKey & ExpectedRevision & { name: string; axes: CharacterAxes; fields?: CharacterFields }
   storyforge_character_update: McpToolArguments['storyforge_character_read'] & { fields: CharacterFields }
   storyforge_character_remove: McpToolArguments['storyforge_character_read']
+  storyforge_character_supplement_source: { characterId: number; worldGroupId?: number }
+  storyforge_character_supplement_start: RequestKey & ExpectedRevision & McpToolArguments['storyforge_character_supplement_source'] & {
+    dimensions: import('../../src/lib/character/character-dimensions').CharacterDimensionKey[]; useEvidence: boolean; authorInstruction?: string }
+  storyforge_character_supplement_get: { runId: number }
+  storyforge_character_supplement_read: McpToolArguments['storyforge_work_character_driven_run_read']
+  storyforge_character_supplement_change: McpToolArguments['storyforge_work_character_driven_run_change']
   storyforge_character_relation_list: { afterRelationId?: number }
   storyforge_character_relation_read: RequestKey & ExpectedRevision & { relationId: number }
   storyforge_character_relation_create: RequestKey & ExpectedRevision & { fields: RelationFields }

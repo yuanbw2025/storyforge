@@ -1,5 +1,5 @@
 import { useAIConfigStore } from '../../stores/ai-config'
-import { chat, resolveRequestConfig } from '../ai/client'
+import { chat, resolveRequestConfig, type ChatResult } from '../ai/client'
 import { appendSimplifiedChineseOutputConstraint } from '../ai/adapters/prompt-guards'
 import { CHARACTER_DIMENSIONS, type CharacterDimensionKey } from '../character/character-dimensions'
 import { db } from '../db/schema'
@@ -103,6 +103,7 @@ export interface PreparedCharacterSupplementCopilotV1 {
   label: string
   modelIdentity: MasterCandidateModelIdentityV1
   contextGatewayExecution?: ContextGatewayExecutionV1
+  runRaw: (messages: ChatMessage[], result?: ChatResult) => Promise<string>
 }
 
 interface CharacterSupplementCopilotDependenciesV1 {
@@ -337,6 +338,10 @@ async function readTargetCharacter(
   return character
 }
 
+export function readCharacterSupplementTargetV1(scope: WorkspaceScope, worldGroupId: number | null, characterId: number) {
+  return readTargetCharacter(scope.projectId, scope, worldGroupId, characterId)
+}
+
 function buildMessages(input: CharacterSupplementCopilotInputV1): ChatMessage[] {
   const requested = input.snapshot.request.dimensions.map(key => {
     const dimension = CHARACTER_DIMENSIONS.find(item => item.key === key)!
@@ -560,7 +565,9 @@ export async function prepareCharacterSupplementCopilotV1(
     signal: input.signal,
     beforeModelDispatch: input.beforeModelDispatch,
   }
-  const node = createCharacterSupplementCopilotNodeV1(nodeInput, dependencies)
+  const runRaw: PreparedCharacterSupplementCopilotV1['runRaw'] = dependencies.runAI
+    ?? ((messages, result) => runCharacterSupplementModelV1(nodeInput, messages, result))
+  const node = createCharacterSupplementCopilotNodeV1(nodeInput, { ...dependencies, runAI: runRaw })
   return {
     node,
     prepared: prepareGenerationNode(node, nodeInput),
@@ -571,14 +578,12 @@ export async function prepareCharacterSupplementCopilotV1(
     label: `补全角色“${character.name}”的 ${request.dimensions.length} 个字段`,
     modelIdentity: { provider: config.provider, model: config.model },
     contextGatewayExecution,
+    runRaw,
   }
 }
 
-export function createCharacterSupplementCopilotNodeV1(
-  input: CharacterSupplementCopilotInputV1,
-  dependencies: CharacterSupplementCopilotDependenciesV1 = {},
-): PreparedCharacterSupplementCopilotV1['node'] {
-  const runAI = dependencies.runAI ?? (messages => chat(messages, input.config, {
+function runCharacterSupplementModelV1(input: CharacterSupplementCopilotInputV1, messages: ChatMessage[], result?: ChatResult) {
+  return chat(messages, input.config, {
     category: input.routingCategory,
     projectId: input.projectId,
     // B20a: only an explicit author limit caps the wire output; without one,
@@ -591,8 +596,14 @@ export function createCharacterSupplementCopilotNodeV1(
       temperature: input.generationOverrides?.temperature ?? 0.35,
     },
     contextOverflowPolicy: 'reject',
-  }, input.signal, ...(input.beforeModelDispatch
-    ? [{ beforeModelDispatch: input.beforeModelDispatch }] as const : [] as const)))
+  }, input.signal, result ?? (input.beforeModelDispatch ? { beforeModelDispatch: input.beforeModelDispatch } : undefined))
+}
+
+export function createCharacterSupplementCopilotNodeV1(
+  input: CharacterSupplementCopilotInputV1,
+  dependencies: CharacterSupplementCopilotDependenciesV1 = {},
+): PreparedCharacterSupplementCopilotV1['node'] {
+  const runAI = dependencies.runAI ?? (messages => runCharacterSupplementModelV1(input, messages))
   return {
     id: `agent.character.supplement:${input.projectId}:${input.snapshot.request.characterId}`,
     kind: 'character.supplement',

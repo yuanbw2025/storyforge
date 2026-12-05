@@ -11704,6 +11704,110 @@ test('MCP generates native story core candidates with original replies and exact
   } finally { await client.close() }
 })
 
+test('MCP uses the native character supplement Skill and saves only the approved dimensions', async ({ page }) => {
+  test.setTimeout(80_000)
+  const baseUrl = 'https://character-supplement-mcp.invalid/v1'
+  const model = 'character-supplement-fixture-model'
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'supplement-fixture-only',
+      model, baseUrl, temperature: 0, maxTokens: 4096 }))
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 64_000)
+  const original = { version: 1, patch: { strengths: '熟悉每种潮的方向。', motivation: '要找出调换灯芯的人。' } }
+  const raw = '\r\n ' + JSON.stringify(original, null, 2) + '\r\n '
+  let calls = 0
+  await page.route(baseUrl + '/chat/completions', async route => {
+    const wire = route.request().postDataJSON()
+    expect(wire).toMatchObject({ model })
+    expect(JSON.stringify(wire.messages)).toContain('小岚')
+    expect(JSON.stringify(wire.messages)).toContain('未启用反向哺喂')
+    calls += 1
+    await route.fulfill({ json: { choices: [{ message: { content: raw }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 64, completion_tokens: 65, total_tokens: 129 } } })
+  })
+  await openHome(page)
+  const { projectId } = await createFixture(page, 'independent-work', '守岸人的修订')
+  const characterId = await page.evaluate(async projectId => {
+    const path = '/storyforge/src/stores/character.ts'
+    const { useCharacterStore } = await import(path) as typeof import('../../src/stores/character')
+    return useCharacterStore.getState().addCharacter({ projectId, name: '小岚', roleWeight: 'npc', moralAxis: 'good', orderAxis: 'neutral',
+      shortDescription: '值夜的灯守。', identity: '值夜人', appearance: '', personality: '', background: '从未离开北岸。', motivation: '独自守灯。',
+      abilities: '', relationships: '', arc: '' })
+  }, projectId)
+  await page.goto('./home/settings?project=' + projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const originalCharacter = () => page.evaluate(async characterId => {
+    const path = '/storyforge/src/lib/db/schema.ts'
+    const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+    return db.characters.get(characterId)
+  }, characterId)
+  try {
+    const source = (await invoke(client, 'character_supplement_source', { characterId })).result!
+    const savedBefore = await originalCharacter()
+    expect(source).toMatchObject({ character: { characterId, name: '小岚', roleWeight: 'npc' }, expectedRevision: expect.any(String) })
+    const start = await invoke(client, 'character_supplement_start', { requestKey: 'native-character-supplement-start', characterId,
+      expectedRevision: source.expectedRevision, dimensions: ['motivation', 'strengths'], useEvidence: false })
+    expect(start.state, JSON.stringify(start)).toBe('awaiting_author')
+    expect(calls).toBe(0)
+    await approve()
+    const generated = await waitForOperation(client, start.operationId!, 'candidate_ready')
+    const { runId, candidateHash, lastSequence: expectedLastSequence, originalResponses } = generated.result!
+    expect(await originalCharacter()).toEqual(savedBefore)
+    const responseHash = (originalResponses as { responseHash: string }[])[0].responseHash
+    const disclose = await invoke(client, 'character_supplement_read', { runId, expectedLastSequence, requestKey: 'native-character-supplement-raw',
+      part: { kind: 'response', responseHash } })
+    expect(disclose.state).toBe('awaiting_author')
+    await approve()
+    const originalFile = await waitForOperation(client, disclose.operationId!, 'completed')
+    expect((await readMcpAttachment(client, originalFile.result?.attachment as McpTestAttachment)).toString('utf8')).toBe(raw)
+    const revisedMotivation = '找到换灯芯的人，再替他完成最后一班。'
+    const invalid = await invoke(client, 'character_supplement_change', { runId, expectedLastSequence, candidateHash, requestKey: 'native-character-supplement-protected-fields',
+      change: { kind: 'revise', draft: JSON.stringify({ ...original, patch: { ...original.patch, name: '外部新名称' } }) } })
+    expect(invalid.state).toBe('invalid_input')
+    const revision = await invoke(client, 'character_supplement_change', { runId, expectedLastSequence, candidateHash, requestKey: 'native-character-supplement-author-revision',
+      change: { kind: 'revise', draft: JSON.stringify({ ...original, patch: { ...original.patch, motivation: revisedMotivation } }) } })
+    expect(revision.state, JSON.stringify(revision)).toBe('awaiting_author')
+    await approve()
+    const revised = await waitForOperation(client, revision.operationId!, 'committed')
+    const run = (await invoke(client, 'character_supplement_get', { runId })).result!
+    expect(run.candidateHash).toBe(revised.result?.candidateHash)
+    expect(run.originalResponses).toEqual(originalResponses)
+    const fault = (enabled: boolean) => page.evaluate(async enabled => {
+      const path = '/storyforge/src/lib/agent/dev-fault-injection.ts'
+      const { configureHarnessFaultInjectionV1 } = await import(path) as typeof import('../../src/lib/agent/dev-fault-injection')
+      configureHarnessFaultInjectionV1(enabled ? ['adoption.after-write'] : [])
+    }, enabled)
+    await fault(true)
+    const interrupted = await invoke(client, 'character_supplement_change', { runId, expectedLastSequence: run.lastSequence, candidateHash: run.candidateHash,
+      requestKey: 'native-character-supplement-write-interrupted', change: { kind: 'adopt' } })
+    expect(interrupted.state).toBe('awaiting_author')
+    await approve()
+    await waitForOperation(client, interrupted.operationId!, 'needs_verification', 12_000)
+    expect(await originalCharacter()).toEqual(savedBefore)
+    await fault(false)
+    const recovered = (await invoke(client, 'character_supplement_get', { runId })).result!
+    const accepting = await invoke(client, 'character_supplement_change', { runId, expectedLastSequence: recovered.lastSequence, candidateHash: recovered.candidateHash,
+      requestKey: 'native-character-supplement-author-adopt', change: { kind: 'adopt' } })
+    expect(accepting.state, JSON.stringify(accepting)).toBe('awaiting_author')
+    await expect(dialog).toContainText(revisedMotivation)
+    await approve()
+    await expect.poll(async () => (await invoke(client, 'operation_get', { operationId: accepting.operationId })).state,
+      { timeout: 12_000 }).toMatch(/^(committed|needs_verification|conflict|failed)$/)
+    const adopted = await invoke(client, 'operation_get', { operationId: accepting.operationId })
+    expect(adopted.state, JSON.stringify(adopted)).toBe('committed')
+    expect(adopted.result).toMatchObject({ runId, characterId, savedDimensions: ['strengths', 'motivation'], adoptionHash: expect.any(String) })
+    const saved = await originalCharacter()
+    expect(saved).toMatchObject({ id: characterId, name: '小岚', background: '从未离开北岸。', identity: '值夜人',
+      strengths: original.patch.strengths, motivation: revisedMotivation })
+    await simulateMcpReplyLoss(page, accepting.operationId!)
+    expect((await waitForOperation(client, accepting.operationId!, 'committed')).result).toEqual(adopted.result)
+    expect(calls).toBe(1)
+  } finally { await client.close() }
+})
+
 test('MCP records the native character lifecycle candidate, original reply and approved status', async ({ page }) => {
   test.setTimeout(100_000)
   const baseUrl = 'https://character-lifecycle-mcp.invalid/v1'

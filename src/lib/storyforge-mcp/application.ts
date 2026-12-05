@@ -1436,6 +1436,14 @@ export class McpApplication {
             await native.getMcpCharacterLifecycleSource(owner!, command.args) : (await native.readMcpCharacterLifecycleRun(owner!, command.args.runId)).summary }
           break
         }
+        case 'storyforge_character_supplement_source':
+        case 'storyforge_character_supplement_get': {
+          const native = await import('./character-supplement')
+          result = { state: 'available', result: command.name === 'storyforge_character_supplement_source'
+            ? await native.describeMcpCharacterSupplementSource(owner!, command.args)
+            : (await native.readMcpCharacterSupplementRun(owner!, command.args.runId)).summary }
+          break
+        }
         case 'storyforge_character_relation_list': {
           const { listMcpCharacterRelations } = await import('./character-relations')
           result = { state: 'available', result: await listMcpCharacterRelations(owner!, command.args.afterRelationId) }
@@ -2819,6 +2827,15 @@ export class McpApplication {
       const { recoverMcpCharacterLifecycleRun } = await import('./character-lifecycle')
       const actual = await recoverMcpCharacterLifecycleRun(await readAuthorizedWorkspace(this.auth), row.nativeRunId, row.nativeCharacterLifecycleDecision)
       if (actual) return { ...actual, operationId: row.id }
+    }
+    if (row.nativeRunId && (row.name === 'storyforge_character_supplement_start' || row.name === 'storyforge_character_supplement_change')
+      && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const native = await import('./character-supplement')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const result = await (row.name === 'storyforge_character_supplement_start'
+        ? native.recoverMcpCharacterSupplementStart(owner, row.nativeRunId)
+        : native.recoverMcpCharacterSupplementDecision(owner, row.nativeRunId, row.id)).catch(() => undefined)
+      if (result) return { ...result, operationId: row.id }
     }
     if (row.name === 'storyforge_work_character_driven_change' || row.name === 'storyforge_work_character_driven_remove'
       || row.name === 'storyforge_work_character_driven_adopt_volumes') {
@@ -4634,6 +4651,17 @@ export class McpApplication {
         after: { narrativeStatus: review.targetStatus, ...(command.args.authorInstruction && { instruction: command.args.authorInstruction }) },
         links: review.evidence.map(item => ({ field: item.table, id: item.id, title: item.title })) }
       pending.model = await captureMcpModel(native.CHARACTER_LIFECYCLE_MCP_MODEL, owner.scope.projectId)
+    }
+    if (command.name === 'storyforge_character_supplement_start' || command.name === 'storyforge_character_supplement_read'
+      || command.name === 'storyforge_character_supplement_change') {
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const native = await import('./character-supplement')
+      if (command.name === 'storyforge_character_supplement_start') {
+        pending.character = (await native.previewMcpCharacterSupplementStart(owner, command.args)).review
+        pending.model = await captureMcpModel(native.characterSupplementModelCategory, owner.scope.projectId)
+      } else if (command.name === 'storyforge_character_supplement_read') {
+        pending.character = (await native.readMcpCharacterSupplementAttachment(owner, command.args)).review
+      } else pending.character = (await native.previewMcpCharacterSupplementDecision(owner, command.args)).review
     }
     if (command.name === 'storyforge_work_character_driven_read') {
       const { prepareMcpCharacterDrivenRead } = await import('./character-driven')
@@ -6660,6 +6688,7 @@ export class McpApplication {
         || command.name === 'storyforge_work_character_revision_start'
         || command.name === 'storyforge_character_relation_extract_start'
         || command.name === 'storyforge_character_lifecycle_generate'
+        || command.name === 'storyforge_character_supplement_start'
         || command.name === 'storyforge_node_run_start' || command.name === 'storyforge_node_run_model_start'
         || command.name === 'storyforge_extension_ai_start' || command.name === 'storyforge_extension_tool_start'
         || command.name === 'storyforge_extension_tool_task'
@@ -7587,6 +7616,24 @@ export class McpApplication {
         if (!saved) throw mcpUnavailable()
       })
       return { state: 'candidate_ready', result }
+    }
+    if (command.name === 'storyforge_character_supplement_start') {
+      const { startMcpCharacterSupplement } = await import('./character-supplement')
+      return startMcpCharacterSupplement(owner, this.auth, command.args, pending.model, async nativeRunId => {
+        const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running', patch: { nativeRunId } })
+        if (!saved) throw mcpUnavailable()
+      })
+    }
+    if (command.name === 'storyforge_character_supplement_read') {
+      const { readMcpCharacterSupplementAttachment } = await import('./character-supplement')
+      const { content, type, filename } = await readMcpCharacterSupplementAttachment(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const attachment = await this.attachments.add(new Blob([content], { type }), filename, this.auth.signal)
+      return { state: 'completed', result: { runId: command.args.runId, attachment } }
+    }
+    if (command.name === 'storyforge_character_supplement_change') {
+      const { decideMcpCharacterSupplement } = await import('./character-supplement')
+      return decideMcpCharacterSupplement(owner, this.auth, command.args, row.id)
     }
     if (command.name === 'storyforge_character_lifecycle_candidate_read' || command.name === 'storyforge_character_lifecycle_response_read' ||
       command.name === 'storyforge_character_lifecycle_revise' || command.name === 'storyforge_character_lifecycle_decide') {

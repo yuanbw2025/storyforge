@@ -2,6 +2,7 @@ import { appendAgentEvent, getOrCreateAgentConversation, readActiveAgentConversa
 import { withSavedMasterCopilotV1 } from '../agent/master-copilot-session'
 import { createMasterAgentPlan, type PinnedMasterAgentTaskV1 } from '../agent/orchestrator'
 import { readAgentRunV1 } from '../agent/run/event-store'
+import { hashCanonicalValueInTransactionV1 as hash } from '../agent/run/hash'
 import { findResumableMasterAgentRunV1, restoreMasterAgentCandidatesV1, runDurableMasterAgentPlanV1 } from '../agent/run/master-durable'
 import { captureWorkspaceContentRevisionV1 } from '../authoring/content-revision'
 import { readAgentRunArtifactExactV1 } from '../memory/artifact-store'
@@ -11,6 +12,16 @@ import { readOwnedRows } from '../workspace/scope'
 import { McpActionError, mcpUnavailable } from './authorization'
 
 export const MCP_MASTER_CONVERSATION = 'master-authoring'
+
+export async function hasMcpMasterAuthorDecision(owner: WorkspaceOwnershipResolution,
+  input: { runId: number; conversationId: number; candidateEventId?: number; operationId: string }) {
+  const fingerprint = hash({ operationId: input.operationId })
+  return (await readAgentEvents(input.conversationId, owner.scope)).some(event => {
+    if (event.kind !== 'confirmation') return false
+    const proof = parseAgentEventPayload<{ runId?: number; candidateEventId?: number; operationFingerprint?: string }>(event, {})
+    return proof.runId === input.runId && proof.candidateEventId === input.candidateEventId && proof.operationFingerprint === fingerprint
+  })
+}
 
 export async function startMcpPinnedMasterAuthoringRun(input: {
   owner: WorkspaceOwnershipResolution

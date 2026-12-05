@@ -4,7 +4,6 @@ import {
   assertCharacterDrivenCandidateSourceV1, characterDrivenCandidateMatchesPlanV1, parseCharacterDrivenCandidateDraftV1,
   validateCharacterDrivenDraftV1, type CharacterDrivenCopilotSnapshotV1,
 } from '../agent/character-driven-copilot'
-import { readAgentEvents } from '../agent/conversation-channel'
 import { updateAgentEventCandidate } from '../agent/conversations'
 import { withSavedMasterCopilotV1 } from '../agent/master-copilot-session'
 import { assertMasterCreativeArtifactAdoptableV1 } from '../agent/orchestrator'
@@ -12,12 +11,12 @@ import { hashCanonicalValueInTransactionV1 as hash } from '../agent/run/hash'
 import { commitMasterAgentCandidateAdoptionV1, rejectMasterAgentCandidateV1, type MasterAgentCandidateAuthorityV1 } from '../agent/run/master-adoption'
 import { AGENT_ROLE_CATEGORIES } from '../ai/task-routing'
 import { workPath } from '../home/catalog'
-import { parseAgentEventPayload, parseCharacterDrivenPlanArcs } from '../types'
+import { parseCharacterDrivenPlanArcs } from '../types'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { readMcpSnapshotAuthorProof, writeMcpSnapshotEditReceipt } from './author-text'
 import { assertWorkspaceCommitAuthority, guardMcpTransaction, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
 import { assertMcpCharacterDrivenOwner, readMcpCharacterDrivenPlan, type McpCharacterDrivenReview } from './character-driven'
-import { readMcpMasterAuthoringRun, readMcpMasterAuthoringSource, startMcpPinnedMasterAuthoringRun } from './master-authoring'
+import { hasMcpMasterAuthorDecision, readMcpMasterAuthoringRun, readMcpMasterAuthoringSource, startMcpPinnedMasterAuthoringRun } from './master-authoring'
 import { assertMcpModelUnchanged, type captureMcpModel } from './model'
 
 const skillId = 'outline.character-driven' as const
@@ -124,13 +123,8 @@ export async function recoverMcpCharacterDrivenDecision(owner: Owner, runId: num
   }
   const run = await getMcpCharacterDrivenRun(owner, runId)
   if (!run.candidate || run.snapshot.run.conversationId == null) return undefined
-  const fingerprint = hash({ operationId })
-  const records = await readAgentEvents(run.snapshot.run.conversationId, owner.scope)
-  const confirmed = records.some(event => {
-    if (event.kind !== 'confirmation') return false
-    const payload = parseAgentEventPayload<{ runId?: number; candidateEventId?: number; operationFingerprint?: string }>(event, {})
-    return payload.runId === runId && payload.candidateEventId === run.candidate!.event.id && payload.operationFingerprint === fingerprint
-  })
+  const confirmed = await hasMcpMasterAuthorDecision(owner, { runId, conversationId: run.snapshot.run.conversationId,
+    candidateEventId: run.candidate.event.id, operationId })
   if (!confirmed) return undefined
   if (run.summary.confirmation === 'reject' || run.summary.runState === 'cancelled') return { state: 'cancelled' as const, result: run.summary }
   if (!run.summary.adoptionHash || run.step.status !== 'succeeded') return undefined
