@@ -1,6 +1,7 @@
 import type {
   OnlineRoomCommandReceiptV1,
   OnlineRoomCommandV1,
+  OnlineRoomManagementReviewV1,
   OnlineRoomMemberV1,
   OnlineRoomVisibleEventV1,
 } from "./room-authority";
@@ -62,6 +63,17 @@ export interface OnlineRoomJoinHandoffV1 {
   expiresAt: number;
 }
 
+export interface OnlineRoomRosterV1 {
+  members: OnlineRoomMemberV1[];
+  playerCharacterKeys: string[] | null;
+}
+
+interface OnlineRoomMemberLookupV1 {
+  roomId: string;
+  memberId: string;
+  authToken: string;
+}
+
 export interface HostedOnlineRoomTransportV1 extends OnlineRoomTransportV1 {
   createRoom(input: {
     requestId: string;
@@ -79,6 +91,7 @@ export interface HostedOnlineRoomTransportV1 extends OnlineRoomTransportV1 {
     actorKey: string | null;
     expiresAt: number;
     maximumUses: number;
+    review?: OnlineRoomManagementReviewV1;
   }): Promise<{ inviteId: string; inviteToken: string }>;
   joinRoom(input: {
     roomId: string;
@@ -106,17 +119,15 @@ export interface HostedOnlineRoomTransportV1 extends OnlineRoomTransportV1 {
     timeoutMs: number;
     signal?: AbortSignal;
   }): Promise<{ cursor: number; timedOut: boolean }>;
-  listMembers(input: {
-    roomId: string;
-    memberId: string;
-    authToken: string;
-  }): Promise<OnlineRoomMemberV1[]>;
+  listMembers(input: OnlineRoomMemberLookupV1): Promise<OnlineRoomMemberV1[]>;
+  listRoster?(input: OnlineRoomMemberLookupV1): Promise<OnlineRoomRosterV1>;
   proposeGmTransfer(input: {
     roomId: string;
     gmMemberId: string;
     gmAuthToken: string;
     targetMemberId: string;
     expiresAt: number;
+    review?: OnlineRoomManagementReviewV1;
   }): Promise<{
     transferId: string;
     target: OnlineRoomMemberV1;
@@ -128,6 +139,7 @@ export interface HostedOnlineRoomTransportV1 extends OnlineRoomTransportV1 {
     memberId: string;
     authToken: string;
     transferId: string;
+    review?: OnlineRoomManagementReviewV1;
   }): Promise<{
     formerGm: OnlineRoomMemberV1;
     gm: OnlineRoomMemberV1;
@@ -138,6 +150,7 @@ export interface HostedOnlineRoomTransportV1 extends OnlineRoomTransportV1 {
     gmMemberId: string;
     gmAuthToken: string;
     transferId: string;
+    review?: OnlineRoomManagementReviewV1;
   }): Promise<{ cancelled: true; acceptedSequence: number }>;
 }
 
@@ -377,6 +390,7 @@ export class HttpOnlineRoomTransportV1 implements HostedOnlineRoomTransportV1 {
     actorKey: string | null;
     expiresAt: number;
     maximumUses: number;
+    review?: OnlineRoomManagementReviewV1;
   }): Promise<{ inviteId: string; inviteToken: string }> {
     const value = record(
       await this.post("/v1/rooms/invites", { protocolVersion: 1, ...input }),
@@ -479,19 +493,24 @@ export class HttpOnlineRoomTransportV1 implements HostedOnlineRoomTransportV1 {
     return { cursor, timedOut: value.timedOut };
   }
 
-  async listMembers(input: {
-    roomId: string;
-    memberId: string;
-    authToken: string;
-  }): Promise<OnlineRoomMemberV1[]> {
+  async listMembers(input: OnlineRoomMemberLookupV1): Promise<OnlineRoomMemberV1[]> {
+    return (await this.loadRoster(input, false)).members;
+  }
+
+  listRoster(input: OnlineRoomMemberLookupV1): Promise<OnlineRoomRosterV1> {
+    return this.loadRoster(input, true);
+  }
+
+  private async loadRoster(input: OnlineRoomMemberLookupV1, includePlayerCharacterKeys: boolean): Promise<OnlineRoomRosterV1> {
     const value = record(
       await this.post("/v1/rooms/members", {
         protocolVersion: 1,
         ...input,
+        ...(includePlayerCharacterKeys ? { includePlayerCharacterKeys: true } : {}),
       }),
       "room members",
     );
-    exactKeys(value, ["members"], "room members");
+    exactKeys(value, includePlayerCharacterKeys ? ["members", "playerCharacterKeys"] : ["members"], "room members");
     if (!Array.isArray(value.members) || value.members.length > 100)
       fail("protocol", "room members.members 无效");
     const members = value.members.map(parseMember);
@@ -511,7 +530,12 @@ export class HttpOnlineRoomTransportV1 implements HostedOnlineRoomTransportV1 {
     ) {
       fail("protocol", "room members 成员权限或角色席位不一致");
     }
-    return members;
+    const keys = value.playerCharacterKeys;
+    if (keys != null && (!Array.isArray(keys) || keys.length > 20 ||
+      keys.some(key => typeof key !== "string" || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/.test(key)) || new Set(keys).size !== keys.length)) {
+      fail("protocol", "room members.playerCharacterKeys 无效");
+    }
+    return { members, playerCharacterKeys: Array.isArray(keys) ? keys as string[] : null };
   }
 
   async proposeGmTransfer(input: {
@@ -520,6 +544,7 @@ export class HttpOnlineRoomTransportV1 implements HostedOnlineRoomTransportV1 {
     gmAuthToken: string;
     targetMemberId: string;
     expiresAt: number;
+    review?: OnlineRoomManagementReviewV1;
   }): Promise<{
     transferId: string;
     target: OnlineRoomMemberV1;
@@ -567,6 +592,7 @@ export class HttpOnlineRoomTransportV1 implements HostedOnlineRoomTransportV1 {
     memberId: string;
     authToken: string;
     transferId: string;
+    review?: OnlineRoomManagementReviewV1;
   }): Promise<{
     formerGm: OnlineRoomMemberV1;
     gm: OnlineRoomMemberV1;
@@ -590,6 +616,7 @@ export class HttpOnlineRoomTransportV1 implements HostedOnlineRoomTransportV1 {
       formerGm.role !== "player" ||
       !formerGm.actorKey ||
       gm.role !== "gm" ||
+      gm.memberId !== input.memberId ||
       gm.actorKey != null ||
       formerGm.memberId === gm.memberId
     ) {
@@ -611,6 +638,7 @@ export class HttpOnlineRoomTransportV1 implements HostedOnlineRoomTransportV1 {
     gmMemberId: string;
     gmAuthToken: string;
     transferId: string;
+    review?: OnlineRoomManagementReviewV1;
   }): Promise<{ cancelled: true; acceptedSequence: number }> {
     const value = record(
       await this.post("/v1/rooms/gm-transfer/cancel", {

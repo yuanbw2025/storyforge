@@ -37,6 +37,11 @@ export interface OnlineRoomMemberV1 {
   lastSeenAt: number;
 }
 
+export interface OnlineRoomManagementReviewV1 {
+  expectedSequence: number;
+  requestId: string;
+}
+
 export interface OnlineRoomCommandV1 {
   protocolVersion: 1;
   roomId: string;
@@ -59,6 +64,7 @@ export interface OnlineRoomDomainEventV1 {
 }
 
 export interface OnlineRoomDomainAdapterV1 {
+  listSelectedPlayerCharacterKeys?(): readonly string[];
   apply(input: {
     roomId: string;
     releaseHash: string;
@@ -578,12 +584,14 @@ export class AuthoritativeOnlineRoomV1 {
     actorKey?: string | null;
     expiresAt: number;
     maximumUses?: number;
+    review?: OnlineRoomManagementReviewV1;
     /** Server-only deterministic capability used by matchmaking recovery. */
     stableInvite?: { inviteId: string; inviteToken: string };
   }): Promise<{ inviteId: string; inviteToken: string }> {
     return this.runMutation(async () => {
       const gm = await this.authenticate(input.gmMemberId, input.gmAuthToken);
       if (gm.role !== "gm") fail("forbidden", "只有 GM 可以签发邀请");
+      this.assertManagementReview(input.review);
       if (!Number.isFinite(input.expiresAt) || input.expiresAt <= this.now())
         fail("invite", "邀请过期时间无效");
       const maximumUses = input.maximumUses ?? 1;
@@ -595,6 +603,9 @@ export class AuthoritativeOnlineRoomV1 {
         fail("invite", "玩家邀请必须绑定角色席位");
       if (input.role === "spectator" && actorKey)
         fail("invite", "观战邀请不能绑定角色");
+      const selectedPlayerKeys = this.adapter.listSelectedPlayerCharacterKeys?.();
+      if (actorKey && selectedPlayerKeys && !selectedPlayerKeys.includes(actorKey))
+        fail("invite", "玩家邀请只能绑定当前房间已选角色");
       const stableInvite =
         input.stableInvite == null
           ? null
@@ -897,6 +908,11 @@ export class AuthoritativeOnlineRoomV1 {
     });
   }
 
+  async readRosterForGm(memberId: string, authToken: string) {
+    const members = await this.listMembersForGm(memberId, authToken);
+    return { members, playerCharacterKeys: this.adapter.listSelectedPlayerCharacterKeys?.() ?? null };
+  }
+
   /**
    * Two-party GM handover. The current GM proposes an online player; only that
    * player's own credential can accept. The former GM then takes the player's
@@ -907,6 +923,7 @@ export class AuthoritativeOnlineRoomV1 {
     gmAuthToken: string;
     targetMemberId: string;
     expiresAt: number;
+    review?: OnlineRoomManagementReviewV1;
   }): Promise<{
     transferId: string;
     target: OnlineRoomMemberV1;
@@ -916,6 +933,7 @@ export class AuthoritativeOnlineRoomV1 {
     return this.runMutation(async () => {
       const gm = await this.authenticate(input.gmMemberId, input.gmAuthToken);
       if (gm.role !== "gm") fail("forbidden", "只有当前 GM 可以发起主持移交");
+      this.assertManagementReview(input.review);
       const target = this.members.get(
         key(input.targetMemberId, "targetMemberId"),
       );
@@ -952,6 +970,7 @@ export class AuthoritativeOnlineRoomV1 {
           targetDisplayName: target.displayName,
           expiresAt: transfer.expiresAt,
         },
+        input.review,
       );
       return {
         transferId: transfer.transferId,
@@ -966,6 +985,7 @@ export class AuthoritativeOnlineRoomV1 {
     memberId: string;
     authToken: string;
     transferId: string;
+    review?: OnlineRoomManagementReviewV1;
   }): Promise<{
     formerGm: OnlineRoomMemberV1;
     gm: OnlineRoomMemberV1;
@@ -973,6 +993,7 @@ export class AuthoritativeOnlineRoomV1 {
   }> {
     return this.runMutation(async () => {
       const target = await this.authenticate(input.memberId, input.authToken);
+      this.assertManagementReview(input.review);
       const transfer = this.pendingGmTransfer;
       if (
         !transfer ||
@@ -1006,7 +1027,7 @@ export class AuthoritativeOnlineRoomV1 {
         formerGmDisplayName: formerGm.displayName,
         gmDisplayName: target.displayName,
         transferredActorKey: transfer.targetActorKey,
-      });
+      }, input.review);
       return {
         formerGm: this.publicMember(formerGm),
         gm: this.publicMember(target),
@@ -1019,9 +1040,11 @@ export class AuthoritativeOnlineRoomV1 {
     gmMemberId: string;
     gmAuthToken: string;
     transferId: string;
+    review?: OnlineRoomManagementReviewV1;
   }): Promise<{ cancelled: true; acceptedSequence: number }> {
     return this.runMutation(async () => {
       const gm = await this.authenticate(input.gmMemberId, input.gmAuthToken);
+      this.assertManagementReview(input.review);
       const transfer = this.pendingGmTransfer;
       if (
         gm.role !== "gm" ||
@@ -1037,6 +1060,7 @@ export class AuthoritativeOnlineRoomV1 {
         {
           transferId: transfer.transferId,
         },
+        input.review,
       );
       return { cancelled: true, acceptedSequence: event.sequence };
     });
@@ -1207,9 +1231,17 @@ export class AuthoritativeOnlineRoomV1 {
     return { ...payload, integrityHash: await hashCanonicalValue(payload) };
   }
 
+  private assertManagementReview(review?: OnlineRoomManagementReviewV1) {
+    if (!review) return;
+    key(review.requestId, "requestId");
+    if (review.expectedSequence !== this.sequence)
+      fail("stale_cursor", `房间已推进到 #${this.sequence}`);
+  }
+
   private async appendAuthorityEvent(
     eventType: string,
-    publicPayload: unknown,
+    publicPayload: Record<string, unknown>,
+    review?: OnlineRoomManagementReviewV1,
   ): Promise<StoredRoomEventV1> {
     const sequence = this.sequence + 1;
     const resultingStateHash = await hashCanonicalValue({
@@ -1228,7 +1260,10 @@ export class AuthoritativeOnlineRoomV1 {
     const event: StoredRoomEventV1 = {
       sequence,
       eventType,
-      publicPayload: structuredClone(publicPayload),
+      publicPayload: structuredClone(review ? {
+        ...publicPayload,
+        operationRef: await hashCanonicalValue(review.requestId),
+      } : publicPayload),
       gmPrivatePayload: null,
       privatePayloadByMemberId: undefined,
       resultingStateHash,

@@ -18,7 +18,7 @@ import type { McpModelConnectionDraft, McpModelSettingsReview } from './model-se
 import type { McpGitHubConnectionDraft, PreparedMcpDeviceCloudBackupControl } from './device-cloud-backup'
 import type { PreparedMcpCommunitySubmission, PreparedMcpCommunityAction } from './community-works'
 import type { McpLfgChangeReview, McpLfgRoomReview } from './community-recruitment'
-import type { McpOnlineSetupReview, McpOnlineCommandReview, McpOnlineConnectionReview, McpOnlineRoomOperation } from './online-room'
+import type { McpOnlineSetupReview, McpOnlineCommandReview, McpOnlineConnectionReview, McpOnlineManagementReview, McpOnlineRoomOperation } from './online-room'
 import type { McpFeedbackActionReview, McpFeedbackReportReview, McpFeedbackReceipt } from './feedback'
 import type { FeedbackImage } from '../feedback/attachments'
 import type { McpPromptAssetReview } from './prompt-assets'
@@ -475,6 +475,7 @@ interface PendingRequest {
   onlineSetup?: McpOnlineSetupReview
   onlineCommand?: McpOnlineCommandReview
   onlineConnection?: McpOnlineConnectionReview
+  onlineManagement?: McpOnlineManagementReview
   feedbackReport?: McpFeedbackReportReview
   feedbackAction?: McpFeedbackActionReview
   feedbackImages?: FeedbackImage[]
@@ -611,6 +612,7 @@ export interface McpApproval {
   onlineSetup?: McpOnlineSetupReview
   onlineCommand?: McpOnlineCommandReview
   onlineConnection?: McpOnlineConnectionReview
+  onlineManagement?: McpOnlineManagementReview
   feedbackReport?: McpFeedbackReportReview
   feedbackAction?: McpFeedbackActionReview
   feedbackImages?: FeedbackImage[]
@@ -769,7 +771,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, modelSettings, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, builtinExample, workCoverImage, coverImageReview, shortNovel, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionTool, extensionAi, extensionPublication, extensionPublicationRead, workshopWorkflow, longformDraft, longformBook, longformConversation, longformCandidate, worldview, adaptation, document, authorText, outline, outlineGeneration, outlineBatch, detailedScene, sceneOutlineBatch, chunkedOutline, chapterOpening, sceneGeneration, selectionEdit, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, chapterMemory, chapterMemoryGeneration, location, geography, geographyPreview, codex, codexCategory, codexProduction, character, storyArc, nodeFlow, history, historyDraft, historyAnalysis, historyText, historyRun, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatPlayer, ttrpgOpen, ttrpgSave, sharing, folderBinding, folderReviewPaths, folderProposedText, folderRestore, cloudBackupRestore, cloudBackupUpload, cloudBackupControl, cloudBackupEndWaiting, communitySubmission, communityAction, communityLfgChange, communityLfgRoom, onlineSetup, onlineCommand, onlineConnection, feedbackReport, feedbackAction, feedbackImages, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, modelSettings, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, builtinExample, workCoverImage, coverImageReview, shortNovel, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionTool, extensionAi, extensionPublication, extensionPublicationRead, workshopWorkflow, longformDraft, longformBook, longformConversation, longformCandidate, worldview, adaptation, document, authorText, outline, outlineGeneration, outlineBatch, detailedScene, sceneOutlineBatch, chunkedOutline, chapterOpening, sceneGeneration, selectionEdit, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, chapterMemory, chapterMemoryGeneration, location, geography, geographyPreview, codex, codexCategory, codexProduction, character, storyArc, nodeFlow, history, historyDraft, historyAnalysis, historyText, historyRun, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatPlayer, ttrpgOpen, ttrpgSave, sharing, folderBinding, folderReviewPaths, folderProposedText, folderRestore, cloudBackupRestore, cloudBackupUpload, cloudBackupControl, cloudBackupEndWaiting, communitySubmission, communityAction, communityLfgChange, communityLfgRoom, onlineSetup, onlineCommand, onlineConnection, onlineManagement, feedbackReport, feedbackAction, feedbackImages, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: model ? { model: model.model, provider: model.provider, destination: model.destination } : comicImageReview?.model,
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -904,6 +906,7 @@ export class McpApplication {
       onlineSetup,
       onlineCommand,
       onlineConnection,
+      onlineManagement,
       feedbackReport,
       feedbackAction,
       feedbackImages,
@@ -1688,6 +1691,11 @@ export class McpApplication {
         case 'storyforge_ttrpg_online_room_events': {
           const { readMcpOnlineRoomEvents } = await import('./online-room')
           result = { state: 'available', result: await readMcpOnlineRoomEvents(this.auth, command.args) }
+          break
+        }
+        case 'storyforge_ttrpg_online_room_members': {
+          const { readMcpOnlineMembers } = await import('./online-room')
+          result = { state: 'available', result: await readMcpOnlineMembers(this.auth, command.args) }
           break
         }
         case 'storyforge_community_lfg_discover': {
@@ -4016,6 +4024,10 @@ export class McpApplication {
       const { prepareMcpOnlineConnection } = await import('./online-room')
       pending.onlineConnection = await prepareMcpOnlineConnection(this.auth, command.args)
     }
+    if (command.name === 'storyforge_ttrpg_online_room_manage') {
+      const { prepareMcpOnlineManagement } = await import('./online-room')
+      pending.onlineManagement = await prepareMcpOnlineManagement(this.auth, command.args)
+    }
     if (command.name === 'storyforge_community_lfg_change') {
       const { prepareMcpLfgChange } = await import('./community-recruitment')
       pending.communityLfgChange = await prepareMcpLfgChange(this.auth, command.args)
@@ -6114,7 +6126,7 @@ export class McpApplication {
       this.publishApprovals()
       if (!started) return
       if (command.name === 'storyforge_ttrpg_online_room_connect' || command.name === 'storyforge_ttrpg_online_room_command'
-        || command.name === 'storyforge_ttrpg_online_room_connection') {
+        || command.name === 'storyforge_ttrpg_online_room_connection' || command.name === 'storyforge_ttrpg_online_room_manage') {
         const operations = await import('./online-room')
         const record = async (nativeOnlineRoom: McpOnlineRoomOperation) => {
           assertMcpAuthorization(this.auth)
@@ -6127,6 +6139,8 @@ export class McpApplication {
           outcome = await operations.sendMcpOnlineCommand(this.auth, command.args, pending.onlineCommand, 'mcp.' + id.slice(3), record)
         } else if (command.name === 'storyforge_ttrpg_online_room_connection' && pending.onlineConnection) {
           outcome = await operations.changeMcpOnlineConnection(this.auth, command.args, pending.onlineConnection)
+        } else if (command.name === 'storyforge_ttrpg_online_room_manage' && pending.onlineManagement) {
+          outcome = await operations.manageMcpOnlineRoom(this.auth, command.args, pending.onlineManagement, 'mcp.' + id.slice(3), record)
         } else throw mcpUnavailable()
         await update({ state: outcome.state, result: outcome.result, message: outcome.message })
         return

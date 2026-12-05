@@ -2,6 +2,7 @@ import {
   AuthoritativeOnlineRoomV1,
   OnlineRoomAuthorityError,
   type OnlineRoomCommandV1,
+  type OnlineRoomManagementReviewV1,
 } from "./room-authority";
 import type { OnlineRoomRealtimeCoordinatorV1 } from "./realtime-hub";
 
@@ -85,6 +86,17 @@ function exactKeys(
 
 function protocolError(message: string) {
   return new OnlineRoomAuthorityError("protocol", message);
+}
+
+function readManagementReview(body: Record<string, unknown>): OnlineRoomManagementReviewV1 | undefined {
+  if (body.review === undefined) return undefined;
+  const value = record(body.review);
+  if (!value || !exactKeys(value, ["expectedSequence", "requestId"]) ||
+    typeof value.expectedSequence !== "number" || !Number.isSafeInteger(value.expectedSequence) || value.expectedSequence < 0 ||
+    typeof value.requestId !== "string" || !/^mcp\.[0-9a-f-]{36}$/.test(value.requestId)) {
+    throw protocolError("房间审核凭据不符合协议");
+  }
+  return { expectedSequence: value.expectedSequence, requestId: value.requestId };
 }
 
 function roomIdFrom(value: Record<string, unknown>): string {
@@ -219,6 +231,7 @@ export function createOnlineRoomGatewayV1(input: {
         memberId = typeof body.memberId === "string" ? body.memberId : null;
         requestId = typeof body.requestId === "string" ? body.requestId : null;
         const resolvedRoomId = roomIdFrom(body);
+        let managementReview: OnlineRoomManagementReviewV1 | undefined;
         if (request.path === "/v1/rooms") {
           if (
             !exactKeys(body, [
@@ -254,6 +267,7 @@ export function createOnlineRoomGatewayV1(input: {
             throw protocolError("创建房间请求字段不符合协议");
           }
         } else if (request.path === "/v1/rooms/invites") {
+          managementReview = readManagementReview(body);
           if (
             !exactKeys(body, [
               "protocolVersion",
@@ -264,6 +278,7 @@ export function createOnlineRoomGatewayV1(input: {
               "actorKey",
               "expiresAt",
               "maximumUses",
+              ...(managementReview ? ["review"] : []),
             ]) ||
             body.protocolVersion !== 1 ||
             typeof body.gmMemberId !== "string" ||
@@ -402,6 +417,7 @@ export function createOnlineRoomGatewayV1(input: {
               "roomId",
               "memberId",
               "authToken",
+              ...(body.includePlayerCharacterKeys === true ? ["includePlayerCharacterKeys"] : []),
             ]) ||
             body.protocolVersion !== 1
           ) {
@@ -409,6 +425,7 @@ export function createOnlineRoomGatewayV1(input: {
           }
           memberCredentials(body);
         } else if (request.path === "/v1/rooms/gm-transfer") {
+          managementReview = readManagementReview(body);
           if (
             !exactKeys(body, [
               "protocolVersion",
@@ -417,6 +434,7 @@ export function createOnlineRoomGatewayV1(input: {
               "gmAuthToken",
               "targetMemberId",
               "expiresAt",
+              ...(managementReview ? ["review"] : []),
             ]) ||
             body.protocolVersion !== 1 ||
             typeof body.gmMemberId !== "string" ||
@@ -428,6 +446,7 @@ export function createOnlineRoomGatewayV1(input: {
           }
           memberId = body.gmMemberId;
         } else if (request.path === "/v1/rooms/gm-transfer/accept") {
+          managementReview = readManagementReview(body);
           if (
             !exactKeys(body, [
               "protocolVersion",
@@ -435,6 +454,7 @@ export function createOnlineRoomGatewayV1(input: {
               "memberId",
               "authToken",
               "transferId",
+              ...(managementReview ? ["review"] : []),
             ]) ||
             body.protocolVersion !== 1 ||
             typeof body.transferId !== "string"
@@ -443,6 +463,7 @@ export function createOnlineRoomGatewayV1(input: {
           }
           memberCredentials(body);
         } else if (request.path === "/v1/rooms/gm-transfer/cancel") {
+          managementReview = readManagementReview(body);
           if (
             !exactKeys(body, [
               "protocolVersion",
@@ -450,6 +471,7 @@ export function createOnlineRoomGatewayV1(input: {
               "gmMemberId",
               "gmAuthToken",
               "transferId",
+              ...(managementReview ? ["review"] : []),
             ]) ||
             body.protocolVersion !== 1 ||
             typeof body.gmMemberId !== "string" ||
@@ -535,6 +557,7 @@ export function createOnlineRoomGatewayV1(input: {
                 "room_not_found",
                 "在线房间不存在",
               );
+            if (managementReview) requestId = managementReview.requestId;
             if (request.path === "/v1/rooms/invites") {
               result = response(
                 200,
@@ -546,6 +569,7 @@ export function createOnlineRoomGatewayV1(input: {
                     body.actorKey == null ? null : String(body.actorKey),
                   expiresAt: Number(body.expiresAt),
                   maximumUses: Number(body.maximumUses),
+                  review: managementReview,
                 }),
               );
             } else if (request.path === "/v1/rooms/join") {
@@ -606,18 +630,19 @@ export function createOnlineRoomGatewayV1(input: {
               result = response(200, { disconnected: true });
             } else if (request.path === "/v1/rooms/members") {
               const credentials = memberCredentials(body);
-              result = response(200, {
-                members: await room.listMembersForGm(
+              result = response(200, body.includePlayerCharacterKeys === true
+                ? await room.readRosterForGm(credentials.memberId, credentials.authToken)
+                : { members: await room.listMembersForGm(
                   credentials.memberId,
                   credentials.authToken,
-                ),
-              });
+                ) });
             } else if (request.path === "/v1/rooms/gm-transfer") {
               const transfer = await room.proposeGmTransfer({
                 gmMemberId: String(body.gmMemberId),
                 gmAuthToken: String(body.gmAuthToken),
                 targetMemberId: String(body.targetMemberId),
                 expiresAt: Number(body.expiresAt),
+                review: managementReview,
               });
               await input.realtime?.notify(
                 resolvedRoomId,
@@ -630,6 +655,7 @@ export function createOnlineRoomGatewayV1(input: {
                 memberId: credentials.memberId,
                 authToken: credentials.authToken,
                 transferId: String(body.transferId),
+                review: managementReview,
               });
               await input.realtime?.notify(
                 resolvedRoomId,
@@ -641,6 +667,7 @@ export function createOnlineRoomGatewayV1(input: {
                 gmMemberId: String(body.gmMemberId),
                 gmAuthToken: String(body.gmAuthToken),
                 transferId: String(body.transferId),
+                review: managementReview,
               });
               await input.realtime?.notify(
                 resolvedRoomId,

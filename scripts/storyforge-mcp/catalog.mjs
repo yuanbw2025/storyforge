@@ -54,6 +54,12 @@ const communityLfgAction = z.discriminatedUnion('kind', [
 ])
 const onlineTabletopTarget = { sessionId: id, roomId: lfgId }
 const onlineCursor = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER)
+const onlineTabletopManagement = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('invite'), role: z.enum(['player', 'spectator']), actorKey: lfgId.optional() }).strict(),
+  z.object({ kind: z.literal('propose-transfer'), targetMemberId: lfgId }).strict(),
+  z.object({ kind: z.literal('accept-transfer'), transferId: lfgId }).strict(),
+  z.object({ kind: z.literal('cancel-transfer'), transferId: lfgId }).strict(),
+])
 const onlineTabletopCommand = z.enum([
   'safety.pause', 'safety.resume', 'scene.open', 'clue.reveal', 'ending.choose', 'gm.narrate', 'intent.submit',
   'rule.action', 'human.response', 'item.command', 'rest.complete', 'effects.apply', 'effects.choice.propose',
@@ -999,6 +1005,12 @@ const registry = Object.freeze({
   storyforge_ttrpg_online_room_events: tool(onlineTabletop, 'Read this seat’s visible online tabletop events',
     'Page the native replay as it was projected for this seat. Use the returned cursor and do not request another seat’s private state.',
     { ...onlineTabletopTarget, afterSequence: onlineCursor.optional(), limit: z.number().int().min(1).max(50).optional() }, { readOnlyHint: true }),
+  storyforge_ttrpg_online_room_members: tool(onlineTabletop, 'List native room members as its current GM',
+    'Read the native roster and selected player characters for this exact mounted room. Player and spectator seats cannot list the roster.',
+    onlineTabletopTarget, { readOnlyHint: true, openWorldHint: true }),
+  storyforge_ttrpg_online_room_manage: tool(onlineTabletop, 'Request a native room invitation or two-party GM handover',
+    'The current GM can issue a one-use invitation in StoryForge, propose a handover to an online player or cancel one. Only the invited player can confirm a handover, with their own grant and separate approval. Invite credentials stay in the room UI. Reauthorize after a role change.',
+    { requestKey, ...onlineTabletopTarget, expectedCursor: onlineCursor, action: onlineTabletopManagement }, { destructiveHint: true, openWorldHint: true }),
   storyforge_ttrpg_online_room_connect: tool(onlineTabletop, 'Connect the room from the authorized native tabletop form',
     'Review a native create, invited join, or account-seat resume. Credentials and the invited seat are already entered in StoryForge and remain there.',
     { requestKey, ...onlineTabletopTarget, mode: z.enum(['create', 'join', 'resume']) }, { destructiveHint: false, openWorldHint: true }),

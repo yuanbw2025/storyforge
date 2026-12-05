@@ -1227,6 +1227,13 @@ const ONLINE_SETUP_BUTTONS = {
   resume: { zh: '恢复账号席位', en: 'Resume account seat' },
 }
 
+const ONLINE_MANAGEMENT_BUTTONS = {
+  invite: { zh: '签发房间邀请', en: 'Issue room invitation' },
+  'propose-transfer': { zh: '提出主持权移交', en: 'Propose GM handover' },
+  'accept-transfer': { zh: '确认接任主持', en: 'Confirm as new GM' },
+  'cancel-transfer': { zh: '撤销主持权移交', en: 'Cancel GM handover' },
+}
+
 function CommunityLfgApproval({ review, zh }: { review: NonNullable<McpApproval['communityLfgChange']>; zh: boolean }) {
   const { kind: _kind, ...fields } = review.action
   const oldRequest = review.originalRequestId
@@ -2797,6 +2804,25 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       <p>{approval.onlineConnection.roomId} · {approval.onlineConnection.member?.displayName} · {approval.onlineConnection.connection}</p>
       {approval.onlineConnection.pendingRequestIds.length > 0 && <ul>{approval.onlineConnection.pendingRequestIds.map(requestId => <li key={requestId}>{requestId}</li>)}</ul>}
     </div>}
+    {approval.onlineManagement && <div className="mt-2 space-y-2 break-words text-sm">
+      <p>{approval.onlineManagement.workTitle} · {approval.onlineManagement.roomId} · #{approval.onlineManagement.cursor}</p>
+      <p>{approval.onlineManagement.member?.displayName} · {approval.onlineManagement.member?.role}</p>
+      {approval.onlineManagement.action.kind === 'invite' && <>
+        <p>{approval.onlineManagement.action.role === 'spectator' ? (zh ? '观战席位' : 'Spectator seat')
+          : `${zh ? '玩家角色' : 'Player character'} · ${approval.onlineManagement.action.actorKey}`}</p>
+        <p>{zh ? '邀请 30 分钟内可用一次。请在跑团房间内复制凭据。' : 'The invitation is single-use and expires after 30 minutes. Copy it in the tabletop room.'}</p>
+      </>}
+      {approval.onlineManagement.targetMember && <p>{zh ? '新主持人' : 'New GM'} · {approval.onlineManagement.targetMember.displayName} · {approval.onlineManagement.targetMember.actorKey}</p>}
+      {approval.onlineManagement.action.kind !== 'invite' && approval.onlineManagement.pending && <p>
+        {zh ? '当前待确认移交' : 'Current pending handover'} · {approval.onlineManagement.pending.fromDisplayName} → {approval.onlineManagement.pending.targetDisplayName} · {approval.onlineManagement.pending.transferId}
+      </p>}
+      {approval.onlineManagement.action.kind === 'propose-transfer' && approval.onlineManagement.pending && <p>
+        {zh ? '新移交会取代这项待确认移交。' : 'This proposal will replace the pending handover.'}
+      </p>}
+      {approval.onlineManagement.action.kind === 'accept-transfer' && <p>{zh
+        ? '接任后，旧主持人接管你的角色，未使用邀请失效。请重新授权你的主持席位。'
+        : 'The former GM takes over your character and outstanding invitations expire. Reauthorize your new GM seat.'}</p>}
+    </div>}
     {approval.feedbackReport && <div className="mt-2 space-y-3 text-sm">
       <FeedbackReportPreview review={approval.feedbackReport} zh={zh} />
       {approval.feedbackReport.screenshotCount > 0 && <>
@@ -3030,6 +3056,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
             : approval.onlineCommand ? (zh ? '发送房间命令' : 'Send tabletop command')
             : approval.onlineConnection ? (approval.onlineConnection.action === 'recover'
               ? (zh ? '恢复房间连接' : 'Recover room connection') : (zh ? '确认离开房间' : 'Leave the room'))
+            : approval.onlineManagement ? ONLINE_MANAGEMENT_BUTTONS[approval.onlineManagement.action.kind][zh ? 'zh' : 'en']
             : approval.feedbackReport ? (zh ? '发送反馈' : 'Send feedback')
             : approval.feedbackAction ? FEEDBACK_ACTION_BUTTONS[approval.feedbackAction.action.kind][zh ? 'zh' : 'en']
             : approval.extensionChange ? EXTENSION_CHANGE_BUTTONS[approval.extensionChange.kind][zh ? 'zh' : 'en']

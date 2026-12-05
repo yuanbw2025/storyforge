@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import {
   configuredOnlineRoomTransportV1,
+  OnlineRoomTransportErrorV1,
   type HostedOnlineRoomTransportV1,
   type OnlineRoomCredentialBundleV1,
   type OnlineRoomJoinHandoffV1,
@@ -25,7 +26,8 @@ import {
   OnlineRoomClientV1,
   type OnlineRoomClientProjectionV1,
 } from "../../lib/online/room-client";
-import type { OnlineRoomMemberV1 } from "../../lib/online/room-authority";
+import type { OnlineRoomManagementReviewV1, OnlineRoomMemberV1 } from "../../lib/online/room-authority";
+import { readPendingGmTransfer, type OnlineRoomManagementAction, type OnlineRoomManagementResult } from '../../lib/online/room-management';
 import { parseOnlineTtrpgRoomProjectionV1 } from "../../lib/online/ttrpg-projection";
 import { hashCanonicalValueInTransactionV1 } from '../../lib/agent/run/hash';
 import { registerMountedOnlineRoom, type MountedOnlineRoom, type OnlineRoomSetupMode, type OnlineRoomSetupReview } from '../../lib/online/mounted-room';
@@ -44,41 +46,6 @@ function generatedRoomId(): string {
 
 function displayError(cause: unknown): string {
   return cause instanceof Error ? cause.message : String(cause);
-}
-
-function pendingGmTransferForMember(
-  events: OnlineRoomClientProjectionV1["events"],
-  memberId: string,
-): { transferId: string; expiresAt: number } | null {
-  let pending: { transferId: string; expiresAt: number } | null = null;
-  for (const event of events) {
-    const payload =
-      event.publicPayload &&
-      typeof event.publicPayload === "object" &&
-      !Array.isArray(event.publicPayload)
-        ? (event.publicPayload as Record<string, unknown>)
-        : null;
-    if (
-      event.eventType === "room.gm-transfer.proposed" &&
-      payload?.targetMemberId === memberId &&
-      typeof payload.transferId === "string" &&
-      Number.isInteger(payload.expiresAt)
-    ) {
-      pending = {
-        transferId: payload.transferId,
-        expiresAt: Number(payload.expiresAt),
-      };
-    } else if (
-      pending &&
-      ["room.gm-transfer.cancelled", "room.gm-transferred"].includes(
-        event.eventType,
-      ) &&
-      payload?.transferId === pending.transferId
-    ) {
-      pending = null;
-    }
-  }
-  return pending && pending.expiresAt > Date.now() ? pending : null;
 }
 
 export default function TtrpgOnlineRoomPanel(props: {
@@ -127,12 +94,8 @@ export default function TtrpgOnlineRoomPanel(props: {
     inviteToken: string;
   } | null>(null);
   const [roomMembers, setRoomMembers] = useState<OnlineRoomMemberV1[]>([]);
+  const [roomPlayerCharacterKeys, setRoomPlayerCharacterKeys] = useState<string[] | null>(null);
   const [transferTargetMemberId, setTransferTargetMemberId] = useState("");
-  const [issuedGmTransfer, setIssuedGmTransfer] = useState<{
-    transferId: string;
-    target: OnlineRoomMemberV1;
-    expiresAt: number;
-  } | null>(null);
   const [incomingGmTransferId, setIncomingGmTransferId] = useState("");
   const [snapshot, setSnapshot] = useState<OnlineRoomClientProjectionV1 | null>(
     null,
@@ -399,9 +362,80 @@ export default function TtrpgOnlineRoomPanel(props: {
     setIssuedInvite(null);
   }
 
+  async function listRoomMembers(assertMaySend?: () => void) {
+    const { member, roomId: activeRoomId } = readOnlineRoom();
+    const credentials = credentialsRef.current;
+    if (!transport || !credentials || member?.role !== 'gm') throw new Error('只有当前主持人可以查看房间成员。');
+    assertMaySend?.();
+    const lookup = { roomId: activeRoomId, memberId: member.memberId, authToken: credentials.authToken };
+    const readLegacyRoster = async () => ({ members: await transport.listMembers(lookup), playerCharacterKeys: null });
+    const roster = await (transport.listRoster?.(lookup).catch(error => {
+      if (!assertMaySend && error instanceof OnlineRoomTransportErrorV1 && error.status === 422 && error.code === 'protocol') return readLegacyRoster();
+      throw error;
+    }) ?? readLegacyRoster());
+    const latest = readOnlineRoom().member;
+    if (credentialsRef.current !== credentials || latest?.memberId !== member.memberId || latest.role !== 'gm') {
+      throw new Error('房间或主持席位已变化。');
+    }
+    setRoomMembers(roster.members);
+    setRoomPlayerCharacterKeys(roster.playerCharacterKeys);
+    const targets = roster.members.filter(row => row.role === 'player' && row.connected && row.actorKey);
+    setTransferTargetMemberId(current => targets.some(row => row.memberId === current) ? current : (targets[0]?.memberId ?? ''));
+    return roster;
+  }
+
+  async function manageRoom(action: OnlineRoomManagementAction, review?: OnlineRoomManagementReviewV1,
+    assertMaySend?: () => void): Promise<OnlineRoomManagementResult> {
+    const { member, roomId: activeRoomId } = readOnlineRoom();
+    const credentials = credentialsRef.current;
+    if (!transport || !credentials || member?.role !== (action.kind === 'accept-transfer' ? 'player' : 'gm')) {
+      throw new Error('当前房间席位没有此项权限。');
+    }
+    const auth = { roomId: activeRoomId, memberId: member.memberId, authToken: credentials.authToken };
+    const gm = { roomId: activeRoomId, gmMemberId: member.memberId, gmAuthToken: credentials.authToken };
+    const now = Date.now();
+    if (action.kind === 'invite') {
+      const actorKey = action.actorKey ?? null;
+      const characterKeys = roomPlayerCharacterKeys ?? props.selectedCharacterKeys;
+      if (action.role === 'player' ? !actorKey || (!review && !characterKeys.includes(actorKey)) : actorKey !== null) {
+        throw new Error('选择该房间发行版本内的玩家角色，或签发观战邀请。');
+      }
+      const expiresAt = now + 30 * 60_000;
+      assertMaySend?.();
+      const invite = await transport.issueInvite({ ...gm, role: action.role, actorKey, expiresAt, maximumUses: 1, review });
+      if (credentialsRef.current === credentials && readOnlineRoom().member?.role === 'gm') setIssuedInvite(invite);
+      return { action: action.kind, inviteId: invite.inviteId, role: action.role, actorKey, expiresAt };
+    }
+    assertMaySend?.();
+    let result: OnlineRoomManagementResult;
+    if (action.kind === 'propose-transfer') {
+      const proposed = await transport.proposeGmTransfer({ ...gm, targetMemberId: action.targetMemberId, expiresAt: now + 5 * 60_000, review });
+      result = { action: action.kind, ...proposed };
+    } else if (action.kind === 'cancel-transfer') {
+      const cancelled = await transport.cancelGmTransfer({ ...gm, transferId: action.transferId, review });
+      result = { action: action.kind, transferId: action.transferId, ...cancelled };
+    } else {
+      const accepted = await transport.acceptGmTransfer({ ...auth, transferId: action.transferId, review });
+      setIncomingGmTransferId('');
+      result = { action: action.kind, transferId: action.transferId, ...accepted };
+    }
+    if (credentialsRef.current === credentials) await recoverRoom().catch(cause => { setError(displayError(cause)); });
+    return result;
+  }
+
+  useEffect(() => {
+    if (snapshot?.member?.role === 'gm') return;
+    setIssuedInvite(null);
+    setRoomMembers([]);
+    setRoomPlayerCharacterKeys(null);
+    setTransferTargetMemberId('');
+  }, [snapshot?.member?.role]);
+
   useLayoutEffect(() => {
     latestRoomPort.current = {
       read: readOnlineRoom, reviewSetup,
+      listMembers: authorize => performOperation(() => listRoomMembers(authorize)),
+      manage: (action, review, authorize) => performOperation(() => manageRoom(action, review, authorize)),
       connect: (review, authorize) => performOperation(() => connectFromForm(review, authorize)),
       submit: input => performOperation(async () => {
         const client = clientRef.current;
@@ -421,6 +455,8 @@ export default function TtrpgOnlineRoomPanel(props: {
     return registerMountedOnlineRoom(onlineBindingKey, {
       scope: { projectId, worldId, workId }, sessionId: props.sessionId, releaseHash: props.releaseHash,
       read: () => latestRoomPort.current!.read(), reviewSetup: mode => latestRoomPort.current!.reviewSetup(mode),
+      listMembers: authorize => latestRoomPort.current!.listMembers(authorize),
+      manage: (action, review, authorize) => latestRoomPort.current!.manage(action, review, authorize),
       connect: (review, authorize) => latestRoomPort.current!.connect(review, authorize),
       submit: input => latestRoomPort.current!.submit(input), readReceipt: id => latestRoomPort.current!.readReceipt(id),
       resume: authorize => latestRoomPort.current!.resume(authorize), disconnect: authorize => latestRoomPort.current!.disconnect(authorize),
@@ -500,6 +536,8 @@ export default function TtrpgOnlineRoomPanel(props: {
     }
   }
   const campaignView = roomProjection?.campaign ?? null;
+  const inviteCharacterKeys = roomPlayerCharacterKeys ?? props.selectedCharacterKeys;
+  const selectedInviteActorKey = inviteCharacterKeys.includes(inviteActorKey) ? inviteActorKey : (inviteCharacterKeys[0] ?? '');
   const activeActorKey = campaignView?.turn.activeActorKey ?? null;
   const actionActorKey =
     member?.role === "player" ? member.actorKey : activeActorKey;
@@ -584,10 +622,9 @@ export default function TtrpgOnlineRoomPanel(props: {
   const invitationText = issuedInvite
     ? `${roomId}\n${issuedInvite.inviteId}\n${issuedInvite.inviteToken}`
     : "";
-  const incomingTransfer =
-    member?.role === "player"
-      ? pendingGmTransferForMember(snapshot?.events ?? [], member.memberId)
-      : null;
+  const pendingTransfer = readPendingGmTransfer(snapshot?.events ?? []);
+  const incomingTransfer = member?.role === 'player' && pendingTransfer?.targetMemberId === member.memberId &&
+    pendingTransfer.expiresAt > Date.now() ? pendingTransfer : null;
   return (
     <section
       className="rounded border border-accent/30 bg-bg-base p-4"
@@ -2267,38 +2304,24 @@ export default function TtrpgOnlineRoomPanel(props: {
                 </select>
                 {inviteRole === "player" && (
                   <select
-                    value={inviteActorKey}
+                    value={selectedInviteActorKey}
                     onChange={(event) => setInviteActorKey(event.target.value)}
                     aria-label="邀请角色"
                     className="rounded border border-border bg-bg-base px-2 py-1.5 text-xs text-text-primary"
                   >
-                    {props.selectedCharacterKeys.map((key) => (
+                    {inviteCharacterKeys.map((key) => (
                       <option key={key} value={key}>
-                        {props.characterNames[key] ?? key}
+                        {campaignView?.actors.find(actor => actor.actorKey === key)?.name ?? props.characterNames[key] ?? key}
                       </option>
                     ))}
                   </select>
                 )}
                 <button
                   disabled={
-                    busy || (inviteRole === "player" && !inviteActorKey)
+                    busy || (inviteRole === "player" && !selectedInviteActorKey)
                   }
-                  onClick={() =>
-                    void run(async () => {
-                      setIssuedInvite(
-                        await transport.issueInvite({
-                          roomId,
-                          gmMemberId: member.memberId,
-                          gmAuthToken: credentialsRef.current!.authToken,
-                          role: inviteRole,
-                          actorKey:
-                            inviteRole === "player" ? inviteActorKey : null,
-                          expiresAt: Date.now() + 30 * 60_000,
-                          maximumUses: 1,
-                        }),
-                      );
-                    })
-                  }
+                  onClick={() => void run(() => manageRoom({ kind: 'invite', role: inviteRole,
+                    actorKey: inviteRole === 'player' ? selectedInviteActorKey : undefined }))}
                   className="rounded border border-accent px-3 py-1.5 text-xs text-accent disabled:opacity-40"
                 >
                   生成 30 分钟单次邀请
@@ -2342,27 +2365,7 @@ export default function TtrpgOnlineRoomPanel(props: {
                 <div className="mt-2 flex flex-wrap gap-2">
                   <button
                     disabled={busy}
-                    onClick={() =>
-                      void run(async () => {
-                        const rows = await transport.listMembers({
-                          roomId,
-                          memberId: member.memberId,
-                          authToken: credentialsRef.current!.authToken,
-                        });
-                        setRoomMembers(rows);
-                        const eligible = rows.filter(
-                          (row) =>
-                            row.role === "player" &&
-                            row.connected &&
-                            row.actorKey,
-                        );
-                        setTransferTargetMemberId((current) =>
-                          eligible.some((row) => row.memberId === current)
-                            ? current
-                            : (eligible[0]?.memberId ?? ""),
-                        );
-                      })
-                    }
+                    onClick={() => void run(() => listRoomMembers())}
                     className="rounded border border-border px-2 py-1 text-[10px] text-text-secondary disabled:opacity-40"
                   >
                     刷新可移交成员
@@ -2391,46 +2394,23 @@ export default function TtrpgOnlineRoomPanel(props: {
                   </select>
                   <button
                     disabled={busy || !transferTargetMemberId}
-                    onClick={() =>
-                      void run(async () => {
-                        const transfer = await transport.proposeGmTransfer({
-                          roomId,
-                          gmMemberId: member.memberId,
-                          gmAuthToken: credentialsRef.current!.authToken,
-                          targetMemberId: transferTargetMemberId,
-                          expiresAt: Date.now() + 5 * 60_000,
-                        });
-                        setIssuedGmTransfer(transfer);
-                        setSnapshot(await clientRef.current!.recover());
-                      })
-                    }
+                    onClick={() => void run(() => manageRoom({ kind: 'propose-transfer', targetMemberId: transferTargetMemberId }))}
                     className="rounded border border-warning/60 px-2 py-1 text-[10px] text-warning disabled:opacity-40"
                   >
                     发起 5 分钟移交
                   </button>
                 </div>
-                {issuedGmTransfer && (
+                {pendingTransfer && (
                   <div className="mt-2 rounded bg-bg-base p-2 text-[10px] text-text-secondary">
-                    目标：{issuedGmTransfer.target.displayName}
+                    目标：{pendingTransfer.targetDisplayName ?? pendingTransfer.targetMemberId}
                     <br />
                     移交编号：
                     <span className="font-mono">
-                      {issuedGmTransfer.transferId}
+                      {pendingTransfer.transferId}
                     </span>
                     <button
                       disabled={busy}
-                      onClick={() =>
-                        void run(async () => {
-                          await transport.cancelGmTransfer({
-                            roomId,
-                            gmMemberId: member.memberId,
-                            gmAuthToken: credentialsRef.current!.authToken,
-                            transferId: issuedGmTransfer.transferId,
-                          });
-                          setIssuedGmTransfer(null);
-                          setSnapshot(await clientRef.current!.recover());
-                        })
-                      }
+                      onClick={() => void run(() => manageRoom({ kind: 'cancel-transfer', transferId: pendingTransfer.transferId }))}
                       className="ml-2 rounded border border-danger/40 px-2 py-0.5 text-danger disabled:opacity-40"
                     >
                       取消移交
@@ -2450,14 +2430,7 @@ export default function TtrpgOnlineRoomPanel(props: {
                       "";
                     if (!transferId)
                       throw new Error("请输入当前主持人发出的移交编号。");
-                    await transport.acceptGmTransfer({
-                      roomId,
-                      memberId: member.memberId,
-                      authToken: credentialsRef.current!.authToken,
-                      transferId,
-                    });
-                    setIncomingGmTransferId("");
-                    setSnapshot(await clientRef.current!.recover());
+                    await manageRoom({ kind: 'accept-transfer', transferId });
                   });
                 }}
               >

@@ -447,6 +447,9 @@ export interface McpToolArguments {
   storyforge_community_lfg_prepare_room: RequestKey & { applicationId: string; releaseHash: string }
   storyforge_ttrpg_online_room_status: { sessionId?: number; roomId?: string }
   storyforge_ttrpg_online_room_events: { sessionId: number; roomId: string; afterSequence?: number; limit?: number }
+  storyforge_ttrpg_online_room_members: { sessionId: number; roomId: string }
+  storyforge_ttrpg_online_room_manage: RequestKey & { sessionId: number; roomId: string; expectedCursor: number;
+    action: import('../../src/lib/online/room-management').OnlineRoomManagementAction }
   storyforge_ttrpg_online_room_connect: RequestKey & { sessionId: number; roomId: string; mode: 'create' | 'join' | 'resume' }
   storyforge_ttrpg_online_room_command: RequestKey & { sessionId: number; roomId: string;
     expectedCursor: number; kind: OnlineRoomCommandKindV1; actorKey?: string | null; payload: Record<string, unknown> }

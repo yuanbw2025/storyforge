@@ -31,7 +31,7 @@ test('community and mounted tabletop grants expose only their exact authorized s
   assert.throws(() => broker.open(owner, 'workspace-ttrpg-online'))
   assert.ok(broker.open(owner, 'workspace-ttrpg-online', 'upper.ttrpg').accessToken)
   const mounted = listMcpTools('workspace-ttrpg-online', 'upper.ttrpg').map(tool => tool.name)
-  assert.equal(mounted.filter(name => name.startsWith('storyforge_ttrpg_online_room_')).length, 5)
+  assert.equal(mounted.filter(name => name.startsWith('storyforge_ttrpg_online_room_')).length, 7)
   assert.ok(!mounted.includes('storyforge_community_lfg_change'))
 })
 

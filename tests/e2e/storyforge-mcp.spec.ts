@@ -347,7 +347,17 @@ test('MCP recruits through the native community gateway and opens the exact acce
         locale: 'zh-CN', timeZone: 'Asia/Shanghai', ageBand: 'adult' })
     }
     const calls: Observed[] = []
-    const fixtureState = { calls, dropCreate: true, dropChat: true, onlineRequests: 0, online: [] as { path: string; requestId?: string }[] }
+    const fixtureState = { calls, dropCreate: true, dropChat: true, dropTransferReply: true, onlineRequests: 0,
+      online: [] as { path: string; requestId?: string }[],
+      async proposeFromHost() {
+        const room = (await rooms.load(roomId))!
+        const target = (await room.listMembersForGm(creator.member.memberId, creator.authToken)).find(member => member.role === 'player')!
+        const proposal = await room.proposeGmTransfer({ gmMemberId: creator.member.memberId, gmAuthToken: creator.authToken,
+          targetMemberId: target.memberId, expiresAt: Date.now() + 300_000 })
+        await realtime.notify(roomId, proposal.acceptedSequence)
+        return proposal
+      },
+    }
     ;(window as Window & { __mcpCommunity?: typeof fixtureState }).__mcpCommunity = fixtureState
     const roomSnapshots = new Map<string, import('../../src/lib/online/room-authority').OnlineRoomSnapshotV1>()
     const rooms = new HostedFormalTtrpgRoomRegistryV1({
@@ -374,7 +384,7 @@ test('MCP recruits through the native community gateway and opens the exact acce
     })
     const templates = bundle.productRelease.manifest.runtimePackage.ttrpg.campaign.characterTemplates as { role: string; characterKey: string }[]
     const selectedCharacterKeys = templates.filter(item => item.role === 'player').map(item => item.characterKey)
-    await rooms.create({ requestId: 'create.mcp-room-fixture', roomId, releaseHash, selectedCharacterKeys,
+    const { gm: creator } = await rooms.create({ requestId: 'create.mcp-room-fixture', roomId, releaseHash, selectedCharacterKeys,
       creatorAccessToken: host, gmDisplayName: '隔离主持人' })
     const realtime = new OnlineRoomRealtimeHubV1()
     const onlineHandler = createOnlineRoomFetchHandlerV1({ gateway: createOnlineRoomGatewayV1({ rooms, realtime: {
@@ -396,12 +406,16 @@ test('MCP recruits through the native community gateway and opens the exact acce
       if (url.origin === onlineService) {
         fixtureState.onlineRequests += 1
         const request = new Request(input, init)
-        const body = await request.clone().json() as { requestId?: string; kind?: string }
-        fixtureState.online.push({ path: url.pathname, requestId: body.requestId })
+        const body = await request.clone().json() as { requestId?: string; kind?: string; review?: { requestId: string } }
+        fixtureState.online.push({ path: url.pathname, requestId: body.requestId ?? body.review?.requestId })
         const response = await onlineHandler(request)
         if (url.pathname === '/v1/rooms/commands' && body.kind === 'chat.message' && response.ok && fixtureState.dropChat) {
           fixtureState.dropChat = false
           throw new TypeError('Lost response after committed synthetic room command')
+        }
+        if (url.pathname === '/v1/rooms/gm-transfer/accept' && response.ok && fixtureState.dropTransferReply) {
+          fixtureState.dropTransferReply = false
+          throw new TypeError('Lost response after committed synthetic GM handover')
         }
         return response
       }
@@ -543,6 +557,76 @@ test('MCP recruits through the native community gateway and opens the exact acce
     await client.close()
     client = await connect(page, '授权操作当前在线房间')
     expect((await invoke(client, 'operation_get', { operationId: send.operationId })).result).toEqual(actual.result)
+
+    expect((await online('members', scope)).state).toBe('not_available')
+    const roomCursor = async () => (await online('status')).result?.cursor
+    expect((await online('manage', { ...scope, expectedCursor: await roomCursor(), requestKey: 'deny-invites-for-players',
+      action: { kind: 'invite', role: 'spectator' } })).state).toBe('not_available')
+    const proposed = await page.evaluate(() => (window as Window & { __mcpCommunity?: { proposeFromHost(): Promise<{
+      transferId: string; target: { memberId: string }; acceptedSequence: number }> } }).__mcpCommunity!.proposeFromHost())
+    await expect(page.getByTestId('incoming-gm-transfer')).toBeVisible()
+    expect((await online('status')).result?.pendingTransfer).toMatchObject({ transferId: proposed.transferId, targetMemberId: proposed.target.memberId })
+    expect((await online('manage', { ...scope, expectedCursor: await roomCursor(), requestKey: 'reject-wrong-transfer-id',
+      action: { kind: 'accept-transfer', transferId: 'transfer.somewhere-else' } })).state).toBe('conflict')
+    const accept = await online('manage', { ...scope, requestKey: 'confirm-current-host-handover', expectedCursor: await roomCursor(),
+      action: { kind: 'accept-transfer', transferId: proposed.transferId } })
+    expect(accept.state).toBe('awaiting_author')
+    expect((await onlineCalls()).filter(row => row.path.endsWith('gm-transfer/accept'))).toHaveLength(0)
+    await expect(dialog).toContainText('隔离主持人')
+    await approve('确认接任主持')
+    const acceptedHandover = await waitForOperation(client, accept.operationId!, 'committed')
+    expect(acceptedHandover.result).toMatchObject({ action: 'accept-transfer', transferId: proposed.transferId,
+      acceptedSequence: proposed.acceptedSequence + 1, transferredActorKey: actorKey, resultingStateHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
+    expect((await onlineCalls()).filter(row => row.path.endsWith('gm-transfer/accept')).map(row => row.requestId)).toEqual([acceptedHandover.result?.requestId])
+    expect((await online('members', scope)).state).toBe('not_available')
+    expect((await onlineCalls()).filter(row => row.path.endsWith('/members'))).toHaveLength(0)
+    await page.getByRole('button', { name: '撤销连接', exact: true }).click()
+    await client.close()
+    client = await connect(page, '授权操作当前在线房间')
+    expect((await online('status')).result).toMatchObject({ member: { memberId: proposed.target.memberId, role: 'gm', actorKey: null }, pendingTransfer: null })
+    const roster = await online('members', scope)
+    const members = roster.result?.members as { memberId: string; role: string; actorKey: string; displayName: string }[]
+    const playerCharacterKeys = roster.result?.playerCharacterKeys as string[]
+    expect(playerCharacterKeys).toContain(actorKey)
+    const formerGm = members.find(member => member.displayName === '隔离主持人')!
+    expect(formerGm).toMatchObject({ role: 'player', actorKey })
+
+    const availableActor = playerCharacterKeys.find(key => key !== actorKey)
+    expect(availableActor).toBeTruthy()
+    const inviteArgs = { ...scope, expectedCursor: await roomCursor(), action: { kind: 'invite', role: 'player', actorKey: availableActor } }
+    expect((await online('manage', { ...inviteArgs, requestKey: 'deny-invitation-outside-room-roster',
+      action: { ...inviteArgs.action, actorKey: 'pc.outside-room' } })).state).toBe('invalid_input')
+    const generated = await online('manage', { ...inviteArgs, requestKey: 'issue-native-player-invitation' })
+    expect(generated.state).toBe('awaiting_author')
+    expect((await onlineCalls()).filter(row => row.path.endsWith('/invites'))).toHaveLength(0)
+    await approve('签发房间邀请')
+    const invitation = await waitForOperation(client, generated.operationId!, 'committed')
+    expect(invitation.result).toMatchObject({ action: 'invite', role: 'player', actorKey: availableActor, inviteId: expect.stringMatching(/^invite\./) })
+    const invitePreview = page.getByTestId('ttrpg-online-room').getByText(`邀请 ${invitation.result?.inviteId}`, { exact: false })
+    await expect(invitePreview).toBeVisible()
+    const secret = (await invitePreview.innerText()).match(/凭据\s+(\S+)/)?.[1]
+    expect(secret).toBeTruthy()
+    expect(JSON.stringify({ roster, invitation, state: await online('status') })).not.toContain(secret!)
+    await expect(page.getByRole('button', { name: '复制三行邀请' })).toBeVisible()
+
+    const returnOffer = await online('manage', { ...scope, expectedCursor: await roomCursor(), requestKey: 'propose-new-gm-from-native-roster',
+      action: { kind: 'propose-transfer', targetMemberId: formerGm.memberId } })
+    expect(returnOffer.state).toBe('awaiting_author')
+    await expect(dialog).toContainText('隔离主持人')
+    await approve('提出主持权移交')
+    const returnProposal = await waitForOperation(client, returnOffer.operationId!, 'committed')
+    expect(returnProposal.result).toMatchObject({ action: 'propose-transfer', target: { memberId: formerGm.memberId, actorKey } })
+    const transferId = returnProposal.result?.transferId
+    expect((await online('status')).result).toMatchObject({ pendingTransfer: { transferId } })
+    expect((await online('manage', { ...scope, expectedCursor: inviteArgs.expectedCursor, requestKey: 'deny-old-management-cursor',
+      action: { kind: 'cancel-transfer', transferId } })).state).toBe('conflict')
+    const cancel = await online('manage', { ...scope, expectedCursor: await roomCursor(), requestKey: 'cancel-native-host-handover',
+      action: { kind: 'cancel-transfer', transferId } })
+    expect(cancel.state).toBe('awaiting_author')
+    expect((await onlineCalls()).filter(row => row.path.endsWith('gm-transfer/cancel'))).toHaveLength(0)
+    await approve('撤销主持权移交')
+    expect((await waitForOperation(client, cancel.operationId!, 'committed')).result).toMatchObject({ transferId, cancelled: true })
+    expect((await online('status')).result?.pendingTransfer).toBeNull()
     const leaving = await online('connection', { ...scope, requestKey: 'leave-authorized-native-room', action: 'leave' })
     await approve('确认离开房间')
     expect((await waitForOperation(client, leaving.operationId!, 'completed')).result).toMatchObject({ roomId, state: 'left' })

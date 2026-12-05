@@ -131,6 +131,26 @@ async function table(input: {
 }
 
 describe("PLATFORM-1B · two-party GM handover", () => {
+  it("checks approved room cursors inside the mutation and preserves the exact handover recovery reference", async () => {
+    const now = 1_900_000_000_000;
+    const { room, gm, player } = await table({ now: () => now });
+    const currentGm = { gmMemberId: gm.member.memberId, gmAuthToken: gm.authToken };
+    const proposal = { ...currentGm, targetMemberId: player.member.memberId, expiresAt: now + 60_000 };
+    const first = await room.proposeGmTransfer(proposal);
+    const stale = { expectedSequence: 0, requestId: "mcp.stale-review" };
+    await expect(room.proposeGmTransfer({ ...proposal, review: stale })).rejects.toMatchObject({ code: "stale_cursor" });
+    await expect(room.cancelGmTransfer({ ...currentGm, transferId: first.transferId, review: stale })).rejects.toMatchObject({ code: "stale_cursor" });
+    await expect(room.issueInvite({ ...currentGm, role: "spectator", expiresAt: now + 60_000, review: stale })).rejects.toMatchObject({ code: "stale_cursor" });
+    const currentPlayer = { memberId: player.member.memberId, authToken: player.authToken };
+    await expect(room.acceptGmTransfer({ ...currentPlayer, transferId: first.transferId, review: stale })).rejects.toMatchObject({ code: "stale_cursor" });
+    const review = { expectedSequence: first.acceptedSequence, requestId: "mcp.original-review" };
+    const accepted = await room.acceptGmTransfer({ ...currentPlayer, transferId: first.transferId, review });
+    const replay = await room.reconnect({ ...currentPlayer, afterSequence: first.acceptedSequence });
+    expect(replay.events).toEqual([expect.objectContaining({ sequence: accepted.acceptedSequence, eventType: "room.gm-transferred",
+      publicPayload: expect.objectContaining({ transferId: first.transferId, operationRef: await hashCanonicalValue(review.requestId) }) })]);
+    expect(JSON.stringify(replay.events)).not.toContain(review.requestId);
+  });
+
   it("只允许当前 GM 向在线有角色玩家发起，并由目标本人确认", async () => {
     const now = 1_900_000_000_000;
     const current = await table({ now: () => now });

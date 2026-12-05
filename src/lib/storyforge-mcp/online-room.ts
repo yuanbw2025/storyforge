@@ -1,8 +1,11 @@
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
+import { hashCanonicalValue } from '../agent/run/hash'
 import { db } from '../db/schema'
+import { OnlineRoomTransportErrorV1 } from '../online/http-transport'
 import { readMountedOnlineRoom, type MountedOnlineRoom, type OnlineRoomPanelRead, type OnlineRoomSetupReview } from '../online/mounted-room'
-import { assertOnlineRoomCommandRoleV1, type OnlineRoomCommandReceiptV1 } from '../online/room-authority'
+import { assertOnlineRoomCommandRoleV1, type OnlineRoomCommandReceiptV1, type OnlineRoomMemberV1 } from '../online/room-authority'
 import { OnlineRoomCommandRejectedErrorV1 } from '../online/room-client'
+import { readPendingGmTransfer, readRoomEventPayload } from '../online/room-management'
 import { parseOnlineTtrpgRoomProjectionV1 } from '../online/ttrpg-projection'
 import type { WorkspaceScope } from '../types'
 import { resolveScope } from '../workspace/scope'
@@ -13,6 +16,7 @@ type Target = { sessionId: number; roomId: string }
 type Command = McpToolArguments['storyforge_ttrpg_online_room_command']
 type Connect = McpToolArguments['storyforge_ttrpg_online_room_connect']
 type Connection = McpToolArguments['storyforge_ttrpg_online_room_connection']
+type Manage = McpToolArguments['storyforge_ttrpg_online_room_manage']
 
 export interface McpOnlineRoomGrant extends Target {
   bindingKey: string
@@ -21,12 +25,15 @@ export interface McpOnlineRoomGrant extends Target {
   workspaceUid: string
   releaseHash: string
   memberId: string | null
+  memberRole: OnlineRoomMemberV1['role'] | null
+  actorKey: string | null
   workTitle: string
 }
 
 export type McpOnlineRoomOperation =
   | { kind: 'setup'; requestId: string; mode: Connect['mode']; target: Target }
   | { kind: 'command'; requestId: string; command: Command['kind']; memberId: string; target: Target }
+  | { kind: 'management'; requestId: string; action: Manage['action']; cursor: number; memberId: string; target: Target }
 
 const changed = () => new McpActionError('conflict', 'The native room, seat or cursor changed. Review its current state in StoryForge.')
 const unsafeRoomName = (roomId: string) => !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/.test(roomId)
@@ -62,12 +69,13 @@ export async function prepareMcpOnlineRoomGrant(bindingKey: string, accountId: s
   const seatKey = previous?.signature === signature ? previous.key : crypto.randomUUID()
   roomSeats.set(port, { signature, key: seatKey })
   const onlineRoom: McpOnlineRoomGrant = { bindingKey, seatKey, roomId, sessionId: port.sessionId, scope: port.scope, workspaceUid,
-    releaseHash: port.releaseHash, memberId: member?.memberId ?? null, workTitle }
+    releaseHash: port.releaseHash, memberId: member?.memberId ?? null, memberRole: member?.role ?? null,
+    actorKey: member?.actorKey ?? null, workTitle }
   return { product: 'upper.ttrpg' as const,
     scopeKey: ['workspace-ttrpg-online', accountId, workspaceUid, port.sessionId, seatKey, roomId].join(':'), onlineRoom }
 }
 
-function assertRoom(auth: McpAuthorization, target: Target) {
+function assertRoom(auth: McpAuthorization, target: Target, allowChangedRole = false) {
   assertMcpAuthorization(auth)
   const grant = auth.onlineRoom
   if (auth.capability !== 'workspace-ttrpg-online' || !grant || grant.sessionId !== target.sessionId || grant.roomId !== target.roomId) throw mcpUnavailable()
@@ -79,13 +87,16 @@ function assertRoom(auth: McpAuthorization, target: Target) {
   const seat = roomSeats.get(port)
   if (current.roomId !== grant.roomId || (current.member?.memberId ?? null) !== grant.memberId || !seat || seat.key !== grant.seatKey
     || seat.signature !== seatSignature(port, current)) throw mcpUnavailable()
+  if (!allowChangedRole && ((current.member?.role ?? null) !== grant.memberRole || (current.member?.actorKey ?? null) !== grant.actorKey)) {
+    throw new McpActionError('not_available', 'This seat changed roles. Authorize the current role in StoryForge.')
+  }
   return { grant, port, current }
 }
 
-async function authorizedRoom(auth: McpAuthorization, target: Target) {
-  const binding = assertRoom(auth, target)
+async function authorizedRoom(auth: McpAuthorization, target: Target, allowChangedRole = false) {
+  const binding = assertRoom(auth, target, allowChangedRole)
   await roomOwner(binding.port, binding.grant.workspaceUid)
-  return assertRoom(auth, target)
+  return assertRoom(auth, target, allowChangedRole)
 }
 
 function describeRoom(port: MountedOnlineRoom, current: OnlineRoomPanelRead) {
@@ -101,7 +112,11 @@ export async function readMcpOnlineRoom(auth: McpAuthorization, args: Partial<Ta
   const target = { sessionId: args.sessionId ?? grant.sessionId, roomId: args.roomId ?? grant.roomId }
   const { port, current } = await authorizedRoom(auth, target)
   const projection = current.snapshot?.projection == null ? null : parseOnlineTtrpgRoomProjectionV1(current.snapshot.projection)
-  return { ...describeRoom(port, current), projection,
+  const pending = readPendingGmTransfer(current.snapshot?.events ?? [])
+  const member = current.member
+  const pendingTransfer = member?.role === 'gm' || (member?.role === 'player' && pending?.targetMemberId === member.memberId &&
+    pending.expiresAt > Date.now()) ? pending : null
+  return { ...describeRoom(port, current), projection, pendingTransfer,
     ...(current.member ? {} : { setup: (['create', 'join', 'resume'] as const).filter(mode => port.reviewSetup(mode).ready) }) }
 }
 
@@ -137,6 +152,8 @@ export async function connectMcpOnlineRoom(auth: McpAuthorization, args: Connect
   const opened = port.read()
   if (!opened.member || opened.roomId !== grant.roomId) throw new Error('Verify the original room connection before retrying.')
   grant.memberId = opened.member.memberId
+  grant.memberRole = opened.member.role
+  grant.actorKey = opened.member.actorKey
   const seat = roomSeats.get(port)
   if (seat?.key === grant.seatKey) seat.signature = seatSignature(port, opened)
   assertRoom(auth, args)
@@ -211,11 +228,99 @@ export async function changeMcpOnlineConnection(auth: McpAuthorization, args: Co
     result: { ...describeRoom(port, recovered), receipts } }
 }
 
+export async function readMcpOnlineMembers(auth: McpAuthorization, target: Target) {
+  const { port, current } = await authorizedRoom(auth, target)
+  if (current.member?.role !== 'gm') throw mcpUnavailable()
+  const roster = await port.listMembers(() => { assertRoom(auth, target) })
+  const latest = assertRoom(auth, target).current
+  return { ...target, cursor: latest.snapshot?.cursor ?? null, ...roster }
+}
+
+function managementRoom(auth: McpAuthorization, input: Manage) {
+  const binding = assertRoom(auth, input)
+  const { member, snapshot } = binding.current
+  if (!member || member.role !== (input.action.kind === 'accept-transfer' ? 'player' : 'gm')) throw mcpUnavailable()
+  if (!snapshot || snapshot.connection !== 'online' || snapshot.cursor !== input.expectedCursor || snapshot.pendingRequestIds.length) throw changed()
+  return { ...binding, member, snapshot }
+}
+
+export async function prepareMcpOnlineManagement(auth: McpAuthorization, input: Manage) {
+  await authorizedRoom(auth, input)
+  const { grant, port, current, member, snapshot } = managementRoom(auth, input)
+  const pending = readPendingGmTransfer(snapshot.events)
+  const { action } = input
+  const readRoster = async () => {
+    const roster = await port.listMembers(() => { managementRoom(auth, input) })
+    managementRoom(auth, input)
+    return roster
+  }
+  let targetMember: Pick<OnlineRoomMemberV1, 'memberId' | 'displayName' | 'actorKey'> | null = null
+  if (action.kind === 'invite') {
+    if (action.role === 'player' ? !action.actorKey || !(await readRoster()).playerCharacterKeys?.includes(action.actorKey) : action.actorKey !== undefined) {
+      throw new McpActionError('invalid_input', 'Choose a player character from the mounted release or issue a spectator invitation.')
+    }
+  } else if (action.kind === 'propose-transfer') {
+    const { members } = await readRoster()
+    const target = members.find(row => row.memberId === action.targetMemberId)
+    if (target?.role !== 'player' || !target.connected || !target.actorKey) {
+      throw new McpActionError('invalid_input', 'The new GM must be a connected player with an assigned character.')
+    }
+    targetMember = { memberId: target.memberId, displayName: target.displayName, actorKey: target.actorKey }
+  } else {
+    if (!pending || pending.transferId !== action.transferId) throw changed()
+    if (action.kind === 'accept-transfer') {
+      if (pending.targetMemberId !== member.memberId) throw mcpUnavailable()
+      if (pending.expiresAt <= Date.now()) throw changed()
+    }
+  }
+  return { ...describeRoom(port, current), workTitle: grant.workTitle, action, pending, targetMember }
+}
+
+export type McpOnlineManagementReview = Awaited<ReturnType<typeof prepareMcpOnlineManagement>>
+
+export async function manageMcpOnlineRoom(auth: McpAuthorization, input: Manage, approved: McpOnlineManagementReview, requestId: string,
+  record: (receipt: McpOnlineRoomOperation) => Promise<void>): Promise<McpResult> {
+  const reviewed = await prepareMcpOnlineManagement(auth, input)
+  if (JSON.stringify([reviewed.pending, reviewed.targetMember]) !== JSON.stringify([approved.pending, approved.targetMember])) throw changed()
+  const { port, member, snapshot } = managementRoom(auth, input)
+  const { sessionId, roomId, action } = input
+  await record({ kind: 'management', action, cursor: snapshot.cursor, memberId: member.memberId, requestId, target: { sessionId, roomId } })
+  const authorize = () => { managementRoom(auth, input) }
+  try {
+    const result = await port.manage(action, { expectedSequence: snapshot.cursor, requestId }, authorize)
+    const current = assertRoom(auth, input, action.kind === 'accept-transfer').current
+    return { state: 'committed', result: { ...result, roomId, requestId, visibleCursor: current.snapshot?.cursor ?? null } }
+  } catch (error) {
+    if (!(error instanceof OnlineRoomTransportErrorV1)) throw error
+    const status = error.status
+    if (status === 401 || status === 403) throw mcpUnavailable()
+    if (status === 409) throw changed()
+    if (status != null && status >= 400 && status < 500 && status !== 408) {
+      throw new McpActionError('invalid_input', 'The native room gateway refused the reviewed operation.')
+    }
+    return { state: 'needs_verification', result: { roomId, requestId, action: action.kind }, message: action.kind === 'invite'
+      ? 'Invitation issuance could not be verified. Review the native room before issuing another invitation.'
+      : 'Check this original operation after the native room has synchronized its events.' }
+  }
+}
+
 export async function recoverMcpOnlineOperation(auth: McpAuthorization, operation: McpOnlineRoomOperation) {
-  const { port, current } = await authorizedRoom(auth, operation.target)
+  const accepting = operation.kind === 'management' && operation.action.kind === 'accept-transfer'
+  const { port, current } = await authorizedRoom(auth, operation.target, accepting)
   if (operation.kind === 'setup' && current.member) return { requestId: operation.requestId, ...describeRoom(port, current) }
   if (operation.kind === 'command' && current.member?.memberId === operation.memberId) {
     const receipt = port.readReceipt(operation.requestId)
     if (receipt) return showReceipt(receipt, current)
   }
+  if (operation.kind !== 'management' || current.member?.memberId !== operation.memberId || operation.action.kind === 'invite') return
+  const event = current.snapshot?.events.find(item => item.sequence === operation.cursor + 1)
+  const types = { 'propose-transfer': 'room.gm-transfer.proposed', 'accept-transfer': 'room.gm-transferred',
+    'cancel-transfer': 'room.gm-transfer.cancelled' }
+  if (!event || event.eventType !== types[operation.action.kind]) return
+  const payload = readRoomEventPayload(event)
+  if (!payload || payload.operationRef !== await hashCanonicalValue(operation.requestId)) return
+  assertRoom(auth, operation.target, accepting)
+  const { operationRef: _operationRef, ...details } = payload
+  return { ...details, action: operation.action.kind, requestId: operation.requestId, roomId: operation.target.roomId,
+    acceptedSequence: event.sequence, resultingStateHash: event.resultingStateHash, visibleCursor: current.snapshot?.cursor ?? null }
 }
