@@ -86,6 +86,23 @@ export interface SnapshotAuthorEditReceiptV1 {
   motionDramaRelease?: { releaseId: number; previewHash: string; releaseHash: string }
 }
 
+/** 原生手动快照中的批量文字替换恢复凭据。 */
+export interface SnapshotRegisteredReplacementV1 {
+  version: 1
+  worldGroupId: number | null
+  beforeStateHash: string
+  changes: {
+    target: string
+    id: number
+    count: number
+    before: Record<string, unknown>
+    worldGroupId: unknown
+    homeWorldGroupId: unknown
+    category?: { id: number; schemaHash: string }
+  }[]
+  undo?: { operationId: string; savedAt: number; postStateHash: string }
+}
+
 /** 项目快照 — 自动/手动备份 */
 export interface Snapshot {
   id?: number
@@ -101,4 +118,5 @@ export interface Snapshot {
   createdAt: number
   creationOperationId?: string
   authorEditReceipt?: SnapshotAuthorEditReceiptV1
+  registeredReplacement?: SnapshotRegisteredReplacementV1
 }

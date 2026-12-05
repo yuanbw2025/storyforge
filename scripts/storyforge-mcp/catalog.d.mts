@@ -867,6 +867,8 @@ export interface McpToolArguments {
   storyforge_work_text_replace_targets: Record<string, never>
   storyforge_work_text_replace_preview: RequestKey & TextReplacement
   storyforge_work_text_replace_apply: RequestKey & TextReplacement & { previewHash: string }
+  storyforge_work_text_replace_history: { beforeSnapshotId?: number }
+  storyforge_work_text_replace_undo: RequestKey & { snapshotId: number; postStateHash: string }
   storyforge_work_run_list: { beforeRunId?: number }
   storyforge_work_run_get: { runId: number }
   storyforge_work_world_preview: Record<string, never>

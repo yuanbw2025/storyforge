@@ -92,11 +92,15 @@ function fail(code: string, message: string): never {
 
 async function resolveCurrentWorkspaceOwnership(
   projectId: number,
+  transaction?: Transaction,
 ): Promise<WorkspaceOwnershipResolution> {
   if (!Number.isSafeInteger(projectId) || projectId < 1) {
     fail('WORKSPACE_ID_INVALID', '本地工作区 ID 无效')
   }
-  const project = await db.projects.get(projectId)
+  const projects = transaction ? transaction.table<Project, number>(db.projects.name) : db.projects
+  const worlds = transaction ? transaction.table<World, number>(db.worlds.name) : db.worlds
+  const works = transaction ? transaction.table<Work, number>(db.works.name) : db.works
+  const project = await projects.get(projectId)
   if (!project) fail('WORKSPACE_NOT_FOUND', `本地工作区 ${projectId} 不存在`)
   if (!isWorkspaceUid(project.workspaceUid)) {
     fail('WORKSPACE_IDENTITY_INVALID', '本地工作区缺少当前格式的稳定身份')
@@ -109,8 +113,8 @@ async function resolveCurrentWorkspaceOwnership(
   }
 
   const [world, work] = await Promise.all([
-    db.worlds.get(project.activeWorldId),
-    db.works.get(project.activeWorkId),
+    worlds.get(project.activeWorldId),
+    works.get(project.activeWorkId),
   ])
   if (!world || world.projectId !== projectId) {
     fail('WORLD_ROOT_INVALID', '当前 World 根不存在或不属于本地工作区')
@@ -141,7 +145,9 @@ async function resolveCurrentWorkspaceOwnership(
 }
 
 /** Resolve only the current architecture. Missing or malformed roots fail closed. */
-export function resolveWorkspaceOwnership(projectId: number): Promise<WorkspaceOwnershipResolution> {
+export function resolveWorkspaceOwnership(projectId: number, transaction?: Transaction): Promise<WorkspaceOwnershipResolution> {
+  // Separate transactions cannot share an in-flight read of the active pointers.
+  if (transaction) return resolveCurrentWorkspaceOwnership(projectId, transaction)
   const existing = inFlightResolutions.get(projectId)
   if (existing) return existing
   const pending = resolveCurrentWorkspaceOwnership(projectId)

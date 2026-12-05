@@ -242,6 +242,8 @@ Project backup imports and the two types of world map use the native import, gen
 
 Open the novel’s chapter editor in the authorizing window to let the client read the chapter, editor mode, and available history actions. Select text and approve its disclosure in StoryForge. The selection keeps its current draft or saved state. Approved undo and redo use the native editor history and follow the usual autosave. Use the original operation ID to verify the saved chapter revision.
 
+After reauthorizing the same workspace, find a registered text replacement by its original snapshot receipt. Review and approve the undo in StoryForge. The app checks the affected fields against the saved replacement and preserves unrelated later edits.
+
 In browsers with directory access, authors can select, change or remove a workspace folder binding in StoryForge. MCP can inspect the native difference plan and, after author approval, write a full snapshot or the verified project changes to the bound folder. The result includes the snapshot checksum or the native synchronization receipt.
 
 ## Choose your starting point

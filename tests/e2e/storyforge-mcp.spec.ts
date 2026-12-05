@@ -7465,7 +7465,7 @@ test('MCP reads the mounted chapter selection and uses native rich-text and Mark
   } finally { await client.close() }
 })
 
-test('MCP saves reviewed chapter formatting and exact registered text replacement with native recovery evidence', async ({ page }) => {
+test('MCP saves reviewed chapter formatting and restores a registered text replacement through native history', async ({ page }) => {
   test.setTimeout(150_000)
   await openHome(page)
   const projectIds = await page.evaluate(async () => {
@@ -7478,8 +7478,9 @@ test('MCP saves reviewed chapter formatting and exact registered text replacemen
       return scope.projectId
     }))
   })
-  await page.goto('./home/settings?project=' + projectIds[0])
-  const client = await connect(page, '授权操作当前工作区')
+  const settings = './home/settings?project=' + projectIds[0]
+  await page.goto(settings)
+  let client = await connect(page, '授权操作当前工作区')
   const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
   const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
   const chapters = async () => {
@@ -7558,6 +7559,98 @@ test('MCP saves reviewed chapter formatting and exact registered text replacemen
     }, { ids: projectIds, snapshotId: applied.result?.snapshotId as number, operationId: apply.operationId })
     expect(actual).toMatchObject({ mine: expect.stringContaining('<strong>南浦</strong>'),
       foreign: expect.stringContaining('北堤的旧路灯。'), backupWasOriginal: true, receiptWasNative: true })
+
+    const readChapterRows = () => page.evaluate(async projectId => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      return (await db.chapters.where('projectId').equals(projectId).toArray()).map(({ id, content, notes }) => ({ id: id!, content, notes }))
+    }, projectIds[0])
+    const setChapter = (id: number, patch: { content?: string; notes?: string }) => page.evaluate(async ({ id, patch }) => {
+      const path = '/storyforge/src/stores/chapter.ts'
+      const { useChapterStore } = await import(path) as typeof import('../../src/stores/chapter')
+      await useChapterStore.getState().updateChapter(id, patch)
+    }, { id, patch })
+    type Replacement = { snapshotId: number; originalOperationId: string; postStateHash: string; state: string; undo?: { operationId: string } }
+    const history = async () => (await invoke(client, 'work_text_replace_history')).result?.replacements as Replacement[]
+    const approveUndo = () => dialog.getByRole('button', { name: '撤销本次替换', exact: true }).click()
+    const undoArgs = (original: Replacement, requestKey: string) => ({ snapshotId: original.snapshotId, postStateHash: original.postStateHash, requestKey })
+    const undo = (original: Replacement, requestKey: string) => invoke(client, 'work_text_replace_undo', undoArgs(original, requestKey))
+    const appliedRows = await readChapterRows()
+
+    await client.close()
+    await page.goto(settings)
+    client = await connect(page, '授权操作当前工作区')
+    const [replacement] = await history()
+    expect(replacement).toMatchObject({ snapshotId: applied.result?.snapshotId, originalOperationId: apply.operationId,
+      postStateHash: applied.result?.postStateHash, state: 'active' })
+    const cancelled = await undo(replacement, 'registered-undo-cancelled')
+    expect(cancelled.state).toBe('awaiting_author')
+    await expect(dialog.getByText(`按原快照 #${replacement.snapshotId}`, { exact: false })).toBeVisible()
+    await expect(dialog.getByText(/<strong>北堤<\/strong>/)).toBeVisible()
+    expect((await invoke(client, 'operation_cancel', { operationId: cancelled.operationId })).state).toBe('cancelled')
+    expect(await readChapterRows()).toEqual(appliedRows)
+
+    const staleUndo = await undo(replacement, 'registered-undo-content-race')
+    expect(staleUndo.state).toBe('awaiting_author')
+    await setChapter(appliedRows[1].id, { content: '<p>替换之后写的稿件。</p>' })
+    await approveUndo()
+    await waitForOperation(client, staleUndo.operationId!, 'conflict')
+    expect(await readChapterRows()).toMatchObject([appliedRows[0], { id: appliedRows[1].id, content: '<p>替换之后写的稿件。</p>' }])
+    await setChapter(appliedRows[1].id, { content: appliedRows[1].content })
+    await setChapter(appliedRows[0].id, { notes: '与替换无关的作者笔记。' })
+    const confirmation = await undo(replacement, 'registered-undo-original')
+    expect(confirmation.state).toBe('awaiting_author')
+    await approveUndo()
+    const restored = await waitForOperation(client, confirmation.operationId!, 'committed', 8_000)
+    expect(restored.result).toMatchObject({ snapshotId: replacement.snapshotId, originalOperationId: apply.operationId, changedRecords: 2, changeCount: 2 })
+    const restoredRows = await readChapterRows()
+    expect(restoredRows.map(row => row.content)).toEqual(previewArtifact.changes.map(change => (change.before as { content: string }).content))
+    expect(restoredRows[0].notes).toBe('与替换无关的作者笔记。')
+    expect((await history())[0]).toMatchObject({ state: 'undone', undo: { operationId: confirmation.operationId } })
+    expect((await undo(replacement, 'registered-undo-duplicate')).state).toBe('conflict')
+
+    await simulateMcpReplyLoss(page, confirmation.operationId!)
+    await client.close()
+    await page.goto(settings)
+    client = await connect(page, '授权操作当前工作区')
+    expect(await waitForOperation(client, confirmation.operationId!, 'committed')).toEqual(restored)
+    expect(await undo(replacement, 'registered-undo-original')).toEqual(restored)
+
+    await client.close()
+    await page.goto(`./workspace/${projectIds[0]}?module=global-replace`)
+    await page.getByRole('button', { name: '跨设定字段', exact: true }).click()
+    await page.getByRole('textbox', { name: '设定查找', exact: true }).fill('北堤')
+    await page.getByRole('textbox', { name: '设定替换为', exact: true }).fill('晓岸')
+    await page.getByRole('button', { name: '预览替换', exact: true }).click()
+    await page.getByRole('button', { name: '创建快照并替换', exact: true }).click()
+    await page.getByRole('dialog', { name: '确认批量替换？' }).getByRole('button', { name: '创建快照并替换', exact: true }).click()
+    await expect(page.getByText(/已保存 2 条记录；快照/)).toBeVisible()
+    expect((await readChapterRows()).map(row => row.content)).toEqual(restoredRows.map(row => row.content.replaceAll('北堤', '晓岸')))
+
+    await page.goto(settings)
+    client = await connect(page, '授权操作当前工作区')
+    const [nativeReplacement] = await history()
+    expect(nativeReplacement).toMatchObject({ state: 'active' })
+    expect(nativeReplacement.snapshotId).toBeGreaterThan(replacement.snapshotId)
+    const nativeUndo = await undo(nativeReplacement, 'registered-undo-native-ui')
+    expect(nativeUndo.state).toBe('awaiting_author')
+    await approveUndo()
+    await waitForOperation(client, nativeUndo.operationId!, 'committed', 8_000)
+    expect(await readChapterRows()).toEqual(restoredRows)
+
+    const exported = await page.evaluate(async projectId => {
+      const path = '/storyforge/src/lib/export/json-export.ts'
+      const { exportProjectJSON } = await import(path) as typeof import('../../src/lib/export/json-export')
+      return JSON.stringify(await exportProjectJSON(projectId))
+    }, projectIds[0])
+    expect(exported).not.toContain('registeredReplacement')
+    expect(exported).not.toContain(nativeUndo.operationId)
+
+    await client.close()
+    await page.goto('./home/settings?project=' + projectIds[1])
+    client = await connect(page, '授权操作当前工作区')
+    expect(await history()).toEqual([])
+    expect((await undo(nativeReplacement, 'registered-undo-cross-work')).state).toBe('not_available')
   } finally { await client.close() }
 })
 

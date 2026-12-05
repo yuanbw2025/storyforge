@@ -412,6 +412,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_motion_release_publish: '发布确认的漫剧前期交付包',
   storyforge_work_text_replace_preview: '预览当前作品的批量文字替换',
   storyforge_work_text_replace_apply: '保存快照并执行文字替换',
+  storyforge_work_text_replace_undo: '核对并撤销批量文字替换',
   storyforge_work_world_derive: '从小说派生独立世界',
   storyforge_work_release_export: '导出作品发布版本',
   storyforge_adaptation_create: '冻结原作范围并创建改编作品',
@@ -838,7 +839,9 @@ function AuthorTextReview({ edit, zh }: { edit: NonNullable<McpApproval['authorT
         {edit.comparePolish.warnings.map(({ quote, reason }, index) => <li key={index}>{quote} · {reason}</li>)}
       </ul>}
     </div>}
-    {edit.changes && <p>{zh ? '确认后先保存项目快照，再写入以下改动。' : 'Approval saves a workspace snapshot before committing these changes.'}</p>}
+    {edit.replacementUndo ? <p>{zh ? `按原快照 #${edit.replacementUndo.snapshotId} 恢复以下字段。替换后相关字段发生变化时，应用会停止撤销。`
+      : `Restore the fields below from the original replacement receipt for snapshot #${edit.replacementUndo.snapshotId}. StoryForge stops if an affected field has changed.`}</p>
+      : edit.changes && <p>{zh ? '确认后先保存项目快照，再写入以下改动。' : 'Approval saves a workspace snapshot before committing these changes.'}</p>}
     {edit.changes?.map((change, index) => <details key={change.target + ':' + change.id} open={index === 0}>
       <summary>{change.label} · {change.fields.join(' · ')}</summary>
       <div className="grid gap-2 sm:grid-cols-2">
@@ -3130,6 +3133,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
             : approval.usageClear ? (zh ? '确认清空' : 'Confirm clear')
             : approval.account?.action === 'sign-out' ? (zh ? '确认退出' : 'Confirm sign-out')
             : approval.longformCandidate ? LONGFORM_CANDIDATE_BUTTONS[approval.longformCandidate.action][zh ? 'zh' : 'en']
+            : approval.authorText?.replacementUndo ? (zh ? '撤销本次替换' : 'Undo this replacement')
             : LONGFORM_DRAFT_APPROVAL_BUTTONS[approval.name]?.[zh ? 'zh' : 'en'] ?? (filePicker ? (zh ? '确认导入' : 'Confirm import') : (zh ? '确认执行' : 'Confirm action'))}
       </button>
     </div>

@@ -184,6 +184,7 @@ type AuthorTextConsent = {
   query?: string
   replacement?: string
   targets?: string[]
+  replacementUndo?: { snapshotId: number }
   worldGroupName?: string
   caseSensitive?: boolean
   changes?: ReturnType<typeof describeMcpTextChanges>
@@ -359,6 +360,7 @@ interface PendingRequest {
   document?: DocumentConsent
   documentApprovalHash?: string
   authorText?: AuthorTextConsent
+  replacementUndoReviewHash?: string
   outline?: OutlineReview
   outlineReviewHash?: string
   outlineGeneration?: McpOutlineGenerationReview
@@ -1720,6 +1722,11 @@ export class McpApplication {
         case 'storyforge_work_text_replace_targets': {
           const { listMcpTextReplacementTargets } = await import('./author-text')
           result = { state: 'available', result: listMcpTextReplacementTargets(owner!) }
+          break
+        }
+        case 'storyforge_work_text_replace_history': {
+          const { listMcpTextReplacementHistory } = await import('./author-text')
+          result = { state: 'available', result: await listMcpTextReplacementHistory(owner!, command.args.beforeSnapshotId) }
           break
         }
         case 'storyforge_device_feedback_list': {
@@ -3088,6 +3095,12 @@ export class McpApplication {
       const actual = await readMcpCommittedTextEdit(owner, row.id).catch(() => undefined)
       if (actual) return { state: 'committed', operationId: row.id, result: actual }
     }
+    if (row.name === 'storyforge_work_text_replace_undo' && row.nativeSnapshotId) {
+      if (this.executing.has(row.id)) return result
+      const { readMcpTextReplacementUndo } = await import('./author-text')
+      const actual = await readMcpTextReplacementUndo(await readAuthorizedWorkspace(this.auth), row.nativeSnapshotId, row.id)
+      if (actual) return { state: 'committed', operationId: row.id, result: actual }
+    }
     if (row.name === 'storyforge_work_outline_write') {
       const { recoverMcpOutlineWrite } = await import('./outline')
       const actual = await recoverMcpOutlineWrite(await readAuthorizedWorkspace(this.auth), row.id)
@@ -4238,6 +4251,13 @@ export class McpApplication {
         pending.authorText.changes = api.describeMcpTextChanges(preview.changes)
         pending.authorText.protectedNames = preview.protectedNames
       }
+    }
+    if (command.name === 'storyforge_work_text_replace_undo') {
+      const { prepareMcpTextReplacementUndo, describeMcpTextChanges } = await import('./author-text')
+      const { receipt, reviewHash } = await prepareMcpTextReplacementUndo(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.replacementUndoReviewHash = reviewHash
+      pending.authorText = { replacementUndo: { snapshotId: receipt.snapshotId },
+        changes: describeMcpTextChanges(receipt.changes).map(change => ({ ...change, before: change.after, after: change.before })) }
     }
     if (command.name === 'storyforge_document_import_prepare') {
       const { checkMcpDocumentTarget } = await import('./document-import')
@@ -6145,6 +6165,7 @@ export class McpApplication {
       ...(command.name === 'storyforge_project_snapshot_restore' ? {
         nativeSnapshotId: command.args.snapshotId, nativeSourceSha256: command.args.sourceSha256,
       } : {}),
+      ...(command.name === 'storyforge_work_text_replace_undo' ? { nativeSnapshotId: command.args.snapshotId } : {}),
       ...(command.name === 'storyforge_world_map_paint_adopt' && pending.atlasPaint ? {
         nativeAtlasPaintTarget: {
           worldNodeId: pending.atlasPaint.worldNodeId, expectedRevision: pending.atlasPaint.expectedRevision,
@@ -6494,7 +6515,8 @@ export class McpApplication {
         || command.name === 'storyforge_screenplay_scene_status' || command.name === 'storyforge_screenplay_release_publish'
         || command.name === 'storyforge_motion_episode_set' || command.name === 'storyforge_motion_prompt_pack_compile'
         || command.name === 'storyforge_motion_release_publish'
-        || command.name === 'storyforge_work_text_replace_apply' || command.name === 'storyforge_project_snapshot_create'
+        || command.name === 'storyforge_work_text_replace_apply' || command.name === 'storyforge_work_text_replace_undo'
+        || command.name === 'storyforge_project_snapshot_create'
         || command.name === 'storyforge_project_auto_snapshot_retry' || command.name === 'storyforge_project_cloud_backup_upload'
         || row?.nativeCommunityReceipt || row?.nativeFeedback || row?.nativeLfgChange || row?.nativeLfgRoom || row?.nativeOnlineRoom
         || command.name === 'storyforge_work_cover_upload' || command.name === 'storyforge_work_cover_remove'
@@ -8263,6 +8285,11 @@ export class McpApplication {
     if (command.name === 'storyforge_work_text_replace_apply') {
       const { applyMcpTextReplacement } = await import('./author-text')
       return { state: 'committed', result: await applyMcpTextReplacement(owner, this.auth, row.id, command.args) }
+    }
+    if (command.name === 'storyforge_work_text_replace_undo') {
+      if (!pending.replacementUndoReviewHash) throw mcpUnavailable()
+      const { undoMcpTextReplacement } = await import('./author-text')
+      return { state: 'committed', result: await undoMcpTextReplacement(owner, this.auth, row.id, command.args, pending.replacementUndoReviewHash) }
     }
     if (command.name === 'storyforge_project_auto_snapshot_retry') {
       const { retryMcpAutomaticSnapshot } = await import('./snapshots')

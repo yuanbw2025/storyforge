@@ -11,7 +11,8 @@ import { db } from '../db/schema'
 import { evaluateCompareDraftConsistency, saveComparePolishDraft } from '../editor/compare-polish-operation'
 import { compileNovelMarkdownV1, createNovelMarkdownStateV1 } from '../editor/novel-markdown-codec'
 import {
-  commitAuthorTextChangesV1, commitTextReplacementV1, previewTextReplacementV1, TEXT_REPLACEMENT_TARGETS,
+  commitAuthorTextChangesV1, commitTextReplacementV1, prepareRegisteredReplacementUndoV1, previewTextReplacementV1,
+  registeredReplacementProofV1, undoTextReplacementV1, TEXT_REPLACEMENT_TARGETS, TextReplacementUndoConflict,
   type AuthorTextChangeV1,
 } from '../editor/registered-text-replacement'
 import { refreshRegisteredTextReplacementStoresV1 } from '../editor/registered-text-replacement-stores'
@@ -29,6 +30,7 @@ type Owner = WorkspaceOwnershipResolution
 type SaveChapter = McpToolArguments['storyforge_work_chapter_save']
 type TextReplacement = McpToolArguments['storyforge_work_text_replace_preview']
 type ApplyReplacement = McpToolArguments['storyforge_work_text_replace_apply']
+type UndoReplacement = McpToolArguments['storyforge_work_text_replace_undo']
 
 async function chapterComparison(owner: Owner, chapter: Chapter, draft: string, transaction?: Transaction) {
   const opening = await readChapterOpeningV1(owner.scope, chapter.outlineNodeId, transaction)
@@ -212,5 +214,63 @@ export async function applyMcpTextReplacement(owner: Owner, auth: McpAuthorizati
   const actual = await readMcpCommittedTextEdit(owner, operationId)
   if (!actual || actual.snapshotId !== receipt.snapshotId) throw Error('The committed replacement could not be verified.')
   await refreshRegisteredTextReplacementStoresV1(preview.scope, preview.request.worldGroupId).catch(() => undefined)
+  return actual
+}
+
+export async function listMcpTextReplacementHistory(owner: Owner, beforeSnapshotId?: number) {
+  assertMcpOriginalAppendOwner(owner)
+  const replacements: { snapshotId: number; originalOperationId: string; label: string; createdAt: number; postStateHash: string;
+    changedRecords: number; changeCount: number; state: 'active' | 'undone'; undo?: { operationId: string; savedAt: number; postStateHash: string } }[] = []
+  await db.snapshots.where('projectId').equals(owner.scope.projectId).reverse().until(() => replacements.length > 25).each(snapshot => {
+    const original = registeredReplacementProofV1(owner.scope, snapshot)
+    if (!original || (beforeSnapshotId !== undefined && original.snapshotId >= beforeSnapshotId)) return
+    const { snapshotId, proof, replacement } = original
+    replacements.push({ snapshotId, originalOperationId: proof.operationId, label: snapshot.label, createdAt: snapshot.createdAt,
+      postStateHash: proof.postStateHash, changedRecords: proof.changedRecords, changeCount: proof.changeCount,
+      state: replacement.undo ? 'undone' : 'active', ...(replacement.undo && { undo: {
+        operationId: replacement.undo.operationId, savedAt: replacement.undo.savedAt, postStateHash: replacement.undo.postStateHash,
+      } }) })
+  })
+  return { replacements: replacements.slice(0, 25), nextBeforeSnapshotId: replacements.length > 25 ? replacements[24].snapshotId : null }
+}
+
+export async function prepareMcpTextReplacementUndo(owner: Owner, input: UndoReplacement) {
+  assertMcpOriginalAppendOwner(owner)
+  try {
+    const { snapshotId, postStateHash } = input
+    const receipt = await prepareRegisteredReplacementUndoV1(owner.scope, snapshotId, postStateHash)
+    if (!receipt?.verification) throw mcpUnavailable()
+    const reviewedChanges = receipt.changes.map(({ target, id, before, after, baseline, categoryBaseline }) =>
+      ({ target, id, before, after, baseline, categoryBaseline }))
+    return { receipt, reviewHash: await hashCanonicalValue({ snapshotId, operationId: receipt.verification.operationId,
+      scope: receipt.scope, worldGroupId: receipt.worldGroupId, reviewedChanges }) }
+  } catch (error) {
+    if (error instanceof TextReplacementUndoConflict) throw new McpActionError('conflict', error.message)
+    throw error
+  }
+}
+
+export async function readMcpTextReplacementUndo(owner: Owner, snapshotId: number, operationId: string) {
+  assertMcpOriginalAppendOwner(owner)
+  const original = registeredReplacementProofV1(owner.scope, await db.snapshots.get(snapshotId))
+  const undo = original?.replacement.undo
+  if (!original || undo?.operationId !== operationId) return undefined
+  return { snapshotId, originalOperationId: original.proof.operationId, changedRecords: original.proof.changedRecords,
+    changeCount: original.proof.changeCount, postStateHash: undo.postStateHash, savedAt: undo.savedAt }
+}
+
+export async function undoMcpTextReplacement(owner: Owner, auth: McpAuthorization, operationId: string, input: UndoReplacement, approvedHash: string) {
+  const { receipt, reviewHash } = await prepareMcpTextReplacementUndo(owner, input)
+  if (reviewHash !== approvedHash) throw new McpActionError('conflict', 'The original restoration changed. Review the undo again in StoryForge.')
+  try {
+    await undoTextReplacementV1(receipt, { operationId, guardTransaction: tx => guardMcpTransaction(auth, tx),
+      assertCommitAuthority: tx => assertWorkspaceCommitAuthority(auth, tx) })
+  } catch (error) {
+    if (error instanceof TextReplacementUndoConflict) throw new McpActionError('conflict', error.message)
+    throw error
+  }
+  const actual = await readMcpTextReplacementUndo(owner, input.snapshotId, operationId)
+  if (!actual) throw new Error('The committed text restoration could not be verified.')
+  await refreshRegisteredTextReplacementStoresV1(receipt.scope, receipt.worldGroupId).catch(() => undefined)
   return actual
 }
