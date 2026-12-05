@@ -571,6 +571,13 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_chat_authoring_consult_recover: '恢复已留存的角色聊天会谈结果',
   storyforge_chat_authoring_consult_end: '结束这次角色聊天会谈',
   storyforge_chat_authoring_consult_legacy_read: '披露角色聊天旧版会谈记录',
+  storyforge_chat_author_build_read: '披露当前角色聊天制作成果',
+  storyforge_chat_author_build_asset_read: '披露制作版本中的冻结图片原件',
+  storyforge_chat_author_situation_read: '披露原生开场候选和独立审查',
+  storyforge_chat_author_situation_confirm: '选择角色聊天的开场局面',
+  storyforge_chat_author_media_review: '披露待确认图片的来源、许可和用途',
+  storyforge_chat_author_media_review_asset: '披露当前待审核的图片原件',
+  storyforge_chat_author_media_confirm: '查看原图并确认角色及场景用途',
   storyforge_town_authoring_save: '核对并保存小镇定向设置',
   storyforge_town_authoring_world_select: '核对小镇使用的冻结世界与用途',
   storyforge_town_authoring_sources: '披露小镇已选世界的起点与可用资料',
@@ -1377,11 +1384,24 @@ function FeedbackReportPreview({ review, zh }: { review: NonNullable<McpApproval
   </div>
 }
 
+function ChatBuildOriginalImage({ original, alt, onLoad, onError }: { original: Blob; alt: string; onLoad: () => void; onError: () => void }) {
+  const node = useRef<HTMLImageElement>(null)
+  useEffect(() => {
+    const current = node.current
+    if (!current) return
+    const url = URL.createObjectURL(original)
+    current.src = url
+    return () => URL.revokeObjectURL(url)
+  }, [original])
+  return <img ref={node} alt={alt} onLoad={onLoad} onError={onError} className="max-h-44 w-full object-contain" />
+}
+
 function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; app: McpApplication; onReview: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [error, setError] = useState('')
   const [reading, setReading] = useState(false)
   const [visualInspectionConfirmed, setVisualInspectionConfirmed] = useState(false)
+  const [chatImagesViewed, setChatImagesViewed] = useState<ReadonlySet<string>>(() => new Set())
   const [referenceRightsConfirmed, setReferenceRightsConfirmed] = useState(false)
   const [communityRightsConfirmed, setCommunityRightsConfirmed] = useState(false)
   const [feedbackFollowupConfirmed, setFeedbackFollowupConfirmed] = useState(false)
@@ -1413,6 +1433,8 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
   const navigate = useNavigate()
   const { lang } = useTranslation()
   const zh = lang === 'zh-CN'
+  const chatPictures = approval.chatBuild?.pictures
+  const chatPicturesComplete = !!chatPictures?.length && chatPictures.every(image => chatImagesViewed.has(image.asset.assetKey))
   const chapterExtraction = approval.inventoryExtraction ?? approval.storyTimelineExtraction
   const creatorRelease = approval.openWorldCreator?.publication
   const creatorQuality = approval.openWorldCreator?.quality
@@ -2621,6 +2643,32 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {approval.chatConsultation.responseHash && <code className="text-xs">{approval.chatConsultation.responseHash}</code>}
       {approval.chatConsultation.legacyTurns !== undefined && <p>{zh ? '此次披露轮数' : 'Turns in this disclosure'} {approval.chatConsultation.legacyTurns}</p>}
     </div>}
+    {approval.chatBuild && <div className="mt-2 max-h-72 space-y-2 overflow-auto whitespace-pre-wrap break-words text-sm">
+      <p className="font-medium">{approval.chatBuild.title} · #{approval.chatBuild.buildNumber}</p>
+      {approval.chatBuild.previewHash && <code className="text-xs">{approval.chatBuild.previewHash}</code>}
+      {approval.chatBuild.page && <p>{({ characters: zh ? '人物快照' : 'Character snapshots', scenes: zh ? '场景与规则' : 'Scenes and rules',
+        media: zh ? '人物与场景素材' : 'Character and scene media' })[approval.chatBuild.page]}</p>}
+      {approval.chatBuild.asset && <p>{approval.chatBuild.asset.name} · {approval.chatBuild.asset.source} · {approval.chatBuild.asset.license}</p>}
+      {approval.chatBuild.opening && <>
+        <p className="font-medium">{approval.chatBuild.opening.title}</p><p>{approval.chatBuild.opening.pitch}</p>
+        <details><summary>{zh ? '查看开场局面和知情范围' : 'Inspect the opening and who knows each fact'}</summary>
+          <pre className="whitespace-pre-wrap">{JSON.stringify(approval.chatBuild.opening.situation, null, 2)}</pre>
+        </details>
+      </>}
+      {chatPictures?.map(({ asset, original, uses }) => <article key={asset.assetKey} className="space-y-1 rounded border border-border p-2">
+        <p className="font-medium">{asset.name}</p>
+        <p>{uses.map(use => `${use.subject} · ${({ avatar: zh ? '头像' : 'Avatar', portrait: zh ? '在场立绘' : 'Portrait',
+          background: zh ? '场景背景' : 'Scene background' })[use.kind]}`).join(' / ')}</p>
+        <ChatBuildOriginalImage original={original} alt={asset.altText} onLoad={() => setChatImagesViewed(previous => new Set([...previous, asset.assetKey]))}
+          onError={() => setChatImagesViewed(previous => new Set([...previous].filter(key => key !== asset.assetKey)))} />
+        <p>{asset.source} · {asset.license}</p>
+      </article>)}
+    </div>}
+    {chatPictures && <label className="mt-3 flex items-start gap-2 text-sm">
+      <input type="checkbox" className="mt-1" disabled={!chatPicturesComplete} checked={visualInspectionConfirmed}
+        onChange={event => setVisualInspectionConfirmed(event.currentTarget.checked)} />
+      {zh ? '我已查看每张原图，并确认来源、许可和对应角色或场景用途。' : 'I inspected each original image and confirmed its source, license, and role or scene use.'}
+    </label>}
     {approval.townAuthoring && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p className="font-medium">{approval.townAuthoring.title}</p>
       <p>{zh ? '方案版本' : 'Draft revision'} {approval.townAuthoring.revision}</p>
@@ -3412,6 +3460,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         (choosingFolder && approval.folderBinding?.selectedName === undefined) ||
         (restoringFolder && (!approval.folderRestore || approval.folderRestore.alreadyExists)) ||
         (productionReview?.visualInspection === true && !visualInspectionConfirmed) ||
+        (Boolean(chatPictures) && (!chatPicturesComplete || !visualInspectionConfirmed)) ||
         (approval.openWorldCreator?.confirmBrief && !Object.values(creatorAcknowledgements).every(Boolean)) ||
         (approval.openWorldCreator?.confirmPreflight && !Object.values(creatorBudgetReview).every(Boolean)) ||
         (approval.openWorldCreator?.publication && !Object.values(creatorPublication).every(Boolean)) ||

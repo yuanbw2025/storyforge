@@ -2533,6 +2533,8 @@ async function applyCommand(input: {
     }
     return { production, result: {
       buildNumber: build.buildNumber, blockerKey: command.blockerKey,
+      ...(command.resolution.action === 'confirm-chat-situation' ? { chatSituation: command.resolution.chatSituation } : {}),
+      ...(command.resolution.action === 'confirm-chat-media' ? { chatMedia: command.resolution.chatMedia } : {}),
       action: command.resolution.action, controlEpoch, unknownResultAccounting,
       ...(originalAuthorSource ? { originalResponseAuthorSourceHash: originalAuthorSource.sourceHash,
         originalResponseAuthorSource: originalAuthorSource.source } : {}),

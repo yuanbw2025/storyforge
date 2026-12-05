@@ -27,7 +27,8 @@ export async function seedIllustratedChatBriefFixture(privateCast?: 'only', expe
 }
 
 /** Synthetic text and procedural images exercise production authority, not artistic quality. */
-export async function seedChatMediaConfirmationFixture(experienceInfo?: ChatExperienceInfoV1, contextual = false) {
+export async function seedChatMediaConfirmationFixture(experienceInfo?: ChatExperienceInfoV1, contextual = false,
+  stopAt: 'opening' | 'media' = 'media') {
   const f = await seedIllustratedChatBriefFixture('only', experienceInfo, contextual), {scope, brief} = f
   const created = await executeProductProductionCommand({scope, command: {type: 'create-intent', commandId: 'pictures.create',
     productionKey: 'chat.pictures-fixture', productType: 'character-interaction', worldReleaseId: f.confirmed.worldReleaseId!, userText: '图片确认工程验证'}})
@@ -63,13 +64,15 @@ export async function seedChatMediaConfirmationFixture(experienceInfo?: ChatExpe
   await run()
   let details = await readProductProductionDetailsV1(scope, productionId)
   if (JSON.parse(details.build!.failureJson!).taskKey !== 'content.chat-author-gate') throw new Error(`Missing fixture situation gate: ${details.build!.failureJson}`)
+  const inspect = async () => ({run, scope, productionId, buildId: details.build!.id!, injectedCalls, textRequests, world: JSON.stringify(await db.worldReleases.toArray())})
+  if (stopAt === 'opening') return inspect()
   const rows = await db.productBuildArtifacts.where('buildId').equals(details.build!.id!).toArray()
   await confirmChatSituationDecisionV1({scope, details, candidatesHash: rows.find(row => row.artifactKey === 'content.chat-candidates')!.contentHash,
     sourceHash: rows.find(row => row.artifactKey === 'design.game')!.contentHash, selectedOptionKey: 'option-2'})
   await run()
   details = await readProductProductionDetailsV1(scope, productionId)
   if (JSON.parse(details.build!.failureJson!).taskKey !== 'media.chat-author-gate' || injectedCalls !== (contextual ? 3 : 2)) throw new Error(`Missing fixture image gate: ${details.build!.failureJson}; calls=${injectedCalls}`)
-  return {run, scope, productionId, buildId: details.build!.id!, injectedCalls, textRequests, world: JSON.stringify(await db.worldReleases.toArray())}
+  return inspect()
 }
 
 export function chatVisualDesignFixture(context: ChatVisualContextV1) {

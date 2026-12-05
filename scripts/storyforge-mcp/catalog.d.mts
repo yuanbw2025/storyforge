@@ -1220,6 +1220,14 @@ export interface McpToolArguments {
   storyforge_chat_authoring_consult_adopt: McpToolArguments['storyforge_chat_authoring_consult_candidate_read'] & { expectedRevision: string;
     fields: import('../../src/lib/character-interaction/consultation-plan').ChatPlanFieldV1[] }
   storyforge_chat_authoring_consult_legacy_read: McpToolArguments['storyforge_chat_authoring_read'] & { beforeTurnId?: string }
+  storyforge_chat_author_build_get: { productionId: number }
+  storyforge_chat_author_build_read: RequestKey & { productionId: number; buildId: number; previewHash: string; page: 'characters' | 'scenes' | 'media' }
+  storyforge_chat_author_build_asset_read: Omit<McpToolArguments['storyforge_chat_author_build_read'], 'page'> & { assetKey: string; assetHash: string }
+  storyforge_chat_author_situation_read: RequestKey & { productionId: number; buildId: number; expectedStateRevision: number }
+  storyforge_chat_author_situation_confirm: McpToolArguments['storyforge_chat_author_situation_read'] & { sourceHash: string; candidatesHash: string; selectedOptionKey: string }
+  storyforge_chat_author_media_review: McpToolArguments['storyforge_chat_author_situation_read']
+  storyforge_chat_author_media_confirm: McpToolArguments['storyforge_chat_author_media_review'] & { sourceHash: string }
+  storyforge_chat_author_media_review_asset: McpToolArguments['storyforge_chat_author_media_confirm'] & { assetKey: string; assetHash: string }
   storyforge_town_authoring_get: Record<string, never>
   storyforge_town_authoring_read: RequestKey & { expectedRevision: string }
   storyforge_town_authoring_save: RequestKey & { expectedRevision: string; title: string;

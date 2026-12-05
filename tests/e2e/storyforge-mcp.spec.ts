@@ -18029,6 +18029,120 @@ test('MCP recovers a native chat author consultation and applies only the approv
   } finally { await client.close() }
 })
 
+test('MCP confirms native chat opening and illustrated Build gates and reads the original preview assets', async ({ page }) => {
+  test.setTimeout(150_000)
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const path = '/storyforge/tests/helpers/chat-media-production-fixture.ts'
+    const { seedChatMediaConfirmationFixture } = await import(path) as typeof import('../helpers/chat-media-production-fixture')
+    const fixture = await seedChatMediaConfirmationFixture(undefined, false, 'opening')
+    return { projectId: fixture.scope.projectId, buildId: fixture.buildId, productionId: fixture.productionId, world: fixture.world }
+  })
+  await page.goto('./home/settings?project=' + fixture.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true })
+  const finish = async (pending: ToolResponse, state: ToolResponse['state']) => {
+    expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+    await approve().click()
+    return waitForOperation(client, pending.operationId!, state, 10_000)
+  }
+  const file = async (name: string, data: Record<string, unknown>) => {
+    const request = await invoke(client, name, data)
+    expect(request.result).toBeUndefined()
+    const result = await finish(request, 'completed')
+    const attachment = result.result?.attachment as McpTestAttachment
+    return { attachment, bytes: await readMcpAttachment(client, attachment) }
+  }
+  const ids = { productionId: fixture.productionId, buildId: fixture.buildId }
+  const get = () => invoke(client, 'chat_author_build_get', { productionId: fixture.productionId })
+  const reference = (head: ToolResponse, requestKey: string) => ({ ...ids, expectedStateRevision: head.result?.expectedStateRevision, requestKey })
+  const continueBuild = () => page.evaluate(async input => {
+    const load = new Function('p', 'return import(p)') as <T>(path: string) => Promise<T>
+    const { db } = await load<typeof import('../../src/lib/db/schema')>('/storyforge/src/lib/db/schema.ts')
+    const { resolveWorkspaceOwnership } = await load<typeof import('../../src/lib/workspace/ownership')>('/storyforge/src/lib/workspace/ownership.ts')
+    const { createConfiguredProductProductionExecutorV1, createBuiltInProductionCapabilityBindingV1 } = await load<typeof import('../../src/lib/product-production/production-executor')>('/storyforge/src/lib/product-production/production-executor.ts')
+    const { runProductProductionUntilBlockedV1 } = await load<typeof import('../../src/lib/product-production/scheduler')>('/storyforge/src/lib/product-production/scheduler.ts')
+    const { readProductProductionDetailsV1 } = await load<typeof import('../../src/lib/product-production/service')>('/storyforge/src/lib/product-production/service.ts')
+    const { scope } = await resolveWorkspaceOwnership(input.projectId)
+    const details = await readProductProductionDetailsV1(scope, input.productionId, ['character-interaction'])
+    const brief = details.executionBrief!
+    const textKey = brief.capabilityRequirements.find(row => row.mediaClass === 'text')!.requirementKey
+    await runProductProductionUntilBlockedV1({ scope, productionId: input.productionId, capabilityBindings: [
+      { requirementKey: textKey, adapterId: 'configured-text.v1', bindingHash: 'a'.repeat(64) },
+      await createBuiltInProductionCapabilityBindingV1({ requirementKey: 'media.visual', adapterId: 'storyforge.procedural-svg.v1' }),
+    ], executor: createConfiguredProductProductionExecutorV1({ production: details.production, brief,
+      runText: async () => { throw Error('The retained Build must not repeat its opening or review model request.') },
+    }) })
+    const build = await db.productBuilds.get(input.buildId)
+    return { status: build?.status, previewHash: build?.previewHash, world: JSON.stringify(await db.worldReleases.toArray()), releases: await db.productReleases.count() }
+  }, { projectId: fixture.projectId, ...ids })
+  try {
+    const initial = await get()
+    expect(initial.result).toMatchObject({ productionId: fixture.productionId, build: { buildId: fixture.buildId, gate: 'opening', previewHash: null } })
+    expect((await invoke(client, 'chat_author_build_get', { productionId: fixture.productionId + 999 })).state).toBe('not_available')
+    const candidate = JSON.parse((await file('chat_author_situation_read', reference(initial, 'disclose-actual-native-opening-comparison'))).bytes.toString('utf8')) as {
+      sourceHash: string; candidatesHash: string; options: Array<{ optionKey: string; title: string; selectable: boolean }>; review: unknown
+    }
+    expect(candidate.review).toBeTruthy()
+    expect(candidate.options).toEqual(expect.arrayContaining([expect.objectContaining({ optionKey: 'option-1', selectable: false }),
+      expect.objectContaining({ optionKey: 'option-2', selectable: true })]))
+    const opening = (requestKey: string, optionKey: string) => invoke(client, 'chat_author_situation_confirm', {
+      ...reference(initial, requestKey), candidatesHash: candidate.candidatesHash, sourceHash: candidate.sourceHash, selectedOptionKey: optionKey,
+    })
+    expect((await opening('reject-chat-opening-that-failed-its-independent-review', 'option-1')).state).toBe('invalid_input')
+    const select = await opening('confirm-exact-passing-chat-opening', 'option-2')
+    expect(select.state).toBe('awaiting_author')
+    await expect(dialog).toContainText(candidate.options.find(option => option.optionKey === 'option-2')!.title)
+    const confirmedOpening = await finish(select, 'committed')
+    expect(confirmedOpening.result).toMatchObject({ ...ids, nativeCommandId: select.operationId, action: 'confirm-chat-situation',
+      selection: { sourceHash: candidate.sourceHash, candidatesHash: candidate.candidatesHash, selectedOptionKey: 'option-2' } })
+    await simulateMcpReplyLoss(page, select.operationId!)
+    expect((await waitForOperation(client, select.operationId!, 'committed')).result).toEqual(confirmedOpening.result)
+    expect(await continueBuild()).toMatchObject({ status: 'recovery-required', releases: 0, world: fixture.world })
+    const mediaHead = await get()
+    expect(mediaHead.result).toMatchObject({ build: { gate: 'media' } })
+    const media = JSON.parse((await file('chat_author_media_review', reference(mediaHead, 'disclose-native-chat-pictures-and-uses'))).bytes.toString('utf8')) as {
+      sourceHash: string; assets: Array<{ assetKey: string; contentHash: string; mimeType: string; license: string }>; bindings: unknown
+    }
+    expect(media.assets).toHaveLength(2)
+    expect(media.assets.every(asset => asset.license.length > 0)).toBe(true)
+    const [asset] = media.assets
+    const reviewLocator = { ...reference(mediaHead, 'exact-chat-picture-awaiting-author-review'), sourceHash: media.sourceHash,
+      assetKey: asset.assetKey, assetHash: asset.contentHash }
+    expect((await invoke(client, 'chat_author_media_review_asset', { ...reviewLocator, requestKey: 'reject-chat-picture-wrong-digest',
+      assetHash: 'f'.repeat(64) })).state).toBe('conflict')
+    const original = await file('chat_author_media_review_asset', reviewLocator)
+    expect(original.attachment.mimeType).toBe(asset.mimeType)
+    expect(createHash('sha256').update(original.bytes).digest('hex')).toBe(asset.contentHash)
+    const pictures = await invoke(client, 'chat_author_media_confirm', { ...reference(mediaHead, 'confirm-original-chat-pictures-after-review'), sourceHash: media.sourceHash })
+    expect(pictures.state).toBe('awaiting_author')
+    await expect(dialog.getByRole('img')).toHaveCount(2)
+    await expect(approve()).toBeDisabled()
+    await dialog.getByRole('checkbox', { name: /我已查看每张原图/ }).check()
+    const confirmed = await finish(pictures, 'committed')
+    expect(confirmed.result).toMatchObject({ ...ids, action: 'confirm-chat-media', nativeCommandId: pictures.operationId,
+      selection: { sourceHash: media.sourceHash, bindings: media.bindings } })
+    expect((await invoke(client, 'chat_author_media_confirm', { ...reference(mediaHead, 'repeat-chat-image-decision-at-old-epoch'),
+      sourceHash: media.sourceHash })).state).toBe('conflict')
+    const ready = await continueBuild()
+    expect(ready).toMatchObject({ status: 'release-ready', releases: 0, world: fixture.world, previewHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
+    const key = { ...ids, previewHash: ready.previewHash }
+    const attachments = {
+      characters: await file('chat_author_build_read', { ...key, page: 'characters', requestKey: 'read-frozen-chat-character-snapshots' }),
+      scenes: await file('chat_author_build_read', { ...key, page: 'scenes', requestKey: 'read-frozen-chat-scenes-and-rules' }),
+      media: await file('chat_author_build_read', { ...key, page: 'media', requestKey: 'read-bound-chat-preview-media' }),
+    }
+    expect(JSON.parse(attachments.characters.bytes.toString('utf8'))).toMatchObject({ page: 'characters', profiles: [{ name: '苏禾' }] })
+    expect(JSON.parse(attachments.scenes.bytes.toString('utf8')).scenes).not.toHaveLength(0)
+    expect(JSON.parse(attachments.media.bytes.toString('utf8'))).toMatchObject({ page: 'media', bindings: media.bindings, assets: expect.any(Array) })
+    const frozen = await file('chat_author_build_asset_read', { ...key, requestKey: 'read-byte-identical-original-chat-preview-art', assetKey: asset.assetKey, assetHash: asset.contentHash })
+    expect(frozen.bytes).toEqual(original.bytes)
+    await simulateMcpReplyLoss(page, pictures.operationId!)
+    expect((await waitForOperation(client, pictures.operationId!, 'committed')).result).toEqual(confirmed.result)
+  } finally { await client.close() }
+})
+
 test('MCP creates and prepares the original AI town authoring workspace with durable approval', async ({ page }) => {
   test.setTimeout(200_000)
   await openHome(page)
