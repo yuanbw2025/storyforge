@@ -11176,7 +11176,7 @@
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "Master77571rows,6columns complete,missing0.8fixed-label rows added;77562of77563prior rows unchanged,one5locale compact-field translation repaired. Source-index snapshot predates2783new preview readers:1285JSX/maps+718catalogue+780controls. Preview scope2839technical readers,not whole-product acceptance.715canonical catalogue positions have exact derived proof; remaining local data and global surfaces unfinished.",
+    "translationStatus": "Master77571rows,6columns complete,missing0; all master cells unchanged in latest fixed-data integration. Preview3170technical readers,3114since older source index; latest331bind local tables, lists, examples, labels and initial search query. English199selected-world routes have no visible Han or page errors; full project integration and acceptance remain incomplete.",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Every literal or encoded Han span must map to a collected record, a structural JSON pointer or a retained source category; one covered fragment cannot exempt its entire line.",
     "remainingInventory": [
@@ -11211,8 +11211,8 @@
       "additionalCompleteResponseCellsRecoveredWithCopyOnlyPunctuationRepair": 5,
       "additionalDirectManualCellsFromCompleteOriginals": 14,
       "webProjectionGenerated": true,
-      "webProjectedSourceKeys": 50668,
-      "playerProjectedSourceKeys": 29293,
+      "webProjectedSourceKeys": 54306,
+      "playerProjectedSourceKeys": 30198,
       "collectedSourceRows": 62450,
       "actualBoundOccurrences": 33168,
       "sourceKeysWithBindings": 29461,
@@ -11262,7 +11262,7 @@
         "Ensure fixed UI labels react to language changes while existing form and saved Work values stay unchanged.",
         "Integrate native clients, independent players, documentation, archives and project media; resolve retained locale-sensitive rules."
       ],
-      "webProjectedSourceKeys": 54064,
+      "webProjectedSourceKeys": 54306,
       "playerProjectedSourceKeys": 30198,
       "sourceLiteralBindingComplete": false,
       "hostResourceSplit": "Web and standalone player derive their own source-key sets from the same master; raw imports avoid unused named JSON exports.",
@@ -11418,14 +11418,14 @@
         "playerRebuilt": false,
         "scope": "Current compiled preview integration only; complete preview body and entire project remain incomplete."
       },
-      "readerDeltaSinceLatestSourceIndex": 2783,
+      "readerDeltaSinceLatestSourceIndex": 3114,
       "previewIntegration": {
-        "status": "bulk-dialog-options-initial-copy-integrated;remaining-local-data-and-global-proof-pending",
+        "status": "english-selected-world-main-routes-clean;alternate-states-dialogs-compile-and-global-proof-pending",
         "baseCommit": "fee26885d7fbd7713b59274e7ab5179afa1604b4",
         "changedSourceFiles": 6,
         "previousReaders": 56,
-        "currentReaders": 2839,
-        "newReaders": 2783,
+        "currentReaders": 3170,
+        "newReaders": 3114,
         "jsxReaders": 1179,
         "displayMapReaders": 106,
         "involvedKeys": 1254,
@@ -11439,7 +11439,23 @@
         "catalogueReaders": 718,
         "catalogueSourceOccurrences": 715,
         "newCompleteMasterRows": 10,
-        "latestControlReaderDelta": 780
+        "latestControlReaderDelta": 780,
+        "latestFixedDataReaderDelta": 331,
+        "latestFixedDataKeys": 289,
+        "latestSixLocaleReads": 1734,
+        "latestSourceTranslationControls": 1445,
+        "latestCompactFieldColumnChecks": 480,
+        "englishRouteProbe": {
+          "routes": 199,
+          "routesWithHan": 0,
+          "pageErrors": 0,
+          "headless": true,
+          "stateValue": "已选世界"
+        },
+        "latestProof": "tests/fixtures/i18n/preview-fixed-data-integration-20261205.json",
+        "latestMasterChanged": false,
+        "appSourceKeys": 54306,
+        "playerSourceKeys": 30198
       }
     },
     "documentProjection": {

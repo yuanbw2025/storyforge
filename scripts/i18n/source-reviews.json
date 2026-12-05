@@ -23637,7 +23637,7 @@
     },
     {
       "file": "ui-preview/src/PreviewApp.tsx",
-      "contentHash": "724e0958e5799862419feb332b817c239c64ca45f38a6679839a34449f6ae66f",
+      "contentHash": "e35730f22da8bca28fdf5996418fee252f5c6bc853f5b7c06fbb934a5130f591",
       "literalHash": "0bcd66e677f4ee7288547da02b6cd5594fd8b8c3abbc6482dfd42c788ecbe448",
       "count": 2,
       "category": "machine-contract",
@@ -23650,12 +23650,16 @@
         {
           "path": "tests/fixtures/i18n/source-index-protocol-revalidation-20261205.json",
           "sha256": "97dd4caa79ff04f7d377d8fa3db81217892f868653d339619529172904f29800"
+        },
+        {
+          "path": "tests/fixtures/i18n/preview-glyph-source-review-20261205.json",
+          "sha256": "eb32f0909461af13281ea1c976ac698886c92b8643f2efe4bbd9be882513f84d"
         }
       ]
     },
     {
       "file": "ui-preview/src/views.tsx",
-      "contentHash": "399a227da0f7ca81c1e2e2c22bf8ec0127b61b01192c1af9ca9523ae52718c47",
+      "contentHash": "49f381473717d8010c5a404686c522a23785e7add0feb2daac9435c6a3345fd8",
       "literalHash": "0bcd66e677f4ee7288547da02b6cd5594fd8b8c3abbc6482dfd42c788ecbe448",
       "count": 1,
       "category": "machine-contract",
@@ -23668,12 +23672,16 @@
         {
           "path": "tests/fixtures/i18n/source-index-protocol-revalidation-20261205.json",
           "sha256": "97dd4caa79ff04f7d377d8fa3db81217892f868653d339619529172904f29800"
+        },
+        {
+          "path": "tests/fixtures/i18n/preview-glyph-source-review-20261205.json",
+          "sha256": "eb32f0909461af13281ea1c976ac698886c92b8643f2efe4bbd9be882513f84d"
         }
       ]
     },
     {
       "file": "ui-preview/src/workspaces.tsx",
-      "contentHash": "beb553e8990a79e5f39b99134769f5902f3d264e80e3e006b75e8d0f337a0e1d",
+      "contentHash": "911e362c7c295e486bd5122bacb44dd918fde733e884ea727994106f82b50ed5",
       "literalHash": "0bcd66e677f4ee7288547da02b6cd5594fd8b8c3abbc6482dfd42c788ecbe448",
       "count": 1,
       "category": "machine-contract",
@@ -23686,6 +23694,10 @@
         {
           "path": "tests/fixtures/i18n/source-index-protocol-revalidation-20261205.json",
           "sha256": "97dd4caa79ff04f7d377d8fa3db81217892f868653d339619529172904f29800"
+        },
+        {
+          "path": "tests/fixtures/i18n/preview-glyph-source-review-20261205.json",
+          "sha256": "eb32f0909461af13281ea1c976ac698886c92b8643f2efe4bbd9be882513f84d"
         }
       ]
     },

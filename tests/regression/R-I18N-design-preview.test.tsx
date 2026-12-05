@@ -125,3 +125,39 @@ it('the translated comic subject field keeps its select control instead of chang
   expect(field!.querySelector('input')).toBeNull()
  }finally{await act(async()=>root.unmount());host.remove()}
 })
+
+it('localized stage labels retain their stage identity and navigation after a language change',async()=>{
+ const host=document.createElement('div');document.body.append(host);const root=createRoot(host),navigate=vi.fn()
+ try{
+  await act(async()=>{await changeLanguage('en');root.render(<PreviewApp route={['avg','source']} onNavigate={navigate}/>)})
+  const stages=host.querySelector('.phase-path')!
+  const buttons=[...stages.querySelectorAll<HTMLButtonElement>('button')]
+  expect(buttons).toHaveLength(3)
+  expect(buttons[0].classList.contains('active')).toBe(true)
+  expect(stages.textContent).not.toMatch(/\p{Script=Han}/u)
+  await act(async()=>{await changeLanguage('de')})
+  expect([...stages.querySelectorAll('button')]).toEqual(buttons)
+  expect(buttons[0].classList.contains('active')).toBe(true)
+  await act(async()=>buttons[1].click())
+  expect(navigate).toHaveBeenCalledExactlyOnceWith('avg/vision')
+ }finally{await act(async()=>root.unmount());host.remove()}
+})
+
+it('the native search example initializes once and preserves the original input behavior on language changes',async()=>{
+ const host=document.createElement('div');document.body.append(host);const root=createRoot(host)
+ try{
+  await act(async()=>{await changeLanguage('en');root.render(<PreviewApp route={['home','search']}/>)})
+  const input=host.querySelector<HTMLInputElement>('.big-search input')!
+  expect(input.value).toBe(projectCopyTranslator('en').text('/source_f6b33bde28f758dbf058d7d3'))
+  const authorQuery='Author / 作者 français {keep}'
+  await act(async()=>{
+   Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value')!.set!.call(input,authorQuery)
+   input.dispatchEvent(new Event('input',{bubbles:true}))
+  })
+  expect(host.querySelector('mark')?.textContent).toBe(authorQuery)
+  await act(async()=>{await changeLanguage('de')})
+  expect(host.querySelector('.big-search input')).toBe(input)
+  expect(input.value).toBe(authorQuery)
+  expect(host.querySelector('mark')?.textContent).toBe(authorQuery)
+ }finally{await act(async()=>root.unmount());host.remove()}
+})
