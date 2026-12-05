@@ -3,8 +3,8 @@ import { createFeedbackToken } from '../../lib/feedback/followup-storage'
 import { useRef, useState } from 'react'
 import { buildFailureSummary } from '../../lib/diagnostics/build-failure-summary'
 import type { FailureSummary } from '../../lib/diagnostics/failure-summary'
-import { clientMetadata, feedbackDiagnostics, submitClientFeedback, type ClientFeedback } from '../../lib/feedback/client-support'
-import { feedbackImageBytes, MAX_FEEDBACK_IMAGES, MAX_FEEDBACK_TOTAL_BYTES, readFeedbackImage, type FeedbackImage } from '../../lib/feedback/attachments'
+import { buildFeedbackContents, submitClientFeedback, type ClientFeedback } from '../../lib/feedback/client-support'
+import { readFeedbackImages, type FeedbackImage } from '../../lib/feedback/attachments'
 
 type Kind = ClientFeedback['kind']
 const emptyDraft = () => ({ title: '', description: '', steps: '', expected: '', module: '', browser: '', actual: '', model: '', requestType: '功能改进', workflow: '', workaround: '', references: '', extra: '', attachments: [] as FeedbackImage[] })
@@ -45,9 +45,7 @@ export default function FailureFeedbackPanel() {
     readingFiles.current = true; setReading(true); setMessage('')
     const target = kind
     try {
-      if (draft.attachments.length + files.length > MAX_FEEDBACK_IMAGES) throw new Error('最多附带 3 张截图。')
-      if (draft.attachments.reduce((sum, row) => sum + feedbackImageBytes(row), 0) + files.reduce((sum, file) => sum + file.size, 0) > MAX_FEEDBACK_TOTAL_BYTES) throw new Error('截图合计不能超过 4 MB。')
-      const images = await Promise.all(files.map((file, i) => readFeedbackImage(file, draft.attachments.length + i)))
+      const images = await readFeedbackImages(files, draft.attachments)
       setDrafts(current => ({ ...current, [target]: { ...current[target], attachments: [...current[target].attachments, ...images] } }))
       setMessage('截图已添加到本机草稿，提交反馈时才会发送。')
     } catch (error) { setMessage(error instanceof Error ? error.message : '截图读取失败，原有草稿已保留。') }
@@ -57,10 +55,8 @@ export default function FailureFeedbackPanel() {
     event.preventDefault()
     if (locked.current || readingFiles.current || preparing.current || !event.currentTarget.reportValidity()) return
     locked.current = true; setSending(true); setMessage('')
-    const { title, description, steps, expected, attachments, ...details } = draft
-    const contents = { kind, title: title.trim(), description: description.trim(), steps: kind === 'bug' ? steps.trim() : '', expected: expected.trim(), details: { ...details, requestType: kind === 'feature' ? details.requestType : '' },
-      client: clientMetadata(), ...(attachments.length ? { attachments } : {}),
-      ...(kind === 'bug' && includeDiagnostics && report ? { diagnostics: feedbackDiagnostics(report.errors) } : {}) }
+    const { attachments } = draft
+    const contents = buildFeedbackContents(kind, draft, attachments, includeDiagnostics ? report?.errors : undefined)
     const signature = JSON.stringify({ contents, wantsFollowup })
     if (submission.current[kind]?.signature !== signature) submission.current[kind] = { signature, body: { version: 1, id: crypto.randomUUID(), ...contents, ...(wantsFollowup ? { followup: { token: createFeedbackToken() } } : {}) } }
     try {

@@ -294,6 +294,156 @@ async function createFixture(page: Page, purpose: 'independent-work' | 'world-en
   }, { purpose, title })
 }
 
+test('MCP reports and follows up through the native StoryForge support inbox', async ({ page }) => {
+  test.setTimeout(105_000)
+  const fixture = JSON.parse(readFileSync(new URL('../fixtures/feedback-images.json', import.meta.url), 'utf8')) as { png: string }
+  const service = 'https://storyforge-lab.com/v1/client-support'
+  type Sent = { id: string; kind: 'bug' | 'feature'; followup?: { token: string }; attachments?: { name: string; mime: string; data: string }[] }
+  type Followup = { id: string; token: string; revoke: boolean; acknowledgment: { receivedRevision: number; readRevision: number } }
+  const submissions: { wire: string; body: Sent }[] = []
+  const followups: Followup[] = []
+  let availableProgress = false
+  let revision = 1
+  const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'GET, POST, OPTIONS' }
+  await page.context().route('**/*', async route => {
+    const request = route.request()
+    const url = new URL(request.url())
+    if (url.hostname === 'localhost' || url.hostname === '127.0.0.1') return route.continue()
+    if (!request.url().startsWith(service + '/')) return route.abort()
+    if (request.method() === 'OPTIONS') return route.fulfill({ headers: cors, status: 204 })
+    if (url.pathname.endsWith('/capabilities')) return route.fulfill({ headers: cors, json: {
+      diagnosticContext: 1, feedbackForm: 2, feedbackImages: 1, feedbackFollowup: 1,
+    } })
+    if (url.pathname.endsWith('/feedback')) {
+      const wire = request.postData()!
+      const body = JSON.parse(wire) as Sent
+      const first = !submissions.some(item => item.body.id === body.id)
+      submissions.push({ wire, body })
+      if (first) return route.abort('connectionreset')
+      return route.fulfill({ headers: cors, json: { id: body.id, accepted: true, attachmentCount: body.attachments?.length ?? 0 } })
+    }
+    if (url.pathname.endsWith('/feedback-followup')) {
+      const followup = request.postDataJSON() as Followup
+      followups.push(followup)
+      const accepted = submissions.find(item => item.body.id === followup.id && item.body.followup?.token === followup.token)
+      if (!accepted || !availableProgress) return route.fulfill({ status: 503, headers: cors, json: { error: 'isolated_unavailable' } })
+      if (followup.revoke) return route.fulfill({ headers: cors, json: { revoked: true } })
+      return route.fulfill({ headers: cors, json: { progress: { revision, stage: 'investigating', message: `原生进展 ${revision}`,
+        issueUrl: '', updatedAt: Date.now(), expiresAt: Date.now() + 86_400_000 } } })
+    }
+    return route.abort()
+  })
+  await openHome(page)
+  let client = await connect(page, '授权管理本机反馈')
+  const send = (input: Record<string, unknown>) => invoke(client, 'device_feedback_submit', input)
+  const list = () => invoke(client, 'device_feedback_list')
+  const read = (feedbackId: string) => invoke(client, 'device_feedback_get', { feedbackId })
+  const change = (requestKey: string, kind: 'refresh' | 'mark-read' | 'stop-followup', feedbackId: string, value: ToolResponse) =>
+    invoke(client, 'device_feedback_action', { requestKey, action: { kind, feedbackId, expectedRevision: value.result!.revision } })
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const click = (name: string) => dialog.getByRole('button', { name, exact: true }).click()
+  try {
+    expect((await invoke(client, 'workspace_get')).state).toBe('not_available')
+    await page.evaluate(() => {
+      const error = new TypeError('Cannot read properties of undefined')
+      error.stack = 'TypeError: fixture\n at x (http://localhost/storyforge/assets/fixture.js:2:34)'
+      window.dispatchEvent(new ErrorEvent('error', { error }))
+    })
+    const bug = await send({ requestKey: 'isolated-bug-feedback', followup: true, screenshotCount: 1, form: { kind: 'bug',
+      title: '导入反馈案例', module: '导入', description: '请查看隔离测试中的导入故障', steps: '选择原生备份', actual: '窗口停留在旧状态',
+      expected: '读回已知的新状态', includeDiagnostics: true } })
+    expect(bug.state).toBe('awaiting_author')
+    await expect(dialog).toContainText('维护者')
+    await expect(dialog).toContainText('本次附带的脱敏错误记录')
+    expect(submissions).toHaveLength(0)
+    const sendButton = dialog.getByRole('button', { name: '发送反馈', exact: true })
+    const imagePicker = dialog.getByLabel('选择要发送的反馈截图', { exact: false })
+    await expect(sendButton).toBeDisabled()
+    await imagePicker.setInputFiles({ name: 'fake.png', mimeType: 'image/png', buffer: Buffer.from('unrecognized bytes') })
+    await expect(dialog).toContainText('请选择实际格式为 PNG、JPEG、GIF 或 WebP 的截图')
+    await expect(sendButton).toBeDisabled()
+    await imagePicker.setInputFiles({ name: 'private-local-name.png', mimeType: 'image/png', buffer: Buffer.from(fixture.png, 'base64') })
+    await expect(dialog.getByRole('img', { name: '待发送截图 1' })).toBeVisible()
+    await expect(sendButton).toBeDisabled()
+    await dialog.getByRole('checkbox', { name: /接收本条反馈的处理进展/ }).check()
+    await sendButton.click()
+    await waitForOperation(client, bug.operationId!, 'needs_verification')
+    expect(submissions).toHaveLength(1)
+    const actual = submissions[0].body
+    expect(actual).toMatchObject({ kind: 'bug', diagnostics: expect.arrayContaining([expect.objectContaining({
+      details: expect.objectContaining({ code: 'property-access' }),
+    })]) })
+    expect(actual.attachments).toEqual([{ name: 'screenshot-1.png', mime: 'image/png', data: fixture.png }])
+    const { id } = actual
+    expect((await read(id)).result).toMatchObject({ feedbackId: id, state: 'pending' })
+    expect(JSON.stringify((await list()).result)).not.toContain(actual.followup!.token)
+
+    await client.close()
+    await page.reload()
+    client = await connect(page, '授权管理本机反馈')
+    availableProgress = true
+    const refresh = await change('read-the-original-feedback-status', 'refresh', id, await read(id))
+    expect(refresh.state).toBe('awaiting_author')
+    await click('检查进展')
+    await waitForOperation(client, refresh.operationId!, 'completed')
+    expect((await waitForOperation(client, bug.operationId!, 'committed')).result).toMatchObject({ feedbackId: id, state: 'accepted', receiptSource: 'native-followup' })
+    expect(submissions).toHaveLength(1)
+    const first = await read(id)
+    expect(first.result).toMatchObject({ unread: true, readRevision: 0, progress: { revision: 1, message: '原生进展 1' } })
+    const staleRead = await change('refuse-stale-feedback-mark-read', 'mark-read', id, first)
+    expect(staleRead.state).toBe('awaiting_author')
+    revision = 2
+    await page.evaluate(async id => {
+      const path = '/storyforge/src/lib/feedback/followup-service.ts'
+      const { refreshFeedbackEntry } = await import(path) as typeof import('../../src/lib/feedback/followup-service')
+      await refreshFeedbackEntry(id)
+    }, id)
+    await click('标为已读')
+    await waitForOperation(client, staleRead.operationId!, 'conflict')
+    expect(followups.every(row => row.acknowledgment.readRevision === 0)).toBe(true)
+    const mark = await change('mark-only-seen-feedback-revision', 'mark-read', id, await read(id))
+    revision = 3
+    await click('标为已读')
+    expect((await waitForOperation(client, mark.operationId!, 'committed')).result).toMatchObject({
+      feedbackId: id, readRevision: 2, unread: true, progress: { revision: 3 },
+    })
+    expect(followups.at(-1)?.acknowledgment).toEqual({ receivedRevision: 2, readRevision: 2 })
+
+    await page.evaluate(() => Object.defineProperty(navigator, 'onLine', { value: false, configurable: true }))
+    const withdrawal = await change('defer-native-feedback-withdrawal-offline', 'stop-followup', id, await read(id))
+    await click('停止跟进并移除')
+    expect((await waitForOperation(client, withdrawal.operationId!, 'needs_verification')).result).toMatchObject({ feedbackId: id, state: 'revoking' })
+    expect(followups.filter(row => row.revoke)).toHaveLength(0)
+    await page.evaluate(() => Object.defineProperty(navigator, 'onLine', { value: true, configurable: true }))
+    const resumed = await change('verify-original-feedback-withdrawal', 'refresh', id, await read(id))
+    await click('检查进展')
+    await waitForOperation(client, resumed.operationId!, 'completed')
+    expect((await waitForOperation(client, withdrawal.operationId!, 'committed')).result).toMatchObject({ feedbackId: id, state: 'revoked' })
+    expect(followups.filter(row => row.revoke).map(row => row.id)).toEqual([id])
+    expect((await list()).result).toMatchObject({ entries: [] })
+    expect(await page.evaluate(token => !localStorage.getItem('storyforge_feedback_followup_v1')!.includes(token), actual.followup!.token)).toBe(true)
+
+    const featureForm = { kind: 'feature', title: '功能建议案例', module: '作品库', description: '希望保留本机排序方式', expected: '下次打开时恢复上次排序',
+      requestType: '体验优化', workflow: '仅对当前设备生效' }
+    const feature = await send({ requestKey: 'send-feature-without-follow-up', form: featureForm })
+    await click('发送反馈')
+    await waitForOperation(client, feature.operationId!, 'needs_verification')
+    expect(submissions).toHaveLength(2)
+    const changed = await send({ requestKey: 'refuse-different-feedback-retry', form: { ...featureForm, expected: '同步到其他设备' }, recoverOperationId: feature.operationId })
+    await click('发送反馈')
+    await waitForOperation(client, changed.operationId!, 'conflict')
+    expect(submissions).toHaveLength(2)
+    const retry = await send({ requestKey: 'retry-the-exact-native-feedback', form: featureForm, recoverOperationId: feature.operationId })
+    await click('发送反馈')
+    const accepted = await waitForOperation(client, retry.operationId!, 'committed')
+    expect(accepted.result).toMatchObject({ feedbackId: submissions[1].body.id, state: 'accepted', followup: false })
+    expect((await waitForOperation(client, feature.operationId!, 'committed')).result).toEqual(accepted.result)
+    expect(submissions).toHaveLength(3)
+    expect(submissions[1].body).not.toHaveProperty('followup')
+    expect(submissions[2].wire).toBe(submissions[1].wire)
+  } finally { await client.close() }
+})
+
 test('MCP reads the formal open world player and executes scoped native moves and transactions', async ({ page }) => {
   test.setTimeout(180_000)
   await openHome(page)

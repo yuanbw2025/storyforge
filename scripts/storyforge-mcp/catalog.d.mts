@@ -34,7 +34,7 @@ type CreatorMediaPlanInput = { productionId: number; buildId: number; mediaRequi
     source: string; license: string; rightsBasis: TextOpenWorldCreatorMediaRightsBasisV1; rightsNote: string }
     | { mode: 'provider-generate'; maximumCostUsd: number; providerBoundAt?: number } }
 
-export type McpGrantScope = 'library' | 'project-create' | 'project-import' | 'workspace-read' | 'workspace-author' | 'workspace-lifecycle' | 'device-appearance' | 'device-model-config' | 'device-cloud-backup' | 'device-community-works' | 'device-prompt-assets' | 'device-example-play' | 'device-workshop'
+export type McpGrantScope = 'library' | 'project-create' | 'project-import' | 'workspace-read' | 'workspace-author' | 'workspace-lifecycle' | 'device-appearance' | 'device-model-config' | 'device-cloud-backup' | 'device-community-works' | 'device-feedback' | 'device-prompt-assets' | 'device-example-play' | 'device-workshop'
 export const MCP_GRANT_SCOPES: readonly McpGrantScope[]
 
 type RequestKey = { requestKey: string }
@@ -430,6 +430,14 @@ export interface McpToolArguments {
   storyforge_device_community_works_get: { submissionId: string }
   storyforge_device_community_works_action: RequestKey & { submissionId: string; sha256: string; expectedUpdatedAt: string;
     action: { kind: 'withdraw' } | { kind: 'appeal'; reason: string } }
+  storyforge_device_feedback_list: Record<string, never>
+  storyforge_device_feedback_get: { feedbackId: string }
+  storyforge_device_feedback_submit: RequestKey & { screenshotCount?: number; followup?: boolean; recoverOperationId?: string;
+    form: { title: string; module: string; description: string; expected: string; extra?: string } & (
+      { kind: 'bug'; steps: string; actual: string; browser?: string; model?: string; includeDiagnostics?: boolean }
+      | { kind: 'feature'; requestType?: '功能改进' | '新增功能' | '体验优化' | '其他'; workflow?: string; workaround?: string; references?: string }) }
+  storyforge_device_feedback_action: RequestKey & { action: { kind: 'refresh-inbox' }
+    | { kind: 'refresh' | 'mark-read' | 'stop-followup' | 'clear-unavailable'; feedbackId: string; expectedRevision: string } }
   storyforge_device_cloud_backup_status: Record<string, never>
   storyforge_device_cloud_backup_list: { page?: number }
   storyforge_device_cloud_backup_revisions: { backupRef: string }

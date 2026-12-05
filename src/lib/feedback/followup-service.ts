@@ -1,14 +1,23 @@
 import { CLIENT_SUPPORT_URL } from './client-support'
 import { feedbackProgressSchema, type FeedbackRecord } from './followup-contract'
-import { changeFeedback, feedbackSnapshot } from './followup-storage'
+import { acknowledgeFeedbackRevocation, changeFeedback, feedbackSnapshot } from './followup-storage'
 
 const lifetime = 90 * 86400_000
 let refreshing: Promise<void> | undefined
 let storageBlocked = false
-async function request(entry: FeedbackRecord, revoke: boolean) {
+interface FeedbackFollowupOptions {
+  signal?: AbortSignal
+  assertAuthorized?: () => void
+  assertCurrent?: (entry?: FeedbackRecord) => void
+}
+type FeedbackInboxOptions = FeedbackFollowupOptions & { includes: (entry: FeedbackRecord) => boolean }
+type FeedbackCheck = 'updated' | 'revoked' | 'unavailable' | 'unconfirmed'
+
+async function request(entry: FeedbackRecord, revoke: boolean, signal?: AbortSignal) {
+  const timeout = AbortSignal.timeout(10_000)
   return fetch(CLIENT_SUPPORT_URL + '/feedback-followup', {
     method: 'POST', credentials: 'omit', referrerPolicy: 'no-referrer', redirect: 'error', cache: 'no-store',
-    headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(10_000),
+    headers: { 'Content-Type': 'application/json' }, signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
     body: JSON.stringify({ id: entry.id, token: entry.token, revoke,
       acknowledgment: { receivedRevision: entry.progress?.revision ?? 0, readRevision: Math.min(entry.readRevision, entry.progress?.revision ?? 0) } }),
   })
@@ -20,21 +29,22 @@ async function update(id: string, token: string, change: (entry: FeedbackRecord)
     return next ? [next] : []
   }))
 }
-async function check(entry: FeedbackRecord, force: boolean) {
+async function check(entry: FeedbackRecord, force: boolean, options?: FeedbackFollowupOptions): Promise<FeedbackCheck> {
+  options?.assertAuthorized?.()
   const now = Date.now()
   if (entry.createdAt + lifetime <= now) {
-    await update(entry.id, entry.token, row => ({ ...row, state: 'unavailable' })); return
+    await update(entry.id, entry.token, row => ({ ...row, state: 'unavailable' })); return 'unavailable'
   }
-  if (!force && (entry.nextCheckAt > now || entry.failures >= 5 || entry.state === 'unavailable')) return
+  if (!force && (entry.nextCheckAt > now || entry.failures >= 5 || entry.state === 'unavailable')) return 'unconfirmed'
   try {
     const revoking = entry.state === 'revoking'
-    const response = await request(entry, revoking)
+    const response = await request(entry, revoking, options?.signal)
     if (revoking && response.ok) {
-      if (response.ok && (await response.json() as { revoked?: boolean }).revoked !== true) throw new Error('Invalid revocation receipt')
-      await update(entry.id, entry.token, () => null); return
+      if ((await response.json() as { revoked?: boolean }).revoked !== true) throw new Error('Invalid revocation receipt')
+      await acknowledgeFeedbackRevocation(entry.id, entry.token); return 'revoked'
     }
     if (response.status === 404 && entry.state !== 'pending') {
-      await update(entry.id, entry.token, row => row.state === 'revoking' ? row : { ...row, state: 'unavailable' }); return
+      await update(entry.id, entry.token, row => row.state === 'revoking' ? row : { ...row, state: 'unavailable' }); return 'unavailable'
     }
     if (!response.ok) throw new Error('Feedback follow-up unavailable')
     const body = await response.json() as { progress?: unknown }
@@ -44,22 +54,39 @@ async function check(entry: FeedbackRecord, force: boolean) {
       ...row, state: 'active', failures: 0, nextCheckAt: now + 10 * 60_000,
       progress: progress.revision >= (row.progress?.revision ?? 0) ? progress : row.progress,
     })
+    return 'updated'
   } catch {
     await update(entry.id, entry.token, row => ({ ...row, failures: Math.min(5, row.failures + 1), nextCheckAt: now + Math.min(60 * 60_000, 60_000 * 2 ** row.failures) }))
+    return 'unconfirmed'
   }
 }
-export function refreshFeedbacks(force = false): Promise<void> {
-  if (refreshing) return refreshing
+export async function refreshFeedbackEntry(id: string, options?: FeedbackFollowupOptions): Promise<FeedbackCheck> {
+  options?.assertAuthorized?.()
+  if (!navigator.locks?.request || !navigator.onLine) return 'unconfirmed'
+  return navigator.locks.request('storyforge-feedback-poll-v1', { signal: options?.signal }, async () => {
+    options?.assertAuthorized?.()
+    const entry = feedbackSnapshot().entries.find(row => row.id === id)
+    options?.assertCurrent?.(entry)
+    return entry && entry.state !== 'unavailable' ? await check(entry, true, options) : 'unavailable'
+  })
+}
+export function refreshFeedbacks(force = false, options?: FeedbackInboxOptions): Promise<void> {
+  if (!options && refreshing) return refreshing
   if (storageBlocked && !force) return Promise.resolve()
   if (force) storageBlocked = false
-  refreshing = (async () => {
+  const refresh = (async () => {
+    options?.assertAuthorized?.()
     if (!navigator.locks?.request) return
-    if (feedbackSnapshot().entries.some(row => (row.progress?.expiresAt ?? row.createdAt + lifetime) <= Date.now()))
-      await changeFeedback(rows => rows.filter(row => (row.progress?.expiresAt ?? row.createdAt + lifetime) > Date.now()))
+    const includes = (entry: FeedbackRecord) => !options || options.includes(entry)
+    const expired = (entry: FeedbackRecord) => includes(entry) && (entry.progress?.expiresAt ?? entry.createdAt + lifetime) <= Date.now()
+    if (feedbackSnapshot().entries.some(expired)) await changeFeedback(rows => {
+      options?.assertAuthorized?.()
+      return rows.filter(row => !expired(row))
+    })
     if (!navigator.onLine || (!force && document.visibilityState !== 'visible')) return
-    await navigator.locks.request('storyforge-feedback-poll-v1', { ifAvailable: true }, async lock => {
+    await navigator.locks.request('storyforge-feedback-poll-v1', options ? { signal: options.signal } : { ifAvailable: true }, async lock => {
       if (!lock) return
-      const due = feedbackSnapshot().entries.filter(row => row.state !== 'unavailable' && (force || (row.nextCheckAt <= Date.now() && row.failures < 5)))
+      const due = feedbackSnapshot().entries.filter(row => includes(row) && row.state !== 'unavailable' && (force || (row.nextCheckAt <= Date.now() && row.failures < 5)))
         .sort((a, b) => Number(b.state === 'revoking') - Number(a.state === 'revoking') || a.nextCheckAt - b.nextCheckAt).slice(0, 6)
       for (let index = 0; index < due.length; index += 3) {
         if (!navigator.onLine || (!force && document.visibilityState !== 'visible')) break
@@ -67,11 +94,13 @@ export function refreshFeedbacks(force = false): Promise<void> {
         // withdrawal during an await must win over a late progress response.
         await Promise.all(due.slice(index, index + 3).map(async row => {
           const current = feedbackSnapshot().entries.find(entry => entry.id === row.id && entry.token === row.token)
-          if (current) await check(current, force)
+          if (current && includes(current)) await check(current, force, options)
         }))
       }
     })
-  })().catch(error => { storageBlocked = true; throw error }).finally(() => { refreshing = undefined })
+  })()
+  if (options) return refresh
+  refreshing = refresh.catch(error => { storageBlocked = true; throw error }).finally(() => { refreshing = undefined })
   return refreshing
 }
 export function installFeedbackFollowup(onFailure: () => void = () => {}) {
@@ -82,14 +111,29 @@ export function installFeedbackFollowup(onFailure: () => void = () => {}) {
   document.addEventListener('visibilitychange', tick)
   return () => { clearInterval(timer); window.removeEventListener('online', tick); document.removeEventListener('visibilitychange', tick) }
 }
-export async function readFeedbackProgress(id: string) {
-  await changeFeedback(entries => entries.map(row => row.id === id ? { ...row, readRevision: Math.max(row.readRevision, row.progress?.revision ?? 0), nextCheckAt: 0 } : row))
+
+function updateSelectedFeedback(id: string, change: (row: FeedbackRecord) => FeedbackRecord | null, options?: FeedbackFollowupOptions) {
+  return changeFeedback(entries => {
+    options?.assertAuthorized?.()
+    options?.assertCurrent?.(entries.find(row => row.id === id))
+    return entries.flatMap(row => {
+      if (row.id !== id) return [row]
+      const changed = change(row)
+      return changed ? [changed] : []
+    })
+  })
+}
+
+export async function readFeedbackProgress(id: string, options?: FeedbackFollowupOptions) {
+  await updateSelectedFeedback(id, row => ({ ...row, readRevision: Math.max(row.readRevision, row.progress?.revision ?? 0), nextCheckAt: 0 }), options)
+  if (options) return refreshFeedbackEntry(id, { signal: options.signal, assertAuthorized: options.assertAuthorized })
   await refreshFeedbacks(true)
 }
-export async function stopFeedbackFollowup(id: string) {
-  await changeFeedback(entries => entries.map(row => row.id === id ? { ...row, state: 'revoking', failures: 0, nextCheckAt: 0 } : row))
+export async function stopFeedbackFollowup(id: string, options?: FeedbackFollowupOptions) {
+  await updateSelectedFeedback(id, row => ({ ...row, state: 'revoking', failures: 0, nextCheckAt: 0 }), options)
+  if (options) return refreshFeedbackEntry(id, { signal: options.signal, assertAuthorized: options.assertAuthorized })
   await refreshFeedbacks(true)
 }
-export async function removeExpiredFeedback(id: string) {
-  await changeFeedback(entries => entries.filter(row => row.id !== id || row.state !== 'unavailable'))
+export async function removeExpiredFeedback(id: string, options?: FeedbackFollowupOptions) {
+  await updateSelectedFeedback(id, row => row.state === 'unavailable' ? null : row, options)
 }

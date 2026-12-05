@@ -190,6 +190,8 @@ To delete a workspace or one of its works, choose **Authorize deletion in this w
 
 When the community works collection is available, clients can preview selected chapters or reference-book analyses from a longform workspace. Before submitting, the author reviews the exact content, public pen name, license and publication rights in StoryForge. The submission receipt records its moderation status. After signing in to the community account, choose **Authorize community submissions** to check status or approve a withdrawal or appeal.
 
+Choose **Authorize feedback in this browser** to prepare a bug report or feature suggestion and view the local feedback inbox. The author reviews the text, selects screenshots and confirms submission in StoryForge. With follow-up enabled, the same feedback receipt can be checked, marked as read or withdrawn from follow-up. Keep the original operation ID if the outcome of a submission is uncertain.
+
 #### Connect from another device
 
 On the data device, open **Settings → StoryForge MCP** and grant the required access. Pass `STORYFORGE_MCP_ENDPOINT` and `STORYFORGE_MCP_TOKEN` from the copied configuration to the remote service through the local process environment. Remote clients use the HTTPS MCP URL and sign in through your OAuth provider. Closing the authorizing window or revoking access in it stops remote delivery.

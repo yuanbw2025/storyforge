@@ -19,6 +19,14 @@ export function imageFormat(bytes: Uint8Array): FeedbackImage['mime'] | undefine
     && new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(4, true) + 8 === bytes.length) return 'image/webp'
 }
 export function feedbackImageBytes(image: FeedbackImage): number { return Math.floor(image.data.length * 3 / 4) - (image.data.endsWith('==') ? 2 : image.data.endsWith('=') ? 1 : 0) }
+
+export async function readFeedbackImages(files: readonly File[], existing: readonly FeedbackImage[] = []) {
+  if (existing.length + files.length > MAX_FEEDBACK_IMAGES) throw new Error('最多附带 3 张截图。')
+  const totalBytes = existing.reduce((sum, row) => sum + feedbackImageBytes(row), 0) + files.reduce((sum, file) => sum + file.size, 0)
+  if (totalBytes > MAX_FEEDBACK_TOTAL_BYTES) throw new Error('截图合计不能超过 4 MB。')
+  return Promise.all(files.map((file, index) => readFeedbackImage(file, existing.length + index)))
+}
+
 export async function readFeedbackImage(file: File, index: number): Promise<FeedbackImage> {
   if (!file.size || file.size > MAX_FEEDBACK_IMAGE_BYTES) throw new Error('每张截图需在 2 MB 以内，且不能为空。')
   const bytes = new Uint8Array(await file.arrayBuffer())

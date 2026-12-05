@@ -1,17 +1,20 @@
-import { feedbackStoreSchema, type FeedbackRecord } from './followup-contract'
+import { feedbackStoreSchema, type FeedbackRecord, type FeedbackRevocation } from './followup-contract'
 
 export const FEEDBACK_FOLLOWUP_KEY = 'storyforge_feedback_followup_v1'
 export const FEEDBACK_FOLLOWUP_EVENT = 'storyforge-feedback-followup-change'
-type Snapshot = { entries: FeedbackRecord[]; error: string }
+const revocationLifetime = 24 * 60 * 60_000
+type StoredFeedback = ReturnType<typeof feedbackStoreSchema.parse>
+type Snapshot = { entries: FeedbackRecord[]; revocations: FeedbackRevocation[]; error: string }
 let rawCache: string | null | undefined
-let snapshot: Snapshot = { entries: [], error: '' }
+let snapshot: Snapshot = { entries: [], revocations: [], error: '' }
 export function feedbackSnapshot(): Snapshot {
   try {
     const raw = localStorage.getItem(FEEDBACK_FOLLOWUP_KEY)
     if (raw === rawCache) return snapshot
     rawCache = raw
-    snapshot = { entries: raw ? feedbackStoreSchema.parse(JSON.parse(raw)).entries : [], error: '' }
-  } catch { rawCache = undefined; if (!snapshot.error) snapshot = { entries: [], error: '本机反馈记录无法读取，原记录未覆盖。请检查浏览器存储。' } }
+    const stored = raw ? feedbackStoreSchema.parse(JSON.parse(raw)) : undefined
+    snapshot = { entries: stored?.entries ?? [], revocations: stored?.revocations ?? [], error: '' }
+  } catch { rawCache = undefined; if (!snapshot.error) snapshot = { entries: [], revocations: [], error: '本机反馈记录无法读取，原记录未覆盖。请检查浏览器存储。' } }
   return snapshot
 }
 export function subscribeFeedback(listener: () => void) {
@@ -21,16 +24,36 @@ export function subscribeFeedback(listener: () => void) {
   return () => { window.removeEventListener(FEEDBACK_FOLLOWUP_EVENT, listener); window.removeEventListener('storage', storage) }
 }
 /** The dedicated metadata key never contains works, screenshots or operator credentials. */
-export async function changeFeedback(change: (entries: FeedbackRecord[]) => FeedbackRecord[]) {
+async function changeFeedbackStorage(change: (stored: StoredFeedback) => StoredFeedback) {
   if (!navigator.locks?.request) throw new Error('当前环境不支持安全保存反馈跟进。可取消接收进展后提交反馈。')
   await navigator.locks.request('storyforge-feedback-metadata-v1', async () => {
     const raw = localStorage.getItem(FEEDBACK_FOLLOWUP_KEY)
-    const entries = raw ? feedbackStoreSchema.parse(JSON.parse(raw)).entries : []
-    const next = feedbackStoreSchema.parse({ version: 1, entries: change(entries) })
+    const stored = raw ? feedbackStoreSchema.parse(JSON.parse(raw)) : { version: 1 as const, entries: [] }
+    const { revocations, ...changed } = change(stored)
+    const recent = revocations?.filter(row => row.revokedAt + revocationLifetime > Date.now())
+    const next = feedbackStoreSchema.parse({ ...changed, ...(recent?.length ? { revocations: recent } : {}) })
     localStorage.setItem(FEEDBACK_FOLLOWUP_KEY, JSON.stringify(next))
     rawCache = undefined
     window.dispatchEvent(new Event(FEEDBACK_FOLLOWUP_EVENT))
   })
+}
+export function changeFeedback(change: (entries: FeedbackRecord[]) => FeedbackRecord[]) {
+  return changeFeedbackStorage(stored => ({ ...stored, entries: change(stored.entries) }))
+}
+
+/** Save the verified withdrawal and remove its bearer credential in one native storage write. */
+export async function acknowledgeFeedbackRevocation(id: string, token: string) {
+  await changeFeedbackStorage(stored => {
+    if (!stored.entries.some(row => row.id === id && row.token === token && row.state === 'revoking')) return stored
+    const now = Date.now()
+    const recent = (stored.revocations ?? []).filter(row => row.id !== id)
+    return { ...stored, entries: stored.entries.filter(row => row.id !== id || row.token !== token),
+      revocations: [...recent.slice(-49), { id, revokedAt: now }] }
+  })
+}
+
+export function readFeedbackRevocation(id: string) {
+  return feedbackSnapshot().revocations.find(row => row.id === id && row.revokedAt + revocationLifetime > Date.now())
 }
 export function createFeedbackToken() {
   return Array.from(crypto.getRandomValues(new Uint8Array(32)), value => value.toString(16).padStart(2, '0')).join('')

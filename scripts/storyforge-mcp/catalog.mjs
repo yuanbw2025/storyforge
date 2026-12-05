@@ -10,15 +10,16 @@ const appearance = ['device-appearance']
 const modelConfig = ['device-model-config']
 const cloudBackup = ['device-cloud-backup']
 const communityWorks = ['device-community-works']
+const feedback = ['device-feedback']
 const promptAssets = ['device-prompt-assets']
 const examples = ['device-example-play']
 const workshop = ['device-workshop']
-export const MCP_GRANT_SCOPES = Object.freeze([...library, ...creation, ...imports, ...workspace, ...lifecycle, ...appearance, ...modelConfig, ...cloudBackup, ...communityWorks, ...promptAssets, ...examples, ...workshop])
+export const MCP_GRANT_SCOPES = Object.freeze([...library, ...creation, ...imports, ...workspace, ...lifecycle, ...appearance, ...modelConfig, ...cloudBackup, ...communityWorks, ...feedback, ...promptAssets, ...examples, ...workshop])
 const id = z.number().int().min(1).max(Number.MAX_SAFE_INTEGER)
 const exampleId = z.enum(['mist-harbor-avg', 'mist-harbor-adventure', 'salt-ridge', 'tidemark-echo', 'tidemark', 'aphelion'])
 const hash = z.string().regex(/^[a-f0-9]{64}$/)
 const uuid = '[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}'
-const communitySubmissionId = z.string().regex(new RegExp('^' + uuid + '$'))
+const uuidId = z.string().regex(new RegExp('^' + uuid + '$'))
 const communitySelection = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('novel'), chapterIds: z.array(id).min(1).max(4_000),
     includeDescription: z.boolean().optional(), includeGenres: z.boolean().optional() }),
@@ -29,6 +30,18 @@ const communitySelection = z.discriminatedUnion('kind', [
 const opId = z.string().regex(new RegExp('^op_' + uuid + '$'))
 const attachmentId = z.string().regex(new RegExp('^file_' + uuid + '$'))
 const requestKey = z.string().regex(/^[A-Za-z0-9._-]{8,128}$/)
+const feedbackFields = {
+  title: z.string().trim().min(2).max(160), module: z.string().trim().min(1).max(120),
+  description: z.string().trim().min(5).max(5_000), expected: z.string().trim().min(1).max(2_000), extra: z.string().max(2_000).optional(),
+}
+const feedbackForm = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('bug'), ...feedbackFields, steps: z.string().trim().min(1).max(3_000),
+    actual: z.string().trim().min(1).max(2_000), browser: z.string().max(120).optional(), model: z.string().max(160).optional(),
+    includeDiagnostics: z.boolean().optional() }),
+  z.strictObject({ kind: z.literal('feature'), ...feedbackFields, requestType: z.enum(['功能改进', '新增功能', '体验优化', '其他']).optional(),
+    workflow: z.string().max(2_000).optional(), workaround: z.string().max(2_000).optional(), references: z.string().max(2_000).optional() }),
+])
+const feedbackReceipt = { feedbackId: uuidId, expectedRevision: hash }
 const longformDraftRun = { runId: id, expectedLastSequence: id }
 const longformDraftPart = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('outline') }),
@@ -930,12 +943,26 @@ const registry = Object.freeze({
     'Read the latest 50 submission records from the account selected in the native community client.', {}, { readOnlyHint: true, openWorldHint: true }),
   storyforge_device_community_works_get: tool(communityWorks, 'Read the current status of a community submission',
     'Read the current moderation or publication status from the native service using the authorized account.',
-    { submissionId: communitySubmissionId }, { readOnlyHint: true, openWorldHint: true }),
+    { submissionId: uuidId }, { readOnlyHint: true, openWorldHint: true }),
   storyforge_device_community_works_action: tool(communityWorks, 'Withdraw or appeal a community submission',
     'Ask the author to approve a withdrawal or an appeal for the exact submission revision from the native account list.',
-    { requestKey, submissionId: communitySubmissionId, sha256: hash, expectedUpdatedAt: z.string().min(1).max(80),
+    { requestKey, submissionId: uuidId, sha256: hash, expectedUpdatedAt: z.string().min(1).max(80),
       action: z.discriminatedUnion('kind', [z.strictObject({ kind: z.literal('withdraw') }),
         z.strictObject({ kind: z.literal('appeal'), reason: z.string().trim().min(1).max(2_000) })]) },
+    { destructiveHint: true, openWorldHint: true }),
+  storyforge_device_feedback_list: tool(feedback, 'List native feedback follow-ups in this browser',
+    'Read summaries and revisions for the local My Feedback inbox. Follow-up credentials stay in StoryForge.', {}, { readOnlyHint: true }),
+  storyforge_device_feedback_get: tool(feedback, 'Read a native feedback follow-up in this browser',
+    'Read the latest locally verified progress for one receipt and its current read and network status.', { feedbackId: uuidId }, { readOnlyHint: true }),
+  storyforge_device_feedback_submit: tool(feedback, 'Submit a bug report or feature suggestion to StoryForge support',
+    'The author reviews the exact report, selects any screenshots in StoryForge, and separately chooses whether to opt into private follow-up. To retry an unknown submission, provide its original operation ID and the same report.',
+    { requestKey, form: feedbackForm, screenshotCount: z.number().int().min(0).max(3).optional(), followup: z.boolean().optional(),
+      recoverOperationId: opId.optional() }, { destructiveHint: false, openWorldHint: true }),
+  storyforge_device_feedback_action: tool(feedback, 'Check or manage native feedback follow-ups',
+    'The author reviews the original receipts to check progress, mark one revision as read, withdraw its private follow-up, or clear an unavailable record from this browser.',
+    { requestKey, action: z.discriminatedUnion('kind', [z.strictObject({ kind: z.literal('refresh-inbox') }),
+      z.strictObject({ kind: z.literal('refresh'), ...feedbackReceipt }), z.strictObject({ kind: z.literal('mark-read'), ...feedbackReceipt }),
+      z.strictObject({ kind: z.literal('stop-followup'), ...feedbackReceipt }), z.strictObject({ kind: z.literal('clear-unavailable'), ...feedbackReceipt })]) },
     { destructiveHint: true, openWorldHint: true }),
   storyforge_device_cloud_backup_status: tool(cloudBackup, 'Read local GitHub cloud backup settings',
     'Read the native connection, local credential retention, automatic backup preference and settings revision.', {}, { readOnlyHint: true }),

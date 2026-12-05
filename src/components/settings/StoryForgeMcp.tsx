@@ -9,6 +9,7 @@ import { useTranslation } from '../../i18n'
 import { subscribeClientAccount } from '../../lib/account/client-account'
 import { communityClientConfig } from '../../lib/community-works/config'
 import CommunitySnapshotPreview from '../community-works/CommunitySnapshotPreview'
+import { feedbackStageLabels } from '../../lib/feedback/followup-contract'
 import { ACCEPT_ATTR } from '../../lib/doc-parser'
 import { WORKSHOP_PREFERENCES_CHANGED, WORKSHOP_PREVIEW_KEY, workshopPreviewEnabled } from '../../lib/extensions/workshop-preferences'
 import type { TextOpenWorldCreatorBriefAcknowledgementsV1 } from '../../lib/open-world/creator-brief'
@@ -136,6 +137,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_project_cloud_backup_end_waiting: '结束等待本次云备份结果',
   storyforge_community_work_submit: '向社区作品集提交待审稿件',
   storyforge_device_community_works_action: '撤回或申诉社区投稿',
+  storyforge_device_feedback_submit: '向 StoryForge 维护者发送反馈',
+  storyforge_device_feedback_action: '管理本机反馈进展',
   storyforge_device_cloud_backup_restore: '从 GitHub 账户恢复备份为新工作区',
   storyforge_device_cloud_backup_control: '更改本机 GitHub 云备份设置',
   storyforge_project_snapshot_create: '在版本历史创建手动快照',
@@ -595,6 +598,7 @@ const LOCAL_GRANT_TITLES: Partial<Record<McpGrantScope, { zh: string; en: string
   'device-model-config': { zh: '本机模型连接与预设', en: 'Local model connections and presets' },
   'device-cloud-backup': { zh: 'GitHub 云备份账户与本机设置', en: 'GitHub backup account and local settings' },
   'device-community-works': { zh: '当前社区作品集账号的投稿', en: 'Submissions for the current community account' },
+  'device-feedback': { zh: '本机反馈与处理进展', en: 'Feedback and follow-up in this browser' },
   'device-prompt-assets': { zh: '本机提示词模板与实验工作流', en: 'Local prompt templates and experiments' },
   'device-example-play': { zh: '本机内置作品游玩', en: 'Local built-in games' },
   'device-workshop': { zh: '本机工坊与已安装的插件包', en: 'Local Workshop and installed plugin packages' },
@@ -1189,6 +1193,47 @@ function LongformCandidateApproval({ review, zh }: { review: NonNullable<McpAppr
   </div>
 }
 
+const FEEDBACK_ACTION_BUTTONS = {
+  'refresh-inbox': { zh: '检查收件箱进展', en: 'Check inbox progress' },
+  refresh: { zh: '检查进展', en: 'Check progress' },
+  'mark-read': { zh: '标为已读', en: 'Mark as read' },
+  'stop-followup': { zh: '停止跟进并移除', en: 'Stop and remove follow-up' },
+  'clear-unavailable': { zh: '清除本机记录', en: 'Clear local record' },
+}
+
+function FeedbackReportPreview({ review, zh }: { review: NonNullable<McpApproval['feedbackReport']>; zh: boolean }) {
+  const { contents } = review
+  const details = contents.details
+  const bug = contents.kind === 'bug'
+  const fields = [
+    [zh ? '涉及模块' : 'Module', details?.module],
+    [bug ? (zh ? '问题描述' : 'Problem') : (zh ? '建议与使用场景' : 'Suggestion and use case'), contents.description],
+    [zh ? '复现步骤' : 'Steps to reproduce', contents.steps],
+    [zh ? '实际结果' : 'Actual outcome', details?.actual],
+    [zh ? '期望结果' : 'Expected outcome', contents.expected],
+    [zh ? '浏览器及版本' : 'Browser and version', details?.browser],
+    [zh ? '模型' : 'Model', details?.model],
+    [zh ? '建议类型' : 'Suggestion type', details?.requestType],
+    [zh ? '期望的使用方式' : 'Proposed workflow', details?.workflow],
+    [zh ? '目前的替代办法' : 'Current workaround', details?.workaround],
+    [zh ? '参考产品或案例' : 'References', details?.references],
+    [zh ? '补充信息' : 'Additional information', details?.extra],
+  ]
+  return <div className="space-y-2">
+    <p>{zh ? '接收方为 StoryForge 维护者。请检查文字和截图中的私人信息。' : 'StoryForge maintainers receive this report. Check the text and screenshots for private information.'}</p>
+    <p className="break-all">{review.destination}</p>
+    <h3 className="font-medium">{bug ? (zh ? '报告 Bug' : 'Bug report') : (zh ? '功能建议' : 'Feature suggestion')} · {contents.title}</h3>
+    {review.originalFeedbackId && <p>{zh ? '原反馈回执' : 'Original feedback receipt'} · {review.originalFeedbackId}</p>}
+    <dl>{fields.filter(([, value]) => value).map(([label, value]) => <div key={label} className="mt-2">
+      <dt className="font-medium">{label}</dt><dd className="whitespace-pre-wrap break-words">{value}</dd>
+    </div>)}</dl>
+    <p>{contents.client.build} · {contents.client.platform} · {contents.client.distribution}</p>
+    {contents.diagnostics && <details><summary>{zh ? '预览本次附带的脱敏错误记录' : 'Preview redacted diagnostics'} · {contents.diagnostics.length}</summary>
+      <pre className="max-h-48 overflow-auto whitespace-pre-wrap">{JSON.stringify(contents.diagnostics, null, 2)}</pre>
+    </details>}
+  </div>
+}
+
 function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; app: McpApplication; onReview: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [error, setError] = useState('')
@@ -1196,6 +1241,8 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
   const [visualInspectionConfirmed, setVisualInspectionConfirmed] = useState(false)
   const [referenceRightsConfirmed, setReferenceRightsConfirmed] = useState(false)
   const [communityRightsConfirmed, setCommunityRightsConfirmed] = useState(false)
+  const [feedbackFollowupConfirmed, setFeedbackFollowupConfirmed] = useState(false)
+  const feedbackImages = approval.feedbackImages ?? []
   const [extensionToolToken, setExtensionToolToken] = useState('')
   const [githubConnectionDraft, setGitHubConnectionDraft] = useState<McpGitHubConnectionDraft>({ token: '', rememberOnDevice: false })
   const cloudBackupChange = approval.cloudBackupControl?.change
@@ -2687,6 +2734,41 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       <p className="break-all">SHA-256 <code>{approval.communityAction.row.sha256}</code></p>
       {approval.communityAction.action.kind === 'appeal' && <p className="whitespace-pre-wrap">{approval.communityAction.action.reason}</p>}
     </div>}
+    {approval.feedbackReport && <div className="mt-2 space-y-3 text-sm">
+      <FeedbackReportPreview review={approval.feedbackReport} zh={zh} />
+      {approval.feedbackReport.screenshotCount > 0 && <>
+        <label className="block">{zh ? '选择要发送的反馈截图' : 'Select screenshots to send'} · {feedbackImages.length}/{approval.feedbackReport.screenshotCount}
+          <input className="block" type="file" multiple accept="image/png,image/jpeg,image/gif,image/webp"
+            disabled={reading || feedbackImages.length === approval.feedbackReport.screenshotCount} onChange={event => {
+              const files = Array.from(event.target.files ?? [])
+              event.target.value = ''
+              if (!files.length) return
+              setError('')
+              setReading(true)
+              void app.addFeedbackImages(approval.operationId, files)
+                .catch(cause => setError(cause instanceof Error ? cause.message : (zh ? '截图读取失败。' : 'Could not read the screenshots.')))
+                .finally(() => setReading(false))
+            }} />
+        </label>
+        <ul className="flex flex-wrap gap-2">{feedbackImages.map((image, index) => <li key={`${image.name}-${index}`} className="max-w-44 rounded border border-border p-2">
+          <img src={`data:${image.mime};base64,${image.data}`} alt={zh ? `待发送截图 ${index + 1}` : `Screenshot ${index + 1} to send`} className="max-h-28 max-w-full object-contain" />
+          <button type="button" className="lf-action" disabled={reading} onClick={() => {
+            try { app.removeFeedbackImage(approval.operationId, index) } catch { setError(zh ? '操作已不可用。' : 'The operation is unavailable.') }
+          }}>{zh ? `移除截图 ${index + 1}` : `Remove screenshot ${index + 1}`}</button>
+        </li>)}</ul>
+      </>}
+      {approval.feedbackReport.followup && <label className="flex items-start gap-2">
+        <input type="checkbox" checked={feedbackFollowupConfirmed} onChange={event => setFeedbackFollowupConfirmed(event.target.checked)} />
+        {zh ? '接收本条反馈的处理进展，凭据保存在当前浏览器。' : 'Receive progress on this report and keep its credential in this browser.'}
+      </label>}
+    </div>}
+    {approval.feedbackAction && <div className="mt-2 space-y-2 break-words text-sm">
+      <p>{FEEDBACK_ACTION_BUTTONS[approval.feedbackAction.action.kind][zh ? 'zh' : 'en']}</p>
+      <ul>{approval.feedbackAction.records.map(row => <li key={row.feedbackId}>
+        {row.title} · {row.stage && zh ? feedbackStageLabels[row.stage] : row.stage ?? row.state} · {row.feedbackId}
+      </li>)}</ul>
+      {approval.feedbackAction.progress && <p className="whitespace-pre-wrap">{approval.feedbackAction.progress.message}</p>}
+    </div>}
     {approval.snapshot && <div className="mt-2 space-y-1 break-words text-sm">
       <p><strong>{approval.snapshot.label}</strong></p>
       {approval.snapshot.createdAt != null && <p>{new Date(approval.snapshot.createdAt).toLocaleString(zh ? 'zh-CN' : 'en')}
@@ -2845,6 +2927,8 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       <button type="button" className="lf-action lf-action-primary" disabled={reading || Boolean(filePicker && !approval.file) ||
         (choosingReferenceSource && !referenceRightsConfirmed) ||
         (Boolean(approval.communitySubmission) && !communityRightsConfirmed) ||
+        (approval.feedbackReport && (feedbackImages.length !== approval.feedbackReport.screenshotCount ||
+          approval.feedbackReport.followup && !feedbackFollowupConfirmed)) ||
         (choosingFolder && approval.folderBinding?.selectedName === undefined) ||
         (restoringFolder && (!approval.folderRestore || approval.folderRestore.alreadyExists)) ||
         (productionReview?.visualInspection === true && !visualInspectionConfirmed) ||
@@ -2868,7 +2952,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
           repair: creatorRepairAcknowledged,
           edit: { warningCodes: creatorWarnings, possibleCharge: creatorPossibleCharge },
         }, modelConnectionDraft, referenceRightsConfirmed, extensionToolToken || undefined, connectingGitHub ? githubConnectionDraft : undefined,
-          communityRightsConfirmed)
+          communityRightsConfirmed, feedbackFollowupConfirmed)
           .catch(() => setError(zh ? '操作已不可用。' : 'The operation is unavailable.'))
           if (extensionToolToken) setExtensionToolToken('')
           if (connectingGitHub) setGitHubConnectionDraft({ token: '', rememberOnDevice: false }) }}>
@@ -2877,6 +2961,8 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
             : approval.communitySubmission ? (zh ? '确认投稿' : 'Submit for review')
             : approval.communityAction ? (approval.communityAction.action.kind === 'withdraw'
               ? (zh ? '确认撤回投稿' : 'Withdraw submission') : (zh ? '确认提交申诉' : 'Submit appeal'))
+            : approval.feedbackReport ? (zh ? '发送反馈' : 'Send feedback')
+            : approval.feedbackAction ? FEEDBACK_ACTION_BUTTONS[approval.feedbackAction.action.kind][zh ? 'zh' : 'en']
             : approval.extensionChange ? EXTENSION_CHANGE_BUTTONS[approval.extensionChange.kind][zh ? 'zh' : 'en']
             : approval.extensionRecord ? (zh ? '披露记录 JSON' : 'Disclose record JSON')
             : approval.extensionTool ? EXTENSION_TOOL_BUTTONS[approval.extensionTool.kind][zh ? 'zh' : 'en']
@@ -3262,6 +3348,9 @@ export function StoryForgeMcpSettings({ project }: { project?: Project | null })
         {communityClientConfig() && <button type="button" className="lf-action" disabled={busy} onClick={() => { void context.open('device-community-works') }}>
           {zh ? '授权管理社区作品集投稿' : 'Authorize community submissions'}
         </button>}
+        <button type="button" className="lf-action" disabled={busy} onClick={() => { void context.open('device-feedback') }}>
+          {zh ? '授权管理本机反馈' : 'Authorize feedback in this browser'}
+        </button>
         <button type="button" className="lf-action" disabled={busy} onClick={() => { void context.open('device-prompt-assets') }}>
           {zh ? '授权管理本机提示词模板与工作流' : 'Authorize local prompt assets'}
         </button>
