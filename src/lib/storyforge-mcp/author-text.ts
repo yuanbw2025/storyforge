@@ -66,11 +66,13 @@ export async function previewMcpChapterSave(owner: Owner, input: SaveChapter) {
     path: workPath(owner, 'chapters-list') + '&chapter=' + chapter.outlineNodeId }
 }
 
-export async function readMcpSnapshotAuthorProof(owner: Owner, operationId: string) {
+export async function readMcpSnapshotAuthorProof(owner: Owner, operationId: string, matchesAlias?: (receipt: SnapshotAuthorEditReceiptV1) => boolean) {
   const { projectId, worldId, workId } = owner.scope
-  const snapshot = await db.snapshots.where('projectId').equals(projectId).filter(row =>
-    row.type === 'manual' && row.authorEditReceipt?.operationId === operationId &&
-    row.authorEditReceipt.worldId === worldId && row.authorEditReceipt.workId === workId).first()
+  const snapshot = await db.snapshots.where('projectId').equals(projectId).filter(row => {
+    const receipt = row.authorEditReceipt
+    return row.type === 'manual' && receipt?.worldId === worldId && receipt.workId === workId
+      && (receipt.operationId === operationId || matchesAlias?.(receipt) === true)
+  }).first()
   if (!snapshot?.id || !snapshot.authorEditReceipt || !/^[a-f0-9]{64}$/.test(snapshot.authorEditReceipt.postStateHash)) return undefined
   return { snapshotId: snapshot.id, receipt: snapshot.authorEditReceipt }
 }

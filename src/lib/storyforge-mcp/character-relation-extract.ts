@@ -3,9 +3,10 @@ import { useAIConfigStore } from '../../stores/ai-config'
 import { useCharacterStore } from '../../stores/character'
 import { useCharacterRelationStore } from '../../stores/character-relation'
 import {
-  adoptCharacterRelationshipCandidateV1, CHARACTER_RELATIONSHIP_STEP_ID_V1, generateCharacterRelationshipCandidateV1,
+  adoptCharacterRelationshipCandidateV1, CHARACTER_RELATIONSHIP_MODEL_CATEGORY_V1, CHARACTER_RELATIONSHIP_STEP_ID_V1, generateCharacterRelationshipCandidateV1,
   readAdoptedCharacterRelationshipsV1, readCharacterRelationshipBaselineV1, readCharacterRelationshipRunV1,
   readPendingCharacterRelationshipCandidateV1, rejectCharacterRelationshipCandidateV1, type CharacterRelationshipAuthorityV1,
+  type CharacterRelationshipDecisionProjectionV1,
 } from '../agent/run/character-relationship-durable'
 import { hashCanonicalValueInTransactionV1 as hash } from '../agent/run/hash'
 import { captureWorkspaceContentRevisionV1 } from '../authoring/content-revision'
@@ -17,7 +18,7 @@ import { readMcpRelationWorldGroup } from './character-relations'
 import { readMcpOriginalResponses } from './master-authoring'
 import { assertMcpModelUnchanged, type captureMcpModel } from './model'
 
-export const characterRelationModelCategory = 'relation.extract'
+export const characterRelationModelCategory = CHARACTER_RELATIONSHIP_MODEL_CATEGORY_V1
 type Owner = WorkspaceOwnershipResolution
 type Start = McpToolArguments['storyforge_character_relation_extract_start']
 type Read = McpToolArguments['storyforge_character_relation_extract_read']
@@ -129,10 +130,11 @@ export async function previewMcpRelationExtractionDecision(owner: Owner, input: 
   return { review, indexes }
 }
 
-export async function decideMcpRelationExtraction(owner: Owner, auth: McpAuthorization, input: Change, operationId: string) {
+export async function decideMcpRelationExtraction(owner: Owner, auth: McpAuthorization, input: Change, operationId: string,
+  projection?: CharacterRelationshipDecisionProjectionV1) {
   const { indexes } = await previewMcpRelationExtractionDecision(await readAuthorizedWorkspace(auth), input)
   const decisionOperation = input.decision.kind === 'resume' ? input.decision.originalOperationId : operationId
-  const authority: CharacterRelationshipAuthorityV1 = { expectedLastSequence: input.expectedLastSequence, authorOperation: fingerprint(decisionOperation),
+  const authority: CharacterRelationshipAuthorityV1 = { expectedLastSequence: input.expectedLastSequence, authorOperation: fingerprint(decisionOperation), projection,
     async assertCurrent(transaction) {
       if (transaction) guardMcpTransaction(auth, transaction)
       await assertWorkspaceCommitAuthority(auth, transaction)

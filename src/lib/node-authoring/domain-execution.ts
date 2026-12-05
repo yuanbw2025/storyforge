@@ -398,10 +398,11 @@ async function executeCharacterRelation(input: DomainExecutionInput): Promise<Do
   const generated = await generateCharacterRelationshipCandidateV1({
     scope,
     worldGroupId: input.worldGroupId,
-    aiConfig: { ...input.aiConfig, ...generationOverrides(input.node, input.inputs) },
+    aiConfig: characterRelationshipAuthoringConfigV1(input.aiConfig, input.node, input.inputs),
     authorRequest: configText(input.node, 'request'),
     assertBeforeDispatch: input.assertResumeSourcesCurrent,
-    signal: input.assertResumeSourcesCurrent ? input.signal : undefined,
+    authorizeModelDispatch: input.authorizeFieldDispatch && (config => input.authorizeFieldDispatch!(config, 0)),
+    signal: input.assertResumeSourcesCurrent || input.authorizeFieldDispatch ? input.signal : undefined,
   })
   const binding = await domainBinding(input)
   const output = JSON.stringify(generated.candidate, null, 2)
@@ -419,6 +420,10 @@ async function executeCharacterRelation(input: DomainExecutionInput): Promise<Do
       candidateCount: generated.candidate.relations.length,
     },
   }
+}
+
+export function characterRelationshipAuthoringConfigV1(config: AIConfig, node: AuthoringNodeInstance, inputs: AuthoringInputEnvelope[]): AIConfig {
+  return { ...config, ...generationOverrides(node, inputs) }
 }
 
 function generationOverrides(node: AuthoringNodeInstance, inputs: AuthoringInputEnvelope[]) {

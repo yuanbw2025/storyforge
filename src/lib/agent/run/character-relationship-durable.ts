@@ -1,10 +1,11 @@
-import Dexie, { type Transaction } from 'dexie'
+import Dexie, { type Table, type Transaction } from 'dexie'
 import { modelDispatchWasCancelledV1, ModelDispatchGuardRejectedV1 } from '../../ai/codex-transport'
 import { db } from '../../db/schema'
 import type { AgentRunRecord, AIConfig, Character, CharacterRelation, ChatMessage, WorkspaceScope } from '../../types'
-import { chat, type ChatResult } from '../../ai/client'
+import { chat, resolveRequestConfig, type ChatResult } from '../../ai/client'
 import { assembleContext } from '../../registry/assemble-context'
 import { adopt } from '../../registry/adopt'
+import type { AdoptResult } from '../../registry/types'
 import { projectScopedTables } from '../../registry/lifecycle'
 import { readOwnedRows, readWorkContentRevisionRowsInTransactionV1, scopeTransactionTables } from '../../workspace/scope'
 import { usePromptStore } from '../../../stores/prompt'
@@ -30,6 +31,7 @@ import { recordCreationModelRequestV1, recordCreationModelResponseV1, recordUnav
 
 export const CHARACTER_RELATIONSHIP_STEP_ID_V1 = 'character:relationships' as const
 export const CHARACTER_RELATIONSHIP_VERIFIER_SET_V1 = 'character-relationships-terminal-v1' as const
+export const CHARACTER_RELATIONSHIP_MODEL_CATEGORY_V1 = 'relation.extract' as const
 const SOURCE_KEYS = ['characters', 'characterRelations', 'outlineSummaries', 'writtenChapters'] as const
 const RELATION_TYPES = new Set(['family', 'lover', 'friend', 'rival', 'enemy', 'master', 'student', 'ally', 'subordinate', 'other'])
 
@@ -73,6 +75,15 @@ export interface CharacterRelationshipAuthorityV1 {
   expectedLastSequence: number
   authorOperation: string
   assertCurrent: (transaction?: Transaction) => Promise<void>
+  projection?: CharacterRelationshipDecisionProjectionV1
+}
+
+export type CharacterRelationshipProjectionChangeV1 = { runId: number; candidateHash: string } & (
+  { decision: 'adopt'; adopted: AdoptResult; rows: CharacterRelation[] } | { decision: 'reject' })
+
+export interface CharacterRelationshipDecisionProjectionV1 {
+  tables: readonly Table[]
+  record(change: CharacterRelationshipProjectionChangeV1, transaction: Transaction): Promise<void>
 }
 
 type RunAI = (messages: ChatMessage[]) => Promise<string>
@@ -292,6 +303,7 @@ export async function generateCharacterRelationshipCandidateV1(input: {
   aiConfig?: AIConfig
   authorRequest?: string
   assertBeforeDispatch?: () => Promise<void>
+  authorizeModelDispatch?: (config: AIConfig) => Promise<void>
   onRunPrepared?: (runId: number) => Promise<void>
   signal?: AbortSignal
 }): Promise<CharacterRelationshipCandidateRunV1> {
@@ -315,7 +327,7 @@ export async function generateCharacterRelationshipCandidateV1(input: {
   snapshot = await append(input.scope, snapshot, 'context.assembled', {
     stepId: CHARACTER_RELATIONSHIP_STEP_ID_V1, attempt: 1, manifestHash: manifest.manifestHash,
   })
-  const tpl = usePromptStore.getState().getActive('relation.extract')
+  const tpl = usePromptStore.getState().getActive(CHARACTER_RELATIONSHIP_MODEL_CATEGORY_V1)
   const { messages } = renderPrompt(tpl, {
     projectName: (await db.works.get(input.scope.workId))?.title ?? '未命名作品',
     characterList: assembled.segments.find(segment => segment.label === '角色档案')?.content ?? '',
@@ -331,16 +343,23 @@ export async function generateCharacterRelationshipCandidateV1(input: {
     attempt: 1, contextManifestHash: manifest.manifestHash, messages })
   snapshot = model.snapshot
   let raw: string
-  const dispatchResult: ChatResult = { beforeModelDispatch: input.assertBeforeDispatch }
+  const route = { category: CHARACTER_RELATIONSHIP_MODEL_CATEGORY_V1, projectId: input.scope.projectId }
+  const authorizeModelDispatch = input.authorizeModelDispatch
+  const resolution = authorizeModelDispatch && input.aiConfig && !input.runAI ? resolveRequestConfig(input.aiConfig, route) : undefined
+  const dispatchResult: ChatResult = { beforeModelDispatch: authorizeModelDispatch ? async () => {
+    if (!resolution) throw new Error('没有可核验的原生关系模型路由。')
+    await input.assertBeforeDispatch?.()
+    await authorizeModelDispatch(resolution.config)
+  } : input.assertBeforeDispatch }
   try {
+    if (input.runAI && authorizeModelDispatch) throw new Error('授权的原生关系节点需要可核验的模型连接。')
     if (input.runAI && input.assertBeforeDispatch) {
       try { await input.assertBeforeDispatch() }
       catch (cause) { throw new ModelDispatchGuardRejectedV1(cause) }
     }
     raw = await (input.runAI
       ? input.runAI(messages)
-      : chat(messages, input.aiConfig!, { category: 'relation.extract', projectId: input.scope.projectId },
-        input.signal, dispatchResult))
+      : chat(messages, input.aiConfig!, route, input.signal, dispatchResult, undefined, resolution))
   } catch (cause) {
     const observation = await recordUnavailableCreationResponseV1({ snapshot, request: model.request, result: dispatchResult, error: cause })
     snapshot = observation.snapshot
@@ -507,7 +526,7 @@ export async function adoptCharacterRelationshipCandidateV1(input: {
         currentState = await baseline(input.scope, snapshot.run.worldGroupId ?? null, transaction)
         if (currentState.rosterHash !== candidate.rosterHash || currentState.relationHash !== candidate.relationHash) throw new Error('角色或关系基线已变化。')
       }
-      await adopt({
+      const adopted = await adopt({
         projectId: input.scope.projectId, scope: input.scope, target: 'characterRelations', mode: 'add-many',
         data: selected.map(relation => ({
           fromCharacterId: relation.fromCharacterId, toCharacterId: relation.toCharacterId,
@@ -517,9 +536,11 @@ export async function adoptCharacterRelationshipCandidateV1(input: {
       }, transaction && { transaction, bindCharacterRelationshipsTransaction: true })
       currentState = await baseline(input.scope, snapshot.run.worldGroupId ?? null, transaction)
       formal = currentState.relations
+      const selectedRows: CharacterRelation[] = []
       for (const relation of selected) {
         const row = formal.find(currentRow => exactAdoptedRelation(relation, currentRow))
         if (!row) throw new Error('角色关系正式写入终验失败。')
+        selectedRows.push(row)
         await syncRelationToCharacterFields({ projectId: input.scope.projectId, scope: input.scope, relation: row, characters: currentState.characters }, transaction)
         if (transaction) {
           const refreshed = (await transaction.table<Character, number>('characters').bulkGet([row.fromCharacterId, row.toCharacterId]))
@@ -532,11 +553,14 @@ export async function adoptCharacterRelationshipCandidateV1(input: {
       await input.onDurableBoundary?.('formal.written', snapshot)
       if (!transaction || !authority) return append(input.scope, snapshot, 'adoption.committed', payload)
       const next = await appendRelationshipDecision(transaction, snapshot, 'adoption.committed', payload)
+      await authority.projection?.record({ decision: 'adopt', runId: snapshot.run.id, candidateHash: candidate.candidateHash,
+        adopted, rows: selectedRows }, transaction)
       await authority.assertCurrent(transaction)
       return next
     }
     snapshot = authority
-      ? await db.transaction('rw', scopeTransactionTables(...projectScopedTables().map(spec => spec.table)), transaction => Dexie.waitFor(writeFormal(transaction)))
+      ? await db.transaction('rw', scopeTransactionTables(...projectScopedTables().map(spec => spec.table), ...(authority.projection?.tables ?? [])),
+        transaction => Dexie.waitFor(writeFormal(transaction)))
       : await writeFormal()
     adoptionHash = nextAdoptionHash
     await input.onDurableBoundary?.('adoption.committed', snapshot)
@@ -586,11 +610,12 @@ export async function rejectCharacterRelationshipCandidateV1(input: {
     snapshot = await append(input.scope, snapshot, 'confirmation.recorded', payload)
     return append(input.scope, snapshot, 'run.cancelled', { reason: 'author-rejected-character-relationships' })
   }
-  return db.transaction('rw', scopeTransactionTables(db.agentRuns, db.agentRunEvents), async transaction => {
+  return db.transaction('rw', scopeTransactionTables(db.agentRuns, db.agentRunEvents, ...(authority.projection?.tables ?? [])), async transaction => {
     await authority.assertCurrent(transaction)
     await assertRelationshipWriteHead(transaction, snapshot, input.scope)
     const confirmed = await appendRelationshipDecision(transaction, snapshot, 'confirmation.recorded', payload)
     const rejected = await appendRelationshipDecision(transaction, confirmed, 'run.cancelled', { reason: `author-rejected-character-relationships:${authority.authorOperation}` })
+    await authority.projection?.record({ decision: 'reject', runId: snapshot.run.id, candidateHash: candidate.candidateHash }, transaction)
     await authority.assertCurrent(transaction)
     return rejected
   })

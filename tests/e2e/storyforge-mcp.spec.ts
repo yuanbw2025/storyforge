@@ -12522,6 +12522,183 @@ test('MCP extracts native relationships from an authorized World group and resum
   } finally { await client.close() }
 })
 
+test('MCP runs and decides the native relationship node with recoverable World writes', async ({ page }) => {
+  test.setTimeout(90_000)
+  const baseUrl = 'https://node-relationships-mcp.invalid/v1'
+  const model = 'native-relations-node-fixture'
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'relation-node-fixture-only',
+      model, baseUrl, temperature: 0, maxTokens: 4096 }))
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 64_000)
+  await openHome(page)
+  const { projectId } = await createFixture(page, 'independent-work', '分组角色关系的节点')
+  const fixture = await page.evaluate(async projectId => {
+    const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+    const { updateWorkspace } = await load<typeof import('../../src/lib/workspace/works')>('/storyforge/src/lib/workspace/works.ts')
+    const { resolveScopeLike } = await load<typeof import('../../src/lib/workspace/scope')>('/storyforge/src/lib/workspace/scope.ts')
+    const { useWorldGroupStore } = await load<typeof import('../../src/stores/world-group')>('/storyforge/src/stores/world-group.ts')
+    const { useCharacterStore } = await load<typeof import('../../src/stores/character')>('/storyforge/src/stores/character.ts')
+    const { useNodeFlowStore } = await load<typeof import('../../src/stores/node-flow')>('/storyforge/src/stores/node-flow.ts')
+    const { AUTHORING_NODE_BY_ID, instantiateAuthoringNode } = await load<typeof import('../../src/lib/node-authoring/catalog')>('/storyforge/src/lib/node-authoring/catalog.ts')
+    const { emptyAuthoringGraph } = await load<typeof import('../../src/lib/node-authoring/contracts')>('/storyforge/src/lib/node-authoring/contracts.ts')
+    const scope = await resolveScopeLike(projectId)
+    await updateWorkspace(projectId, { enableMultiWorld: true })
+    const createGroup = (name: string, order: number) => useWorldGroupStore.getState().createGroup({ projectId, name, description: '', type: 'custom', order }, scope)
+    const groupId = await createGroup('本组北岸', 1), otherGroupId = await createGroup('另一岸', 2)
+    const addCharacter = (name: string, homeWorldGroupId: number) => useCharacterStore.getState().addCharacter({ projectId, name, homeWorldGroupId,
+      roleWeight: 'main', moralAxis: 'good', orderAxis: 'neutral', shortDescription: '', appearance: '', personality: '', background: '',
+      motivation: '', abilities: '', relationships: '', arc: '' })
+    const a = await addCharacter('北岸守灯人', groupId), b = await addCharacter('北岸摆渡人', groupId), outsider = await addCharacter('另一岸的乘客', otherGroupId)
+    const relation = instantiateAuthoringNode(AUTHORING_NODE_BY_ID.get('character.relation')!, 0, 'native-world-relationships')
+    relation.config.request = '只提取北岸原人物之间有明确依据的关系。'
+    const temperature = instantiateAuthoringNode(AUTHORING_NODE_BY_ID.get('control.temperature')!, 1, 'native-world-relationship-temperature')
+    temperature.config.value = 0.4
+    const flowId = await useNodeFlowStore.getState().createFlow(scope, groupId, { graph: { ...emptyAuthoringGraph(), nodes: [relation, temperature], edges: [
+      { id: 'relationship-temperature-edge', sourceNodeId: temperature.id, sourcePortId: temperature.outputs[0].id,
+        targetNodeId: relation.id, targetPortId: 'temperature' },
+    ] } })
+    return { a, b, outsider, groupId, flowId, nodeId: relation.id }
+  }, projectId)
+  const raw = '\r\n ' + JSON.stringify([{ char1: '北岸守灯人', char2: '北岸摆渡人', type: 'ally', label: '轮班护航',
+    description: '他们安排轮班引导北岸船队。', bidirectional: true }], null, 2) + '\r\n '
+  let calls = 0
+  await page.route(baseUrl + '/chat/completions', async route => {
+    const wire = route.request().postDataJSON()
+    expect(wire).toMatchObject({ model, temperature: 0.4 })
+    expect(JSON.stringify(wire.messages)).toContain('北岸守灯人')
+    expect(JSON.stringify(wire.messages)).toContain('新近确认的北岸船队档案')
+    expect(JSON.stringify(wire.messages)).not.toContain('另一岸的乘客')
+    calls += 1
+    await route.fulfill({ json: { choices: [{ message: { content: raw }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 55, completion_tokens: 55, total_tokens: 110 } } })
+  })
+  await page.goto('./home/settings?project=' + projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const { flowId, nodeId } = fixture
+  try {
+    const flow = ((await invoke(client, 'node_flow_list')).result?.flows as { flowId: number; expectedRevision: string }[]).find(row => row.flowId === flowId)!
+    const runRequest = { flowId, expectedRevision: flow.expectedRevision, targetNodeId: nodeId }
+    const plan = await invoke(client, 'node_run_plan', runRequest)
+    expect(plan.result).toMatchObject({ authorizedModelExecution: true, estimatedMaxAiCalls: 1, modelNodes: [nodeId] })
+    const start = (requestKey: string) => invoke(client, 'node_run_model_start', { ...runRequest, planHash: plan.result?.planHash, requestKey })
+    const stale = await start('stale-authorized-node-relationship-source')
+    expect(stale.state).toBe('awaiting_author')
+    await expect(dialog).toContainText('北岸守灯人')
+    await expect(dialog).toContainText(model)
+    await page.evaluate(async characterId => {
+      const path = '/storyforge/src/stores/character.ts'
+      const { useCharacterStore } = await import(path) as typeof import('../../src/stores/character')
+      await useCharacterStore.getState().updateCharacter(characterId, { shortDescription: '新近确认的北岸船队档案' })
+    }, fixture.a)
+    await approve()
+    await waitForOperation(client, stale.operationId!, 'conflict')
+    expect(calls).toBe(0)
+    const generating = await start('generate-original-native-relationship-node')
+    expect(generating.state).toBe('awaiting_author')
+    await approve()
+    const generated = await waitForOperation(client, generating.operationId!, 'candidate_ready')
+    const candidateRequest = { flowId, runId: generated.result?.runId, nodeId, expectedRevision: generated.result?.expectedRevision }
+    const candidate = (await invoke(client, 'node_candidate_get', candidateRequest)).result!
+    const producer = candidate.relationshipCandidate as { runId: number; candidateHash: string }
+    const native = (await invoke(client, 'character_relation_extract_get', { runId: producer.runId })).result!
+    expect(native).toMatchObject({ ...producer, worldGroupId: fixture.groupId, count: 1, confirmation: null })
+    const responseHash = (native.originalResponses as { responseHash: string }[])[0].responseHash
+    const reading = await invoke(client, 'character_relation_extract_read', { runId: producer.runId, expectedLastSequence: native.lastSequence,
+      requestKey: 'disclose-node-native-relationship-raw', part: { kind: 'response', responseHash } })
+    expect(reading.state).toBe('awaiting_author')
+    await approve()
+    const original = await waitForOperation(client, reading.operationId!, 'completed')
+    expect((await readMcpAttachment(client, original.result?.attachment as McpTestAttachment)).toString('utf8')).toBe(raw)
+    const listRelations = async () => (await invoke(client, 'character_relation_list')).result?.relations
+    expect(await listRelations()).toEqual([])
+    const decision = { ...candidateRequest, candidateHash: candidate.candidateHash, decision: 'adopt' }
+    const adopting = await invoke(client, 'node_candidate_decide', { ...decision, requestKey: 'adopt-native-relationship-node-with-receipt-fault' })
+    expect(adopting.state, JSON.stringify(adopting)).toBe('awaiting_author')
+    await expect(dialog).toContainText('轮班护航')
+    await page.evaluate(async () => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const fail = (changes: { authorEditReceipt?: { nodeRelationshipDecision?: unknown; nodeCandidateChange?: unknown } }) => {
+        if (!changes.authorEditReceipt?.nodeRelationshipDecision || !changes.authorEditReceipt.nodeCandidateChange) return
+        db.snapshots.hook('updating').unsubscribe(fail)
+        throw new Error('isolated relationship node projection receipt failure')
+      }
+      db.snapshots.hook('updating', fail)
+    })
+    await approve()
+    await waitForOperation(client, adopting.operationId!, 'needs_verification')
+    expect(await listRelations()).toEqual([])
+    expect((await invoke(client, 'node_candidate_get', candidateRequest)).result).toEqual(candidate)
+    expect((await invoke(client, 'character_relation_extract_get', { runId: producer.runId })).result)
+      .toMatchObject({ confirmation: 'adopt', selectedIndexes: [0], runState: 'running' })
+    const cannotResume = await invoke(client, 'node_candidate_decide', { ...decision, requestKey: 'reject-another-relationship-decision-resume',
+      resumeOperationId: 'op_00000000-0000-0000-0000-000000000000' })
+    expect(cannotResume.state).toBe('conflict')
+    const resuming = await invoke(client, 'node_candidate_decide', { ...decision, requestKey: 'resume-the-original-native-relationship-node-decision',
+      resumeOperationId: adopting.operationId })
+    expect(resuming.state, JSON.stringify(resuming)).toBe('awaiting_author')
+    await page.evaluate(async runId => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const fail = (_key: unknown, row: { runId: number; type: string }) => {
+        if (row.runId !== runId || row.type !== 'verification.accepted') return
+        db.agentRunEvents.hook('creating').unsubscribe(fail)
+        throw new Error('isolated relationship verification receipt failure')
+      }
+      db.agentRunEvents.hook('creating', fail)
+    }, producer.runId)
+    await approve()
+    const interrupted = await waitForOperation(client, resuming.operationId!, 'needs_verification')
+    expect(interrupted.result).toMatchObject({ expectedRevision: expect.any(String), relationshipDecision: { runState: 'verifying' } })
+    expect(await listRelations()).toHaveLength(1)
+    const afterWrite = { ...candidateRequest, expectedRevision: interrupted.result?.expectedRevision }
+    const writtenNode = (await invoke(client, 'node_candidate_get', afterWrite)).result!
+    expect(writtenNode).toMatchObject({ status: 'adopted', relationshipCandidate: producer })
+    const verifying = await invoke(client, 'node_candidate_decide', { ...afterWrite, candidateHash: writtenNode.candidateHash, decision: 'adopt',
+      requestKey: 'verify-the-original-relationship-node-without-rewriting', resumeOperationId: adopting.operationId })
+    expect(verifying.state, JSON.stringify(verifying)).toBe('awaiting_author')
+    await approve()
+    const adopted = await waitForOperation(client, verifying.operationId!, 'committed')
+    expect(adopted.result).toMatchObject({ flowId, nodeId, canonReceipt: { target: 'characterRelations', records: [{ documentId: expect.any(String) }] },
+      relationshipDecision: { ...producer, runState: 'completed', receiptHash: expect.any(String), relations: [
+        { relationId: expect.any(Number), fromCharacterId: fixture.a, toCharacterId: fixture.b, label: '轮班护航' },
+      ] } })
+    for (const action of [adopting, resuming]) {
+      const recovered = await waitForOperation(client, action.operationId!, 'committed')
+      expect(recovered.result?.relationshipDecision).toEqual(adopted.result?.relationshipDecision)
+      expect(recovered.result?.expectedRevision).toBe(adopted.result?.expectedRevision)
+    }
+    await simulateMcpReplyLoss(page, verifying.operationId!)
+    expect((await waitForOperation(client, verifying.operationId!, 'committed')).result).toEqual(adopted.result)
+    const relationships = await page.evaluate(async ({ a, b, outsider }) => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      return (await db.characters.bulkGet([a, b, outsider])).map(character => character?.relationships)
+    }, fixture)
+    expect(relationships).toEqual([expect.stringContaining('北岸摆渡人'), expect.stringContaining('北岸守灯人'), ''])
+    const next = await start('generate-native-relationship-node-for-rejection')
+    expect(next.state).toBe('awaiting_author')
+    await approve()
+    const second = await waitForOperation(client, next.operationId!, 'candidate_ready')
+    const newRequest = { ...candidateRequest, runId: second.result?.runId, expectedRevision: second.result?.expectedRevision }
+    const repeat = (await invoke(client, 'node_candidate_get', newRequest)).result!
+    const rejecting = await invoke(client, 'node_candidate_decide', { ...newRequest, candidateHash: repeat.candidateHash,
+      requestKey: 'reject-original-native-relationship-node-candidate', decision: 'reject' })
+    expect(rejecting.state).toBe('awaiting_author')
+    await approve()
+    const rejected = await waitForOperation(client, rejecting.operationId!, 'cancelled')
+    expect(rejected.result).toMatchObject({ action: 'reject', relationshipDecision: { runState: 'cancelled', confirmation: 'reject' } })
+    await simulateMcpReplyLoss(page, rejecting.operationId!)
+    expect((await waitForOperation(client, rejecting.operationId!, 'cancelled')).result).toEqual(rejected.result)
+    expect(await listRelations()).toHaveLength(1)
+    expect(calls).toBe(2)
+  } finally { await client.close() }
+})
+
 test('MCP writes native Work story arcs and detaches a removed stage from verified progress', async ({ page }) => {
   test.setTimeout(80_000)
   await openHome(page)

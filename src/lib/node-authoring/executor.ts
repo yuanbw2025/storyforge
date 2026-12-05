@@ -45,6 +45,7 @@ import { confirmNodeFieldAdoptionIntentV1, commitNodeFieldBusinessV1,
   prepareNodeFieldAdoptionCompletionV1, readNodeFieldAdoptionProofV1,
   type NodeFieldAdoptionInputV1 } from './field-adoption'
 import { withAgentRunMutationLockV1 } from '../agent/run/event-store'
+import type { CharacterRelationshipProjectionChangeV1 } from '../agent/run/character-relationship-durable'
 import { authoringDomainActionBindingV1 } from './domain-action-registry'
 import { rejectQualityAuthoringRevisionV1 } from './quality-execution'
 import { authoringCanonReadBudgetV1, inspectAuthoringGraphFreshness, staleAuthoringNodeIdsV1 } from './freshness'
@@ -225,7 +226,7 @@ export function buildAuthoringExecutionPlan(input: {
       || template?.capability === 'generate-collection'
       || node.templateId === 'processor.free-generation'
     if (!usesAI) continue
-    const count = node.templateId === 'chapter.quality-revision' ? 2 : Math.min(8, Math.max(1, Math.round(graphControlNumber(
+    const count = node.templateId === 'character.relation' ? 1 : node.templateId === 'chapter.quality-revision' ? 2 : Math.min(8, Math.max(1, Math.round(graphControlNumber(
       input.graph,
       node,
       'control.count',
@@ -860,7 +861,8 @@ export function fieldProducerNodeV1(node: AuthoringNodeInstance): boolean {
 }
 
 export function supportsAuthoringModelApprovalV1(node: AuthoringNodeInstance): boolean {
-  return fieldProducerNodeV1(node) || node.templateId === 'chapter.quality-review' || node.templateId === 'chapter.quality-revision'
+  return fieldProducerNodeV1(node) || node.templateId === 'character.relation'
+    || node.templateId === 'chapter.quality-review' || node.templateId === 'chapter.quality-revision'
 }
 
 function retainFieldPrefixV1(input: {
@@ -1285,12 +1287,33 @@ export async function recordQualityAuthoringNodeDecisionV1(input: { scope: Works
     if (!canonReceipt) throw new Error('未能回读原章节修订写入凭据。')
     return recordAdoptedAuthoringCandidate({ scope, flow, runId: run.id, nodeId, output: candidate.output, canonReceipt, transaction })
   }
-  candidates[nodeId] = rejectedAuthoringCandidate(candidate)
+  return recordRejectedAuthoringCandidateV1(run, nodeId, candidates, transaction)
+}
+
+/** Retain the exact graph candidate for the native World relationship decision. */
+export async function recordRelationshipAuthoringNodeDecisionV1(input: { scope: WorkspaceScope; flow: NodeFlow; run: NodeRunRecord;
+  nodeId: string; change: CharacterRelationshipProjectionChangeV1; transaction: Transaction }) {
+  const { scope, flow, run, nodeId, change, transaction } = input
+  const { candidates } = parseRunMaps(run)
+  const candidate = candidates[nodeId]
+  if (run.id == null || run.status === 'running' || candidate?.status === 'adopted' || candidate?.status === 'rejected'
+    || candidate?.domain?.kind !== 'character-relation' || candidate.domain.candidateHash !== change.candidateHash
+    || candidate.domain.producerRunId !== change.runId) throw new Error('原节点角色关系候选已变化。')
+  if (change.decision === 'reject') return recordRejectedAuthoringCandidateV1(run, nodeId, candidates, transaction)
+  const graph = parseAuthoringGraph(run.graphSnapshotJson ?? flow.graphJson)
+  const canonReceipt = await captureAuthoringCanonReceipt({ scope, target: 'characterRelations', beforeIds: new Set(),
+    result: change.adopted, output: candidate.output, graph, nodeId, verifiedRows: change.rows.map(row => ({ ...row })) })
+  if (!canonReceipt) throw new Error('未能回读原候选采纳的角色关系记录。')
+  return recordAdoptedAuthoringCandidate({ scope, flow, runId: run.id, nodeId, output: candidate.output, canonReceipt, transaction })
+}
+
+async function recordRejectedAuthoringCandidateV1(run: NodeRunRecord, nodeId: string, candidates: AuthoringCandidateMap, transaction: Transaction) {
+  candidates[nodeId] = rejectedAuthoringCandidate(candidates[nodeId])
   const updated = { ...run, nodeResultsJson: JSON.stringify(candidates), updatedAt: Date.now() }
   const runs = transaction.table<NodeRunRecord, number>(db.nodeRuns.name)
   await runs.put(updated)
-  const saved = await runs.get(run.id)
-  if (!saved || canonicalStringify(saved) !== canonicalStringify(updated)) throw new Error('未能回读原章节修订的节点拒绝结果。')
+  const saved = await runs.get(run.id!)
+  if (!saved || canonicalStringify(saved) !== canonicalStringify(updated)) throw new Error('未能回读原候选的节点拒绝结果。')
   return saved
 }
 

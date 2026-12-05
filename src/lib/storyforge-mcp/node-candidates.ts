@@ -1,18 +1,19 @@
-import Dexie from 'dexie'
+import Dexie, { type Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
 import { readQualityRevisionRunV1 } from '../agent/run/quality-revision-durable'
 import { hashCanonicalValue, hashCanonicalValueInTransactionV1 as hashTransaction } from '../agent/run/hash'
 import { db } from '../db/schema'
 import { adoptAuthoringCandidate, authoringExecutionGraphHash, fieldProducerNodeV1, readAuthoringRunCandidate, recordQualityAuthoringNodeDecisionV1,
-  reviseAuthoringCandidate, withAuthoringExecutionOwner, type NodeCandidateWriteAuthority } from '../node-authoring/executor'
+  recordRelationshipAuthoringNodeDecisionV1, reviseAuthoringCandidate, withAuthoringExecutionOwner, type NodeCandidateWriteAuthority } from '../node-authoring/executor'
 import { authoringExecutionSubgraph } from '../node-authoring/graph'
 import { parseAuthoringGraph } from '../node-authoring/graph-codec'
 import { readQualityAuthoringRevisionV1 } from '../node-authoring/quality-execution'
 import type { NodeFlow, NodeRunRecord } from '../types'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { readMcpSnapshotAuthorProof, writeMcpSnapshotEditReceipt } from './author-text'
-import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
+import { assertWorkspaceCommitAuthority, guardMcpTransaction, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
+import { decideMcpRelationExtraction, getMcpRelationExtractionRun, previewMcpRelationExtractionDecision, recoverMcpRelationExtraction } from './character-relation-extract'
 import { readMcpNodeRun, type NodeFlowReview } from './node-flows'
 import { decideMcpQualityRevision, previewMcpQualityDecision, recoverMcpQualityDecision } from './quality-review'
 
@@ -21,6 +22,8 @@ type Get = McpToolArguments['storyforge_node_candidate_get']
 type Read = McpToolArguments['storyforge_node_candidate_read']
 type Revise = McpToolArguments['storyforge_node_candidate_revise']
 type Decide = McpToolArguments['storyforge_node_candidate_decide']
+type RelationshipDecision = McpToolArguments['storyforge_character_relation_extract_change']
+const changed = () => new McpActionError('conflict', 'The original node graph or candidate changed after review.')
 
 export async function getMcpNodeCandidate(owner: Owner, input: Get) {
   const { flow, row } = await readMcpNodeRun(owner, input)
@@ -31,6 +34,8 @@ export async function getMcpNodeCandidate(owner: Owner, input: Get) {
   const summary = { flowId: input.flowId, runId: input.runId, nodeId: node.id, title: node.title,
     candidateHash, expectedRevision: input.expectedRevision, status: candidate.status, selectedVariantIndex: candidate.selectedVariantIndex ?? 0,
     variantCount: candidate.variants?.length ?? 0, canonReceipt: candidate.canonReceipt ?? null, fieldProducer: fieldProducerNodeV1(node),
+    ...(candidate.domain?.kind === 'character-relation' && { relationshipCandidate: { runId: candidate.domain.producerRunId,
+      candidateHash: candidate.domain.candidateHash } }),
     ...(candidate.domain?.kind === 'quality-revision' && { qualityRevision: true }) }
   return { flow, row, node, candidate, summary }
 }
@@ -44,16 +49,45 @@ export async function readMcpNodeCandidate(owner: Owner, input: Read) {
 export async function previewMcpNodeCandidateChange(owner: Owner, input: Revise | Decide) {
   const current = await readMcpNodeCandidate(owner, input)
   const { candidate, row, node, flow } = current
-  if (row.status === 'running' || candidate.status === 'rejected' || candidate.status === 'adopted') {
-    throw new McpActionError('conflict', 'Select an unfinished native field candidate.')
+  const domain = candidate.domain
+  const resume = 'decision' in input ? input.resumeOperationId : undefined
+  if (resume && (!('decision' in input) || input.decision !== 'adopt' || domain?.kind !== 'character-relation')) {
+    throw new McpActionError('invalid_input', 'Select the original adoption of a native relationship candidate to resume.')
   }
-  if ('decision' in input && candidate.domain?.kind === 'quality-revision') {
-    const domain = candidate.domain
+  if (row.status === 'running' || candidate.status === 'rejected' || (candidate.status === 'adopted' && !resume)) throw changed()
+  if ('decision' in input && (domain?.kind === 'quality-revision' || domain?.kind === 'character-relation')) {
     const original = parseAuthoringGraph(row.graphSnapshotJson ?? flow.graphJson)
     const graph = parseAuthoringGraph(flow.graphJson)
     if (authoringExecutionGraphHash(authoringExecutionSubgraph(original, node.id)) !== authoringExecutionGraphHash(authoringExecutionSubgraph(graph, node.id))) {
-      throw new McpActionError('conflict', 'The native revision branch has changed since this candidate was generated.')
+      throw changed()
     }
+  }
+  if ('decision' in input && domain?.kind === 'character-relation') {
+    const native = await getMcpRelationExtractionRun(owner, domain.producerRunId)
+    if (!native.candidate || native.candidate.candidateHash !== domain.candidateHash || native.summary.worldGroupId !== (flow.worldGroupId ?? null)) throw changed()
+    if (input.decision === 'adopt') {
+      let projected: unknown
+      try { projected = JSON.parse(candidate.output) }
+      catch { throw changed() }
+      if (hashTransaction(projected) !== hashTransaction(native.candidate)) throw changed()
+    }
+    if (resume && candidate.status === 'adopted') {
+      const prior = await readRelationshipNodeProof(owner, resume)
+      const proof = prior?.receipt.nodeCandidateChange
+      if (proof?.action !== 'adopt' || proof.flowId !== input.flowId || proof.runId !== input.runId || proof.nodeId !== input.nodeId
+        || prior?.receipt.nodeRelationshipDecision?.runId !== native.summary.runId) throw changed()
+    }
+    const decision: RelationshipDecision = { runId: domain.producerRunId, candidateHash: domain.candidateHash,
+      expectedLastSequence: native.summary.lastSequence, requestKey: input.requestKey,
+      decision: resume ? { kind: 'resume', originalOperationId: resume } : input.decision === 'reject' ? { kind: 'reject' }
+        : { kind: 'adopt', indexes: native.candidate.relations.flatMap((item, index) => item.isDuplicate ? [] : [index]) } }
+    if (decision.decision.kind === 'adopt' && !decision.decision.indexes.length) throw changed()
+    const { review: nativeReview } = await previewMcpRelationExtractionDecision(owner, decision)
+    const review: NodeFlowReview = { label: node.title, action: decision.decision.kind, before: { nativeRunId: decision.runId }, after: nativeReview.after }
+    return { current, action: input.decision, review, relationshipDecision: decision,
+      approvalHash: await hashCanonicalValue({ revision: input.expectedRevision, flow, decision }) }
+  }
+  if ('decision' in input && domain?.kind === 'quality-revision') {
     const { chapter, view } = await readQualityAuthoringRevisionV1({ projectId: owner.scope.projectId,
       scope: owner.scope, worldGroupId: flow.worldGroupId ?? null, node, domain }).catch(() => { throw mcpUnavailable() })
     const native = await readQualityRevisionRunV1({ scope: owner.scope, chapterId: chapter.id!, runId: view.runId })
@@ -84,36 +118,82 @@ export async function previewMcpNodeCandidateChange(owner: Owner, input: Revise 
   return { current, action, review, approvalHash: await hashCanonicalValue({ revision: input.expectedRevision, flow: current.flow }) }
 }
 
+function readRelationshipNodeProof(owner: Owner, operationId: string) {
+  return readMcpSnapshotAuthorProof(owner, operationId, receipt => receipt.nodeRelationshipDecision?.originalOperationId === operationId)
+}
+
 export async function recoverMcpNodeCandidateChange(owner: Owner, operationId: string) {
-  const proof = await readMcpSnapshotAuthorProof(owner, operationId)
+  const proof = await readRelationshipNodeProof(owner, operationId)
   const changed = proof?.receipt.nodeCandidateChange
   if (!proof || !changed) return undefined
   if (proof.receipt.proseDecision && !await recoverMcpQualityDecision(owner, operationId)) return undefined
-  return { state: changed.action === 'reject' ? 'cancelled' as const : 'committed' as const,
+  const relationship = proof.receipt.nodeRelationshipDecision
+  const native = relationship && await recoverMcpRelationExtraction(owner, relationship.runId, relationship.originalOperationId)
+  if (relationship && (!native || native.result.candidateHash !== relationship.candidateHash)) return undefined
+  return { state: native?.state ?? (changed.action === 'reject' ? 'cancelled' as const : 'committed' as const),
     result: { ...changed, expectedRevision: proof.receipt.postStateHash, snapshotId: proof.snapshotId,
-      ...(proof.receipt.proseDecision && { chapterDecision: proof.receipt.proseDecision }) } }
+      ...(proof.receipt.proseDecision && { chapterDecision: proof.receipt.proseDecision }), ...(native && { relationshipDecision: native.result }) } }
+}
+
+async function readApprovedNodeDecision(transaction: Transaction, input: Revise | Decide, decision: unknown, approvalHash: string) {
+  const [flow, run] = await Dexie.Promise.all([transaction.table<NodeFlow, number>(db.nodeFlows.name).get(input.flowId),
+    transaction.table<NodeRunRecord, number>(db.nodeRuns.name).get(input.runId)])
+  if (!flow || !run || run.flowId !== flow.id || hashTransaction(run) !== input.expectedRevision
+    || hashTransaction({ revision: input.expectedRevision, flow, decision }) !== approvalHash) throw changed()
+  return { flow, run }
+}
+
+function describeNodeDecision(saved: NodeRunRecord, input: Revise | Decide, decision: Decide['decision']) {
+  const actual = readAuthoringRunCandidate(saved, input.nodeId)
+  if (!actual || (decision === 'adopt' ? actual.status !== 'adopted' || !actual.canonReceipt : actual.status !== 'rejected')) throw changed()
+  return { postStateHash: hashTransaction(saved), nodeCandidateChange: { flowId: input.flowId, runId: input.runId, nodeId: input.nodeId,
+    action: decision, candidateHash: hashTransaction(actual), canonReceipt: actual.canonReceipt } }
+}
+
+async function applyRelationshipNodeDecision(owner: Owner, auth: McpAuthorization, input: Revise | Decide, operationId: string,
+  approvalHash: string, decision: RelationshipDecision) {
+  const { scope } = owner
+  const originalOperationId = decision.decision.kind === 'resume' ? decision.decision.originalOperationId : operationId
+  const assertCommitAuthority = () => assertWorkspaceCommitAuthority(auth)
+  const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, '审核节点角色关系前', 'manual', owner.project.workspaceUid, { assertCommitAuthority })
+  const nodeRelationshipDecision = { runId: decision.runId, candidateHash: decision.candidateHash, originalOperationId }
+  const native = await withAuthoringExecutionOwner(input.flowId, () => decideMcpRelationExtraction(owner, auth, decision, operationId, {
+    tables: [db.nodeFlows, db.nodeRuns, db.snapshots],
+    async record(change, transaction) {
+      const { run, flow } = await readApprovedNodeDecision(transaction, input, decision, approvalHash)
+      const saved = await recordRelationshipAuthoringNodeDecisionV1({ scope, flow, run, nodeId: input.nodeId, change, transaction })
+      await writeMcpSnapshotEditReceipt(owner, auth, snapshotId, { operationId, nodeRelationshipDecision,
+        changedRecords: change.decision === 'adopt' ? change.rows.length + 1 : 1, changeCount: 1,
+        ...describeNodeDecision(saved, input, change.decision) }, transaction)
+    },
+  }))
+  if (native.state === 'committed' && decision.decision.kind === 'resume' && !await readMcpSnapshotAuthorProof(owner, operationId)) {
+    const prior = await readRelationshipNodeProof(owner, originalOperationId)
+    if (!prior?.receipt.nodeCandidateChange || prior.receipt.nodeRelationshipDecision?.runId !== decision.runId) throw changed()
+    await db.transaction('rw', db.snapshots, db.projects, async transaction => {
+      guardMcpTransaction(auth, transaction)
+      await writeMcpSnapshotEditReceipt(owner, auth, snapshotId, { ...prior.receipt, operationId, nodeRelationshipDecision }, transaction)
+    })
+  }
+  const result = await recoverMcpNodeCandidateChange(owner, operationId)
+  if (!result) throw new Error('The original relationship and node decision could not be verified.')
+  return result
 }
 
 export async function applyMcpNodeCandidateChange(owner: Owner, auth: McpAuthorization, input: Revise | Decide, operationId: string, approvalHash: string) {
   const preview = await previewMcpNodeCandidateChange(owner, input)
-  const conflict = () => new McpActionError('conflict', 'The original node graph or candidate changed after review.')
-  if (preview.approvalHash !== approvalHash) throw conflict()
+  if (preview.approvalHash !== approvalHash) throw changed()
+  if (preview.relationshipDecision) return applyRelationshipNodeDecision(owner, auth, input, operationId, approvalHash, preview.relationshipDecision)
   const { scope } = owner
   if (preview.qualityDecision) {
     const qualityDecision = preview.qualityDecision
     await withAuthoringExecutionOwner(input.flowId, () => decideMcpQualityRevision(owner, auth, qualityDecision, operationId, {
       tables: [db.nodeFlows, db.nodeRuns],
       async record(decision, transaction, adopted) {
-        const [flow, run] = await Dexie.Promise.all([transaction.table<NodeFlow, number>(db.nodeFlows.name).get(input.flowId),
-          transaction.table<NodeRunRecord, number>(db.nodeRuns.name).get(input.runId)])
-        if (!flow || !run || run.flowId !== flow.id || hashTransaction(run) !== input.expectedRevision
-          || hashTransaction({ revision: input.expectedRevision, flow, decision: qualityDecision }) !== approvalHash) throw conflict()
+        const { flow, run } = await readApprovedNodeDecision(transaction, input, qualityDecision, approvalHash)
         const saved = await Dexie.Promise.resolve(recordQualityAuthoringNodeDecisionV1({ scope, flow, run, nodeId: input.nodeId, transaction,
           chapterId: decision.chapterId, candidateHash: decision.candidateHash, decision: decision.decision, adopted }))
-        const actual = readAuthoringRunCandidate(saved, input.nodeId)
-        if (!actual || (decision.decision === 'adopt' ? actual.status !== 'adopted' || !actual.canonReceipt : actual.status !== 'rejected')) throw conflict()
-        return { postStateHash: hashTransaction(saved), nodeCandidateChange: { flowId: input.flowId, runId: input.runId, nodeId: input.nodeId,
-          action: decision.decision, candidateHash: hashTransaction(actual), canonReceipt: actual.canonReceipt } }
+        return describeNodeDecision(saved, input, decision.decision)
       },
     }))
     const result = await recoverMcpNodeCandidateChange(owner, operationId)
@@ -126,9 +206,9 @@ export async function applyMcpNodeCandidateChange(owner: Owner, auth: McpAuthori
     assertCurrent: async () => {
       await assertCommitAuthority()
       const [flow, run] = await Promise.all([db.nodeFlows.get(input.flowId), db.nodeRuns.get(input.runId)])
-      if (!flow || !run || run.flowId !== flow.id) throw conflict()
+      if (!flow || !run || run.flowId !== flow.id) throw changed()
       const revision = await Dexie.waitFor(hashCanonicalValue(run))
-      if (await Dexie.waitFor(hashCanonicalValue({ revision, flow })) !== approvalHash) throw conflict()
+      if (await Dexie.waitFor(hashCanonicalValue({ revision, flow })) !== approvalHash) throw changed()
     },
     record: async saved => {
       const actual = readAuthoringRunCandidate(saved, input.nodeId)

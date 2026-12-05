@@ -637,7 +637,7 @@ export interface McpToolArguments {
   storyforge_node_candidate_get: ExpectedRevision & { flowId: number; runId: number; nodeId: string }
   storyforge_node_candidate_read: RequestKey & McpToolArguments['storyforge_node_candidate_get'] & { candidateHash: string }
   storyforge_node_candidate_revise: McpToolArguments['storyforge_node_candidate_read'] & { draft?: string; variantIndex?: number }
-  storyforge_node_candidate_decide: McpToolArguments['storyforge_node_candidate_read'] & { decision: 'adopt' | 'reject' }
+  storyforge_node_candidate_decide: McpToolArguments['storyforge_node_candidate_read'] & { decision: 'adopt' | 'reject'; resumeOperationId?: string }
   storyforge_history_text_get: { worldGroupId?: number }
   storyforge_history_text_read: RequestKey & ExpectedRevision & { worldGroupId?: number; fields: ('overview' | 'eraSystem')[] }
   storyforge_history_text_save: RequestKey & ExpectedRevision & { worldGroupId?: number; fields: Partial<Record<'overview' | 'eraSystem', string>> }
