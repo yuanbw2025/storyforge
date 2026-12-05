@@ -3,19 +3,22 @@ import { createAccountStore, validAccount, validDevice } from './store.mjs'
 
 export const PREFIX = '/storyforge/local-account/v1'
 const LOOPBACK = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1'])
+/** @param {import('node:http').IncomingMessage} req */
 export function allowedRequest(req) {
   try {
     const url = new URL(`http://${req.headers.host}`)
-    return LOOPBACK.has(req.socket.remoteAddress) && ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname)
-      && (!req.headers.origin || req.headers.origin === `${req.socket.encrypted ? 'https' : 'http'}://${url.host}`)
+    return !!req.socket.remoteAddress && LOOPBACK.has(req.socket.remoteAddress) && ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname)
+      && (!req.headers.origin || req.headers.origin === `${'encrypted' in req.socket && req.socket.encrypted ? 'https' : 'http'}://${url.host}`)
       && (!req.headers['sec-fetch-site'] || req.headers['sec-fetch-site'] === 'same-origin')
   } catch { return false }
 }
+/** @param {import('node:http').ServerResponse} res @param {number} status @param {unknown} data @param {boolean} [js] */
 function send(res, status, data, js = false) {
   res.writeHead(status, { 'Content-Type': js ? 'text/javascript; charset=utf-8' : 'application/json; charset=utf-8',
     'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff', 'Cross-Origin-Resource-Policy': 'same-origin' })
-  res.end(js ? data : JSON.stringify(data))
+  res.end(js ? String(data) : JSON.stringify(data))
 }
+/** @param {import('./store.mjs').AccountOptions} [options] @returns {import('vite').Connect.NextHandleFunction} */
 export function createAccountMiddleware(options = {}) {
   const store = createAccountStore(options)
   return async (req, res, next) => {
@@ -48,15 +51,18 @@ export function createAccountMiddleware(options = {}) {
 }
 /** Await identity restoration before the application reads localStorage, including
  * older worktrees launched with the local helper. No work/store imports run early.
+ * @param {string} html
  */
 export function wrapAccountEntry(html) {
   if (html.includes('data-storyforge-local-account')) return html
   return html.replace(/<script\b([^>]*\btype=["']module["'][^>]*)\bsrc=["']([^"']+)["']([^>]*)><\/script>/g,
-    (tag, before, source) => {
+    /** @param {string} tag @param {string} _before @param {string} source */
+    (tag, _before, source) => {
       if (!(source.startsWith('/storyforge/assets/') || /^\/(?:storyforge\/)?src\/(entry\.ts|main\.tsx)$/.test(source))) return tag
       return `<script type="module" data-storyforge-local-account>void (async()=>{await import('${PREFIX}/bootstrap.js').then(m=>m.initializeLocalAccount()).catch(()=>{});await import(${JSON.stringify(source).replaceAll('<', '\\u003c')});})();</script>`
     })
 }
+/** @param {import('./store.mjs').AccountOptions} [options] @returns {import('vite').Plugin} */
 export function localAccountPlugin(options = {}) {
   let enabled = false
   return {

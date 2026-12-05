@@ -8,17 +8,28 @@ import { createAccountMiddleware, wrapAccountEntry, PREFIX } from './bridge.mjs'
 import { createAccountStore } from './store.mjs'
 
 const account = { token: 'a'.repeat(43), userId: '36c67826-fcbb-43c7-9ad1-3b52ab709aa3', email: 'reader@example.test', verifiedAt: 1 }
+/** @param {import('node:test').TestContext} t */
 function temp(t) { const root = mkdtempSync(join(tmpdir(), 'sf-account-')); t.after(() => rmSync(root, { recursive: true, force: true })); return root }
+/** @param {import('node:test').TestContext} t */
 async function fixture(t) {
   const directory = join(temp(t), 'identity'), middleware = createAccountMiddleware({ directory })
   const server = createServer((req, res) => { void middleware(req, res, () => { res.writeHead(404); res.end() }) })
-  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
+  await new Promise(resolve => server.listen(0, '127.0.0.1', () => resolve(undefined)))
   t.after(() => new Promise(resolve => { server.close(resolve); server.closeAllConnections() }))
-  const origin = `http://127.0.0.1:${server.address().port}`
+  const address = server.address()
+  assert.ok(address && typeof address !== 'string')
+  const origin = `http://127.0.0.1:${address.port}`
   // Use the low-level client: fetch normalizes Host, invalidating rebinding tests.
+  /** @param {unknown} body @param {Record<string, string|undefined>} [headers] */
   const call = (body, headers = {}) => new Promise((resolve, reject) => {
     const req = request(origin + PREFIX + '/session', { method: 'POST', headers: { 'content-type': 'application/json', 'x-storyforge-account': '1', origin, ...headers } }, response => {
-      let text = ''; response.on('data', chunk => { text += chunk }); response.on('end', () => resolve({ status: response.statusCode, headers: new Headers(response.headers), ...JSON.parse(text) }))
+      let text = ''; response.on('data', chunk => { text += chunk }); response.on('end', () => {
+        const headers = new Headers()
+        for (const [name, value] of Object.entries(response.headers)) {
+          if (value !== undefined) for (const item of Array.isArray(value) ? value : [value]) headers.append(name, item)
+        }
+        resolve({ status: response.statusCode, headers, ...JSON.parse(text) })
+      })
     })
     req.on('error', reject); req.end(JSON.stringify(body))
   })
@@ -27,14 +38,17 @@ async function fixture(t) {
 test('two runtimes reuse a private machine identity across restarts and leave logout tombstones', t => {
   const directory = join(temp(t), 'identity'), first = createAccountStore({ directory }), second = createAccountStore({ directory })
   const blank = first.change(null, null).state
+  assert.ok(blank)
   const logged = first.change(blank.revision, account).state
+  assert.ok(logged)
   assert.deepEqual(second.read(), logged)
   assert.deepEqual(createAccountStore({ directory }).read(), logged)
   const cleared = second.change(logged.revision, null).state
+  assert.ok(cleared)
   assert.equal(cleared.virgin, false)
   assert.equal(first.change(logged.revision, account).conflict, true)
   assert.equal(first.change(cleared.revision, account, blank.deviceId, true).conflict, true)
-  assert.equal(first.read().account, null)
+  assert.equal(first.read()?.account, null)
   const files = readdirSync(directory)
   assert.equal(files.length, 1)
   assert.equal(readFileSync(join(directory, files[0]), 'utf8').includes(account.token), false)
@@ -46,15 +60,16 @@ test('two runtimes reuse a private machine identity across restarts and leave lo
 test('a current existing browser login can be adopted once and keeps its installation identity', t => {
   const store = createAccountStore({ directory: join(temp(t), 'identity') })
   const blank = store.change(null, null).state
+  assert.ok(blank)
   const device = '46c67826-fcbb-43c7-9ad1-3b52ab709aa3'
   const adopted = store.change(blank.revision, account, device, true)
-  assert.equal(adopted.conflict, false); assert.equal(adopted.state.deviceId, device)
+  assert.equal(adopted.conflict, false); assert.ok(adopted.state); assert.equal(adopted.state.deviceId, device)
   assert.equal(store.change(adopted.state.revision, account, device, true).conflict, true)
 })
 test('credentials are scoped to the configured account service', t => {
   const directory = join(temp(t), 'identity')
   const production = createAccountStore({ directory })
-  const base = production.change(null, null).state; production.change(base.revision, account)
+  const base = production.change(null, null).state; assert.ok(base); production.change(base.revision, account)
   assert.equal(createAccountStore({ directory, serviceOrigin: 'https://accounts.example.test' }).read(), null)
   assert.throws(() => createAccountStore({ directory, serviceOrigin: 'http://accounts.example.test' }))
 })
@@ -71,7 +86,7 @@ test('API rejects hostile origins, DNS rebinding, simple CSRF, extra data and la
   assert.equal((await fetch(f.origin + PREFIX + '/session')).status, 403)
   assert.equal((await fetch(f.origin + PREFIX + '/bootstrap.js', { headers: { origin: 'https://attacker.example' } })).status, 403)
   const script = await fetch(f.origin + PREFIX + '/bootstrap.js')
-  assert.match(script.headers.get('cache-control'), /no-store/)
+  assert.match(script.headers.get('cache-control') || '', /no-store/)
   assert.equal(script.headers.get('cross-origin-resource-policy'), 'same-origin')
 })
 test('CAS conflict returns the current identity rather than resurrecting an old login', async t => {
