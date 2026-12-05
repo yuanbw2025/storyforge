@@ -390,8 +390,15 @@ export async function recoverMcpHistoryRun(owner: Owner, kind: HistoryRunKind, r
   const run = await readRun(owner, kind, runId)
   if (change === undefined) return executionResult(run)
   const { action, sequence } = change
-  if (action === 'stop') return undefined
   const operationFingerprint = await fingerprint(operationId, kind)
+  if (action === 'stop') {
+    const cancellation = run.snapshot.events.find(event => event.type === 'run.cancelled' && event.sequence > sequence
+      && event.payload.reason === 'master_agent_aborted' && event.payload.operationFingerprint === operationFingerprint)
+    if (cancellation) return { state: 'completed', result: { runId, requested: 'stop', state: 'cancelled', cancellationSequence: cancellation.sequence,
+      unknownResponse: unknownResponse(run.snapshot) } }
+    if (run.candidate) return { state: 'conflict', message: 'The original candidate became ready before a matching cancellation was recorded.', result: describe(run) }
+    return undefined
+  }
   if (action === 'end') return run.snapshot.events.some(event => event.type === 'run.cancelled' && event.payload.operationFingerprint === operationFingerprint)
     ? { state: 'cancelled', result: describe(run) } : undefined
   const conversation = await readAgentEvents(run.channel.conversationId!, run.channel.scope)
@@ -435,12 +442,15 @@ export async function changeMcpHistoryRun(owner: Owner, auth: McpAuthorization, 
 ): Promise<McpResult> {
   const { change } = input
   if (change.kind === 'stop') {
+    const operationFingerprint = await fingerprint(operationId, kind)
     const run = await readRun(owner, kind, input.runId)
     const stopToken = masterCopilotStopTokenV1(run.channel.scopeKey, input.runId)
     await assertWorkspaceCommitAuthority(auth)
     // The original attempt may append progress while the author reviews the stop.
-    if (run.candidate || !stopToken || stopToken !== prepared.stopToken || !stopMasterCopilotV1(run.channel.scopeKey, stopToken)) throw changed()
-    return { state: 'completed', result: { runId: input.runId, requested: 'stop' } }
+    if (run.candidate || !stopToken || stopToken !== prepared.stopToken
+      || !stopMasterCopilotV1(run.channel.scopeKey, stopToken, operationFingerprint)) throw changed()
+    return { state: 'needs_verification', message: 'The stop was requested. Check this operation for the original run’s cancellation.',
+      result: { runId: input.runId, requested: 'stop' } }
   }
   const { run } = await readChange(owner, kind, input)
   const { channel } = run

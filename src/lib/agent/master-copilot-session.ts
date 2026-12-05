@@ -82,10 +82,20 @@ export function masterCopilotStopTokenV1(scopeKey: string, runId?: number) {
   return stop && !stop.controller.signal.aborted && (runId === undefined || stop.runId === runId) ? stop.token : undefined
 }
 
-export function stopMasterCopilotV1(scopeKey: string, token: string): boolean {
+class AuthorRequestedMasterStop extends DOMException {
+  constructor(readonly operationFingerprint: string) {
+    super('The author stopped the native task.', 'AbortError')
+  }
+}
+
+export function readMasterCopilotStopFingerprintV1(signal?: AbortSignal) {
+  return signal?.reason instanceof AuthorRequestedMasterStop ? signal.reason.operationFingerprint : undefined
+}
+
+export function stopMasterCopilotV1(scopeKey: string, token: string, operationFingerprint?: string): boolean {
   const stop = MASTER_COPILOT_SCOPE_OWNERS.get(scopeKey)?.stop
   if (!stop || stop.token !== token || stop.controller.signal.aborted) return false
-  stop.controller.abort()
+  stop.controller.abort(operationFingerprint ? new AuthorRequestedMasterStop(operationFingerprint) : undefined)
   return true
 }
 

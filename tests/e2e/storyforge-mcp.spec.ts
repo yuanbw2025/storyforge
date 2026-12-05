@@ -9657,8 +9657,9 @@ test('MCP resumes a safe history checkpoint, ends an uncertain request and stops
   })
   await openHome(page)
   const source = await createFixture(page, 'world-engine', '原历史任务停止测试')
-  await page.goto('./home/settings?project=' + source.projectId)
-  const client = await connect(page, '授权操作当前工作区')
+  const settings = './home/settings?project=' + source.projectId
+  await page.goto(settings)
+  let client = await connect(page, '授权操作当前工作区')
   const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
   const approve = async (request: ToolResponse) => {
     expect(request.state, JSON.stringify(request)).toBe('awaiting_author')
@@ -9693,9 +9694,25 @@ test('MCP resumes a safe history checkpoint, ends an uncertain request and stops
     expect((await control(ended.result!, 'stop-the-wrong-calendar-run', 'stop')).state).toBe('conflict')
     const stop = await control(active, 'stop-the-running-calendar-request', 'stop')
     await approve(stop)
-    expect((await waitForOperation(client, stop.operationId!, 'completed', 12_000)).result).toMatchObject({ requested: 'stop', runId: active.runId })
+    const stopped = await waitForOperation(client, stop.operationId!, 'completed', 12_000)
+    expect(stopped.result).toMatchObject({ requested: 'stop', runId: active.runId, state: 'cancelled',
+      cancellationSequence: expect.any(Number), unknownResponse: true })
     releaseHeld()
     expect((await waitForOperation(client, next.operationId!, 'cancelled')).result).toMatchObject({ runId: active.runId, candidate: null })
+    const plainCancellation = await page.evaluate(async ({ projectId, runId, sequence }) => {
+      const ownerModule = '/storyforge/src/lib/workspace/ownership.ts'
+      const historyModule = '/storyforge/src/lib/storyforge-mcp/history-runs.ts'
+      const { resolveWorkspaceOwnership } = await import(ownerModule) as typeof import('../../src/lib/workspace/ownership')
+      const { recoverMcpHistoryRun } = await import(historyModule) as typeof import('../../src/lib/storyforge-mcp/history-runs')
+      return recoverMcpHistoryRun(await resolveWorkspaceOwnership(projectId), 'text', runId, 'op_' + crypto.randomUUID(), { action: 'stop', sequence })
+    }, { projectId: source.projectId, runId: Number(active.runId), sequence: Number(active.lastSequence) })
+    expect(plainCancellation).toBeUndefined()
+    await simulateMcpReplyLoss(page, stop.operationId!)
+    await client.close()
+    await page.goto(settings)
+    client = await connect(page, '授权操作当前工作区')
+    expect(await waitForOperation(client, stop.operationId!, 'completed')).toEqual(stopped)
+    expect((await control(active, 'stop-the-running-calendar-request', 'stop')).result).toEqual(stopped.result)
     expect((await invoke(client, 'history_text_get')).result?.expectedRevision).toBe(base.expectedRevision)
     expect(calls).toEqual(['missing', 'held'])
 

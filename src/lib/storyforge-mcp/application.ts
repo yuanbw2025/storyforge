@@ -2786,9 +2786,16 @@ export class McpApplication {
     if ((isHistoryRunName(row.name, 'start') || isHistoryRunName(row.name, 'change')) && row.nativeRunId
       && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
       const { recoverMcpHistoryRun } = await import('./history-runs')
-      const actual = await recoverMcpHistoryRun(await readAuthorizedWorkspace(this.auth), historyRunKind(row.name), row.nativeRunId, row.id,
-        row.nativeHistoryRunChange ?? row.nativeHistoryTextRunChange)
-      if (actual) return { ...actual, operationId: row.id }
+      const change = row.nativeHistoryRunChange ?? row.nativeHistoryTextRunChange
+      const actual = await recoverMcpHistoryRun(await readAuthorizedWorkspace(this.auth), historyRunKind(row.name), row.nativeRunId, row.id, change)
+      if (actual) {
+        if (change?.action === 'stop') {
+          await assertWorkspaceCommitAuthority(this.auth)
+          await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: row.state,
+            patch: { state: actual.state, result: actual.result, message: actual.message } })
+        }
+        return { ...actual, operationId: row.id }
+      }
     }
     if ((row.name === 'storyforge_history_analysis_start' || row.name === 'storyforge_history_analysis_control') && row.nativeRunId
       && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {

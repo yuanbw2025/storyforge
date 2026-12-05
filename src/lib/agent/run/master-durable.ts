@@ -6,6 +6,7 @@ import { parseHistoryEventCreationRequestV1 } from '../../history/event-creation
 import { parseHistoryEventCreationSnapshotV1 } from '../../history/event-creation-adoption'
 import { parseHistoryTextRequestV1, parseHistoryTextSnapshotV1 } from '../history-text-copilot'
 import { parsePowerAuthoringRequestV1, parsePowerAuthoringSnapshotV1 } from '../power-authoring-copilot'
+import { readMasterCopilotStopFingerprintV1 } from '../master-copilot-session'
 import { usePromptStore } from '../../../stores/prompt'
 import { freezePromptExecutionOptionsV1 } from '../prompt-execution'
 import { INSPIRATION_PREPARATION_MODULES, inspirationPreparationModeFromRequest } from '../../inspiration/preparation'
@@ -2956,6 +2957,7 @@ export async function runDurableMasterAgentPlanV1(
   }
 
   try {
+    input.signal?.throwIfAborted()
     await input.authority?.assertMayDispatch()
     await execute({
       projectId: input.scope.projectId,
@@ -3020,7 +3022,7 @@ export async function runDurableMasterAgentPlanV1(
           scope: input.scope,
           runId: snapshot.run.id,
           type: 'run.cancelled',
-          payload: { reason: 'master_agent_aborted' },
+          payload: { reason: 'master_agent_aborted', operationFingerprint: readMasterCopilotStopFingerprintV1(input.signal) },
           expectedLastSequence: snapshot.projection.lastSequence,
           now: now(),
         })
