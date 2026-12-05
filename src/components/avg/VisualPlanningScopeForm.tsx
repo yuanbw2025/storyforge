@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfProjectCopy3 } from "../../i18n/project-copy-react"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -29,6 +30,8 @@ export default function VisualPlanningScopeForm({scope,workspace,view,prepared,v
   scope:WorkspaceScope;workspace:AvgAuthorWorkspaceV1;view:View;prepared?:AvgVisualPlanningScopeV1|AvgVisualPlanningScopeV2;version?:4|5;disabled:boolean;visible:boolean;
   onPending:(value:boolean)=>void;onPrepare:(value:AvgVisualPlanningDraftV4|AvgVisualPlanningDraftV5)=>Promise<void>;onAction:(action:()=>Promise<void>)=>Promise<void>;onCancel:()=>void
 }){
+  const sfProjectCopy3 = useSfProjectCopy3()
+
   const sfProjectCopy2 = useSfProjectCopy2()
 
   const sfProjectCopy = useSfProjectCopy()
@@ -88,7 +91,7 @@ export default function VisualPlanningScopeForm({scope,workspace,view,prepared,v
       return <article className="avg-input-card" aria-label={sfProjectCopy2.text("/source_cea27644b75c4ef7bc9a4638", {p0: (`${(index+1)}`)})} key={key}><h5>{p.name}</h5>
         <label><SfProjectMessage id="/source_d4464218149b7d61ff43accb" params={{p0: (<input aria-label={sfProjectCopy.text("/source_d3977edbf604cf27c744b30d")} value={p.name} onChange={e=>edit(key,n=>{n.parameters.name=e.target.value})}/>)}} /></label>
         <label><SfProjectMessage id="/source_46dc4d9222d6f17e4372e802" params={{p0: (<input aria-label={sfProjectCopy.text("/source_4048bfe0d6a4f732ca5135e3")} value={p.altText} onChange={e=>edit(key,n=>{n.parameters.altText=e.target.value})}/>)}} /></label>
-        <label>{environment?<SfProjectMessage2 id="/source_9242ccbd6b90a70ea1e4936b" />:character?<SfProjectMessage2 id="/source_1c5217daab8366310fea190f" />:<SfProjectMessage2 id="/source_29e8878c5708cbb424525e19" />}<select aria-label={environment?'专业策划的场景':character?'专业策划的人物':'专业策划的物件'} value={c.subjectKey} onChange={e=>edit(key,n=>{
+        <label>{environment?<SfProjectMessage2 id="/source_9242ccbd6b90a70ea1e4936b" />:character?<SfProjectMessage2 id="/source_1c5217daab8366310fea190f" />:<SfProjectMessage2 id="/source_29e8878c5708cbb424525e19" />}<select aria-label={environment?sfProjectCopy3.text("/source_9242ccbd6b90a70ea1e4936b"):character?sfProjectCopy3.text("/source_1c5217daab8366310fea190f"):sfProjectCopy3.text("/source_29e8878c5708cbb424525e19")} value={c.subjectKey} onChange={e=>edit(key,n=>{
           const q=n.parameters;q.consumer.subjectKey=q.family.subjectKey=e.target.value;q.family.familyKey=`visual.${n.subjectKind}.${e.target.value}`
           if(environment){q.consumer.sceneKey=e.target.value;q.triggerBeatKey=null}else if(!character)q.itemVariantKey=null
         })}>{subjectOptions.map(o=><option key={o.key} value={o.key}>{o.name}</option>)}</select></label>
@@ -96,8 +99,8 @@ export default function VisualPlanningScopeForm({scope,workspace,view,prepared,v
           <label><SfProjectMessage id="/source_91ba95fff6c9cef5f0902bfe" params={{p0: (<select aria-label={sfProjectCopy.text("/source_e5fa17b252624b62ee422fa6")} value={c.sceneKey??''} onChange={e=>edit(key,n=>{n.parameters.consumer.sceneKey=e.target.value;n.parameters.triggerBeatKey=null})}>{workspace.systemPlan.scenes.map(s=><option key={s.key} value={s.key}>{s.title}</option>)}</select>)}} /></label></>}
         {stage&&<label><SfProjectMessage id="/source_1d14a9bd9cc8944b6e89584d" params={{p0: (<select aria-label={sfProjectCopy.text("/source_863f3b0ea421f08e42928ddf")} value={p.triggerBeatKey??''} onChange={e=>edit(key,n=>{n.parameters.triggerBeatKey=e.target.value||null})}><option value=""><SfProjectMessage id="/source_e808bd5dff8e0daa18f2649c" /></option>{workspace.scripts.find(s=>s.sceneKey===c.sceneKey)?.lines.map(l=><option key={l.lineKey} value={l.lineKey}>{l.text}</option>)}</select>)}} /></label>}
         {!stage&&<><p><SfProjectMessage id="/source_bd4eda5cd0d31ee9c45fe8c1" params={{p0: (c.slot==='icon'?'物件图标':'证据详情图')}} /></p><label><SfProjectMessage id="/source_937657a04af8115426eeafdd" params={{p0: (<select aria-label={sfProjectCopy.text("/source_fa9c43da0033fb62700e070c")} value={p.itemVariantKey??''} onChange={e=>edit(key,n=>{n.parameters.itemVariantKey=e.target.value||null})}><option value=""><SfProjectMessage id="/source_3b1bc91ffedc7de030e93664" /></option>{item?.variants.map(v=><option key={v.key} value={v.key}>{v.name}</option>)}</select>)}} /></label></>}
-        <label>{environment?<SfProjectMessage2 id="/source_c17cb28dac27f324b43dfad7" />:<SfProjectMessage2 id="/source_70bfd2ca9b1401b5ce57255a" />}<textarea aria-label={environment?'必须呈现的场景细节（每行一项）':'必须保持或呈现的细节（每行一项）'} value={t.requiredDetails.join('\n')} onChange={e=>edit(key,n=>{n.requiredDetails=lines(e.target.value)})}/></label>
-        <label>{environment?<SfProjectMessage2 id="/source_818402e5646224b58dc3585c" />:<SfProjectMessage2 id="/source_a9958308595c20f950e1cfe8" />}<textarea aria-label={environment?'专业场景不得表现的信息（每行一项）':'本用途不得表现的信息（每行一项）'} value={t.forbiddenDepictions.join('\n')} onChange={e=>edit(key,n=>{n.forbiddenDepictions=lines(e.target.value)})}/></label>
+        <label>{environment?<SfProjectMessage2 id="/source_c17cb28dac27f324b43dfad7" />:<SfProjectMessage2 id="/source_70bfd2ca9b1401b5ce57255a" />}<textarea aria-label={environment?sfProjectCopy3.text("/source_c17cb28dac27f324b43dfad7"):sfProjectCopy3.text("/source_70bfd2ca9b1401b5ce57255a")} value={t.requiredDetails.join('\n')} onChange={e=>edit(key,n=>{n.requiredDetails=lines(e.target.value)})}/></label>
+        <label>{environment?<SfProjectMessage2 id="/source_818402e5646224b58dc3585c" />:<SfProjectMessage2 id="/source_a9958308595c20f950e1cfe8" />}<textarea aria-label={environment?sfProjectCopy3.text("/source_818402e5646224b58dc3585c"):sfProjectCopy3.text("/source_a9958308595c20f950e1cfe8")} value={t.forbiddenDepictions.join('\n')} onChange={e=>edit(key,n=>{n.forbiddenDepictions=lines(e.target.value)})}/></label>
         {(['width','height'] as const).map((field,i)=><label key={field}>{['图像宽度','图像高度'][i]}<input aria-label={['图像宽度','图像高度'][i]} type="number" min={320} max={8192} value={p[field]} onChange={e=>{
           const next=structuredClone(draft);for(const v of next.templates.filter(v=>character?sameFamily(v,t):v.parameters.requirementKey===key))v.parameters[field]=Number(e.target.value);change(next)
         }}/></label>)}

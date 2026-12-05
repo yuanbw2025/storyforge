@@ -1,3 +1,5 @@
+import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
@@ -95,9 +97,9 @@ const VALUES: Record<string, string> = {
             <div className="avg-messages">
               {turns.filter(t=>!t.archived).map((t) => (
                 <article key={t.id}>
-                  <h4>你</h4>
+                  <h4><SfProjectMessage3 id="/source_b759182aa16e08708bd19acb" /></h4>
                   <p>{t.question}</p>
-                  <h4>主 Agent</h4>
+                  <h4><SfProjectMessage3 id="/source_0dbe21a0ac82ac138d3f93ff" /></h4>
                   <p>
                     {t.answer ||
                       t.error ||
@@ -167,7 +169,7 @@ const VALUES: Record<string, string> = {
                   <div key={key}>
                     <dt>{LABELS[key]}</dt>
                     <dd>
-                      {VALUES[String(value)] || String(value) || "尚未填写"}
+                      {VALUES[String(value)] || String(value) || <SfProjectMessage4 id="/source_04f59e5d1ad3abb61be7160b" />}
                     </dd>
                   </div>
                 ))}

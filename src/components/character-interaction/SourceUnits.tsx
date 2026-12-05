@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
@@ -129,7 +130,7 @@ export default function SourceUnits(props: {scope: WorkspaceScope; revision: num
               const keys = new Set([...fragment.facts, ...fragment.constraints].map(row => row.key)); let n = 1
               while (keys.has(`${kind}-${n}`)) n++
               change(fragment.fragmentKey, kind, [...fragment[kind], {key: `${kind}-${n}`, text: '', quotes: ['']}])
-            }}>添加{kind === 'facts' ? <SfProjectMessage3 id="/source_932ec54e1387791214fa40a8" /> : <SfProjectMessage2 id="/source_688f892378eef276f31f49c4" />}</button>
+            }}><SfProjectMessage4 id="/source_056df156eba12d57a4a50772" params={{p0: (kind === 'facts' ? <SfProjectMessage3 id="/source_932ec54e1387791214fa40a8" /> : <SfProjectMessage2 id="/source_688f892378eef276f31f49c4" />)}} /></button>
           </fieldset>)}
         </article>
       })}

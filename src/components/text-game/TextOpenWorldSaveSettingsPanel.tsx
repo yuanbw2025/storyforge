@@ -1,3 +1,5 @@
+import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
@@ -96,8 +98,8 @@ function Summary({ value }: { value: TextOpenWorldPlayerSaveSummaryV1 | null }) 
   return <dl className="open-world-save-summary">
     {value.level != null && <div><dt><SfProjectMessage id="/source_337717173807004592120874" /></dt><dd>{value.level}</dd></div>}
     {value.regionLabel && <div><dt><SfProjectMessage3 id="/source_0fa6dd0ad1b959316d864893" /></dt><dd>{value.regionLabel}</dd></div>}
-    {value.locationLabel && <div><dt>地点</dt><dd>{value.locationLabel}</dd></div>}
-    <div><dt>主线</dt><dd>{value.mainlineLabel}</dd></div>
+    {value.locationLabel && <div><dt><SfProjectMessage4 id="/source_55b8aaed71d132f626a13a11" /></dt><dd>{value.locationLabel}</dd></div>}
+    <div><dt><SfProjectMessage4 id="/source_55e535ba46c8d7ec9d3edd56" /></dt><dd>{value.mainlineLabel}</dd></div>
     <div><dt><SfProjectMessage3 id="/source_7f5c7c7d5b069c562e15a488" /></dt><dd>{value.worldTimeLabel}</dd></div>
   </dl>
 }
@@ -115,6 +117,8 @@ function versionStatus(version: TextOpenWorldPlayerReleaseVersionV1): string {
 export default function TextOpenWorldSaveSettingsPanel(
   props: TextOpenWorldSaveSettingsPanelProps,
 ) {
+  const sfProjectCopy2 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   const [tab, setTab] = useState<SaveSettingsTab>(props.formalSaveAvailable ? 'saves' : 'versions')
@@ -339,7 +343,7 @@ export default function TextOpenWorldSaveSettingsPanel(
                 maxLength={200}
                 disabled={disabled || currentBranch.manualSlots.remaining < 1}
                 onChange={event => setSaveName(event.currentTarget.value)}
-                placeholder={currentBranch.manualSlots.remaining > 0 ? '例如：进入盐渠前' : '20 个手动档已用满'}
+                placeholder={currentBranch.manualSlots.remaining > 0 ? sfProjectCopy2.text("/source_5031f72ccd91d92e7c48883a") : sfProjectCopy2.text("/source_9e6bd04b42fed49a3ede01a6")}
               />
               <button
                 type="submit"
@@ -370,7 +374,7 @@ export default function TextOpenWorldSaveSettingsPanel(
                   <button
                     type="button"
                     disabled={disabled || checkpoint.health !== 'available' || checkpoint.terminal === true}
-                    title={checkpoint.terminal ? '结局后存档只能读取，请选择更早的存档。' : undefined}
+                    title={checkpoint.terminal ? sfProjectCopy2.text("/source_1539c944848465ae1aefadce") : undefined}
                     onClick={() => requestConfirmation({
                       title: `从“${checkpoint.name}”继续？`,
                       detail: '当前时间线和之后发生的事件都会保留；系统会从这个存档点建立一条新的时间线分支。',

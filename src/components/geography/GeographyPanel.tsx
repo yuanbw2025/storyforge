@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
@@ -270,7 +271,7 @@ function ScopedGeographyPanel({ project, activeGroupId }: Props & { activeGroupI
         {loadError || readError}
         <button type="button" className="ml-3 underline" onClick={() => { void loadAll(scope, groupId).catch(() => undefined) }}><SfProjectMessage id="/source_14a7df7f345bbc025908f126" /></button>
       </div>}
-      {!confirmedMode && saveError && <div role="alert" className="mb-3 text-sm text-error"><SfProjectMessage id="/source_3cbb830782e5c0fa4f5571c7" params={{p0: (saveError), p1: (<button type="button" className="ml-3 underline" onClick={() => { void persistDraft(true).catch(() => undefined) }}>重试保存</button>)}} /></div>}
+      {!confirmedMode && saveError && <div role="alert" className="mb-3 text-sm text-error"><SfProjectMessage id="/source_3cbb830782e5c0fa4f5571c7" params={{p0: (saveError), p1: (<button type="button" className="ml-3 underline" onClick={() => { void persistDraft(true).catch(() => undefined) }}><SfProjectMessage4 id="/source_ef8238dcdede1852f566f6c4" /></button>)}} /></div>}
       {!confirmedMode && saving && <p role="status" className="text-xs text-text-muted"><SfProjectMessage3 id="/source_b561848dc52ccfbce27f9067" /></p>}
       {confirmedMode && <LocalSaveStatus status={saveError ? 'failed' : saving ? 'saving' : dirty || composing ? 'dirty'
         : confirmedForm && confirmedForm.overview === overview && confirmedForm.locations === JSON.stringify(locations) ? 'saved' : 'unconfirmed'}

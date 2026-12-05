@@ -1,3 +1,5 @@
+import { ProjectCopyMessage as SfProjectMessage5 } from "../../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -156,7 +158,7 @@ export default function AtlasPaintControls({ geometry, seed, sheet, style = 'pai
         onChange(value ? accepted?.image : undefined, value ? accepted?.art : undefined)
       }} className="rounded border border-border bg-bg-base px-2 py-1"><option value="native"><SfProjectMessage id="/source_387c83a4e7d8580a4c2e4061" /></option><option value="ai"><SfProjectMessage id="/source_4034ff4fbd25f2f20aded67b" /></option></select>)}} /></label>
       <strong role="status"><SfProjectMessage id="/source_51106704a4125444a27d17d0" params={{p0: (enabled && accepted ? accepted.art.version === 2 ? 'AI 增强（地貌范围约束）' : '旧版图片底图' : '程序绘制')}} /></strong>
-      {accepted?.art.version === 2 && <span className="text-xs text-text-muted">{accepted.art.source.model} · {saved ? '已保存到本机' : <SfProjectMessage2 id="/source_b44bb94ed74184e2e7b2978d" />}</span>}
+      {accepted?.art.version === 2 && <span className="text-xs text-text-muted">{accepted.art.source.model} · {saved ? <SfProjectMessage5 id="/source_222d117afcedd93037a6f247" /> : <SfProjectMessage2 id="/source_b44bb94ed74184e2e7b2978d" />}</span>}
       {restoring && <span><SfProjectMessage id="/source_e87fb9db7248da79d0df13af" /></span>}
     </div>
     <details className="mt-2" open={enabled && !accepted || undefined}>
@@ -177,7 +179,7 @@ export default function AtlasPaintControls({ geometry, seed, sheet, style = 'pai
           capability: event.target.value as AtlasImageConnection['capability'] })} className="rounded border border-border bg-bg-base px-2 py-1">
           <option value="unknown"><SfProjectMessage3 id="/source_8ff3a0f84e739b859f08303a" /></option><option value="text"><SfProjectMessage id="/source_934552786a27d9f6bbcc9651" /></option><option value="vision"><SfProjectMessage id="/source_97097b3fe854ff31e4ece338" /></option>
           <option value="text-to-image"><SfProjectMessage id="/source_61d072603234d5b5ad62c598" /></option><option value="reference-image"><SfProjectMessage id="/source_04f4c41b8fe7a856104adddd" /></option></select>)}} /></label>
-        <button type="button" disabled={busy || restoring || !!problem || !!candidate || fingerprint?.key !== key} onClick={() => { void generate() }}>{busy ? '正在处理…' : <SfProjectMessage2 id="/source_213df8757e3123c6a805ac77" />}</button>
+        <button type="button" disabled={busy || restoring || !!problem || !!candidate || fingerprint?.key !== key} onClick={() => { void generate() }}>{busy ? <SfProjectMessage5 id="/source_049138548e538f9dbb874c4a" /> : <SfProjectMessage2 id="/source_213df8757e3123c6a805ac77" />}</button>
         {busy && controller.current && <button type="button" onClick={() => controller.current?.abort(new SfProjectCopyError("/source_f1a0646d7144c2a0839d1ca4", '已停止等待。服务端可能仍在处理，请核对后再重试。'))}><SfProjectMessage3 id="/source_a05d2ba20af6edb605b1b150" /></button>}
       </div>
       <p className="mt-2 text-xs text-text-muted"><SfProjectMessage id="/source_86e77e99d5d3edcc588bf7c7" params={{p0: (problem || '使用所选连接与型号生成一次参考图候选，可能消耗该服务额度。结果由你核对后使用，不自动重发。')}} /></p>
@@ -205,7 +207,7 @@ export default function AtlasPaintControls({ geometry, seed, sheet, style = 'pai
     {candidate && <div className="mt-3"><p><SfProjectMessage id="/source_0a3894841a88a760fa2e048c" /></p>
       <div className="mt-2 grid gap-3 sm:grid-cols-2"><figure><figcaption><SfProjectMessage id="/source_ad38ea297d83398822aad0be" /></figcaption><img src={candidate.original} alt={sfProjectCopy.text("/source_975cbc478f5ad46cb31c7b2d")} className="max-h-72 max-w-full"/></figure>
         <figure><figcaption><SfProjectMessage id="/source_af6adb04c5ea5c7e74516cd6" /></figcaption><img src={candidate.preview} alt={sfProjectCopy.text("/source_f50171bf290e495f592da907")} className="max-h-72 max-w-full"/></figure></div>
-      <div className="mt-2 flex gap-4"><button type="button" disabled={busy} onClick={() => { void adoptCandidate() }}><SfProjectMessage id="/source_de348b752a5955a65d096f52" /></button><button type="button" onClick={() => setCandidate(undefined)}>放弃候选</button>
+      <div className="mt-2 flex gap-4"><button type="button" disabled={busy} onClick={() => { void adoptCandidate() }}><SfProjectMessage id="/source_de348b752a5955a65d096f52" /></button><button type="button" onClick={() => setCandidate(undefined)}><SfProjectMessage4 id="/source_c05f133fd5b0d1ea8278e86d" /></button>
         <button type="button" onClick={() => download(new Blob([JSON.stringify(candidate.art)], { type: 'application/json' }), '世界地图-增强候选.json')}><SfProjectMessage id="/source_48d2d6e0ed09703ebe33aa4a" /></button></div>
     </div>}
   </section>

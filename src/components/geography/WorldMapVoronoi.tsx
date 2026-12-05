@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfProjectCopy3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage3, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -515,6 +516,8 @@ function formatKm(value: number): string {
 // ── 图例 ──
 
 function MapLegend() {
+  const sfProjectCopy3 = useSfProjectCopy3()
+
   const sfProjectCopy2 = useSfProjectCopy2()
 
   const sfProjectCopy = useSfProjectCopy()
@@ -527,7 +530,7 @@ function MapLegend() {
         <LegendColor color="#2b6da8" label={sfProjectCopy.text("/source_d16725cb63477eabbe872be7")} />
         <LegendColor color="#6baed6" label={sfProjectCopy.text("/source_544dd3e67759d9e10cf3288a")} />
         <LegendColor color="#b3d7ea" label={sfProjectCopy.text("/source_e21727a27a3cb966c05c4b71")} />
-        <LegendLine color="#4a96d0" label="河流" />
+        <LegendLine color="#4a96d0" label={sfProjectCopy3.text("/source_8d653d9af65500c1879cceb4")} />
       </LegendSection>
 
       <LegendSection title={sfProjectCopy.text("/source_2da0e52d0ff155e96bc8deb2")}>

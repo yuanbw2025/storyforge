@@ -1,3 +1,5 @@
+import { ProjectCopyMessage as SfProjectMessage5, useProjectCopy as useSfProjectCopy4 } from "../../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -255,7 +257,7 @@ export default function StoryArcPanel({ project, worldGroupId, initialRecordTarg
         <button disabled={authorBusy} onClick={() => { void resolveCommand(false) }}><SfProjectMessage id="/source_93345dca7749e9c4bed9fa2d" /></button>
       </div>}
       {loading && <p role="status"><SfProjectMessage id="/source_718d8c42ffc68bb28d29a470" /></p>}
-      {loadError && <div role="alert" className="mb-3 text-xs text-error">{loadError} <button onClick={() => void runAuthorAction(() => loadAll({ projectId: project.id!, worldId: project.activeWorldId!, workId: project.activeWorkId! }))}>重新读取</button></div>}
+      {loadError && <div role="alert" className="mb-3 text-xs text-error">{loadError} <button onClick={() => void runAuthorAction(() => loadAll({ projectId: project.id!, worldId: project.activeWorldId!, workId: project.activeWorkId! }))}><SfProjectMessage4 id="/source_a6b84755c94917ad232aae7b" /></button></div>}
       <fieldset className="contents" disabled={authorBusy || loading || Boolean(loadError) || commandRecovery !== null}>
 
       {/* 故事线 Tab 切换 */}
@@ -276,7 +278,7 @@ export default function StoryArcPanel({ project, worldGroupId, initialRecordTarg
               <span title={sfProjectCopy.text("/source_f71e2f945dff539dc5354825")}><SfProjectMessage id="/source_6ae71c1320b423f5d736a783" /></span>
             )}
             {arc.id != null && intentAlignmentByArcId[arc.id] === 'source-missing' && (
-              <span title={sfProjectCopy.text("/source_eddc0e35a59247b30ec3c396")}>来源缺失</span>
+              <span title={sfProjectCopy.text("/source_eddc0e35a59247b30ec3c396")}><SfProjectMessage4 id="/source_06d999263f08999f161661aa" /></span>
             )}
           </button>
         ))}
@@ -328,7 +330,7 @@ export default function StoryArcPanel({ project, worldGroupId, initialRecordTarg
               }
               className="px-2 py-1.5 text-xs text-text-muted hover:bg-bg-hover hover:text-accent rounded disabled:opacity-40"
             >
-              {operation === 'expand' ? '扩写' : operation === 'rewrite' ? <SfProjectMessage3 id="/source_73f8cb3c7f7222b39a90e4c5" /> : operation === 'polish' ? '润色' : <SfProjectMessage2 id="/source_50c3c1cebcf8519408110978" />}
+              {operation === 'expand' ? <SfProjectMessage5 id="/source_5c94dd1d60d2ab7586566d1d" /> : operation === 'rewrite' ? <SfProjectMessage3 id="/source_73f8cb3c7f7222b39a90e4c5" /> : operation === 'polish' ? <SfProjectMessage5 id="/source_a62e3ad5a91033929c349d25" /> : <SfProjectMessage2 id="/source_50c3c1cebcf8519408110978" />}
             </button>
           ))}
         </div>
@@ -356,8 +358,7 @@ export default function StoryArcPanel({ project, worldGroupId, initialRecordTarg
 
       {hasOtherPendingCandidates && (
         <p className="mb-4 rounded border border-warning/30 bg-warning/5 px-3 py-2 text-xs text-text-secondary">
-          主 Agent 还有其他待确认候选，请先在右侧副驾中处理。
-        </p>
+          <SfProjectMessage4 id="/source_612827d812bae66772037a4a" /></p>
       )}
 
       {pendingStoryArcCandidates.map(candidate => (
@@ -456,7 +457,7 @@ export default function StoryArcPanel({ project, worldGroupId, initialRecordTarg
                 : <Check className="h-3.5 w-3.5" />}
               {candidate.payload.creativeArtifact?.status === 'usable-with-warnings'
                 ? <SfProjectMessage3 id="/source_b909b9006669a2ec7e36f385" />
-                : '采纳'}
+                : <SfProjectMessage5 id="/source_0560781d17d839464789ae80" />}
             </button>
           </div>
         </section>
@@ -625,7 +626,7 @@ function StoryArcEditor({ arc, stages, targeted, onUpdateArc, onEditStage, onCom
             className="flex-1 text-lg font-bold bg-transparent text-text-primary border-none focus:outline-none"
           />
           <span className="text-xs px-2 py-0.5 bg-bg-elevated text-text-muted rounded">
-            {arc.type === 'main' ? '主线' : '支线'}
+            {arc.type === 'main' ? <SfProjectMessage5 id="/source_55e535ba46c8d7ec9d3edd56" /> : <SfProjectMessage5 id="/source_07266d3646791613dfcb268c" />}
           </span>
           <button onClick={onDelete} title={sfProjectCopy3.text("/source_ad2fa94dc3214915cfeeae9a")} className="p-1 text-text-muted hover:text-error transition-colors">
             <Trash2 className="w-4 h-4" />
@@ -706,6 +707,8 @@ function StageCard({ stage, index, total, onUpdate, onDelete, onGenerateKeyEvent
   isSortingEvents: boolean
   allStages: StoryStage[]
 }) {
+  const sfProjectCopy7 = useSfProjectCopy4()
+
   const sfProjectCopy6 = useSfProjectCopy3()
 
   const sfProjectCopy4 = useSfProjectCopy()
@@ -823,7 +826,7 @@ function StageCard({ stage, index, total, onUpdate, onDelete, onGenerateKeyEvent
         </div>
         <div className="flex items-center gap-2 shrink-0">
           {stage.turningPoint && (
-            <span className="text-[10px] px-1.5 py-0.5 bg-amber-500/15 text-amber-400 rounded">转折</span>
+            <span className="text-[10px] px-1.5 py-0.5 bg-amber-500/15 text-amber-400 rounded"><SfProjectMessage4 id="/source_af39335f1db46b8d4db5afd4" /></span>
           )}
           {stage.keyEvents.length > 0 && (
             <span className="text-[10px] text-text-muted"><SfProjectMessage id="/source_d901b6f6aeba76b18fba2f87" params={{p0: (stage.keyEvents.length)}} /></span>
@@ -872,7 +875,7 @@ function StageCard({ stage, index, total, onUpdate, onDelete, onGenerateKeyEvent
                   onClick={handleSortEvents}
                   disabled={isSorting || isSortingEvents || stage.keyEvents.length < 2}
                   className="flex items-center gap-1 px-2 py-0.5 text-xs text-accent bg-accent/10 hover:bg-accent/20 rounded disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-                  title={stage.keyEvents.length < 2 ? '至少需要2个事件才能排序' : 'AI智能排序'}
+                  title={stage.keyEvents.length < 2 ? sfProjectCopy7.text("/source_031b8d382caf086970d83802") : sfProjectCopy7.text("/source_a91fc02aae79892a8658f801")}
                 >
                   {isSorting || isSortingEvents ? (
                     <Loader2 className="w-3 h-3 animate-spin" />
@@ -885,14 +888,14 @@ function StageCard({ stage, index, total, onUpdate, onDelete, onGenerateKeyEvent
                   onClick={handleGenerateEvents}
                   disabled={isGenerating || isGeneratingEvents || !stage.description?.trim()}
                   className="flex items-center gap-1 px-2 py-0.5 text-xs text-accent bg-accent/10 hover:bg-accent/20 rounded disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-                  title={!stage.description?.trim() ? '请先填写阶段描述' : 'AI生成关键事件'}
+                  title={!stage.description?.trim() ? sfProjectCopy7.text("/source_f35e2f5fc9db26c52f325f9b") : sfProjectCopy7.text("/source_a262632af7201e02c51bc3be")}
                 >
                   {isGenerating || isGeneratingEvents ? (
                     <Loader2 className="w-3 h-3 animate-spin" />
                   ) : (
                     <Sparkles className="w-3 h-3" />
                   )}
-                  {isGenerating || isGeneratingEvents ? '生成中...' : <SfProjectMessage3 id="/source_5e7fec94442b98cbd70bbdcd" />}
+                  {isGenerating || isGeneratingEvents ? <SfProjectMessage5 id="/source_c555c221bf2192cd1f035bb8" /> : <SfProjectMessage3 id="/source_5e7fec94442b98cbd70bbdcd" />}
                 </button>
               </div>
             </div>

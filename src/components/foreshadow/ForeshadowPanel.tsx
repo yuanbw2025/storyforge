@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
@@ -249,7 +250,7 @@ export default function ForeshadowPanel({ project }: Props) {
 
   const renderChapterOptions = (currentId?: number | null) => (
     <>
-      <option value="">未指定</option>
+      <option value=""><SfProjectMessage4 id="/source_495b4dd308f47400ccee0333" /></option>
       {chapterOptions.map(ch => (
         <option key={ch.id} value={ch.id}>{ch.label}</option>
       ))}
@@ -466,8 +467,7 @@ export default function ForeshadowPanel({ project }: Props) {
         <div className="flex flex-wrap gap-1">
           <button onClick={() => { void guarded(() => setFilterStatus('all')) }}
             className={`px-2 py-1 text-xs rounded ${filterStatus === 'all' ? 'bg-accent text-white' : 'bg-bg-elevated text-text-muted'}`}>
-            全部
-          </button>
+            <SfProjectMessage4 id="/source_d1be592b3d51d16781c3dee9" /></button>
           {STATUS_FLOW.map(s => (
             <button key={s} onClick={() => { void guarded(() => setFilterStatus(s)) }}
               className={`px-2 py-1 text-xs rounded ${filterStatus === s ? 'bg-accent text-white' : 'bg-bg-elevated text-text-muted'}`}>
@@ -582,7 +582,7 @@ export default function ForeshadowPanel({ project }: Props) {
                 </select>
               </div>
               <div>
-                <label className="block text-xs text-text-muted mb-1">状态</label>
+                <label className="block text-xs text-text-muted mb-1"><SfProjectMessage4 id="/source_e0a17c9963046f3ca48d2f61" /></label>
                 <span className={`text-sm ${STATUS_LABELS[selectedF.status].color}`}>
                   {STATUS_LABELS[selectedF.status].label}
                 </span>

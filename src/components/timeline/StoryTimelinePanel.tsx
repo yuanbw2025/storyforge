@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -384,8 +385,8 @@ export default function StoryTimelinePanel({ project, onOpenChapter, initialEven
                       onChange={ev => updateEvent(e.id!, { importance: Number(ev.target.value) })}
                       className="bg-bg-base border border-border rounded text-[10px] px-1 py-0.5 text-text-secondary"
                     >
-                      <option value={1}>次要</option>
-                      <option value={2}>重要</option>
+                      <option value={1}><SfProjectMessage4 id="/source_1855fa49b540923b16b5eb3e" /></option>
+                      <option value={2}><SfProjectMessage4 id="/source_9c994664988c0ff19649bad2" /></option>
                       <option value={3}><SfProjectMessage id="/source_6dbda89fdbd123b26aad4c07" /></option>
                     </select>
                     <button onClick={() => deleteEvent(e.id!)} className="p-0.5 text-text-muted hover:text-red-400">

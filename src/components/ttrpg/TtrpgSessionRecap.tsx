@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { ScrollText } from "lucide-react";
@@ -108,7 +109,7 @@ export default function TtrpgSessionRecap({ recap, hidden, resolveEntityName }: 
                 →{" "}
                 {change.ownerAfter
                   ? resolveEntityName(change.ownerAfter)
-                  : "移除"}
+                  : <SfProjectMessage3 id="/source_d583eeb759c572581375e284" />}
                 {change.chargesBefore !== change.chargesAfter
                   ? <SfProjectMessage2 id="/source_1fbbb3ec39a1dc27ddc1c98c" params={{p0: (`${(change.chargesBefore ?? "—")}`), p1: (`${(change.chargesAfter ?? "—")}`)}} />
                   : ""}

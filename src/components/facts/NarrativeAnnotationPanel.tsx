@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
@@ -59,10 +60,10 @@ function ProposalValue({ value, name, path, names, disabled, readOnly = false, c
   const label = LABELS[name] ?? '属性'
   if (value === null) return <p className="text-xs text-text-muted"><SfProjectMessage id="/source_2547804e0850995187283824" params={{p0: (label)}} /></p>
   if (Array.isArray(value)) return <fieldset className="space-y-2 border-l border-border pl-3"><legend className="text-sm">{label}</legend>
-    {value.length === 0 && <p className="text-xs text-text-muted">无</p>}
+    {value.length === 0 && <p className="text-xs text-text-muted"><SfProjectMessage4 id="/source_030b6e817d46a1f57ec1c1aa" /></p>}
     {value.map((item, index) => <div key={index} className="space-y-1"><ProposalValue value={item} name={name} path={path + '.' + index} names={names} disabled={disabled} readOnly={readOnly}
       change={next => change(value.map((current, at) => at === index ? next : current))}/>
-      {!readOnly && <button type="button" className="text-xs text-rose-400" disabled={disabled} onClick={() => change(value.filter((_, at) => at !== index))}>移除此项</button>}</div>)}
+      {!readOnly && <button type="button" className="text-xs text-rose-400" disabled={disabled} onClick={() => change(value.filter((_, at) => at !== index))}><SfProjectMessage4 id="/source_c32a5e382694becae3fca6dd" /></button>}</div>)}
   </fieldset>
   if (typeof value === 'object') {
     const row = value as Record<string, unknown>
@@ -209,7 +210,7 @@ export default function NarrativeAnnotationPanel({ project, onBack }: { project:
         })}><SfProjectMessage id="/source_ec65fa853f07447b47803434" /></button>
         <button className={button} disabled={busy} onClick={() => void act(async () => {
           await rejectNarrativeAnnotationCandidateV1({ scope: scope!, runId: run.snapshot.run.id, candidateHash: run.candidate!.candidateHash }); await refresh(scope!); setMessage(new SfProjectCopyText("/source_70734a37da6f71ffeb4aa1bd", '已拒绝，原记录未改变。'))
-        })}>拒绝候选</button></>}
+        })}><SfProjectMessage4 id="/source_13ae3a4b172ec6f80a189381" /></button></>}
         {(['running', 'paused'].includes(run.snapshot.projection.state) || (run.staleReason && run.snapshot.projection.state === 'awaiting_confirmation')) && <button className={button} disabled={busy} onClick={() => void act(async () => {
           await abandonNarrativeAnnotationRunV1({ scope: scope!, runId: run.snapshot.run.id }); await refresh(scope!); setMessage(new SfProjectCopyText("/source_0c5ca3fada25e3211a96a340", '已放弃此次运行。原始响应和来源记录仍可查看。'))
         })}><SfProjectMessage id="/source_31bee8690113f242b3b7b9f5" /></button>}

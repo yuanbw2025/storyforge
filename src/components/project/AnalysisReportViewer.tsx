@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
@@ -338,7 +339,7 @@ function ReferenceDerivedCandidatePanel({
             className="inline-flex items-center gap-1 px-3 py-1 text-xs rounded bg-accent text-white disabled:opacity-50"
           >
             {lane.busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
-            {lane.adoptionPending ? <SfProjectMessage2 id="/source_9907489e098322f3404215b5" /> : '确认写入'}
+            {lane.adoptionPending ? <SfProjectMessage2 id="/source_9907489e098322f3404215b5" /> : <SfProjectMessage4 id="/source_f5b25a2f1e5d6ea20ea51453" />}
           </button>
         )}
       </div>

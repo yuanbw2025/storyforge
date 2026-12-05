@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -7,7 +8,7 @@ import type { WorkspaceScope } from '../../lib/types'
 import type { ChatAuthoringDraftV1, ChatAuthoringSettings } from '../../lib/character-interaction/authoring-contract'
 import { confirmChatSourceReviewV1, loadChatSourceProjectionV1 } from '../../lib/character-interaction/draft-service'
 import { chatProjectionResourcesV1, readPreparedChatSourceProjectionViewV1, type ChatSourceClassificationV1, type ChatSourceFragmentV1, type ChatSourceProjectionDraftV1 } from '../../lib/character-interaction/source-projection'
-import {CHAT_BACKGROUND_LABELS} from './BackgroundSourceSelection'
+import {getChatBackgroundLabels} from './BackgroundSourceSelection'
 import { FIELD_BY_TARGET } from '../../lib/registry/field-registry'
 import { MORAL_AXIS_LABELS, ORDER_AXIS_LABELS, ROLE_WEIGHT_LABELS } from '../../lib/character/character-axes'
 import SourceSuggestions from './SourceSuggestions'
@@ -52,6 +53,7 @@ export default function SourceReview(props: {
   dirty: boolean
   onConfirmed: () => void
 }) {
+  const backgroundLabels=getChatBackgroundLabels()
   const sfProjectCopy2 = useSfProjectCopy2()
 
   const sfProjectCopy = useSfProjectCopy()
@@ -138,7 +140,7 @@ export default function SourceReview(props: {
       : props.settings.sourceReview ? <SfProjectMessage2 id="/source_c9950533c6eac6e43568cf1d" /> : <SfProjectMessage2 id="/source_079c1c61aedeb01058651319" />}</p>
     {props.dirty && <p><SfProjectMessage id="/source_e6c46e11559f12c82c5bc339" /></p>}
     {error && <p role="alert" className="text-danger">{error}</p>}
-    <button type="button" className="lf-action" disabled={disabled} onClick={() => void load()}>{busy ? '正在处理…' : <SfProjectMessage2 id="/source_491dde8bd8a28d8d063885da" />}</button>
+    <button type="button" className="lf-action" disabled={disabled} onClick={() => void load()}>{busy ? <SfProjectMessage3 id="/source_049138548e538f9dbb874c4a" /> : <SfProjectMessage2 id="/source_491dde8bd8a28d8d063885da" />}</button>
     {projection && <>
       {props.settings.version === 3 && <SourceUnits scope={props.scope} revision={props.draft.revision} projection={projection} selectedKeys={suggestionKeys} disabled={disabled}
         draft={props.draft} settings={props.settings} onConfirmed={props.onConfirmed}/>}
@@ -148,7 +150,7 @@ export default function SourceReview(props: {
       {props.settings.version !== 1 && <RoleProfiles scope={props.scope} draft={props.draft} settings={props.settings} projection={projection}
         selectedKeys={suggestionKeys} disabled={disabled} onConfirmed={props.onConfirmed}/>}
       <div className="space-y-3">{chatProjectionResourcesV1(projection).map(character => <details key={character.resourceKey} open>
-        <summary>{character.label}{'origin' in character && character.origin === 'product-private' && <span className="ml-2 text-xs text-text-muted"><SfProjectMessage id="/source_598ebc024c480451241cac90" /></span>}{projection.playerCharacter?.resourceKey === character.resourceKey && <span className="ml-2 text-xs text-text-muted"><SfProjectMessage id="/source_1e2ae2513b6b3493776eda1e" /></span>}{'resourceKind' in character && <span className="ml-2 text-xs text-text-muted">{CHAT_BACKGROUND_LABELS[String(character.resourceKind)] ?? <SfProjectMessage2 id="/source_eaf104cbb5de6c9f6a7c5a3a" />}</span>}</summary>
+        <summary>{character.label}{'origin' in character && character.origin === 'product-private' && <span className="ml-2 text-xs text-text-muted"><SfProjectMessage id="/source_598ebc024c480451241cac90" /></span>}{projection.playerCharacter?.resourceKey === character.resourceKey && <span className="ml-2 text-xs text-text-muted"><SfProjectMessage id="/source_1e2ae2513b6b3493776eda1e" /></span>}{'resourceKind' in character && <span className="ml-2 text-xs text-text-muted">{backgroundLabels[String(character.resourceKind)] ?? <SfProjectMessage2 id="/source_eaf104cbb5de6c9f6a7c5a3a" />}</span>}</summary>
         {'relatedResourceKeys' in character && Array.isArray(character.relatedResourceKeys) && <p className="text-xs text-text-muted"><SfProjectMessage id="/source_7c65dda0d90a8b11ad235221" params={{p0: (character.relatedResourceKeys.map(key => projection.playerCharacter?.resourceKey === key ? '玩家' : audiences.find(a => a.key === key)?.name ?? '未加入聊天的人物').join('、'))}} /></p>}
         {character.fragments.map(fragment => {
           const background = 'resourceKind' in character

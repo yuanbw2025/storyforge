@@ -65,3 +65,20 @@ test('translates rendered fallbacks and template attributes without changing aut
   assert.equal(result.source.match(/work\.title/g).length, 1)
   assert.equal(result.bindings.length, 4)
 })
+
+test('binds conditional accessible labels while retaining raw conditions, values and callbacks', () => {
+  const result = convert(`export function Panel(){return <button aria-label={kind==='关闭'?'开启声音':'关闭声音'} title={busy?'等待完成':'播放音频'} onClick={()=>setKind('关闭')} value={busy?'原值一':'原值二'}/>}`)
+  assert.equal(result.bindings.length, 4)
+  assert.match(result.source, /kind==='关闭'\?sfProjectCopy\.text\(/)
+  assert.match(result.source, /onClick=\{\(\)=>setKind\('关闭'\)\}/)
+  assert.match(result.source, /value=\{busy\?'原值一':'原值二'\}/)
+  assert.equal(collectProjectCopyBindings(ts.createSourceFile('src/pages/Test.tsx', result.source, ts.ScriptTarget.Latest, true)).length, 4)
+})
+
+test('keeps conditional attributes captured in existing hook dependencies for explicit integration', () => {
+  const source = `export function Panel(){return useMemo(()=> <button aria-label={busy?'处理':'开始'}/>,[busy])}`
+  const result = convert(source)
+  assert.equal(result.bindings.length, 0)
+  assert.equal(result.source, source)
+  assert.equal(result.skipped.length, 2)
+})

@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -242,7 +243,7 @@ export default function MediaProductionPanel({ scope, view, workspace, disabled,
       <label><SfProjectMessage id="/source_4591318358598fd069d3aedd" params={{p0: (<select value={tier} onChange={e => { setTier(e.target.value as '1K' | '2K'); changed() }}><option>1K</option><option>2K</option></select>)}} /></label>
       <label><SfProjectMessage id="/source_823931ca23207be643f9a276" params={{p0: (<input type="checkbox" checked={alpha} onChange={e => { setAlpha(e.target.checked); changed() }} />)}} /></label>
       <details><summary><SfProjectMessage id="/source_a36284f3e8dc8ffee059dfc8" /></summary>
-        <label><SfProjectMessage id="/source_df81fe814bee432069639e4b" params={{p0: (<select value={referenceKey} onChange={e => { setReferenceKey(e.target.value);setGeneratedReference(null); resetReferenceConsent(); changed() }}><option value="">请选择</option>{importImages.map(a => <option key={a.assetKey} value={a.assetKey}>{a.name}</option>)}</select>)}} /></label>
+        <label><SfProjectMessage id="/source_df81fe814bee432069639e4b" params={{p0: (<select value={referenceKey} onChange={e => { setReferenceKey(e.target.value);setGeneratedReference(null); resetReferenceConsent(); changed() }}><option value=""><SfProjectMessage3 id="/source_fee1e44469747a3414d3adcc" /></option>{importImages.map(a => <option key={a.assetKey} value={a.assetKey}>{a.name}</option>)}</select>)}} /></label>
         <GeneratedReferencePicker scope={scope} disabled={editDisabled} visible={visible} refreshKey={`${view.details?.build?.id??''}:${view.details?.build?.stateRevision??''}`} onAction={onAction}
           onSelect={value=>{setGeneratedReference(value);setReferenceKey('');resetReferenceConsent();changed()}}/>
         {generatedReference&&<p><SfProjectMessage id="/source_837e31c189793b052a37038b" params={{p0: (generatedReference.asset.name)}} /></p>}

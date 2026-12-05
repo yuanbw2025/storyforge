@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -162,7 +163,7 @@ export default function TextOpenWorldCombatPanel({
         <p>{projection.encounter.openingText}</p>
       </div>
       <dl>
-        <div><dt>状态</dt><dd>{projection.phase.statusLabel}</dd></div>
+        <div><dt><SfProjectMessage3 id="/source_e0a17c9963046f3ca48d2f61" /></dt><dd>{projection.phase.statusLabel}</dd></div>
         {projection.phase.round != null && <div><dt><SfProjectMessage id="/source_9fb1d89660c28e488f979606" /></dt><dd>{projection.phase.round}</dd></div>}
         <div><dt><SfProjectMessage id="/source_59eb8d03efea005720fdae40" /></dt><dd>{projection.phase.phaseLabel}</dd></div>
         <div><dt><SfProjectMessage id="/source_0e2bd07faebd6cc3f1997663" /></dt><dd>{projection.phase.actorLabel ?? <SfProjectMessage2 id="/source_7c335c603c354df1bc289465" />}</dd></div>

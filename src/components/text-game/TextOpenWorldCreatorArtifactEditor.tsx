@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -205,6 +206,8 @@ function errorMessage(cause: unknown): string {
 export default function TextOpenWorldCreatorArtifactEditor(
   props: TextOpenWorldCreatorArtifactEditorProps,
 ) {
+  const sfProjectCopy2 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   const selectionKey = [
@@ -718,7 +721,7 @@ export default function TextOpenWorldCreatorArtifactEditor(
               }
             }}
             disabled={state.candidate != null}
-            title={state.candidate ? '候选形成后只能使用确定性字段修订，避免追加模型调用。' : undefined}
+            title={state.candidate ? sfProjectCopy2.text("/source_c0126d7c601231516cb749e1") : undefined}
             className={`rounded px-3 py-2 text-xs disabled:opacity-40 ${mode === 'agent' ? 'bg-accent text-white' : 'text-text-muted'}`}
           ><SfProjectMessage id="/source_78dbcfebbc719c8e4225372c" params={{p0: (<Bot className="mr-1 inline h-3.5 w-3.5" aria-hidden="true" />)}} /></button>
         </div>
@@ -756,7 +759,7 @@ export default function TextOpenWorldCreatorArtifactEditor(
                   : event.target.value,
               )}
               rows={field.descriptor.valueKind === 'string-array' ? 4 : 3}
-              placeholder={field.descriptor.valueKind === 'string-array' ? '每行一项' : undefined}
+              placeholder={field.descriptor.valueKind === 'string-array' ? sfProjectCopy2.text("/source_c1cf8a29541a84c6660bff31") : undefined}
               className="mt-2 w-full resize-y rounded border border-border bg-bg-elevated px-3 py-2 text-text-primary"
             />}
             <span className="mt-1 block text-[9px] text-text-muted"><SfProjectMessage id="/source_822afec27083919dbd8e1cee" params={{p0: (field.descriptor.valueKind)}} /></span>

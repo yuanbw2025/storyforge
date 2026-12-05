@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfProjectCopy3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -50,6 +51,8 @@ export default function TextOpenWorldLauncher(props: {
   scope: WorkspaceScope
   worldGroupId: number | null
 }) {
+  const sfProjectCopy3 = useSfProjectCopy3()
+
   const sfProjectCopy2 = useSfProjectCopy2()
 
   const sfProjectCopy = useSfProjectCopy()
@@ -183,7 +186,7 @@ export default function TextOpenWorldLauncher(props: {
                 <span><SfProjectMessage id="/source_6f01595b2cc0343cf1c79d99" params={{p0: (<Globe2 />), p1: (hashLabel(selectedSummary.sourceHash))}} /></span>
               </div>
             </>}
-            {selectedVersions.length > 1 && <div className="open-world-release-versions" aria-label="发布版本">
+            {selectedVersions.length > 1 && <div className="open-world-release-versions" aria-label={sfProjectCopy3.text("/source_f5ddce34229c2de5ab8fe49e")}>
               <small><SfProjectMessage id="/source_b5b358c61b6d13ce74d50b4b" /></small>
               <div>{selectedVersions.map(item => <button
                 key={item.release.id ?? item.release.contentHash}

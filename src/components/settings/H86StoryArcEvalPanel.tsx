@@ -1,3 +1,5 @@
+import { ProjectCopyMessage as SfProjectMessage5 } from "../../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
@@ -227,7 +229,7 @@ export default function H86StoryArcEvalPanel() {
           className="inline-flex items-center gap-1.5 rounded-md bg-emerald-500/10 px-2.5 py-1.5 text-xs text-emerald-400 hover:bg-emerald-500/20 disabled:opacity-40"
         >
           {running ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> : <Play className="h-3.5 w-3.5" />}
-          {running ? <SfProjectMessage2 id="/source_6ac8ee9a7f56b341799dc39a" params={{p0: (`${(attemptedSteps(checkpoint))}`)}} /> : checkpoint && checkpoint.status !== 'completed' ? '继续' : <SfProjectMessage3 id="/source_7e53d4a24dc50b6e1c85001f" />}
+          {running ? <SfProjectMessage2 id="/source_6ac8ee9a7f56b341799dc39a" params={{p0: (`${(attemptedSteps(checkpoint))}`)}} /> : checkpoint && checkpoint.status !== 'completed' ? <SfProjectMessage5 id="/source_8e906f4df5a94351333b7896" /> : <SfProjectMessage3 id="/source_7e53d4a24dc50b6e1c85001f" />}
         </button>
       </div>
 
@@ -239,7 +241,7 @@ export default function H86StoryArcEvalPanel() {
             onChange={event => setGeneratorPresetId(event.target.value)}
             className="mt-1 w-full rounded border border-border bg-bg-base px-2 py-1.5 text-xs text-text-primary"
           >
-            <option value="">请选择</option>
+            <option value=""><SfProjectMessage4 id="/source_fee1e44469747a3414d3adcc" /></option>
             {presets.map(item => <option key={item.id} value={item.id}>{item.name} · {item.config.model}</option>)}
           </select>)}} /></label>
         <label className="text-[10px] text-text-muted"><SfProjectMessage id="/source_20cf48f3dcab0c51e958a603" params={{p0: (<select
@@ -249,7 +251,7 @@ export default function H86StoryArcEvalPanel() {
             onChange={event => setVerifierPresetId(event.target.value)}
             className="mt-1 w-full rounded border border-border bg-bg-base px-2 py-1.5 text-xs text-text-primary"
           >
-            <option value="">请选择</option>
+            <option value=""><SfProjectMessage4 id="/source_fee1e44469747a3414d3adcc" /></option>
             {presets.map(item => <option key={item.id} value={item.id}>{item.name} · {item.config.model}</option>)}
           </select>)}} /></label>
       </div>
@@ -266,7 +268,7 @@ export default function H86StoryArcEvalPanel() {
             <div className="mt-2 overflow-x-auto">
               <table className="w-full text-left">
                 <thead className="text-text-muted">
-                  <tr><th><SfProjectMessage id="/source_6f949ac3522d3ba50b67045b" /></th><th><SfProjectMessage3 id="/source_9a9fe1df2ddbe9fc886114cc" /></th><th><SfProjectMessage3 id="/source_932ec54e1387791214fa40a8" /></th><th><SfProjectMessage id="/source_becb5df9dbcbfe121f736487" /></th><th><SfProjectMessage id="/source_f771f4d32eee4ed24b0532b7" /></th><th>tokens</th><th><SfProjectMessage id="/source_639de58eb608d490b08f1e7e" /></th></tr>
+                  <tr><th><SfProjectMessage id="/source_6f949ac3522d3ba50b67045b" /></th><th><SfProjectMessage3 id="/source_9a9fe1df2ddbe9fc886114cc" /></th><th><SfProjectMessage3 id="/source_932ec54e1387791214fa40a8" /></th><th><SfProjectMessage id="/source_becb5df9dbcbfe121f736487" /></th><th><SfProjectMessage id="/source_f771f4d32eee4ed24b0532b7" /></th><th><SfProjectMessage4 id="/source_2105a3f232c9d1c6552af305" /></th><th><SfProjectMessage id="/source_639de58eb608d490b08f1e7e" /></th></tr>
                 </thead>
                 <tbody>
                   <tr className="border-t border-border/50">

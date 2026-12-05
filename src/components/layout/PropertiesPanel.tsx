@@ -1,3 +1,5 @@
+import {getLang} from '../../i18n'
+import { useProjectCopy as useSfProjectCopy3 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { X, BookOpen, PenTool, Globe, Users, Heart, MapPin, Eye, FileText, Info } from 'lucide-react'
@@ -15,7 +17,7 @@ interface Props {
 }
 
 function formatDate(ts: number) {
-  return new Date(ts).toLocaleDateString('zh-CN', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+  return new Date(ts).toLocaleDateString(getLang(), { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
 }
 
 function Stat({ label, value }: { label: string; value: string | number }) {
@@ -43,6 +45,8 @@ function Section({ title, icon: Icon, children }: { title: string; icon: React.C
 
 /** 大纲 & 写作 属性 */
 function OutlineProps() {
+  const sfProjectCopy8 = useSfProjectCopy3()
+
   const sfProjectCopy6 = useSfProjectCopy2()
 
   const sfProjectCopy = useSfProjectCopy()
@@ -61,15 +65,15 @@ function OutlineProps() {
       <Section title={sfProjectCopy.text("/source_dc26d43414104cb226786a31")} icon={BookOpen}>
         <Stat label={sfProjectCopy6.text("/source_efdc5aa0e9bb450d741bc352")} value={volumes} />
         <Stat label={sfProjectCopy.text("/source_84e313762ba6f79ee5121a1b")} value={arcs} />
-        <Stat label="章节数" value={chapterNodes} />
+        <Stat label={sfProjectCopy8.text("/source_97595b2c59bbf46f1a6fc5f1")} value={chapterNodes} />
         <Stat label={sfProjectCopy.text("/source_e7e3810983f86025e3d3d42c")} value={`${writtenChapters} / ${chapterNodes}`} />
-        <Stat label={sfProjectCopy.text("/source_7ee5561de211a9bb454e64b4")} value={`${totalWords.toLocaleString()} 字`} />
+        <Stat label={sfProjectCopy.text("/source_7ee5561de211a9bb454e64b4")} value={sfProjectCopy.text("/source_7dc3fb221de0ea16dbfbc59d", {p0: `${totalWords.toLocaleString()}`})} />
       </Section>
       {currentChapter && (
         <Section title={sfProjectCopy.text("/source_66a743057542c0651fba74d0")} icon={PenTool}>
           <Stat label={sfProjectCopy6.text("/source_2d1fa0952a814b79353f4e49")} value={currentChapter.title} />
-          <Stat label="状态" value={currentChapter.status} />
-          <Stat label={sfProjectCopy6.text("/source_c0eef5418f2e13922718e241")} value={`${currentChapter.wordCount.toLocaleString()} 字`} />
+          <Stat label={sfProjectCopy8.text("/source_e0a17c9963046f3ca48d2f61")} value={currentChapter.status} />
+          <Stat label={sfProjectCopy6.text("/source_c0eef5418f2e13922718e241")} value={sfProjectCopy.text("/source_7dc3fb221de0ea16dbfbc59d", {p0: `${currentChapter.wordCount.toLocaleString()}`})} />
           <Stat label={sfProjectCopy.text("/source_0a5f9a892960a00a6c0f42d2")} value={formatDate(currentChapter.updatedAt)} />
         </Section>
       )}
@@ -124,7 +128,7 @@ function RelationProps() {
       <Stat label={sfProjectCopy3.text("/source_8f13801e563951a683d656ca")} value={relations.length} />
       <Stat label={sfProjectCopy3.text("/source_e3fda290c854aebe0b74a61d")} value={relations.filter(r => r.isBidirectional).length} />
       <Stat label={sfProjectCopy3.text("/source_0a214ca4c26033f20054a32f")} value={relations.filter(r => !r.isBidirectional).length} />
-      {topType && <Stat label={sfProjectCopy3.text("/source_5d0827a6ca3c51c269554a63")} value={`${topType[0]}（${topType[1]}条）`} />}
+      {topType && <Stat label={sfProjectCopy3.text("/source_5d0827a6ca3c51c269554a63")} value={sfProjectCopy3.text("/source_8e178e669e9099f32b956824", {p0: `${topType[0]}`, p1: `${topType[1]}`})} />}
     </Section>
   )
 }

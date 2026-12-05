@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
@@ -99,7 +100,7 @@ const NAMES = { bgm: sfDisplayCopy.text("/source_3c3638bb300c2032fec39135"), amb
         }}>{library.map(source => <option key={source.sourceKey} value={source.sourceKey}>{source.publisherPage.split('/').pop()} · {source.memberPath}</option>)}</select>)}} /></label><p><SfProjectMessage id="/source_28d1a446fe9143680bbdde3d" /></p></>}
         <button className="lf-action" onClick={() => { setTemplates(old => old.filter((_, i) => i !== index)); setDirty(true) }}><SfProjectMessage id="/source_eac65d8960f8b5201852f077" /></button>
       </fieldset>)}
-      <div className="avg-actions">{(['bgm', 'ambience', 'sfx'] as const).map(channel => <button key={channel} className="lf-action" disabled={!lines.length || templates.length >= 8} onClick={() => add(channel)}>添加{NAMES[channel]}</button>)}</div>
+      <div className="avg-actions">{(['bgm', 'ambience', 'sfx'] as const).map(channel => <button key={channel} className="lf-action" disabled={!lines.length || templates.length >= 8} onClick={() => add(channel)}><SfProjectMessage3 id="/source_056df156eba12d57a4a50772" params={{p0: (NAMES[channel])}} /></button>)}</div>
       <div className="avg-actions"><button className="lf-action lf-action-primary" disabled={(!dirty && !sourceStale) || !templates.length} onClick={() => void onAction(async () => {
         const keys = new Set(templates.flatMap(t => t.source.kind === 'licensed-library' ? t.source.allowedSourceKeys : []))
         const sources = [...keys].map(key => { const found = library.find(s => s.sourceKey === key); if (!found) throw new SfProjectCopyError("/source_9b4d47da2523ea963c9652fe", '声音来源已变化，请重新选择'); return found })

@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage } from "./i18n/project-copy-react"
 import ReactDOM from 'react-dom/client'
 import { useState } from 'react'
 import AdventureGamePlayer from './components/text-game/AdventureGamePlayer'
@@ -18,7 +19,7 @@ function WebPlayer({ game }: { game: Awaited<ReturnType<typeof installAdventureW
     return Number.isSafeInteger(value) && value > 0 ? value : null
   })
   return <div className="min-h-screen bg-bg-base text-text-primary">
-    <p className="px-4 py-2 text-center text-xs text-text-muted">进度自动保存在此浏览器 · 无需账号或 AI 配置</p>
+    <p className="px-4 py-2 text-center text-xs text-text-muted"><SfProjectMessage id="/source_7b96da8dfc23c1d40c0e4004" /></p>
     <AdventureGamePlayer project={game.project} scope={game.scope} worldGroupId={null} initialSessionId={sessionId}
       onOpenSession={id => { localStorage.setItem('last-session', String(id)); setSessionId(id) }}
       onOpenLibrary={() => { localStorage.removeItem('last-session'); setSessionId(null) }} />

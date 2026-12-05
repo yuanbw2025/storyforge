@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -377,7 +378,7 @@ export default function RacesGatewayEvalPanel() {
               disabled={running}
               className="mt-1 w-full rounded border border-border bg-bg-elevated px-2 py-1.5 text-xs text-text-primary"
             >
-              <option value="">请选择</option>
+              <option value=""><SfProjectMessage3 id="/source_fee1e44469747a3414d3adcc" /></option>
               {presets.map(item => (
                 <option key={item.id} value={item.id}>{item.name} · {item.config.model}</option>
               ))}
@@ -390,7 +391,7 @@ export default function RacesGatewayEvalPanel() {
               disabled={running}
               className="mt-1 w-full rounded border border-border bg-bg-elevated px-2 py-1.5 text-xs text-text-primary"
             >
-              <option value="">请选择</option>
+              <option value=""><SfProjectMessage3 id="/source_fee1e44469747a3414d3adcc" /></option>
               {presets.map(item => (
                 <option key={item.id} value={item.id}>{item.name} · {item.config.model}</option>
               ))}

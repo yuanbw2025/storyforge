@@ -1,3 +1,5 @@
+import { ProjectCopyMessage as SfProjectMessage5 } from "../../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -434,7 +436,7 @@ export default function CreativeReliabilityEvalPanel() {
               ? `${attemptedSteps(checkpoint)}/24`
               : checkpoint?.status === 'completed' && checkpoint.split === 'development'
                 ? <SfProjectMessage2 id="/source_e11cc5b7cf87688aa08f6a37" />
-                : checkpoint && checkpoint.status !== 'completed' ? '继续' : <SfProjectMessage3 id="/source_7e53d4a24dc50b6e1c85001f" />}
+                : checkpoint && checkpoint.status !== 'completed' ? <SfProjectMessage5 id="/source_8e906f4df5a94351333b7896" /> : <SfProjectMessage3 id="/source_7e53d4a24dc50b6e1c85001f" />}
           </button>
         </div>
       </div>
@@ -457,7 +459,7 @@ export default function CreativeReliabilityEvalPanel() {
             onChange={event => setGeneratorPresetId(event.target.value)}
             className="mt-1 w-full rounded border border-border bg-bg-base px-2 py-1.5 text-xs text-text-primary"
           >
-            <option value="">请选择</option>
+            <option value=""><SfProjectMessage4 id="/source_fee1e44469747a3414d3adcc" /></option>
             {presets.map(item => <option key={item.id} value={item.id}>{item.name} · {item.config.model}</option>)}
           </select>)}} /></label>
         <label className="text-[10px] text-text-muted"><SfProjectMessage id="/source_20cf48f3dcab0c51e958a603" params={{p0: (<select
@@ -467,7 +469,7 @@ export default function CreativeReliabilityEvalPanel() {
             onChange={event => setVerifierPresetId(event.target.value)}
             className="mt-1 w-full rounded border border-border bg-bg-base px-2 py-1.5 text-xs text-text-primary"
           >
-            <option value="">请选择</option>
+            <option value=""><SfProjectMessage4 id="/source_fee1e44469747a3414d3adcc" /></option>
             {presets.map(item => <option key={item.id} value={item.id}>{item.name} · {item.config.model}</option>)}
           </select>)}} /></label>
       </div>

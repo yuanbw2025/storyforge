@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
@@ -41,7 +42,7 @@ export default function OutlinePreviewPanel({
             className="flex items-center gap-1 px-2 py-1 text-xs text-text-muted hover:text-text-primary rounded transition-colors"><SfProjectMessage id="/source_4ece11a7e5328a4013e6c55b" params={{p0: (<X className="w-3 h-3" />)}} /></button>
           <button onClick={() => { void handleConfirm() }} disabled={!canConfirm || saving}
             className="flex items-center gap-1 px-3 py-1 text-xs bg-accent text-white rounded hover:bg-accent-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
-            <Check className="w-3 h-3" /> {saving ? <SfProjectMessage2 id="/source_df13cc45bd2d4177874be3fc" /> : canConfirm ? '确认写入' : (disabledReason ?? <SfProjectMessage2 id="/source_15c463c8fa15260f632e4ea7" />)}
+            <Check className="w-3 h-3" /> {saving ? <SfProjectMessage2 id="/source_df13cc45bd2d4177874be3fc" /> : canConfirm ? <SfProjectMessage3 id="/source_f5b25a2f1e5d6ea20ea51453" /> : (disabledReason ?? <SfProjectMessage2 id="/source_15c463c8fa15260f632e4ea7" />)}
           </button>
         </div>
       </div>

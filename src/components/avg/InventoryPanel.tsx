@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -13,7 +14,7 @@ export function InventoryPanel(props: { entries: AvgInventoryEntryV1[]; mediaUrl
   return <><div className="avg-inventory">
     <nav aria-label={sfProjectCopy.text("/source_ece323ddde0d52cd70c39629")}>{props.entries.map(entry => <button key={entry.instanceKey} type="button" aria-pressed={selected?.instanceKey === entry.instanceKey} onClick={() => setSelection(entry.instanceKey)}>
       {entry.iconAssetKey && props.mediaUrls[entry.iconAssetKey] && <img src={props.mediaUrls[entry.iconAssetKey]} alt="" />}
-      <span>{entry.name}</span><small>{entry.category === 'evidence' ? <SfProjectMessage3 id="/source_edc28c5ab31a07e7165faf2e" /> : '物品'} · ×{entry.quantity}</small>
+      <span>{entry.name}</span><small>{entry.category === 'evidence' ? <SfProjectMessage3 id="/source_edc28c5ab31a07e7165faf2e" /> : <SfProjectMessage4 id="/source_64c7ae4a491326c7da0d5fc0" />} · ×{entry.quantity}</small>
     </button>)}</nav>
     {selected ? <article aria-label={sfProjectCopy.text("/source_50c1b8f7a1bb9a85e6931e2b")}><h3>{selected.name}</h3>
       {selected.detailAssetKey && props.mediaUrls[selected.detailAssetKey] && <img className="avg-inventory-detail-image" src={props.mediaUrls[selected.detailAssetKey]} alt={selected.name} />}

@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfProjectCopy3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -62,6 +63,8 @@ export default function AdventureLibrary(props: {
   onOpenSession: (id: number) => void
   onRemoveSession: (id: number, title: string) => Promise<void>
 }) {
+  const sfProjectCopy3 = useSfProjectCopy3()
+
   const sfProjectCopy2 = useSfProjectCopy2()
 
   const sfProjectCopy = useSfProjectCopy()
@@ -122,7 +125,7 @@ export default function AdventureLibrary(props: {
     {(props.error || localError) && <div role="alert" className="adventure-alert"><p>{localError || props.error}</p>
       <button className="adventure-secondary" onClick={() => void store.load(props.scope, store.worldGroupId, true)}><SfProjectMessage id="/source_88ebb93fde6e52f939d21247" /></button>
     </div>}
-    {featured && <section className={`adventure-feature${detail ? ' is-detail' : ''}`} aria-label={detail ? '文字冒险游戏详情' : '推荐冒险'}>
+    {featured && <section className={`adventure-feature${detail ? ' is-detail' : ''}`} aria-label={detail ? sfProjectCopy3.text("/source_bf3603593de25c5b964809c1") : sfProjectCopy3.text("/source_a83ad78733c3718c59bf220c")}>
       <Cover key={featured.key} item={featured} scope={props.scope} />
       <div className="adventure-feature-copy">
         <span className="adventure-edition"><span />{featured.edition}</span>

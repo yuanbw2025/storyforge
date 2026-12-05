@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
@@ -98,8 +99,7 @@ export default function OutlineGenerationRequestPanel({
               onClick={onRetry}
               className="px-2.5 py-1 text-xs text-accent border border-accent/30 rounded hover:bg-accent/10"
             >
-              重新读取
-            </button>
+              <SfProjectMessage4 id="/source_a6b84755c94917ad232aae7b" /></button>
           )}
           <button
             onClick={onCancel}

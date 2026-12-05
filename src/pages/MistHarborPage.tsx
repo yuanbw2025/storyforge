@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../i18n/project-message-state"
 import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../i18n/project-copy-react"
@@ -146,7 +147,7 @@ export default function MistHarborPage() {
                 disabled={busy}
               >
                 <span><SfProjectMessage id="/source_1da628b0961ffbd71dfa58b4" /></span>
-                <h2>文字冒险</h2>
+                <h2><SfProjectMessage3 id="/source_fdd98c4e5429081e3775c316" /></h2>
                 <p><SfProjectMessage id="/source_cd7a4332474dfb8715634294" /></p>
               </button>
             </div>

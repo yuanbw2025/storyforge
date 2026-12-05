@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfProjectCopy3 } from "../../i18n/project-copy-react"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -18,6 +19,8 @@ export default function TtrpgOpenAudioPlayer(props: {
   register: (key: string, stop: TtrpgLocalAudioStopV1 | null) => void
   remember: (key: string, seconds: number) => void; onFailure: () => void; onVolumeTakeover?: () => void
 }) {
+  const sfProjectCopy3 = useSfProjectCopy3()
+
   const sfProjectCopy2 = useSfProjectCopy2()
 
   const sfProjectCopy = useSfProjectCopy()
@@ -93,7 +96,7 @@ export default function TtrpgOpenAudioPlayer(props: {
     try { node.currentTime = Math.min(seconds, node.duration); sample(node) } catch { props.onFailure() }
   }
   return <>
-    <p className="sf-open-audio-caption" ref={generated?undefined:captionBox} aria-label={track.channel === 'voice' ? '配音字幕' : undefined}>
+    <p className="sf-open-audio-caption" ref={generated?undefined:captionBox} aria-label={track.channel === 'voice' ? sfProjectCopy3.text("/source_8a3ec09cff45d88881988796") : undefined}>
       {mark ? <>{text.slice(0, mark.textOffset)}<mark ref={captionMark} data-testid="ttrpg-audio-caption-active">{text.slice(mark.textOffset, mark.textOffset + mark.textLength)}</mark>{text.slice(mark.textOffset + mark.textLength)}</> : text}
     </p>
     {generated&&<>

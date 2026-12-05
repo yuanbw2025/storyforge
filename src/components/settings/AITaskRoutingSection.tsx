@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import './ai-task-routing.css'
@@ -157,7 +158,7 @@ export default function AITaskRoutingSection({
       </section>
       <div className="ai-team-roles rounded-lg border border-border" role="group" aria-label={sfProjectCopy.text("/source_fa70ad591fbfa69566fc2bf5")}>
         <div className="ai-team-role-head text-xs text-text-muted" aria-hidden="true">
-          <span>角色</span><span><SfProjectMessage id="/source_cc1c6dcf7415908df2818fb3" /></span><span><SfProjectMessage id="/source_fd14ae1f8c35190abc2cb5f3" /></span>
+          <span><SfProjectMessage2 id="/source_652dfd4991d7042808ccbb66" /></span><span><SfProjectMessage id="/source_cc1c6dcf7415908df2818fb3" /></span><span><SfProjectMessage id="/source_fd14ae1f8c35190abc2cb5f3" /></span>
         </div>
         {AGENT_ROLE_TASK_KINDS.map(taskKind => {
           const selectedPreset = presets.find(preset => preset.id === routes[taskKind])

@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
@@ -331,7 +332,7 @@ const TRANSITION_LABELS = {
   }
 
   if (!readReady) return <section className="max-w-5xl p-4 text-sm">
-    {readError ? <><p role="alert"><SfProjectMessage id="/source_733baaf9438002ad59c48dc2" params={{p0: (readError)}} /></p><button type="button" onClick={() => setReadRetry(value => value + 1)}>重新读取</button></> : <p role="status"><SfProjectMessage id="/source_b447e0ffed1b684650781eab" /></p>}
+    {readError ? <><p role="alert"><SfProjectMessage id="/source_733baaf9438002ad59c48dc2" params={{p0: (readError)}} /></p><button type="button" onClick={() => setReadRetry(value => value + 1)}><SfProjectMessage3 id="/source_a6b84755c94917ad232aae7b" /></button></> : <p role="status"><SfProjectMessage id="/source_b447e0ffed1b684650781eab" /></p>}
   </section>
 
   return (

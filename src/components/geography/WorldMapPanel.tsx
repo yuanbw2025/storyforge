@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -317,8 +318,7 @@ export default function WorldMapPanel({ project }: Props) {
           {unsafeRunId != null && (
             <button type="button" onClick={() => { void handleAbandonUnsafeRun() }} disabled={busy}
               className="ml-3 rounded px-2 py-1 text-xs text-red-300 hover:bg-red-400/10 disabled:opacity-50">
-              放弃未知运行
-            </button>
+              <SfProjectMessage3 id="/source_e3c8d0fe0cc8188641a28039" /></button>
           )}
         </div>
       )}

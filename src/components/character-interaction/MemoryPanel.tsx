@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -51,7 +52,7 @@ export default function MemoryPanel(props: Props) {
         <p className="mb-1 text-text-muted">{source.speaker}{source.replaced ? <SfProjectMessage2 id="/source_a52e8d788466e1134bc40d66" /> : ''}</p><p className="whitespace-pre-wrap break-words">{source.text}</p>
       </blockquote>)}</div></details>
       {historical ? <p className="text-xs text-text-muted">{item.status === 'superseded' ? <SfProjectMessage2 id="/source_2445f6f614fbbac682a559ca" /> : <SfProjectMessage2 id="/source_12f2ee1232fe0bec4da7c8bb" />}</p> : <div className="flex flex-wrap gap-2">
-        {item.status === 'proposed' && <><button className={button} disabled={disabled || !item.reviewed} onClick={() => void apply(item, {kind: 'accept'})}><SfProjectMessage id="/source_6f6004072ae719c784673f59" /></button><button className={button} disabled={disabled} onClick={() => void apply(item, {kind: 'reject'})}>拒绝</button></>}
+        {item.status === 'proposed' && <><button className={button} disabled={disabled || !item.reviewed} onClick={() => void apply(item, {kind: 'accept'})}><SfProjectMessage id="/source_6f6004072ae719c784673f59" /></button><button className={button} disabled={disabled} onClick={() => void apply(item, {kind: 'reject'})}><SfProjectMessage3 id="/source_1623d1c8727acd2c96607a08" /></button></>}
         <button className={button} disabled={disabled || plan !== null} onClick={() => void perform(async () => {setPlan(await read(item.memoryId))})}>{item.status === 'proposed' ? <SfProjectMessage2 id="/source_26dcfed567f1d0c03f34fac2" /> : <SfProjectMessage2 id="/source_432abbd06eb4f409622ef8d7" />}</button>
         {item.status === 'accepted' && <button className={button} disabled={disabled} onClick={() => void apply(item, {kind: 'disable'})}><SfProjectMessage id="/source_4e6fd0e28c55860b8905d8ed" /></button>}
         {item.status === 'disabled' && <button className={button} disabled={disabled || item.sources.some(s => s.replaced)} onClick={() => void apply(item, {kind: 'enable'})}><SfProjectMessage id="/source_03544575037057b0f94150ca" /></button>}

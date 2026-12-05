@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
@@ -81,7 +82,7 @@ function Consultation(props: Props) {
           <h3><SfProjectMessage id="/source_179f116d27587eb301a1cda4" /></h3><p><SfProjectMessage id="/source_cbe8aeb8e2713b13772290be" /></p>
           {!review && <fieldset disabled={props.busy || !view.sharing.canShare}>
             <label><SfProjectMessage id="/source_967ed2e455383c4da4405eef" params={{p0: (<select aria-label={sfProjectCopy.text("/source_bb3ed714a0c6c6a6348d9eab")} value={sourceKey} onChange={event => { setSourceKey(event.target.value); resetReview() }}>
-              <option value=""><SfProjectMessage id="/source_7749befd6c4f9010c3e3bda1" /></option>{view.sharing.sources.map(row => <option key={JSON.stringify([row.knowledgeKey, row.actorKey])} value={JSON.stringify([row.knowledgeKey, row.actorKey])}>{row.actorName}：{row.title} · {row.reliability === 'observed' ? <SfProjectMessage2 id="/source_50dcc839fd397e90e7f3711d" /> : row.reliability === 'hearsay' ? <SfProjectMessage2 id="/source_e3df8b7e7b0af50e230ce0d4" /> : '信念'}</option>)}
+              <option value=""><SfProjectMessage id="/source_7749befd6c4f9010c3e3bda1" /></option>{view.sharing.sources.map(row => <option key={JSON.stringify([row.knowledgeKey, row.actorKey])} value={JSON.stringify([row.knowledgeKey, row.actorKey])}>{row.actorName}：{row.title} · {row.reliability === 'observed' ? <SfProjectMessage2 id="/source_50dcc839fd397e90e7f3711d" /> : row.reliability === 'hearsay' ? <SfProjectMessage2 id="/source_e3df8b7e7b0af50e230ce0d4" /> : <SfProjectMessage3 id="/source_babc42f10899ba2983c282d2" />}</option>)}
             </select>)}} /></label>
             {source && <p className="whitespace-pre-wrap">{source.description}</p>}
             <label><SfProjectMessage id="/source_a367f8a35bf028c0f6f9e12b" params={{p0: (<select aria-label={sfProjectCopy.text("/source_0e279d3f42b25dfde7085d19")} value={audience} onChange={event => { setAudience(event.target.value as typeof audience); setRecipients([]); resetReview() }}>

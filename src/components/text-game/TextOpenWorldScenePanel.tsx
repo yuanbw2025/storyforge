@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3, useProjectCopy as useSfProjectCopy3 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -221,6 +222,8 @@ export default function TextOpenWorldScenePanel({
   onCommitMemory,
   onTutorialAvailabilityChange,
 }: TextOpenWorldScenePanelProps) {
+  const sfProjectCopy4 = useSfProjectCopy3()
+
  const sfDisplayCopy2=useSfDisplayCopy()
 const ATTITUDE_LABELS = { bad: sfDisplayCopy2.text("/source_84c78f283a94ffd3b6eac872"), neutral: sfDisplayCopy2.text("/source_a038d70ce8bcb743854dc08a"), good: sfDisplayCopy2.text("/source_57af2a886965f7c4ec2aaeca") } as const
 
@@ -586,7 +589,7 @@ const ATTITUDE_LABELS = { bad: sfDisplayCopy2.text("/source_84c78f283a94ffd3b6ea
           className={`open-world-runtime-dialogue-turn is-${turn.speaker}`}
         >
           <header>
-            <strong>{turn.speaker === 'player' ? '你' : turn.actorName}</strong>
+            <strong>{turn.speaker === 'player' ? <SfProjectMessage3 id="/source_b759182aa16e08708bd19acb" /> : turn.actorName}</strong>
             {turn.source && <small>
               {turn.source === 'ai-candidate' ? <SfProjectMessage2 id="/source_267286cb018e8aa267eae5b7" params={{p0: (`${(ATTITUDE_LABELS[turn.tone!])}`)}} /> : <SfProjectMessage2 id="/source_9a01ea712d7eff289928b7a7" />}
             </small>}
@@ -687,7 +690,7 @@ const ATTITUDE_LABELS = { bad: sfDisplayCopy2.text("/source_84c78f283a94ffd3b6ea
             value={naturalInput}
             onChange={event => setNaturalInput(event.target.value)}
             disabled={!naturalInputEnabled || busy || interpreting}
-            placeholder={naturalInputEnabled ? '输入本场景中的行动表达' : '当前场景没有自然语言绑定'}
+            placeholder={naturalInputEnabled ? sfProjectCopy4.text("/source_46b2d44f03c75e5e954cfc30") : sfProjectCopy4.text("/source_92981294106618d696b0ccba")}
           />
           <button type="submit" disabled={!naturalInput.trim() || !naturalInputEnabled || busy || interpreting}>
             <Send aria-hidden="true" />{interpreting ? <SfProjectMessage2 id="/source_be92bff2e0b5d293c4aca41a" /> : <SfProjectMessage2 id="/source_08a85f4ab4bab9cac9adb342" />}

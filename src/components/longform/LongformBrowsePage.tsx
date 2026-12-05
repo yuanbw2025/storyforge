@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { lazy, Suspense } from 'react'
@@ -37,6 +38,8 @@ export default function LongformBrowsePage({ section, mode, module, onModule, on
   section: LongformSection; mode: LongformMode; module: SidebarModule;
   onModule: (module: SidebarModule) => void; onRequireWork: () => void;
 }) {
+  const sfProjectCopy2 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   const current = LONGFORM_STEPS.find(step => step.modules.some(([id]) => id === module))
@@ -69,7 +72,7 @@ export default function LongformBrowsePage({ section, mode, module, onModule, on
     empty = '尚未选择作品，暂无派生版本或分享包。在线发布和社区统计尚未接入。'; action = '管理世界分享包'
   }
   return <>
-    {tabs.length > 0 && <nav className="lf-subtabs" aria-label={section === 'versions' ? '版本与导出' : '通用设置'}>{tabs.map(([id, label]) => <button key={id} aria-current={module === id ? 'page' : undefined} onClick={() => onModule(id)}>{label}</button>)}</nav>}
+    {tabs.length > 0 && <nav className="lf-subtabs" aria-label={section === 'versions' ? sfProjectCopy2.text("/source_51b1e19fed424461901480af") : sfProjectCopy2.text("/source_6f0841bfad97cb0b2b72b8ba")}>{tabs.map(([id, label]) => <button key={id} aria-current={module === id ? 'page' : undefined} onClick={() => onModule(id)}>{label}</button>)}</nav>}
     {section === 'settings' ? <>
       <section className="lf-paper"><p><SfProjectMessage id="/source_5cf214775e1fdcbb03bdd006" /></p><button className="lf-action" onClick={onRequireWork}>{module === 'usage-stats' ? <SfProjectMessage2 id="/source_c33175ddbb9589dd1905903d" /> : <SfProjectMessage2 id="/source_7a2afb6aa5dd1d4f67aeca34" />}</button></section>
       <Suspense fallback={<p role="status"><SfProjectMessage id="/source_84fb9740df91c5c825ccc0a2" /></p>}>{module === 'usage-stats' ? <UsageStatsPage/> : <SettingsPage/>}</Suspense>

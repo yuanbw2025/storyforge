@@ -1,3 +1,5 @@
+import { useProjectCopy as useSfProjectCopy3 } from "../i18n/project-copy-react"
+import { useProjectCopy as useSfProjectCopy2 } from "../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage3, useProjectCopy as useSfProjectCopy } from "../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../i18n/project-copy-react"
@@ -101,6 +103,10 @@ import { LONGFORM_SECTIONS, sectionForModule, type LongformSection, type Longfor
 const LongformWorlds = lazy(() => import('../components/longform/LongformWorlds'))
 
 export default function WorkspacePage({ embeddedProjectId, embeddedModule, embeddedToolsTarget }: { embeddedProjectId?: number; embeddedModule?: SidebarModule; embeddedToolsTarget?: HTMLElement | null } = {}) {
+  const sfProjectCopy3 = useSfProjectCopy3()
+
+  const sfProjectCopy2 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   const routeParams = useParams()
@@ -648,8 +654,8 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
           return !value
         })
       }}
-      title={showCopilot ? '关闭 AI 对话副驾' : '打开 AI 对话副驾'}
-      aria-label={showCopilot ? '关闭 AI 对话副驾' : '打开 AI 对话副驾'}
+      title={showCopilot ? sfProjectCopy3.text("/source_15cb81e997e872e07a6d5021") : sfProjectCopy3.text("/source_e6c360b1f2d4b4b7f5b6304b")}
+      aria-label={showCopilot ? sfProjectCopy3.text("/source_15cb81e997e872e07a6d5021") : sfProjectCopy3.text("/source_e6c360b1f2d4b4b7f5b6304b")}
       className={`shrink-0 rounded p-1.5 text-text-muted transition-colors hover:bg-bg-hover hover:text-text-primary ${showCopilot ? 'text-accent' : ''}`}
     >
       <MessageSquare className="h-4 w-4" />
@@ -689,8 +695,8 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
                   return !value
                 })
               }}
-              title={showProperties ? '关闭属性面板' : '打开属性面板'}
-              aria-label={showProperties ? '关闭属性面板' : '打开属性面板'}
+              title={showProperties ? sfProjectCopy3.text("/source_62a89bcee1ce225050fa564a") : sfProjectCopy3.text("/source_965ae7120f10ad2d0594bbaa")}
+              aria-label={showProperties ? sfProjectCopy3.text("/source_62a89bcee1ce225050fa564a") : sfProjectCopy3.text("/source_965ae7120f10ad2d0594bbaa")}
               className={`shrink-0 rounded p-1.5 text-text-muted transition-colors hover:bg-bg-hover hover:text-text-primary ${showProperties ? 'text-accent' : ''}`}
             >
               <PanelRight className="w-4 h-4" />
@@ -744,7 +750,7 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
         <div className={`workspace-module-body min-h-0 flex-1 overflow-y-auto ${isImmersiveModule ? '' : 'p-3'} ${compactWorldSettings ? 'lf-world-settings' : ''}`}>
           {/* Phase 3.5: 懒加载面板(地图类)加载时显示 fallback */}
           <Suspense fallback={<div className="flex items-center justify-center h-64 text-text-muted text-sm"><SfProjectMessage3 id="/source_8e69e1b3f0af3bc912c28038" /></div>}>
-            {isLongform && longSection === 'versions' && <nav className="lf-subtabs" aria-label="版本与导出">{([['version-history', '版本历史'], ['export', '导出与备份']] as const).map(([id, label]) => <button key={id} aria-current={activeModule === id ? 'page' : undefined} onClick={() => selectModule(id)}>{label}</button>)}</nav>}
+            {isLongform && longSection === 'versions' && <nav className="lf-subtabs" aria-label={sfProjectCopy2.text("/source_51b1e19fed424461901480af")}>{([['version-history', '版本历史'], ['export', '导出与备份']] as const).map(([id, label]) => <button key={id} aria-current={activeModule === id ? 'page' : undefined} onClick={() => selectModule(id)}>{label}</button>)}</nav>}
             {isLongform && longSection === 'versions' && <><LongformCompletion project={project}/><ShortNovelHistory project={project}/></>}
             {isLongform && longSection === 'settings' && <nav className="lf-subtabs" aria-label={sfProjectCopy.text("/source_6f0841bfad97cb0b2b72b8ba")}>{([['settings', '通用设置'], ['usage-stats', '用量统计']] as const).map(([id, label]) => <button key={id} aria-current={activeModule === id ? 'page' : undefined} onClick={() => selectModule(id)}>{label}</button>)}</nav>}
             <AuthorRecordSaveScopeV1.Provider value={isLongform && project.activeWorldId != null && project.activeWorkId != null ? { projectId: project.id!, worldId: project.activeWorldId, workId: project.activeWorkId } : null}>

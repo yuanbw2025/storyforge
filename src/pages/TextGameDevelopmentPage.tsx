@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../i18n/project-message-state"
 import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../i18n/project-copy-react"
@@ -267,7 +268,7 @@ export default function TextGameDevelopmentPage({ openWorld = false }: { openWor
         ? <p role="status"><SfProjectMessage id="/source_a364b857eb494b39f0eda5a7" /></p>
         : null}
       {openWorld && <label><SfProjectMessage id="/source_7fdb7a7135610e236c2d99cf" params={{p0: (<select aria-label={sfProjectCopy.text("/source_a638c1cfb79aeefb56aa27a5")} value={projectId ?? ''} onChange={event => chooseProject(event.target.value)}>
-              <option value="">请选择</option>
+              <option value=""><SfProjectMessage3 id="/source_fee1e44469747a3414d3adcc" /></option>
               {projects.map(candidate => <option key={candidate.id} value={candidate.id}>{candidate.name}</option>)}
             </select>)}} /></label>}
     </section>

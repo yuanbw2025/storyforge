@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage4, useProjectCopy as useSfProjectCopy4 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage3, useProjectCopy as useSfProjectCopy3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -35,6 +36,8 @@ export default function TtrpgProductionWizard(props: {
   sourceSelection: ProductProductionSourceSelectionV1 | null;
   sourceLabel?: string;
 }) {
+  const sfProjectCopy4 = useSfProjectCopy4()
+
   const sfProjectCopy3 = useSfProjectCopy3()
 
   const sfProjectCopy2 = useSfProjectCopy2()
@@ -324,7 +327,7 @@ export default function TtrpgProductionWizard(props: {
                   max={20}
                   className={inputClass}
                   value={value.actionsPerTurn ?? ""}
-                  placeholder="默认"
+                  placeholder={sfProjectCopy4.text("/source_64d37a39595b69e6994fe575")}
                   onChange={(event) =>
                     patch({
                       actionsPerTurn: event.target.value
@@ -340,7 +343,7 @@ export default function TtrpgProductionWizard(props: {
                   max={20}
                   className={inputClass}
                   value={value.reactionsPerRound ?? ""}
-                  placeholder="默认"
+                  placeholder={sfProjectCopy4.text("/source_64d37a39595b69e6994fe575")}
                   onChange={(event) =>
                     patch({
                       reactionsPerRound: event.target.value
@@ -456,8 +459,7 @@ export default function TtrpgProductionWizard(props: {
                       })
                     }
                   >
-                    移除
-                  </button>
+                    <SfProjectMessage4 id="/source_d583eeb759c572581375e284" /></button>
                 </div>
               ))}
             </section>

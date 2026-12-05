@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useState } from 'react'
@@ -218,7 +219,7 @@ export default function H86HumanReviewPanel({ checkpoint }: { checkpoint: H86Che
         </div>
         {record && (
           <span data-testid="h86-human-progress" className="text-[10px] text-text-muted">
-            {record.status === 'completed' ? '已完成' : `${reviewedCount}/6`}
+            {record.status === 'completed' ? <SfProjectMessage2 id="/source_33d8af75535e9295398dd96d" /> : `${reviewedCount}/6`}
           </span>
         )}
       </div>

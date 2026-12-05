@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -167,6 +168,8 @@ function trapDialogFocus(event: React.KeyboardEvent, dialog: HTMLElement | null)
 }
 
 export default function TextOpenWorldTutorialCoach(props: TextOpenWorldTutorialCoachProps) {
+  const sfProjectCopy2 = useSfProjectCopy2()
+
  const sfDisplayCopy=useSfDisplayCopy()
 const VIEW_LABELS: Readonly<Record<TextOpenWorldTutorialViewV1, string>> = {
   scene: '场景',
@@ -347,7 +350,7 @@ const VIEW_LABELS: Readonly<Record<TextOpenWorldTutorialViewV1, string>> = {
       disabled={props.suspended}
       data-testid="text-open-world-tutorial-trigger"
       aria-label={sfProjectCopy.text("/source_5aea54db54106c249b747781")}
-      title={props.suspended ? '请先处理当前确认或上下文面板' : undefined}
+      title={props.suspended ? sfProjectCopy2.text("/source_d56cd3a1593514d1482cb9d4") : undefined}
       onClick={() => {
         closeHint()
         setHelpOpen(true)
@@ -478,7 +481,7 @@ const VIEW_LABELS: Readonly<Record<TextOpenWorldTutorialViewV1, string>> = {
                 <small className="mt-1 block text-[8px] text-text-muted">{VIEW_LABELS[step.targetView]}</small>
               </div>
               <span className="rounded-full border border-border px-2 py-1 text-[8px]" data-tutorial-status={step.status}>
-                {step.status === 'completed' ? '已完成' : step.status === 'skipped' ? '已跳过' : <SfProjectMessage2 id="/source_fd9ffc742d1e26b32469171f" />}
+                {step.status === 'completed' ? <SfProjectMessage3 id="/source_33d8af75535e9295398dd96d" /> : step.status === 'skipped' ? <SfProjectMessage3 id="/source_22198fbf8de56ce106a9ba27" /> : <SfProjectMessage2 id="/source_fd9ffc742d1e26b32469171f" />}
               </span>
             </div>
             <div className="mt-2 flex flex-wrap gap-2">

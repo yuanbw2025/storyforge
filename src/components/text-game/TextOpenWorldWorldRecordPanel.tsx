@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -132,7 +133,7 @@ const TAB_LABELS: Record<TextOpenWorldPlayerWorldRecordTabV1, string> = {
       </div>
 
       <div>
-        <h3 className="mb-2 text-xs font-semibold">人物关系</h3>
+        <h3 className="mb-2 text-xs font-semibold"><SfProjectMessage2 id="/source_f0b22db4e2d8ac1767331e0c" /></h3>
         {props.projection.relationships.actors.length ? <ul className="space-y-2">
           {props.projection.relationships.actors.map(actor => <li key={actor.uiId} className="rounded border border-border p-3 text-xs">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -178,7 +179,7 @@ const TAB_LABELS: Record<TextOpenWorldPlayerWorldRecordTabV1, string> = {
             onChange={event => setEncyclopediaCategory(event.target.value as typeof encyclopediaCategory)}
             className="mt-1 w-full rounded border border-border bg-bg-base px-2 py-2 text-xs text-text-primary"
           >
-            <option value="all">全部</option>
+            <option value="all"><SfProjectMessage2 id="/source_d1be592b3d51d16781c3dee9" /></option>
             {props.projection.encyclopedia.categories.map(category => <option key={category.kind} value={category.kind}>{category.label}（{category.count}）</option>)}
           </select>)}} /></label>
       </div>

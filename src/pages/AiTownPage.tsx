@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage4 } from "../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy } from "../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../i18n/project-copy-value"
@@ -608,7 +609,7 @@ export default function AiTownPage() {
       </header>
       <aside className="lf-sidebar">
         <small><SfProjectMessage id="/source_1cca1b4fb2d7bb1efdf82d2e" /></small>
-        <h1>AI 小镇</h1>
+        <h1><SfProjectMessage4 id="/source_4e29953d0fcc6c7b69d144ab" /></h1>
         <p><SfProjectMessage id="/source_1b1802b9867ecedd8482cb3f" /></p>
         <button className="lf-current" onClick={() => go("library")}>
           <BookOpen />

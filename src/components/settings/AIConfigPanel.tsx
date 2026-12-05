@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfProjectCopy3 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -71,6 +72,8 @@ function sameModelListOwner(left: ModelListOwner, right: ModelListOwner): boolea
 }
 
 function AIConfigPanelFull({ showDeveloperTools }: { showDeveloperTools: boolean }) {
+  const sfProjectCopy3 = useSfProjectCopy3()
+
   const sfProjectCopy2 = useSfProjectCopy2()
 
   const sfProjectCopy = useSfProjectCopy()
@@ -268,7 +271,7 @@ function AIConfigPanelFull({ showDeveloperTools }: { showDeveloperTools: boolean
                 type={showKey ? 'text' : 'password'}
                 value={config.apiKey}
                 onChange={(e) => setConfig({ apiKey: e.target.value })}
-                placeholder={config.provider === 'ollama' ? '不需要 Key' : '输入 API Key...'}
+                placeholder={config.provider === 'ollama' ? sfProjectCopy3.text("/source_63b3ef47596ebd04196d562b") : sfProjectCopy3.text("/source_4367c8592899a537f15b8c4c")}
                 className="w-full px-3 py-2 pr-10 bg-bg-base border border-border rounded-lg text-text-primary placeholder-text-muted focus:outline-none focus:border-accent transition-colors"
               />
               <button

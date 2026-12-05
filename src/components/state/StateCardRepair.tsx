@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
@@ -89,7 +90,7 @@ export default function StateCardRepair({ card, error, onSave }: {
                 value={typeof field?.value === 'string' ? field.value : ''} onChange={event => changeField(index, { value: event.target.value })}
                 className="min-w-0 flex-1 rounded border border-border bg-bg-base px-2 py-1 text-sm" placeholder={sfProjectCopy.text("/source_0f2e15b9ea39aae0f7fd0ae4")} />
               <button type="button" disabled={saving} aria-label={sfProjectCopy2.text("/source_d8c0877b898ef68d6c3b8b37", {p0: (`${(index + 1)}`)})}
-                onClick={() => setDraft(JSON.stringify(rows!.filter((_, i) => i !== index)))} className="text-sm text-error">移除此项</button>
+                onClick={() => setDraft(JSON.stringify(rows!.filter((_, i) => i !== index)))} className="text-sm text-error"><SfProjectMessage4 id="/source_c32a5e382694becae3fca6dd" /></button>
             </div>
             {invalid && <details className="text-xs text-text-muted"><summary><SfProjectMessage id="/source_ba28028ab8c92f2365e5bef6" /></summary><pre className="whitespace-pre-wrap break-all">{JSON.stringify(row)}</pre></details>}
           </div>

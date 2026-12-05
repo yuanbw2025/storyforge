@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage4 } from "../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy } from "../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../i18n/project-copy-value"
@@ -484,7 +485,7 @@ export default function TtrpgPage() {
         </nav>
       </header>
       <aside className="lf-sidebar">
-        <h1>跑团</h1>
+        <h1><SfProjectMessage4 id="/source_0f6269e3d60e6a02069ccd86" /></h1>
         <button className="lf-current" disabled={busy} onClick={() => go("library")}>
           <BookOpen />
           {row?.work.title ?? <SfProjectMessage2 id="/source_00d28ef8459f8d5b941e28db" />}
@@ -796,7 +797,7 @@ export default function TtrpgPage() {
                             >
                               <option value="prototype">
                                 <SfProjectMessage id="/source_a5d7751302a7da5eb61735a0" /></option>
-                              <option value="internal">内部评审</option>
+                              <option value="internal"><SfProjectMessage4 id="/source_d4beadf5c3a19ebdd6693f65" /></option>
                               <option value="commercial-candidate">
                                 <SfProjectMessage id="/source_3e531f9c1b6630d2f48e8a59" /></option>
                             </select>)}} /></label>

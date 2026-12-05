@@ -1,3 +1,5 @@
+import { useProjectCopy as useSfProjectCopy3 } from "../../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage3, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -54,6 +56,8 @@ const ROLE_WEIGHT_GROUPS: { weight: CharacterRoleWeight; label: string }[] = [
 ]
 
 export default function InventoryPanel({ project, initialEntryId }: Props) {
+  const sfProjectCopy3 = useSfProjectCopy3()
+
   const sfProjectCopy2 = useSfProjectCopy2()
 
   const sfProjectCopy = useSfProjectCopy()
@@ -351,7 +355,7 @@ export default function InventoryPanel({ project, initialEntryId }: Props) {
             <button
               onClick={handleManualAdd}
               disabled={!selectedCharacter}
-              title={selectedCharacter ? `给${selectedCharacter.name}添加物品` : '请先选择一个角色'}
+              title={selectedCharacter ? sfProjectCopy3.text("/source_d1af15050bbe0607f5667f14", {p0: (`${(selectedCharacter.name)}`)}) : sfProjectCopy3.text("/source_8db35927be03c69caecf4e48")}
               className="flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg bg-bg-elevated text-text-secondary border border-border hover:text-text-primary disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             ><SfProjectMessage id="/source_14b4005bc2f12eb3485dbe0b" params={{p0: (<Plus className="w-3.5 h-3.5" />)}} /></button>
             <button
@@ -632,8 +636,8 @@ export default function InventoryPanel({ project, initialEntryId }: Props) {
                             onChange={ev => updateEntry(e.id!, { action: ev.target.value as ItemLedgerAction })}
                             className="bg-bg-base border border-border rounded text-[10px] px-1 py-0.5 text-text-secondary"
                           >
-                            <option value="gain">获得</option>
-                            <option value="consume">消耗</option>
+                            <option value="gain"><SfProjectMessage4 id="/source_fd227893257a278bc14e7a06" /></option>
+                            <option value="consume"><SfProjectMessage4 id="/source_e6a17358a88d9607a415af64" /></option>
                           </select>
                           <button
                             onClick={() => deleteEntry(e.id!)}

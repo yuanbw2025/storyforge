@@ -62,6 +62,18 @@ export function bindProjectJsx(file, source, occurrences) {
     }
     return false
   }
+  function renderedAttribute(node) {
+    let current = node
+    for (let parent = node.parent; parent; current = parent, parent = parent.parent) {
+      if (ts.isParenthesizedExpression(parent)) continue
+      if (ts.isConditionalExpression(parent) && parent.condition !== current) continue
+      if (ts.isBinaryExpression(parent) && parent.right === current
+        && [ts.SyntaxKind.BarBarToken, ts.SyntaxKind.QuestionQuestionToken, ts.SyntaxKind.AmpersandAmpersandToken].includes(parent.operatorToken.kind)) continue
+      if (ts.isJsxAttribute(parent) && parent.initializer === current) return parent
+      return ts.isJsxExpression(parent) && ts.isJsxAttribute(parent.parent) && parent.parent.initializer === parent
+        ? parent.parent : undefined
+    }
+  }
   for (const occurrence of occurrences) {
     const registered = occurrence.resourceKind === 'registered-table-alias' && occurrence.lookupKey
     if (!registered && (occurrence.references?.length !== 1 || occurrence.references[0][0] !== 'domain:project-source')) continue
@@ -86,11 +98,11 @@ export function bindProjectJsx(file, source, occurrences) {
       }
       candidates.push(item)
     }
-    else if (node && (ts.isStringLiteralLike(node) || ts.isTemplateExpression(node))
-      && (ts.isJsxAttribute(node.parent) || ts.isJsxExpression(node.parent) && ts.isJsxAttribute(node.parent.parent))) {
-      const attributeNode = ts.isJsxAttribute(node.parent) ? node.parent : node.parent.parent
+    else if (node && (ts.isStringLiteralLike(node) || ts.isTemplateExpression(node)) && renderedAttribute(node)) {
+      const attributeNode = renderedAttribute(node)
       const attribute = attributeNode.name.getText(tree)
-      if (!(occurrence.purpose === 'ui-attribute' || occurrence.kind === 'jsx-attribute')) continue
+      if (!(occurrence.purpose === 'ui-attribute' || occurrence.kind === 'jsx-attribute'
+        || /^(?:title|alt|placeholder|aria-label|aria-description|aria-roledescription|aria-valuetext)$/.test(attribute))) continue
       if (attribute === 'label' && /^(?:A|B)$/.test(node.text)
         && /^(?:CandidateReview|CandidateEditor)$/.test(attributeNode.parent.parent.tagName.getText(tree))
         && /^src\/components\/settings\/(?:CreativeReliabilityEvalPanel|H86HumanReviewPanel)\.tsx$/.test(file)) {

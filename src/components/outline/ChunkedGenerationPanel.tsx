@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage4, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -85,6 +86,8 @@ export default function ChunkedGenerationPanel({
   isRunning,
   isRegenerating,
 }: Props) {
+  const sfProjectCopy2 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   const [expandedBlocks, setExpandedBlocks] = useState<Set<number>>(new Set())
@@ -274,7 +277,7 @@ export default function ChunkedGenerationPanel({
                           ? 'text-yellow-500'
                           : 'text-text-muted hover:text-yellow-500'
                       }`}
-                      title={favorites.has(currentChoice.id) ? '取消收藏' : '收藏此方案'}
+                      title={favorites.has(currentChoice.id) ? sfProjectCopy2.text("/source_dca60869e7d26839d6bb6310") : sfProjectCopy2.text("/source_c4fc79ee920879f57dbd65aa")}
                     >
                       {favorites.has(currentChoice.id) ? <Star className="w-4 h-4 fill-current" /> : <StarOff className="w-4 h-4" />}
                     </button>
@@ -300,7 +303,7 @@ export default function ChunkedGenerationPanel({
                   title={sfProjectCopy.text("/source_9a55fcf45562fd867206cb41")}
                 >
                   <RotateCw className={`w-3 h-3 ${isRegenerating ? 'animate-spin' : ''}`} />
-                  {isRegenerating ? '生成中...' : <SfProjectMessage3 id="/source_3ea55e4e66ad255c9646a1ab" />}
+                  {isRegenerating ? <SfProjectMessage4 id="/source_c555c221bf2192cd1f035bb8" /> : <SfProjectMessage3 id="/source_3ea55e4e66ad255c9646a1ab" />}
                 </button>
                 <button
                   onClick={() => onSelectChoice(currentChoice.id)}

@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
@@ -355,7 +356,7 @@ function CandidateCard(props: {
           disabled={props.accepted}
           className="shrink-0 flex items-center gap-1 px-2.5 py-1.5 text-xs bg-accent/10 text-accent rounded disabled:opacity-60"
         >
-          <Check className="w-3.5 h-3.5" /> {props.accepted ? <SfProjectMessage3 id="/source_682f63b31ebf5287eab6f67f" /> : props.acceptLabel ?? '采纳'}
+          <Check className="w-3.5 h-3.5" /> {props.accepted ? <SfProjectMessage3 id="/source_682f63b31ebf5287eab6f67f" /> : props.acceptLabel ?? <SfProjectMessage4 id="/source_0560781d17d839464789ae80" />}
         </button>}
       </div>
     </div>

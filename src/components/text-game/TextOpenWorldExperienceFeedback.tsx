@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
@@ -57,7 +58,7 @@ export default function TextOpenWorldExperienceFeedback(props: { scope: Workspac
     <h2 className="text-sm font-semibold"><SfProjectMessage id="/source_5fa95f63329226da042f1966" /></h2>
     <p className="mt-2 leading-5 text-text-muted"><SfProjectMessage id="/source_9f4d76b142db92f57830ef67" /></p>
     <button type="button" onClick={() => void load()} disabled={busy}
-      className="mt-3 rounded border border-border px-3 py-2 disabled:opacity-40">{busy ? '正在处理…' : <SfProjectMessage2 id="/source_a82f44e4e28b18959d5081e2" />}</button>
+      className="mt-3 rounded border border-border px-3 py-2 disabled:opacity-40">{busy ? <SfProjectMessage3 id="/source_049138548e538f9dbb874c4a" /> : <SfProjectMessage2 id="/source_a82f44e4e28b18959d5081e2" />}</button>
     {error && <p role="alert" className="mt-3 break-words text-error">{error}</p>}
     {summary && <>
       <dl className="mt-3 grid gap-2 sm:grid-cols-2">

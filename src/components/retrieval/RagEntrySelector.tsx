@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useState } from 'react'
@@ -18,6 +19,8 @@ export default function RagEntrySelector(props: {
   selectedKeys: string[]
   onChange: (keys: string[]) => void
 }) {
+  const sfProjectCopy2 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   const [entries, setEntries] = useState<RagLibraryEntry[]>([])
@@ -130,8 +133,8 @@ export default function RagEntrySelector(props: {
                     disabled={!entry.enabled}
                     onClick={() => toggle(entry.key)}
                     title={entry.enabled
-                      ? `${entry.tokenEstimate} tokens · 权重 ${entry.weight}`
-                      : '该字段已在资料库停用'}
+                      ? sfProjectCopy2.text("/source_2fbb33ad7126b704104f00e8", {p0: (`${(entry.tokenEstimate)}`), p1: (`${(entry.weight)}`)})
+                      : sfProjectCopy2.text("/source_b4235df049510fae013ae7ff")}
                     className={`flex w-full items-start gap-1.5 rounded px-1.5 py-1 text-left ${
                       selected.has(entry.key)
                         ? 'bg-accent/10 text-accent'

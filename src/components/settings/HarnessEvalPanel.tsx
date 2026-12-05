@@ -1,3 +1,5 @@
+import { ProjectCopyMessage as SfProjectMessage5, useProjectCopy as useSfProjectCopy3 } from "../../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy2 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
@@ -243,6 +245,8 @@ function downloadJson(raw: string, filename: string): void {
 }
 
 export default function HarnessEvalPanel() {
+  const sfProjectCopy3 = useSfProjectCopy3()
+
  const sfDisplayCopy2=useSfDisplayCopy2()
 const STATUS_LABELS: Record<H4LongConsistencyRunCheckpointV1['status'], string> = {
   running: sfDisplayCopy2.text("/source_fa30b78ca54961d4ada282cd"),
@@ -679,7 +683,7 @@ const CONTEXT_VARIANT_LABELS: Record<ContextCompressionEvalRecordV1['variant'], 
               {isRunning
                 ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" />
                 : <Play className="h-3.5 w-3.5" />}
-              {isRunning ? progress : isResumable ? '继续' : <SfProjectMessage3 id="/source_7e53d4a24dc50b6e1c85001f" />}
+              {isRunning ? progress : isResumable ? <SfProjectMessage5 id="/source_8e906f4df5a94351333b7896" /> : <SfProjectMessage3 id="/source_7e53d4a24dc50b6e1c85001f" />}
             </button>
             <input
               ref={node => { importInputRefs.current[split] = node }}
@@ -707,7 +711,7 @@ const CONTEXT_VARIANT_LABELS: Record<ContextCompressionEvalRecordV1['variant'], 
                 type="button"
                 onClick={() => { void copySplit(split) }}
                 disabled={busy}
-                title={copiedSplit === split ? '已复制 checkpoint JSON' : '复制 checkpoint JSON'}
+                title={copiedSplit === split ? sfProjectCopy3.text("/source_3d442895646ab008f4ee443a") : sfProjectCopy3.text("/source_16374fb0a40a981eb6a8bfe9")}
                 aria-label={sfProjectCopy2.text("/source_5047afcfa702107a7b3654a1", {p0: (`${(label)}`)})}
                 className="grid h-8 w-8 place-items-center rounded-md text-text-muted hover:bg-bg-hover hover:text-text-primary disabled:opacity-40"
               >
@@ -731,7 +735,7 @@ const CONTEXT_VARIANT_LABELS: Record<ContextCompressionEvalRecordV1['variant'], 
               <button
                 type="button"
                 onClick={() => { void resetSplit(split) }}
-                title={split === 'development' ? '开始新的 development 评测' : '清除未完成 checkpoint'}
+                title={split === 'development' ? sfProjectCopy3.text("/source_fa93223a125c7ae90323df67") : sfProjectCopy3.text("/source_2863fecdd227d4d17271284c")}
                 aria-label={sfProjectCopy2.text("/source_e67d26f98194689c88a92d4b", {p0: (`${(label)}`)})}
                 className="grid h-8 w-8 place-items-center rounded-md text-text-muted hover:bg-bg-hover hover:text-text-primary"
               >
@@ -851,7 +855,7 @@ const CONTEXT_VARIANT_LABELS: Record<ContextCompressionEvalRecordV1['variant'], 
                 type="button"
                 onClick={() => { void copyAdjudication(split) }}
                 disabled={busy}
-                title={copiedAdjudicationSplit === split ? '已复制 H85 checkpoint JSON' : '复制 H85 checkpoint JSON'}
+                title={copiedAdjudicationSplit === split ? sfProjectCopy3.text("/source_75883330bd3cee5e28a6b9b3") : sfProjectCopy3.text("/source_00c59139e5639ce0f51c3640")}
                 aria-label={sfProjectCopy2.text("/source_5047afcfa702107a7b3654a1", {p0: (`${(label)}`)})}
                 className="grid h-8 w-8 place-items-center rounded-md text-text-muted hover:bg-bg-hover hover:text-text-primary disabled:opacity-40"
               >
@@ -875,7 +879,7 @@ const CONTEXT_VARIANT_LABELS: Record<ContextCompressionEvalRecordV1['variant'], 
                 type="button"
                 onClick={() => { void toggleAdjudicationJson(split) }}
                 disabled={busy}
-                title={adjudicationExportJson[split] == null ? '显示 H85 checkpoint JSON' : '收起 H85 checkpoint JSON'}
+                title={adjudicationExportJson[split] == null ? sfProjectCopy3.text("/source_1a5d11492364bd299bab52fd") : sfProjectCopy3.text("/source_9de4ae7d7ec480156a09a72f")}
                 aria-label={`${adjudicationExportJson[split] == null ? '显示' : '收起'} ${label} JSON`}
                 className="grid h-8 w-8 place-items-center rounded-md text-text-muted hover:bg-bg-hover hover:text-text-primary disabled:opacity-40"
               >
@@ -978,7 +982,7 @@ const CONTEXT_VARIANT_LABELS: Record<ContextCompressionEvalRecordV1['variant'], 
             <table className="w-full text-[11px] text-text-secondary">
               <thead>
                 <tr className="text-left text-text-muted">
-                  <th><SfProjectMessage id="/source_6f949ac3522d3ba50b67045b" /></th><th><SfProjectMessage3 id="/source_932ec54e1387791214fa40a8" /></th><th>约束</th><th><SfProjectMessage id="/source_7b82f5704fe3f26ead8ee99e" /></th><th><SfProjectMessage id="/source_c9b8004efa346f8a3bd04281" /></th><th><SfProjectMessage id="/source_5afe809ebb00a9e36acc66db" /></th><th><SfProjectMessage id="/source_653b123c956d3bcbafa7e5ec" /></th>
+                  <th><SfProjectMessage id="/source_6f949ac3522d3ba50b67045b" /></th><th><SfProjectMessage3 id="/source_932ec54e1387791214fa40a8" /></th><th><SfProjectMessage4 id="/source_a2d73771327b54683d0cd5c4" /></th><th><SfProjectMessage id="/source_7b82f5704fe3f26ead8ee99e" /></th><th><SfProjectMessage id="/source_c9b8004efa346f8a3bd04281" /></th><th><SfProjectMessage id="/source_5afe809ebb00a9e36acc66db" /></th><th><SfProjectMessage id="/source_653b123c956d3bcbafa7e5ec" /></th>
                 </tr>
               </thead>
               <tbody>

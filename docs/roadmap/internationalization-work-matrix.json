@@ -11176,7 +11176,7 @@
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "Master77571rows,6columns complete,missing0; all master cells unchanged in latest fixed-data integration. Preview3170technical readers,3114since older source index; latest331bind local tables, lists, examples, labels and initial search query. English199selected-world routes have no visible Han or page errors; full project integration and acceptance remain incomplete.",
+    "translationStatus": "Master77575rows,6columns complete,missing0.77571prior rows unchanged;4short display rows added. Preview3170technical readers and199English selected-world routes clean. Latest official UI batch adds309actual readers across99source files. Full source index and whole-project acceptance remain pending.",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Every literal or encoded Han span must map to a collected record, a structural JSON pointer or a retained source category; one covered fragment cannot exempt its entire line.",
     "remainingInventory": [
@@ -11211,8 +11211,8 @@
       "additionalCompleteResponseCellsRecoveredWithCopyOnlyPunctuationRepair": 5,
       "additionalDirectManualCellsFromCompleteOriginals": 14,
       "webProjectionGenerated": true,
-      "webProjectedSourceKeys": 54306,
-      "playerProjectedSourceKeys": 30198,
+      "webProjectedSourceKeys": 54377,
+      "playerProjectedSourceKeys": 30204,
       "collectedSourceRows": 62450,
       "actualBoundOccurrences": 33168,
       "sourceKeysWithBindings": 29461,
@@ -11262,8 +11262,8 @@
         "Ensure fixed UI labels react to language changes while existing form and saved Work values stay unchanged.",
         "Integrate native clients, independent players, documentation, archives and project media; resolve retained locale-sensitive rules."
       ],
-      "webProjectedSourceKeys": 54306,
-      "playerProjectedSourceKeys": 30198,
+      "webProjectedSourceKeys": 54377,
+      "playerProjectedSourceKeys": 30204,
       "sourceLiteralBindingComplete": false,
       "hostResourceSplit": "Web and standalone player derive their own source-key sets from the same master; raw imports avoid unused named JSON exports.",
       "actualBoundOccurrences": 33318,
@@ -11418,7 +11418,7 @@
         "playerRebuilt": false,
         "scope": "Current compiled preview integration only; complete preview body and entire project remain incomplete."
       },
-      "readerDeltaSinceLatestSourceIndex": 3114,
+      "readerDeltaSinceLatestSourceIndex": 3423,
       "previewIntegration": {
         "status": "english-selected-world-main-routes-clean;alternate-states-dialogs-compile-and-global-proof-pending",
         "baseCommit": "fee26885d7fbd7713b59274e7ab5179afa1604b4",
@@ -11456,6 +11456,28 @@
         "latestMasterChanged": false,
         "appSourceKeys": 54306,
         "playerSourceKeys": 30198
+      },
+      "applicationDisplayIntegration": {
+        "status": "fixed-short-labels-rendered-branches-accessible-attributes-and-chat-category-map-integrated;full-product-pending",
+        "baseCommit": "0ccde1dac6f6298193807d91ea924af2029d3434",
+        "sourceFiles": 99,
+        "newReaders": 309,
+        "keysChecked": 189,
+        "sixLocaleReads": 1134,
+        "sourceTranslationControls": 945,
+        "newCompleteMasterRows": 4,
+        "masterRows": 77575,
+        "priorMasterRowsUnchanged": 77571,
+        "nativeCategorySearchAndSwitchChecked": true,
+        "userContentChanged": false,
+        "modelCalls": 0,
+        "freshBuild": false,
+        "proof": "tests/fixtures/i18n/application-display-integration-20261205.json",
+        "remaining": [
+          "Local display metadata and parameter words, including SourceReview field/visibility captions, require their actual consumers.",
+          "Canonical sources with existing prompt/catalog/document/native projections need proof reconciliation rather than duplicate translation.",
+          "Continue all remaining clients, players, media, language-sensitive rules and final whole-project validation."
+        ]
       }
     },
     "documentProjection": {

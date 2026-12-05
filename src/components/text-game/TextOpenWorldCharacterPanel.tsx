@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { Activity, BookOpen, HeartPulse, Shield, Sparkles, WandSparkles } from 'lucide-react'
@@ -82,10 +83,10 @@ export default function TextOpenWorldCharacterPanel(props: {
       </div>
       <div className="col-span-2 grid gap-2 border-t border-border/70 pt-4 sm:grid-cols-2">
         <p className="m-0 min-w-0 break-words text-xs leading-5">
-          <strong className="text-accent"><SfProjectMessage id="/source_ef18fd6c52496f221b37a117" /></strong>{identity.shortGoal || '未设置'}
+          <strong className="text-accent"><SfProjectMessage id="/source_ef18fd6c52496f221b37a117" /></strong>{identity.shortGoal || <SfProjectMessage3 id="/source_dec7afbcda4627440b354739" />}
         </p>
         <p className="m-0 min-w-0 break-words text-xs leading-5">
-          <strong className="text-accent"><SfProjectMessage id="/source_2194d4af63b88ed7185106db" /></strong>{identity.longGoal || '未设置'}
+          <strong className="text-accent"><SfProjectMessage id="/source_2194d4af63b88ed7185106db" /></strong>{identity.longGoal || <SfProjectMessage3 id="/source_dec7afbcda4627440b354739" />}
         </p>
         {(identity.appearance || identity.personality || identity.publicKnowledge) && <details className="col-span-full text-[10px] text-text-muted">
           <summary className="cursor-pointer text-accent"><SfProjectMessage id="/source_ca1989c1ff3084a23a9acf99" /></summary>
@@ -219,8 +220,8 @@ export default function TextOpenWorldCharacterPanel(props: {
           </div>}
           <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-[10px]">
             <div><dt className="inline text-text-muted"><SfProjectMessage id="/source_86344fd28ab4ea2d54c4932f" /></dt><dd className="inline">{skill.availabilityLabel}</dd></div>
-            <div><dt className="inline text-text-muted"><SfProjectMessage id="/source_409b2c7954c3f2654b989afc" /></dt><dd className="inline">{skill.resourceCost ? <SfProjectMessage2 id="/source_f37d32b303e8a8b193b59f70" params={{p0: (`${(skill.resourceCost)}`)}} /> : '无'}</dd></div>
-            <div><dt className="inline text-text-muted"><SfProjectMessage id="/source_47e218e0ad79cc0e308c79f3" /></dt><dd className="inline">{skill.cooldownTurns ? <SfProjectMessage2 id="/source_38a229be9d2e4b309492afc4" params={{p0: (`${(skill.cooldownTurns)}`)}} /> : '无'}</dd></div>
+            <div><dt className="inline text-text-muted"><SfProjectMessage id="/source_409b2c7954c3f2654b989afc" /></dt><dd className="inline">{skill.resourceCost ? <SfProjectMessage2 id="/source_f37d32b303e8a8b193b59f70" params={{p0: (`${(skill.resourceCost)}`)}} /> : <SfProjectMessage3 id="/source_030b6e817d46a1f57ec1c1aa" />}</dd></div>
+            <div><dt className="inline text-text-muted"><SfProjectMessage id="/source_47e218e0ad79cc0e308c79f3" /></dt><dd className="inline">{skill.cooldownTurns ? <SfProjectMessage2 id="/source_38a229be9d2e4b309492afc4" params={{p0: (`${(skill.cooldownTurns)}`)}} /> : <SfProjectMessage3 id="/source_030b6e817d46a1f57ec1c1aa" />}</dd></div>
             {skill.learned && skill.activationLabel === '主动技能' && <div>
               <dt className="inline text-text-muted"><SfProjectMessage id="/source_fca2731847feaa8238780905" /></dt>
               <dd className="inline">{skill.cooldownRemainingTurns ? <SfProjectMessage2 id="/source_8cf18fb05613a9e07511f67a" params={{p0: (`${(skill.cooldownRemainingTurns)}`)}} /> : <SfProjectMessage2 id="/source_d79b1d0e5c61745ba89a882e" />}</dd>

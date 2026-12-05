@@ -1,3 +1,5 @@
+import { ProjectCopyMessage as SfProjectMessage5 } from "../../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
@@ -287,12 +289,12 @@ const OBJECTIVE_STATUS_LABELS = {
           >
             <option value="all"><SfProjectMessage id="/source_0a379c1e7398fba103b2fa17" /></option>
             <option value="current"><SfProjectMessage id="/source_75db758deaee45a01eb8ad03" /></option>
-            <option value="history">历史</option>
+            <option value="history"><SfProjectMessage4 id="/source_ed765ef62edc158375a13c2d" /></option>
             <option value="revealed"><SfProjectMessage id="/source_ae47da87f93440fc473b609b" /></option>
             <option value="accepted"><SfProjectMessage3 id="/source_019d506e3b96ed1df188c17b" /></option>
             <option value="active"><SfProjectMessage id="/source_dc9591e56d502b436c29bdd2" /></option>
             <option value="suspended"><SfProjectMessage id="/source_c5bb8da78675fc78188d42c5" /></option>
-            <option value="completed">已完成</option>
+            <option value="completed"><SfProjectMessage4 id="/source_33d8af75535e9295398dd96d" /></option>
             <option value="failed"><SfProjectMessage id="/source_f76879ee1935a901afbb17e2" /></option>
             <option value="expired"><SfProjectMessage id="/source_2fe0e3339ac4d1bb337b06c5" /></option>
             <option value="abandoned"><SfProjectMessage id="/source_b6719689189554a458cc745a" /></option>
@@ -450,7 +452,7 @@ const OBJECTIVE_STATUS_LABELS = {
               <span className="flex min-w-0 flex-wrap items-center justify-between gap-2">
                 <strong className="break-words">{stage.title}</strong>
                 <small className={stage.position === 'current' ? 'text-accent' : 'text-text-muted'}>
-                  {stage.position === 'current' ? '当前阶段' : <SfProjectMessage2 id="/source_977ca397e931158d10141325" />}
+                  {stage.position === 'current' ? <SfProjectMessage5 id="/source_30b7a5d7edaaa1caa9f2f990" /> : <SfProjectMessage2 id="/source_977ca397e931158d10141325" />}
                 </small>
               </span>
               <div className="mt-1 space-y-1">

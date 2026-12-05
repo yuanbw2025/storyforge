@@ -1,3 +1,5 @@
+import { ProjectCopyMessage as SfProjectMessage5 } from "../../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage4, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy2 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
@@ -72,6 +74,8 @@ export default function BuildInspector({
   page: string;
   onProduction: () => void;
 }) {
+  const sfProjectCopy2 = useSfProjectCopy2()
+
  const sfDisplayCopy2=useSfDisplayCopy2()
 const KINDS: Record<string, string> = {
   background: "背景",
@@ -341,7 +345,7 @@ const CUES: Record<string, string> = {
           </div>
           {page === "narrative" ? (
             <>
-              <div className="avg-graph" aria-label="叙事节点">
+              <div className="avg-graph" aria-label={sfProjectCopy2.text("/source_808075404e7f6cf6883a37fd")}>
                 {pkg.narrative.nodes.map((n) => (
                   <button
                     key={n.key}
@@ -351,12 +355,12 @@ const CUES: Record<string, string> = {
                     {n.title}
                     <small className="block">
                       {n.kind === "ending"
-                        ? "结局"
+                        ? <SfProjectMessage5 id="/source_6027805e45610d31237e5689" />
                         : n.kind === "entry"
-                          ? "开场"
+                          ? <SfProjectMessage5 id="/source_fd0d4b7258c28a997a702878" />
                           : n.kind === "choice"
                             ? <SfProjectMessage3 id="/source_83d2dd4b164e661254c3c108" />
-                            : "场景"}{" "}
+                            : <SfProjectMessage5 id="/source_f7031b9aa0db417bd1e4073d" />}{" "}
                       →{" "}
                       {n.successorKeys
                         .map(
@@ -415,10 +419,10 @@ const CUES: Record<string, string> = {
                           })
                         }
                       >
-                        <option value="entry">开场</option>
-                        <option value="scene">场景</option>
+                        <option value="entry"><SfProjectMessage4 id="/source_fd0d4b7258c28a997a702878" /></option>
+                        <option value="scene"><SfProjectMessage4 id="/source_f7031b9aa0db417bd1e4073d" /></option>
                         <option value="choice"><SfProjectMessage3 id="/source_83d2dd4b164e661254c3c108" /></option>
-                        <option value="ending">结局</option>
+                        <option value="ending"><SfProjectMessage4 id="/source_6027805e45610d31237e5689" /></option>
                       </select>)}} /></label>
                   </div>
                   <h4><SfProjectMessage id="/source_7de2b05590da4f6f4ae3f472" /></h4>
@@ -638,7 +642,7 @@ const CUES: Record<string, string> = {
                   <details>
                     <summary><SfProjectMessage id="/source_4f4db8c9daa75090a8cf107a" /></summary>
                     <JsonField
-                      label="进入条件"
+                      label={sfProjectCopy2.text("/source_7fd9d1d65fa8772cd61049c1")}
                       value={JSON.parse(node.conditionJson)}
                       onChange={(v) =>
                         change((n) => {

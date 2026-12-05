@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfProjectCopy3 } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
@@ -26,6 +27,8 @@ function savedFailure(code: string | null) {
 }
 
 export default function WorkCoverCard({ work, onManual, children }: { work: Work; onManual: () => void; children: ReactNode }) {
+  const sfProjectCopy3 = useSfProjectCopy3()
+
   const sfProjectCopy2 = useSfProjectCopy2()
 
   const sfProjectCopy = useSfProjectCopy()
@@ -168,7 +171,7 @@ export default function WorkCoverCard({ work, onManual, children }: { work: Work
   return <div className="sf-cover-card">
     <div className="lf-library-book">
       <div className="sf-cover-column">
-        <button type="button" className="lf-library-cover" aria-label={visiblePreview ? `查看未采用封面：${work.title}` : `修改封面：${work.title}`}
+        <button type="button" className="lf-library-cover" aria-label={visiblePreview ? sfProjectCopy3.text("/source_ec08c0ef73f7ac3f571f4abb", {p0: (`${(work.title)}`)}) : sfProjectCopy3.text("/source_1a5d148fe0e4d71103f1537e", {p0: (`${(work.title)}`)})}
           onClick={() => { if (visiblePreview) setOpen(true); else onManual() }}>
           {visiblePreview ? <img src={preview} alt={sfProjectCopy2.text("/source_a8e58436561572dd79612a30", {p0: (`${(work.title)}`)})} loading="lazy"/> : sourceWork.coverImage ? <img src={sourceWork.coverImage} alt="" loading="lazy"/> : <span className="lf-library-cover-placeholder"><BookOpen size={28} aria-hidden="true"/><span><SfProjectMessage id="/source_a39342a1d751bbf11040c4eb" /></span></span>}
           {visiblePreview ? <span className="sf-cover-unadopted"><SfProjectMessage id="/source_646037fc1564b103ceaaa6ad" /></span> : <span className="lf-library-cover-action"><ImagePlus size={14} aria-hidden="true"/>{sourceWork.coverImage ? <SfProjectMessage2 id="/source_0349bb70dec1aaaec632af05" /> : <SfProjectMessage2 id="/source_3d1a8b4ad8e28e64d9691cb8" />}</span>}

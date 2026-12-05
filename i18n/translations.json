@@ -844931,6 +844931,46 @@
       "Quellwelt",
       "Mondo di origine",
       "Mundo de origen"
+    ],
+    [
+      "domain:project-source",
+      "/source_051a34d53a739b7dc1a2b1dd",
+      "宽松",
+      "Spacious",
+      "Aéré",
+      "Weit",
+      "Ampia",
+      "Amplio"
+    ],
+    [
+      "domain:project-source",
+      "/source_daa6d02a55bc3de909f27179",
+      "资源",
+      "Resources",
+      "Ressources",
+      "Ressourcen",
+      "Risorse",
+      "Recursos"
+    ],
+    [
+      "domain:project-source",
+      "/source_22ea3f47fee80536c2f2450d",
+      "全屏",
+      "Fullscreen",
+      "Plein écran",
+      "Vollbild",
+      "Schermo intero",
+      "Pantalla completa"
+    ],
+    [
+      "domain:project-source",
+      "/source_babc42f10899ba2983c282d2",
+      "信念",
+      "Belief",
+      "Croyance",
+      "Überzeugung",
+      "Convinzione",
+      "Creencia"
     ]
   ]
 }

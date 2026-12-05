@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage4, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -31,6 +32,8 @@ function formatRecordedSampleCount(value: unknown): string {
 }
 
 export default function StyleLearningPanel({ project }: Props) {
+  const sfProjectCopy2 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   const dialog = useDialog()
@@ -138,7 +141,7 @@ export default function StyleLearningPanel({ project }: Props) {
                   <span className="text-[10px] px-1.5 py-0.5 rounded bg-accent/10 text-accent shrink-0">
                     {STATUS_LABEL[c.status] || c.status}
                   </span>
-                  <span className="text-[10px] text-text-muted shrink-0">{(c.wordCount || c.content.length).toLocaleString()} 字</span>
+                  <span className="text-[10px] text-text-muted shrink-0"><SfProjectMessage4 id="/source_7dc3fb221de0ea16dbfbc59d" params={{p0: ((c.wordCount || c.content.length).toLocaleString())}} /></span>
                 </label>
               ))}
             </div>
@@ -238,7 +241,7 @@ export default function StyleLearningPanel({ project }: Props) {
                 className={`flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-medium transition-colors ${
                   profile.enabled ? 'bg-success/15 text-success' : 'bg-text-muted/15 text-text-muted'
                 }`}
-                title={profile.enabled ? '已开启:生成时注入文风' : '已关闭:生成时不注入'}
+                title={profile.enabled ? sfProjectCopy2.text("/source_358a773fc6f1a638b4c9111b") : sfProjectCopy2.text("/source_ada1d1564fb594f78b653bd2")}
               >
                 <Power className="w-3.5 h-3.5" /> {profile.enabled ? <SfProjectMessage2 id="/source_0d2bec8d0897ce2076e61be2" /> : <SfProjectMessage3 id="/source_4f7b75a8f5ef2925a24a21e9" />}
               </button>

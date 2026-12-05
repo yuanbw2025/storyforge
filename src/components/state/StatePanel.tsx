@@ -1,3 +1,5 @@
+import { ProjectCopyMessage as SfProjectMessage4, useProjectCopy as useSfProjectCopy4 } from "../../i18n/project-copy-react"
+import { useProjectCopy as useSfProjectCopy3 } from "../../i18n/project-copy-react"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
@@ -76,6 +78,8 @@ function findField(fields: StateField[], keys: string[]): string {
 }
 
 export default function StatePanel({ project, onOpenInventory, initialStateCardId }: Props) {
+  const sfProjectCopy9 = useSfProjectCopy4()
+
   const sfProjectCopy = useSfProjectCopy()
 
   const activeWork = useActiveWork(project)
@@ -183,7 +187,7 @@ export default function StatePanel({ project, onOpenInventory, initialStateCardI
         <button
           onClick={handleExportText}
           disabled={!characterCards.length || damagedCards.length > 0}
-          title={damagedCards.length ? '请先修复状态字段；原始字段可在修复卡片中单独导出。' : '导出状态文本'}
+          title={damagedCards.length ? sfProjectCopy9.text("/source_7e65df654a7e3893b5d96109") : sfProjectCopy9.text("/source_b2c8f48e276a2f2419808d75")}
           className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg border border-border bg-bg-elevated text-text-secondary disabled:opacity-40"
         ><SfProjectMessage id="/source_901289aefaec51d72327d613" params={{p0: (<Download className="w-3.5 h-3.5" />)}} /></button>
       </div>
@@ -402,7 +406,7 @@ function StateFieldsEditor({ rawFields, sourceKey, onSave, onClose, confirmed }:
           }}><SfProjectMessage id="/source_f4f45b6dac7921b8de14ea38" /></button>}
           <button type="button" onClick={() => { void saveDraft(true).then(onClose).catch(() => undefined) }}
             className="inline-flex items-center gap-1 rounded bg-accent px-2.5 py-1.5 text-xs text-white">
-            <Save className="h-3.5 w-3.5" /> {saving ? <SfProjectMessage3 id="/source_996e0560b892f265c2024def" /> : '保存'}
+            <Save className="h-3.5 w-3.5" /> {saving ? <SfProjectMessage3 id="/source_996e0560b892f265c2024def" /> : <SfProjectMessage4 id="/source_ea7a13a92d8a6e484225ca53" />}
           </button>
         </div>
       </div>
@@ -491,6 +495,8 @@ function CharacterStateCard({
   onClose: () => void
   onSave: SaveStateFields
 }) {
+  const sfProjectCopy8 = useSfProjectCopy3()
+
   const sfProjectCopy7 = useSfProjectCopy2()
 
   const sfProjectCopy4 = useSfProjectCopy()
@@ -540,7 +546,7 @@ function CharacterStateCard({
       ) : (
         <>
           <div className="grid grid-cols-2 gap-2 mt-4">
-            <Fact icon={MapPin} label="所在地点" value={location} />
+            <Fact icon={MapPin} label={sfProjectCopy8.text("/source_9963fb3180c650d17f89c2be")} value={location} />
             <Fact icon={Shield} label={sfProjectCopy7.text("/source_00462e5eff05c477b037ccb6")} value={faction} />
             <Fact icon={BookOpenCheck} label={sfProjectCopy4.text("/source_dae05c3274b224da10725c06")} value={chapterTitle || '未记录'} />
             <InventoryFact

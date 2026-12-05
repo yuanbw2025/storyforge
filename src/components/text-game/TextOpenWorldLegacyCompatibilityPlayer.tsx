@@ -1,3 +1,5 @@
+import { ProjectCopyMessage as SfProjectMessage5 } from "../../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -227,13 +229,13 @@ export default function TextOpenWorldLegacyCompatibilityPlayer() {
               disabled={deterministicLocked}
               onClick={() => void run(() => store.command({ kind: 'quest-decision', instanceKey: instance.instanceKey, decision: 'accept' }))}
               className="rounded bg-accent px-2 py-1 text-white"
-            >接受</button>
+            ><SfProjectMessage4 id="/source_4a1be00a50b7bae8f03e96c8" /></button>
             <button
               type="button"
               disabled={deterministicLocked}
               onClick={() => void run(() => store.command({ kind: 'quest-decision', instanceKey: instance.instanceKey, decision: 'decline' }))}
               className="rounded border border-border px-2 py-1"
-            >拒绝</button>
+            ><SfProjectMessage4 id="/source_1623d1c8727acd2c96607a08" /></button>
             {aiReady && <button
               type="button"
               disabled={store.presentationBusy || deterministicLocked}
@@ -279,7 +281,7 @@ export default function TextOpenWorldLegacyCompatibilityPlayer() {
   const regionalProjection = <article className="rounded border border-border bg-bg-surface p-4">
     <strong className="text-sm"><SfProjectMessage id="/source_19d93aad14baa28b32f4f6d2" /></strong>
     {currentProjection ? <div className="mt-3 space-y-2 text-xs">
-      <div><small className="text-text-muted">资源</small>{Object.entries(currentProjection.resources).map(([key, value]) => <span key={key} className="ml-2">{key} {value}</span>)}</div>
+      <div><small className="text-text-muted"><SfProjectMessage4 id="/source_daa6d02a55bc3de909f27179" /></small>{Object.entries(currentProjection.resources).map(([key, value]) => <span key={key} className="ml-2">{key} {value}</span>)}</div>
       <div><small className="text-text-muted"><SfProjectMessage id="/source_b87e67c7dae039910f79b50f" /></small>{Object.entries(currentProjection.metrics).map(([key, value]) => <span key={key} className="ml-2">{key} {value}</span>)}</div>
       <div><small className="text-text-muted"><SfProjectMessage3 id="/source_96166b052149b9b80bd27087" /></small>{Object.entries(currentProjection.issuePressures).map(([key, value]) => <div key={key} className="mt-1 flex justify-between rounded bg-bg-base px-2 py-1"><span>{key}</span><strong>{value}</strong></div>)}</div>
     </div> : <p className="mt-2 text-xs text-text-muted"><SfProjectMessage id="/source_390424b766df1b0b58ab0b7c" /></p>}
@@ -344,8 +346,8 @@ export default function TextOpenWorldLegacyCompatibilityPlayer() {
       <span><strong><SfProjectMessage id="/source_cbbc78af3ecbdcfcfa7b7716" /></strong>{world.tick}/{world.tickLimit}</span>
       <span><strong><SfProjectMessage id="/source_e751bca25e1fc515534aecc2" /></strong>{world.travel ? <SfProjectMessage2 id="/source_ee54307d70c47425e1b718e8" params={{p0: (`${(world.travel.toRegionKey)}`), p1: (`${(world.travel.remainingTicks)}`)}} /> : <SfProjectMessage2 id="/source_e90120b55219d2e1d5ca691f" />}</span>
       <span><strong><SfProjectMessage id="/source_7c27592242b84c289b701df3" /></strong>{currentRegionTitle}</span>
-      <span><SfProjectMessage id="/source_5a2fb627207b11a7053a0d4e" params={{p0: (<strong>时间线</strong>), p1: (store.runtimeState.lastSequence)}} /></span>
-      <span><strong><SfProjectMessage id="/source_e98757c9875dfc4e685802ec" /></strong>{store.busy ? <SfProjectMessage2 id="/source_b1f3feae4d9cb552e55ceae4" /> : publicError ? '需要处理' : <SfProjectMessage2 id="/source_b1dfdd29e4673136768d5a2f" />}</span>
+      <span><SfProjectMessage id="/source_5a2fb627207b11a7053a0d4e" params={{p0: (<strong><SfProjectMessage4 id="/source_f1241a97b0821a990c660858" /></strong>), p1: (store.runtimeState.lastSequence)}} /></span>
+      <span><strong><SfProjectMessage id="/source_e98757c9875dfc4e685802ec" /></strong>{store.busy ? <SfProjectMessage2 id="/source_b1f3feae4d9cb552e55ceae4" /> : publicError ? <SfProjectMessage5 id="/source_8f991eed63a324ed5cc401fe" /> : <SfProjectMessage2 id="/source_b1dfdd29e4673136768d5a2f" />}</span>
       {store.presentationBusy && <span
         role="status"
         aria-live="polite"

@@ -1,3 +1,5 @@
+import { ProjectCopyMessage as SfProjectMessage5 } from "../../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy2 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
@@ -1915,8 +1917,7 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
                         <dl className="mt-2 grid gap-2 text-text-secondary">
                           <div>
                             <dt className="text-[10px] text-text-muted">
-                              目标
-                            </dt>
+                              <SfProjectMessage4 id="/source_5ff3eb2b714fce20590d97d4" /></dt>
                             <dd>{profile.objective}</dd>
                           </div>
                           <div>
@@ -2090,7 +2091,7 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
                       <dd>{selectedCharacterSheet.identity.appearance}</dd>
                     </div>
                     <div>
-                      <dt className="text-[10px] text-text-muted">背景</dt>
+                      <dt className="text-[10px] text-text-muted"><SfProjectMessage4 id="/source_cc2849f44d00925110bb25bc" /></dt>
                       <dd>{selectedCharacterSheet.identity.background}</dd>
                     </div>
                     <div>
@@ -2117,7 +2118,7 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
                       <dd>
                         {selectedCharacterSheet.identity.publicKnowledge.join(
                           " · ",
-                        ) || "无"}
+                        ) || <SfProjectMessage5 id="/source_030b6e817d46a1f57ec1c1aa" />}
                       </dd>
                     </div>
                     {selectedCharacterSheet.privateFieldsVisible && (
@@ -2127,7 +2128,7 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
                           <dd>
                             {selectedCharacterSheet.identity.privateKnowledge.join(
                               " · ",
-                            ) || "无"}
+                            ) || <SfProjectMessage5 id="/source_030b6e817d46a1f57ec1c1aa" />}
                           </dd>
                         </div>
                         <div>
@@ -2137,7 +2138,7 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
                             {[
                               ...selectedCharacterSheet.identity.fears,
                               ...selectedCharacterSheet.identity.desires,
-                            ].join(" · ") || "无"}
+                            ].join(" · ") || <SfProjectMessage5 id="/source_030b6e817d46a1f57ec1c1aa" />}
                           </dd>
                         </div>
                         <div>
@@ -4534,8 +4535,7 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
                                 }
                                 className="rounded border border-danger/40 px-2 py-1 text-[10px] text-danger disabled:opacity-40"
                               >
-                                移除
-                              </button>
+                                <SfProjectMessage4 id="/source_d583eeb759c572581375e284" /></button>
                             )}
                           </div>
                         )}
@@ -5090,11 +5090,11 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
                     aria-label={sfProjectCopy.text("/source_56592deecefad7b9f07e1b1f")}
                     className="mt-2 w-full rounded border border-border bg-bg-base px-2 py-1.5 text-xs text-text-primary"
                   >
-                    <option value="event">事件</option>
-                    <option value="character">角色</option>
-                    <option value="location">地点</option>
-                    <option value="faction">势力</option>
-                    <option value="artifact">物品</option>
+                    <option value="event"><SfProjectMessage4 id="/source_1ab7315db7f6c6ecfd041084" /></option>
+                    <option value="character"><SfProjectMessage4 id="/source_652dfd4991d7042808ccbb66" /></option>
+                    <option value="location"><SfProjectMessage4 id="/source_55b8aaed71d132f626a13a11" /></option>
+                    <option value="faction"><SfProjectMessage4 id="/source_9de2cb2bda6773cfb41a3056" /></option>
+                    <option value="artifact"><SfProjectMessage4 id="/source_64c7ae4a491326c7da0d5fc0" /></option>
                     <option value="lore"><SfProjectMessage3 id="/source_d9b0425b985b71f443eaef59" /></option>
                   </select>
                   <button
@@ -5533,7 +5533,7 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
                     <span
                       className={`text-[10px] ${completed ? "text-success" : "text-warning"}`}
                     >
-                      {completed ? "已完成" : <SfProjectMessage2 id="/source_dc9591e56d502b436c29bdd2" />}
+                      {completed ? <SfProjectMessage5 id="/source_33d8af75535e9295398dd96d" /> : <SfProjectMessage2 id="/source_dc9591e56d502b436c29bdd2" />}
                     </span>
                   </div>
                   <p className="mt-1 text-xs text-text-muted">

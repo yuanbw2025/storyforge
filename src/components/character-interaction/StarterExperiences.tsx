@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import {useEffect, useRef, useState} from 'react'
@@ -39,7 +40,7 @@ export default function StarterExperiences({disabled, onCreated}: {disabled: boo
       </article>)}
       {preview && <section aria-label={sfProjectCopy.text("/source_e00282be40c88dd5eb57add2")} className="space-y-3 rounded border border-border p-3">
         <h3>{preview.title}</h3><p>{preview.worldRequirement}</p>
-        <h4>玩家身份</h4><p>{preview.settings.playerRole}</p>
+        <h4><SfProjectMessage2 id="/source_7ce2ec01d363c98f273345ac" /></h4><p>{preview.settings.playerRole}</p>
         <h4><SfProjectMessage id="/source_fa8160820505cfd1080c8d47" /></h4><p>{preview.settings.openingSituation}</p>
         <h4><SfProjectMessage id="/source_1d2807950f1feaab5db95fc4" /></h4><p>{preview.settings.experience}</p>
         <h4><SfProjectMessage id="/source_4595f2e211d2c91091da73ee" /></h4><p className="whitespace-pre-wrap">{preview.settings.contentBoundaries}</p>

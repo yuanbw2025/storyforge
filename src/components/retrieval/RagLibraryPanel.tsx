@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
@@ -335,9 +336,9 @@ const VECTOR_LABELS: Record<RagLibraryEntry['vectorState'], string> = {
                 <details key={`${recall.runId}:${recall.nodeTitle}`} className="p-3">
                   <summary className="cursor-pointer text-xs text-text-secondary"><SfProjectMessage id="/source_0241b1b6c94888271bf5fab8" params={{p0: (recall.nodeTitle), p1: (new Date(recall.startedAt).toLocaleString()), p2: (' '), p3: (recall.included.length), p4: (recall.omitted.length), p5: (recall.trimmed.length)}} /></summary>
                   <div className="mt-2 grid gap-2 text-[10px] text-text-muted md:grid-cols-3">
-                    <p><strong className="text-text-secondary"><SfProjectMessage id="/source_5ae158045e57334424645bbd" /></strong><br />{recall.included.join('\n') || '无'}</p>
-                    <p><strong className="text-text-secondary"><SfProjectMessage id="/source_4d7faeddb14932cac9c4df6a" /></strong><br />{recall.omitted.join('\n') || '无'}</p>
-                    <p><strong className="text-text-secondary"><SfProjectMessage id="/source_2b65185a1b003064e4cad9ae" /></strong><br />{recall.trimmed.join('\n') || '无'}</p>
+                    <p><strong className="text-text-secondary"><SfProjectMessage id="/source_5ae158045e57334424645bbd" /></strong><br />{recall.included.join('\n') || <SfProjectMessage2 id="/source_030b6e817d46a1f57ec1c1aa" />}</p>
+                    <p><strong className="text-text-secondary"><SfProjectMessage id="/source_4d7faeddb14932cac9c4df6a" /></strong><br />{recall.omitted.join('\n') || <SfProjectMessage2 id="/source_030b6e817d46a1f57ec1c1aa" />}</p>
+                    <p><strong className="text-text-secondary"><SfProjectMessage id="/source_2b65185a1b003064e4cad9ae" /></strong><br />{recall.trimmed.join('\n') || <SfProjectMessage2 id="/source_030b6e817d46a1f57ec1c1aa" />}</p>
                   </div>
                 </details>
               ))}

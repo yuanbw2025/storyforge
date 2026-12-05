@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfProjectCopy3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { MapPinned } from 'lucide-react'
@@ -20,6 +21,8 @@ export default function TtrpgTabletopSurface(props: {
   testId?: string
   label?: string
 }) {
+  const sfProjectCopy3 = useSfProjectCopy3()
+
   const sfProjectCopy2 = useSfProjectCopy2()
 
   const sfProjectCopy = useSfProjectCopy()
@@ -40,7 +43,7 @@ export default function TtrpgTabletopSurface(props: {
     })
   }
 
-  return <section className="rounded border border-border bg-bg-base p-3" data-testid={props.testId ?? 'ttrpg-tabletop'} aria-label={props.label ?? '战术桌面'}>
+  return <section className="rounded border border-border bg-bg-base p-3" data-testid={props.testId ?? 'ttrpg-tabletop'} aria-label={props.label ?? sfProjectCopy3.text("/source_6cd1dae4bddc052c8a28bed2")}>
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div><div className="flex items-center gap-2 text-sm font-semibold text-text-primary"><MapPinned className="h-4 w-4 text-accent" />{props.tabletop.title}</div><p className="mt-1 text-[10px] text-text-muted"><SfProjectMessage id="/source_88e4d8999de031e51eb13c75" params={{p0: (props.tabletop.grid.kind === 'square' ? '方格' : '区域'), p1: (props.tabletop.grid.distancePerCell), p2: (props.tabletop.grid.unit), p3: (props.tabletop.width), p4: (props.tabletop.height)}} /></p></div>
       <span className="rounded bg-bg-surface px-2 py-1 text-[10px] text-text-muted">{props.viewerRole === 'gm' ? <SfProjectMessage2 id="/source_b5972ef5ef76ea0fb438365e" /> : props.viewerRole === 'player' ? <SfProjectMessage2 id="/source_33f2ab4521c2287e7c7aab94" /> : <SfProjectMessage2 id="/source_35f35daef4c76e94705a0d2f" />}</span>

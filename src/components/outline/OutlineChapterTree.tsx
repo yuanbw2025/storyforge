@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useAuthorRecordSavesV1 } from '../shared/AuthorRecordSaveScope'
@@ -158,7 +159,7 @@ export function OutlineChapterRow({
             <ChevronRight className="w-3.5 h-3.5" />
           </button>
         )}
-        {onOpenDetail && <button type="button" onClick={() => onOpenDetail(ch.id!)} className="rounded px-2 py-1 text-xs text-accent" title={sfProjectCopy.text("/source_a1a24d3839e49aa1068f0e59")}>细纲</button>}
+        {onOpenDetail && <button type="button" onClick={() => onOpenDetail(ch.id!)} className="rounded px-2 py-1 text-xs text-accent" title={sfProjectCopy.text("/source_a1a24d3839e49aa1068f0e59")}><SfProjectMessage3 id="/source_91fd6216ac904fb779664963" /></button>}
         <button title={sfProjectCopy.text("/source_d19ac1c1010cd0ae34b99949")} onClick={() => onDelete(ch.id!)} className="p-1 text-text-muted hover:text-error rounded">
           <Trash2 className="w-3.5 h-3.5" />
         </button>

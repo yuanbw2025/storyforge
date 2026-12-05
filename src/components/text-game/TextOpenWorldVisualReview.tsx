@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
@@ -125,7 +126,7 @@ export default function TextOpenWorldVisualReview(props: {
                 artifactKey: asset.artifactKey, decision: event.target.value as TextOpenWorldVisualDecisionV1['decision'],
                 note: current[asset.artifactKey]?.note ?? '',
               } }))} className="ml-2 rounded border border-border bg-bg-base p-2">
-              <option value="" disabled>请选择</option><option value="approved">接受</option><option value="rejected"><SfProjectMessage id="/source_e608dd8385577de81f9f381d" /></option>
+              <option value="" disabled><SfProjectMessage3 id="/source_fee1e44469747a3414d3adcc" /></option><option value="approved"><SfProjectMessage3 id="/source_4a1be00a50b7bae8f03e96c8" /></option><option value="rejected"><SfProjectMessage id="/source_e608dd8385577de81f9f381d" /></option>
             </select>)}} /></label>
           <textarea aria-label={sfProjectCopy2.text("/source_ba98fd90840cdefc71d388ad", {p0: (`${(asset.artifactKey)}`)})} maxLength={2000}
             value={decisions[asset.artifactKey]?.note ?? ''} disabled={!decisions[asset.artifactKey] || busy}

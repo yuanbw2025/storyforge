@@ -1,3 +1,4 @@
+import {getProjectCopy as getChatLabelCopy} from '../../i18n/project-copy-browser'
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -6,18 +7,20 @@ import type {WorkspaceScope} from '../../lib/types'
 import type {ChatAuthoringSettings} from '../../lib/character-interaction/authoring-contract'
 import {loadChatBackgroundOptionsV1} from '../../lib/character-interaction/background-source'
 
-export const CHAT_BACKGROUND_LABELS: Record<string, string> = {
-  entity: '地点与设定', relation: '人物关系', event: '事件', assertion: '事实', disclosure: '揭示',
-  location: '地点', 'codex-entry': '百科与组织', 'character-relation': '人物关系', 'story-core': '故事设定',
-  'story-arc': '故事线', 'storyline-progress': '故事进展', worldview: '世界观', geography: '地理', history: '历史',
-  'world-rules': '世界规则', 'power-system': '力量体系', 'cultivation-system': '修炼体系', 'historical-event': '历史事件',
-  'outline-node': '大纲', 'detailed-outline': '场景细纲', chapter: '正文', foreshadow: '伏笔',
-}
+export function getChatBackgroundLabels():Record<string,string>{const copy=getChatLabelCopy();return {
+  entity: copy.text("/source_2353e19caa7657bd4c0f6ad7"), relation: copy.text("/source_f0b22db4e2d8ac1767331e0c"), event: copy.text("/source_1ab7315db7f6c6ecfd041084"), assertion: copy.text("/source_4e0b0dc377d1aa6df584dccd"), disclosure: copy.text("/source_1ef97ff4dfe1a689ee7b95cd"),
+  location: copy.text("/source_55b8aaed71d132f626a13a11"), 'codex-entry': copy.text("/source_37f29593f5b1f247dcfc0726"), 'character-relation': copy.text("/source_f0b22db4e2d8ac1767331e0c"), 'story-core': copy.text("/source_0838f44267abd6c33eba5e55"),
+  'story-arc': copy.text("/source_e8968d4c3efe641c08dc456a"), 'storyline-progress': copy.text("/source_a94de3a08512fc8776ce412f"), worldview: copy.text("/source_9a4cf893935802e75d4e96c3"), geography: copy.text("/source_f1e7386e066216091b057d51"), history: copy.text("/source_ed765ef62edc158375a13c2d"),
+  'world-rules': copy.text("/source_d4ea23bcee28c84250ceaa4e"), 'power-system': copy.text("/source_c10c4cc8fb71a911005248a6"), 'cultivation-system': copy.text("/source_2c58a73584c7eb49922eb96b"), 'historical-event': copy.text("/source_ed80f1c54ef77a44ee674bdd"),
+  'outline-node': copy.text("/source_dbd2d7ec9164bc7885374631"), 'detailed-outline': copy.text("/source_cd42ed464dbe026af546cfa4"), chapter: copy.text("/source_b10ea2d00c320b52682d49c5"), foreshadow: copy.text("/source_be43b8623bc39d80e135142e"),
+}}
+
 
 export default function BackgroundSourceSelection(props: {
   scope: WorkspaceScope; worldReleaseId: number | null; settings: ChatAuthoringSettings; disabled: boolean
   onChange: (keys: string[]) => void
 }) {
+  const backgroundLabels=getChatBackgroundLabels()
   const sfProjectCopy2 = useSfProjectCopy2()
 
   const sfProjectCopy = useSfProjectCopy()
@@ -36,7 +39,7 @@ export default function BackgroundSourceSelection(props: {
   }, [projectId, worldId, workId, props.worldReleaseId, setError])
   if (props.settings.version === 1) return <p><SfProjectMessage id="/source_3297248f1c918beca9e90445" /></p>
   const selected = props.settings.backgroundResourceKeys ?? []
-  const shown = options.filter(option => `${option.label} ${CHAT_BACKGROUND_LABELS[option.resourceKind] ?? '世界资料'}`.includes(query.trim()))
+  const shown = options.filter(option => `${option.label} ${backgroundLabels[option.resourceKind] ?? sfProjectCopy2.text("/source_827e4fd8281d531291b850f8")}`.includes(query.trim()))
   return <details className="mt-5 space-y-3 rounded border border-border p-3" data-testid="chat-background-selection">
     <summary className="cursor-pointer"><SfProjectMessage id="/source_1e9fda4fb1fae1243cbbd9fd" params={{p0: (selected.length)}} /></summary>
     <p className="text-sm text-text-muted"><SfProjectMessage id="/source_4e10425a84a8715732141efd" /></p>
@@ -48,7 +51,7 @@ export default function BackgroundSourceSelection(props: {
       <div className="space-y-2">{shown.slice(0, limit).map(option => <label key={option.resourceKey} className="flex items-start gap-2 break-words text-sm">
         <input type="checkbox" aria-label={sfProjectCopy2.text("/source_9ae7318b1414e40fca28e737", {p0: (`${(option.label)}`)})} checked={selected.includes(option.resourceKey)} disabled={props.disabled || !selected.includes(option.resourceKey) && selected.length >= 128}
           onChange={event => props.onChange(event.target.checked ? [...selected, option.resourceKey] : selected.filter(key => key !== option.resourceKey))} />
-        <span>{option.label}<span className="ml-2 text-xs text-text-muted">{CHAT_BACKGROUND_LABELS[option.resourceKind] ?? <SfProjectMessage2 id="/source_827e4fd8281d531291b850f8" />}</span></span>
+        <span>{option.label}<span className="ml-2 text-xs text-text-muted">{backgroundLabels[option.resourceKind] ?? <SfProjectMessage2 id="/source_827e4fd8281d531291b850f8" />}</span></span>
       </label>)}</div>
       {!shown.length && <p><SfProjectMessage id="/source_8f297a76a9389cc82021787a" /></p>}
       {shown.length > limit && <button type="button" className="lf-action" onClick={() => setLimit(limit + 40)}><SfProjectMessage id="/source_58c2c1eb996421a36f563887" /></button>}

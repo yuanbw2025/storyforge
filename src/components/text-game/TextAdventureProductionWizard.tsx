@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfProjectCopy3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import type { ProductProductionScaleV1 } from '../../lib/types'
@@ -44,6 +45,8 @@ export default function TextAdventureProductionWizard(props: {
   value: TextAdventureProductionWizardValueV1
   onChange: (value: TextAdventureProductionWizardValueV1) => void
 }) {
+  const sfProjectCopy3 = useSfProjectCopy3()
+
   const sfProjectCopy2 = useSfProjectCopy2()
 
   const sfProjectCopy = useSfProjectCopy()
@@ -88,8 +91,8 @@ export default function TextAdventureProductionWizard(props: {
     {props.value.creationMode === 'advanced' && <div className="mt-4 grid gap-3 md:grid-cols-4">
       <CountField label={sfProjectCopy.text("/source_7ed163702774b878472ba159")} value={props.value.targetRegionCount} minimum={1} maximum={8} onChange={value => update('targetRegionCount', value)} />
       <CountField label={sfProjectCopy.text("/source_3382870bc4ada94e9371d9b2")} value={props.value.targetAreaCount} minimum={1} maximum={24} onChange={value => update('targetAreaCount', value)} />
-      <CountField label="地点" value={props.value.targetLocationCount} minimum={2} maximum={48} onChange={value => update('targetLocationCount', value)} />
-      <CountField label="场景" value={props.value.targetSceneCount} minimum={3} maximum={80} onChange={value => update('targetSceneCount', value)} />
+      <CountField label={sfProjectCopy3.text("/source_55b8aaed71d132f626a13a11")} value={props.value.targetLocationCount} minimum={2} maximum={48} onChange={value => update('targetLocationCount', value)} />
+      <CountField label={sfProjectCopy3.text("/source_f7031b9aa0db417bd1e4073d")} value={props.value.targetSceneCount} minimum={3} maximum={80} onChange={value => update('targetSceneCount', value)} />
       <CountField label={sfProjectCopy2.text("/source_6c692427ddd763b9bbad97c6")} value={props.value.targetSideQuestCount} minimum={0} maximum={16} onChange={value => update('targetSideQuestCount', value)} />
       <CountField label={sfProjectCopy.text("/source_b9bf0bb914de33fd29cb3753")} value={props.value.targetAmbientEventCount} minimum={1} maximum={32} onChange={value => update('targetAmbientEventCount', value)} />
       <CountField label={sfProjectCopy.text("/source_d12c4697c273abfbcc485465")} value={props.value.minimumDistinctRoutes} minimum={1} maximum={8} onChange={value => update('minimumDistinctRoutes', value)} />

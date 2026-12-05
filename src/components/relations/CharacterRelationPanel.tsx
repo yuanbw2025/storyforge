@@ -1,3 +1,5 @@
+import { useProjectCopy as useSfProjectCopy3 } from "../../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage3, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -47,12 +49,14 @@ interface Props {
 }
 
 function RelationTextField({ relation, field, scope }: { relation: CharacterRelation; field: 'description' | 'label'; scope?: WorkspaceScope }) {
+  const sfProjectCopy3 = useSfProjectCopy3()
+
   const admitted = useContext(AuthorRecordSaveScopeV1) !== null
   const localSave = useAuthorRecordSavesV1('characterRelations', relation)
   const update = useCharacterRelationStore(state => state.updateRelation)
   return <AcknowledgedTextField label={field === 'description' ? '关系描述' : '关系标签'} input={field === 'label'} rows={3}
     markdownRead={field === 'description' && admitted} value={relation[field]} localSave={field === 'description' ? localSave(field) : undefined}
-    placeholder={field === 'description' ? '描述这段关系的背景、变化、冲突等...' : '关系标签，如：父子、宿敌、暗恋对象'}
+    placeholder={field === 'description' ? sfProjectCopy3.text("/source_2adb4ce625817469248f4273") : sfProjectCopy3.text("/source_fc31384aba0692844abd5596")}
     className={field === 'description' ? 'w-full bg-bg-base border border-border rounded-lg px-3 py-2 text-sm text-text-primary resize-none focus:outline-none focus:border-accent' : 'w-full bg-bg-base border border-border rounded px-2 py-1 text-sm text-text-primary'}
     onCommit={(value, expected, confirmation) => confirmation && scope
       ? update(relation.id!, { [field]: value }, { scope, expected: { [field]: expected, fromCharacterId: relation.fromCharacterId, toCharacterId: relation.toCharacterId }, confirmation })
@@ -69,6 +73,8 @@ export default function CharacterRelationPanel(props: Props) {
 }
 
 function ScopedCharacterRelationPanel({ project, worldGroupId, initialRelationId }: Props) {
+  const sfProjectCopy4 = useSfProjectCopy3()
+
   const sfProjectCopy2 = useSfProjectCopy2()
 
   const sfProjectCopy = useSfProjectCopy()
@@ -288,7 +294,7 @@ function ScopedCharacterRelationPanel({ project, worldGroupId, initialRelationId
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div className="flex items-center gap-3">
           <Users className="w-6 h-6 text-accent" />
-          <h1 className="text-2xl font-bold text-text-primary">角色关系</h1>
+          <h1 className="text-2xl font-bold text-text-primary"><SfProjectMessage4 id="/source_d2e234f6b5c35621e789a2da" /></h1>
           <span className="text-sm text-text-muted"><SfProjectMessage id="/source_62522fd3704b65501b3a836e" params={{p0: (projectRelations.length)}} /></span>
         </div>
         <div className="flex items-center gap-2">
@@ -320,7 +326,7 @@ function ScopedCharacterRelationPanel({ project, worldGroupId, initialRelationId
             onClick={() => runAfterInputs(handleAdd)}
             disabled={projectCharacters.length < 2}
             className="flex items-center gap-1.5 px-3 py-1.5 bg-accent text-white rounded-lg text-sm hover:bg-accent/90 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-            title={projectCharacters.length < 2 ? '需要至少 2 个当前项目角色才能创建关系' : '添加关系'}
+            title={projectCharacters.length < 2 ? sfProjectCopy4.text("/source_ea5864d48fdb6f00f2a45650") : sfProjectCopy4.text("/source_c5ab59b3c2d9087a30920bd3")}
           ><SfProjectMessage id="/source_9e1f97091d6f60fc188e07fb" params={{p0: (<Plus className="w-4 h-4" />)}} /></button>
         </div>
       </div>
@@ -478,7 +484,7 @@ function ScopedCharacterRelationPanel({ project, worldGroupId, initialRelationId
                     handleUpdateRelation(rel.id!, { isBidirectional: !rel.isBidirectional }, { notify: true })
                   }
                   className="text-accent hover:text-accent/80 transition-colors"
-                  title={rel.isBidirectional ? '双向关系（点击改为单向）' : '单向关系（点击改为双向）'}
+                  title={rel.isBidirectional ? sfProjectCopy4.text("/source_9514a6d3dcdda2b95c25e41e") : sfProjectCopy4.text("/source_0059a8b6b8396fe0f8e0bd80")}
                 >
                   {rel.isBidirectional ? (
                     <ArrowRightLeft className="w-5 h-5" />
@@ -524,7 +530,7 @@ function ScopedCharacterRelationPanel({ project, worldGroupId, initialRelationId
                 >
                   {isEditing ? <SfProjectMessage3 id="/source_7f524904aed1e1dcd37a819a" /> : <SfProjectMessage3 id="/source_03cbeaaf73287ecd5b475030" />}
                 </button>
-                {savingId === rel.id && <span className="text-xs text-text-muted">保存中...</span>}
+                {savingId === rel.id && <span className="text-xs text-text-muted"><SfProjectMessage4 id="/source_67106ccba464c458192cdb46" /></span>}
                 {savingId !== rel.id && savedId === rel.id && <span className="text-xs text-accent"><SfProjectMessage id="/source_e5932f66440940a47f8b08dc" /></span>}
                 <button
                   onClick={() => runAfterInputs(() => handleDeleteRelation(rel.id!))}

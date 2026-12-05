@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage4, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
@@ -204,7 +205,7 @@ function ArtifactDetail(props: { artifact: TextOpenWorldGovernedArtifactV1 }) {
     <dl className="mt-4 grid gap-2 text-xs sm:grid-cols-2">
       <div className="rounded border border-border bg-bg-base p-3"><dt className="text-text-muted"><SfProjectMessage id="/source_a80a96aa94b3bf756d0818a6" /></dt><dd className="mt-1 break-all font-mono">{artifact.kind}</dd></div>
       <div className="rounded border border-border bg-bg-base p-3"><dt className="text-text-muted"><SfProjectMessage id="/source_6d43acd98d7caad7ce142961" /></dt><dd className="mt-1"><SfProjectMessage id="/source_cc6d4ea1e502c5fdddb707ad" params={{p0: (artifact.version), p1: (artifact.artifactStatus)}} /></dd></div>
-      <div className="rounded border border-border bg-bg-base p-3"><dt className="text-text-muted"><SfProjectMessage id="/source_75a01e524d5a04900ac2363c" /></dt><dd className="mt-1 break-all">{artifact.producerRunId == null ? '无' : `#${artifact.producerRunId} · ${artifact.producerRunState ?? '状态未知'}`}</dd></div>
+      <div className="rounded border border-border bg-bg-base p-3"><dt className="text-text-muted"><SfProjectMessage id="/source_75a01e524d5a04900ac2363c" /></dt><dd className="mt-1 break-all">{artifact.producerRunId == null ? <SfProjectMessage4 id="/source_030b6e817d46a1f57ec1c1aa" /> : `#${artifact.producerRunId} · ${artifact.producerRunState ?? '状态未知'}`}</dd></div>
       <div className="rounded border border-border bg-bg-base p-3"><dt className="text-text-muted"><SfProjectMessage id="/source_d51f335c13bdcb610615c74f" /></dt><dd className="mt-1">{artifact.controlEpoch}{artifact.currentEpoch ? <SfProjectMessage2 id="/source_4b2232f71f258db393281cf1" /> : <SfProjectMessage2 id="/source_c1eb2557f108481bf150c4c1" />}</dd></div>
       <div className="rounded border border-border bg-bg-base p-3 sm:col-span-2"><dt className="text-text-muted"><SfProjectMessage id="/source_df8ca29e9fa4f5c2d8716fca" /></dt><dd className="mt-1 break-all font-mono">{artifact.contentHash}</dd></div>
       <div className="rounded border border-border bg-bg-base p-3 sm:col-span-2"><dt className="text-text-muted"><SfProjectMessage id="/source_85b0457603f39560bb2b3782" /></dt><dd className="mt-1 break-all font-mono">{artifact.inputHash}</dd></div>
@@ -254,6 +255,8 @@ function ArtifactDetail(props: { artifact: TextOpenWorldGovernedArtifactV1 }) {
 export function TextOpenWorldCreatorArtifactBrowser(
   props: TextOpenWorldCreatorArtifactBrowserProps,
 ) {
+  const sfProjectCopy2 = useSfProjectCopy2()
+
   const sfProjectCopy = useSfProjectCopy()
 
   const [projection, setProjection] = useState<TextOpenWorldArtifactGovernanceProjectionV1 | null>(null)
@@ -567,7 +570,7 @@ export function TextOpenWorldCreatorArtifactBrowser(
               type="search"
               value={query}
               onChange={event => { setQuery(event.target.value); setPageNumber(1) }}
-              placeholder={mode === 'content' ? '实体标题、摘要或稳定 ID' : 'Artifact 标题或 ID'}
+              placeholder={mode === 'content' ? sfProjectCopy2.text("/source_ce1c1cad49b2bf384903038a") : sfProjectCopy2.text("/source_f65c4960917803f2b44bf1bf")}
               className="rounded-lg border border-border bg-bg-base px-3 py-2 text-sm text-text-primary"
             />)}} /></label>
           <label className="grid gap-1 text-xs text-text-muted"><SfProjectMessage id="/source_c9271bfa6239ff82c8189776" params={{p0: (<select value={kind} onChange={event => { setKind(event.target.value); setPageNumber(1) }} className="rounded-lg border border-border bg-bg-base px-3 py-2 text-sm text-text-primary">
@@ -591,7 +594,7 @@ export function TextOpenWorldCreatorArtifactBrowser(
               <span><SfProjectMessage id="/source_8bffb87bc38bc9a4a13abd64" params={{p0: (page?.total ?? 0), p1: (page?.page ?? 1), p2: (page?.pageCount ?? 1)}} /></span>
               {(query || kind !== 'all' || status !== 'all') && <button type="button" className="underline" onClick={resetFilters}><SfProjectMessage id="/source_657d9cbf45ec9e6a87298c93" /></button>}
             </div>
-            {rows.length ? <ul className="space-y-2" aria-label={mode === 'content' ? '内容实体列表' : 'Artifact 列表'}>
+            {rows.length ? <ul className="space-y-2" aria-label={mode === 'content' ? sfProjectCopy2.text("/source_bc776b722ab12c4a2b4b2144") : sfProjectCopy2.text("/source_5f870c84ef2b242b281b23a5")}>
               {rows.map(row => {
                 const title = row.type === 'entity' ? row.item.title : row.item.label
                 const subtitle = row.type === 'entity'

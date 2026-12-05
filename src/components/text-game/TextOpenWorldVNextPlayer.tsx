@@ -1,3 +1,5 @@
+import { ProjectCopyMessage as SfProjectMessage5 } from "../../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
@@ -1187,7 +1189,7 @@ const NOTIFICATION_CATEGORY_LABELS: Record<TextOpenWorldPlayerNotificationCatego
 
   const context = <div className="space-y-3">
     <article className="open-world-game-context-card">
-      <small>地点</small>
+      <small><SfProjectMessage4 id="/source_55b8aaed71d132f626a13a11" /></small>
       <strong>{location?.title ?? state.map.currentLocationKey}</strong>
       <p>{location?.description || <SfProjectMessage2 id="/source_5db9653d33afbb0b9f72137d" />}</p>
       <span>{region?.title ?? <SfProjectMessage2 id="/source_2644d8929be766bae8255c03" />}{region?.theme ? ` · ${region.theme}` : ''}</span>
@@ -1342,21 +1344,21 @@ const NOTIFICATION_CATEGORY_LABELS: Record<TextOpenWorldPlayerNotificationCatego
       status={<>
         <span><strong><SfProjectMessage id="/source_45bc77bc1c58d0449b9b35c5" /></strong>{hud.player.health}/{hud.player.maximumHealth}</span>
         <span><strong><SfProjectMessage id="/source_a9a673140eec8b10119ffc8f" /></strong>{hud.player.skillResource}/{hud.player.maximumSkillResource}</span>
-        <span><strong>地点</strong>{hud.location.title}</span>
+        <span><strong><SfProjectMessage4 id="/source_55b8aaed71d132f626a13a11" /></strong>{hud.location.title}</span>
         {state.combat && <span data-testid="text-open-world-combat-status">
           <strong><SfProjectMessage id="/source_a642a31e11820a4e919881ad" /></strong>{combatProjection?.phase.statusLabel ?? <SfProjectMessage2 id="/source_127b513552bbb33d9b671a2f" />}
         </span>}
         <span data-testid="text-open-world-clock-weather"><SfProjectMessage id="/source_f24426a76e9a63b3e4745b35" params={{p0: (<strong><SfProjectMessage id="/source_0b4a4274c354d8b61cb1fea4" /></strong>), p1: (hud.clockWeather.day), p2: (hud.clockWeather.timePeriodLabel), p3: (' · '), p4: (hud.clockWeather.weatherLabel), p5: (hud.clockWeather.weatherDescription)}} /></span>
-        <span><SfProjectMessage id="/source_5a2fb627207b11a7053a0d4e" params={{p0: (<strong>时间线</strong>), p1: (projection.lastEventSequence)}} /></span>
+        <span><SfProjectMessage id="/source_5a2fb627207b11a7053a0d4e" params={{p0: (<strong><SfProjectMessage4 id="/source_f1241a97b0821a990c660858" /></strong>), p1: (projection.lastEventSequence)}} /></span>
         <span data-testid="text-open-world-journey-status">
           <strong><SfProjectMessage id="/source_5f777b3322e95d7424c19294" /></strong>{endingProjection?.phase === 'completed'
-            ? '已完成'
+            ? <SfProjectMessage5 id="/source_33d8af75535e9295398dd96d" />
             : endingProjection?.phase === 'settling' ? <SfProjectMessage2 id="/source_fa4d725c32585bca7e8f08bd" /> : <SfProjectMessage2 id="/source_dc9591e56d502b436c29bdd2" />}
         </span>
         <span data-testid="text-open-world-runtime-package-hash">
           <strong><SfProjectMessage id="/source_1cfcdaa84bee0b58608dd919" /></strong>{runtimeSourceEvidence}
         </span>
-        <span><strong><SfProjectMessage id="/source_e98757c9875dfc4e685802ec" /></strong>{store.busy ? <SfProjectMessage2 id="/source_b1f3feae4d9cb552e55ceae4" /> : issue ? '需要处理' : <SfProjectMessage2 id="/source_b1dfdd29e4673136768d5a2f" />}</span>
+        <span><strong><SfProjectMessage id="/source_e98757c9875dfc4e685802ec" /></strong>{store.busy ? <SfProjectMessage2 id="/source_b1f3feae4d9cb552e55ceae4" /> : issue ? <SfProjectMessage5 id="/source_8f991eed63a324ed5cc401fe" /> : <SfProjectMessage2 id="/source_b1dfdd29e4673136768d5a2f" />}</span>
         {store.lastDirectionOutcome && <span data-testid="text-open-world-runtime-direction-status">
           <strong><SfProjectMessage id="/source_bd3763ec834898009f963d33" /></strong>{store.lastDirectionOutcome.status === 'adopted'
             ? <SfProjectMessage2 id="/source_64ffba6ebfbacb10b290704c" />

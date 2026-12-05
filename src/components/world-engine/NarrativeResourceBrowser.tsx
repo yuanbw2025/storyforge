@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -123,7 +124,7 @@ const diagnosticLabels: Record<string, string> = { 'unknown-time': sfDisplayCopy
     </form>
     {error && <p role="alert">{error}</p>}
     {result && <div aria-label={sfProjectCopy.text("/source_4692b6e7812e22f5e321050c")}>{result.diagnostics.map((diagnostic, index) => <p key={index}>{diagnosticLabels[diagnostic.code] ?? <SfProjectMessage2 id="/source_d09c10b0da208ac5bc7dbffb" />}</p>)}
-      {result.items.map(item => <article key={item.semanticId}><h4>{item.title}</h4><p>{kindLabels[item.kind]} · {item.modality === 'intent' ? <SfProjectMessage2 id="/source_cf24d3f6a34ac228dcc4658b" /> : item.modality === 'belief' ? '角色认知' : <SfProjectMessage3 id="/source_29b312cb2c3066aba6f400e3" />}</p><p><SfProjectMessage id="/source_48110e1437042ec3eab672c8" params={{p0: (item.summary)}} /></p><button disabled={busy || !item.originalAvailable} onClick={() => void readOriginal(item)}><SfProjectMessage id="/source_c997ba6b6106c5a3daf0ce50" /></button></article>)}
+      {result.items.map(item => <article key={item.semanticId}><h4>{item.title}</h4><p>{kindLabels[item.kind]} · {item.modality === 'intent' ? <SfProjectMessage2 id="/source_cf24d3f6a34ac228dcc4658b" /> : item.modality === 'belief' ? <SfProjectMessage4 id="/source_23dd6d70cba84555630e86a6" /> : <SfProjectMessage3 id="/source_29b312cb2c3066aba6f400e3" />}</p><p><SfProjectMessage id="/source_48110e1437042ec3eab672c8" params={{p0: (item.summary)}} /></p><button disabled={busy || !item.originalAvailable} onClick={() => void readOriginal(item)}><SfProjectMessage id="/source_c997ba6b6106c5a3daf0ce50" /></button></article>)}
       {result.nextCursor && <button disabled={busy} onClick={() => void run(true)}><SfProjectMessage3 id="/source_9b6cb8c0cf1e185ebc7dc1c0" /></button>}
       <details><summary><SfProjectMessage id="/source_e0408bbce93ee261d7f5680e" /></summary><pre>{JSON.stringify({ release: result.releaseRef, query: result.queryHash, receipt: result.receiptRef, budget: result.budgetUsed }, null, 2)}</pre></details>
     </div>}

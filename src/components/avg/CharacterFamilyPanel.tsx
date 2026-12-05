@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useState } from 'react'
@@ -79,7 +80,7 @@ export default function CharacterFamilyPanel({scope,view,workspace,disabled,visi
       <label><SfProjectMessage id="/source_b69d8c3a50d509c12aa9e499" params={{p0: (<input value={form.familyKey} maxLength={50} onChange={e=>change({familyKey:e.target.value})}/>)}} /></label>
       <label><SfProjectMessage id="/source_88969eeca0f824c84c139b5e" params={{p0: (<input type="number" min={1} max={1000000} value={form.revision} onChange={e=>change({revision:Number(e.target.value)})}/>)}} /></label>
       <label><SfProjectMessage id="/source_41a8e11c1fa83af2ac4d52c3" params={{p0: (<input value={form.name} maxLength={100} onChange={e=>change({name:e.target.value})}/>)}} /></label>
-      <label><SfProjectMessage id="/source_6546d5398c5cf09e7c076c68" params={{p0: (<select value={form.baseline&&!form.baseline.generatedSource?form.baseline.assetKey:''} onChange={e=>{const asset=images.find(asset=>asset.assetKey===e.target.value);change({baseline:asset?baselineOf(asset):null});setPreview(asset??null)}}><option value="">请选择</option>{images.map(asset=><option key={asset.assetKey} value={asset.assetKey}>{asset.name}</option>)}</select>)}} /></label>
+      <label><SfProjectMessage id="/source_6546d5398c5cf09e7c076c68" params={{p0: (<select value={form.baseline&&!form.baseline.generatedSource?form.baseline.assetKey:''} onChange={e=>{const asset=images.find(asset=>asset.assetKey===e.target.value);change({baseline:asset?baselineOf(asset):null});setPreview(asset??null)}}><option value=""><SfProjectMessage2 id="/source_fee1e44469747a3414d3adcc" /></option>{images.map(asset=><option key={asset.assetKey} value={asset.assetKey}>{asset.name}</option>)}</select>)}} /></label>
       <GeneratedReferencePicker scope={scope} disabled={disabled} visible={visible} refreshKey={`${view.details?.build?.id??''}:${view.details?.build?.stateRevision??''}`} onAction={onAction}
         onSelect={value=>{change({baseline:value?{...baselineOf(value.asset),generatedSource:value.source}:null});setPreview(value?.asset??null)}}/>
       {form.baseline&&<><p><SfProjectMessage id="/source_e131b39734b07e323e8b97cf" params={{p0: (form.baseline.assetKey), p1: (form.baseline.contentHash.slice(0,12)), p2: (form.baseline.license)}} /></p>

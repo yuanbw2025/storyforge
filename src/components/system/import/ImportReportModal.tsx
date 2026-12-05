@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage4 } from "../../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../../i18n/project-copy-react"
@@ -408,7 +409,7 @@ function EditableImportValue({ value, label, onChange, depth = 0 }: {
         <div className="flex justify-between mb-1">
           <span>{label} {index + 1}</span>
           <button aria-label={sfProjectCopy3.text("/source_d53054f936288ae005431989", {p0: (`${(label)}`), p1: (`${(index + 1)}`)})} className="text-text-muted hover:text-error"
-            onClick={() => onChange(value.filter((_, position) => position !== index))}>移除</button>
+            onClick={() => onChange(value.filter((_, position) => position !== index))}><SfProjectMessage4 id="/source_d583eeb759c572581375e284" /></button>
         </div>
         <EditableImportValue label={`${label} ${index + 1}`} value={item} depth={depth + 1}
           onChange={next => onChange(value.map((previous, position) => position === index ? next : previous))} />
