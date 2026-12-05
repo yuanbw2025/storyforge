@@ -443,6 +443,7 @@ interface PendingRequest {
   impactHandoff?: ImpactHandoffConsent
   impactPatch?: ImpactPatchConsent
   impactRebuild?: ImpactRebuildConsent
+  impactRegeneration?: import('./impact-regeneration').McpImpactRegenerationReview
   chapterMemory?: ChapterMemoryConsent
   chapterMemoryForeshadowHash?: string
   chapterMemoryGeneration?: ChapterMemoryGenerationConsent
@@ -560,6 +561,7 @@ export interface McpApproval {
   impactHandoff?: ImpactHandoffConsent
   impactPatch?: ImpactPatchConsent
   impactRebuild?: ImpactRebuildConsent
+  impactRegeneration?: import('./impact-regeneration').McpImpactRegenerationReview
   chapterMemory?: ChapterMemoryConsent
   chapterMemoryGeneration?: ChapterMemoryGenerationConsent
   location?: LocationConsent
@@ -801,7 +803,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, account, clientUpdate, liveEditor, modelSettings, usageClear, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, builtinExample, workCoverImage, coverImageReview, shortNovel, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionTool, extensionAi, extensionPublication, extensionPublicationRead, workshopWorkflow, longformDraft, longformBook, longformConversation, longformCandidate, worldview, adaptation, document, authorText, outline, outlineGeneration, outlineBatch, detailedScene, sceneOutlineBatch, chunkedOutline, chapterOpening, sceneGeneration, selectionEdit, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, chapterMemory, chapterMemoryGeneration, location, geography, geographyPreview, codex, codexCategory, codexProduction, character, storyArc, nodeFlow, history, historyDraft, historyAnalysis, historyText, worldOriginRun, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, powerManual, worldRules, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatPlayer, ttrpgOpen, ttrpgSave, sharing, folderBinding, folderReviewPaths, folderProposedText, folderRestore, cloudBackupRestore, cloudBackupUpload, cloudBackupControl, cloudBackupEndWaiting, communitySubmission, communityAction, communityLfgChange, communityLfgRoom, onlineSetup, onlineCommand, onlineConnection, onlineManagement, feedbackReport, feedbackDiagnostics, feedbackAction, feedbackImages, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, account, clientUpdate, liveEditor, modelSettings, usageClear, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, builtinExample, workCoverImage, coverImageReview, shortNovel, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionTool, extensionAi, extensionPublication, extensionPublicationRead, workshopWorkflow, longformDraft, longformBook, longformConversation, longformCandidate, worldview, adaptation, document, authorText, outline, outlineGeneration, outlineBatch, detailedScene, sceneOutlineBatch, chunkedOutline, chapterOpening, sceneGeneration, selectionEdit, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, impactRegeneration, chapterMemory, chapterMemoryGeneration, location, geography, geographyPreview, codex, codexCategory, codexProduction, character, storyArc, nodeFlow, history, historyDraft, historyAnalysis, historyText, worldOriginRun, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, powerManual, worldRules, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatPlayer, ttrpgOpen, ttrpgSave, sharing, folderBinding, folderReviewPaths, folderProposedText, folderRestore, cloudBackupRestore, cloudBackupUpload, cloudBackupControl, cloudBackupEndWaiting, communitySubmission, communityAction, communityLfgChange, communityLfgRoom, onlineSetup, onlineCommand, onlineConnection, onlineManagement, feedbackReport, feedbackDiagnostics, feedbackAction, feedbackImages, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: model ? { model: model.model, provider: model.provider, destination: model.destination } : comicImageReview?.model,
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -868,6 +870,7 @@ export class McpApplication {
       impactHandoff,
       impactPatch,
       impactRebuild,
+      impactRegeneration,
       chapterMemory,
       chapterMemoryGeneration,
       location,
@@ -1619,6 +1622,16 @@ export class McpApplication {
         case 'storyforge_work_impact_rebuild_status': {
           const { readMcpImpactRebuildRun } = await import('./impact-rebuild')
           result = { state: 'available', result: (await readMcpImpactRebuildRun(owner!, command.args)).summary }
+          break
+        }
+        case 'storyforge_work_impact_regeneration_source': {
+          const { describeMcpImpactRegenerationSource } = await import('./impact-regeneration')
+          result = { state: 'available', result: await describeMcpImpactRegenerationSource(owner!, command.args) }
+          break
+        }
+        case 'storyforge_work_impact_regeneration_status': {
+          const { describeMcpImpactRegenerationRun } = await import('./impact-regeneration')
+          result = { state: 'available', result: await describeMcpImpactRegenerationRun(owner!, command.args) }
           break
         }
         case 'storyforge_work_memory_status': {
@@ -2997,6 +3010,13 @@ export class McpApplication {
       return { ...await recoverMcpImpactRebuild(await readAuthorizedWorkspace(this.auth), {
         chapterId: row.nativeProseChapterId, runId: row.nativeRunId,
       }), operationId: row.id }
+    }
+    if (row.nativeRunId && row.nativeProseChapterId && !this.executing.has(row.id) && ['running', 'needs_verification'].includes(row.state) &&
+      (row.name === 'storyforge_work_impact_regeneration_start' || row.name === 'storyforge_work_impact_regeneration_decide')) {
+      const { recoverMcpImpactRegeneration } = await import('./impact-regeneration')
+      return { ...await recoverMcpImpactRegeneration(await readAuthorizedWorkspace(this.auth), {
+        chapterId: row.nativeProseChapterId, runId: row.nativeRunId,
+      }, row.nativeImpactRegenerationDecision), operationId: row.id }
     }
     if (row.nativeRunId && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id) &&
       (row.name === 'storyforge_work_emotion_generate' || row.name === 'storyforge_work_emotion_decide' || row.name === 'storyforge_work_emotion_abandon')) {
@@ -4998,6 +5018,18 @@ export class McpApplication {
       pending.impactRebuild = command.name === 'storyforge_work_impact_rebuild_start' ? (await native.previewMcpImpactRebuild(owner, command.args)).review
         : (await native.previewMcpImpactRebuildResume(owner, command.args)).review
     }
+    if (command.name === 'storyforge_work_impact_regeneration_start' || command.name === 'storyforge_work_impact_regeneration_read'
+      || command.name === 'storyforge_work_impact_regeneration_decide') {
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const native = await import('./impact-regeneration')
+      if (command.name === 'storyforge_work_impact_regeneration_start') {
+        const prepared = await native.prepareMcpImpactRegenerationStart(owner, command.args)
+        pending.impactRegeneration = prepared.review
+        pending.model = await captureMcpModel(prepared.modelCategory, owner.scope.projectId)
+      } else pending.impactRegeneration = command.name === 'storyforge_work_impact_regeneration_read'
+        ? (await native.prepareMcpImpactRegenerationRead(owner, command.args)).review
+        : (await native.prepareMcpImpactRegenerationDecision(owner, command.args)).review
+    }
     if (command.name === 'storyforge_work_memory_read' || command.name === 'storyforge_work_memory_review') {
       const owner = await readAuthorizedWorkspace(this.auth)
       const native = await import('./chapter-memory')
@@ -6334,11 +6366,15 @@ export class McpApplication {
           ...(command.name === 'storyforge_work_impact_handoff_complete' ? { nativeRunId: command.args.runId } : {}) } : {}),
       ...(command.name === 'storyforge_work_impact_patch_create' || command.name === 'storyforge_work_impact_patch_decide'
         || command.name === 'storyforge_work_impact_rebuild_start' || command.name === 'storyforge_work_impact_rebuild_resume'
+        || command.name === 'storyforge_work_impact_regeneration_start' || command.name === 'storyforge_work_impact_regeneration_decide'
         || command.name === 'storyforge_work_memory_generate' || command.name === 'storyforge_work_memory_decide' || command.name === 'storyforge_work_memory_abandon'
         ? { nativeProseChapterId: command.args.chapterId } : {}),
       ...(command.name === 'storyforge_work_impact_patch_decide' ? { nativeImpactPatchDecision: {
         candidateHash: command.args.candidateHash, decision: command.args.decision,
       } } : {}),
+      ...(command.name === 'storyforge_work_impact_regeneration_decide' ? {
+        nativeRunId: command.args.runId, nativeImpactRegenerationDecision: command.args.decision,
+      } : {}),
       ...(command.name === 'storyforge_work_memory_decide' || command.name === 'storyforge_work_memory_abandon' ? {
         nativeChapterMemoryDecision: command.name === 'storyforge_work_memory_decide' ? command.args.decision : 'abandon' as const,
       } : {}),
@@ -6516,6 +6552,7 @@ export class McpApplication {
         || command.name === 'storyforge_work_scene_outline_batch_start'
         || command.name === 'storyforge_work_outline_chunked_start' || command.name === 'storyforge_work_outline_chunked_change' && Boolean(pending.model)
         || command.name === 'storyforge_work_prose_selection_start' || command.name === 'storyforge_geography_concept_generate'
+        || command.name === 'storyforge_work_impact_regeneration_start'
         || isWorldOriginRunCommand(command, 'start')
         || (isWorldOriginRunCommand(command, 'change') && command.args.change.kind === 'resume')
         || ((command.name === 'storyforge_codex_production_start' || command.name === 'storyforge_codex_production_control')
@@ -7989,6 +8026,25 @@ export class McpApplication {
         const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running', patch: { nativeRunId } })
         if (!saved) throw mcpUnavailable()
       })
+    }
+    if (command.name === 'storyforge_work_impact_regeneration_start') {
+      const { startMcpImpactRegeneration } = await import('./impact-regeneration')
+      return startMcpImpactRegeneration(owner, this.auth, command.args, pending.model, async nativeRunId => {
+        if (!await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running', patch: { nativeRunId } })) throw mcpUnavailable()
+      })
+    }
+    if (command.name === 'storyforge_work_impact_regeneration_read') {
+      const { prepareMcpImpactRegenerationRead } = await import('./impact-regeneration')
+      const { content, mimeType } = await prepareMcpImpactRegenerationRead(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const part = command.args.part.kind
+      const attachment = await this.attachments.add(new Blob([content], { type: mimeType }),
+        `storyforge-impact-rebuild-${command.args.runId}-${part}.${part === 'response' ? 'txt' : 'json'}`, this.auth.signal)
+      return { state: 'completed', result: { runId: command.args.runId, part, attachment } }
+    }
+    if (command.name === 'storyforge_work_impact_regeneration_decide') {
+      const { decideMcpImpactRegeneration } = await import('./impact-regeneration')
+      return decideMcpImpactRegeneration(owner, this.auth, command.args)
     }
     if (command.name === 'storyforge_work_memory_read') {
       const { previewMcpChapterMemory } = await import('./chapter-memory')

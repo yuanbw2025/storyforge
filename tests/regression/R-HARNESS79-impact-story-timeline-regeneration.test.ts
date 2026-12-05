@@ -336,6 +336,32 @@ describe.sequential('R-HARNESS79 · H57 单事件故事年表受控重建', { ti
     })).rejects.toThrow(/H57|plan|来源/)
   })
 
+  it('在年表正式写回后撤销外部授权时回滚，并保留原采纳意图', async () => {
+    const fixture = await seed('revoke-formal-write')
+    const { replan, item } = await prepare(fixture)
+    const generated = await generateImpactStoryTimelineRegenerationCandidateV1({
+      scope: fixture.scope, expectedReplan: replan, itemId: item.id, runAI: async () => VALID_OUTPUT,
+    })
+    const before = await db.storyTimelineEvents.get(fixture.eventId)
+    let formalChecks = 0
+    await expect(adoptImpactStoryTimelineRegenerationCandidateV1({ scope: fixture.scope, runId: generated.snapshot.run.id,
+      authority: {
+        reviewed: { candidateHash: generated.candidate.candidateHash, expectedLastSequence: generated.snapshot.projection.lastSequence },
+        async assertCommitAuthority(transaction) {
+          if (transaction?.storeNames.includes('storyTimelineEvents') && !transaction.storeNames.includes('agentRuns') && ++formalChecks === 2) {
+            throw Error('原授权已撤销')
+          }
+        },
+      },
+    })).rejects.toThrow('原授权已撤销')
+    expect(formalChecks).toBe(2)
+    expect(await db.storyTimelineEvents.get(fixture.eventId)).toEqual(before)
+    const pending = await readPendingImpactStoryTimelineRegenerationCandidateV1({ scope: fixture.scope, sourceChapterId: fixture.sourceChapterId })
+    expect(pending).toMatchObject({ recovering: true, candidate: { candidateHash: generated.candidate.candidateHash } })
+    const finished = await adoptImpactStoryTimelineRegenerationCandidateV1({ scope: fixture.scope, runId: generated.snapshot.run.id })
+    expect(finished.receiptHash).toMatch(/^[a-f0-9]{64}$/)
+  })
+
   it('八个采纳边界沿同一 child Run 收敛，正式写回不改变冻结身份字段', async () => {
     const fixture = await seed('boundaries')
     const { replan, item } = await prepare(fixture)

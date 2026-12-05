@@ -766,6 +766,13 @@ export interface McpToolArguments {
   storyforge_work_impact_rebuild_start: RequestKey & { chapterId: number; expectedRevision: string }
   storyforge_work_impact_rebuild_status: { chapterId: number; runId: number }
   storyforge_work_impact_rebuild_resume: RequestKey & McpToolArguments['storyforge_work_impact_rebuild_status'] & { expectedLastSequence: number }
+  storyforge_work_impact_regeneration_source: { chapterId: number; itemId?: string }
+  storyforge_work_impact_regeneration_start: RequestKey & ExpectedRevision & { chapterId: number; itemId: string }
+  storyforge_work_impact_regeneration_status: { chapterId: number; runId: number }
+  storyforge_work_impact_regeneration_read: RequestKey & McpToolArguments['storyforge_work_impact_regeneration_status'] & { expectedLastSequence: number;
+    part: { kind: 'candidate'; candidateHash: string } | { kind: 'response'; artifactHash: string } }
+  storyforge_work_impact_regeneration_decide: RequestKey & McpToolArguments['storyforge_work_impact_regeneration_status'] & { expectedLastSequence: number;
+    candidateHash: string; decision: 'adopt' | 'reject' | 'resume-adoption' }
   storyforge_work_memory_status: { chapterId: number }
   storyforge_work_memory_read: RequestKey & { chapterId: number; expectedRevision: string }
   storyforge_work_memory_review: McpToolArguments['storyforge_work_memory_read'] & { selections: Array<{

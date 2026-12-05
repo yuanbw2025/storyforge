@@ -261,6 +261,9 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_impact_patch_decide: '核对并决定后续章纲修订候选',
   storyforge_work_impact_rebuild_start: '核对并重建受影响的检索块与摘要',
   storyforge_work_impact_rebuild_resume: '核对并继续原来的检索与摘要重建',
+  storyforge_work_impact_regeneration_start: '确认按原影响计划生成重建候选',
+  storyforge_work_impact_regeneration_read: '披露重建候选或模型原答',
+  storyforge_work_impact_regeneration_decide: '核对原生重建候选及作者决定',
   storyforge_work_memory_read: '披露原生章节记忆和证据',
   storyforge_work_memory_review: '核对并保存所选计划正文对账决定',
   storyforge_work_memory_foreshadow: '核对对账条目并保存为伏笔',
@@ -1964,6 +1967,17 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         <p className="whitespace-pre-wrap">{approval.impactPatch.before}</p></div>}
       <div><p>{zh ? '拟保存摘要' : 'Proposed summary'}</p><p className="whitespace-pre-wrap">{approval.impactPatch.summary}</p></div>
       <div><p>{zh ? '修订理由' : 'Reason for repair'}</p><p className="whitespace-pre-wrap">{approval.impactPatch.reason}</p></div>
+    </div>}
+    {approval.impactRegeneration && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
+      <p className="font-medium">{approval.impactRegeneration.title} · {approval.impactRegeneration.mode === 'outline'
+        ? (zh ? '后续章纲摘要' : 'Downstream outline summary') : (zh ? '故事年表事件' : 'Story timeline event')}</p>
+      {approval.impactRegeneration.itemId && <p>{approval.impactRegeneration.itemId}</p>}
+      {approval.impactRegeneration.artifactHash && <p><code>{approval.impactRegeneration.artifactHash}</code></p>}
+      {approval.impactRegeneration.before && <div><p>{zh ? '原记录' : 'Original record'}</p>
+        <pre className="whitespace-pre-wrap">{JSON.stringify(approval.impactRegeneration.before, null, 2)}</pre></div>}
+      {approval.impactRegeneration.after && <div><p>{zh ? '重建候选' : 'Rebuild candidate'}</p>
+        <pre className="whitespace-pre-wrap">{JSON.stringify(approval.impactRegeneration.after, null, 2)}</pre></div>}
+      {approval.impactRegeneration.action === 'resume-adoption' && <p>{zh ? '继续保存作者已确认的原候选。' : 'Continue saving the original author-approved candidate.'}</p>}
     </div>}
     {approval.impactRebuild && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
       <p className="font-medium">{approval.impactRebuild.title}</p>

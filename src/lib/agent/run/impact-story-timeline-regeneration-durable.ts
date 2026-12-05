@@ -15,7 +15,7 @@ import type { ImpactRemediationItemV1 } from '../../consistency/impact-remediati
 import { db } from '../../db/schema'
 import { assembleContext } from '../../registry/assemble-context'
 import { adopt } from '../../registry/adopt'
-import type { AIConfig, ChatMessage, WorkspaceScope } from '../../types'
+import type { AIConfig, Chapter, ChatMessage, StoryTimelineEvent, WorkspaceScope } from '../../types'
 import type { AgentRunRecord } from '../../types/agent-run'
 import { assertRecordInScope, readOwnedRows, scopeTransactionTables } from '../../workspace/scope'
 import { createAgentSkillExecutionBindingV1 } from '../execution-binding'
@@ -42,6 +42,7 @@ import {
   type ImpactPostCorrectionReplanResultV1,
 } from './impact-post-correction-replan-durable'
 import { nextImpactGenerativeSlotRelationV1 } from './impact-generative-slot'
+import { assertReviewedImpactRegenerationV1, bindImpactRegenerationAppenderV1, type ImpactRegenerationAuthorityV1 } from './impact-regeneration-authority'
 import { createVerificationReceiptV1 } from './verification-receipt'
 import {
   recordCreationModelRequestV1,
@@ -603,8 +604,21 @@ async function currentEvidence(
   }
 }
 
+export async function readImpactStoryTimelineRegenerationSourceV1(input: { scope: WorkspaceScope; expectedReplan: ImpactPostCorrectionReplanResultV1; itemId: string }) {
+  const replan = await assertExpectedImpactReplanCurrentV1({ scope: input.scope, expectedReplan: input.expectedReplan })
+  const item = assertEligibleItem(replan, input.itemId)
+  const readiness = await resolveImpactDependencyReadinessV1({ scope: input.scope, replan, item })
+  if (!readiness.ready) throw new Error(`年表重建依赖未就绪：${readiness.blockers.join('；')}`)
+  const prepared = await prepareInput({ scope: input.scope, replan, item })
+  const sourceRevision = await hashCanonicalValue({ replanHash: replan.output.outputHash, item, dependencyHash: readiness.proofHash,
+    sourceTextHash: prepared.sourceTextHash, targetChapterTextHash: prepared.targetChapterTextHash, targetBaselineHash: prepared.targetBaselineHash,
+    contextInputHash: prepared.contextInputHash, promptHash: prepared.promptHash })
+  return { replan, item, readiness, prepared, sourceRevision }
+}
+
 export async function generateImpactStoryTimelineRegenerationCandidateV1(input: {
   scope: WorkspaceScope
+  authority?: ImpactRegenerationAuthorityV1
   expectedReplan: ImpactPostCorrectionReplanResultV1
   itemId: string
   aiConfig?: AIConfig
@@ -614,6 +628,8 @@ export async function generateImpactStoryTimelineRegenerationCandidateV1(input: 
     snapshot: AgentRunSnapshotV1,
   ) => void | Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: ImpactStoryTimelineRegenerationCandidateV1 }> {
+  const appendAuthorized = bindImpactRegenerationAppenderV1(input.scope, input.authority)
+  await input.authority?.assertCommitAuthority()
   const callbackReceiver = input
   const runAI = input.runAI
   const onDurableBoundary = input.onDurableBoundary
@@ -633,14 +649,16 @@ export async function generateImpactStoryTimelineRegenerationCandidateV1(input: 
     const effective = resolveRequestConfig(input.aiConfig!, requestMeta).config
     if (!isAIConfigReady(effective)) throw new Error(getAIConfigRequiredMessage(effective))
   }
-  const replan = await assertExpectedImpactReplanCurrentV1({ scope: input.scope, expectedReplan: input.expectedReplan })
-  const item = assertEligibleItem(replan, input.itemId)
-  const readiness = await resolveImpactDependencyReadinessV1({ scope: input.scope, replan, item })
-  if (!readiness.ready) throw new Error(`年表重建依赖未就绪：${readiness.blockers.join('；')}`)
-  const prepared = await prepareInput({ scope: input.scope, replan, item })
+  const { replan, item, readiness, prepared, sourceRevision } = await readImpactStoryTimelineRegenerationSourceV1(input)
+  if (input.authority?.sourceRevision !== undefined && input.authority.sourceRevision !== sourceRevision) throw new Error('影响重建所用的原始资料或提示词已变化。')
   const relation = await nextImpactGenerativeSlotRelationV1({ scope: input.scope, replan })
+  const authority = input.authority
   let snapshot = await createAgentRunV1({
     scope: input.scope,
+    ...(authority && { initialize: { tables: [db.projects], async record(created, transaction) {
+      await authority.assertCommitAuthority(transaction)
+      return created
+    } } }),
     worldGroupId: prepared.worldGroupId,
     contract: contract({
       scope: input.scope,
@@ -653,8 +671,9 @@ export async function generateImpactStoryTimelineRegenerationCandidateV1(input: 
       dependencyProofHash: readiness.proofHash,
     }),
   })
-  snapshot = await append(input.scope, snapshot, 'step.scheduled', { stepId: IMPACT_STORY_TIMELINE_REGENERATION_STEP_ID_V1 })
-  snapshot = await append(input.scope, snapshot, 'step.started', { stepId: IMPACT_STORY_TIMELINE_REGENERATION_STEP_ID_V1, attempt: 1 })
+  await authority?.onRunPrepared?.(snapshot)
+  snapshot = await appendAuthorized(snapshot, 'step.scheduled', { stepId: IMPACT_STORY_TIMELINE_REGENERATION_STEP_ID_V1 })
+  snapshot = await appendAuthorized(snapshot, 'step.started', { stepId: IMPACT_STORY_TIMELINE_REGENERATION_STEP_ID_V1, attempt: 1 })
   const manifest = await createContextManifestFromAssemblyV1({
     runId: snapshot.run.id,
     stepId: IMPACT_STORY_TIMELINE_REGENERATION_STEP_ID_V1,
@@ -666,7 +685,7 @@ export async function generateImpactStoryTimelineRegenerationCandidateV1(input: 
     boundary: { chapterId: prepared.targetBaseline.chapterId },
     readerVersion: 'impact-story-timeline-regeneration-context-v1',
   })
-  snapshot = await append(input.scope, snapshot, 'context.assembled', {
+  snapshot = await appendAuthorized(snapshot, 'context.assembled', {
     stepId: IMPACT_STORY_TIMELINE_REGENERATION_STEP_ID_V1,
     attempt: 1,
     manifestHash: manifest.manifestHash,
@@ -676,7 +695,7 @@ export async function generateImpactStoryTimelineRegenerationCandidateV1(input: 
     attempt: 1, contextManifestHash: manifest.manifestHash, messages: prepared.messages,
   })
   snapshot = requestEvidence.snapshot
-  snapshot = await append(input.scope, snapshot, 'model.requested', {
+  snapshot = await appendAuthorized(snapshot, 'model.requested', {
     stepId: IMPACT_STORY_TIMELINE_REGENERATION_STEP_ID_V1,
     attempt: 1,
     bindingHash: await hashCanonicalValue(snapshot.contract.executionBindings?.[0]),
@@ -685,6 +704,8 @@ export async function generateImpactStoryTimelineRegenerationCandidateV1(input: 
   const resultMeta: ChatResult = {}
   try {
     await notify('model.requested', snapshot)
+    await authority?.assertMayDispatch?.()
+    authority?.signal?.throwIfAborted()
     raw = await (runAI
       ? runAI.call(callbackReceiver, prepared.messages)
       : chat(prepared.messages, input.aiConfig!, {
@@ -692,7 +713,7 @@ export async function generateImpactStoryTimelineRegenerationCandidateV1(input: 
           projectId: input.scope.projectId,
           configOverrides: { maxTokens: 0 },
           contextOverflowPolicy: 'reject',
-        }, undefined, resultMeta))
+        }, authority?.signal, resultMeta))
   } catch (error) {
     const failed = await recordUnavailableCreationResponseV1({ snapshot, request: requestEvidence.request, result: resultMeta, error })
     try { snapshot = await pauseUnsafeRun(input.scope, failed.snapshot, 'impact-story-timeline-model-outcome-unknown') }
@@ -704,7 +725,7 @@ export async function generateImpactStoryTimelineRegenerationCandidateV1(input: 
     throw failed.report
   }
   snapshot = await recordCreationModelResponseV1({ snapshot, request: requestEvidence.request, raw, result: resultMeta })
-  snapshot = await append(input.scope, snapshot, 'model.responded', {
+  snapshot = await appendAuthorized(snapshot, 'model.responded', {
     stepId: IMPACT_STORY_TIMELINE_REGENERATION_STEP_ID_V1,
     attempt: 1,
     outputHash: await hashCanonicalValue({ raw }),
@@ -724,7 +745,7 @@ export async function generateImpactStoryTimelineRegenerationCandidateV1(input: 
   try {
     result = parseImpactStoryTimelineRegenerationResultStrictV1(raw, prepared.allowedEvidenceRefs)
   } catch (error) {
-    snapshot = await append(input.scope, snapshot, 'step.failed', {
+    snapshot = await appendAuthorized(snapshot, 'step.failed', {
       stepId: IMPACT_STORY_TIMELINE_REGENERATION_STEP_ID_V1,
       attempt: 1,
       code: 'impact-story-timeline-protocol-failed',
@@ -732,7 +753,7 @@ export async function generateImpactStoryTimelineRegenerationCandidateV1(input: 
       category: 'protocol',
       action: 'fail',
     })
-    await append(input.scope, snapshot, 'run.failed', { code: 'impact-story-timeline-protocol-failed', retryable: false })
+    await appendAuthorized(snapshot, 'run.failed', { code: 'impact-story-timeline-protocol-failed', retryable: false })
     throw error
   }
   const lineage: ImpactStoryTimelineLineageV1 = {
@@ -778,10 +799,12 @@ export async function generateImpactStoryTimelineRegenerationCandidateV1(input: 
     scope: input.scope,
     runId: snapshot.run.id,
     resumePayload: candidate,
+    expectedLastSequence: snapshot.projection.lastSequence,
+    assertCommitAuthority: authority?.assertCommitAuthority,
   })
   snapshot = saved.snapshot
   await notify('candidate.checkpoint', snapshot)
-  snapshot = await append(input.scope, snapshot, 'candidate.persisted', {
+  snapshot = await appendAuthorized(snapshot, 'candidate.persisted', {
     stepId: IMPACT_STORY_TIMELINE_REGENERATION_STEP_ID_V1,
     attempt: 1,
     candidateHash: candidate.candidateHash,
@@ -793,6 +816,20 @@ export async function generateImpactStoryTimelineRegenerationCandidateV1(input: 
 
 function isImpactStoryTimelineRun(row: AgentRunRecord): boolean {
   return row.contractJson.includes(IMPACT_STORY_TIMELINE_REGENERATION_STEP_ID_V1)
+}
+
+export async function readImpactStoryTimelineRegenerationRunV1(input: { scope: WorkspaceScope; sourceChapterId: number; runId: number }) {
+  const snapshot = await readAgentRunV1(input.scope, input.runId)
+  if (!isImpactStoryTimelineRun(snapshot.run) || snapshot.contract.scope.chapterIds?.[0] !== input.sourceChapterId) {
+    throw new Error('原影响重建任务不属于当前来源章节。')
+  }
+  const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(input.scope, input.runId)
+  if (!checkpoint) return { snapshot, candidate: undefined, recovering: false, liveStateMatches: undefined }
+  const { candidate, intent } = await parseState(checkpoint.resumePayload)
+  assertCandidateScope(input.scope, snapshot, candidate)
+  const liveStateMatches = snapshot.projection.terminalReceiptHash && intent
+    ? (await currentEvidence(input.scope, candidate, intent).catch(() => null))?.targetPostMatches === true : undefined
+  return { snapshot, candidate, recovering: Boolean(intent && !snapshot.projection.terminalReceiptHash), liveStateMatches }
 }
 
 export async function readPendingImpactStoryTimelineRegenerationCandidateV1(input: {
@@ -841,35 +878,45 @@ async function writeFormalAtomic(
   scope: WorkspaceScope,
   candidate: ImpactStoryTimelineRegenerationCandidateV1,
   intent: ImpactStoryTimelineAdoptionIntentV1,
+  authority?: ImpactRegenerationAuthorityV1,
 ): Promise<void> {
-  await db.transaction('rw', scopeTransactionTables(db.chapters, db.storyTimelineEvents), async () => {
-    const source = await db.chapters.get(candidate.sourceChapterId)
-    const targetChapter = await db.chapters.get(candidate.targetChapterId)
-    const target = await db.storyTimelineEvents.get(candidate.targetEventId)
-    if (!source || !await assertRecordInScope(scope, 'chapters', source, { owner: 'work' })
-      || await Dexie.waitFor(hashChapterText(source.content ?? '')) !== candidate.sourceTextHash) {
-      throw new Error('年表重建 CAS 失败：影响来源正文已变化。')
+  await db.transaction('rw', scopeTransactionTables(db.chapters, db.storyTimelineEvents), async transaction => {
+    const hashText = (content: string) => authority ? hashChapterText(content) : Dexie.waitFor(hashChapterText(content))
+    const save = async () => {
+      if (authority) await authority.assertCommitAuthority(transaction)
+      const chapters = authority ? transaction.table<Chapter, number>('chapters') : db.chapters
+      const source = await chapters.get(candidate.sourceChapterId)
+      const targetChapter = await chapters.get(candidate.targetChapterId)
+      const targets = authority ? transaction.table<StoryTimelineEvent, number>('storyTimelineEvents') : db.storyTimelineEvents
+      const target = await targets.get(candidate.targetEventId)
+      if (!source || !await assertRecordInScope(scope, 'chapters', source, { owner: 'work' })
+        || await hashText(source.content ?? '') !== candidate.sourceTextHash) {
+        throw new Error('年表重建 CAS 失败：影响来源正文已变化。')
+      }
+      if (!targetChapter || !await assertRecordInScope(scope, 'chapters', targetChapter, { owner: 'work' })
+        || await hashText(targetChapter.content ?? '') !== candidate.targetChapterTextHash) {
+        throw new Error('年表重建 CAS 失败：目标章节正文已变化。')
+      }
+      if (!target || !await assertRecordInScope(scope, 'storyTimelineEvents', target, { owner: 'work' })
+        || !sameValue(targetBaseline(target as Record<string, any>), candidate.targetBaseline)) {
+        throw new Error('年表重建 CAS 失败：目标事件已变化。')
+      }
+      const result = await adopt({
+        projectId: scope.projectId,
+        scope,
+        recordId: candidate.targetEventId,
+        target: 'storyTimelineEvents',
+        mode: 'merge-diffs',
+        data: intent.formal,
+      }, authority ? { transaction, bindImpactTimelineTransaction: true } : undefined)
+      if (result.written.length !== 1 || result.unknown.length || result.typeErrors.length
+        || result.fkErrors.length || result.skipped.length) {
+        throw new Error(`年表重建未完整通过注册表：${result.skipped[0]?.reason ?? '字段校验失败'}。`)
+      }
+      if (authority) await authority.assertCommitAuthority(transaction)
     }
-    if (!targetChapter || !await assertRecordInScope(scope, 'chapters', targetChapter, { owner: 'work' })
-      || await Dexie.waitFor(hashChapterText(targetChapter.content ?? '')) !== candidate.targetChapterTextHash) {
-      throw new Error('年表重建 CAS 失败：目标章节正文已变化。')
-    }
-    if (!target || !await assertRecordInScope(scope, 'storyTimelineEvents', target, { owner: 'work' })
-      || !sameValue(targetBaseline(target as Record<string, any>), candidate.targetBaseline)) {
-      throw new Error('年表重建 CAS 失败：目标事件已变化。')
-    }
-    const result = await adopt({
-      projectId: scope.projectId,
-      scope,
-      recordId: candidate.targetEventId,
-      target: 'storyTimelineEvents',
-      mode: 'merge-diffs',
-      data: intent.formal,
-    })
-    if (result.written.length !== 1 || result.unknown.length || result.typeErrors.length
-      || result.fkErrors.length || result.skipped.length) {
-      throw new Error(`年表重建未完整通过注册表：${result.skipped[0]?.reason ?? '字段校验失败'}。`)
-    }
+    if (authority) await Dexie.waitFor(save())
+    else await save()
   })
 }
 
@@ -879,17 +926,21 @@ function hasEvent(snapshot: AgentRunSnapshotV1, type: string): boolean {
 
 export async function adoptImpactStoryTimelineRegenerationCandidateV1(input: {
   scope: WorkspaceScope
+  authority?: ImpactRegenerationAuthorityV1
   runId: number
   onDurableBoundary?: (
     boundary: ImpactStoryTimelineRegenerationAdoptionBoundaryV1,
     snapshot: AgentRunSnapshotV1,
   ) => void | Promise<void>
 }): Promise<ImpactStoryTimelineRegenerationCompletionV1> {
+  const appendAuthorized = bindImpactRegenerationAppenderV1(input.scope, input.authority)
+  await input.authority?.assertCommitAuthority()
   let snapshot = await readAgentRunV1(input.scope, input.runId)
   const state = await latestState(input.scope, input.runId)
   const candidate = state.candidate
   let intent = state.intent
   assertCandidateScope(input.scope, snapshot, candidate)
+  assertReviewedImpactRegenerationV1(snapshot, candidate.candidateHash, input.authority)
   snapshot = await repairCandidateEventIfNeeded(input.scope, snapshot, candidate)
   let evidence = await currentEvidence(input.scope, candidate, intent)
   if (snapshot.projection.state === 'completed' && snapshot.projection.terminalReceiptHash && intent) {
@@ -907,7 +958,7 @@ export async function adoptImpactStoryTimelineRegenerationCandidateV1(input: {
   if (snapshot.projection.state === 'awaiting_confirmation' && !intent) {
     if (!evidence.lineageFresh || !evidence.itemFresh || !evidence.dependencyFresh || !evidence.sourceFresh
       || !evidence.contextFresh || !evidence.promptFresh || !evidence.templateFresh || !evidence.targetOriginalFresh) {
-      snapshot = await append(input.scope, snapshot, 'candidate.staled', {
+      snapshot = await appendAuthorized(snapshot, 'candidate.staled', {
         stepId: IMPACT_STORY_TIMELINE_REGENERATION_STEP_ID_V1,
         candidateHash: candidate.candidateHash,
         reason: 'impact-story-timeline-source-target-context-or-parent-changed',
@@ -928,13 +979,14 @@ export async function adoptImpactStoryTimelineRegenerationCandidateV1(input: {
       formalHash: await hashCanonicalValue(formal),
     }
     intent = { ...body, intentHash: await hashCanonicalValue(body) }
-    const saved = await createAgentRunCheckpointV1({ scope: input.scope, runId: snapshot.run.id, resumePayload: intent })
+    const saved = await createAgentRunCheckpointV1({ scope: input.scope, runId: snapshot.run.id, resumePayload: intent,
+      expectedLastSequence: snapshot.projection.lastSequence, assertCommitAuthority: input.authority?.assertCommitAuthority })
     snapshot = saved.snapshot
     await input.onDurableBoundary?.('intent.checkpoint', snapshot)
   }
   if (!intent) throw new Error('年表重建缺少冻结采纳意图。')
   if (snapshot.projection.steps[IMPACT_STORY_TIMELINE_REGENERATION_STEP_ID_V1]?.confirmation !== 'adopt') {
-    snapshot = await append(input.scope, snapshot, 'confirmation.recorded', {
+    snapshot = await appendAuthorized(snapshot, 'confirmation.recorded', {
       stepId: IMPACT_STORY_TIMELINE_REGENERATION_STEP_ID_V1,
       candidateHash: candidate.candidateHash,
       decision: 'adopt',
@@ -942,7 +994,7 @@ export async function adoptImpactStoryTimelineRegenerationCandidateV1(input: {
     await input.onDurableBoundary?.('confirmation.recorded', snapshot)
   }
   if (!hasEvent(snapshot, 'adoption.started')) {
-    snapshot = await append(input.scope, snapshot, 'adoption.started', {
+    snapshot = await appendAuthorized(snapshot, 'adoption.started', {
       stepId: IMPACT_STORY_TIMELINE_REGENERATION_STEP_ID_V1,
       candidateHash: candidate.candidateHash,
       intentHash: intent.intentHash,
@@ -960,11 +1012,11 @@ export async function adoptImpactStoryTimelineRegenerationCandidateV1(input: {
       await pauseUnsafeRun(input.scope, snapshot, 'impact-story-timeline-target-diverged')
       throw new Error('确认后目标事件已变化，正式写入已停止。')
     }
-    await writeFormalAtomic(input.scope, candidate, intent)
+    await writeFormalAtomic(input.scope, candidate, intent, input.authority)
     await input.onDurableBoundary?.('formal.written', snapshot)
   }
   if (!hasEvent(snapshot, 'adoption.committed')) {
-    snapshot = await append(input.scope, snapshot, 'adoption.committed', {
+    snapshot = await appendAuthorized(snapshot, 'adoption.committed', {
       stepId: IMPACT_STORY_TIMELINE_REGENERATION_STEP_ID_V1,
       candidateHash: candidate.candidateHash,
       adoptionHash: await hashCanonicalValue({
@@ -977,7 +1029,7 @@ export async function adoptImpactStoryTimelineRegenerationCandidateV1(input: {
     await input.onDurableBoundary?.('adoption.committed', snapshot)
   }
   if (snapshot.projection.steps[IMPACT_STORY_TIMELINE_REGENERATION_STEP_ID_V1]?.status !== 'succeeded') {
-    snapshot = await append(input.scope, snapshot, 'step.succeeded', {
+    snapshot = await appendAuthorized(snapshot, 'step.succeeded', {
       stepId: IMPACT_STORY_TIMELINE_REGENERATION_STEP_ID_V1,
       attempt: 1,
       outputHash: candidate.resultHash,
@@ -985,7 +1037,7 @@ export async function adoptImpactStoryTimelineRegenerationCandidateV1(input: {
     await input.onDurableBoundary?.('step.succeeded', snapshot)
   }
   if (snapshot.projection.state !== 'verifying' && !snapshot.projection.terminalReceiptHash) {
-    snapshot = await append(input.scope, snapshot, 'verification.started', {
+    snapshot = await appendAuthorized(snapshot, 'verification.started', {
       verifierSetVersion: IMPACT_STORY_TIMELINE_REGENERATION_VERIFIER_SET_V1,
     })
     await input.onDurableBoundary?.('verification.started', snapshot)
@@ -1027,28 +1079,34 @@ export async function adoptImpactStoryTimelineRegenerationCandidateV1(input: {
     ],
     acceptedAt: Date.now(),
   })
-  snapshot = await append(input.scope, snapshot, 'verification.accepted', { receiptHash: receipt.receiptHash })
+  snapshot = await appendAuthorized(snapshot, 'verification.accepted', { receiptHash: receipt.receiptHash })
   await input.onDurableBoundary?.('verification.accepted', snapshot)
   return { snapshot, candidate, receiptHash: receipt.receiptHash }
 }
 
 export async function rejectImpactStoryTimelineRegenerationCandidateV1(input: {
   scope: WorkspaceScope
+  authority?: ImpactRegenerationAuthorityV1
   runId: number
 }): Promise<AgentRunSnapshotV1> {
+  const appendAuthorized = bindImpactRegenerationAppenderV1(input.scope, input.authority)
+  await input.authority?.assertCommitAuthority()
   let snapshot = await readAgentRunV1(input.scope, input.runId)
   const { candidate, intent } = await latestState(input.scope, input.runId)
   assertCandidateScope(input.scope, snapshot, candidate)
+  assertReviewedImpactRegenerationV1(snapshot, candidate.candidateHash, input.authority)
   snapshot = await repairCandidateEventIfNeeded(input.scope, snapshot, candidate)
-  if (snapshot.projection.state !== 'awaiting_confirmation' || intent) {
+  const rejected = snapshot.events.some(event => event.type === 'confirmation.recorded' && event.payload.decision === 'reject'
+    && event.payload.candidateHash === candidate.candidateHash)
+  if (intent || (snapshot.projection.state !== 'awaiting_confirmation' && !(snapshot.projection.state === 'running' && rejected))) {
     throw new Error('年表重建候选不在可拒绝状态。')
   }
-  snapshot = await append(input.scope, snapshot, 'confirmation.recorded', {
+  if (!rejected) snapshot = await appendAuthorized(snapshot, 'confirmation.recorded', {
     stepId: IMPACT_STORY_TIMELINE_REGENERATION_STEP_ID_V1,
     candidateHash: candidate.candidateHash,
     decision: 'reject',
   })
-  return append(input.scope, snapshot, 'run.cancelled', { reason: 'author-rejected-impact-story-timeline-regeneration' })
+  return appendAuthorized(snapshot, 'run.cancelled', { reason: 'author-rejected-impact-story-timeline-regeneration' })
 }
 
 export async function readCompletedImpactStoryTimelineRegenerationsV1(input: {

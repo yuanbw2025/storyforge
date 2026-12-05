@@ -14512,6 +14512,152 @@ test('MCP adopts or discards an exact native impact patch for the downstream out
   } finally { await client.close() }
 })
 
+test('MCP regenerates an outline and a timeline from the original impact plan and resumes an approved write', async ({ page }) => {
+  test.setTimeout(115_000)
+  const baseUrl = 'https://impact-regeneration-fixture.invalid/v1'
+  const model = 'impact-regeneration-fixture'
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'impact-fixture-only', model, baseUrl, temperature: 0, maxTokens: 4_096 }))
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 64_000)
+  const raw = new Map<string, string>()
+  const requests: string[] = []
+  const expectedSummary = '侦察队确认潮门仍只开一半，再调动锚地信使。'
+  const expectedDescription = '半开的潮门阻断船队通行，侦察队把实情送往旧港。'
+  await page.route(baseUrl + '/chat/completions', async route => {
+    const payload = route.request().postDataJSON() as { model: string; messages: { content: string }[] }
+    expect(payload.model).toBe(model)
+    const prompt = payload.messages.map(message => message.content).join('\n')
+    const ref = prompt.match(/【允许引用的 Context 分段标签】\r?\n([^\r\n]+)/u)?.[1]
+    expect(ref).toBeTruthy()
+    const mode = prompt.includes('【HARNESS-77 严格输出协议】') ? 'outline' : 'timeline'
+    requests.push(mode)
+    const result = mode === 'outline' ? { summary: expectedSummary, reason: '对齐正式正文的潮门状态。', evidenceRefs: [ref] }
+      : { storyTime: '潮汐纪元第八日', importance: 3, description: expectedDescription, reason: '依据目标章正文。', evidenceRefs: [ref] }
+    const original = '  \r\n' + JSON.stringify(result) + '\n '
+    raw.set(mode, original)
+    await route.fulfill({ json: { choices: [{ message: { content: original }, finish_reason: 'stop' }], usage: { prompt_tokens: 250, completion_tokens: 65, total_tokens: 315 } } })
+  })
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+    const { db } = await load<typeof import('../../src/lib/db/schema')>('/storyforge/src/lib/db/schema.ts')
+    const { createWorkspace } = await load<typeof import('../../src/lib/workspace/create-workspace')>('/storyforge/src/lib/workspace/create-workspace.ts')
+    const { stampNewRecord } = await load<typeof import('../../src/lib/workspace/scope')>('/storyforge/src/lib/workspace/scope.ts')
+    const { buildEditImpactGraphV1 } = await load<typeof import('../../src/lib/consistency/impact-analysis')>('/storyforge/src/lib/consistency/impact-analysis.ts')
+    const { buildImpactRemediationPlanV1 } = await load<typeof import('../../src/lib/consistency/impact-remediation-plan')>('/storyforge/src/lib/consistency/impact-remediation-plan.ts')
+    const { executeImpactAuthorReviewV1 } = await load<typeof import('../../src/lib/agent/run/impact-review-durable')>('/storyforge/src/lib/agent/run/impact-review-durable.ts')
+    const { buildImpactHandoffV2 } = await load<typeof import('../../src/lib/consistency/impact-handoff')>('/storyforge/src/lib/consistency/impact-handoff.ts')
+    const { beginImpactManualCorrectionV1, completeImpactManualCorrectionV1 } = await load<typeof import('../../src/lib/agent/run/impact-manual-correction-durable')>('/storyforge/src/lib/agent/run/impact-manual-correction-durable.ts')
+    const { executeImpactPostCorrectionReplanV1 } = await load<typeof import('../../src/lib/agent/run/impact-post-correction-replan-durable')>('/storyforge/src/lib/agent/run/impact-post-correction-replan-durable.ts')
+    const { scope } = await createWorkspace({ name: '旧港的潮门改稿', description: '', genres: [], status: 'drafting', targetWordCount: 8_000 },
+      { purpose: 'independent-work', kind: 'novel', novelProfile: 'long',
+        importedNovelText: '第一章 旧港\n潮门只开启一半，钟声穿过旧港。\n\n第二章 侦察队\n侦察队抵达旧港，确认潮门只开启一半。' })
+    const [source, target] = await db.chapters.where('projectId').equals(scope.projectId).sortBy('order')
+    const now = Date.now(), projectId = scope.projectId, sourceId = source.id!, targetId = target.id!
+    await db.outlineNodes.update(target.outlineNodeId, { summary: '改稿前的正式章纲摘要。' })
+    const factId = await db.temporalFacts.add(stampNewRecord(scope, 'temporalFacts', {
+      projectId, subjectType: 'location', subjectName: '潮门', predicate: 'state', value: '完全开启', validFromChapterId: sourceId,
+      sourceChapterId: sourceId, sourceQuote: '潮门', sourceTextHash: '', status: 'confirmed', locked: false, createdAt: now, updatedAt: now,
+    }, { owner: 'work' }) as never)
+    const eventId = await db.storyTimelineEvents.add(stampNewRecord(scope, 'storyTimelineEvents', { projectId, title: '潮门开启',
+      storyTime: '潮汐纪元第七日', importance: 2, description: '原事件说明。', chapterId: targetId, chapterTitle: target.title,
+      order: 0, createdAt: now }, { owner: 'work' }) as never)
+    await db.storyCores.add(stampNewRecord(scope, 'storyCores', { projectId, logline: '潮汐改变港城命运', concept: '', theme: '', centralConflict: '',
+      plotPattern: '', mainPlot: '', subPlots: '', createdAt: now, updatedAt: now }, { owner: 'work' }) as never)
+    const plan = await buildImpactRemediationPlanV1(await buildEditImpactGraphV1(scope, sourceId))
+    const issue = plan.items.find(item => item.table === 'temporalFacts' && item.recordId === factId)!
+    const review = await executeImpactAuthorReviewV1({ scope, worldGroupId: null, plan, itemId: issue.id, decision: 'needs-manual-action', note: '修正潮门的正式状态。' })
+    const handoff = buildImpactHandoffV2({ plan, itemId: issue.id, decision: 'needs-manual-action', reviewRunId: review.snapshot.run.id,
+      reviewReceiptHash: review.receiptHash, sourceOutlineNodeId: source.outlineNodeId })
+    await beginImpactManualCorrectionV1({ scope, handoff })
+    await db.temporalFacts.update(factId, { value: '半开启', updatedAt: now + 1 })
+    await completeImpactManualCorrectionV1({ scope, handoff })
+    const replan = await executeImpactPostCorrectionReplanV1({ scope, handoff })
+    const dependency = replan.output.plan.items.find(item => item.action === 'review-downstream-chapter' && item.recordId === targetId)!
+    await executeImpactAuthorReviewV1({ scope, worldGroupId: null, plan: replan.output.plan, itemId: dependency.id, decision: 'acknowledged', note: '已复核侦察队的章节原文。' })
+    return { projectId, sourceId, targetId, targetNodeId: target.outlineNodeId, eventId, parentRunId: replan.snapshot.run.id }
+  })
+  const activeSource = { chapterId: fixture.sourceId }
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  await page.goto('./home/settings?project=' + fixture.projectId)
+  let client = await connect(page, '授权操作当前工作区')
+  const settle = async (operation: ToolResponse, state: string) => {
+    expect(operation.state, JSON.stringify(operation)).toBe('awaiting_author')
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    return waitForOperation(client, operation.operationId!, state, 15_000)
+  }
+  const source = (itemId?: string) => invoke(client, 'work_impact_regeneration_source', { ...activeSource, itemId })
+  const runRef = (run: Record<string, unknown>) => ({ ...activeSource, runId: run.runId, expectedLastSequence: run.lastSequence })
+  const read = async (key: string, run: Record<string, unknown>, part: object) => {
+    const result = await settle(await invoke(client, 'work_impact_regeneration_read', { ...runRef(run), requestKey: key, part }), 'completed')
+    return (await readMcpAttachment(client, result.result!.attachment as McpTestAttachment)).toString('utf8')
+  }
+  const decide = (key: string, run: Record<string, unknown>, decision: string) => invoke(client, 'work_impact_regeneration_decide', {
+    ...runRef(run), requestKey: key, candidateHash: (run.candidate as { hash: string }).hash, decision,
+  })
+  const inspect = (fault?: boolean) => page.evaluate(async ({ targetNodeId, eventId, fault }) => {
+    const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+    const { db } = await load<typeof import('../../src/lib/db/schema')>('/storyforge/src/lib/db/schema.ts')
+    if (fault) {
+      const refuse = () => { throw new Error('MCP QA interrupted the original timeline write') }
+      db.storyTimelineEvents.hook('updating', refuse)
+      ;(window as Window & { releaseImpactFault?: () => void }).releaseImpactFault = () => db.storyTimelineEvents.hook('updating').unsubscribe(refuse)
+    }
+    return { outline: await db.outlineNodes.get(targetNodeId), event: await db.storyTimelineEvents.get(eventId) }
+  }, { targetNodeId: fixture.targetNodeId, eventId: fixture.eventId, fault })
+  try {
+    const status = await source()
+    expect(status).toMatchObject({ state: 'available', result: { parentRunId: fixture.parentRunId } })
+    const items = status.result!.items as { itemId: string; executor: string; recordId: number }[]
+    const outline = items.find(item => item.executor === 'outline-regeneration' && item.recordId === fixture.targetNodeId)!
+    const timeline = items.find(item => item.executor === 'story-timeline-regeneration' && item.recordId === fixture.eventId)!
+    expect(outline && timeline).toBeTruthy()
+    for (const [mode, item] of [['outline', outline], ['timeline', timeline]] as const) {
+      const ready = await source(item.itemId)
+      expect(ready).toMatchObject({ state: 'available', result: { mode, expectedRevision: expect.stringMatching(/^[a-f0-9]{64}$/) } })
+      const input = { ...activeSource, itemId: item.itemId, expectedRevision: ready.result?.expectedRevision }
+      expect((await invoke(client, 'work_impact_regeneration_start', { ...input, requestKey: `stale-impact-${mode}`, expectedRevision: '0'.repeat(64) })).state).toBe('conflict')
+      const pending = await invoke(client, 'work_impact_regeneration_start', { ...input, requestKey: `generate-native-impact-${mode}` })
+      await expect(dialog).toContainText(mode === 'outline' ? '改稿前的正式章纲摘要' : '原事件说明')
+      expect(requests).toEqual(mode === 'outline' ? [] : ['outline'])
+      const generated = (await settle(pending, 'candidate_ready')).result!
+      expect((await invoke(client, 'work_impact_regeneration_status', { chapterId: fixture.targetId, runId: generated.runId })).state).toBe('not_available')
+      const modelAnswer = await read(`impact-${mode}-original`, generated, { kind: 'response', artifactHash: (generated.responses as { hash: string }[])[0].hash })
+      expect(modelAnswer).toBe(raw.get(mode))
+      const candidate = JSON.parse(await read(`impact-${mode}-candidate`, generated, { kind: 'candidate', candidateHash: (generated.candidate as { hash: string }).hash }))
+      expect(candidate.targetBaseline.id).toBe(item.recordId)
+      const before = await inspect(mode === 'timeline')
+      expect(before.event?.description).toBe('原事件说明。')
+      if (mode === 'outline') {
+        expect(before.outline?.summary).toBe('改稿前的正式章纲摘要。')
+        const adopted = await settle(await decide('adopt-original-impact-outline', generated, 'adopt'), 'committed')
+        expect(adopted.result).toMatchObject({ liveStateMatches: true, receiptHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
+        expect((await inspect()).outline?.summary).toBe(expectedSummary)
+      } else {
+        try {
+          await settle(await decide('interrupt-original-impact-timeline', generated, 'adopt'), 'needs_verification')
+          expect((await inspect()).event?.description).toBe('原事件说明。')
+        } finally { await page.evaluate(() => (window as Window & { releaseImpactFault?: () => void }).releaseImpactFault?.()) }
+        const interrupted = await invoke(client, 'work_impact_regeneration_status', { ...activeSource, runId: generated.runId })
+        expect(interrupted).toMatchObject({ state: 'available', result: { recovering: true } })
+        const resumed = await decide('resume-original-impact-timeline', interrupted.result!, 'resume-adoption')
+        const adopted = await settle(resumed, 'committed')
+        expect(adopted.result).toMatchObject({ runId: generated.runId, liveStateMatches: true, receiptHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
+        expect((await inspect()).event).toMatchObject({ id: fixture.eventId, title: '潮门开启', chapterId: fixture.targetId, order: 0,
+          importance: 3, description: expectedDescription })
+        await simulateMcpReplyLoss(page, resumed.operationId!)
+        await client.close()
+        await page.reload()
+        client = await connect(page, '授权操作当前工作区')
+        expect(await waitForOperation(client, resumed.operationId!, 'committed')).toMatchObject({ result: adopted.result })
+      }
+    }
+    expect(requests).toEqual(['outline', 'timeline'])
+  } finally { await client.close() }
+})
+
 test('MCP resumes the native impact rebuild from the exact local checkpoint after a rolled-back cache write', async ({ page }) => {
   test.setTimeout(120_000)
   await openHome(page)

@@ -86,13 +86,16 @@ interface CallerOwnedAdoptionV1 {
   /** Strictly opt in to an already active caller-owned write transaction. */
   transaction: Transaction
   bindOutlineTransaction?: true
+  bindImpactTimelineTransaction?: true
 }
+
+const hasBoundRecordReads = (owner?: CallerOwnedAdoptionV1) => owner?.bindOutlineTransaction || owner?.bindImpactTimelineTransaction
 
 function assertCallerAdoptionTransaction(owner: CallerOwnedAdoptionV1 | undefined, tables: readonly Table[] = [], requireAmbient = true) {
   if (!owner) return
   const transaction = owner.transaction
   if (!transaction.active) throw new Error('[adopt] 调用方原写入事务已结束。')
-  if (requireAmbient && !owner.bindOutlineTransaction && Dexie.currentTransaction !== transaction) throw new Error('[adopt] 当前执行没有绑定调用方事务。')
+  if (requireAmbient && !hasBoundRecordReads(owner) && Dexie.currentTransaction !== transaction) throw new Error('[adopt] 当前执行没有绑定调用方事务。')
   if (transaction.db !== db || transaction.mode !== 'readwrite' || tables.some(table => !transaction.storeNames.includes(table.name)))
     throw new Error('[adopt] 缺少调用方原写入事务或完整注册表闭包。')
 }
@@ -106,13 +109,13 @@ function registeredAdoptionTable(owner: CallerOwnedAdoptionV1 | undefined, table
 function awaitCallerAdoptionRead<T>(owner: CallerOwnedAdoptionV1 | undefined, read: () => Promise<T>): Promise<T> {
   if (!owner) return read()
   assertCallerAdoptionTransaction(owner)
-  return owner.bindOutlineTransaction ? Dexie.Promise.resolve(read()) : Dexie.waitFor(read())
+  return hasBoundRecordReads(owner) ? Dexie.Promise.resolve(read()) : Dexie.waitFor(read())
 }
 
 function registeredAdoptionRecordInScope(owner: CallerOwnedAdoptionV1 | undefined, scope: WorkspaceScope,
   tableName: string, row: unknown, domainOwner: CollectionAdoptionSpec['ownerFrom'],
 ): Promise<boolean> {
-  return owner?.bindOutlineTransaction
+  return owner && hasBoundRecordReads(owner)
     ? Dexie.Promise.resolve(assertWorkContentRevisionRowInTransactionV1(owner.transaction, scope, tableName, row, { owner: domainOwner }))
     : assertRecordInScope(scope, tableName, row, { owner: domainOwner })
 }
@@ -148,10 +151,16 @@ export async function adopt(input: AdoptWorldHistoryAnalysisInputV1 | AdoptInput
   if (owner?.bindOutlineTransaction && (input.target !== 'outlineNodes' && !boundDetailedOutline || !input.scope)) {
     throw new Error('[adopt] 原事务的大纲写入需要已核对的作品作用域。')
   }
+  const boundImpactTimeline = owner?.bindImpactTimelineTransaction && input.target === 'storyTimelineEvents' && input.scope
+    && input.recordId != null && input.mode === 'merge-diffs' && !Array.isArray(input.data)
+    && Object.keys(input.data).every(field => ['storyTime', 'importance', 'description'].includes(field))
+  if (owner?.bindImpactTimelineTransaction && (!boundImpactTimeline || owner.bindOutlineTransaction)) {
+    throw new Error('[adopt] 原事务的年表重建只允许定点更新故事时间、重要度和说明。')
+  }
   const chapterReconciliationWrite = input.target === 'chapters' && input.recordId != null && input.mode === 'replace' &&
     !Array.isArray(input.data) && Object.keys(input.data).length === 1 && Object.prototype.hasOwnProperty.call(input.data, 'planReconciliation')
   const cultivationProgressBatch = input.target === 'cultivationProgress' && input.recordId == null && input.mode === 'add-many' && Array.isArray(input.data)
-  if (owner && ((!CALLER_OWNED_ADOPTION_TARGETS_V1.has(input.target) && !boundDetailedOutline && !chapterReconciliationWrite && !cultivationProgressBatch) || input.narrativeCandidate || input.compareAndSet ||
+  if (owner && ((!CALLER_OWNED_ADOPTION_TARGETS_V1.has(input.target) && !boundDetailedOutline && !boundImpactTimeline && !chapterReconciliationWrite && !cultivationProgressBatch) || input.narrativeCandidate || input.compareAndSet ||
     ADOPTION_BY_TARGET.get(input.target)?.writePolicy))
     throw new Error('[adopt] 当前采纳策略未开放调用方事务模式。')
   if (input.workCoverAdoption) {
@@ -197,7 +206,7 @@ export async function adopt(input: AdoptWorldHistoryAnalysisInputV1 | AdoptInput
     if (Array.isArray(input.data) || input.recordId == null || input.mode !== 'replace' || input.compareAndSet) throw new Error('角色聊天方案须通过同事务的指定记录确认写入')
     if (!Dexie.currentTransaction) return db.transaction('rw', scopeTransactionTables(db.chatAuthoringDrafts), () => adopt(input))
   }
-  const scope = owner?.bindOutlineTransaction
+  const scope = owner && hasBoundRecordReads(owner)
     ? await resolveScope(input, owner.transaction) : await awaitCallerAdoptionRead(owner, () => resolveScope(input))
   assertCallerAdoptionTransaction(owner)
   const scopedInput: AdoptInput = { ...input, projectId: scope.projectId, scope }
@@ -486,7 +495,7 @@ async function adoptCollectionRecord(
   }
   const normalizedPatch = normalizeAndValidate(data, fieldSpecs, result, { preserveEmptyStrings: input.preserveAuthorText, preserveAuthorText: input.preserveAuthorText })
   await runRegisteredAdoptionTransaction(owner, adoptionTransactionTablesV1(input.target, normalizedPatch ?? {}), async () => {
-    await awaitCallerAdoptionRead(owner, () => resolveScope(input, owner?.bindOutlineTransaction ? owner.transaction : undefined))
+    await awaitCallerAdoptionRead(owner, () => resolveScope(input, owner && hasBoundRecordReads(owner) ? owner.transaction : undefined))
     const adoption = ADOPTION_BY_TARGET.get(input.target)!
     const target = await registeredAdoptionTable(owner, tableSpec.table).get(input.recordId!)
     if (!target || !await awaitCallerAdoptionRead(owner, () => registeredAdoptionRecordInScope(owner, input.scope!, input.target, target, adoption.ownerFrom))) {

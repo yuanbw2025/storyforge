@@ -250,6 +250,8 @@ In a long novel or independent world, authors can approve manual changes to the 
 
 Reality and Fiction lets authors edit real-world references, fictional adaptations, conflict priorities, global notes, and custom dimensions in the original World group. Authors can approve access to the saved rules, AI manifest, or current unsaved editor draft, and can retry or discard that draft.
 
+After a long-novel correction, select a ready outline summary or timeline event from the original impact plan to generate a candidate. Authors can review the model answer and the saved target before adopting or rejecting it. If an approved adoption is interrupted, the client can continue the original task and read its native receipt.
+
 In browsers with directory access, authors can select, change or remove a workspace folder binding in StoryForge. MCP can inspect the native difference plan and, after author approval, write a full snapshot or the verified project changes to the bound folder. The result includes the snapshot checksum or the native synchronization receipt.
 
 ## Choose your starting point
