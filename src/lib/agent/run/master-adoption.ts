@@ -118,6 +118,7 @@ export interface MasterAgentCandidateAuthorityV1 {
   expectedLastSequence: number
   operationFingerprint: string
   assertCommitAuthority(transaction: Transaction): Promise<void>
+  assertReviewedAdoption?: (transaction: Transaction) => Promise<void>
 }
 export interface MasterAgentCandidateAdoptionResultV1 {
   message: string
@@ -372,6 +373,7 @@ export async function commitMasterAgentCandidateAdoptionV1(input: MasterAgentCan
   // external decision cannot leave a confirmation, Canon write or ledger entry.
   const result = await db.transaction('rw', scopeTransactionTables(...projectScopedTables().map(spec => spec.table)), async transaction => {
     await authority.assertCommitAuthority(transaction)
+    if (authority.assertReviewedAdoption) await authority.assertReviewedAdoption(transaction)
     const committed = await commitMasterCandidate(input, dependencies)
     await authority.assertCommitAuthority(transaction)
     return committed

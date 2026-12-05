@@ -9615,13 +9615,21 @@ test('MCP drafts native power rules and a cultivation path with their original r
     const { stampNewRecord } = await load<typeof import('../../src/lib/workspace/scope')>('/storyforge/src/lib/workspace/scope.ts')
     const { useWorldviewStore } = await load<typeof import('../../src/stores/worldview')>('/storyforge/src/stores/worldview.ts')
     const { useCultivationStore } = await load<typeof import('../../src/stores/cultivation')>('/storyforge/src/stores/cultivation.ts')
+    const { fingerprintSettingSource } = await load<typeof import('../../src/lib/fact-ledger/setting-assertions')>('/storyforge/src/lib/fact-ledger/setting-assertions.ts')
     const { scope } = await resolveWorkspaceOwnership(workProject)
     const worldScope = (await resolveWorkspaceOwnership(worldProject)).scope
     const otherWork = await createWorldWork(workProject, { title: '同 World 的另一部草稿', kind: 'novel', novelProfile: 'long' })
     const foreignScope = { ...scope, workId: otherWork.id! }
     await useWorldviewStore.getState().savePowerSystem({ projectId: workProject, name: '潮息规则', description: '原规则原理',
       rules: '原试航规则与代价', levels: '独立保留的原手写层级' }, scope)
-    const rulesId = (await db.powerSystems.where('projectId').equals(workProject).first())!.id!
+    const rules = (await db.powerSystems.where('projectId').equals(workProject).first())!
+    const rulesId = rules.id!
+    const createFact = (workId: number, subjectName: string) => db.temporalFacts.add(stampNewRecord({ ...scope, workId }, 'temporalFacts', {
+      projectId: workProject, subjectName, predicate: 'powerCeiling', factKind: 'state', value: rules.rules, sourceType: 'setting', sourceRecordTable: 'powerSystems',
+      sourcePowerSystemId: rulesId, sourceField: 'rules', sourceFingerprint: fingerprintSettingSource(rules.rules), sourceQuote: '原始事实证据',
+      status: 'confirmed', locked: false, createdAt: 1, updatedAt: 1,
+    }, { owner: 'work' }) as never)
+    const facts = { own: await createFact(scope.workId, '本作品潮息约束'), other: await createFact(otherWork.id!, '另一作品潮息约束') }
     const stages = JSON.stringify([{ id: 'root', name: '起境', parentStageIds: [], features: '原路径断桥旁的能力', extra: { preserved: true } },
       { id: 'left', name: '左境', parentStageIds: ['root'] }, { id: 'right', name: '右境', parentStageIds: ['root'] },
       { id: 'join', name: '旧合流', parentStageIds: ['left', 'right'] }])
@@ -9633,7 +9641,7 @@ test('MCP drafts native power rules and a cultivation path with their original r
       characterName: '异 Work 独立进度', cultivationSystemId: pathId, cultivationSystemName: '原潮行路径', stageId: 'root', stageName: '起境',
       transition: 'enter', sourceChapterTitle: '本书第一章', sourceQuote: '保留另一作品的证据', sourceOffset: 0, trigger: '入境', status: 'confirmed',
       createdAt: 1, updatedAt: 1 }, { owner: 'work' }) as never)
-    return { rulesId, pathId, otherPathId, characterId, progressId, stages }
+    return { rulesId, pathId, otherPathId, characterId, progressId, stages, facts }
   }, { workProject: work.projectId, worldProject: world.projectId })
   const settings = './home/settings?project=' + work.projectId
   const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
@@ -9681,7 +9689,27 @@ test('MCP drafts native power rules and a cultivation path with their original r
     expect(calls).toEqual([])
     const ruleRun = (await settle(ruleStart, 'candidate_ready')).result!
     expect(await read('power-rule-original-model', ruleRun, { kind: 'response', artifactHash: (ruleRun.responses as { hash: string }[])[0].hash })).toBe(rawRule)
-    expect(await settle(await change('power-rule-adopt', ruleRun, { kind: 'adopt' }), 'committed')).toMatchObject({ result: { target: rules, liveStateMatches: true } })
+    const readFacts = (edit?: 'resolve-other' | 'rename-own' | 'restore-own') => page.evaluate(async ({ facts, edit, exactRules }) => {
+      const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+      const { db } = await load<typeof import('../../src/lib/db/schema')>('/storyforge/src/lib/db/schema.ts')
+      if (edit === 'resolve-other') {
+        const { fingerprintSettingSource } = await load<typeof import('../../src/lib/fact-ledger/setting-assertions')>('/storyforge/src/lib/fact-ledger/setting-assertions.ts')
+        await db.temporalFacts.update(facts.other, { sourceFingerprint: fingerprintSettingSource(exactRules) })
+      } else if (edit) await db.temporalFacts.update(facts.own, { subjectName: edit === 'rename-own' ? '作者改名的潮息约束' : '本作品潮息约束' })
+      return { own: await db.temporalFacts.get(facts.own), other: await db.temporalFacts.get(facts.other) }
+    }, { facts: seed.facts, edit, exactRules })
+    expect(await change('power-rule-foreign-fact', ruleRun, { kind: 'adopt' })).toMatchObject({ state: 'conflict', message: expect.stringContaining('其他作品') })
+    expect((await readFacts()).other).toMatchObject({ status: 'confirmed', sourceQuote: '原始事实证据' })
+    await readFacts('resolve-other')
+    const staleFactReview = await change('power-rule-stale-fact-review', ruleRun, { kind: 'adopt' })
+    await expect(dialog.getByLabel('受影响的设定事实')).toContainText('本作品潮息约束')
+    await readFacts('rename-own')
+    await settle(staleFactReview, 'conflict')
+    await readFacts('restore-own')
+    const approvedRule = await change('power-rule-adopt', ruleRun, { kind: 'adopt' })
+    await expect(dialog.getByLabel('受影响的设定事实')).toContainText('本作品潮息约束')
+    expect(await settle(approvedRule, 'committed')).toMatchObject({ result: { target: rules, liveStateMatches: true } })
+    expect(await readFacts()).toMatchObject({ own: { status: 'stale', sourceQuote: '原始事实证据' }, other: { status: 'confirmed', sourceQuote: '原始事实证据' } })
     expect((await start('power-rule-stale', rules, original.expectedRevision)).state).toBe('conflict')
 
     const path = { table: 'cultivationSystems', recordId: seed.pathId, field: 'stages' }

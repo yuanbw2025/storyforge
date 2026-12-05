@@ -13,6 +13,7 @@ import { powerRemovalImpactHashV1, readPowerAuthoringBaselineV1 } from '../culti
 import { decodePowerStagesStrictV1 } from '../cultivation/power-authoring-contract'
 import { cultivationStageDefinitionChangedV1 } from '../cultivation/progress-lifecycle'
 import { db } from '../db/schema'
+import { previewSettingAssertionSourceStatusV1 } from '../fact-ledger/setting-assertions'
 import { workPath } from '../home/catalog'
 import { REGISTRY_BY_NAME } from '../registry/project-tables'
 import type { Project, WorldGroup, WorkspaceScope } from '../types'
@@ -113,6 +114,7 @@ export interface McpPowerReview {
   name: string
   original: unknown
   stageId?: string
+  facts?: { id: number; label: string; status: 'stale' | 'source-missing' }[]
   removal?: {
     hash: string
     stages: { id: string; name: string }[]
@@ -204,6 +206,23 @@ export async function assertMcpPowerCandidateReady(owner: Owner, worldGroupId: n
     }
   }
   await assertPowerAuthoringCandidateReadyV1({ scope: owner.scope, worldGroupId, snapshot: original, draft })
+  return previewMcpPowerFactEffects(owner, original, draft)
+}
+
+export async function previewMcpPowerFactEffects(owner: Owner, snapshotValue: unknown, draft: string, transaction?: Transaction) {
+  const snapshot = parsePowerAuthoringSnapshotV1(snapshotValue)
+  const { patch } = preparePowerCandidateV1(snapshot, parsePowerAuthoringCandidateV1(draft, snapshot))
+  const { table, recordId } = snapshot.request.target
+  const record = snapshot.baseline.snapshot.record
+  const changes = await previewSettingAssertionSourceStatusV1({ projectId: owner.scope.projectId, table, recordId, changedFields: Object.keys(patch) },
+    { ...record, ...patch }, transaction)
+  for (const { fact } of changes) {
+    if (!await assertRecordInScope(owner.scope, 'temporalFacts', fact)) {
+      throw new McpActionError('conflict', '采纳将修改其他作品的设定事实，请在 StoryForge 核对受影响作品。')
+    }
+  }
+  changes.sort((left, right) => left.fact.id - right.fact.id)
+  return { hash: hashCanonicalValueInTransactionV1(changes), facts: changes.map(({ fact, status }) => ({ id: fact.id, label: fact.subjectName, status })) }
 }
 
 export async function readMcpPowerRunResult(owner: Owner, worldGroupId: number | null, snapshotValue: unknown, draft: string) {

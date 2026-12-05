@@ -41,7 +41,7 @@ import { assertMcpHistoryKeywordCandidateReady, describeHistoryKeywordRun, histo
 import { readMcpHistoryTextSource, staleHistoryText } from './history-text'
 import { assertMcpModelUnchanged, captureMcpModel } from './model'
 import { assertMcpOriginalAppendOwner } from './original-import'
-import { assertMcpPowerCandidateReady, POWER_AUTHORING_CATEGORY, POWER_AUTHORING_SKILL, prepareMcpPowerTask, readMcpPowerPartition,
+import { assertMcpPowerCandidateReady, POWER_AUTHORING_CATEGORY, POWER_AUTHORING_SKILL, prepareMcpPowerTask, previewMcpPowerFactEffects, readMcpPowerPartition,
   readMcpPowerRunResult, readMcpPowerRunSource, refreshMcpPowerStores, reviewMcpPowerCandidate, stalePowerSource, type McpPowerReview } from './power-authoring'
 import type { McpResult } from './receipts'
 
@@ -356,6 +356,7 @@ async function readChange(owner: Owner, kind: WorldOriginRunKind, input: Change)
   const run = await readRun(owner, kind, input.runId, input.expectedLastSequence)
   const { change } = input
   if ('candidateHash' in change) {
+    let powerEffects: Awaited<ReturnType<typeof previewMcpPowerFactEffects>> | undefined
     if (!run.candidate || run.step?.candidateHash !== change.candidateHash
       || (run.step.status !== 'awaiting_confirmation' && !(change.kind === 'reject' && run.step.status === 'stale'))) throw changed()
     if (change.kind === 'edit') {
@@ -374,11 +375,13 @@ async function readChange(owner: Owner, kind: WorldOriginRunKind, input: Change)
       try {
         if (run.selection.kind === 'event') await assertHistoryEventCandidateReadyV1({ ...entry, snapshot: parseHistoryEventCreationSnapshotV1(baseSnapshot) })
         else if (run.selection.kind === 'keyword') await assertMcpHistoryKeywordCandidateReady(run.selection.request, entry, baseSnapshot)
-        else if (run.selection.kind === 'power') await assertMcpPowerCandidateReady(owner, entry.worldGroupId, baseSnapshot, entry.draft)
+        else if (run.selection.kind === 'power') powerEffects = await assertMcpPowerCandidateReady(owner, entry.worldGroupId, baseSnapshot, entry.draft)
         else await assertHistoryTextCandidateReadyV1({ ...entry, snapshot: parseHistoryTextSnapshotV1(baseSnapshot) })
       } catch (error) { throw new McpActionError('conflict', error instanceof Error ? error.message : changed().message) }
     }
-    return { run, review: await runReview(run, change.kind, change.kind === 'edit' ? change.draft : run.candidate.draft), stopToken: undefined }
+    const review = await runReview(run, change.kind, change.kind === 'edit' ? change.draft : run.candidate.draft)
+    if (review.power && powerEffects) review.power = { ...review.power, facts: powerEffects.facts }
+    return { run, review, stopToken: undefined, powerEffectsHash: powerEffects?.hash }
   }
   if (run.candidate || !interruptibleStates.includes(run.snapshot.projection.state)) throw changed()
   const stopToken = change.kind === 'stop' ? masterCopilotStopTokenV1(run.channel.scopeKey, input.runId) : undefined
@@ -387,14 +390,14 @@ async function readChange(owner: Owner, kind: WorldOriginRunKind, input: Change)
     || await findResumableMasterAgentRunV1({ scope: run.channel.scope, conversationId: run.channel.conversationId! }) !== input.runId)) {
     throw new McpActionError('conflict', 'The original model request cannot be safely resumed. Check the run evidence or end it.')
   }
-  return { run, stopToken, review: await runReview(run, change.kind) }
+  return { run, stopToken, review: await runReview(run, change.kind), powerEffectsHash: undefined }
 }
 
 export async function prepareMcpWorldOriginRunChange(owner: Owner, kind: WorldOriginRunKind, input: Change) {
-  const { run, stopToken, review } = await readChange(owner, kind, input)
+  const { run, stopToken, review, powerEffectsHash } = await readChange(owner, kind, input)
   if (input.change.kind !== 'stop' && isMasterCopilotScopeBusy(run.channel.scopeKey)) throw changed()
   const modelCategory = input.change.kind === 'resume' ? worldOriginRunModelCategory(run.selection) : undefined
-  return { review, stopToken, modelCategory }
+  return { review, stopToken, modelCategory, powerEffectsHash }
 }
 
 function worldOriginRunModelCategory(selection: RunRequest) {
@@ -490,7 +493,8 @@ export async function changeMcpWorldOriginRun(owner: Owner, auth: McpAuthorizati
   const { channel } = run
   await assertWorkspaceCommitAuthority(auth)
   return withWorldOriginRun(channel, auth, async (signal, bindRun) => {
-    const current = (await readChange(owner, kind, input)).run
+    const { run: current, powerEffectsHash } = await readChange(owner, kind, input)
+    if (powerEffectsHash !== prepared.powerEffectsHash) throw changed()
     const scope = current.channel.scope
     const assertCommitAuthority = writer(auth)
     const operationFingerprint = await fingerprint(operationId, kind)
@@ -511,6 +515,13 @@ export async function changeMcpWorldOriginRun(owner: Owner, auth: McpAuthorizati
       if (readVisibleCandidateDraft(`${channel.scopeKey}:conversation:${conversationId}:candidate:${candidateEventId}`)) throw changed()
       const external: MasterAgentCandidateAuthorityV1 = { candidateHash: change.candidateHash,
         expectedLastSequence: input.expectedLastSequence, operationFingerprint, assertCommitAuthority }
+      if (change.kind === 'adopt' && current.selection.kind === 'power') {
+        const { payload, draft } = current.candidate!
+        external.assertReviewedAdoption = async transaction => {
+          const observed = await previewMcpPowerFactEffects(owner, payload.baseSnapshot, draft, transaction)
+          if (observed.hash !== powerEffectsHash) throw changed()
+        }
+      }
       const ref = { scope, worldGroupId: channel.worldGroupId, runId: input.runId, candidateEventId, external }
       if (change.kind === 'edit') {
         await updateAgentEventCandidate(candidateEventId, scope.projectId, change.draft, scope, {

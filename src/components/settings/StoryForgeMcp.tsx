@@ -1778,6 +1778,10 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
               {ref.label} · #{ref.id} · {ref.stageId}{ref.workId !== null && (zh ? ` · 作品 #${ref.workId}` : ` · Work #${ref.workId}`)}
             </li>)}</ul>}
         </div>}
+        {!!approval.worldOriginRun.power.facts?.length && <ul aria-label={zh ? '受影响的设定事实' : 'Affected setting facts'}>
+          {approval.worldOriginRun.power.facts.map(fact => <li key={fact.id}>{fact.label} · #{fact.id} · {fact.status === 'stale'
+            ? (zh ? '待复核' : 'Needs review') : (zh ? '来源缺失' : 'Source missing')}</li>)}
+        </ul>}
       </section>}
       {approval.worldOriginRun.text && <pre className="whitespace-pre-wrap">{approval.worldOriginRun.text}</pre>}
       {approval.worldOriginRun.prompt && <details><summary>{zh ? '本次提示词参数和改写' : 'Prompt parameters and overrides'}</summary>
