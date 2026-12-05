@@ -679,6 +679,11 @@ const APPEARANCE_NAMES = {
   language: { zh: '语言', en: 'Language' },
   theme: { zh: '主题外观', en: 'Theme' },
   workspaceOpacity: { zh: '工作区底板不透明度', en: 'Workspace opacity' },
+  editorTypography: { zh: '正文编辑器排版', en: 'Editor typography' },
+  fontFamily: { zh: '正文字体', en: 'Editor font family' },
+  fontSize: { zh: '正文字号', en: 'Editor font size' },
+  lineHeight: { zh: '正文行距', en: 'Editor line spacing' },
+  paragraphSpacing: { zh: '正文段距', en: 'Editor paragraph spacing' },
 }
 const FILE_CHOOSERS = {
   'workshop-package': {
@@ -2460,7 +2465,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       <p>{approval.metadata.description || (zh ? '简介将被清空' : 'The description will be cleared')}</p>
     </div>}
     {approval.appearance && <div className="mt-2 space-y-1 break-words text-sm">
-      <p>{APPEARANCE_NAMES[approval.appearance.setting][zh ? 'zh' : 'en']}</p>
+      <p>{APPEARANCE_NAMES[approval.appearance.typographyProperty ?? approval.appearance.setting][zh ? 'zh' : 'en']}</p>
       <p>{zh ? '当前' : 'Current'} · {approval.appearance.current}</p>
       <p>{zh ? '将改为' : 'Change to'} · {approval.appearance.desired ?? (zh ? '当前主题默认' : 'Theme default')}</p>
     </div>}

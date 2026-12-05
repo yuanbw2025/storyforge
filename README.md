@@ -285,7 +285,7 @@ Windows 请使用 Git for Windows，并选择较短的目录路径。上述克�
 
 原生确认仍在授权的 StoryForge 窗口进行。长任务使用原操作 ID 回读，设备离线时返回不可用。 [MCP 传输规范](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http) · [MCP 授权规范](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization)
 
-本机外观需要单独授权。客户端可以读取当前语言、主题和工作区底板不透明度。每次更改在应用中确认后生效。
+选择 **授权调整本机外观** 后，客户端可以读取当前语言、主题、工作区底板不透明度，以及正文编辑器的字体、字号、行距和段距。每次更改需在 StoryForge 中确认。排版偏好保存在本机，并应用于打开的正文编辑器。
 
 本机模型配置也有单独的授权。从 **授权管理本机模型配置** 可以查看模型、预设、任务路由、容量证据和本机用量。更换连接时在 StoryForge 中填写服务地址和密钥。最小连接测试会向当前服务发送一次固定短句，可能消耗额度。
 

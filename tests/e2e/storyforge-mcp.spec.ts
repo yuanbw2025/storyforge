@@ -1737,7 +1737,7 @@ test('MCP starts and advances each real built-in game edition using the author-a
   } finally { await client.close() }
 })
 
-test('MCP appearance permission only changes the current device settings after exact author approval', async ({ page }) => {
+test('MCP appearance permission only changes the current device settings after exact author approval', async ({ page, baseURL }) => {
   test.setTimeout(120_000)
   await openHome(page)
   const client = await connect(page, '授权调整本机外观')
@@ -1787,12 +1787,67 @@ test('MCP appearance permission only changes the current device settings after e
     const theme = await change('appearance-set-rain-study', 'theme', 'rain-study')
     expect(theme.result?.theme).toBe('rain-study')
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'rain-study')
+
+    const manuscript = '排版是阅读偏好。这句原稿必须保留。'
+    const editor = await page.evaluate(async content => {
+      const workspacePath = '/storyforge/src/lib/workspace/create-workspace.ts'
+      const dbPath = '/storyforge/src/lib/db/schema.ts'
+      const { createWorkspace } = await import(workspacePath) as typeof import('../../src/lib/workspace/create-workspace')
+      const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+      const { scope } = await createWorkspace({ name: 'MCP 排版隔离作品', description: '', genres: [], status: 'drafting', targetWordCount: 1_000 },
+        { kind: 'novel', novelProfile: 'long', importedNovelText: '# 第一章 旧码头\n\n' + content })
+      const row = await db.chapters.where('projectId').equals(scope.projectId).and(candidate => candidate.workId === scope.workId).first()
+      if (!row?.outlineNodeId) throw Error('The native import did not create the test chapter.')
+      return { projectId: scope.projectId, anchor: row.outlineNodeId }
+    }, manuscript)
+    const editorUrl = new URL(`workspace/${editor.projectId}?module=chapters-list&chapter=${editor.anchor}`, baseURL!).href
+    const navigateWithinGrant = (url: string) => page.evaluate(href => {
+      history.replaceState(history.state, '', href)
+      window.dispatchEvent(new PopStateEvent('popstate', { state: history.state }))
+    }, url)
+    await navigateWithinGrant(editorUrl)
+    await expect(page.locator('.tiptap-editor')).toContainText(manuscript)
+    const chooseFontSize = page.getByRole('combobox', { name: '字号', exact: true })
+    const typographyStart = await get()
+    expect(typographyStart.result?.editorTypographyOptions).toMatchObject({ fontSize: expect.arrayContaining([{ label: '20', value: '20px' }]) })
+    const requestFontSize = async (requestKey: string, value: string) => invoke(client, 'device_appearance_set', {
+      requestKey, expectedRevision: (await get()).result?.revision, change: { setting: 'editorTypography', property: 'fontSize', value },
+    })
+    expect((await requestFontSize('editor-size-unsupported', '13px')).state).toBe('invalid_input')
+    const staleFontSize = await requestFontSize('editor-size-stale', '20px')
+    await expect(dialog.getByText('正文字号', { exact: true })).toBeVisible()
+    await expect(chooseFontSize).toHaveValue('')
+    await chooseFontSize.selectOption('14px')
+    await approve()
+    await waitForOperation(client, staleFontSize.operationId!, 'conflict')
+    const newFontSize = await requestFontSize('editor-size-approved', '20px')
+    await approve()
+    const sized = await waitForOperation(client, newFontSize.operationId!, 'committed', 8_000)
+    expect(sized.result).toMatchObject({ typographyProperty: 'fontSize', editorTypography: { fontSize: '20px' }, value: '20px' })
+    await expect(chooseFontSize).toHaveValue('20px')
+    await expect(page.locator('.tiptap-editor')).toHaveCSS('font-size', '20px')
+    await expect(page.locator('.tiptap-editor')).toContainText(manuscript)
+    const defaultFontSize = await requestFontSize('editor-size-default', '')
+    await approve()
+    await waitForOperation(client, defaultFontSize.operationId!, 'committed', 8_000)
+    await expect(chooseFontSize).toHaveValue('')
+    const lineSpacing = await invoke(client, 'device_appearance_set', {
+      requestKey: 'editor-line-spacing', expectedRevision: (await get()).result?.revision,
+      change: { setting: 'editorTypography', property: 'lineHeight', value: '1.5' },
+    })
+    await approve()
+    await waitForOperation(client, lineSpacing.operationId!, 'committed', 8_000)
+    await navigateWithinGrant(new URL('home/settings', baseURL!).href)
+
     const language = await change('appearance-set-english', 'language', 'en')
     expect(language.result?.language).toBe('en')
     await expect(page.getByRole('button', { name: 'Copy MCP JSON', exact: true })).toBeVisible()
     await page.reload()
     await expect(page.getByRole('button', { name: 'Authorize device appearance changes', exact: true })).toBeVisible()
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'rain-study')
+    await page.goto(editorUrl)
+    await expect(page.getByRole('combobox', { name: '行距', exact: true })).toHaveValue('1.5')
+    await expect(page.locator('.tiptap-editor')).toContainText(manuscript)
   } finally {
     await client.close()
   }

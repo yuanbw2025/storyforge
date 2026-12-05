@@ -6,7 +6,7 @@ import { Plugin, PluginKey } from '@tiptap/pm/state'
 import { richEditorExtensionsV1 } from '../../lib/editor/rich-editor-schema'
 import { previewSelectionEditReplacementV1 } from '../../lib/editor/selection-edit-document'
 import { countWords } from '../../lib/utils/html'
-import { loadEditorTypography, saveEditorTypography, applyEditorTypography, type EditorTypography } from '../../lib/editor-typography'
+import { loadEditorTypography, saveEditorTypography, applyEditorTypography, subscribeEditorTypography, type EditorTypography } from '../../lib/editor-typography'
 import {
   filterEditorEntityReferences,
   type EditorEntityReference,
@@ -92,14 +92,17 @@ const RichEditor = forwardRef<RichEditorHandle, Props>(function RichEditor(
 
   // 全局排版偏好(字体/字号/行距/段距):跨章保持、刷新不丢、不写进正文、不移动光标/滚动。
   const [typography, setTypography] = useState<EditorTypography>(loadEditorTypography)
-  useEffect(() => { applyEditorTypography(loadEditorTypography()) }, [])
-  const setTypo = (patch: Partial<EditorTypography>) => {
-    setTypography(prev => {
-      const next = { ...prev, ...patch }
-      saveEditorTypography(next)
-      return next
-    })
-  }
+  useEffect(() => {
+    const refresh = () => {
+      const actual = loadEditorTypography()
+      applyEditorTypography(actual)
+      setTypography(actual)
+    }
+    const unsubscribe = subscribeEditorTypography(refresh)
+    refresh()
+    return unsubscribe
+  }, [])
+  const setTypo = (patch: Partial<EditorTypography>) => saveEditorTypography({ ...loadEditorTypography(), ...patch })
 
   const updatePendingTextStyle = (patch: PendingTextStyle) => {
     const next: PendingTextStyle = {

@@ -194,6 +194,7 @@ type LibraryKind = 'world' | 'longform' | 'short-novel' | 'screenplay' | 'comic'
 export type McpAppearanceChange = { setting: 'language'; value: 'zh-CN' | 'en' }
   | { setting: 'theme'; value: string }
   | { setting: 'workspaceOpacity'; value: number | null }
+  | { setting: 'editorTypography'; property: keyof import('../../src/lib/editor-typography').EditorTypography; value: string }
 type AdaptationTarget = ({ medium: 'screenplay' } & Partial<Pick<ScreenplayTargetSpecV1, 'format' | 'targetMinutesPerEpisode'>> & { episodeCount?: number })
   | ({ medium: 'comic' } & Partial<Omit<ComicTargetSpecV1, 'format' | 'imageCapabilityRequirement'>>)
   | ({ medium: 'motion-drama' } & Partial<Pick<MotionDramaTargetSpecV1, 'episodeCount' | 'targetSecondsPerEpisode' |

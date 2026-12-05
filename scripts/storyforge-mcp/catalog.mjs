@@ -539,6 +539,8 @@ const appearanceChange = z.discriminatedUnion('setting', [
   z.strictObject({ setting: z.literal('language'), value: z.enum(['zh-CN', 'en']) }),
   z.strictObject({ setting: z.literal('theme'), value: z.string().min(1).max(100) }),
   z.strictObject({ setting: z.literal('workspaceOpacity'), value: z.number().int().min(0).max(100).nullable() }),
+  z.strictObject({ setting: z.literal('editorTypography'), property: z.enum(['fontFamily', 'fontSize', 'lineHeight', 'paragraphSpacing']),
+    value: z.string().max(150) }),
 ])
 
 /** @param {readonly string[]} scopes @param {string} title @param {string} description
@@ -927,10 +929,10 @@ const registry = Object.freeze({
     'Ask the author to adopt the native file changes. Choosing files for conflicted documents requires the explicit files-win strategy.',
     { requestKey, expectedPlanHash: hash, strategy: z.enum(['file-changes', 'files-win-conflicts']) }, { destructiveHint: true }),
   storyforge_device_appearance_get: tool(appearance, 'Read the device’s StoryForge appearance',
-    'Read the actual language, active theme, current workspace opacity and available theme choices in the connected StoryForge application.',
+    'Read the actual language, theme, workspace opacity and global editor typography, with the native choices for this StoryForge application.',
     {}, { readOnlyHint: true }),
   storyforge_device_appearance_set: tool(appearance, 'Update a StoryForge appearance preference',
-    'Ask the author to change exactly one preference in the connected application. Use the current appearance revision. Set workspaceOpacity to null to restore the active theme’s default.',
+    'Ask the author to change exactly one preference using the current appearance revision. Use null for the theme opacity default or an empty value for an editor typography default.',
     { requestKey, expectedRevision: hash, change: appearanceChange }, { destructiveHint: true }),
   storyforge_device_model_config_get: tool(modelConfig, 'Inspect StoryForge model preferences',
     'Read model identities, preset references, task routing, embedding status, and the current revision. Credential values and private endpoints stay in StoryForge.',

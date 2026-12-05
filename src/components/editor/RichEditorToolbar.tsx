@@ -14,35 +14,7 @@ import {
   Strikethrough,
   Undo2,
 } from 'lucide-react'
-import type { EditorTypography } from '../../lib/editor-typography'
-
-const FONT_FAMILY_OPTIONS = [
-  { label: '默认正文', value: '', preview: 'var(--font-serif)' },
-  { label: '宋体', value: '"SimSun", "Songti SC", "Noto Serif CJK SC", serif', preview: '"SimSun", "Songti SC", serif' },
-  { label: '黑体', value: '"SimHei", "Microsoft YaHei", "PingFang SC", "Heiti SC", sans-serif', preview: '"SimHei", "Microsoft YaHei", sans-serif' },
-  { label: '仿宋', value: '"FangSong", "FangSong_GB2312", "STFangsong", serif', preview: '"FangSong", "STFangsong", serif' },
-  { label: '楷体', value: '"KaiTi", "Kaiti SC", "STKaiti", serif', preview: '"KaiTi", "Kaiti SC", serif' },
-  { label: '微软雅黑', value: '"Microsoft YaHei", "PingFang SC", sans-serif', preview: '"Microsoft YaHei", "PingFang SC", sans-serif' },
-] as const
-
-const FONT_SIZE_OPTIONS = ['12px', '14px', '16px', '18px', '20px', '22px', '24px', '28px', '32px'] as const
-const LINE_HEIGHT_OPTIONS = [
-  { label: '默认行距', value: '' },
-  { label: '1.0', value: '1' },
-  { label: '1.15', value: '1.15' },
-  { label: '1.5', value: '1.5' },
-  { label: '2.0', value: '2' },
-  { label: '2.5', value: '2.5' },
-  { label: '3.0', value: '3' },
-] as const
-const PARAGRAPH_SPACING_OPTIONS = [
-  { label: '默认段距', value: '' },
-  { label: '无段距', value: '0' },
-  { label: '0.5行', value: '0.5em' },
-  { label: '1行', value: '1em' },
-  { label: '1.5行', value: '1.5em' },
-  { label: '2行', value: '2em' },
-] as const
+import { EDITOR_TYPOGRAPHY_OPTIONS, type EditorTypography } from '../../lib/editor-typography'
 
 const TEXT_COLOR_PRESETS = [
   { label: '正文', value: 'var(--editor-ink-primary)' },
@@ -140,25 +112,24 @@ export default function RichEditorToolbar({
       <select aria-label="字体" value={typography.fontFamily}
         onChange={event => onTypographyChange({ fontFamily: event.target.value })}
         className={`${selectCls} w-32`} title="字体(全局·跨章保持)">
-        {FONT_FAMILY_OPTIONS.map(option => (
+        {EDITOR_TYPOGRAPHY_OPTIONS.fontFamily.map(option => (
           <option key={option.label} value={option.value} style={{ fontFamily: option.preview }}>{option.label}</option>
         ))}
       </select>
       <select aria-label="字号" value={typography.fontSize}
         onChange={event => onTypographyChange({ fontSize: event.target.value })}
         className={`${selectCls} w-20`} title="字号(全局·跨章保持)">
-        <option value="">默认</option>
-        {FONT_SIZE_OPTIONS.map(size => <option key={size} value={size}>{Number.parseInt(size, 10)}</option>)}
+        {EDITOR_TYPOGRAPHY_OPTIONS.fontSize.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
       </select>
       <select aria-label="行距" value={typography.lineHeight}
         onChange={event => onTypographyChange({ lineHeight: event.target.value })}
         className={`${selectCls} w-24`} title="行距(全局·跨章保持)">
-        {LINE_HEIGHT_OPTIONS.map(option => <option key={option.label} value={option.value}>{option.label}</option>)}
+        {EDITOR_TYPOGRAPHY_OPTIONS.lineHeight.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
       </select>
       <select aria-label="段距" value={typography.paragraphSpacing}
         onChange={event => onTypographyChange({ paragraphSpacing: event.target.value })}
         className={`${selectCls} w-24`} title="段距(全局·跨章保持)">
-        {PARAGRAPH_SPACING_OPTIONS.map(option => <option key={option.label} value={option.value}>{option.label}</option>)}
+        {EDITOR_TYPOGRAPHY_OPTIONS.paragraphSpacing.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
       </select>
       <div className="flex items-center gap-1 rounded-md border border-border bg-bg-surface px-1.5 py-1" title="字色">
         <Palette className="h-3.5 w-3.5 text-text-muted" />
