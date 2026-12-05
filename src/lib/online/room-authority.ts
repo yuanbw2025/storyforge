@@ -131,6 +131,30 @@ export interface OnlineRoomCommandEvidenceV1 {
   resultingStateHash: string;
 }
 
+export type OnlineRoomSeatSetupModeV1 = 'create' | 'join' | 'resume';
+
+export interface OnlineRoomSeatSetupRequestV1 {
+  requestId: string;
+  proof: string;
+}
+
+export interface OnlineRoomSeatSetupEvidenceV1 {
+  requestId: string;
+  mode: OnlineRoomSeatSetupModeV1;
+  outcome: 'created' | 'joined' | 'resumed';
+  memberId: string;
+  acceptedCursor: number;
+}
+
+interface StoredSeatSetupV1 {
+  kind: 'seat-setup';
+  evidence: OnlineRoomSeatSetupEvidenceV1;
+  proofHash: string;
+  inputHash: string;
+}
+
+type StoredRoomReceiptV1 = { fingerprint: string; receipt: OnlineRoomCommandReceiptV1 } | StoredSeatSetupV1;
+
 interface StoredRoomEventV1 extends OnlineRoomDomainEventV1 {
   sequence: number;
   createdAt: number;
@@ -173,9 +197,7 @@ export interface OnlineRoomSnapshotV1 {
   members: StoredMemberV1[];
   invites: StoredInviteV1[];
   events: StoredRoomEventV1[];
-  receipts: Array<
-    [string, { fingerprint: string; receipt: OnlineRoomCommandReceiptV1 }]
-  >;
+  receipts: Array<[string, StoredRoomReceiptV1]>;
   rateWindows: Array<[string, number[]]>;
   /** Optional only for reading snapshots created before two-party GM transfer existed. */
   pendingGmTransfer?: StoredGmTransferV1 | null;
@@ -199,10 +221,7 @@ interface LocalRoomStateV1 {
   members: Map<string, StoredMemberV1>;
   invites: Map<string, StoredInviteV1>;
   events: StoredRoomEventV1[];
-  receipts: Map<
-    string,
-    { fingerprint: string; receipt: OnlineRoomCommandReceiptV1 }
-  >;
+  receipts: Map<string, StoredRoomReceiptV1>;
   rateWindows: Map<string, number[]>;
   pendingGmTransfer: StoredGmTransferV1 | null;
 }
@@ -450,10 +469,7 @@ export class AuthoritativeOnlineRoomV1 {
   private readonly members = new Map<string, StoredMemberV1>();
   private readonly invites = new Map<string, StoredInviteV1>();
   private readonly events: StoredRoomEventV1[] = [];
-  private readonly receipts = new Map<
-    string,
-    { fingerprint: string; receipt: OnlineRoomCommandReceiptV1 }
-  >();
+  private readonly receipts = new Map<string, StoredRoomReceiptV1>();
   private readonly rateWindows = new Map<string, number[]>();
   private pendingGmTransfer: StoredGmTransferV1 | null = null;
   private mutationTail: Promise<void> = Promise.resolve();
@@ -484,6 +500,7 @@ export class AuthoritativeOnlineRoomV1 {
     gmAuthToken?: string;
     /** Hosted identity binding; omitted by local and anonymous rooms. */
     gmPrincipalBinding?: string;
+    seatSetup?: OnlineRoomSeatSetupRequestV1;
     adapter: OnlineRoomDomainAdapterV1;
     now?: () => number;
     rateLimit?: { commands: number; windowMs: number };
@@ -523,6 +540,11 @@ export class AuthoritativeOnlineRoomV1 {
             ),
           }),
     };
+    if (input.seatSetup && !member.principalHash) fail('protocol', '房间创建回执需要托管账号身份');
+    const creation = await room.prepareSeatSetup(input.seatSetup, 'create', 'created', member, {
+      roomId: room.roomId, releaseHash: room.releaseHash, displayName: member.displayName,
+    });
+    room.commitSeatSetup(creation);
     room.members.set(member.memberId, member);
     await room.persistNewRoom();
     const publicMember = room.publicMember(member);
@@ -535,7 +557,7 @@ export class AuthoritativeOnlineRoomV1 {
    * registry must first authenticate the account and deterministically issue
    * the same opaque credential for the exact original create request.
    */
-  async resumeGmWithCredential(authToken: string): Promise<{
+  async resumeGmWithCredential(authToken: string, seatSetup?: OnlineRoomSeatSetupRequestV1): Promise<{
     member: OnlineRoomMemberV1;
     authToken: string;
     cursor: number;
@@ -548,6 +570,9 @@ export class AuthoritativeOnlineRoomV1 {
       );
       if (!gm || gm.tokenHash !== presented)
         fail("unauthorized", "主持凭据不属于该房间");
+      if (seatSetup && (await this.matchSeatSetup(gm, seatSetup))?.mode !== 'create') {
+        fail('request_conflict', '当前房间未记录这次创建审核');
+      }
       gm.connected = true;
       gm.lastSeenAt = this.now();
       return {
@@ -752,6 +777,7 @@ export class AuthoritativeOnlineRoomV1 {
     /** Hosted account join. Both values must be supplied together. */
     principalBinding?: string;
     memberAuthToken?: string;
+    seatSetup?: OnlineRoomSeatSetupRequestV1;
   }): Promise<{
     member: OnlineRoomMemberV1;
     authToken: string;
@@ -774,6 +800,10 @@ export class AuthoritativeOnlineRoomV1 {
         input.memberAuthToken == null
           ? null
           : text(input.memberAuthToken, "memberAuthToken", 500);
+      if (input.seatSetup && !principalHash) fail('protocol', '房间加入回执需要托管账号身份');
+      const setupInput = input.seatSetup ? { inviteId: key(input.inviteId, 'inviteId'),
+        inviteHash: await hashCanonicalValue(text(input.inviteToken, 'inviteToken', 500)),
+        displayName: text(input.displayName, 'displayName', 100) } : null;
       if (principalHash && suppliedAuthToken) {
         const existing = [...this.members.values()].find(
           (member) => member.principalHash === principalHash,
@@ -783,8 +813,10 @@ export class AuthoritativeOnlineRoomV1 {
           if (!this.memberAcceptsTokenHash(existing, presented)) {
             fail("unauthorized", "账号已绑定房间席位，但恢复凭据无效");
           }
+          const setup = await this.prepareSeatSetup(input.seatSetup, 'join', 'resumed', existing, setupInput);
           existing.connected = true;
           existing.lastSeenAt = this.now();
+          this.commitSeatSetup(setup);
           return {
             member: this.publicMember(existing),
             authToken: suppliedAuthToken,
@@ -824,6 +856,8 @@ export class AuthoritativeOnlineRoomV1 {
         tokenHash: await hashCanonicalValue(authToken),
         ...(principalHash ? { principalHash } : {}),
       };
+      const setup = await this.prepareSeatSetup(input.seatSetup, 'join', 'joined', member, setupInput);
+      this.commitSeatSetup(setup);
       this.members.set(member.memberId, member);
       invite.remainingUses -= 1;
       const publicMember = this.publicMember(member);
@@ -839,6 +873,7 @@ export class AuthoritativeOnlineRoomV1 {
   async resumeMemberByPrincipal(input: {
     principalBinding: string;
     memberAuthToken: string;
+    seatSetup?: OnlineRoomSeatSetupRequestV1;
   }): Promise<{
     member: OnlineRoomMemberV1;
     authToken: string;
@@ -854,18 +889,60 @@ export class AuthoritativeOnlineRoomV1 {
       if (!member) fail("room_not_found", "账号尚未绑定该房间席位");
       const authToken = text(input.memberAuthToken, "memberAuthToken", 500);
       const tokenHash = await hashCanonicalValue(authToken);
+      const setup = await this.prepareSeatSetup(input.seatSetup, 'resume', 'resumed', member, { memberId: member.memberId });
       if (!this.memberAcceptsTokenHash(member, tokenHash)) {
         const hashes = [...(member.secondaryTokenHashes ?? []), tokenHash];
         member.secondaryTokenHashes = [...new Set(hashes)].slice(-4);
       }
       member.connected = true;
       member.lastSeenAt = this.now();
+      this.commitSeatSetup(setup);
       return {
         member: this.publicMember(member),
         authToken,
         cursor: this.sequence,
       };
     });
+  }
+
+  private async prepareSeatSetup(request: OnlineRoomSeatSetupRequestV1 | undefined, mode: OnlineRoomSeatSetupModeV1,
+    outcome: OnlineRoomSeatSetupEvidenceV1['outcome'], member: StoredMemberV1, input: unknown): Promise<StoredSeatSetupV1 | undefined> {
+    if (!request) return undefined;
+    const requestId = key(request.requestId, 'requestId');
+    const proofHash = await hashCanonicalValue(sha(request.proof, 'setupProof'));
+    const inputHash = await hashCanonicalValue(input);
+    const stored = this.receipts.get(`setup:${requestId}`);
+    if (stored) {
+      if (!('kind' in stored) || stored.evidence.memberId !== member.memberId || stored.evidence.mode !== mode ||
+        stored.proofHash !== proofHash || stored.inputHash !== inputHash) {
+        fail('request_conflict', '房间连接请求编号已用于其他审核或席位');
+      }
+      return undefined;
+    }
+    return { kind: 'seat-setup', evidence: { requestId, mode, outcome, memberId: member.memberId, acceptedCursor: this.sequence }, proofHash, inputHash };
+  }
+
+  private commitSeatSetup(receipt?: StoredSeatSetupV1) {
+    if (receipt) this.receipts.set(`setup:${receipt.evidence.requestId}`, receipt);
+  }
+
+  async readSeatSetupEvidence(input: OnlineRoomSeatSetupRequestV1 & { memberId: string; authToken: string }): Promise<OnlineRoomSeatSetupEvidenceV1 | null> {
+    return this.withRoomLock(async () => {
+      const latest = await this.readNewerSnapshot();
+      const member = await this.authenticate(input.memberId, input.authToken, latest?.members);
+      return await this.matchSeatSetup(member, input, latest) ?? null;
+    });
+  }
+
+  private async matchSeatSetup(member: StoredMemberV1, input: OnlineRoomSeatSetupRequestV1, snapshot?: OnlineRoomSnapshotV1) {
+    const receipt = this.readStoredReceipt(`setup:${key(input.requestId, 'requestId')}`, snapshot);
+    if (!receipt || !('kind' in receipt) || receipt.evidence.memberId !== member.memberId ||
+      receipt.proofHash !== await hashCanonicalValue(sha(input.proof, 'setupProof'))) return undefined;
+    return structuredClone(receipt.evidence);
+  }
+
+  private readStoredReceipt(id: string, snapshot?: OnlineRoomSnapshotV1) {
+    return snapshot ? snapshot.receipts.find(([receiptId]) => receiptId === id)?.[1] : this.receipts.get(id);
   }
 
   async submit(
@@ -889,7 +966,7 @@ export class AuthoritativeOnlineRoomV1 {
       const receiptKey = `${member.memberId}\u0000${command.requestId}`;
       const prior = this.receipts.get(receiptKey);
       if (prior) {
-        if (prior.fingerprint !== fingerprint)
+        if (!('receipt' in prior) || prior.fingerprint !== fingerprint)
           fail("request_conflict", "requestId 已被不同命令使用");
         return { ...structuredClone(prior.receipt), duplicate: true };
       }
@@ -940,8 +1017,8 @@ export class AuthoritativeOnlineRoomV1 {
       const latest = await this.readNewerSnapshot();
       const member = await this.authenticate(input.memberId, input.authToken, latest?.members);
       const receiptKey = `${member.memberId}\u0000${key(input.requestId, 'requestId')}`;
-      const stored = latest ? latest.receipts.find(([id]) => id === receiptKey)?.[1] : this.receipts.get(receiptKey);
-      if (!stored) return null;
+      const stored = this.readStoredReceipt(receiptKey, latest);
+      if (!stored || !('receipt' in stored)) return null;
       const { requestId, acceptedSequence, event } = stored.receipt;
       return { requestId, acceptedSequence, eventType: event.eventType, resultingStateHash: event.resultingStateHash };
     });
@@ -1455,6 +1532,20 @@ export async function verifyOnlineRoomSnapshotV1(
     );
   }
   const transfer = snapshot.pendingGmTransfer;
+  const setupIds = new Set<string>();
+  for (const [id, proof] of snapshot.receipts) {
+    if (!('kind' in proof)) continue;
+    const { mode, outcome, requestId, memberId, acceptedCursor } = proof.evidence;
+    const validOutcome = mode === 'create' ? outcome === 'created' : mode === 'join'
+      ? outcome === 'joined' || outcome === 'resumed' : mode === 'resume' && outcome === 'resumed';
+    if (proof.kind !== 'seat-setup' || !validOutcome || id !== `setup:${requestId}` || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/.test(requestId) ||
+      setupIds.has(id) || !snapshot.members.some(member => member.memberId === memberId && member.principalHash) ||
+      !/^[0-9a-f]{64}$/.test(proof.proofHash) || !/^[0-9a-f]{64}$/.test(proof.inputHash) ||
+      !Number.isInteger(acceptedCursor) || acceptedCursor < 0 || acceptedCursor > snapshot.sequence) {
+      fail('snapshot_corrupt', '房间连接回执无效');
+    }
+    setupIds.add(id);
+  }
   for (const invite of snapshot.invites) {
     if (invite.reviewed && (!/^invite\.reviewed\.[0-9a-f]{64}$/.test(invite.inviteId) ||
       !/^[0-9a-f]{64}$/.test(invite.reviewed.fingerprint) || !/^[0-9a-f]{64}$/.test(invite.tokenHash) ||

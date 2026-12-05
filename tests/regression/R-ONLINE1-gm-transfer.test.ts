@@ -132,6 +132,57 @@ async function table(input: {
 }
 
 describe("PLATFORM-1B · two-party GM handover", () => {
+  it('keeps hosted create, join and resume receipts with the original authenticated seats across restore', async () => {
+    const now = () => 1_900_000_000_000;
+    const persistence = new MemoryRoomStore();
+    const created = { requestId: 'create.fixture-original', proof: 'c'.repeat(64) };
+    const { room, gm } = await AuthoritativeOnlineRoomV1.create({ roomId: 'room.setup-proof', releaseHash: 'a'.repeat(64),
+      gmDisplayName: '原主持', gmPrincipalBinding: 'account.host', gmAuthToken: 'fixture.host.key',
+      seatSetup: created, adapter: adapter(), now, persistence });
+    expect(gm.member).not.toHaveProperty('seatSetupReceipts');
+    const restored = await AuthoritativeOnlineRoomV1.restore({ roomId: room.roomId, adapter: adapter(), now, persistence });
+    const gmOwner = { memberId: gm.member.memberId, authToken: gm.authToken };
+    expect(await restored.readSeatSetupEvidence({ ...gmOwner, ...created })).toEqual({ requestId: created.requestId,
+      mode: 'create', outcome: 'created', memberId: gm.member.memberId, acceptedCursor: 0 });
+    expect((await restored.resumeGmWithCredential(gm.authToken, created)).member.memberId).toBe(gm.member.memberId);
+    await expect(restored.resumeGmWithCredential(gm.authToken, { ...created, proof: 'b'.repeat(64) })).rejects.toMatchObject({ code: 'request_conflict' });
+
+    const gmCredentials = { gmMemberId: gm.member.memberId, gmAuthToken: gm.authToken };
+    const invite = await restored.issueInvite({ ...gmCredentials, role: 'player', actorKey: 'actor.detective', expiresAt: now() + 60_000 });
+    const joined = { requestId: 'join.fixture-original', proof: 'd'.repeat(64) };
+    const admission = { ...invite, displayName: '隔离玩家', principalBinding: 'account.player', memberAuthToken: 'fixture.player.key', seatSetup: joined };
+    persistence.failNext = true;
+    await expect(restored.join(admission)).rejects.toMatchObject({ code: 'persistence_conflict' });
+    expect(persistence.snapshots.get(room.roomId)?.members).toHaveLength(1);
+    const player = await restored.join(admission);
+    expect((await restored.join(admission)).member.memberId).toBe(player.member.memberId);
+    const playerOwner = { memberId: player.member.memberId, authToken: player.authToken };
+    expect(await restored.readSeatSetupEvidence({ ...playerOwner, ...joined })).toMatchObject({ mode: 'join', outcome: 'joined' });
+    expect(await restored.readSeatSetupEvidence({ ...gmOwner, ...joined })).toBeNull();
+    expect(await restored.readSeatSetupEvidence({ ...playerOwner, ...joined, proof: 'b'.repeat(64) })).toBeNull();
+    await expect(restored.join({ ...admission, displayName: '不同的审核名' })).rejects.toMatchObject({ code: 'request_conflict' });
+    const another = await restored.issueInvite({ ...gmCredentials, role: 'spectator', expiresAt: now() + 60_000 });
+    await expect(restored.join({ ...admission, ...another, principalBinding: 'account.other', memberAuthToken: 'fixture.other.key' }))
+      .rejects.toMatchObject({ code: 'request_conflict' });
+    expect(persistence.snapshots.get(room.roomId)?.invites.find(row => row.inviteId === another.inviteId)?.remainingUses).toBe(1);
+
+    const resumed = { requestId: 'resume.fixture-original', proof: 'e'.repeat(64) };
+    const nextCredential = await restored.resumeMemberByPrincipal({ principalBinding: admission.principalBinding,
+      memberAuthToken: 'fixture.player.rotated', seatSetup: resumed });
+    expect(nextCredential.member.memberId).toBe(player.member.memberId);
+    const restoredAgain = await AuthoritativeOnlineRoomV1.restore({ roomId: room.roomId, adapter: adapter(), now, persistence });
+    const current = { memberId: nextCredential.member.memberId, authToken: nextCredential.authToken };
+    expect(await restoredAgain.readSeatSetupEvidence({ ...current, ...resumed })).toMatchObject({ mode: 'resume', outcome: 'resumed' });
+    expect(await restoredAgain.readSeatSetupEvidence({ ...current, ...joined })).toMatchObject({ mode: 'join', outcome: 'joined' });
+    const stored = persistence.snapshots.get(room.roomId)!;
+    expect(stored.members.every(member => !('seatSetupReceipts' in member))).toBe(true);
+    expect(stored.receipts.map(([id]) => id)).toEqual(expect.arrayContaining([`setup:${created.requestId}`, `setup:${joined.requestId}`, `setup:${resumed.requestId}`]));
+    const snapshot = JSON.stringify(stored);
+    for (const value of [created.proof, joined.proof, resumed.proof, invite.inviteToken, player.authToken, nextCredential.authToken]) {
+      expect(snapshot).not.toContain(value);
+    }
+  });
+
   it('recovers only the original reviewed invitation and keeps custody through restore and handover', async () => {
     let now = 1_900_000_000_000;
     const clock = () => now;

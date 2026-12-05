@@ -26,7 +26,7 @@ import {
   OnlineRoomClientV1,
   type OnlineRoomClientProjectionV1,
 } from "../../lib/online/room-client";
-import type { OnlineRoomManagementReviewV1, OnlineRoomMemberV1 } from "../../lib/online/room-authority";
+import type { OnlineRoomManagementReviewV1, OnlineRoomMemberV1, OnlineRoomSeatSetupRequestV1 } from "../../lib/online/room-authority";
 import { readPendingGmTransfer, type OnlineRoomInvitationAction, type OnlineRoomInvitationResult, type OnlineRoomManagementAction, type OnlineRoomManagementResult } from '../../lib/online/room-management';
 import { parseOnlineTtrpgRoomProjectionV1 } from "../../lib/online/ttrpg-projection";
 import { hashCanonicalValueInTransactionV1 } from '../../lib/agent/run/hash';
@@ -321,7 +321,7 @@ export default function TtrpgOnlineRoomPanel(props: {
       selectedCharacterKeys, ready, revision, requestId };
   }
 
-  async function connectFromForm(review: OnlineRoomSetupReview, assertMaySend?: () => void) {
+  async function connectFromForm(review: OnlineRoomSetupReview, assertMaySend?: () => void, setupProof?: string) {
     const current = reviewSetup(review.mode);
     if (!transport || !capabilityDecision.enabled || !current.ready || current.revision !== review.revision || current.requestId !== review.requestId) {
       throw new Error('在线房间资料已变化，请重新核对。');
@@ -330,15 +330,20 @@ export default function TtrpgOnlineRoomPanel(props: {
     const credentials = review.mode === 'create' ? await transport.createRoom({
       requestId: review.requestId, roomId: review.roomId, releaseHash: review.releaseHash,
       selectedCharacterKeys: [...review.selectedCharacterKeys], creatorAccessToken, gmDisplayName: review.displayName,
+      ...(setupProof ? { setupProof } : {}),
     }) : review.mode === 'join' ? await transport.joinAuthenticatedRoom({
       requestId: review.requestId, roomId: review.roomId, inviteId: inviteId.trim(), inviteToken,
       memberAccessToken: creatorAccessToken, displayName: review.displayName,
-    }) : await transport.resumeAuthenticatedRoom({ roomId: review.roomId, memberAccessToken: creatorAccessToken });
+      ...(setupProof ? { setupProof } : {}),
+    }) : await transport.resumeAuthenticatedRoom({ roomId: review.roomId, memberAccessToken: creatorAccessToken,
+      ...(setupProof ? { seatSetup: { requestId: review.requestId, proof: setupProof } } : {}) });
     if (credentials.roomId !== review.roomId || credentials.releaseHash !== review.releaseHash) {
       throw new Error('托管服务返回了其他房间或发行版本。');
     }
+    const resumedHandoff = review.mode === 'resume' && props.initialHandoff?.roomId === review.roomId &&
+      props.initialHandoff.memberAccessToken === creatorAccessToken;
     setCreatorAccessToken('');
-    if (review.mode === 'join') {
+    if (review.mode === 'join' || resumedHandoff) {
       setInviteToken('');
       props.onInitialHandoffConsumed?.();
     }
@@ -454,6 +459,16 @@ export default function TtrpgOnlineRoomPanel(props: {
     return credentialsRef.current === credentials ? evidence : null;
   }
 
+  async function readRoomSeatSetupEvidence(request: OnlineRoomSeatSetupRequestV1, assertMaySend: () => void) {
+    const credentials = credentialsRef.current;
+    if (!transport?.readSeatSetupEvidence || !credentials) return null;
+    assertMaySend();
+    const evidence = await transport.readSeatSetupEvidence({ roomId: credentials.roomId, memberId: credentials.member.memberId,
+      authToken: credentials.authToken, ...request });
+    assertMaySend();
+    return credentialsRef.current === credentials ? evidence : null;
+  }
+
   useEffect(() => {
     if (snapshot?.member?.role === 'gm') return;
     setIssuedInvite(null);
@@ -468,7 +483,7 @@ export default function TtrpgOnlineRoomPanel(props: {
       listMembers: authorize => performOperation(() => listRoomMembers(authorize)),
       manage: (action, review, authorize) => performOperation(() => manageRoom(action, review, authorize)),
       readInvitation: readRoomInvitation,
-      connect: (review, authorize) => performOperation(() => connectFromForm(review, authorize)),
+      connect: (review, authorize, proof) => performOperation(() => connectFromForm(review, authorize, proof)),
       submit: input => performOperation(async () => {
         const client = clientRef.current;
         if (!client) throw new Error('请先连接在线房间。');
@@ -477,6 +492,7 @@ export default function TtrpgOnlineRoomPanel(props: {
       }),
       readReceipt: id => clientRef.current?.readReceipt(id) ?? null,
       readCommandEvidence: readRoomCommandEvidence,
+      readSeatSetupEvidence: readRoomSeatSetupEvidence,
       resume: authorize => performOperation(() => recoverRoom(authorize)),
       disconnect: authorize => performOperation(() => leaveRoom(authorize)),
     };
@@ -492,9 +508,10 @@ export default function TtrpgOnlineRoomPanel(props: {
       listMembers: authorize => latestRoomPort.current!.listMembers(authorize),
       manage: (action, review, authorize) => latestRoomPort.current!.manage(action, review, authorize),
       readInvitation: (requestId, action, authorize) => latestRoomPort.current!.readInvitation(requestId, action, authorize),
-      connect: (review, authorize) => latestRoomPort.current!.connect(review, authorize),
+      connect: (review, authorize, proof) => latestRoomPort.current!.connect(review, authorize, proof),
       submit: input => latestRoomPort.current!.submit(input), readReceipt: id => latestRoomPort.current!.readReceipt(id),
       readCommandEvidence: (id, authorize) => latestRoomPort.current!.readCommandEvidence(id, authorize),
+      readSeatSetupEvidence: (request, authorize) => latestRoomPort.current!.readSeatSetupEvidence(request, authorize),
       resume: authorize => latestRoomPort.current!.resume(authorize), disconnect: authorize => latestRoomPort.current!.disconnect(authorize),
     });
   }, [mayRegister, onlineBindingKey, projectId, worldId, workId, props.sessionId, props.releaseHash, transport]);

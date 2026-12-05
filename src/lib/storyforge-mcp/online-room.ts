@@ -31,7 +31,7 @@ export interface McpOnlineRoomGrant extends Target {
 }
 
 export type McpOnlineRoomOperation =
-  | { kind: 'setup'; requestId: string; mode: Connect['mode']; target: Target }
+  | { kind: 'setup'; requestId: string; mode: Connect['mode']; target: Target; setup?: { scopeKey: string; proof: string } }
   | { kind: 'command'; requestId: string; command: Command['kind']; memberId: string; target: Target }
   | { kind: 'management'; requestId: string; action: Manage['action']; cursor: number; memberId: string; target: Target }
 
@@ -99,15 +99,28 @@ async function authorizedRoom(auth: McpAuthorization, target: Target, allowChang
   return assertRoom(auth, target, allowChangedRole)
 }
 
+function describeRoomOwner(grant: McpOnlineRoomGrant, port: MountedOnlineRoom) {
+  return { accountId: readMcpAccount().id, workspaceUid: grant.workspaceUid, scope: grant.scope,
+    releaseHash: grant.releaseHash, roomId: grant.roomId, sessionId: grant.sessionId, authority: port.authorityKey }
+}
+
 export async function readMcpOnlineRoomJournalScope(auth: McpAuthorization, target: Target | undefined = auth.onlineRoom, allowChangedRole = false) {
   if (!target) throw mcpUnavailable()
   const { grant, port, current } = await authorizedRoom(auth, target, allowChangedRole)
   if (!current.member || !port.authorityKey) return undefined
-  const owner = { accountId: readMcpAccount().id, workspaceUid: grant.workspaceUid, scope: grant.scope,
-    releaseHash: grant.releaseHash, roomId: grant.roomId, sessionId: grant.sessionId, authority: port.authorityKey, memberId: current.member.memberId }
+  const owner = { ...describeRoomOwner(grant, port), memberId: current.member.memberId }
   const key = 'online-room-seat:' + await hashCanonicalValue(owner)
   assertRoom(auth, target, allowChangedRole)
   return key
+}
+
+export async function readMcpOnlineRoomSetupScope(auth: McpAuthorization, target: Target | undefined = auth.onlineRoom) {
+  if (!target) throw mcpUnavailable()
+  const { grant, port } = await authorizedRoom(auth, target)
+  if (!port.authorityKey) return undefined
+  const owner = await hashCanonicalValue(describeRoomOwner(grant, port))
+  assertRoom(auth, target)
+  return owner
 }
 
 export function isMcpRoomAcceptance(operation?: McpOnlineRoomOperation) {
@@ -158,12 +171,25 @@ export async function connectMcpOnlineRoom(auth: McpAuthorization, args: Connect
   if (current.revision !== review.revision || current.requestId !== review.requestId) throw changed()
   const { port, grant } = assertRoom(auth, args)
   const target = { sessionId: args.sessionId, roomId: args.roomId }
-  await record({ kind: 'setup', requestId: review.requestId, mode: args.mode, target })
-  await port.connect(review, () => { assertRoom(auth, args) }).catch(error => {
+  const scopeKey = await readMcpOnlineRoomSetupScope(auth, target)
+  const setup = scopeKey ? { scopeKey, proof: await hashCanonicalValue({ request: review.requestId, random: crypto.randomUUID() }) } : undefined
+  await record({ kind: 'setup', requestId: review.requestId, mode: args.mode, target, setup })
+  try {
+    await port.connect(review, () => { assertRoom(auth, args) }, setup?.proof)
+  } catch (error) {
     const confirmed = port.read().member
-    if (!confirmed || readMountedOnlineRoom(grant.bindingKey) !== port) throw error
-    // The native hosted service gave the panel this member even if the initial projection failed.
-  })
+    if (!confirmed || readMountedOnlineRoom(grant.bindingKey) !== port) {
+      if (!(error instanceof OnlineRoomTransportErrorV1)) throw error
+      const status = error.status
+      if (status === 401 || status === 403 || status === 404) throw mcpUnavailable()
+      if (status === 409) throw new McpActionError('conflict', 'The native service refused this room or seat request.')
+      if (status != null && status >= 400 && status < 500 && status !== 408) {
+        throw new McpActionError('invalid_input', 'The native room gateway refused the reviewed connection.')
+      }
+      return { state: 'needs_verification', result: { ...target, mode: args.mode },
+        message: 'Restore your account seat in StoryForge, authorize it again, and check this original operation.' }
+    }
+  }
   const opened = port.read()
   if (!opened.member || opened.roomId !== grant.roomId) throw new Error('Verify the original room connection before retrying.')
   grant.memberId = opened.member.memberId
@@ -322,7 +348,15 @@ export async function manageMcpOnlineRoom(auth: McpAuthorization, input: Manage,
 export async function recoverMcpOnlineOperation(auth: McpAuthorization, operation: McpOnlineRoomOperation) {
   const accepting = isMcpRoomAcceptance(operation)
   const { port, current } = await authorizedRoom(auth, operation.target, accepting)
-  if (operation.kind === 'setup' && current.member) return { requestId: operation.requestId, ...describeRoom(port, current) }
+  if (operation.kind === 'setup') {
+    if (!current.member) return
+    if (!operation.setup) return { requestId: operation.requestId, ...describeRoom(port, current) }
+    if (await readMcpOnlineRoomSetupScope(auth, operation.target) !== operation.setup.scopeKey) return
+    const proof = await port.readSeatSetupEvidence({ requestId: operation.requestId, proof: operation.setup.proof }, () => { assertRoom(auth, operation.target) })
+    const binding = assertRoom(auth, operation.target)
+    if (proof?.mode !== operation.mode || proof.memberId !== binding.current.member?.memberId) return
+    return { ...describeRoom(port, binding.current), ...proof }
+  }
   if (operation.kind === 'command' && current.member?.memberId === operation.memberId) {
     const receipt = port.readReceipt(operation.requestId)
     if (receipt) return showReceipt(receipt, current)

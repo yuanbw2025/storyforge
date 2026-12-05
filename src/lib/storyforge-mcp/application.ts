@@ -44,7 +44,7 @@ import type { DetailedSceneReview } from './scene-outline'
 import type { PreparedMcpWorldPackage } from './world-sharing'
 import type { PreparedMcpWorkspacePackage } from './workspace-package'
 import type { prepareMcpWorldviewGeneration } from './worldview'
-import { getOrStartMcpReceipt, mcpReceiptResult, readMcpReceipt, readMcpReceiptByRequest, updateMcpReceipt, type McpReceipt, type McpResult } from './receipts'
+import { getOrStartMcpReceipt, mcpReceiptResult, readMcpOnlineRoomSetupReceipt, readMcpReceipt, readMcpReceiptByRequest, updateMcpReceipt, type McpReceipt, type McpResult } from './receipts'
 import {
   ensureMapRevision, nativeMapRun, readMcpMap, readMcpMapNode, readNativeMapCandidate, worldMapMcpPath,
 } from './world-map'
@@ -2199,8 +2199,17 @@ export class McpApplication {
 
   private async getOperation(id: string): Promise<McpResult> {
     const row = await this.findOperation(id)
-    if (!row) throw mcpUnavailable()
-    return this.inspect(row)
+    if (row) return this.inspect(row)
+    if (!this.auth.onlineRoom?.memberId) throw mcpUnavailable()
+    const { readMcpOnlineRoomSetupScope, recoverMcpOnlineOperation } = await import('./online-room')
+    const owner = await readMcpOnlineRoomSetupScope(this.auth)
+    const setup = owner && await readMcpOnlineRoomSetupReceipt(id, owner)
+    if (!setup || setup.nativeOnlineRoom?.kind !== 'setup') throw mcpUnavailable()
+    const actual = await recoverMcpOnlineOperation(this.auth, setup.nativeOnlineRoom).catch(() => undefined)
+    if (!actual) throw mcpUnavailable()
+    if (setup.state !== 'committed') await updateMcpReceipt({ id, scopeKey: setup.scopeKey, expectedState: setup.state,
+      patch: { state: 'committed', result: actual, message: undefined } })
+    return { state: 'committed', operationId: id, result: actual }
   }
 
   private async findOperation(id: string) {

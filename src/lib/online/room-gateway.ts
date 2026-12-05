@@ -4,6 +4,8 @@ import {
   type OnlineRoomCommandV1,
   type OnlineRoomManagementReviewV1,
   type OnlineRoomReviewedInviteSignerV1,
+  type OnlineRoomSeatSetupModeV1,
+  type OnlineRoomSeatSetupRequestV1,
 } from "./room-authority";
 import type { OnlineRoomRealtimeCoordinatorV1 } from "./realtime-hub";
 
@@ -43,6 +45,7 @@ export interface OnlineRoomAuthorityRegistryV1 {
     selectedCharacterKeys: string[];
     creatorAccessToken: string;
     gmDisplayName: string;
+    setupProof?: string;
   }): Promise<{
     room: AuthoritativeOnlineRoomV1;
     gm: Awaited<ReturnType<typeof AuthoritativeOnlineRoomV1.create>>["gm"];
@@ -54,6 +57,7 @@ export interface OnlineRoomAuthorityRegistryV1 {
     inviteToken: string;
     memberAccessToken: string;
     displayName: string;
+    setupProof?: string;
   }): Promise<{
     room: AuthoritativeOnlineRoomV1;
     member: Awaited<ReturnType<AuthoritativeOnlineRoomV1["join"]>>;
@@ -61,6 +65,7 @@ export interface OnlineRoomAuthorityRegistryV1 {
   resumeAuthenticated?(input: {
     roomId: string;
     memberAccessToken: string;
+    seatSetup?: OnlineRoomSeatSetupRequestV1;
   }): Promise<{
     room: AuthoritativeOnlineRoomV1;
     member: Awaited<
@@ -92,6 +97,16 @@ function protocolError(message: string) {
 
 function isReviewedRequestId(value: unknown): value is string {
   return typeof value === 'string' && /^mcp\.[0-9a-f-]{36}$/.test(value);
+}
+
+function readSeatSetup(body: Record<string, unknown>, mode?: OnlineRoomSeatSetupModeV1): OnlineRoomSeatSetupRequestV1 | undefined {
+  if (body.setupProof === undefined) return undefined;
+  const { requestId, setupProof } = body;
+  if (typeof requestId !== 'string' || !/^(create|join|resume)\.[a-f0-9-]{36}$/.test(requestId) ||
+    (mode && !requestId.startsWith(mode + '.')) || typeof setupProof !== 'string' || !/^[a-f0-9]{64}$/.test(setupProof)) {
+    throw protocolError('房间连接审核凭据不符合协议');
+  }
+  return { requestId, proof: setupProof };
 }
 
 function readManagementReview(body: Record<string, unknown>): OnlineRoomManagementReviewV1 | undefined {
@@ -239,7 +254,9 @@ export function createOnlineRoomGatewayV1(input: {
         requestId = typeof body.requestId === "string" ? body.requestId : null;
         const resolvedRoomId = roomIdFrom(body);
         let managementReview: OnlineRoomManagementReviewV1 | undefined;
+        let seatSetup: OnlineRoomSeatSetupRequestV1 | undefined;
         if (request.path === "/v1/rooms") {
+          seatSetup = readSeatSetup(body, 'create');
           if (
             !exactKeys(body, [
               "protocolVersion",
@@ -249,6 +266,7 @@ export function createOnlineRoomGatewayV1(input: {
               "selectedCharacterKeys",
               "creatorAccessToken",
               "gmDisplayName",
+              ...(seatSetup ? ['setupProof'] : []),
             ]) ||
             body.protocolVersion !== 1 ||
             typeof body.requestId !== "string" ||
@@ -321,6 +339,7 @@ export function createOnlineRoomGatewayV1(input: {
             throw protocolError("加入房间请求字段不符合协议");
           }
         } else if (request.path === "/v1/rooms/join-account") {
+          seatSetup = readSeatSetup(body, 'join');
           if (
             !exactKeys(body, [
               "protocolVersion",
@@ -330,6 +349,7 @@ export function createOnlineRoomGatewayV1(input: {
               "inviteToken",
               "memberAccessToken",
               "displayName",
+              ...(seatSetup ? ['setupProof'] : []),
             ]) ||
             body.protocolVersion !== 1 ||
             typeof body.requestId !== "string" ||
@@ -345,11 +365,13 @@ export function createOnlineRoomGatewayV1(input: {
             throw protocolError("账号加入房间请求字段不符合协议");
           }
         } else if (request.path === "/v1/rooms/session") {
+          seatSetup = readSeatSetup(body, 'resume');
           if (
             !exactKeys(body, [
               "protocolVersion",
               "roomId",
               "memberAccessToken",
+              ...(seatSetup ? ['requestId', 'setupProof'] : []),
             ]) ||
             body.protocolVersion !== 1 ||
             typeof body.memberAccessToken !== "string" ||
@@ -358,6 +380,11 @@ export function createOnlineRoomGatewayV1(input: {
           ) {
             throw protocolError("账号恢复房间请求字段不符合协议");
           }
+        } else if (request.path === '/v1/rooms/session/receipt') {
+          seatSetup = readSeatSetup(body);
+          if (!exactKeys(body, ['protocolVersion', 'roomId', 'memberId', 'authToken', 'requestId', 'setupProof']) ||
+            body.protocolVersion !== 1 || !seatSetup) throw protocolError('房间连接回执查询字段不符合协议');
+          memberCredentials(body);
         } else if (request.path === '/v1/rooms/commands/receipt') {
           if (!exactKeys(body, ['protocolVersion', 'roomId', 'memberId', 'authToken', 'requestId']) ||
             body.protocolVersion !== 1 || !isReviewedRequestId(body.requestId)) throw protocolError('房间命令回执查询字段不符合协议');
@@ -521,6 +548,7 @@ export function createOnlineRoomGatewayV1(input: {
                 body.selectedCharacterKeys as string[],
               ),
               gmDisplayName: String(body.gmDisplayName).trim(),
+              ...(seatSetup ? { setupProof: seatSetup.proof } : {}),
             });
             result = response(201, {
               roomId: created.room.roomId,
@@ -543,6 +571,7 @@ export function createOnlineRoomGatewayV1(input: {
               inviteToken: String(body.inviteToken),
               memberAccessToken: String(body.memberAccessToken),
               displayName: String(body.displayName).trim(),
+              ...(seatSetup ? { setupProof: seatSetup.proof } : {}),
             });
             result = response(200, {
               roomId: joined.room.roomId,
@@ -559,6 +588,7 @@ export function createOnlineRoomGatewayV1(input: {
             const resumed = await input.rooms.resumeAuthenticated({
               roomId: resolvedRoomId,
               memberAccessToken: String(body.memberAccessToken),
+              ...(seatSetup ? { seatSetup } : {}),
             });
             result = response(200, {
               roomId: resumed.room.roomId,
@@ -604,6 +634,10 @@ export function createOnlineRoomGatewayV1(input: {
                 releaseHash: room.releaseHash,
                 ...joined,
               });
+            } else if (request.path === '/v1/rooms/session/receipt' && seatSetup) {
+              const credentials = memberCredentials(body);
+              const receipt = await room.readSeatSetupEvidence({ memberId: credentials.memberId, authToken: credentials.authToken, ...seatSetup });
+              result = response(200, { receipt });
             } else if (request.path === '/v1/rooms/commands/receipt') {
               const credentials = memberCredentials(body);
               const receipt = await room.readCommandEvidence({ memberId: credentials.memberId, authToken: credentials.authToken,

@@ -5,6 +5,8 @@ import type {
   OnlineRoomManagementReviewV1,
   OnlineRoomMemberV1,
   OnlineRoomReviewedInviteReceiptV1,
+  OnlineRoomSeatSetupEvidenceV1,
+  OnlineRoomSeatSetupRequestV1,
   OnlineRoomVisibleEventV1,
 } from "./room-authority";
 import type {
@@ -85,6 +87,7 @@ export interface HostedOnlineRoomTransportV1 extends OnlineRoomTransportV1 {
     selectedCharacterKeys: string[];
     creatorAccessToken: string;
     gmDisplayName: string;
+    setupProof?: string;
   }): Promise<OnlineRoomCredentialBundleV1>;
   issueInvite(input: {
     roomId: string;
@@ -98,6 +101,7 @@ export interface HostedOnlineRoomTransportV1 extends OnlineRoomTransportV1 {
   }): Promise<{ inviteId: string; inviteToken: string }>;
   readReviewedInvite?(input: OnlineRoomMemberLookupV1 & { requestId: string }): Promise<OnlineRoomReviewedInviteReceiptV1 | null>;
   readCommandEvidence?(input: OnlineRoomMemberLookupV1 & { requestId: string }): Promise<OnlineRoomCommandEvidenceV1 | null>;
+  readSeatSetupEvidence?(input: OnlineRoomMemberLookupV1 & OnlineRoomSeatSetupRequestV1): Promise<OnlineRoomSeatSetupEvidenceV1 | null>;
   joinRoom(input: {
     roomId: string;
     inviteId: string;
@@ -111,10 +115,12 @@ export interface HostedOnlineRoomTransportV1 extends OnlineRoomTransportV1 {
     inviteToken: string;
     memberAccessToken: string;
     displayName: string;
+    setupProof?: string;
   }): Promise<OnlineRoomCredentialBundleV1>;
   resumeAuthenticatedRoom(input: {
     roomId: string;
     memberAccessToken: string;
+    seatSetup?: OnlineRoomSeatSetupRequestV1;
   }): Promise<OnlineRoomCredentialBundleV1>;
   waitForAdvance(input: {
     roomId: string;
@@ -363,6 +369,7 @@ export class HttpOnlineRoomTransportV1 implements HostedOnlineRoomTransportV1 {
     selectedCharacterKeys: string[];
     creatorAccessToken: string;
     gmDisplayName: string;
+    setupProof?: string;
   }): Promise<OnlineRoomCredentialBundleV1> {
     const value = record(
       await this.post("/v1/rooms", { protocolVersion: 1, ...input }),
@@ -442,6 +449,21 @@ export class HttpOnlineRoomTransportV1 implements HostedOnlineRoomTransportV1 {
       eventType: string(row.eventType, 'command receipt.eventType', 200), resultingStateHash: hash };
   }
 
+  async readSeatSetupEvidence(input: OnlineRoomMemberLookupV1 & OnlineRoomSeatSetupRequestV1): Promise<OnlineRoomSeatSetupEvidenceV1 | null> {
+    const { proof, ...request } = input;
+    const response = record(await this.post('/v1/rooms/session/receipt', { protocolVersion: 1, ...request, setupProof: proof }), 'seat setup evidence');
+    exactKeys(response, ['receipt'], 'seat setup evidence');
+    if (response.receipt === null) return null;
+    const row = record(response.receipt, 'seat setup receipt');
+    exactKeys(row, ['requestId', 'mode', 'outcome', 'memberId', 'acceptedCursor'], 'seat setup receipt');
+    const { mode, outcome } = row;
+    const validOutcome = mode === 'create' ? outcome === 'created' : mode === 'join' ? outcome === 'joined' || outcome === 'resumed'
+      : mode === 'resume' && outcome === 'resumed';
+    if (row.requestId !== input.requestId || row.memberId !== input.memberId || !validOutcome) fail('protocol', '回执与房间连接审核不一致');
+    return { requestId: input.requestId, mode: mode as OnlineRoomSeatSetupEvidenceV1['mode'], outcome: outcome as OnlineRoomSeatSetupEvidenceV1['outcome'],
+      memberId: input.memberId, acceptedCursor: integer(row.acceptedCursor, 'seat setup receipt.acceptedCursor') };
+  }
+
   async joinRoom(input: {
     roomId: string;
     inviteId: string;
@@ -476,6 +498,7 @@ export class HttpOnlineRoomTransportV1 implements HostedOnlineRoomTransportV1 {
     inviteToken: string;
     memberAccessToken: string;
     displayName: string;
+    setupProof?: string;
   }): Promise<OnlineRoomCredentialBundleV1> {
     return this.parseCredentialBundle(
       await this.post("/v1/rooms/join-account", {
@@ -489,11 +512,14 @@ export class HttpOnlineRoomTransportV1 implements HostedOnlineRoomTransportV1 {
   async resumeAuthenticatedRoom(input: {
     roomId: string;
     memberAccessToken: string;
+    seatSetup?: OnlineRoomSeatSetupRequestV1;
   }): Promise<OnlineRoomCredentialBundleV1> {
+    const { seatSetup, ...request } = input;
     return this.parseCredentialBundle(
       await this.post("/v1/rooms/session", {
         protocolVersion: 1,
-        ...input,
+        ...request,
+        ...(seatSetup ? { requestId: seatSetup.requestId, setupProof: seatSetup.proof } : {}),
       }),
       "account room session",
     );

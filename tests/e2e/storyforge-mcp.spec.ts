@@ -340,6 +340,21 @@ test('MCP recruits through the native community gateway and opens the exact acce
     const saved = await createProductRuntimeInstance({ scope, kind: 'ttrpg', title: '隔离世界组团局', worldGroupId,
       productSource: { kind: 'release', productReleaseId: original.productReleaseId! } })
     const sessionId = saved.id!
+    const templates = bundle.productRelease.manifest.runtimePackage.ttrpg.campaign.characterTemplates as { role: string; characterKey: string }[]
+    const selectedCharacterKeys = templates.filter(item => item.role === 'player').map(item => item.characterKey)
+    const { readProductRuntimeState, readProductRuntimeStateVersion } = await load<typeof import('../../src/lib/product/runtime-core')>('/storyforge/src/lib/product/runtime-core.ts')
+    const { readTtrpgSessionParticipantsV2, configureTtrpgSessionParticipantV2 } = await load<typeof import('../../src/lib/ttrpg/participants')>('/storyforge/src/lib/ttrpg/participants.ts')
+    const { completeTtrpgSessionZero } = await load<typeof import('../../src/lib/ttrpg/runtime-commands')>('/storyforge/src/lib/ttrpg/runtime-commands.ts')
+    for (const row of await readTtrpgSessionParticipantsV2(sessionId)) {
+      if (!row.consent.aiIdentityDisclosed) {
+        await configureTtrpgSessionParticipantV2({ sessionId, seatKey: row.seatKey, expectedRevision: row.revision,
+          commandId: `mcp.fixture.disclosure.${row.seatKey}`, requestedByViewerKey: 'viewer.gm', consent: { aiIdentityDisclosed: true } })
+      }
+    }
+    const localSetup = (await readProductRuntimeState(sessionId)).ttrpg!.product!.sessionZero
+    const version = await readProductRuntimeStateVersion(sessionId)
+    await completeTtrpgSessionZero({ sessionId, commandId: 'mcp.fixture.local-session-zero', completedBy: 'gm',
+      acceptedItemKeys: localSetup.requiredItemKeys, selectedCharacterKeys, baseSequence: version.sequence, baseStateHash: version.stateHash })
     let snapshot: import('../../src/lib/community/authority').CommunityPlatformSnapshotV1 | null = null
     const authority = await CommunityPlatformAuthorityV1.create({ persistence: {
       load: async () => snapshot ? structuredClone(snapshot) : null,
@@ -359,7 +374,8 @@ test('MCP recruits through the native community gateway and opens the exact acce
         locale: 'zh-CN', timeZone: 'Asia/Shanghai', ageBand: 'adult' })
     }
     const calls: Observed[] = []
-    const fixtureState = { calls, dropCreate: true, dropChat: true, dropTransferReply: true, dropInvitationReply: true,
+    const fixtureState = { calls, dropCreate: true, dropRoomCreationReply: true, dropRoomResumeReply: true, dropJoinReply: true,
+      dropChat: true, dropTransferReply: true, dropInvitationReply: true,
       holdInvitationReceipt: true, issuedInviteId: '', onlineRequests: 0,
       online: [] as { path: string; requestId?: string }[],
       async proposeFromHost() {
@@ -406,8 +422,6 @@ test('MCP recruits through the native community gateway and opens the exact acce
         },
       }) },
     })
-    const templates = bundle.productRelease.manifest.runtimePackage.ttrpg.campaign.characterTemplates as { role: string; characterKey: string }[]
-    const selectedCharacterKeys = templates.filter(item => item.role === 'player').map(item => item.characterKey)
     const { gm: creator } = await rooms.create({ requestId: 'create.mcp-room-fixture', roomId, releaseHash, selectedCharacterKeys,
       creatorAccessToken: host, gmDisplayName: '隔离主持人' })
     const realtime = new OnlineRoomRealtimeHubV1()
@@ -430,12 +444,27 @@ test('MCP recruits through the native community gateway and opens the exact acce
       if (url.origin === onlineService) {
         fixtureState.onlineRequests += 1
         const request = new Request(input, init)
-        const body = await request.clone().json() as { requestId?: string; kind?: string; review?: { requestId: string } }
+        const body = await request.clone().json() as { requestId?: string; roomId?: string; kind?: string; review?: { requestId: string }; setupProof?: string }
         fixtureState.online.push({ path: url.pathname, requestId: body.requestId ?? body.review?.requestId })
         if (url.pathname === '/v1/rooms/invites/receipt' && fixtureState.holdInvitationReceipt) {
           throw new TypeError('Synthetic offline room receipt')
         }
         const response = await onlineHandler(request)
+        if (url.pathname === '/v1/rooms' && body.setupProof && response.ok && fixtureState.dropRoomCreationReply) {
+          fixtureState.dropRoomCreationReply = false
+          rooms.evict(body.roomId!)
+          throw new TypeError('Lost response after the exact new room was provisioned')
+        }
+        if (url.pathname === '/v1/rooms/join-account' && body.setupProof && response.ok && fixtureState.dropJoinReply) {
+          fixtureState.dropJoinReply = false
+          rooms.evict(roomId)
+          throw new TypeError('Lost response after the original invited seat was accepted')
+        }
+        if (url.pathname === '/v1/rooms/session' && body.setupProof && response.ok && fixtureState.dropRoomResumeReply) {
+          fixtureState.dropRoomResumeReply = false
+          rooms.evict(body.roomId!)
+          throw new TypeError('Lost response after the original account seat was resumed')
+        }
         if (url.pathname === '/v1/rooms/commands' && body.kind === 'chat.message' && response.ok && fixtureState.dropChat) {
           fixtureState.dropChat = false
           throw new TypeError('Lost response after committed synthetic room command')
@@ -557,10 +586,15 @@ test('MCP recruits through the native community gateway and opens the exact acce
     expect(join.state).toBe('awaiting_author')
     expect((await onlineCalls()).filter(row => row.path.endsWith('join-account'))).toHaveLength(0)
     await approve('加入并连接')
-    expect((await waitForOperation(client, join.operationId!, 'committed')).result).toMatchObject({
-      ...scope, connection: 'online', member: { role: 'player', actorKey },
-    })
+    expect((await waitForOperation(client, join.operationId!, 'needs_verification')).result).toMatchObject({ ...scope, mode: 'join' })
     expect((await onlineCalls()).filter(row => row.path.endsWith('join-account'))).toHaveLength(1)
+    expect((await online('status')).result).toMatchObject({ ...scope, member: null })
+    await page.getByRole('button', { name: '撤销连接', exact: true }).click()
+    await client.close()
+    await page.getByRole('button', { name: '恢复账号席位', exact: true }).click()
+    await expect(page.getByRole('button', { name: '恢复账号席位', exact: true })).toHaveCount(0)
+    client = await connect(page, '授权操作当前在线房间')
+    expect((await online('status')).result).toMatchObject({ ...scope, connection: 'online', member: { role: 'player', actorKey } })
     await expect(page.getByTestId('online-room-lfg-handoff')).toHaveCount(0)
     const cursor = (await online('status')).result?.cursor
     const text = '用于原生房间回执恢复的消息。'
@@ -726,9 +760,12 @@ test('MCP recruits through the native community gateway and opens the exact acce
         return new Response(response.text, { status: response.status, headers: response.headers })
       }
     }, onlineService)
-    const resumeSeat = async (account: string) => {
-      await renewed.getByLabel('加入的房间 ID', { exact: true }).fill(roomId)
+    const fillSeat = async (account: string, targetRoom = roomId) => {
+      await renewed.getByLabel('加入的房间 ID', { exact: true }).fill(targetRoom)
       await renewed.getByLabel('加入账号访问凭据', { exact: true }).fill(account)
+    }
+    const resumeSeat = async (account: string, targetRoom = roomId) => {
+      await fillSeat(account, targetRoom)
       await renewed.getByRole('button', { name: '恢复账号席位', exact: true }).click()
       await expect(renewed.getByRole('button', { name: '恢复账号席位', exact: true })).toHaveCount(0)
     }
@@ -741,6 +778,7 @@ test('MCP recruits through the native community gateway and opens the exact acce
       expect((await invoke(renewedClient, 'ttrpg_online_room_status')).result).toMatchObject({ member: { memberId: formerGm.memberId, role: 'player' } })
       expect((await invoke(renewedClient, 'operation_get', { operationId: pendingChat.operationId })).state).toBe('not_available')
       expect((await invoke(renewedClient, 'operation_get', { operationId: pendingReloadInvite.operationId })).state).toBe('not_available')
+      expect((await invoke(renewedClient, 'operation_get', { operationId: join.operationId })).state).toBe('not_available')
       expect((await onlineCalls()).filter(row => row.path.endsWith('/commands/receipt'))).toHaveLength(0)
       await renewed.getByRole('button', { name: '撤销连接', exact: true }).click()
       await renewedClient.close()
@@ -750,6 +788,12 @@ test('MCP recruits through the native community gateway and opens the exact acce
       renewedClient = await connect(renewed, '授权操作当前在线房间')
       await page.evaluate(() => { (window as Window & { __mcpCommunity?: { holdInvitationReceipt: boolean } }).__mcpCommunity!.holdInvitationReceipt = false })
       const reloadedInvite = await waitForOperation(renewedClient, pendingReloadInvite.operationId!, 'committed')
+      const restoredJoin = await waitForOperation(renewedClient, join.operationId!, 'committed')
+      expect(restoredJoin.result).toMatchObject({ ...scope, mode: 'join', outcome: 'joined', acceptedCursor: 0,
+        memberId: proposed.target.memberId, member: { memberId: proposed.target.memberId } })
+      const joinRequests = (await onlineCalls()).filter(row => row.path.endsWith('/join-account'))
+      expect(joinRequests).toEqual([{ path: '/v1/rooms/join-account', requestId: restoredJoin.result?.requestId }])
+      expect(JSON.stringify(restoredJoin.result)).not.toContain(invite)
       expect(reloadedInvite.result).toMatchObject({ inviteStatus: 'active', role: 'spectator', requestId: lostReloadInvite.result?.requestId })
       await expect(renewed.getByRole('button', { name: '复制三行邀请' })).toBeVisible()
       expect((await onlineCalls()).filter(row => row.path.endsWith('/invites') && row.requestId === lostReloadInvite.result?.requestId)).toHaveLength(1)
@@ -764,6 +808,46 @@ test('MCP recruits through the native community gateway and opens the exact acce
       expect((await invoke(renewedClient, 'operation_get', { operationId: generated.operationId })).result).toEqual(invitation.result)
       expect((await onlineCalls()).filter(row => row.path.endsWith('/commands/receipt')).map(row => row.requestId)).toEqual([oldChatRequest])
       expect((await onlineCalls()).filter(row => row.path.endsWith('/commands') && row.requestId === oldChatRequest)).toHaveLength(1)
+
+      await renewed.getByRole('button', { name: '撤销连接', exact: true }).click()
+      await renewedClient.close()
+      renewedClient = undefined
+      await renewed.getByRole('button', { name: '离开在线房间', exact: true }).click()
+      const newRoom = 'room.mcp-provisioning-proof'
+      await renewed.getByLabel('在线房间 ID', { exact: true }).fill(newRoom)
+      await renewed.getByLabel('托管服务访问凭据', { exact: true }).fill(host)
+      renewedClient = await connect(renewed, '授权操作当前在线房间')
+      const draftScope = { sessionId: fixture.sessionId, roomId: newRoom }
+      const creation = await invoke(renewedClient, 'ttrpg_online_room_connect', { ...draftScope, mode: 'create', requestKey: 'create-new-room-with-dropped-reply' })
+      expect(creation.state).toBe('awaiting_author')
+      expect((await onlineCalls()).filter(row => row.path === '/v1/rooms')).toHaveLength(0)
+      await renewed.getByRole('dialog', { name: 'StoryForge MCP 操作确认' }).getByRole('button', { name: '创建并连接', exact: true }).click()
+      expect((await waitForOperation(renewedClient, creation.operationId!, 'needs_verification')).result).toMatchObject({ ...draftScope, mode: 'create' })
+      expect((await invoke(renewedClient, 'ttrpg_online_room_status')).result).toMatchObject({ ...draftScope, member: null })
+      await renewed.getByRole('button', { name: '撤销连接', exact: true }).click()
+      await renewedClient.close()
+      renewedClient = undefined
+      await renewed.reload()
+      await fillSeat(host, newRoom)
+      renewedClient = await connect(renewed, '授权操作当前在线房间')
+      const recovery = await invoke(renewedClient, 'ttrpg_online_room_connect', { ...draftScope, mode: 'resume', requestKey: 'resume-original-host-with-lost-reply' })
+      expect(recovery.state).toBe('awaiting_author')
+      await renewed.getByRole('dialog', { name: 'StoryForge MCP 操作确认' }).getByRole('button', { name: '恢复账号席位', exact: true }).click()
+      expect((await waitForOperation(renewedClient, recovery.operationId!, 'needs_verification')).result).toMatchObject({ ...draftScope, mode: 'resume' })
+      expect((await invoke(renewedClient, 'ttrpg_online_room_status')).result).toMatchObject({ ...draftScope, member: null })
+      await renewed.getByRole('button', { name: '撤销连接', exact: true }).click()
+      await renewedClient.close()
+      renewedClient = undefined
+      await renewed.reload()
+      await resumeSeat(host, newRoom)
+      renewedClient = await connect(renewed, '授权操作当前在线房间')
+      const restoredCreation = await waitForOperation(renewedClient, creation.operationId!, 'committed')
+      const restoredRecovery = await waitForOperation(renewedClient, recovery.operationId!, 'committed')
+      expect(restoredCreation.result).toMatchObject({ ...draftScope, mode: 'create', outcome: 'created', acceptedCursor: 0, member: { role: 'gm' } })
+      expect(restoredRecovery.result).toMatchObject({ ...draftScope, mode: 'resume', outcome: 'resumed', acceptedCursor: 0, memberId: restoredCreation.result?.memberId })
+      expect((await onlineCalls()).filter(row => row.path === '/v1/rooms')).toEqual([{ path: '/v1/rooms', requestId: restoredCreation.result?.requestId }])
+      expect((await onlineCalls()).filter(row => row.path === '/v1/rooms/session' && row.requestId === restoredRecovery.result?.requestId)).toHaveLength(1)
+      expect((await invoke(renewedClient, 'operation_get', { operationId: join.operationId })).state).toBe('not_available')
     } finally {
       await renewedClient?.close()
       await renewed.close()

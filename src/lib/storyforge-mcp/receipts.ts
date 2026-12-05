@@ -134,6 +134,15 @@ export async function readMcpReceipt(scopeKey: string, id: string): Promise<McpR
   return row?.scopeKey === scopeKey && row.expiresAt > Date.now() ? row : undefined
 }
 
+/** Lookup for the original setup request. Callers must prove the hosted seat before using the row. */
+export async function readMcpOnlineRoomSetupReceipt(id: string, ownerKey: string): Promise<McpReceipt | undefined> {
+  const row = await receipts.get(id)
+  const operation = row?.nativeOnlineRoom
+  return row && row.expiresAt > Date.now() && row.name === 'storyforge_ttrpg_online_room_connect' &&
+    operation?.kind === 'setup' && operation.setup?.scopeKey === ownerKey &&
+    (row.state === 'running' || row.state === 'needs_verification' || row.state === 'committed') ? row : undefined
+}
+
 export async function readMcpReceiptByRequest(scopeKey: string, name: string, requestKey: string, now = Date.now()): Promise<McpReceipt | undefined> {
   const row = await receipts.where('[scopeKey+name+requestKey]').equals([scopeKey, name, requestKey]).first()
   return row && row.expiresAt > now ? row : undefined

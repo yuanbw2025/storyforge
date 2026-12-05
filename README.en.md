@@ -202,6 +202,8 @@ If an invitation reply is interrupted, check the original operation ID. The issu
 
 After a browser reload, resume the same room seat in the original workspace and authorize it again. Use the original operation ID to read command and management receipts recorded under that seat.
 
+If the room creation or join reply is interrupted, use the native room form to resume the account’s seat. Authorize it again and check the original operation ID to confirm whether the hosted service accepted that connection.
+
 #### Connect from another device
 
 On the data device, open **Settings → StoryForge MCP** and grant the required access. Pass `STORYFORGE_MCP_ENDPOINT` and `STORYFORGE_MCP_TOKEN` from the copied configuration to the remote service through the local process environment. Remote clients use the HTTPS MCP URL and sign in through your OAuth provider. Closing the authorizing window or revoking access in it stops remote delivery.
