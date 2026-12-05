@@ -581,6 +581,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_chat_author_media_confirm: '查看原图并确认角色及场景用途',
   storyforge_chat_experience_export: '披露指定冻结版本的完整体验包',
   storyforge_chat_experience_import: '核对并安装本地角色聊天体验包',
+  storyforge_chat_player_upgrade_copy: '核对兼容报告并创建角色聊天升级副本',
   storyforge_town_authoring_save: '核对并保存小镇定向设置',
   storyforge_town_authoring_world_select: '核对小镇使用的冻结世界与用途',
   storyforge_town_authoring_sources: '披露小镇已选世界的起点与可用资料',
@@ -2706,6 +2707,16 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       <p className="font-medium">{approval.chatExperience.label} · {zh ? '版本' : 'Version'} {approval.chatExperience.releaseVersion}</p>
       <code className="text-xs">{approval.chatExperience.releaseHash}</code>
       <ChatExperienceSummary summary={approval.chatExperience.summary} zh={zh} />
+    </div>}
+    {approval.chatUpgrade && <div className="mt-2 max-h-60 space-y-1 overflow-auto break-words text-sm">
+      <p className="font-medium">{approval.chatUpgrade.title}</p>
+      <p>{zh ? '原存档' : 'Original save'} · {approval.chatUpgrade.sourceTitle} · #{approval.chatUpgrade.sourceSequence}</p>
+      <p>{zh ? '目标发行' : 'Target release'} · {approval.chatUpgrade.targetTitle}</p>
+      <code className="text-xs">{approval.chatUpgrade.compatibility.targetReleaseHash}</code>
+      {!!approval.chatUpgrade.compatibility.changes.length && <p>{approval.chatUpgrade.compatibility.changes.map(change => ({
+        title: zh ? '作品名称' : 'Title', description: zh ? '作品介绍' : 'Description', pictures: zh ? '图片' : 'Pictures',
+        'release-metadata': zh ? '版本说明' : 'Release notes',
+      })[change]).join(' · ')}</p>}
     </div>}
     {approval.townAuthoring && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p className="font-medium">{approval.townAuthoring.title}</p>

@@ -18373,6 +18373,95 @@ test('MCP installs exact native chat releases in an independent browser and pres
   }
 })
 
+test('MCP copies a compatible native chat save to a new release without changing the original', async ({ page }) => {
+  test.setTimeout(120_000)
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const load = new Function('p', 'return import(p)') as <T>(path: string) => Promise<T>
+    const { seedChatExperiencePackageFixture } = await load<typeof import('../helpers/chat-experience-package-fixture')>('/storyforge/tests/helpers/chat-experience-package-fixture.ts')
+    const { createChatDraftV3 } = await load<typeof import('../../src/lib/character-interaction/draft-service')>('/storyforge/src/lib/character-interaction/draft-service.ts')
+    const { previewChatExperiencePackageV1, installChatExperiencePackageV1 } = await load<typeof import('../../src/lib/character-interaction/experience-package')>('/storyforge/src/lib/character-interaction/experience-package.ts')
+    const { useCharacterInteractionPlayerStore } = await load<typeof import('../../src/stores/character-interaction-player')>('/storyforge/src/stores/character-interaction-player.ts')
+    const { scope } = await createChatDraftV3('雨夜故事')
+    const bundles = await seedChatExperiencePackageFixture()
+    const first = await installChatExperiencePackageV1(await previewChatExperiencePackageV1({ scope, bytes: new TextEncoder().encode(JSON.stringify(bundles.original)).buffer }))
+    const second = await installChatExperiencePackageV1(await previewChatExperiencePackageV1({ scope, bytes: new TextEncoder().encode(JSON.stringify(bundles.illustrated)).buffer }))
+    await useCharacterInteractionPlayerStore.getState().load(scope, null)
+    const sessionId = await useCharacterInteractionPlayerStore.getState().start(first.id!, '雨夜原存档')
+    await useCharacterInteractionPlayerStore.getState().sendPlayerMessage('原存档里的第一句话。')
+    return { scope, sessionId, first: { id: first.id, hash: first.contentHash }, second: { id: second.id, hash: second.contentHash } }
+  })
+  await page.goto('./home/settings?project=' + fixture.scope.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const finish = async (pending: ToolResponse, state: ToolResponse['state'] = 'committed') => {
+    expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+    await approve()
+    return waitForOperation(client, pending.operationId!, state, 8500)
+  }
+  const input = { sessionId: fixture.sessionId, targetReleaseId: fixture.second.id, targetReleaseHash: fixture.second.hash }
+  const preview = () => invoke(client, 'chat_player_upgrade_preview', input)
+  const copy = (planHash: unknown, requestKey: string) => invoke(client, 'chat_player_upgrade_copy', { ...input, planHash, requestKey, title: '雨夜新版副本' })
+  const stored = () => page.evaluate(async ({ projectId, sessionId }) => {
+    const path = '/storyforge/src/lib/db/schema.ts'
+    const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+    const sessions = await db.productRuntimeSessions.where('projectId').equals(projectId).toArray()
+    return { original: sessions.find(session => session.id === sessionId), sessionCount: sessions.length,
+      events: await db.productRuntimeEvents.where('sessionId').equals(sessionId).toArray(), nativeRuns: await db.agentRuns.where('projectId').equals(projectId).count() }
+  }, { projectId: fixture.scope.projectId, sessionId: fixture.sessionId })
+  const draft = '留在原存档的未发送文字。'
+  try {
+    const before = await preview()
+    expect(before.result).toMatchObject({ canCopy: true, compatibility: { sourceReleaseHash: fixture.first.hash, targetReleaseHash: fixture.second.hash,
+      changes: expect.arrayContaining(['pictures']) } })
+    expect((await invoke(client, 'chat_player_upgrade_preview', { ...input, targetReleaseHash: '1'.repeat(64) })).state).toBe('conflict')
+    expect((await invoke(client, 'chat_player_upgrade_preview', { ...input, targetReleaseId: fixture.first.id, targetReleaseHash: fixture.first.hash })).result)
+      .toMatchObject({ canCopy: false, compatibility: { disposition: 'same-version' } })
+    const stale = await copy(before.result?.planHash, 'reject-chat-upgrade-confirmation-after-source-draft-change')
+    expect(stale.state).toBe('awaiting_author')
+    await expect(dialog).toContainText('雨夜原存档')
+    await page.evaluate(async ({ scope, sessionId, text }) => {
+      const path = '/storyforge/src/lib/character-interaction/runtime-commands.ts'
+      const { saveChatComposerDraftV1 } = await import(path) as typeof import('../../src/lib/character-interaction/runtime-commands')
+      await saveChatComposerDraftV1({ scope, sessionId, expectedRevision: 0, text })
+    }, { scope: fixture.scope, sessionId: fixture.sessionId, text: draft })
+    await finish(stale, 'conflict')
+    const baseline = await stored()
+    expect(baseline.original?.chatComposerDraft?.text).toBe(draft)
+    const exact = await preview()
+    expect(exact.result?.planHash).not.toBe(before.result?.planHash)
+    const interrupted = await copy(exact.result?.planHash, 'roll-back-new-chat-save-if-upgrade-receipt-fails')
+    await page.evaluate(async () => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const fail = (_id: number, event: { type: string }) => { if (event.type === 'interaction.release.upgraded') throw Error('MCP QA interrupted upgrade receipt') }
+      db.productRuntimeEvents.hook('creating', fail)
+      ;(window as Window & { clearChatUpgradeFault?: () => void }).clearChatUpgradeFault = () => db.productRuntimeEvents.hook('creating').unsubscribe(fail)
+    })
+    try {
+      await finish(interrupted, 'needs_verification')
+      expect(await stored()).toEqual(baseline)
+    } finally { await page.evaluate(() => (window as Window & { clearChatUpgradeFault?: () => void }).clearChatUpgradeFault?.()) }
+    const confirmed = await copy(exact.result?.planHash, 'create-exact-compatible-chat-upgrade-copy')
+    const child = await finish(confirmed)
+    const sessionId = child.result?.sessionId
+    expect(child.result).toMatchObject({ sessionId: expect.any(Number), parentSessionId: fixture.sessionId, throughSequence: exact.result?.sourceSequence,
+      targetReleaseId: fixture.second.id, targetReleaseHash: fixture.second.hash, sourceReleaseHash: fixture.first.hash, nativeCommandId: confirmed.operationId })
+    expect(sessionId).not.toBe(fixture.sessionId)
+    expect((await invoke(client, 'chat_player_draft_get', { sessionId })).result).toMatchObject({ hasText: false })
+    const current = await invoke(client, 'chat_player_view', { sessionId })
+    const heading = { sessionId, baseSequence: current.result?.baseSequence, baseStateHash: current.result?.baseStateHash }
+    const copied = await finish(await invoke(client, 'chat_player_history', { ...heading, requestKey: 'read-inherited-original-chat-history-from-upgrade-copy' }), 'completed')
+    expect((await readMcpAttachment(client, copied.result?.attachment as McpTestAttachment)).toString('utf8')).toContain('原存档里的第一句话。')
+    await finish(await invoke(client, 'chat_player_send', { ...heading, requestKey: 'continue-native-story-only-in-upgraded-copy',
+      text: '只写入新版副本的独立消息。', audienceKeys: null }))
+    await simulateMcpReplyLoss(page, confirmed.operationId!)
+    expect((await waitForOperation(client, confirmed.operationId!, 'committed')).result).toEqual(child.result)
+    expect(await stored()).toEqual({ ...baseline, sessionCount: 2 })
+  } finally { await client.close() }
+})
+
 test('MCP creates and prepares the original AI town authoring workspace with durable approval', async ({ page }) => {
   test.setTimeout(200_000)
   await openHome(page)

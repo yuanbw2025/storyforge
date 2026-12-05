@@ -67,6 +67,7 @@ import type { ChatAuthoringConsent, PreparedMcpChatCard } from './chat-authoring
 import type { ChatConsultationConsent } from './chat-consultation'
 import type { ChatBuildConsent } from './chat-author-build'
 import type { ChatExperienceExportConsent, PreparedMcpChatExperience } from './chat-experience'
+import type { ChatUpgradeConsent } from './chat-upgrade'
 import type { AvgAuthoringConsent } from './avg-authoring'
 import type { PreparedMcpAvgAuthorMedia } from './avg-authoring-media'
 import type { TownBuildConsent } from './town-author-build'
@@ -492,6 +493,7 @@ interface PendingRequest {
   chatConsultation?: ChatConsultationConsent
   chatBuild?: ChatBuildConsent
   chatExperience?: ChatExperienceExportConsent
+  chatUpgrade?: ChatUpgradeConsent
   chatPlayer?: ChatPlayerConsent
   ttrpgOpen?: TtrpgOpenConsent
   ttrpgSave?: TtrpgSaveConsent
@@ -634,6 +636,7 @@ export interface McpApproval {
   chatConsultation?: ChatConsultationConsent
   chatBuild?: ChatBuildConsent
   chatExperience?: ChatExperienceExportConsent
+  chatUpgrade?: ChatUpgradeConsent
   chatPlayer?: ChatPlayerConsent
   ttrpgOpen?: TtrpgOpenConsent
   ttrpgSave?: TtrpgSaveConsent
@@ -832,7 +835,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, account, clientUpdate, liveEditor, modelSettings, usageClear, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, builtinExample, workCoverImage, coverImageReview, shortNovel, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionTool, extensionAi, extensionPublication, extensionPublicationRead, workshopWorkflow, longformDraft, longformBook, longformConversation, longformCandidate, worldview, adaptation, document, authorText, outline, outlineGeneration, outlineBatch, detailedScene, sceneOutlineBatch, chunkedOutline, chapterOpening, sceneGeneration, selectionEdit, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, impactRegeneration, consistencyAudit, qualityReview, inspiration, creativeRules, chapterMemory, chapterMemoryGeneration, location, geography, geographyPreview, codex, codexCategory, codexProduction, character, characterDriven, storyArc, nodeFlow, history, historyDraft, historyAnalysis, historyText, worldOriginRun, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, powerManual, worldRules, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatAuthoring, chatConsultation, chatBuild, chatExperience, chatPlayer, ttrpgOpen, ttrpgSave, sharing, folderBinding, folderReviewPaths, folderProposedText, folderRestore, cloudBackupRestore, cloudBackupUpload, cloudBackupControl, cloudBackupEndWaiting, communitySubmission, communityAction, communityLfgChange, communityLfgRoom, onlineSetup, onlineCommand, onlineConnection, onlineManagement, feedbackReport, feedbackDiagnostics, feedbackAction, feedbackImages, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, account, clientUpdate, liveEditor, modelSettings, usageClear, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, builtinExample, workCoverImage, coverImageReview, shortNovel, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionTool, extensionAi, extensionPublication, extensionPublicationRead, workshopWorkflow, longformDraft, longformBook, longformConversation, longformCandidate, worldview, adaptation, document, authorText, outline, outlineGeneration, outlineBatch, detailedScene, sceneOutlineBatch, chunkedOutline, chapterOpening, sceneGeneration, selectionEdit, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, impactRegeneration, consistencyAudit, qualityReview, inspiration, creativeRules, chapterMemory, chapterMemoryGeneration, location, geography, geographyPreview, codex, codexCategory, codexProduction, character, characterDriven, storyArc, nodeFlow, history, historyDraft, historyAnalysis, historyText, worldOriginRun, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, powerManual, worldRules, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatAuthoring, chatConsultation, chatBuild, chatExperience, chatUpgrade, chatPlayer, ttrpgOpen, ttrpgSave, sharing, folderBinding, folderReviewPaths, folderProposedText, folderRestore, cloudBackupRestore, cloudBackupUpload, cloudBackupControl, cloudBackupEndWaiting, communitySubmission, communityAction, communityLfgChange, communityLfgRoom, onlineSetup, onlineCommand, onlineConnection, onlineManagement, feedbackReport, feedbackDiagnostics, feedbackAction, feedbackImages, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: model ? { model: model.model, provider: model.provider, destination: model.destination } : comicImageReview?.model,
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -880,6 +883,7 @@ export class McpApplication {
       chatConsultation,
       chatBuild,
       chatExperience,
+      chatUpgrade,
       chatPlayer,
       ttrpgOpen,
       ttrpgSave,
@@ -2361,6 +2365,11 @@ export class McpApplication {
         case 'storyforge_chat_player_view': {
           const { readMcpChatPlayer } = await import('./chat-player')
           result = { state: 'available', result: await readMcpChatPlayer(owner!, command.args.sessionId) }
+          break
+        }
+        case 'storyforge_chat_player_upgrade_preview': {
+          const { getMcpChatUpgrade } = await import('./chat-upgrade')
+          result = { state: 'available', result: await getMcpChatUpgrade(owner!, command.args) }
           break
         }
         case 'storyforge_chat_player_draft_get': {
@@ -3918,6 +3927,12 @@ export class McpApplication {
       (row.state === 'running' || row.state === 'needs_verification') && !this.executing.has(row.id)) {
       const { recoverMcpChatExperienceInstall } = await import('./chat-experience')
       const native = await recoverMcpChatExperienceInstall(await readAuthorizedWorkspace(this.auth), row.id, row.nativeSourceSha256)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.name === 'storyforge_chat_player_upgrade_copy' && row.nativeChatReleaseUpgrade &&
+      ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpChatUpgrade } = await import('./chat-upgrade')
+      const native = await recoverMcpChatUpgrade(await readAuthorizedWorkspace(this.auth), row.nativeChatReleaseUpgrade, row.id)
       if (native) return { state: 'committed', operationId: row.id, result: native }
     }
     if (row.nativeRunId && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id) &&
@@ -6404,6 +6419,10 @@ export class McpApplication {
       pending.target = owner.work.title
       if (command.name === 'storyforge_chat_experience_export') pending.chatExperience = await previewMcpChatExperienceExport(owner, command.args)
     }
+    if (command.name === 'storyforge_chat_player_upgrade_copy') {
+      const { previewMcpChatUpgrade } = await import('./chat-upgrade')
+      pending.chatUpgrade = await previewMcpChatUpgrade(await readAuthorizedWorkspace(this.auth), command.args)
+    }
     if (command.name === 'storyforge_chat_authoring_consult_generate' || command.name === 'storyforge_chat_authoring_consult_candidate_read' ||
       command.name === 'storyforge_chat_authoring_consult_response_read' || command.name === 'storyforge_chat_authoring_consult_adopt' ||
       command.name === 'storyforge_chat_authoring_consult_recover' || command.name === 'storyforge_chat_authoring_consult_end' ||
@@ -7419,6 +7438,7 @@ export class McpApplication {
         || command.name === 'storyforge_chat_authoring_source_review_confirm'
         || command.name === 'storyforge_chat_authoring_card_import'
         || command.name === 'storyforge_chat_experience_import'
+        || command.name === 'storyforge_chat_player_upgrade_copy'
         || command.name === 'storyforge_chat_authoring_consult_generate' || command.name === 'storyforge_chat_authoring_consult_adopt'
         || command.name === 'storyforge_chat_authoring_consult_recover' || command.name === 'storyforge_chat_authoring_consult_end'
         || command.name === 'storyforge_chat_author_situation_confirm' || command.name === 'storyforge_chat_author_media_confirm'
@@ -10129,6 +10149,14 @@ export class McpApplication {
       const { filename, blob, ...result } = await exportMcpChatExperience(owner, this.auth, command.args)
       const attachment = await this.attachments.add(blob, filename, this.auth.signal)
       return { state: 'completed', result: { ...result, attachment } }
+    }
+    if (command.name === 'storyforge_chat_player_upgrade_copy') {
+      const { copyMcpChatUpgrade } = await import('./chat-upgrade')
+      const { sessionId, targetReleaseId, targetReleaseHash, planHash } = command.args
+      const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running',
+        patch: { nativeChatReleaseUpgrade: { sessionId, targetReleaseId, targetReleaseHash, planHash } } })
+      if (!saved) throw mcpUnavailable()
+      return { state: 'committed', result: await copyMcpChatUpgrade(owner, this.auth, command.args, row.id) }
     }
     if (command.name === 'storyforge_chat_authoring_read' || command.name === 'storyforge_chat_authoring_world_choices' ||
       command.name === 'storyforge_chat_authoring_source_options' || command.name === 'storyforge_chat_authoring_source_review_read') {
