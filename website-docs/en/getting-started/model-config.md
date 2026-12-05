@@ -1,5 +1,11 @@
 # Models and APIs
 
+## Current mainline: complete sources and actual service errors
+
+New requests no longer use capacity metadata, old token reservations or an assumed 4k unknown-model window as software-side rejection, truncation, cumulative stopping or adoption limits. You still confirm selected sources, content length and spending/call authorization; token usage is recorded. Provider context/output limits, balance and rate limits can still reject requests. Actual errors remain visible without silently shortening sources or resending.
+
+For large-document failures, inspect the original run and source range first. Adjust material or the connection after an explicit service rejection; preserve unknown-outcome runs. Image/audio formats, reference authorization and media-package constraints are distinct from text-token quotas and are not all removed. Dated entries below describe their historical behavior; see [compatibility](/en/updates/compatibility).
+
 ## Connect one text service, then route tasks
 
 1. Open model configuration in **General settings**. Choose a provider you can access, or first ensure your local compatible service is running.
@@ -14,7 +20,7 @@
 | Model | An accessible exact ID; a preserved old value may be retired |
 | Task preset | The saved connection for that task, not merely its display name |
 | Context input profile | Controls task preparation, not the provider’s real window |
-| Output | New requests use service capacity; the old `maxTokens` slider is removed |
+| Output | Explicit author consumption constraints and actual service limits apply; the old `maxTokens` slider is removed |
 | Image/speech/embedding | Configure their own entries; text access does not grant them |
 
 Inspect actual errors and the original task after authentication, permission, balance, rate-limit or unknown-outcome failures. Increasing numbers, cycling services or repeatedly generating is not diagnosis. Keep keys only in settings.
@@ -40,7 +46,7 @@ A successful connection test only confirms that particular test. Balance, permis
 
 ## Codex with a local ChatGPT login
 
-This feature is delivered in the Codex provider development branch; see [development status](/en/updates/development-status) for merge and deployment status. It provides local text generation and cannot run directly on a hosted static site.
+This local connection is in mainline; see [compatibility](/en/updates/compatibility) for package availability. It provides local text generation and cannot run directly on a hosted static site.
 
 1. Install a Codex CLI that supports the isolation protocol (minimum 0.162.0; currently tested with 0.162.0-alpha.2), and sign in locally with ChatGPT. An existing login can usually be reused; opening the repository in Codex does not replace connection detection.
 2. Run `npm run dev` in the StoryForge project directory, or run `npm run build` followed by `npm run preview`. The service must find `codex` on PATH. Otherwise install the CLI or set `STORYFORGE_CODEX_BIN` to its executable path.
@@ -50,11 +56,17 @@ This feature is delivered in the Codex provider development branch; see [develop
 
 Codex manages authentication; StoryForge does not save login tokens. API-key authentication is rejected. Quota exhaustion or connection failure never switches to a paid API automatically. Stopping the connection does not sign out of Codex; the next detection or generation can reconnect.
 
-Subscriptions have usage limits and model permissions; they are not free or unlimited. This channel supports text and structured output only; evaluations that require API cost accounting are not supported yet. Images, audio, and embeddings require separate configuration. Temperature and API output-token limits do not apply; local context budgeting still applies. Long tasks, batch production, and literary quality require separate validation, and subscription selection does not remove monetary budget requirements.
+Subscriptions have usage limits and model permissions; they are not free or unlimited. This channel supports text and structured output only; evaluations that require API cost accounting are not supported yet. Images, audio, and embeddings require separate configuration. Temperature and API output-token limits do not apply; text is no longer truncated or rejected in advance by software capacity metadata; actual service limits still apply. Long tasks, batch production, and literary quality require separate validation, and subscription selection does not remove monetary budget requirements.
 
 After a reload or disconnection, inspect recent requests before retrying. The local service retains at most 100 request statuses and returned texts for up to 24 hours, without input prompts or credentials. Copied text still requires review and the original adoption workflow. Unfinished requests become “result unknown” after a service restart and are never automatically resubmitted. Transport recovery records are not included in work backups.
 
 Keep the original browser address and port. Changing addresses does not migrate data: IndexedDB manuscripts are separate across origins. Follow the [backup guide](/en/guides/backup-restore) before switching. This integration is limited to local personal/open-source applications, not commercial hosted APIs or shared subscription pools; see [OpenAI app-server documentation](https://learn.chatgpt.com/docs/app-server).
+
+### Existing Codex global instructions
+
+Isolation is checked by default. If the error explicitly identifies existing Codex global instructions, inspect whether you want that content inherited, then explicitly set `STORYFORGE_CODEX_USE_GLOBAL_INSTRUCTIONS=1` in the **local server startup environment** and restart that server. On macOS/Linux use `STORYFORGE_CODEX_USE_GLOBAL_INSTRUCTIONS=1 npm run dev`; in PowerShell run `$env:STORYFORGE_CODEX_USE_GLOBAL_INSTRUCTIONS='1'` followed by `npm run dev`.
+
+This permits only the matching single Codex global instruction source, not arbitrary project instructions. Browser/request parameters cannot enable it. Actual model, provider and unexpected instruction sources are still checked independently; failures preserve the error rather than switch to paid APIs. Based on [#937](https://github.com/yuanbw2025/storyforge/pull/937).
 
 ## Local and custom services
 

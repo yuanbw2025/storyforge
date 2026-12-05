@@ -1,5 +1,7 @@
 # Operating tutorials: start with your task
 
+- [Draft a whole book with the companion](/en/guides/assistant#one-click-book): length settings, call estimates, pause/resume, export and adoption.
+
 - [Make and play your first TTRPG campaign](/en/guides/ttrpg-first-campaign)
 - [Make your first text adventure](/en/guides/text-adventure-first-game)
 - [Make your first text open world](/en/guides/open-world-first-game)

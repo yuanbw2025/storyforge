@@ -1,5 +1,13 @@
 # Versions, upgrades, and data compatibility
 
+## 2026-12-05 · Mainline after v4.0.12
+
+The latest stable package remains **v4.0.12** below. Complete text requests (#934/#936), local Codex global-instruction compatibility (#937), shared local login/recovery (#939/#940/#956/#967), all-written-chapter planning (#945) and companion whole-book drafting (#963/#965) landed afterward in mainline. Follow their guides after updating source; no new package date is announced here.
+
+The million-character draft target is configurable. Engineering scale evidence used a simulated service to generate and adopt over one million prose characters. Real-model checks reached book settings/volume plans, first-volume chapter plans and two chapters totaling 7,237 counted characters, with explicit continuation after HTTP 503. Simulated scale success does not establish real-model whole-book literary quality, cost or long-term reliability.
+
+This round adds no work-table migration; the current database is v16 and full backup v20. Whole-book draft backups support reading/export but do not transfer original-machine generation/adoption authorization. Shared identity does not move work databases between origins. Retain old backups and follow [backup instructions](/en/guides/backup-restore) when moving works.
+
 ## 2026-12-02 · Stable v4.0.12
 
 The latest stable release [v4.0.12](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.12) was published at **2026-12-02 10:38:38 Beijing time**, pinned to source `b1fec6612a89024f98e651168248e5e108d8607d`. The [formal release acceptance](https://github.com/yuanbw2025/storyforge/actions/runs/46782756066) passed. Downloads include Windows x64, macOS Apple Silicon / Intel, Android and Arch x86_64 installers, plus four portable ZIPs and checksums.
