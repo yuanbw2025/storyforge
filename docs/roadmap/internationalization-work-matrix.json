@@ -11000,7 +11000,7 @@
       "id": "preview-attributes-bootstrap-source-index-20261205",
       "date": "2026-12-05",
       "baseCommit": "526f2bdb5",
-      "status": "integrated-targeted-checks-passed;app-build-pending;whole-project-incomplete",
+      "status": "integrated-targeted-checks-and-app-build-passed;whole-project-incomplete",
       "scope": [
         "53new fixed preview attribute rows completed in the single6locale master;56direct reads include title/nested labels. Master77561rows,missing0. Existing rows retained.",
         "Separate readonly preview entry prepares the selected locale before mount and shows native opaque-failure text. Common dispatcher now renders React components to preserve hook ordering across view types; original callbacks/state/user strings retained.",
@@ -11018,10 +11018,14 @@
         {
           "command": "One actual headless readonly preview path",
           "result": "Native English button/failure captions and German storage-event switch pass;0pageerrors/modelcalls/foregroundwindows.20remainingHanlines recorded; fullpreviewaccepted:false."
+        },
+        {
+          "command": "One clean-source AppV13 build, original budget and compiled dual-entry bootstrap",
+          "result": "1026scripts,80841600bytes;1078assets,0budgetviolations. Main/preview native startup and failure-caption checks pass with0pageerrors/blockedrequests/models. Production readiness gates intentionally prevent foreign activation; DEV switch evidence reused, not bypassed. Existing77508master rows/304176activeAppcells/175758playercells unchanged. Removed3obsoleteAppavailabilityaliases; added1286App/905playeraliases. OldAppV12 cleanup released468975616allocatedbytes with file hashes/receipts retained."
         }
       ],
       "remaining": [
-        "Perform one clean-source App build for the new entry dependency graph. Existing player build predates alias additions; no new player compile claim.",
+        "AppV13 compiled entry accepted for this scoped change. Player application source unchanged; player V9 predates availability alias additions and is not claimed as a current recompile.",
         "Complete the remaining preview catalogue/navigation/body and other product/instruction/native/media/rule surfaces. Reconcile already projected source consumer proof. Global final gate/readiness unchanged."
       ],
       "delivery": {
@@ -11030,7 +11034,8 @@
         "merged": false,
         "deployed": false,
         "released": false
-      }
+      },
+      "sourceCommit": "821475f90425e828c969d0765bc5c99d5f573f53"
     }
   ],
   "verificationPolicy": {
@@ -11152,8 +11157,8 @@
         "Ensure fixed UI labels react to language changes while existing form and saved Work values stay unchanged.",
         "Integrate native clients, independent players, documentation, archives and project media; resolve retained locale-sensitive rules."
       ],
-      "webProjectedSourceKeys": 50668,
-      "playerProjectedSourceKeys": 29293,
+      "webProjectedSourceKeys": 51982,
+      "playerProjectedSourceKeys": 30198,
       "sourceLiteralBindingComplete": false,
       "hostResourceSplit": "Web and standalone player derive their own source-key sets from the same master; raw imports avoid unused named JSON exports.",
       "actualBoundOccurrences": 33318,
@@ -11216,11 +11221,12 @@
         "scope": "App V7 and player V6 validate bb187c6fd after grouped labels; superseded by the current storyline builds. Not full-product acceptance."
       },
       "latestOwnedBuildCleanup": {
-        "removedBuilds": 4,
-        "releasedAllocatedBytes": 1508585472,
+        "removedBuilds": 1,
+        "releasedAllocatedBytes": 468975616,
         "preservedCurrentBuilds": [
-          "App V11",
-          "player V8"
+          "App V13",
+          "player V9",
+          "Docs V5"
         ],
         "oldReceiptsAndFileHashesRetained": true
       },
@@ -11289,9 +11295,24 @@
         "releasedAllocatedBytes": 19116032,
         "finalSourceAndProofsRetained": true
       },
-      "sourceKeyCount": 51982,
-      "playerSourceKeys": 30198,
-      "currentCountMeaning": "Latest full source-index technical readers, not whole-product acceptance."
+      "currentCountMeaning": "Latest full source-index technical readers, not whole-product acceptance.",
+      "hostBuildChecksAfterPreviewEntry": {
+        "sourceCommit": "821475f90425e828c969d0765bc5c99d5f573f53",
+        "appVersion": 13,
+        "appScripts": 1026,
+        "appScriptBytes": 80841600,
+        "appAssetsMeasured": 1078,
+        "appBudgetViolations": 0,
+        "compiledMainBootstrapPassed": true,
+        "compiledPreviewBootstrapPassed": true,
+        "productionLocale": "zh-CN",
+        "productionUnreadyLocaleGatePreserved": true,
+        "foreignPreviewEvidence": "preview-entry-headless-v2.json;DEVen-to-de,notproductionreadiness",
+        "pageErrors": 0,
+        "modelCalls": 0,
+        "playerRebuilt": false,
+        "scope": "Current compiled preview integration only; complete preview body and entire project remain incomplete."
+      }
     },
     "documentProjection": {
       "manifest": "website-docs/.vitepress/i18n-source-manifest.json",
