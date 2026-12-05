@@ -1,4 +1,4 @@
-import Dexie from 'dexie'
+import Dexie, { type Transaction } from 'dexie'
 import { db } from '../../db/schema'
 import type { AgentRunContractV3, AgentRunRecord, ChatMessage, WorkspaceScope } from '../../types'
 import type { AIRequestConfigResolution, StreamResult } from '../../ai/client'
@@ -48,7 +48,7 @@ import { beginProseGenerationGatewayStepV1, buildProseGenerationRunContractV3, p
 
 type Call = (messages: ChatMessage[], resolution: AIRequestConfigResolution, result: StreamResult) => Promise<string>
 export interface QualityRevisionDraftV1 { version: 'quality-revision-draft-v1'; plan: QualityRevisionPlanV1; sourceHtml: string; contentHtml: string; outputText: string; rawPatches: string }
-export interface QualityRevisionViewV1 { runId: number; state: string; current: boolean; draft: QualityRevisionDraftV1; candidate: ProseGenerationCandidateV1 | null; protectionError?: string }
+export interface QualityRevisionViewV1 { runId: number; state: string; current: boolean; draft: QualityRevisionDraftV1; candidate: ProseGenerationCandidateV1 | null; checkpointHash?: string; protectionError?: string }
 export interface QualityRevisionRecoveryV1 { runId: number; state: string }
 
 async function append(scope: WorkspaceScope, snapshot: AgentRunSnapshotV1, type: Parameters<typeof appendAgentRunEventV1>[0]['type'], payload: any) {
@@ -61,14 +61,20 @@ function completion(result: StreamResult): 'complete' | 'length' | 'unknown' {
 
 /** Author opt-in, exactly one revision and one recheck, then the same governed
  * prose candidate/adoption path. This service never directly writes Canon. */
-interface QualityRevisionInputV1 {
+interface QualityRevisionSelectionV1 {
   scope: WorkspaceScope; chapterId: number; outlineNodeId: number; worldGroupId: number | null
   mode: QualityReviewModeV1; reportRunId: number; reportHash: string; selectedIssueIds: string[]
   additionalParagraphs?: number[]; protectedQuotes?: string[]
+  authorRequest?: string
+}
+
+interface QualityRevisionInputV1 extends QualityRevisionSelectionV1 {
   revise: Call; recheck: Call; signal?: AbortSignal
   configOverride?: import('../../types').AIConfig
   generationOverrides?: { temperature?: number; maxTokens?: number }
-  authorRequest?: string
+  expectedPlanHash?: string
+  onRunPrepared?: (runId: number) => Promise<void>
+  assertMayPersist?: () => Promise<void>
 }
 
 /** B20d: a whole-chapter draft (source HTML + result HTML + patches) can far
@@ -95,7 +101,7 @@ export async function runQualityRevisionV1(input: QualityRevisionInputV1): Promi
   })
 }
 
-async function runQualityRevisionLockedV1(input: QualityRevisionInputV1): Promise<QualityRevisionViewV1> {
+export async function prepareQualityRevisionPlanV1(input: QualityRevisionSelectionV1) {
   const chapter = await db.chapters.get(input.chapterId)
   if (!chapter || chapter.outlineNodeId !== input.outlineNodeId || !await assertRecordInScope(input.scope, 'chapters', chapter, { owner: 'work' })) throw new Error('修订章节不存在或越过当前作品。')
   const review = await readLatestWholeChapterQualityReviewV1({ scope: input.scope, chapterId: input.chapterId, mode: input.mode })
@@ -106,6 +112,12 @@ async function runQualityRevisionLockedV1(input: QualityRevisionInputV1): Promis
   const originalText = htmlToPlainText(sourceHtml)
   const plan = await freezeQualityRevisionPlanV1({ ...input, report: review.report, reviewMessages: review.messages, reviewCurrent: review.current, originalText, previousCalls: 2 })
   if (normalizeRichEditorHTMLV1(sourceHtml) !== sourceHtml) throw new Error('请先保存当前正文，让修订保持原有编辑器格式。')
+  return { chapter, review, sourceHtml, originalText, plan }
+}
+
+async function runQualityRevisionLockedV1(input: QualityRevisionInputV1): Promise<QualityRevisionViewV1> {
+  const { chapter, review, sourceHtml, originalText, plan } = await prepareQualityRevisionPlanV1(input)
+  if (input.expectedPlanHash && input.expectedPlanHash !== plan.planHash) throw new Error('作者批准的原始修订范围已变化。')
   const revision = await captureWorkspaceContentRevisionV1({ scope: input.scope, worldGroupId: input.worldGroupId })
   const boundary = await buildChapterInformationBoundaryV1({ scope: input.scope, chapterId: input.chapterId, outlineNodeId: input.outlineNodeId, worldGroupId: input.worldGroupId, perspectiveCharacterId: chapter.perspectiveCharacterId ?? null })
   const writer = getAgentSkillV1('prose.quality-revise', 'prose')
@@ -129,13 +141,15 @@ async function runQualityRevisionLockedV1(input: QualityRevisionInputV1): Promis
   await assertWorkspaceContentRevisionFreshV1(revision, { scope: input.scope, worldGroupId: input.worldGroupId })
   if (input.signal?.aborted) throw new Error('修订已停止，未发送模型请求。')
   let snapshot = await createAgentRunV1({ scope: input.scope, worldGroupId: input.worldGroupId, contract })
-  const begun = await beginProseGenerationGatewayStepV1({ scope: input.scope, snapshot, chapterId: input.chapterId, outlineNodeId: input.outlineNodeId, worldGroupId: input.worldGroupId, assembled: assembly, messages, requestSettings: settings, binding: { operation: 'quality-revise', sourceTextHash: await hashChapterText(sourceHtml), promptHash: await hashCanonicalValue(messages), informationBoundaryHash: boundary.manifestHash }, budgetReservationTokens: first.estimatedInputTokens + first.reservedOutputTokens })
-  snapshot = begun.snapshot
   try {
+    await input.onRunPrepared?.(snapshot.run.id)
+    const begun = await beginProseGenerationGatewayStepV1({ scope: input.scope, snapshot, chapterId: input.chapterId, outlineNodeId: input.outlineNodeId, worldGroupId: input.worldGroupId, assembled: assembly, messages, requestSettings: settings, binding: { operation: 'quality-revise', sourceTextHash: await hashChapterText(sourceHtml), promptHash: await hashCanonicalValue(messages), informationBoundaryHash: boundary.manifestHash }, budgetReservationTokens: first.estimatedInputTokens + first.reservedOutputTokens })
+    snapshot = begun.snapshot
     const received: StreamResult = {}
     const raw = await input.revise(messages, resolution, received)
     const retained = await recordAgentRunArtifactV1({ scope: input.scope, runId: snapshot.run.id, stepId: 'prose-generation', attempt: 1, artifactKind: 'raw-response', content: JSON.stringify({ version: 'quality-revision-received-v1', raw, completion: completion(received) }), expectedLastSequence: snapshot.projection.lastSequence })
     snapshot = retained.snapshot
+    await input.assertMayPersist?.()
     budget.settleCall(first, raw)
     if (completion(received) !== 'complete') throw new Error('修订响应未完成，保留收到的内容，未自动重发。')
     const preview = await previewQualityRevisionHTMLV1({ sourceHtml, plan, raw, normalize: normalizeRichEditorHTMLV1 })
@@ -169,6 +183,7 @@ async function runQualityRevisionLockedV1(input: QualityRevisionInputV1): Promis
     const recheckRaw = await input.recheck(recheckMessages, recheckResolution, response)
     const saved = await recordAgentRunArtifactV1({ scope: input.scope, runId: snapshot.run.id, stepId: QUALITY_RECHECK_STEP_V1, attempt: 1, artifactKind: 'raw-response', content: JSON.stringify({ version: 'quality-recheck-received-v1', raw: recheckRaw, completion: completion(response) }), expectedLastSequence: snapshot.projection.lastSequence })
     snapshot = saved.snapshot
+    await input.assertMayPersist?.()
     budget.settleCall(second, recheckRaw)
     snapshot = await append(input.scope, snapshot, 'model.responded', { stepId: QUALITY_RECHECK_STEP_V1, attempt: 1, outputHash: await hashCanonicalValue(recheckRaw) })
     snapshot = await append(input.scope, snapshot, 'budget.settled', { stepId: QUALITY_RECHECK_STEP_V1, modelCalls: 1, toolCalls: 0, tokens: response.usage?.totalTokens ?? second.estimatedInputTokens + estimateTokens(recheckRaw) })
@@ -185,6 +200,7 @@ async function runQualityRevisionLockedV1(input: QualityRevisionInputV1): Promis
     const bound = await finalizeContextGatewayAttemptEvidenceV1({ scope: input.scope, runId: snapshot.run.id, stepId: 'prose-generation', attempt: 1, baseManifest: begun.attempt.baseManifest, preflight: begun.attempt.preflight, selector: firstExecution.selector, sufficiency: firstExecution.sufficiency, retrievalTrace: firstExecution.retrievalTrace, gatewayVersionHash: firstExecution.contextPacket.gatewayVersionHash, policyHash: firstExecution.contextPacket.policyHash, rawResponse: { version: 'quality-revision-response-v1', raw, planHash: plan.planHash, outputText: preview.outputText, qualityRevision: evidence }, candidateHash, expectedLastSequence: snapshot.projection.lastSequence })
     snapshot = bound.snapshot
     const candidate: ProseGenerationCandidateV1 = { ...body, durable: { runId: snapshot.run.id, stepId: 'prose-generation', attempt: 1, contextManifestHash: bound.manifest.manifestHash, candidateHash } }
+    await input.assertMayPersist?.()
     await persistProseGenerationCandidateV1({ scope: input.scope, candidate })
     snapshot = await recordProseGenerationCandidateV1({ scope: input.scope, snapshot, candidate })
     return { runId: snapshot.run.id, state: snapshot.projection.state, current: true, draft, candidate }
@@ -195,10 +211,25 @@ async function runQualityRevisionLockedV1(input: QualityRevisionInputV1): Promis
   }
 }
 
-async function latestQualityRevisionSnapshot(input: { scope: WorkspaceScope; chapterId: number }): Promise<AgentRunSnapshotV1 | null> {
+function isQualityRevisionContract(contract: AgentRunContractV3, chapterId: number) {
+  return contract.scope.chapterIds?.length === 1 && contract.scope.chapterIds[0] === chapterId
+    && contract.executionBindings.some(binding => binding.stepId === 'prose-generation' && binding.skillId === 'prose.quality-revise')
+}
+
+export async function readQualityRevisionRunV1(input: { scope: WorkspaceScope; chapterId: number; runId: number }) {
+  const snapshot = await readAgentRunV1(input.scope, input.runId)
+  if (!isQualityRevisionContract(snapshot.contract as AgentRunContractV3, input.chapterId)) throw new Error('不是当前章节的范围修订运行。')
+  return snapshot
+}
+
+async function latestQualityRevisionSnapshot(input: { scope: WorkspaceScope; chapterId: number; runId?: number }): Promise<AgentRunSnapshotV1 | null> {
   const chapter = await db.chapters.get(input.chapterId)
   if (!chapter || !await assertRecordInScope(input.scope, 'chapters', chapter, { owner: 'work' })) return null
-  const runs = (await readOwnedRows<AgentRunRecord>(input.scope, 'agentRuns', { owner: 'work' })).filter(row => { try { const c = JSON.parse(row.contractJson); return c.scope.chapterIds?.[0] === input.chapterId && c.executionBindings.some((b: { skillId: string }) => b.skillId === 'prose.quality-revise') } catch { return false } }).sort((a, b) => b.createdAt - a.createdAt || (b.id ?? 0) - (a.id ?? 0))
+  if (input.runId != null) return readQualityRevisionRunV1({ ...input, runId: input.runId })
+  const runs = (await readOwnedRows<AgentRunRecord>(input.scope, 'agentRuns', { owner: 'work' })).filter(row => {
+    try { return isQualityRevisionContract(JSON.parse(row.contractJson) as AgentRunContractV3, input.chapterId) }
+    catch { return false }
+  }).sort((a, b) => b.createdAt - a.createdAt || (b.id ?? 0) - (a.id ?? 0))
   if (!runs[0]?.id) return null
   return readAgentRunV1(input.scope, runs[0].id)
 }
@@ -214,7 +245,7 @@ export async function readLatestUnfinishedQualityRevisionV1(input: { scope: Work
   return { runId: snapshot.run.id, state: snapshot.projection.state }
 }
 
-export async function readLatestQualityRevisionV1(input: { scope: WorkspaceScope; chapterId: number }): Promise<QualityRevisionViewV1 | null> {
+export async function readLatestQualityRevisionV1(input: { scope: WorkspaceScope; chapterId: number; runId?: number }): Promise<QualityRevisionViewV1 | null> {
   const snapshot = await latestQualityRevisionSnapshot(input)
   if (!snapshot) return null
   const chapter = await db.chapters.get(input.chapterId)
@@ -226,19 +257,22 @@ export async function readLatestQualityRevisionV1(input: { scope: WorkspaceScope
   const pendingPreview = previewQualityRevisionHTMLV1({ sourceHtml: draft.sourceHtml, plan: draft.plan, raw: draft.rawPatches, normalize: normalizeRichEditorHTMLV1 })
   const rebuilt = await (Dexie.currentTransaction?.db === db ? Dexie.waitFor(pendingPreview) : pendingPreview)
   if (rebuilt.contentHtml !== draft.contentHtml || rebuilt.outputText !== draft.outputText) throw new Error('修订预演证据已损坏。')
-  const stored = await readLatestProseGenerationCandidateV1({ ...input, operations: ['quality-revise'] })
+  const stored = await readLatestProseGenerationCandidateV1({ ...input, runId: snapshot.run.id, operations: ['quality-revise'] })
   const candidate = stored?.durable.runId === snapshot.run.id ? stored : null
   const protectionError = qualityRevisionProtectionErrorV1(draft.plan, draft.outputText)
   const current = !protectionError && (candidate ? await isProseGenerationCandidateCurrentV1(candidate) : chapter.content === draft.sourceHtml)
-  return { runId: snapshot.run.id, state: snapshot.projection.state, current, draft, candidate, ...(protectionError ? { protectionError } : {}) }
+  return { runId: snapshot.run.id, state: snapshot.projection.state, current, draft, candidate, checkpointHash: checkpoint?.checkpoint.checkpointHash,
+    ...(protectionError ? { protectionError } : {}) }
 }
 
-export async function adoptQualityRevisionV1(input: { scope: WorkspaceScope; candidate: ProseGenerationCandidateV1 }) {
+export async function adoptQualityRevisionV1(input: { scope: WorkspaceScope; candidate: ProseGenerationCandidateV1;
+  authority?: Parameters<typeof commitProseGenerationAdoptionV1>[0]['authority'] }) {
   if (input.candidate.operation !== 'quality-revise' || !input.candidate.qualityRevision) throw new Error('不是当前范围修订候选。')
   return commitProseGenerationAdoptionV1({ ...input, runId: input.candidate.durable.runId, contentHtml: input.candidate.qualityRevision.contentHtml, wordCount: countWords(input.candidate.outputText) })
 }
 
-export async function rejectQualityRevisionV1(input: { scope: WorkspaceScope; candidate: ProseGenerationCandidateV1 }) {
+export async function rejectQualityRevisionV1(input: { scope: WorkspaceScope; candidate: ProseGenerationCandidateV1;
+  authority?: Parameters<typeof rejectProseGenerationCandidateV1>[0]['authority'] }) {
   if (input.candidate.operation !== 'quality-revise' || !input.candidate.qualityRevision) throw new Error('不是当前范围修订候选。')
   let snapshot = await readAgentRunV1(input.scope, input.candidate.durable.runId)
   if (snapshot.projection.steps['prose-generation']?.candidateHash !== input.candidate.durable.candidateHash) throw new Error('修订候选身份已变化，未记录拒绝。')
@@ -252,13 +286,21 @@ export async function rejectQualityRevisionV1(input: { scope: WorkspaceScope; ca
 }
 
 /** End a saved interrupted run without dispatching a model or overwriting text. */
-export async function abandonQualityRevisionV1(input: { scope: WorkspaceScope; chapterId: number; runId: number }) {
+const QUALITY_REVISION_END_V1 = 'author-abandoned-unfinished-quality-revision'
+
+export function qualityRevisionAbandonReasonV1(operationId?: string) {
+  return operationId ? `${QUALITY_REVISION_END_V1}:${operationId}` : QUALITY_REVISION_END_V1
+}
+
+export async function abandonQualityRevisionV1(input: { scope: WorkspaceScope; chapterId: number; runId: number;
+  expectedLastSequence?: number; operationId?: string; assertCommitAuthority?: (transaction?: Transaction) => Promise<void> }) {
   if (typeof navigator === 'undefined' || !navigator.locks?.request) throw new Error('无法确认另一页面的执行占用，未结束运行。')
   return navigator.locks.request(`storyforge:quality-revision:${input.scope.projectId}:${input.scope.workId}:${input.chapterId}`, { ifAvailable: true }, async lock => {
     if (!lock) throw new Error('另一页面仍在修订本章，不能结束该次运行。')
-    const snapshot = await readAgentRunV1(input.scope, input.runId)
-    if (snapshot.contract.scope.chapterIds?.[0] !== input.chapterId || !snapshot.contract.executionBindings?.some(binding => binding.skillId === 'prose.quality-revise')) throw new Error('不是当前章节的范围修订运行。')
+    const snapshot = await readQualityRevisionRunV1(input)
+    if (input.expectedLastSequence != null && snapshot.projection.lastSequence !== input.expectedLastSequence) throw new Error('修订运行已变化，请重新读取原运行。')
     if (['completed', 'cancelled', 'failed'].includes(snapshot.projection.state)) return snapshot
-    return append(input.scope, snapshot, 'run.cancelled', { reason: 'author-abandoned-unfinished-quality-revision' })
+    return appendAgentRunEventV1({ scope: input.scope, runId: input.runId, type: 'run.cancelled', expectedLastSequence: snapshot.projection.lastSequence,
+      payload: { reason: qualityRevisionAbandonReasonV1(input.operationId) }, assertCommitAuthority: input.assertCommitAuthority })
   })
 }

@@ -1,4 +1,4 @@
-import Dexie from 'dexie'
+import Dexie, { type Transaction } from 'dexie'
 import { db } from '../../db/schema'
 import { observeDuplicatedProseFrameV1 } from '../../prose/provider-frame-observation'
 import { normalizeProseForEditorV1, plainTextToHtml } from '../../utils/html'
@@ -1558,12 +1558,13 @@ export async function rejectProseGenerationCandidateV1(input: {
   scope: WorkspaceScope
   runId: number
   candidate: ProseGenerationCandidateV1
-  authority?: { assertCommitAuthority: () => Promise<void>; recordDecision: (snapshot: AgentRunSnapshotV1) => Promise<void> }
+  authority?: { assertCommitAuthority: (transaction?: Transaction) => Promise<void>;
+    recordDecision: (snapshot: AgentRunSnapshotV1, transaction: Transaction) => Promise<void> }
 }): Promise<AgentRunSnapshotV1> {
   return withAgentRunMutationLockV1(input.runId, () => db.transaction('rw',
-    scopeTransactionTables(db.agentRuns, db.agentRunEvents, ...(input.authority ? [db.snapshots] : [])), async () => {
+    scopeTransactionTables(db.agentRuns, db.agentRunEvents, ...(input.authority ? [db.snapshots] : [])), async transaction => {
     let snapshot = await readVerifiedAgentRunInTransactionV1(input.scope, input.runId)
-    await input.authority?.assertCommitAuthority()
+    await input.authority?.assertCommitAuthority(transaction)
     assertProseGenerationExecutionBindingsV1(snapshot)
     if (input.candidate.durable.runId !== snapshot.run.id) throw new Error('正文候选与运行不一致。')
     const step = snapshot.projection.steps[PROSE_GENERATION_STEP_ID_V1]
@@ -1572,8 +1573,8 @@ export async function rejectProseGenerationCandidateV1(input: {
     const record = appendAdoptionInTransaction
     if (step.status === 'stale' && snapshot.projection.state === 'paused') {
       snapshot = await record(input.scope, snapshot, 'run.cancelled', { reason: 'author-discarded-stale-prose-candidate' })
-      await input.authority?.recordDecision(snapshot)
-      await input.authority?.assertCommitAuthority()
+      await input.authority?.recordDecision(snapshot, transaction)
+      await input.authority?.assertCommitAuthority(transaction)
       return snapshot
     }
     if (step.status === 'awaiting_confirmation') {
@@ -1588,8 +1589,8 @@ export async function rejectProseGenerationCandidateV1(input: {
     } else {
       snapshot = await record(input.scope, snapshot, 'run.failed', { code: 'author_rejected', retryable: false })
     }
-    await input.authority?.recordDecision(snapshot)
-    await input.authority?.assertCommitAuthority()
+    await input.authority?.recordDecision(snapshot, transaction)
+    await input.authority?.assertCommitAuthority(transaction)
     return snapshot
   }))
 }
@@ -1613,8 +1614,8 @@ export async function commitProseGenerationAdoptionV1(input: {
   candidate: ProseGenerationCandidateV1
   contentHtml: string
   wordCount: number
-  authority?: { operationId: string; assertCommitAuthority: () => Promise<void>;
-    recordDecision: (verification: { snapshot: AgentRunSnapshotV1; receiptHash: string }) => Promise<void> }
+  authority?: { operationId: string; assertCommitAuthority: (transaction?: Transaction) => Promise<void>;
+    recordDecision: (verification: { snapshot: AgentRunSnapshotV1; receiptHash: string }, transaction: Transaction) => Promise<void> }
 }): Promise<{ snapshot: AgentRunSnapshotV1; receiptHash: string; receipt?: VerificationReceiptV1 }> {
   const { authority, ...prepared } = input
   input = structuredClone(prepared)
@@ -1724,14 +1725,14 @@ export async function commitProseGenerationAdoptionV1(input: {
       ...contentRevisionTableSpecsV1().map(spec => spec.table),
       db.characterDrivenPlans, db.agentRuns, db.agentRunEvents, ...(authority ? [db.snapshots] : []),
     ),
-    async () => {
-      await authority?.assertCommitAuthority()
+    async transaction => {
+      await authority?.assertCommitAuthority(transaction)
       snapshot = await readVerifiedAgentRunInTransactionV1(input.scope, input.runId)
       if (snapshot.projection.lastSequence !== preflightSequence) {
         throw new Error('正文 Run 已推进，请重新读取原候选后确认。')
       }
       await assertWorkspaceContentRevisionFreshV1(input.candidate.contentRevision, {
-        scope: input.scope, worldGroupId: input.candidate.worldGroupId,
+        scope: input.scope, worldGroupId: input.candidate.worldGroupId, transaction,
       })
       snapshot = await appendAdoptionInTransaction(input.scope, snapshot, 'confirmation.recorded', {
         stepId: PROSE_GENERATION_STEP_ID_V1,
@@ -1759,12 +1760,12 @@ export async function commitProseGenerationAdoptionV1(input: {
           ...(input.candidate.qualityRevision ? { expectedContentHash: input.candidate.qualityRevision.sourceHtmlHash } : {}),
           textNormalizationVersion: CHAPTER_TEXT_NORMALIZATION_VERSION,
         },
-      })
+      }, { transaction, bindChapterContentTransaction: true })
       if (!result.written.some(item => item.id === input.candidate.chapterId && item.fields.includes('content'))
         || result.unknown.length || result.typeErrors.length || result.fkErrors.length || result.skipped.length) {
         throw new Error(result.skipped[0]?.reason || '正文候选没有完整写入章节。')
       }
-      const writtenChapter = await db.chapters.get(input.candidate.chapterId)
+      const writtenChapter = await transaction.table<Chapter, number>(db.chapters.name).get(input.candidate.chapterId)
       if (!writtenChapter || writtenChapter.content !== input.contentHtml || writtenChapter.wordCount !== input.wordCount) {
         throw new Error('正文写入后的完整 HTML 或字数与冻结确认不一致。')
       }
@@ -1792,8 +1793,8 @@ export async function commitProseGenerationAdoptionV1(input: {
         candidate: input.candidate,
         snapshot,
       }, appendAdoptionInTransaction)
-      await authority?.recordDecision(verification)
-      await authority?.assertCommitAuthority()
+      await authority?.recordDecision(verification, transaction)
+      await authority?.assertCommitAuthority(transaction)
       return verification
     },
   ))

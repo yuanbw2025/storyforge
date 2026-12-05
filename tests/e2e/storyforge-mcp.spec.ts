@@ -14883,6 +14883,151 @@ test('MCP resumes the original consistency report and discloses the verified cha
   } finally { await client.close() }
 })
 
+test('MCP discloses the native whole-chapter review and applies only the approved revision', async ({ page }) => {
+  test.setTimeout(80_000)
+  const baseUrl = 'https://native-quality-mcp.invalid/v1'
+  const model = 'native-quality-fixture-model'
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'native-quality-fixture-only',
+      model, baseUrl, temperature: 0, maxTokens: 4096 }))
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 96_000)
+  await openHome(page)
+  const protectedQuote = '天亮以后，'
+  const original = protectedQuote + '林雨去了港口。'
+  const changed = protectedQuote + '林雨循着汽笛到了港口。'
+  const untouched = '码头的蓝布还在风中。'
+  const initialHtml = `<p>${original}</p><p>${untouched}</p>`
+  const revisedHtml = `<p>${changed}</p><p>${untouched}</p>`
+  const fixture = await page.evaluate(async ({ original, untouched, initialHtml }) => {
+    const path = '/storyforge/src/lib/workspace/create-workspace.ts'
+    const dbPath = '/storyforge/src/lib/db/schema.ts'
+    const { createWorkspace } = await import(path) as typeof import('../../src/lib/workspace/create-workspace')
+    const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+    const { scope } = await createWorkspace({ name: '蓝布码头', description: '', genres: [], status: 'drafting', targetWordCount: 12_000 },
+      { purpose: 'independent-work', kind: 'novel', novelProfile: 'long',
+        importedNovelText: `第一章 港口\n${original}\n\n${untouched}\n\n第二章 瞭望台\n另一盏灯亮了。` })
+    const chapters = await db.chapters.where('projectId').equals(scope.projectId).toArray()
+    const chapterId = chapters.find(chapter => chapter.content.includes(original))!.id!
+    await db.chapters.update(chapterId, { content: initialHtml, wordCount: original.length + untouched.length })
+    return { projectId: scope.projectId, chapterId,
+      otherChapterId: chapters.find(chapter => chapter.content.includes('另一盏灯亮了。'))!.id! }
+  }, { original, untouched, initialHtml })
+  let issueId = ''
+  const replies: string[] = []
+  await page.route(baseUrl + '/chat/completions', async route => {
+    const wire = route.request().postDataJSON() as { model: string; messages: { content: string }[] }
+    expect(wire.model).toBe(model)
+    const text = wire.messages.at(-1)!.content
+    let result: object
+    if (text.includes('【当前候选定位目录】')) {
+      expect(text).toContain(changed)
+      expect(text).toContain(untouched)
+      result = { review: { summary: '动作有了可见原因。', strengths: [], issues: [] },
+        outcomes: [{ issueId, status: 'improved', anchorId: 'p1', reason: '汽笛给出了行动线索。' }] }
+    } else if (text.includes('【允许替换的文字范围】')) {
+      const spans = JSON.parse(text.split('【允许替换的文字范围】\n')[1].split('\n')[0])
+      expect(spans).toMatchObject([{ id: 'p1.1', text: '林雨去了港口。' }])
+      result = { edits: [{ spanId: 'p1.1', replacement: '林雨循着汽笛到了港口。' }] }
+    } else {
+      expect(text).toContain('只检查开头的行动线索。')
+      expect(text).toContain(original)
+      expect(text).toContain(untouched)
+      result = { summary: '开头可以补足动机。', strengths: ['保留蓝布意象。'], issues: [
+        { dimension: 'causality', confidence: 'suggestion', anchorId: 'p1', reason: '动作缺少触发信号。', suggestion: '指出林雨听见的线索。' },
+      ] }
+    }
+    const raw = '\r\n ' + JSON.stringify(result, null, 2) + '\r\n '
+    replies.push(raw)
+    await route.fulfill({ json: { choices: [{ message: { content: raw }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 86, completion_tokens: 78, total_tokens: 164 } } })
+  })
+  await page.goto('./home/settings?project=' + fixture.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const readRows = () => page.evaluate(async ({ chapterId, otherChapterId }) => {
+    const path = '/storyforge/src/lib/db/schema.ts'
+    const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+    return db.chapters.bulkGet([chapterId, otherChapterId])
+  }, fixture)
+  const fault = (enabled: boolean) => page.evaluate(async enabled => {
+    const path = '/storyforge/src/lib/db/schema.ts'
+    const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+    const win = window as Window & { qualityReceiptFault?: (change: Record<string, unknown>) => void }
+    if (enabled) {
+      win.qualityReceiptFault = change => { if (change.authorEditReceipt) throw new Error('Simulated interrupted scoped revision receipt') }
+      db.snapshots.hook('updating', win.qualityReceiptFault)
+    } else if (win.qualityReceiptFault) db.snapshots.hook('updating').unsubscribe(win.qualityReceiptFault)
+  }, enabled)
+  try {
+    const { chapterId, otherChapterId } = fixture
+    const scope = { chapterId, mode: 'style' }
+    const baseline = await readRows()
+    expect(baseline[0]?.content).toBe(initialHtml)
+    const source = (await invoke(client, 'work_quality_source', scope)).result!
+    const start = await invoke(client, 'work_quality_start', { ...scope, expectedRevision: source.expectedRevision,
+      requestKey: 'whole-quality-review', authorRequest: '只检查开头的行动线索。' })
+    expect(start.state, JSON.stringify(start)).toBe('awaiting_author')
+    expect(replies).toHaveLength(0)
+    await approve()
+    const result = (await waitForOperation(client, start.operationId!, 'completed', 12_000)).result!
+    expect(result).toMatchObject({ mode: 'style', issueCount: 1, current: true, receiptHash: expect.any(String) })
+    const disclosure = async (summary: Record<string, unknown>, part: { kind: string; contentHash: unknown }, requestKey: string) => {
+      const read = await invoke(client, 'work_quality_read', { chapterId, runId: summary.runId, kind: summary.kind,
+        expectedLastSequence: summary.lastSequence, part, requestKey })
+      expect(read.state, JSON.stringify(read)).toBe('awaiting_author')
+      await approve()
+      const file = await waitForOperation(client, read.operationId!, 'completed')
+      return (await readMcpAttachment(client, file.result?.attachment as McpTestAttachment)).toString('utf8')
+    }
+    const responses = (summary: Record<string, unknown>) => summary.originalResponses as { stepId: string; responseHash: string }[]
+    const report = JSON.parse(await disclosure(result, { kind: 'report', contentHash: result.reportHash }, 'native-quality-report'))
+    expect(report).toMatchObject({ mode: 'style', issues: [{ quote: original, paragraph: 1, dimension: 'causality' }] })
+    expect(await disclosure(result, { kind: 'response', contentHash: responses(result)[0].responseHash }, 'native-quality-raw')).toBe(replies[0])
+    issueId = report.issues[0].id
+    expect((await invoke(client, 'work_quality_get', { chapterId: otherChapterId, runId: result.runId, kind: 'review' })).state).toBe('not_available')
+    const revise = await invoke(client, 'work_quality_revise', { ...scope, expectedRevision: source.expectedRevision, reportRunId: result.runId,
+      reportHash: result.reportHash, selectedIssueIds: [issueId], protectedQuotes: [protectedQuote], requestKey: 'native-quality-patches' })
+    expect(revise.state, JSON.stringify(revise)).toBe('awaiting_author')
+    await expect(dialog).toContainText(protectedQuote)
+    await approve()
+    const revision = (await waitForOperation(client, revise.operationId!, 'candidate_ready', 15_000)).result!
+    expect(revision).toMatchObject({ kind: 'revision', canDecide: true, current: true, draftHash: expect.any(String), candidateHash: expect.any(String) })
+    expect(await readRows()).toEqual(baseline)
+    const candidate = JSON.parse(await disclosure(revision, { kind: 'candidate', contentHash: revision.candidateHash }, 'native-quality-candidate'))
+    expect(candidate.qualityRevision).toMatchObject({ contentHtml: revisedHtml, plan: { issueIds: [issueId], protectedQuotes: [protectedQuote] },
+      recheck: { outcomes: [{ issueId, quote: changed, status: 'improved' }] } })
+    expect(responses(revision)).toHaveLength(2)
+    const recheck = responses(revision).find(item => item.stepId !== 'prose-generation')!
+    expect(await disclosure(revision, { kind: 'response', contentHash: recheck.responseHash }, 'native-quality-recheck-raw')).toBe(replies[2])
+    const decision = { chapterId, runId: revision.runId, expectedLastSequence: revision.lastSequence, candidateHash: revision.candidateHash, decision: 'adopt' }
+    await fault(true)
+    const interrupted = await invoke(client, 'work_quality_decide', { ...decision, requestKey: 'native-quality-interrupted-write' })
+    expect(interrupted.state, JSON.stringify(interrupted)).toBe('awaiting_author')
+    await approve()
+    await expect.poll(async () => (await invoke(client, 'operation_get', { operationId: interrupted.operationId })).state,
+      { timeout: 12_000 }).toMatch(/^(failed|needs_verification)$/)
+    expect(await readRows()).toEqual(baseline)
+    await fault(false)
+    const finalChoice = await invoke(client, 'work_quality_decide', { ...decision, requestKey: 'native-quality-adopt' })
+    expect(finalChoice.state, JSON.stringify(finalChoice)).toBe('awaiting_author')
+    await expect(dialog).toContainText(changed)
+    await approve()
+    const adopted = await waitForOperation(client, finalChoice.operationId!, 'committed', 15_000)
+    expect(adopted.result).toMatchObject({ chapterId, runId: revision.runId, receiptHash: expect.any(String), decision: 'adopt' })
+    const saved = await readRows()
+    expect(saved[0]?.content).toBe(revisedHtml)
+    expect(saved[1]).toEqual(baseline[1])
+    await simulateMcpReplyLoss(page, finalChoice.operationId!)
+    expect((await waitForOperation(client, finalChoice.operationId!, 'committed')).result).toEqual(adopted.result)
+    const historical = await invoke(client, 'work_quality_get', { chapterId, runId: result.runId, kind: 'review' })
+    expect(historical.result).toMatchObject({ current: false, reportHash: result.reportHash })
+    expect(replies).toHaveLength(3)
+  } finally { await client.close() }
+})
+
 test('MCP discloses chapter impact evidence and verifies the exact native author review', async ({ page }) => {
   test.setTimeout(120_000)
   await openHome(page)

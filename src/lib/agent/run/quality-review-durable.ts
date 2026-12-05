@@ -1,4 +1,4 @@
-import Dexie from 'dexie'
+import Dexie, { type Transaction } from 'dexie'
 import { db } from '../../db/schema'
 import type { AgentRunContractV3, AgentRunRecord, ChatMessage, WorkspaceScope } from '../../types'
 import type { AIRequestConfigResolution, StreamResult } from '../../ai/client'
@@ -32,6 +32,24 @@ const categories = { quality: 'review.quality', style: 'review.anti-ai', readabi
 
 export interface DurableQualityReviewV1 { report: QualityReviewArtifactV1; runId: number; current: boolean; messages: ChatMessage[]; authorRequest?: string }
 
+export function wholeChapterQualityReviewCategoryV1(mode: QualityReviewModeV1) {
+  return categories[mode]
+}
+
+function qualityReviewModeV1(contract: AgentRunContractV3, chapterId: number) {
+  if (contract.scope.chapterIds?.length !== 1 || contract.scope.chapterIds[0] !== chapterId
+    || !contract.verificationPlan.some(item => item.verifier === VERIFIER)) return undefined
+  return (Object.keys(entries) as QualityReviewModeV1[]).find(mode => contract.executionBindings.some(item =>
+    item.stepId === QUALITY_REVIEW_STEP_V1 && item.formalEntry?.entryId === entries[mode]))
+}
+
+export async function readWholeChapterQualityReviewRunV1(input: { scope: WorkspaceScope; chapterId: number; runId: number }) {
+  const snapshot = await readAgentRunV1(input.scope, input.runId)
+  const mode = qualityReviewModeV1(snapshot.contract as AgentRunContractV3, input.chapterId)
+  if (!mode) throw new Error('不是所选章节的全文评审运行。')
+  return { snapshot, mode }
+}
+
 async function append(scope: WorkspaceScope, snapshot: AgentRunSnapshotV1, type: Parameters<typeof appendAgentRunEventV1>[0]['type'], payload: any) {
   return appendAgentRunEventV1({ scope, runId: snapshot.run.id, type, payload, expectedLastSequence: snapshot.projection.lastSequence } as any)
 }
@@ -46,6 +64,8 @@ export async function runWholeChapterQualityReviewV1(input: {
   generationOverrides?: { temperature?: number; maxTokens?: number }
   authorRequest?: string
   signal?: AbortSignal
+  onRunPrepared?: (runId: number) => Promise<void>
+  assertMayPersist?: (transaction?: Transaction) => Promise<void>
 }): Promise<DurableQualityReviewV1> {
   const chapter = await db.chapters.get(input.chapterId)
   if (!chapter || chapter.outlineNodeId !== input.outlineNodeId || !await assertRecordInScope(input.scope, 'chapters', chapter, { owner: 'work' })) throw new Error('评审章节不存在或越过当前作品。')
@@ -53,7 +73,7 @@ export async function runWholeChapterQualityReviewV1(input: {
   if (!chapterText.trim()) throw new Error('正文为空，不能全文评审。')
   const revision = await captureWorkspaceContentRevisionV1({ scope: input.scope, worldGroupId: input.worldGroupId })
   const config = input.configOverride ?? useAIConfigStore.getState().config
-  const resolution = await prepareQualityResolutionV1(resolveRequestConfig(config, { category: categories[input.mode], projectId: input.scope.projectId, configOverrides: input.generationOverrides }))
+  const resolution = await prepareQualityResolutionV1(resolveRequestConfig(config, { category: wholeChapterQualityReviewCategoryV1(input.mode), projectId: input.scope.projectId, configOverrides: input.generationOverrides }))
   const settings = describeResolvedAIRequestSettingsV1(resolution, false, wholeChapterQualityRequestOptionsV1(resolution.config))
   const assembled = await prepareProseGatewayAssemblyV1({ projectId: input.scope.projectId, scope: input.scope, worldGroupId: input.worldGroupId, chapterId: input.chapterId, outlineNodeId: input.outlineNodeId, operation: 'review', qualityReview: true, authorRequest: input.authorRequest?.trim() || '评审当前完整章节，保留作者场景任务和停笔要求。', config: resolution.config, allowOutlineOnlyAgentDraft: true })
   const request = await buildWholeChapterQualityReviewRequestV1({ mode: input.mode, chapterTitle: chapter.title, chapterText, registeredContext: assembled.text, authorRequest: input.authorRequest })
@@ -80,6 +100,7 @@ export async function runWholeChapterQualityReviewV1(input: {
   snapshot = await append(input.scope, snapshot, 'step.started', { stepId: QUALITY_REVIEW_STEP_V1, attempt: 1 })
   let staleInput = false
   try {
+    await input.onRunPrepared?.(snapshot.run.id)
     const execution = assembled.contextGatewayExecution
     const preflight = await recordContextGatewayPreflightEvidenceV1({ scope: input.scope, runId: snapshot.run.id, stepId: QUALITY_REVIEW_STEP_V1, attempt: 1, contextPacket: execution.contextPacket, selector: execution.selector, renderedRequest: proseRenderedRequestV1(request.messages, settings), sourceSnapshots: execution.sourceSnapshots, toolTranscript: execution.toolTranscript, expectedLastSequence: snapshot.projection.lastSequence })
     snapshot = preflight.snapshot
@@ -92,6 +113,7 @@ export async function runWholeChapterQualityReviewV1(input: {
       : result.completion === 'complete' && (!result.finishReason || result.finishReason === 'stop') ? 'complete' : 'unknown'
     const received = await recordAgentRunArtifactV1({ scope: input.scope, runId: snapshot.run.id, stepId: QUALITY_REVIEW_STEP_V1, attempt: 1, artifactKind: 'raw-response', content: JSON.stringify({ version: 'quality-review-received-v1', raw, completion }), expectedLastSequence: snapshot.projection.lastSequence })
     snapshot = received.snapshot
+    await input.assertMayPersist?.()
     const report = await parseWholeChapterQualityReviewV1({ raw, mode: input.mode, chapterText, targetTextHash: request.targetTextHash, messages: request.messages, responseCompletion: completion, settings, generatorIdentity: input.generatorIdentity })
     snapshot = await append(input.scope, snapshot, 'model.responded', { stepId: QUALITY_REVIEW_STEP_V1, attempt: 1, outputHash: report.artifactHash })
     const finalized = await finalizeContextGatewayAttemptEvidenceV1({ scope: input.scope, runId: snapshot.run.id, stepId: QUALITY_REVIEW_STEP_V1, attempt: 1, baseManifest: base, preflight: preflight.evidence, selector: execution.selector, sufficiency: execution.sufficiency, retrievalTrace: execution.retrievalTrace, gatewayVersionHash: execution.contextPacket.gatewayVersionHash, policyHash: execution.contextPacket.policyHash, rawResponse: { version: 'quality-review-response-v1', raw, chapterText, revision, report, authorRequest: input.authorRequest?.trim() ?? '' }, candidateHash: report.artifactHash, expectedLastSequence: snapshot.projection.lastSequence })
@@ -105,7 +127,8 @@ export async function runWholeChapterQualityReviewV1(input: {
     snapshot = await append(input.scope, snapshot, 'step.succeeded', { stepId: QUALITY_REVIEW_STEP_V1, attempt: 1, outputHash: report.artifactHash })
     snapshot = await append(input.scope, snapshot, 'verification.started', { verifierSetVersion: VERIFIER })
     const receipt = await createVerificationReceiptV1({ version: 1, runId: snapshot.run.id, generation: snapshot.projection.generation, contractHash: snapshot.projection.contractHash, contextManifestHashes: [finalized.manifest.manifestHash], candidateHashes: [report.artifactHash], adoptionEventIds: [], postStateHash: runtimeBindingHash, verifierSetVersion: VERIFIER, criteria: contract.acceptance.map(item => ({ id: item.id, status: 'passed' as const, evidenceRefs: [`report:${report.artifactHash}`, `target:${report.targetTextHash}`] })), acceptedAt: Date.now() })
-    snapshot = await append(input.scope, snapshot, 'verification.accepted', { receiptHash: receipt.receiptHash })
+    snapshot = await appendAgentRunEventV1({ scope: input.scope, runId: snapshot.run.id, type: 'verification.accepted',
+      payload: { receiptHash: receipt.receiptHash }, expectedLastSequence: snapshot.projection.lastSequence, assertCommitAuthority: input.assertMayPersist })
     return { report, runId: snapshot.run.id, current: true, messages: request.messages, authorRequest: input.authorRequest?.trim() ?? '' }
   } catch (error) {
     snapshot = await readAgentRunV1(input.scope, snapshot.run.id)
@@ -124,24 +147,21 @@ function keepReviewIntegrityAlive<T>(pending: Promise<T>): Promise<T> {
 }
 
 /** Historical reports may remain readable; they never become adoption authority. */
-export async function readLatestWholeChapterQualityReviewV1(input: { scope: WorkspaceScope; chapterId: number; mode: QualityReviewModeV1 }): Promise<DurableQualityReviewV1 | null> {
+export async function readLatestWholeChapterQualityReviewV1(input: { scope: WorkspaceScope; chapterId: number; mode: QualityReviewModeV1; runId?: number }): Promise<DurableQualityReviewV1 | null> {
   const chapter = await db.chapters.get(input.chapterId)
   if (!chapter || !await assertRecordInScope(input.scope, 'chapters', chapter, { owner: 'work' })) return null
-  const runs = (await readOwnedRows<AgentRunRecord>(input.scope, 'agentRuns', { owner: 'work' })).filter(row => {
-    try {
-      const contract = JSON.parse(row.contractJson) as AgentRunContractV3
-      return contract.scope.chapterIds?.length === 1
-        && contract.scope.chapterIds[0] === input.chapterId
-        && contract.executionBindings.some(item => item.stepId === QUALITY_REVIEW_STEP_V1 && item.formalEntry?.entryId === entries[input.mode])
-        && contract.verificationPlan.some(item => item.verifier === VERIFIER)
-    } catch { return false }
-  }).sort((a, b) => b.createdAt - a.createdAt)
-  for (const row of runs) {
-    const snapshot = await readAgentRunV1(input.scope, row.id!)
+  const runIds = input.runId != null ? [input.runId] : (await readOwnedRows<AgentRunRecord>(input.scope, 'agentRuns', { owner: 'work' }))
+    .filter(row => {
+      try { return qualityReviewModeV1(JSON.parse(row.contractJson) as AgentRunContractV3, input.chapterId) === input.mode }
+      catch { return false }
+    }).sort((a, b) => b.createdAt - a.createdAt || (b.id ?? 0) - (a.id ?? 0)).map(row => row.id!)
+  for (const runId of runIds) {
+    const { snapshot, mode } = await readWholeChapterQualityReviewRunV1({ ...input, runId })
+    if (mode !== input.mode) return null
     if (snapshot.projection.state !== 'completed') continue
     const candidate = snapshot.events.find(event => event.type === 'candidate.persisted')
     if (!candidate || candidate.type !== 'candidate.persisted') continue
-    const evidence = await verifyContextGatewayCandidateEvidenceV1({ scope: input.scope, runId: row.id!, stepId: QUALITY_REVIEW_STEP_V1, attempt: 1, candidateHash: candidate.payload.candidateHash })
+    const evidence = await verifyContextGatewayCandidateEvidenceV1({ scope: input.scope, runId, stepId: QUALITY_REVIEW_STEP_V1, attempt: 1, candidateHash: candidate.payload.candidateHash })
     const ref = evidence.manifest.artifacts.find(item => item.role === 'raw-response')
     if (!ref) throw new Error('报告原响应证据缺失。')
     const payload = JSON.parse(await readAgentRunArtifactExactV1({ projectId: input.scope.projectId, artifactKind: 'raw-response', contentHash: ref.contentHash })) as { version: string; chapterText: string; report: QualityReviewArtifactV1; revision: WorkspaceContentRevisionVectorV1; authorRequest?: string }
@@ -153,7 +173,7 @@ export async function readLatestWholeChapterQualityReviewV1(input: { scope: Work
     const session = await createContextGatewayToolSessionV1({ scope: { ...input.scope, worldGroupId: snapshot.contract.scope.worldGroupId ?? null, chapterId: input.chapterId, characterId: chapter.perspectiveCharacterId ?? null }, policy: createContextAccessPolicyForExecutionV1(getAgentSkillV1('prose.quality-review', 'prose')) })
     const freshness = await inspectContextGatewayManifestFreshnessV1({ session, manifest: evidence.manifest })
     current = current && freshness.status === 'fresh'
-    return { report: payload.report, runId: row.id!, current, messages: request.messages, authorRequest: payload.authorRequest ?? '' }
+    return { report: payload.report, runId, current, messages: request.messages, authorRequest: payload.authorRequest ?? '' }
   }
   return null
 }

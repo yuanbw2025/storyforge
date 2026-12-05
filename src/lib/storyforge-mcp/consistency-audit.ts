@@ -7,14 +7,12 @@ import { hashCanonicalValueInTransactionV1 as hash } from '../agent/run/hash'
 import { hashChapterText, normalizeChapterText } from '../ai/chapter-memory/text-normalization'
 import { ModelDispatchGuardRejectedV1 } from '../ai/codex-transport'
 import { captureWorkspaceContentRevisionV1 } from '../authoring/content-revision'
-import { db } from '../db/schema'
 import { workPath } from '../home/catalog'
 import { readAgentRunArtifactExactV1 } from '../memory/artifact-store'
-import { resolveCanonicalOutlineAncestry } from '../outline/canonical-outline-walk'
-import type { AIConfig, OutlineNode } from '../types'
+import type { AIConfig } from '../types'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
-import { assertRecordInScope, readOwnedRows } from '../workspace/scope'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
+import { readMcpChapterReviewTarget } from './chapter-review-target'
 import { assertMcpModelUnchanged, hashMcpModelConfig, type captureMcpModel } from './model'
 import { chapterFor } from './prose'
 
@@ -38,22 +36,13 @@ export interface McpConsistencyAuditReview {
 }
 
 async function sourceFor(owner: Owner, input: Source) {
-  const chapter = await chapterFor(owner, input.chapterId)
-  const { scope } = owner
-  const nodes = await readOwnedRows<OutlineNode>(scope, 'outlineNodes', { owner: 'work' })
-  const lookup = new Map(nodes.flatMap(row => row.id == null ? [] : [[row.id, row] as const]))
-  let ancestry: ReturnType<typeof resolveCanonicalOutlineAncestry>
-  try { ancestry = resolveCanonicalOutlineAncestry(chapter.outlineNodeId, lookup) }
-  catch { throw mcpUnavailable() }
-  if (ancestry.path[0]?.type !== 'chapter') throw mcpUnavailable()
-  const worldGroupId = owner.project.enableMultiWorld ? ancestry.worldGroupId : null
-  const group = worldGroupId == null ? undefined : await db.worldGroups.get(worldGroupId)
-  if (worldGroupId != null && !await assertRecordInScope(scope, 'worldGroups', group, { owner: 'world' })) throw mcpUnavailable()
+  const target = await readMcpChapterReviewTarget(owner, input.chapterId)
+  const { chapter, worldGroupId } = target
   const [{ vectorHash }, sourceTextHash] = await Promise.all([
-    captureWorkspaceContentRevisionV1({ scope, worldGroupId }), hashChapterText(chapter.content ?? ''),
+    captureWorkspaceContentRevisionV1({ scope: owner.scope, worldGroupId }), hashChapterText(chapter.content ?? ''),
   ])
   const expectedRevision = hash({ mode: input.mode, worldGroupId, outlineNodeId: chapter.outlineNodeId, chapter, vectorHash })
-  return { chapter, worldGroupId, worldGroup: group?.name, sourceTextHash, expectedRevision }
+  return { ...target, sourceTextHash, expectedRevision }
 }
 
 export async function describeMcpConsistencyAuditSource(owner: Owner, input: Source) {

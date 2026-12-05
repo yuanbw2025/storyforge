@@ -11,6 +11,7 @@ import {
   assertRecordInScope,
   assertWorkContentRevisionRowInTransactionV1,
   readOwnedRows,
+  readOwnedRowsInTransactionV1,
   readWorkContentRevisionRowsInTransactionV1,
   resolveScope,
   scopeTransactionTables,
@@ -50,13 +51,17 @@ const CANON_SOURCE_TABLES = new Set<CanonAssertionSourceTable>([
 async function markChapterNarrativeSummariesStale(
   scope: WorkspaceScope,
   chapterId: number,
+  transaction?: Transaction,
 ): Promise<void> {
-  const rows = await readOwnedRows<Record<string, unknown>>(scope, 'narrativeSummaryNodes', { owner: 'work' })
+  const rows = transaction
+    ? await readOwnedRowsInTransactionV1<Record<string, unknown>>(transaction, scope, 'narrativeSummaryNodes', { owner: 'work' })
+    : await readOwnedRows<Record<string, unknown>>(scope, 'narrativeSummaryNodes', { owner: 'work' })
+  const summaries = transaction ? transaction.table(db.narrativeSummaryNodes.name) : db.narrativeSummaryNodes
   const now = Date.now()
   for (const row of rows) {
     if (typeof row.id !== 'number') continue
     if (row.level === 'book' || row.level === 'volume' || row.sourceChapterId === chapterId) {
-      await db.narrativeSummaryNodes.update(row.id, { status: 'stale', updatedAt: now })
+      await summaries.update(row.id, { status: 'stale', updatedAt: now })
     }
   }
 }
@@ -89,9 +94,11 @@ interface CallerOwnedAdoptionV1 {
   bindOutlineTransaction?: true
   bindImpactTimelineTransaction?: true
   bindCharacterRelationshipsTransaction?: true
+  bindChapterContentTransaction?: true
 }
 
-const hasBoundRecordReads = (owner?: CallerOwnedAdoptionV1) => owner?.bindOutlineTransaction || owner?.bindImpactTimelineTransaction || owner?.bindCharacterRelationshipsTransaction
+const hasBoundRecordReads = (owner?: CallerOwnedAdoptionV1) => owner?.bindOutlineTransaction || owner?.bindImpactTimelineTransaction
+  || owner?.bindCharacterRelationshipsTransaction || owner?.bindChapterContentTransaction
 
 function assertCallerAdoptionTransaction(owner: CallerOwnedAdoptionV1 | undefined, tables: readonly Table[] = [], requireAmbient = true) {
   if (!owner) return
@@ -166,10 +173,18 @@ export async function adopt(input: AdoptWorldHistoryAnalysisInputV1 | AdoptInput
   if (owner?.bindCharacterRelationshipsTransaction && (!boundCharacterRelationships || owner.bindOutlineTransaction || owner.bindImpactTimelineTransaction)) {
     throw new Error('[adopt] 原事务的角色关系采纳只允许添加关系并同步原角色关系字段。')
   }
+  const boundChapterContent = owner?.bindChapterContentTransaction && input.target === 'chapters' && input.scope
+    && input.recordId != null && input.mode === 'replace' && input.compareAndSet?.kind === 'chapter-source-text-hash'
+    && !Array.isArray(input.data) && typeof input.data.content === 'string' && typeof input.data.wordCount === 'number'
+    && Object.keys(input.data).length === 2
+  if (owner?.bindChapterContentTransaction && (!boundChapterContent || owner.bindOutlineTransaction
+    || owner.bindImpactTimelineTransaction || owner.bindCharacterRelationshipsTransaction)) {
+    throw new Error('[adopt] 原事务的正文采纳需要冻结的正文与字数。')
+  }
   const chapterReconciliationWrite = input.target === 'chapters' && input.recordId != null && input.mode === 'replace' &&
     !Array.isArray(input.data) && Object.keys(input.data).length === 1 && Object.prototype.hasOwnProperty.call(input.data, 'planReconciliation')
   const cultivationProgressBatch = input.target === 'cultivationProgress' && input.recordId == null && input.mode === 'add-many' && Array.isArray(input.data)
-  if (owner && ((!CALLER_OWNED_ADOPTION_TARGETS_V1.has(input.target) && !boundDetailedOutline && !boundImpactTimeline && !boundCharacterRelationships && !chapterReconciliationWrite && !cultivationProgressBatch) || input.narrativeCandidate || input.compareAndSet ||
+  if (owner && ((!CALLER_OWNED_ADOPTION_TARGETS_V1.has(input.target) && !boundDetailedOutline && !boundImpactTimeline && !boundCharacterRelationships && !boundChapterContent && !chapterReconciliationWrite && !cultivationProgressBatch) || input.narrativeCandidate || (input.compareAndSet && !boundChapterContent) ||
     ADOPTION_BY_TARGET.get(input.target)?.writePolicy))
     throw new Error('[adopt] 当前采纳策略未开放调用方事务模式。')
   if (input.workCoverAdoption) {
@@ -500,7 +515,7 @@ async function adoptCollectionRecord(
     if (input.compareAndSet.kind === 'record-fields-value-hash') {
       return adoptRegisteredRecordFieldsWithCas(input, fieldSpecs, tableSpec, result)
     }
-    return adoptChapterMemoryRecordWithCas(input, fieldSpecs, tableSpec, result)
+    return adoptChapterMemoryRecordWithCas(input, fieldSpecs, tableSpec, result, owner)
   }
   const normalizedPatch = normalizeAndValidate(data, fieldSpecs, result, { preserveEmptyStrings: input.preserveAuthorText, preserveAuthorText: input.preserveAuthorText })
   await runRegisteredAdoptionTransaction(owner, adoptionTransactionTablesV1(input.target, normalizedPatch ?? {}), async () => {
@@ -722,6 +737,7 @@ async function adoptChapterMemoryRecordWithCas(
   fieldSpecs: FieldSpec[],
   tableSpec: TableSpec,
   result: AdoptResult,
+  owner?: CallerOwnedAdoptionV1,
 ): Promise<AdoptResult> {
   const cas = input.compareAndSet!
   if (
@@ -743,11 +759,13 @@ async function adoptChapterMemoryRecordWithCas(
     return result
   }
 
-  await db.transaction('rw', adoptionTransactionTablesV1(input.target, patch), async transaction => {
+  const tables = adoptionTransactionTablesV1(input.target, patch)
+  const write = async (transaction: Transaction) => {
     if (cas.assertCommitAuthority) await Dexie.Promise.resolve(cas.assertCommitAuthority(transaction))
-    await resolveScope(input)
-    const target = await tableSpec.table.get(input.recordId!)
-    if (!target || !await assertRecordInScope(input.scope!, input.target, target, {
+    await resolveScope(input, transaction)
+    const table = transaction.table(tableSpec.table.name)
+    const target = await table.get(input.recordId!)
+    if (!target || !await assertWorkContentRevisionRowInTransactionV1(transaction, input.scope!, input.target, target, {
       owner: ADOPTION_BY_TARGET.get(input.target)?.ownerFrom,
     })) {
       result.skipped.push({ reason: `record ${input.recordId} 不存在或不属于当前 scope`, data: input.data })
@@ -766,14 +784,16 @@ async function adoptChapterMemoryRecordWithCas(
       return
     }
 
-    if (!await validateReferencePatch(patch, input, ADOPTION_BY_TARGET.get(input.target)!, result)) return
+    if (!await validateReferencePatch(patch, input, ADOPTION_BY_TARGET.get(input.target)!, result, input.recordId, owner)) return
     patch.updatedAt = Date.now()
-    await tableSpec.table.update(input.recordId!, patch as any)
+    await table.update(input.recordId!, patch)
     if (Object.prototype.hasOwnProperty.call(patch, 'content')) {
-      await markChapterNarrativeSummariesStale(input.scope!, input.recordId!)
+      await markChapterNarrativeSummariesStale(input.scope!, input.recordId!, transaction)
     }
     result.written.push({ id: input.recordId!, fields: Object.keys(patch) })
-  })
+  }
+  if (owner) await runRegisteredAdoptionTransaction(owner, tables, () => write(owner.transaction))
+  else await db.transaction('rw', tables, write)
   return result
 }
 

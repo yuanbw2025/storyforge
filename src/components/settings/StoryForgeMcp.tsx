@@ -399,6 +399,11 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_prose_response_read: '披露选定章节的模型原答',
   storyforge_work_prose_candidate_revise: '核对并修订正文候选',
   storyforge_work_prose_candidate_decide: '处理选定章节的正文候选',
+  storyforge_work_quality_start: '启动选定章节的全文评审',
+  storyforge_work_quality_read: '披露选定的全文评审或范围修订原件',
+  storyforge_work_quality_revise: '按选定问题范围修订并复核',
+  storyforge_work_quality_decide: '审核原生范围修订的正式写入',
+  storyforge_work_quality_abandon: '结束未完成的范围修订',
   storyforge_work_scene_outline_generate: '生成场景细纲候选',
   storyforge_work_scene_outline_candidate_read: '披露场景细纲候选',
   storyforge_work_scene_outline_candidate_revise: '保存作者修订后的场景细纲候选',
@@ -2013,6 +2018,33 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {approval.consistencyAudit.runId && <p>{zh ? '原运行' : 'Original run'} · #{approval.consistencyAudit.runId}</p>}
       {approval.consistencyAudit.contentHash && <p><code>{approval.consistencyAudit.contentHash}</code></p>}
       {approval.consistencyAudit.current === false && approval.consistencyAudit.action === 'report' && <p>{zh ? '该报告对应较早版本的正文或设定。' : 'This report applies to an earlier manuscript or Canon revision.'}</p>}
+    </div>}
+    {approval.qualityReview && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
+      <p className="font-medium">{approval.qualityReview.title}
+        {approval.qualityReview.mode && ' · ' + ({ quality: zh ? '章节阅读质量' : 'Reading quality',
+          style: zh ? '表达与重复' : 'Style and repetition', readability: zh ? '继续阅读的动力' : 'Readability' }[approval.qualityReview.mode])}</p>
+      {approval.qualityReview.worldGroup && <p>{approval.qualityReview.worldGroup}</p>}
+      {approval.qualityReview.runId && <p>{zh ? '原运行' : 'Original run'} · #{approval.qualityReview.runId}</p>}
+      {approval.qualityReview.contentHash && <code className="break-all">{approval.qualityReview.contentHash}</code>}
+      {approval.qualityReview.authorRequest && <p className="whitespace-pre-wrap">{approval.qualityReview.authorRequest}</p>}
+      {approval.qualityReview.issueQuotes?.map((issue, index) => <div key={index}>
+        <blockquote className="whitespace-pre-wrap">{issue.quote}</blockquote><p>{issue.reason}</p>
+      </div>)}
+      {approval.qualityReview.allowedText && <div>
+        <p>{zh ? '允许替换的原文' : 'Original text authorized for replacement'}</p>
+        {approval.qualityReview.allowedText.map((span, index) => <p className="whitespace-pre-wrap" key={index}>{span}</p>)}
+      </div>}
+      {!!approval.qualityReview.protectedQuotes?.length && <div><p>{zh ? '受保护文字' : 'Protected text'}</p>
+        <p className="whitespace-pre-wrap">{approval.qualityReview.protectedQuotes.join('\n')}</p></div>}
+      {approval.qualityReview.recheckModel && <p>{zh ? '复核模型' : 'Recheck model'} · {approval.qualityReview.recheckModel.model} · {approval.qualityReview.recheckModel.provider} · {approval.qualityReview.recheckModel.destination}</p>}
+      {approval.qualityReview.action === 'review' && <p>{zh ? '所列模型将读取已保存的整章正文及已登记的创作资料。' : 'The selected model will receive the saved whole chapter and registered context.'}</p>}
+      {approval.qualityReview.action === 'revise' && <p>{zh ? '确认后运行一次修订和一次复核。写入正文需要另行确认。' : 'Approval runs one revision and one recheck. Applying the result requires a separate decision.'}</p>}
+      {approval.qualityReview.action === 'adopt' && <p>{zh ? '确认后将修订候选写入本章正文。' : 'Approval applies this revision to the saved chapter.'}</p>}
+      {approval.qualityReview.action === 'reject' && <p>{zh ? '确认后放弃此范围修订候选。' : 'Approval rejects the scoped revision.'}</p>}
+      {approval.qualityReview.before !== undefined && <div><p>{zh ? '保存的原文' : 'Saved manuscript'}</p>
+        <p className="whitespace-pre-wrap">{approval.qualityReview.before}</p></div>}
+      {approval.qualityReview.after !== undefined && <div><p>{zh ? '拟保存正文' : 'Proposed manuscript'}</p>
+        <p className="whitespace-pre-wrap">{approval.qualityReview.after}</p></div>}
     </div>}
     {approval.impactRegeneration && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
       <p className="font-medium">{approval.impactRegeneration.title} · {approval.impactRegeneration.mode === 'outline'

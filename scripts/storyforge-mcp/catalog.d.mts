@@ -801,6 +801,15 @@ export interface McpToolArguments {
   storyforge_work_consistency_read: RequestKey & McpToolArguments['storyforge_work_consistency_get'] & { expectedLastSequence: number;
     part: { kind: 'report'; candidateHash: string } | { kind: 'response'; responseHash: string } }
   storyforge_work_consistency_resume: RequestKey & McpToolArguments['storyforge_work_consistency_get'] & { expectedLastSequence: number; candidateHash: string }
+  storyforge_work_quality_source: { chapterId: number; mode: 'quality' | 'style' | 'readability' }
+  storyforge_work_quality_start: RequestKey & ExpectedRevision & McpToolArguments['storyforge_work_quality_source'] & { authorRequest?: string }
+  storyforge_work_quality_get: { chapterId: number; runId: number; kind: 'review' | 'revision' }
+  storyforge_work_quality_read: RequestKey & McpToolArguments['storyforge_work_quality_get'] & { expectedLastSequence: number;
+    part: { kind: 'report' | 'draft' | 'candidate' | 'response'; contentHash: string } }
+  storyforge_work_quality_revise: McpToolArguments['storyforge_work_quality_start'] & { reportRunId: number; reportHash: string;
+    selectedIssueIds: string[]; additionalParagraphs?: number[]; protectedQuotes?: string[] }
+  storyforge_work_quality_abandon: RequestKey & { chapterId: number; runId: number; expectedLastSequence: number }
+  storyforge_work_quality_decide: McpToolArguments['storyforge_work_quality_abandon'] & { candidateHash: string; decision: 'adopt' | 'reject' }
   storyforge_work_impact_status: { chapterId: number }
   storyforge_work_impact_read: RequestKey & { chapterId: number; expectedRevision: string }
   storyforge_work_impact_review: McpToolArguments['storyforge_work_impact_read'] & {

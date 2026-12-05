@@ -1,11 +1,11 @@
-import Dexie from 'dexie'
+import type { Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import type { UseAIStreamReturn } from '../../hooks/useAIStream'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { useBackupStore } from '../../stores/backup'
 import { buildChapterInformationBoundaryV1, buildInformationBoundaryInstructionV1 } from '../agent/information-boundary'
 import { readAgentRunV1 } from '../agent/run/event-store'
-import { hashCanonicalValue } from '../agent/run/hash'
+import { hashCanonicalValue, hashCanonicalValueInTransactionV1 } from '../agent/run/hash'
 import {
   commitProseGenerationAdoptionV1, isProseGenerationRunV4, PROSE_GENERATION_STEP_ID_V1, readLatestProseGenerationCandidateV1,
   rejectProseGenerationCandidateV1, reviseProseGenerationCandidateV1, type ProseTaskRawResponseV2,
@@ -328,23 +328,23 @@ export async function decideMcpProse(owner: Owner, auth: McpAuthorization, args:
   const { candidate, contentHtml } = await previewMcpProseDecision(owner, args)
   const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '审核正文候选前', 'manual', owner.project.workspaceUid,
     { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
-  const record = async (receiptHash: string | null) => {
+  const record = async (receiptHash: string | null, transaction: Transaction) => {
     const decision = { chapterId: args.chapterId, runId: args.runId, candidateHash: args.candidateHash, decision: args.decision, receiptHash }
     await writeMcpSnapshotEditReceipt(owner, auth, snapshotId, {
       operationId, changedRecords: receiptHash ? 1 : 0, changeCount: 1,
-      postStateHash: await Dexie.waitFor(hashCanonicalValue(decision)), proseDecision: decision,
-    })
+      postStateHash: hashCanonicalValueInTransactionV1(decision), proseDecision: decision,
+    }, transaction)
   }
-  const assertCommitAuthority = () => assertWorkspaceCommitAuthority(auth)
+  const assertCommitAuthority = (transaction?: Transaction) => assertWorkspaceCommitAuthority(auth, transaction)
   if (contentHtml !== null) {
     await commitProseGenerationAdoptionV1({ scope: owner.scope, candidate, runId: args.runId, contentHtml,
       wordCount: countWords(htmlToPlainText(contentHtml)),
-      authority: { operationId, assertCommitAuthority, recordDecision: verification => record(verification.receiptHash) } })
+      authority: { operationId, assertCommitAuthority, recordDecision: (verification, transaction) => record(verification.receiptHash, transaction) } })
   } else {
     await rejectProseGenerationCandidateV1({ scope: owner.scope, candidate, runId: args.runId, authority: { assertCommitAuthority,
-      recordDecision: snapshot => {
+      recordDecision: (snapshot, transaction) => {
         if (snapshot.projection.state !== 'failed' && snapshot.projection.state !== 'cancelled') throw Error('The native rejection did not settle.')
-        return record(null)
+        return record(null, transaction)
       } } })
   }
   const outcome = await recoverMcpProseDecision(owner, operationId)

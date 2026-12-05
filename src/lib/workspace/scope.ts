@@ -260,12 +260,14 @@ export async function readOwnedRows<T = Record<string, unknown>>(
 export function readOwnedRowsInTransactionV1<T = Record<string, unknown>>(
   transaction: Transaction,
   scope: WorldOwnerScope,
-  tableName: 'histories' | 'worldGroups',
-  options: ScopeReadOptions & { owner: 'world' },
+  tableName: 'histories' | 'worldGroups' | 'narrativeSummaryNodes',
+  options: ScopeReadOptions & { owner: 'world' | 'work' },
 ): Promise<T[]> {
   try {
-    if ((tableName !== 'histories' && tableName !== 'worldGroups') || options.owner !== 'world') {
-      fail('原事务读取只开放历史作者所需的 World 表')
+    const workSummary = tableName === 'narrativeSummaryNodes' && options.owner === 'work'
+    const worldHistory = (tableName === 'histories' || tableName === 'worldGroups') && options.owner === 'world'
+    if (!workSummary && !worldHistory) {
+      fail('原事务读取只开放原生历史作者和正文摘要维护所需的表')
     }
     const native = transaction.idbtrans
     const readTable: ScopeReadTableV1 = spec => {
@@ -274,7 +276,7 @@ export function readOwnedRowsInTransactionV1<T = Record<string, unknown>>(
       if (transaction.db !== db || !transaction.active || !native || transaction.idbtrans !== native
         || !root.active || root.idbtrans !== native
         || !transaction.storeNames.includes(spec.table.name) || !native.objectStoreNames.contains(spec.table.name)) {
-        fail('历史作者读取的原事务已失效或缺少注册表')
+        fail('领域读取的原事务已失效或缺少注册表')
       }
       return transaction.table<Record<string, unknown>, number>(spec.table.name)
     }
