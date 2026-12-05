@@ -60,8 +60,76 @@ class ProtectedDocsPublication(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Conflicting'):
             publisher.build_content(self.source, self.root / 'output')
 
-    def activation(self, fail):
-        previous, candidate = self.root / 'old', self.root / 'new'
+    def test_both_managed_snapshot_layouts_are_accepted(self):
+        base = self.root / 'managed'
+        base.mkdir()
+        (base / 'releases').mkdir()
+        pointer = base / 'docs-current'
+        for target in (base / 'docs-old', base / 'releases' / 'docs-new'):
+            target.mkdir(mode=0o750)
+            pointer.symlink_to(target)
+            self.assertEqual(publisher.current_release(base, pointer), target)
+            pointer.unlink()
+
+    def test_outside_and_deeper_snapshot_targets_are_rejected(self):
+        base = self.root / 'managed'
+        base.mkdir()
+        pointer = base / 'docs-current'
+        for target in (self.root / 'outside', base / 'releases' / 'extra' / 'docs-new'):
+            target.mkdir(parents=True)
+            pointer.symlink_to(target)
+            with self.assertRaisesRegex(ValueError, 'layout'):
+                publisher.current_release(base, pointer)
+            pointer.unlink()
+
+    def test_release_container_cannot_escape_through_symlink(self):
+        base = self.root / 'managed'
+        base.mkdir()
+        outside = self.root / 'outside'
+        outside.mkdir()
+        target = outside / 'docs-new'
+        target.mkdir()
+        (base / 'releases').symlink_to(outside)
+        pointer = base / 'docs-current'
+        pointer.symlink_to(base / 'releases' / 'docs-new')
+        with self.assertRaisesRegex(ValueError, 'layout'):
+            publisher.current_release(base, pointer)
+
+    def test_writable_or_foreign_owned_snapshot_is_rejected(self):
+        from unittest.mock import patch
+        base = self.root / 'managed'
+        base.mkdir()
+        target = base / 'docs-new'
+        target.mkdir()
+        pointer = base / 'docs-current'
+        pointer.symlink_to(target)
+        for directory in (base, target):
+            directory.chmod(0o775)
+            with self.assertRaisesRegex(ValueError, 'Unsafe'):
+                publisher.current_release(base, pointer)
+            directory.chmod(0o755)
+        with patch.object(publisher.os, 'geteuid', return_value=target.stat().st_uid + 1):
+            with self.assertRaisesRegex(ValueError, 'Unsafe'):
+                publisher.current_release(base, pointer)
+
+    def test_regular_pointer_or_non_directory_target_is_rejected(self):
+        base = self.root / 'managed'
+        base.mkdir()
+        pointer = base / 'docs-current'
+        pointer.mkdir()
+        with self.assertRaisesRegex(ValueError, 'layout'):
+            publisher.current_release(base, pointer)
+        pointer.rmdir()
+        target = base / 'docs-file'
+        target.write_text('not a release')
+        pointer.symlink_to(target)
+        with self.assertRaisesRegex(ValueError, 'Unsafe'):
+            publisher.current_release(base, pointer)
+
+    def activation(self, fail, nested=False):
+        parent = self.root / 'releases' if nested else self.root
+        parent.mkdir(exist_ok=True)
+        previous, candidate = parent / 'old', self.root / 'new'
         previous.mkdir(); candidate.mkdir()
         pointer = self.root / 'current'; pointer.symlink_to(previous)
         restarts = []
@@ -86,6 +154,9 @@ class ProtectedDocsPublication(unittest.TestCase):
 
     def test_failed_start_or_check_rolls_back(self):
         self.activation(True)
+
+    def test_failed_publication_restores_nested_previous_snapshot(self):
+        self.activation(True, nested=True)
 
 
 if __name__ == '__main__':
