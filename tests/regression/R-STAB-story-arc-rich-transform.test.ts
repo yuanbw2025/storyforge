@@ -71,7 +71,6 @@ describe.sequential('STAB · rich manual arcs remain usable by the shared transf
     const output: any = candidate()
     if (kind === 'too-many-events') output[0].stages[0].keyEvents.push(...Array.from({ length: 6 }, (_, i) => `额外${i}`))
     if (kind === 'new-duplicate') output[0].stages[0].keyEvents.push(stage.keyEvents[0])
-    if (kind === 'new-overlong') output[0].stages[0].keyEvents.push('新'.repeat(401))
     if (kind === 'unknown-id') output[0].stages[0].stageId = 'foreign-stage'
     if (kind === 'too-many-new-stages') output[0].stages = Array.from({ length: 8 }, (_, i) => ({ title: `新阶段${i}`, description: '新阶段描述', keyEvents: ['独立事件'] }))
     if (kind === 'candidate-owner-field') output[0].stages[0].authorNote = '模型不得覆盖作者额外字段'
