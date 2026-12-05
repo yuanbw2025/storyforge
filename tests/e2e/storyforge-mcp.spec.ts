@@ -15736,6 +15736,152 @@ test('MCP restores the approved GitHub backup revision into its own workspace', 
   } finally { await client.close() }
 })
 
+test('MCP uploads only the approved GitHub backup bytes and verifies the original cloud revision', async ({ page }) => {
+  test.setTimeout(120_000)
+  await openHome(page)
+  const owner = await page.evaluate(async () => {
+    const path = '/storyforge/src/lib/workspace/create-workspace.ts'
+    const { createWorkspace } = await import(path) as typeof import('../../src/lib/workspace/create-workspace')
+    return (await createWorkspace({ name: '云备份试作', description: '', genres: [], status: 'drafting', targetWordCount: 15_000 },
+      { purpose: 'independent-work', kind: 'novel', novelProfile: 'long', importedNovelText: '第一章 北渡\n原稿里的渡船停在水边。' })).scope
+  })
+  const account = 'isolated-gist-author'
+  const gistId = 'b1de98e8fbb7a31b76f7'
+  const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization,accept,content-type,x-github-api-version',
+    'access-control-allow-methods': 'GET,POST,PATCH,OPTIONS' }
+  type GistPayload = { description: string; public?: boolean; files: Record<string, { content: string }> }
+  type GistCommit = { body: GistPayload; version: string; committed_at: string }
+  const history: GistCommit[] = []
+  const writes: { method: string; body: GistPayload }[] = []
+  const reads: string[] = []
+  let mode: 'accept' | 'drop-after-saving' | 'drop-without-saving' | 'reject' = 'drop-after-saving'
+  let listPublishedGist = false
+  const commit = (body: GistPayload) => {
+    const row = { body, version: (history.length + 1).toString(16).padStart(40, '0'), committed_at: new Date().toISOString() }
+    history.unshift(row)
+    return row
+  }
+  const gist = (row: GistCommit) => ({ id: gistId, html_url: `https://gist.github.com/${account}/${gistId}`, public: false,
+    owner: { login: account }, description: row.body.description, updated_at: row.committed_at,
+    files: Object.fromEntries(Object.entries(row.body.files).map(([filename, f]) => [filename, { filename, content: f.content }])),
+    history: history.map(({ version, committed_at }) => ({ version, committed_at })),
+  })
+  await page.route('https://api.github.com/**', async route => {
+    const method = route.request().method()
+    const path = new URL(route.request().url()).pathname
+    if (method === 'OPTIONS') return route.fulfill({ status: 204, headers: cors })
+    if (method === 'POST' || method === 'PATCH') {
+      const body = route.request().postDataJSON() as GistPayload
+      writes.push({ method, body })
+      expect(path).toBe(method === 'POST' ? '/gists' : `/gists/${gistId}`)
+      expect(body.public).toBe(method === 'POST' ? false : undefined)
+      if (mode === 'reject') return route.fulfill({ status: 422, headers: cors, json: { message: 'fixture rejects' } })
+      if (mode === 'drop-without-saving') return route.abort('failed')
+      const saved = commit(body)
+      if (mode === 'drop-after-saving') return route.abort('failed')
+      return route.fulfill({ status: method === 'POST' ? 201 : 200, headers: cors, json: gist(saved) })
+    }
+    reads.push(path)
+    if (path === '/user') return route.fulfill({ headers: cors, json: { login: account } })
+    if (path === '/gists') return route.fulfill({ headers: cors, json: listPublishedGist && history.length ? [gist(history[0])] : [] })
+    const head = `/gists/${gistId}`
+    const row = path === head ? history[0] : history.find(entry => path === `${head}/${entry.version}`)
+    return row ? route.fulfill({ headers: cors, json: gist(row) }) : route.fulfill({ status: 404, headers: cors, json: {} })
+  })
+  await page.goto('./home/settings?project=' + owner.projectId)
+  await page.evaluate(async () => {
+    const path = '/storyforge/src/stores/gist.ts'
+    const { useGistStore } = await import(path) as typeof import('../../src/stores/gist')
+    if (!await useGistStore.getState().connect('isolated-upload-token')) throw Error('Could not connect the isolated GitHub account.')
+  })
+  let client = await connect(page, '授权操作当前工作区')
+  try {
+    const upload = (requestKey: string) => invoke(client, 'project_cloud_backup_upload', { requestKey })
+    const status = () => invoke(client, 'project_cloud_backup_status')
+    const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    const firstKey = 'upload-original-gist-lost-response'
+    const first = await upload(firstKey)
+    expect(first.state).toBe('awaiting_author')
+    await expect(dialog.getByText('创建新的云备份', { exact: true })).toBeVisible()
+    const firstDigest = await dialog.locator('code').first().innerText()
+    expect(firstDigest).toMatch(/^[a-f0-9]{64}$/)
+    expect(writes).toHaveLength(0)
+    await page.evaluate(async projectId => {
+      const schema = '/storyforge/src/lib/db/schema.ts'
+      const store = '/storyforge/src/stores/chapter.ts'
+      const [{ db }, { useChapterStore }] = await Promise.all([import(schema), import(store)]) as
+        [typeof import('../../src/lib/db/schema'), typeof import('../../src/stores/chapter')]
+      const chapter = await db.chapters.where('projectId').equals(projectId).first()
+      await useChapterStore.getState().updateChapter(chapter!.id!, { content: '<p>审批期间作者把渡船移到了南岸。</p>' })
+    }, owner.projectId)
+    await approve()
+    await waitForOperation(client, first.operationId!, 'needs_verification')
+    expect(writes.map(w => w.method)).toEqual(['POST'])
+    expect((await status()).result).toMatchObject({ bound: false, pendingUpload: { sourceSha256: firstDigest } })
+    const originalFilename = Object.keys(history[0].body.files).find(name => name.endsWith('.json'))!
+    const originalBytes = history[0].body.files[originalFilename].content
+    expect(originalBytes).toContain('原稿里的渡船停在水边。')
+    expect(originalBytes).not.toContain('审批期间作者')
+    expect(createHash('sha256').update(originalBytes).digest('hex')).toBe(firstDigest)
+    const initialRevision = history[0].version
+    listPublishedGist = true
+    await client.close()
+    await page.reload()
+    client = await connect(page, '授权操作当前工作区')
+    const recovered = await upload(firstKey)
+    expect(recovered).toMatchObject({ state: 'committed', operationId: first.operationId,
+      result: { sourceSha256: firstDigest, revision: initialRevision } })
+    expect(reads).toContain(`/gists/${gistId}/${initialRevision}`)
+    expect(writes).toHaveLength(1)
+    expect(JSON.stringify(recovered)).not.toMatch(/isolated-upload-token|b1de98e8fbb7a31b76f7/)
+    expect((await status()).result).toMatchObject({ bound: true, pendingUpload: null, lastBackupAt: expect.any(Number) })
+
+    const stale = await upload('reject-intervening-github-revision')
+    expect(stale.state).toBe('awaiting_author')
+    await expect(dialog.getByText(initialRevision, { exact: true })).toBeVisible()
+    commit({ ...history[0].body, description: '来自另一个已授权设备的更新' })
+    await approve()
+    await waitForOperation(client, stale.operationId!, 'conflict')
+    expect(writes).toHaveLength(1)
+
+    mode = 'reject'
+    const rejected = await upload('release-a-known-github-rejection')
+    await approve()
+    await waitForOperation(client, rejected.operationId!, 'not_available')
+    expect((await status()).result?.pendingUpload).toBeNull()
+
+    mode = 'accept'
+    const update = await upload('update-the-same-native-gist')
+    await approve()
+    const updated = await waitForOperation(client, update.operationId!, 'committed')
+    expect(updated.result).toMatchObject({ revision: history[0].version })
+    const updatedBytes = history[0].body.files[originalFilename].content
+    expect(updatedBytes).toContain('审批期间作者把渡船移到了南岸。')
+    expect(updated.result?.sourceSha256).toBe(createHash('sha256').update(updatedBytes).digest('hex'))
+
+    mode = 'drop-without-saving'
+    const unclear = await upload('unresolved-github-update')
+    await approve()
+    await waitForOperation(client, unclear.operationId!, 'needs_verification')
+    const unresolved = (await status()).result?.pendingUpload as { reference: string }
+    expect(unresolved.reference).toMatch(/^[a-f0-9]{64}$/)
+    expect((await upload('unapproved-replacement-for-unknown-upload')).state).toBe('conflict')
+    expect(await page.evaluate(async projectId => {
+      const path = '/storyforge/src/stores/gist.ts'
+      const { useGistStore } = await import(path) as typeof import('../../src/stores/gist')
+      return useGistStore.getState().backupProject(projectId)
+    }, owner.projectId)).toBeNull()
+    const end = await invoke(client, 'project_cloud_backup_end_waiting', { requestKey: 'end-waiting-after-native-readback', reference: unresolved.reference })
+    expect(end.state).toBe('awaiting_author')
+    await approve()
+    expect((await waitForOperation(client, end.operationId!, 'committed')).result).toMatchObject({ waitingEnded: true, cloudResult: 'unknown' })
+    expect((await status()).result?.pendingUpload).toBeNull()
+    expect(history[0].version).toBe(updated.result?.revision)
+    expect(writes.map(w => w.method)).toEqual(['POST', 'PATCH', 'PATCH', 'PATCH'])
+  } finally { await client.close() }
+})
+
 test('MCP updates native metadata using the exact work or world owner and rejects an intervening edit', async ({ page }) => {
   test.setTimeout(120_000)
   await openHome(page)

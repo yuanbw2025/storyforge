@@ -129,6 +129,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_project_export_backup: '导出完整项目备份',
   storyforge_project_export_workspace_package: '导出工作区包',
   storyforge_project_cloud_backup_restore: '从 GitHub 云备份恢复为新工作区',
+  storyforge_project_cloud_backup_upload: '上传完整工作区备份到 GitHub Gist',
+  storyforge_project_cloud_backup_end_waiting: '结束等待本次云备份结果',
   storyforge_project_snapshot_create: '在版本历史创建手动快照',
   storyforge_project_auto_snapshot_retry: '重试当前工作区的自动快照',
   storyforge_project_snapshot_restore: '将指定快照恢复为新工作区',
@@ -2608,6 +2610,21 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       <p className="break-all">{zh ? '修订' : 'Revision'} <code>{approval.cloudBackupRestore.revision}</code></p>
       <p className="break-all">SHA-256 <code>{approval.cloudBackupRestore.sourceSha256}</code></p>
       {approval.cloudBackupRestore.warnings.map(warning => <p key={warning} className="text-warning">{warning}</p>)}
+    </div>}
+    {approval.cloudBackupUpload && <div className="mt-2 space-y-1 break-words text-sm">
+      <p>{zh ? '将以明文把以下完整工作区 JSON 上传到 GitHub 私密 Gist。' : 'StoryForge will upload this full workspace as plaintext JSON to a secret GitHub Gist.'}</p>
+      <p>{approval.cloudBackupUpload.projectName} · GitHub @{approval.cloudBackupUpload.account}</p>
+      <p>{new Date(approval.cloudBackupUpload.capturedAt).toLocaleString()}</p>
+      <p>{approval.cloudBackupUpload.filename} · {approval.cloudBackupUpload.size.toLocaleString()} {zh ? '字节' : 'bytes'}</p>
+      <p className="break-all">SHA-256 <code>{approval.cloudBackupUpload.sourceSha256}</code></p>
+      <p className="break-all">{approval.cloudBackupUpload.previousRevision ? <>
+        {zh ? '更新当前云备份' : 'Update the existing backup'} · <code>{approval.cloudBackupUpload.previousRevision}</code>
+      </> : (zh ? '创建新的云备份' : 'Create a new cloud backup')}</p>
+    </div>}
+    {approval.cloudBackupEndWaiting && <div className="mt-2 space-y-1 break-words text-sm">
+      <p>{zh ? '结束等待后可以另行批准新备份。GitHub 可能已经收到了这次上传。' : 'Ending the wait permits a separate new backup approval. GitHub may have already accepted this upload.'}</p>
+      <p>GitHub @{approval.cloudBackupEndWaiting.account} · {new Date(approval.cloudBackupEndWaiting.dispatchedAt).toLocaleString()}</p>
+      <p className="break-all">SHA-256 <code>{approval.cloudBackupEndWaiting.sourceSha256}</code></p>
     </div>}
     {approval.snapshot && <div className="mt-2 space-y-1 break-words text-sm">
       <p><strong>{approval.snapshot.label}</strong></p>

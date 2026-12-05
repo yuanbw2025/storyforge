@@ -420,6 +420,8 @@ export interface McpToolArguments {
   storyforge_project_cloud_backup_status: Record<string, never>
   storyforge_project_cloud_backup_revisions: Record<string, never>
   storyforge_project_cloud_backup_restore: RequestKey & { revision?: string }
+  storyforge_project_cloud_backup_upload: RequestKey
+  storyforge_project_cloud_backup_end_waiting: RequestKey & { reference: string }
   storyforge_project_auto_snapshot_status: Record<string, never>
   storyforge_project_auto_snapshot_retry: RequestKey & ExpectedRevision
   storyforge_project_snapshot_list: { beforeSnapshotId?: number }

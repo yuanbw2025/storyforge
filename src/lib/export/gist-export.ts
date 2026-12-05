@@ -3,11 +3,16 @@ import { readProjectJSONFile } from './json-file'
 
 const GIST_API = 'https://api.github.com/gists'
 const BACKUP_FILENAME = /^storyforge-.*\.json$/i
+const UPLOAD_RECEIPT_FILENAME = 'storyforge-upload-receipt.txt'
+const GIST_REVISION = /^[a-f0-9]{40}$/i
 
 type GistFile = { filename: string; content?: string; truncated?: boolean; raw_url?: string }
 type GistRevision = { version: string; committed_at: string; change_status?: { additions?: number; deletions?: number } }
 type GistDetails = {
   id: string
+  html_url?: string
+  description?: string
+  updated_at?: string
   public?: boolean
   owner?: { login?: string }
   files?: Record<string, GistFile>
@@ -20,25 +25,55 @@ function githubHeaders(pat: string) {
   return { Authorization: `Bearer ${pat}`, Accept: 'application/vnd.github+json' }
 }
 
+function isPrivateGistOwner(gist: GistDetails, username: string) {
+  return gist.public === false && gist.owner?.login?.toLowerCase() === username.toLowerCase()
+}
+
 async function readGist(gistId: string, pat: string, sha?: string, options: GistReadOptions = {}): Promise<GistDetails> {
   const url = `${GIST_API}/${encodeURIComponent(gistId)}${sha ? `/${encodeURIComponent(sha)}` : ''}`
   const response = await fetch(url, { headers: githubHeaders(pat), signal: options.signal, redirect: 'error' })
   if (!response.ok) throw new Error(`GitHub API 错误 ${response.status}`)
   const gist = await response.json() as GistDetails
-  if (gist.id !== gistId || (options.privateOwner && (gist.public !== false ||
-    gist.owner?.login?.toLowerCase() !== options.privateOwner.toLowerCase()))) throw new Error('未能确认该云备份的身份或归属。')
+  if (gist.id !== gistId || (options.privateOwner && !isPrivateGistOwner(gist, options.privateOwner))) {
+    throw new Error('未能确认该云备份的身份或归属。')
+  }
   return gist
+}
+
+export interface GistUploadEvidence {
+  reference: string
+  sourceSha256: string
+  filename: string
 }
 
 export interface GistConfig {
   pat: string       // GitHub Personal Access Token
   gistId?: string   // 已有 Gist ID（用于更新）
+  signal?: AbortSignal
+  evidence?: GistUploadEvidence
 }
 
 export interface GistResult {
   gistId: string
   url: string
+  revision?: string
 }
+
+export class GistUploadRejected extends Error {
+  constructor(readonly status: number) { super(`GitHub 拒绝了云备份上传（${status}）。`) }
+}
+
+export function prepareGistUpload(data: ProjectExportData, existingFilename?: string) {
+  return {
+    name: data.project.name,
+    filename: existingFilename ?? `storyforge-${data.project.name.replace(/\s+/g, '-')}.json`,
+    content: JSON.stringify(data, null, 2),
+  }
+}
+
+export type PreparedGistUpload = ReturnType<typeof prepareGistUpload>
+
+const uploadDescriptionSuffix = (reference: string) => ` [storyforge-backup:${reference}]`
 
 /**
  * 将项目数据导出到 GitHub Gist（私密）
@@ -46,53 +81,73 @@ export interface GistResult {
  * - 若 gistId 存在：更新已有 Gist
  */
 export async function exportToGist(
-  data: ProjectExportData,
+  backup: PreparedGistUpload,
   config: GistConfig
 ): Promise<GistResult> {
-  const filename = `storyforge-${data.project.name.replace(/\s+/g, '-')}.json`
-  const content = JSON.stringify(data, null, 2)
+  const evidence = config.evidence
+  const files = { [backup.filename]: { content: backup.content } }
+  if (evidence) files[UPLOAD_RECEIPT_FILENAME] = { content: JSON.stringify(evidence) }
 
   const body = {
-    description: `故事熔炉备份 — ${data.project.name} (${new Date().toLocaleString('zh-CN')})`,
-    public: false,
-    files: {
-      [filename]: { content },
-    },
+    description: `故事熔炉备份 — ${backup.name} (${new Date().toLocaleString('zh-CN')})${evidence ? uploadDescriptionSuffix(evidence.reference) : ''}`,
+    ...(config.gistId ? {} : { public: false }),
+    files,
   }
 
-  const headers = {
-    Authorization: `Bearer ${config.pat}`,
-    Accept: 'application/vnd.github+json',
-    'Content-Type': 'application/json',
-    'X-GitHub-Api-Version': '2022-11-28',
-  }
-
-  let response: Response
-  if (config.gistId) {
-    // 更新已有 Gist (PATCH)
-    response = await fetch(`${GIST_API}/${config.gistId}`, {
-      method: 'PATCH',
-      headers,
-      body: JSON.stringify(body),
-    })
-  } else {
-    // 创建新 Gist (POST)
-    response = await fetch(GIST_API, {
-      method: 'POST',
-      headers,
-      body: JSON.stringify(body),
-    })
-  }
+  const endpoint = config.gistId ? `${GIST_API}/${encodeURIComponent(config.gistId)}` : GIST_API
+  const response = await fetch(endpoint, {
+    method: config.gistId ? 'PATCH' : 'POST',
+    headers: { ...githubHeaders(config.pat), 'Content-Type': 'application/json', 'X-GitHub-Api-Version': '2022-11-28' },
+    body: JSON.stringify(body), signal: config.signal, redirect: 'error',
+  })
 
   if (!response.ok) {
-    const err = await response.json().catch(() => ({}))
-    throw new Error(err.message ?? `GitHub API 错误 ${response.status}`)
+    if (response.status >= 400 && response.status < 500 && response.status !== 408) throw new GistUploadRejected(response.status)
+    throw new Error(`无法确认 GitHub 云备份上传结果（${response.status}）。`)
   }
 
-  const json = await response.json()
-  return {
-    gistId: json.id,
-    url: json.html_url,
+  const gist = await response.json() as GistDetails
+  if (!gist.id || !gist.html_url || (config.gistId && gist.id !== config.gistId)) throw new Error('GitHub 未返回可核对的备份身份。')
+  return { gistId: gist.id, url: gist.html_url, revision: latestGistRevision(gist) }
+}
+
+function latestGistRevision(gist: GistDetails) {
+  const version = gist.history?.[0]?.version
+  return version && GIST_REVISION.test(version) ? version : undefined
+}
+
+export async function readGistBackupHead(gistId: string, pat: string, options: GistReadOptions) {
+  const gist = await readGist(gistId, pat, undefined, options)
+  return { file: await backupFileFromGist(gist, options.signal), revision: latestGistRevision(gist) }
+}
+
+/** Finds the newly created private Gist by the operation's opaque reference, without another upload. */
+export async function findCreatedGist(pat: string, username: string, reference: string, signal: AbortSignal) {
+  for (let page = 1; ; page++) {
+    const response = await fetch(`${GIST_API}?per_page=100&page=${page}`, { headers: githubHeaders(pat), signal, redirect: 'error' })
+    if (!response.ok) throw new Error(`GitHub API 错误 ${response.status}`)
+    const gists = await response.json() as GistDetails[]
+    const matches = gists.filter(gist => isPrivateGistOwner(gist, username) && gist.description?.endsWith(uploadDescriptionSuffix(reference)))
+    if (matches.length) return matches.length === 1 ? matches[0].id : undefined
+    if (!response.headers.get('Link')?.includes('rel="next"')) return
+  }
+}
+
+export async function readGistUploadEvidence(gistId: string, pat: string, evidence: GistUploadEvidence,
+  options: GistReadOptions & { previousRevision?: string; revisionHint?: string }) {
+  const current = await readGist(gistId, pat, undefined, options)
+  const history = current.history ?? []
+  const before = history.findIndex(entry => entry.version === options.previousRevision)
+  const revisions = new Set([options.revisionHint, ...(before < 0 ? history : history.slice(0, before)).map(entry => entry.version)])
+  const marker = JSON.stringify(evidence)
+  for (const revision of revisions) {
+    if (!revision || !GIST_REVISION.test(revision)) continue
+    const gist = await readGist(gistId, pat, revision, options)
+    if (gist.files?.[UPLOAD_RECEIPT_FILENAME]?.content !== marker) continue
+    const committedAt = current.history?.find(entry => entry.version === revision)?.committed_at
+    const uploadedAt = committedAt && Date.parse(committedAt)
+    if (!uploadedAt) return
+    return { revision, uploadedAt, file: await backupFileFromGist(gist, options.signal, evidence.filename) }
   }
 }
 
@@ -113,11 +168,14 @@ export async function listStoryforgeGists(pat: string): Promise<GistBackupMeta[]
     headers: { Authorization: `Bearer ${pat}`, Accept: 'application/vnd.github+json' },
   })
   if (!response.ok) throw new Error(`GitHub API 错误 ${response.status}`)
-  const gists = await response.json() as any[]
+  const gists = await response.json() as GistDetails[]
   const out: GistBackupMeta[] = []
   for (const g of gists) {
-    const file = Object.values(g.files || {}).find((f: any) => /^storyforge-.*\.json$/i.test(f?.filename || '')) as any
-    if (file) out.push({ gistId: g.id, filename: file.filename, description: g.description || '', updatedAt: g.updated_at })
+    const file = Object.values(g.files ?? {}).find(candidate => BACKUP_FILENAME.test(candidate?.filename ?? ''))
+    if (file && g.updated_at) {
+      const description = (g.description ?? '').replace(/ \[storyforge-backup:[a-f0-9]{64}\]$/i, '')
+      out.push({ gistId: g.id, filename: file.filename, description, updatedAt: g.updated_at })
+    }
   }
   return out
 }
@@ -129,8 +187,9 @@ export async function readGistBackupFile(gistId: string, pat: string, sha?: stri
   return backupFileFromGist(await readGist(gistId, pat, sha, options), options.signal)
 }
 
-async function backupFileFromGist(gist: GistDetails, signal?: AbortSignal): Promise<File> {
-  const file = Object.values(gist.files ?? {}).find(candidate => BACKUP_FILENAME.test(candidate?.filename ?? ''))
+async function backupFileFromGist(gist: GistDetails, signal?: AbortSignal, filename?: string): Promise<File> {
+  const file = Object.values(gist.files ?? {}).find(candidate => BACKUP_FILENAME.test(candidate?.filename ?? '') &&
+    (!filename || candidate.filename === filename))
   if (!file) throw new Error('该 Gist 里没有故事熔炉备份文件')
   if (file.truncated) {
     if (!file.raw_url) throw new Error('云备份原件不完整。')

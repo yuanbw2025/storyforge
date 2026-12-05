@@ -1,4 +1,4 @@
-import { readGistConnection, useGistStore } from '../../stores/gist'
+import { readGistConnection, readPendingGistUpload, useGistStore } from '../../stores/gist'
 import { listGistRevisions, readGistBackupFile } from '../export/gist-export'
 import { readProjectJSONFile } from '../export/json-file'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
@@ -28,10 +28,16 @@ function assertCloudBackupOwner(owner: Owner, data: unknown) {
 }
 
 export function readMcpCloudBackupStatus(owner: Owner) {
-  const connected = Boolean(readGistConnection())
+  const connection = readGistConnection()
   const store = useGistStore.getState()
-  return { connected, bound: connected && Boolean(store.projBackup(owner.scope.projectId)?.gistId),
-    automaticBackupEnabled: connected && store.autoBackup }
+  const binding = store.projBackup(owner.scope.projectId)
+  const pending = readPendingGistUpload(owner.scope.projectId)
+  const ownPending = pending?.workspaceUid === owner.project.workspaceUid && pending.account === connection?.username ? pending : null
+  return { connected: Boolean(connection), bound: Boolean(connection && binding?.gistId),
+    automaticBackupEnabled: Boolean(connection && store.autoBackup), lastBackupAt: connection ? binding?.lastBackupAt ?? null : null,
+    pendingUpload: ownPending ? { reference: ownPending.evidence.reference, sourceSha256: ownPending.evidence.sourceSha256,
+      dispatchedAt: ownPending.dispatchedAt } : null,
+  }
 }
 
 export async function listMcpCloudBackupRevisions(owner: Owner, auth: McpAuthorization) {
