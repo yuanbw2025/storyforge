@@ -294,6 +294,172 @@ async function createFixture(page: Page, purpose: 'independent-work' | 'world-en
   }, { purpose, title })
 }
 
+test('MCP recruits through the native community gateway and opens the exact accepted tabletop seat', async ({ page, baseURL }) => {
+  test.setTimeout(125_000)
+  page.setDefaultTimeout(12_000)
+  const service = 'https://community-mcp-fixture.test'
+  const host = 'synthetic-mcp-community-host'
+  const player = 'synthetic-mcp-community-player'
+  const invite = 'synthetic-room-invitation-token'
+  const roomId = 'room.mcp-fixture'
+  const actorKey = 'pc.player.1'
+  type Observed = { path: string; requestId?: string; status: number; authenticated: boolean }
+  await page.addInitScript(() => localStorage.setItem('storyforge:experimental-products', 'enabled'))
+  await page.route(url => url.origin !== new URL(baseURL!).origin, route => route.abort())
+  await openHome(page)
+  await page.goto(new URL('community/market', baseURL!).href)
+  const fixture = await page.evaluate(async ({ service, host, player, invite, roomId, actorKey }) => {
+    const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+    const { db } = await load<typeof import('../../src/lib/db/schema')>('/storyforge/src/lib/db/schema.ts')
+    const { startCommunityTtrpgGameV1 } = await load<typeof import('../../src/lib/ttrpg/community-games')>('/storyforge/src/lib/ttrpg/community-games.ts')
+    const { CommunityPlatformAuthorityV1 } = await load<typeof import('../../src/lib/community/authority')>('/storyforge/src/lib/community/authority.ts')
+    const { createCommunityGatewayV1 } = await load<typeof import('../../src/lib/community/gateway')>('/storyforge/src/lib/community/gateway.ts')
+    const { createCommunityFetchHandlerV1 } = await load<typeof import('../../src/lib/community/fetch-service')>('/storyforge/src/lib/community/fetch-service.ts')
+    const { CommunityLfgRoomHandoffServiceV1, InMemoryCommunityLfgRoomHandoffPersistenceV1, InMemoryCommunityLfgRoomSecretVaultV1 } =
+      await load<typeof import('../../src/lib/community/lfg-room-handoff')>('/storyforge/src/lib/community/lfg-room-handoff.ts')
+    const bundle = await (await fetch('/storyforge/games/fog-harbor/game.json')).json()
+    const releaseHash = bundle.productRelease.contentHash as string
+    const sessionId = await startCommunityTtrpgGameV1({ key: 'mcp-fixture-harbor', title: '隔离验收战役', tagline: '社区测试', description: '社区流程的隔离本地作品',
+      coverPath: null, bundlePath: 'games/fog-harbor/game.json', bundleHash: bundle.bundleHash, minutes: 30, playerCount: '合成玩家', version: '1.0.0' }, bundle)
+    const saved = (await db.productRuntimeSessions.get(sessionId))!
+    let snapshot: import('../../src/lib/community/authority').CommunityPlatformSnapshotV1 | null = null
+    const authority = await CommunityPlatformAuthorityV1.create({ persistence: {
+      load: async () => snapshot ? structuredClone(snapshot) : null,
+      compareAndSwap: async input => {
+        if ((snapshot?.revision ?? null) !== input.expectedRevision) return false
+        snapshot = structuredClone(input.snapshot)
+        return true
+      },
+    }, releasePolicy: {
+      canHost: async (userId, hash) => userId === 'fixture.host' && hash === releaseHash,
+      canRegisterOriginal: async () => false,
+    } })
+    const hostPrincipal = { userId: 'fixture.host', permissions: [] }
+    const playerPrincipal = { userId: 'fixture.player', permissions: [] }
+    for (const [principal, handle] of [[hostPrincipal, 'fixture-host'], [playerPrincipal, 'fixture-player']] as const) {
+      await authority.upsertProfile({ principal, requestId: `setup.${handle}`, handle, displayName: handle, bio: '',
+        locale: 'zh-CN', timeZone: 'Asia/Shanghai', ageBand: 'adult' })
+    }
+    const calls: Observed[] = []
+    const fixtureState = { calls, dropCreate: true, onlineRequests: 0 }
+    ;(window as Window & { __mcpCommunity?: typeof fixtureState }).__mcpCommunity = fixtureState
+    const roomHandoff = new CommunityLfgRoomHandoffServiceV1({ community: authority,
+      online: { issueMatchmakingInvite: async value => {
+        if (value.hostAccessToken !== host || value.roomId !== roomId || value.actorKey !== actorKey) throw new Error('unexpected synthetic room binding')
+        return { roomId, releaseHash, inviteId: 'invite.mcp-fixture', inviteToken: invite }
+      } },
+      persistence: new InMemoryCommunityLfgRoomHandoffPersistenceV1(), vault: new InMemoryCommunityLfgRoomSecretVaultV1(),
+    })
+    const gateway = createCommunityGatewayV1({ authority, roomHandoff, identity: {
+      authenticate: async token => token === host ? hostPrincipal : token === player ? playerPrincipal : null,
+    } })
+    const handler = createCommunityFetchHandlerV1({ gateway, allowedOrigins: [location.origin], serviceVersion: 'fixture' })
+    const nativeFetch = window.fetch.bind(window)
+    window.fetch = async (input, init) => {
+      const url = new URL(input instanceof Request ? input.url : String(input), location.href)
+      if (url.origin === 'https://online-mcp-fixture.test') fixtureState.onlineRequests += 1
+      if (url.origin !== service) return nativeFetch(input, init)
+      const request = new Request(input, init)
+      const body = await request.clone().json() as { requestId?: string }
+      const response = await handler(request)
+      calls.push({ path: url.pathname, requestId: body.requestId, status: response.status, authenticated: request.headers.has('authorization') })
+      if (url.pathname === '/v1/community/lfg' && response.ok && fixtureState.dropCreate) {
+        fixtureState.dropCreate = false
+        throw new TypeError('Lost response after committed synthetic recruitment')
+      }
+      return response
+    }
+    return { releaseHash, projectId: saved.projectId, workId: saved.workId!, sessionId }
+  }, { service, host, player, invite, roomId, actorKey })
+  await page.getByLabel('社区接收作品').selectOption(String(fixture.workId))
+  const market = page.getByTestId('community-marketplace')
+  await market.getByLabel('市场服务地址', { exact: true }).fill(service)
+  await market.getByRole('button', { name: '组团中心', exact: true }).click()
+  const credential = market.getByLabel('账号访问凭据（仅保存在当前页面内存）', { exact: true })
+  const calls = () => page.evaluate(() => (window as Window & { __mcpCommunity?: { calls: Observed[] } }).__mcpCommunity!.calls)
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = (label: string) => dialog.getByRole('button', { name: label, exact: true }).click()
+  let client = await connect(page, '授权浏览社区招募')
+  const invokeLfg = (name: string, args: Record<string, unknown> = {}) => invoke(client, 'community_lfg_' + name, args)
+  const change = (requestKey: string, action: Record<string, unknown>, recoverOperationId?: string) =>
+    invokeLfg('change', { requestKey, action, ...(recoverOperationId ? { recoverOperationId } : {}) })
+  const switchAccount = async (token: string) => {
+    await page.getByRole('button', { name: '撤销连接', exact: true }).click()
+    await client.close()
+    await credential.fill(token)
+    client = await connect(page, '授权管理本账号招募和在线席位')
+  }
+  try {
+    expect((await invokeLfg('discover')).result).toEqual({ posts: [] })
+    expect((await calls()).at(-1)?.authenticated).toBe(false)
+    expect((await invokeLfg('my_activity')).state).toBe('not_available')
+    await page.evaluate(() => localStorage.removeItem('storyforge:experimental-products'))
+    expect((await invokeLfg('discover')).state).toBe('not_available')
+    await page.evaluate(() => localStorage.setItem('storyforge:experimental-products', 'enabled'))
+    await switchAccount(host)
+    const announce = { kind: 'create', releaseHash: fixture.releaseHash, title: '合成玩家招募', summary: '在隔离的社区寻找队友',
+      locale: 'zh-CN', timeZone: 'Asia/Shanghai', startsAt: Date.now() + 3_600_000, durationMinutes: 90,
+      playerCapacity: 2, waitlistCapacity: 1, audience: 'all-ages' }
+    const first = await change('publish-isolated-recruitment', announce)
+    expect(first.state).toBe('awaiting_author')
+    expect((await calls()).some(row => row.path === '/v1/community/lfg')).toBe(false)
+    await approve('公开发布招募')
+    await waitForOperation(client, first.operationId!, 'needs_verification')
+    const retried = await change('recover-original-recruitment', announce, first.operationId)
+    expect(retried.state).toBe('awaiting_author')
+    await approve('公开发布招募')
+    const created = await waitForOperation(client, retried.operationId!, 'committed')
+    const postId = (created.result!.receipt as { postId: string }).postId
+    const posted = (await calls()).filter(row => row.path === '/v1/community/lfg')
+    expect(posted.map(row => row.requestId)).toEqual([first.operationId!.slice(3), first.operationId!.slice(3)])
+    expect((await invokeLfg('discover')).result).toMatchObject({ posts: [{ post: { postId, title: announce.title } }] })
+
+    await switchAccount(player)
+    expect((await invokeLfg('host_status', { postId })).state).toBe('not_available')
+    const application = await change('apply-to-the-isolated-recruitment', { kind: 'apply', postId, characterPreference: '玩家角色', note: '这段备注仅对主持人可见' })
+    expect(application.state).toBe('awaiting_author')
+    await approve('向主持人提交申请')
+    const applied = await waitForOperation(client, application.operationId!, 'committed')
+    const applicationId = (applied.result!.receipt as { applicationId: string }).applicationId
+    expect((await invokeLfg('prepare_room', { applicationId, releaseHash: fixture.releaseHash, requestKey: 'deny-a-pending-seat' })).state).toBe('not_available')
+
+    await switchAccount(host)
+    expect((await invokeLfg('host_status', { postId })).result).toMatchObject({ applications: [{ applicationId, note: '这段备注仅对主持人可见' }] })
+    const accepted = await change('accept-the-original-application', { kind: 'decide', postId, applicationId, decision: 'accept' })
+    await approve('处理招募申请')
+    expect((await waitForOperation(client, accepted.operationId!, 'committed')).result).toMatchObject({ receipt: { applicationId, status: 'accepted' } })
+    const bind = await change('bind-the-approved-online-seat', { kind: 'bind', releaseHash: fixture.releaseHash, roomId, postId,
+      bindings: [{ applicationId, actorKey }] })
+    await approve('向正式席位发放在线房间交接')
+    const binding = await waitForOperation(client, bind.operationId!, 'committed')
+    expect(binding.result).toMatchObject({ receipt: { bindings: [{ applicationId, roomId, actorKey }] } })
+    expect(JSON.stringify(binding.result)).not.toContain(invite)
+
+    await switchAccount(player)
+    expect((await invokeLfg('prepare_room', { applicationId, releaseHash: 'f'.repeat(64), requestKey: 'reject-another-release-room' })).state).toBe('not_available')
+    const prepared = await invokeLfg('prepare_room', { applicationId, releaseHash: fixture.releaseHash, requestKey: 'prepare-the-exact-native-room-handoff' })
+    expect(prepared.state, JSON.stringify(prepared)).toBe('awaiting_author')
+    expect((await calls()).some(row => row.path.endsWith('room-handoffs/claim'))).toBe(false)
+    await approve('打开跑团页核对席位')
+    const staged = await waitForOperation(client, prepared.operationId!, 'completed')
+    expect(staged.result).toMatchObject({ applicationId, releaseHash: fixture.releaseHash, sessionId: fixture.sessionId,
+      projectId: fixture.projectId, workId: fixture.workId, roomId, actorKey, playerConfirmationPending: true })
+    expect(JSON.stringify(staged.result)).not.toContain(invite)
+    await expect(page.getByTestId('online-room-lfg-handoff')).toBeVisible()
+    expect(await page.evaluate(({ invite, player }) => { const state = JSON.stringify(history.state); return !state.includes(invite) && !state.includes(player) }, { invite, player })).toBe(true)
+    expect(await page.evaluate(() => (window as Window & { __mcpCommunity?: { onlineRequests: number } }).__mcpCommunity!.onlineRequests)).toBe(0)
+    expect((await calls()).filter(row => row.path.endsWith('room-handoffs/claim'))).toHaveLength(1)
+    await page.evaluate(async () => {
+      const path = '/storyforge/src/lib/community/room-entry.ts'
+      const { clearCommunityRoomEntry } = await import(path) as typeof import('../../src/lib/community/room-entry')
+      clearCommunityRoomEntry(history.state.usr.onlineHandoffKey)
+    })
+    expect((await invoke(client, 'operation_get', { operationId: prepared.operationId })).result).toMatchObject({
+      sessionId: fixture.sessionId, playerConfirmationPending: false,
+    })
+  } finally { await client.close() }
+})
+
 test('MCP reports and follows up through the native StoryForge support inbox', async ({ page }) => {
   test.setTimeout(105_000)
   const fixture = JSON.parse(readFileSync(new URL('../fixtures/feedback-images.json', import.meta.url), 'utf8')) as { png: string }

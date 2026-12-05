@@ -192,6 +192,8 @@ When the community works collection is available, clients can preview selected c
 
 Choose **Authorize feedback in this browser** to prepare a bug report or feature suggestion and view the local feedback inbox. The author reviews the text, selects screenshots and confirms submission in StoryForge. With follow-up enabled, the same feedback receipt can be checked, marked as read or withdrawn from follow-up. Keep the original operation ID if the outcome of a submission is uncertain.
 
+After opting into the experimental marketplace in a local development build, open **Community Marketplace → Group Center** to authorize public recruitment discovery or manage applications and seats for the current account. To prepare an accepted online seat, select the local tabletop Work with the matching published release. StoryForge opens that Work’s room page for the player to review and confirm joining. Account and invitation credentials stay in browser memory.
+
 #### Connect from another device
 
 On the data device, open **Settings → StoryForge MCP** and grant the required access. Pass `STORYFORGE_MCP_ENDPOINT` and `STORYFORGE_MCP_TOKEN` from the copied configuration to the remote service through the local process environment. Remote clients use the HTTPS MCP URL and sign in through your OAuth provider. Closing the authorizing window or revoking access in it stops remote delivery.

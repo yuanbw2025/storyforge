@@ -1,5 +1,5 @@
 import { useLocation } from 'react-router';
-import type { OnlineRoomJoinHandoffV1 } from '../../lib/online/http-transport';
+import { clearCommunityRoomEntry, readCommunityRoomEntry } from '../../lib/community/room-entry';
 import { useEffect, useState } from "react";
 import type { Project, WorkspaceScope, ProductRelease } from "../../lib/types";
 import { db } from "../../lib/db/schema";
@@ -20,7 +20,11 @@ export default function AuthorPlayer({
   onSession: (id: number) => void;
 }) {
   const location = useLocation();
-  const [onlineHandoff, setOnlineHandoff] = useState<OnlineRoomJoinHandoffV1 | null>(location.state?.onlineHandoff ?? null);
+  const key: unknown = location.state?.onlineHandoffKey;
+  const roomEntry = readCommunityRoomEntry(key, scope, sessionId);
+  const [usedRoom, setUsedRoom] = useState<{ key: string; sessionId: number; worldGroupId: number | null } | null>(null);
+  const onlineHandoff = roomEntry?.handoff;
+  const worldGroupId = (roomEntry ?? (usedRoom?.key === key && usedRoom?.sessionId === sessionId ? usedRoom : null))?.worldGroupId ?? null;
   const [releases, setReleases] = useState<ProductRelease[]>([]),
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
@@ -92,11 +96,15 @@ export default function AuthorPlayer({
         <TtrpgRuntimePanel
           key={`${scope.workId}:${sessionId ?? ""}`}
           project={project}
-          worldGroupId={null}
+          worldGroupId={worldGroupId}
           workspaceScope={scope}
           initialSessionId={sessionId}
           initialOnlineHandoff={onlineHandoff}
-          onOnlineHandoffConsumed={() => setOnlineHandoff(null)}
+          onOnlineHandoffConsumed={() => {
+            if (!roomEntry) return;
+            setUsedRoom({ key: roomEntry.key, sessionId: roomEntry.sessionId, worldGroupId: roomEntry.worldGroupId });
+            clearCommunityRoomEntry(roomEntry.key);
+          }}
           authorPanel={
             page === "play"
               ? undefined

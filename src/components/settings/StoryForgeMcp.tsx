@@ -18,6 +18,7 @@ import type { TextOpenWorldCreatorPublicationAcknowledgementV1 } from '../../lib
 import type { McpCreatorMediaAcknowledgement } from '../../lib/storyforge-mcp/open-world-creator-media'
 import type { McpModelConnectionDraft } from '../../lib/storyforge-mcp/model-settings'
 import type { McpGitHubConnectionDraft } from '../../lib/storyforge-mcp/device-cloud-backup'
+import type { CommunityRecruitmentDraft } from '../../lib/storyforge-mcp/community-recruitment'
 import { CREATOR_QUALITY_CHECKS, creatorQualityChecksComplete, type McpCreatorQualityChecks } from '../../lib/storyforge-mcp/open-world-creator-quality-checks'
 import { McpApplication, type McpApproval } from '../../lib/storyforge-mcp/application'
 import { McpAuthorWindow } from '../../lib/storyforge-mcp/author-window'
@@ -53,7 +54,7 @@ interface SettingsContext {
   connection: Connection | null
   notice: string
   busy: boolean
-  open: (scope: McpGrantScope, projectId?: number) => Promise<void>
+  open: (scope: McpGrantScope, projectId?: number, recruitment?: CommunityRecruitmentDraft) => Promise<void>
   disconnect: () => void
 }
 
@@ -137,6 +138,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_project_cloud_backup_end_waiting: '结束等待本次云备份结果',
   storyforge_community_work_submit: '向社区作品集提交待审稿件',
   storyforge_device_community_works_action: '撤回或申诉社区投稿',
+  storyforge_community_lfg_change: '处理社区跑团招募',
+  storyforge_community_lfg_prepare_room: '准备已接受邀请的在线房间',
   storyforge_device_feedback_submit: '向 StoryForge 维护者发送反馈',
   storyforge_device_feedback_action: '管理本机反馈进展',
   storyforge_device_cloud_backup_restore: '从 GitHub 账户恢复备份为新工作区',
@@ -598,6 +601,8 @@ const LOCAL_GRANT_TITLES: Partial<Record<McpGrantScope, { zh: string; en: string
   'device-model-config': { zh: '本机模型连接与预设', en: 'Local model connections and presets' },
   'device-cloud-backup': { zh: 'GitHub 云备份账户与本机设置', en: 'GitHub backup account and local settings' },
   'device-community-works': { zh: '当前社区作品集账号的投稿', en: 'Submissions for the current community account' },
+  'community-lfg-discovery': { zh: '社区公开招募', en: 'Public community recruitment' },
+  'community-lfg-account': { zh: '当前账号的社区招募与在线席位', en: 'Recruitment and online seats for the current community account' },
   'device-feedback': { zh: '本机反馈与处理进展', en: 'Feedback and follow-up in this browser' },
   'device-prompt-assets': { zh: '本机提示词模板与实验工作流', en: 'Local prompt templates and experiments' },
   'device-example-play': { zh: '本机内置作品游玩', en: 'Local built-in games' },
@@ -1199,6 +1204,31 @@ const FEEDBACK_ACTION_BUTTONS = {
   'mark-read': { zh: '标为已读', en: 'Mark as read' },
   'stop-followup': { zh: '停止跟进并移除', en: 'Stop and remove follow-up' },
   'clear-unavailable': { zh: '清除本机记录', en: 'Clear local record' },
+}
+
+const COMMUNITY_LFG_ACTIONS = {
+  profile: { zh: '保存社区资料', en: 'Save community profile' },
+  create: { zh: '公开发布招募', en: 'Publish recruitment' },
+  apply: { zh: '向主持人提交申请', en: 'Send application to host' },
+  decide: { zh: '处理招募申请', en: 'Decide application' },
+  close: { zh: '结束招募', en: 'End recruitment' },
+  attendance: { zh: '登记实际出席情况', en: 'Record attendance' },
+  promote: { zh: '将候补补入正式席位', en: 'Promote waitlisted applicant' },
+  bind: { zh: '向正式席位发放在线房间交接', en: 'Assign online handoffs to accepted seats' },
+}
+
+function CommunityLfgApproval({ review, zh }: { review: NonNullable<McpApproval['communityLfgChange']>; zh: boolean }) {
+  const { kind: _kind, ...fields } = review.action
+  const oldRequest = review.originalRequestId
+  return <div className="mt-2 space-y-2 break-words text-sm">
+    <p>{review.baseUrl}</p>
+    {oldRequest && <p>{zh ? '核对并继续原请求' : 'Review and resume the original request'} · {oldRequest}</p>}
+    {review.evidence.workspace && <p>{review.evidence.workspace} · {review.evidence.release?.label}</p>}
+    {review.evidence.post && <p>{review.evidence.post.title}</p>}
+    {review.action.kind === 'create' && <p>{zh ? '开团时间' : 'Starts at'} · {new Date(review.action.startsAt).toLocaleString()}</p>}
+    <pre className="max-h-60 overflow-auto whitespace-pre-wrap">{JSON.stringify(fields, null, 2)}</pre>
+    {review.evidence.safetyTags && <p>{zh ? '安全工具' : 'Safety tools'} · {review.evidence.safetyTags.join(' · ')}</p>}
+  </div>
 }
 
 function FeedbackReportPreview({ review, zh }: { review: NonNullable<McpApproval['feedbackReport']>; zh: boolean }) {
@@ -2734,6 +2764,14 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       <p className="break-all">SHA-256 <code>{approval.communityAction.row.sha256}</code></p>
       {approval.communityAction.action.kind === 'appeal' && <p className="whitespace-pre-wrap">{approval.communityAction.action.reason}</p>}
     </div>}
+    {approval.communityLfgChange && <CommunityLfgApproval review={approval.communityLfgChange} zh={zh} />}
+    {approval.communityLfgRoom && <div className="mt-2 space-y-2 break-words text-sm">
+      <p>{approval.communityLfgRoom.baseUrl}</p>
+      <p>{approval.communityLfgRoom.postTitle} · {approval.communityLfgRoom.applicationId}</p>
+      <p>{approval.communityLfgRoom.workTitle} · {approval.communityLfgRoom.releaseTitle} · <code>{approval.communityLfgRoom.releaseHash}</code></p>
+      <p>{zh ? 'StoryForge 将在跑团页加载获准的席位。请在跑团页核对房间并确认加入。'
+        : 'StoryForge loads the accepted seat in the tabletop page. Review the room there and confirm joining.'}</p>
+    </div>}
     {approval.feedbackReport && <div className="mt-2 space-y-3 text-sm">
       <FeedbackReportPreview review={approval.feedbackReport} zh={zh} />
       {approval.feedbackReport.screenshotCount > 0 && <>
@@ -2961,6 +2999,8 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
             : approval.communitySubmission ? (zh ? '确认投稿' : 'Submit for review')
             : approval.communityAction ? (approval.communityAction.action.kind === 'withdraw'
               ? (zh ? '确认撤回投稿' : 'Withdraw submission') : (zh ? '确认提交申诉' : 'Submit appeal'))
+            : approval.communityLfgChange ? COMMUNITY_LFG_ACTIONS[approval.communityLfgChange.action.kind][zh ? 'zh' : 'en']
+            : approval.communityLfgRoom ? (zh ? '打开跑团页核对席位' : 'Open tabletop page to review the seat')
             : approval.feedbackReport ? (zh ? '发送反馈' : 'Send feedback')
             : approval.feedbackAction ? FEEDBACK_ACTION_BUTTONS[approval.feedbackAction.action.kind][zh ? 'zh' : 'en']
             : approval.extensionChange ? EXTENSION_CHANGE_BUTTONS[approval.extensionChange.kind][zh ? 'zh' : 'en']
@@ -3225,7 +3265,7 @@ export default function StoryForgeMcpProvider({ children }: { children: ReactNod
     }
   }
 
-  async function open(capability: McpGrantScope, projectId?: number) {
+  async function open(capability: McpGrantScope, projectId?: number, recruitment?: CommunityRecruitmentDraft) {
     const actor = authorWindow.current
     if (!actor || opening.current || current.current) return
     opening.current = true
@@ -3233,7 +3273,14 @@ export default function StoryForgeMcpProvider({ children }: { children: ReactNod
     setNotice('')
     let authorized: Connection | undefined
     try {
-      const scope = await prepareMcpGrant(capability, projectId)
+      const grant = await prepareMcpGrant(capability, projectId)
+      let extra: Awaited<ReturnType<typeof import('../../lib/storyforge-mcp/community-recruitment').prepareCommunityRecruitmentGrant>> | undefined
+      if (capability === 'community-lfg-discovery' || capability === 'community-lfg-account') {
+        if (!recruitment) throw new Error('Select the community service in the StoryForge group center.')
+        const { prepareCommunityRecruitmentGrant } = await import('../../lib/storyforge-mcp/community-recruitment')
+        extra = await prepareCommunityRecruitmentGrant(capability, recruitment, readMcpAccount().id)
+      }
+      const scope = { ...grant, ...extra }
       const connection = await openMcpWindow(capability, scope.product)
       if (scope.accountSession !== readMcpAccount().session || authorWindow.current !== actor) {
         void revokeMcpWindow(connection.browserToken).catch(() => {})
@@ -3272,6 +3319,36 @@ export default function StoryForgeMcpProvider({ children }: { children: ReactNod
     {active && approval && !visibleApproval && <button type="button" className="lf-action fixed bottom-4 right-4 z-40"
       onClick={() => setReviewing(null)}>{zh ? '查看 MCP 请求' : 'View MCP request'}</button>}
   </McpContext.Provider>
+}
+
+export function StoryForgeMcpRecruitment({ baseUrl, accessToken, scope, worldGroupId }: CommunityRecruitmentDraft) {
+  const context = useContext(McpContext)
+  const { lang } = useTranslation()
+  const zh = lang === 'zh-CN'
+  const connection = context?.connection?.app.auth.communityRecruitment
+  const disconnect = context?.disconnect
+  const bound = connection?.workspace?.scope
+  const browserEndpoint = baseUrl.trim().replace(/\/+$/, '')
+  const ownerChanged = Boolean(bound && (!scope || bound.projectId !== scope.projectId || bound.worldId !== scope.worldId || bound.workId !== scope.workId
+    || connection?.workspace?.worldGroupId !== worldGroupId))
+  useEffect(() => {
+    if (connection && (connection.baseUrl !== browserEndpoint || ownerChanged ||
+      connection.accessToken !== undefined && connection.accessToken !== accessToken?.trim())) disconnect?.()
+  }, [connection, browserEndpoint, ownerChanged, accessToken, disconnect])
+  if (!context) return null
+  if (connection) return <StoryForgeMcpSettings />
+  const draft = { baseUrl, accessToken, scope, worldGroupId }
+  return <section aria-label={zh ? '社区招募 MCP' : 'Community recruitment MCP'} className="mb-3 flex flex-wrap gap-2 text-sm">
+    <button type="button" className="lf-action" disabled={context.busy || Boolean(context.connection)}
+      onClick={() => { void context.open('community-lfg-discovery', undefined, draft) }}>
+      {zh ? '授权浏览社区招募' : 'Authorize public recruitment'}
+    </button>
+    <button type="button" className="lf-action" disabled={context.busy || Boolean(context.connection) || !accessToken?.trim()}
+      onClick={() => { void context.open('community-lfg-account', undefined, draft) }}>
+      {zh ? '授权管理本账号招募和在线席位' : 'Authorize this account’s recruitment and seats'}
+    </button>
+    {context.notice && <p role="status">{context.notice}</p>}
+  </section>
 }
 
 export function StoryForgeMcpSettings({ project }: { project?: Project | null }) {

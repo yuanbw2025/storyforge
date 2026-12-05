@@ -89,8 +89,12 @@ export function createStoryForgeMcpBroker({ now = Date.now } = {}) {
       prune()
       const selected = MCP_GRANT_SCOPES.find(candidate => candidate === scope)
       if (!selected) throw new McpHostError(400, 'Invalid authorization scope.')
-      if (product !== undefined && (typeof product !== 'string' || !/^[a-z][a-z0-9.-]{0,59}$/.test(product)
-        || (selected !== 'workspace-author' && selected !== 'workspace-read'))) throw new McpHostError(400, 'Invalid workspace product scope.')
+      const workspaceScope = selected === 'workspace-author' || selected === 'workspace-read'
+      const recruitmentScope = selected === 'community-lfg-discovery' || selected === 'community-lfg-account'
+      const recruitmentProduct = recruitmentScope && (product === 'platform.marketplace' ||
+        selected === 'community-lfg-account' && product === 'upper.ttrpg')
+      if (product === undefined ? recruitmentScope : typeof product !== 'string' || !/^[a-z][a-z0-9.-]{0,59}$/.test(product)
+        || !workspaceScope && !recruitmentProduct) throw new McpHostError(400, 'Invalid authorization product scope.')
       if (sessions.size >= MAX_SESSIONS) throw new McpHostError(429, 'Too many active StoryForge connections.')
       /** @type {Session} */
       const session = {

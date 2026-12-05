@@ -10,11 +10,13 @@ const appearance = ['device-appearance']
 const modelConfig = ['device-model-config']
 const cloudBackup = ['device-cloud-backup']
 const communityWorks = ['device-community-works']
+const communityRecruitment = ['community-lfg-discovery', 'community-lfg-account']
+const communityRecruitmentAccount = ['community-lfg-account']
 const feedback = ['device-feedback']
 const promptAssets = ['device-prompt-assets']
 const examples = ['device-example-play']
 const workshop = ['device-workshop']
-export const MCP_GRANT_SCOPES = Object.freeze([...library, ...creation, ...imports, ...workspace, ...lifecycle, ...appearance, ...modelConfig, ...cloudBackup, ...communityWorks, ...feedback, ...promptAssets, ...examples, ...workshop])
+export const MCP_GRANT_SCOPES = Object.freeze([...library, ...creation, ...imports, ...workspace, ...lifecycle, ...appearance, ...modelConfig, ...cloudBackup, ...communityWorks, ...communityRecruitment, ...feedback, ...promptAssets, ...examples, ...workshop])
 const id = z.number().int().min(1).max(Number.MAX_SAFE_INTEGER)
 const exampleId = z.enum(['mist-harbor-avg', 'mist-harbor-adventure', 'salt-ridge', 'tidemark-echo', 'tidemark', 'aphelion'])
 const hash = z.string().regex(/^[a-f0-9]{64}$/)
@@ -30,6 +32,25 @@ const communitySelection = z.discriminatedUnion('kind', [
 const opId = z.string().regex(new RegExp('^op_' + uuid + '$'))
 const attachmentId = z.string().regex(new RegExp('^file_' + uuid + '$'))
 const requestKey = z.string().regex(/^[A-Za-z0-9._-]{8,128}$/)
+const lfgId = z.string().regex(/^[A-Za-z0-9_.:-]{1,200}$/)
+const lfgLocale = z.string().trim().min(1).max(40)
+const lfgTimeZone = z.string().trim().min(1).max(100)
+const lfgPost = { postId: lfgId }
+const lfgApplication = { ...lfgPost, applicationId: lfgId }
+const communityLfgAction = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('profile'), handle: z.string().trim().min(2).max(40), displayName: z.string().trim().min(1).max(100),
+    locale: lfgLocale, timeZone: lfgTimeZone, ageBand: z.enum(['unknown', 'minor', 'adult']) }),
+  z.strictObject({ kind: z.literal('create'), releaseHash: hash, title: z.string().trim().min(1).max(200), summary: z.string().trim().min(1).max(4_000),
+    locale: lfgLocale, timeZone: lfgTimeZone, startsAt: id, durationMinutes: z.number().int().min(30).max(1_440),
+    playerCapacity: z.number().int().min(1).max(20), waitlistCapacity: z.number().int().min(0).max(100), audience: z.enum(['all-ages', 'adult-only']) }),
+  z.strictObject({ kind: z.literal('apply'), ...lfgPost, characterPreference: z.string().max(300), note: z.string().max(2_000) }),
+  z.strictObject({ kind: z.literal('decide'), ...lfgApplication, decision: z.enum(['accept', 'decline']) }),
+  z.strictObject({ kind: z.literal('close'), ...lfgPost, status: z.enum(['closed', 'cancelled']) }),
+  z.strictObject({ kind: z.literal('attendance'), ...lfgApplication, status: z.enum(['confirmed', 'no-show']) }),
+  z.strictObject({ kind: z.literal('promote'), ...lfgPost, absentApplicationId: lfgId, replacementApplicationId: lfgId }),
+  z.strictObject({ kind: z.literal('bind'), ...lfgPost, releaseHash: hash, roomId: lfgId,
+    bindings: z.array(z.strictObject({ applicationId: lfgId, actorKey: lfgId })).min(1).max(20) }),
+])
 const feedbackFields = {
   title: z.string().trim().min(2).max(160), module: z.string().trim().min(1).max(120),
   description: z.string().trim().min(5).max(5_000), expected: z.string().trim().min(1).max(2_000), extra: z.string().max(2_000).optional(),
@@ -950,6 +971,19 @@ const registry = Object.freeze({
       action: z.discriminatedUnion('kind', [z.strictObject({ kind: z.literal('withdraw') }),
         z.strictObject({ kind: z.literal('appeal'), reason: z.string().trim().min(1).max(2_000) })]) },
     { destructiveHint: true, openWorldHint: true }),
+  storyforge_community_lfg_discover: tool(communityRecruitment, 'Discover public tabletop recruitment',
+    'Discover future recruitment and available seats from the community service selected in the StoryForge group center.',
+    { locale: lfgLocale.optional(), releaseHash: hash.optional(), includeFull: z.boolean().optional() }, { readOnlyHint: true, openWorldHint: true }),
+  storyforge_community_lfg_my_activity: tool(communityRecruitmentAccount, 'Read the authorized community account’s recruitment activity',
+    'Read the native applications and participation history for the configured account.', {}, { readOnlyHint: true, openWorldHint: true }),
+  storyforge_community_lfg_host_status: tool(communityRecruitmentAccount, 'Read a host’s recruitment applications and attendance',
+    'Read exact applications and attendance using the native host authorization for one recruitment post.', lfgPost, { readOnlyHint: true, openWorldHint: true }),
+  storyforge_community_lfg_change: tool(communityRecruitmentAccount, 'Request a native community recruitment change',
+    'Review the exact profile, publication, application, host decision, attendance, replacement, closure or room binding in StoryForge. An unknown result can be retried with the original operation ID and exact action.',
+    { requestKey, action: communityLfgAction, recoverOperationId: opId.optional() }, { destructiveHint: true, openWorldHint: true }),
+  storyforge_community_lfg_prepare_room: tool(communityRecruitmentAccount, 'Open a tabletop room with the authorized account’s accepted seat',
+    'Ask the author to prepare an accepted room handoff for the exact matching published tabletop Work. The invitation stays inside StoryForge for the player to confirm joining.',
+    { requestKey, applicationId: lfgId, releaseHash: hash }, { destructiveHint: false, openWorldHint: true }),
   storyforge_device_feedback_list: tool(feedback, 'List native feedback follow-ups in this browser',
     'Read summaries and revisions for the local My Feedback inbox. Follow-up credentials stay in StoryForge.', {}, { readOnlyHint: true }),
   storyforge_device_feedback_get: tool(feedback, 'Read a native feedback follow-up in this browser',
@@ -3159,6 +3193,7 @@ const productTools = /** @type {const} */ ([
   ['storyforge_work_cover_image_', ['independent.longform']],
   ['storyforge_document_reference_analysis_', ['independent.longform']],
   ['storyforge_community_work_', mapProducts],
+  ['storyforge_community_lfg_prepare_room', ['upper.ttrpg']],
   ['storyforge_work_chapter_save', ['independent.longform']],
   ['storyforge_work_chapter_open', ['independent.longform']],
   ['storyforge_work_append_original', ['independent.longform']],
