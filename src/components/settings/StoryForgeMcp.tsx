@@ -405,6 +405,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_quality_decide: '审核原生范围修订的正式写入',
   storyforge_work_quality_abandon: '结束未完成的范围修订',
   storyforge_work_inspiration_read: '披露指定灵感碎片或确认版本',
+  storyforge_work_inspiration_version_export: '导出确认的灵感版本 Markdown',
+  storyforge_work_inspiration_version_apply: '将确认的反推版本采纳为正式设定',
   storyforge_work_inspiration_fragment_change: '核对并保存灵感碎片改动',
   storyforge_work_inspiration_start: '按选定灵感素材生成原生候选',
   storyforge_work_inspiration_run_read: '披露灵感候选或模型原答',
@@ -2058,8 +2060,12 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {approval.inspiration.originals?.map((source, index) => <div key={index}>
         <p>{source.label}</p><blockquote className="whitespace-pre-wrap">{source.text}</blockquote>
       </div>)}
-      {approval.inspiration.originalText !== undefined && <pre className="whitespace-pre-wrap">{approval.inspiration.originalText}</pre>}
-      {approval.inspiration.proposedText !== undefined && <pre className="whitespace-pre-wrap">{approval.inspiration.proposedText}</pre>}
+      {approval.inspiration.originalText !== undefined && <div>
+        {approval.inspiration.action === 'apply' && <p>{zh ? '当前正式记录' : 'Current creative records'}</p>}
+        <pre className="whitespace-pre-wrap">{approval.inspiration.originalText}</pre></div>}
+      {approval.inspiration.proposedText !== undefined && <div>
+        {approval.inspiration.action === 'apply' && <p>{zh ? '选定的反推内容' : 'Selected material to apply'}</p>}
+        <pre className="whitespace-pre-wrap">{approval.inspiration.proposedText}</pre></div>}
       {approval.inspiration.action === 'adopt' && <p>{zh ? '确认后保存至本作品的灵感版本。' : 'Save this candidate as an inspiration version of this Work.'}</p>}
       {approval.inspiration.action === 'reject' && <p>{zh ? '确认后放弃当前灵感候选。' : 'Reject the current inspiration candidate.'}</p>}
     </div>}

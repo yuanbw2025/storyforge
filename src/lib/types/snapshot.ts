@@ -56,6 +56,8 @@ export interface SnapshotAuthorEditReceiptV1 {
   characterGenerationCandidateRevision?: { runId: number; previousCandidateHash: string; candidateHash: string }
   inspirationFragmentChange?: { fragmentId: string; action: 'add' | 'remove'; changed: boolean; expectedRevision: string }
   inspirationCandidateRevision?: { runId: number; previousCandidateHash: string; candidateHash: string }
+  inspirationVersionAdoption?: { versionId: string; versionHash: string; mode: 'single' | 'multiworld';
+    records: { table: 'worldviews' | 'histories' | 'storyCores' | 'characters' | 'worldGroups'; id: number; fields: string[] }[] }
   characterRevisionSelection?: { runId: number; candidateHash: string; outlineNodeIds: number[] }
   nodeFlowChange?: { flowId: number; action: 'create' | 'edit' | 'remove'; nodeId?: string; edgeId?: string;
     affected?: { table: string; id: number; action: 'delete' | 'detach' }[] }

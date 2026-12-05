@@ -801,8 +801,11 @@ export interface McpToolArguments {
   storyforge_work_consistency_read: RequestKey & McpToolArguments['storyforge_work_consistency_get'] & { expectedLastSequence: number;
     part: { kind: 'report'; candidateHash: string } | { kind: 'response'; responseHash: string } }
   storyforge_work_consistency_resume: RequestKey & McpToolArguments['storyforge_work_consistency_get'] & { expectedLastSequence: number; candidateHash: string }
-  storyforge_work_inspiration_list: Record<string, never>
+  storyforge_work_inspiration_list: { fragmentOffset?: number; versionOffset?: number; expectedRevision?: string }
   storyforge_work_inspiration_read: RequestKey & { item: { id: string; kind: 'fragment' | 'version'; contentHash: string } }
+  storyforge_work_inspiration_version_export: RequestKey & { versionId: string; versionHash: string; sourceFragmentId?: string }
+  storyforge_work_inspiration_version_apply: RequestKey & { versionId: string; versionHash: string; selection:
+    { kind: 'single'; worldview: boolean; storyCore: boolean; characterIndexes: number[] } | { kind: 'multiworld' } }
   storyforge_work_inspiration_fragment_change: RequestKey & ExpectedRevision & { change:
     { kind: 'add'; text: string; label?: string; sourceKind?: 'author' | 'reference' | 'research' | 'other' } | { kind: 'remove'; fragmentId: string } }
   storyforge_work_inspiration_start: RequestKey & ExpectedRevision & { mode: 'organize' | 'compare' | 'deepen' | 'position-open' | 'position-defined' | 'single' | 'multiworld';

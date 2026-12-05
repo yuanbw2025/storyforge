@@ -1669,7 +1669,7 @@ export class McpApplication {
         case 'storyforge_work_inspiration_run_get': {
           const native = await import('./inspiration')
           result = { state: 'available', result: command.name === 'storyforge_work_inspiration_list'
-            ? await native.listMcpInspiration(owner!) : (await native.getMcpInspirationRun(owner!, command.args.runId)).summary }
+            ? await native.listMcpInspiration(owner!, command.args) : (await native.getMcpInspirationRun(owner!, command.args.runId)).summary }
           break
         }
         case 'storyforge_work_impact_status': {
@@ -3213,6 +3213,11 @@ export class McpApplication {
     if (row.name === 'storyforge_work_inspiration_fragment_change') {
       const { recoverMcpInspirationFragment } = await import('./inspiration')
       const result = await recoverMcpInspirationFragment(await readAuthorizedWorkspace(this.auth), row.id)
+      if (result) return { state: 'committed', result, operationId: row.id }
+    }
+    if (row.name === 'storyforge_work_inspiration_version_apply') {
+      const { recoverMcpInspirationAdoption } = await import('./inspiration-adoption')
+      const result = await recoverMcpInspirationAdoption(await readAuthorizedWorkspace(this.auth), row.id)
       if (result) return { state: 'committed', result, operationId: row.id }
     }
     if (row.name === 'storyforge_work_inspiration_start' && row.nativeRunId && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
@@ -5297,7 +5302,7 @@ export class McpApplication {
     }
     if (command.name === 'storyforge_work_inspiration_start' || command.name === 'storyforge_work_inspiration_fragment_change'
       || command.name === 'storyforge_work_inspiration_run_change' || command.name === 'storyforge_work_inspiration_read'
-      || command.name === 'storyforge_work_inspiration_run_read') {
+      || command.name === 'storyforge_work_inspiration_version_export' || command.name === 'storyforge_work_inspiration_run_read') {
       const owner = await readAuthorizedWorkspace(this.auth)
       const native = await import('./inspiration')
       if (command.name === 'storyforge_work_inspiration_start') {
@@ -5307,8 +5312,19 @@ export class McpApplication {
         pending.model = await captureMcpModel(native.inspirationMcpModelCategory, owner.scope.projectId)
       } else if (command.name === 'storyforge_work_inspiration_fragment_change') pending.inspiration = (await native.previewMcpInspirationFragment(owner, command.args)).review
       else if (command.name === 'storyforge_work_inspiration_run_change') pending.inspiration = (await native.previewMcpInspirationCandidate(owner, command.args)).review
-      else if (command.name === 'storyforge_work_inspiration_read') pending.inspiration = (await native.readMcpInspirationItem(owner, command.args.item)).review
+      else if (command.name === 'storyforge_work_inspiration_read' || command.name === 'storyforge_work_inspiration_version_export') {
+        const prepared = command.name === 'storyforge_work_inspiration_read' ? await native.readMcpInspirationItem(owner, command.args.item)
+          : await native.exportMcpInspirationVersion(owner, command.args)
+        pending.inspiration = prepared.review
+        pending.inspirationApprovalHash = prepared.previewHash
+      }
       else pending.inspiration = (await native.readMcpInspirationRunArtifact(owner, command.args)).review
+    }
+    if (command.name === 'storyforge_work_inspiration_version_apply') {
+      const { previewMcpInspirationAdoption } = await import('./inspiration-adoption')
+      const prepared = await previewMcpInspirationAdoption(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.inspiration = prepared.review
+      pending.inspirationApprovalHash = prepared.approvalHash
     }
     if (command.name === 'storyforge_work_impact_regeneration_start' || command.name === 'storyforge_work_impact_regeneration_read'
       || command.name === 'storyforge_work_impact_regeneration_decide') {
@@ -8503,11 +8519,25 @@ export class McpApplication {
     }
     if (command.name === 'storyforge_work_inspiration_read' || command.name === 'storyforge_work_inspiration_run_read') {
       const native = await import('./inspiration')
-      const { content, type, filename } = command.name === 'storyforge_work_inspiration_read'
+      const artifact = command.name === 'storyforge_work_inspiration_read'
         ? await native.readMcpInspirationItem(owner, command.args.item) : await native.readMcpInspirationRunArtifact(owner, command.args)
+      if ('previewHash' in artifact && artifact.previewHash !== pending.inspirationApprovalHash) throw new McpActionError('conflict', 'The exact inspiration attachment changed. Review the new source.')
       await readAuthorizedWorkspace(this.auth)
-      const attachment = await this.attachments.add(new Blob([content], { type }), filename, this.auth.signal)
+      const attachment = await this.attachments.add(new Blob([artifact.content], { type: artifact.type }), artifact.filename, this.auth.signal)
       return { state: 'completed', result: { attachment } }
+    }
+    if (command.name === 'storyforge_work_inspiration_version_export') {
+      const { exportMcpInspirationVersion } = await import('./inspiration')
+      const original = await exportMcpInspirationVersion(owner, command.args)
+      if (original.previewHash !== pending.inspirationApprovalHash) throw new McpActionError('conflict', 'The native inspiration export changed. Review the new file.')
+      await readAuthorizedWorkspace(this.auth)
+      const attachment = await this.attachments.add(new Blob([original.content], { type: original.type }), original.filename, this.auth.signal)
+      return { state: 'completed', result: { attachment } }
+    }
+    if (command.name === 'storyforge_work_inspiration_version_apply') {
+      const { applyMcpInspirationVersion } = await import('./inspiration-adoption')
+      const result = await applyMcpInspirationVersion(owner, this.auth, command.args, row.id, pending.inspirationApprovalHash)
+      return { state: 'committed', result }
     }
     if (command.name === 'storyforge_work_inspiration_start') {
       const { startMcpInspiration } = await import('./inspiration')

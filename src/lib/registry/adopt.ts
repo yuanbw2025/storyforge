@@ -95,7 +95,7 @@ interface CallerOwnedAdoptionV1 {
   bindImpactTimelineTransaction?: true
   bindCharacterRelationshipsTransaction?: true
   bindChapterContentTransaction?: true
-  bindInspirationTransaction?: true
+  bindInspirationTransaction?: 'workspace' | 'adoption'
 }
 
 const hasBoundRecordReads = (owner?: CallerOwnedAdoptionV1) => owner?.bindOutlineTransaction || owner?.bindImpactTimelineTransaction
@@ -182,12 +182,15 @@ export async function adopt(input: AdoptWorldHistoryAnalysisInputV1 | AdoptInput
     || owner.bindImpactTimelineTransaction || owner.bindCharacterRelationshipsTransaction)) {
     throw new Error('[adopt] 原事务的正文采纳需要冻结的正文与字数。')
   }
-  const boundInspiration = owner?.bindInspirationTransaction && input.target === 'inspirationWorkspaces' && input.scope
-    && input.recordId == null && input.mode === 'replace' && !Array.isArray(input.data)
-    && Object.keys(input.data).length === 1 && Object.keys(input.data).every(field => field === 'fragments' || field === 'versions')
+  const boundInspirationWorkspace = owner?.bindInspirationTransaction === 'workspace' && input.target === 'inspirationWorkspaces'
+    && input.mode === 'replace' && Object.keys(input.data).length === 1 && Object.keys(input.data).every(field => field === 'fragments' || field === 'versions')
+  const boundInspirationAdoption = owner?.bindInspirationTransaction === 'adoption' && (input.target === 'characters'
+    ? input.mode === 'add' : ['worldviews', 'histories', 'storyCores'].includes(input.target) && input.mode === 'replace')
+  const boundInspiration = input.scope && input.recordId == null && !Array.isArray(input.data)
+    && (boundInspirationWorkspace || boundInspirationAdoption)
   if (owner?.bindInspirationTransaction && (!boundInspiration || owner.bindOutlineTransaction || owner.bindImpactTimelineTransaction
     || owner.bindCharacterRelationshipsTransaction || owner.bindChapterContentTransaction)) {
-    throw new Error('[adopt] 原事务的灵感保存只允许当前作品的碎片或版本。')
+    throw new Error('[adopt] 原事务的灵感工作区或正式采纳需要明确的本机目标。')
   }
   const chapterReconciliationWrite = input.target === 'chapters' && input.recordId != null && input.mode === 'replace' &&
     !Array.isArray(input.data) && Object.keys(input.data).length === 1 && Object.prototype.hasOwnProperty.call(input.data, 'planReconciliation')
@@ -861,9 +864,9 @@ async function adoptSingleton(
   let updated: { id: number; fields: string[] } | undefined
   await runRegisteredAdoptionTransaction(owner, adoptionTransactionTablesV1(input.target, patch), async () => {
     await awaitCallerAdoptionRead(owner, () => resolveScope(input, owner?.bindInspirationTransaction ? owner.transaction : undefined))
-    const target = await awaitCallerAdoptionRead(owner, () => findSingleton(input, tableSpec, owner?.bindInspirationTransaction ? owner.transaction : undefined))
+    const target = await awaitCallerAdoptionRead(owner, () => findSingleton(input, tableSpec, owner))
     const adoption = ADOPTION_BY_TARGET.get(input.target)
-    if (adoption && !await awaitCallerAdoptionRead(owner, () => validateReferencePatch(patch, input, adoption, result, target?.id))) return
+    if (adoption && !await awaitCallerAdoptionRead(owner, () => validateReferencePatch(patch, input, adoption, result, target?.id, owner))) return
     if (input.mode === 'append') {
       for (const [field, val] of Object.entries(patch)) {
         const spec = fieldSpecs.find(f => f.field === field)
@@ -890,7 +893,8 @@ async function adoptSingleton(
   })
   const written = updated
   if (written) {
-    await awaitCallerAdoptionRead(owner, () => refreshCanonSourceAfterWrite(input.target, input.projectId, written.id, written.fields))
+    await awaitCallerAdoptionRead(owner, () => refreshCanonSourceAfterWrite(input.target, input.projectId, written.id, written.fields,
+      owner?.bindInspirationTransaction === 'adoption' ? owner.transaction : undefined))
   }
   return result
 }
@@ -994,7 +998,7 @@ async function adoptCollection(
     const written = updated
     if (written) {
       await awaitCallerAdoptionRead(owner, () => refreshCanonSourceAfterWrite(input.target, input.projectId, written.id, written.fields,
-        owner?.bindCharacterRelationshipsTransaction ? owner.transaction : undefined))
+        owner?.bindCharacterRelationshipsTransaction || owner?.bindInspirationTransaction === 'adoption' ? owner.transaction : undefined))
     }
   }
   return result
@@ -1117,11 +1121,13 @@ function validateAndCoerce(spec: FieldSpec, value: unknown, result: AdoptResult,
   return undefined
 }
 
-async function findSingleton(input: AdoptInput, tableSpec: TableSpec, inspirationTransaction?: Transaction): Promise<any | null> {
+async function findSingleton(input: AdoptInput, tableSpec: TableSpec, authority?: CallerOwnedAdoptionV1): Promise<any | null> {
   const owner = tableSpec.domainOwner?.defaultOwner === 'world' ? 'world' : 'work'
-  const rows = inspirationTransaction
-    ? await readOwnedRowsInTransactionV1<any>(inspirationTransaction, input.scope!, 'inspirationWorkspaces', { owner: 'work' })
-    : await readOwnedRows<any>(input.scope!, input.target, { owner })
+  const rows = authority?.bindInspirationTransaction === 'workspace'
+    ? await readOwnedRowsInTransactionV1<any>(authority.transaction, input.scope!, 'inspirationWorkspaces', { owner: 'work' })
+    : authority?.bindInspirationTransaction === 'adoption'
+      ? await readWorkContentRevisionRowsInTransactionV1<any>(authority.transaction, input.scope!, input.target, { owner })
+      : await readOwnedRows<any>(input.scope!, input.target, { owner })
   if (tableSpec.worldScoped) {
     const wgField = tableSpec.worldGroupField ?? 'worldGroupId'
     return (rows as any[]).find(r => (r[wgField] ?? null) === (input.worldGroupId ?? null)) ?? null

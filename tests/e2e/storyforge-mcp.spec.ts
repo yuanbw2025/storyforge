@@ -15037,6 +15037,140 @@ test('MCP saves native inspiration sources and confirms an edited comparison bef
   } finally { await client.close() }
 })
 
+test('MCP exports original inspiration Markdown and applies native single-world and multiworld selections', async ({ page }) => {
+  test.setTimeout(75_000)
+  await openHome(page)
+  const firstFragment = '城门在涨潮时变成一座灯塔。'
+  const single = { worldview: { worldOrigin: '东墙本是退潮留下的边界。', factionLayout: '钟匠守门。' },
+    history: { overview: '城门建于一场旧潮灾。' }, storyCore: { theme: '揭开一座城的约定' },
+    characters: [{ name: '舟倩', roleWeight: 'secondary', motivation: '守住退潮时的信号' }, { name: '未选的守望人', roleWeight: 'extra' }] }
+  const multi = { worlds: [{ name: '高地本界', type: 'primary', worldOrigin: '高地从盐湖浮出。', historyOverview: '盐井通行纪年。' },
+    { name: '海底副界', type: 'traversal', worldOrigin: '水下钟塔。', entryCondition: '携带已验的铜票。', powerRestriction: '只能用铜铃。' }],
+    storyCore: { logline: '两界之间投送原信。' },
+    characters: [{ name: '高地引路人', roleWeight: 'main', homeWorld: '高地本界', motivation: '守约' },
+      { name: '海底匠人', roleWeight: 'secondary', homeWorld: '海底副界', motivation: '找到原铜铃' },
+      { name: '跨界信使', roleWeight: 'npc', isCrossWorld: true }] }
+  const fixture = await page.evaluate(async ({ firstFragment, single, multi }) => {
+    const workspaceUrl = '/storyforge/src/lib/workspace/create-workspace.ts'
+    const inspirationUrl = '/storyforge/src/stores/inspiration-workspace.ts'
+    const worldGroupUrl = '/storyforge/src/stores/world-group.ts'
+    const { createWorkspace } = await import(workspaceUrl) as typeof import('../../src/lib/workspace/create-workspace')
+    const { useInspirationWorkspaceStore } = await import(inspirationUrl) as typeof import('../../src/stores/inspiration-workspace')
+    const { useWorldGroupStore } = await import(worldGroupUrl) as typeof import('../../src/stores/world-group')
+    const create = (name: string) => createWorkspace({ name, description: '', genres: [], status: 'drafting', targetWordCount: 12_000 },
+      { purpose: 'independent-work', kind: 'novel', novelProfile: 'long' })
+    const a = (await create('潮城一号')).scope
+    const b = (await create('高地和海底')).scope
+    const store = useInspirationWorkspaceStore.getState()
+    const aFragment = await store.addFragment(a, { text: firstFragment, label: '城门原想法' })
+    const unlinked = await store.addFragment(a, { text: '无关选稿。' })
+    const aVersion = await store.saveVersion(a, { mode: 'single', fragmentIds: [aFragment!.id], result: single })
+    await useWorldGroupStore.getState().enableMultiWorld(b, { assertCurrent: async () => {}, record: async () => {} })
+    const bFragment = await store.addFragment(b, { text: '铜票把高地与海底连接起来。' })
+    const bVersion = await store.saveVersion(b, { mode: 'multiworld', fragmentIds: [bFragment!.id], result: multi })
+    return { a, b, aVersion: aVersion.id, bVersion: bVersion.id, aFragment: aFragment!.id, unlinked: unlinked!.id }
+  }, { firstFragment, single, multi })
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const openClient = async (projectId: number) => {
+    await page.goto('./home/settings?project=' + projectId)
+    return connect(page, '授权操作当前工作区')
+  }
+  const read = (projectId: number) => page.evaluate(async projectId => {
+    const path = '/storyforge/src/lib/db/schema.ts'
+    const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+    return { groups: await db.worldGroups.where('projectId').equals(projectId).toArray(),
+      worlds: await db.worldviews.where('projectId').equals(projectId).toArray(),
+      histories: await db.histories.where('projectId').equals(projectId).toArray(),
+      cores: await db.storyCores.where('projectId').equals(projectId).toArray(),
+      characters: await db.characters.where('projectId').equals(projectId).toArray() }
+  }, projectId)
+  const listVersion = async (client: Client, versionId: string) => {
+    const status = (await invoke(client, 'work_inspiration_list')).result!
+    return (status.versions as { id: string; contentHash: string }[]).find(item => item.id === versionId)!
+  }
+  const client = await openClient(fixture.a.projectId)
+  try {
+    const before = await read(fixture.a.projectId)
+    const version = await listVersion(client, fixture.aVersion)
+    const exportInput = { versionId: version.id, versionHash: version.contentHash }
+    expect((await invoke(client, 'work_inspiration_version_export', { ...exportInput, sourceFragmentId: fixture.unlinked,
+      requestKey: 'invalid-inspiration-export-source' })).state).toBe('not_available')
+    const exported = await invoke(client, 'work_inspiration_version_export', { ...exportInput, requestKey: 'native-inspiration-markdown',
+      sourceFragmentId: fixture.aFragment })
+    expect(exported.state, JSON.stringify(exported)).toBe('awaiting_author')
+    await approve()
+    const result = await waitForOperation(client, exported.operationId!, 'completed')
+    const artifact = result.result?.attachment as McpTestAttachment
+    const original = await page.evaluate(async ({ firstFragment, single }) => {
+      const exportPath = '/storyforge/src/lib/inspiration/export-result.ts'
+      const parsePath = '/storyforge/src/lib/ai/inspiration-reverse.ts'
+      const { buildInspirationMarkdownV1 } = await import(exportPath) as typeof import('../../src/lib/inspiration/export-result')
+      const { parseReverseOutput } = await import(parsePath) as typeof import('../../src/lib/ai/inspiration-reverse')
+      return buildInspirationMarkdownV1({ workTitle: '潮城一号', mode: 'single', inspiration: firstFragment,
+        result: parseReverseOutput(JSON.stringify(single)) }).content
+    }, { firstFragment, single })
+    expect(artifact.mimeType).toBe('text/markdown;charset=utf-8')
+    expect((await readMcpAttachment(client, artifact)).toString('utf8')).toBe(original)
+    const applied = await invoke(client, 'work_inspiration_version_apply', { ...exportInput, requestKey: 'native-inspiration-single-apply',
+      selection: { kind: 'single', worldview: true, storyCore: false, characterIndexes: [0] } })
+    expect(applied.state, JSON.stringify(applied)).toBe('awaiting_author')
+    await expect(dialog).toContainText('舟倩')
+    await expect(dialog).not.toContainText('未选的守望人')
+    expect(await read(fixture.a.projectId)).toEqual(before)
+    await approve()
+    const committed = await waitForOperation(client, applied.operationId!, 'committed', 10_000)
+    expect(committed.result).toMatchObject({ versionId: fixture.aVersion, mode: 'single', postStateHash: expect.any(String) })
+    const after = await read(fixture.a.projectId)
+    expect(after.worlds).toMatchObject([{ worldId: fixture.a.worldId, worldOrigin: single.worldview.worldOrigin }])
+    expect(after.histories).toMatchObject([{ worldId: fixture.a.worldId, overview: single.history.overview }])
+    expect(after.cores).toEqual(before.cores)
+    expect(after.characters).toMatchObject([{ worldId: fixture.a.worldId, name: '舟倩' }])
+  } finally { await client.close() }
+  const multiClient = await openClient(fixture.b.projectId)
+  const fault = (enabled: boolean) => page.evaluate(async enabled => {
+    const path = '/storyforge/src/lib/db/schema.ts'
+    const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+    const win = window as Window & { inspirationReceiptFault?: (change: Record<string, unknown>) => void }
+    if (enabled) {
+      win.inspirationReceiptFault = change => { if (change.authorEditReceipt) throw new Error('Simulated inspiration adoption receipt interruption') }
+      db.snapshots.hook('updating', win.inspirationReceiptFault)
+    } else if (win.inspirationReceiptFault) db.snapshots.hook('updating').unsubscribe(win.inspirationReceiptFault)
+  }, enabled)
+  try {
+    const foreignBaseline = await read(fixture.a.projectId)
+    const prior = await read(fixture.b.projectId)
+    expect(prior.groups).toMatchObject([{ type: 'primary', name: '主世界' }])
+    const version = await listVersion(multiClient, fixture.bVersion)
+    const input = { versionId: version.id, versionHash: version.contentHash, selection: { kind: 'multiworld' } }
+    await fault(true)
+    const interrupted = await invoke(multiClient, 'work_inspiration_version_apply', { ...input, requestKey: 'native-inspiration-multiworld-interrupted' })
+    expect(interrupted.state, JSON.stringify(interrupted)).toBe('awaiting_author')
+    await approve()
+    await expect.poll(async () => (await invoke(multiClient, 'operation_get', { operationId: interrupted.operationId })).state,
+      { timeout: 10_000 }).toMatch(/^(failed|needs_verification)$/)
+    expect(await read(fixture.b.projectId)).toEqual(prior)
+    await fault(false)
+    const applied = await invoke(multiClient, 'work_inspiration_version_apply', { ...input, requestKey: 'native-inspiration-multiworld-apply' })
+    expect(applied.state, JSON.stringify(applied)).toBe('awaiting_author')
+    await approve()
+    const committed = await waitForOperation(multiClient, applied.operationId!, 'committed', 10_000)
+    const after = await read(fixture.b.projectId)
+    const primary = after.groups.find(group => group.name === '高地本界')!
+    const secondary = after.groups.find(group => group.name === '海底副界')!
+    expect(primary.id).toBe(prior.groups[0].id)
+    expect(secondary).toMatchObject({ worldId: fixture.b.worldId, entryCondition: '携带已验的铜票。', powerRestriction: '只能用铜铃。' })
+    expect(after.worlds).toEqual(expect.arrayContaining([expect.objectContaining({ worldId: fixture.b.worldId, worldGroupId: secondary.id, worldOrigin: '水下钟塔。' })]))
+    expect(after.histories).toEqual(expect.arrayContaining([expect.objectContaining({ worldGroupId: primary.id, overview: '盐井通行纪年。' })]))
+    expect(after.cores).toMatchObject([{ workId: fixture.b.workId, logline: '两界之间投送原信。' }])
+    expect(after.characters).toMatchObject([{ name: '高地引路人', homeWorldGroupId: primary.id }, { name: '海底匠人', homeWorldGroupId: secondary.id },
+      { name: '跨界信使', homeWorldGroupId: null, isCrossWorld: true }])
+    expect(await read(fixture.a.projectId)).toEqual(foreignBaseline)
+    await simulateMcpReplyLoss(page, applied.operationId!)
+    expect((await waitForOperation(multiClient, applied.operationId!, 'committed')).result).toEqual(committed.result)
+  } finally { await multiClient.close() }
+})
+
 test('MCP discloses the native whole-chapter review and applies only the approved revision', async ({ page }) => {
   test.setTimeout(80_000)
   const baseUrl = 'https://native-quality-mcp.invalid/v1'

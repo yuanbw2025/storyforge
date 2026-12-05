@@ -82,7 +82,7 @@ async function mutateWorkspaceInTransaction<T>(scope: WorkspaceScope, transactio
   }, current)
   if (outcome.data) {
     const result = await adopt({ projectId: scope.projectId, scope, target: 'inspirationWorkspaces', mode: 'replace', data: outcome.data },
-      { transaction, bindInspirationTransaction: true })
+      { transaction, bindInspirationTransaction: 'workspace' })
     if (!result.written.length) throw new Error(`灵感工作区写回被拒绝：${result.skipped[0]?.reason ?? result.typeErrors[0]?.field ?? 'unknown'}`)
   }
   // Publish the captured observation only after the native transaction commits.

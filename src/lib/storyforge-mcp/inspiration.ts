@@ -3,6 +3,7 @@ import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.m
 import { useBackupStore } from '../../stores/backup'
 import { readInspirationWorkspaceV1, useInspirationWorkspaceStore } from '../../stores/inspiration-workspace'
 import { usePromptStore } from '../../stores/prompt'
+import { parseReverseMultiWorldOutput, parseReverseOutput } from '../ai/inspiration-reverse'
 import { updateAgentEventCandidate } from '../agent/conversations'
 import { assertInspirationCandidateSourceV1, hasInspirationCandidateMaterialV1, parseInspirationCandidateDraft,
   type InspirationWorkspaceSnapshot } from '../agent/inspiration-copilot'
@@ -15,6 +16,7 @@ import { commitMasterAgentCandidateAdoptionV1, rejectMasterAgentCandidateV1, typ
 import { AGENT_ROLE_CATEGORIES } from '../ai/task-routing'
 import { db } from '../db/schema'
 import { workPath } from '../home/catalog'
+import { buildInspirationMarkdownV1 } from '../inspiration/export-result'
 import { buildInspirationUserRequestV1, INSPIRATION_PREPARATION_MODES, INSPIRATION_PREPARATION_MODULES,
   inspirationDirectionIndexFromRequest, inspirationPreparationModeFromRequest, isInspirationPreparationMode, parseInspirationPreparationDraft } from '../inspiration/preparation'
 import { resolveInspirationPromptSelectionV1 } from '../inspiration/prompt-config'
@@ -31,6 +33,8 @@ type Owner = WorkspaceOwnershipResolution
 type FragmentChange = McpToolArguments['storyforge_work_inspiration_fragment_change']
 type Item = McpToolArguments['storyforge_work_inspiration_read']['item']
 type Start = McpToolArguments['storyforge_work_inspiration_start']
+type List = McpToolArguments['storyforge_work_inspiration_list']
+type Export = McpToolArguments['storyforge_work_inspiration_version_export']
 type RunRead = McpToolArguments['storyforge_work_inspiration_run_read']
 type RunChange = McpToolArguments['storyforge_work_inspiration_run_change']
 
@@ -42,7 +46,7 @@ export const inspirationMcpModelCategory = AGENT_ROLE_CATEGORIES.inspiration
 
 export interface McpInspirationApproval {
   title: string
-  action: 'add' | 'remove' | 'fragment' | 'version' | 'generate' | 'response' | 'candidate' | 'revise' | 'adopt' | 'reject'
+  action: 'add' | 'remove' | 'fragment' | 'version' | 'export' | 'apply' | 'generate' | 'response' | 'candidate' | 'revise' | 'adopt' | 'reject'
   mode?: InspirationResultMode
   template?: { name: string; hash: string }
   runId?: number
@@ -61,12 +65,18 @@ async function readWorkspace(owner: Owner) {
   return { row, fragments: parseInspirationFragments(row?.fragments), versions: parseInspirationVersions(row?.versions), expectedRevision: workspaceRevision(owner, row) }
 }
 
-export async function listMcpInspiration(owner: Owner) {
+export async function listMcpInspiration(owner: Owner, input: List) {
   const { expectedRevision, fragments, versions } = await readWorkspace(owner)
-  return { expectedRevision, fragments: fragments.map(fragment => ({ id: fragment.id, label: fragment.label,
+  const fragmentOffset = input.fragmentOffset ?? 0, versionOffset = input.versionOffset ?? 0
+  if ((input.expectedRevision !== undefined || fragmentOffset > 0 || versionOffset > 0) && input.expectedRevision !== expectedRevision) throw changed()
+  const pageSize = 50
+  return { expectedRevision, fragments: fragments.slice(fragmentOffset, fragmentOffset + pageSize).map(fragment => ({ id: fragment.id, label: fragment.label,
     sourceKind: fragment.sourceKind, contentHash: hash(fragment), createdAt: fragment.createdAt })),
-  versions: versions.map(version => ({ id: version.id, mode: version.mode, parentVersionId: version.parentVersionId, fragmentIds: version.fragmentIds,
-    contentHash: hash(version), createdAt: version.createdAt })), modes: [...INSPIRATION_PREPARATION_MODES, fullMode(owner)], path: workPath(owner, 'inspiration') }
+    versions: versions.slice(versionOffset, versionOffset + pageSize).map(version => ({ id: version.id, mode: version.mode, parentVersionId: version.parentVersionId, fragmentIds: version.fragmentIds,
+      contentHash: hash(version), createdAt: version.createdAt })),
+    nextFragmentOffset: fragmentOffset + pageSize < fragments.length ? fragmentOffset + pageSize : null,
+    nextVersionOffset: versionOffset + pageSize < versions.length ? versionOffset + pageSize : null,
+    modes: [...INSPIRATION_PREPARATION_MODES, fullMode(owner)], path: workPath(owner, 'inspiration') }
 }
 
 export async function readMcpInspirationItem(owner: Owner, { id, kind, contentHash }: Item) {
@@ -80,7 +90,24 @@ export async function readMcpInspirationItem(owner: Owner, { id, kind, contentHa
   if (typeof content !== 'string') throw mcpUnavailable()
   const fragment = kind === 'fragment'
   const review: McpInspirationApproval = { title: owner.work.title, action: kind, originalText: content, ...('mode' in item && { mode: item.mode }) }
-  return { review, content, type: fragment ? 'text/plain;charset=utf-8' : 'application/json', filename: `storyforge-inspiration-${kind}.${fragment ? 'txt' : 'json'}` }
+  return { review, content, type: fragment ? 'text/plain;charset=utf-8' : 'application/json',
+    filename: `storyforge-inspiration-${kind}.${fragment ? 'txt' : 'json'}`, previewHash: hash({ id, kind, content }) }
+}
+
+export async function exportMcpInspirationVersion(owner: Owner, input: Export) {
+  const { versions, fragments } = await readWorkspace(owner)
+  const version = versions.find(record => record.id === input.versionId)
+  if (!version) throw mcpUnavailable()
+  if (hash(version) !== input.versionHash) throw changed()
+  const fragment = input.sourceFragmentId == null ? undefined : fragments.find(item => item.id === input.sourceFragmentId)
+  if (input.sourceFragmentId != null && (!fragment || !version.fragmentIds.includes(input.sourceFragmentId))) throw mcpUnavailable()
+  const { mode, resultJson } = version
+  const material = isInspirationPreparationMode(mode) ? { preparationResult: parseInspirationPreparationDraft(resultJson, mode) }
+    : mode === 'multiworld' ? { multiWorldResult: parseReverseMultiWorldOutput(resultJson) } : { result: parseReverseOutput(resultJson) }
+  if (!Object.values(material).some(Boolean)) throw mcpUnavailable()
+  const exportFile = buildInspirationMarkdownV1({ workTitle: owner.work.title, mode, inspiration: fragment?.text, ...material })
+  const review: McpInspirationApproval = { title: owner.work.title, action: 'export', mode, originalText: exportFile.content }
+  return { ...exportFile, type: 'text/markdown;charset=utf-8', review, previewHash: hash(exportFile) }
 }
 
 export async function previewMcpInspirationFragment(owner: Owner, input: FragmentChange) {

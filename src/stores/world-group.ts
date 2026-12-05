@@ -1,13 +1,14 @@
 /** 当前多世界创作域 Store。 */
 import { create } from 'zustand'
-import Dexie from 'dexie'
+import Dexie, { type Transaction } from 'dexie'
 import { isPortableResourceUidV1 } from '../lib/context-gateway/resource-uid'
 import { coordinatePendingEditV1 } from '../lib/authoring/pending-edit-coordinator'
 import { db } from '../lib/db/schema'
 import type { WorldGroup, WorldGroupLink, WorkspaceScope } from '../lib/types'
 import { requireBackupBefore } from '../lib/safety/require-backup-before'
 import { assignUnscopedRecordsToPrimaryWorld, cascadeDeleteGroup, transactionTablesFor, worldScopedTables } from '../lib/registry/lifecycle'
-import { assertRecordInScope, readOwnedRows, resolveScopeLike, scopeTransactionTables, stampNewRecord, type WorkspaceScopeLike } from '../lib/workspace/scope'
+import { assertRecordInScope, assertWorkContentRevisionRowInTransactionV1, readOwnedRows, readWorkContentRevisionRowsInTransactionV1,
+  resolveScope, resolveScopeLike, scopeTransactionTables, stampNewRecord, type WorkspaceScopeLike } from '../lib/workspace/scope'
 import { updateWorkspace } from '../lib/workspace/works'
 import { WORLD_GROUP_TYPE_LABELS, WORLD_LINK_TYPE_LABELS } from '../lib/types/world-group'
 
@@ -37,14 +38,49 @@ function linkFieldsMatch(row: WorldGroupLink, patch: LinkAuthorPatch) {
 }
 const sameWorld = (a: WorkspaceScope | null, b: WorkspaceScope) => a?.projectId === b.projectId && a.worldId === b.worldId
 
-async function ensurePrimaryInDatabase(scope: WorkspaceScope): Promise<number> {
-  const primary = (await readOwnedRows<WorldGroup>(scope, 'worldGroups', { owner: 'world' })).filter(group => group.type === 'primary')
+export async function ensurePrimaryInDatabase(scope: WorkspaceScope, transaction?: Transaction): Promise<number> {
+  const groups = transaction ? await readWorkContentRevisionRowsInTransactionV1<WorldGroup>(transaction, scope, 'worldGroups', { owner: 'world' })
+    : await readOwnedRows<WorldGroup>(scope, 'worldGroups', { owner: 'world' })
+  const primary = groups.filter(group => group.type === 'primary')
   if (primary.length > 1) throw new Error('当前 World 有多个主世界，请先检查已有世界记录。')
   if (primary[0]?.id) return primary[0].id
-  return db.worldGroups.add(stampNewRecord(scope, 'worldGroups', {
-    projectId: scope.projectId, name: '主世界', description: '', type: 'primary', icon: '🏠', order: 0,
-    createdAt: now(), updatedAt: now(),
-  } as WorldGroup, { owner: 'world' })) as Promise<number>
+  const data = { projectId: scope.projectId, name: '主世界', description: '', type: 'primary' as const, icon: '🏠', order: 0 }
+  return insertWorldGroup(scope, data, transaction)
+}
+
+type NewWorldGroup = Omit<WorldGroup, 'id' | 'createdAt' | 'updatedAt'>
+
+function insertWorldGroup(scope: WorkspaceScope, data: NewWorldGroup, transaction?: Transaction): Promise<number> {
+  const table = transaction ? transaction.table<WorldGroup, number>(db.worldGroups.name) : db.worldGroups
+  return table.add(stampNewRecord(scope, 'worldGroups', { ...data, createdAt: now(), updatedAt: now() }, { owner: 'world' })) as Promise<number>
+}
+
+export async function createWorldGroupInTransactionV1(scope: WorkspaceScope, data: NewWorldGroup, transaction: Transaction) {
+  if (scope.projectId !== data.projectId) throw new Error('世界创建作用域不匹配。')
+  await resolveScope({ scope }, transaction)
+  return insertWorldGroup(scope, data, transaction)
+}
+
+export async function updateWorldGroupInTransactionV1(scope: WorkspaceScope, id: number, patch: GroupAuthorPatch,
+  transaction: Transaction, expected?: WorldGroup) {
+  if (Object.keys(patch).some(key => !GROUP_AUTHOR_FIELDS.includes(key as typeof GROUP_AUTHOR_FIELDS[number]))) throw new Error('世界更新包含非作者字段。')
+  await resolveScope({ scope }, transaction)
+  const table = transaction.table<WorldGroup, number>(db.worldGroups.name)
+  const current = await table.get(id)
+  const isOwned = (row: WorldGroup) => assertWorkContentRevisionRowInTransactionV1(transaction, scope, 'worldGroups', row, { owner: 'world' })
+  if (!current || !await isOwned(current)) throw new Error('世界已删除或作用域发生变化；草稿尚未保存。')
+  if (expected && GROUP_AUTHOR_FIELDS.some(field => JSON.stringify(current[field]) !== JSON.stringify(expected[field]))) throw new Error('世界信息已被其他页面修改；草稿已保留，请核对后再保存。')
+  if (patch.name !== undefined && (typeof patch.name !== 'string' || !patch.name.trim())) throw new Error('请填写世界名称。')
+  if (patch.type !== undefined && (typeof patch.type !== 'string' || !Object.prototype.hasOwnProperty.call(WORLD_GROUP_TYPE_LABELS, patch.type) || (patch.type === 'primary') !== (current.type === 'primary'))) throw new Error('世界类型无效，或试图改变主世界身份。')
+  for (const field of GROUP_AUTHOR_FIELDS.filter(field => !['type', 'plannedChapterCount', 'order'].includes(field))) {
+    if (patch[field] !== undefined && typeof patch[field] !== 'string') throw new Error(`世界字段 ${field} 必须是文本。`)
+  }
+  for (const field of ['plannedChapterCount', 'order'] as const) if (patch[field] !== undefined && (!Number.isSafeInteger(patch[field]) || patch[field]! < 0)) throw new Error('章节数和排序必须是非负整数。')
+  if (await table.update(id, { ...patch, updatedAt: Math.max(now(), current.updatedAt + 1) }) !== 1) throw new Error('该世界已删除，草稿尚未保存。')
+  const actual = await table.get(id)
+  if (!actual || actual.ragDocumentId !== current.ragDocumentId || !await isOwned(actual)
+    || Object.entries(patch).some(([field, value]) => JSON.stringify(Reflect.get(actual, field)) !== JSON.stringify(value))) throw new Error('保存后未读到相同世界身份与输入原文，草稿已保留。')
+  return actual
 }
 
 // 删除、重分配作用域均由 PROJECT_TABLES 派生完整生命周期。
@@ -114,14 +150,9 @@ export const useWorldGroupStore = create<WorldGroupStore>((set, get) => ({
   createGroup: async (data, frozenScope, authority) => {
     const scope = await resolveScopeLike(frozenScope ?? data.projectId)
     if (scope.projectId !== data.projectId) throw new Error('世界创建作用域不匹配。')
-    const id = await db.transaction('rw', scopeTransactionTables(db.worldGroups, ...authorityTables(authority)), async () => {
-      await resolveScopeLike(scope)
+    const id = await db.transaction('rw', scopeTransactionTables(db.worldGroups, ...authorityTables(authority)), async transaction => {
       await authority?.assertCurrent()
-      const id = await db.worldGroups.add(stampNewRecord(scope, 'worldGroups', {
-        ...data,
-        createdAt: now(),
-        updatedAt: now(),
-      } as WorldGroup, { owner: 'world' })) as number
+      const id = await createWorldGroupInTransactionV1(scope, data, transaction)
       if (authority) await Dexie.Promise.resolve(authority.record([id]))
       return id
     })
@@ -135,7 +166,6 @@ export const useWorldGroupStore = create<WorldGroupStore>((set, get) => ({
     patch = structuredClone(patch)
     const expected = options?.expected ? structuredClone(options.expected) : undefined
     const explicitScope = options?.scope ? { ...options.scope } : undefined
-    if (Object.keys(patch).some(key => !GROUP_AUTHOR_FIELDS.includes(key as typeof GROUP_AUTHOR_FIELDS[number]))) throw new Error('世界更新包含非作者字段。')
     const selected = explicitScope ? resolveScopeLike(explicitScope) : db.worldGroups.get(id).then(row => {
       if (!row) throw new Error('该世界已删除，草稿尚未保存。')
       return resolveScopeLike(row.projectId)
@@ -143,22 +173,8 @@ export const useWorldGroupStore = create<WorldGroupStore>((set, get) => ({
     const scope = await selected
     const authority = options?.authority
     const committed = await db.transaction('rw', scopeTransactionTables(db.worldGroups, ...authorityTables(authority)), async transaction => {
-      const table = transaction.table<WorldGroup, number>('worldGroups'), update = db.worldGroups.update.bind(table)
-      await resolveScopeLike(scope)
       await authority?.assertCurrent()
-      const current = await db.worldGroups.get(id)
-      if (!current || !await assertRecordInScope(scope, 'worldGroups', current, { owner: 'world' })) throw new Error('世界已删除或作用域发生变化；草稿尚未保存。')
-      if (expected && GROUP_AUTHOR_FIELDS.some(field => JSON.stringify(current[field]) !== JSON.stringify(expected[field]))) throw new Error('世界信息已被其他页面修改；草稿已保留，请核对后再保存。')
-      if (patch.name !== undefined && (typeof patch.name !== 'string' || !patch.name.trim())) throw new Error('请填写世界名称。')
-      if (patch.type !== undefined && (typeof patch.type !== 'string' || !Object.prototype.hasOwnProperty.call(WORLD_GROUP_TYPE_LABELS, patch.type) || (patch.type === 'primary') !== (current.type === 'primary'))) throw new Error('世界类型无效，或试图改变主世界身份。')
-      for (const field of GROUP_AUTHOR_FIELDS.filter(field => !['type', 'plannedChapterCount', 'order'].includes(field))) {
-        if (patch[field] !== undefined && typeof patch[field] !== 'string') throw new Error(`世界字段 ${field} 必须是文本。`)
-      }
-      for (const field of ['plannedChapterCount', 'order'] as const) if (patch[field] !== undefined && (!Number.isSafeInteger(patch[field]) || patch[field]! < 0)) throw new Error('章节数和排序必须是非负整数。')
-      if (await update(id, { ...patch, updatedAt: Math.max(now(), current.updatedAt + 1) }) !== 1) throw new Error('该世界已删除，草稿尚未保存。')
-      const actual = await table.get(id)
-      if (!actual || actual.ragDocumentId !== current.ragDocumentId || !await assertRecordInScope(scope, 'worldGroups', actual, { owner: 'world' })
-        || Object.entries(patch).some(([field, value]) => JSON.stringify(Reflect.get(actual, field)) !== JSON.stringify(value))) throw new Error('保存后未读到相同世界身份与输入原文，草稿已保留。')
+      const actual = await updateWorldGroupInTransactionV1(scope, id, patch, transaction, expected)
       if (authority) await Dexie.Promise.resolve(authority.record([id]))
       return actual
     })
