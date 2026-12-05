@@ -234,6 +234,14 @@ const historyAnalysisTarget = { worldGroupId: id.optional(), mode: historyAnalys
 const historyAnalysisRun = { runId: id, expectedLastSequence: z.number().int().nonnegative() }
 const historyText = z.string().max(100_000)
 const historyTextRevision = { worldGroupId: id.optional(), expectedRevision: hash }
+const worldRuleNodeId = z.string().min(1).max(400)
+const worldRuleLabel = z.string().min(1).max(400)
+const worldRuleIcon = z.string().max(30)
+const worldRuleHints = z.array(z.string().max(400)).max(50)
+const worldRuleEntryPatch = z.strictObject({ historicalAnchors: historyText, fictionalAdaptations: historyText,
+  priority: z.enum(['historical', 'fictional', 'balanced']) }).partial().refine(fields => Object.keys(fields).length > 0)
+const worldRuleNodePatch = z.strictObject({ label: worldRuleLabel, icon: worldRuleIcon, hints: worldRuleHints })
+  .partial().refine(fields => Object.keys(fields).length > 0)
 const historyTextFields = z.enum(['overview', 'eraSystem'])
 const historyRunPrompt = z.strictObject({ parameterValues: z.record(z.string(), z.json()).optional(),
   systemOverride: z.string().max(40_000).optional(), userOverride: z.string().max(40_000).optional() }).optional()
@@ -1670,6 +1678,30 @@ const registry = Object.freeze({
   storyforge_history_keyword_run_change: tool(author, 'Review a native history keyword candidate or run',
     'Save edits to the original candidate JSON, adopt the author-selected draft entries or fields, reject the candidate, or manage the original run. Use the stop operation ID to verify native cancellation.',
     historyRunChange),
+  storyforge_world_rules_state: tool(workspace, 'Find native reality and fiction rules',
+    'List the rule-tree identities and revisions for the authorized World partition. A draft revision is available only for an unsaved local editor draft.',
+    { worldGroupId: id.optional() }, { readOnlyHint: true }),
+  storyforge_world_rules_read: tool(workspace, 'Disclose the original reality and fiction rules',
+    'Ask the author to share the saved rules profile, the native AI manifest preview, or the original unsaved draft export.',
+    { requestKey, ...historyTextRevision, part: z.enum(['profile', 'manifest', 'draft']) }, { readOnlyHint: true }),
+  storyforge_world_rules_change: tool(author, 'Review changes to reality and fiction rules',
+    'Edit a rule dimension, the global note, or a custom node through its original World profile. The author approves the exact proposed change.',
+    { requestKey, ...historyTextRevision, change: z.discriminatedUnion('action', [
+      z.strictObject({ action: z.literal('set-entry'), nodeId: worldRuleNodeId, fields: worldRuleEntryPatch }),
+      z.strictObject({ action: z.literal('set-note'), note: historyText }),
+      z.strictObject({ action: z.literal('add-node'), node: z.strictObject({ parentId: worldRuleNodeId.nullable(),
+        label: worldRuleLabel, icon: worldRuleIcon.optional(), hints: worldRuleHints.optional() }) }),
+      z.strictObject({ action: z.literal('edit-node'), nodeId: worldRuleNodeId, fields: worldRuleNodePatch }),
+    ]) }),
+  storyforge_world_rules_remove: tool(author, 'Review clearing a rule or removing a custom node',
+    'Ask the author to approve the exact existing entry or custom subtree, including its affected rules. StoryForge saves a recovery snapshot.',
+    { requestKey, ...historyTextRevision, change: z.strictObject({ action: z.enum(['clear-entry', 'remove-node']), nodeId: worldRuleNodeId }) }, { destructiveHint: true }),
+  storyforge_world_rules_draft_retry: tool(author, 'Retry saving the original local rules draft',
+    'Review and retry the pending draft through the original local writer. A changed or deleted original profile requires the author to resolve it in the editor.',
+    { requestKey, ...historyTextRevision }),
+  storyforge_world_rules_draft_discard: tool(author, 'Discard the reviewed unsaved local rules draft',
+    'Ask the author before discarding this exact in-memory draft of the authorized World profile.',
+    { requestKey, ...historyTextRevision }, { destructiveHint: true }),
   storyforge_world_power_list: tool(workspace, 'List native power records and cultivation paths',
     'Read World-scoped record and stage identities. Use the record revision for edits and the collection revision for a new record.',
     { table: powerTable, worldGroupId: id.optional(), afterRecordId: id.optional() }, { readOnlyHint: true }),
@@ -3366,6 +3398,7 @@ const productTools = /** @type {const} */ ([
   ['storyforge_node_', mapProducts],
   ['storyforge_history_', mapProducts],
   ['storyforge_world_power_run_', ['independent.longform']],
+  ['storyforge_world_rules_', mapProducts],
   ['storyforge_world_power_', mapProducts],
   ['storyforge_world_structure_', mapProducts],
   ['storyforge_world_work_', ['world-engine']],

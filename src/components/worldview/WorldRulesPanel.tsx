@@ -9,7 +9,7 @@ import { inputAreaLayoutV1 } from '../../lib/input-area-layout'
 import { useState, useEffect, useCallback, useMemo, useRef, useContext } from 'react'
 import { Eye, EyeOff } from 'lucide-react'
 import { useWorldSettingsLayout } from '../longform/WorldSettingsLayout'
-import { useWorldRulesStore, matchesWorldRulesLocalSaveV1 } from '../../stores/world-rules'
+import { useWorldRulesStore, matchesWorldRulesLocalSaveV1, setWorldRulesCompositionV1 } from '../../stores/world-rules'
 import { AuthorRecordSaveScopeV1 } from '../shared/AuthorRecordSaveScope'
 import { LocalSaveStatus } from '../shared/InlineEdit'
 import { CTextarea } from '../shared/CompositionInput'
@@ -30,8 +30,8 @@ import {
   estimateManifestTokens,
 } from '../../lib/ai/world-rules-manifest'
 import type { Project } from '../../lib/types'
-import type { HistoricalTimelineEvent, HistoricalKeyword } from '../../lib/types/history'
-import { db } from '../../lib/db/schema'
+import { readWorldRulesHistoryV1, serializeWorldRulesDraftV1 } from '../../lib/world-rules/authoring'
+import { resolveScopeLike } from '../../lib/workspace/scope'
 import { useDialog } from '../shared/Dialog'
 import WorldRuleEntryEditor from './WorldRuleEntryEditor'
 import WorldRulesNavigation from './WorldRulesNavigation'
@@ -104,6 +104,7 @@ export default function WorldRulesPanel({ project, initialProfileId, resizableIn
   const authorScope = useContext(AuthorRecordSaveScopeV1)
   const [composing, setComposing] = useState(false)
   const composingRef = useRef(false)
+  const compositionEditor = useRef(Symbol('world-rules-editor')).current
   const actionSequence = useRef(0)
   const activeLoad = useRef<symbol | null>(null)
   const reportError = useCallback((cause: unknown) => {
@@ -126,6 +127,7 @@ export default function WorldRulesPanel({ project, initialProfileId, resizableIn
     const state = useWorldRulesStore.getState()
     if (state.dirty && state.pendingSaves === 0) throw new Error(state.saveError || '规则草稿尚未保存，输入已保留。')
   }), [])
+  useEffect(() => () => setWorldRulesCompositionV1(compositionEditor, false), [compositionEditor])
   useBeforeUnload(dirty || pendingSaves > 0 || composing)
   const loadRules = useCallback(async () => {
     if (project.enableMultiWorld && worldTab == null) return
@@ -140,9 +142,6 @@ export default function WorldRulesPanel({ project, initialProfileId, resizableIn
     }
   }, [project.id, project.enableMultiWorld, worldTab, loadProfile])
 
-  // 时间线 & 关键词（用于预览）
-  const [timelineEvents, setTimelineEvents] = useState<HistoricalTimelineEvent[]>([])
-  const [keywords, setKeywords] = useState<HistoricalKeyword[]>([])
   useInitialRecordTarget(initialProfileId, profile?.id === initialProfileId)
 
   const projectWorldGroups = useMemo(
@@ -171,30 +170,6 @@ export default function WorldRulesPanel({ project, initialProfileId, resizableIn
     void loadRules().catch(() => undefined)
     return () => { activeLoad.current = null }
   }, [loadRules])
-
-  useEffect(() => {
-    const loadExtras = async () => {
-      const events = await db.historicalTimelineEvents
-        .where('projectId').equals(project.id!)
-        .sortBy('year')
-      setTimelineEvents(events)
-      const kws = await db.historicalKeywords
-        .where('projectId').equals(project.id!)
-        .toArray()
-      setKeywords(kws)
-    }
-    loadExtras()
-  }, [project.id])
-
-  const scopedTimelineEvents = useMemo(() => {
-    if (!project.enableMultiWorld) return timelineEvents
-    return timelineEvents.filter(e => (e.worldGroupId ?? null) === (worldTab ?? null))
-  }, [project.enableMultiWorld, timelineEvents, worldTab])
-
-  const scopedKeywords = useMemo(() => {
-    if (!project.enableMultiWorld) return keywords
-    return keywords.filter(k => (k.worldGroupId ?? null) === (worldTab ?? null))
-  }, [project.enableMultiWorld, keywords, worldTab])
 
   // 所有 L1 节点（预定义 + 自定义顶级）
   const l1Nodes = useMemo(() => {
@@ -318,14 +293,14 @@ export default function WorldRulesPanel({ project, initialProfileId, resizableIn
       setShowPreview(false)
       return
     }
-    const text = buildWorldRulesManifest(profile, {
-      timelineEvents: scopedTimelineEvents,
-      keywords: scopedKeywords,
+    await runEdit(async () => {
+      const scope = authorScope ?? await resolveScopeLike(project.id!)
+      const text = buildWorldRulesManifest(profile, await readWorldRulesHistoryV1(scope, project.enableMultiWorld ? worldTab ?? undefined : undefined))
+      setPreviewText(text)
+      setPreviewTokens(estimateManifestTokens(text))
+      setShowPreview(true)
     })
-    setPreviewText(text)
-    setPreviewTokens(estimateManifestTokens(text))
-    setShowPreview(true)
-  }, [showPreview, profile, scopedTimelineEvents, scopedKeywords])
+  }, [showPreview, runEdit, authorScope, project.id, project.enableMultiWorld, worldTab, profile])
 
   const handleSwitchWorld = useCallback((worldGroupId: number) => {
     void runEdit(async () => {
@@ -352,7 +327,7 @@ export default function WorldRulesPanel({ project, initialProfileId, resizableIn
   const exportDraft = () => {
     try {
       const state = useWorldRulesStore.getState()
-      const url = URL.createObjectURL(new Blob([JSON.stringify({ format: 'storyforge-world-rules-draft-v1', scope: state.loadedScope, profile: state.profile }, null, 2)], { type: 'application/json' }))
+      const url = URL.createObjectURL(new Blob([serializeWorldRulesDraftV1(state.loadedScope, state.profile)], { type: 'application/json' }))
       const link = document.createElement('a')
       link.href = url; link.download = 'storyforge-world-rules-draft.json'; link.click()
       URL.revokeObjectURL(url)
@@ -404,8 +379,8 @@ export default function WorldRulesPanel({ project, initialProfileId, resizableIn
 
   return (
     <div
-      onCompositionStartCapture={() => { composingRef.current = true; setComposing(true) }}
-      onCompositionEndCapture={() => { composingRef.current = false; setComposing(false) }}
+      onCompositionStartCapture={() => { composingRef.current = true; setWorldRulesCompositionV1(compositionEditor, true); setComposing(true) }}
+      onCompositionEndCapture={() => { composingRef.current = false; setWorldRulesCompositionV1(compositionEditor, false); setComposing(false) }}
       {...initialRecordTargetAttributes(profile.id === initialProfileId, profile.id)}
       className={`${compact ? 'lf-world-panel' : 'max-w-7xl mx-auto'} space-y-4 rounded-xl ${
         profile.id === initialProfileId ? INITIAL_RECORD_TARGET_CLASS : ''

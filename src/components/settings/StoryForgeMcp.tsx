@@ -325,6 +325,11 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_history_keyword_run_read: '披露历史关键词候选或模型原答',
   storyforge_history_keyword_run_change: '核对原历史关键词候选或任务的处理',
   storyforge_world_power_record_read: '披露原生力量记录或修炼路径',
+  storyforge_world_rules_read: '披露真实与幻想的规则、清单或原草稿',
+  storyforge_world_rules_change: '确认真实与幻想的规则修改',
+  storyforge_world_rules_remove: '确认清空规则或删除自定义维度',
+  storyforge_world_rules_draft_retry: '核对并重试原世界规则草稿',
+  storyforge_world_rules_draft_discard: '确认放弃原世界规则草稿',
   storyforge_world_power_change: '核对力量规则或修炼编辑',
   storyforge_world_power_remove: '确认删除境界或修炼路径',
   storyforge_world_power_run_start: '确认起草力量或修炼候选',
@@ -1777,6 +1782,29 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {approval.worldOriginRun.text && <pre className="whitespace-pre-wrap">{approval.worldOriginRun.text}</pre>}
       {approval.worldOriginRun.prompt && <details><summary>{zh ? '本次提示词参数和改写' : 'Prompt parameters and overrides'}</summary>
         <pre className="whitespace-pre-wrap">{JSON.stringify(approval.worldOriginRun.prompt, null, 2)}</pre></details>}
+    </div>}
+    {approval.worldRules && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
+      <p className="font-medium">{(zh ? {
+        profile: '披露已保存规则', manifest: '披露给 AI 的规则清单', draft: '导出未保存的原草稿',
+        'set-entry': '编辑规则维度', 'set-note': '保存全局补充说明', 'add-node': '新建自定义维度', 'edit-node': '编辑自定义维度',
+        'clear-entry': '清空规则维度', 'remove-node': '删除自定义维度及子维度', 'retry-draft': '重试保存原草稿', 'discard-draft': '放弃原草稿',
+      } : {
+        profile: 'Disclose the saved rules', manifest: 'Disclose the AI rules manifest', draft: 'Export the unsaved draft',
+        'set-entry': 'Edit a rule dimension', 'set-note': 'Save the global note', 'add-node': 'Create a custom dimension', 'edit-node': 'Edit a custom dimension',
+        'clear-entry': 'Clear the rule dimension', 'remove-node': 'Remove the custom dimension and its children', 'retry-draft': 'Retry saving the draft', 'discard-draft': 'Discard the draft',
+      })[approval.worldRules.action]}{approval.worldRules.title && ' · ' + approval.worldRules.title}
+        {approval.worldRules.group && ' · ' + approval.worldRules.group}
+        {approval.worldRules.recordId !== undefined && ' · #' + approval.worldRules.recordId}</p>
+      {approval.worldRules.affected && <ul aria-label={zh ? '受影响的规则维度' : 'Affected rule dimensions'}>
+        {approval.worldRules.affected.map(node => <li key={node.id}>{node.label}</li>)}
+      </ul>}
+      {approval.worldRules.before !== undefined && <div><p>{['draft', 'discard-draft'].includes(approval.worldRules.action)
+        ? (zh ? '未保存草稿' : 'Unsaved draft') : (zh ? '原内容' : 'Original content')}</p>
+        <pre className="whitespace-pre-wrap">{typeof approval.worldRules.before === 'string' ? approval.worldRules.before : JSON.stringify(approval.worldRules.before, null, 2)}</pre>
+      </div>}
+      {approval.worldRules.after !== undefined && <div><p>{zh ? '拟保存内容' : 'Proposed content'}</p>
+        <pre className="whitespace-pre-wrap">{typeof approval.worldRules.after === 'string' ? approval.worldRules.after : JSON.stringify(approval.worldRules.after, null, 2)}</pre>
+      </div>}
     </div>}
     {approval.powerManual && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
       <p className="font-medium">{(zh ? {

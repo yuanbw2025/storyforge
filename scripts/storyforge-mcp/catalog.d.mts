@@ -622,6 +622,14 @@ export interface McpToolArguments {
     | ({ kind: 'refine' } & import('../../src/lib/history/keyword-refine').HistoryKeywordRefineRequestV1) }
   storyforge_history_keyword_run_read: McpToolArguments['storyforge_history_text_run_read']
   storyforge_history_keyword_run_change: McpToolArguments['storyforge_history_text_run_change']
+  storyforge_world_rules_state: { worldGroupId?: number }
+  storyforge_world_rules_read: RequestKey & ExpectedRevision & { worldGroupId?: number; part: 'profile' | 'manifest' | 'draft' }
+  storyforge_world_rules_change: RequestKey & ExpectedRevision & { worldGroupId?: number; change:
+    Extract<import('../../src/lib/world-rules/authoring').WorldRulesChangeV1, { action: 'set-entry' | 'set-note' | 'add-node' | 'edit-node' }> }
+  storyforge_world_rules_remove: RequestKey & ExpectedRevision & { worldGroupId?: number; change:
+    Extract<import('../../src/lib/world-rules/authoring').WorldRulesChangeV1, { action: 'clear-entry' | 'remove-node' }> }
+  storyforge_world_rules_draft_retry: RequestKey & ExpectedRevision & { worldGroupId?: number }
+  storyforge_world_rules_draft_discard: McpToolArguments['storyforge_world_rules_draft_retry']
   storyforge_world_power_list: PowerRecord & { afterRecordId?: number }
   storyforge_world_power_record_read: RequestKey & ExpectedRevision & PowerRecord & { recordId: number }
   storyforge_world_power_change: RequestKey & ExpectedRevision & { worldGroupId?: number; change:

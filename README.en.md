@@ -248,6 +248,8 @@ List power rules and cultivation paths in an authorized long novel or independen
 
 In a long novel or independent world, authors can approve manual changes to the power overview or rules, create and edit cultivation paths and stages, and review and remove stages or paths. StoryForge keeps a snapshot before the edit and returns the original record identity and affected references after saving.
 
+Reality and Fiction lets authors edit real-world references, fictional adaptations, conflict priorities, global notes, and custom dimensions in the original World group. Authors can approve access to the saved rules, AI manifest, or current unsaved editor draft, and can retry or discard that draft.
+
 In browsers with directory access, authors can select, change or remove a workspace folder binding in StoryForge. MCP can inspect the native difference plan and, after author approval, write a full snapshot or the verified project changes to the bound folder. The result includes the snapshot checksum or the native synchronization receipt.
 
 ## Choose your starting point

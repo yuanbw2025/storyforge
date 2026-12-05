@@ -2,6 +2,8 @@ import type { CharacterRoleWeight } from './character'
 import type { AuthoringCandidate } from '../node-authoring/contracts'
 
 export interface SnapshotAuthorEditReceiptV1 {
+  worldRulesChange?: { action: 'set-entry' | 'set-note' | 'add-node' | 'edit-node' | 'clear-entry' | 'remove-node' | 'retry-draft';
+    recordId: number; worldGroupId: number | null; expectedRevision: string; nodeId?: string; removedNodeIds?: string[] }
   comparePolish?: { chapterId: number; styleSampleId: string | null }
   styleProfileChange?: { profileId: number;
     action: 'text' | 'enabled' | 'note' | 'remove-pair' | 'clear' | 'capture-pair' | 'record-feedback'; pairId?: string; feedbackId?: string }

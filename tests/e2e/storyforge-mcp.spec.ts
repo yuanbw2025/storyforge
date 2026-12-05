@@ -9298,6 +9298,126 @@ test('MCP drafts, bridges and refines native history events in their original Wo
   } finally { await client.close() }
 })
 
+test('MCP edits native reality and fiction rules and recovers their original local drafts', async ({ page }) => {
+  test.setTimeout(115_000)
+  await openHome(page)
+  const longform = await createFixture(page, 'independent-work', '真实与幻想长篇')
+  const world = await createFixture(page, 'world-engine', '真实与幻想独立世界')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const settings = './home/settings?project='
+  await page.goto(settings + longform.projectId)
+  let client = await connect(page, '授权操作当前工作区')
+  let groupId: number | undefined
+  type RulesState = { recordId: number | null; expectedRevision: string; path: string; draft: { expectedRevision: string } | null;
+    nodes: { id: string; label: string; hasEntry: boolean; parentId: string | null }[] }
+  const state = async () => {
+    const result = await invoke(client, 'world_rules_state', groupId === undefined ? {} : { worldGroupId: groupId })
+    expect(result.state, JSON.stringify(result)).toBe('available')
+    return result.result as RulesState
+  }
+  const submit = (requestKey: string, expectedRevision: string, change: object, remove = false) =>
+    invoke(client, remove ? 'world_rules_remove' : 'world_rules_change', { requestKey, expectedRevision, change, worldGroupId: groupId })
+  const settle = async (operation: ToolResponse, want = 'committed') => {
+    expect(operation.state, JSON.stringify(operation)).toBe('awaiting_author')
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    return waitForOperation(client, operation.operationId!, want, 12_000)
+  }
+  const read = async (requestKey: string, expectedRevision: string, part: 'profile' | 'manifest' | 'draft') => {
+    const result = await settle(await invoke(client, 'world_rules_read', { requestKey, expectedRevision, part, worldGroupId: groupId }), 'completed')
+    return (await readMcpAttachment(client, result.result!.attachment as McpTestAttachment)).toString('utf8')
+  }
+  const holdDraft = (note: string) => page.evaluate(async ({ projectId, note }) => {
+    const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+    const { db } = await load<typeof import('../../src/lib/db/schema')>('/storyforge/src/lib/db/schema.ts')
+    const { useWorldRulesStore } = await load<typeof import('../../src/stores/world-rules')>('/storyforge/src/stores/world-rules.ts')
+    const store = useWorldRulesStore.getState()
+    await store.loadProfile(projectId)
+    const update = db.worldRulesProfiles.update
+    try {
+      Reflect.set(db.worldRulesProfiles, 'update', () => Promise.resolve(0))
+      const outcome = await store.updateGlobalNote(note).then(() => 'saved', error => (error as Error).message)
+      return { outcome, dirty: useWorldRulesStore.getState().dirty }
+    } finally { Reflect.set(db.worldRulesProfiles, 'update', update) }
+  }, { projectId: longform.projectId, note })
+  try {
+    const empty = await state()
+    expect(empty.recordId).toBeNull()
+    expect(empty.nodes).toContainEqual(expect.objectContaining({ id: 'era.period', hasEntry: false }))
+    const historical = '  季风港在旧历立夏后开放。\r\n资料须由作者核对。  '
+    const fictional = '  港口居民可以借风跨海。  '
+    const first = await submit('native-rules-create', empty.expectedRevision,
+      { action: 'set-entry', nodeId: 'era.period', fields: { historicalAnchors: historical, fictionalAdaptations: fictional, priority: 'fictional' } })
+    await expect(dialog).toContainText('历史时期')
+    expect((await state()).recordId).toBeNull()
+    await settle(first)
+    const original = await state()
+    const saved = JSON.parse(await read('native-rules-original', original.expectedRevision, 'profile'))
+    expect(saved).toMatchObject({ id: original.recordId, entries: { 'era.period': { historicalAnchors: historical, fictionalAdaptations: fictional, priority: 'fictional' } } })
+    const preview = await read('native-rules-manifest', original.expectedRevision, 'manifest')
+    expect(preview).toContain(historical.trim())
+    expect(preview).toContain('按作者的架空选择写作')
+    expect((await submit('native-rules-old-revision', empty.expectedRevision, { action: 'set-note', note: '旧审批' })).state).toBe('conflict')
+
+    const parent = (await settle(await submit('native-rules-parent', original.expectedRevision, { action: 'add-node', node: { parentId: null, label: '海港律例' } }))).result!
+    const child = (await settle(await submit('native-rules-child', String(parent.expectedRevision),
+      { action: 'add-node', node: { parentId: parent.nodeId, label: '航线灯号', icon: '灯' } }))).result!
+    const renamed = (await settle(await submit('native-rules-renamed', String(child.expectedRevision),
+      { action: 'edit-node', nodeId: child.nodeId, fields: { label: '经核对的灯号' } }))).result!
+    const entry = (await settle(await submit('native-rules-child-entry', String(renamed.expectedRevision),
+      { action: 'set-entry', nodeId: child.nodeId, fields: { historicalAnchors: historical } }))).result!
+    expect((await submit('native-rules-three-levels', String(entry.expectedRevision),
+      { action: 'add-node', node: { parentId: child.nodeId, label: '子维度下的条目' } })).state).toBe('invalid_input')
+    const clear = await submit('native-rules-clear', String(entry.expectedRevision), { action: 'clear-entry', nodeId: 'era.period' }, true)
+    const afterClear = (await settle(clear)).result!
+    const remove = await submit('native-rules-subtree', String(afterClear.expectedRevision), { action: 'remove-node', nodeId: parent.nodeId }, true)
+    await expect(dialog.getByLabel('受影响的规则维度')).toContainText('经核对的灯号')
+    const gone = (await settle(remove)).result!
+    expect(gone.removedNodeIds).toEqual([parent.nodeId, child.nodeId])
+    expect((await state()).nodes.some(node => node.id === child.nodeId)).toBe(false)
+
+    const exactDraft = '  原生规则草稿未写入。\r\n空格保留。  '
+    await expect(holdDraft(exactDraft)).resolves.toMatchObject({ outcome: expect.stringContaining('未更新'), dirty: true })
+    const dirty = await state()
+    expect(dirty.draft).not.toBeNull()
+    expect((await submit('native-rules-dirty-guard', dirty.expectedRevision, { action: 'set-note', note: '覆盖待保存草稿' })).state).toBe('conflict')
+    expect(JSON.parse(await read('native-rules-exact-draft', dirty.draft!.expectedRevision, 'draft'))).toMatchObject({
+      format: 'storyforge-world-rules-draft-v1', profile: { id: original.recordId, globalNote: exactDraft } })
+    const retry = await invoke(client, 'world_rules_draft_retry', { requestKey: 'native-rules-retry', expectedRevision: dirty.draft!.expectedRevision })
+    const proof = await settle(retry)
+    expect(proof.result).toMatchObject({ action: 'retry-draft', recordId: original.recordId, snapshotId: expect.any(Number) })
+    expect((await state()).draft).toBeNull()
+    expect(JSON.parse(await read('native-rules-retried', String(proof.result!.expectedRevision), 'profile')).globalNote).toBe(exactDraft)
+
+    await expect(holdDraft('准备放弃的改动')).resolves.toMatchObject({ dirty: true })
+    const discarding = (await state()).draft!
+    await settle(await invoke(client, 'world_rules_draft_discard', { requestKey: 'native-rule-discard', expectedRevision: discarding.expectedRevision }), 'completed')
+    expect((await state()).draft).toBeNull()
+    expect(JSON.parse(await read('native-rules-after-discard', String(proof.result!.expectedRevision), 'profile')).globalNote).toBe(exactDraft)
+    await simulateMcpReplyLoss(page, retry.operationId!)
+    await client.close()
+    await page.reload()
+    client = await connect(page, '授权操作当前工作区')
+    expect(await waitForOperation(client, retry.operationId!, 'committed')).toMatchObject({ result: proof.result })
+    await client.close()
+
+    await page.goto('.' + original.path)
+    await expect(page.getByPlaceholder('例如：本作以唐代为蓝本', { exact: false })).toHaveValue(exactDraft.replaceAll('\r\n', '\n'))
+    await page.goto(settings + world.projectId)
+    client = await connect(page, '授权操作当前工作区')
+    const groups = () => invoke(client, 'world_structure_list', { kind: 'group' })
+    await settle(await invoke(client, 'world_structure_change', { requestKey: 'native-rules-world-group', expectedRevision: (await groups()).result!.expectedRevision,
+      change: { action: 'enable' } }))
+    expect((await invoke(client, 'world_rules_state')).state).toBe('not_available')
+    groupId = ((await groups()).result!.items as { itemId: number }[])[0].itemId
+    const worldState = await state()
+    expect((await submit('native-rules-other-owner', String(proof.result!.expectedRevision), { action: 'set-note', note: '跨 World 拒绝' })).state).toBe('conflict')
+    const independent = (await settle(await submit('native-independent-rules', worldState.expectedRevision,
+      { action: 'set-note', note: '独立 World 的原规则说明。' }))).result!
+    expect(JSON.parse(await read('native-independent-rules-read', String(independent.expectedRevision), 'profile'))).toMatchObject({
+      projectId: world.projectId, worldGroupId: groupId, globalNote: '独立 World 的原规则说明。' })
+  } finally { await client.close() }
+})
+
 test('MCP authorizes manual power changes and verifies native cultivation removal and recovery', async ({ page }) => {
   test.setTimeout(95_000)
   await openHome(page)
