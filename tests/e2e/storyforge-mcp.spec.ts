@@ -15882,6 +15882,171 @@ test('MCP uploads only the approved GitHub backup bytes and verifies the origina
   } finally { await client.close() }
 })
 
+test('MCP recovers an account Gist in a fresh browser profile and controls native scheduled backups', async ({ page, browser, baseURL }) => {
+  test.setTimeout(120_000)
+  await openHome(page)
+  const archive = await page.evaluate(async () => {
+    const creation = '/storyforge/src/lib/workspace/create-workspace.ts'
+    const exporter = '/storyforge/src/lib/export/json-export.ts'
+    const [{ createWorkspace }, { exportProjectJSON }] = await Promise.all([import(creation), import(exporter)]) as
+      [typeof import('../../src/lib/workspace/create-workspace'), typeof import('../../src/lib/export/json-export')]
+    const { scope } = await createWorkspace({ name: '北斗云端旧稿', description: '', genres: [], status: 'drafting', targetWordCount: 20_000 },
+      { purpose: 'independent-work', kind: 'novel', novelProfile: 'long', importedNovelText: '第一章 星索\n作者在旧稿留下了北斗坐标。' })
+    return { original: JSON.stringify(await exportProjectJSON(scope.projectId), null, 2) }
+  })
+  const account = 'isolated-recovery-account'
+  const token = 'fixture-account-recovery-token'
+  const gistId = 'bf0182082a5784f905e3'
+  const otherGistId = '5e6a97b299133f8742b0'
+  const oldRevision = '1'.repeat(40), latestRevision = '2'.repeat(40)
+  const digest = createHash('sha256').update(archive.original).digest('hex')
+  const filename = 'storyforge-北斗云端旧稿.json'
+  const metadata = { id: gistId, public: false, owner: { login: account }, description: '北斗云端旧稿', updated_at: '2026-11-19T08:30:00Z',
+    files: { [filename]: { filename } } }
+  const foreign = { ...metadata, id: otherGistId, public: true, owner: { login: 'unrelated-author' }, description: '另一个账号的备份' }
+  const history = [latestRevision, oldRevision].map((version, index) => ({ version, committed_at: `2026-11-${19 - index}T08:30:00Z` }))
+  const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization,accept,content-type,x-github-api-version',
+    'access-control-allow-methods': 'GET,POST,OPTIONS', 'access-control-expose-headers': 'Link' }
+  const context = await browser.newContext({ baseURL, serviceWorkers: 'block' })
+  const fresh = await context.newPage()
+  const reads: string[] = []
+  const scheduledWrites: string[] = []
+  await context.route('https://api.github.com/**', async route => {
+    const url = new URL(route.request().url())
+    const method = route.request().method()
+    if (method === 'OPTIONS') return route.fulfill({ status: 204, headers: cors })
+    if (await route.request().headerValue('authorization') !== `Bearer ${token}`) return route.fulfill({ status: 401, headers: cors, json: {} })
+    if (url.pathname === '/gists' && method === 'POST') {
+      const payload = route.request().postDataJSON() as { public: boolean; files: Record<string, { content: string }> }
+      expect(payload.public).toBe(false)
+      scheduledWrites.push(Object.values(payload.files)[0].content)
+      return route.fulfill({ status: 201, headers: cors, json: { id: '6a58d991afabf107245f', html_url: 'https://gist.github.com/6a58d991afabf107245f' } })
+    }
+    reads.push(url.pathname + url.search)
+    if (url.pathname === '/user') return route.fulfill({ headers: cors, json: { login: account } })
+    if (url.pathname === '/gists') {
+      return url.searchParams.get('page') === '2' ? route.fulfill({ headers: cors, json: [metadata] })
+        : route.fulfill({ headers: { ...cors, Link: '<https://api.github.com/gists?per_page=100&page=2>; rel="next"' }, json: [foreign] })
+    }
+    if ([`/gists/${gistId}`, `/gists/${gistId}/${oldRevision}`, `/gists/${gistId}/${latestRevision}`].includes(url.pathname)) {
+      const content = url.pathname.endsWith(oldRevision) ? archive.original : archive.original.replace('旧稿留下了北斗坐标', '新稿没有北斗坐标')
+      return route.fulfill({ headers: cors, json: { ...metadata, history, files: { [filename]: { filename, content } } } })
+    }
+    return route.fulfill({ status: 404, headers: cors, json: {} })
+  })
+  let client: Client | undefined
+  const deviceScope = '授权管理 GitHub 云备份'
+  try {
+    await openHome(fresh)
+    client = await connect(fresh, deviceScope)
+    const invokeDevice = (suffix: string, args: Record<string, unknown> = {}) => invoke(client!, `device_cloud_backup_${suffix}`, args)
+    const prefs = () => invokeDevice('status')
+    const dialog = fresh.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    const localProjects = () => fresh.evaluate(async () => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      return db.projects.count()
+    })
+    expect(await localProjects()).toBe(0)
+    const change = async (requestKey: string, kind: 'connect' | 'disconnect' | 'automatic', enabled?: boolean) => invokeDevice('control', {
+      requestKey, expectedRevision: (await prefs()).result?.revision, change: kind === 'automatic' ? { kind, enabled } : { kind },
+    })
+    expect((await client.listTools()).tools.some(tool => tool.name === 'storyforge_workspace_get')).toBe(false)
+    expect((await invokeDevice('list')).state).toBe('not_available')
+    const disconnectedRevision = (await prefs()).result?.revision
+    const enterCredential = async (requestKey: string, remember: boolean) => {
+      const before = reads.length
+      const pending = await change(requestKey, 'connect')
+      expect(pending.state).toBe('awaiting_author')
+      const confirm = dialog.getByRole('button', { name: '确认执行', exact: true })
+      await expect(confirm).toBeDisabled()
+      expect(reads).toHaveLength(before)
+      await dialog.getByLabel('GitHub Personal Access Token').fill(token)
+      if (remember) await dialog.getByRole('checkbox', { name: '在本机记住 GitHub Token' }).check()
+      await approve()
+      const current = await waitForOperation(client!, pending.operationId!, 'committed')
+      expect(current.result).toMatchObject({ connected: true, credentialStorage: remember ? 'device' : 'browser-session' })
+      expect(JSON.stringify(current)).not.toContain(token)
+      expect(await fresh.evaluate(() => ({ session: Boolean(sessionStorage.getItem('sf-gist-pat')), device: Boolean(localStorage.getItem('sf-gist-pat')) })))
+        .toEqual({ session: !remember, device: remember })
+    }
+    await enterCredential('connect-cloud-account-for-this-session', false)
+    expect((await invokeDevice('control', { requestKey: 'reject-old-cloud-preference-revision', expectedRevision: disconnectedRevision,
+      change: { kind: 'automatic', enabled: true } })).state).toBe('conflict')
+    expect((await invokeDevice('list')).result).toMatchObject({ backups: [], nextPage: 2 })
+    const pageTwo = await invokeDevice('list', { page: 2 })
+    expect(pageTwo.result).toMatchObject({ backups: [expect.objectContaining({ filename, description: metadata.description, public: false })], nextPage: null })
+    expect(JSON.stringify(pageTwo)).not.toMatch(new RegExp(`${gistId}|${otherGistId}|${token}|另一个账号`))
+    const backupRef = (pageTwo.result!.backups as { backupRef: string }[])[0].backupRef
+    expect((await invokeDevice('revisions', { backupRef: 'f'.repeat(64) })).state).toBe('not_available')
+    expect((await invokeDevice('revisions', { backupRef })).result).toMatchObject({ revisions: history.map(({ version }) => expect.objectContaining({ version })) })
+    expect(reads.some(path => path.startsWith(`/gists/${otherGistId}`))).toBe(false)
+
+    const args = { backupRef, revision: oldRevision }
+    const stale = await invokeDevice('restore', { ...args, requestKey: 'account-changed-behind-gist-approval' })
+    expect(stale.state).toBe('awaiting_author')
+    await fresh.evaluate(async () => {
+      const path = '/storyforge/src/stores/gist.ts'
+      const { useGistStore } = await import(path) as typeof import('../../src/stores/gist')
+      useGistStore.getState().disconnect()
+    })
+    await approve()
+    await waitForOperation(client, stale.operationId!, 'conflict')
+    expect(await localProjects()).toBe(0)
+    await enterCredential('connect-cloud-account-and-remember', true)
+    const enable = await change('enable-native-scheduled-gist-backup', 'automatic', true)
+    expect(enable.state).toBe('awaiting_author')
+    expect((await prefs()).result?.automaticBackupEnabled).toBe(false)
+    await approve()
+    expect((await waitForOperation(client, enable.operationId!, 'committed')).result?.automaticBackupEnabled).toBe(true)
+
+    const restoreArgs = { ...args, requestKey: 'recover-the-original-work-in-a-fresh-profile' }
+    const request = await invokeDevice('restore', restoreArgs)
+    await expect(dialog.getByText(digest, { exact: true })).toBeVisible()
+    await expect(dialog.getByText(oldRevision, { exact: true })).toBeVisible()
+    expect(await localProjects()).toBe(0)
+    await approve()
+    const restored = await waitForOperation(client, request.operationId!, 'committed')
+    expect(restored.result).toMatchObject({ sourceSha256: digest, revision: oldRevision })
+    expect(await localProjects()).toBe(1)
+    await simulateMcpReplyLoss(fresh, request.operationId!)
+    await client.close()
+    await fresh.reload()
+    client = await connect(fresh, deviceScope)
+    expect(await invokeDevice('restore', restoreArgs)).toMatchObject({ operationId: request.operationId, state: 'committed', result: restored.result })
+    expect(await localProjects()).toBe(1)
+
+    const workspace = restored.result!.workspace as { projectId: number; workspaceUid: string }
+    const workTab = await context.newPage()
+    await workTab.clock.install()
+    await workTab.goto('./workspace/' + workspace.projectId + '?module=info')
+    await expect.poll(() => workTab.evaluate(async () => {
+      const path = '/storyforge/src/stores/backup.ts'
+      const { useBackupStore } = await import(path) as typeof import('../../src/stores/backup')
+      return useBackupStore.getState().activeView?.owner?.projectId
+    })).toBe(workspace.projectId)
+    await workTab.clock.fastForward(10 * 60_000)
+    await expect.poll(() => scheduledWrites.length).toBe(1)
+    expect(scheduledWrites[0]).toContain('作者在旧稿留下了北斗坐标。')
+    expect((JSON.parse(scheduledWrites[0]) as { project: { workspaceUid: string } }).project.workspaceUid).toBe(workspace.workspaceUid)
+    const disable = await change('disable-native-scheduled-gist-backup', 'automatic', false)
+    await approve()
+    expect((await waitForOperation(client, disable.operationId!, 'committed', 6000)).result?.automaticBackupEnabled).toBe(false)
+    await expect.poll(() => workTab.evaluate(async () => {
+      const path = '/storyforge/src/stores/gist.ts'
+      const { useGistStore } = await import(path) as typeof import('../../src/stores/gist')
+      return useGistStore.getState().autoBackup
+    })).toBe(false)
+    await workTab.clock.fastForward(10 * 60_000)
+    expect(scheduledWrites).toHaveLength(1)
+    const disconnect = await change('disconnect-the-local-github-connection', 'disconnect')
+    await approve()
+    expect((await waitForOperation(client, disconnect.operationId!, 'committed')).result).toMatchObject({ connected: false, credentialStorage: null, automaticBackupEnabled: false })
+    expect((await invokeDevice('revisions', { backupRef })).state).toBe('not_available')
+  } finally { await client?.close(); await context.close() }
+})
+
 test('MCP updates native metadata using the exact work or world owner and rejects an intervening edit', async ({ page }) => {
   test.setTimeout(120_000)
   await openHome(page)

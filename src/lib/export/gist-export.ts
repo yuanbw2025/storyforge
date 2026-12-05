@@ -19,14 +19,25 @@ type GistDetails = {
   history?: GistRevision[]
 }
 
-type GistReadOptions = { signal?: AbortSignal; privateOwner?: string }
+type GistReadOptions = { signal?: AbortSignal; owner?: string; privateOwner?: string }
 
 function githubHeaders(pat: string) {
   return { Authorization: `Bearer ${pat}`, Accept: 'application/vnd.github+json' }
 }
 
-function isPrivateGistOwner(gist: GistDetails, username: string) {
-  return gist.public === false && gist.owner?.login?.toLowerCase() === username.toLowerCase()
+function gistMatchesOwner(gist: GistDetails, options: GistReadOptions) {
+  const expected = options.privateOwner ?? options.owner
+  return (!options.privateOwner || gist.public === false) &&
+    (!expected || gist.owner?.login?.toLowerCase() === expected.toLowerCase())
+}
+
+async function readGistListPage(pat: string, page: number, options: GistReadOptions) {
+  const query = page === 1 ? 'per_page=100' : `per_page=100&page=${page}`
+  const response = await fetch(`${GIST_API}?${query}`, { headers: githubHeaders(pat), signal: options.signal, redirect: 'error' })
+  if (!response.ok) throw new Error(`GitHub API 错误 ${response.status}`)
+  const gists = await response.json() as GistDetails[]
+  return { gists: gists.filter(gist => gistMatchesOwner(gist, options)),
+    nextPage: response.headers?.get('Link')?.includes('rel="next"') ? page + 1 : null }
 }
 
 async function readGist(gistId: string, pat: string, sha?: string, options: GistReadOptions = {}): Promise<GistDetails> {
@@ -34,7 +45,7 @@ async function readGist(gistId: string, pat: string, sha?: string, options: Gist
   const response = await fetch(url, { headers: githubHeaders(pat), signal: options.signal, redirect: 'error' })
   if (!response.ok) throw new Error(`GitHub API 错误 ${response.status}`)
   const gist = await response.json() as GistDetails
-  if (gist.id !== gistId || (options.privateOwner && !isPrivateGistOwner(gist, options.privateOwner))) {
+  if (gist.id !== gistId || !gistMatchesOwner(gist, options)) {
     throw new Error('未能确认该云备份的身份或归属。')
   }
   return gist
@@ -123,13 +134,11 @@ export async function readGistBackupHead(gistId: string, pat: string, options: G
 
 /** Finds the newly created private Gist by the operation's opaque reference, without another upload. */
 export async function findCreatedGist(pat: string, username: string, reference: string, signal: AbortSignal) {
-  for (let page = 1; ; page++) {
-    const response = await fetch(`${GIST_API}?per_page=100&page=${page}`, { headers: githubHeaders(pat), signal, redirect: 'error' })
-    if (!response.ok) throw new Error(`GitHub API 错误 ${response.status}`)
-    const gists = await response.json() as GistDetails[]
-    const matches = gists.filter(gist => isPrivateGistOwner(gist, username) && gist.description?.endsWith(uploadDescriptionSuffix(reference)))
+  for (let page: number | null = 1; page !== null;) {
+    const { gists, nextPage }: Awaited<ReturnType<typeof readGistListPage>> = await readGistListPage(pat, page, { privateOwner: username, signal })
+    const matches = gists.filter(gist => gist.description?.endsWith(uploadDescriptionSuffix(reference)))
     if (matches.length) return matches.length === 1 ? matches[0].id : undefined
-    if (!response.headers.get('Link')?.includes('rel="next"')) return
+    page = nextPage
   }
 }
 
@@ -157,6 +166,7 @@ export interface GistBackupMeta {
   filename: string
   description: string
   updatedAt: string
+  public?: boolean
 }
 
 /**
@@ -164,20 +174,20 @@ export interface GistBackupMeta {
  * 换设备 / 清空浏览器后,即便本地没存 gistId,也能从这里找回备份。
  */
 export async function listStoryforgeGists(pat: string): Promise<GistBackupMeta[]> {
-  const response = await fetch(`${GIST_API}?per_page=100`, {
-    headers: { Authorization: `Bearer ${pat}`, Accept: 'application/vnd.github+json' },
-  })
-  if (!response.ok) throw new Error(`GitHub API 错误 ${response.status}`)
-  const gists = await response.json() as GistDetails[]
+  return (await listStoryforgeGistPage(pat, 1)).backups
+}
+
+export async function listStoryforgeGistPage(pat: string, page: number, options: GistReadOptions = {}) {
+  const { gists, nextPage } = await readGistListPage(pat, page, options)
   const out: GistBackupMeta[] = []
   for (const g of gists) {
     const file = Object.values(g.files ?? {}).find(candidate => BACKUP_FILENAME.test(candidate?.filename ?? ''))
     if (file && g.updated_at) {
       const description = (g.description ?? '').replace(/ \[storyforge-backup:[a-f0-9]{64}\]$/i, '')
-      out.push({ gistId: g.id, filename: file.filename, description, updatedAt: g.updated_at })
+      out.push({ gistId: g.id, filename: file.filename, description, updatedAt: g.updated_at, public: g.public })
     }
   }
-  return out
+  return { backups: out, nextPage }
 }
 
 /**
@@ -239,14 +249,10 @@ export async function listGistRevisions(gistId: string, pat: string,
 }
 
 /** 验证 PAT 是否有效（调用 /user 接口） */
-export async function validateGitHubPAT(pat: string): Promise<string> {
-  const response = await fetch('https://api.github.com/user', {
-    headers: {
-      Authorization: `Bearer ${pat}`,
-      Accept: 'application/vnd.github+json',
-    },
-  })
+export async function validateGitHubPAT(pat: string, signal?: AbortSignal): Promise<string> {
+  const response = await fetch('https://api.github.com/user', { headers: githubHeaders(pat), signal, redirect: 'error' })
   if (!response.ok) throw new Error('PAT 无效或权限不足')
-  const json = await response.json()
-  return json.login as string
+  const account = await response.json() as { login?: string }
+  if (!account.login) throw new Error('GitHub 未返回可核对的账户。')
+  return account.login
 }

@@ -34,7 +34,7 @@ type CreatorMediaPlanInput = { productionId: number; buildId: number; mediaRequi
     source: string; license: string; rightsBasis: TextOpenWorldCreatorMediaRightsBasisV1; rightsNote: string }
     | { mode: 'provider-generate'; maximumCostUsd: number; providerBoundAt?: number } }
 
-export type McpGrantScope = 'library' | 'project-create' | 'project-import' | 'workspace-read' | 'workspace-author' | 'workspace-lifecycle' | 'device-appearance' | 'device-model-config' | 'device-prompt-assets' | 'device-example-play' | 'device-workshop'
+export type McpGrantScope = 'library' | 'project-create' | 'project-import' | 'workspace-read' | 'workspace-author' | 'workspace-lifecycle' | 'device-appearance' | 'device-model-config' | 'device-cloud-backup' | 'device-prompt-assets' | 'device-example-play' | 'device-workshop'
 export const MCP_GRANT_SCOPES: readonly McpGrantScope[]
 
 type RequestKey = { requestKey: string }
@@ -422,6 +422,11 @@ export interface McpToolArguments {
   storyforge_project_cloud_backup_restore: RequestKey & { revision?: string }
   storyforge_project_cloud_backup_upload: RequestKey
   storyforge_project_cloud_backup_end_waiting: RequestKey & { reference: string }
+  storyforge_device_cloud_backup_status: Record<string, never>
+  storyforge_device_cloud_backup_list: { page?: number }
+  storyforge_device_cloud_backup_revisions: { backupRef: string }
+  storyforge_device_cloud_backup_restore: RequestKey & { backupRef: string; revision?: string }
+  storyforge_device_cloud_backup_control: RequestKey & ExpectedRevision & { change: { kind: 'connect' } | { kind: 'disconnect' } | { kind: 'automatic'; enabled: boolean } }
   storyforge_project_auto_snapshot_status: Record<string, never>
   storyforge_project_auto_snapshot_retry: RequestKey & ExpectedRevision
   storyforge_project_snapshot_list: { beforeSnapshotId?: number }

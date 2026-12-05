@@ -8,10 +8,11 @@ const creation = ['project-create']
 const library = ['library']
 const appearance = ['device-appearance']
 const modelConfig = ['device-model-config']
+const cloudBackup = ['device-cloud-backup']
 const promptAssets = ['device-prompt-assets']
 const examples = ['device-example-play']
 const workshop = ['device-workshop']
-export const MCP_GRANT_SCOPES = Object.freeze([...library, ...creation, ...imports, ...workspace, ...lifecycle, ...appearance, ...modelConfig, ...promptAssets, ...examples, ...workshop])
+export const MCP_GRANT_SCOPES = Object.freeze([...library, ...creation, ...imports, ...workspace, ...lifecycle, ...appearance, ...modelConfig, ...cloudBackup, ...promptAssets, ...examples, ...workshop])
 const id = z.number().int().min(1).max(Number.MAX_SAFE_INTEGER)
 const exampleId = z.enum(['mist-harbor-avg', 'mist-harbor-adventure', 'salt-ridge', 'tidemark-echo', 'tidemark', 'aphelion'])
 const hash = z.string().regex(/^[a-f0-9]{64}$/)
@@ -909,6 +910,23 @@ const registry = Object.freeze({
   storyforge_node_legacy_workflow_copy: tool(author, 'Copy a compatible native prompt experiment into the active Work',
     'Approve the exact native migration preview. StoryForge creates a formal node graph under the authorized Work.',
     { requestKey, workflowId: id, workflowRevision: hash, worldGroupId: id.optional(), previewHash: hash }, { destructiveHint: false }),
+  storyforge_device_cloud_backup_status: tool(cloudBackup, 'Read local GitHub cloud backup settings',
+    'Read the native connection, local credential retention, automatic backup preference and settings revision.', {}, { readOnlyHint: true }),
+  storyforge_device_cloud_backup_list: tool(cloudBackup, 'List backups owned by the connected GitHub account',
+    'Read native GitHub backup metadata and opaque backup references. This can find projects without a local workspace or Gist binding.',
+    { page: id.optional() }, { readOnlyHint: true, openWorldHint: true }),
+  storyforge_device_cloud_backup_revisions: tool(cloudBackup, 'List revisions of a backup in the connected GitHub account',
+    'Use a backup reference from the authorized GitHub account list to read the original cloud revision history.',
+    { backupRef: hash }, { readOnlyHint: true, openWorldHint: true }),
+  storyforge_device_cloud_backup_restore: tool(cloudBackup, 'Recover a GitHub account backup as a new workspace',
+    'Freeze a selected cloud revision or the current latest revision. The author reviews the original source before importing it into a separate workspace.',
+    { requestKey, backupRef: hash, revision: z.string().regex(/^[a-f0-9]{40}$/i).optional() }, { openWorldHint: true }),
+  storyforge_device_cloud_backup_control: tool(cloudBackup, 'Change the native GitHub cloud backup connection or auto backup preference',
+    'Ask the author to connect, disconnect or change device-wide automatic cloud backups. The author enters any GitHub credential locally in StoryForge.',
+    { requestKey, expectedRevision: hash, change: z.discriminatedUnion('kind', [
+      z.strictObject({ kind: z.literal('connect') }), z.strictObject({ kind: z.literal('disconnect') }),
+      z.strictObject({ kind: z.literal('automatic'), enabled: z.boolean() }),
+    ]) }, { openWorldHint: true }),
   storyforge_device_model_usage: tool(modelConfig, 'Read recorded StoryForge model usage',
     'Read aggregate native usage records and estimated cost for this device, optionally since a UTC Unix time in milliseconds.',
     { since: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER).optional() }, { readOnlyHint: true }),

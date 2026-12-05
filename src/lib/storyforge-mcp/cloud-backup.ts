@@ -6,7 +6,8 @@ import { assertMcpAuthorization, assertWorkspaceCommitAuthority, McpActionError,
 import { importMcpBackup, prepareMcpBackup } from './backup'
 
 type Owner = WorkspaceOwnershipResolution
-const gistRevisionPattern = /^[a-f0-9]{40}$/i
+export type McpCloudBackupSource = NonNullable<ReturnType<typeof readGistConnection>> & { gistId: string }
+export const gistRevisionPattern = /^[a-f0-9]{40}$/i
 
 function requireCloudBackup(owner: Owner) {
   const connection = readGistConnection()
@@ -54,31 +55,42 @@ export async function listMcpCloudBackupRevisions(owner: Owner, auth: McpAuthori
   return { revisions: revisions.filter(entry => gistRevisionPattern.test(entry.version)) }
 }
 
-export async function prepareMcpCloudBackupRestore(owner: Owner, auth: McpAuthorization, requestedRevision?: string) {
-  const source = requireCloudBackup(owner)
-  const revision = requestedRevision ?? (await listMcpCloudBackupRevisions(owner, auth)).revisions[0]?.version
+export async function prepareMcpGistRestore(source: McpCloudBackupSource, auth: McpAuthorization, requestedRevision: string | undefined,
+  access: 'workspace' | 'account') {
+  const options = { signal: auth.signal, ...(access === 'workspace' ? { privateOwner: source.username } : { owner: source.username }) }
+  const unusable = () => new McpActionError('not_available', 'StoryForge could not verify that GitHub backup revision.')
+  const revision = requestedRevision ?? (await listGistRevisions(source.gistId, source.pat, options).catch(() => { throw unusable() }))[0]?.version
   if (!revision || !gistRevisionPattern.test(revision)) throw mcpUnavailable()
-  const file = await readGistBackupFile(source.gistId, source.pat, revision, { signal: auth.signal, privateOwner: source.username })
-    .catch(() => { throw new McpActionError('not_available', 'StoryForge could not verify that GitHub backup revision.') })
+  const file = await readGistBackupFile(source.gistId, source.pat, revision, options).catch(() => { throw unusable() })
   const backup = await prepareMcpBackup(file).catch(() => {
     throw new McpActionError('invalid_input', 'The selected GitHub revision is not a valid StoryForge workspace backup.')
   })
-  assertCloudBackupOwner(owner, backup.data)
-  assertBoundCloudBackup(owner, source)
-  await assertWorkspaceCommitAuthority(auth)
   return { backup, source, review: { revision, sourceSha256: backup.digest, filename: backup.fileName,
     size: backup.byteSize, account: source.username, ...backup.preview } }
 }
 
-export type PreparedMcpCloudBackupRestore = Awaited<ReturnType<typeof prepareMcpCloudBackupRestore>>
+export type PreparedMcpCloudBackupRestore = Awaited<ReturnType<typeof prepareMcpGistRestore>>
 
-export async function restoreMcpCloudBackup(owner: Owner, auth: McpAuthorization, prepared: PreparedMcpCloudBackupRestore, destination: string) {
-  const assertCurrent = async () => {
-    await assertWorkspaceCommitAuthority(auth)
-    assertBoundCloudBackup(owner, prepared.source)
-    assertMcpAuthorization(auth)
-  }
+export async function prepareMcpCloudBackupRestore(owner: Owner, auth: McpAuthorization, requestedRevision?: string) {
+  const source = requireCloudBackup(owner)
+  const prepared = await prepareMcpGistRestore(source, auth, requestedRevision, 'workspace')
+  assertCloudBackupOwner(owner, prepared.backup.data)
+  assertBoundCloudBackup(owner, source)
+  await assertWorkspaceCommitAuthority(auth)
+  return prepared
+}
+
+export async function restoreMcpGistBackup(auth: McpAuthorization, prepared: PreparedMcpCloudBackupRestore, destination: string,
+  assertCurrent: () => Promise<void>) {
   await assertCurrent()
   const workspace = await importMcpBackup(auth, prepared.backup, destination, assertCurrent)
   return { workspace, revision: prepared.review.revision, sourceSha256: prepared.backup.digest, path: '/home/data?project=' + workspace.projectId }
+}
+
+export async function restoreMcpCloudBackup(owner: Owner, auth: McpAuthorization, prepared: PreparedMcpCloudBackupRestore, destination: string) {
+  return restoreMcpGistBackup(auth, prepared, destination, async () => {
+    await assertWorkspaceCommitAuthority(auth)
+    assertBoundCloudBackup(owner, prepared.source)
+    assertMcpAuthorization(auth)
+  })
 }

@@ -14,6 +14,7 @@ import type { TextOpenWorldCreatorPreflightAcknowledgementV1 } from '../../lib/o
 import type { TextOpenWorldCreatorPublicationAcknowledgementV1 } from '../../lib/open-world/creator-release'
 import type { McpCreatorMediaAcknowledgement } from '../../lib/storyforge-mcp/open-world-creator-media'
 import type { McpModelConnectionDraft } from '../../lib/storyforge-mcp/model-settings'
+import type { McpGitHubConnectionDraft } from '../../lib/storyforge-mcp/device-cloud-backup'
 import { CREATOR_QUALITY_CHECKS, creatorQualityChecksComplete, type McpCreatorQualityChecks } from '../../lib/storyforge-mcp/open-world-creator-quality-checks'
 import { McpApplication, type McpApproval } from '../../lib/storyforge-mcp/application'
 import { McpAuthorWindow } from '../../lib/storyforge-mcp/author-window'
@@ -131,6 +132,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_project_cloud_backup_restore: '从 GitHub 云备份恢复为新工作区',
   storyforge_project_cloud_backup_upload: '上传完整工作区备份到 GitHub Gist',
   storyforge_project_cloud_backup_end_waiting: '结束等待本次云备份结果',
+  storyforge_device_cloud_backup_restore: '从 GitHub 账户恢复备份为新工作区',
+  storyforge_device_cloud_backup_control: '更改本机 GitHub 云备份设置',
   storyforge_project_snapshot_create: '在版本历史创建手动快照',
   storyforge_project_auto_snapshot_retry: '重试当前工作区的自动快照',
   storyforge_project_snapshot_restore: '将指定快照恢复为新工作区',
@@ -583,6 +586,7 @@ const LOCAL_GRANT_TITLES: Partial<Record<McpGrantScope, { zh: string; en: string
   'project-import': { zh: '导入新工作区', en: 'Import a new workspace' },
   'device-appearance': { zh: '本机界面外观', en: 'Device appearance' },
   'device-model-config': { zh: '本机模型连接与预设', en: 'Local model connections and presets' },
+  'device-cloud-backup': { zh: 'GitHub 云备份账户与本机设置', en: 'GitHub backup account and local settings' },
   'device-prompt-assets': { zh: '本机提示词模板与实验工作流', en: 'Local prompt templates and experiments' },
   'device-example-play': { zh: '本机内置作品游玩', en: 'Local built-in games' },
   'device-workshop': { zh: '本机工坊与已安装的插件包', en: 'Local Workshop and installed plugin packages' },
@@ -1184,6 +1188,9 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
   const [visualInspectionConfirmed, setVisualInspectionConfirmed] = useState(false)
   const [referenceRightsConfirmed, setReferenceRightsConfirmed] = useState(false)
   const [extensionToolToken, setExtensionToolToken] = useState('')
+  const [githubConnectionDraft, setGitHubConnectionDraft] = useState<McpGitHubConnectionDraft>({ token: '', rememberOnDevice: false })
+  const cloudBackupChange = approval.cloudBackupControl?.change
+  const connectingGitHub = cloudBackupChange?.kind === 'connect'
   const connectionEdit = approval.modelSettings?.kind === 'connection-edit' ? approval.modelSettings : undefined
   const [modelConnectionDraft, setModelConnectionDraft] = useState<McpModelConnectionDraft | undefined>(() => connectionEdit
     ? { ...connectionEdit.initial, credential: 'keep', apiKey: '' } : undefined)
@@ -2626,6 +2633,26 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       <p>GitHub @{approval.cloudBackupEndWaiting.account} · {new Date(approval.cloudBackupEndWaiting.dispatchedAt).toLocaleString()}</p>
       <p className="break-all">SHA-256 <code>{approval.cloudBackupEndWaiting.sourceSha256}</code></p>
     </div>}
+    {approval.cloudBackupControl && <div className="mt-2 space-y-2 text-sm">
+      {approval.cloudBackupControl.account && <p>GitHub @{approval.cloudBackupControl.account}</p>}
+      {connectingGitHub && <>
+        <label className="grid gap-1">GitHub Personal Access Token
+          <input type="password" autoComplete="off" spellCheck={false} value={githubConnectionDraft.token}
+            onChange={event => setGitHubConnectionDraft({ ...githubConnectionDraft, token: event.target.value })} />
+        </label>
+        <label className="flex items-center gap-2">
+          <input type="checkbox" checked={githubConnectionDraft.rememberOnDevice}
+            onChange={event => setGitHubConnectionDraft({ ...githubConnectionDraft, rememberOnDevice: event.target.checked })} />
+          {zh ? '在本机记住 GitHub Token' : 'Remember the GitHub token on this device'}
+        </label>
+      </>}
+      {cloudBackupChange?.kind === 'disconnect' && <p>{zh ? '在本机断开 GitHub，并关闭自动云备份。' : 'Disconnect GitHub on this device and turn off automatic cloud backups.'}</p>}
+      {cloudBackupChange?.kind === 'automatic' && <>
+        <p>{cloudBackupChange.enabled ? (zh ? '开启本机自动云备份' : 'Turn on automatic cloud backups')
+          : (zh ? '关闭本机自动云备份' : 'Turn off automatic cloud backups')}</p>
+        {cloudBackupChange.enabled && <p>{zh ? '应用会定时将当前作品的完整工作区 JSON 推送到此 GitHub 账户。' : 'StoryForge will periodically send the active workspace’s full JSON to this GitHub account.'}</p>}
+      </>}
+    </div>}
     {approval.snapshot && <div className="mt-2 space-y-1 break-words text-sm">
       <p><strong>{approval.snapshot.label}</strong></p>
       {approval.snapshot.createdAt != null && <p>{new Date(approval.snapshot.createdAt).toLocaleString(zh ? 'zh-CN' : 'en')}
@@ -2797,6 +2824,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         (modelConnectionDraft?.provider !== 'codex' && Boolean(modelConnectionDraft &&
           (!modelConnectionDraft.baseUrl.trim() || !modelConnectionDraft.model.trim() ||
             (modelConnectionDraft.credential === 'replace' && !modelConnectionDraft.apiKey.trim())))) ||
+        (connectingGitHub && !githubConnectionDraft.token.trim()) ||
         (approval.file?.kind === 'workspace-package' && approval.file.preview.alreadyExists && !approval.file.preview.resuming)}
         onClick={() => { void app.approve(approval.operationId, visualInspectionConfirmed, {
           brief: creatorAcknowledgements, preflight: creatorBudgetReview, publication: creatorPublication,
@@ -2804,9 +2832,10 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
           media: creatorMediaReview,
           repair: creatorRepairAcknowledged,
           edit: { warningCodes: creatorWarnings, possibleCharge: creatorPossibleCharge },
-        }, modelConnectionDraft, referenceRightsConfirmed, extensionToolToken || undefined)
+        }, modelConnectionDraft, referenceRightsConfirmed, extensionToolToken || undefined, connectingGitHub ? githubConnectionDraft : undefined)
           .catch(() => setError(zh ? '操作已不可用。' : 'The operation is unavailable.'))
-          if (extensionToolToken) setExtensionToolToken('') }}>
+          if (extensionToolToken) setExtensionToolToken('')
+          if (connectingGitHub) setGitHubConnectionDraft({ token: '', rememberOnDevice: false }) }}>
         {appending ? (zh ? '确认追加' : 'Confirm append') : attachingSource ? (zh ? '确认保存' : 'Confirm storage')
           : choosingCover ? (zh ? '保存封面' : 'Save cover') : choosingReferenceSource ? (zh ? '保存原文' : 'Save source')
             : approval.extensionChange ? EXTENSION_CHANGE_BUTTONS[approval.extensionChange.kind][zh ? 'zh' : 'en']
@@ -3186,6 +3215,9 @@ export function StoryForgeMcpSettings({ project }: { project?: Project | null })
         {!IS_MODEL_DISABLED_BUILD && <button type="button" className="lf-action" disabled={busy} onClick={() => { void context.open('device-model-config') }}>
           {zh ? '授权管理本机模型配置' : 'Authorize local model configuration'}
         </button>}
+        <button type="button" className="lf-action" disabled={busy} onClick={() => { void context.open('device-cloud-backup') }}>
+          {zh ? '授权管理 GitHub 云备份' : 'Authorize GitHub cloud backups'}
+        </button>
         <button type="button" className="lf-action" disabled={busy} onClick={() => { void context.open('device-prompt-assets') }}>
           {zh ? '授权管理本机提示词模板与工作流' : 'Authorize local prompt assets'}
         </button>
