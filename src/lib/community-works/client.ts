@@ -1,43 +1,14 @@
 import { createClient, type Session, type SupabaseClient } from '@supabase/supabase-js'
 import * as tus from 'tus-js-client'
+import { hashCanonicalValue } from '../agent/run/hash'
 import type { CommunityPublicSnapshotV1 } from './public-snapshot'
 import { assertUnchangedPublicSnapshotV1, type SealedPublicSnapshotV1 } from './snapshot-seal'
-import publicDeployment from './public-deployment.json'
+import { communityClientConfig, type CommunityClientConfig } from './config'
+
+export { communityClientConfig } from './config'
 
 const MAX_BYTES = 32 * 1024 * 1024
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
-
-export interface CommunityClientConfig {
-  apiOrigin: string
-  storageOrigin: string
-  supabaseUrl: string
-  publishableKey: string
-}
-
-/** No service-role key or private project settings may enter a client bundle. */
-export function communityClientConfig(): CommunityClientConfig | null {
-  const flag = import.meta.env.VITE_STORYFORGE_COMMUNITY_SHARING
-  if (flag && flag !== '1') return null
-  const overrides = [import.meta.env.VITE_STORYFORGE_COMMUNITY_API_URL,
-    import.meta.env.VITE_STORYFORGE_COMMUNITY_SUPABASE_URL,
-    import.meta.env.VITE_STORYFORGE_COMMUNITY_SUPABASE_PUBLISHABLE_KEY]
-  // An alternate deployment must replace the whole tuple; never mix production
-  // identity with a preview server. Normal source and packaged builds share the
-  // checked-in public connection information and require no private build key.
-  const custom = overrides.some(Boolean)
-  if (custom && (flag !== '1' || !overrides.every(Boolean))) return null
-  const [api, storage, key] = custom ? overrides : [publicDeployment.apiOrigin,
-    publicDeployment.supabaseUrl, publicDeployment.publishableKey]
-  if (!api || !storage || !key?.startsWith('sb_publishable_')) return null
-  try {
-    const apiUrl = new URL(api)
-    const storageUrl = new URL(storage)
-    if ([apiUrl, storageUrl].some(url => url.protocol !== 'https:' || url.username || url.password ||
-      url.pathname !== '/' || url.search || url.hash)) return null
-    return { apiOrigin: apiUrl.origin, storageOrigin: storageUrl.origin,
-      supabaseUrl: storageUrl.origin, publishableKey: key }
-  } catch { return null }
-}
 
 let authClient: SupabaseClient | null = null
 export function communityAuth(): SupabaseClient | null {
@@ -50,7 +21,7 @@ export function communityAuth(): SupabaseClient | null {
   return authClient
 }
 
-class CommunityRequestError extends Error {
+export class CommunityRequestError extends Error {
   constructor(readonly status: number, readonly code: string) {
     super(code === 'intake_paused' ? '社区投稿暂未开放。'
       : code === 'storage_capacity_paused' ? '社区存储容量接近上限，投稿暂时暂停。'
@@ -61,12 +32,16 @@ class CommunityRequestError extends Error {
   }
 }
 
+export class CommunityPendingReviewError extends Error {
+  constructor() { super('这份内容已有未结束的投稿，请使用原投稿选项查看结果。') }
+}
+
 async function requestJson<T>(config: CommunityClientConfig, path: string, token: string,
   body?: unknown, signal?: AbortSignal): Promise<T> {
   const response = await fetch(new URL(path, config.apiOrigin), {
     method: body === undefined ? 'GET' : 'POST',
     headers: { Authorization: `Bearer ${token}`, ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) },
-    body: body === undefined ? undefined : JSON.stringify(body), cache: 'no-store', signal,
+    body: body === undefined ? undefined : JSON.stringify(body), cache: 'no-store', redirect: 'error', signal,
   })
   let payload: unknown
   try { payload = await response.json() } catch { throw new CommunityRequestError(502, 'invalid_response') }
@@ -77,7 +52,7 @@ async function requestJson<T>(config: CommunityClientConfig, path: string, token
   return payload as T
 }
 
-type Pending = { version: 1; sha256: string; key: string; sessionId?: string }
+type Pending = { version: 1; sha256: string; key: string; sessionId?: string; reviewHash?: string }
 function pendingStorageKey(userId: string, sha256: string) {
   return `storyforge-community-pending-v1:${userId}:${sha256}`
 }
@@ -86,6 +61,7 @@ function readPending(userId: string, sha256: string): Pending | null {
     const value: unknown = JSON.parse(localStorage.getItem(pendingStorageKey(userId, sha256)) ?? 'null')
     const row = value as Partial<Pending> | null
     return row?.version === 1 && row.sha256 === sha256 && UUID.test(row.key ?? '') &&
+      (row.reviewHash === undefined || /^[a-f0-9]{64}$/.test(row.reviewHash)) &&
       (row.sessionId === undefined || UUID.test(row.sessionId)) ? row as Pending : null
   } catch { return null }
 }
@@ -106,9 +82,19 @@ async function submissionBySession(config: CommunityClientConfig, token: string,
   }
 }
 
+export async function readSubmissionForUpload(session: Session, uploadSessionId: string, sha256: string, signal?: AbortSignal) {
+  const config = communityClientConfig()
+  if (!config || !UUID.test(uploadSessionId) || !/^[a-f0-9]{64}$/.test(sha256)) throw new Error('投稿状态查询不可用。')
+  const result = await submissionBySession(config, session.access_token, uploadSessionId, signal)
+  if (result && readPending(session.user.id, sha256)?.sessionId === uploadSessionId) {
+    localStorage.removeItem(pendingStorageKey(session.user.id, sha256))
+  }
+  return result
+}
+
 function uploadSignedSnapshot(config: CommunityClientConfig, input: {
   endpoint: string; path: string; token: string; bytes: Uint8Array; sha256: string;
-  onProgress?: (percentage: number) => void; signal?: AbortSignal
+  onProgress?: (percentage: number) => void; signal?: AbortSignal; assertMayTransfer?: () => Promise<void>
 }): Promise<void> {
   const endpoint = new URL(input.endpoint)
   if (endpoint.origin !== config.storageOrigin || endpoint.pathname !== '/storage/v1/upload/resumable/sign' ||
@@ -124,6 +110,7 @@ function uploadSignedSnapshot(config: CommunityClientConfig, input: {
       fingerprint: async () => `storyforge-community-v1:${input.path}:${input.sha256}:${endpoint.origin}`,
       headers: { 'x-signature': input.token, apikey: config.publishableKey },
       metadata: { bucketName: 'community-intake', objectName: input.path, contentType: 'application/json' },
+      onBeforeRequest: input.assertMayTransfer,
       onProgress: (sent, total) => input.onProgress?.(Math.round(sent / total * 100)),
       onSuccess: () => { input.signal?.removeEventListener('abort', abort); resolve() },
       onError: error => { input.signal?.removeEventListener('abort', abort); reject(error) },
@@ -152,6 +139,8 @@ export async function submitSelectedSnapshot(input: {
   license: 'all-rights-reserved' | 'cc-by-4.0'
   onProgress?: (percentage: number) => void
   signal?: AbortSignal
+  assertMayTransfer?: () => Promise<void>
+  recordUploadSession?: (sessionId: string) => Promise<void>
 }): Promise<{ submissionId: string; status: string }> {
   const config = communityClientConfig()
   if (!config) throw new Error('社区投稿服务尚未配置。')
@@ -160,17 +149,25 @@ export async function submitSelectedSnapshot(input: {
   await assertUnchangedPublicSnapshotV1(input.seal, await input.currentSnapshot())
   const bytes = new TextEncoder().encode(JSON.stringify(input.seal.snapshot))
   if (bytes.byteLength !== input.seal.byteLength || bytes.byteLength > MAX_BYTES) throw new Error('公开内容超出单份投稿预算。')
+  const reviewHash = await hashCanonicalValue({ destination: config.apiOrigin, publicPenName: input.publicPenName.trim(), license: input.license })
+  await input.assertMayTransfer?.()
   const userId = input.session.user.id
   let pending = readPending(userId, input.seal.sha256)
+  if (pending && (pending.reviewHash ? pending.reviewHash !== reviewHash : Boolean(input.recordUploadSession))) {
+    throw new CommunityPendingReviewError()
+  }
   if (!pending) {
-    pending = { version: 1, sha256: input.seal.sha256, key: crypto.randomUUID() }
+    pending = { version: 1, sha256: input.seal.sha256, key: crypto.randomUUID(),
+      ...(input.recordUploadSession ? { reviewHash } : {}) }
     writePending(userId, pending)
   }
   if (pending.sessionId) {
+    await input.recordUploadSession?.(pending.sessionId)
     const already = await submissionBySession(config, input.session.access_token, pending.sessionId, input.signal)
     if (already) { localStorage.removeItem(pendingStorageKey(userId, pending.sha256)); return already }
     // A completed upload can outlive the browser's lost success callback.
     // Ask the verifier about the known session before attempting a second transfer.
+    await input.assertMayTransfer?.()
     try {
       const recovered = await requestJson<{ submissionId: string; status: string }>(config,
         '/api/community/v1/submissions', input.session.access_token, {
@@ -186,6 +183,7 @@ export async function submitSelectedSnapshot(input: {
       if (!(error instanceof CommunityRequestError && error.status === 409 && error.code === 'upload_not_complete')) throw error
     }
   }
+  await input.assertMayTransfer?.()
   const allocation = await requestJson<{ sessionId: string; signedUrl: string; token: string;
     tusEndpoint: string; objectPath: string; sha256: string; byteLength: number }>(config,
       '/api/community/v1/upload-sessions', input.session.access_token, {
@@ -203,8 +201,12 @@ export async function submitSelectedSnapshot(input: {
   }
   pending.sessionId = allocation.sessionId
   writePending(userId, pending)
+  await input.recordUploadSession?.(allocation.sessionId)
+  await input.assertMayTransfer?.()
   await uploadSignedSnapshot(config, { endpoint: allocation.tusEndpoint, path: allocation.objectPath,
-    token: allocation.token, bytes, sha256: pending.sha256, onProgress: input.onProgress, signal: input.signal })
+    token: allocation.token, bytes, sha256: pending.sha256, onProgress: input.onProgress, signal: input.signal,
+    assertMayTransfer: input.assertMayTransfer })
+  await input.assertMayTransfer?.()
   try {
     const result = await requestJson<{ submissionId: string; status: string }>(config,
       '/api/community/v1/submissions', input.session.access_token, {
@@ -216,17 +218,18 @@ export async function submitSelectedSnapshot(input: {
     return result
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') throw error
+    await input.assertMayTransfer?.()
     const found = await submissionBySession(config, input.session.access_token, allocation.sessionId, input.signal)
     if (found) { localStorage.removeItem(pendingStorageKey(userId, pending.sha256)); return found }
     throw error
   }
 }
 
-export async function readMySubmissionStatus(session: Session, id: string) {
+export async function readMySubmissionStatus(session: Session, id: string, signal?: AbortSignal) {
   const config = communityClientConfig()
   if (!config || !UUID.test(id)) throw new Error('投稿状态查询不可用。')
   return requestJson<{ submissionId: string; status: string }>(config,
-    `/api/community/v1/submission-status?id=${id}`, session.access_token)
+    `/api/community/v1/submission-status?id=${id}`, session.access_token, undefined, signal)
 }
 
 export interface CommunitySubmissionRow {
@@ -238,11 +241,11 @@ export interface CommunitySubmissionRow {
   updated_at: string
 }
 
-export async function readMySubmissions(session: Session): Promise<CommunitySubmissionRow[]> {
+export async function readMySubmissions(session: Session, signal?: AbortSignal): Promise<CommunitySubmissionRow[]> {
   const config = communityClientConfig()
   if (!config) throw new Error('社区投稿服务尚未配置。')
   const result = await requestJson<{ items: unknown }>(config,
-    '/api/community/v1/my-submissions', session.access_token)
+    '/api/community/v1/my-submissions', session.access_token, undefined, signal)
   if (!Array.isArray(result.items) || result.items.length > 50 || result.items.some(row =>
     !row || !UUID.test(row.id) || !['novel', 'book-analysis'].includes(row.kind) ||
     typeof row.status !== 'string' || !/^[0-9a-f]{64}$/.test(row.sha256) ||
@@ -253,7 +256,7 @@ export async function readMySubmissions(session: Session): Promise<CommunitySubm
 }
 
 export async function actOnMySubmission(session: Session, row: CommunitySubmissionRow,
-  action: 'withdraw' | 'appeal', reason?: string): Promise<{ status: string }> {
+  action: 'withdraw' | 'appeal', reason?: string, signal?: AbortSignal): Promise<{ status: string }> {
   const config = communityClientConfig()
   if (!config || !UUID.test(row.id) || !/^[0-9a-f]{64}$/.test(row.sha256)) {
     throw new Error('社区投稿操作不可用。')
@@ -265,7 +268,7 @@ export async function actOnMySubmission(session: Session, row: CommunitySubmissi
     '/api/community/v1/submission-action', session.access_token, {
       submissionId: row.id, revisionSha256: row.sha256, action,
       ...(action === 'appeal' ? { reason: reason!.trim() } : {}),
-    })
+    }, signal)
   if (result.status !== (action === 'appeal' ? 'open' : 'withdrawn')) {
     throw new Error('社区操作回执格式无效。')
   }

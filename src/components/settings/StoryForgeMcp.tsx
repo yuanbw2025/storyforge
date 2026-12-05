@@ -7,6 +7,8 @@ import { describeTaskLengthPlanV1 } from '../../lib/ai/author-length-intent'
 import { useAIStream } from '../../hooks/useAIStream'
 import { useTranslation } from '../../i18n'
 import { subscribeClientAccount } from '../../lib/account/client-account'
+import { communityClientConfig } from '../../lib/community-works/config'
+import CommunitySnapshotPreview from '../community-works/CommunitySnapshotPreview'
 import { ACCEPT_ATTR } from '../../lib/doc-parser'
 import { WORKSHOP_PREFERENCES_CHANGED, WORKSHOP_PREVIEW_KEY, workshopPreviewEnabled } from '../../lib/extensions/workshop-preferences'
 import type { TextOpenWorldCreatorBriefAcknowledgementsV1 } from '../../lib/open-world/creator-brief'
@@ -132,6 +134,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_project_cloud_backup_restore: '从 GitHub 云备份恢复为新工作区',
   storyforge_project_cloud_backup_upload: '上传完整工作区备份到 GitHub Gist',
   storyforge_project_cloud_backup_end_waiting: '结束等待本次云备份结果',
+  storyforge_community_work_submit: '向社区作品集提交待审稿件',
+  storyforge_device_community_works_action: '撤回或申诉社区投稿',
   storyforge_device_cloud_backup_restore: '从 GitHub 账户恢复备份为新工作区',
   storyforge_device_cloud_backup_control: '更改本机 GitHub 云备份设置',
   storyforge_project_snapshot_create: '在版本历史创建手动快照',
@@ -590,6 +594,7 @@ const LOCAL_GRANT_TITLES: Partial<Record<McpGrantScope, { zh: string; en: string
   'device-appearance': { zh: '本机界面外观', en: 'Device appearance' },
   'device-model-config': { zh: '本机模型连接与预设', en: 'Local model connections and presets' },
   'device-cloud-backup': { zh: 'GitHub 云备份账户与本机设置', en: 'GitHub backup account and local settings' },
+  'device-community-works': { zh: '当前社区作品集账号的投稿', en: 'Submissions for the current community account' },
   'device-prompt-assets': { zh: '本机提示词模板与实验工作流', en: 'Local prompt templates and experiments' },
   'device-example-play': { zh: '本机内置作品游玩', en: 'Local built-in games' },
   'device-workshop': { zh: '本机工坊与已安装的插件包', en: 'Local Workshop and installed plugin packages' },
@@ -1190,6 +1195,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
   const [reading, setReading] = useState(false)
   const [visualInspectionConfirmed, setVisualInspectionConfirmed] = useState(false)
   const [referenceRightsConfirmed, setReferenceRightsConfirmed] = useState(false)
+  const [communityRightsConfirmed, setCommunityRightsConfirmed] = useState(false)
   const [extensionToolToken, setExtensionToolToken] = useState('')
   const [githubConnectionDraft, setGitHubConnectionDraft] = useState<McpGitHubConnectionDraft>({ token: '', rememberOnDevice: false })
   const cloudBackupChange = approval.cloudBackupControl?.change
@@ -2663,6 +2669,24 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         {cloudBackupChange.enabled && <p>{zh ? '应用会定时将当前作品的完整工作区 JSON 推送到此 GitHub 账户。' : 'StoryForge will periodically send the active workspace’s full JSON to this GitHub account.'}</p>}
       </>}
     </div>}
+    {approval.communitySubmission && <div className="mt-2 space-y-2 break-words text-sm">
+      <p>{zh ? '以下内容将送交社区作品集审核。' : 'The community works collection will receive the following content for review.'}</p>
+      <p>{approval.communitySubmission.account} · {approval.communitySubmission.destination}</p>
+      <p>{approval.communitySubmission.publicPenName} · {approval.communitySubmission.license === 'cc-by-4.0'
+        ? 'CC BY 4.0' : zh ? '保留所有权利' : 'All rights reserved'}</p>
+      <p className="break-all">SHA-256 <code>{approval.communitySubmission.sha256}</code> · {approval.communitySubmission.byteLength.toLocaleString()} {zh ? '字节' : 'bytes'}</p>
+      <CommunitySnapshotPreview snapshot={approval.communitySubmission.snapshot} />
+      <label className="flex items-start gap-2">
+        <input type="checkbox" checked={communityRightsConfirmed} onChange={event => setCommunityRightsConfirmed(event.target.checked)} />
+        {zh ? '我有权提交并按所选许可公开这份内容。' : 'I have the rights to submit and publish this content under the selected license.'}
+      </label>
+    </div>}
+    {approval.communityAction && <div className="mt-2 space-y-2 break-words text-sm">
+      <p>{approval.communityAction.account} · {approval.communityAction.destination}</p>
+      <p>{approval.communityAction.row.id} · {approval.communityAction.row.status} · {approval.communityAction.row.updated_at}</p>
+      <p className="break-all">SHA-256 <code>{approval.communityAction.row.sha256}</code></p>
+      {approval.communityAction.action.kind === 'appeal' && <p className="whitespace-pre-wrap">{approval.communityAction.action.reason}</p>}
+    </div>}
     {approval.snapshot && <div className="mt-2 space-y-1 break-words text-sm">
       <p><strong>{approval.snapshot.label}</strong></p>
       {approval.snapshot.createdAt != null && <p>{new Date(approval.snapshot.createdAt).toLocaleString(zh ? 'zh-CN' : 'en')}
@@ -2820,6 +2844,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       }}>{zh ? '打开短篇工作台查看' : 'Open the short novel to review'}</button>}
       <button type="button" className="lf-action lf-action-primary" disabled={reading || Boolean(filePicker && !approval.file) ||
         (choosingReferenceSource && !referenceRightsConfirmed) ||
+        (Boolean(approval.communitySubmission) && !communityRightsConfirmed) ||
         (choosingFolder && approval.folderBinding?.selectedName === undefined) ||
         (restoringFolder && (!approval.folderRestore || approval.folderRestore.alreadyExists)) ||
         (productionReview?.visualInspection === true && !visualInspectionConfirmed) ||
@@ -2842,12 +2867,16 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
           media: creatorMediaReview,
           repair: creatorRepairAcknowledged,
           edit: { warningCodes: creatorWarnings, possibleCharge: creatorPossibleCharge },
-        }, modelConnectionDraft, referenceRightsConfirmed, extensionToolToken || undefined, connectingGitHub ? githubConnectionDraft : undefined)
+        }, modelConnectionDraft, referenceRightsConfirmed, extensionToolToken || undefined, connectingGitHub ? githubConnectionDraft : undefined,
+          communityRightsConfirmed)
           .catch(() => setError(zh ? '操作已不可用。' : 'The operation is unavailable.'))
           if (extensionToolToken) setExtensionToolToken('')
           if (connectingGitHub) setGitHubConnectionDraft({ token: '', rememberOnDevice: false }) }}>
         {appending ? (zh ? '确认追加' : 'Confirm append') : attachingSource ? (zh ? '确认保存' : 'Confirm storage')
           : choosingCover ? (zh ? '保存封面' : 'Save cover') : choosingReferenceSource ? (zh ? '保存原文' : 'Save source')
+            : approval.communitySubmission ? (zh ? '确认投稿' : 'Submit for review')
+            : approval.communityAction ? (approval.communityAction.action.kind === 'withdraw'
+              ? (zh ? '确认撤回投稿' : 'Withdraw submission') : (zh ? '确认提交申诉' : 'Submit appeal'))
             : approval.extensionChange ? EXTENSION_CHANGE_BUTTONS[approval.extensionChange.kind][zh ? 'zh' : 'en']
             : approval.extensionRecord ? (zh ? '披露记录 JSON' : 'Disclose record JSON')
             : approval.extensionTool ? EXTENSION_TOOL_BUTTONS[approval.extensionTool.kind][zh ? 'zh' : 'en']
@@ -3139,7 +3168,9 @@ export default function StoryForgeMcpProvider({ children }: { children: ReactNod
       void receive(authorized)
     } catch {
       if (authorized && current.current === authorized) close()
-      setNotice(zh ? '无法连接到此窗口。请检查应用和项目是否已经打开。' : 'This window could not connect. Check that the application and workspace are open.')
+      setNotice(capability === 'device-community-works' && !authorized
+        ? (zh ? '请先在此窗口的社区作品集投稿界面登录，再授权管理投稿。' : 'Sign in to the community works collection in this window and authorize again.')
+        : (zh ? '无法连接到此窗口。请检查应用和项目是否已经打开。' : 'This window could not connect. Check that the application and workspace are open.'))
     } finally {
       opening.current = false
       setBusy(false)
@@ -3228,6 +3259,9 @@ export function StoryForgeMcpSettings({ project }: { project?: Project | null })
         <button type="button" className="lf-action" disabled={busy} onClick={() => { void context.open('device-cloud-backup') }}>
           {zh ? '授权管理 GitHub 云备份' : 'Authorize GitHub cloud backups'}
         </button>
+        {communityClientConfig() && <button type="button" className="lf-action" disabled={busy} onClick={() => { void context.open('device-community-works') }}>
+          {zh ? '授权管理社区作品集投稿' : 'Authorize community submissions'}
+        </button>}
         <button type="button" className="lf-action" disabled={busy} onClick={() => { void context.open('device-prompt-assets') }}>
           {zh ? '授权管理本机提示词模板与工作流' : 'Authorize local prompt assets'}
         </button>

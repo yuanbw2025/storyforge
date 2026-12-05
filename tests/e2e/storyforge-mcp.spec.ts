@@ -4,6 +4,7 @@ import { StdioClientTransport } from '@modelcontextprotocol/client/stdio'
 import { createHash } from 'node:crypto'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import { readFileSync } from 'node:fs'
 import { _electron } from 'playwright'
 import JSZip from 'jszip'
 import { bookChapterOutline, bookFoundation, bookMemory, bookVolumeOutline, BOOK_IDEA, finale, prologue } from '../helpers/longform-book-fixture'
@@ -16,6 +17,185 @@ interface ToolResponse {
   operationId?: string
   result?: Record<string, unknown>
 }
+
+test('MCP submits only the reviewed native community snapshot and withdraws through its original account', async ({ page }) => {
+  test.setTimeout(100_000)
+  const deployment = JSON.parse(readFileSync(new URL('../../src/lib/community-works/public-deployment.json', import.meta.url), 'utf8')) as
+    { apiOrigin: string; supabaseUrl: string }
+  const api = new URL(process.env.VITE_STORYFORGE_COMMUNITY_API_URL || deployment.apiOrigin).origin
+  const storage = new URL(process.env.VITE_STORYFORGE_COMMUNITY_SUPABASE_URL || deployment.supabaseUrl).origin
+  const authorId = '11111111-1111-4111-8111-111111111111'
+  const uploadId = '22222222-2222-4222-8222-222222222222'
+  const submissionId = '33333333-3333-4333-8333-333333333333'
+  const revisedAt = '2026-12-05T00:00:01.000Z'
+  const accessToken = 'isolated-community-session'
+  const sessionKey = 'storyforge-community-auth-v1'
+  const session = { user: { id: authorId, email: 'author@example.invalid' }, access_token: accessToken,
+    refresh_token: 'isolated-community-refresh', expires_at: Math.floor(Date.now() / 1000) + 3_600 }
+  await page.addInitScript(({ sessionKey, session }) => {
+    if (!sessionStorage.getItem(sessionKey)) sessionStorage.setItem(sessionKey, JSON.stringify(session))
+  }, { sessionKey, session })
+
+  let permitsReadback = false
+  let row: { id: string; kind: string; status: string; sha256: string; created_at: string; updated_at: string } | undefined
+  let allocation: { sha256: string; byteLength: number } | undefined
+  const writes: string[] = []
+  const uploads: Buffer[] = []
+  const objectPath = `${authorId}/${uploadId}/snapshot.json`
+  const storageEndpoint = '/storage/v1/upload/resumable/sign'
+  const cors = {
+    'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, POST, PATCH, HEAD, OPTIONS',
+    'access-control-allow-headers': '*', 'access-control-expose-headers': 'location, upload-offset, tus-resumable',
+  }
+  await page.context().route('**/*', async route => {
+    const request = route.request()
+    const { origin, hostname, pathname, searchParams } = new URL(request.url())
+    if (hostname === 'localhost' || hostname === '127.0.0.1') return route.continue()
+    if (origin !== api && origin !== storage) return route.abort()
+    if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors })
+    if (origin === storage && pathname === storageEndpoint && request.method() === 'POST') {
+      expect(request.headers()['x-signature']).toBe('fixture-signed-upload')
+      const bytes = request.postDataBuffer()!
+      uploads.push(bytes)
+      return route.fulfill({ status: 201, headers: { ...cors, 'tus-resumable': '1.0.0',
+        location: storage + pathname + '/' + uploadId, 'upload-offset': String(bytes.length) } })
+    }
+    if (origin !== api || request.headers().authorization !== 'Bearer ' + accessToken) return route.abort()
+    if (request.method() === 'POST') {
+      const body = request.postDataJSON()
+      writes.push(pathname.split('/').at(-1)!)
+      if (pathname.endsWith('/upload-sessions')) {
+        expect(Object.keys(body).sort()).toEqual(['byteLength', 'idempotencyKey', 'kind', 'sha256'])
+        allocation = body
+        return route.fulfill({ headers: cors, status: 201, json: { sessionId: uploadId,
+          signedUrl: `${storage}/storage/v1/object/upload/sign/community-intake/${objectPath}?token=fixture-signed-upload`,
+          tusEndpoint: storage + storageEndpoint, token: 'fixture-signed-upload', objectPath,
+          sha256: allocation!.sha256, byteLength: allocation!.byteLength } })
+      }
+      if (pathname.endsWith('/submissions')) {
+        expect(body).toEqual({ sessionId: uploadId, publicPenName: '隔离投稿作者', license: 'all-rights-reserved', rightsConfirmed: true })
+        row = { id: submissionId, kind: 'novel', status: 'submitted', sha256: allocation!.sha256, created_at: revisedAt, updated_at: revisedAt }
+        return route.abort('connectionreset')
+      }
+      if (pathname.endsWith('/submission-action')) {
+        expect(body).toEqual({ submissionId, revisionSha256: row!.sha256, action: 'withdraw' })
+        row = { ...row!, status: 'withdrawn', updated_at: '2026-12-05T00:00:05.000Z' }
+        return route.abort('connectionreset')
+      }
+    }
+    if (pathname.endsWith('/submission-status')) {
+      if ((permitsReadback && searchParams.get('sessionId') === uploadId || searchParams.get('id') === submissionId) && row) {
+        return route.fulfill({ headers: cors, json: { submissionId, status: row.status } })
+      }
+      return route.fulfill({ headers: cors, status: 404, json: { error: 'not_found' } })
+    }
+    if (pathname.endsWith('/my-submissions')) {
+      return route.fulfill({ headers: cors, json: { items: row ? [{ ...row, privateField: '外部列表附带的私有字段' }] : [] } })
+    }
+    return route.abort()
+  })
+
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const createPath = '/storyforge/src/lib/workspace/create-workspace.ts'
+    const scopePath = '/storyforge/src/lib/workspace/scope.ts'
+    const dbPath = '/storyforge/src/lib/db/schema.ts'
+    const { createWorkspace } = await import(createPath) as typeof import('../../src/lib/workspace/create-workspace')
+    const { stampNewRecord } = await import(scopePath) as typeof import('../../src/lib/workspace/scope')
+    const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+    const create = async (title: string) => (await createWorkspace({ name: title, description: '保留的简介',
+      genres: ['fantasy'], status: 'drafting', targetWordCount: 1_000 }, { purpose: 'independent-work', kind: 'novel', novelProfile: 'long' })).scope
+    const scope = await create('隔离社区稿件')
+    const other = await create('另一授权范围')
+    const add = async (owner: typeof scope, title: string, order: number) => {
+      const outlineNodeId = await db.outlineNodes.add(stampNewRecord(owner, 'outlineNodes', {
+        type: 'chapter', parentId: null, title, summary: '', order, createdAt: 1, updatedAt: 1,
+      }, { owner: 'work' }))
+      return db.chapters.add(stampNewRecord(owner, 'chapters', { outlineNodeId, title, content: title + '的原稿',
+        notes: '不应传输的章内笔记', order, status: 'final', wordCount: 15, createdAt: 1, updatedAt: 1 }, { owner: 'work' }))
+    }
+    const selected = await add(scope, '所选篇章', 0)
+    await add(scope, '同作品未选篇章', 1)
+    const foreign = await add(other, '另一作品篇章', 0)
+    return { projectId: scope.projectId, selected, foreign }
+  })
+  await page.goto('./home/settings?project=' + fixture.projectId)
+  let client = await connect(page, '授权操作当前工作区')
+  try {
+    const selection = { kind: 'novel', chapterIds: [fixture.selected] }
+    const preview = (chapters = selection.chapterIds) => invoke(client, 'community_work_preview', { selection: { ...selection, chapterIds: chapters } })
+    const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    const confirm = dialog.getByRole('button', { name: '确认投稿', exact: true })
+    const approve = async () => {
+      await expect(confirm).toBeDisabled()
+      await dialog.getByRole('checkbox', { name: /我有权提交/ }).check()
+      await confirm.click()
+    }
+    expect((await preview([fixture.foreign])).state).toBe('invalid_input')
+    expect((await invoke(client, 'device_community_works_list')).state).toBe('not_available')
+    const params = { selection, publicPenName: '隔离投稿作者', license: 'all-rights-reserved' }
+    const first = await preview()
+    expect(first).toMatchObject({ state: 'available', result: { title: '隔离社区稿件', selectedCount: 1 } })
+    expect(JSON.stringify(first)).not.toContain('所选篇章的原稿')
+    const outdated = await invoke(client, 'community_work_submit', { ...params, requestKey: 'stale-community-draft', expectedSha256: first.result!.sha256 })
+    expect(outdated.state).toBe('awaiting_author')
+    await expect(dialog.getByText('所选篇章', { exact: false }).first()).toBeVisible()
+    expect(writes).toEqual([])
+    await page.evaluate(async id => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      await db.chapters.update(id, { content: '作者修改后允许提交的精确原稿\r\n第二行。' })
+    }, fixture.selected)
+    await approve()
+    await waitForOperation(client, outdated.operationId!, 'conflict')
+    expect(writes).toEqual([])
+
+    const current = await preview()
+    const submission = { ...params, requestKey: 'author-approved-community-draft', expectedSha256: current.result!.sha256 }
+    const pending = await invoke(client, 'community_work_submit', submission)
+    expect(pending.state).toBe('awaiting_author')
+    await expect(confirm).toBeDisabled()
+    expect(writes).toEqual([])
+    await approve()
+    await waitForOperation(client, pending.operationId!, 'needs_verification')
+    expect(writes).toEqual(['upload-sessions', 'submissions'])
+    expect(uploads).toHaveLength(1)
+    expect(JSON.parse(uploads[0].toString('utf8'))).toEqual({ schemaVersion: 1, kind: 'novel', title: '隔离社区稿件',
+      description: '', genres: [], chapters: [{ title: '所选篇章', content: '作者修改后允许提交的精确原稿\r\n第二行。' }] })
+    expect(createHash('sha256').update(uploads[0]).digest('hex')).toBe(current.result!.sha256)
+    expect(uploads[0].length).toBe(current.result!.byteLength)
+
+    permitsReadback = true
+    await client.close()
+    await page.reload()
+    client = await connect(page, '授权操作当前工作区')
+    const recovered = await invoke(client, 'community_work_submit', submission)
+    expect(recovered).toMatchObject({ state: 'committed', operationId: pending.operationId,
+      result: { submissionId, status: 'submitted', sha256: current.result!.sha256 } })
+    expect(writes).toHaveLength(2)
+    expect(await page.evaluate(({ authorId, sha256 }) => localStorage.getItem(`storyforge-community-pending-v1:${authorId}:${sha256}`),
+      { authorId, sha256: String(current.result!.sha256) })).toBeNull()
+    await client.close()
+    await page.reload()
+    client = await connect(page, '授权管理社区作品集投稿')
+    const list = await invoke(client, 'device_community_works_list')
+    expect(list).toMatchObject({ state: 'available', result: { entries: [row] } })
+    expect(JSON.stringify(list)).not.toContain('外部列表附带的私有字段')
+    expect((await invoke(client, 'device_community_works_get', { submissionId })).result).toEqual({ submissionId, status: 'submitted' })
+    const withdraw = { submissionId, sha256: current.result!.sha256, expectedUpdatedAt: revisedAt, action: { kind: 'withdraw' } }
+    expect((await invoke(client, 'device_community_works_action', { ...withdraw, expectedUpdatedAt: 'old-revision', requestKey: 'refuse-stale-withdrawal' })).state).toBe('conflict')
+    const operation = await invoke(client, 'device_community_works_action', { ...withdraw, requestKey: 'approved-community-withdrawal' })
+    expect(operation.state).toBe('awaiting_author')
+    expect(writes).toHaveLength(2)
+    await dialog.getByRole('button', { name: '确认撤回投稿', exact: true }).click()
+    expect((await waitForOperation(client, operation.operationId!, 'committed')).result).toMatchObject({ submissionId, status: 'withdrawn', evidence: 'native-status' })
+    expect(writes).toEqual(['upload-sessions', 'submissions', 'submission-action'])
+    await page.evaluate(({ sessionKey, session }) => sessionStorage.setItem(sessionKey, JSON.stringify({ ...session,
+      user: { id: '44444444-4444-4444-8444-444444444444', email: 'other@example.invalid' } })), { sessionKey, session })
+    expect((await invoke(client, 'device_community_works_list')).state).toBe('not_available')
+    expect((await invoke(client, 'operation_get', { operationId: operation.operationId })).state).toBe('not_available')
+  } finally { await client.close() }
+})
 
 async function openHome(page: Page) {
   await page.addInitScript(() => {

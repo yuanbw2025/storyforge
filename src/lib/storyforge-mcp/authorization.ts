@@ -24,6 +24,7 @@ export interface McpAuthorization {
   expiresAt: number
   workspace?: AuthorizedWorkspace
   product?: StoryForgeProductIdV1
+  communityAccountId?: string
   narrativePreview?: boolean
   /** Internal player binding derived only after a native built-in release and save are verified. */
   builtinRuntime?: { sessionId: number; productReleaseId: number; runtimeSourceHash: string }
@@ -82,6 +83,12 @@ function workspaceProduct(owner: WorkspaceOwnershipResolution): StoryForgeProduc
 
 export async function prepareMcpGrant(capability: McpGrantScope, projectId?: number) {
   const account = readMcpAccount()
+  if (capability === 'device-community-works') {
+    const { readMcpCommunitySession } = await import('./community-works')
+    const { user } = await readMcpCommunitySession()
+    return { capability, scopeKey: [capability, account.id, user.id].join(':'),
+      accountSession: account.session, communityAccountId: user.id }
+  }
   if (capability !== 'workspace-read' && capability !== 'workspace-author' && capability !== 'workspace-lifecycle') {
     return { capability, scopeKey: capability + ':' + account.id, accountSession: account.session }
   }

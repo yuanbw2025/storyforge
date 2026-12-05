@@ -9,14 +9,23 @@ const library = ['library']
 const appearance = ['device-appearance']
 const modelConfig = ['device-model-config']
 const cloudBackup = ['device-cloud-backup']
+const communityWorks = ['device-community-works']
 const promptAssets = ['device-prompt-assets']
 const examples = ['device-example-play']
 const workshop = ['device-workshop']
-export const MCP_GRANT_SCOPES = Object.freeze([...library, ...creation, ...imports, ...workspace, ...lifecycle, ...appearance, ...modelConfig, ...cloudBackup, ...promptAssets, ...examples, ...workshop])
+export const MCP_GRANT_SCOPES = Object.freeze([...library, ...creation, ...imports, ...workspace, ...lifecycle, ...appearance, ...modelConfig, ...cloudBackup, ...communityWorks, ...promptAssets, ...examples, ...workshop])
 const id = z.number().int().min(1).max(Number.MAX_SAFE_INTEGER)
 const exampleId = z.enum(['mist-harbor-avg', 'mist-harbor-adventure', 'salt-ridge', 'tidemark-echo', 'tidemark', 'aphelion'])
 const hash = z.string().regex(/^[a-f0-9]{64}$/)
 const uuid = '[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}'
+const communitySubmissionId = z.string().regex(new RegExp('^' + uuid + '$'))
+const communitySelection = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('novel'), chapterIds: z.array(id).min(1).max(4_000),
+    includeDescription: z.boolean().optional(), includeGenres: z.boolean().optional() }),
+  z.strictObject({ kind: z.literal('book-analysis'), referenceId: id, runId: id,
+    chunkIndices: z.array(z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER)).min(1).max(4_000),
+    dimensions: z.array(z.string().min(1).max(32)).min(1).max(13), authorCommentary: z.string().max(20_000).optional() }),
+])
 const opId = z.string().regex(new RegExp('^op_' + uuid + '$'))
 const attachmentId = z.string().regex(new RegExp('^file_' + uuid + '$'))
 const requestKey = z.string().regex(/^[A-Za-z0-9._-]{8,128}$/)
@@ -910,6 +919,24 @@ const registry = Object.freeze({
   storyforge_node_legacy_workflow_copy: tool(author, 'Copy a compatible native prompt experiment into the active Work',
     'Approve the exact native migration preview. StoryForge creates a formal node graph under the authorized Work.',
     { requestKey, workflowId: id, workflowRevision: hash, worldGroupId: id.optional(), previewHash: hash }, { destructiveHint: false }),
+  storyforge_community_work_preview: tool(workspace, 'Preview a selection for the community works collection',
+    'Compute the native local submission snapshot and return its hash and size. Check the actual selected content in StoryForge.',
+    { selection: communitySelection }, { readOnlyHint: true }),
+  storyforge_community_work_submit: tool(author, 'Submit selected StoryForge work for community review',
+    'The author reviews the exact native snapshot and explicitly confirms their rights. The configured community service receives the approved bytes for moderation.',
+    { requestKey, selection: communitySelection, expectedSha256: hash, publicPenName: z.string().trim().min(1).max(120),
+      license: z.enum(['all-rights-reserved', 'cc-by-4.0']) }, { openWorldHint: true }),
+  storyforge_device_community_works_list: tool(communityWorks, 'List submissions for the authorized community account',
+    'Read the latest 50 submission records from the account selected in the native community client.', {}, { readOnlyHint: true, openWorldHint: true }),
+  storyforge_device_community_works_get: tool(communityWorks, 'Read the current status of a community submission',
+    'Read the current moderation or publication status from the native service using the authorized account.',
+    { submissionId: communitySubmissionId }, { readOnlyHint: true, openWorldHint: true }),
+  storyforge_device_community_works_action: tool(communityWorks, 'Withdraw or appeal a community submission',
+    'Ask the author to approve a withdrawal or an appeal for the exact submission revision from the native account list.',
+    { requestKey, submissionId: communitySubmissionId, sha256: hash, expectedUpdatedAt: z.string().min(1).max(80),
+      action: z.discriminatedUnion('kind', [z.strictObject({ kind: z.literal('withdraw') }),
+        z.strictObject({ kind: z.literal('appeal'), reason: z.string().trim().min(1).max(2_000) })]) },
+    { destructiveHint: true, openWorldHint: true }),
   storyforge_device_cloud_backup_status: tool(cloudBackup, 'Read local GitHub cloud backup settings',
     'Read the native connection, local credential retention, automatic backup preference and settings revision.', {}, { readOnlyHint: true }),
   storyforge_device_cloud_backup_list: tool(cloudBackup, 'List backups owned by the connected GitHub account',
@@ -3104,6 +3131,7 @@ const productTools = /** @type {const} */ ([
   ['storyforge_work_style_', ['independent.longform']],
   ['storyforge_work_cover_image_', ['independent.longform']],
   ['storyforge_document_reference_analysis_', ['independent.longform']],
+  ['storyforge_community_work_', mapProducts],
   ['storyforge_work_chapter_save', ['independent.longform']],
   ['storyforge_work_chapter_open', ['independent.longform']],
   ['storyforge_work_append_original', ['independent.longform']],

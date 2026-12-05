@@ -188,6 +188,8 @@ Keep the authorizing window open. The copied local credential expires after one 
 
 To delete a workspace or one of its works, choose **Authorize deletion in this workspace**. The client previews the deletion, and the author reviews the target and backup options in StoryForge. Keep the operation ID. For 24 hours after the original request, the same author can authorize a fresh library connection and retrieve the local receipt with that ID.
 
+When the community works collection is available, clients can preview selected chapters or reference-book analyses from a longform workspace. Before submitting, the author reviews the exact content, public pen name, license and publication rights in StoryForge. The submission receipt records its moderation status. After signing in to the community account, choose **Authorize community submissions** to check status or approve a withdrawal or appeal.
+
 #### Connect from another device
 
 On the data device, open **Settings → StoryForge MCP** and grant the required access. Pass `STORYFORGE_MCP_ENDPOINT` and `STORYFORGE_MCP_TOKEN` from the copied configuration to the remote service through the local process environment. Remote clients use the HTTPS MCP URL and sign in through your OAuth provider. Closing the authorizing window or revoking access in it stops remote delivery.
