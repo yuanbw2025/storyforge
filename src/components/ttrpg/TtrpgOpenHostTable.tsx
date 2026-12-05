@@ -1,3 +1,5 @@
+import {ProjectCopyText as SfFeedbackText, captureProjectCopyParameter as captureSfFeedbackParameter} from "../../i18n/project-copy-value"
+import {projectUiMessageParameter as nativeSfFeedbackParameter} from "../../i18n/project-message-state"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectCopy as useSfDisplayCopy2 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
@@ -62,7 +64,7 @@ const steps: Record<string,string> = { rule: sfDisplayCopy2.text("/source_3fa090
       locked.current = false
       if (live.current) {
         setBusy(false);props.onBusyChange?.(false)
-        try { await props.onChanged();await refresh() } catch (e) { setView(null);setError(`进度暂时无法读取：${String(e)}`) }
+        try { await props.onChanged();await refresh() } catch (e) { setView(null);setError(((sfFeedbackP0: ReturnType<typeof captureSfFeedbackParameter>) => new SfFeedbackText("/source_f2275da5e596a244bebe6162", `进度暂时无法读取：${sfFeedbackP0}`, {p0: sfFeedbackP0}))(nativeSfFeedbackParameter(e, `${(String(e))}`, "string"))) }
       }
     }
   }

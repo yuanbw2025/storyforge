@@ -1,3 +1,5 @@
+import {ProjectCopyText as SfFeedbackText} from "../../i18n/project-copy-value"
+import type {ProjectUiMessage as SfFeedbackMessage} from "../../i18n/project-message-state"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
@@ -39,7 +41,7 @@ function Consultation(props: Props) {
   const source = view?.sharing.sources.find(row => JSON.stringify([row.knowledgeKey, row.actorKey]) === sourceKey)
   const table = view?.tables.find(row => row.key === tableKey)
   const resetReview = () => { setPending(null); setAgreed(false); setError(''); setNotice('') }
-  const act = (job: () => Promise<void>, message: string) => props.perform(async () => {
+  const act = (job: () => Promise<void>, message: SfFeedbackMessage) => props.perform(async () => {
     if (locked.current || !live.current) return
     locked.current = true; setError(''); setNotice('')
     try { await job(); if (live.current) setNotice(message) }
@@ -58,10 +60,10 @@ function Consultation(props: Props) {
         {view.unavailable && <p>{view.unavailable}</p>}
         <button disabled={props.busy || !view.canStart} onClick={() => void act(async () => {
           await startTtrpgOpenConsultationDeskV1({ ...input(), submissionKey: crypto.randomUUID(), decision: 'start-this-consultation-and-sharing' })
-        }, '本次咨询与交流已开始。')}><SfProjectMessage id="/source_fb2da98752058948da634c97" /></button>
+        }, new SfFeedbackText("/source_a946ed5cf919a2f3b8fd5ba0", '本次咨询与交流已开始。'))}><SfProjectMessage id="/source_fb2da98752058948da634c97" /></button>
         <button disabled={props.busy || !view.canClose} onClick={() => void act(async () => {
           await closeTtrpgOpenConsultationDeskV1({ ...input(), submissionKey: crypto.randomUUID() })
-        }, '本次咨询与交流已结束，原结果和分享记录已保留。')}><SfProjectMessage id="/source_0731239e3d9800ecb178a427" /></button>
+        }, new SfFeedbackText("/source_0971906cda5757732d393c96", '本次咨询与交流已结束，原结果和分享记录已保留。'))}><SfProjectMessage id="/source_0731239e3d9800ecb178a427" /></button>
         <fieldset disabled={props.busy || !view.canConsult}><legend><SfProjectMessage id="/source_8bc0fdb17cce9f3ad71d21f4" /></legend>
           <p><SfProjectMessage id="/source_041bfe5a6404da827e908653" params={{p0: (view.remainingConsultations)}} /></p>
           <label><SfProjectMessage id="/source_07beeed380440be71f2d14c0" params={{p0: (<select aria-label={sfProjectCopy.text("/source_1d292cda7b547466f35a4981")} value={tableKey} onChange={event => { setTableKey(event.target.value); setTier('') }}>
@@ -74,7 +76,7 @@ function Consultation(props: Props) {
           <button disabled={!table || !question.trim() || Boolean(table.tiers.length) && !tier} onClick={() => void act(async () => {
             await consultTtrpgOpenConsultationDeskV1({ ...input(), submissionKey: crypto.randomUUID(), oracleKey: tableKey, question, likelihoodTierKey: tier || null })
             if (live.current) setQuestion('')
-          }, '本次原咨询结果已保存，刷新不会重新咨询。')}><SfProjectMessage id="/source_a89dc922670534280160ee8d" /></button>
+          }, new SfFeedbackText("/source_15ae4e81a37d25d7a88ae916", '本次原咨询结果已保存，刷新不会重新咨询。'))}><SfProjectMessage id="/source_a89dc922670534280160ee8d" /></button>
         </fieldset>
         <section aria-label={sfProjectCopy.text("/source_4921bf346d4a9a81fdac2477")}>{view.history.map(row => <article key={JSON.stringify(row.sourceRef)}>
           <p><SfProjectMessage id="/source_f965df1eb8ca02261ead6cab" params={{p0: (row.worldTurn), p1: (row.audience === 'gm-only' ? getSfHelperCopy().text("/source_9ab8b5dd3c9df866756d2b86") : row.audience === 'public' ? getSfHelperCopy().text("/source_7a73baf0ce9abe54e3b5011d") : getSfHelperCopy().text("/source_2fd058a25f89031c03558c16")), p2: (row.question)}} /></p><p><SfProjectMessage id="/source_b350316730587782b74bc609" params={{p0: (row.result)}} /></p>
@@ -97,7 +99,7 @@ function Consultation(props: Props) {
               const value = await prepareTtrpgOpenClueShareV1({ ...input(), submissionKey: crypto.randomUUID(), actorKey: source!.actorKey, sourceKnowledgeKey: source!.knowledgeKey, audience,
                 recipientActorKeys: audience === 'public' ? [] : audience === 'party' ? view.sharing.players.map(row => row.actorKey) : recipients })
               if (live.current) { setPending({ sequence: props.sequence, review: value }); setAgreed(false) }
-            }, '请核对准确文字、范围和接收者，再决定是否分享。')}><SfProjectMessage id="/source_aa6e71bb18079f84683a49bc" /></button>
+            }, new SfFeedbackText("/source_d99a592ee84895f340ecd520", '请核对准确文字、范围和接收者，再决定是否分享。'))}><SfProjectMessage id="/source_aa6e71bb18079f84683a49bc" /></button>
           </fieldset>}
           {review && <section aria-label={sfProjectCopy.text("/source_b1802acb45d89d5ee72baf31")}>
             <h4>{review.title}</h4><p className="whitespace-pre-wrap">{review.description}</p><p><SfProjectMessage id="/source_7ed951c8a8755f1119410b38" params={{p0: (review.actorName)}} /></p>
@@ -106,7 +108,7 @@ function Consultation(props: Props) {
             <button disabled={props.busy || !agreed} onClick={() => void act(async () => {
               await confirmTtrpgOpenClueShareV1({ ...input(), review, decision: 'share-this-exact-clue-with-these-recipients' })
               if (live.current) { setPending(null); setAgreed(false); setSourceKey('') }
-            }, '这段线索已按指定范围分享，原观察和转述来源已保留。')}><SfProjectMessage id="/source_ce340812db3131c84d802c11" /></button>
+            }, new SfFeedbackText("/source_d04742152e0f301983293a7d", '这段线索已按指定范围分享，原观察和转述来源已保留。'))}><SfProjectMessage id="/source_ce340812db3131c84d802c11" /></button>
             <button disabled={props.busy} onClick={resetReview}><SfProjectMessage id="/source_3c8aa501acdfded2ae36ffc9" /></button>
           </section>}
         </section>

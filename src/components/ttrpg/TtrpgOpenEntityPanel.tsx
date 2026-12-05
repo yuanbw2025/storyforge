@@ -1,3 +1,5 @@
+import {ProjectCopyText as SfFeedbackText} from "../../i18n/project-copy-value"
+import type {ProjectUiMessage as SfFeedbackMessage} from "../../i18n/project-message-state"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
@@ -35,7 +37,7 @@ const kinds = { actor: 'NPC', location: sfDisplayCopy.text("/source_55b8aaed71d1
     catch (cause) { if (live.current && token === revision.current) { setPage(null); setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause))) } }
   }, [input, setError])
   useEffect(() => { live.current = true; setReviewed(false); void refresh(); return () => { live.current = false; revision.current += 1 } }, [refresh, props.sequence])
-  const act = (job: () => Promise<unknown>, message: string) => props.perform(async () => {
+  const act = (job: () => Promise<unknown>, message: SfFeedbackMessage) => props.perform(async () => {
     if (locked.current) return
     locked.current = true; setError(''); setNotice(''); let failure = ''
     try { await job(); if (live.current) { setNotice(message); setReviewed(false) } }
@@ -57,13 +59,13 @@ const kinds = { actor: 'NPC', location: sfDisplayCopy.text("/source_55b8aaed71d1
     {error && <p role="alert">{error}</p>}{notice && <p role="status">{notice}</p>}
     <button disabled={props.busy} onClick={() => { setReviewed(false); void refresh() }}><SfProjectMessage id="/source_589564ae960cb43c680b6a86" /></button>
     {page?.host && <>
-      {page.canStart && <button disabled={disabled} onClick={() => void act(() => startTtrpgOpenEntityDeskV1({ ...input(), submissionKey: crypto.randomUUID(), decision: 'start-this-consultation' }), '本次咨询已开始，请选择咨询表和问题。')}><SfProjectMessage id="/source_9321dd9130f90118660746e4" /></button>}
+      {page.canStart && <button disabled={disabled} onClick={() => void act(() => startTtrpgOpenEntityDeskV1({ ...input(), submissionKey: crypto.randomUUID(), decision: 'start-this-consultation' }), new SfFeedbackText("/source_dcdec799af2fbcbf32ea364d", '本次咨询已开始，请选择咨询表和问题。'))}><SfProjectMessage id="/source_9321dd9130f90118660746e4" /></button>}
       {!page.canStart && !page.ownWindow && <p><SfProjectMessage id="/source_5fce239217202a3c12a65bbc" /></p>}
       {page.ownWindow && !pending && <fieldset disabled={disabled || !page.canConsult}><legend><SfProjectMessage id="/source_09ca4e68a3e72b80cfd13d38" /></legend>
         <label><SfProjectMessage id="/source_3f5d4f19043b6ba49698df07" params={{p0: (<select aria-label={sfProjectCopy.text("/source_59a18a6bf8e8603b1dc9e68e")} value={tableKey} onChange={e => { setTableKey(e.target.value); setTier('') }}><option value=""><SfProjectMessage id="/source_efa125581fb3a081e5269aa6" /></option>{page.tables.map(t => <option key={t.key} value={t.key}>{t.title}</option>)}</select>)}} /></label>
         {Boolean(table?.tiers.length) && <label><SfProjectMessage id="/source_0349e730c41b32173ce2ba9f" params={{p0: (<select aria-label={sfProjectCopy.text("/source_4612ac28f24ac69a2dcdfcfd")} value={tier} onChange={e => setTier(e.target.value)}><option value=""><SfProjectMessage id="/source_6a7caaeadbc68c0e0b9b643f" /></option>{table!.tiers.map(t => <option key={t.key} value={t.key}>{t.label}</option>)}</select>)}} /></label>}
         <label><SfProjectMessage id="/source_0cc0e3f1e521b000ce2b1f89" params={{p0: (<textarea aria-label={sfProjectCopy.text("/source_93a4e12740c144e44ebb456b")} maxLength={2000} value={question} onChange={e => setQuestion(e.target.value)} />)}} /></label>
-        <button disabled={!table || !question.trim() || Boolean(table.tiers.length) && !tier} onClick={() => void act(() => consultTtrpgOpenEntityDeskV1({ ...input(), submissionKey: crypto.randomUUID(), oracleKey: tableKey, question, likelihoodTierKey: tier || null }), '原咨询结果已保存；刷新不会重新咨询。')}><SfProjectMessage id="/source_51dd0be041c3747f6f0e0f09" /></button>
+        <button disabled={!table || !question.trim() || Boolean(table.tiers.length) && !tier} onClick={() => void act(() => consultTtrpgOpenEntityDeskV1({ ...input(), submissionKey: crypto.randomUUID(), oracleKey: tableKey, question, likelihoodTierKey: tier || null }), new SfFeedbackText("/source_8d6ab4d75a6ea6905ab0da2e", '原咨询结果已保存；刷新不会重新咨询。'))}><SfProjectMessage id="/source_51dd0be041c3747f6f0e0f09" /></button>
       </fieldset>}
       {page.oracles.map(o => <article key={o.sourceRef.sequence}><p><SfProjectMessage id="/source_5c95cb6b9e7cb237742724fa" params={{p0: (o.question)}} /></p><p><SfProjectMessage id="/source_ccf36b9bfae874785e64b252" params={{p0: (o.result), p1: (o.remaining)}} /></p>{o.constraints.map((s, i) => <p key={i}>{s}</p>)}</article>)}
       {!pending && page.ownWindow && <fieldset disabled={disabled || !page.canPropose}><legend><SfProjectMessage id="/source_bcb06afeee1da95f8604a9be" /></legend>
@@ -93,9 +95,9 @@ const kinds = { actor: 'NPC', location: sfDisplayCopy.text("/source_55b8aaed71d1
           if (!oracle) return
           await proposeTtrpgOpenEntityDeskV1({ ...input(), submissionKey: proposalSubmission.current, oracleSourceRef: oracle.sourceRef, proposals: basket })
           if (live.current) { setBasket([]); changed() }
-        }, '提案已保存，请审阅本版本并分别确认。尚未创建对象。')}><SfProjectMessage id="/source_b8046dd868e04bde76780992" /></button>
+        }, new SfFeedbackText("/source_4983d3560b3d1a8c4bf1dc16", '提案已保存，请审阅本版本并分别确认。尚未创建对象。'))}><SfProjectMessage id="/source_b8046dd868e04bde76780992" /></button>
       </fieldset>}
-      {page.canClose && !page.hasUnadoptedEntityModelRequest && <button disabled={disabled} onClick={() => void act(() => closeTtrpgOpenEntityDeskV1({ ...input(), submissionKey: crypto.randomUUID() }), '本次咨询窗口已结束，原结果与已创建对象保留。')}><SfProjectMessage id="/source_db5243a2eaca70592f407e3f" /></button>}
+      {page.canClose && !page.hasUnadoptedEntityModelRequest && <button disabled={disabled} onClick={() => void act(() => closeTtrpgOpenEntityDeskV1({ ...input(), submissionKey: crypto.randomUUID() }), new SfFeedbackText("/source_a6f184a8ceb8273519beb1c0", '本次咨询窗口已结束，原结果与已创建对象保留。'))}><SfProjectMessage id="/source_db5243a2eaca70592f407e3f" /></button>}
       {page.canClose && page.hasUnadoptedEntityModelRequest && <p><SfProjectMessage id="/source_a90fbaed53533b0365affdfd" /></p>}
     </>}
     {pending && <section aria-label={sfProjectCopy.text("/source_d861efdd48833a1495eeedaa")}><h3>{pending.originalHost ? <SfProjectMessage2 id="/source_5f4d43aeb5c67af8952f8477" /> : <SfProjectMessage2 id="/source_a64b50adeb9f6a6893368bb9" />}</h3>
@@ -104,11 +106,11 @@ const kinds = { actor: 'NPC', location: sfDisplayCopy.text("/source_55b8aaed71d1
       <p><SfProjectMessage id="/source_d9329dfb48727992d52cf41a" params={{p0: (pending.approved), p1: (pending.required), p2: (pending.rejected ? getSfHelperCopy().text("/source_332cc0a8b172c20450843e6a") : getSfHelperCopy().text("/source_a644a25b8b0400af2f114f0a"))}} /></p>
       <label><SfProjectMessage id="/source_2846de53b4b339e57dd7055f" params={{p0: (<input type="checkbox" checked={reviewed} disabled={disabled || !pending.canConfirm} onChange={e => setReviewed(e.target.checked)} />)}} /></label>
       {pending.approvals.map(a => <div key={a.actorKey}><p>{a.name}：{a.decision === 'approve' ? <SfProjectMessage2 id="/source_5961a7938f9180c983166d6a" /> : a.decision === 'reject' ? <SfProjectMessage3 id="/source_690ca23caf06204ab313a9c1" /> : <SfProjectMessage2 id="/source_803aed43a6c2e9e63808a55e" />}</p>{!a.decision && <>
-        <button disabled={disabled || !reviewed || !pending.canConfirm} onClick={() => void act(() => confirmTtrpgOpenEntityDeskV1({ ...input(), operationKey: pending.operationKey, planHash: pending.planHash, actorKey: a.actorKey, decision: 'approve', review: 'reviewed-this-plan' }), '本人的同意已保存。')}><SfProjectMessage id="/source_afcc66662692b51e82723954" params={{p0: (a.name)}} /></button>
-        <button disabled={disabled || !reviewed || !pending.canConfirm} onClick={() => void act(() => confirmTtrpgOpenEntityDeskV1({ ...input(), operationKey: pending.operationKey, planHash: pending.planHash, actorKey: a.actorKey, decision: 'reject', review: 'reviewed-this-plan' }), '本人的拒绝已保存，不会创建该计划。')}><SfProjectMessage id="/source_77a22602ab00af838b528e97" params={{p0: (a.name)}} /></button>
+        <button disabled={disabled || !reviewed || !pending.canConfirm} onClick={() => void act(() => confirmTtrpgOpenEntityDeskV1({ ...input(), operationKey: pending.operationKey, planHash: pending.planHash, actorKey: a.actorKey, decision: 'approve', review: 'reviewed-this-plan' }), new SfFeedbackText("/source_4dd563a86f3eddedc9e214c8", '本人的同意已保存。'))}><SfProjectMessage id="/source_afcc66662692b51e82723954" params={{p0: (a.name)}} /></button>
+        <button disabled={disabled || !reviewed || !pending.canConfirm} onClick={() => void act(() => confirmTtrpgOpenEntityDeskV1({ ...input(), operationKey: pending.operationKey, planHash: pending.planHash, actorKey: a.actorKey, decision: 'reject', review: 'reviewed-this-plan' }), new SfFeedbackText("/source_99c0b0098f88c72b8d669868", '本人的拒绝已保存，不会创建该计划。'))}><SfProjectMessage id="/source_77a22602ab00af838b528e97" params={{p0: (a.name)}} /></button>
       </>}</div>)}
-      {pending.originalHost && <button disabled={disabled || !pending.canMaterialize} onClick={() => void act(() => materializeTtrpgOpenEntityDeskV1({ ...input(), operationKey: pending.operationKey, planHash: pending.planHash, decision: 'create-this-confirmed-plan' }), '本次对象已创建并保存，可以在后续规则行动中使用。')}><SfProjectMessage id="/source_4ea8f29a3a96ad86283fd54f" /></button>}
-      {pending.canDispose && <><label><SfProjectMessage id="/source_0615d61dc3ee6621ee70c3c8" params={{p0: (<input aria-label={sfProjectCopy.text("/source_ee3f97493323016b88fb9ece")} maxLength={2000} value={reason} onChange={e => setReason(e.target.value)} />)}} /></label><button disabled={disabled || !reason.trim()} onClick={() => void act(() => disposeTtrpgOpenEntityDeskV1({ ...input(), operationKey: pending.operationKey, planHash: pending.planHash, reason }), '计划已放弃，没有创建对象。')}><SfProjectMessage id="/source_9a2adc91a9d80f4d45ef99ca" /></button></>}
+      {pending.originalHost && <button disabled={disabled || !pending.canMaterialize} onClick={() => void act(() => materializeTtrpgOpenEntityDeskV1({ ...input(), operationKey: pending.operationKey, planHash: pending.planHash, decision: 'create-this-confirmed-plan' }), new SfFeedbackText("/source_6b954f2eeeec79ae87ea405d", '本次对象已创建并保存，可以在后续规则行动中使用。'))}><SfProjectMessage id="/source_4ea8f29a3a96ad86283fd54f" /></button>}
+      {pending.canDispose && <><label><SfProjectMessage id="/source_0615d61dc3ee6621ee70c3c8" params={{p0: (<input aria-label={sfProjectCopy.text("/source_ee3f97493323016b88fb9ece")} maxLength={2000} value={reason} onChange={e => setReason(e.target.value)} />)}} /></label><button disabled={disabled || !reason.trim()} onClick={() => void act(() => disposeTtrpgOpenEntityDeskV1({ ...input(), operationKey: pending.operationKey, planHash: pending.planHash, reason }), new SfFeedbackText("/source_b75ae3325224fd9191a40e1e", '计划已放弃，没有创建对象。'))}><SfProjectMessage id="/source_9a2adc91a9d80f4d45ef99ca" /></button></>}
     </section>}
     {Boolean(page?.entities.length) && <section aria-label={sfProjectCopy.text("/source_06abe08e8d1df2ac1e94cb11")}><h3><SfProjectMessage id="/source_240d84e9a34c6bc151a0c84b" /></h3>{page!.entities.map(e => <p key={e.key}>{kinds[e.kind]}：{e.name}{e.active ? '' : <SfProjectMessage2 id="/source_ed66e05136912bd4b424aa2e" />}</p>)}</section>}
   </details>

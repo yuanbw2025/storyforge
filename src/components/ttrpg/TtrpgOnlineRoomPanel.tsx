@@ -1,3 +1,4 @@
+import {ProjectCopyText as SfFeedbackText, captureProjectCopyParameter as captureSfFeedbackParameter} from "../../i18n/project-copy-value"
 import {getProjectCopy as getSfInitialCopy} from "../../i18n/project-copy-browser"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
@@ -268,7 +269,7 @@ export default function TtrpgOnlineRoomPanel(props: {
           }
         } catch (cause) {
           if (stopped || controller.signal.aborted) return;
-          setError(`实时同步暂时中断：${displayError(cause)}；正在重试。`);
+          setError(((sfFeedbackP0: ReturnType<typeof captureSfFeedbackParameter>) => new SfFeedbackText("/source_c24d0e4e75ff0cfb215a23d7", `实时同步暂时中断：${sfFeedbackP0}；正在重试。`, {p0: sfFeedbackP0}))(captureSfFeedbackParameter(displayError(cause))));
           const code =
             cause && typeof cause === "object" && "code" in cause
               ? String(cause.code)

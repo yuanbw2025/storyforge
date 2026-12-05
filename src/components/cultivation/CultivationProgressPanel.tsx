@@ -1,3 +1,4 @@
+import {ProjectCopyText as SfFeedbackText, captureProjectCopyParameter as captureSfFeedbackParameter} from "../../i18n/project-copy-value"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
@@ -119,7 +120,7 @@ const TRANSITION_LABELS = {
         setExtractRunId(pending.snapshot.run.id)
         setSelectedChapterId(pending.candidate.chapterId)
         setSelectedCandidates(new Set(pending.candidate.events.map((_, index) => index)))
-        setMessage(`已恢复 ${pending.candidate.events.length} 条待确认修炼候选；没有重复调用模型。`)
+        setMessage(((sfFeedbackP0: ReturnType<typeof captureSfFeedbackParameter>) => new SfFeedbackText("/source_5f251572e568e9494c97b76e", `已恢复 ${sfFeedbackP0} 条待确认修炼候选；没有重复调用模型。`, {p0: sfFeedbackP0}))(captureSfFeedbackParameter(pending.candidate.events.length)))
         return
       }
       const recoverable = await readRecoverableCultivationProgressExtractionRunV1({ scope })
@@ -225,8 +226,8 @@ const TRANSITION_LABELS = {
       setSelectionFrozen(false)
       setResumeAdoption(false)
       setMessage(generated.candidate.events.length
-        ? `发现 ${generated.candidate.events.length} 条严格证据候选；可取消不采纳项后批次确认。`
-        : '没有发现可可靠确认的境界变化；确认空批次即可留下完整审计回执。')
+        ? ((sfFeedbackP0: ReturnType<typeof captureSfFeedbackParameter>) => new SfFeedbackText("/source_68b8ab78f631778998b3f618", `发现 ${sfFeedbackP0} 条严格证据候选；可取消不采纳项后批次确认。`, {p0: sfFeedbackP0}))(captureSfFeedbackParameter(generated.candidate.events.length))
+        : new SfFeedbackText("/source_dd836a415799e5952aa02cad", '没有发现可可靠确认的境界变化；确认空批次即可留下完整审计回执。'))
     } catch (error) {
       setMessage(preserveSfProjectMessage(error, error instanceof Error ? error.message : new SfProjectCopyText("/source_304b75c2c7f55425697289c4", '分析失败')))
       const scope = await resolveScopeLike(project.id)
@@ -235,7 +236,7 @@ const TRANSITION_LABELS = {
         setExtractCandidate(pending.candidate)
         setExtractRunId(pending.snapshot.run.id)
         setSelectedCandidates(new Set(pending.candidate.events.map((_, index) => index)))
-        setMessage(`已恢复 ${pending.candidate.events.length} 条待确认修炼候选；没有重复调用模型。`)
+        setMessage(((sfFeedbackP0: ReturnType<typeof captureSfFeedbackParameter>) => new SfFeedbackText("/source_5f251572e568e9494c97b76e", `已恢复 ${sfFeedbackP0} 条待确认修炼候选；没有重复调用模型。`, {p0: sfFeedbackP0}))(captureSfFeedbackParameter(pending.candidate.events.length)))
       } else {
         const recoverable = await readRecoverableCultivationProgressExtractionRunV1({ scope }).catch(() => null)
         if (recoverable?.safeToResume && recoverable.candidate && recoverable.adoptionPending) {
@@ -272,7 +273,7 @@ const TRANSITION_LABELS = {
       setSelectedCandidates(new Set())
       setSelectionFrozen(false)
       setResumeAdoption(false)
-      setMessage(`已原子写入 ${result.written} 条修炼历程并完成终验。`)
+      setMessage(((sfFeedbackP0: ReturnType<typeof captureSfFeedbackParameter>) => new SfFeedbackText("/source_5d6b2f00216aa78e26955a65", `已原子写入 ${sfFeedbackP0} 条修炼历程并完成终验。`, {p0: sfFeedbackP0}))(captureSfFeedbackParameter(result.written)))
     } catch (error) {
       setMessage(preserveSfProjectMessage(error, error instanceof Error ? error.message : new SfProjectCopyText("/source_c33f6fccc13f5d853b8b84c4", '确认失败')))
       const scope = await resolveScopeLike(project.id)

@@ -1,3 +1,4 @@
+import {ProjectCopyText as SfFeedbackText, captureProjectCopyParameter as captureSfFeedbackParameter} from "../../i18n/project-copy-value"
 import { useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
@@ -75,7 +76,7 @@ export default function KnowledgeLedgerPanel({ project, onShowFacts }: {
       sourceChapterId: sourceChapterId ? Number(sourceChapterId) : null,
       sourceQuote: '',
     }])
-    setMessage(result.written ? '已加入待确认候选。' : `未写入（跳过 ${result.skipped} 条），请检查重复项或字段。`)
+    setMessage(result.written ? new SfFeedbackText("/source_866b72ccad32128a58e29194", '已加入待确认候选。') : ((sfFeedbackP0: ReturnType<typeof captureSfFeedbackParameter>) => new SfFeedbackText("/source_8bfe86463ef4e30997bf0325", `未写入（跳过 ${sfFeedbackP0} 条），请检查重复项或字段。`, {p0: sfFeedbackP0}))(captureSfFeedbackParameter(result.skipped)))
     if (result.written) {
       setKnowledgeKey('')
       setStatement('')

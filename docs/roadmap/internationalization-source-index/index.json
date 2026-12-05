@@ -1,6 +1,6 @@
 {
   "schema": "storyforge-i18n-source-index.v1",
-  "head": "9c607930a58857999f6a6f7fc1769b069bcfcc9a",
+  "head": "87706d328d62ce5d3fd80c254a2377f8224a5baf",
   "sourceState": "working-copy-content-hashes",
   "inventoryBaseHead": "0b9ff1f1afab5657c43c579e48298901bbf7a966",
   "phase": "binding-unbound-source-table",
@@ -8,19 +8,20 @@
   "pendingCatalog": "domain:project-source",
   "positionUnits": "one-based UTF-16; hanSpans=[line,[[column,length,optional encoding]]]",
   "summary": {
-    "files": 26352,
+    "files": 26356,
     "chineseFiles": 14639,
     "projectFilesWithOccurrences": 2675,
     "occurrences": 78442,
     "newTableRows": 62015,
-    "reusedOccurrences": 43705,
+    "reusedOccurrences": 43839,
     "parseErrorFiles": 0,
-    "bindingReviewOccurrences": 40799,
-    "boundTableLookupOccurrences": 37643,
+    "bindingReviewOccurrences": 35318,
+    "boundTableLookupOccurrences": 37777,
+    "boundDocumentProjectionOccurrences": 5347,
     "sourceRowsNotInMaster": 0,
     "sourceRowsMissingTranslationCells": 0,
     "englishSourceOccurrences": 6102,
-    "retainedCodeTokens": 69793,
+    "retainedCodeTokens": 70061,
     "localeRuleReviewTokens": 876,
     "uncollectedHanLines": 0,
     "uncollectedHanSpans": 0,
@@ -32,6 +33,38 @@
     "unclassifiedMediaFiles": 0,
     "reusedSourceReviewFiles": 161,
     "mediaOrArchiveReviewFiles": 202
+  },
+  "projectionProofs": {
+    "documents": {
+      "manifest": "website-docs/.vitepress/i18n-source-manifest.json",
+      "manifestHash": "ec0bf0f9d4f13e4ada3de014f449b4b85b71ca832c885fb82359e12a41e4031d",
+      "generatorHash": "c1dc885344ffd381a69383e2270e262a8ee6d5aec1f89d66ab5c4076b1bdeede",
+      "locales": [
+        "zh-CN",
+        "en",
+        "fr",
+        "de",
+        "it",
+        "es"
+      ],
+      "canonicalFiles": 131,
+      "canonicalBindings": 5347,
+      "sourcePages": 136,
+      "translatedPages": 680,
+      "validation": {
+        "script": "scripts/i18n/project-documents.mjs",
+        "args": [
+          "--check"
+        ]
+      },
+      "scope": {
+        "host": "documentation",
+        "applicationAccepted": false,
+        "clientsAccepted": false,
+        "playersAccepted": false,
+        "wholeProjectAccepted": false
+      }
+    }
   },
   "areas": [
     "ai-context-governance",

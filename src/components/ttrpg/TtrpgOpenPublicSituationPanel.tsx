@@ -1,3 +1,4 @@
+import {ProjectCopyText as SfFeedbackText} from "../../i18n/project-copy-value"
 import {getProjectCopy as getSfInitialCopy} from "../../i18n/project-copy-browser"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
@@ -41,7 +42,7 @@ export default function TtrpgOpenPublicSituationPanel(props: { input: TtrpgOpenS
   useEffect(() => { setIncludeRuntimeEntities(false) }, [input])
   const act = (job: () => Promise<string | void>, success?: string) => props.perform(async () => {
     setError(''); setNotice('')
-    try { const result = await job(); if (live.current) setNotice(result ?? success ?? '进度已更新。') }
+    try { const result = await job(); if (live.current) setNotice(result ?? success ?? new SfFeedbackText("/source_d79c115284fb0dc061668511", '进度已更新。')) }
     catch (cause) { if (live.current) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : new SfProjectCopyText("/source_f58560e4c9c3dd077ba3a718", '本次操作尚未完成，请保留原记录。'))) }
     finally { if (live.current) await load() }
   })

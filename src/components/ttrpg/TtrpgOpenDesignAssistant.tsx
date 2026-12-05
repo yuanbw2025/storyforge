@@ -1,3 +1,4 @@
+import {ProjectCopyText as SfFeedbackText, captureProjectCopyParameter as captureSfFeedbackParameter} from "../../i18n/project-copy-value"
 import {getLang as getSfDisplayLocale} from "../../i18n"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
@@ -144,7 +145,7 @@ const statusLabels: Record<string, string> = { planned: sfDisplayCopy.text("/sou
       selection, confirmedFactKeys: confirmed, confirmation: 'confirm-design-selection-v1' })
     if (!live.current) return
     setAdoption(result.adoption); clearPending()
-    setNotice(result.receiptPending ? '设计已保存，终态回执待补齐。请使用补回执，避免重复保存。' : '所选设计已保存到本作品的开放草稿。')
+    setNotice(result.receiptPending ? new SfFeedbackText("/source_14f211fe794f6d01fc93db72", '设计已保存，终态回执待补齐。请使用补回执，避免重复保存。') : new SfFeedbackText("/source_d5607cd6800ab0cea186fac9", '所选设计已保存到本作品的开放草稿。'))
     await onAdopted()
   })
   const canAdopt = !!review?.adoptionAllowed && review.current && review.runStatus === 'awaiting_confirmation' && !!composition.value && !adoption && !hasUnsavedEdits && !requestDirty
@@ -207,15 +208,15 @@ const statusLabels: Record<string, string> = { planned: sfDisplayCopy.text("/sou
     {adoption && <section role="status"><p><SfProjectMessage id="/source_a1b90e6627c6561d519253b9" params={{p0: (adoption.targetRevision)}} /></p>
       {selectedRun?.status !== 'completed' && <button className="lf-action" type="button" disabled={busy || loading} onClick={() => void act(async () => {
         const result = await design.reconcileTtrpgOpenAuthoringDesignAdoptionV1({ scope, runId: adoption.runId })
-        if (live.current) setNotice(result.receiptPending ? `草稿已保存，回执仍待补齐：${result.terminalError}` : '原采纳回执已补齐；保留作者之后的修改。')
+        if (live.current) setNotice(result.receiptPending ? ((sfFeedbackP0: ReturnType<typeof captureSfFeedbackParameter>) => new SfFeedbackText("/source_86e11efe1ba62ba6816a5d22", `草稿已保存，回执仍待补齐：${sfFeedbackP0}`, {p0: sfFeedbackP0}))(captureSfFeedbackParameter(result.terminalError)) : new SfFeedbackText("/source_42b2a008883300c9ee1194d8", '原采纳回执已补齐；保留作者之后的修改。'))
       })}><SfProjectMessage id="/source_5582e2c136df23087ef8f51b" /></button>}</section>}
     {selectedRun && !terminal.has(selectedRun.status) && !adoption && <fieldset disabled={busy || loading}>
       {(['paused', 'recovering', 'running'].includes(selectedRun.status) || review?.handoffPending) && <><p><SfProjectMessage id="/source_2d7e4db755b02887514b1632" /></p>
         <button className="lf-action" type="button" onClick={() => void act(async () => {
           const result = await design.recoverTtrpgOpenDesignOriginalReceiptV1({ scope, runId: selectedRun.id })
-          if (live.current) setNotice(result.candidate ? `已从原回答恢复候选，没有重新请求模型。${result.handoffPending ? '本机副本交接待核对，原回答已保存。' : ''}`
-            : result.status === 'accepted' || result.status === 'running' ? '原本机请求仍在执行，请稍后明确刷新；没有重发。'
-              : '原本机请求未完整成功，原回执及部分回答已保留；没有生成候选或重发。')
+          if (live.current) setNotice(result.candidate ? ((sfFeedbackP0: ReturnType<typeof captureSfFeedbackParameter>) => new SfFeedbackText("/source_cc2f5be6bb6a22197dba1dfd", `已从原回答恢复候选，没有重新请求模型。${sfFeedbackP0}`, {p0: sfFeedbackP0}))(captureSfFeedbackParameter(result.handoffPending ? new SfFeedbackText("/source_8e83be43ec6ffc91b37159d4", '本机副本交接待核对，原回答已保存。') : ''))
+            : result.status === 'accepted' || result.status === 'running' ? new SfFeedbackText("/source_01a9695c2567e65dc0e76943", '原本机请求仍在执行，请稍后明确刷新；没有重发。')
+              : new SfFeedbackText("/source_f25546515b32037f2f694443", '原本机请求未完整成功，原回执及部分回答已保留；没有生成候选或重发。'))
         })}><SfProjectMessage id="/source_99af075f6f3afe829b2a96a3" /></button></>}
       {['paused', 'running', 'recovering'].includes(selectedRun.status) && <label><SfProjectMessage id="/source_9d88cb21a17c3c8f8ea4d47b" params={{p0: (<input type="checkbox" checked={unknownAck} onChange={event => setUnknownAck(event.target.checked)}/>)}} /></label>}
       <button className="lf-action" type="button" disabled={['paused', 'running', 'recovering'].includes(selectedRun.status) && !unknownAck} onClick={() => void act(async () => {

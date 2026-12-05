@@ -1,3 +1,5 @@
+import {ProjectCopyText as SfFeedbackText} from "../../i18n/project-copy-value"
+import type {ProjectUiMessage as SfFeedbackMessage} from "../../i18n/project-message-state"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
@@ -59,7 +61,7 @@ const statuses = { authorized: sfDisplayCopy.text("/source_e4423e7b75968f3c218d4
     if (!candidate?.candidateHash || previousCandidate.current === candidate.candidateHash) return
     previousCandidate.current = candidate.candidateHash; setChoices({}); setInterpretation(''); setReason(''); setReviewed(false); setRetry(null)
   }, [candidate?.candidateHash])
-  const act = (job: () => Promise<unknown>, success: string) => props.perform(async () => {
+  const act = (job: () => Promise<unknown>, success: SfFeedbackMessage) => props.perform(async () => {
     if (lock.current || !owns()) return
     lock.current = true; stopped.current = false; setWorking(true); setError(''); setNotice('')
     try { await job(); if (owns() && !stopped.current) { setNotice(success); setReviewed(false) } }
@@ -84,7 +86,7 @@ const statuses = { authorized: sfDisplayCopy.text("/source_e4423e7b75968f3c218d4
       if (controller.current === abort) controller.current = null
       if (owns()) { activeRequest.current = null; setSending(false); setAllowed(false) }
     }
-  }, '原共同回答已保存为候选；请逐项审阅，事实尚未自动确认。')
+  }, new SfFeedbackText("/source_f6716caffa7454d4ef8a5bfa", '原共同回答已保存为候选；请逐项审阅，事实尚未自动确认。'))
   const stop = async () => {
     if (stopLock.current || !activeRequest.current || !owns()) return
     const abort = controller.current; stopLock.current = true; setStopping(true); setError('')
@@ -104,7 +106,7 @@ const statuses = { authorized: sfDisplayCopy.text("/source_e4423e7b75968f3c218d4
       interpretationReason: interpretation === 'reject' ? reason.trim() : null, decision: 'reviewed-this-original-common-oracle-candidate',
       choices: facts!.map(row => ({ proposalIndex: row.index, decision: choices[row.index].decision as 'adopt' | 'discard', reason: choices[row.index].decision === 'discard' ? choices[row.index].reason.trim() : null })) }
     setRetry({ owner, value })
-    return act(async () => { await review(value); if (owns()) setRetry(null) }, '共同解释及逐项决定已保存；只有明确采用的事实进入本局。')
+    return act(async () => { await review(value); if (owns()) setRetry(null) }, new SfFeedbackText("/source_afc23ca315e009c2b4a8e25e", '共同解释及逐项决定已保存；只有明确采用的事实进入本局。'))
   }
   if (!page && !(pageOwner.current === owner && error) && !sending && !originalReview) return null
   const displayedFacts = candidate?.facts ?? request?.review?.facts
@@ -141,7 +143,7 @@ const statuses = { authorized: sfDisplayCopy.text("/source_e4423e7b75968f3c218d4
       {request.historicalResponse && <details aria-label={sfProjectCopy.text("/source_aa04d992e4e1f68aa38bf599")}><summary><SfProjectMessage id="/source_50b9272c36625bb6037029d2" /></summary><pre>{request.historicalResponse.text}</pre><p><SfProjectMessage id="/source_239c1c862fa758564f72cbbf" /></p></details>}
       {request.archived && <p><SfProjectMessage id="/source_5ac42959fd7e5d23b4bb7ba9" /></p>}
       {request.canResume && <button disabled={disabled} onClick={() => void send(true)}><SfProjectMessage id="/source_477fbcaf4933f3ce551afcb6" /></button>}
-      {(request.canRepairResponse || request.canRepairReview || request.canRepairStop) && <button disabled={disabled} onClick={() => void act(() => repair({ ...input(), requestKey: request.requestKey }), '原共同回执已核对补齐，没有重新发送。')}><SfProjectMessage id="/source_55ca562a88ce33e55ceac466" /></button>}
+      {(request.canRepairResponse || request.canRepairReview || request.canRepairStop) && <button disabled={disabled} onClick={() => void act(() => repair({ ...input(), requestKey: request.requestKey }), new SfFeedbackText("/source_36ee51aa74ec19b711538e82", '原共同回执已核对补齐，没有重新发送。'))}><SfProjectMessage id="/source_55ca562a88ce33e55ceac466" /></button>}
       {(candidate || request.review) && <section aria-label={sfProjectCopy.text("/source_3f86e710ce985d54aec14405")}><h4><SfProjectMessage id="/source_569593ac6924386a1a031248" /></h4><p>{candidate?.interpretation ?? request.review?.interpretation ?? <SfProjectMessage2 id="/source_d904365a9862776e55e9d7bb" />}</p>
         {displayedFacts?.map(row => <article key={row.index}><h4><SfProjectMessage id="/source_6d1c55ded08764ccc99e8d85" params={{p0: (row.index + 1)}} /></h4><p>{row.detail}</p><p>{row.subject} · {row.predicate}{row.object ? ` · ${row.object}` : ''}：{row.value}</p>
           <p><SfProjectMessage id="/source_ff510e2ce871389353158906" params={{p0: (audiences[row.audience]), p1: (row.recipients.length ? `（${row.recipients.join('、')}）` : ''), p2: (row.sources.join('；') || getSfHelperCopy().text("/source_dd5f35b784528072afcfd1d9"))}} /></p>
@@ -166,11 +168,11 @@ const statuses = { authorized: sfDisplayCopy.text("/source_e4423e7b75968f3c218d4
       </section>}
       {request.review && <p><SfProjectMessage id="/source_f9c6d9555a6ed41143010de0" params={{p0: (request.review.interpretationDecision === 'accept' ? getSfHelperCopy().text("/source_4a1be00a50b7bae8f03e96c8") : getSfHelperCopy().text("/source_1623d1c8727acd2c96607a08")), p1: (request.review.adoptedCount), p2: (request.review.interpretationReason)}} /></p>}
       {!request.review && request.confirmedFactDetails.map((detail, index) => <p key={index}><SfProjectMessage id="/source_d2b6dc8d4161b1193a777560" params={{p0: (detail)}} /></p>)}
-      {request.canFinish && !sending && <button disabled={disabled || Boolean(originalReview)} onClick={() => void act(() => finish({ ...input(), requestKey: request.requestKey, decision: 'discard-this-common-oracle-request-and-close-window' }), '原共同候选已明确放弃，窗口已结束；回答和费用保留。')}><SfProjectMessage id="/source_072296a895e3f10b29b7d019" /></button>}
-      {request.canCloseReviewed && !sending && <button disabled={disabled} onClick={() => void act(() => close({ ...input(), requestKey: request.requestKey, decision: 'close-this-reviewed-common-oracle-window' }), '原共同事实窗口已结束，已确认事实保持。')}><SfProjectMessage id="/source_8a7941ec776087e95356502f" /></button>}
-      {request.canArchive && !sending && <button disabled={disabled} onClick={() => void act(() => archive({ ...input(), requestKey: request.requestKey, decision: 'archive-this-unresumable-common-oracle-window' }), '原共同请求已明确归档，窗口已结束；历史与费用保持。')}><SfProjectMessage id="/source_23d322839a784e410446a3fc" /></button>}
+      {request.canFinish && !sending && <button disabled={disabled || Boolean(originalReview)} onClick={() => void act(() => finish({ ...input(), requestKey: request.requestKey, decision: 'discard-this-common-oracle-request-and-close-window' }), new SfFeedbackText("/source_b8c2742391754eec325c541e", '原共同候选已明确放弃，窗口已结束；回答和费用保留。'))}><SfProjectMessage id="/source_072296a895e3f10b29b7d019" /></button>}
+      {request.canCloseReviewed && !sending && <button disabled={disabled} onClick={() => void act(() => close({ ...input(), requestKey: request.requestKey, decision: 'close-this-reviewed-common-oracle-window' }), new SfFeedbackText("/source_822befbdce84de78507ed130", '原共同事实窗口已结束，已确认事实保持。'))}><SfProjectMessage id="/source_8a7941ec776087e95356502f" /></button>}
+      {request.canArchive && !sending && <button disabled={disabled} onClick={() => void act(() => archive({ ...input(), requestKey: request.requestKey, decision: 'archive-this-unresumable-common-oracle-window' }), new SfFeedbackText("/source_802633ed9eb4ed7a44298f34", '原共同请求已明确归档，窗口已结束；历史与费用保持。'))}><SfProjectMessage id="/source_23d322839a784e410446a3fc" /></button>}
     </section>}
-    {originalReview && <aside><p><SfProjectMessage id="/source_17ad923f593a8a48b975f86f" /></p><button disabled={disabled} onClick={() => void act(async () => { await review(originalReview); if (owns()) setRetry(null) }, '原共同审阅已核对完成。')}><SfProjectMessage id="/source_eb2bf2d8ef968e4e202f4a24" /></button>
+    {originalReview && <aside><p><SfProjectMessage id="/source_17ad923f593a8a48b975f86f" /></p><button disabled={disabled} onClick={() => void act(async () => { await review(originalReview); if (owns()) setRetry(null) }, new SfFeedbackText("/source_54cc5f7ee1c402a9e839b6be", '原共同审阅已核对完成。'))}><SfProjectMessage id="/source_eb2bf2d8ef968e4e202f4a24" /></button>
       {request?.canReview && <button disabled={disabled} onClick={() => { setRetry(null); setReviewed(false); setNotice(new SfProjectCopyText("/source_2bf139e3b2d521df3cd06c2f", '原候选尚未确认，请重新核对全部决定。')) }}><SfProjectMessage id="/source_0c57b23697e07fd88cec1b72" /></button>}
     </aside>}
   </details>

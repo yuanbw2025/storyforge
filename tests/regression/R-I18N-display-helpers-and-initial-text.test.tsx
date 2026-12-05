@@ -45,13 +45,22 @@ it('initializes shipped form text in English and retains entered text and contro
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value')!.set!.call(inputs[0],authorText)
     inputs[0].dispatchEvent(new Event('input',{bubbles:true}))
   })
+  await act(async()=>host.querySelectorAll('button')[0].click())
+  expect(checkpoint).toHaveBeenCalledExactlyOnceWith(authorText)
+  const notice=host.querySelector('[role="status"]')!
+  expect(notice).toBeTruthy()
+  expect(notice.textContent).not.toMatch(/\p{Script=Han}/u)
+  const englishNotice=notice.textContent
   const branchText=inputs[1].value,caption=inputs[0].getAttribute('aria-label')
   await act(async()=>{await changeLanguage('de')})
   expect(host.querySelectorAll('input')[0]).toBe(inputs[0])
   expect(inputs[0].value).toBe(authorText)
   expect(inputs[1].value).toBe(branchText)
   expect(inputs[0].getAttribute('aria-label')).not.toBe(caption)
-  expect(checkpoint).not.toHaveBeenCalled();expect(branch).not.toHaveBeenCalled();expect(restore).not.toHaveBeenCalled()
+  expect(host.querySelector('[role="status"]')).toBe(notice)
+  expect(notice.textContent).not.toBe(englishNotice)
+  expect(notice.textContent).not.toMatch(/\p{Script=Han}/u)
+  expect(checkpoint).toHaveBeenCalledOnce();expect(branch).not.toHaveBeenCalled();expect(restore).not.toHaveBeenCalled()
 })
 
 it('localizes the outline title and mode descriptions while keeping the original mode identity and confirmation',async()=>{

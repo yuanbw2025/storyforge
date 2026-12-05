@@ -1,3 +1,4 @@
+import {ProjectCopyText as SfFeedbackText, captureProjectCopyParameter as captureSfFeedbackParameter} from "../../i18n/project-copy-value"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectCopy as useSfDisplayCopy2 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
@@ -126,7 +127,7 @@ const labels: Record<string, string> = { completed: sfDisplayCopy2.text("/source
         <button className="sf-button sf-button-secondary" disabled={busy || disabled} onClick={() => void act(() => reload(task.snapshot.run.id))}><SfProjectMessage id="/source_b2786a12592cc5e796da4997" /></button>
         <button className="sf-button sf-button-primary" disabled={busy || disabled || state !== 'completed' || unavailable || Boolean(sealed)} onClick={() => void act(async () => {
           const revision = await sealNarrativeCompilationTaskV1({ scope, runId: task.snapshot.run.id, label, parentRevisionId: comparisonParent })
-          setMessage(`已冻结为修订 ${revision.revision}。发布版本仍需单独确认。`)
+          setMessage(((sfFeedbackP0: ReturnType<typeof captureSfFeedbackParameter>) => new SfFeedbackText("/source_8cf52668d70d0f5e149cd5a3", `已冻结为修订 ${sfFeedbackP0}。发布版本仍需单独确认。`, {p0: sfFeedbackP0}))(captureSfFeedbackParameter(revision.revision)))
           await onSealed(revision)
         })}><SfProjectMessage id="/source_3e28b227445f6d46ffc4b265" /></button>
       </div>

@@ -1,3 +1,4 @@
+import {ProjectCopyText as SfFeedbackText} from "../../i18n/project-copy-value"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import {useTranslation as useSfHelperLocale} from "../../i18n"
 import { ProjectCopyMessage as SfProjectMessage5 } from "../../i18n/project-copy-react"
@@ -301,7 +302,7 @@ export default function CreativeReliabilityEvalPanel() {
     } catch (cause) {
       const message = cause instanceof Error ? cause.message : String(cause)
       setError(message === 'CREL_RUN_STOPPED'
-        ? '已在当前 API 调用完成并保存证据后停止；可以继续。'
+        ? new SfFeedbackText("/source_7a35390f71a7813b931f0914", '已在当前 API 调用完成并保存证据后停止；可以继续。')
         : message)
     } finally {
       setRunning(false)

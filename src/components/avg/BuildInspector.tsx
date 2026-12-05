@@ -1,3 +1,4 @@
+import {ProjectCopyText as SfFeedbackText} from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage5 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage4, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy2 } from "../../i18n/project-copy-react"
@@ -161,8 +162,8 @@ const CUES: Record<string, string> = {
       setSelected(restored.narrative.nodes[0]?.key ?? "");
       setNotice(
         draft?.editorJson && draft.editorPreviewHash !== preview.previewHash
-          ? "旧编辑草稿属于先前版本；当前显示新版本，旧草稿仍保留在备份中。"
-          : "编辑会保存草稿；提交修订后，需再次明确开始制作与验收。",
+          ? new SfFeedbackText("/source_4960a1c233e164310672dc28", "旧编辑草稿属于先前版本；当前显示新版本，旧草稿仍保留在备份中。")
+          : new SfFeedbackText("/source_2297c988cc00ea2dd98928a3", "编辑会保存草稿；提交修订后，需再次明确开始制作与验收。"),
       );
       resolver = await createBuildProductMediaResolver({
         scope,

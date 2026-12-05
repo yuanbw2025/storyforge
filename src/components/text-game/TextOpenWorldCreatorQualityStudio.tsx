@@ -1,3 +1,5 @@
+import {ProjectCopyText as SfFeedbackText} from "../../i18n/project-copy-value"
+import type {ProjectUiMessage as SfFeedbackMessage} from "../../i18n/project-message-state"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
@@ -281,7 +283,7 @@ const PLAYTEST_CRITERION_LABELS: Record<TextOpenWorldCreatorFullPlaytestCriterio
   const updateSaveSelectionReady = updateSourceSessionId != null
     && (updateSaveMode === 'continued-on-source-release' || updateMigratedSessionId != null)
 
-  const run = async (action: () => Promise<unknown>, success: string) => {
+  const run = async (action: () => Promise<unknown>, success: SfFeedbackMessage) => {
     setBusy(true)
     setError('')
     setNotice('')
@@ -307,7 +309,7 @@ const PLAYTEST_CRITERION_LABELS: Record<TextOpenWorldCreatorFullPlaytestCriterio
       humanChecks: grayboxChecks as TextOpenWorldCreatorGrayboxHumanChecksV1,
       authorNote: grayboxNote,
     })
-  }, '隔离灰盒试玩回执已冻结。')
+  }, new SfFeedbackText("/source_ec3bcb9f8701ad5fdae51a78", '隔离灰盒试玩回执已冻结。'))
 
   const confirmFullPlaytest = () => run(async () => {
     await recordTextOpenWorldCreatorFullPlaytestV1({
@@ -329,7 +331,7 @@ const PLAYTEST_CRITERION_LABELS: Record<TextOpenWorldCreatorFullPlaytestCriterio
       authorNote: playtestNote,
     })
     setReopenFullPlaytest(false)
-  }, '真人双结局完整试玩回执已冻结。')
+  }, new SfFeedbackText("/source_998ec0ddd336be91d8d9fbe2", '真人双结局完整试玩回执已冻结。'))
 
   const submitIssue = () => run(async () => {
     const created = await recordTextOpenWorldCreatorIssueV1({
@@ -351,7 +353,7 @@ const PLAYTEST_CRITERION_LABELS: Record<TextOpenWorldCreatorFullPlaytestCriterio
     setIssueActual('')
     setIssueStableKeys('')
     setIssueSourceExcluded(false)
-  }, '问题回执已保存并导出；当前Build的质量结论会重新计算。')
+  }, new SfFeedbackText("/source_5c5eaafd9f82eb25b8640991", '问题回执已保存并导出；当前Build的质量结论会重新计算。'))
 
   const waiveIssue = (receiptHash: string) => run(async () => {
     await waiveTextOpenWorldCreatorAdvisoryIssueV1({
@@ -359,7 +361,7 @@ const PLAYTEST_CRITERION_LABELS: Record<TextOpenWorldCreatorFullPlaytestCriterio
       issueReceiptHash: receiptHash, reason: issueWaivers[receiptHash] ?? '',
       confirmation: 'author-accepts-advisory-risk',
     })
-  }, '非阻断问题的软豁免已绑定原问题回执。')
+  }, new SfFeedbackText("/source_1486777e5047af3ba9275196", '非阻断问题的软豁免已绑定原问题回执。'))
 
   const finalizeQuality = () => run(async () => {
     await finalizeTextOpenWorldCreatorQualityV1({
@@ -370,13 +372,13 @@ const PLAYTEST_CRITERION_LABELS: Record<TextOpenWorldCreatorFullPlaytestCriterio
       humanChecks: qualityChecks as TextOpenWorldCreatorHumanQualityChecksV1,
       authorNote: qualityNote,
     })
-  }, '当前Build的发布质量结论已冻结。')
+  }, new SfFeedbackText("/source_fd9d8e87dd24857104457a7f", '当前Build的发布质量结论已冻结。'))
 
   const runCalibration = () => run(async () => {
     await recordTextOpenWorldCreatorCalibrationV1({
       scope: props.scope, productionId: props.productionId, buildId: props.buildId,
     })
-  }, '独立叙事、重复度、时长与成本校准回执已冻结。')
+  }, new SfFeedbackText("/source_1ece5b3388c100dcb35a23bd", '独立叙事、重复度、时长与成本校准回执已冻结。'))
 
   const recheckCalibration = () => run(async () => {
     if (!workspace?.calibrationReceipt) throw new SfProjectCopyError("/source_015857555f2498b63722342a", '当前没有可复核的独立评分')
@@ -384,7 +386,7 @@ const PLAYTEST_CRITERION_LABELS: Record<TextOpenWorldCreatorFullPlaytestCriterio
       scope: props.scope, productionId: props.productionId, buildId: props.buildId,
       reuseReceiptHash: workspace.calibrationReceipt.receiptHash,
     })
-  }, '已保留原模型评分并复核制作来源账本；没有新增模型请求。')
+  }, new SfFeedbackText("/source_78fde1e96e536539f35b1994", '已保留原模型评分并复核制作来源账本；没有新增模型请求。'))
 
   const confirmUpdateVerification = () => run(async () => {
     if (!workspace || updateSourceSessionId == null) return
@@ -409,7 +411,7 @@ const PLAYTEST_CRITERION_LABELS: Record<TextOpenWorldCreatorFullPlaytestCriterio
       humanChecks: updateChecks as TextOpenWorldCreatorUpdateVerificationHumanChecksV1,
       authorNote: updateNote,
     })
-  }, '修复版真人更新验证回执已冻结。')
+  }, new SfFeedbackText("/source_f338f8b97dbd8dc0ed9a5c05", '修复版真人更新验证回执已冻结。'))
 
   const disabled = props.disabled || busy
 
@@ -461,7 +463,7 @@ const PLAYTEST_CRITERION_LABELS: Record<TextOpenWorldCreatorFullPlaytestCriterio
           <p><SfProjectMessage id="/source_f7c575d909b6287a490f89bd" params={{p0: (calibrationFailures.length)}} /></p>
           <button type="button" disabled={disabled} className="mt-2 rounded border border-border px-3 py-2" onClick={() => void run(async () => {
             await downloadTextFile(JSON.stringify(calibrationFailures, null, 2), 'text-open-world-calibration-failures.json', 'application/json')
-          }, '校准失败响应已导出。')}><SfProjectMessage id="/source_3413bd2dcc64e770e32cc9e2" /></button>
+          }, new SfFeedbackText("/source_2a0b2a5844d0b3f1054138ed", '校准失败响应已导出。'))}><SfProjectMessage id="/source_3413bd2dcc64e770e32cc9e2" /></button>
           {calibrationFailures.map((failure, index) => <details key={`${index}:${failure.outputHash}`} className="mt-2">
             <summary><SfProjectMessage id="/source_c8c9866e53bc1f270d525b82" params={{p0: (index + 1), p1: (failure.provider), p2: (failure.model), p3: (failure.inputTokens ?? getSfHelperCopy().text("/source_f1632d9b47563ba85c183880")), p4: (failure.outputTokens ?? getSfHelperCopy().text("/source_f1632d9b47563ba85c183880"))}} /></summary>
             <pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap break-words">{failure.rawOutput}</pre>
@@ -526,7 +528,7 @@ const PLAYTEST_CRITERION_LABELS: Record<TextOpenWorldCreatorFullPlaytestCriterio
         <div className="mt-3 grid gap-2 md:grid-cols-2">{workspace.issues.map(issue => <article key={issue.receipt.receiptHash} className={`rounded border p-3 text-[10px] ${issue.blocksRelease ? 'border-error/30 bg-error/5' : 'border-success/30 bg-success/5'}`}>
           <span className="flex flex-wrap items-center justify-between gap-2"><strong>{issue.receipt.evidence.severity === 'blocking' ? <SfProjectMessage2 id="/source_6d363f5a1d8c52262ae57fdd" /> : <SfProjectMessage2 id="/source_d723643fbef88748656754db" />} · {CATEGORY_LABELS[issue.receipt.evidence.category]}</strong><code>{compactHash(issue.receipt.receiptHash)}</code></span>
           <p className="mt-2">{issue.receipt.evidence.summary}</p>
-          <div className="mt-2 flex flex-wrap gap-2"><button type="button" onClick={() => void run(() => downloadTextFile(portableTextOpenWorldCreatorIssueJsonV1(issue), `text-open-world-${issue.receipt.evidence.issueKey}.json`, 'application/json'), '复现回执已导出。')} className="flex items-center gap-1 text-accent underline"><SfProjectMessage id="/source_dc7b7528860aa056ed6c23ff" params={{p0: (<Download className="h-3 w-3" />)}} /></button></div>
+          <div className="mt-2 flex flex-wrap gap-2"><button type="button" onClick={() => void run(() => downloadTextFile(portableTextOpenWorldCreatorIssueJsonV1(issue), `text-open-world-${issue.receipt.evidence.issueKey}.json`, 'application/json'), new SfFeedbackText("/source_12d8dec5f22b61690506d95d", '复现回执已导出。'))} className="flex items-center gap-1 text-accent underline"><SfProjectMessage id="/source_dc7b7528860aa056ed6c23ff" params={{p0: (<Download className="h-3 w-3" />)}} /></button></div>
           {issue.receipt.evidence.severity === 'blocking' && <p className="mt-2 text-error"><SfProjectMessage id="/source_5bc4903880fd2f06c4827479" /></p>}
           {issue.receipt.evidence.severity === 'advisory' && !issue.waiver && <><textarea aria-label={sfProjectCopy2.text("/source_410c342e291477d0bd0f5e2e", {p0: (`${(issue.receipt.evidence.issueKey)}`)})} value={issueWaivers[issue.receipt.receiptHash] ?? ''} onChange={event => setIssueWaivers(current => ({ ...current, [issue.receipt.receiptHash]: event.target.value }))} maxLength={2000} className="mt-2 min-h-16 w-full rounded border border-border bg-bg-elevated p-2" placeholder={sfProjectCopy.text("/source_3902cc0280f7ddbb98d1c10b")} /><button type="button" disabled={disabled || (issueWaivers[issue.receipt.receiptHash] ?? '').trim().length < 20} onClick={() => void waiveIssue(issue.receipt.receiptHash)} className="mt-2 rounded border border-accent/40 px-3 py-1.5 text-accent disabled:opacity-40"><SfProjectMessage id="/source_66529fb9c3f2fea7cc54bac7" /></button></>}
           {issue.waiver && <p className="mt-2 text-success"><SfProjectMessage id="/source_72797d8bbccb0db3ade6f7a5" params={{p0: (issue.waiver.evidence.reason)}} /></p>}

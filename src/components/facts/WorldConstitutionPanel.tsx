@@ -1,3 +1,5 @@
+import {ProjectCopyText as SfFeedbackText, captureProjectCopyParameter as captureSfFeedbackParameter} from "../../i18n/project-copy-value"
+import {projectUiMessageParameter as nativeSfFeedbackParameter} from "../../i18n/project-message-state"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
@@ -72,7 +74,7 @@ export default function WorldConstitutionPanel({ project, onShowFacts }: {
       if (pending) {
         setScanCandidate(pending.candidate)
         setScanRunId(pending.snapshot.run.id)
-        setMessage(`已恢复待确认扫描批次：${pending.candidate.assertions.length} 条候选，尚未写入事实库。`)
+        setMessage(((sfFeedbackP0: ReturnType<typeof captureSfFeedbackParameter>) => new SfFeedbackText("/source_da47ef4b89163e175ffef63d", `已恢复待确认扫描批次：${sfFeedbackP0} 条候选，尚未写入事实库。`, {p0: sfFeedbackP0}))(captureSfFeedbackParameter(pending.candidate.assertions.length)))
         return
       }
       const recoverable = await readRecoverableConstitutionExtractionRunV1({ scope: resolved })
@@ -117,14 +119,14 @@ export default function WorldConstitutionPanel({ project, onShowFacts }: {
       setScanCandidate(generated.candidate)
       setScanRunId(generated.snapshot.run.id)
       setResumeAdoption(false)
-      setMessage(`扫描 ${generated.candidate.sources.length} 个登记来源，得到 ${generated.candidate.assertions.length} 条待批次确认候选；事实库仍为零写入。`)
+      setMessage(((sfFeedbackP0: ReturnType<typeof captureSfFeedbackParameter>, sfFeedbackP1: ReturnType<typeof captureSfFeedbackParameter>) => new SfFeedbackText("/source_dc2f36bb7219d552eed4ec1a", `扫描 ${sfFeedbackP0} 个登记来源，得到 ${sfFeedbackP1} 条待批次确认候选；事实库仍为零写入。`, {p0: sfFeedbackP0, p1: sfFeedbackP1}))(captureSfFeedbackParameter(generated.candidate.sources.length), captureSfFeedbackParameter(generated.candidate.assertions.length)))
     } catch (reason) {
-      setMessage(`设定扫描失败：${reason instanceof Error ? reason.message : String(reason)}`)
+      setMessage(((sfFeedbackP0: ReturnType<typeof captureSfFeedbackParameter>) => new SfFeedbackText("/source_110b50a0c33d74d1ad478c1c", `设定扫描失败：${sfFeedbackP0}`, {p0: sfFeedbackP0}))(captureSfFeedbackParameter((reason instanceof Error ? nativeSfFeedbackParameter(reason, `${(reason.message)}`) : String(reason)))))
       const pending = await readPendingConstitutionExtractionCandidateV1({ scope }).catch(() => null)
       if (pending) {
         setScanCandidate(pending.candidate)
         setScanRunId(pending.snapshot.run.id)
-        setMessage(`已恢复待确认扫描批次：${pending.candidate.assertions.length} 条候选，尚未写入事实库。`)
+        setMessage(((sfFeedbackP0: ReturnType<typeof captureSfFeedbackParameter>) => new SfFeedbackText("/source_da47ef4b89163e175ffef63d", `已恢复待确认扫描批次：${sfFeedbackP0} 条候选，尚未写入事实库。`, {p0: sfFeedbackP0}))(captureSfFeedbackParameter(pending.candidate.assertions.length)))
       } else {
         const recoverable = await readRecoverableConstitutionExtractionRunV1({ scope }).catch(() => null)
         if (recoverable?.safeToResume && recoverable.candidate && recoverable.adoptionPending) {
@@ -152,7 +154,7 @@ export default function WorldConstitutionPanel({ project, onShowFacts }: {
       setScanCandidate(null)
       setScanRunId(null)
       setResumeAdoption(false)
-      setMessage(`已原子写入 ${result.written} 条事实候选；它们仍需下方逐条确认后才会成为世界宪法。`)
+      setMessage(((sfFeedbackP0: ReturnType<typeof captureSfFeedbackParameter>) => new SfFeedbackText("/source_d7c5af6d8468316fa124a837", `已原子写入 ${sfFeedbackP0} 条事实候选；它们仍需下方逐条确认后才会成为世界宪法。`, {p0: sfFeedbackP0}))(captureSfFeedbackParameter(result.written)))
     } catch (reason) {
       setMessage(preserveSfProjectMessage(reason, reason instanceof Error ? reason.message : String(reason)))
       const recoverable = await readRecoverableConstitutionExtractionRunV1({ scope }).catch(() => null)
@@ -206,13 +208,13 @@ export default function WorldConstitutionPanel({ project, onShowFacts }: {
     if (result.clashes.length) {
       setReplacementCandidateId(factId)
       const values = result.clashes.map(item => `“${item.confirmed.value}”`).join('、')
-      setMessage(`确认被阻止：同一主体和主题已有互斥 Canon ${values}。请否决候选、修改来源，或先人工处理旧断言。`)
+      setMessage(((sfFeedbackP0: ReturnType<typeof captureSfFeedbackParameter>) => new SfFeedbackText("/source_5384ae220d47da1f144e6ae5", `确认被阻止：同一主体和主题已有互斥 Canon ${sfFeedbackP0}。请否决候选、修改来源，或先人工处理旧断言。`, {p0: sfFeedbackP0}))(captureSfFeedbackParameter(values)))
       return
     }
     if (result.reason === 'source-stale' || result.reason === 'source-missing') {
       setMessage(result.reason === 'source-stale'
-        ? '确认被阻止：来源字段在提取后已经修改。请重新扫描设定，旧候选不会继续注入。'
-        : '确认被阻止：来源记录或登记字段已缺失。请检查设定并重新扫描。')
+        ? new SfFeedbackText("/source_1b11e0ef6a4066c933897c42", '确认被阻止：来源字段在提取后已经修改。请重新扫描设定，旧候选不会继续注入。')
+        : new SfFeedbackText("/source_fd7e0de83cf37cb3cbe732a1", '确认被阻止：来源记录或登记字段已缺失。请检查设定并重新扫描。'))
       return
     }
     setMessage(new SfProjectCopyText("/source_5de9569a6ce9be324a713b22", '该断言当前不可确认，请刷新后重试。'))
@@ -222,7 +224,7 @@ export default function WorldConstitutionPanel({ project, onShowFacts }: {
     if (replacementCandidateId == null) return
     const result = await replaceConstitutionFact(project.id!, replacementCandidateId)
     if (result.confirmed) {
-      setMessage(`已明确取代 ${result.replaced} 条旧世界宪法；旧断言保留为“已取代”审计记录。`)
+      setMessage(((sfFeedbackP0: ReturnType<typeof captureSfFeedbackParameter>) => new SfFeedbackText("/source_08a0ee134d91fed9bf334228", `已明确取代 ${sfFeedbackP0} 条旧世界宪法；旧断言保留为“已取代”审计记录。`, {p0: sfFeedbackP0}))(captureSfFeedbackParameter(result.replaced)))
       setReplacementCandidateId(null)
     } else if (result.reason === 'locked-conflict') {
       setMessage(new SfProjectCopyText("/source_6f415cd7943a985fde15d9e2", '旧世界宪法已锁定，不能取代。请先在事实库解除锁定或保留旧断言。'))

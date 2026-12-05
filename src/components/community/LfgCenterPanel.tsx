@@ -1,3 +1,4 @@
+import {ProjectCopyText as SfFeedbackText, captureProjectCopyParameter as captureSfFeedbackParameter} from "../../i18n/project-copy-value"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
@@ -119,7 +120,7 @@ export default function LfgCenterPanel(props: {
       accessToken, requestId, ...bodyInput,
     }))
     setMyApplications(current => [result, ...current.filter(item => item.applicationId !== result.applicationId)])
-    setMessage(result.status === 'pending' ? '申请已提交，等待主持人处理。' : `申请状态：${result.status}`)
+    setMessage(result.status === 'pending' ? new SfFeedbackText("/source_3a4d5f31a8832a465ad7861a", '申请已提交，等待主持人处理。') : ((sfFeedbackP0: ReturnType<typeof captureSfFeedbackParameter>) => new SfFeedbackText("/source_eff68a28ea00b4e4b3404dd6", `申请状态：${sfFeedbackP0}`, {p0: sfFeedbackP0}))(captureSfFeedbackParameter(result.status)))
   })
   const create = () => run('create-lfg', async () => {
     const client = requireClient()
@@ -154,7 +155,7 @@ export default function LfgCenterPanel(props: {
       accessToken, requestId, ...bodyInput,
     }))
     setHostApplications(current => current.map(item => item.applicationId === updated.applicationId ? updated : item))
-    setMessage(decision === 'accept' ? `申请已进入 ${updated.status === 'accepted' ? '正式席位' : '候补席位'}。` : '申请已婉拒。')
+    setMessage(decision === 'accept' ? ((sfFeedbackP0: ReturnType<typeof captureSfFeedbackParameter>) => new SfFeedbackText("/source_993d8ae3b8a0a39d527833f7", `申请已进入 ${sfFeedbackP0}。`, {p0: sfFeedbackP0}))(captureSfFeedbackParameter(updated.status === 'accepted' ? new SfFeedbackText("/source_e2fc1373eff501e065de35bf", '正式席位') : new SfFeedbackText("/source_5ce11047ab9bf3b42ef49817", '候补席位'))) : new SfFeedbackText("/source_0f28af66941ef82aa2a1fed1", '申请已婉拒。'))
   })
   const bindAcceptedSeats = () => run(`bind:${managedPostId ?? ''}`, async () => {
     const client = requireClient()
@@ -172,7 +173,7 @@ export default function LfgCenterPanel(props: {
     const result = await requestIntents.send(client, accessToken, 'lfg.bind', bodyInput, ({ requestId, createdAt }) => client.bindRoomHandoffs({
       accessToken, requestId, ...bodyInput, expiresAt: createdAt + 24 * 60 * 60 * 1_000,
     }))
-    setMessage(`已为 ${result.length} 个正式席位绑定在线房间；邀请密钥只会交给对应申请人。`)
+    setMessage(((sfFeedbackP0: ReturnType<typeof captureSfFeedbackParameter>) => new SfFeedbackText("/source_223a0b6eaa0c07a2f50a64d2", `已为 ${sfFeedbackP0} 个正式席位绑定在线房间；邀请密钥只会交给对应申请人。`, {p0: sfFeedbackP0}))(captureSfFeedbackParameter(result.length)))
   })
   const claimRoom = (application: CommunityLfgApplicationV1) => run(`claim:${application.applicationId}`, async () => {
     const client = requireClient()
@@ -192,7 +193,7 @@ export default function LfgCenterPanel(props: {
     }))
     setHostAttendance(current => [row, ...current.filter(item => item.attendanceId !== row.attendanceId)])
     if (status === 'no-show') setReplacementAbsentId(applicationId)
-    setMessage(status === 'confirmed' ? '已确认成员实际出席。' : '已登记缺席；可从候补中补入席位。')
+    setMessage(status === 'confirmed' ? new SfFeedbackText("/source_7595f2b7e5b6798379412c0f", '已确认成员实际出席。') : new SfFeedbackText("/source_617e1b940b4fea6f92da0b5b", '已登记缺席；可从候补中补入席位。'))
   })
   const promoteWaitlist = (replacementApplicationId: string) => run(`promote:${replacementAbsentId}:${replacementApplicationId}`, async () => {
     if (!replacementAbsentId) throw new SfProjectCopyError("/source_b380d9c9d0acd2106832f851", '请先选择一个已登记缺席的正式成员。')
@@ -216,7 +217,7 @@ export default function LfgCenterPanel(props: {
       accessToken, requestId, ...bodyInput,
     }))
     setPosts(current => current.map(item => item.post.postId === post.postId ? { ...item, post } : item))
-    setMessage(status === 'closed' ? '场次已正常结束；到达开团时间且已确认出席的成员可以发布实际参团评价。' : '招募已取消，全部有效申请已撤回。')
+    setMessage(status === 'closed' ? new SfFeedbackText("/source_94dd133f5c13633f17e3a904", '场次已正常结束；到达开团时间且已确认出席的成员可以发布实际参团评价。') : new SfFeedbackText("/source_279af6b1e7157c6dadc77579", '招募已取消，全部有效申请已撤回。'))
   })
 
   return <div className="space-y-4" data-testid="lfg-center">

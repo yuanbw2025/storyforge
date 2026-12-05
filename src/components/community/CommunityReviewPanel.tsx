@@ -1,3 +1,4 @@
+import {ProjectCopyText as SfFeedbackText} from "../../i18n/project-copy-value"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
@@ -91,7 +92,7 @@ export default function CommunityReviewPanel(props: {
       accessToken, requestId, ...bodyInput,
     }))
     await load()
-    setMessage(props.subjectType === 'release' ? '已发布已验证权益评价。' : '已发布已验证参团评价。')
+    setMessage(props.subjectType === 'release' ? new SfFeedbackText("/source_99b343c04209c6b358a33036", '已发布已验证权益评价。') : new SfFeedbackText("/source_deecdade1d90fb120b929daa", '已发布已验证参团评价。'))
   })
   const withdraw = (reviewId: string) => run(async () => {
     const client = props.client

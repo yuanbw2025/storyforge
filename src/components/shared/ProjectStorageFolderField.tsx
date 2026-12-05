@@ -1,3 +1,5 @@
+import {ProjectCopyText as SfFeedbackText, captureProjectCopyParameter as captureSfFeedbackParameter} from "../../i18n/project-copy-value"
+import {projectUiMessageParameter as nativeSfFeedbackParameter} from "../../i18n/project-message-state"
 import { useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
@@ -37,7 +39,7 @@ export default function ProjectStorageFolderField({ value, onChange, disabled = 
       }
       onChange(handle)
     } catch (cause) {
-      setError(`选择文件夹失败：${cause instanceof Error ? cause.message : '请重试或检查系统权限。'}`)
+      setError(((sfFeedbackP0: ReturnType<typeof captureSfFeedbackParameter>) => new SfFeedbackText("/source_76d97781f694bb47b31c28d1", `选择文件夹失败：${sfFeedbackP0}`, {p0: sfFeedbackP0}))(captureSfFeedbackParameter((cause instanceof Error ? nativeSfFeedbackParameter(cause, `${(cause.message)}`) : new SfFeedbackText("/source_eb35be330fe5f69830019c79", '请重试或检查系统权限。')))))
     } finally {
       setBusy(false)
     }

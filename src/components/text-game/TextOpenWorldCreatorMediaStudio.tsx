@@ -1,3 +1,4 @@
+import {ProjectCopyText as SfFeedbackText, captureProjectCopyParameter as captureSfFeedbackParameter} from "../../i18n/project-copy-value"
 import {getProjectCopy as getSfInitialCopy} from "../../i18n/project-copy-browser"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import {useTranslation as useSfHelperLocale} from "../../i18n"
@@ -189,7 +190,7 @@ export default function TextOpenWorldCreatorMediaStudio(
     try {
       const receipt = await authorizeTextOpenWorldCreatorMediaV1({ prepared, acknowledgement })
       if (!receipt.ok) throw new Error(String(receipt.result.message ?? receipt.errorCode ?? '媒资授权失败'))
-      setMessage(`已创建媒资子 Build #${prepared.mediaPlan.targetBuildNumber}，可以继续自动制作。`)
+      setMessage(((sfFeedbackP0: ReturnType<typeof captureSfFeedbackParameter>) => new SfFeedbackText("/source_0b81e3479107fdf780e59b70", `已创建媒资子 Build #${sfFeedbackP0}，可以继续自动制作。`, {p0: sfFeedbackP0}))(captureSfFeedbackParameter(prepared.mediaPlan.targetBuildNumber)))
       setPrepared(null)
       await props.onChanged?.()
     } catch (cause) {

@@ -1,3 +1,5 @@
+import {ProjectCopyText as SfFeedbackText, captureProjectCopyParameter as captureSfFeedbackParameter} from "../../i18n/project-copy-value"
+import {projectUiMessageParameter as nativeSfFeedbackParameter} from "../../i18n/project-message-state"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
@@ -252,7 +254,7 @@ export function TextOpenWorldCreatorBriefStudio(props: TextOpenWorldCreatorBrief
       setNotice(new SfProjectCopyText("/source_2678519bfb601245dad73957", '主 Agent 已形成理解候选。请审阅后决定是否采纳。'))
     } catch (cause) {
       const failure = describeTextOpenWorldProviderFailureV1(cause)
-      setError(`${failure.message} ${failure.retryHint} 你仍可人工填写并确认 Brief。`)
+      setError(((sfFeedbackP0: ReturnType<typeof captureSfFeedbackParameter>, sfFeedbackP1: ReturnType<typeof captureSfFeedbackParameter>) => new SfFeedbackText("/source_d3818c5ff6f466fcbafcd48e", `${sfFeedbackP0} ${sfFeedbackP1} 你仍可人工填写并确认 Brief。`, {p0: sfFeedbackP0, p1: sfFeedbackP1}))(nativeSfFeedbackParameter(failure, `${(failure.message)}`), captureSfFeedbackParameter(failure.retryHint)))
     }
     finally { setBusy(null) }
   }
@@ -283,7 +285,7 @@ export function TextOpenWorldCreatorBriefStudio(props: TextOpenWorldCreatorBrief
     try {
       const next = await confirmTextOpenWorldCreatorBriefV1({ session, draft, acknowledgements })
       setSession(next); setDraft(next.draft)
-      setNotice(`Brief v${next.confirmedBrief?.revision ?? '—'} 已确认，当前只进入待授权状态，尚未创建新 Build。`)
+      setNotice(((sfFeedbackP0: ReturnType<typeof captureSfFeedbackParameter>) => new SfFeedbackText("/source_88830004d67985b47a913c0b", `Brief v${sfFeedbackP0} 已确认，当前只进入待授权状态，尚未创建新 Build。`, {p0: sfFeedbackP0}))(captureSfFeedbackParameter(next.confirmedBrief?.revision ?? '—')))
       props.onConfirmed?.(next)
     } catch (cause) { setError(errorMessage(cause, '确认 Brief 失败。')) }
     finally { setBusy(null) }

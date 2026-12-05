@@ -1,3 +1,5 @@
+import {ProjectCopyText as SfFeedbackText} from "../../i18n/project-copy-value"
+import type {ProjectUiMessage as SfFeedbackMessage} from "../../i18n/project-message-state"
 import {getProjectCopy as getSfInitialCopy} from "../../i18n/project-copy-browser"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
@@ -34,7 +36,7 @@ export default function TtrpgOpenBriefPanel(props: { input: TtrpgOpenBriefDeskIn
     catch (cause) { if (live.current && current === revision.current) { setPage(null); setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause))) } }
   }, [input, setError])
   useEffect(() => { live.current = true; setPage(null); void load(); return () => { live.current = false; revision.current += 1; controller.current?.abort() } }, [load, props.sequence])
-  const act = (job: (signal?: AbortSignal) => Promise<unknown>, success: string) => props.perform(async signal => {
+  const act = (job: (signal?: AbortSignal) => Promise<unknown>, success: SfFeedbackMessage) => props.perform(async signal => {
     setError(''); setNotice('')
     try { await job(signal); if (live.current) setNotice(success) }
     catch (cause) { if (live.current) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause))) }
@@ -49,7 +51,7 @@ export default function TtrpgOpenBriefPanel(props: { input: TtrpgOpenBriefDeskIn
       if (resume) await resumeTtrpgOpenBriefDeskV1({ ...input(), aiConfig: config, signal: abort.signal })
       else await requestTtrpgOpenBriefDeskV1({ ...input(), submissionKey: crypto.randomUUID(), rawInput: draft, maximumCostUsd: Number(cost), aiConfig: config, signal: abort.signal })
     } finally { parentSignal?.removeEventListener('abort', forward); controller.current = null; if (live.current) setSending(false) }
-  }, '复盘回复已保留，请查看依据后决定是否保存。')
+  }, new SfFeedbackText("/source_ca260386bd30d67a6f7899de", '复盘回复已保留，请查看依据后决定是否保存。'))
   if (!page && !error) return null
   const candidate = page?.candidate
   const finishEpochKey = page?.currentWindow ? page.epochKey : null
@@ -66,12 +68,12 @@ export default function TtrpgOpenBriefPanel(props: { input: TtrpgOpenBriefDeskIn
     {sending && <button onClick={() => controller.current?.abort()}><SfProjectMessage id="/source_4316489ec38e60a2f202a52d" /></button>}
     {page?.request?.status === 'prepared' && <aside><p><SfProjectMessage id="/source_f3a142d0b2f8628739f552ce" /></p>
       {page.request.local && <button disabled={props.busy} onClick={() => void send(true)}><SfProjectMessage id="/source_d33ba987ce3291d346dfa19d" /></button>}
-      <button disabled={props.busy} onClick={() => void act(() => cancelTtrpgOpenBriefDeskPreparedV1(input()), '原复盘请求已取消，调用记录保留。')}><SfProjectMessage id="/source_f2b2e4930aae65e013318928" /></button>
+      <button disabled={props.busy} onClick={() => void act(() => cancelTtrpgOpenBriefDeskPreparedV1(input()), new SfFeedbackText("/source_8a8e30ddaa43355936f9fb31", '原复盘请求已取消，调用记录保留。'))}><SfProjectMessage id="/source_f2b2e4930aae65e013318928" /></button>
     </aside>}
     {page?.request?.status === 'dispatched' && <p role="status"><SfProjectMessage id="/source_d4e4bb130a708450b321b358" /></p>}
     {page?.request?.status === 'unknown' && <p role="status"><SfProjectMessage id="/source_eb309e58bca963daf8ef85d8" /></p>}
     {page?.request?.status === 'failed' && <p><SfProjectMessage id="/source_00d05955a07129aee40fadd4" /></p>}
-    {page?.request?.status === 'succeeded' && !candidate && page.request.local && <button disabled={props.busy} onClick={() => void act(() => recoverTtrpgOpenBriefDeskCandidateV1(input()), '已恢复原复盘回复，未再次请求模型。')}><SfProjectMessage id="/source_d7f217ebc2413f3d12da3e44" /></button>}
+    {page?.request?.status === 'succeeded' && !candidate && page.request.local && <button disabled={props.busy} onClick={() => void act(() => recoverTtrpgOpenBriefDeskCandidateV1(input()), new SfFeedbackText("/source_6d6b9906a7af93c95d36dcc5", '已恢复原复盘回复，未再次请求模型。'))}><SfProjectMessage id="/source_d7f217ebc2413f3d12da3e44" /></button>}
     {page?.request && !page.request.local && <p><SfProjectMessage id="/source_62fcddfb216c4fb7ae0333f4" /></p>}
     {candidate && <section aria-label={sfProjectCopy.text("/source_c985e3e36446241f94cd12a1")}><h3>{page?.saved ? <SfProjectMessage2 id="/source_7b65127c6b9af6238544a6f8" /> : <SfProjectMessage2 id="/source_c01750525e01fa8d8aff8aec" />}</h3>
       {candidate.brief?.paragraphs.map((paragraph, index) => <article key={index}>
@@ -84,12 +86,12 @@ export default function TtrpgOpenBriefPanel(props: { input: TtrpgOpenBriefDeskIn
       {candidate.artifact.issues.filter(issue => issue.disposition === 'blocking' || issue.suggestedAction !== 'none').map(issue => <p key={`${issue.code}:${issue.path}`}>{issue.message}</p>)}
       {!candidate.brief && <p><SfProjectMessage id="/source_3718327a9b5149f9efd5ffc2" /></p>}
       <details><summary><SfProjectMessage id="/source_9fc05d1c6139a36d5b669600" /></summary><pre style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{candidate.artifact.originalText}</pre></details>
-      {page?.canConfirm && <button disabled={props.busy} onClick={() => void act(() => confirmTtrpgOpenBriefDeskV1({ ...input(), candidateHash: candidate.candidateHash }), '复盘已作为 AI 生成、主持确认的本局记忆保存。')}><SfProjectMessage id="/source_b1a528cbd1ba0b8da89d0102" /></button>}
-      {!page?.saved && !page?.rejected && <button disabled={props.busy} onClick={() => void act(() => rejectTtrpgOpenBriefDeskV1({ ...input(), candidateHash: candidate.candidateHash }), '已放弃本次复盘，原回复保留。')}><SfProjectMessage id="/source_2ab0ca398f0b90f47bcf7409" /></button>}
+      {page?.canConfirm && <button disabled={props.busy} onClick={() => void act(() => confirmTtrpgOpenBriefDeskV1({ ...input(), candidateHash: candidate.candidateHash }), new SfFeedbackText("/source_7831d2472376ddd9ed7f9fc1", '复盘已作为 AI 生成、主持确认的本局记忆保存。'))}><SfProjectMessage id="/source_b1a528cbd1ba0b8da89d0102" /></button>}
+      {!page?.saved && !page?.rejected && <button disabled={props.busy} onClick={() => void act(() => rejectTtrpgOpenBriefDeskV1({ ...input(), candidateHash: candidate.candidateHash }), new SfFeedbackText("/source_4f00b55c37e92f2741da387f", '已放弃本次复盘，原回复保留。'))}><SfProjectMessage id="/source_2ab0ca398f0b90f47bcf7409" /></button>}
       {page?.rejected && <p><SfProjectMessage id="/source_5f80c9f06de583976d1d6c31" /></p>}
     </section>}
-    {page?.receiptPending && candidate && <button disabled={props.busy} onClick={() => void act(() => repairTtrpgOpenBriefDeskReceiptV1({ ...input(), candidateHash: candidate.candidateHash }), '已补齐原记忆的保存回执，未重复保存。')}><SfProjectMessage id="/source_56bbb560938dcd711db2bc7a" /></button>}
+    {page?.receiptPending && candidate && <button disabled={props.busy} onClick={() => void act(() => repairTtrpgOpenBriefDeskReceiptV1({ ...input(), candidateHash: candidate.candidateHash }), new SfFeedbackText("/source_05b5cec12b7f3f2db31c6273", '已补齐原记忆的保存回执，未重复保存。'))}><SfProjectMessage id="/source_56bbb560938dcd711db2bc7a" /></button>}
     {page?.saved && <p role="status"><SfProjectMessage id="/source_5fbee66b2cb0cb9a00b1da32" /></p>}
-    {finishEpochKey && <button disabled={props.busy || ['prepared', 'dispatched'].includes(page?.request?.status ?? '')} onClick={() => void act(() => finishTtrpgOpenBriefDeskV1({ ...input(), epochKey: finishEpochKey }), '本次复盘已结束，冒险进度保留。')}><SfProjectMessage id="/source_65f3972f1cb5ee1317991236" /></button>}
+    {finishEpochKey && <button disabled={props.busy || ['prepared', 'dispatched'].includes(page?.request?.status ?? '')} onClick={() => void act(() => finishTtrpgOpenBriefDeskV1({ ...input(), epochKey: finishEpochKey }), new SfFeedbackText("/source_9440da971e96bf4413ae2a13", '本次复盘已结束，冒险进度保留。'))}><SfProjectMessage id="/source_65f3972f1cb5ee1317991236" /></button>}
   </details>
 }

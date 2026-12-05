@@ -22663,7 +22663,7 @@
     },
     {
       "file": "src/pages/TtrpgPage.tsx",
-      "contentHash": "eeac4b87befaa5f4ace6f210ea8b38173285824c4ece3f2287b5df70cf260eef",
+      "contentHash": "0a9479b964cb3cc437b44ea85223530f4b0aafbe39bd4d76f34f7e604a51f62e",
       "literalHash": "b59b8c4ce3cd7d29699cd4a2be32911db218893417f66252e3e095233fbecf47",
       "count": 1,
       "category": "machine-contract",
@@ -22704,12 +22704,16 @@
         {
           "path": "tests/fixtures/i18n/source-token-revalidation-20261205-display-functions.json",
           "sha256": "bc30cde92eb60a55b504a54001aab2d93e01fc30e09156c01fc1b09c91bb1e43"
+        },
+        {
+          "path": "tests/fixtures/i18n/source-token-revalidation-20261205-feedback-parameters.json",
+          "sha256": "ddf3ac5306d5a51f790bdc0fc3af76b7f313ed462ad1bb3f6ff0deddbc35f266"
         }
       ]
     },
     {
       "file": "src/pages/TtrpgPage.tsx",
-      "contentHash": "eeac4b87befaa5f4ace6f210ea8b38173285824c4ece3f2287b5df70cf260eef",
+      "contentHash": "0a9479b964cb3cc437b44ea85223530f4b0aafbe39bd4d76f34f7e604a51f62e",
       "literalHash": "89cbf08fdefb8bf282ede15731791e59d4503a6622284479286b2f8a8d8b3a76",
       "count": 1,
       "category": "machine-contract",
@@ -22750,6 +22754,10 @@
         {
           "path": "tests/fixtures/i18n/source-token-revalidation-20261205-display-functions.json",
           "sha256": "bc30cde92eb60a55b504a54001aab2d93e01fc30e09156c01fc1b09c91bb1e43"
+        },
+        {
+          "path": "tests/fixtures/i18n/source-token-revalidation-20261205-feedback-parameters.json",
+          "sha256": "ddf3ac5306d5a51f790bdc0fc3af76b7f313ed462ad1bb3f6ff0deddbc35f266"
         }
       ]
     },

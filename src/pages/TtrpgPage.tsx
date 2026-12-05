@@ -1,3 +1,4 @@
+import {ProjectCopyText as SfFeedbackText} from "../i18n/project-copy-value"
 import {getProjectCopy as getSfHelperCopy} from "../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage4 } from "../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy } from "../i18n/project-copy-react"
@@ -435,7 +436,7 @@ export default function TtrpgPage() {
         ? await prepareTtrpgOpenProductionBriefV3({ scope: targetScope, revision: latest.revision, ...(revisionChoice === 'revise-pending-stage-policy' ? { stagePolicyRevision: revisionChoice } : revisionChoice === 'revise-pending-authoring' ? { authoringRevision: revisionChoice } : { openingRevision: revisionChoice }) })
         : await prepareTtrpgBrief(targetScope, latest.revision);
       navigate(path("agent", target, `&production=${id}`));
-      setNotice(settings.runFormat === 'open' ? '开放审查方案已保存，请核对并到制作页明确开始。' : '审查方案已保存，请比较提案并确认。尚未开始制作。');
+      setNotice(settings.runFormat === 'open' ? new SfFeedbackText("/source_6d43a6aa1113e88b0c189ec3", '开放审查方案已保存，请核对并到制作页明确开始。') : new SfFeedbackText("/source_a2b55757b364d8e16c0cc756", '审查方案已保存，请比较提案并确认。尚未开始制作。'));
     });
   const compile = () => compileRevision();
   const compileStagePolicyRevision = () => compileRevision('revise-pending-stage-policy');

@@ -1,3 +1,5 @@
+import {ProjectCopyText as SfFeedbackText, captureProjectCopyParameter as captureSfFeedbackParameter} from "../../i18n/project-copy-value"
+import {projectUiMessageParameter as nativeSfFeedbackParameter} from "../../i18n/project-message-state"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
@@ -128,9 +130,9 @@ const outcomeLabels: Record<string, string> = { automatic: sfDisplayCopy.text("/
     if (!config.apiKey && config.provider !== 'ollama') throw new SfProjectCopyError("/source_1f76a055545f58077de16183", '请在 API 设置中填入可用配置，再邀请 AI KP 开始主持。')
     const result = await runTtrpgKpCycleV1({ scope: props.scope, productRuntimeSessionId: sessionId, aiConfig: config, signal,
       stayInScene: stay, onPhase: phase => setPhase(phaseLabels[phase]), onChanged: props.onChanged })
-    setNotice(result.status === 'budget-limit' ? '这一轮 AI 回合已完成。可以继续邀请 KP 主持。'
-      : result.status === 'confirmation' ? '混合主持模式有一个待确认候选，请在主持工具中审阅。'
-        : result.status === 'busy' ? '另一个窗口正在主持，稍后会同步进度。' : '')
+    setNotice(result.status === 'budget-limit' ? new SfFeedbackText("/source_b9e3a86dd324a7c6417507a4", '这一轮 AI 回合已完成。可以继续邀请 KP 主持。')
+      : result.status === 'confirmation' ? new SfFeedbackText("/source_d46a7f4bc943cecf0a3b251a", '混合主持模式有一个待确认候选，请在主持工具中审阅。')
+        : result.status === 'busy' ? new SfFeedbackText("/source_a2e253d46d72f14273116b17", '另一个窗口正在主持，稍后会同步进度。') : '')
   }
   const perform = async (job: (signal: AbortSignal) => Promise<void>) => {
     if (controller.current) return
@@ -140,7 +142,7 @@ const outcomeLabels: Record<string, string> = { automatic: sfDisplayCopy.text("/
     catch (cause) { if (!abort.signal.aborted) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause))); else setNotice(new SfProjectCopyText("/source_43c149664934fe0498624e54", '已停止。完成的行动已经保存，可以从这里继续。')) }
     finally {
       try { await props.onChanged() }
-      catch (cause) { setError(`进度暂时无法读取：${cause instanceof Error ? cause.message : String(cause)}`) }
+      catch (cause) { setError(((sfFeedbackP0: ReturnType<typeof captureSfFeedbackParameter>) => new SfFeedbackText("/source_f2275da5e596a244bebe6162", `进度暂时无法读取：${sfFeedbackP0}`, {p0: sfFeedbackP0}))(captureSfFeedbackParameter((cause instanceof Error ? nativeSfFeedbackParameter(cause, `${(cause.message)}`) : String(cause))))) }
       setBusy(false); props.onBusyChange?.(false); setPhase(''); controller.current = null
     }
   }

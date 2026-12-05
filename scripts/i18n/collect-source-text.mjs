@@ -15,6 +15,7 @@ import { collectNativeText } from './collect-native-text.mjs'
 import { createSourceCodeRoles } from './source-code-roles.mjs'
 import { collectProjectCopyBindings } from './project-copy-bindings.mjs'
 import { projectResourceRows, registeredProjectCopies, registeredCopyForOccurrence } from './registered-project-copy.mjs'
+import { reconcileDocumentSourceBindings } from './project-document-source-bindings.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const containerReader = path.join(root, 'scripts/i18n/read-source-containers.py')
@@ -1133,6 +1134,8 @@ function main() {
   const args = process.argv.slice(2)
   const write = args.includes('--write')
   const writeIndex = args.includes('--write-index')
+  const reconcileDocuments = args.includes('--reconcile-documents')
+  if (reconcileDocuments && !writeIndex) throw new Error('I18N_DOCUMENT_RECONCILIATION_REQUIRES_INDEX_ONLY')
   if (write && writeIndex) throw new Error('I18N_COLLECTION_WRITE_MODE_CONFLICT')
   const pendingReportArg = args.indexOf('--pending-report')
   const pendingReport = pendingReportArg < 0 ? undefined : args[pendingReportArg + 1]
@@ -1264,6 +1267,7 @@ function main() {
     if (!decoded) throw new Error('Source encoding requires review: ' + file)
     return decoded.text
   } })
+  const projectionProofs = reconcileDocuments ? { documents: reconcileDocumentSourceBindings(root, result.indexed) } : {}
   const existingSourceKeys = new Set(table.rows.filter(row => row[0] === pendingCatalog).map(row => row[1]))
   const missingSourceRows = result.rows.filter(row => !existingSourceKeys.has(row[1]))
   if (pendingReport) {
@@ -1282,6 +1286,7 @@ function main() {
     parseErrorFiles: result.indexed.filter(file => file.parseErrors).length,
     bindingReviewOccurrences: result.indexed.reduce((n, file) => n + file.occurrences.filter(row => /requires-/.test(row.binding)).length, 0),
     boundTableLookupOccurrences: result.indexed.reduce((n, file) => n + file.occurrences.filter(row => row.binding === 'bound-table-lookup').length, 0),
+    boundDocumentProjectionOccurrences: result.indexed.reduce((n, file) => n + file.occurrences.filter(row => row.binding === 'bound-document-projection').length, 0),
     sourceRowsNotInMaster: missingSourceRows.length,
     sourceRowsMissingTranslationCells: result.rows.reduce((n, row) => n + row.slice(2).filter(value => value === null).length, 0),
     englishSourceOccurrences: result.indexed.reduce((n, file) => n + file.occurrences.filter(row => row.sourceLanguage === 'en').length, 0),
@@ -1319,7 +1324,7 @@ function main() {
       sourceState: 'working-copy-content-hashes', inventoryBaseHead: inventory.head,
       phase: result.rows.some(row => row.slice(2).some(value => value === null))
         ? 'translating-unbound-source-table' : 'binding-unbound-source-table', table: 'i18n/translations.json',
-      pendingCatalog, positionUnits: 'one-based UTF-16; hanSpans=[line,[[column,length,optional encoding]]]', summary, areas: [...groups.keys()].sort(),
+      pendingCatalog, positionUnits: 'one-based UTF-16; hanSpans=[line,[[column,length,optional encoding]]]', summary, projectionProofs, areas: [...groups.keys()].sort(),
       offsetUnits: 'start/end and parameter locations are zero-based UTF-16 [start,end); lines and columns are one-based; asset records declare their own rectangle units',
       boundaries: ['Project-owned fixed text only; author Works, evidence, private configuration and stable protocol identities are retained.',
         'Collected candidates require syntax/ownership binding review before integration; missing translations stay null.',

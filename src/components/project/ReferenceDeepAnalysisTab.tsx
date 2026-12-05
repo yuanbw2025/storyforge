@@ -1,3 +1,5 @@
+import {ProjectCopyText as SfFeedbackText, captureProjectCopyParameter as captureSfFeedbackParameter} from "../../i18n/project-copy-value"
+import {projectUiMessageParameter as nativeSfFeedbackParameter} from "../../i18n/project-message-state"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
@@ -194,10 +196,10 @@ const STATUS_LABEL: Record<ReferenceAnalysisRun['status'], string> = {
         signal: controller.signal,
         onProgress: (read, total) => {
           setProgress(total ? Math.round(read / total * 100) : 0)
-          setStatusMessage(`正在读取「${file.name}」：${read.toLocaleString()} / ${total.toLocaleString()} 字节`)
+          setStatusMessage(((sfFeedbackP0: ReturnType<typeof captureSfFeedbackParameter>, sfFeedbackP1: ReturnType<typeof captureSfFeedbackParameter>, sfFeedbackP2: ReturnType<typeof captureSfFeedbackParameter>) => new SfFeedbackText("/source_cc134df8478e23c5d57916f7", `正在读取「${sfFeedbackP0}」：${sfFeedbackP1} / ${sfFeedbackP2} 字节`, {p0: sfFeedbackP0, p1: sfFeedbackP1, p2: sfFeedbackP2}))(captureSfFeedbackParameter(file.name), captureSfFeedbackParameter(read.toLocaleString()), captureSfFeedbackParameter(total.toLocaleString())))
         },
       })
-      setStatusMessage(`正在逐块保存「${file.name}」断点原文…`)
+      setStatusMessage(((sfFeedbackP0: ReturnType<typeof captureSfFeedbackParameter>) => new SfFeedbackText("/source_282f8aa2e87d9f780541b15a", `正在逐块保存「${sfFeedbackP0}」断点原文…`, {p0: sfFeedbackP0}))(captureSfFeedbackParameter(file.name)))
       const run = await createReferenceAnalysisRun({
         referenceId: reference.id,
         depth,
@@ -213,7 +215,7 @@ const STATUS_LABEL: Record<ReferenceAnalysisRun['status'], string> = {
         signal: controller.signal,
       })
       setSelectedRunId(run.id)
-      setStatusMessage(`已保存「${file.name}」断点原文，共 ${plan.totalChars.toLocaleString()} 字、${plan.sourceReader.chunks.length} 块`)
+      setStatusMessage(((sfFeedbackP0: ReturnType<typeof captureSfFeedbackParameter>, sfFeedbackP1: ReturnType<typeof captureSfFeedbackParameter>, sfFeedbackP2: ReturnType<typeof captureSfFeedbackParameter>) => new SfFeedbackText("/source_a34c2814b7e96a125c6cf5fc", `已保存「${sfFeedbackP0}」断点原文，共 ${sfFeedbackP1} 字、${sfFeedbackP2} 块`, {p0: sfFeedbackP0, p1: sfFeedbackP1, p2: sfFeedbackP2}))(captureSfFeedbackParameter(file.name), captureSfFeedbackParameter(plan.totalChars.toLocaleString()), captureSfFeedbackParameter(plan.sourceReader.chunks.length)))
       setActivityLog([])
       setProgress(0)
       await reloadRuns(run.id)
@@ -224,8 +226,8 @@ const STATUS_LABEL: Record<ReferenceAnalysisRun['status'], string> = {
       void runRefAnalysis(reference.id, run.id)
     } catch (error) {
       if (mountedRef.current) setStatusMessage(controller.signal.aborted
-        ? '已取消读取；已保存的分析版本可从断点继续。'
-        : `参考原文读取或保存失败：${error instanceof Error ? error.message : String(error)}。原文件未改动，请保留原文件后重试；未完成的新版本不会替换已有分析。`)
+        ? new SfFeedbackText("/source_602d21380fa205c86465291c", '已取消读取；已保存的分析版本可从断点继续。')
+        : ((sfFeedbackP0: ReturnType<typeof captureSfFeedbackParameter>) => new SfFeedbackText("/source_da1b72f2748d1b1590a193e3", `参考原文读取或保存失败：${sfFeedbackP0}。原文件未改动，请保留原文件后重试；未完成的新版本不会替换已有分析。`, {p0: sfFeedbackP0}))(captureSfFeedbackParameter((error instanceof Error ? nativeSfFeedbackParameter(error, `${(error.message)}`) : String(error)))))
     } finally {
       uploadControllerRef.current = null
       if (mountedRef.current) setPreparing(false)
@@ -247,7 +249,7 @@ const STATUS_LABEL: Record<ReferenceAnalysisRun['status'], string> = {
       await activateReferenceAnalysisRun(selectedRun.id)
       await reloadRuns(selectedRun.id)
       await loadAll(reference.projectId)
-      setStatusMessage(`v${selectedRun.version} 已激活`)
+      setStatusMessage(((sfFeedbackP0: ReturnType<typeof captureSfFeedbackParameter>) => new SfFeedbackText("/source_338e9bab038bea65a59ceab2", `v${sfFeedbackP0} 已激活`, {p0: sfFeedbackP0}))(captureSfFeedbackParameter(selectedRun.version)))
     } catch (error) {
       setStatusMessage(preserveSfProjectMessage(error, error instanceof Error ? error.message : String(error)))
     }

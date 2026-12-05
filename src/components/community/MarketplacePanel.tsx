@@ -1,3 +1,4 @@
+import {ProjectCopyText as SfFeedbackText, captureProjectCopyParameter as captureSfFeedbackParameter} from "../../i18n/project-copy-value"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import {getLang as getSfDisplayLocale} from "../../i18n"
 import { useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
@@ -286,7 +287,7 @@ export default function MarketplacePanel(props: {
       const remaining = (current ?? []).filter(item => item.edgeId !== edge.edgeId)
       return edge.active ? [edge, ...remaining] : remaining
     })
-    setMessage(active ? '社区关系已保存到账号。' : '社区关系已取消。')
+    setMessage(active ? new SfFeedbackText("/source_f087581042a0919b365a453b", '社区关系已保存到账号。') : new SfFeedbackText("/source_1e1efc0f592ae39495b31188", '社区关系已取消。'))
   }, socialOwner)
 
   const download = async (listing: CommercialListingV1) => {
@@ -299,7 +300,7 @@ export default function MarketplacePanel(props: {
     })
     await refreshLocal()
     await props.onImported?.(release)
-    setMessage(`《${listing.title}》已校验并导入当前 Work；本地副本不会因后续退款指令被远程删除。`)
+    setMessage(((sfFeedbackP0: ReturnType<typeof captureSfFeedbackParameter>) => new SfFeedbackText("/source_9a4f3c901065636e02946112", `《${sfFeedbackP0}》已校验并导入当前 Work；本地副本不会因后续退款指令被远程删除。`, {p0: sfFeedbackP0}))(captureSfFeedbackParameter(listing.title)))
   }
 
   const acquire = (listing: CommercialListingV1) => run(`acquire:${listing.listingId}`, async () => {
@@ -382,7 +383,7 @@ export default function MarketplacePanel(props: {
     })
     setCreatorListings(await client.myListings(accessToken.trim()))
     setRevisionListingId(null)
-    setMessage(`《${listing.title}》及完整发行物已提交审核；审核通过后才会出现在公开发现页。`)
+    setMessage(((sfFeedbackP0: ReturnType<typeof captureSfFeedbackParameter>) => new SfFeedbackText("/source_42c97a280d96af31327e1bc5", `《${sfFeedbackP0}》及完整发行物已提交审核；审核通过后才会出现在公开发现页。`, {p0: sfFeedbackP0}))(captureSfFeedbackParameter(listing.title)))
   })
 
   const verifyTextAdventureCandidate = () => run('text-adventure-candidate', async () => {
@@ -423,7 +424,7 @@ export default function MarketplacePanel(props: {
       accessToken: accessToken.trim(), requestId: operationRequestId(`approve:${listingId}`), listingId,
     })
     setReviewQueue(current => current.filter(item => item.listingId !== listing.listingId))
-    setMessage(`《${listing.title}》已审核发布。`)
+    setMessage(((sfFeedbackP0: ReturnType<typeof captureSfFeedbackParameter>) => new SfFeedbackText("/source_3b8174066b7c0ba14f2d2f8c", `《${sfFeedbackP0}》已审核发布。`, {p0: sfFeedbackP0}))(captureSfFeedbackParameter(listing.title)))
   })
   const rejectListing = (listingId: string) => run(`reject:${listingId}`, async () => {
     if (!client) throw new SfProjectCopyError("/source_fbaa5990dec60af2a90ae686", '请先配置市场服务地址。')
@@ -432,7 +433,7 @@ export default function MarketplacePanel(props: {
       listingId, reasonCode: reviewReasonCode.trim(),
     })
     setReviewQueue(current => current.filter(item => item.listingId !== listing.listingId))
-    setMessage(`《${listing.title}》已退回修改；创作者修订后可重新提交审核。`)
+    setMessage(((sfFeedbackP0: ReturnType<typeof captureSfFeedbackParameter>) => new SfFeedbackText("/source_b3795a5504430fe4d42e9c78", `《${sfFeedbackP0}》已退回修改；创作者修订后可重新提交审核。`, {p0: sfFeedbackP0}))(captureSfFeedbackParameter(listing.title)))
   })
   const beginRevision = (listing: CommercialListingV1) => {
     const matchingRelease = localReleases.find(item => item.row.contentHash === listing.releaseHash)
@@ -444,7 +445,7 @@ export default function MarketplacePanel(props: {
     setAllowRemix(listing.license.allowRemix)
     setRequiresAttribution(listing.license.requiresAttribution)
     submission.current = null
-    setMessage(`正在修订《${listing.title}》；请选择修正后的正式 ProductRelease，再重新提交。`)
+    setMessage(((sfFeedbackP0: ReturnType<typeof captureSfFeedbackParameter>) => new SfFeedbackText("/source_c4357c46b90212a33175687c", `正在修订《${sfFeedbackP0}》；请选择修正后的正式 ProductRelease，再重新提交。`, {p0: sfFeedbackP0}))(captureSfFeedbackParameter(listing.title)))
   }
   const withdrawRemoteListing = (listingId: string) => run(`withdraw:${listingId}`, async () => {
     if (!client) throw new SfProjectCopyError("/source_fbaa5990dec60af2a90ae686", '请先配置市场服务地址。')
@@ -452,7 +453,7 @@ export default function MarketplacePanel(props: {
       accessToken: accessToken.trim(), requestId: operationRequestId(`withdraw:${listingId}`), listingId,
     })
     setCreatorListings(current => current.map(item => item.listingId === listing.listingId ? listing : item))
-    setMessage(`《${listing.title}》已撤回；已合法导出的本地副本不会被远程删除。`)
+    setMessage(((sfFeedbackP0: ReturnType<typeof captureSfFeedbackParameter>) => new SfFeedbackText("/source_c1b99c9aef6bb8c8f10fa8bd", `《${sfFeedbackP0}》已撤回；已合法导出的本地副本不会被远程删除。`, {p0: sfFeedbackP0}))(captureSfFeedbackParameter(listing.title)))
   })
 
   const catalogDecision = evaluateProductPlatformCapabilityV1('release-catalog', {

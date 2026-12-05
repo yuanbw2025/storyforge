@@ -1,3 +1,4 @@
+import {ProjectCopyText as SfFeedbackText, captureProjectCopyParameter as captureSfFeedbackParameter} from "../../i18n/project-copy-value"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import {getLang as getSfDisplayLocale} from "../../i18n"
 import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
@@ -395,8 +396,8 @@ export default function TextOpenWorldCreatorArtifactEditor(
       ? { ...field, value: candidateOperations.get(field.descriptor.fieldId) }
       : field))
     setNotice(next.candidate.mode === 'agent'
-      ? 'Agent 修改候选已持久化；后续修订只改字段且不会再次调用模型。当前 Build 未被改写。'
-      : '修改候选已持久化；尚未改写当前 Build。')
+      ? new SfFeedbackText("/source_634496215d0e290ad577907a", 'Agent 修改候选已持久化；后续修订只改字段且不会再次调用模型。当前 Build 未被改写。')
+      : new SfFeedbackText("/source_e61b861fc6943ce5e841a3ef", '修改候选已持久化；尚未改写当前 Build。'))
   }
 
   const submitCandidate = async () => {
@@ -569,7 +570,7 @@ export default function TextOpenWorldCreatorArtifactEditor(
           : `修复 Build 创建失败：${receipt.errorCode ?? 'unknown'}`)
       }
       setRepairCreated(true)
-      setNotice(`修复 Build #${repairPreview.impactPlan.targetBuildNumber} 已创建；原 Build 保持不变，等待执行受影响任务。`)
+      setNotice(((sfFeedbackP0: ReturnType<typeof captureSfFeedbackParameter>) => new SfFeedbackText("/source_0f0101252d07c7b512147d88", `修复 Build #${sfFeedbackP0} 已创建；原 Build 保持不变，等待执行受影响任务。`, {p0: sfFeedbackP0}))(captureSfFeedbackParameter(repairPreview.impactPlan.targetBuildNumber)))
       await props.onRepairBuildCreated?.({
         productionId: repairPreview.productionId,
         baseBuildNumber: repairPreview.baseBuildNumber,

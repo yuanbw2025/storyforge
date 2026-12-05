@@ -1,3 +1,4 @@
+import {ProjectCopyText as SfFeedbackText, captureProjectCopyParameter as captureSfFeedbackParameter} from "../../i18n/project-copy-value"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -94,7 +95,7 @@ export default function CommunityPrototypeGallery(props: {
           acquiredAt: Date.now(),
         },
       })
-      setMessage(`《${entry.title}》已导入；现在可以创建自己的小镇存档。`)
+      setMessage(((sfFeedbackP0: ReturnType<typeof captureSfFeedbackParameter>) => new SfFeedbackText("/source_ac748b60b509c2120349f642", `《${sfFeedbackP0}》已导入；现在可以创建自己的小镇存档。`, {p0: sfFeedbackP0}))(captureSfFeedbackParameter(entry.title)))
       await props.onImported?.(release)
     } catch (cause) {
       setError(messageOf(cause))
