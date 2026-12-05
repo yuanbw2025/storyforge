@@ -2364,6 +2364,11 @@ export class McpApplication {
           result = { state: 'available', result: await listMcpChatMedia(owner!, command.args) }
           break
         }
+        case 'storyforge_chat_player_media_preview': {
+          const { previewMcpChatVisuals } = await import('./chat-visuals')
+          result = { state: 'available', result: await previewMcpChatVisuals(owner!, command.args) }
+          break
+        }
         case 'storyforge_chat_player_voice_get': {
           const { getMcpChatVoice } = await import('./chat-voice')
           result = { state: 'available', result: await getMcpChatVoice(owner!, command.args.sessionId) }
@@ -3946,6 +3951,12 @@ export class McpApplication {
       const native = await recoverMcpTtrpgRiskDecision(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId,
         row.nativeTtrpgViewer, row.nativeTtrpgRisk)
       if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.name === 'storyforge_chat_player_media_generate' && row.nativeRuntimeSessionId && row.nativeChatVisualOperation &&
+      ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpChatVisualOperation } = await import('./chat-visuals')
+      const native = await recoverMcpChatVisualOperation(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.nativeChatVisualOperation)
+      return { ...native, operationId: row.id }
     }
     if (row.nativeRuntimeSessionId && row.nativeTtrpgViewer && row.nativeTtrpgSettlement && row.name === 'storyforge_ttrpg_open_settle'
       && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
@@ -6431,6 +6442,19 @@ export class McpApplication {
       pending.target = view.title
       pending.chatPlayer = review
     }
+    if (command.name === 'storyforge_chat_player_media_generate') {
+      const { prepareMcpChatVisualGeneration } = await import('./chat-visuals')
+      const { view, review, model } = await prepareMcpChatVisualGeneration(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = view.title
+      pending.chatPlayer = review
+      pending.model = model
+    }
+    if (command.name === 'storyforge_chat_player_media_auto') {
+      const { prepareMcpChatVisualAuto } = await import('./chat-visuals')
+      const { view, review } = await prepareMcpChatVisualAuto(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = view.title
+      pending.chatPlayer = review
+    }
     if (command.name === 'storyforge_ttrpg_open_seat_claim') {
       const { previewMcpTtrpgSeatClaim } = await import('./ttrpg-open')
       const { review } = await previewMcpTtrpgSeatClaim(await readAuthorizedWorkspace(this.auth), command.args)
@@ -6811,7 +6835,8 @@ export class McpApplication {
         ? { nativeRuntimeSessionId: command.args.sessionId } : {}),
       ...(command.name === 'storyforge_open_world_player_resume' ? { nativeOpenWorldPendingCommand: {
         commandId: command.args.commandId, requestFingerprint: command.args.requestFingerprint } } : {}),
-      ...(command.name === 'storyforge_chat_player_narrative_compare' || command.name === 'storyforge_chat_player_memory_change' || command.name === 'storyforge_chat_player_scene_change'
+      ...(command.name === 'storyforge_chat_player_narrative_compare' || command.name === 'storyforge_chat_player_memory_change' || command.name === 'storyforge_chat_player_scene_change' ||
+        command.name === 'storyforge_chat_player_media_generate'
         ? { nativeRuntimeSessionId: command.args.sessionId } : {}),
       ...(command.name === 'storyforge_chat_player_narrative_resume_review' || command.name === 'storyforge_chat_player_narrative_select' ||
         command.name === 'storyforge_chat_player_narrative_cancel' ? {
@@ -7180,7 +7205,7 @@ export class McpApplication {
         || command.name === 'storyforge_town_player_checkpoint_save' || command.name === 'storyforge_town_player_fork'
         || command.name === 'storyforge_town_player_save_delete' || command.name === 'storyforge_town_authoring_save'
         || command.name === 'storyforge_chat_player_save_delete' || command.name === 'storyforge_chat_player_scene_change'
-        || command.name === 'storyforge_chat_player_voice_change'
+        || command.name === 'storyforge_chat_player_voice_change' || command.name === 'storyforge_chat_player_media_generate'
         || command.name === 'storyforge_chat_player_memory_change' || command.name === 'storyforge_chat_player_narrative_compare'
         || command.name === 'storyforge_chat_player_narrative_select' || command.name === 'storyforge_chat_player_narrative_resume_review'
         || command.name === 'storyforge_town_authoring_world_select' || command.name === 'storyforge_town_authoring_source_save'
@@ -10184,6 +10209,20 @@ export class McpApplication {
       const { blob, filename, ...result } = await readMcpChatMedia(owner, this.auth, command.args)
       return { state: 'completed', result: { ...result,
         attachment: await this.attachments.add(blob, filename, this.auth.signal, result.assetHash) } }
+    }
+    if (command.name === 'storyforge_chat_player_media_generate') {
+      const { generateMcpChatVisuals } = await import('./chat-visuals')
+      const visuals = pending.chatPlayer?.visuals
+      if (!visuals) throw mcpUnavailable()
+      return generateMcpChatVisuals(owner, this.auth, command.args,
+        { model: pending.model, expectedCount: (visuals.slots?.length ?? 0) + (visuals.recoverable ?? 0) }, async nativeChatVisualOperation => {
+          const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running', patch: { nativeChatVisualOperation } })
+          if (!saved) throw mcpUnavailable()
+        })
+    }
+    if (command.name === 'storyforge_chat_player_media_auto') {
+      const { changeMcpChatVisualAuto } = await import('./chat-visuals')
+      return { state: 'committed', result: await changeMcpChatVisualAuto(owner, this.auth, command.args) }
     }
     if (command.name === 'storyforge_chat_player_voice_change') {
       const { changeMcpChatVoice } = await import('./chat-voice')

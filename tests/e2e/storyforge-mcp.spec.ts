@@ -19302,6 +19302,121 @@ test('MCP discloses original frozen chat images and persists native device voice
   } finally { await client.close() }
 })
 
+test('MCP finishes native chat image receipts without paying twice or changing the story', async ({ page }) => {
+  test.setTimeout(100_000)
+  const baseUrl = 'https://storyforge-chat-visual.invalid/v1'
+  await page.addInitScript(url => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'agnes', apiKey: 'test-chat-image-only',
+      model: 'test-text-route', baseUrl: url, maxTokens: 0, temperature: 0 }))
+  }, baseUrl)
+  await openHome(page)
+  const pngs = await page.evaluate(() => Object.fromEntries([768, 1536].map(width => {
+    const canvas = document.createElement('canvas')
+    canvas.width = width
+    canvas.height = 1024
+    const ctx = canvas.getContext('2d')!
+    ctx.fillStyle = width === 768 ? '#835951' : '#285374'
+    ctx.fillRect(0, 0, width, 1024)
+    return [width, canvas.toDataURL('image/png').split(',')[1]]
+  })))
+  const calls: { model: string; prompt: string; ratio: string }[] = []
+  await page.route(baseUrl + '/images/generations', async route => {
+    const body = route.request().postDataJSON() as typeof calls[number]
+    calls.push(body)
+    await route.fulfill({ json: { task_id: `visual-fixture-${calls.length}`, data: [{ b64_json: pngs[body.ratio === '3:4' ? 768 : 1536] }] } })
+  })
+  const fixture = await page.evaluate(async () => {
+    const seedPath = '/storyforge/tests/helpers/chat-media-fixture.ts', harnessPath = '/storyforge/tests/helpers/chat-narrative-fixture.ts'
+    const apiPath = '/storyforge/src/lib/character-interaction/runtime-api.ts'
+    const productPath = '/storyforge/src/lib/product/runtime-instances.ts'
+    const { seedChatMediaPlayerFixture } = await import(seedPath) as typeof import('../helpers/chat-media-fixture')
+    const { chatActionReviewFixture } = await import(harnessPath) as typeof import('../helpers/chat-narrative-fixture')
+    const { createCharacterInteractionInstance } = await import(productPath) as typeof import('../../src/lib/product/runtime-instances')
+    const { readProductRuntimeStateVersion, startInteractionScene, requestChatNarrativeTrigger, commitChatNarrativeAction } = await import(apiPath) as typeof import('../../src/lib/character-interaction/runtime-api')
+    const f = await seedChatMediaPlayerFixture({ dynamic: true })
+    const session = await createCharacterInteractionInstance({ scope: f.scope, productReleaseId: f.releaseId, title: '原生驿站剧情配图' })
+    const sessionId = session.id!
+    const envelope = async (commandId: string) => {
+      const version = await readProductRuntimeStateVersion(sessionId)
+      return { sessionId, commandId, baseSequence: version.sequence, baseStateHash: version.stateHash }
+    }
+    const scene = await startInteractionScene({ ...await envelope('visual-fixture-scene'), sceneId: 'inn.active', sceneKey: 'inn' })
+    const turn = await requestChatNarrativeTrigger({ ...await envelope('visual-fixture-turn'), kind: 'scene-start', sourceEventSequence: scene.sequence })
+    const fact = '后门闩完好，没有撬动痕迹。'
+    const action: import('../../src/lib/types/chat-narrative').ChatNarrativeActionV1 = { kind: 'complete', text: `叶岑检查了后门。${fact}他把看到的情况告诉了两人。`,
+      goalKey: 'find-seal', evidenceFactKeys: ['lost'], audienceKeys: ['player', 'guard', 'artisan'], waitingForPlayer: false,
+      newFacts: [{ factKey: 'door-checked', kind: 'observation', text: fact, evidenceFactKeys: ['lost'], evidenceExcerpt: fact }],
+      disclosures: [], threadUpdates: [], goalStatus: null }
+    await commitChatNarrativeAction({ ...await envelope('visual-fixture-reviewed-action'), actorKey: 'guard', triggerSequence: turn.sequence,
+      messageId: 'visual-fixture-inspection', factEvidenceVersion: 1, action, review: chatActionReviewFixture(action) })
+    return { projectId: f.scope.projectId, sessionId, fact }
+  })
+  const { sessionId } = fixture
+  await page.goto('./home/settings?project=' + fixture.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  try {
+    const before = await invoke(client, 'chat_player_view', { sessionId })
+    const head = { sessionId, baseSequence: before.result?.baseSequence, baseStateHash: before.result?.baseStateHash }
+    const auto = await invoke(client, 'chat_player_media_auto', { ...head, expectedPaused: false, paused: true, requestKey: 'pause-native-automatic-chat-images' })
+    expect(auto.state).toBe('awaiting_author')
+    await approve()
+    expect((await waitForOperation(client, auto.operationId!, 'committed')).result?.paused).toBe(true)
+    expect(calls).toHaveLength(0)
+    const preview = () => invoke(client, 'chat_player_media_preview', { ...head, retryFailed: false })
+    const plan = await preview()
+    expect(plan.result).toMatchObject({ canGenerate: true, canRecover: false, slots: [{ kind: 'background' }, { kind: 'character-expression' }, { kind: 'cg' }] })
+    const propose = (confirmed: ToolResponse, requestKey: string) => invoke(client, 'chat_player_media_generate', { ...head, retryFailed: false,
+      expectedRevision: confirmed.result?.revision, requestKey })
+    await page.evaluate(async () => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const interrupt = (_id: number, event: { type: string }) => { if (event.type === 'verification.accepted') throw Error('test interruption after binding the real image') }
+      db.agentRunEvents.hook('creating', interrupt)
+      ;(window as Window & { removeChatVisualFault?: () => void }).removeChatVisualFault = () => db.agentRunEvents.hook('creating').unsubscribe(interrupt)
+    })
+    const requested = await propose(plan, 'confirm-native-current-visual-request')
+    expect(requested.state, JSON.stringify(requested)).toBe('awaiting_author')
+    await expect(dialog).toContainText('agnes-image-2.1-flash')
+    expect(calls).toHaveLength(0)
+    await approve()
+    const interrupted = await waitForOperation(client, requested.operationId!, 'needs_verification')
+    expect(interrupted.result).toMatchObject({ expectedCount: 3,
+      images: [{ kind: 'background', status: 'available', receiptPending: true, runId: expect.any(Number) }] })
+    expect(calls).toHaveLength(1)
+    await page.evaluate(() => (window as Window & { removeChatVisualFault?: () => void }).removeChatVisualFault?.())
+    const recoveryPlan = await preview()
+    expect(recoveryPlan.result).toMatchObject({ canRecover: true, slots: [{ kind: 'character-expression' }, { kind: 'cg' }] })
+    expect((await propose(plan, 'reject-old-paid-chat-visual-plan')).state).toBe('conflict')
+    const resume = await propose(recoveryPlan, 'recover-original-chat-visual-receipt')
+    expect(resume.state).toBe('awaiting_author')
+    await expect(dialog).toContainText('补齐 1 个原请求的回执')
+    await approve()
+    const completed = await waitForOperation(client, resume.operationId!, 'committed')
+    const first = (interrupted.result?.images as Array<{ runId: number }>)[0]
+    expect(completed.result).toMatchObject({ expectedCount: 3, images: [{ runId: first.runId, receiptPending: false }, { status: 'available' }, { status: 'available' }] })
+    expect(calls).toHaveLength(3)
+    expect(calls.every(call => call.model === 'agnes-image-2.1-flash' && !call.prompt.includes('掌柜把铜印留在柜台下'))).toBe(true)
+    expect(calls[2].prompt).toContain(fixture.fact)
+    const listed = await invoke(client, 'chat_player_media_list', head)
+    expect(listed.result?.runtime).toMatchObject({ paused: true, requested: 3 })
+    const original = (listed.result?.assets as Array<{ usage: string; source: string; assetKey: string; assetHash: string }>).find(asset => asset.usage === 'illustration')!
+    expect(original.source).toBe('runtime')
+    const reading = await invoke(client, 'chat_player_media_read', { ...head, assetKey: original.assetKey, assetHash: original.assetHash,
+      requestKey: 'read-original-native-chat-cg' })
+    expect(reading.state).toBe('awaiting_author')
+    await approve()
+    const read = await waitForOperation(client, reading.operationId!, 'completed')
+    expect((await readMcpAttachment(client, read.result?.attachment as McpTestAttachment)).toString('base64')).toBe(pngs[1536])
+    await simulateMcpReplyLoss(page, resume.operationId!)
+    expect((await waitForOperation(client, resume.operationId!, 'committed')).result).toEqual(completed.result)
+    expect(await invoke(client, 'chat_player_view', { sessionId })).toEqual(before)
+    expect(calls).toHaveLength(3)
+  } finally { await client.close() }
+})
+
 test('MCP records independent human tabletop consent, opens play and restores a verified checkpoint', async ({ page }) => {
   test.setTimeout(120_000)
   await page.addInitScript(() => localStorage.setItem('storyforge:ttrpg:open-preview:v1', '1'))

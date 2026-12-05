@@ -603,6 +603,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_chat_player_scene_change: '确认当前角色聊天的场景操作',
   storyforge_chat_player_save_delete: '备份工作区并删除指定的角色聊天存档',
   storyforge_chat_player_media_read: '确认披露玩家画面的原始图片',
+  storyforge_chat_player_media_generate: '确认当前剧情配图和图片服务',
+  storyforge_chat_player_media_auto: '确认自动剧情配图设置',
   storyforge_chat_player_voice_change: '确认更改此设备的角色语音设置',
   storyforge_ttrpg_open_table_read: '核对本人实际席位并披露跑团桌面',
   storyforge_ttrpg_open_seat_claim: '本人确认跑团席位和安全约定',
@@ -2626,6 +2628,14 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         <p>{approval.chatPlayer.media.name} · {approval.chatPlayer.media.mimeType} · {approval.chatPlayer.media.byteSize} bytes</p>
         <p>{approval.chatPlayer.media.assetHash}</p>
       </>}
+      {approval.chatPlayer.visuals?.slots && <>
+        <p>{zh ? `本次新增 ${approval.chatPlayer.visuals.slots.length} 个图片请求` : `${approval.chatPlayer.visuals.slots.length} new image requests`}</p>
+        {approval.chatPlayer.visuals.slots.map((slot, index) => <p key={`${slot.kind}-${index}`}>{zh ? ({ background: '背景', cg: '剧情画面', 'character-expression': '角色立绘' })[slot.kind] : slot.kind} · {slot.label}</p>)}
+        {approval.chatPlayer.visuals.retryFailed && <p>{zh ? '允许重新请求已确认失败的图片' : 'Retry confirmed image failures'}</p>}
+        {!!approval.chatPlayer.visuals.recoverable && <p>{zh ? `补齐 ${approval.chatPlayer.visuals.recoverable} 个原请求的回执` : `Finish ${approval.chatPlayer.visuals.recoverable} retained receipts`}</p>}
+      </>}
+      {approval.chatPlayer.visuals?.paused !== undefined && <p>{approval.chatPlayer.visuals.paused ? (zh ? '暂停本存档的自动配图' : 'Pause automatic images for this save') :
+        (zh ? '恢复本存档的自动配图' : 'Resume automatic images for this save')}</p>}
       {approval.chatPlayer.voice && <p>{approval.chatPlayer.voice.kind === 'volume'
         ? (zh ? '此设备所有角色聊天的音量' : 'Voice volume for all chats on this device')
         : (zh ? `仅此版本的 ${approval.chatPlayer.voice.role}` : `${approval.chatPlayer.voice.role} in this version`)} · {approval.chatPlayer.voice.label || (zh ? '设备默认音色' : 'Default device voice')}

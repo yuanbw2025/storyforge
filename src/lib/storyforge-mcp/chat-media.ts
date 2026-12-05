@@ -1,5 +1,6 @@
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { chatMediaFrameV1 } from '../character-interaction/media-contract'
+import { readChatVisualPausedV1 } from '../character-interaction/runtime-visual-preferences'
 import { readChatCurrentVisualJobsV1 } from '../character-interaction/runtime-visuals'
 import { db } from '../db/schema'
 import { readProductMediaBlobData } from '../product-production/media-blob-store'
@@ -55,7 +56,7 @@ async function frameImages(owner: Owner, { interaction, view, messages }: Native
     images.push({ assetKey: asset.assetKey, name: asset.name, mimeType: asset.mimeType, byteSize: asset.byteSize,
       assetHash: asset.contentHash, altText: asset.altText, usage, participantKey, runtimeAsset: asset })
   }
-  const current = { frameKey: jobs.frameKey, requested: jobs.count, maxImages: design.runtime.maximumImages,
+  const current = { frameKey: jobs.frameKey, paused: readChatVisualPausedV1(view.sessionId), requested: jobs.count, maxImages: design.runtime.maximumImages,
     slots: jobs.entries.map(({ request, job, canRetry }) => ({ kind: request.kind, participantKey: request.participantKey,
       status: job?.status ?? 'available_to_generate', canRetry })) }
   return { images, current }

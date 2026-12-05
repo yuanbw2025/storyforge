@@ -1286,6 +1286,9 @@ export interface McpToolArguments {
   storyforge_chat_player_save_delete: RequestKey & { sessionId: number; expectedRevision: string }
   storyforge_chat_player_media_list: McpToolArguments['storyforge_chat_player_scene_get']
   storyforge_chat_player_media_read: RequestKey & McpToolArguments['storyforge_chat_player_media_list'] & { assetKey: string; assetHash: string }
+  storyforge_chat_player_media_preview: McpToolArguments['storyforge_chat_player_media_list'] & { retryFailed: boolean }
+  storyforge_chat_player_media_generate: RequestKey & McpToolArguments['storyforge_chat_player_media_preview'] & { expectedRevision: string }
+  storyforge_chat_player_media_auto: RequestKey & McpToolArguments['storyforge_chat_player_media_list'] & { expectedPaused: boolean; paused: boolean }
   storyforge_chat_player_voice_get: { sessionId: number }
   storyforge_chat_player_voice_change: RequestKey & { sessionId: number; expectedRevision: string; change:
     { kind: 'volume'; volume: number } | { kind: 'voice'; participantKey: string; voiceURI: string } }
