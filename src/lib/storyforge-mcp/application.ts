@@ -63,7 +63,7 @@ import type { TownPlayerConsent } from './town-player'
 import type { AdventurePlayerConsent } from './adventure-player'
 import type { PreparedMcpAdventurePackage, prepareMcpAdventurePackageExport, previewMcpAdventurePackageRemoval } from './adventure-package'
 import type { TownAuthoringConsent } from './town-authoring'
-import type { ChatAuthoringConsent } from './chat-authoring'
+import type { ChatAuthoringConsent, PreparedMcpChatCard } from './chat-authoring'
 import type { ChatConsultationConsent } from './chat-consultation'
 import type { ChatBuildConsent } from './chat-author-build'
 import type { AvgAuthoringConsent } from './avg-authoring'
@@ -143,7 +143,7 @@ function isLongformConversationCommand(command: RequestedCommand): command is Mc
 }
 type PreparedImport = PreparedMcpBackup | PreparedMcpOriginal | PreparedMcpWorldPackage | PreparedMcpAtlasReference
   | PreparedMcpDocument | PreparedMcpAtlasPaint | PreparedMcpWorkspacePackage | PreparedMcpComicMedia | PreparedMcpAdventurePackage | PreparedMcpAvgAuthorMedia | PreparedMcpCreatorMedia
-  | PreparedMcpWorkCover | PreparedMcpReferenceSource | PreparedMcpWorkshopPackage
+  | PreparedMcpWorkCover | PreparedMcpReferenceSource | PreparedMcpWorkshopPackage | PreparedMcpChatCard
 type AdventurePackageConsent = Awaited<ReturnType<typeof prepareMcpAdventurePackageExport>>['review']
   | Awaited<ReturnType<typeof previewMcpAdventurePackageRemoval>>
 type PackageConsent = Pick<WorldPackageManifest, 'authorName' | 'attribution' | 'license' | 'allowedUses' | 'contentWarnings' | 'releaseHash'>
@@ -315,6 +315,7 @@ function requiresAuthorFile(name: RequestedCommand['name']) {
     || name === 'storyforge_world_map_paint_import' || name === 'storyforge_comic_media_upload'
     || name === 'storyforge_adventure_package_import' || name === 'storyforge_avg_authoring_media_import' || name === 'storyforge_open_world_creator_media_stage'
     || name === 'storyforge_work_cover_upload'
+    || name === 'storyforge_chat_authoring_card_import'
     || name === 'storyforge_workshop_install_file'
     || name === 'storyforge_document_reference_analysis_prepare'
 }
@@ -674,11 +675,11 @@ export interface McpApproval {
     | (Omit<PreparedMcpAtlasPaint, 'art' | 'oldArtHash'> & { image: string })
     | Omit<PreparedMcpWorkspacePackage, 'pkg'> | (Omit<PreparedMcpComicMedia, 'data'> & { image: Blob }) | Omit<PreparedMcpAdventurePackage, 'candidate'>
     | Omit<PreparedMcpAvgAuthorMedia, 'data'> | Omit<PreparedMcpCreatorMedia, 'data'>
-    | PreparedMcpWorkCover | Omit<PreparedMcpReferenceSource, 'plan'> | Omit<PreparedMcpWorkshopPackage, 'bytes'>
+    | PreparedMcpWorkCover | Omit<PreparedMcpReferenceSource, 'plan'> | Omit<PreparedMcpWorkshopPackage, 'bytes'> | PreparedMcpChatCard
 }
 
 function filePreview(file: PreparedImport): NonNullable<McpApproval['file']> {
-  if (file.kind === 'work-cover') return file
+  if (file.kind === 'work-cover' || file.kind === 'chat-card') return file
   if (file.kind === 'workshop-package') {
     const { bytes: _bytes, ...preview } = file
     return preview
@@ -3878,10 +3879,13 @@ export class McpApplication {
       if (native) return { state: 'committed', operationId: row.id, result: native }
     }
     if (row.name === 'storyforge_chat_authoring_save' || row.name === 'storyforge_chat_authoring_world_select' ||
-      row.name === 'storyforge_chat_authoring_source_review_confirm') {
+      row.name === 'storyforge_chat_authoring_source_review_confirm' || row.name === 'storyforge_chat_authoring_card_import') {
       const { recoverMcpChatAuthoring } = await import('./chat-authoring')
       const native = await recoverMcpChatAuthoring(await readAuthorizedWorkspace(this.auth), row.id)
-      if (native) return { state: 'committed', operationId: row.id, result: native }
+      if (native && (row.name !== 'storyforge_chat_authoring_card_import' ||
+        (row.nativeSourceSha256 && native.importedCard?.origin.contentHash === row.nativeSourceSha256))) {
+        return { state: 'committed', operationId: row.id, result: native }
+      }
     }
     if (row.nativeRunId && !this.executing.has(row.id) && (row.name === 'storyforge_chat_authoring_consult_adopt' ||
       row.name === 'storyforge_chat_authoring_consult_end' || row.name === 'storyforge_chat_authoring_consult_generate')) {
@@ -6378,6 +6382,10 @@ export class McpApplication {
         pending.chatAuthoring = (await native.readMcpChatAuthoringDisclosure(owner, command.args, kind)).consent
       }
     }
+    if (command.name === 'storyforge_chat_authoring_card_import') {
+      const { previewMcpChatCardImport } = await import('./chat-authoring')
+      pending.chatAuthoring = (await previewMcpChatCardImport(await readAuthorizedWorkspace(this.auth), command.args)).consent
+    }
     if (command.name === 'storyforge_chat_authoring_consult_generate' || command.name === 'storyforge_chat_authoring_consult_candidate_read' ||
       command.name === 'storyforge_chat_authoring_consult_response_read' || command.name === 'storyforge_chat_authoring_consult_adopt' ||
       command.name === 'storyforge_chat_authoring_consult_recover' || command.name === 'storyforge_chat_authoring_consult_end' ||
@@ -6786,6 +6794,12 @@ export class McpApplication {
         if (pending.command.name !== 'storyforge_avg_authoring_media_import') throw mcpUnavailable()
         const { prepareMcpAvgAuthorMedia } = await import('./avg-authoring-media')
         prepared = await prepareMcpAvgAuthorMedia(await readAuthorizedWorkspace(this.auth), pending.command.args, file, this.auth.signal)
+        break
+      }
+      case 'storyforge_chat_authoring_card_import': {
+        if (pending.command.name !== 'storyforge_chat_authoring_card_import') throw mcpUnavailable()
+        const { prepareMcpChatCardImport } = await import('./chat-authoring')
+        prepared = await prepareMcpChatCardImport(await readAuthorizedWorkspace(this.auth), pending.command.args, file)
         break
       }
       case 'storyforge_open_world_creator_media_stage': {
@@ -7378,6 +7392,7 @@ export class McpApplication {
         || command.name === 'storyforge_chat_player_draft_save' || command.name === 'storyforge_chat_player_draft_send'
         || command.name === 'storyforge_chat_authoring_save' || command.name === 'storyforge_chat_authoring_world_select'
         || command.name === 'storyforge_chat_authoring_source_review_confirm'
+        || command.name === 'storyforge_chat_authoring_card_import'
         || command.name === 'storyforge_chat_authoring_consult_generate' || command.name === 'storyforge_chat_authoring_consult_adopt'
         || command.name === 'storyforge_chat_authoring_consult_recover' || command.name === 'storyforge_chat_authoring_consult_end'
         || command.name === 'storyforge_chat_author_situation_confirm' || command.name === 'storyforge_chat_author_media_confirm'
@@ -10072,6 +10087,11 @@ export class McpApplication {
     if (command.name === 'storyforge_chat_authoring_source_review_confirm') {
       const { confirmMcpChatSourceReview } = await import('./chat-authoring')
       return { state: 'committed', result: await confirmMcpChatSourceReview(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_chat_authoring_card_import') {
+      const { importMcpChatCard } = await import('./chat-authoring')
+      if (file?.kind !== 'chat-card') throw mcpUnavailable()
+      return { state: 'committed', result: await importMcpChatCard(owner, this.auth, command.args, file, row.id) }
     }
     if (command.name === 'storyforge_chat_authoring_read' || command.name === 'storyforge_chat_authoring_world_choices' ||
       command.name === 'storyforge_chat_authoring_source_options' || command.name === 'storyforge_chat_authoring_source_review_read') {

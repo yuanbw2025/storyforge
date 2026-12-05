@@ -1210,6 +1210,7 @@ export interface McpToolArguments {
   storyforge_chat_authoring_source_options: McpToolArguments['storyforge_chat_authoring_read']
   storyforge_chat_authoring_source_review_read: McpToolArguments['storyforge_chat_authoring_read']
   storyforge_chat_authoring_source_review_confirm: McpToolArguments['storyforge_chat_authoring_read'] & { review: Record<string, Json> }
+  storyforge_chat_authoring_card_import: McpToolArguments['storyforge_chat_authoring_read'] & { identity: string; expectedSha256?: string }
   storyforge_chat_authoring_consult_get: { runId?: number }
   storyforge_chat_authoring_consult_generate: McpToolArguments['storyforge_chat_authoring_read'] & { question: string; priorRunId?: number;
     source?: { projectionHash: string; fragmentKeys: string[] } }

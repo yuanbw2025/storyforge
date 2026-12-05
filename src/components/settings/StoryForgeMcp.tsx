@@ -564,6 +564,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_chat_authoring_source_options: '披露可选角色和背景资料',
   storyforge_chat_authoring_source_review_read: '披露已选资料的原始片段',
   storyforge_chat_authoring_source_review_confirm: '确认已选资料的用途和可见范围',
+  storyforge_chat_authoring_card_import: '核对并导入本地外部角色卡',
   storyforge_chat_authoring_consult_generate: '与原生角色聊天主 Agent 讨论方案',
   storyforge_chat_authoring_consult_candidate_read: '披露角色聊天会谈候选与引用',
   storyforge_chat_authoring_consult_response_read: '披露角色聊天会谈原答',
@@ -800,6 +801,11 @@ const FILE_CHOOSERS = {
     zh: ['选择要导入到 AVG 的原始图片或音频', '选择 MCP AVG 作者素材'],
     en: ['Choose the original AVG image or audio', 'Choose the MCP AVG author media'],
     accept: '.png,.jpg,.jpeg,.webp,.wav,.mp3,.ogg,.m4a,image/png,image/jpeg,image/webp,audio/wav,audio/mpeg,audio/ogg,audio/mp4',
+  },
+  'chat-card': {
+    zh: ['选择本地 Character Card V2 JSON 或 PNG', '选择 MCP 角色卡文件'],
+    en: ['Choose a local Character Card V2 JSON or PNG', 'Choose the MCP character card file'],
+    accept: '.json,.png,application/json,image/png',
   },
   'adventure-package': {
     zh: ['选择已核验的文字冒险社区包', '选择 MCP 文字冒险社区包'],
@@ -1495,12 +1501,13 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
   const choosingComicMedia = approval.name === 'storyforge_comic_media_upload'
   const choosingAdventurePackage = approval.name === 'storyforge_adventure_package_import'
   const choosingAvgMedia = approval.name === 'storyforge_avg_authoring_media_import'
+  const choosingChatCard = approval.name === 'storyforge_chat_authoring_card_import'
   const choosingCreatorMedia = approval.name === 'storyforge_open_world_creator_media_stage'
   const choosingCover = approval.name === 'storyforge_work_cover_upload'
   const choosingWorkshopPackage = approval.name === 'storyforge_workshop_install_file'
   const restoringFolder = approval.name === 'storyforge_project_import_folder'
   const choosingFolder = approval.name === 'storyforge_project_folder_bind' || restoringFolder
-  const filePicker = choosingWorkshopPackage ? FILE_CHOOSERS['workshop-package'] : choosingCover ? FILE_CHOOSERS['work-cover'] : choosingCreatorMedia ? FILE_CHOOSERS['creator-media'] : choosingAvgMedia ? FILE_CHOOSERS['avg-author-media'] : choosingAdventurePackage ? FILE_CHOOSERS['adventure-package'] : choosingComicMedia ? FILE_CHOOSERS['comic-media'] : importingBackup ? FILE_CHOOSERS.backup : recoveringPackage ? FILE_CHOOSERS['workspace-package'] : importingOriginal ? FILE_CHOOSERS.original
+  const filePicker = choosingChatCard ? FILE_CHOOSERS['chat-card'] : choosingWorkshopPackage ? FILE_CHOOSERS['workshop-package'] : choosingCover ? FILE_CHOOSERS['work-cover'] : choosingCreatorMedia ? FILE_CHOOSERS['creator-media'] : choosingAvgMedia ? FILE_CHOOSERS['avg-author-media'] : choosingAdventurePackage ? FILE_CHOOSERS['adventure-package'] : choosingComicMedia ? FILE_CHOOSERS['comic-media'] : importingBackup ? FILE_CHOOSERS.backup : recoveringPackage ? FILE_CHOOSERS['workspace-package'] : importingOriginal ? FILE_CHOOSERS.original
     : choosingWorldPackage ? FILE_CHOOSERS['world-package'] : choosingAtlasReference ? FILE_CHOOSERS['atlas-reference']
       : choosingDocument ? FILE_CHOOSERS.document : choosingReferenceSource ? FILE_CHOOSERS['reference-source']
         : choosingAtlasPaint ? FILE_CHOOSERS['atlas-paint'] : undefined
@@ -2616,6 +2623,8 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
     {approval.chatAuthoring && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p className="font-medium">{approval.chatAuthoring.title}</p>
       <p>{zh ? '方案版本' : 'Draft revision'} {approval.chatAuthoring.revision}</p>
+      {approval.chatAuthoring.cardIdentity && <><p>{zh ? '本体验中的人物身份' : 'Character identity in this experience'}</p>
+        <p>{approval.chatAuthoring.cardIdentity}</p></>}
       {approval.chatAuthoring.settings && <pre className="whitespace-pre-wrap">{JSON.stringify(approval.chatAuthoring.settings, null, 2)}</pre>}
       {approval.chatAuthoring.source && <div>
         <p>{approval.chatAuthoring.source.label}</p>
@@ -3392,6 +3401,19 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         <p>{approval.file.preview.width} × {approval.file.preview.height} · {approval.file.preview.mimeType}</p>
       </> : approval.file.kind === 'avg-author-media' ? <>
         <p>{approval.file.preview.mimeType}</p>
+      </> : approval.file.kind === 'chat-card' ? <>
+        <p className="font-medium">{approval.file.card.name}</p>
+        <p>{[approval.file.card.origin.creator, approval.file.card.origin.characterVersion].filter(Boolean).join(' · ')}</p>
+        <dl className="max-h-56 space-y-1 overflow-auto whitespace-pre-wrap">
+          <dt className="font-medium">{zh ? '经历与目标' : 'Background and goals'}</dt><dd>{approval.file.card.background}</dd>
+          <dt className="font-medium">{zh ? '性格与顾虑' : 'Personality and concerns'}</dt><dd>{approval.file.card.personality}</dd>
+          <dt className="font-medium">{zh ? '说话方式参考' : 'Voice examples'}</dt><dd>{approval.file.card.voice}</dd>
+        </dl>
+        {(approval.file.card.origin.creatorNotes || approval.file.card.scenario) && <details>
+          <summary>{zh ? '原卡作者说明与场景' : 'Original notes and scenario'}</summary>
+          <p className="whitespace-pre-wrap">{approval.file.card.origin.creatorNotes}</p><p className="whitespace-pre-wrap">{approval.file.card.scenario}</p>
+        </details>}
+        {!!approval.file.card.origin.unsupportedFields.length && <p>{zh ? '未转换字段' : 'Unmapped fields'} · {approval.file.card.origin.unsupportedFields.join(' · ')}</p>}
       </> : approval.file.kind === 'creator-media' ? <>
         <p>{approval.file.preview.width} × {approval.file.preview.height} · {approval.file.preview.mimeType}</p>
       </> : approval.file.kind === 'work-cover' ? <>

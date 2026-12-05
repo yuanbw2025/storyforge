@@ -5,6 +5,9 @@ import { canonicalStringify, hashCanonicalValue } from '../agent/run/hash'
 import { DEFAULT_CHAT_SETTINGS_V2, DEFAULT_CHAT_SETTINGS_V3, parseChatAuthoringSettings,
   type ChatAuthoringDraftV1, type ChatAuthoringSettings } from '../character-interaction/authoring-contract'
 import { loadChatBackgroundOptionsV1 } from '../character-interaction/background-source'
+import { CHAT_CARD_FILE_LIMIT, confirmChatCharacterCardPreviewV1, previewChatCharacterCardV2,
+  type ChatCharacterCardPreviewV1 } from '../character-interaction/character-card'
+import type { ChatPrivateCharacterV1 } from '../character-interaction/private-character'
 import { confirmChatSourceReviewV1, createChatDraftV1, loadChatSourceProjectionV1, prepareChatDraftSettingsV1,
   readChatDraftV1, saveChatDraftV1, selectChatWorldV1, type ChatDraftCommitAuthorityV1 } from '../character-interaction/draft-service'
 import { chatProjectionResourcesV1, parseChatSourceReviewV1, readChatSourceProjectionViewV1, type ChatSourceReviewV1 } from '../character-interaction/source-projection'
@@ -27,6 +30,7 @@ type Reference = Pick<McpToolArguments['storyforge_chat_authoring_read'], 'expec
 type Save = McpToolArguments['storyforge_chat_authoring_save']
 type Select = McpToolArguments['storyforge_chat_authoring_world_select']
 type Confirm = McpToolArguments['storyforge_chat_authoring_source_review_confirm']
+type ImportCard = McpToolArguments['storyforge_chat_authoring_card_import']
 type Summary = NonNullable<SnapshotAuthorEditReceiptV1['chatDraftChange']>
 
 export interface ChatAuthoringConsent {
@@ -36,6 +40,16 @@ export interface ChatAuthoringConsent {
   source?: { label: string; hash: string; purposeHash: string; authorName?: string; license?: string; attribution?: string; warnings?: string[] }
   review?: { projectionHash: string; decisions: Array<ChatSourceReviewV1['classifications'][number] & { sourceLabel: string; sourceValueJson: string }> }
   disclosure?: { kind: 'world-choices' | 'source-options' | 'source-review'; hash: string; count: number }
+  cardIdentity?: string
+}
+
+export interface PreparedMcpChatCard {
+  kind: 'chat-card'
+  fileName: string
+  digest: string
+  byteSize: number
+  preview: { format: 'json' | 'png' }
+  card: ChatCharacterCardPreviewV1
 }
 
 const product = 'character-interaction' as const
@@ -110,7 +124,7 @@ function sourceScope(owner: Owner, draft: ChatAuthoringDraftV1) {
 }
 
 async function commitAuthority(owner: Owner, auth: McpAuthorization, baseline: Summary, operationId: string, changedRecords: number,
-  source?: Awaited<ReturnType<typeof prepareWorldSourcePurposeCasV1>>) {
+  source?: Awaited<ReturnType<typeof prepareWorldSourcePurposeCasV1>>, importedCharacter?: ChatPrivateCharacterV1) {
   const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '保存角色聊天方案前', 'manual', owner.project.workspaceUid,
     { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   const authority: ChatDraftCommitAuthorityV1 = {
@@ -124,7 +138,16 @@ async function commitAuthority(owner: Owner, auth: McpAuthorization, baseline: S
       }
     },
     record: async (_, title, transaction) => {
-      const actual = await summarize(await readChatDraftV1(owner.scope, transaction), title, transaction)
+      const draft = await readChatDraftV1(owner.scope, transaction)
+      const actual = await summarize(draft, title, transaction)
+      if (importedCharacter) {
+        const settings = parseChatAuthoringSettings(JSON.parse(draft.settingsJson))
+        const character = settings.version === 3 && settings.privateCharacters?.find(row => row.characterKey === importedCharacter.characterKey)
+        if (!character || !character.cardOrigin || canonicalStringify(character) !== canonicalStringify(importedCharacter)) {
+          throw Error('The imported native character and original card attribution could not be verified.')
+        }
+        actual.importedCard = { characterKey: character.characterKey, name: character.name, origin: character.cardOrigin }
+      }
       await writeMcpSnapshotEditReceipt(owner, auth, snapshotId, { operationId, postStateHash: actual.expectedRevision,
         changedRecords, changeCount: 1, chatDraftChange: actual }, transaction)
     },
@@ -284,4 +307,38 @@ export async function confirmMcpChatSourceReview(owner: Owner, auth: McpAuthoriz
   const { authority, snapshotId } = await commitAuthority(owner, auth, current.summary, operationId, 1, source)
   await confirmChatSourceReviewV1(owner.scope, current.draft.revision, current.review, authority)
   return readCommitted(auth, operationId, snapshotId)
+}
+
+export async function previewMcpChatCardImport(owner: Owner, input: ImportCard) {
+  const current = await readMcpChatAuthoring(owner, input)
+  const settings = parseChatAuthoringSettings(JSON.parse(current.draft.settingsJson))
+  if (settings.version !== 3) throw new McpActionError('conflict', 'This authoring draft does not have private experience characters.')
+  if (settings.characters.length + (settings.privateCharacters?.length ?? 0) >= 8) {
+    throw new McpActionError('conflict', 'This draft already has the maximum number of participants.')
+  }
+  return { ...current, settings, consent: { ...current.consent, cardIdentity: input.identity } }
+}
+
+export async function prepareMcpChatCardImport(owner: Owner, input: ImportCard, file: File): Promise<PreparedMcpChatCard> {
+  await previewMcpChatCardImport(owner, input)
+  if (!file.size || file.size > CHAT_CARD_FILE_LIMIT) throw new McpActionError('invalid_input', 'Choose a local Character Card V2 JSON or PNG within 16 MiB.')
+  const card = await previewChatCharacterCardV2({ bytes: await file.arrayBuffer(), fileName: file.name }).catch((cause: unknown) => {
+    throw new McpActionError('invalid_input', cause instanceof Error ? cause.message : 'Choose a valid Character Card V2 JSON or PNG.')
+  })
+  const digest = card.origin.contentHash
+  if (input.expectedSha256 && input.expectedSha256 !== digest) throw changed()
+  return { kind: 'chat-card', fileName: file.name, digest, byteSize: file.size, preview: { format: card.origin.format }, card }
+}
+
+export async function importMcpChatCard(owner: Owner, auth: McpAuthorization, input: ImportCard, file: PreparedMcpChatCard, operationId: string) {
+  const current = await previewMcpChatCardImport(owner, input)
+  if (file.digest !== file.card.origin.contentHash || file.fileName !== file.card.origin.fileName ||
+    input.expectedSha256 && file.digest !== input.expectedSha256) throw changed()
+  const character = confirmChatCharacterCardPreviewV1(file.card, input.identity)
+  const settings = { ...current.settings, privateCharacters: [...(current.settings.privateCharacters ?? []), character] }
+  const { authority, snapshotId } = await commitAuthority(owner, auth, current.summary, operationId, 1, undefined, character)
+  await saveChatDraftV1(owner.scope, current.draft.revision, settings, undefined, authority)
+  const actual = await readCommitted(auth, operationId, snapshotId)
+  if (actual.importedCard?.origin.contentHash !== file.digest || actual.importedCard.characterKey !== character.characterKey) throw changed()
+  return actual
 }

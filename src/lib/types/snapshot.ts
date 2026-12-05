@@ -40,7 +40,7 @@ export interface SnapshotAuthorEditReceiptV1 {
   townConsultCandidate?: { runId: number; candidateHash: string }
   chatDraftChange?: { draftId: number; title: string; revision: number; expectedRevision: string; settingsVersion: 1 | 2 | 3;
     worldReleaseId: number | null; worldReleaseHash: string | null; sourcePurposeHash: string | null; productionId: number | null;
-    reviewedProjectionHash: string | null }
+    reviewedProjectionHash: string | null; importedCard?: { characterKey: string; name: string; origin: import('../character-interaction/private-character').ChatCharacterCardOriginV1 } }
   outlineChange?: { changedNodeIds: number[]; removedNodeIds: number[] }
   locationChange?: { locationId: number; removedLocationIds: number[] }
   geographyChange?: { recordId: number; worldGroupId: number | null; nodeId: string | null; removedNodeIds: string[]; locationCount: number }

@@ -18143,6 +18143,100 @@ test('MCP confirms native chat opening and illustrated Build gates and reads the
   } finally { await client.close() }
 })
 
+test('MCP imports native JSON and PNG character cards only into the approved chat Work', async ({ page }) => {
+  test.setTimeout(120_000)
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const path = '/storyforge/tests/helpers/chat-consultation.ts', dbPath = '/storyforge/src/lib/db/schema.ts'
+    const { seedChatConsultationFixtureV2 } = await import(path) as typeof import('../helpers/chat-consultation')
+    const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+    const { scope, settings } = await seedChatConsultationFixtureV2()
+    return { projectId: scope.projectId, originalReview: settings.sourceReview?.projectionHash,
+      privateCount: settings.privateCharacters?.length ?? 0, originalWorld: JSON.stringify(await db.worldReleases.toArray()), mediaCount: await db.productMediaAssets.count() }
+  })
+  const { chatCharacterCardFixture } = await import('../helpers/chat-character-card-fixture')
+  const { CHAT_CARD_PNG_FIXTURE } = await import('../helpers/chat-character-card-png-fixture')
+  const jsonCard = chatCharacterCardFixture()
+  const json = Buffer.from(JSON.stringify(jsonCard, null, 2))
+  const png = Buffer.from(CHAT_CARD_PNG_FIXTURE, 'base64')
+  const digest = (buffer: Buffer) => createHash('sha256').update(buffer).digest('hex')
+  await page.goto('./home/settings?project=' + fixture.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const get = () => invoke(client, 'chat_authoring_get')
+  const approve = () => dialog.getByRole('button', { name: '确认导入', exact: true })
+  const picker = () => dialog.getByLabel('选择 MCP 角色卡文件', { exact: true })
+  const choose = (file: 'json' | 'png') => picker().setInputFiles({ name: `bridge-card.${file}`, mimeType: file === 'json' ? 'application/json' : 'image/png',
+    buffer: file === 'json' ? json : png })
+  const request = (head: ToolResponse, requestKey: string, identity: string, expectedSha256: string) => invoke(client, 'chat_authoring_card_import', {
+    expectedRevision: head.result?.expectedRevision, requestKey, identity, expectedSha256,
+  })
+  try {
+    const initial = await get()
+    expect(initial.result).toMatchObject({ settingsVersion: 3, reviewedProjectionHash: fixture.originalReview })
+    const interrupted = await request(initial, 'interrupt-native-json-card-receipt', '桥头夜灯的修理师', digest(json))
+    expect(interrupted.state).toBe('awaiting_author')
+    await expect(approve()).toBeDisabled()
+    await choose('png')
+    await expect(dialog.getByRole('alert')).toBeVisible()
+    await expect(approve()).toBeDisabled()
+    await choose('json')
+    await expect(dialog).toContainText(jsonCard.data.description)
+    await expect(dialog).toContainText('桥头夜灯的修理师')
+    expect((await invoke(client, 'operation_get', { operationId: interrupted.operationId })).result).toEqual({ format: 'json', sha256: digest(json), size: json.byteLength })
+    await page.evaluate(async () => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const fail = (changes: Record<string, unknown>) => {
+        if (Object.prototype.hasOwnProperty.call(changes, 'authorEditReceipt')) throw Error('MCP QA interrupted the native character card receipt')
+      }
+      db.snapshots.hook('updating', fail)
+      ;(window as Window & { clearCardFault?: () => void }).clearCardFault = () => db.snapshots.hook('updating').unsubscribe(fail)
+    })
+    try {
+      await approve().click()
+      await waitForOperation(client, interrupted.operationId!, 'needs_verification', 10_000)
+      expect((await get()).result).toEqual(initial.result)
+    } finally { await page.evaluate(() => (window as Window & { clearCardFault?: () => void }).clearCardFault?.()) }
+    const first = await request(initial, 'approve-exact-native-json-card', '桥头夜灯的修理师', digest(json))
+    expect(first.state).toBe('awaiting_author')
+    await choose('json')
+    await approve().click()
+    const firstSaved = await waitForOperation(client, first.operationId!, 'committed', 10_000)
+    expect(firstSaved.result).toMatchObject({ reviewedProjectionHash: null, importedCard: { name: '桥灯',
+      characterKey: expect.stringMatching(/^chat-private:/), origin: { format: 'json', fileName: 'bridge-card.json', contentHash: digest(json),
+        creator: jsonCard.data.creator, unsupportedFields: expect.arrayContaining(['/data/system_prompt', '/data/character_book']) } } })
+    expect((await request(initial, 'reject-card-import-approved-against-old-work-head', '第二位修理师', digest(png))).state).toBe('conflict')
+    const second = await request(await get(), 'approve-exact-native-png-metadata-card', '深夜书摊的来客', digest(png))
+    expect(second.state).toBe('awaiting_author')
+    await choose('png')
+    await approve().click()
+    const secondSaved = await waitForOperation(client, second.operationId!, 'committed', 10_000)
+    expect(secondSaved.result).toMatchObject({ reviewedProjectionHash: null, importedCard: { origin: { format: 'png', contentHash: digest(png) } } })
+    await simulateMcpReplyLoss(page, first.operationId!)
+    expect((await waitForOperation(client, first.operationId!, 'committed')).result).toEqual(firstSaved.result)
+
+    const pending = await invoke(client, 'chat_authoring_read', { requestKey: 'read-mapped-private-chat-characters', expectedRevision: (await get()).result?.expectedRevision })
+    expect(pending.state).toBe('awaiting_author')
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    const read = await waitForOperation(client, pending.operationId!, 'completed')
+    const wire = (await readMcpAttachment(client, read.result?.attachment as McpTestAttachment)).toString('utf8')
+    const actual = JSON.parse(wire).settings.privateCharacters
+    expect(actual).toHaveLength(fixture.privateCount + 2)
+    expect(actual.slice(-2)).toMatchObject([{ identity: '桥头夜灯的修理师', background: jsonCard.data.description, personality: jsonCard.data.personality,
+      voice: jsonCard.data.mes_example, cardOrigin: { contentHash: digest(json) } }, { identity: '深夜书摊的来客', cardOrigin: { contentHash: digest(png) } }])
+    expect(actual.at(-2).characterKey).not.toBe(actual.at(-1).characterKey)
+    for (const ignored of ['CARD_SYSTEM_MUST_NOT_EXECUTE', 'CARD_HISTORY_MUST_NOT_EXECUTE', 'CARD_BOOK_MUST_NOT_LEAVE', 'CARD_EXTENSION_MUST_NOT_EXECUTE']) {
+      expect(wire).not.toContain(ignored)
+    }
+    expect(await page.evaluate(async () => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      return { world: JSON.stringify(await db.worldReleases.toArray()), media: await db.productMediaAssets.count(), productions: await db.productProductions.count() }
+    })).toEqual({ world: fixture.originalWorld, media: fixture.mediaCount, productions: 0 })
+  } finally { await client.close() }
+})
+
 test('MCP creates and prepares the original AI town authoring workspace with durable approval', async ({ page }) => {
   test.setTimeout(200_000)
   await openHome(page)
