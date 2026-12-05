@@ -1,4 +1,5 @@
-import { readBackupOwner, useBackupStore } from '../../stores/backup'
+import { backupOwnerKey, readBackupOwner, retryAutoBackupV1, useBackupStore } from '../../stores/backup'
+import { hashCanonicalValue } from '../agent/run/hash'
 import { db } from '../db/schema'
 import type { Snapshot } from '../types'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
@@ -48,11 +49,45 @@ export async function requireMcpSnapshot(owner: Owner, input: SnapshotIdentity, 
   return snapshot
 }
 
-export async function readMcpCreatedSnapshot(owner: Owner, operationId: string, signal: AbortSignal) {
+export async function readMcpCreatedSnapshot(owner: Owner, operationId: string, signal: AbortSignal, type: Snapshot['type'] = 'manual') {
   const source = await db.snapshots.where('projectId').equals(owner.scope.projectId)
-    .filter(row => row.type === 'manual' && row.creationOperationId === operationId).first()
+    .filter(row => row.type === type && row.creationOperationId === operationId).first()
   if (!source?.id) return undefined
   return (await inspectSnapshot(owner, source, signal)).detail
+}
+
+export async function readMcpAutomaticSnapshotStatus(owner: Owner) {
+  await assertBackupOwner(owner)
+  const backup = await useBackupStore.getState().readAutoBackupStatus(owner.scope.projectId)
+  if (backup.workspaceUid !== owner.project.workspaceUid) throw mcpUnavailable()
+  const current = useBackupStore.getState().autoStatus[backupOwnerKey(backup)]
+  if (!current) throw mcpUnavailable()
+  const status = {
+    state: current.state, lastAttemptAt: current.lastAttemptAt, lastSuccessAt: current.lastSuccessAt, snapshotId: current.snapshotId,
+    problem: current.problem, maintenance: current.maintenance, maintenanceType: current.maintenanceType,
+    retryAvailable: current.state !== 'saving' && Boolean(current.problem || current.maintenance.length),
+  }
+  await assertBackupOwner(owner)
+  return { ...status, expectedRevision: await hashCanonicalValue({ owner: backup, status }) }
+}
+
+export async function requireMcpAutomaticRetry(owner: Owner, expectedRevision: string) {
+  const state = await readMcpAutomaticSnapshotStatus(owner)
+  if (state.expectedRevision !== expectedRevision || !state.retryAvailable) {
+    throw new McpActionError('conflict', 'Review the current automatic snapshot status in StoryForge before retrying.')
+  }
+  return state
+}
+
+export async function retryMcpAutomaticSnapshot(owner: Owner, auth: McpAuthorization, operationId: string, expectedRevision: string) {
+  await requireMcpAutomaticRetry(owner, expectedRevision)
+  await assertWorkspaceCommitAuthority(auth)
+  const id = await retryAutoBackupV1({ projectId: owner.scope.projectId, workspaceUid: owner.project.workspaceUid },
+    { operationId, assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
+  const snapshot = await readMcpCreatedSnapshot(owner, operationId, auth.signal, 'auto')
+  if (snapshot?.snapshotId !== id) throw new McpActionError('conflict', 'Another automatic snapshot was already running. Read its native result.')
+  await assertWorkspaceCommitAuthority(auth)
+  return snapshot
 }
 
 export async function createMcpSnapshot(owner: Owner, auth: McpAuthorization, operationId: string, label: string) {

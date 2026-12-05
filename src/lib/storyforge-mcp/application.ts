@@ -188,6 +188,8 @@ type SnapshotConsent = {
   size?: number
   createdAt?: number
   sourceSha256?: string
+  problem?: string | null
+  maintenance?: string[]
 }
 type AtlasPaintConsent = McpToolArguments['storyforge_world_map_paint_state'] & {
   oldArtHash?: string | null
@@ -1578,6 +1580,11 @@ export class McpApplication {
           result = { state: 'available', result: listMcpTextReplacementTargets(owner!) }
           break
         }
+        case 'storyforge_project_auto_snapshot_status': {
+          const { readMcpAutomaticSnapshotStatus } = await import('./snapshots')
+          result = { state: 'available', result: await readMcpAutomaticSnapshotStatus(owner!) }
+          break
+        }
         case 'storyforge_project_snapshot_list': {
           const { listMcpSnapshots } = await import('./snapshots')
           result = { state: 'available', result: await listMcpSnapshots(owner!, command.args.beforeSnapshotId) }
@@ -2843,6 +2850,13 @@ export class McpApplication {
       const result = await recoverMcpMotionRelease(await readAuthorizedWorkspace(this.auth), row.id)
       if (result) return { state: 'committed', result, operationId: row.id }
     }
+    if (row.name === 'storyforge_project_auto_snapshot_retry' && ['running', 'needs_verification'].includes(row.state)) {
+      if (this.executing.has(row.id)) return result
+      const { readMcpCreatedSnapshot } = await import('./snapshots')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const snapshot = await readMcpCreatedSnapshot(owner, row.id, this.auth.signal, 'auto').catch(() => undefined)
+      if (snapshot) return { state: 'committed', operationId: row.id, result: snapshot }
+    }
     if (row.name === 'storyforge_project_snapshot_create') {
       const { readMcpCreatedSnapshot } = await import('./snapshots')
       const owner = await readAuthorizedWorkspace(this.auth)
@@ -3762,6 +3776,12 @@ export class McpApplication {
       pending.target = [pending.target, detail.title].filter(Boolean).join(' / ')
       pending.chapterComparisonHash = comparisonHash
       pending.authorText = unchanged ? { unchanged } : { changes: describeMcpTextChanges([change]), comparePolish: comparison && { warnings: comparison.warnings } }
+    }
+    if (command.name === 'storyforge_project_auto_snapshot_retry') {
+      const { requireMcpAutomaticRetry } = await import('./snapshots')
+      const { AUTHOR_AUTO_BACKUP_LABEL } = await import('../../stores/backup')
+      const status = await requireMcpAutomaticRetry(await readAuthorizedWorkspace(this.auth), command.args.expectedRevision)
+      pending.snapshot = { label: AUTHOR_AUTO_BACKUP_LABEL, type: 'auto', problem: status.problem, maintenance: status.maintenance }
     }
     if (command.name === 'storyforge_project_snapshot_create') pending.snapshot = { label: command.args.label }
     if (command.name === 'storyforge_project_snapshot_export' || command.name === 'storyforge_project_snapshot_restore'
@@ -5897,6 +5917,7 @@ export class McpApplication {
         || command.name === 'storyforge_motion_episode_set' || command.name === 'storyforge_motion_prompt_pack_compile'
         || command.name === 'storyforge_motion_release_publish'
         || command.name === 'storyforge_work_text_replace_apply' || command.name === 'storyforge_project_snapshot_create'
+        || command.name === 'storyforge_project_auto_snapshot_retry'
         || command.name === 'storyforge_work_cover_upload' || command.name === 'storyforge_work_cover_remove'
         || command.name === 'storyforge_work_cover_image_adopt' || command.name === 'storyforge_work_cover_image_recover'
         || command.name === 'storyforge_project_folder_snapshot_save'
@@ -7609,6 +7630,10 @@ export class McpApplication {
     if (command.name === 'storyforge_work_text_replace_apply') {
       const { applyMcpTextReplacement } = await import('./author-text')
       return { state: 'committed', result: await applyMcpTextReplacement(owner, this.auth, row.id, command.args) }
+    }
+    if (command.name === 'storyforge_project_auto_snapshot_retry') {
+      const { retryMcpAutomaticSnapshot } = await import('./snapshots')
+      return { state: 'committed', result: await retryMcpAutomaticSnapshot(owner, this.auth, row.id, command.args.expectedRevision) }
     }
     if (command.name === 'storyforge_project_snapshot_create') {
       const { createMcpSnapshot } = await import('./snapshots')

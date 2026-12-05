@@ -15543,6 +15543,20 @@ test('MCP verifies native backup snapshots and restores the chosen revision as a
     })
 
     await client.close()
+    await page.goto('./home/settings?project=' + nativeWorkspace.projectId)
+    client = await connect(page, '授权操作当前工作区')
+    for (const format of ['markdown', 'text'] as const) {
+      const request = await invoke(client, 'work_export_text', { format, requestKey: `export-restored-manuscript-${format}` })
+      expect(request.state).toBe('awaiting_author')
+      await approve()
+      const output = await waitForOperation(client, request.operationId!, 'completed')
+      const attachment = output.result?.attachment as McpTestAttachment
+      const manuscript = (await readMcpAttachment(client, attachment)).toString('utf8')
+      expect(manuscript).toContain('最早的船灯停在北岸。')
+      expect(manuscript).not.toContain('作者后来把灯移到南岸。')
+      await invoke(client, 'attachment_release', { attachmentId: attachment.id })
+    }
+    await client.close()
     await page.goto('./home/settings?project=' + foreign.projectId)
     client = await connect(page, '授权操作当前工作区')
     expect((await invoke(client, 'project_snapshot_get', { snapshotId: identity.snapshotId })).state).toBe('not_available')
@@ -15562,6 +15576,43 @@ test('MCP verifies native backup snapshots and restores the chosen revision as a
       return Promise.all(ids.map(async id => (await db.chapters.where('projectId').equals(id).first())?.content))
     }, [scope.projectId, nativeWorkspace.projectId])
     expect(chapterText).toEqual([expect.stringContaining('作者后来把灯移到南岸。'), expect.stringContaining('最早的船灯停在北岸。')])
+
+    await page.evaluate(async projectId => {
+      const dbPath = '/storyforge/src/lib/db/schema.ts'
+      const storePath = '/storyforge/src/stores/backup.ts'
+      const [{ db }, { useBackupStore }] = await Promise.all([import(dbPath), import(storePath)]) as
+        [typeof import('../../src/lib/db/schema'), typeof import('../../src/stores/backup')]
+      const rejectAutoSnapshot = () => { throw new DOMException('isolated snapshot quota failure', 'QuotaExceededError') }
+      db.snapshots.hook('creating', rejectAutoSnapshot)
+      try {
+        await useBackupStore.getState().createSnapshot(projectId, '验证原生自动快照失败', 'auto').catch(() => undefined)
+      } finally { db.snapshots.hook('creating').unsubscribe(rejectAutoSnapshot) }
+    }, scope.projectId)
+    const failed = await invoke(client, 'project_auto_snapshot_status')
+    expect(failed).toMatchObject({ state: 'available', result: { state: 'failed', retryAvailable: true } })
+    expect(JSON.stringify(failed)).not.toContain('isolated snapshot quota failure')
+    expect((await invoke(client, 'project_auto_snapshot_retry', { requestKey: 'reject-stale-auto-snapshot-retry',
+      expectedRevision: '0'.repeat(64) })).state).toBe('conflict')
+    const retry = await invoke(client, 'project_auto_snapshot_retry', { requestKey: 'retry-native-auto-snapshot',
+      expectedRevision: failed.result?.expectedRevision })
+    expect(retry.state).toBe('awaiting_author')
+    expect((await invoke(client, 'project_snapshot_list')).result).toMatchObject({ snapshots: [] })
+    await approve()
+    const retried = await waitForOperation(client, retry.operationId!, 'committed')
+    expect(retried.result).toMatchObject({ label: '作者重试自动快照', type: 'auto', sourceSha256: expect.stringMatching(/^[a-f0-9]{64}$/) })
+    const snapshotId = retried.result?.snapshotId
+    expect((await invoke(client, 'project_auto_snapshot_status')).result).toMatchObject({
+      state: 'saved', problem: null, retryAvailable: false, snapshotId,
+    })
+    await simulateMcpReplyLoss(page, retry.operationId!)
+    await client.close()
+    await page.reload()
+    client = await connect(page, '授权操作当前工作区')
+    expect(await invoke(client, 'operation_get', { operationId: retry.operationId })).toMatchObject({ state: 'committed', result: retried.result })
+    expect((await invoke(client, 'project_auto_snapshot_status')).result).toMatchObject({
+      state: 'unverified', lastSuccessAt: expect.any(Number), snapshotId, retryAvailable: false,
+    })
+    expect((await invoke(client, 'project_snapshot_get', { snapshotId })).result).toEqual(retried.result)
   } finally { await client.close() }
 })
 

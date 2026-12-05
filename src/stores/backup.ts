@@ -43,6 +43,14 @@ interface SnapshotCommitAuthority {
   assertCommitAuthority: () => Promise<void>
 }
 
+type SnapshotCreationAuthority = { operationId?: string; assertCommitAuthority: () => Promise<void> }
+
+export const AUTHOR_AUTO_BACKUP_LABEL = '作者重试自动快照'
+
+export function retryAutoBackupV1(owner: BackupOwner, authority?: SnapshotCreationAuthority) {
+  return useBackupStore.getState().createSnapshot(owner.projectId, AUTHOR_AUTO_BACKUP_LABEL, 'auto', owner.workspaceUid, authority)
+}
+
 function assertExactSnapshot(actual: Snapshot | undefined, source: Snapshot): asserts actual is Snapshot {
   if (!actual || actual.id !== source.id || actual.projectId !== source.projectId || actual.createdAt !== source.createdAt ||
     actual.label !== source.label || actual.data !== source.data) throw new Error('原快照已经变化或被删除。')
@@ -80,7 +88,7 @@ interface BackupStore {
 
   /** 创建快照 */
   createSnapshot: (projectId: number, label: string, type: 'auto' | 'manual', expectedWorkspaceUid?: string,
-    options?: { operationId?: string; assertCommitAuthority: () => Promise<void> }) => Promise<number>
+    options?: SnapshotCreationAuthority) => Promise<number>
 
   /** 删除快照 */
   deleteSnapshot: (id: number, authority?: SnapshotCommitAuthority) => Promise<void>

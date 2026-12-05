@@ -129,6 +129,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_project_export_backup: '导出完整项目备份',
   storyforge_project_export_workspace_package: '导出工作区包',
   storyforge_project_snapshot_create: '在版本历史创建手动快照',
+  storyforge_project_auto_snapshot_retry: '重试当前工作区的自动快照',
   storyforge_project_snapshot_restore: '将指定快照恢复为新工作区',
   storyforge_project_snapshot_export: '向连接的客户端披露快照原件',
   storyforge_project_snapshot_delete: '永久删除指定备份快照',
@@ -2605,6 +2606,14 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         {approval.snapshot.type && <> · {zh ? (approval.snapshot.type === 'auto' ? '自动' : '手动') : approval.snapshot.type}</>}
         {approval.snapshot.size != null && <> · {approval.snapshot.size.toLocaleString()} {zh ? '字节' : 'bytes'}</>}</p>}
       {approval.snapshot.sourceSha256 && <p className="break-all">SHA-256 <code>{approval.snapshot.sourceSha256}</code></p>}
+      {approval.name === 'storyforge_project_auto_snapshot_retry' && <>
+        {approval.snapshot.problem && <p>{zh ? '上次出现问题的步骤' : 'Previous failure'} · {({
+          quota: zh ? '本机储存空间' : 'Local storage space', export: zh ? '导出原稿' : 'Export the manuscript',
+          serialize: zh ? '保存快照数据' : 'Serialize the snapshot', write: zh ? '写入本机快照' : 'Write the local snapshot',
+        } as Record<string, string>)[approval.snapshot.problem]}</p>}
+        {!!approval.snapshot.maintenance?.length && <p>{zh ? '待完成快照维护' : 'Pending snapshot maintenance'} · {approval.snapshot.maintenance.map(task =>
+          task === 'prune' ? (zh ? '清理旧自动快照' : 'Prune old automatic snapshots') : (zh ? '刷新快照列表' : 'Refresh the snapshot list')).join(' · ')}</p>}
+      </>}
       {approval.name === 'storyforge_project_snapshot_restore' && <p>{zh ? '将使用该快照创建独立的工作区副本。' : 'StoryForge will restore this snapshot into a separate workspace.'}</p>}
       {approval.name === 'storyforge_project_snapshot_delete' && <p>{zh ? '所选快照会永久移出版本历史。' : 'The selected snapshot will be removed permanently from history.'}</p>}
     </div>}

@@ -417,6 +417,8 @@ export interface McpToolArguments {
   storyforge_document_reference_analysis_resume: McpToolArguments['storyforge_document_reference_analysis_read']
   storyforge_project_export_backup: RequestKey
   storyforge_project_export_workspace_package: RequestKey
+  storyforge_project_auto_snapshot_status: Record<string, never>
+  storyforge_project_auto_snapshot_retry: RequestKey & ExpectedRevision
   storyforge_project_snapshot_list: { beforeSnapshotId?: number }
   storyforge_project_snapshot_get: { snapshotId: number }
   storyforge_project_snapshot_create: RequestKey & { label: string }
