@@ -9298,8 +9298,8 @@ test('MCP drafts, bridges and refines native history events in their original Wo
   } finally { await client.close() }
 })
 
-test('MCP routes native keyword suggestions, draft content and formal refinement to their original owners', async ({ page }) => {
-  test.setTimeout(105_000)
+test('MCP routes native keyword suggestions, fill, rewrite and refinement to their original owners', async ({ page }) => {
+  test.setTimeout(120_000)
   const baseUrl = 'https://history-keyword-authoring-fixture.invalid/v1'
   const model = 'history-keyword-authoring-fixture'
   await page.addInitScript(({ baseUrl, model }) => {
@@ -9312,6 +9312,9 @@ test('MCP routes native keyword suggestions, draft content and formal refinement
   let draftId = ''
   let originalResponse = ''
   const draftContent = '  冬日日落时敲响港钟。\r\n以三声为约。  '
+  const rewrittenDraft = '  冬至的归船以四声认岸。\r\n留一息给远海。  '
+  const expandedDescription = '  世界作者补充潮水、守钟人和归航次序。\r\n  '
+  const rewrittenWorldNote = '  独立世界正式词条的新方向。\r\n  '
   const officialNote = '  作者留下冬港更鼓的来源。\r\n保留原定稿。  '
   await page.route(baseUrl + '/chat/completions', async route => {
     const data = route.request().postDataJSON() as { model: string; messages: { content: string }[] }
@@ -9330,13 +9333,20 @@ test('MCP routes native keyword suggestions, draft content and formal refinement
     } else if (prompt.includes('本次作者草稿与固定字段范围')) {
       expect(prompt).toContain(draftId)
       expect(prompt).toContain('冬港鸣钟')
-      value = { version: 1, patches: [{ draftId, values: { description: draftContent, conceptNote: '未采纳的作者方向。' } }] }
-      calls.push('content')
+      const rewrite = prompt.includes('重写冬港草稿正文')
+      value = { version: 1, patches: [{ draftId, values: { description: rewrite ? rewrittenDraft : draftContent, conceptNote: '未采纳的作者方向。' } }] }
+      calls.push(rewrite ? 'content-rewrite' : 'content')
     } else {
       expect(prompt).toContain('本次原关键词与固定字段范围')
-      expect(prompt).toContain('长篇原有的港钟')
-      value = { version: 1, values: { conceptNote: '模型提出的方向。', description: '未采纳的替换定稿。' } }
-      calls.push('refine')
+      if (prompt.includes('独立世界原有的港钟')) {
+        const expansion = prompt.includes('扩写独立世界原定稿')
+        value = { version: 1, values: { conceptNote: rewrittenWorldNote, description: expandedDescription } }
+        calls.push(expansion ? 'refine-expand' : 'refine-rewrite')
+      } else {
+        expect(prompt).toContain('长篇原有的港钟')
+        value = { version: 1, values: { conceptNote: '模型提出的方向。', description: '未采纳的替换定稿。' } }
+        calls.push('refine')
+      }
     }
     await route.fulfill({ json: { choices: [{ message: { content: ids ? originalResponse : JSON.stringify(value) }, finish_reason: 'stop' }],
       usage: { prompt_tokens: 250, completion_tokens: 80, total_tokens: 330 } } })
@@ -9344,12 +9354,14 @@ test('MCP routes native keyword suggestions, draft content and formal refinement
   await openHome(page)
   const world = await createFixture(page, 'world-engine', '冬港独立世界')
   const work = await createFixture(page, 'independent-work', '港钟长篇')
-  const keywordId = await page.evaluate(async projectId => {
+  const { keywordId, worldKeywordId } = await page.evaluate(async ({ workProjectId, worldProjectId }) => {
     const path = '/storyforge/src/stores/historical.ts'
     const { useHistoricalStore } = await import(path) as typeof import('../../src/stores/historical')
-    return useHistoricalStore.getState().addKeyword({ projectId, worldGroupId: null, keyword: '长篇原有的港钟', category: 'culture',
-      era: 'custom', description: '作者原定稿。', conceptNote: '作者原方向。', customTimeRange: '白潮元年' })
-  }, work.projectId)
+    const addKeyword = (projectId: number, keyword: string) => useHistoricalStore.getState().addKeyword({ projectId, worldGroupId: null,
+      keyword, category: 'culture', era: 'custom', description: '作者原定稿。', conceptNote: '作者原方向。', customTimeRange: '白潮元年' })
+    return { keywordId: await addKeyword(workProjectId, '长篇原有的港钟'),
+      worldKeywordId: await addKeyword(worldProjectId, '独立世界原有的港钟') }
+  }, { workProjectId: work.projectId, worldProjectId: world.projectId })
   const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
   const settle = async (client: Client, reply: ToolResponse, state: string) => {
     expect(reply.state, JSON.stringify(reply)).toBe('awaiting_author')
@@ -9361,8 +9373,8 @@ test('MCP routes native keyword suggestions, draft content and formal refinement
     expect(reply.state, JSON.stringify(reply)).toBe('available')
     return reply.result!
   }
-  const start = (client: Client, requestKey: string, expectedRevision: unknown, keywordTask: object) =>
-    invoke(client, 'history_keyword_run_start', { requestKey, expectedRevision, keywordTask })
+  const start = (client: Client, requestKey: string, expectedRevision: unknown, keywordTask: object, instruction?: string) =>
+    invoke(client, 'history_keyword_run_start', { requestKey, expectedRevision, keywordTask, ...(instruction && { instruction }) })
   const ref = (result: Record<string, unknown>) => ({ runId: result.runId, expectedLastSequence: result.lastSequence })
   const hash = (result: Record<string, unknown>) => (result.candidate as { hash: string }).hash
   const change = (client: Client, requestKey: string, result: Record<string, unknown>, decision: object) =>
@@ -9387,6 +9399,7 @@ test('MCP routes native keyword suggestions, draft content and formal refinement
     expect(calls).toEqual([])
     const suggestion = (await settle(client, proposed, 'candidate_ready')).result!
     expect(suggestion).toMatchObject({ authorOwner: 'world', keywordTask: 'suggestions', count: 2 })
+    const worldDraftId = draftId
     expect((await source(client)).drafts).toEqual([])
     expect((await change(client, 'suggestion-without-selection', suggestion, { kind: 'adopt' })).state).toBe('conflict')
     expect(await read(client, 'suggestion-original-response', suggestion, {
@@ -9409,12 +9422,58 @@ test('MCP routes native keyword suggestions, draft content and formal refinement
     }), 'completed')
     const drafts = JSON.parse((await readMcpAttachment(client, disclosure.result!.attachment as McpTestAttachment)).toString('utf8'))
     expect(drafts.drafts).toMatchObject([{ draftId, description: draftContent, conceptNote: '' }])
-    expect((await invoke(client, 'history_list', { kind: 'keyword' })).result!.items).toEqual([])
+    const rewrite = (await settle(client, await start(client, 'world-rewrite-draft-content', filledSource.expectedRevision,
+      { ...task, mode: 'rewrite' }, '重写冬港草稿正文'), 'candidate_ready')).result!
+    const rewritten = await adopt(client, 'world-rewrite-draft', rewrite, draft => { draft.selectedTargets = [{ draftId, fields: ['description'] }] })
+    expect(rewritten.result).toMatchObject({ destination: 'drafts', liveStateMatches: true })
+    const afterRewrite = await settle(client, await invoke(client, 'history_drafts_read', {
+      requestKey: 'verify-world-rewritten-draft', expectedRevision: (await source(client)).draftRevision,
+    }), 'completed')
+    const rewrittenDrafts = JSON.parse((await readMcpAttachment(client, afterRewrite.result!.attachment as McpTestAttachment)).toString('utf8'))
+    expect(rewrittenDrafts.drafts).toMatchObject([{ draftId, description: rewrittenDraft, conceptNote: '' }])
+
+    const worldFormal = await source(client, worldKeywordId)
+    const formalTask = { kind: 'refine', keywordId: worldKeywordId, fields: ['description', 'conceptNote'] }
+    const expansion = (await settle(client, await start(client, 'world-formal-expand', worldFormal.expectedRevision,
+      { ...formalTask, mode: 'expand' }, '扩写独立世界原定稿'), 'candidate_ready')).result!
+    expect(expansion).toMatchObject({ authorOwner: 'world', keywordTask: 'refine', mode: 'expand' })
+    const expanded = await adopt(client, 'world-formal-expand', expansion, draft => { draft.selectedFields = ['description'] })
+    expect(expanded.result).toMatchObject({ destination: 'formal-keyword', keywordId: worldKeywordId, fields: ['description'], liveStateMatches: true })
+    expect((await start(client, 'world-refine-stale-revision', worldFormal.expectedRevision, { ...formalTask, mode: 'rewrite' })).state).toBe('conflict')
+    const worldRewrite = (await settle(client, await start(client, 'world-formal-rewrite', (await source(client, worldKeywordId)).expectedRevision,
+      { ...formalTask, mode: 'rewrite' }, '重写独立世界的正式方向'), 'candidate_ready')).result!
+    const worldRefined = await adopt(client, 'world-formal-rewrite', worldRewrite, draft => { draft.selectedFields = ['conceptNote'] })
+    expect(worldRefined.result).toMatchObject({ authorOwner: 'world', destination: 'formal-keyword', keywordId: worldKeywordId,
+      fields: ['conceptNote'], liveStateMatches: true })
+    const worldKeywords = (await invoke(client, 'history_list', { kind: 'keyword' })).result!.items as { itemId: number }[]
+    expect(worldKeywords).toHaveLength(1)
+    const worldRow = await page.evaluate(async id => {
+      const databasePath = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(databasePath) as typeof import('../../src/lib/db/schema')
+      return db.historicalKeywords.get(id)
+    }, worldKeywordId)
+    expect(worldRow).toMatchObject({ id: worldKeywordId, projectId: world.projectId, keyword: '独立世界原有的港钟',
+      category: 'culture', era: 'custom', customTimeRange: '白潮元年', description: expandedDescription, conceptNote: rewrittenWorldNote })
     await client.close()
 
     await page.goto('./home/settings?project=' + work.projectId)
     client = await connect(page, '授权操作当前工作区')
     expect((await invoke(client, 'history_keyword_run_status', { target: { runId: content.runId } })).state).toBe('not_available')
+    expect((await invoke(client, 'history_keyword_run_source', { keywordId: worldKeywordId })).state).toBe('not_available')
+    const workEmpty = await source(client)
+    expect(workEmpty.drafts).toEqual([])
+    const workSuggestion = (await settle(client, await start(client, 'work-suggest-keywords', workEmpty.expectedRevision,
+      { kind: 'suggestions', count: 2 }), 'candidate_ready')).result!
+    expect(workSuggestion).toMatchObject({ authorOwner: 'work', keywordTask: 'suggestions' })
+    expect(draftId).not.toBe(worldDraftId)
+    await adopt(client, 'work-suggestion', workSuggestion, draft => { draft.selectedIds = [draftId] })
+    const workSource = await source(client)
+    const workContent = (await settle(client, await start(client, 'work-fill-draft', workSource.expectedRevision,
+      { kind: 'content', mode: 'fill-empty', targets: [{ draftId, fields: ['description', 'conceptNote'] }] }), 'candidate_ready')).result!
+    const workFilled = await adopt(client, 'work-fill', workContent, draft => { draft.selectedTargets = [{ draftId, fields: ['description'] }] })
+    expect(workFilled.result).toMatchObject({ authorOwner: 'work', destination: 'drafts', liveStateMatches: true })
+    expect((await source(client)).drafts).toMatchObject([{ draftId, name: '冬港鸣钟', filledFields: ['description'] }])
+    expect((await invoke(client, 'history_list', { kind: 'keyword' })).result!.items).toHaveLength(1)
     const formal = await source(client, keywordId)
     expect(formal).toMatchObject({ kind: 'keyword', keywordId, name: '长篇原有的港钟' })
     const pending = await start(client, 'formal-keyword', formal.expectedRevision,
@@ -9443,7 +9502,7 @@ test('MCP routes native keyword suggestions, draft content and formal refinement
     expect(row).toMatchObject({ id: keywordId, projectId: work.projectId, worldId, keyword: '长篇原有的港钟', category: 'culture',
       era: 'custom', customTimeRange: '白潮元年', conceptNote: officialNote, description: '作者原定稿。' })
     expect(row?.workId ?? null).toBeNull()
-    expect(calls).toEqual(['suggestions', 'content', 'refine'])
+    expect(calls).toEqual(['suggestions', 'content', 'content-rewrite', 'refine-expand', 'refine-rewrite', 'suggestions', 'content', 'refine'])
   } finally { await client.close() }
 })
 
