@@ -411,6 +411,11 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_inspiration_start: '按选定灵感素材生成原生候选',
   storyforge_work_inspiration_run_read: '披露灵感候选或模型原答',
   storyforge_work_inspiration_run_change: '审核原生灵感候选',
+  storyforge_work_creative_rules_read: '披露选定作品已保存的创作规则',
+  storyforge_work_creative_rules_write: '审核指定创作规则字段并保存',
+  storyforge_work_creative_rules_run_start: '为选定字段生成创作规则候选',
+  storyforge_work_creative_rules_run_read: '披露创作规则候选或模型原答',
+  storyforge_work_creative_rules_run_change: '处理选定的创作规则候选',
   storyforge_work_scene_outline_generate: '生成场景细纲候选',
   storyforge_work_scene_outline_candidate_read: '披露场景细纲候选',
   storyforge_work_scene_outline_candidate_revise: '保存作者修订后的场景细纲候选',
@@ -2068,6 +2073,16 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         <pre className="whitespace-pre-wrap">{approval.inspiration.proposedText}</pre></div>}
       {approval.inspiration.action === 'adopt' && <p>{zh ? '确认后保存至本作品的灵感版本。' : 'Save this candidate as an inspiration version of this Work.'}</p>}
       {approval.inspiration.action === 'reject' && <p>{zh ? '确认后放弃当前灵感候选。' : 'Reject the current inspiration candidate.'}</p>}
+    </div>}
+    {approval.creativeRules && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
+      <p className="font-medium">{approval.creativeRules.title}</p>
+      {approval.creativeRules.recordId != null && <p>{zh ? '创作规则记录' : 'Creative rules record'} · #{approval.creativeRules.recordId}</p>}
+      {approval.creativeRules.before && <div><p>{zh ? '当前保存内容' : 'Saved values'}</p>
+        <pre className="whitespace-pre-wrap">{JSON.stringify(approval.creativeRules.before, null, 2)}</pre></div>}
+      {approval.creativeRules.after && <div><p>{zh ? '拟保存字段' : 'Proposed fields'}</p>
+        <pre className="whitespace-pre-wrap">{JSON.stringify(approval.creativeRules.after, null, 2)}</pre></div>}
+      {approval.creativeRules.originalText !== undefined && <pre className="whitespace-pre-wrap">{approval.creativeRules.originalText}</pre>}
+      {approval.creativeRules.proposedText !== undefined && <pre className="whitespace-pre-wrap">{approval.creativeRules.proposedText}</pre>}
     </div>}
     {approval.impactRegeneration && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
       <p className="font-medium">{approval.impactRegeneration.title} · {approval.impactRegeneration.mode === 'outline'

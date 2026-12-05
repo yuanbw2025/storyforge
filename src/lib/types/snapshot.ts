@@ -58,6 +58,8 @@ export interface SnapshotAuthorEditReceiptV1 {
   inspirationCandidateRevision?: { runId: number; previousCandidateHash: string; candidateHash: string }
   inspirationVersionAdoption?: { versionId: string; versionHash: string; mode: 'single' | 'multiworld';
     records: { table: 'worldviews' | 'histories' | 'storyCores' | 'characters' | 'worldGroups'; id: number; fields: string[] }[] }
+  creativeRulesChange?: { recordId: number; fields: string[]; expectedRevision: string }
+  creativeRulesCandidateRevision?: { runId: number; previousCandidateHash: string; candidateHash: string }
   characterRevisionSelection?: { runId: number; candidateHash: string; outlineNodeIds: number[] }
   nodeFlowChange?: { flowId: number; action: 'create' | 'edit' | 'remove'; nodeId?: string; edgeId?: string;
     affected?: { table: string; id: number; action: 'delete' | 'detach' }[] }

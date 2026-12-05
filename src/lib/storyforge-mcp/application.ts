@@ -451,6 +451,8 @@ interface PendingRequest {
   qualityRecheckModel?: Awaited<ReturnType<typeof captureMcpModel>>
   inspiration?: import('./inspiration').McpInspirationApproval
   inspirationApprovalHash?: string
+  creativeRules?: import('./creative-rules').McpCreativeRulesApproval
+  creativeRulesApprovalHash?: string
   chapterMemory?: ChapterMemoryConsent
   chapterMemoryForeshadowHash?: string
   chapterMemoryGeneration?: ChapterMemoryGenerationConsent
@@ -572,6 +574,7 @@ export interface McpApproval {
   consistencyAudit?: import('./consistency-audit').McpConsistencyAuditReview
   qualityReview?: import('./quality-review').McpQualityReviewApproval
   inspiration?: import('./inspiration').McpInspirationApproval
+  creativeRules?: import('./creative-rules').McpCreativeRulesApproval
   chapterMemory?: ChapterMemoryConsent
   chapterMemoryGeneration?: ChapterMemoryGenerationConsent
   location?: LocationConsent
@@ -814,7 +817,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, account, clientUpdate, liveEditor, modelSettings, usageClear, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, builtinExample, workCoverImage, coverImageReview, shortNovel, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionTool, extensionAi, extensionPublication, extensionPublicationRead, workshopWorkflow, longformDraft, longformBook, longformConversation, longformCandidate, worldview, adaptation, document, authorText, outline, outlineGeneration, outlineBatch, detailedScene, sceneOutlineBatch, chunkedOutline, chapterOpening, sceneGeneration, selectionEdit, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, impactRegeneration, consistencyAudit, qualityReview, inspiration, chapterMemory, chapterMemoryGeneration, location, geography, geographyPreview, codex, codexCategory, codexProduction, character, characterDriven, storyArc, nodeFlow, history, historyDraft, historyAnalysis, historyText, worldOriginRun, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, powerManual, worldRules, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatPlayer, ttrpgOpen, ttrpgSave, sharing, folderBinding, folderReviewPaths, folderProposedText, folderRestore, cloudBackupRestore, cloudBackupUpload, cloudBackupControl, cloudBackupEndWaiting, communitySubmission, communityAction, communityLfgChange, communityLfgRoom, onlineSetup, onlineCommand, onlineConnection, onlineManagement, feedbackReport, feedbackDiagnostics, feedbackAction, feedbackImages, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, account, clientUpdate, liveEditor, modelSettings, usageClear, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, builtinExample, workCoverImage, coverImageReview, shortNovel, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionTool, extensionAi, extensionPublication, extensionPublicationRead, workshopWorkflow, longformDraft, longformBook, longformConversation, longformCandidate, worldview, adaptation, document, authorText, outline, outlineGeneration, outlineBatch, detailedScene, sceneOutlineBatch, chunkedOutline, chapterOpening, sceneGeneration, selectionEdit, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, impactRegeneration, consistencyAudit, qualityReview, inspiration, creativeRules, chapterMemory, chapterMemoryGeneration, location, geography, geographyPreview, codex, codexCategory, codexProduction, character, characterDriven, storyArc, nodeFlow, history, historyDraft, historyAnalysis, historyText, worldOriginRun, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, powerManual, worldRules, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatPlayer, ttrpgOpen, ttrpgSave, sharing, folderBinding, folderReviewPaths, folderProposedText, folderRestore, cloudBackupRestore, cloudBackupUpload, cloudBackupControl, cloudBackupEndWaiting, communitySubmission, communityAction, communityLfgChange, communityLfgRoom, onlineSetup, onlineCommand, onlineConnection, onlineManagement, feedbackReport, feedbackDiagnostics, feedbackAction, feedbackImages, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: model ? { model: model.model, provider: model.provider, destination: model.destination } : comicImageReview?.model,
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -885,6 +888,7 @@ export class McpApplication {
       consistencyAudit,
       qualityReview,
       inspiration,
+      creativeRules,
       chapterMemory,
       chapterMemoryGeneration,
       location,
@@ -1670,6 +1674,18 @@ export class McpApplication {
           const native = await import('./inspiration')
           result = { state: 'available', result: command.name === 'storyforge_work_inspiration_list'
             ? await native.listMcpInspiration(owner!, command.args) : (await native.getMcpInspirationRun(owner!, command.args.runId)).summary }
+          break
+        }
+        case 'storyforge_work_creative_rules_status': {
+          const { describeMcpCreativeRules } = await import('./creative-rules')
+          result = { state: 'available', result: await describeMcpCreativeRules(owner!) }
+          break
+        }
+        case 'storyforge_work_creative_rules_run_source':
+        case 'storyforge_work_creative_rules_run_get': {
+          const native = await import('./creative-rules-run')
+          result = { state: 'available', result: command.name === 'storyforge_work_creative_rules_run_source'
+            ? await native.describeMcpCreativeRulesSource(owner!, command.args) : (await native.getMcpCreativeRulesRun(owner!, command.args.runId)).summary }
           break
         }
         case 'storyforge_work_impact_status': {
@@ -3219,6 +3235,21 @@ export class McpApplication {
       const { recoverMcpInspirationAdoption } = await import('./inspiration-adoption')
       const result = await recoverMcpInspirationAdoption(await readAuthorizedWorkspace(this.auth), row.id)
       if (result) return { state: 'committed', result, operationId: row.id }
+    }
+    if (row.name === 'storyforge_work_creative_rules_write') {
+      const { recoverMcpCreativeRulesWrite } = await import('./creative-rules')
+      const result = await recoverMcpCreativeRulesWrite(await readAuthorizedWorkspace(this.auth), row.id)
+      if (result) return { state: 'committed', result, operationId: row.id }
+    }
+    if (row.name === 'storyforge_work_creative_rules_run_start' && row.nativeRunId && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpCreativeRulesRun } = await import('./creative-rules-run')
+      const result = await recoverMcpCreativeRulesRun(await readAuthorizedWorkspace(this.auth), row.nativeRunId)
+      return { ...result, operationId: row.id }
+    }
+    if (row.name === 'storyforge_work_creative_rules_run_change' && row.nativeRunId && !this.executing.has(row.id)) {
+      const { recoverMcpCreativeRulesDecision } = await import('./creative-rules-run')
+      const result = await recoverMcpCreativeRulesDecision(await readAuthorizedWorkspace(this.auth), row.nativeRunId, row.id)
+      if (result) return { ...result, operationId: row.id }
     }
     if (row.name === 'storyforge_work_inspiration_start' && row.nativeRunId && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
       const { recoverMcpInspirationStart } = await import('./inspiration')
@@ -5326,6 +5357,24 @@ export class McpApplication {
       pending.inspiration = prepared.review
       pending.inspirationApprovalHash = prepared.approvalHash
     }
+    if (command.name === 'storyforge_work_creative_rules_read' || command.name === 'storyforge_work_creative_rules_write') {
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const native = await import('./creative-rules')
+      pending.creativeRules = (command.name === 'storyforge_work_creative_rules_read'
+        ? await native.prepareMcpCreativeRulesRead(owner, command.args) : await native.prepareMcpCreativeRulesWrite(owner, command.args)).review
+    }
+    if (command.name === 'storyforge_work_creative_rules_run_start' || command.name === 'storyforge_work_creative_rules_run_read'
+      || command.name === 'storyforge_work_creative_rules_run_change') {
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const native = await import('./creative-rules-run')
+      if (command.name === 'storyforge_work_creative_rules_run_start') {
+        const prepared = await native.previewMcpCreativeRulesRun(owner, command.args)
+        pending.creativeRules = prepared.review
+        pending.creativeRulesApprovalHash = prepared.approvalHash
+        pending.model = await captureMcpModel(native.creativeRulesMcpModelCategory, owner.scope.projectId)
+      } else if (command.name === 'storyforge_work_creative_rules_run_read') pending.creativeRules = (await native.readMcpCreativeRulesRunArtifact(owner, command.args)).review
+      else pending.creativeRules = (await native.previewMcpCreativeRulesCandidate(owner, command.args)).review
+    }
     if (command.name === 'storyforge_work_impact_regeneration_start' || command.name === 'storyforge_work_impact_regeneration_read'
       || command.name === 'storyforge_work_impact_regeneration_decide') {
       const owner = await readAuthorizedWorkspace(this.auth)
@@ -6693,7 +6742,8 @@ export class McpApplication {
         ? { nativeProseChapterId: command.args.chapterId } : {}),
       ...(command.name === 'storyforge_work_quality_abandon'
         ? { nativeProseChapterId: command.args.chapterId, nativeRunId: command.args.runId } : {}),
-      ...(command.name === 'storyforge_work_inspiration_run_change' ? { nativeRunId: command.args.runId } : {}),
+      ...(command.name === 'storyforge_work_inspiration_run_change' || command.name === 'storyforge_work_creative_rules_run_change'
+        ? { nativeRunId: command.args.runId } : {}),
       ...(command.name === 'storyforge_character_lifecycle_decide' ? { nativeCharacterLifecycleDecision: command.args.decision } : {}),
       ...(command.name === 'storyforge_character_relation_extract_change' && command.args.decision.kind === 'resume'
         ? { nativeCharacterRelationResumeOperationId: command.args.decision.originalOperationId } : {}),
@@ -6878,6 +6928,7 @@ export class McpApplication {
         || command.name === 'storyforge_work_consistency_start'
         || command.name === 'storyforge_work_quality_start' || command.name === 'storyforge_work_quality_revise'
         || command.name === 'storyforge_work_inspiration_start'
+        || command.name === 'storyforge_work_creative_rules_run_start'
         || isWorldOriginRunCommand(command, 'start')
         || (isWorldOriginRunCommand(command, 'change') && command.args.change.kind === 'resume')
         || ((command.name === 'storyforge_codex_production_start' || command.name === 'storyforge_codex_production_control')
@@ -8548,6 +8599,34 @@ export class McpApplication {
     if (command.name === 'storyforge_work_inspiration_run_change') {
       const { decideMcpInspirationCandidate } = await import('./inspiration')
       return decideMcpInspirationCandidate(owner, this.auth, command.args, row.id)
+    }
+    if (command.name === 'storyforge_work_creative_rules_read') {
+      const { prepareMcpCreativeRulesRead } = await import('./creative-rules')
+      const result = await prepareMcpCreativeRulesRead(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const attachment = await this.attachments.add(new Blob([result.content], { type: 'application/json' }), 'storyforge-creative-rules.json', this.auth.signal)
+      return { state: 'completed', result: { recordId: result.review.recordId, attachment } }
+    }
+    if (command.name === 'storyforge_work_creative_rules_write') {
+      const { writeMcpCreativeRules } = await import('./creative-rules')
+      return { state: 'committed', result: await writeMcpCreativeRules(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_work_creative_rules_run_start') {
+      const { startMcpCreativeRulesRun } = await import('./creative-rules-run')
+      return startMcpCreativeRulesRun(owner, this.auth, command.args, pending.creativeRulesApprovalHash, pending.model, async nativeRunId => {
+        if (!await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running', patch: { nativeRunId } })) throw mcpUnavailable()
+      })
+    }
+    if (command.name === 'storyforge_work_creative_rules_run_read') {
+      const { readMcpCreativeRulesRunArtifact } = await import('./creative-rules-run')
+      const result = await readMcpCreativeRulesRunArtifact(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const attachment = await this.attachments.add(new Blob([result.content], { type: result.type }), result.filename, this.auth.signal)
+      return { state: 'completed', result: { runId: command.args.runId, attachment } }
+    }
+    if (command.name === 'storyforge_work_creative_rules_run_change') {
+      const { decideMcpCreativeRulesRun } = await import('./creative-rules-run')
+      return decideMcpCreativeRulesRun(owner, this.auth, command.args, row.id)
     }
     if (command.name === 'storyforge_work_impact_regeneration_start') {
       const { startMcpImpactRegeneration } = await import('./impact-regeneration')

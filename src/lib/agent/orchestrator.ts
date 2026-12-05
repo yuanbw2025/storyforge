@@ -1530,13 +1530,16 @@ async function executeSequentialMasterAgentPlan(
             signal: input.signal,
           })
           await attachMasterTaskRequestContextV1(prepared, task)
+          const observed = observeMasterRawModelV1(task, async (messages, result) => ({ output: await prepared.runRaw(messages, result) }),
+            input.executionTrace, prepared.contextEvidence)
           const result = await runBudgetedGenerationNode({
-            node: prepared.node,
+            node: { ...prepared.node, run: async messages => parseCreativeRulesCandidateDraftV1((await observed.runRaw(messages)).output) },
             prepared: prepared.prepared,
             budget,
             callLabel: '创作规则 Skill',
             maxOutputTokens: requireFixedBudgetValueV1(skill.maxOutputTokens),
           })
+          observed.assertSaved()
           const draft = JSON.stringify(result.output, null, 2)
           candidates.push({
             payload: {
@@ -2491,7 +2494,7 @@ export async function adoptMasterCandidate(input: {
   runtime?: ExecutedMasterCandidate
   assertStoryCoreCommitAuthority?: () => Promise<void>
   assertStoryArcCommitAuthority?: () => Promise<void>
-  inspirationTransaction?: import('dexie').Transaction
+  scopedCandidateTransaction?: import('dexie').Transaction
   refreshStores?: boolean
 }): Promise<string> {
   assertMasterCreativeArtifactAdoptableV1(input.payload)
@@ -2592,6 +2595,7 @@ export async function adoptMasterCandidate(input: {
         snapshot: input.payload.baseSnapshot as CreativeRulesCopilotSnapshotV1,
         targetField: input.payload.creativeRulesField,
         draft: input.draft,
+        transaction: input.scopedCandidateTransaction,
       })
     } else throw new Error(`世界领域候选使用了未登记的当前 Skill：${input.payload.skillId ?? 'missing'}`)
   } else if (input.payload.agentId === 'character') {
@@ -2624,7 +2628,7 @@ export async function adoptMasterCandidate(input: {
   } else if (input.payload.agentId === 'inspiration') {
     await adoptRestoredInspirationCandidateV1({ scope, snapshot: input.payload.baseSnapshot as InspirationWorkspaceSnapshot,
       mode: input.payload.mode ?? 'single', selectedFragmentIds: input.payload.selectedFragmentIds ?? [], draft: input.draft,
-      transaction: input.inspirationTransaction })
+      transaction: input.scopedCandidateTransaction })
   } else if (input.payload.agentId === 'outline') {
     if (input.payload.skillId === 'outline.details') {
       await adoptDetailedOutlineAuthoringV1(scope, input.worldGroupId, input.payload.baseSnapshot as DetailedOutlineAuthoringSnapshotV1, input.draft)

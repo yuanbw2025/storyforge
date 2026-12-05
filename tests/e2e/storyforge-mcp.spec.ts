@@ -14883,6 +14883,145 @@ test('MCP resumes the original consistency report and discloses the verified cha
   } finally { await client.close() }
 })
 
+test('MCP writes the original Work creative rules and adopts one scoped model field', async ({ page }) => {
+  test.setTimeout(80_000)
+  const baseUrl = 'https://creative-rules-mcp.invalid/v1'
+  const model = 'creative-rules-fixture-model'
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'creative-rules-fixture-only',
+      model, baseUrl, temperature: 0, maxTokens: 4096 }))
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 64_000)
+  await openHome(page)
+  const standardCanon = '白礁港的钟鼓只能在退潮时鸣响。'
+  const otherCanon = '异世界不能混入的太阳砂仪式。'
+  const fixture = await page.evaluate(async ({ standardCanon, otherCanon }) => {
+    const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+    const { createWorkspace } = await load<typeof import('../../src/lib/workspace/create-workspace')>('/storyforge/src/lib/workspace/create-workspace.ts')
+    const { useWorldGroupStore } = await load<typeof import('../../src/stores/world-group')>('/storyforge/src/stores/world-group.ts')
+    const { useReferenceStore } = await load<typeof import('../../src/stores/reference')>('/storyforge/src/stores/reference.ts')
+    const { db } = await load<typeof import('../../src/lib/db/schema')>('/storyforge/src/lib/db/schema.ts')
+    const { stampNewRecord } = await load<typeof import('../../src/lib/workspace/scope')>('/storyforge/src/lib/workspace/scope.ts')
+    const seed = (name: string, purpose: 'independent-work' | 'world-engine') => createWorkspace({ name, description: '', genres: [], status: 'drafting', targetWordCount: 10_000 },
+      { purpose, kind: 'novel', novelProfile: 'long' })
+    const { scope } = await seed('白礁港的回声', 'independent-work')
+    const world = (await seed('可编辑独立世界', 'world-engine')).scope
+    await useWorldGroupStore.getState().enableMultiWorld(scope, { assertCurrent: async () => {}, record: async () => {} })
+    const groups = useWorldGroupStore.getState()
+    const create = (name: string, order: number) => groups.createGroup({ projectId: scope.projectId, name, description: '',
+      type: 'traversal', icon: '🌐', order }, scope)
+    const group = await create('白礁港', 1), other = await create('太阳砂场', 2)
+    for (const [worldGroupId, worldOrigin] of [[group, standardCanon], [other, otherCanon]] as const) {
+      const now = Date.now()
+      await db.worldviews.add(stampNewRecord(scope, 'worldviews', { projectId: scope.projectId, worldGroupId, worldOrigin,
+        createdAt: now, updatedAt: now }, { owner: 'world' }))
+    }
+    const refs = useReferenceStore.getState()
+    const add = (owner: typeof scope, title: string) => refs.addReference({ projectId: owner.projectId, title, author: '原作者', type: 'style',
+      note: '', url: '', analysisStatus: 'done' }, owner)
+    return { scope, world, group, referenceId: await add(scope, '本作品的叙事案例'), foreignReferenceId: await add(world, '独立世界的私有参考') }
+  }, { standardCanon, otherCanon })
+  const raw = '\r\n ' + JSON.stringify({ field: 'writingStyle', value: '钟响后写清说话者的动作。' }, null, 2) + '\r\n '
+  let calls = 0
+  await page.route(baseUrl + '/chat/completions', async route => {
+    const wire = route.request().postDataJSON() as { model: string; messages: { content: string }[] }
+    expect(wire.model).toBe(model)
+    const prompt = wire.messages.map(message => message.content).join('\n')
+    expect(prompt).toContain(standardCanon)
+    expect(prompt).not.toContain(otherCanon)
+    calls++
+    await route.fulfill({ json: { choices: [{ message: { content: raw }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 90, completion_tokens: 67, total_tokens: 157 } } })
+  })
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const open = async (projectId: number) => {
+    await page.goto('./home/settings?project=' + projectId)
+    return connect(page, '授权操作当前工作区')
+  }
+  const rules = (workId: number) => page.evaluate(async workId => {
+    const path = '/storyforge/src/lib/db/schema.ts'
+    const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+    return db.creativeRules.filter(row => row.workId === workId).first()
+  }, workId)
+  const client = await open(fixture.scope.projectId)
+  try {
+    const status = (await invoke(client, 'work_creative_rules_status')).result!
+    expect(status).toMatchObject({ workId: fixture.scope.workId, recordId: null, references: [{ id: fixture.referenceId, title: '本作品的叙事案例' }] })
+    const writeInput = { expectedRevision: status.expectedRevision, patch: { writingStyle: ' 保留停顿。\r\n下一行原文。 ', narrativePOV: 'first-person',
+      prohibitions: ['跳过人物决定', ''], citedReferenceIds: [fixture.referenceId], systemFictionElements: { version: 1, enabled: true,
+        protagonistIntent: '核对真实退潮时间', systemMechanism: '每章只有本人可见的提示', rewardGrowth: '', limitsCosts: '保持手写记录', oppositionRelations: '' } } }
+    expect((await invoke(client, 'work_creative_rules_write', { ...writeInput, requestKey: 'reject-creative-rule-foreign-reference',
+      patch: { citedReferenceIds: [fixture.foreignReferenceId] } })).state).toBe('not_available')
+    const write = await invoke(client, 'work_creative_rules_write', { ...writeInput, requestKey: 'write-native-creative-rules' })
+    expect(write.state, JSON.stringify(write)).toBe('awaiting_author')
+    expect(await rules(fixture.scope.workId)).toBeUndefined()
+    await approve()
+    const saved = (await waitForOperation(client, write.operationId!, 'committed', 10_000)).result!
+    expect(await rules(fixture.scope.workId)).toMatchObject({ workId: fixture.scope.workId, id: saved.recordId,
+      writingStyle: writeInput.patch.writingStyle, narrativePOV: 'first-person', prohibitions: JSON.stringify(writeInput.patch.prohibitions),
+      citedReferenceIds: JSON.stringify([fixture.referenceId]), systemFictionElements: writeInput.patch.systemFictionElements })
+    await simulateMcpReplyLoss(page, write.operationId!)
+    expect((await waitForOperation(client, write.operationId!, 'committed')).result).toEqual(saved)
+    const disclose = await invoke(client, 'work_creative_rules_read', { requestKey: 'native-creative-rules-original', expectedRevision: saved.expectedRevision })
+    expect(disclose.state, JSON.stringify(disclose)).toBe('awaiting_author')
+    await approve()
+    const attachment = (await waitForOperation(client, disclose.operationId!, 'completed')).result?.attachment as McpTestAttachment
+    expect(JSON.parse((await readMcpAttachment(client, attachment)).toString('utf8'))).toEqual(await rules(fixture.scope.workId))
+    const source = (await invoke(client, 'work_creative_rules_run_source', { worldGroupId: fixture.group })).result!
+    const runInput = { worldGroupId: fixture.group, expectedRevision: source.expectedRevision, sourceHash: source.sourceHash, field: 'writingStyle' }
+    const start = await invoke(client, 'work_creative_rules_run_start', { ...runInput, requestKey: 'draft-native-creative-rule-style' })
+    expect(start.state, JSON.stringify(start)).toBe('awaiting_author')
+    expect(calls).toBe(0)
+    await approve()
+    const run = (await waitForOperation(client, start.operationId!, 'candidate_ready', 12_000)).result!
+    expect(run).toMatchObject({ field: 'writingStyle', worldGroupId: fixture.group, candidateHash: expect.any(String) })
+    expect((await rules(fixture.scope.workId))?.writingStyle).toBe(writeInput.patch.writingStyle)
+    const { runId, lastSequence, candidateHash } = run
+    const responseHash = (run.originalResponses as { responseHash: string }[])[0].responseHash
+    const rawRead = await invoke(client, 'work_creative_rules_run_read', { runId, expectedLastSequence: lastSequence,
+      requestKey: 'read-native-creative-rule-style', part: { kind: 'response', contentHash: responseHash } })
+    expect(rawRead.state, JSON.stringify(rawRead)).toBe('awaiting_author')
+    await approve()
+    const received = (await waitForOperation(client, rawRead.operationId!, 'completed')).result?.attachment as McpTestAttachment
+    expect((await readMcpAttachment(client, received)).toString('utf8')).toBe(raw)
+    const decide = (state: { runId: unknown; lastSequence: unknown; candidateHash: unknown }, change: object, requestKey: string) => invoke(client, 'work_creative_rules_run_change', {
+      runId: state.runId, expectedLastSequence: state.lastSequence, candidateHash: state.candidateHash, change, requestKey,
+    })
+    const revisedStyle = '只保留角色听见钟鼓后的确切动作。'
+    expect((await decide({ runId, lastSequence, candidateHash }, { kind: 'revise', draft: JSON.stringify({ field: 'atmosphere', value: revisedStyle }) },
+      'reject-out-of-field-creative-rule')).state).toBe('invalid_input')
+    const edit = await decide({ runId, lastSequence, candidateHash }, { kind: 'revise', draft: JSON.stringify({ field: 'writingStyle', value: revisedStyle }) }, 'edit-native-creative-rules-candidate')
+    expect(edit.state, JSON.stringify(edit)).toBe('awaiting_author')
+    await approve()
+    await waitForOperation(client, edit.operationId!, 'candidate_ready', 8_000)
+    const current = (await invoke(client, 'work_creative_rules_run_get', { runId })).result!
+    expect(current.candidateHash).not.toBe(candidateHash)
+    const adopted = await decide({ runId, lastSequence: current.lastSequence, candidateHash: current.candidateHash }, { kind: 'adopt' }, 'adopt-native-creative-rules-candidate')
+    expect(adopted.state, JSON.stringify(adopted)).toBe('awaiting_author')
+    await approve()
+    const completion = await waitForOperation(client, adopted.operationId!, 'committed', 10_000)
+    await simulateMcpReplyLoss(page, adopted.operationId!)
+    expect((await waitForOperation(client, adopted.operationId!, 'committed')).result).toEqual(completion.result)
+    expect(await rules(fixture.scope.workId)).toMatchObject({ id: saved.recordId, writingStyle: revisedStyle, narrativePOV: 'first-person',
+      prohibitions: JSON.stringify(writeInput.patch.prohibitions), systemFictionElements: writeInput.patch.systemFictionElements })
+    expect(calls).toBe(1)
+  } finally { await client.close() }
+  const worldClient = await open(fixture.world.projectId)
+  try {
+    const status = (await invoke(worldClient, 'work_creative_rules_status')).result!
+    expect(status).toMatchObject({ workId: fixture.world.workId, recordId: null })
+    const pending = await invoke(worldClient, 'work_creative_rules_write', { requestKey: 'write-independent-world-work-rules',
+      expectedRevision: status.expectedRevision, patch: { atmosphere: '淡雾', consistencyRules: ['同一段落保持原焦点'] } })
+    expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+    await approve()
+    await waitForOperation(worldClient, pending.operationId!, 'committed', 10_000)
+    expect(await rules(fixture.world.workId)).toMatchObject({ projectId: fixture.world.projectId, workId: fixture.world.workId, atmosphere: '淡雾' })
+    expect((await rules(fixture.scope.workId))?.atmosphere).toBe('')
+  } finally { await worldClient.close() }
+})
+
 test('MCP saves native inspiration sources and confirms an edited comparison before deepening one direction', async ({ page }) => {
   test.setTimeout(90_000)
   const baseUrl = 'https://inspiration-mcp.invalid/v1'

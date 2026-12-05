@@ -801,6 +801,20 @@ export interface McpToolArguments {
   storyforge_work_consistency_read: RequestKey & McpToolArguments['storyforge_work_consistency_get'] & { expectedLastSequence: number;
     part: { kind: 'report'; candidateHash: string } | { kind: 'response'; responseHash: string } }
   storyforge_work_consistency_resume: RequestKey & McpToolArguments['storyforge_work_consistency_get'] & { expectedLastSequence: number; candidateHash: string }
+  storyforge_work_creative_rules_status: Record<string, never>
+  storyforge_work_creative_rules_read: RequestKey & ExpectedRevision
+  storyforge_work_creative_rules_write: RequestKey & ExpectedRevision & { patch: Partial<{
+    writingStyle: string; narrativePOV: import('../../src/lib/types/creative-rules').NarrativePOV; atmosphere: string; specialRequirements: string;
+    prohibitions: string[]; consistencyRules: string[]; citedReferenceIds: number[];
+    systemFictionElements: import('../../src/lib/types/creative-rules').SystemFictionElementsV1;
+  }> }
+  storyforge_work_creative_rules_run_source: { worldGroupId?: number }
+  storyforge_work_creative_rules_run_start: RequestKey & ExpectedRevision & McpToolArguments['storyforge_work_creative_rules_run_source'] & {
+    sourceHash: string; field: import('../../src/lib/agent/creative-rules-copilot').CreativeRulesField; authorInstruction?: string }
+  storyforge_work_creative_rules_run_get: { runId: number }
+  storyforge_work_creative_rules_run_read: RequestKey & { runId: number; expectedLastSequence: number; part: { kind: 'candidate' | 'response'; contentHash: string } }
+  storyforge_work_creative_rules_run_change: RequestKey & { runId: number; expectedLastSequence: number; candidateHash: string;
+    change: { kind: 'revise'; draft: string } | { kind: 'adopt' } | { kind: 'reject' } }
   storyforge_work_inspiration_list: { fragmentOffset?: number; versionOffset?: number; expectedRevision?: string }
   storyforge_work_inspiration_read: RequestKey & { item: { id: string; kind: 'fragment' | 'version'; contentHash: string } }
   storyforge_work_inspiration_version_export: RequestKey & { versionId: string; versionHash: string; sourceFragmentId?: string }
