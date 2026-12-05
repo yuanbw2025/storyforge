@@ -825,6 +825,8 @@ export interface McpToolArguments {
   storyforge_work_inspiration_prompt_read: RequestKey & ExpectedRevision & McpToolArguments['storyforge_work_inspiration_prompt_status']
   storyforge_work_inspiration_prompt_change: McpToolArguments['storyforge_work_inspiration_prompt_read'] & { change:
     { kind: 'follow-default' } | { kind: 'bound'; templateId: number; templateRevision: string; parameterValues?: Record<string, unknown> } }
+  storyforge_work_inspiration_prompt_draft_change: McpToolArguments['storyforge_work_inspiration_prompt_read'] & {
+    change: import('../../src/lib/inspiration/prompt-draft').InspirationPromptTextDraftChangeV1 }
   storyforge_work_inspiration_fragment_change: RequestKey & ExpectedRevision & { change:
     { kind: 'add'; text: string; label?: string; sourceKind?: 'author' | 'reference' | 'research' | 'other' } | { kind: 'remove'; fragmentId: string } }
   storyforge_work_inspiration_start: RequestKey & ExpectedRevision & { mode: 'organize' | 'compare' | 'deepen' | 'position-open' | 'position-defined' | 'single' | 'multiworld';

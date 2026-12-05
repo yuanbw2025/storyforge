@@ -1620,6 +1620,13 @@ const registry = Object.freeze({
     { requestKey, module: z.enum(['inspiration.reverse', 'inspiration.reverse.multiworld']), expectedRevision: hash,
       change: z.discriminatedUnion('kind', [z.strictObject({ kind: z.literal('follow-default') }),
         z.strictObject({ kind: z.literal('bound'), templateId: id, templateRevision: hash, parameterValues: z.record(z.string(), z.unknown()).optional() })]) }),
+  storyforge_work_inspiration_prompt_draft_change: tool(author, 'Edit the native browser inspiration prompt draft',
+    'Confirm exact temporary text, apply a stale draft to the currently selected template, or clear the draft. The Work template binding is managed by the prompt selection tool.',
+    { requestKey, module: z.enum(['inspiration.reverse', 'inspiration.reverse.multiworld']), expectedRevision: hash,
+      change: z.discriminatedUnion('kind', [z.strictObject({ kind: z.literal('edit'), fields:
+        z.strictObject({ system: z.string().max(400_000).nullable().optional(), user: z.string().max(400_000).nullable().optional() })
+          .refine(fields => fields.system !== undefined || fields.user !== undefined) }),
+      z.strictObject({ kind: z.literal('reuse') }), z.strictObject({ kind: z.literal('clear') })]) }),
   storyforge_work_inspiration_fragment_change: tool(author, 'Save or remove an original inspiration fragment',
     'Confirm the intended change in the active Work. A fragment referenced by an accepted version remains protected.',
     { requestKey, expectedRevision: hash, change: z.discriminatedUnion('kind', [

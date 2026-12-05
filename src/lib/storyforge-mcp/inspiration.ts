@@ -54,7 +54,7 @@ export function assertMcpInspirationOwner(owner: Owner) {
 
 export interface McpInspirationApproval {
   title: string
-  action: 'add' | 'remove' | 'fragment' | 'version' | 'export' | 'apply' | 'generate' | 'response' | 'candidate' | 'revise' | 'adopt' | 'reject' | 'prompt-read' | 'prompt-change'
+  action: 'add' | 'remove' | 'fragment' | 'version' | 'export' | 'apply' | 'generate' | 'response' | 'candidate' | 'revise' | 'adopt' | 'reject' | 'prompt-read' | 'prompt-change' | 'prompt-draft-change'
   mode?: InspirationResultMode
   template?: { name: string; hash: string }
   runId?: number

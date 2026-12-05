@@ -2,6 +2,23 @@ import type { WorkspaceScope } from '../types/world-ownership'
 import type { InspirationPromptConfigModuleV1 } from './prompt-config'
 
 export type InspirationPromptTextDraftV1 = { baseTemplateHash: string; system: string | null; user: string | null }
+export type InspirationPromptTextDraftChangeV1 =
+  | { kind: 'edit'; fields: Partial<Pick<InspirationPromptTextDraftV1, 'system' | 'user'>> }
+  | { kind: 'reuse' }
+  | { kind: 'clear' }
+
+export type InspirationPromptTextDraftReceiptV1 = {
+  operationId: string
+  workspaceUid: string
+  module: InspirationPromptConfigModuleV1
+  kind: InspirationPromptTextDraftChangeV1['kind']
+  expectedRevision: string
+  templateHash: string
+  draftHash: string
+  hasLocalDraft: boolean
+}
+
+const draftChangedEvent = 'storyforge-inspiration-prompt-draft-changed'
 
 export function inspirationDraftStorageKeyV1(scope: WorkspaceScope) {
   return `sf-inspiration-draft-v2-${scope.projectId}-${scope.worldId}:${scope.workId}`
@@ -29,9 +46,41 @@ export function readInspirationPromptTextDraftV1(key: string, module: Inspiratio
   return draft
 }
 
-export function writeInspirationPromptTextDraftV1(key: string, module: InspirationPromptConfigModuleV1, draft: InspirationPromptTextDraftV1 | null) {
+export function planInspirationPromptTextDraftV1(current: InspirationPromptTextDraftV1 | null, baseTemplateHash: string,
+  change: InspirationPromptTextDraftChangeV1): InspirationPromptTextDraftV1 | null {
+  if (change.kind === 'clear') return null
+  if (change.kind === 'reuse') return current ? { ...current, baseTemplateHash } : null
+  if (current && current.baseTemplateHash !== baseTemplateHash) throw new Error('请先处理未应用的模板文字草稿')
+  return { baseTemplateHash, system: null, user: null, ...current, ...change.fields }
+}
+
+function draftReceipts(envelope: Record<string, unknown>): InspirationPromptTextDraftReceiptV1[] {
+  const value = envelope.promptDraftReceipts
+  return Array.isArray(value) ? value : []
+}
+
+export function readInspirationPromptTextDraftReceiptV1(key: string, workspaceUid: string, operationId: string) {
+  return draftReceipts(readDraftEnvelope(key)).find(row => row?.operationId === operationId && row.workspaceUid === workspaceUid)
+}
+
+export function watchInspirationPromptTextDraftV1(key: string, onChange: () => void) {
+  const local = (event: Event) => { if ((event as CustomEvent<string>).detail === key) onChange() }
+  const remote = (event: StorageEvent) => { if (event.key === key) onChange() }
+  window.addEventListener(draftChangedEvent, local)
+  window.addEventListener('storage', remote)
+  return () => {
+    window.removeEventListener(draftChangedEvent, local)
+    window.removeEventListener('storage', remote)
+  }
+}
+
+export function writeInspirationPromptTextDraftV1(key: string, module: InspirationPromptConfigModuleV1, draft: InspirationPromptTextDraftV1 | null,
+  receipt?: InspirationPromptTextDraftReceiptV1) {
   const envelope = readDraftEnvelope(key), drafts = { ...draftMap(envelope) }
   if (draft) drafts[module] = draft
   else delete drafts[module]
-  localStorage.setItem(key, JSON.stringify({ ...envelope, promptDrafts: drafts }))
+  const next = { ...envelope, promptDrafts: drafts }
+  if (receipt) Object.assign(next, { promptDraftReceipts: [...draftReceipts(envelope).slice(-63), receipt] })
+  localStorage.setItem(key, JSON.stringify(next))
+  if (receipt) window.dispatchEvent(new CustomEvent(draftChangedEvent, { detail: key }))
 }

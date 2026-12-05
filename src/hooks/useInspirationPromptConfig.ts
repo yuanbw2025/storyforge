@@ -3,7 +3,8 @@ import { createPromptExecutionRequestV1, type PromptTemplateSelectionV1 } from '
 import { acknowledgePendingEditFailureV1, capturePendingEditFailureV1, coordinatePendingEditV1, flushPendingEditsV1, registerPendingDraftFlusherV1 } from '../lib/authoring/pending-edit-coordinator'
 import { resolveInspirationPromptSelectionV1, selectInspirationPromptTemplateV1 as selectTemplate,
   type InspirationPromptChoiceV1, type InspirationPromptConfigModuleV1, type InspirationPromptConfigV1 } from '../lib/inspiration/prompt-config'
-import { readInspirationPromptTextDraftV1 as readTextDraft, writeInspirationPromptTextDraftV1 as writeTextDraft,
+import { inspirationDraftStorageKeyV1, planInspirationPromptTextDraftV1, watchInspirationPromptTextDraftV1,
+  readInspirationPromptTextDraftV1 as readTextDraft, writeInspirationPromptTextDraftV1 as writeTextDraft,
   type InspirationPromptTextDraftV1 as TextDraft } from '../lib/inspiration/prompt-draft'
 import type { Project } from '../lib/types'
 import type { InspirationWorkspace } from '../lib/types/inspiration-workspace'
@@ -29,7 +30,7 @@ export function useInspirationPromptConfig(project: Project, module: Inspiration
   [project.id, project.activeWorldId, project.activeWorkId])
   const owner = `${project.id}:${project.activeWorldId}:${project.activeWorkId}`
   const key = `${owner}:${module}`
-  const draftKey = `sf-inspiration-draft-v2-${project.id}-${project.activeWorldId}:${project.activeWorkId}`
+  const draftKey = scope ? inspirationDraftStorageKeyV1(scope) : ''
   const workspace = useInspirationWorkspaceStore()
   const templates = usePromptStore(s => s.templates)
   const templatesLoaded = usePromptStore(s => s.loaded)
@@ -53,6 +54,10 @@ export function useInspirationPromptConfig(project: Project, module: Inspiration
   const owned = !!scope && workspace.scope?.projectId === scope.projectId
     && workspace.scope.worldId === scope.worldId && workspace.scope.workId === scope.workId
   const row = owned ? workspace.workspace : null
+
+  useEffect(() => {
+    if (module && draftKey) return watchInspirationPromptTextDraftV1(draftKey, () => setRetry(n => n + 1))
+  }, [draftKey, module])
 
   useEffect(() => {
     setSaving(session.writes > 0)
@@ -80,7 +85,7 @@ export function useInspirationPromptConfig(project: Project, module: Inspiration
     const observed = useInspirationWorkspaceStore.getState()
     if (observed.scope?.projectId !== scope.projectId || observed.scope.worldId !== scope.worldId || observed.scope.workId !== scope.workId
       || (!session.writes && observed.workspace?.promptConfig !== session.cursor?.promptConfig)) throw new Error('当前作品的模板配置已变化，请重新读取')
-    return value
+    return { ...value, draft: readTextDraft(draftKey, module) }
   }
   const publish = (value: View) => { if (live()) { viewRef.current = value; setView(value) } }
   const saveChoice = (choice: InspirationPromptChoiceV1 | (() => Promise<InspirationPromptChoiceV1>)) => {
@@ -123,8 +128,7 @@ export function useInspirationPromptConfig(project: Project, module: Inspiration
   const editText = (field: 'system' | 'user', text: string | null) => {
     try {
       const value = currentView()
-      if (value.draft && value.draft.baseTemplateHash !== value.selection.templateHash) throw new Error('请先处理未应用的模板文字草稿')
-      const draft = { baseTemplateHash: value.selection.templateHash, system: null, user: null, ...value.draft, [field]: text }
+      const draft = planInspirationPromptTextDraftV1(value.draft, value.selection.templateHash, { kind: 'edit', fields: { [field]: text } })
       writeTextDraft(draftKey, module!, draft)
       publish({ ...value, draft })
       if (value.choice.kind !== 'bound') void bind({ ...value, draft }).catch(() => undefined)
@@ -133,7 +137,7 @@ export function useInspirationPromptConfig(project: Project, module: Inspiration
   const setDraft = (reuse: boolean) => {
     try {
       const value = currentView()
-      const draft = reuse && value.draft ? { ...value.draft, baseTemplateHash: value.selection.templateHash } : null
+      const draft = planInspirationPromptTextDraftV1(value.draft, value.selection.templateHash, { kind: reuse ? 'reuse' : 'clear' })
       writeTextDraft(draftKey, module!, draft); publish({ ...value, draft }); setError('')
       if (reuse && value.choice.kind !== 'bound') void bind({ ...value, draft }).catch(() => undefined)
     } catch (cause) { setError(message(cause)) }

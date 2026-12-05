@@ -3335,6 +3335,15 @@ export class McpApplication {
       const result = await recoverMcpInspirationPromptChange(await readAuthorizedWorkspace(this.auth), row.id)
       if (result) return { state: 'committed', result, operationId: row.id }
     }
+    if (row.name === 'storyforge_work_inspiration_prompt_draft_change' && row.state !== 'committed' && !this.executing.has(row.id)) {
+      const { recoverMcpInspirationPromptDraftChange } = await import('./inspiration-prompt')
+      const result = recoverMcpInspirationPromptDraftChange(await readAuthorizedWorkspace(this.auth), row.id)
+      if (result) {
+        await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: row.state,
+          patch: { state: 'committed', result, message: undefined } })
+        return { state: 'committed', result, operationId: row.id }
+      }
+    }
     if (row.name === 'storyforge_work_creative_rules_write') {
       const { recoverMcpCreativeRulesWrite } = await import('./creative-rules')
       const result = await recoverMcpCreativeRulesWrite(await readAuthorizedWorkspace(this.auth), row.id)
@@ -5561,6 +5570,10 @@ export class McpApplication {
       const native = await import('./inspiration-prompt')
       pending.inspiration = (command.name === 'storyforge_work_inspiration_prompt_read'
         ? await native.readMcpInspirationPrompt(owner, command.args) : await native.previewMcpInspirationPromptChange(owner, command.args)).review
+    }
+    if (command.name === 'storyforge_work_inspiration_prompt_draft_change') {
+      const { previewMcpInspirationPromptDraftChange } = await import('./inspiration-prompt')
+      pending.inspiration = (await previewMcpInspirationPromptDraftChange(await readAuthorizedWorkspace(this.auth), command.args)).review
     }
     if (command.name === 'storyforge_work_creative_rules_read' || command.name === 'storyforge_work_creative_rules_write') {
       const owner = await readAuthorizedWorkspace(this.auth)
@@ -9008,6 +9021,10 @@ export class McpApplication {
     if (command.name === 'storyforge_work_inspiration_prompt_change') {
       const { changeMcpInspirationPrompt } = await import('./inspiration-prompt')
       return { state: 'committed', result: await changeMcpInspirationPrompt(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_work_inspiration_prompt_draft_change') {
+      const { changeMcpInspirationPromptDraft } = await import('./inspiration-prompt')
+      return { state: 'committed', result: await changeMcpInspirationPromptDraft(owner, this.auth, command.args, row.id) }
     }
     if (command.name === 'storyforge_work_inspiration_start') {
       const { startMcpInspiration } = await import('./inspiration')

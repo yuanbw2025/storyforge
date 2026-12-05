@@ -6,21 +6,29 @@ import { createPromptExecutionRequestV1 } from '../agent/prompt-execution'
 import { hashCanonicalValueInTransactionV1 as hash } from '../agent/run/hash'
 import { db } from '../db/schema'
 import { resolveInspirationPromptSelectionV1, selectInspirationPromptTemplateV1, type InspirationPromptChoiceV1 } from '../inspiration/prompt-config'
-import { inspirationDraftStorageKeyV1, readInspirationPromptTextDraftV1 } from '../inspiration/prompt-draft'
+import { inspirationDraftStorageKeyV1, planInspirationPromptTextDraftV1, readInspirationPromptTextDraftReceiptV1,
+  readInspirationPromptTextDraftV1, writeInspirationPromptTextDraftV1, type InspirationPromptTextDraftReceiptV1,
+  type InspirationPromptTextDraftV1 } from '../inspiration/prompt-draft'
+import type { InspirationWorkspace } from '../types/inspiration-workspace'
 import type { PromptTemplate } from '../types/prompt'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { readMcpSnapshotAuthorProof, writeMcpSnapshotEditReceipt } from './author-text'
-import { assertWorkspaceCommitAuthority, guardMcpTransaction, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
+import { assertMcpAuthorization, assertWorkspaceCommitAuthority, guardMcpTransaction, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
 import { assertMcpInspirationOwner, inspirationMcpPath, type McpInspirationApproval } from './inspiration'
 
 type Owner = WorkspaceOwnershipResolution
 type Status = McpToolArguments['storyforge_work_inspiration_prompt_status']
 type Read = McpToolArguments['storyforge_work_inspiration_prompt_read']
 type Change = McpToolArguments['storyforge_work_inspiration_prompt_change']
+type DraftChange = McpToolArguments['storyforge_work_inspiration_prompt_draft_change']
 const changed = () => new McpActionError('conflict', 'The original Work prompt binding, template or local draft changed.')
 
 function templateVersions(templates: PromptTemplate[]) {
   return templates.map(row => ({ templateId: row.id!, templateRevision: hash(row), name: row.name, scope: row.scope, active: row.isActive }))
+}
+
+function promptRevision(row: InspirationWorkspace | null, templateSignature: string, draft: InspirationPromptTextDraftV1 | null) {
+  return hash({ rowId: row?.id, configuration: row?.promptConfig, templateSignature, draft })
 }
 
 async function promptSource(owner: Owner, input: Status) {
@@ -32,7 +40,7 @@ async function promptSource(owner: Owner, input: Status) {
   const effective = await resolveInspirationPromptSelectionV1(module, templates, row?.promptConfig)
   const draft = readInspirationPromptTextDraftV1(inspirationDraftStorageKeyV1(owner.scope), module)
   const templateSignature = hash(templateVersions(templates))
-  const expectedRevision = hash({ rowId: row?.id, configuration: row?.promptConfig, templateSignature, draft })
+  const expectedRevision = promptRevision(row, templateSignature, draft)
   return { row, templates, effective, draft, templateSignature, expectedRevision }
 }
 
@@ -52,6 +60,52 @@ export async function readMcpInspirationPrompt(owner: Owner, input: Read) {
     parameters: effective.parameters, localDraft: draft, configurationRevision: effective.config?.revision ?? null }, null, 2)
   const review: McpInspirationApproval = { title: owner.work.title, action: 'prompt-read', originalText: content }
   return { review, content }
+}
+
+export async function previewMcpInspirationPromptDraftChange(owner: Owner, input: DraftChange) {
+  const source = await promptSource(owner, input)
+  if (source.expectedRevision !== input.expectedRevision) throw changed()
+  const { template, templateHash } = source.effective.selection
+  const current = source.draft
+  if (input.change.kind === 'edit' && current && current.baseTemplateHash !== templateHash) throw changed()
+  if (input.change.kind === 'reuse' && !current) throw mcpUnavailable()
+  const draft = planInspirationPromptTextDraftV1(current, templateHash, input.change)
+  const review: McpInspirationApproval = { title: owner.work.title, action: 'prompt-draft-change',
+    template: { name: template.name, hash: templateHash },
+    originalText: JSON.stringify({ module: input.module, draft: current }, null, 2),
+    proposedText: JSON.stringify({ module: input.module, operation: input.change.kind, draft }, null, 2) }
+  return { source, draft, review }
+}
+
+export function recoverMcpInspirationPromptDraftChange(owner: Owner, operationId: string) {
+  assertMcpInspirationOwner(owner)
+  const receipt = readInspirationPromptTextDraftReceiptV1(inspirationDraftStorageKeyV1(owner.scope), owner.project.workspaceUid, operationId)
+  if (!receipt) return undefined
+  const { module, kind, expectedRevision, templateHash, draftHash, hasLocalDraft } = receipt
+  return { module, kind, expectedRevision, templateHash, draftHash, hasLocalDraft, path: inspirationMcpPath(owner) }
+}
+
+export async function changeMcpInspirationPromptDraft(owner: Owner, auth: McpAuthorization, input: DraftChange, operationId: string) {
+  const { source, draft } = await previewMcpInspirationPromptDraftChange(owner, input)
+  const { scope } = owner
+  const key = inspirationDraftStorageKeyV1(scope)
+  const receipt: InspirationPromptTextDraftReceiptV1 = { operationId, workspaceUid: owner.project.workspaceUid,
+    module: input.module, kind: input.change.kind, expectedRevision: promptRevision(source.row, source.templateSignature, draft),
+    templateHash: source.effective.selection.templateHash, draftHash: hash(draft), hasLocalDraft: draft !== null }
+  return db.transaction('r', [db.projects, db.inspirationWorkspaces, db.promptTemplates], async transaction => {
+    await assertWorkspaceCommitAuthority(auth, transaction)
+    const [row, templates] = await Promise.all([readInspirationWorkspaceV1(scope, transaction),
+      transaction.table<PromptTemplate, number>(db.promptTemplates.name).where('moduleKey').equals(input.module).toArray()])
+    const current = readInspirationPromptTextDraftV1(key, input.module)
+    if (promptRevision(row, hash(templateVersions(templates)), current) !== input.expectedRevision) throw changed()
+    assertMcpAuthorization(auth)
+    writeInspirationPromptTextDraftV1(key, input.module, draft, receipt)
+    const result = recoverMcpInspirationPromptDraftChange(owner, operationId)
+    if (!result || hash(readInspirationPromptTextDraftV1(key, input.module)) !== receipt.draftHash) {
+      throw new Error('The native browser prompt draft could not be verified.')
+    }
+    return result
+  })
 }
 
 export async function previewMcpInspirationPromptChange(owner: Owner, input: Change) {

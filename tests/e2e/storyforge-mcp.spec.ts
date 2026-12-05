@@ -14899,6 +14899,7 @@ test('MCP binds the native inspiration template, uses the current local draft an
   const material = '送灯人只凭岸线的石桩辨认归途。'
   const boundMarker = '确认模板的岸线词。'
   const localMarker = '作者当前原生文字草稿的灯塔词。'
+  const exactSystemDraft = '\r\n ' + localMarker + '\n  '
   const fixture = await page.evaluate(async ({ projectId, module, material, boundMarker }) => {
     const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
     const { usePromptStore } = await load<typeof import('../../src/stores/prompt')>('/storyforge/src/stores/prompt.ts')
@@ -14947,19 +14948,30 @@ test('MCP binds the native inspiration template, uses the current local draft an
     expect(saved).toMatchObject({ kind: 'bound', configurationRevision: 1, selectionHash: expect.any(String) })
     await simulateMcpReplyLoss(page, bind.operationId!)
     expect((await waitForOperation(client, bind.operationId!, 'committed')).result).toEqual(saved)
-    await page.evaluate(async ({ fixture, module, selectionHash, localMarker }) => {
-      const path = '/storyforge/src/lib/inspiration/prompt-draft.ts'
-      const { inspirationDraftStorageKeyV1, writeInspirationPromptTextDraftV1 } = await import(path) as typeof import('../../src/lib/inspiration/prompt-draft')
-      writeInspirationPromptTextDraftV1(inspirationDraftStorageKeyV1(fixture.scope), module, { baseTemplateHash: selectionHash, system: localMarker, user: null })
-    }, { fixture, module, selectionHash: saved.selectionHash as string, localMarker })
+    const draftKey = `sf-inspiration-draft-v2-${fixture.scope.projectId}-${fixture.scope.worldId}:${fixture.scope.workId}`
+    const otherModule = { baseTemplateHash: String(saved.selectionHash), system: '另一模块的原稿', user: null }
+    await page.evaluate(({ draftKey, otherModule }) => localStorage.setItem(draftKey, JSON.stringify({ inspiration: '未保存为碎片的原始想法',
+      promptDrafts: { 'inspiration.reverse.multiworld': otherModule } })), { draftKey, otherModule })
+    const draftChange = async (expectedRevision: unknown, change: Record<string, unknown>, requestKey: string) =>
+      invoke(client, 'work_inspiration_prompt_draft_change', { module, expectedRevision, change, requestKey })
+    const selected = await lookup()
+    const editing = await draftChange(selected.expectedRevision, { kind: 'edit', fields: { system: exactSystemDraft } }, 'edit-browser-inspiration-draft')
+    expect(editing.state, JSON.stringify(editing)).toBe('awaiting_author')
+    await expect(dialog).toContainText(localMarker)
+    expect(await lookup()).toMatchObject({ hasLocalDraft: false, expectedRevision: selected.expectedRevision })
+    await approve()
+    const savedDraft = (await waitForOperation(client, editing.operationId!, 'committed')).result!
+    expect(savedDraft).toMatchObject({ kind: 'edit', hasLocalDraft: true, templateHash: saved.selectionHash, draftHash: expect.any(String) })
     const active = await lookup()
-    expect(active).toMatchObject({ hasLocalDraft: true, localDraftCurrent: true, effectiveTemplate: { id: fixture.templateId } })
+    expect(active).toMatchObject({ hasLocalDraft: true, localDraftCurrent: true, effectiveTemplate: { id: fixture.templateId },
+      configurationRevision: 1, expectedRevision: savedDraft.expectedRevision })
     const exact = await invoke(client, 'work_inspiration_prompt_read', { module, expectedRevision: active.expectedRevision, requestKey: 'disclose-work-inspiration-prompt' })
     expect(exact.state, JSON.stringify(exact)).toBe('awaiting_author')
     await approve()
     const artifact = (await waitForOperation(client, exact.operationId!, 'completed')).result?.attachment as McpTestAttachment
     const details = JSON.parse((await readMcpAttachment(client, artifact)).toString('utf8'))
-    expect(details).toMatchObject({ localDraft: { baseTemplateHash: saved.selectionHash, system: localMarker }, selection: { template: { name: '作者岸线模板' } } })
+    expect(details).toMatchObject({ localDraft: { baseTemplateHash: saved.selectionHash, system: exactSystemDraft, user: null },
+      selection: { template: { name: '作者岸线模板' } } })
     const workspace = (await invoke(client, 'work_inspiration_list')).result!
     const start = await invoke(client, 'work_inspiration_start', { requestKey: 'use-original-inspiration-prompt-in-world', expectedRevision: workspace.expectedRevision,
       mode: 'single', fragmentIds: [fixture.fragmentId] })
@@ -14972,7 +14984,53 @@ test('MCP binds the native inspiration template, uses the current local draft an
     expect(follow.state, JSON.stringify(follow)).toBe('awaiting_author')
     await approve()
     await waitForOperation(client, follow.operationId!, 'committed', 9_000)
-    expect(await lookup()).toMatchObject({ kind: 'follow-default', hasLocalDraft: true, localDraftCurrent: false, configurationRevision: 2 })
+    const stale = await lookup()
+    expect(stale).toMatchObject({ kind: 'follow-default', hasLocalDraft: true, localDraftCurrent: false, configurationRevision: 2 })
+    const invalidEdit = await draftChange(stale.expectedRevision, { kind: 'edit', fields: { system: '不应覆盖旧草稿' } }, 'reject-editing-stale-inspiration')
+    expect(invalidEdit.state).toBe('conflict')
+    const staleClear = await draftChange(stale.expectedRevision, { kind: 'clear' }, 'stale-inspiration-clear-confirmation')
+    expect(staleClear.state).toBe('awaiting_author')
+    await page.evaluate(async ({ fixture, module, selectionHash, exactSystemDraft }) => {
+      const path = '/storyforge/src/lib/inspiration/prompt-draft.ts'
+      const { inspirationDraftStorageKeyV1, writeInspirationPromptTextDraftV1 } = await import(path) as typeof import('../../src/lib/inspiration/prompt-draft')
+      writeInspirationPromptTextDraftV1(inspirationDraftStorageKeyV1(fixture.scope), module,
+        { baseTemplateHash: selectionHash, system: exactSystemDraft, user: '作者在另一个入口补写的文字' })
+    }, { fixture, module, selectionHash: String(saved.selectionHash), exactSystemDraft })
+    await approve()
+    await waitForOperation(client, staleClear.operationId!, 'conflict')
+    const authored = await lookup()
+    const reuse = await draftChange(authored.expectedRevision, { kind: 'reuse' }, 'reuse-original-draft-on-current-prompt')
+    expect(reuse.state).toBe('awaiting_author')
+    await expect(dialog).toContainText('作者在另一个入口补写的文字')
+    await approve()
+    await waitForOperation(client, reuse.operationId!, 'committed')
+    const reused = await lookup()
+    expect(reused).toMatchObject({ kind: 'follow-default', hasLocalDraft: true, localDraftCurrent: true, configurationRevision: 2 })
+    const failedClear = await draftChange(reused.expectedRevision, { kind: 'clear' }, 'fail-atomic-inspiration-draft-clear')
+    expect(failedClear.state).toBe('awaiting_author')
+    await page.evaluate(draftKey => {
+      const original = Storage.prototype.setItem
+      Storage.prototype.setItem = function(key, value) {
+        if (key === draftKey) {
+          Storage.prototype.setItem = original
+          throw new DOMException('test draft quota', 'QuotaExceededError')
+        }
+        return original.call(this, key, value)
+      }
+    }, draftKey)
+    await approve()
+    await waitForOperation(client, failedClear.operationId!, 'failed')
+    expect(await lookup()).toMatchObject({ expectedRevision: reused.expectedRevision })
+    const clear = await draftChange(reused.expectedRevision, { kind: 'clear' }, 'clear-only-active-inspiration-module-draft')
+    expect(clear.state).toBe('awaiting_author')
+    await approve()
+    await waitForOperation(client, clear.operationId!, 'committed')
+    expect(await lookup()).toMatchObject({ kind: 'follow-default', hasLocalDraft: false, configurationRevision: 2 })
+    await simulateMcpReplyLoss(page, editing.operationId!)
+    expect((await waitForOperation(client, editing.operationId!, 'committed')).result).toEqual(savedDraft)
+    const envelope = await page.evaluate(draftKey => JSON.parse(localStorage.getItem(draftKey)!), draftKey)
+    expect(envelope).toMatchObject({ inspiration: '未保存为碎片的原始想法', promptDrafts: { 'inspiration.reverse.multiworld': otherModule } })
+    expect(envelope.promptDrafts[module]).toBeUndefined()
     const actual = await page.evaluate(async scope => {
       const path = '/storyforge/src/stores/inspiration-workspace.ts'
       const { readInspirationWorkspaceV1 } = await import(path) as typeof import('../../src/stores/inspiration-workspace')
