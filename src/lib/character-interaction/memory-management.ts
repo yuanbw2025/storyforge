@@ -1,5 +1,5 @@
 import {assertInstanceBinding} from '../product/runtime-instances'
-import type {CharacterInteractionRuntimeState, InteractionRuntimeMemory, WorkspaceScope} from '../types'
+import type {CharacterInteractionRuntimeState, InteractionRuntimeMemory, ProductRuntimeSession, WorkspaceScope} from '../types'
 import {hasChatMemoryContentReviewV1} from './memory-review-contract'
 import {interactionMessageVisibleTo} from './message-visibility'
 import {changeChatMemoryUse, correctChatMemory, readProductRuntimeState, readProductRuntimeStateVersion, resolveInteractionMemory} from './runtime-api'
@@ -59,20 +59,23 @@ export async function readChatMemoryManagementPlanV1(scope: WorkspaceScope, sess
 
 /** Re-read ownership, visibility and the exact runtime head before applying an
  * explicit player decision. The underlying command repeats CAS atomically. */
-export async function applyChatMemoryManagementPlanV1(scope: WorkspaceScope, plan: ChatMemoryManagementPlanV1, action: ChatMemoryManagementActionV1) {
+export async function applyChatMemoryManagementPlanV1(scope: WorkspaceScope, plan: ChatMemoryManagementPlanV1, action: ChatMemoryManagementActionV1, host?: {
+  commandId: string
+  assertCommitAuthority: (session: ProductRuntimeSession) => Promise<void>
+}) {
   const current = await readChatMemoryManagementPlanV1(scope, plan.sessionId, plan.memory.memoryId)
   if (current.baseSequence !== plan.baseSequence || current.stateHash !== plan.stateHash) throw new Error('聊天或记忆已变化，修正尚未保存。请重新核对来源后提交。')
-  const envelope = {sessionId: current.sessionId, commandId: `chat.memory:${crypto.randomUUID()}`, baseSequence: current.baseSequence, baseStateHash: current.stateHash}
+  const envelope = {sessionId: current.sessionId, commandId: host?.commandId ?? `chat.memory:${crypto.randomUUID()}`, baseSequence: current.baseSequence, baseStateHash: current.stateHash}
   if (action.kind === 'correct') {
     if (action.sourceEventSequences.some(s => !current.availableSources.some(m => m.sequence === s))) throw new Error('修正只能引用角色与你共同可见且未被替换的消息。')
-    return correctChatMemory({...envelope, memoryId: current.memory.memoryId, replacementMemoryId: `memory:player:${crypto.randomUUID()}`,
-      content: action.content, sourceEventSequences: action.sourceEventSequences, evidenceExcerpt: action.evidenceExcerpt, reason: action.reason})
+    return correctChatMemory({...envelope, memoryId: current.memory.memoryId, replacementMemoryId: `memory:player:${host?.commandId ?? crypto.randomUUID()}`,
+      content: action.content, sourceEventSequences: action.sourceEventSequences, evidenceExcerpt: action.evidenceExcerpt, reason: action.reason}, host?.assertCommitAuthority)
   }
   if (action.kind === 'accept' || action.kind === 'reject') {
     if (action.kind === 'accept' && !current.memory.reviewed) throw new Error('这条记忆尚未完成正文检查；请依据原消息修正并采用，或拒绝提议。')
-    return resolveInteractionMemory({...envelope, memoryId: current.memory.memoryId, resolution: action.kind === 'accept' ? 'accepted' : 'rejected'})
+    return resolveInteractionMemory({...envelope, memoryId: current.memory.memoryId, resolution: action.kind === 'accept' ? 'accepted' : 'rejected'}, host?.assertCommitAuthority)
   }
   return changeChatMemoryUse({...envelope, memoryId: current.memory.memoryId, action: action.kind,
     reason: {disable: '玩家明确停用这条记忆', enable: '玩家明确恢复使用这条记忆', revoke: '玩家明确撤回这条记忆并保留历史',
-      pin: '玩家明确固定这条记忆的后续检索', unpin: '玩家明确取消固定并恢复按相关性检索'}[action.kind]})
+      pin: '玩家明确固定这条记忆的后续检索', unpin: '玩家明确取消固定并恢复按相关性检索'}[action.kind]}, host?.assertCommitAuthority)
 }

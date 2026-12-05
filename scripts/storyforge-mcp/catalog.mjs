@@ -88,6 +88,9 @@ const feedbackForm = z.discriminatedUnion('kind', [
 ])
 const feedbackReceipt = { feedbackId: uuidId, expectedRevision: hash }
 const longformDraftRun = { runId: id, expectedLastSequence: id }
+const chatRecordKey = z.string().min(1).max(240)
+const chatSaveHead = { sessionId: id, baseSequence: z.number().int().nonnegative(), baseStateHash: hash }
+const chatRecordOffset = z.number().int().nonnegative().optional()
 const longformDraftPart = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('outline') }),
   z.strictObject({ kind: z.literal('chapter'), chapter: id }),
@@ -3439,6 +3442,24 @@ const registry = Object.freeze({
   storyforge_chat_player_narrative_cancel: tool(author, 'Cancel the current narrative comparison run',
     'Confirm ending the exact comparison run before an option has been selected. Keeps the original turn and any retained run evidence.',
     { requestKey, sessionId: id, runId: id, expectedLastSequence: id }),
+  storyforge_chat_player_records_list: tool(workspace, 'List player-visible chat records',
+    'List memory identities and status, relationship dimensions, or promises visible to this player at the exact current chat save head.',
+    { ...chatSaveHead, kind: z.enum(['memory', 'relationship', 'commitment']), offset: chatRecordOffset }, { readOnlyHint: true }),
+  storyforge_chat_player_records_read: tool(workspace, 'Disclose an original chat memory, relationship or promise',
+    'Review a player-visible record and the original underlying messages. For memory records, use candidates to page through shared messages available for a correction. Relationship pages show the most recent shared changes first.',
+    { requestKey, ...chatSaveHead, record: z.discriminatedUnion('kind', [
+      z.strictObject({ kind: z.literal('memory'), memoryId: chatRecordKey, sources: z.enum(['original', 'candidates']).optional(), offset: chatRecordOffset }),
+      z.strictObject({ kind: z.literal('relationship'), participantKey: chatRecordKey, dimensionKey: chatRecordKey, offset: chatRecordOffset }),
+      z.strictObject({ kind: z.literal('commitment'), commitmentKey: chatRecordKey }),
+    ]) }, { readOnlyHint: true }),
+  storyforge_chat_player_memory_change: tool(author, 'Apply the player’s decision to a visible chat memory',
+    'Confirm keeping, rejecting, pausing, restoring, withdrawing, pinning, unpinning or correcting one memory. A correction must cite exact jointly visible active messages from the current save.',
+    { requestKey, ...chatSaveHead, memoryId: chatRecordKey, action: z.discriminatedUnion('kind', [
+      z.strictObject({ kind: z.enum(['accept', 'reject', 'disable', 'enable', 'revoke', 'pin', 'unpin']) }),
+      z.strictObject({ kind: z.literal('correct'), content: z.string().trim().min(1).max(8_000),
+        sourceEventSequences: z.array(z.number().int().min(Number.MIN_SAFE_INTEGER).max(Number.MAX_SAFE_INTEGER)).min(1).max(160).refine(values => values.length === new Set(values).size),
+        evidenceExcerpt: z.string().trim().min(1).max(1_000), reason: z.string().trim().min(1).max(1_000) }),
+    ]) }, { destructiveHint: false }),
   storyforge_ttrpg_open_table_catalog: tool(workspace, 'Read the available native open tabletop seats',
     'Read the open table title, current save head and names of native seats without selecting a player or host view.',
     { sessionId: id }, { readOnlyHint: true }),
@@ -3679,6 +3700,8 @@ const productTools = /** @type {const} */ ([
   ['storyforge_community_lfg_prepare_room', ['upper.ttrpg']],
   ['storyforge_ttrpg_online_room_', ['upper.ttrpg']],
   ['storyforge_chat_player_narrative_', ['upper.character-interaction', 'world-engine']],
+  ['storyforge_chat_player_records_', ['upper.character-interaction', 'world-engine']],
+  ['storyforge_chat_player_memory_change', ['upper.character-interaction', 'world-engine']],
   ['storyforge_work_chapter_save', ['independent.longform']],
   ['storyforge_work_append_original', ['independent.longform']],
   ['storyforge_work_text_replace_', ['independent.longform']],

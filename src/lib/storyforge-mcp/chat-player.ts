@@ -13,6 +13,7 @@ import type { ProductRuntimeSession } from '../types'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
 import { listMcpRuntimeCheckpoints, recoverMcpRuntimeCheckpoint, summarizeMcpCheckpoint } from './runtime-checkpoints'
+import type { ChatRecordReview } from './chat-records'
 
 type Owner = WorkspaceOwnershipResolution
 type ChatHistory = McpToolArguments['storyforge_chat_player_history']
@@ -23,7 +24,7 @@ type Fork = McpToolArguments['storyforge_chat_player_fork']
 
 export type ChatPlayerReview = {
   action: 'history' | 'send' | 'checkpoint' | 'fork' | 'generate-reply' | 'review-reply' |
-    'narrative-compare' | 'narrative-read' | 'narrative-select' | 'narrative-resume-review' | 'narrative-cancel'
+    'narrative-compare' | 'narrative-read' | 'narrative-select' | 'narrative-resume-review' | 'narrative-cancel' | 'record-read' | 'memory-change'
   scene?: string
   baseSequence: number
   text?: string
@@ -38,6 +39,7 @@ export type ChatPlayerReview = {
   narrativeRunId?: number
   narrativeOptions?: { key: string; text: string }[]
   narrativeReviewer?: { model: string; provider: string; destination: string; maxOutputTokens: number }
+  record?: ChatRecordReview
 }
 
 async function readChat(owner: Owner, sessionId: number) {

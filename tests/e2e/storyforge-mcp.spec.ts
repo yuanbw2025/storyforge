@@ -19001,6 +19001,106 @@ test('MCP compares native narrative chat actions and recovers the exact player c
   } finally { await client.close() }
 })
 
+test('MCP discloses original chat records and changes only the player-approved memory', async ({ page }) => {
+  test.setTimeout(85_000)
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const fixturePath = '/storyforge/tests/helpers/chat-narrative-fixture.ts'
+    const runtimePath = '/storyforge/src/lib/character-interaction/runtime-api.ts'
+    const { seedChatNarrativeRuntimeFixture, chatActionReviewFixture } = await import(fixturePath) as typeof import('../helpers/chat-narrative-fixture')
+    const { commitInteractionPlayerMessage, readProductRuntimeStateVersion, requestChatNarrativeTrigger,
+      commitChatNarrativeAction, proposeInteractionMemory } = await import(runtimePath) as typeof import('../../src/lib/character-interaction/runtime-api')
+    const { scope, sessionId } = await seedChatNarrativeRuntimeFixture({ relationships: true })
+    const command = async (commandId: string) => {
+      const version = await readProductRuntimeStateVersion(sessionId)
+      return { sessionId, commandId, baseSequence: version.sequence, baseStateHash: version.stateHash }
+    }
+    const playerText = '先核对证据再询问。\n我约好周五再来。'
+    const player = await commitInteractionPlayerMessage({ ...await command('memory-shared-player'), messageId: 'shared-friday', text: playerText, audienceKeys: ['guard'] })
+    const trigger = await requestChatNarrativeTrigger({ ...await command('memory-native-trigger'), kind: 'player-response', sourceEventSequence: player.sequence })
+    const promise = '我答应先核对旧记录。'
+    const relationReason = '我更愿意听取你的判断'
+    const response = `你提醒得对。${relationReason}。\n${promise}`
+    const action: import('../../src/lib/types/chat-narrative').ChatNarrativeActionV1 = {
+      kind: 'speak', text: response, goalKey: 'find-seal', evidenceFactKeys: ['lost'], audienceKeys: ['guard', 'player'], waitingForPlayer: false,
+      newFacts: [], disclosures: [], threadUpdates: [], goalStatus: null,
+      relationshipUpdates: [{ dimensionKey: 'trust', delta: 1, sourceEventSequence: player.sequence, playerExcerpt: '先核对证据再询问', evidenceExcerpt: relationReason }],
+      commitmentEffects: [{ kind: 'promise', terms: promise, evidenceExcerpt: promise }],
+    }
+    const review = { ...chatActionReviewFixture(action), commitmentChecks: [{ effectIndex: 0, passed: true, reason: '逐字核对测试夹具承诺' }] }
+    await commitChatNarrativeAction({ ...await command('memory-native-action'), messageId: 'friday-consequence', actorKey: 'guard', triggerSequence: trigger.sequence, action, review })
+    const privateText = '我在另一场对话里约好周二再来。'
+    const other = await commitInteractionPlayerMessage({ ...await command('memory-other-listener'), messageId: 'private-tuesday', text: privateText, audienceKeys: ['artisan'] })
+    const unchecked = '旧摘要夹带掌柜柜台下的秘密并误记周二。'
+    await proposeInteractionMemory({ ...await command('memory-native-legacy'), memoryId: 'legacy-friday', participantKey: 'guard', kind: 'commitment',
+      content: unchecked, importance: 90, sourceEventSequences: [player.sequence], evidenceExcerpt: '周五再来' })
+    return { scope, sessionId, playerSequence: player.sequence, otherSequence: other.sequence, playerText, response, promise, relationReason, privateText, unchecked }
+  })
+  const { sessionId } = fixture
+  await page.goto('./home/settings?project=' + fixture.scope.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const head = async () => {
+    const { result } = await invoke(client, 'chat_player_view', { sessionId })
+    return { sessionId, baseSequence: result?.baseSequence, baseStateHash: result?.baseStateHash }
+  }
+  const read = async (record: object, requestKey: string) => {
+    const reading = await invoke(client, 'chat_player_records_read', { ...await head(), record, requestKey })
+    expect(reading.state, JSON.stringify(reading)).toBe('awaiting_author')
+    await approve()
+    const disclosed = await waitForOperation(client, reading.operationId!, 'completed')
+    return JSON.parse((await readMcpAttachment(client, disclosed.result?.attachment as McpTestAttachment)).toString('utf8'))
+  }
+  try {
+    const initial = await head()
+    const list = await invoke(client, 'chat_player_records_list', { ...initial, kind: 'memory' })
+    expect(list.result).toMatchObject({ total: 1, entries: [{ memoryId: 'legacy-friday', status: 'proposed', visibleBody: false }] })
+    const old = await read({ kind: 'memory', memoryId: 'legacy-friday', sources: 'candidates' }, 'memory-original-shared-sources')
+    expect(old).toMatchObject({ content: null, excerpt: '周五再来' })
+    expect(old.entries).toEqual(expect.arrayContaining([expect.objectContaining({ sequence: fixture.playerSequence, text: fixture.playerText })]))
+    expect(JSON.stringify(old)).not.toContain(fixture.privateText)
+    expect(JSON.stringify(old)).not.toContain(fixture.unchecked)
+    const relationship = await read({ kind: 'relationship', participantKey: 'guard', dimensionKey: 'trust' }, 'relationship-actual-source-and-response')
+    expect(relationship).toMatchObject({ value: 1, historyCount: 1, entries: [{ reason: fixture.relationReason, before: 0, after: 1,
+      source: { text: fixture.playerText }, expression: { text: fixture.response } }] })
+    const promises = await invoke(client, 'chat_player_records_list', { ...initial, kind: 'commitment' })
+    expect(promises.result).toMatchObject({ total: 1, entries: [{ commitmentKey: 'friday-consequence:promise', status: 'open' }] })
+    const promise = await read({ kind: 'commitment', commitmentKey: 'friday-consequence:promise' }, 'promise-native-declaration')
+    expect(promise).toMatchObject({ terms: fixture.promise, declared: { text: fixture.response, excerpt: fixture.promise }, resolution: null })
+    const args = { ...initial, memoryId: 'legacy-friday' }
+    expect((await invoke(client, 'chat_player_memory_change', { ...args, requestKey: 'reject-unchecked-body-adoption', action: { kind: 'accept' } })).state).toBe('conflict')
+    const correction = { kind: 'correct', content: '玩家说好周五再来。\r\n保留日期。', reason: '照原消息修正', evidenceExcerpt: '周五再来', sourceEventSequences: [fixture.playerSequence] }
+    expect((await invoke(client, 'chat_player_memory_change', { ...args, requestKey: 'reject-source-from-other-listener',
+      action: { ...correction, sourceEventSequences: [fixture.otherSequence], evidenceExcerpt: '周二再来' } })).state).toBe('invalid_input')
+    const changing = await invoke(client, 'chat_player_memory_change', { ...args, requestKey: 'correct-original-memory-and-adopt', action: correction })
+    expect(changing.state).toBe('awaiting_author')
+    await expect(dialog).toContainText('玩家说好周五再来')
+    await expect(dialog).not.toContainText(fixture.unchecked)
+    expect(await head()).toEqual(initial)
+    await approve()
+    const changed = await waitForOperation(client, changing.operationId!, 'committed')
+    expect(changed.result).toMatchObject({ original: { memoryId: 'legacy-friday', status: 'superseded' },
+      replacement: { status: 'accepted', authoredByPlayer: true, visibleBody: true, memoryId: expect.any(String) } })
+    const memoryId = (changed.result?.replacement as { memoryId: string }).memoryId
+    const replacement = await read({ kind: 'memory', memoryId }, 'read-authored-chat-memory')
+    expect(replacement).toMatchObject({ content: correction.content, excerpt: correction.evidenceExcerpt, entries: [{ text: fixture.playerText }] })
+    for (const [kind, status, pinned] of [
+      ['pin', 'accepted', true], ['disable', 'disabled', true], ['enable', 'accepted', true], ['unpin', 'accepted', false], ['revoke', 'revoked', false],
+    ] as const) {
+      const pending = await invoke(client, 'chat_player_memory_change', { ...await head(), memoryId, requestKey: 'native-memory-control-' + kind, action: { kind } })
+      expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+      await approve()
+      const result = await waitForOperation(client, pending.operationId!, 'committed')
+      expect(result.result).toMatchObject({ original: { memoryId, status, playerPinned: pinned } })
+    }
+    await simulateMcpReplyLoss(page, changing.operationId!)
+    expect((await waitForOperation(client, changing.operationId!, 'committed')).result).toEqual(changed.result)
+    expect((await invoke(client, 'chat_player_records_list', { ...initial, kind: 'memory' })).state).toBe('conflict')
+    expect(await read({ kind: 'relationship', participantKey: 'guard', dimensionKey: 'trust' }, 'relationship-preserved-after-memory-change')).toEqual(relationship)
+  } finally { await client.close() }
+})
+
 test('MCP records independent human tabletop consent, opens play and restores a verified checkpoint', async ({ page }) => {
   test.setTimeout(120_000)
   await page.addInitScript(() => localStorage.setItem('storyforge:ttrpg:open-preview:v1', '1'))

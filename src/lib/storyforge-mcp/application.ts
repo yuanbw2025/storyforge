@@ -2344,6 +2344,11 @@ export class McpApplication {
           result = await getMcpChatNarrative(owner!, command.args.sessionId, command.args.runId)
           break
         }
+        case 'storyforge_chat_player_records_list': {
+          const { listMcpChatRecords } = await import('./chat-records')
+          result = { state: 'available', result: await listMcpChatRecords(owner!, command.args) }
+          break
+        }
         case 'storyforge_ttrpg_open_table_catalog': {
           const { listMcpTtrpgOpenSeats } = await import('./ttrpg-open')
           result = { state: 'available', result: await listMcpTtrpgOpenSeats(owner!, command.args.sessionId) }
@@ -3880,6 +3885,11 @@ export class McpApplication {
         const native = await recoverMcpChatNarrativeTrigger(owner, row.nativeRuntimeSessionId, row.id)
         if (native) return { state: 'needs_verification', result: native, operationId: row.id }
       }
+    }
+    if (row.nativeRuntimeSessionId && row.name === 'storyforge_chat_player_memory_change' && row.state !== 'awaiting_author') {
+      const { recoverMcpChatMemoryChange } = await import('./chat-records')
+      const native = await recoverMcpChatMemoryChange(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.id)
+      if (native) return { state: 'committed', result: native, operationId: row.id }
     }
     if (row.nativeRuntimeSessionId && row.nativeTtrpgViewer && row.name === 'storyforge_ttrpg_open_discussion_send'
       && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
@@ -6363,6 +6373,14 @@ export class McpApplication {
       pending.chatPlayer = prepared.review
       if ('dispatch' in prepared && prepared.dispatch) pending.model = await captureMcpChatNarrativeReviewer(owner)
     }
+    if (command.name === 'storyforge_chat_player_records_read' || command.name === 'storyforge_chat_player_memory_change') {
+      const { readMcpChatRecord, prepareMcpChatMemoryChange } = await import('./chat-records')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const { view, review } = command.name === 'storyforge_chat_player_records_read'
+        ? await readMcpChatRecord(owner, command.args) : await prepareMcpChatMemoryChange(owner, command.args)
+      pending.target = view.title
+      pending.chatPlayer = review
+    }
     if (command.name === 'storyforge_ttrpg_open_seat_claim') {
       const { previewMcpTtrpgSeatClaim } = await import('./ttrpg-open')
       const { review } = await previewMcpTtrpgSeatClaim(await readAuthorizedWorkspace(this.auth), command.args)
@@ -6743,7 +6761,8 @@ export class McpApplication {
         ? { nativeRuntimeSessionId: command.args.sessionId } : {}),
       ...(command.name === 'storyforge_open_world_player_resume' ? { nativeOpenWorldPendingCommand: {
         commandId: command.args.commandId, requestFingerprint: command.args.requestFingerprint } } : {}),
-      ...(command.name === 'storyforge_chat_player_narrative_compare' ? { nativeRuntimeSessionId: command.args.sessionId } : {}),
+      ...(command.name === 'storyforge_chat_player_narrative_compare' || command.name === 'storyforge_chat_player_memory_change'
+        ? { nativeRuntimeSessionId: command.args.sessionId } : {}),
       ...(command.name === 'storyforge_chat_player_narrative_resume_review' || command.name === 'storyforge_chat_player_narrative_select' ||
         command.name === 'storyforge_chat_player_narrative_cancel' ? {
           nativeRuntimeSessionId: command.args.sessionId, nativeRunId: command.args.runId,
@@ -10084,6 +10103,19 @@ export class McpApplication {
     if (command.name === 'storyforge_chat_player_narrative_cancel') {
       const { cancelMcpChatNarrative } = await import('./chat-narrative')
       return cancelMcpChatNarrative(owner, this.auth, command.args)
+    }
+    if (command.name === 'storyforge_chat_player_records_read') {
+      const { readMcpChatRecord } = await import('./chat-records')
+      const { projection, view } = await readMcpChatRecord(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const kind = command.args.record.kind
+      const blob = new Blob([JSON.stringify(projection)], { type: 'application/json' })
+      return { state: 'completed', result: { kind, sessionId: view.sessionId, baseSequence: view.baseSequence,
+        attachment: await this.attachments.add(blob, `storyforge-chat-${kind}.json`, this.auth.signal) } }
+    }
+    if (command.name === 'storyforge_chat_player_memory_change') {
+      const { changeMcpChatMemory } = await import('./chat-records')
+      return { state: 'committed', result: await changeMcpChatMemory(owner, this.auth, command.args, row.id) }
     }
     if (command.name === 'storyforge_ttrpg_open_table_read' || command.name === 'storyforge_ttrpg_open_discussion_read') {
       const { readMcpTtrpgOpenTable, readMcpTtrpgOpenDiscussion } = await import('./ttrpg-open')

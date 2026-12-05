@@ -598,6 +598,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_chat_player_narrative_select: '确认玩家选择的行动',
   storyforge_chat_player_narrative_resume_review: '续接原行动候选审查',
   storyforge_chat_player_narrative_cancel: '结束原行动比较',
+  storyforge_chat_player_records_read: '披露当前玩家可见的聊天记录',
+  storyforge_chat_player_memory_change: '确认玩家对记忆的调整',
   storyforge_ttrpg_open_table_read: '核对本人实际席位并披露跑团桌面',
   storyforge_ttrpg_open_seat_claim: '本人确认跑团席位和安全约定',
   storyforge_ttrpg_open_start: '核对全员确认的跑团开局约定',
@@ -2634,6 +2636,18 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {approval.chatPlayer.action === 'narrative-resume-review' && <p>{approval.chatPlayer.maxOutputTokens
         ? `${zh ? '剩余一次审查调用' : 'One review call remains'} · ${approval.chatPlayer.maxOutputTokens} tokens`
         : zh ? '使用已保存的审查答复' : 'Use the retained review response'}</p>}
+      {approval.chatPlayer.record && <>
+        <p>{zh ? ({ memory: '记忆', relationship: '关系', commitment: '约定' })[approval.chatPlayer.record.kind] : approval.chatPlayer.record.kind}
+          {' · '}{approval.chatPlayer.record.label}{approval.chatPlayer.record.participant && ` · ${approval.chatPlayer.record.participant}`}
+          {approval.chatPlayer.record.count !== undefined && ` · ${approval.chatPlayer.record.count}`}</p>
+        <p>{approval.chatPlayer.record.identity}</p>
+        {approval.chatPlayer.record.change && <p>{zh ? ({ accept: '采用', reject: '拒绝', disable: '停用', enable: '恢复使用', revoke: '撤回',
+          pin: '固定', unpin: '取消固定', correct: '依据原话修正' })[approval.chatPlayer.record.change] : approval.chatPlayer.record.change}</p>}
+        {approval.chatPlayer.record.text && <p>{approval.chatPlayer.record.text}</p>}
+        {approval.chatPlayer.record.evidence && <p>{zh ? '摘录' : 'Excerpt'} · {approval.chatPlayer.record.evidence}</p>}
+        {approval.chatPlayer.record.reason && <p>{zh ? '修正原因' : 'Correction reason'} · {approval.chatPlayer.record.reason}</p>}
+        {approval.chatPlayer.record.sources?.map(source => <blockquote key={source.messageId}>{source.speaker} · {source.text}</blockquote>)}
+      </>}
       {approval.chatPlayer.action === 'send' && <>
         <p>{approval.chatPlayer.privateConversation ? (zh ? '指定在场角色' : 'Selected participants')
           : (zh ? '所有在场角色' : 'All participants present')} · {approval.chatPlayer.audience?.join('、')}</p>

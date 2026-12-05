@@ -457,6 +457,7 @@ export async function resolveInteractionMemory(
     memoryId: string;
     resolution: "accepted" | "rejected";
   },
+  assertCommitAuthority?: (session: ProductRuntimeSession) => Promise<void>,
 ): Promise<ProductRuntimeEvent> {
   return appendInteractionCommand({
     ...input,
@@ -466,7 +467,7 @@ export async function resolveInteractionMemory(
         : "interaction.memory.rejected",
     targetKey: input.memoryId.trim(),
     payload: { memoryId: input.memoryId.trim() },
-  });
+  }, assertCommitAuthority);
 }
 
 export async function supersedeInteractionMemory(
@@ -488,17 +489,17 @@ export async function supersedeInteractionMemory(
 
 export async function changeChatMemoryUse(input: ProductRuntimeCommandEnvelopeV1 & {
   memoryId: string; action: 'disable' | 'enable' | 'revoke' | 'pin' | 'unpin'; reason: string;
-}): Promise<ProductRuntimeEvent> {
+}, assertCommitAuthority?: (session: ProductRuntimeSession) => Promise<void>): Promise<ProductRuntimeEvent> {
   return appendInteractionCommand({...input, type: 'interaction.narrative.memory-control.changed', actorKey: 'player',
-    targetKey: input.memoryId.trim(), payload: {memoryId: input.memoryId.trim(), action: input.action, reason: input.reason.trim()}});
+    targetKey: input.memoryId.trim(), payload: {memoryId: input.memoryId.trim(), action: input.action, reason: input.reason.trim()}}, assertCommitAuthority);
 }
 
 export async function correctChatMemory(input: ProductRuntimeCommandEnvelopeV1 & {
   memoryId: string; replacementMemoryId: string; content: string; sourceEventSequences: number[]; evidenceExcerpt: string; reason: string;
-}): Promise<ProductRuntimeEvent> {
+}, assertCommitAuthority?: (session: ProductRuntimeSession) => Promise<void>): Promise<ProductRuntimeEvent> {
   return appendInteractionCommand({...input, type: 'interaction.narrative.memory.corrected', actorKey: 'player', targetKey: input.memoryId.trim(),
     payload: {memoryId: input.memoryId.trim(), replacementMemoryId: input.replacementMemoryId.trim(), content: input.content.trim(),
-      sourceEventSequences: input.sourceEventSequences, evidenceExcerpt: input.evidenceExcerpt.trim(), reason: input.reason.trim()}});
+      sourceEventSequences: input.sourceEventSequences, evidenceExcerpt: input.evidenceExcerpt.trim(), reason: input.reason.trim()}}, assertCommitAuthority);
 }
 
 export async function shareInteractionKnowledge(
