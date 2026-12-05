@@ -57,3 +57,18 @@ it('changing preview page kinds keeps language subscriptions inside their own Re
   }
  }finally{await act(async()=>root.unmount());host.remove()}
 })
+
+it('native catalog defaults change language while the existing uncontrolled form retains author edits',async()=>{
+ const host=document.createElement('div');document.body.append(host);const root=createRoot(host)
+ try{
+  await act(async()=>{await changeLanguage('en');root.render(<PreviewApp route={['long','overview']}/>)})
+  const input=host.querySelector<HTMLInputElement>('.fields input')!
+  expect(input).not.toBeNull()
+  input.value='Author / 作者 français {keep}'
+  input.dispatchEvent(new Event('input',{bubbles:true}))
+  await act(async()=>{await changeLanguage('de')})
+  expect(host.querySelector('.fields input')).toBe(input)
+  expect(input.value).toBe('Author / 作者 français {keep}')
+  expect(host.querySelector('.heading h1')?.textContent).not.toMatch(/\p{Script=Han}/u)
+ }finally{await act(async()=>root.unmount());host.remove()}
+})

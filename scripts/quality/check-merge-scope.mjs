@@ -106,6 +106,8 @@ export function plan(paths, exists = existsSync) {
     if (exists(sibling)) nodeTests.add(sibling)
   }
   if (paths.some(path => workflow.test(path) || path === scopeChecker || path === mediaList)) nodeTests.add(routingTest)
+  const previewCatalog = paths.some(path => ['i18n/translations.json', 'ui-preview/src/catalog.ts', 'ui-preview/src/catalog.generated.ts', 'ui-preview/src/catalog-localized.ts', 'scripts/i18n/project-preview-catalog.mjs', 'scripts/i18n/project-preview-catalog.test.mjs'].includes(path))
+  if (previewCatalog) nodeTests.add('scripts/i18n/project-preview-catalog.test.mjs')
   const typeConfigs = present.filter(path => tsConfig.test(path))
   const designPreview = paths.some(path => /^ui-preview\/(?:src\/|tsconfig\.json$|index\.html$)/.test(path))
   if (designPreview) {
@@ -117,6 +119,7 @@ export function plan(paths, exists = existsSync) {
   // Resource key changes can invalidate typed callers even when no TS file changed.
   if (paths.some(path => /^src\/i18n\/.*\.json$/.test(path))) typeConfigs.push('tsconfig.json')
   const units = present.filter(path => unit.test(path) && !manualMedia.has(path))
+  if (previewCatalog) units.push('tests/regression/R-I18N-preview-catalog.test.ts')
   if (designPreview) units.push('tests/regression/R-I18N-design-preview.test.tsx')
   if (paths.some(path => ['ui-preview/src/main.tsx', 'ui-preview/index.html'].includes(path))) units.push('tests/regression/R-I18N-preview-bootstrap.test.tsx')
   if (paths.some(path => ['src/components/text-game/TextOpenWorldPlayerErrorBoundary.tsx', 'src/components/text-game/TextOpenWorldPlayerStateNotice.tsx'].includes(path))) {

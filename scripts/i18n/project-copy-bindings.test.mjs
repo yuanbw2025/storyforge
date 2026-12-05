@@ -14,6 +14,23 @@ const scan = source => collectProjectCopyBindings(ts.createSourceFile('src/pages
 const collect = source => collectRepositorySource({ table, includeEnglish: true,
   files: [{ path: 'src/pages/Test.tsx', area: 'application', status: 'text-scanned', sha256: sha(source), han: findHan(source) }], readFile: () => source })
 
+test('explicit-locale translators prove real scalar bindings with the same symbol and parameter boundaries', () => {
+  const prefix = `import {projectCopyTranslator as forLocale} from '../i18n/project-copy'; `
+  const result = collect(prefix + `const copy=forLocale(locale);copy.text('${key}',{p0:author});forLocale('en').parts('${key}',{p0:node})`)
+  assert.equal(result.indexed[0].occurrences.length, 2)
+  assert.ok(result.indexed[0].occurrences.every(o => o.binding === 'bound-table-lookup'))
+  for (const code of [
+    prefix + `function shadow(forLocale){return forLocale(locale).text('${key}',{p0:author})}`,
+    prefix + `let copy=forLocale(locale);copy.text('${key}',{p0:author})`,
+    `import type {projectCopyTranslator as forLocale} from '../i18n/project-copy';forLocale(locale).text('${key}',{p0:author})`,
+    `import {projectCopyTranslator as forLocale} from '../other/project-copy';forLocale(locale).text('${key}',{p0:author})`,
+  ]) assert.deepEqual(scan(code), [])
+  assert.throws(() => scan(prefix + `forLocale().text('${key}')`), /ARGUMENTS_INVALID/)
+  assert.throws(() => scan(prefix + `forLocale(...locales).text('${key}')`), /ARGUMENTS_INVALID/)
+  assert.throws(() => scan(prefix + `forLocale(locale).text(dynamic)`), /KEY_INVALID/)
+  assert.throws(() => collect(prefix + `forLocale(locale).text('${key}',{wrong:author})`), /PARAMETERS_CHANGED/)
+})
+
 test('master rows survive replacement of the final literal with real imported readers and React messages', () => {
   const source = `import { getProjectCopy as copy } from '../i18n/project-copy-browser';
 import { useProjectCopy as useCopy, ProjectCopyMessage as Message } from '@/i18n/project-copy-react';

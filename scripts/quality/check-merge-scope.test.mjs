@@ -18,6 +18,9 @@ test('the separate preview entry keeps scoped language, cold recovery and shared
   assert.ok(!entry.nodeTests.includes('scripts/i18n/translation-controls.test.mjs'))
   const copy = plan(['i18n/translations.json'], present)
   assert.ok(!copy.units.includes('tests/regression/R-I18N-design-preview.test.tsx'))
+  assert.ok(copy.units.includes('tests/regression/R-I18N-preview-catalog.test.ts'))
+  assert.ok(copy.nodeTests.includes('scripts/i18n/project-preview-catalog.test.mjs'))
+  assert.ok(plan(['ui-preview/src/catalog-localized.ts'], present).units.includes('tests/regression/R-I18N-preview-catalog.test.ts'))
 })
 
 test('frozen player recovery label changes retain class-boundary switching and original recovery checks', () => {

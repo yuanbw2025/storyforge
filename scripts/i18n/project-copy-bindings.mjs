@@ -16,7 +16,7 @@ export function createSourceSymbolChecker(tree) {
 }
 
 export function collectProjectCopyBindings(tree) {
-  if (!tree.text.includes('project-copy-') && !tree.text.includes('shared-error-copy')) return []
+  if (!tree.text.includes('project-copy') && !tree.text.includes('shared-error-copy')) return []
   const checker = createSourceSymbolChecker(tree)
   const importNames = new Set(tree.statements.filter(ts.isImportDeclaration)
     .flatMap(statement => statement.importClause?.namedBindings && ts.isNamedImports(statement.importClause.namedBindings)
@@ -34,6 +34,10 @@ export function collectProjectCopyBindings(tree) {
     }) ?? false
   }
   function factory(node) {
+    if (ts.isCallExpression(node) && imported(node.expression, 'project-copy', 'projectCopyTranslator')) {
+      if (node.questionDotToken || node.arguments.length !== 1 || ts.isSpreadElement(node.arguments[0])) throw Error('I18N_PROJECT_BINDING_ARGUMENTS_INVALID')
+      return true
+    }
     return ts.isCallExpression(node) && (imported(node.expression, 'project-copy-browser', 'getProjectCopy')
       || imported(node.expression, 'project-copy-react', 'useProjectCopy')
       || imported(node.expression, 'project-copy-value', 'readPreparedProjectCopy'))

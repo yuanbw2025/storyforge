@@ -11072,6 +11072,38 @@
         "deployed": false,
         "released": false
       }
+    },
+    {
+      "id": "preview-native-catalog-and-identity-20261205",
+      "date": "2026-12-05",
+      "baseCommit": "5ed668ece3dd4f38baeb76d0053f6fe7e161cdfe",
+      "status": "integrated-and-focused-checks-passed;full-preview-and-project-incomplete",
+      "scope": [
+        "715canonical fixture text occurrences derive559master addresses and718actual reader calls.2complete6locale master rows added;77561prior rows and canonical catalog bytes retained.",
+        "5preview consumer modules use selected-language cached fixture editions. Groups,editor/script branches and fixed character-card variants retain original behavior through stable identities/exact native group labels. Original Work/caller objects and input processing unchanged.",
+        "Permanent generator and address/hash manifest join normal generation/checks and scoped CI. Exact-import explicit-locale readers now counted with shadow/type/mutable/dynamic/parameter refusal boundaries. App53474sourcekeys;player30198unchanged."
+      ],
+      "evidence": [
+        {
+          "command": "Native catalogue resources and shared English UI",
+          "result": "6native fixture editions preserveIDs/pagekinds/coverpaths/fieldtypes/stages/grouping;foreignfixturedata has0Han.2existingUIcases plus1native-default/input-retention case pass. No model or foreground browser."
+        },
+        {
+          "command": "Generator/source/routing contracts,types,lint,projection and prior-cell proof",
+          "result": "163uniqueNodecontracts pass:3generator,33bindings/collector,127routing. Strict preview/newtest types and zero-warning lint pass. Generated output/manifest and resource checks pass.77561prior master rows/318390Appcells unchanged;2454cells added as409addresses.2new complete master rows;missing0. Canonical bytes and all player resources unchanged."
+        }
+      ],
+      "remaining": [
+        "Finish dialog title/data,inline options/helper attributes and remaining fixed initials; then reconcile current source evidence and run one consolidated build/display check.",
+        "Canonical715positions are projected with exact-source proof but old global source index is not reconciled yet. Other product/instruction/client/player/media/rule surfaces remain in scope; no overall completion or public foreign readiness claim."
+      ],
+      "delivery": {
+        "localBranch": true,
+        "pushed": false,
+        "merged": false,
+        "deployed": false,
+        "released": false
+      }
     }
   ],
   "verificationPolicy": {
@@ -11107,7 +11139,7 @@
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "All77561master rows retain complete6locale columns. Current full source-index snapshot predates the1285new preview readers:33318technical readers plus a separately verified1285delta.44105raw review markers are not actual remaining acceptance. Entire project remains incomplete.",
+    "translationStatus": "All77563master rows have6complete locale columns;2context-specific label rows added,77561prior rows unchanged. Full source index predates1285JSX/map readers plus718catalogue readers.715canonical catalogue positions now have deterministic native-consumer proof; raw old queue is not actual remaining acceptance. Whole project remains incomplete.",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Every literal or encoded Han span must map to a collected record, a structural JSON pointer or a retained source category; one covered fragment cannot exempt its entire line.",
     "remainingInventory": [
@@ -11193,7 +11225,7 @@
         "Ensure fixed UI labels react to language changes while existing form and saved Work values stay unchanged.",
         "Integrate native clients, independent players, documentation, archives and project media; resolve retained locale-sensitive rules."
       ],
-      "webProjectedSourceKeys": 53065,
+      "webProjectedSourceKeys": 53474,
       "playerProjectedSourceKeys": 30198,
       "sourceLiteralBindingComplete": false,
       "hostResourceSplit": "Web and standalone player derive their own source-key sets from the same master; raw imports avoid unused named JSON exports.",
@@ -11349,24 +11381,27 @@
         "playerRebuilt": false,
         "scope": "Current compiled preview integration only; complete preview body and entire project remain incomplete."
       },
-      "readerDeltaSinceLatestSourceIndex": 1285,
+      "readerDeltaSinceLatestSourceIndex": 2003,
       "previewIntegration": {
-        "status": "bulk-jsx-and-display-maps-integrated;catalog-and-field-data-pending",
+        "status": "jsx-display-maps-and-catalog-integrated;dialog-options-and-some-initial-copy-pending",
         "baseCommit": "fee26885d7fbd7713b59274e7ab5179afa1604b4",
         "changedSourceFiles": 6,
         "previousReaders": 56,
-        "currentReaders": 1341,
-        "newReaders": 1285,
+        "currentReaders": 2059,
+        "newReaders": 2003,
         "jsxReaders": 1179,
         "displayMapReaders": 106,
         "involvedKeys": 1254,
         "sixLocaleReads": 7524,
         "sourceTranslationControls": 6270,
         "sourceIndexPredatesThisBatch": true,
-        "masterChanged": false,
+        "masterChanged": true,
         "authorDataChanged": false,
         "actualBusinessModelCalls": 0,
-        "currentBatchBuildPending": true
+        "currentBatchBuildPending": true,
+        "catalogueReaders": 718,
+        "catalogueSourceOccurrences": 715,
+        "newCompleteMasterRows": 2
       }
     },
     "documentProjection": {
@@ -11399,6 +11434,17 @@
       "masterChangedByRefresh": false,
       "masterHistoricalRowsRetained": true,
       "remainingProof": "Reconcile document/native-kit and registered-seed actual consumer manifests; raw source queue alone cannot establish completion."
+    },
+    "previewCatalogProjection": {
+      "manifest": "docs/roadmap/internationalization-preview-catalog-manifest.json",
+      "manifestHash": "7a8c9cd35d78552129d237e4bd906d2d359ca97bfe5eaec64bc50fb98b722b45",
+      "canonicalSourceHash": "de778749c73142f6db1954b3df1ca634a81c24c5740909caf262add4d21b6d91",
+      "sourceOccurrences": 715,
+      "resourceKeys": 559,
+      "actualReaders": 718,
+      "locales": 6,
+      "canonicalSourceUnchanged": true,
+      "status": "integrated-and-focused-checks-passed;global-index-proof-reconciliation-pending"
     }
   }
 }

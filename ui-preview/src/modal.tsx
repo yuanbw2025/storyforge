@@ -1,7 +1,8 @@
+import {getPreviewCatalog} from './catalog-localized'
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../src/i18n/project-copy-react"
 import {getProjectCopy} from '../../src/i18n/project-copy-browser';
 import {useTranslation} from '../../src/i18n';
-import{allPages,products}from'./catalog';
+
 import type{Product,Page}from'./catalog';
 import{Icon,Btn,Tag,Fields,Field,CheckList,Row,Progress,Book,asset,Table,Tabs}from'./ui';
 type Props={type:string;product:Product;page:Page;close:()=>void;navigate:(s:string)=>void;query:string;setQuery:(s:string)=>void;hasWorld:boolean};
@@ -12,6 +13,8 @@ export function Modal(p:Props){
 useTranslation();
 const {type:t,product}=p;const title=titles[t]||({character:'人物档案',scene:'添加场景',chapter:'添加章节',shot:'编辑镜头',seat:'席位设置',travel:'准备前往',item:'物品详情',equipment:'装备与比较',quest:'任务详情',media:'素材详情',prompt:'提示词模板',settings:'配置设置',sync:'本地文件差异',routing:'任务模型路由',gm:'主持工具',tabletop:'地图与桌面',journal:'任务与见闻','scene-switch':'场景推进',offline:'离线生活',daily:'小镇日报'} as Record<string,string>)[t]||'查看与调整';return <div className="modal-backdrop" onClick={e=>{if(e.target===e.currentTarget)p.close()}}><section role="dialog" aria-modal="true" aria-label={title} className={`modal ${['index','references','states','candidate','version-compare','tabletop'].includes(t)?'wide-modal':''}`}><header className="modal-header"><div><span className="eyebrow">{product.name} · {t==='index'?<SfProjectMessage id="/source_376b9774608a5f9ef178631e" />:'STORYFORGE'}</span><h2>{title}</h2></div><button className="round-btn" aria-label={sfProjectCopy.text("/source_49d87c0ac9f440b68c6d14f1")} onClick={p.close}><Icon name="X"/></button></header><div className="modal-content">{content(p)}</div>{!['index','states','references'].includes(t)&&<footer className="modal-footer"><small><SfProjectMessage id="/source_1e99a0a5b6d90fae03fa8b50" /></small><button className="btn" onClick={p.close}><SfProjectMessage id="/source_6ac408937df50ca23dffe96c" /></button>{!['saved','failure','defeat','world-required'].includes(t)&&<button className="btn primary" onClick={p.close}><SfProjectMessage id="/source_bc01ced0adea2c9a681da394" params={{p0: (t==='delete'?<SfProjectMessage id="/source_8b419ccfd7946b7829bd38fb" />:t==='export'?<SfProjectMessage id="/source_d685e5b5b7b8be81e4d7e29d" />:t==='restore'?<SfProjectMessage id="/source_ac8d89b53fd73a34e0791098" />:''), p1: (<Icon name="Check" size={16}/>)}} /></button>}</footer>}</section></div>}
 function content(p:Props){
+const {allPages,products} = getPreviewCatalog()
+
 const sfPreviewCopy = getProjectCopy();
 const {type:t,product}=p;
 if(t==='index')return <><div className="big-search compact"><Icon name="Search"/><input placeholder="搜索产品或页面…" value={p.query} onChange={e=>p.setQuery(e.target.value)}/><Tag><SfProjectMessage id="/source_fd9879fa0b3fecfebec1b30d" params={{p0: (allPages.length)}} /></Tag></div><div className="atlas">{products.map(x=><section key={x.id}><h3>{x.name}<small>{x.pages.length}</small></h3><div>{x.pages.filter(y=>(x.name+y.label).includes(p.query)).map(y=><button key={y.id} onClick={()=>{p.navigate(`${x.id}/${y.id}`);p.close()}}><span>{y.label}</span><small>{y.group}</small><Icon name="ArrowRight" size={14}/></button>)}</div></section>)}</div></>;
@@ -61,5 +64,5 @@ const specific:Record<string,string[]>={
  rating:['评分|5 星|select','游玩版本|v1.3','评价|线索安排清晰，人物对话有余味。|area']
 };
 if(specific[t])return <><div className="row-between"><Tag>{product.book}</Tag><small>{p.page.label}</small></div><Fields fields={specific[t]}/>{['settings','routing','preset','media-settings','local-model'].includes(t)&&<div className="inline-actions"><Btn modal="connection"><SfProjectMessage id="/source_04f54222310dc346ead6a8c7" /></Btn><Btn modal="saved"><SfProjectMessage id="/source_3ab57dd1e321f9124ceb6966" /></Btn></div>}</>;
-return <><div className="row-between"><Tag>{product.book}</Tag><small>{p.page.label}</small></div><Fields fields={['名称|'+(p.page.label==='正文'?'海水退去以后':p.page.label),'当前内容|'+product.tagline+' 在这里调整选中对象的内容、范围与说明。|area','关联对象|当前作品|select','状态|待确认|select','备注|保留来源与已确认内容，说明本次变更。|area']}/><CheckList items={['内容已经检查','来源与使用范围已确认']}/></>;
+return <><div className="row-between"><Tag>{product.book}</Tag><small>{p.page.label}</small></div><Fields fields={['名称|'+(p.page.kind==='editor'?'海水退去以后':p.page.label),'当前内容|'+product.tagline+' 在这里调整选中对象的内容、范围与说明。|area','关联对象|当前作品|select','状态|待确认|select','备注|保留来源与已确认内容，说明本次变更。|area']}/><CheckList items={['内容已经检查','来源与使用范围已确认']}/></>;
 }
