@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectCopy as useSfProjectCopy3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage3, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
@@ -413,7 +414,7 @@ export default function InventoryPanel({ project, initialEntryId }: Props) {
                   className="bg-bg-base border border-border rounded px-1.5 py-0.5 text-text-secondary max-w-40"
                 >
                   {extractionChapters.map(item => (
-                    <option key={item.chapter.id ?? item.ordinal} value={item.ordinal}><SfProjectMessage id="/source_879a2f0d15774e8407c0960d" params={{p0: (item.ordinal), p1: (item.chapter.title), p2: (item.hasWrittenContent ? '' : '（无正文）')}} /></option>
+                    <option key={item.chapter.id ?? item.ordinal} value={item.ordinal}><SfProjectMessage id="/source_879a2f0d15774e8407c0960d" params={{p0: (item.ordinal), p1: (item.chapter.title), p2: (item.hasWrittenContent ? '' : getSfHelperCopy().text("/source_45248cc19c3328236b043c0c"))}} /></option>
                   ))}
                 </select>
                 <span className="text-text-muted"><SfProjectMessage id="/source_65edbf9f1c677e70a6485189" /></span>
@@ -423,7 +424,7 @@ export default function InventoryPanel({ project, initialEntryId }: Props) {
                   className="bg-bg-base border border-border rounded px-1.5 py-0.5 text-text-secondary max-w-40"
                 >
                   {extractionChapters.map(item => (
-                    <option key={item.chapter.id ?? item.ordinal} value={item.ordinal}><SfProjectMessage id="/source_879a2f0d15774e8407c0960d" params={{p0: (item.ordinal), p1: (item.chapter.title), p2: (item.hasWrittenContent ? '' : '（无正文）')}} /></option>
+                    <option key={item.chapter.id ?? item.ordinal} value={item.ordinal}><SfProjectMessage id="/source_879a2f0d15774e8407c0960d" params={{p0: (item.ordinal), p1: (item.chapter.title), p2: (item.hasWrittenContent ? '' : getSfHelperCopy().text("/source_45248cc19c3328236b043c0c"))}} /></option>
                   ))}
                 </select>
               </>

@@ -1,3 +1,5 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
+import {useTranslation as useSfHelperLocale} from "../../i18n"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
@@ -17,6 +19,8 @@ export default function TtrpgOpenProductionReview(props: ({ owner: TtrpgOpenProd
   onChange: (text: string) => void
   disabled: boolean
 }) {
+  useSfHelperLocale()
+
   const taskKey = props.owner?.taskKey ?? props.taskKey!
   const [reading, setReading] = useState(false), [error, setError] = useSfProjectMessageState(''), [page, setPage] = useState(0)
   const active = useRef(true), serial = useRef(0), current = useRef(props)
@@ -74,14 +78,14 @@ export default function TtrpgOpenProductionReview(props: ({ owner: TtrpgOpenProd
               props.onChange(JSON.stringify(artifact))
             }} />), p1: (item.fact.factKey)}} /></label>
           <p className="mt-2 break-words leading-5">{item.fact.subjectRef} · {item.fact.predicateKey} · {item.fact.objectRef ?? '—'}：{JSON.stringify(item.fact.canonicalValue)}</p>
-          <p className="mt-1 text-text-muted"><SfProjectMessage id="/source_0bef29f6b3652cd9af37a68f" params={{p0: (item.fact.authority === 'invariant' ? '世界不变量' : '开局状态'), p1: (item.fact.owner), p2: (item.fact.audience)}} /></p>
+          <p className="mt-1 text-text-muted"><SfProjectMessage id="/source_0bef29f6b3652cd9af37a68f" params={{p0: (item.fact.authority === 'invariant' ? getSfHelperCopy().text("/source_473673433c6ae6ef89ea979a") : getSfHelperCopy().text("/source_7f46a970bc19316948b75c2f")), p1: (item.fact.owner), p2: (item.fact.audience)}} /></p>
           {!!item.fact.knownByActorKeys.length && <p className="mt-1 break-words text-text-muted"><SfProjectMessage id="/source_060ceb6ef2267a83ced71edb" params={{p0: (item.fact.knownByActorKeys.join('、'))}} /></p>}
           <details className="mt-2"><summary className="cursor-pointer"><SfProjectMessage id="/source_40cd6b4c1eb36fb4abfee6b1" /></summary>
             {item.fact.sourceFieldRefs.map((ref, index) => <p key={index} className="mt-2 break-all font-mono text-[10px]">{ref.resourceKey} · {ref.fieldPath}<br />{ref.contentHash}</p>)}
             {!item.fact.sourceFieldRefs.length && <p><SfProjectMessage id="/source_f451eda76341c6ea33771ef5" /></p>}
           </details>
         </article>) : draft.artifact.characterTemplates.slice(shownPage * pageSize, (shownPage + 1) * pageSize).map(actor => <article key={actor.characterKey} className={cardClass}>
-          <h4 className="font-semibold">{actor.name}</h4><p className="my-2 break-words text-text-muted"><SfProjectMessage id="/source_f961339e79bbcfc11235fada" params={{p0: (actor.characterKey), p1: (actor.role === 'player' ? '玩家角色' : 'NPC'), p2: (actor.controller), p3: (actor.seatKey ?? '—')}} /></p>
+          <h4 className="font-semibold">{actor.name}</h4><p className="my-2 break-words text-text-muted"><SfProjectMessage id="/source_f961339e79bbcfc11235fada" params={{p0: (actor.characterKey), p1: (actor.role === 'player' ? getSfHelperCopy().text("/source_4d9fb9f3e16c900b96f9aa86") : 'NPC'), p2: (actor.controller), p3: (actor.seatKey ?? '—')}} /></p>
           {Object.entries(actor.attributeMappings).map(([key, mapping]) => <div key={key} className="mt-2 rounded bg-bg-elevated p-3">
             <label className="block"><SfProjectMessage id="/source_9e4d76d6951d72eeffe814d0" params={{p0: (<input type="checkbox" className={checkboxClass} checked={mapping.authorConfirmed}
               onChange={event => {
@@ -89,7 +93,7 @@ export default function TtrpgOpenProductionReview(props: ({ owner: TtrpgOpenProd
                 artifact.characterTemplates.find(row => row.characterKey === actor.characterKey)!.attributeMappings[key].authorConfirmed = event.target.checked
                 props.onChange(JSON.stringify(artifact))
               }} />), p1: (actor.name), p2: (props.brief.rulePack.attributes.find(attr => attr.key === key)?.name ?? key), p3: (mapping.value)}} /></label>
-            <p className="mt-2 whitespace-pre-wrap leading-5">{mapping.derivationRule}</p><p className="mt-1 break-words text-text-muted"><SfProjectMessage id="/source_417e033cbbb71574f24a28d8" params={{p0: (mapping.sourceRefs.join('、') || '未列来源，请先检查')}} /></p>
+            <p className="mt-2 whitespace-pre-wrap leading-5">{mapping.derivationRule}</p><p className="mt-1 break-words text-text-muted"><SfProjectMessage id="/source_417e033cbbb71574f24a28d8" params={{p0: (mapping.sourceRefs.join('、') || getSfHelperCopy().text("/source_8e14c8a89a895168761cca11"))}} /></p>
           </div>)}
           <details className="mt-3"><summary className="cursor-pointer"><SfProjectMessage id="/source_b29c52d67edb4bc3aa0d5dc0" /></summary><pre className="mt-2 max-h-96 overflow-auto whitespace-pre-wrap break-all text-[10px]">{JSON.stringify(actor, null, 2)}</pre></details>
         </article>)}

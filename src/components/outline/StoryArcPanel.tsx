@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage5, useProjectCopy as useSfProjectCopy4 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
@@ -350,9 +351,9 @@ export default function StoryArcPanel({ project, worldGroupId, initialRecordTarg
       {(activeIntentAlignment === 'stale' || activeIntentAlignment === 'source-missing') && activeArc && (
         <div className="mb-4 rounded border border-warning/40 bg-warning/5 px-3 py-2 text-xs text-text-secondary">
           <p><SfProjectMessage id="/source_8fd56d19d21880511678cf3b" params={{p0: (activeIntentAlignment === 'stale'
-              ? '过期原因：故事核心意图的冻结 hash 已在这条故事线生成后变化。'
-              : '过期原因：这条故事线记录的故事核心来源已经缺失或不属于当前 Work。')}} /></p>
-          <p className="mt-1 font-mono text-[10px] text-text-muted"><SfProjectMessage id="/source_37299f2dc651263e61a63dae" params={{p0: (activeArc.sourceStoryCoreId ?? '未记录'), p1: (' · '), p2: (activeArc.sourceStoryCoreRevision ?? '未记录'), p3: (' · '), p4: (activeArc.producerRunId ?? '未记录'), p5: (' · '), p6: (activeArc.producerCandidateHash?.slice(0, 12) ?? '未记录')}} /></p>
+              ? getSfHelperCopy().text("/source_a02adf6e56059cbe35278e72")
+              : getSfHelperCopy().text("/source_b2b4144e9da288e5fd3d771c"))}} /></p>
+          <p className="mt-1 font-mono text-[10px] text-text-muted"><SfProjectMessage id="/source_37299f2dc651263e61a63dae" params={{p0: (activeArc.sourceStoryCoreId ?? getSfHelperCopy().text("/source_9a6dbcd5859149446567fd83")), p1: (' · '), p2: (activeArc.sourceStoryCoreRevision ?? getSfHelperCopy().text("/source_9a6dbcd5859149446567fd83")), p3: (' · '), p4: (activeArc.producerRunId ?? getSfHelperCopy().text("/source_9a6dbcd5859149446567fd83")), p5: (' · '), p6: (activeArc.producerCandidateHash?.slice(0, 12) ?? getSfHelperCopy().text("/source_9a6dbcd5859149446567fd83"))}} /></p>
         </div>
       )}
 

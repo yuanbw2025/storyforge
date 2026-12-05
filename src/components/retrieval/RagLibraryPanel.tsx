@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
@@ -268,7 +269,7 @@ const VECTOR_LABELS: Record<RagLibraryEntry['vectorState'], string> = {
                         <p className="truncate text-xs font-medium text-text-primary">
                           <span className="mr-2 text-text-muted">{group.sourceLabel}</span>{group.title}
                         </p>
-                        <p className="mt-0.5 text-[10px] text-text-muted"><SfProjectMessage id="/source_758c91e1f6fcc06026d3f749" params={{p0: (group.fields.length), p1: (totalTokens.toLocaleString()), p2: (' '), p3: (chunkCount ? `${chunkCount} 块 · ` : ''), p4: (VECTOR_LABELS[vectorState]), p5: (' '), p6: (group.updatedAt ? new Date(group.updatedAt).toLocaleString() : '未知')}} /></p>
+                        <p className="mt-0.5 text-[10px] text-text-muted"><SfProjectMessage id="/source_758c91e1f6fcc06026d3f749" params={{p0: (group.fields.length), p1: (totalTokens.toLocaleString()), p2: (' '), p3: (chunkCount ? getSfHelperCopy().text("/source_22c57aa61b9980f62c2c8866",{p0:(`${(chunkCount)}`)}) : ''), p4: (VECTOR_LABELS[vectorState]), p5: (' '), p6: (group.updatedAt ? new Date(group.updatedAt).toLocaleString() : getSfHelperCopy().text("/source_f1632d9b47563ba85c183880"))}} /></p>
                       </div>
                       <label className="text-[10px] text-text-muted" onClick={event => event.stopPropagation()}><SfProjectMessage id="/source_c3ac82f9696accb2918472ae" params={{p0: (<input
                           type="number"

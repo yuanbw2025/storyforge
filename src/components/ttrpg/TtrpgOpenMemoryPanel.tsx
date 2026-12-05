@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectCopy as useSfDisplayCopy2 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
@@ -73,9 +74,9 @@ const reliabilityLabels = { observed: sfDisplayCopy.text("/source_33ea79dfda2aca
     {page && <section aria-label={sfProjectCopy.text("/source_c85f3643b97551fc455781d5")}>
       {!page.entries.length && <p><SfProjectMessage id="/source_4d3d11feb731ef694884a6f5" /></p>}
       {page.entries.map(entry => <article key={entry.revisionKey}>
-        <p><SfProjectMessage id="/source_15094d7d4602df07851526f4" params={{p0: (<strong>{reliabilityLabels[entry.reliability]}</strong>), p1: (entry.origin === 'model-reviewed' ? ' · AI复盘，经主持确认' : ' · 手写记录'), p2: (audienceLabels[entry.audience]), p3: (entry.recordedAtWorldTurn), p4: (entry.historical ? ' · 继承自先前分支' : '')}} /></p>
+        <p><SfProjectMessage id="/source_15094d7d4602df07851526f4" params={{p0: (<strong>{reliabilityLabels[entry.reliability]}</strong>), p1: (entry.origin === 'model-reviewed' ? getSfHelperCopy().text("/source_6e27d13b8841b1ce33da256a") : getSfHelperCopy().text("/source_92a559de300fd4defb87b14e")), p2: (audienceLabels[entry.audience]), p3: (entry.recordedAtWorldTurn), p4: (entry.historical ? getSfHelperCopy().text("/source_f02c27321d65d1a757fcf5e4") : '')}} /></p>
         <p style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{entry.summary}</p>
-        <p><SfProjectMessage id="/source_d1560c35d8c334aee2b9af82" params={{p0: (entry.observerKey === null ? '本桌记录' : entry.observerKey === 'gm' ? '主持' : page.actors.find(actor => actor.key === entry.observerKey)?.name ?? '原记录角色'), p1: (entry.fromEventSequence), p2: (entry.toEventSequence)}} /></p>
+        <p><SfProjectMessage id="/source_d1560c35d8c334aee2b9af82" params={{p0: (entry.observerKey === null ? getSfHelperCopy().text("/source_69cc419c5f2e23dd3382a428") : entry.observerKey === 'gm' ? getSfHelperCopy().text("/source_1561e3b8c8fd136785b0c1a3") : page.actors.find(actor => actor.key === entry.observerKey)?.name ?? getSfHelperCopy().text("/source_83c30ad0bef60150cfa8be22")), p1: (entry.fromEventSequence), p2: (entry.toEventSequence)}} /></p>
         {entry.audience === 'private' && <p><SfProjectMessage id="/source_282e891c47074af8bbb72739" params={{p0: (entry.knownBy.map(key => key === 'gm' ? '主持' : page.actors.find(actor => actor.key === key)?.name ?? '原接收角色').join('、'))}} /></p>}
       </article>)}
     </section>}

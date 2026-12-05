@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import {getProjectCopy as getProductionStartCopy} from '../../i18n/project-copy-browser'
 import {getLang as getSfDisplayLocale,useTranslation as useSfFormatLocale} from "../../i18n"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
@@ -174,7 +175,7 @@ export function TextOpenWorldCreatorProductionStart(props: TextOpenWorldCreatorP
       </div>
       <div className="mt-4 flex flex-wrap gap-2 text-[10px] text-text-muted">
         <span className="rounded-full border border-border bg-bg-base px-3 py-1"><SfProjectMessage2 id="/source_db1648545b70fc0a57651bba" params={{p0: (brief.revision)}} /></span>
-        <span className="rounded-full border border-border bg-bg-base px-3 py-1"><SfProjectMessage id="/source_3c2616df08cadb3fb1277f81" params={{p0: (brief.sourceBinding.kind === 'world-release' ? 'WorldRelease' : '小说')}} /></span>
+        <span className="rounded-full border border-border bg-bg-base px-3 py-1"><SfProjectMessage id="/source_3c2616df08cadb3fb1277f81" params={{p0: (brief.sourceBinding.kind === 'world-release' ? 'WorldRelease' : getSfHelperCopy().text("/source_2d48a7731fb3325df50b37ee"))}} /></span>
         <span className="rounded-full border border-border bg-bg-base px-3 py-1 font-mono">{compactHash(brief.briefHash)}</span>
       </div>
     </header>
@@ -232,7 +233,7 @@ export function TextOpenWorldCreatorProductionStart(props: TextOpenWorldCreatorP
         <div className="mt-4 grid gap-3 lg:grid-cols-2" data-testid="text-open-world-creator-plan-tasks">
           {tasks.map(task => <article key={task.taskKey} className="rounded-lg border border-border bg-bg-base p-4">
             <div className="flex items-start justify-between gap-3"><strong className="text-xs">{task.taskKey}</strong><span className="rounded bg-bg-elevated px-2 py-1 text-[9px] text-accent">{task.lane} · {task.executionMode}</span></div>
-            <p className="mt-2 text-[10px] leading-5 text-text-muted"><SfProjectMessage id="/source_2190c133b95c697855d82c09" params={{p0: (task.dependsOn.length ? task.dependsOn.join('、') : '起点'), p1: (<br />), p2: (task.concurrencyGroup), p3: (task.maxAttempts), p4: (formatDuration(task.timeoutMs)), p5: (<br />), p6: (task.budgetReservation.modelCalls), p7: (formatNumber(task.budgetReservation.inputTokens)), p8: (formatNumber(task.budgetReservation.outputTokens)), p9: (taskCost(task.budgetReservation.maximumCostUsd)), p10: (<br />), p11: (task.acceptanceGateIds.length ? task.acceptanceGateIds.join('、') : '仅结构与回执校验')}} /></p>
+            <p className="mt-2 text-[10px] leading-5 text-text-muted"><SfProjectMessage id="/source_2190c133b95c697855d82c09" params={{p0: (task.dependsOn.length ? task.dependsOn.join('、') : getSfHelperCopy().text("/source_5491701e1c3a8cfd9553d76c")), p1: (<br />), p2: (task.concurrencyGroup), p3: (task.maxAttempts), p4: (formatDuration(task.timeoutMs)), p5: (<br />), p6: (task.budgetReservation.modelCalls), p7: (formatNumber(task.budgetReservation.inputTokens)), p8: (formatNumber(task.budgetReservation.outputTokens)), p9: (taskCost(task.budgetReservation.maximumCostUsd)), p10: (<br />), p11: (task.acceptanceGateIds.length ? task.acceptanceGateIds.join('、') : getSfHelperCopy().text("/source_d66478816409429a63a8da5d"))}} /></p>
           </article>)}
         </div>
       </section>

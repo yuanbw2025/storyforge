@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
@@ -289,7 +290,7 @@ const outcomeLabels: Record<string, string> = { automatic: sfDisplayCopy.text("/
                 {targets.map(actor => <option key={actor.actorKey} value={actor.actorKey}>{actor.name}</option>)}</select>}
               <button disabled={busy || !draft.trim()} onClick={() => void askForRuling()}><SfProjectMessage id="/source_7d6208c5955049461f527452" params={{p0: (<Sparkles size={15} />)}} /></button>
               <button className="sf-ttrpg-primary" disabled={busy || !draft.trim() || !action} onClick={() => void submit()}><SfProjectMessage id="/source_467aacdda722e058379196b9" params={{p0: (<Send size={15} />)}} /></button></div>
-            {action && <p className="sf-ttrpg-action-summary">{action.description}{action.costAmount > 0 && <SfProjectMessage2 id="/source_f4686e2f64f43132176ae9c9" params={{p0: (`${(action.costAmount)}`), p1: (`${(action.costResourceName ?? '资源')}`)}} />}{action.defaultDifficulty != null && <SfProjectMessage2 id="/source_b4a15f0bde6e3ec56b574ce2" params={{p0: (`${(action.defaultDifficulty)}`)}} />}</p>}
+            {action && <p className="sf-ttrpg-action-summary">{action.description}{action.costAmount > 0 && <SfProjectMessage2 id="/source_f4686e2f64f43132176ae9c9" params={{p0: (`${(action.costAmount)}`), p1: (`${(action.costResourceName ?? getSfHelperCopy().text("/source_daa6d02a55bc3de909f27179"))}`)}} />}{action.defaultDifficulty != null && <SfProjectMessage2 id="/source_b4a15f0bde6e3ec56b574ce2" params={{p0: (`${(action.defaultDifficulty)}`)}} />}</p>}
           </> : active?.controller === 'human' ? <div className="sf-ttrpg-handoff"><Users size={20} /><p><SfProjectMessage id="/source_4f3d89dbd05af6a9e0395670" params={{p0: (active.name)}} /></p>
             <button className="sf-ttrpg-primary" disabled={busy} onClick={() => handoff(active.actorKey)}><SfProjectMessage id="/source_b77cc9457f30899be47959b3" params={{p0: (active.name)}} /></button></div>
             : <button className="sf-ttrpg-primary" disabled={busy} onClick={() => void perform(signal => coordinate(signal, true))}><Play size={15} />{busy ? phase : <SfProjectMessage2 id="/source_23a14b550e1615addfba3de9" />}</button>}

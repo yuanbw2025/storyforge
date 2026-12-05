@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectCopy as useSfProjectCopy3 } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
@@ -19,11 +20,11 @@ import './work-cover-card.css'
 type Snapshot = Awaited<ReturnType<typeof readWorkCoverCardStateV1>>
 const message = (error: unknown) => error instanceof Error ? error.message : String(error)
 function savedFailure(code: string | null) {
-  if (code === 'image-http-401' || code === 'image-http-403') return '上次图片请求未获授权，请在设置中检查凭据与图片权限。'
-  if (code === 'image-http-402') return '上次图片请求额度不足，请检查连接账户。'
-  if (code === 'image-response-rejected') return '上次图片响应不符合已登记协议，原答已保留。'
-  if (code === 'image-not-dispatched') return '上次生成在发送前已停止。'
-  return '上次图片生成未完成，请查看连接与输入。'
+  if (code === 'image-http-401' || code === 'image-http-403') return getSfHelperCopy().text("/source_8438ed6d19ad25a84389bfa9")
+  if (code === 'image-http-402') return getSfHelperCopy().text("/source_dfc6c07bf07a28dfdf7af3e4")
+  if (code === 'image-response-rejected') return getSfHelperCopy().text("/source_46bde9841738d76a8a7fa8fe")
+  if (code === 'image-not-dispatched') return getSfHelperCopy().text("/source_cfa6436df4c2ae720e567329")
+  return getSfHelperCopy().text("/source_a0b932eacac4b84cc89768f8")
 }
 
 export default function WorkCoverCard({ work, onManual, children }: { work: Work; onManual: () => void; children: ReactNode }) {

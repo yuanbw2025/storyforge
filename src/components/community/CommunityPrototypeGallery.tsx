@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
@@ -117,7 +118,7 @@ export default function CommunityPrototypeGallery(props: {
         <div className="mt-3 grid grid-cols-3 gap-2">{entry.galleryPaths.map(path => <img key={path} src={resolveCommunityPrototypePublicPathV1(path)} alt={sfProjectCopy.text("/source_d0ac0525bd89b1248b2cff8d")} className="aspect-video w-full rounded border border-border object-cover" />)}</div>
         <ul className="mt-3 grid gap-1 text-[10px] leading-5 text-text-muted md:grid-cols-2">{entry.featureHighlights.map(item => <li key={item} className="flex gap-1.5"><CheckCircle2 className="mt-0.5 h-3 w-3 shrink-0 text-success" />{item}</li>)}</ul>
         <button disabled={busyId != null} onClick={() => void importPrototype(entry)} className="mt-4 flex w-full items-center justify-center gap-2 rounded bg-accent px-4 py-2.5 text-xs font-semibold text-white disabled:opacity-50"><Download className="h-4 w-4" />{busyId === entry.prototypeId ? <SfProjectMessage2 id="/source_b4f6856e4d78c8824a491a62" /> : <SfProjectMessage2 id="/source_274d046d603a4ac17a9dde47" />}</button>
-        <p className="mt-2 text-[9px] leading-4 text-text-muted"><SfProjectMessage id="/source_0833388a5e5a9da8ab335a9c" params={{p0: (entry.contentWarnings.join('、') || '无')}} /></p>
+        <p className="mt-2 text-[9px] leading-4 text-text-muted"><SfProjectMessage id="/source_0833388a5e5a9da8ab335a9c" params={{p0: (entry.contentWarnings.join('、') || getSfHelperCopy().text("/source_4b7eb3d026a81912b5951286"))}} /></p>
       </div>
     </article>)}</div>}
     {message && <p role="status" className="mx-4 mb-4 rounded border border-success/30 bg-success/5 p-3 text-xs text-success">{message}</p>}

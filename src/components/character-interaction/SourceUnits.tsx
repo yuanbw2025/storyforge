@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
@@ -115,16 +116,16 @@ export default function SourceUnits(props: {scope: WorkspaceScope; revision: num
         const resource = resources.find(row => row.fragments.some(item => item.fragmentKey === fragment.fragmentKey))
         const original = stale ? retainedSource?.fragments.find(row => row.fragmentKey === fragment.fragmentKey) : resource?.fragments.find(row => row.fragmentKey === fragment.fragmentKey)
         return <article key={fragment.fragmentKey} className="space-y-2 rounded bg-bg-base p-3">
-          <strong><SfProjectMessage id="/source_457cb2deb71ed5b3c3a2e294" params={{p0: (resource?.label ?? '历史资料')}} /></strong>
+          <strong><SfProjectMessage id="/source_457cb2deb71ed5b3c3a2e294" params={{p0: (resource?.label ?? getSfHelperCopy().text("/source_cd6e4d84ed8423cd49928bab"))}} /></strong>
           <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-words text-xs">{original ? JSON.stringify(JSON.parse(original.valueJson), null, 2) : <SfProjectMessage2 id="/source_8108e5847aa52575faa53e0e" />}</pre>
           {(['facts', 'constraints'] as const).map(kind => <fieldset key={kind} className="space-y-2"><legend>{kind === 'facts' ? <SfProjectMessage2 id="/source_540808d2e70dc61dc477d8b8" /> : <SfProjectMessage2 id="/source_1098b2a4de38dbb039dbb362" />}</legend>
             {fragment[kind].map((item, index) => <div key={item.key} className="space-y-1 border-l-2 border-border pl-2">
-              <label className="block">{kind === 'facts' ? <SfProjectMessage3 id="/source_932ec54e1387791214fa40a8" /> : <SfProjectMessage2 id="/source_688f892378eef276f31f49c4" />} {index + 1}<textarea aria-label={`${kind === 'facts' ? '事实' : '限制'} ${index + 1}`} className="w-full" disabled={(disabled || stale) || !catalogAllowsAuthoring} maxLength={600} value={item.text}
+              <label className="block">{kind === 'facts' ? <SfProjectMessage3 id="/source_932ec54e1387791214fa40a8" /> : <SfProjectMessage2 id="/source_688f892378eef276f31f49c4" />} {index + 1}<textarea aria-label={`${kind === 'facts' ? getSfHelperCopy().text("/source_932ec54e1387791214fa40a8") : getSfHelperCopy().text("/source_688f892378eef276f31f49c4")} ${index + 1}`} className="w-full" disabled={(disabled || stale) || !catalogAllowsAuthoring} maxLength={600} value={item.text}
                 onChange={event => change(fragment.fragmentKey, kind, fragment[kind].map(row => row.key === item.key ? {...row, text: event.target.value} : row))}/></label>
               {item.quotes.map((quote, quoteIndex) => <label key={quoteIndex} className="block text-xs"><SfProjectMessage id="/source_35a6774aee78318b6df3c765" params={{p0: (quoteIndex + 1), p1: (<textarea className="w-full" disabled={(disabled || stale) || !catalogAllowsAuthoring} maxLength={800} value={quote}
                 onChange={event => change(fragment.fragmentKey, kind, fragment[kind].map(row => row.key === item.key ? {...row, quotes: row.quotes.map((value, i) => i === quoteIndex ? event.target.value : value)} : row))}/>), p2: (<button type="button" disabled={(disabled || stale || item.quotes.length <= 1) || !catalogAllowsAuthoring} onClick={() => change(fragment.fragmentKey, kind, fragment[kind].map(row => row.key === item.key ? {...row, quotes: row.quotes.filter((_, i) => i !== quoteIndex)} : row))}><SfProjectMessage id="/source_4c1fd5e930836334e2d941ed" params={{p0: (quoteIndex + 1)}} /></button>)}} /></label>)}
               <button type="button" disabled={(disabled || stale || item.quotes.length >= 4) || !catalogAllowsAuthoring} onClick={() => change(fragment.fragmentKey, kind, fragment[kind].map(row => row.key === item.key ? {...row, quotes: [...row.quotes, '']} : row))}><SfProjectMessage id="/source_88a79f0fcdbd954969465323" /></button>
-              <button type="button" disabled={(disabled || stale) || !catalogAllowsAuthoring} onClick={() => change(fragment.fragmentKey, kind, fragment[kind].filter(row => row.key !== item.key))}><SfProjectMessage id="/source_14ab29504875c2e91fcb448c" params={{p0: (kind === 'facts' ? '事实' : '限制')}} /></button>
+              <button type="button" disabled={(disabled || stale) || !catalogAllowsAuthoring} onClick={() => change(fragment.fragmentKey, kind, fragment[kind].filter(row => row.key !== item.key))}><SfProjectMessage id="/source_14ab29504875c2e91fcb448c" params={{p0: (kind === 'facts' ? getSfHelperCopy().text("/source_932ec54e1387791214fa40a8") : getSfHelperCopy().text("/source_688f892378eef276f31f49c4"))}} /></button>
             </div>)}
             <button type="button" className="lf-action" disabled={(disabled || stale || fragment[kind].length >= 16) || !catalogAllowsAuthoring} onClick={() => {
               const keys = new Set([...fragment.facts, ...fragment.constraints].map(row => row.key)); let n = 1
@@ -140,7 +141,7 @@ export default function SourceUnits(props: {scope: WorkspaceScope; revision: num
     </div>}
     {review?.result?.report && <details open><summary>{matchesReview ? <SfProjectMessage2 id="/source_32435d39c9e5e8c21ebc18c4" /> : <SfProjectMessage2 id="/source_17be122163e2a5045ee7d1aa" />}</summary>
       {review.result.report.fragments.map(fragment => <div key={fragment.fragmentKey} className="space-y-1 p-2">
-        <p><SfProjectMessage id="/source_f697f880b2364ea471f1f949" params={{p0: (fragment.complete ? '通过' : '未通过'), p1: (fragment.reason)}} /></p>
+        <p><SfProjectMessage id="/source_f697f880b2364ea471f1f949" params={{p0: (fragment.complete ? getSfHelperCopy().text("/source_636e01e0493f5a9244c19d01") : getSfHelperCopy().text("/source_18c9e97fd010fbaf74c504c2")), p1: (fragment.reason)}} /></p>
         {[...fragment.facts, ...fragment.constraints].map(item => <p key={item.key}>{review.context?.candidate.fragments.find(row => row.fragmentKey === fragment.fragmentKey)?.facts.find(row => row.key === item.key)?.text
           ?? review.context?.candidate.fragments.find(row => row.fragmentKey === fragment.fragmentKey)?.constraints.find(row => row.key === item.key)?.text}：{item.reason}</p>)}
       </div>)}

@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage5 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
@@ -157,7 +158,7 @@ export default function AtlasPaintControls({ geometry, seed, sheet, style = 'pai
         const value = event.target.value === 'ai'; setEnabled(value); rememberMode(value)
         onChange(value ? accepted?.image : undefined, value ? accepted?.art : undefined)
       }} className="rounded border border-border bg-bg-base px-2 py-1"><option value="native"><SfProjectMessage id="/source_387c83a4e7d8580a4c2e4061" /></option><option value="ai"><SfProjectMessage id="/source_4034ff4fbd25f2f20aded67b" /></option></select>)}} /></label>
-      <strong role="status"><SfProjectMessage id="/source_51106704a4125444a27d17d0" params={{p0: (enabled && accepted ? accepted.art.version === 2 ? 'AI 增强（地貌范围约束）' : '旧版图片底图' : '程序绘制')}} /></strong>
+      <strong role="status"><SfProjectMessage id="/source_51106704a4125444a27d17d0" params={{p0: (enabled && accepted ? accepted.art.version === 2 ? getSfHelperCopy().text("/source_4416f2271db1cff67e87cf0e") : getSfHelperCopy().text("/source_83f8971a64cc78b067701139") : getSfHelperCopy().text("/source_387c83a4e7d8580a4c2e4061"))}} /></strong>
       {accepted?.art.version === 2 && <span className="text-xs text-text-muted">{accepted.art.source.model} · {saved ? <SfProjectMessage5 id="/source_222d117afcedd93037a6f247" /> : <SfProjectMessage2 id="/source_b44bb94ed74184e2e7b2978d" />}</span>}
       {restoring && <span><SfProjectMessage id="/source_e87fb9db7248da79d0df13af" /></span>}
     </div>
@@ -182,7 +183,7 @@ export default function AtlasPaintControls({ geometry, seed, sheet, style = 'pai
         <button type="button" disabled={busy || restoring || !!problem || !!candidate || fingerprint?.key !== key} onClick={() => { void generate() }}>{busy ? <SfProjectMessage5 id="/source_049138548e538f9dbb874c4a" /> : <SfProjectMessage2 id="/source_213df8757e3123c6a805ac77" />}</button>
         {busy && controller.current && <button type="button" onClick={() => controller.current?.abort(new SfProjectCopyError("/source_f1a0646d7144c2a0839d1ca4", '已停止等待。服务端可能仍在处理，请核对后再重试。'))}><SfProjectMessage3 id="/source_a05d2ba20af6edb605b1b150" /></button>}
       </div>
-      <p className="mt-2 text-xs text-text-muted"><SfProjectMessage id="/source_86e77e99d5d3edcc588bf7c7" params={{p0: (problem || '使用所选连接与型号生成一次参考图候选，可能消耗该服务额度。结果由你核对后使用，不自动重发。')}} /></p>
+      <p className="mt-2 text-xs text-text-muted"><SfProjectMessage id="/source_86e77e99d5d3edcc588bf7c7" params={{p0: (problem || getSfHelperCopy().text("/source_9bc5e568f48f15be56ce1ad8"))}} /></p>
     </details>
     <div className="mt-2 flex flex-wrap items-center gap-4">
       <label className="cursor-pointer"><SfProjectMessage id="/source_ecb3c38922d64d7885af0698" params={{p0: (<input aria-label={sfProjectCopy.text("/source_861601407cf1151f5f81f872")} type="file" accept="image/png,image/jpeg,image/webp,.json" className="sr-only" disabled={busy || restoring} onChange={async event => {

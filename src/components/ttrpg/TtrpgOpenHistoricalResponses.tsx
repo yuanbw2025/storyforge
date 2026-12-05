@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useState } from 'react'
 import { readTtrpgOpenTableHistoricalResponseV1, type TtrpgOpenTableInputV1 } from '../../lib/ttrpg/open-table-service'
@@ -19,7 +20,7 @@ export default function TtrpgOpenHistoricalResponses(props: {
           const response = await readTtrpgOpenTableHistoricalResponseV1({ ...props.input, runId: saved.runId, requestKey: saved.requestKey });setHistoricalResponse(response)
         })}><SfProjectMessage id="/source_513f375eff9fffed98c8abfd" params={{p0: (saved.purpose)}} /></button>)}
         {historicalResponse && <div aria-label={sfProjectCopy.text("/source_56baaa6c866d48b7883fdaf5")}><pre style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{historicalResponse.text}</pre>
-          <p><SfProjectMessage id="/source_ff005c6816b0954fc315cdac" params={{p0: (historicalResponse.usage.inputTokens), p1: (historicalResponse.usage.outputTokens), p2: (historicalResponse.usage.actualCostUsd === null ? '未取得实际费用回执。' : `费用回执 ${historicalResponse.usage.actualCostUsd} 美元。`)}} /></p>
+          <p><SfProjectMessage id="/source_ff005c6816b0954fc315cdac" params={{p0: (historicalResponse.usage.inputTokens), p1: (historicalResponse.usage.outputTokens), p2: (historicalResponse.usage.actualCostUsd === null ? getSfHelperCopy().text("/source_fefb0dc2ec85666e2e9f04a9") : getSfHelperCopy().text("/source_b1b60efbff6f2bf512ae219c",{p0:(`${(historicalResponse.usage.actualCostUsd)}`)}))}} /></p>
           <p><SfProjectMessage id="/source_2b2e5bc326f2db96dac8c26c" /></p>
           <button disabled={busy} onClick={() => setHistoricalResponse(null)}><SfProjectMessage id="/source_10ab2afb1c77a6ec723e2e89" /></button></div>}
       </section>

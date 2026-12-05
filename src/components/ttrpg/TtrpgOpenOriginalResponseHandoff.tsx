@@ -1,3 +1,5 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
+import {useTranslation as useSfHelperLocale} from "../../i18n"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
@@ -15,6 +17,8 @@ export default function TtrpgOpenOriginalResponseHandoff(props: {
   onBooked: (result: Awaited<ReturnType<typeof bookTtrpgOpenOriginalResponseV1>>) => void
   onDraft: (text: string, source: TtrpgOpenOriginalResponseRefV1) => void
 }) {
+  useSfHelperLocale()
+
   const [captured, setCaptured] = useState<Captured | null>(null), [busy, setBusy] = useState(false)
   const [error, setError] = useSfProjectMessageState(''), [upperBound, setUpperBound] = useState(false)
   const current = useRef(props), active = useRef(true), serial = useRef(0), inFlight = useRef(false)
@@ -67,7 +71,7 @@ export default function TtrpgOpenOriginalResponseHandoff(props: {
     </div>
     {captured && !nativeUsageKnown && !booked && <label className="mt-3 block"><SfProjectMessage id="/source_95c48ccfa3b119e91f09d227" params={{p0: (<input type="checkbox" checked={upperBound} disabled={busy || props.disabled} onChange={event => setUpperBound(event.target.checked)} />)}} /></label>}
     {booked && <p role="status" className="mt-3">{props.booking?.blocked ? <SfProjectMessage2 id="/source_30cf3b64f1602b31005fbee6" /> : <SfProjectMessage2 id="/source_e5e01632e499194247449bc1" />}</p>}
-    {captured && <details className="mt-3"><summary className="cursor-pointer"><SfProjectMessage id="/source_7c2716907b0162a982b879cf" /></summary><p className="mt-2"><SfProjectMessage id="/source_dac50b608ca86c049bf964a7" params={{p0: (JSON.stringify(captured.usage) ?? '未报告')}} /></p><pre className="mt-2 max-h-80 overflow-auto whitespace-pre-wrap break-words">{captured.text}</pre></details>}
+    {captured && <details className="mt-3"><summary className="cursor-pointer"><SfProjectMessage id="/source_7c2716907b0162a982b879cf" /></summary><p className="mt-2"><SfProjectMessage id="/source_dac50b608ca86c049bf964a7" params={{p0: (JSON.stringify(captured.usage) ?? getSfHelperCopy().text("/source_b4724185c9ede81ab69a391d"))}} /></p><pre className="mt-2 max-h-80 overflow-auto whitespace-pre-wrap break-words">{captured.text}</pre></details>}
     {error && <p role="alert" className="mt-3 text-error">{error}</p>}
   </section>
 }

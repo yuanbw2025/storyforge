@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import {createChatPrivateCharacterV1, type ChatPrivateCharacterV1} from '../../lib/character-interaction/private-character'
@@ -24,7 +25,7 @@ export default function PrivateCharacters({value, worldCharacterCount, mode, dis
     {value.map((character, index) => <fieldset key={character.characterKey} data-testid="chat-private-character" className="space-y-3 rounded border border-border p-3">
       <legend><SfProjectMessage id="/source_9e9c7f3b9f80b34c1664270d" params={{p0: (index + 1)}} /></legend>
       {character.cardOrigin && <details><summary><SfProjectMessage id="/source_c1122ecf236aad2722268199" params={{p0: (character.cardOrigin.fileName)}} /></summary>
-        <p><SfProjectMessage id="/source_5974b92e8cd094a8eaf3fa1c" params={{p0: (character.cardOrigin.creator || '未提供'), p1: (character.cardOrigin.characterVersion || '未提供')}} /></p>
+        <p><SfProjectMessage id="/source_5974b92e8cd094a8eaf3fa1c" params={{p0: (character.cardOrigin.creator || getSfHelperCopy().text("/source_756762e293f2aaffb9590f45")), p1: (character.cardOrigin.characterVersion || getSfHelperCopy().text("/source_756762e293f2aaffb9590f45"))}} /></p>
         <p className="whitespace-pre-wrap break-words">{character.cardOrigin.creatorNotes}</p>
         <p className="break-all"><SfProjectMessage id="/source_a3fe3f2c75481b176f5c0fe8" params={{p0: (character.cardOrigin.contentHash)}} /></p>
         {!!character.cardOrigin.unsupportedFields.length && <p className="break-words"><SfProjectMessage id="/source_f1fd5bfd2f94597b4c28155a" params={{p0: (character.cardOrigin.unsupportedFields.join('、'))}} /></p>}

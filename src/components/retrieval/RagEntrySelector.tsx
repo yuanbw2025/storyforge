@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -148,7 +149,7 @@ export default function RagEntrySelector(props: {
                     </span>
                     <span className="min-w-0">
                       <span className="block text-[10px]">{entry.fieldLabel}</span>
-                      <span className="block truncate text-[9px] opacity-70"><SfProjectMessage id="/source_0fddece05c31070adae73628" params={{p0: (entry.tokenEstimate), p1: (entry.vectorState === 'ready' ? '向量就绪' : entry.vectorState === 'keyword' ? '本地关键词' : '未建索引')}} /></span>
+                      <span className="block truncate text-[9px] opacity-70"><SfProjectMessage id="/source_0fddece05c31070adae73628" params={{p0: (entry.tokenEstimate), p1: (entry.vectorState === 'ready' ? getSfHelperCopy().text("/source_1a16d1577d33d6db4879af31") : entry.vectorState === 'keyword' ? getSfHelperCopy().text("/source_6ba4c4c2a50cfc100ca684ff") : getSfHelperCopy().text("/source_1f199c273a22fd2faebbf40e"))}} /></span>
                     </span>
                   </button>
                 ))}

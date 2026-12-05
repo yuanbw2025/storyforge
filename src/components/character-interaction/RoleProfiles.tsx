@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
@@ -68,7 +69,7 @@ export default function RoleProfiles(props: {
     <p><SfProjectMessage id="/source_c80282889cc93df3f0fb4d89" /></p>
     {invalid && <p role="alert" className="text-danger">{invalid}</p>}
     {saved?.profiles.map(profile => {
-      const label = props.projection.characters.find(row => row.resourceKey === profile.actorKey)?.label ?? '历史人物'
+      const label = props.projection.characters.find(row => row.resourceKey === profile.actorKey)?.label ?? getSfHelperCopy().text("/source_a10b37d73b145381d63b347a")
       let issue = ''
       try {
         if (props.settings.version === 1 || !props.settings.sourceReview) throw new SfProjectCopyError("/source_53886d28df32f6df102c97f6", '须重新确认资料知情范围')
@@ -122,7 +123,7 @@ export default function RoleProfiles(props: {
           const update = (patch: Partial<Trait['evidence'][number]>) => change(index, {evidence: trait.evidence.map((row, i) => i === evidenceIndex ? {...row, ...patch} : row)})
           return <div key={evidenceIndex} className="space-y-2">
             <label><SfProjectMessage id="/source_34c856956da64020d3707bb3" params={{p0: (<select aria-label={sfProjectCopy2.text("/source_baca2d935764e0b962362c01", {p0: (`${(index + 1)}`), p1: (`${(evidenceIndex + 1)}`)})} disabled={(disabled) || !catalogAllowsAuthoring} value={evidence.fragmentKey} onChange={event => update({fragmentKey: event.target.value, quote: ''})}>
-              <option value=""><SfProjectMessage id="/source_663973e04d9be1f035005c79" /></option>{context.fragments.map((row, i) => <option key={row.fragmentKey} value={row.fragmentKey}><SfProjectMessage id="/source_b306409e7b1e7e8e1d39fbaf" params={{p0: (i + 1), p1: (row.resourceKey === context.perspective!.actorKey ? '本人' : '背景或他人'), p2: (row.pointer)}} /></option>)}
+              <option value=""><SfProjectMessage id="/source_663973e04d9be1f035005c79" /></option>{context.fragments.map((row, i) => <option key={row.fragmentKey} value={row.fragmentKey}><SfProjectMessage id="/source_b306409e7b1e7e8e1d39fbaf" params={{p0: (i + 1), p1: (row.resourceKey === context.perspective!.actorKey ? getSfHelperCopy().text("/source_1b13f8bc82f90753a4994476") : getSfHelperCopy().text("/source_b628dd086068eb383d6a140d")), p2: (row.pointer)}} /></option>)}
             </select>)}} /></label>
             {source && <pre className="max-h-40 overflow-auto whitespace-pre-wrap break-words text-xs">{typeof quoteValue === 'string' ? quoteValue : source.valueJson}</pre>}
             <label className="block"><SfProjectMessage id="/source_a56fb373999574f7c327f635" params={{p0: (<textarea aria-label={sfProjectCopy2.text("/source_e6defeb3abac93e1ac47eb26", {p0: (`${(index + 1)}`), p1: (`${(evidenceIndex + 1)}`)})} className="w-full" disabled={(disabled) || !catalogAllowsAuthoring} maxLength={800} value={evidence.quote} onChange={event => update({quote: event.target.value})}/>)}} /></label>

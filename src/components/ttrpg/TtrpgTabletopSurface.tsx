@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectCopy as useSfProjectCopy3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -45,7 +46,7 @@ export default function TtrpgTabletopSurface(props: {
 
   return <section className="rounded border border-border bg-bg-base p-3" data-testid={props.testId ?? 'ttrpg-tabletop'} aria-label={props.label ?? sfProjectCopy3.text("/source_6cd1dae4bddc052c8a28bed2")}>
     <div className="flex flex-wrap items-start justify-between gap-3">
-      <div><div className="flex items-center gap-2 text-sm font-semibold text-text-primary"><MapPinned className="h-4 w-4 text-accent" />{props.tabletop.title}</div><p className="mt-1 text-[10px] text-text-muted"><SfProjectMessage id="/source_88e4d8999de031e51eb13c75" params={{p0: (props.tabletop.grid.kind === 'square' ? '方格' : '区域'), p1: (props.tabletop.grid.distancePerCell), p2: (props.tabletop.grid.unit), p3: (props.tabletop.width), p4: (props.tabletop.height)}} /></p></div>
+      <div><div className="flex items-center gap-2 text-sm font-semibold text-text-primary"><MapPinned className="h-4 w-4 text-accent" />{props.tabletop.title}</div><p className="mt-1 text-[10px] text-text-muted"><SfProjectMessage id="/source_88e4d8999de031e51eb13c75" params={{p0: (props.tabletop.grid.kind === 'square' ? getSfHelperCopy().text("/source_cded0118e42b0600ca4c1dc5") : getSfHelperCopy().text("/source_3382870bc4ada94e9371d9b2")), p1: (props.tabletop.grid.distancePerCell), p2: (props.tabletop.grid.unit), p3: (props.tabletop.width), p4: (props.tabletop.height)}} /></p></div>
       <span className="rounded bg-bg-surface px-2 py-1 text-[10px] text-text-muted">{props.viewerRole === 'gm' ? <SfProjectMessage2 id="/source_b5972ef5ef76ea0fb438365e" /> : props.viewerRole === 'player' ? <SfProjectMessage2 id="/source_33f2ab4521c2287e7c7aab94" /> : <SfProjectMessage2 id="/source_35f35daef4c76e94705a0d2f" />}</span>
     </div>
     <div className="relative mt-3 aspect-[5/3] min-h-[260px] overflow-hidden rounded-lg border border-border bg-[#101820]" style={{
@@ -58,7 +59,7 @@ export default function TtrpgTabletopSurface(props: {
         const selectedToken = selected?.tokenKey === token.tokenKey
         const name = props.resolveEntityName(token.entityKey)
         const selectable = canControl(token.controllerKey)
-        return <button key={token.tokenKey} type="button" disabled={!selectable || props.disabled} aria-pressed={selectedToken} aria-label={sfProjectCopy2.text("/source_56460067616b71af9819a093", {p0: (`${(name)}`)})} onClick={() => props.onSelectToken(token.tokenKey)} className={`absolute z-30 grid -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 text-[10px] font-semibold shadow-lg ${selectedToken ? 'border-white bg-accent text-white' : token.hidden ? 'border-dashed border-warning bg-slate-900 text-warning' : 'border-accent/70 bg-bg-surface text-text-primary'} disabled:opacity-70`} style={{ left: `${token.x}%`, top: `${token.y}%`, width: `${Math.max(28, token.size * 5)}px`, height: `${Math.max(28, token.size * 5)}px` }} title={`${name}${token.hidden ? '（GM 隐藏）' : ''}`}>{name.slice(0, 1)}</button>
+        return <button key={token.tokenKey} type="button" disabled={!selectable || props.disabled} aria-pressed={selectedToken} aria-label={sfProjectCopy2.text("/source_56460067616b71af9819a093", {p0: (`${(name)}`)})} onClick={() => props.onSelectToken(token.tokenKey)} className={`absolute z-30 grid -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 text-[10px] font-semibold shadow-lg ${selectedToken ? 'border-white bg-accent text-white' : token.hidden ? 'border-dashed border-warning bg-slate-900 text-warning' : 'border-accent/70 bg-bg-surface text-text-primary'} disabled:opacity-70`} style={{ left: `${token.x}%`, top: `${token.y}%`, width: `${Math.max(28, token.size * 5)}px`, height: `${Math.max(28, token.size * 5)}px` }} title={`${name}${token.hidden ? getSfHelperCopy().text("/source_3cc152c35d395d12466cb5db") : ''}`}>{name.slice(0, 1)}</button>
       })}
     </div>
     <p className="mt-2 text-[10px] leading-4 text-text-muted">{props.tabletop.fallbackDescription}</p>

@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage4 } from "../../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../../i18n/project-copy-react"
@@ -225,7 +226,7 @@ export default function ImportReportModal({
               ><SfProjectMessage id="/source_b9b6eef17cdce0abf149d23f" params={{p0: (<RotateCcw className="w-4 h-4" />)}} /></button>
             )}
             {onStartAnalysis && <button onClick={onStartAnalysis}
-              className="px-3 py-2 bg-accent text-white text-sm rounded"><SfProjectMessage id="/source_77d82265f2199f9cc2487feb" params={{p0: (session.analysisDepth === 'deep' ? '深层' : '浅层')}} /></button>}
+              className="px-3 py-2 bg-accent text-white text-sm rounded"><SfProjectMessage id="/source_77d82265f2199f9cc2487feb" params={{p0: (session.analysisDepth === 'deep' ? getSfHelperCopy().text("/source_d94c1ab9bb5845d0906fa358") : getSfHelperCopy().text("/source_ee59c2bb4b341e728added36"))}} /></button>}
             {onNavigate && done > 0 && (
               <button
                 onClick={onNavigate}
@@ -341,8 +342,8 @@ function ImportChunkReview({ filename, review, onClose, attemptNote, targetScope
             <ul className="space-y-1 mb-2">
               {sameNameConflicts.map((conflict, index) => (
                 <li key={`${conflict.kind}-${conflict.incomingName}-${index}`} className="text-text-secondary">
-                  <span className="text-text-primary font-medium"><SfProjectMessage id="/source_4cdd3f2f45aeea251afb5226" params={{p0: (conflict.kind === 'character' ? '角色' : '大纲'), p1: (conflict.incomingName)}} /></span>
-                  <span className="text-text-muted"><SfProjectMessage id="/source_5b3b778db23af08ea4d0e13a" params={{p0: (conflict.kind === 'character' ? '角色' : '大纲'), p1: (conflict.existingName), p2: (conflict.similarity != null && conflict.similarity !== 1 && `（相似度 ${Math.round(conflict.similarity * 100)}%）`)}} /></span>
+                  <span className="text-text-primary font-medium"><SfProjectMessage id="/source_4cdd3f2f45aeea251afb5226" params={{p0: (conflict.kind === 'character' ? getSfHelperCopy().text("/source_1be1b87e201a88ce09544aef") : getSfHelperCopy().text("/source_dbd2d7ec9164bc7885374631")), p1: (conflict.incomingName)}} /></span>
+                  <span className="text-text-muted"><SfProjectMessage id="/source_5b3b778db23af08ea4d0e13a" params={{p0: (conflict.kind === 'character' ? getSfHelperCopy().text("/source_1be1b87e201a88ce09544aef") : getSfHelperCopy().text("/source_dbd2d7ec9164bc7885374631")), p1: (conflict.existingName), p2: (conflict.similarity != null && conflict.similarity !== 1 && getSfHelperCopy().text("/source_029fa9b64b271155db38106e",{p0:(`${(Math.round(conflict.similarity * 100))}`)}))}} /></span>
                 </li>
               ))}
             </ul>

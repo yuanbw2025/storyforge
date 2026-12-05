@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
@@ -258,7 +259,7 @@ export default function WorldMapPanel({ project }: Props) {
   }
 
   // ── 渲染 ─────────────────────────────────────────────────
-  const generateButtonLabel = voronoiConfig ? 'AI 重新生成' : 'AI 生成地图'
+  const generateButtonLabel = voronoiConfig ? getSfHelperCopy().text("/source_98138173d82f2428a7d53b98") : getSfHelperCopy().text("/source_03b8b1e08ec8833233ef85df")
 
   return (
     <div className="h-full flex flex-col">

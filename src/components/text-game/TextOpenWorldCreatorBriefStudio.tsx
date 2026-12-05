@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3, useProjectCopy as useSfProjectCopy3 } from "../../i18n/project-copy-react"
@@ -208,7 +209,7 @@ export function TextOpenWorldCreatorBriefStudio(props: TextOpenWorldCreatorBrief
   const canContinue = Boolean(!readOnly && session?.confirmedBrief && draft && !busy && !session.sourceIssue
     && endingCountReady && protagonistSelectionReady && session.production.status === 'brief-ready'
     && canonicalStringify(draft) === canonicalStringify(session.confirmedBrief.draft))
-  const sourceLabel = session?.sourceSummary.label ?? '正在读取来源…'
+  const sourceLabel = session?.sourceSummary.label ?? getSfHelperCopy().text("/source_7924ad1a636337d9cf6e0056")
   const hasAI = isAIConfigReady(aiConfig)
   const fixedBoundary = useMemo(() => Object.entries(TEXT_OPEN_WORLD_CREATOR_PRODUCT_BOUNDARY_V1), [])
 
@@ -318,7 +319,7 @@ export function TextOpenWorldCreatorBriefStudio(props: TextOpenWorldCreatorBrief
         <div className="rounded-lg border border-border bg-bg-base p-3">
           <div className="text-[10px] text-text-muted"><SfProjectMessage id="/source_13a7c655a7d4213c0c7e77e8" /></div>
           <div className="mt-1 text-sm font-medium">{session.production.status === 'brief-ready' ? <SfProjectMessage2 id="/source_43335474ef5749ac198dedc6" /> : <SfProjectMessage3 id="/source_34115f6722da14d137ac5a57" />}</div>
-          <div className="mt-1 text-[10px] text-text-muted"><SfProjectMessage id="/source_b33cb4031620161655f7a331" params={{p0: (session.production.currentBriefRevision ?? 0), p1: (session.production.currentBuildNumber == null ? 'Build 0' : `保留旧 Build #${session.production.currentBuildNumber}`)}} /></div>
+          <div className="mt-1 text-[10px] text-text-muted"><SfProjectMessage id="/source_b33cb4031620161655f7a331" params={{p0: (session.production.currentBriefRevision ?? 0), p1: (session.production.currentBuildNumber == null ? 'Build 0' : getSfHelperCopy().text("/source_500ab8d88fcbb5e8200a6dac",{p0:(`${(session.production.currentBuildNumber)}`)}))}} /></div>
         </div>
         <div className="rounded-lg border border-border bg-bg-base p-3">
           <div className="text-[10px] text-text-muted"><SfProjectMessage id="/source_ca745aa338649b8349ced45c" /></div>

@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
@@ -76,7 +77,7 @@ function Consultation(props: Props) {
           }, '本次原咨询结果已保存，刷新不会重新咨询。')}><SfProjectMessage id="/source_a89dc922670534280160ee8d" /></button>
         </fieldset>
         <section aria-label={sfProjectCopy.text("/source_4921bf346d4a9a81fdac2477")}>{view.history.map(row => <article key={JSON.stringify(row.sourceRef)}>
-          <p><SfProjectMessage id="/source_f965df1eb8ca02261ead6cab" params={{p0: (row.worldTurn), p1: (row.audience === 'gm-only' ? '仅主持' : row.audience === 'public' ? '公开' : '全队'), p2: (row.question)}} /></p><p><SfProjectMessage id="/source_b350316730587782b74bc609" params={{p0: (row.result)}} /></p>
+          <p><SfProjectMessage id="/source_f965df1eb8ca02261ead6cab" params={{p0: (row.worldTurn), p1: (row.audience === 'gm-only' ? getSfHelperCopy().text("/source_9ab8b5dd3c9df866756d2b86") : row.audience === 'public' ? getSfHelperCopy().text("/source_7a73baf0ce9abe54e3b5011d") : getSfHelperCopy().text("/source_2fd058a25f89031c03558c16")), p2: (row.question)}} /></p><p><SfProjectMessage id="/source_b350316730587782b74bc609" params={{p0: (row.result)}} /></p>
         </article>)}</section>
         <section aria-label={sfProjectCopy.text("/source_179f116d27587eb301a1cda4")}>
           <h3><SfProjectMessage id="/source_179f116d27587eb301a1cda4" /></h3><p><SfProjectMessage id="/source_cbe8aeb8e2713b13772290be" /></p>
@@ -100,7 +101,7 @@ function Consultation(props: Props) {
           </fieldset>}
           {review && <section aria-label={sfProjectCopy.text("/source_b1802acb45d89d5ee72baf31")}>
             <h4>{review.title}</h4><p className="whitespace-pre-wrap">{review.description}</p><p><SfProjectMessage id="/source_7ed951c8a8755f1119410b38" params={{p0: (review.actorName)}} /></p>
-            <p><SfProjectMessage id="/source_3a5e87523e0e817f80702461" params={{p0: (review.audience === 'public' ? '公开' : review.audience === 'party' ? '当前全队' : '指定同伴'), p1: (review.recipients.join('、') || '公开读者'), p2: (review.reliability === 'belief' ? '信念' : '转述')}} /></p>
+            <p><SfProjectMessage id="/source_3a5e87523e0e817f80702461" params={{p0: (review.audience === 'public' ? getSfHelperCopy().text("/source_7a73baf0ce9abe54e3b5011d") : review.audience === 'party' ? getSfHelperCopy().text("/source_4c718ce772b7d5dc047154dc") : getSfHelperCopy().text("/source_f7b84e58719ec45932e4eb10")), p1: (review.recipients.join('、') || getSfHelperCopy().text("/source_0e927fe00380e04ade026086")), p2: (review.reliability === 'belief' ? getSfHelperCopy().text("/source_babc42f10899ba2983c282d2") : getSfHelperCopy().text("/source_e3df8b7e7b0af50e230ce0d4"))}} /></p>
             <label><SfProjectMessage id="/source_1e5848968c75cab117d2ce00" params={{p0: (<input type="checkbox" disabled={props.busy} checked={agreed} onChange={event => setAgreed(event.target.checked)} />)}} /></label>
             <button disabled={props.busy || !agreed} onClick={() => void act(async () => {
               await confirmTtrpgOpenClueShareV1({ ...input(), review, decision: 'share-this-exact-clue-with-these-recipients' })

@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
@@ -122,8 +123,8 @@ export default function SourceUnitConfirmation(props: {scope: WorkspaceScope; dr
       {view.failure && <SourceRunFailure failure={view.failure} pending={view.status === 'pending'}/>}
       {view.result?.artifact.issues.map(issue => <p key={issue.code}>{issue.message}</p>)}
       {view.result?.report && <details><summary><SfProjectMessage id="/source_bd82a27ab03969aa14aa5878" /></summary>
-        {view.result.report.interpretation.fragments.map(row => <p key={row.fragmentKey}><SfProjectMessage id="/source_7df909d11ad6d77a2a4953ac" params={{p0: (row.complete ? '通过' : '未通过'), p1: (row.reason), p2: (row.facts.map(fact => `；${fact.reason}`).join('')), p3: (row.constraints.map(item => `；${item.reason}`).join(''))}} /></p>)}
-        {view.result.report.permissions.map(row => <p key={canonicalStringify([row.fragmentKey, row.unitKey])}><SfProjectMessage id="/source_71974528accf58512413c67f" params={{p0: (row.initialKnowledgeFaithful ? '通过' : '未通过'), p1: (row.discoverySupported ? '通过' : '未通过'), p2: (row.reason)}} /></p>)}
+        {view.result.report.interpretation.fragments.map(row => <p key={row.fragmentKey}><SfProjectMessage id="/source_7df909d11ad6d77a2a4953ac" params={{p0: (row.complete ? getSfHelperCopy().text("/source_636e01e0493f5a9244c19d01") : getSfHelperCopy().text("/source_18c9e97fd010fbaf74c504c2")), p1: (row.reason), p2: (row.facts.map(fact => `；${fact.reason}`).join('')), p3: (row.constraints.map(item => `；${item.reason}`).join(''))}} /></p>)}
+        {view.result.report.permissions.map(row => <p key={canonicalStringify([row.fragmentKey, row.unitKey])}><SfProjectMessage id="/source_71974528accf58512413c67f" params={{p0: (row.initialKnowledgeFaithful ? getSfHelperCopy().text("/source_636e01e0493f5a9244c19d01") : getSfHelperCopy().text("/source_18c9e97fd010fbaf74c504c2")), p1: (row.discoverySupported ? getSfHelperCopy().text("/source_636e01e0493f5a9244c19d01") : getSfHelperCopy().text("/source_18c9e97fd010fbaf74c504c2")), p2: (row.reason)}} /></p>)}
       </details>}
       {pending && <button type="button" className="lf-action" disabled={disabled} onClick={() => void act(() => recoverChatSourceUnitConfirmationV1(props.scope, view.runId))}><SfProjectMessage id="/source_3fd13a96e4ab41f5a328beb6" /></button>}
       {['pending', 'unknown', 'ready', 'stale'].includes(view.status) && <button type="button" className="lf-action" disabled={disabled} onClick={() => void act(() => cancelChatSourceUnitConfirmationV1(props.scope, view.runId))}><SfProjectMessage id="/source_5ab3a1017c3c4d1fb2324534" /></button>}

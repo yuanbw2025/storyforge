@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
@@ -43,7 +44,7 @@ export default function TtrpgOpenAuthorDiagnostics({ scope, productionId, onRevi
     {Boolean(sessions?.length) && <>
       <label><SfProjectMessage id="/source_f53ecb0f16386523505d50e3" params={{p0: (<select aria-label={sfProjectCopy.text("/source_3d6400cc55b7123dc4bcfd30")} value={sessionId ?? ''} disabled={busy}
         onChange={e => { generation.value++;setSessionId(Number(e.target.value));setDiagnostics(null);setError('');setNotice('') }}>
-        {sessions!.map(s => <option key={s.sessionId} value={s.sessionId}><SfProjectMessage id="/source_daa1fd6bf6e946727f430150" params={{p0: (s.title), p1: (s.buildNumber), p2: (s.sourceKind === 'build' ? '制作预览' : '正式发布')}} /></option>)}
+        {sessions!.map(s => <option key={s.sessionId} value={s.sessionId}><SfProjectMessage id="/source_daa1fd6bf6e946727f430150" params={{p0: (s.title), p1: (s.buildNumber), p2: (s.sourceKind === 'build' ? getSfHelperCopy().text("/source_2dee5b98f817e582c1d01d6a") : getSfHelperCopy().text("/source_9003d46e71abd865dc68de8d"))}} /></option>)}
       </select>)}} /></label>
       <button className="lf-action" disabled={busy || !locator} onClick={() => void run(async current => {
         if (!locator) return
@@ -55,18 +56,18 @@ export default function TtrpgOpenAuthorDiagnostics({ scope, productionId, onRevi
     {error && <p role="alert">{error}</p>}
     {notice && <p role="status">{notice}</p>}
     {diagnostics && <>
-      <p><SfProjectMessage id="/source_267abed4eae6bd6885f32f94" params={{p0: (diagnostics.report.source.buildNumber), p1: (diagnostics.report.worldTurn), p2: (diagnostics.report.head.sequence), p3: (diagnostics.report.stage.status === 'open' ? '进行中' : '已闭合')}} /></p>
+      <p><SfProjectMessage id="/source_267abed4eae6bd6885f32f94" params={{p0: (diagnostics.report.source.buildNumber), p1: (diagnostics.report.worldTurn), p2: (diagnostics.report.head.sequence), p3: (diagnostics.report.stage.status === 'open' ? getSfHelperCopy().text("/source_dc9591e56d502b436c29bdd2") : getSfHelperCopy().text("/source_2127195ae277ccadf12037d1"))}} /></p>
       <details><summary><SfProjectMessage id="/source_3632f912eebf63b6e248b2d0" /></summary><pre>{JSON.stringify({ ...diagnostics.report.source, sessionKey: diagnostics.report.sessionKey, head: diagnostics.report.head },null,2)}</pre></details>
       {!diagnostics.report.latestEvaluations.length && <p><SfProjectMessage id="/source_cb6c83b47950f9024d6330db" /></p>}
       {diagnostics.report.latestEvaluations.map(e => <article key={e.actorKey}>
         <h4><SfProjectMessage id="/source_548035380d7f941cc6621691" params={{p0: (e.actorKey)}} /></h4>
-        <p><SfProjectMessage id="/source_f26ddf3efb131f3b99d2e739" params={{p0: (e.sourceRef.sessionKey), p1: (e.sourceRef.sequence), p2: (e.inherited ? '（继承自父存档）' : '')}} /></p>
+        <p><SfProjectMessage id="/source_f26ddf3efb131f3b99d2e739" params={{p0: (e.sourceRef.sessionKey), p1: (e.sourceRef.sequence), p2: (e.inherited ? getSfHelperCopy().text("/source_b1b71198226961e6abb156cc") : '')}} /></p>
         <ul>{e.gates.map(g => <li key={g.key}><SfProjectMessage id="/source_81abe4f8f25a346677045d51" params={{p0: (<strong>{g.label}：{g.applicability === 'not-applicable' ? <SfProjectMessage2 id="/source_2746d995801b1cc88d3b666d" /> : g.passed ? <SfProjectMessage3 id="/source_636e01e0493f5a9244c19d01" /> : <SfProjectMessage3 id="/source_18c9e97fd010fbaf74c504c2" />}</strong>), p1: (g.consecutiveFailures)}} /><details><summary><SfProjectMessage id="/source_c8f2ec247b6dd269d0cc67f3" /></summary><ul>{g.evidence.map((text,i) => <li key={i}>{text}</li>)}</ul><p><SfProjectMessage id="/source_c14303e0c3f8f4e636437a31" params={{p0: (e.evaluationBasisHash)}} /></p></details>
         </li>)}</ul>
         {e.requestAuthorReview.length > 0 && <p><SfProjectMessage id="/source_1105c535dc2bd2f91ed26594" /></p>}
       </article>)}
-      {diagnostics.report.recoveries.map(r => <p key={`${r.sourceRef.sessionKey}:${r.sourceRef.sequence}`}><SfProjectMessage id="/source_a8283d7ac5c03a12ae22f07b" params={{p0: (r.recoveryKey), p1: (r.result), p2: (r.stopReason ?? r.reason ?? '已记录实际结果'), p3: (r.sourceRef.sessionKey), p4: (r.sourceRef.sequence)}} /></p>)}
-      {diagnostics.report.pendingOperations.map(o => <p key={o.operationKey}><SfProjectMessage id="/source_f9e3e1bd02069ff4aaf6ee55" params={{p0: (o.operationKey), p1: (o.status), p2: (o.nextStep?.kind ?? '等待确认')}} /></p>)}
+      {diagnostics.report.recoveries.map(r => <p key={`${r.sourceRef.sessionKey}:${r.sourceRef.sequence}`}><SfProjectMessage id="/source_a8283d7ac5c03a12ae22f07b" params={{p0: (r.recoveryKey), p1: (r.result), p2: (r.stopReason ?? r.reason ?? getSfHelperCopy().text("/source_fe03cc605f59ccab4234fb61")), p3: (r.sourceRef.sessionKey), p4: (r.sourceRef.sequence)}} /></p>)}
+      {diagnostics.report.pendingOperations.map(o => <p key={o.operationKey}><SfProjectMessage id="/source_f9e3e1bd02069ff4aaf6ee55" params={{p0: (o.operationKey), p1: (o.status), p2: (o.nextStep?.kind ?? getSfHelperCopy().text("/source_e90dc4ecfa880241f57b8acc"))}} /></p>)}
       <button className="lf-action" disabled={busy} onClick={() => void run(async current => {
         if (!locator) return
         const file = await exportTtrpgOpenAuthorDiagnosticsV1({ ...locator,expectedReceipt: diagnostics.receipt })

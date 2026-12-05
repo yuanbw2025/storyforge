@@ -1,3 +1,5 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
+import {useTranslation as useSfHelperLocale} from "../../i18n"
 import { useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
@@ -7,15 +9,17 @@ import type {WorkspaceScope} from '../../lib/types'
 import {listChatContextInspectionsV1, readChatContextInspectionV1, type ChatContextInspectionV1} from '../../lib/character-interaction/context-inspector'
 import type {ChatContextSelectionReasonV1} from '../../lib/character-interaction/context-selection'
 
-const selectionReason = (reason: ChatContextSelectionReasonV1) => reason === 'current-fact' ? '当前事实的来源'
-  : reason === 'player-pin' ? '由你固定，每轮保留'
-  : reason === 'pending-correction' ? '这条修正尚待行动核对，本次完整保留'
-  : reason === 'open-commitment' ? '尚未处理的约定，每轮保留'
-  : reason === 'latest-resolution' ? '这件事最近一次履行或撤回'
-  : reason === 'protected-memory' ? '已确认承诺或关键记忆'
-    : reason === 'dialogue' ? '与本轮对话相关' : reason === 'importance' ? '作为补充背景' : '与当前演绎相关'
+const selectionReason = (reason: ChatContextSelectionReasonV1) => reason === 'current-fact' ? getSfHelperCopy().text("/source_e5e85bcc736d8f186c1398d8")
+  : reason === 'player-pin' ? getSfHelperCopy().text("/source_eb7f2d4f321540b12d4d0243")
+  : reason === 'pending-correction' ? getSfHelperCopy().text("/source_1d959e93e9a0a692bf402ebd")
+  : reason === 'open-commitment' ? getSfHelperCopy().text("/source_b3a2ac11f0b4087143d4036f")
+  : reason === 'latest-resolution' ? getSfHelperCopy().text("/source_42c0437bf2161433653bc322")
+  : reason === 'protected-memory' ? getSfHelperCopy().text("/source_85e6d12ec3660c69198f1c20")
+    : reason === 'dialogue' ? getSfHelperCopy().text("/source_7696df3c3f48f066942957fa") : reason === 'importance' ? getSfHelperCopy().text("/source_6be68297cf35976b2e0a3c07") : getSfHelperCopy().text("/source_b057170151e01c0405d48c7f")
 
 function SelectionDetails(props: {title: string; items: Array<{content: string; included: boolean; reason: ChatContextSelectionReasonV1}>}) {
+  useSfHelperLocale()
+
   const [open, setOpen] = useState(false), [limit, setLimit] = useState(12)
   const selected = props.items.filter(item => item.included).length
   return <details onToggle={event => setOpen(event.currentTarget.open)} className="rounded border border-border p-3">

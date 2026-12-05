@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -139,11 +140,11 @@ function VoiceBatchEditor({ scope, view, workspace, disabled, canEdit, onPending
         <button type="button" disabled={row.performance.pronunciations.length >= 32} onClick={() => update(index, r => { r.performance.pronunciations.push({ phrase: '', reading: '' }) })}><SfProjectMessage id="/source_0f0ec48690021942ef1c9027" /></button>
       </fieldset>)}
       {local && <p><SfProjectMessage id="/source_f2a9b7ab42d9619e965be5ea" /></p>}
-      <p><SfProjectMessage id="/source_7fa0ededf0de9331d599bc2e" params={{p0: (workspace.presentation.reading ? `${workspace.presentation.reading.maximumVoiceWaitMs / 1000} 秒` : '尚未设置，请先配置阅读及配音失败策略')}} /></p>
+      <p><SfProjectMessage id="/source_7fa0ededf0de9331d599bc2e" params={{p0: (workspace.presentation.reading ? getSfHelperCopy().text("/source_67d54f9c74b780b7c8b29102",{p0:(`${(workspace.presentation.reading.maximumVoiceWaitMs / 1000)}`)}) : getSfHelperCopy().text("/source_2003fe1d386f649a2c14087a"))}} /></p>
       <button className="lf-action" disabled={!pending || !rows.length || !model.trim()} onClick={() => void onAction(save)}><SfProjectMessage id="/source_015ba38a260ed249970ac601" /></button>
       {workspace.voiceProduction && <button className="lf-action" disabled={pending} onClick={() => void onAction(async () => {
         await clearAvgVoiceProductionDraftV1({ scope, expectedDraftRevision: view.draft.revision }); await onReload(); onNotice('未使用的配音批次已移除，原制作和费用记录保留。')
-      })}><SfProjectMessage id="/source_03ddafc8af175bf13c9c1670" params={{p0: (workspace.voiceProcessing ? '与音量要求' : '')}} /></button>}
+      })}><SfProjectMessage id="/source_03ddafc8af175bf13c9c1670" params={{p0: (workspace.voiceProcessing ? getSfHelperCopy().text("/source_8bf33676f5f8d37af2410feb") : '')}} /></button>}
     </fieldset>
     {pending && <button className="lf-action" disabled={disabled} onClick={() => void onAction(async () => {
       setPending(false); await onReload()

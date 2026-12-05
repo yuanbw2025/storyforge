@@ -1,3 +1,5 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
+import {useTranslation as useSfHelperLocale} from "../../i18n"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
@@ -11,6 +13,8 @@ interface Props {
 }
 
 export default function TtrpgSessionRecap({ recap, hidden, resolveEntityName }: Props) {
+  useSfHelperLocale()
+
   return (
     <section hidden={hidden}
       className="rounded border border-border bg-bg-base p-4"
@@ -50,10 +54,10 @@ export default function TtrpgSessionRecap({ recap, hidden, resolveEntityName }: 
         <span className="ml-2"><SfProjectMessage id="/source_52df26c872d551b99364bae6" params={{p0: (recap.scope.fromSequence), p1: (recap.scope.toSequence)}} /></span>
         <p className="mt-1"><SfProjectMessage id="/source_4d15b02296f1aa5af814cbbe" params={{p0: (recap.discoveredThisSessionTitles.join(
             "、",
-          ) || "无"), p1: (" "), p2: (recap.unresolvedRequiredClues.visibleTitles.join(
+          ) || getSfHelperCopy().text("/source_4b7eb3d026a81912b5951286")), p1: (" "), p2: (recap.unresolvedRequiredClues.visibleTitles.join(
             "、",
           ) ||
-            `${recap.unresolvedRequiredClues.hiddenCount} 条未公开`)}} /></p>
+            getSfHelperCopy().text("/source_1f230c7b1b9052c72b7b2c7e",{p0:(`${(recap.unresolvedRequiredClues.hiddenCount)}`)}))}} /></p>
       </div>
       <div className="mt-3 grid gap-3 lg:grid-cols-2">
         <article className="rounded border border-border bg-bg-surface p-3 text-[10px] text-text-secondary">
@@ -166,7 +170,7 @@ export default function TtrpgSessionRecap({ recap, hidden, resolveEntityName }: 
               ...recap.outstanding.incompleteClockTitles.map(
                 (name) => `Clock ${name}`,
               ),
-            ].join("、") || "无")}} /></p>
+            ].join("、") || getSfHelperCopy().text("/source_4b7eb3d026a81912b5951286"))}} /></p>
         </article>
       </div>
       {recap.ending && (

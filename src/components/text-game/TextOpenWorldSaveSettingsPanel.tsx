@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import {getLang as getSfDisplayLocale,useTranslation as useSfFormatLocale} from "../../i18n"
 import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
@@ -87,7 +88,7 @@ const PURPOSE_ORDER: ReadonlyArray<TextOpenWorldPlayerCheckpointV1['purpose']> =
 ]
 
 function formatTimestamp(timestamp: number): string {
-  if (!Number.isFinite(timestamp) || timestamp < 0) return '时间未知'
+  if (!Number.isFinite(timestamp) || timestamp < 0) return getSfHelperCopy().text("/source_664939a1fa2ef75573f985fd")
   return new Intl.DateTimeFormat(getSfDisplayLocale(), {
     year: 'numeric', month: '2-digit', day: '2-digit',
     hour: '2-digit', minute: '2-digit', hour12: false,
@@ -106,13 +107,13 @@ function Summary({ value }: { value: TextOpenWorldPlayerSaveSummaryV1 | null }) 
 }
 
 function versionStatus(version: TextOpenWorldPlayerReleaseVersionV1): string {
-  if (version.relationToPinned === 'pinned') return '当前存档固定版本'
-  if (version.relationToPinned === 'older') return '更早的可用版本'
+  if (version.relationToPinned === 'pinned') return getSfHelperCopy().text("/source_b104b9766ef74022ad540294")
+  if (version.relationToPinned === 'older') return getSfHelperCopy().text("/source_51106354ec85488759c5aa12")
   return version.canMigratePinnedSession
-    ? '直接兼容子版本 · 可预演迁移'
+    ? getSfHelperCopy().text("/source_e4edf62abe10489b9d5801b7")
     : version.declaredCompatibleWithPinnedRelease
-      ? '存在兼容声明，但不能从当前版本直接迁移'
-    : '未声明与当前存档兼容'
+      ? getSfHelperCopy().text("/source_1cb0e22be547438cd40db4c2")
+    : getSfHelperCopy().text("/source_6f7a4847307f2a66a60b9cdc")
 }
 
 export default function TextOpenWorldSaveSettingsPanel(

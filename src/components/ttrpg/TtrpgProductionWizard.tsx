@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage4, useProjectCopy as useSfProjectCopy4 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage3, useProjectCopy as useSfProjectCopy3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
@@ -173,7 +174,7 @@ export default function TtrpgProductionWizard(props: {
                 onChange={(event) => patch({ instruction: event.target.value })}
                 placeholder={sfProjectCopy.text("/source_4ef06bea3f57c302bb61c60c")}
               />)}} /></label>
-            <p className="text-[10px] leading-5 text-text-muted md:col-span-2"><SfProjectMessage id="/source_da1293523e5ff7ce5b34ee6e" params={{p0: (props.sourceLabel ?? "冻结 WorldRelease")}} /></p>
+            <p className="text-[10px] leading-5 text-text-muted md:col-span-2"><SfProjectMessage id="/source_da1293523e5ff7ce5b34ee6e" params={{p0: (props.sourceLabel ?? getSfHelperCopy().text("/source_ff6669b3fb6af9eca394e11e"))}} /></p>
           </>
         )}
         {step === 1 && (
@@ -828,8 +829,8 @@ export default function TtrpgProductionWizard(props: {
               <span><SfProjectMessage id="/source_3c20bbef371ad9eb6b74dde1" params={{p0: (value.ruleOrigin), p1: (" "), p2: (value.actionsPerTurn != null ||
                 value.reactionsPerRound != null ||
                 value.initiativeDiceSides != null
-                  ? "· 含村规"
-                  : "· 原版")}} /></span>
+                  ? getSfHelperCopy().text("/source_7baa850faaf6fd0d17f62e38")
+                  : getSfHelperCopy().text("/source_d66709832bf1050b407bd796"))}} /></span>
               <span><SfProjectMessage id="/source_039f3e111b70646123bbe0e3" params={{p0: (value.gmMode), p1: (value.seats.length)}} /></span>
               <span>
                 {props.runFormat === 'open' ? <SfProjectMessage2 id="/source_73e492769c0a31006fa1d1f5" /> : <><SfProjectMessage id="/source_8b8fd2259e0db14612f02bc3" params={{p0: (value.structure), p1: (value.targetSceneCount), p2: (value.targetEndingCount)}} /></>}

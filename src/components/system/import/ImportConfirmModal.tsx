@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../../i18n/project-copy-react"
@@ -112,7 +113,7 @@ export default function ImportConfirmModal({
           <div className="bg-bg-base border border-border rounded-lg p-3">
             <div className="text-xs text-text-muted mb-1"><SfProjectMessage id="/source_39932f24fe11a6baf55145a8" /></div>
             <div className="text-sm text-text-primary font-medium break-all">{filename}</div>
-            <div className="text-xs text-text-muted mt-1"><SfProjectMessage id="/source_86d4c0af94242d6ba0f8c63f" params={{p0: (totalChars.toLocaleString()), p1: (automaticChunking ? '开始前自动核对分块数量' : `预计拆成 ${stats.totalChunks} 块`)}} /></div>
+            <div className="text-xs text-text-muted mt-1"><SfProjectMessage id="/source_86d4c0af94242d6ba0f8c63f" params={{p0: (totalChars.toLocaleString()), p1: (automaticChunking ? getSfHelperCopy().text("/source_2b7b6a1651715f6cdba55b97") : getSfHelperCopy().text("/source_3d58056804ae51f03a7bb611",{p0:(`${(stats.totalChunks)}`)}))}} /></div>
           </div>
 
           <p className="text-sm text-text-secondary">
@@ -127,8 +128,8 @@ export default function ImportConfirmModal({
               >
                 <BookOpen className="w-3.5 h-3.5 text-accent" />
                 <span className="text-xs font-medium text-text-primary flex-1"><SfProjectMessage id="/source_29a0d9135ce5e929ae1f9fe5" params={{p0: (volumeDetect.hasVolumes
-                    ? `${volumeDetect.totalVolumes} 卷 · ${volumeDetect.totalChapters} 章`
-                    : `${volumeDetect.totalChapters} 章（未检测到分卷）`)}} /></span>
+                    ? getSfHelperCopy().text("/source_311dddb0f5bd98a49eedd3de",{p0:(`${(volumeDetect.totalVolumes)}`),p1:(`${(volumeDetect.totalChapters)}`)})
+                    : getSfHelperCopy().text("/source_42b8092de7c088512fbceb2c",{p0:(`${(volumeDetect.totalChapters)}`)}))}} /></span>
                 {showStructure
                   ? <ChevronDown className="w-3.5 h-3.5 text-text-muted" />
                   : <ChevronRight className="w-3.5 h-3.5 text-text-muted" />}
@@ -237,8 +238,8 @@ export default function ImportConfirmModal({
               <ul className="space-y-1 mb-2 max-h-[160px] overflow-y-auto">
                 {sameNameConflicts.map((conflict, index) => (
                   <li key={`${conflict.kind}-${conflict.incomingName}-${index}`} className="text-text-secondary">
-                    <span className="text-text-primary font-medium"><SfProjectMessage id="/source_8a111c3b715d5db6e737eb72" params={{p0: (conflict.kind === 'character' ? '角色' : '大纲'), p1: (conflict.incomingName)}} /></span>
-                    <span className="text-text-muted"><SfProjectMessage id="/source_5b3b778db23af08ea4d0e13a" params={{p0: (conflict.kind === 'character' ? '角色' : '大纲'), p1: (conflict.existingName), p2: (conflict.similarity != null && conflict.similarity !== 1 && `（相似度 ${Math.round(conflict.similarity * 100)}%）`)}} /></span>
+                    <span className="text-text-primary font-medium"><SfProjectMessage id="/source_8a111c3b715d5db6e737eb72" params={{p0: (conflict.kind === 'character' ? getSfHelperCopy().text("/source_1be1b87e201a88ce09544aef") : getSfHelperCopy().text("/source_dbd2d7ec9164bc7885374631")), p1: (conflict.incomingName)}} /></span>
+                    <span className="text-text-muted"><SfProjectMessage id="/source_5b3b778db23af08ea4d0e13a" params={{p0: (conflict.kind === 'character' ? getSfHelperCopy().text("/source_1be1b87e201a88ce09544aef") : getSfHelperCopy().text("/source_dbd2d7ec9164bc7885374631")), p1: (conflict.existingName), p2: (conflict.similarity != null && conflict.similarity !== 1 && getSfHelperCopy().text("/source_029fa9b64b271155db38106e",{p0:(`${(Math.round(conflict.similarity * 100))}`)}))}} /></span>
                   </li>
                 ))}
               </ul>
@@ -332,7 +333,7 @@ export default function ImportConfirmModal({
           <button
             onClick={() => onConfirm('project', targetWorldGroupId)}
             className="flex items-center gap-1.5 px-4 py-2 bg-accent text-white text-sm rounded hover:bg-accent-hover"
-          ><SfProjectMessage id="/source_b3bb81b7c63ff3961c9e374c" params={{p0: (<Wand2 className="w-4 h-4" />), p1: (automaticChunking ? '自动分块' : `${stats.totalChunks} 块`)}} /></button>
+          ><SfProjectMessage id="/source_b3bb81b7c63ff3961c9e374c" params={{p0: (<Wand2 className="w-4 h-4" />), p1: (automaticChunking ? getSfHelperCopy().text("/source_862c53e4aa7d0063b95ba57a") : getSfHelperCopy().text("/source_e9501e7e2490c2c742a8af34",{p0:(`${(stats.totalChunks)}`)}))}} /></button>
           <button
             onClick={onCancel}
             className="px-4 py-2 text-sm text-text-secondary hover:bg-bg-hover rounded"
@@ -341,7 +342,7 @@ export default function ImportConfirmModal({
           <button
             onClick={() => onConfirm('reference', null, refDepth)}
             className="flex items-center gap-1.5 px-4 py-2 bg-purple-500/80 text-white text-sm rounded hover:bg-purple-500 transition-colors"
-          ><SfProjectMessage id="/source_7da8c80202ddfd149abbff74" params={{p0: (refDepth === 'deep' ? '深层' : '浅层')}} /></button>
+          ><SfProjectMessage id="/source_7da8c80202ddfd149abbff74" params={{p0: (refDepth === 'deep' ? getSfHelperCopy().text("/source_d94c1ab9bb5845d0906fa358") : getSfHelperCopy().text("/source_ee59c2bb4b341e728added36"))}} /></button>
         </div>
       </div>
     </div>

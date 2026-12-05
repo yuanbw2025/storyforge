@@ -1,3 +1,5 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
+import {useTranslation as useSfHelperLocale} from "../../i18n"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
@@ -5,10 +7,12 @@ import type {CharacterInteractionRuntimeState} from '../../lib/types'
 import {chatVisibleCommitmentsV1} from '../../lib/character-interaction/narrative-commitments'
 
 export default function CommitmentPanel({interaction}: {interaction: CharacterInteractionRuntimeState}) {
+  useSfHelperLocale()
+
   const commitments = chatVisibleCommitmentsV1(interaction, interaction.playerKey)
   const open = commitments.filter(c => c.resolution === null), closed = commitments.filter(c => c.resolution !== null)
   const card = (item: typeof commitments[number]) => {
-    const speaker = interaction.profiles.find(p => p.participantKey === item.actorKey)?.name ?? '角色'
+    const speaker = interaction.profiles.find(p => p.participantKey === item.actorKey)?.name ?? getSfHelperCopy().text("/source_1be1b87e201a88ce09544aef")
     const source = interaction.messages.find(m => m.messageId === item.declared.messageId)!
     const request = item.requested && interaction.messages.find(m => m.messageId === item.requested!.messageId)!
     const result = item.resolution && interaction.messages.find(m => m.messageId === item.resolution!.messageId)!

@@ -1,3 +1,5 @@
+import {getProjectCopy as getSfInitialCopy} from "../../i18n/project-copy-browser"
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -11,8 +13,8 @@ import type { TtrpgOpenBriefAttributionV1 } from '../../lib/ttrpg/open-brief-con
 type Desk = Awaited<ReturnType<typeof readTtrpgOpenBriefDeskV1>>
 const labels = { 'release-time': '发行时资料', confirmed: '已确认记录', observed: '亲历或已见记录', hearsay: '转述', belief: '个人推测', narrated: '主持叙述' }
 function sourceLabel(source: TtrpgOpenBriefAttributionV1, actors: Array<{ key: string; name: string }>) {
-  const observer = source.kind === 'known-identity' ? '全队共同身份' : source.observerKey === null ? '本桌资料' : source.observerKey === 'gm' ? '主持' : actors.find(actor => actor.key === source.observerKey)?.name ?? '原观察者'
-  return `${observer} · ${labels[source.reliability]}${source.origin === 'model-reviewed' ? ' · AI复盘经确认' : ''}`
+  const observer = source.kind === 'known-identity' ? getSfHelperCopy().text("/source_7c17b99fd4364901159965f1") : source.observerKey === null ? getSfHelperCopy().text("/source_64a12c967803bbb5a3001a3d") : source.observerKey === 'gm' ? getSfHelperCopy().text("/source_1561e3b8c8fd136785b0c1a3") : actors.find(actor => actor.key === source.observerKey)?.name ?? getSfHelperCopy().text("/source_86ea65eaa42aa41fbdda3d14")
+  return `${observer} · ${labels[source.reliability]}${source.origin === 'model-reviewed' ? getSfHelperCopy().text("/source_9342428b058ed54c5a5ef905") : ''}`
 }
 
 /** Identity-keyed human desk. Rendering and refresh never request a model. */
@@ -22,7 +24,7 @@ export default function TtrpgOpenBriefPanel(props: { input: TtrpgOpenBriefDeskIn
   const config = useAIConfigStore(state => state.config)
   const [page, setPage] = useState<Desk>(null), [error, setError] = useSfProjectMessageState(''), [notice, setNotice] = useSfProjectMessageState('')
   const [expanded, setExpanded] = useState(false)
-  const [draft, setDraft] = useState('请回顾当前阶段的重要经历、变化和仍未确认的推测。'), [cost, setCost] = useState('0.10'), [sending, setSending] = useState(false)
+  const [draft, setDraft] = useState(() => getSfInitialCopy().text("/source_c96867ce2861e20aaf594e78")), [cost, setCost] = useState('0.10'), [sending, setSending] = useState(false)
   const live = useRef(true), revision = useRef(0), controller = useRef<AbortController | null>(null)
   const { sessionId, viewerKey, scope: { projectId, worldId, workId } } = props.input
   const input = useCallback(() => ({ scope: { projectId, worldId, workId }, sessionId, viewerKey }), [projectId, worldId, workId, sessionId, viewerKey])

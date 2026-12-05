@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectCopy as useSfDisplayCopy2 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
@@ -40,17 +41,17 @@ const CONTROLLERS = { human: sfDisplayCopy.text("/source_271684499104db94fee1e9d
     </li>)}</ul>
     <h4><SfProjectMessage id="/source_3c28714607583c53ad6f6132" /></h4>
     {open.rulePack.interactionBindings?.length ? <><h4><SfProjectMessage id="/source_1373140df3444f79a31c6db5" /></h4>
-      <ul>{open.rulePack.interactionBindings.map(binding => <li key={binding.interactionKey}><SfProjectMessage id="/source_972f250aab2da9a7399b2e6b" params={{p0: (binding.title), p1: (binding.timeCostWorldTurns), p2: (binding.effectPlanRef ? ' · 制作时须补齐并复核互动后果' : '')}} /></li>)}</ul></> : null}
+      <ul>{open.rulePack.interactionBindings.map(binding => <li key={binding.interactionKey}><SfProjectMessage id="/source_972f250aab2da9a7399b2e6b" params={{p0: (binding.title), p1: (binding.timeCostWorldTurns), p2: (binding.effectPlanRef ? getSfHelperCopy().text("/source_a687c182ca4ff286c901e361") : '')}} /></li>)}</ul></> : null}
     <p><SfProjectMessage id="/source_b4b29a45dd2e44548e326b1f" params={{p0: (settings.openAuthoring.companionPolicy?.minimumCompanions), p1: (settings.openAuthoring.companionPolicy?.maximumCompanions)}} /></p>
     <p><SfProjectMessage id="/source_418737704fad96ad74d3cd38" params={{p0: (settings.openAuthoring.stageClosurePolicy?.maximumWorldTurns), p1: (settings.openAuthoring.runtimePolicy?.maximumCallsPerEpoch)}} /></p>
-    {settings.openAuthoring.contextPolicy && <p><SfProjectMessage id="/source_631b51dc7bea4996d99ada0e" params={{p0: (settings.openAuthoring.contextPolicy.maximumContextTokens), p1: (settings.openAuthoring.contextPolicy.triggers.length), p2: (settings.openAuthoring.contextPolicy.cjkTextMatching === 'explicit-phrase' ? '已明确启用' : '未启用')}} /></p>}
+    {settings.openAuthoring.contextPolicy && <p><SfProjectMessage id="/source_631b51dc7bea4996d99ada0e" params={{p0: (settings.openAuthoring.contextPolicy.maximumContextTokens), p1: (settings.openAuthoring.contextPolicy.triggers.length), p2: (settings.openAuthoring.contextPolicy.cjkTextMatching === 'explicit-phrase' ? getSfHelperCopy().text("/source_23e02dddbd0d0cc432b01b27") : getSfHelperCopy().text("/source_f95ea7f4c063eea7e863c6e4"))}} /></p>}
     <h4><SfProjectMessage id="/source_73b5710ca17608275eec6f8d" /></h4>
     <ul>{settings.openAuthoring.stageClosurePolicy?.triggers.map(trigger => <li key={trigger.triggerKey}>
       {trigger.predicate.op === 'world-turn-at-least' ? '达到第 ' + trigger.predicate.value + ' 个世界回合' : <SfProjectMessage2 id="/source_b13715b991e5f2cae9d96055" />}：{trigger.summaryPrompt}
       {trigger.predicate.op !== 'world-turn-at-least' && <details><summary><SfProjectMessage id="/source_d986f024bab904277d0fa62f" /></summary><pre>{JSON.stringify(trigger.predicate, null, 2)}</pre></details>}
     </li>)}</ul>
     <h4><SfProjectMessage id="/source_f3b22bc416ca7ee2890e8bde" /></h4>
-    <p><SfProjectMessage id="/source_c62e763d0129c5c52daabf15" params={{p0: (brief.productionBudget.maximumModelCalls), p1: (brief.productionBudget.maximumInputTokens.toLocaleString()), p2: (brief.productionBudget.maximumOutputTokens.toLocaleString()), p3: (brief.productionBudget.maximumCostUsd === null ? '尚未设置金额上限' : `$${brief.productionBudget.maximumCostUsd}`)}} /></p>
+    <p><SfProjectMessage id="/source_c62e763d0129c5c52daabf15" params={{p0: (brief.productionBudget.maximumModelCalls), p1: (brief.productionBudget.maximumInputTokens.toLocaleString()), p2: (brief.productionBudget.maximumOutputTokens.toLocaleString()), p3: (brief.productionBudget.maximumCostUsd === null ? getSfHelperCopy().text("/source_f614fd0aa8bf392b6be9e546") : `$${brief.productionBudget.maximumCostUsd}`)}} /></p>
     <h4><SfProjectMessage id="/source_d7e67f2bb5e61d19f540129f" /></h4>
     {open.compatibleOpeningRevision ? <ol><li><SfProjectMessage id="/source_98ce4e576d31de7b9f0584ce" /></li><li><SfProjectMessage id="/source_afa7cf749e5a7e744d2bd3e8" /></li>
       <li><SfProjectMessage id="/source_4b7473e1118149ab058843fb" /></li></ol> : <ol><li><SfProjectMessage id="/source_1745de6a9b2c8d1d5468085f" /></li><li><SfProjectMessage id="/source_af3e2c85a993726222dca809" /></li>

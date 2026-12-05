@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -70,15 +71,15 @@ function TtrpgOpenIntentReviewBody(props: Props) {
   }
   const source = { ...props.input,runId,requestKey,candidateHash }
   return <div data-testid="ttrpg-open-intent-review">
-    <p>{candidate.intent?.goal}</p><p><SfProjectMessage id="/source_d78c34b5a3949a51b43db084" params={{p0: (candidate.intent?.method ?? '待澄清')}} /></p>
+    <p>{candidate.intent?.goal}</p><p><SfProjectMessage id="/source_d78c34b5a3949a51b43db084" params={{p0: (candidate.intent?.method ?? getSfHelperCopy().text("/source_489b508f943cd9eaa593efcd"))}} /></p>
     {error && <p role="alert">{error}<button disabled={busy} onClick={() => { void load() }}><SfProjectMessage id="/source_20b0816e4ac35295521d7ec1" /></button></p>}
     {ready && !review && !error && <p><SfProjectMessage id="/source_c86d6b6cfb6e25853b68a325" /></p>}
     {review?.message && <p role="status">{review.message}</p>}
     {review?.selection && <div aria-label={sfProjectCopy.text("/source_212f033fc585319c4e2b8578")}><p><SfProjectMessage id="/source_c294af346974e06f934de0e8" params={{p0: (review.attempts), p1: (review.selection.goal)}} /></p>
-      <p><SfProjectMessage id="/source_2704f09ffb09d04a6fb9bbec" params={{p0: (savedRule?.label ?? '尚未确定'), p1: (savedTarget ?? '尚未确定')}} /></p>
-      {savedRule?.parameters.map((p,i) => <p key={p.key}><SfProjectMessage id="/source_87d1b4f60c90241ab43fa541" params={{p0: (i + 1), p1: (p.options.find(o => o.key === review.request?.effectBindings[p.templateKey]?.[p.parameterKey])?.name ?? '不绑定')}} /></p>)}
+      <p><SfProjectMessage id="/source_2704f09ffb09d04a6fb9bbec" params={{p0: (savedRule?.label ?? getSfHelperCopy().text("/source_4eaf22504838495ccb437302")), p1: (savedTarget ?? getSfHelperCopy().text("/source_4eaf22504838495ccb437302"))}} /></p>
+      {savedRule?.parameters.map((p,i) => <p key={p.key}><SfProjectMessage id="/source_87d1b4f60c90241ab43fa541" params={{p0: (i + 1), p1: (p.options.find(o => o.key === review.request?.effectBindings[p.templateKey]?.[p.parameterKey])?.name ?? getSfHelperCopy().text("/source_826c1583fa1de479c3444f16"))}} /></p>)}
       {savedDiscovery && <p><SfProjectMessage id="/source_52d6163b2d905359ba3a9ef8" params={{p0: (savedDiscovery.label)}} /></p>}
-      {savedDiscovery?.parameters.map((p,i) => <p key={p.key}><SfProjectMessage id="/source_5780e62b266f0b398a5c67fe" params={{p0: (i + 1), p1: (p.options.find(o => o.key === review.request?.discovery?.effectBindings[p.templateKey]?.[p.parameterKey])?.name ?? '不绑定')}} /></p>)}
+      {savedDiscovery?.parameters.map((p,i) => <p key={p.key}><SfProjectMessage id="/source_5780e62b266f0b398a5c67fe" params={{p0: (i + 1), p1: (p.options.find(o => o.key === review.request?.discovery?.effectBindings[p.templateKey]?.[p.parameterKey])?.name ?? getSfHelperCopy().text("/source_826c1583fa1de479c3444f16"))}} /></p>)}
       {review.selection.requestedOutcome && <p><SfProjectMessage id="/source_d5e8bad43203153ef33ea713" params={{p0: (review.selection.requestedOutcome)}} /></p>}
       <p><SfProjectMessage id="/source_6db83dfca7ffe5f277076d8d" /></p></div>}
     {form && <fieldset disabled={busy} className="grid gap-3" aria-label={sfProjectCopy.text("/source_ebf78266b67baabc900092a9")}>

@@ -1,3 +1,5 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
+import {useTranslation as useSfHelperLocale} from "../../i18n"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { Activity, RefreshCcw, ShieldCheck } from 'lucide-react'
@@ -11,16 +13,18 @@ export interface TextOpenWorldRuntimeAIStatusPanelProps {
 }
 
 function stateLabel(state: TextOpenWorldRuntimeAIObservabilityV1['recentRuns'][number]['state']): string {
-  if (state === 'completed') return '已完成'
-  if (state === 'paused') return '已暂停'
-  if (state === 'failed') return '已失败'
-  if (state === 'cancelled') return '已取消'
-  return '进行中'
+  if (state === 'completed') return getSfHelperCopy().text("/source_33d8af75535e9295398dd96d")
+  if (state === 'paused') return getSfHelperCopy().text("/source_58b749b911043ea930ed4232")
+  if (state === 'failed') return getSfHelperCopy().text("/source_7e9ef4d39655399e914a443b")
+  if (state === 'cancelled') return getSfHelperCopy().text("/source_a100520ad68ddbb639fb7493")
+  return getSfHelperCopy().text("/source_dc9591e56d502b436c29bdd2")
 }
 
 export default function TextOpenWorldRuntimeAIStatusPanel(
   props: TextOpenWorldRuntimeAIStatusPanelProps,
 ) {
+  useSfHelperLocale()
+
   return <section className="open-world-runtime-ai-status" data-testid="text-open-world-runtime-ai-status">
     <header>
       <span><Activity aria-hidden="true" /><strong><SfProjectMessage id="/source_6149086cb92b32ef3b93929c" /></strong></span>

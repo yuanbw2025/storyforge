@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
@@ -106,7 +107,7 @@ const diagnosticLabels: Record<string, string> = { 'unknown-time': sfDisplayCopy
   return <section className="lf-paper" aria-label={sfProjectCopy.text("/source_8272b56f828acfa218cf567b")}>
     <h3><SfProjectMessage id="/source_41dadb47261004d2facb44c9" /></h3>
     <p><SfProjectMessage id="/source_fdb920afc0d175bb7a08e1f6" /></p>
-    <p><SfProjectMessage id="/source_4649679740d297b1053d164d" params={{p0: (access.perspective.kind === 'character' ? '角色认知' : access.view === 'author-plan' ? '作者计划' : access.view === 'development' ? '发展与承诺' : '作者 · 已发生内容')}} /></p>
+    <p><SfProjectMessage id="/source_4649679740d297b1053d164d" params={{p0: (access.perspective.kind === 'character' ? getSfHelperCopy().text("/source_99f750b4604d883b5679bf5b") : access.view === 'author-plan' ? getSfHelperCopy().text("/source_cf24d3f6a34ac228dcc4658b") : access.view === 'development' ? getSfHelperCopy().text("/source_c5a1e90765dc6529681f7163") : getSfHelperCopy().text("/source_902b673c757fc95124f0a985"))}} /></p>
     {access.perspective.kind === 'author' ? <>
       <div className="we-actions"><button disabled={busy} onClick={() => void changePerspective('canon')}><SfProjectMessage id="/source_88fdc93f6fcc29f5c57972ec" /></button><button disabled={busy} onClick={() => void changePerspective('author-plan')}><SfProjectMessage id="/source_cf24d3f6a34ac228dcc4658b" /></button><button disabled={busy} onClick={() => void changePerspective('development')}><SfProjectMessage3 id="/source_c5a1e90765dc6529681f7163" /></button></div>
       <label><SfProjectMessage id="/source_a2533e945bf7f2ff2ffd483c" params={{p0: (<select aria-label={sfProjectCopy.text("/source_016ef96d514214a9c0b22594")} value={timeline} onChange={event => setTimeline(event.target.value)}><option value=""><SfProjectMessage3 id="/source_61494e8916b18d7456cb3f26" /></option>{access.capabilities.timeChoices?.timelines.map(item => <option key={item.key} value={item.key}>{item.label}</option>)}</select>)}} /></label>

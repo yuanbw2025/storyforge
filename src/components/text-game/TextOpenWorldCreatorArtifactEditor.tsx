@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import {getLang as getSfDisplayLocale} from "../../i18n"
 import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
@@ -630,7 +631,7 @@ export default function TextOpenWorldCreatorArtifactEditor(
         data-testid="text-open-world-creator-edit-intake-ready"
       >
         <strong><SfProjectMessage id="/source_2eb827b6f2aad3dd5ba1dde8" /></strong>
-        <p className="mt-1"><SfProjectMessage id="/source_f4e1f1314d7e0a158ace9f45" params={{p0: (state.blockedReason), p1: (state.runId ?? '未知'), p2: (state.intakeMode ?? '模式未知')}} /></p>
+        <p className="mt-1"><SfProjectMessage id="/source_f4e1f1314d7e0a158ace9f45" params={{p0: (state.blockedReason), p1: (state.runId ?? getSfHelperCopy().text("/source_f1632d9b47563ba85c183880")), p2: (state.intakeMode ?? getSfHelperCopy().text("/source_c60ccdec1427d4ed6f5399f0"))}} /></p>
         <div className="mt-3 flex flex-wrap gap-2">
           <button
             type="button"
@@ -652,7 +653,7 @@ export default function TextOpenWorldCreatorArtifactEditor(
         data-testid="text-open-world-creator-edit-model-outcome-blocker"
       >
         <strong><SfProjectMessage id="/source_e302c5283925bdc22e1bc096" /></strong>
-        <p className="mt-1"><SfProjectMessage id="/source_02f89743e1833d23378dd18d" params={{p0: (state.blockedReason), p1: (state.runId ?? '未知')}} /></p>
+        <p className="mt-1"><SfProjectMessage id="/source_02f89743e1833d23378dd18d" params={{p0: (state.blockedReason), p1: (state.runId ?? getSfHelperCopy().text("/source_f1632d9b47563ba85c183880"))}} /></p>
         {!abandonUnknownOutcomeArmed ? <button
           type="button"
           disabled={submitting || state.runId == null}
@@ -686,7 +687,7 @@ export default function TextOpenWorldCreatorArtifactEditor(
         data-testid="text-open-world-creator-edit-impact-analysis-blocker"
       >
         <strong><SfProjectMessage id="/source_3434f084ed115b315b51284a" /></strong>
-        <p className="mt-1"><SfProjectMessage id="/source_ea7cfb169ed8dea08bced49f" params={{p0: (state.blockedReason), p1: (state.runId ?? '未知')}} /></p>
+        <p className="mt-1"><SfProjectMessage id="/source_ea7cfb169ed8dea08bced49f" params={{p0: (state.blockedReason), p1: (state.runId ?? getSfHelperCopy().text("/source_f1632d9b47563ba85c183880"))}} /></p>
       </div>}
 
       {!state.intent && !state.blockedReason && <div className="mt-4">

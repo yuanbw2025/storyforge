@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectCopy as useSfDisplayCopy2 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
@@ -99,7 +100,7 @@ const labels: Record<string, string> = { completed: sfDisplayCopy2.text("/source
     {task && <>
       <p data-testid="narrative-compilation-state"><SfProjectMessage id="/source_3f52d09e9920b91cad2ab99e" params={{p0: (labels[state!] ?? state), p1: (task.snapshot.projection.steps['world.narrative.compile-v4']?.attempt ?? 0)}} /></p>
       {sealed && <p><SfProjectMessage id="/source_e654419bd32d109f3283d1b3" params={{p0: (sealed.revision)}} /></p>}
-      <p className="text-sm text-text-secondary"><SfProjectMessage id="/source_0ed9049bcb4f29d10b370b27" params={{p0: (task.checkpoint.selectedTables.length), p1: (task.checkpoint.includeWorkSources ? '含当前作品的确认内容' : '仅世界草稿内容')}} /></p>
+      <p className="text-sm text-text-secondary"><SfProjectMessage id="/source_0ed9049bcb4f29d10b370b27" params={{p0: (task.checkpoint.selectedTables.length), p1: (task.checkpoint.includeWorkSources ? getSfHelperCopy().text("/source_920dddfbf82967ff85de946c") : getSfHelperCopy().text("/source_367c7d867eb0717891e021f4"))}} /></p>
       {task.staleReason && <p role="alert">{task.staleReason}</p>}
       {update && <section aria-label={sfProjectCopy.text("/source_6a2c2d2c718543c569c7a380")} className="space-y-2 rounded border border-border p-2">
         <strong><SfProjectMessage id="/source_27ff08ca214bb7a9b9113f1b" /></strong>
@@ -112,7 +113,7 @@ const labels: Record<string, string> = { completed: sfDisplayCopy2.text("/source
             <strong>{({ rebuild: sfDisplayCopy.text("/source_4b8d9d4f385005f58a684397"), stale: sfDisplayCopy.text("/source_a93f80e0fcd3e13ae96f3c30"), review: sfDisplayCopy.text("/source_6c42f72d9f67b4a75c18d6b2") } as Record<string, string>)[item.disposition]}</strong>
             {item.locked && <SfProjectMessage2 id="/source_a44766f5f756d94979f67934" />} · {item.label}
             {item.fieldDiffs.length > 0 && <div><SfProjectMessage id="/source_bdf94365fe93c49a8fc5d25f" params={{p0: ([...new Set(item.fieldDiffs.map(field => fieldLabel(field.pointer)))].join('、'))}} /></div>}
-            {item.path.length > 0 && <div><SfProjectMessage id="/source_ba8f5785cc94404231282025" params={{p0: (!item.pathComplete && `${impactNames.get(item.pathRootKey!) ?? '变更来源'} → … → `), p1: ([impactNames.get(item.path[0].from) ?? '原文证据', ...item.path.map(edge => impactNames.get(edge.to) ?? '相关内容')].join(' → ')), p2: (!item.pathComplete && '（这里只展示最近 64 个依赖，完整关系仍保留）')}} /></div>}
+            {item.path.length > 0 && <div><SfProjectMessage id="/source_ba8f5785cc94404231282025" params={{p0: (!item.pathComplete && `${impactNames.get(item.pathRootKey!) ?? getSfHelperCopy().text("/source_8b869e1c57ede8b1ec799ef3")} → … → `), p1: ([impactNames.get(item.path[0].from) ?? '原文证据', ...item.path.map(edge => impactNames.get(edge.to) ?? '相关内容')].join(' → ')), p2: (!item.pathComplete && getSfHelperCopy().text("/source_4cfa0a2294aa7d3e7b2d4f12"))}} /></div>}
             {item.unknownEdges.length > 0 && <div><SfProjectMessage id="/source_3cf338195e96ca51b4388dbd" /></div>}
           </li>)}
         </ul></details>

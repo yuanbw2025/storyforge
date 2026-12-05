@@ -1,3 +1,5 @@
+import {getProjectCopy as getSfHelperCopy} from "../../../i18n/project-copy-browser"
+import {useTranslation as useSfHelperLocale} from "../../../i18n"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../../i18n/project-copy-react"
@@ -41,6 +43,8 @@ export function useCsvGridViewV1() {
 }
 
 export function ImportDocIntro({ chunkSize, automaticChunking = false, docxStructure }: { chunkSize: number; automaticChunking?: boolean; docxStructure?: DocxStructureV1 | null }) {
+  useSfHelperLocale()
+
   const textLayerNotice = useTextLayerNoticeV1()
   const csvGrid = useCsvGridViewV1()
   return (
@@ -64,7 +68,7 @@ export function ImportDocIntro({ chunkSize, automaticChunking = false, docxStruc
             </div>
           ))}
         </div>
-        <div className="mt-2 text-[11px] text-text-muted leading-relaxed"><SfProjectMessage id="/source_abc9abbcf562a42890a8c245" params={{p0: (automaticChunking ? '按章节或段落完整读取，AI 串行处理，不以固定 token 上限截取原文。'
+        <div className="mt-2 text-[11px] text-text-muted leading-relaxed"><SfProjectMessage id="/source_abc9abbcf562a42890a8c245" params={{p0: (automaticChunking ? getSfHelperCopy().text("/source_8a6de7eceb66486ac6c9acf1")
             : <><SfProjectMessage id="/source_bd57ffc5b1ea814ed29a1cdd" params={{p0: (chunkSize.toLocaleString())}} /></>), p1: (<br />), p2: (<br />), p3: (<br />), p4: (<br />), p5: (<strong><SfProjectMessage id="/source_6514f5cce0660b59fc75df96" /></strong>)}} /></div>
       </div>
     </div>
@@ -83,7 +87,7 @@ function DocxPreviewCardV1({ structure }: { structure: DocxStructureV1 }) {
     <p className="my-2 text-text-muted"><SfProjectMessage id="/source_0a75fbd94956a93e90beccb9" /></p>
     <div className="max-h-96 space-y-2 overflow-auto">
       {structure.blocks.slice(0, 20).map(block => <div key={block.index} className="rounded border border-border p-2">
-        <p className="mb-1 text-text-muted"><SfProjectMessage id="/source_817c08ca382b19f4971f5047" params={{p0: (block.index + 1), p1: (block.kind === 'table' ? `表格（${block.rows.length} 行）` : block.kind === 'heading' ? `标题 ${block.level}` : '段落')}} /></p>
+        <p className="mb-1 text-text-muted"><SfProjectMessage id="/source_817c08ca382b19f4971f5047" params={{p0: (block.index + 1), p1: (block.kind === 'table' ? getSfHelperCopy().text("/source_5190cc0e9d2d7d21f978b17c",{p0:(`${(block.rows.length)}`)}) : block.kind === 'heading' ? getSfHelperCopy().text("/source_0c6599b3df4e35b6700b0292",{p0:(`${(block.level)}`)}) : getSfHelperCopy().text("/source_d72a61c556dfa955ca29edb6"))}} /></p>
         {block.kind === 'table' ? <table className="border-collapse" aria-label={sfProjectCopy2.text("/source_7c8ade5f3cec0290c50bdbe9", {p0: (`${(block.index + 1)}`)})}><tbody>{block.rows.slice(0, 8).map((row, ri) => <tr key={ri}>{row.slice(0, 12).map((cell, ci) => <td
           key={ci} colSpan={cell.colSpan} rowSpan={cell.rowSpan} className="max-w-xs whitespace-pre-wrap border border-border p-2 align-top">{cell.text}</td>)}</tr>)}</tbody></table>
           : <p className="whitespace-pre-wrap">{block.text || <SfProjectMessage2 id="/source_3f841f797293e40a1457b8ee" />}</p>}

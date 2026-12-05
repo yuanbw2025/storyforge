@@ -1,3 +1,5 @@
+import {getProjectCopy as getSfInitialCopy} from "../../i18n/project-copy-browser"
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
@@ -22,7 +24,7 @@ export default function TtrpgOpenPublicSituationPanel(props: { input: TtrpgOpenS
 
   const config = useAIConfigStore(s => s.config), [page, setPage] = useState<Desk>(null)
   const [error, setError] = useSfProjectMessageState(''), [readError, setReadError] = useState(''), [notice, setNotice] = useSfProjectMessageState(''), [expanded, setExpanded] = useState(false)
-  const [draft, setDraft] = useState('结合大家已知的信息，拟定一个可以调查并有不同选择的新局势。'), [cost, setCost] = useState('0.10')
+  const [draft, setDraft] = useState(() => getSfInitialCopy().text("/source_bd4c4fa4a877b8538ab82608")), [cost, setCost] = useState('0.10')
   const [shared, setShared] = useState(false), [delegated, setDelegated] = useState(false), [sending, setSending] = useState(false)
   const [includeRuntimeEntities, setIncludeRuntimeEntities] = useState(false)
   const live = useRef(true), revision = useRef(0), controller = useRef<AbortController | null>(null), stopRequested = useRef(false)
@@ -86,7 +88,7 @@ export default function TtrpgOpenPublicSituationPanel(props: { input: TtrpgOpenS
       <button disabled={props.busy} onClick={() => void act(async () => { await abandonTtrpgOpenPublicSituationDeskWaitV1({ ...input(), decision: 'abandon-wait-as-unknown' }) }, '已结束等待，原结果与费用仍按未知保留。')}><SfProjectMessage id="/source_c938df0686584be78b019a0e" /></button></aside>}
     {page?.request?.status === 'unknown' && <p><SfProjectMessage id="/source_10b8753e7840b6613b9f2b41" /></p>}
     {page?.request?.status === 'failed' && <p><SfProjectMessage id="/source_a06904290dfc66d68d0863c0" /></p>}
-    {page?.summary && !page.adopted && <p role="status"><SfProjectMessage id="/source_414adaf8d225e01560485b27" params={{p0: (['ready', 'usable-with-warnings'].includes(page.summary.status) ? '原候选已保存，尚未完成采用。' : '原回复未通过检查，当前不能采用。')}} /></p>}
+    {page?.summary && !page.adopted && <p role="status"><SfProjectMessage id="/source_414adaf8d225e01560485b27" params={{p0: (['ready', 'usable-with-warnings'].includes(page.summary.status) ? getSfHelperCopy().text("/source_daa521c6db474877ef55c2af") : getSfHelperCopy().text("/source_65ac5d599747062d708cbe86"))}} /></p>}
     {page?.request?.local && page.request.status === 'succeeded' && page.currentWindow && !page.summary && <button disabled={props.busy} onClick={() => void act(async () => { await finalizeTtrpgOpenPublicSituationDeskV1(input()) })}><SfProjectMessage id="/source_a0c5e5f9679e43ee7433a696" /></button>}
     {(page?.canFinalize || page?.receiptPending) && <button disabled={props.busy} onClick={() => void act(async () => { await finalizeTtrpgOpenPublicSituationDeskV1(input()) }, '已完成原候选采用与回执，未再次请求模型。')}>{page.receiptPending ? <SfProjectMessage2 id="/source_1d7cf6baa1ebfd43f4ba843c" /> : <SfProjectMessage2 id="/source_ce14f856f04d4a2c4415b823" />}</button>}
     {page?.adopted && <p role="status"><SfProjectMessage id="/source_764f4690aef27da151c8c66a" /></p>}

@@ -1,3 +1,5 @@
+import {getProjectCopy as getSfInitialCopy} from "../../i18n/project-copy-browser"
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage5 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy2 } from "../../i18n/project-copy-react"
@@ -296,7 +298,7 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
     "party" | "gm-only"
   >("party");
   const [effectReason, setEffectReason] = useState(
-    "依据本次规则行动结算线索、物品与世界状态变化。",
+    () => getSfInitialCopy().text("/source_09134346d61a56c7ff88e1e9"),
   );
   const [effectAudience, setEffectAudience] =
     useState<TtrpgEffectAudienceV2>("party");
@@ -310,7 +312,7 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
   const [inventoryGrantItemKey, setInventoryGrantItemKey] = useState("");
   const [inventoryGrantOwnerKey, setInventoryGrantOwnerKey] = useState("");
   const [gmObjective, setGmObjective] = useState(
-    "依据刚刚完成的规则行动，给玩家清晰、有氛围且不泄密的结果叙事。",
+    () => getSfInitialCopy().text("/source_253c231a28b7f3acdd8654f5"),
   );
   const [humanGmNarration, setHumanGmNarration] = useState("");
   const [gmCandidate, setGmCandidate] =
@@ -327,9 +329,9 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
     useState<number | null>(null);
   const [aiPlayerCycleSummary, setAiPlayerCycleSummary] = useState("");
   const [safetyReason, setSafetyReason] =
-    useState("需要暂停并重新确认当前内容边界。");
-  const [checkpointName, setCheckpointName] = useState("场景检查点");
-  const [branchTitle, setBranchTitle] = useState("新的战役分支");
+    useState(() => getSfInitialCopy().text("/source_8fa1caf6b83da926203eb1d3"));
+  const [checkpointName, setCheckpointName] = useState(() => getSfInitialCopy().text("/source_0645286ce45d0b159426e135"));
+  const [branchTitle, setBranchTitle] = useState(() => getSfInitialCopy().text("/source_d5a586878501988f68683068"));
   const [campaignSessionTitle, setCampaignSessionTitle] = useState("");
   const [campaignSessionSummary, setCampaignSessionSummary] = useState("");
   const [campaignMemorySummary, setCampaignMemorySummary] = useState("");
@@ -337,9 +339,9 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
     "party" | "gm-only" | `actor:${string}`
   >("party");
   const [campaignRosterReason, setCampaignRosterReason] =
-    useState("依据本场结局调整长期战役编组。");
+    useState(() => getSfInitialCopy().text("/source_2e50faa006f37ca3623380f9"));
   const [campaignSupplementTitle, setCampaignSupplementTitle] =
-    useState("会间补充包");
+    useState(() => getSfInitialCopy().text("/source_f5141feda22df24894e06d81"));
   const [campaignSupplementHash, setCampaignSupplementHash] = useState("");
   const [campaignSupplementSource, setCampaignSupplementSource] = useState(
     "author.local.supplement",
@@ -1246,8 +1248,8 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
               <div><SfProjectMessage id="/source_3d7ff779ec5d9d9349ee16f8" params={{p0: (<strong className="text-text-primary">
                   {campaign.sessionZero.pauseSignal}
                 </strong>)}} /></div>
-              <div><SfProjectMessage id="/source_069bf718e88fb53b6059d9f9" params={{p0: (campaign.sessionZero.veils.join("、") || "现场协商")}} /></div>
-              <div><SfProjectMessage id="/source_54b7e68cbacc8b83a3bbc7db" params={{p0: (campaign.sessionZero.openDoor ? "允许" : "需主持人确认")}} /></div>
+              <div><SfProjectMessage id="/source_069bf718e88fb53b6059d9f9" params={{p0: (campaign.sessionZero.veils.join("、") || getSfHelperCopy().text("/source_8c97e856694651e5046198d6"))}} /></div>
+              <div><SfProjectMessage id="/source_54b7e68cbacc8b83a3bbc7db" params={{p0: (campaign.sessionZero.openDoor ? getSfHelperCopy().text("/source_83063f6f9e718f4ecfdfd459") : getSfHelperCopy().text("/source_19a6d2c7f12156d0d30ed3c3"))}} /></div>
             </div>
             <div
               className="mt-4 space-y-2"
@@ -1887,7 +1889,7 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
                                   (item) => item.sceneKey === key,
                                 )?.title ?? key,
                             )
-                            .join("、") || "结局"), p1: (" "), p2: (scene.clueKeys.length)}} /></p>
+                            .join("、") || getSfHelperCopy().text("/source_6027805e45610d31237e5689")), p1: (" "), p2: (scene.clueKeys.length)}} /></p>
                         <p className="mt-1 text-warning"><SfProjectMessage id="/source_86205a5aa316df48957ef5d8" params={{p0: (scene.failureForward)}} /></p>
                       </li>
                     );
@@ -1996,7 +1998,7 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
                         ? clueRecipientKey === character.characterKey
                         : rosterSelected
                     }
-                    aria-label={`${product.sessionZero.completed ? "查看角色" : "选择角色"}：${displayName}`}
+                    aria-label={`${product.sessionZero.completed ? getSfHelperCopy().text("/source_325c838e3219fa66e5898a12") : getSfHelperCopy().text("/source_48712c79752e942d9725ae3d")}：${displayName}`}
                     className={`rounded border p-3 text-left ${active ? "border-accent bg-accent/5" : rosterSelected ? "border-success/50 bg-success/5" : "border-border bg-bg-base"}`}
                   >
                     <div className="flex items-center justify-between gap-2">
@@ -2566,8 +2568,8 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
                     {props.state.entities[activeActorKey]?.name ??
                       activeActorKey}
                   </strong>), p1: (activePlayerSeat
-                    ? ` · ${activePlayerSeat.controller === "human" ? "真人" : activePlayerSeat.controller === "ai" ? "AI 玩家" : activePlayerSeat.controller === "hybrid" ? "真人确认 + AI 建议" : "待加入"}`
-                    : " · KP 控制")}} /></p>
+                    ? ` · ${activePlayerSeat.controller === "human" ? getSfHelperCopy().text("/source_271684499104db94fee1e9d4") : activePlayerSeat.controller === "ai" ? getSfHelperCopy().text("/source_6bec69ed6aa2d922c3ecbd29") : activePlayerSeat.controller === "hybrid" ? getSfHelperCopy().text("/source_a5280c427eb7a4181aa5399f") : getSfHelperCopy().text("/source_f36eab64ff821fcf61450fbe")}`
+                    : getSfHelperCopy().text("/source_6ac59fc76f0ddf4161104fe3"))}} /></p>
               )}
               {!currentScene && (
                 <p className="mt-2 text-xs text-text-muted">
@@ -2723,8 +2725,8 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
                                 : <SfProjectMessage2 id="/source_8e3f216234e7fc981a5d6d7f" />}
                             </strong>
                             <p className="mt-1 text-[10px] leading-4 text-text-muted"><SfProjectMessage id="/source_ee6cb2de1cc75442d0cbfc20" params={{p0: (gmSeat.controller === "hybrid"
-                                ? "候选必须由真人 KP 确认。"
-                                : "每次只推进一个 NPC 行动，避免自动主持失控。")}} /></p>
+                                ? getSfHelperCopy().text("/source_7bc4b488ee4a98dfef8a401e")
+                                : getSfHelperCopy().text("/source_db70234e0f6d5972997cfaba"))}} /></p>
                           </div>
                           {!gmActorCandidate && aiGmDecision.enabled && (
                             <button
@@ -2903,8 +2905,8 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
                                 : <SfProjectMessage2 id="/source_9c052c87443712fdef14da15" />}
                             </strong>
                             <p className="mt-1 text-[10px] leading-4 text-text-muted"><SfProjectMessage id="/source_4bf32c75229034e258c51581" params={{p0: (activePlayerSeat.controller === "hybrid"
-                                ? "建议必须由真人确认。"
-                                : "连续 AI 席位会有界推进，遇到真人或 KP 即停止。")}} /></p>
+                                ? getSfHelperCopy().text("/source_c151c3d4a564d49c3be198be")
+                                : getSfHelperCopy().text("/source_cf489733e92f621f557c7754"))}} /></p>
                           </div>
                           {!playerCandidate && (
                             <button
@@ -3367,8 +3369,8 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
                     ))}
                     {latestProjectedRest && (
                       <span className="w-full text-[9px] text-text-muted"><SfProjectMessage id="/source_ddea710beb75d279944799ae" params={{p0: (latestProjectedRest.kind === "short-rest"
-                          ? "短休"
-                          : "长休"), p1: (latestProjectedRest.resetAbilityKeys.length), p2: (" ")}} /></span>
+                          ? getSfHelperCopy().text("/source_6a46069c80db7041bebd00b7")
+                          : getSfHelperCopy().text("/source_67d052bf11ef27e52ae31372")), p1: (latestProjectedRest.resetAbilityKeys.length), p2: (" ")}} /></span>
                     )}
                   </div>
                 )}
@@ -3410,7 +3412,7 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
               {latestAction && (
                 <div className="mt-3 rounded border border-success/30 bg-success/5 p-3 text-xs">
                   <div className="font-medium text-text-primary"><SfProjectMessage id="/source_c6371bc970ff24fd8cfd2ec0" params={{p0: (latestAction.actionName), p1: (" "), p2: (latestProjectedAction?.outcome === "hidden"
-                      ? "暗骰待 KP 反馈"
+                      ? getSfHelperCopy().text("/source_44b67b0316c055d32fcffc56")
                       : (OUTCOME_LABELS[latestAction.outcome] ??
                         latestAction.outcome))}} /></div>
                   {latestAction.resourceChanges.length > 0 && (
@@ -3453,7 +3455,7 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
                     {latestProjectedAction.receipt.mechanicalSummary}
                   </p>
                   {latestVisibleCheck ? (
-                    <p className="mt-2 rounded bg-bg-surface p-2 font-mono text-[10px] text-text-secondary" data-testid="ttrpg-dice-proof-summary"><SfProjectMessage id="/source_3e5668762609254b9f3ff42a" params={{p0: (latestVisibleCheck.expression), p1: (latestVisibleCheck.dice.join("、")), p2: (latestVisibleCheck.modifier >= 0 ? "+" : ""), p3: (latestVisibleCheck.modifier), p4: (latestVisibleCheck.rule?.proofHash ? ` · 证明 ${latestVisibleCheck.rule.proofHash.slice(0, 16)}…` : "")}} /></p>
+                    <p className="mt-2 rounded bg-bg-surface p-2 font-mono text-[10px] text-text-secondary" data-testid="ttrpg-dice-proof-summary"><SfProjectMessage id="/source_3e5668762609254b9f3ff42a" params={{p0: (latestVisibleCheck.expression), p1: (latestVisibleCheck.dice.join("、")), p2: (latestVisibleCheck.modifier >= 0 ? "+" : ""), p3: (latestVisibleCheck.modifier), p4: (latestVisibleCheck.rule?.proofHash ? getSfHelperCopy().text("/source_d7cf2c961369f67a303fed1c",{p0:(`${(latestVisibleCheck.rule.proofHash.slice(0, 16))}`)}) : "")}} /></p>
                   ) : latestProjectedAction.outcome === "hidden" ? (
                     <p className="mt-2 rounded bg-bg-surface p-2 text-[10px] text-text-muted"><SfProjectMessage id="/source_147d1a73b8fb994ed2d31eb4" /></p>
                   ) : null}
@@ -3985,12 +3987,12 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
                   )}
                   {latestNarration.source === "ai-confirmed" ? (
                     <div className="mt-2 font-mono text-[9px] text-text-muted"><SfProjectMessage id="/source_975f0087fdbc3c398bf451d8" params={{p0: (latestNarration.runId), p1: (" "), p2: (latestNarration.candidateHash?.slice(0, 12)), p3: (latestNarration.modelEvidence
-                        ? ` · ${latestNarration.modelCalls.length || 1} call${latestNarration.repairApplied ? " · 已有限修复" : ""} · ${latestNarration.modelEvidence.totalTokens} tokens · ${latestNarration.modelEvidence.latencyMs} ms${latestNarration.modelEvidence.estimatedCostUsd == null ? "" : ` · $${latestNarration.modelEvidence.estimatedCostUsd.toFixed(6)}`}`
+                        ? ` · ${latestNarration.modelCalls.length || 1} call${latestNarration.repairApplied ? getSfHelperCopy().text("/source_df22ac83638af571a8863c9b") : ""} · ${latestNarration.modelEvidence.totalTokens} tokens · ${latestNarration.modelEvidence.latencyMs} ms${latestNarration.modelEvidence.estimatedCostUsd == null ? "" : ` · $${latestNarration.modelEvidence.estimatedCostUsd.toFixed(6)}`}`
                         : "")}} /></div>
                   ) : (
                     <div className="mt-2 text-[9px] text-text-muted"><SfProjectMessage id="/source_7279ca30aa15b8925f79f3cb" params={{p0: (" "), p1: (latestNarration.source === "human-gm"
-                        ? "由房间真人主持正式提交"
-                        : "全文来自已提交的 RulePack 结果")}} /></div>
+                        ? getSfHelperCopy().text("/source_1ac0311add173f78e7d185ec")
+                        : getSfHelperCopy().text("/source_a97d0a9d3111245845cf5133"))}} /></div>
                   )}
                 </div>
               )}
@@ -4227,7 +4229,7 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
                         ><SfProjectMessage id="/source_8aecea709edc1f4d03a77718" params={{p0: (<X className="mr-1 inline h-3.5 w-3.5" />)}} /></button>
                       </div>
                       <div className="mt-2 font-mono text-[9px] text-text-muted"><SfProjectMessage id="/source_0deea3d41a411c7d7927874f" params={{p0: (gmCandidate.runId), p1: (gmCandidate.baseSequence), p2: (" "), p3: (gmCandidate.candidateHash.slice(0, 12)), p4: (gmCandidate.modelEvidence
-                          ? ` · ${gmCandidate.modelCalls?.length ?? 1} call${gmCandidate.repairEvidence ? " · 已有限修复" : ""} · ${gmCandidate.modelEvidence.totalTokens} tokens · ${gmCandidate.modelEvidence.latencyMs} ms${gmCandidate.modelEvidence.estimatedCostUsd == null ? "" : ` · $${gmCandidate.modelEvidence.estimatedCostUsd.toFixed(6)}`}`
+                          ? ` · ${gmCandidate.modelCalls?.length ?? 1} call${gmCandidate.repairEvidence ? getSfHelperCopy().text("/source_df22ac83638af571a8863c9b") : ""} · ${gmCandidate.modelEvidence.totalTokens} tokens · ${gmCandidate.modelEvidence.latencyMs} ms${gmCandidate.modelEvidence.estimatedCostUsd == null ? "" : ` · $${gmCandidate.modelEvidence.estimatedCostUsd.toFixed(6)}`}`
                           : "")}} /></div>
                     </div>
                   )}
@@ -4341,12 +4343,12 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
                           <p className="mt-0.5 text-[10px] text-text-muted"><SfProjectMessage id="/source_0e3245786ebde793846a92a4" params={{p0: (item.ownerRef
                               ? (props.state.entities[item.ownerRef]?.name ??
                                 item.ownerRef)
-                              : "场景/无主"), p1: (" "), p2: (item.quantity), p3: (item.charges == null
+                              : getSfHelperCopy().text("/source_cecce061f532caf00dbe118f")), p1: (" "), p2: (item.quantity), p3: (item.charges == null
                               ? ""
-                              : ` · 充能 ${item.charges}`), p4: (item.durability == null
+                              : getSfHelperCopy().text("/source_1bb8fd33bc573bb8d3c7c9e7",{p0:(`${(item.charges)}`)})), p4: (item.durability == null
                               ? ""
-                              : ` · 耐久 ${item.durability}`), p5: (item.equippedSlots.length
-                              ? ` · 装备 ${item.equippedSlots.join("、")}`
+                              : getSfHelperCopy().text("/source_ad8ea2d97a0759d92c92bbcc",{p0:(`${(item.durability)}`)})), p5: (item.equippedSlots.length
+                              ? getSfHelperCopy().text("/source_f4938b740e06ba7c01936c66",{p0:(`${(item.equippedSlots.join("、"))}`)})
                               : ""), p6: (item.stateTags.length
                               ? ` · ${item.stateTags.join("、")}`
                               : "")}} /></p>
@@ -4730,8 +4732,8 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-sm font-semibold text-text-primary"><SfProjectMessage id="/source_23b088aff4261a01dfe488cf" params={{p0: (<GitBranch className="h-4 w-4 text-accent" />)}} /></div>
               <span className="text-[10px] text-text-muted"><SfProjectMessage id="/source_37703a25070d74af8a6147b8" params={{p0: (campaignState.playSessions.length), p1: (activeCampaignSession
-                  ? ` · 正在进行：${activeCampaignSession.title}`
-                  : " · 当前为会间阶段")}} /></span>
+                  ? getSfHelperCopy().text("/source_ebaf1fc632e5286e68b9badf",{p0:(`${(activeCampaignSession.title)}`)})
+                  : getSfHelperCopy().text("/source_d55ac0a80e757acd1fb600f0"))}} /></span>
             </div>
             <p className="mt-1 text-xs text-text-muted">
               <SfProjectMessage id="/source_ac5d457eaa34b4eb571cc009" /></p>
@@ -4756,7 +4758,7 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
                             props.state.entities[entry.characterKey]?.name ??
                             entry.characterKey,
                         )
-                        .join("、") || "无")}} /></div>
+                        .join("、") || getSfHelperCopy().text("/source_4b7eb3d026a81912b5951286"))}} /></div>
                     <button
                       disabled={
                         busy || safetyPaused || !activeCampaignRoster.length
@@ -5221,7 +5223,7 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
                     >
                       {continuationReleases.map((release) => (
                         <option key={release.id} value={release.id}><SfProjectMessage id="/source_2dc80ed9ff3265c295d1d02e" params={{p0: (release.version), p1: (release.label), p2: (release.id === props.session.productReleaseId
-                            ? "（同内容安全续团）"
+                            ? getSfHelperCopy().text("/source_302fcf0cb7768b3caed12031")
                             : "")}} /></option>
                       ))}
                     </select>
@@ -5555,7 +5557,7 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
           </div>
           <div className="mt-3 text-xs text-text-secondary"><SfProjectMessage id="/source_8bc1a68bb76484296f3ec1d1" params={{p0: (product.advancement.currencyName), p1: (" "), p2: (product.advancement.totalAwarded), p3: (product.advancement.awardedMilestoneKeys.length > 0
               ? ` · ${product.advancement.awardedMilestoneKeys.join("、")}`
-              : " · 尚未结算里程碑")}} /></div>
+              : getSfHelperCopy().text("/source_0fdd0f25bc232ce2fae9a856"))}} /></div>
           {(viewerProjection?.effectReceipts.length ?? 0) > 0 && (
             <div className="mt-3 space-y-2" data-testid="ttrpg-effect-receipts">
               <div className="text-xs font-medium text-text-primary">

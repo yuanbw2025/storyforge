@@ -1,3 +1,5 @@
+import {getProjectCopy as getSfInitialCopy} from "../../i18n/project-copy-browser"
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -113,7 +115,7 @@ export default function TtrpgOnlineRoomPanel(props: {
   const credentialsRef = useRef<OnlineRoomCredentialBundleV1 | null>(null);
   const appliedHandoffRef = useRef("");
   const [roomId, setRoomId] = useState(generatedRoomId);
-  const [displayName, setDisplayName] = useState("主持人");
+  const [displayName, setDisplayName] = useState(() => getSfInitialCopy().text("/source_f6ed44ed7a95b06e53444ad1"));
   const [creatorAccessToken, setCreatorAccessToken] = useState("");
   const [inviteId, setInviteId] = useState("");
   const [inviteToken, setInviteToken] = useState("");
@@ -174,7 +176,7 @@ export default function TtrpgOnlineRoomPanel(props: {
     "party" | "gm" | "actor"
   >("party");
   const [onlineEffectReason, setOnlineEffectReason] = useState(
-    "KP 根据本次判定与当前场景结算后果。",
+    () => getSfInitialCopy().text("/source_2fa04bda1e157ee0e4c3db99"),
   );
   const [onlineEffectRequiresChoice, setOnlineEffectRequiresChoice] = useState(false);
   const [onlineAlternativeEffectKind, setOnlineAlternativeEffectKind] = useState<
@@ -188,16 +190,16 @@ export default function TtrpgOnlineRoomPanel(props: {
     "party" | "gm-only" | `actor:${string}`
   >("party");
   const [onlineAiPlayerObjective, setOnlineAiPlayerObjective] = useState(
-    "依据该角色当前可见信息、私人目标与合法行动，做出能推动当前场景的一步。",
+    () => getSfInitialCopy().text("/source_e66a7e41fd341069952c4a1c"),
   );
   const [onlineAiGmObjective, setOnlineAiGmObjective] = useState(
-    "严格依据最近 ActionReceipt 反馈行动、在场角色反应、场景变化与可选下一步，不得改写骰点和机械结果。",
+    () => getSfInitialCopy().text("/source_6a9c8cfb53bd25918b75e69d"),
   );
   const [onlineAiGmActorObjective, setOnlineAiGmActorObjective] = useState(
-    "依据当前 NPC 的目标、已知信息、现场局势和冻结规则，选择一个合理且不替真人玩家做决定的行动。",
+    () => getSfInitialCopy().text("/source_57af79855949240daf5b96ce"),
   );
   const [safetyReason, setSafetyReason] =
-    useState("需要暂停并重新确认内容边界。");
+    useState(() => getSfInitialCopy().text("/source_9837fc4764ad6a3ad21c0647"));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useSfProjectMessageState('');
   const diceValidationError = useMemo(() => {
@@ -732,7 +734,7 @@ export default function TtrpgOnlineRoomPanel(props: {
                     <span className="rounded bg-bg-base px-2 py-1 text-[10px] text-text-muted"><SfProjectMessage id="/source_4225ce3bac5cb5d74c414c4e" params={{p0: (campaignView.turn.round)}} /></span>
                     <span className="text-[10px] text-text-muted"><SfProjectMessage id="/source_e4628c86d475365ff06fd093" params={{p0: (campaignView.actors.find(
                         (actor) => actor.actorKey === activeActorKey,
-                      )?.name ?? "等待主持人开场")}} /></span>
+                      )?.name ?? getSfHelperCopy().text("/source_332278caf3542b6f2304687e"))}} /></span>
                   </div>
                   {campaignView.turn.initiative.length > 0 && (
                     <div
@@ -1172,8 +1174,8 @@ export default function TtrpgOnlineRoomPanel(props: {
                           · {activeOnlineActor.name}
                         </strong>
                         <p className="mt-1 text-[10px] leading-4 text-text-muted"><SfProjectMessage id="/source_30a10b0e65a57b9ba75afbf9" params={{p0: (campaignView.gmController === "hybrid"
-                            ? "点击提交即代表在线真人 KP 确认这次建议。"
-                            : "客户端不能用普通行动命令绕过 AI KP。")}} /></p>
+                            ? getSfHelperCopy().text("/source_f50aab3facf61429c2d2eb0f")
+                            : getSfHelperCopy().text("/source_8199cb554baf560314903b36"))}} /></p>
                         <textarea
                           aria-label={sfProjectCopy.text("/source_0bb4a9aa023e88c8e50ce17c")}
                           rows={2}
@@ -1922,9 +1924,9 @@ export default function TtrpgOnlineRoomPanel(props: {
                         </strong>
                         <p className="mt-1 text-text-muted"><SfProjectMessage id="/source_01a35849853710126955418c" params={{p0: (item.quantity), p1: (item.charges == null
                             ? ""
-                            : ` · 充能 ${item.charges}`), p2: (item.durability == null
+                            : getSfHelperCopy().text("/source_1bb8fd33bc573bb8d3c7c9e7",{p0:(`${(item.charges)}`)})), p2: (item.durability == null
                             ? ""
-                            : ` · 耐久 ${item.durability}`), p3: (item.equippedSlots.length
+                            : getSfHelperCopy().text("/source_ad8ea2d97a0759d92c92bbcc",{p0:(`${(item.durability)}`)})), p3: (item.equippedSlots.length
                             ? ` · ${item.equippedSlots.join("、")}`
                             : "")}} /></p>
                         <div className="mt-1 flex flex-wrap gap-1">

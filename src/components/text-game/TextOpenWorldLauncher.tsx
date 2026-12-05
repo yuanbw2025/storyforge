@@ -1,3 +1,5 @@
+import {getProjectCopy as getSfHelperCopy2} from "../../i18n/project-copy-browser"
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import {getLang as getSfDisplayLocale} from "../../i18n"
 import { useProjectCopy as useSfProjectCopy3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
@@ -41,10 +43,10 @@ function hashLabel(hash: string): string {
 }
 
 function statusLabel(status: string): string {
-  if (status === 'active') return '进行中'
-  if (status === 'paused') return '已暂停'
-  if (status === 'completed') return '已完成'
-  if (status === 'archived') return '已归档'
+  if (status === 'active') return getSfHelperCopy().text("/source_dc9591e56d502b436c29bdd2")
+  if (status === 'paused') return getSfHelperCopy().text("/source_58b749b911043ea930ed4232")
+  if (status === 'completed') return getSfHelperCopy().text("/source_33d8af75535e9295398dd96d")
+  if (status === 'archived') return getSfHelperCopy().text("/source_f1f1a99608d347826b313990")
   return status
 }
 
@@ -166,7 +168,7 @@ export default function TextOpenWorldLauncher(props: {
             <MapPinned /><span><SfProjectMessage id="/source_5b467ea3cc4fa6478b673010" params={{p0: (<br />)}} /></span>
           </div>
           <div className="textgame-title-copy">
-            <small><SfProjectMessage id="/source_fa4da2eaad1963b4ae6ec07a" params={{p0: (selectedRelease.release.version), p1: (selectedSummary?.shapeLabel ?? '发布损坏')}} /></small>
+            <small><SfProjectMessage id="/source_fa4da2eaad1963b4ae6ec07a" params={{p0: (selectedRelease.release.version), p1: (selectedSummary?.shapeLabel ?? getSfHelperCopy2().text("/source_73874a6d045382b8005a98c3"))}} /></small>
             <h3>{selectedSummary?.title ?? selectedRelease.release.label}</h3>
             <p>{selectedSummary?.description ?? <SfProjectMessage2 id="/source_32f735ed0505b213a165bf44" />}</p>
             {selectedSummary && <>
@@ -195,7 +197,7 @@ export default function TextOpenWorldLauncher(props: {
                 aria-pressed={item.release.id === selectedRelease.release.id}
                 disabled={store.loading || store.busy}
                 onClick={() => setCatalogReleaseId(item.release.id ?? null)}
-              ><SfProjectMessage id="/source_eaa315f837829792f27a32cc" params={{p0: (item.release.version), p1: (item.error ? ' · 损坏' : '')}} /></button>)}</div>
+              ><SfProjectMessage id="/source_eaa315f837829792f27a32cc" params={{p0: (item.release.version), p1: (item.error ? getSfHelperCopy2().text("/source_e214472edf891a123b010a78") : '')}} /></button>)}</div>
             </div>}
             {selectedReleaseIssue
               ? <TextOpenWorldPlayerStateNotice
@@ -233,7 +235,7 @@ export default function TextOpenWorldLauncher(props: {
                   onClick={() => openRelease(item.release.id ?? null)}>
                   <span className="textgame-catalog-icon open-world-catalog-icon"><Globe2 /></span>
                   <span className="textgame-catalog-copy">
-                    <small><SfProjectMessage id="/source_98980a7b0387a4607c316405" params={{p0: (item.release.version), p1: (summary?.shapeLabel ?? '完整性校验失败')}} /></small>
+                    <small><SfProjectMessage id="/source_98980a7b0387a4607c316405" params={{p0: (item.release.version), p1: (summary?.shapeLabel ?? getSfHelperCopy2().text("/source_2b6633c9bde334b23ebc4df9"))}} /></small>
                     <strong>{summary?.title ?? item.release.label}</strong>
                     <p>{summary?.description ?? <SfProjectMessage2 id="/source_13e573b1145fc54fd21295bf" />}</p>
                     {summary && <i><SfProjectMessage id="/source_3d0b7e1b0fd368322b3129da" params={{p0: (summary.regionCount), p1: (summary.locationCount), p2: (summary.questCount), p3: (summary.protagonistName)}} /></i>}
@@ -258,7 +260,7 @@ export default function TextOpenWorldLauncher(props: {
                 <button type="button" className="open-world-save-open" disabled={store.loading || store.busy}
                   onClick={() => void run(() => store.select(session.id!))}>
                   <span><Gamepad2 /><strong>{session.title}</strong></span>
-                  <p><SfProjectMessage id="/source_5bc12c44c9d9e41f087d3f69" params={{p0: (summary?.title ?? releaseItem?.release.label ?? '发布不可用'), p1: (releaseItem?.release.version ?? '?')}} /></p>
+                  <p><SfProjectMessage id="/source_5bc12c44c9d9e41f087d3f69" params={{p0: (summary?.title ?? releaseItem?.release.label ?? getSfHelperCopy2().text("/source_92a59f489d18d7b450f8b4c4")), p1: (releaseItem?.release.version ?? '?')}} /></p>
                   <small><SfProjectMessage id="/source_0c4b1af8bd4c81bce058731e" params={{p0: (<Clock3 />), p1: (dateLabel(session.updatedAt)), p2: (statusLabel(session.status))}} /></small>
                 </button>
                 <button type="button" aria-label={sfProjectCopy2.text("/source_f0871a7e3843bc3a3b06e574", {p0: (`${(session.title)}`)})} disabled={store.loading || store.busy}

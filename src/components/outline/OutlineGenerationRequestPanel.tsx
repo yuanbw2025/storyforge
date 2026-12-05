@@ -1,3 +1,5 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
+import {useTranslation as useSfHelperLocale} from "../../i18n"
 import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
@@ -6,7 +8,7 @@ import { useState, useEffect } from 'react'
 import { Settings2 } from 'lucide-react'
 import type { PreparedGenerationContext, OutlineGenerationRequest } from '../../lib/outline/generation-request'
 import type { GenerationMode, ChunkedGenerationConfig } from '../../lib/outline/generation-modes'
-import { DEFAULT_CHUNKED_CONFIG, GENERATION_MODE_LABELS } from '../../lib/outline/generation-modes'
+import { DEFAULT_CHUNKED_CONFIG } from '../../lib/outline/generation-modes'
 import type { ChatMessage } from '../../lib/types'
 import PromptPreviewGate from '../shared/PromptPreviewGate'
 import OutlineGenerationBasis from './OutlineGenerationBasis'
@@ -28,10 +30,10 @@ interface Props {
 }
 
 function requestTitle(request: OutlineGenerationRequest): string {
-  if (request.kind === 'volumes') return '批量生成卷级大纲'
-  if (request.kind === 'chapters') return '生成本卷所有章节'
-  if (request.kind === 'single-volume') return 'AI 生成本卷卷纲'
-  return 'AI 生成本章章纲'
+  if (request.kind === 'volumes') return getSfHelperCopy().text("/source_802069e3c9f47cdf9024f94e")
+  if (request.kind === 'chapters') return getSfHelperCopy().text("/source_7d1be54bb071f04abdfa77dc")
+  if (request.kind === 'single-volume') return getSfHelperCopy().text("/source_273a4b44ec5df101f1289bd7")
+  return getSfHelperCopy().text("/source_d072718d443ff36d78baa06a")
 }
 
 export default function OutlineGenerationRequestPanel({
@@ -49,6 +51,19 @@ export default function OutlineGenerationRequestPanel({
   onClosePromptReview,
   onConfirmMessages,
 }: Props) {
+  useSfHelperLocale()
+  const GENERATION_MODE_LABELS: Record<GenerationMode, { label: string; description: string }> = {
+  quick: {
+    label: getSfHelperCopy().text("/source_893819bb34b0ed4f90fecfaa"),
+    description: getSfHelperCopy().text("/source_bf005744ae6f8d0d13e92260"),
+  },
+  chunked: {
+    label: getSfHelperCopy().text("/source_bbe5ea8e6d117e790f0224e2"),
+    description: getSfHelperCopy().text("/source_24d017cdd67452fb476d85a4"),
+  },
+}
+
+
   const isChapterBatch = request.kind === 'chapters'
   const chapterRequest = isChapterBatch ? request : null
   const [mode, setMode] = useState<GenerationMode>(chapterRequest?.mode ?? 'quick')

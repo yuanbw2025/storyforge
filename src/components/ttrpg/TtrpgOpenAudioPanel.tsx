@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
@@ -240,10 +241,10 @@ const channels: Record<TtrpgAudioChannelV1, string> = { music: sfDisplayCopy.tex
         <button disabled={!file || !selectedCause || !source.trim() || !license.trim() || audience === 'private' && !actor || channel === 'voice' && (!voiceChecked || !durationMs)} onClick={() => void prepareFile()}><SfProjectMessage id="/source_6719ba726e1c9e74282a140f" /></button>
       </fieldset>}
       {pending && <section className="sf-open-audio-review" data-testid="ttrpg-open-audio-review">
-        <h3><SfProjectMessage id="/source_18e13d269d947b9e52bb0018" params={{p0: (pending.request.action === 'stop' ? '停止' : '播放'), p1: (channels[pending.request.channel])}} /></h3>
-        <p><SfProjectMessage id="/source_5e40812a6a80cb2b9701f60c" params={{p0: (audiences[pending.request.audience]), p1: (pending.recipients.join('、')), p2: (pending.request.audience === 'public' ? '及公开听众' : '')}} /></p>
-        {pending.request.action === 'play' && pending.request.channel !== 'voice' && <p><SfProjectMessage id="/source_96f71b5ad7b9bd430e94d9c4" params={{p0: (pending.request.fade ? `${pending.request.fade / 1000} 秒` : '无')}} /></p>}
-        {pending.request.action === 'stop' && <p><SfProjectMessage id="/source_140384b9bc82c9831549b88e" params={{p0: (pending.request.fade ? `最多 ${Math.min(3000, pending.request.fade) / 1000} 秒` : '立即停止')}} /></p>}
+        <h3><SfProjectMessage id="/source_18e13d269d947b9e52bb0018" params={{p0: (pending.request.action === 'stop' ? getSfHelperCopy().text("/source_69076ce75184ec551579d5ac") : getSfHelperCopy().text("/source_c3396195e91ccdd8468b38f0")), p1: (channels[pending.request.channel])}} /></h3>
+        <p><SfProjectMessage id="/source_5e40812a6a80cb2b9701f60c" params={{p0: (audiences[pending.request.audience]), p1: (pending.recipients.join('、')), p2: (pending.request.audience === 'public' ? getSfHelperCopy().text("/source_66119fdd31f40c5a310fbea0") : '')}} /></p>
+        {pending.request.action === 'play' && pending.request.channel !== 'voice' && <p><SfProjectMessage id="/source_96f71b5ad7b9bd430e94d9c4" params={{p0: (pending.request.fade ? getSfHelperCopy().text("/source_67d54f9c74b780b7c8b29102",{p0:(`${(pending.request.fade / 1000)}`)}) : getSfHelperCopy().text("/source_4b7eb3d026a81912b5951286"))}} /></p>}
+        {pending.request.action === 'stop' && <p><SfProjectMessage id="/source_140384b9bc82c9831549b88e" params={{p0: (pending.request.fade ? getSfHelperCopy().text("/source_9391bf993c2729984f76ecd9",{p0:(`${(Math.min(3000, pending.request.fade) / 1000)}`)}) : getSfHelperCopy().text("/source_7b4e44378585966b68808b97"))}} /></p>}
         {pending.asset && <><p><SfProjectMessage id="/source_6a0349f55f692e2266fba3db" params={{p0: (pending.asset.name), p1: (pending.asset.version)}} /></p><p><SfProjectMessage3 id="/source_4adccd598c048015c0275a23" params={{p0: (pending.asset.source)}} /></p><p><SfProjectMessage id="/source_87f5be205537c262d5060e8c" params={{p0: (pending.asset.license)}} /></p></>}
         <p className="sf-open-audio-caption">{pending.request.channel === 'voice' ? pending.fallbackText : <SfProjectMessage2 id="/source_2eef41bcd359112110ca393b" />}</p>
         <label><SfProjectMessage id="/source_f685d2458d3037a02705dc51" params={{p0: (<input type="checkbox" disabled={working} checked={agreed} onChange={event => setAgreed(event.target.checked)} />)}} /></label>

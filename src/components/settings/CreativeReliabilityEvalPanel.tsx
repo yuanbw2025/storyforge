@@ -1,3 +1,5 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
+import {useTranslation as useSfHelperLocale} from "../../i18n"
 import { ProjectCopyMessage as SfProjectMessage5 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
@@ -145,6 +147,8 @@ function CandidateReview(props: {
 }
 
 export default function CreativeReliabilityEvalPanel() {
+  useSfHelperLocale()
+
   const currentConfig = useAIConfigStore(state => state.config)
   const presets = useAIConfigStore(state => state.presets)
   const dialog = useDialog()
@@ -512,7 +516,7 @@ export default function CreativeReliabilityEvalPanel() {
           {record && (
             <div className="mt-2 space-y-1">
               <p data-testid="crel-machine-gate" className={record.machineGate.passed ? 'text-success' : 'text-error'}><SfProjectMessage id="/source_79960a8536a037d67ba87c59" params={{p0: (record.machineGate.passed ? 'PASS' : `FAIL · ${record.machineGate.failures.join(', ')}`)}} /></p>
-              <p data-testid="crel-community-gate" className={record.communityGate.passed ? 'text-success' : 'text-warning'}><SfProjectMessage id="/source_4a9fcf89882957e784a24dca" params={{p0: (record.communityGate.passed ? 'PASS' : `待完成/未达标 · ${record.communityGate.failures.join(', ')}`)}} /></p>
+              <p data-testid="crel-community-gate" className={record.communityGate.passed ? 'text-success' : 'text-warning'}><SfProjectMessage id="/source_4a9fcf89882957e784a24dca" params={{p0: (record.communityGate.passed ? 'PASS' : getSfHelperCopy().text("/source_568e207410e9119703e4fd8e",{p0:(`${(record.communityGate.failures.join(', '))}`)}))}} /></p>
             </div>
           )}
           <p className="mt-2 break-all font-mono text-[10px] text-text-muted"><SfProjectMessage id="/source_4dd6271a76fa23ce373b6b04" params={{p0: (checkpoint.checkpointHash)}} /></p>
@@ -532,7 +536,7 @@ export default function CreativeReliabilityEvalPanel() {
           <p className="mt-1 text-[10px] text-text-muted"><SfProjectMessage id="/source_ae595119e6c6e7ade1b18017" /></p>
           <div className="mt-2 rounded bg-bg-elevated p-2 text-[10px] text-text-secondary">
             <p>{currentFixture.projectName} · {currentFixture.authorRequest}</p>
-            <p className="mt-1"><SfProjectMessage id="/source_165d275b2540c9b2ef3be253" params={{p0: (currentFixture.worldRules || '未提供')}} /></p>
+            <p className="mt-1"><SfProjectMessage id="/source_165d275b2540c9b2ef3be253" params={{p0: (currentFixture.worldRules || getSfHelperCopy().text("/source_756762e293f2aaffb9590f45"))}} /></p>
             <p className="mt-1"><SfProjectMessage id="/source_16eb37427f1ef9e784863564" params={{p0: (currentFixture.requiredFacts.map(item => item.description).join('；'))}} /></p>
           </div>
           <label className="mt-2 block text-[10px] text-text-muted"><SfProjectMessage id="/source_d9caa7ad7fcaedbdcc0589ad" params={{p0: (<input

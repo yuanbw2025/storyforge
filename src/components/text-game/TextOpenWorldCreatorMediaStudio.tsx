@@ -1,3 +1,6 @@
+import {getProjectCopy as getSfInitialCopy} from "../../i18n/project-copy-browser"
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
+import {useTranslation as useSfHelperLocale} from "../../i18n"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
@@ -54,14 +57,16 @@ export interface TextOpenWorldCreatorMediaStudioProps {
 export default function TextOpenWorldCreatorMediaStudio(
   props: TextOpenWorldCreatorMediaStudioProps,
 ) {
+  useSfHelperLocale()
+
   const [workspace, setWorkspace] = useState<TextOpenWorldCreatorMediaWorkspaceV1 | null>(null)
   const [mode, setMode] = useState<TextOpenWorldCreatorMediaModeV1>('author-import')
   const [maximumCostUsd, setMaximumCostUsd] = useState('1.00')
   const [imports, setImports] = useState<Record<string, ImportedSlotV1>>({})
-  const [source, setSource] = useState('作者提供')
-  const [license, setLicense] = useState('仅授权用于当前 StoryForge 产品')
+  const [source, setSource] = useState(() => getSfInitialCopy().text("/source_38b1f8c92dda84ce1193182c"))
+  const [license, setLicense] = useState(() => getSfInitialCopy().text("/source_3c821711805171f4d84fc253"))
   const [rightsBasis, setRightsBasis] = useState<TextOpenWorldCreatorMediaRightsBasisV1>('author-owned')
-  const [rightsNote, setRightsNote] = useState('我拥有或已取得这些图片用于当前产品的必要权利。')
+  const [rightsNote, setRightsNote] = useState(() => getSfInitialCopy().text("/source_542b55c64c5e49ed38e286a0"))
   const [prepared, setPrepared] = useState<TextOpenWorldCreatorMediaPreparationV1 | null>(null)
   const [acknowledgement, setAcknowledgement] = useState<Record<(typeof ACKNOWLEDGEMENTS)[number][0], boolean>>({
     completeBundle: false,
@@ -233,7 +238,7 @@ export default function TextOpenWorldCreatorMediaStudio(
       <div className="mt-4 flex flex-wrap items-center gap-3"><button type="button" disabled={Boolean(props.disabled || busyKey || !canPreview)} onClick={() => void preview()} className="rounded border border-accent/40 bg-accent/10 px-4 py-2 text-xs text-accent disabled:opacity-40">{busyKey === 'preview' ? <SfProjectMessage2 id="/source_7f2d0739a240dc5197db9746" /> : <SfProjectMessage2 id="/source_fefa277bd5fab3969a67f679" />}</button><span className="text-[9px] text-text-muted"><SfProjectMessage id="/source_06731695846c67d89cdcea1c" /></span></div>
       {prepared && estimated && <div className="mt-4 rounded border border-accent/30 bg-accent/5 p-4" data-testid="creator-media-plan-preview">
         <h3 className="text-xs font-semibold"><SfProjectMessage id="/source_edbe8557f891eb2367354516" params={{p0: (prepared.mediaPlan.targetBuildNumber)}} /></h3>
-        <p className="mt-2 text-[10px] leading-5 text-text-muted"><SfProjectMessage id="/source_9822d00a27e1c653c1ac4fab" params={{p0: (prepared.mediaPlan.mode), p1: (prepared.mediaPlan.capability.adapterId), p2: (prepared.mediaPlan.staleTaskKeys.join('、')), p3: (prepared.mediaPlan.reuseTaskKeys.length), p4: (estimated.mediaCalls), p5: (estimated.maximumCostUsd?.toFixed(2) ?? '未封顶')}} /></p>
+        <p className="mt-2 text-[10px] leading-5 text-text-muted"><SfProjectMessage id="/source_9822d00a27e1c653c1ac4fab" params={{p0: (prepared.mediaPlan.mode), p1: (prepared.mediaPlan.capability.adapterId), p2: (prepared.mediaPlan.staleTaskKeys.join('、')), p3: (prepared.mediaPlan.reuseTaskKeys.length), p4: (estimated.mediaCalls), p5: (estimated.maximumCostUsd?.toFixed(2) ?? getSfHelperCopy().text("/source_3832842e910c67dcd131eacf"))}} /></p>
         <fieldset className="mt-3 grid gap-2"><legend className="text-[10px] font-semibold"><SfProjectMessage3 id="/source_f715e957e5946222d3435829" /></legend>{ACKNOWLEDGEMENTS.map(([key, label]) => <label key={key} className="flex items-start gap-2 text-[10px] text-text-muted"><input type="checkbox" checked={acknowledgement[key]} onChange={event => setAcknowledgement(current => ({ ...current, [key]: event.target.checked }))} /><span>{label}</span></label>)}</fieldset>
         <button type="button" disabled={Boolean(props.disabled || busyKey || !allAcknowledged)} onClick={() => void authorize()} className="mt-4 rounded bg-accent px-4 py-2 text-xs text-white disabled:opacity-40">{busyKey === 'authorize' ? <SfProjectMessage3 id="/source_5e5ebdbbff2a1c619cde3730" /> : <SfProjectMessage2 id="/source_05076d391a8958dbcdaab6d9" />}</button>
       </div>}

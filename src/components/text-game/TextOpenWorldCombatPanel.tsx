@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -217,7 +218,7 @@ export default function TextOpenWorldCombatPanel({
             />
             <span>
               <strong>{enemy.label}</strong>
-              <small><SfProjectMessage id="/source_8d62e11612539fb2a21155b1" params={{p0: (enemy.level), p1: (enemy.defeated ? ' · 已击败' : enemy.activeActor ? ' · 正在行动' : '')}} /></small>
+              <small><SfProjectMessage id="/source_8d62e11612539fb2a21155b1" params={{p0: (enemy.level), p1: (enemy.defeated ? getSfHelperCopy().text("/source_7437ce3a9efd10f57780ab8f") : enemy.activeActor ? getSfHelperCopy().text("/source_cf3969b4c3d7b31614300bdc") : '')}} /></small>
             </span>
             <span className="open-world-combat-enemy-health">
               <span><SfProjectMessage id="/source_1195a2681ad4046dea6bea25" params={{p0: (enemy.currentHealth), p1: (enemy.maximumHealth)}} /></span>

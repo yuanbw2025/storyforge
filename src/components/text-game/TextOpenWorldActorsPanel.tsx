@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { Store, UserRound } from 'lucide-react'
@@ -34,7 +35,7 @@ const ATTITUDE_LABELS = { good: sfDisplayCopy.text("/source_b09958f8d9bd99ee9baa
   return <article className="rounded border border-border bg-bg-surface p-4" data-testid="text-open-world-current-actors">
     <div className="mb-2 flex items-center gap-2 text-sm font-semibold"><SfProjectMessage id="/source_22f5292d6ba9dfe835c4e94d" params={{p0: (<UserRound className="h-4 w-4 text-accent" />)}} /></div>
     <div className="space-y-2">{actors.map(actor => {
-      const faction = actor.factionKey ? modules.actors.factions.find(item => item.key === actor.factionKey)?.title ?? actor.factionKey : '中立'
+      const faction = actor.factionKey ? modules.actors.factions.find(item => item.key === actor.factionKey)?.title ?? actor.factionKey : getSfHelperCopy().text("/source_5ad8a6ce49fc5e3ca14713c8")
       const portrait = props.portraitByActorKey?.[actor.key]
       return <div key={actor.key} className="open-world-actor-card rounded bg-bg-base p-2 text-xs" data-actor-key={actor.key}>
         {portrait && <figure
@@ -49,7 +50,7 @@ const ATTITUDE_LABELS = { good: sfDisplayCopy.text("/source_b09958f8d9bd99ee9baa
         <div className="open-world-actor-copy">
           <span className="flex flex-wrap items-center justify-between gap-2"><strong>{actor.name}</strong><small className="text-text-muted">{TIER_LABELS[actor.tier]}</small></span>
           <p className="mt-1 text-text-muted">{actor.activity} · {faction} · {ATTITUDE_LABELS[actor.attitude]}</p>
-          <p className="mt-1 text-[10px] text-text-muted"><SfProjectMessage id="/source_f1b7d997c6e20705ed0a9e9e" params={{p0: (actor.greetingTone), p1: (actor.optionalInteractionPolicy === 'may-refuse' ? ' · 可能拒绝非关键互动' : '')}} /></p>
+          <p className="mt-1 text-[10px] text-text-muted"><SfProjectMessage id="/source_f1b7d997c6e20705ed0a9e9e" params={{p0: (actor.greetingTone), p1: (actor.optionalInteractionPolicy === 'may-refuse' ? getSfHelperCopy().text("/source_8eaf970366c983f98f0c3669") : '')}} /></p>
           {actor.availableServices.map(service => <p key={service.key} className="mt-1 flex items-center gap-1 text-accent"><SfProjectMessage id="/source_ef9f710749c35c111a123da4" params={{p0: (<Store className="h-3 w-3" />), p1: (service.title)}} /></p>)}
         </div>
       </div>

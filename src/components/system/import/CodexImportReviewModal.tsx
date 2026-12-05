@@ -1,3 +1,5 @@
+import {getProjectCopy as getSfHelperCopy} from "../../../i18n/project-copy-browser"
+import {useTranslation as useSfHelperLocale} from "../../../i18n"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
@@ -37,6 +39,8 @@ export default function CodexImportReviewModal({
   targetScope,
   targetWorldGroupId = null,
 }: Props) {
+  useSfHelperLocale()
+
   const [drafts, setDrafts] = useState(() => candidates.map(candidate => ({
     ...candidate,
     fields: { ...candidate.fields },
@@ -191,7 +195,7 @@ export default function CodexImportReviewModal({
                   <button
                     onClick={() => toggle(index)}
                     className="mt-1 text-accent"
-                    aria-label={`${checked ? '取消选择' : '选择'} ${candidate.name}`}
+                    aria-label={`${checked ? getSfHelperCopy().text("/source_74966e20df2ea9fd21dd6146") : getSfHelperCopy().text("/source_83d2dd4b164e661254c3c108")} ${candidate.name}`}
                   >
                     {checked
                       ? <CheckSquare className="w-4 h-4" />
@@ -240,8 +244,8 @@ export default function CodexImportReviewModal({
                 </div>
 
                 <div className="pl-7 text-[11px] text-text-muted space-y-1">
-                  <div><SfProjectMessage id="/source_26087c5a6d8424ecdc480333" params={{p0: (candidate.tags.join('、') || '无'), p1: (Object.keys(candidate.fields).length > 0
-                      ? ` · 结构化字段：${Object.keys(candidate.fields).join('、')}`
+                  <div><SfProjectMessage id="/source_26087c5a6d8424ecdc480333" params={{p0: (candidate.tags.join('、') || getSfHelperCopy().text("/source_4b7eb3d026a81912b5951286")), p1: (Object.keys(candidate.fields).length > 0
+                      ? getSfHelperCopy().text("/source_32d4acf329963a01e1310fb3",{p0:(`${(Object.keys(candidate.fields).join('、'))}`)})
                       : '')}} /></div>
                   <div className="bg-bg-base border border-border rounded p-2 text-text-secondary">
                     <span className="text-text-muted"><SfProjectMessage id="/source_09b8f40ac60aa87f727190aa" /></span>

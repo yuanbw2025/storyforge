@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
@@ -115,7 +116,7 @@ export default function Consultation({scope, draft, dirty, onSource, onProductio
         {candidate.changes.map(change => <article key={change.field} className="space-y-2 rounded border border-border p-3" data-testid="chat-plan-change">
           <label><input type="checkbox" disabled={busy || !canAuthor || dirty || view?.status !== 'ready'} checked={fields.includes(change.field)} onChange={event => setFields(list => event.target.checked ? [...list, change.field] : list.filter(field => field !== change.field))}/>{CHAT_PLAN_FIELDS[change.field]}</label>
           <p className="text-sm">{change.basis === 'source' ? <SfProjectMessage2 id="/source_c49279918baeed018a5bb9e6" /> : <SfProjectMessage2 id="/source_98b2293a48ebb23b888eb152" />}</p>
-          <p className="whitespace-pre-wrap break-words"><SfProjectMessage id="/source_e4628c86d475365ff06fd093" params={{p0: (String(view?.context?.plan[change.field] ?? '') || '尚未填写')}} /></p>
+          <p className="whitespace-pre-wrap break-words"><SfProjectMessage id="/source_e4628c86d475365ff06fd093" params={{p0: (String(view?.context?.plan[change.field] ?? '') || getSfHelperCopy().text("/source_04f59e5d1ad3abb61be7160b"))}} /></p>
           <p className="whitespace-pre-wrap break-words"><SfProjectMessage id="/source_56a51b8f8672f9049946b122" params={{p0: (change.value)}} /></p><p>{change.reason}</p>
           {change.evidence.map((evidence, index) => <blockquote key={index} className="whitespace-pre-wrap break-words border-l-2 border-border pl-3 text-sm">{evidence.quote}</blockquote>)}
         </article>)}

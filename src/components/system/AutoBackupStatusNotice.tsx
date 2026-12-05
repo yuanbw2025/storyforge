@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import {getLang as getSfDisplayLocale} from "../../i18n"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
@@ -76,18 +77,18 @@ function Status({ owner, compact = false }: { owner: BackupOwner; compact?: bool
   }
   const latest = status?.lastSuccessAt != null
     ? '最近可核对的自动快照：' + new Date(status.lastSuccessAt).toLocaleString(getSfDisplayLocale())
-    : '尚无可核对的自动快照。'
+    : getSfHelperCopy().text("/source_d513cef51fdf2d920a7e14aa")
   return <aside data-auto-backup-notice role={problem ? 'alert' : 'status'} aria-label={sfProjectCopy.text("/source_6455059ad3f592b1e9a92749")}
     className={compact
       ? 'fixed bottom-4 left-4 z-[9998] max-w-md rounded border border-warning/50 bg-bg-surface p-4 text-sm shadow-lg'
       : 'rounded border border-border bg-bg-surface p-3 text-sm'}>
     {problem ? <>
-      <strong><SfProjectMessage id="/source_8affee2a9050a553ac70cd22" params={{p0: (status?.state === 'saving' ? '，正在重试…' : '')}} /></strong>
-      <p><SfProjectMessage id="/source_e5457fb0da8b3bacc922f41a" params={{p0: (problem === 'quota' ? '可用存储空间不足。' : '本次自动快照未能保存。')}} /></p>
+      <strong><SfProjectMessage id="/source_8affee2a9050a553ac70cd22" params={{p0: (status?.state === 'saving' ? getSfHelperCopy().text("/source_daa1f2b85b759e39e6d0700a") : '')}} /></strong>
+      <p><SfProjectMessage id="/source_e5457fb0da8b3bacc922f41a" params={{p0: (problem === 'quota' ? getSfHelperCopy().text("/source_562d1b16e1e3e2cc2e46a97e") : getSfHelperCopy().text("/source_3833e443ac5f16b65293e160"))}} /></p>
       <p><SfProjectMessage id="/source_17b2cd5c41efa42fff5c36ff" /></p>
     </> : maintenance.length > 0 ? <>
-      <strong><SfProjectMessage id="/source_11012619d300968d6db23c72" params={{p0: (status?.maintenanceType === 'manual' ? '手动' : '自动')}} /></strong>
-      <p><SfProjectMessage id="/source_f6501b4e30d975f30090449c" params={{p0: (maintenance.includes('prune') ? '旧自动快照清理失败。' : ''), p1: (maintenance.includes('refresh') ? '快照列表刷新失败。' : '')}} /></p>
+      <strong><SfProjectMessage id="/source_11012619d300968d6db23c72" params={{p0: (status?.maintenanceType === 'manual' ? getSfHelperCopy().text("/source_65b96c4fe53d25e2ba6ac9b2") : getSfHelperCopy().text("/source_7eb336e42cb5076b0eac0305"))}} /></strong>
+      <p><SfProjectMessage id="/source_f6501b4e30d975f30090449c" params={{p0: (maintenance.includes('prune') ? getSfHelperCopy().text("/source_a08340360ef628edd6d57560") : ''), p1: (maintenance.includes('refresh') ? getSfHelperCopy().text("/source_539eea11b1cb961e19f499da") : '')}} /></p>
     </> : <strong>{status?.state === 'saving' ? <SfProjectMessage2 id="/source_a83907eb1a3473077d530b1a" /> : <SfProjectMessage2 id="/source_56bf58277138fd5778fbe59a" />}</strong>}
     <p>{latest}</p>
     {!compact && <p><SfProjectMessage id="/source_aa5af24264a01d172aa65914" /></p>}

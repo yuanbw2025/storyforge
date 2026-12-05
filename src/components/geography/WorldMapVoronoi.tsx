@@ -1,3 +1,6 @@
+import {getProjectCopy as getSfHelperCopy2} from "../../i18n/project-copy-browser"
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
+import {useTranslation as useSfHelperLocale} from "../../i18n"
 import { useProjectCopy as useSfProjectCopy3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage3, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
@@ -38,6 +41,8 @@ const LAYER_LABELS: Record<keyof LayerVisibility, string> = {
 }
 
 export default function WorldMapVoronoi({ config, onMapGenerated, onConfigChange, readOnly = false }: Props) {
+  useSfHelperLocale()
+
   const containerRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const offscreenRef = useRef<HTMLCanvasElement | null>(null)
@@ -360,7 +365,7 @@ export default function WorldMapVoronoi({ config, onMapGenerated, onConfigChange
           <div className="font-medium text-white">{mapData.name}</div>
           <div className="text-gray-400"><SfProjectMessage id="/source_18145ab2ee7c7e6adb33a32a" params={{p0: (mapData.states.filter(s => s.i > 0).length), p1: (' '), p2: (mapData.burgs.filter(b => b.i > 0).length), p3: (' '), p4: (mapData.rivers.length), p5: (' '), p6: (mapData.roads.length)}} /></div>
           {mapData.scaleResolution && (
-            <div className="text-gray-500"><SfProjectMessage id="/source_98a77bde3276d3997b1a1eaf" params={{p0: (scaleSourceLabel(mapData.scaleResolution.source)), p1: (mapData.scaleResolution.travelEstimate ? '（旅行里程估算）' : '')}} /></div>
+            <div className="text-gray-500"><SfProjectMessage id="/source_98a77bde3276d3997b1a1eaf" params={{p0: (scaleSourceLabel(mapData.scaleResolution.source)), p1: (mapData.scaleResolution.travelEstimate ? getSfHelperCopy2().text("/source_0063f969c5a34e19d60ee356") : '')}} /></div>
           )}
           {(mapData.spatialDiagnostics?.violations.length ?? 0) > 0 && (
             <div className="text-amber-400"><SfProjectMessage id="/source_b404876782a2b7954d6b22de" params={{p0: (mapData.spatialDiagnostics!.violations.length)}} /></div>
@@ -501,10 +506,10 @@ const STANDARD_KM_PER_PIXEL = [0.1, 0.5, 1, 2, 5, 10, 50]
 
 function scaleSourceLabel(source: NonNullable<VoronoiMapData['scaleResolution']>['source']): string {
   switch (source) {
-    case 'manual': return '手动设定'
-    case 'map-width': return '用户疆域尺寸'
-    case 'explicit-distance': return '用户明确距离'
-    case 'estimated': return '系统估算'
+    case 'manual': return getSfHelperCopy().text("/source_f9730e04f848c8941ac619e8")
+    case 'map-width': return getSfHelperCopy().text("/source_8180203f41bc780cfbe4a49b")
+    case 'explicit-distance': return getSfHelperCopy().text("/source_4ca956a7ad134e6988fb69f9")
+    case 'estimated': return getSfHelperCopy().text("/source_c6142a739b0b1f3dcd7fd0d8")
   }
 }
 

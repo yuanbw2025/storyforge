@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -19,7 +20,7 @@ function messageOf(error: unknown): string {
 }
 
 function stars(value: number | null): string {
-  return value == null ? '尚无评分' : `${'★'.repeat(Math.round(value))}${'☆'.repeat(5 - Math.round(value))} ${value.toFixed(2)}`
+  return value == null ? getSfHelperCopy().text("/source_e15c2a69713d3a9b3d19535c") : `${'★'.repeat(Math.round(value))}${'☆'.repeat(5 - Math.round(value))} ${value.toFixed(2)}`
 }
 
 export default function CommunityReviewPanel(props: {

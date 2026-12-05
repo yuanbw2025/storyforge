@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../i18n/project-copy-browser"
 import { useProjectCopy as useSfDisplayCopy } from "../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../i18n/project-copy-value"
@@ -631,7 +632,7 @@ export default function AvgPage() {
                                 ? <SfProjectMessage2 id="/source_134b1144185436d80b96e83a" />
                                 : ""}
                             </h4>
-                            <p><SfProjectMessage id="/source_c67b17a4d64c42bce815c5c6" params={{p0: (w.worldCode), p1: (w.version), p2: (w.narrative ? ' · 叙事世界接入（实验性）' : '')}} /></p>{w.authorName && <p className="text-xs">{w.authorName} · {w.license}</p>}{w.attribution && <p className="text-xs">{w.attribution}</p>}{w.contentWarnings?.map((warning, index) => <p key={index} className="text-xs">{warning}</p>)}{w.purposeAllowed === false && <p className="text-xs"><SfProjectMessage3 id="/source_b1dba53d628e8f154225bbe1" /></p>}
+                            <p><SfProjectMessage id="/source_c67b17a4d64c42bce815c5c6" params={{p0: (w.worldCode), p1: (w.version), p2: (w.narrative ? getSfHelperCopy().text("/source_17991c15750d2c5cbba34f01") : '')}} /></p>{w.authorName && <p className="text-xs">{w.authorName} · {w.license}</p>}{w.attribution && <p className="text-xs">{w.attribution}</p>}{w.contentWarnings?.map((warning, index) => <p key={index} className="text-xs">{warning}</p>)}{w.purposeAllowed === false && <p className="text-xs"><SfProjectMessage3 id="/source_b1dba53d628e8f154225bbe1" /></p>}
                           </div>
                           <button
                             className="lf-action"

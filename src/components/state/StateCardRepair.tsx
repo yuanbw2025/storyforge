@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
@@ -63,7 +64,7 @@ export default function StateCardRepair({ card, error, onSave }: {
 
   return <article data-testid={`state-card-repair-${card.id}`} className="rounded-xl border border-warning/50 bg-bg-surface p-4 space-y-3">
     <h3 className="font-semibold text-text-primary"><SfProjectMessage id="/source_e9c28fce3f18f62175dc78d5" params={{p0: (card.entityName)}} /></h3>
-    <p className="text-sm text-text-secondary"><SfProjectMessage id="/source_27129cabffdae859f4730abf" params={{p0: (error ?? '检测到字段异常。')}} /></p>
+    <p className="text-sm text-text-secondary"><SfProjectMessage id="/source_27129cabffdae859f4730abf" params={{p0: (error ?? getSfHelperCopy().text("/source_ddb7e73ae8fcc83d96d55eb1"))}} /></p>
     <div className="flex flex-wrap gap-3 text-sm">
       {!editing && <button type="button" className="text-accent" onClick={() => {
         setExpectedFields(card.fields)
@@ -81,7 +82,7 @@ export default function StateCardRepair({ card, error, onSave }: {
           const field = row && typeof row === 'object' && !Array.isArray(row) ? row as Record<string, unknown> : null
           const invalid = !field || typeof field.key !== 'string' || typeof field.value !== 'string'
           return <div key={index} className="rounded border border-border p-2 space-y-2">
-            <p className="text-xs text-text-muted"><SfProjectMessage id="/source_ec9021323062186ac0e1b00f" params={{p0: (index + 1), p1: (invalid ? ' · 原字段格式异常，请补充或移除' : '')}} /></p>
+            <p className="text-xs text-text-muted"><SfProjectMessage id="/source_ec9021323062186ac0e1b00f" params={{p0: (index + 1), p1: (invalid ? getSfHelperCopy().text("/source_6d2e44a7215f861438f587a6") : '')}} /></p>
             <div className="flex flex-wrap gap-2">
               <CInput aria-label={sfProjectCopy2.text("/source_d7f675460ef8000c5e4846a0", {p0: (`${(card.entityName)}`), p1: (`${(index + 1)}`)})} disabled={saving}
                 value={typeof field?.key === 'string' ? field.key : ''} onChange={event => changeField(index, { key: event.target.value })}

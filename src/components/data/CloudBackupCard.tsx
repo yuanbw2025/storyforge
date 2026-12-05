@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import {getLang as getSfDisplayLocale} from "../../i18n"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -120,7 +121,7 @@ export default function CloudBackupCard({ projectId, onImported }: Props) {
               </em>)}} /></span>
             <button onClick={() => { disconnect(); setBackups(null) }} className="text-[11px] text-text-muted hover:text-error flex items-center gap-0.5"><SfProjectMessage id="/source_2a12fc72a6ebfd62122f7bf9" params={{p0: (<LogOut className="w-3 h-3" />)}} /></button>
           </div>
-          <p className="text-[11px] text-text-muted"><SfProjectMessage id="/source_87c70589e55d28eda95c23b4" params={{p0: (rememberPat ? '保存在本机 localStorage' : '仅保存在本次浏览器会话')}} /></p>
+          <p className="text-[11px] text-text-muted"><SfProjectMessage id="/source_87c70589e55d28eda95c23b4" params={{p0: (rememberPat ? getSfHelperCopy().text("/source_02316d2b613e309ccf9f738e") : getSfHelperCopy().text("/source_f24511c0f6c8d5ca69d81448"))}} /></p>
 
           <div className="flex flex-wrap gap-2">
             <button onClick={handleBackup} disabled={busy}

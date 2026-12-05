@@ -1,3 +1,5 @@
+import {getProjectCopy as getSfHelperCopy2} from "../../i18n/project-copy-browser"
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import {getLang as getSfDisplayLocale} from "../../i18n"
 import { useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
@@ -63,7 +65,7 @@ function formatTokens(value: number): string {
 
 function formatDuration(milliseconds: number): string {
   const minutes = Math.round(milliseconds / 60_000)
-  return minutes >= 60 ? `${(minutes / 60).toFixed(1)} 小时` : `${minutes} 分钟`
+  return minutes >= 60 ? getSfHelperCopy().text("/source_f34c8f0bb40c7d68829c7dd8",{p0:(`${((minutes / 60).toFixed(1))}`)}) : getSfHelperCopy().text("/source_ef98cc7d85d2d76b52967cf8",{p0:(`${(minutes)}`)})
 }
 
 function formatBytes(value: number): string {
@@ -75,7 +77,7 @@ function compactHash(value: string): string {
 }
 
 function cost(value: number | null): string {
-  return value == null ? '未知' : `$${value.toFixed(value >= 1 ? 2 : 4)}`
+  return value == null ? getSfHelperCopy().text("/source_f1632d9b47563ba85c183880") : `$${value.toFixed(value >= 1 ? 2 : 4)}`
 }
 
 export function TextOpenWorldCreatorProductionReadiness(
@@ -254,7 +256,7 @@ export function TextOpenWorldCreatorProductionReadiness(
           <label className="space-y-1.5 text-xs font-medium" htmlFor="tow-pricing-mode"><SfProjectMessage id="/source_940531dee16ef24b4579d87e" params={{p0: (<select id="tow-pricing-mode" value={pricingMode}
               onChange={event => setPricingMode(event.target.value as TextOpenWorldCreatorPricingModeV1)}
               className="mt-1 w-full rounded-lg border border-border bg-bg-base px-3 py-2 text-sm">
-              <option value="catalog" disabled={!hasCatalogPrice}><SfProjectMessage id="/source_9406504994d734c2825c5555" params={{p0: (hasCatalogPrice ? '' : '（当前模型无条目）')}} /></option>
+              <option value="catalog" disabled={!hasCatalogPrice}><SfProjectMessage id="/source_9406504994d734c2825c5555" params={{p0: (hasCatalogPrice ? '' : getSfHelperCopy2().text("/source_e24f4a6de6ad1dd0f25eb425"))}} /></option>
               <option value="manual"><SfProjectMessage id="/source_0ed5eebe49dce8a10db109a0" /></option>
               <option value="local-zero" disabled={!localEndpoint || !preflight
                 || !['ollama', 'custom'].includes(preflight.providerBinding.provider)}><SfProjectMessage id="/source_38abbf8f5b330d5607ae3e97" /></option>
@@ -316,9 +318,9 @@ export function TextOpenWorldCreatorProductionReadiness(
           : !usage ? <p role="status"><SfProjectMessage id="/source_97f6964cd920f3b4dbb794c7" /></p>
           : consultationCalls.length || unresolvedRequests ? <>
           <p className="mt-3 text-xs text-text-muted"><SfProjectMessage id="/source_6ac090c190118cbc678be067" params={{p0: (usage.confirmedOrigin === 'author'
-              ? '本次由作者整理确认，之前的会谈用量仍计入。'
-              : usage.confirmedCalls == null ? '本次确认关联的原会谈调用暂不可核验。'
-                : `本次确认关联 ${usage.confirmedCalls} 次，已包含在会谈累计中。`)}} /></p>
+              ? getSfHelperCopy2().text("/source_e546a5bebc2f3a91355f39c7")
+              : usage.confirmedCalls == null ? getSfHelperCopy2().text("/source_fbacb5ce54fbbdd46e9cca51")
+                : getSfHelperCopy2().text("/source_73135800a17758bfe2a707be",{p0:(`${(usage.confirmedCalls)}`)}))}} /></p>
           <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4" data-testid="text-open-world-consultation-usage">
             <div className="rounded-lg border border-border bg-bg-base p-3"><span className="text-[10px] text-text-muted"><SfProjectMessage id="/source_fbc6b40c83ae0996535dca7b" /></span><strong className="mt-1 block text-sm">{consultationCalls.length ? <SfProjectMessage2 id="/source_8025c91e91f2b78443075b09" params={{p0: (`${(consultationCalls.length)}`)}} /> : <SfProjectMessage3 id="/source_f1632d9b47563ba85c183880" />}</strong>{unresolvedRequests > 0 && <small><SfProjectMessage id="/source_c5684dc8ca355ccfa53292b8" params={{p0: (unresolvedRequests)}} /></small>}</div>
             <div className="rounded-lg border border-border bg-bg-base p-3"><span className="text-[10px] text-text-muted"><SfProjectMessage id="/source_ef899af5d2c267f2f8641e04" /></span><strong className="mt-1 block text-sm">{consultationTotals.inputTokens == null ? <SfProjectMessage3 id="/source_f1632d9b47563ba85c183880" /> : formatTokens(consultationTotals.inputTokens)} / {consultationTotals.outputTokens == null ? <SfProjectMessage3 id="/source_f1632d9b47563ba85c183880" /> : formatTokens(consultationTotals.outputTokens)}</strong>{partialTokens && <small><SfProjectMessage id="/source_b8e5d2b929962321cbf91ef7" /></small>}</div>

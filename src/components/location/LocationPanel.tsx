@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -88,7 +89,7 @@ function LocationTagRepair({ location, issue, onRepair, onReload }: {
     finally { setBusy(false) }
   }
   return <div role="alert" className="mb-3 space-y-2 rounded border border-warning/50 bg-bg-surface p-3 text-sm">
-    <p><SfProjectMessage id="/source_acb7572dbfccddaf4980feba" params={{p0: (location.name), p1: (location.id), p2: (loadedIssue ? `标签异常：${loadedIssue}` : '载入的标签已符合结构，请确认后保存。')}} /></p>
+    <p><SfProjectMessage id="/source_acb7572dbfccddaf4980feba" params={{p0: (location.name), p1: (location.id), p2: (loadedIssue ? getSfHelperCopy().text("/source_ffa9d02a74a650b6021780ea",{p0:(`${(loadedIssue)}`)}) : getSfHelperCopy().text("/source_41c95c095e60e638c48b65d2"))}} /></p>
     <label className="block text-xs"><SfProjectMessage id="/source_7528d4bd71ce9d79ff59267a" params={{p0: (<textarea aria-label={sfProjectCopy2.text("/source_7d937e464f90c3443ba2b1c0", {p0: (`${(location.name)}`)})} readOnly value={rawTagText(original)} className="mt-1 w-full rounded border border-border bg-bg-base p-2" />)}} /></label>
     <label className="block text-xs"><SfProjectMessage id="/source_abb6380a693c4c1a0a3226ab" params={{p0: (<textarea aria-label={sfProjectCopy2.text("/source_a6f936aebfbfc898bca7cdaf", {p0: (`${(location.name)}`)})} value={draft} disabled={busy}
         onChange={event => setDraft(event.target.value)} className="mt-1 w-full rounded border border-border bg-bg-base p-2" />)}} /></label>

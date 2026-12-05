@@ -1,0 +1,1317 @@
+{
+  "schema": "storyforge.i18n.rendered-helper-and-initial-copy.v1",
+  "baseCommit": "9c607930a58857999f6a6f7fc1769b069bcfcc9a",
+  "sourceState": "working-copy-content-hashes",
+  "scope": "Project-owned rendered text and initial fixed form text; source-index proof, not whole-project or release acceptance.",
+  "master": {
+    "file": "i18n/translations.json",
+    "sha256": "6b15c77da3dc7520a4ee79a8abdede2e72368c36847403fd73df5983559cf8c0",
+    "masterRows": 77577,
+    "previousRowsPreserved": 77575,
+    "newRows": 2,
+    "preservedRuntimeCells": 507576,
+    "addedRuntimeCells": 162,
+    "hosts": {
+      "project-copy": 54419,
+      "project-copy-player": 30204
+    }
+  },
+  "categories": {
+    "scalarHelperReaders": 87,
+    "nestedRenderedExpressionReaders": 577,
+    "narrativeMetadataReaders": 103,
+    "fixedInitialTextReaders": 24,
+    "generationModeMetadataReaders": 4
+  },
+  "verification": {
+    "readerDelta": 795,
+    "sourceKeys": 648,
+    "sixLocaleReads": 3888,
+    "sourceTranslationComparisons": 3240,
+    "sourceTranslationIssues": 0,
+    "protectedConditionRecords": 18957,
+    "nonTranslationCallSites": 18227,
+    "reviewedRenderingOnlyConditionChanges": [
+      {
+        "file": "src/components/extensions/PluginAITasks.tsx",
+        "operator": "??",
+        "index": "status",
+        "dictionaryKeys": [
+          "awaiting_confirmation",
+          "completed",
+          "paused",
+          "cancelled",
+          "failed",
+          "running"
+        ],
+        "originalLiteralMatches": 7,
+        "resourceKeys": [
+          "/source_e90dc4ecfa880241f57b8acc",
+          "/source_d91004e5dddcc3c956e39b25",
+          "/source_66b0fa12f6f0bcb22abe382d",
+          "/source_b6719689189554a458cc745a",
+          "/source_772d834db49ccda1adb7a8b4",
+          "/source_8f92757ece6bfabcc5366eb0",
+          "/source_8fb3a3261b4386457f8adef2"
+        ],
+        "allSixValuesNonempty": true
+      }
+    ],
+    "newLanguageSubscriptions": 25,
+    "directNonJsxCallsOfNewSubscribers": 0,
+    "focusedUiCases": 11,
+    "appTypes": "passed before final4metadata reads; strict new-test graph checks final outline component",
+    "newTestTypes": "passed",
+    "targetedLint": "passed",
+    "noRealModelCalls": true,
+    "noForegroundBrowser": true,
+    "noNewBuild": true
+  },
+  "sourceReconciliation": {
+    "files": 26352,
+    "technicalReaders": 37643,
+    "rawReviewOccurrences": 40799,
+    "sourceRowsNotInMaster": 0,
+    "sourceRowsMissingTranslationCells": 0,
+    "uncollectedHanSpans": 0,
+    "parseErrors": 0,
+    "retainedTokenProof": "tests/fixtures/i18n/source-token-revalidation-20261205-display-functions.json"
+  },
+  "invariants": {
+    "onlyMasterEditable": true,
+    "allPreviousRowsPreserved": true,
+    "existingRuntimeCellsPreserved": true,
+    "machineIdentitiesAndControlFlowPreserved": true,
+    "inputLanguageDetectionAdded": false,
+    "editedOrSavedAuthorContentRewritten": false,
+    "editTrackingAdded": false,
+    "defaultTextInitializedOnly": true,
+    "readinessUnchangedFalse": true
+  },
+  "sourceFiles": [
+    {
+      "file": "src/components/ai-town/AiTownPanel.tsx",
+      "before": "928e4e9089e7ec7a5fe18e49f5b1bae7ba6eaf9c23eb5d0d8926decd208bf8be",
+      "after": "d7dad2a07d05234d3108f79af0670cd913ad7eb70680f0d4ca7ccf4c2d81e06c",
+      "readerDelta": 7,
+      "protectedConditions": 187,
+      "nonTranslationCallSites": 166
+    },
+    {
+      "file": "src/components/ai-town/AuthorSettings.tsx",
+      "before": "5740087268472aceeda35883844f17711540f31f3a133a297ef88bee0ad908a5",
+      "after": "09104d4694dfca70cbfee0b6fac2a28a068f3e7433d193831f7892e4a797898a",
+      "readerDelta": 3,
+      "protectedConditions": 19,
+      "nonTranslationCallSites": 28
+    },
+    {
+      "file": "src/components/avg/AssemblyWorkbench.tsx",
+      "before": "477eec8c6e92462abfe0098204cb66a111e5da0a19754aa3616bfc2e350ae3eb",
+      "after": "72c97d3f50a3c5825f8186e89b6dabe8ca07f74209e54a4d091e70384ec3ec9c",
+      "readerDelta": 10,
+      "protectedConditions": 674,
+      "nonTranslationCallSites": 487
+    },
+    {
+      "file": "src/components/avg/HistoricalImagePanel.tsx",
+      "before": "209d6c303391aeb39faa4659cdfbf0603dca5c789afc01cf191abd65e18f256d",
+      "after": "c76792eb0e214259f5d17d372f2da85674f9db1f6961be8cbb38519a90ade98f",
+      "readerDelta": 1,
+      "protectedConditions": 66,
+      "nonTranslationCallSites": 61
+    },
+    {
+      "file": "src/components/avg/ImageProcessingPlanPanel.tsx",
+      "before": "dd4167ae45d7f71d66beeecdefb57623fbba749b3eb4a933eae98aa60811e8b1",
+      "after": "5a4e48b4447c9d8ef6820889f23e282c7333a58895b2684bebc7af87a7442cc3",
+      "readerDelta": 8,
+      "protectedConditions": 134,
+      "nonTranslationCallSites": 94
+    },
+    {
+      "file": "src/components/avg/MediaAssetPreview.tsx",
+      "before": "cd781f0cdccffa10339829059f3b62206f1fb1f618ba7c9249e05f965e74d2d1",
+      "after": "c0301e225978e616647d5742d0b173e0882bce3c40faa75c560c598de809516f",
+      "readerDelta": 1,
+      "protectedConditions": 104,
+      "nonTranslationCallSites": 88
+    },
+    {
+      "file": "src/components/avg/MediaProductionPanel.tsx",
+      "before": "9182c27e945e74a17344dffdac7b2f798f6f8a4fe5bef4ad5bfe6eab85aca67e",
+      "after": "cb67c38a02a60cbbf4beceb36bee34cedd59ca5f30cf6c3641c65e3f8fea9c17",
+      "readerDelta": 6,
+      "protectedConditions": 427,
+      "nonTranslationCallSites": 324
+    },
+    {
+      "file": "src/components/avg/PrototypeReleasePanel.tsx",
+      "before": "48b1461d0732b7f6acfe79d399df586239cb351e1bb659ba3a3cbc9085e59d28",
+      "after": "2a2d1464e4506db84eccad387fe0bab84558f9309685489ae812405702b43828",
+      "readerDelta": 5,
+      "protectedConditions": 33,
+      "nonTranslationCallSites": 87
+    },
+    {
+      "file": "src/components/avg/SoundAuditionPlayer.tsx",
+      "before": "bcbdc165cd634b4e83e4b6416cf437b754989a97380d9c20eb828ee73fe23cb1",
+      "after": "fc284dc09c329262ac30c3e00d25364a220fd49ac0226e19cd4298b0861d29bb",
+      "readerDelta": 4,
+      "protectedConditions": 81,
+      "nonTranslationCallSites": 80
+    },
+    {
+      "file": "src/components/avg/SoundLocalRepairPanel.tsx",
+      "before": "2b18614cc7014672f219b4eb722e7b4e6da1285057d373aa73b16b7329168a12",
+      "after": "df294cb1983cf3aef58925ba73306b9ca01cab3a46ab1bd0236ba446dd4c6506",
+      "readerDelta": 5,
+      "protectedConditions": 105,
+      "nonTranslationCallSites": 83
+    },
+    {
+      "file": "src/components/avg/SoundProductionPanel.tsx",
+      "before": "5e8af9270d0cef453bcfbca857d2e5b2c9ab5b20c64ac2f47f840a1ee6138015",
+      "after": "432a621d4131cafb39f8f298fe9781a51b58236af3ff652f387c1ee22445f440",
+      "readerDelta": 2,
+      "protectedConditions": 86,
+      "nonTranslationCallSites": 57
+    },
+    {
+      "file": "src/components/avg/SoundReviewPanel.tsx",
+      "before": "7b9c557ae8f6d4ffce1e5cecc1acc932b7ef4c95b6a23e0a4d6b5b61ff4afe06",
+      "after": "491bd9a2b24247b56460804e1e2d69238290dddd96f9842d5a6a33069500d164",
+      "readerDelta": 2,
+      "protectedConditions": 140,
+      "nonTranslationCallSites": 102
+    },
+    {
+      "file": "src/components/avg/VisualPlanningPanel.tsx",
+      "before": "3f5479992ca91bed3253db6e905d12bcb1755dd5ca21479d873bedb72febb86d",
+      "after": "98975868335c878f7e8acacc13678b6f2b0c816f0a559bc2bda78b97bfd1934a",
+      "readerDelta": 26,
+      "protectedConditions": 185,
+      "nonTranslationCallSites": 135
+    },
+    {
+      "file": "src/components/avg/VisualPlanningScopeForm.tsx",
+      "before": "88e4af01953e5c26eb9b9ed37a1442c062c47d9bacc969b26563a5e7b1b93780",
+      "after": "57663cd8151a44668bcc4ea98427bb49f0ba3da3ed847466180842233cc81edf",
+      "readerDelta": 8,
+      "protectedConditions": 179,
+      "nonTranslationCallSites": 178
+    },
+    {
+      "file": "src/components/avg/VisualProposalReusePanel.tsx",
+      "before": "50eca43e9f2e468d52b3f7414575944ec71a0df9613f1434e77f6929ea6726e8",
+      "after": "6b7628ed6a9bd7685a2aadf762e646c9e7bb5018852b825adafa0d50aa3c030f",
+      "readerDelta": 1,
+      "protectedConditions": 27,
+      "nonTranslationCallSites": 64
+    },
+    {
+      "file": "src/components/avg/VisualProposalReusePanelV5.tsx",
+      "before": "0e11e7fa5e9f53729ed45554449cbb6004508d433ed75e8eb19217d8b6cf37c8",
+      "after": "681c993c72a6aed34f90d07dd846b45b50226d9782b3d1e1f9bf3091571f72ff",
+      "readerDelta": 1,
+      "protectedConditions": 28,
+      "nonTranslationCallSites": 60
+    },
+    {
+      "file": "src/components/avg/VisualReviewPanel.tsx",
+      "before": "e8c7323ca651e4c4e960ac55f49ef6d853c559097f3e08c37b7c8e08225ffc58",
+      "after": "7c6e9510fa9c1fb04fa29f5bd1f413024c6e6b7571f096bc48e19a7cbc6ba11b",
+      "readerDelta": 5,
+      "protectedConditions": 104,
+      "nonTranslationCallSites": 135
+    },
+    {
+      "file": "src/components/avg/VoiceProductionPanel.tsx",
+      "before": "726cdc11cd2b9116a8e5bee97a79aa5bda9cc8607146e1b2a4af5e6ff7310136",
+      "after": "330cfe996e8b28a255b67fe8e284c2c1cdd60b89d72a77c93334a464a63863aa",
+      "readerDelta": 3,
+      "protectedConditions": 188,
+      "nonTranslationCallSites": 183
+    },
+    {
+      "file": "src/components/avg/VoiceRecoveryPanel.tsx",
+      "before": "02a145952dc7d4db8de274253e6c5f6d0fe8383d1d19b09d78332f25f021ecfc",
+      "after": "9a36ad4185b1c045a9e544810a34a86f0d0e817105f669078880060bcb8c4625",
+      "readerDelta": 2,
+      "protectedConditions": 104,
+      "nonTranslationCallSites": 100
+    },
+    {
+      "file": "src/components/avg/VoiceReviewPanel.tsx",
+      "before": "146fcb73b387becfdcaa563d1346e1be4515b6a26c583b9cd37398f4808b7d10",
+      "after": "7d06d63f01617b7fd48bb63b1cbeaf3a907a74c2022eb17225d64d4519db8833",
+      "readerDelta": 1,
+      "protectedConditions": 136,
+      "nonTranslationCallSites": 91
+    },
+    {
+      "file": "src/components/character-interaction/BuildInspector.tsx",
+      "before": "695ec65818950b090bbce316bd0b2552d97a5c9b562555cf67d3ffe0820ba1e7",
+      "after": "cf3394798d5bd47affc982c1d0bbc7a65db190232b3046fbc196c7884db7ce24",
+      "readerDelta": 1,
+      "protectedConditions": 35,
+      "nonTranslationCallSites": 24
+    },
+    {
+      "file": "src/components/character-interaction/CharacterCardImport.tsx",
+      "before": "c5a8cbb420331366a29be2ef8df19aaae5f8dedf6cda81d66fbe633446cbdca9",
+      "after": "d9b03632c90def26cea7c49c5bf40ae13ee0ef73efb15d2ccd7578a302e9d397",
+      "readerDelta": 2,
+      "protectedConditions": 28,
+      "nonTranslationCallSites": 35
+    },
+    {
+      "file": "src/components/character-interaction/CharacterInteractionPanel.tsx",
+      "before": "90e1b5354f87caf71a877d7ff6f919127f5a3ee8411f8ab35aaba4687f05be9d",
+      "after": "0535545c66dae4b6fa342a4ce1a5c7f17cce98286dd60998c07f218624fa9fa3",
+      "readerDelta": 4,
+      "protectedConditions": 377,
+      "nonTranslationCallSites": 265
+    },
+    {
+      "file": "src/components/character-interaction/ChatMedia.tsx",
+      "before": "018f6674dff66f7c7fe57bb99903b3ddb0aad91baf35a1fbb4cb6c2dba4d09c0",
+      "after": "e7348eb1a864a4a414cd6e057838424adff22487565c10357d9be8669a2621ee",
+      "readerDelta": 3,
+      "protectedConditions": 18,
+      "nonTranslationCallSites": 3
+    },
+    {
+      "file": "src/components/character-interaction/ChatVoiceControls.tsx",
+      "before": "b71c69117e0e60fe337c1780952b2aff0a0c3d9a34e79811a8702efa0bbc72ba",
+      "after": "85b192db933d5ff1316eb78dffe30d10f1e541dc7d9a90bfb3dfd6eefac1a0d1",
+      "readerDelta": 3,
+      "protectedConditions": 32,
+      "nonTranslationCallSites": 10
+    },
+    {
+      "file": "src/components/character-interaction/CommitmentPanel.tsx",
+      "before": "e651076feb51c0f9a9b8187bd929754d70226676ec3d12ee49ea08203231eab4",
+      "after": "ceaf5d22d8b062e965999fbd0e7b468e903aab06807204889ef26f67c9f1c851",
+      "readerDelta": 1,
+      "protectedConditions": 22,
+      "nonTranslationCallSites": 9
+    },
+    {
+      "file": "src/components/character-interaction/Consultation.tsx",
+      "before": "4db830775f9b3bcf80a1d4585fd9038898ee9a12e871ea072df481a93dfdc215",
+      "after": "a59d8520917163e44bf25f095680961dc5cdd1bb059b36790776c15d5b296da4",
+      "readerDelta": 1,
+      "protectedConditions": 125,
+      "nonTranslationCallSites": 89
+    },
+    {
+      "file": "src/components/character-interaction/ConversationScope.tsx",
+      "before": "2af69aacd44e0ce225fc4fc685d9ba437cf4ea5175a6ceb6fb86c57c73f9fa1d",
+      "after": "0396e0b5c25b50bd269403aeca8a6116050b39a60ee0f46d4a2f6489e27fbf1f",
+      "readerDelta": 1,
+      "protectedConditions": 19,
+      "nonTranslationCallSites": 20
+    },
+    {
+      "file": "src/components/character-interaction/ExperiencePackages.tsx",
+      "before": "0f01e6da01a0c814d02832d9faba583419781caa30e65b500d9088ded6622e53",
+      "after": "1bf51f21da52ab15435e8a8168a0495f3c9c99a7213ece010b93d08749ab0198",
+      "readerDelta": 7,
+      "protectedConditions": 71,
+      "nonTranslationCallSites": 59
+    },
+    {
+      "file": "src/components/character-interaction/MemoryPanel.tsx",
+      "before": "8c2c434eef881c80bb4c1b29db0473cb5f9fba3a3846627491ab55438d2f63d2",
+      "after": "ec4c2839d8115041737e54988e137d866b212487dd5551128e5b160f84f893a8",
+      "readerDelta": 3,
+      "protectedConditions": 80,
+      "nonTranslationCallSites": 99
+    },
+    {
+      "file": "src/components/character-interaction/NarrativeContextInspector.tsx",
+      "before": "4cb16340d7cf4bfb7d8580a1f16bf114a223985bb6530d4654c62030372ae40d",
+      "after": "4e38fcaa9305bda4a567a5e712b96f840359b813a4c3f90b3fedbba3e45b0b6a",
+      "readerDelta": 9,
+      "protectedConditions": 62,
+      "nonTranslationCallSites": 60
+    },
+    {
+      "file": "src/components/character-interaction/NarrativeControls.tsx",
+      "before": "88667c05fa2c8e95d7ef280a3d1c3fa5f2ec9b795f60f4b48511831886d4a86a",
+      "after": "10a4b4eaa446888b77bf36687f40f4d0dca9e804586fbb358b26365504224a95",
+      "readerDelta": 12,
+      "protectedConditions": 86,
+      "nonTranslationCallSites": 56
+    },
+    {
+      "file": "src/components/character-interaction/NarrativeHistoryOptions.tsx",
+      "before": "fafd7d9d938b392839f11122d421ce91edefbf2ba92b5113e7591837c9c4c9fd",
+      "after": "49b52ce7995888c2aebf25a4b0ffea70318c147c5f1b17239972e00d74487105",
+      "readerDelta": 1,
+      "protectedConditions": 5,
+      "nonTranslationCallSites": 5
+    },
+    {
+      "file": "src/components/character-interaction/NarrativeMessageRetrieval.tsx",
+      "before": "95d07bda9b57dca20c95f0a7b1fe9f21c2ca723f8619068dcb42c1a8922a91c3",
+      "after": "290ec7150262bf0eac5d9246459aec89c7b881ba74a49f7ad1df86ddec80b983",
+      "readerDelta": 2,
+      "protectedConditions": 3,
+      "nonTranslationCallSites": 0
+    },
+    {
+      "file": "src/components/character-interaction/PrivateCharacters.tsx",
+      "before": "83c3b3521f25343ab414a0367c8f1d63b79a190ada4b8b485b66ae3d775d691b",
+      "after": "c28ae00ab87ed313f885245e8ae22f59f35c555b053c0dce5d1e6796c30be28b",
+      "readerDelta": 2,
+      "protectedConditions": 22,
+      "nonTranslationCallSites": 10
+    },
+    {
+      "file": "src/components/character-interaction/ReleaseStartCard.tsx",
+      "before": "9a6dcb3a5c798e4dee3434451d47db713f64d82f89c7ce55c55abe9fefee06c8",
+      "after": "5abed5f483e1c72b64ee333bb636b31277f1ca2f7b9fbc80653285a463a78bdd",
+      "readerDelta": 2,
+      "protectedConditions": 36,
+      "nonTranslationCallSites": 18
+    },
+    {
+      "file": "src/components/character-interaction/RoleProfiles.tsx",
+      "before": "991326d6376773149ce2deed03c22b97aeb29477cdb89d1047a41c5a07dd87e6",
+      "after": "82af599a78bc3600abefa0c6c1a9a134931ecbd2c8ad62423b06a6379abc4dc5",
+      "readerDelta": 3,
+      "protectedConditions": 120,
+      "nonTranslationCallSites": 115
+    },
+    {
+      "file": "src/components/character-interaction/RunProgress.tsx",
+      "before": "0f0670d2ba81420f6a69d0fa54799eb780751a66c1f1eb54cf6e794875c3cdd1",
+      "after": "e64676f52b5c1c74d899987846fc3d3a5e1b8d9a2f221190aa7a0c13a94ffc46",
+      "readerDelta": 2,
+      "protectedConditions": 16,
+      "nonTranslationCallSites": 25
+    },
+    {
+      "file": "src/components/character-interaction/SituationSelection.tsx",
+      "before": "4d74b398426e424988dd82ecf7f49180c4b6312613d01a73fbfcff041a3ddd78",
+      "after": "75a6f9072fa6c6eff8dc4af4e10589f90b350aa7d0667658895c3b63427fce9a",
+      "readerDelta": 3,
+      "protectedConditions": 43,
+      "nonTranslationCallSites": 37
+    },
+    {
+      "file": "src/components/character-interaction/SourceRunFailure.tsx",
+      "before": "9ed288bbd2b5f0f943b1e44548746e150bbe5d909d73125d58621f5cb1f0d862",
+      "after": "dbb4d403cb3e2413518f1b3cb30d14cf72876e82f3e39be697458b0cedb5dca6",
+      "readerDelta": 2,
+      "protectedConditions": 3,
+      "nonTranslationCallSites": 0
+    },
+    {
+      "file": "src/components/character-interaction/SourceSuggestions.tsx",
+      "before": "83fe81f458c3950b6985d34426e4e42884cbc45d8c2e54d12290e0a5964ddbb6",
+      "after": "e5aa8c4412163562d5350f21e6a82d2f1d5a46951168b699a61040263a12cc67",
+      "readerDelta": 3,
+      "protectedConditions": 73,
+      "nonTranslationCallSites": 53
+    },
+    {
+      "file": "src/components/character-interaction/SourceUnitConfirmation.tsx",
+      "before": "00735db2f040b0aeab8d1c0a098d6ab41fa6195f4ad7cb012cc5460d97c4f8a9",
+      "after": "3d9bee1d60d9d5639af3f76713bf5a6000ade718c75acd98922124efcaba5ce1",
+      "readerDelta": 6,
+      "protectedConditions": 121,
+      "nonTranslationCallSites": 111
+    },
+    {
+      "file": "src/components/character-interaction/SourceUnits.tsx",
+      "before": "671148b451d99870bdc043c796ad477ec87d1a234ce4b519525aa5d14bc0a313",
+      "after": "be406522806d9bf41962f305eee7187dc754f1ce06ba056f08fb67d1e39ee9b0",
+      "readerDelta": 7,
+      "protectedConditions": 145,
+      "nonTranslationCallSites": 118
+    },
+    {
+      "file": "src/components/community/CommercialOperationsPanel.tsx",
+      "before": "30cace88c7c002aaefd6bd52098a7ec1f1a17a2b71dd8c589b6d1a8511da6e7d",
+      "after": "dc5e32c7dd73d858ca1b9234a4d1c4ee72736757ed2ecc69fc4c8e27adc99836",
+      "readerDelta": 2,
+      "protectedConditions": 50,
+      "nonTranslationCallSites": 130
+    },
+    {
+      "file": "src/components/community/CommunityPrototypeGallery.tsx",
+      "before": "a92dd930867323708c6019296e01e7f72239caba4fb1bd950de8246ba5bf502a",
+      "after": "06247070478ee9ee9957f201bc75042fb7756a60e6571e54602b4c3fef2b62a7",
+      "readerDelta": 1,
+      "protectedConditions": 26,
+      "nonTranslationCallSites": 45
+    },
+    {
+      "file": "src/components/community/CommunityReviewPanel.tsx",
+      "before": "22f847665b5ee669c3dd5cc886e66d217583b1427e884613a0ead3f6958f6610",
+      "after": "783cce84cdf3c4891e5f6cfbff91570aa20d8d81aba5787273b283f41dbbf88b",
+      "readerDelta": 1,
+      "protectedConditions": 54,
+      "nonTranslationCallSites": 98
+    },
+    {
+      "file": "src/components/community/CommunitySafetyPanel.tsx",
+      "before": "c2fe64af5c985fa5f4ec03183750b18f391a49ea8c7c128ebdeff577c55a72c0",
+      "after": "523c5d078a5b26072c130fef22f41101cb3fc82d4806fb3e2c0b9dcef6bc6764",
+      "readerDelta": 1,
+      "protectedConditions": 30,
+      "nonTranslationCallSites": 60
+    },
+    {
+      "file": "src/components/community/LfgCenterPanel.tsx",
+      "before": "d3c792fb85a152cd51b05702453a05a206753e634e19869e083cbeceee162bee",
+      "after": "cacade1b463e72a4303a0ba5f59e77d0f610803059eb14b73fabaa0842f20920",
+      "readerDelta": 5,
+      "protectedConditions": 122,
+      "nonTranslationCallSites": 202
+    },
+    {
+      "file": "src/components/community/MarketplacePanel.tsx",
+      "before": "70d14fce739d709f8d364014b4a7c0ef2c38ea3761d08d54615e54488ce0afc4",
+      "after": "4cdc57bd5f5f0b576f00c5de14995d4c1a4f3594333229efe79bd2c5ca766809",
+      "readerDelta": 1,
+      "protectedConditions": 283,
+      "nonTranslationCallSites": 288
+    },
+    {
+      "file": "src/components/cultivation/CultivationProgressPanel.tsx",
+      "before": "ddc1f0d3ffdce63f61486ecd47c477921573180fc9d6f21abd1370d9bc4e9ed2",
+      "after": "11ca506c66b66e8c56e6e88d6bf021d3a36876a89b2e156b0c494bf8bc471d59",
+      "readerDelta": 1,
+      "protectedConditions": 192,
+      "nonTranslationCallSites": 222
+    },
+    {
+      "file": "src/components/data/CloudBackupCard.tsx",
+      "before": "5edbf842a40037def54a087de4942d4b5e47896e19bd330037c175ef7628c69d",
+      "after": "6c2a83b843409aa837c8057d521ed172efb7cac5706c4255c5af3c002984125f",
+      "readerDelta": 2,
+      "protectedConditions": 36,
+      "nonTranslationCallSites": 53
+    },
+    {
+      "file": "src/components/extensions/PluginAITasks.tsx",
+      "before": "9453c71757709eeb9cf5cf1c6cc3f07ff3eebf55ea86b8a30779717ee364c8e8",
+      "after": "8edbcda255e87ee8dc8bf811310f8c48bca38142ee80a6a41d84f01efcecac40",
+      "readerDelta": 8,
+      "protectedConditions": 39,
+      "nonTranslationCallSites": 81
+    },
+    {
+      "file": "src/components/facts/NarrativeAnnotationPanel.tsx",
+      "before": "365f4ec8565d58ec06625f9765b3a37d807e9128cc10d47a28e66ce39a64304d",
+      "after": "6ae14cbabaff2f4070df0710d15a4df9973d33b5bc15f40424210b6b48835dda",
+      "readerDelta": 106,
+      "protectedConditions": 114,
+      "nonTranslationCallSites": 152
+    },
+    {
+      "file": "src/components/facts/WorldConstitutionPanel.tsx",
+      "before": "767198cbd7a813dfefcd27b0b8e958e145a1fa5e51f3a8b7b795aa510b3e9041",
+      "after": "860d7c7f638160da2772875fa490c547e9932ace8e0a1dce3a3227d737668c97",
+      "readerDelta": 3,
+      "protectedConditions": 103,
+      "nonTranslationCallSites": 136
+    },
+    {
+      "file": "src/components/foreshadow/ForeshadowPanel.tsx",
+      "before": "c82399a492bfc19054a3daa69692c79b969cf1b4b8c324a803e66ebe2d15aaa6",
+      "after": "07ae0bf2911f3cee18265751fc21b9cbec8265304a376e8526b4afcc338789d2",
+      "readerDelta": 2,
+      "protectedConditions": 200,
+      "nonTranslationCallSites": 256
+    },
+    {
+      "file": "src/components/geography/AtlasPaintControls.tsx",
+      "before": "d12b363eff062952f3ea61b63c0ae93752b2fdfdef18fa4716d646954a977704",
+      "after": "9cff7f91c62d5b4bb706374d1c6052f825c622560fba842f492a956ee49062db",
+      "readerDelta": 4,
+      "protectedConditions": 131,
+      "nonTranslationCallSites": 156
+    },
+    {
+      "file": "src/components/geography/WorldMapPanel.tsx",
+      "before": "0942294a33f2a167eeac96564a824b166553557f4c87d3029bd66116fe67e208",
+      "after": "891c5f0e3ed06e5b07e35bcbfdcb255005823a6846bef25a0527a43422617b03",
+      "readerDelta": 2,
+      "protectedConditions": 118,
+      "nonTranslationCallSites": 111
+    },
+    {
+      "file": "src/components/geography/WorldMapVoronoi.tsx",
+      "before": "fe2684eb5e0e911ef9369938be55d6226cd47289f9314c076ca668ec7f991155",
+      "after": "6522c260cfda255cece263d496b2cf2d8f3ae5e2c7a1a09a0aa7f5b933bba0dd",
+      "readerDelta": 5,
+      "protectedConditions": 97,
+      "nonTranslationCallSites": 161
+    },
+    {
+      "file": "src/components/items/InventoryPanel.tsx",
+      "before": "ed19740c3be94cc3d52ce9fdeb6d9e54c02cca852ec460ba03bee5c3346cec14",
+      "after": "c2d289f90996ae1b337a721da5c85ce600417b4a4a70870cd7af213e85b02346",
+      "readerDelta": 2,
+      "protectedConditions": 160,
+      "nonTranslationCallSites": 190
+    },
+    {
+      "file": "src/components/location/LocationPanel.tsx",
+      "before": "08655f5851739df788256d2382bf42479472744da5d4090db88d448fb99b23b6",
+      "after": "6881f24ca89b8f53c9b68baa9b6cd415cd0cdbd701f4d21287a8d8e48286598b",
+      "readerDelta": 2,
+      "protectedConditions": 134,
+      "nonTranslationCallSites": 205
+    },
+    {
+      "file": "src/components/longform/WorkCoverCard.tsx",
+      "before": "faec00ccd09dc3dd13351882ddbe496a924fcf8e5272a0a71ec059ec1e7467e9",
+      "after": "82ec44556ce2f4a50ca9bd6540131cc56dacffd3a2c6d64c99aa798271aa8d7a",
+      "readerDelta": 5,
+      "protectedConditions": 136,
+      "nonTranslationCallSites": 142
+    },
+    {
+      "file": "src/components/outline/ChunkedGenerationPanel.tsx",
+      "before": "b6c4593b9f556f88737077c079f4ce9a0b04b8880fc49628433ca081e9adc6b0",
+      "after": "9f518ad54ddf9429f8673b24fbe43df2a0339e7eabc19a15c81936776f74467d",
+      "readerDelta": 1,
+      "protectedConditions": 84,
+      "nonTranslationCallSites": 33
+    },
+    {
+      "file": "src/components/outline/OutlineGenerationRequestPanel.tsx",
+      "before": "41e06c6a795a71e23f3d3f58cc2b41d5e618e214f641ed26ba3d40f2e6e17269",
+      "after": "8b0e29b75e434178f9ad19b2eb3eb965f1db315bb15562a6e69b4ef016031e15",
+      "readerDelta": 8,
+      "protectedConditions": 38,
+      "nonTranslationCallSites": 16
+    },
+    {
+      "file": "src/components/outline/StoryArcPanel.tsx",
+      "before": "403cb486eb6095881d7d843df5ef1c642abd7756ac8a935663984dbd4d2985ca",
+      "after": "a7190c2b038f084aec4bf201685503ffd6316b141ab9d34e5ee35ccd0677e553",
+      "readerDelta": 6,
+      "protectedConditions": 266,
+      "nonTranslationCallSites": 222
+    },
+    {
+      "file": "src/components/project/AnalysisReportViewer.tsx",
+      "before": "2f8dacdad3e67144928028895aaddcbf995436f353fd66e458e617a81b13e99f",
+      "after": "83136cb7dcb4b775e720d64ac7fd22b377e390144d995bbc44274f9b897f7b30",
+      "readerDelta": 2,
+      "protectedConditions": 105,
+      "nonTranslationCallSites": 84
+    },
+    {
+      "file": "src/components/project/ReferenceDeepAnalysisTab.tsx",
+      "before": "3ec9d3e5af9203bbb4e4fe768a6372a566e441c0a2f984f704959f98a86345f2",
+      "after": "dd47ab2a6a1bc4f1df0bb571cd1770c943b394051982d00366b38a717e384dee",
+      "readerDelta": 4,
+      "protectedConditions": 121,
+      "nonTranslationCallSites": 122
+    },
+    {
+      "file": "src/components/project/ReferenceDetailCard.tsx",
+      "before": "df22e7e4e818a01e082a7c6711a48a9651e1fbe101e0621dbec1de348c4c243e",
+      "after": "23589e1161cd700005ddb65bf8b24037e520d9866bfc233729c2898a3f5e6b11",
+      "readerDelta": 1,
+      "protectedConditions": 65,
+      "nonTranslationCallSites": 51
+    },
+    {
+      "file": "src/components/relations/CharacterRelationPanel.tsx",
+      "before": "26e3bb639b5ad07a7996b560da76b8691716d6755127b7523339d7411fb23823",
+      "after": "6f5a2d5ae15ad998f0f888e24b45c8c68dcd652bad67e06074134f62e45c013d",
+      "readerDelta": 2,
+      "protectedConditions": 158,
+      "nonTranslationCallSites": 158
+    },
+    {
+      "file": "src/components/retrieval/RagEntrySelector.tsx",
+      "before": "156fdccf3b4f2fb18bb39542c490df8a1aba06f523c28b31f2d470113ad072cf",
+      "after": "d1ca88a084540cc6c746cb18f918c7bf1a8f16d616fb65146ae2ba025fd175f7",
+      "readerDelta": 3,
+      "protectedConditions": 22,
+      "nonTranslationCallSites": 36
+    },
+    {
+      "file": "src/components/retrieval/RagLibraryPanel.tsx",
+      "before": "ad56daee230fe9d7731fd496ecbbbaa56f3fe441331f5ca1fa2d1c84b85fd70e",
+      "after": "a848e40a4212a91ef36e27626e4868bd983d6f568ffce3d2a603ec2c1d55342b",
+      "readerDelta": 2,
+      "protectedConditions": 32,
+      "nonTranslationCallSites": 93
+    },
+    {
+      "file": "src/components/settings/CreativeReliabilityEvalPanel.tsx",
+      "before": "3dbb101b19fcbcc7f56ff51f3aea3519b0f26def6d3a4bf856a4095aca726109",
+      "after": "b1b45981887cd85426a123305f4f188117a9122a8ee916911fb5cf91918d87b4",
+      "readerDelta": 2,
+      "protectedConditions": 156,
+      "nonTranslationCallSites": 177
+    },
+    {
+      "file": "src/components/settings/HarnessEvalPanel.tsx",
+      "before": "372eac45e9fb0dba3540bebaa4e9bd297bbb5a5c26661b8a40b2de959a176d2f",
+      "after": "64c078a8f2b8eea7d6dfc4ac99ca4167ee897d86885e107988f662ac03cfedfc",
+      "readerDelta": 5,
+      "protectedConditions": 254,
+      "nonTranslationCallSites": 260
+    },
+    {
+      "file": "src/components/settings/RacesGatewayEvalPanel.tsx",
+      "before": "3fdd08a38b27791384e6064d392726916d3d4fc16776f4b70bf3255c4cff7a54",
+      "after": "d8808a1e2ae09f25c3d12748d22bb239896d520ef91ede78f69da70836f458b8",
+      "readerDelta": 1,
+      "protectedConditions": 108,
+      "nonTranslationCallSites": 141
+    },
+    {
+      "file": "src/components/settings/WorkCoverConnection.tsx",
+      "before": "d0f3a1304453e61bb5cdb4752572100f98f9ccd96f26eb8947a8a2ba916cc947",
+      "after": "212efae25aaa39029b4ef5e09944f5fdfc91f9cbe647bd488e64e2eb34ab6a9f",
+      "readerDelta": 1,
+      "protectedConditions": 7,
+      "nonTranslationCallSites": 10
+    },
+    {
+      "file": "src/components/state/StateCardRepair.tsx",
+      "before": "2ace6ad26d8a4ff217e93d0ad794020559ee86f6f1d33587c8e5fb39a6123ac4",
+      "after": "12ad8c7fe07a476c129b3b8c02e6b340dc56e3163e820be89f7318de28f8c2a4",
+      "readerDelta": 2,
+      "protectedConditions": 40,
+      "nonTranslationCallSites": 47
+    },
+    {
+      "file": "src/components/style/StyleLearningPanel.tsx",
+      "before": "128a96d7ff3ce516e71aee18ee9892860f1f4cd2137458f3c5f7345466ef2a23",
+      "after": "7965322f946bec5bd9daeca9f725a6d2dbbea053a6bf482f383ad93a2e6889fa",
+      "readerDelta": 1,
+      "protectedConditions": 43,
+      "nonTranslationCallSites": 60
+    },
+    {
+      "file": "src/components/system/AutoBackupStatusNotice.tsx",
+      "before": "d296b75f03dc4c302c72972156e8f77161744f7ba98a48b3d9b419c4000d71b0",
+      "after": "3d1afb6d362d70819bf17cdcf40f62f39bde14d1006a792ff2d4747b507dc5b0",
+      "readerDelta": 8,
+      "protectedConditions": 48,
+      "nonTranslationCallSites": 34
+    },
+    {
+      "file": "src/components/system/import/CodexImportReviewModal.tsx",
+      "before": "45928483464f366a8ca6e8068b292bd3c7c0a416c8d71cc5d30058c53f8a68eb",
+      "after": "4f807fed494a7b5c46a7f4ae847684a46e06a84fddd775f20af766450640aab9",
+      "readerDelta": 4,
+      "protectedConditions": 49,
+      "nonTranslationCallSites": 56
+    },
+    {
+      "file": "src/components/system/import/ImportConfirmModal.tsx",
+      "before": "4bd6952767d8dfb2055d61474111a4196272b3e549ad82081030138f451772f7",
+      "after": "9ca58e325ac8dfd4cf94115df891f56c21df12348ded428d65cce1203460d5bd",
+      "readerDelta": 13,
+      "protectedConditions": 53,
+      "nonTranslationCallSites": 40
+    },
+    {
+      "file": "src/components/system/import/ImportDocOverview.tsx",
+      "before": "c8cddbb7d45d31f0f349fabfeae2eebba4255ce90bd875392362d5bd3801930d",
+      "after": "5daaa642e41057c4c1ba82519c13f290ee5f8dca86ddb068fdb61f623773ccee",
+      "readerDelta": 4,
+      "protectedConditions": 45,
+      "nonTranslationCallSites": 30
+    },
+    {
+      "file": "src/components/system/import/ImportProgressPanel.tsx",
+      "before": "0da9861abc2fdee75e3408a96b3b1142c11897d427a5f7cbd70531806e9976c3",
+      "after": "5f3176b909c78368020abfbf9ef289a490bff3092a8aac357741622211bb802a",
+      "readerDelta": 1,
+      "protectedConditions": 26,
+      "nonTranslationCallSites": 14
+    },
+    {
+      "file": "src/components/system/import/ImportReportModal.tsx",
+      "before": "eb66d393bca7318af692a5f324d6cd5d2b6e82be99f009f338ca32b94392f965",
+      "after": "f9f7bef98efcb164cefae3739ce0b977c93c4263ea04f089d4260817f3b61f57",
+      "readerDelta": 7,
+      "protectedConditions": 117,
+      "nonTranslationCallSites": 67
+    },
+    {
+      "file": "src/components/text-game/AdventureGamePlayer.tsx",
+      "before": "ab382f691f1cf64ae8acde320a14ca9bd0e93100fb85cb4649a28b2de9ac2bfb",
+      "after": "819e2e582a83d86e54e39517e09743f63f2a8a889b1defa90a31425ba5ac1c81",
+      "readerDelta": 16,
+      "protectedConditions": 614,
+      "nonTranslationCallSites": 509
+    },
+    {
+      "file": "src/components/text-game/AdventureLibrary.tsx",
+      "before": "b394e248383e0538220d76235105625b0e4cfb6689de080ef687edd4b0cac181",
+      "after": "7de6234333d9945b05406e1317657300afaae622dc900baeeb550ad86e78e287",
+      "readerDelta": 1,
+      "protectedConditions": 78,
+      "nonTranslationCallSites": 81
+    },
+    {
+      "file": "src/components/text-game/AvgGamePlayer.tsx",
+      "before": "2baa7c551e8e066fd45cc4a74f32cda4a91c01bb017a0ffd95fa2de7fcf263ee",
+      "after": "173304db5df87453d3b0b9564d2f546304c4a2928869beaadaf955b3d3337941",
+      "readerDelta": 6,
+      "protectedConditions": 426,
+      "nonTranslationCallSites": 301
+    },
+    {
+      "file": "src/components/text-game/TextOpenWorldActorsPanel.tsx",
+      "before": "7d68d84d94966cf6e18c360f19c1447608d4623aec6f7827d4266fa6ee463708",
+      "after": "e69fb8827b3a48a47fccdbcb0a7197a0f9b75426e05141ff37d3bccd9866a0f8",
+      "readerDelta": 2,
+      "protectedConditions": 10,
+      "nonTranslationCallSites": 6
+    },
+    {
+      "file": "src/components/text-game/TextOpenWorldBudgetRecovery.tsx",
+      "before": "45c7aa6ba9e4d2830fbb638bbd6ee9a9f1bebc52224b122a2d97edb896fd822d",
+      "after": "1e4cc7add16896678deceb353e64a74917e5b78dcbfccf63a50f031648caa789",
+      "readerDelta": 1,
+      "protectedConditions": 19,
+      "nonTranslationCallSites": 29
+    },
+    {
+      "file": "src/components/text-game/TextOpenWorldCharacterPanel.tsx",
+      "before": "1840ed5e7b98c5d7dfa85ba7c22c4c28b5104890defd7ebbb1b67268147f19de",
+      "after": "bf7f583a774edc4f8d68da319afaed88ffafed4878651952e205b25cb6fee5be",
+      "readerDelta": 1,
+      "protectedConditions": 32,
+      "nonTranslationCallSites": 14
+    },
+    {
+      "file": "src/components/text-game/TextOpenWorldCombatPanel.tsx",
+      "before": "4b7cb768f624597ba2f4c827090e76e10c3e7ffff1c9a141e4b48ee9f4d5ea30",
+      "after": "bdc2e8bb4248946a1fca146e2c2743d96441824f92a8c55392d32242fb0e3f3b",
+      "readerDelta": 2,
+      "protectedConditions": 132,
+      "nonTranslationCallSites": 58
+    },
+    {
+      "file": "src/components/text-game/TextOpenWorldCraftingEconomyPanel.tsx",
+      "before": "5070bf8a8f3950ffcf55ba6c0403c7c84a95a60a936f327a99533ae484c44251",
+      "after": "acec0870ebbce4ad02cecd4d5f7e4288124242f445ffbaa63019f4a8b0ba1f4a",
+      "readerDelta": 6,
+      "protectedConditions": 303,
+      "nonTranslationCallSites": 178
+    },
+    {
+      "file": "src/components/text-game/TextOpenWorldCreatorArtifactBrowser.tsx",
+      "before": "af6838d4573e2f1a3faffd364ddbdb1a8a3590f91e94f19751c903c84c2b8444",
+      "after": "67a3d0d0d27d8884055f8c8c4db93901ae8b66aa9ea6a33e2677a3040d1c73bd",
+      "readerDelta": 1,
+      "protectedConditions": 182,
+      "nonTranslationCallSites": 147
+    },
+    {
+      "file": "src/components/text-game/TextOpenWorldCreatorArtifactEditor.tsx",
+      "before": "117f32569412632c89e2328cc735c0c99aec263e816f82b692ba95dca3fac2d2",
+      "after": "4ff7f9063b703768e411462ecb04b7a9a73244de8b3d732cdc6d85b54b7e14d3",
+      "readerDelta": 4,
+      "protectedConditions": 237,
+      "nonTranslationCallSites": 263
+    },
+    {
+      "file": "src/components/text-game/TextOpenWorldCreatorBriefStudio.tsx",
+      "before": "89d91b4d87869ad6c2f6c0495efbbbce87b0f5e6f18f7b101f0fdf7aee8a479e",
+      "after": "fe52c3db193e5dfb9c9ea4fc241c0d9868f92ce5c85dd67c3f615b3adf207e71",
+      "readerDelta": 2,
+      "protectedConditions": 143,
+      "nonTranslationCallSites": 159
+    },
+    {
+      "file": "src/components/text-game/TextOpenWorldCreatorMediaStudio.tsx",
+      "before": "e4085fbf43b84d0f3bf0a1a9f6d980aeabf17b244369eae6c0fa21917e76e9e6",
+      "after": "fff9cb9d34a76fab0707bb7181600bcd503b3dd35880124d0b9ac9de4e2aa9d2",
+      "readerDelta": 4,
+      "protectedConditions": 70,
+      "nonTranslationCallSites": 105
+    },
+    {
+      "file": "src/components/text-game/TextOpenWorldCreatorProductionReadiness.tsx",
+      "before": "81bd71575d194e5f505eda072c4c7ef33cd446cfa7a47678786a145262d2eab7",
+      "after": "59a617ab62b10fc797d3ec29b134d64155ff9044c904585ab9d35ea7271c72e1",
+      "readerDelta": 7,
+      "protectedConditions": 126,
+      "nonTranslationCallSites": 88
+    },
+    {
+      "file": "src/components/text-game/TextOpenWorldCreatorProductionStart.tsx",
+      "before": "5bd4be12aa06442a889febae1a3a42b2df58f06bc2369675a0d4d226fb820cc6",
+      "after": "fd3a4955c9c77e120724ecf9a33a866db9563ecfb4eea0afd2519c27c6422f49",
+      "readerDelta": 3,
+      "protectedConditions": 47,
+      "nonTranslationCallSites": 68
+    },
+    {
+      "file": "src/components/text-game/TextOpenWorldCreatorQualityStudio.tsx",
+      "before": "356f32557272ee305cc966b90aafd60cd478cca42cfe51801f9aa809fad9d360",
+      "after": "21b984deb241d12dc615fa214a099fac3ffe887cf762be2216534889d9d9e791",
+      "readerDelta": 16,
+      "protectedConditions": 240,
+      "nonTranslationCallSites": 289
+    },
+    {
+      "file": "src/components/text-game/TextOpenWorldCreatorStudio.tsx",
+      "before": "08de31c2dcaddf0f48bfc10c32aa8d69c0b0ad882f0aa808c5a72388c81c2325",
+      "after": "9064252e967f458498b65e44ffe419916a276b400ded6297b418b4843863285c",
+      "readerDelta": 3,
+      "protectedConditions": 155,
+      "nonTranslationCallSites": 87
+    },
+    {
+      "file": "src/components/text-game/TextOpenWorldExperienceFeedback.tsx",
+      "before": "1c9b4f3324cde9e62cc9d7192c54e627069222fd118beaa205eca17c657841db",
+      "after": "19d4c8efa60bff79b68f71aa1e57dc483162e1d8369a1c33985affc360c878be",
+      "readerDelta": 1,
+      "protectedConditions": 32,
+      "nonTranslationCallSites": 45
+    },
+    {
+      "file": "src/components/text-game/TextOpenWorldLauncher.tsx",
+      "before": "851f53c53c3dc994ef7616ab54681435c8fe79f4e97445b18cc415ea23be9148",
+      "after": "ed562316092060d3e4dbc1d8914199ad4459fe672285312f4dfbff2f2f7e25de",
+      "readerDelta": 8,
+      "protectedConditions": 101,
+      "nonTranslationCallSites": 75
+    },
+    {
+      "file": "src/components/text-game/TextOpenWorldLegacyCompatibilityPlayer.tsx",
+      "before": "cc866e3085a746d2a71b72dcb32ae994708e0a7e0efdb64044ccfe4d58a3d8a7",
+      "after": "f364a74837e377097901e3bf4f65b7ad8e2a3d635880f78cad68cbe759b4fb68",
+      "readerDelta": 2,
+      "protectedConditions": 83,
+      "nonTranslationCallSites": 73
+    },
+    {
+      "file": "src/components/text-game/TextOpenWorldMapPanel.tsx",
+      "before": "8635373ab746cc31e10828b46b0e31707e18e3d5f8012bb8561d966d316d43e2",
+      "after": "2cf7597b63e3daef11fa04adcdc5b65efc210bfbf7bf13f444f9e14b30db6320",
+      "readerDelta": 5,
+      "protectedConditions": 148,
+      "nonTranslationCallSites": 90
+    },
+    {
+      "file": "src/components/text-game/TextOpenWorldQuestLogPanel.tsx",
+      "before": "7d7090320074ab40f2d568507b0f8037a93a8569617770910a13be23fae26467",
+      "after": "7ce9d6f156a36265f18dfcd91d63daf6ec2893240eacbea934e3d8851f2e071b",
+      "readerDelta": 19,
+      "protectedConditions": 166,
+      "nonTranslationCallSites": 93
+    },
+    {
+      "file": "src/components/text-game/TextOpenWorldQuestPackagingPanel.tsx",
+      "before": "aaf39dcd25c94f6eb93f0cb477ed75bd8416b686c6027dfc414b7ecd1ce91ed8",
+      "after": "07e787d4cf7769c660dcb2e3967a5f31a115b46d5151f9383e8548f9fbdf6fe2",
+      "readerDelta": 2,
+      "protectedConditions": 27,
+      "nonTranslationCallSites": 2
+    },
+    {
+      "file": "src/components/text-game/TextOpenWorldResponsibilityOverview.tsx",
+      "before": "dc29a9e6ac8fc26356ad9666c844e0368dc23e8d37a5d55ce07d1e1b00565eb2",
+      "after": "e151f25b7602f66c59acbdc18132a470fb997ff5ca686d7da2d2e9490f69e24c",
+      "readerDelta": 7,
+      "protectedConditions": 28,
+      "nonTranslationCallSites": 33
+    },
+    {
+      "file": "src/components/text-game/TextOpenWorldRuntimeAIStatusPanel.tsx",
+      "before": "90627b7c26525d174e812da1061bfcdd996a7f10e666add0d3ccf68d9d72b0bd",
+      "after": "e872925ecd1925bfc3a5c6c40e485fdc7d8d5536b57058dae90b2f0cb3eb22e3",
+      "readerDelta": 5,
+      "protectedConditions": 18,
+      "nonTranslationCallSites": 6
+    },
+    {
+      "file": "src/components/text-game/TextOpenWorldSaveSettingsPanel.tsx",
+      "before": "16a15c372bd76b3fa1f6e7bd085577f2f48416ccef8f3fda691215f6f93bb37a",
+      "after": "f14bf3e296b556646f1af8ff3d756ca2b63c5870272ea6a97074367312598aab",
+      "readerDelta": 6,
+      "protectedConditions": 147,
+      "nonTranslationCallSites": 134
+    },
+    {
+      "file": "src/components/text-game/TextOpenWorldScenePanel.tsx",
+      "before": "4c0ab6bee33db2f36741f82951cfd67bed918f9d7418bc30a9907709d06b2872",
+      "after": "fe59d68f8c4aea3e2fec33f1b18b8703da8e3d1492ac46180e151d7cc8f70ec0",
+      "readerDelta": 3,
+      "protectedConditions": 202,
+      "nonTranslationCallSites": 163
+    },
+    {
+      "file": "src/components/text-game/TextOpenWorldTutorialCoach.tsx",
+      "before": "fd8b40c45f77df8fb6ef1dbb9a8c11033d59ee153da34713d56b227a731f2676",
+      "after": "cb413c3ee6710e1f0ee0fd7c8e29c1e5ce319dc8a52caebc585c6afc90ea1f0c",
+      "readerDelta": 1,
+      "protectedConditions": 118,
+      "nonTranslationCallSites": 136
+    },
+    {
+      "file": "src/components/text-game/TextOpenWorldVisualReview.tsx",
+      "before": "2b94d711cb13c686a755ba8c5ef7442b1bb1ee55ccf13e16183f24ca5bcf32b5",
+      "after": "7fdc89ca5495750fdfc8bbd1280c57b709343ffa8702265bd43144178999bc80",
+      "readerDelta": 2,
+      "protectedConditions": 53,
+      "nonTranslationCallSites": 65
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgCampaignGuide.tsx",
+      "before": "3d466922061085ddba9544a89b13adee35c3981de90726dc6ee3b94f674bf72f",
+      "after": "74b2bf4a5415126356b37bbeca9174232581eec4e812167b3b63023245b58f3a",
+      "readerDelta": 39,
+      "protectedConditions": 1172,
+      "nonTranslationCallSites": 784
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgNarrationListeningSettings.tsx",
+      "before": "880022946dd61fb9577ebf0e4da6ec630b3fa93010361c3f7b8543ad07754c6c",
+      "after": "2bc3dc3ffa6f54ab4d5fcce45b8a09b556c8a450007455116341159ca8f4346e",
+      "readerDelta": 2,
+      "protectedConditions": 12,
+      "nonTranslationCallSites": 29
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgOnlineRoomPanel.tsx",
+      "before": "4ee1188b2b3e2f9b6b721990f788ebdea1ee23446e4a8a809c61e80a8e97d275",
+      "after": "191e212d3456ae98e30e244c33f82210288aa9b889a1a17364e8bdb6689898ec",
+      "readerDelta": 11,
+      "protectedConditions": 485,
+      "nonTranslationCallSites": 409
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgOpenAudioPanel.tsx",
+      "before": "6b388fd996b753fda013007330178c9b8b28e0bc852c5347ef5b40daa374f9e6",
+      "after": "8314a424dfa81a8ed01af0528e8940a947ea0a64328888690b0ed0ceb6725b48",
+      "readerDelta": 7,
+      "protectedConditions": 229,
+      "nonTranslationCallSites": 296
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgOpenAuthorDiagnostics.tsx",
+      "before": "16f08239a7a1190b0d9a38a07cc18defa4f7b3e50fadaa3cbf385bc3e4661a39",
+      "after": "b3dd0f1166127dcee1090e9d787f71e0b89231bdef35eaae1c412d4184cf5ec6",
+      "readerDelta": 7,
+      "protectedConditions": 36,
+      "nonTranslationCallSites": 60
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgOpenAuthoringEditor.tsx",
+      "before": "cffc355a14270979d65354f2cb0692ea23e380cc314501ffd190ebcfefb11089",
+      "after": "bbc96fa21c7738dfbdcb65f7a0f90cb30aac028f5fd6bb89a3ee638dec195e13",
+      "readerDelta": 1,
+      "protectedConditions": 86,
+      "nonTranslationCallSites": 159
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgOpenBriefPanel.tsx",
+      "before": "9eb135f1c457719d1dd6717aa249940bd9188ffa320ed9d841ac7c7bda65d92f",
+      "after": "08039b5a36d101ad8bc5f180afdf2547792d96e26afa5b997ff0eac7f4d8705e",
+      "readerDelta": 6,
+      "protectedConditions": 70,
+      "nonTranslationCallSites": 84
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgOpenBriefReview.tsx",
+      "before": "c1e0f4055b8454558acb76b429b93a6d0c012fd7cb3a2a841ab75b2a11a36e64",
+      "after": "f5a52949892350c069e996b44769d6ffae45b1062edc72c6b89f84a277a0fd83",
+      "readerDelta": 4,
+      "protectedConditions": 19,
+      "nonTranslationCallSites": 8
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgOpenCommonOraclePanel.tsx",
+      "before": "c7e43587c5a21902c3cdbbd5ace862729250abcbfedca06300273a357419324f",
+      "after": "56c0bbf61869aefba8c5213be27063a99d0dc78e4ec7f1e54ea594759777a5db",
+      "readerDelta": 8,
+      "protectedConditions": 188,
+      "nonTranslationCallSites": 196
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgOpenConsequencePanel.tsx",
+      "before": "b95188c713b08d9d3b2bbebf0b71f5b8f8f697a28917ec09dffb0661307ca3df",
+      "after": "6af3b11abc4c57b8d239c6acca95eaf37fd5df10439d223ed3e7aa4f00958b34",
+      "readerDelta": 1,
+      "protectedConditions": 55,
+      "nonTranslationCallSites": 66
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgOpenConsultationPanel.tsx",
+      "before": "6103f99e8de8a73e387337c6b1182223959a4e304fb1d7ddff1c86e22bc673bb",
+      "after": "cf08a1ea3435e0300d2fb0bf785ed79745dc4445dfd6130fdbd9be942bcbf8ea",
+      "readerDelta": 9,
+      "protectedConditions": 80,
+      "nonTranslationCallSites": 105
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgOpenContentRevision.tsx",
+      "before": "066ce4ec17dfd6408df61f8418eb6c09d6dcdc9ae193a2dd5dc25fa4a75ed1a1",
+      "after": "c580e1954bcea13895711d654cd07b58ce1046bca244d244c2dda5015f9f8695",
+      "readerDelta": 2,
+      "protectedConditions": 100,
+      "nonTranslationCallSites": 139
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgOpenDesignComparison.tsx",
+      "before": "1021f587e3c34998908d0835bc26a0b6d21facd500d2da7a38c6665f9b844f92",
+      "after": "94988dffbabf0ac08c52486dfebcc0665bd454ace40fca6de876a99151b211d1",
+      "readerDelta": 2,
+      "protectedConditions": 7,
+      "nonTranslationCallSites": 9
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgOpenEntityPanel.tsx",
+      "before": "81fdbb2196aa27be7c27bd7edd1e1de02c7d32bf045563824345b0fa099a469e",
+      "after": "86904a3efea0671afa725706e357e4ddddd54be2d833576231268b431f0f51d9",
+      "readerDelta": 4,
+      "protectedConditions": 115,
+      "nonTranslationCallSites": 147
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgOpenHistoricalResponses.tsx",
+      "before": "14c7bde8c18b26cbce62646e20c7db2813dd3b1b29038dea683b1ae68e9cbe3e",
+      "after": "484400f87160b7b528c987462dfe2dbbfdeee883e9ed004ef027b470cd8d3a03",
+      "readerDelta": 2,
+      "protectedConditions": 4,
+      "nonTranslationCallSites": 6
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgOpenHostTable.tsx",
+      "before": "67c3c80a2833440ac4f53d39b57c2b0413726a4c9a93959f114f79c7f7153644",
+      "after": "c05aa1ad5b363998023916b4344ab432519cfe3a17075741d13e42496f86416f",
+      "readerDelta": 6,
+      "protectedConditions": 147,
+      "nonTranslationCallSites": 133
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgOpenIdentityKnowledgePanel.tsx",
+      "before": "091c6d9fc4e2d1dd2edc13f62d7cdcdfad7cad365d19f5e14782764da06ee9a5",
+      "after": "26b0c0d887771dc02a3a7b04e8014654431e1b28f13f39b752e90eb69c35c8f2",
+      "readerDelta": 2,
+      "protectedConditions": 82,
+      "nonTranslationCallSites": 95
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgOpenIntentReview.tsx",
+      "before": "f1f633a64b05e12a693a00d497e7fb468356d85cb72b930363cb63f9a1b6d6c8",
+      "after": "f2fc588d532d73689e03c7db1604adf4d12fc62dd6e9b4eb4f8e2e709e499658",
+      "readerDelta": 5,
+      "protectedConditions": 133,
+      "nonTranslationCallSites": 115
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgOpenManualAction.tsx",
+      "before": "cf11311645266694f1a32b316e5ed256e2c89394f2d6e7a4d0c7398c8c4ea179",
+      "after": "59d120b9787049598244f25bd50dc66456f7463850a5a16b094fb64fd72ae5ad",
+      "readerDelta": 4,
+      "protectedConditions": 53,
+      "nonTranslationCallSites": 76
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgOpenMemoryPanel.tsx",
+      "before": "c7e184d037a5e219700eec190adcb81720ab9f7d986b547e87d946b1c39c3e07",
+      "after": "8842d05d2f1d8f08c719984fc0068850c5676a19c90caea8abfff18fb9daa2c3",
+      "readerDelta": 6,
+      "protectedConditions": 86,
+      "nonTranslationCallSites": 76
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgOpenOriginalResponseHandoff.tsx",
+      "before": "0d7b6642c702299f91094f9d527bb948202e13d1977edbb81f1ac0bec7969275",
+      "after": "a3aa4639971fe8d56d8feebb94fe83eea127d99b8c647e14f30cb6e70e8e68c9",
+      "readerDelta": 1,
+      "protectedConditions": 50,
+      "nonTranslationCallSites": 46
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgOpenPlayTable.tsx",
+      "before": "27baef195ce0bf41dece1c415eaeae3549ea134ba66b28c3a894a2c5d4663fab",
+      "after": "49ed026c1a63a2363d722f4ef091b29804f3b9534aaac434c004df108ea9c904",
+      "readerDelta": 12,
+      "protectedConditions": 368,
+      "nonTranslationCallSites": 344
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgOpenProductionBudgetRevision.tsx",
+      "before": "decd668b621611656dd7638187a83ac98ba9ae5dff104f93dee68c891a990f63",
+      "after": "3e8ea65033a42de9d0398552fb8abb995f15f10d473ea6d868acf6e1dba7cbd9",
+      "readerDelta": 1,
+      "protectedConditions": 44,
+      "nonTranslationCallSites": 86
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgOpenProductionReview.tsx",
+      "before": "8d1d0ceda2fc44d693a711c7d1ca3ba27036889a6c7a183dba675f0c0eb74767",
+      "after": "646e4509b40c202d75f145fa36fde3702e92c96371e2ebba8822437e2c4a3285",
+      "readerDelta": 4,
+      "protectedConditions": 62,
+      "nonTranslationCallSites": 58
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgOpenPublicSituationPanel.tsx",
+      "before": "8838ed3b76aba6ce6146f358ce7125bab2e834136e6675fb2930b369ad102088",
+      "after": "d59c4cc0e2ebc9afb59225c957010c6c0a3cacdc92f8e5091f0453ba1b1a84d4",
+      "readerDelta": 3,
+      "protectedConditions": 70,
+      "nonTranslationCallSites": 95
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgOpenSavePanel.tsx",
+      "before": "6ca73e16aa1a678fae69437878143a30269988080e4ef16d7766c7bf2974da03",
+      "after": "22f203f24edc6f08dcaa7541f950c78ce1874e2e5963a86907d2aa153cdd030b",
+      "readerDelta": 2,
+      "protectedConditions": 16,
+      "nonTranslationCallSites": 34
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx",
+      "before": "450238aaeb290d0501ca4183b2eb4400bc131c2976730eb63a62ad65c49a373f",
+      "after": "74aee39adafc38ad41cb31c5613eb90edb6117b7ef7d302a020dd967f14075df",
+      "readerDelta": 13,
+      "protectedConditions": 203,
+      "nonTranslationCallSites": 233
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgOpenSituationPanel.tsx",
+      "before": "d5f2d6dbcb802f17793abad86f7906b4ec714ec6f587d29ba95c8c9c8ff9e136",
+      "after": "ff2c48ffc6b545e68993eb1b1580c39f76ce4236818fee983f77c873d56f70b1",
+      "readerDelta": 10,
+      "protectedConditions": 118,
+      "nonTranslationCallSites": 147
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgOpenWorldPatchPanel.tsx",
+      "before": "7036e432e0706f113ed8616c6eb305d11bc4dd299bead6d74ca53a1458528ac6",
+      "after": "5afc7903b9fccae7dcdc7cdc6e35cf1fe32414e63c48eef81a0102732685e73d",
+      "readerDelta": 5,
+      "protectedConditions": 60,
+      "nonTranslationCallSites": 73
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgPlayTable.tsx",
+      "before": "a0e924980ad1a3d50e83f2cf1e55a27523c6565faa8d1b91ac5b7a9a370cbdba",
+      "after": "ec1cb9036ba859851d5551fbf94594754e0fc86aeae2cc81466c406bb37de527",
+      "readerDelta": 1,
+      "protectedConditions": 305,
+      "nonTranslationCallSites": 255
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgProductionWizard.tsx",
+      "before": "4be6155bfef92de03f3671ca76373c810af3a9a8c669a1faf2aefc5ad73cff62",
+      "after": "e3d46c6438524d98a554888d187d1794ba1e5e5de92d96fa3d832f62b1e7b303",
+      "readerDelta": 3,
+      "protectedConditions": 133,
+      "nonTranslationCallSites": 118
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgSessionRecap.tsx",
+      "before": "c64429535861b9f8ae3d3e49638eb5e6c3988ddf01265ca538f32bdeaa7d6f61",
+      "after": "3e2587442f9a687751427af338f935ba8ca20af03ffc66bfbe2efb3a0b83e4bc",
+      "readerDelta": 3,
+      "protectedConditions": 31,
+      "nonTranslationCallSites": 20
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgTabletopSurface.tsx",
+      "before": "f56a84557c412194fb9f67f3ea382c1c2134146bab870981aadbafdc1d6f59e5",
+      "after": "06bdab9cc5b8f83f2fe38ecf03c35b090c8bb589b05bcc9ff7a7bc3baa53266b",
+      "readerDelta": 3,
+      "protectedConditions": 46,
+      "nonTranslationCallSites": 31
+    },
+    {
+      "file": "src/components/world-engine/NarrativeCompilationPanel.tsx",
+      "before": "ec47aa3f84ca281e660b404b4f5d457b350872f1f4016e2066c5aad545dba148",
+      "after": "81bab7936d9083648ef33e997ad4ad7cc0cc90221d74425f563306007a585afa",
+      "readerDelta": 4,
+      "protectedConditions": 85,
+      "nonTranslationCallSites": 83
+    },
+    {
+      "file": "src/components/world-engine/NarrativeResourceBrowser.tsx",
+      "before": "435e6de99e64fbdcf29ef39a7fc9749878b81e28032274a0f46814affcf457c5",
+      "after": "32ba9501af16cc6fec9b430f31301585f686fdb3c9671692a55d4d61edb89c00",
+      "readerDelta": 4,
+      "protectedConditions": 83,
+      "nonTranslationCallSites": 102
+    },
+    {
+      "file": "src/components/world-engine/WorldResourceBrowser.tsx",
+      "before": "9dcf4f1c4677f8c8fbf32a3043b07f26aa09d316ba008f6a2e2b4702b851fbcc",
+      "after": "7d61a1cd6aa27e9c362e2f02f5e488e9c623687b4b744bb0a70c85b0df967a2d",
+      "readerDelta": 2,
+      "protectedConditions": 73,
+      "nonTranslationCallSites": 113
+    },
+    {
+      "file": "src/pages/AphelionPage.tsx",
+      "before": "9123136ca473bcb0ea45dab79a2e412de993dab9eaf1e2bfdf9328e7fb4e440b",
+      "after": "d9b3c23d10ebb6cd4d217a9cc128709831d34fb4f47314676d0df57187debcba",
+      "readerDelta": 6,
+      "protectedConditions": 139,
+      "nonTranslationCallSites": 163
+    },
+    {
+      "file": "src/pages/AvgPage.tsx",
+      "before": "4f5aae18380b635d8ba47e2c912ed7d431a26f7c731559402db6da870be538b7",
+      "after": "bea32a8b6e0f6717ec05d4bd83c2718c08792d10e54c803766a0a9a87b37b5ab",
+      "readerDelta": 1,
+      "protectedConditions": 209,
+      "nonTranslationCallSites": 257
+    },
+    {
+      "file": "src/pages/TextGameDevelopmentPage.tsx",
+      "before": "c50da6a1a82a33c7617b9e15e725a19257c7801a8c7ab94f5f61b3259f753080",
+      "after": "cb188e16782e3350759cf84f9f88b0edd49511ebd063b688bd440686692f3a7e",
+      "readerDelta": 2,
+      "protectedConditions": 149,
+      "nonTranslationCallSites": 134
+    },
+    {
+      "file": "src/pages/TidemarkEchoPage.tsx",
+      "before": "7ed15ef23ad7cbeb52098fcb41c8a4c480fe9467c87f0ac902284cb6eec05b77",
+      "after": "9e8a105880162c567842670d8ff1643f571201c6631bf7ea1da8e2e317ca3f6a",
+      "readerDelta": 9,
+      "protectedConditions": 251,
+      "nonTranslationCallSites": 274
+    },
+    {
+      "file": "src/pages/TidemarkPage.tsx",
+      "before": "d116ef181ce05606d777fbf926c39bb1047e2efeb4d55595828e66d29270ced9",
+      "after": "d847c78bce92218b668a2d6225204be5e29c067715f4752c43d87ad31cc3e88b",
+      "readerDelta": 10,
+      "protectedConditions": 217,
+      "nonTranslationCallSites": 289
+    },
+    {
+      "file": "src/pages/TtrpgPage.tsx",
+      "before": "7db90d1c042408d766a6576bd05cc9b591dd2038ae394231c54a91eb4147137a",
+      "after": "eeac4b87befaa5f4ace6f210ea8b38173285824c4ece3f2287b5df70cf260eef",
+      "readerDelta": 1,
+      "protectedConditions": 369,
+      "nonTranslationCallSites": 387
+    },
+    {
+      "file": "src/pages/WorkspacePage.tsx",
+      "before": "58b8d4a090e6c4e086573221d4323f308328b1f9a00a3000415263fa21f6b5c8",
+      "after": "7d793d53d1b9af0a86e5ef8e8b2e874e2825e6015c3cfd3f0c2d0a6427fe7980",
+      "readerDelta": 19,
+      "protectedConditions": 369,
+      "nonTranslationCallSites": 333
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -69,7 +70,7 @@ const statusLabel:Record<string,string>={cancelled:sfDisplayCopy.text("/source_6
     {read?.options.map(option=><article key={option.artifactKey} aria-label={sfProjectCopy2.text("/source_e56c2b222a030f61dce8b449", {p0: (`${(label(option.artifactKey))}`)})}>
       <p>{label(option.artifactKey)}</p>
       {option.available?<>
-        <details><summary><SfProjectMessage id="/source_16bf851bfdeff101ac8080d1" /></summary><p><SfProjectMessage id="/source_a2621a949616c06deab07b74" params={{p0: (option.authorEdited?'（含人工修改）':'')}} /></p><DesignPreview value={option.payload} {...{subjectName,outputName}}/><p><SfProjectMessage id="/source_61109bd14d2a6f15671ca6e2" /></p><DesignPreview value={option.modelPayload} {...{subjectName,outputName}}/></details>
+        <details><summary><SfProjectMessage id="/source_16bf851bfdeff101ac8080d1" /></summary><p><SfProjectMessage id="/source_a2621a949616c06deab07b74" params={{p0: (option.authorEdited?getSfHelperCopy().text("/source_aafb1b3b1820707bea24e3f2"):'')}} /></p><DesignPreview value={option.payload} {...{subjectName,outputName}}/><p><SfProjectMessage id="/source_61109bd14d2a6f15671ca6e2" /></p><DesignPreview value={option.modelPayload} {...{subjectName,outputName}}/></details>
         <label><SfProjectMessage id="/source_278796dd1053f120cdeac48b" params={{p0: (<input type="checkbox" disabled={disabled} checked={choices.some(c=>selectionKey([c])===selectionKey([option.selection]))} onChange={e=>{
           setChoices(old=>[...old.filter(c=>c.artifact.artifactKey!==option.artifactKey),...(e.target.checked?[option.selection]:[])])
         }}/>), p1: (label(option.artifactKey))}} /></label>

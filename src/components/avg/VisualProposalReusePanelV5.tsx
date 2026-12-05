@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -56,7 +57,7 @@ const statusLabel:Record<string,string>={cancelled:sfDisplayCopy.text("/source_6
       <p>{label(option.artifactKey)}</p>
       {option.available?<>
         <details><summary><SfProjectMessage id="/source_9d819694f59d36f0aaedc6ea" /></summary>
-          <h6><SfProjectMessage id="/source_474b018cb9d8d7e1d6473980" params={{p0: (option.authorEdited?'（经过人工修改）':'')}} /></h6><pre>{JSON.stringify(option.payload,null,2)}</pre>
+          <h6><SfProjectMessage id="/source_474b018cb9d8d7e1d6473980" params={{p0: (option.authorEdited?getSfHelperCopy().text("/source_96c1e1f7ad8e643ba1a57483"):'')}} /></h6><pre>{JSON.stringify(option.payload,null,2)}</pre>
           <h6><SfProjectMessage id="/source_ab096ab8eb5802b42627fce4" /></h6><pre>{JSON.stringify(option.modelPayload,null,2)}</pre>
         </details>
         <label><SfProjectMessage id="/source_869f7a7f7d38052f7fd0bc8c" params={{p0: (<input type="checkbox" disabled={disabled} checked={choices.some(c=>key([c])===key([option.selection]))} onChange={e=>{

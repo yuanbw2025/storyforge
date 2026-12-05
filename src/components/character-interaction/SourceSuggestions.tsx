@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
@@ -78,7 +79,7 @@ const CAUTIONS = {ordinary: sfDisplayCopy.text("/source_f2338300334d681df431c8f6
       <button type="button" className="lf-action" disabled={busy} onClick={() => void act(async () => undefined)}><SfProjectMessage id="/source_3bd8cdc62bab1126e7f0e785" /></button>
     </div>}
     {view?.status === 'stale' && <p role="status"><SfProjectMessage id="/source_e265b56580b412c15bbba3b5" /></p>}
-    {view?.result && <p><SfProjectMessage id="/source_f3cbabe6bbc3298101363171" params={{p0: (view.context?.perspective ? `${props.actors.find(row => row.key === view.context?.perspective?.actorKey)?.label ?? '历史角色'}当时已知的所选资料` : '作者完整审查的所选资料')}} /></p>}
+    {view?.result && <p><SfProjectMessage id="/source_f3cbabe6bbc3298101363171" params={{p0: (view.context?.perspective ? getSfHelperCopy().text("/source_adbdc7f07ae8d58551dd1c29",{p0:(`${(props.actors.find(row => row.key === view.context?.perspective?.actorKey)?.label ?? getSfHelperCopy().text("/source_0a37acf67103c9e33074ab93"))}`)}) : getSfHelperCopy().text("/source_fb93dd35b756a7feda78fbb8"))}} /></p>}
     {view?.status === 'cancelled' && <p><SfProjectMessage id="/source_d8c81b284997051b56b9eaa0" /></p>}
     {view?.failure && <SourceRunFailure failure={view.failure} pending={view.status === 'pending'}/>}
     {view?.status === 'blocked' && !view.result && !view.failure && <p><SfProjectMessage id="/source_680b48ff7ecda51f5b74432c" /></p>}

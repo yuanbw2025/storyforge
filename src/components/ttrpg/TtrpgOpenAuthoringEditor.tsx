@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -70,7 +71,7 @@ export default function TtrpgOpenAuthoringEditor({ value, onChange, releaseBase 
   return <section className="md:col-span-2 ttrpg-open-authoring-editor" data-testid="ttrpg-open-authoring-editor">
     <h4><SfProjectMessage id="/source_b288ef9fe50dd99c1e2b123a" /></h4>
     <p><SfProjectMessage id="/source_f1fb76da0c917f10f2105b6f" /></p>
-    <p><SfProjectMessage id="/source_b7622614a81c5b02b38d497b" params={{p0: (value.situationTemplates.length), p1: (value.pressure.clocks.length), p2: (value.factPolicy.length), p3: (value.factPolicy.some(item => !item.authorConfirmed) && '仍有事实等待本人确认。')}} /></p>
+    <p><SfProjectMessage id="/source_b7622614a81c5b02b38d497b" params={{p0: (value.situationTemplates.length), p1: (value.pressure.clocks.length), p2: (value.factPolicy.length), p3: (value.factPolicy.some(item => !item.authorConfirmed) && getSfHelperCopy().text("/source_d84f12b50c469e06cbea5604"))}} /></p>
     {releaseBase && <details><summary><SfProjectMessage id="/source_fa8d7a0dceee31d1a218dbe7" /></summary>
       <p><SfProjectMessage id="/source_fc7d522303d07f8b2c931b02" /></p>
       <button type="button" disabled={pending || reading || baseLoading} onClick={() => {

@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import {useState} from 'react'
@@ -30,7 +31,7 @@ export default function ReleaseStartCard({item, disabled, onStart}: {
         <p className="my-2"><SfProjectMessage id="/source_1f60edee3c66471320e1880c" /></p>
         {item.manifest.interaction.chatCardCredits.characters.map(credit => <div key={credit.participantKey} className="my-2 break-words">
           <strong>{item.manifest!.interaction.profiles.find(profile => profile.participantKey === credit.participantKey)?.name}</strong>
-          <p><SfProjectMessage id="/source_a0540d476004be637134faa5" params={{p0: (credit.creator || '未提供'), p1: (credit.characterVersion || '未提供')}} /></p>
+          <p><SfProjectMessage id="/source_a0540d476004be637134faa5" params={{p0: (credit.creator || getSfHelperCopy().text("/source_756762e293f2aaffb9590f45")), p1: (credit.characterVersion || getSfHelperCopy().text("/source_756762e293f2aaffb9590f45"))}} /></p>
           <p className="break-all text-xs"><SfProjectMessage id="/source_fa1fe4958a1be9fd6ec3a358" params={{p0: (credit.cardContentHash)}} /></p>
         </div>)}
       </details>}

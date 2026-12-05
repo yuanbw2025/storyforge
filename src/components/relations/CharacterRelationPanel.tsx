@@ -1,3 +1,5 @@
+import {getProjectCopy as getSfHelperCopy2} from "../../i18n/project-copy-browser"
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectCopy as useSfProjectCopy3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage3, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
@@ -284,7 +286,7 @@ function ScopedCharacterRelationPanel({ project, worldGroupId, initialRelationId
   }
 
   const getCharacterName = (id: number) => {
-    return projectCharacters.find((c) => c.id === id)?.name || `角色#${id}`
+    return projectCharacters.find((c) => c.id === id)?.name || getSfHelperCopy().text("/source_5d4e2974e0f6a3abf7248bd9",{p0:(`${(id)}`)})
   }
 
   return (
@@ -358,7 +360,7 @@ function ScopedCharacterRelationPanel({ project, worldGroupId, initialRelationId
           {extractedRelations.length > 0 && (
             <>
               <div className="text-xs text-text-muted"><SfProjectMessage id="/source_953df98b66a143d186039639" params={{p0: (extractedRelations.length), p1: (extractedRelations.filter(r => r.isDuplicate).length > 0 &&
-                  `其中 ${extractedRelations.filter(r => r.isDuplicate).length} 条与已有关系重复。`)}} /></div>
+                  getSfHelperCopy2().text("/source_0e79e484b273bd974fa3751b",{p0:(`${(extractedRelations.filter(r => r.isDuplicate).length)}`)}))}} /></div>
               <div className="max-h-[300px] overflow-y-auto space-y-2">
                 {extractedRelations.map((rel, i) => {
                   const fromName = projectCharacters.find(c => c.id === rel.fromCharacterId)?.name || rel.char1

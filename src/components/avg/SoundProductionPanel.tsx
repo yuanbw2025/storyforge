@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useState, type ComponentProps } from 'react'
@@ -62,7 +63,7 @@ export default function SoundProductionPanel({ scope, view, disabled, canAdopt, 
       disabled={disabled || reviewPending || generating || !visible || pendingBrief} canAdopt={canAdopt && enabled} compiled={!!compiled} declaration={declaration}
       onPending={setPlanPending} onAction={onAction} onReload={onReload}/>}
     {templates.map(t => { const raw = accepted(`avg.sound.raw.${t.requirementKey}`); return <article key={t.requirementKey} className="avg-assembly-candidate" aria-label={sfProjectCopy2.text("/source_9fc2993079a00afd12950abf", {p0: (`${(t.requirementKey)}`)})}>
-      <h5>{t.purpose}</h5><p><SfProjectMessage id="/source_99e4354a55338981a8157f22" params={{p0: (t.channel), p1: (t.cue.phase), p2: (t.cue.volume), p3: (t.cue.loop ? '循环' : '一次'), p4: (t.cue.beatKey)}} /></p>
+      <h5>{t.purpose}</h5><p><SfProjectMessage id="/source_99e4354a55338981a8157f22" params={{p0: (t.channel), p1: (t.cue.phase), p2: (t.cue.volume), p3: (t.cue.loop ? getSfHelperCopy().text("/source_ad3221dd6681f3f5706ce6ef") : getSfHelperCopy().text("/source_d736c7e459521de9cfa48a59")), p4: (t.cue.beatKey)}} /></p>
       {raw ? <><button className="lf-action" disabled={generating || planPending || reviewPending} onClick={() => setExpanded(expanded === t.requirementKey ? '' : t.requirementKey)}>{processingRequired(t.requirementKey) || accepted(`avg.sound.processed.${t.requirementKey}`) ? <SfProjectMessage2 id="/source_61a35624132b3c8a89ca2fe6" /> : <SfProjectMessage2 id="/source_7be720315521cd3904d72297" />}</button>
         {!generating && expanded === t.requirementKey && <SoundCandidate scope={scope} productionId={productionId} raw={raw}
           processed={accepted(`avg.sound.processed.${t.requirementKey}`)} processingRequired={processingRequired(t.requirementKey)}

@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
@@ -264,8 +265,8 @@ const STATUS_LABEL: Record<ReferenceAnalysisRun['status'], string> = {
 
   return (
     <div className="space-y-4">
-      <div className="bg-bg-elevated rounded-lg p-3 text-xs text-text-muted leading-relaxed"><SfProjectMessage id="/source_b77ba6d8173c985d35cac6b1" params={{p0: (<Microscope className="w-4 h-4 inline mr-1.5 text-accent" />), p1: (isHistorical ? '从历史背景、制度、日常生活、物质文化与称谓中提炼可追溯方法论。'
-          : '从叙事、结构、节奏、人物、冲突、伏笔、文笔与世界观中提炼方法论。')}} /></div>
+      <div className="bg-bg-elevated rounded-lg p-3 text-xs text-text-muted leading-relaxed"><SfProjectMessage id="/source_b77ba6d8173c985d35cac6b1" params={{p0: (<Microscope className="w-4 h-4 inline mr-1.5 text-accent" />), p1: (isHistorical ? getSfHelperCopy().text("/source_99ccb50acf1ad46c49feb19f")
+          : getSfHelperCopy().text("/source_fc96f1c80ee64fb58e6c5b55"))}} /></div>
 
       <div className="grid gap-3 md:grid-cols-[1fr_1fr] bg-bg-elevated/60 border border-border rounded-lg p-3">
         <div className="space-y-2">
@@ -314,7 +315,7 @@ const STATUS_LABEL: Record<ReferenceAnalysisRun['status'], string> = {
                 className={`w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded border text-xs ${
                   selectedRunId === run.id ? 'border-accent/50 bg-accent/10' : 'border-border hover:bg-bg-hover'
                 }`}>
-                <span className="text-text-primary"><SfProjectMessage id="/source_786cd28ff5ba93e9fee33d13" params={{p0: (run.version), p1: (run.depth === 'deep' ? '深层' : '浅层'), p2: (run.sourceFilename)}} /></span>
+                <span className="text-text-primary"><SfProjectMessage id="/source_786cd28ff5ba93e9fee33d13" params={{p0: (run.version), p1: (run.depth === 'deep' ? getSfHelperCopy().text("/source_d94c1ab9bb5845d0906fa358") : getSfHelperCopy().text("/source_ee59c2bb4b341e728added36")), p2: (run.sourceFilename)}} /></span>
                 <span className={run.status === 'active' ? 'text-green-400' : run.status === 'ready' ? 'text-amber-400' : 'text-text-muted'}>
                   {STATUS_LABEL[run.status]}
                 </span>

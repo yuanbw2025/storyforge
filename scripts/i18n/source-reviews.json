@@ -22147,7 +22147,7 @@
     },
     {
       "file": "src/components/system/AutoBackupStatusNotice.tsx",
-      "contentHash": "d296b75f03dc4c302c72972156e8f77161744f7ba98a48b3d9b419c4000d71b0",
+      "contentHash": "3d1afb6d362d70819bf17cdcf40f62f39bde14d1006a792ff2d4747b507dc5b0",
       "literalHash": "8150898dd06ae5f12f2897a218273c701915ffb3e6e531d06d327b76858c229c",
       "count": 1,
       "category": "machine-contract",
@@ -22172,12 +22172,16 @@
         {
           "path": "tests/fixtures/i18n/source-token-revalidation-20261205-ui-integration.json",
           "sha256": "41a9338c3ba62010b880e3b8fc30d18ecf269763861a73bf1f66c3c42c7576f2"
+        },
+        {
+          "path": "tests/fixtures/i18n/source-token-revalidation-20261205-display-functions.json",
+          "sha256": "bc30cde92eb60a55b504a54001aab2d93e01fc30e09156c01fc1b09c91bb1e43"
         }
       ]
     },
     {
       "file": "src/components/system/AutoBackupStatusNotice.tsx",
-      "contentHash": "d296b75f03dc4c302c72972156e8f77161744f7ba98a48b3d9b419c4000d71b0",
+      "contentHash": "3d1afb6d362d70819bf17cdcf40f62f39bde14d1006a792ff2d4747b507dc5b0",
       "literalHash": "be11b33c8307b8e2736baf13fb95c014f2856c2ea29563f30b32051eca674138",
       "count": 1,
       "category": "machine-contract",
@@ -22202,6 +22206,10 @@
         {
           "path": "tests/fixtures/i18n/source-token-revalidation-20261205-ui-integration.json",
           "sha256": "41a9338c3ba62010b880e3b8fc30d18ecf269763861a73bf1f66c3c42c7576f2"
+        },
+        {
+          "path": "tests/fixtures/i18n/source-token-revalidation-20261205-display-functions.json",
+          "sha256": "bc30cde92eb60a55b504a54001aab2d93e01fc30e09156c01fc1b09c91bb1e43"
         }
       ]
     },
@@ -22655,7 +22663,7 @@
     },
     {
       "file": "src/pages/TtrpgPage.tsx",
-      "contentHash": "7db90d1c042408d766a6576bd05cc9b591dd2038ae394231c54a91eb4147137a",
+      "contentHash": "eeac4b87befaa5f4ace6f210ea8b38173285824c4ece3f2287b5df70cf260eef",
       "literalHash": "b59b8c4ce3cd7d29699cd4a2be32911db218893417f66252e3e095233fbecf47",
       "count": 1,
       "category": "machine-contract",
@@ -22692,12 +22700,16 @@
         {
           "path": "tests/fixtures/i18n/source-token-revalidation-20261205-ui-integration.json",
           "sha256": "41a9338c3ba62010b880e3b8fc30d18ecf269763861a73bf1f66c3c42c7576f2"
+        },
+        {
+          "path": "tests/fixtures/i18n/source-token-revalidation-20261205-display-functions.json",
+          "sha256": "bc30cde92eb60a55b504a54001aab2d93e01fc30e09156c01fc1b09c91bb1e43"
         }
       ]
     },
     {
       "file": "src/pages/TtrpgPage.tsx",
-      "contentHash": "7db90d1c042408d766a6576bd05cc9b591dd2038ae394231c54a91eb4147137a",
+      "contentHash": "eeac4b87befaa5f4ace6f210ea8b38173285824c4ece3f2287b5df70cf260eef",
       "literalHash": "89cbf08fdefb8bf282ede15731791e59d4503a6622284479286b2f8a8d8b3a76",
       "count": 1,
       "category": "machine-contract",
@@ -22734,6 +22746,10 @@
         {
           "path": "tests/fixtures/i18n/source-token-revalidation-20261205-ui-integration.json",
           "sha256": "41a9338c3ba62010b880e3b8fc30d18ecf269763861a73bf1f66c3c42c7576f2"
+        },
+        {
+          "path": "tests/fixtures/i18n/source-token-revalidation-20261205-display-functions.json",
+          "sha256": "bc30cde92eb60a55b504a54001aab2d93e01fc30e09156c01fc1b09c91bb1e43"
         }
       ]
     },
@@ -23085,7 +23101,7 @@
     },
     {
       "file": "src/components/text-game/TextOpenWorldSaveSettingsPanel.tsx",
-      "contentHash": "16a15c372bd76b3fa1f6e7bd085577f2f48416ccef8f3fda691215f6f93bb37a",
+      "contentHash": "f14bf3e296b556646f1af8ff3d756ca2b63c5870272ea6a97074367312598aab",
       "literalHash": "1020b5fe614bb9b8b33437390ae77a5030eb34ad0c76c2e76e0376be8f5ac750",
       "count": 1,
       "category": "machine-contract",
@@ -23114,12 +23130,16 @@
         {
           "path": "tests/fixtures/i18n/source-token-revalidation-20261205-ui-integration.json",
           "sha256": "41a9338c3ba62010b880e3b8fc30d18ecf269763861a73bf1f66c3c42c7576f2"
+        },
+        {
+          "path": "tests/fixtures/i18n/source-token-revalidation-20261205-display-functions.json",
+          "sha256": "bc30cde92eb60a55b504a54001aab2d93e01fc30e09156c01fc1b09c91bb1e43"
         }
       ]
     },
     {
       "file": "src/components/ttrpg/TtrpgOpenProductionReview.tsx",
-      "contentHash": "8d1d0ceda2fc44d693a711c7d1ca3ba27036889a6c7a183dba675f0c0eb74767",
+      "contentHash": "646e4509b40c202d75f145fa36fde3702e92c96371e2ebba8822437e2c4a3285",
       "literalHash": "28f236bf324f315a4a9bd10149400db3ceedcf79954fe3d5f36ce14aea03a895",
       "count": 1,
       "category": "machine-contract",
@@ -23148,6 +23168,10 @@
         {
           "path": "tests/fixtures/i18n/project-feedback-state-retained-review-v1.json",
           "sha256": "c5f7e9fe72ac43c150a28a15975b14aaff02485ef1ee9db8a388b1ae1b453b7e"
+        },
+        {
+          "path": "tests/fixtures/i18n/source-token-revalidation-20261205-display-functions.json",
+          "sha256": "bc30cde92eb60a55b504a54001aab2d93e01fc30e09156c01fc1b09c91bb1e43"
         }
       ]
     },
@@ -23347,7 +23371,7 @@
     },
     {
       "file": "src/pages/AphelionPage.tsx",
-      "contentHash": "9123136ca473bcb0ea45dab79a2e412de993dab9eaf1e2bfdf9328e7fb4e440b",
+      "contentHash": "d9b3c23d10ebb6cd4d217a9cc128709831d34fb4f47314676d0df57187debcba",
       "literalHash": "08f271887ce94707da822d5263bae19d5519cb3614e0daedc4c7ce5dab7473f1",
       "count": 1,
       "category": "machine-contract",
@@ -23372,12 +23396,16 @@
         {
           "path": "tests/fixtures/i18n/source-token-revalidation-20261205-ui-integration.json",
           "sha256": "41a9338c3ba62010b880e3b8fc30d18ecf269763861a73bf1f66c3c42c7576f2"
+        },
+        {
+          "path": "tests/fixtures/i18n/source-token-revalidation-20261205-display-functions.json",
+          "sha256": "bc30cde92eb60a55b504a54001aab2d93e01fc30e09156c01fc1b09c91bb1e43"
         }
       ]
     },
     {
       "file": "src/pages/TidemarkPage.tsx",
-      "contentHash": "d116ef181ce05606d777fbf926c39bb1047e2efeb4d55595828e66d29270ced9",
+      "contentHash": "d847c78bce92218b668a2d6225204be5e29c067715f4752c43d87ad31cc3e88b",
       "literalHash": "08f271887ce94707da822d5263bae19d5519cb3614e0daedc4c7ce5dab7473f1",
       "count": 1,
       "category": "machine-contract",
@@ -23406,6 +23434,10 @@
         {
           "path": "tests/fixtures/i18n/source-token-revalidation-20261205-ui-integration.json",
           "sha256": "41a9338c3ba62010b880e3b8fc30d18ecf269763861a73bf1f66c3c42c7576f2"
+        },
+        {
+          "path": "tests/fixtures/i18n/source-token-revalidation-20261205-display-functions.json",
+          "sha256": "bc30cde92eb60a55b504a54001aab2d93e01fc30e09156c01fc1b09c91bb1e43"
         }
       ]
     },
@@ -23775,7 +23807,7 @@
     },
     {
       "file": "src/components/ttrpg/TtrpgProductionWizard.tsx",
-      "contentHash": "4be6155bfef92de03f3671ca76373c810af3a9a8c669a1faf2aefc5ad73cff62",
+      "contentHash": "e3d46c6438524d98a554888d187d1794ba1e5e5de92d96fa3d832f62b1e7b303",
       "literalHash": "e4330f96345c34428d2ee3d4efb7de5d306220537d688ab3f008aa642b79f5c0",
       "count": 1,
       "reason": "Tailwind CSS utility class list assigned to labelClass; not the label content.",
@@ -23800,6 +23832,10 @@
         {
           "path": "tests/fixtures/i18n/source-token-revalidation-20261205-ui-integration.json",
           "sha256": "41a9338c3ba62010b880e3b8fc30d18ecf269763861a73bf1f66c3c42c7576f2"
+        },
+        {
+          "path": "tests/fixtures/i18n/source-token-revalidation-20261205-display-functions.json",
+          "sha256": "bc30cde92eb60a55b504a54001aab2d93e01fc30e09156c01fc1b09c91bb1e43"
         }
       ]
     },

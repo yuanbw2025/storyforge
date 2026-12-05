@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import {getLang as getSfDisplayLocale} from "../../i18n"
 import { useProjectCopy as useSfProjectCopy3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
@@ -25,7 +26,7 @@ function clean(value?: string) { return (value ?? '').replace(/\*\*/gu, '').trim
 function synopsis(item: ShelfItem) {
   const description = clean(item.manifest?.definition.description).split('；本轮演化：')[0]
   const story = description.includes('有后果的选择；') ? description.split('有后果的选择；')[1] : description
-  return story.split('。玩家')[0].replace(/[。；]+$/u, '') + (story ? '。' : '') || '循着故事的线索，踏上一段属于你的旅程。'
+  return story.split('。玩家')[0].replace(/[。；]+$/u, '') + (story ? '。' : '') || getSfHelperCopy().text("/source_06807143c348b47531ba4eb4")
 }
 
 

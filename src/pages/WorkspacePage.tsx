@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../i18n/project-copy-browser"
 import { useProjectCopy as useSfProjectCopy3 } from "../i18n/project-copy-react"
 import { useProjectCopy as useSfProjectCopy2 } from "../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage3, useProjectCopy as useSfProjectCopy } from "../i18n/project-copy-react"
@@ -351,24 +352,24 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
 
   const handoffTargetLabel = impactHandoff
     ? ({
-      'chapters-list': '章节与正文',
-      'fact-library': '事实库',
-      'state-table': '状态表',
-      inventory: '物品栏',
-      'story-arc': '故事线',
-      'story-timeline': '故事年表',
-      relations: '关系网',
-      characters: '角色设计',
-      'world-rules': '真实与幻想',
-      'worldview-origin': '世界起源',
-      'worldview-natural': '自然环境',
-      'worldview-humanity': '人文环境',
-      'power-system': '力量体系',
-      'story-design': '故事设计',
-      outline: '大纲',
-      'detailed-outline': '细纲',
-      rules: '创作规则',
-      references: '项目参考',
+      'chapters-list': getSfHelperCopy().text("/source_ecd5bc891da7a910247456f5"),
+      'fact-library': getSfHelperCopy().text("/source_8c95b60a21272ea7735a8348"),
+      'state-table': getSfHelperCopy().text("/source_71365c42b05b63e5ab86c4a8"),
+      inventory: getSfHelperCopy().text("/source_f479357e2e04f546c2b97439"),
+      'story-arc': getSfHelperCopy().text("/source_346e8c29ab55902d2596f066"),
+      'story-timeline': getSfHelperCopy().text("/source_6d526948e4a7ceb1954906c0"),
+      relations: getSfHelperCopy().text("/source_0fab15eda769bf1852396036"),
+      characters: getSfHelperCopy().text("/source_0d70f731767e1cccfaf2fc87"),
+      'world-rules': getSfHelperCopy().text("/source_3ecb206867f8f1ebcaf3db25"),
+      'worldview-origin': getSfHelperCopy().text("/source_b04616e3a0a65c3d40427716"),
+      'worldview-natural': getSfHelperCopy().text("/source_e168e7898aa4e6cb73c295a4"),
+      'worldview-humanity': getSfHelperCopy().text("/source_7ce491e620d417e76f651a3c"),
+      'power-system': getSfHelperCopy().text("/source_f30ab531e0b5a75312864797"),
+      'story-design': getSfHelperCopy().text("/source_a4b297949d88da35cc5df7a5"),
+      outline: getSfHelperCopy().text("/source_dbd2d7ec9164bc7885374631"),
+      'detailed-outline': getSfHelperCopy().text("/source_91fd6216ac904fb779664963"),
+      rules: getSfHelperCopy().text("/source_801120d9e3234330b810455f"),
+      references: getSfHelperCopy().text("/source_8814b0af93fd02b3a31e9083"),
     } as Record<string, string>)[impactHandoff.targetModule]
     : null
 
@@ -709,7 +710,7 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <span className="font-medium text-amber-200"><SfProjectMessage id="/source_0fd95d04be16e9bd01f6a285" /></span>
               <span><SfProjectMessage id="/source_1db6dcbaa44d0bd80b00baa5" params={{p0: (handoffTargetLabel ?? impactHandoff.targetModule)}} /></span>
-              <span className="text-text-muted"><SfProjectMessage id="/source_ee5822bee9dd12952a88a2a3" params={{p0: (impactHandoff.table), p1: (impactHandoff.recordId ?? '待定'), p2: (impactHandoff.planHash.slice(0, 12))}} /></span>
+              <span className="text-text-muted"><SfProjectMessage id="/source_ee5822bee9dd12952a88a2a3" params={{p0: (impactHandoff.table), p1: (impactHandoff.recordId ?? getSfHelperCopy().text("/source_bcdf9b4f7a9e537754552f27")), p2: (impactHandoff.planHash.slice(0, 12))}} /></span>
               <span className={impactCorrectionStatus === 'completed' ? 'text-emerald-300' : 'text-amber-200'}>
                 {impactCorrectionStatus === 'completed' ? <SfProjectMessage2 id="/source_4164177fb4d7a78e42c223ef" />
                   : impactCorrectionRecovering ? <SfProjectMessage2 id="/source_ad595419066ce1b0ee4ff73a" /> : <SfProjectMessage2 id="/source_4389ab2849a0883a76963d33" />}

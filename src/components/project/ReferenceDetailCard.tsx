@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import {getLang as getSfDisplayLocale} from "../../i18n"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
@@ -85,7 +86,7 @@ export default function ReferenceDetailCard({ reference, referenceIndex, onUpdat
           <h3 className="text-xl font-bold font-serif text-text-primary">{reference.title}</h3>
           {reference.author && <p className="text-sm text-text-muted">{reference.author}</p>}
           {data?.sourceFilename && (
-            <p className="text-[10px] text-text-muted mt-0.5"><SfProjectMessage id="/source_343aff9c52879da03a827a5f" params={{p0: (data.sourceFilename), p1: (data.importedAt && ` · 导入于 ${new Date(data.importedAt).toLocaleString(getSfDisplayLocale())}`)}} /></p>
+            <p className="text-[10px] text-text-muted mt-0.5"><SfProjectMessage id="/source_343aff9c52879da03a827a5f" params={{p0: (data.sourceFilename), p1: (data.importedAt && getSfHelperCopy().text("/source_7af051d93f1d47f608427190",{p0:(`${(new Date(data.importedAt).toLocaleString(getSfDisplayLocale()))}`)}))}} /></p>
           )}
         </div>
         <button onClick={onDelete} className="p-1.5 text-text-muted hover:text-error rounded transition-colors shrink-0" aria-label={sfProjectCopy.text("/source_d3a7664078d128a6e433437a")}>

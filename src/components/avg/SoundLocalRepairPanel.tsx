@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
@@ -60,7 +61,7 @@ const NAMES = { bgm: sfDisplayCopy.text("/source_3c3638bb300c2032fec39135"), amb
     return <section className="lf-paper" aria-label={sfProjectCopy.text("/source_01bcfd5b6a3cc6c2d17699d7")}><h4><SfProjectMessage id="/source_7e1a7bcfa3c13ecc174f9b75" /></h4>
       <p>{repair.sourceAsset.name}{template && <><SfProjectMessage id="/source_5c98f2d446cf7570ec0e9b48" params={{p0: (NAMES[template.channel]), p1: (template.purpose)}} /></>}</p>
       <p><SfProjectMessage id="/source_dcd4e9688baaed11a698e5b9" params={{p0: (repair.parent.buildNumber)}} /></p>
-      <p><SfProjectMessage id="/source_e2cdbd896a09a4b0ae333d5e" params={{p0: (repair.recipe.gainMilliDb / 1000), p1: (repair.recipe.sampleRatePolicy === 'preserve' ? '保留原采样率' : `指定采样率 ${repair.recipe.targetSampleRateHz} Hz`), p2: (repair.recipe.version === 2 && repair.recipe.dynamics ? '缓和突出的音量尖峰。' : '')}} /></p>
+      <p><SfProjectMessage id="/source_e2cdbd896a09a4b0ae333d5e" params={{p0: (repair.recipe.gainMilliDb / 1000), p1: (repair.recipe.sampleRatePolicy === 'preserve' ? getSfHelperCopy().text("/source_97228d0af33a94c2b0297c8b") : getSfHelperCopy().text("/source_45e6528b4c36c780fa4e3e70",{p0:(`${(repair.recipe.targetSampleRateHz)}`)})), p2: (repair.recipe.version === 2 && repair.recipe.dynamics ? getSfHelperCopy().text("/source_101a77d0671c135a0a876327") : '')}} /></p>
       <p>{repair.declaration}</p>
       <p>{started ? parent?.previewHash ? <SfProjectMessage2 id="/source_4b8bbefff8177e7b0bcfe7c1" /> : <SfProjectMessage2 id="/source_82591fbfd21eb6e2e3ff1cf3" /> : <SfProjectMessage2 id="/source_05f688f5b5bff5667ca51fd1" />}</p>
       <button type="button" className="lf-action" disabled={disabled || !canEdit || saving || configured || started} onClick={() => void action(async () => {
@@ -93,7 +94,7 @@ const NAMES = { bgm: sfDisplayCopy.text("/source_3c3638bb300c2032fec39135"), amb
         {choices.map(({ asset }, index) => <option key={asset.assetKey} value={asset.assetKey}>{asset.name || <SfProjectMessage2 id="/source_e1eba000b74b929b0ece0d8b" params={{p0: (`${(index + 1)}`)}} />}</option>)}
       </select>)}} /></label>
       {!!assetKey && !target && !error && <p role="status"><SfProjectMessage id="/source_61f2f6b3776f9e2edef816c5" /></p>}
-      {template && <><p><SfProjectMessage id="/source_e1d8b44c603f142d4b09acfa" params={{p0: (template.purpose), p1: (NAMES[template.channel]), p2: (template.cue.loop ? '循环播放' : '播放一次')}} /></p>
+      {template && <><p><SfProjectMessage id="/source_e1d8b44c603f142d4b09acfa" params={{p0: (template.purpose), p1: (NAMES[template.channel]), p2: (template.cue.loop ? getSfHelperCopy().text("/source_dfca64c65c59de371c4ca1d7") : getSfHelperCopy().text("/source_3b20b132f017cddefd4573e7"))}} /></p>
         <label><SfProjectMessage id="/source_b89ae4e8508273845309a65c" params={{p0: (<input type="number" step={0.1} value={gain}
           min={AVG_AUDIO_GAIN_MIN_MILLI_DB_V1 / 1000} max={AVG_AUDIO_GAIN_MAX_MILLI_DB_V1 / 1000} onChange={event => setGain(event.target.value)}/>)}} /></label>
         <label><SfProjectMessage id="/source_380be7fdcd5040ade15c2b5e" params={{p0: (<input type="checkbox" checked={limitPeaks} onChange={event => setLimitPeaks(event.target.checked)}/>)}} /></label>

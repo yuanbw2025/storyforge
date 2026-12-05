@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import type {CharacterInteractionRuntimeState} from '../../lib/types'
@@ -25,7 +26,7 @@ export default function ConversationScope(props: {
         onChange={event => props.onAudienceChange(event.target.value ? JSON.parse(event.target.value) : null)}
         className="ml-2 max-w-full rounded border border-border bg-bg-base p-2">
         <option value=""><SfProjectMessage id="/source_9f1b210fba9fb9d7af0a8773" /></option>
-        {interaction.profiles.map(profile => <option key={profile.participantKey} value={JSON.stringify([profile.participantKey])}><SfProjectMessage id="/source_bbefc103d5d91ba4a411169c" params={{p0: (profile.name), p1: (active.includes(profile.participantKey) ? '' : '（已离场）')}} /></option>)}
+        {interaction.profiles.map(profile => <option key={profile.participantKey} value={JSON.stringify([profile.participantKey])}><SfProjectMessage id="/source_bbefc103d5d91ba4a411169c" params={{p0: (profile.name), p1: (active.includes(profile.participantKey) ? '' : getSfHelperCopy().text("/source_c444f528801fa93ba6d9d2a1"))}} /></option>)}
         {audienceKeys && audienceKeys.length !== 1 && <option value={JSON.stringify(audienceKeys)}><SfProjectMessage id="/source_d622d246da4f47dd6b531a68" params={{p0: (chatAudienceLabel(audienceKeys, interaction))}} /></option>}
       </select>)}} /></label>
       <details><summary className="cursor-pointer py-2 text-text-muted"><SfProjectMessage id="/source_48cf91d1da63c4d24c81391f" /></summary><div className="mt-2 space-y-2">

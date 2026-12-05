@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage5 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
@@ -66,34 +67,34 @@ function trackingMatches(
 }
 
 function trackingLabel(entry: TextOpenWorldPlayerQuestLogEntryV1): string {
-  if (entry.tracking === 'primary') return '主追踪'
-  if (entry.tracking === 'pinned') return 'HUD 钉选'
-  return '未追踪'
+  if (entry.tracking === 'primary') return getSfHelperCopy().text("/source_6438521fb3f9660264d7240e")
+  if (entry.tracking === 'pinned') return getSfHelperCopy().text("/source_62ad96a53835843abd015bf6")
+  return getSfHelperCopy().text("/source_223314672b200c88c53264e4")
 }
 
 function lifecycleCopy(entry: TextOpenWorldPlayerQuestLogEntryV1): string {
-  if (entry.status === 'completed') return '任务已经完成并结算，不再接受放弃操作。'
-  if (entry.status === 'failed') return '任务已经永久失败，不再接受放弃操作。'
-  if (entry.status === 'expired') return '限时任务已经过期，不再接受放弃操作。'
-  if (entry.status === 'withdrawn') return '任务已经由世界状态撤回，不再接受放弃操作。'
+  if (entry.status === 'completed') return getSfHelperCopy().text("/source_df912427d54460275fb70e45")
+  if (entry.status === 'failed') return getSfHelperCopy().text("/source_cef421e22cc3dda94a2ba185")
+  if (entry.status === 'expired') return getSfHelperCopy().text("/source_9ccea59706b923940914e443")
+  if (entry.status === 'withdrawn') return getSfHelperCopy().text("/source_3e72c4d01b2710cb3e01e927")
   if (entry.status === 'abandoned') {
-    if (entry.lifecycle.reofferWindow === 'open') return '任务已放弃，可回到原任务发布场景重新接取。'
-    if (entry.lifecycle.reofferWindow === 'expired') return '任务已放弃且超过有效期，不能重新接取。'
-    return '任务已放弃，本次任务永久结束。'
+    if (entry.lifecycle.reofferWindow === 'open') return getSfHelperCopy().text("/source_e6824cddfebf64a4c1f20f37")
+    if (entry.lifecycle.reofferWindow === 'expired') return getSfHelperCopy().text("/source_f0599ca9a306d654f94909a9")
+    return getSfHelperCopy().text("/source_d00e5eeeae05a25d3025d438")
   }
   if (entry.lifecycle.abandonment === 'protected') {
-    return '关键故事线不可放弃；主线推进到安全等待点后会等待玩家。'
+    return getSfHelperCopy().text("/source_386b75ddb762e156223d8610")
   }
   if (entry.lifecycle.abandonment === 'restartable') {
-    return '允许放弃；放弃后可回到原任务发布场景重新接取。'
+    return getSfHelperCopy().text("/source_e036eaeba48ffa740554d332")
   }
-  return '允许放弃；放弃后本次任务永久结束，不能重新接取。'
+  return getSfHelperCopy().text("/source_7cd3ab37f6d6523f06d5ff92")
 }
 
 function timeCopy(entry: TextOpenWorldPlayerQuestLogEntryV1): string {
-  if (entry.lifecycle.timePolicy === 'waits') return '不限时任务'
-  if (entry.status === 'expired') return '限时任务已经过期'
-  return entry.deadline.label ? `限时任务 · ${entry.deadline.label}` : '限时任务'
+  if (entry.lifecycle.timePolicy === 'waits') return getSfHelperCopy().text("/source_142eb9eaca7856a66bf40c06")
+  if (entry.status === 'expired') return getSfHelperCopy().text("/source_6cc5020c6adb9a4ba788d08b")
+  return entry.deadline.label ? getSfHelperCopy().text("/source_0c40b2f225d808e5c747b49a",{p0:(`${(entry.deadline.label)}`)}) : getSfHelperCopy().text("/source_0d186c2dec95aa43bbd9e000")
 }
 
 function terminalCopy(status: TextOpenWorldPlayerQuestLogStatusV1): string | null {
@@ -113,7 +114,7 @@ function deadlineMatches(entry: TextOpenWorldPlayerQuestLogEntryV1, filter: Dead
 }
 
 function sourceLabel(entry: TextOpenWorldPlayerQuestLogEntryV1): string {
-  return entry.sourceKind === 'release' ? '世界发布时固定' : '地区动态发放'
+  return entry.sourceKind === 'release' ? getSfHelperCopy().text("/source_85bda317f067044d75712233") : getSfHelperCopy().text("/source_46d7e681e39376982b2bff27")
 }
 
 function entryActions(

@@ -1,3 +1,5 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
+import {useTranslation as useSfHelperLocale} from "../../i18n"
 import { ProjectCopyMessage as SfProjectMessage4, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
@@ -375,7 +377,9 @@ export default function ChunkedGenerationPanel({
 }
 
 function TensionDisplay({ value, compact }: { value: number; compact?: boolean }) {
-  const tooltip = `张力说明：\n\n当前张力值 ${value}/10 由 AI 根据本方案的剧情内容自评得出：\n• 1-3：舒缓（铺垫、日常、氛围营造）\n• 4-6：中等（推进情节、升级矛盾）\n• 7-10：紧张（冲突爆发、高潮、反转）\n\n不同走向方案的张力值不同，帮助你快速对比各方案的节奏差异。`
+  useSfHelperLocale()
+
+  const tooltip = getSfHelperCopy().text("/source_a31e815954be4973c88b014b",{p0:(`${(value)}`)})
 
   return (
     <span

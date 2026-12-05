@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
@@ -454,7 +455,7 @@ export default function RacesGatewayEvalPanel() {
               const fixture = RACES_GATEWAY_EVAL_FIXTURES_V1.find(item => item.id === result.fixtureId)
               return (
                 <div key={result.fixtureId}>
-                  <p><SfProjectMessage id="/source_bdb3b52c4761c4caa0f15197" params={{p0: (result.fixtureId), p1: (fixture?.expectedAnchor ?? '（无）')}} /></p>
+                  <p><SfProjectMessage id="/source_bdb3b52c4761c4caa0f15197" params={{p0: (result.fixtureId), p1: (fixture?.expectedAnchor ?? getSfHelperCopy().text("/source_2a8699b2e007a15725fa5e64"))}} /></p>
                   <pre className="mt-1 max-h-40 overflow-auto whitespace-pre-wrap break-all font-mono text-[9px]">
                     {result.candidateText.slice(0, 2_000)}
                   </pre>

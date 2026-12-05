@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage3, useProjectCopy as useSfProjectCopy3 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
@@ -159,7 +160,7 @@ function SystemReceipt({ feedback, notifications }: {
     <header><TerminalSquare aria-hidden="true" /><strong><SfProjectMessage id="/source_e9b4f0605f53ac3d1e6ebcc4" /></strong></header>
     <h3>{presentation.headline}</h3>
     {presentation.details.map((detail, index) => <p key={index}>{detail}</p>)}
-    <small><SfProjectMessage id="/source_0f06a380b72986d877ca0a40" params={{p0: (feedback.evidenceEventSequences.map(sequence => `#${sequence}`).join('、') || '预检'), p1: (' · '), p2: (feedback.status)}} /></small>
+    <small><SfProjectMessage id="/source_0f06a380b72986d877ca0a40" params={{p0: (feedback.evidenceEventSequences.map(sequence => `#${sequence}`).join('、') || getSfHelperCopy().text("/source_3b5e1040d98286ed7101754f")), p1: (' · '), p2: (feedback.status)}} /></small>
   </section>
 }
 
@@ -623,7 +624,7 @@ const ATTITUDE_LABELS = { bad: sfDisplayCopy2.text("/source_84c78f283a94ffd3b6ea
       <header><Archive aria-hidden="true" /><strong><SfProjectMessage id="/source_96adc00aaf726808400d1cc0" params={{p0: (scene.actor.name)}} /></strong><small><SfProjectMessage id="/source_560f478f9836463739eccd67" /></small></header>
       {longTermMemories.filter(memory => memory.actorKey === scene.actor?.key).slice(-4).reverse().map(memory => <article key={memory.memoryKey}>
         <p>{memory.summary}</p>
-        <small><SfProjectMessage id="/source_b07bea0c18ec102d407bbb0a" params={{p0: (Math.floor(memory.worldMinute / 1_440) + 1), p1: (memory.inherited ? '继承自父分支' : `事件 #${memory.committedSequence}`)}} /></small>
+        <small><SfProjectMessage id="/source_b07bea0c18ec102d407bbb0a" params={{p0: (Math.floor(memory.worldMinute / 1_440) + 1), p1: (memory.inherited ? getSfHelperCopy().text("/source_73d5473d8ce0ccca772dc11c") : getSfHelperCopy().text("/source_9cd35344b3086049c1b4c75e",{p0:(`${(memory.committedSequence)}`)}))}} /></small>
       </article>)}
     </section>}
 

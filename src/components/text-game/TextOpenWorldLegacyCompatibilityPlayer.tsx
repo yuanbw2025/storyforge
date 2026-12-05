@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage5 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
@@ -92,7 +93,7 @@ export default function TextOpenWorldLegacyCompatibilityPlayer() {
   const sourceLabel = `TEXT-OPEN-WORLD · 历史 PRODUCT RELEASE v${selectedReleaseVersion ?? '?'} · 兼容只读包已固定`
   const productionKey = manifest.definition.productKey
   const currentRegionTitle = currentRegion?.title ?? world.currentRegionKey
-  const currentRegionDescription = currentRegion?.description || '当前地区资料尚未展开。'
+  const currentRegionDescription = currentRegion?.description || getSfHelperCopy().text("/source_b249e852f5a28e7c95f1fac7")
 
   const generatedPresentation = store.generatedCandidate && <div className="mb-3 rounded border border-accent/20 bg-accent/5 p-3 text-xs">
     <strong className="flex items-center gap-1"><SfProjectMessage id="/source_d6aed0b9b109153755100706" params={{p0: (<Bot className="h-3.5 w-3.5 text-accent" />)}} /></strong>
@@ -222,7 +223,7 @@ export default function TextOpenWorldLegacyCompatibilityPlayer() {
         {revealed.map(instance => <article key={instance.instanceKey} className="rounded border border-accent/20 bg-accent/5 p-3 text-xs">
           <div className="flex justify-between gap-2"><strong>{instance.title}</strong><code>{instance.category}</code></div>
           <p className="mt-1 text-text-muted">{instance.description}</p>
-          <small className="mt-1 block text-[9px] text-text-muted"><SfProjectMessage id="/source_a2a99cad0764324cd174c95a" params={{p0: (instance.channelKey), p1: (instance.deadlineTick ?? '无')}} /></small>
+          <small className="mt-1 block text-[9px] text-text-muted"><SfProjectMessage id="/source_a2a99cad0764324cd174c95a" params={{p0: (instance.channelKey), p1: (instance.deadlineTick ?? getSfHelperCopy().text("/source_4b7eb3d026a81912b5951286"))}} /></small>
           <div className="mt-2 flex flex-wrap gap-2">
             <button
               type="button"

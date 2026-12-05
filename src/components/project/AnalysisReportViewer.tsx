@@ -1,3 +1,5 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
+import {useTranslation as useSfHelperLocale} from "../../i18n"
 import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
@@ -269,8 +271,10 @@ function ReferenceDerivedCandidatePanel({
   onRetry: () => void
   onAbandon: () => void
 }) {
+  useSfHelperLocale()
+
   if (!lane.candidate && lane.unsafeRunId == null && !lane.message) return null
-  const label = mode === 'summary' ? '已读范围综合' : '角色卡聚合'
+  const label = mode === 'summary' ? getSfHelperCopy().text("/source_6dc3f863ceff95f51ea09dab") : getSfHelperCopy().text("/source_614bec60246ddf93314a2c7b")
   let preview: unknown = null
   try { preview = lane.candidate ? JSON.parse(lane.candidate.resultJson) : null } catch { /* verified runner owns parsing */ }
 

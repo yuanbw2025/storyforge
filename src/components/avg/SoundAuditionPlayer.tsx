@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -21,7 +22,7 @@ export default function SoundAuditionPlayer(props: Props) {
 function ExactSoundAudition({ data, contentHash, requestIdentityHash, durationMs, channelCount, loop, disabled, variant = 'original', onObservation }: Props) {
   const sfProjectCopy = useSfProjectCopy()
 
-  const versionName = variant === 'processed' ? '加工声音' : '原声音'
+  const versionName = variant === 'processed' ? getSfHelperCopy().text("/source_baa2c711362c92996ba4626a") : getSfHelperCopy().text("/source_c300a57610b6a4101a37d510")
   const [playing, setPlaying] = useState(false), [error, setError] = useState('')
   const [observation, setObservation] = useState<AvgSoundAuditionObservationV1 | null>(null)
   const [muted, setMuted] = useState(false), [volume, setVolume] = useState(1)
@@ -110,7 +111,7 @@ function ExactSoundAudition({ data, contentHash, requestIdentityHash, durationMs
     }
   }
   return <section className="avg-sound-audition" aria-label={sfProjectCopy.text("/source_c51b1f4ba645e1ecf4ce916a")}>
-    <p><SfProjectMessage id="/source_1006faeb00280b7644681703" params={{p0: (loop ? '本轮连续原速播放两遍，观察循环接缝后自动结束。' : '本轮从头完整原速播放一次，结束后逐项记录观察。')}} /></p>
+    <p><SfProjectMessage id="/source_1006faeb00280b7644681703" params={{p0: (loop ? getSfHelperCopy().text("/source_c99c90541f68236314ac9811") : getSfHelperCopy().text("/source_0ba539ad92f9d9d0b47047a6"))}} /></p>
     {error && <p role="alert">{error}</p>}
     <div className="avg-actions"><button className="lf-action" disabled={disabled || playing || muted || volume <= 0} onClick={() => void start()}><SfProjectMessage id="/source_39231c106fddf567d37c144f" params={{p0: (versionName)}} /></button>
       <button className="lf-action" disabled={!playing} onClick={interrupt}><SfProjectMessage id="/source_d88469f619336c38550b3c7c" /></button></div>

@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
@@ -65,7 +66,7 @@ const LABELS: Record<TextOpenWorldResponsibilityStateV1, string> = {
     {!result && !error && <p role="status" className="mt-3 text-xs"><SfProjectMessage id="/source_2b0532fdd002ede3f9615f69" /></p>}
     {error && <p role="alert" className="mt-3 break-words text-xs text-error">{error}</p>}
     {result && <>
-      <p role="status" className="mt-3 text-xs"><SfProjectMessage id="/source_867c7acb2d8b3284c7593a23" params={{p0: (result.build.buildNumber), p1: (result.readyForAssembly ? '三线产物已齐备，可进入 V3 组装' : '三线产物尚未齐备，暂不能进入 V3 组装')}} /></p>
+      <p role="status" className="mt-3 text-xs"><SfProjectMessage id="/source_867c7acb2d8b3284c7593a23" params={{p0: (result.build.buildNumber), p1: (result.readyForAssembly ? getSfHelperCopy().text("/source_a0890b861dade6ccc531ed6c") : getSfHelperCopy().text("/source_39df28dc1caaf2e110acd1b1"))}} /></p>
       <div className="mt-3 grid min-w-0 gap-3 lg:grid-cols-3">{result.tracks.map(track => <details
         key={track.responsibilityTrack} className="min-w-0 rounded border border-border bg-bg-base p-3"
         data-testid={`responsibility-${track.responsibilityTrack}`}>
@@ -75,7 +76,7 @@ const LABELS: Record<TextOpenWorldResponsibilityStateV1, string> = {
         </summary>
         <div className="mt-3 space-y-3 text-xs leading-5">
           <p><SfProjectMessage id="/source_4e6bf36638523838b4d8639d" params={{p0: (track.usage.modelCalls), p1: (track.usage.mediaCalls), p2: (track.usage.costUsd === null
-            ? '未取得完整实值' : `$${track.usage.costUsd.toFixed(4)}`), p3: (!track.usage.known && '（调用统计不完整）')}} /></p>
+            ? getSfHelperCopy().text("/source_74ee05d478048c1385cba1be") : `$${track.usage.costUsd.toFixed(4)}`), p3: (!track.usage.known && getSfHelperCopy().text("/source_189672b167b2f71fa9d76a9a"))}} /></p>
           <p className="text-text-muted"><SfProjectMessage id="/source_2a700fac883f4541f7ffaca5" /></p>
           {track.running.length > 0 && <p className="break-words"><SfProjectMessage id="/source_bd74d52bf0edef02f344c265" params={{p0: (track.running.join('、'))}} /></p>}
           {track.staleReasons.length > 0 && <ul className="max-h-40 overflow-auto text-warning">
@@ -94,8 +95,8 @@ const LABELS: Record<TextOpenWorldResponsibilityStateV1, string> = {
             <ul className="mt-2 max-h-96 space-y-3 overflow-auto">{track.tasks.map(task => <li key={task.taskKey}>
               <strong className="break-all">{task.stage} · {task.taskKey}</strong>
               <p>{task.objective}</p><p><SfProjectMessage id="/source_3c3a373a6946db6052efc500" params={{p0: (task.lane), p1: (task.progress.status)}} /></p>
-              <p className="break-all"><SfProjectMessage id="/source_97bc039a66281365116d0d29" params={{p0: (task.inputArtifactKeys.join('、') || '已冻结的来源授权')}} /></p>
-              <p className="break-all"><SfProjectMessage id="/source_f7285b18b02eadcec63ecf17" params={{p0: (task.downstreamTaskKeys.join('、') || '发布')}} /></p>
+              <p className="break-all"><SfProjectMessage id="/source_97bc039a66281365116d0d29" params={{p0: (task.inputArtifactKeys.join('、') || getSfHelperCopy().text("/source_07be29ac25acd63d1ab947f0"))}} /></p>
+              <p className="break-all"><SfProjectMessage id="/source_f7285b18b02eadcec63ecf17" params={{p0: (task.downstreamTaskKeys.join('、') || getSfHelperCopy().text("/source_f4f9c6b1712aaf65cefa10ca"))}} /></p>
               {task.progress.runId && <button type="button" onClick={() => props.onInspectTask(task.taskKey)}
                 className="mt-1 rounded border border-border px-2 py-1"><SfProjectMessage id="/source_4dafa1f1d44fe64c299662d5" /></button>}
             </li>)}</ul>
@@ -105,7 +106,7 @@ const LABELS: Record<TextOpenWorldResponsibilityStateV1, string> = {
               <strong className="break-all">{artifact.artifactKey}</strong>
               <p><SfProjectMessage id="/source_d643ffebab7ff17a80263053" params={{p0: (artifact.ownerTaskKey)}} /></p>
               <p>{artifact.verified ? <SfProjectMessage2 id="/source_a286a36100e6a6e21925e746" /> : <SfProjectMessage2 id="/source_db17b8c23ef0241bbf741cf5" />}{artifact.version !== null ? ` · v${artifact.version}` : ''}</p>
-              <p className="break-all"><SfProjectMessage id="/source_5e2f6e90c3166300a3863465" params={{p0: (artifact.consumerTaskKeys.join('、') || '来源审计 / 发布证据')}} /></p>
+              <p className="break-all"><SfProjectMessage id="/source_5e2f6e90c3166300a3863465" params={{p0: (artifact.consumerTaskKeys.join('、') || getSfHelperCopy().text("/source_8fd3995443decf9d2c5bba7e"))}} /></p>
               <button type="button" onClick={() => props.onInspectArtifact(artifact.artifactKey)}
                 className="mt-1 rounded border border-accent/40 px-2 py-1 text-accent"><SfProjectMessage id="/source_b4c55ab8ec9f0174668bf0da" /></button>
             </li>)}</ul>

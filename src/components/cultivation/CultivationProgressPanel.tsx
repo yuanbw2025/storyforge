@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
@@ -481,7 +482,7 @@ const TRANSITION_LABELS = {
                 </h3>
               </div>
               {selectedCharacter?.cultivationStageId && (
-                <span className="text-[10px] text-text-muted"><SfProjectMessage id="/source_71968c8b0ae1311ef47512f1" params={{p0: (selectedStages.find(stage => stage.id === selectedCharacter.cultivationStageId)?.name ?? '已失效')}} /></span>
+                <span className="text-[10px] text-text-muted"><SfProjectMessage id="/source_71968c8b0ae1311ef47512f1" params={{p0: (selectedStages.find(stage => stage.id === selectedCharacter.cultivationStageId)?.name ?? getSfHelperCopy().text("/source_2fe5a8d0eee9f14c15f2cf96"))}} /></span>
               )}
             </div>
 

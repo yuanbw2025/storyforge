@@ -1,0 +1,202 @@
+{
+  "schema": "storyforge.i18n.current-source-token-revalidation.v1",
+  "baseCommit": "9c607930a58857999f6a6f7fc1769b069bcfcc9a",
+  "scope": "Exact existing non-translatable tokens only. No whole-file exemption or change to runtime text, author data or machine identities.",
+  "records": [
+    {
+      "file": "src/components/system/AutoBackupStatusNotice.tsx",
+      "previousSourceHash": "d296b75f03dc4c302c72972156e8f77161744f7ba98a48b3d9b419c4000d71b0",
+      "sourceHash": "3d1afb6d362d70819bf17cdcf40f62f39bde14d1006a792ff2d4747b507dc5b0",
+      "literalHash": "8150898dd06ae5f12f2897a218273c701915ffb3e6e531d06d327b76858c229c",
+      "source": "/home/data?project={p0}",
+      "count": 1,
+      "positions": [
+        {
+          "start": 3371,
+          "end": 3410,
+          "line": 67,
+          "kind": "concatenation",
+          "context": "navigate",
+          "argument": 0,
+          "parameters": [
+            "owner.projectId"
+          ],
+          "syntax": "'/home/data?project=' + owner.projectId",
+          "role": "existing route/query protocol, parameters unchanged"
+        }
+      ]
+    },
+    {
+      "file": "src/components/system/AutoBackupStatusNotice.tsx",
+      "previousSourceHash": "d296b75f03dc4c302c72972156e8f77161744f7ba98a48b3d9b419c4000d71b0",
+      "sourceHash": "3d1afb6d362d70819bf17cdcf40f62f39bde14d1006a792ff2d4747b507dc5b0",
+      "literalHash": "be11b33c8307b8e2736baf13fb95c014f2856c2ea29563f30b32051eca674138",
+      "source": "/home/data?project=",
+      "count": 1,
+      "positions": [
+        {
+          "start": 5837,
+          "end": 5858,
+          "line": 96,
+          "kind": "string",
+          "context": "BinaryExpression",
+          "argument": null,
+          "parameters": [],
+          "syntax": "'/home/data?project='",
+          "role": "existing route/query protocol, parameters unchanged"
+        }
+      ]
+    },
+    {
+      "file": "src/components/text-game/TextOpenWorldSaveSettingsPanel.tsx",
+      "previousSourceHash": "16a15c372bd76b3fa1f6e7bd085577f2f48416ccef8f3fda691215f6f93bb37a",
+      "sourceHash": "f14bf3e296b556646f1af8ff3d756ca2b63c5870272ea6a97074367312598aab",
+      "literalHash": "1020b5fe614bb9b8b33437390ae77a5030eb34ad0c76c2e76e0376be8f5ac750",
+      "source": "select:not([disabled])",
+      "count": 1,
+      "positions": [
+        {
+          "start": 3162,
+          "end": 3186,
+          "line": 76,
+          "kind": "string",
+          "context": "ArrayLiteralExpression",
+          "argument": null,
+          "parameters": [],
+          "syntax": "'select:not([disabled])'",
+          "role": "CSS selector for existing keyboard focus handling"
+        }
+      ]
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgOpenProductionReview.tsx",
+      "previousSourceHash": "8d1d0ceda2fc44d693a711c7d1ca3ba27036889a6c7a183dba675f0c0eb74767",
+      "sourceHash": "646e4509b40c202d75f145fa36fde3702e92c96371e2ebba8822437e2c4a3285",
+      "literalHash": "28f236bf324f315a4a9bd10149400db3ceedcf79954fe3d5f36ce14aea03a895",
+      "source": "rounded border border-border bg-bg-base p-3",
+      "count": 1,
+      "positions": [
+        {
+          "start": 4151,
+          "end": 4196,
+          "line": 62,
+          "kind": "string",
+          "context": "cardClass",
+          "argument": null,
+          "parameters": [],
+          "syntax": "'rounded border border-border bg-bg-base p-3'",
+          "role": "CSS class list, not project copy"
+        }
+      ]
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgProductionWizard.tsx",
+      "previousSourceHash": "4be6155bfef92de03f3671ca76373c810af3a9a8c669a1faf2aefc5ad73cff62",
+      "sourceHash": "e3d46c6438524d98a554888d187d1794ba1e5e5de92d96fa3d832f62b1e7b303",
+      "literalHash": "e4330f96345c34428d2ee3d4efb7de5d306220537d688ab3f008aa642b79f5c0",
+      "source": "grid gap-2 text-[10px] text-text-muted",
+      "count": 1,
+      "positions": [
+        {
+          "start": 1508,
+          "end": 1548,
+          "line": 27,
+          "kind": "string",
+          "context": "labelClass",
+          "argument": null,
+          "parameters": [],
+          "syntax": "\"grid gap-2 text-[10px] text-text-muted\"",
+          "role": "Tailwind class list; displayed label text is separate"
+        }
+      ]
+    },
+    {
+      "file": "src/pages/AphelionPage.tsx",
+      "previousSourceHash": "9123136ca473bcb0ea45dab79a2e412de993dab9eaf1e2bfdf9328e7fb4e440b",
+      "sourceHash": "d9b3c23d10ebb6cd4d217a9cc128709831d34fb4f47314676d0df57187debcba",
+      "literalHash": "08f271887ce94707da822d5263bae19d5519cb3614e0daedc4c7ce5dab7473f1",
+      "source": "M",
+      "count": 1,
+      "positions": [
+        {
+          "start": 14927,
+          "end": 14928,
+          "line": 89,
+          "kind": "jsx-text",
+          "context": null,
+          "argument": null,
+          "parameters": [],
+          "syntax": "M",
+          "role": "existing keyboard shortcut identity"
+        }
+      ]
+    },
+    {
+      "file": "src/pages/TidemarkPage.tsx",
+      "previousSourceHash": "d116ef181ce05606d777fbf926c39bb1047e2efeb4d55595828e66d29270ced9",
+      "sourceHash": "d847c78bce92218b668a2d6225204be5e29c067715f4752c43d87ad31cc3e88b",
+      "literalHash": "08f271887ce94707da822d5263bae19d5519cb3614e0daedc4c7ce5dab7473f1",
+      "source": "M",
+      "count": 1,
+      "positions": [
+        {
+          "start": 17506,
+          "end": 17507,
+          "line": 164,
+          "kind": "jsx-text",
+          "context": null,
+          "argument": null,
+          "parameters": [],
+          "syntax": "M",
+          "role": "existing keyboard shortcut identity"
+        }
+      ]
+    },
+    {
+      "file": "src/pages/TtrpgPage.tsx",
+      "previousSourceHash": "7db90d1c042408d766a6576bd05cc9b591dd2038ae394231c54a91eb4147137a",
+      "sourceHash": "eeac4b87befaa5f4ace6f210ea8b38173285824c4ece3f2287b5df70cf260eef",
+      "literalHash": "b59b8c4ce3cd7d29699cd4a2be32911db218893417f66252e3e095233fbecf47",
+      "source": "/ttrpg/seats?project={p0}&work={p1}",
+      "count": 1,
+      "positions": [
+        {
+          "start": 28651,
+          "end": 28749,
+          "line": 605,
+          "kind": "template",
+          "context": "navigate",
+          "argument": 0,
+          "parameters": [
+            "seatApprovalDraft.owner.projectId",
+            "seatApprovalDraft.owner.workId"
+          ],
+          "syntax": "`/ttrpg/seats?project=${seatApprovalDraft.owner.projectId}&work=${seatApprovalDraft.owner.workId}`",
+          "role": "existing route/query protocol, parameters unchanged"
+        }
+      ]
+    },
+    {
+      "file": "src/pages/TtrpgPage.tsx",
+      "previousSourceHash": "7db90d1c042408d766a6576bd05cc9b591dd2038ae394231c54a91eb4147137a",
+      "sourceHash": "eeac4b87befaa5f4ace6f210ea8b38173285824c4ece3f2287b5df70cf260eef",
+      "literalHash": "89cbf08fdefb8bf282ede15731791e59d4503a6622284479286b2f8a8d8b3a76",
+      "source": "/ttrpg/vision?format=open",
+      "count": 1,
+      "positions": [
+        {
+          "start": 33390,
+          "end": 33417,
+          "line": 661,
+          "kind": "string",
+          "context": "navigate",
+          "argument": 0,
+          "parameters": [],
+          "syntax": "'/ttrpg/vision?format=open'",
+          "role": "existing route/query protocol, parameters unchanged"
+        }
+      ]
+    }
+  ],
+  "retiredHistoricalReviews": []
+}

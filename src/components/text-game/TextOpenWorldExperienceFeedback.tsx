@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
@@ -72,7 +73,7 @@ export default function TextOpenWorldExperienceFeedback(props: { scope: Workspac
         <div><dt className="text-text-muted"><SfProjectMessage id="/source_4f8e19495b0d99128f820659" /></dt><dd><SfProjectMessage id="/source_d7f04dd7f2a022821676c3a9" params={{p0: (summary.freeInput.mainlineAfterBoundary)}} /></dd></div>
         <div><dt className="text-text-muted"><SfProjectMessage id="/source_67b1ed54eefd0fb1de4c903a" /></dt><dd><SfProjectMessage id="/source_8cf43fdbea93c8af3208a401" params={{p0: (summary.repetition.sameFingerprint), p1: (summary.repetition.sameSource)}} /></dd></div>
       </dl>
-      <p className="mt-3 text-text-muted"><SfProjectMessage id="/source_ba50e7dcb4dc15fff20f4f95" params={{p0: (summary.throughSequence), p1: (summary.freeInput.unavailableRuns), p2: (summary.inheritedFromBranch ? '此存档继承了父分支状态，行动次数只统计当前分支。' : '')}} /></p>
+      <p className="mt-3 text-text-muted"><SfProjectMessage id="/source_ba50e7dcb4dc15fff20f4f95" params={{p0: (summary.throughSequence), p1: (summary.freeInput.unavailableRuns), p2: (summary.inheritedFromBranch ? getSfHelperCopy().text("/source_385b0def4ce32dc0baf67558") : '')}} /></p>
       <label className="mt-3 block"><SfProjectMessage id="/source_a463d41d76a59a591609eb22" params={{p0: (<select value={category} onChange={event => setCategory(event.target.value as TextOpenWorldFeedbackCategoryV1)}
           className="ml-2 max-w-full rounded border border-border bg-bg-base p-2">
           {Object.entries(TEXT_OPEN_WORLD_FEEDBACK_CATEGORIES_V1).map(([key, label]) => <option key={key} value={key}>{label}</option>)}

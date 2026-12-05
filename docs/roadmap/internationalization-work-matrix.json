@@ -11176,7 +11176,7 @@
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "Master77575rows,6columns complete,missing0. Current full source index confirms36848technical readers and41590raw review occurrences, including existing canonical projections still awaiting consumer-proof reconciliation. These counts do not establish a completion percentage. Full-project binding and acceptance remain incomplete; foreignLocalesReady:false.",
+    "translationStatus": "Master77577rows,6columns complete,missing0. Current full source index confirms37643technical readers and40799raw review occurrences. Latest795readers in153sources cover scalar display functions, nested rendered parameters, narrative labels,24initial form defaults and4generation-mode labels/descriptions. Existing795binding controls and author edits retained. Canonical projection reconciliation and whole-project acceptance remain incomplete; foreignLocalesReady:false.",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Every literal or encoded Han span must map to a collected record, a structural JSON pointer or a retained source category; one covered fragment cannot exempt its entire line.",
     "remainingInventory": [
@@ -11187,10 +11187,10 @@
     ],
     "mediaClassification": "The source index records exact-byte discovery classifications, verified project captions, original evidence and required locale editions. Artwork without detected project copy and checked common font glyphs are not full display or native acceptance.",
     "translationSnapshot": {
-      "resourceCommit": "6e6f42a24bef3904300f4133e6fd16479d81e25b",
-      "masterSha256": "49b400ccfd5cada51791cca9cf5ca4dad1122e5da7fc555feba7b52d1b458c2e",
-      "totalRows": 77575,
-      "unboundSourceRows": 34821,
+      "resourceCommit": "9c607930a58857999f6a6f7fc1769b069bcfcc9a",
+      "masterSha256": "6b15c77da3dc7520a4ee79a8abdede2e72368c36847403fd73df5983559cf8c0",
+      "totalRows": 77577,
+      "unboundSourceRows": 34263,
       "registeredRowsPreserved": 15025,
       "missingTranslationCells": 0,
       "matchingRuleTokensRequiringLocaleReview": 876,
@@ -11211,19 +11211,22 @@
       "additionalCompleteResponseCellsRecoveredWithCopyOnlyPunctuationRepair": 5,
       "additionalDirectManualCellsFromCompleteOriginals": 14,
       "webProjectionGenerated": true,
-      "webProjectedSourceKeys": 54392,
+      "webProjectedSourceKeys": 54419,
       "playerProjectedSourceKeys": 30204,
-      "collectedSourceRows": 62450,
-      "actualBoundOccurrences": 36848,
-      "sourceKeysWithBindings": 32597,
-      "sourceKeysWithOnlyBoundUses": 31102,
-      "remainingBindingReviewOccurrences": 41590,
-      "actualDisplayAndStatusBindings": 10451,
-      "nativeErrorIdentityBindings": 11915,
+      "collectedSourceRows": 62015,
+      "actualBoundOccurrences": 37643,
+      "sourceKeysWithBindings": 33166,
+      "sourceKeysWithOnlyBoundUses": 31639,
+      "remainingBindingReviewOccurrences": 40799,
       "nativeErrorPresentationComplete": false,
-      "actualModelInstructionBindings": 27,
-      "nativeErrorDetailBindings": 10775,
-      "sourceState": "working-copy-content-hashes"
+      "sourceState": "working-copy-content-hashes",
+      "historicalCategoryCounts": {
+        "asOfResourceCommit": "60a44dfcb1c7a4ab7a9d6af8041e1129ab57dff4",
+        "actualDisplayAndStatusBindings": 10451,
+        "nativeErrorIdentityBindings": 11915,
+        "actualModelInstructionBindings": 27,
+        "nativeErrorDetailBindings": 10775
+      }
     },
     "bindingFoundation": {
       "status": "bulk-native-error-details-connected-presentation-in-progress",
@@ -11263,11 +11266,11 @@
         "Ensure fixed UI labels react to language changes while existing form and saved Work values stay unchanged.",
         "Integrate native clients, independent players, documentation, archives and project media; resolve retained locale-sensitive rules."
       ],
-      "webProjectedSourceKeys": 54392,
+      "webProjectedSourceKeys": 54419,
       "playerProjectedSourceKeys": 30204,
       "sourceLiteralBindingComplete": false,
       "hostResourceSplit": "Web and standalone player derive their own source-key sets from the same master; raw imports avoid unused named JSON exports.",
-      "actualBoundOccurrences": 36848,
+      "actualBoundOccurrences": 37643,
       "changedJsxFiles": 320,
       "hostBuildChecks": {
         "playerCommit": "382c9e6c052e80f9cf28ff92527ac2111afde064",
@@ -11504,6 +11507,18 @@
           "Reconcile canonical prompt/catalog/native/document manifests with the full current source index rather than counting their originals as untranslated UI.",
           "Continue remaining all-host loading/display, media, locale-sensitive rules and complete final acceptance."
         ]
+      },
+      "latestRenderedHelperBatch": {
+        "sourceFiles": 153,
+        "readers": 795,
+        "masterRows": 77577,
+        "newMasterRows": 2,
+        "runtimeCellsPreserved": 507576,
+        "newRuntimeCells": 162,
+        "webSourceKeys": 54419,
+        "playerSourceKeys": 30204,
+        "proof": "tests/fixtures/i18n/rendered-helper-and-initial-copy-20261205.json",
+        "status": "integrated-and-focused-checks-passed;not-global-acceptance"
       }
     },
     "documentProjection": {
@@ -11516,28 +11531,28 @@
       "status": "integrated-and-focused-checks-passed;not-global-acceptance"
     },
     "latestSourceReconciliation": {
-      "sourceBaselineCommit": "6e6f42a24bef3904300f4133e6fd16479d81e25b",
+      "sourceBaselineCommit": "9c607930a58857999f6a6f7fc1769b069bcfcc9a",
       "mode": "index-only-working-copy-content-hashes",
       "sourceIndexReplaced": true,
-      "filesIncludingArchiveMembers": 26350,
-      "occurrences": 78438,
+      "filesIncludingArchiveMembers": 26352,
+      "occurrences": 78442,
       "parseErrorFiles": 0,
       "uncollectedHanLines": 0,
       "uncollectedHanSpans": 0,
-      "technicalReaderOccurrences": 36848,
-      "rawBindingReviewOccurrences": 41590,
+      "technicalReaderOccurrences": 37643,
+      "rawBindingReviewOccurrences": 40799,
       "rawCountIsActualRemainingAcceptance": false,
       "sourceProposalsNotInMaster": 0,
       "sourceRowsMissingTranslationCells": 0,
       "resolvedProposals": {
-        "exactRevalidatedNonCopyReviewEntries": 12,
-        "exactRevalidatedOccurrences": 14,
-        "supersededHistoricalReviewEntriesRetiredWithOriginalEvidence": 7
+        "exactRevalidatedNonCopyReviewEntries": 9,
+        "exactRevalidatedOccurrences": 9,
+        "supersededHistoricalReviewEntriesRetiredWithOriginalEvidence": 0
       },
       "masterChangedByRefresh": false,
       "masterHistoricalRowsRetained": true,
       "remainingProof": "Reconcile document/native-kit and registered-seed actual consumer manifests; raw source queue alone cannot establish completion.",
-      "revalidationProof": "tests/fixtures/i18n/source-token-revalidation-20261205-ui-integration.json",
+      "revalidationProof": "tests/fixtures/i18n/source-token-revalidation-20261205-display-functions.json",
       "collectorReportHead": "actual-current-git-head; inventoryBaseHead remains separate"
     },
     "previewCatalogProjection": {

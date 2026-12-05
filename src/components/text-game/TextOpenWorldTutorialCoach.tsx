@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage3, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
@@ -440,7 +441,7 @@ const VIEW_LABELS: Readonly<Record<TextOpenWorldTutorialViewV1, string>> = {
           <div>
             <small className="text-[9px] tracking-wide text-warning"><SfProjectMessage id="/source_489e9fe6b3c003cc52f486d0" /></small>
             <h2 id="text-open-world-tutorial-help-title" className="mt-1 font-serif text-xl"><SfProjectMessage id="/source_5aea54db54106c249b747781" /></h2>
-            <p className="open-world-tutorial-progress mt-1 text-[10px] text-text-muted" data-testid="text-open-world-tutorial-progress"><SfProjectMessage id="/source_efd67550e9cf4814e9941170" params={{p0: (completed), p1: (projection.steps.length), p2: (skipped > 0 ? ` · 已跳过 ${skipped}` : '')}} /></p>
+            <p className="open-world-tutorial-progress mt-1 text-[10px] text-text-muted" data-testid="text-open-world-tutorial-progress"><SfProjectMessage id="/source_efd67550e9cf4814e9941170" params={{p0: (completed), p1: (projection.steps.length), p2: (skipped > 0 ? getSfHelperCopy().text("/source_47587a38f9a67eb2e8a055ae",{p0:(`${(skipped)}`)}) : '')}} /></p>
           </div>
           <button ref={helpCloseRef} type="button" aria-label={sfProjectCopy.text("/source_5f850075d854e74257f181f7")} onClick={() => closeHelp()}>
             <X aria-hidden="true" className="h-4 w-4" />

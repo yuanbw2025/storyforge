@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import {getLang as getSfDisplayLocale,useTranslation as useSfFormatLocale} from "../../i18n"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -140,7 +141,7 @@ function CurrentVoiceReview({ scope, productionId, raw, processed, processingReq
       {processed && <VoiceMeasurementSummary label={sfProjectCopy.text("/source_ed2bd3df98eaaa68d6010718")} measurement={selected.payload.measurement}/>}
       <p><SfProjectMessage id="/source_10927381b3e8f5d553c46939" /></p>
       <p><SfProjectMessage id="/source_ed40def8f7f8b37415027d09" params={{p0: (selected.payload.preset.rights.declaration)}} /></p><p><SfProjectMessage id="/source_417e033cbbb71574f24a28d8" params={{p0: (selected.payload.preset.rights.reference)}} /></p>
-      <p><SfProjectMessage id="/source_08727c5d8a2b717fdb3877ee" params={{p0: (selected.payload.provider.costUsd === null ? '未知，保留原回执' : `$${selected.payload.provider.costUsd}`)}} /></p>
+      <p><SfProjectMessage id="/source_08727c5d8a2b717fdb3877ee" params={{p0: (selected.payload.provider.costUsd === null ? getSfHelperCopy().text("/source_491adf87d06e89b29e72b1f1") : `$${selected.payload.provider.costUsd}`)}} /></p>
       {audioMode === 'candidate' && <VoiceAuditionPlayer sourceKey={selected.sourceKey} data={selected.data} assetKey={selected.asset.assetKey}
         contentHash={selected.asset.contentHash} requestIdentityHash={selected.payload.request.identityHash}
         durationMs={selected.asset.durationMs!} maximumDurationMs={selected.payload.requirement.maximumDurationMs}

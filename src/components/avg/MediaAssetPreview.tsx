@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -126,7 +127,7 @@ export default function MediaAssetPreview({ scope, asset, productionId, raw, raw
           style={{...previewBackdrops[backdrop].style,...(comparisonAspectRatio?{aspectRatio:comparisonAspectRatio}:{})}}/>
         {processingEvidence?.contentHash===asset.contentHash&&<ProcessingEvidenceView evidence={processingEvidence}/>}
         {smallImageSizes&&<div className="avg-review-icon-sizes">{smallImageSizes.map(size=><img key={size} src={url} alt={sfProjectCopy3.text("/source_ecb00a78db43a9e3a2d35a4a", {p0: (`${(asset.name)}`), p1: (`${(size)}`)})} style={{width:size,height:size,objectFit:'contain',...previewBackdrops[backdrop].style}}/>)}</div>}</> : <p><SfProjectMessage id="/source_a4f353a6c6ad9a26cada90b6" /></p>}
-    <p><SfProjectMessage id="/source_b6154d9548331bb2a05cc3a9" params={{p0: (asset.width && asset.height ? `${asset.width} × ${asset.height}` : `${((asset.durationMs ?? 0) / 1000).toFixed(2)} 秒`), p1: (Math.ceil(asset.byteSize / 1024))}} /></p>
+    <p><SfProjectMessage id="/source_b6154d9548331bb2a05cc3a9" params={{p0: (asset.width && asset.height ? `${asset.width} × ${asset.height}` : getSfHelperCopy().text("/source_67d54f9c74b780b7c8b29102",{p0:(`${(((asset.durationMs ?? 0) / 1000).toFixed(2))}`)})), p1: (Math.ceil(asset.byteSize / 1024))}} /></p>
     <p><SfProjectMessage id="/source_aa8706aa0d8ade710caf13af" params={{p0: (asset.source), p1: (asset.license)}} /></p>
     {voiceOrigin && <div aria-label={sfProjectCopy.text("/source_8e98fe1afc969e973621850e")}>
       <p><SfProjectMessage id="/source_04a9c6e2a782157bfda2d80d" params={{p0: (voiceOrigin.buildNumber), p1: (voiceOrigin.speaker), p2: (voiceOrigin.voiceId)}} /></p>

@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage4, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
@@ -29,7 +30,7 @@ const CORPUS_STATUSES: ChapterStatus[] = ['revised', 'polished', 'final']
 function formatRecordedSampleCount(value: unknown): string {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0
     ? value.toLocaleString()
-    : '未记录'
+    : getSfHelperCopy().text("/source_9a6dbcd5859149446567fd83")
 }
 
 export default function StyleLearningPanel({ project }: Props) {

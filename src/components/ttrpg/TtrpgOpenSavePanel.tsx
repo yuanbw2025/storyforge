@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfInitialCopy} from "../../i18n/project-copy-browser"
 import {getLang as getSfDisplayLocale} from "../../i18n"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
@@ -20,8 +21,8 @@ export default function TtrpgOpenSavePanel(props: {
 
   const sfProjectCopy = useSfProjectCopy()
 
-  const [checkpointName, setCheckpointName] = useState('冒险检查点')
-  const [branchTitle, setBranchTitle] = useState('新的冒险分支')
+  const [checkpointName, setCheckpointName] = useState(() => getSfInitialCopy().text("/source_0f2aa4209fedb6ac8de1f68c"))
+  const [branchTitle, setBranchTitle] = useState(() => getSfInitialCopy().text("/source_c07d63d128f8e3a83d68b90b"))
   const [pending, setPending] = useState(false), [error, setError] = useSfProjectMessageState(''), [notice, setNotice] = useSfProjectMessageState('')
   const locked = useRef(false), live = useRef(true)
   useEffect(() => { live.current = true; return () => { live.current = false } }, [])

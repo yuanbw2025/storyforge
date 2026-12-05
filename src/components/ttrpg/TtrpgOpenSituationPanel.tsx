@@ -1,3 +1,6 @@
+import {getProjectCopy as getSfInitialCopy} from "../../i18n/project-copy-browser"
+import {getProjectCopy as getSfHelperCopy2} from "../../i18n/project-copy-browser"
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectCopy as useSfDisplayCopy2 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
@@ -52,7 +55,7 @@ const audiences = { 'gm-only': sfDisplayCopy2.text("/source_9ab8b5dd3c9df866756d
 
   const config = useAIConfigStore(s => s.config), [page, setPage] = useState<Desk>(null)
   const [error, setError] = useSfProjectMessageState(''), [readError, setReadError] = useState(''), [notice, setNotice] = useSfProjectMessageState(''), [expanded, setExpanded] = useState(false)
-  const [draft, setDraft] = useState('结合当前地点、角色身份和已经发生的变化，拟定一个有不同选择的新局势。'), [cost, setCost] = useState('0.10')
+  const [draft, setDraft] = useState(() => getSfInitialCopy().text("/source_c488a3ea2f4f0b6ef6a3a959")), [cost, setCost] = useState('0.10')
   const [disclosedHash, setDisclosedHash] = useState(''), [sending, setSending] = useState(false)
   const [includeRuntimeEntities, setIncludeRuntimeEntities] = useState(false)
   const live = useRef(true), revision = useRef(0), controller = useRef<AbortController | null>(null), stopRequested = useRef(false)
@@ -89,7 +92,7 @@ const audiences = { 'gm-only': sfDisplayCopy2.text("/source_9ab8b5dd3c9df866756d
   if (!page && !error && !readError) return null
   const candidate = page?.candidate, template = candidate?.review?.proposal.template
   const name = (key: string) => page?.labels.find(l => l.key === key)?.title ?? key
-  const conditions = (rows: TtrpgPredicateV1[]) => rows.length ? rows.map(p => conditionText(p, name)).join('；') : '无额外前置条件'
+  const conditions = (rows: TtrpgPredicateV1[]) => rows.length ? rows.map(p => conditionText(p, name)).join('；') : getSfHelperCopy().text("/source_33f852615de926b19533a57b")
   return <details className="sf-open-table-card" data-testid="ttrpg-open-situation-desk" open={expanded} onToggle={e => setExpanded(e.currentTarget.open)}>
     <summary><SfProjectMessage id="/source_70e63a5855b77f766af48abb" /></summary>
     <p><SfProjectMessage id="/source_911d06415d422cd31b38c3df" /></p>
@@ -117,13 +120,13 @@ const audiences = { 'gm-only': sfDisplayCopy2.text("/source_9ab8b5dd3c9df866756d
     {page?.request?.status === 'failed' && <p><SfProjectMessage id="/source_3727a2a6f1f705f5d27b5248" /></p>}
     {page?.request && !page.request.local && <p><SfProjectMessage id="/source_bdacee6bcd5961ee2a564e2f" /></p>}
     {page?.request?.status === 'succeeded' && !page.summary && page.currentWindow && page.request.local && <button disabled={props.busy} onClick={() => void act(async () => { await recoverTtrpgOpenSituationDeskV1(input()) }, '已恢复原回答，未再次请求模型。')}><SfProjectMessage id="/source_7b53043bf0f0ed271db7050f" /></button>}
-    {page?.summary && !page.privateGm && <p role="status"><SfProjectMessage id="/source_6782618b5390a3aba5e2cf76" params={{p0: (page.adopted ? '原局势已采用。' : page.stopped ? '本次局势拟定已结束。' : '私域局势候选已保留。')}} /></p>}
+    {page?.summary && !page.privateGm && <p role="status"><SfProjectMessage id="/source_6782618b5390a3aba5e2cf76" params={{p0: (page.adopted ? getSfHelperCopy2().text("/source_e649f2a83336911627ae78b3") : page.stopped ? getSfHelperCopy2().text("/source_bc73f5a3c0f1e6acd8bc4760") : getSfHelperCopy2().text("/source_0b6ff459721cca11b3796d1f"))}} /></p>}
     {candidate && <section aria-label={sfProjectCopy.text("/source_1e2f5ed64aa92e69dd6071f2")}><h3>{page?.adopted ? <SfProjectMessage2 id="/source_a750f85c3a3795b7c455f415" /> : <SfProjectMessage2 id="/source_b404d6cb6e2a5dd273af4b09" />}</h3>
       {template ? <><h4><SfProjectMessage id="/source_2e4638d9a07ec35d8dfcbe84" /></h4><p>{template.title}</p><h4><SfProjectMessage id="/source_c8a379e2977b81c6a6b06379" /></h4>
         {template.interventionPoints.map(p => <article key={p.pointKey}><p>{p.affordanceHint}</p><p>{audiences[p.visibleTo]}：{p.knownByActorKeys.map(name).join('、') || <SfProjectMessage2 id="/source_cba46369b4af81e6b82326f4" />}；{p.requiresPredicate ? conditionText(p.requiresPredicate, name) : <SfProjectMessage2 id="/source_325c6193acd827a228302ec0" />}</p></article>)}
         <h4><SfProjectMessage id="/source_e507decda32c31147b72828e" /></h4>{template.evidence.map(e => <article key={e.clueRef}><strong>{e.title}</strong><p>{e.description}</p>
-          <p><SfProjectMessage id="/source_0366098536ca3ba5d5e883a5" params={{p0: (audiences[e.audience]), p1: (e.knownByActorKeys.map(name).join('、') || '无初始知情角色')}} /></p>
-          <p><SfProjectMessage id="/source_b6afd223d835af4e9573623a" params={{p0: (audiences[e.discoveryPolicy.allowedAudience]), p1: (e.discoveryPolicy.recipientActorKeys.map(name).join('、') || (['public', 'party'].includes(e.discoveryPolicy.allowedAudience) ? '当时已授权队伍' : '无隐含接收者')), p2: (e.discoveryPolicy.requiresPlayerConfirmation ? '须玩家确认' : '按实际发现结算')}} /></p>
+          <p><SfProjectMessage id="/source_0366098536ca3ba5d5e883a5" params={{p0: (audiences[e.audience]), p1: (e.knownByActorKeys.map(name).join('、') || getSfHelperCopy2().text("/source_7f1018701b8670e6f78de6bb"))}} /></p>
+          <p><SfProjectMessage id="/source_b6afd223d835af4e9573623a" params={{p0: (audiences[e.discoveryPolicy.allowedAudience]), p1: (e.discoveryPolicy.recipientActorKeys.map(name).join('、') || (['public', 'party'].includes(e.discoveryPolicy.allowedAudience) ? getSfHelperCopy2().text("/source_ee7d2a8f1ab9769839ecb01d") : getSfHelperCopy2().text("/source_1e3f965d44ff9ffe6a9e57f0"))), p2: (e.discoveryPolicy.requiresPlayerConfirmation ? getSfHelperCopy2().text("/source_380c4f624150244dc7afe52a") : getSfHelperCopy2().text("/source_935701bfa7f364139070bb94"))}} /></p>
           <p><SfProjectMessage id="/source_9520f4a471baeeadfc347bf6" params={{p0: (conditions(e.discoveryPolicy.preconditions)), p1: (e.discoveryPolicy.paths.map(p => name(p.key)).join('、'))}} /></p>
         </article>)}
         <details><summary><SfProjectMessage id="/source_9d9fbdaccbf8ab1509997c9a" /></summary><p>{template.driverGoal}</p><pre style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{JSON.stringify(template, null, 2)}</pre></details>

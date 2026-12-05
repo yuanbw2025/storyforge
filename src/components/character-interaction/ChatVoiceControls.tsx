@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -11,7 +12,7 @@ export default function ChatVoiceControls({voice, profiles}: {
   const sfProjectCopy = useSfProjectCopy()
 
   const phase = voice.state.phase
-  return <details className="chat-media-details" data-testid="chat-voice-controls"><summary aria-live="polite"><SfProjectMessage id="/source_6b78b7bc73c37af2db767ba5" params={{p0: (voice.error ? ' · 提示' : phase !== 'idle' ? ' · 进行中' : voice.transcript ? ' · 待确认' : '')}} /></summary>
+  return <details className="chat-media-details" data-testid="chat-voice-controls"><summary aria-live="polite"><SfProjectMessage id="/source_6b78b7bc73c37af2db767ba5" params={{p0: (voice.error ? getSfHelperCopy().text("/source_813bc3ffa17326038fb00d9f") : phase !== 'idle' ? getSfHelperCopy().text("/source_d07f3d94321f86589077ab80") : voice.transcript ? getSfHelperCopy().text("/source_18c5488b9aad91e5bb23e91c") : '')}} /></summary>
     <div className="chat-media-gallery space-y-3" aria-label={sfProjectCopy.text("/source_14b44301be15d65cc18951ee")}>
       <p><SfProjectMessage id="/source_138b9489dfb170c898af3288" /></p>
       {voice.error && <p role="alert">{voice.error}</p>}

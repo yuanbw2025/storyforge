@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import {getLang as getSfDisplayLocale} from "../../i18n"
 import { useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
@@ -83,7 +84,7 @@ function releaseView(row: ProductRelease): LocalReleaseView | null {
 }
 
 function price(listing: CommercialListingV1): string {
-  if (listing.amountMinor === 0) return '免费'
+  if (listing.amountMinor === 0) return getSfHelperCopy().text("/source_649a0fc7237ed893d2414811")
   return new Intl.NumberFormat(getSfDisplayLocale(), {
     style: 'currency', currency: listing.currency,
   }).format(listing.amountMinor / 100)

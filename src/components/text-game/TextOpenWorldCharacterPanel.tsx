@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -9,7 +10,7 @@ import {
 import type { TextOpenWorldSessionProjectionV1 } from '../../lib/types'
 
 function portraitInitial(name: string): string {
-  return Array.from(name.trim())[0] ?? '主'
+  return Array.from(name.trim())[0] ?? getSfHelperCopy().text("/source_9e32fa2b4f94bff5fa697501")
 }
 
 function signed(value: number, displayValue: string): string {

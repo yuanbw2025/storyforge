@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../i18n/project-message-state"
 import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
@@ -72,7 +73,7 @@ export default function TextGameDevelopmentPage({ openWorld = false }: { openWor
 
   const routeProduct = openWorld ? 'text-open-world' as const : 'text-adventure' as const
   const base = openWorld ? 'openworld' : 'adventure'
-  const title = openWorld ? '文字开放世界' : '文字冒险'
+  const title = openWorld ? getSfHelperCopy().text("/source_78aae56382b0cb425ad90007") : getSfHelperCopy().text("/source_fdd98c4e5429081e3775c316")
   const { pageId: routePageId } = useParams<{ pageId?: string }>()
   const [params] = useSearchParams()
   const navigate = useNavigate()

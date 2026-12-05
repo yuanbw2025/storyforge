@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
@@ -40,7 +41,7 @@ function ReferenceView({scope,reference,ratio,family,onObserved}:{scope:Workspac
   },[scope, json, family, setError])
   return <figure className="avg-review-reference"><figcaption><SfProjectMessage id="/source_2bdbfc634a7798ee115919bc" params={{p0: (reference.purpose), p1: (reference.contentHash.slice(0,12))}} /></figcaption>
     {error?<p role="alert">{error}</p>:url?<img src={url} alt={sfProjectCopy2.text("/source_1b0d470487aa346eec675649", {p0: (`${(reference.purpose)}`)})} style={{aspectRatio:ratio}} onLoad={()=>onObserved(reference.contentHash,true)} onError={()=>{setError(new SfProjectCopyText("/source_9a2be0beadbeb0e880d6a38e", '参考图片无法解码，请重新打开并核对准确文件。'));onObserved(reference.contentHash,false)}}/>:<p><SfProjectMessage id="/source_bb91b692005aa9feb757ca2b" /></p>}
-    <p>{reference.allowedChange}</p>{reference2(reference)&&<><p><SfProjectMessage id="/source_5fdc368a7da2bf0d5ab22ef3" params={{p0: (reference.contentPolicy.permittedFeatures.join('；'))}} /></p><p><SfProjectMessage id="/source_5d64452018409f6f9714b04f" params={{p0: (reference.contentPolicy.excludedFeatures.join('；')||'无额外排除项')}} /></p></>}<p><SfProjectMessage id="/source_277c7c21633dbf4989a99f10" params={{p0: (reference.license)}} /></p>
+    <p>{reference.allowedChange}</p>{reference2(reference)&&<><p><SfProjectMessage id="/source_5fdc368a7da2bf0d5ab22ef3" params={{p0: (reference.contentPolicy.permittedFeatures.join('；'))}} /></p><p><SfProjectMessage id="/source_5d64452018409f6f9714b04f" params={{p0: (reference.contentPolicy.excludedFeatures.join('；')||getSfHelperCopy().text("/source_4becd611f783cda59a6dccdc"))}} /></p></>}<p><SfProjectMessage id="/source_277c7c21633dbf4989a99f10" params={{p0: (reference.license)}} /></p>
   </figure>
 }
 
@@ -91,7 +92,7 @@ export default function VisualReviewPanel({scope,productionId,requirement:r,raw,
     <p><SfProjectMessage id="/source_218e1a4ff2dfbd3c4977a579" /></p>
     <div className="avg-visual-review-grid">{image}{r.references.map((reference,i)=><ReferenceView key={`${identity}:${reference.assetKey}:${i}`} scope={scope} reference={reference} ratio={r.width/r.height} family={r.family}
       onObserved={(hash,available)=>setObserved(old=>available?old.includes(hash)?old:[...old,hash]:old.filter(value=>value!==hash))}/>)}</div>
-    <p><SfProjectMessage id="/source_5f403c3d7fc472155acc2e80" params={{p0: (rawObserved?'准确原图已显示':'原图尚未显示'), p1: (observed.length), p2: (new Set(r.references.map(ref=>ref.contentHash)).size), p3: (!r.references.length&&'本项没有参考，不能据此证明跨图连续性。')}} /></p>
+    <p><SfProjectMessage id="/source_5f403c3d7fc472155acc2e80" params={{p0: (rawObserved?getSfHelperCopy().text("/source_e531b21405d799c006e0e92d"):getSfHelperCopy().text("/source_cddd2e509096ddba886e302c")), p1: (observed.length), p2: (new Set(r.references.map(ref=>ref.contentHash)).size), p3: (!r.references.length&&getSfHelperCopy().text("/source_f121def06b1a8d1d67c337f8"))}} /></p>
     {accepted&&<details><summary><SfProjectMessage id="/source_113e0e1dc4960fb4a51fb29d" params={{p0: (accepted.version)}} /></summary><pre>{accepted.payloadJson}</pre><p><SfProjectMessage id="/source_3ecdef7382fb7671d553c62d" /></p></details>}
     {locked&&<p><SfProjectMessage id="/source_ecf9b40d5deae898990fe476" /></p>}
     <fieldset disabled={disabled||!canAdopt||locked} className="avg-form">
@@ -100,7 +101,7 @@ export default function VisualReviewPanel({scope,productionId,requirement:r,raw,
       </select>{c.result==='fail'&&<textarea aria-label={sfProjectCopy3.text("/source_22dd5ca9eb1e9e2a564e23be", {p0: (`${(LABELS[c.criterion])}`)})} value={c.note} maxLength={2000} onChange={event=>{setChecks(old=>old.map((entry,i)=>i===index?{...entry,note:event.target.value}:entry));setDirty(true)}}/>}</label>)}
       {policyRequirement&&<fieldset aria-label={sfProjectCopy.text("/source_4d596b998dff1c8f2367ab3b")}><legend><SfProjectMessage id="/source_74db3fc8e44f6debfe01ba22" /></legend><p><SfProjectMessage id="/source_69a8130a073124e7ce6431da" /></p>
         {policyRequirement.references.map((ref,index)=><fieldset key={`${ref.assetKey}:${ref.assetVersion}:${ref.contentHash}`}><legend><SfProjectMessage id="/source_aeb3e8718e602632d1a67b9e" params={{p0: (index+1)}} /></legend>
-          <p><SfProjectMessage id="/source_5fdc368a7da2bf0d5ab22ef3" params={{p0: (ref.contentPolicy.permittedFeatures.join('；'))}} /></p><p><SfProjectMessage id="/source_e0ec1c44693519997b35656e" params={{p0: (ref.contentPolicy.excludedFeatures.join('；')||'无额外排除项')}} /></p>
+          <p><SfProjectMessage id="/source_5fdc368a7da2bf0d5ab22ef3" params={{p0: (ref.contentPolicy.permittedFeatures.join('；'))}} /></p><p><SfProjectMessage id="/source_e0ec1c44693519997b35656e" params={{p0: (ref.contentPolicy.excludedFeatures.join('；')||getSfHelperCopy().text("/source_4becd611f783cda59a6dccdc"))}} /></p>
           {(['permittedFeatures','excludedFeatures'] as const).map((field,i)=><label key={field}>{i===0?<SfProjectMessage2 id="/source_3ccc1f60475b093383de6c78" />:<SfProjectMessage2 id="/source_d062afba740dee86f74129d4" />}<select aria-label={sfProjectCopy3.text("/source_51c9db097453b991cd392829", {p0: (`${(index+1)}`), p1: (`${(i===0?'允许取用':'排除内容')}`)})} value={policy[index]?.[field]??'unknown'} onChange={event=>{setPolicy(old=>old.map((p,j)=>j===index?{...p,[field]:event.target.value}:p));setDirty(true)}}>
             <option value="unknown"><SfProjectMessage id="/source_d23a8968c6603e4d54854f15" /></option><option value="pass" disabled={!rawObserved||!observed.includes(ref.contentHash)}><SfProjectMessage id="/source_52a567e4b6dd7be851667782" /></option><option value="fail" disabled={!rawObserved||!observed.includes(ref.contentHash)}><SfProjectMessage id="/source_acfaf97d491f1c4b9241b61b" /></option>
           </select></label>)}

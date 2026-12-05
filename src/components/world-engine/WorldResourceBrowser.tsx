@@ -1,3 +1,5 @@
+import {getProjectCopy as getSfHelperCopy2} from "../../i18n/project-copy-browser"
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
@@ -17,14 +19,14 @@ const NarrativeResourceBrowser = lazy(() => import('./NarrativeResourceBrowser')
 
 
 const kinds:Record<string,string>={world:'世界集合','worldview-field':'世界设定','story-core-field':'故事核心',character:'角色','character-relation':'人物关系','story-arc':'故事线','storyline-progress':'故事线进度','outline-node':'大纲','detailed-outline':'细纲',chapter:'正文',foreshadow:'伏笔',location:'地点','codex-entry':'实体词条','world-link':'世界通道',fact:'事实'}
-const resourceTitle=(item:ContextResourceDescriptorV1)=>/^[a-z][a-z-]* \d+$/.test(item.title)?`${kinds[item.kind]??'世界资源'} ${item.title.match(/\d+$/)?.[0]??''}`:item.title
+const resourceTitle=(item:ContextResourceDescriptorV1)=>/^[a-z][a-z-]* \d+$/.test(item.title)?`${kinds[item.kind]??getSfHelperCopy2().text("/source_28eec4abe16e54c3eecd0908")} ${item.title.match(/\d+$/)?.[0]??''}`:item.title
 const fieldLabels=Object.fromEntries(FIELD_REGISTRY.filter(f=>f.labels?.length).map(f=>[f.field,f.labels![0]]))
 function readableContent(content:string):string {
  try {
   const value=JSON.parse(content)
   if(!value || typeof value!=='object' || Array.isArray(value))return content
   const labels:Record<string,string>={...fieldLabels,name:'名称',title:'标题',description:'说明',summary:'概述',content:'正文',background:'背景',appearance:'外貌',personality:'性格',motivation:'动机',globalNote:'整体规则',entries:'规则条目',customNodes:'自定义规则'}
-  return Object.entries(value).filter(([key,v])=>!key.startsWith('_')&&!key.endsWith('Id')&&!key.endsWith('Ids')&&!['id','createdAt','updatedAt','fieldSchema','order','hidden'].includes(key)&&v!==null&&v!==''&&v!=='[]'&&v!=='{}').map(([key,v])=>`${labels[key]??key}：${typeof v==='string'?v:JSON.stringify(v,null,2)}`).join('\n\n') || '此资源没有正文，可展开查看原始结构。'
+  return Object.entries(value).filter(([key,v])=>!key.startsWith('_')&&!key.endsWith('Id')&&!key.endsWith('Ids')&&!['id','createdAt','updatedAt','fieldSchema','order','hidden'].includes(key)&&v!==null&&v!==''&&v!=='[]'&&v!=='{}').map(([key,v])=>`${labels[key]??key}：${typeof v==='string'?v:JSON.stringify(v,null,2)}`).join('\n\n') || getSfHelperCopy().text("/source_29ff400fb1b913b6e90b058d")
  }catch{return content}
 }
 export default function WorldResourceBrowser({projectId,worldId,onEdit,onVersions,initialReleaseId}:{projectId:number;worldId:number;onEdit?:()=>void;onVersions:()=>void;initialReleaseId?:number}){

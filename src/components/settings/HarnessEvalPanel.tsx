@@ -1,3 +1,5 @@
+import {getProjectCopy as getSfHelperCopy2} from "../../i18n/project-copy-browser"
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage5, useProjectCopy as useSfProjectCopy3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy2 } from "../../i18n/project-copy-react"
@@ -232,7 +234,7 @@ async function callH4SubtypeAdjudicator(
 }
 
 function formatRate(value: number | null): string {
-  return value == null ? '无样本' : `${(value * 100).toFixed(1)}%`
+  return value == null ? getSfHelperCopy().text("/source_63ef182b7603b4e93790907b") : `${(value * 100).toFixed(1)}%`
 }
 
 function downloadJson(raw: string, filename: string): void {
@@ -800,7 +802,7 @@ const CONTEXT_VARIANT_LABELS: Record<ContextCompressionEvalRecordV1['variant'], 
           <p
             data-testid={`h4-${split}-failure`}
             className="mt-2 break-words text-[11px] text-error"
-          ><SfProjectMessage id="/source_3c2f191b0638791435ab52be" params={{p0: (latestFailure.code), p1: (latestFailure.message), p2: (latestFailure.usage == null ? ' · 未取得 provider 用量' : '')}} /></p>
+          ><SfProjectMessage id="/source_3c2f191b0638791435ab52be" params={{p0: (latestFailure.code), p1: (latestFailure.message), p2: (latestFailure.usage == null ? getSfHelperCopy2().text("/source_59c633b2c60e417971bb0e13") : '')}} /></p>
         )}
       </section>
     )
@@ -880,7 +882,7 @@ const CONTEXT_VARIANT_LABELS: Record<ContextCompressionEvalRecordV1['variant'], 
                 onClick={() => { void toggleAdjudicationJson(split) }}
                 disabled={busy}
                 title={adjudicationExportJson[split] == null ? sfProjectCopy3.text("/source_1a5d11492364bd299bab52fd") : sfProjectCopy3.text("/source_9de4ae7d7ec480156a09a72f")}
-                aria-label={`${adjudicationExportJson[split] == null ? '显示' : '收起'} ${label} JSON`}
+                aria-label={`${adjudicationExportJson[split] == null ? getSfHelperCopy2().text("/source_4e1449e7d5e505938ac1d0b7") : getSfHelperCopy2().text("/source_7f524904aed1e1dcd37a819a")} ${label} JSON`}
                 className="grid h-8 w-8 place-items-center rounded-md text-text-muted hover:bg-bg-hover hover:text-text-primary disabled:opacity-40"
               >
                 <FileJson className="h-3.5 w-3.5" />
@@ -936,7 +938,7 @@ const CONTEXT_VARIANT_LABELS: Record<ContextCompressionEvalRecordV1['variant'], 
           />
         )}
         {latestFailure && (
-          <p data-testid={`h85-${split}-failure`} className="mt-2 break-words text-[11px] text-error"><SfProjectMessage id="/source_3c2f191b0638791435ab52be" params={{p0: (latestFailure.code), p1: (latestFailure.message), p2: (latestFailure.usage == null ? ' · 未取得 provider 用量' : '')}} /></p>
+          <p data-testid={`h85-${split}-failure`} className="mt-2 break-words text-[11px] text-error"><SfProjectMessage id="/source_3c2f191b0638791435ab52be" params={{p0: (latestFailure.code), p1: (latestFailure.message), p2: (latestFailure.usage == null ? getSfHelperCopy2().text("/source_59c633b2c60e417971bb0e13") : '')}} /></p>
         )}
       </section>
     )

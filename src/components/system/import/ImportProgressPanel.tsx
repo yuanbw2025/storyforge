@@ -1,3 +1,5 @@
+import {getProjectCopy as getSfHelperCopy} from "../../../i18n/project-copy-browser"
+import {useTranslation as useSfHelperLocale} from "../../../i18n"
 import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
 import { useEffect, useState } from 'react'
 import { useImportStatusStore } from '../../../stores/import-status'
@@ -7,6 +9,8 @@ import { CheckCircle2, XCircle, Loader2, Circle, Clock } from 'lucide-react'
 
 /** 分块进度面板：N 个小方块，每个方块显示第 X 块状态 */
 export default function ImportProgressPanel() {
+  useSfHelperLocale()
+
   const status = useImportStatusStore()
   const [session, setSession] = useState<ImportSession | null>(null)
 
@@ -53,7 +57,7 @@ export default function ImportProgressPanel() {
 
       {/* 当前正在跑的 chunk 明细 */}
       {status.activeChunkIndex !== null && (
-        <div className="mt-3 px-3 py-2 bg-accent/5 border border-accent/20 rounded text-xs text-accent"><SfProjectMessage id="/source_40fa36e66ae6e0484e26b3ce" params={{p0: (<Loader2 className="inline w-3 h-3 animate-spin mr-1" />), p1: (status.activeChunkIndex + 1), p2: (session.totalChunks), p3: (status.activeAttempts > 1 && ` · 第 ${status.activeAttempts} 次尝试`), p4: (session.chunks[status.activeChunkIndex]?.label &&
+        <div className="mt-3 px-3 py-2 bg-accent/5 border border-accent/20 rounded text-xs text-accent"><SfProjectMessage id="/source_40fa36e66ae6e0484e26b3ce" params={{p0: (<Loader2 className="inline w-3 h-3 animate-spin mr-1" />), p1: (status.activeChunkIndex + 1), p2: (session.totalChunks), p3: (status.activeAttempts > 1 && getSfHelperCopy().text("/source_285e06e00e44e10d530503e9",{p0:(`${(status.activeAttempts)}`)})), p4: (session.chunks[status.activeChunkIndex]?.label &&
             ` · ${session.chunks[status.activeChunkIndex].label}`)}} /></div>
       )}
     </div>

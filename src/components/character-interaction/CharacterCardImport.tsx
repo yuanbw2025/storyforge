@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
@@ -33,7 +34,7 @@ export default function CharacterCardImport({disabled, onImport}: {disabled: boo
     {error && <p role="alert">{error}</p>}
     {preview && <div className="mt-3 space-y-3" data-testid="chat-card-preview">
       <h4><SfProjectMessage id="/source_c9aa9b1b60dcb09223e87c96" params={{p0: (preview.name)}} /></h4>
-      <p><SfProjectMessage id="/source_a0540d476004be637134faa5" params={{p0: (preview.origin.creator || '未提供'), p1: (preview.origin.characterVersion || '未提供')}} /></p>
+      <p><SfProjectMessage id="/source_a0540d476004be637134faa5" params={{p0: (preview.origin.creator || getSfHelperCopy().text("/source_756762e293f2aaffb9590f45")), p1: (preview.origin.characterVersion || getSfHelperCopy().text("/source_756762e293f2aaffb9590f45"))}} /></p>
       <p><SfProjectMessage id="/source_bba26bbb7effe4bdaff5037f" /></p>
       {preview.origin.creatorNotes && <details><summary><SfProjectMessage id="/source_a3e9cb78732d16e954abbb4e" /></summary><p className="whitespace-pre-wrap break-words">{preview.origin.creatorNotes}</p></details>}
       <dl className="space-y-3">{[

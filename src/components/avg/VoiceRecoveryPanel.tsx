@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -74,7 +75,7 @@ export default function VoiceRecoveryPanel({ scope, view, disabled, visible, onP
   if (pendingBrief && savedAssembly && !revising) {
     const a = savedAssembly, recovery = a.voice.recovery
     return recovery ? <section aria-label={sfProjectCopy.text("/source_476eb0325d06ce3b0d95d4d9")}><h4><SfProjectMessage id="/source_505ace072a4694001aa84157" /></h4>
-      <p><SfProjectMessage id="/source_74c297fe6c449f0a5952c0ec" params={{p0: (recovery.retained.length), p1: (recovery.rerunRequirementKeys.length), p2: (a.image && `图片保留 ${a.image.imageRecovery?.retained.length ?? 0} 张，其余明确重做。`)}} /></p>
+      <p><SfProjectMessage id="/source_74c297fe6c449f0a5952c0ec" params={{p0: (recovery.retained.length), p1: (recovery.rerunRequirementKeys.length), p2: (a.image && getSfHelperCopy().text("/source_1883437dae7bfaa50ba65339",{p0:(`${(a.image.imageRecovery?.retained.length ?? 0)}`)}))}} /></p>
       <p><SfProjectMessage id="/source_b8778bdc614622afff1984dd" /></p>
       <p><SfProjectMessage id="/source_556fea420643f856fec47c92" /></p>
       <button className="lf-action" disabled={disabled || !visible} onClick={() => setRevising(true)}><SfProjectMessage id="/source_8e1dab15ba75692e798ffb17" /></button>
@@ -92,7 +93,7 @@ export default function VoiceRecoveryPanel({ scope, view, disabled, visible, onP
     <p><SfProjectMessage id="/source_364c5ab606a2e5c54b7000f2" /></p>
     {error && <p role="alert">{error}</p>}{!options && !error && <p><SfProjectMessage id="/source_e3a895b3fd5ebbb44dda9e26" /></p>}
     {options?.voices.map((item, index) => <article aria-label={sfProjectCopy2.text("/source_ef079c26fb44ec1ce7afe384", {p0: (`${(index + 1)}`)})} key={item.requirementKey}>
-      <p>{item.text}</p><p><SfProjectMessage id="/source_a83cd16269ba1c88d4b13fec" params={{p0: (item.voiceId), p1: (item.costUsd === null ? '未知，保留原回执' : `$${item.costUsd}`)}} /></p>
+      <p>{item.text}</p><p><SfProjectMessage id="/source_a83cd16269ba1c88d4b13fec" params={{p0: (item.voiceId), p1: (item.costUsd === null ? getSfHelperCopy().text("/source_491adf87d06e89b29e72b1f1") : `$${item.costUsd}`)}} /></p>
       {item.asset && item.contentHash && item.version !== null ? <>
         <button className="lf-action" disabled={disabled} onClick={() => setVoiceOpen(voiceOpen === item.requirementKey ? '' : item.requirementKey)}><SfProjectMessage id="/source_ae853811ac72fc952558f1f1" params={{p0: (index + 1)}} /></button>
         {visible && voiceOpen === item.requirementKey && <RecoveryVoiceAudio key={`${build.id}:${item.requirementKey}:${item.contentHash}`} scope={scope} productionId={productionId} item={item} disabled={disabled} onSeen={markVoiceSeen} />}

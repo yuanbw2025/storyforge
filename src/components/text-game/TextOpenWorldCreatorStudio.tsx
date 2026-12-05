@@ -1,3 +1,5 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
+import {useTranslation as useSfHelperLocale} from "../../i18n"
 import {getLang as getSfDisplayLocale} from "../../i18n"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
@@ -93,9 +95,9 @@ function stableHandoffJson(value: ProductProductionHandoffV1 | null | undefined)
 }
 
 function readinessLabel(value: TextOpenWorldCreatorSourceReadinessV1): string {
-  if (value === 'ready') return '可进入会谈'
-  if (value === 'ready-with-gaps') return '可继续，但建议补充'
-  return '当前阻断'
+  if (value === 'ready') return getSfHelperCopy().text("/source_eb1b8e1b3be85a362a6d2ee7")
+  if (value === 'ready-with-gaps') return getSfHelperCopy().text("/source_853f4585de7c56f5ab18f6fe")
+  return getSfHelperCopy().text("/source_b42f5a06e731a3400eb48669")
 }
 
 
@@ -128,6 +130,8 @@ function GapList(props: { gaps: TextOpenWorldCreatorSourceGapV1[] }) {
 }
 
 function ReadinessBadge(props: { value: TextOpenWorldCreatorSourceReadinessV1 }) {
+  useSfHelperLocale()
+
   return <span
     data-testid="creator-source-readiness"
     className={`rounded-full border px-2.5 py-1 text-[10px] font-medium ${props.value === 'blocked'

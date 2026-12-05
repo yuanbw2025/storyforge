@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -34,7 +35,7 @@ export default function TtrpgNarrationListeningSettings({ paused = false }: { pa
     <p><SfProjectMessage id="/source_575fab55f10f9f5f7939ea39" /></p>
     <label><SfProjectMessage id="/source_ec689dfcba05f7af1d77f0b5" params={{p0: (<select aria-label={sfProjectCopy.text("/source_4b210c484e7145339d80fa00")} value={rate} onChange={event => {
       setError(saveTtrpgNarrationRateV1(Number(event.target.value)) ? '' : '浏览器暂不能保存设置，请检查存储权限。')
-    }}>{TTRPG_NARRATION_RATES_V1.map(value => <option key={value} value={value}><SfProjectMessage id="/source_d96971883872e0cfc78e9c94" params={{p0: (value.toFixed(2)), p1: (value === 0.9 ? '（默认，稍慢）' : value === 1 ? '（原速）' : '')}} /></option>)}</select>)}} /></label>
+    }}>{TTRPG_NARRATION_RATES_V1.map(value => <option key={value} value={value}><SfProjectMessage id="/source_d96971883872e0cfc78e9c94" params={{p0: (value.toFixed(2)), p1: (value === 0.9 ? getSfHelperCopy().text("/source_8ffd6a25b8ac23fd7d72b1f8") : value === 1 ? getSfHelperCopy().text("/source_aa8a7fc9d54771b917997210") : '')}} /></option>)}</select>)}} /></label>
     <label><SfProjectMessage id="/source_f74e0abc694c146412f2b007" params={{p0: (<select aria-label={sfProjectCopy.text("/source_d6d2b4a6c42f6aa26212827c")} value={voice} onChange={event => {
       audio.current?.pause()
       setError(saveTtrpgNarratorVoiceV1(event.target.value as TtrpgNarratorVoiceV1) ? '' : '浏览器暂不能保存设置，请检查存储权限。')

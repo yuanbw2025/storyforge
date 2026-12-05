@@ -1,3 +1,5 @@
+import {getProjectCopy as getSfHelperCopy2} from "../../i18n/project-copy-browser"
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectCopy as useSfDisplayCopy2 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
@@ -85,7 +87,7 @@ function errorMessage(error: unknown): string {
 function firstReason(
   option: TextOpenWorldTravelOptionV1 | TextOpenWorldFastTravelOptionV1,
 ): string {
-  return option.unavailableReasons[0]?.message ?? '当前不可用。'
+  return option.unavailableReasons[0]?.message ?? getSfHelperCopy().text("/source_9fb89412daab4a6a1e0be581")
 }
 
 function OrdinaryTravelButton(props: {
@@ -515,7 +517,7 @@ const FUNCTION_LABELS: Record<TextOpenWorldPlayerMapLocationFunctionV1, string> 
             <button type="button" className="ml-2 underline" onClick={() => selectLocation(selectedLocation.locationKey)}><SfProjectMessage3 id="/source_8a7fc48e03c53831380b6b81" /></button>
           </div>}
           {selectedLocation.ordinaryTravelOptions.map(option => <p key={option.actionKey} className="mt-2 text-[10px] text-text-muted"><SfProjectMessage id="/source_026027997f7d60c1572b4637" params={{p0: (<Clock3 className="mr-1 inline h-3 w-3" aria-hidden="true" />), p1: (option.travelMinutes), p2: (RISK_LABELS[option.riskProfile]), p3: (!option.available && ` · ${firstReason(option)}`)}} /></p>)}
-          {selectedLocation.fastTravelOption && <p className="mt-2 text-[10px] text-text-muted"><SfProjectMessage id="/source_8099b4a79110596d54806ec8" params={{p0: (selectedLocation.fastTravelOption.travelMinutes == null ? '路线阻断' : `${selectedLocation.fastTravelOption.travelMinutes}分钟`), p1: (!selectedLocation.fastTravelOption.available && ` · ${firstReason(selectedLocation.fastTravelOption)}`)}} /></p>}
+          {selectedLocation.fastTravelOption && <p className="mt-2 text-[10px] text-text-muted"><SfProjectMessage id="/source_8099b4a79110596d54806ec8" params={{p0: (selectedLocation.fastTravelOption.travelMinutes == null ? getSfHelperCopy2().text("/source_df407503c54ef8bb593a36f4") : getSfHelperCopy2().text("/source_e235256e9729652257e7e4b7",{p0:(`${(selectedLocation.fastTravelOption.travelMinutes)}`)})), p1: (!selectedLocation.fastTravelOption.available && ` · ${firstReason(selectedLocation.fastTravelOption)}`)}} /></p>}
         </div>
       </aside>
     </div>
@@ -572,7 +574,7 @@ const FUNCTION_LABELS: Record<TextOpenWorldPlayerMapLocationFunctionV1, string> 
         {map.routes.map(route => {
           const travel = route.ordinaryTravelOptions[0] ?? null
           return <div key={route.edgeKey} className="flex min-w-0 flex-wrap items-center justify-between gap-2 rounded bg-bg-base px-2 py-2 text-[10px] text-text-muted">
-            <span className="min-w-0 break-words"><SfProjectMessage id="/source_14aa71937ec3a2a451f2444e" params={{p0: (route.fromTitle), p1: (route.bidirectional ? '↔' : '→'), p2: (route.toTitle), p3: (route.travelMinutes), p4: (RISK_LABELS[route.riskProfile]), p5: (route.open ? '可通行' : '未开放')}} /></span>
+            <span className="min-w-0 break-words"><SfProjectMessage id="/source_14aa71937ec3a2a451f2444e" params={{p0: (route.fromTitle), p1: (route.bidirectional ? '↔' : '→'), p2: (route.toTitle), p3: (route.travelMinutes), p4: (RISK_LABELS[route.riskProfile]), p5: (route.open ? getSfHelperCopy2().text("/source_713b8a47386549833ca56a50") : getSfHelperCopy2().text("/source_d82d79ae27071e050942c18d"))}} /></span>
             {travel && <button type="button" className="min-h-9 rounded border border-border px-2 py-1 text-accent" onClick={() => selectLocation(travel.destinationLocationKey)}><SfProjectMessage id="/source_ee8931b0c4e3d66bb76bbdc7" /></button>}
           </div>
         })}

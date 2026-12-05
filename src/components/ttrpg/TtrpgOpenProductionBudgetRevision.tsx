@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
@@ -93,7 +94,7 @@ const TASKS: Record<string, string> = { 'ttrpg.open.source-facts': sfDisplayCopy
       </div>
       {proposal && <div className="mt-3 rounded border border-border bg-bg-base p-3" role="status">
         <p><SfProjectMessage id="/source_76599cbaa489438cb89c7f0c" params={{p0: (proposal.value.values.maximumModelCalls), p1: (proposal.value.values.maximumInputTokens.toLocaleString()), p2: (proposal.value.values.maximumOutputTokens.toLocaleString())}} /></p>
-        <ul className="my-2 space-y-1">{proposal.value.previewPlan.tasks.filter(task => task.executionMode === 'model').map(task => <li key={task.taskKey}><SfProjectMessage id="/source_c37c94335d7b0cd749657757" params={{p0: (TASKS[task.taskKey] ?? '素材制作'), p1: (task.budgetReservation.inputTokens.toLocaleString()), p2: (task.budgetReservation.outputTokens.toLocaleString())}} /></li>)}</ul>
+        <ul className="my-2 space-y-1">{proposal.value.previewPlan.tasks.filter(task => task.executionMode === 'model').map(task => <li key={task.taskKey}><SfProjectMessage id="/source_c37c94335d7b0cd749657757" params={{p0: (TASKS[task.taskKey] ?? getSfHelperCopy().text("/source_9fe05b76cf684a28185d5889")), p1: (task.budgetReservation.inputTokens.toLocaleString()), p2: (task.budgetReservation.outputTokens.toLocaleString())}} /></li>)}</ul>
         <p><SfProjectMessage id="/source_5ddbe9cb9ac49c15410f9a57" /></p>
       </div>}
     </>}

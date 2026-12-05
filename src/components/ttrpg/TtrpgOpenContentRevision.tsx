@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -122,7 +123,7 @@ const LABELS: Record<string, string> = { 'ttrpg.open.source-facts': sfDisplayCop
         <button type="button" disabled={locked} onClick={() => { void inspectLocal() }} className="rounded border border-border px-3 py-2"><SfProjectMessage id="/source_ec6ba8c5ae6f230320808d37" /></button>
         {localProposal && <div role="status" className="my-3">
           <p><SfProjectMessage id="/source_f1caa09617523b2883fb250a" /></p>
-          <ul className="my-2 list-inside list-disc">{localProposal.attempts.map(row => <li key={`${row.controlEpoch}:${row.taskKey}:${row.attempt}`}><SfProjectMessage id="/source_e80abc9627de131c300bb56a" params={{p0: (LABELS[row.taskKey] ?? row.taskKey), p1: (row.classification === 'preflight-before-dispatch' ? '发送前预检失败' : '本地素材校验失败'), p2: (row.durationMs)}} /></li>)}</ul>
+          <ul className="my-2 list-inside list-disc">{localProposal.attempts.map(row => <li key={`${row.controlEpoch}:${row.taskKey}:${row.attempt}`}><SfProjectMessage id="/source_e80abc9627de131c300bb56a" params={{p0: (LABELS[row.taskKey] ?? row.taskKey), p1: (row.classification === 'preflight-before-dispatch' ? getSfHelperCopy().text("/source_5447cffe2641ebbee310e77a") : getSfHelperCopy().text("/source_3e86aa5acfcc9b286b41603d")), p2: (row.durationMs)}} /></li>)}</ul>
           <button type="button" disabled={locked} onClick={() => { void submitLocal() }} className="rounded border border-accent/40 px-3 py-2"><SfProjectMessage id="/source_df395f6db34f3815153422dd" /></button>
         </div>}
       </section>}

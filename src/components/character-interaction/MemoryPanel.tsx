@@ -1,3 +1,5 @@
+import {getProjectCopy as getSfInitialCopy} from "../../i18n/project-copy-browser"
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
@@ -90,7 +92,7 @@ function MemoryEditor(props: {plan: ChatMemoryManagementPlanV1; stale: boolean; 
   const [content, setContent] = useState(plan.memory.content ?? '')
   const [selected, setSelected] = useState(plan.memory.sources.filter(s => !s.replaced).map(s => s.sequence))
   const [excerpt, setExcerpt] = useState(plan.memory.excerpt)
-  const [reason, setReason] = useState('修正摘要，使其符合原消息')
+  const [reason, setReason] = useState(() => getSfInitialCopy().text("/source_645be0d414fd9f6d9a97b269"))
   const [query, setQuery] = useState('')
   const [shown, setShown] = useState(20)
   const candidates = plan.availableSources.filter(s => `${s.speaker}\n${s.text}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()))
@@ -117,7 +119,7 @@ function MemoryEditor(props: {plan: ChatMemoryManagementPlanV1; stale: boolean; 
     <label className="block text-sm"><SfProjectMessage id="/source_479e2c76f3a471a5b4cb1ea1" params={{p0: (<textarea disabled={props.disabled} aria-label={sfProjectCopy.text("/source_bd0f3325398eb3c182f206b4")} className={field} rows={2} maxLength={1000} value={excerpt} onChange={event => setExcerpt(event.target.value)} />)}} /></label>
     {!excerptValid && <p className="text-xs text-text-muted"><SfProjectMessage id="/source_2a9f4fa174f39b9b410bd5e9" /></p>}
     <label className="block text-sm"><SfProjectMessage id="/source_10caf8c09aac93543870b9fd" params={{p0: (<input disabled={props.disabled} aria-label={sfProjectCopy.text("/source_2d7ddcf8d90eec83105323fa")} className={field} maxLength={1000} value={reason} onChange={event => setReason(event.target.value)} />)}} /></label>
-    <p className="text-xs text-text-muted"><SfProjectMessage id="/source_cbd624e5bb1808b5c7189a44" params={{p0: (plan.memory.status === 'disabled' ? '保存后仍保持停用，不会自动恢复使用。' : '保存后使用你修正的摘要，旧条目进入历史。')}} /></p>
+    <p className="text-xs text-text-muted"><SfProjectMessage id="/source_cbd624e5bb1808b5c7189a44" params={{p0: (plan.memory.status === 'disabled' ? getSfHelperCopy().text("/source_f551d6ed3c647eacac6c3799") : getSfHelperCopy().text("/source_419b5a39079f4a81affefcd6"))}} /></p>
     {(props.stale || retired) && <p role="status" className="text-xs text-warning">{retired ? <SfProjectMessage2 id="/source_3ae7dc96dd00b47724ae1020" /> : <SfProjectMessage2 id="/source_f083841f650dc25bbf97a8b2" />}</p>}
     <div className="flex flex-wrap gap-2">
       <button type="submit" className={`${button} text-accent`} disabled={props.disabled || props.stale || !valid}>{plan.memory.status === 'proposed' ? <SfProjectMessage2 id="/source_5d98f930e4ff8425e2bc4105" /> : <SfProjectMessage2 id="/source_46edd6012441ed67c346453c" />}</button>

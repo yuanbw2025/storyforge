@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage4 } from "../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy } from "../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../i18n/project-message-state"
@@ -597,7 +598,7 @@ export default function TtrpgPage() {
             )}
             {notice && <p role="status">{notice}</p>}
             {seatApprovalDraft && <section className="lf-paper" data-testid="ttrpg-seat-approval-recovery" aria-label={sfProjectCopy.text("/source_a884cf06dcd8db7f0bf9357e")}>
-              <p><SfProjectMessage id="/source_f213a35829b5c213c193abfd" params={{p0: (rows.find(item => item.work.id === seatApprovalDraft.owner.workId && item.project.id === seatApprovalDraft.owner.projectId)?.work.title ?? '原作品')}} /></p>
+              <p><SfProjectMessage id="/source_f213a35829b5c213c193abfd" params={{p0: (rows.find(item => item.work.id === seatApprovalDraft.owner.workId && item.project.id === seatApprovalDraft.owner.projectId)?.work.title ?? getSfHelperCopy().text("/source_3af64d4f1d5fdcbb34a0f50c"))}} /></p>
               <div className="avg-actions">
                 <button type="button" className="lf-action" disabled={busy} onClick={() => {
                   // Recovery preserves the existing pending buffer and grants no writes.

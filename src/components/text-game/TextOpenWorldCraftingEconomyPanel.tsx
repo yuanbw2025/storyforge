@@ -1,3 +1,5 @@
+import {getProjectCopy as getSfHelperCopy2} from "../../i18n/project-copy-browser"
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage3, useProjectCopy as useSfProjectCopy3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -110,7 +112,7 @@ function publicError(error: unknown): string {
 
 function unavailableText(reasons: Array<{ message: string }>): string {
   const messages = [...new Set(reasons.map(reason => reason.message.trim()).filter(Boolean))]
-  return messages.join('；') || '当前不可执行。'
+  return messages.join('；') || getSfHelperCopy().text("/source_ae009acee8d6393539ea7dfb")
 }
 
 function QuantityControl(props: {
@@ -857,7 +859,7 @@ export default function TextOpenWorldCraftingEconomyPanel(
                   <span className="self-center text-right"><strong className="block font-mono text-xs text-accent">{entry.unitPrice ?? '—'}</strong><small className={entry.available ? 'text-success' : 'text-warning'}>{entry.available ? <SfProjectMessage2 id="/source_7e51630f56d2345388f99b1a" /> : <SfProjectMessage2 id="/source_460b3574e4bdb8ca1d460510" />}</small></span>
                 </button>
               </li>)}
-              {!tradeItems.length && <li className="rounded border border-dashed border-border p-5 text-center text-xs text-text-muted"><SfProjectMessage id="/source_4460d5484a374e6aa350071b" params={{p0: (tradeView === 'buy' ? '买入' : '卖出')}} /></li>}
+              {!tradeItems.length && <li className="rounded border border-dashed border-border p-5 text-center text-xs text-text-muted"><SfProjectMessage id="/source_4460d5484a374e6aa350071b" params={{p0: (tradeView === 'buy' ? getSfHelperCopy2().text("/source_a1557ec3b0779ac2d5b7b7da") : getSfHelperCopy2().text("/source_fb28ba14091d4ffa528d7035"))}} /></li>}
             </ul>
           </aside>
 
@@ -922,7 +924,7 @@ export default function TextOpenWorldCraftingEconomyPanel(
                   })
                 }}
                 className="min-h-11 rounded bg-accent px-4 py-2 text-sm text-white disabled:cursor-not-allowed disabled:bg-border disabled:text-text-muted"
-              ><SfProjectMessage id="/source_f7a4fd398c30cbe89b4dc727" params={{p0: (<ShoppingBasket className="mr-1 inline h-4 w-4" aria-hidden="true" />), p1: (tradeView === 'buy' ? '买入' : '卖出'), p2: (effectiveQuantity), p3: (tradeItem.unitPrice == null ? '不可报价' : `${tradeItem.unitPrice * effectiveQuantity} ${props.projection.currency.label}`)}} /></button>
+              ><SfProjectMessage id="/source_f7a4fd398c30cbe89b4dc727" params={{p0: (<ShoppingBasket className="mr-1 inline h-4 w-4" aria-hidden="true" />), p1: (tradeView === 'buy' ? getSfHelperCopy2().text("/source_a1557ec3b0779ac2d5b7b7da") : getSfHelperCopy2().text("/source_fb28ba14091d4ffa528d7035")), p2: (effectiveQuantity), p3: (tradeItem.unitPrice == null ? getSfHelperCopy2().text("/source_79c727e675d4be4189c07b80") : `${tradeItem.unitPrice * effectiveQuantity} ${props.projection.currency.label}`)}} /></button>
             </div>
           </article> : <article className="grid min-h-52 place-items-center rounded border border-border bg-bg-surface p-6 text-center">
             <div><PackageOpen className="mx-auto h-7 w-7 text-text-muted" aria-hidden="true" /><p className="mt-2 text-xs text-text-muted"><SfProjectMessage id="/source_21d2db59effa5b2816595545" /></p></div>

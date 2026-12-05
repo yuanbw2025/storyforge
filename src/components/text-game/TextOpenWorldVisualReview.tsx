@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
@@ -135,7 +136,7 @@ export default function TextOpenWorldVisualReview(props: {
             } }))} placeholder={sfProjectCopy.text("/source_017e82ce4c789beb9975eb38")} className="mt-2 w-full rounded border border-border bg-bg-base p-2" />
         </>}
       </article>)}</div>
-      {workspace.receipt && <p role="status" className="mt-3 break-all text-xs"><SfProjectMessage id="/source_c148fd3a8b36690bac522b89" params={{p0: (workspace.receipt.status === 'passed' ? '全部接受' : '含退回图片'), p1: (workspace.receipt.receiptHash)}} /></p>}
+      {workspace.receipt && <p role="status" className="mt-3 break-all text-xs"><SfProjectMessage id="/source_c148fd3a8b36690bac522b89" params={{p0: (workspace.receipt.status === 'passed' ? getSfHelperCopy().text("/source_638479b29b6a297beaedb4fd") : getSfHelperCopy().text("/source_10ea0cbbdc41499d0302ee35")), p1: (workspace.receipt.receiptHash)}} /></p>}
       {!workspace.immutableRelease && <><label className="mt-3 flex items-start gap-2 text-xs leading-5"><SfProjectMessage id="/source_6d64d21f375c34dae8554b52" params={{p0: (<input type="checkbox" checked={confirmed} onChange={event => setConfirmed(event.target.checked)} />)}} /></label>
         <button type="button" disabled={!complete || !confirmed || busy || props.disabled || workspace.consistency.issues.length > 0}
           onClick={() => void save()} className="mt-3 rounded bg-accent px-4 py-2 text-xs text-white disabled:opacity-40">

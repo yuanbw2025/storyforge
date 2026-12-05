@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectCopy as useSfAttributeCopy } from '../../i18n/project-copy-react'
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
@@ -56,7 +57,7 @@ export default function TextOpenWorldQuestPackagingPanel(
         <p>{presentation.resolutionText}</p>
       </div>}
       <small><SfProjectMessage id="/source_82922df20af21c594a915399" /></small>
-    </div> : <p><SfProjectMessage id="/source_84f38b8689324eb3dcc9e5f3" params={{p0: (props.slot.fallback.source === 'frozen-release-variant' ? '发布时预制变体' : '冻结任务定义')}} /></p>}
+    </div> : <p><SfProjectMessage id="/source_84f38b8689324eb3dcc9e5f3" params={{p0: (props.slot.fallback.source === 'frozen-release-variant' ? getSfHelperCopy().text("/source_145211e7ca2fc3730ff2b2f5") : getSfHelperCopy().text("/source_f7be575e96a22aeb25e47513"))}} /></p>}
     {governedFailure ? <TextOpenWorldRuntimeAIFailureNotice
       failure={governedFailure}
       busy={props.busy}

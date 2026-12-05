@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
@@ -54,7 +55,7 @@ export default function TtrpgOpenConsequencePanel(props: {
           const result = await prepareTtrpgOpenTableConsequenceV1({ ...locator, request: { bindings: Object.fromEntries(host.parameters.map(p => [p.key, bindings[p.key] === '__none__' ? null : bindings[p.key]])), alternativeKey: alternative || null } })
           if (active.current && version === generation.current) setPrepared(result)
         })}><SfProjectMessage id="/source_bb3447264025fecb0e99083f" /></button>
-        {prepared && <section aria-label={sfProjectCopy.text("/source_51efe3e7bc3e367d86e89a45")}><h4><SfProjectMessage id="/source_747e0637b76f541fde53879e" params={{p0: (prepared.revision)}} /></h4>{prepared.lines.map((line, i) => <p key={i}>{line}</p>)}<p><SfProjectMessage id="/source_32c05444d1748d6c65538fe7" params={{p0: (prepared.affectedNames.join('、') || '无')}} /></p>
+        {prepared && <section aria-label={sfProjectCopy.text("/source_51efe3e7bc3e367d86e89a45")}><h4><SfProjectMessage id="/source_747e0637b76f541fde53879e" params={{p0: (prepared.revision)}} /></h4>{prepared.lines.map((line, i) => <p key={i}>{line}</p>)}<p><SfProjectMessage id="/source_32c05444d1748d6c65538fe7" params={{p0: (prepared.affectedNames.join('、') || getSfHelperCopy().text("/source_4b7eb3d026a81912b5951286"))}} /></p>
           <button disabled={!prepared.reviewable} onClick={() => void perform(async () => { await proposeTtrpgOpenTableConsequenceV1({ ...locator, request: prepared.request, reviewKey: prepared.reviewKey, riskHash: prepared.riskHash }) })}><SfProjectMessage id="/source_9feb4e291ffc0a7e390bdf9b" /></button>
         </section>}
       </fieldset>}

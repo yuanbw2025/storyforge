@@ -1,3 +1,7 @@
+import {getProjectCopy as getSfInitialCopy} from "../../i18n/project-copy-browser"
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
+import {getProjectCopy as getNarrativeLabelCopy} from '../../i18n/project-copy-browser'
+import {useTranslation as useNarrativeLabelsLocale} from '../../i18n'
 import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
@@ -23,32 +27,38 @@ import { abandonNarrativeAnnotationRunV1, adoptNarrativeAnnotationCandidateV1, g
   reviseNarrativeAnnotationCandidateV1 } from '../../lib/agent/run/narrative-annotation-durable'
 
 type LoadedRun = Awaited<ReturnType<typeof readNarrativeAnnotationRunV1>>
-const LABELS: Record<string, string> = {
-  narrativeModalityV1: '内容性质', narrativeVisibilityV1: '可见范围', narrativeTimeV1: '时间', narrativeEvidenceV1: '原文证据',
-  narrativeDependenciesV1: '依赖与因果', narrativeAliasesV1: '别名', narrativeEventV1: '事件', narrativeAssertionV1: '断言',
-  narrativeRuleV1: '规则条件', narrativeRelationV1: '关系变化', narrativeEpistemicV1: '角色认知',
-  narrativeDevelopmentsV1: '发展与承诺', narrativeDisclosuresV1: '揭示给读者', narrativeChronologyV1: '纪年',
-  class: '可见范围', audienceKeys: '受众', eventType: '事件类型', participants: '参与者', entity: '角色或实体', role: '关系',
-  locations: '地点', propositions: '涉及的事实', effects: '影响', communication: '消息传递', sender: '发送者', recipients: '接收者',
-  channel: '传播方式', observer: '观察者', before: '先于其他事件', attitude: '认知态度', transition: '认知变化', assertedValue: '认知内容',
-  value: '内容', values: '内容', sourceEvent: '来源事件', revises: '修订的旧认知', causeEvent: '导致变化的事件', target: '依赖来源',
-  quote: '逐字引文', occurrence: '引文出现序号（从 0 开始）', supportRole: '证据作用', source: '证据来源', fieldPointer: '原文字段',
-  occurred: '发生时间', valid: '有效时间', narratedAt: '叙述位置', disclosedAt: '揭示位置', acquiredAt: '获知时间',
-  start: '起点', end: '终点', endMeaning: '终点是否明确', kind: '类型', label: '说明', timelineKey: '纪年标识', side: '相对位置',
-  chapter: '章节', spanStart: '正文位置', statement: '承诺或发展内容', developmentType: '发展类型', owners: '相关角色', members: '涉及事件或事实',
-  state: '进展', transitions: '推进事件', subjects: '揭示内容', polarity: '肯定或否定', preconditions: '前提',
+function getNarrativeLabels(): Record<string, string> {
+  const copy=getNarrativeLabelCopy()
+  return {
+  narrativeModalityV1: copy.text("/source_13c19613b23b6048f1720a73"), narrativeVisibilityV1: copy.text("/source_9a5ac310e42f2354091b05e9"), narrativeTimeV1: copy.text("/source_7f5c7c7d5b069c562e15a488"), narrativeEvidenceV1: copy.text("/source_158c43caf2b511fdf1c63b77"),
+  narrativeDependenciesV1: copy.text("/source_ac3312fe92a1663f70265aa3"), narrativeAliasesV1: copy.text("/source_55c4cb3d74643b57713eed7d"), narrativeEventV1: copy.text("/source_5576bc2a5e7b0bbe494e7bf7"), narrativeAssertionV1: copy.text("/source_59d33a01849737838665bfbc"),
+  narrativeRuleV1: copy.text("/source_5752dfff0864f9e7002b2759"), narrativeRelationV1: copy.text("/source_d8c4a1e5ffb318cad7c005ea"), narrativeEpistemicV1: copy.text("/source_99f750b4604d883b5679bf5b"),
+  narrativeDevelopmentsV1: copy.text("/source_c5a1e90765dc6529681f7163"), narrativeDisclosuresV1: copy.text("/source_fe31be10c52ceb552c3bc00d"), narrativeChronologyV1: copy.text("/source_7686e298bfd2ae1f8ae30286"),
+  class: copy.text("/source_9a5ac310e42f2354091b05e9"), audienceKeys: copy.text("/source_89c28df7140f8ea3c209d999"), eventType: copy.text("/source_264cbe0efcf37a8fc21fb559"), participants: copy.text("/source_de2045141aacec21df00b510"), entity: copy.text("/source_4cd6b82c95148ac37cb02df3"), role: copy.text("/source_06b8fd12abbad7fa78d02e9f"),
+  locations: copy.text("/source_71546465045041b61ccc8cdc"), propositions: copy.text("/source_6df0e496add99ea8d7c7f6f5"), effects: copy.text("/source_dfdcd4e5e7bb21697af2dd78"), communication: copy.text("/source_f74b6469c3b0755d3c83a51b"), sender: copy.text("/source_6b2cf28fc97fe8afb9e1d7ff"), recipients: copy.text("/source_1cb5682863bc91f23e260812"),
+  channel: copy.text("/source_8e7a2584d253ce03f7ba53b8"), observer: copy.text("/source_dc450a706027f8ec32935201"), before: copy.text("/source_51bbed5a160b470efc01aa89"), attitude: copy.text("/source_76337f55d21620c7334453d9"), transition: copy.text("/source_6059dd276ea51f53a8678a30"), assertedValue: copy.text("/source_80b7767b90e95370350e586a"),
+  value: copy.text("/source_cf6517e8dfd9805afe38ee99"), values: copy.text("/source_cf6517e8dfd9805afe38ee99"), sourceEvent: copy.text("/source_3a4352fe921be26fe608ffbd"), revises: copy.text("/source_ea86f215bebafecf8cdf3e4a"), causeEvent: copy.text("/source_9c8a6022a6d57db7fe43391b"), target: copy.text("/source_9011e2d3bb7ca1d7b2807529"),
+  quote: copy.text("/source_ba5062e4d8f2d154e05ab06c"), occurrence: copy.text("/source_5a0e0d048fd7ac3aa241f453"), supportRole: copy.text("/source_5cd0f8e9e9a61dc91153cc67"), source: copy.text("/source_723fa05fe38ad9f25a534923"), fieldPointer: copy.text("/source_80c7bbf5239ff1f745d398c5"),
+  occurred: copy.text("/source_81a54d6edff7fb484189e051"), valid: copy.text("/source_4827d8bab4f0249f06856182"), narratedAt: copy.text("/source_fa98c40812910940b65aeb4c"), disclosedAt: copy.text("/source_180bc1e6491d63c982917324"), acquiredAt: copy.text("/source_c5205af4d599eee42c37f1b9"),
+  start: copy.text("/source_5491701e1c3a8cfd9553d76c"), end: copy.text("/source_129b7f6241e038ccb5cde2c8"), endMeaning: copy.text("/source_9b5409229b3e1786f09f82cc"), kind: copy.text("/source_7b656ed69c4053d6ec19aeb6"), label: copy.text("/source_867aeb088228d20eacd5c3af"), timelineKey: copy.text("/source_15696f3ebae20651b0687b04"), side: copy.text("/source_66062971234f422d1928a013"),
+  chapter: copy.text("/source_f6f60107de445532431dc877"), spanStart: copy.text("/source_15139b6950b8be4356fbfda6"), statement: copy.text("/source_58a5c57255b56fdbf79742d0"), developmentType: copy.text("/source_99815563db8ea34f59838b71"), owners: copy.text("/source_eaebc4b164b9362b799b4d5c"), members: copy.text("/source_832ef86f2007418f6437a48f"),
+  state: copy.text("/source_92d5adc36c2de7223966f358"), transitions: copy.text("/source_16d5cb51cc3190a4a3e4a245"), subjects: copy.text("/source_1e3eec8450ede1469e8a2edd"), polarity: copy.text("/source_0c3f4dee38279d6ebd177c47"), preconditions: copy.text("/source_bb9f5f19c7f14c1c83bc2f60"),
 }
-const ENUMS: Record<string, Record<string, string>> = {
-  narrativeModalityV1: { established: '已确立', belief: '角色信念（可能有误）', intent: '计划或意图（尚未发生）' },
-  class: { unclassified: '尚未评审', 'author-only': '仅作者可见', public: '公开', restricted: '指定受众' },
-  attitude: { know: '知道', believe: '相信', doubt: '怀疑', unaware: '尚不知情' },
-  transition: { acquire: '获得认知', revise: '修订认知', forget: '遗忘', 'deny-awareness': '确认不知情' },
-  eventType: { action: '行动', observation: '观察', communication: '消息传递' },
-  supportRole: { supports: '支持', contradicts: '反驳', context: '背景' },
-  endMeaning: { known: '终点已知', open: '持续有效', unknown: '终点未知' },
-  polarity: { positive: '肯定', negative: '否定' },
-  developmentType: { thread: '线索', goal: '目标', conflict: '冲突', commitment: '承诺', foreshadow: '伏笔' },
-  state: { open: '未展开', advancing: '推进中', blocked: '受阻', resolved: '已解决', fulfilled: '已兑现', abandoned: '已放弃' },
+}
+function getNarrativeEnums(): Record<string, Record<string, string>> {
+  const copy=getNarrativeLabelCopy()
+  return {
+  narrativeModalityV1: { established: copy.text("/source_7fa40a7daf34346bf125136c"), belief: copy.text("/source_ad26a1b34e23e047e8be6894"), intent: copy.text("/source_aee39cd7e6defd1dc6373723") },
+  class: { unclassified: copy.text("/source_fd60a084a2faf8b7b35bb533"), 'author-only': copy.text("/source_6b1999a6a76c9800b4c42d8f"), public: copy.text("/source_7a73baf0ce9abe54e3b5011d"), restricted: copy.text("/source_39b53d732bb82f3c668ec613") },
+  attitude: { know: copy.text("/source_d7b6472b11240bd231fedbae"), believe: copy.text("/source_34241e377625e23c49ba5f15"), doubt: copy.text("/source_e738a91616ffca68198e7e1f"), unaware: copy.text("/source_89df5a935f92c2cb366ea26f") },
+  transition: { acquire: copy.text("/source_81eb38f7759c9ce9bf32a871"), revise: copy.text("/source_bb5315f05b14fcc08cb061e1"), forget: copy.text("/source_e67024e284ae717872e4337c"), 'deny-awareness': copy.text("/source_ecf011ec77f719a55c400c7a") },
+  eventType: { action: copy.text("/source_253fb75906c692ba3b0a4ab7"), observation: copy.text("/source_f262badacb76ab43faaefdb3"), communication: copy.text("/source_f74b6469c3b0755d3c83a51b") },
+  supportRole: { supports: copy.text("/source_d18e5173bf2c43324f86508f"), contradicts: copy.text("/source_a1e9f4ed43a629fe541361f5"), context: copy.text("/source_cc2849f44d00925110bb25bc") },
+  endMeaning: { known: copy.text("/source_5c77fa61d1d85d7b79b742ea"), open: copy.text("/source_c9804277773f11cd26980e9f"), unknown: copy.text("/source_29a35eccc23a0633c0e2f09e") },
+  polarity: { positive: copy.text("/source_7f08691de6e73f12743745ac"), negative: copy.text("/source_03824032b2439d4c6bfbfbff") },
+  developmentType: { thread: copy.text("/source_c71efbd0d335e0913f2f6b2d"), goal: copy.text("/source_5ff3eb2b714fce20590d97d4"), conflict: copy.text("/source_4ade93319dec35c842ab01f9"), commitment: copy.text("/source_a2335f3879b766e8ae45ece6"), foreshadow: copy.text("/source_be43b8623bc39d80e135142e") },
+  state: { open: copy.text("/source_57d1b0ff6874355ef2649624"), advancing: copy.text("/source_c346b6762758f1ae954f58b0"), blocked: copy.text("/source_973ea026221e6205651a333b"), resolved: copy.text("/source_b7aae49b52a386dc3cf3e737"), fulfilled: copy.text("/source_95a0284ff84fd6eb6586c379"), abandoned: copy.text("/source_b6719689189554a458cc745a") },
+}
 }
 const HIDDEN_KEYS = new Set(['semanticSubKey', 'policyVersion', 'evidenceKey', 'evidenceKeys', 'resolutionEvidenceKeys', 'subKey'])
 const control = 'w-full rounded border border-border bg-bg-base px-2 py-1.5 text-sm text-text-primary'
@@ -57,7 +67,11 @@ const button = 'rounded border border-border px-3 py-1.5 text-sm disabled:opacit
 function ProposalValue({ value, name, path, names, disabled, readOnly = false, change }: {
   value: unknown; name: string; path: string; names: Map<string, string>; disabled: boolean; readOnly?: boolean; change: (next: unknown) => void
 }) {
-  const label = LABELS[name] ?? '属性'
+  useNarrativeLabelsLocale()
+  const LABELS=getNarrativeLabels()
+  const ENUMS=getNarrativeEnums()
+
+  const label = LABELS[name] ?? getSfHelperCopy().text("/source_86de52d178203799951d818b")
   if (value === null) return <p className="text-xs text-text-muted"><SfProjectMessage id="/source_2547804e0850995187283824" params={{p0: (label)}} /></p>
   if (Array.isArray(value)) return <fieldset className="space-y-2 border-l border-border pl-3"><legend className="text-sm">{label}</legend>
     {value.length === 0 && <p className="text-xs text-text-muted"><SfProjectMessage4 id="/source_030b6e817d46a1f57ec1c1aa" /></p>}
@@ -89,6 +103,8 @@ function ProposalValue({ value, name, path, names, disabled, readOnly = false, c
 }
 
 export default function NarrativeAnnotationPanel({ project, onBack }: { project: Project; onBack: () => void }) {
+  const LABELS=getNarrativeLabels()
+
  const sfDisplayCopy=useSfDisplayCopy()
 
 
@@ -100,7 +116,7 @@ export default function NarrativeAnnotationPanel({ project, onBack }: { project:
   const [entries, setEntries] = useState<RagLibraryEntry[]>([])
   const [target, setTarget] = useState('')
   const [selected, setSelected] = useState<string[]>([])
-  const [instruction, setInstruction] = useState('区分事实、角色认知和计划；只补充有原文证据的注释，不推测日期或因果。')
+  const [instruction, setInstruction] = useState(() => getSfInitialCopy().text("/source_ac67a6513a442c3b1864a0d8"))
   const [run, setRun] = useState<LoadedRun | null>(null)
   const [draft, setDraft] = useState<NarrativeAnnotationProposalV1 | null>(null)
   const [runs, setRuns] = useState<Array<{ id: number; status: string }>>([])
@@ -167,7 +183,7 @@ export default function NarrativeAnnotationPanel({ project, onBack }: { project:
     {message && <p role="status" className="rounded border border-border p-3 text-sm whitespace-pre-wrap">{message}</p>}
     {runs.length > 0 && <label className="block text-sm"><SfProjectMessage id="/source_2362f5005d4698eed0c66130" params={{p0: (<select className={control} value={run?.snapshot.run.id ?? ''} disabled={busy}
       onChange={event => void act(async () => { if (scope) await refresh(scope, Number(event.target.value)) })}>
-      <option value="" disabled><SfProjectMessage id="/source_70c00c891230dae5e0797458" /></option>{runs.map(item => <option value={item.id} key={item.id}><SfProjectMessage id="/source_d215805fa582424fd478e913" params={{p0: (item.id), p1: (({ completed: sfDisplayCopy.text("/source_682f63b31ebf5287eab6f67f"), cancelled: sfDisplayCopy.text("/source_b6719689189554a458cc745a"), awaiting_confirmation: sfDisplayCopy.text("/source_7bf25421c6df4ad7e2aaf246"), paused: '需要处理', running: '未完成' } as Record<string, string>)[item.status] ?? '未完成')}} /></option>)}
+      <option value="" disabled><SfProjectMessage id="/source_70c00c891230dae5e0797458" /></option>{runs.map(item => <option value={item.id} key={item.id}><SfProjectMessage id="/source_d215805fa582424fd478e913" params={{p0: (item.id), p1: (({ completed: sfDisplayCopy.text("/source_682f63b31ebf5287eab6f67f"), cancelled: sfDisplayCopy.text("/source_b6719689189554a458cc745a"), awaiting_confirmation: sfDisplayCopy.text("/source_7bf25421c6df4ad7e2aaf246"), paused: '需要处理', running: '未完成' } as Record<string, string>)[item.status] ?? getSfHelperCopy().text("/source_f7880145199550cbed919277"))}} /></option>)}
     </select>)}} /></label>}
     {run && <article className="space-y-4 rounded border border-border p-4">
       <h2 className="font-medium">{run.candidate ? '候选版本 ' + run.candidate.revision : <SfProjectMessage2 id="/source_4428978835d70ec5fb126bbf" />}</h2>

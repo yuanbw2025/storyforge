@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
@@ -317,7 +318,7 @@ export default function WorldConstitutionPanel({ project, onShowFacts }: {
                 <span className="text-text-muted"> · {getFactPredicate(fact.predicate)?.label ?? fact.predicate}：</span>
                 <span>{fact.value}</span>
               </p>
-              <p className="text-[11px] text-text-muted mt-1"><SfProjectMessage id="/source_d075e7f48dd86f2787cde1fa" params={{p0: (fact.sourceRecordTable ?? '未知'), p1: (fact.sourceField ?? '未知字段'), p2: (fact.sourceQuote ? ` · 证据：“${fact.sourceQuote}”` : '')}} /></p>
+              <p className="text-[11px] text-text-muted mt-1"><SfProjectMessage id="/source_d075e7f48dd86f2787cde1fa" params={{p0: (fact.sourceRecordTable ?? getSfHelperCopy().text("/source_f1632d9b47563ba85c183880")), p1: (fact.sourceField ?? getSfHelperCopy().text("/source_0b9b8cf05cc0aa912843b45b")), p2: (fact.sourceQuote ? getSfHelperCopy().text("/source_e34c7220fe375161243f71fe",{p0:(`${(fact.sourceQuote)}`)}) : '')}} /></p>
             </div>
             {(['candidate', ...EXCEPTIONS] as FactStatus[]).includes(fact.status) && fact.id != null && (
               <div className="flex items-center gap-1 shrink-0">

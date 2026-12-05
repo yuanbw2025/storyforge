@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
@@ -238,9 +239,9 @@ export default function ForeshadowPanel({ project }: Props) {
     const option = chapterOptionById.get(chapterId)
     if (option) return option.label
     const ch = projectChapters.find(c => c.id === chapterId)
-    if (!ch) return `章节#${chapterId}（引用可能已失效）`
+    if (!ch) return getSfHelperCopy().text("/source_962d0503103b48775a51e2a9",{p0:(`${(chapterId)}`)})
     const node = projectOutlineNodes.find(n => n.id === ch.outlineNodeId)
-    return `${ch.title || node?.title || `章节#${chapterId}`}（非规范/重复章节记录）`
+    return getSfHelperCopy().text("/source_7435274c505e018f8a75d67e",{p0:(`${(ch.title || node?.title || `章节#${chapterId}`)}`)})
   }
 
   // 解析 echoChapterIds

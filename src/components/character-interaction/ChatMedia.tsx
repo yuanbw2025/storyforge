@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import {useState, type ReactNode} from 'react'
@@ -18,7 +19,7 @@ export function ChatMediaGallery({media, id}: {media: ChatMediaView; id: string}
 
   return <div id={id} className="chat-media-gallery" aria-label={sfProjectCopy.text("/source_434710fe06c4e5f902de5370")}>
       {media.runtime && <div className="col-span-full space-y-2" aria-live="polite">
-        <p><SfProjectMessage id="/source_edab386d658129477d9e7804" params={{p0: (media.runtime.running ? '正在根据已发生的剧情生成图片，可继续聊天。' : media.runtime.paused ? '随剧情配图已暂停。' : '画面随已发生的剧情更新。'), p1: (media.runtime.count)}} /></p>
+        <p><SfProjectMessage id="/source_edab386d658129477d9e7804" params={{p0: (media.runtime.running ? getSfHelperCopy().text("/source_28a936f95564456490a9ac31") : media.runtime.paused ? getSfHelperCopy().text("/source_c951cd016ac605fb823c0e84") : getSfHelperCopy().text("/source_babf064b7f7a1ed7f8dd6859")), p1: (media.runtime.count)}} /></p>
         {media.runtime.issue && <p role="status">{media.runtime.issue}</p>}
         <button className="lf-action" type="button" onClick={media.runtime.toggle}>{media.runtime.paused ? <SfProjectMessage2 id="/source_2f1e07dd418638774e77d2ea" /> : <SfProjectMessage2 id="/source_4539316eedae67660f5a7535" />}</button>{' '}
         <button className="lf-action" type="button" disabled={media.runtime.running} onClick={media.runtime.update}><SfProjectMessage id="/source_346d8ad4385a7a02fe9e8974" /></button>

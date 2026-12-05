@@ -844971,6 +844971,26 @@
       "Überzeugung",
       "Convinzione",
       "Creencia"
+    ],
+    [
+      "domain:project-source",
+      "/source_c3396195e91ccdd8468b38f0",
+      "播放",
+      "Play",
+      "Lire",
+      "Abspielen",
+      "Riproduci",
+      "Reproducir"
+    ],
+    [
+      "domain:project-source",
+      "/source_c71efbd0d335e0913f2f6b2d",
+      "线索",
+      "Narrative thread",
+      "Fil narratif",
+      "Erzählstrang",
+      "Filo narrativo",
+      "Hilo narrativo"
     ]
   ]
 }
