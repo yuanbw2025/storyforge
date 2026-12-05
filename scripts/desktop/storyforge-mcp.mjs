@@ -69,5 +69,10 @@ export function installDesktopStoryForgeMcp({ window, ipcMain, origin, stdio, ga
     server.closeAllConnections()
   }
   window.once('closed', close)
-  return close
+  return {
+    close,
+    /** @param {string} token */
+    assertUpdateGrant(token) { broker.assertBrowserScope(token, owner, 'device-client-update') },
+    setInvocationsPaused: broker.setInvocationsPaused,
+  }
 }

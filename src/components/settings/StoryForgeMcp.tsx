@@ -65,6 +65,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_library_open: '打开选定的作品或世界',
   storyforge_device_appearance_set: '更改本机 StoryForge 外观',
   storyforge_device_account_control: '确认本机账号操作',
+  storyforge_device_update_control: '确认客户端更新操作',
   storyforge_device_example_start: '打开所选 StoryForge 内置作品旅程',
   storyforge_device_example_action: '在所选内置作品的指定存档中执行游玩动作',
   storyforge_device_example_checkpoint_save: '保存内置作品的当前进度',
@@ -606,6 +607,7 @@ const LOCAL_GRANT_TITLES: Partial<Record<McpGrantScope, { zh: string; en: string
   'device-appearance': { zh: '本机界面外观', en: 'Device appearance' },
   'device-model-config': { zh: '本机模型连接与预设', en: 'Local model connections and presets' },
   'device-account': { zh: '本机登录和账号', en: 'Local sign-in and account' },
+  'device-client-update': { zh: '桌面客户端更新', en: 'Desktop client updates' },
   'device-usage-maintenance': { zh: '本机 AI 消耗统计清空', en: 'Clearing local AI usage records' },
   'device-cloud-backup': { zh: 'GitHub 云备份账户与本机设置', en: 'GitHub backup account and local settings' },
   'device-community-works': { zh: '当前社区作品集账号的投稿', en: 'Submissions for the current community account' },
@@ -2480,6 +2482,16 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       'open-existing-work': zh ? '从登录页进入本机已有作品。进入后请在工作台重新授权。' : 'Open existing work on this device. Authorize again in the workbench.',
       'sign-out': zh ? '退出当前本机账号。StoryForge 会撤销这个账号的连接并返回登录界面。' : 'Sign out locally. StoryForge revokes this account’s connections and opens the login screen.',
     })[approval.account.action]}</p>}
+    {approval.clientUpdate && <div className="mt-2 space-y-1 text-sm">
+      <p>{zh ? '运行版本' : 'Running version'} · {approval.clientUpdate.expected.currentVersion}</p>
+      {approval.clientUpdate.expected.version && <p>{zh ? '更新版本' : 'Update version'} · {approval.clientUpdate.expected.version}</p>}
+      <p>{({
+        check: zh ? '通过客户端检查官方发行版本。' : 'Check official releases through the desktop client.',
+        download: zh ? '在系统对话框中确认后，客户端会下载更新。' : 'The client downloads the update after you confirm in the system dialog.',
+        install: zh ? '客户端将保存待写入的编辑。请先结束生成任务，再在系统对话框中确认退出并安装。重启后可重新授权并查询原操作。'
+          : 'The client saves pending edits. Finish generation tasks before confirming the exit and install in the system dialog. Reauthorize after restart to check the original operation.',
+      })[approval.clientUpdate.action]}</p>
+    </div>}
     {approval.builtinExample && <div className="mt-2 space-y-1 break-words text-sm">
       <p>{approval.builtinExample.title}</p>
       {approval.builtinExample.baseSequence != null ? <>
@@ -3368,6 +3380,10 @@ export default function StoryForgeMcpProvider({ children, accountOnly = false }:
     setNotice('')
     let authorized: Connection | undefined
     try {
+      if (capability === 'device-client-update') {
+        const bridge = window.storyforgeClient
+        if (!bridge?.updateReceipt || !(await bridge.getState()).mcpUpdateReceipts) return
+      }
       if (!actor) {
         actor = new McpAuthorWindow()
         authorWindow.current = actor
@@ -3398,7 +3414,8 @@ export default function StoryForgeMcpProvider({ children, accountOnly = false }:
         ...scope, expiresAt: connection.expiresAt, signal: controller.signal,
       }, actor, setApprovals, setNotice, navigate, { start: proseStream.start },
       capability === 'community-works-discovery' ? (query, signal) => readMcpPublicCommunity(connection.browserToken, query, signal) : undefined,
-      capability === 'device-account' ? accountWindow : undefined)
+      capability === 'device-account' ? accountWindow : undefined,
+      capability === 'device-client-update' ? connection.browserToken : undefined)
       authorized = { app, window: connection, controller, workshopCatalogSequence: 0, workshopCatalogKey: '[]' }
       current.current = authorized
       if (allowsMcpWorkshopTools(capability, scope.product) && workshopPreviewEnabled()) {
@@ -3483,8 +3500,16 @@ export function StoryForgeMcpSettings({ project, accountOnly = false }: { projec
   const context = useContext(McpContext)
   const accountWindow = useContext(ClientAccountWindowContext)
   const [copied, setCopied] = useState('')
+  const [clientUpdatesAvailable, setClientUpdatesAvailable] = useState(false)
   const { lang } = useTranslation()
   const zh = lang === 'zh-CN'
+  useEffect(() => {
+    const bridge = window.storyforgeClient
+    if (accountOnly || !bridge?.updateReceipt) return
+    let active = true
+    void bridge.getState().then(state => { if (active) setClientUpdatesAvailable(Boolean(state.supported && state.mcpUpdateReceipts)) }).catch(() => {})
+    return () => { active = false }
+  }, [accountOnly])
   if (!context) return null
   const { connection, notice, busy } = context
   const copy = async (format: 'codex' | 'vscode' | 'copilot' | 'json') => {
@@ -3549,6 +3574,9 @@ export function StoryForgeMcpSettings({ project, accountOnly = false }: { projec
         <button type="button" className="lf-action" disabled={busy} onClick={() => { void context.open('device-appearance') }}>
           {zh ? '授权调整本机外观' : 'Authorize device appearance changes'}
         </button>
+        {clientUpdatesAvailable && <button type="button" className="lf-action" disabled={busy} onClick={() => { void context.open('device-client-update') }}>
+          {zh ? '授权桌面客户端更新' : 'Authorize desktop client updates'}
+        </button>}
         {!IS_MODEL_DISABLED_BUILD && <button type="button" className="lf-action" disabled={busy} onClick={() => { void context.open('device-model-config') }}>
           {zh ? '授权管理本机模型配置' : 'Authorize local model configuration'}
         </button>}

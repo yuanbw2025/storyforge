@@ -192,6 +192,8 @@ Choose **Authorize local account actions** on the sign-in screen or in Settings.
 
 The same authorization lets the client read the app's offline agreement, its official privacy links, and this browser's current consent and diagnostics settings.
 
+In a desktop release with client updates, choose **Authorize desktop client updates** to read the running version and request a check, download, or installation of an official update. Download and installation also require confirmation in the system dialog. Keep the operation ID, then reauthorize with the same account after restarting to check the installer handoff receipt and running version.
+
 Choose **Authorize local model configuration** to inspect models, presets, task routing, capacity evidence, and recorded usage for the device or a selected project. The author confirms changes to the exchange rate used by the usage display.
 
 Choose **Authorize clearing local AI usage records** to preview a clear for one workspace or the whole browser profile. The author reviews the number of records and confirms in StoryForge. Keep the operation ID to read the receipt after authorizing the same account again in that browser profile.

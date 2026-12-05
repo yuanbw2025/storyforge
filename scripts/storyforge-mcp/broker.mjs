@@ -40,6 +40,7 @@ export function createStoryForgeMcpBroker({ now = Date.now } = {}) {
   const sessions = new Map()
   /** @type {Map<string, Session>} */
   const access = new Map()
+  let invocationsPaused = false
 
   /** @param {Session} session */
   function end(session) {
@@ -91,6 +92,7 @@ export function createStoryForgeMcpBroker({ now = Date.now } = {}) {
     /** @param {WindowOwner} owner @param {unknown} scope @param {unknown} [product] */
     open(owner, scope, product) {
       prune()
+      if (invocationsPaused) throw new McpHostError(503, 'StoryForge is preparing to restart.')
       const selected = MCP_GRANT_SCOPES.find(candidate => candidate === scope)
       if (!selected) throw new McpHostError(400, 'Invalid authorization scope.')
       const workspaceScope = selected === 'workspace-author' || selected === 'workspace-read'
@@ -105,7 +107,7 @@ export function createStoryForgeMcpBroker({ now = Date.now } = {}) {
       const session = {
         owner,
         scope: selected,
-        product,
+        product: typeof product === 'string' ? product : undefined,
         browserToken: newToken(),
         accessToken: newToken(),
         expiresAt: now() + MCP_GRANT_DURATION_MS,
@@ -195,6 +197,14 @@ export function createStoryForgeMcpBroker({ now = Date.now } = {}) {
     close() {
       for (const session of sessions.values()) end(session)
     },
+    /** @param {boolean} paused */
+    setInvocationsPaused(paused) {
+      invocationsPaused = paused
+      if (!paused) return
+      for (const session of sessions.values()) {
+        for (const call of session.calls.values()) if (!call.claimed) call.finish(unavailable())
+      }
+    },
     /** @param {string} token */
     getScope(token) {
       return client(token).scope
@@ -237,7 +247,7 @@ export function createStoryForgeMcpBroker({ now = Date.now } = {}) {
     /** @param {string} token @param {string} name @param {object} args @param {AbortSignal} [signal] */
     invoke(token, name, args, signal) {
       const session = client(token)
-      if (signal?.aborted) return unavailable()
+      if (invocationsPaused || signal?.aborted) return unavailable()
       if (session.calls.size >= MAX_PENDING_CALLS) throw new McpHostError(429, 'Too many pending StoryForge requests.')
       const deliveryId = newToken()
       return new Promise(resolve => {

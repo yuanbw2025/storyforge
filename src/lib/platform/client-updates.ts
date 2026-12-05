@@ -1,3 +1,6 @@
+export type ClientUpdateAction = 'check' | 'download' | 'install'
+export type ClientUpdatePhase = 'accepted' | 'checked' | 'downloaded' | 'handed-off' | 'cancelled' | 'failed'
+
 export interface ClientUpdateState {
   platform: 'windows' | 'macos' | 'linux' | 'android'
   currentVersion: string
@@ -5,7 +8,27 @@ export interface ClientUpdateState {
   version?: string
   progress?: number
   error?: string
+  supported?: boolean
+  mcpUpdateReceipts?: boolean
+  updateOutcome?: ClientUpdatePhase | 'changed' | 'busy'
 }
+
+export interface ClientUpdateRequest {
+  browserToken: string
+  operationId: string
+  expected: Pick<ClientUpdateState, 'currentVersion' | 'status' | 'version'>
+}
+
+export interface ClientUpdateReceipt {
+  operationId: string
+  action: ClientUpdateAction
+  phase: ClientUpdatePhase
+  platform: Exclude<ClientUpdateState['platform'], 'android'>
+  startedFrom: string
+  targetVersion: string | null
+  recordedAt: number
+}
+
 export interface ClientBridge {
   diagnosticContext?(value: { enabled: boolean; trail: import('../diagnostics/diagnostic-context').DiagnosticStep[] }): Promise<void>
   http?: import('./android-fetch').NativeHttp
@@ -13,9 +36,10 @@ export interface ClientBridge {
   diagnostics?(): Promise<unknown[]>
   telemetryAllowed?(): Promise<boolean>
   getState(): Promise<ClientUpdateState>
-  check(): Promise<ClientUpdateState>
-  download(): Promise<ClientUpdateState>
-  install(): Promise<ClientUpdateState>
+  check(request?: ClientUpdateRequest): Promise<ClientUpdateState>
+  download(request?: ClientUpdateRequest): Promise<ClientUpdateState>
+  install(request?: ClientUpdateRequest): Promise<ClientUpdateState>
+  updateReceipt?(operationId: string, browserToken: string): Promise<ClientUpdateReceipt | null>
   subscribe(listener: (state: ClientUpdateState) => void): (() => void) | Promise<() => void>
 }
 declare global { interface Window { storyforgeClient?: ClientBridge } }

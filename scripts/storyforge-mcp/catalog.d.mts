@@ -35,7 +35,7 @@ type CreatorMediaPlanInput = { productionId: number; buildId: number; mediaRequi
     source: string; license: string; rightsBasis: TextOpenWorldCreatorMediaRightsBasisV1; rightsNote: string }
     | { mode: 'provider-generate'; maximumCostUsd: number; providerBoundAt?: number } }
 
-export type McpGrantScope = 'library' | 'project-create' | 'project-import' | 'workspace-read' | 'workspace-author' | 'workspace-lifecycle' | 'device-appearance' | 'device-account' | 'device-model-config' | 'device-usage-maintenance' | 'device-cloud-backup' | 'device-community-works' | 'community-works-discovery' | 'community-lfg-discovery' | 'community-lfg-account' | 'workspace-ttrpg-online' | 'device-feedback' | 'device-prompt-assets' | 'device-example-play' | 'device-workshop'
+export type McpGrantScope = 'library' | 'project-create' | 'project-import' | 'workspace-read' | 'workspace-author' | 'workspace-lifecycle' | 'device-appearance' | 'device-account' | 'device-client-update' | 'device-model-config' | 'device-usage-maintenance' | 'device-cloud-backup' | 'device-community-works' | 'community-works-discovery' | 'community-lfg-discovery' | 'community-lfg-account' | 'workspace-ttrpg-online' | 'device-feedback' | 'device-prompt-assets' | 'device-example-play' | 'device-workshop'
 export const MCP_GRANT_SCOPES: readonly McpGrantScope[]
 
 type RequestKey = { requestKey: string }
@@ -309,6 +309,8 @@ export interface McpToolArguments {
   storyforge_device_account_status: Record<string, never>
   storyforge_device_account_privacy: Record<string, never>
   storyforge_device_account_control: RequestKey & { expectedRevision: string; action: 'open-login' | 'open-existing-work' | 'sign-out' }
+  storyforge_device_update_status: Record<string, never>
+  storyforge_device_update_control: RequestKey & { expectedRevision: string; action: 'check' | 'download' | 'install' }
   storyforge_device_prompt_asset_list: { moduleKey?: string; scope?: 'user' | 'system'; offset?: number }
   storyforge_device_prompt_asset_read: RequestKey & { templateId: number; expectedRevision: string }
   storyforge_device_prompt_asset_change: RequestKey & { change:

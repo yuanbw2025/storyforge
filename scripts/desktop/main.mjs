@@ -3,6 +3,7 @@ import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createPortableServer } from '../distribution/server.mjs'
 import { installUpdater } from './updater.mjs'
+import { createDesktopUpdateReceipts } from './update-receipts.mjs'
 import updater from 'electron-updater'
 import { desktopDiagnostics } from './diagnostics.mjs'
 import { createMacUpdater, createArchUpdater } from './mac-updater.mjs'
@@ -25,7 +26,7 @@ let window
 /** @type {ReturnType<typeof createPortableServer> | undefined} */
 let server
 /** @type {ReturnType<typeof installDesktopStoryForgeMcp> | undefined} */
-let closeMcp
+let desktopMcp
 let exitApproved = false
 if (!app.requestSingleInstanceLock()) app.quit()
 else {
@@ -68,7 +69,7 @@ else {
     window = mainWindow
     installFileSystemPermissions({ session: session.defaultSession, window: mainWindow, dialog, origin })
     installHttpTransport({ window: mainWindow, ipcMain, origin, fetch: net.fetch })
-    closeMcp = installDesktopStoryForgeMcp({
+    desktopMcp = installDesktopStoryForgeMcp({
       window: mainWindow, ipcMain, origin, stdio: join(root, '../storyforge-mcp/stdio.mjs'),
       galleryOrigin: await readStoryForgeGalleryOrigin(webRoot),
     })
@@ -84,6 +85,7 @@ else {
       if (!event.senderFrame || event.sender !== mainWindow.webContents || event.senderFrame !== mainWindow.webContents.mainFrame || new URL(event.senderFrame.url).origin !== origin) throw new Error('Invalid diagnostics caller')
       return app.isPackaged && !process.env.STORYFORGE_TEST_USER_DATA
     })
+    /** @param {string} url */
     function openExternal(url) {
       if (backgroundSmoke) return
       try {
@@ -106,7 +108,14 @@ else {
     })
     const packageUpdater = /** @type {Partial<Record<NodeJS.Platform, typeof createMacUpdater>>} */ ({ darwin: createMacUpdater, linux: createArchUpdater })[process.platform]
     const autoUpdater = packageUpdater ? packageUpdater({ app, shell }) : updater.autoUpdater
-    installUpdater({ app, window: mainWindow, ipcMain, dialog, origin, autoUpdater, approveExit: () => { exitApproved = true } })
+    installUpdater({ app, window: mainWindow, ipcMain, dialog, origin, autoUpdater,
+      receipts: createDesktopUpdateReceipts(app.getPath('userData')), assertUpdateGrant: desktopMcp.assertUpdateGrant,
+      approveExit: () => {
+        desktopMcp?.setInvocationsPaused(true)
+        exitApproved = true
+        return () => { desktopMcp?.setInvocationsPaused(false); exitApproved = false }
+      },
+    })
     mainWindow.on('unresponsive', () => diagnostics.record('NativeUnresponsive', { process: 'renderer', reason: 'unresponsive' }))
     if (!backgroundSmoke) mainWindow.once('ready-to-show', () => mainWindow.show())
     await mainWindow.loadURL(origin + '/storyforge/')
@@ -121,5 +130,5 @@ else {
     app.quit()
   })
   app.on('window-all-closed', () => app.quit())
-  app.on('will-quit', () => { diagnostics.cleanExit(); closeMcp?.(); server?.close(); server?.closeAllConnections() })
+  app.on('will-quit', () => { diagnostics.cleanExit(); desktopMcp?.close(); server?.close(); server?.closeAllConnections() })
 }

@@ -9,13 +9,15 @@ contextBridge.exposeInMainWorld('storyforgeClient', Object.freeze({
     cancel: /** @param {unknown} options */ options => ipcRenderer.invoke('client-http:cancel', options),
   }),
   getState: () => ipcRenderer.invoke('client-update:state'),
-  check: () => ipcRenderer.invoke('client-update:check'),
-  download: () => ipcRenderer.invoke('client-update:download'),
-  install: () => ipcRenderer.invoke('client-update:install'),
+  check: (/** @type {unknown} */ request) => ipcRenderer.invoke('client-update:check', request),
+  download: (/** @type {unknown} */ request) => ipcRenderer.invoke('client-update:download', request),
+  install: (/** @type {unknown} */ request) => ipcRenderer.invoke('client-update:install', request),
+  updateReceipt: (/** @type {string} */ operationId, /** @type {string} */ browserToken) => ipcRenderer.invoke('client-update:receipt', operationId, browserToken),
   diagnostics: () => ipcRenderer.invoke('client-diagnostics:read'),
   diagnosticContext: (/** @type {unknown} */ value) => ipcRenderer.invoke('client-diagnostics:context', value),
   telemetryAllowed: () => ipcRenderer.invoke('client-diagnostics:allowed'),
-  subscribe: callback => {
+  subscribe: (/** @type {(state:unknown)=>void} */ callback) => {
+    /** @type {(_event:import('electron').IpcRendererEvent,state:unknown)=>void} */
     const listener = (_event, state) => callback(state)
     ipcRenderer.on('client-update:changed', listener)
     return () => ipcRenderer.removeListener('client-update:changed', listener)

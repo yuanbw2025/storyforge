@@ -10,6 +10,7 @@ import JSZip from 'jszip'
 import { bookChapterOutline, bookFoundation, bookMemory, bookVolumeOutline, BOOK_IDEA, finale, prologue } from '../helpers/longform-book-fixture'
 import { xlsxImportFixtureV1 } from '../fixtures/xlsx-import'
 import { installBrowserServiceCapacityFixtureV1 } from './helpers/browser-ai-config'
+import type { ClientUpdateAction, ClientUpdateReceipt, ClientUpdateRequest, ClientUpdateState } from '../../src/lib/platform/client-updates'
 
 interface ToolResponse {
   state: string
@@ -1851,6 +1852,92 @@ test('MCP appearance permission only changes the current device settings after e
   } finally {
     await client.close()
   }
+})
+
+test('MCP desktop update waits for authorization and verifies the running version after reconnecting', async ({ page }) => {
+  const scope = '授权桌面客户端更新'
+  let currentVersion = '4.0.12'
+  let targetVersion: string | undefined
+  let status: ClientUpdateState['status'] = 'idle'
+  let cancelDownload = true
+  const calls: ClientUpdateAction[] = []
+  const receipts = new Map<string, ClientUpdateReceipt>()
+  const nativeState = (): ClientUpdateState => ({ platform: 'macos', currentVersion, version: targetVersion, status,
+    supported: true, mcpUpdateReceipts: true, error: 'private native detail' })
+  await page.exposeBinding('fixtureDesktopUpdate', (_source, method: 'state' | 'receipt' | ClientUpdateAction, request?: ClientUpdateRequest | string) => {
+    if (method === 'receipt') return typeof request === 'string' ? receipts.get(request) ?? null : null
+    if (method === 'state' || typeof request !== 'object') return nativeState()
+    expect(request.browserToken).toBeTruthy()
+    expect(request.expected).toMatchObject({ currentVersion, status, ...(targetVersion ? { version: targetVersion } : {}) })
+    calls.push(method)
+    let phase: ClientUpdateReceipt['phase']
+    if (method === 'check') { targetVersion = '4.0.13'; status = 'available'; phase = 'checked' }
+    else if (method === 'download') {
+      phase = cancelDownload ? 'cancelled' : 'downloaded'
+      if (!cancelDownload) status = 'downloaded'
+    } else phase = 'handed-off'
+    receipts.set(request.operationId, { operationId: request.operationId, action: method, platform: 'macos',
+      startedFrom: currentVersion, targetVersion: targetVersion ?? null, phase, recordedAt: Date.now() })
+    return { ...nativeState(), updateOutcome: phase }
+  })
+  await page.addInitScript(() => {
+    const native = (window as Window & { fixtureDesktopUpdate: (method: string, request?: string | ClientUpdateRequest) => Promise<never> }).fixtureDesktopUpdate
+    window.storyforgeClient = { getState: () => native('state'), check: request => native('check', request),
+      download: request => native('download', request), install: request => native('install', request), updateReceipt: id => native('receipt', id),
+      subscribe: () => () => {} }
+  })
+  await openHome(page)
+  let client = await connect(page, scope)
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const get = () => invoke(client, 'device_update_status')
+  const request = async (requestKey: string, action: ClientUpdateAction) => {
+    const input = { requestKey, action, expectedRevision: (await get()).result?.revision }
+    const pending = await invoke(client, 'device_update_control', input)
+    expect(pending.state).toBe('awaiting_author')
+    return { input, id: pending.operationId! }
+  }
+  try {
+    expect((await client.listTools()).tools.map(tool => tool.name)).toContain('storyforge_device_update_control')
+    const initial = await get()
+    expect(initial.result).toMatchObject({ currentVersion, status: 'idle' })
+    expect(JSON.stringify(initial)).not.toContain('private native detail')
+    const checking = await request('update-test-check', 'check')
+    expect(calls).toEqual([])
+    await approve()
+    expect((await waitForOperation(client, checking.id, 'completed')).result).toMatchObject({ phase: 'checked', targetVersion })
+    const cancelling = await request('update-test-cancel-download', 'download')
+    await approve()
+    expect((await waitForOperation(client, cancelling.id, 'cancelled')).result).toMatchObject({ phase: 'cancelled' })
+    const download = await request('update-test-download', 'download')
+    cancelDownload = false
+    await approve()
+    expect((await waitForOperation(client, download.id, 'completed')).result).toMatchObject({ phase: 'downloaded', nativeStatus: 'downloaded' })
+
+    const stale = await request('update-test-stale-install', 'install')
+    targetVersion = '4.0.14'
+    await approve()
+    await waitForOperation(client, stale.id, 'conflict')
+    expect(calls).toEqual(['check', 'download', 'download'])
+    const install = await request('update-test-install', 'install')
+    await expect(dialog.getByText('更新版本 · 4.0.14', { exact: true })).toBeVisible()
+    await approve()
+    expect((await waitForOperation(client, install.id, 'needs_verification')).result).toMatchObject({ phase: 'handed-off', currentVersion, targetVersion })
+
+    await client.close()
+    await page.reload()
+    client = await connect(page, scope)
+    expect((await invoke(client, 'operation_get', { operationId: install.id })).state).toBe('needs_verification')
+    currentVersion = '4.0.14'
+    status = 'current'
+    targetVersion = undefined
+    const recovered = await waitForOperation(client, install.id, 'committed')
+    expect(recovered.result).toMatchObject({ startedFrom: '4.0.12', currentVersion: '4.0.14', targetVersionRunning: true })
+    currentVersion = '4.0.15'
+    expect((await get()).result).toMatchObject({ currentVersion: '4.0.15' })
+    expect(await invoke(client, 'device_update_control', install.input)).toEqual(recovered)
+    expect(calls).toEqual(['check', 'download', 'download', 'install'])
+  } finally { await client.close() }
 })
 
 test('MCP reads native model usage and updates the approved display exchange rate', async ({ page }) => {
