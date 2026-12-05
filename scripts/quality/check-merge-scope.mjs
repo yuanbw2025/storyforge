@@ -107,10 +107,17 @@ export function plan(paths, exists = existsSync) {
   }
   if (paths.some(path => workflow.test(path) || path === scopeChecker || path === mediaList)) nodeTests.add(routingTest)
   const typeConfigs = present.filter(path => tsConfig.test(path))
+  const designPreview = paths.some(path => /^ui-preview\/(?:src\/|tsconfig\.json$|index\.html$)/.test(path))
+  if (designPreview) {
+    typeConfigs.push('ui-preview/tsconfig.json')
+    nodeTests.add('scripts/i18n/project-source-projection.test.mjs')
+  }
   if (source.some(path => !exists(path)) || paths.some(path => ['package.json', 'package-lock.json'].includes(path))) typeConfigs.push('tsconfig.json')
   // Resource key changes can invalidate typed callers even when no TS file changed.
   if (paths.some(path => /^src\/i18n\/.*\.json$/.test(path))) typeConfigs.push('tsconfig.json')
   const units = present.filter(path => unit.test(path) && !manualMedia.has(path))
+  if (designPreview) units.push('tests/regression/R-I18N-design-preview.test.tsx')
+  if (paths.some(path => ['ui-preview/src/main.tsx', 'ui-preview/index.html'].includes(path))) units.push('tests/regression/R-I18N-preview-bootstrap.test.tsx')
   if (paths.some(path => ['src/components/text-game/TextOpenWorldPlayerErrorBoundary.tsx', 'src/components/text-game/TextOpenWorldPlayerStateNotice.tsx'].includes(path))) {
     units.push('tests/regression/R-I18N-player-boundary-labels.test.tsx', 'tests/regression/R-OPEN-WORLD4-player-resilience-ui.test.tsx')
   }

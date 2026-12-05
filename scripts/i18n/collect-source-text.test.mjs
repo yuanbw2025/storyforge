@@ -6,6 +6,12 @@ import { createHash } from 'node:crypto'
 import { formatMessage } from '../../src/i18n/message-contract.mjs'
 import { inspectSourceMessage } from './translation-controls.mjs'
 
+test('excluded website contributor instructions are engineering text while public guides and authoring instructions remain project sources', () => {
+  assert.equal(sourceDisposition('website-docs/AGENTS.md', 'text-scanned'), 'engineering-instructions-retained')
+  assert.equal(sourceDisposition('website-docs/workshop/ai.md', 'text-scanned'), 'project-source')
+  assert.equal(sourceDisposition('tools/plugin-sdk/authoring/SKILL.md', 'text-scanned'), 'project-source')
+})
+
 test('unfamiliar component text props require review instead of becoming protocol exemptions', () => {
   const result = collectCodeText('src/Page.tsx', '<ProductFrame page="开发预览" product="work" navigationLabel="功能列表" data-key="原始身份"/><Custom state="审核中"/>')
   assert.ok(result.records.some(row => row.text === '开发预览' && row.binding === 'requires-component-contract-review'))

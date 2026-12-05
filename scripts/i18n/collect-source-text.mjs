@@ -301,7 +301,7 @@ export function sourceDisposition(file, status) {
     || /^src\/lib\/evals\/.+\/fixtures\.[jt]s$/.test(file)
     || /^website-docs\/\.vitepress\/check-[^/]+\.mjs$/.test(file)
     || /^scripts\/(?:i18n\/|quality\/|quality-evals\/|(?:check-|evaluate-|benchmark-|probe-|audit-|measure-)[^/]+\.[cm]?[jt]s$)/.test(file)) return 'engineering-evidence-retained'
-  if (/^(?:AGENTS|CLAUDE|CHANGELOG)\.md$/.test(file) || file === 'i18n/README.md'
+  if (/^(?:AGENTS|CLAUDE|CHANGELOG)\.md$/.test(file) || file === 'website-docs/AGENTS.md' || file === 'i18n/README.md'
     || file === 'docs/guides/I18N.md' || /^\.(?:gitignore|gitattributes)$/.test(file)) return 'engineering-instructions-retained'
   if (/^README\.(?:en|fr|de|it|es|ja|ko|pt)\.md$/.test(file)
     || /^website-docs\/(?:en|fr|de|it|es)\//.test(file)

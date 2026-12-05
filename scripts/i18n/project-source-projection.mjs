@@ -67,8 +67,9 @@ export function appProjectSourceKeys(root, files) {
       return entry.isDirectory() ? walk(file) : /\.[cm]?[jt]sx?$/.test(file) ? [path.relative(root, file).split(path.sep).join('/')] : []
     })
   }
-  for (const file of files ?? walk(path.join(root, 'src'))) {
-    if (!file.startsWith('src/') || !/\.[cm]?[jt]sx?$/.test(file)) continue
+  const currentFiles = files ?? [...walk(path.join(root, 'src')), ...walk(path.join(root, 'ui-preview/src'))]
+  for (const file of currentFiles) {
+    if (!(file.startsWith('src/') || !files && file.startsWith('ui-preview/src/')) || !/\.[cm]?[jt]sx?$/.test(file)) continue
     const absolute = path.resolve(root, file)
     if (!fs.realpathSync(absolute).startsWith(fs.realpathSync(root) + path.sep)) throw Error('I18N_PROJECT_DEPENDENCY_OUTSIDE_ROOT')
     const source = fs.readFileSync(absolute, 'utf8')

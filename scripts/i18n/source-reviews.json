@@ -9231,7 +9231,7 @@
       "literalHash": "84f511499fe81f5b9a0233e3f5584f7b710985bcf6087f44de853385a8ae3c46",
       "count": 1,
       "category": "machine-contract",
-      "reason": "Three internal message-parser diagnostics are caught and converted to typed I18N contract failures. They describe invalid resource syntax, not product UI copy or prompt content.",
+      "reason": "Revalidated this exact unchanged machine token and its original caller after adjacent UI localization. Routes/selectors, diagnostic source identities and typed parser invariants remain protocol values; adjacent UI messages still require native resources.",
       "evidence": [
         {
           "path": "tests/fixtures/i18n/source-copy-dispositions-v1.json",
@@ -9242,8 +9242,8 @@
           "sha256": "b3bda40f9c79d0570f9443e43271c50bebb4a7e6fb575ab81c35851975dea9e1"
         },
         {
-          "path": "tests/regression/R-I18N-language-ui.test.tsx",
-          "sha256": "31881ce220c6d326a3be4a39aca25769f7dbcb3d551cc5c3f8d757114c560a53"
+          "path": "tests/fixtures/i18n/source-index-protocol-revalidation-20261205.json",
+          "sha256": "97dd4caa79ff04f7d377d8fa3db81217892f868653d339619529172904f29800"
         }
       ]
     },
@@ -9253,7 +9253,7 @@
       "literalHash": "0c6caee6b3bf8ece8459dc46f7b4bed4c9bb7815eb53fa2ff8860a268a7222c0",
       "count": 1,
       "category": "machine-contract",
-      "reason": "Three internal message-parser diagnostics are caught and converted to typed I18N contract failures. They describe invalid resource syntax, not product UI copy or prompt content.",
+      "reason": "Revalidated this exact unchanged machine token and its original caller after adjacent UI localization. Routes/selectors, diagnostic source identities and typed parser invariants remain protocol values; adjacent UI messages still require native resources.",
       "evidence": [
         {
           "path": "tests/fixtures/i18n/source-copy-dispositions-v1.json",
@@ -9264,8 +9264,8 @@
           "sha256": "b3bda40f9c79d0570f9443e43271c50bebb4a7e6fb575ab81c35851975dea9e1"
         },
         {
-          "path": "tests/regression/R-I18N-language-ui.test.tsx",
-          "sha256": "31881ce220c6d326a3be4a39aca25769f7dbcb3d551cc5c3f8d757114c560a53"
+          "path": "tests/fixtures/i18n/source-index-protocol-revalidation-20261205.json",
+          "sha256": "97dd4caa79ff04f7d377d8fa3db81217892f868653d339619529172904f29800"
         }
       ]
     },
@@ -9275,7 +9275,7 @@
       "literalHash": "3d516907a5ef76b37c2e8a1f4ab6001656ef35c4a5e00571a581ffbef3449fa0",
       "count": 1,
       "category": "machine-contract",
-      "reason": "Three internal message-parser diagnostics are caught and converted to typed I18N contract failures. They describe invalid resource syntax, not product UI copy or prompt content.",
+      "reason": "Revalidated this exact unchanged machine token and its original caller after adjacent UI localization. Routes/selectors, diagnostic source identities and typed parser invariants remain protocol values; adjacent UI messages still require native resources.",
       "evidence": [
         {
           "path": "tests/fixtures/i18n/source-copy-dispositions-v1.json",
@@ -9286,8 +9286,8 @@
           "sha256": "b3bda40f9c79d0570f9443e43271c50bebb4a7e6fb575ab81c35851975dea9e1"
         },
         {
-          "path": "tests/regression/R-I18N-language-ui.test.tsx",
-          "sha256": "31881ce220c6d326a3be4a39aca25769f7dbcb3d551cc5c3f8d757114c560a53"
+          "path": "tests/fixtures/i18n/source-index-protocol-revalidation-20261205.json",
+          "sha256": "97dd4caa79ff04f7d377d8fa3db81217892f868653d339619529172904f29800"
         }
       ]
     },
@@ -9555,7 +9555,7 @@
       "literalHash": "d7fdc59f970e487428af9f9f25932fc68cd1e571fc25936b388254a382dec2bd",
       "count": 1,
       "category": "machine-contract",
-      "reason": "The bracketed I18N_NO_AVAILABLE_LOCALE value is a stable invariant error code when no locale exists, not a translated user-facing message. Locale availability, matching and native recovery are verified independently.",
+      "reason": "Revalidated this exact unchanged machine token and its original caller after adjacent UI localization. Routes/selectors, diagnostic source identities and typed parser invariants remain protocol values; adjacent UI messages still require native resources.",
       "evidence": [
         {
           "path": "tests/fixtures/i18n/source-copy-dispositions-v1.json",
@@ -9566,8 +9566,8 @@
           "sha256": "b3bda40f9c79d0570f9443e43271c50bebb4a7e6fb575ab81c35851975dea9e1"
         },
         {
-          "path": "tests/regression/R-I18N-language-ui.test.tsx",
-          "sha256": "31881ce220c6d326a3be4a39aca25769f7dbcb3d551cc5c3f8d757114c560a53"
+          "path": "tests/fixtures/i18n/source-index-protocol-revalidation-20261205.json",
+          "sha256": "97dd4caa79ff04f7d377d8fa3db81217892f868653d339619529172904f29800"
         }
       ]
     },
@@ -20821,12 +20821,20 @@
     },
     {
       "file": "public/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/guides/develop.md",
-      "contentHash": "d27005a8d49153e4a6f151b98d8ec8c7e72c57a79491ea07c59cc9534eeed0c0",
+      "contentHash": "e61beba277bd4eecfb089d5a13b335393d4893c889ae3a8810844e3f5b7a72fe",
       "literalHash": "a1beebe8f1f33088d649497680a1b1cbc21124d62faebf6beb3a1562e0e4b1e7",
       "count": 1,
       "category": "machine-contract",
-      "reason": "Manually inspected complete shell-command fence containing only commands, arguments, environment variable names, exact revisions and resource paths. Preserve executable spelling. No comments, prose, UI labels or author content are exempted. An edited file or literal-count mismatch invalidates this review.",
+      "reason": "Only this exact fenced shell command block is retained. Canonical development-guide commands and package paths are executable protocol syntax; adjacent explanations remain translated from the master.",
       "evidence": [
+        {
+          "path": "tests/fixtures/i18n/source-index-protocol-revalidation-20261205.json",
+          "sha256": "97dd4caa79ff04f7d377d8fa3db81217892f868653d339619529172904f29800"
+        },
+        {
+          "path": "tools/plugin-sdk/kit-localization.test.mjs",
+          "sha256": "17a725c8724f0f7f94390e653378ca527ed936023680619df36f722d374cbb14"
+        },
         {
           "path": "tests/fixtures/i18n/fixed-command-examples-v1.json",
           "sha256": "b5a8831582d8e8539599600d3baf3490db1a783386911fc35e71e83d9b836cf8"
@@ -20835,12 +20843,20 @@
     },
     {
       "file": "public/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/guides/develop.md",
-      "contentHash": "d27005a8d49153e4a6f151b98d8ec8c7e72c57a79491ea07c59cc9534eeed0c0",
+      "contentHash": "e61beba277bd4eecfb089d5a13b335393d4893c889ae3a8810844e3f5b7a72fe",
       "literalHash": "ef9e07cdf27f999726bf18e2dfa76043adf67bb5b0f40f68d5af9712eab1971f",
       "count": 1,
       "category": "machine-contract",
-      "reason": "Manually inspected complete shell-command fence containing only commands, arguments, environment variable names, exact revisions and resource paths. Preserve executable spelling. No comments, prose, UI labels or author content are exempted. An edited file or literal-count mismatch invalidates this review.",
+      "reason": "Only this exact fenced shell command block is retained. Canonical development-guide commands and package paths are executable protocol syntax; adjacent explanations remain translated from the master.",
       "evidence": [
+        {
+          "path": "tests/fixtures/i18n/source-index-protocol-revalidation-20261205.json",
+          "sha256": "97dd4caa79ff04f7d377d8fa3db81217892f868653d339619529172904f29800"
+        },
+        {
+          "path": "tools/plugin-sdk/kit-localization.test.mjs",
+          "sha256": "17a725c8724f0f7f94390e653378ca527ed936023680619df36f722d374cbb14"
+        },
         {
           "path": "tests/fixtures/i18n/fixed-command-examples-v1.json",
           "sha256": "b5a8831582d8e8539599600d3baf3490db1a783386911fc35e71e83d9b836cf8"
@@ -20849,12 +20865,20 @@
     },
     {
       "file": "public/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/guides/develop.md",
-      "contentHash": "d27005a8d49153e4a6f151b98d8ec8c7e72c57a79491ea07c59cc9534eeed0c0",
+      "contentHash": "e61beba277bd4eecfb089d5a13b335393d4893c889ae3a8810844e3f5b7a72fe",
       "literalHash": "cfffb5ab0583e372adff1227ea23644cfc2ac036dd623998202852d6786516c6",
       "count": 1,
       "category": "machine-contract",
-      "reason": "Manually inspected complete shell-command fence containing only commands, arguments, environment variable names, exact revisions and resource paths. Preserve executable spelling. No comments, prose, UI labels or author content are exempted. An edited file or literal-count mismatch invalidates this review.",
+      "reason": "Only this exact fenced shell command block is retained. Canonical development-guide commands and package paths are executable protocol syntax; adjacent explanations remain translated from the master.",
       "evidence": [
+        {
+          "path": "tests/fixtures/i18n/source-index-protocol-revalidation-20261205.json",
+          "sha256": "97dd4caa79ff04f7d377d8fa3db81217892f868653d339619529172904f29800"
+        },
+        {
+          "path": "tools/plugin-sdk/kit-localization.test.mjs",
+          "sha256": "17a725c8724f0f7f94390e653378ca527ed936023680619df36f722d374cbb14"
+        },
         {
           "path": "tests/fixtures/i18n/fixed-command-examples-v1.json",
           "sha256": "b5a8831582d8e8539599600d3baf3490db1a783386911fc35e71e83d9b836cf8"
@@ -21087,12 +21111,20 @@
     },
     {
       "file": "website-docs/public/downloads/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/guides/develop.md",
-      "contentHash": "d27005a8d49153e4a6f151b98d8ec8c7e72c57a79491ea07c59cc9534eeed0c0",
+      "contentHash": "e61beba277bd4eecfb089d5a13b335393d4893c889ae3a8810844e3f5b7a72fe",
       "literalHash": "a1beebe8f1f33088d649497680a1b1cbc21124d62faebf6beb3a1562e0e4b1e7",
       "count": 1,
       "category": "machine-contract",
-      "reason": "Manually inspected complete shell-command fence containing only commands, arguments, environment variable names, exact revisions and resource paths. Preserve executable spelling. No comments, prose, UI labels or author content are exempted. An edited file or literal-count mismatch invalidates this review.",
+      "reason": "Only this exact fenced shell command block is retained. Canonical development-guide commands and package paths are executable protocol syntax; adjacent explanations remain translated from the master.",
       "evidence": [
+        {
+          "path": "tests/fixtures/i18n/source-index-protocol-revalidation-20261205.json",
+          "sha256": "97dd4caa79ff04f7d377d8fa3db81217892f868653d339619529172904f29800"
+        },
+        {
+          "path": "tools/plugin-sdk/kit-localization.test.mjs",
+          "sha256": "17a725c8724f0f7f94390e653378ca527ed936023680619df36f722d374cbb14"
+        },
         {
           "path": "tests/fixtures/i18n/fixed-command-examples-v1.json",
           "sha256": "b5a8831582d8e8539599600d3baf3490db1a783386911fc35e71e83d9b836cf8"
@@ -21101,12 +21133,20 @@
     },
     {
       "file": "website-docs/public/downloads/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/guides/develop.md",
-      "contentHash": "d27005a8d49153e4a6f151b98d8ec8c7e72c57a79491ea07c59cc9534eeed0c0",
+      "contentHash": "e61beba277bd4eecfb089d5a13b335393d4893c889ae3a8810844e3f5b7a72fe",
       "literalHash": "ef9e07cdf27f999726bf18e2dfa76043adf67bb5b0f40f68d5af9712eab1971f",
       "count": 1,
       "category": "machine-contract",
-      "reason": "Manually inspected complete shell-command fence containing only commands, arguments, environment variable names, exact revisions and resource paths. Preserve executable spelling. No comments, prose, UI labels or author content are exempted. An edited file or literal-count mismatch invalidates this review.",
+      "reason": "Only this exact fenced shell command block is retained. Canonical development-guide commands and package paths are executable protocol syntax; adjacent explanations remain translated from the master.",
       "evidence": [
+        {
+          "path": "tests/fixtures/i18n/source-index-protocol-revalidation-20261205.json",
+          "sha256": "97dd4caa79ff04f7d377d8fa3db81217892f868653d339619529172904f29800"
+        },
+        {
+          "path": "tools/plugin-sdk/kit-localization.test.mjs",
+          "sha256": "17a725c8724f0f7f94390e653378ca527ed936023680619df36f722d374cbb14"
+        },
         {
           "path": "tests/fixtures/i18n/fixed-command-examples-v1.json",
           "sha256": "b5a8831582d8e8539599600d3baf3490db1a783386911fc35e71e83d9b836cf8"
@@ -21115,12 +21155,20 @@
     },
     {
       "file": "website-docs/public/downloads/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/guides/develop.md",
-      "contentHash": "d27005a8d49153e4a6f151b98d8ec8c7e72c57a79491ea07c59cc9534eeed0c0",
+      "contentHash": "e61beba277bd4eecfb089d5a13b335393d4893c889ae3a8810844e3f5b7a72fe",
       "literalHash": "cfffb5ab0583e372adff1227ea23644cfc2ac036dd623998202852d6786516c6",
       "count": 1,
       "category": "machine-contract",
-      "reason": "Manually inspected complete shell-command fence containing only commands, arguments, environment variable names, exact revisions and resource paths. Preserve executable spelling. No comments, prose, UI labels or author content are exempted. An edited file or literal-count mismatch invalidates this review.",
+      "reason": "Only this exact fenced shell command block is retained. Canonical development-guide commands and package paths are executable protocol syntax; adjacent explanations remain translated from the master.",
       "evidence": [
+        {
+          "path": "tests/fixtures/i18n/source-index-protocol-revalidation-20261205.json",
+          "sha256": "97dd4caa79ff04f7d377d8fa3db81217892f868653d339619529172904f29800"
+        },
+        {
+          "path": "tools/plugin-sdk/kit-localization.test.mjs",
+          "sha256": "17a725c8724f0f7f94390e653378ca527ed936023680619df36f722d374cbb14"
+        },
         {
           "path": "tests/fixtures/i18n/fixed-command-examples-v1.json",
           "sha256": "b5a8831582d8e8539599600d3baf3490db1a783386911fc35e71e83d9b836cf8"
@@ -22425,11 +22473,11 @@
     },
     {
       "file": "src/pages/CommunityPage.tsx",
-      "contentHash": "dbe606f40d370a4a67ad8a132dbcd66e9cf9a66abb2ebba27af35b4bd95bfcec",
+      "contentHash": "b755bba210b673a1f3818d7dbd52e7c004fc97949240f24d4181f6e2333967c5",
       "literalHash": "3148a9da33048bc7b75bfaf1a5f41171317f08b32c3b853f91e48fbe9c1da658",
       "count": 1,
       "category": "machine-contract",
-      "reason": "Exact existing router destinations, query parameter names, percent-encoded return locations, deployment assertions and relay HTTP endpoints. These are executable navigation/protocol syntax, not fixed human text. Their labels, errors, guidance and documentation prose remain translatable. No route, argument expression, author data, authorization or source file changes.",
+      "reason": "Revalidated this exact unchanged machine token and its original caller after adjacent UI localization. Routes/selectors, diagnostic source identities and typed parser invariants remain protocol values; adjacent UI messages still require native resources.",
       "evidence": [
         {
           "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
@@ -22446,16 +22494,20 @@
         {
           "path": "tests/fixtures/i18n/project-feedback-state-retained-review-v1.json",
           "sha256": "c5f7e9fe72ac43c150a28a15975b14aaff02485ef1ee9db8a388b1ae1b453b7e"
+        },
+        {
+          "path": "tests/fixtures/i18n/source-index-protocol-revalidation-20261205.json",
+          "sha256": "97dd4caa79ff04f7d377d8fa3db81217892f868653d339619529172904f29800"
         }
       ]
     },
     {
       "file": "src/pages/CommunityPage.tsx",
-      "contentHash": "dbe606f40d370a4a67ad8a132dbcd66e9cf9a66abb2ebba27af35b4bd95bfcec",
+      "contentHash": "b755bba210b673a1f3818d7dbd52e7c004fc97949240f24d4181f6e2333967c5",
       "literalHash": "41493b703c81003d0ea574d172a3ae4d046f5fca9d29f1ac0fbc6c9e1d258ef7",
       "count": 1,
       "category": "machine-contract",
-      "reason": "Exact existing router destinations, query parameter names, percent-encoded return locations, deployment assertions and relay HTTP endpoints. These are executable navigation/protocol syntax, not fixed human text. Their labels, errors, guidance and documentation prose remain translatable. No route, argument expression, author data, authorization or source file changes.",
+      "reason": "Revalidated this exact unchanged machine token and its original caller after adjacent UI localization. Routes/selectors, diagnostic source identities and typed parser invariants remain protocol values; adjacent UI messages still require native resources.",
       "evidence": [
         {
           "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
@@ -22472,6 +22524,10 @@
         {
           "path": "tests/fixtures/i18n/project-feedback-state-retained-review-v1.json",
           "sha256": "c5f7e9fe72ac43c150a28a15975b14aaff02485ef1ee9db8a388b1ae1b453b7e"
+        },
+        {
+          "path": "tests/fixtures/i18n/source-index-protocol-revalidation-20261205.json",
+          "sha256": "97dd4caa79ff04f7d377d8fa3db81217892f868653d339619529172904f29800"
         }
       ]
     },
@@ -22703,11 +22759,11 @@
     },
     {
       "file": "src/pages/TtrpgCommunityPage.tsx",
-      "contentHash": "b857b5e173a1e9f70f17326ac2d57fefdd5c3b8f9f9b388be02a9019616219ae",
+      "contentHash": "51380eedf6dfd6f1b33e515e2a85df32abb700ad188dce1b8c90c18b22cf8543",
       "literalHash": "1a66565f63a5e742ca22db7d2b77630c30d4e0c1fa69f2b04341dd1ef545cd79",
       "count": 1,
       "category": "machine-contract",
-      "reason": "Exact existing router destinations, query parameter names, percent-encoded return locations, deployment assertions and relay HTTP endpoints. These are executable navigation/protocol syntax, not fixed human text. Their labels, errors, guidance and documentation prose remain translatable. No route, argument expression, author data, authorization or source file changes.",
+      "reason": "Revalidated this exact unchanged machine token and its original caller after adjacent UI localization. Routes/selectors, diagnostic source identities and typed parser invariants remain protocol values; adjacent UI messages still require native resources.",
       "evidence": [
         {
           "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
@@ -22724,6 +22780,10 @@
         {
           "path": "tests/fixtures/i18n/project-feedback-state-retained-review-v1.json",
           "sha256": "c5f7e9fe72ac43c150a28a15975b14aaff02485ef1ee9db8a388b1ae1b453b7e"
+        },
+        {
+          "path": "tests/fixtures/i18n/source-index-protocol-revalidation-20261205.json",
+          "sha256": "97dd4caa79ff04f7d377d8fa3db81217892f868653d339619529172904f29800"
         }
       ]
     },
@@ -22805,11 +22865,11 @@
     },
     {
       "file": "src/pages/TtrpgSessionPage.tsx",
-      "contentHash": "72ebc1b2b83739c7095c230ef6cebe8f0973fd37d996d877da70669155a694dc",
+      "contentHash": "256ff0909c741e5122629a4320d7ab4fa4c6b9e14ed2471dd2869c16097c7a5f",
       "literalHash": "1a66565f63a5e742ca22db7d2b77630c30d4e0c1fa69f2b04341dd1ef545cd79",
       "count": 1,
       "category": "machine-contract",
-      "reason": "Exact existing router destinations, query parameter names, percent-encoded return locations, deployment assertions and relay HTTP endpoints. These are executable navigation/protocol syntax, not fixed human text. Their labels, errors, guidance and documentation prose remain translatable. No route, argument expression, author data, authorization or source file changes.",
+      "reason": "Revalidated this exact unchanged machine token and its original caller after adjacent UI localization. Routes/selectors, diagnostic source identities and typed parser invariants remain protocol values; adjacent UI messages still require native resources.",
       "evidence": [
         {
           "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
@@ -22826,16 +22886,20 @@
         {
           "path": "tests/fixtures/i18n/project-feedback-state-retained-review-v1.json",
           "sha256": "c5f7e9fe72ac43c150a28a15975b14aaff02485ef1ee9db8a388b1ae1b453b7e"
+        },
+        {
+          "path": "tests/fixtures/i18n/source-index-protocol-revalidation-20261205.json",
+          "sha256": "97dd4caa79ff04f7d377d8fa3db81217892f868653d339619529172904f29800"
         }
       ]
     },
     {
       "file": "src/pages/WorkshopPage.tsx",
-      "contentHash": "384f1efad74808f65f1e2ed5e3ccb4552af2e1934cd689de58c74c75c25bbe54",
+      "contentHash": "9584e9accdfafa1fbcb8ed81e88f892937911d1afa653fb450ff814f88c3e155",
       "literalHash": "0ca3eacec5fdfb783bb0b6b9830658e191e0d98ca1bc774de86d0af812324a8d",
       "count": 2,
       "category": "machine-contract",
-      "reason": "Exact existing router destinations, query parameter names, percent-encoded return locations, deployment assertions and relay HTTP endpoints. These are executable navigation/protocol syntax, not fixed human text. Their labels, errors, guidance and documentation prose remain translatable. No route, argument expression, author data, authorization or source file changes.",
+      "reason": "Revalidated this exact unchanged machine token and its original caller after adjacent UI localization. Routes/selectors, diagnostic source identities and typed parser invariants remain protocol values; adjacent UI messages still require native resources.",
       "evidence": [
         {
           "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
@@ -22868,16 +22932,20 @@
         {
           "path": "tests/fixtures/i18n/project-display-map-retained-review-v2.json",
           "sha256": "5d6af29b4c14ed002b1953a4241d796d8fd1f3c74b8b5a6685aa8d8d848d9e2c"
+        },
+        {
+          "path": "tests/fixtures/i18n/source-index-protocol-revalidation-20261205.json",
+          "sha256": "97dd4caa79ff04f7d377d8fa3db81217892f868653d339619529172904f29800"
         }
       ]
     },
     {
       "file": "src/pages/WorkshopPage.tsx",
-      "contentHash": "384f1efad74808f65f1e2ed5e3ccb4552af2e1934cd689de58c74c75c25bbe54",
+      "contentHash": "9584e9accdfafa1fbcb8ed81e88f892937911d1afa653fb450ff814f88c3e155",
       "literalHash": "33a77419dd8c3bc13f42b2d67ebe5ea17ae264005529190ccf94ec80a45d4f72",
       "count": 1,
       "category": "machine-contract",
-      "reason": "Exact existing router destinations, query parameter names, percent-encoded return locations, deployment assertions and relay HTTP endpoints. These are executable navigation/protocol syntax, not fixed human text. Their labels, errors, guidance and documentation prose remain translatable. No route, argument expression, author data, authorization or source file changes.",
+      "reason": "Revalidated this exact unchanged machine token and its original caller after adjacent UI localization. Routes/selectors, diagnostic source identities and typed parser invariants remain protocol values; adjacent UI messages still require native resources.",
       "evidence": [
         {
           "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
@@ -22910,6 +22978,10 @@
         {
           "path": "tests/fixtures/i18n/project-display-map-retained-review-v2.json",
           "sha256": "5d6af29b4c14ed002b1953a4241d796d8fd1f3c74b8b5a6685aa8d8d848d9e2c"
+        },
+        {
+          "path": "tests/fixtures/i18n/source-index-protocol-revalidation-20261205.json",
+          "sha256": "97dd4caa79ff04f7d377d8fa3db81217892f868653d339619529172904f29800"
         }
       ]
     },
@@ -23091,11 +23163,11 @@
     },
     {
       "file": "src/components/text-game/TextOpenWorldGameShell.tsx",
-      "contentHash": "a67a3c83a6ca2de64dd326dd25673295690a079b7139ad09b352bb162aeeefd6",
+      "contentHash": "0cdc3a2946ff1125484d627faae48dd606f2ff2f34ed9678563156fb5a64d95f",
       "literalHash": "1020b5fe614bb9b8b33437390ae77a5030eb34ad0c76c2e76e0376be8f5ac750",
       "count": 1,
       "category": "machine-contract",
-      "reason": "CSS selector used by keyboard focus handling; element and disabled syntax must remain exact.",
+      "reason": "Revalidated this exact unchanged machine token and its original caller after adjacent UI localization. Routes/selectors, diagnostic source identities and typed parser invariants remain protocol values; adjacent UI messages still require native resources.",
       "evidence": [
         {
           "path": "tests/fixtures/i18n/old-received-machine-identities-source-review-v1.json",
@@ -23108,20 +23180,28 @@
         {
           "path": "tests/fixtures/i18n/jsx-binding-retained-review-v3.json",
           "sha256": "41a8b45cb2b1d7f8f3ba7a3bcca0d3cdf1681e728911ef818a1d3505145a20bf"
+        },
+        {
+          "path": "tests/fixtures/i18n/source-index-protocol-revalidation-20261205.json",
+          "sha256": "97dd4caa79ff04f7d377d8fa3db81217892f868653d339619529172904f29800"
         }
       ]
     },
     {
       "file": "src/components/text-game/TextOpenWorldPlayerErrorBoundary.tsx",
-      "contentHash": "07a136f6089be265d27b4ded3f9ebe7c0b5a54ede13b2f532c90d5f4b8c0a107",
+      "contentHash": "d25c18906a3b8cacb62ddf5d8c96a5e8b34a8006cb892389b3fc12ba3ba0b913",
       "literalHash": "275976081ce1abf67779eb3c388b5e14531082e52137502e264776e1a6a11595",
       "count": 1,
       "category": "machine-contract",
-      "reason": "FailureEvent source identity for React errors; user-facing error copy remains separately translatable.",
+      "reason": "Revalidated this exact unchanged machine token and its original caller after adjacent UI localization. Routes/selectors, diagnostic source identities and typed parser invariants remain protocol values; adjacent UI messages still require native resources.",
       "evidence": [
         {
           "path": "tests/fixtures/i18n/old-received-machine-identities-source-review-v1.json",
           "sha256": "f49c1b3d8557353b56eddb961756e42480c803ac7833835d38ad418652f3254e"
+        },
+        {
+          "path": "tests/fixtures/i18n/source-index-protocol-revalidation-20261205.json",
+          "sha256": "97dd4caa79ff04f7d377d8fa3db81217892f868653d339619529172904f29800"
         }
       ]
     },
@@ -23557,7 +23637,7 @@
     },
     {
       "file": "ui-preview/src/PreviewApp.tsx",
-      "contentHash": "3bc1e27a0649dd5c198931c421ec33bf54291aecc5b37c5cf826e07b3f9d5fb6",
+      "contentHash": "724e0958e5799862419feb332b817c239c64ca45f38a6679839a34449f6ae66f",
       "literalHash": "0bcd66e677f4ee7288547da02b6cd5594fd8b8c3abbc6482dfd42c788ecbe448",
       "count": 2,
       "category": "machine-contract",
@@ -23566,34 +23646,46 @@
         {
           "path": "tests/fixtures/i18n/old-received-machine-identities-source-review-v1.json",
           "sha256": "f49c1b3d8557353b56eddb961756e42480c803ac7833835d38ad418652f3254e"
+        },
+        {
+          "path": "tests/fixtures/i18n/source-index-protocol-revalidation-20261205.json",
+          "sha256": "97dd4caa79ff04f7d377d8fa3db81217892f868653d339619529172904f29800"
         }
       ]
     },
     {
       "file": "ui-preview/src/views.tsx",
-      "contentHash": "db316c8f68687dc50e502324ddfee1ba95cf254f38bfb14acd8bd0fe89f6e7cc",
+      "contentHash": "399a227da0f7ca81c1e2e2c22bf8ec0127b61b01192c1af9ca9523ae52718c47",
       "literalHash": "0bcd66e677f4ee7288547da02b6cd5594fd8b8c3abbc6482dfd42c788ecbe448",
       "count": 1,
       "category": "machine-contract",
-      "reason": "Icon component lookup name, not a visible Layers caption.",
+      "reason": "Revalidated the exact existing Layers glyph lookup after neighboring preview labels changed. It is an icon registry identity, never a visible heading.",
       "evidence": [
         {
           "path": "tests/fixtures/i18n/old-received-machine-identities-source-review-v1.json",
           "sha256": "f49c1b3d8557353b56eddb961756e42480c803ac7833835d38ad418652f3254e"
+        },
+        {
+          "path": "tests/fixtures/i18n/source-index-protocol-revalidation-20261205.json",
+          "sha256": "97dd4caa79ff04f7d377d8fa3db81217892f868653d339619529172904f29800"
         }
       ]
     },
     {
       "file": "ui-preview/src/workspaces.tsx",
-      "contentHash": "94ea06b3c6e6b3687183b24cd59db95ca6a05519f227ea86bb858c6a197829a7",
+      "contentHash": "beb553e8990a79e5f39b99134769f5902f3d264e80e3e006b75e8d0f337a0e1d",
       "literalHash": "0bcd66e677f4ee7288547da02b6cd5594fd8b8c3abbc6482dfd42c788ecbe448",
       "count": 1,
       "category": "machine-contract",
-      "reason": "Icon component lookup name, not a visible Layers caption.",
+      "reason": "Revalidated the exact existing Layers glyph lookup after neighboring preview labels changed. It is an icon registry identity, never a visible heading.",
       "evidence": [
         {
           "path": "tests/fixtures/i18n/old-received-machine-identities-source-review-v1.json",
           "sha256": "f49c1b3d8557353b56eddb961756e42480c803ac7833835d38ad418652f3254e"
+        },
+        {
+          "path": "tests/fixtures/i18n/source-index-protocol-revalidation-20261205.json",
+          "sha256": "97dd4caa79ff04f7d377d8fa3db81217892f868653d339619529172904f29800"
         }
       ]
     },

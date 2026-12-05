@@ -10995,6 +10995,42 @@
         "deployed": false,
         "released": false
       }
+    },
+    {
+      "id": "preview-attributes-bootstrap-source-index-20261205",
+      "date": "2026-12-05",
+      "baseCommit": "526f2bdb5",
+      "status": "integrated-targeted-checks-passed;app-build-pending;whole-project-incomplete",
+      "scope": [
+        "53new fixed preview attribute rows completed in the single6locale master;56direct reads include title/nested labels. Master77561rows,missing0. Existing rows retained.",
+        "Separate readonly preview entry prepares the selected locale before mount and shows native opaque-failure text. Common dispatcher now renders React components to preserve hook ordering across view types; original callbacks/state/user strings retained.",
+        "Source index refreshed with no missing references.17exact machine/engineering/command proposals classified narrowly; historical rows preserved. App51982keys,player30198keys. Player gains registered availability aliases only; no player application dependency changed."
+      ],
+      "evidence": [
+        {
+          "command": "Six-language actual readers and source/translation controls",
+          "result": "56keys,336Appreads,280controlcomparisons,0issues.6playerlocale loads pass. Prior master rows and active resource values compared separately."
+        },
+        {
+          "command": "Focused source/projection/routing,types,lint and shared preview behavior",
+          "result": "178Nodecontracts and3UI/bootstrap cases pass. EN→DE modal text retains the dialog node; dispatcher view-kind switches pass; cold resource failure is native and hides raw payload. Strict preview/test types,focusedlint,resource/document/kit/incremental gates pass."
+        },
+        {
+          "command": "One actual headless readonly preview path",
+          "result": "Native English button/failure captions and German storage-event switch pass;0pageerrors/modelcalls/foregroundwindows.20remainingHanlines recorded; fullpreviewaccepted:false."
+        }
+      ],
+      "remaining": [
+        "Perform one clean-source App build for the new entry dependency graph. Existing player build predates alias additions; no new player compile claim.",
+        "Complete the remaining preview catalogue/navigation/body and other product/instruction/native/media/rule surfaces. Reconcile already projected source consumer proof. Global final gate/readiness unchanged."
+      ],
+      "delivery": {
+        "localBranch": true,
+        "pushed": false,
+        "merged": false,
+        "deployed": false,
+        "released": false
+      }
     }
   ],
   "verificationPolicy": {
@@ -11030,7 +11066,7 @@
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "All six master columns are complete: 77508 rows, missing0. Latest full source-index snapshot records 33168 technical bindings and44862 queued uses; do not treat that snapshot as a current count after later batches. The help projection separately verifies5347canonical paragraph bindings and269native UI keys. Entire project remains in integration. The32unfamiliar component-prop occurrences are now reviewed and integrated;25new complete rows plus13adjacent frame uses yield45verified new bindings. The full source index still requires refresh before any current remaining-count claim.",
+    "translationStatus": "All six master columns complete:77561rows,missing0. Current source-index has33318technical reader occurrences and44105raw review markers; the latter includes already projected documents/native kits without reconciled consumption proof and is not actual remaining acceptance.53new preview source rows and56direct reads integrated; whole project remains incomplete.",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Every literal or encoded Han span must map to a collected record, a structural JSON pointer or a retained source category; one covered fragment cannot exempt its entire line.",
     "remainingInventory": [
@@ -11120,7 +11156,7 @@
       "playerProjectedSourceKeys": 29293,
       "sourceLiteralBindingComplete": false,
       "hostResourceSplit": "Web and standalone player derive their own source-key sets from the same master; raw imports avoid unused named JSON exports.",
-      "actualBoundOccurrences": 33168,
+      "actualBoundOccurrences": 33318,
       "changedJsxFiles": 320,
       "hostBuildChecks": {
         "playerCommit": "382c9e6c052e80f9cf28ff92527ac2111afde064",
@@ -11252,7 +11288,10 @@
         "removedPreviews": 2,
         "releasedAllocatedBytes": 19116032,
         "finalSourceAndProofsRetained": true
-      }
+      },
+      "sourceKeyCount": 51982,
+      "playerSourceKeys": 30198,
+      "currentCountMeaning": "Latest full source-index technical readers, not whole-product acceptance."
     },
     "documentProjection": {
       "manifest": "website-docs/.vitepress/i18n-source-manifest.json",
@@ -11264,20 +11303,26 @@
       "status": "integrated-and-focused-checks-passed;not-global-acceptance"
     },
     "latestSourceReconciliation": {
-      "sourceCommit": "beaa87a49",
-      "mode": "read-only-full-census;index-update-guarded",
-      "filesIncludingArchiveMembers": 26333,
-      "occurrences": 77455,
+      "sourceBaselineCommit": "526f2bdb5",
+      "mode": "index-only-working-copy-content-hashes",
+      "sourceIndexReplaced": true,
+      "filesIncludingArchiveMembers": 26336,
+      "occurrences": 77423,
       "parseErrorFiles": 0,
       "uncollectedHanLines": 0,
       "uncollectedHanSpans": 0,
-      "rawBindingReviewOccurrences": 44193,
+      "technicalReaderOccurrences": 33318,
+      "rawBindingReviewOccurrences": 44105,
       "rawCountIsActualRemainingAcceptance": false,
-      "sourceProposalsNotInMaster": 70,
-      "proposalScope": "53preview component-prop source rows plus17other source proposals including executable protocol strings, internal parser diagnostics, repository-only guidance and fenced command examples. All require role review;70is not a translation deficit.",
+      "sourceProposalsNotInMaster": 0,
+      "sourceRowsMissingTranslationCells": 0,
+      "resolvedProposals": {
+        "projectPreviewCopyRows": 53,
+        "exactNonCopyCandidates": 17
+      },
       "masterChangedByRefresh": false,
-      "sourceIndexReplaced": false,
-      "reason": "Index-only mode correctly refused missing master references. Existing master revisions/translations and old index preserved. Actual document/native-kit projection proof still needs reconciliation with the raw collector."
+      "masterHistoricalRowsRetained": true,
+      "remainingProof": "Reconcile document/native-kit and registered-seed actual consumer manifests; raw source queue alone cannot establish completion."
     }
   }
 }

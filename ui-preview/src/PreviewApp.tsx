@@ -1,3 +1,4 @@
+import {useProjectCopy} from '../../src/i18n/project-copy-react';
 import BrandIcon from '../../src/components/shared/BrandIcon';
 import {useEffect,useState} from 'react';
 import{products,allPages,chapters}from'./catalog';
@@ -5,7 +6,7 @@ import{Icon,Tag}from'./ui';
 import{renderView}from'./views';
 import{Modal}from'./modal';
 const initial=()=>{const [a,b]=location.hash.slice(1).split('/');return [a||'home',b||'today']};
-export function PreviewApp({route:controlledRoute,onNavigate}:{route?:string[];onNavigate?:(route:string)=>void}){const[hashRoute,setRoute]=useState(initial);const route=controlledRoute??hashRoute;const[modal,setModal]=useState('');const[navigationOpen,setNavigationOpen]=useState(false);const[state,setState]=useState('常规');const[worlds,setWorlds]=useState<Record<string,boolean>>({});const[search,setSearch]=useState('');
+export function PreviewApp({route:controlledRoute,onNavigate}:{route?:string[];onNavigate?:(route:string)=>void}){const copy=useProjectCopy();useEffect(()=>{document.title=copy.text('/source_283e2201b6882aee51d0c189')},[copy]);const[hashRoute,setRoute]=useState(initial);const route=controlledRoute??hashRoute;const[modal,setModal]=useState('');const[navigationOpen,setNavigationOpen]=useState(false);const[state,setState]=useState('常规');const[worlds,setWorlds]=useState<Record<string,boolean>>({});const[search,setSearch]=useState('');
 useEffect(()=>{if(controlledRoute)return;const f=()=>{setRoute(initial());setModal('');document.querySelector('.main')?.scrollTo(0,0)};addEventListener('hashchange',f);return()=>removeEventListener('hashchange',f)},[controlledRoute]);
 const product=products.find(p=>p.id===route[0])||products[0];const page=product.pages.find(p=>p.id===route[1])||product.pages[0];const hasWorld=state==='未选世界'?false:state==='已选世界'?true:!!worlds[product.id];
 const nav=(id:string)=>{if(onNavigate)onNavigate(id);else location.hash=id};

@@ -28,6 +28,10 @@ test('new imported pure consumers are projected before discovery refresh, while 
     fs.writeFileSync(path.join(root, 'src/other.ts'), `import {readPreparedProjectCopy} from './other-reader'; const copy=readPreparedProjectCopy(locale); copy.text('${secondKey}');`)
     assert.deepEqual(appProjectSourceKeys(root), [key])
     assert.deepEqual(appProjectSourceKeys(root, new Set(['src/other.ts'])), [])
+    fs.mkdirSync(path.join(root, 'ui-preview/src'), {recursive:true})
+    fs.writeFileSync(path.join(root, 'ui-preview/src/view.tsx'), `import {useProjectCopy} from '../../src/i18n/project-copy-react'; const copy=useProjectCopy(); copy.text('${secondKey}');`)
+    assert.deepEqual(appProjectSourceKeys(root), [key, secondKey].sort())
+    assert.deepEqual(appProjectSourceKeys(root, new Set(['src/new.ts','ui-preview/src/view.tsx'])), [key])
   } finally { fs.rmSync(root, {recursive:true,force:true}) }
 })
 

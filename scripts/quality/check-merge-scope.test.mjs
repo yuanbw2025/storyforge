@@ -8,6 +8,16 @@ import { directTests, partitionUnits, plan, readUnitShard, runnerBatches, runUni
 
 const present = () => true
 
+test('the separate preview entry keeps scoped language, cold recovery and shared projection checks', () => {
+  const entry = plan(['ui-preview/src/main.tsx'], present)
+  assert.ok(entry.typeConfigs.includes('ui-preview/tsconfig.json'))
+  assert.ok(entry.units.includes('tests/regression/R-I18N-preview-bootstrap.test.tsx'))
+  assert.ok(entry.units.includes('tests/regression/R-I18N-design-preview.test.tsx'))
+  assert.ok(entry.nodeTests.includes('scripts/i18n/project-source-projection.test.mjs'))
+  const copy = plan(['i18n/translations.json'], present)
+  assert.ok(!copy.units.includes('tests/regression/R-I18N-design-preview.test.tsx'))
+})
+
 test('frozen player recovery label changes retain class-boundary switching and original recovery checks', () => {
   for (const file of ['src/components/text-game/TextOpenWorldPlayerErrorBoundary.tsx', 'src/components/text-game/TextOpenWorldPlayerStateNotice.tsx']) {
     const result = plan([file], present)

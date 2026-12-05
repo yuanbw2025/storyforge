@@ -844301,6 +844301,536 @@
       "📖 Gliederung",
       "📖 Scaletta",
       "📖 Esquema"
+    ],
+    [
+      "domain:project-source",
+      "/source_8bddc1d3ada3d6a568195f94",
+      "结构计划、4 份角色快照、8 张场景卡",
+      "Structure plan, 4 character snapshots, 8 scene cards",
+      "Plan de structure, 4 instantanés de personnages, 8 fiches de scène",
+      "Strukturplan, 4 Figuren-Snapshots, 8 Szenenkarten",
+      "Piano della struttura, 4 istantanee dei personaggi, 8 schede scena",
+      "Plan de estructura, 4 instantáneas de personajes, 8 fichas de escena"
+    ],
+    [
+      "domain:project-source",
+      "/source_b44ed0b6f37597ecac0659f8",
+      "补齐“沉钟湾”的地点来源",
+      "Complete the location sources for “Sunken Bell Bay”",
+      "Compléter les sources des lieux de la « Baie de la Cloche engloutie »",
+      "Die Ortsquellen für die „Bucht der versunkenen Glocke“ vervollständigen",
+      "Completa le fonti dei luoghi della «Baia della Campana Sommersa»",
+      "Completar las fuentes de los lugares de «Bahía de la Campana Sumergida»"
+    ],
+    [
+      "domain:project-source",
+      "/source_328aa6a832db020051e1c8a0",
+      "第 3 步 · 规则与交互",
+      "Step 3 · Rules and interaction",
+      "Étape 3 · Règles et interactions",
+      "Schritt 3 · Regeln und Interaktion",
+      "Passaggio 3 · Regole e interazioni",
+      "Paso 3 · Reglas e interacción"
+    ],
+    [
+      "domain:project-source",
+      "/source_8e4d4b201e7ca18618546eac",
+      "识别 12 个章节",
+      "12 chapters identified",
+      "12 chapitres identifiés",
+      "12 Kapitel erkannt",
+      "12 capitoli identificati",
+      "12 capítulos identificados"
+    ],
+    [
+      "domain:project-source",
+      "/source_a48256447867a3d9d405adfa",
+      "已提取 8 位人物 / 12 个地点",
+      "8 characters / 12 locations extracted",
+      "8 personnages / 12 lieux extraits",
+      "8 Figuren / 12 Orte extrahiert",
+      "8 personaggi / 12 luoghi estratti",
+      "8 personajes / 12 lugares extraídos"
+    ],
+    [
+      "domain:project-source",
+      "/source_7e5dace3aec7b964e0c68980",
+      "正在比对已有内容",
+      "Comparing existing content",
+      "Comparaison du contenu existant",
+      "Vorhandene Inhalte werden verglichen",
+      "Confronto dei contenuti esistenti",
+      "Comparando el contenido existente"
+    ],
+    [
+      "domain:project-source",
+      "/source_b3d2c31945f76218ca242d72",
+      "询问物件来历 · 目标：顾晚汐",
+      "Ask about the object’s origin · Target: Gu Wanxi",
+      "Demander l’origine de l’objet · Cible : Gu Wanxi",
+      "Nach der Herkunft des Gegenstands fragen · Ziel: Gu Wanxi",
+      "Chiedi l’origine dell’oggetto · Destinataria: Gu Wanxi",
+      "Preguntar por el origen del objeto · Objetivo: Gu Wanxi"
+    ],
+    [
+      "domain:project-source",
+      "/source_317c1c2ce5d7ed6da430bdf7",
+      "持有旧铜钥匙 · 顾晚汐在场",
+      "Old brass key held · Gu Wanxi present",
+      "Posséder l’ancienne clé en laiton · Gu Wanxi présente",
+      "Alter Messingschlüssel im Besitz · Gu Wanxi anwesend",
+      "Vecchia chiave di ottone posseduta · Gu Wanxi presente",
+      "En posesión de la vieja llave de latón · Gu Wanxi presente"
+    ],
+    [
+      "domain:project-source",
+      "/source_4e8156e47e98f1c74c2b638a",
+      "满足",
+      "Met",
+      "Rempli",
+      "Erfüllt",
+      "Soddisfatto",
+      "Cumplido"
+    ],
+    [
+      "domain:project-source",
+      "/source_f9bc9959f71a30d02d9ca451",
+      "世界时间推进 10 分钟",
+      "World time advances by 10 minutes",
+      "Le temps du monde avance de 10 minutes",
+      "Die Weltzeit schreitet um 10 Minuten voran",
+      "Il tempo del mondo avanza di 10 minuti",
+      "El tiempo del mundo avanza 10 minutos"
+    ],
+    [
+      "domain:project-source",
+      "/source_d9faf8d1de35db2b09bb74be",
+      "作者：悬象 · 跑团作品",
+      "Author: Suspended Vision · Tabletop roleplaying work",
+      "Auteur : Vision suspendue · Œuvre de jeu de rôle sur table",
+      "Autor: Schwebende Vision · Pen-&-Paper-Werk",
+      "Autore: Visione sospesa · Opera per gioco di ruolo da tavolo",
+      "Autor: Visión suspendida · Obra de rol de mesa"
+    ],
+    [
+      "domain:project-source",
+      "/source_f5323527a5f004c77acf44e1",
+      "周五夜航 · 第二幕 / 第 3 个场景",
+      "Friday Night Voyage · Act II / Scene 3",
+      "Traversée du vendredi soir · Acte II / Scène 3",
+      "Freitagabendfahrt · Akt II / Szene 3",
+      "Navigazione del venerdì sera · Atto II / Scena 3",
+      "Travesía del viernes por la noche · Acto II / Escena 3"
+    ],
+    [
+      "domain:project-source",
+      "/source_6feb3e23f76e5ea527d7be3b",
+      "第 12 天 · 午后 · 微风",
+      "Day 12 · Afternoon · Light breeze",
+      "Jour 12 · Après-midi · Brise légère",
+      "Tag 12 · Nachmittag · Leichte Brise",
+      "Giorno 12 · Pomeriggio · Brezza leggera",
+      "Día 12 · Tarde · Brisa suave"
+    ],
+    [
+      "domain:project-source",
+      "/source_c6234c00885ee2ff6e97d2f7",
+      "旧邮局 · 黄昏，距离末班船离港还有 2 小时",
+      "Old Post Office · Dusk, 2 hours before the last boat departs",
+      "Ancien bureau de poste · Crépuscule, 2 heures avant le départ du dernier bateau",
+      "Altes Postamt · Abenddämmerung, 2 Stunden bis zur Abfahrt des letzten Schiffs",
+      "Vecchio ufficio postale · Crepuscolo, 2 ore alla partenza dell’ultima nave",
+      "Antigua oficina de correos · Anochecer, faltan 2 horas para que salga el último barco"
+    ],
+    [
+      "domain:project-source",
+      "/source_2136fa746b8307ab0e5df9e3",
+      "旧钥匙上的图案",
+      "Pattern on the old key",
+      "Motif sur l’ancienne clé",
+      "Muster auf dem alten Schlüssel",
+      "Motivo sulla vecchia chiave",
+      "Dibujo de la vieja llave"
+    ],
+    [
+      "domain:project-source",
+      "/source_ed968ab0b88bc5223a8821c1",
+      "一张泛黄的纸",
+      "A yellowed sheet of paper",
+      "Une feuille de papier jaunie",
+      "Ein vergilbtes Blatt Papier",
+      "Un foglio di carta ingiallito",
+      "Una hoja de papel amarillenta"
+    ],
+    [
+      "domain:project-source",
+      "/source_f0eebe137332c8f25de0a880",
+      "第 6 天 · 午后 14:20 · 薄雾，微风",
+      "Day 6 · Afternoon 14:20 · Mist, light breeze",
+      "Jour 6 · Après-midi 14:20 · Brume, brise légère",
+      "Tag 6 · Nachmittag 14:20 · Leichter Nebel, leichte Brise",
+      "Giorno 6 · Pomeriggio 14:20 · Foschia, brezza leggera",
+      "Día 6 · Tarde 14:20 · Neblina, brisa suave"
+    ],
+    [
+      "domain:project-source",
+      "/source_74c4ad686c3641aac7c99f05",
+      "行动、人物状态、任务与关系",
+      "Actions, character state, quests, and relationships",
+      "Actions, état des personnages, quêtes et relations",
+      "Aktionen, Figurenstatus, Aufgaben und Beziehungen",
+      "Azioni, stato dei personaggi, missioni e relazioni",
+      "Acciones, estado de los personajes, misiones y relaciones"
+    ],
+    [
+      "domain:project-source",
+      "/source_35439f2b57aa9dc78ba2d9e7",
+      "使用开始时固定的作品版本",
+      "Uses the work version frozen at the start",
+      "Utilise la version de l’œuvre figée au démarrage",
+      "Verwendet die beim Start eingefrorene Werkversion",
+      "Usa la versione dell’opera congelata all’avvio",
+      "Usa la versión de la obra fijada al inicio"
+    ],
+    [
+      "domain:project-source",
+      "/source_3df4feeafa645664982135b5",
+      "主动 · 消耗 8 点资源 · 冷却 2 回合",
+      "Active · Costs 8 resource points · Cooldown 2 rounds",
+      "Active · Coûte 8 points de ressource · Recharge de 2 tours",
+      "Aktiv · Kostet 8 Ressourcenpunkte · Abklingzeit 2 Runden",
+      "Attiva · Costo di 8 punti risorsa · Ricarica di 2 turni",
+      "Activa · Cuesta 8 puntos de recurso · Recarga de 2 turnos"
+    ],
+    [
+      "domain:project-source",
+      "/source_629e3573a9a5b46c7acbf6fb",
+      "被动 · 提升探索线索的可见性",
+      "Passive · Improves exploration clue visibility",
+      "Passive · Améliore la visibilité des indices d’exploration",
+      "Passiv · Erhöht die Sichtbarkeit von Erkundungshinweisen",
+      "Passiva · Migliora la visibilità degli indizi di esplorazione",
+      "Pasiva · Mejora la visibilidad de las pistas de exploración"
+    ],
+    [
+      "domain:project-source",
+      "/source_4746513a67b14e3b1d2ad43a",
+      "320 / 500 · 距离下一级 180",
+      "320 / 500 · 180 to the next level",
+      "320 / 500 · 180 avant le niveau suivant",
+      "320 / 500 · Noch 180 bis zur nächsten Stufe",
+      "320 / 500 · 180 al prossimo livello",
+      "320 / 500 · Faltan 180 para el siguiente nivel"
+    ],
+    [
+      "domain:project-source",
+      "/source_4ba4dfc98bc52c476b37d9f5",
+      "状态良好 · 无持续负面效果",
+      "In good condition · No ongoing negative effects",
+      "En bonne forme · Aucun effet négatif persistant",
+      "Guter Zustand · Keine anhaltenden negativen Effekte",
+      "In buone condizioni · Nessun effetto negativo persistente",
+      "En buen estado · Sin efectos negativos persistentes"
+    ],
+    [
+      "domain:project-source",
+      "/source_f95bea01ea352b9704c1b46b",
+      "第 3 回合 · 轮到你行动",
+      "Round 3 · Your turn",
+      "Tour 3 · À vous de jouer",
+      "Runde 3 · Du bist am Zug",
+      "Turno 3 · Tocca a te",
+      "Turno 3 · Te toca actuar"
+    ],
+    [
+      "domain:project-source",
+      "/source_191c09e1095571607e877a56",
+      "由已确认内容派生 · v1.3",
+      "Derived from confirmed content · v1.3",
+      "Dérivé du contenu confirmé · v1.3",
+      "Aus bestätigten Inhalten abgeleitet · v1.3",
+      "Derivato da contenuti confermati · v1.3",
+      "Derivado de contenido confirmado · v1.3"
+    ],
+    [
+      "domain:project-source",
+      "/source_cbfac2f4c51672363169fcb2",
+      "改编作品 · 来源已固定",
+      "Adapted work · Source frozen",
+      "Œuvre adaptée · Source figée",
+      "Adaptiertes Werk · Quelle eingefroren",
+      "Opera adattata · Fonte congelata",
+      "Obra adaptada · Fuente fijada"
+    ],
+    [
+      "domain:project-source",
+      "/source_2fe6d56a97e824a680bae34c",
+      "为故事，选一件合身的书衣。",
+      "Choose a fitting cover for your story.",
+      "Choisissez une couverture à la mesure de votre histoire.",
+      "Wähle ein passendes Buchkleid für deine Geschichte.",
+      "Scegli una copertina adatta alla tua storia.",
+      "Elige una cubierta a la medida de tu historia."
+    ],
+    [
+      "domain:project-source",
+      "/source_2cbe21f4c145414e18047ab5",
+      "在开始前，再一起看一遍这份作品将如何完成。",
+      "Before starting, review how this work will be completed.",
+      "Avant de commencer, revoyons ensemble comment cette œuvre sera réalisée.",
+      "Sieh dir vor dem Start noch einmal an, wie dieses Werk entstehen wird.",
+      "Prima di iniziare, rivediamo insieme come verrà completata quest’opera.",
+      "Antes de empezar, repasemos cómo se completará esta obra."
+    ],
+    [
+      "domain:project-source",
+      "/source_784ab844fd982484a7eb5b48",
+      "旧友 · 有一段共同的过去",
+      "Old friend · A shared past",
+      "Ami de longue date · Un passé commun",
+      "Alter Freund · Eine gemeinsame Vergangenheit",
+      "Vecchio amico · Un passato condiviso",
+      "Viejo amigo · Un pasado compartido"
+    ],
+    [
+      "domain:project-source",
+      "/source_986a2a6154b01b7b72605ee9",
+      "邻居 · 一起守住港口的灯",
+      "Neighbor · Keeping the harbor light together",
+      "Voisin · Veiller ensemble sur la lumière du port",
+      "Nachbar · Gemeinsam das Hafenlicht bewahren",
+      "Vicino · Insieme a custodire la luce del porto",
+      "Vecino · Cuidando juntos la luz del puerto"
+    ],
+    [
+      "domain:project-source",
+      "/source_5e83a61d8665fee945001701",
+      "生成{p0}",
+      "Generate {p0}",
+      "Générer {p0}",
+      "{p0} erstellen",
+      "Genera {p0}",
+      "Generar {p0}"
+    ],
+    [
+      "domain:project-source",
+      "/source_d1bcb257e85bdac7228d2310",
+      "上次确认 · 今天 13:20",
+      "Last confirmed · Today 13:20",
+      "Dernière confirmation · Aujourd’hui 13:20",
+      "Zuletzt bestätigt · Heute 13:20",
+      "Ultima conferma · Oggi 13:20",
+      "Última confirmación · Hoy 13:20"
+    ],
+    [
+      "domain:project-source",
+      "/source_b74e523b3fffbec60c0f10e1",
+      "18 条 · 已提取",
+      "18 items · Extracted",
+      "18 éléments · Extraits",
+      "18 Einträge · Extrahiert",
+      "18 elementi · Estratti",
+      "18 elementos · Extraídos"
+    ],
+    [
+      "domain:project-source",
+      "/source_78752586eb037fa10e899a0c",
+      "12 条 · 3 条关键链",
+      "12 items · 3 key causal chains",
+      "12 éléments · 3 chaînes causales clés",
+      "12 Einträge · 3 zentrale Kausalketten",
+      "12 elementi · 3 catene causali principali",
+      "12 elementos · 3 cadenas causales clave"
+    ],
+    [
+      "domain:project-source",
+      "/source_3ca928daa80c299565a83364",
+      "铜铃、邮局与父亲的笔迹",
+      "The brass bell, the post office, and Father’s handwriting",
+      "La cloche en laiton, le bureau de poste et l’écriture du père",
+      "Die Messingglocke, das Postamt und die Handschrift des Vaters",
+      "La campanella di ottone, l’ufficio postale e la grafia del padre",
+      "La campana de latón, la oficina de correos y la letra del padre"
+    ],
+    [
+      "domain:project-source",
+      "/source_bf5065b0d84c8b27d7bb74ff",
+      "画面片段 · 今天 10:32",
+      "Visual fragment · Today 10:32",
+      "Fragment visuel · Aujourd’hui 10:32",
+      "Bildfragment · Heute 10:32",
+      "Frammento visivo · Oggi 10:32",
+      "Fragmento visual · Hoy 10:32"
+    ],
+    [
+      "domain:project-source",
+      "/source_4c03d29179f53605da6d042e",
+      "主题灵感 · 昨天 22:15",
+      "Theme inspiration · Yesterday 22:15",
+      "Inspiration thématique · Hier 22:15",
+      "Themenidee · Gestern 22:15",
+      "Ispirazione tematica · Ieri 22:15",
+      "Inspiración temática · Ayer 22:15"
+    ],
+    [
+      "domain:project-source",
+      "/source_9d9fc79c890f6fb68234294d",
+      "今天 12:08 · 3 章 / 8,432 字",
+      "Today 12:08 · 3 chapters / 8,432 characters",
+      "Aujourd’hui 12:08 · 3 chapitres / 8 432 caractères",
+      "Heute 12:08 · 3 Kapitel / 8.432 Zeichen",
+      "Oggi 12:08 · 3 capitoli / 8.432 caratteri",
+      "Hoy 12:08 · 3 capítulos / 8.432 caracteres"
+    ],
+    [
+      "domain:project-source",
+      "/source_a3c55b524ca0805e179f7cb9",
+      "已封存 · 内容可追溯",
+      "Sealed · Content traceable",
+      "Scellé · Contenu traçable",
+      "Versiegelt · Inhalte nachvollziehbar",
+      "Sigillato · Contenuti tracciabili",
+      "Sellado · Contenido trazable"
+    ],
+    [
+      "domain:project-source",
+      "/source_cd78f862d1622b1f0d0f11cc",
+      "看见每一步的输入、产出，以及接下来需要你决定的事。",
+      "See the inputs and outputs of each step, and what you need to decide next.",
+      "Découvrez les entrées et les résultats de chaque étape, ainsi que les décisions qui vous attendent.",
+      "Sieh die Eingaben und Ergebnisse jedes Schritts und was du als Nächstes entscheiden musst.",
+      "Scopri gli input e i risultati di ogni passaggio e le decisioni che ti aspettano.",
+      "Consulta las entradas y los resultados de cada paso y lo que debes decidir a continuación."
+    ],
+    [
+      "domain:project-source",
+      "/source_e666e97439d6f69ee7287b22",
+      "v0.4 · 人物关系优先",
+      "v0.4 · Character relationships first",
+      "v0.4 · Priorité aux relations entre personnages",
+      "v0.4 · Figurenbeziehungen im Vordergrund",
+      "v0.4 · Priorità alle relazioni tra personaggi",
+      "v0.4 · Prioridad a las relaciones entre personajes"
+    ],
+    [
+      "domain:project-source",
+      "/source_714e00323c0aee603e54aef0",
+      "保留已确认内容，局部重做",
+      "Keep confirmed content; rework selected parts",
+      "Conserver le contenu confirmé et retravailler certaines parties",
+      "Bestätigte Inhalte behalten und einzelne Teile überarbeiten",
+      "Mantieni i contenuti confermati e rielabora solo alcune parti",
+      "Conservar el contenido confirmado y rehacer partes concretas"
+    ],
+    [
+      "domain:project-source",
+      "/source_a2b9325b5b0042f9524c1f50",
+      "本地文件较新 · 增加 126 字",
+      "Local file is newer · 126 characters added",
+      "Fichier local plus récent · 126 caractères ajoutés",
+      "Lokale Datei ist neuer · 126 Zeichen hinzugefügt",
+      "File locale più recente · 126 caratteri aggiunti",
+      "El archivo local es más reciente · 126 caracteres añadidos"
+    ],
+    [
+      "domain:project-source",
+      "/source_85733e7c914cf8cdc2558564",
+      "待比较",
+      "Awaiting comparison",
+      "En attente de comparaison",
+      "Vergleich ausstehend",
+      "In attesa di confronto",
+      "Pendiente de comparación"
+    ],
+    [
+      "domain:project-source",
+      "/source_9d7fb91d15777656ec9b0724",
+      "文件缺失 · 需单独确认删除",
+      "File missing · Deletion requires separate confirmation",
+      "Fichier manquant · Suppression à confirmer séparément",
+      "Datei fehlt · Löschen muss separat bestätigt werden",
+      "File mancante · L’eliminazione richiede una conferma separata",
+      "Falta el archivo · La eliminación requiere confirmación por separado"
+    ],
+    [
+      "domain:project-source",
+      "/source_1e716fb885ed9e82f9b1c56a",
+      "今天 14:20 · 18.4 MB",
+      "Today 14:20 · 18.4 MB",
+      "Aujourd’hui 14:20 · 18,4 MB",
+      "Heute 14:20 · 18,4 MB",
+      "Oggi 14:20 · 18,4 MB",
+      "Hoy 14:20 · 18,4 MB"
+    ],
+    [
+      "domain:project-source",
+      "/source_7c8dcfc1ed67638e79fea015",
+      "已通过 · 今天 14:18",
+      "Passed · Today 14:18",
+      "Validé · Aujourd’hui 14:18",
+      "Bestanden · Heute 14:18",
+      "Superato · Oggi 14:18",
+      "Aprobado · Hoy 14:18"
+    ],
+    [
+      "domain:project-source",
+      "/source_3a9ab09be94a76cf1b7020b9",
+      "今天 14:26 · 作者确认",
+      "Today 14:26 · Author confirmed",
+      "Aujourd’hui 14:26 · Confirmation de l’auteur",
+      "Heute 14:26 · Vom Autor bestätigt",
+      "Oggi 14:26 · Confermato dall’autore",
+      "Hoy 14:26 · Confirmado por el autor"
+    ],
+    [
+      "domain:project-source",
+      "/source_18037f0e6bccad4d64df53da",
+      "第三章、人物档案与后续大纲",
+      "Chapter 3, character profiles, and the subsequent outline",
+      "Chapitre 3, fiches des personnages et plan de la suite",
+      "Kapitel 3, Figurenprofile und die weitere Gliederung",
+      "Capitolo 3, profili dei personaggi e scaletta successiva",
+      "Capítulo 3, fichas de personajes y esquema posterior"
+    ],
+    [
+      "domain:project-source",
+      "/source_d7a4f4aa8d1d39c1ee568439",
+      "青绿的底色，纸页的温度，和为内容留下的呼吸。",
+      "A teal palette, the warmth of paper, and room for the story to breathe.",
+      "Des tons bleu-vert, la chaleur du papier et de l’espace pour laisser respirer le contenu.",
+      "Blaugrüne Töne, die Wärme von Papier und Raum, damit Inhalte atmen können.",
+      "Toni verde petrolio, il calore della carta e spazio per far respirare i contenuti.",
+      "Tonos verde azulado, la calidez del papel y espacio para que el contenido respire."
+    ],
+    [
+      "domain:project-source",
+      "/source_9f2a1605c4329c4d4d9a7188",
+      "选择已经确认的内容，整理为一份独立的世界。",
+      "Select confirmed content and organize it into an independent world.",
+      "Sélectionnez le contenu confirmé pour en faire un monde indépendant.",
+      "Wähle bestätigte Inhalte aus und ordne sie zu einer eigenständigen Welt.",
+      "Seleziona i contenuti confermati e organizzali in un mondo indipendente.",
+      "Selecciona el contenido confirmado y organízalo en un mundo independiente."
+    ],
+    [
+      "domain:project-source",
+      "/source_8da65da0c2fba48d4a3615cf",
+      "{p0} · 作者继续管理",
+      "{p0} · Still managed by the author",
+      "{p0} · Toujours géré par l’auteur",
+      "{p0} · Weiterhin vom Autor verwaltet",
+      "{p0} · Ancora gestito dall’autore",
+      "{p0} · El autor sigue gestionándolo"
+    ],
+    [
+      "domain:project-source",
+      "/source_049cb068944820bf34ba8482",
+      "雾海群岛 · 新的独立草稿",
+      "Isles of the Mist Sea · New independent draft",
+      "L’Archipel de la mer des Brumes · Nouveau brouillon indépendant",
+      "Die Inseln des Nebelmeers · Neuer eigenständiger Entwurf",
+      "L’arcipelago del Mare delle Nebbie · Nuova bozza indipendente",
+      "El archipiélago del Mar de la Bruma · Nuevo borrador independiente"
     ]
   ]
 }
