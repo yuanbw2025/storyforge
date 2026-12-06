@@ -19,7 +19,7 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest, macos-15]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 35
+    timeout-minutes: 45
     defaults:
       run:
         shell: bash
@@ -55,7 +55,11 @@ jobs:
           console.log(`sha256=${hash.digest('hex')}\ncompressed_bytes=${statSync(file).size}`)
           NODE
           } | tee "$evidence/source.txt"
-          unzip -q "$archive" -d "$source_root"
+          if [ "$RUNNER_OS" = macOS ]; then
+            ditto -x -k "$archive" "$source_root"
+          else
+            unzip -q "$archive" -d "$source_root"
+          fi
           rm -- "$archive"
           test -f "$source_path/package-lock.json"
           test ! -e "$source_path/.git"
@@ -110,6 +114,25 @@ jobs:
           PLAYWRIGHT_JSON_OUTPUT_FILE="$STORYFORGE_SOURCE_EVIDENCE/clone-playwright.json" \
             npx playwright test tests/e2e/storyforge-mcp.spec.ts --project=chromium --workers=1 --retries=0 --reporter=line,json \
             --grep 'MCP imports a user-selected native backup|MCP uses native map candidate, adoption and PNG for (independent-work|world-engine)'
+      - name: Install and verify the macOS desktop package in the background
+        if: always() && runner.os == 'macOS' && env.STORYFORGE_CLONE_SOURCE != ''
+        run: |
+          cd "$STORYFORGE_CLONE_SOURCE"
+          NODE_OPTIONS=--max-old-space-size=6500 npm run build:macos -- --arm64
+          dmg=(release/macos/*.dmg)
+          test "${#dmg[@]}" -eq 1
+          test -f "${dmg[0]}"
+          shasum -a 256 "${dmg[0]}" > "$STORYFORGE_SOURCE_EVIDENCE/installer.txt"
+          printf 'commit=%s\n' "$GITHUB_SHA" >> "$STORYFORGE_SOURCE_EVIDENCE/installer.txt"
+          mounted="${STORYFORGE_SOURCE_EVIDENCE%/*}/StoryForge DMG"
+          installed="${STORYFORGE_SOURCE_EVIDENCE%/*}/StoryForge 安装验收"
+          mkdir -p "$mounted" "$installed"
+          hdiutil attach -readonly -nobrowse -mountpoint "$mounted" "${dmg[0]}"
+          trap 'hdiutil detach "$mounted"' EXIT
+          ditto "$mounted/StoryForge.app" "$installed/StoryForge.app"
+          codesign --verify --deep --strict "$installed/StoryForge.app"
+          node scripts/storyforge-mcp/desktop-smoke.mjs "$installed/StoryForge.app/Contents/MacOS/StoryForge" \
+            | tee "$STORYFORGE_SOURCE_EVIDENCE/installer-smoke.json"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
