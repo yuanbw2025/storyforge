@@ -1526,7 +1526,7 @@ export class McpApplication {
         }
         case 'storyforge_node_catalog': {
           const { listMcpNodeCatalog } = await import('./node-flows')
-          result = { state: 'available', result: listMcpNodeCatalog(owner!, command.args.afterTemplateId) }
+          result = { state: 'available', result: listMcpNodeCatalog(owner!, command.args.afterTemplateId, command.args.includeExperimental) }
           break
         }
         case 'storyforge_node_flow_list': {

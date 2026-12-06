@@ -14,7 +14,7 @@ import { captureWorkspaceContentRevisionV1 } from '../authoring/content-revision
 import { hashChapterText, normalizeChapterText } from '../ai/chapter-memory/text-normalization'
 import { db } from '../db/schema'
 import { AuthoringFlowBusyError, authoringNodeRequiresModel, buildAuthoringExecutionPlan, characterProfileAuthoringNodeV1, characterSupplementAuthoringNodeV1, detailAuthoringNodeV1,
-  factAuthoringNodeV1, fieldProducerNodeV1, freeAuthoringModelRouteV1, organizationAuthoringNodeV1, outlineAuthoringNodeV1, parseAuthoringExecutionPlan,
+  draftAuthoringModelRouteV1, experimentalAuthoringNodeV1, factAuthoringNodeV1, fieldProducerNodeV1, organizationAuthoringNodeV1, outlineAuthoringNodeV1, parseAuthoringExecutionPlan,
   prepareAuthoringRerunV1, prepareAuthoringResumeV1, proseAuthoringNodeV1, recoverInterruptedAuthoringRun, requestedAIConfig, runAuthoringGraph,
   storyArcAuthoringNodeV1, supportsAuthoringModelApprovalV1 } from '../node-authoring/executor'
 import { AUTHORING_NODE_BY_ID } from '../node-authoring/catalog'
@@ -61,14 +61,16 @@ type SavedChapterSource = Awaited<ReturnType<typeof describeNodeSavedChapterSour
 export type NodeModelApproval = { nodeId: string; node: string; hash: string; model: string; provider: string; destination: string;
   qualitySource?: QualitySource; relationshipSource?: RelationshipSource; characterDimensionSource?: CharacterDimensionSource;
   characterProfileSource?: CharacterProfileSource; storyArcSource?: StoryArcSource; outlineSource?: OutlineSource;
-  proseSource?: ProseSource; detailSource?: DetailSource; savedChapterSource?: SavedChapterSource; callIndex?: number }
+  proseSource?: ProseSource; detailSource?: DetailSource; savedChapterSource?: SavedChapterSource;
+  draftSource?: { worldGroupId: number | null; expectedRevision: string }; callIndex?: number }
 
 const usesWholeChapterReview = (node: AuthoringNodeInstance) => node.templateId === 'chapter.quality-review'
 const usesQualityRevision = (node: AuthoringNodeInstance) => node.templateId === 'chapter.quality-revision'
 const usesQualityService = (node: AuthoringNodeInstance) => usesWholeChapterReview(node) || usesQualityRevision(node)
 const usesRelationshipService = (node: AuthoringNodeInstance) => node.templateId === 'character.relation'
 const usesFreeDraft = (node: AuthoringNodeInstance) => node.templateId === 'processor.free-generation'
-const usesCapacityService = (node: AuthoringNodeInstance) => usesQualityService(node) || usesRelationshipService(node) || usesFreeDraft(node)
+const usesDraftModel = (node: AuthoringNodeInstance) => usesFreeDraft(node) || experimentalAuthoringNodeV1(node)
+const usesCapacityService = (node: AuthoringNodeInstance) => usesQualityService(node) || usesRelationshipService(node) || usesDraftModel(node)
   || characterSupplementAuthoringNodeV1(node) || characterProfileAuthoringNodeV1(node) || storyArcAuthoringNodeV1(node) || outlineAuthoringNodeV1(node)
   || proseAuthoringNodeV1(node) || detailAuthoringNodeV1(node) || factAuthoringNodeV1(node) || organizationAuthoringNodeV1(node)
 
@@ -149,7 +151,8 @@ export async function getMcpNodeRunPlan(owner: Owner, input: Plan) {
   const modelNodes = nodes.filter(authoringNodeRequiresModel)
   const usesServiceCapacity = modelNodes.some(usesCapacityService)
   const detail = { flowId: input.flowId, expectedRevision: input.expectedRevision, targetNodeId: input.targetNodeId ?? null,
-    nodes: nodes.map(({ id, title, templateId }) => ({ id, title, templateId })), issues, modelNodes: modelNodes.map(node => node.id),
+    nodes: nodes.map(node => ({ id: node.id, title: node.title, templateId: node.templateId,
+      ...(experimentalAuthoringNodeV1(node) && { experimentalDraft: true }) })), issues, modelNodes: modelNodes.map(node => node.id),
     estimatedAiCalls: plan?.estimatedAiCalls ?? null, estimatedMaxAiCalls: plan?.estimatedMaxAiCalls ?? null,
     estimatedMaxOutputTokens: usesServiceCapacity ? null : plan?.estimatedMaxOutputTokens ?? null,
     ...(rerun && { rerun }),
@@ -192,6 +195,8 @@ async function planNodeModelApprovals(owner: Owner, worldGroupId: number | null,
     const proseSource = proseAuthoringNodeV1(node) ? await describeNodeProseSource(owner, worldGroupId, node) : undefined
     const detailSource = detailAuthoringNodeV1(node) ? await describeNodeDetailSource(owner, worldGroupId, node) : undefined
     const savedChapterSource = factAuthoringNodeV1(node) || organizationAuthoringNodeV1(node) ? await describeNodeSavedChapterSource(owner, worldGroupId, node) : undefined
+    const draftSource = experimentalAuthoringNodeV1(node) ? { worldGroupId,
+      expectedRevision: (await captureWorkspaceContentRevisionV1({ scope: owner.scope, worldGroupId })).vectorHash } : undefined
     let storyArcSource: StoryArcSource | undefined
     if (storyArcAuthoringNodeV1(node)) {
       const source = await getMcpStoryArcSource(owner, worldGroupId ?? undefined)
@@ -232,7 +237,7 @@ async function planNodeModelApprovals(owner: Owner, worldGroupId: number | null,
       const projectId = owner.scope.projectId
       let route: AICallMeta = { category, projectId }
       if (qualitySource) route.configOverrides = qualityAuthoringGenerationOverridesV1(node, controls)
-      else if (usesFreeDraft(node)) route = freeAuthoringModelRouteV1(projectId, node, controls, configured)
+      else if (usesDraftModel(node)) route = draftAuthoringModelRouteV1(projectId, node, controls, configured)
       else if (characterDimensionSource) route = characterSupplementAuthoringModelRouteV1(projectId, node, controls)
       else if (characterProfileSource) route = characterProfileAuthoringModelRouteV1(projectId, node, controls)
       else if (storyArcSource) route = storyArcAuthoringModelRouteV1(projectId, node, controls)
@@ -249,7 +254,7 @@ async function planNodeModelApprovals(owner: Owner, worldGroupId: number | null,
         ...(qualitySource && { qualitySource }), ...(relationshipSource && { relationshipSource }), ...(characterDimensionSource && { characterDimensionSource }),
         ...(characterProfileSource && { characterProfileSource }), ...(storyArcSource && { storyArcSource }), ...(outlineSource && { outlineSource }),
         ...(proseSource && { proseSource }), ...(detailSource && { detailSource }), ...(savedChapterSource && { savedChapterSource }),
-        ...(callIndex !== undefined && { callIndex }) })
+        ...(draftSource && { draftSource }), ...(callIndex !== undefined && { callIndex }) })
     }
   }
   return approvals
@@ -321,6 +326,8 @@ function authorizeNodeDispatch(owner: Owner, auth: McpAuthorization, models: Nod
       const current = await describeNodeSavedChapterSource(owner, model.savedChapterSource.worldGroupId, node)
       if (current.expectedRevision !== model.savedChapterSource.expectedRevision) throw new McpActionError('conflict', 'The original manuscript or scope changed before dispatch.')
     }
+    if (model.draftSource && (await captureWorkspaceContentRevisionV1({ scope: owner.scope, worldGroupId: model.draftSource.worldGroupId })).vectorHash
+      !== model.draftSource.expectedRevision) throw new McpActionError('conflict', 'The original draft node sources changed before dispatch.')
     const key = node.id + ':' + index
     if (!requests.has(key) && requests.size >= maxCalls) throw new McpActionError('conflict', 'The approved model-call budget is exhausted.')
     requests.add(key)

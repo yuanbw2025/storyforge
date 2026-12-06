@@ -51,9 +51,10 @@ function assertNodeOwner(owner: Owner) {
   assertCurrentProductEntryV1('authoring.nodes')
 }
 
-export function listMcpNodeCatalog(owner: Owner, afterTemplateId?: string) {
+export function listMcpNodeCatalog(owner: Owner, afterTemplateId?: string, includeExperimental = false) {
   assertNodeOwner(owner)
-  const ordered = [...AUTHORING_NODE_CATALOG].sort((left, right) => left.id.localeCompare(right.id))
+  const ordered = AUTHORING_NODE_CATALOG.filter(template => includeExperimental || authoringDomainActionBindingV1(template)?.mode !== 'experimental-draft')
+    .sort((left, right) => left.id.localeCompare(right.id))
   const cursor = afterTemplateId === undefined ? -1 : ordered.findIndex(template => template.id === afterTemplateId)
   if (afterTemplateId !== undefined && cursor < 0) throw mcpUnavailable()
   const page = ordered.slice(cursor + 1, cursor + 26)

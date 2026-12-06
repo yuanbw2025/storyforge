@@ -15280,6 +15280,110 @@ test('MCP continues the original native organization node receipt without replay
   } finally { await client.close() }
 })
 
+test('MCP exposes native experimental templates on request and preserves their draft-only results', async ({ page }) => {
+  test.setTimeout(85_000)
+  const baseUrl = 'https://storyforge-native-experimental-node.invalid/v1'
+  const model = 'native-experimental-draft-fixture'
+  const original = ['  \r\n【还潮地标】北堤旧石台。\r\n', '\r\n【还潮地标】小渡口东窗。\r\n  ']
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'experimental-node-fixture-only',
+      model, baseUrl, maxTokens: 4096, temperature: 0 }))
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 64_000)
+  let calls = 0
+  await page.route(baseUrl + '/chat/completions', route => {
+    const query = route.request().postDataJSON() as { model: string; temperature: number; messages: { content: string }[] }
+    expect(query.model).toBe(model)
+    expect(query.temperature).toBe(0.28)
+    expect(query.messages.map(item => item.content).join('\n')).toContain('作者初稿保留潮坡上的还潮标记')
+    const content = original[calls++]
+    return route.fulfill({ json: { choices: [{ message: { content }, finish_reason: 'stop' }], usage: { prompt_tokens: 129, completion_tokens: 98, total_tokens: 227 } } })
+  })
+  await openHome(page)
+  const { projectId } = await createFixture(page, 'independent-work', '节点实验草稿实际范围')
+  const fixture = await page.evaluate(async projectId => {
+    const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+    const { useNodeFlowStore } = await load<typeof import('../../src/stores/node-flow')>('/storyforge/src/stores/node-flow.ts')
+    const { resolveScopeLike } = await load<typeof import('../../src/lib/workspace/scope')>('/storyforge/src/lib/workspace/scope.ts')
+    const { AUTHORING_NODE_CATALOG, AUTHORING_NODE_BY_ID, instantiateAuthoringNode } = await load<typeof import('../../src/lib/node-authoring/catalog')>('/storyforge/src/lib/node-authoring/catalog.ts')
+    const { authoringDomainActionBindingV1 } = await load<typeof import('../../src/lib/node-authoring/domain-action-registry')>('/storyforge/src/lib/node-authoring/domain-action-registry.ts')
+    const { emptyAuthoringGraph } = await load<typeof import('../../src/lib/node-authoring/contracts')>('/storyforge/src/lib/node-authoring/contracts.ts')
+    const scope = await resolveScopeLike(projectId)
+    const nodes = AUTHORING_NODE_CATALOG.filter(template => authoringDomainActionBindingV1(template)?.mode === 'experimental-draft')
+      .map((template, index) => instantiateAuthoringNode(template, index, 'native-experimental-' + template.id))
+    const selected = nodes.find(node => node.templateId === 'continuity.location')!
+    Object.assign(selected.config, { candidateCount: 2, temperature: 0.28 })
+    const manual = instantiateAuthoringNode(AUTHORING_NODE_BY_ID.get('input.manual-text')!, nodes.length, 'native-manual-experimental-input')
+    manual.config.text = '作者初稿保留潮坡上的还潮标记。'
+    const flowId = await useNodeFlowStore.getState().createFlow(scope, null, { graph: { ...emptyAuthoringGraph(), nodes: [...nodes, manual], edges: [{
+      id: 'manual-input-for-experimental-location', sourceNodeId: manual.id, sourcePortId: manual.outputs[0].id, targetNodeId: selected.id,
+      targetPortId: 'context', mapping: { mode: 'full', missingPolicy: 'block', refreshPolicy: 'live' },
+    }] } })
+    return { flowId, selected: selected.id, nodes: nodes.map(({ id, templateId }) => ({ id, templateId })) }
+  }, projectId)
+  await page.goto('./home/settings?project=' + projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const approve = () => page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' }).getByRole('button', { name: '确认执行', exact: true }).click()
+  try {
+    const catalog = async (includeExperimental: boolean) => {
+      let afterTemplateId: string | undefined
+      const listed: { id: string; action?: { mode: string } }[] = []
+      do {
+        const page = await invoke(client, 'node_catalog', { ...(includeExperimental && { includeExperimental }), ...(afterTemplateId && { afterTemplateId }) })
+        expect(page.state).toBe('available')
+        listed.push(...page.result?.templates as typeof listed)
+        afterTemplateId = page.result?.nextAfterTemplateId as string | undefined
+      } while (afterTemplateId)
+      return listed.filter(row => row.action?.mode === 'experimental-draft').map(row => row.id).sort()
+    }
+    expect(await catalog(false)).toEqual([])
+    expect(await catalog(true)).toEqual(fixture.nodes.map(row => row.templateId).sort())
+    const { flowId } = fixture
+    const flow = ((await invoke(client, 'node_flow_list')).result?.flows as { flowId: number; expectedRevision: string }[]).find(item => item.flowId === flowId)!
+    for (const node of fixture.nodes) {
+      const plan = await invoke(client, 'node_run_plan', { flowId, expectedRevision: flow.expectedRevision, targetNodeId: node.id })
+      expect(plan.result).toMatchObject({ authorizedModelExecution: true, modelNodes: [node.id],
+        nodes: expect.arrayContaining([expect.objectContaining({ id: node.id, experimentalDraft: true })]) })
+    }
+    const nodeId = fixture.selected
+    const choice = { flowId, expectedRevision: flow.expectedRevision, targetNodeId: nodeId }
+    const plan = await invoke(client, 'node_run_plan', choice)
+    const starting = await invoke(client, 'node_run_model_start', { ...choice, planHash: plan.result?.planHash, requestKey: 'run-native-experimental-location-drafts' })
+    expect(starting.state).toBe('awaiting_author')
+    await approve()
+    const run = await waitForOperation(client, starting.operationId!, 'candidate_ready')
+    const runRef = { flowId, runId: run.result?.runId, expectedRevision: run.result?.expectedRevision }
+    const reading = await invoke(client, 'node_run_read', { ...runRef, part: 'results', requestKey: 'disclose-the-native-experimental-originals' })
+    expect(reading.state).toBe('awaiting_author')
+    await approve()
+    const receipt = await waitForOperation(client, reading.operationId!, 'completed')
+    const candidateText = JSON.parse((await readMcpAttachment(client, receipt.result?.attachment as McpTestAttachment)).toString('utf8'))[nodeId]
+    expect(candidateText).toMatchObject({ originalModelResponses: original, variants: original.map(value => value.trim()) })
+    const ref = { ...runRef, nodeId }
+    const candidate = (await invoke(client, 'node_candidate_get', ref)).result!
+    expect(candidate).toMatchObject({ editableDraft: true, canonReceipt: null, status: 'candidate', variantCount: 2 })
+    const picked = await invoke(client, 'node_candidate_revise', { ...ref, candidateHash: candidate.candidateHash, variantIndex: 1,
+      requestKey: 'pick-an-original-experimental-draft-variant' })
+    expect(picked.state).toBe('awaiting_author')
+    await approve()
+    const revised = await waitForOperation(client, picked.operationId!, 'committed')
+    const latest = { ...ref, expectedRevision: revised.result?.expectedRevision, candidateHash: revised.result?.candidateHash }
+    expect((await invoke(client, 'node_candidate_decide', { ...latest, decision: 'adopt', requestKey: 'experimental-draft-cannot-save-a-formal-location' })).state).toBe('conflict')
+    const reject = await invoke(client, 'node_candidate_decide', { ...latest, decision: 'reject', requestKey: 'reject-native-experimental-draft' })
+    expect(reject.state).toBe('awaiting_author')
+    await approve()
+    await waitForOperation(client, reject.operationId!, 'cancelled')
+    const formal = await page.evaluate(async projectId => {
+      const file = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(file) as typeof import('../../src/lib/db/schema')
+      return db.importantLocations.where('projectId').equals(projectId).count()
+    }, projectId)
+    expect(formal).toBe(0)
+    expect(calls).toBe(2)
+  } finally { await client.close() }
+})
+
 test('MCP binds native registered sources and exact fields to one scoped node run', async ({ page }) => {
   test.setTimeout(80_000)
   await openHome(page)

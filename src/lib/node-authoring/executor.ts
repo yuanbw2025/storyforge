@@ -82,8 +82,8 @@ export function authoringNodeRequiresModel(node: AuthoringNodeInstance): boolean
 
 export function editableAuthoringDraftNodeV1(node: AuthoringNodeInstance): boolean {
   const template = AUTHORING_NODE_BY_ID.get(node.templateId)
-  return !node.disabled && node.binding?.mode !== 'live' && !template?.writes
-    && (template?.capability === 'manual-draft' || template?.capability === 'transform' || template?.class === 'control')
+  return !node.disabled && node.binding?.mode !== 'live' && (experimentalAuthoringNodeV1(node) || (!template?.writes
+    && (template?.capability === 'manual-draft' || template?.capability === 'transform' || template?.class === 'control')))
 }
 
 export interface AuthoringRunUpdate {
@@ -338,6 +338,24 @@ async function assertAuthoringWorkProductEntryV1(scope: Awaited<ReturnType<typeo
   assertCurrentProductEntryV1(productCatalogIdForWorkV1(work))
 }
 
+function prepareDraftAuthoringModelCall(config: AIConfig, route: AICallMeta, input: {
+  signal?: AbortSignal
+  assertResumeSourcesCurrent?: () => Promise<void>
+  authorizeFieldDispatch?: (config: AIConfig, variantIndex: number) => Promise<void>
+}) {
+  const authorize = input.authorizeFieldDispatch
+  const resolution = authorize && resolveRequestConfig(config, route)
+  return async (index: number, messages: Parameters<typeof chat>[0]) => {
+    await input.assertResumeSourcesCurrent?.()
+    const guard: ChatResult | undefined = authorize || input.assertResumeSourcesCurrent ? { async beforeModelDispatch() {
+      await input.assertResumeSourcesCurrent?.()
+      if (authorize && resolution) await authorize(resolution.config, index)
+    } } : undefined
+    if (resolution) return chat(messages, config, route, input.signal, guard, undefined, resolution)
+    return guard ? chat(messages, config, route, input.signal, guard) : chat(messages, config, route, input.signal)
+  }
+}
+
 async function executeNode(input: {
   node: AuthoringNodeInstance
   inputs: AuthoringInputEnvelope[]
@@ -352,6 +370,7 @@ async function executeNode(input: {
 }): Promise<{
   output: string
   variants?: string[]
+  originalModelResponses?: string[]
   sourceKeys?: string[]
   sourceHash?: string
   sourceEvidence?: AuthoringRunSnapshot['sourceEvidence']
@@ -423,23 +442,18 @@ async function executeNode(input: {
     const aiConfig = requestedAIConfig(node, inputs)
     const promptTemplate = inputControl(inputs, 'control.prompt')
     const generationCount = Math.min(8, Math.max(1, Math.round(controlNumber(inputs, 'control.count', numberConfig(node, 'candidateCount', 1)))))
-    const meta = freeAuthoringModelRouteV1(input.projectId, node, inputs, aiConfig)
-    const authorize = input.authorizeFieldDispatch
-    const resolution = authorize ? resolveRequestConfig(aiConfig, meta) : undefined
+    const call = prepareDraftAuthoringModelCall(aiConfig, draftAuthoringModelRouteV1(input.projectId, node, inputs, aiConfig), input)
     const variants: string[] = []
+    const originalModelResponses: string[] | undefined = input.authorizeFieldDispatch ? [] : undefined
     for (let index = 0; index < generationCount; index += 1) {
-      if (input.assertResumeSourcesCurrent) await input.assertResumeSourcesCurrent()
-      const resultGuard: ChatResult | undefined = (authorize || input.assertResumeSourcesCurrent) ? { async beforeModelDispatch() {
-        await input.assertResumeSourcesCurrent?.()
-        if (authorize && resolution) await authorize(resolution.config, index)
-      } } : undefined
-      const result = await chat([
+      const result = await call(index, [
         { role: 'system', content: stringConfig(node, 'systemPrompt', '你是 StoryForge 的创作节点，只能使用作者提供的材料。') },
         { role: 'user', content: `${promptTemplate ? `【Prompt 模板补充】\n${promptTemplate}\n\n` : ''}【作者指令】\n${instruction}\n\n【节点输入】\n${composeInputs(inputs) || '（无上游输入）'}${generationCount > 1 ? `\n\n【候选序号】\n${index + 1}/${generationCount}` : ''}` },
-      ], aiConfig, meta, input.signal, resultGuard, undefined, resolution)
+      ])
+      originalModelResponses?.push(result)
       variants.push(result.trim())
     }
-    return { output: variants.join('\n\n--- 候选分隔 ---\n\n'), variants, semantic: 'candidate' }
+    return { output: variants.join('\n\n--- 候选分隔 ---\n\n'), variants, originalModelResponses, semantic: 'candidate' }
   }
   if (template.capability === 'generate-field' || template.capability === 'generate-collection') {
     const actionBinding = authoringDomainActionBindingV1(template)
@@ -486,11 +500,12 @@ async function executeNode(input: {
     const aiConfig = requestedAIConfig(node, inputs)
     const promptTemplate = inputControl(inputs, 'control.prompt')
     const generationCount = Math.min(8, Math.max(1, Math.round(controlNumber(inputs, 'control.count', numberConfig(node, 'candidateCount', 1)))))
+    const call = prepareDraftAuthoringModelCall(aiConfig, draftAuthoringModelRouteV1(input.projectId, node, inputs, aiConfig), input)
     const variants: string[] = []
+    const originalModelResponses: string[] | undefined = input.authorizeFieldDispatch ? [] : undefined
     for (let index = 0; index < generationCount; index += 1) {
       await assertAuthoringWorkProductEntryV1(input.scope)
-      if (input.assertResumeSourcesCurrent) await input.assertResumeSourcesCurrent()
-      const result = await chat([
+      const result = await call(index, [
         {
           role: 'system',
           content: `你是 StoryForge 的“${template.label}”节点。严格依据输入材料完成任务，不要把未提供的事实当作 Canon。输出应适合${template.label}，不要输出解释。`,
@@ -499,21 +514,14 @@ async function executeNode(input: {
           role: 'user',
           content: `${promptTemplate ? `【Prompt 模板补充】\n${promptTemplate}\n\n` : ''}【节点任务】\n${template.description}\n\n【参数】\n${controlNotes || '使用节点默认参数'}\n\n【输入材料】\n${assembled || '（暂无材料，请先根据任务建立草稿）'}${generationCount > 1 ? `\n\n【候选序号】\n${index + 1}/${generationCount}` : ''}`,
         },
-      ], aiConfig, {
-      category: template.promptModuleKey ?? 'node.creation',
-      projectId: input.projectId,
-      configOverrides: {
-        temperature: controlNumber(inputs, 'control.temperature', numberConfig(node, 'temperature', aiConfig.temperature)),
-        maxTokens: controlNumber(inputs, 'control.max-tokens', numberConfig(node, 'maxTokens', aiConfig.maxTokens)),
-      },
-      contextOverflowPolicy: 'reject',
-      }, input.signal, ...(input.assertResumeSourcesCurrent
-        ? [{ beforeModelDispatch: input.assertResumeSourcesCurrent }] as const : [] as const))
+      ])
+      originalModelResponses?.push(result)
       variants.push(result.trim())
     }
     return {
       output: variants.join('\n\n--- 候选分隔 ---\n\n'),
       variants,
+      originalModelResponses,
       sourceKeys,
       sourceHash: binding?.sourceHash,
       sourceEvidence: binding ?? undefined,
@@ -866,7 +874,8 @@ export function supportsAuthoringModelApprovalV1(node: AuthoringNodeInstance): b
   return fieldProducerNodeV1(node) || node.templateId === 'character.relation'
     || node.templateId === 'chapter.quality-review' || node.templateId === 'chapter.quality-revision' || node.templateId === 'processor.free-generation'
     || characterSupplementAuthoringNodeV1(node) || characterProfileAuthoringNodeV1(node) || storyArcAuthoringNodeV1(node)
-    || outlineAuthoringNodeV1(node) || proseAuthoringNodeV1(node) || detailAuthoringNodeV1(node) || factAuthoringNodeV1(node) || organizationAuthoringNodeV1(node)
+    || outlineAuthoringNodeV1(node) || proseAuthoringNodeV1(node) || detailAuthoringNodeV1(node) || factAuthoringNodeV1(node)
+    || organizationAuthoringNodeV1(node) || experimentalAuthoringNodeV1(node)
 }
 
 export function outlineAuthoringNodeV1(node: AuthoringNodeInstance): boolean {
@@ -902,8 +911,14 @@ export function characterSupplementAuthoringNodeV1(node: AuthoringNodeInstance):
   return !node.disabled && node.binding?.mode !== 'live' && Boolean(template && authoringDomainActionBindingV1(template)?.actionId === 'character-supplement-copilot')
 }
 
-export function freeAuthoringModelRouteV1(projectId: number, node: AuthoringNodeInstance, inputs: AuthoringInputEnvelope[], aiConfig: AIConfig): AICallMeta {
-  return { category: 'node.creation', projectId, contextOverflowPolicy: 'reject', configOverrides: {
+export function experimentalAuthoringNodeV1(node: AuthoringNodeInstance): boolean {
+  const template = AUTHORING_NODE_BY_ID.get(node.templateId)
+  return !node.disabled && node.binding?.mode !== 'live' && Boolean(template && authoringDomainActionBindingV1(template)?.mode === 'experimental-draft')
+}
+
+export function draftAuthoringModelRouteV1(projectId: number, node: AuthoringNodeInstance, inputs: AuthoringInputEnvelope[], aiConfig: AIConfig): AICallMeta {
+  const category = node.templateId === 'processor.free-generation' ? 'node.creation' : AUTHORING_NODE_BY_ID.get(node.templateId)?.promptModuleKey ?? 'node.creation'
+  return { category, projectId, contextOverflowPolicy: 'reject', configOverrides: {
     temperature: controlNumber(inputs, 'control.temperature', numberConfig(node, 'temperature', aiConfig.temperature)),
     maxTokens: controlNumber(inputs, 'control.max-tokens', numberConfig(node, 'maxTokens', aiConfig.maxTokens)),
   } }
@@ -1768,7 +1783,7 @@ async function runOwnedAuthoringGraph(input: Parameters<typeof runAuthoringGraph
     const guardedDraft = node.templateId === 'processor.free-generation' || characterSupplementAuthoringNodeV1(node)
       || characterProfileAuthoringNodeV1(node) || storyArcAuthoringNodeV1(node) || outlineAuthoringNodeV1(node) || proseAuthoringNodeV1(node)
       || detailAuthoringNodeV1(node) || factAuthoringNodeV1(node)
-      || organizationAuthoringNodeV1(node)
+      || organizationAuthoringNodeV1(node) || experimentalAuthoringNodeV1(node)
       ? assertMayPersist : undefined
     snapshots[node.id] = {
       nodeId: node.id,
@@ -1824,6 +1839,7 @@ async function runOwnedAuthoringGraph(input: Parameters<typeof runAuthoringGraph
         status: node.binding?.mode === 'live' ? 'adopted' : reliabilityBlocked ? 'blocked' : 'candidate',
         output: executed.output,
         ...(executed.variants ? { variants: executed.variants } : {}),
+        ...(executed.originalModelResponses ? { originalModelResponses: executed.originalModelResponses } : {}),
         ...(executed.creativeArtifacts ? {
           creativeArtifacts: executed.creativeArtifacts,
           selectedVariantIndex: 0,

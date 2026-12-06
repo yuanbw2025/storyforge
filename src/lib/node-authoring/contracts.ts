@@ -246,6 +246,8 @@ export interface AuthoringCandidate {
   output: string
   /** Multiple generations remain grouped under one node so the run record is still portable. */
   variants?: string[]
+  /** Native responses for authorized draft node calls before whitespace normalization. */
+  originalModelResponses?: string[]
   /** CREL evidence is aligned with variants by index when this node uses the creative-reliability pipeline. */
   creativeArtifacts?: CreativeArtifactV1[]
   /** Stable selection for edited variants whose text no longer exactly matches the original output. */
