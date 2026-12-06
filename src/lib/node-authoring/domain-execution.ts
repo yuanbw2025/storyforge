@@ -1,4 +1,4 @@
-import type { Transaction } from 'dexie'
+import Dexie, { type Table, type Transaction } from 'dexie'
 import { modelDispatchWasCancelledV1, ModelDispatchGuardRejectedV1 } from '../ai/codex-transport'
 import { chat, resolveRequestConfig, type ChatResult } from '../ai/client'
 import {
@@ -77,9 +77,11 @@ import {
 } from '../ai/adapters/fact-extract-adapter'
 import { adoptFactCandidates } from '../fact-ledger/fact-ledger'
 import { adoptChapterOutlineWorkshopResult } from '../outline/adopt-workshop'
+import { captureWorkspaceContentRevisionV1, contentRevisionTableSpecsV1, verifyWorkspaceContentRevisionV1, type WorkspaceContentRevisionVectorV1 } from '../authoring/content-revision'
+import { adoptionTransactionTablesV1 } from '../registry/adopt'
 import { assembleContext } from '../registry/assemble-context'
 import { db } from '../db/schema'
-import type { AIConfig, WorkspaceScope } from '../types'
+import type { AIConfig, Character, DetailedOutline, Foreshadow, OutlineNode, WorkspaceScope } from '../types'
 import type { AdoptResult } from '../registry/types'
 import { AUTHORING_NODE_BY_ID } from './catalog'
 import {
@@ -94,7 +96,7 @@ import type {
   AuthoringNodeInstance,
   AuthoringSemantic,
 } from './contracts'
-import { assertRecordInScope, readOwnedRows, resolveScopeLike } from '../workspace/scope'
+import { assertRecordInScope, assertWorkContentRevisionRowInTransactionV1, readOwnedRows, readWorkContentRevisionRowsInTransactionV1, resolveScopeLike, scopeTransactionTables } from '../workspace/scope'
 import { executeQualityAuthoringNodeV1, executeQualityRevisionAuthoringNodeV1, adoptQualityAuthoringRevisionV1 } from './quality-execution'
 import { createNodeFieldProducerV1 } from './field-producer'
 
@@ -634,17 +636,26 @@ function segmentText(assembled: Awaited<ReturnType<typeof assembleContext>>, key
   return index >= 0 ? assembled.segments[index]?.content ?? '' : ''
 }
 
+export async function readDetailAuthoringTargetsV1(scope: WorkspaceScope, worldGroupId: number | null, node: AuthoringNodeInstance) {
+  const configuredTitle = configText(node, 'chapterTitle')
+  const outlines = await readOwnedRows<OutlineNode>(scope, 'outlineNodes', { owner: 'work' })
+  const targets = outlines.filter(row => row.id != null && row.type === 'chapter' && (row.worldGroupId ?? null) === worldGroupId
+    && (!configuredTitle || row.title === configuredTitle))
+  return { outlines, targets, configuredTitle }
+}
+
+export function detailAuthoringModelRouteV1(projectId: number, node: AuthoringNodeInstance, inputs: AuthoringInputEnvelope[]) {
+  return { category: 'detail.chapter-planning', projectId, configOverrides: generationOverrides(node, inputs), contextOverflowPolicy: 'reject' as const }
+}
+
 async function executeDetail(input: DomainExecutionInput): Promise<DomainExecutionResult> {
   const scope = await resolveDomainScope(input)
   const project = await db.projects.get(input.projectId)
   if (!project) throw new Error('项目不存在。')
-  const allNodes = await readOwnedRows<any>(scope, 'outlineNodes', { owner: 'work' })
+  const { outlines: allNodes, targets, configuredTitle } = await readDetailAuthoringTargetsV1(scope, input.worldGroupId, input.node)
   const title = targetTitle(input.node, input.inputs, 'chapterTitle', 'outline.chapter')
-  const candidates = allNodes.filter(node => (
-    node.type === 'chapter'
-    && (node.worldGroupId ?? null) === input.worldGroupId
-    && (!title || node.title === title || nonControlInput(input.inputs).includes(node.title))
-  ))
+  const upstream = nonControlInput(input.inputs)
+  const candidates = configuredTitle ? targets : targets.filter(node => !title || node.title === title || upstream.includes(node.title))
   if (candidates.length !== 1 || candidates[0]?.id == null) {
     throw new Error(title ? `找不到唯一的目标章节《${title}》。` : '章节细纲节点需要填写唯一的目标章节标题。')
   }
@@ -654,13 +665,9 @@ async function executeDetail(input: DomainExecutionInput): Promise<DomainExecuti
     .filter(node => node.type === 'chapter' && node.parentId === outline.parentId && (node.worldGroupId ?? null) === input.worldGroupId)
     .sort((left, right) => left.order - right.order)
   const index = siblings.findIndex(node => node.id === outline.id)
-  const callMeta = {
-    category: 'detail.chapter-planning',
-    projectId: input.projectId,
-    configOverrides: generationOverrides(input.node, input.inputs),
-    contextOverflowPolicy: 'reject' as const,
-  }
+  const callMeta = detailAuthoringModelRouteV1(input.projectId, input.node, input.inputs)
   const resolved = resolveRequestConfig(input.aiConfig, callMeta)
+  const contentRevision = input.authorizeFieldDispatch && await captureWorkspaceContentRevisionV1({ scope, worldGroupId: input.worldGroupId })
   const assembled = await assembleContext({
     projectId: input.projectId,
     scope,
@@ -703,16 +710,15 @@ async function executeDetail(input: DomainExecutionInput): Promise<DomainExecuti
       messages,
       maxOutputTokens: resolved.config.maxTokens > 0 ? resolved.config.maxTokens : 16_000,
     })
-    const result: ChatResult = input.assertResumeSourcesCurrent ? { beforeModelDispatch: input.assertResumeSourcesCurrent } : {}
+    const authorize = input.authorizeFieldDispatch
+    const result: ChatResult = {
+      beforeModelDispatch: authorize ? async () => { await input.assertResumeSourcesCurrent?.(); await authorize(resolved.config, index) }
+        : input.assertResumeSourcesCurrent,
+    }
     const startedAt = Date.now()
     let raw: string
     try {
-      raw = await chat(messages, input.aiConfig, {
-        category: 'detail.chapter-planning',
-        projectId: input.projectId,
-        configOverrides: generationOverrides(input.node, input.inputs),
-        contextOverflowPolicy: 'reject',
-      }, input.signal, result, undefined, resolved)
+      raw = await chat(messages, input.aiConfig, callMeta, input.signal, result, undefined, resolved)
       budget.settleCall(reservation, raw)
     } catch (error) {
       if (error instanceof ModelDispatchGuardRejectedV1 || modelDispatchWasCancelledV1(result)) budget.releaseUnsentCall(reservation)
@@ -743,7 +749,7 @@ async function executeDetail(input: DomainExecutionInput): Promise<DomainExecuti
     sourceKeys: binding.sourceKeys,
     sourceHash: binding.sourceHash,
     sourceEvidence: binding,
-    domain: { kind: 'detail', outlineNodeId: outlineId, chapterSummary: outline.summary },
+    domain: { kind: 'detail', outlineNodeId: outlineId, chapterSummary: outline.summary, ...(contentRevision && { contentRevision }) },
   }
 }
 
@@ -973,6 +979,66 @@ function emptyAdoptResult(): AdoptResult {
   return { written: [], unknown: [], typeErrors: [], fkErrors: [], skipped: [] }
 }
 
+export class DetailAuthoringStaleError extends Error {
+  constructor() {
+    super('目标章纲或细纲来源已变化，请重新运行细纲节点后再采纳。')
+    this.name = 'DetailAuthoringStaleError'
+  }
+}
+
+export async function adoptDetailAuthoringCandidateV1(input: { scope: WorkspaceScope; worldGroupId: number | null;
+  outlineNodeId: number; chapterSummary: string; contentRevision?: WorkspaceContentRevisionVectorV1; draft: string;
+  authority?: { tables: Table[]; assertCurrent(transaction: Transaction): Promise<void>;
+    record(saved: DetailedOutline, previousId: number | undefined, adopted: AdoptResult, transaction: Transaction): Promise<void> } }): Promise<AdoptResult> {
+  const { authority, contentRevision, scope, outlineNodeId } = input
+  const execute = async (transaction?: Transaction) => {
+    const outlines = transaction?.table<OutlineNode, number>(db.outlineNodes.name) ?? db.outlineNodes
+    if (transaction && authority) await Dexie.Promise.resolve(authority.assertCurrent(transaction))
+    if (contentRevision && !(await verifyWorkspaceContentRevisionV1(contentRevision, { scope, worldGroupId: input.worldGroupId, transaction })).fresh) {
+      throw new DetailAuthoringStaleError()
+    }
+    const current = await outlines.get(outlineNodeId)
+    const inScope = current && await (transaction
+      ? assertWorkContentRevisionRowInTransactionV1(transaction, scope, db.outlineNodes.name, current, { owner: 'work' })
+      : assertRecordInScope(scope, db.outlineNodes.name, current, { owner: 'work' }))
+    if (!current || !inScope || current.type !== 'chapter' || (current.worldGroupId ?? null) !== input.worldGroupId
+      || current.summary !== input.chapterSummary) throw new DetailAuthoringStaleError()
+    const read = <T>(name: string, owner: 'work' | 'world') => transaction
+      ? readWorkContentRevisionRowsInTransactionV1<T>(transaction, scope, name, { owner }) : readOwnedRows<T>(scope, name, { owner })
+    const [characters, foreshadows] = await Dexie.Promise.all([read<Character>('characters', 'world'), read<Foreshadow>('foreshadows', 'work')])
+    const visible = characters.filter(character => character.isCrossWorld || (character.homeWorldGroupId ?? null) === input.worldGroupId)
+    const idSet = (rows: { id?: number }[]) => new Set(rows.flatMap(row => row.id == null ? [] : [row.id]))
+    const previous = transaction && (await read<DetailedOutline>('detailedOutlines', 'work')).find(row => row.outlineNodeId === outlineNodeId)
+    let adoptedResult: AdoptResult | undefined
+    const result = await adoptChapterOutlineWorkshopResult({ raw: input.draft, projectId: scope.projectId, scope, outlineNodeId,
+      chapterSummary: current.summary, validCharacterIds: idSet(visible), validForeshadowIds: idSet(foreshadows) }, transaction && {
+      transaction,
+      async record(adopted) {
+        const id = adopted.written[0]?.id
+        if (id == null || adopted.written.length !== 1 || adopted.skipped.length || adopted.fkErrors.length || adopted.typeErrors.length || adopted.unknown.length) {
+          throw new Error('原生细纲候选未能完整写入。')
+        }
+        const row = await transaction.table<DetailedOutline, number>(db.detailedOutlines.name).get(id)
+        if (!row || row.outlineNodeId !== outlineNodeId || row.lastUsedSummary !== current.summary
+          || !await assertWorkContentRevisionRowInTransactionV1(transaction, scope, db.detailedOutlines.name, row, { owner: 'work' })) {
+          throw new Error('未能回读原章纲下的细纲。')
+        }
+        await authority?.record(row, previous ? previous.id : undefined, adopted, transaction)
+        adoptedResult = adopted
+      },
+    })
+    if (!result.ok) throw new Error(result.reason ?? '细纲候选未能采纳。')
+    if (adoptedResult) return adoptedResult
+    const saved = (await read<DetailedOutline>('detailedOutlines', 'work')).filter(row => row.outlineNodeId === outlineNodeId)
+      .sort((left, right) => right.updatedAt - left.updatedAt)[0]
+    return { ...emptyAdoptResult(), written: [{ id: saved?.id ?? 0, fields: ['scenes', 'openingHook', 'endingCliffhanger'] }] }
+  }
+  if (!authority && !contentRevision) return execute()
+  const tables = scopeTransactionTables(...adoptionTransactionTablesV1('detailedOutlines', undefined, { callerOwned: true }), db.foreshadows,
+    db.worldGroups, ...(contentRevision ? contentRevisionTableSpecsV1().map(spec => spec.table) : []), ...(authority?.tables ?? []))
+  return db.transaction('rw', tables, transaction => execute(transaction))
+}
+
 /** 领域节点专用采纳器；未命中领域候选时返回 null。 */
 export async function adoptDomainCandidate(input: {
   node: AuthoringNodeInstance
@@ -1084,35 +1150,7 @@ export async function adoptDomainCandidate(input: {
     return { ...emptyAdoptResult(), written, skipped: result.skippedReasons.map(reason => ({ reason, data: input.output })) }
   }
   if (input.domain.kind === 'detail') {
-    const outlineNodeId = input.domain.outlineNodeId
-    const current = await db.outlineNodes.get(outlineNodeId)
-    if (!current
-      || !await assertRecordInScope(scope, 'outlineNodes', current, { owner: 'work' })
-      || current.summary !== input.domain.chapterSummary) {
-      throw new Error('目标章纲已变化，请重新运行细纲节点后再采纳。')
-    }
-    const [characters, foreshadows] = await Promise.all([
-      readOwnedRows<any>(scope, 'characters', { owner: 'world' }),
-      readOwnedRows<any>(scope, 'foreshadows', { owner: 'work' }),
-    ])
-    const visibleCharacters = characters.filter(character => (
-      Boolean(character.isCrossWorld) || (character.homeWorldGroupId ?? null) === input.worldGroupId
-    ))
-    const result = await adoptChapterOutlineWorkshopResult({
-      raw: input.output,
-      projectId: input.projectId,
-      scope,
-      outlineNodeId,
-      chapterSummary: current.summary,
-      validCharacterIds: new Set(visibleCharacters.flatMap(row => row.id == null ? [] : [row.id])),
-      // 伏笔是项目级共享表，可跨世界引用；埋设/呼应/回收章节仍由其软引用处理。
-      validForeshadowIds: new Set(foreshadows.flatMap(row => row.id == null ? [] : [row.id])),
-    })
-    if (!result.ok) throw new Error(result.reason ?? '细纲候选未能采纳。')
-    const saved = (await readOwnedRows<any>(scope, 'detailedOutlines', { owner: 'work' }))
-      .filter(row => row.outlineNodeId === outlineNodeId)
-    const latest = saved.sort((left, right) => right.updatedAt - left.updatedAt)[0]
-    return { ...emptyAdoptResult(), written: [{ id: latest?.id ?? 0, fields: ['scenes', 'openingHook', 'endingCliffhanger'] }] }
+    return adoptDetailAuthoringCandidateV1({ ...input.domain, scope, worldGroupId: input.worldGroupId, draft: input.output })
   }
   if (input.domain.kind === 'prose') {
     const result = await adoptRestoredProseCandidate({

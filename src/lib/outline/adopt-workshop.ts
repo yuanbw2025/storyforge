@@ -1,9 +1,11 @@
+import Dexie, { type Transaction } from 'dexie'
 import type { DetailedOutline, EmotionArc } from '../types'
 import {
   normalizeParsedScenes,
   parseEnhancedDetailResult,
 } from '../ai/adapters/detail-scene-adapter'
 import { adopt } from '../registry/adopt'
+import type { AdoptResult } from '../registry/types'
 import type { WorkspaceScope } from '../types/world-ownership'
 
 export interface AdoptWorkshopResult {
@@ -23,7 +25,7 @@ export async function adoptChapterOutlineWorkshopResult(input: {
   chapterSummary: string
   validCharacterIds: Set<number>
   validForeshadowIds: Set<number>
-}): Promise<AdoptWorkshopResult> {
+}, writer?: { transaction: Transaction; record(adopted: AdoptResult): Promise<void> }): Promise<AdoptWorkshopResult> {
   // 作者确认的是屏幕上这份 JSON；采纳阶段不得悄悄再调用模型改写。
   const parsed = parseEnhancedDetailResult(input.raw)
   if (!parsed) {
@@ -57,13 +59,13 @@ export async function adoptChapterOutlineWorkshopResult(input: {
     prohibitions,
     lastUsedSummary: input.chapterSummary,
   }
-  const result = await adopt({
+  const result = await Dexie.Promise.resolve(adopt({
     projectId: input.projectId,
     scope: input.scope,
     target: 'detailedOutlines',
     mode: 'add',
     data: { outlineNodeId: input.outlineNodeId, ...patch },
-  })
+  }, writer && { transaction: writer.transaction, bindOutlineTransaction: true }))
   if (result.written.length === 0) {
     const reason = [
       ...result.typeErrors.map(item => `${item.field} 类型错误`),
@@ -72,6 +74,7 @@ export async function adoptChapterOutlineWorkshopResult(input: {
     ][0] ?? '写入未生效'
     return { ok: false, sceneCount: 0, prohibitionCount: 0, reason }
   }
+  if (writer) await Dexie.Promise.resolve(writer.record(result))
   return {
     ok: true,
     sceneCount: scenes.length,

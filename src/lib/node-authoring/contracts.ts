@@ -305,6 +305,7 @@ export type AuthoringCandidateDomain =
       kind: 'detail'
       outlineNodeId: number
       chapterSummary: string
+      contentRevision?: import('../authoring/content-revision').WorkspaceContentRevisionVectorV1
     }
   | {
       kind: 'prose'

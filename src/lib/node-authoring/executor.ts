@@ -15,7 +15,7 @@ import { canonicalStringify } from '../agent/run/hash'
 import { adopt } from '../registry/adopt'
 import { projectScopedTables } from '../registry/lifecycle'
 import type { AdoptResult } from '../registry/types'
-import type { AIConfig, Chapter, Character, NodeFlow, NodeRunRecord, OutlineNode, StoryArc, WorkspaceScope } from '../types'
+import type { AIConfig, Chapter, Character, DetailedOutline, NodeFlow, NodeRunRecord, OutlineNode, StoryArc, WorkspaceScope } from '../types'
 import type { NodeRunStopReceiptV1 } from '../types/node-flow'
 import { AUTHORING_NODE_BY_ID } from './catalog'
 import {
@@ -868,7 +868,7 @@ export function supportsAuthoringModelApprovalV1(node: AuthoringNodeInstance): b
   return fieldProducerNodeV1(node) || node.templateId === 'character.relation'
     || node.templateId === 'chapter.quality-review' || node.templateId === 'chapter.quality-revision' || node.templateId === 'processor.free-generation'
     || characterSupplementAuthoringNodeV1(node) || characterProfileAuthoringNodeV1(node) || storyArcAuthoringNodeV1(node)
-    || outlineAuthoringNodeV1(node) || proseAuthoringNodeV1(node)
+    || outlineAuthoringNodeV1(node) || proseAuthoringNodeV1(node) || detailAuthoringNodeV1(node)
 }
 
 export function outlineAuthoringNodeV1(node: AuthoringNodeInstance): boolean {
@@ -877,6 +877,10 @@ export function outlineAuthoringNodeV1(node: AuthoringNodeInstance): boolean {
 
 export function proseAuthoringNodeV1(node: AuthoringNodeInstance): boolean {
   return !node.disabled && node.binding?.mode !== 'live' && node.templateId === 'chapter.prose'
+}
+
+export function detailAuthoringNodeV1(node: AuthoringNodeInstance): boolean {
+  return !node.disabled && node.binding?.mode !== 'live' && node.templateId === 'outline.plan'
 }
 
 export function storyArcAuthoringNodeV1(node: AuthoringNodeInstance): boolean {
@@ -1195,7 +1199,8 @@ async function reviseIdleAuthoringCandidate(input: Parameters<typeof reviseAutho
     || (characterProfileAuthoringNodeV1(originalNode) && frozen?.domain?.kind === 'character')
     || (storyArcAuthoringNodeV1(originalNode) && frozen?.domain?.kind === 'story-arc')
     || (outlineAuthoringNodeV1(originalNode) && frozen?.domain?.kind === 'outline')
-    || (proseAuthoringNodeV1(originalNode) && frozen?.domain?.kind === 'prose')))) {
+    || (proseAuthoringNodeV1(originalNode) && frozen?.domain?.kind === 'prose')
+    || (detailAuthoringNodeV1(originalNode) && frozen?.domain?.kind === 'detail')))) {
     throw new Error('所选授权需要正式字段或支持修改的原生草稿节点。')
   }
   let fieldRead: FieldPrefixReadV1 | null = null
@@ -1390,6 +1395,20 @@ export async function recordProseAuthoringNodeAdoptionV1(input: { scope: Workspa
   const canonReceipt = await captureAuthoringCanonReceipt({ scope, target: 'chapters', beforeIds, result: adopted,
     graph: parseAuthoringGraph(run.graphSnapshotJson ?? flow.graphJson), nodeId, output: candidate.output, verifiedRows: [{ ...chapter }] })
   if (!canonReceipt) throw new Error('未能回读原正文候选采纳后的凭据。')
+  return recordAdoptedAuthoringCandidate({ scope, flow, runId: run.id, nodeId, output: candidate.output, canonReceipt, transaction })
+}
+
+export async function recordDetailAuthoringNodeAdoptionV1(input: { scope: WorkspaceScope; flow: NodeFlow; run: NodeRunRecord;
+  nodeId: string; detail: DetailedOutline; previousId: number | undefined; adopted: AdoptResult; transaction: Transaction }) {
+  const { scope, flow, run, nodeId, detail, previousId, adopted, transaction } = input
+  const candidate = readAuthoringRunCandidate(run, nodeId)
+  if (run.id == null || run.status === 'running' || candidate?.status === 'adopted' || candidate?.status === 'rejected'
+    || candidate?.domain?.kind !== 'detail' || detail.id == null || detail.outlineNodeId !== candidate.domain.outlineNodeId) {
+    throw new Error('原节点细纲候选或目标章纲已变化。')
+  }
+  const canonReceipt = await captureAuthoringCanonReceipt({ scope, target: 'detailedOutlines', beforeIds: new Set(previousId == null ? [] : [previousId]),
+    result: adopted, graph: parseAuthoringGraph(run.graphSnapshotJson ?? flow.graphJson), nodeId, output: candidate.output, verifiedRows: [{ ...detail }] })
+  if (!canonReceipt) throw new Error('未能回读原细纲候选采纳后的凭据。')
   return recordAdoptedAuthoringCandidate({ scope, flow, runId: run.id, nodeId, output: candidate.output, canonReceipt, transaction })
 }
 
@@ -1729,6 +1748,7 @@ async function runOwnedAuthoringGraph(input: Parameters<typeof runAuthoringGraph
     const priorSnapshot = snapshots[node.id]
     const guardedDraft = node.templateId === 'processor.free-generation' || characterSupplementAuthoringNodeV1(node)
       || characterProfileAuthoringNodeV1(node) || storyArcAuthoringNodeV1(node) || outlineAuthoringNodeV1(node) || proseAuthoringNodeV1(node)
+      || detailAuthoringNodeV1(node)
       ? assertMayPersist : undefined
     snapshots[node.id] = {
       nodeId: node.id,
