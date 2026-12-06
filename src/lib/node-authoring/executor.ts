@@ -346,13 +346,14 @@ function prepareDraftAuthoringModelCall(config: AIConfig, route: AICallMeta, inp
   const authorize = input.authorizeFieldDispatch
   const resolution = authorize && resolveRequestConfig(config, route)
   return async (index: number, messages: Parameters<typeof chat>[0]) => {
+    const meta = { ...route, category: route.category }
     await input.assertResumeSourcesCurrent?.()
     const guard: ChatResult | undefined = authorize || input.assertResumeSourcesCurrent ? { async beforeModelDispatch() {
       await input.assertResumeSourcesCurrent?.()
       if (authorize && resolution) await authorize(resolution.config, index)
     } } : undefined
-    if (resolution) return chat(messages, config, route, input.signal, guard, undefined, resolution)
-    return guard ? chat(messages, config, route, input.signal, guard) : chat(messages, config, route, input.signal)
+    if (resolution) return chat(messages, config, meta, input.signal, guard, undefined, resolution)
+    return guard ? chat(messages, config, meta, input.signal, guard) : chat(messages, config, meta, input.signal)
   }
 }
 

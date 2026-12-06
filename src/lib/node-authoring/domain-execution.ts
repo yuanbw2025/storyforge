@@ -667,7 +667,8 @@ async function executeDetail(input: DomainExecutionInput): Promise<DomainExecuti
     .filter(node => node.type === 'chapter' && node.parentId === outline.parentId && (node.worldGroupId ?? null) === input.worldGroupId)
     .sort((left, right) => left.order - right.order)
   const index = siblings.findIndex(node => node.id === outline.id)
-  const callMeta = detailAuthoringModelRouteV1(input.projectId, input.node, input.inputs)
+  const route = detailAuthoringModelRouteV1(input.projectId, input.node, input.inputs)
+  const callMeta = { ...route, category: route.category }
   const resolved = resolveRequestConfig(input.aiConfig, callMeta)
   const contentRevision = input.authorizeFieldDispatch && await captureWorkspaceContentRevisionV1({ scope, worldGroupId: input.worldGroupId })
   const assembled = await assembleContext({
@@ -864,8 +865,9 @@ function prepareChapterContinuityDispatch(input: DomainExecutionInput, chapterId
   } : input.assertResumeSourcesCurrent
   const result: ChatResult | undefined = beforeModelDispatch && { beforeModelDispatch }
   return { result, config: resolution?.config ?? input.aiConfig, run(messages: Parameters<typeof chat>[0]) {
-    if (resolution) return chat(messages, input.aiConfig, route, input.signal, result, undefined, resolution)
-    return result ? chat(messages, input.aiConfig, route, input.signal, result) : chat(messages, input.aiConfig, route, input.signal)
+    const meta = { ...route, category: route.category }
+    if (resolution) return chat(messages, input.aiConfig, meta, input.signal, result, undefined, resolution)
+    return result ? chat(messages, input.aiConfig, meta, input.signal, result) : chat(messages, input.aiConfig, meta, input.signal)
   } }
 }
 

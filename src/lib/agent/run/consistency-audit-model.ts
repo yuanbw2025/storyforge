@@ -19,7 +19,7 @@ export async function prepareConsistencyAuditModelV1(input: {
   const { projectId, mode, signal } = input
   const settings = useAIConfigStore.getState()
   const meta = { category: consistencyAuditModelCategoryV1(mode), projectId,
-    contextOverflowPolicy: 'reject' as const, transportRetryPolicy: 'none' as const }
+    contextOverflowPolicy: 'reject', transportRetryPolicy: 'none' } as const
   const resolved = resolveRequestConfig(settings.config, meta)
   const config = await prepareModelCapacityV1(resolved.config)
   const resolution = { ...resolved, config }

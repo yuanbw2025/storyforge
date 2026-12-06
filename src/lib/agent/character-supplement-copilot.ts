@@ -610,6 +610,7 @@ export function characterSupplementModelRouteV1(input: Pick<CharacterSupplementC
 
 function runCharacterSupplementModelV1(input: CharacterSupplementCopilotInputV1, messages: ChatMessage[], result?: ChatResult) {
   const route = characterSupplementModelRouteV1(input)
+  const meta = { ...route, category: route.category }
   const authorize = input.authorizeModelDispatch
   const resolution = authorize ? resolveRequestConfig(input.config, route) : undefined
   if (authorize && resolution) {
@@ -619,9 +620,9 @@ function runCharacterSupplementModelV1(input: CharacterSupplementCopilotInputV1,
       await upstream?.()
       await authorize(resolution.config)
     }
-    return chat(messages, input.config, route, input.signal, evidence, undefined, resolution)
+    return chat(messages, input.config, meta, input.signal, evidence, undefined, resolution)
   }
-  return chat(messages, input.config, route, input.signal,
+  return chat(messages, input.config, meta, input.signal,
     result ?? (input.beforeModelDispatch ? { beforeModelDispatch: input.beforeModelDispatch } : undefined))
 }
 

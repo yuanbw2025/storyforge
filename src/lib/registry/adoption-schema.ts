@@ -615,6 +615,14 @@ const ADOPTION_EXTENSION_REGISTRATIONS: readonly AdoptionExtensionSpec[] = [
     reviewAfter: '2027-01-01',
   },
   {
+    id: 'world-rules-author-edit',
+    target: 'worldRulesProfiles',
+    entrypoints: ['src/lib/world-rules/authoring.ts'],
+    policyRegistry: 'PROJECT_TABLES + WorldRulesChangeV1 + world owner and group + portable identity + original content CAS',
+    reason: '作者直接编辑规则时，原生事务校验世界、分组、身份及已保存内容，再回读实际记录。AI 候选继续经登记的采纳入口处理。',
+    reviewAfter: '2027-08-01',
+  },
+  {
     id: 'story-arc-dynamic-lifecycle',
     target: 'storyArcs',
     entrypoints: ['src/lib/storyline/lifecycle.ts'],

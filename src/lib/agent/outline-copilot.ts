@@ -564,7 +564,8 @@ export async function prepareOutlineCopilot(input: {
   const route = outlineCopilotModelRouteV1({ projectId: input.projectId, routingCategory, generationOverrides: input.generationOverrides })
   const runRaw: CreativeRawModelCallV1 = async (messages, result = {}, authorize) => {
     const startedAt = Date.now()
-    const resolution = authorize && resolveRequestConfig(config, route)
+    const meta = { ...route, category: route.category }
+    const resolution = authorize && resolveRequestConfig(config, meta)
     if (authorize && resolution) {
       if (dependencies.runAI) throw new Error('授权的大纲节点需要可核验的模型连接。')
       const upstream = result.beforeModelDispatch
@@ -572,7 +573,7 @@ export async function prepareOutlineCopilot(input: {
     }
     const output = dependencies.runAI
       ? await dependencies.runAI(messages)
-      : await chat(messages, config, route, input.signal, result, undefined, resolution)
+      : await chat(messages, config, meta, input.signal, result, undefined, resolution)
     return {
       output,
       ...(result.usage ? { usage: result.usage } : {}),

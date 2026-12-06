@@ -503,18 +503,19 @@ export function characterProfileModelRouteV1(input: Pick<CharacterCopilotInput, 
 
 function runCharacterModel(input: CharacterCopilotInput, messages: ChatMessage[], result?: ChatResult) {
   const route = characterProfileModelRouteV1(input)
+  const meta = { ...route, category: route.category }
   const authorize = input.authorizeModelDispatch
   if (authorize) {
-    const resolution = resolveRequestConfig(input.config, route)
+    const resolution = resolveRequestConfig(input.config, meta)
     const evidence = result ?? {}
     const upstream = evidence.beforeModelDispatch ?? input.beforeModelDispatch
     evidence.beforeModelDispatch = async () => {
       await upstream?.()
       await authorize(resolution.config)
     }
-    return chat(messages, input.config, route, input.signal, evidence, undefined, resolution)
+    return chat(messages, input.config, meta, input.signal, evidence, undefined, resolution)
   }
-  return chat(messages, input.config, route, input.signal,
+  return chat(messages, input.config, meta, input.signal,
     result ?? (input.beforeModelDispatch ? { beforeModelDispatch: input.beforeModelDispatch } : undefined))
 }
 

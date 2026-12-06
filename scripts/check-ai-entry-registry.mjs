@@ -86,6 +86,34 @@ export function analyzeAIEntrySource(source, file = 'entry.tsx') {
   /** @type {string[]} */
   const violations = []
 
+  /** @param {ts.Node | undefined} node @returns {ts.Node | undefined} */
+  function immutableValue(node) {
+    const value = unwrapStaticExpression(node)
+    if (!value || !ts.isIdentifier(value)) return value
+    const declaration = bindings.declaration(value)
+    if (!declaration || !ts.isVariableDeclaration(declaration) || !ts.isVariableDeclarationList(declaration.parent)
+      || !(declaration.parent.flags & ts.NodeFlags.Const) || declaration.end >= value.getStart(ast)) return value
+    return immutableValue(declaration.initializer)
+  }
+
+  /** @param {ts.Node | undefined} node @param {Set<ts.Declaration>} [routeFunctions] @returns {string[]} */
+  function fixedCategories(node, routeFunctions = new Set()) {
+    const value = immutableValue(node)
+    if (value && ts.isCallExpression(value) && ts.isIdentifier(value.expression)) {
+      const declaration = bindings.declaration(value.expression)
+      const body = declaration && ts.isFunctionDeclaration(declaration) ? declaration.body?.statements : undefined
+      if (declaration && body?.length === 1 && ts.isReturnStatement(body[0]) && !routeFunctions.has(declaration)) {
+        return fixedCategories(body[0].expression, new Set([...routeFunctions, declaration]))
+      }
+    }
+    if (value && ts.isConditionalExpression(value)) {
+      const yes = fixedCategories(value.whenTrue, routeFunctions)
+      const no = fixedCategories(value.whenFalse, routeFunctions)
+      return yes.length && no.length ? [...yes, ...no] : []
+    }
+    return literalStrings(value)
+  }
+
   /**
    * @param {import('./static-guard-bindings.mjs').StaticOrigin} origin
    * @param {import('./static-guard-bindings.mjs').StaticSegment[]} segments
@@ -121,8 +149,8 @@ export function analyzeAIEntrySource(source, file = 'entry.tsx') {
    */
   function registerGovernedCall(node, entryNode, metaNode, callerNode, callerRequired = false) {
     const entryIds = literalStrings(entryNode)
-    const categoryNode = objectProperty(metaNode, 'category')
-    const categories = literalStrings(categoryNode)
+    const categoryNode = objectProperty(immutableValue(metaNode), 'category')
+    const categories = fixedCategories(categoryNode)
     if (entryIds.length !== 1) {
       violations.push(`${file}:${lineOf(ast, node)} 正式 AI 调用必须使用单一字面量 entryId`)
       return
@@ -233,6 +261,7 @@ const scannedFiles = [
   'src/lib/style/calibration-preview.ts',
   // Q07/Q08: step and node review/revision share this formal provider service.
   'src/lib/prose/quality-transport.ts',
+  'src/lib/agent/run/consistency-audit-model.ts',
   // The independently-integrated Node producer must obey the same literal
   // entry/category/physical-caller gate once its module exists. A registered
   // entry without any real call remains an error below, including a missing module.
@@ -500,6 +529,29 @@ if (reassignmentBoundarySelfTest.violations.length !== 2
   || !reassignmentBoundarySelfTest.violations.some(item => item.includes('rebound()'))
   || !reassignmentBoundarySelfTest.violations.some(item => item.includes('nextIteration()'))) {
   failures.push('守卫自测失败：自绑定前值或循环再次进入的别名判断失效')
+}
+
+const fixedCategorySelfTest = analyzeAIEntrySource(`
+  import { executeRegisteredAIEntryV1 as run } from '../lib/agent/formal-ai-entry'
+  const fast = 'review.fast'
+  function route(mode) { return mode === 'fast' ? fast : 'review.deep' }
+  function defined(mode) {
+    const meta = { category: route(mode) } as const
+    run('entry.fixed', [], {}, meta)
+  }
+  function unresolved(mode) {
+    let category = 'review.fast'
+    category = mode
+    const meta = { category: mode === 'fast' ? fast : category } as const
+    run('entry.unresolved', [], {}, meta)
+  }
+  function cyclic(mode) { return mode ? fast : cyclic(mode) }
+  function recursive(mode) { run('entry.recursive', [], {}, { category: cyclic(mode) }) }
+`, 'src/components/FixedCategory.tsx')
+if (fixedCategorySelfTest.violations.length || fixedCategorySelfTest.calls.length !== 3
+  || fixedCategorySelfTest.calls[0].categories.join(',') !== 'review.fast,review.deep'
+  || fixedCategorySelfTest.calls.slice(1).some(call => call.categories.join(',') !== '*')) {
+  failures.push('守卫自测失败：固定模型类别或未解析类别分支的判定失效')
 }
 
 if (failures.length) {
