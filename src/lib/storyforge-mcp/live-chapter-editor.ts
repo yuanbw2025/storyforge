@@ -22,6 +22,7 @@ export interface McpEditorHistoryIntent {
   action: ChapterEditorHistoryAction
   mode: ChapterEditorSurfaceState['mode']
   contentHash: string
+  savedEditorResult?: ReturnType<typeof editorStatus> & { action: ChapterEditorHistoryAction; chapterId: number; contentHash: string; saved: true }
 }
 
 function objectId(value: object) {
@@ -104,7 +105,9 @@ export async function readMcpLiveChapterSelection(auth: McpAuthorization, owner:
 
 export async function recoverMcpLiveChapterHistory(auth: McpAuthorization, owner: Owner, intent: McpEditorHistoryIntent) {
   const chapter = await readOwnedChapter(auth, owner, intent.chapterId)
-  if (chapter.ragDocumentId !== intent.resourceUid || hash(chapter.content) !== intent.contentHash) return undefined
+  if (chapter.ragDocumentId !== intent.resourceUid) return undefined
+  if (intent.savedEditorResult) return intent.savedEditorResult
+  if (hash(chapter.content) !== intent.contentHash) return undefined
   const detail = await describeMcpChapter(chapter)
   assertMcpAuthorization(auth)
   return { action: intent.action, mode: intent.mode, contentHash: intent.contentHash, chapter: detail }
@@ -120,12 +123,12 @@ export async function applyMcpLiveChapterHistory(auth: McpAuthorization, owner: 
   if (!after || after.instance !== state.instance) throw new Error('Native editor history outcome is unavailable.')
   const nextStatus = editorStatus(after)
   if (nextStatus.revision === status.revision) throw changedEditor()
+  const contentHash = hash(after.html)
+  const savedEditorResult = chapter.content === after.html ? { action: input.action, chapterId: input.chapterId, ...nextStatus, contentHash, saved: true as const } : undefined
   const intent: McpEditorHistoryIntent = { chapterId: input.chapterId, resourceUid: chapter.ragDocumentId,
-    action: input.action, mode: after.mode, contentHash: hash(after.html) }
-  if (chapter.content === after.html) {
-    return { state: 'completed', result: { action: input.action, chapterId: input.chapterId, ...nextStatus, contentHash: intent.contentHash, saved: true } }
-  }
+    action: input.action, mode: after.mode, contentHash, ...(savedEditorResult && { savedEditorResult }) }
   await record(intent)
+  if (savedEditorResult) return { state: 'completed', result: savedEditorResult }
   return { state: 'needs_verification', message: 'The history step changed the native editor. Check this operation for StoryForge’s normal save result.',
     result: { action: input.action, chapterId: input.chapterId, ...nextStatus, contentHash: intent.contentHash } }
 }

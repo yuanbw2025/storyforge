@@ -2597,9 +2597,10 @@ export class McpApplication {
         const { recoverMcpLiveChapterHistory } = await import('./live-chapter-editor')
         const actual = await recoverMcpLiveChapterHistory(this.auth, await readAuthorizedWorkspace(this.auth), row.nativeEditorHistory)
         if (actual) {
+          const state = row.nativeEditorHistory.savedEditorResult ? 'completed' : 'committed'
           await updateMcpReceipt({ scopeKey: row.scopeKey, id: row.id, expectedState: row.state,
-            patch: { state: 'committed', result: actual, message: undefined } })
-          return { state: 'committed', operationId: row.id, result: actual }
+            patch: { state, result: actual, message: undefined } })
+          return { state, operationId: row.id, result: actual }
         }
       }
       return { ...result, state: 'needs_verification', message: 'The native chapter save has not been verified for this operation.' }

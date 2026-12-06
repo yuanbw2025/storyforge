@@ -5675,6 +5675,12 @@ test('MCP creates a native short-fiction workspace from a fresh library after au
 
 test('MCP opens and reads back the exact active chapter in the native short-novel editor', async ({ page }) => {
   test.setTimeout(75_000)
+  await page.addInitScript(() => {
+    let holdAutosave = false
+    Object.defineProperty(window, 'holdChapterAutosave', { set: (hold: boolean) => { holdAutosave = hold } })
+    const schedule = window.setTimeout.bind(window)
+    window.setTimeout = (handler, delay, ...args) => schedule(handler, holdAutosave && delay === 1_500 ? 120_000 : delay, ...args)
+  })
   await openHome(page)
   const { scope, otherOutlineId } = await page.evaluate(async () => {
     const workspaceModule = '/storyforge/src/lib/workspace/create-workspace.ts'
@@ -5733,13 +5739,49 @@ test('MCP opens and reads back the exact active chapter in the native short-nove
     const disclosed = await waitForOperation(client, read.operationId!, 'completed')
     expect((await readMcpAttachment(client, disclosed.result!.attachment as McpTestAttachment)).toString()).toBe('岩城下雪。')
 
+    const holdAutosave = (hold: boolean) => page.evaluate(value => { (window as Window & { holdChapterAutosave: boolean }).holdChapterAutosave = value }, hold)
+    const historyRequest = async (requestKey: string, action: 'undo' | 'redo', chapterId = second.chapterId) => ({ requestKey, chapterId, action,
+      expectedEditorRevision: (await editorStatus()).result?.revision })
+    await holdAutosave(true)
+    await editor.click()
+    await editor.press('ControlOrMeta+a')
+    await editor.press('ArrowRight')
+    await page.keyboard.insertText('岸边开始结霜。')
+    await expect(editor).toHaveText('岩城下雪。岸边开始结霜。')
+    await expect.poll(async () => (await editorStatus()).result).toMatchObject({ saved: false, canUndo: true })
+    expect((await invoke(client, 'work_editor_history', await historyRequest('short-history-other-chapter', 'undo', first.chapterId))).state).toBe('not_available')
+    const undoInput = await historyRequest('short-undo-local-to-already-saved', 'undo')
+    const undo = await invoke(client, 'work_editor_history', undoInput)
+    expect(undo.state).toBe('awaiting_author')
+    await approve('撤销一步')
+    const undid = await waitForOperation(client, undo.operationId!, 'completed')
+    await expect(editor).toHaveText('岩城下雪。')
+    expect(undid.result).toMatchObject({ action: 'undo', chapterId: second.chapterId, saved: true, canRedo: true })
+    await simulateMcpReplyLoss(page, undo.operationId!)
+    expect(await invoke(client, 'operation_get', { operationId: undo.operationId })).toEqual(undid)
+    expect(await invoke(client, 'work_chapter_list')).toEqual(initial)
+    await holdAutosave(false)
+    const redoInput = await historyRequest('short-redo-native-and-autosave', 'redo')
+    const redo = await invoke(client, 'work_editor_history', redoInput)
+    expect(redo.state).toBe('awaiting_author')
+    await approve('重做一步')
+    const redid = await waitForOperation(client, redo.operationId!, 'committed')
+    expect(redid.result).toMatchObject({ action: 'redo', chapter: { chapterId: second.chapterId } })
+    await expect(editor).toHaveText('岩城下雪。岸边开始结霜。')
+    const currentList = await invoke(client, 'work_chapter_list')
+    const savedChapters = currentList.result?.chapters as (typeof first)[]
+    expect(savedChapters[0]).toEqual(first)
+    await simulateMcpReplyLoss(page, redo.operationId!)
+
     await page.goto(settings)
     await client.close()
     client = await connect(page, '授权操作当前工作区')
     expect(await invoke(client, 'operation_get', { operationId: pending.operationId })).toEqual(opened)
+    expect(await invoke(client, 'operation_get', { operationId: redo.operationId })).toEqual(redid)
     expect((await editorStatus()).state).toBe('not_available')
-    expect(await invoke(client, 'work_chapter_list')).toEqual(initial)
-    const freezeDuringReview = await invoke(client, 'work_chapter_open', { ...request, requestKey: 'short-open-pending-freeze' })
+    expect(await invoke(client, 'work_chapter_list')).toEqual(currentList)
+    const latestRequest = { ...request, expectedRevision: savedChapters[1].expectedRevision }
+    const freezeDuringReview = await invoke(client, 'work_chapter_open', { ...latestRequest, requestKey: 'short-open-pending-freeze' })
     expect(freezeDuringReview.state).toBe('awaiting_author')
     const frozen = await page.evaluate(async workId => {
       const dbModule = '/storyforge/src/lib/db/schema.ts'
@@ -5750,7 +5792,7 @@ test('MCP opens and reads back the exact active chapter in the native short-nove
     expect(frozen).toBe(1)
     await approve('确认执行')
     await waitForOperation(client, freezeDuringReview.operationId!, 'conflict')
-    expect((await invoke(client, 'work_chapter_open', { ...request, requestKey: 'short-open-frozen' })).state).toBe('conflict')
+    expect((await invoke(client, 'work_chapter_open', { ...latestRequest, requestKey: 'short-open-frozen' })).state).toBe('conflict')
     await expect(page).toHaveURL(/\/home\/settings/)
   } finally { await client.close() }
 })
