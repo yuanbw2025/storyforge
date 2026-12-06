@@ -4,15 +4,17 @@ import { useBackupStore } from '../../stores/backup'
 import { useNodeFlowStore } from '../../stores/node-flow'
 import { hashCanonicalValue, hashCanonicalValueInTransactionV1 } from '../agent/run/hash'
 import { readLatestWholeChapterQualityReviewV1, wholeChapterQualityReviewCategoryV1 } from '../agent/run/quality-review-durable'
-import { resolveRequestConfig } from '../ai/client'
+import { resolveRequestConfig, type AICallMeta } from '../ai/client'
 import { isAIConfigReady } from '../ai/config-readiness'
 import { estimateTokens } from '../ai/context-budget'
 import { db } from '../db/schema'
 import { AuthoringFlowBusyError, authoringNodeRequiresModel, buildAuthoringExecutionPlan, characterProfileAuthoringNodeV1, characterSupplementAuthoringNodeV1,
   fieldProducerNodeV1, freeAuthoringModelRouteV1, parseAuthoringExecutionPlan,
-  prepareAuthoringRerunV1, prepareAuthoringResumeV1, recoverInterruptedAuthoringRun, requestedAIConfig, runAuthoringGraph, supportsAuthoringModelApprovalV1 } from '../node-authoring/executor'
+  prepareAuthoringRerunV1, prepareAuthoringResumeV1, recoverInterruptedAuthoringRun, requestedAIConfig, runAuthoringGraph,
+  storyArcAuthoringNodeV1, supportsAuthoringModelApprovalV1 } from '../node-authoring/executor'
 import { AUTHORING_NODE_BY_ID } from '../node-authoring/catalog'
-import { characterProfileAuthoringModelRouteV1, characterRelationshipAuthoringConfigV1, characterSupplementAuthoringModelRouteV1 } from '../node-authoring/domain-execution'
+import { characterProfileAuthoringModelRouteV1, characterRelationshipAuthoringConfigV1, characterSupplementAuthoringModelRouteV1,
+  storyArcAuthoringModelRouteV1 } from '../node-authoring/domain-execution'
 import { authoringExecutionSubgraph, validateAuthoringGraph } from '../node-authoring/graph'
 import { parseAuthoringGraph } from '../node-authoring/graph-codec'
 import { safeAuthoringGraphJson, type AuthoringInputEnvelope, type AuthoringNodeGraph, type AuthoringNodeInstance } from '../node-authoring/contracts'
@@ -30,6 +32,7 @@ import { readMcpNodeFlow, readMcpNodeRun, type NodeFlowReview } from './node-flo
 import { readMcpNodeQualityTarget } from './node-quality'
 import { readMcpQualitySourceRevision } from './quality-review'
 import type { McpResult } from './receipts'
+import { getMcpStoryArcSource } from './story-arc-generation'
 
 type Owner = WorkspaceOwnershipResolution
 type Plan = McpToolArguments['storyforge_node_run_plan']
@@ -43,9 +46,10 @@ type QualitySource = McpToolArguments['storyforge_work_quality_source'] & { expe
 type RelationshipSource = { worldGroupId: number | null; expectedRevision: string; groupName?: string; characters?: { id?: number; name: string }[] }
 type CharacterDimensionSource = Awaited<ReturnType<typeof describeMcpCharacterDimensionModelSource>>
 type CharacterProfileSource = Awaited<ReturnType<typeof describeMcpCharacterProfileModelSource>>
+type StoryArcSource = { worldGroupId: number | null; expectedRevision: string }
 export type NodeModelApproval = { nodeId: string; node: string; hash: string; model: string; provider: string; destination: string;
   qualitySource?: QualitySource; relationshipSource?: RelationshipSource; characterDimensionSource?: CharacterDimensionSource;
-  characterProfileSource?: CharacterProfileSource; callIndex?: number }
+  characterProfileSource?: CharacterProfileSource; storyArcSource?: StoryArcSource; callIndex?: number }
 
 const usesWholeChapterReview = (node: AuthoringNodeInstance) => node.templateId === 'chapter.quality-review'
 const usesQualityRevision = (node: AuthoringNodeInstance) => node.templateId === 'chapter.quality-revision'
@@ -53,7 +57,7 @@ const usesQualityService = (node: AuthoringNodeInstance) => usesWholeChapterRevi
 const usesRelationshipService = (node: AuthoringNodeInstance) => node.templateId === 'character.relation'
 const usesFreeDraft = (node: AuthoringNodeInstance) => node.templateId === 'processor.free-generation'
 const usesCapacityService = (node: AuthoringNodeInstance) => usesQualityService(node) || usesRelationshipService(node) || usesFreeDraft(node)
-  || characterSupplementAuthoringNodeV1(node) || characterProfileAuthoringNodeV1(node)
+  || characterSupplementAuthoringNodeV1(node) || characterProfileAuthoringNodeV1(node) || storyArcAuthoringNodeV1(node)
 
 function describeRerun(choice: Rerun, result: Awaited<ReturnType<typeof prepareAuthoringRerunV1>>) {
   return { ...choice, requested: result.requested, reusedNodeIds: result.reusedNodeIds }
@@ -125,6 +129,12 @@ async function planNodeModelApprovals(owner: Owner, worldGroupId: number | null,
       ? await describeMcpCharacterDimensionModelSource(owner.scope, worldGroupId, node) : undefined
     const characterProfileSource = characterProfileAuthoringNodeV1(node)
       ? await describeMcpCharacterProfileModelSource(owner.scope, worldGroupId) : undefined
+    let storyArcSource: StoryArcSource | undefined
+    if (storyArcAuthoringNodeV1(node)) {
+      const source = await getMcpStoryArcSource(owner, worldGroupId ?? undefined)
+      if (!source.sourceHash || source.requiresGroup) throw mcpUnavailable()
+      storyArcSource = { worldGroupId, expectedRevision: source.sourceHash }
+    }
     let roles: { category?: string; callIndex?: number; label?: string }[] = [{ category: AUTHORING_NODE_BY_ID.get(node.templateId)?.promptModuleKey }]
     if (usesQualityService(node)) {
       const mode = qualityAuthoringModeV1(node.config.mode)
@@ -156,10 +166,13 @@ async function planNodeModelApprovals(owner: Owner, worldGroupId: number | null,
     }
     for (const { category, callIndex, label } of roles) {
       const configured = relationshipSource ? characterRelationshipAuthoringConfigV1(aiConfig, node, controls) : aiConfig
-      const route = usesFreeDraft(node) ? freeAuthoringModelRouteV1(owner.scope.projectId, node, controls, configured)
-        : characterDimensionSource ? characterSupplementAuthoringModelRouteV1(owner.scope.projectId, node, controls)
-          : characterProfileSource ? characterProfileAuthoringModelRouteV1(owner.scope.projectId, node, controls)
-            : { category, projectId: owner.scope.projectId, ...(qualitySource && { configOverrides: qualityAuthoringGenerationOverridesV1(node, controls) }) }
+      const projectId = owner.scope.projectId
+      let route: AICallMeta = { category, projectId }
+      if (qualitySource) route.configOverrides = qualityAuthoringGenerationOverridesV1(node, controls)
+      else if (usesFreeDraft(node)) route = freeAuthoringModelRouteV1(projectId, node, controls, configured)
+      else if (characterDimensionSource) route = characterSupplementAuthoringModelRouteV1(projectId, node, controls)
+      else if (characterProfileSource) route = characterProfileAuthoringModelRouteV1(projectId, node, controls)
+      else if (storyArcSource) route = storyArcAuthoringModelRouteV1(projectId, node, controls)
       const resolved = resolveRequestConfig(configured, route).config
       if (!isAIConfigReady(resolved)) throw new McpActionError('conflict', 'Configure the native node model in StoryForge.')
       let destination: string = resolved.provider
@@ -167,7 +180,7 @@ async function planNodeModelApprovals(owner: Owner, worldGroupId: number | null,
       approvals.push({ nodeId: node.id, node: label ? `${node.title} · ${label}` : node.title, provider: resolved.provider, model: resolved.model, destination,
         hash: await (usesCapacityService(node) ? hashMcpModelConfig(resolved) : modelConnectionHash(resolved)),
         ...(qualitySource && { qualitySource }), ...(relationshipSource && { relationshipSource }), ...(characterDimensionSource && { characterDimensionSource }),
-        ...(characterProfileSource && { characterProfileSource }), ...(callIndex !== undefined && { callIndex }) })
+        ...(characterProfileSource && { characterProfileSource }), ...(storyArcSource && { storyArcSource }), ...(callIndex !== undefined && { callIndex }) })
     }
   }
   return approvals
@@ -207,6 +220,10 @@ function authorizeNodeDispatch(owner: Owner, auth: McpAuthorization, models: Nod
       if (current.expectedRevision !== model.characterProfileSource.expectedRevision) {
         throw new McpActionError('conflict', 'The original character roster or formal sources changed before dispatch.')
       }
+    }
+    if (model.storyArcSource) {
+      const current = await getMcpStoryArcSource(owner, model.storyArcSource.worldGroupId ?? undefined)
+      if (current.sourceHash !== model.storyArcSource.expectedRevision) throw new McpActionError('conflict', 'The original story arc sources changed before dispatch.')
     }
     const key = node.id + ':' + index
     if (!requests.has(key) && requests.size >= maxCalls) throw new McpActionError('conflict', 'The approved model-call budget is exhausted.')

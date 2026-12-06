@@ -282,6 +282,7 @@ export type AuthoringCandidateDomain =
   | {
       kind: 'story-arc'
       snapshot: import('../agent/story-arc-copilot').StoryArcCopilotSnapshot
+      requestKind?: import('../agent/story-arc-copilot').StoryArcRequestKind
       mutation: import('../agent/story-arc-copilot').StoryArcMutationRequestV1
     }
   | {

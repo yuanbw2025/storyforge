@@ -97,6 +97,7 @@ interface CallerOwnedAdoptionV1 {
   bindCharacterRelationshipsTransaction?: true
   bindCharacterSupplementTransaction?: true
   bindNewCharacterTransaction?: true
+  bindStoryArcCreationTransaction?: true
   bindChapterContentTransaction?: true
   bindInspirationTransaction?: 'workspace' | 'adoption'
   bindCreativeRulesTransaction?: true
@@ -105,7 +106,7 @@ interface CallerOwnedAdoptionV1 {
 
 const hasBoundRecordReads = (owner?: CallerOwnedAdoptionV1) => owner?.bindOutlineTransaction || owner?.bindImpactTimelineTransaction
   || owner?.bindCharacterRelationshipsTransaction || owner?.bindCharacterSupplementTransaction || owner?.bindNewCharacterTransaction || owner?.bindChapterContentTransaction
-  || owner?.bindInspirationTransaction || owner?.bindCreativeRulesTransaction || owner?.bindChatPlanTransaction
+  || owner?.bindInspirationTransaction || owner?.bindCreativeRulesTransaction || owner?.bindChatPlanTransaction || owner?.bindStoryArcCreationTransaction
 
 function assertCallerAdoptionTransaction(owner: CallerOwnedAdoptionV1 | undefined, tables: readonly Table[] = [], requireAmbient = true) {
   if (!owner) return
@@ -196,6 +197,10 @@ export async function adopt(input: AdoptWorldHistoryAnalysisInputV1 | AdoptInput
     || owner.bindChapterContentTransaction || owner.bindInspirationTransaction || owner.bindCreativeRulesTransaction || owner.bindChatPlanTransaction)) {
     throw new Error('[adopt] 原事务只允许向已核对的 World 新增一条角色主档。')
   }
+  const boundStoryArcCreation = owner?.bindStoryArcCreationTransaction && input.scope && input.target === 'storyArcs'
+    && input.recordId == null && input.mode === 'add-many' && Array.isArray(input.data) && input.data.length > 0
+    && input.data.every(row => row.origin === 'ai' && row.status === 'active' && typeof row.stages === 'string')
+  if (owner?.bindStoryArcCreationTransaction && !boundStoryArcCreation) throw new Error('[adopt] 原事务仅允许新增已登记的故事线候选。')
   const boundChapterContent = owner?.bindChapterContentTransaction && input.target === 'chapters' && input.scope
     && input.recordId != null && input.mode === 'replace' && input.compareAndSet?.kind === 'chapter-source-text-hash'
     && !Array.isArray(input.data) && typeof input.data.content === 'string' && typeof input.data.wordCount === 'number'
@@ -231,7 +236,7 @@ export async function adopt(input: AdoptWorldHistoryAnalysisInputV1 | AdoptInput
   const chapterReconciliationWrite = input.target === 'chapters' && input.recordId != null && input.mode === 'replace' &&
     !Array.isArray(input.data) && Object.keys(input.data).length === 1 && Object.prototype.hasOwnProperty.call(input.data, 'planReconciliation')
   const cultivationProgressBatch = input.target === 'cultivationProgress' && input.recordId == null && input.mode === 'add-many' && Array.isArray(input.data)
-  if (owner && ((!CALLER_OWNED_ADOPTION_TARGETS_V1.has(input.target) && !boundDetailedOutline && !boundImpactTimeline && !boundCharacterRelationships && !boundChapterContent && !boundInspiration && !boundCreativeRules && !boundChatPlan && !chapterReconciliationWrite && !cultivationProgressBatch) || input.narrativeCandidate || (input.compareAndSet && !boundChapterContent) ||
+  if (owner && ((!CALLER_OWNED_ADOPTION_TARGETS_V1.has(input.target) && !boundDetailedOutline && !boundImpactTimeline && !boundCharacterRelationships && !boundChapterContent && !boundInspiration && !boundCreativeRules && !boundChatPlan && !boundStoryArcCreation && !chapterReconciliationWrite && !cultivationProgressBatch) || input.narrativeCandidate || (input.compareAndSet && !boundChapterContent) ||
     ADOPTION_BY_TARGET.get(input.target)?.writePolicy))
     throw new Error('[adopt] 当前采纳策略未开放调用方事务模式。')
   if (input.workCoverAdoption) {

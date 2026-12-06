@@ -30,6 +30,7 @@ import {
   adoptRestoredStoryArcCandidate,
   prepareStoryArcCopilot,
   runStoryArcCreativeReliabilityV1,
+  storyArcModelRouteV1,
 } from '../agent/story-arc-copilot'
 import {
   adoptCharacterRelationshipCandidateV1,
@@ -383,10 +384,12 @@ async function executeStoryArc(input: DomainExecutionInput): Promise<DomainExecu
   const binding = await domainBinding(input)
   const variants: string[] = []
   const creativeArtifacts: CreativeArtifactV1[] = []
+  const authorize = input.authorizeFieldDispatch
   for (let index = 0; index < generationCount(input.node, input.inputs); index += 1) {
     const result = await runStoryArcCreativeReliabilityV1({
       prepared,
       assertBeforeModelCall: input.assertResumeSourcesCurrent,
+      authorizeModelDispatch: authorize && ((config, callIndex) => authorize(config, index * 2 + callIndex)),
       budget: new AgentTeamBudgetTracker(reliability.budgetProfile),
       qualityMode: reliability.qualityMode,
     })
@@ -401,8 +404,13 @@ async function executeStoryArc(input: DomainExecutionInput): Promise<DomainExecu
     sourceKeys: binding.sourceKeys,
     sourceHash: binding.sourceHash,
     sourceEvidence: binding,
-    domain: { kind: 'story-arc', snapshot: prepared.snapshot, mutation: prepared.mutation },
+    domain: { kind: 'story-arc', snapshot: prepared.snapshot, mutation: prepared.mutation, requestKind: prepared.kind },
   }
+}
+
+export function storyArcAuthoringModelRouteV1(projectId: number, node: AuthoringNodeInstance, inputs: AuthoringInputEnvelope[]) {
+  return storyArcModelRouteV1({ projectId, routingCategory: AUTHORING_NODE_BY_ID.get(node.templateId)?.promptModuleKey,
+    generationOverrides: generationOverrides(node, inputs) })
 }
 
 async function executeCharacterRelation(input: DomainExecutionInput): Promise<DomainExecutionResult> {

@@ -14530,6 +14530,122 @@ test('MCP creates the approved native character profile without duplicating the 
   } finally { await client.close() }
 })
 
+test('MCP runs the native storyline node with bounded repair and adopts its verified stages', async ({ page }) => {
+  test.setTimeout(85_000)
+  const baseUrl = 'https://storyforge-storyline-node.invalid/v1'
+  const model = 'native-storyline-node-fixture'
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'storyline-node-fixture-only', model, baseUrl,
+      maxTokens: 4096, temperature: 0 }))
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 64_000)
+  const raw = '\r\n 输出漏掉了故事线结构。\r\n '
+  const arc = { name: '雾港归船主线', type: 'main', description: '守灯人在雾夜替归船寻找一条安全的入港线。', stages: [
+    { title: '发现失灯', description: '守灯人接到灯塔灭灯后的折皮信。', keyEvents: ['城门送出折皮信', '确认外海有归船'] },
+    { title: '雾外选线', description: '两条路线都有危险，领航员必须决定是否改道。', keyEvents: ['发现漂浮警标', '向旧港发出减速信号'],
+      turningPoint: '守灯人得知原定航线已不能通过。' },
+    { title: '改道归港', description: '两人沿替代路线把归船引入旧港。', keyEvents: ['合用备用警灯', '船队停靠旧港'] },
+  ] }
+  let calls = 0
+  await page.route(baseUrl + '/chat/completions', route => {
+    const request = route.request().postDataJSON() as { model: string; messages: { content: string }[] }
+    expect(request.model).toBe(model)
+    const actual = request.messages.map(item => item.content).join('\n')
+    if (calls === 0) expect(actual).toContain('航线由最了解这片海的人共同决定')
+    else expect(actual).toContain('输出漏掉了故事线结构')
+    const content = calls++ === 0 ? raw : JSON.stringify({ storyArcs: [arc] })
+    return route.fulfill({ json: { choices: [{ message: { content }, finish_reason: 'stop' }], usage: { prompt_tokens: 129, completion_tokens: 98, total_tokens: 227 } } })
+  })
+  await openHome(page)
+  const { projectId } = await createFixture(page, 'independent-work', '节点故事线和已确认故事核心')
+  const fixture = await page.evaluate(async projectId => {
+    const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+    const { useNodeFlowStore } = await load<typeof import('../../src/stores/node-flow')>('/storyforge/src/stores/node-flow.ts')
+    const { useAIConfigStore } = await load<typeof import('../../src/stores/ai-config')>('/storyforge/src/stores/ai-config.ts')
+    const { adopt } = await load<typeof import('../../src/lib/registry/adopt')>('/storyforge/src/lib/registry/adopt.ts')
+    const { resolveScopeLike } = await load<typeof import('../../src/lib/workspace/scope')>('/storyforge/src/lib/workspace/scope.ts')
+    const { AUTHORING_NODE_BY_ID, instantiateAuthoringNode } = await load<typeof import('../../src/lib/node-authoring/catalog')>('/storyforge/src/lib/node-authoring/catalog.ts')
+    const { emptyAuthoringGraph } = await load<typeof import('../../src/lib/node-authoring/contracts')>('/storyforge/src/lib/node-authoring/contracts.ts')
+    const scope = await resolveScopeLike(projectId)
+    const core = await adopt({ projectId, scope, target: 'storyCores', mode: 'replace',
+      data: { theme: '航线由最了解这片海的人共同决定', mainPlot: '领航员和守灯人接到外海的一封来信。' } })
+    useAIConfigStore.getState().setCreativeQualityMode('balanced')
+    const node = instantiateAuthoringNode(AUTHORING_NODE_BY_ID.get('continuity.storyline')!, 0, 'native-continuity-storyline')
+    node.config.request = '编排雾夜归港的主线，逐段给出明确事件。'
+    const other = instantiateAuthoringNode(AUTHORING_NODE_BY_ID.get('story.arc')!, 1, 'native-story-design-arc')
+    const flowId = await useNodeFlowStore.getState().createFlow(scope, null, { graph: { ...emptyAuthoringGraph(), nodes: [node, other] } })
+    return { flowId, nodeId: node.id, otherId: other.id, coreId: core.written[0].id, workId: scope.workId }
+  }, projectId)
+  await page.goto('./home/settings?project=' + projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const approve = () => page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' }).getByRole('button', { name: '确认执行', exact: true }).click()
+  const { flowId, nodeId } = fixture
+  try {
+    const flow = ((await invoke(client, 'node_flow_list')).result?.flows as { flowId: number; expectedRevision: string }[]).find(item => item.flowId === flowId)!
+    const choice = { flowId, expectedRevision: flow.expectedRevision, targetNodeId: nodeId }
+    for (const targetNodeId of [nodeId, fixture.otherId]) {
+      expect((await invoke(client, 'node_run_plan', { ...choice, targetNodeId })).result)
+        .toMatchObject({ authorizedModelExecution: true, estimatedMaxAiCalls: 2, modelNodes: [targetNodeId] })
+    }
+    const plan = await invoke(client, 'node_run_plan', choice)
+    const starting = await invoke(client, 'node_run_model_start', { ...choice, planHash: plan.result?.planHash, requestKey: 'run-native-story-arc-with-one-authorized-repair' })
+    expect(starting.state, JSON.stringify(starting)).toBe('awaiting_author')
+    expect(calls).toBe(0)
+    await approve()
+    const run = await waitForOperation(client, starting.operationId!, 'candidate_ready')
+    const runRef = { flowId, runId: run.result?.runId, expectedRevision: run.result?.expectedRevision }
+    const reply = await invoke(client, 'node_run_read', { ...runRef, part: 'results', requestKey: 'read-native-story-arc-original-and-its-repair' })
+    expect(reply.state).toBe('awaiting_author')
+    await approve()
+    const results = await waitForOperation(client, reply.operationId!, 'completed')
+    const original = JSON.parse((await readMcpAttachment(client, results.result?.attachment as McpTestAttachment)).toString('utf8'))[nodeId]
+    expect(original.creativeArtifacts[0]).toMatchObject({ status: 'ready', originalText: raw,
+      callEvidence: [{ purpose: 'generate' }, { purpose: 'repair' }] })
+    const nodeRef = { ...runRef, nodeId }
+    const saved = (await invoke(client, 'node_candidate_get', nodeRef)).result!
+    expect(saved).toMatchObject({ storyArc: true, status: 'candidate' })
+    const arcs = async () => (await invoke(client, 'story_arc_list')).result?.arcs
+    expect(await arcs()).toEqual([])
+    const adoption = (requestKey: string) => invoke(client, 'node_candidate_decide', { ...nodeRef, candidateHash: saved.candidateHash, decision: 'adopt', requestKey })
+    const failing = await adoption('rollback-the-whole-native-story-arc-decision-without-receipt')
+    expect(failing.state, JSON.stringify(failing)).toBe('awaiting_author')
+    await page.evaluate(async nodeId => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const fail = (changes: { authorEditReceipt?: { nodeCandidateChange?: { nodeId: string; storyArcIds?: number[] } } }) => {
+        if (changes.authorEditReceipt?.nodeCandidateChange?.nodeId !== nodeId || !changes.authorEditReceipt.nodeCandidateChange.storyArcIds?.length) return
+        db.snapshots.hook('updating').unsubscribe(fail)
+        throw new Error('isolated failure of native story arc receipt')
+      }
+      db.snapshots.hook('updating', fail)
+    }, nodeId)
+    await approve()
+    await waitForOperation(client, failing.operationId!, 'needs_verification')
+    expect(await arcs()).toEqual([])
+    const accepting = await adoption('author-adopts-native-storyline-and-three-stages')
+    expect(accepting.state).toBe('awaiting_author')
+    await approve()
+    const status = () => invoke(client, 'operation_get', { operationId: accepting.operationId })
+    await expect.poll(async () => (await status()).state, { timeout: 10_000 }).toMatch(/^(committed|needs_verification|conflict|failed)$/)
+    const final = await status()
+    expect(final.state, JSON.stringify(final)).toBe('committed')
+    expect(final.result).toMatchObject({ flowId, nodeId, storyArcIds: [expect.any(Number)], canonReceipt: { target: 'storyArcs' } })
+    const written = await page.evaluate(async id => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      return db.storyArcs.get(id)
+    }, (final.result?.storyArcIds as number[])[0])
+    expect(written).toMatchObject({ name: arc.name, type: 'main', workId: fixture.workId, sourceStoryCoreId: fixture.coreId,
+      sourceStoryCoreHash: expect.any(String) })
+    expect(JSON.parse(written!.stages)).toMatchObject(arc.stages)
+    expect(await arcs()).toHaveLength(1)
+    await simulateMcpReplyLoss(page, accepting.operationId!)
+    expect((await waitForOperation(client, accepting.operationId!, 'committed')).result).toEqual(final.result)
+    expect(calls).toBe(2)
+  } finally { await client.close() }
+})
+
 test('MCP binds native registered sources and exact fields to one scoped node run', async ({ page }) => {
   test.setTimeout(80_000)
   await openHome(page)
