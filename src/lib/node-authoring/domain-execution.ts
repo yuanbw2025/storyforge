@@ -3,6 +3,7 @@ import { modelDispatchWasCancelledV1, ModelDispatchGuardRejectedV1 } from '../ai
 import { chat, resolveRequestConfig, type ChatResult } from '../ai/client'
 import {
   adoptCharacterCopilotCandidate,
+  characterProfileModelRouteV1,
   parseCharacterCandidateDraft,
   prepareCharacterCopilot,
 } from '../agent/character-copilot'
@@ -490,6 +491,8 @@ async function executeCharacter(input: DomainExecutionInput): Promise<DomainExec
   const scope = await resolveDomainScope(input)
   const supplementalContext = nonControlInput(input.inputs)
   const budget = contextBudget(input.node, input.inputs, 28_500)
+  const authorize = input.authorizeFieldDispatch
+  let variantIndex = 0
   const prepared = await prepareCharacterCopilot({
     projectId: input.projectId,
     scope,
@@ -502,6 +505,7 @@ async function executeCharacter(input: DomainExecutionInput): Promise<DomainExec
     generationOverrides: generationOverrides(input.node, input.inputs),
     signal: input.signal,
     beforeModelDispatch: input.assertResumeSourcesCurrent,
+    authorizeModelDispatch: authorize && (config => authorize(config, variantIndex)),
   })
   const binding = await readAuthoringCanonBinding({
     node: input.node,
@@ -511,7 +515,7 @@ async function executeCharacter(input: DomainExecutionInput): Promise<DomainExec
     contextBudget: typeof input.node.config.contextBudget === 'number' ? input.node.config.contextBudget : undefined,
   })
   const variants: string[] = []
-  for (let index = 0; index < generationCount(input.node, input.inputs); index += 1) {
+  for (; variantIndex < generationCount(input.node, input.inputs); variantIndex += 1) {
     if (input.assertResumeSourcesCurrent) await input.assertResumeSourcesCurrent()
     const candidate = await prepared.node.run(prepared.prepared.messages)
     variants.push(JSON.stringify(candidate, null, 2))
@@ -525,6 +529,11 @@ async function executeCharacter(input: DomainExecutionInput): Promise<DomainExec
     sourceEvidence: binding,
     domain: { kind: 'character', rosterSnapshot: prepared.snapshot.serialized },
   }
+}
+
+export function characterProfileAuthoringModelRouteV1(projectId: number, node: AuthoringNodeInstance, inputs: AuthoringInputEnvelope[]) {
+  return characterProfileModelRouteV1({ projectId, routingCategory: AUTHORING_NODE_BY_ID.get(node.templateId)?.promptModuleKey,
+    generationOverrides: generationOverrides(node, inputs) })
 }
 
 async function executeOutline(input: DomainExecutionInput): Promise<DomainExecutionResult> {

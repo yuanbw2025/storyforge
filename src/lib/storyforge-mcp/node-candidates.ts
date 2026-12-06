@@ -1,13 +1,16 @@
 import Dexie, { type Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
+import { useCharacterStore } from '../../stores/character'
+import { adoptCharacterCopilotCandidate, assertCharacterCopilotRosterV1, CharacterCopilotDuplicateError, CharacterCopilotStaleError,
+  parseCharacterCandidateDraft, readCharacterRosterSnapshot } from '../agent/character-copilot'
 import { adoptRestoredCharacterSupplementCandidateV1, CharacterSupplementCopilotStaleError, parseCharacterSupplementCandidateDraftV1,
   readCharacterSupplementTargetV1 } from '../agent/character-supplement-copilot'
 import { readQualityRevisionRunV1 } from '../agent/run/quality-revision-durable'
 import { hashCanonicalValue, hashCanonicalValueInTransactionV1 as hashTransaction } from '../agent/run/hash'
 import { db } from '../db/schema'
 import { adoptAuthoringCandidate, authoringExecutionGraphHash, editableAuthoringDraftNodeV1, fieldProducerNodeV1, readAuthoringRunCandidate, recordQualityAuthoringNodeDecisionV1,
-  recordCharacterSupplementAuthoringNodeAdoptionV1, recordRelationshipAuthoringNodeDecisionV1, reviseAuthoringCandidate, withAuthoringExecutionOwner,
+  recordCharacterSupplementAuthoringNodeAdoptionV1, recordNewCharacterAuthoringNodeAdoptionV1, recordRelationshipAuthoringNodeDecisionV1, reviseAuthoringCandidate, withAuthoringExecutionOwner,
   type NodeCandidateWriteAuthority } from '../node-authoring/executor'
 import { authoringExecutionSubgraph } from '../node-authoring/graph'
 import { parseAuthoringGraph } from '../node-authoring/graph-codec'
@@ -39,6 +42,7 @@ export async function getMcpNodeCandidate(owner: Owner, input: Get) {
     variantCount: candidate.variants?.length ?? 0, canonReceipt: candidate.canonReceipt ?? null, fieldProducer: fieldProducerNodeV1(node),
     ...(!candidate.domain && editableAuthoringDraftNodeV1(node) && { editableDraft: true }),
     ...(candidate.domain?.kind === 'character-supplement' && { characterDimensions: candidate.domain.snapshot.request }),
+    ...(candidate.domain?.kind === 'character' && { characterProfile: true }),
     ...(candidate.domain?.kind === 'character-relation' && { relationshipCandidate: { runId: candidate.domain.producerRunId,
       candidateHash: candidate.domain.candidateHash } }),
     ...(candidate.domain?.kind === 'quality-revision' && { qualityRevision: true }) }
@@ -61,12 +65,28 @@ export async function previewMcpNodeCandidateChange(owner: Owner, input: Revise 
   }
   if (row.status === 'running' || candidate.status === 'rejected' || (candidate.status === 'adopted' && !resume)) throw changed()
   if ('decision' in input && (domain?.kind === 'quality-revision' || domain?.kind === 'character-relation'
-    || domain?.kind === 'character-supplement' && input.decision === 'adopt')) {
+    || (domain?.kind === 'character-supplement' || domain?.kind === 'character') && input.decision === 'adopt')) {
     const original = parseAuthoringGraph(row.graphSnapshotJson ?? flow.graphJson)
     const graph = parseAuthoringGraph(flow.graphJson)
     if (authoringExecutionGraphHash(authoringExecutionSubgraph(original, node.id)) !== authoringExecutionGraphHash(authoringExecutionSubgraph(graph, node.id))) {
       throw changed()
     }
+  }
+  if ('decision' in input && input.decision === 'adopt' && domain?.kind === 'character') {
+    let profile: ReturnType<typeof parseCharacterCandidateDraft>
+    try { profile = parseCharacterCandidateDraft(candidate.output) }
+    catch (error) {
+      throw new McpActionError('invalid_input', error instanceof Error ? error.message : 'Review the exact native character profile.')
+    }
+    const worldGroupId = flow.worldGroupId ?? null
+    const snapshot = { serialized: domain.rosterSnapshot, visibleNames: [] }
+    const roster = await readCharacterRosterSnapshot(owner.scope.projectId, worldGroupId, owner.scope)
+    try { assertCharacterCopilotRosterV1(roster, snapshot, profile) }
+    catch (error) { characterProfileDecisionError(error) }
+    const profileDecision = { candidate: profile, worldGroupId, snapshot }
+    const review: NodeFlowReview = { label: profile.name, action: 'adopt', after: profile }
+    return { current, action: input.decision, review, profileDecision,
+      approvalHash: await hashCanonicalValue({ revision: input.expectedRevision, flow, decision: profileDecision }) }
   }
   if ('decision' in input && input.decision === 'adopt' && domain?.kind === 'character-supplement') {
     const { request } = domain.snapshot
@@ -121,7 +141,8 @@ export async function previewMcpNodeCandidateChange(owner: Owner, input: Revise 
     return { current, action: input.decision, review, qualityDecision: decision,
       approvalHash: await hashCanonicalValue({ revision: input.expectedRevision, flow, decision }) }
   }
-  if (!current.summary.fieldProducer && !current.summary.characterDimensions && (!current.summary.editableDraft || ('decision' in input && input.decision === 'adopt'))) {
+  if (!current.summary.fieldProducer && !current.summary.characterDimensions && !current.summary.characterProfile
+    && (!current.summary.editableDraft || ('decision' in input && input.decision === 'adopt'))) {
     throw new McpActionError('conflict', 'Select a candidate that supports this native action.')
   }
   const action: 'adopt' | 'reject' | 'revise' = 'decision' in input ? input.decision : 'revise'
@@ -166,11 +187,16 @@ async function readApprovedNodeDecision(transaction: Transaction, input: Revise 
   return { flow, run }
 }
 
-function describeNodeDecision(saved: NodeRunRecord, input: Revise | Decide, decision: Decide['decision']) {
+function describeNodeDecision(saved: NodeRunRecord, input: Revise | Decide, decision: Decide['decision'], characterId?: number) {
   const actual = readAuthoringRunCandidate(saved, input.nodeId)
   if (!actual || (decision === 'adopt' ? actual.status !== 'adopted' || !actual.canonReceipt : actual.status !== 'rejected')) throw changed()
   return { postStateHash: hashTransaction(saved), nodeCandidateChange: { flowId: input.flowId, runId: input.runId, nodeId: input.nodeId,
-    action: decision, candidateHash: hashTransaction(actual), canonReceipt: actual.canonReceipt } }
+    action: decision, candidateHash: hashTransaction(actual), canonReceipt: actual.canonReceipt, ...(characterId && { characterId }) } }
+}
+
+function characterProfileDecisionError(error: unknown): never {
+  if (error instanceof CharacterCopilotDuplicateError || error instanceof CharacterCopilotStaleError) throw new McpActionError('conflict', error.message)
+  throw error
 }
 
 async function applyRelationshipNodeDecision(owner: Owner, auth: McpAuthorization, input: Revise | Decide, operationId: string,
@@ -208,6 +234,31 @@ export async function applyMcpNodeCandidateChange(owner: Owner, auth: McpAuthori
   if (preview.approvalHash !== approvalHash) throw changed()
   if (preview.relationshipDecision) return applyRelationshipNodeDecision(owner, auth, input, operationId, approvalHash, preview.relationshipDecision)
   const { scope } = owner
+  if (preview.profileDecision) {
+    const decision = preview.profileDecision
+    const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, '采纳节点角色主档前', 'manual', owner.project.workspaceUid,
+      { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
+    await withAuthoringExecutionOwner(input.flowId, () => adoptCharacterCopilotCandidate({ projectId: scope.projectId, scope, ...decision,
+      authority: {
+        tables: [db.nodeRuns, db.nodeFlows, db.snapshots],
+        async assertCurrent(transaction) {
+          guardMcpTransaction(auth, transaction)
+          await assertWorkspaceCommitAuthority(auth, transaction)
+          await readApprovedNodeDecision(transaction, input, decision, approvalHash)
+        },
+        async record(character, adopted, transaction) {
+          const { flow, run } = await readApprovedNodeDecision(transaction, input, decision, approvalHash)
+          const saved = await recordNewCharacterAuthoringNodeAdoptionV1({ scope, flow, run, nodeId: input.nodeId, character, adopted, transaction })
+          await writeMcpSnapshotEditReceipt(owner, auth, snapshotId, { operationId, changedRecords: 2, changeCount: 1,
+            ...describeNodeDecision(saved, input, 'adopt', character.id) }, transaction)
+        },
+      },
+    })).catch(characterProfileDecisionError)
+    await useCharacterStore.getState().loadAll(scope)
+    const result = await recoverMcpNodeCandidateChange(owner, operationId)
+    if (!result) throw new Error('The original new character and node adoption could not be verified.')
+    return result
+  }
   if (preview.dimensionDecision) {
     const decision = preview.dimensionDecision
     const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, '采纳节点角色维度前', 'manual', owner.project.workspaceUid,

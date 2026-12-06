@@ -867,7 +867,11 @@ export function fieldProducerNodeV1(node: AuthoringNodeInstance): boolean {
 export function supportsAuthoringModelApprovalV1(node: AuthoringNodeInstance): boolean {
   return fieldProducerNodeV1(node) || node.templateId === 'character.relation'
     || node.templateId === 'chapter.quality-review' || node.templateId === 'chapter.quality-revision' || node.templateId === 'processor.free-generation'
-    || characterSupplementAuthoringNodeV1(node)
+    || characterSupplementAuthoringNodeV1(node) || characterProfileAuthoringNodeV1(node)
+}
+
+export function characterProfileAuthoringNodeV1(node: AuthoringNodeInstance): boolean {
+  return !node.disabled && node.binding?.mode !== 'live' && node.templateId === 'character.profile'
 }
 
 export function characterSupplementAuthoringNodeV1(node: AuthoringNodeInstance): boolean {
@@ -1174,7 +1178,8 @@ async function reviseIdleAuthoringCandidate(input: Parameters<typeof reviseAutho
   const frozen = parseRunMaps(original).candidates[input.nodeId]
   const originalNode = parseAuthoringGraph(original.graphSnapshotJson ?? flow.graphJson).nodes.find(row => row.id === input.nodeId)
   if (input.authority && (!originalNode || !(fieldProducerNodeV1(originalNode) || (editableAuthoringDraftNodeV1(originalNode) && !frozen?.domain)
-    || (characterSupplementAuthoringNodeV1(originalNode) && frozen?.domain?.kind === 'character-supplement')))) {
+    || (characterSupplementAuthoringNodeV1(originalNode) && frozen?.domain?.kind === 'character-supplement')
+    || (characterProfileAuthoringNodeV1(originalNode) && frozen?.domain?.kind === 'character')))) {
     throw new Error('所选授权需要正式字段或支持修改的原生草稿节点。')
   }
   let fieldRead: FieldPrefixReadV1 | null = null
@@ -1326,6 +1331,20 @@ export async function recordRelationshipAuthoringNodeDecisionV1(input: { scope: 
   const canonReceipt = await captureAuthoringCanonReceipt({ scope, target: 'characterRelations', beforeIds: new Set(),
     result: change.adopted, output: candidate.output, graph, nodeId, verifiedRows: change.rows.map(row => ({ ...row })) })
   if (!canonReceipt) throw new Error('未能回读原候选采纳的角色关系记录。')
+  return recordAdoptedAuthoringCandidate({ scope, flow, runId: run.id, nodeId, output: candidate.output, canonReceipt, transaction })
+}
+
+export async function recordNewCharacterAuthoringNodeAdoptionV1(input: { scope: WorkspaceScope; flow: NodeFlow; run: NodeRunRecord;
+  nodeId: string; character: Character; adopted: AdoptResult; transaction: Transaction }) {
+  const { scope, flow, run, nodeId, character, adopted, transaction } = input
+  const candidate = readAuthoringRunCandidate(run, nodeId)
+  if (run.id == null || run.status === 'running' || candidate?.status === 'adopted' || candidate?.status === 'rejected'
+    || candidate?.domain?.kind !== 'character' || character.id == null || !adopted.written.some(row => row.id === character.id)) {
+    throw new Error('原角色候选或新增主档已变化。')
+  }
+  const canonReceipt = await captureAuthoringCanonReceipt({ scope, target: 'characters', beforeIds: new Set(), result: adopted,
+    graph: parseAuthoringGraph(run.graphSnapshotJson ?? flow.graphJson), nodeId, output: candidate.output, verifiedRows: [{ ...character }] })
+  if (!canonReceipt) throw new Error('未能回读原角色候选采纳后的主档凭据。')
   return recordAdoptedAuthoringCandidate({ scope, flow, runId: run.id, nodeId, output: candidate.output, canonReceipt, transaction })
 }
 
@@ -1649,7 +1668,8 @@ async function runOwnedAuthoringGraph(input: Parameters<typeof runAuthoringGraph
       return { run: failed, snapshots, candidates }
     }
     const priorSnapshot = snapshots[node.id]
-    const guardedDraft = node.templateId === 'processor.free-generation' || characterSupplementAuthoringNodeV1(node) ? assertMayPersist : undefined
+    const guardedDraft = node.templateId === 'processor.free-generation' || characterSupplementAuthoringNodeV1(node)
+      || characterProfileAuthoringNodeV1(node) ? assertMayPersist : undefined
     snapshots[node.id] = {
       nodeId: node.id,
       nodeTitle: node.title,

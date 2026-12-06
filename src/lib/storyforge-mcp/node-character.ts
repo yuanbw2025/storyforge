@@ -1,5 +1,6 @@
 import type { Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
+import { readCharacterRosterSnapshot } from '../agent/character-copilot'
 import { readCharacterSupplementTargetV1 } from '../agent/character-supplement-copilot'
 import { hashCanonicalValueInTransactionV1 as hash } from '../agent/run/hash'
 import { captureWorkspaceContentRevisionV1 } from '../authoring/content-revision'
@@ -80,4 +81,14 @@ export async function describeMcpCharacterDimensionModelSource(scope: WorkspaceS
   ])
   return { characterId, worldGroupId, characterName: character.name, fieldKey: dimension.key, fieldLabel: dimension.label,
     expectedRevision: hash({ scope, worldGroupId, character, revision: revision.vectorHash }) }
+}
+
+export async function describeMcpCharacterProfileModelSource(scope: WorkspaceScope, worldGroupId: number | null) {
+  const project = await db.projects.get(scope.projectId)
+  if (!project || project.enableMultiWorld && worldGroupId === null) throw mcpUnavailable()
+  const [roster, revision] = await Promise.all([
+    readCharacterRosterSnapshot(scope.projectId, worldGroupId, scope), captureWorkspaceContentRevisionV1({ scope, worldGroupId }),
+  ])
+  return { worldGroupId, characterCount: roster.visibleNames.length,
+    expectedRevision: hash({ scope, worldGroupId, roster: roster.serialized, revision: revision.vectorHash }) }
 }

@@ -96,6 +96,7 @@ interface CallerOwnedAdoptionV1 {
   bindImpactTimelineTransaction?: true
   bindCharacterRelationshipsTransaction?: true
   bindCharacterSupplementTransaction?: true
+  bindNewCharacterTransaction?: true
   bindChapterContentTransaction?: true
   bindInspirationTransaction?: 'workspace' | 'adoption'
   bindCreativeRulesTransaction?: true
@@ -103,7 +104,7 @@ interface CallerOwnedAdoptionV1 {
 }
 
 const hasBoundRecordReads = (owner?: CallerOwnedAdoptionV1) => owner?.bindOutlineTransaction || owner?.bindImpactTimelineTransaction
-  || owner?.bindCharacterRelationshipsTransaction || owner?.bindCharacterSupplementTransaction || owner?.bindChapterContentTransaction
+  || owner?.bindCharacterRelationshipsTransaction || owner?.bindCharacterSupplementTransaction || owner?.bindNewCharacterTransaction || owner?.bindChapterContentTransaction
   || owner?.bindInspirationTransaction || owner?.bindCreativeRulesTransaction || owner?.bindChatPlanTransaction
 
 function assertCallerAdoptionTransaction(owner: CallerOwnedAdoptionV1 | undefined, tables: readonly Table[] = [], requireAmbient = true) {
@@ -185,8 +186,15 @@ export async function adopt(input: AdoptWorldHistoryAnalysisInputV1 | AdoptInput
     || input.mode !== 'merge-diffs' || Array.isArray(input.data) || !Object.keys(input.data).length
     || Object.keys(input.data).some(field => !CHARACTER_DIMENSIONS.some(dimension => dimension.key === field))
     || owner.bindOutlineTransaction || owner.bindImpactTimelineTransaction || owner.bindCharacterRelationshipsTransaction
-    || owner.bindChapterContentTransaction || owner.bindInspirationTransaction || owner.bindCreativeRulesTransaction || owner.bindChatPlanTransaction)) {
+    || owner.bindNewCharacterTransaction || owner.bindChapterContentTransaction || owner.bindInspirationTransaction || owner.bindCreativeRulesTransaction
+    || owner.bindChatPlanTransaction)) {
     throw new Error('[adopt] 原事务的角色补全只允许更新获准角色的登记维度。')
+  }
+  if (owner?.bindNewCharacterTransaction && (input.target !== 'characters' || !input.scope || input.recordId != null
+    || input.mode !== 'add' || Array.isArray(input.data) || input.data.isCrossWorld !== false
+    || owner.bindOutlineTransaction || owner.bindImpactTimelineTransaction || owner.bindCharacterRelationshipsTransaction || owner.bindCharacterSupplementTransaction
+    || owner.bindChapterContentTransaction || owner.bindInspirationTransaction || owner.bindCreativeRulesTransaction || owner.bindChatPlanTransaction)) {
+    throw new Error('[adopt] 原事务只允许向已核对的 World 新增一条角色主档。')
   }
   const boundChapterContent = owner?.bindChapterContentTransaction && input.target === 'chapters' && input.scope
     && input.recordId != null && input.mode === 'replace' && input.compareAndSet?.kind === 'chapter-source-text-hash'
@@ -1026,7 +1034,8 @@ async function adoptCollection(
     const written = updated
     if (written) {
       await awaitCallerAdoptionRead(owner, () => refreshCanonSourceAfterWrite(input.target, input.projectId, written.id, written.fields,
-        owner?.bindCharacterRelationshipsTransaction || owner?.bindInspirationTransaction === 'adoption' ? owner.transaction : undefined))
+        owner?.bindCharacterRelationshipsTransaction || owner?.bindNewCharacterTransaction || owner?.bindInspirationTransaction === 'adoption'
+          ? owner.transaction : undefined))
     }
   }
   return result
