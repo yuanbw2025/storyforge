@@ -437,6 +437,7 @@ interface PendingRequest {
   locationExtraction?: LocationExtractionConsent
   screenplay?: AdaptationActionConsent
   screenplayReviewHash?: string
+  adaptationReopenReviewHash?: string
   proseApprovalHash?: string
   selectionEditApprovalHash?: string
   factApprovalHash?: string
@@ -3579,6 +3580,11 @@ export class McpApplication {
       const result = await recoverMcpScreenplaySceneEdit(await readAuthorizedWorkspace(this.auth), row.id)
       if (result) return { state: 'committed', result, operationId: row.id }
     }
+    if (row.name === 'storyforge_adaptation_reopen') {
+      const { recoverMcpAdaptationReopen } = await import('./adaptation-reopen')
+      const result = await recoverMcpAdaptationReopen(await readAuthorizedWorkspace(this.auth), row.id)
+      if (result) return { state: 'committed', result, operationId: row.id }
+    }
     if (row.name === 'storyforge_motion_episode_set' || row.name === 'storyforge_motion_prompt_pack_compile') {
       const api = await import('./motion')
       const recover = row.name === 'storyforge_motion_episode_set' ? api.recoverMcpMotionEpisode : api.recoverMcpMotionPack
@@ -6046,6 +6052,15 @@ export class McpApplication {
       const { root, labels } = await checkMcpAdaptationRead(await readAuthorizedWorkspace(this.auth), command.args)
       pending.adaptation = { medium: root.medium, hash: root.activeSourceManifestHash, labels, unitCount: labels.length }
     }
+    if (command.name === 'storyforge_adaptation_reopen') {
+      const { prepareMcpAdaptationReopen } = await import('./adaptation-reopen')
+      const { root, releases, reviewHash } = await prepareMcpAdaptationReopen(await readAuthorizedWorkspace(this.auth), command.args.adaptationRevision)
+      const review = { stage: 'reopen-review', manifestHash: root.activeSourceManifestHash,
+        targets: releases.map(release => 'v' + release.version + ' ' + release.label) }
+      if (root.medium === 'screenplay') pending.screenplay = review
+      else pending.comic = review
+      pending.adaptationReopenReviewHash = reviewHash
+    }
     if (command.name === 'storyforge_worldview_field_read' || command.name === 'storyforge_worldview_field_generate') {
       const api = await import('./worldview')
       const owner = await readAuthorizedWorkspace(this.auth)
@@ -7485,6 +7500,7 @@ export class McpApplication {
         || command.name === 'storyforge_comic_media_upload' || command.name === 'storyforge_comic_media_select'
         || command.name === 'storyforge_comic_start' || command.name === 'storyforge_comic_release_publish'
         || command.name === 'storyforge_screenplay_start'
+        || command.name === 'storyforge_adaptation_reopen'
         || command.name === 'storyforge_screenplay_scene_edit'
         || command.name === 'storyforge_screenplay_scene_status' || command.name === 'storyforge_screenplay_release_publish'
         || command.name === 'storyforge_motion_episode_set' || command.name === 'storyforge_motion_prompt_pack_compile'
@@ -9772,6 +9788,11 @@ export class McpApplication {
       if (!row.nativeAdaptationWorkCode) throw mcpUnavailable()
       const { createMcpAdaptation } = await import('./adaptation')
       return { state: 'committed', result: await createMcpAdaptation(owner, this.auth, row.nativeAdaptationWorkCode, command.args) }
+    }
+    if (command.name === 'storyforge_adaptation_reopen') {
+      const { reopenMcpAdaptation } = await import('./adaptation-reopen')
+      if (!pending.adaptationReopenReviewHash) throw mcpUnavailable()
+      return { state: 'committed', result: await reopenMcpAdaptation(owner, this.auth, command.args.adaptationRevision, pending.adaptationReopenReviewHash, row.id) }
     }
     if (command.name === 'storyforge_adaptation_source_read') {
       const { readMcpAdaptationSource } = await import('./adaptation')

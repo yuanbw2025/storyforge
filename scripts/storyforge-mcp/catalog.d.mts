@@ -1065,6 +1065,7 @@ export interface McpToolArguments {
   storyforge_adaptation_source_preview: { selection: AdaptationSourceSelectionV1 }
   storyforge_adaptation_create: RequestKey & { sourceHash: string; selection: AdaptationSourceSelectionV1; target: AdaptationTarget; title: string }
   storyforge_adaptation_get: { offset?: number }
+  storyforge_adaptation_reopen: RequestKey & { adaptationRevision: number }
   storyforge_adaptation_source_read: RequestKey & { manifestVersion: number; manifestHash: string; sourceUnitKeys: string[] }
   storyforge_product_catalog_list: Record<string, never>
   storyforge_product_production_source_list: { productType: StudioProduct; offset?: number }

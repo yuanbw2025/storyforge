@@ -118,6 +118,8 @@ export interface SnapshotAuthorEditReceiptV1 {
       status: ScreenplaySceneStatus; location: string }[];
     deletedSceneIds: number[]; changedCardIds: number[]; deletedCardIds: number[]; deletedReviewIssueIds: number[] }
   screenplayRelease?: { releaseId: number; previewHash: string; releaseHash: string }
+  adaptationReopen?: { adaptationId: number; adaptationRevision: number; state: 'review'; workStatus: 'ongoing';
+    releases: { releaseId: number; version: number; label: string; releaseHash: string }[] }
   motionDramaEpisode?: { productionId: number; episodeNumber: number; revision: number }
   motionDramaPack?: { packId: number; episodeNumber: number; contentHash: string }
   motionDramaRelease?: { releaseId: number; previewHash: string; releaseHash: string }

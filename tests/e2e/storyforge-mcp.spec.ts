@@ -6170,6 +6170,7 @@ test('MCP uses the original screenplay pipeline from frozen source through two r
     await simulateMcpReplyLoss(page, publish.operationId!)
     expect((await waitForOperation(client, publish.operationId!, 'committed')).result).toEqual(released.result)
     expect((await invoke(client, 'work_release_list')).result?.releases).toEqual([expect.objectContaining({ label: '试读发行稿', releaseHash: released.result?.releaseHash })])
+    let originalFountain: Buffer | undefined
     for (const format of ['fountain', 'fdx', 'print-html']) {
       const file = await invoke(client, 'work_release_export', {
         requestKey: 'screenplay-native-export-' + format, releaseId: released.result?.releaseId, releaseHash: released.result?.releaseHash, format,
@@ -6179,7 +6180,51 @@ test('MCP uses the original screenplay pipeline from frozen source through two r
       const exported = await waitForOperation(client, file.operationId!, 'completed')
       const bytes = await readMcpAttachment(client, exported.result?.attachment as McpTestAttachment)
       expect(bytes.toString('utf8')).toContain(revisedLine)
+      if (format === 'fountain') originalFountain = bytes
     }
+    const completed = await status()
+    expect(completed.state).toBe('complete')
+    expect((await invoke(client, 'adaptation_reopen', { requestKey: 'screenplay-stale-reopen', adaptationRevision: ready.revision })).state).toBe('conflict')
+    const reopen = (requestKey: string) => invoke(client, 'adaptation_reopen', { requestKey, adaptationRevision: completed.revision })
+    const interrupted = await reopen('screenplay-reopen-interrupted')
+    expect(interrupted.state).toBe('awaiting_author')
+    await expect(dialog.getByText(/试读发行稿/)).toBeVisible()
+    await page.evaluate(async () => {
+      const dbPath = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+      const fail = (changes: Record<string, unknown>) => {
+        if (!(changes.authorEditReceipt as { adaptationReopen?: unknown } | undefined)?.adaptationReopen) return
+        db.snapshots.hook('updating').unsubscribe(fail)
+        throw Error('Fixture could not save the adaptation review receipt.')
+      }
+      db.snapshots.hook('updating').subscribe(fail)
+    })
+    await approve()
+    await waitForOperation(client, interrupted.operationId!, 'needs_verification')
+    expect(await status()).toMatchObject({ state: 'complete', revision: completed.revision })
+    const reopened = await reopen('screenplay-reopen-completed-draft')
+    expect(reopened.state).toBe('awaiting_author')
+    await approve()
+    const opened = await waitForOperation(client, reopened.operationId!, 'committed')
+    expect(opened.result).toMatchObject({ state: 'review', workStatus: 'ongoing', snapshotId: expect.any(Number),
+      releases: [{ releaseId: released.result?.releaseId, releaseHash: released.result?.releaseHash }] })
+    await simulateMcpReplyLoss(page, reopened.operationId!)
+    expect((await waitForOperation(client, reopened.operationId!, 'committed')).result).toEqual(opened.result)
+    const afterReopen = await status()
+    expect(afterReopen).toMatchObject({ state: 'review', revision: opened.result?.adaptationRevision })
+    const sceneToAmend = (afterReopen.scenes as { sceneId: number; revision: number }[])[0]
+    const amend = await invoke(client, 'screenplay_scene_edit', { requestKey: 'amend-reopened-screenplay', adaptationRevision: afterReopen.revision,
+      manifestHash: afterReopen.manifestHash, change: { kind: 'save', sceneId: sceneToAmend.sceneId, revision: sceneToAmend.revision,
+        patch: { location: '重开后修改的场景地点' } } })
+    expect(amend.state).toBe('awaiting_author')
+    await approve()
+    await waitForOperation(client, amend.operationId!, 'committed')
+    const oldVersion = await invoke(client, 'work_release_export', { requestKey: 'screenplay-export-frozen-after-new-edit',
+      releaseId: released.result?.releaseId, releaseHash: released.result?.releaseHash, format: 'fountain' })
+    expect(oldVersion.state).toBe('awaiting_author')
+    await approve()
+    const oldFile = await waitForOperation(client, oldVersion.operationId!, 'completed')
+    expect(await readMcpAttachment(client, oldFile.result?.attachment as McpTestAttachment)).toEqual(originalFountain)
     const sourceFacts = await page.evaluate(async workId => {
       const dbPath = '/storyforge/src/lib/db/schema.ts'
       const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
@@ -6518,6 +6563,18 @@ test('MCP confirms native comic stage candidates and preserves the original mode
     }, seeded)
     expect(sources.manuscript).toContain('雨夜，林岚赶到旧车站。')
     expect(sources.adopted).toContain('风雨中，林岚赶到旧车站。')
+    const completed = (await invoke(client, 'comic_status')).result!
+    expect(completed.state).toBe('complete')
+    const reopened = await invoke(client, 'adaptation_reopen', { requestKey: 'comic-reopen-visual-release', adaptationRevision: completed.revision })
+    expect(reopened.state).toBe('awaiting_author')
+    await expect(dialog.getByText(/旧车站视觉验收稿/)).toBeVisible()
+    await approveButton.click()
+    const opened = await waitForOperation(client, reopened.operationId!, 'committed')
+    expect(opened.result).toMatchObject({ state: 'review', workStatus: 'ongoing', releases: [
+      { releaseId: release.result?.releaseId, releaseHash: release.result?.releaseHash },
+    ] })
+    expect((await invoke(client, 'comic_status')).result).toMatchObject({ state: 'review', revision: opened.result?.adaptationRevision })
+    expect((await invoke(client, 'work_release_list')).result?.releases).toEqual([expect.objectContaining({ releaseHash: release.result?.releaseHash })])
   } finally { await client.close() }
 })
 
