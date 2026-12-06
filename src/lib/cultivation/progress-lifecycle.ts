@@ -70,20 +70,16 @@ export async function detachCultivationProgressSystems(
 ): Promise<void> {
   if (!systemIds.size) return
   const table = cultivationLifecycleTableV1(db.cultivationProgress, transaction)
-  const rows = await table.where('projectId').equals(projectId).toArray()
-  for (const row of rows) {
-    if (
-      row.id == null
-      || row.cultivationSystemId == null
-      || !systemIds.has(row.cultivationSystemId)
-    ) continue
-    await table.update(row.id, {
-      cultivationSystemId: null,
-      stageId: null,
-      status: 'source-missing',
-      updatedAt: Date.now(),
-    })
+  for (const { row, patch } of await previewCultivationProgressSystemDetachesV1(projectId, systemIds, transaction)) {
+    await table.update(row.id!, { ...patch, updatedAt: Date.now() })
   }
+}
+
+export async function previewCultivationProgressSystemDetachesV1(projectId: number, systemIds: ReadonlySet<number>, transaction?: Transaction) {
+  const table = cultivationLifecycleTableV1(db.cultivationProgress, transaction)
+  const rows = await table.where('projectId').equals(projectId).toArray()
+  return rows.filter(row => row.id != null && row.cultivationSystemId != null && systemIds.has(row.cultivationSystemId))
+    .map(row => ({ table: 'cultivationProgress', row, patch: { cultivationSystemId: null, stageId: null, status: 'source-missing' as const } }))
 }
 
 /**

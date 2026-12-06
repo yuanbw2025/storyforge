@@ -1,17 +1,18 @@
-import Dexie from 'dexie'
+import Dexie, { type Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
 import { useWorldGroupStore, type WorldStructureWriteAuthority } from '../../stores/world-group'
-import { canonicalStringify, hashCanonicalValue } from '../agent/run/hash'
+import { canonicalStringify, hashCanonicalValue, hashCanonicalValueInTransactionV1 as hashTransaction } from '../agent/run/hash'
 import { db } from '../db/schema'
 import { workPath } from '../home/catalog'
-import { worldScopedTables } from '../registry/lifecycle'
+import { previewWorldGroupDeletionV1, projectScopedTables, worldScopedTables, type WorldGroupDeletionRecordV1 } from '../registry/lifecycle'
 import type { WorldGroup, WorldGroupLink } from '../types/world-group'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
-import { assertRecordInScope, readOwnedRows } from '../workspace/scope'
+import { assertLifecycleRecordInTransactionV1, assertRecordInScope, readOwnedRows, readWorkContentRevisionRowsInTransactionV1, scopeTransactionTables } from '../workspace/scope'
 import { readMcpSnapshotAuthorProof, writeMcpSnapshotEditReceipt } from './author-text'
-import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
+import { assertWorkspaceCommitAuthority, guardMcpTransaction, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
 import { assertMcpOriginalAppendOwner } from './original-import'
+import { describeMcpRegisteredCascade, verifyMcpRegisteredCascade, type McpCascadeReview } from './registered-cascade'
 
 type Owner = WorkspaceOwnershipResolution
 type Read = McpToolArguments['storyforge_world_structure_read']
@@ -36,15 +37,17 @@ export type WorldStructureReview = {
   after?: object
   endpoints?: ReturnType<typeof summarizeGroup>[]
   migration?: { table: string; count: number }[]
+  affected?: McpCascadeReview
 }
 
-async function readStructure(owner: Owner) {
+async function readStructure(owner: Owner, transaction?: Transaction) {
   if (owner.project.workspacePurpose !== 'world-engine') assertMcpOriginalAppendOwner(owner)
   const { scope } = owner
-  const [project, groups, links] = await Promise.all([
-    db.projects.get(scope.projectId),
-    readOwnedRows<WorldGroup>(scope, 'worldGroups', { owner: 'world' }),
-    readOwnedRows<WorldGroupLink>(scope, 'worldGroupLinks', { owner: 'world' }),
+  const read = <T>(name: string) => transaction ? readWorkContentRevisionRowsInTransactionV1<T>(transaction, scope, name, { owner: 'world' })
+    : readOwnedRows<T>(scope, name, { owner: 'world' })
+  const projectTable: typeof db.projects = transaction?.table(db.projects.name) ?? db.projects
+  const [project, groups, links] = await Dexie.Promise.all([
+    projectTable.get(scope.projectId), read<WorldGroup>('worldGroups'), read<WorldGroupLink>('worldGroupLinks'),
   ])
   if (!project) throw mcpUnavailable()
   return { enabled: !!project.enableMultiWorld, groups: groups.filter(hasId).sort(byId), links: links.filter(hasId).sort(byId) }
@@ -111,16 +114,26 @@ function beforeFields(row: RecordRow, fields: object) {
   return Object.fromEntries(Object.keys(fields).map(field => [field, Reflect.get(row, field)]))
 }
 
-async function reviewPlan(owner: Owner, input: Change) {
-  const structure = await readStructure(owner)
+async function reviewPlan(owner: Owner, input: Change, transaction?: Transaction) {
+  const structure = await readStructure(owner, transaction)
   const { change } = input
   const { action } = change
   const kind: Kind = action.endsWith('-link') ? 'link' : 'group'
   const previous = 'itemId' in change ? getRecord(structure, kind, change.itemId) : undefined
-  if (await hashRevision(previous ?? structure) !== input.expectedRevision) throw conflict()
+  const hash = transaction ? hashTransaction : hashRevision
+  if (await hash(previous ?? structure) !== input.expectedRevision) throw conflict()
   if (action !== 'enable' && !structure.enabled) throw invalid('Enable multi-world mode before editing groups or connections.')
   if (action === 'edit-group' && previous && isGroup(previous) && previous.type === 'primary' && change.fields.type !== undefined) {
     throw invalid('The primary group identity is fixed.')
+  }
+  let deletion: WorldGroupDeletionRecordV1[] | undefined
+  if (action === 'remove-group') {
+    if (!previous || !isGroup(previous) || previous.type === 'primary') throw invalid('The native primary World group cannot be removed.')
+    deletion = await previewWorldGroupDeletionV1(owner.scope.projectId, change.itemId, transaction)
+    for (const { table, row } of deletion) {
+      const owned = transaction ? assertLifecycleRecordInTransactionV1(transaction, owner.scope, table, row) : assertRecordInScope(owner.scope, table, row)
+      if (!await owned) throw new McpActionError('conflict', 'This World group change would affect a record outside the authorized Work and World.')
+    }
   }
   if (action === 'reorder-groups' && (change.groupIds.length !== structure.groups.length ||
     structure.groups.some(group => !change.groupIds.includes(group.id)))) throw invalid('Submit every group in this World once in the desired order.')
@@ -144,11 +157,12 @@ async function reviewPlan(owner: Owner, input: Change) {
     after: action === 'reorder-groups' ? change.groupIds.map((id, order) => ({ ...summarizeGroup(getGroup(structure.groups, id)), order }))
       : newOrder === undefined ? fields : { ...fields, order: newOrder },
     endpoints: endpointRows.map(summarizeGroup),
+    ...(deletion && { affected: describeMcpRegisteredCascade(deletion) }),
     ...(action === 'enable' && { migration: migration.filter(row => row.unassigned.length > 0)
       .map(row => ({ table: row.table, count: row.unassigned.length })) }),
   }
-  return { kind, structure, previous, changed, review, migration, newOrder,
-    approvalHash: await hashRevision({ revision: input.expectedRevision, enabled: structure.enabled, endpointRows, migration }) }
+  return { kind, structure, previous, changed, review, migration, newOrder, deletion,
+    approvalHash: await hash({ revision: input.expectedRevision, enabled: structure.enabled, endpointRows, migration, ...(deletion && { deletion }) }) }
 }
 
 export async function previewMcpWorldStructure(owner: Owner, input: Change) {
@@ -171,8 +185,33 @@ export async function applyMcpWorldStructure(owner: Owner, auth: McpAuthorizatio
   const { action } = change
   if (!plan.changed) return { action, changed: false, expectedRevision: input.expectedRevision, path: path(owner) }
   const assertCommitAuthority = () => assertWorkspaceCommitAuthority(auth)
-  const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, '更新世界分组或通道前', 'manual',
+  const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, action === 'remove-group' ? '删除世界分组前' : '更新世界分组或通道前', 'manual',
     owner.project.workspaceUid, { assertCommitAuthority })
+  const store = useWorldGroupStore.getState()
+  if (action === 'remove-group') {
+    if (!plan.deletion) throw conflict()
+    const deletion = plan.deletion
+    await store.deleteGroup(change.itemId, { scope, boundary: {
+      tables: scopeTransactionTables(...projectScopedTables().map(spec => spec.table)),
+      async assertCurrent(transaction) {
+        guardMcpTransaction(auth, transaction)
+        await assertWorkspaceCommitAuthority(auth, transaction)
+        if ((await reviewPlan(owner, input, transaction)).approvalHash !== approvalHash) throw conflict()
+      },
+      async recordAfter(transaction) {
+        await verifyMcpRegisteredCascade(deletion, transaction)
+        const structure = await readStructure(owner, transaction)
+        if (!structure.enabled || structure.groups.some(group => group.id === change.itemId)
+          || structure.links.some(link => link.fromGroupId === change.itemId || link.toGroupId === change.itemId)) throw conflict()
+        await writeMcpSnapshotEditReceipt(owner, auth, snapshotId, { operationId, changedRecords: deletion.length, changeCount: 1,
+          postStateHash: hashTransaction(structure), worldStructureChange: { action, itemIds: [change.itemId],
+            affected: deletion.map(({ table, key, action }) => ({ table, id: key, action })) } }, transaction)
+      },
+    } })
+    const outcome = await recoverMcpWorldStructure(owner, operationId)
+    if (!outcome || outcome.snapshotId !== snapshotId) throw Error('The original World group deletion receipt could not be verified.')
+    return outcome
+  }
   const authority: WorldStructureWriteAuthority = {
     assertCurrent: async () => {
       await assertCommitAuthority()
@@ -210,7 +249,6 @@ export async function applyMcpWorldStructure(owner: Owner, auth: McpAuthorizatio
         postStateHash: await Dexie.waitFor(hashCanonicalValue(postState)), worldStructureChange: { action, itemIds: ids } })
     },
   }
-  const store = useWorldGroupStore.getState()
   if (action === 'enable') await store.enableMultiWorld(scope, authority)
   if (action === 'create-group' && plan.newOrder !== undefined) {
     await store.createGroup({ ...change.fields, order: plan.newOrder, projectId: scope.projectId }, scope, authority)

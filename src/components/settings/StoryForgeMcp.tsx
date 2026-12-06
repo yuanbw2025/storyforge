@@ -62,6 +62,26 @@ interface SettingsContext {
 const McpContext = createContext<SettingsContext | null>(null)
 
 const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
+  storyforge_character_generation_read: '披露新角色候选或模型原答',
+  storyforge_character_supplement_read: '披露角色维度候选或模型原答',
+  storyforge_work_character_driven_run_read: '披露角色驱动任务中的原件',
+  storyforge_work_character_revision_read: '披露角色改动任务的原始证据',
+  storyforge_character_relation_graph_read: '披露原生角色关系图',
+  storyforge_character_relation_extract_read: '披露角色关系候选或模型原答',
+  storyforge_character_generation_start: '通过原生角色 Agent 生成新角色',
+  storyforge_character_generation_change: '确认新角色候选的编辑、采纳或拒绝',
+  storyforge_character_supplement_start: '生成所选角色维度的候选',
+  storyforge_character_supplement_change: '确认角色维度候选的编辑、采纳或拒绝',
+  storyforge_work_character_driven_run_start: '从角色生成卷纲和章纲候选',
+  storyforge_work_character_driven_run_change: '确认角色驱动任务的候选决定',
+  storyforge_work_character_revision_start: '分析角色改动的三种方案',
+  storyforge_work_character_revision_change: '应用所选修订或拒绝角色改动候选',
+  storyforge_character_relation_extract_start: '运行原生角色关系抽取',
+  storyforge_character_relation_extract_change: '确认、拒绝或续接角色关系候选的采纳',
+  storyforge_node_run_recover: '找回原节点运行结果',
+  storyforge_node_run_resume: '从已确认的节点断点继续',
+  storyforge_node_run_control: '暂停或取消原生活动节点运行',
+  storyforge_ttrpg_online_room_manage: '确认在线跑团邀请或主持权交接',
   storyforge_library_open: '打开选定的作品或世界',
   storyforge_device_appearance_set: '更改本机 StoryForge 外观',
   storyforge_device_account_control: '确认本机账号操作',
@@ -1355,14 +1375,19 @@ const ONLINE_MANAGEMENT_BUTTONS = {
 function CommunityLfgApproval({ review, zh }: { review: NonNullable<McpApproval['communityLfgChange']>; zh: boolean }) {
   const { kind: _kind, ...fields } = review.action
   const oldRequest = review.originalRequestId
+  const { evidence } = review
+  const workspace = 'workspace' in evidence ? evidence.workspace : undefined
+  const release = 'release' in evidence ? evidence.release : undefined
+  const post = 'post' in evidence ? evidence.post : undefined
+  const safetyTags = 'safetyTags' in evidence ? evidence.safetyTags : undefined
   return <div className="mt-2 space-y-2 break-words text-sm">
     <p>{review.baseUrl}</p>
     {oldRequest && <p>{zh ? '核对并继续原请求' : 'Review and resume the original request'} · {oldRequest}</p>}
-    {review.evidence.workspace && <p>{review.evidence.workspace} · {review.evidence.release?.label}</p>}
-    {review.evidence.post && <p>{review.evidence.post.title}</p>}
+    {workspace && <p>{workspace} · {release?.label}</p>}
+    {post && <p>{post.title}</p>}
     {review.action.kind === 'create' && <p>{zh ? '开团时间' : 'Starts at'} · {new Date(review.action.startsAt).toLocaleString()}</p>}
     <pre className="max-h-60 overflow-auto whitespace-pre-wrap">{JSON.stringify(fields, null, 2)}</pre>
-    {review.evidence.safetyTags && <p>{zh ? '安全工具' : 'Safety tools'} · {review.evidence.safetyTags.join(' · ')}</p>}
+    {safetyTags && <p>{zh ? '安全工具' : 'Safety tools'} · {safetyTags.join(' · ')}</p>}
   </div>
 }
 
@@ -2022,6 +2047,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         enable: zh ? '启用多世界并将已有资料归入主世界' : 'Enable multi-world mode and assign existing records to the primary group',
         'create-group': zh ? '新建世界分组' : 'Create a World group',
         'edit-group': zh ? '编辑世界分组' : 'Edit a World group',
+        'remove-group': zh ? '删除世界分组' : 'Remove a World group',
         'reorder-groups': zh ? '重排世界分组' : 'Reorder the World groups',
         'create-link': zh ? '新建通道' : 'Create a connection',
         'edit-link': zh ? '编辑通道' : 'Edit a connection',
@@ -2031,6 +2057,8 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         <li key={group.id}>#{group.id} · {group.name}</li>)}</ul>}
       {approval.worldStructure.migration && <ul>{approval.worldStructure.migration.map(row =>
         <li key={row.table}>{row.table} · {row.count}</li>)}</ul>}
+      {!!approval.worldStructure.affected?.length && <ul>{approval.worldStructure.affected.map(row =>
+        <li key={`${row.table}:${row.id}`}>{row.action === 'delete' ? (zh ? '删除' : 'Remove') : (zh ? '解除关联' : 'Detach')} · {row.table} #{row.id} {row.title}</li>)}</ul>}
       {approval.worldStructure.before && <div><p>{zh ? '已保存内容' : 'Saved content'}</p>
         <pre className="whitespace-pre-wrap">{JSON.stringify(approval.worldStructure.before, null, 2)}</pre></div>}
       {approval.worldStructure.after && <div><p>{zh ? '拟保存内容' : 'Proposed content'}</p>

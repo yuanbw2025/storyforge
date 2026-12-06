@@ -95,8 +95,8 @@ export interface SnapshotAuthorEditReceiptV1 {
   impactStaleChange?: { chapterId: number; affectedFactIds: number[] }
   chapterReconciliationReview?: { chapterId: number; outlineNodeId: number; outlineChanged: boolean; reviewStatus: string;
     reviewedReportHash: string; foreshadowId?: number; foreshadowCreated?: boolean }
-  worldStructureChange?: { action: 'enable' | 'create-group' | 'edit-group' | 'reorder-groups' | 'create-link' | 'edit-link' | 'remove-link';
-    itemIds: number[] }
+  worldStructureChange?: { action: 'enable' | 'create-group' | 'edit-group' | 'remove-group' | 'reorder-groups' | 'create-link' | 'edit-link' | 'remove-link';
+    itemIds: number[]; affected?: { table: string; id: number; action: 'delete' | 'detach' }[] }
   storyCoreChange?: { field: string; recordId: number; valueHash: string }
   storyCoreCandidateRevision?: { runId: number; previousCandidateHash: string; candidateHash: string }
   detailedSceneChange?: { outlineNodeId: number; detailId: number; sceneId: string; action: 'add' | 'edit' | 'remove' }

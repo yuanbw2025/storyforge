@@ -325,11 +325,20 @@ export function assertWorkContentRevisionRowInTransactionV1(
   return recordInScopeWithReaderV1(scope, tableName, row, options, bindWorkContentRevisionReader(transaction, getTableSpec(tableName)))
 }
 
+/** Verify each affected record and its registered parents on the lifecycle transaction. */
+export function assertLifecycleRecordInTransactionV1(transaction: Transaction, scope: WorkspaceScope, tableName: string, row: unknown): boolean | Promise<boolean> {
+  return recordInScopeWithReaderV1(scope, tableName, row, {}, bindLifecycleTransactionReader(transaction))
+}
+
 function bindWorkContentRevisionReader(transaction: Transaction, spec: TableSpec): ScopeReadTableV1 {
   if (!spec.workspaceProjection && !spec.worldSemantic && spec.name !== 'worldGroups') fail(`${spec.name} 未登记为作品内容修订来源`)
+  return bindLifecycleTransactionReader(transaction)
+}
+
+function bindLifecycleTransactionReader(transaction: Transaction): ScopeReadTableV1 {
   return current => {
     if (!transaction.active || transaction.db !== db || !transaction.storeNames.includes(current.table.name)
-      || !transaction.idbtrans?.objectStoreNames.contains(current.table.name)) fail('作品内容修订读取的原事务已失效或缺少注册表')
+      || !transaction.idbtrans?.objectStoreNames.contains(current.table.name)) fail('作用域读取的原事务已失效或缺少注册表')
     return transaction.table<Record<string, unknown>, number>(current.table.name)
   }
 }

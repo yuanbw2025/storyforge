@@ -158,6 +158,7 @@ type WorldLinkFields = Pick<WorldGroupLink, 'fromGroupId' | 'toGroupId' | 'linkT
 type WorldStructureChange = { action: 'enable' }
   | { action: 'create-group'; fields: WorldGroupFields }
   | { action: 'edit-group'; itemId: number; fields: Partial<WorldGroupFields> }
+  | { action: 'remove-group'; itemId: number }
   | { action: 'reorder-groups'; groupIds: number[] }
   | { action: 'create-link'; fields: WorldLinkFields }
   | { action: 'edit-link'; itemId: number; fields: Partial<WorldLinkFields> }
@@ -613,7 +614,7 @@ export interface McpToolArguments {
   storyforge_story_arc_response_read: RequestKey & StoryArcRun & { responseHash: string }
   storyforge_story_arc_candidate_revise: RequestKey & StoryArcCandidate & { draft: string }
   storyforge_story_arc_candidate_decide: RequestKey & StoryArcCandidate & { decision: 'adopt' | 'reject' }
-  storyforge_node_catalog: { afterTemplateId?: string }
+  storyforge_node_catalog: { afterTemplateId?: string; includeExperimental?: boolean }
   storyforge_node_flow_list: { afterFlowId?: number }
   storyforge_node_context_catalog: ExpectedRevision & { flowId: number; nodeId: string; catalog: 'registered' | 'exact'; afterFieldKey?: string; catalogRevision?: string }
   storyforge_node_character_targets: ExpectedRevision & { flowId: number; nodeId: string; afterDocumentId?: string; catalogRevision?: string }

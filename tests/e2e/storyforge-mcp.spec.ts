@@ -19184,6 +19184,113 @@ test('MCP retains an independent native chapter memory answer and waits for auth
   } finally { await client.close() }
 })
 
+test('MCP removes a native World group with reviewed scoped effects, backup and rollback', async ({ page }) => {
+  test.setTimeout(85_000)
+  await openHome(page)
+  const { projectId } = await createFixture(page, 'world-engine', '独立世界分组删除')
+  const fixture = await page.evaluate(async projectId => {
+    const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+    const { db } = await load<typeof import('../../src/lib/db/schema')>('/storyforge/src/lib/db/schema.ts')
+    const { useWorldGroupStore } = await load<typeof import('../../src/stores/world-group')>('/storyforge/src/stores/world-group.ts')
+    const { adopt } = await load<typeof import('../../src/lib/registry/adopt')>('/storyforge/src/lib/registry/adopt.ts')
+    const { resolveScopeLike, stampNewRecord } = await load<typeof import('../../src/lib/workspace/scope')>('/storyforge/src/lib/workspace/scope.ts')
+    const { createWorldWork } = await load<typeof import('../../src/lib/workspace/works')>('/storyforge/src/lib/workspace/works.ts')
+    const scope = await resolveScopeLike(projectId)
+    const phases = useWorldGroupStore.getState()
+    await phases.enableMultiWorld(scope, { async assertCurrent() {}, async record() {} })
+    const primary = await phases.ensurePrimaryGroup(scope)
+    const target = await phases.createGroup({ projectId, name: '沉潮预备世界', type: 'parallel', description: '本组拥有一段独立世界资料。', order: 1 }, scope)
+    const protectedGroup = await phases.createGroup({ projectId, name: '另一作品引用的世界', type: 'parallel', description: '', order: 2 }, scope)
+    const link = await phases.createLink({ projectId, fromGroupId: target, toGroupId: primary, name: '需要一并移除的通道',
+      linkType: 'portal', bidirectional: false }, scope)
+    const source = await adopt({ projectId, scope, worldGroupId: target, target: 'worldviews', mode: 'replace', data: { worldOrigin: '沉潮早年的航行记录。' } })
+    const outline = await adopt({ projectId, scope, worldGroupId: target, target: 'outlineNodes', mode: 'add',
+      data: { type: 'volume', parentId: null, title: '保留在原作品的卷', summary: '原摘要逐字不变。', order: 0 } })
+    const arc = await db.storyArcs.add(stampNewRecord(scope, 'storyArcs', {
+      projectId, worldGroupId: target, name: '保留在原作品的故事线', type: 'main', stages: '[]', description: '作者仍可编辑。',
+      createdAt: Date.now(), updatedAt: Date.now(),
+    }, { owner: 'work' }))
+    const other = await createWorldWork(projectId, { title: '另一个有自身归属的作品', kind: 'novel', novelProfile: 'long' })
+    const otherRows = await adopt({ projectId, scope: { ...scope, workId: other.id! }, worldGroupId: protectedGroup, target: 'outlineNodes', mode: 'add',
+      data: { type: 'volume', parentId: null, title: '另一作品自己拥有的卷', summary: '越权动作不能影响这里。', order: 0 } })
+    return { primary, target, protectedGroup, link, arc, worldview: source.written[0].id, outline: outline.written[0].id,
+      otherOutline: otherRows.written[0].id, workId: scope.workId }
+  }, projectId)
+  await page.goto('./home/settings?project=' + projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const groups = () => invoke(client, 'world_structure_list', { kind: 'group' })
+  const stored = () => page.evaluate(async ids => {
+    const path = '/storyforge/src/lib/db/schema.ts'
+    const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+    return { group: await db.worldGroups.get(ids.target), link: await db.worldGroupLinks.get(ids.link), worldview: await db.worldviews.get(ids.worldview),
+      ownOutline: await db.outlineNodes.get(ids.outline), otherOutline: await db.outlineNodes.get(ids.otherOutline), arc: await db.storyArcs.get(ids.arc) }
+  }, fixture)
+  try {
+    const initial = await groups()
+    const revision = (id: number) => (initial.result?.items as { itemId: number; expectedRevision: string }[]).find(row => row.itemId === id)!.expectedRevision
+    const remove = (itemId: number, requestKey: string) => invoke(client, 'world_structure_change', { requestKey, expectedRevision: revision(itemId),
+      change: { action: 'remove-group', itemId } })
+    expect((await remove(fixture.primary, 'reject-removing-the-primary-world-group')).state).toBe('invalid_input')
+    expect((await remove(fixture.protectedGroup, 'reject-removing-group-used-by-another-owned-work')).state).toBe('conflict')
+    const stale = await remove(fixture.target, 'old-world-group-deletion-with-new-linked-outline')
+    expect(stale.state, JSON.stringify(stale)).toBe('awaiting_author')
+    await expect(dialog).toContainText('需要一并移除的通道')
+    await expect(dialog).toContainText('保留在原作品的卷')
+    const addedId = await page.evaluate(async ({ projectId, groupId }) => {
+      const path = '/storyforge/src/lib/registry/adopt.ts'
+      const { adopt } = await import(path) as typeof import('../../src/lib/registry/adopt')
+      const result = await adopt({ projectId, worldGroupId: groupId, target: 'outlineNodes', mode: 'add',
+        data: { type: 'volume', parentId: null, title: '审批期间新增的卷', summary: '这条新引用需要作者重新核对。', order: 1 } })
+      return result.written[0].id
+    }, { projectId, groupId: fixture.target })
+    await approve()
+    await waitForOperation(client, stale.operationId!, 'conflict')
+    const before = await stored()
+    expect(before.group?.id).toBe(fixture.target)
+    const failing = await remove(fixture.target, 'verify-atomic-world-group-deletion-rollback')
+    expect(failing.state).toBe('awaiting_author')
+    await expect(dialog).toContainText('审批期间新增的卷')
+    await page.evaluate(() => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      return import(path).then(({ db }: typeof import('../../src/lib/db/schema')) => {
+        const fail = (changes: { authorEditReceipt?: { worldStructureChange?: { action: string } } }) => {
+          if (changes.authorEditReceipt?.worldStructureChange?.action !== 'remove-group') return
+          db.snapshots.hook('updating').unsubscribe(fail)
+          throw new Error('isolated failure of the World group deletion receipt')
+        }
+        db.snapshots.hook('updating', fail)
+      })
+    })
+    await approve()
+    await waitForOperation(client, failing.operationId!, 'needs_verification')
+    expect(await stored()).toEqual(before)
+    const accepted = await remove(fixture.target, 'delete-the-original-world-group-after-reviewed-cascade')
+    expect(accepted.state, JSON.stringify(accepted)).toBe('awaiting_author')
+    await approve()
+    const outcome = await waitForOperation(client, accepted.operationId!, 'committed')
+    expect(outcome.result).toMatchObject({ action: 'remove-group', itemIds: [fixture.target], affected: expect.arrayContaining([
+      { table: 'worldGroups', id: fixture.target, action: 'delete' }, { table: 'worldGroupLinks', id: fixture.link, action: 'delete' },
+      { table: 'worldviews', id: fixture.worldview, action: 'delete' }, { table: 'outlineNodes', id: fixture.outline, action: 'detach' },
+      { table: 'outlineNodes', id: addedId, action: 'detach' }, { table: 'storyArcs', id: fixture.arc, action: 'detach' },
+    ]) })
+    const after = await stored()
+    expect(after).toEqual({ group: undefined, link: undefined, worldview: undefined, otherOutline: before.otherOutline,
+      ownOutline: { ...before.ownOutline, worldGroupId: null }, arc: { ...before.arc, worldGroupId: null, updatedAt: expect.any(Number) } })
+    expect((await groups()).result?.items).toMatchObject([{ itemId: fixture.primary }, { itemId: fixture.protectedGroup }])
+    const backup = await page.evaluate(async snapshotId => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      return (await db.snapshots.get(snapshotId))?.data
+    }, outcome.result?.snapshotId as number)
+    expect(backup).toContain('沉潮预备世界')
+    expect(backup).toContain('审批期间新增的卷')
+    await simulateMcpReplyLoss(page, accepted.operationId!)
+    expect((await waitForOperation(client, accepted.operationId!, 'committed')).result).toEqual(outcome.result)
+  } finally { await client.close() }
+})
+
 test('MCP enables native multi-world mode and manages its groups and connections', async ({ page }) => {
   test.setTimeout(120_000)
   await openHome(page)

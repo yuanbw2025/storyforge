@@ -21,6 +21,7 @@ export interface WorldStructureWriteAuthority {
   record: (ids: number[]) => Promise<void>
 }
 interface GroupSaveOptions { scope?: WorkspaceScope; expected?: WorldGroup; authority?: WorldStructureWriteAuthority }
+type ReviewedGroupDeletion = { scope: WorkspaceScope; boundary: NonNullable<Parameters<typeof cascadeDeleteGroup>[2]> }
 const LINK_AUTHOR_FIELDS = ['fromGroupId', 'toGroupId', 'linkType', 'name', 'description', 'bidirectional'] as const
 type LinkAuthorPatch = Partial<Pick<WorldGroupLink, typeof LINK_AUTHOR_FIELDS[number]>>
 interface LinkSaveOptions { scope?: WorkspaceScope; expected?: WorldGroupLink; authority?: WorldStructureWriteAuthority }
@@ -98,7 +99,7 @@ interface WorldGroupStore {
   // 世界组 CRUD
   createGroup: (data: Omit<WorldGroup, 'id' | 'createdAt' | 'updatedAt'>, scope?: WorkspaceScope, authority?: WorldStructureWriteAuthority) => Promise<number>
   updateGroup: (id: number, patch: GroupAuthorPatch, options?: GroupSaveOptions) => Promise<WorldGroup>
-  deleteGroup: (id: number) => Promise<void>
+  deleteGroup: (id: number, reviewed?: ReviewedGroupDeletion) => Promise<void>
   reorderGroups: (scope: WorkspaceScopeLike, orderedIds: number[], authority?: WorldStructureWriteAuthority) => Promise<void>
 
   // 世界间关系
@@ -186,27 +187,27 @@ export const useWorldGroupStore = create<WorldGroupStore>((set, get) => ({
     return updated
   },
 
-  deleteGroup: async (id) => {
-    const group = get().groups.find(g => g.id === id)
-    if (!group || group.type === 'primary') return // 不允许删主世界
-    if (!await assertRecordInScope(await resolveScopeLike(group.projectId), 'worldGroups', group, { owner: 'world' })) return
-
-    // 删除世界组会级联清除当前世界的数据，执行前必须显式备份确认。
-    const proceed = await requireBackupBefore({
+  deleteGroup: async (id, reviewed) => {
+    const group = reviewed ? await db.worldGroups.get(id) : get().groups.find(g => g.id === id)
+    if (!group || group.type === 'primary') {
+      if (reviewed) throw new Error('原世界分组不存在或不能删除。')
+      return
+    }
+    const scope = await resolveScopeLike(reviewed?.scope ?? group.projectId)
+    if (!await assertRecordInScope(scope, 'worldGroups', group, { owner: 'world' })) {
+      if (reviewed) throw new Error('原世界分组已不属于授权世界。')
+      return
+    }
+    if (!reviewed && !await requireBackupBefore({
       operation: `删除世界「${group.name}」`,
       projectId: group.projectId,
       details: '此操作将清除该世界的全部设定数据(世界观、力量体系、地理、历史、词条等),不可恢复。',
-    })
-    if (!proceed) return  // 用户取消
-
-
-    const pid = group.projectId
-
-    // 级联删除从 PROJECT_TABLES 派生：世界作用域表、角色归属、
-    // 大纲引用、内置词条分类和世界组本身共享同一生命周期定义。
-    await cascadeDeleteGroup(pid, id)
+    })) return
+    await cascadeDeleteGroup(scope.projectId, id, reviewed?.boundary)
 
     // 刷新 store
+    ++groupWriteRevision
+    if (!sameWorld(get().loadedScope, scope)) return
     const groups = get().groups.filter(g => g.id !== id)
     const links = get().links.filter(l => l.fromGroupId !== id && l.toGroupId !== id)
     const activeGroupId = get().activeGroupId === id

@@ -110,7 +110,7 @@ export async function prepareMcpExtensionAiStart(auth: McpAuthorization, input: 
     model: await captureMcpModel(EXTENSION_AI_MODEL_CATEGORY, scope.projectId) }
 }
 
-function taskAction(input: Read | Change, run: TaskRun) {
+function taskAction(input: Read | Change, run: TaskRun): { action: 'read' | Change['change']['kind']; text: string | undefined } {
   if (run.snapshot.projection.lastSequence !== input.expectedSequence) throw changedTask()
   const action = 'change' in input ? input.change.kind : 'read'
   if (action === 'stop') {

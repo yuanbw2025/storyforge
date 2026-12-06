@@ -334,7 +334,7 @@ interface PendingRequest {
   appearance?: Awaited<ReturnType<typeof previewMcpAppearance>>
   account?: McpAccountReview
   clientUpdate?: McpClientUpdateReview
-  liveEditor?: PreparedMcpLiveChapterEditor['review']
+  liveEditor?: PreparedMcpLiveChapterEditor
   modelSettings?: McpModelSettingsReview
   usageClear?: McpUsageClearReview
   promptAsset?: McpPromptAssetReview
@@ -643,7 +643,7 @@ export interface McpApproval {
   appearance?: Awaited<ReturnType<typeof previewMcpAppearance>>
   account?: McpAccountReview
   clientUpdate?: McpClientUpdateReview
-  liveEditor?: PreparedMcpLiveChapterEditor
+  liveEditor?: PreparedMcpLiveChapterEditor['review']
   modelSettings?: McpModelSettingsReview
   usageClear?: McpUsageClearReview
   promptAsset?: McpPromptAssetReview
