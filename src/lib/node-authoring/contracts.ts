@@ -299,11 +299,7 @@ export type AuthoringCandidateDomain =
       kind: 'outline'
       mode: 'volumes' | 'chapters'
       parentVolumeId: number | null
-      snapshot: {
-        serialized: string
-        existingTitles: string[]
-        startingOrder: number
-      }
+      snapshot: import('../agent/outline-copilot').OutlineCopilotSnapshot
     }
   | {
       kind: 'detail'
@@ -314,18 +310,7 @@ export type AuthoringCandidateDomain =
       kind: 'prose'
       operation: 'generate' | 'continue'
       outlineNodeId: number
-      snapshot: {
-        outlineNodeId: number
-        outlineUpdatedAt: number
-        chapterId: number | null
-        chapterUpdatedAt: number | null
-        chapterContentHash: string
-        chapterHadContent: boolean
-        chapterOrder: number
-        perspectiveCharacterId: number | null
-        informationBoundaryHash: string
-        perspectiveFromChapter: boolean
-      }
+      snapshot: import('../agent/prose-copilot').ProseCopilotSnapshot
     }
   | {
       /** FLOW-3D/PROGRESS-1：章节正文后的七域整理候选；正文证据和来源 hash 一并冻结。 */

@@ -1,9 +1,11 @@
+import Dexie, { type Table, type Transaction } from 'dexie'
 import { chapterPostAdoptionChainStateV1, readLatestChapterPostAdoptionRunV1 } from './run/chapter-post-adoption-durable'
 import { readWorkPostAdoptionSettingsV1 } from '../prose/post-adoption-policy'
 import { affirmativeAuthorActionsV1, parseAuthorOrdinalV1 } from './author-intent'
 import { useAIConfigStore } from '../../stores/ai-config'
+import { usePromptStore } from '../../stores/prompt'
 import { buildChapterContentRequestV1, buildContinueRequestV1, type ChapterPromptRequestV1 } from '../ai/adapters/chapter-adapter'
-import { chat, resolveRequestConfig, describeResolvedAIRequestSettingsV1, type ChatResult, type AIRequestSettingsV1 } from '../ai/client'
+import { chat, resolveRequestConfig, describeResolvedAIRequestSettingsV1, type AICallMeta, type AIRequestSettingsV1 } from '../ai/client'
 import { proseRenderedRequestV1, type ProseRenderedRequestV1 } from '../prose/request-evidence'
 import { observeProseLengthV1, proseLengthExpectationV1 } from '../prose/length-observation'
 import { observeDuplicatedProseFrameV1, observeSeparatedProseFrameV1 } from '../prose/provider-frame-observation'
@@ -17,7 +19,8 @@ import type {
 } from '../generation/generation-node'
 import { prepareGenerationNode } from '../generation/generation-node'
 import { walkOutlineChaptersInCanonicalOrder } from '../outline/canonical-outline-walk'
-import { adopt } from '../registry/adopt'
+import { adopt, adoptionTransactionTablesV1 } from '../registry/adopt'
+import type { AdoptResult } from '../registry/types'
 import { rebuildChapterChunks } from '../retrieval/retrieval'
 import {
   prepareProseGatewayAssemblyV1,
@@ -31,7 +34,10 @@ import type { AIConfig, Chapter, ChatMessage, OutlineNode, Project, WorkspaceSco
 import { countWords, htmlToPlainText, plainTextToHtml } from '../utils/html'
 import {
   assertRecordInScope,
+  assertWorkContentRevisionRowInTransactionV1,
   readOwnedRows,
+  readOwnedRowsInTransactionV1,
+  readWorkContentRevisionRowsInTransactionV1,
   resolveScope,
   scopeTransactionTables,
 } from '../workspace/scope'
@@ -66,7 +72,7 @@ import {
   runCreativeExecutionV1,
   type CreativeExecutionResultV1,
   type CreativeParseOutcomeV1,
-  type CreativeRawModelResultV1,
+  type CreativeRawModelCallV1,
 } from './creative-execution'
 import {
   parseCreativeArtifactV1,
@@ -144,7 +150,7 @@ export interface PreparedProseCopilot {
   contextGatewayExecution: ProseGatewayAssemblyV1['contextGatewayExecution']
   input: ProseCopilotInput
   modelIdentity: { provider: string; model: string }
-  runRaw: (messages: ChatMessage[], result?: ChatResult) => Promise<CreativeRawModelResultV1>
+  runRaw: CreativeRawModelCallV1
 }
 
 interface ProseCopilotDependencies {
@@ -164,7 +170,7 @@ export class ProseCopilotStaleError extends Error {
 
 async function assertProseContentRevisionFreshV1(
   frozen: WorkspaceContentRevisionVectorV1 | undefined,
-  input: { scope: WorkspaceScope; worldGroupId: number | null },
+  input: { scope: WorkspaceScope; worldGroupId: number | null; transaction?: Transaction },
 ): Promise<void> {
   if (!frozen) return
   const result = await verifyWorkspaceContentRevisionV1(frozen, input)
@@ -270,6 +276,35 @@ export function resolveUnwrittenChapterTargetV1(request: string, nodes: OutlineN
   return resolveProseChapterTargetV1(request, nodes, chapters, worldGroupId, 'generate')
 }
 
+export async function readProseCopilotTargetV1(input: {
+  scope: WorkspaceScope
+  project: Project
+  worldGroupId: number | null
+  authorRequest: string
+  executionMode?: AgentSkillExecutionModeV1
+  targetChapterTitle?: string
+}) {
+  if (input.project.enableMultiWorld && input.worldGroupId == null) {
+    throw new Error('多世界项目必须先选择一个世界，才能生成正文。')
+  }
+  const worldGroupId = input.project.enableMultiWorld ? input.worldGroupId : null
+  const request = input.authorRequest.trim()
+  if (request.length < 2) throw new Error('正文要求至少需要 2 个字符。')
+  if (/重写|改写|覆盖|替换.{0,6}正文/.test(affirmativeAuthorActionsV1(request))) {
+    throw new Error('主 Agent 正文领域当前不覆盖已有手稿；请使用正文编辑器的对照改写能力。')
+  }
+  const [nodes, chapters] = await Promise.all([
+    readOwnedRows<OutlineNode>(input.scope, 'outlineNodes', { owner: 'work' }),
+    readOwnedRows<Chapter>(input.scope, 'chapters', { owner: 'work' }),
+  ])
+  const operation = operationFor(request, input.executionMode)
+  const target = resolveProseChapterTargetV1(request, nodes, chapters, worldGroupId, operation)
+  if (input.targetChapterTitle && target.outline.title.trim() !== input.targetChapterTitle) {
+    throw new Error(`当前要求与选定章节《${input.targetChapterTitle}》不一致。`)
+  }
+  return { worldGroupId, request, operation, target, nodes, chapters }
+}
+
 async function snapshotOf(
   outline: OutlineNode,
   chapter: Chapter | null,
@@ -297,13 +332,19 @@ async function readSnapshot(
   base: ProseCopilotSnapshot,
   worldGroupId: number | null,
   knownInformationBoundaryHash?: string,
+  transaction?: Transaction,
 ): Promise<ProseCopilotSnapshot> {
-  const outline = await db.outlineNodes.get(base.outlineNodeId)
-  if (!outline || !await assertRecordInScope(scope, 'outlineNodes', outline, { owner: 'work' })) {
+  const outlines = transaction?.table<OutlineNode, number>(db.outlineNodes.name) ?? db.outlineNodes
+  const chapters = transaction?.table<Chapter, number>(db.chapters.name) ?? db.chapters
+  const inScope = (tableName: string, row: OutlineNode | Chapter) => transaction
+    ? assertWorkContentRevisionRowInTransactionV1(transaction, scope, tableName, row, { owner: 'work' })
+    : assertRecordInScope(scope, tableName, row, { owner: 'work' })
+  const outline = await outlines.get(base.outlineNodeId)
+  if (!outline || !await inScope('outlineNodes', outline)) {
     throw new ProseCopilotStaleError()
   }
-  const chapter = base.chapterId == null ? null : await db.chapters.get(base.chapterId)
-  if (chapter && !await assertRecordInScope(scope, 'chapters', chapter, { owner: 'work' })) {
+  const chapter = base.chapterId == null ? null : await chapters.get(base.chapterId)
+  if (chapter && !await inScope('chapters', chapter)) {
     throw new ProseCopilotStaleError()
   }
   if (chapter && chapter.outlineNodeId !== base.outlineNodeId) throw new ProseCopilotStaleError()
@@ -312,7 +353,8 @@ async function readSnapshot(
     && (chapter?.perspectiveCharacterId ?? null) !== (base.perspectiveCharacterId ?? null)
   ) throw new ProseCopilotStaleError()
   if (base.chapterId == null) {
-    const created = (await readOwnedRows<Chapter>(scope, 'chapters', { owner: 'work' }))
+    const created = (await (transaction ? readWorkContentRevisionRowsInTransactionV1<Chapter>(transaction, scope, 'chapters', { owner: 'work' })
+      : readOwnedRows<Chapter>(scope, 'chapters', { owner: 'work' })))
       .find(row => row.outlineNodeId === base.outlineNodeId)
     if (created) throw new ProseCopilotStaleError()
   }
@@ -412,7 +454,7 @@ function buildProseMessages(input: ProseCopilotInput) {
   return buildProseRequest(input).messages
 }
 
-function proseRequestOverridesV1(request: ChapterPromptRequestV1, supplied: ProseCopilotInput['generationOverrides']) {
+function proseRequestOverridesV1(request: Pick<ChapterPromptRequestV1, 'modelOverride'>, supplied: ProseCopilotInput['generationOverrides']) {
   const temperature = supplied?.temperature ?? request.modelOverride?.temperature
   // Keep legacy overrides in the input evidence. The shared client ignores
   // their output ceilings and dispatches using the actual service capacity.
@@ -421,6 +463,14 @@ function proseRequestOverridesV1(request: ChapterPromptRequestV1, supplied: Pros
     ...(maxTokens == null ? {} : { maxTokens }),
     ...(temperature == null ? {} : { temperature }),
   }
+}
+
+export function proseCopilotModelRouteV1(input: { projectId: number; operation: ProseCopilotOperation;
+  routingCategory?: string; generationOverrides?: ProseCopilotInput['generationOverrides'] }): AICallMeta {
+  const category = input.operation === 'continue' ? 'chapter.continue' : 'chapter.content'
+  const template = usePromptStore.getState().getActive(category)
+  return { category: input.routingCategory ?? category, projectId: input.projectId, contextOverflowPolicy: 'reject',
+    configOverrides: proseRequestOverridesV1(template, input.generationOverrides) }
 }
 
 /** Team-budget reservation forecast for prose calls — an accounting number,
@@ -443,21 +493,13 @@ export function proseOutputForecastTokensV1(input: {
   return 6_000
 }
 
-async function adoptCandidate(input: {
-  projectId: number
-  worldGroupId: number | null
-  operation: ProseCopilotOperation
-  outline: OutlineNode
-  snapshot: ProseCopilotSnapshot
-  draft: string
-  scope?: WorkspaceScope
-}): Promise<{ chapterId: number }> {
+export async function validateProseCopilotDraftV1(input: { scope: WorkspaceScope; worldGroupId: number | null;
+  snapshot: ProseCopilotSnapshot; draft: string }) {
   const candidate = parseProseCandidateDraft(input.draft)
-  const workspaceScope = await resolveScope({ projectId: input.projectId, scope: input.scope })
   const informationBoundary = await buildChapterInformationBoundaryV1({
-    scope: workspaceScope,
+    scope: input.scope,
     chapterId: input.snapshot.chapterId,
-    outlineNodeId: input.outline.id!,
+    outlineNodeId: input.snapshot.outlineNodeId,
     worldGroupId: input.worldGroupId,
     perspectiveCharacterId: input.snapshot.perspectiveCharacterId ?? null,
   })
@@ -466,25 +508,48 @@ async function adoptCandidate(input: {
   }
   const boundaryIssues = validateProseInformationBoundaryV1(candidate, informationBoundary)
   if (boundaryIssues.length) throw new Error(boundaryIssues.map(issue => issue.message).join('；'))
+  return { candidate, informationBoundaryHash: informationBoundary.manifestHash }
+}
+
+interface ProseAdoptionAuthorityV1 {
+  tables: Table[]
+  assertCurrent(transaction: Transaction): Promise<void>
+  record(chapter: Chapter, adopted: AdoptResult, transaction: Transaction): Promise<void>
+}
+
+async function adoptCandidate(input: {
+  projectId: number
+  worldGroupId: number | null
+  operation: ProseCopilotOperation
+  outline: OutlineNode
+  snapshot: ProseCopilotSnapshot
+  draft: string
+  scope?: WorkspaceScope
+  authority?: ProseAdoptionAuthorityV1
+}): Promise<{ chapterId: number }> {
+  const workspaceScope = await resolveScope({ projectId: input.projectId, scope: input.scope })
+  const authority = input.authority
+  const revisionTarget = { scope: workspaceScope, worldGroupId: input.worldGroupId }
+  const contentRevision = input.snapshot.contentRevision ?? (authority && await captureWorkspaceContentRevisionV1(revisionTarget))
+  const { candidate, informationBoundaryHash } = await validateProseCopilotDraftV1({ ...revisionTarget, snapshot: input.snapshot, draft: input.draft })
+  const baseTables = scopeTransactionTables(db.chapters, db.outlineNodes, db.retrievalChunks, db.narrativeSummaryNodes,
+    ...(contentRevision ? [...contentRevisionTableSpecsV1().map(spec => spec.table), db.worldGroups] : []))
   const chapterId = await db.transaction(
     'rw',
-    scopeTransactionTables(
-      db.chapters,
-      db.outlineNodes,
-      db.retrievalChunks,
-      db.narrativeSummaryNodes,
-      ...(input.snapshot.contentRevision ? contentRevisionTableSpecsV1().map(spec => spec.table) : []),
-    ),
-    async () => {
-      await assertProseContentRevisionFreshV1(input.snapshot.contentRevision, { scope: workspaceScope, worldGroupId: input.worldGroupId })
+    authority ? [...baseTables, ...adoptionTransactionTablesV1('chapters', undefined, { callerOwned: true }), ...authority.tables] : baseTables,
+    async transaction => {
+      if (authority) await Dexie.Promise.resolve(authority.assertCurrent(transaction))
+      await assertProseContentRevisionFreshV1(contentRevision, { ...revisionTarget, transaction: authority ? transaction : undefined })
       const current = await readSnapshot(
         workspaceScope,
         input.snapshot,
         input.worldGroupId,
-        informationBoundary.manifestHash,
+        informationBoundaryHash,
+        authority ? transaction : undefined,
       )
       if (!sameSnapshot(current, input.snapshot)) throw new ProseCopilotStaleError()
-      const chapter = current.chapterId == null ? null : await db.chapters.get(current.chapterId)
+      const chapters = authority ? transaction.table<Chapter, number>(db.chapters.name) : db.chapters
+      const chapter = current.chapterId == null ? null : await chapters.get(current.chapterId)
       const candidateHtml = plainTextToHtml(candidate)
       const content = input.operation === 'continue'
         ? `${chapter?.content ?? ''}${candidateHtml}`
@@ -498,43 +563,47 @@ async function adoptCandidate(input: {
         order: current.chapterOrder,
         notes: chapter?.notes ?? '',
       }
-      const result = chapter?.id == null
-          ? await adopt({
-            projectId: input.projectId,
-            scope: workspaceScope,
-            worldGroupId: input.worldGroupId,
-            target: 'chapters',
-            mode: 'add',
-            data,
-          })
-        : await adopt({
-            projectId: input.projectId,
-            scope: workspaceScope,
-            worldGroupId: input.worldGroupId,
-            target: 'chapters',
+      const result = await Dexie.Promise.resolve(adopt({
+        projectId: input.projectId,
+        scope: workspaceScope,
+        worldGroupId: input.worldGroupId,
+        target: 'chapters',
+        ...(chapter?.id == null ? { mode: 'add' as const, data } : {
             recordId: chapter.id,
-            mode: 'replace',
+            mode: 'replace' as const,
             data: {
               content: data.content,
               wordCount: data.wordCount,
               status: data.status,
             },
-          })
+        }),
+      }, authority && { transaction, bindProseCandidateTransaction: true }))
       const writtenId = result.written[0]?.id
       if (writtenId == null || result.skipped.length || result.typeErrors.length || result.fkErrors.length) {
         throw new Error('正文候选没有完整写入，事务已回滚。')
       }
-      const oldChunkIds = await db.retrievalChunks.where('sourceChapterId').equals(writtenId).primaryKeys()
-      if (oldChunkIds.length) await db.retrievalChunks.bulkDelete(oldChunkIds as number[])
-      const summaries = await readOwnedRows<any>(workspaceScope, 'narrativeSummaryNodes', { owner: 'work' })
+      const chunks = authority ? transaction.table(db.retrievalChunks.name) : db.retrievalChunks
+      const summaryTable = authority ? transaction.table(db.narrativeSummaryNodes.name) : db.narrativeSummaryNodes
+      const oldChunkIds = await chunks.where('sourceChapterId').equals(writtenId).primaryKeys()
+      if (oldChunkIds.length) await chunks.bulkDelete(oldChunkIds as number[])
+      const summaries = await (authority ? readOwnedRowsInTransactionV1(transaction, workspaceScope, 'narrativeSummaryNodes', { owner: 'work' })
+        : readOwnedRows(workspaceScope, 'narrativeSummaryNodes', { owner: 'work' }))
       for (const summary of summaries) {
-        if (summary.id != null && (
+        if (typeof summary.id === 'number' && (
           summary.level === 'book'
           || summary.level === 'volume'
           || summary.sourceChapterId === writtenId
         )) {
-          await db.narrativeSummaryNodes.update(summary.id, { status: 'stale', updatedAt: Date.now() })
+          await summaryTable.update(summary.id, { status: 'stale', updatedAt: Date.now() })
         }
+      }
+      if (authority) {
+        const saved = await chapters.get(writtenId)
+        if (!saved || saved.content !== content || saved.outlineNodeId !== input.outline.id
+          || !await assertWorkContentRevisionRowInTransactionV1(transaction, workspaceScope, db.chapters.name, saved, { owner: 'work' })) {
+          throw new Error('未能回读原作品章纲下的正文。')
+        }
+        await Dexie.Promise.resolve(authority.record(saved, result, transaction))
       }
       return writtenId
     },
@@ -562,10 +631,11 @@ export async function adoptRestoredProseCandidate(input: {
   outlineNodeId: number
   snapshot: ProseCopilotSnapshot
   draft: string
+  authority?: ProseAdoptionAuthorityV1
 }): Promise<{ chapterId: number }> {
   const scope = await resolveScope({ projectId: input.projectId, scope: input.scope })
   const outline = await db.outlineNodes.get(input.outlineNodeId)
-  if (!await assertRecordInScope(scope, 'outlineNodes', outline, { owner: 'work' })) {
+  if (input.outlineNodeId !== input.snapshot.outlineNodeId || !await assertRecordInScope(scope, 'outlineNodes', outline, { owner: 'work' })) {
     throw new ProseCopilotStaleError()
   }
   return adoptCandidate({ ...input, outline: outline!, scope })
@@ -585,6 +655,7 @@ export async function prepareProseCopilot(input: {
   configOverride?: AIConfig
   /** 明确的叙事视角角色；未传时正文主路径不注入全体角色认知。 */
   perspectiveCharacterId?: number | null
+  targetChapterTitle?: string
   generationOverrides?: { temperature?: number; maxTokens?: number }
   contextCompressionRuntime?: AgentContextCompressionRuntimeV1
   inheritedAssumptions?: readonly CreativeAssumptionV1[]
@@ -592,23 +663,12 @@ export async function prepareProseCopilot(input: {
 }, dependencies: ProseCopilotDependencies = {}): Promise<PreparedProseCopilot> {
   const project = await db.projects.get(input.projectId)
   if (!project) throw new Error('项目不存在。')
-  if (project.enableMultiWorld && input.worldGroupId == null) {
-    throw new Error('多世界项目必须先选择一个世界，才能生成正文。')
-  }
-  const worldGroupId = project.enableMultiWorld ? input.worldGroupId : null
-  const request = input.authorRequest.trim()
-  if (request.length < 2) throw new Error('正文要求至少需要 2 个字符。')
-  if (/重写|改写|覆盖|替换.{0,6}正文/.test(affirmativeAuthorActionsV1(request))) {
-    throw new Error('主 Agent 正文领域当前不覆盖已有手稿；请使用正文编辑器的对照改写能力。')
-  }
   const skill = resolveAgentSkillV1('prose', input.skillId)
   const scope = await resolveScope({ projectId: input.projectId, scope: input.scope })
-  const [nodes, chapters] = await Promise.all([
-    readOwnedRows<OutlineNode>(scope, 'outlineNodes', { owner: 'work' }),
-    readOwnedRows<Chapter>(scope, 'chapters', { owner: 'work' }),
-  ])
-  const operation = operationFor(request, skill.executionMode)
-  const target = resolveProseChapterTargetV1(request, nodes, chapters, worldGroupId, operation)
+  const { worldGroupId, request, operation, target, nodes, chapters } = await readProseCopilotTargetV1({
+    scope, project, worldGroupId: input.worldGroupId, authorRequest: input.authorRequest, executionMode: skill.executionMode,
+    targetChapterTitle: input.targetChapterTitle,
+  })
   if ((await readWorkPostAdoptionSettingsV1(scope)).policy !== 'off') {
     const previousOutlines = scopedOutlineChapters(nodes, worldGroupId).filter(row => row.ordinal < target.ordinal)
     for (const previous of previousOutlines) {
@@ -718,8 +778,13 @@ export async function prepareProseCopilot(input: {
   const requestSettings = describeResolvedAIRequestSettingsV1(frozenResolution, false)
   snapshot.requestSettings = requestSettings
   let finishReason: string | null = null
-  const runRaw = async (messages: ChatMessage[], result: ChatResult = {}): Promise<CreativeRawModelResultV1> => {
+  const runRaw: CreativeRawModelCallV1 = async (messages, result = {}, authorize) => {
     const startedAt = Date.now()
+    if (authorize) {
+      if (dependencies.runAI) throw new Error('授权的正文节点需要可核验的模型连接。')
+      const upstream = result.beforeModelDispatch
+      result.beforeModelDispatch = async () => { await upstream?.(); await authorize(frozenResolution.config) }
+    }
     const output = dependencies.runAI
       ? await dependencies.runAI(messages)
       : await chat(messages, config, { ...requestMeta, category: routingCategory }, input.signal, result, undefined, frozenResolution)
@@ -727,6 +792,7 @@ export async function prepareProseCopilot(input: {
     return {
       output,
       ...(result.usage ? { usage: result.usage } : {}),
+      ...(authorize && { modelIdentity: { provider: frozenResolution.config.provider, model: frozenResolution.config.model } }),
       durationMs: Math.max(0, Date.now() - startedAt),
     }
   }
@@ -867,12 +933,14 @@ export async function runProseCreativeReliabilityV1(input: {
   budget: AgentTeamBudgetTracker
   qualityMode: CreativeQualityModeV1
   assertBeforeModelCall?: () => Promise<void>
+  authorizeModelDispatch?: (config: AIConfig, index: 0 | 1) => Promise<void>
   validate?: (output: string) => Promise<GenerationGateIssue[]> | GenerationGateIssue[]
 }): Promise<CreativeExecutionResultV1<string>> {
   return runCreativeExecutionV1({
     initialMessages: input.prepared.prepared.messages,
     runRaw: input.prepared.runRaw,
     assertBeforeModelCall: input.assertBeforeModelCall,
+    authorizeModelDispatch: input.authorizeModelDispatch,
     parse: raw => parseProseCreativeOutcomeV1(raw, input.prepared),
     buildRepairMessages: buildProseRepairMessagesV1,
     validate: input.validate,

@@ -75,7 +75,7 @@ export interface SnapshotAuthorEditReceiptV1 {
   nodeRunRecovered?: { flowId: number; runId: number; previousRevision: string; status: import('./node-flow').NodeRunStatus;
     pendingNodeIds: string[]; changed: boolean }
   nodeCandidateChange?: { flowId: number; runId: number; nodeId: string; action: 'revise' | 'adopt' | 'reject'; candidateHash: string;
-    canonReceipt?: AuthoringCandidate['canonReceipt']; characterId?: number; storyArcIds?: number[]; outlineNodeIds?: number[] }
+    canonReceipt?: AuthoringCandidate['canonReceipt']; chapterId?: number; characterId?: number; storyArcIds?: number[]; outlineNodeIds?: number[] }
   nodeRelationshipDecision?: { runId: number; candidateHash: string; originalOperationId: string }
   historyChange?: { kind: 'event' | 'keyword'; itemId: number; action: 'create' | 'edit' | 'remove';
     affected?: { table: string; id: number; action: 'delete' | 'detach' }[] }

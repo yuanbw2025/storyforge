@@ -99,6 +99,7 @@ interface CallerOwnedAdoptionV1 {
   bindNewCharacterTransaction?: true
   bindStoryArcCreationTransaction?: true
   bindChapterContentTransaction?: true
+  bindProseCandidateTransaction?: true
   bindInspirationTransaction?: 'workspace' | 'adoption'
   bindCreativeRulesTransaction?: true
   bindChatPlanTransaction?: true
@@ -107,6 +108,7 @@ interface CallerOwnedAdoptionV1 {
 const hasBoundRecordReads = (owner?: CallerOwnedAdoptionV1) => owner?.bindOutlineTransaction || owner?.bindImpactTimelineTransaction
   || owner?.bindCharacterRelationshipsTransaction || owner?.bindCharacterSupplementTransaction || owner?.bindNewCharacterTransaction || owner?.bindChapterContentTransaction
   || owner?.bindInspirationTransaction || owner?.bindCreativeRulesTransaction || owner?.bindChatPlanTransaction || owner?.bindStoryArcCreationTransaction
+  || owner?.bindProseCandidateTransaction
 
 function assertCallerAdoptionTransaction(owner: CallerOwnedAdoptionV1 | undefined, tables: readonly Table[] = [], requireAmbient = true) {
   if (!owner) return
@@ -209,6 +211,12 @@ export async function adopt(input: AdoptWorldHistoryAnalysisInputV1 | AdoptInput
     || owner.bindImpactTimelineTransaction || owner.bindCharacterRelationshipsTransaction)) {
     throw new Error('[adopt] 原事务的正文采纳需要冻结的正文与字数。')
   }
+  const boundProseCandidate = owner?.bindProseCandidateTransaction && input.target === 'chapters' && input.scope && !input.compareAndSet
+    && !Array.isArray(input.data) && typeof input.data.content === 'string' && typeof input.data.wordCount === 'number' && input.data.status === 'draft'
+    && (input.recordId != null && input.mode === 'replace' && Object.keys(input.data).length === 3
+      || input.recordId == null && input.mode === 'add' && typeof input.data.outlineNodeId === 'number' && typeof input.data.title === 'string'
+        && Object.keys(input.data).every(field => ['content', 'wordCount', 'status', 'outlineNodeId', 'title', 'order', 'notes'].includes(field)))
+  if (owner?.bindProseCandidateTransaction && !boundProseCandidate) throw new Error('[adopt] 原事务只接受节点正文的已登记候选字段。')
   const boundInspirationWorkspace = owner?.bindInspirationTransaction === 'workspace' && input.target === 'inspirationWorkspaces'
     && input.mode === 'replace' && Object.keys(input.data).length === 1 && Object.keys(input.data).every(field => field === 'fragments' || field === 'versions')
   const boundInspirationAdoption = owner?.bindInspirationTransaction === 'adoption' && (input.target === 'characters'
@@ -236,7 +244,7 @@ export async function adopt(input: AdoptWorldHistoryAnalysisInputV1 | AdoptInput
   const chapterReconciliationWrite = input.target === 'chapters' && input.recordId != null && input.mode === 'replace' &&
     !Array.isArray(input.data) && Object.keys(input.data).length === 1 && Object.prototype.hasOwnProperty.call(input.data, 'planReconciliation')
   const cultivationProgressBatch = input.target === 'cultivationProgress' && input.recordId == null && input.mode === 'add-many' && Array.isArray(input.data)
-  if (owner && ((!CALLER_OWNED_ADOPTION_TARGETS_V1.has(input.target) && !boundDetailedOutline && !boundImpactTimeline && !boundCharacterRelationships && !boundChapterContent && !boundInspiration && !boundCreativeRules && !boundChatPlan && !boundStoryArcCreation && !chapterReconciliationWrite && !cultivationProgressBatch) || input.narrativeCandidate || (input.compareAndSet && !boundChapterContent) ||
+  if (owner && ((!CALLER_OWNED_ADOPTION_TARGETS_V1.has(input.target) && !boundDetailedOutline && !boundImpactTimeline && !boundCharacterRelationships && !boundChapterContent && !boundProseCandidate && !boundInspiration && !boundCreativeRules && !boundChatPlan && !boundStoryArcCreation && !chapterReconciliationWrite && !cultivationProgressBatch) || input.narrativeCandidate || (input.compareAndSet && !boundChapterContent) ||
     ADOPTION_BY_TARGET.get(input.target)?.writePolicy))
     throw new Error('[adopt] 当前采纳策略未开放调用方事务模式。')
   if (input.workCoverAdoption) {
@@ -598,7 +606,7 @@ async function adoptCollectionRecord(
     patch.updatedAt = Date.now()
     await registeredAdoptionTable(owner, tableSpec.table).update(input.recordId!, patch as any)
     if (input.target === 'chapters' && Object.prototype.hasOwnProperty.call(patch, 'content')) {
-      await markChapterNarrativeSummariesStale(input.scope!, input.recordId!)
+      await markChapterNarrativeSummariesStale(input.scope!, input.recordId!, owner?.bindProseCandidateTransaction ? owner.transaction : undefined)
     }
     result.written.push({ id: input.recordId!, fields: Object.keys(patch) })
   })

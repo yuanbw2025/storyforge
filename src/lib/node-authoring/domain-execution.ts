@@ -51,7 +51,9 @@ import {
 import {
   prepareProseCopilot,
   adoptRestoredProseCandidate,
+  proseCopilotModelRouteV1,
   runProseCreativeReliabilityV1,
+  type ProseCopilotOperation,
 } from '../agent/prose-copilot'
 import { buildEnhancedDetailPrompt } from '../ai/adapters/detail-scene-adapter'
 import { createDetailedOutlineCreativeArtifactV1 } from '../agent/detailed-outline-copilot'
@@ -745,19 +747,28 @@ async function executeDetail(input: DomainExecutionInput): Promise<DomainExecuti
   }
 }
 
-async function executeProse(input: DomainExecutionInput): Promise<DomainExecutionResult> {
-  const scope = await resolveDomainScope(input)
-  const configuredTitle = configText(input.node, 'chapterTitle')
-  const baseRequest = requestFor(input.node, '根据当前章纲生成正文。')
-  const request = configuredTitle && !baseRequest.includes(configuredTitle)
+export function proseAuthoringRequestV1(node: AuthoringNodeInstance) {
+  const configuredTitle = configText(node, 'chapterTitle')
+  const baseRequest = requestFor(node, '根据当前章纲生成正文。')
+  const authorRequest = configuredTitle && !baseRequest.includes(configuredTitle)
     ? `${baseRequest} 目标章节：《${configuredTitle}》`
     : baseRequest
+  return { authorRequest, targetChapterTitle: configuredTitle || undefined }
+}
+
+export function proseAuthoringModelRouteV1(projectId: number, node: AuthoringNodeInstance, inputs: AuthoringInputEnvelope[], operation: ProseCopilotOperation) {
+  return proseCopilotModelRouteV1({ projectId, operation, routingCategory: AUTHORING_NODE_BY_ID.get(node.templateId)?.promptModuleKey,
+    generationOverrides: generationOverrides(node, inputs) })
+}
+
+async function executeProse(input: DomainExecutionInput): Promise<DomainExecutionResult> {
+  const scope = await resolveDomainScope(input)
   const supplementalContext = nonControlInput(input.inputs)
   const prepared = await prepareProseCopilot({
     projectId: input.projectId,
     scope,
     worldGroupId: input.worldGroupId,
-    authorRequest: request,
+    ...proseAuthoringRequestV1(input.node),
     supplementalContext,
     routingCategory: AUTHORING_NODE_BY_ID.get(input.node.templateId)?.promptModuleKey,
     contextProfile: profileForBudget(contextBudget(input.node, input.inputs, 64_000)),
@@ -780,6 +791,7 @@ async function executeProse(input: DomainExecutionInput): Promise<DomainExecutio
     const result = await runProseCreativeReliabilityV1({
       prepared,
       assertBeforeModelCall: input.assertResumeSourcesCurrent,
+      authorizeModelDispatch: input.authorizeFieldDispatch && ((config, phase) => input.authorizeFieldDispatch!(config, index * 2 + phase)),
       budget: new AgentTeamBudgetTracker(reliability.budgetProfile),
       qualityMode: reliability.qualityMode,
     })
