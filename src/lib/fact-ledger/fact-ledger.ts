@@ -9,6 +9,7 @@
  * - ★不在此自动 supersede 旧权威事实——supersede 只发生在【作者确认候选/异常复核】时（confirmFactCandidate），
  *   候选(observation)不改 canon（§14.6「无证据 observation 不得自动升级为 Canon」）。
  */
+import { type Transaction } from 'dexie'
 import { db } from '../db/schema'
 import { isCanonFactV1 } from './canon-eligibility'
 import type { TemporalFact } from '../types/temporal-fact'
@@ -24,13 +25,17 @@ import { resolveCanonicalChapterSequence } from '../ai/chapter-memory/canonical-
 import { normalizeChapterText } from '../ai/chapter-memory/text-normalization'
 import {
   assertRecordInScope,
+  assertWorkContentRevisionRowInTransactionV1,
   readOwnedRows,
+  readWorkContentRevisionRowsInTransactionV1,
   resolveReadScopeLike,
+  resolveScope,
   resolveScopeLike,
   stampNewRecord,
   scopeTransactionTables,
 } from '../workspace/scope'
 import type { WorkspaceScope } from '../types/world-ownership'
+import type { Chapter, Character } from '../types'
 
 const now = () => Date.now()
 
@@ -66,14 +71,13 @@ async function canonicalOrderForScope(scope: WorkspaceScope): Promise<Map<number
 }
 
 /** 按名字 + 世界解析唯一角色 FK。重名歧义不猜，保留 subjectName 等待人工复核。 */
-async function resolveCharacterId(
-  scope: WorkspaceScope,
+function resolveCharacterId(
+  characters: Character[],
   name: string,
   worldGroupId?: number | null,
-): Promise<number | null> {
+): number | null {
   if (!name) return null
-  const matches = (await readOwnedRows<any>(scope, 'characters', { owner: 'world' }))
-    .filter(character =>
+  const matches = characters.filter(character =>
       character.name === name
       && (character.isCrossWorld
         || (character.homeWorldGroupId ?? null) === (worldGroupId ?? null)))
@@ -97,10 +101,16 @@ export async function adoptFactCandidates(args: {
   sourceChapterId: number
   worldGroupId?: number | null
   candidates: ExtractedFactCandidate[]
-}): Promise<AdoptFactsResult> {
-  const scope = await resolveScopeLike(args.scope ?? args.projectId)
-  const sourceChapter = await db.chapters.get(args.sourceChapterId)
-  if (!await assertRecordInScope(scope, 'chapters', sourceChapter, { owner: 'work' })) {
+}, writer?: { transaction: Transaction; record(rows: TemporalFact[], result: AdoptFactsResult): Promise<void> }): Promise<AdoptFactsResult> {
+  const transaction = writer?.transaction
+  const scope = transaction ? await resolveScope(args, transaction) : await resolveScopeLike(args.scope ?? args.projectId)
+  const chapters = transaction?.table<Chapter, number>(db.chapters.name) ?? db.chapters
+  const facts = transaction?.table<TemporalFact, number>(db.temporalFacts.name) ?? db.temporalFacts
+  const sourceChapter = await chapters.get(args.sourceChapterId)
+  const inScope = transaction
+    ? assertWorkContentRevisionRowInTransactionV1(transaction, scope, db.chapters.name, sourceChapter, { owner: 'work' })
+    : assertRecordInScope(scope, db.chapters.name, sourceChapter, { owner: 'work' })
+  if (!await inScope) {
     throw new Error('事实候选的来源章节不存在或不属于当前作品。')
   }
   const result: AdoptFactsResult = {
@@ -111,14 +121,17 @@ export async function adoptFactCandidates(args: {
   }
 
   // 本项目当前所有未关闭候选，用于去重（一次性取，避免逐条查库）
-  const existing = (await readOwnedRows<TemporalFact>(scope, 'temporalFacts', { owner: 'work' }))
-    .filter(f => f.validToChapterId == null && f.status === 'candidate')
+  const read = <T>(name: string, owner: 'work' | 'world') => transaction
+    ? readWorkContentRevisionRowsInTransactionV1<T>(transaction, scope, name, { owner }) : readOwnedRows<T>(scope, name, { owner })
+  const existing = (await read<TemporalFact>(db.temporalFacts.name, 'work')).filter(f => f.validToChapterId == null && f.status === 'candidate')
+  const characters = await read<Character>(db.characters.name, 'world')
   const seen = new Set(existing.map(f => {
     const spec = getFactPredicate(f.predicate)
     const value = spec ? normalizeFactValue(spec, f.value) ?? f.value : f.value
     return `${f.worldGroupId ?? 'null'}|${f.subjectName}|${f.predicate}|${value}`
   }))
 
+  const writtenIds: number[] = []
   for (const c of args.candidates) {
     const spec = getFactPredicate(c.predicate)
     if (!spec) { result.skippedUnknownPredicate++; continue }   // 受控谓词守卫（双保险）
@@ -129,10 +142,8 @@ export async function adoptFactCandidates(args: {
     if (seen.has(key)) { result.skippedDuplicate++; continue }
     seen.add(key)
 
-    const characterId = await resolveCharacterId(scope, c.subjectName, args.worldGroupId)
-    const objectCharacterId = c.objectName
-      ? await resolveCharacterId(scope, c.objectName, args.worldGroupId)
-      : null
+    const characterId = resolveCharacterId(characters, c.subjectName, args.worldGroupId)
+    const objectCharacterId = resolveCharacterId(characters, c.objectName ?? '', args.worldGroupId)
 
     const fact = stampNewRecord(scope, 'temporalFacts', {
       projectId: args.projectId,
@@ -153,8 +164,15 @@ export async function adoptFactCandidates(args: {
       createdAt: now(),
       updatedAt: now(),
     }, { owner: 'work' }) as TemporalFact
-    await db.temporalFacts.add(fact)
+    writtenIds.push(await facts.add(fact))
     result.written++
+  }
+  if (writer) {
+    const rows = await facts.bulkGet(writtenIds)
+    if (rows.some(row => !row || row.status !== 'candidate' || row.sourceChapterId !== args.sourceChapterId || row.workId !== scope.workId)) {
+      throw new Error('未能回读原作品账本中的事实候选。')
+    }
+    await writer.record(rows as TemporalFact[], result)
   }
   return result
 }

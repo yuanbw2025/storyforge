@@ -81,7 +81,7 @@ import { captureWorkspaceContentRevisionV1, contentRevisionTableSpecsV1, verifyW
 import { adoptionTransactionTablesV1 } from '../registry/adopt'
 import { assembleContext } from '../registry/assemble-context'
 import { db } from '../db/schema'
-import type { AIConfig, Character, DetailedOutline, Foreshadow, OutlineNode, WorkspaceScope } from '../types'
+import type { AIConfig, Chapter, Character, DetailedOutline, Foreshadow, OutlineNode, WorkspaceScope } from '../types'
 import type { AdoptResult } from '../registry/types'
 import { AUTHORING_NODE_BY_ID } from './catalog'
 import {
@@ -93,6 +93,7 @@ import { chapterNodeContextPolicy, readFactNodeSource, readOrganizationNodeSourc
 import type {
   AuthoringCandidateDomain,
   AuthoringInputEnvelope,
+  AuthoringModelTargetV1,
   AuthoringNodeInstance,
   AuthoringSemantic,
 } from './contracts'
@@ -126,7 +127,7 @@ export interface DomainExecutionInput {
   /** Actual registered correlation; never used as an AgentRun identity. */
   nodeRunId?: number
   assertResumeSourcesCurrent?: () => Promise<void>
-  authorizeFieldDispatch?: (config: AIConfig, variantIndex: number) => Promise<void>
+  authorizeFieldDispatch?: (config: AIConfig, variantIndex: number, target?: AuthoringModelTargetV1) => Promise<void>
   assertMayPersist?: (transaction?: Transaction) => Promise<void>
 }
 
@@ -607,7 +608,8 @@ async function executeOutline(input: DomainExecutionInput): Promise<DomainExecut
     const result = await runOutlineCreativeReliabilityV1({
       prepared,
       assertBeforeModelCall: input.assertResumeSourcesCurrent,
-      authorizeModelDispatch: input.authorizeFieldDispatch && ((config, phase) => input.authorizeFieldDispatch!(config, index * 2 + phase)),
+      authorizeModelDispatch: input.authorizeFieldDispatch && ((config, phase) => input.authorizeFieldDispatch!(config, index * 2 + phase,
+        { kind: 'outline', mode: prepared.mode, parentVolumeId: prepared.parentVolumeId })),
       budget: new AgentTeamBudgetTracker(reliability.budgetProfile),
       qualityMode: reliability.qualityMode,
     })
@@ -712,7 +714,8 @@ async function executeDetail(input: DomainExecutionInput): Promise<DomainExecuti
     })
     const authorize = input.authorizeFieldDispatch
     const result: ChatResult = {
-      beforeModelDispatch: authorize ? async () => { await input.assertResumeSourcesCurrent?.(); await authorize(resolved.config, index) }
+      beforeModelDispatch: authorize ? async () => { await input.assertResumeSourcesCurrent?.(); await authorize(resolved.config, index,
+        { kind: 'detail', outlineNodeId: outlineId }) }
         : input.assertResumeSourcesCurrent,
     }
     const startedAt = Date.now()
@@ -797,7 +800,8 @@ async function executeProse(input: DomainExecutionInput): Promise<DomainExecutio
     const result = await runProseCreativeReliabilityV1({
       prepared,
       assertBeforeModelCall: input.assertResumeSourcesCurrent,
-      authorizeModelDispatch: input.authorizeFieldDispatch && ((config, phase) => input.authorizeFieldDispatch!(config, index * 2 + phase)),
+      authorizeModelDispatch: input.authorizeFieldDispatch && ((config, phase) => input.authorizeFieldDispatch!(config, index * 2 + phase,
+        { kind: 'prose', operation: prepared.operation, outlineNodeId: prepared.outlineNodeId, chapterId: prepared.snapshot.chapterId })),
       budget: new AgentTeamBudgetTracker(reliability.budgetProfile),
       qualityMode: reliability.qualityMode,
     })
@@ -821,32 +825,55 @@ async function executeProse(input: DomainExecutionInput): Promise<DomainExecutio
   }
 }
 
-async function resolveOrganizationChapter(input: DomainExecutionInput) {
-  const scope = await resolveDomainScope(input)
-  const title = configText(input.node, 'chapterTitle') || targetTitle(input.node, input.inputs, 'chapterTitle', 'outline.chapter')
+export const configuredChapterNodeTitleV1 = (node: AuthoringNodeInstance) => configText(node, 'chapterTitle')
+
+export async function readChapterContinuityTargetsV1(scope: WorkspaceScope, worldGroupId: number | null, title: string) {
   const [chapters, outlines] = await Promise.all([
-    readOwnedRows<any>(scope, 'chapters', { owner: 'work' }),
-    readOwnedRows<any>(scope, 'outlineNodes', { owner: 'work' }),
+    readOwnedRows<Chapter>(scope, 'chapters', { owner: 'work' }),
+    readOwnedRows<OutlineNode>(scope, 'outlineNodes', { owner: 'work' }),
   ])
   const outlineById = new Map(outlines.flatMap(item => item.id == null ? [] : [[item.id, item] as const]))
-  const candidates = chapters.filter(chapter => {
+  return chapters.flatMap(chapter => {
     const outline = outlineById.get(chapter.outlineNodeId)
-    return (outline?.worldGroupId ?? null) === input.worldGroupId
-      && (!title || chapter.title === title || outline?.title === title)
+    return chapter.id != null && outline?.id != null && (outline.worldGroupId ?? null) === worldGroupId
+      && (!title || chapter.title === title || outline.title === title) ? [{ chapter, outline }] : []
   })
-  if (candidates.length !== 1 || candidates[0]?.id == null) {
+}
+
+async function resolveOrganizationChapter(input: DomainExecutionInput) {
+  const scope = await resolveDomainScope(input)
+  const title = targetTitle(input.node, input.inputs, 'chapterTitle', 'outline.chapter')
+  const candidates = await readChapterContinuityTargetsV1(scope, input.worldGroupId, title)
+  if (candidates.length !== 1) {
     throw new Error(title ? `找不到唯一的目标章节《${title}》。` : '整理本章节点需要填写唯一的目标章节标题。')
   }
-  const chapter = candidates[0]!
-  const outline = outlineById.get(chapter.outlineNodeId)
-  if (!outline?.id) throw new Error('目标章节缺少有效的大纲节点。')
-  return { chapter, outline, scope }
+  return { ...candidates[0], scope }
+}
+
+export function chapterContinuityAuthoringModelRouteV1(projectId: number, node: AuthoringNodeInstance, inputs: AuthoringInputEnvelope[]) {
+  return { category: 'chapter.continuity', projectId, configOverrides: generationOverrides(node, inputs), contextOverflowPolicy: 'reject' as const }
+}
+
+function prepareChapterContinuityDispatch(input: DomainExecutionInput, chapterId: number) {
+  const route = chapterContinuityAuthoringModelRouteV1(input.projectId, input.node, input.inputs)
+  const authorize = input.authorizeFieldDispatch
+  const resolution = authorize && resolveRequestConfig(input.aiConfig, route)
+  const beforeModelDispatch = authorize && resolution ? async () => {
+    await input.assertResumeSourcesCurrent?.()
+    await authorize(resolution.config, 0, { kind: 'saved-chapter', chapterId })
+  } : input.assertResumeSourcesCurrent
+  const result: ChatResult | undefined = beforeModelDispatch && { beforeModelDispatch }
+  return { result, config: resolution?.config ?? input.aiConfig, run(messages: Parameters<typeof chat>[0]) {
+    if (resolution) return chat(messages, input.aiConfig, route, input.signal, result, undefined, resolution)
+    return result ? chat(messages, input.aiConfig, route, input.signal, result) : chat(messages, input.aiConfig, route, input.signal)
+  } }
 }
 
 async function executeChapterOrganization(input: DomainExecutionInput): Promise<DomainExecutionResult> {
   const { chapter, scope } = await resolveOrganizationChapter(input)
   const contextBudgetValue = contextBudget(input.node, input.inputs, 28_000)
-  const canonicalContext = chapterNodeContextPolicy(input.node.templateId, contextBudgetValue, input.aiConfig)
+  const dispatch = prepareChapterContinuityDispatch(input, chapter.id!)
+  const canonicalContext = chapterNodeContextPolicy(input.node.templateId, contextBudgetValue, dispatch.config)
   const { assembled, chapterText, messages, sourceHash, characters, visibleRelations, foreshadows } = await readOrganizationNodeSource({
     projectId: input.projectId, scope, worldGroupId: input.worldGroupId, chapter, policy: canonicalContext,
   })
@@ -856,18 +883,11 @@ async function executeChapterOrganization(input: DomainExecutionInput): Promise<
   if (input.assertResumeSourcesCurrent) await input.assertResumeSourcesCurrent()
   const trackerReservation = tracker.reserveCall({ label: '整理本章', messages, maxOutputTokens: 8_000 })
   let raw: string
-  const dispatchResult: ChatResult | undefined = input.assertResumeSourcesCurrent
-    ? { beforeModelDispatch: input.assertResumeSourcesCurrent } : undefined
   try {
-    raw = await chat(messages, input.aiConfig, {
-      category: 'chapter.continuity',
-      projectId: input.projectId,
-      configOverrides: generationOverrides(input.node, input.inputs),
-      contextOverflowPolicy: 'reject',
-    }, input.signal, ...(dispatchResult ? [dispatchResult] as const : [] as const))
+    raw = await dispatch.run(messages)
     tracker.settleCall(trackerReservation, raw)
   } catch (error) {
-    if (error instanceof ModelDispatchGuardRejectedV1 || modelDispatchWasCancelledV1(dispatchResult)) tracker.releaseUnsentCall(trackerReservation)
+    if (error instanceof ModelDispatchGuardRejectedV1 || modelDispatchWasCancelledV1(dispatch.result)) tracker.releaseUnsentCall(trackerReservation)
     else tracker.settleFailedCall(trackerReservation)
     throw error
   }
@@ -904,6 +924,7 @@ async function executeChapterOrganization(input: DomainExecutionInput): Promise<
       chapterTitle: chapter.title,
       sourceTextHash,
       candidateJson: JSON.stringify(parsed),
+      originalResponse: raw,
     },
   }
 }
@@ -911,20 +932,15 @@ async function executeChapterOrganization(input: DomainExecutionInput): Promise<
 async function executeFactNode(input: DomainExecutionInput): Promise<DomainExecutionResult> {
   const { chapter, scope } = await resolveOrganizationChapter(input)
   const contextBudgetValue = contextBudget(input.node, input.inputs, 20_000)
-  const canonicalContext = chapterNodeContextPolicy(input.node.templateId, contextBudgetValue, input.aiConfig)
+  const dispatch = prepareChapterContinuityDispatch(input, chapter.id!)
+  const canonicalContext = chapterNodeContextPolicy(input.node.templateId, contextBudgetValue, dispatch.config)
   const { assembled, chapterText, messages, sourceHash } = await readFactNodeSource({
     projectId: input.projectId, scope, worldGroupId: input.worldGroupId, chapter, policy: canonicalContext,
   })
   if (!chapterText) throw new Error('目标章节没有可抽取事实的正文。')
   if (configText(input.node, 'request')) messages.push({ role: 'user', content: configText(input.node, 'request') })
   if (input.assertResumeSourcesCurrent) await input.assertResumeSourcesCurrent()
-  const raw = await chat(messages, input.aiConfig, {
-    category: 'chapter.continuity',
-    projectId: input.projectId,
-    configOverrides: generationOverrides(input.node, input.inputs),
-    contextOverflowPolicy: 'reject',
-  }, input.signal, ...(input.assertResumeSourcesCurrent
-      ? [{ beforeModelDispatch: input.assertResumeSourcesCurrent }] as const : [] as const))
+  const raw = await dispatch.run(messages)
   const candidates = parseFactExtractResult({ raw, chapterContent: chapterText })
   const sourceTextHash = await hashChapterText(chapter.content || '')
   return {
@@ -933,7 +949,7 @@ async function executeFactNode(input: DomainExecutionInput): Promise<DomainExecu
     sourceKeys: assembled.included,
     sourceHash,
     sourceEvidence: { canonicalContext, included: assembled.included, omitted: assembled.omitted, trimmed: assembled.trimmed, missing: [] },
-    domain: { kind: 'facts', chapterId: chapter.id!, sourceTextHash, candidateJson: JSON.stringify(candidates) },
+    domain: { kind: 'facts', chapterId: chapter.id!, sourceTextHash, candidateJson: JSON.stringify(candidates), originalResponse: raw },
   }
 }
 

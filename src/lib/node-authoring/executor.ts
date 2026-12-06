@@ -34,6 +34,7 @@ import type {
   AuthoringCandidate,
   AuthoringCandidateDomain,
   AuthoringInputEnvelope,
+  AuthoringModelTargetV1,
   AuthoringNodeGraph,
   AuthoringNodeInstance,
   AuthoringRunSignature,
@@ -349,7 +350,7 @@ async function executeNode(input: {
   signal?: AbortSignal
   nodeRunId: number
   assertResumeSourcesCurrent?: () => Promise<void>
-  authorizeFieldDispatch?: (config: AIConfig, variantIndex: number) => Promise<void>
+  authorizeFieldDispatch?: (config: AIConfig, variantIndex: number, target?: AuthoringModelTargetV1) => Promise<void>
   assertMayPersist?: (transaction?: Transaction) => Promise<void>
 }): Promise<{
   output: string
@@ -868,7 +869,7 @@ export function supportsAuthoringModelApprovalV1(node: AuthoringNodeInstance): b
   return fieldProducerNodeV1(node) || node.templateId === 'character.relation'
     || node.templateId === 'chapter.quality-review' || node.templateId === 'chapter.quality-revision' || node.templateId === 'processor.free-generation'
     || characterSupplementAuthoringNodeV1(node) || characterProfileAuthoringNodeV1(node) || storyArcAuthoringNodeV1(node)
-    || outlineAuthoringNodeV1(node) || proseAuthoringNodeV1(node) || detailAuthoringNodeV1(node)
+    || outlineAuthoringNodeV1(node) || proseAuthoringNodeV1(node) || detailAuthoringNodeV1(node) || factAuthoringNodeV1(node)
 }
 
 export function outlineAuthoringNodeV1(node: AuthoringNodeInstance): boolean {
@@ -881,6 +882,10 @@ export function proseAuthoringNodeV1(node: AuthoringNodeInstance): boolean {
 
 export function detailAuthoringNodeV1(node: AuthoringNodeInstance): boolean {
   return !node.disabled && node.binding?.mode !== 'live' && node.templateId === 'outline.plan'
+}
+
+export function factAuthoringNodeV1(node: AuthoringNodeInstance): boolean {
+  return !node.disabled && node.binding?.mode !== 'live' && node.templateId === 'continuity.fact'
 }
 
 export function storyArcAuthoringNodeV1(node: AuthoringNodeInstance): boolean {
@@ -1200,7 +1205,8 @@ async function reviseIdleAuthoringCandidate(input: Parameters<typeof reviseAutho
     || (storyArcAuthoringNodeV1(originalNode) && frozen?.domain?.kind === 'story-arc')
     || (outlineAuthoringNodeV1(originalNode) && frozen?.domain?.kind === 'outline')
     || (proseAuthoringNodeV1(originalNode) && frozen?.domain?.kind === 'prose')
-    || (detailAuthoringNodeV1(originalNode) && frozen?.domain?.kind === 'detail')))) {
+    || (detailAuthoringNodeV1(originalNode) && frozen?.domain?.kind === 'detail')
+    || (factAuthoringNodeV1(originalNode) && frozen?.domain?.kind === 'facts')))) {
     throw new Error('所选授权需要正式字段或支持修改的原生草稿节点。')
   }
   let fieldRead: FieldPrefixReadV1 | null = null
@@ -1412,6 +1418,17 @@ export async function recordDetailAuthoringNodeAdoptionV1(input: { scope: Worksp
   return recordAdoptedAuthoringCandidate({ scope, flow, runId: run.id, nodeId, output: candidate.output, canonReceipt, transaction })
 }
 
+export async function recordFactAuthoringNodeTransferV1(input: { scope: WorkspaceScope; flow: NodeFlow; run: NodeRunRecord;
+  nodeId: string; chapterId: number; transaction: Transaction }) {
+  const { scope, flow, run, nodeId, chapterId, transaction } = input
+  const candidate = readAuthoringRunCandidate(run, nodeId)
+  if (run.id == null || run.status === 'running' || candidate?.status === 'adopted' || candidate?.status === 'rejected'
+    || candidate?.domain?.kind !== 'facts' || candidate.domain.chapterId !== chapterId) {
+    throw new Error('原节点事实候选或来源章节已变化。')
+  }
+  return recordAdoptedAuthoringCandidate({ scope, flow, runId: run.id, nodeId, output: candidate.output, transaction })
+}
+
 export async function recordNewCharacterAuthoringNodeAdoptionV1(input: { scope: WorkspaceScope; flow: NodeFlow; run: NodeRunRecord;
   nodeId: string; character: Character; adopted: AdoptResult; transaction: Transaction }) {
   const { scope, flow, run, nodeId, character, adopted, transaction } = input
@@ -1473,7 +1490,7 @@ export async function persistAdoptedAuthoringCandidate(input: {
   return run
 }
 
-type AuthorizeFieldDispatch = (node: AuthoringNodeInstance, config: AIConfig, variantIndex: number) => Promise<void>
+type AuthorizeFieldDispatch = (node: AuthoringNodeInstance, config: AIConfig, variantIndex: number, target?: AuthoringModelTargetV1) => Promise<void>
 
 export interface AuthoringRunResumeAuthority {
   tables: readonly Table[]
@@ -1748,7 +1765,7 @@ async function runOwnedAuthoringGraph(input: Parameters<typeof runAuthoringGraph
     const priorSnapshot = snapshots[node.id]
     const guardedDraft = node.templateId === 'processor.free-generation' || characterSupplementAuthoringNodeV1(node)
       || characterProfileAuthoringNodeV1(node) || storyArcAuthoringNodeV1(node) || outlineAuthoringNodeV1(node) || proseAuthoringNodeV1(node)
-      || detailAuthoringNodeV1(node)
+      || detailAuthoringNodeV1(node) || factAuthoringNodeV1(node)
       ? assertMayPersist : undefined
     snapshots[node.id] = {
       nodeId: node.id,
@@ -1774,7 +1791,8 @@ async function runOwnedAuthoringGraph(input: Parameters<typeof runAuthoringGraph
         signal: input.signal,
         nodeRunId: runId,
         assertResumeSourcesCurrent: resumedSourceProof?.assertCurrent,
-        authorizeFieldDispatch: authorizeFieldDispatch && ((config, index) => authorizeFieldDispatch(node, config, index)),
+        authorizeFieldDispatch: authorizeFieldDispatch && ((config, index, target) => target
+          ? authorizeFieldDispatch(node, config, index, target) : authorizeFieldDispatch(node, config, index)),
         assertMayPersist,
       })
       const targetFingerprint = await readAuthoringTargetFingerprint({

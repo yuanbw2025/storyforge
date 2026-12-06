@@ -15040,6 +15040,117 @@ test('MCP adopts a native detail node into the original chapter scene plan with 
   } finally { await client.close() }
 })
 
+test('MCP transfers the native fact node to the original fact ledger for a separate author decision', async ({ page }) => {
+  test.setTimeout(85_000)
+  const baseUrl = 'https://storyforge-native-fact-node.invalid/v1'
+  const model = 'native-fact-node-fixture'
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'fact-node-fixture-only',
+      model, baseUrl, maxTokens: 4096, temperature: 0 }))
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 64_000)
+  const quote = '周禾正在灯台等主事人'
+  const response = '\r\n' + JSON.stringify({ facts: [
+    { subject: '周禾', predicate: '位置', value: '灯台', quote },
+    { subject: '周禾', predicate: 'location', value: '假港', quote: '周禾潜入假港' },
+  ] }, null, 2) + '\r\n'
+  let calls = 0
+  await page.route(baseUrl + '/chat/completions', route => {
+    const query = route.request().postDataJSON() as { model: string; temperature: number; messages: { content: string }[] }
+    expect(query.model).toBe(model)
+    expect(query.temperature).toBe(0.32)
+    expect(query.messages.map(item => item.content).join('\n')).toContain(quote)
+    calls++
+    return route.fulfill({ json: { choices: [{ message: { content: response }, finish_reason: 'stop' }], usage: { prompt_tokens: 129, completion_tokens: 98, total_tokens: 227 } } })
+  })
+  await openHome(page)
+  const { projectId } = await createFixture(page, 'independent-work', '节点事实实际账本')
+  const fixture = await page.evaluate(async ({ projectId, quote }) => {
+    const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+    const { adopt } = await load<typeof import('../../src/lib/registry/adopt')>('/storyforge/src/lib/registry/adopt.ts')
+    const { useNodeFlowStore } = await load<typeof import('../../src/stores/node-flow')>('/storyforge/src/stores/node-flow.ts')
+    const { resolveScopeLike } = await load<typeof import('../../src/lib/workspace/scope')>('/storyforge/src/lib/workspace/scope.ts')
+    const { AUTHORING_NODE_BY_ID, instantiateAuthoringNode } = await load<typeof import('../../src/lib/node-authoring/catalog')>('/storyforge/src/lib/node-authoring/catalog.ts')
+    const { emptyAuthoringGraph } = await load<typeof import('../../src/lib/node-authoring/contracts')>('/storyforge/src/lib/node-authoring/contracts.ts')
+    const scope = await resolveScopeLike(projectId)
+    const volume = await adopt({ projectId, scope, target: 'outlineNodes', mode: 'add',
+      data: { parentId: null, type: 'volume', title: '灯台一卷', summary: '巡守经过灯台。', order: 0 } })
+    const title = '门房的记录'
+    const outline = await adopt({ projectId, scope, target: 'outlineNodes', mode: 'add',
+      data: { parentId: volume.written[0].id, type: 'chapter', title, summary: '周禾等人。', order: 0 } })
+    const chapter = await adopt({ projectId, scope, target: 'chapters', mode: 'add',
+      data: { outlineNodeId: outline.written[0].id, title, content: `<p>${quote}。下雨之后台阶被人扫过。</p>`, order: 0, status: 'draft', wordCount: 22 } })
+    const node = instantiateAuthoringNode(AUTHORING_NODE_BY_ID.get('continuity.fact')!, 0, 'native-node-fact-ledger')
+    Object.assign(node.config, { chapterTitle: title, temperature: 0.32 })
+    const flowId = await useNodeFlowStore.getState().createFlow(scope, null, { graph: { ...emptyAuthoringGraph(), nodes: [node] } })
+    return { flowId, nodeId: node.id, chapterId: chapter.written[0].id, workId: scope.workId }
+  }, { projectId, quote })
+  await page.goto('./home/settings?project=' + projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const approve = () => page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' }).getByRole('button', { name: '确认执行', exact: true }).click()
+  const ledger = async (status?: string) => (await invoke(client, 'fact_list', status ? { status } : {})).result?.facts as { factId: number; expectedRevision: string }[]
+  try {
+    const { flowId, nodeId, chapterId } = fixture
+    const flow = ((await invoke(client, 'node_flow_list')).result?.flows as { flowId: number; expectedRevision: string }[]).find(item => item.flowId === flowId)!
+    const choice = { flowId, targetNodeId: nodeId, expectedRevision: flow.expectedRevision }
+    const plan = await invoke(client, 'node_run_plan', choice)
+    expect(plan.result).toMatchObject({ authorizedModelExecution: true, estimatedAiCalls: 1 })
+    const starting = await invoke(client, 'node_run_model_start', { ...choice, planHash: plan.result?.planHash, requestKey: 'run-native-fact-extraction-node' })
+    expect(starting.state).toBe('awaiting_author')
+    expect(calls).toBe(0)
+    await approve()
+    const run = await waitForOperation(client, starting.operationId!, 'candidate_ready')
+    const runRef = { flowId, runId: run.result?.runId, expectedRevision: run.result?.expectedRevision }
+    const request = await invoke(client, 'node_run_read', { ...runRef, part: 'results', requestKey: 'read-native-fact-node-unmodified-model-reply' })
+    expect(request.state).toBe('awaiting_author')
+    await approve()
+    const disclosed = await waitForOperation(client, request.operationId!, 'completed')
+    const original = JSON.parse((await readMcpAttachment(client, disclosed.result?.attachment as McpTestAttachment)).toString('utf8'))[nodeId]
+    expect(original.domain.originalResponse).toBe(response)
+    expect(JSON.parse(original.output).facts).toEqual([{ subjectName: '周禾', predicate: 'location', value: '灯台', factKind: 'state', sourceQuote: quote }])
+    const ref = { ...runRef, nodeId }
+    const candidate = (await invoke(client, 'node_candidate_get', ref)).result!
+    expect(candidate).toMatchObject({ factExtraction: { chapterId }, status: 'candidate' })
+    const decision = async (requestKey: string) => {
+      const pending = await invoke(client, 'node_candidate_decide', { ...ref, candidateHash: candidate.candidateHash, decision: 'adopt', requestKey })
+      expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+      return pending
+    }
+    expect(await ledger()).toEqual([])
+    const failing = await decision('rollback-native-fact-ledger-and-node-candidate-together')
+    await page.evaluate(nodeId => {
+      const schema = '/storyforge/src/lib/db/schema.ts'
+      return import(schema).then(({ db }: typeof import('../../src/lib/db/schema')) => {
+        const fail = (changes: { authorEditReceipt?: { nodeCandidateChange?: { nodeId: string } } }) => {
+          if (changes.authorEditReceipt?.nodeCandidateChange?.nodeId !== nodeId) return
+          db.snapshots.hook('updating').unsubscribe(fail)
+          throw new Error('isolated failure of fact-node receipt')
+        }
+        db.snapshots.hook('updating', fail)
+      })
+    }, nodeId)
+    await approve()
+    await waitForOperation(client, failing.operationId!, 'needs_verification')
+    expect(await ledger()).toEqual([])
+    const accepting = await decision('transfer-native-fact-in-its-original-ledger-as-candidate')
+    await approve()
+    const adopted = await waitForOperation(client, accepting.operationId!, 'committed')
+    const [fact] = await ledger('candidate')
+    expect(adopted.result).toMatchObject({ chapterId, factLedger: { ids: [fact.factId], status: 'candidate', skippedDuplicate: 0 } })
+    expect(await ledger('confirmed')).toEqual([])
+    await simulateMcpReplyLoss(page, accepting.operationId!)
+    expect((await waitForOperation(client, accepting.operationId!, 'committed')).result).toEqual(adopted.result)
+    const confirming = await invoke(client, 'fact_decide', { factId: fact.factId, expectedRevision: fact.expectedRevision, decision: 'confirm',
+      requestKey: 'author-confirms-the-exact-node-fact-in-actual-ledger' })
+    expect(confirming.state).toBe('awaiting_author')
+    await approve()
+    await waitForOperation(client, confirming.operationId!, 'committed')
+    expect(await ledger('confirmed')).toMatchObject([{ factId: fact.factId, sourceChapterId: chapterId, status: 'confirmed' }])
+    expect(calls).toBe(1)
+  } finally { await client.close() }
+})
+
 test('MCP binds native registered sources and exact fields to one scoped node run', async ({ page }) => {
   test.setTimeout(80_000)
   await openHome(page)

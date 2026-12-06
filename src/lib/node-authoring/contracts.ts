@@ -149,6 +149,12 @@ export interface AuthoringStableRecordRef {
   target?: string
 }
 
+export type AuthoringModelTargetV1 =
+  | { kind: 'outline'; mode: 'volumes' | 'chapters'; parentVolumeId: number | null }
+  | { kind: 'prose'; operation: 'generate' | 'continue'; outlineNodeId: number; chapterId: number | null }
+  | { kind: 'detail'; outlineNodeId: number }
+  | { kind: 'saved-chapter'; chapterId: number }
+
 export interface AuthoringNodeBinding {
   mode: 'live' | 'snapshot' | 'draft'
   ref?: AuthoringStableRecordRef
@@ -320,6 +326,7 @@ export type AuthoringCandidateDomain =
       chapterTitle: string
       sourceTextHash: string
       candidateJson: string
+      originalResponse?: string
     }
   | {
       /** FLOW-3D：事实节点复用 FACT_PREDICATE_REGISTRY 与事实账本扩展。 */
@@ -327,6 +334,7 @@ export type AuthoringCandidateDomain =
       chapterId: number
       sourceTextHash: string
       candidateJson: string
+      originalResponse?: string
     }
 
 export function isAuthoringSemantic(value: unknown): value is AuthoringSemantic {

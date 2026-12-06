@@ -11,18 +11,20 @@ import { resolveRequestConfig, type AICallMeta } from '../ai/client'
 import { isAIConfigReady } from '../ai/config-readiness'
 import { estimateTokens } from '../ai/context-budget'
 import { captureWorkspaceContentRevisionV1 } from '../authoring/content-revision'
+import { hashChapterText, normalizeChapterText } from '../ai/chapter-memory/text-normalization'
 import { db } from '../db/schema'
 import { AuthoringFlowBusyError, authoringNodeRequiresModel, buildAuthoringExecutionPlan, characterProfileAuthoringNodeV1, characterSupplementAuthoringNodeV1, detailAuthoringNodeV1,
-  fieldProducerNodeV1, freeAuthoringModelRouteV1, outlineAuthoringNodeV1, parseAuthoringExecutionPlan,
+  factAuthoringNodeV1, fieldProducerNodeV1, freeAuthoringModelRouteV1, outlineAuthoringNodeV1, parseAuthoringExecutionPlan,
   prepareAuthoringRerunV1, prepareAuthoringResumeV1, proseAuthoringNodeV1, recoverInterruptedAuthoringRun, requestedAIConfig, runAuthoringGraph,
   storyArcAuthoringNodeV1, supportsAuthoringModelApprovalV1 } from '../node-authoring/executor'
 import { AUTHORING_NODE_BY_ID } from '../node-authoring/catalog'
-import { characterProfileAuthoringModelRouteV1, characterRelationshipAuthoringConfigV1, characterSupplementAuthoringModelRouteV1,
+import { chapterContinuityAuthoringModelRouteV1, characterProfileAuthoringModelRouteV1, characterRelationshipAuthoringConfigV1, characterSupplementAuthoringModelRouteV1,
+  configuredChapterNodeTitleV1, readChapterContinuityTargetsV1,
   detailAuthoringModelRouteV1, outlineAuthoringModelRouteV1, outlineAuthoringRequestV1, proseAuthoringModelRouteV1, proseAuthoringRequestV1,
   readDetailAuthoringTargetsV1, storyArcAuthoringModelRouteV1 } from '../node-authoring/domain-execution'
 import { authoringExecutionSubgraph, validateAuthoringGraph } from '../node-authoring/graph'
 import { parseAuthoringGraph } from '../node-authoring/graph-codec'
-import { safeAuthoringGraphJson, type AuthoringInputEnvelope, type AuthoringNodeGraph, type AuthoringNodeInstance } from '../node-authoring/contracts'
+import { safeAuthoringGraphJson, type AuthoringInputEnvelope, type AuthoringModelTargetV1, type AuthoringNodeGraph, type AuthoringNodeInstance } from '../node-authoring/contracts'
 import { freezeQualityAuthoringRevisionV1, qualityAuthoringGenerationOverridesV1, qualityAuthoringModeV1,
   qualityAuthoringRequestV1, resolveQualityAuthoringChapterV1 } from '../node-authoring/quality-execution'
 import type { AIConfig, NodeRunRecord } from '../types'
@@ -55,10 +57,11 @@ type StoryArcSource = { worldGroupId: number | null; expectedRevision: string }
 type OutlineSource = Awaited<ReturnType<typeof describeNodeOutlineSource>>
 type ProseSource = Awaited<ReturnType<typeof describeNodeProseSource>>
 type DetailSource = Awaited<ReturnType<typeof describeNodeDetailSource>>
+type SavedChapterSource = Awaited<ReturnType<typeof describeNodeSavedChapterSource>>
 export type NodeModelApproval = { nodeId: string; node: string; hash: string; model: string; provider: string; destination: string;
   qualitySource?: QualitySource; relationshipSource?: RelationshipSource; characterDimensionSource?: CharacterDimensionSource;
   characterProfileSource?: CharacterProfileSource; storyArcSource?: StoryArcSource; outlineSource?: OutlineSource;
-  proseSource?: ProseSource; detailSource?: DetailSource; callIndex?: number }
+  proseSource?: ProseSource; detailSource?: DetailSource; savedChapterSource?: SavedChapterSource; callIndex?: number }
 
 const usesWholeChapterReview = (node: AuthoringNodeInstance) => node.templateId === 'chapter.quality-review'
 const usesQualityRevision = (node: AuthoringNodeInstance) => node.templateId === 'chapter.quality-revision'
@@ -67,7 +70,7 @@ const usesRelationshipService = (node: AuthoringNodeInstance) => node.templateId
 const usesFreeDraft = (node: AuthoringNodeInstance) => node.templateId === 'processor.free-generation'
 const usesCapacityService = (node: AuthoringNodeInstance) => usesQualityService(node) || usesRelationshipService(node) || usesFreeDraft(node)
   || characterSupplementAuthoringNodeV1(node) || characterProfileAuthoringNodeV1(node) || storyArcAuthoringNodeV1(node) || outlineAuthoringNodeV1(node)
-  || proseAuthoringNodeV1(node) || detailAuthoringNodeV1(node)
+  || proseAuthoringNodeV1(node) || detailAuthoringNodeV1(node) || factAuthoringNodeV1(node)
 
 async function describeNodeOutlineSource(owner: Owner, worldGroupId: number | null, node: AuthoringNodeInstance) {
   const target = await readOutlineCopilotTargetV1({ scope: owner.scope, project: owner.project, worldGroupId,
@@ -101,6 +104,18 @@ async function describeNodeDetailSource(owner: Owner, worldGroupId: number | nul
   const revision = await captureWorkspaceContentRevisionV1({ scope: owner.scope, worldGroupId })
   return { worldGroupId, targets: targets.map(row => ({ outlineNodeId: row.id!, title: row.title })),
     expectedRevision: await hashCanonicalValue({ revision: revision.vectorHash, targets }) }
+}
+
+async function describeNodeSavedChapterSource(owner: Owner, worldGroupId: number | null, node: AuthoringNodeInstance) {
+  if (owner.project.enableMultiWorld && worldGroupId == null) throw mcpUnavailable()
+  const title = configuredChapterNodeTitleV1(node)
+  const candidates = await readChapterContinuityTargetsV1(owner.scope, worldGroupId, title)
+  const targets = candidates.filter(({ chapter }) => normalizeChapterText(chapter.content ?? ''))
+  if (!targets.length || title && candidates.length !== 1) throw new McpActionError('conflict', 'Select a unique saved chapter with native manuscript text.')
+  const [revision, chapters] = await Promise.all([captureWorkspaceContentRevisionV1({ scope: owner.scope, worldGroupId }),
+    Promise.all(targets.map(async ({ chapter }) => ({ chapterId: chapter.id!, title: chapter.title,
+      sourceTextHash: await hashChapterText(chapter.content ?? '') })))])
+  return { worldGroupId, chapters, expectedRevision: await hashCanonicalValue({ revision: revision.vectorHash, chapters }) }
 }
 
 function describeRerun(choice: Rerun, result: Awaited<ReturnType<typeof prepareAuthoringRerunV1>>) {
@@ -176,6 +191,7 @@ async function planNodeModelApprovals(owner: Owner, worldGroupId: number | null,
     const outlineSource = outlineAuthoringNodeV1(node) ? await describeNodeOutlineSource(owner, worldGroupId, node) : undefined
     const proseSource = proseAuthoringNodeV1(node) ? await describeNodeProseSource(owner, worldGroupId, node) : undefined
     const detailSource = detailAuthoringNodeV1(node) ? await describeNodeDetailSource(owner, worldGroupId, node) : undefined
+    const savedChapterSource = factAuthoringNodeV1(node) ? await describeNodeSavedChapterSource(owner, worldGroupId, node) : undefined
     let storyArcSource: StoryArcSource | undefined
     if (storyArcAuthoringNodeV1(node)) {
       const source = await getMcpStoryArcSource(owner, worldGroupId ?? undefined)
@@ -223,6 +239,7 @@ async function planNodeModelApprovals(owner: Owner, worldGroupId: number | null,
       else if (outlineSource) route = outlineAuthoringModelRouteV1(projectId, node, controls)
       else if (proseSource) route = proseAuthoringModelRouteV1(projectId, node, controls, proseSource.operation)
       else if (detailSource) route = detailAuthoringModelRouteV1(projectId, node, controls)
+      else if (savedChapterSource) route = chapterContinuityAuthoringModelRouteV1(projectId, node, controls)
       const resolved = resolveRequestConfig(configured, route).config
       if (!isAIConfigReady(resolved)) throw new McpActionError('conflict', 'Configure the native node model in StoryForge.')
       let destination: string = resolved.provider
@@ -231,7 +248,8 @@ async function planNodeModelApprovals(owner: Owner, worldGroupId: number | null,
         hash: await (usesCapacityService(node) ? hashMcpModelConfig(resolved) : modelConnectionHash(resolved)),
         ...(qualitySource && { qualitySource }), ...(relationshipSource && { relationshipSource }), ...(characterDimensionSource && { characterDimensionSource }),
         ...(characterProfileSource && { characterProfileSource }), ...(storyArcSource && { storyArcSource }), ...(outlineSource && { outlineSource }),
-        ...(proseSource && { proseSource }), ...(detailSource && { detailSource }), ...(callIndex !== undefined && { callIndex }) })
+        ...(proseSource && { proseSource }), ...(detailSource && { detailSource }), ...(savedChapterSource && { savedChapterSource }),
+        ...(callIndex !== undefined && { callIndex }) })
     }
   }
   return approvals
@@ -239,7 +257,7 @@ async function planNodeModelApprovals(owner: Owner, worldGroupId: number | null,
 
 function authorizeNodeDispatch(owner: Owner, auth: McpAuthorization, models: NodeModelApproval[], maxCalls: number) {
   const requests = new Set<string>()
-  return async (node: AuthoringNodeInstance, config: AIConfig, index: number) => {
+  return async (node: AuthoringNodeInstance, config: AIConfig, index: number, target?: AuthoringModelTargetV1) => {
     await assertWorkspaceCommitAuthority(auth)
     const model = models.find(item => item.nodeId === node.id && (item.callIndex === undefined || item.callIndex === index))
     if (!model || await (usesCapacityService(node) ? hashMcpModelConfig(config) : modelConnectionHash(config)) !== model.hash) {
@@ -277,16 +295,31 @@ function authorizeNodeDispatch(owner: Owner, auth: McpAuthorization, models: Nod
       if (current.sourceHash !== model.storyArcSource.expectedRevision) throw new McpActionError('conflict', 'The original story arc sources changed before dispatch.')
     }
     if (model.outlineSource) {
+      if (target?.kind !== 'outline' || target.mode !== model.outlineSource.mode || target.parentVolumeId !== model.outlineSource.parentVolumeId) {
+        throw new McpActionError('conflict', 'The original outline target differs from the author-approved target.')
+      }
       const current = await describeNodeOutlineSource(owner, model.outlineSource.worldGroupId, node)
       if (current.expectedRevision !== model.outlineSource.expectedRevision) throw new McpActionError('conflict', 'The original outline sources changed before dispatch.')
     }
     if (model.proseSource) {
+      if (target?.kind !== 'prose' || target.operation !== model.proseSource.operation || target.outlineNodeId !== model.proseSource.outlineNodeId
+        || target.chapterId !== model.proseSource.chapterId) throw new McpActionError('conflict', 'The original prose target differs from the author-approved target.')
       const current = await describeNodeProseSource(owner, model.proseSource.worldGroupId, node)
       if (current.expectedRevision !== model.proseSource.expectedRevision) throw new McpActionError('conflict', 'The original chapter or its sources changed before dispatch.')
     }
     if (model.detailSource) {
+      if (target?.kind !== 'detail' || !model.detailSource.targets.some(row => row.outlineNodeId === target.outlineNodeId)) {
+        throw new McpActionError('conflict', 'The original scene-plan target differs from the author-approved targets.')
+      }
       const current = await describeNodeDetailSource(owner, model.detailSource.worldGroupId, node)
       if (current.expectedRevision !== model.detailSource.expectedRevision) throw new McpActionError('conflict', 'The original detail sources changed before dispatch.')
+    }
+    if (model.savedChapterSource) {
+      if (target?.kind !== 'saved-chapter' || !model.savedChapterSource.chapters.some(row => row.chapterId === target.chapterId)) {
+        throw new McpActionError('conflict', 'The original manuscript target differs from the author-approved targets.')
+      }
+      const current = await describeNodeSavedChapterSource(owner, model.savedChapterSource.worldGroupId, node)
+      if (current.expectedRevision !== model.savedChapterSource.expectedRevision) throw new McpActionError('conflict', 'The original manuscript or scope changed before dispatch.')
     }
     const key = node.id + ':' + index
     if (!requests.has(key) && requests.size >= maxCalls) throw new McpActionError('conflict', 'The approved model-call budget is exhausted.')
@@ -311,7 +344,8 @@ export async function previewMcpNodeRun(owner: Owner, input: Start, modelExecuti
     characterProfiles: models.flatMap(item => item.characterProfileSource ? [item.characterProfileSource] : []),
     outlineTargets: models.flatMap(item => item.outlineSource ? [item.outlineSource] : []),
     proseTargets: models.flatMap(item => item.proseSource ? [item.proseSource] : []),
-    detailTargets: models.flatMap(item => item.detailSource ? [item.detailSource] : []) },
+    detailTargets: models.flatMap(item => item.detailSource ? [item.detailSource] : []),
+    savedChapterTargets: models.flatMap(item => item.savedChapterSource ? [item.savedChapterSource] : []) },
     models: models.map(({ node, model, provider, destination }) => ({ node, model, provider, destination })) }
   return { ...prepared, plan: prepared.plan, review, models }
 }
@@ -461,7 +495,8 @@ export async function previewMcpNodeRunResume(owner: Owner, input: Resume) {
     characterProfiles: models.flatMap(item => item.characterProfileSource ? [item.characterProfileSource] : []),
     outlineTargets: models.flatMap(item => item.outlineSource ? [item.outlineSource] : []),
     proseTargets: models.flatMap(item => item.proseSource ? [item.proseSource] : []),
-    detailTargets: models.flatMap(item => item.detailSource ? [item.detailSource] : []) },
+    detailTargets: models.flatMap(item => item.detailSource ? [item.detailSource] : []),
+    savedChapterTargets: models.flatMap(item => item.savedChapterSource ? [item.savedChapterSource] : []) },
     models: models.map(({ node, model, provider, destination }) => ({ node, model, provider, destination })) }
   return { ...prepared, models, review }
 }
