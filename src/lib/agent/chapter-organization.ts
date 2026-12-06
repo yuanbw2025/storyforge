@@ -31,6 +31,7 @@ import type {
   ForeshadowStatus,
   StateDiffItem,
   StoryArc,
+  WorkspaceScope,
 } from '../types'
 import { parseAgentEventPayload } from '../types'
 import {
@@ -128,6 +129,18 @@ export interface ChapterOrganizationCandidate {
   budget: AgentTeamBudgetEvidence
   /** H5 durable Harness evidence; absent only for explicitly manual organization. */
   durable?: ChapterOrganizationDurableEvidence
+  /** Original node author decision, stored with the native organization event. */
+  nodeDecision?: ChapterOrganizationNodeDecisionV1
+}
+
+export interface ChapterOrganizationNodeDecisionV1 {
+  flowId: number
+  runId: number
+  nodeId: string
+  candidateHash: string
+  operationId: string
+  inFlight: ChapterOrganizationDomain | null
+  written: Partial<Record<ChapterOrganizationDomain, number>>
 }
 
 export interface ChapterOrganizationDurableEvidence {
@@ -512,12 +525,12 @@ function isChapterOrganizationCandidate(value: unknown): value is ChapterOrganiz
 
 export async function persistChapterOrganizationCandidate(
   candidate: ChapterOrganizationCandidate,
-  options: { durable?: ChapterOrganizationDurableEvidence } = {},
+  options: { durable?: ChapterOrganizationDurableEvidence; scope?: WorkspaceScope } = {},
 ): Promise<ChapterOrganizationRun> {
   const storedCandidate = options.durable
     ? { ...candidate, durable: options.durable }
     : candidate
-  const scope = await resolveScopeLike(candidate.projectId)
+  const scope = await resolveScopeLike(options.scope ?? candidate.projectId)
   const chapter = await db.chapters.get(candidate.chapterId)
   if (!await assertRecordInScope(scope, 'chapters', chapter, { owner: 'work' })) {
     throw new Error('整理本章候选的章节不存在或不属于当前作品。')
@@ -579,10 +592,25 @@ export async function readLatestChapterOrganizationRun(input: {
     : null
 }
 
+export async function readChapterOrganizationNodeDecisionV1(scope: WorkspaceScope,
+  matches: (decision: ChapterOrganizationNodeDecisionV1) => boolean): Promise<ChapterOrganizationRun | undefined> {
+  const events = await readOwnedRows<AgentEvent>(scope, 'agentEvents', { owner: 'work' })
+  for (const event of events) {
+    if (event.kind !== 'candidate') continue
+    const candidate = parseAgentEventPayload<unknown>(event, null)
+    if (!isChapterOrganizationCandidate(candidate) || !candidate.nodeDecision || !matches(candidate.nodeDecision)) continue
+    const conversation = await db.agentConversations.get(event.conversationId)
+    if (conversation?.purpose === 'chapter.organization' && await assertRecordInScope(scope, 'agentConversations', conversation, { owner: 'work' })) {
+      return { event, conversation, candidate }
+    }
+  }
+}
+
 export async function updateChapterOrganizationRun(input: {
   run: ChapterOrganizationRun
   candidate: ChapterOrganizationCandidate
   confirmation?: unknown
+  scope?: WorkspaceScope
 }): Promise<ChapterOrganizationRun> {
   if (
     input.run.event.id == null
@@ -592,7 +620,7 @@ export async function updateChapterOrganizationRun(input: {
   ) {
     throw new Error('整理本章运行记录不存在或范围不匹配。')
   }
-  const scope = await resolveScopeLike(input.candidate.projectId)
+  const scope = await resolveScopeLike(input.scope ?? input.candidate.projectId)
   const [chapter, event, conversation] = await Promise.all([
     db.chapters.get(input.candidate.chapterId),
     db.agentEvents.get(input.run.event.id),
@@ -608,10 +636,15 @@ export async function updateChapterOrganizationRun(input: {
   }
   const now = Date.now()
   return db.transaction('rw', db.agentConversations, db.agentEvents, async () => {
-    await db.agentEvents.update(input.run.event.id!, {
+    if (input.candidate.nodeDecision) {
+      const saved = await db.agentEvents.get(input.run.event.id!)
+      if (!saved || saved.payload !== input.run.event.payload || saved.conversationId !== input.run.conversation.id) throw new Error('整理本章节点断点已变化。')
+    }
+    const updated = await db.agentEvents.update(input.run.event.id!, {
       content: summarizeChapterOrganizationCandidate(input.candidate),
       payload: JSON.stringify(input.candidate),
     })
+    if (updated !== 1) throw new Error('整理本章候选未能保存。')
     if (input.confirmation != null) {
       const rows = await db.agentEvents
         .where('conversationId')
@@ -628,7 +661,7 @@ export async function updateChapterOrganizationRun(input: {
       }, { owner: 'work' }) as AgentEvent
       await db.agentEvents.add(confirmationEvent)
     }
-    await db.agentConversations.update(input.run.conversation.id!, { updatedAt: now })
+    if (await db.agentConversations.update(input.run.conversation.id!, { updatedAt: now }) !== 1) throw new Error('整理本章归档未能保存。')
     return {
       conversation: { ...input.run.conversation, updatedAt: now },
       event: {
@@ -643,8 +676,9 @@ export async function updateChapterOrganizationRun(input: {
 
 export async function isChapterOrganizationCurrent(
   candidate: ChapterOrganizationCandidate,
+  scopeInput?: WorkspaceScope,
 ): Promise<boolean> {
-  const scope = await resolveReadScopeLike(candidate.projectId)
+  const scope = await resolveReadScopeLike(scopeInput ?? candidate.projectId)
   const chapter = await db.chapters.get(candidate.chapterId)
   return Boolean(
     chapter
@@ -708,9 +742,12 @@ function nextEchoChapterIds(current: Foreshadow, chapterId: number): string {
 export async function adoptChapterOrganizationSelection(input: {
   run: ChapterOrganizationRun
   selection: ChapterOrganizationSelection
-  authority?: { operationId: string; assertMayWrite: () => Promise<void> }
+  authority?: { operationId: string; assertMayWrite: () => Promise<void>; scope?: WorkspaceScope; checkpointNodeDecision?: true }
 }): Promise<ChapterOrganizationAdoptionResult> {
-  if (!await isChapterOrganizationCurrent(input.run.candidate)) {
+  const { authority } = input
+  const nodeDecision = input.run.candidate.nodeDecision
+  if (nodeDecision && (!authority?.checkpointNodeDecision || nodeDecision.inFlight)) throw new Error('原节点整理必须从已核验的领域断点继续。')
+  if (!await isChapterOrganizationCurrent(input.run.candidate, authority?.scope)) {
     throw new Error('章节正文已变化，这批整理候选已过期；请重新运行“整理本章”。')
   }
   const candidate: ChapterOrganizationCandidate = {
@@ -718,7 +755,7 @@ export async function adoptChapterOrganizationSelection(input: {
     domainStatus: { ...input.run.candidate.domainStatus },
     domainErrors: { ...input.run.candidate.domainErrors },
   }
-  const workspaceScope = await resolveScopeLike(candidate.projectId)
+  const workspaceScope = await resolveScopeLike(authority?.scope ?? candidate.projectId)
   const sourceChapter = await db.chapters.get(candidate.chapterId)
   if (
     !await assertRecordInScope(workspaceScope, 'chapters', sourceChapter, { owner: 'work' })
@@ -734,6 +771,13 @@ export async function adoptChapterOrganizationSelection(input: {
     relations: 0,
     foreshadows: 0,
     storyline: 0,
+    ...nodeDecision?.written,
+  }
+  let currentRun = input.run
+  const checkpoint = async (inFlight: ChapterOrganizationDomain | null) => {
+    if (!nodeDecision) return
+    candidate.nodeDecision = { ...nodeDecision, inFlight, written: { ...written } }
+    currentRun = await updateChapterOrganizationRun({ run: currentRun, candidate, scope: workspaceScope })
   }
 
   const applyDomain = async (
@@ -750,15 +794,24 @@ export async function adoptChapterOrganizationSelection(input: {
       delete candidate.domainErrors[domain]
       return
     }
+    if (nodeDecision) {
+      await authority?.assertMayWrite()
+      await checkpoint(domain)
+    }
     try {
-      await input.authority?.assertMayWrite()
+      if (!nodeDecision) await authority?.assertMayWrite()
       written[domain] = await action()
       candidate.domainStatus[domain] = 'adopted'
       delete candidate.domainErrors[domain]
     } catch (error) {
       candidate.domainStatus[domain] = 'failed'
       candidate.domainErrors[domain] = error instanceof Error ? error.message : '未知写入错误'
+      if (nodeDecision) {
+        await checkpoint(domain)
+        throw error
+      }
     }
+    if (nodeDecision) await checkpoint(null)
   }
 
   const states = selectedAt(candidate.stateDiffs, input.selection.stateDiffs)
@@ -946,8 +999,9 @@ export async function adoptChapterOrganizationSelection(input: {
   })
 
   const run = await updateChapterOrganizationRun({
-    run: input.run,
+    run: currentRun,
     candidate,
+    scope: workspaceScope,
     confirmation: { selection: input.selection, written, domainStatus: candidate.domainStatus,
       ...(input.authority ? { operationId: input.authority.operationId } : {}) },
   })

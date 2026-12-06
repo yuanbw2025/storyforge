@@ -14,7 +14,7 @@ import { captureWorkspaceContentRevisionV1 } from '../authoring/content-revision
 import { hashChapterText, normalizeChapterText } from '../ai/chapter-memory/text-normalization'
 import { db } from '../db/schema'
 import { AuthoringFlowBusyError, authoringNodeRequiresModel, buildAuthoringExecutionPlan, characterProfileAuthoringNodeV1, characterSupplementAuthoringNodeV1, detailAuthoringNodeV1,
-  factAuthoringNodeV1, fieldProducerNodeV1, freeAuthoringModelRouteV1, outlineAuthoringNodeV1, parseAuthoringExecutionPlan,
+  factAuthoringNodeV1, fieldProducerNodeV1, freeAuthoringModelRouteV1, organizationAuthoringNodeV1, outlineAuthoringNodeV1, parseAuthoringExecutionPlan,
   prepareAuthoringRerunV1, prepareAuthoringResumeV1, proseAuthoringNodeV1, recoverInterruptedAuthoringRun, requestedAIConfig, runAuthoringGraph,
   storyArcAuthoringNodeV1, supportsAuthoringModelApprovalV1 } from '../node-authoring/executor'
 import { AUTHORING_NODE_BY_ID } from '../node-authoring/catalog'
@@ -70,7 +70,7 @@ const usesRelationshipService = (node: AuthoringNodeInstance) => node.templateId
 const usesFreeDraft = (node: AuthoringNodeInstance) => node.templateId === 'processor.free-generation'
 const usesCapacityService = (node: AuthoringNodeInstance) => usesQualityService(node) || usesRelationshipService(node) || usesFreeDraft(node)
   || characterSupplementAuthoringNodeV1(node) || characterProfileAuthoringNodeV1(node) || storyArcAuthoringNodeV1(node) || outlineAuthoringNodeV1(node)
-  || proseAuthoringNodeV1(node) || detailAuthoringNodeV1(node) || factAuthoringNodeV1(node)
+  || proseAuthoringNodeV1(node) || detailAuthoringNodeV1(node) || factAuthoringNodeV1(node) || organizationAuthoringNodeV1(node)
 
 async function describeNodeOutlineSource(owner: Owner, worldGroupId: number | null, node: AuthoringNodeInstance) {
   const target = await readOutlineCopilotTargetV1({ scope: owner.scope, project: owner.project, worldGroupId,
@@ -191,7 +191,7 @@ async function planNodeModelApprovals(owner: Owner, worldGroupId: number | null,
     const outlineSource = outlineAuthoringNodeV1(node) ? await describeNodeOutlineSource(owner, worldGroupId, node) : undefined
     const proseSource = proseAuthoringNodeV1(node) ? await describeNodeProseSource(owner, worldGroupId, node) : undefined
     const detailSource = detailAuthoringNodeV1(node) ? await describeNodeDetailSource(owner, worldGroupId, node) : undefined
-    const savedChapterSource = factAuthoringNodeV1(node) ? await describeNodeSavedChapterSource(owner, worldGroupId, node) : undefined
+    const savedChapterSource = factAuthoringNodeV1(node) || organizationAuthoringNodeV1(node) ? await describeNodeSavedChapterSource(owner, worldGroupId, node) : undefined
     let storyArcSource: StoryArcSource | undefined
     if (storyArcAuthoringNodeV1(node)) {
       const source = await getMcpStoryArcSource(owner, worldGroupId ?? undefined)

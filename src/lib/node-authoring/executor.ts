@@ -228,12 +228,9 @@ export function buildAuthoringExecutionPlan(input: {
   const defaultMaxTokens = aiState.config.maxTokens > 0 ? aiState.config.maxTokens : 16_000
   const reliabilityPolicy = resolveCreativeQualityPolicyV1(aiState.creativeQualityMode)
   for (const node of ordered) {
-    const template = AUTHORING_NODE_BY_ID.get(node.templateId)
-    const usesAI = template?.capability === 'generate-field'
-      || template?.capability === 'generate-collection'
-      || node.templateId === 'processor.free-generation'
-    if (!usesAI) continue
-    const count = node.templateId === 'character.relation' ? 1 : node.templateId === 'chapter.quality-revision' ? 2 : Math.min(8, Math.max(1, Math.round(graphControlNumber(
+    if (!authoringNodeRequiresModel(node)) continue
+    const singleCall = ['character.relation', 'chapter.quality-review', 'chapter.organize', 'continuity.fact'].includes(node.templateId)
+    const count = singleCall ? 1 : node.templateId === 'chapter.quality-revision' ? 2 : Math.min(8, Math.max(1, Math.round(graphControlNumber(
       input.graph,
       node,
       'control.count',
@@ -869,7 +866,7 @@ export function supportsAuthoringModelApprovalV1(node: AuthoringNodeInstance): b
   return fieldProducerNodeV1(node) || node.templateId === 'character.relation'
     || node.templateId === 'chapter.quality-review' || node.templateId === 'chapter.quality-revision' || node.templateId === 'processor.free-generation'
     || characterSupplementAuthoringNodeV1(node) || characterProfileAuthoringNodeV1(node) || storyArcAuthoringNodeV1(node)
-    || outlineAuthoringNodeV1(node) || proseAuthoringNodeV1(node) || detailAuthoringNodeV1(node) || factAuthoringNodeV1(node)
+    || outlineAuthoringNodeV1(node) || proseAuthoringNodeV1(node) || detailAuthoringNodeV1(node) || factAuthoringNodeV1(node) || organizationAuthoringNodeV1(node)
 }
 
 export function outlineAuthoringNodeV1(node: AuthoringNodeInstance): boolean {
@@ -886,6 +883,10 @@ export function detailAuthoringNodeV1(node: AuthoringNodeInstance): boolean {
 
 export function factAuthoringNodeV1(node: AuthoringNodeInstance): boolean {
   return !node.disabled && node.binding?.mode !== 'live' && node.templateId === 'continuity.fact'
+}
+
+export function organizationAuthoringNodeV1(node: AuthoringNodeInstance): boolean {
+  return !node.disabled && node.binding?.mode !== 'live' && node.templateId === 'chapter.organize'
 }
 
 export function storyArcAuthoringNodeV1(node: AuthoringNodeInstance): boolean {
@@ -1206,7 +1207,8 @@ async function reviseIdleAuthoringCandidate(input: Parameters<typeof reviseAutho
     || (outlineAuthoringNodeV1(originalNode) && frozen?.domain?.kind === 'outline')
     || (proseAuthoringNodeV1(originalNode) && frozen?.domain?.kind === 'prose')
     || (detailAuthoringNodeV1(originalNode) && frozen?.domain?.kind === 'detail')
-    || (factAuthoringNodeV1(originalNode) && frozen?.domain?.kind === 'facts')))) {
+    || (factAuthoringNodeV1(originalNode) && frozen?.domain?.kind === 'facts')
+    || (organizationAuthoringNodeV1(originalNode) && frozen?.domain?.kind === 'chapter-organization')))) {
     throw new Error('所选授权需要正式字段或支持修改的原生草稿节点。')
   }
   let fieldRead: FieldPrefixReadV1 | null = null
@@ -1418,13 +1420,13 @@ export async function recordDetailAuthoringNodeAdoptionV1(input: { scope: Worksp
   return recordAdoptedAuthoringCandidate({ scope, flow, runId: run.id, nodeId, output: candidate.output, canonReceipt, transaction })
 }
 
-export async function recordFactAuthoringNodeTransferV1(input: { scope: WorkspaceScope; flow: NodeFlow; run: NodeRunRecord;
-  nodeId: string; chapterId: number; transaction: Transaction }) {
-  const { scope, flow, run, nodeId, chapterId, transaction } = input
+export async function recordChapterContinuityAuthoringNodeAdoptionV1(input: { scope: WorkspaceScope; flow: NodeFlow; run: NodeRunRecord;
+  nodeId: string; chapterId: number; kind: 'facts' | 'chapter-organization'; transaction: Transaction }) {
+  const { scope, flow, run, nodeId, chapterId, kind, transaction } = input
   const candidate = readAuthoringRunCandidate(run, nodeId)
   if (run.id == null || run.status === 'running' || candidate?.status === 'adopted' || candidate?.status === 'rejected'
-    || candidate?.domain?.kind !== 'facts' || candidate.domain.chapterId !== chapterId) {
-    throw new Error('原节点事实候选或来源章节已变化。')
+    || candidate?.domain?.kind !== kind || candidate.domain.chapterId !== chapterId) {
+    throw new Error('原节点候选或来源章节已变化。')
   }
   return recordAdoptedAuthoringCandidate({ scope, flow, runId: run.id, nodeId, output: candidate.output, transaction })
 }
@@ -1766,6 +1768,7 @@ async function runOwnedAuthoringGraph(input: Parameters<typeof runAuthoringGraph
     const guardedDraft = node.templateId === 'processor.free-generation' || characterSupplementAuthoringNodeV1(node)
       || characterProfileAuthoringNodeV1(node) || storyArcAuthoringNodeV1(node) || outlineAuthoringNodeV1(node) || proseAuthoringNodeV1(node)
       || detailAuthoringNodeV1(node) || factAuthoringNodeV1(node)
+      || organizationAuthoringNodeV1(node)
       ? assertMayPersist : undefined
     snapshots[node.id] = {
       nodeId: node.id,

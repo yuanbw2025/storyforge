@@ -5,6 +5,7 @@ import {
   isChapterOrganizationCurrent,
   parseChapterOrganizationOutput,
   persistChapterOrganizationCandidate,
+  readChapterOrganizationNodeDecisionV1,
   readLatestChapterOrganizationRun,
   runChapterOrganization,
   selectAllChapterOrganizationCandidates,
@@ -13,6 +14,7 @@ import { AgentTeamBudgetTracker } from '../../src/lib/agent/team-budget'
 import { hashChapterText } from '../../src/lib/ai/chapter-memory/text-normalization'
 import type { Character, Foreshadow, Project } from '../../src/lib/types'
 import { replaceAdoptedCollection } from '../../src/lib/registry/adopt'
+import { resolveScopeLike } from '../../src/lib/workspace/scope'
 import { putCurrentWorkspaceFixtureV1 } from '../helpers/current-workspace'
 import { finalizeCurrentFixtureV1 } from '../helpers/current-resource-identity'
 
@@ -291,6 +293,37 @@ describe('AGENT-1 27.2b · 整理本章 Agent', () => {
     expect(await db.storyTimelineEvents.count()).toBe(0)
     expect(await db.characterRelations.count()).toBe(0)
     expect((await db.foreshadows.get(1))?.status).toBe('planned')
+  })
+
+  it('领域写入已完成但后置断点丢失时，保留未核验标记并拒绝重放', async () => {
+    const { project, chapterId } = await seedProject()
+    const scope = await resolveScopeLike(project.id!)
+    const candidate = parseChapterOrganizationOutput({
+      raw: JSON.stringify({ facts: [{ subject: '林舟', predicate: 'location', value: '云港', quote: '林舟抵达云港。' }] }),
+      projectId: scope.projectId, chapterId, chapterTitle: '第一章 月纹', worldGroupId: null,
+      chapterText, sourceTextHash: await hashChapterText(chapterHtml), characters: [], existingRelations: [], foreshadows: [],
+      budget: new AgentTeamBudgetTracker('economy').snapshot(),
+    })!
+    const operationId = 'original-organization-decision'
+    const run = await persistChapterOrganizationCandidate({ ...candidate,
+      nodeDecision: { flowId: 1, runId: 2, nodeId: 'organize', candidateHash: 'fixture', operationId, inFlight: null, written: {} } }, { scope })
+    const fail = (changes: { payload?: string }) => {
+      if (!changes.payload) return
+      const { nodeDecision } = JSON.parse(changes.payload)
+      if (nodeDecision?.inFlight !== null || nodeDecision.written?.facts !== 1) return
+      db.agentEvents.hook('updating').unsubscribe(fail)
+      throw new Error('模拟领域后置断点保存中断')
+    }
+    db.agentEvents.hook('updating', fail)
+    const selection = selectAllChapterOrganizationCandidates(candidate)
+    const authority = { operationId, scope, async assertMayWrite() {}, checkpointNodeDecision: true as const }
+    await expect(adoptChapterOrganizationSelection({ run, selection, authority })).rejects.toThrow('模拟领域后置断点保存中断')
+    const facts = await db.temporalFacts.toArray()
+    expect(facts).toMatchObject([{ sourceChapterId: chapterId, status: 'candidate', value: '云港' }])
+    const resumed = (await readChapterOrganizationNodeDecisionV1(scope, decision => decision.operationId === operationId))!
+    expect(resumed.candidate.nodeDecision?.inFlight).toBe('facts')
+    await expect(adoptChapterOrganizationSelection({ run: resumed, selection, authority })).rejects.toThrow('已核验的领域断点')
+    expect(await db.temporalFacts.toArray()).toEqual(facts)
   })
 
   it('作者确认后只经正式入口写入六域，事实仍保持 candidate', async () => {

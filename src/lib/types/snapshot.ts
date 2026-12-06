@@ -1,3 +1,4 @@
+import type { ChapterOrganizationCandidate, ChapterOrganizationDomain } from '../agent/chapter-organization'
 import type { CharacterRoleWeight } from './character'
 import type { AuthoringCandidate } from '../node-authoring/contracts'
 
@@ -76,7 +77,8 @@ export interface SnapshotAuthorEditReceiptV1 {
     pendingNodeIds: string[]; changed: boolean }
   nodeCandidateChange?: { flowId: number; runId: number; nodeId: string; action: 'revise' | 'adopt' | 'reject'; candidateHash: string;
     canonReceipt?: AuthoringCandidate['canonReceipt']; chapterId?: number; characterId?: number; storyArcIds?: number[];
-    outlineNodeIds?: number[]; detailedOutlineId?: number; factLedger?: { ids: number[]; status: 'candidate'; skippedDuplicate: number } }
+    outlineNodeIds?: number[]; detailedOutlineId?: number; factLedger?: { ids: number[]; status: 'candidate'; skippedDuplicate: number };
+    organization?: NodeOrganizationReceiptV1 }
   nodeRelationshipDecision?: { runId: number; candidateHash: string; originalOperationId: string }
   historyChange?: { kind: 'event' | 'keyword'; itemId: number; action: 'create' | 'edit' | 'remove';
     affected?: { table: string; id: number; action: 'delete' | 'detach' }[] }
@@ -114,6 +116,17 @@ export interface SnapshotAuthorEditReceiptV1 {
   motionDramaEpisode?: { productionId: number; episodeNumber: number; revision: number }
   motionDramaPack?: { packId: number; episodeNumber: number; contentHash: string }
   motionDramaRelease?: { releaseId: number; previewHash: string; releaseHash: string }
+}
+
+export interface NodeOrganizationReceiptV1 {
+  originalOperationId: string
+  candidateEventId: number
+  conversationId: number
+  confirmationEventId: number
+  chapterId: number
+  written: Partial<Record<ChapterOrganizationDomain, number>>
+  domainStatus: ChapterOrganizationCandidate['domainStatus']
+  postStateHash: string
 }
 
 /** 原生手动快照中的批量文字替换恢复凭据。 */

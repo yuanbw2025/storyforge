@@ -3108,7 +3108,8 @@ export class McpApplication {
     }
     if (row.name === 'storyforge_node_candidate_revise' || row.name === 'storyforge_node_candidate_decide') {
       const { recoverMcpNodeCandidateChange } = await import('./node-candidates')
-      const result = await recoverMcpNodeCandidateChange(await readAuthorizedWorkspace(this.auth), row.id)
+      const recoverOrganization = row.name === 'storyforge_node_candidate_decide' && !this.executing.has(row.id)
+      const result = await recoverMcpNodeCandidateChange(await readAuthorizedWorkspace(this.auth), row.id, recoverOrganization)
       if (result) return { ...result, operationId: row.id }
     }
     if (row.name === 'storyforge_history_text_save' && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
