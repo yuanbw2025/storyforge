@@ -14646,6 +14646,127 @@ test('MCP runs the native storyline node with bounded repair and adopts its veri
   } finally { await client.close() }
 })
 
+test('MCP runs and adopts native volume and chapter outline nodes in the exact original volume', async ({ page }) => {
+  test.setTimeout(85_000)
+  const baseUrl = 'https://storyforge-outline-nodes.invalid/v1'
+  const model = 'native-outline-node-fixture'
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'outline-node-fixture-only',
+      model, baseUrl, maxTokens: 4096, temperature: 0 }))
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 64_000)
+  const volume = { title: '南岛还灯卷', summary: '被遗忘的守灯人渡过水峡，找到失落数年的航行信号。' }
+  const nextVolume = { title: '后续巡航卷', summary: '归来的守灯人重新绘制航线，并把旧夜里的航标交给船队。' }
+  const chapters = [
+    { title: '潮汐表上的裂口', summary: '领航员发现一张潮汐表上的破损，转去寻找检查信号的港务员。' },
+    { title: '封存的手摇警灯', summary: '领航员借用避风港的手摇警灯，向夜航的船队发送返航信号。' },
+  ]
+  const exactChapterAnswer = '\r\n' + JSON.stringify(chapters, null, 2) + '\r\n'
+  let calls = 0
+  await page.route(baseUrl + '/chat/completions', route => {
+    const request = route.request().postDataJSON() as { model: string; temperature: number; messages: { content: string }[] }
+    expect(request.model).toBe(model)
+    expect(request.temperature).toBe(calls < 2 ? 0.31 : 0.41)
+    expect(request.messages.map(item => item.content).join('\n')).toContain(calls < 2 ? '还灯旅程' : '夜间校验')
+    const content = [JSON.stringify([volume]), JSON.stringify([nextVolume]), exactChapterAnswer][calls++]
+    return route.fulfill({ json: { choices: [{ message: { content }, finish_reason: 'stop' }], usage: { prompt_tokens: 129, completion_tokens: 98, total_tokens: 227 } } })
+  })
+  await openHome(page)
+  const { projectId } = await createFixture(page, 'independent-work', '节点卷章归属')
+  const fixture = await page.evaluate(async projectId => {
+    const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+    const { useNodeFlowStore } = await load<typeof import('../../src/stores/node-flow')>('/storyforge/src/stores/node-flow.ts')
+    const { adopt } = await load<typeof import('../../src/lib/registry/adopt')>('/storyforge/src/lib/registry/adopt.ts')
+    const { resolveScopeLike } = await load<typeof import('../../src/lib/workspace/scope')>('/storyforge/src/lib/workspace/scope.ts')
+    const { AUTHORING_NODE_BY_ID, instantiateAuthoringNode } = await load<typeof import('../../src/lib/node-authoring/catalog')>('/storyforge/src/lib/node-authoring/catalog.ts')
+    const { emptyAuthoringGraph } = await load<typeof import('../../src/lib/node-authoring/contracts')>('/storyforge/src/lib/node-authoring/contracts.ts')
+    const scope = await resolveScopeLike(projectId)
+    const parent = await adopt({ projectId, scope, target: 'outlineNodes', mode: 'add',
+      data: { type: 'volume', parentId: null, title: '驻波守夜卷', summary: '守夜人核对前夜记录。', order: 0 } })
+    const volume = instantiateAuthoringNode(AUTHORING_NODE_BY_ID.get('outline.volume')!, 0, 'native-node-outline-volume')
+    Object.assign(volume.config, { request: '只生成1个卷纲，描述南岛还灯旅程。', temperature: 0.31 })
+    const chapter = instantiateAuthoringNode(AUTHORING_NODE_BY_ID.get('outline.chapter')!, 1, 'native-node-outline-chapters')
+    Object.assign(chapter.config, { request: '安排老港警灯的夜间校验，加入两个章节。', volumeTitle: '驻波守夜卷', temperature: 0.41 })
+    const flowId = await useNodeFlowStore.getState().createFlow(scope, null, { graph: { ...emptyAuthoringGraph(), nodes: [volume, chapter], edges: [{
+      id: 'native-volume-to-chapters', sourceNodeId: volume.id, sourcePortId: volume.outputs[0].id, targetNodeId: chapter.id, targetPortId: 'volume',
+      mapping: { mode: 'full', missingPolicy: 'block', refreshPolicy: 'live' },
+    }] } })
+    return { flowId, parentId: parent.written[0].id, workId: scope.workId, volumeNode: volume.id, chapterNode: chapter.id }
+  }, projectId)
+  await page.goto('./home/settings?project=' + projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const approve = () => page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' }).getByRole('button', { name: '确认执行', exact: true }).click()
+  const { flowId, parentId } = fixture
+  try {
+    const flow = ((await invoke(client, 'node_flow_list')).result?.flows as { flowId: number; expectedRevision: string }[]).find(item => item.flowId === flowId)!
+    const start = async (targetNodeId: string, requestKey: string) => {
+      const choice = { flowId, expectedRevision: flow.expectedRevision, targetNodeId }
+      const plan = await invoke(client, 'node_run_plan', choice)
+      expect(plan.result, JSON.stringify(plan)).toMatchObject({ authorizedModelExecution: true,
+        modelNodes: targetNodeId === fixture.chapterNode ? [fixture.volumeNode, targetNodeId] : [targetNodeId] })
+      const action = await invoke(client, 'node_run_model_start', { ...choice, planHash: plan.result?.planHash, requestKey })
+      expect(action.state, JSON.stringify(action)).toBe('awaiting_author')
+      await approve()
+      const saved = await waitForOperation(client, action.operationId!, 'candidate_ready')
+      const ref = { flowId, runId: saved.result?.runId, expectedRevision: saved.result?.expectedRevision, nodeId: targetNodeId }
+      return { ref, candidate: (await invoke(client, 'node_candidate_get', ref)).result! }
+    }
+    const decide = async (ref: Record<string, unknown>, candidateHash: unknown, requestKey: string) => {
+      const action = await invoke(client, 'node_candidate_decide', { ...ref, candidateHash, requestKey, decision: 'adopt' })
+      expect(action.state, JSON.stringify(action)).toBe('awaiting_author')
+      return action
+    }
+    const rows = () => invoke(client, 'work_outline_list').then(view => view.result?.nodes as unknown[])
+    const volumeRun = await start(fixture.volumeNode, 'run-native-outline-volume-candidate')
+    expect(volumeRun.candidate).toMatchObject({ outline: { mode: 'volumes', parentVolumeId: null }, status: 'candidate' })
+    expect(await rows()).toHaveLength(1)
+    const saveVolume = await decide(volumeRun.ref, volumeRun.candidate.candidateHash, 'adopt-native-outline-volume-candidate')
+    await approve()
+    const writtenVolume = await waitForOperation(client, saveVolume.operationId!, 'committed')
+    expect(writtenVolume.result).toMatchObject({ outlineNodeIds: [expect.any(Number)], canonReceipt: { target: 'outlineNodes' } })
+    const chapterRun = await start(fixture.chapterNode, 'run-native-outline-chapters-in-exact-volume')
+    expect(chapterRun.candidate).toMatchObject({ outline: { mode: 'chapters', parentVolumeId: parentId }, status: 'candidate' })
+    const raw = await invoke(client, 'node_run_read', { flowId, runId: chapterRun.ref.runId, expectedRevision: chapterRun.ref.expectedRevision,
+      part: 'results', requestKey: 'read-original-native-node-chapter-outline-response' })
+    expect(raw.state).toBe('awaiting_author')
+    await approve()
+    const artifact = await waitForOperation(client, raw.operationId!, 'completed')
+    const original = JSON.parse((await readMcpAttachment(client, artifact.result?.attachment as McpTestAttachment)).toString('utf8'))[fixture.chapterNode]
+    expect(original.creativeArtifacts[0]).toMatchObject({ originalText: exactChapterAnswer, status: 'ready' })
+    const before = await rows()
+    const failed = await decide(chapterRun.ref, chapterRun.candidate.candidateHash, 'rollback-native-outline-chapters-and-node-receipt')
+    await page.evaluate(nodeId => {
+      return import('/storyforge/src/lib/db/schema.ts' as string).then(({ db }: typeof import('../../src/lib/db/schema')) => {
+        const fail = (changes: { authorEditReceipt?: { nodeCandidateChange?: { nodeId: string; outlineNodeIds?: number[] } } }) => {
+          if (changes.authorEditReceipt?.nodeCandidateChange?.nodeId !== nodeId) return
+          db.snapshots.hook('updating').unsubscribe(fail)
+          throw new Error('isolated failure of native outline receipt')
+        }
+        db.snapshots.hook('updating', fail)
+      })
+    }, fixture.chapterNode)
+    await approve()
+    await waitForOperation(client, failed.operationId!, 'needs_verification')
+    expect(await rows()).toEqual(before)
+    expect((await invoke(client, 'node_candidate_get', chapterRun.ref)).result).toMatchObject({ candidateHash: chapterRun.candidate.candidateHash, status: 'candidate' })
+    const acceptance = await decide(chapterRun.ref, chapterRun.candidate.candidateHash, 'adopt-native-outline-chapters-in-original-parent')
+    await approve()
+    const adopted = await waitForOperation(client, acceptance.operationId!, 'committed')
+    expect(adopted.result).toMatchObject({ outlineNodeIds: [expect.any(Number), expect.any(Number)], canonReceipt: { target: 'outlineNodes' } })
+    expect(await rows()).toEqual(expect.arrayContaining(chapters.map(item => expect.objectContaining({ title: item.title, parentId, kind: 'chapter' }))))
+    const stored = await page.evaluate(async ids => {
+      const schema = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(schema) as typeof import('../../src/lib/db/schema')
+      return db.outlineNodes.bulkGet(ids)
+    }, adopted.result?.outlineNodeIds as number[])
+    expect(stored).toMatchObject(chapters.map(item => ({ ...item, workId: fixture.workId, parentId })))
+    await simulateMcpReplyLoss(page, acceptance.operationId!)
+    expect((await waitForOperation(client, acceptance.operationId!, 'committed')).result).toEqual(adopted.result)
+    expect(calls).toBe(3)
+  } finally { await client.close() }
+})
+
 test('MCP binds native registered sources and exact fields to one scoped node run', async ({ page }) => {
   test.setTimeout(80_000)
   await openHome(page)

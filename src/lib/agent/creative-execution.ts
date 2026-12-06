@@ -3,7 +3,7 @@ import { modelDispatchWasCancelledV1, ModelDispatchGuardRejectedV1 } from '../ai
 import { estimateTokens } from '../ai/context-budget'
 import { computeKnownCostUsd } from '../ai/usage-log'
 import type { GenerationGateIssue } from '../generation/generation-node'
-import type { ChatMessage } from '../types'
+import type { AIConfig, ChatMessage } from '../types'
 import {
   parseCreativeArtifactV1,
   resolveCreativeQualityPolicyV1,
@@ -21,7 +21,12 @@ export interface CreativeRawModelResultV1 {
   output: string
   usage?: { inputTokens: number; outputTokens: number; totalTokens: number }
   durationMs: number
+  modelIdentity?: { provider: string; model: string }
 }
+
+export type CreativeModelDispatchGuardV1 = (config: AIConfig) => Promise<void>
+export type CreativeRawModelCallV1 = (messages: ChatMessage[], result?: ChatResult,
+  authorize?: CreativeModelDispatchGuardV1) => Promise<CreativeRawModelResultV1>
 
 export interface CreativeParseOutcomeV1<TOutput> {
   status: CreativeArtifactV1['status']
@@ -152,7 +157,7 @@ export async function checkCreativeRepairAdmissionV1(
 
 export async function runCreativeExecutionV1<TOutput>(input: {
   initialMessages: ChatMessage[]
-  runRaw: (messages: ChatMessage[], result?: ChatResult) => Promise<CreativeRawModelResultV1>
+  runRaw: CreativeRawModelCallV1
   parse: (raw: string) => CreativeParseOutcomeV1<TOutput>
   buildRepairMessages: (raw: string, issues: readonly CreativeArtifactIssueV1[]) => ChatMessage[]
   validate?: (output: TOutput) => Promise<GenerationGateIssue[]> | GenerationGateIssue[]
@@ -163,12 +168,16 @@ export async function runCreativeExecutionV1<TOutput>(input: {
   modelIdentity: { provider: string; model: string }
   canonEvidenceRefs?: string[]
   assertBeforeModelCall?: () => Promise<void>
+  authorizeModelDispatch?: (config: AIConfig, index: 0 | 1) => Promise<void>
 }): Promise<CreativeExecutionResultV1<TOutput>> {
   const policy = resolveCreativeQualityPolicyV1(input.qualityMode)
-  const dispatchResult = (): ChatResult | undefined => input.assertBeforeModelCall
+  const dispatchResult = (): ChatResult | undefined => input.assertBeforeModelCall || input.authorizeModelDispatch
     ? { beforeModelDispatch: input.assertBeforeModelCall } : undefined
-  const runRaw = (messages: ChatMessage[], result?: ChatResult) => result
-    ? input.runRaw(messages, result) : input.runRaw(messages)
+  const runRaw = (index: 0 | 1, messages: ChatMessage[], result?: ChatResult) => {
+    const authorize = input.authorizeModelDispatch
+    if (authorize) return input.runRaw(messages, result, config => authorize(config, index))
+    return result ? input.runRaw(messages, result) : input.runRaw(messages)
+  }
   // Reserving budget is synchronous. There is no other await between admission
   // and runRaw. An early refusal avoids the reservation; a transport refusal releases it.
   if (input.assertBeforeModelCall) await input.assertBeforeModelCall()
@@ -180,7 +189,7 @@ export async function runCreativeExecutionV1<TOutput>(input: {
   let first: CreativeRawModelResultV1
   const firstDispatch = dispatchResult()
   try {
-    first = await runRaw(input.initialMessages, firstDispatch)
+    first = await runRaw(0, input.initialMessages, firstDispatch)
     input.budget.settleCall(firstReservation, first.output)
   } catch (error) {
     if (error instanceof ModelDispatchGuardRejectedV1 || modelDispatchWasCancelledV1(firstDispatch)) input.budget.releaseUnsentCall(firstReservation)
@@ -192,7 +201,7 @@ export async function runCreativeExecutionV1<TOutput>(input: {
     callIndex: 1,
     purpose: 'generate',
     messages: input.initialMessages,
-    modelIdentity: input.modelIdentity,
+    modelIdentity: first.modelIdentity ?? input.modelIdentity,
     result: first,
   })]
   let outcome = await applyHardValidation({
@@ -221,13 +230,13 @@ export async function runCreativeExecutionV1<TOutput>(input: {
     let repairRefused = false
     const repairDispatch = dispatchResult()
     try {
-      repaired = await runRaw(messages, repairDispatch)
+      repaired = await runRaw(1, messages, repairDispatch)
       input.budget.settleCall(reservation, repaired.output)
       calls.push(await buildCreativeCallEvidenceV1({
         callIndex: 2,
         purpose: 'repair',
         messages,
-        modelIdentity: input.modelIdentity,
+        modelIdentity: repaired.modelIdentity ?? input.modelIdentity,
         result: repaired,
       }))
       outcome = await applyHardValidation({

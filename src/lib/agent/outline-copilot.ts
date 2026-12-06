@@ -1,6 +1,7 @@
+import Dexie, { type Table, type Transaction } from 'dexie'
 import { affirmativeAuthorActionsV1, parseAuthorOrdinalV1 } from './author-intent'
 import { useAIConfigStore } from '../../stores/ai-config'
-import { chat, resolveRequestConfig, type ChatResult } from '../ai/client'
+import { chat, resolveRequestConfig, type AICallMeta } from '../ai/client'
 import { db } from '../db/schema'
 import type {
   GenerationGateIssue,
@@ -18,9 +19,11 @@ import type { OutlineGenerationRequest } from '../outline/generation-request'
 import {
   prepareOutlineGatewayAssemblyV1,
 } from '../outline/gateway-context'
-import type { AssembleContextResult } from '../registry/types'
+import { adoptionTransactionTablesV1 } from '../registry/adopt'
+import type { AdoptResult, AssembleContextResult } from '../registry/types'
 import {
   readOwnedRows,
+  readWorkContentRevisionRowsInTransactionV1,
   resolveReadScopeLike,
   resolveScope,
   scopeTransactionTables,
@@ -58,7 +61,7 @@ import {
   runCreativeExecutionV1,
   type CreativeExecutionResultV1,
   type CreativeParseOutcomeV1,
-  type CreativeRawModelResultV1,
+  type CreativeRawModelCallV1,
 } from './creative-execution'
 import type { CreativeAssumptionV1, CreativeQualityModeV1 } from './creative-reliability'
 import {
@@ -122,7 +125,7 @@ export interface PreparedOutlineCopilot {
   input: OutlineCopilotInput
   modelIdentity: { provider: string; model: string }
   contextGatewayExecution: ContextGatewayExecutionV1
-  runRaw: (messages: ChatMessage[], result?: ChatResult) => Promise<CreativeRawModelResultV1>
+  runRaw: CreativeRawModelCallV1
 }
 
 interface OutlineCopilotDependencies {
@@ -248,6 +251,34 @@ function chooseTargetVolume(request: string, volumes: OutlineNode[]): OutlineNod
   return numbered ?? named[0] ?? volumes[volumes.length - 1] ?? null
 }
 
+export async function readOutlineCopilotTargetV1(input: {
+  scope: WorkspaceScope
+  project: Project
+  worldGroupId: number | null
+  authorRequest: string
+  executionMode: AgentSkillExecutionModeV1
+  targetVolumeTitle?: string
+}) {
+  if (input.project.enableMultiWorld && input.worldGroupId == null) {
+    throw new Error('多世界项目必须先选择一个世界，才能生成大纲。')
+  }
+  const worldGroupId = input.project.enableMultiWorld ? input.worldGroupId : null
+  const request = assertAuthorRequest(input.authorRequest)
+  const allNodes = await readOwnedRows<OutlineNode>(input.scope, 'outlineNodes', { owner: 'work' })
+  const nodes = rowsInWorld(allNodes, worldGroupId)
+  const volumes = nodes.filter(node => node.type === 'volume' && node.parentId === null)
+    .sort((left, right) => left.order - right.order)
+  const mode = determineMode(request, volumes, input.executionMode)
+  const targetVolume = mode === 'chapters' ? chooseTargetVolume(request, volumes) : null
+  if (mode === 'chapters' && !targetVolume?.id) throw new Error('当前世界没有可展开的卷纲。')
+  if (mode === 'chapters' && input.targetVolumeTitle && targetVolume?.title.trim() !== input.targetVolumeTitle) {
+    throw new Error(`当前要求与选定卷《${input.targetVolumeTitle}》不一致。`)
+  }
+  const parentVolumeId = targetVolume?.id ?? null
+  return { request, worldGroupId, volumes, mode, targetVolume, parentVolumeId,
+    snapshot: snapshotOf(allNodes, worldGroupId, mode, parentVolumeId) }
+}
+
 export function parseOutlineCandidateDraft(draft: string): GeneratedOutlineItem[] {
   return parseStructuredOutputV1({
     raw: draft,
@@ -353,6 +384,12 @@ function buildOutlineMessages(input: OutlineCopilotInput) {
   return plan.messages
 }
 
+interface OutlineAdoptionAuthorityV1 {
+  tables: Table[]
+  assertCurrent(transaction: Transaction): Promise<void>
+  record(rows: OutlineNode[], adopted: AdoptResult, transaction: Transaction): Promise<void>
+}
+
 async function adoptCandidate(input: {
   projectId: number
   worldGroupId: number | null
@@ -361,19 +398,21 @@ async function adoptCandidate(input: {
   snapshot: OutlineCopilotSnapshot
   items: GeneratedOutlineItem[]
   scope?: WorkspaceScope
+  authority?: OutlineAdoptionAuthorityV1
 }): Promise<AdoptGeneratedOutlineItemsResult> {
   const workspaceScope = await resolveScope({ projectId: input.projectId, scope: input.scope })
-  return db.transaction('rw', scopeTransactionTables(db.outlineNodes), async () => {
-    const current = await readSnapshot(
-      input.projectId,
-      input.worldGroupId,
-      input.mode,
-      input.parentVolumeId,
-      workspaceScope,
-    )
+  const authority = input.authority
+  const tables = authority ? [...adoptionTransactionTablesV1('outlineNodes', undefined, { callerOwned: true }), ...authority.tables]
+    : scopeTransactionTables(db.outlineNodes)
+  return db.transaction('rw', tables, async transaction => {
+    const readRows = () => readWorkContentRevisionRowsInTransactionV1<OutlineNode>(transaction, workspaceScope, 'outlineNodes', { owner: 'work' })
+    if (authority) await Dexie.Promise.resolve(authority.assertCurrent(transaction))
+    const current = authority ? snapshotOf(await readRows(), input.worldGroupId, input.mode, input.parentVolumeId)
+      : await readSnapshot(input.projectId, input.worldGroupId, input.mode, input.parentVolumeId, workspaceScope)
     if (current.serialized !== input.snapshot.serialized) throw new OutlineCopilotStaleError()
     const issues = candidateIssues(input.items, { ...current, maxItems: input.snapshot.maxItems })
     if (issues.length) throw new Error(issues.map(issue => issue.message).join('；'))
+    const written: AdoptResult['written'] = []
     const result = await adoptGeneratedOutlineItems({
       projectId: input.projectId,
       workspaceScope,
@@ -382,9 +421,23 @@ async function adoptCandidate(input: {
       type: input.mode === 'volumes' ? 'volume' : 'chapter',
       items: input.items,
       startingOrder: current.startingOrder,
-    })
+    }, authority ? transaction : undefined, authority ? items => written.push(...items) : undefined)
     if (result.writtenCount !== input.items.length || result.skippedReasons.length) {
       throw new Error(`大纲候选只写入 ${result.writtenCount}/${input.items.length} 项，已回滚。`)
+    }
+    if (authority) {
+      const saved = await readRows()
+      const rows = written.map(({ id }, index) => {
+        const row = saved.find(item => item.id === id)
+        const item = input.items[index]
+        if (!row || row.title !== item.title || row.summary !== item.summary || row.order !== current.startingOrder + index
+          || row.parentId !== (input.mode === 'volumes' ? null : input.parentVolumeId)
+          || row.type !== (input.mode === 'volumes' ? 'volume' : 'chapter') || (row.worldGroupId ?? null) !== input.worldGroupId) {
+          throw new Error('未能按原作品和卷纲回读新增大纲。')
+        }
+        return row
+      })
+      await Dexie.Promise.resolve(authority.record(rows, { written, skipped: [], unknown: [], typeErrors: [], fkErrors: [] }, transaction))
     }
     return result
   })
@@ -398,11 +451,17 @@ export async function adoptRestoredOutlineCandidate(input: {
   parentVolumeId: number | null
   snapshot: OutlineCopilotSnapshot
   draft: string
+  authority?: OutlineAdoptionAuthorityV1
 }): Promise<AdoptGeneratedOutlineItemsResult> {
   return adoptCandidate({
     ...input,
     items: parseOutlineCandidateDraft(input.draft),
   })
+}
+
+export function outlineCopilotModelRouteV1(input: Pick<OutlineCopilotInput, 'routingCategory' | 'generationOverrides'> & { projectId: number }): AICallMeta {
+  return { category: input.routingCategory, projectId: input.projectId, contextOverflowPolicy: 'reject',
+    configOverrides: input.generationOverrides ?? {} }
 }
 
 export async function prepareOutlineCopilot(input: {
@@ -411,6 +470,8 @@ export async function prepareOutlineCopilot(input: {
   worldGroupId: number | null
   authorRequest: string
   skillId?: AgentSkillId
+  executionMode?: OutlineCopilotMode
+  targetVolumeTitle?: string
   supplementalContext?: string
   routingCategory?: string
   contextProfile?: AgentContextProfile
@@ -424,11 +485,6 @@ export async function prepareOutlineCopilot(input: {
 }, dependencies: OutlineCopilotDependencies = {}): Promise<PreparedOutlineCopilot> {
   const project = await db.projects.get(input.projectId)
   if (!project) throw new Error('项目不存在。')
-  if (project.enableMultiWorld && input.worldGroupId == null) {
-    throw new Error('多世界项目必须先选择一个世界，才能生成大纲。')
-  }
-  const worldGroupId = project.enableMultiWorld ? input.worldGroupId : null
-  const request = assertAuthorRequest(input.authorRequest)
   const skill = resolveAgentSkillV1('outline', input.skillId)
   const readScope = input.scope ?? await resolveReadScopeLike(input.projectId)
   const scope = readScope
@@ -436,17 +492,10 @@ export async function prepareOutlineCopilot(input: {
   if (!work || work.projectId !== input.projectId || work.worldId !== scope.worldId) {
     throw new Error('当前作品不存在。')
   }
-  const allNodes = await readOwnedRows<OutlineNode>(readScope, 'outlineNodes', { owner: 'work' })
-  const nodes = rowsInWorld(allNodes, worldGroupId)
-  const volumes = nodes
-    .filter(node => node.type === 'volume' && node.parentId === null)
-    .sort((left, right) => left.order - right.order)
-  const mode = determineMode(request, volumes, skill.executionMode)
-  const targetVolume = mode === 'chapters' ? chooseTargetVolume(request, volumes) : null
-  if (mode === 'chapters' && !targetVolume?.id) throw new Error('当前世界没有可展开的卷纲。')
-
-  const parentVolumeId = targetVolume?.id ?? null
-  const before = snapshotOf(allNodes, worldGroupId, mode, parentVolumeId)
+  const { request, worldGroupId, volumes, mode, parentVolumeId, targetVolume, snapshot: before } = await readOutlineCopilotTargetV1({
+    scope, project, worldGroupId: input.worldGroupId, authorRequest: input.authorRequest,
+    executionMode: input.executionMode ?? skill.executionMode, targetVolumeTitle: input.targetVolumeTitle,
+  })
   const defaultCategory = mode === 'volumes' ? 'outline.volume' : 'outline.chapter'
   const routingCategory = input.routingCategory ?? defaultCategory
   const config = input.configOverride ?? resolveRequestConfig(
@@ -512,29 +561,22 @@ export async function prepareOutlineCopilot(input: {
     routingCategory,
     signal: input.signal,
   }
-  const runRaw = async (messages: ChatMessage[], result: ChatResult = {}): Promise<CreativeRawModelResultV1> => {
+  const route = outlineCopilotModelRouteV1({ projectId: input.projectId, routingCategory, generationOverrides: input.generationOverrides })
+  const runRaw: CreativeRawModelCallV1 = async (messages, result = {}, authorize) => {
     const startedAt = Date.now()
+    const resolution = authorize && resolveRequestConfig(config, route)
+    if (authorize && resolution) {
+      if (dependencies.runAI) throw new Error('授权的大纲节点需要可核验的模型连接。')
+      const upstream = result.beforeModelDispatch
+      result.beforeModelDispatch = async () => { await upstream?.(); await authorize(resolution.config) }
+    }
     const output = dependencies.runAI
       ? await dependencies.runAI(messages)
-      : await chat(messages, config, {
-          category: routingCategory,
-          projectId: input.projectId,
-          // Only an explicit author limit caps the wire output; without one,
-          // dispatch follows the bound connection's evidenced capacity (B10d:
-          // the old fixed 8k/12k application quota is gone).
-          configOverrides: {
-            ...(input.generationOverrides?.maxTokens != null
-              ? { maxTokens: input.generationOverrides.maxTokens }
-              : {}),
-            ...(input.generationOverrides?.temperature != null
-              ? { temperature: input.generationOverrides.temperature }
-              : {}),
-          },
-          contextOverflowPolicy: 'reject',
-        }, input.signal, result)
+      : await chat(messages, config, route, input.signal, result, undefined, resolution)
     return {
       output,
       ...(result.usage ? { usage: result.usage } : {}),
+      ...(resolution && { modelIdentity: { provider: resolution.config.provider, model: resolution.config.model } }),
       durationMs: Math.max(0, Date.now() - startedAt),
     }
   }
@@ -647,12 +689,14 @@ export async function runOutlineCreativeReliabilityV1(input: {
   budget: AgentTeamBudgetTracker
   qualityMode: CreativeQualityModeV1
   assertBeforeModelCall?: () => Promise<void>
+  authorizeModelDispatch?: (config: AIConfig, index: 0 | 1) => Promise<void>
   validate?: (output: GeneratedOutlineItem[]) => Promise<GenerationGateIssue[]> | GenerationGateIssue[]
 }): Promise<CreativeExecutionResultV1<GeneratedOutlineItem[]>> {
   return runCreativeExecutionV1({
     initialMessages: input.prepared.prepared.messages,
     runRaw: input.prepared.runRaw,
     assertBeforeModelCall: input.assertBeforeModelCall,
+    authorizeModelDispatch: input.authorizeModelDispatch,
     parse: raw => parseOutlineCreativeOutcomeV1(raw, input.prepared),
     buildRepairMessages: (raw, issues) => buildOutlineRepairMessagesV1(
       raw,

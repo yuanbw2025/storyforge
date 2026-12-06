@@ -1,5 +1,6 @@
 import Dexie, { type Transaction } from 'dexie'
 import { adopt } from '../registry/adopt'
+import type { AdoptResult } from '../registry/types'
 import type { WorkspaceScope } from '../types'
 
 export interface GeneratedOutlineItem {
@@ -47,6 +48,7 @@ export async function adoptGeneratedOutlineSummary(
 export async function adoptGeneratedOutlineItems(
   input: AdoptGeneratedOutlineItemsInput,
   transaction?: Transaction,
+  onWritten?: (items: AdoptResult['written']) => void,
 ): Promise<AdoptGeneratedOutlineItemsResult> {
   let writtenCount = 0
   let firstId: number | null = null
@@ -70,6 +72,7 @@ export async function adoptGeneratedOutlineItems(
     }, transaction && { transaction, bindOutlineTransaction: true }))
     const id = result.written[0]?.id ?? null
     if (id != null) {
+      onWritten?.(result.written)
       writtenCount++
       if (firstId == null) firstId = id
     } else {

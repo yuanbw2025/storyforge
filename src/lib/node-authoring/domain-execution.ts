@@ -44,6 +44,7 @@ import { hashCanonicalValue } from '../agent/run/hash'
 import {
   prepareOutlineCopilot,
   adoptRestoredOutlineCandidate,
+  outlineCopilotModelRouteV1,
   runOutlineCreativeReliabilityV1,
   type OutlineCopilotMode,
 } from '../agent/outline-copilot'
@@ -544,14 +545,11 @@ export function characterProfileAuthoringModelRouteV1(projectId: number, node: A
     generationOverrides: generationOverrides(node, inputs) })
 }
 
-async function executeOutline(input: DomainExecutionInput): Promise<DomainExecutionResult> {
-  const scope = await resolveDomainScope(input)
-  const supplementalContext = nonControlInput(input.inputs)
-  const template = AUTHORING_NODE_BY_ID.get(input.node.templateId)
-  const mode: OutlineCopilotMode = input.node.templateId === 'outline.volume' ? 'volumes' : 'chapters'
-  const configuredVolume = configText(input.node, 'volumeTitle')
+export function outlineAuthoringRequestV1(node: AuthoringNodeInstance) {
+  const mode: OutlineCopilotMode = node.templateId === 'outline.volume' ? 'volumes' : 'chapters'
+  const configuredVolume = configText(node, 'volumeTitle')
   const request = requestFor(
-    input.node,
+    node,
     mode === 'volumes' ? '根据当前世界和故事核心规划卷纲。' : '根据所属卷规划章节大纲。',
   )
   const modeHint = mode === 'volumes' && !/卷纲|卷级|分卷|全书大纲|规划.{0,6}卷/.test(request)
@@ -560,6 +558,19 @@ async function executeOutline(input: DomainExecutionInput): Promise<DomainExecut
   const requestWithTarget = configuredVolume && !modeHint.includes(configuredVolume)
     ? `${modeHint} 目标卷：《${configuredVolume}》`
     : modeHint
+  return { executionMode: mode, authorRequest: requestWithTarget, targetVolumeTitle: configuredVolume || undefined }
+}
+
+export function outlineAuthoringModelRouteV1(projectId: number, node: AuthoringNodeInstance, inputs: AuthoringInputEnvelope[]) {
+  return outlineCopilotModelRouteV1({ projectId, routingCategory: AUTHORING_NODE_BY_ID.get(node.templateId)?.promptModuleKey,
+    generationOverrides: generationOverrides(node, inputs) })
+}
+
+async function executeOutline(input: DomainExecutionInput): Promise<DomainExecutionResult> {
+  const scope = await resolveDomainScope(input)
+  const request = outlineAuthoringRequestV1(input.node)
+  const mode = request.executionMode
+  const route = outlineAuthoringModelRouteV1(input.projectId, input.node, input.inputs)
   const parameterValues = {
     ...(mode === 'volumes'
       ? { volumeCount: Number(inputControl(input.inputs, 'control.volume-count')) || '' }
@@ -569,13 +580,13 @@ async function executeOutline(input: DomainExecutionInput): Promise<DomainExecut
     projectId: input.projectId,
     scope,
     worldGroupId: input.worldGroupId,
-    authorRequest: requestWithTarget,
-    supplementalContext,
-    routingCategory: template?.promptModuleKey,
+    ...request,
+    supplementalContext: nonControlInput(input.inputs),
+    routingCategory: route.category,
     contextProfile: profileForBudget(contextBudget(input.node, input.inputs, 48_000)),
     parameterValues,
     configOverride: input.aiConfig,
-    generationOverrides: generationOverrides(input.node, input.inputs),
+    generationOverrides: route.configOverrides,
     signal: input.signal,
   })
   const reliability = creativeReliabilitySettings(input)
@@ -592,6 +603,7 @@ async function executeOutline(input: DomainExecutionInput): Promise<DomainExecut
     const result = await runOutlineCreativeReliabilityV1({
       prepared,
       assertBeforeModelCall: input.assertResumeSourcesCurrent,
+      authorizeModelDispatch: input.authorizeFieldDispatch && ((config, phase) => input.authorizeFieldDispatch!(config, index * 2 + phase)),
       budget: new AgentTeamBudgetTracker(reliability.budgetProfile),
       qualityMode: reliability.qualityMode,
     })
