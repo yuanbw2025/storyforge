@@ -448,6 +448,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_screenplay_start: '确认剧本规划并开始逐场制作',
   storyforge_screenplay_scene_read: '披露已保存的剧本场次',
   storyforge_screenplay_scene_status: '确认剧本场次状态改动',
+  storyforge_screenplay_scene_edit: '核对并确认剧本场次编辑',
   storyforge_screenplay_release_publish: '发布确认的剧本版本',
   storyforge_screenplay_candidate_read: '披露剧本制作候选或模型原答',
   storyforge_screenplay_candidate_decide: '处理选定的剧本制作候选',

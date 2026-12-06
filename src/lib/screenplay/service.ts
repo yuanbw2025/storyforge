@@ -1,7 +1,7 @@
 import { nanoid } from 'nanoid'
 import { db } from '../db/schema'
 import type { AdaptationProject, ScreenplayBlock, ScreenplayScene, ScreenplaySceneStatus, WorkspaceScope } from '../types'
-import { inspectAdaptationFreshness } from '../adaptation/source-manifest'
+import { inspectAdaptationFreshness, listActiveSourceUnits } from '../adaptation/source-manifest'
 import { assertRecordInScope, resolveScope, scopeTransactionTables, stampNewRecord } from '../workspace/scope'
 import { effectiveWorkKind } from '../workspace/work-kind'
 import { assertValidScreenplaySceneV1 } from './contracts'
@@ -160,8 +160,39 @@ export async function reorderScreenplayScenes(input: { scope: WorkspaceScope; or
 }
 
 
-function structureTables() {
-  return scopeTransactionTables(db.screenplayScenes, db.screenplaySceneCards, db.screenplayReviewIssues, db.adaptationProjects, db.adaptationSourceUnits, db.workCharacterBindings, db.outlineNodes, db.chapters, db.storyCores)
+export function screenplaySceneStructureTablesV1() {
+  return scopeTransactionTables(db.screenplayScenes, db.screenplayBeats, db.screenplaySceneCards, db.screenplayReviewIssues,
+    db.adaptationProjects, db.adaptationSourceUnits, db.workCharacterBindings, db.outlineNodes, db.chapters, db.storyCores)
+}
+
+export async function readNextScreenplaySceneCardV1(scopeInput: WorkspaceScope) {
+  const { scope, adaptation } = await requireScreenplay(scopeInput, true)
+  const versionKey = [adaptation.id!, adaptation.activeSourceManifestVersion]
+  const [cards, scenes, units] = await Promise.all([
+    db.screenplaySceneCards.where('[adaptationProjectId+manifestVersion]').equals(versionKey).sortBy('order'),
+    listScreenplayScenes(scope), listActiveSourceUnits(adaptation.id!),
+  ])
+  const written = new Set(scenes.map(scene => scene.stableKey))
+  const card = cards.find(item => !written.has(item.stableKey))
+  if (!card) throw new Error('没有尚未写作的 Scene Card。')
+  const beat = await db.screenplayBeats.where('[adaptationProjectId+manifestVersion]').equals(versionKey).filter(item => item.stableKey === card.beatKey).first()
+  if (!beat) throw new Error('Scene Card 对应的 Beat 已缺失。')
+  const unitByKey = new Map(units.map(unit => [unit.sourceUnitKey, unit.id]))
+  const sourceUnitIds = card.sourceUnitKeys.map(key => unitByKey.get(key)).filter((id): id is number => Number.isInteger(id))
+  return { card, beat, sourceUnitIds }
+}
+
+export async function createScreenplaySceneFromNextCardV1(scope: WorkspaceScope, expectedCardKey?: string) {
+  return db.transaction('rw', screenplaySceneStructureTablesV1(), async () => {
+    const { card, beat, sourceUnitIds } = await readNextScreenplaySceneCardV1(scope)
+    if (expectedCardKey && expectedCardKey !== card.stableKey) throw new Error('下一张 Scene Card 已变化。')
+    return createScreenplayScene(scope, {
+      stableKey: card.stableKey, planSectionKey: beat.sectionKey, episodeNumber: card.episodeNumber,
+      sceneNumber: card.sceneNumber, order: card.order, intExt: 'INT', location: '待确认地点', timeOfDay: '日',
+      summary: card.purpose, estimatedSeconds: card.estimatedSeconds, sourceUnitIds,
+      blocks: [{ id: `block_${nanoid(12)}`, type: 'action', text: card.visibleAction }],
+    })
+  })
 }
 
 async function copySceneCard(scope: WorkspaceScope, original: ScreenplayScene, next: ScreenplayScene) {
@@ -174,7 +205,7 @@ async function copySceneCard(scope: WorkspaceScope, original: ScreenplayScene, n
 }
 
 export async function duplicateScreenplayScene(input: { scope: WorkspaceScope; sceneId: number }): Promise<ScreenplayScene> {
-  return db.transaction('rw', structureTables(), async () => {
+  return db.transaction('rw', screenplaySceneStructureTablesV1(), async () => {
     const scenes = await listScreenplayScenes(input.scope)
     const scene = scenes.find(row => row.id === input.sceneId)
     if (!scene) throw new Error('[screenplay] 场景不存在或越界')
@@ -194,7 +225,7 @@ export async function duplicateScreenplayScene(input: { scope: WorkspaceScope; s
 }
 
 export async function splitScreenplayScene(input: { scope: WorkspaceScope; sceneId: number; blockIndex: number; expectedRevision: number }): Promise<[ScreenplayScene, ScreenplayScene]> {
-  return db.transaction('rw', structureTables(), async () => {
+  return db.transaction('rw', screenplaySceneStructureTablesV1(), async () => {
     const scenes = await listScreenplayScenes(input.scope)
     const scene = scenes.find(row => row.id === input.sceneId)
     if (!scene || scene.revision !== input.expectedRevision) throw new Error('[screenplay] 场景不存在或已变化')
@@ -221,7 +252,7 @@ export async function splitScreenplayScene(input: { scope: WorkspaceScope; scene
 
 export async function mergeScreenplayScenes(input: { scope: WorkspaceScope; firstSceneId: number; secondSceneId: number; expectedFirstRevision: number; expectedSecondRevision: number }): Promise<ScreenplayScene> {
   const { adaptation } = await requireScreenplay(input.scope, true)
-  return db.transaction('rw', structureTables(), async () => {
+  return db.transaction('rw', screenplaySceneStructureTablesV1(), async () => {
     await requireScreenplay(input.scope, true)
     const rows = await db.screenplayScenes.where('adaptationProjectId').equals(adaptation.id!).sortBy('order')
     const firstIndex = rows.findIndex(row => row.id === input.firstSceneId)

@@ -3574,6 +3574,11 @@ export class McpApplication {
       const result = await recover(await readAuthorizedWorkspace(this.auth), row.id)
       if (result) return { state: 'committed', result, operationId: row.id }
     }
+    if (row.name === 'storyforge_screenplay_scene_edit') {
+      const { recoverMcpScreenplaySceneEdit } = await import('./screenplay-editor')
+      const result = await recoverMcpScreenplaySceneEdit(await readAuthorizedWorkspace(this.auth), row.id)
+      if (result) return { state: 'committed', result, operationId: row.id }
+    }
     if (row.name === 'storyforge_motion_episode_set' || row.name === 'storyforge_motion_prompt_pack_compile') {
       const api = await import('./motion')
       const recover = row.name === 'storyforge_motion_episode_set' ? api.recoverMcpMotionEpisode : api.recoverMcpMotionPack
@@ -4966,6 +4971,12 @@ export class McpApplication {
       const { prepareMcpScreenplayStart } = await import('./screenplay')
       const approved = await prepareMcpScreenplayStart(await readAuthorizedWorkspace(this.auth), command.args)
       pending.screenplay = { stage: 'start-production', manifestHash: approved.root.activeSourceManifestHash, targets: approved.targets }
+    }
+    if (command.name === 'storyforge_screenplay_scene_edit') {
+      const { prepareMcpScreenplaySceneEdit } = await import('./screenplay-editor')
+      const prepared = await prepareMcpScreenplaySceneEdit(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.screenplay = prepared.review
+      pending.screenplayReviewHash = prepared.reviewHash
     }
     if (command.name === 'storyforge_screenplay_scene_read' || command.name === 'storyforge_screenplay_scene_status') {
       const api = await import('./screenplay')
@@ -7474,6 +7485,7 @@ export class McpApplication {
         || command.name === 'storyforge_comic_media_upload' || command.name === 'storyforge_comic_media_select'
         || command.name === 'storyforge_comic_start' || command.name === 'storyforge_comic_release_publish'
         || command.name === 'storyforge_screenplay_start'
+        || command.name === 'storyforge_screenplay_scene_edit'
         || command.name === 'storyforge_screenplay_scene_status' || command.name === 'storyforge_screenplay_release_publish'
         || command.name === 'storyforge_motion_episode_set' || command.name === 'storyforge_motion_prompt_pack_compile'
         || command.name === 'storyforge_motion_release_publish'
@@ -8230,6 +8242,11 @@ export class McpApplication {
     if (command.name === 'storyforge_screenplay_scene_status') {
       const { updateMcpScreenplaySceneStatus } = await import('./screenplay')
       return { state: 'committed', result: await updateMcpScreenplaySceneStatus(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_screenplay_scene_edit') {
+      const { editMcpScreenplayScene } = await import('./screenplay-editor')
+      if (!pending.screenplayReviewHash) throw mcpUnavailable()
+      return { state: 'committed', result: await editMcpScreenplayScene(owner, this.auth, command.args, pending.screenplayReviewHash, row.id) }
     }
     if (command.name === 'storyforge_screenplay_release_publish') {
       const { publishMcpScreenplay } = await import('./screenplay')

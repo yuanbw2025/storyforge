@@ -548,6 +548,27 @@ const screenplayStage = z.enum(['source-analysis', 'causal-graph', 'adaptation-b
   'scene-card', 'scene-draft', 'grounding-review', 'dramaturgy-review', 'targeted-rewrite'])
 const screenplayKeys = z.array(z.string().min(1).max(180)).min(1).max(200).optional()
 const screenplayCandidate = { runId: id, candidateHash: hash }
+const screenplaySceneReference = { sceneId: id, revision: id }
+const screenplayBlockId = z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$/)
+const screenplayBlock = z.discriminatedUnion('type', [
+  z.strictObject({ id: screenplayBlockId, type: z.literal('character'), name: z.string().min(1).max(256_000),
+    characterId: id.nullable().optional(), extension: z.enum(['V.O.', 'O.S.', 'O.C.', "CONT'D"]).optional(), dualDialogue: z.boolean().optional() }),
+  z.strictObject({ id: screenplayBlockId, type: z.enum(['action', 'parenthetical', 'dialogue', 'transition', 'shot', 'note']),
+    text: z.string().min(1).max(256_000) }),
+])
+const screenplayScenePatch = z.strictObject({ planSectionKey: z.string().min(1).max(180), episodeNumber: id, sceneNumber: id,
+  intExt: z.enum(['INT', 'EXT', 'INT_EXT']), location: z.string().min(1).max(256_000), timeOfDay: z.string().min(1).max(256_000),
+  summary: z.string().max(256_000), estimatedSeconds: z.number().positive().max(86_400), blocks: z.array(screenplayBlock).max(1_000) }).partial()
+  .refine(value => Object.keys(value).length > 0, 'Supply at least one scene field to save.')
+const screenplaySceneEdit = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('create-from-card'), cardKey: z.string().min(1).max(180) }),
+  z.strictObject({ kind: z.literal('save'), ...screenplaySceneReference, patch: screenplayScenePatch }),
+  z.strictObject({ kind: z.literal('duplicate'), ...screenplaySceneReference }),
+  z.strictObject({ kind: z.literal('split'), ...screenplaySceneReference, blockIndex: id.max(999) }),
+  z.strictObject({ kind: z.literal('merge'), ...screenplaySceneReference, next: z.strictObject(screenplaySceneReference) }),
+  z.strictObject({ kind: z.literal('reorder'), ordered: z.array(z.strictObject(screenplaySceneReference)).min(2) }),
+  z.strictObject({ kind: z.literal('delete'), ...screenplaySceneReference }),
+])
 const comicTarget = z.discriminatedUnion('kind', [z.strictObject({ kind: z.literal('panel'), id, revision: id }),
   z.strictObject({ kind: z.literal('subject'), id, revision: id })])
 const comicAsset = { assetKey: z.string().min(1).max(180), contentHash: hash }
@@ -2660,6 +2681,9 @@ const registry = Object.freeze({
   storyforge_screenplay_scene_status: tool(author, 'Confirm review, lock or unlock a screenplay scene',
     'Review and change the native scene status at the exact saved revision. Review evidence remains bound to the scene’s content revision.',
     { requestKey, sceneId: id, revision: id, status: z.enum(['reviewed', 'locked', 'draft']) }, { destructiveHint: true }),
+  storyforge_screenplay_scene_edit: tool(author, 'Edit scenes in the native screenplay editor',
+    'Ask the author to approve creating the next card as a scene, saving the exact AST or header, copying, splitting at a block boundary, merging adjacent scenes, reordering all saved scenes or deleting a draft. Get current identities from screenplay status. Returns native scene revisions and the original backup and receipt.',
+    { requestKey, adaptationRevision: id, manifestHash: hash, change: screenplaySceneEdit }, { destructiveHint: true }),
   storyforge_screenplay_release_preview: tool(workspace, 'Preview the exact screenplay publication',
     'Verify the two native review gates and read the next release fingerprint and label for the exact saved adaptation revision.',
     { adaptationRevision: id, label: z.string().trim().min(1).max(200).optional() }, { readOnlyHint: true }),

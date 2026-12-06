@@ -1,6 +1,7 @@
 import type { ChapterOrganizationCandidate, ChapterOrganizationDomain } from '../agent/chapter-organization'
 import type { CharacterRoleWeight } from './character'
 import type { AuthoringCandidate } from '../node-authoring/contracts'
+import type { ScreenplaySceneStatus } from './screenplay'
 
 export interface SnapshotAuthorEditReceiptV1 {
   characterDrivenChange?: { action: 'create' | 'copy' | 'rename' | 'set-active' | 'set-note' | 'add-character' | 'fill-arc'
@@ -112,6 +113,10 @@ export interface SnapshotAuthorEditReceiptV1 {
   comicRelease?: { releaseId: number; previewHash: string; releaseHash: string }
   screenplayStart?: { adaptationId: number; revision: number; manifestHash: string }
   screenplaySceneStatus?: { sceneId: number; revision: number; status: 'reviewed' | 'locked' | 'draft' }
+  screenplaySceneEdit?: { adaptationId: number; kind: 'create-from-card' | 'save' | 'duplicate' | 'split' | 'merge' | 'reorder' | 'delete';
+    scenes: { sceneId: number; key: string; revision: number; order: number; episodeNumber: number; sceneNumber: number;
+      status: ScreenplaySceneStatus; location: string }[];
+    deletedSceneIds: number[]; changedCardIds: number[]; deletedCardIds: number[]; deletedReviewIssueIds: number[] }
   screenplayRelease?: { releaseId: number; previewHash: string; releaseHash: string }
   motionDramaEpisode?: { productionId: number; episodeNumber: number; revision: number }
   motionDramaPack?: { packId: number; episodeNumber: number; contentHash: string }

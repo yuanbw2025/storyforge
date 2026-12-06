@@ -29,6 +29,7 @@ import type { CharacterLifecycleTaskInputV1 } from '../../src/lib/agent/characte
 import type { WorkspaceDeletionTargetV1 } from '../../src/lib/types/project'
 import type { Json } from '../../src/lib/extensions/types'
 import type { OnlineRoomCommandKindV1 } from '../../src/lib/online/room-authority'
+import type { ScreenplayScene } from '../../src/lib/types/screenplay'
 
 type CreatorEditKey = { productionId: number; buildId: number; snapshotHash: string; artifactKey: string; entityIdentity: string | null }
 
@@ -41,6 +42,15 @@ export type McpGrantScope = 'library' | 'project-create' | 'project-import' | 'w
 export const MCP_GRANT_SCOPES: readonly McpGrantScope[]
 
 type RequestKey = { requestKey: string }
+type ScreenplaySceneReference = { sceneId: number; revision: number }
+type ScreenplaySceneEdit = { kind: 'create-from-card'; cardKey: string }
+  | (ScreenplaySceneReference & { kind: 'save'; patch: Partial<Pick<ScreenplayScene, 'planSectionKey' | 'episodeNumber' | 'sceneNumber'
+    | 'intExt' | 'location' | 'timeOfDay' | 'summary' | 'estimatedSeconds' | 'blocks'>> })
+  | (ScreenplaySceneReference & { kind: 'duplicate' })
+  | (ScreenplaySceneReference & { kind: 'split'; blockIndex: number })
+  | (ScreenplaySceneReference & { kind: 'merge'; next: ScreenplaySceneReference })
+  | { kind: 'reorder'; ordered: ScreenplaySceneReference[] }
+  | (ScreenplaySceneReference & { kind: 'delete' })
 export type McpBuiltinExampleId = 'mist-harbor-avg' | 'mist-harbor-adventure' | 'salt-ridge' | 'tidemark-echo' | 'tidemark' | 'aphelion'
 type InventoryExtractionRange = { mode: 'all' } | { mode: 'range'; startOrdinal: number; endOrdinal: number }
 type RuntimeSaveHead = { baseSequence: number; baseStateHash: string }
@@ -981,6 +991,7 @@ export interface McpToolArguments {
   storyforge_screenplay_start: RequestKey & { adaptationRevision: number; manifestHash: string }
   storyforge_screenplay_scene_read: RequestKey & { sceneId: number; revision: number }
   storyforge_screenplay_scene_status: McpToolArguments['storyforge_screenplay_scene_read'] & { status: 'reviewed' | 'locked' | 'draft' }
+  storyforge_screenplay_scene_edit: RequestKey & { adaptationRevision: number; manifestHash: string; change: ScreenplaySceneEdit }
   storyforge_screenplay_release_preview: { adaptationRevision: number; label?: string }
   storyforge_screenplay_release_publish: RequestKey & McpToolArguments['storyforge_screenplay_release_preview'] & { previewHash: string }
   storyforge_screenplay_generate: RequestKey & { stage: ScreenplayStage; adaptationRevision: number; manifestHash: string;

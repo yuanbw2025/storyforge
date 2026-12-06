@@ -6021,6 +6021,105 @@ test('MCP uses the original screenplay pipeline from frozen source through two r
     expect((await waitForOperation(client, start.operationId!, 'committed')).result).toEqual(started.result)
     expect((await status()).state).toBe('producing')
 
+    await test.step('native screenplay editor preserves author drafts, scene structure and recovery', async () => {
+      type SceneRef = { sceneId: number; revision: number }
+      type SceneChange = import('../../scripts/storyforge-mcp/catalog.mjs').McpToolArguments['storyforge_screenplay_scene_edit']['change']
+      const callsBeforeEdits = calls
+      const sceneRefs = async () => (await status()).scenes as SceneRef[]
+      const request = (requestKey: string, change: SceneChange) => invoke(client, 'screenplay_scene_edit', {
+        requestKey, adaptationRevision: started.result?.revision, manifestHash: planned.manifestHash, change,
+      })
+      const apply = async (requestKey: string, change: SceneChange) => {
+        const pending = await request(requestKey, change)
+        expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+        await approve()
+        return waitForOperation(client, pending.operationId!, 'committed')
+      }
+      const create = await request('screenplay-open-card-manually', { kind: 'create-from-card', cardKey: 'scene.choice' })
+      expect(create.state, JSON.stringify(create)).toBe('awaiting_author')
+      await expect(dialog.getByText(/林岚伸手后收回。/)).toBeVisible()
+      await approve()
+      const created = await waitForOperation(client, create.operationId!, 'committed')
+      expect(created.result).toMatchObject({ kind: 'create-from-card', scenes: [{ sceneId: expect.any(Number), key: 'scene.choice', revision: 1 }],
+        snapshotId: expect.any(Number) })
+      const [original] = await sceneRefs()
+      const ref = ({ sceneId, revision }: SceneRef) => ({ sceneId, revision })
+      const writeAuthorDraft = (dirty: boolean) => page.evaluate(async ({ sceneId, dirty }) => {
+        const dbPath = '/storyforge/src/lib/db/schema.ts'
+        const draftsPath = '/storyforge/src/lib/screenplay/author-drafts.ts'
+        const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+        const drafts = await import(draftsPath) as typeof import('../../src/lib/screenplay/author-drafts')
+        const scene = (await db.screenplayScenes.get(sceneId))!
+        const work = (await db.works.get(scene.workId))!
+        const draft = drafts.portableScreenplaySceneDraftV1(scene)
+        if (dirty) draft.location = '作者未保存的站内布景'
+        await drafts.saveScreenplayAuthorDraft({ projectId: work.projectId, worldId: work.worldId, workId: work.id! },
+          drafts.screenplaySceneDraftKeyV1(scene), JSON.stringify(draft))
+      }, { sceneId: original.sceneId, dirty })
+      const save: SceneChange = { kind: 'save', ...ref(original), patch: { location: '作者核对的旧车站', blocks: [
+        { id: 'block.readback-one', type: 'action', text: '列车缓缓靠近。' },
+        { id: 'block.readback-two', type: 'action', text: '钟声响起。' },
+      ] } }
+      const beforeLocalDraft = await request('screenplay-editor-before-local-draft', save)
+      expect(beforeLocalDraft.state).toBe('awaiting_author')
+      await writeAuthorDraft(true)
+      await approve()
+      await waitForOperation(client, beforeLocalDraft.operationId!, 'conflict')
+      expect(await sceneRefs()).toEqual([original])
+      expect((await request('screenplay-editor-existing-local-draft', save)).state).toBe('conflict')
+      await writeAuthorDraft(false)
+
+      const fault = await request('screenplay-editor-fault', save)
+      expect(fault.state).toBe('awaiting_author')
+      await page.evaluate(async () => {
+        const dbPath = '/storyforge/src/lib/db/schema.ts'
+        const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+        const fail = (changes: Record<string, unknown>) => {
+          if (!(changes.authorEditReceipt as { screenplaySceneEdit?: unknown } | undefined)?.screenplaySceneEdit) return
+          db.snapshots.hook('updating').unsubscribe(fail)
+          throw Error('Fixture could not save the native screenplay scene receipt.')
+        }
+        db.snapshots.hook('updating').subscribe(fail)
+      })
+      await approve()
+      await waitForOperation(client, fault.operationId!, 'needs_verification')
+      expect(await sceneRefs()).toEqual([original])
+
+      const edited = await apply('screenplay-editor-save-verified', save)
+      expect(edited.result).toMatchObject({ scenes: [{ sceneId: original.sceneId, revision: original.revision + 1, location: '作者核对的旧车站' }] })
+      await simulateMcpReplyLoss(page, edited.operationId!)
+      expect((await waitForOperation(client, edited.operationId!, 'committed')).result).toEqual(edited.result)
+      const [saved] = await sceneRefs()
+      const readManual = await invoke(client, 'screenplay_scene_read', { ...ref(saved), requestKey: 'screenplay-read-manual-ast' })
+      expect(readManual.state).toBe('awaiting_author')
+      await approve()
+      const manualAst = await waitForOperation(client, readManual.operationId!, 'completed')
+      expect(JSON.parse((await readMcpAttachment(client, manualAst.result?.attachment as McpTestAttachment)).toString()).blocks).toEqual(save.patch.blocks)
+      expect((await request('screenplay-editor-invalid-split', { kind: 'split', ...ref(saved), blockIndex: 2 })).state).toBe('invalid_input')
+      const split = await apply('screenplay-editor-split', { kind: 'split', ...ref(saved), blockIndex: 1 })
+      expect(split.result).toMatchObject({ scenes: [{ sceneId: original.sceneId }, { sceneId: expect.any(Number) }],
+        changedCardIds: [expect.any(Number), expect.any(Number)] })
+      const splitRefs = await sceneRefs()
+      const reordered = await apply('screenplay-editor-reorder', { kind: 'reorder', ordered: [...splitRefs].reverse().map(ref) })
+      expect(reordered.result?.scenes).toMatchObject([{ sceneId: splitRefs[1].sceneId, order: 0 }, { sceneId: splitRefs[0].sceneId, order: 1 }])
+      await apply('screenplay-editor-restore-order', { kind: 'reorder', ordered: (await sceneRefs()).reverse().map(ref) })
+      const [first, second] = await sceneRefs()
+      expect((await request('screenplay-editor-invalid-merge', { kind: 'merge', ...ref(second), next: ref(first) })).state).toBe('conflict')
+      const merged = await apply('screenplay-editor-merge', { kind: 'merge', ...ref(first), next: ref(second) })
+      expect(merged.result).toMatchObject({ scenes: [{ sceneId: first.sceneId }], deletedSceneIds: [second.sceneId], deletedCardIds: [expect.any(Number)] })
+      const [afterMerge] = await sceneRefs()
+      const duplicate = await apply('screenplay-editor-duplicate', { kind: 'duplicate', ...ref(afterMerge) })
+      expect(duplicate.result).toMatchObject({ scenes: [{ sceneId: expect.any(Number), revision: 1 }], changedCardIds: [expect.any(Number)] })
+      const [kept, copied] = await sceneRefs()
+      expect(copied.sceneId).not.toBe(kept.sceneId)
+      await apply('screenplay-editor-merge-copy', { kind: 'merge', ...ref(kept), next: ref(copied) })
+      const [beforeDelete] = await sceneRefs()
+      const deleted = await apply('screenplay-editor-delete', { kind: 'delete', ...ref(beforeDelete) })
+      expect(deleted.result).toMatchObject({ scenes: [], deletedSceneIds: [original.sceneId], deletedCardIds: [] })
+      expect(await status()).toMatchObject({ scenes: [], sceneCards: [{ key: 'scene.choice' }] })
+      expect(calls).toBe(callsBeforeEdits)
+    })
+
     const target = { targetSceneKeys: ['scene.choice'] }
     await runStage('scene-draft', { stableKey: 'scene.choice', planSectionKey: 'act-one', episodeNumber: 1, sceneNumber: 1, intExt: 'EXT',
       location: '旧车站站台', timeOfDay: '雨夜', summary: '林岚作出选择。', estimatedSeconds: 120, sourceUnitKeys: [unit],
