@@ -14284,6 +14284,129 @@ test('MCP binds and clears the original character dimension target in the native
   } finally { await client.close() }
 })
 
+test('MCP generates and adopts a bound character dimension through the original StoryForge node', async ({ page }) => {
+  test.setTimeout(85_000)
+  const baseUrl = 'https://storyforge-character-dimension-node.invalid/v1'
+  const model = 'native-character-dimension-fixture'
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'dimension-node-fixture-only', model, baseUrl,
+      maxTokens: 4096, temperature: 0 }))
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 64_000)
+  const drafts = ['将旧港的航线交还给搭档。', '在退潮之前带着家人找到安全路线。']
+  const finalDraft = '赶在潮水倒灌之前带家人到达旧船坞。'
+  let sends = 0
+  await page.route(baseUrl + '/chat/completions', route => {
+    const request = route.request().postDataJSON() as { model: string; temperature: number; messages: { content: string }[] }
+    expect(request).toMatchObject({ model, temperature: 0.35 })
+    expect(request.messages.map(item => item.content).join('\n')).toContain('被选中的北渡领航员')
+    expect(request.messages.map(item => item.content).join('\n')).toContain('作者刚确认的夜航记录')
+    const content = JSON.stringify({ version: 1, patch: { motivation: drafts[sends++] } })
+    return route.fulfill({ json: { choices: [{ message: { content }, finish_reason: 'stop' }], usage: { prompt_tokens: 83, completion_tokens: 40, total_tokens: 123 } } })
+  })
+  await openHome(page)
+  const { projectId } = await createFixture(page, 'independent-work', '角色维度真实生成')
+  const fixture = await page.evaluate(async projectId => {
+    const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+    const { db } = await load<typeof import('../../src/lib/db/schema')>('/storyforge/src/lib/db/schema.ts')
+    const { useCharacterStore } = await load<typeof import('../../src/stores/character')>('/storyforge/src/stores/character.ts')
+    const { useNodeFlowStore } = await load<typeof import('../../src/stores/node-flow')>('/storyforge/src/stores/node-flow.ts')
+    const { AUTHORING_NODE_BY_ID, instantiateAuthoringNode } = await load<typeof import('../../src/lib/node-authoring/catalog')>('/storyforge/src/lib/node-authoring/catalog.ts')
+    const { emptyAuthoringGraph } = await load<typeof import('../../src/lib/node-authoring/contracts')>('/storyforge/src/lib/node-authoring/contracts.ts')
+    const { bindAuthoringCharacterTargetV1 } = await load<typeof import('../../src/lib/node-authoring/bindings')>('/storyforge/src/lib/node-authoring/bindings.ts')
+    const add = (name: string, motivation: string) => useCharacterStore.getState().addCharacter({ projectId, name, roleWeight: 'main', moralAxis: 'good',
+      orderAxis: 'neutral', shortDescription: '旧人物摘要', appearance: '', personality: '保留的人格资料', background: '', motivation, abilities: '', relationships: '', arc: '' })
+    const targetId = await add('被选中的北渡领航员', '保留到作者确认的原动机')
+    const otherId = await add('同一作品里的另一位领航员', '另一个角色本来的动机')
+    const row = (await db.characters.get(targetId))!
+    const other = (await db.characters.get(otherId))!
+    const node = instantiateAuthoringNode(AUTHORING_NODE_BY_ID.get('character.field.motivation')!, 0, 'generate-one-real-character-dimension')
+    node.binding = bindAuthoringCharacterTargetV1('motivation', row.ragDocumentId!)
+    node.config.request = '依据已保存的夜航经历补全动机。'
+    node.config.candidateCount = 2
+    const flowId = await useNodeFlowStore.getState().createFlow(projectId, null, { graph: { ...emptyAuthoringGraph(), nodes: [node] } })
+    return { targetId, other, nodeId: node.id, flowId, before: row }
+  }, projectId)
+  await page.goto('./home/settings?project=' + projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const { flowId, nodeId, targetId } = fixture
+  const inspectCharacters = () => page.evaluate(async ({ targetId, otherId }) => {
+    const path = '/storyforge/src/lib/db/schema.ts'
+    const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+    return db.characters.bulkGet([targetId, otherId])
+  }, { targetId, otherId: fixture.other.id! })
+  try {
+    const flow = ((await invoke(client, 'node_flow_list')).result?.flows as { flowId: number; expectedRevision: string }[]).find(item => item.flowId === flowId)!
+    const args = { flowId, expectedRevision: flow.expectedRevision, targetNodeId: nodeId }
+    const plan = await invoke(client, 'node_run_plan', args)
+    expect(plan.result).toMatchObject({ authorizedModelExecution: true, estimatedMaxAiCalls: 2, modelNodes: [nodeId] })
+    const start = (requestKey: string) => invoke(client, 'node_run_model_start', { ...args, planHash: plan.result?.planHash, requestKey })
+    const stale = await start('reject-edit-of-native-dimension-before-model-approval')
+    expect(stale.state, JSON.stringify(stale)).toBe('awaiting_author')
+    await expect(dialog).toContainText('被选中的北渡领航员')
+    await page.evaluate(async targetId => {
+      const path = '/storyforge/src/stores/character.ts'
+      const { useCharacterStore } = await import(path) as typeof import('../../src/stores/character')
+      await useCharacterStore.getState().updateCharacter(targetId, { shortDescription: '作者刚确认的夜航记录' })
+    }, targetId)
+    await approve()
+    await waitForOperation(client, stale.operationId!, 'conflict')
+    expect(sends).toBe(0)
+    const starting = await start('generate-two-variants-for-original-character-dimension')
+    expect(starting.state).toBe('awaiting_author')
+    await approve()
+    const run = await waitForOperation(client, starting.operationId!, 'candidate_ready')
+    const nodeRef = { flowId, nodeId, runId: run.result?.runId, expectedRevision: run.result?.expectedRevision }
+    const native = (await invoke(client, 'node_candidate_get', nodeRef)).result!
+    expect(native).toMatchObject({ characterDimensions: { characterId: targetId, dimensions: ['motivation'] }, variantCount: 2, status: 'candidate' })
+    const before = await inspectCharacters()
+    expect(before[0]?.motivation).toBe(fixture.before.motivation)
+    const edit = await invoke(client, 'node_candidate_revise', { ...nodeRef, candidateHash: native.candidateHash, variantIndex: 1,
+      draft: JSON.stringify({ version: 1, patch: { motivation: finalDraft } }), requestKey: 'edit-one-original-character-node-variant' })
+    expect(edit.state).toBe('awaiting_author')
+    await approve()
+    const edited = await waitForOperation(client, edit.operationId!, 'committed')
+    const exact = { ...nodeRef, expectedRevision: edited.result?.expectedRevision, candidateHash: edited.result?.candidateHash, decision: 'adopt' }
+    const adopt = (requestKey: string) => invoke(client, 'node_candidate_decide', { ...exact, requestKey })
+    const failed = await adopt('reject-missing-receipt-of-bound-character-node-adoption')
+    expect(failed.state, JSON.stringify(failed)).toBe('awaiting_author')
+    await expect(dialog).toContainText(finalDraft)
+    await page.evaluate(async nodeId => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const hook = (changes: { authorEditReceipt?: { nodeCandidateChange?: { nodeId: string } } }) => {
+        if (changes.authorEditReceipt?.nodeCandidateChange?.nodeId !== nodeId) return
+        db.snapshots.hook('updating').unsubscribe(hook)
+        throw new Error('isolated native character dimension receipt refusal')
+      }
+      db.snapshots.hook('updating', hook)
+    }, nodeId)
+    await approve()
+    await waitForOperation(client, failed.operationId!, 'needs_verification')
+    expect(await inspectCharacters()).toEqual(before)
+    expect((await invoke(client, 'node_candidate_get', { ...nodeRef, expectedRevision: exact.expectedRevision })).result)
+      .toMatchObject({ status: 'draft', candidateHash: exact.candidateHash })
+    const accepting = await adopt('author-adopts-only-the-bound-native-character-dimension')
+    expect(accepting.state, JSON.stringify(accepting)).toBe('awaiting_author')
+    await approve()
+    const status = () => invoke(client, 'operation_get', { operationId: accepting.operationId })
+    await expect.poll(async () => (await status()).state, { timeout: 10_000 }).toMatch(/^(committed|needs_verification|conflict|failed)$/)
+    const adopted = await status()
+    expect(adopted.state, JSON.stringify(adopted)).toBe('committed')
+    expect(adopted.result).toMatchObject({ flowId, nodeId, action: 'adopt', canonReceipt: { target: 'characters',
+      records: [{ documentId: fixture.before.ragDocumentId, fields: ['motivation'] }] } })
+    const [after, other] = await inspectCharacters()
+    expect(after).toEqual({ ...before[0], motivation: finalDraft, updatedAt: expect.any(Number) })
+    expect(other).toEqual(fixture.other)
+    await simulateMcpReplyLoss(page, accepting.operationId!)
+    expect((await waitForOperation(client, accepting.operationId!, 'committed')).result).toEqual(adopted.result)
+    expect(sends).toBe(2)
+  } finally { await client.close() }
+})
+
 test('MCP binds native registered sources and exact fields to one scoped node run', async ({ page }) => {
   test.setTimeout(80_000)
   await openHome(page)

@@ -30,6 +30,7 @@ import { FIELD_BY_TARGET } from './field-registry'
 import { ADOPTION_BY_TARGET } from './adoption-schema'
 import type { AdoptInput, AdoptResult, AdoptWorldHistoryTextInputV1, AdoptWorldHistoryAnalysisInputV1, CollectionAdoptionSpec, FieldSpec, TableSpec } from './types'
 import { normalizeCharacterAxes } from '../character/character-axes'
+import { CHARACTER_DIMENSIONS } from '../character/character-dimensions'
 import {
   refreshSettingAssertionSourceStatus,
 } from '../fact-ledger/setting-assertions'
@@ -94,6 +95,7 @@ interface CallerOwnedAdoptionV1 {
   bindOutlineTransaction?: true
   bindImpactTimelineTransaction?: true
   bindCharacterRelationshipsTransaction?: true
+  bindCharacterSupplementTransaction?: true
   bindChapterContentTransaction?: true
   bindInspirationTransaction?: 'workspace' | 'adoption'
   bindCreativeRulesTransaction?: true
@@ -101,7 +103,8 @@ interface CallerOwnedAdoptionV1 {
 }
 
 const hasBoundRecordReads = (owner?: CallerOwnedAdoptionV1) => owner?.bindOutlineTransaction || owner?.bindImpactTimelineTransaction
-  || owner?.bindCharacterRelationshipsTransaction || owner?.bindChapterContentTransaction || owner?.bindInspirationTransaction || owner?.bindCreativeRulesTransaction || owner?.bindChatPlanTransaction
+  || owner?.bindCharacterRelationshipsTransaction || owner?.bindCharacterSupplementTransaction || owner?.bindChapterContentTransaction
+  || owner?.bindInspirationTransaction || owner?.bindCreativeRulesTransaction || owner?.bindChatPlanTransaction
 
 function assertCallerAdoptionTransaction(owner: CallerOwnedAdoptionV1 | undefined, tables: readonly Table[] = [], requireAmbient = true) {
   if (!owner) return
@@ -177,6 +180,13 @@ export async function adopt(input: AdoptWorldHistoryAnalysisInputV1 | AdoptInput
         && Object.keys(input.data).length === 1 && Object.prototype.hasOwnProperty.call(input.data, 'relationships')))
   if (owner?.bindCharacterRelationshipsTransaction && (!boundCharacterRelationships || owner.bindOutlineTransaction || owner.bindImpactTimelineTransaction)) {
     throw new Error('[adopt] 原事务的角色关系采纳只允许添加关系并同步原角色关系字段。')
+  }
+  if (owner?.bindCharacterSupplementTransaction && (input.target !== 'characters' || !input.scope || input.recordId == null
+    || input.mode !== 'merge-diffs' || Array.isArray(input.data) || !Object.keys(input.data).length
+    || Object.keys(input.data).some(field => !CHARACTER_DIMENSIONS.some(dimension => dimension.key === field))
+    || owner.bindOutlineTransaction || owner.bindImpactTimelineTransaction || owner.bindCharacterRelationshipsTransaction
+    || owner.bindChapterContentTransaction || owner.bindInspirationTransaction || owner.bindCreativeRulesTransaction || owner.bindChatPlanTransaction)) {
+    throw new Error('[adopt] 原事务的角色补全只允许更新获准角色的登记维度。')
   }
   const boundChapterContent = owner?.bindChapterContentTransaction && input.target === 'chapters' && input.scope
     && input.recordId != null && input.mode === 'replace' && input.compareAndSet?.kind === 'chapter-source-text-hash'
@@ -581,7 +591,7 @@ async function adoptCollectionRecord(
   })
   if (result.written.length) {
     await awaitCallerAdoptionRead(owner, () => refreshCanonSourceAfterWrite(input.target, input.projectId, input.recordId!, result.written[0].fields,
-      owner?.bindCharacterRelationshipsTransaction ? owner.transaction : undefined))
+      owner?.bindCharacterRelationshipsTransaction || owner?.bindCharacterSupplementTransaction ? owner.transaction : undefined))
   }
   return result
 }

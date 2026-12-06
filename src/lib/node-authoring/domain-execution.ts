@@ -22,6 +22,7 @@ import {
 } from '../agent/story-core-copilot'
 import {
   adoptRestoredCharacterSupplementCandidateV1,
+  characterSupplementModelRouteV1,
   prepareCharacterSupplementCopilotV1,
 } from '../agent/character-supplement-copilot'
 import {
@@ -323,6 +324,8 @@ async function executeCharacterSupplement(input: DomainExecutionInput): Promise<
     target: 'characters',
   })
   if (characterId == null) throw new Error('角色维度节点必须先绑定一个目标角色，才能复用分步骤补全流程。')
+  const authorize = input.authorizeFieldDispatch
+  let variantIndex = 0
   const prepared = await prepareCharacterSupplementCopilotV1({
     projectId: input.projectId,
     scope,
@@ -335,10 +338,11 @@ async function executeCharacterSupplement(input: DomainExecutionInput): Promise<
     generationOverrides: generationOverrides(input.node, input.inputs),
     signal: input.signal,
     beforeModelDispatch: input.assertResumeSourcesCurrent,
+    authorizeModelDispatch: authorize && (config => authorize(config, variantIndex)),
   })
   const binding = await domainBinding(input)
   const variants: string[] = []
-  for (let index = 0; index < generationCount(input.node, input.inputs); index += 1) {
+  for (; variantIndex < generationCount(input.node, input.inputs); variantIndex += 1) {
     if (input.assertResumeSourcesCurrent) await input.assertResumeSourcesCurrent()
     variants.push(JSON.stringify(await prepared.node.run(prepared.prepared.messages), null, 2))
   }
@@ -351,6 +355,13 @@ async function executeCharacterSupplement(input: DomainExecutionInput): Promise<
     sourceEvidence: binding,
     domain: { kind: 'character-supplement', snapshot: prepared.snapshot },
   }
+}
+
+export function characterSupplementAuthoringModelRouteV1(projectId: number, node: AuthoringNodeInstance, inputs: AuthoringInputEnvelope[]) {
+  return characterSupplementModelRouteV1({ projectId,
+    routingCategory: AUTHORING_NODE_BY_ID.get(node.templateId)?.promptModuleKey ?? 'agent.character.supplement',
+    generationOverrides: generationOverrides(node, inputs),
+  })
 }
 
 async function executeStoryArc(input: DomainExecutionInput): Promise<DomainExecutionResult> {

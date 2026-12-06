@@ -1,8 +1,11 @@
 import type { Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
+import { readCharacterSupplementTargetV1 } from '../agent/character-supplement-copilot'
 import { hashCanonicalValueInTransactionV1 as hash } from '../agent/run/hash'
+import { captureWorkspaceContentRevisionV1 } from '../authoring/content-revision'
+import { CHARACTER_DIMENSIONS } from '../character/character-dimensions'
 import { db } from '../db/schema'
-import { bindAuthoringCharacterTargetV1, listAuthoringCharacterTargetsV1 } from '../node-authoring/bindings'
+import { bindAuthoringCharacterTargetV1, listAuthoringCharacterTargetsV1, resolveAuthoringBoundRecordId } from '../node-authoring/bindings'
 import { AUTHORING_NODE_BY_ID } from '../node-authoring/catalog'
 import type { AuthoringNodeGraph, AuthoringNodeInstance } from '../node-authoring/contracts'
 import type { Character, WorkspaceScope } from '../types'
@@ -65,4 +68,16 @@ export async function assertMcpNodeCharacterBindingCurrent(scope: WorkspaceScope
   const characters = transaction.table<Character, number>(db.characters.name)
   const actual = await describeTarget(scope, target, await characters.get(target.recordId), transaction)
   if (actual.expectedRevision !== target.expectedRevision) throw new McpActionError('conflict', 'The original target character was edited. Read its current revision.')
+}
+
+export async function describeMcpCharacterDimensionModelSource(scope: WorkspaceScope, worldGroupId: number | null, node: AuthoringNodeInstance) {
+  const fieldKey = AUTHORING_NODE_BY_ID.get(node.templateId)?.writes?.fields?.[0]
+  const dimension = CHARACTER_DIMENSIONS.find(item => item.key === fieldKey)
+  const characterId = await resolveAuthoringBoundRecordId({ projectId: scope.projectId, scope, worldGroupId, node, target: 'characters' })
+  if (!dimension || characterId == null) throw new McpActionError('conflict', 'Bind this native dimension node to a character before generation.')
+  const [character, revision] = await Promise.all([
+    readCharacterSupplementTargetV1(scope, worldGroupId, characterId), captureWorkspaceContentRevisionV1({ scope, worldGroupId }),
+  ])
+  return { characterId, worldGroupId, characterName: character.name, fieldKey: dimension.key, fieldLabel: dimension.label,
+    expectedRevision: hash({ scope, worldGroupId, character, revision: revision.vectorHash }) }
 }

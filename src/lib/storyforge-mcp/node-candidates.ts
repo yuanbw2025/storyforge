@@ -1,11 +1,14 @@
 import Dexie, { type Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
+import { adoptRestoredCharacterSupplementCandidateV1, CharacterSupplementCopilotStaleError, parseCharacterSupplementCandidateDraftV1,
+  readCharacterSupplementTargetV1 } from '../agent/character-supplement-copilot'
 import { readQualityRevisionRunV1 } from '../agent/run/quality-revision-durable'
 import { hashCanonicalValue, hashCanonicalValueInTransactionV1 as hashTransaction } from '../agent/run/hash'
 import { db } from '../db/schema'
 import { adoptAuthoringCandidate, authoringExecutionGraphHash, editableAuthoringDraftNodeV1, fieldProducerNodeV1, readAuthoringRunCandidate, recordQualityAuthoringNodeDecisionV1,
-  recordRelationshipAuthoringNodeDecisionV1, reviseAuthoringCandidate, withAuthoringExecutionOwner, type NodeCandidateWriteAuthority } from '../node-authoring/executor'
+  recordCharacterSupplementAuthoringNodeAdoptionV1, recordRelationshipAuthoringNodeDecisionV1, reviseAuthoringCandidate, withAuthoringExecutionOwner,
+  type NodeCandidateWriteAuthority } from '../node-authoring/executor'
 import { authoringExecutionSubgraph } from '../node-authoring/graph'
 import { parseAuthoringGraph } from '../node-authoring/graph-codec'
 import { readQualityAuthoringRevisionV1 } from '../node-authoring/quality-execution'
@@ -35,6 +38,7 @@ export async function getMcpNodeCandidate(owner: Owner, input: Get) {
     candidateHash, expectedRevision: input.expectedRevision, status: candidate.status, selectedVariantIndex: candidate.selectedVariantIndex ?? 0,
     variantCount: candidate.variants?.length ?? 0, canonReceipt: candidate.canonReceipt ?? null, fieldProducer: fieldProducerNodeV1(node),
     ...(!candidate.domain && editableAuthoringDraftNodeV1(node) && { editableDraft: true }),
+    ...(candidate.domain?.kind === 'character-supplement' && { characterDimensions: candidate.domain.snapshot.request }),
     ...(candidate.domain?.kind === 'character-relation' && { relationshipCandidate: { runId: candidate.domain.producerRunId,
       candidateHash: candidate.domain.candidateHash } }),
     ...(candidate.domain?.kind === 'quality-revision' && { qualityRevision: true }) }
@@ -56,12 +60,28 @@ export async function previewMcpNodeCandidateChange(owner: Owner, input: Revise 
     throw new McpActionError('invalid_input', 'Select the original adoption of a native relationship candidate to resume.')
   }
   if (row.status === 'running' || candidate.status === 'rejected' || (candidate.status === 'adopted' && !resume)) throw changed()
-  if ('decision' in input && (domain?.kind === 'quality-revision' || domain?.kind === 'character-relation')) {
+  if ('decision' in input && (domain?.kind === 'quality-revision' || domain?.kind === 'character-relation'
+    || domain?.kind === 'character-supplement' && input.decision === 'adopt')) {
     const original = parseAuthoringGraph(row.graphSnapshotJson ?? flow.graphJson)
     const graph = parseAuthoringGraph(flow.graphJson)
     if (authoringExecutionGraphHash(authoringExecutionSubgraph(original, node.id)) !== authoringExecutionGraphHash(authoringExecutionSubgraph(graph, node.id))) {
       throw changed()
     }
+  }
+  if ('decision' in input && input.decision === 'adopt' && domain?.kind === 'character-supplement') {
+    const { request } = domain.snapshot
+    const character = await readCharacterSupplementTargetV1(owner.scope, flow.worldGroupId ?? null, request.characterId).catch(() => { throw mcpUnavailable() })
+    let patch: ReturnType<typeof parseCharacterSupplementCandidateDraftV1>['patch']
+    try { patch = parseCharacterSupplementCandidateDraftV1(candidate.output, request).patch }
+    catch (error) {
+      throw new McpActionError('invalid_input', error instanceof Error ? error.message : 'Review the exact native character dimensions.')
+    }
+    const dimensionDecision = { snapshot: domain.snapshot, draft: candidate.output, worldGroupId: flow.worldGroupId ?? null,
+      characterRevision: hashTransaction(character) }
+    const review: NodeFlowReview = { label: character.name, action: 'adopt',
+      before: Object.fromEntries(request.dimensions.map(key => [key, character[key] ?? ''])), after: patch }
+    return { current, action: input.decision, review, dimensionDecision,
+      approvalHash: await hashCanonicalValue({ revision: input.expectedRevision, flow, decision: dimensionDecision }) }
   }
   if ('decision' in input && domain?.kind === 'character-relation') {
     const native = await getMcpRelationExtractionRun(owner, domain.producerRunId)
@@ -101,7 +121,7 @@ export async function previewMcpNodeCandidateChange(owner: Owner, input: Revise 
     return { current, action: input.decision, review, qualityDecision: decision,
       approvalHash: await hashCanonicalValue({ revision: input.expectedRevision, flow, decision }) }
   }
-  if (!current.summary.fieldProducer && (!current.summary.editableDraft || ('decision' in input && input.decision === 'adopt'))) {
+  if (!current.summary.fieldProducer && !current.summary.characterDimensions && (!current.summary.editableDraft || ('decision' in input && input.decision === 'adopt'))) {
     throw new McpActionError('conflict', 'Select a candidate that supports this native action.')
   }
   const action: 'adopt' | 'reject' | 'revise' = 'decision' in input ? input.decision : 'revise'
@@ -188,6 +208,35 @@ export async function applyMcpNodeCandidateChange(owner: Owner, auth: McpAuthori
   if (preview.approvalHash !== approvalHash) throw changed()
   if (preview.relationshipDecision) return applyRelationshipNodeDecision(owner, auth, input, operationId, approvalHash, preview.relationshipDecision)
   const { scope } = owner
+  if (preview.dimensionDecision) {
+    const decision = preview.dimensionDecision
+    const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, '采纳节点角色维度前', 'manual', owner.project.workspaceUid,
+      { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
+    await withAuthoringExecutionOwner(input.flowId, () => adoptRestoredCharacterSupplementCandidateV1({ projectId: scope.projectId, scope, ...decision,
+      authority: {
+        tables: [db.nodeRuns, db.nodeFlows, db.snapshots],
+        async assertCurrent(transaction) {
+          guardMcpTransaction(auth, transaction)
+          await assertWorkspaceCommitAuthority(auth, transaction)
+          await readApprovedNodeDecision(transaction, input, decision, approvalHash)
+          const character = await transaction.table(db.characters.name).get(decision.snapshot.request.characterId)
+          if (!character || hashTransaction(character) !== decision.characterRevision) throw changed()
+        },
+        async record(actual, transaction) {
+          const { flow, run } = await readApprovedNodeDecision(transaction, input, decision, approvalHash)
+          const saved = await recordCharacterSupplementAuthoringNodeAdoptionV1({ scope, flow, run, nodeId: input.nodeId, ...actual, transaction })
+          await writeMcpSnapshotEditReceipt(owner, auth, snapshotId, { operationId, changedRecords: 2, changeCount: 1,
+            ...describeNodeDecision(saved, input, 'adopt') }, transaction)
+        },
+      },
+    })).catch(error => {
+      if (error instanceof CharacterSupplementCopilotStaleError) throw changed()
+      throw error
+    })
+    const result = await recoverMcpNodeCandidateChange(owner, operationId)
+    if (!result) throw new Error('The original character and node adoption could not be verified.')
+    return result
+  }
   if (preview.qualityDecision) {
     const qualityDecision = preview.qualityDecision
     await withAuthoringExecutionOwner(input.flowId, () => decideMcpQualityRevision(owner, auth, qualityDecision, operationId, {

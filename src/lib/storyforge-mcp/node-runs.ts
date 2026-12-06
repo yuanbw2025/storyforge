@@ -8,10 +8,10 @@ import { resolveRequestConfig } from '../ai/client'
 import { isAIConfigReady } from '../ai/config-readiness'
 import { estimateTokens } from '../ai/context-budget'
 import { db } from '../db/schema'
-import { AuthoringFlowBusyError, authoringNodeRequiresModel, buildAuthoringExecutionPlan, fieldProducerNodeV1, freeAuthoringModelRouteV1, parseAuthoringExecutionPlan,
+import { AuthoringFlowBusyError, authoringNodeRequiresModel, buildAuthoringExecutionPlan, characterSupplementAuthoringNodeV1, fieldProducerNodeV1, freeAuthoringModelRouteV1, parseAuthoringExecutionPlan,
   prepareAuthoringRerunV1, prepareAuthoringResumeV1, recoverInterruptedAuthoringRun, requestedAIConfig, runAuthoringGraph, supportsAuthoringModelApprovalV1 } from '../node-authoring/executor'
 import { AUTHORING_NODE_BY_ID } from '../node-authoring/catalog'
-import { characterRelationshipAuthoringConfigV1 } from '../node-authoring/domain-execution'
+import { characterRelationshipAuthoringConfigV1, characterSupplementAuthoringModelRouteV1 } from '../node-authoring/domain-execution'
 import { authoringExecutionSubgraph, validateAuthoringGraph } from '../node-authoring/graph'
 import { parseAuthoringGraph } from '../node-authoring/graph-codec'
 import { safeAuthoringGraphJson, type AuthoringInputEnvelope, type AuthoringNodeGraph, type AuthoringNodeInstance } from '../node-authoring/contracts'
@@ -24,6 +24,7 @@ import { readMcpSnapshotAuthorProof, writeMcpSnapshotEditReceipt } from './autho
 import { assertWorkspaceCommitAuthority, guardMcpTransaction, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
 import { characterRelationModelCategory, describeMcpRelationExtractionSource } from './character-relation-extract'
 import { hashMcpModelConfig } from './model'
+import { describeMcpCharacterDimensionModelSource } from './node-character'
 import { readMcpNodeFlow, readMcpNodeRun, type NodeFlowReview } from './node-flows'
 import { readMcpNodeQualityTarget } from './node-quality'
 import { readMcpQualitySourceRevision } from './quality-review'
@@ -39,15 +40,16 @@ type Resume = McpToolArguments['storyforge_node_run_resume']
 type QualitySource = McpToolArguments['storyforge_work_quality_source'] & { expectedRevision: string; title: string; sourceTextHash: string;
   report?: { runId: number; hash: string; issueIds: string[]; protectedQuotes: string[]; allowedText: string[] } }
 type RelationshipSource = { worldGroupId: number | null; expectedRevision: string; groupName?: string; characters?: { id?: number; name: string }[] }
+type CharacterDimensionSource = Awaited<ReturnType<typeof describeMcpCharacterDimensionModelSource>>
 export type NodeModelApproval = { nodeId: string; node: string; hash: string; model: string; provider: string; destination: string;
-  qualitySource?: QualitySource; relationshipSource?: RelationshipSource; callIndex?: number }
+  qualitySource?: QualitySource; relationshipSource?: RelationshipSource; characterDimensionSource?: CharacterDimensionSource; callIndex?: number }
 
 const usesWholeChapterReview = (node: AuthoringNodeInstance) => node.templateId === 'chapter.quality-review'
 const usesQualityRevision = (node: AuthoringNodeInstance) => node.templateId === 'chapter.quality-revision'
 const usesQualityService = (node: AuthoringNodeInstance) => usesWholeChapterReview(node) || usesQualityRevision(node)
 const usesRelationshipService = (node: AuthoringNodeInstance) => node.templateId === 'character.relation'
 const usesFreeDraft = (node: AuthoringNodeInstance) => node.templateId === 'processor.free-generation'
-const usesCapacityService = (node: AuthoringNodeInstance) => usesQualityService(node) || usesRelationshipService(node) || usesFreeDraft(node)
+const usesCapacityService = (node: AuthoringNodeInstance) => usesQualityService(node) || usesRelationshipService(node) || usesFreeDraft(node) || characterSupplementAuthoringNodeV1(node)
 
 function describeRerun(choice: Rerun, result: Awaited<ReturnType<typeof prepareAuthoringRerunV1>>) {
   return { ...choice, requested: result.requested, reusedNodeIds: result.reusedNodeIds }
@@ -115,6 +117,8 @@ async function planNodeModelApprovals(owner: Owner, worldGroupId: number | null,
     const aiConfig = requestedAIConfig(node, controls)
     let qualitySource: QualitySource | undefined
     let relationshipSource: RelationshipSource | undefined
+    const characterDimensionSource = characterSupplementAuthoringNodeV1(node)
+      ? await describeMcpCharacterDimensionModelSource(owner.scope, worldGroupId, node) : undefined
     let roles: { category?: string; callIndex?: number; label?: string }[] = [{ category: AUTHORING_NODE_BY_ID.get(node.templateId)?.promptModuleKey }]
     if (usesQualityService(node)) {
       const mode = qualityAuthoringModeV1(node.config.mode)
@@ -147,14 +151,16 @@ async function planNodeModelApprovals(owner: Owner, worldGroupId: number | null,
     for (const { category, callIndex, label } of roles) {
       const configured = relationshipSource ? characterRelationshipAuthoringConfigV1(aiConfig, node, controls) : aiConfig
       const route = usesFreeDraft(node) ? freeAuthoringModelRouteV1(owner.scope.projectId, node, controls, configured)
-        : { category, projectId: owner.scope.projectId, ...(qualitySource && { configOverrides: qualityAuthoringGenerationOverridesV1(node, controls) }) }
+        : characterDimensionSource ? characterSupplementAuthoringModelRouteV1(owner.scope.projectId, node, controls)
+          : { category, projectId: owner.scope.projectId, ...(qualitySource && { configOverrides: qualityAuthoringGenerationOverridesV1(node, controls) }) }
       const resolved = resolveRequestConfig(configured, route).config
       if (!isAIConfigReady(resolved)) throw new McpActionError('conflict', 'Configure the native node model in StoryForge.')
       let destination: string = resolved.provider
       try { destination = new URL(resolved.baseUrl).origin } catch { /* A native provider may use a local bridge. */ }
       approvals.push({ nodeId: node.id, node: label ? `${node.title} · ${label}` : node.title, provider: resolved.provider, model: resolved.model, destination,
         hash: await (usesCapacityService(node) ? hashMcpModelConfig(resolved) : modelConnectionHash(resolved)),
-        ...(qualitySource && { qualitySource }), ...(relationshipSource && { relationshipSource }), ...(callIndex !== undefined && { callIndex }) })
+        ...(qualitySource && { qualitySource }), ...(relationshipSource && { relationshipSource }), ...(characterDimensionSource && { characterDimensionSource }),
+        ...(callIndex !== undefined && { callIndex }) })
     }
   }
   return approvals
@@ -183,6 +189,12 @@ function authorizeNodeDispatch(owner: Owner, auth: McpAuthorization, models: Nod
         throw new McpActionError('conflict', 'The original World roster or relationship request changed before dispatch.')
       }
     }
+    if (model.characterDimensionSource) {
+      const current = await describeMcpCharacterDimensionModelSource(owner.scope, model.characterDimensionSource.worldGroupId, node)
+      if (current.expectedRevision !== model.characterDimensionSource.expectedRevision) {
+        throw new McpActionError('conflict', 'The bound character or formal sources changed before dispatch.')
+      }
+    }
     const key = node.id + ':' + index
     if (!requests.has(key) && requests.size >= maxCalls) throw new McpActionError('conflict', 'The approved model-call budget is exhausted.')
     requests.add(key)
@@ -201,7 +213,8 @@ export async function previewMcpNodeRun(owner: Owner, input: Start, modelExecuti
   const models = modelExecution ? await planNodeModelApprovals(owner, prepared.flow.worldGroupId ?? null, prepared.graph, prepared.nodes) : []
   const review: NodeFlowReview = { label: prepared.flow.name, action: input.rerun ? 'rerun' : 'run', after: { ...prepared.detail,
     chapterReviews: models.flatMap(item => item.qualitySource && item.callIndex !== 1 ? [item.qualitySource] : []),
-    relationshipSources: models.flatMap(item => item.relationshipSource ? [item.relationshipSource] : []) },
+    relationshipSources: models.flatMap(item => item.relationshipSource ? [item.relationshipSource] : []),
+    characterDimensions: models.flatMap(item => item.characterDimensionSource ? [item.characterDimensionSource] : []) },
     models: models.map(({ node, model, provider, destination }) => ({ node, model, provider, destination })) }
   return { ...prepared, plan: prepared.plan, review, models }
 }
@@ -346,7 +359,8 @@ export async function previewMcpNodeRunResume(owner: Owner, input: Resume) {
   const models = await planNodeModelApprovals(owner, prepared.flow.worldGroupId ?? null, prepared.graph, prepared.pending.ordered)
   const review: NodeFlowReview = { label: prepared.flow.name, action: 'resume', after: { ...prepared.detail,
     chapterReviews: models.flatMap(item => item.qualitySource && item.callIndex !== 1 ? [item.qualitySource] : []),
-    relationshipSources: models.flatMap(item => item.relationshipSource ? [item.relationshipSource] : []) },
+    relationshipSources: models.flatMap(item => item.relationshipSource ? [item.relationshipSource] : []),
+    characterDimensions: models.flatMap(item => item.characterDimensionSource ? [item.characterDimensionSource] : []) },
     models: models.map(({ node, model, provider, destination }) => ({ node, model, provider, destination })) }
   return { ...prepared, models, review }
 }
