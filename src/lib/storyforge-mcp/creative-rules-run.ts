@@ -56,7 +56,7 @@ export async function getMcpCreativeRulesRun(owner: Owner, runId: number, expect
 export async function recoverMcpCreativeRulesRun(owner: Owner, runId: number) {
   const { candidate, step, summary } = await getMcpCreativeRulesRun(owner, runId)
   const state = candidate && step.status === 'awaiting_confirmation' ? 'candidate_ready' : summary.runState === 'cancelled' ? 'cancelled' : 'needs_verification'
-  return { state, result: summary }
+  return { state, result: summary } as const
 }
 
 export async function startMcpCreativeRulesRun(owner: Owner, auth: McpAuthorization, input: Start, approved: string | undefined,

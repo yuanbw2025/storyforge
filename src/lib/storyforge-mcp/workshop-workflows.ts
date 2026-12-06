@@ -10,8 +10,8 @@ import { assertWorkspaceCommitAuthority, guardMcpTransaction, McpActionError, mc
 import { extensionActorKey, requireWorkshopWorkspace, resolveAuthorizedScope } from './workshop-scope'
 
 export type McpWorkshopWorkflowCommand = {
-  ok: true
   name: 'storyforge_extension_workflow_copy'
+  ok: true
   args: { requestKey: string; toolName: string }
 }
 

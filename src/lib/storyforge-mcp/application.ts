@@ -330,6 +330,7 @@ interface PendingRequest {
   target?: string
   mapPath?: string
   model?: Awaited<ReturnType<typeof captureMcpModel>>
+  chatVisualModel?: Awaited<ReturnType<typeof import('./chat-visuals').prepareMcpChatVisualGeneration>>['model']
   chatReviewer?: Awaited<ReturnType<typeof captureMcpModel>>
   appearance?: Awaited<ReturnType<typeof previewMcpAppearance>>
   account?: McpAccountReview
@@ -686,6 +687,10 @@ export interface McpApproval {
     | PreparedMcpWorkCover | Omit<PreparedMcpReferenceSource, 'plan'> | Omit<PreparedMcpWorkshopPackage, 'bytes'> | PreparedMcpChatCard | PreparedMcpChatExperience
 }
 
+function modelPreview(model: McpApproval['model']): McpApproval['model'] {
+  if (model) return { model: model.model, provider: model.provider, destination: model.destination }
+}
+
 function filePreview(file: PreparedImport): NonNullable<McpApproval['file']> {
   if (file.kind === 'work-cover' || file.kind === 'chat-card' || file.kind === 'chat-experience') return file
   if (file.kind === 'workshop-package') {
@@ -836,9 +841,9 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, account, clientUpdate, liveEditor, modelSettings, usageClear, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, builtinExample, workCoverImage, coverImageReview, shortNovel, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionTool, extensionAi, extensionPublication, extensionPublicationRead, workshopWorkflow, longformDraft, longformBook, longformConversation, longformCandidate, worldview, adaptation, document, authorText, outline, outlineGeneration, outlineBatch, detailedScene, sceneOutlineBatch, chunkedOutline, chapterOpening, sceneGeneration, selectionEdit, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, impactRegeneration, consistencyAudit, qualityReview, inspiration, creativeRules, chapterMemory, chapterMemoryGeneration, location, geography, geographyPreview, codex, codexCategory, codexProduction, character, characterDriven, storyArc, nodeFlow, history, historyDraft, historyAnalysis, historyText, worldOriginRun, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, powerManual, worldRules, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatAuthoring, chatConsultation, chatBuild, chatExperience, chatUpgrade, chatPlayer, ttrpgOpen, ttrpgSave, sharing, folderBinding, folderReviewPaths, folderProposedText, folderRestore, cloudBackupRestore, cloudBackupUpload, cloudBackupControl, cloudBackupEndWaiting, communitySubmission, communityAction, communityLfgChange, communityLfgRoom, onlineSetup, onlineCommand, onlineConnection, onlineManagement, feedbackReport, feedbackDiagnostics, feedbackAction, feedbackImages, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, chatVisualModel, appearance, account, clientUpdate, liveEditor, modelSettings, usageClear, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, builtinExample, workCoverImage, coverImageReview, shortNovel, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionTool, extensionAi, extensionPublication, extensionPublicationRead, workshopWorkflow, longformDraft, longformBook, longformConversation, longformCandidate, worldview, adaptation, document, authorText, outline, outlineGeneration, outlineBatch, detailedScene, sceneOutlineBatch, chunkedOutline, chapterOpening, sceneGeneration, selectionEdit, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, impactRegeneration, consistencyAudit, qualityReview, inspiration, creativeRules, chapterMemory, chapterMemoryGeneration, location, geography, geographyPreview, codex, codexCategory, codexProduction, character, characterDriven, storyArc, nodeFlow, history, historyDraft, historyAnalysis, historyText, worldOriginRun, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, powerManual, worldRules, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatAuthoring, chatConsultation, chatBuild, chatExperience, chatUpgrade, chatPlayer, ttrpgOpen, ttrpgSave, sharing, folderBinding, folderReviewPaths, folderProposedText, folderRestore, cloudBackupRestore, cloudBackupUpload, cloudBackupControl, cloudBackupEndWaiting, communitySubmission, communityAction, communityLfgChange, communityLfgRoom, onlineSetup, onlineCommand, onlineConnection, onlineManagement, feedbackReport, feedbackDiagnostics, feedbackAction, feedbackImages, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
-      model: model ? { model: model.model, provider: model.provider, destination: model.destination } : comicImageReview?.model,
+      model: modelPreview(model ?? chatVisualModel ?? comicImageReview?.model),
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
       candidate: 'candidateHash' in command.args && 'runId' in command.args ? { runId: command.args.runId, hash: command.args.candidateHash } : undefined,
       creation: command.name === 'storyforge_workspace_create' ? {
@@ -4787,6 +4792,19 @@ export class McpApplication {
       const owner = await readAuthorizedWorkspace(this.auth)
       pending.snapshot = (await requireMcpSnapshot(owner, command.args, this.auth.signal)).detail
     }
+    await this.prepareManuscriptAndNodeReview(command, pending)
+    await this.prepareWorldAndContinuityReview(command, pending)
+    await this.prepareProductionReview(command, pending)
+    await this.prepareGameReview(command, pending)
+    await this.prepareRuntimeAndReleaseReview(command, pending)
+    assertMcpAuthorization(this.auth)
+    this.pending.set(row.id, pending)
+    this.publishApprovals()
+    return { state: 'awaiting_author', operationId: row.id }
+  }
+
+  private async prepareManuscriptAndNodeReview(command: RequestedCommand, pending: PendingRequest): Promise<void> {
+    const { receipt: row } = pending
     if (command.name === 'storyforge_work_text_replace_preview' || command.name === 'storyforge_work_text_replace_apply') {
       const api = await import('./author-text')
       const owner = await readAuthorizedWorkspace(this.auth)
@@ -5287,6 +5305,9 @@ export class McpApplication {
         pending.historyDraft = pending.historyDraftChange.review
       }
     }
+  }
+
+  private async prepareWorldAndContinuityReview(command: RequestedCommand, pending: PendingRequest): Promise<void> {
     if (command.name === 'storyforge_history_read') {
       const { readMcpHistory } = await import('./history')
       const item = await readMcpHistory(await readAuthorizedWorkspace(this.auth), command.args)
@@ -5802,6 +5823,9 @@ export class McpApplication {
       const { chapter } = await readMcpChapterAfterResponse(await readAuthorizedWorkspace(this.auth), command.args)
       pending.prose = { title: chapter.title }
     }
+  }
+
+  private async prepareProductionReview(command: RequestedCommand, pending: PendingRequest): Promise<void> {
     if (command.name === 'storyforge_work_chapter_after_candidate_read') {
       const { readMcpChapterAfterCandidate } = await import('./chapter-after')
       const candidate = await readMcpChapterAfterCandidate(await readAuthorizedWorkspace(this.auth), command.args)
@@ -6258,6 +6282,9 @@ export class McpApplication {
       pending.target = title
       pending.openWorldPlayer = review
     }
+  }
+
+  private async prepareGameReview(command: RequestedCommand, pending: PendingRequest): Promise<void> {
     if (command.name === 'storyforge_open_world_player_checkpoint_delete' || command.name === 'storyforge_open_world_player_checkpoint_repair' ||
       command.name === 'storyforge_open_world_player_save_delete') {
       const native = await import('./open-world-saves')
@@ -6703,6 +6730,9 @@ export class McpApplication {
       pending.chatPlayer = prepared.review
       if ('dispatch' in prepared && prepared.dispatch) pending.model = await captureMcpChatNarrativeReviewer(owner)
     }
+  }
+
+  private async prepareRuntimeAndReleaseReview(command: RequestedCommand, pending: PendingRequest): Promise<void> {
     if (command.name === 'storyforge_chat_player_records_read' || command.name === 'storyforge_chat_player_memory_change') {
       const { readMcpChatRecord, prepareMcpChatMemoryChange } = await import('./chat-records')
       const owner = await readAuthorizedWorkspace(this.auth)
@@ -6760,7 +6790,7 @@ export class McpApplication {
       const { view, review, model } = await prepareMcpChatVisualGeneration(await readAuthorizedWorkspace(this.auth), command.args)
       pending.target = view.title
       pending.chatPlayer = review
-      pending.model = model
+      pending.chatVisualModel = model
     }
     if (command.name === 'storyforge_chat_player_media_auto') {
       const { prepareMcpChatVisualAuto } = await import('./chat-visuals')
@@ -6890,10 +6920,6 @@ export class McpApplication {
       pending.target = declaration.name
       pending.sharing = declaration
     }
-    assertMcpAuthorization(this.auth)
-    this.pending.set(row.id, pending)
-    this.publishApprovals()
-    return { state: 'awaiting_author', operationId: row.id }
   }
 
   async selectImportFile(id: string, file: File) {
@@ -10751,7 +10777,7 @@ export class McpApplication {
       const visuals = pending.chatPlayer?.visuals
       if (!visuals) throw mcpUnavailable()
       return generateMcpChatVisuals(owner, this.auth, command.args,
-        { model: pending.model, expectedCount: (visuals.slots?.length ?? 0) + (visuals.recoverable ?? 0) }, async nativeChatVisualOperation => {
+        { model: pending.chatVisualModel, expectedCount: (visuals.slots?.length ?? 0) + (visuals.recoverable ?? 0) }, async nativeChatVisualOperation => {
           const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running', patch: { nativeChatVisualOperation } })
           if (!saved) throw mcpUnavailable()
         })
@@ -10931,6 +10957,8 @@ export class McpApplication {
       const { importMcpAtlasReference } = await import('./atlas-reference')
       return { state: 'committed', result: await importMcpAtlasReference(owner, this.auth, file, command.args) }
     }
+    if (command.name !== 'storyforge_world_map_export_native' && command.name !== 'storyforge_world_map_generate'
+      && command.name !== 'storyforge_world_map_adopt' && command.name !== 'storyforge_world_map_reject') throw mcpUnavailable()
     const node = await readMcpMapNode(owner, command.args.worldNodeId)
     const path = worldMapMcpPath(owner)
     if ('expectedRevision' in command.args) await ensureMapRevision(node, command.args.expectedRevision)
@@ -10977,7 +11005,7 @@ export class McpApplication {
       } }
     }
     const { runId, candidateHash } = command.args
-    if (current?.snapshot.run.id !== runId || current.candidate.candidateHash !== candidateHash) {
+    if (!current || current.snapshot.run.id !== runId || current.candidate.candidateHash !== candidateHash) {
       throw new McpActionError('conflict', 'The specified candidate is no longer pending for this world node.')
     }
     assertMcpAuthorization(this.auth)

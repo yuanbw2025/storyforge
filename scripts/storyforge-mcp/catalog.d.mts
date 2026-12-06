@@ -1435,8 +1435,9 @@ export interface McpToolArguments {
   storyforge_attachment_read: { attachmentId: string; offset: number; length: number }
   storyforge_attachment_release: { attachmentId: string }
 }
+// Keep the tool name first so TypeScript can index the large dispatch union by its unique discriminant.
 export type ParsedMcpTool = {
-  [Name in keyof McpToolArguments]: { ok: true; name: Name; args: McpToolArguments[Name] }
+  [Name in keyof McpToolArguments]: { name: Name; ok: true; args: McpToolArguments[Name] }
 }[keyof McpToolArguments]
 export type McpToolIssue = { ok: false; state: 'not_available' | 'invalid_input'; message: string }
 

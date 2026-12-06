@@ -147,7 +147,7 @@ export async function recoverMcpQualityRun(owner: Owner, input: Get) {
   if (summary.reportHash && summary.receiptHash) return { state: 'completed' as const, result: summary }
   if (summary.canDecide) return { state: 'candidate_ready' as const, result: summary }
   const state = summary.runState === 'cancelled' ? 'cancelled' : summary.runState === 'failed' ? 'failed' : 'needs_verification'
-  return { state, result: summary }
+  return { state, result: summary } as const
 }
 
 function beforeDispatch(auth: McpAuthorization, input: Start, model: Model | undefined) {

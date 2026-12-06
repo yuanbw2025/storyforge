@@ -224,7 +224,7 @@ export async function getMcpInspirationRun(owner: Owner, runId: number, expected
 export async function recoverMcpInspirationStart(owner: Owner, runId: number) {
   const { candidate, step, summary } = await getMcpInspirationRun(owner, runId)
   const state = candidate && step.status === 'awaiting_confirmation' ? 'candidate_ready' : summary.runState === 'cancelled' ? 'cancelled' : 'needs_verification'
-  return { state, result: summary }
+  return { state, result: summary } as const
 }
 
 export async function startMcpInspiration(owner: Owner, auth: McpAuthorization, input: Start, approvalHash: string | undefined,
