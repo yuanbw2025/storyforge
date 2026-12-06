@@ -233,6 +233,7 @@ const nodeGraphEdit = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('configure-context'), nodeId: nativeNodeKey, selection: z.strictObject({
     kind: z.enum(['registered', 'exact']), keys: z.array(nodeContextFieldKey).refine(keys => new Set(keys).size === keys.length),
   }) }),
+  z.strictObject({ kind: z.literal('bind-character'), nodeId: nativeNodeKey, target: z.strictObject({ documentId: nativeNodeKey, expectedRevision: hash }).nullable() }),
   z.strictObject({ kind: z.literal('configure-prompt'), nodeId: nativeNodeKey, change: z.discriminatedUnion('kind', [
     z.strictObject({ kind: z.literal('bind'), templateId: id, templateRevision: hash }),
     z.strictObject({ kind: z.literal('edit'), fields: z.strictObject({ system: nodePromptText.optional(), user: nodePromptText.optional(),
@@ -1822,6 +1823,9 @@ const registry = Object.freeze({
     'Read the saved selection mode, registered source labels and exact field identities from the native Work and World-group selector. Use a saved catalog revision to continue an exact-field listing.',
     { flowId: id, nodeId: nativeNodeKey, expectedRevision: hash, catalog: z.enum(['registered', 'exact']),
       afterFieldKey: nodeContextFieldKey.optional(), catalogRevision: hash.optional() }, { readOnlyHint: true }),
+  storyforge_node_character_targets: tool(workspace, 'List eligible target characters for a native dimension node',
+    'Read portable character identities and versions from the authorized canvas World group. Pass the catalog revision when continuing the list.',
+    { flowId: id, nodeId: nativeNodeKey, expectedRevision: hash, afterDocumentId: nativeNodeKey.optional(), catalogRevision: hash.optional() }, { readOnlyHint: true }),
   storyforge_node_prompt_catalog: tool(workspace, 'Read native template identities for a prompt control node',
     'List selectable template versions and the editable parameter and variable definitions of the selected graph node.',
     { flowId: id, nodeId: nativeNodeKey, expectedRevision: hash, query: z.string().trim().max(200).optional(),
@@ -1836,7 +1840,7 @@ const registry = Object.freeze({
     'Create a blank, official, project overview or native creation-chain graph in the current Work after review. The graph stays a draft and this action dispatches no model call.',
     { requestKey, expectedRevision: hash, worldGroupId: id.optional(), preset: nodeGraphPreset }, { destructiveHint: false }),
   storyforge_node_flow_edit: tool(author, 'Edit the node graph canvas',
-    'Review a native canvas edit in the current Work. Move, align, group or copy nodes, configure project context and prompt controls, arrange the canvas, edit ports, or apply an official template to the current canvas.',
+    'Review a native canvas edit in the current Work. Move, align, group or copy nodes, select a target character, configure context and prompt controls, edit ports, or apply an official template.',
     { requestKey, flowId: id, expectedRevision: hash, edit: nodeGraphEdit }, { destructiveHint: true }),
   storyforge_node_flow_remove: tool(author, 'Remove an idle native node graph',
     'Review the current Work graph and its registered run references. The native lifecycle removes its run records and detaches unrelated historical evidence references after confirmation.',

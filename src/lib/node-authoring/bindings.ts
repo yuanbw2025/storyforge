@@ -308,3 +308,21 @@ export async function resolveAuthoringBoundRecordId(input: {
   const recordIds = [...new Set(matches.map(entry => entry.recordId))]
   return recordIds.length === 1 ? recordIds[0]! : null
 }
+
+/** The inspector and external callers use the same portable character picker. */
+export async function listAuthoringCharacterTargetsV1(input: Parameters<typeof buildRagLibrary>[0]) {
+  const entries = await buildRagLibrary(input)
+  const targets = new Map<string, { documentId: string; recordId: number; title: string }>()
+  const ambiguous = new Set<string>()
+  for (const entry of entries) {
+    if (entry.tableName !== 'characters') continue
+    const existing = targets.get(entry.documentId)
+    if (!existing) targets.set(entry.documentId, { documentId: entry.documentId, recordId: entry.recordId, title: entry.title })
+    else if (existing.recordId !== entry.recordId) ambiguous.add(entry.documentId)
+  }
+  return [...targets.values()].filter(target => !ambiguous.has(target.documentId))
+}
+
+export function bindAuthoringCharacterTargetV1(fieldKey: string, documentId: string): AuthoringNodeInstance['binding'] {
+  return documentId ? { mode: 'snapshot', ref: { documentId, fieldKey, target: 'characters' }, capturedAt: Date.now() } : undefined
+}

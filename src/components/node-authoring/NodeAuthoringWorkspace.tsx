@@ -89,8 +89,7 @@ import {
 import { useNodeFlowStore } from '../../stores/node-flow'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { CONTEXT_SOURCES } from '../../lib/registry/context-sources'
-import { buildRagLibrary } from '../../lib/retrieval/rag-library'
-import type { RagLibraryEntry } from '../../lib/types'
+import { bindAuthoringCharacterTargetV1, listAuthoringCharacterTargetsV1 } from '../../lib/node-authoring/bindings'
 import RagEntrySelector from '../retrieval/RagEntrySelector'
 import { useDialog } from '../shared/Dialog'
 import { useToast } from '../shared/Toast'
@@ -392,34 +391,23 @@ function CharacterBindingSelector(props: {
   fieldKey: string
   onChange: (binding: AuthoringNodeInstance['binding'] | undefined) => void
 }) {
-  const [entries, setEntries] = useState<RagLibraryEntry[]>([])
+  const [characters, setCharacters] = useState<Awaited<ReturnType<typeof listAuthoringCharacterTargetsV1>>>([])
   const [loading, setLoading] = useState(true)
   const selectedDocumentId = props.node.binding?.ref?.documentId ?? ''
 
   useEffect(() => {
     let active = true
     setLoading(true)
-    void buildRagLibrary({ projectId: props.projectId, worldGroupId: props.worldGroupId })
-      .then(next => {
-        if (active) setEntries(next.filter(entry => entry.tableName === 'characters'))
-      })
+    void listAuthoringCharacterTargetsV1({ projectId: props.projectId, worldGroupId: props.worldGroupId })
+      .then(next => { if (active) setCharacters(next) })
       .catch(() => {
-        if (active) setEntries([])
+        if (active) setCharacters([])
       })
       .finally(() => {
         if (active) setLoading(false)
       })
     return () => { active = false }
   }, [props.projectId, props.worldGroupId, props.fieldKey])
-
-  const characters = useMemo(() => {
-    const seen = new Set<string>()
-    return entries.filter(entry => {
-      if (seen.has(entry.documentId)) return false
-      seen.add(entry.documentId)
-      return true
-    })
-  }, [entries])
 
   return (
     <section className="mb-4 rounded border border-amber-300/70 bg-amber-50/60 p-2">
@@ -428,12 +416,7 @@ function CharacterBindingSelector(props: {
       <select
         aria-label="绑定目标角色"
         value={selectedDocumentId}
-        onChange={event => {
-          const documentId = event.target.value
-          props.onChange(documentId
-            ? { mode: 'snapshot', ref: { documentId, fieldKey: props.fieldKey, target: 'characters' }, capturedAt: Date.now() }
-            : undefined)
-        }}
+        onChange={event => props.onChange(bindAuthoringCharacterTargetV1(props.fieldKey, event.target.value))}
         className="mt-2 w-full rounded border border-amber-300 bg-bg-base px-2 py-1.5 text-[11px] text-text-primary"
         disabled={loading}
       >

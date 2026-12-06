@@ -26,6 +26,7 @@ import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertRecordInScope, readOwnedRows } from '../workspace/scope'
 import { readMcpSnapshotAuthorProof, writeMcpSnapshotEditReceipt } from './author-text'
 import { assertWorkspaceCommitAuthority, guardMcpTransaction, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
+import { assertMcpNodeCharacterBindingCurrent, describeMcpNodeCharacterTargets, prepareMcpNodeCharacterBinding, requireMcpNodeCharacterDimension } from './node-character'
 import { describeMcpNodeProjectContext, prepareMcpNodeContextSelection, requireMcpNodeProjectContext } from './node-context'
 import { describeMcpNodePromptControl, prepareMcpNodePromptChange, requireMcpNodePromptControl, verifyMcpNodePromptBinding } from './node-prompt'
 import { describeMcpNodeQualityRevision, prepareMcpNodeQualityRevisionSelection, requireMcpNodeQualityRevision } from './node-quality'
@@ -100,6 +101,13 @@ export async function getMcpNodeContextCatalog(owner: Owner, input: McpToolArgum
   const node = requireMcpNodeProjectContext(parseMcpNodeCanvas(flow.graphJson), input.nodeId)
   const group = await readGroup(owner, flow.worldGroupId)
   return describeMcpNodeProjectContext({ scope: owner.scope, worldGroupId: group?.id ?? null }, node, input)
+}
+
+export async function getMcpNodeCharacterTargets(owner: Owner, input: McpToolArguments['storyforge_node_character_targets']) {
+  const flow = await readMcpNodeFlow(owner, input)
+  const group = await readGroup(owner, flow.worldGroupId)
+  const selected = requireMcpNodeCharacterDimension(parseMcpNodeCanvas(flow.graphJson), input.nodeId)
+  return describeMcpNodeCharacterTargets({ scope: owner.scope, worldGroupId: group?.id ?? null, ...selected }, input)
 }
 
 export async function getMcpNodePromptCatalog(owner: Owner, input: McpToolArguments['storyforge_node_prompt_catalog']) {
@@ -328,6 +336,7 @@ export async function previewMcpNodeFlowEdit(owner: Owner, input: Edit, operatio
   }
   let edited: CanvasEdit
   let contextRevision: string | null | undefined
+  let characterTarget: Awaited<ReturnType<typeof prepareMcpNodeCharacterBinding>>['after'] | undefined
   if (edit.kind === 'configure-context') {
     const node = requireMcpNodeProjectContext(graph, edit.nodeId)
     const sourceSelection = await prepareMcpNodeContextSelection({ scope: owner.scope, worldGroupId: group?.id ?? null }, edit.selection)
@@ -335,6 +344,11 @@ export async function previewMcpNodeFlowEdit(owner: Owner, input: Edit, operatio
     const config = configureAuthoringProjectContext(node.config, edit.selection)
     edited = { graph: { ...graph, nodes: graph.nodes.map(item => item.id === node.id ? { ...item, config } : item) }, nodeId: node.id,
       before: readAuthoringProjectContextConfig(node.config), after: { kind: edit.selection.kind, sources: sourceSelection.sources } }
+  } else if (edit.kind === 'bind-character') {
+    const selected = requireMcpNodeCharacterDimension(graph, edit.nodeId)
+    const { binding, before, after } = await prepareMcpNodeCharacterBinding({ scope: owner.scope, worldGroupId: group?.id ?? null, ...selected }, edit.target)
+    characterTarget = after
+    edited = { graph: { ...graph, nodes: graph.nodes.map(item => item.id === selected.node.id ? { ...item, binding } : item) }, nodeId: selected.node.id, before, after }
   } else if (edit.kind === 'configure-prompt') {
     const node = requireMcpNodePromptControl(graph, edit.nodeId)
     const { config, before, after } = await prepareMcpNodePromptChange(node, edit.change)
@@ -348,7 +362,7 @@ export async function previewMcpNodeFlowEdit(owner: Owner, input: Edit, operatio
   const changed = canonicalStringify(graph) !== canonicalStringify(edited.graph)
   const graphJson = changed ? JSON.stringify({ ...JSON.parse(row.graphJson.trim() || '{}'), ...edited.graph }) : row.graphJson
   return { row, group, next: { ...row, graphJson }, review, changed, nodeId: edited.nodeId, edgeId: edited.edgeId,
-    groupId: edited.groupId, copiedNodeIds: edited.copiedNodeIds, contextRevision }
+    groupId: edited.groupId, copiedNodeIds: edited.copiedNodeIds, contextRevision, characterTarget }
 }
 
 export async function recoverMcpNodeFlowChange(owner: Owner, operationId: string) {
@@ -381,6 +395,7 @@ async function persistMcpNodeFlow(owner: Owner, auth: McpAuthorization, input: C
   const conflict = () => new McpActionError('conflict', 'The original graph, Work or World group changed after review.')
   const usesWordCount = usesWorkTemplateLength(input)
   const context = 'edit' in input && input.edit.kind === 'configure-context' ? input.edit.selection : undefined
+  const characterTarget = editing?.characterTarget
   const promptBinding = 'edit' in input && input.edit.kind === 'configure-prompt' && input.edit.change.kind === 'bind' ? input.edit.change : undefined
   const qualityRevision = 'edit' in input && input.edit.kind === 'configure-quality-revision' ? input.edit : undefined
   const hash = creating?.approvalHash ?? await hashCanonicalValue({ revision: input.expectedRevision, group,
@@ -394,7 +409,8 @@ async function persistMcpNodeFlow(owner: Owner, auth: McpAuthorization, input: C
   const authority: NodeFlowWriteAuthority = {
     scope,
     tables: promptBinding ? [db.promptTemplates]
-      : qualityRevision || (context?.kind === 'exact' && context.keys.length) ? projectScopedTables().map(spec => spec.table) : [],
+      : qualityRevision || (context?.kind === 'exact' && context.keys.length) ? projectScopedTables().map(spec => spec.table)
+        : characterTarget ? [db.characters] : [],
     assertCurrent: async transaction => {
       guardMcpTransaction(auth, transaction)
       await assertWorkspaceCommitAuthority(auth, transaction)
@@ -413,6 +429,7 @@ async function persistMcpNodeFlow(owner: Owner, auth: McpAuthorization, input: C
         const node = requireMcpNodeQualityRevision(parseMcpNodeCanvas(baseline.graphJson), qualityRevision.nodeId)
         await prepareMcpNodeQualityRevisionSelection({ scope, worldGroupId: currentGroup?.id ?? null, node }, qualityRevision)
       }
+      if (characterTarget) await assertMcpNodeCharacterBindingCurrent(scope, characterTarget, transaction)
     },
     record: async (saved, transaction) => {
       const expected = editing?.next

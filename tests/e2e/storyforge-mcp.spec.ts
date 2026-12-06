@@ -14171,6 +14171,119 @@ test('MCP binds a native prompt template, edits its graph snapshot and renders t
   } finally { await client.close() }
 })
 
+test('MCP binds and clears the original character dimension target in the native inspector', async ({ page }) => {
+  test.setTimeout(80_000)
+  await openHome(page)
+  const { projectId } = await createFixture(page, 'independent-work', '绑定角色维度的作品')
+  const fixture = await page.evaluate(async projectId => {
+    const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+    const { db } = await load<typeof import('../../src/lib/db/schema')>('/storyforge/src/lib/db/schema.ts')
+    const { updateWorkspace } = await load<typeof import('../../src/lib/workspace/works')>('/storyforge/src/lib/workspace/works.ts')
+    const { resolveScopeLike } = await load<typeof import('../../src/lib/workspace/scope')>('/storyforge/src/lib/workspace/scope.ts')
+    const { useWorldGroupStore } = await load<typeof import('../../src/stores/world-group')>('/storyforge/src/stores/world-group.ts')
+    const { useCharacterStore } = await load<typeof import('../../src/stores/character')>('/storyforge/src/stores/character.ts')
+    const { useNodeFlowStore } = await load<typeof import('../../src/stores/node-flow')>('/storyforge/src/stores/node-flow.ts')
+    const { AUTHORING_NODE_BY_ID, instantiateAuthoringNode } = await load<typeof import('../../src/lib/node-authoring/catalog')>('/storyforge/src/lib/node-authoring/catalog.ts')
+    const { emptyAuthoringGraph } = await load<typeof import('../../src/lib/node-authoring/contracts')>('/storyforge/src/lib/node-authoring/contracts.ts')
+    const scope = await resolveScopeLike(projectId)
+    await updateWorkspace(projectId, { enableMultiWorld: true })
+    const createGroup = (name: string, order: number) => useWorldGroupStore.getState().createGroup({ projectId, name, description: '', type: 'custom', order }, scope)
+    const groupId = await createGroup('北岸角色组', 1), outsiderGroup = await createGroup('外海角色组', 2)
+    const character = (name: string, homeWorldGroupId: number) => useCharacterStore.getState().addCharacter({ projectId, name, homeWorldGroupId,
+      roleWeight: 'main', moralAxis: 'good', orderAxis: 'neutral', shortDescription: '原角色档案', appearance: '', personality: '', background: '',
+      motivation: '', abilities: '', relationships: '', arc: '' })
+    const selected = await character('北岸领航员', groupId)
+    const foreign = (await db.characters.get(await character('外海领航员', outsiderGroup)))!
+    const node = instantiateAuthoringNode(AUTHORING_NODE_BY_ID.get('character.field.motivation')!, 0, 'bind-native-character-dimension')
+    node.title = '绑定到实际角色的动机节点'
+    const flowId = await useNodeFlowStore.getState().createFlow(scope, groupId, { name: '原生角色维度选择', graph: { ...emptyAuthoringGraph(), nodes: [node] } })
+    return { nodeId: node.id, flowId, groupId, selected, foreignDocumentId: foreign.ragDocumentId, foreign }
+  }, projectId)
+  await page.goto('./home/settings?project=' + projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const { nodeId, flowId } = fixture
+  type Target = { documentId: string; expectedRevision: string; recordId: number; title: string }
+  const canvasRevision = async () => ((await invoke(client, 'node_flow_list')).result?.flows as { flowId: number; expectedRevision: string }[])
+    .find(row => row.flowId === flowId)!.expectedRevision
+  const picker = async () => (await invoke(client, 'node_character_targets', { flowId, nodeId, expectedRevision: await canvasRevision() })).result!
+  const choose = async (target: Pick<Target, 'documentId' | 'expectedRevision'> | null, requestKey: string) => invoke(client, 'node_flow_edit', {
+    flowId, expectedRevision: await canvasRevision(), requestKey, edit: { kind: 'bind-character', nodeId, target: target && { documentId: target.documentId,
+      expectedRevision: target.expectedRevision } },
+  })
+  const readBinding = () => page.evaluate(async ({ flowId, nodeId, foreign }) => {
+    const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+    const { db } = await load<typeof import('../../src/lib/db/schema')>('/storyforge/src/lib/db/schema.ts')
+    const { parseAuthoringGraph } = await load<typeof import('../../src/lib/node-authoring/graph-codec')>('/storyforge/src/lib/node-authoring/graph-codec.ts')
+    const { resolveAuthoringBoundRecordId } = await load<typeof import('../../src/lib/node-authoring/bindings')>('/storyforge/src/lib/node-authoring/bindings.ts')
+    const flow = (await db.nodeFlows.get(flowId))!
+    const node = parseAuthoringGraph(flow.graphJson).nodes.find(node => node.id === nodeId)!
+    return { binding: node.binding, resolved: await resolveAuthoringBoundRecordId({ node, projectId: flow.projectId,
+      worldGroupId: flow.worldGroupId ?? null, target: 'characters' }), group: flow.worldGroupId, outsider: await db.characters.get(foreign.id!) }
+  }, fixture)
+  try {
+    const first = await picker()
+    expect(first).toMatchObject({ fieldKey: 'motivation', boundDocumentId: null,
+      targets: [{ title: '北岸领航员 · 世界：北岸角色组', recordId: fixture.selected }], nextAfterDocumentId: null })
+    const before = (first.targets as Target[])[0]
+    expect((await choose({ documentId: fixture.foreignDocumentId!, expectedRevision: before.expectedRevision }, 'refuse-binding-a-character-from-another-group')).state)
+      .toBe('not_available')
+    const old = await choose(before, 'reject-character-target-edited-during-binding-approval')
+    expect(old.state).toBe('awaiting_author')
+    await expect(dialog).toContainText('北岸领航员')
+    await page.evaluate(async id => {
+      const path = '/storyforge/src/stores/character.ts'
+      const { useCharacterStore } = await import(path) as typeof import('../../src/stores/character')
+      await useCharacterStore.getState().updateCharacter(id, { shortDescription: '绑定审批期间作者编辑' })
+    }, fixture.selected)
+    await approve()
+    await waitForOperation(client, old.operationId!, 'conflict')
+    expect((await readBinding()).resolved).toBeNull()
+    const updated = await picker()
+    expect(updated.catalogRevision).not.toBe(first.catalogRevision)
+    const after = (updated.targets as Target[])[0]
+    const opening = await invoke(client, 'workspace_open', { page: 'workbench', requestKey: 'open-native-character-node-workbench' })
+    expect(opening.state).toBe('awaiting_author')
+    await approve()
+    await waitForOperation(client, opening.operationId!, 'completed')
+    await openLongformLeaf(page, '节点模式')
+    await page.evaluate(async groupId => {
+      const path = '/storyforge/src/stores/world-group.ts'
+      const { useWorldGroupStore } = await import(path) as typeof import('../../src/stores/world-group')
+      useWorldGroupStore.getState().setActiveGroup(groupId)
+    }, fixture.groupId)
+    await page.getByRole('button', { name: '节点 绑定到实际角色的动机节点', exact: true }).click()
+    await page.evaluate(async () => {
+      const path = '/storyforge/src/lib/authoring/pending-edit-coordinator.ts'
+      const { flushPendingEditsV1 } = await import(path) as typeof import('../../src/lib/authoring/pending-edit-coordinator')
+      await flushPendingEditsV1()
+    })
+    const dropdown = page.getByLabel('绑定目标角色')
+    await expect(dropdown).toHaveValue('')
+    const binding = await choose(after, 'bind-confirmed-character-to-its-original-dimension-node')
+    expect(binding.state, JSON.stringify(binding)).toBe('awaiting_author')
+    await approve()
+    const readResult = () => invoke(client, 'operation_get', { operationId: binding.operationId })
+    await expect.poll(async () => (await readResult()).state, { timeout: 8_000 }).toMatch(/^(committed|conflict|needs_verification|not_available|failed)$/)
+    const bound = await readResult()
+    expect(bound.state, JSON.stringify(bound)).toBe('committed')
+    expect(bound.result).toMatchObject({ flowId, nodeId })
+    await expect(dropdown).toHaveValue(after.documentId)
+    expect(await readBinding()).toMatchObject({ binding: { mode: 'snapshot', ref: { documentId: after.documentId, fieldKey: 'motivation', target: 'characters' } },
+      resolved: fixture.selected, group: fixture.groupId, outsider: fixture.foreign })
+    await simulateMcpReplyLoss(page, binding.operationId!)
+    expect((await waitForOperation(client, binding.operationId!, 'committed')).result).toEqual(bound.result)
+    const removing = await choose(null, 'clear-original-native-character-dimension-binding')
+    expect(removing.state).toBe('awaiting_author')
+    await approve()
+    await waitForOperation(client, removing.operationId!, 'committed')
+    await expect(dropdown).toHaveValue('')
+    expect(await readBinding()).toMatchObject({ resolved: null, group: fixture.groupId, outsider: fixture.foreign })
+    expect((await invoke(client, 'node_run_list', { flowId })).result?.runs).toEqual([])
+  } finally { await client.close() }
+})
+
 test('MCP binds native registered sources and exact fields to one scoped node run', async ({ page }) => {
   test.setTimeout(80_000)
   await openHome(page)
