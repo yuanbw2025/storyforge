@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-07 · Updated branch development status
+
+[Development status](/en/updates/development-status) records expanded external-MCP adapters for nodes, editors, character chat, adaptations and local/community operations, now marked pushed, clean and unmerged. It also records six uncommitted AI-town contract/routing drafts. Old commits, mainline synchronization, equivalent patches and uncommitted observations remain distinct rather than become newly released features. Mainline has only traffic archival changes this round; existing operating guides and release facts remain unchanged.
+
 ## 2026-12-05 · Whole-book drafts, login recovery and complete sources
 
 - **Companion whole-book drafting**: an independent longform Agent conversation can turn one idea into settings, characters, volume/chapter/scene plans, prose and handoff memories. The adjustable default targets one million prose characters, 21 volumes and 334 chapters. A new illustrated walkthrough explains call estimates, pause/resume, preview, TXT export and whole-book adoption. See the [companion guide](/en/guides/assistant#one-click-book) (#963/#965).
