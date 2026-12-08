@@ -9,7 +9,7 @@ import { hasUnmatchedSessionCredentialV1, useAIConfigStore, type TestResult } fr
 import EmbeddingConfigCard from './EmbeddingConfigCard'
 import type { AIConfig, AIProvider } from '../../lib/types'
 import { PROVIDER_MODELS } from '../../lib/types'
-import { allowsSamplingTemperature, getModelRetirement } from '../../lib/ai/provider-model-lifecycle'
+import { allowsSamplingTemperature, getModelRetirement, getModelRetirementPlan } from '../../lib/ai/provider-model-lifecycle'
 import { isAIConfigReady } from '../../lib/ai/config-readiness'
 import { useDialog } from '../shared/Dialog'
 import { fetchOpenAIModels } from '../../lib/ai/model-list'
@@ -99,6 +99,7 @@ function AIConfigPanelFull({ showDeveloperTools }: { showDeveloperTools: boolean
 
   const currentProviderInfo = PROVIDER_OPTIONS.find((p) => p.value === config.provider)
   const modelRetirement = getModelRetirement(config)
+  const modelRetirementPlan = getModelRetirementPlan(config)
   const supportsTemperature = allowsSamplingTemperature(config)
   const editingPreset = editingPresetId ? presets.find(p => p.id === editingPresetId) : null
 
@@ -436,6 +437,12 @@ function AIConfigPanelFull({ showDeveloperTools }: { showDeveloperTools: boolean
                 <p role="alert" className="mt-2 rounded border border-border bg-bg-elevated p-2 text-xs text-text-secondary">
                   该型号在官方 API 已于 {modelRetirement.retiredOn} 下线。当前配置已保留，请手动选择可用型号后测试连接。{' '}
                   <a href={modelRetirement.sourceUrl} target="_blank" rel="noreferrer" className="text-text-primary underline">官方说明</a>
+                </p>
+              )}
+              {modelRetirementPlan && (
+                <p role="alert" className="mt-2 rounded border border-border bg-bg-elevated p-2 text-xs text-text-secondary">
+                  官方下线计划：停止新购 {modelRetirementPlan.stopsNewPurchasesOn}；停止服务 {modelRetirementPlan.retiresOn}，以官方实际变更为准。当前配置已保留，请先验证替代型号，再自行切换。{' '}
+                  <a href={modelRetirementPlan.sourceUrl} target="_blank" rel="noreferrer" className="text-text-primary underline">官方说明</a>
                 </p>
               )}
               {config.provider === 'ollama' && (
