@@ -434,6 +434,7 @@ const adventureRuntimeAction = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('choose'), choiceKey: z.string().min(1).max(160) }),
   z.strictObject({ type: z.literal('allocate-skill-point'), abilityKey: z.string().min(1).max(160) }),
 ])
+const tidemarkCircuitNote = z.literal([1, 2, 3])
 const openWorldRuntimeAction = z.union([
   z.strictObject({ surface: z.literal('scene'), ...openWorldActionTarget, choiceKey: openWorldActionKey.optional() }),
   z.strictObject({ surface: z.enum(['map', 'quests', 'inventory', 'combat']), ...openWorldActionTarget }),
@@ -741,10 +742,13 @@ const registry = Object.freeze({
     { exampleId, sessionId: id, view: z.enum(['scene', 'map', 'quests', 'character', 'inventory', 'economy', 'combat', 'world-record', 'notifications', 'versions']).optional() },
     { readOnlyHint: true }),
   storyforge_device_example_action: tool(examples, 'Perform one native action in the selected built-in game',
-    'Ask the author to perform an available action at the inspected built-in save head. Each edition retains its native game rules.',
+    'Ask the author to perform an available action at the inspected built-in save head. Submit the three notes in order for Tidemark’s revealed circuit puzzle.',
     { requestKey, exampleId, sessionId: id, ...runtimeSaveHead, perform: z.discriminatedUnion('kind', [
       z.strictObject({ kind: z.literal('avg'), action: avgRuntimeAction }),
-      z.strictObject({ kind: z.literal('text-adventure'), action: adventureRuntimeAction }),
+      z.strictObject({ kind: z.literal('text-adventure'), action: z.discriminatedUnion('type', [
+        ...adventureRuntimeAction.options,
+        z.strictObject({ type: z.literal('tidemark-circuit'), notes: z.tuple([tidemarkCircuitNote, tidemarkCircuitNote, tidemarkCircuitNote]) }),
+      ]) }),
       z.strictObject({ kind: z.literal('text-open-world'), runtimeSourceHash: hash, action: openWorldRuntimeAction }),
     ]) }, { destructiveHint: false }),
   storyforge_device_example_checkpoint_list: tool(examples, 'Read checkpoints belonging to the exact built-in save',

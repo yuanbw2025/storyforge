@@ -243,7 +243,8 @@ export interface McpToolArguments {
     view?: McpToolArguments['storyforge_open_world_player_view']['view'] }
   storyforge_device_example_action: RequestKey & RuntimeSaveHead & { exampleId: McpBuiltinExampleId; sessionId: number;
     perform: { kind: 'avg'; action: McpToolArguments['storyforge_avg_player_action']['action'] }
-      | { kind: 'text-adventure'; action: McpToolArguments['storyforge_adventure_player_action']['action'] }
+      | { kind: 'text-adventure'; action: McpToolArguments['storyforge_adventure_player_action']['action']
+        | { type: 'tidemark-circuit'; notes: [1 | 2 | 3, 1 | 2 | 3, 1 | 2 | 3] } }
       | { kind: 'text-open-world'; runtimeSourceHash: string; action: McpToolArguments['storyforge_open_world_player_action']['action'] } }
   storyforge_device_example_checkpoint_list: McpToolArguments['storyforge_avg_player_checkpoint_list'] & { exampleId: McpBuiltinExampleId }
   storyforge_device_example_checkpoint_save: McpToolArguments['storyforge_avg_player_checkpoint_save'] & { exampleId: McpBuiltinExampleId }

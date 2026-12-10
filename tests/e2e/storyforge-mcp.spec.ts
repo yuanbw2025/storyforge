@@ -1644,7 +1644,8 @@ test('MCP applies open world intent, reuses exact dialogue and saves its native 
     expect(memorized!.state, JSON.stringify({ operation: memorized, status: (await status()).result?.observability })).toBe('committed')
     const after = await status()
     expect(after.result?.baseSequence).toBe(Number(current.result!.baseSequence) + 1)
-    expect(memorized!.result).toMatchObject({ memoryKey: expect.stringMatching(/^memory\.dialogue\./), eventSequence: after.result?.baseSequence })
+    expect(memorized!.result).toMatchObject({ memoryKey: expect.stringMatching(/^memory\.dialogue\./),
+      state: 'completed', receiptHash: expect.stringMatching(/^[a-f0-9]{64}$/), eventSequence: after.result?.baseSequence })
     expect(await candidate(memorized!, 'open-world-committed-memory-read')).toMatchObject({ actorKey: 'actor.caretaker', summary: memorySummary,
       status: 'committed', eventSequence: after.result?.baseSequence })
     await simulateMcpReplyLoss(page, memory.operationId!)
@@ -2147,6 +2148,7 @@ test('MCP starts and advances each real built-in game edition using the author-a
   }
   type Scene = { baseSequence: number; baseStateHash: string; runtimeSourceHash: string;
     beat?: { key: string; canAdvance: boolean }; choices?: { key: string; available?: boolean }[];
+    actions?: { key: string; available: boolean }[]; inventory?: { itemKey: string }[]; puzzle?: { type: string; title: string };
     data?: { actions: { actionKey: string; targetKey: string | null; choiceKey: string | null }[] } }
   try {
     expect((await invoke(client, 'workspace_get')).state).toBe('not_available')
@@ -2177,7 +2179,7 @@ test('MCP starts and advances each real built-in game edition using the author-a
         sessionId: save.sessionId, baseSequence: before.baseSequence, baseStateHash: before.baseStateHash, perform })
       expect((await read()).baseStateHash).toBe(before.baseStateHash)
       const applied = await approve(action)
-      const after = await read()
+      let after = await read()
       expect(after.baseSequence, exampleId).toBeGreaterThan(before.baseSequence)
       expect(after.runtimeSourceHash).toBe(save.runtimeSourceHash)
       await simulateMcpReplyLoss(page, applied.operationId!)
@@ -2188,6 +2190,37 @@ test('MCP starts and advances each real built-in game edition using the author-a
       if (kind === 'text-adventure') {
         const map = await invoke(client, 'device_example_state', { ...scope, view: 'map' })
         expect(map.result?.state).toMatchObject({ baseStateHash: after.baseStateHash, regions: expect.any(Array) })
+        const journal = await approve(await invoke(client, 'device_example_history', { ...scope, requestKey: exampleId + '.journal',
+          baseSequence: after.baseSequence, baseStateHash: after.baseStateHash }), 'completed')
+        const attachment = journal.result?.attachment as McpTestAttachment
+        expect(JSON.parse((await readMcpAttachment(client, attachment)).toString('utf8'))).toEqual(expect.any(Array))
+        await invoke(client, 'attachment_release', { attachmentId: attachment.id })
+      }
+      if (exampleId === 'tidemark') {
+        const exactAction = (requestKey: string, action: object) => invoke(client, 'device_example_action', {
+          ...scope, requestKey, baseSequence: after.baseSequence, baseStateHash: after.baseStateHash,
+          perform: { kind, action },
+        })
+        expect(after.puzzle).toBeUndefined()
+        expect((await exactAction('circuit-before-travel', { type: 'tidemark-circuit', notes: [1, 3, 2] })).state).toBe('conflict')
+        const workshop = after.actions?.find(action => action.available && action.key.startsWith('move.') && action.key.endsWith('.workshop'))
+        expect(workshop).toBeDefined()
+        await approve(await exactAction('walk-to-workshop', { type: 'act', actionKey: workshop!.key }))
+        after = await read()
+        expect(after.puzzle).toMatchObject({ type: 'tidemark-circuit', title: '三枚铜舌' })
+        expect(after.actions?.some(action => action.key === 'inspect.circuit')).toBe(false)
+        expect((await exactAction('shortcut-circuit', { type: 'act', actionKey: 'inspect.circuit' })).state).toBe('not_available')
+        expect((await exactAction('incorrect-circuit', { type: 'tidemark-circuit', notes: [1, 2, 3] })).state).toBe('invalid_input')
+        const puzzle = await exactAction('approved-circuit', { type: 'tidemark-circuit', notes: [1, 3, 2] })
+        expect((await read()).baseStateHash).toBe(after.baseStateHash)
+        await expect(dialog.getByText('潮痕：最后一盏灯 · 三枚铜舌 · 低 · 高 · 中', { exact: true })).toBeVisible()
+        const solved = await approve(puzzle)
+        expect(solved.result).toMatchObject({ actionKey: 'inspect.circuit' })
+        await simulateMcpReplyLoss(page, solved.operationId!)
+        expect((await waitForOperation(client, solved.operationId!, 'committed')).result).toEqual(solved.result)
+        after = await read()
+        expect(after.puzzle).toBeUndefined()
+        expect(after.inventory).toEqual(expect.arrayContaining([expect.objectContaining({ itemKey: 'circuit' })]))
       }
       if (exampleId === 'mist-harbor-avg') {
         const head = { baseSequence: after.baseSequence, baseStateHash: after.baseStateHash }
@@ -2209,18 +2242,28 @@ test('MCP starts and advances each real built-in game edition using the author-a
         expect(attachment).toMatchObject({ sha256: first.assetHash, size: first.byteSize, mimeType: first.mimeType })
         expect((await readMcpAttachment(client, attachment, 4)).subarray(8, 12).toString('ascii')).toBe('WEBP')
       }
-      if (kind !== 'text-adventure') {
-        const checkpoint = await approve(await invoke(client, 'device_example_checkpoint_save', { ...scope,
-          requestKey: exampleId + '.save', name: 'MCP 原生检查点', baseSequence: after.baseSequence, baseStateHash: after.baseStateHash }))
-        const { checkpointId, checkpointHash } = checkpoint.result!
-        const listed = await invoke(client, 'device_example_checkpoint_list', scope)
-        expect(listed.result?.checkpoints).toEqual(expect.arrayContaining([expect.objectContaining({ checkpointId, checkpointHash })]))
-        const fork = await approve(await invoke(client, 'device_example_fork', { ...scope,
-          requestKey: exampleId + '.fork', checkpointId, checkpointHash, title: 'MCP 原生分支' }))
-        expect(fork.result).toMatchObject({ parentSessionId: save.sessionId, runtimeSourceHash: save.runtimeSourceHash })
-        expect(fork.result?.sessionId).not.toBe(save.sessionId)
-        expect((await read()).baseStateHash).toBe(after.baseStateHash)
-      }
+      const checkpoint = await approve(await invoke(client, 'device_example_checkpoint_save', { ...scope,
+        requestKey: exampleId + '.save', name: 'MCP 原生检查点', baseSequence: after.baseSequence, baseStateHash: after.baseStateHash }))
+      const { checkpointId, checkpointHash } = checkpoint.result!
+      const listed = await invoke(client, 'device_example_checkpoint_list', scope)
+      expect(listed.result?.checkpoints).toEqual(expect.arrayContaining([expect.objectContaining({ checkpointId, checkpointHash })]))
+      await simulateMcpReplyLoss(page, checkpoint.operationId!)
+      expect((await waitForOperation(client, checkpoint.operationId!, 'committed')).result).toEqual(checkpoint.result)
+      expect((await invoke(client, 'device_example_fork', { ...scope, requestKey: exampleId + '.wrong-checkpoint', checkpointId,
+        checkpointHash: 'f'.repeat(64), title: '错误检查点分支' })).state).toBe('conflict')
+      const fork = await approve(await invoke(client, 'device_example_fork', { ...scope,
+        requestKey: exampleId + '.fork', checkpointId, checkpointHash, title: 'MCP 原生分支' }))
+      expect(fork.result).toMatchObject({ parentSessionId: save.sessionId, runtimeSourceHash: save.runtimeSourceHash })
+      expect(fork.result?.sessionId).not.toBe(save.sessionId)
+      await simulateMcpReplyLoss(page, fork.operationId!)
+      expect((await waitForOperation(client, fork.operationId!, 'committed')).result).toEqual(fork.result)
+      const continued = await approve(await invoke(client, 'device_example_start', { exampleId, requestKey: exampleId + '.continue-fork',
+        journey: { kind: 'existing', sessionId: fork.result?.sessionId } }), 'completed')
+      expect(continued.result?.save).toMatchObject({ sessionId: fork.result?.sessionId, runtimeSourceHash: save.runtimeSourceHash })
+      const list = await invoke(client, 'device_example_saves', { exampleId })
+      expect(list.result?.saves).toEqual(expect.arrayContaining([expect.objectContaining({ sessionId: save.sessionId }),
+        expect.objectContaining({ sessionId: fork.result?.sessionId, parentSessionId: save.sessionId })]))
+      expect((await read()).baseStateHash).toBe(after.baseStateHash)
     }
   } finally { await client.close() }
 })

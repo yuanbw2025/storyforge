@@ -2,6 +2,7 @@ import type { McpBuiltinExampleId, McpToolArguments } from '../../../scripts/sto
 import { sha256Text } from '../ai/chapter-memory/text-normalization'
 import { db } from '../db/schema'
 import { createProductRuntimeInstanceFromSource } from '../product/runtime-instances'
+import { matchesTidemarkCircuitNotes, TIDEMARK_CIRCUIT_ACTION, TIDEMARK_CIRCUIT_PROMPT } from '../tidemark/circuit'
 import type { ProductRuntimeSession, WorkspaceScope } from '../types'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { resolveScope } from '../workspace/scope'
@@ -10,6 +11,8 @@ import { assertMcpAuthorization, McpActionError, mcpUnavailable, type McpAuthori
 type Start = McpToolArguments['storyforge_device_example_start']
 type View = McpToolArguments['storyforge_device_example_state']
 type Action = McpToolArguments['storyforge_device_example_action']
+type BuiltinAdventureAction = Extract<Action['perform'], { kind: 'text-adventure' }>['action']
+type AdventureAction = McpToolArguments['storyforge_adventure_player_action']['action']
 type CheckpointList = McpToolArguments['storyforge_device_example_checkpoint_list']
 type CheckpointSave = McpToolArguments['storyforge_device_example_checkpoint_save']
 type Fork = McpToolArguments['storyforge_device_example_fork']
@@ -145,8 +148,16 @@ export async function readMcpBuiltinExampleState(auth: McpAuthorization, input: 
     state = await (await import('./avg-player')).readMcpAvgPlayback(owner, sessionId)
   } else if (session.kind === 'text-adventure') {
     if (view && view !== 'scene' && view !== 'map') throw mcpUnavailable()
-    state = view === 'map' ? await (await import('./adventure-save-data')).getMcpAdventureMap(owner, sessionId)
-      : await (await import('./adventure-player')).getMcpAdventurePlayer(owner, sessionId)
+    if (view === 'map') {
+      state = await (await import('./adventure-save-data')).getMcpAdventureMap(owner, sessionId)
+    } else {
+      const scene = await (await import('./adventure-player')).getMcpAdventurePlayer(owner, sessionId)
+      const circuit = scene.actions.find(action => action.key === TIDEMARK_CIRCUIT_ACTION)
+      state = input.exampleId === 'tidemark' && circuit ? {
+        ...scene, actions: scene.actions.filter(action => action.key !== TIDEMARK_CIRCUIT_ACTION),
+        ...(circuit.available ? { puzzle: { type: 'tidemark-circuit', ...TIDEMARK_CIRCUIT_PROMPT } } : {}),
+      } : scene
+    }
   } else {
     const visibleReleaseIds = view === 'versions'
       ? new Set((await installedVersions(input.exampleId)).map(version => version.releaseId)) : undefined
@@ -215,6 +226,18 @@ async function exampleActionSession(auth: McpAuthorization, input: Action) {
   return bound
 }
 
+function nativeExampleAdventureAction(exampleId: McpBuiltinExampleId, action: BuiltinAdventureAction): AdventureAction {
+  if (action.type === 'tidemark-circuit') {
+    if (exampleId !== 'tidemark') throw mcpUnavailable()
+    if (!matchesTidemarkCircuitNotes(action.notes)) {
+      throw new McpActionError('invalid_input', '铜舌没有咬合。循着刻字的顺序，再试一次。')
+    }
+    return { type: 'act', actionKey: TIDEMARK_CIRCUIT_ACTION }
+  }
+  if (exampleId === 'tidemark' && action.type === 'act' && action.actionKey === TIDEMARK_CIRCUIT_ACTION) throw mcpUnavailable()
+  return action
+}
+
 export async function previewMcpBuiltinExampleAction(auth: McpAuthorization, input: Action): Promise<McpBuiltinExampleReview> {
   const { owner, session } = await exampleActionSession(auth, input)
   const { perform, sessionId, baseSequence, baseStateHash, requestKey } = input
@@ -225,8 +248,13 @@ export async function previewMcpBuiltinExampleAction(auth: McpAuthorization, inp
     return { ...review, actionLabel: native.text }
   }
   if (perform.kind === 'text-adventure') {
-    const native = await (await import('./adventure-player')).previewMcpAdventureAction(owner, { ...common, action: perform.action })
-    return { ...review, actionLabel: native.review.target, location: native.review.location }
+    const action = nativeExampleAdventureAction(input.exampleId, perform.action)
+    const native = await (await import('./adventure-player')).previewMcpAdventureAction(owner, { ...common, action })
+    const actionLabel = perform.action.type === 'tidemark-circuit'
+      ? [TIDEMARK_CIRCUIT_PROMPT.title, ...perform.action.notes.map(note =>
+        TIDEMARK_CIRCUIT_PROMPT.notes.find(option => option.value === note)?.label)].join(' · ')
+      : native.review.target
+    return { ...review, actionLabel, location: native.review.location }
   }
   const native = await (await import('./open-world-player')).checkMcpOpenWorldAction(owner,
     { ...common, action: perform.action, runtimeSourceHash: perform.runtimeSourceHash })
@@ -245,7 +273,8 @@ export async function applyMcpBuiltinExampleAction(auth: McpAuthorization, input
     return { state: 'committed' as const, result }
   }
   if (perform.kind === 'text-adventure') {
-    const result = await (await import('./adventure-player')).applyMcpAdventureAction(owner, grant, { ...common, action: perform.action }, operationId)
+    const action = nativeExampleAdventureAction(input.exampleId, perform.action)
+    const result = await (await import('./adventure-player')).applyMcpAdventureAction(owner, grant, { ...common, action }, operationId)
     return { state: 'committed' as const, result }
   }
   return (await import('./open-world-player')).executeMcpOpenWorldAction(owner, grant,

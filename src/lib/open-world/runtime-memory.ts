@@ -10,11 +10,14 @@ import {
   readLatestVerifiedAgentRunCheckpointV1,
 } from '../agent/run/checkpoint'
 import {
+  appendAgentRunEventWithSettlementInTransactionV1,
   appendAgentRunEventV1,
-  appendRuntimeCandidateAdoptedV1,
   createAgentRunV1,
+  readVerifiedAgentRunInTransactionV1,
+  withAgentRunMutationLockV1,
   type AgentRunSnapshotV1,
 } from '../agent/run/event-store'
+import { parseAgentRunEventV1 } from '../agent/run/event-schema'
 import { hashCanonicalValue } from '../agent/run/hash'
 import { createVerificationReceiptV1 } from '../agent/run/verification-receipt'
 import {
@@ -36,6 +39,7 @@ import {
 } from '../product/runtime-core'
 import type {
   AIConfig,
+  AgentRunEventPayloadByTypeV1,
   ChatMessage,
   ProductRuntimeEvent,
   ProductRuntimeSession,
@@ -506,11 +510,57 @@ async function append(
   } as Parameters<typeof appendAgentRunEventV1>[0])
 }
 
+type MemoryFinalizationEvent = 'runtime.candidate.adopted' | 'step.succeeded' | 'verification.started' | 'verification.accepted'
+
+async function finishMemoryRunInTransaction(input: {
+  scope: WorkspaceScope
+  snapshot: AgentRunSnapshotV1
+  payload: TextOpenWorldMemoryCommittedEventPayloadV1
+  commit: TextOpenWorldMemoryCommitReceiptV1
+  baseStateHash: string
+}) {
+  const { scope, payload, commit, baseStateHash } = input
+  let snapshot = input.snapshot
+  const write = <T extends MemoryFinalizationEvent>(type: T, eventPayload: AgentRunEventPayloadByTypeV1[T]) =>
+    Dexie.Promise.resolve(appendAgentRunEventWithSettlementInTransactionV1({
+      scope, snapshot, event: parseAgentRunEventV1({
+        version: 1, runId: snapshot.run.id, sequence: snapshot.projection.lastSequence + 1,
+        generation: snapshot.projection.generation, projectId: snapshot.run.projectId,
+        worldGroupId: snapshot.run.worldGroupId ?? null, contractHash: snapshot.run.contractHash,
+        type, createdAt: Date.now(), payload: eventPayload,
+      }),
+    }))
+  const stepId = TEXT_OPEN_WORLD_RUNTIME_MEMORY_STEP_ID_V1
+  snapshot = await write('runtime.candidate.adopted', {
+    stepId, candidateHash: payload.candidateHash, adoptionHash: payload.adoptionHash, commandIds: [],
+    baseSequence: commit.eventSequence - 1, resultingSequence: commit.eventSequence,
+  })
+  snapshot = await write('step.succeeded', { stepId, attempt: 1, outputHash: payload.adoptionHash })
+  snapshot = await write('verification.started', { verifierSetVersion: TEXT_OPEN_WORLD_RUNTIME_AI_VERIFIER_SET_V1 })
+  const verification = await Dexie.waitFor(createVerificationReceiptV1({
+    version: 1, runId: snapshot.run.id, generation: snapshot.projection.generation, contractHash: snapshot.run.contractHash,
+    contextManifestHashes: [payload.contextManifestHash], candidateHashes: [payload.candidateHash],
+    adoptionEventIds: [], postStateHash: commit.resultingStateHash, verifierSetVersion: TEXT_OPEN_WORLD_RUNTIME_AI_VERIFIER_SET_V1,
+    criteria: [
+      { id: 'runtime.schema', status: 'passed', evidenceRefs: [`candidate:${payload.candidateHash}`] },
+      { id: 'runtime.scope-fresh', status: 'passed', evidenceRefs: [`state:${baseStateHash}`] },
+      { id: 'runtime.memory-event', status: 'passed', evidenceRefs: [`memory:${payload.memoryKey}`, `sequence:${commit.eventSequence}`] },
+      { id: 'runtime.knowledge-separated', status: 'passed', evidenceRefs: ['world-truth:unchanged', ...payload.playerKnowledgeKeys.map(key => `player:${key}`), ...payload.actorKnowledgeKeys.map(key => `actor:${key}`)] },
+      { id: 'runtime.dialogue-minimized', status: 'passed', evidenceRefs: [`dialogue-hash:${payload.sourceDialogueHash}`] },
+      { id: 'runtime.fallback-declared', status: 'passed', evidenceRefs: ['fallback:ephemeral-dialogue-remains-playable'] },
+    ],
+    acceptedAt: Date.now(),
+  }))
+  await write('verification.accepted', { receiptHash: verification.receiptHash })
+}
+
 async function commitMemoryEvent(input: {
   scope: WorkspaceScope
   productRuntimeSessionId: number
   expectedBaseSequence: number
   expectedBaseStateHash: string
+  runId: number
+  expectedRunSequence: number
   payload: TextOpenWorldMemoryCommittedEventPayloadV1
   assertCommitAuthority?: (transaction: Transaction) => Promise<void>
 }): Promise<TextOpenWorldMemoryCommitReceiptV1> {
@@ -519,9 +569,9 @@ async function commitMemoryEvent(input: {
   const binding = await verifyTextOpenWorldVNextSessionBindingV1(previewSession)
   const tables = scopeTransactionTables(
     db.productRuntimeSessions, db.productRuntimeEvents, db.productReleases, db.productBuilds,
-    db.productProductions, db.productProductionBriefs,
+    db.productProductions, db.productProductionBriefs, db.agentRuns, db.agentRunEvents,
   )
-  return db.transaction('rw', tables, async transaction => {
+  return withAgentRunMutationLockV1(input.runId, () => db.transaction('rw', tables, async transaction => {
     const sessions = transaction.table<ProductRuntimeSession, number>(db.productRuntimeSessions.name)
     const eventRows = transaction.table<ProductRuntimeEvent, number>(db.productRuntimeEvents.name)
     const session = await sessions.get(input.productRuntimeSessionId)
@@ -529,6 +579,20 @@ async function commitMemoryEvent(input: {
       || session.worldId !== input.scope.worldId || session.workId !== input.scope.workId) fail('scope', 'Session所有权已经变化')
     await assertFormalRuntimeSourceUnchangedV1({ previewSession, session, frozen: binding.formal })
     if (input.assertCommitAuthority) await Dexie.waitFor(input.assertCommitAuthority(transaction))
+    const run = await Dexie.Promise.resolve(readVerifiedAgentRunInTransactionV1(input.scope, input.runId))
+    const runtime = run.contract.version === 3 ? run.contract.scope.runtime : undefined
+    if (!runtime || run.run.productRuntimeSessionId !== input.productRuntimeSessionId
+      || run.projection.lastSequence !== input.expectedRunSequence || run.projection.state !== 'running'
+      || runtime.baseSequence !== input.expectedBaseSequence || runtime.stateHash !== input.expectedBaseStateHash
+      || run.projection.steps[TEXT_OPEN_WORLD_RUNTIME_MEMORY_STEP_ID_V1]?.candidateHash !== input.payload.candidateHash) {
+      fail('stale', '长期记忆检查点已经变化')
+    }
+    const finalize = async (receipt: TextOpenWorldMemoryCommitReceiptV1) => {
+      await Dexie.Promise.resolve(finishMemoryRunInTransaction({ scope: input.scope, snapshot: run, payload: input.payload,
+        commit: receipt, baseStateHash: input.expectedBaseStateHash }))
+      if (input.assertCommitAuthority) await Dexie.waitFor(input.assertCommitAuthority(transaction))
+      return receipt
+    }
     const events = await eventRows.where('sessionId').equals(input.productRuntimeSessionId).sortBy('sequence')
     const existing = events.find(event => event.type === 'text-open-world.memory.committed'
       && parseTextOpenWorldMemoryCommittedEventPayloadV1(JSON.parse(event.payloadJson)).sourceDialogueHash === input.payload.sourceDialogueHash)
@@ -537,16 +601,17 @@ async function commitMemoryEvent(input: {
       if (existingPayload.memoryKey !== input.payload.memoryKey
         || existingPayload.candidateHash !== input.payload.candidateHash
         || existingPayload.contextManifestHash !== input.payload.contextManifestHash
-        || existingPayload.adoptionHash !== input.payload.adoptionHash) {
+        || existingPayload.adoptionHash !== input.payload.adoptionHash
+        || existing.baseSequence !== input.expectedBaseSequence || existing.baseStateHash !== input.expectedBaseStateHash) {
         fail('idempotency-conflict', '同一对白窗口已经绑定另一份长期记忆候选')
       }
       const replayed = replayProductRuntimeEvents(JSON.parse(session.initialStateJson), events, existing.sequence)
-      return {
+      return finalize({
         schema: 'storyforge.text-open-world.memory-commit-receipt', version: 1, status: 'committed',
         sessionId: input.productRuntimeSessionId, memoryKey: existingPayload.memoryKey,
         eventId: existing.id, eventSequence: existing.sequence,
-        resultingStateHash: await hashProductRuntimeStateV1(replayed), replayed: true,
-      }
+        resultingStateHash: await Dexie.waitFor(Dexie.ignoreTransaction(() => hashProductRuntimeStateV1(replayed))), replayed: true,
+      })
     }
     assertTextOpenWorldRuntimeNewWorkV1(binding.formal.runtimePackage, '新增长期记忆事件')
     if (session.status !== 'active') fail('session-status', '只有active Session可以写入长期记忆')
@@ -582,13 +647,12 @@ async function commitMemoryEvent(input: {
       stateHash: resultingStateHash,
       updatedAt: event.createdAt,
     }, transaction)
-    if (input.assertCommitAuthority) await Dexie.waitFor(input.assertCommitAuthority(transaction))
-    return {
+    return finalize({
       schema: 'storyforge.text-open-world.memory-commit-receipt', version: 1, status: 'committed',
       sessionId: input.productRuntimeSessionId, memoryKey: input.payload.memoryKey,
       eventId: event.id, eventSequence: sequence, resultingStateHash, replayed: false,
-    }
-  })
+    })
+  }))
 }
 
 export async function readTextOpenWorldRuntimeMemoryResultV1(input: { scope: WorkspaceScope; productRuntimeSessionId: number; runId: number }) {
@@ -608,11 +672,14 @@ export async function readTextOpenWorldRuntimeMemoryResultV1(input: { scope: Wor
   const memoryKey = `memory.dialogue.${candidateHash.slice(0, 32)}`
   const event = await db.productRuntimeEvents.where('sessionId').equals(input.productRuntimeSessionId)
     .filter(row => row.type === 'text-open-world.memory.committed' && JSON.parse(row.payloadJson).memoryKey === memoryKey).first()
-  if (!event?.id || event.sequence !== candidate.baseSequence + 1) return undefined
+  if (!event?.id || event.projectId !== input.scope.projectId || event.sequence !== candidate.baseSequence + 1
+    || event.baseSequence !== candidate.baseSequence || event.baseStateHash !== candidate.stateHash) return undefined
   const persisted = parseTextOpenWorldMemoryCommittedEventPayloadV1(JSON.parse(event.payloadJson))
+  const { adoptionHash, ...payloadWithoutAdoption } = persisted
   if (persisted.candidateHash !== candidateHash || persisted.contextManifestHash !== contextManifestHash
     || persisted.sourceDialogueHash !== candidate.sourceDialogueHash || persisted.actorKey !== candidate.actorKey
-    || persisted.sceneKey !== candidate.selectedSceneKey || persisted.summary !== candidate.summary) return undefined
+    || persisted.sceneKey !== candidate.selectedSceneKey || persisted.summary !== candidate.summary
+    || await createTextOpenWorldMemoryAdoptionHashV1(payloadWithoutAdoption) !== adoptionHash) return undefined
   const actual = await readProductRuntimeState(input.productRuntimeSessionId, event.sequence)
   const projection = parseTextOpenWorldSessionProjectionV1(actual.textOpenWorld)
   if (!projection.memory.records.some(item => item.memoryKey === memoryKey && item.summary === persisted.summary)) return undefined
@@ -824,44 +891,10 @@ export async function generateAndCommitTextOpenWorldRuntimeMemoryV1(input: {
       productRuntimeSessionId: input.productRuntimeSessionId,
       expectedBaseSequence: candidate.baseSequence,
       expectedBaseStateHash: candidate.stateHash,
+      runId: candidate.runId,
+      expectedRunSequence: snapshot.projection.lastSequence,
       payload: { ...payloadWithoutAdoption, adoptionHash },
       assertCommitAuthority: input.assertCommitAuthority,
-    })
-    snapshot = await appendRuntimeCandidateAdoptedV1({
-      scope: input.scope, runId: snapshot.run.id,
-      expectedLastSequence: snapshot.projection.lastSequence,
-      payload: {
-        stepId: TEXT_OPEN_WORLD_RUNTIME_MEMORY_STEP_ID_V1,
-        candidateHash, adoptionHash, commandIds: [],
-        baseSequence: candidate.baseSequence,
-        resultingSequence: commit.eventSequence,
-      },
-    })
-    snapshot = await append(input.scope, input.productRuntimeSessionId, snapshot, 'step.succeeded', {
-      stepId: TEXT_OPEN_WORLD_RUNTIME_MEMORY_STEP_ID_V1, attempt: 1,
-      outputHash: adoptionHash,
-    })
-    snapshot = await append(input.scope, input.productRuntimeSessionId, snapshot, 'verification.started', {
-      verifierSetVersion: TEXT_OPEN_WORLD_RUNTIME_AI_VERIFIER_SET_V1,
-    })
-    const verification = await createVerificationReceiptV1({
-      version: 1, runId: snapshot.run.id, generation: snapshot.projection.generation,
-      contractHash: snapshot.run.contractHash,
-      contextManifestHashes: [candidate.contextManifestHash], candidateHashes: [candidateHash],
-      adoptionEventIds: [], postStateHash: commit.resultingStateHash,
-      verifierSetVersion: TEXT_OPEN_WORLD_RUNTIME_AI_VERIFIER_SET_V1,
-      criteria: [
-        { id: 'runtime.schema', status: 'passed', evidenceRefs: [`candidate:${candidateHash}`] },
-        { id: 'runtime.scope-fresh', status: 'passed', evidenceRefs: [`state:${candidate.stateHash}`] },
-        { id: 'runtime.memory-event', status: 'passed', evidenceRefs: [`memory:${payloadWithoutAdoption.memoryKey}`, `sequence:${commit.eventSequence}`] },
-        { id: 'runtime.knowledge-separated', status: 'passed', evidenceRefs: ['world-truth:unchanged', ...candidate.playerKnowledgeKeys.map(key => `player:${key}`), ...candidate.actorKnowledgeKeys.map(key => `actor:${key}`)] },
-        { id: 'runtime.dialogue-minimized', status: 'passed', evidenceRefs: [`dialogue-hash:${candidate.sourceDialogueHash}`] },
-        { id: 'runtime.fallback-declared', status: 'passed', evidenceRefs: ['fallback:ephemeral-dialogue-remains-playable'] },
-      ],
-      acceptedAt: Date.now(),
-    })
-    snapshot = await append(input.scope, input.productRuntimeSessionId, snapshot, 'verification.accepted', {
-      receiptHash: verification.receiptHash,
     })
     return {
       version: 1, source: 'ai-memory', status: 'committed',
