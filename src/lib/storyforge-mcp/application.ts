@@ -346,6 +346,7 @@ interface PendingRequest {
   styleLearning?: McpStyleReview
   styleProfile?: McpStyleProfileReview
   referenceAnalysis?: McpReferenceAnalysisReview
+  referenceRecordReviewHash?: string
   referenceSource?: McpReferenceSourceReview
   styleCalibration?: McpStyleCalibrationReview
   builtinExample?: McpBuiltinExampleReview
@@ -3047,6 +3048,13 @@ export class McpApplication {
       const result = await recoverMcpCharacterChange(await readAuthorizedWorkspace(this.auth), row.id)
       if (result) return { state: 'committed', result, operationId: row.id }
     }
+    if (row.name === 'storyforge_document_reference_edit' || row.name === 'storyforge_document_reference_remove'
+      || row.name === 'storyforge_document_reference_analysis_discard') {
+      const { recoverMcpReferenceRecord } = await import('./reference-records')
+      const result = await recoverMcpReferenceRecord(await readAuthorizedWorkspace(this.auth), row.id,
+        row.name === 'storyforge_document_reference_edit' ? 'edit' : 'remove')
+      if (result) return { state: 'committed', result, operationId: row.id }
+    }
     if (row.nativeRunId && (row.name === 'storyforge_character_lifecycle_generate' || row.name === 'storyforge_character_lifecycle_decide') &&
       ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
       const { recoverMcpCharacterLifecycleRun } = await import('./character-lifecycle')
@@ -4706,6 +4714,28 @@ export class McpApplication {
     if (command.name === 'storyforge_document_reference_analysis_prepare') {
       const { previewMcpReferenceSource } = await import('./reference-analysis')
       pending.referenceSource = await previewMcpReferenceSource(await readAuthorizedWorkspace(this.auth), command.args)
+    }
+    if (command.name === 'storyforge_document_reference_read') {
+      const { readMcpReferenceRecord } = await import('./reference-records')
+      const record = await readMcpReferenceRecord(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = record.value.title
+      pending.authorText = { field: { label: '项目参考', value: JSON.stringify(record.value, null, 2) } }
+      pending.referenceRecordReviewHash = record.valueHash
+    }
+    if (command.name === 'storyforge_document_reference_edit') {
+      const { prepareMcpReferenceRecordEdit } = await import('./reference-records')
+      const record = await prepareMcpReferenceRecordEdit(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = record.value.title
+      pending.authorText = { field: { label: '项目参考', value: JSON.stringify(record.value, null, 2),
+        proposed: JSON.stringify(command.args.changes, null, 2) } }
+      pending.referenceRecordReviewHash = record.reviewHash
+    }
+    if (command.name === 'storyforge_document_reference_remove' || command.name === 'storyforge_document_reference_analysis_discard') {
+      const { prepareMcpReferenceRemoval } = await import('./reference-records')
+      const reviewed = await prepareMcpReferenceRemoval(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = reviewed.value.title
+      pending.authorText = { field: { label: '项目参考', value: JSON.stringify(reviewed.value, null, 2) } }
+      pending.referenceRecordReviewHash = reviewed.reviewHash
     }
     if (command.name === 'storyforge_document_reference_analysis_read' || command.name === 'storyforge_document_reference_analysis_activate' ||
       command.name === 'storyforge_document_reference_analysis_resume') {
@@ -7739,6 +7769,8 @@ export class McpApplication {
         || command.name === 'storyforge_work_style_start' || command.name === 'storyforge_work_style_control'
         || command.name === 'storyforge_work_style_profile_change'
         || command.name === 'storyforge_document_reference_analysis_activate'
+        || command.name === 'storyforge_document_reference_edit' || command.name === 'storyforge_document_reference_remove'
+        || command.name === 'storyforge_document_reference_analysis_discard'
         || command.name === 'storyforge_document_reference_analysis_prepare' || command.name === 'storyforge_document_reference_analysis_resume'
         || command.name === 'storyforge_work_style_calibration_start' || command.name === 'storyforge_work_style_calibration_save'
         || command.name === 'storyforge_open_world_creator_open' || command.name === 'storyforge_open_world_creator_draft_save'
@@ -9569,6 +9601,25 @@ export class McpApplication {
     if (command.name === 'storyforge_document_reference_analysis_activate') {
       const { commitMcpReferenceActivation } = await import('./reference-analysis')
       return { state: 'committed', result: await commitMcpReferenceActivation(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_document_reference_read') {
+      const { readMcpReferenceRecord } = await import('./reference-records')
+      const { value, valueHash } = await readMcpReferenceRecord(owner, command.args)
+      if (valueHash !== pending.referenceRecordReviewHash) throw new McpActionError('conflict', 'The bookshelf record changed during review.')
+      await readAuthorizedWorkspace(this.auth)
+      const blob = new Blob([JSON.stringify(value, null, 2)], { type: 'application/json' })
+      return { state: 'completed', result: { referenceId: value.referenceId, updatedAt: value.updatedAt, valueHash,
+        attachment: await this.attachments.add(blob, `reference-${value.referenceId}.json`, this.auth.signal) } }
+    }
+    if (command.name === 'storyforge_document_reference_edit') {
+      const { editMcpReferenceRecord } = await import('./reference-records')
+      if (!pending.referenceRecordReviewHash) throw mcpUnavailable()
+      return { state: 'committed', result: await editMcpReferenceRecord(owner, this.auth, command.args, row.id, pending.referenceRecordReviewHash) }
+    }
+    if (command.name === 'storyforge_document_reference_remove' || command.name === 'storyforge_document_reference_analysis_discard') {
+      const { removeMcpReferenceRecord } = await import('./reference-records')
+      if (!pending.referenceRecordReviewHash) throw mcpUnavailable()
+      return { state: 'committed', result: await removeMcpReferenceRecord(owner, this.auth, command.args, row.id, pending.referenceRecordReviewHash) }
     }
     if (command.name === 'storyforge_document_reference_analysis_prepare') {
       if (file?.kind !== 'reference-source') throw mcpUnavailable()

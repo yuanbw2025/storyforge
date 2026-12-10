@@ -130,6 +130,10 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_style_control: '决定所选文风学习运行',
   storyforge_work_style_profile_read: '披露当前作品的文风画像与样本',
   storyforge_work_style_profile_change: '编辑当前作品的文风画像与样本',
+  storyforge_document_reference_read: '披露选中的项目参考信息',
+  storyforge_document_reference_edit: '确认修改项目参考信息',
+  storyforge_document_reference_remove: '确认备份并移除项目参考',
+  storyforge_document_reference_analysis_discard: '确认移除选中的拆书分析版本',
   storyforge_document_reference_analysis_read: '披露指定书架分析报告和分块结果',
   storyforge_document_reference_analysis_activate: '激活指定书架分析版本',
   storyforge_document_reference_analysis_prepare: '保存作者选取的拆书原文',
@@ -3070,6 +3074,9 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         ? `将同时清除 ${approval.styleProfile.discardedSamples.revisions} 组改稿样本和 ${approval.styleProfile.discardedSamples.feedback} 条校准反馈。`
         : `This also clears ${approval.styleProfile.discardedSamples.revisions} revision samples and ${approval.styleProfile.discardedSamples.feedback} calibration records.`}</p>}
     </div>}
+    {(approval.name === 'storyforge_document_reference_remove' || approval.name === 'storyforge_document_reference_analysis_discard') &&
+      <p className="mt-2 text-sm text-text-secondary">{zh ? '项目备份保存可导出的记录。此操作会删除选中的分析分块和对应的本机原文。'
+        : 'The project backup preserves exportable records. This action deletes the selected analysis chunks and their local source copies.'}</p>}
     {approval.referenceAnalysis && <div className="mt-2 space-y-1 break-words text-sm">
       <p>{approval.referenceAnalysis.title} · v{approval.referenceAnalysis.version} · {approval.referenceAnalysis.depth === 'deep'
         ? (zh ? '深层' : 'Deep') : (zh ? '浅层' : 'Quick')} · {approval.referenceAnalysis.completedChunks}/{approval.referenceAnalysis.expectedChunks} {zh ? '块' : 'chunks'}</p>

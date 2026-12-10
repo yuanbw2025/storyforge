@@ -5,6 +5,7 @@ import { sha256Text } from '../ai/chapter-memory/text-normalization'
 import { adopt } from '../registry/adopt'
 import type {
   AnalysisDimension,
+  CreativeRules,
   Reference,
   ReferenceAnalysisDepth,
   ReferenceAnalysisRun,
@@ -21,6 +22,7 @@ import { encodeReferenceSourceReaderV1, readReferenceSourceChunkV1, referenceSou
 import {
   assertRecordInScope,
   readOwnedRows,
+  readOwnedRowsInTransactionV1,
   resolveReadScopeLike,
   resolveScopeLike,
   scopeTransactionTables,
@@ -501,58 +503,70 @@ export async function updateReferenceAnalysisDerived(
   await patchReferenceActiveProjection(run.referenceId, changes as Partial<Reference>)
 }
 
-export async function discardReferenceAnalysisRun(runId: number): Promise<void> {
-  const existingRecord = await db.referenceAnalysisRuns.get(runId)
-  if (!existingRecord) return
-  const { run } = await requireRun(runId)
-  if (run.status === 'active') throw new Error('不能删除当前激活版本，请先激活另一版本')
-  await db.transaction(
-    'rw',
-    db.referenceAnalysisRuns,
-    db.referenceAnalysisSources,
-    db.referenceChunkAnalysis,
-    async () => {
-      await db.referenceChunkAnalysis.where('analysisRunId').equals(runId).delete()
-      await db.referenceAnalysisSources.delete(runId)
-      await db.referenceAnalysisRuns.delete(runId)
-    },
-  )
+interface ReferenceRemovalReviewV1 {
+  scope: WorkspaceScope
+  tables?: Table[]
+  assertBeforeRemoval?: (transaction: Transaction) => Promise<void>
+  recordRemoval?: (transaction: Transaction) => Promise<void>
 }
 
-export async function deleteReferenceWithAnalysis(referenceId: number): Promise<number | undefined> {
-  const existingRecord = await db.references.get(referenceId)
-  if (!existingRecord?.id) return undefined
-  const { ref, scope } = await requireReference(referenceId)
-  const runs = (await readOwnedRows<ReferenceAnalysisRun>(scope, 'referenceAnalysisRuns', { owner: 'work' }))
-    .filter(run => run.referenceId === referenceId)
-  const runIds = runs.map(run => run.id).filter((id): id is number => id != null)
-  await db.transaction(
-    'rw',
-    [
-      db.references,
-      db.referenceAnalysisRuns,
-      db.referenceAnalysisSources,
-      db.referenceChunkAnalysis,
-      db.creativeRules,
-    ],
-    async () => {
-      const rules = await readOwnedRows<any>(scope, 'creativeRules', { owner: 'work' })
-      for (const rule of rules) {
-        if (!rule.id) continue
-        const ids = parseLegacyIdArray(rule.citedReferenceIds)
-        if (!ids.includes(referenceId)) continue
-        await db.creativeRules.update(rule.id, {
-          citedReferenceIds: JSON.stringify(ids.filter(id => id !== referenceId)),
-          updatedAt: Date.now(),
-        })
-      }
-      await db.referenceChunkAnalysis.where('referenceId').equals(referenceId).delete()
-      if (runIds.length) await db.referenceAnalysisSources.bulkDelete(runIds)
-      await db.referenceAnalysisRuns.where('referenceId').equals(referenceId).delete()
-      await db.references.delete(referenceId)
-    },
-  )
-  return ref.projectId
+export function referenceRemovalTransactionTablesV1() {
+  return scopeTransactionTables(db.references, db.referenceAnalysisRuns, db.referenceAnalysisSources, db.referenceChunkAnalysis, db.creativeRules)
+}
+
+export async function inspectReferenceRemovalV1(scope: WorkspaceScope, referenceId: number, transaction: Transaction,
+  analysisRunId?: number) {
+  const reference = await transaction.table<Reference, number>(db.references.name).get(referenceId)
+  if (!reference?.id || !await assertRecordInScope(scope, 'references', reference, { owner: 'work' })) throw new Error('参考资料不存在或不属于当前作品')
+  const versions = await transaction.table<ReferenceAnalysisRun, number>(db.referenceAnalysisRuns.name).where('referenceId').equals(referenceId)
+    .filter(run => analysisRunId == null || run.id === analysisRunId).sortBy('version')
+  const ownership = await Promise.all(versions.map(row => assertRecordInScope(scope, 'referenceAnalysisRuns', row, { owner: 'work' })))
+  if (ownership.some(valid => !valid)) throw new Error('参考关联了不属于当前作品的版本')
+  if (analysisRunId != null && !versions.length) throw new Error('当前参考没有该分析版本')
+  const runIds = versions.flatMap(row => row.id == null ? [] : [row.id])
+  const chunks = transaction.table<ReferenceChunkAnalysis, number>(db.referenceChunkAnalysis.name)
+  const [chunkIds, sourceRunIds, rules] = await Promise.all([
+    (analysisRunId == null ? chunks.where('referenceId').equals(referenceId) : chunks.where('analysisRunId').equals(analysisRunId)).primaryKeys(),
+    runIds.length ? transaction.table<ReferenceAnalysisSource, number>(db.referenceAnalysisSources.name).where('analysisRunId').anyOf(runIds).primaryKeys() : [],
+    analysisRunId == null ? readOwnedRowsInTransactionV1<CreativeRules>(transaction, scope, 'creativeRules', { owner: 'work' }) : [],
+  ])
+  const affectedRules = rules.flatMap(rule => {
+    const cited = parseLegacyIdArray(rule.citedReferenceIds)
+    return rule.id != null && cited.includes(referenceId) ? [{ id: rule.id, updatedAt: rule.updatedAt, cited }] : []
+  })
+  return { reference, versions, runIds, chunkIds, sourceRunIds, affectedRules }
+}
+
+async function removeReferenceRecords(scope: WorkspaceScope, referenceId: number, review?: ReferenceRemovalReviewV1, analysisRunId?: number) {
+  return db.transaction('rw', scopeTransactionTables(...referenceRemovalTransactionTablesV1(), ...review?.tables ?? []), async transaction => {
+    const impact = await Dexie.waitFor(inspectReferenceRemovalV1(scope, referenceId, transaction, analysisRunId))
+    if (analysisRunId != null && impact.versions[0].status === 'active') throw new Error('不能删除当前激活版本，请先激活另一版本')
+    if (review?.assertBeforeRemoval) await Dexie.waitFor(review.assertBeforeRemoval(transaction))
+    const rules = transaction.table<CreativeRules, number>(db.creativeRules.name)
+    for (const rule of impact.affectedRules) await rules.update(rule.id, {
+      citedReferenceIds: JSON.stringify(rule.cited.filter(id => id !== referenceId)), updatedAt: Math.max(Date.now(), rule.updatedAt + 1),
+    })
+    await transaction.table<ReferenceChunkAnalysis, number>(db.referenceChunkAnalysis.name).bulkDelete(impact.chunkIds)
+    await transaction.table<ReferenceAnalysisSource, number>(db.referenceAnalysisSources.name).bulkDelete(impact.sourceRunIds)
+    await transaction.table<ReferenceAnalysisRun, number>(db.referenceAnalysisRuns.name).bulkDelete(impact.runIds)
+    if (analysisRunId == null) await transaction.table<Reference, number>(db.references.name).delete(referenceId)
+    if (review?.recordRemoval) await Dexie.waitFor(review.recordRemoval(transaction))
+    return impact.reference.projectId
+  })
+}
+
+export async function discardReferenceAnalysisRun(runId: number, review?: ReferenceRemovalReviewV1): Promise<void> {
+  const existing = await db.referenceAnalysisRuns.get(runId)
+  if (!existing) return
+  const scope = review?.scope ?? (await requireRun(runId)).scope
+  await removeReferenceRecords(scope, existing.referenceId, review, runId)
+}
+
+export async function deleteReferenceWithAnalysis(referenceId: number, review?: ReferenceRemovalReviewV1): Promise<number | undefined> {
+  const existing = await db.references.get(referenceId)
+  if (!existing?.id) return undefined
+  const scope = review?.scope ?? (await requireReference(referenceId)).scope
+  return removeReferenceRecords(scope, referenceId, review)
 }
 
 async function patchReferenceActiveProjection(referenceId: number, changes: Partial<Reference>): Promise<void> {

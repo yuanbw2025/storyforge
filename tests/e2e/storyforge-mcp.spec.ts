@@ -4260,27 +4260,34 @@ test('MCP freezes an XLSX original, parses its native reference candidate and ad
 })
 
 test('MCP discloses and activates the exact native bookshelf analysis version', async ({ page }) => {
+  test.setTimeout(90_000)
   await openHome(page)
   const current = await createFixture(page, 'independent-work', '带参考书架的长篇')
   const other = await createFixture(page, 'independent-work', '另一部作品的参考书架')
   const summary = '倒叙在第二个场景交还视角。'
-  const { referenceId, runId, firstRunId } = await page.evaluate(async ({ projectId, summary }) => {
+  const { referenceId, keptReferenceId, runId, firstRunId } = await page.evaluate(async ({ projectId, summary }) => {
     const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
     const { db } = await load<typeof import('../../src/lib/db/schema')>('/storyforge/src/lib/db/schema.ts')
     const { useReferenceStore } = await load<typeof import('../../src/stores/reference')>('/storyforge/src/stores/reference.ts')
     const native = await load<typeof import('../../src/lib/reference-analysis/lifecycle')>('/storyforge/src/lib/reference-analysis/lifecycle.ts')
     const referenceId = await useReferenceStore.getState().addReference({ projectId, title: '潮间带精读',
       type: 'story', author: '', note: '', url: '' })
-    const complete = async (depth: 'quick' | 'deep', description: string) => {
-      const row = await native.createReferenceAnalysisRun({ referenceId, depth, sourceFilename: '原稿.txt', fileHash: 'fixture-' + depth,
-        totalChars: 5, expectedChunks: 1, sourceKind: 'own-work', usageScope: 'creative-reference', rightsConfirmed: true })
-      await db.referenceChunkAnalysis.add({ projectId, workId: row.workId, referenceId, analysisRunId: row.id!, chunkIndex: 0,
+    const keptReferenceId = await useReferenceStore.getState().addReference({ projectId, title: '保留的资料',
+      type: 'historical', author: '', note: '', url: '' })
+    const complete = async (depth: 'quick' | 'deep', description: string, forReference = referenceId) => {
+      const sourceText = '码头的浮标撞了一下石阶。'
+      const row = await native.createReferenceAnalysisRun({ referenceId: forReference, depth, sourceFilename: '原稿.txt', fileHash: 'fixture-' + depth,
+        totalChars: sourceText.length, expectedChunks: 1, sourceKind: 'own-work', usageScope: 'creative-reference', rightsConfirmed: true, sourceText })
+      await db.referenceChunkAnalysis.add({ projectId, workId: row.workId, referenceId: forReference, analysisRunId: row.id!, chunkIndex: 0,
         narrativeStyle: description, createdAt: Date.now() })
       await native.patchReferenceAnalysisRun(row.id!, { analysisSummary: description })
       await native.completeReferenceAnalysisRun(row.id!, 1)
       return row.id!
     }
-    return { referenceId, firstRunId: await complete('quick', '首个原生分析版本。'), runId: await complete('deep', summary) }
+    const firstRunId = await complete('quick', '首个原生分析版本。')
+    await native.activateReferenceAnalysisRun(firstRunId)
+    await native.activateReferenceAnalysisRun(await complete('quick', '应保留其创作规则引用。', keptReferenceId))
+    return { referenceId, keptReferenceId, firstRunId, runId: await complete('deep', summary) }
   }, { projectId: current.projectId, summary })
 
   await page.goto('./home/settings?project=' + current.projectId)
@@ -4330,10 +4337,102 @@ test('MCP discloses and activates the exact native bookshelf analysis version', 
     await simulateMcpReplyLoss(page, activate.operationId!)
     expect(await invoke(client, 'operation_get', { operationId: activate.operationId })).toEqual(saved)
 
+    await test.step('Read and edit native metadata, then remove only confirmed versions and citations', async () => {
+      const updatedAt = async () => {
+        const result = await invoke(client, 'document_reference_list')
+        return (result.result!.references as { referenceId: number; updatedAt: number }[]).find(row => row.referenceId === referenceId)!.updatedAt
+      }
+      const openRecord = async (requestKey: string) => {
+        const opening = await invoke(client, 'document_reference_read', { requestKey, referenceId, expectedUpdatedAt: await updatedAt() })
+        expect(opening.state, JSON.stringify(opening)).toBe('awaiting_author')
+        await confirm()
+        const result = await waitForOperation(client, opening.operationId!, 'completed', 12_000)
+        return readAndReleaseMcpJson(client, result.result?.attachment as McpTestAttachment)
+      }
+      expect(await openRecord('bookshelf-read-initial-metadata')).toMatchObject({ referenceId, title: '潮间带精读', note: '' })
+      const requestEdit = async (requestKey: string, changes: object) => invoke(client, 'document_reference_edit', {
+        requestKey, referenceId, expectedUpdatedAt: await updatedAt(), changes,
+      })
+      const staleEdit = await requestEdit('bookshelf-edit-stale', { note: '旧审批的修改。' })
+      expect(staleEdit.state, JSON.stringify(staleEdit)).toBe('awaiting_author')
+      const note = '作者在书架中保存的原始参考笔记。'
+      await page.evaluate(async ({ referenceId, note }) => {
+        const path = '/storyforge/src/stores/reference.ts'
+        const { useReferenceStore } = await import(path) as typeof import('../../src/stores/reference')
+        await useReferenceStore.getState().updateReference(referenceId, { note })
+      }, { referenceId, note })
+      await confirm()
+      await waitForOperation(client, staleEdit.operationId!, 'conflict', 12_000)
+      expect((await openRecord('bookshelf-read-other-author-note')).note).toBe(note)
+      const changes = { title: '潮间带精读作者定稿', author: '试读作者', type: 'style', note: '逐字保存的参考要点。\n在第三章回看。' }
+      const ready = await requestEdit('bookshelf-edit-approved', changes)
+      expect(ready.state, JSON.stringify(ready)).toBe('awaiting_author')
+      await confirm()
+      const edited = await waitForOperation(client, ready.operationId!, 'committed', 12_000)
+      expect(await openRecord('bookshelf-read-edited-metadata')).toMatchObject({ referenceId, ...changes, updatedAt: edited.result?.updatedAt })
+      await simulateMcpReplyLoss(page, ready.operationId!)
+      expect((await waitForOperation(client, ready.operationId!, 'committed')).result).toEqual(edited.result)
+
+      const versions = (await invoke(client, 'document_reference_analysis_list', { referenceId })).result!.versions as { runId: number; updatedAt: number }[]
+      const discard = async (runId: number, requestKey: string) => invoke(client, 'document_reference_analysis_discard', {
+        runId, referenceId, requestKey, expectedUpdatedAt: await updatedAt(), expectedRunUpdatedAt: versions.find(row => row.runId === runId)!.updatedAt,
+      })
+      expect((await discard(runId, 'bookshelf-refuse-active-discard')).state).toBe('conflict')
+      const dropping = await discard(firstRunId, 'bookshelf-discard-old-version')
+      expect(dropping.state, JSON.stringify(dropping)).toBe('awaiting_author')
+      await confirm()
+      const dropped = await waitForOperation(client, dropping.operationId!, 'committed', 12_000)
+      expect(dropped.result).toMatchObject({ referenceId, runId: firstRunId, removedRunIds: [firstRunId], removedChunkCount: 1, removedLocalSourceCount: 1 })
+      expect((await invoke(client, 'document_reference_analysis_list', { referenceId })).result).toMatchObject({ activeRunId: runId,
+        versions: [expect.objectContaining({ runId, status: 'active' })] })
+      const rules = (await invoke(client, 'work_creative_rules_status')).result!
+      const writingStyle = '保留创作规则其余内容。'
+      const citing = await invoke(client, 'work_creative_rules_write', { requestKey: 'bookshelf-cite-both', expectedRevision: rules.expectedRevision,
+        patch: { writingStyle, citedReferenceIds: [referenceId, keptReferenceId] } })
+      expect(citing.state, JSON.stringify(citing)).toBe('awaiting_author')
+      await confirm()
+      const cited = await waitForOperation(client, citing.operationId!, 'committed', 12_000)
+      const ruleId = Number(cited.result!.recordId)
+      const remove = async (requestKey: string) => invoke(client, 'document_reference_remove', { requestKey, referenceId, expectedUpdatedAt: await updatedAt() })
+      const failing = await remove('bookshelf-removal-fault')
+      expect(failing.state, JSON.stringify(failing)).toBe('awaiting_author')
+      await page.evaluate(async () => {
+        const path = '/storyforge/src/lib/db/schema.ts'
+        const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+        const fail = (changes: Record<string, unknown>) => {
+          if (!(changes.authorEditReceipt as { referenceRecordRemoval?: unknown } | undefined)?.referenceRecordRemoval) return
+          db.snapshots.hook('updating').unsubscribe(fail)
+          throw Error('Fixture refused the reference removal receipt.')
+        }
+        db.snapshots.hook('updating').subscribe(fail)
+      })
+      await confirm()
+      await waitForOperation(client, failing.operationId!, 'needs_verification', 12_000)
+      const native = () => page.evaluate(async ({ referenceId, ruleId, runId }) => {
+        const path = '/storyforge/src/lib/db/schema.ts'
+        const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+        return { reference: await db.references.get(referenceId), rule: await db.creativeRules.get(ruleId), source: await db.referenceAnalysisSources.get(runId),
+          chunkCount: await db.referenceChunkAnalysis.where('referenceId').equals(referenceId).count() }
+      }, { referenceId, ruleId, runId })
+      expect(await native()).toMatchObject({ reference: { id: referenceId }, rule: { citedReferenceIds: JSON.stringify([referenceId, keptReferenceId]) },
+        source: { analysisRunId: runId }, chunkCount: 1 })
+      const removing = await remove('bookshelf-removal-confirmed')
+      expect(removing.state, JSON.stringify(removing)).toBe('awaiting_author')
+      await confirm()
+      const removed = await waitForOperation(client, removing.operationId!, 'committed', 12_000)
+      expect(removed.result).toMatchObject({ referenceId, runId: null, removedRunIds: [runId], updatedRuleIds: [ruleId] })
+      expect(await native()).toMatchObject({ reference: undefined, rule: { writingStyle, citedReferenceIds: JSON.stringify([keptReferenceId]) },
+        source: undefined, chunkCount: 0 })
+      await simulateMcpReplyLoss(page, removing.operationId!)
+      expect((await waitForOperation(client, removing.operationId!, 'committed')).result).toEqual(removed.result)
+    })
+
     await client.close()
     await page.goto('./home/settings?project=' + other.projectId)
     client = await connect(page, '授权操作当前工作区')
     expect((await invoke(client, 'document_reference_analysis_get', identity)).state).toBe('not_available')
+    expect((await invoke(client, 'document_reference_read', { requestKey: 'bookshelf-refuse-foreign-metadata',
+      referenceId: keptReferenceId, expectedUpdatedAt: 1 })).state).toBe('not_available')
   } finally { await client.close() }
 })
 

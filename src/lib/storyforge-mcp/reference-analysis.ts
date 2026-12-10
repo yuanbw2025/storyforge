@@ -1,4 +1,4 @@
-import Dexie from 'dexie'
+import Dexie, { type Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
 import { useReferenceStore } from '../../stores/reference'
@@ -8,7 +8,7 @@ import { activateReferenceAnalysisRun, createReferenceAnalysisRun, diffReference
   listReferenceAnalysisRuns, readReferenceAnalysisChunkPlanV1 } from '../reference-analysis/lifecycle'
 import { getActiveRefAnalysisRunId, runRefAnalysis } from '../reference-analysis/pipeline'
 import { planReferenceUploadSourceV1 } from '../reference-analysis/upload-source'
-import type { ReferenceAnalysisRun } from '../types'
+import type { Reference, ReferenceAnalysisRun } from '../types'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertRecordInScope, scopeTransactionTables } from '../workspace/scope'
 import { readMcpSnapshotAuthorProof, writeMcpSnapshotEditReceipt } from './author-text'
@@ -25,12 +25,15 @@ const pageSize = 25
 
 const changed = () => new McpActionError('conflict', 'The native bookshelf analysis changed. Inspect the current version again.')
 
-async function readReference(owner: Owner, referenceId: number) {
+async function readReference(owner: Owner, referenceId: number, transaction?: Transaction) {
   assertMcpOriginalAppendOwner(owner)
-  const reference = await db.references.get(referenceId)
+  const table = transaction?.table<Reference, number>(db.references.name) ?? db.references
+  const reference = await table.get(referenceId)
   if (!reference?.id || !await assertRecordInScope(owner.scope, 'references', reference, { owner: 'work' })) throw mcpUnavailable()
   return reference
 }
+
+export { readReference as readMcpReference }
 
 function describe(run: ReferenceAnalysisRun) {
   return { runId: run.id, version: run.version, depth: run.depth, status: run.status, progress: run.progress,
