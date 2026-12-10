@@ -1615,6 +1615,11 @@ export class McpApplication {
           result = { state: 'available', result: await readMcpLiveChapterEditor(this.auth, owner!) }
           break
         }
+        case 'storyforge_work_layout_get': {
+          const { readMcpWorkPanelLayout } = await import('./work-panel-layout')
+          result = { state: 'available', result: readMcpWorkPanelLayout(this.auth, owner!, command.args.panel) }
+          break
+        }
         case 'storyforge_story_core_fields': {
           const { listMcpStoryCoreFields } = await import('./story-core')
           result = { state: 'available', result: await listMcpStoryCoreFields(owner!) }
@@ -5451,6 +5456,15 @@ export class McpApplication {
       pending.chapterOpeningIntent = bindMcpChapterOpening(plan.review)
       pending.chapterOpeningHash = plan.hash
     }
+    if (command.name === 'storyforge_work_layout_change') {
+      const { previewMcpWorkPanelLayout } = await import('./work-panel-layout')
+      const { panel, collapsed, width, stacked } = previewMcpWorkPanelLayout(this.auth, await readAuthorizedWorkspace(this.auth), command.args)
+      const { change } = command.args
+      const current = stacked ? '已展开 · 窄屏排列' : `已展开 · ${width} px`
+      pending.authorText = { field: { label: panel === 'chapters' ? '章节侧栏' : '大纲侧栏',
+        value: collapsed ? '已收起' : current,
+        proposed: change.kind === 'resize' ? `调整为 ${change.width} px` : change.kind === 'expand' ? '展开侧栏' : '收起侧栏' } }
+    }
     if (command.name === 'storyforge_work_chapter_save') {
       const { describeMcpTextChanges, previewMcpChapterSave } = await import('./author-text')
       const { detail, change, unchanged, comparison, comparisonHash } = await previewMcpChapterSave(await readAuthorizedWorkspace(this.auth), command.args)
@@ -8662,6 +8676,12 @@ export class McpApplication {
             `storyforge-chapter-${selection.chapterId}-selection.txt`, this.auth.signal)
           await update({ state: 'completed', result: { ...selection, attachment } })
         }
+        return
+      }
+      if (command.name === 'storyforge_work_layout_change') {
+        const { applyMcpWorkPanelLayout } = await import('./work-panel-layout')
+        const result = applyMcpWorkPanelLayout(this.auth, await readAuthorizedWorkspace(this.auth), command.args)
+        await update({ state: 'completed', result })
         return
       }
       if (command.name === 'storyforge_ttrpg_online_room_connect' || command.name === 'storyforge_ttrpg_online_room_command'

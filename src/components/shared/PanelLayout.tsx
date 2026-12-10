@@ -1,7 +1,11 @@
-import { useState, useRef, useCallback, useEffect, type ReactNode } from 'react'
+import { useState, useRef, useCallback, useEffect, useLayoutEffect, type ReactNode } from 'react'
 import { PanelLeftClose, PanelLeft } from 'lucide-react'
+import { registerMountedWorkPanelLayout, type WorkPanelLayoutKind } from '../../lib/editor/mounted-panel-layout'
+import type { Project } from '../../lib/types'
 
 interface Props {
+  project: Pick<Project, 'id' | 'activeWorldId' | 'activeWorkId'>
+  layoutKind: WorkPanelLayoutKind
   /** 侧栏内容 */
   sidebar: ReactNode
   /** 主编辑区内容 */
@@ -28,6 +32,8 @@ interface Props {
  * - 拖拽时有视觉反馈
  */
 export default function PanelLayout({
+  project,
+  layoutKind,
   sidebar,
   children,
   defaultWidth = 220,
@@ -37,10 +43,42 @@ export default function PanelLayout({
   className = '',
   mobileStack = false,
 }: Props) {
-  const [sidebarWidth, setSidebarWidth] = useState(defaultWidth)
-  const [collapsed, setCollapsed] = useState(false)
+  const [sidebarState, setSidebarState] = useState({ width: defaultWidth, collapsed: false, sequence: 0 })
+  const { width: sidebarWidth, collapsed } = sidebarState
   const [dragging, setDragging] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
+  const state = useRef({ ...sidebarState, dragging })
+  const { id: projectId, activeWorldId: worldId, activeWorkId: workId } = project
+
+  const changeSidebar = useCallback((next: { width?: number; collapsed?: boolean }) => {
+    setSidebarState(current => {
+      const updated = { ...current, ...next }
+      if (updated.width === current.width && updated.collapsed === current.collapsed) return current
+      return { ...updated, sequence: current.sequence + 1 }
+    })
+  }, [])
+
+  useLayoutEffect(() => { state.current = { ...sidebarState, dragging } }, [sidebarState, dragging])
+
+  useLayoutEffect(() => {
+    if (!projectId || !worldId || !workId) return
+    return registerMountedWorkPanelLayout({
+      kind: layoutKind,
+      scope: { projectId, worldId, workId },
+      read() {
+        const element = containerRef.current
+        if (!element?.getClientRects().length) return
+        const style = getComputedStyle(element)
+        if (style.visibility === 'hidden') return
+        const { width, collapsed, sequence, dragging } = state.current
+        return { sequence, width, collapsed, minWidth, maxWidth,
+          stacked: style.flexDirection === 'column', busy: dragging || !!element.closest('fieldset:disabled') }
+      },
+      change(action) {
+        changeSidebar(action.kind === 'resize' ? { width: action.width } : { collapsed: action.kind === 'collapse' })
+      },
+    })
+  }, [changeSidebar, layoutKind, maxWidth, minWidth, projectId, workId, worldId])
 
   const handleMouseDown = useCallback((e: React.MouseEvent) => {
     e.preventDefault()
@@ -54,7 +92,7 @@ export default function PanelLayout({
       if (!containerRef.current) return
       const rect = containerRef.current.getBoundingClientRect()
       const newWidth = Math.min(maxWidth, Math.max(minWidth, e.clientX - rect.left))
-      setSidebarWidth(newWidth)
+      changeSidebar({ width: newWidth })
     }
 
     const handleMouseUp = () => {
@@ -67,7 +105,7 @@ export default function PanelLayout({
       document.removeEventListener('mousemove', handleMouseMove)
       document.removeEventListener('mouseup', handleMouseUp)
     }
-  }, [dragging, minWidth, maxWidth])
+  }, [dragging, minWidth, maxWidth, changeSidebar])
 
   return (
     <div ref={containerRef} className={`flex h-full ${mobileStack ? 'sf-step-panel' : ''} ${className}`}>
@@ -83,7 +121,7 @@ export default function PanelLayout({
               <span className="text-xs font-medium text-text-muted truncate">{sidebarTitle}</span>
             )}
             <button
-              onClick={() => setCollapsed(true)}
+              onClick={() => changeSidebar({ collapsed: true })}
               className="text-text-muted hover:text-text-primary ml-auto"
               title="收起侧栏"
             >
@@ -112,7 +150,7 @@ export default function PanelLayout({
         {collapsed && (
           <div className="sticky top-3 z-40 h-0 pointer-events-none">
             <button
-              onClick={() => setCollapsed(false)}
+              onClick={() => changeSidebar({ collapsed: false })}
               className="pointer-events-auto -ml-px inline-flex items-center gap-1.5 rounded-r-xl border border-l-0 border-border bg-bg-elevated/95 px-2.5 py-2 text-xs font-medium text-text-secondary shadow-theme-md backdrop-blur transition-colors hover:border-accent/60 hover:text-text-primary"
               title="展开侧栏"
             >

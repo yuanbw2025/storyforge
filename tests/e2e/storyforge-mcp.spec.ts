@@ -6752,6 +6752,8 @@ test('MCP opens and reads back the exact active chapter in the native short-nove
     await expect(editor).toHaveText('岩城下雪。')
     await expect(page.getByRole('combobox', { name: '生成候选的章节' })).toHaveValue('chapter-2')
     expect((await editorStatus()).result).toMatchObject({ chapterId: second.chapterId, saved: true, canUndo: false })
+    expect((await invoke(client, 'work_layout_get', { panel: 'chapters' })).result)
+      .toMatchObject({ workId: scope.workId, panel: 'chapters', collapsed: false })
 
     await editor.click()
     await editor.press('ControlOrMeta+a')
@@ -10998,6 +11000,77 @@ test('MCP generates an exact scene outline candidate through the shared native H
       })
       expect(calls).toBe(index)
     }
+  } finally { await client.close() }
+})
+
+test('MCP reads and changes the visible native outline and chapter sidebars', async ({ page }) => {
+  test.setTimeout(70_000)
+  await openHome(page)
+  const projectId = await page.evaluate(async () => {
+    const path = '/storyforge/src/lib/workspace/create-workspace.ts'
+    const { createWorkspace } = await import(path) as typeof import('../../src/lib/workspace/create-workspace')
+    const { scope } = await createWorkspace({
+      name: '工作台侧栏权限验收', description: '', genres: [], status: 'drafting', targetWordCount: 12_000,
+    }, { purpose: 'independent-work', kind: 'novel', novelProfile: 'long', importedNovelText: '第一章 隔岸\n从窗边看见一点灯。' })
+    return scope.projectId
+  })
+  await page.goto('./home/settings?project=' + projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const confirm = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const read = (panel: 'chapters' | 'outline') => invoke(client, 'work_layout_get', { panel })
+  type Change = import('../../scripts/storyforge-mcp/catalog.mjs').McpToolArguments['storyforge_work_layout_change']['change']
+  const changeLayout = (panel: 'chapters' | 'outline', requestKey: string, expectedRevision: unknown, change: Change) =>
+    invoke(client, 'work_layout_change', { panel, requestKey, expectedRevision, change })
+  const sidebar = page.locator('.sf-step-sidebar')
+  try {
+    expect((await read('chapters')).state).toBe('not_available')
+    const [chapter] = (await invoke(client, 'work_chapter_list')).result?.chapters as { outlineNodeId: number }[]
+    const open = await invoke(client, 'work_chapter_open', { requestKey: 'open-the-native-sidebar-chapter',
+      outlineNodeId: chapter.outlineNodeId, expectedRevision: (await invoke(client, 'work_outline_list')).result?.expectedRevision })
+    expect(open.state).toBe('awaiting_author')
+    await confirm()
+    await waitForOperation(client, open.operationId!, 'completed')
+    await expect(sidebar).toBeVisible()
+    const before = await read('chapters')
+    expect(before.result).toMatchObject({ panel: 'chapters', width: 200, canResize: true, collapsed: false })
+    expect((await read('outline')).state).toBe('not_available')
+    const resize = await changeLayout('chapters', 'resize-the-visible-chapter-sidebar', before.result?.revision, { kind: 'resize', width: 270 })
+    expect(resize.state).toBe('awaiting_author')
+    await expect(sidebar).toHaveCSS('width', '200px')
+    await confirm()
+    const resized = await waitForOperation(client, resize.operationId!, 'completed')
+    expect(resized.result).toMatchObject({ width: 270, changed: true })
+    await expect(sidebar).toHaveCSS('width', '270px')
+    const obsolete = await changeLayout('chapters', 'reject-layout-confirmation-after-viewport-moved', resized.result?.revision, { kind: 'collapse' })
+    expect(obsolete.state).toBe('awaiting_author')
+    await page.setViewportSize({ width: 390, height: 800 })
+    await confirm()
+    await waitForOperation(client, obsolete.operationId!, 'conflict')
+    const stacked = await read('chapters')
+    expect(stacked.result).toMatchObject({ stacked: true, collapsed: false, canResize: false })
+    expect((await changeLayout('chapters', 'invalid-resize-for-stacked-chapters', stacked.result?.revision, { kind: 'resize', width: 280 })).state)
+      .toBe('invalid_input')
+    const collapse = await changeLayout('chapters', 'collapse-the-stacked-chapter-sidebar', stacked.result?.revision, { kind: 'collapse' })
+    expect(collapse.state).toBe('awaiting_author')
+    await confirm()
+    expect((await waitForOperation(client, collapse.operationId!, 'completed')).result).toMatchObject({ collapsed: true })
+    await expect(sidebar).toHaveCount(0)
+    await page.getByTitle('展开侧栏', { exact: true }).click()
+    expect((await read('chapters')).result).toMatchObject({ collapsed: false, stacked: true })
+    await page.setViewportSize({ width: 1280, height: 720 })
+    await page.getByRole('navigation', { name: '长篇工作台二级导航' }).getByRole('button', { name: '大纲与章纲', exact: true }).click()
+    await expect(sidebar.getByText('📖 大纲', { exact: true })).toBeVisible()
+    await expect.poll(() => read('outline')).toMatchObject({
+      state: 'available', result: { panel: 'outline', width: 220, stacked: false },
+    })
+    expect((await read('chapters')).state).toBe('not_available')
+    const outline = await read('outline')
+    const resizeOutline = await changeLayout('outline', 'resize-the-visible-outline-sidebar', outline.result?.revision, { kind: 'resize', width: 300 })
+    expect(resizeOutline.state).toBe('awaiting_author')
+    await confirm()
+    expect((await waitForOperation(client, resizeOutline.operationId!, 'completed')).result).toMatchObject({ width: 300, changed: true })
+    await expect(sidebar).toHaveCSS('width', '300px')
   } finally { await client.close() }
 })
 

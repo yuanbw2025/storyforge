@@ -221,6 +221,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_chapter_read: '读取已保存的小说章节',
   storyforge_work_editor_read_selection: '共享当前正文选区',
   storyforge_work_editor_history: '执行原生正文撤销或重做',
+  storyforge_work_layout_change: '调整当前作品的可见侧栏',
   storyforge_work_chapter_save: '保存作者确认的长篇正文',
   storyforge_work_outline_read: '披露已保存的大纲摘要',
   storyforge_story_core_field_read: '披露选定的故事核心字段',
