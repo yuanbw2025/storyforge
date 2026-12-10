@@ -468,6 +468,14 @@ export interface McpToolArguments {
   storyforge_document_reference_analysis_activate: McpToolArguments['storyforge_document_reference_analysis_read']
   storyforge_document_reference_analysis_resume: McpToolArguments['storyforge_document_reference_analysis_read']
   storyforge_document_reference_analysis_discard: McpToolArguments['storyforge_document_reference_read'] & { runId: number; expectedRunUpdatedAt: number }
+  storyforge_document_reference_derived_status: { referenceId: number; analysisRunId: number; mode: 'summary' | 'characters'; runId?: number }
+  storyforge_document_reference_derived_start: RequestKey & Omit<McpToolArguments['storyforge_document_reference_derived_status'], 'runId'> & {
+    inputHash: string; resume?: { runId: number; expectedLastSequence: number } }
+  storyforge_document_reference_derived_read: RequestKey & Required<McpToolArguments['storyforge_document_reference_derived_status']> & {
+    artifact: { kind: 'candidate'; candidateHash: string } | { kind: 'original'; contentHash: string } }
+  storyforge_document_reference_derived_decide: RequestKey & Required<McpToolArguments['storyforge_document_reference_derived_status']> & {
+    expectedLastSequence: number; decision: { kind: 'adopt'; candidateHash: string; resumeOperationId?: string }
+      | { kind: 'reject'; candidateHash: string } | { kind: 'abandon' } }
   storyforge_project_export_backup: RequestKey
   storyforge_project_export_workspace_package: RequestKey
   storyforge_project_cloud_backup_status: Record<string, never>

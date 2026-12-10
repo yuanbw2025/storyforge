@@ -1,3 +1,4 @@
+import Dexie, { type Transaction } from 'dexie'
 import { storeReferenceProgressV1, restoreReferenceProgressV1, type StoredReferenceProgressV1 } from '../../reference-analysis/progress-evidence'
 import { readAgentRunArtifactExactV1 } from '../../memory/artifact-store'
 import { runAdaptiveReferenceRequestsV1, isReferenceContextRejectionV1, referenceSelectionContextV1, reviewReferenceAcrossBatchesV1, type ReferenceGlobalProgressV1, type ReferenceCompletedAnswerV1 } from '../../reference-analysis/adaptive-requests'
@@ -22,7 +23,8 @@ import {
 } from '../../reference-analysis/derived-agent-plan'
 import { assembleContext } from '../../registry/assemble-context'
 import { adopt, hashAdoptFieldValueV1 } from '../../registry/adopt'
-import type { AIConfig, ChatMessage, WorkspaceScope } from '../../types'
+import type { AgentRunRecord, AIConfig, ChatMessage, WorkspaceScope } from '../../types'
+import { db } from '../../db/schema'
 import { readOwnedRows } from '../../workspace/scope'
 import { createAgentSkillExecutionBindingV1 } from '../execution-binding'
 import { getAgentSkillV1 } from '../skill-registry'
@@ -35,7 +37,7 @@ import {
   staleAgentRunVerificationV1,
   type AgentRunSnapshotV1,
 } from './event-store'
-import { canonicalStringify, hashCanonicalValue } from './hash'
+import { canonicalStringify, hashCanonicalValue, hashCanonicalValueInTransactionV1 } from './hash'
 import { createVerificationReceiptV1 } from './verification-receipt'
 
 export const REFERENCE_DERIVED_VERIFIER_SET_V1 = 'reference-derived-terminal-v1' as const
@@ -85,7 +87,18 @@ interface ReferenceDerivedAdoptionIntentV1 {
   kind: 'reference-derived-adoption-intent'
   portable: false
   candidate: ReferenceDerivedCandidateV1
+  operationFingerprint?: string
   intentHash: string
+}
+
+type AssertAuthority = (transaction?: Transaction) => Promise<void>
+interface ReferenceDerivedDecisionInputV1 {
+  scope: WorkspaceScope
+  runId: number
+  expectedLastSequence?: number
+  expectedCandidateHash?: string
+  operationFingerprint?: string
+  assertCommitAuthority?: AssertAuthority
 }
 
 export type ReferenceDerivedBoundaryV1 =
@@ -234,11 +247,27 @@ async function prepareInput(
   }
 }
 
+function reviewedInputHash(input: PreparedReferenceDerivedInputV1) {
+  return hashCanonicalValue({ baselineHash: input.baselineHash, contextInputHash: input.contextInputHash,
+    promptTemplateHash: input.promptTemplateHash, promptHash: input.promptHash })
+}
+
+export async function previewReferenceDerivedInputV1(scope: WorkspaceScope, request: ReferenceDerivedRequestV1) {
+  const prepared = await prepareInput(scope, request)
+  const { baseline } = prepared
+  return { inputHash: await reviewedInputHash(prepared), referenceId: baseline.reference.id, title: baseline.reference.title,
+    version: baseline.run.version, field: baseline.output.field, active: baseline.run.status === 'active',
+    dimensions: baseline.input.kind === 'summary' ? baseline.input.dimensions.map(dimension => dimension.label) : ['人物塑造'],
+    sampleCount: baseline.input.kind === 'summary' ? baseline.input.dimensions.reduce((sum, dimension) => sum + dimension.samples.length, 0)
+      : baseline.input.craftTexts.length }
+}
+
 async function append(
   scope: WorkspaceScope,
   snapshot: AgentRunSnapshotV1,
   type: Parameters<typeof appendAgentRunEventV1>[0]['type'],
   payload: any,
+  assertCommitAuthority?: AssertAuthority,
 ): Promise<AgentRunSnapshotV1> {
   return appendAgentRunEventV1({
     scope,
@@ -246,7 +275,12 @@ async function append(
     type,
     payload,
     expectedLastSequence: snapshot.projection.lastSequence,
+    assertCommitAuthority,
   } as any)
+}
+
+function objective(request: ReferenceDerivedRequestV1) {
+  return `为参考分析版本 ${request.runId} 生成可确认的${request.mode === 'summary' ? '已读范围综合' : '角色聚合卡'}`
 }
 
 function contract(scope: WorkspaceScope, request: ReferenceDerivedRequestV1) {
@@ -254,7 +288,7 @@ function contract(scope: WorkspaceScope, request: ReferenceDerivedRequestV1) {
   const field = outputField(request.mode)
   return {
     version: 1 as const,
-    objective: `为参考分析版本 ${request.runId} 生成可确认的${request.mode === 'summary' ? '已读范围综合' : '角色聚合卡'}`,
+    objective: objective(request),
     workflowKind: 'generate-verify-revise' as const,
     scope: { projectId: scope.projectId, worldGroupId: null },
     permissions: {
@@ -298,6 +332,14 @@ function isReferenceDerivedRun(contractJson: unknown, mode?: ReferenceDerivedMod
   return mode
     ? contractJson.includes(skillId(mode))
     : contractJson.includes('inspiration.reference-summary') || contractJson.includes('inspiration.reference-characters')
+}
+
+function runMatchesRequest(row: AgentRunRecord, request: ReferenceDerivedRequestV1) {
+  return isReferenceDerivedRun(row.contractJson, request.mode) && row.contractJson.includes(JSON.stringify(objective(request)))
+}
+
+function unresolvedRun(row: AgentRunRecord) {
+  return ['planned', 'running', 'paused', 'awaiting_confirmation', 'verifying', 'recovering', 'recovery_required'].includes(row.status)
 }
 
 function assertRequest(value: unknown): asserts value is ReferenceDerivedRequestV1 {
@@ -384,12 +426,15 @@ async function parseState(value: unknown): Promise<{
   if (value && typeof value === 'object' && !Array.isArray(value)
     && (value as Record<string, unknown>).kind === 'reference-derived-adoption-intent') {
     const row = value as Record<string, any>
-    exactKeys(row, ['version', 'kind', 'portable', 'candidate', 'intentHash'], '参考派生 Agent 采纳意图 ')
-    if (row.version !== 1 || row.portable !== false || !isHash(row.intentHash)) {
+    exactKeys(row, ['version', 'kind', 'portable', 'candidate', 'intentHash',
+      ...(row.operationFingerprint === undefined ? [] : ['operationFingerprint'])], '参考派生 Agent 采纳意图 ')
+    if (row.version !== 1 || row.portable !== false || !isHash(row.intentHash)
+      || (row.operationFingerprint !== undefined && !isHash(row.operationFingerprint))) {
       throw new Error('参考派生 Agent 采纳意图不完整。')
     }
     const candidate = await parseCandidate(row.candidate)
-    const body = { version: 1 as const, kind: 'reference-derived-adoption-intent' as const, portable: false as const, candidate }
+    const body = { version: 1 as const, kind: 'reference-derived-adoption-intent' as const, portable: false as const, candidate,
+      ...(row.operationFingerprint && { operationFingerprint: row.operationFingerprint }) }
     if (await hashCanonicalValue(body) !== row.intentHash) throw new Error('参考派生 Agent 采纳意图 hash 不匹配。')
     return { candidate, intent: row as ReferenceDerivedAdoptionIntentV1 }
   }
@@ -431,6 +476,7 @@ async function repairCandidateEventIfNeeded(
   scope: WorkspaceScope,
   snapshot: AgentRunSnapshotV1,
   candidate: ReferenceDerivedCandidateV1,
+  assertCommitAuthority?: AssertAuthority,
 ): Promise<AgentRunSnapshotV1> {
   const step = snapshot.projection.steps[stepId(candidate.request.mode)]
   if (step?.candidateHash) return snapshot
@@ -440,13 +486,13 @@ async function repairCandidateEventIfNeeded(
     attempt: 1,
     candidateHash: candidate.candidateHash,
     requiresConfirmation: true,
-  })
+  }, assertCommitAuthority)
 }
 
-async function pauseUnsafeRun(scope: WorkspaceScope, snapshot: AgentRunSnapshotV1, reason: string) {
+async function pauseUnsafeRun(scope: WorkspaceScope, snapshot: AgentRunSnapshotV1, reason: string, assertCommit?: AssertAuthority) {
   if (snapshot.projection.state === 'running' || snapshot.projection.state === 'awaiting_confirmation'
     || snapshot.projection.state === 'verifying') {
-    return append(scope, snapshot, 'run.paused', { reason, recoverable: false })
+    return append(scope, snapshot, 'run.paused', { reason, recoverable: false }, assertCommit)
   }
   return snapshot
 }
@@ -483,6 +529,7 @@ async function staleBeforeWrite(
   scope: WorkspaceScope,
   snapshot: AgentRunSnapshotV1,
   candidate: ReferenceDerivedCandidateV1,
+  assertCommit?: AssertAuthority,
 ): Promise<AgentRunSnapshotV1> {
   const evidence = await currentEvidence(scope, candidate)
   const projectionFresh = candidate.baseline.run.status !== 'active' || evidence.originalReferenceFresh
@@ -492,7 +539,7 @@ async function staleBeforeWrite(
     stepId: stepId(candidate.request.mode),
     candidateHash: candidate.candidateHash,
     reason: 'reference-derived-source-output-or-prompt-changed',
-  })
+  }, assertCommit)
   throw Object.assign(new Error('参考分析版本、派生字段、登记上下文或 Prompt 已变化，请重新生成。'), { snapshot: next })
 }
 
@@ -503,6 +550,12 @@ export async function generateReferenceDerivedCandidateV1(input: {
   aiConfig?: AIConfig
   runAI?: RunAI
   resumeRunId?: number
+  expectedResumeSequence?: number
+  expectedInputHash?: string
+  signal?: AbortSignal
+  assertBeforeModel?: (config?: AIConfig) => Promise<void>
+  assertRunCreationAuthority?: AssertAuthority
+  onRunCreated?: (runId: number) => Promise<void>
   onDurableBoundary?: (
     boundary: ReferenceDerivedBoundaryV1,
     snapshot: AgentRunSnapshotV1,
@@ -522,13 +575,19 @@ export async function generateReferenceDerivedCandidateV1(input: {
   const request: ReferenceDerivedRequestV1 = { mode: input.mode, runId: input.runId }
   assertRequest(request)
   const prepared = await prepareInput(input.scope, request, effective)
+  if (input.expectedInputHash !== undefined && input.expectedInputHash !== await reviewedInputHash(prepared)) {
+    throw new Error('参考派生输入已在确认期间变化。')
+  }
+  input.signal?.throwIfAborted()
+  await input.assertBeforeModel?.(effective)
   let completed: ReferenceCompletedAnswerV1[] = []
   let globalProgress: ReferenceGlobalProgressV1 | undefined
   let snapshot: AgentRunSnapshotV1
   if (input.resumeRunId != null) {
     const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(input.scope, input.resumeRunId)
     const state = checkpoint?.resumePayload as { kind?: string; baselineHash?: string; promptHash?: string; promptTemplateHash?: string; request?: ReferenceDerivedRequestV1; state?: StoredReferenceProgressV1 } | null
-    if (!checkpoint || state?.kind !== 'reference-adaptive-progress-v2' || state.baselineHash !== prepared.baselineHash || state.promptHash !== prepared.promptHash || state.promptTemplateHash !== prepared.promptTemplateHash
+    if (!checkpoint || (input.expectedResumeSequence !== undefined && input.expectedResumeSequence !== checkpoint.snapshot.projection.lastSequence)
+      || state?.kind !== 'reference-adaptive-progress-v2' || state.baselineHash !== prepared.baselineHash || state.promptHash !== prepared.promptHash || state.promptTemplateHash !== prepared.promptTemplateHash
       || !sameValue(state.request, request) || state.state?.version !== 1
       || checkpoint.snapshot.events.some(event => event.sequence > checkpoint.checkpoint.throughSequence + 1 && event.type === 'model.requested')
       || checkpoint.snapshot.projection.state !== 'running') throw new Error('此分批检查点存在未知请求、来源变化或模式不匹配，未自动重发。')
@@ -536,7 +595,19 @@ export async function generateReferenceDerivedCandidateV1(input: {
     const restored = await restoreReferenceProgressV1({ scope: input.scope, snapshot, state: state.state!, source: prepared.assembled.text, rootSourceHash: prepared.sourceBaselineHash })
     completed = restored.completed
     globalProgress = restored.globalProgress
-  } else snapshot = await createAgentRunV1({ scope: input.scope, contract: contract(input.scope, request) })
+  } else {
+    const assertCreation = input.assertRunCreationAuthority
+    snapshot = await createAgentRunV1({ scope: input.scope, contract: contract(input.scope, request), initialize: assertCreation && {
+      tables: [], async record(created, transaction) {
+        await Dexie.waitFor(assertCreation(transaction))
+        const existing = await transaction.table<AgentRunRecord, number>(db.agentRuns.name).where('projectId').equals(input.scope.projectId)
+          .filter(row => row.id !== created.run.id && row.workId === input.scope.workId && unresolvedRun(row) && runMatchesRequest(row, request)).first()
+        if (existing) throw new Error('此参考版本的同类原生运行仍待处理。')
+        return created
+      },
+    } })
+  }
+  await input.onRunCreated?.(snapshot.run.id)
   const currentStepId = stepId(input.mode)
   if (input.resumeRunId == null) {
     snapshot = await append(input.scope, snapshot, 'step.scheduled', { stepId: currentStepId })
@@ -582,11 +653,20 @@ export async function generateReferenceDerivedCandidateV1(input: {
       }, beforeModelDispatch: async () => {
         const live = await readReferenceDerivedBaselineV1({ scope: input.scope, runId: input.runId, mode: input.mode })
         if (await hashCanonicalValue(live) !== prepared.baselineHash) throw new Error('拆书来源或目标版本已变化，未发送后续批次。')
+        if (input.assertBeforeModel) {
+          const current = await readAgentRunV1(input.scope, snapshot.run.id)
+          if (current.projection.state !== 'running' || current.projection.lastSequence !== snapshot.projection.lastSequence) {
+            throw new Error('参考派生运行已在请求发出前变化。')
+          }
+          if (await hashCanonicalValue(readReferenceDerivedPromptTemplateSnapshotV1(input.mode, readReferenceDerivedPromptTemplateV1(input.mode)))
+            !== prepared.promptTemplateHash) throw new Error('参考派生 Prompt 已在确认后变化。')
+          await input.assertBeforeModel(effective)
+        }
       } }
       try {
         await input.onDurableBoundary?.('model.requested', snapshot)
         const answer = input.runAI ? await input.runAI(messages) : await chat(messages, effective!,
-          { ...requestMeta, category: input.mode === 'summary' ? 'reference.summary' : 'reference.characters', transportRetryPolicy: 'none' }, undefined, result,
+          { ...requestMeta, category: input.mode === 'summary' ? 'reference.summary' : 'reference.characters', transportRetryPolicy: 'none' }, input.signal, result,
           { capacityPolicy: 'reference-service', responseFormat: 'json_object' }, resolution ? { ...resolution, config: effective! } : undefined)
         const saved = await recordCreationModelResponseV1({ snapshot, request: recorded.request, raw: answer, result })
         snapshot = await handoffCreationNativeReceiptV1({ snapshot: saved, request: recorded.request, raw: answer, result })
@@ -815,6 +895,42 @@ export async function readRecoverableReferenceDerivedRunV1(input: {
   return null
 }
 
+/** Read exactly one native lane. Discovery does not repair events or change the run. */
+export async function readReferenceDerivedRunV1(scope: WorkspaceScope, runId: number, request: ReferenceDerivedRequestV1) {
+  const snapshot = await readAgentRunV1(scope, runId)
+  if (snapshot.contract.objective !== objective(request) || snapshot.contract.executionBindings?.[0]?.stepId !== stepId(request.mode)) {
+    throw new Error('参考派生运行不属于该分析版本或模式。')
+  }
+  const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(scope, runId)
+  const progress = checkpoint?.resumePayload as { kind?: string; request?: ReferenceDerivedRequestV1; baselineHash?: string;
+    promptHash?: string; promptTemplateHash?: string } | null
+  const originals = snapshot.events.flatMap(event => event.type === 'evidence.artifact.recorded' && event.payload.artifactKind === 'raw-response'
+    && event.payload.stepId === stepId(request.mode) ? [{ contentHash: event.payload.contentHash, byteLength: event.payload.byteLength }] : [])
+  const step = snapshot.projection.steps[stepId(request.mode)]
+  if (!checkpoint || progress?.kind === 'reference-adaptive-progress-v2') {
+    let resumable = false
+    if (checkpoint && sameValue(progress?.request, request) && snapshot.projection.state === 'running' && !snapshot.events.some(event =>
+      event.sequence > checkpoint.checkpoint.throughSequence + 1 && event.type === 'model.requested')) {
+      const current = await prepareInput(scope, request).catch(() => undefined)
+      resumable = !!current && current.baselineHash === progress?.baselineHash && current.promptHash === progress?.promptHash
+        && current.promptTemplateHash === progress?.promptTemplateHash
+    }
+    return { snapshot, step, originals, resumable, candidate: undefined, intent: undefined }
+  }
+  const { candidate, intent } = await parseState(checkpoint.resumePayload)
+  assertCandidateScope(scope, snapshot, candidate)
+  if (!sameValue(candidate.request, request) || (step?.candidateHash && step.candidateHash !== candidate.candidateHash)) {
+    throw new Error('参考派生候选与指定运行不对应。')
+  }
+  return { snapshot, step, originals, resumable: false, candidate, intent: intent ?? undefined }
+}
+
+export async function readLatestReferenceDerivedRunIdV1(scope: WorkspaceScope, request: ReferenceDerivedRequestV1) {
+  const rows = (await readOwnedRows<AgentRunRecord>(scope, 'agentRuns', { owner: 'work' }))
+    .filter(row => runMatchesRequest(row, request)).sort((left, right) => (right.id ?? 0) - (left.id ?? 0))
+  return (rows.find(unresolvedRun) ?? rows[0])?.id
+}
+
 function hasEvent(snapshot: AgentRunSnapshotV1, type: string): boolean {
   return snapshot.events.some(event => event.type === type)
 }
@@ -826,6 +942,7 @@ async function writeFieldWithCas(input: {
   field: 'analysisSummary' | 'mergedCharacters'
   expectedHash: string
   resultJson: string
+  assertCommitAuthority?: AssertAuthority
 }): Promise<void> {
   const result = await adopt({
     projectId: input.scope.projectId,
@@ -838,6 +955,7 @@ async function writeFieldWithCas(input: {
       kind: 'record-field-value-hash',
       field: input.field,
       expectedHash: input.expectedHash,
+      assertCommitAuthority: input.assertCommitAuthority,
     },
   })
   if (result.written.length !== 1 || result.unknown.length || result.typeErrors.length
@@ -846,9 +964,13 @@ async function writeFieldWithCas(input: {
   }
 }
 
-export async function adoptReferenceDerivedCandidateV1(input: {
-  scope: WorkspaceScope
-  runId: number
+function assertReviewedDecision(input: ReferenceDerivedDecisionInputV1, snapshot: AgentRunSnapshotV1, candidate?: ReferenceDerivedCandidateV1) {
+  if ((input.expectedLastSequence !== undefined && input.expectedLastSequence !== snapshot.projection.lastSequence)
+    || (input.expectedCandidateHash !== undefined && input.expectedCandidateHash !== candidate?.candidateHash)
+    || (input.operationFingerprint !== undefined && !isHash(input.operationFingerprint))) throw new Error('原生参考派生版本已变化。')
+}
+
+export async function adoptReferenceDerivedCandidateV1(input: ReferenceDerivedDecisionInputV1 & {
   onDurableBoundary?: (
     boundary: ReferenceDerivedAdoptionBoundaryV1,
     snapshot: AgentRunSnapshotV1,
@@ -859,10 +981,17 @@ export async function adoptReferenceDerivedCandidateV1(input: {
   const candidate = state.candidate
   let intent = state.intent
   assertCandidateScope(input.scope, snapshot, candidate)
-  snapshot = await repairCandidateEventIfNeeded(input.scope, snapshot, candidate)
+  assertReviewedDecision(input, snapshot, candidate)
+  const assertCommit = input.assertCommitAuthority
+  await assertCommit?.()
+  if (input.operationFingerprint && intent?.operationFingerprint && intent.operationFingerprint !== input.operationFingerprint) {
+    throw new Error('此候选已有冻结的原采纳操作。')
+  }
+  snapshot = await repairCandidateEventIfNeeded(input.scope, snapshot, candidate, assertCommit)
   let evidence = await currentEvidence(input.scope, candidate)
   if (snapshot.projection.state === 'completed' && snapshot.projection.terminalReceiptHash && intent) {
     if (!evidence.sourceFresh || !evidence.contextFresh || !evidence.promptFresh || !evidence.postMatches) {
+      if (assertCommit) throw new Error('参考派生 Agent 完成回执已过期。')
       snapshot = await staleAgentRunVerificationV1({
         scope: input.scope,
         runId: snapshot.run.id,
@@ -878,29 +1007,41 @@ export async function adoptReferenceDerivedCandidateV1(input: {
     return { snapshot, candidate, receiptHash: snapshot.projection.terminalReceiptHash }
   }
   if (snapshot.projection.state === 'awaiting_confirmation' && !intent) {
-    snapshot = await staleBeforeWrite(input.scope, snapshot, candidate)
+    snapshot = await staleBeforeWrite(input.scope, snapshot, candidate, assertCommit)
     const body = {
       version: 1 as const,
       kind: 'reference-derived-adoption-intent' as const,
       portable: false as const,
       candidate,
+      ...(input.operationFingerprint && { operationFingerprint: input.operationFingerprint }),
     }
     intent = { ...body, intentHash: await hashCanonicalValue(body) }
     const saved = await createAgentRunCheckpointV1({
       scope: input.scope,
       runId: snapshot.run.id,
       resumePayload: intent,
+      expectedLastSequence: snapshot.projection.lastSequence,
+      assertCommitAuthority: assertCommit && (transaction => Dexie.waitFor(assertCommit(transaction))),
     })
     snapshot = saved.snapshot
     await input.onDurableBoundary?.('intent.checkpoint', snapshot)
   }
   if (!intent) throw new Error('参考派生 Agent 采纳缺少冻结意图。')
+  const assertFieldCommit: AssertAuthority | undefined = assertCommit && (async transaction => {
+    if (!transaction) throw new Error('参考派生安全写入需要原生事务。')
+    await assertCommit(transaction)
+    const { mode, runId } = candidate.request
+    const baseline = await readReferenceDerivedBaselineV1({ scope: input.scope, mode, runId, transaction })
+    const prompt = readReferenceDerivedPromptTemplateSnapshotV1(mode, readReferenceDerivedPromptTemplateV1(mode))
+    if (hashCanonicalValueInTransactionV1(sourceBaseline(baseline)) !== candidate.sourceBaselineHash
+      || hashCanonicalValueInTransactionV1(prompt) !== candidate.promptTemplateHash) throw new Error('参考派生的登记来源或 Prompt 已变化。')
+  })
   if (snapshot.projection.steps[stepId(candidate.request.mode)]?.confirmation !== 'adopt') {
     snapshot = await append(input.scope, snapshot, 'confirmation.recorded', {
       stepId: stepId(candidate.request.mode),
       candidateHash: candidate.candidateHash,
       decision: 'adopt',
-    })
+    }, assertCommit)
     await input.onDurableBoundary?.('confirmation.recorded', snapshot)
   }
   if (!hasEvent(snapshot, 'adoption.started')) {
@@ -908,18 +1049,18 @@ export async function adoptReferenceDerivedCandidateV1(input: {
       stepId: stepId(candidate.request.mode),
       candidateHash: candidate.candidateHash,
       intentHash: intent.intentHash,
-    })
+    }, assertCommit)
     await input.onDurableBoundary?.('adoption.started', snapshot)
   }
   evidence = await currentEvidence(input.scope, candidate)
   if (!evidence.sourceFresh || !evidence.contextFresh || !evidence.promptFresh) {
-    await pauseUnsafeRun(input.scope, snapshot, 'reference-derived-source-changed-after-confirmation')
+    await pauseUnsafeRun(input.scope, snapshot, 'reference-derived-source-changed-after-confirmation', assertCommit)
     throw new Error('参考派生 Agent 冻结后上游输入已变化，正式写入已停止。')
   }
   const field = outputField(candidate.request.mode)
   if (!evidence.runMatches) {
     if (!evidence.originalRunFresh) {
-      await pauseUnsafeRun(input.scope, snapshot, 'reference-derived-run-field-diverged')
+      await pauseUnsafeRun(input.scope, snapshot, 'reference-derived-run-field-diverged', assertCommit)
       throw new Error('参考分析版本派生字段已变化，正式写入已停止。')
     }
     try {
@@ -930,11 +1071,12 @@ export async function adoptReferenceDerivedCandidateV1(input: {
         field,
         expectedHash: candidate.originalRunOutputHash,
         resultJson: candidate.resultJson,
+        assertCommitAuthority: assertFieldCommit,
       })
     } catch (error) {
       evidence = await currentEvidence(input.scope, candidate)
       if (!evidence.runMatches) {
-        await pauseUnsafeRun(input.scope, snapshot, 'reference-derived-run-write-rejected')
+        if (!assertCommit) await pauseUnsafeRun(input.scope, snapshot, 'reference-derived-run-write-rejected')
         throw new Error(`参考分析版本写入失败：${error instanceof Error ? error.message : String(error)}。`)
       }
     }
@@ -942,12 +1084,12 @@ export async function adoptReferenceDerivedCandidateV1(input: {
   }
   evidence = await currentEvidence(input.scope, candidate)
   if (!evidence.sourceFresh || !evidence.contextFresh || !evidence.promptFresh) {
-    await pauseUnsafeRun(input.scope, snapshot, 'reference-derived-source-changed-before-projection')
+    await pauseUnsafeRun(input.scope, snapshot, 'reference-derived-source-changed-before-projection', assertCommit)
     throw new Error('参考派生 Agent 写入版本后来源状态变化，当前投影已停止。')
   }
   if (candidate.baseline.run.status === 'active' && !evidence.projectionMatches) {
     if (!evidence.originalReferenceFresh) {
-      await pauseUnsafeRun(input.scope, snapshot, 'reference-derived-projection-field-diverged')
+      await pauseUnsafeRun(input.scope, snapshot, 'reference-derived-projection-field-diverged', assertCommit)
       throw new Error('当前参考资料激活投影已变化，正式写入已停止。')
     }
     try {
@@ -958,11 +1100,12 @@ export async function adoptReferenceDerivedCandidateV1(input: {
         field,
         expectedHash: candidate.originalReferenceOutputHash,
         resultJson: candidate.resultJson,
+        assertCommitAuthority: assertFieldCommit,
       })
     } catch (error) {
       evidence = await currentEvidence(input.scope, candidate)
       if (!evidence.projectionMatches) {
-        await pauseUnsafeRun(input.scope, snapshot, 'reference-derived-projection-write-rejected')
+        if (!assertCommit) await pauseUnsafeRun(input.scope, snapshot, 'reference-derived-projection-write-rejected')
         throw new Error(`参考资料激活投影写入失败：${error instanceof Error ? error.message : String(error)}。`)
       }
     }
@@ -970,7 +1113,7 @@ export async function adoptReferenceDerivedCandidateV1(input: {
   }
   evidence = await currentEvidence(input.scope, candidate)
   if (!evidence.postMatches) {
-    await pauseUnsafeRun(input.scope, snapshot, 'reference-derived-formal-write-incomplete')
+    await pauseUnsafeRun(input.scope, snapshot, 'reference-derived-formal-write-incomplete', assertCommit)
     throw new Error('参考派生 Agent 正式写入未完整收敛。')
   }
   await input.onDurableBoundary?.('formal.written', snapshot)
@@ -986,7 +1129,7 @@ export async function adoptReferenceDerivedCandidateV1(input: {
       stepId: stepId(candidate.request.mode),
       candidateHash: candidate.candidateHash,
       adoptionHash,
-    })
+    }, assertCommit)
     await input.onDurableBoundary?.('adoption.committed', snapshot)
   }
   const step = snapshot.projection.steps[stepId(candidate.request.mode)]
@@ -995,18 +1138,18 @@ export async function adoptReferenceDerivedCandidateV1(input: {
       stepId: stepId(candidate.request.mode),
       attempt: 1,
       outputHash: candidate.resultHash,
-    })
+    }, assertCommit)
     await input.onDurableBoundary?.('step.succeeded', snapshot)
   }
   if (snapshot.projection.state !== 'verifying' && !snapshot.projection.terminalReceiptHash) {
     snapshot = await append(input.scope, snapshot, 'verification.started', {
       verifierSetVersion: REFERENCE_DERIVED_VERIFIER_SET_V1,
-    })
+    }, assertCommit)
     await input.onDurableBoundary?.('verification.started', snapshot)
   }
   evidence = await currentEvidence(input.scope, candidate)
   if (!evidence.sourceFresh || !evidence.contextFresh || !evidence.promptFresh || !evidence.postMatches) {
-    await pauseUnsafeRun(input.scope, snapshot, 'reference-derived-terminal-evidence-stale')
+    await pauseUnsafeRun(input.scope, snapshot, 'reference-derived-terminal-evidence-stale', assertCommit)
     throw new Error('参考派生 Agent 终验时正式状态或输入证据已变化。')
   }
   const postStateHash = await hashCanonicalValue({
@@ -1034,41 +1177,42 @@ export async function adoptReferenceDerivedCandidateV1(input: {
     ],
     acceptedAt: Date.now(),
   })
-  snapshot = await append(input.scope, snapshot, 'verification.accepted', { receiptHash: receipt.receiptHash })
+  snapshot = await append(input.scope, snapshot, 'verification.accepted', { receiptHash: receipt.receiptHash }, assertCommit)
   await input.onDurableBoundary?.('verification.accepted', snapshot)
   return { snapshot, candidate, receiptHash: receipt.receiptHash }
 }
 
-export async function rejectReferenceDerivedCandidateV1(input: {
-  scope: WorkspaceScope
-  runId: number
-}): Promise<AgentRunSnapshotV1> {
+export async function rejectReferenceDerivedCandidateV1(input: ReferenceDerivedDecisionInputV1): Promise<AgentRunSnapshotV1> {
   let snapshot = await readAgentRunV1(input.scope, input.runId)
   const { candidate, intent } = await latestState(input.scope, input.runId)
   assertCandidateScope(input.scope, snapshot, candidate)
-  snapshot = await repairCandidateEventIfNeeded(input.scope, snapshot, candidate)
-  if (snapshot.projection.state !== 'awaiting_confirmation' || intent) {
+  assertReviewedDecision(input, snapshot, candidate)
+  snapshot = await repairCandidateEventIfNeeded(input.scope, snapshot, candidate, input.assertCommitAuthority)
+  const rejected = snapshot.projection.steps[stepId(candidate.request.mode)]?.confirmation === 'reject'
+  if ((!rejected && snapshot.projection.state !== 'awaiting_confirmation') || intent) {
     throw new Error('参考派生 Agent 候选不在可拒绝状态。')
   }
-  snapshot = await append(input.scope, snapshot, 'confirmation.recorded', {
+  if (!rejected) snapshot = await append(input.scope, snapshot, 'confirmation.recorded', {
     stepId: stepId(candidate.request.mode),
     candidateHash: candidate.candidateHash,
     decision: 'reject',
-  })
-  return append(input.scope, snapshot, 'run.cancelled', { reason: 'author-rejected-reference-derived-result' })
+  }, input.assertCommitAuthority)
+  return append(input.scope, snapshot, 'run.cancelled', {
+    reason: 'author-rejected-reference-derived-result', operationFingerprint: input.operationFingerprint,
+  }, input.assertCommitAuthority)
 }
 
-export async function abandonReferenceDerivedRunV1(input: {
-  scope: WorkspaceScope
-  runId: number
-}): Promise<AgentRunSnapshotV1> {
+export async function abandonReferenceDerivedRunV1(input: ReferenceDerivedDecisionInputV1): Promise<AgentRunSnapshotV1> {
   const snapshot = await readAgentRunV1(input.scope, input.runId)
-  if (!['running', 'paused', 'awaiting_confirmation', 'verifying'].includes(snapshot.projection.state)) {
+  assertReviewedDecision(input, snapshot)
+  if (!['planned', 'running', 'paused', 'awaiting_confirmation', 'verifying'].includes(snapshot.projection.state)) {
     throw new Error('参考派生 Agent 运行不在可放弃状态。')
   }
   const state = await latestState(input.scope, input.runId).catch(() => null)
   if (state?.intent || Object.values(snapshot.projection.steps).some(step => step.confirmation === 'adopt')) {
     throw new Error('参考派生 Agent 采纳意图已冻结，不能取消；请继续写入与终验。')
   }
-  return append(input.scope, snapshot, 'run.cancelled', { reason: 'author-abandoned-reference-derived-run' })
+  return append(input.scope, snapshot, 'run.cancelled', {
+    reason: 'author-abandoned-reference-derived-run', operationFingerprint: input.operationFingerprint,
+  }, input.assertCommitAuthority)
 }

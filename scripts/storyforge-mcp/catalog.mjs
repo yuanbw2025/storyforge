@@ -42,6 +42,7 @@ const communitySelection = z.discriminatedUnion('kind', [
 const opId = z.string().regex(new RegExp('^op_' + uuid + '$'))
 const attachmentId = z.string().regex(new RegExp('^file_' + uuid + '$'))
 const requestKey = z.string().regex(/^[A-Za-z0-9._-]{8,128}$/)
+const referenceDerivedLane = { referenceId: id, analysisRunId: id, mode: z.enum(['summary', 'characters']) }
 const lfgId = z.string().regex(/^[A-Za-z0-9_.:-]{1,200}$/)
 const lfgLocale = z.string().trim().min(1).max(40)
 const lfgTimeZone = z.string().trim().min(1).max(100)
@@ -1436,6 +1437,23 @@ const registry = Object.freeze({
   storyforge_document_reference_analysis_discard: tool(author, 'Discard an inactive native bookshelf analysis version',
     'Confirm the exact version and its local source and analysis chunks. The current active version must be replaced before it can be discarded.',
     { requestKey, referenceId: id, runId: id, expectedUpdatedAt: id, expectedRunUpdatedAt: id }, { destructiveHint: true }),
+  storyforge_document_reference_derived_status: tool(workspace, 'Inspect native bookshelf synthesis or character aggregation',
+    'Read the input revision, the latest native run or a specified run, and saved artifact identities for the selected analysis version. Report content requires separate disclosure.',
+    { ...referenceDerivedLane, runId: id.optional() }, { readOnlyHint: true }),
+  storyforge_document_reference_derived_start: tool(author, 'Generate a native bookshelf synthesis or character candidate',
+    'Review the selected analysis and configured model in StoryForge. Start generation or continue a verified batch checkpoint. Later adoption needs separate author approval.',
+    { ...referenceDerivedLane, requestKey, inputHash: hash, resume: z.strictObject({ runId: id, expectedLastSequence: id }).optional() }, { openWorldHint: true }),
+  storyforge_document_reference_derived_read: tool(workspace, 'Disclose a native derived report candidate or model reply',
+    'Ask the author to disclose the exact candidate or one original model response by hash from the selected run.',
+    { ...referenceDerivedLane, requestKey, runId: id, artifact: z.discriminatedUnion('kind', [
+      z.strictObject({ kind: z.literal('candidate'), candidateHash: hash }), z.strictObject({ kind: z.literal('original'), contentHash: hash }),
+    ]) }, { readOnlyHint: true }),
+  storyforge_document_reference_derived_decide: tool(author, 'Adopt or reject a native derived report, or abandon an unresolved run',
+    'Ask the author to review the specific candidate or unresolved run. Adoption updates the selected analysis and, for its active version, the original bookshelf projection.',
+    { ...referenceDerivedLane, requestKey, runId: id, expectedLastSequence: id, decision: z.discriminatedUnion('kind', [
+      z.strictObject({ kind: z.literal('adopt'), candidateHash: hash, resumeOperationId: opId.optional() }),
+      z.strictObject({ kind: z.literal('reject'), candidateHash: hash }), z.strictObject({ kind: z.literal('abandon') }),
+    ]) }, { destructiveHint: true }),
   storyforge_project_export_backup: tool(workspace, 'Export the authorized workspace backup',
     'Request the native full-project JSON, which can contain private work. The author confirms this disclosure in StoryForge. Read the resulting attachment in chunks.',
     { requestKey }, { readOnlyHint: true }),

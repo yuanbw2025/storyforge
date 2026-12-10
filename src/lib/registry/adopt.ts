@@ -764,15 +764,19 @@ async function adoptRegisteredRecordFieldWithCas(
   }
   const historyGuard = cas.assertCommitAuthority && ['historicalTimelineEvents', 'historicalKeywords'].includes(input.target)
     && ['aiConsult', 'aiBrainstorm'].includes(cas.field) ? cas.assertCommitAuthority : undefined
+  const referenceGuard = cas.assertCommitAuthority && ['referenceAnalysisRuns', 'references'].includes(input.target)
+    && ['analysisSummary', 'mergedCharacters'].includes(cas.field) ? cas.assertCommitAuthority : undefined
   const historyTables = historyGuard ? [db.histories, db.worldviews, db.worldGroups] : []
+  const referenceTables = referenceGuard ? [db.references, db.referenceAnalysisRuns, db.referenceChunkAnalysis] : []
   await db.transaction('rw', [...adoptionTransactionTablesV1(input.target, patch),
-    ...('worldHistoryAnalysis' in input ? [db.worldGroups] : []), ...historyTables], async () => {
+    ...('worldHistoryAnalysis' in input ? [db.worldGroups] : []), ...historyTables, ...referenceTables], async transaction => {
     if ('worldHistoryAnalysis' in input) {
       const { project } = await resolveWorldAuthoringOwnershipV1(input.scope, Dexie.currentTransaction!)
       if (project.enableMultiWorld && input.worldGroupId == null) throw new Error('请选择具体历史分区。')
       if (input.worldGroupId != null && !await assertRecordInScope(input.scope, 'worldGroups', await db.worldGroups.get(input.worldGroupId), { owner: 'world' })) throw new Error('World 历史分区越界。')
     } else await resolveScope(input)
-    const target = await tableSpec.table.get(input.recordId!)
+    const table = referenceGuard ? transaction.table(tableSpec.table.name) : tableSpec.table
+    const target = await table.get(input.recordId!)
     if (!target || !('worldHistoryAnalysis' in input ? await assertRecordInScope(input.scope, input.target, target, { owner: 'world' }) && (target.worldGroupId ?? null) === (input.worldGroupId ?? null) : await assertRecordInScope(input.scope!, input.target, target, { owner: adoption.ownerFrom }))) {
       result.skipped.push({ reason: `record ${input.recordId} 不存在或不属于当前 scope`, data: input.data })
       return
@@ -783,9 +787,11 @@ async function adoptRegisteredRecordFieldWithCas(
     }
     if (!('worldHistoryAnalysis' in input) && !await validateReferencePatch(patch, input, adoption, result)) return
     await historyGuard?.()
+    if (referenceGuard) await Dexie.waitFor(referenceGuard(transaction))
     patch.updatedAt = Date.now()
-    await tableSpec.table.update(input.recordId!, patch as any)
+    await table.update(input.recordId!, patch as any)
     if (historyGuard) await historyGuard()
+    else if (referenceGuard) await Dexie.waitFor(referenceGuard(transaction))
     else if (cas.assertCommitAuthority) await Dexie.waitFor(cas.assertCommitAuthority())
     result.written.push({ id: input.recordId!, fields: [cas.field] })
   })

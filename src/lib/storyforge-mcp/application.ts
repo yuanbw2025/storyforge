@@ -2098,6 +2098,11 @@ export class McpApplication {
           result = { state: 'available', result: await getMcpReferenceAnalysis(owner!, command.args) }
           break
         }
+        case 'storyforge_document_reference_derived_status': {
+          const { readMcpReferenceDerivedStatus } = await import('./reference-derived')
+          result = { state: 'available', result: await readMcpReferenceDerivedStatus(owner!, command.args) }
+          break
+        }
         case 'storyforge_work_run_list': {
           const { listMcpWorkRuns } = await import('./runs')
           result = { state: 'available', result: await listMcpWorkRuns(owner!, command.args.beforeRunId) }
@@ -2996,6 +3001,12 @@ export class McpApplication {
       const { recoverMcpStyleProfileChange } = await import('./style-profile')
       const native = await recoverMcpStyleProfileChange(await readAuthorizedWorkspace(this.auth), row.id)
       if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.nativeRunId && row.nativeReferenceDerivedOperation &&
+      (row.name === 'storyforge_document_reference_derived_start' || row.name === 'storyforge_document_reference_derived_decide') &&
+      ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpReferenceDerived } = await import('./reference-derived')
+      return { ...await recoverMcpReferenceDerived(await readAuthorizedWorkspace(this.auth), row.nativeReferenceDerivedOperation, row.nativeRunId, row.id), operationId: row.id }
     }
     if (row.name === 'storyforge_document_reference_analysis_activate' &&
       ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
@@ -4714,6 +4725,27 @@ export class McpApplication {
     if (command.name === 'storyforge_document_reference_analysis_prepare') {
       const { previewMcpReferenceSource } = await import('./reference-analysis')
       pending.referenceSource = await previewMcpReferenceSource(await readAuthorizedWorkspace(this.auth), command.args)
+    }
+    if (command.name === 'storyforge_document_reference_derived_start' || command.name === 'storyforge_document_reference_derived_read'
+      || command.name === 'storyforge_document_reference_derived_decide') {
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const native = await import('./reference-derived')
+      const label = command.args.mode === 'summary' ? '参考综合分析' : '参考角色聚合'
+      if (command.name === 'storyforge_document_reference_derived_start') {
+        const review = await native.previewMcpReferenceDerivedStart(owner, command.args)
+        pending.target = review.title
+        pending.model = await captureMcpModel(native.referenceDerivedModelCategory(command.args.mode), owner.scope.projectId)
+        pending.authorText = { field: { label, value: JSON.stringify({ ...review, resume: command.args.resume }, null, 2) } }
+      } else {
+        const review = command.name === 'storyforge_document_reference_derived_read'
+          ? await native.previewMcpReferenceDerivedRead(owner, command.args)
+          : await native.previewMcpReferenceDerivedDecision(owner, this.auth, command.args)
+        pending.target = review.title
+        const action = command.name === 'storyforge_document_reference_derived_read'
+          ? { candidate: '披露候选', original: '披露原答' }[command.args.artifact.kind]
+          : { adopt: '采纳候选', reject: '拒绝候选', abandon: '放弃运行' }[command.args.decision.kind]
+        pending.authorText = { field: { label: `${label} · ${action} · #${command.args.runId}`, value: review.digest, proposed: review.candidate } }
+      }
     }
     if (command.name === 'storyforge_document_reference_read') {
       const { readMcpReferenceRecord } = await import('./reference-records')
@@ -7550,6 +7582,9 @@ export class McpApplication {
         nativeChapterMemoryDecision: command.name === 'storyforge_work_memory_decide' ? command.args.decision : 'abandon' as const,
       } : {}),
       ...(command.name === 'storyforge_work_style_control' ? { nativeStyleDecision: command.args.decision } : {}),
+      ...(command.name === 'storyforge_document_reference_derived_start' || command.name === 'storyforge_document_reference_derived_decide'
+        ? { nativeReferenceDerivedOperation: { referenceId: command.args.referenceId, analysisRunId: command.args.analysisRunId, mode: command.args.mode,
+          ...(command.name === 'storyforge_document_reference_derived_decide' && { decision: command.args.decision }) } } : {}),
       ...(command.name === 'storyforge_work_consistency_start' || command.name === 'storyforge_work_consistency_resume'
         ? { nativeProseChapterId: command.args.chapterId } : {}),
       ...(command.name === 'storyforge_work_quality_start' || command.name === 'storyforge_work_quality_revise'
@@ -7717,6 +7752,7 @@ export class McpApplication {
         || command.name === 'storyforge_work_memory_generate' || command.name === 'storyforge_work_style_start'
         || command.name === 'storyforge_work_style_calibration_start'
         || command.name === 'storyforge_document_reference_analysis_resume'
+        || command.name === 'storyforge_document_reference_derived_start'
         || command.name === 'storyforge_work_cover_image_generate'
         || command.name === 'storyforge_longform_draft_start' || command.name === 'storyforge_longform_draft_continue'
         || command.name === 'storyforge_longform_book_start' || command.name === 'storyforge_longform_book_continue'
@@ -7771,6 +7807,7 @@ export class McpApplication {
         || command.name === 'storyforge_document_reference_analysis_activate'
         || command.name === 'storyforge_document_reference_edit' || command.name === 'storyforge_document_reference_remove'
         || command.name === 'storyforge_document_reference_analysis_discard'
+        || command.name === 'storyforge_document_reference_derived_start' || command.name === 'storyforge_document_reference_derived_decide'
         || command.name === 'storyforge_document_reference_analysis_prepare' || command.name === 'storyforge_document_reference_analysis_resume'
         || command.name === 'storyforge_work_style_calibration_start' || command.name === 'storyforge_work_style_calibration_save'
         || command.name === 'storyforge_open_world_creator_open' || command.name === 'storyforge_open_world_creator_draft_save'
@@ -9597,6 +9634,26 @@ export class McpApplication {
       await readAuthorizedWorkspace(this.auth)
       const attachment = await this.attachments.add(blob, `reference-analysis-${command.args.runId}.json`, this.auth.signal)
       return { state: 'completed', result: { referenceId: command.args.referenceId, runId: command.args.runId, attachment } }
+    }
+    if (command.name === 'storyforge_document_reference_derived_start') {
+      const { startMcpReferenceDerived } = await import('./reference-derived')
+      const result = await startMcpReferenceDerived(owner, this.auth, command.args, pending.model, async nativeRunId => {
+        const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running', patch: { nativeRunId } })
+        if (!saved) throw mcpUnavailable()
+      })
+      return { state: 'candidate_ready', result }
+    }
+    if (command.name === 'storyforge_document_reference_derived_read') {
+      const { readMcpReferenceDerivedArtifact } = await import('./reference-derived')
+      const { content, digest, filename, mimeType } = await readMcpReferenceDerivedArtifact(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const attachment = await this.attachments.add(new Blob([content], { type: mimeType }), filename, this.auth.signal)
+      return { state: 'completed', result: { runId: command.args.runId, digest, attachment } }
+    }
+    if (command.name === 'storyforge_document_reference_derived_decide') {
+      const { decideMcpReferenceDerived } = await import('./reference-derived')
+      const result = await decideMcpReferenceDerived(owner, this.auth, command.args, row.id)
+      return { state: command.args.decision.kind === 'adopt' ? 'committed' : 'completed', result }
     }
     if (command.name === 'storyforge_document_reference_analysis_activate') {
       const { commitMcpReferenceActivation } = await import('./reference-analysis')

@@ -64,6 +64,7 @@ export interface McpReceipt {
   nativeRuntimeSessionId?: number
   nativeOpenWorldPendingCommand?: { commandId: string; requestFingerprint: string }
   nativeStyleDecision?: McpToolArguments['storyforge_work_style_control']['decision']
+  nativeReferenceDerivedOperation?: import('./reference-derived').McpReferenceDerivedOperation
   nativeCharacterLifecycleDecision?: McpToolArguments['storyforge_character_lifecycle_decide']['decision']
   nativeCharacterRelationResumeOperationId?: string
   nativeExampleId?: McpToolArguments['storyforge_device_example_start']['exampleId']

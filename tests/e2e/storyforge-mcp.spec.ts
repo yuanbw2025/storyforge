@@ -4514,6 +4514,156 @@ test('MCP saves the author-selected bookshelf source and resumes its native anal
   } finally { await client.close() }
 })
 
+test('MCP discloses original bookshelf synthesis and settles the author’s native candidate decisions', async ({ page }) => {
+  test.setTimeout(90_000)
+  const baseUrl = 'http://localhost:1234/v1'
+  const model = 'storyforge-reference-derived-fixture'
+  const narrative = '审讯用停顿与灯光约束信息揭示。'
+  const craft = '值夜人阿澄把钥匙托付给学徒。'
+  const summaries = { narrativeStyle: '用灯光和停顿给场景留出反应时间。', characterCraft: '用钥匙交接呈现责任传承。' }
+  const characters = [{ name: '阿澄', role: '值夜人', summary: '负责交接钥匙的值夜人。', analysis: '把钥匙交给学徒体现信任。' }]
+  const responses = [JSON.stringify(summaries, null, 2).replaceAll('\n', '\r\n') + '\r\n', JSON.stringify({ characters })] as const
+  let calls = 0
+  await page.addInitScript(({ model, baseUrl }) => {
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'ollama', apiKey: '', model, baseUrl, temperature: 0, maxTokens: 0 }))
+  }, { model, baseUrl })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'ollama', baseUrl, model }, 64_000)
+  await page.route(baseUrl + '/chat/completions', async route => {
+    const index = calls++
+    const request = route.request().postDataJSON() as { model: string; messages: { content: string }[] }
+    expect(request.model).toBe(model)
+    expect(request.messages.some(message => message.content.includes(craft))).toBe(true)
+    expect(request.messages.some(message => message.content.includes(narrative))).toBe(index === 0)
+    await route.fulfill({ json: { choices: [{ message: { role: 'assistant', content: responses[index] }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 61, completion_tokens: 31, total_tokens: 92 } } })
+  })
+
+  await openHome(page)
+  const { projectId } = await createFixture(page, 'independent-work', '值夜人的长篇')
+  const source = await page.evaluate(async ({ projectId, narrative, craft }) => {
+    const storePath = '/storyforge/src/stores/reference.ts'
+    const lifecyclePath = '/storyforge/src/lib/reference-analysis/lifecycle.ts'
+    const dbPath = '/storyforge/src/lib/db/schema.ts'
+    const { useReferenceStore } = await import(storePath) as typeof import('../../src/stores/reference')
+    const { createReferenceAnalysisRun, completeReferenceAnalysisRun, activateReferenceAnalysisRun } = await import(lifecyclePath) as typeof import('../../src/lib/reference-analysis/lifecycle')
+    const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+    const referenceId = await useReferenceStore.getState().addReference({ projectId, title: '值夜人的资料', type: 'story', author: '', note: '', url: '' })
+    const sourceText = '第二章的钥匙一直在阿澄手里。'
+    const run = await createReferenceAnalysisRun({ referenceId, depth: 'deep', sourceFilename: '原稿.txt', fileHash: 'a'.repeat(64),
+      totalChars: sourceText.length, expectedChunks: 1, sourceKind: 'own-work', usageScope: 'creative-reference', rightsConfirmed: true, sourceText })
+    const analysisRunId = run.id!
+    const chunkId = await db.referenceChunkAnalysis.add({ projectId, workId: run.workId, referenceId, analysisRunId, chunkIndex: 0,
+      narrativeStyle: narrative, characterCraft: craft, createdAt: Date.now() })
+    await completeReferenceAnalysisRun(analysisRunId, 1)
+    await activateReferenceAnalysisRun(analysisRunId)
+    return { referenceId, analysisRunId, chunkId }
+  }, { projectId, narrative, craft })
+  const { referenceId, analysisRunId } = source
+  await page.goto('./home/settings?project=' + projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  try {
+    const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    const confirm = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    const lane = (mode: 'summary' | 'characters') => ({ referenceId, analysisRunId, mode })
+    const start = async (mode: 'summary' | 'characters', requestKey: string) => {
+      const status = await invoke(client, 'document_reference_derived_status', lane(mode))
+      expect(status.state, JSON.stringify(status)).toBe('available')
+      expect(status.result?.input).toMatchObject({ active: true, referenceId, version: 1 })
+      return invoke(client, 'document_reference_derived_start', { ...lane(mode), requestKey,
+        inputHash: (status.result?.input as { inputHash: string }).inputHash })
+    }
+    const stale = await start('summary', 'reference-derived-stale-start')
+    expect(stale.state, JSON.stringify(stale)).toBe('awaiting_author')
+    await page.evaluate(async ({ chunkId, narrative }) => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      await db.referenceChunkAnalysis.update(chunkId, { narrativeStyle: narrative + ' 夜钟迟了一拍。' })
+    }, { chunkId: source.chunkId, narrative })
+    await confirm()
+    await waitForOperation(client, stale.operationId!, 'conflict', 12_000)
+    expect(calls).toBe(0)
+
+    const generated = await start('summary', 'reference-derived-summary-start')
+    expect(generated.state, JSON.stringify(generated)).toBe('awaiting_author')
+    await expect(dialog.getByText(new RegExp(model))).toBeVisible()
+    await confirm()
+    const summary = await waitForOperation(client, generated.operationId!, 'candidate_ready', 16_000)
+    const runId = summary.result!.runId as number
+    const candidateHash = summary.result!.candidateHash as string
+    expect(summary.result).toMatchObject({ analysisRunId, state: 'awaiting_confirmation', originals: [{ contentHash: expect.stringMatching(/^[a-f0-9]{64}$/),
+      byteLength: expect.any(Number) }] })
+    const [{ contentHash }] = summary.result!.originals as { contentHash: string }[]
+    expect((await start('summary', 'reference-derived-block-duplicate')).state).toBe('conflict')
+    expect((await invoke(client, 'document_reference_derived_status', { ...lane('characters'), runId })).state).toBe('not_available')
+    const read = async (artifact: Record<string, unknown>, requestKey: string) => {
+      const requested = await invoke(client, 'document_reference_derived_read', { ...lane('summary'), runId, artifact, requestKey })
+      expect(requested.state).toBe('awaiting_author')
+      await confirm()
+      const disclosed = await waitForOperation(client, requested.operationId!, 'completed')
+      const file = disclosed.result?.attachment as McpTestAttachment
+      const bytes = await readMcpAttachment(client, file)
+      await invoke(client, 'attachment_release', { attachmentId: file.id })
+      return bytes.toString('utf8')
+    }
+    expect(await read({ kind: 'original', contentHash }, 'reference-derived-original')).toBe(responses[0])
+    expect(JSON.parse(await read({ kind: 'candidate', candidateHash }, 'reference-derived-candidate'))).toEqual(summaries)
+    const persisted = () => page.evaluate(async ({ referenceId, analysisRunId }) => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const [reference, version] = await Promise.all([db.references.get(referenceId), db.referenceAnalysisRuns.get(analysisRunId)])
+      return { versionSummary: version?.analysisSummary ?? null, activeSummary: reference?.analysisSummary ?? null,
+        versionCharacters: version?.mergedCharacters ?? null, activeCharacters: reference?.mergedCharacters ?? null }
+    }, { referenceId, analysisRunId })
+    expect(await persisted()).toMatchObject({ versionSummary: null, activeSummary: null })
+    const decision = { ...lane('summary'), runId, decision: { kind: 'adopt', candidateHash }, expectedLastSequence: summary.result!.lastSequence }
+    const adoption = await invoke(client, 'document_reference_derived_decide', { ...decision, requestKey: 'reference-derived-adoption' })
+    expect(adoption.state, JSON.stringify(adoption)).toBe('awaiting_author')
+    await expect(dialog.getByText(/用灯光和停顿给场景留出反应时间/)).toBeVisible()
+    await page.evaluate(async () => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const fail = (patch: Record<string, unknown>) => {
+        if (!patch.analysisSummary) return
+        db.references.hook('updating').unsubscribe(fail)
+        throw Error('Fixture refused the native active reference projection.')
+      }
+      db.references.hook('updating').subscribe(fail)
+    })
+    await confirm()
+    const interrupted = await waitForOperation(client, adoption.operationId!, 'needs_verification', 16_000)
+    expect(interrupted.result).toMatchObject({ runId, adoptionPending: true })
+    expect(await persisted()).toMatchObject({ versionSummary: JSON.stringify(summaries), activeSummary: null })
+    expect((await invoke(client, 'document_reference_derived_decide', { ...decision, expectedLastSequence: interrupted.result!.lastSequence,
+      requestKey: 'reference-derived-wrong-adoption' })).state).toBe('conflict')
+    const resumed = await invoke(client, 'document_reference_derived_decide', { ...decision, expectedLastSequence: interrupted.result!.lastSequence,
+      decision: { ...decision.decision, resumeOperationId: adoption.operationId }, requestKey: 'reference-derived-resume-adoption' })
+    expect(resumed.state, JSON.stringify(resumed)).toBe('awaiting_author')
+    await confirm()
+    const adopted = await waitForOperation(client, resumed.operationId!, 'committed', 16_000)
+    expect(adopted.result).toMatchObject({ runId, state: 'completed', receiptHash: expect.any(String) })
+    expect(await persisted()).toMatchObject({ versionSummary: JSON.stringify(summaries), activeSummary: JSON.stringify(summaries) })
+    await simulateMcpReplyLoss(page, resumed.operationId!)
+    expect((await waitForOperation(client, resumed.operationId!, 'committed')).result).toEqual(adopted.result)
+    expect((await waitForOperation(client, adoption.operationId!, 'committed')).result).toEqual(adopted.result)
+
+    const characterStart = await start('characters', 'reference-derived-character-start')
+    expect(characterStart.state, JSON.stringify(characterStart)).toBe('awaiting_author')
+    await confirm()
+    const character = await waitForOperation(client, characterStart.operationId!, 'candidate_ready', 16_000)
+    const reject = await invoke(client, 'document_reference_derived_decide', { ...lane('characters'), runId: character.result!.runId,
+      decision: { kind: 'reject', candidateHash: character.result!.candidateHash }, expectedLastSequence: character.result!.lastSequence,
+      requestKey: 'reference-derived-character-reject' })
+    expect(reject.state).toBe('awaiting_author')
+    await confirm()
+    const rejected = await waitForOperation(client, reject.operationId!, 'completed', 16_000)
+    expect(rejected.result?.state).toBe('cancelled')
+    await simulateMcpReplyLoss(page, reject.operationId!)
+    expect((await waitForOperation(client, reject.operationId!, 'completed')).result).toEqual(rejected.result)
+    expect(await persisted()).toMatchObject({ versionCharacters: null, activeCharacters: null })
+    expect(calls).toBe(2)
+  } finally { await client.close() }
+})
+
 test('MCP reads and controls a native product production without crossing into a second World', async ({ page }) => {
   test.setTimeout(120_000)
   await openHome(page)
