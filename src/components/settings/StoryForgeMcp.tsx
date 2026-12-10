@@ -716,6 +716,9 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_ttrpg_open_intent_clarify: '核对本人补充的行动意图、方法和后果对象',
   storyforge_ttrpg_open_intent_adopt: '核对准确行动建议并提交原生风险审查',
   storyforge_ttrpg_open_risk_decide: '以本人席位确认或拒绝跑团风险',
+  storyforge_ttrpg_open_private_choice_preview: '核对保密裁定中可告知的代价',
+  storyforge_ttrpg_open_private_choice_disclose: '向有权选择的角色告知必要代价',
+  storyforge_ttrpg_open_consequence_choose: '以获准真人席位确认本次行动后果',
   storyforge_ttrpg_open_settle: '按当前原生规则继续结算跑团行动',
   storyforge_ttrpg_open_host_narrate: '核对真人主持叙述与实际听众',
   storyforge_ttrpg_open_kp_generate: '确认由 AI KP 起草本次行动的叙述',
@@ -3197,6 +3200,9 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
                 ? (zh ? '安全暂停冒险' : 'Pause play for safety') : (zh ? '恢复冒险' : 'Resume play'))
             : approval.ttrpgOpen.part === 'settle' ? (zh ? '继续已获确认的行动' : 'Continue the approved action')
             : approval.ttrpgOpen.part === 'risk-decision' ? (zh ? '此席位有权决定的风险' : 'Risk decision for this seat')
+            : approval.ttrpgOpen.part === 'private-choice-preview' ? (zh ? '核对可告知的代价' : 'Review the necessary costs')
+            : approval.ttrpgOpen.part === 'private-choice-disclose' ? (zh ? '将必要代价告知受影响角色' : 'Disclose the necessary costs to the affected actor')
+            : approval.ttrpgOpen.part === 'consequence-choose' ? (zh ? '保存本人对行动后果的选择' : 'Save this seat’s consequence choice')
             : approval.ttrpgOpen.part === 'manual-catalog' ? (zh ? '玩家可见规则' : 'Player-visible rules')
             : approval.ttrpgOpen.part === 'manual-propose' ? (zh ? '提交至跑团风险审查' : 'Submit for native tabletop risk review')
             : approval.ttrpgOpen.part === 'manual-resume' ? (zh ? '继续原提案并进入风险审查' : 'Continue the original proposal to risk review')
@@ -3289,6 +3295,15 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         <p>{approval.ttrpgOpen.risk.decision === 'approve' ? (zh ? '确认风险' : 'Approve risk')
           : (zh ? '拒绝风险' : 'Reject risk')} · {approval.ttrpgOpen.risk.name} · {approval.ttrpgOpen.risk.rule}</p>
         <ul className="max-h-52 overflow-auto">{approval.ttrpgOpen.risk.lines.map((line, index) => <li key={index}>{line}</li>)}</ul>
+      </div>}
+      {approval.ttrpgOpen.consequenceChoice && <div className="max-h-52 space-y-1 overflow-auto">
+        <p>{approval.ttrpgOpen.consequenceChoice.actorName} · <code>{approval.ttrpgOpen.consequenceChoice.templateKey}</code></p>
+        {approval.ttrpgOpen.consequenceChoice.alternatives.map(option => <div key={option.alternativeKey}>
+          <p className="font-semibold">{option.title}
+            {option.alternativeKey === approval.ttrpgOpen?.consequenceChoice?.selectedAlternativeKey
+              && (zh ? '（本次选择）' : ' (selected)')}</p>
+          <ul>{option.lines.map((line, index) => <li key={index}>{line}</li>)}</ul>
+        </div>)}
       </div>}
       {approval.ttrpgOpen.part === 'settle' && approval.ttrpgOpen.nextStep &&
         <p>{zh ? '待结算步骤' : 'Pending step'} · {approval.ttrpgOpen.nextStep}</p>}

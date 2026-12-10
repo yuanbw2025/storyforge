@@ -578,10 +578,32 @@ export async function prepareTtrpgOpenTablePrivateChoiceV1(input: TtrpgOpenTable
   return { kind: prepared.body.kind,templateKey: prepared.body.templateKey,reviewHash: prepared.reviewHash,
     actorName: f.state.entities[prepared.body.actorKey]?.name ?? '行动者',alternatives: prepared.body.alternatives }
 }
-export async function discloseTtrpgOpenTablePrivateChoiceV1(input: TtrpgOpenTableInputV1 & { operationKey: string; kind: 'effect' | 'knowledge'; templateKey: string; reviewHash: string }) {
+type PrivateChoiceDisclosureInput = TtrpgOpenTableInputV1 & { operationKey: string; kind: 'effect' | 'knowledge'; templateKey: string; reviewHash: string }
+type TableReceiptHead = { baseSequence: number; baseStateHash: string }
+
+export async function discloseTtrpgOpenTablePrivateChoiceV1(input: PrivateChoiceDisclosureInput, authority?: TableHeadAuthority) {
   const f = await humanHostTable(input)
-  const event = await discloseTtrpgOpenPrivateChoiceV1({ ...input,...await hostOperationCommand(input,f,`private-disclosure.${input.reviewHash}`) })
+  const command = await hostOperationCommand(input, f, `private-disclosure.${input.reviewHash}`)
+  verifyTableCommandHead(command, authority)
+  const event = await discloseTtrpgOpenPrivateChoiceV1({ ...input, ...command, assertCurrentCommit: authority?.assertCurrent })
   return { eventSequence: event.sequence,reviewHash: input.reviewHash }
+}
+
+export async function readTtrpgOpenTablePrivateChoiceReceiptV1(input: PrivateChoiceDisclosureInput & TableReceiptHead) {
+  const f = await humanHostTable(input)
+  const operation = f.runtime.openRun?.operations.find(row => row.operationKey === input.operationKey)
+  const saved = operation?.privateChoiceDisclosures?.find(row => row.reviewHash === input.reviewHash
+    && row.viewerKey === input.viewerKey && row.body.kind === input.kind && row.body.templateKey === input.templateKey
+    && row.sourceRef.sessionKey === f.runtime.sessionKey)
+  if (!operation || !saved) return undefined
+  await verifyTtrpgOpenPrivateChoiceHashesV1([operation])
+  const event = await db.productRuntimeEvents.where('[sessionId+sequence]').equals([input.sessionId, saved.sourceRef.sequence]).first()
+  if (event?.type !== 'ttrpg.open.choice.disclosed' || event.baseSequence !== input.baseSequence || event.baseStateHash !== input.baseStateHash) return undefined
+  const payload = JSON.parse(event.payloadJson)
+  if (payload.operationKey !== operation.operationKey || payload.frozenPlanHash !== operation.planHash
+    || payload.disclosure?.reviewHash !== saved.reviewHash || payload.disclosure?.viewerKey !== input.viewerKey) return undefined
+  return { sessionId: input.sessionId, operationKey: operation.operationKey, kind: input.kind, templateKey: input.templateKey,
+    reviewHash: saved.reviewHash, eventSequence: event.sequence }
 }
 
 type TableSeatRole = 'player' | 'host'
@@ -988,7 +1010,11 @@ export async function readTtrpgOpenTableRiskDecisionV1(input: RiskDecisionInput)
   return { sessionId: input.sessionId, operationKey: input.operationKey, actorKey: input.actorKey, riskHash: input.riskHash,
     decision: input.decision, eventSequence: recorded.sourceRef.sequence }
 }
-export async function chooseTtrpgOpenTableConsequenceV1(input: TtrpgOpenTableInputV1 & { operationKey: string; kind: 'effect' | 'knowledge'; templateKey: string; alternativeKey: string; riskHash: string; disclosureHash?: string }) {
+type TableConsequenceSelection = TtrpgOpenTableInputV1 & {
+  operationKey: string; kind: 'effect' | 'knowledge'; templateKey: string; alternativeKey: string; riskHash: string; disclosureHash?: string
+}
+
+export async function chooseTtrpgOpenTableConsequenceV1(input: TableConsequenceSelection, authority?: TableHeadAuthority) {
   const f = await humanDesk(input), operation = f.runtime.openRun?.operations.find(o => o.operationKey === input.operationKey)
   if (!operation || operation.riskHash !== input.riskHash || !operation.plan.requiredApprovals.some(a => a.actorKey === operation.plan.request.actorKey && a.allowedSeatKeys.includes(f.seat.seatKey))) throw new Error('当前选择无效、尚未公开，或不属于本人的确认范围')
   const recorded = input.kind === 'knowledge' ? operation.discoveryChoices?.find(c => c.templateKey === input.templateKey)?.alternativeKey : input.kind === 'effect' && operation.pendingChoice?.templateKey === input.templateKey ? operation.pendingChoice.selectedAlternativeKey : null
@@ -1000,8 +1026,31 @@ export async function chooseTtrpgOpenTableConsequenceV1(input: TtrpgOpenTableInp
     if (op?.operationKey !== input.operationKey || !choice?.canChoose || choice.disclosureHash !== input.disclosureHash || !choice.alternatives.some(a => a.alternativeKey === input.alternativeKey)) throw new Error('当前选择无效、尚未公开，或不属于本人的确认范围')
   }
   const command = await hostOperationCommand(input,f,input.kind === 'effect' ? 'effect-choice' : `knowledge-choice.${input.templateKey}`)
-  if (input.kind === 'knowledge') return selectTtrpgOpenDiscoveryEffectV1({ ...command, templateKey: input.templateKey, alternativeKey: input.alternativeKey, riskHash: input.riskHash, ...(input.disclosureHash !== undefined ? { disclosureHash: input.disclosureHash } : {}) })
-  return selectTtrpgOpenOperationEffectV1({ ...command, alternativeKey: input.alternativeKey, riskHash: input.riskHash, ...(input.disclosureHash !== undefined ? { disclosureHash: input.disclosureHash } : {}) })
+  verifyTableCommandHead(command, authority)
+  const selection = { ...command, alternativeKey: input.alternativeKey, riskHash: input.riskHash,
+    ...(input.disclosureHash !== undefined ? { disclosureHash: input.disclosureHash } : {}), assertCurrentCommit: authority?.assertCurrent }
+  if (input.kind === 'knowledge') return selectTtrpgOpenDiscoveryEffectV1({ ...selection, templateKey: input.templateKey })
+  return selectTtrpgOpenOperationEffectV1(selection)
+}
+
+export async function readTtrpgOpenTableConsequenceReceiptV1(input: TableConsequenceSelection & TableReceiptHead) {
+  const f = await humanDesk(input)
+  const operation = f.runtime.openRun?.operations.find(row => row.operationKey === input.operationKey && row.riskHash === input.riskHash)
+  if (!operation?.plan.requiredApprovals.some(row => row.actorKey === operation.plan.request.actorKey && row.allowedSeatKeys.includes(f.seat.seatKey))) return undefined
+  const selected = input.kind === 'knowledge'
+    ? operation.discoveryChoices?.find(row => row.templateKey === input.templateKey && row.alternativeKey === input.alternativeKey)?.selectionRef
+    : operation.pendingChoice?.templateKey === input.templateKey && operation.pendingChoice.selectedAlternativeKey === input.alternativeKey
+      ? operation.pendingChoice.selectionRef : null
+  if (selected?.sessionKey !== f.runtime.sessionKey) return undefined
+  const event = await db.productRuntimeEvents.where('[sessionId+sequence]').equals([input.sessionId, selected.sequence]).first()
+  if (event?.type !== 'ttrpg.open.intent.confirmed' || event.baseSequence !== input.baseSequence || event.baseStateHash !== input.baseStateHash) return undefined
+  const payload = JSON.parse(event.payloadJson)
+  if (payload.confirmationKind !== `${input.kind}-choice` || payload.frozenPlanHash !== operation.planHash
+    || payload.operationKey !== input.operationKey || payload.riskHash !== input.riskHash || payload.viewerKey !== input.viewerKey
+    || payload.approverSeatKey !== f.seat.seatKey || payload.alternativeKey !== input.alternativeKey || payload.disclosureHash !== input.disclosureHash
+    || (input.kind === 'knowledge' && payload.templateKey !== input.templateKey)) return undefined
+  return { sessionId: input.sessionId, operationKey: input.operationKey, kind: input.kind, templateKey: input.templateKey,
+    alternativeKey: input.alternativeKey, riskHash: input.riskHash, disclosureHash: input.disclosureHash ?? null, eventSequence: event.sequence }
 }
 export async function preauthorizeTtrpgOpenTableCompanionV1(input: TtrpgOpenTableInputV1 & { operationKey: string }) {
   const f = await humanTable(input), operation = f.runtime.openRun?.operations.find(o => o.operationKey === input.operationKey)

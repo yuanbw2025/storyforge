@@ -99,6 +99,7 @@ export interface McpReceipt {
   nativeImpactRegenerationDecision?: McpToolArguments['storyforge_work_impact_regeneration_decide']['decision']
   nativeChapterMemoryDecision?: 'adopt' | 'reject' | 'abandon'
   nativeTtrpgRisk?: { operationKey: string; actorKey: string; riskHash: string; decision: 'approve' | 'reject' }
+  nativeTtrpgChoice?: import('./ttrpg-open').McpTtrpgChoiceProof
   nativeTtrpgSettlement?: { operationKey: string; frozenPlanHash: string; baseSequence: number }
   nativeScreenplayRecoveryOperationId?: string
   nativeMotionRecoveryOperationId?: string

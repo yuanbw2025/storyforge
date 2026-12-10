@@ -27342,6 +27342,94 @@ test('MCP interprets an exact player input and only adopts it into native risk r
   } finally { await client.close() }
 })
 
+test('MCP discloses concealed tabletop costs before the authorized seat selects the consequence', async ({ page }) => {
+  test.setTimeout(110_000)
+  await page.addInitScript(() => localStorage.setItem('storyforge:ttrpg:open-preview:v1', '1'))
+  let modelCalls = 0
+  await page.route('**/chat/completions', async route => { modelCalls++; await route.abort('failed') })
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+    const { seedPrivateChoiceFixtureV1 } = await load<typeof import('../helpers/open-ttrpg-private-choice')>('/storyforge/tests/helpers/open-ttrpg-private-choice.ts')
+    const { readProductRuntimeState } = await load<typeof import('../../src/lib/product/runtime-core')>('/storyforge/src/lib/product/runtime-core.ts')
+    const { readTtrpgOpenTableV1 } = await load<typeof import('../../src/lib/ttrpg/open-table-service')>('/storyforge/src/lib/ttrpg/open-table-service.ts')
+    const { f, player, host, locator, command } = await seedPrivateChoiceFixtureV1({ humanGm: true, hidden: true })
+    const state = await readProductRuntimeState(f.sessionId)
+    return { projectId: f.scope.projectId, sessionId: f.sessionId, player: player.viewerKey, host: host.viewerKey,
+      locator, frozenPlanHash: command.frozenPlanHash, riskHash: (await readTtrpgOpenTableV1(player)).player!.operation!.riskHash,
+      resource: f.runtimePackage.ttrpg!.rulePack.content.resources[0].key, entities: state.entities }
+  })
+  await page.goto(`./home/settings?project=${fixture.projectId}`)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const confirm = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const head = async (role: 'host' | 'player') => {
+    const lobby = await invoke(client, 'ttrpg_open_table_catalog', { sessionId: fixture.sessionId })
+    expect(lobby.state).toBe('available')
+    return { sessionId: fixture.sessionId, viewerKey: fixture[role], role,
+      baseSequence: lobby.result?.baseSequence, baseStateHash: lobby.result?.baseStateHash }
+  }
+  const readState = () => page.evaluate(async sessionId => {
+    const path = '/storyforge/src/lib/product/runtime-core.ts'
+    return (await import(path) as typeof import('../../src/lib/product/runtime-core')).readProductRuntimeState(sessionId)
+  }, fixture.sessionId)
+  try {
+    const player = { ...await head('player'), ...fixture.locator, riskHash: fixture.riskHash, alternativeKey: 'large' }
+    const host = { ...await head('host'), ...fixture.locator }
+    expect((await invoke(client, 'ttrpg_open_private_choice_preview', {
+      ...await head('player'), ...fixture.locator, requestKey: 'wrong-human-seat-for-concealed-costs',
+    })).state).toBe('not_available')
+    expect((await invoke(client, 'ttrpg_open_consequence_choose', { ...player, requestKey: 'reject-blind-consequence' })).state).toBe('conflict')
+    const preview = await invoke(client, 'ttrpg_open_private_choice_preview', { ...host, requestKey: 'review-necessary-costs' })
+    expect(preview).toMatchObject({ state: 'awaiting_author' })
+    expect(preview.result).toBeUndefined()
+    await expect(dialog).toContainText('消耗 2')
+    await expect(dialog).not.toContainText('PRIVATE-GM')
+    await confirm()
+    const costs = await waitForOperation(client, preview.operationId!, 'completed')
+    expect(costs.result).toMatchObject({ reviewHash: expect.any(String), alternatives: [
+      { alternativeKey: 'small' }, { alternativeKey: 'large', lines: [expect.stringContaining('消耗 2')] },
+    ] })
+    expect(JSON.stringify(costs.result)).not.toMatch(/PRIVATE-GM|OTHER-PRIVATE-PROFILE|"dice"|"outcome"/)
+    const disclose = { ...host, reviewHash: costs.result?.reviewHash, requestKey: 'disclose-exact-necessary-costs' }
+    expect((await invoke(client, 'ttrpg_open_private_choice_disclose', { ...disclose, reviewHash: '0'.repeat(64),
+      requestKey: 'reject-changed-concealed-costs' })).state).toBe('conflict')
+    const disclosure = await invoke(client, 'ttrpg_open_private_choice_disclose', disclose)
+    expect(disclosure.state).toBe('awaiting_author')
+    await confirm()
+    const recorded = await waitForOperation(client, disclosure.operationId!, 'committed')
+    expect(recorded.result).toMatchObject({ ...fixture.locator, reviewHash: costs.result?.reviewHash, eventSequence: expect.any(Number) })
+    await simulateMcpReplyLoss(page, disclosure.operationId!)
+    expect((await waitForOperation(client, disclosure.operationId!, 'committed')).result).toEqual(recorded.result)
+    const choice = { ...player, ...await head('player'), disclosureHash: costs.result?.reviewHash }
+    expect((await invoke(client, 'ttrpg_open_consequence_choose', { ...choice, ...await head('host'),
+      requestKey: 'reject-host-substitution-for-consequence' })).state).toBe('conflict')
+    expect((await invoke(client, 'ttrpg_open_consequence_choose', { ...choice, disclosureHash: '0'.repeat(64),
+      requestKey: 'reject-unrelated-disclosure-hash' })).state).toBe('conflict')
+    const selection = await invoke(client, 'ttrpg_open_consequence_choose', { ...choice, requestKey: 'choose-exact-native-consequence' })
+    expect(selection.state).toBe('awaiting_author')
+    await expect(dialog).toContainText('本次选择')
+    await expect(dialog).toContainText('消耗 2')
+    await confirm()
+    const chosen = await waitForOperation(client, selection.operationId!, 'committed')
+    expect(chosen.result).toMatchObject({ ...fixture.locator, alternativeKey: 'large', riskHash: fixture.riskHash,
+      disclosureHash: costs.result?.reviewHash, eventSequence: expect.any(Number) })
+    await simulateMcpReplyLoss(page, selection.operationId!)
+    expect((await waitForOperation(client, selection.operationId!, 'committed')).result).toEqual(chosen.result)
+    expect((await readState()).entities).toEqual(fixture.entities)
+    const settle = await invoke(client, 'ttrpg_open_settle', { ...await head('player'), operationKey: fixture.locator.operationKey,
+      frozenPlanHash: fixture.frozenPlanHash, requestKey: 'apply-once-after-explicit-choice' })
+    expect(settle.state).toBe('awaiting_author')
+    await confirm()
+    await waitForOperation(client, settle.operationId!, 'committed')
+    const resource = `resource.${fixture.resource}`
+    const settled = await readState()
+    expect(Number(settled.entities.hero.attributes[resource])).toBe(Number(fixture.entities.hero.attributes[resource]) - 2)
+    expect((await waitForOperation(client, selection.operationId!, 'committed')).result).toEqual(chosen.result)
+    expect(modelCalls).toBe(0)
+  } finally { await client.close() }
+})
+
 test('MCP settles an authorized open tabletop check and resumes its original dice result after interruption', async ({ page }) => {
   test.setTimeout(150_000)
   await page.addInitScript(() => localStorage.setItem('storyforge:ttrpg:open-preview:v1', '1'))

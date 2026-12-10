@@ -21,6 +21,8 @@ import {
   readTtrpgOpenTableIntentAdmissionV1, readTtrpgOpenTableIntentAdoptionV1, readTtrpgOpenTableIntentOriginV1, readTtrpgOpenTableIntentReviewV2,
   clarifyTtrpgOpenTableCandidateV2, previewTtrpgOpenTableClarificationV1, readTtrpgOpenTableClarificationReceiptV1,
   type TtrpgOpenTableIntentOriginV1, type TtrpgOpenTableClarificationProofV1,
+  chooseTtrpgOpenTableConsequenceV1, discloseTtrpgOpenTablePrivateChoiceV1, prepareTtrpgOpenTablePrivateChoiceV1,
+  readTtrpgOpenTableConsequenceReceiptV1, readTtrpgOpenTablePrivateChoiceReceiptV1,
 } from '../ttrpg/open-table-service'
 import { readTtrpgOpenIntentCandidateV1 } from '../ttrpg/open-intent-candidate'
 import { TtrpgOpenReadConflictV1 } from '../ttrpg/open-read-conflict'
@@ -54,6 +56,9 @@ type IntentReview = McpToolArguments['storyforge_ttrpg_open_intent_review']
 type IntentAdopt = McpToolArguments['storyforge_ttrpg_open_intent_adopt']
 type IntentClarify = McpToolArguments['storyforge_ttrpg_open_intent_clarify']
 type RiskDecision = McpToolArguments['storyforge_ttrpg_open_risk_decide']
+type PrivateChoicePreview = McpToolArguments['storyforge_ttrpg_open_private_choice_preview']
+type PrivateChoiceDisclose = McpToolArguments['storyforge_ttrpg_open_private_choice_disclose']
+type ConsequenceSelection = McpToolArguments['storyforge_ttrpg_open_consequence_choose']
 type Settle = McpToolArguments['storyforge_ttrpg_open_settle']
 type Narrate = McpToolArguments['storyforge_ttrpg_open_host_narrate']
 type KpGenerate = McpToolArguments['storyforge_ttrpg_open_kp_generate']
@@ -64,6 +69,9 @@ type Finish = McpToolArguments['storyforge_ttrpg_open_finish_turn']
 type Safety = McpToolArguments['storyforge_ttrpg_open_safety_change']
 type RiskIdentity = Pick<RiskDecision, 'operationKey' | 'actorKey' | 'riskHash' | 'decision'>
 type SeatIdentity = Pick<TableRead, 'viewerKey' | 'role'>
+type ChoiceBinding = Pick<PrivateChoicePreview, 'operationKey' | 'kind' | 'templateKey' | 'baseSequence' | 'baseStateHash'>
+export type McpTtrpgChoiceProof = (ChoiceBinding & { action: 'disclose'; reviewHash: string })
+  | (ChoiceBinding & { action: 'choose'; alternativeKey: string; riskHash: string; disclosureHash?: string })
 const changed = () => new McpActionError('conflict', 'The open table changed. Read its current seat catalog before requesting a view.')
 
 export type TtrpgOpenReview = {
@@ -72,13 +80,17 @@ export type TtrpgOpenReview = {
   name: string
   viewerKey: string
   baseSequence: number
-  part: 'table' | 'claim-seat' | 'start' | 'continuation-options' | 'continuation-start' | 'stage-options' | 'stage-change' | 'discussion' | 'send' | 'manual-catalog' | 'manual-propose' | 'manual-resume' | 'intent-generate' | 'intent-review' | 'intent-clarify' | 'intent-adopt' | 'risk-decision' | 'settle' | 'host-narration' | 'kp-generate' | 'kp-adopt' | 'kp-response' | 'hosting' | 'finish-turn' | 'safety'
+  part: 'table' | 'claim-seat' | 'start' | 'continuation-options' | 'continuation-start' | 'stage-options' | 'stage-change' | 'discussion' | 'send' | 'manual-catalog' | 'manual-propose' | 'manual-resume' | 'intent-generate' | 'intent-review' | 'intent-clarify' | 'intent-adopt' | 'risk-decision' | 'private-choice-preview' | 'private-choice-disclose' | 'consequence-choose' | 'settle' | 'host-narration' | 'kp-generate' | 'kp-adopt' | 'kp-response' | 'hosting' | 'finish-turn' | 'safety'
   count?: number
   text?: string
   audience?: string
   question?: string
   action?: { label: string; target: string; bindings: object }
   risk?: { name: string; rule: string; decision: RiskDecision['decision']; lines: string[] }
+  consequenceChoice?: {
+    actorName: string; templateKey: string; alternatives: Array<{ alternativeKey: string; title: string; lines: string[] }>
+    selectedAlternativeKey?: string; reviewHash?: string; riskHash?: string
+  }
   nextStep?: string | null
   listeners?: string[]
   unknownCalls?: number
@@ -871,6 +883,65 @@ export async function decideMcpTtrpgRisk(owner: Owner, auth: McpAuthorization, i
   })
   const result = await recoverMcpTtrpgRiskDecision(await readAuthorizedWorkspace(auth), sessionId, input, identity)
   if (!result || result.eventSequence !== event.sequence) throw Error('The original tabletop risk decision could not be verified.')
+  return result
+}
+
+export async function previewMcpTtrpgPrivateChoice(owner: Owner, input: PrivateChoicePreview | PrivateChoiceDisclose) {
+  const { lobby, seat, nativeInput } = await readSeat(owner, input)
+  const { operationKey, kind, templateKey } = input
+  const projection = await nativeRead(() => prepareTtrpgOpenTablePrivateChoiceV1({ ...nativeInput, operationKey, kind, templateKey }))
+  await assertOpenViewCurrent(input, input.baseSequence)
+  const disclosing = 'reviewHash' in input
+  if (disclosing && projection.reviewHash !== input.reviewHash) throw changed()
+  const review: TtrpgOpenReview = { title: lobby.title, role: seat.role, name: seat.name, viewerKey: seat.viewerKey,
+    baseSequence: input.baseSequence, part: disclosing ? 'private-choice-disclose' : 'private-choice-preview',
+    consequenceChoice: projection }
+  return { review, projection }
+}
+
+export async function previewMcpTtrpgConsequenceChoice(owner: Owner, input: ConsequenceSelection) {
+  const { review: base, operation } = await readMcpTtrpgOpenTable(owner, input)
+  const choice = operation?.risk.choices.find(item => item.kind === input.kind && item.templateKey === input.templateKey)
+  if (!operation || operation.operationKey !== input.operationKey || operation.riskHash !== input.riskHash
+    || !choice?.canChoose || choice.disclosureHash !== input.disclosureHash
+    || !choice.alternatives.some(item => item.alternativeKey === input.alternativeKey)) throw changed()
+  const review: TtrpgOpenReview = { ...base, part: 'consequence-choose', consequenceChoice: {
+    actorName: operation.actorName, templateKey: choice.templateKey, alternatives: choice.alternatives,
+    selectedAlternativeKey: input.alternativeKey, reviewHash: choice.disclosureHash, riskHash: input.riskHash,
+  } }
+  return { review }
+}
+
+export function mcpTtrpgChoiceProof(input: PrivateChoiceDisclose | ConsequenceSelection): McpTtrpgChoiceProof {
+  const { operationKey, kind, templateKey, baseSequence, baseStateHash } = input
+  const binding = { operationKey, kind, templateKey, baseSequence, baseStateHash }
+  if ('reviewHash' in input) return { ...binding, action: 'disclose', reviewHash: input.reviewHash }
+  return { ...binding, action: 'choose', alternativeKey: input.alternativeKey, riskHash: input.riskHash,
+    ...(input.disclosureHash && { disclosureHash: input.disclosureHash }) }
+}
+
+export async function recoverMcpTtrpgChoice(owner: Owner, sessionId: number, seat: SeatIdentity, proof: McpTtrpgChoiceProof) {
+  const lobby = await listMcpTtrpgOpenSeats(owner, sessionId)
+  if (!lobby.seats.some(row => row.role === seat.role && row.viewerKey === seat.viewerKey && row.human && row.claimed)) throw mcpUnavailable()
+  const base = { scope: owner.scope, sessionId, viewerKey: seat.viewerKey }
+  return proof.action === 'disclose'
+    ? nativeRead(() => readTtrpgOpenTablePrivateChoiceReceiptV1({ ...base, ...proof }))
+    : nativeRead(() => readTtrpgOpenTableConsequenceReceiptV1({ ...base, ...proof }))
+}
+
+export async function saveMcpTtrpgChoice(owner: Owner, auth: McpAuthorization, input: PrivateChoiceDisclose | ConsequenceSelection, approved: TtrpgOpenReview) {
+  const { sessionId, viewerKey, baseSequence, baseStateHash } = input
+  const disclosing = 'reviewHash' in input
+  const { review } = disclosing ? await previewMcpTtrpgPrivateChoice(owner, input) : await previewMcpTtrpgConsequenceChoice(owner, input)
+  if (canonicalStringify(review) !== canonicalStringify(approved)) throw changed()
+  const authority = { expectedHead: { sequence: baseSequence, stateHash: baseStateHash }, assertCurrent: tabletopCommitAuthority(owner, auth, sessionId) }
+  const eventSequence = await nativeRead(async () => {
+    if (disclosing) return (await discloseTtrpgOpenTablePrivateChoiceV1({ scope: owner.scope, ...input }, authority)).eventSequence
+    return (await chooseTtrpgOpenTableConsequenceV1({ scope: owner.scope, ...input }, authority)).sequence
+  })
+  const result = await recoverMcpTtrpgChoice(await readAuthorizedWorkspace(auth), sessionId,
+    { viewerKey, role: input.role }, mcpTtrpgChoiceProof(input))
+  if (!result || result.eventSequence !== eventSequence) throw new Error('The original tabletop choice event could not be verified.')
   return result
 }
 

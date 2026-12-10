@@ -1520,6 +1520,11 @@ export interface McpToolArguments {
   storyforge_ttrpg_open_intent_adopt: McpToolArguments['storyforge_ttrpg_open_intent_review'] & { clarificationHash?: string }
   storyforge_ttrpg_open_risk_decide: McpToolArguments['storyforge_ttrpg_open_table_read'] & {
     operationKey: string; actorKey: string; riskHash: string; decision: 'approve' | 'reject' }
+  storyforge_ttrpg_open_private_choice_preview: McpToolArguments['storyforge_ttrpg_open_table_read'] & {
+    operationKey: string; kind: 'effect' | 'knowledge'; templateKey: string }
+  storyforge_ttrpg_open_private_choice_disclose: McpToolArguments['storyforge_ttrpg_open_private_choice_preview'] & { reviewHash: string }
+  storyforge_ttrpg_open_consequence_choose: McpToolArguments['storyforge_ttrpg_open_private_choice_preview'] & {
+    alternativeKey: string; riskHash: string; disclosureHash?: string }
   storyforge_ttrpg_open_settle: McpToolArguments['storyforge_ttrpg_open_table_read'] & { operationKey: string; frozenPlanHash: string }
   storyforge_ttrpg_open_host_narrate: Omit<McpToolArguments['storyforge_ttrpg_open_settle'], 'role'> & { text: string }
   storyforge_ttrpg_open_kp_generate: Omit<McpToolArguments['storyforge_ttrpg_open_settle'], 'role'> & { maximumCostUsd: number }
