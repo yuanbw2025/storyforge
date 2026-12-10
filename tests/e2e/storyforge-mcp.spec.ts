@@ -7833,8 +7833,58 @@ test('MCP changes native motion-drama prompt history and sends only the approved
     const exact = await generate('motion-prompt-dispatch-confirmed')
     expect(exact.state, JSON.stringify(exact)).toBe('awaiting_author')
     await expect(dialog.getByText(newerNote, { exact: true })).toBeVisible()
+    await page.evaluate(async () => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const interrupt = (_id: unknown, row: { type: string }) => {
+        if (row.type !== 'candidate.persisted') return
+        db.agentRunEvents.hook('creating').unsubscribe(interrupt)
+        throw Error('Fixture interrupted after saving the candidate checkpoint.')
+      }
+      db.agentRunEvents.hook('creating').subscribe(interrupt)
+    })
     await approve()
-    await waitForOperation(client, exact.operationId!, 'candidate_ready', 12_000)
+    await waitForOperation(client, exact.operationId!, 'needs_verification', 12_000)
+    expect(calls).toBe(1)
+    const current = await invoke(client, 'motion_status')
+    const task = (current.result!.tasks as { id: number; status: string; canRecoverCandidate: boolean }[]).find(row => row.canRecoverCandidate)!
+    expect(task.status).toBe('paused')
+    const available = (await invoke(client, 'motion_task_get', { runId: task.id })).result!
+    const identity = { runId: task.id, generation: available.generation as number, lastSequence: available.lastSequence as number,
+      candidateHash: (available.candidate as { candidateHash: string }).candidateHash }
+    expect((await invoke(client, 'motion_task_recover', { ...identity, lastSequence: identity.lastSequence - 1,
+      requestKey: 'motion-candidate-wrong-prefix' })).state).toBe('conflict')
+    const recover = (requestKey: string) => invoke(client, 'motion_task_recover', { ...identity, requestKey })
+    const brokenRecovery = await recover('motion-candidate-recovery-rollback')
+    expect(brokenRecovery.state, JSON.stringify(brokenRecovery)).toBe('awaiting_author')
+    await page.evaluate(async () => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const interrupt = (_id: unknown, row: { payload: string }) => {
+        if (!row.payload.includes('motion-drama-candidate-recovery')) return
+        db.agentEvents.hook('creating').unsubscribe(interrupt)
+        throw Error('Fixture interrupted the candidate recovery receipt.')
+      }
+      db.agentEvents.hook('creating').subscribe(interrupt)
+    })
+    await approve()
+    await waitForOperation(client, brokenRecovery.operationId!, 'needs_verification', 12_000)
+    expect((await invoke(client, 'motion_task_get', { runId: task.id })).result).toMatchObject({ status: 'paused', lastSequence: identity.lastSequence, canRecoverCandidate: true })
+    const restoring = await recover('motion-candidate-recovery-confirmed')
+    expect(restoring.state, JSON.stringify(restoring)).toBe('awaiting_author')
+    await approve()
+    const recovered = await waitForOperation(client, restoring.operationId!, 'candidate_ready', 12_000)
+    expect(recovered.result).toMatchObject({ runId: identity.runId, generation: identity.generation, candidateHash: identity.candidateHash,
+      checkpointHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
+    expect(Number(recovered.result?.recoveredSequence)).toBeGreaterThan(identity.lastSequence)
+    await simulateMcpReplyLoss(page, restoring.operationId!)
+    expect((await waitForOperation(client, restoring.operationId!, 'candidate_ready', 12_000)).result).toEqual(recovered.result)
+    const candidate = await invoke(client, 'motion_candidate_read', { requestKey: 'motion-candidate-after-recovery',
+      runId: identity.runId, candidateHash: identity.candidateHash })
+    expect(candidate.state, JSON.stringify(candidate)).toBe('awaiting_author')
+    await approve()
+    const evidence = await waitForOperation(client, candidate.operationId!, 'completed', 12_000)
+    expect((await readAndReleaseMcpJson(client, evidence.result?.attachment as McpTestAttachment)).candidate.payload).toEqual(fixture.candidate)
     expect(calls).toBe(1)
   } finally { await client.close() }
 })

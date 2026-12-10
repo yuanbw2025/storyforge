@@ -1056,6 +1056,7 @@ export interface McpToolArguments {
     productionRevision: number; manifestHash: string; authorInstruction?: string }
   storyforge_motion_task_get: { runId: number }
   storyforge_motion_task_stop_waiting: RequestKey & { runId: number; generation: number; lastSequence: number }
+  storyforge_motion_task_recover: RequestKey & { runId: number; generation: number; lastSequence: number; candidateHash: string }
   storyforge_motion_candidate_read: RequestKey & { runId: number; candidateHash: string }
   storyforge_motion_response_read: RequestKey & { runId: number; expectedLastSequence: number; attempt: number }
   storyforge_motion_candidate_decide: McpToolArguments['storyforge_motion_candidate_read'] & { decision: 'adopt' | 'reject'; authorPayload?: string; recoverOperationId?: string }

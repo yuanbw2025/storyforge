@@ -1,3 +1,4 @@
+import Dexie, { type Transaction } from 'dexie'
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
 import { recordCreationModelRequestV1, recordCreationModelResponseV1, recordUnavailableCreationResponseV1 } from '../agent/run/creation-response-evidence'
 import { chat, resolveRequestConfig, type ChatResult } from '../ai/client'
@@ -9,12 +10,13 @@ import { db } from '../db/schema'
 import { assembleContext } from '../registry/assemble-context'
 import { createAgentSkillExecutionBindingV1 } from '../agent/execution-binding'
 import { getAgentSkillV1 } from '../agent/skill-registry'
-import { beginAgentRunRecoveryV1, completeAgentRunRecoveryV1, createAgentRunCheckpointV1, readLatestVerifiedAgentRunCheckpointV1 } from '../agent/run/checkpoint'
+import { createAgentRunCheckpointV1, readLatestVerifiedAgentRunCheckpointV1, resumeVerifiedAgentRunCheckpointInTransactionV1 } from '../agent/run/checkpoint'
 import { createContextManifestFromAssemblyV1 } from '../agent/run/context-manifest'
 import { appendAgentRunEventV1, createAgentRunV1, readAgentRunV1, type AgentRunSnapshotV1 } from '../agent/run/event-store'
 import { hashCanonicalValue } from '../agent/run/hash'
 import { parseAgentRunEventV1 } from '../agent/run/event-schema'
-import { agentRunScopeTransactionTablesV1, appendAgentRunEventWithSettlementInTransactionV1, readVerifiedAgentRunInTransactionV1, withAgentRunMutationLockV1 } from '../agent/run/event-store'
+import { agentRunScopeTransactionTablesV1, appendAgentRunEventWithSettlementInTransactionV1, appendPrivilegedAgentRunEventInTransactionV1,
+  readVerifiedAgentRunInTransactionV1, withAgentRunMutationLockV1 } from '../agent/run/event-store'
 import { createVerificationReceiptV1 } from '../agent/run/verification-receipt'
 import { readOwnedRows } from '../workspace/scope'
 import { appendAgentEvent, getOrCreateAgentConversation } from '../agent/conversations'
@@ -745,47 +747,91 @@ export async function listMotionMaterialTasks(scope: WorkspaceScope): Promise<Mo
   return tasks.sort((a, b) => b.id - a.id)
 }
 
+interface MotionCandidateRecoveryV1 {
+  version: 1
+  kind: 'motion-drama-candidate-recovery'
+  operationId: string
+  runId: number
+  generation: number
+  recoveredSequence: number
+  checkpointHash: string
+  candidateHash: string
+  stage: MotionDramaPromptStageV1
+}
+
+export async function readMotionCandidateRecoveryV1(scope: WorkspaceScope, runId: number, operationId: string) {
+  const snapshot = await readAgentRunV1(scope, runId)
+  const stage = taskStage(snapshot)
+  const events = await taskChannelEvents(scope)
+  for (const event of events) {
+    if (event.durableRunId !== runId || event.kind !== 'message' || event.role !== 'user') continue
+    let value: MotionCandidateRecoveryV1
+    try { value = JSON.parse(event.payload) } catch { continue }
+    if (value?.version !== 1 || value.kind !== 'motion-drama-candidate-recovery' || value.operationId !== operationId
+      || value.stage !== stage || value.runId !== runId || !/^[a-f0-9]{64}$/.test(value.checkpointHash)) continue
+    const recovered = snapshot.events.find(row => row.sequence === value.recoveredSequence)
+    if (recovered?.type === 'candidate.persisted' && recovered.generation === value.generation
+      && recovered.payload.candidateHash === value.candidateHash && recovered.payload.stepId === stepId(stage)
+      && snapshot.events.some(row => row.type === 'checkpoint.created' && row.generation === value.generation
+        && row.sequence < value.recoveredSequence && row.payload.checkpointHash === value.checkpointHash)) return value
+  }
+}
+
 /** Explicit, zero-model recovery of an already verified candidate checkpoint. */
-export async function recoverMotionDramaCandidateV1(scope: WorkspaceScope, runId: number, expected: { generation: number; lastSequence: number; candidateHash: string }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: MotionDramaProfessionalCandidateV1 }> {
+export async function recoverMotionDramaCandidateV1(scope: WorkspaceScope, runId: number,
+  expected: { generation: number; lastSequence: number; candidateHash: string },
+  authority?: { operationId: string; assertCommitAuthority: (transaction: Transaction) => Promise<void> },
+): Promise<{ snapshot: AgentRunSnapshotV1; candidate: MotionDramaProfessionalCandidateV1 }> {
   const captured = { scope: { ...scope }, runId, generation: expected.generation, lastSequence: expected.lastSequence, candidateHash: expected.candidateHash }
   if (!/^[a-f0-9]{64}$/.test(captured.candidateHash)) throw new Error('[motion-drama-task] 缺少准确候选 hash')
   const verified = await readLatestVerifiedAgentRunCheckpointV1(captured.scope, captured.runId)
   if (!verified) throw new Error('[motion-drama-task] 没有已保存的候选，不能通过恢复重新调用模型')
   const candidate = await parseCandidate(verified.resumePayload)
-  let snapshot = verified.snapshot
+  const snapshot = verified.snapshot
   const stage = taskStage(snapshot)
   const step = `motion-drama:${stage}`
   if (candidate.projectId !== captured.scope.projectId || candidate.worldId !== captured.scope.worldId || candidate.workId !== captured.scope.workId
     || candidate.stage !== stage || candidate.candidateHash !== captured.candidateHash || snapshot.projection.generation !== captured.generation) throw new Error('[motion-drama-task] 恢复候选或作用域已变化')
-  if (snapshot.projection.state === 'awaiting_confirmation' && snapshot.projection.steps[step]?.candidateHash === captured.candidateHash) return { snapshot, candidate }
+  if (!authority && snapshot.projection.state === 'awaiting_confirmation' && snapshot.projection.steps[step]?.candidateHash === captured.candidateHash) return { snapshot, candidate }
   if (snapshot.projection.lastSequence !== captured.lastSequence || !['running', 'paused', 'recovering'].includes(snapshot.projection.state)) throw new Error('[motion-drama-task] 任务已推进，请刷新恢复入口')
   await assertTaskHasNoFrozenAdoption(captured.scope, snapshot)
   await candidateFresh(captured.scope, candidate)
   const checkpointHash = verified.checkpoint.checkpointHash
-  if (snapshot.projection.state === 'paused' || snapshot.projection.state === 'recovering') {
-    const plan = await beginAgentRunRecoveryV1({ scope: captured.scope, runId: captured.runId, expectedLastSequence: snapshot.projection.lastSequence })
-    if (plan.checkpointHash !== checkpointHash) throw new Error('[motion-drama-task] 恢复检查点已变化')
-    snapshot = await completeAgentRunRecoveryV1({ scope: captured.scope, runId: captured.runId, checkpointHash, expectedLastSequence: plan.snapshot.projection.lastSequence })
-  }
-  const expectedSequence = snapshot.projection.lastSequence
   return withAgentRunMutationLockV1(captured.runId, () => db.transaction('rw', agentRunScopeTransactionTablesV1(captured.runId,
-    db.agentRuns, db.agentRunEvents, db.agentRunCheckpoints, db.agentConversations, db.agentEvents,
+    db.agentRuns, db.agentRunEvents, db.agentRunCheckpoints, db.agentRunArtifacts, db.agentConversations, db.agentEvents,
     db.adaptationProjects, db.adaptationSourceUnits, db.outlineNodes, db.chapters, db.storyCores,
     db.motionDramaProductions,
-  ), async () => {
-    const current = await readVerifiedAgentRunInTransactionV1(captured.scope, captured.runId)
+  ), async transaction => {
     const latestCheckpoint = await readLatestVerifiedAgentRunCheckpointV1(captured.scope, captured.runId)
-    if (taskStage(current) !== stage || current.projection.generation !== captured.generation || !latestCheckpoint || latestCheckpoint.checkpoint.checkpointHash !== checkpointHash) throw new Error('[motion-drama-task] 恢复依据已变化')
+    if (!latestCheckpoint || latestCheckpoint.checkpoint.checkpointHash !== checkpointHash) throw new Error('[motion-drama-task] 恢复依据已变化')
+    let current = latestCheckpoint.snapshot
+    if (taskStage(current) !== stage || current.projection.generation !== captured.generation) throw new Error('[motion-drama-task] 恢复依据已变化')
     taskWaitControl(current, await taskChannelEvents(captured.scope))
-    if (current.projection.state === 'awaiting_confirmation' && current.projection.steps[step]?.candidateHash === candidate.candidateHash) return { snapshot: current, candidate }
-    if (current.projection.lastSequence !== expectedSequence || current.projection.state !== 'running') throw new Error('[motion-drama-task] 恢复运行已被其它操作推进')
+    if (!authority && current.projection.state === 'awaiting_confirmation' && current.projection.steps[step]?.candidateHash === candidate.candidateHash) return { snapshot: current, candidate }
+    if (current.projection.lastSequence !== captured.lastSequence || !['running', 'paused', 'recovering'].includes(current.projection.state)) {
+      throw new Error('[motion-drama-task] 恢复运行已被其它操作推进')
+    }
     await assertTaskHasNoFrozenAdoption(captured.scope, current)
     await candidateFresh(captured.scope, candidate)
-    const activeStep = current.projection.steps[step]
-    if (!activeStep || activeStep.status !== 'running' || activeStep.candidateHash) throw new Error('[motion-drama-task] 岗位不是可恢复候选状态')
-    const event = parseAgentRunEventV1({ version: 1, runId: captured.runId, sequence: current.projection.lastSequence + 1,
-      generation: current.projection.generation, projectId: current.run.projectId, worldGroupId: current.run.worldGroupId ?? null,
-      contractHash: current.run.contractHash, type: 'candidate.persisted', createdAt: Date.now(), payload: { stepId: step, attempt: activeStep.attempt, candidateHash: candidate.candidateHash, requiresConfirmation: true } })
-    return { snapshot: await appendAgentRunEventWithSettlementInTransactionV1({ snapshot: current, event, scope: captured.scope, workspaceDirty: true }), candidate }
+    return Dexie.waitFor((async () => {
+      if (authority) await authority.assertCommitAuthority(transaction)
+      if (current.projection.state !== 'running') current = await resumeVerifiedAgentRunCheckpointInTransactionV1(latestCheckpoint, transaction)
+      const activeStep = current.projection.steps[step]
+      if (!activeStep || activeStep.status !== 'running' || activeStep.candidateHash) throw new Error('[motion-drama-task] 岗位不是可恢复候选状态')
+      const event = parseAgentRunEventV1({ version: 1, runId: captured.runId, sequence: current.projection.lastSequence + 1,
+        generation: current.projection.generation, projectId: current.run.projectId, worldGroupId: current.run.worldGroupId ?? null,
+        contractHash: current.run.contractHash, type: 'candidate.persisted', createdAt: Date.now(), payload: { stepId: step, attempt: activeStep.attempt, candidateHash: candidate.candidateHash, requiresConfirmation: true } })
+      const recovered = await appendPrivilegedAgentRunEventInTransactionV1(current, event, undefined, transaction)
+      if (authority) {
+        const conversation = await getOrCreateAgentConversation({ projectId: captured.scope.projectId, scope: captured.scope,
+          worldGroupId: null, purpose: 'motion-drama-tasks', title: '漫剧素材任务记录' }, transaction)
+        const payload: MotionCandidateRecoveryV1 = { version: 1, kind: 'motion-drama-candidate-recovery', operationId: authority.operationId,
+          runId: captured.runId, generation: captured.generation, recoveredSequence: event.sequence, checkpointHash, candidateHash: candidate.candidateHash, stage }
+        await appendAgentEvent({ projectId: captured.scope.projectId, conversationId: conversation.id!, scope: captured.scope, durableRunId: captured.runId,
+          kind: 'message', role: 'user', content: '作者从已保存的检查点恢复了候选。', payload }, transaction)
+        await authority.assertCommitAuthority(transaction)
+      }
+      return { snapshot: recovered, candidate }
+    })())
   }))
 }

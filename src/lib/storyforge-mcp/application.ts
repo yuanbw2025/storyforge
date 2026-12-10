@@ -3722,6 +3722,11 @@ export class McpApplication {
       const result = await recoverMcpMotionStop(await readAuthorizedWorkspace(this.auth), row.nativeRunId, row.id)
       if (result) return { state: 'completed', result, operationId: row.id }
     }
+    if (row.name === 'storyforge_motion_task_recover' && row.nativeRunId) {
+      const { readMcpMotionCandidateRecovery } = await import('./motion')
+      const result = await readMcpMotionCandidateRecovery(await readAuthorizedWorkspace(this.auth), row.nativeRunId, row.id)
+      if (result) return { state: 'candidate_ready', result, operationId: row.id }
+    }
     if (row.name === 'storyforge_motion_release_publish') {
       const { recoverMcpMotionRelease } = await import('./motion')
       const result = await recoverMcpMotionRelease(await readAuthorizedWorkspace(this.auth), row.id)
@@ -6174,6 +6179,12 @@ export class McpApplication {
       const { previewMcpMotionStop } = await import('./motion')
       const task = await previewMcpMotionStop(await readAuthorizedWorkspace(this.auth), command.args)
       pending.motion = { stage: 'stop-waiting', targets: [task.stage!, '#' + task.runId], episodeNumber: task.candidate?.episodeNumber }
+    }
+    if (command.name === 'storyforge_motion_task_recover') {
+      const { previewMcpMotionRecoveredCandidate } = await import('./motion')
+      const task = await previewMcpMotionRecoveredCandidate(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.motion = { stage: task.stage!, targets: ['#' + task.runId, '#' + task.lastSequence, command.args.candidateHash],
+        episodeNumber: task.candidate?.episodeNumber, manifestHash: task.candidate?.manifestHash }
     }
     if (command.name === 'storyforge_motion_candidate_decide') {
       const { previewMcpMotionDecision } = await import('./motion')
@@ -9895,6 +9906,10 @@ export class McpApplication {
     if (command.name === 'storyforge_motion_task_stop_waiting') {
       const { stopMcpMotionTask } = await import('./motion')
       return { state: 'completed', result: await stopMcpMotionTask(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_motion_task_recover') {
+      const { restoreMcpMotionCandidate } = await import('./motion')
+      return { state: 'candidate_ready', result: await restoreMcpMotionCandidate(owner, this.auth, command.args, row.id) }
     }
     if (command.name === 'storyforge_motion_candidate_read') {
       const { requireMcpMotionCandidate } = await import('./motion')

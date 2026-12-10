@@ -1,4 +1,4 @@
-import Dexie from 'dexie'
+import Dexie, { type Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { useBackupStore } from '../../stores/backup'
@@ -9,7 +9,7 @@ import { readAgentRunArtifactExactV1 } from '../memory/artifact-store'
 import { parseMotionDramaCandidatePayloadV1 } from '../motion-drama/contracts'
 import { motionInstructionDraftKeyV1, readMotionAuthorDraft } from '../motion-drama/author-drafts'
 import { adoptMotionDramaProfessionalCandidateV1, generateMotionDramaCandidateV1, listMotionMaterialTasks,
-  previewMotionDramaGenerationV1, readMotionDramaTaskV1, rejectMotionDramaProfessionalCandidateV1,
+  previewMotionDramaGenerationV1, readMotionCandidateRecoveryV1, readMotionDramaTaskV1, recoverMotionDramaCandidateV1, rejectMotionDramaProfessionalCandidateV1,
   stopWaitingMotionDramaTaskV1,
 } from '../motion-drama/durable-production'
 import { compileMotionDramaPromptPackV1, verifyMotionDramaPromptPackV1 } from '../motion-drama/prompt-pack'
@@ -21,7 +21,7 @@ import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertRecordInScope } from '../workspace/scope'
 import { readMcpAdaptation, readMcpAdaptationRoot } from './adaptation'
 import { readMcpSnapshotAuthorProof, writeMcpSnapshotEditReceipt } from './author-text'
-import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
+import { assertWorkspaceCommitAuthority, guardMcpTransaction, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
 import { assertMcpModelUnchanged, type captureMcpModel } from './model'
 
 type Owner = WorkspaceOwnershipResolution
@@ -33,6 +33,7 @@ type Response = McpToolArguments['storyforge_motion_response_read']
 type Compile = McpToolArguments['storyforge_motion_prompt_pack_compile']
 type Pack = Pick<McpToolArguments['storyforge_motion_prompt_pack_read'], 'packId' | 'contentHash'>
 type Stop = McpToolArguments['storyforge_motion_task_stop_waiting']
+type Recover = McpToolArguments['storyforge_motion_task_recover']
 type ReleasePreview = McpToolArguments['storyforge_motion_release_preview']
 type Publish = McpToolArguments['storyforge_motion_release_publish']
 
@@ -159,6 +160,35 @@ export async function stopMcpMotionTask(owner: Owner, auth: McpAuthorization, ar
   await stopWaitingMotionDramaTaskV1(owner.scope, args.runId, args, { operationId, assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   const outcome = await recoverMcpMotionStop(owner, args.runId, operationId)
   if (!outcome) throw Error('The native decision to stop waiting could not be verified.')
+  return outcome
+}
+
+export async function previewMcpMotionRecoveredCandidate(owner: Owner, args: Recover) {
+  const current = await nativeMotionTask(owner, args.runId)
+  if (!current.task.canRecoverCandidate || current.task.generation !== args.generation || current.task.lastSequence !== args.lastSequence
+    || current.candidate?.candidateHash !== args.candidateHash) {
+    throw new McpActionError('conflict', 'Read the original saved candidate, checkpoint and current run sequence before restoring it.')
+  }
+  return current.metadata
+}
+
+export async function readMcpMotionCandidateRecovery(owner: Owner, runId: number, operationId: string) {
+  await motionRoot(owner)
+  const receipt = await readMotionCandidateRecoveryV1(owner.scope, runId, operationId)
+  if (!receipt) return undefined
+  const { version: _version, kind: _kind, operationId: _operationId, ...output } = receipt
+  return output
+}
+
+export async function restoreMcpMotionCandidate(owner: Owner, auth: McpAuthorization, args: Recover, operationId: string) {
+  await previewMcpMotionRecoveredCandidate(owner, args)
+  const assertCommitAuthority = (transaction: Transaction) => {
+    guardMcpTransaction(auth, transaction)
+    return assertWorkspaceCommitAuthority(auth, transaction)
+  }
+  await recoverMotionDramaCandidateV1(owner.scope, args.runId, args, { operationId, assertCommitAuthority })
+  const outcome = await readMcpMotionCandidateRecovery(owner, args.runId, operationId)
+  if (!outcome || outcome.candidateHash !== args.candidateHash) throw Error('The native candidate recovery receipt could not be verified.')
   return outcome
 }
 
