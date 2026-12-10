@@ -6,7 +6,7 @@ import { verifyAcceptedProductBuildArtifactV1 } from '../product-production/arti
 import { readProductProductionDetailsV1 } from '../product-production/service'
 import { canonicalProductProductionJsonV2 } from '../product-production/hash'
 import { readAvgDraftV1 } from './draft-service'
-import { stageAvgAuthorArtifactV1 } from './author-artifacts'
+import { stageAvgAuthorArtifactV1, type AvgAuthorStageCommitAuthorityV1 } from './author-artifacts'
 import { avgSoundProductionExecutionReadyV1 } from './sound-production-brief'
 import { readAvgSoundProposalEvidenceV1 } from './sound-planning-evidence'
 import { validateAvgSoundPlanSemanticV1, type AvgSoundRoleProposalV1 } from './sound-role-proposal'
@@ -106,15 +106,15 @@ export async function stageAvgSoundPlanV1(input: { scope: WorkspaceScope; produc
     kind: 'narrative', payload: input.payload, declaration: input.declaration })
 }
 
-export async function stageAvgSoundReviewV1(input: { scope: WorkspaceScope; productionId: number; raw: Ref; processed?: Ref; report: AvgSoundReviewIssuesV3; declaration: string }) {
+export async function stageAvgSoundReviewV1(input: { scope: WorkspaceScope; productionId: number; raw: Ref; processed?: Ref; report: AvgSoundReviewIssuesV3; declaration: string }, commit?: AvgAuthorStageCommitAuthorityV1) {
   const s = await current(input, true), selected = await readAvgSoundCandidateV1(input)
   const key = selected.payload.requirement.template.requirementKey
   return stageAvgAuthorArtifactV1({ scope: s.scope, buildId: s.build.id, expectedBuildRevision: s.build.stateRevision,
     controlEpoch: s.build.controlEpoch, taskKey: `avg.author.sound-review.${key}`, artifactKey: `avg.review.audio.${key}`,
-    kind: 'quality-report', payload: input.report, declaration: input.declaration })
+    kind: 'quality-report', payload: input.report, declaration: input.declaration }, commit)
 }
 
-export async function stageAvgSoundChoiceV1(input: { scope: WorkspaceScope; productionId: number; raw: Ref; processed?: Ref; declaration: string }) {
+export async function stageAvgSoundChoiceV1(input: { scope: WorkspaceScope; productionId: number; raw: Ref; processed?: Ref; declaration: string }, commit?: AvgAuthorStageCommitAuthorityV1) {
   const s = await current(input, true), selected = await readAvgSoundCandidateV1(input)
   const key = selected.payload.requirement.template.requirementKey
   const reviews = await db.productBuildArtifacts.where('[buildId+artifactKey]').equals([s.build.id, `avg.review.audio.${key}`]).filter(r => r.status === 'accepted').toArray()
@@ -132,5 +132,5 @@ export async function stageAvgSoundChoiceV1(input: { scope: WorkspaceScope; prod
     : { ...common, version: 1 }
   return stageAvgAuthorArtifactV1({ scope: s.scope, buildId: s.build.id, expectedBuildRevision: s.build.stateRevision,
     controlEpoch: s.build.controlEpoch, taskKey: `avg.author.sound-choice.${key}`, artifactKey: `avg.sound.choice.${key}`,
-    kind: 'presentation', payload, declaration: input.declaration })
+    kind: 'presentation', payload, declaration: input.declaration }, commit)
 }

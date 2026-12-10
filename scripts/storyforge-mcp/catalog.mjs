@@ -663,6 +663,7 @@ const motionProvider = z.enum(['seedance', 'runway', 'ltx', 'generic'])
 const motionRelease = { productionRevision: id, episodeNumbers: z.array(motionEpisode).min(1).max(200),
   providers: z.array(motionProvider).min(1).max(4), tier: z.enum(['prompt-only', 'reference-ready']), label: z.string().trim().min(1).max(200).optional() }
 const offset = z.number().int().min(0).max(Number.MAX_SAFE_INTEGER).optional()
+const avgMediaCandidate = z.strictObject({ artifactKey: z.string().min(1).max(240), version: id, contentHash: hash })
 const workshopCatalogQuery = { query: z.string().max(500).optional(), kind: z.enum(['feature', 'content', 'bundle']).optional(), offset }
 const workshopCatalogAddress = z.string().trim().min(1).max(2048)
 const workshopPluginId = z.string().max(120).regex(/^[a-z][a-z0-9-]*(?:\.[a-z][a-z0-9-]*)+$/)
@@ -3195,8 +3196,13 @@ const registry = Object.freeze({
     { productionId: id, buildId: id, offset }, { readOnlyHint: true }),
   storyforge_avg_authoring_media_candidate_read: tool(workspace, 'Disclose an exact native AVG media candidate file',
     'Ask the author to share the exact raw or processed file for review. StoryForge verifies the original producer and file bytes, with no generation or adoption.',
+    { requestKey, productionId: id, buildId: id, expectedBuildRevision: offset.unwrap(), planHash: hash, ...avgMediaCandidate.shape }, { readOnlyHint: true }),
+  storyforge_avg_authoring_media_candidate_stage: tool(author, 'Stage a native AVG media review or selection for adoption',
+    'Ask the author to confirm their observations or a selection supported by the adopted review. Use the exact raw file and its processed version where the native plan requires it. StoryForge saves a pending candidate for separate adoption.',
     { requestKey, productionId: id, buildId: id, expectedBuildRevision: offset.unwrap(), planHash: hash,
-      artifactKey: z.string().min(1).max(240), version: id, contentHash: hash }, { readOnlyHint: true }),
+      raw: avgMediaCandidate, processed: avgMediaCandidate.optional(), declaration: z.string().trim().min(1).max(2000),
+      change: z.discriminatedUnion('kind', [z.strictObject({ kind: z.literal('choice') }),
+        z.strictObject({ kind: z.literal('review'), report: z.record(z.string(), z.json()) })]) }),
   storyforge_avg_authoring_assembly_prepare: tool(author, 'Prepare a native AVG workbench production Brief',
     'Confirm the exact saved workbench configuration and world, then prepare the native Brief and SourcePlan for a separate author start decision.',
     { requestKey, expectedRevision: hash }, { destructiveHint: false }),
@@ -3207,7 +3213,7 @@ const registry = Object.freeze({
     'Confirm the exact native AVG draft, Brief and SourcePlan. StoryForge creates the authorized Build and prepares its plan for the workbench’s individual author inputs.',
     { requestKey, expectedRevision: hash, productionId: id, expectedStateRevision: z.number().int().nonnegative(), briefHash: hash, sourcePlanHash: hash }),
   storyforge_avg_authoring_assembly_inputs: tool(workspace, 'List native AVG workbench inputs and their current revisions',
-    'Read which saved system, dialogue and stage inputs the exact Build can stage, and the native identities of visible candidate and accepted versions.',
+    'Read the workbench’s system, dialogue, stage and media review or selection coordinates. Returns actual candidate and adopted versions from the selected Build.',
     { productionId: id, buildId: id }, { readOnlyHint: true }),
   storyforge_avg_authoring_assembly_input_stage: tool(author, 'Stage one saved native AVG workbench input',
     'Review one exact saved system, dialogue or stage input and its author declaration. The native result is a candidate awaiting a separate adoption decision.',

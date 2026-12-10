@@ -15,7 +15,7 @@ import { beginProductProductionEvolutionV1, readProductProductionDetailsV1, auth
 import { verifyStoredProductBuildPreview } from '../product-production/preview-manifest'
 import { runProductProductionSchedulerCycleV1, runProductProductionUntilBlockedV1, selectProductBuildCompatibilityBaselineV1,projectProductProductionSchedulerV1,projectProductProductionRecordedUsageV1 } from '../product-production/scheduler'
 import { createConfiguredProductProductionExecutorV1 } from '../product-production/production-executor'
-import { readAvgMediaChoicesForConfigurationV2, readAvgVoiceChoicesForConfigurationV3, stageAvgAuthorArtifactV1 } from './author-artifacts'
+import { readAvgMediaChoicesForConfigurationV2, readAvgVoiceChoicesForConfigurationV3, stageAvgAuthorArtifactV1, type AvgAuthorStageCommitAuthorityV1 } from './author-artifacts'
 import { assertAvgStoredAssemblyBriefV3, encodeAvgStoredAssemblyBriefV3 } from './voice-assembly-storage'
 import { AVG_VOICE_CAPABILITY_REQUIREMENT_KEY_V1, avgVoiceChoiceArtifactKeyV1, avgVoiceReviewArtifactKeyV1, avgVoiceAssemblyGateIdsV3 } from './voice-assembly-contract'
 import { assertAvgVoiceDraftV1, readAvgVoiceDraftV1, validateAvgVoiceDraftSourcesV1 } from './voice-draft-contract'
@@ -232,7 +232,7 @@ export async function keepAvgGeneratedSoundStageDraftV1(input: { scope: Workspac
 const sameSoundScope = (a: unknown, b: unknown) => canonicalProductProductionJsonV2(a) === canonicalProductProductionJsonV2(b)
 
 export async function stageAvgMediaChoiceV2(input: { scope: WorkspaceScope; productionId: number; requirementKey: string;
-  rawVersion: number; rawContentHash: string; declaration: string;processed?:{version:number;contentHash:string} }) {
+  rawVersion: number; rawContentHash: string; declaration: string;processed?:{version:number;contentHash:string} }, commit?: AvgAuthorStageCommitAuthorityV1) {
   const details = await readProductProductionDetailsV1(input.scope, input.productionId, ['avg'])
   const build = details.build, brief = details.executionBrief
   if (!build?.id || !brief) throw new Error('[avg-media] 当前版本不是已开始的图片批次')
@@ -250,17 +250,17 @@ export async function stageAvgMediaChoiceV2(input: { scope: WorkspaceScope; prod
     referenceOnly: r.consumer.domain === 'reference', declaration: input.declaration }
   const payload:AvgAuthorMediaChoice=processed?{...base,version:2,processed:{artifactKey:processed.row.artifactKey,version:processed.row.version,contentHash:processed.row.contentHash}}:{...base,version:1}
   return stageAvgAuthorArtifactV1({ scope: input.scope, buildId: build.id, expectedBuildRevision: build.stateRevision, controlEpoch: build.controlEpoch,
-    taskKey: `avg.author.media.${r.requirementKey}`, artifactKey: avgMediaChoiceArtifactKeyV1(r.requirementKey), kind: 'presentation', payload, declaration: input.declaration })
+    taskKey: `avg.author.media.${r.requirementKey}`, artifactKey: avgMediaChoiceArtifactKeyV1(r.requirementKey), kind: 'presentation', payload, declaration: input.declaration }, commit)
 }
 
-export async function stageAvgVisualReviewV1(input:{scope:WorkspaceScope;productionId:number;requirementKey:string;rawVersion:number;rawContentHash:string;report:AvgReviewIssuesV1;declaration:string}){
+export async function stageAvgVisualReviewV1(input:{scope:WorkspaceScope;productionId:number;requirementKey:string;rawVersion:number;rawContentHash:string;report:AvgReviewIssuesV1;declaration:string}, commit?: AvgAuthorStageCommitAuthorityV1){
   const details=await readProductProductionDetailsV1(input.scope,input.productionId,['avg']),build=details.build,brief=details.executionBrief
   if(!build?.id||!brief||input.report.targetKey!==input.requirementKey)throw new Error('[avg-review] 评审不属于当前批次或准确图片')
   const image=await readAvgImageConsumptionDefinitionV4({scope:input.scope,buildId:build.id,brief})
   if(!image.mediaBatch.visualReviewPolicy)throw new Error('[avg-review] 当前冻结批次没有作者视觉评审合同')
   await verifyAcceptedProductBuildArtifactV1({scope:input.scope,buildId:build.id,artifactKey:avgRawMediaArtifactKeyV1(input.requirementKey),version:input.rawVersion,contentHash:input.rawContentHash})
   return stageAvgAuthorArtifactV1({scope:input.scope,buildId:build.id,expectedBuildRevision:build.stateRevision,controlEpoch:build.controlEpoch,
-    taskKey:`avg.author.visual-review.${input.requirementKey}`,artifactKey:avgVisualReviewArtifactKeyV1(input.requirementKey),kind:'quality-report',payload:input.report,declaration:input.declaration})
+    taskKey:`avg.author.visual-review.${input.requirementKey}`,artifactKey:avgVisualReviewArtifactKeyV1(input.requirementKey),kind:'quality-report',payload:input.report,declaration:input.declaration}, commit)
 }
 
 export async function readAvgRawImageCandidateBytesV2(input: { scope: WorkspaceScope; productionId: number; requirementKey: string; version: number; contentHash: string }) {
@@ -513,17 +513,17 @@ export async function readAvgVoiceCandidateV3(input: Parameters<typeof readAvgRa
 }
 
 export async function stageAvgAudioReviewV3(input: { scope: WorkspaceScope; productionId: number; requirementKey: string;
-  rawVersion: number; rawContentHash: string; processed?: { version: number; contentHash: string }; report: AvgReviewIssuesV1; declaration: string }) {
+  rawVersion: number; rawContentHash: string; processed?: { version: number; contentHash: string }; report: AvgReviewIssuesV1; declaration: string }, commit?: AvgAuthorStageCommitAuthorityV1) {
   const selected = await readAvgVoiceCandidateV3({ ...input, version: input.rawVersion, contentHash: input.rawContentHash })
   const build = await db.productBuilds.get(selected.buildId)
   if (!build || build.controlEpoch !== selected.controlEpoch || input.report.targetKey !== input.requirementKey) throw new Error('[avg-voice] 审听目标或生产来源已变化')
   return stageAvgAuthorArtifactV1({ scope: input.scope, buildId: build.id!, expectedBuildRevision: build.stateRevision, controlEpoch: build.controlEpoch,
     taskKey: `avg.author.voice-review.${input.requirementKey}`, artifactKey: avgVoiceReviewArtifactKeyV1(input.requirementKey), kind: 'quality-report',
-    payload: input.report, declaration: input.declaration })
+    payload: input.report, declaration: input.declaration }, commit)
 }
 
 export async function stageAvgVoiceChoiceV3(input: { scope: WorkspaceScope; productionId: number; requirementKey: string;
-  rawVersion: number; rawContentHash: string; processed?: { version: number; contentHash: string }; declaration: string }) {
+  rawVersion: number; rawContentHash: string; processed?: { version: number; contentHash: string }; declaration: string }, commit?: AvgAuthorStageCommitAuthorityV1) {
   const selected = await readAvgVoiceCandidateV3({ ...input, version: input.rawVersion, contentHash: input.rawContentHash })
   const build = await db.productBuilds.get(selected.buildId), reviewKey = avgVoiceReviewArtifactKeyV1(input.requirementKey)
   if (!build || build.controlEpoch !== selected.controlEpoch) throw new Error('[avg-voice] 选择来源已变化')
@@ -539,7 +539,7 @@ export async function stageAvgVoiceChoiceV3(input: { scope: WorkspaceScope; prod
       contentHash: selected.processed.contentHash, recipeHash: selected.processing.receipt.recipeHash, receiptHash: selected.processing.receipt.receiptHash } }
     : { ...base, version: 1 }
   return stageAvgAuthorArtifactV1({ scope: input.scope, buildId: build.id!, expectedBuildRevision: build.stateRevision, controlEpoch: build.controlEpoch,
-    taskKey: `avg.author.voice-choice.${input.requirementKey}`, artifactKey: avgVoiceChoiceArtifactKeyV1(input.requirementKey), kind: 'presentation', payload, declaration: input.declaration })
+    taskKey: `avg.author.voice-choice.${input.requirementKey}`, artifactKey: avgVoiceChoiceArtifactKeyV1(input.requirementKey), kind: 'presentation', payload, declaration: input.declaration }, commit)
 }
 
 /** Produces an editable proposal after actual choices are adopted. Stage

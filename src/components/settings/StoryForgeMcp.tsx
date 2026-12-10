@@ -582,6 +582,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_avg_authoring_editor_save: '保存此 AVG 规则、对白和演出草稿',
   storyforge_avg_authoring_media_import: '导入此 AVG 作品的作者素材',
   storyforge_avg_authoring_media_read: '披露 AVG 作者素材原件',
+  storyforge_avg_authoring_media_candidate_read: '披露此 AVG 制作候选的原件',
+  storyforge_avg_authoring_media_candidate_stage: '保存此 AVG 媒资评审或选用候选',
   storyforge_avg_authoring_prototype_route_confirm: '确认已核对的 AVG 原型完整路线',
   storyforge_avg_authoring_prototype_media_verify: '实际解码此 AVG 原型的全部冻结媒资',
   storyforge_avg_authoring_assembly_prepare: '准备此 AVG 工作台制作方案',
@@ -2672,6 +2674,10 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {approval.avgAuthoring.artifact && <div>
         <p>Build #{approval.avgAuthoring.artifact.buildId} · {approval.avgAuthoring.artifact.artifactKey}{approval.avgAuthoring.artifact.version != null && ` v${approval.avgAuthoring.artifact.version}`}</p>
         <code className="text-xs">{approval.avgAuthoring.artifact.hash}</code>
+        {approval.avgAuthoring.artifact.mediaReview === 'visual' && <p>{zh ? '请核对这份记录是否准确反映你对原图、加工图和参考图的实际观察。'
+          : 'Confirm that this record reflects your actual observations of the original, processed and reference images.'}</p>}
+        {approval.avgAuthoring.artifact.mediaReview === 'audio' && <p>{zh ? '请核对这份记录是否准确反映你对所选准确音频的实际审听。'
+          : 'Confirm that this record reflects your actual listening observations of the selected audio.'}</p>}
         <p>{approval.avgAuthoring.artifact.declaration}</p>
         {approval.avgAuthoring.artifact.json && <pre className="whitespace-pre-wrap">{approval.avgAuthoring.artifact.json}</pre>}
       </div>}

@@ -17,6 +17,7 @@ type Read = McpToolArguments['storyforge_avg_authoring_assembly_candidate_read']
 type Adopt = McpToolArguments['storyforge_avg_authoring_assembly_candidate_adopt']
 
 const isInput = (key: string) => key === 'avg.system.plan' || key === 'avg.author.stage' || key.startsWith('avg.content.scene-script.')
+const isAuthorArtifact = (key: string) => isInput(key) || /^avg\.(review\.(visual|audio)|(media|voice|sound)\.choice)\./.test(key)
 const changed = () => new McpActionError('conflict', 'The native AVG Build, saved input, or selected candidate changed.')
 
 async function readInputPlan(owner: Owner, input: InputList) {
@@ -27,7 +28,7 @@ async function readInputPlan(owner: Owner, input: InputList) {
   const brief = workbench.details?.executionBrief
   if (!build || build.id !== input.buildId || !build.planHash || !brief || (!brief.avgAssembly && !brief.avgVisualPlanning && !brief.avgSoundPlanning)) throw mcpUnavailable()
   const plan = parseProductProductionPlanV3(build.planJson, brief, build.briefHash)
-  const keys = [...new Set(plan.tasks.filter(task => task.executionMode === 'human-import').flatMap(task => task.outputArtifactKeys.filter(isInput)))]
+  const keys = [...new Set(plan.tasks.filter(task => task.executionMode === 'human-import').flatMap(task => task.outputArtifactKeys.filter(isAuthorArtifact)))]
   return { current, build, keys, visible: workbench.artifacts.filter(row => keys.includes(row.artifactKey)) }
 }
 
@@ -37,7 +38,7 @@ async function candidateIdentity(row: ProductBuildArtifactRecordV1) {
     status: row.status, receiptHash: proof.receiptHash }
 }
 
-async function stageReceipt(row: ProductBuildArtifactRecordV1) {
+export async function readMcpAvgCandidateStageReceipt(row: ProductBuildArtifactRecordV1) {
   const { artifactKey, version, contentHash, candidateHash } = await candidateIdentity(row)
   return { buildId: row.buildId, artifactKey, version, contentHash, candidateHash }
 }
@@ -53,7 +54,7 @@ export async function listMcpAvgAssemblyInputs(owner: Owner, input: InputList) {
 
 export async function previewMcpAvgAssemblyInput(owner: Owner, input: Stage) {
   const { current, build, keys } = await readInputPlan(owner, input)
-  if (!keys.includes(input.artifactKey)) throw mcpUnavailable()
+  if (!isInput(input.artifactKey) || !keys.includes(input.artifactKey)) throw mcpUnavailable()
   if (current.summary.expectedRevision !== input.expectedRevision || build.stateRevision !== input.expectedBuildRevision || build.controlEpoch !== input.controlEpoch) throw changed()
   const { payload, draft } = await previewAvgWorkspaceInputV1({ scope: owner.scope, productionId: input.productionId,
     expectedDraftRevision: current.draft.revision, artifactKey: input.artifactKey })
@@ -71,7 +72,7 @@ export async function stageMcpAvgAssemblyInput(owner: Owner, auth: McpAuthorizat
   const actual = artifact.id === undefined ? undefined : await db.productBuildArtifacts.get(artifact.id)
   if (!actual || actual.contentHash !== expectedContentHash || actual.buildId !== input.buildId ||
     !await assertRecordInScope(owner.scope, 'productBuildArtifacts', actual, { owner: 'work' })) throw new Error('The native AVG candidate could not be verified.')
-  return stageReceipt(actual)
+  return readMcpAvgCandidateStageReceipt(actual)
 }
 
 export async function readMcpAvgAssemblyCandidate(owner: Owner, input: Read | Adopt) {
@@ -99,8 +100,8 @@ export async function recoverMcpAvgAssemblyStage(owner: Owner, productionId: num
   await requireOwnedAvgBuild(owner, productionId, buildId)
   const rows = await db.productBuildArtifacts.where('buildId').equals(buildId).filter(row => row.authorStageOperationId === operationId).limit(2).toArray()
   const [row] = rows
-  if (rows.length !== 1 || !isInput(row.artifactKey) || !await assertRecordInScope(owner.scope, 'productBuildArtifacts', row, { owner: 'work' })) return undefined
-  return stageReceipt(row)
+  if (rows.length !== 1 || !isAuthorArtifact(row.artifactKey) || !await assertRecordInScope(owner.scope, 'productBuildArtifacts', row, { owner: 'work' })) return undefined
+  return readMcpAvgCandidateStageReceipt(row)
 }
 
 export async function recoverMcpAvgAssemblyAdoption(owner: Owner, productionId: number, buildId: number, operationId: string) {
@@ -109,7 +110,7 @@ export async function recoverMcpAvgAssemblyAdoption(owner: Owner, productionId: 
   if (!command || command.type !== 'adopt-avg-artifact' || command.status !== 'succeeded' ||
     !await assertRecordInScope(owner.scope, 'productProductionCommands', command, { owner: 'work' })) return undefined
   const { artifactKey, version, buildNumber, contentHash, candidateHash, authorReceiptHash } = JSON.parse(command.resultJson)
-  if (buildNumber !== build.buildNumber || typeof artifactKey !== 'string' || !isInput(artifactKey) || !Number.isSafeInteger(version)) return undefined
+  if (buildNumber !== build.buildNumber || typeof artifactKey !== 'string' || !isAuthorArtifact(artifactKey) || !Number.isSafeInteger(version)) return undefined
   const row = await db.productBuildArtifacts.where('[buildId+artifactKey+version]').equals([buildId, artifactKey, version]).first()
   if (!row || row.contentHash !== contentHash || !await assertRecordInScope(owner.scope, 'productBuildArtifacts', row, { owner: 'work' })) return undefined
   const proof = await verifyAvgAuthorCandidateRecordV1(row)

@@ -21755,7 +21755,7 @@ test('MCP imports AVG media, plays the native workbench and saves the verified l
   } finally { await client.close() }
 })
 
-test('MCP discloses the original generated AVG candidate only after author confirmation', async ({ page }) => {
+test('MCP discloses the original generated AVG candidate only after author confirmation and uses native review and choice', async ({ page }) => {
   test.skip(process.env.VITE_STORYFORGE_AVG_MEDIA_PRODUCTION !== '1', 'The native image factory is disabled by default')
   await openHome(page)
   const png = await page.evaluate(() => {
@@ -21802,7 +21802,7 @@ test('MCP discloses the original generated AVG candidate only after author confi
         candidateVersion: candidate.version, candidateHash: JSON.parse(candidate.metadataJson).candidateHash })
     }
     await assembly.runAvgAssemblyV1({ scope, productionId })
-    return { scope, productionId, buildId: started.build!.id! }
+    return { scope, productionId, buildId: started.build!.id!, requirement: configuration.mediaBatch!.requirements[0] }
   })
   expect(requests).toBe(1)
   await page.goto(`./home/settings?project=${fixture.scope.projectId}`)
@@ -21833,6 +21833,42 @@ test('MCP discloses the original generated AVG candidate only after author confi
       blobContentHash: createHash('sha256').update(bytes).digest('hex') })
     expect(await readMcpAttachment(client, attachment)).toEqual(bytes)
     expect((await invoke(client, 'avg_authoring_media_candidate_list', build)).result).toEqual(list.result)
+    const approve = async (name: string, input: Record<string, unknown>, text: string, state: string) => {
+      const pending = await invoke(client, name, input)
+      expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+      await expect(dialog).toContainText(text)
+      await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+      return waitForOperation(client, pending.operationId!, state)
+    }
+    const stage = async () => ({ ...build, raw: candidate, planHash: list.result?.planHash,
+      expectedBuildRevision: (await invoke(client, 'avg_authoring_assembly_inputs', build)).result?.buildRevision,
+      declaration: '作者确认原创工程用图片及当前观察' })
+    expect((await invoke(client, 'avg_authoring_media_candidate_stage', { ...await stage(), requestKey: 'refuse-choosing-before-avg-native-review',
+      change: { kind: 'choice' } })).state).toBe('conflict')
+    const { avgVisualReviewFixture } = await import('../helpers/avg-visual-review-fixture')
+    const review = avgVisualReviewFixture(fixture.requirement, candidate.contentHash)
+    const observation = await approve('avg_authoring_media_candidate_stage', { ...await stage(), requestKey: 'stage-authored-avg-native-visual-observation',
+      change: { kind: 'review', report: review } }, '实际观察', 'candidate_ready')
+    expect(observation.result).toMatchObject({ artifactKey: 'avg.review.visual.desk.background', version: 1 })
+    await simulateMcpReplyLoss(page, observation.operationId!)
+    expect((await waitForOperation(client, observation.operationId!, 'candidate_ready')).result).toEqual(observation.result)
+    const coordinate = (row: ToolResponse) => ({ artifactKey: row.result?.artifactKey, version: row.result?.version, candidateHash: row.result?.candidateHash })
+    const reviewOriginal = await approve('avg_authoring_assembly_candidate_read', { ...build, ...coordinate(observation),
+      requestKey: 'disclose-original-avg-native-visual-observation' }, 'avg.review.visual.desk.background', 'completed')
+    expect(JSON.parse((await readMcpAttachment(client, reviewOriginal.result?.attachment as McpTestAttachment)).toString())).toEqual(review)
+    const adopt = async (row: ToolResponse, requestKey: string) => approve('avg_authoring_assembly_candidate_adopt', { ...build, ...coordinate(row),
+      expectedBuildRevision: (await stage()).expectedBuildRevision, requestKey }, String(row.result?.artifactKey), 'committed')
+    await adopt(observation, 'adopt-reviewed-native-avg-visual-observation')
+    const choice = await approve('avg_authoring_media_candidate_stage', { ...await stage(), requestKey: 'stage-exact-reviewed-image-for-avg-workbench',
+      change: { kind: 'choice' } }, candidate.contentHash, 'candidate_ready')
+    expect(choice.result).toMatchObject({ artifactKey: 'avg.media.choice.desk.background', version: 1 })
+    const adopted = await adopt(choice, 'adopt-the-exact-native-avg-image-choice')
+    expect(adopted.result).toMatchObject({ artifactKey: 'avg.media.choice.desk.background', authorReceiptHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
+    const finalInputs = await invoke(client, 'avg_authoring_assembly_inputs', build)
+    expect(finalInputs.result?.inputs).toEqual(expect.arrayContaining([
+      expect.objectContaining({ artifactKey: 'avg.review.visual.desk.background', accepted: expect.objectContaining({ contentHash: observation.result?.contentHash }) }),
+      expect.objectContaining({ artifactKey: 'avg.media.choice.desk.background', accepted: expect.objectContaining({ contentHash: choice.result?.contentHash }) }),
+    ]))
     expect(requests).toBe(1)
   } finally { await client.close() }
 })
