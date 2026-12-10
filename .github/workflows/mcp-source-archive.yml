@@ -43,6 +43,10 @@ jobs:
           source_root="$runner_path/Source code ZIP 源码"
           source_path="$source_root/${GITHUB_REPOSITORY##*/}-$GITHUB_SHA"
           mkdir -p "$evidence" "$source_root"
+          {
+            printf 'STORYFORGE_SOURCE_EVIDENCE=%s\n' "$evidence"
+            printf 'PLAYWRIGHT_BROWSERS_PATH=%s\n' "$runner_path/storyforge-chromium"
+          } >> "$GITHUB_ENV"
           source_url="https://codeload.github.com/$GITHUB_REPOSITORY/zip/$GITHUB_SHA"
           curl --fail --show-error --silent --location --retry 2 --max-time 480 "$source_url" -o "$archive"
           {
@@ -58,6 +62,13 @@ jobs:
           } | tee "$evidence/source.txt"
           if [ "$RUNNER_OS" = macOS ]; then
             ditto -x -k "$archive" "$source_root"
+          elif [ "$RUNNER_OS" = Windows ]; then
+            node --input-type=module - "$archive" "$source_root" <<'NODE'
+          import { execFileSync } from 'node:child_process'
+          import { join, resolve } from 'node:path'
+          const tar = join(process.env.SystemRoot, 'System32', 'tar.exe')
+          execFileSync(tar, ['-xf', resolve(process.argv[2]), '-C', resolve(process.argv[3])], { stdio: 'inherit' })
+          NODE
           else
             unzip -q "$archive" -d "$source_root"
           fi
@@ -66,11 +77,7 @@ jobs:
           test ! -e "$source_path/.git"
           test ! -e "$source_path/node_modules"
           printf 'git_checkout=absent\npreinstalled_dependencies=absent\n' >> "$evidence/source.txt"
-          {
-            printf 'STORYFORGE_ARCHIVE_SOURCE=%s\n' "$source_path"
-            printf 'STORYFORGE_SOURCE_EVIDENCE=%s\n' "$evidence"
-            printf 'PLAYWRIGHT_BROWSERS_PATH=%s\n' "$runner_path/storyforge-chromium"
-          } >> "$GITHUB_ENV"
+          printf 'STORYFORGE_ARCHIVE_SOURCE=%s\n' "$source_path" >> "$GITHUB_ENV"
       - name: Install clean archive dependencies and Chromium
         run: |
           cd "$STORYFORGE_ARCHIVE_SOURCE"
