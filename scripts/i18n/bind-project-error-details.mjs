@@ -11,11 +11,11 @@ const pathPattern = /^@(?:\[@\]|\[(?:\d+|[A-Za-z_]\w*)\]|\.[A-Za-z_]\w*)*$/
 /** Follow only diagnostic parameters whose complete uses end in a proven
  * ProjectCopyError wrapper. Comparisons, string methods, object/array escapes,
  * returns and unknown calls disqualify the parameter and its predecessors. */
-export function bindProjectErrorDetails(file, source, occurrences) {
+export function bindProjectErrorDetails(file, source, occurrences, options = {}) {
   const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true)
   if (tree.parseDiagnostics.length) throw Error('I18N_ERROR_DETAIL_SOURCE_SYNTAX')
   const errorBindings = new Map(collectProjectCopyBindings(tree).filter(b => b.kind === 'project-copy-error').map(b => [b.start, b]))
-  if (!errorBindings.size && !source.includes('ProjectCopyDiagnosticError')) return { source, bindings: [], helpers: [], paths: 0 }
+  if (!errorBindings.size && !source.includes('ProjectCopyDiagnosticError') && !options.resolveSink) return { source, bindings: [], helpers: [], paths: 0 }
   const checker = createSourceSymbolChecker(tree), candidates = new Map(), functions = new Map(), names = new Set(), ids = []
   const positions = new Map(occurrences.filter(o => ['string', 'template'].includes(o.kind) && /requires-/.test(o.binding)
     && (o.lookupKey || o.references?.length === 1 && o.references[0][0] === 'domain:project-source')).map(o => [o.start + ':' + o.end, o]))
@@ -125,6 +125,10 @@ export function bindProjectErrorDetails(file, source, occurrences) {
         expression = ref.parent.parent
         if (!frame(expression)) { item.invalid = true; continue }
       }
+      if (options.resolveSink?.(expression.parent, expression, checker)) {
+        item.terminal = true
+        continue
+      }
       const next = target(expression)
       if (!next) item.invalid = true
       else item.edges.push(next)
@@ -136,7 +140,7 @@ export function bindProjectErrorDetails(file, source, occurrences) {
     changed = false
     for (const item of safe) if (item.edges.some(next => !safe.has(next))) { safe.delete(item); changed = true }
   } while (changed)
-  const reachesError = new Set([...safe].filter(p => p.seed))
+  const reachesError = new Set([...safe].filter(p => p.seed || p.terminal))
   do {
     changed = false
     for (const item of safe) if (!reachesError.has(item) && item.edges.some(next => reachesError.has(next))) { reachesError.add(item); changed = true }

@@ -5,7 +5,7 @@ import { createSourceSymbolChecker } from './project-copy-bindings.mjs'
 /** Only reviewed diagnostic sinks. Resolving the import symbol prevents a
  * same-name local function from receiving tagged values in business logic. */
 const narrativeModules = new Set(['src/lib/narrative-domain/json', 'src/lib/world-engine/narrative-json'])
-export function bindProjectForwardedErrors(file, source, occurrences) {
+export function bindProjectForwardedErrors(file, source, occurrences, options = {}) {
   const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true)
   if (tree.parseDiagnostics.length) throw Error('I18N_FORWARDED_ERROR_SOURCE_SYNTAX')
   const checker = createSourceSymbolChecker(tree), names = new Set(), nodes = new Map()
@@ -29,6 +29,11 @@ export function bindProjectForwardedErrors(file, source, occurrences) {
   const localForwards = new Map(), usedForwards = new Set()
   function sink(call, argument) {
     if (!(ts.isCallExpression(call) || ts.isNewExpression(call)) || call.arguments?.some(ts.isSpreadElement)) return false
+    const native = options.resolveSink?.(call, argument, checker)
+    if (native) {
+      for (const parameter of native.parameters ?? []) if (parameter.type?.kind === ts.SyntaxKind.StringKeyword) usedForwards.add(parameter)
+      return true
+    }
     if (ts.isCallExpression(call) && ts.isIdentifier(call.expression) && call.arguments.length === 1 && call.arguments[0] === argument) {
       const forward = localForwards.get(checker.getSymbolAtLocation(call.expression))
       if (forward) { usedForwards.add(forward); return true }

@@ -108,10 +108,12 @@ export function plan(paths, exists = existsSync) {
   }
   if (paths.some(path => ['src/i18n/project-copy-value.ts', 'scripts/i18n/bind-project-error-details.mjs',
     'scripts/i18n/bind-project-error-details.test.mjs', 'scripts/i18n/bind-project-forwarded-errors.mjs',
-    'scripts/i18n/bind-project-forwarded-errors.test.mjs'].includes(path))) {
+    'scripts/i18n/bind-project-forwarded-errors.test.mjs', 'scripts/i18n/typed-diagnostic-sinks.mjs',
+    'scripts/i18n/typed-diagnostic-sinks.test.mjs'].includes(path))) {
     nodeTests.add('scripts/i18n/project-copy-error.test.mjs')
     nodeTests.add('scripts/i18n/bind-project-error-details.test.mjs')
     nodeTests.add('scripts/i18n/bind-project-forwarded-errors.test.mjs')
+    nodeTests.add('scripts/i18n/typed-diagnostic-sinks.test.mjs')
   }
   for (const path of nodeSources) {
     const sibling = path.replace(/(\.[cm]?js)$/, '.test$1')

@@ -59,10 +59,12 @@ test('master, help projection and native help controls retain the pure shared do
 })
 
 test('shared diagnostic values and their transformer retain the pure Node and non-escaping helper contracts', () => {
-  for (const file of ['src/i18n/project-copy-value.ts', 'scripts/i18n/bind-project-error-details.mjs', 'scripts/i18n/bind-project-error-details.test.mjs']) {
+  for (const file of ['src/i18n/project-copy-value.ts', 'scripts/i18n/bind-project-error-details.mjs', 'scripts/i18n/bind-project-error-details.test.mjs',
+    'scripts/i18n/typed-diagnostic-sinks.mjs', 'scripts/i18n/typed-diagnostic-sinks.test.mjs']) {
     const selected = plan([file], present)
     assert.ok(selected.nodeTests.includes('scripts/i18n/project-copy-error.test.mjs'), file)
     assert.ok(selected.nodeTests.includes('scripts/i18n/bind-project-error-details.test.mjs'), file)
+    assert.ok(selected.nodeTests.includes('scripts/i18n/typed-diagnostic-sinks.test.mjs'), file)
   }
 })
 
