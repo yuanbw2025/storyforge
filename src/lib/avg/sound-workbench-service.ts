@@ -94,7 +94,7 @@ export async function readAvgSoundProposalV1(input: { scope: WorkspaceScope; pro
 
 /** Existing author candidate/adoption chain, not a second write or inference
  * entry. The original task validates exact proposal inputs and author edits. */
-export async function stageAvgSoundPlanV1(input: { scope: WorkspaceScope; productionId: number; proposal: Ref; payload: unknown; declaration: string }) {
+export async function stageAvgSoundPlanV1(input: { scope: WorkspaceScope; productionId: number; proposal: Ref; payload: unknown; declaration: string }, commit?: AvgAuthorStageCommitAuthorityV1) {
   const s = await current(input, true)
   if (s.brief.avgSoundPlanning?.version !== 1) throw new Error('[avg-sound-repair] 本地返修不创建新声音策划采用')
   if (await db.productBuildArtifacts.where('[buildId+artifactKey]').equals([s.build.id, AVG_SOUND_COMPILED_KEY_V1]).filter(r => r.status === 'accepted').count()) {
@@ -103,7 +103,7 @@ export async function stageAvgSoundPlanV1(input: { scope: WorkspaceScope; produc
   await readAvgSoundProposalV1(input)
   return stageAvgAuthorArtifactV1({ scope: s.scope, buildId: s.build.id, expectedBuildRevision: s.build.stateRevision,
     controlEpoch: s.build.controlEpoch, taskKey: 'avg.author.sound-plan', artifactKey: AVG_SOUND_PLAN_KEY_V1,
-    kind: 'narrative', payload: input.payload, declaration: input.declaration })
+    kind: 'narrative', payload: input.payload, declaration: input.declaration }, commit)
 }
 
 export async function stageAvgSoundReviewV1(input: { scope: WorkspaceScope; productionId: number; raw: Ref; processed?: Ref; report: AvgSoundReviewIssuesV3; declaration: string }, commit?: AvgAuthorStageCommitAuthorityV1) {

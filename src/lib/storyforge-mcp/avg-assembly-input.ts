@@ -1,6 +1,7 @@
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { confirmAvgWorkspaceInputV1, previewAvgWorkspaceInputV1, readAvgAssemblyWorkspaceV1, stageAvgWorkspaceInputV1 } from '../avg/assembly-service'
 import { verifyAvgAuthorCandidateRecordV1 } from '../avg/author-artifacts'
+import { AVG_SOUND_PLAN_KEY_V1 } from '../avg/sound-production-plan'
 import { db } from '../db/schema'
 import { hashProductProductionValueV2 } from '../product-production/hash'
 import { parseProductProductionPlanV3 } from '../product-production/plan'
@@ -17,10 +18,11 @@ type Read = McpToolArguments['storyforge_avg_authoring_assembly_candidate_read']
 type Adopt = McpToolArguments['storyforge_avg_authoring_assembly_candidate_adopt']
 
 const isInput = (key: string) => key === 'avg.system.plan' || key === 'avg.author.stage' || key.startsWith('avg.content.scene-script.')
-const isAuthorArtifact = (key: string) => isInput(key) || /^avg\.(review\.(visual|audio)|(media|voice|sound)\.choice)\./.test(key)
+const isDesignInput = (key: string) => key === AVG_SOUND_PLAN_KEY_V1 || key === 'avg.media.visual-bible' || /^avg\.media\.(character|environment|prop)-brief\./.test(key)
+const isAuthorArtifact = (key: string) => isInput(key) || isDesignInput(key) || /^avg\.(review\.(visual|audio)|(media|voice|sound)\.choice)\./.test(key)
 const changed = () => new McpActionError('conflict', 'The native AVG Build, saved input, or selected candidate changed.')
 
-async function readInputPlan(owner: Owner, input: InputList) {
+export async function readMcpAvgAuthorPlan(owner: Owner, input: InputList) {
   const current = await readMcpAvgDraft(owner)
   if (current.draft.productionId !== input.productionId) throw mcpUnavailable()
   const workbench = await readAvgAssemblyWorkspaceV1(owner.scope, input.productionId)
@@ -28,8 +30,14 @@ async function readInputPlan(owner: Owner, input: InputList) {
   const brief = workbench.details?.executionBrief
   if (!build || build.id !== input.buildId || !build.planHash || !brief || (!brief.avgAssembly && !brief.avgVisualPlanning && !brief.avgSoundPlanning)) throw mcpUnavailable()
   const plan = parseProductProductionPlanV3(build.planJson, brief, build.briefHash)
-  const keys = [...new Set(plan.tasks.filter(task => task.executionMode === 'human-import').flatMap(task => task.outputArtifactKeys.filter(isAuthorArtifact)))]
-  return { current, build, keys, visible: workbench.artifacts.filter(row => keys.includes(row.artifactKey)) }
+  const authorTasks = plan.tasks.filter(task => task.executionMode === 'human-import')
+  const keys = [...new Set(authorTasks.flatMap(task => task.outputArtifactKeys.filter(isAuthorArtifact)))]
+  const targetByProposal = new Map(authorTasks.flatMap(task => {
+    const target = task.outputArtifactKeys.find(isDesignInput)
+    return target ? task.inputArtifactKeys.filter(key => key.startsWith('avg.proposal.')).map(key => [key, target] as const) : []
+  }))
+  const proposals = workbench.artifacts.filter(row => row.status === 'accepted' && targetByProposal.has(row.artifactKey))
+  return { current, build, brief, keys, targetByProposal, proposals, visible: workbench.artifacts.filter(row => keys.includes(row.artifactKey)) }
 }
 
 async function candidateIdentity(row: ProductBuildArtifactRecordV1) {
@@ -44,16 +52,18 @@ export async function readMcpAvgCandidateStageReceipt(row: ProductBuildArtifactR
 }
 
 export async function listMcpAvgAssemblyInputs(owner: Owner, input: InputList) {
-  const { build, keys, visible } = await readInputPlan(owner, input)
+  const { build, keys, visible, proposals, targetByProposal } = await readMcpAvgAuthorPlan(owner, input)
   const artifacts = await Promise.all(visible.map(candidateIdentity))
   return { productionId: input.productionId, buildId: input.buildId, buildRevision: build.stateRevision, controlEpoch: build.controlEpoch,
     planHash: build.planHash, inputs: keys.map(artifactKey => ({ artifactKey,
       pending: artifacts.find(row => row.artifactKey === artifactKey && row.status === 'pending') ?? null,
-      accepted: artifacts.find(row => row.artifactKey === artifactKey && row.status === 'accepted') ?? null })) }
+      accepted: artifacts.find(row => row.artifactKey === artifactKey && row.status === 'accepted') ?? null })),
+    proposals: proposals.map(row => ({ artifactKey: row.artifactKey, targetArtifactKey: targetByProposal.get(row.artifactKey),
+      version: row.version, contentHash: row.contentHash, producerReceiptHash: row.producerReceiptHash })) }
 }
 
 export async function previewMcpAvgAssemblyInput(owner: Owner, input: Stage) {
-  const { current, build, keys } = await readInputPlan(owner, input)
+  const { current, build, keys } = await readMcpAvgAuthorPlan(owner, input)
   if (!isInput(input.artifactKey) || !keys.includes(input.artifactKey)) throw mcpUnavailable()
   if (current.summary.expectedRevision !== input.expectedRevision || build.stateRevision !== input.expectedBuildRevision || build.controlEpoch !== input.controlEpoch) throw changed()
   const { payload, draft } = await previewAvgWorkspaceInputV1({ scope: owner.scope, productionId: input.productionId,
@@ -76,7 +86,7 @@ export async function stageMcpAvgAssemblyInput(owner: Owner, auth: McpAuthorizat
 }
 
 export async function readMcpAvgAssemblyCandidate(owner: Owner, input: Read | Adopt) {
-  const { current, build, visible } = await readInputPlan(owner, input)
+  const { current, build, visible } = await readMcpAvgAuthorPlan(owner, input)
   const adopt = 'expectedBuildRevision' in input
   if (adopt && build.stateRevision !== input.expectedBuildRevision) throw changed()
   const row = visible.find(candidate => candidate.artifactKey === input.artifactKey && candidate.version === input.version)

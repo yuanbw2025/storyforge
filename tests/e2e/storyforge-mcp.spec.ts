@@ -21815,6 +21815,7 @@ test('MCP imports AVG media, plays the native workbench and saves the verified l
 
 test('MCP prepares the native AVG professional visual Brief and consumer slots atomically', async ({ page }) => {
   test.skip(process.env.VITE_STORYFORGE_AVG_MEDIA_PRODUCTION !== '1' || process.env.VITE_STORYFORGE_AVG_VISUAL_PLANNING !== '1', 'The native professional visual workbench is disabled by default')
+  test.setTimeout(120_000)
   await openHome(page)
   let providerCalls = 0
   await page.route('https://apihub.agnes-ai.com/v1/**', route => { providerCalls += 1; return route.abort() })
@@ -21886,6 +21887,70 @@ test('MCP prepares the native AVG professional visual Brief and consumer slots a
     const item = configuration.systemPlan.inventory.items.find(row => row.key === fixture.itemKey)!
     expect(fixture.variantKey === null ? item.iconAssetKey : item.variants.find(row => row.key === fixture.variantKey)?.iconAssetKey).toBe(fixture.expectedAsset)
     expect((await production()).result).toMatchObject({ state: 'brief-ready', build: null })
+    expect(providerCalls).toBe(0)
+
+    const modelReplies: string[] = []
+    await page.route('https://apihub.agnes-ai.com/v1/chat/completions', async route => {
+      const request = route.request().postDataJSON() as { messages: Array<{ role: string; content: string }> }
+      const content = request.messages.find(message => message.role === 'user')!.content
+      const packet = JSON.parse(content.slice(content.indexOf('{'), content.lastIndexOf('}') + 1)) as {
+        schema: string; subjects: Array<{ subjectKey: string; subjectKind: string }>
+      }
+      expect(packet.schema).toBe('storyforge.avg.visual-planning-inputs')
+      const proposal = { schema: 'storyforge.avg.visual-bible', version: 1,
+        style: { medium: '二维插画', rendering: '清晰轮廓', palette: ['暖灰'], lighting: '左上柔光', composition: '原方案保留对白区' },
+        subjects: packet.subjects.map(subject => ({ subjectKey: subject.subjectKey, subjectKind: subject.subjectKind,
+          identityInvariants: ['保持确认的主体'], allowedChanges: ['调整光照'], forbiddenDepictions: ['画出新增剧情'] })),
+      }
+      const response = JSON.stringify(proposal, null, 2).replaceAll('\n', '\r\n')
+      modelReplies.push(response)
+      await route.fulfill({ json: { choices: [{ message: { role: 'assistant', content: response }, finish_reason: 'stop' }],
+        usage: { prompt_tokens: 200, completion_tokens: 200 } } })
+    })
+    const start = await approve('avg_authoring_assembly_start', { productionId: fixture.productionId,
+      expectedRevision: current.result?.expectedRevision, expectedStateRevision: (await production()).result?.stateRevision,
+      briefHash: prepared.result?.briefHash, sourcePlanHash: prepared.result?.sourcePlanHash, requestKey: 'start-native-avg-pro-visual-build' },
+    String(prepared.result?.sourcePlanHash), 'committed')
+    const build = { productionId: fixture.productionId, buildId: start.result?.buildId }
+    const inputs = () => invoke(client, 'avg_authoring_assembly_inputs', build)
+    const adopt = async (row: ToolResponse, requestKey: string) => approve('avg_authoring_assembly_candidate_adopt', { ...build,
+      expectedBuildRevision: (await inputs()).result?.buildRevision, artifactKey: row.result?.artifactKey, version: row.result?.version,
+      candidateHash: row.result?.candidateHash, requestKey }, String(row.result?.artifactKey), 'committed')
+    const draftRevision = (await invoke(client, 'avg_authoring_get')).result?.expectedRevision
+    const bound = (await inputs()).result?.inputs as Array<{ artifactKey: string }>
+    for (const [index, { artifactKey }] of bound.filter(row => row.artifactKey === 'avg.system.plan' || row.artifactKey.startsWith('avg.content.scene-script.')).entries()) {
+      const head = (await inputs()).result!
+      const staged = await approve('avg_authoring_assembly_input_stage', { ...build, expectedRevision: draftRevision, expectedBuildRevision: head.buildRevision,
+        controlEpoch: head.controlEpoch, artifactKey, declaration: '作者确认原创视觉策划工程夹具', requestKey: `stage-pro-visual-source-${index}` }, artifactKey, 'candidate_ready')
+      await adopt(staged, `adopt-pro-visual-source-${index}`)
+    }
+    await approve('product_production_run', { ...build, briefHash: prepared.result?.briefHash,
+      expectedStateRevision: (await production()).result?.stateRevision, requestKey: 'run-native-avg-visual-direction' }, 'agnes-image-2.1-flash', 'completed')
+    expect(modelReplies).toHaveLength(1)
+    const head = (await inputs()).result!
+    expect(head.proposals).toEqual([expect.objectContaining({ artifactKey: 'avg.proposal.visual-bible', targetArtifactKey: 'avg.media.visual-bible',
+      producerReceiptHash: expect.stringMatching(/^[a-f0-9]{64}$/) })])
+    const [{ artifactKey, contentHash, version }] = head.proposals as Array<{ artifactKey: string; contentHash: string; version: number }>
+    const coordinate = { ...build, artifactKey, contentHash, version }
+    const originalProposal = await approve('avg_authoring_design_proposal_read', { ...coordinate, requestKey: 'disclose-native-avg-visual-proposal' }, artifactKey, 'completed')
+    const design = JSON.parse((await readMcpAttachment(client, originalProposal.result?.attachment as McpTestAttachment)).toString('utf8')) as
+      { targetArtifactKey: string; payload: import('../../src/lib/avg/visual-planning-contract').AvgVisualBibleV1 }
+    expect(design.targetArtifactKey).toBe('avg.media.visual-bible')
+    const originalResponse = await approve('avg_authoring_design_proposal_read', { ...coordinate, file: 'raw-response',
+      requestKey: 'disclose-native-avg-visual-model-answer' }, artifactKey, 'completed')
+    expect((await readMcpAttachment(client, originalResponse.result?.attachment as McpTestAttachment)).toString('utf8')).toBe(modelReplies[0])
+    const formulation = '作者核定保留下方完整对白区'
+    const revised = { ...design.payload, style: { ...design.payload.style, composition: formulation } }
+    const staged = await approve('avg_authoring_design_proposal_stage', { ...coordinate, expectedBuildRevision: head.buildRevision,
+      requestKey: 'stage-author-revision-to-avg-visual-direction', payload: revised, declaration: '作者确认原方案用途与允许用作输入的参考' }, formulation, 'candidate_ready')
+    await simulateMcpReplyLoss(page, staged.operationId!)
+    expect((await waitForOperation(client, staged.operationId!, 'candidate_ready')).result).toEqual(staged.result)
+    await adopt(staged, 'adopt-author-revision-to-native-avg-visual-direction')
+    const afterAuth = (await inputs()).result!
+    expect(afterAuth.inputs).toEqual(expect.arrayContaining([expect.objectContaining({ artifactKey: 'avg.media.visual-bible',
+      accepted: expect.objectContaining({ contentHash: staged.result?.contentHash }) })]))
+    expect(afterAuth.proposals).toEqual(head.proposals)
+    expect(modelReplies).toHaveLength(1)
     expect(providerCalls).toBe(0)
   } finally { await client.close() }
 })

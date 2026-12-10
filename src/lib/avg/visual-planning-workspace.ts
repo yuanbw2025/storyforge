@@ -20,7 +20,7 @@ import { buildAvgVisualPlanningPlanV5 } from './visual-planning-plan-v5'
 import type { ProductProductionCapabilityBindingV1 } from '../product-production/scheduler'
 import { readProductProductionDetailsV1, stopProductProductionV1 } from '../product-production/service'
 import { parseProductProductionPlanV3 } from '../product-production/plan'
-import { stageAvgAuthorArtifactV1 } from './author-artifacts'
+import { stageAvgAuthorArtifactV1, type AvgAuthorStageCommitAuthorityV1 } from './author-artifacts'
 import { executeProductProductionCommand } from '../product-production/commands'
 import { avgText } from './protocol-validation'
 
@@ -193,16 +193,16 @@ async function selectedVisualProposal(input: VisualProposalSelectionV4,version:4
   await (version===5?readAvgVisualProposalEvidenceV5:readAvgVisualProposalEvidenceV4)(input.scope,row)
   return { details,build,task }
 }
-export async function stageAvgVisualPlanningAuthorInputV4(input: VisualProposalSelectionV4 & { payload: unknown; declaration: string }) {
-  return stageVisualAuthorInput(input,4)
+export async function stageAvgVisualPlanningAuthorInputV4(input: VisualProposalSelectionV4 & { payload: unknown; declaration: string }, commit?: AvgAuthorStageCommitAuthorityV1) {
+  return stageVisualAuthorInput(input,4,commit)
 }
-export function stageAvgVisualPlanningAuthorInputV5(input:Parameters<typeof stageAvgVisualPlanningAuthorInputV4>[0]){
-  return stageVisualAuthorInput(input,5)
+export function stageAvgVisualPlanningAuthorInputV5(input:Parameters<typeof stageAvgVisualPlanningAuthorInputV4>[0], commit?: AvgAuthorStageCommitAuthorityV1){
+  return stageVisualAuthorInput(input,5,commit)
 }
-async function stageVisualAuthorInput(input:Parameters<typeof stageAvgVisualPlanningAuthorInputV4>[0],version:4|5){
+async function stageVisualAuthorInput(input:Parameters<typeof stageAvgVisualPlanningAuthorInputV4>[0],version:4|5,commit?: AvgAuthorStageCommitAuthorityV1){
   const {build,task}=await selectedVisualProposal(input,version)
   return stageAvgAuthorArtifactV1({scope:input.scope,buildId:build.id!,expectedBuildRevision:build.stateRevision,controlEpoch:build.controlEpoch,
-    taskKey:task.taskKey,artifactKey:input.artifactKey,kind:'narrative',payload:input.payload,declaration:input.declaration})
+    taskKey:task.taskKey,artifactKey:input.artifactKey,kind:'narrative',payload:input.payload,declaration:input.declaration},commit)
 }
 
 /** Explicit batch refusal: record the exact proposal and author's reason in
