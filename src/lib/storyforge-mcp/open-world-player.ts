@@ -54,7 +54,7 @@ export async function readOpenWorldSession(owner: Owner, sessionId: number) {
   return { session, projection, runtime, legacy: head.state.openWorld }
 }
 
-function projectActionAvailability(projection: TextOpenWorldSessionProjectionV1) {
+export function projectActionAvailability(projection: TextOpenWorldSessionProjectionV1) {
   return createTextOpenWorldActionRegistryV1(projection.runtimePackage).project(deriveTextOpenWorldContextsV1(projection).action)
 }
 

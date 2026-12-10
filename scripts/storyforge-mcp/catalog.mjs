@@ -751,6 +751,15 @@ const appearanceChange = z.discriminatedUnion('setting', [
   z.strictObject({ setting: z.literal('editorTypography'), property: z.enum(['fontFamily', 'fontSize', 'lineHeight', 'paragraphSpacing']),
     value: z.string().max(150) }),
 ])
+const tutorialStepKey = z.string().min(1).max(160)
+const openWorldTutorialRead = { sessionId: id, help: z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('list'), offset }),
+  z.strictObject({ kind: z.literal('replay'), stepKey: tutorialStepKey }),
+]).optional() }
+const openWorldTutorialChange = { requestKey, sessionId: id, expectedRevision: hash, action: z.union([
+  z.enum(['pause', 'resume', 'reset']),
+  z.strictObject({ kind: z.enum(['complete', 'skip']), stepKey: tutorialStepKey, expectedStepHash: hash }),
+]) }
 
 /** @param {readonly string[]} scopes @param {string} title @param {string} description
  * @param {Record<string, import('zod').ZodType>} fields */
@@ -796,11 +805,11 @@ const registry = Object.freeze({
     'Select this built-in save’s verified statistics. The player writes the description in StoryForge and confirms disclosure to this client.',
     { requestKey, exampleId, sessionId: id, summaryHash: hash }, { readOnlyHint: true }),
   storyforge_device_example_tutorial_get: tool(examples, 'Read native tutorial progress for the built-in open world game',
-    'Read the local progress and automatic hint preference for the exact built-in save’s product.',
-    { exampleId, sessionId: id }, { readOnlyHint: true }),
+    'Read local progress, list the player’s visible help, or replay the original text for one visible step in the exact built-in save.',
+    { exampleId, ...openWorldTutorialRead }, { readOnlyHint: true }),
   storyforge_device_example_tutorial_change: tool(examples, 'Change the built-in open world tutorial settings',
-    'Ask the player to pause or resume automatic hints, or reset local tutorial progress for this product.',
-    { requestKey, exampleId, sessionId: id, expectedRevision: hash, action: z.enum(['pause', 'resume', 'reset']) },
+    'Ask the player to pause or resume automatic hints, reset progress, or acknowledge or skip an exact replayed step.',
+    { exampleId, ...openWorldTutorialChange },
     { destructiveHint: true }),
   storyforge_device_example_action: tool(examples, 'Perform one native action in the selected built-in game',
     'Ask the author to perform an available action at the inspected built-in save head. Submit the three notes in order for Tidemark’s revealed circuit puzzle.',
@@ -3429,11 +3438,11 @@ const registry = Object.freeze({
     'Select the verified statistics for one save. The player writes the description and confirms disclosure in StoryForge before the native JSON file is returned.',
     { requestKey, sessionId: id, summaryHash: hash }, { readOnlyHint: true }),
   storyforge_open_world_player_tutorial_get: tool(workspace, 'Read native open world tutorial progress',
-    'Read the selected save’s product-level tutorial progress from the current StoryForge window.',
-    { sessionId: id }, { readOnlyHint: true }),
+    'Read the selected save’s product-level progress, list the player’s visible help, or replay the original text for one visible step.',
+    openWorldTutorialRead, { readOnlyHint: true }),
   storyforge_open_world_player_tutorial_change: tool(author, 'Change the native open world tutorial settings',
-    'Ask the player to pause or resume automatic hints, or reset tutorial progress. Release and Build Preview preferences have separate revisions.',
-    { requestKey, sessionId: id, expectedRevision: hash, action: z.enum(['pause', 'resume', 'reset']) },
+    'Ask the player to pause or resume automatic hints, reset progress, or acknowledge or skip an exact replayed step. Release and Build Preview have separate progress.',
+    openWorldTutorialChange,
     { destructiveHint: true }),
   storyforge_open_world_player_pending: tool(workspace, 'Inspect the pending native text open world command',
     'Read the exact pending command and frozen save head. A read never settles the command.',

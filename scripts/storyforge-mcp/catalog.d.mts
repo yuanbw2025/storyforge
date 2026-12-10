@@ -1229,9 +1229,10 @@ export interface McpToolArguments {
   storyforge_open_world_player_view: { sessionId: number; view?: 'scene' | 'map' | 'quests' | 'character' | 'inventory' | 'economy' | 'combat' | 'world-record' | 'notifications' | 'versions' }
   storyforge_open_world_player_experience: { sessionId: number }
   storyforge_open_world_player_experience_feedback_export: RequestKey & McpToolArguments['storyforge_open_world_player_experience'] & { summaryHash: string }
-  storyforge_open_world_player_tutorial_get: { sessionId: number }
-  storyforge_open_world_player_tutorial_change: RequestKey & McpToolArguments['storyforge_open_world_player_tutorial_get'] & {
-    expectedRevision: string; action: 'pause' | 'resume' | 'reset' }
+  storyforge_open_world_player_tutorial_get: { sessionId: number;
+    help?: { kind: 'list'; offset?: number } | { kind: 'replay'; stepKey: string } }
+  storyforge_open_world_player_tutorial_change: RequestKey & { sessionId: number; expectedRevision: string;
+    action: 'pause' | 'resume' | 'reset' | { kind: 'complete' | 'skip'; stepKey: string; expectedStepHash: string } }
   storyforge_open_world_player_pending: { sessionId: number }
   storyforge_open_world_player_resume: RequestKey & RuntimeSaveHead & { sessionId: number; runtimeSourceHash: string; commandId: string; requestFingerprint: string }
   storyforge_open_world_player_head_inspect: { sessionId: number }

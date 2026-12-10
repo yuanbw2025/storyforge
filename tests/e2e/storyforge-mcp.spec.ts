@@ -1494,7 +1494,7 @@ test('MCP exports native open world experience feedback written by the local pla
   } finally { await client.close() }
 })
 
-test('MCP persists native open world tutorial settings without changing the preview channel', async ({ page }) => {
+test('MCP reads native open world help and persists tutorial choices without changing the preview channel', async ({ page }) => {
   test.setTimeout(65_000)
   await openHome(page)
   const fixture = await page.evaluate(async () => {
@@ -1506,8 +1506,12 @@ test('MCP persists native open world tutorial settings without changing the prev
     const { createTextOpenWorldVNextFixture } = await import(packagePath) as typeof import('../helpers/text-open-world-vnext-fixture')
     const { createTextOpenWorldPlayerTutorialStoreV1, TEXT_OPEN_WORLD_SYSTEM_TUTORIAL_STEPS_V1 } = await import(tutorialPath) as typeof import('../../src/lib/open-world/player-tutorials')
     const { verifyProductRuntimeSessionSourceV1 } = await import(sourcePath) as typeof import('../../src/lib/product-production/preview-source')
+    const world = createTextOpenWorldVNextFixture()
+    const presentation = world.modules.presentation.payload as { tutorials: import('../../src/lib/open-world/player-tutorials').TextOpenWorldAuthoredTutorialV1[] }
+    presentation.tutorials.push({ key: 'tutorial.ridge-return', triggerActionKey: 'action.travel-ridge-port',
+      targetUiKey: 'overlay.map', title: '回到盐港', body: '从断脊渠口返回盐港。' })
     const { scope, session } = await createGovernedTextOpenWorldSessionFixtureV1({ name: '游戏教程权限验收',
-      runtimeShape: 'vnext-only', textOpenWorldVNext: createTextOpenWorldVNextFixture() })
+      runtimeShape: 'vnext-only', textOpenWorldVNext: world })
     const { runtimePackage } = await verifyProductRuntimeSessionSourceV1({ scope, session })
     const productionKey = runtimePackage.definition.productKey
     createTextOpenWorldPlayerTutorialStoreV1({ productionKey, runtimeChannel: 'release' }).complete(TEXT_OPEN_WORLD_SYSTEM_TUTORIAL_STEPS_V1[0]!.key)
@@ -1520,7 +1524,9 @@ test('MCP persists native open world tutorial settings without changing the prev
   const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
   const confirm = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
   const read = () => invoke(client, 'open_world_player_tutorial_get', target)
-  const submit = (action: 'pause' | 'resume' | 'reset', expectedRevision: unknown, requestKey: string) => {
+  const replay = (stepKey: string) => invoke(client, 'open_world_player_tutorial_get', { ...target, help: { kind: 'replay', stepKey } })
+  const submit = (action: import('../../scripts/storyforge-mcp/catalog.mjs').McpToolArguments['storyforge_open_world_player_tutorial_change']['action'],
+    expectedRevision: unknown, requestKey: string) => {
     return invoke(client, 'open_world_player_tutorial_change', { ...target, action, expectedRevision, requestKey })
   }
   try {
@@ -1538,7 +1544,37 @@ test('MCP persists native open world tutorial settings without changing the prev
     await confirm()
     const resumed = await waitForOperation(client, resume.operationId!, 'committed')
     expect(resumed.result).toMatchObject({ suppressAutomatic: false, completedCount: 1 })
-    const reset = await submit('reset', resumed.result?.revision, 'reset-only-the-release-tutorial')
+    const stepKey = 'authored.tutorial.investigate'
+    const originalBody = '选择调查会推进世界时间，并可能更新任务。'
+    const list = await invoke(client, 'open_world_player_tutorial_get', { ...target, help: { kind: 'list' } })
+    expect(list.result?.steps).toEqual(expect.arrayContaining([
+      { key: 'system.opening', title: expect.any(String), status: 'completed', targetView: 'scene' },
+      { key: stepKey, title: '调查', status: 'pending', targetView: 'scene' },
+    ]))
+    expect(JSON.stringify(list.result)).not.toMatch(/ridge-return|选择调查会推进世界时间/)
+    expect((await replay('authored.tutorial.ridge-return')).state).toBe('not_available')
+    const pendingStep = await replay(stepKey)
+    expect(pendingStep.result).toMatchObject({ revision: resumed.result?.revision,
+      step: { key: stepKey, status: 'pending', body: originalBody, targetUiKey: 'play.system-actions' } })
+    expect((await submit({ kind: 'skip', stepKey, expectedStepHash: '0'.repeat(64) },
+      pendingStep.result?.revision, 'stale-help-step-skip')).state).toBe('conflict')
+    const skip = await submit({ kind: 'skip', stepKey, expectedStepHash: pendingStep.result?.stepHash as string },
+      pendingStep.result?.revision, 'skip-the-exact-native-help-step')
+    expect(skip.state, JSON.stringify(skip)).toBe('awaiting_author')
+    await expect(dialog.getByText(originalBody, { exact: true })).toBeVisible()
+    expect((await replay(stepKey)).result).toEqual(pendingStep.result)
+    await confirm()
+    const skipped = await waitForOperation(client, skip.operationId!, 'committed')
+    expect(skipped.result).toMatchObject({ completedCount: 1, skippedCount: 1, step: { key: stepKey, status: 'skipped' } })
+    const replayed = await replay(stepKey)
+    expect(replayed.result).toMatchObject({ step: { key: stepKey, status: 'skipped', body: originalBody } })
+    const complete = await submit({ kind: 'complete', stepKey, expectedStepHash: replayed.result?.stepHash as string },
+      replayed.result?.revision, 'acknowledge-the-exact-native-help-step')
+    expect(complete.state, JSON.stringify(complete)).toBe('awaiting_author')
+    await confirm()
+    const doneStep = await waitForOperation(client, complete.operationId!, 'committed')
+    expect(doneStep.result).toMatchObject({ completedCount: 2, skippedCount: 0, step: { key: stepKey, status: 'completed' } })
+    const reset = await submit('reset', doneStep.result?.revision, 'reset-only-the-release-tutorial')
     expect(reset.state, JSON.stringify(reset)).toBe('awaiting_author')
     await confirm()
     const done = await waitForOperation(client, reset.operationId!, 'committed')
@@ -2348,6 +2384,10 @@ test('MCP exports the built-in open world feedback within the separate example g
     const tutorial = await invoke(client, 'device_example_tutorial_get', { exampleId, sessionId })
     expect(tutorial.result).toMatchObject({ runtimeChannel: 'release', suppressAutomatic: false })
     expect((await invoke(client, 'open_world_player_tutorial_get', { sessionId })).state).toBe('not_available')
+    const help = { kind: 'replay', stepKey: 'system.opening' }
+    const replayed = await invoke(client, 'device_example_tutorial_get', { exampleId, sessionId, help })
+    expect(replayed.result).toMatchObject({ revision: tutorial.result?.revision, step: { key: help.stepKey, body: expect.any(String) } })
+    expect((await invoke(client, 'device_example_tutorial_get', { exampleId: 'tidemark', sessionId, help })).state).toBe('not_available')
     const pause = await invoke(client, 'device_example_tutorial_change', { exampleId, sessionId, action: 'pause',
       expectedRevision: tutorial.result?.revision, requestKey: 'approve-built-in-tutorial-pause' })
     expect(pause.state, JSON.stringify(pause)).toBe('awaiting_author')

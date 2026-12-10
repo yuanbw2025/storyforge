@@ -7278,10 +7278,17 @@ export class McpApplication {
       const { previewMcpOpenWorldTutorial } = await import('./open-world-tutorial')
       const review = await previewMcpOpenWorldTutorial(this.auth, command.args)
       const actions = { pause: '暂停全部自动提示', resume: '恢复自动提示', reset: '清除已完成与跳过记录并恢复自动提示' }
+      const { action } = command.args
+      const channel = review.runtimeChannel === 'release' ? '已发布产品的本机教程' : 'Build 预览的本机教程'
       pending.target = review.title
-      pending.authorText = { field: { label: review.runtimeChannel === 'release' ? '已发布产品的本机教程' : 'Build 预览的本机教程',
-        value: `已完成 ${review.completedCount} 项，已跳过 ${review.skippedCount} 项，自动提示${review.suppressAutomatic ? '已暂停' : '已开启'}。`,
-        proposed: actions[command.args.action] } }
+      if (typeof action !== 'string' && review.step) {
+        pending.authorText = { field: { label: `${channel} · ${review.step.title}`, value: review.step.body,
+          proposed: action.kind === 'complete' ? '确认已了解这项教程' : '跳过这项教程' } }
+      } else if (typeof action === 'string') {
+        pending.authorText = { field: { label: channel,
+          value: `已完成 ${review.completedCount} 项，已跳过 ${review.skippedCount} 项，自动提示${review.suppressAutomatic ? '已暂停' : '已开启'}。`,
+          proposed: actions[action] } }
+      }
     }
     if (command.name === 'storyforge_open_world_player_model_apply') {
       const { previewMcpOpenWorldPlayerIntentAction } = await import('./open-world-player-model')
