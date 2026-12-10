@@ -1494,6 +1494,72 @@ test('MCP exports native open world experience feedback written by the local pla
   } finally { await client.close() }
 })
 
+test('MCP persists native open world tutorial settings without changing the preview channel', async ({ page }) => {
+  test.setTimeout(65_000)
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const sessionPath = '/storyforge/tests/helpers/text-open-world-product-session.ts'
+    const packagePath = '/storyforge/tests/helpers/text-open-world-vnext-fixture.ts'
+    const tutorialPath = '/storyforge/src/lib/open-world/player-tutorials.ts'
+    const sourcePath = '/storyforge/src/lib/product-production/preview-source.ts'
+    const { createGovernedTextOpenWorldSessionFixtureV1 } = await import(sessionPath) as typeof import('../helpers/text-open-world-product-session')
+    const { createTextOpenWorldVNextFixture } = await import(packagePath) as typeof import('../helpers/text-open-world-vnext-fixture')
+    const { createTextOpenWorldPlayerTutorialStoreV1, TEXT_OPEN_WORLD_SYSTEM_TUTORIAL_STEPS_V1 } = await import(tutorialPath) as typeof import('../../src/lib/open-world/player-tutorials')
+    const { verifyProductRuntimeSessionSourceV1 } = await import(sourcePath) as typeof import('../../src/lib/product-production/preview-source')
+    const { scope, session } = await createGovernedTextOpenWorldSessionFixtureV1({ name: '游戏教程权限验收',
+      runtimeShape: 'vnext-only', textOpenWorldVNext: createTextOpenWorldVNextFixture() })
+    const { runtimePackage } = await verifyProductRuntimeSessionSourceV1({ scope, session })
+    const productionKey = runtimePackage.definition.productKey
+    createTextOpenWorldPlayerTutorialStoreV1({ productionKey, runtimeChannel: 'release' }).complete(TEXT_OPEN_WORLD_SYSTEM_TUTORIAL_STEPS_V1[0]!.key)
+    createTextOpenWorldPlayerTutorialStoreV1({ productionKey, runtimeChannel: 'build-preview' }).setSuppress(true)
+    return { projectId: scope.projectId, sessionId: session.id!, productionKey }
+  })
+  await page.goto('./home/settings?project=' + fixture.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const target = { sessionId: fixture.sessionId }
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const confirm = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const read = () => invoke(client, 'open_world_player_tutorial_get', target)
+  const submit = (action: 'pause' | 'resume' | 'reset', expectedRevision: unknown, requestKey: string) => {
+    return invoke(client, 'open_world_player_tutorial_change', { ...target, action, expectedRevision, requestKey })
+  }
+  try {
+    const before = await read()
+    expect(before.result).toMatchObject({ runtimeChannel: 'release', completedCount: 1, suppressAutomatic: false })
+    const pending = await submit('pause', before.result?.revision, 'pause-the-native-tutorial')
+    expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+    expect((await read()).result).toEqual(before.result)
+    await confirm()
+    const paused = await waitForOperation(client, pending.operationId!, 'committed')
+    expect(paused.result).toMatchObject({ suppressAutomatic: true, completedCount: 1, changed: true })
+    expect((await submit('reset', before.result?.revision, 'stale-local-tutorial-reset')).state).toBe('conflict')
+    const resume = await submit('resume', paused.result?.revision, 'resume-the-native-tutorial')
+    expect(resume.state, JSON.stringify(resume)).toBe('awaiting_author')
+    await confirm()
+    const resumed = await waitForOperation(client, resume.operationId!, 'committed')
+    expect(resumed.result).toMatchObject({ suppressAutomatic: false, completedCount: 1 })
+    const reset = await submit('reset', resumed.result?.revision, 'reset-only-the-release-tutorial')
+    expect(reset.state, JSON.stringify(reset)).toBe('awaiting_author')
+    await confirm()
+    const done = await waitForOperation(client, reset.operationId!, 'committed')
+    expect(done.result).toMatchObject({ suppressAutomatic: false, completedCount: 0, skippedCount: 0, changed: true })
+    await client.close()
+    await page.reload()
+    const reconnected = await connect(page, '授权操作当前工作区')
+    try {
+      const { changed: _changed, ...persisted } = done.result!
+      expect((await invoke(reconnected, 'open_world_player_tutorial_get', target)).result).toEqual(persisted)
+      const channels = await page.evaluate(async productionKey => {
+        const path = '/storyforge/src/lib/open-world/player-tutorials.ts'
+        const { readTextOpenWorldPlayerTutorialProgressV1 } = await import(path) as typeof import('../../src/lib/open-world/player-tutorials')
+        return ['release', 'build-preview'].map(runtimeChannel => readTextOpenWorldPlayerTutorialProgressV1({ productionKey,
+          runtimeChannel: runtimeChannel as 'release' | 'build-preview' }).suppressAutomatic)
+      }, fixture.productionKey)
+      expect(channels).toEqual([false, true])
+    } finally { await reconnected.close() }
+  } finally { await client.close().catch(() => undefined) }
+})
+
 test('MCP generates and reads native open world model presentations without applying a game action', async ({ page }) => {
   test.setTimeout(120_000)
   const baseUrl = 'http://localhost:1234/v1'
@@ -2279,6 +2345,15 @@ test('MCP exports the built-in open world feedback within the separate example g
     expect(JSON.parse(bytes.toString('utf8'))).toMatchObject({ summary: summary.result?.summary, note,
       formalAcceptance: false, feedbackHash: exported.result?.feedbackHash })
     expect((await read()).result).toEqual(summary.result)
+    const tutorial = await invoke(client, 'device_example_tutorial_get', { exampleId, sessionId })
+    expect(tutorial.result).toMatchObject({ runtimeChannel: 'release', suppressAutomatic: false })
+    expect((await invoke(client, 'open_world_player_tutorial_get', { sessionId })).state).toBe('not_available')
+    const pause = await invoke(client, 'device_example_tutorial_change', { exampleId, sessionId, action: 'pause',
+      expectedRevision: tutorial.result?.revision, requestKey: 'approve-built-in-tutorial-pause' })
+    expect(pause.state, JSON.stringify(pause)).toBe('awaiting_author')
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    expect((await waitForOperation(client, pause.operationId!, 'committed')).result)
+      .toMatchObject({ suppressAutomatic: true, runtimeChannel: 'release' })
   } finally { await client.close() }
 })
 

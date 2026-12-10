@@ -2464,10 +2464,17 @@ export class McpApplication {
         }
         case 'storyforge_open_world_player_experience':
         case 'storyforge_device_example_experience': {
-          const native = await import('./open-world-experience-feedback')
+          const { readMcpOpenWorldExperience } = await import('./open-world-experience-feedback')
+          const { readAuthorizedMcpOpenWorldPlayer } = await import('./open-world-player')
           const experienceOwner = command.name === 'storyforge_device_example_experience'
-            ? await native.readAuthorizedOpenWorldExperienceOwner(this.auth, command.args) : owner!
-          result = { state: 'available', result: await native.readMcpOpenWorldExperience(experienceOwner, command.args) }
+            ? await readAuthorizedMcpOpenWorldPlayer(this.auth, command.args) : owner!
+          result = { state: 'available', result: await readMcpOpenWorldExperience(experienceOwner, command.args) }
+          break
+        }
+        case 'storyforge_open_world_player_tutorial_get':
+        case 'storyforge_device_example_tutorial_get': {
+          const { readMcpOpenWorldTutorial } = await import('./open-world-tutorial')
+          result = { state: 'available', result: await readMcpOpenWorldTutorial(this.auth, command.args) }
           break
         }
         case 'storyforge_open_world_player_pending': {
@@ -7260,11 +7267,21 @@ export class McpApplication {
     }
     if (command.name === 'storyforge_open_world_player_experience_feedback_export'
       || command.name === 'storyforge_device_example_experience_feedback_export') {
-      const native = await import('./open-world-experience-feedback')
-      const owner = await native.readAuthorizedOpenWorldExperienceOwner(this.auth, command.args)
-      const review = await native.previewMcpOpenWorldExperienceFeedback(owner, command.args)
+      const { previewMcpOpenWorldExperienceFeedback } = await import('./open-world-experience-feedback')
+      const { readAuthorizedMcpOpenWorldPlayer } = await import('./open-world-player')
+      const owner = await readAuthorizedMcpOpenWorldPlayer(this.auth, command.args)
+      const review = await previewMcpOpenWorldExperienceFeedback(owner, command.args)
       pending.openWorldExperienceFeedback = review
       pending.target = review.title
+    }
+    if (command.name === 'storyforge_open_world_player_tutorial_change' || command.name === 'storyforge_device_example_tutorial_change') {
+      const { previewMcpOpenWorldTutorial } = await import('./open-world-tutorial')
+      const review = await previewMcpOpenWorldTutorial(this.auth, command.args)
+      const actions = { pause: '暂停全部自动提示', resume: '恢复自动提示', reset: '清除已完成与跳过记录并恢复自动提示' }
+      pending.target = review.title
+      pending.authorText = { field: { label: review.runtimeChannel === 'release' ? '已发布产品的本机教程' : 'Build 预览的本机教程',
+        value: `已完成 ${review.completedCount} 项，已跳过 ${review.skippedCount} 项，自动提示${review.suppressAutomatic ? '已暂停' : '已开启'}。`,
+        proposed: actions[command.args.action] } }
     }
     if (command.name === 'storyforge_open_world_player_model_apply') {
       const { previewMcpOpenWorldPlayerIntentAction } = await import('./open-world-player-model')
@@ -9172,13 +9189,19 @@ export class McpApplication {
     }
     if (command.name === 'storyforge_open_world_player_experience_feedback_export'
       || command.name === 'storyforge_device_example_experience_feedback_export') {
-      const native = await import('./open-world-experience-feedback')
-      const owner = await native.readAuthorizedOpenWorldExperienceOwner(this.auth, command.args)
-      const { blob, filename, feedbackHash, throughSequence } = await native.exportMcpOpenWorldExperienceFeedback(owner, command.args, pending.openWorldExperienceFeedbackDraft)
-      await native.readAuthorizedOpenWorldExperienceOwner(this.auth, command.args)
+      const { exportMcpOpenWorldExperienceFeedback } = await import('./open-world-experience-feedback')
+      const { readAuthorizedMcpOpenWorldPlayer } = await import('./open-world-player')
+      const owner = await readAuthorizedMcpOpenWorldPlayer(this.auth, command.args)
+      const { blob, filename, feedbackHash, throughSequence } = await exportMcpOpenWorldExperienceFeedback(owner, command.args, pending.openWorldExperienceFeedbackDraft)
+      await readAuthorizedMcpOpenWorldPlayer(this.auth, command.args)
       const attachment = await this.attachments.add(blob, filename, this.auth.signal)
       return { state: 'completed', result: { sessionId: command.args.sessionId, feedbackHash, throughSequence,
         summaryHash: command.args.summaryHash, attachment } }
+    }
+    if (command.name === 'storyforge_open_world_player_tutorial_change' || command.name === 'storyforge_device_example_tutorial_change') {
+      const { changeMcpOpenWorldTutorial } = await import('./open-world-tutorial')
+      const result = await changeMcpOpenWorldTutorial(this.auth, command.args)
+      return { state: result.changed ? 'committed' : 'completed', result }
     }
     if (command.name === 'storyforge_device_model_config_change') {
       const { changeMcpModelSettings } = await import('./model-settings')

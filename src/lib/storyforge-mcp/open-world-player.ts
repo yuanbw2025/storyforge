@@ -1,4 +1,4 @@
-import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
+import type { McpBuiltinExampleId, McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { db } from '../db/schema'
 import { executeTextOpenWorldActionV1, recoverTextOpenWorldPendingCommandV1 } from '../open-world/action-executor'
 import { createTextOpenWorldActionRegistryV1 } from '../open-world/action-registry'
@@ -35,6 +35,12 @@ type PlayerOffer = { label: string; description: string; subject?: string; price
 
 const eventsThrough = (sessionId: number, sequence: number) => db.productRuntimeEvents.where('[sessionId+sequence]')
   .between([sessionId, 0], [sessionId, sequence], true, true).toArray()
+
+export async function readAuthorizedMcpOpenWorldPlayer(auth: McpAuthorization, input: { sessionId: number; exampleId?: McpBuiltinExampleId }) {
+  if (input.exampleId === undefined) return readAuthorizedWorkspace(auth)
+  const { readBuiltinExampleSession } = await import('./builtin-examples')
+  return (await readBuiltinExampleSession(auth, input.exampleId, input.sessionId)).owner
+}
 
 export async function readOpenWorldSession(owner: Owner, sessionId: number) {
   const session = await assertInstanceBinding(sessionId, owner.scope).catch(() => { throw mcpUnavailable() })

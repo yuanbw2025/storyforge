@@ -5,18 +5,11 @@ import { isTextOpenWorldExperienceFeedbackConfirmedV1, type TextOpenWorldExperie
 import { hashProductProductionValueV2 } from '../product-production/hash'
 import { assertInstanceBinding } from '../product/runtime-instances'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
-import { McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
+import { McpActionError, mcpUnavailable } from './authorization'
 
 type Owner = WorkspaceOwnershipResolution
 type Target = McpToolArguments['storyforge_open_world_player_experience']
 type Export = McpToolArguments['storyforge_open_world_player_experience_feedback_export']
-type ExampleTarget = McpToolArguments['storyforge_device_example_experience']
-
-export async function readAuthorizedOpenWorldExperienceOwner(auth: McpAuthorization, input: Target | ExampleTarget) {
-  if (!('exampleId' in input)) return readAuthorizedWorkspace(auth)
-  const { readBuiltinExampleSession } = await import('./builtin-examples')
-  return (await readBuiltinExampleSession(auth, input.exampleId, input.sessionId)).owner
-}
 
 export async function readMcpOpenWorldExperience(owner: Owner, { sessionId }: Target) {
   const session = await assertInstanceBinding(sessionId, owner.scope).catch(() => { throw mcpUnavailable() })
