@@ -234,7 +234,9 @@ type ProductStartConsent = {
   briefHash: string
   sourcePlanHash: string
   budget?: object
-  publicProviders?: { image: { model: string; destination: string | null } | null; relay: string | null }
+  avgBuild?: { buildId: number; expectedBuildRevision: number; planHash: string }
+  publicProviders?: { image: { model: string; destination: string | null } | null; relay: string | null;
+    voice?: { model: string; destination: string } | null; music?: { model: string; destination: string } | null }
 }
 type ProductPublishConsent = { buildNumber: number; releaseVersion: number; packageHash: string; adoptionIntentHash: string; label?: string }
 type ProductRuntimeConsent = { productType: string; releaseLabel: string; releaseHash: string; runtimeSourceHash: string; worldGroupId?: number }
@@ -6518,12 +6520,13 @@ export class McpApplication {
     }
     if (command.name === 'storyforge_product_production_run') {
       const { checkMcpProductionRun } = await import('./production')
-      const proposal = await checkMcpProductionRun(await readAuthorizedWorkspace(this.auth), command.args)
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const proposal = await checkMcpProductionRun(owner, command.args)
       pending.target = proposal.title
-      pending.model = await captureMcpModel('product-production')
+      pending.model = await captureMcpModel('product-production', proposal.avgBuild ? owner.scope.projectId : undefined)
       pending.productProviderHash = proposal.providerHash
-      const { briefHash, sourcePlanHash, budget, publicProviders } = proposal
-      pending.productStart = { briefHash, sourcePlanHash, budget, publicProviders }
+      const { briefHash, sourcePlanHash, budget, publicProviders, avgBuild } = proposal
+      pending.productStart = { briefHash, sourcePlanHash, budget, publicProviders, avgBuild }
     }
     if (command.name === 'storyforge_product_production_publish') {
       const { checkMcpProductPublication } = await import('./production')

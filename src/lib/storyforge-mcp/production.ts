@@ -1,15 +1,22 @@
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
+import { readAvgDraftV1 } from '../avg/draft-service'
+import { readAvgOptionalImageDefinitionV3 } from '../avg/media-production-definition'
+import { avgImageReferenceCapabilityV2 } from '../avg/media-reference-contract'
+import { AVG_LOCAL_SOUND_BASE_URL_V1 } from '../avg/sound-provider-contract'
+import { AVG_LOCAL_MUSIC_MODEL_V1 } from '../avg/sound-requirements'
+import { parseAvgStoredAssemblyBriefV3 } from '../avg/voice-assembly-storage'
+import { AVG_LOCAL_VOICE_BASE_URL_V1, AVG_LOCAL_VOICE_PROVIDER_V1 } from '../avg/voice-local-profile'
 import { db } from '../db/schema'
 import { readProductProductionDetailsV1 } from '../product-production/read-details'
 import { hashProductProductionValueV2 } from '../product-production/hash'
 import type { ProductProductionBriefDraftInputV3 } from '../product-production/consultation'
 import { evaluateCurrentProductEntryV1, PRODUCT_CATALOG_V1, productCatalogIdForProductionV1 } from '../product/product-catalog'
-import type { ProductBuildRecordV1, ProductionProductKindV1, ProductProductionCommandV1, ProductProductionRecordV1, ProductRelease } from '../types'
+import type { ProductBuildRecordV1, ProductionProductKindV1, ProductProductionBriefV3, ProductProductionCommandV1, ProductProductionRecordV1, ProductRelease } from '../types'
 import { PRODUCTION_PRODUCT_KINDS_V1 } from '../types/product-identity'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertRecordInScope, readOwnedRows } from '../workspace/scope'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
-import { assertMcpModelUnchanged, type captureMcpModel } from './model'
+import { assertMcpModelUnchanged, captureMcpModel } from './model'
 import type { McpResult } from './receipts'
 
 const PAGE_SIZE = 25
@@ -281,25 +288,50 @@ export async function readMcpProductionProgress(
     nextOffset: offset + items.length < tasks.length ? offset + items.length : null }
 }
 
+async function readMcpProductionRoutes(projectId: number, avgBrief?: ProductProductionBriefV3) {
+  if (!avgBrief) {
+    const { inspectProductProductionCapabilityReadinessV1 } = await import('../product-production/service')
+    const { image, mediaRelayOrigin, mediaRelayReady, authoredImagePackReady, authoredImagePackManifestPath } =
+      inspectProductProductionCapabilityReadinessV1({ projectId })
+    return { publicProviders: { image: image.ready ? { model: image.model, destination: image.endpointOrigin } : null,
+      relay: mediaRelayReady ? mediaRelayOrigin : null },
+    hash: await hashProductProductionValueV2({ image, mediaRelayOrigin, mediaRelayReady, authoredImagePackReady, authoredImagePackManifestPath }) }
+  }
+
+  const model = await captureMcpModel('product-production', projectId)
+  const imageBinding = avgBrief.avgVisualPlanning?.imageBinding ?? readAvgOptionalImageDefinitionV3(avgBrief)?.imageBinding
+  const voice = avgBrief.avgAssembly?.version === 3 ? parseAvgStoredAssemblyBriefV3(avgBrief.avgAssembly).assembly.voice.protocol : null
+  const music = avgBrief.avgSoundPlanning?.version === 1 && avgBrief.avgSoundPlanning.musicBinding
+  const publicProviders = {
+    relay: null,
+    image: imageBinding ? { model: avgImageReferenceCapabilityV2(imageBinding.adapterId).model,
+      destination: model.destination } : null,
+    voice: voice ? { model: voice.model, destination: voice.provider === AVG_LOCAL_VOICE_PROVIDER_V1 ? new URL(AVG_LOCAL_VOICE_BASE_URL_V1).origin : model.destination } : null,
+    music: music ? { model: AVG_LOCAL_MUSIC_MODEL_V1, destination: new URL(AVG_LOCAL_SOUND_BASE_URL_V1).origin } : null,
+  }
+  return { publicProviders, hash: await hashProductProductionValueV2({ publicProviders, modelHash: model.hash }) }
+}
+
 export async function checkMcpProductionRun(owner: WorkspaceOwnershipResolution, args: ProductRun) {
   const row = await requireMcpProduction(owner, args.productionId)
   if (row.productType === 'text-open-world') throw mcpUnavailable()
   const { production, brief, build, executionBrief } = await readProductProductionDetailsV1(owner.scope, args.productionId, [row.productType])
-  if (!owner.project.productPlatformOptIns?.productProductionV3 || production.status !== 'producing'
+  const avgBrief = executionBrief && (executionBrief.avgAssembly || executionBrief.avgVisualPlanning || executionBrief.avgSoundPlanning) ? executionBrief : undefined
+  if ((!avgBrief && !owner.project.productPlatformOptIns?.productProductionV3) || production.status !== 'producing'
     || production.stateRevision !== args.expectedStateRevision || brief?.status !== 'authorized'
-    || !brief?.confirmedBriefHash || brief.briefHash !== args.briefHash || build?.id !== args.buildId
-    || !executionBrief || executionBrief.avgSoundPlanning || executionBrief.avgRevision || executionBrief.avgAssembly) {
+    || !brief?.confirmedBriefHash || brief.briefHash !== args.briefHash || build?.id !== args.buildId || !executionBrief || executionBrief.avgRevision) {
     throw new McpActionError('conflict', 'Choose the current author-authorized Build and its exact revision in StoryForge.')
   }
-  const { inspectProductProductionCapabilityReadinessV1 } = await import('../product-production/service')
-  const capabilities = inspectProductProductionCapabilityReadinessV1({ projectId: owner.scope.projectId })
-  const { image, mediaRelayOrigin, mediaRelayReady, authoredImagePackReady, authoredImagePackManifestPath } = capabilities
-  const publicProviders = { image: image.ready ? { model: image.model, destination: image.endpointOrigin } : null,
-    relay: mediaRelayReady ? mediaRelayOrigin : null }
+  if (avgBrief && (!build.planHash || !['authorized', 'building', 'integrating'].includes(build.status) || build.briefRevision !== brief.revision ||
+      build.briefHash !== brief.briefHash || (await readAvgDraftV1(owner.scope)).productionId !== args.productionId)) {
+    throw new McpActionError('conflict', 'Open the authorized AVG workbench Build with its current frozen production plan.')
+  }
+  const routes = await readMcpProductionRoutes(owner.scope.projectId, avgBrief)
+  const avgBuild = avgBrief ? { buildId: args.buildId, expectedBuildRevision: build.stateRevision, planHash: build.planHash } : undefined
   return {
     title: production.title, briefHash: brief.briefHash, sourcePlanHash: brief.sourcePlanHash,
-    budget: executionBrief.productionBudget, publicProviders,
-    providerHash: await hashProductProductionValueV2({ image, mediaRelayOrigin, mediaRelayReady, authoredImagePackReady, authoredImagePackManifestPath }),
+    budget: executionBrief.productionBudget, publicProviders: routes.publicProviders, avgBrief, avgBuild, routeHash: routes.hash,
+    providerHash: avgBuild ? await hashProductProductionValueV2({ routes: routes.hash, avgBuild }) : routes.hash,
   }
 }
 
@@ -309,19 +341,24 @@ export async function runMcpProduction(
 ) {
   const prior = await checkMcpProductionRun(owner, args)
   if (prior.providerHash !== confirmedProviderHash) throw new McpActionError('conflict', 'The production media configuration changed after approval.')
-  const { inspectProductProductionCapabilityReadinessV1, runAuthorizedProductProductionV1 } = await import('../product-production/service')
   const assertMayRunTask = async () => {
     const authorized = await readAuthorizedWorkspace(auth)
-    if (!authorized.project.productPlatformOptIns?.productProductionV3) throw mcpUnavailable()
+    if (!prior.avgBuild && !authorized.project.productPlatformOptIns?.productProductionV3) throw mcpUnavailable()
+    if (prior.avgBuild && (await readAvgDraftV1(authorized.scope)).productionId !== args.productionId) throw mcpUnavailable()
     await assertMcpModelUnchanged(model)
-    const { image, mediaRelayOrigin, mediaRelayReady, authoredImagePackReady, authoredImagePackManifestPath } =
-      inspectProductProductionCapabilityReadinessV1({ projectId: authorized.scope.projectId })
-    if (await hashProductProductionValueV2({ image, mediaRelayOrigin, mediaRelayReady, authoredImagePackReady, authoredImagePackManifestPath }) !== prior.providerHash) {
+    if ((await readMcpProductionRoutes(authorized.scope.projectId, prior.avgBrief)).hash !== prior.routeHash) {
       throw new McpActionError('conflict', 'The production media configuration changed after approval.')
     }
   }
   await assertMayRunTask()
-  await runAuthorizedProductProductionV1({ scope: owner.scope, productionId: args.productionId, signal: auth.signal, assertMayRunTask })
+  const execution = { scope: owner.scope, productionId: args.productionId, signal: auth.signal }
+  if (prior.avgBuild) {
+    const { runAvgAssemblyV1 } = await import('../avg/assembly-service')
+    await runAvgAssemblyV1(execution, { ...prior.avgBuild, assertMayExecute: assertMayRunTask })
+  } else {
+    const { runAuthorizedProductProductionV1 } = await import('../product-production/service')
+    await runAuthorizedProductProductionV1({ ...execution, assertMayRunTask })
+  }
   await readAuthorizedWorkspace(auth)
   return readMcpProductionProgress(owner, args)
 }

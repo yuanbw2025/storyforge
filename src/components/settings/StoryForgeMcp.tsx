@@ -2463,7 +2463,11 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
           : 'Confirmation creates the production Build and permits the stated production budget. Model and media services may incur charges.')}</p>
       <p className="break-all">Brief · <code>{approval.productStart.briefHash}</code></p>
       <p className="break-all">{zh ? '来源计划' : 'Source plan'} · <code>{approval.productStart.sourcePlanHash}</code></p>
+      {approval.productStart.avgBuild && <p>Build #{approval.productStart.avgBuild.buildId} · {zh ? '修订' : 'Revision'} {approval.productStart.avgBuild.expectedBuildRevision}
+        {' · '}<code>{approval.productStart.avgBuild.planHash}</code></p>}
       {approval.productStart.publicProviders?.image && <p>{approval.productStart.publicProviders.image.model} · {approval.productStart.publicProviders.image.destination}</p>}
+      {approval.productStart.publicProviders?.voice && <p>{approval.productStart.publicProviders.voice.model} · {approval.productStart.publicProviders.voice.destination}</p>}
+      {approval.productStart.publicProviders?.music && <p>{approval.productStart.publicProviders.music.model} · {approval.productStart.publicProviders.music.destination}</p>}
       {approval.productStart.publicProviders?.relay && <p>{zh ? '媒资中继' : 'Media relay'} · {approval.productStart.publicProviders.relay}</p>}
       {approval.productStart.budget && <pre className="whitespace-pre-wrap break-words">{JSON.stringify(approval.productStart.budget, null, 2)}</pre>}
     </div>}

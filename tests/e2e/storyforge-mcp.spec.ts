@@ -21757,6 +21757,7 @@ test('MCP imports AVG media, plays the native workbench and saves the verified l
 
 test('MCP discloses the original generated AVG candidate only after author confirmation and uses native review and choice', async ({ page }) => {
   test.skip(process.env.VITE_STORYFORGE_AVG_MEDIA_PRODUCTION !== '1', 'The native image factory is disabled by default')
+  test.setTimeout(120_000)
   await openHome(page)
   const png = await page.evaluate(() => {
     const canvas = document.createElement('canvas')
@@ -21801,14 +21802,47 @@ test('MCP discloses the original generated AVG candidate only after author confi
       await assembly.confirmAvgWorkspaceInputV1({ scope, productionId, artifactKey,
         candidateVersion: candidate.version, candidateHash: JSON.parse(candidate.metadataJson).candidateHash })
     }
-    await assembly.runAvgAssemblyV1({ scope, productionId })
     return { scope, productionId, buildId: started.build!.id!, requirement: configuration.mediaBatch!.requirements[0] }
   })
-  expect(requests).toBe(1)
+  expect(requests).toBe(0)
   await page.goto(`./home/settings?project=${fixture.scope.projectId}`)
   const client = await connect(page, '授权操作当前工作区')
   try {
     const build = { productionId: fixture.productionId, buildId: fixture.buildId }
+    const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    const approve = async (name: string, input: Record<string, unknown>, text: string, state: string) => {
+      const pending = await invoke(client, name, input)
+      expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+      await expect(dialog).toContainText(text)
+      await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+      return waitForOperation(client, pending.operationId!, state)
+    }
+    const productionArgs = async () => {
+      const production = await invoke(client, 'product_production_get', { productionId: build.productionId })
+      const brief = production.result?.brief as { briefHash: string }
+      return { ...build, expectedStateRevision: production.result?.stateRevision, briefHash: brief.briefHash }
+    }
+    const initialRun = await invoke(client, 'product_production_run', { ...await productionArgs(), requestKey: 'prepare-native-avg-image-dispatch' })
+    expect(initialRun.state, JSON.stringify(initialRun)).toBe('awaiting_author')
+    await expect(dialog).toContainText('agnes-image-2.1-flash')
+    await expect(dialog).toContainText('https://apihub.agnes-ai.com')
+    expect(requests).toBe(0)
+    const setFixtureKey = (key: string) => page.evaluate(async testKey => {
+      const configPath = '/storyforge/src/stores/ai-config.ts'
+      const { useAIConfigStore } = await import(configPath) as typeof import('../../src/stores/ai-config')
+      useAIConfigStore.getState().setConfig({ ...useAIConfigStore.getState().config, apiKey: testKey })
+    }, key)
+    await setFixtureKey('different-intercepted-key')
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    await waitForOperation(client, initialRun.operationId!, 'conflict')
+    expect(requests).toBe(0)
+    await setFixtureKey('test-only-intercepted-no-network')
+    const generation = await approve('product_production_run', { ...await productionArgs(), requestKey: 'run-author-approved-native-avg-image-task' },
+      'agnes-image-2.1-flash', 'completed')
+    expect(generation.result).toMatchObject({ buildId: build.buildId, tasks: expect.arrayContaining([
+      expect.objectContaining({ taskKey: 'avg.media.generate.desk.background' }),
+    ]) })
+    expect(requests).toBe(1)
     const list = await invoke(client, 'avg_authoring_media_candidate_list', build)
     expect(list.state, JSON.stringify(list)).toBe('available')
     expect(list.result?.candidates).toEqual([{ artifactKey: 'avg.media.raw.desk.background', version: 1, contentHash: expect.stringMatching(/^[a-f0-9]{64}$/) }])
@@ -21820,7 +21854,6 @@ test('MCP discloses the original generated AVG candidate only after author confi
     const reading = await invoke(client, 'avg_authoring_media_candidate_read', { ...query, requestKey: 'author-discloses-native-image-candidate' })
     expect(reading.state, JSON.stringify(reading)).toBe('awaiting_author')
     expect(reading.result?.attachment).toBeUndefined()
-    const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
     await expect(dialog).toContainText(candidate.artifactKey)
     await expect(dialog).toContainText(candidate.contentHash)
     await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
@@ -21833,13 +21866,6 @@ test('MCP discloses the original generated AVG candidate only after author confi
       blobContentHash: createHash('sha256').update(bytes).digest('hex') })
     expect(await readMcpAttachment(client, attachment)).toEqual(bytes)
     expect((await invoke(client, 'avg_authoring_media_candidate_list', build)).result).toEqual(list.result)
-    const approve = async (name: string, input: Record<string, unknown>, text: string, state: string) => {
-      const pending = await invoke(client, name, input)
-      expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
-      await expect(dialog).toContainText(text)
-      await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
-      return waitForOperation(client, pending.operationId!, state)
-    }
     const stage = async () => ({ ...build, raw: candidate, planHash: list.result?.planHash,
       expectedBuildRevision: (await invoke(client, 'avg_authoring_assembly_inputs', build)).result?.buildRevision,
       declaration: '作者确认原创工程用图片及当前观察' })
@@ -21898,6 +21924,17 @@ test('MCP discloses the original generated AVG candidate only after author confi
     expect((await invoke(client, 'avg_authoring_assembly_inputs', build)).result?.inputs).toEqual(expect.arrayContaining([
       expect.objectContaining({ artifactKey: 'avg.author.stage', pending: null, accepted: null }),
     ]))
+    const stageInputs = await invoke(client, 'avg_authoring_assembly_inputs', build)
+    const stageCandidate = await approve('avg_authoring_assembly_input_stage', { ...build, artifactKey: 'avg.author.stage',
+      requestKey: 'stage-native-generated-avg-presentation', expectedRevision: configured.result?.expectedRevision,
+      expectedBuildRevision: stageInputs.result?.buildRevision, controlEpoch: stageInputs.result?.controlEpoch,
+      declaration: '作者确认采用精确选图及其场景演出用途' }, asset.name, 'candidate_ready')
+    await adopt(stageCandidate, 'adopt-native-generated-avg-presentation')
+    const compiled = await approve('product_production_run', { ...await productionArgs(), requestKey: 'run-native-avg-to-real-frozen-preview' },
+      'agnes-image-2.1-flash', 'completed')
+    expect(compiled.result).toMatchObject({ buildId: build.buildId, buildStatus: 'preview-ready', terminal: true })
+    const compiledHead = await invoke(client, 'product_production_get', { productionId: build.productionId })
+    expect(compiledHead.result).toMatchObject({ build: { state: 'preview-ready', previewHash: expect.stringMatching(/^[a-f0-9]{64}$/) } })
     expect(requests).toBe(1)
   } finally { await client.close() }
 })

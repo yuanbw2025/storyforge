@@ -1192,7 +1192,7 @@ export async function runAvgAssemblyV1(input: { scope: WorkspaceScope; productio
     details.build.planHash !== authority.planHash)) throw new Error('[avg] 作者确认要组装的 Build 或计划已变化')
   await authority?.assertMayExecute()
   if (details.executionBrief?.avgSoundPlanning) return (await import('./sound-production-service')).runAvgSoundProductionV1({
-    ...input, expectedBuildId: details.build?.id,
+    ...input, expectedBuildId: details.build?.id, assertMayExecute: authority?.assertMayExecute,
   })
   if (!details.executionBrief?.avgAssembly&&!details.executionBrief?.avgVisualPlanning || !details.build || !['authorized','building','integrating'].includes(details.build.status)) throw new Error('[avg] 当前 Build 不可组装')
   const execution = await assemblyExecutionOptions(input.scope, details.executionBrief, input.productionId, details.build.id!)
