@@ -2,6 +2,11 @@ import {act} from 'react'
 import {createRoot} from 'react-dom/client'
 import {afterAll,afterEach,beforeAll,beforeEach,expect,it,vi} from 'vitest'
 import {changeLanguage} from '../../src/i18n'
+import {prepareCanonContextLocale,canonContextTranslator} from '../../src/i18n/canon-context'
+import {nodeContextTranslatorV1} from '../../src/i18n/node-context-source'
+import type {LangCode} from '../../src/i18n/catalog'
+import RagEntrySelector from '../../src/components/retrieval/RagEntrySelector'
+import gold from '../fixtures/i18n/story-arc-legacy-v1.json'
 import {db} from '../../src/lib/db/schema'
 import {resolveWorkspaceScope,WorkspaceOwnershipError} from '../../src/lib/workspace/ownership'
 import {ToastProvider} from '../../src/components/shared/Toast'
@@ -28,14 +33,23 @@ const snapshot=()=>Promise.all(db.tables.map(async table=>[table.name,await tabl
 const toasts=()=>[...host.querySelectorAll<HTMLElement>('.pointer-events-auto span')]
 const lastToast=()=>{const list=toasts();return list[list.length-1]}
 
+const settleLibrary=()=>act(async()=>{await Promise.all(library.mock.results.map(result=>result.value))})
+const nativeEntry=async(entry:RagLibraryEntry,locale:LangCode):Promise<RagLibraryEntry>=>{
+  if(locale==='zh-CN')return entry
+  await prepareCanonContextLocale(locale);const t=canonContextTranslator(locale)
+  const sourceLabel=t('table_characters'),fieldLabel=t('field_characters_background')
+  return {...entry,presentation:{locale,sourceLabel,title:entry.title,fieldLabel,label:`${sourceLabel} / ${entry.title} · ${fieldLabel}`,content:entry.content,contentHash:'mock-only'}}
+}
+
 it('keeps real rebuild feedback, direct failures and nested failures native without changing data or authored query',async()=>{
   const owned=await seedCurrentWorkspace('Author workspace'),entry:RagLibraryEntry={
     key:'character.1.background',documentId:'character.1',tableName:'characters',recordId:1,sourceKey:'characters',sourceLabel:'Characters',
     title:'Title / 作者 e\u0301 {keep}',fieldKey:'background',fieldLabel:'Background',content:'Original author / 原稿',updatedAt:1,
     tokenEstimate:42,documentEnabled:true,documentWeight:1,documentTokenCap:1000,enabled:true,weight:1,tokenCap:500,priority:'normal',chunkCount:3,vectorState:'none',
   }
-  library.mockResolvedValue([entry]);const original=JSON.stringify(entry),before=await snapshot()
+  library.mockImplementation(async({locale}:{locale:LangCode})=>[await nativeEntry(entry,locale)]);const original=JSON.stringify(entry),before=await snapshot()
   await act(async()=>root.render(<ToastProvider><DialogProvider><RagLibraryPanel project={owned.project}/></DialogProvider></ToastProvider>))
+  await settleLibrary()
   const query=host.querySelector<HTMLInputElement>('input[type="text"],input:not([type])')!
   const statCards=[...host.querySelectorAll('section.grid > div')]
   expect(statCards).toHaveLength(4);expect(statCards.map(n=>n.textContent).join('')).not.toMatch(/\p{Script=Han}/u)
@@ -45,6 +59,7 @@ it('keeps real rebuild feedback, direct failures and nested failures native with
   const success=lastToast()!,english=success.textContent
   expect(success.textContent).toContain('12');expect(success.textContent).toContain('6');expect(success.textContent).not.toMatch(/\p{Script=Han}/u)
   await act(async()=>{await changeLanguage('de')})
+  await settleLibrary()
   expect(success.isConnected).toBe(true);expect(success.textContent).not.toBe(english)
   expect([...host.querySelectorAll('section.grid > div')]).toEqual(statCards)
   expect(statCards.map(n=>n.textContent).join('')).not.toMatch(/\p{Script=Han}/u)
@@ -61,7 +76,65 @@ it('keeps real rebuild feedback, direct failures and nested failures native with
   const nested=lastToast()!
   expect(nested.textContent).toContain(known.formatNative('de'));expect(nested.textContent).not.toMatch(/\p{Script=Han}/u)
   await act(async()=>{await changeLanguage('en')})
+  await settleLibrary()
   expect(nested.textContent).toContain(known.formatNative('en'));expect(known.message).toBe(diagnostic)
-  expect(library).toHaveBeenCalledTimes(2);expect(rebuildChunks).toHaveBeenCalledTimes(2);expect(rebuildSummaries).toHaveBeenCalledOnce();expect(clear).not.toHaveBeenCalled()
+  expect(library.mock.calls.map(([input])=>input.locale)).toEqual(['en','en','de','en']);expect(rebuildChunks).toHaveBeenCalledTimes(2);expect(rebuildSummaries).toHaveBeenCalledOnce();expect(clear).not.toHaveBeenCalled()
   expect(JSON.stringify(entry)).toBe(original);expect(await snapshot()).toEqual(before)
+})
+
+it('uses actual verified Canon presentation in the library and selector while raw fields, queries and selected keys stay unchanged',async()=>{
+  for(const [name,rows] of Object.entries(gold.tables))if(rows.length)await db.table(name).bulkPut(structuredClone(rows))
+  const author='作者正文 {value} 😀'
+  await db.chapters.update(1,{content:author})
+  const actual=await vi.importActual<typeof import('../../src/lib/retrieval/rag-library')>('../../src/lib/retrieval/rag-library')
+  const readings:Array<{locale:LangCode;raw:RagLibraryEntry[];original:string}>=[]
+  library.mockImplementation(async(input:Parameters<typeof actual.buildRagLibrary>[0])=>{
+    const raw=await actual.buildRagLibrary(input);readings.push({locale:input.locale!,raw,original:JSON.stringify(raw)});return raw
+  })
+  const project=await db.projects.get(gold.scope.projectId);expect(project).toBeDefined()
+  const onChange=vi.fn(),selectedKeys:string[]=[],before=await snapshot()
+  await act(async()=>root.render(<ToastProvider><DialogProvider><RagLibraryPanel project={project!}/><RagEntrySelector projectId={project!.id!} worldGroupId={null} selectedKeys={selectedKeys} onChange={onChange}/></DialogProvider></ToastProvider>))
+  await settleLibrary()
+  const inputs=[...host.querySelectorAll<HTMLInputElement>('input:not([type])')]
+  expect(inputs).toHaveLength(2)
+  await act(async()=>{for(const input of inputs){Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value')!.set!.call(input,'作者');input.dispatchEvent(new Event('input',{bubbles:true}))}})
+  const english=readings.find(r=>r.locale==='en')!,chapter=english.raw.find(e=>e.tableName==='chapters'&&e.fieldKey==='content')!
+  expect(chapter.presentation?.content).toContain(author);expect(chapter.presentation?.sourceLabel).toBe(canonContextTranslator('en')('table_chapters'))
+  expect(chapter.sourceLabel).toBe('章节');expect(chapter.content).toContain(author)
+  expect(host.querySelector('pre')?.textContent).toContain(author)
+  const chooser=host.querySelector(':scope > section')!.querySelector('details button') as HTMLButtonElement
+  expect(chooser).not.toBeNull();await act(async()=>chooser.click());expect(onChange).toHaveBeenCalledExactlyOnceWith([chapter.key])
+  expect(selectedKeys).toEqual([])
+  await act(async()=>{await changeLanguage('de')})
+  await settleLibrary()
+  const german=readings.find(r=>r.locale==='de')!.raw.find(e=>e.key===chapter.key)!
+  expect(german.presentation?.sourceLabel).not.toBe(chapter.presentation?.sourceLabel)
+  expect(host.querySelector('summary')?.textContent).toContain(german.presentation!.sourceLabel)
+  expect(host.querySelector('pre')?.textContent).toContain(author)
+  const selector=host.querySelector(':scope > section')!
+  expect(selector.querySelector('details button')?.textContent).toContain(german.presentation!.fieldLabel)
+  expect([...host.querySelectorAll('input:not([type])')]).toEqual(inputs);expect(inputs.map(i=>i.value)).toEqual(['作者','作者'])
+  expect(library.mock.calls.map(([input])=>input.locale)).toEqual(['en','en','de','de'])
+  for(const read of readings)expect(JSON.stringify(read.raw)).toBe(read.original)
+  expect(await snapshot()).toEqual(before);expect(policy).not.toHaveBeenCalled();expect(rebuildChunks).not.toHaveBeenCalled();expect(clear).not.toHaveBeenCalled()
+})
+
+it('ignores a late old-language read and reports mismatched native presentation without falling back to Chinese',async()=>{
+  const owned=await seedCurrentWorkspace('Author workspace'),entry:RagLibraryEntry={
+    key:'character.1.background',documentId:'character.1',tableName:'characters',recordId:1,sourceKey:'characters',sourceLabel:'角色',title:'作者',fieldKey:'background',fieldLabel:'背景',content:'作者原文',updatedAt:1,
+    tokenEstimate:42,documentEnabled:true,documentWeight:1,documentTokenCap:1000,enabled:true,weight:1,tokenCap:500,priority:'normal',chunkCount:0,vectorState:'none',
+  }
+  const en=await nativeEntry(entry,'en'),de=await nativeEntry(entry,'de');let finishEnglish!:(value:RagLibraryEntry[])=>void
+  library.mockImplementation(({locale}:{locale:LangCode})=>locale==='en'?new Promise<RagLibraryEntry[]>(resolve=>{finishEnglish=resolve}):Promise.resolve([locale==='de'?de:en]))
+  const before=await snapshot(),onChange=vi.fn()
+  await act(async()=>root.render(<RagEntrySelector projectId={owned.project.id!} worldGroupId={null} selectedKeys={[entry.key]} onChange={onChange}/>))
+  const input=host.querySelector<HTMLInputElement>('input:not([type])')!
+  await act(async()=>{Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value')!.set!.call(input,'作者');input.dispatchEvent(new Event('input',{bubbles:true}));await changeLanguage('de')})
+  expect(host.querySelector('summary')?.textContent).toContain(de.presentation!.sourceLabel)
+  await act(async()=>finishEnglish([en]))
+  expect(host.querySelector('summary')?.textContent).toContain(de.presentation!.sourceLabel)
+  expect(host.querySelector('details button')?.textContent).toContain(de.presentation!.fieldLabel)
+  await act(async()=>{await changeLanguage('fr')})
+  expect(host.querySelector('details')).toBeNull();expect(host.textContent).toContain(nodeContextTranslatorV1('fr')('errorPresentation'))
+  expect(host.querySelector('input')).toBe(input);expect(input.value).toBe('作者');expect(onChange).not.toHaveBeenCalled();expect(await snapshot()).toEqual(before)
 })

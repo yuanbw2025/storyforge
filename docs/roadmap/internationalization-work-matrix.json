@@ -11268,6 +11268,41 @@
         "deployed": false,
         "released": false
       }
+    },
+    {
+      "id": "rag-library-presentation-integration-20261210",
+      "date": "2026-12-10",
+      "baseCommit": "c9c01a567382f97e4fa9d7d3a1c9c7ecc60b6da9",
+      "status": "integrated-and-focused-checks-passed;full-project-incomplete",
+      "scope": [
+        "Two existing UI consumers now request the global language and use verified native Canon presentation through one shared read-only hook.",
+        "Only presentation metadata gains sourceLabel/title/fieldLabel; canonical library fields, readRagSelectionContext output, source IDs and policies remain unchanged.",
+        "Discard late or wrong-locale reads; do not reset author queries, selections or pending business actions. Date/number/search presentation uses the selected locale."
+      ],
+      "evidence": [
+        {
+          "command": "Selected actual UI and existing English Canon compatibility",
+          "result": "4cases pass:3component checks+1English Canon compatibility;33existing cases intentionally not rerun. Actual DB read/German switching preserve author text,queries,selection,callbacks and all tables. Late and wrong-locale reads tested."
+        },
+        {
+          "command": "Focused types/lint/source checks",
+          "result": "App and both modified tests strict types/zero-warning lint pass;5source hashes match App cache;oldresource bindings retained;master/domain/App/player language bytes unchanged;3machine tokens revalidated. No model/window/build."
+        }
+      ],
+      "proof": "tests/fixtures/i18n/rag-library-presentation-integration-20261210.json",
+      "remaining": [
+        "Semantic-row field captions such as chapter content still expose raw machine field keys in the underlying provider presentation; add native display mappings without changing canonical identities.",
+        "NarrativeAnnotationPanel and character binding picker still need their exact UI metadata consumers reviewed; do not reload or reset author drafts to switch labels.",
+        "Recent durable recall/skipped-reason strings retain original diagnostics; future program messages need serializable native presentation identity without rewriting old receipts.",
+        "Continue remaining project metadata/state/helper/instructions/native/player/42media/language-rule/final acceptance."
+      ],
+      "delivery": {
+        "localBranch": true,
+        "pushed": false,
+        "merged": false,
+        "deployed": false,
+        "released": false
+      }
     }
   ],
   "verificationPolicy": {
@@ -11303,7 +11338,7 @@
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "Master77577rows,6columns complete,missing0. Last full source index:38365technical readers;5347document proofs;34774raw review occurrences. Current7file cohort adds24readers,16keys with focused source/type/UI checks; full snapshot not rerun. App54418/player30196keys. Whole-project binding and acceptance incomplete;foreignLocalesReady:false.",
+    "translationStatus": "Master77577rows,6columns complete,missing0. Last full source index38365readers/5347document proofs/34774raw review occurrences; current delta24readers not a new full snapshot. Latest two Rag UI consumers use verified native projection through one readonly hook;5current sources checked,4selected cases pass. App54418/player30196keys. Whole-project binding and acceptance incomplete;foreignLocalesReady:false.",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Every literal or encoded Han span must map to a collected record, a structural JSON pointer or a retained source category; one covered fragment cannot exempt its entire line.",
     "remainingInventory": [

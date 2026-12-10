@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { db } from '../../src/lib/db/schema'
 import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
-import { setLang } from '../../src/i18n'
+import { changeLanguage, setLang } from '../../src/i18n'
 import { NODE_CONTEXT_MESSAGES, NodeContextLanguageErrorV1, nodeContextTranslatorV1 } from '../../src/i18n/node-context-source'
 import { buildRagLibrary, readRagSelectionContext, updateRagFieldPolicy } from '../../src/lib/retrieval/rag-library'
 import { createRagSelectionTrace } from '../../src/lib/types/rag-library'
@@ -15,7 +15,7 @@ import legacy from '../fixtures/i18n/node-context-legacy-v1.json'
 const oldUrl = location.href, input = { projectId: gold.scope.projectId, scope: gold.scope, worldGroupId: null }
 const snapshot = () => Promise.all(db.tables.map(async table => [table.name, await table.toArray()]))
 beforeEach(async () => {
-  vi.stubEnv('DEV', true); history.replaceState(null, '', '/?i18nPreview=1'); setLang('fr')
+  vi.stubEnv('DEV', true); history.replaceState(null, '', '/?i18nPreview=1'); await changeLanguage('fr')
   vi.spyOn(Date, 'now').mockReturnValue(gold.clock)
   vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('UNEXPECTED_NODE_CONTEXT_NETWORK') }))
   await db.delete(); await db.open()

@@ -1,4 +1,3 @@
-import { getLang as getSfStatsLocale } from '../../i18n'
 import { projectUiMessageParameter as sfTaggedFailureParameter } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfNestedFeedbackText, captureProjectCopyParameter as captureSfNestedParameter } from "../../i18n/project-copy-value"
 import { renderProjectUiMessage as renderSfNestedFeedback } from "../../i18n/project-message-state"
@@ -8,10 +7,9 @@ import { renderProjectUiMessage as renderSfFeedback } from "../../i18n/project-m
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
-import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import {
   ChevronDown,
   Database,
@@ -22,11 +20,8 @@ import {
   Trash2,
 } from 'lucide-react'
 import {
-  buildRagLibrary,
-  readRecentRagRecalls,
   updateRagDocumentPolicy,
   updateRagFieldPolicy,
-  type RecentRagRecall,
 } from '../../lib/retrieval/rag-library'
 import {
   clearProjectRetrievalCache,
@@ -37,6 +32,7 @@ import type { Project, RagLibraryEntry } from '../../lib/types'
 import { useWorldGroupStore } from '../../stores/world-group'
 import { useDialog } from '../shared/Dialog'
 import { useToast } from '../shared/Toast'
+import { useRagLibrary } from './useRagLibrary'
 
 interface DocumentGroup {
   id: string
@@ -68,42 +64,16 @@ const VECTOR_LABELS: Record<RagLibraryEntry['vectorState'], string> = {
   const worldGroupId = project.enableMultiWorld ? activeWorldGroupId : null
   const toast = useToast()
   const dialog = useDialog()
-  const [entries, setEntries] = useState<RagLibraryEntry[]>([])
-  const [recalls, setRecalls] = useState<RecentRagRecall[]>([])
   const [query, setQuery] = useState('')
-  const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState<'rebuild' | 'clear' | null>(null)
-  const [error, setError] = useSfProjectMessageState('')
-
-  const load = async () => {
-    setLoading(true)
-    setError('')
-    try {
-      const [library, recent] = await Promise.all([
-        buildRagLibrary({ projectId, worldGroupId }),
-        readRecentRagRecalls(projectId),
-      ])
-      setEntries(library)
-      setRecalls(recent)
-    } catch (reason) {
-      setError(preserveSfProjectMessage(reason, reason instanceof Error ? reason.message : String(reason)))
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  useEffect(() => {
-    void load()
-    // load is scoped by project/world identity.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [projectId, worldGroupId])
+  const { entries, recalls, loading, error, reload: load, lang } = useRagLibrary({ projectId, worldGroupId, includeRecent: true })
 
   const groups = useMemo(() => {
-    const normalized = query.trim().toLocaleLowerCase('zh-CN')
+    const normalized = query.trim().toLocaleLowerCase(lang)
     const visible = normalized
       ? entries.filter(entry => (
           `${entry.sourceLabel} ${entry.title} ${entry.fieldLabel} ${entry.content}`
-            .toLocaleLowerCase('zh-CN')
+            .toLocaleLowerCase(lang)
             .includes(normalized)
         ))
       : entries
@@ -122,7 +92,7 @@ const VECTOR_LABELS: Record<RagLibraryEntry['vectorState'], string> = {
       map.set(entry.documentId, current)
     }
     return [...map.values()]
-  }, [entries, query])
+  }, [entries, query, lang])
 
   const stats = useMemo(() => ({
     documents: new Set(entries.map(entry => entry.documentId)).size,
@@ -209,10 +179,10 @@ const VECTOR_LABELS: Record<RagLibraryEntry['vectorState'], string> = {
 
         <section className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {[
-            ["documents", sfProjectCopy.text("/source_6c23a1c33f3562d095fc78bf"), stats.documents.toLocaleString(getSfStatsLocale())],
+            ["documents", sfProjectCopy.text("/source_6c23a1c33f3562d095fc78bf"), stats.documents.toLocaleString(lang)],
             ["fields", sfProjectCopy.text("/source_181377d98edf6e9d6f0da0fd"), `${stats.enabled}/${stats.fields}`],
-            ["tokens", sfProjectCopy.text("/source_9b4e9bdc7fb1965bcd698e67"), sfProjectCopy.text("/source_61356a1259984590cf5a9f45",{p0:stats.tokens.toLocaleString(getSfStatsLocale())})],
-            ["chunks", sfProjectCopy.text("/source_1236da95d5037272a3882b3e"), stats.totalChunks.toLocaleString(getSfStatsLocale())],
+            ["tokens", sfProjectCopy.text("/source_9b4e9bdc7fb1965bcd698e67"), sfProjectCopy.text("/source_61356a1259984590cf5a9f45",{p0:stats.tokens.toLocaleString(lang)})],
+            ["chunks", sfProjectCopy.text("/source_1236da95d5037272a3882b3e"), stats.totalChunks.toLocaleString(lang)],
           ].map(([id, label, value]) => (
             <div key={id} className="rounded-lg border border-border bg-bg-surface p-3">
               <p className="text-[10px] text-text-muted">{label}</p>
@@ -275,7 +245,7 @@ const VECTOR_LABELS: Record<RagLibraryEntry['vectorState'], string> = {
                         <p className="truncate text-xs font-medium text-text-primary">
                           <span className="mr-2 text-text-muted">{group.sourceLabel}</span>{group.title}
                         </p>
-                        <p className="mt-0.5 text-[10px] text-text-muted"><SfProjectMessage id="/source_758c91e1f6fcc06026d3f749" params={{p0: (group.fields.length), p1: (totalTokens.toLocaleString()), p2: (' '), p3: (chunkCount ? getSfHelperCopy().text("/source_22c57aa61b9980f62c2c8866",{p0:(`${(chunkCount)}`)}) : ''), p4: (VECTOR_LABELS[vectorState]), p5: (' '), p6: (group.updatedAt ? new Date(group.updatedAt).toLocaleString() : getSfHelperCopy().text("/source_f1632d9b47563ba85c183880"))}} /></p>
+                        <p className="mt-0.5 text-[10px] text-text-muted"><SfProjectMessage id="/source_758c91e1f6fcc06026d3f749" params={{p0: (group.fields.length), p1: (totalTokens.toLocaleString(lang)), p2: (' '), p3: (chunkCount ? getSfHelperCopy().text("/source_22c57aa61b9980f62c2c8866",{p0:(`${(chunkCount)}`)}) : ''), p4: (VECTOR_LABELS[vectorState]), p5: (' '), p6: (group.updatedAt ? new Date(group.updatedAt).toLocaleString(lang) : getSfHelperCopy().text("/source_f1632d9b47563ba85c183880"))}} /></p>
                       </div>
                       <label className="text-[10px] text-text-muted" onClick={event => event.stopPropagation()}><SfProjectMessage id="/source_c3ac82f9696accb2918472ae" params={{p0: (<input
                           type="number"
@@ -341,7 +311,7 @@ const VECTOR_LABELS: Record<RagLibraryEntry['vectorState'], string> = {
             <div className="divide-y divide-border">
               {recalls.map(recall => (
                 <details key={`${recall.runId}:${recall.nodeTitle}`} className="p-3">
-                  <summary className="cursor-pointer text-xs text-text-secondary"><SfProjectMessage id="/source_0241b1b6c94888271bf5fab8" params={{p0: (recall.nodeTitle), p1: (new Date(recall.startedAt).toLocaleString()), p2: (' '), p3: (recall.included.length), p4: (recall.omitted.length), p5: (recall.trimmed.length)}} /></summary>
+                  <summary className="cursor-pointer text-xs text-text-secondary"><SfProjectMessage id="/source_0241b1b6c94888271bf5fab8" params={{p0: (recall.nodeTitle), p1: (new Date(recall.startedAt).toLocaleString(lang)), p2: (' '), p3: (recall.included.length), p4: (recall.omitted.length), p5: (recall.trimmed.length)}} /></summary>
                   <div className="mt-2 grid gap-2 text-[10px] text-text-muted md:grid-cols-3">
                     <p><strong className="text-text-secondary"><SfProjectMessage id="/source_5ae158045e57334424645bbd" /></strong><br />{recall.included.join('\n') || <SfProjectMessage2 id="/source_030b6e817d46a1f57ec1c1aa" />}</p>
                     <p><strong className="text-text-secondary"><SfProjectMessage id="/source_4d7faeddb14932cac9c4df6a" /></strong><br />{recall.omitted.join('\n') || <SfProjectMessage2 id="/source_030b6e817d46a1f57ec1c1aa" />}</p>

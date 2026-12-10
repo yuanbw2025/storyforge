@@ -24157,7 +24157,7 @@
     },
     {
       "file": "src/components/retrieval/RagLibraryPanel.tsx",
-      "contentHash": "322ddb9a781bf68f9b03d3d3376e4838fcd7cb2cc8f0e4450e793ba20b0498c0",
+      "contentHash": "f1d75de796e09cd57388271cbf7a6529691333b4d5c078b6c62772d3bb1b5ad4",
       "literalHash": "473287f8298dba7163a897908958f7c0eae733e25d2e027992ea2edc9bed2fa8",
       "count": 3,
       "category": "machine-contract",
@@ -24166,6 +24166,10 @@
         {
           "path": "tests/fixtures/i18n/error-message-style-source-review-20261210.json",
           "sha256": "545b9ec0d02b718f3757e2f421a966d8fda3004b69506dd61763f2dfcfd97f0b"
+        },
+        {
+          "path": "tests/fixtures/i18n/rag-presentation-source-review-20261210.json",
+          "sha256": "67d75f65943050f0a094fcb6546ca4e30b2d20dcaf54323c1b077493c44d2f62"
         }
       ]
     },

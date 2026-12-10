@@ -1,10 +1,9 @@
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
-import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Check, Database, Loader2, RefreshCw, Search } from 'lucide-react'
-import { buildRagLibrary } from '../../lib/retrieval/rag-library'
+import { useRagLibrary } from './useRagLibrary'
 import type { RagLibraryEntry } from '../../lib/types'
 
 interface DocumentGroup {
@@ -24,38 +23,15 @@ export default function RagEntrySelector(props: {
 
   const sfProjectCopy = useSfProjectCopy()
 
-  const [entries, setEntries] = useState<RagLibraryEntry[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useSfProjectMessageState('')
   const [query, setQuery] = useState('')
-
-  const load = async () => {
-    setLoading(true)
-    setError('')
-    try {
-      setEntries(await buildRagLibrary({
-        projectId: props.projectId,
-        worldGroupId: props.worldGroupId,
-      }))
-    } catch (reason) {
-      setError(preserveSfProjectMessage(reason, reason instanceof Error ? reason.message : String(reason)))
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  useEffect(() => {
-    void load()
-    // load is bound to the active project/world identity.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [props.projectId, props.worldGroupId])
+  const { entries, loading, error, reload: load, lang } = useRagLibrary({ projectId: props.projectId, worldGroupId: props.worldGroupId })
 
   const groups = useMemo(() => {
-    const normalized = query.trim().toLocaleLowerCase('zh-CN')
+    const normalized = query.trim().toLocaleLowerCase(lang)
     const filtered = normalized
       ? entries.filter(entry => (
           `${entry.sourceLabel} ${entry.title} ${entry.fieldLabel} ${entry.content}`
-            .toLocaleLowerCase('zh-CN')
+            .toLocaleLowerCase(lang)
             .includes(normalized)
         ))
       : entries
@@ -71,7 +47,7 @@ export default function RagEntrySelector(props: {
       map.set(entry.documentId, group)
     }
     return [...map.values()]
-  }, [entries, query])
+  }, [entries, query, lang])
 
   const selected = new Set(props.selectedKeys)
   const toggle = (key: string) => {

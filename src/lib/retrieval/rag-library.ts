@@ -126,13 +126,13 @@ function fieldLabel(tableName: string, fieldKey: string): string {
   return field?.label ?? field?.labels?.find(label => /[\u3400-\u9fff]/.test(label)) ?? fieldKey
 }
 
-function titleWithoutField(descriptor: ContextResourceDescriptorV1, label: string): string {
+function titleWithoutField(descriptor: Pick<ContextResourceDescriptorV1, 'title'>, label: string): string {
   const suffix = ` · ${label}`
   return descriptor.title.endsWith(suffix) ? descriptor.title.slice(0, -suffix.length) : descriptor.title
 }
 
 function descriptorFieldLabel(
-  descriptor: ContextResourceDescriptorV1,
+  descriptor: Pick<ContextResourceDescriptorV1, 'title'>,
   tableName: string,
   fieldKey: string,
 ): string {
@@ -213,9 +213,12 @@ export async function buildRagLibrary(input: {
       if (!displayed.evidence) throw new NodeContextLanguageErrorV1('errorPresentation')
       const sourceKey = `table_${ref.table}`
       canonContextSourceLabel(sourceKey, spec.resourceIdentity.label)
+      const sourceLabel = canonContextTranslator(locale)(sourceKey)
+      const fieldLabel = descriptorFieldLabel(displayed, ref.table, fieldKey)
       presentation = { locale, label: nodeContextTranslatorV1(locale)('entryLabel', {
-        source: canonContextTranslator(locale)(sourceKey), title: displayed.title,
-      }), content: displayed.content, contentHash: displayed.contentHash }
+        source: sourceLabel, title: displayed.title,
+      }), sourceLabel, title: titleWithoutField(displayed, fieldLabel), fieldLabel,
+      content: displayed.content, contentHash: displayed.contentHash }
     }
     const documentPolicy = recordPolicy(row)
     const policy = effectiveFieldPolicy(row, fieldKey)
