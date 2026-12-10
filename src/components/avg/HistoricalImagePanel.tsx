@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
@@ -20,6 +21,9 @@ export default function HistoricalImagePanel({scope,view,disabled=false,onAction
   scope:WorkspaceScope;view:View;disabled?:boolean;onAction?:(task:()=>Promise<void>)=>Promise<void>;
   onReload?:()=>Promise<void>;onNotice?:(notice:string)=>void;onPending?:(value:boolean)=>void
 }){
+ const sfDisplayCopy=useSfDisplayCopy()
+
+
   const sfProjectCopy2 = useSfProjectCopy2()
 
   const sfProjectCopy = useSfProjectCopy()
@@ -71,7 +75,7 @@ export default function HistoricalImagePanel({scope,view,disabled=false,onAction
     {snapshot&&<><p role="status"><SfProjectMessage id="/source_c19674f767776ddcc7cf7e4c" params={{p0: (snapshot.buildNumber), p1: (snapshot.candidates.filter(c=>c.available).length)}} /></p>
       {snapshot.candidates.map(candidate=><article className="avg-input-card" key={candidate.requirement.requirementKey} aria-label={sfProjectCopy2.text("/source_8611b4579f4e413dde070e9d", {p0: (`${(candidate.requirement.name)}`)})}>
         <h5>{candidate.requirement.name}</h5>
-        {candidate.available?<><p><SfProjectMessage id="/source_a777d4272a71886599e792a7" params={{p0: (candidate.asset.source==='agnes.image-2.5-flash.v1'?'Agnes Image 2.5 Flash':'Agnes Image 2.1 Flash'), p1: (candidate.asset.width), p2: (candidate.asset.height), p3: (candidate.costUsd===null?getSfHelperCopy().text("/source_f1632d9b47563ba85c183880"):`$${candidate.costUsd}`)}} /></p>
+        {candidate.available?<><p><SfProjectMessage id="/source_a777d4272a71886599e792a7" params={{p0: (candidate.asset.source==='agnes.image-2.5-flash.v1'?sfDisplayCopy.text("/source_b316f0492d99b79b631962ff"):sfDisplayCopy.text("/source_255262fd6185e28143e40e5e")), p1: (candidate.asset.width), p2: (candidate.asset.height), p3: (candidate.costUsd===null?getSfHelperCopy().text("/source_f1632d9b47563ba85c183880"):`$${candidate.costUsd}`)}} /></p>
           {canSelect&&next!.avgVisualPlanning!.scope.templates.some(t=>t.parameters.requirementKey===candidate.requirement.requirementKey)&&<label><SfProjectMessage id="/source_17f1781b367b995435f98087" params={{p0: (<input type="checkbox" aria-label={sfProjectCopy2.text("/source_37b5b0a1084d5b02b66b7ff4", {p0: (`${(candidate.requirement.name)}`)})} disabled={disabled||loading}
             checked={selected.some(s=>s.requirementKey===candidate.reuseSource.requirementKey&&s.raw.proofHash===candidate.reuseSource.raw.proofHash)} onChange={e=>setSelected(previous=>[...previous.filter(s=>s.requirementKey!==candidate.reuseSource.requirementKey),...(e.target.checked?[candidate.reuseSource]:[])])}/>)}} /></label>}
           <button className="lf-action" onClick={()=>setExpanded(expanded===candidate.requirement.requirementKey?'':candidate.requirement.requirementKey)}>{expanded===candidate.requirement.requirementKey?<SfProjectMessage2 id="/source_869b2522bb0c2afbad893ec8" />:<SfProjectMessage2 id="/source_3bf80228de8cb64171a5a76e" />}</button>

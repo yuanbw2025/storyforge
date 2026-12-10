@@ -1,3 +1,4 @@
+import { getProjectCopy as getSfNativeCaptionCopy } from "../../i18n/project-copy-browser"
 import {ProjectCopyText as SfFeedbackText, captureProjectCopyParameter as captureSfFeedbackParameter} from "../../i18n/project-copy-value"
 import { useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
@@ -10,18 +11,18 @@ import type { KnowledgeAction, KnowledgeEventStatus, Project } from '../../lib/t
 import { useKnowledgeLedgerStore } from '../../stores/knowledge-ledger'
 
 const ACTION_LABEL: Record<KnowledgeAction, string> = {
-  learn: '获知',
-  mislearn: '误认',
-  forget: '遗忘',
-  correct: '纠正',
+  get learn() { return getSfNativeCaptionCopy().text("/source_93bd9a03a11a43b35ab4ca65") },
+  get mislearn() { return getSfNativeCaptionCopy().text("/source_0361b164e5ea4477d5cd761e") },
+  get forget() { return getSfNativeCaptionCopy().text("/source_e67024e284ae717872e4337c") },
+  get correct() { return getSfNativeCaptionCopy().text("/source_a0789a5e63dff434cc0ce493") },
 }
 
 const STATUS_LABEL: Record<KnowledgeEventStatus, string> = {
-  candidate: '待确认',
-  confirmed: '已确认',
-  rejected: '已否决',
-  'source-missing': '来源缺失',
-  'invalid-range': '时序失效',
+  get candidate() { return getSfNativeCaptionCopy().text("/source_c4e96b245697f14155716ed5") },
+  get confirmed() { return getSfNativeCaptionCopy().text("/source_d91004e5dddcc3c956e39b25") },
+  get rejected() { return getSfNativeCaptionCopy().text("/source_2b5c73a052bfabc555af5dce") },
+  get 'source-missing'() { return getSfNativeCaptionCopy().text("/source_06d999263f08999f161661aa") },
+  get 'invalid-range'() { return getSfNativeCaptionCopy().text("/source_b8007c89d9ec105762279abb") },
 }
 
 const REVIEWABLE: KnowledgeEventStatus[] = ['candidate', 'source-missing', 'invalid-range']

@@ -1,3 +1,4 @@
+import { getProjectCopy as getSfNativeCaptionCopy } from "../../i18n/project-copy-browser"
 import { ProjectCopyText as SfOpenMessageText } from "../../i18n/project-copy-value"
 import { useProjectMessageState as useSfOpenMessageState, preserveProjectUiMessage as preserveSfOpenMessage, type ProjectUiMessage as SfOpenMessageValue } from "../../i18n/project-message-state"
 import {ProjectCopyText as SfFeedbackText} from "../../i18n/project-copy-value"
@@ -22,26 +23,25 @@ type Desk = Awaited<ReturnType<typeof readTtrpgOpenSituationDeskV1>>
 
 function conditionText(p: TtrpgPredicateV1, name: (key: string) => string): string {
   switch (p.op) {
-    case 'all': return '（' + p.of.map(v => conditionText(v, name)).join('，且') + '）'
-    case 'any': return '（' + p.of.map(v => conditionText(v, name)).join('，或') + '）'
-    case 'not': return '不满足（' + conditionText(p.of, name) + '）'
-    case 'actor-at': return name(p.actorKey) + '位于' + name(p.locationRef)
-    case 'item-held': return name(p.actorKey) + '持有' + name(p.itemKey)
-    case 'ability-available': return name(p.actorKey) + '可使用' + name(p.abilityKey)
-    case 'resource-at-least': return name(p.actorKey) + '的' + name(p.resourceKey) + '至少为' + p.value
-    case 'clock-at-least': return name(p.clockKey) + '至少推进至' + p.value
-    case 'front-stage-at-least': return name(p.frontKey) + '至少达到阶段' + name(p.stageKey)
-    case 'evidence-known-by': return name(p.actorKey) + '已获知线索' + name(p.clueRef)
-    case 'situation-active': return name(p.templateKey) + '正在发生'
-    case 'world-turn-at-least': return '世界轮次至少为' + p.value
-    case 'chaos-at-least': return '混沌值至少为' + p.value
-    case 'social-balance-at-least': return name(p.balanceKey) + '的关系余额至少为' + p.value
-    case 'story-fact': return '本局记录' + name(p.factKey) + '符合' + String(p.expected ?? '既定条件')
+    case 'all': return '（' + p.of.map(v => conditionText(v, name)).join(getSfNativeCaptionCopy().text("/source_711339f5c24bddec2c62c0f2")) + '）'
+    case 'any': return '（' + p.of.map(v => conditionText(v, name)).join(getSfNativeCaptionCopy().text("/source_b6317a47633cf46cf9ef571a")) + '）'
+    case 'not': return getSfNativeCaptionCopy().text("/source_d25d955a86d822c0cd198e0b", {p0: (`${(conditionText(p.of, name))}`)})
+    case 'actor-at': return getSfNativeCaptionCopy().text("/source_ab95e947cb91b232121dbb62", {p0: (`${(name(p.actorKey))}`), p1: (`${(name(p.locationRef))}`)})
+    case 'item-held': return getSfNativeCaptionCopy().text("/source_15fba760453a110e912f2410", {p0: (`${(name(p.actorKey))}`), p1: (`${(name(p.itemKey))}`)})
+    case 'ability-available': return getSfNativeCaptionCopy().text("/source_ecb93b588c022961f61c9708", {p0: (`${(name(p.actorKey))}`), p1: (`${(name(p.abilityKey))}`)})
+    case 'resource-at-least': return getSfNativeCaptionCopy().text("/source_48638188e4c3f1859654f022", {p0: (`${(name(p.actorKey))}`), p1: (`${(name(p.resourceKey))}`), p2: (`${(p.value)}`)})
+    case 'clock-at-least': return getSfNativeCaptionCopy().text("/source_783faeba39838d03bd7a813e", {p0: (`${(name(p.clockKey))}`), p1: (`${(p.value)}`)})
+    case 'front-stage-at-least': return getSfNativeCaptionCopy().text("/source_536efc1baa3ec40fc3bf9fe9", {p0: (`${(name(p.frontKey))}`), p1: (`${(name(p.stageKey))}`)})
+    case 'evidence-known-by': return getSfNativeCaptionCopy().text("/source_79d97a2d8a5ed7070c3dafd5", {p0: (`${(name(p.actorKey))}`), p1: (`${(name(p.clueRef))}`)})
+    case 'situation-active': return getSfNativeCaptionCopy().text("/source_a697e0ad060b9af5ea957250", {p0: (`${(name(p.templateKey))}`)})
+    case 'world-turn-at-least': return getSfNativeCaptionCopy().text("/source_808a37442f1a5a9a9a741e35", {p0: (`${(p.value)}`)})
+    case 'chaos-at-least': return getSfNativeCaptionCopy().text("/source_dc869923fc635df45b9c72c4", {p0: (`${(p.value)}`)})
+    case 'social-balance-at-least': return getSfNativeCaptionCopy().text("/source_645efc2b7f55117cb547f21b", {p0: (`${(name(p.balanceKey))}`), p1: (`${(p.value)}`)})
+    case 'story-fact': return getSfNativeCaptionCopy().text("/source_eb95962c2f1de56b33ea2e9a", {p0: (`${(name(p.factKey))}`), p1: (`${(String(p.expected ?? getSfNativeCaptionCopy().text("/source_84d118682c527b6175460e80")))}`)})
     case 'world-fact': case 'session-fact': {
-      const verbs = { exists: '存在', 'located-at': '位于', owns: '拥有', knows: '了解', 'allied-with': '结盟', 'hostile-to': '敌对',
-        owes: '欠有债务', promised: '有承诺', damaged: '受损', destroyed: '已毁坏', blocked: '受阻', open: '开放' }
-      return (p.op === 'world-fact' ? '冻结世界：' : '当前团局：') + name(p.subjectRef) + '的「' + verbs[p.predicateKey]
-        + '」' + (p.objectRef ? '涉及' + name(p.objectRef) : '') + (p.value !== undefined ? '为' + String(p.value) : '存在有效记录')
+      const verbs = { exists: getSfNativeCaptionCopy().text("/source_0939a1a555dae4a1ccf38302"), 'located-at': getSfNativeCaptionCopy().text("/source_a850d56fa243424c07eb4727"), owns: getSfNativeCaptionCopy().text("/source_a70dafd11ed08c4d52627440"), knows: getSfNativeCaptionCopy().text("/source_aecbe4cbd4449c9ad081a8ff"), 'allied-with': getSfNativeCaptionCopy().text("/source_45e7a9a2d6f8645856be9174"), 'hostile-to': getSfNativeCaptionCopy().text("/source_8db6397674dbed0068b7e8f1"),
+        owes: getSfNativeCaptionCopy().text("/source_b9217db1d0e8ca31948e62e4"), promised: getSfNativeCaptionCopy().text("/source_ecbef7367e02302a8929afd3"), damaged: getSfNativeCaptionCopy().text("/source_cefe31e5adf3561371ec12ed"), destroyed: getSfNativeCaptionCopy().text("/source_cf100356257c3e249543b5d5"), blocked: getSfNativeCaptionCopy().text("/source_973ea026221e6205651a333b"), open: getSfNativeCaptionCopy().text("/source_c14c915da5fbec642a875ae9") }
+      return getSfNativeCaptionCopy().text("/source_e120cdf3e174555cfc5a61b3", {p0: (`${((p.op === 'world-fact' ? getSfNativeCaptionCopy().text("/source_b4f046d759cdbb9da75fa5b2") : getSfNativeCaptionCopy().text("/source_ac5d013571ffd35c124a42a8")) + name(p.subjectRef))}`), p1: (`${(verbs[p.predicateKey])}`), p2: (`${((p.objectRef ? getSfNativeCaptionCopy().text("/source_4c3024ae6fe10188b394f53d", {p0: (`${(name(p.objectRef))}`)}) : ''))}`), p3: (`${((p.value !== undefined ? getSfNativeCaptionCopy().text("/source_e91fc615680350b30dc77f78", {p0: (`${(String(p.value))}`)}) : getSfNativeCaptionCopy().text("/source_3501634e1c7507596f313b81")))}`)})
     }
   }
 }

@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
@@ -53,6 +54,9 @@ export default function VisualReviewPanel({scope,productionId,requirement:r,raw,
   reviewedImage?:ProductBuildArtifactRecordV1;
   onAction:(task:()=>Promise<void>)=>Promise<void>;onReload:()=>Promise<void>
 }){
+ const sfDisplayCopy=useSfDisplayCopy()
+
+
   const sfProjectCopy3 = useSfProjectCopy2()
 
   const sfProjectCopy = useSfProjectCopy()
@@ -102,7 +106,7 @@ export default function VisualReviewPanel({scope,productionId,requirement:r,raw,
       {policyRequirement&&<fieldset aria-label={sfProjectCopy.text("/source_4d596b998dff1c8f2367ab3b")}><legend><SfProjectMessage id="/source_74db3fc8e44f6debfe01ba22" /></legend><p><SfProjectMessage id="/source_69a8130a073124e7ce6431da" /></p>
         {policyRequirement.references.map((ref,index)=><fieldset key={`${ref.assetKey}:${ref.assetVersion}:${ref.contentHash}`}><legend><SfProjectMessage id="/source_aeb3e8718e602632d1a67b9e" params={{p0: (index+1)}} /></legend>
           <p><SfProjectMessage id="/source_5fdc368a7da2bf0d5ab22ef3" params={{p0: (ref.contentPolicy.permittedFeatures.join('；'))}} /></p><p><SfProjectMessage id="/source_e0ec1c44693519997b35656e" params={{p0: (ref.contentPolicy.excludedFeatures.join('；')||getSfHelperCopy().text("/source_4becd611f783cda59a6dccdc"))}} /></p>
-          {(['permittedFeatures','excludedFeatures'] as const).map((field,i)=><label key={field}>{i===0?<SfProjectMessage2 id="/source_3ccc1f60475b093383de6c78" />:<SfProjectMessage2 id="/source_d062afba740dee86f74129d4" />}<select aria-label={sfProjectCopy3.text("/source_51c9db097453b991cd392829", {p0: (`${(index+1)}`), p1: (`${(i===0?'允许取用':'排除内容')}`)})} value={policy[index]?.[field]??'unknown'} onChange={event=>{setPolicy(old=>old.map((p,j)=>j===index?{...p,[field]:event.target.value}:p));setDirty(true)}}>
+          {(['permittedFeatures','excludedFeatures'] as const).map((field,i)=><label key={field}>{i===0?<SfProjectMessage2 id="/source_3ccc1f60475b093383de6c78" />:<SfProjectMessage2 id="/source_d062afba740dee86f74129d4" />}<select aria-label={sfProjectCopy3.text("/source_51c9db097453b991cd392829", {p0: (`${(index+1)}`), p1: (`${(i===0?sfDisplayCopy.text("/source_2ce47f40444bc076697361dd"):sfDisplayCopy.text("/source_ee8b8161b7d38e7d5b00349b"))}`)})} value={policy[index]?.[field]??'unknown'} onChange={event=>{setPolicy(old=>old.map((p,j)=>j===index?{...p,[field]:event.target.value}:p));setDirty(true)}}>
             <option value="unknown"><SfProjectMessage id="/source_d23a8968c6603e4d54854f15" /></option><option value="pass" disabled={!rawObserved||!observed.includes(ref.contentHash)}><SfProjectMessage id="/source_52a567e4b6dd7be851667782" /></option><option value="fail" disabled={!rawObserved||!observed.includes(ref.contentHash)}><SfProjectMessage id="/source_acfaf97d491f1c4b9241b61b" /></option>
           </select></label>)}
           <label><SfProjectMessage id="/source_4efee9b98f45c4eabf190041" params={{p0: (<textarea aria-label={sfProjectCopy3.text("/source_ca1c9fb9eb32d51861db9e55", {p0: (`${(index+1)}`)})} maxLength={2000} value={policy[index]?.note??''} onChange={event=>{setPolicy(old=>old.map((p,j)=>j===index?{...p,note:event.target.value}:p));setDirty(true)}}/>)}} /></label>

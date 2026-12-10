@@ -1,3 +1,4 @@
+import { getProjectCopy as getSfNativeCaptionCopy } from "../../i18n/project-copy-browser"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage5 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
@@ -98,11 +99,11 @@ function timeCopy(entry: TextOpenWorldPlayerQuestLogEntryV1): string {
 }
 
 function terminalCopy(status: TextOpenWorldPlayerQuestLogStatusV1): string | null {
-  if (status === 'failed') return '任务目标已经永久失败。'
-  if (status === 'expired') return '任务期限已经结束。'
-  if (status === 'abandoned') return '玩家已经放弃本次任务。'
-  if (status === 'withdrawn') return '任务已因世界状态变化撤回。'
-  if (status === 'completed') return '任务已经完成。'
+  if (status === 'failed') return getSfNativeCaptionCopy().text("/source_cfda6add5e092477a83b2669")
+  if (status === 'expired') return getSfNativeCaptionCopy().text("/source_ea4a29b8c37ccaf806f8397c")
+  if (status === 'abandoned') return getSfNativeCaptionCopy().text("/source_a5017e1a00f4646f1d4feb47")
+  if (status === 'withdrawn') return getSfNativeCaptionCopy().text("/source_6249670f5f62b48b6ca30f3c")
+  if (status === 'completed') return getSfNativeCaptionCopy().text("/source_34596ab65dba5ff0e8745ae4")
   return null
 }
 

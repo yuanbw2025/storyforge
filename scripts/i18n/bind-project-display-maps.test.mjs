@@ -4,6 +4,7 @@ import ts from 'typescript'
 import { createHash } from 'node:crypto'
 import { bindProjectDisplayMaps } from './bind-project-display-maps.mjs'
 import { collectProjectCopyBindings } from './project-copy-bindings.mjs'
+import { collectCodeText } from './collect-source-text.mjs'
 
 function transform(source) {
   const tree = ts.createSourceFile('src/pages/Card.tsx', source, ts.ScriptTarget.Latest, true), occurrences = []
@@ -178,4 +179,27 @@ test('rejects alternate callback argument access to the original label-bearing d
     `export function Card(){return <>{[{id:'id',label:'草稿'}].map((row,i,array)=><button onClick={()=>consume(array)}>{row.label}</button>)}</>}`,
     `export function Card(){return <>{[{id:'id',label:'草稿'}].map(function(row){return <button onClick={()=>consume(arguments[0])}>{row.label}</button>})}</>}`,
   ]) assert.equal(transform(source).source, source)
+})
+
+test('binds nested scalar captions only through live display and the actual imported message parameters', () => {
+  const realTransform = source => bindProjectDisplayMaps('src/pages/Card.tsx', source,
+    collectCodeText('src/pages/Card.tsx', source).records.map(row => ({ ...row, references: [
+      ['domain:project-source', '/source_' + createHash('sha256').update(row.encodedText ?? row.text).digest('hex').slice(0, 24)],
+    ] })))
+  const result = realTransform(`import { ProjectCopyMessage as Message } from '../i18n/project-copy-react';
+export function Card({ready,name,author}) { return <Message id="/source_0123456789abcdef01234567"
+params={{p0:ready ? \`已就绪：\${name || '未知人物'}\` : '等待确认',p1:author}}/> }`)
+  assert.equal(result.bindings.length, 3)
+  assert.match(result.source, /p1:author/)
+  assert.match(result.source, /p0: \(`\$\{\(name \|\| sfDisplayCopy.text\(/)
+  const actualReader = realTransform(`import { useProjectCopy } from '../i18n/project-copy-react';
+export function Card({ready}) { const copy=useProjectCopy();return <p>{copy.text('/source_0123456789abcdef01234567',{p0:ready?'就绪':'等待'})}</p> }`)
+  assert.equal(actualReader.bindings.length, 2)
+  for (const source of [
+    `export function Card({ready}){return <Message params={{p0:ready?'就绪':'等待'}}/>}`,
+    `import { ProjectCopyMessage as Message } from './custom';export function Card(){return <Message params={{p0:'就绪'}}/>}`,
+    `export function Card(){const value=useMemo(()=> '就绪',[]);return <p>{value}</p>}`,
+    `export function Card(){return <option value="就绪">{author}</option>}`,
+    `export function Card(){const copy=custom();return <p>{copy.text('/source_0123456789abcdef01234567',{p0:'就绪'})}</p>}`,
+  ]) assert.equal(realTransform(source).source, source)
 })

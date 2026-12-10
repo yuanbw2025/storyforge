@@ -138,6 +138,7 @@ export function plan(paths, exists = existsSync) {
   if (paths.includes('src/components/editor/ChapterEditor.tsx')) units.push('tests/regression/R-16-selective-state-extraction.test.ts')
   if (paths.includes('src/lib/ai/adapters/state-extract-adapter.ts')) units.push('tests/registry/parsers.test.ts')
   if (paths.some(path => ['src/components/state/StateCardRepair.tsx', 'src/i18n/state-card.ts', 'src/lib/types/state-card.ts'].includes(path))) units.push('tests/regression/R-I18N-state-repair-ui.test.tsx')
+  if (paths.some(path => ['src/components/relations/RelationGraph.tsx', 'src/components/facts/KnowledgeLedgerPanel.tsx', 'scripts/i18n/bind-project-display-maps.mjs'].includes(path))) units.push('tests/regression/R-I18N-native-ui-captions.test.tsx')
   if (previewCatalog) units.push('tests/regression/R-I18N-preview-catalog.test.ts')
   if (designPreview) units.push('tests/regression/R-I18N-design-preview.test.tsx')
   if (paths.some(path => ['ui-preview/src/main.tsx', 'ui-preview/index.html'].includes(path))) units.push('tests/regression/R-I18N-preview-bootstrap.test.tsx')

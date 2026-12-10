@@ -1,3 +1,5 @@
+import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
+import { getProjectCopy as getSfNativeCaptionCopy } from "../../i18n/project-copy-browser"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -33,16 +35,16 @@ import ForeshadowKanban from './ForeshadowKanban'
 import type { Project, Foreshadow, ForeshadowStatus, ForeshadowType } from '../../lib/types'
 
 const STATUS_LABELS: Record<ForeshadowStatus, { label: string; color: string }> = {
-  planned: { label: '📋 计划中', color: 'text-text-muted' },
-  planted: { label: '🌱 已埋设', color: 'text-warning' },
-  echoed: { label: '🔔 已呼应', color: 'text-info' },
-  resolved: { label: '✅ 已回收', color: 'text-success' },
+  planned: { get label() { return getSfNativeCaptionCopy().text("/source_0432f842df547db0fb54e622") }, color: 'text-text-muted' },
+  planted: { get label() { return getSfNativeCaptionCopy().text("/source_4ab0d89bbdce7e0607fe5661") }, color: 'text-warning' },
+  echoed: { get label() { return getSfNativeCaptionCopy().text("/source_ce1328c45787de5d3ddfb053") }, color: 'text-info' },
+  resolved: { get label() { return getSfNativeCaptionCopy().text("/source_d1aae1ff56f1e120d441772a") }, color: 'text-success' },
 }
 
 const TYPE_LABELS: Record<ForeshadowType, string> = {
-  chekhov: '🔫 契诃夫之枪', prophecy: '🔮 预言暗示', symbol: '🎭 象征伏笔',
-  character: '👤 角色伏笔', dialogue: '💬 对话伏笔', environment: '🌿 环境伏笔',
-  timeline: '⏰ 时间线', 'red-herring': '🐟 红鲱鱼', parallel: '🔄 平行伏笔', callback: '↩️ 回调伏笔',
+  get chekhov() { return getSfNativeCaptionCopy().text("/source_be0e13fb457b48e92e340863") }, get prophecy() { return getSfNativeCaptionCopy().text("/source_57e2ce142083d1dbf1d2d4e6") }, get symbol() { return getSfNativeCaptionCopy().text("/source_a59bf7cf2025312cefe5d616") },
+  get character() { return getSfNativeCaptionCopy().text("/source_bf00078cc6ffe4cf51d6dc96") }, get dialogue() { return getSfNativeCaptionCopy().text("/source_39b2da2a7a5a83ab18ab7be9") }, get environment() { return getSfNativeCaptionCopy().text("/source_3967949b2f968d02a3511498") },
+  get timeline() { return getSfNativeCaptionCopy().text("/source_e652321357e322e82652029c") }, get 'red-herring'() { return getSfNativeCaptionCopy().text("/source_f3db6babab627058204ee78a") }, get parallel() { return getSfNativeCaptionCopy().text("/source_3fd624877cf2e818d06f8d99") }, get callback() { return getSfNativeCaptionCopy().text("/source_30002d712031d2f93657499f") },
 }
 
 const STATUS_FLOW: ForeshadowStatus[] = ['planned', 'planted', 'echoed', 'resolved']
@@ -50,6 +52,9 @@ const STATUS_FLOW: ForeshadowStatus[] = ['planned', 'planted', 'echoed', 'resolv
 interface Props { project: Project }
 
 export default function ForeshadowPanel({ project }: Props) {
+ const sfDisplayCopy=useSfDisplayCopy()
+
+
   const sfProjectCopy2 = useSfProjectCopy2()
 
   const sfProjectCopy = useSfProjectCopy()
@@ -241,7 +246,7 @@ export default function ForeshadowPanel({ project }: Props) {
     const ch = projectChapters.find(c => c.id === chapterId)
     if (!ch) return getSfHelperCopy().text("/source_962d0503103b48775a51e2a9",{p0:(`${(chapterId)}`)})
     const node = projectOutlineNodes.find(n => n.id === ch.outlineNodeId)
-    return getSfHelperCopy().text("/source_7435274c505e018f8a75d67e",{p0:(`${(ch.title || node?.title || `章节#${chapterId}`)}`)})
+    return getSfHelperCopy().text("/source_7435274c505e018f8a75d67e",{p0:(`${(ch.title || node?.title || sfDisplayCopy.text("/source_82477e02e0532c17874bdc2f", {p0: (`${(chapterId)}`)}))}`)})
   }
 
   // 解析 echoChapterIds

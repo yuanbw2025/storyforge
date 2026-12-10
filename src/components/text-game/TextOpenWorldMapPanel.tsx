@@ -1,3 +1,5 @@
+import { useProjectCopy as useSfDisplayCopy3 } from "../../i18n/project-copy-react"
+import { getProjectCopy as getSfNativeCaptionCopy } from "../../i18n/project-copy-browser"
 import {getProjectCopy as getSfHelperCopy2} from "../../i18n/project-copy-browser"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectCopy as useSfDisplayCopy2 } from "../../i18n/project-copy-react"
@@ -32,8 +34,8 @@ import type {
   TextOpenWorldSessionProjectionV1,
 } from '../../lib/types'
 
-const KNOWLEDGE_LABELS = { unknown: '未探索', heard: '听说', visited: '已到访', familiar: '熟悉' } as const
-const RISK_LABELS = { safe: '安全', ordinary: '普通风险', dangerous: '危险' } as const
+const KNOWLEDGE_LABELS = { get unknown() { return getSfNativeCaptionCopy().text("/source_208b5ca0ae3699c0d5c03325") }, get heard() { return getSfNativeCaptionCopy().text("/source_acb083253f353ed967a8c0fd") }, get visited() { return getSfNativeCaptionCopy().text("/source_04f5000b85488879a30d5a67") }, get familiar() { return getSfNativeCaptionCopy().text("/source_963d09bf058cc2f561dbd247") } } as const
+const RISK_LABELS = { get safe() { return getSfNativeCaptionCopy().text("/source_afb63a620bdcff15d8cd8869") }, get ordinary() { return getSfNativeCaptionCopy().text("/source_2c779b8e5014435d7599346c") }, get dangerous() { return getSfNativeCaptionCopy().text("/source_bf2aee38a21b9db6ac511c7b") } } as const
 
 
 
@@ -115,13 +117,16 @@ function FastTravelButton(props: {
   blockedReason: string | null
   onConfirm(option: TextOpenWorldFastTravelOptionV1): void
 }) {
+ const sfDisplayCopy3=useSfDisplayCopy3()
+
+
   const sfProjectCopy3 = useSfProjectCopy2()
 
   const disabled = !props.option.available || props.busy || props.blockedReason != null
   return <button
     type="button"
     disabled={disabled}
-    aria-label={sfProjectCopy3.text("/source_3c8a1a5ee664234f5aa66a6c", {p0: (`${(props.option.label)}`), p1: (`${(props.option.destinationTitle)}`), p2: (`${(props.option.travelMinutes == null ? '' : `，耗时${props.option.travelMinutes}分钟`)}`)})}
+    aria-label={sfProjectCopy3.text("/source_3c8a1a5ee664234f5aa66a6c", {p0: (`${(props.option.label)}`), p1: (`${(props.option.destinationTitle)}`), p2: (`${(props.option.travelMinutes == null ? '' : sfDisplayCopy3.text("/source_f0edd23c72c648c54602f86b", {p0: (`${(props.option.travelMinutes)}`)}))}`)})}
     title={props.blockedReason ?? (!props.option.available ? firstReason(props.option) : props.option.description)}
     onClick={() => props.onConfirm(props.option)}
     className="inline-flex min-h-11 items-center justify-center gap-1 rounded border border-accent/40 px-3 py-2 text-[10px] text-accent disabled:border-border disabled:text-text-muted"
@@ -171,6 +176,9 @@ export default function TextOpenWorldMapPanel(props: {
   focusedLocationRequestId?: number | null
   onTravel(request: TextOpenWorldMapTravelRequestV1): TextOpenWorldMapTravelResultV1
 }) {
+ const sfDisplayCopy4=useSfDisplayCopy3()
+
+
  const sfDisplayCopy2=useSfDisplayCopy2()
 const KIND_LABELS = {
   settlement: sfDisplayCopy2.text("/source_bb97589c8395d3c721817be2"), interior: sfDisplayCopy2.text("/source_6f92b588b1a52ec5342ca057"), wilderness: sfDisplayCopy2.text("/source_b549e3f43fcb4a559b0eab44"), dungeon: sfDisplayCopy2.text("/source_15bacb0e8d5e50e7d8a051c0"), landmark: sfDisplayCopy2.text("/source_0918c0d9a709d4a5ba18e474"),
@@ -429,7 +437,7 @@ const FUNCTION_LABELS: Record<TextOpenWorldPlayerMapLocationFunctionV1, string> 
               transform={`translate(${location.x} ${location.y})`}
               role="button"
               tabIndex={0}
-              aria-label={sfProjectCopy4.text("/source_cbb4284ee6d9a0a51169ec7d", {p0: (`${(location.title)}`), p1: (`${(KNOWLEDGE_LABELS[location.knowledge])}`), p2: (`${(location.current ? '，当前位置' : '')}`)})}
+              aria-label={sfProjectCopy4.text("/source_cbb4284ee6d9a0a51169ec7d", {p0: (`${(location.title)}`), p1: (`${(KNOWLEDGE_LABELS[location.knowledge])}`), p2: (`${(location.current ? sfDisplayCopy4.text("/source_03dcb50f52f2799109c49a7e") : '')}`)})}
               aria-pressed={selected}
               data-map-location={location.locationKey}
               data-map-knowledge={location.knowledge}

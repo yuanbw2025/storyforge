@@ -1,3 +1,4 @@
+import { getProjectCopy as getSfNativeCaptionCopy } from "../../i18n/project-copy-browser"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
@@ -16,7 +17,7 @@ import { createTtrpgAudioTransitionPlaybackV1 } from '../../lib/ttrpg/open-audio
 import TtrpgOpenVoiceStudio from './TtrpgOpenVoiceStudio'
 
 
-const audiences: Record<TtrpgAudioAudienceV1, string> = { public: '公开', party: '本次全队', private: '指定角色', 'gm-only': '仅主持' }
+const audiences: Record<TtrpgAudioAudienceV1, string> = { get public() { return getSfNativeCaptionCopy().text("/source_7a73baf0ce9abe54e3b5011d") }, get party() { return getSfNativeCaptionCopy().text("/source_bf2a3a827a295fce11c9c870") }, get private() { return getSfNativeCaptionCopy().text("/source_237ee2bfd4076bf61d7a0c4d") }, get 'gm-only'() { return getSfNativeCaptionCopy().text("/source_9ab8b5dd3c9df866756d2b86") } }
 function duration(file: File, signal: AbortSignal): Promise<number | null> {
   return new Promise(resolve => {
     const element = document.createElement('audio'), url = URL.createObjectURL(file)

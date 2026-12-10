@@ -846051,6 +846051,16 @@
       "{p0} · {p1}: {p2}",
       "{p0} · {p1}: {p2}",
       "{p0} · {p1}: {p2}"
+    ],
+    [
+      "domain:project-source",
+      "/source_7483f8ec95d8906cd501ce8d",
+      "道具",
+      "Items",
+      "Objets",
+      "Gegenstände",
+      "Oggetti",
+      "Objetos"
     ]
   ]
 }

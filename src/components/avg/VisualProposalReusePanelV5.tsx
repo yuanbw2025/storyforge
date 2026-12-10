@@ -1,3 +1,4 @@
+import { getProjectCopy as getSfNativeCaptionCopy } from "../../i18n/project-copy-browser"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
@@ -40,10 +41,10 @@ const statusLabel:Record<string,string>={cancelled:sfDisplayCopy.text("/source_6
   const subjectName=(subjectKey:string)=>workspace.systemPlan.scenes.find(s=>s.key===subjectKey)?.title
     ??workspace.systemPlan.characters.find(c=>c.key===subjectKey)?.displayName
     ??(workspace.systemPlan.version===2?workspace.systemPlan.inventory.items.find(i=>i.key===subjectKey)?.name:undefined)??subjectKey
-  const label=(artifactKey:string)=>artifactKey==='avg.media.visual-bible'?'视觉基准':
-    artifactKey.startsWith('avg.media.environment-brief.')?`场景方案：${subjectName(artifactKey.slice('avg.media.environment-brief.'.length))}`:
-      artifactKey.startsWith('avg.media.character-brief.')?`人物方案：${subjectName(artifactKey.slice('avg.media.character-brief.'.length))}`:
-        artifactKey.startsWith('avg.media.prop-brief.')?`物件方案：${subjectName(artifactKey.slice('avg.media.prop-brief.'.length))}`:'专业方案'
+  const label=(artifactKey:string)=>artifactKey==='avg.media.visual-bible'?getSfNativeCaptionCopy().text("/source_538f7bfa05cf8a405aa6c7bb"):
+    artifactKey.startsWith('avg.media.environment-brief.')?getSfNativeCaptionCopy().text("/source_186ac442b024eb314d79d75b", {p0: (`${(subjectName(artifactKey.slice('avg.media.environment-brief.'.length)))}`)}):
+      artifactKey.startsWith('avg.media.character-brief.')?getSfNativeCaptionCopy().text("/source_b6ea53b73b6dbb262c4c0360", {p0: (`${(subjectName(artifactKey.slice('avg.media.character-brief.'.length)))}`)}):
+        artifactKey.startsWith('avg.media.prop-brief.')?getSfNativeCaptionCopy().text("/source_4314f5d46388aefbe20260ab", {p0: (`${(subjectName(artifactKey.slice('avg.media.prop-brief.'.length)))}`)}):getSfNativeCaptionCopy().text("/source_535efeb9d8403eab8c9d61bc")
   return <section className="avg-input-card" aria-label={sfProjectCopy.text("/source_a6dc979f47c78b9be1d5018b")}>
     <h5><SfProjectMessage id="/source_a742aec346bdb5d7e1a81f08" /></h5>
     <p><SfProjectMessage id="/source_4120fff7e00d57795810b668" /></p>

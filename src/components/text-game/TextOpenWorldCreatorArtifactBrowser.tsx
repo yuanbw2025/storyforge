@@ -1,3 +1,4 @@
+import { getProjectCopy as getSfNativeCaptionCopy } from "../../i18n/project-copy-browser"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import {getLang as getSfDisplayLocale,useTranslation as useSfFormatLocale} from "../../i18n"
 import { ProjectCopyMessage as SfProjectMessage4, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
@@ -55,30 +56,30 @@ export interface TextOpenWorldCreatorArtifactBrowserProps {
 }
 
 const TABS: ReadonlyArray<{ key: TextOpenWorldArtifactBrowserModeV1; label: string }> = [
-  { key: 'content', label: '内容' },
-  { key: 'artifacts', label: 'Artifact' },
-  { key: 'diagnostics', label: '诊断' },
+  { key: 'content', get label() { return getSfNativeCaptionCopy().text("/source_cf6517e8dfd9805afe38ee99") } },
+  { key: 'artifacts', get label() { return getSfNativeCaptionCopy().text("/source_e06171a1c467f2d4d883a386") } },
+  { key: 'diagnostics', get label() { return getSfNativeCaptionCopy().text("/source_40ff6300f9817debba19c804") } },
 ]
 
 const ENTITY_STATUS_LABELS: Record<TextOpenWorldGovernedEntityV1['status'], string> = {
-  verified: '引用完整',
-  'pending-reference': '引用待生产',
-  dangling: '悬空引用',
+  get verified() { return getSfNativeCaptionCopy().text("/source_af6725bb9d01292f51984bd3") },
+  get 'pending-reference'() { return getSfNativeCaptionCopy().text("/source_1b2973c8515b5bd24367d8b7") },
+  get dangling() { return getSfNativeCaptionCopy().text("/source_1848711c4fbf19b7297e69c6") },
 }
 
 const HEALTH_LABELS: Record<TextOpenWorldGovernedArtifactHealthV1, string> = {
-  verified: '完整性通过',
-  pending: '待完成',
-  stale: '历史版本',
-  invalid: '无效记录',
-  corrupt: '内容损坏',
-  dangling: '引用悬空',
+  get verified() { return getSfNativeCaptionCopy().text("/source_e4c7828869dc092a7f6716ae") },
+  get pending() { return getSfNativeCaptionCopy().text("/source_7f750504c5bac7d8914076b6") },
+  get stale() { return getSfNativeCaptionCopy().text("/source_c3a44f922d805e435a538b11") },
+  get invalid() { return getSfNativeCaptionCopy().text("/source_f99564c0e1f03a5a5af1fe7c") },
+  get corrupt() { return getSfNativeCaptionCopy().text("/source_8595973696b441c7d5796f9d") },
+  get dangling() { return getSfNativeCaptionCopy().text("/source_e25cb5aafd2bfdbe0a75d323") },
 }
 
 const PRODUCTION_VALIDATION_LABELS: Record<TextOpenWorldArtifactProductionValidationV1, string> = {
-  'production-validated': '生产验证通过',
-  'integrity-only': '仅完整性通过',
-  'not-applicable': '不适用',
+  get 'production-validated'() { return getSfNativeCaptionCopy().text("/source_a286a36100e6a6e21925e746") },
+  get 'integrity-only'() { return getSfNativeCaptionCopy().text("/source_bae36d55c1e53f8e4b48f714") },
+  get 'not-applicable'() { return getSfNativeCaptionCopy().text("/source_2746d995801b1cc88d3b666d") },
 }
 
 const PAGE_SIZES = [20, 30, 50] as const

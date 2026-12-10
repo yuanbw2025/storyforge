@@ -1,18 +1,22 @@
+import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import {createChatPrivateCharacterV1, type ChatPrivateCharacterV1} from '../../lib/character-interaction/private-character'
 import CharacterCardImport from './CharacterCardImport'
 
-const FIELDS = [
-  ['name', '姓名', 200], ['identity', '身份', 2000], ['background', '经历与目标', 16000],
-  ['personality', '性格与顾虑', 8000], ['voice', '说话方式', 8000],
-] as const
+
 
 export default function PrivateCharacters({value, worldCharacterCount, mode, disabled, onChange}: {
   value: ChatPrivateCharacterV1[]; worldCharacterCount: number; mode: 'single' | 'multi'; disabled: boolean
   onChange: (value: ChatPrivateCharacterV1[]) => void
 }) {
+ const sfDisplayCopy=useSfDisplayCopy()
+const FIELDS = [
+  ['name', sfDisplayCopy.text("/source_3292fa81d190dd156b337b86"), 200], ['identity', '身份', 2000], ['background', sfDisplayCopy.text("/source_1c109b764517d581ff560052"), 16000],
+  ['personality', sfDisplayCopy.text("/source_164febf0ce847b838174d15b"), 8000], ['voice', sfDisplayCopy.text("/source_9dd3e4312cd2e90c51200416"), 8000],
+] as const
+
   const sfProjectCopy2 = useSfProjectCopy2()
 
   const sfProjectCopy = useSfProjectCopy()

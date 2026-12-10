@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { ProjectCopyText as SfFeedbackText } from "../../i18n/project-copy-value"
 import { renderProjectUiMessage as renderSfFeedback } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
@@ -23,12 +24,7 @@ import { useDialog } from '../shared/Dialog'
 
 type ScoreField = 'constraintFaithfulness' | 'causalCoherence' | 'specificity' | 'authorUsability'
 
-const SCORE_FIELDS: Array<{ key: ScoreField; label: string }> = [
-  { key: 'constraintFaithfulness', label: '约束遵守' },
-  { key: 'causalCoherence', label: '因果连贯' },
-  { key: 'specificity', label: '具体程度' },
-  { key: 'authorUsability', label: '作者可用性' },
-]
+
 
 function downloadJson(raw: string, filename: string): void {
   const url = URL.createObjectURL(new Blob([raw], { type: 'application/json' }))
@@ -60,6 +56,14 @@ function CandidateEditor(props: {
   value: H86HumanCandidateReviewV1
   onChange: (value: H86HumanCandidateReviewV1) => void
 }) {
+ const sfDisplayCopy=useSfDisplayCopy()
+const SCORE_FIELDS: Array<{ key: ScoreField; label: string }> = [
+  { key: 'constraintFaithfulness', label: sfDisplayCopy.text("/source_0dfe686d825babbaf12a5f01") },
+  { key: 'causalCoherence', label: sfDisplayCopy.text("/source_28177f4bc352951e2f2183a6") },
+  { key: 'specificity', label: sfDisplayCopy.text("/source_9a4c3939859362c82965b4ea") },
+  { key: 'authorUsability', label: sfDisplayCopy.text("/source_6eec49595649a24043db36c9") },
+]
+
   const sfProjectCopy2 = useSfProjectCopy2()
 
   return (

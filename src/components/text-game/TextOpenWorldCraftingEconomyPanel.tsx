@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import {getProjectCopy as getSfHelperCopy2} from "../../i18n/project-copy-browser"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage3, useProjectCopy as useSfProjectCopy3 } from "../../i18n/project-copy-react"
@@ -289,6 +290,9 @@ function ConfirmationDialog(props: {
 export default function TextOpenWorldCraftingEconomyPanel(
   props: TextOpenWorldCraftingEconomyPanelProps,
 ) {
+ const sfDisplayCopy=useSfDisplayCopy()
+
+
   const sfProjectCopy5 = useSfProjectCopy3()
 
   const sfProjectCopy4 = useSfProjectCopy2()
@@ -836,7 +840,7 @@ export default function TextOpenWorldCraftingEconomyPanel(
                 className={tradeView === kind ? 'min-h-10 flex-1 rounded bg-accent px-3 py-2 text-xs text-white' : 'min-h-10 flex-1 rounded border border-border px-3 py-2 text-xs text-text-muted'}
               >{kind === 'buy' ? <SfProjectMessage2 id="/source_a1557ec3b0779ac2d5b7b7da" /> : <SfProjectMessage2 id="/source_fb28ba14091d4ffa528d7035" />}</button>)}
             </div>
-            <section className="mt-4 rounded border border-border/70 bg-bg-base/60 p-3" aria-label={sfProjectCopy4.text("/source_43bc54e0985c3659757c61aa", {p0: (`${(tradeView === 'buy' ? '买入' : '卖出')}`)})}>
+            <section className="mt-4 rounded border border-border/70 bg-bg-base/60 p-3" aria-label={sfProjectCopy4.text("/source_43bc54e0985c3659757c61aa", {p0: (`${(tradeView === 'buy' ? sfDisplayCopy.text("/source_a1557ec3b0779ac2d5b7b7da") : sfDisplayCopy.text("/source_fb28ba14091d4ffa528d7035"))}`)})}>
               <h3 className="text-xs font-semibold"><SfProjectMessage id="/source_10dce99c4631c4e25b49dbb2" /></h3>
               <ul className="mt-2 grid gap-1 text-[10px] text-text-muted">
                 {vendor.priceExplanation[tradeView].map((part, index) => <li key={index} className="flex justify-between gap-2"><span>{part.label}</span><strong className="font-mono text-text-primary">{part.display}</strong></li>)}
@@ -846,7 +850,7 @@ export default function TextOpenWorldCraftingEconomyPanel(
               </p>
               <p className="mt-2 text-[9px] leading-4 text-text-muted"><SfProjectMessage id="/source_5db62bcf8737d001ca5bc542" /></p>
             </section>
-            <ul className="mt-4 grid gap-2" aria-label={sfProjectCopy4.text("/source_7ed2a123f1848d0bf119be4b", {p0: (`${(tradeView === 'buy' ? '买入' : '卖出')}`)})}>
+            <ul className="mt-4 grid gap-2" aria-label={sfProjectCopy4.text("/source_7ed2a123f1848d0bf119be4b", {p0: (`${(tradeView === 'buy' ? sfDisplayCopy.text("/source_a1557ec3b0779ac2d5b7b7da") : sfDisplayCopy.text("/source_fb28ba14091d4ffa528d7035"))}`)})}>
               {tradeItems.map((entry, index) => <li key={index}>
                 <button
                   type="button"

@@ -1,4 +1,6 @@
+import { getProjectCopy as getSfNativeCaptionCopy } from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
+import { useTranslation } from '../../i18n'
 import { useRef, useEffect, useCallback, useMemo, type ComponentRef } from 'react'
 import ForceGraph2D from 'react-force-graph-2d'
 
@@ -21,9 +23,9 @@ const RELATION_COLORS: Record<string, string> = {
 }
 
 const RELATION_LABELS: Record<string, string> = {
-  family:'亲属', lover:'恋人', friend:'朋友', rival:'对手',
-  enemy:'敌人', master:'师父', student:'弟子', ally:'盟友',
-  subordinate:'上下级', other:'其他',
+  get family() { return getSfNativeCaptionCopy().text("/source_23546077a2aadda0ac53bafe") }, get lover() { return getSfNativeCaptionCopy().text("/source_cfefb9391ec43e0c203cbeec") }, get friend() { return getSfNativeCaptionCopy().text("/source_677aad1a0ee44cd64f798872") }, get rival() { return getSfNativeCaptionCopy().text("/source_4ea064c4d27d36518a1b211e") },
+  get enemy() { return getSfNativeCaptionCopy().text("/source_40a2cbbccefbaab34741d4d2") }, get master() { return getSfNativeCaptionCopy().text("/source_bce5ddf9e29357a025d3d816") }, get student() { return getSfNativeCaptionCopy().text("/source_f19de766368fa9dcc205d64c") }, get ally() { return getSfNativeCaptionCopy().text("/source_97d1c3a3f41beff5946c6b42") },
+  get subordinate() { return getSfNativeCaptionCopy().text("/source_d9be61cbb5ba60c9b91f0853") }, get other() { return getSfNativeCaptionCopy().text("/source_2092027f2285e7b62e6a6d31") },
 }
 
 interface GraphNode { id: string; name: string; role: string; color: string }
@@ -44,6 +46,7 @@ interface Props {
 }
 
 export default function RelationGraph({ characters, relations, width = 700, height = 480 }: Props) {
+  useTranslation()
   const graphRef = useRef<ForceGraphHandle | undefined>(undefined)
 
   const graphData = useMemo(() => {
@@ -59,7 +62,7 @@ export default function RelationGraph({ characters, relations, width = 700, heig
       target: String(r.toCharacterId),
       type: r.relationType,
       bidirectional: r.isBidirectional,
-      label: r.label ?? RELATION_LABELS[r.relationType] ?? r.relationType,
+      get label() { return r.label ?? RELATION_LABELS[r.relationType] ?? r.relationType },
       color: RELATION_COLORS[r.relationType] ?? '#6b7280',
     }))
 
@@ -96,7 +99,8 @@ export default function RelationGraph({ characters, relations, width = 700, heig
     ctx.fillText(label, node.x, node.y + r + fontSize * 0.8)
   }, [])
 
-  const drawLink = useCallback((rawLink: unknown, ctx: CanvasRenderingContext2D, globalScale: number) => {
+  // A fresh canvas callback redraws native captions without rebuilding graph data.
+  const drawLink = (rawLink: unknown, ctx: CanvasRenderingContext2D, globalScale: number) => {
     const link = rawLink as PositionedLink
     const start = link.source
     const end = link.target
@@ -118,7 +122,7 @@ export default function RelationGraph({ characters, relations, width = 700, heig
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
     ctx.fillText(link.label, midX, midY)
-  }, [])
+  }
 
   if (characters.length === 0) {
     return (

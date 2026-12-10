@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfProjectCopy3 } from "../../i18n/project-copy-react"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
@@ -11,7 +12,7 @@ import { applyTtrpgNarrationRateV1, useTtrpgNarrationRateV1 } from '../../lib/tt
 
 export type TtrpgLocalAudioStopV1 = TtrpgLocalAudioHandleV1
 type Track = TtrpgOpenAudioDeskV1['tracks'][number]
-const labels = { music: '背景音乐', ambience: '环境声', sfx: '音效', voice: '配音' }
+
 
 /** File playback and its exact caption, including text while muted/unavailable. */
 export default function TtrpgOpenAudioPlayer(props: {
@@ -19,6 +20,9 @@ export default function TtrpgOpenAudioPlayer(props: {
   register: (key: string, stop: TtrpgLocalAudioStopV1 | null) => void
   remember: (key: string, seconds: number) => void; onFailure: () => void; onVolumeTakeover?: () => void
 }) {
+ const sfDisplayCopy=useSfDisplayCopy()
+const labels = { music: sfDisplayCopy.text("/source_3c3638bb300c2032fec39135"), ambience: sfDisplayCopy.text("/source_ddb3bf0b2a687927e8d86858"), sfx: sfDisplayCopy.text("/source_5e9d80d0e3c3953a8a5bc76a"), voice: sfDisplayCopy.text("/source_41318cd30bbc3cc22ed43940") }
+
   const sfProjectCopy3 = useSfProjectCopy3()
 
   const sfProjectCopy2 = useSfProjectCopy2()

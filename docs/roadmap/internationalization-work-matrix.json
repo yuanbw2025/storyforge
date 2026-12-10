@@ -11545,6 +11545,29 @@
         "34480raw review markers include canonical source definitions that already have native resources;verify their actual consumers rather than treating every marker as untranslated.",
         "875language-rule review tokens and42localized media items remain;other client/player/full instruction consumer coverage and whole-project acceptance remain incomplete."
       ]
+    },
+    {
+      "id": "native-ui-captions-integration-20261211",
+      "date": "2026-12-11",
+      "baseCommit": "3709f471005badc7935086a416b41a578b2cf92f",
+      "status": "integrated-and-focused-checks-passed;full-project-incomplete",
+      "scope": [
+        "23components/195directreaders/187keys;approved fixed caption getters and pure formatters;25actual native message scalar parameter reads included.",
+        "One new six-column combat Items row;all77683prior master rows and original author/machine values retained.",
+        "Relation graph redraw retains graph data and simulation;knowledge values,input and original read count retained."
+      ],
+      "evidence": [
+        {
+          "command": "Resource/source/formatter checks and actual components",
+          "result": "1122locale reads/935controls;17table shapes(with explicit Artifact Chinese caption correction),85foreign shapes,66oldChinese formatter cases/330foreign cases.2actualUI+11binderNode+1route pass. Onlygraphcase rerun aftercallbackfix;knowledge result reused. Types/lint/resources/source pass. App326886old cells+24new;player bytesunchanged."
+        }
+      ],
+      "proof": "tests/fixtures/i18n/native-ui-captions-integration-20261211.json",
+      "remaining": [
+        "Last full index c777a79d8 remains a snapshot;195new consumers are a separate precise delta until next grouped refresh.",
+        "Other raw fixed metadata/full instruction consumers,clients/player,42media items and875language-rule markers remain;raw definitions can already have native resources.",
+        "Existing stored generic feedback and other canonical label consumers require native closure;this batch changes only approved project caption dictionaries/pure formatters/live scalar reads."
+      ]
     }
   ],
   "verificationPolicy": {
@@ -11580,7 +11603,7 @@
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "Master77683rows,6columns complete,missing0;master bytes unchanged. Full source snapshotc777a79d8:26406files/members,78853occurrences,39026actualreaders,5347documentproofs,34480rawreviewmarkers;previous661direct delta included,not counted twice. Raw markers include already-translated canonical definitions;actual consumer audit remains. App54481/player30197keys;42media and875language-rule review tokens remain;foreignLocalesReady:false;full-project incomplete.",
+    "translationStatus": "Master77684rows,6columns complete,missing0;onlyone combat Items row added;all77683old rows unchanged. Full source snapshotc777a79d8:26406files/members,78853occurrences,39026actualreaders,5347documentproofs,34480rawreviewmarkers;previous661direct delta included,not counted twice. Raw markers include already-translated canonical definitions;actual consumer audit remains. App54485/player30197keys;42media and875language-rule review tokens remain;foreignLocalesReady:false;full-project incomplete. Later195newdirect readers/187keys separately proved;not counted into older full snapshot.17fixedUI tables and pure formatter consumers integrated;other native consumer closure remains.",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Every literal or encoded Han span must map to a collected record, a structural JSON pointer or a retained source category; one covered fragment cannot exempt its entire line.",
     "remainingInventory": [

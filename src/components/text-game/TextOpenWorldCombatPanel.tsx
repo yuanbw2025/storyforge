@@ -1,3 +1,4 @@
+import { getProjectCopy as getSfNativeCaptionCopy } from "../../i18n/project-copy-browser"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
@@ -42,10 +43,10 @@ const GROUPS: ReadonlyArray<{
   description: string
   icon: typeof Swords
 }> = [
-  { key: 'attack', title: '普通攻击', description: '零资源消耗的稳定攻击', icon: Swords },
-  { key: 'skill', title: '技能', description: '消耗资源，并遵循回合冷却', icon: Sparkles },
-  { key: 'item', title: '道具', description: '消耗背包中的战斗道具', icon: Package },
-  { key: 'escape', title: '逃跑', description: '按当前遭遇规则尝试脱离', icon: Footprints },
+  { key: 'attack', get title() { return getSfNativeCaptionCopy().text("/source_d90c73f75ac24cd1d042b256") }, get description() { return getSfNativeCaptionCopy().text("/source_8a8030b510d3581fe09babf0") }, icon: Swords },
+  { key: 'skill', get title() { return getSfNativeCaptionCopy().text("/source_99aea2f9131ad6dad0e5f8ee") }, get description() { return getSfNativeCaptionCopy().text("/source_d2968661b309d0f5f65a7d3c") }, icon: Sparkles },
+  { key: 'item', get title() { return getSfNativeCaptionCopy().text("/source_7483f8ec95d8906cd501ce8d") }, get description() { return getSfNativeCaptionCopy().text("/source_ff6de6745423d4156b347c16") }, icon: Package },
+  { key: 'escape', get title() { return getSfNativeCaptionCopy().text("/source_2f6b0db7ddab870db198d22b") }, get description() { return getSfNativeCaptionCopy().text("/source_8ccf13efb9506731c2a79aa5") }, icon: Footprints },
 ]
 
 function percentage(value: number): number {
@@ -54,12 +55,12 @@ function percentage(value: number): number {
 
 function actionMeta(action: TextOpenWorldPlayerCombatActionV1): string[] {
   const values: string[] = [...action.effectDetails]
-  if (action.resourceCost > 0) values.push(`消耗 ${action.resourceCost} 点技能资源`)
-  if (action.cooldownTurns > 0) values.push(`冷却 ${action.cooldownTurns} 回合`)
-  if (action.cooldownRemainingTurns > 0) values.push(`剩余 ${action.cooldownRemainingTurns} 回合`)
-  if (action.quantity != null) values.push(`持有 ${action.quantity}`)
-  if (action.targetMode === 'all-enemies') values.push('作用于全部存活敌人')
-  if (action.targetMode === 'self') values.push('作用于自身')
+  if (action.resourceCost > 0) values.push(getSfNativeCaptionCopy().text("/source_9ecec22a0140f5ab635128ec", {p0: (`${(action.resourceCost)}`)}))
+  if (action.cooldownTurns > 0) values.push(getSfNativeCaptionCopy().text("/source_fbe835f058c6254cea38e9e1", {p0: (`${(action.cooldownTurns)}`)}))
+  if (action.cooldownRemainingTurns > 0) values.push(getSfNativeCaptionCopy().text("/source_8cf18fb05613a9e07511f67a", {p0: (`${(action.cooldownRemainingTurns)}`)}))
+  if (action.quantity != null) values.push(getSfNativeCaptionCopy().text("/source_dcd36d6038050f67696a2796", {p0: (`${(action.quantity)}`)}))
+  if (action.targetMode === 'all-enemies') values.push(getSfNativeCaptionCopy().text("/source_b390dacc5b044c8faacec200"))
+  if (action.targetMode === 'self') values.push(getSfNativeCaptionCopy().text("/source_9d4130ab9e6700d4687dbb9c"))
   return values
 }
 

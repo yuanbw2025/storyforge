@@ -1,3 +1,4 @@
+import { getProjectCopy as getSfNativeCaptionCopy } from "../../../i18n/project-copy-browser"
 import {getProjectCopy as getSfHelperCopy} from "../../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage4 } from "../../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../../i18n/project-message-state"
@@ -383,10 +384,10 @@ function ImportChunkReview({ filename, review, onClose, attemptNote, targetScope
 
 
 const IMPORT_REVIEW_LABELS: Record<string, string> = {
-  worldview: '世界观', geography: '地理', history: '历史', characters: '角色', outline: '大纲',
-  writingTechniques: '写作技法', worldOrigin: '世界来源', overview: '概述', summary: '摘要',
-  name: '名称', title: '标题', children: '下级条目', shortDescription: '角色简介',
-  type: '类型', roleWeight: '角色定位', moralAxis: '道德倾向', orderAxis: '秩序倾向',
+  get worldview() { return getSfNativeCaptionCopy().text("/source_9a4cf893935802e75d4e96c3") }, get geography() { return getSfNativeCaptionCopy().text("/source_f1e7386e066216091b057d51") }, get history() { return getSfNativeCaptionCopy().text("/source_ed765ef62edc158375a13c2d") }, get characters() { return getSfNativeCaptionCopy().text("/source_1be1b87e201a88ce09544aef") }, get outline() { return getSfNativeCaptionCopy().text("/source_dbd2d7ec9164bc7885374631") },
+  get writingTechniques() { return getSfNativeCaptionCopy().text("/source_8c01495d912abccd71e2703a") }, get worldOrigin() { return getSfNativeCaptionCopy().text("/source_c3ad043725064e47ed8a95ee") }, get overview() { return getSfNativeCaptionCopy().text("/source_9a377ae82211e65af4c270ed") }, get summary() { return getSfNativeCaptionCopy().text("/source_be838a7279e04c92e00203cb") },
+  get name() { return getSfNativeCaptionCopy().text("/source_f28f5f1437ab025bf0720afa") }, get title() { return getSfNativeCaptionCopy().text("/source_ec979d0ea0239265c896b373") }, get children() { return getSfNativeCaptionCopy().text("/source_21f10cd7289389021a1e5abb") }, get shortDescription() { return getSfNativeCaptionCopy().text("/source_616890516ca2bf51ddde7041") },
+  get type() { return getSfNativeCaptionCopy().text("/source_7b656ed69c4053d6ec19aeb6") }, get roleWeight() { return getSfNativeCaptionCopy().text("/source_fe5ed6a7402af7c20ec9eb59") }, get moralAxis() { return getSfNativeCaptionCopy().text("/source_ac34b27bbbd9007714e9340a") }, get orderAxis() { return getSfNativeCaptionCopy().text("/source_438ffa6df465e34b2718790b") },
 }
 const labelForField = (key: string) => IMPORT_REVIEW_LABELS[key] ?? key
 

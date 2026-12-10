@@ -1553,3 +1553,10 @@ test('chapter organization language resources retain native guards without repea
   assert.ok(!translated.units.includes('tests/regression/R-I18N-chapter-organization-run.test.ts'))
   assert.ok(plan(['src/components/state/StateCardRepair.tsx'], present).units.includes('tests/regression/R-I18N-state-repair-ui.test.tsx'))
 })
+
+test('native caption consumers select graph and knowledge checks without repeating them for translation-only edits', () => {
+  for (const file of ['src/components/relations/RelationGraph.tsx', 'src/components/facts/KnowledgeLedgerPanel.tsx', 'scripts/i18n/bind-project-display-maps.mjs']) {
+    assert.ok(plan([file], present).units.includes('tests/regression/R-I18N-native-ui-captions.test.tsx'))
+  }
+  assert.ok(!plan(['i18n/translations.json'], present).units.includes('tests/regression/R-I18N-native-ui-captions.test.tsx'))
+})

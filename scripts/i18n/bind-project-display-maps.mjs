@@ -22,6 +22,7 @@ export function bindProjectDisplayMaps(file, source, occurrences) {
   const nodes = [], names = new Set(), edits = [], moved = new Map(), hooks = new Map(), bindings = [], skipped = []
   function visit(node) { nodes.push(node); if (ts.isIdentifier(node)) names.add(node.text); ts.forEachChild(node, visit) }
   visit(tree)
+  const messageCalls = new Set(collectProjectCopyBindings(tree).filter(b => b.kind === 'project-copy-text').map(b => b.start + ':' + b.end))
   const bySpan = new Map(occurrences.map(o => [o.start + ':' + o.end, o]))
   function unique(base) { let name = base; for (let n = 2; names.has(name); n++) name = base + n; names.add(name); return name }
   const hookName = unique('useSfDisplayCopy')
@@ -55,6 +56,8 @@ export function bindProjectDisplayMaps(file, source, occurrences) {
       if (ts.isTemplateSpan(p) || ts.isTemplateExpression(p)) continue
       if (ts.isPropertyAssignment(p) && p.initializer === current) {
         const object = p.parent, expression = object.parent, attribute = expression.parent
+        if (ts.isObjectLiteralExpression(object) && ts.isCallExpression(expression)
+          && expression.arguments[1] === object && messageCalls.has(expression.getStart(tree) + ':' + expression.end)) return true
         return ts.isObjectLiteralExpression(object) && ts.isJsxExpression(expression) && ts.isJsxAttribute(attribute)
           && attribute.name.getText(tree) === 'params' && projectMessage(attribute.parent.parent.tagName)
       }
@@ -364,6 +367,43 @@ export function bindProjectDisplayMaps(file, source, occurrences) {
           text: translated(argument.getText(tree), argument.getStart(tree), [item], component(call), 'render-helper:' + declaration.name.text + ':' + parameter.name.text) })
       }
     }
+  }
+  // An already-bound complete message can still contain fixed scalar text in
+  // a parameter (for example a ternary status caption). Prove the actual
+  // imported message/display consumer, and keep this within the live render.
+  // Templates retain their original ToString conversion and parameter order.
+  const scalar = []
+  for (const node of nodes) {
+    if (!(ts.isStringLiteralLike(node) || ts.isTemplateExpression(node)) || !displayed(node)) continue
+    const occurrence = bySpan.get(node.getStart(tree) + ':' + node.end), owner = component(node)
+    const key = occurrence?.lookupKey ?? (occurrence?.references?.length === 1
+      && occurrence.references[0][0] === 'domain:project-source' ? occurrence.references[0][1] : undefined)
+    if (!owner || !key || !['string', 'template'].includes(occurrence.kind)
+      || occurrence.binding?.startsWith('bound-')
+      || edits.some(e => e.start < node.end && e.end > node.getStart(tree))) continue
+    if (occurrence.params.length !== (occurrence.paramLocations?.length ?? 0)) throw Error('DISPLAY_SCALAR_PARAMETERS_MISSING')
+    if (!hooks.has(owner)) hooks.set(owner, unique('sfDisplayCopy'))
+    scalar.push({ node, occurrence, owner, key })
+  }
+  scalar.sort((a, b) => a.node.getStart(tree) - b.node.getStart(tree) || b.node.end - a.node.end)
+  function scalarSlice(start, end, exclude) {
+    const children = scalar.filter(item => item !== exclude && item.node.getStart(tree) >= start && item.node.end <= end)
+      .filter((item, index, list) => !list.slice(0, index).some(parent => parent.node.end >= item.node.end))
+    let text = source.slice(start, end)
+    for (const item of children.reverse()) {
+      const at = item.node.getStart(tree) - start
+      text = text.slice(0, at) + scalarText(item) + text.slice(item.node.end - start)
+    }
+    return text
+  }
+  function scalarText(item) {
+    bindings.push({ key: item.key, line: item.occurrence.line, name: 'inline-display-scalar' })
+    const params = (item.occurrence.paramLocations ?? []).map((p, index) =>
+      'p' + index + ': (`${(' + scalarSlice(p.start, p.end, item) + ')}`)')
+    return hooks.get(item.owner) + '.text(' + JSON.stringify(item.key) + (params.length ? ', {' + params.join(', ') + '}' : '') + ')'
+  }
+  for (const item of scalar.filter((item, index, list) => !list.slice(0, index).some(parent => parent.node.end >= item.node.end))) {
+    edits.push({ start: item.node.getStart(tree), end: item.node.end, text: scalarText(item) })
   }
   if (!bindings.length) return { source, bindings, skipped }
   for (const [owner, reader] of hooks) edits.push({ start: owner.body.getStart(tree) + 1, end: owner.body.getStart(tree) + 1,

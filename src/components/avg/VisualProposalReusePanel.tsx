@@ -1,3 +1,4 @@
+import { getProjectCopy as getSfNativeCaptionCopy } from "../../i18n/project-copy-browser"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
@@ -49,15 +50,15 @@ const statusLabel:Record<string,string>={cancelled:sfDisplayCopy.text("/source_6
   const histories=details.buildHistory.filter(b=>['cancelled','failed','recovery-required','paused','preview-ready','release-ready','released'].includes(b.status))
   const selected=histories.find(b=>String(b.buildNumber)===sourceNumber)
   const subjectName=(key:string)=>workspace.systemPlan.scenes.find(s=>s.key===key)?.title??workspace.systemPlan.characters.find(c=>c.key===key)?.displayName
-    ??(workspace.systemPlan.version===2?workspace.systemPlan.inventory.items.find(i=>i.key===key)?.name:undefined)??'旧版本主体'
-  const outputName=(key:string)=>brief.avgVisualPlanning!.scope.templates.find(t=>t.parameters.requirementKey===key)?.parameters.name??'本图'
+    ??(workspace.systemPlan.version===2?workspace.systemPlan.inventory.items.find(i=>i.key===key)?.name:undefined)??getSfNativeCaptionCopy().text("/source_7ac17c9261d01ec1fd7737a2")
+  const outputName=(key:string)=>brief.avgVisualPlanning!.scope.templates.find(t=>t.parameters.requirementKey===key)?.parameters.name??getSfNativeCaptionCopy().text("/source_2e58f01514f67f121a8cdcde")
   const label=(key:string)=>{
-    if(key==='avg.media.visual-bible')return '视觉基准'
-    for(const [kind,title] of [['environment','场景方案'],['character','人物方案'],['prop','物件方案']]){
+    if(key==='avg.media.visual-bible')return getSfNativeCaptionCopy().text("/source_538f7bfa05cf8a405aa6c7bb")
+    for(const [kind,title] of [['environment',getSfNativeCaptionCopy().text("/source_6c5970f847786b5d0a2de16f")],['character',getSfNativeCaptionCopy().text("/source_2a5bb66e955c09f30b0f097a")],['prop',getSfNativeCaptionCopy().text("/source_b82fd0598ed5b56fd4a6eb75")]]){
       const prefix=`avg.media.${kind}-brief.`
       if(key.startsWith(prefix))return `${title}：${subjectName(key.slice(prefix.length))}`
     }
-    return '历史专业方案'
+    return getSfNativeCaptionCopy().text("/source_3f23971d5ab6b94e034c6d93")
   }
   return <section className="avg-input-card" aria-label={sfProjectCopy.text("/source_5c350a43dbdf49d1f2e67e7b")}><h5><SfProjectMessage id="/source_72d7e35d4d146c8262a458c8" /></h5>
     <p><SfProjectMessage id="/source_c373c1d38ef2c7b56bdb3689" /></p>

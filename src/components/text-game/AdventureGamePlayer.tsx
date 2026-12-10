@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy3 } from "../../i18n/project-copy-react"
 import { ProjectCopyText as SfFeedbackText } from "../../i18n/project-copy-value"
 import { renderProjectUiMessage as renderSfFeedback } from "../../i18n/project-message-state"
 import {getProjectCopy as getSfHelperCopy2} from "../../i18n/project-copy-browser"
@@ -208,6 +209,9 @@ export default function AdventureGamePlayer(props: {
   onOpenSession?: (id: number) => void
   onOpenLibrary?: () => void
 }) {
+ const sfDisplayCopy3=useSfDisplayCopy3()
+
+
   const sfProjectCopy3 = useSfProjectCopy3()
 
  const sfDisplayCopy2=useSfDisplayCopy2()
@@ -800,7 +804,7 @@ const ACTION_KIND = {
             className="adventure-skill-upgrade"
             aria-label={sfProjectCopy2.text("/source_62a72b38b682a924d78c7446", {p0: (`${(friendlyName(definition.title, definition.key))}`)})}
             disabled={store.busy || narrativeReading || skillPointBalance < 1 || atMaximum}
-            title={atMaximum ? sfProjectCopy3.text("/source_1c78668773253218688233a2") : skillPointBalance < 1 ? sfProjectCopy3.text("/source_96dc15d647a9a17524a52ada", {p0: (`${(skillPointDefinition?.title ?? '技能点')}`)}) : sfProjectCopy3.text("/source_d0ddfa2f10b22063f2d7b816", {p0: (`${(skillPointDefinition?.title ?? '技能点')}`)})}
+            title={atMaximum ? sfProjectCopy3.text("/source_1c78668773253218688233a2") : skillPointBalance < 1 ? sfProjectCopy3.text("/source_96dc15d647a9a17524a52ada", {p0: (`${(skillPointDefinition?.title ?? sfDisplayCopy3.text("/source_8c18969ec521da4cd203416b"))}`)}) : sfProjectCopy3.text("/source_d0ddfa2f10b22063f2d7b816", {p0: (`${(skillPointDefinition?.title ?? sfDisplayCopy3.text("/source_8c18969ec521da4cd203416b"))}`)})}
             onClick={() => void run(() => store.allocateSkillPoint(definition.key))}
           >{atMaximum ? <SfProjectMessage2 id="/source_8fd37bb3b8eacdbff2a4b659" /> : <SfProjectMessage2 id="/source_c93ec6888543ea01988522a4" params={{p0: (`${(skillPointDefinition?.title ?? getSfHelperCopy2().text("/source_8c18969ec521da4cd203416b"))}`)}} />}</button>}</div></article>
         })}</div>

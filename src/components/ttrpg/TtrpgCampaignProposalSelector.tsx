@@ -1,3 +1,4 @@
+import { getProjectCopy as getSfNativeCaptionCopy } from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -8,8 +9,8 @@ import {
 } from '../../lib/ttrpg/campaign-proposal'
 
 const SECTION_LABELS: Record<TtrpgCampaignProposalSectionV2, string> = {
-  background: '背景', coreConflict: '核心冲突', opening: '开场', fronts: 'Front / 压力',
-  secrets: '秘密', endings: '结局方向',
+  get background() { return getSfNativeCaptionCopy().text("/source_074b2c973b4657eff53ad27d") }, get coreConflict() { return getSfNativeCaptionCopy().text("/source_9b9dc0eeb3044f517839ce18") }, get opening() { return getSfNativeCaptionCopy().text("/source_fd0d4b7258c28a997a702878") }, get fronts() { return getSfNativeCaptionCopy().text("/source_9d408d683cd427fbc0680a19") },
+  get secrets() { return getSfNativeCaptionCopy().text("/source_062a2931da683a9897c5a0b5") }, get endings() { return getSfNativeCaptionCopy().text("/source_ffc7d6caba7255bab51188fa") },
 }
 
 export default function TtrpgCampaignProposalSelector(props: {

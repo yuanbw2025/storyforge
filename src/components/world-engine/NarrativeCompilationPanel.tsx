@@ -1,3 +1,4 @@
+import { getProjectCopy as getSfNativeCaptionCopy } from "../../i18n/project-copy-browser"
 import {ProjectCopyText as SfFeedbackText, captureProjectCopyParameter as captureSfFeedbackParameter} from "../../i18n/project-copy-value"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectCopy as useSfDisplayCopy2 } from "../../i18n/project-copy-react"
@@ -78,9 +79,9 @@ const labels: Record<string, string> = { completed: sfDisplayCopy2.text("/source
   const sealed = task?.checkpoint.result && revisions.find(row => row.contentHash === task.checkpoint.result!.contentHash)
   const update = task?.checkpoint.result?.update
   const impactNames = new Map(update?.impact.items.map(item => [item.key, item.label]) ?? [])
-  const fieldLabel = (pointer: string) => pointer.startsWith('/payload') ? '已确认含义' : pointer.startsWith('/time') ? '时间'
-    : pointer.startsWith('/visibility') ? '可见范围' : pointer.startsWith('/dependencies') ? '依赖'
-      : pointer.startsWith('/provenance') || pointer.startsWith('/evidence') ? '来源证据' : pointer.startsWith('/author') ? '审核记录' : '内容'
+  const fieldLabel = (pointer: string) => pointer.startsWith('/payload') ? getSfNativeCaptionCopy().text("/source_90a8875ae34f694f2bc2c77f") : pointer.startsWith('/time') ? getSfNativeCaptionCopy().text("/source_7f5c7c7d5b069c562e15a488")
+    : pointer.startsWith('/visibility') ? getSfNativeCaptionCopy().text("/source_9a5ac310e42f2354091b05e9") : pointer.startsWith('/dependencies') ? getSfNativeCaptionCopy().text("/source_339ea8b6d5ec99854f197d41")
+      : pointer.startsWith('/provenance') || pointer.startsWith('/evidence') ? getSfNativeCaptionCopy().text("/source_3536b8d17f4836cab1088e79") : pointer.startsWith('/author') ? getSfNativeCaptionCopy().text("/source_d5ef13a7442793bfb9bcd6b7") : getSfNativeCaptionCopy().text("/source_cf6517e8dfd9805afe38ee99")
   const comparisonRevisions = revisions.filter(row => {
     try { return JSON.parse(row.manifestJson).version === 4 } catch { return false }
   })

@@ -1,3 +1,4 @@
+import { getProjectCopy as getSfNativeCaptionCopy } from "../../../i18n/project-copy-browser"
 import {getProjectCopy as getSfHelperCopy} from "../../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../../i18n/project-copy-react"
@@ -86,11 +87,11 @@ export default function ImportConfirmModal({
   const fmtRmb = (low: number, high: number) => `¥${low.toFixed(2)} ~ ¥${high.toFixed(2)}`
 
   const fmtDuration = (sec: number) => {
-    if (sec < 60) return `约 ${sec} 秒`
-    if (sec < 3600) return `约 ${Math.round(sec / 60)} 分钟`
+    if (sec < 60) return getSfNativeCaptionCopy().text("/source_79c6b1e055283eb00d3afeb1", {p0: (`${(sec)}`)})
+    if (sec < 3600) return getSfNativeCaptionCopy().text("/source_f7d4c2cd62dcf9cc139b375f", {p0: (`${(Math.round(sec / 60))}`)})
     const h = Math.floor(sec / 3600)
     const m = Math.round((sec % 3600) / 60)
-    return `约 ${h} 小时 ${m} 分钟`
+    return getSfNativeCaptionCopy().text("/source_8a79ae27c4cf01cf038affd5", {p0: (`${(h)}`), p1: (`${(m)}`)})
   }
 
   return (

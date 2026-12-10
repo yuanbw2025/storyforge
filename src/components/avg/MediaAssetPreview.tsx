@@ -1,3 +1,4 @@
+import { getProjectCopy as getSfNativeCaptionCopy } from "../../i18n/project-copy-browser"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
@@ -18,15 +19,15 @@ import { readAvgAdoptedGeneratedVoice } from '../../lib/avg/generated-voice-sour
 import type { AvgGeneratedVoiceSource } from '../../lib/avg/stage-processed-voice-source-contract'
 import type { AvgHistoricalVisualBoundaryV4 } from '../../lib/avg/visual-image-history'
 
-export const AVG_MEDIA_KIND_LABELS: Record<ProductMediaKind, string> = { background: '背景', 'character-pose': '角色姿势', 'character-expression': '角色表情',
-  cg: 'CG', ui: '图标与界面', bgm: '音乐', ambience: '环境声', sfx: '音效', voice: '配音' }
+export const AVG_MEDIA_KIND_LABELS: Record<ProductMediaKind, string> = { get background() { return getSfNativeCaptionCopy().text("/source_bc0bc9f340ae92372220f467") }, get 'character-pose'() { return getSfNativeCaptionCopy().text("/source_4eda16d2eda4e4b645c09395") }, get 'character-expression'() { return getSfNativeCaptionCopy().text("/source_fd348c0376af87cb8e0e7d05") },
+  cg: 'CG', get ui() { return getSfNativeCaptionCopy().text("/source_6abef17c0287913d18c9c1c2") }, get bgm() { return getSfNativeCaptionCopy().text("/source_50561faf3f5f0fbab3d0b9da") }, get ambience() { return getSfNativeCaptionCopy().text("/source_ddb3bf0b2a687927e8d86858") }, get sfx() { return getSfNativeCaptionCopy().text("/source_5e9d80d0e3c3953a8a5bc76a") }, get voice() { return getSfNativeCaptionCopy().text("/source_41318cd30bbc3cc22ed43940") } }
 export interface AvgRawPreviewReference { requirementKey: string; version: number; contentHash: string; visualVersion?:5;historicalV5?:AvgV5PreviewBoundary; retained?:boolean;processed?:boolean;historical?:Omit<AvgHistoricalVisualBoundaryV4,'scope'>;historicalSource?:AvgVisualRawReuseSourceV4 }
 const previewBackdrops = {
-  original: { label: '原样', style: {} },
-  grid: { label: '透明网格', style: { backgroundColor: '#ffffff', backgroundImage: 'repeating-conic-gradient(#d8d8d8 0 25%, #ffffff 0 50%)', backgroundSize: '20px 20px' } },
-  light: { label: '浅色', style: { backgroundColor: '#f7f7f7', backgroundImage: 'none' } },
-  neutral: { label: '中性灰', style: { backgroundColor: '#808080', backgroundImage: 'none' } },
-  dark: { label: '深色', style: { backgroundColor: '#181818', backgroundImage: 'none' } },
+  original: { get label() { return getSfNativeCaptionCopy().text("/source_32c73fab65ebf9a96cee17dd") }, style: {} },
+  grid: { get label() { return getSfNativeCaptionCopy().text("/source_76a8537151cccdfda6d2c3e6") }, style: { backgroundColor: '#ffffff', backgroundImage: 'repeating-conic-gradient(#d8d8d8 0 25%, #ffffff 0 50%)', backgroundSize: '20px 20px' } },
+  light: { get label() { return getSfNativeCaptionCopy().text("/source_be7827203cadfb380602ec4d") }, style: { backgroundColor: '#f7f7f7', backgroundImage: 'none' } },
+  neutral: { get label() { return getSfNativeCaptionCopy().text("/source_b03bb7a6c3290a78d41499d1") }, style: { backgroundColor: '#808080', backgroundImage: 'none' } },
+  dark: { get label() { return getSfNativeCaptionCopy().text("/source_4ddc6d16009588c1a19e899b") }, style: { backgroundColor: '#181818', backgroundImage: 'none' } },
 } satisfies Record<string, { label: string; style: CSSProperties }>
 type PreviewBackdrop = keyof typeof previewBackdrops
 
