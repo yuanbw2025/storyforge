@@ -22808,7 +22808,7 @@ test('MCP reads native adventure workbench originals, the player map and media, 
   } finally { await client.close() }
 })
 
-test('MCP locks and unlocks the exact native adventure image in separate Builds', async ({ page }) => {
+test('MCP reviews, locks, unlocks and replaces exact native adventure images', async ({ page }) => {
   test.setTimeout(120_000)
   await openHome(page)
   const fixture = await page.evaluate(async () => {
@@ -22836,6 +22836,11 @@ test('MCP locks and unlocks the exact native adventure image in separate Builds'
   })
   const revise = (input: object, requestKey: string, change: object) =>
     invoke(client, 'adventure_author_media_revise', { ...input, requestKey, change })
+  const finalize = () => page.evaluate(async args => {
+    const path = '/storyforge/tests/helpers/text-adventure-media-revision-workbench.ts'
+    const { finalizeTextAdventureMediaRevisionBuildV1 } = await import(path) as typeof import('../helpers/text-adventure-media-revision-workbench')
+    await finalizeTextAdventureMediaRevisionBuildV1(args)
+  }, { scope: fixture.scope, productionId })
   const approve = async (request: ToolResponse, name: string) => {
     expect(request.state, JSON.stringify(request)).toBe('awaiting_author')
     await expect(dialog).toContainText(name)
@@ -22850,6 +22855,43 @@ test('MCP locks and unlocks the exact native adventure image in separate Builds'
     const exact = revision(fixture.parentBuildId, parent, parentImage)
     expect((await revise({ ...exact, contentHash: '0'.repeat(64) }, 'adventure-image-stale-digest', { kind: 'lock' })).state).toBe('conflict')
     expect((await revise(exact, 'adventure-image-unproven-rejection', { kind: 'regenerate', reviewReceiptHash: '0'.repeat(64) })).state).toBe('conflict')
+    const reviewTarget = { productionId, buildId: fixture.parentBuildId }
+    const readReview = () => invoke(client, 'adventure_author_visual_review', reviewTarget)
+    const review = await readReview()
+    expect(review.result).toMatchObject({ writable: true, priorReceiptHash: null })
+    const originals = review.result!.assets as Array<{ artifactKey: string; assetKey: string; contentHash: string }>
+    expect(originals).toHaveLength(2)
+    const note = '开场插图的灯塔过暗，需提高主体的可见度。'
+    const decisions = originals.map(({ artifactKey, assetKey, contentHash }) => ({ assetKey, contentHash,
+      decision: artifactKey === parentImage.artifactKey ? 'rejected' : 'approved', note: artifactKey === parentImage.artifactKey ? note : '' }))
+    const reviewInput = { ...reviewTarget, reviewHash: review.result!.reviewHash, decisions }
+    const incomplete = await invoke(client, 'adventure_author_visual_confirm', { ...reviewInput, decisions: decisions.slice(0, 1),
+      requestKey: 'adventure-visual-incomplete-review' })
+    expect(incomplete.state).toBe('conflict')
+    const pendingReview = await invoke(client, 'adventure_author_visual_confirm', { ...reviewInput, requestKey: 'adventure-visual-review-originals' })
+    expect(pendingReview.state, JSON.stringify(pendingReview)).toBe('awaiting_author')
+    const reviewGroup = dialog.getByRole('group', { name: /逐图确认/ })
+    const checkedImages = reviewGroup.getByRole('checkbox', { name: '我已查看每张原图，确认所列接受和退回决定。' })
+    const saveReview = dialog.getByRole('button', { name: '保存逐图审查' })
+    await expect(checkedImages).toBeDisabled()
+    await expect(saveReview).toBeDisabled()
+    expect((await readReview()).result?.priorReceiptHash).toBeNull()
+    for (const entry of await reviewGroup.locator('summary').all()) await entry.click()
+    await expect(checkedImages).toBeEnabled()
+    await expect(reviewGroup).toContainText(note)
+    await checkedImages.check()
+    await saveReview.click()
+    const reviewed = await waitForOperation(client, pendingReview.operationId!, 'committed')
+    expect(reviewed.result).toMatchObject({ status: 'failed', assets: decisions.map(({ note: _note, ...value }) => value) })
+    await simulateMcpReplyLoss(page, pendingReview.operationId!)
+    expect((await waitForOperation(client, pendingReview.operationId!, 'committed')).result).toEqual(reviewed.result)
+    expect((await readReview()).result).toMatchObject({ priorReceiptHash: reviewed.result?.receiptHash, priorReceiptStatus: 'failed' })
+    expect((await invoke(client, 'adventure_author_visual_confirm', { ...reviewInput, requestKey: 'adventure-visual-stale-review' })).state).toBe('conflict')
+    const regenerate = await revise(exact, 'adventure-image-repair-from-native-review', { kind: 'regenerate', reviewReceiptHash: reviewed.result?.receiptHash })
+    expect(regenerate.state).toBe('awaiting_author')
+    await expect(dialog).toContainText(note)
+    await dialog.getByRole('button', { name: '拒绝请求' }).click()
+    await waitForOperation(client, regenerate.operationId!, 'cancelled')
     const lock = await revise(exact, 'adventure-image-lock-exact', { kind: 'lock' })
     expect((await invoke(client, 'product_production_get', { productionId })).result?.build).toMatchObject({ buildId: fixture.parentBuildId })
     const locked = await approve(lock, '锁定图片')
@@ -22862,11 +22904,7 @@ test('MCP locks and unlocks the exact native adventure image in separate Builds'
     expect(lockedAsset).toMatchObject({ locked: true, contentHash: parentImage.contentHash })
     expect(listImages(await media(fixture.parentBuildId))).toEqual(listImages(parent))
     expect((await revise(exact, 'adventure-image-stale-parent', { kind: 'unlock' })).state).toBe('conflict')
-    await page.evaluate(async args => {
-      const path = '/storyforge/tests/helpers/text-adventure-media-revision-workbench.ts'
-      const { finalizeTextAdventureMediaRevisionBuildV1 } = await import(path) as typeof import('../helpers/text-adventure-media-revision-workbench')
-      await finalizeTextAdventureMediaRevisionBuildV1(args)
-    }, { scope: fixture.scope, productionId })
+    await finalize()
     const ready = await media(lockedBuildId)
     const unlocked = await approve(await revise(revision(lockedBuildId, ready, lockedAsset), 'adventure-image-unlock-exact', { kind: 'unlock' }), '解锁图片')
     expect(unlocked.result).toMatchObject({ parentBuildNumber: 2, buildNumber: 3, locked: false, contentHash: parentImage.contentHash })
@@ -22874,6 +22912,55 @@ test('MCP locks and unlocks the exact native adventure image in separate Builds'
     expect(listImages(latest)).toEqual(expect.arrayContaining([expect.objectContaining({ artifactKey: parentImage.artifactKey,
       contentHash: parentImage.contentHash, locked: false })]))
     expect(listImages(await media(lockedBuildId))).toContainEqual(lockedAsset)
+    await finalize()
+    const buildId = Number(unlocked.result!.buildId)
+    const before = await media(buildId)
+    const oldImage = listImages(before).find(image => image.artifactKey === parentImage.artifactKey)!
+    const replacement = await page.evaluate(() => {
+      const canvas = document.createElement('canvas')
+      canvas.width = 1536
+      canvas.height = 864
+      const drawing = canvas.getContext('2d')!
+      drawing.fillStyle = '#a73020'
+      drawing.fillRect(0, 0, canvas.width, canvas.height)
+      return canvas.toDataURL('image/png').split(',')[1]
+    })
+    const image = Buffer.from(replacement, 'base64')
+    const contentHash = createHash('sha256').update(image).digest('hex')
+    const rights = { license: '原画作者授权', declaration: '本次制作允许商用与再分发的原创图片。', attribution: '码头画师',
+      commercialUse: true, redistribution: true }
+    const change = { kind: 'upload-replacement', ...rights, expectedSha256: contentHash, altText: '雨前码头' }
+    const target = revision(buildId, before, oldImage)
+    const refused = await revise(target, 'adventure-image-missing-replacement-rights', { ...change, redistribution: false })
+    expect(refused.state).toBe('invalid_input')
+    const request = await revise(target, 'adventure-image-replace-original', change)
+    expect(request.state, JSON.stringify(request)).toBe('awaiting_author')
+    await expect(dialog).toContainText(rights.declaration)
+    const upload = dialog.getByLabel('选择 MCP 文字冒险替换图片')
+    const replace = dialog.getByRole('button', { name: '确认替换原图' })
+    await expect(replace).toBeDisabled()
+    await upload.setInputFiles({ name: 'invalid.png', mimeType: 'image/png', buffer: Buffer.from('not an image') })
+    await expect(dialog.getByRole('alert')).toBeVisible()
+    await expect(replace).toBeDisabled()
+    await upload.setInputFiles({ name: '雨前码头.png', mimeType: 'image/png', buffer: image })
+    await expect(dialog.getByRole('img', { name: '本次确认的替换原图' })).toHaveJSProperty('naturalWidth', 1536)
+    expect((await invoke(client, 'product_production_get', { productionId })).result?.build).toMatchObject({ buildId })
+    await replace.click()
+    const replaced = await waitForOperation(client, request.operationId!, 'committed', 20_000)
+    expect(replaced.result).toMatchObject({ buildNumber: 4, parentBuildNumber: 3, action: 'upload-replacement',
+      contentHash, sourceSha256: contentHash, rights: { origin: 'author-upload', ...rights } })
+    const replacementBuild = Number(replaced.result?.buildId)
+    const newImage = listImages(await media(replacementBuild)).find(item => item.artifactKey === parentImage.artifactKey)!
+    expect(newImage.contentHash).toBe(contentHash)
+    expect(listImages(await media(buildId))).toEqual(listImages(before))
+    const disclosure = await invoke(client, 'adventure_author_review_read', { productionId, buildId: replacementBuild, panel: 'media',
+      artifactKey: newImage.artifactKey, version: newImage.version, contentHash, requestKey: 'adventure-image-disclose-author-original' })
+    expect(disclosure.state).toBe('awaiting_author')
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    const disclosed = await waitForOperation(client, disclosure.operationId!, 'completed')
+    expect(await readMcpAttachment(client, disclosed.result?.attachment as McpTestAttachment)).toEqual(image)
+    await simulateMcpReplyLoss(page, request.operationId!)
+    expect((await waitForOperation(client, request.operationId!, 'committed')).result).toEqual(replaced.result)
   } finally { await client.close() }
 })
 

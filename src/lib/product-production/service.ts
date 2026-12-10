@@ -126,7 +126,7 @@ import {
   type ResolvedProductMediaCapabilityV1,
 } from './media-transport'
 import { readAcceptedBuildArtifacts } from './artifact-store'
-import { putMediaBlobObject, readMediaBlobObjectData } from './media-blob-store'
+import { PRODUCT_MEDIA_OBJECT_MAXIMUM_BYTES, putMediaBlobObject, readMediaBlobObjectData } from './media-blob-store'
 import { assertTextOpenWorldProductionNewWorkV1 } from '../open-world/source-admission'
 import { readTextOpenWorldCreatorBuildNewWorkAuthorityV1 } from '../open-world/creator-derived-authority'
 import { minimumTextAdventureCommercialImageCountV1 } from '../adventure/production-brief'
@@ -800,6 +800,19 @@ async function decodeUploadedImageSize(file: File): Promise<{ width: number; hei
   })
 }
 
+export async function inspectTextAdventureMediaReplacementV1(file: File) {
+  if (!file.size || file.size > PRODUCT_MEDIA_OBJECT_MAXIMUM_BYTES) throw new Error('[product-production-service] 图片超过媒资大小限制')
+  const data = await file.arrayBuffer()
+  const mimeType = detectProductMediaMimeTypeV1(data)
+  if ((mimeType !== 'image/png' && mimeType !== 'image/jpeg' && mimeType !== 'image/webp')
+    || (file.type && file.type.trim().toLowerCase() !== mimeType)) {
+    throw new Error('[product-production-service] 只允许 PNG、JPEG 或 WebP 图片')
+  }
+  const { width, height } = await decodeUploadedImageSize(file)
+  if (width < 1 || height < 1 || width > 10_000 || height > 10_000) throw new Error('[product-production-service] 图片超出尺寸范围')
+  return { data, mimeType, width, height } as const
+}
+
 export async function reviseTextAdventureContentV1(input: {
   scope: WorkspaceScope
   details: ProductProductionDetailsV1
@@ -837,6 +850,7 @@ export async function reviseTextAdventureMediaAssetV1(input: {
   }
   upload?: {
     file: File
+    expectedContentHash?: string
     altText: string
     license: string
     commercialUse: boolean
@@ -854,17 +868,28 @@ export async function reviseTextAdventureMediaAssetV1(input: {
   }>['replacement'] = null
   if (input.action === 'upload-replacement') {
     if (!input.upload) throw new Error('[product-production-service] 上传替换缺少图片与权利声明')
-    const mimeType = input.upload.file.type.trim().toLowerCase()
-    if (!['image/png', 'image/jpeg', 'image/webp'].includes(mimeType)) {
-      throw new Error('[product-production-service] 只允许 PNG、JPEG 或 WebP 图片')
+    if (input.details.executionBrief?.qualityProfile === 'commercial-candidate' && (!input.upload.commercialUse || !input.upload.redistribution)) {
+      throw new Error('[product-production-service] 商业候选的作者图片必须确认商用与再分发权利')
     }
-    const data = await input.upload.file.arrayBuffer()
-    const size = await decodeUploadedImageSize(input.upload.file)
-    const blob = await putMediaBlobObject({ scope: input.scope, data, mimeType })
+    const { data, mimeType, width, height } = await inspectTextAdventureMediaReplacementV1(input.upload.file)
+    const blob = await putMediaBlobObject({ scope: input.scope, data, mimeType, expectedContentHash: input.upload.expectedContentHash,
+      commitGuard: input.assertCommitAuthority ? {
+        transactionTables: scopeTransactionTables(db.productProductions, db.productBuilds, db.productBuildArtifacts),
+        assertCurrentInTransaction: async () => {
+          await input.assertCommitAuthority!()
+          const current = await db.productProductions.get(input.details.production.id!)
+          const currentBuild = await db.productBuilds.get(build.id!)
+          if (current?.currentBuildNumber !== build.buildNumber || current.stateRevision !== input.details.production.stateRevision
+            || currentBuild?.controlEpoch !== build.controlEpoch || currentBuild.previewHash !== build.previewHash
+            || currentBuild.status !== build.status || currentBuild.releasedProductReleaseId != null) {
+            throw new Error('[product-production-service] 替换图片前现有 Build 已变化')
+          }
+        },
+      } : undefined,
+    })
     uploadContract = {
       blobObjectId: blob.id!, contentHash: blob.contentHash,
-      mimeType: mimeType as 'image/png' | 'image/jpeg' | 'image/webp', byteSize: blob.byteSize,
-      width: size.width, height: size.height,
+      mimeType, byteSize: blob.byteSize, width, height,
       altText: input.upload.altText.trim(), license: input.upload.license.trim(),
       commercialUse: input.upload.commercialUse, redistribution: input.upload.redistribution,
       declaration: input.upload.declaration.trim(), attribution: input.upload.attribution.trim() || '无需署名',

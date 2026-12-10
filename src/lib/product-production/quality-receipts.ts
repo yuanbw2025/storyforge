@@ -1884,11 +1884,32 @@ export async function verifyTextAdventureHumanVisualReviewReceiptV1(input: {
   return verifyTextAdventureHumanVisualReviewGateV1(rows[0], resolved)
 }
 
+async function latestTextAdventureVisualReviewRow(buildId: number, authorOperationId?: string) {
+  const rows = (await db.productQualityGateReceipts
+    .where('[buildId+gateId]').equals([buildId, TEXT_ADVENTURE_HUMAN_VISUAL_REVIEW_GATE_ID_V1]).toArray())
+    .filter(row => row.gateVersion === '1' && (authorOperationId === undefined || row.authorOperationId === authorOperationId))
+  if (authorOperationId !== undefined && rows.length > 1) fail('逐图审查操作对应多个回执')
+  return rows.sort((left, right) => right.createdAt - left.createdAt || (right.id ?? 0) - (left.id ?? 0))[0]
+}
+
+export async function readTextAdventureHumanVisualReviewWorkspaceV1(input: { scope: WorkspaceScope; productBuildId: number }) {
+  const scope = await resolveScope({ scope: input.scope })
+  const build = await db.productBuilds.get(input.productBuildId)
+  if (!build || !await assertRecordInScope(scope, 'productBuilds', build, { owner: 'work' })) fail('Build 不存在或跨 Work')
+  const resolved = await resolveTextAdventureHumanVisualInputsV1({ scope, build })
+  const latest = await latestTextAdventureVisualReviewRow(build.id!)
+  if (latest && !await assertRecordInScope(scope, 'productQualityGateReceipts', latest, { owner: 'work' })) fail('人工审图回执跨 Work')
+  const receipt = latest ? await verifyTextAdventureHumanVisualReviewGateV1(latest, resolved) : null
+  return { ...resolved, receipt }
+}
+
 export async function recordTextAdventureHumanVisualReviewV1(input: {
   scope: WorkspaceScope
   productBuildId: number
   decisions: TextAdventureHumanVisualDecisionV1[]
+  authority?: { operationId: string; priorReceiptHash: string | null; assertMayCommit: () => Promise<void> }
 }): Promise<VerifiedTextAdventureHumanVisualReviewGateV1> {
+  const { authority } = input
   const scope = await resolveScope({ scope: input.scope })
   const build = await db.productBuilds.get(input.productBuildId)
   if (!build || !await assertRecordInScope(scope, 'productBuilds', build, { owner: 'work' })) fail('Build 不存在或跨 Work')
@@ -1954,15 +1975,16 @@ export async function recordTextAdventureHumanVisualReviewV1(input: {
     buildId: build.id!, gateId: gateReceipt.gateId, gateVersion: gateReceipt.gateVersion,
     verifierId: gateReceipt.verifierId, verifierVersion: gateReceipt.verifierVersion,
     status: gateReceipt.status, receiptJson: canonicalProductProductionJsonV2(gateReceipt),
-    receiptHash: gateReceipt.receiptHash, createdAt: confirmedAt,
+    receiptHash: gateReceipt.receiptHash, createdAt: confirmedAt, ...(authority && { authorOperationId: authority.operationId }),
   } satisfies ProductQualityGateReceiptRecordV1, { owner: 'work' })
   const row = await db.transaction('rw', scopeTransactionTables(
-    db.productBuilds, db.productBuildArtifacts, db.mediaBlobObjects, db.productQualityGateReceipts,
+    db.productProductions, db.productBuilds, db.productBuildArtifacts, db.mediaBlobObjects, db.productQualityGateReceipts,
   ), async () => {
     const current = await db.productBuilds.get(build.id!)
     if (!current || current.buildNumber !== build.buildNumber || current.controlEpoch !== build.controlEpoch
       || current.packageHash !== resolved.packageHash || current.previewHash !== resolved.previewHash
-      || current.briefHash !== resolved.briefHash) fail('Build 在写入人工审图回执前已变化')
+      || current.briefHash !== resolved.briefHash || !['preview-ready', 'release-ready'].includes(current.status)
+      || current.releasedProductReleaseId != null) fail('Build 在写入人工审图回执前已变化')
     for (const expected of resolved.assets) {
       const [artifact, blob] = await Promise.all([
         db.productBuildArtifacts.get(expected.artifactId),
@@ -1989,10 +2011,9 @@ export async function recordTextAdventureHumanVisualReviewV1(input: {
         fail(`${artifactKey} 在写入人工审图回执前已变化`)
       }
     }
-    const latest = (await db.productQualityGateReceipts
-      .where('[buildId+gateId]').equals([build.id!, TEXT_ADVENTURE_HUMAN_VISUAL_REVIEW_GATE_ID_V1]).toArray())
-      .filter(item => item.gateVersion === '1')
-      .sort((left, right) => right.createdAt - left.createdAt || (right.id ?? 0) - (left.id ?? 0))[0]
+    await authority?.assertMayCommit()
+    const latest = await latestTextAdventureVisualReviewRow(build.id!)
+    if (authority && (latest?.receiptHash ?? null) !== authority.priorReceiptHash) fail('前一份人工审图回执已变化')
     if (latest) {
       if (!await assertRecordInScope(scope, 'productQualityGateReceipts', latest, { owner: 'work' })) {
         fail('人工审图回执跨 Work')
@@ -2002,13 +2023,20 @@ export async function recordTextAdventureHumanVisualReviewV1(input: {
         assetKey: asset.assetKey, decision: asset.decision, note: asset.note,
       }))
       if (canonicalProductProductionJsonV2(latestDecisions) === canonicalProductProductionJsonV2(decisions)) {
+        if (authority && latest.authorOperationId !== authority.operationId) fail('人工审图决定已经保存')
+        await authority?.assertMayCommit()
         return latest
       }
     }
     const existing = await db.productQualityGateReceipts
       .where('[buildId+gateId+receiptHash]').equals([build.id!, gateReceipt.gateId, gateReceipt.receiptHash]).first()
-    if (existing) return existing
+    if (existing) {
+      if (authority && existing.authorOperationId !== authority.operationId) fail('人工审图回执与另一操作重复')
+      await authority?.assertMayCommit()
+      return existing
+    }
     const id = await db.productQualityGateReceipts.add(pendingRow) as number
+    await authority?.assertMayCommit()
     return { ...pendingRow, id }
   })
   const verified = await verifyTextAdventureHumanVisualReviewGateV1(row, resolved)
@@ -2019,15 +2047,12 @@ export async function recordTextAdventureHumanVisualReviewV1(input: {
 export async function readLatestTextAdventureHumanVisualReviewGateV1(input: {
   scope: WorkspaceScope
   productBuildId: number
+  authorOperationId?: string
 }): Promise<VerifiedTextAdventureHumanVisualReviewGateV1 | null> {
   const scope = await resolveScope({ scope: input.scope })
   const build = await db.productBuilds.get(input.productBuildId)
   if (!build || !await assertRecordInScope(scope, 'productBuilds', build, { owner: 'work' })) fail('Build 不存在或跨 Work')
-  const rows = (await db.productQualityGateReceipts
-    .where('[buildId+gateId]').equals([build.id!, TEXT_ADVENTURE_HUMAN_VISUAL_REVIEW_GATE_ID_V1]).toArray())
-    .filter(row => row.gateVersion === '1')
-    .sort((left, right) => right.createdAt - left.createdAt || (right.id ?? 0) - (left.id ?? 0))
-  const latest = rows[0]
+  const latest = await latestTextAdventureVisualReviewRow(build.id!, input.authorOperationId)
   if (!latest) return null
   if (!await assertRecordInScope(scope, 'productQualityGateReceipts', latest, { owner: 'work' })) fail('人工审图回执跨 Work')
   const resolved = await resolveTextAdventureHumanVisualInputsV1({ scope, build })

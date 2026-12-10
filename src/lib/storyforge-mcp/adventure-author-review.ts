@@ -1,10 +1,12 @@
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { db } from '../db/schema'
 import { assertProductBuildArtifactContentHashV1 } from '../product-production/artifact-store'
+import { isTextAdventureVisualQaMediaRecoveryV1 } from '../product-production/commands'
 import { canonicalProductProductionJsonV2, hashProductProductionValueV2 } from '../product-production/hash'
+import { readMediaBlobObjectData, sha256MediaData } from '../product-production/media-blob-store'
 import { verifyTextAdventureHumanVisualReviewReceiptV1 } from '../product-production/quality-receipts'
 import { readProductProductionDetailsV1 } from '../product-production/read-details'
-import { listProductProductionReviewArtifactsV1, listTextAdventureMediaAssetsV1,
+import { inspectTextAdventureMediaReplacementV1, listProductProductionReviewArtifactsV1, listTextAdventureMediaAssetsV1,
   readTextAdventureMediaAssetBytesV1, reviseTextAdventureMediaAssetV1 } from '../product-production/service'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertRecordInScope } from '../workspace/scope'
@@ -16,6 +18,7 @@ type Owner = WorkspaceOwnershipResolution
 type List = McpToolArguments['storyforge_adventure_author_review_list']
 type Read = McpToolArguments['storyforge_adventure_author_review_read']
 type Revise = McpToolArguments['storyforge_adventure_author_media_revise']
+type Upload = Extract<Revise['change'], { kind: 'upload-replacement' }>
 
 export interface AdventureAuthorReviewConsent {
   title: string
@@ -28,6 +31,7 @@ export interface AdventureAuthorReviewConsent {
   license?: string
   action?: Revise['change']['kind']
   reason?: string
+  replacementRights?: Omit<Upload, 'kind' | 'expectedSha256'>
 }
 
 const changed = () => new McpActionError('conflict', 'Read the current native artifact or image identity before sharing it.')
@@ -93,8 +97,10 @@ export async function previewMcpAdventureMediaRevision(owner: Owner, input: Revi
   const current = await previewMcpAdventureAuthorReview(owner, { ...input, panel: 'media' })
   const { change } = input
   const { production, build, media, row } = current
+  const previewReady = production.status === 'preview-ready' && ['preview-ready', 'release-ready'].includes(build.status)
+  const recovery = change.kind === 'upload-replacement' && production.status === 'producing' && isTextAdventureVisualQaMediaRecoveryV1(build)
   if (!media || production.stateRevision !== input.expectedStateRevision || production.currentBuildNumber !== build.buildNumber
-    || production.status !== 'preview-ready' || !['preview-ready', 'release-ready'].includes(build.status) ||
+    || (!previewReady && !recovery) ||
     build.releasedProductReleaseId != null || row.controlEpoch !== build.controlEpoch) throw changed()
   const review: AdventureAuthorReviewConsent = { ...current.review, action: change.kind }
   let repairFeedback: Parameters<typeof reviseTextAdventureMediaAssetV1>[0]['repairFeedback']
@@ -109,18 +115,44 @@ export async function previewMcpAdventureMediaRevision(owner: Owner, input: Revi
       priorContentHash: media.contentHash, note: rejection.note }
     review.reason = rejection.note
   }
+  if (change.kind === 'upload-replacement') {
+    const { license, declaration, attribution, altText, commercialUse, redistribution } = change
+    if (!commercialUse || !redistribution) {
+      const details = await readProductProductionDetailsV1(owner.scope, input.productionId, ['text-adventure'])
+      if (details.executionBrief?.qualityProfile === 'commercial-candidate') {
+        throw new McpActionError('invalid_input', 'Replacement images for a commercial Build require commercial and redistribution rights.')
+      }
+    }
+    review.replacementRights = { license, declaration, attribution, altText, commercialUse, redistribution }
+  }
   const revision = await hashProductProductionValueV2({ asset: current.revision, expectedStateRevision: production.stateRevision,
-    build: build.previewHash, action: change.kind, repairFeedback: repairFeedback ?? null })
+    build, change, repairFeedback: repairFeedback ?? null })
   return { row, media, repairFeedback, review, revision }
 }
 
-export async function recoverMcpAdventureMediaRevision(owner: Owner, productionId: number, operationId: string) {
+export async function prepareMcpAdventureMediaReplacement(owner: Owner, input: Revise, file: File) {
+  const { change } = input
+  if (change.kind !== 'upload-replacement') throw mcpUnavailable()
+  const { revision } = await previewMcpAdventureMediaRevision(owner, input)
+  if (!file.name.trim() || file.name.length > 500) throw new McpActionError('invalid_input', 'Select a named image for the replacement.')
+  const { data, mimeType, width, height } = await inspectTextAdventureMediaReplacementV1(file)
+    .catch(() => { throw new McpActionError('invalid_input', 'Select a decodable PNG, JPEG or WebP within the native media size limit.') })
+  const digest = await sha256MediaData(data)
+  if (change.expectedSha256 && change.expectedSha256 !== digest) throw changed()
+  if (digest === input.contentHash) throw new McpActionError('invalid_input', 'This file is already the original image for this slot.')
+  return { kind: 'adventure-media-replacement' as const, fileName: file.name, byteSize: file.size, digest, revision, file,
+    preview: { width, height, mimeType } }
+}
+
+export type PreparedMcpAdventureMediaReplacement = Awaited<ReturnType<typeof prepareMcpAdventureMediaReplacement>>
+
+export async function recoverMcpAdventureMediaRevision(owner: Owner, productionId: number, operationId: string, expectedReplacement?: string) {
   if ((await requireMcpProduction(owner, productionId)).productType !== 'text-adventure') throw mcpUnavailable()
   const receipt = await db.productProductionCommands.where('[productionId+commandId]').equals([productionId, operationId]).first()
   if (receipt?.type !== 'revise-media-asset' || receipt.status !== 'succeeded'
     || !await assertRecordInScope(owner.scope, 'productProductionCommands', receipt, { owner: 'work' })) return undefined
   const { action, artifactKey, buildId, buildNumber, parentBuildNumber } = JSON.parse(receipt.resultJson)
-  if (!Number.isSafeInteger(buildId) || typeof artifactKey !== 'string' || !['lock', 'unlock', 'regenerate'].includes(action)) return undefined
+  if (!Number.isSafeInteger(buildId) || typeof artifactKey !== 'string' || !['lock', 'unlock', 'regenerate', 'upload-replacement'].includes(action)) return undefined
   const { build } = await readMcpAdventureAuthorBuild(owner, { productionId, buildId })
   if (build.buildNumber !== buildNumber || build.parentBuildNumber !== parentBuildNumber) return undefined
   const proofKey = action === 'regenerate' ? 'media.repair-feedback' : artifactKey
@@ -134,24 +166,41 @@ export async function recoverMcpAdventureMediaRevision(owner: Owner, productionI
   }
   const revision = metadata.authorRevision
   if (revision?.commandId !== operationId || revision.action !== action || revision.parentBuildNumber !== parentBuildNumber
-    || revision.priorContentHash !== row.contentHash || revision.locked !== (action === 'lock')) return undefined
+    || revision.priorContentHash !== row.parentArtifactHash) return undefined
+  if (action === 'upload-replacement') {
+    const rights = JSON.parse(row.rightsJson)
+    if (metadata.source !== 'author-upload' || rights.origin !== 'author-upload' || row.contentHash !== expectedReplacement
+      || row.blobObjectId == null || row.mimeType == null) return undefined
+    await readMediaBlobObjectData({ scope: owner.scope, blobObjectId: row.blobObjectId,
+      expected: { contentHash: row.contentHash, mimeType: row.mimeType, byteSize: row.byteSize } })
+    return { ...base, contentHash: row.contentHash, sourceSha256: row.contentHash, locked: revision.locked, rights }
+  }
+  if (revision.priorContentHash !== row.contentHash || revision.locked !== (action === 'lock')) return undefined
   return { ...base, contentHash: row.contentHash, locked: revision.locked }
 }
 
-export async function applyMcpAdventureMediaRevision(owner: Owner, auth: McpAuthorization, input: Revise, operationId: string, approvedRevision: string) {
+export async function applyMcpAdventureMediaRevision(owner: Owner, auth: McpAuthorization, input: Revise, operationId: string,
+  approvedRevision: string, selected?: PreparedMcpAdventureMediaReplacement) {
   const { row, media, repairFeedback, revision } = await previewMcpAdventureMediaRevision(owner, input)
   if (revision !== approvedRevision) throw changed()
   const details = await readProductProductionDetailsV1(owner.scope, input.productionId, ['text-adventure'])
   if (details.build?.id !== input.buildId || details.production.stateRevision !== input.expectedStateRevision) throw changed()
+  const upload = input.change.kind === 'upload-replacement' && selected ? {
+    file: selected.file, expectedContentHash: selected.digest,
+    altText: input.change.altText ?? String(media.metadata.altText ?? media.metadata.name ?? selected.fileName),
+    license: input.change.license, declaration: input.change.declaration, attribution: input.change.attribution ?? '',
+    commercialUse: input.change.commercialUse, redistribution: input.change.redistribution,
+  } : undefined
+  if (input.change.kind === 'upload-replacement' && (!upload || selected?.revision !== approvedRevision)) throw changed()
   const result = await reviseTextAdventureMediaAssetV1({
-    scope: owner.scope, details, asset: media, action: input.change.kind, repairFeedback, commandId: operationId,
+    scope: owner.scope, details, asset: media, action: input.change.kind, repairFeedback, commandId: operationId, upload,
     assertCommitAuthority: async () => {
       await assertWorkspaceCommitAuthority(auth)
       const actual = await db.productBuildArtifacts.get(row.id!)
       if (canonicalProductProductionJsonV2(actual ?? null) !== canonicalProductProductionJsonV2(row)) throw changed()
     },
   })
-  const actual = await recoverMcpAdventureMediaRevision(await readAuthorizedWorkspace(auth), input.productionId, operationId)
+  const actual = await recoverMcpAdventureMediaRevision(await readAuthorizedWorkspace(auth), input.productionId, operationId, selected?.digest)
   if (!actual || actual.buildNumber !== result.buildNumber || actual.parentBuildNumber !== result.parentBuildNumber) {
     throw new Error('The native Text Adventure image revision could not be verified.')
   }

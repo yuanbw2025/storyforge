@@ -808,6 +808,12 @@ function mediaArtifactLocked(row: ProductBuildArtifactRecordV1): boolean {
     && (revision as Record<string, unknown>).locked === true
 }
 
+export function isTextAdventureVisualQaMediaRecoveryV1(build: Pick<ProductBuildRecordV1, 'status' | 'failureJson'>): boolean {
+  const failure = readResult(build.failureJson)
+  return build.status === 'recovery-required' && failure.taskKey === 'integration.package'
+    && typeof failure.detail === 'string' && failure.detail.includes('独立图片审查未通过')
+}
+
 function invalidatedMediaTaskKeys(plan: ProductProductionPlanV3, targetTaskKey: string): Set<string> {
   const invalidated = new Set([targetTaskKey])
   let changed = true
@@ -2615,11 +2621,7 @@ async function applyCommand(input: {
       reject('invalid-state-transition', '只能从当前未发布 Build 派生媒资修订')
     }
     if (automaticBatchRepair || uploadRecovery) {
-      const failure = readResult(parentBuild.failureJson)
-      if (parentBuild.status !== 'recovery-required'
-        || failure.taskKey !== 'integration.package'
-        || typeof failure.detail !== 'string'
-        || !failure.detail.includes('独立图片审查未通过')) {
+      if (!isTextAdventureVisualQaMediaRecoveryV1(parentBuild)) {
         reject('invalid-state-transition', '审图恢复修订仅用于独立 Visual QA 阻塞的 Build')
       }
     } else if (!['preview-ready', 'release-ready'].includes(parentBuild.status)) {

@@ -22,7 +22,7 @@ import { canonicalProductProductionJsonV2, hashProductProductionValueV2 } from '
 import { createProductProductionPlanV3, parseProductProductionPlanV3 } from '../../src/lib/product-production/plan'
 import { putMediaBlobObject } from '../../src/lib/product-production/media-blob-store'
 import { runProductProductionSchedulerCycleV1 } from '../../src/lib/product-production/scheduler'
-import { recordTextAdventureHumanVisualReviewV1 } from '../../src/lib/product-production/quality-receipts'
+import { readLatestTextAdventureHumanVisualReviewGateV1, recordTextAdventureHumanVisualReviewV1 } from '../../src/lib/product-production/quality-receipts'
 import type { ProductBuildArtifactRecordV1, ProductProductionPlanV3 } from '../../src/lib/types'
 import { seedCurrentProductWorld } from '../helpers/current-product-world'
 import { seedTextAdventureMediaRevisionWorkbenchV1 } from '../helpers/text-adventure-media-revision-workbench'
@@ -2291,7 +2291,7 @@ describe('PRODUCTPROD-1B · user command control plane', () => {
     const target = images[0]
     const targetAssetKey = String((JSON.parse(target.metadataJson) as Record<string, unknown>).assetKey)
     const note = '人物面部与已确认锚点不一致；保留服装与构图，重做五官和年龄特征。'
-    const gate = await recordTextAdventureHumanVisualReviewV1({
+    const review = {
       scope: seeded.scope,
       productBuildId: build.id!,
       decisions: images.map(image => ({
@@ -2299,7 +2299,20 @@ describe('PRODUCTPROD-1B · user command control plane', () => {
         decision: image.id === target.id ? 'rejected' as const : 'approved' as const,
         note: image.id === target.id ? note : '当前图片可接受。',
       })),
-    })
+    }
+    let checks = 0
+    const revokedId = 'author-visual-review-revoked'
+    await expect(recordTextAdventureHumanVisualReviewV1({ ...review, authority: {
+      operationId: revokedId, priorReceiptHash: null, assertMayCommit: async () => {
+        if (++checks === 2) throw new Error('review authorization revoked')
+      },
+    } })).rejects.toThrow('review authorization revoked')
+    await expect(readLatestTextAdventureHumanVisualReviewGateV1(review)).resolves.toBeNull()
+    const operationId = 'author-visual-review-confirmed'
+    const gate = await recordTextAdventureHumanVisualReviewV1({ ...review, authority: {
+      operationId, priorReceiptHash: null, assertMayCommit: async () => {},
+    } })
+    await expect(readLatestTextAdventureHumanVisualReviewGateV1({ ...review, authorOperationId: operationId })).resolves.toEqual(gate)
     expect(gate.gateReceipt.status).toBe('failed')
     expect(gate.evidence.assets.find(asset => asset.assetKey === targetAssetKey)).toMatchObject({
       artifactKey: target.artifactKey, contentHash: target.contentHash, decision: 'rejected', note,

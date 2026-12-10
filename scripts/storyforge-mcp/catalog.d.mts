@@ -1302,10 +1302,15 @@ export interface McpToolArguments {
   storyforge_adventure_author_media_revise: Omit<McpToolArguments['storyforge_adventure_author_review_read'], 'panel'> & {
     expectedStateRevision: number
     change: { kind: 'lock' } | { kind: 'unlock' } | { kind: 'regenerate'; reviewReceiptHash: string }
+      | { kind: 'upload-replacement'; expectedSha256?: string; altText?: string; license: string; declaration: string;
+        attribution?: string; commercialUse: boolean; redistribution: boolean }
   }
   storyforge_adventure_author_content_revise: RequestKey & { productionId: number; buildId: number; expectedStateRevision: number;
     revisions?: Array<Omit<import('../../src/lib/types').TextAdventureContentRevisionV1, 'artifactKey'> & { artifactKey: string }>
     expectedFileSha256?: string }
+  storyforge_adventure_author_visual_review: { productionId: number; buildId: number }
+  storyforge_adventure_author_visual_confirm: RequestKey & { productionId: number; buildId: number; reviewHash: string;
+    decisions: Array<{ assetKey: string; contentHash: string; decision: 'approved' | 'rejected'; note: string }> }
   storyforge_adventure_player_view: { sessionId: number }
   storyforge_adventure_player_action: RequestKey & RuntimeSaveHead & { sessionId: number; action:
     { type: 'act'; actionKey: string } | { type: 'choose'; choiceKey: string } | { type: 'allocate-skill-point'; abilityKey: string } }

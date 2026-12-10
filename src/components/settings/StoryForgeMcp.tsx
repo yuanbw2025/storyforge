@@ -589,6 +589,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_town_player_fork: '从原存档创建独立小镇分支',
   storyforge_adventure_player_action: '核对文字冒险存档并执行玩家操作',
   storyforge_adventure_author_review_read: '披露文字冒险工作台原始工件或图片',
+  storyforge_adventure_author_visual_confirm: '确认文字冒险的逐图审查',
   storyforge_adventure_author_media_revise: '从此文字冒险图片派生修订版本',
   storyforge_adventure_author_content_revise: '修订选中的文字冒险内容并保留插图',
   storyforge_adventure_player_history: '披露文字冒险原生玩家日志',
@@ -873,6 +874,11 @@ const FILE_CHOOSERS = {
     zh: ['选择原生文字冒险修订 JSON 文件', '选择 MCP 文字冒险修订文件'],
     en: ['Choose a native Text Adventure revision JSON file', 'Choose the MCP Text Adventure revision file'],
     accept: '.json,application/json',
+  },
+  'adventure-media-replacement': {
+    zh: ['选择替换用的原始图片', '选择 MCP 文字冒险替换图片'],
+    en: ['Choose the original replacement image', 'Choose the MCP Text Adventure replacement image'],
+    accept: '.png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp',
   },
   'comic-media': {
     zh: ['选择要上传的漫画原图', '选择 MCP 漫画原图'],
@@ -1254,10 +1260,9 @@ function CoverImageApproval({ review, zh }: { review: NonNullable<McpApproval['c
   </div>
 }
 
-type CreatorVisualApproval = NonNullable<NonNullable<McpApproval['openWorldCreator']>['visual']>
-
-function CreatorVisualApprovalImage({ app, operationId, asset, onViewed, zh }: {
-  app: McpApplication; operationId: string; asset: CreatorVisualApproval['assets'][number]; onViewed: (key: string) => void; zh: boolean
+function VisualApprovalImage({ app, operationId, imageKey, asset, onViewed, zh }: {
+  app: McpApplication; operationId: string; imageKey: string; onViewed: (key: string) => void; zh: boolean
+  asset: { alt: string; width: number; height: number; license: string; decision: { decision: 'approved' | 'rejected'; note: string } }
 }) {
   const [requested, setRequested] = useState(false)
   const [url, setUrl] = useState('')
@@ -1266,19 +1271,19 @@ function CreatorVisualApprovalImage({ app, operationId, asset, onViewed, zh }: {
     if (!requested) return
     let active = true
     let created = ''
-    void app.readCreatorApprovalImage(operationId, asset.artifactKey).then(blob => {
+    void app.readVisualApprovalImage(operationId, imageKey).then(blob => {
       if (!active) return
       created = URL.createObjectURL(blob)
       setUrl(created)
     }).catch(() => { if (active) setFailed(true) })
     return () => { active = false; if (created) URL.revokeObjectURL(created) }
-  }, [app, operationId, asset.artifactKey, requested])
+  }, [app, operationId, imageKey, requested])
   return <details className="rounded border border-border p-2" onToggle={event => { if (event.currentTarget.open) setRequested(true) }}>
     <summary className="cursor-pointer">{asset.alt} · {asset.decision.decision === 'approved'
       ? (zh ? '拟接受' : 'Proposed approval') : (zh ? '拟退回' : 'Proposed rejection')}</summary>
     {failed ? <p role="alert">{zh ? '图片校验或解码失败。' : 'The image could not be verified or decoded.'}</p>
       : url ? <img src={url} alt={asset.alt} className="mx-auto max-h-72 max-w-full object-contain"
-        onLoad={() => onViewed(asset.artifactKey)} onError={() => setFailed(true)} />
+        onLoad={() => onViewed(imageKey)} onError={() => setFailed(true)} />
         : requested && <p role="status">{zh ? '正在核验图片' : 'Verifying the image'}</p>}
     <p>{asset.width}×{asset.height} · {asset.license}</p>
     {asset.decision.note && <p className="whitespace-pre-wrap">{asset.decision.note}</p>}
@@ -1524,7 +1529,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
     sourceAndRightsReviewed: false, buildAndQualityReviewed: false, immutableReleaseReviewed: false, publishNow: false,
   })
   const [creatorQualityChecks, setCreatorQualityChecks] = useState<McpCreatorQualityChecks>({})
-  const [creatorImagesViewed, setCreatorImagesViewed] = useState<ReadonlySet<string>>(() => new Set())
+  const [reviewImagesViewed, setReviewImagesViewed] = useState<ReadonlySet<string>>(() => new Set())
   const [creatorMediaReview, setCreatorMediaReview] = useState<McpCreatorMediaAcknowledgement>({
     completeBundle: false, rightsAndProvenance: false, costAndProvider: false, oldBuildImmutable: false,
   })
@@ -1540,6 +1545,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
   const creatorRelease = approval.openWorldCreator?.publication
   const creatorQuality = approval.openWorldCreator?.quality
   const creatorVisual = approval.openWorldCreator?.visual
+  const adventureVisual = approval.adventureVisual
   const creatorMedia = approval.openWorldCreator?.media
   const creatorRebuild = approval.openWorldCreator?.rebuild
   const creatorEdit = approval.openWorldCreator?.editControl
@@ -1551,7 +1557,8 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
     'cancel-intake': zh ? '取消未派发任务' : 'Cancel the undispatched Run',
     'abandon-unknown': zh ? '放弃结果未知的请求' : 'Abandon the request with an unknown outcome',
   }
-  const creatorImagesComplete = creatorVisual?.assets.every(asset => creatorImagesViewed.has(asset.artifactKey)) ?? false
+  const creatorImagesComplete = creatorVisual?.assets.every(asset => reviewImagesViewed.has(asset.artifactKey)) ?? false
+  const adventureImagesComplete = adventureVisual?.assets.every(asset => reviewImagesViewed.has(asset.assetKey)) ?? false
   const qualityCheckLabels: Record<keyof McpCreatorQualityChecks, string> = {
     sourceTextExcluded: zh ? '我确认问题报告没有引用来源原文' : 'I verified the report excludes original source text',
     acceptAdvisoryRisk: zh ? '我接受此非阻断问题的风险' : 'I accept the risk for this advisory issue',
@@ -1605,7 +1612,9 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
   const choosingWorkshopPackage = approval.name === 'storyforge_workshop_install_file'
   const restoringFolder = approval.name === 'storyforge_project_import_folder'
   const choosingFolder = approval.name === 'storyforge_project_folder_bind' || restoringFolder
-  const filePicker = approval.selectAdventureContentRevisionFile ? FILE_CHOOSERS['adventure-content-revision']
+  const adventureReplacement = approval.adventureAuthorReview?.replacementRights
+  const filePicker = adventureReplacement ? FILE_CHOOSERS['adventure-media-replacement']
+    : approval.selectAdventureContentRevisionFile ? FILE_CHOOSERS['adventure-content-revision']
     : choosingMotionNovel ? FILE_CHOOSERS['motion-novel'] : choosingMotionMedia ? FILE_CHOOSERS['motion-media'] : choosingChatExperience ? FILE_CHOOSERS['chat-experience'] : choosingChatCard ? FILE_CHOOSERS['chat-card'] : choosingWorkshopPackage ? FILE_CHOOSERS['workshop-package'] : choosingCover ? FILE_CHOOSERS['work-cover'] : choosingCreatorMedia ? FILE_CHOOSERS['creator-media'] : choosingAvgMedia ? FILE_CHOOSERS['avg-author-media'] : choosingAdventurePackage ? FILE_CHOOSERS['adventure-package'] : choosingComicMedia ? FILE_CHOOSERS['comic-media'] : importingBackup ? FILE_CHOOSERS.backup : recoveringPackage ? FILE_CHOOSERS['workspace-package'] : importingOriginal ? FILE_CHOOSERS.original
     : choosingWorldPackage ? FILE_CHOOSERS['world-package'] : choosingAtlasReference ? FILE_CHOOSERS['atlas-reference']
       : choosingDocument ? FILE_CHOOSERS.document : choosingReferenceSource ? FILE_CHOOSERS['reference-source']
@@ -2568,13 +2577,13 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       </label>)}
     </fieldset>}
     {creatorVisual && <fieldset className="mt-2 space-y-2 text-sm">
-      <legend>{zh ? '逐图确认' : 'Review each image'} · {creatorImagesViewed.size}/{creatorVisual.assets.length}</legend>
+      <legend>{zh ? '逐图确认' : 'Review each image'} · {reviewImagesViewed.size}/{creatorVisual.assets.length}</legend>
       <div className="max-h-80 space-y-2 overflow-auto break-words">
         {creatorVisual.characterGroups.filter(group => group.artifactKeys.length > 1).map(group => <p key={group.characterKey}>
           {group.characterKey} · {group.artifactKeys.join(' · ')}
         </p>)}
-        {creatorVisual.assets.map(asset => <CreatorVisualApprovalImage key={asset.artifactKey} asset={asset} app={app}
-          operationId={approval.operationId} zh={zh} onViewed={key => setCreatorImagesViewed(current => current.has(key) ? current : new Set([...current, key]))} />)}
+        {creatorVisual.assets.map(asset => <VisualApprovalImage key={asset.artifactKey} imageKey={asset.artifactKey} asset={asset} app={app}
+          operationId={approval.operationId} zh={zh} onViewed={key => setReviewImagesViewed(current => current.has(key) ? current : new Set([...current, key]))} />)}
       </div>
       <label className="flex items-start gap-2">
         <input type="checkbox" disabled={!creatorImagesComplete} checked={visualInspectionConfirmed}
@@ -2721,11 +2730,19 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {approval.adventureAuthorReview.license && <p>{zh ? '许可' : 'License'} · {approval.adventureAuthorReview.license}</p>}
       <p className="break-all"><code>{approval.adventureAuthorReview.contentHash}</code></p>
       {approval.adventureAuthorReview.action && <>
-        <p>{zh ? ({ lock: '锁定图片', unlock: '解锁图片', regenerate: '按原评审意见准备重生成' })[approval.adventureAuthorReview.action]
-          : ({ lock: 'Lock image', unlock: 'Unlock image', regenerate: 'Prepare regeneration from the author review' })[approval.adventureAuthorReview.action]}</p>
+        <p>{zh ? ({ lock: '锁定图片', unlock: '解锁图片', regenerate: '按原评审意见准备重生成', 'upload-replacement': '上传作者原图替换' })[approval.adventureAuthorReview.action]
+          : ({ lock: 'Lock image', unlock: 'Unlock image', regenerate: 'Prepare regeneration from the author review', 'upload-replacement': 'Replace with an original author image' })[approval.adventureAuthorReview.action]}</p>
         {approval.adventureAuthorReview.reason && <p>{approval.adventureAuthorReview.reason}</p>}
         <p>{zh ? '此操作会创建新的制作版本。' : 'This action creates a child Build.'}</p>
       </>}
+      {adventureReplacement && <div className="mt-2 space-y-1">
+        <p>{zh ? '新图片许可' : 'Replacement license'} · {adventureReplacement.license}</p>
+        <p>{zh ? '权利声明' : 'Rights declaration'} · {adventureReplacement.declaration}</p>
+        {adventureReplacement.attribution && <p>{zh ? '署名' : 'Attribution'} · {adventureReplacement.attribution}</p>}
+        {adventureReplacement.altText && <p>{zh ? '替代文本' : 'Alternative text'} · {adventureReplacement.altText}</p>}
+        <p>{zh ? '允许商用' : 'Commercial use'} · {adventureReplacement.commercialUse ? (zh ? '是' : 'Yes') : (zh ? '否' : 'No')}</p>
+        <p>{zh ? '允许再分发' : 'Redistribution'} · {adventureReplacement.redistribution ? (zh ? '是' : 'Yes') : (zh ? '否' : 'No')}</p>
+      </div>}
     </div>}
     {adventureRevision && <div className="mt-2 max-h-64 space-y-2 overflow-auto break-words text-sm">
       {!approval.selectAdventureContentRevisionFile && <p>{adventureRevision.title} · {zh ? '原制作版本' : 'Original Build'} {adventureRevision.buildNumber}</p>}
@@ -2740,6 +2757,20 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         <pre className="whitespace-pre-wrap">{revision.authorDraftJson}</pre>
       </details>)}
     </div>}
+    {adventureVisual && <fieldset className="mt-2 space-y-2 text-sm">
+      <legend>{zh ? '逐图确认' : 'Review each image'} · {reviewImagesViewed.size}/{adventureVisual.assets.length}</legend>
+      <p>{adventureVisual.title} · {zh ? '制作版本' : 'Build'} {adventureVisual.buildNumber}</p>
+      <div className="max-h-80 space-y-2 overflow-auto">
+        {adventureVisual.assets.map(asset => <VisualApprovalImage key={asset.assetKey} imageKey={asset.assetKey}
+          asset={asset} app={app} operationId={approval.operationId} zh={zh}
+          onViewed={key => setReviewImagesViewed(current => current.has(key) ? current : new Set([...current, key]))} />)}
+      </div>
+      <label className="flex items-start gap-2">
+        <input type="checkbox" disabled={!adventureImagesComplete} checked={visualInspectionConfirmed}
+          onChange={event => setVisualInspectionConfirmed(event.currentTarget.checked)} />
+        {zh ? '我已查看每张原图，确认所列接受和退回决定。' : 'I inspected every original and confirm the listed decisions.'}
+      </label>
+    </fieldset>}
     {approval.adventurePlayer && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p className="font-medium">{approval.adventurePlayer.title}</p>
       <p>{approval.adventurePlayer.location} · #{approval.adventurePlayer.baseSequence}</p>
@@ -3611,6 +3642,9 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         <p>{approval.file.preview.title} · v{approval.file.preview.releaseVersion}</p>
         <p>{approval.file.preview.mediaCount} {zh ? '份冻结媒资' : 'frozen media files'}</p>
         <p className="break-all">{zh ? '候选包校验' : 'Community package hash'} <code>{approval.file.preview.candidateHash}</code></p>
+      </> : approval.file.kind === 'adventure-media-replacement' ? <>
+        <ApprovalMediaPreview media={approval.file.image} label={zh ? '本次确认的替换原图' : 'Original replacement selected for this approval'} />
+        <p>{approval.file.preview.width} × {approval.file.preview.height} · {approval.file.preview.mimeType}</p>
       </> : approval.file.kind === 'adventure-content-revision' ? null : approval.file.kind === 'document' ? <>
         <p>{approval.file.preview.characters.toLocaleString()} {zh ? '字符' : 'characters'}
           {approval.file.preview.pageCount !== undefined && <> · {approval.file.preview.pageCount} {zh ? '页' : 'pages'}</>}
@@ -3669,6 +3703,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         (approval.openWorldCreator?.publication && !Object.values(creatorPublication).every(Boolean)) ||
         (creatorQuality && !creatorQualityChecksComplete(creatorQuality.kind, creatorQualityChecks)) ||
         (creatorVisual && (!visualInspectionConfirmed || !creatorImagesComplete)) ||
+        (adventureVisual && (!visualInspectionConfirmed || !adventureImagesComplete)) ||
         (creatorMedia && !Object.values(creatorMediaReview).every(Boolean)) ||
         (creatorRebuild?.kind === 'artifact-repair' && !creatorRepairAcknowledged) ||
         !creatorEditComplete ||
@@ -3723,6 +3758,8 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
             : approval.usageClear ? (zh ? '确认清空' : 'Confirm clear')
             : approval.account?.action === 'sign-out' ? (zh ? '确认退出' : 'Confirm sign-out')
             : approval.longformCandidate ? LONGFORM_CANDIDATE_BUTTONS[approval.longformCandidate.action][zh ? 'zh' : 'en']
+            : adventureReplacement ? (zh ? '确认替换原图' : 'Replace with this image')
+            : adventureVisual ? (zh ? '保存逐图审查' : 'Save image review')
             : approval.name === 'storyforge_adventure_author_content_revise' ? (zh ? '确认创建修订版' : 'Create revised Build')
             : approval.authorText?.replacementUndo ? (zh ? '撤销本次替换' : 'Undo this replacement')
             : LONGFORM_DRAFT_APPROVAL_BUTTONS[approval.name]?.[zh ? 'zh' : 'en'] ?? (filePicker ? (zh ? '确认导入' : 'Confirm import') : (zh ? '确认执行' : 'Confirm action'))}
