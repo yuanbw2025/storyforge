@@ -4434,6 +4434,27 @@ export class McpApplication {
         row.nativeTtrpgViewer, row.nativeTtrpgStage)
       if (native) return { state: 'committed', operationId: row.id, result: native }
     }
+    if (row.nativeRuntimeSessionId && row.nativeTtrpgViewer && row.nativeTtrpgIntentOrigin && row.name === 'storyforge_ttrpg_open_intent_generate'
+      && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpTtrpgIntentGeneration } = await import('./ttrpg-open')
+      const native = await recoverMcpTtrpgIntentGeneration(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId,
+        row.nativeTtrpgViewer.viewerKey, row.nativeTtrpgIntentOrigin)
+      if (native) return { ...native, operationId: row.id }
+    }
+    if (row.nativeRuntimeSessionId && row.nativeTtrpgViewer && row.nativeTtrpgIntentAdoption && row.name === 'storyforge_ttrpg_open_intent_adopt'
+      && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpTtrpgIntentAdoption } = await import('./ttrpg-open')
+      const native = await recoverMcpTtrpgIntentAdoption(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId,
+        row.nativeTtrpgViewer.viewerKey, row.nativeTtrpgIntentAdoption)
+      if (native) return { ...native, operationId: row.id }
+    }
+    if (row.nativeRuntimeSessionId && row.nativeTtrpgViewer && row.nativeTtrpgIntentClarification && row.name === 'storyforge_ttrpg_open_intent_clarify'
+      && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpTtrpgIntentClarification } = await import('./ttrpg-open')
+      const native = await recoverMcpTtrpgIntentClarification(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId,
+        row.nativeTtrpgViewer.viewerKey, row.nativeTtrpgIntentClarification)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
     if (row.nativeRuntimeSessionId && row.nativeTtrpgViewer && row.nativeTtrpgEpochKey && row.name === 'storyforge_ttrpg_open_finish_turn'
       && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
       const { recoverMcpTtrpgFinishTurn } = await import('./ttrpg-open')
@@ -7404,6 +7425,27 @@ export class McpApplication {
       pending.target = review.title
       pending.ttrpgOpen = review
     }
+    if (command.name === 'storyforge_ttrpg_open_intent_generate') {
+      const { previewMcpTtrpgIntentGenerate } = await import('./ttrpg-open')
+      const { review, model } = await previewMcpTtrpgIntentGenerate(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = review.title
+      pending.ttrpgOpen = review
+      pending.model = model
+    }
+    if (command.name === 'storyforge_ttrpg_open_intent_review' || command.name === 'storyforge_ttrpg_open_intent_adopt') {
+      const { readMcpTtrpgIntentReview, previewMcpTtrpgIntentAdoption } = await import('./ttrpg-open')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const { review } = command.name === 'storyforge_ttrpg_open_intent_review'
+        ? await readMcpTtrpgIntentReview(owner, command.args) : await previewMcpTtrpgIntentAdoption(owner, command.args)
+      pending.target = review.title
+      pending.ttrpgOpen = review
+    }
+    if (command.name === 'storyforge_ttrpg_open_intent_clarify') {
+      const { previewMcpTtrpgIntentClarification } = await import('./ttrpg-open')
+      const { review } = await previewMcpTtrpgIntentClarification(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = review.title
+      pending.ttrpgOpen = review
+    }
     if (command.name === 'storyforge_ttrpg_open_checkpoint_save' || command.name === 'storyforge_ttrpg_open_fork') {
       const { previewMcpTtrpgCheckpoint, previewMcpTtrpgFork } = await import('./ttrpg-saves')
       const owner = await readAuthorizedWorkspace(this.auth)
@@ -7837,6 +7879,8 @@ export class McpApplication {
         || command.name === 'storyforge_ttrpg_open_kp_generate' || command.name === 'storyforge_ttrpg_open_kp_adopt' || command.name === 'storyforge_ttrpg_open_hosting_change'
         || command.name === 'storyforge_ttrpg_open_safety_change' || command.name === 'storyforge_ttrpg_open_seat_claim' || command.name === 'storyforge_ttrpg_open_start'
         || command.name === 'storyforge_ttrpg_open_continuation_start' || command.name === 'storyforge_ttrpg_open_stage_change'
+        || command.name === 'storyforge_ttrpg_open_intent_generate' || command.name === 'storyforge_ttrpg_open_intent_adopt'
+        || command.name === 'storyforge_ttrpg_open_intent_clarify'
         || command.name === 'storyforge_ttrpg_open_checkpoint_save' || command.name === 'storyforge_ttrpg_open_fork'
         ? { nativeRuntimeSessionId: command.args.sessionId } : {}),
       ...(command.name === 'storyforge_open_world_player_resume' ? { nativeOpenWorldPendingCommand: {
@@ -11909,6 +11953,45 @@ export class McpApplication {
       const result = await changeMcpTtrpgStage(owner, this.auth, command.args, pending.ttrpgOpen, async nativeTtrpgStage => {
         const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running',
           patch: { nativeTtrpgViewer: { role, viewerKey }, nativeTtrpgStage } })
+        if (!saved) throw mcpUnavailable()
+      })
+      return { state: 'committed', result }
+    }
+    if (command.name === 'storyforge_ttrpg_open_intent_generate') {
+      const { generateMcpTtrpgIntent } = await import('./ttrpg-open')
+      if (!pending.ttrpgOpen) throw mcpUnavailable()
+      const { viewerKey } = command.args
+      return generateMcpTtrpgIntent(owner, this.auth, command.args, pending.ttrpgOpen, pending.model, row.id, async nativeTtrpgIntentOrigin => {
+        const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running',
+          patch: { nativeTtrpgViewer: { role: 'player', viewerKey }, nativeTtrpgIntentOrigin } })
+        if (!saved) throw mcpUnavailable()
+      })
+    }
+    if (command.name === 'storyforge_ttrpg_open_intent_review') {
+      const { readMcpTtrpgIntentReview } = await import('./ttrpg-open')
+      const { result, review } = await readMcpTtrpgIntentReview(owner, command.args)
+      if (!pending.ttrpgOpen || canonicalStringify(review) !== canonicalStringify(pending.ttrpgOpen))
+        throw new McpActionError('conflict', 'The original tabletop action routing changed after author review.')
+      await readAuthorizedWorkspace(this.auth)
+      return { state: 'completed', result }
+    }
+    if (command.name === 'storyforge_ttrpg_open_intent_adopt') {
+      const { adoptMcpTtrpgIntent } = await import('./ttrpg-open')
+      if (!pending.ttrpgOpen) throw mcpUnavailable()
+      const { viewerKey } = command.args
+      return adoptMcpTtrpgIntent(owner, this.auth, command.args, pending.ttrpgOpen, async nativeTtrpgIntentAdoption => {
+        const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running',
+          patch: { nativeTtrpgViewer: { role: 'player', viewerKey }, nativeTtrpgIntentAdoption } })
+        if (!saved) throw mcpUnavailable()
+      })
+    }
+    if (command.name === 'storyforge_ttrpg_open_intent_clarify') {
+      const { clarifyMcpTtrpgIntent } = await import('./ttrpg-open')
+      if (!pending.ttrpgOpen) throw mcpUnavailable()
+      const { viewerKey } = command.args
+      const result = await clarifyMcpTtrpgIntent(owner, this.auth, command.args, pending.ttrpgOpen, async nativeTtrpgIntentClarification => {
+        const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running',
+          patch: { nativeTtrpgViewer: { role: 'player', viewerKey }, nativeTtrpgIntentClarification } })
         if (!saved) throw mcpUnavailable()
       })
       return { state: 'committed', result }

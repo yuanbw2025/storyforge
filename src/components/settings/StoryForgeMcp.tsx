@@ -709,6 +709,10 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_ttrpg_open_manual_catalog: '核对席位并披露玩家可见的行动规则',
   storyforge_ttrpg_open_manual_propose: '核对当前玩家的人工行动提案',
   storyforge_ttrpg_open_manual_resume: '继续本人已授权的人工行动提案',
+  storyforge_ttrpg_open_intent_generate: '核对本人的行动原文及获准模型',
+  storyforge_ttrpg_open_intent_review: '确认披露原行动建议与该席位的规则选项',
+  storyforge_ttrpg_open_intent_clarify: '核对本人补充的行动意图、方法和后果对象',
+  storyforge_ttrpg_open_intent_adopt: '核对准确行动建议并提交原生风险审查',
   storyforge_ttrpg_open_risk_decide: '以本人席位确认或拒绝跑团风险',
   storyforge_ttrpg_open_settle: '按当前原生规则继续结算跑团行动',
   storyforge_ttrpg_open_host_narrate: '核对真人主持叙述与实际听众',
@@ -3114,6 +3118,10 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
             : approval.ttrpgOpen.part === 'manual-catalog' ? (zh ? '玩家可见规则' : 'Player-visible rules')
             : approval.ttrpgOpen.part === 'manual-propose' ? (zh ? '提交至跑团风险审查' : 'Submit for native tabletop risk review')
             : approval.ttrpgOpen.part === 'manual-resume' ? (zh ? '继续原提案并进入风险审查' : 'Continue the original proposal to risk review')
+            : approval.ttrpgOpen.part === 'intent-generate' ? (zh ? '以本人的输入起草行动建议' : 'Draft a suggestion from this player’s input')
+            : approval.ttrpgOpen.part === 'intent-review' ? (zh ? '披露此席位的行动裁定选项' : 'Disclose the rules and choices visible to this player')
+            : approval.ttrpgOpen.part === 'intent-clarify' ? (zh ? '保存本人补充的行动意图' : 'Save this player’s clarification')
+            : approval.ttrpgOpen.part === 'intent-adopt' ? (zh ? '将此行动建议提交风险审查' : 'Send this action suggestion to risk review')
           : approval.ttrpgOpen.audience === 'host-private' ? (zh ? '仅提问者与主持可见' : 'Visible to the questioner and host')
             : (zh ? '本桌真人席位可见' : 'Visible to the human seats at this table')}
         {approval.ttrpgOpen.count !== undefined && ' · ' + approval.ttrpgOpen.count}</p>
@@ -3148,6 +3156,17 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         <p>{zh ? '原行动' : 'Original action'} · <code>{approval.ttrpgOpen.stage.operationKey}</code></p>
         {approval.ttrpgOpen.stage.prompt && <p>{approval.ttrpgOpen.stage.prompt}</p>}
         {approval.ttrpgOpen.stage.maximumReached && <p>{zh ? '已达到本局世界轮次上限' : 'This save reached its world turn limit'}</p>}
+      </div>}
+      {approval.ttrpgOpen.intent && <div className="space-y-1">
+        {approval.ttrpgOpen.intent.maximumCostUsd !== undefined && <p>
+          {zh ? '本次保留费用上限' : 'Reserved cost limit'} · USD {approval.ttrpgOpen.intent.maximumCostUsd}
+        </p>}
+        {approval.ttrpgOpen.intent.candidateHash && <code className="text-xs">{approval.ttrpgOpen.intent.candidateHash}</code>}
+        {approval.ttrpgOpen.intent.method && <p>{zh ? '行动方式' : 'Method'} · {approval.ttrpgOpen.intent.method}</p>}
+        {!!approval.ttrpgOpen.intent.targets?.length && <p>{zh ? '行动对象' : 'Targets'} · {approval.ttrpgOpen.intent.targets.join('、')}</p>}
+        {approval.ttrpgOpen.intent.attempt !== undefined && <p>{zh ? '本次补充' : 'Clarification attempt'} · {approval.ttrpgOpen.intent.attempt} / 3</p>}
+        {approval.ttrpgOpen.intent.requestedOutcome && <p>{zh ? '期望结果' : 'Requested outcome'} · {approval.ttrpgOpen.intent.requestedOutcome}</p>}
+        {approval.ttrpgOpen.intent.clarificationHash && <p>{zh ? '补充说明版本' : 'Clarification revision'} · <code className="text-xs">{approval.ttrpgOpen.intent.clarificationHash}</code></p>}
       </div>}
       {approval.ttrpgOpen.kp && <div>
         <p>{zh ? '行动' : 'Action'} · <code>{approval.ttrpgOpen.kp.operationKey}</code></p>

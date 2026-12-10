@@ -5,6 +5,7 @@ import { verifyTtrpgOpenReleaseContinuationRuntimeV1 } from './open-release-cont
 import { prepareTtrpgOpenNextStagePlanV1, type TtrpgOpenNextStagePlanV1 } from './open-stage-opening-plan'
 import { parseTtrpgOpenStageOpeningReceiptV1, verifyTtrpgOpenStageOpeningReceiptsV1 } from './open-stage-opening-contract'
 import { parseTtrpgOpenStageClosureV1 } from './open-stage-close'
+import { hashTtrpgOpenIntentClarificationV1, parseTtrpgOpenIntentSelectionV1, type TtrpgOpenIntentSelectionV1 } from './open-intent-clarification-contract'
 import { openTtrpgNextStageV1 } from './runtime-commands'
 import { ttrpgOpenEntityParameterAllowedV1 } from './open-entity-catalog'
 import { verifyTtrpgOpenEntityStateV1 } from './open-entity-proof'
@@ -749,13 +750,30 @@ export async function startTtrpgOpenTableV1(input: TtrpgOpenTableInputV1 & { acc
     sequence = opened.sequence
   }
 }
-type TableKpRequestAuthority = TableHeadAuthority & {
+type TableCandidateRequestAuthority = TableHeadAuthority & {
+  intentSubmissionKey?: string;
   onPrepared: (locator: { runId: number; requestKey: string }) => Promise<void>
   assertDispatch: () => Promise<void>
 }
 
-export async function requestTtrpgOpenTableCandidateV1(input: TtrpgOpenTableInputV1 & { purpose: 'intent' | 'companion' | 'kp'; rawInput: string; actorKey?: string; aiConfig: AIConfig; maximumCostUsd: number; signal?: AbortSignal }, authority?: TableKpRequestAuthority) {
-  if (authority && input.purpose !== 'kp') throw new Error('该授权只可用于原生 KP 叙述请求')
+function canRequestNewTableIntent(f: Awaited<ReturnType<typeof humanTable>>) {
+  const run = f.runtime.openRun
+  return !!run && !!f.runtime.authorization && f.runtime.product.safety.status === 'active' && run.stage.status === 'open'
+    && f.seat.consent.aiAdviceAllowed && f.content.campaign.runtimePolicy.enabled && f.runtime.epochBudget.maximumCalls > 0
+    && !run.coordination.activeEpochKey && !run.operations.some(row => ['awaiting-approval', 'executing'].includes(row.status))
+    && !run.entityOperations?.some(row => !row.resolution)
+    && !f.runtime.branchLineage?.recoveryTasks.some(row => !['completed', 'withdrawn'].includes(row.status))
+}
+
+export async function readTtrpgOpenTableIntentAdmissionV1(input: TtrpgOpenTableInputV1) {
+  const f = await humanTable(input)
+  const head = await readProductRuntimeStateVersion(input.sessionId)
+  if (head.sequence !== f.state.lastSequence) throw new TtrpgOpenReadConflictV1('读取行动授权期间团局进度已变化')
+  return { head, enabled: canRequestNewTableIntent(f), maximumCostUsd: f.runtime.epochBudget.maximumCostUsd }
+}
+
+export async function requestTtrpgOpenTableCandidateV1(input: TtrpgOpenTableInputV1 & { purpose: 'intent' | 'companion' | 'kp'; rawInput: string; actorKey?: string; aiConfig: AIConfig; maximumCostUsd: number; signal?: AbortSignal }, authority?: TableCandidateRequestAuthority) {
+  if (authority && input.purpose !== (authority.intentSubmissionKey ? 'intent' : 'kp')) throw new Error('该授权只可用于原请求用途')
   const f = await humanTable(input), run = f.runtime.openRun
   if (!run) throw new Error('请先完成开团约定并开始冒险')
   const manual = run.coordination.epochs.find(e => e.epochKey === run.coordination.activeEpochKey)?.manualAction
@@ -763,10 +781,23 @@ export async function requestTtrpgOpenTableCandidateV1(input: TtrpgOpenTableInpu
   if (run.stage.status === 'closed' && input.purpose !== 'kp') throw new Error('本阶段已收束，请完成叙述和保存进度；不能发起新的行动建议')
   if (input.purpose !== 'intent' && !run.coordination.activeEpochKey) throw new Error('原主持窗口已关闭，请由真人明确开始新的行动')
   if (input.purpose === 'intent' && !input.rawInput.trim()) throw new Error('请先写下自己想采取的行动')
-  if (!run.coordination.activeEpochKey) await startTtrpgOpenEpochV1({ ...await envelope(input.sessionId, 'epoch'), viewerKey: input.viewerKey,
-    triggerKind: input.purpose === 'intent' ? 'submit-action' : 'continue-host', rawInput: input.rawInput })
+  const submissionKey = authority?.intentSubmissionKey
+  if (submissionKey && (!canRequestNewTableIntent(f) || input.maximumCostUsd > f.runtime.epochBudget.maximumCostUsd))
+    throw new TtrpgOpenReadConflictV1('当前席位不能开始新的模型行动')
+  let started: ProductRuntimeEvent | undefined
+  if (!run.coordination.activeEpochKey) {
+    const opening = await envelope(input.sessionId, 'epoch')
+    if (submissionKey) {
+      verifyTableCommandHead(opening, authority)
+      opening.commandId = await ttrpgOpenScopedKeyV1(f.runtime.sessionKey, 'table-intent', [input.viewerKey, submissionKey])
+    }
+    started = await startTtrpgOpenEpochV1({ ...opening, viewerKey: input.viewerKey,
+      triggerKind: input.purpose === 'intent' ? 'submit-action' : 'continue-host', rawInput: input.rawInput }, submissionKey ? authority?.assertCurrent : undefined)
+  }
   const command = await envelope(input.sessionId, 'candidate')
-  verifyTableCommandHead(command, authority)
+  if (submissionKey) {
+    if (!started || command.baseSequence !== started.sequence) throw new TtrpgOpenReadConflictV1('原行动窗口开启后团局进度已变化')
+  } else verifyTableCommandHead(command, authority)
   const request = { ...command, scope: input.scope, viewerKey: input.viewerKey, rawInput: input.rawInput,
     maximumOutputTokens: Math.min(f.content.campaign.runtimePolicy.maximumOutputTokens,
       requireFixedBudgetValueV1(getAgentSkillV1(TTRPG_OPEN_MODEL_PURPOSES_V1[input.purpose === 'kp' ? 'kp-narration' : input.purpose].skillId).maxOutputTokens)),
@@ -778,9 +809,39 @@ export async function requestTtrpgOpenTableCandidateV1(input: TtrpgOpenTableInpu
     if (!handoff || handoff.kind !== 'companion-ready' || handoff.actorKey !== input.actorKey) throw new Error('当前没有交接给这名队友')
     return generateTtrpgOpenCompanionCandidateV1({ ...request, actorKey: input.actorKey! })
   }
-  return generateTtrpgOpenIntentCandidateV1({ ...request, actorKey: f.seat.actorKey! })
+  return generateTtrpgOpenIntentCandidateV1({ ...request, actorKey: f.seat.actorKey!, assertCurrentCommit: authority?.assertCurrent,
+    onPrepared: authority?.onPrepared, assertDispatchAuthority: authority?.assertDispatch })
 }
 type IntentReviewInput = TtrpgOpenTableInputV1 & { runId: number; requestKey: string; candidateHash: string }
+export type TtrpgOpenTableIntentOriginV1 = {
+  submissionKey: string; baseSequence: number; baseStateHash: string; rawInputHash: string;
+  locator?: { runId: number; requestKey: string }
+}
+
+export async function readTtrpgOpenTableIntentOriginV1(input: TtrpgOpenTableInputV1 & { origin: TtrpgOpenTableIntentOriginV1 }) {
+  const f = await humanTable(input)
+  const { origin, sessionId, viewerKey } = input
+  const commandId = await ttrpgOpenScopedKeyV1(f.runtime.sessionKey, 'table-intent', [viewerKey, origin.submissionKey])
+  const start = await db.productRuntimeEvents.where('[sessionId+commandId]').equals([sessionId, commandId]).first()
+  if (start?.type !== 'ttrpg.open.epoch.started' || start.baseSequence !== origin.baseSequence || start.baseStateHash !== origin.baseStateHash) return undefined
+  const payload = JSON.parse(start.payloadJson)
+  if (payload.intent?.viewerKey !== viewerKey || payload.intent?.triggerKind !== 'submit-action'
+    || typeof payload.intent?.rawInput !== 'string' || await hashProductProductionValueV2(payload.intent.rawInput) !== origin.rawInputHash) return undefined
+  const run = f.runtime.openRun
+  const epoch = run?.coordination.epochs.find(row => row.epochKey === payload.epoch?.epochKey && row.startedRef.sequence === start.sequence)
+  if (!epoch || epoch.viewerKey !== viewerKey || epoch.triggeredBySeatKey !== f.seat.seatKey || epoch.manualAction) return undefined
+  const opening = { epochKey: epoch.epochKey, authorizedSequence: start.sequence }
+  if (!origin.locator) return { ...opening, status: 'authorized' as const, terminalReason: null, candidate: null }
+  const { runId, requestKey } = origin.locator
+  const call = run?.coordination.calls.find(row => row.requestKey === requestKey && row.actorKey === f.seat.actorKey
+    && row.skillId === 'prose.ttrpg-open-intent' && row.authorizationEpochKey === epoch.epochKey)
+  if (!call) return undefined
+  const [owner] = await readTtrpgOpenModelCallRunsV1({ ...input, calls: [call] })
+  if (owner?.id !== runId || owner.contractHash !== call.runContractHash) return undefined
+  const candidate = call.status === 'succeeded' ? await readTtrpgOpenIntentCandidateV1({ ...input, runId, requestKey }) : null
+  return { ...opening, status: call.status, terminalReason: call.terminalReason ?? null, candidate }
+}
+
 export async function readTtrpgOpenTableIntentReviewV1(input: IntentReviewInput) {
   return readIntentReview(input,1)
 }
@@ -797,28 +858,99 @@ async function readIntentReview(input: IntentReviewInput,version: 1 | 2) {
   if ((await readProductRuntimeStateVersion(input.sessionId)).sequence !== f.state.lastSequence) throw new TtrpgOpenReadConflictV1('核对意图期间进度已改变，请重新读取')
   return review
 }
-export async function clarifyTtrpgOpenTableCandidateV1(input: TtrpgOpenTableInputV1 & {
-  runId: number; requestKey: string; candidateHash: string; expectedCount: number
-  selection: import('./open-intent-clarification-contract').TtrpgOpenIntentSelectionV1
+type TableClarificationInput = IntentReviewInput & {
+  expectedCount: number
+  selection: TtrpgOpenIntentSelectionV1
   effectBindings?: import('./open-rule-plan').TtrpgOpenRuleRequestV1['effectBindings']
   discovery?: import('./open-rule-plan').TtrpgOpenRuleRequestV1['discovery']
-}) {
+}
+export async function clarifyTtrpgOpenTableCandidateV1(input: TableClarificationInput) {
   await humanTable(input)
   return (await import('./runtime-commands')).clarifyTtrpgOpenIntentCandidateV1({ ...await envelope(input.sessionId,'clarify'),...input })
 }
-export async function clarifyTtrpgOpenTableCandidateV2(input: Parameters<typeof clarifyTtrpgOpenTableCandidateV1>[0]) {
+export async function clarifyTtrpgOpenTableCandidateV2(input: TableClarificationInput, authority?: TableHeadAuthority) {
   await humanTable(input)
-  return (await import('./runtime-commands')).clarifyTtrpgOpenIntentCandidateV2({ ...await envelope(input.sessionId,'clarify'),...input })
+  const command = await envelope(input.sessionId, 'clarify')
+  verifyTableCommandHead(command, authority)
+  return (await import('./runtime-commands')).clarifyTtrpgOpenIntentCandidateV2({ ...command, ...input, assertCurrentCommit: authority?.assertCurrent })
+}
+
+export async function previewTtrpgOpenTableClarificationV1(input: TableClarificationInput) {
+  const f = await humanTable(input)
+  const { verifyTtrpgOpenIntentCandidateProofV1 } = await import('./open-intent-candidate')
+  const { candidate } = await verifyTtrpgOpenIntentCandidateProofV1(input)
+  const { inspectTtrpgOpenIntentRoutingV2, prepareTtrpgOpenClarifiedRuleRequestV2 } = await import('./open-intent-clarification')
+  const inspected = await inspectTtrpgOpenIntentRoutingV2({ scope: input.scope, session: f.session, state: f.state,
+    content: f.content, viewerKey: input.viewerKey, candidate })
+  const { review } = inspected
+  if (!review.canClarify || review.attempts !== input.expectedCount) throw new TtrpgOpenReadConflictV1('原澄清线程已更新')
+  const selection = parseTtrpgOpenIntentSelectionV1(input.selection)
+  if (selection.method !== null && !review.catalog.rules.some(rule => (rule.interactionKey ?? rule.ruleKey) === selection.method)) throw new Error('请选择双方可见的冻结规则方法')
+  const effectBindings = input.effectBindings ?? {}
+  const { request, sceneScope } = await prepareTtrpgOpenClarifiedRuleRequestV2({ inspected, candidate, selection,
+    bindings: effectBindings, discovery: input.discovery, state: f.state, content: f.content, runtimeSourceHash: f.session.runtimeSourceHash })
+  if (!request && (Object.keys(effectBindings).length || input.discovery)) throw new Error('尚未明确裁定方式，不能附加后果或线索绑定')
+  const head = await readProductRuntimeStateVersion(input.sessionId)
+  if (head.sequence !== f.state.lastSequence) throw new TtrpgOpenReadConflictV1('澄清预览期间团局进度已变化')
+  return { head, selection, request, sceneScope: sceneScope ?? null, attempt: review.attempts + 1 }
+}
+
+export type TtrpgOpenTableClarificationProofV1 = { runId: number; requestKey: string; candidateHash: string; attempt: number;
+  inputHash: string; baseSequence: number; baseStateHash: string }
+
+export async function readTtrpgOpenTableClarificationReceiptV1(input: TtrpgOpenTableInputV1 & { proof: TtrpgOpenTableClarificationProofV1 }) {
+  const f = await humanTable(input)
+  const { proof, sessionId, viewerKey } = input
+  const call = f.runtime.openRun?.coordination.calls.find(row => row.requestKey === proof.requestKey
+    && ['prose.ttrpg-open-intent', 'prose.ttrpg-open-companion'].includes(row.skillId))
+  const saved = call?.intentClarifications?.find(row => row.version === 2 && row.attempt === proof.attempt
+    && row.candidateHash === proof.candidateHash && row.sourceRef.sessionKey === f.runtime.sessionKey && row.viewerKey === viewerKey)
+  if (!call || !saved) return undefined
+  const [owner] = await readTtrpgOpenModelCallRunsV1({ ...input, calls: [call] })
+  if (owner?.id !== proof.runId || owner.contractHash !== call.runContractHash || await hashTtrpgOpenIntentClarificationV1(saved) !== saved.clarificationHash) return undefined
+  const event = await db.productRuntimeEvents.where('[sessionId+sequence]').equals([sessionId, saved.sourceRef.sequence]).first()
+  if (event?.type !== 'ttrpg.open.intent.clarified' || event.baseSequence !== proof.baseSequence || event.baseStateHash !== proof.baseStateHash) return undefined
+  const { clarification, intent } = JSON.parse(event.payloadJson)
+  if (clarification.clarificationHash !== saved.clarificationHash || intent.viewerKey !== viewerKey || intent.requestKey !== proof.requestKey
+    || intent.candidateHash !== proof.candidateHash || intent.expectedCount !== proof.attempt - 1 || intent.routingVersion !== 2
+    || await hashProductProductionValueV2({ selection: intent.selection, effectBindings: intent.effectBindings, discovery: intent.discovery ?? null }) !== proof.inputHash) return undefined
+  return { sessionId, runId: proof.runId, nativeRequestKey: proof.requestKey, candidateHash: proof.candidateHash,
+    clarificationHash: saved.clarificationHash, attempt: saved.attempt, selection: saved.selection, request: saved.request, eventSequence: event.sequence }
 }
 export async function acceptTtrpgOpenTableCandidateV1(input: TtrpgOpenTableInputV1 & { runId: number; requestKey: string; candidateHash: string; kind: 'intent' | 'kp'; clarificationHash?: string }, authority?: TableHeadAuthority) {
-  if (authority && input.kind !== 'kp') throw new Error('该授权只可用于原生 KP 叙述候选')
   await humanTable(input)
-  if (input.kind === 'intent') return startTtrpgOpenIntentCandidateOperationV1({ ...await envelope(input.sessionId, 'admit'), ...input, decision: 'start' })
+  if (input.kind === 'intent') {
+    const command = await envelope(input.sessionId, 'admit')
+    verifyTableCommandHead(command, authority)
+    return startTtrpgOpenIntentCandidateOperationV1({ ...command, ...input, decision: 'start', assertCurrentCommit: authority?.assertCurrent })
+  }
   const candidate = await readTtrpgOpenKpCandidateV1(input)
   if (!candidate) throw new Error('叙述候选尚未保存完整')
   const command = await operationCommand({ ...input, operationKey: candidate.binding.operationKey }, 'narration')
   verifyTableCommandHead(command, authority)
   return acceptTtrpgOpenKpNarrationV1({ ...command, ...input, assertCurrentCommit: authority?.assertCurrent })
+}
+
+export async function readTtrpgOpenTableIntentAdoptionV1(input: IntentReviewInput & { clarificationHash?: string; baseSequence: number; baseStateHash: string }) {
+  const f = await humanTable(input)
+  const calls = f.runtime.openRun?.coordination.calls
+  const call = calls?.find(row => row.requestKey === input.requestKey && row.status === 'succeeded'
+    && ['prose.ttrpg-open-intent', 'prose.ttrpg-open-companion'].includes(row.skillId))
+  const operation = call && f.runtime.openRun?.operations.find(row => row.startedRef.sessionKey === f.runtime.sessionKey && !row.inheritance
+    && row.intentEvidence?.runContractHash === call.runContractHash && row.intentEvidence.candidateHash === input.candidateHash
+    && row.intentEvidence.clarificationRef?.clarificationHash === input.clarificationHash)
+  if (!call || !operation) return undefined
+  const [owner] = await readTtrpgOpenModelCallRunsV1({ ...input, calls: [call] })
+  if (owner?.id !== input.runId || owner.contractHash !== call.runContractHash) return undefined
+  const event = await db.productRuntimeEvents.where('[sessionId+sequence]').equals([input.sessionId, operation.startedRef.sequence]).first()
+  if (event?.type !== 'ttrpg.open.operation.started' || event.commandId !== operation.rootCommandId
+    || event.baseSequence !== input.baseSequence || event.baseStateHash !== input.baseStateHash) return undefined
+  const recorded = JSON.parse(event.payloadJson)
+  if (recorded.intent?.viewerKey !== f.seat.viewerKey || recorded.intent.requestKey !== input.requestKey
+    || recorded.intent.candidateHash !== input.candidateHash || recorded.intent.decision !== 'start') return undefined
+  return { sessionId: input.sessionId, runId: input.runId, nativeRequestKey: input.requestKey, candidateHash: input.candidateHash,
+    clarificationHash: input.clarificationHash ?? null, eventSequence: event.sequence, operationKey: operation.operationKey,
+    frozenPlanHash: operation.planHash, riskHash: operation.riskHash, initialStatus: 'awaiting-approval' as const, reconciled: owner.status === 'completed' }
 }
 
 export async function readTtrpgOpenTableKpReceiptV1(input: TtrpgOpenTableInputV1 & { runId: number; requestKey: string }) {

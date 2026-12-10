@@ -18,7 +18,11 @@ import {
   readTtrpgOpenTableContinuationReceiptV1, readTtrpgOpenTableContinuationTargetsV1,
   closeTtrpgOpenTableStageV1, confirmTtrpgOpenTableStageOpeningV1, prepareTtrpgOpenTableStageOpeningV1, readTtrpgOpenTableStageClosureV1,
   readTtrpgOpenTableStageOpeningV1, readTtrpgOpenTableStageReceiptV1, type TtrpgOpenTableStageProofV1,
+  readTtrpgOpenTableIntentAdmissionV1, readTtrpgOpenTableIntentAdoptionV1, readTtrpgOpenTableIntentOriginV1, readTtrpgOpenTableIntentReviewV2,
+  clarifyTtrpgOpenTableCandidateV2, previewTtrpgOpenTableClarificationV1, readTtrpgOpenTableClarificationReceiptV1,
+  type TtrpgOpenTableIntentOriginV1, type TtrpgOpenTableClarificationProofV1,
 } from '../ttrpg/open-table-service'
+import { readTtrpgOpenIntentCandidateV1 } from '../ttrpg/open-intent-candidate'
 import { TtrpgOpenReadConflictV1 } from '../ttrpg/open-read-conflict'
 import { readTtrpgOpenPreviewEnabledV1 } from '../ttrpg/open-preview-preferences'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
@@ -45,6 +49,10 @@ type DiscussionSend = McpToolArguments['storyforge_ttrpg_open_discussion_send']
 type ManualCatalog = McpToolArguments['storyforge_ttrpg_open_manual_catalog']
 type ManualPropose = McpToolArguments['storyforge_ttrpg_open_manual_propose']
 type ManualResume = McpToolArguments['storyforge_ttrpg_open_manual_resume']
+type IntentGenerate = McpToolArguments['storyforge_ttrpg_open_intent_generate']
+type IntentReview = McpToolArguments['storyforge_ttrpg_open_intent_review']
+type IntentAdopt = McpToolArguments['storyforge_ttrpg_open_intent_adopt']
+type IntentClarify = McpToolArguments['storyforge_ttrpg_open_intent_clarify']
 type RiskDecision = McpToolArguments['storyforge_ttrpg_open_risk_decide']
 type Settle = McpToolArguments['storyforge_ttrpg_open_settle']
 type Narrate = McpToolArguments['storyforge_ttrpg_open_host_narrate']
@@ -64,7 +72,7 @@ export type TtrpgOpenReview = {
   name: string
   viewerKey: string
   baseSequence: number
-  part: 'table' | 'claim-seat' | 'start' | 'continuation-options' | 'continuation-start' | 'stage-options' | 'stage-change' | 'discussion' | 'send' | 'manual-catalog' | 'manual-propose' | 'manual-resume' | 'risk-decision' | 'settle' | 'host-narration' | 'kp-generate' | 'kp-adopt' | 'kp-response' | 'hosting' | 'finish-turn' | 'safety'
+  part: 'table' | 'claim-seat' | 'start' | 'continuation-options' | 'continuation-start' | 'stage-options' | 'stage-change' | 'discussion' | 'send' | 'manual-catalog' | 'manual-propose' | 'manual-resume' | 'intent-generate' | 'intent-review' | 'intent-clarify' | 'intent-adopt' | 'risk-decision' | 'settle' | 'host-narration' | 'kp-generate' | 'kp-adopt' | 'kp-response' | 'hosting' | 'finish-turn' | 'safety'
   count?: number
   text?: string
   audience?: string
@@ -88,6 +96,8 @@ export type TtrpgOpenReview = {
     worldTurn: number; interruptedCount: number; unknownCallCount: number }
   stage?: (StageOpening & { kind: 'open'; planHash?: string; checkedHumans?: number }) |
     (StageClosure & { kind: 'close'; operationKey: string })
+  intent?: { maximumCostUsd?: number; candidateHash?: string; routingHash?: string; clarificationHash?: string;
+    method?: string | null; targets?: string[]; attempt?: number; requestedOutcome?: string | null }
 }
 
 export type McpTtrpgKpOperation = { runId: number; requestKey: string; operationKey: string; frozenPlanHash: string; adoptingHash?: string }
@@ -95,6 +105,7 @@ export type McpTtrpgHostingOperation = { kind: Hosting['change']['kind']; epochK
 export type McpTtrpgHostingModels = Record<'kp' | 'companion', McpCapturedModel>
 export type McpTtrpgContinuation = Pick<Parameters<typeof readTtrpgOpenTableContinuationReceiptV1>[0],
   'planHash' | 'transitionKey' | 'childSessionKey' | 'targetProductReleaseId'>
+export type McpTtrpgIntentAdoption = Pick<IntentAdopt, 'runId' | 'nativeRequestKey' | 'candidateHash' | 'clarificationHash' | 'baseSequence' | 'baseStateHash'>
 
 async function nativeRead<T>(read: () => Promise<T>) {
   try {
@@ -359,6 +370,159 @@ export async function readMcpTtrpgOpenTable(owner: Owner, input: TableRead) {
   const projection = await nativeRead(() => readTtrpgOpenTableV1(nativeInput))
   await assertOpenViewCurrent(input, projection.sequence)
   return { review, projection, operation: projection.player?.operation }
+}
+
+export async function previewMcpTtrpgIntentGenerate(owner: Owner, input: IntentGenerate) {
+  const { lobby, seat, nativeInput } = await readSeat(owner, { ...input, role: 'player' })
+  const native = await nativeRead(() => readTtrpgOpenTableIntentAdmissionV1(nativeInput))
+  if (!native.enabled || native.head.stateHash !== input.baseStateHash || native.head.sequence !== input.baseSequence
+    || input.maximumCostUsd > native.maximumCostUsd) throw changed()
+  const category = 'runtime.ttrpg-open.intent'
+  const model = await captureMcpModel(category, owner.scope.projectId)
+  const config = await readMcpConfirmedModelConfig([model], 'Configure the native tabletop action model in StoryForge.')
+  const review: TtrpgOpenReview = { title: lobby.title, role: seat.role, name: seat.name, viewerKey: seat.viewerKey,
+    baseSequence: input.baseSequence, part: 'intent-generate', text: input.rawInput, intent: { maximumCostUsd: input.maximumCostUsd } }
+  return { nativeInput, review, model, config }
+}
+
+export async function recoverMcpTtrpgIntentGeneration(owner: Owner, sessionId: number, viewerKey: string,
+  origin: TtrpgOpenTableIntentOriginV1): Promise<McpResult | undefined> {
+  const lobby = await listMcpTtrpgOpenSeats(owner, sessionId)
+  if (!lobby.seats.some(seat => seat.role === 'player' && seat.human && seat.claimed && seat.viewerKey === viewerKey)) throw mcpUnavailable()
+  const native = await nativeRead(() => readTtrpgOpenTableIntentOriginV1({ scope: owner.scope, sessionId, viewerKey, origin }))
+  if (!native) return undefined
+  const original = { sessionId, epochKey: native.epochKey, authorizedSequence: native.authorizedSequence,
+    ...(origin.locator && { runId: origin.locator.runId, nativeRequestKey: origin.locator.requestKey }) }
+  if (!native.candidate) return { state: native.status === 'failed' ? 'failed' : 'needs_verification',
+    result: { ...original, nativeStatus: native.status, reason: native.terminalReason } }
+  const { candidateHash, rawResponseHash, intent, artifact } = native.candidate
+  return { state: 'committed', result: { ...original, candidate: { candidateHash, rawResponseHash, status: artifact.status, intent } } }
+}
+
+export async function generateMcpTtrpgIntent(owner: Owner, auth: McpAuthorization, input: IntentGenerate, approved: TtrpgOpenReview,
+  model: McpCapturedModel | undefined, submissionKey: string, bind: (origin: TtrpgOpenTableIntentOriginV1) => Promise<void>): Promise<McpResult> {
+  const prepared = await previewMcpTtrpgIntentGenerate(owner, input)
+  if (canonicalStringify(prepared.review) !== canonicalStringify(approved) || prepared.model.hash !== model?.hash) throw changed()
+  const { baseSequence, baseStateHash, sessionId, viewerKey } = input
+  const rawInput = input.rawInput.normalize('NFC')
+  let origin: TtrpgOpenTableIntentOriginV1 = { submissionKey, baseSequence, baseStateHash, rawInputHash: await hashProductProductionValueV2(rawInput) }
+  await bind(origin)
+  const assertTableAuthority = tabletopCommitAuthority(owner, auth, sessionId)
+  const assertDispatch = async () => { await readAuthorizedWorkspace(auth); await assertMcpModelUnchanged(model) }
+  try {
+    await requestTtrpgOpenTableCandidateV1({ ...prepared.nativeInput, purpose: 'intent', rawInput, aiConfig: prepared.config,
+      maximumCostUsd: input.maximumCostUsd, signal: auth.signal }, {
+      intentSubmissionKey: submissionKey, expectedHead: { sequence: baseSequence, stateHash: baseStateHash }, assertDispatch,
+      assertCurrent: async session => { await assertTableAuthority(session); await assertMcpModelUnchanged(model) },
+      onPrepared: async locator => {
+        const request = { ...origin, locator }
+        await bind(request)
+        origin = request
+      },
+    })
+  } catch (error) {
+    const recovered = await recoverMcpTtrpgIntentGeneration(await readAuthorizedWorkspace(auth), sessionId, viewerKey, origin)
+    if (recovered) return recovered
+    if (error instanceof TtrpgOpenReadConflictV1) throw changed()
+    throw error
+  }
+  const result = await recoverMcpTtrpgIntentGeneration(await readAuthorizedWorkspace(auth), sessionId, viewerKey, origin)
+  if (!result) throw Error('The original native tabletop action suggestion could not be verified.')
+  return result
+}
+
+export async function readMcpTtrpgIntentReview(owner: Owner, input: IntentReview) {
+  const { lobby, seat, nativeInput } = await readSeat(owner, { ...input, role: 'player' })
+  const source = { ...nativeInput, runId: input.runId, requestKey: input.nativeRequestKey, candidateHash: input.candidateHash }
+  const routing = await nativeRead(() => readTtrpgOpenTableIntentReviewV2(source))
+  const candidate = await nativeRead(() => readTtrpgOpenIntentCandidateV1(source))
+  if (!candidate?.intent || candidate.candidateHash !== input.candidateHash) throw changed()
+  const { goal, method, targetRefs } = candidate.intent
+  const result = { ...routing, original: { goal, method, targetRefs } }
+  await assertOpenViewCurrent({ ...input, role: 'player' }, lobby.baseSequence)
+  const review: TtrpgOpenReview = { title: lobby.title, role: seat.role, name: seat.name, viewerKey: seat.viewerKey,
+    baseSequence: input.baseSequence, part: 'intent-review', text: goal, intent: { candidateHash: input.candidateHash,
+      routingHash: await hashCanonicalValue(result), method, targets: targetRefs } }
+  return { result, review, source }
+}
+
+export async function previewMcpTtrpgIntentClarification(owner: Owner, input: IntentClarify) {
+  const { lobby, seat, nativeInput } = await readSeat(owner, { ...input, role: 'player' })
+  const { runId, nativeRequestKey: requestKey, candidateHash, expectedCount, effectBindings = {}, discovery, baseSequence, baseStateHash } = input
+  const source = { ...nativeInput, runId, requestKey, candidateHash, expectedCount, effectBindings, discovery, selection: input.selection }
+  const preview = await nativeRead(() => previewTtrpgOpenTableClarificationV1(source))
+  if (preview.head.sequence !== baseSequence || preview.head.stateHash !== baseStateHash) throw changed()
+  const { selection, request, attempt } = preview
+  const inputHash = await hashProductProductionValueV2({ selection, effectBindings, discovery: discovery ?? null })
+  const proof: TtrpgOpenTableClarificationProofV1 = { runId, requestKey, candidateHash, attempt, baseSequence, baseStateHash, inputHash }
+  const review: TtrpgOpenReview = { title: lobby.title, role: seat.role, name: seat.name, viewerKey: seat.viewerKey,
+    baseSequence, part: 'intent-clarify', text: selection.goal, intent: { candidateHash, routingHash: await hashCanonicalValue({ preview, inputHash }),
+      attempt, method: selection.method, targets: selection.targetRefs, requestedOutcome: selection.requestedOutcome },
+    ...(request && { action: { label: request.interactionKey ?? request.ruleKey, target: request.targetKey ?? '',
+      bindings: request.discovery ? { ...request.effectBindings, discovery: request.discovery } : request.effectBindings } }) }
+  return { review, source: { ...source, selection }, proof }
+}
+
+export async function recoverMcpTtrpgIntentClarification(owner: Owner, sessionId: number, viewerKey: string, proof: TtrpgOpenTableClarificationProofV1) {
+  const lobby = await listMcpTtrpgOpenSeats(owner, sessionId)
+  if (!lobby.seats.some(seat => seat.role === 'player' && seat.human && seat.claimed && seat.viewerKey === viewerKey)) throw mcpUnavailable()
+  return nativeRead(() => readTtrpgOpenTableClarificationReceiptV1({ scope: owner.scope, sessionId, viewerKey, proof }))
+}
+
+export async function clarifyMcpTtrpgIntent(owner: Owner, auth: McpAuthorization, input: IntentClarify, approved: TtrpgOpenReview,
+  bind: (proof: TtrpgOpenTableClarificationProofV1) => Promise<void>) {
+  const { source, proof, review } = await previewMcpTtrpgIntentClarification(owner, input)
+  if (canonicalStringify(review) !== canonicalStringify(approved)) throw changed()
+  const { baseSequence, baseStateHash, sessionId, viewerKey } = input
+  await bind(proof)
+  const saved = await clarifyTtrpgOpenTableCandidateV2(source, { expectedHead: { sequence: baseSequence, stateHash: baseStateHash },
+    assertCurrent: tabletopCommitAuthority(owner, auth, sessionId) }).catch(error => {
+    if (error instanceof TtrpgOpenReadConflictV1) throw changed()
+    throw error
+  })
+  const result = await recoverMcpTtrpgIntentClarification(await readAuthorizedWorkspace(auth), sessionId, viewerKey, proof)
+  if (!result || result.eventSequence !== saved.sequence) throw Error('The original tabletop clarification could not be verified.')
+  return result
+}
+
+export async function previewMcpTtrpgIntentAdoption(owner: Owner, input: IntentAdopt) {
+  const { result, review, source } = await readMcpTtrpgIntentReview(owner, input)
+  if (!result.canConfirm || (input.clarificationHash ?? null) !== result.clarificationHash) throw changed()
+  const approved: TtrpgOpenReview = { ...review, part: 'intent-adopt', text: result.selection?.goal ?? review.text,
+    intent: { ...review.intent, clarificationHash: input.clarificationHash,
+      method: result.selection ? result.selection.method : review.intent?.method,
+      targets: result.selection ? result.selection.targetRefs : review.intent?.targets } }
+  return { review: approved, source }
+}
+
+export async function recoverMcpTtrpgIntentAdoption(owner: Owner, sessionId: number, viewerKey: string,
+  proof: McpTtrpgIntentAdoption): Promise<McpResult | undefined> {
+  const lobby = await listMcpTtrpgOpenSeats(owner, sessionId)
+  if (!lobby.seats.some(seat => seat.role === 'player' && seat.human && seat.claimed && seat.viewerKey === viewerKey)) throw mcpUnavailable()
+  const native = await nativeRead(() => readTtrpgOpenTableIntentAdoptionV1({ ...proof, scope: owner.scope, sessionId,
+    viewerKey, requestKey: proof.nativeRequestKey }))
+  if (native) return { state: native.reconciled ? 'committed' : 'needs_verification', result: native }
+}
+
+export async function adoptMcpTtrpgIntent(owner: Owner, auth: McpAuthorization, input: IntentAdopt, approved: TtrpgOpenReview,
+  bind: (proof: McpTtrpgIntentAdoption) => Promise<void>): Promise<McpResult> {
+  const { source, review } = await previewMcpTtrpgIntentAdoption(owner, input)
+  if (canonicalStringify(review) !== canonicalStringify(approved)) throw changed()
+  const { sessionId, viewerKey, runId, nativeRequestKey, candidateHash, clarificationHash, baseSequence, baseStateHash } = input
+  const proof: McpTtrpgIntentAdoption = { runId, nativeRequestKey, candidateHash, clarificationHash, baseSequence, baseStateHash }
+  await bind(proof)
+  try {
+    await acceptTtrpgOpenTableCandidateV1({ ...source, kind: 'intent', clarificationHash }, {
+      expectedHead: { sequence: baseSequence, stateHash: baseStateHash }, assertCurrent: tabletopCommitAuthority(owner, auth, sessionId) })
+  } catch (error) {
+    const recovered = await recoverMcpTtrpgIntentAdoption(await readAuthorizedWorkspace(auth), sessionId, viewerKey, proof)
+    if (recovered) return recovered
+    if (error instanceof TtrpgOpenReadConflictV1) throw changed()
+    throw error
+  }
+  const result = await recoverMcpTtrpgIntentAdoption(await readAuthorizedWorkspace(auth), sessionId, viewerKey, proof)
+  if (!result) throw Error('The original native tabletop action proposal could not be verified.')
+  return result
 }
 
 async function readMcpTtrpgKpTarget(owner: Owner, input: KpGenerate | KpAdopt) {

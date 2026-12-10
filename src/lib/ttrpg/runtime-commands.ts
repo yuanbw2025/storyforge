@@ -1699,7 +1699,7 @@ async function clarifyTtrpgOpenIntentCandidate(input: TtrpgOpenClarificationInpu
   const commandId = await ttrpgOpenScopedKeyV1(before.sessionKey,routingVersion === 2 ? 'intent.clarify.v2' : 'intent.clarify',[requestKey,candidateHash,await hashProductProductionValueV2(intent)]);
   const prior = await db.productRuntimeEvents.where('[sessionId+commandId]').equals([input.sessionId,commandId]).first();
   return appendFormalTtrpgCommand({ sessionId: input.sessionId,commandId,baseSequence: prior?.baseSequence ?? input.baseSequence,
-    baseStateHash: prior?.baseStateHash ?? input.baseStateHash,type: 'ttrpg.open.intent.clarified',intent,
+    baseStateHash: prior?.baseStateHash ?? input.baseStateHash,assertCurrentCommit: input.assertCurrentCommit,type: 'ttrpg.open.intent.clarified',intent,
     build: async context => {
       const { scope } = await openModelCallCallerV1(context,viewerKey,true);
       const { candidate,evidence } = await verifyTtrpgOpenIntentCandidateProofV1({ ...input,scope,candidateHash });
@@ -1746,7 +1746,7 @@ async function startTtrpgOpenSemanticOperationV1(input: TtrpgOpenSemanticOperati
   const commandId = await ttrpgOpenScopedKeyV1(before.sessionKey, 'intent.operation', [requestKey, candidateHash,...(clarificationHash ? [clarificationHash] : [])]);
   const prior = await db.productRuntimeEvents.where('[sessionId+commandId]').equals([input.sessionId, commandId]).first();
   const envelope = { sessionId: input.sessionId, commandId, baseSequence: prior?.baseSequence ?? input.baseSequence,
-    baseStateHash: prior?.baseStateHash ?? input.baseStateHash };
+    baseStateHash: prior?.baseStateHash ?? input.baseStateHash, assertCurrentCommit: input.assertCurrentCommit };
   const event = await appendFormalTtrpgCommand({ ...envelope, type: 'ttrpg.open.operation.started',
     intent: { viewerKey, requestKey, candidateHash, decision: hostingDelegationRef ? 'delegate-proposal' : 'start',effectBindings,
       ...(hostingDelegationRef ? { hostingDelegationRef } : {}),...(clarificationHash ? { clarificationHash } : {}) },

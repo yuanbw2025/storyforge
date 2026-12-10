@@ -27157,6 +27157,115 @@ test('MCP closes and opens the same native tabletop stage with original receipts
   } finally { await client.close() }
 })
 
+test('MCP interprets an exact player input and only adopts it into native risk review with approval', async ({ page }) => {
+  test.setTimeout(105_000)
+  await page.addInitScript(() => localStorage.setItem('storyforge:ttrpg:open-preview:v1', '1'))
+  await openHome(page)
+  const config = { provider: 'custom' as const, model: 'gpt-4o', baseUrl: 'https://mcp-tabletop-intent.invalid/v1', apiKey: 'isolated-fixture' }
+  await installBrowserServiceCapacityFixtureV1(page, config, 64000)
+  const fixture = await page.evaluate(async config => {
+    const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+    const { readyOpenTtrpgSessionV1, OPEN_HUMAN_VIEWER } = await load<typeof import('../helpers/open-ttrpg-session')>('/storyforge/tests/helpers/open-ttrpg-session.ts')
+    const { useAIConfigStore } = await load<typeof import('../../src/stores/ai-config')>('/storyforge/src/stores/ai-config.ts')
+    const session = await readyOpenTtrpgSessionV1('MCP 玩家行动', pkg => {
+      pkg.ttrpg.campaign.runtimePolicy.enabled = true
+      pkg.ttrpg.campaign.runtimePolicy.maximumEpochTokens = 50_000
+      pkg.ttrpg.campaign.effectPlanTemplates[0].parameters = []
+      pkg.ttrpg.campaign.effectPlanTemplates[0].effects[0].targetRef = 'hero'
+      pkg.ttrpg.campaign.characterTemplates[1].playerProfile.secret = 'MCP-INTENT-OTHER-SEAT-SECRET'
+    })
+    useAIConfigStore.getState().setConfig(config)
+    return { projectId: session.scope.projectId, sessionId: session.sessionId, viewerKey: OPEN_HUMAN_VIEWER,
+      method: session.runtimePackage.ttrpg.rulePack.content.genericChecks[0].checkKey }
+  }, config)
+  const rawInput = '我先核对自己能看到的线索。', goal = '核对公开线索时先检查自己的状态，不预设成功。'
+  const original = JSON.stringify({ goal, method: fixture.method, targetRefs: ['hero'], declaredResources: [], declaredAssumptions: [], requestedOutcome: null })
+  let requests = 0
+  await page.route(config.baseUrl + '/chat/completions', async route => {
+    requests++
+    const prompt = route.request().postData() ?? ''
+    expect(prompt).toContain(rawInput)
+    expect(prompt).not.toContain('MCP-INTENT-OTHER-SEAT-SECRET')
+    await route.fulfill({ json: { choices: [{ message: { role: 'assistant', content: original }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 500, completion_tokens: 40, total_tokens: 540 } } })
+  })
+  await page.goto(`./home/settings?project=${fixture.projectId}`)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const confirm = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const readHead = async () => {
+    const lobby = await invoke(client, 'ttrpg_open_table_catalog', { sessionId: fixture.sessionId })
+    expect(lobby.state).toBe('available')
+    return { sessionId: fixture.sessionId, viewerKey: fixture.viewerKey, baseSequence: lobby.result?.baseSequence, baseStateHash: lobby.result?.baseStateHash }
+  }
+  try {
+    const start = await readHead()
+    const input = { ...start, rawInput, maximumCostUsd: 0.1 }
+    const foreign = await invoke(client, 'ttrpg_open_intent_generate', { ...input, viewerKey: 'viewer.unrelated', requestKey: 'refuse-foreign-player-intent' })
+    expect(foreign.state).toBe('not_available')
+    const generation = await invoke(client, 'ttrpg_open_intent_generate', { ...input, requestKey: 'generate-exact-native-action-intent' })
+    expect(generation.state, JSON.stringify(generation)).toBe('awaiting_author')
+    await expect(dialog).toContainText(rawInput)
+    await expect(dialog).toContainText('USD 0.1')
+    await expect(dialog).toContainText(config.model)
+    expect(requests).toBe(0)
+    await confirm()
+    const generated = await waitForOperation(client, generation.operationId!, 'committed')
+    expect(generated.result).toMatchObject({ epochKey: expect.any(String), runId: expect.any(Number), nativeRequestKey: expect.any(String),
+      candidate: { rawResponseHash: createHash('sha256').update(original).digest('hex'), intent: { goal, method: fixture.method } } })
+    await simulateMcpReplyLoss(page, generation.operationId!)
+    expect((await waitForOperation(client, generation.operationId!, 'committed')).result).toEqual(generated.result)
+    const current = await readHead()
+    expect((await invoke(client, 'ttrpg_open_intent_generate', { ...current, rawInput, maximumCostUsd: 0.1,
+      requestKey: 'refuse-a-second-model-call-in-the-same-epoch' })).state).toBe('conflict')
+    const candidate = generated.result!.candidate as { candidateHash: string }
+    const reference = { ...current, runId: generated.result!.runId, nativeRequestKey: generated.result!.nativeRequestKey, candidateHash: candidate.candidateHash }
+    expect((await invoke(client, 'ttrpg_open_intent_review', { ...reference, candidateHash: '0'.repeat(64),
+      requestKey: 'reject-unrelated-intent-candidate' })).state).toBe('not_available')
+    const review = await invoke(client, 'ttrpg_open_intent_review', { ...reference, requestKey: 'disclose-exact-native-action-routing' })
+    expect(review.state).toBe('awaiting_author')
+    await confirm()
+    const routed = await waitForOperation(client, review.operationId!, 'completed')
+    expect(routed.result).toMatchObject({ route: 'generic-check', canConfirm: false, canClarify: true, attempts: 0,
+      original: { goal, method: fixture.method } })
+    expect((await invoke(client, 'ttrpg_open_intent_adopt', { ...reference, requestKey: 'refuse-before-player-required-clarification' })).state).toBe('conflict')
+    const catalog = routed.result!.catalog as { rules: Array<{ ruleKey: string; templateKeys: string[] }> }
+    const rule = catalog.rules.find(item => item.ruleKey === fixture.method)!
+    const selection = { goal, method: fixture.method, targetRefs: ['hero'], requestedOutcome: null }
+    const clarification = { ...reference, expectedCount: 0, selection, effectBindings: Object.fromEntries(rule.templateKeys.map(key => [key, {}])) }
+    expect((await invoke(client, 'ttrpg_open_intent_clarify', { ...clarification, selection: { ...selection, targetRefs: ['foreign.character'] },
+      requestKey: 'reject-a-hidden-clarification-target' })).state).toBe('not_available')
+    const clarify = await invoke(client, 'ttrpg_open_intent_clarify', { ...clarification, requestKey: 'save-exact-player-intent-clarification' })
+    expect(clarify.state, JSON.stringify(clarify)).toBe('awaiting_author')
+    await expect(dialog).toContainText(fixture.method)
+    await confirm()
+    const clarified = await waitForOperation(client, clarify.operationId!, 'committed')
+    expect(clarified.result).toMatchObject({ attempt: 1, candidateHash: candidate.candidateHash, selection,
+      clarificationHash: expect.stringMatching(/^[a-f0-9]{64}$/), request: { ruleKey: fixture.method } })
+    await simulateMcpReplyLoss(page, clarify.operationId!)
+    expect((await waitForOperation(client, clarify.operationId!, 'committed')).result).toEqual(clarified.result)
+    const afterClarification = { ...reference, ...await readHead(), clarificationHash: clarified.result!.clarificationHash }
+    expect((await invoke(client, 'ttrpg_open_intent_adopt', { ...afterClarification, clarificationHash: '0'.repeat(64),
+      requestKey: 'refuse-a-different-clarification-digest' })).state).toBe('conflict')
+    const adopt = await invoke(client, 'ttrpg_open_intent_adopt', { ...afterClarification, requestKey: 'submit-authored-intent-to-native-risk' })
+    expect(adopt.state, JSON.stringify(adopt)).toBe('awaiting_author')
+    await expect(dialog).toContainText(goal)
+    await confirm()
+    const adopted = await waitForOperation(client, adopt.operationId!, 'committed')
+    expect(adopted.result).toMatchObject({ sessionId: fixture.sessionId, candidateHash: candidate.candidateHash, reconciled: true,
+      operationKey: expect.any(String), frozenPlanHash: expect.any(String), riskHash: expect.any(String), initialStatus: 'awaiting-approval' })
+    await simulateMcpReplyLoss(page, adopt.operationId!)
+    expect((await waitForOperation(client, adopt.operationId!, 'committed')).result).toEqual(adopted.result)
+    const runtime = await page.evaluate(async id => {
+      const path = '/storyforge/src/lib/product/runtime-core.ts'
+      return (await (await import(path) as typeof import('../../src/lib/product/runtime-core')).readProductRuntimeState(id)).ttrpg
+    }, fixture.sessionId)
+    expect(runtime).toMatchObject({ openRun: { operations: [{ operationKey: adopted.result?.operationKey, approvals: [], status: 'awaiting-approval' }],
+      ruleReceipts: [] } })
+    expect(requests).toBe(1)
+  } finally { await client.close() }
+})
+
 test('MCP settles an authorized open tabletop check and resumes its original dice result after interruption', async ({ page }) => {
   test.setTimeout(150_000)
   await page.addInitScript(() => localStorage.setItem('storyforge:ttrpg:open-preview:v1', '1'))

@@ -1501,6 +1501,12 @@ export interface McpToolArguments {
   storyforge_ttrpg_open_manual_propose: McpToolArguments['storyforge_ttrpg_open_manual_catalog'] & {
     basisHash: string; rawInput: string; rule: Omit<TtrpgOpenRuleRequestV1, 'actorKey' | 'controllerMode'> }
   storyforge_ttrpg_open_manual_resume: McpToolArguments['storyforge_ttrpg_open_manual_catalog'] & { epochKey: string }
+  storyforge_ttrpg_open_intent_generate: McpToolArguments['storyforge_ttrpg_open_manual_catalog'] & { rawInput: string; maximumCostUsd: number }
+  storyforge_ttrpg_open_intent_review: McpToolArguments['storyforge_ttrpg_open_manual_catalog'] & { runId: number; nativeRequestKey: string; candidateHash: string }
+  storyforge_ttrpg_open_intent_clarify: McpToolArguments['storyforge_ttrpg_open_intent_review'] & {
+    expectedCount: number; selection: { goal: string; method: string | null; targetRefs: string[]; requestedOutcome: string | null };
+    effectBindings?: TtrpgOpenRuleRequestV1['effectBindings']; discovery?: TtrpgOpenRuleRequestV1['discovery'] }
+  storyforge_ttrpg_open_intent_adopt: McpToolArguments['storyforge_ttrpg_open_intent_review'] & { clarificationHash?: string }
   storyforge_ttrpg_open_risk_decide: McpToolArguments['storyforge_ttrpg_open_table_read'] & {
     operationKey: string; actorKey: string; riskHash: string; decision: 'approve' | 'reject' }
   storyforge_ttrpg_open_settle: McpToolArguments['storyforge_ttrpg_open_table_read'] & { operationKey: string; frozenPlanHash: string }
