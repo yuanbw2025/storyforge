@@ -30,6 +30,52 @@ async function executable(source) {
 }
 const helpers = 'function fail(message:string):never{throw new Error(`[parser] ${message}`)}\n'
 
+test('inline multi-parameter validation errors retain localized labels and original coercion order without changing valid author input', async () => {
+  const source = 'function text(value:unknown,label:string,limit:number){if(typeof value!=="string")throw new Error(`${label} 必须是字符串，最多 ${limit} 字符`);return value}'
+    + 'function nested(value:unknown,label:string,index:string){return text(value,`${label}[${index}].key`,100)}'
+    + 'export function run(author,next){try{return nested(author,`固定字段 ${next()}`,"0")}catch(error){return error}}'
+    + 'export function external(author,label){try{return text(author,label,100)}catch(error){return error}}'
+    + 'export {installProjectCopyReader} from "../i18n/project-copy-value"'
+  const result = convert(source), before = await executable(source), after = await executable(result.source)
+  assert.equal(result.bindings.length, 1)
+  assert.equal(result.paths, 1)
+  const exercise = run => {
+    const events = [], value = { [Symbol.toPrimitive](hint) { events.push('value:' + hint); return '作者 {keep} 😀' } }
+    const error = run(null, () => { events.push('next'); return value })
+    return { error, events }
+  }
+  const a = exercise(before.run), b = exercise(after.run)
+  assert.equal(b.error.message, a.error.message); assert.equal(JSON.stringify(b.error), JSON.stringify(a.error))
+  assert.deepEqual(b.events, a.events); assert.deepEqual(b.events, ['next', 'value:string'])
+  const native = Object.fromEntries(result.table.rows.map(r => [r[1], (r[2] ?? r[3]).replace('固定字段', 'Field').replace('必须是字符串，最多', 'must be a string with at most').replace('字符', 'characters')]))
+  after.installProjectCopyReader(locale => ({ text: (key, params) => formatMessage(locale, key, native[key], params) }))
+  assert.equal(b.error.formatNative('en'), 'Field 作者 {keep} 😀[0].key must be a string with at most 100 characters')
+  assert.equal(after.external('Author 原文 😀', '作者标签'), before.external('Author 原文 😀', '作者标签'))
+  assert.equal(after.external(null, '作者标签').formatNative('en'), '作者标签 must be a string with at most 100 characters')
+})
+
+test('inline wrappers do not make a label safe when it also reaches comparisons, mutation, return values or unknown consumers', () => {
+  for (const use of ['consume(label)', 'if(label==="业务值")return value', 'label=label.trim()', 'return {label}']) {
+    const source = 'function check(value:unknown,label:string){' + use + ';if(value===null)throw new Error(`${label} 无效`);return value}check(null,"业务值")'
+    const result = convert(source)
+    assert.equal(result.bindings.length, 0)
+    assert.match(result.source, /label:string/)
+    assert.match(result.source, /check\(null,"业务值"\)/)
+  }
+})
+
+test('a modified generated wrapper with a method call or extra field is not admitted as an inline diagnostic sink', () => {
+  const source = 'function check(value:unknown,label:string){if(value===null)throw new Error(`${label} 无效`)}check(null,"固定字段")'
+  const original = collect(source), table = { version: 1, columns: ['catalog', 'key', 'zh-CN', 'en', 'fr', 'de', 'it', 'es'], rows: original.rows }
+  const errors = bindProjectErrors(file, source, original.indexed[0].occurrences).source
+  const method = errors.replace('`${sfErrorP0} 无效`', '`${sfErrorP0.trim()} 无效`')
+  assert.notEqual(method, errors)
+  assert.equal(bindProjectErrorDetails(file, method, collect(method, table).indexed[0].occurrences).bindings.length, 0)
+  const extra = errors.replace('{p0: sfErrorP0}', '{p0: sfErrorP0, extra: "data"}')
+  assert.notEqual(extra, errors)
+  assert.throws(() => collect(extra, table), /I18N_PROJECT_BINDING_PARAMETERS_CHANGED/)
+})
+
 test('a direct diagnostic-forwarding sink localizes proven helper inputs without adding a wrapper message', async () => {
   const source = 'import {ProjectCopyDiagnosticError as DiagnosticError} from "../i18n/project-copy-value";'
     + 'function fail(message:string):never{throw new DiagnosticError(message)}'

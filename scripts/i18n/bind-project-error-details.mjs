@@ -35,6 +35,38 @@ export function bindProjectErrorDetails(file, source, occurrences, options = {})
     ts.forEachChild(node, inventory)
   }
   inventory(tree)
+  // Existing generated errors coerce their diagnostic parameters in an IIFE.
+  // Admit only that exact, already-bound scaffold; an arbitrary arrow call is
+  // never a diagnostic sink. Keep the identity through the original capture.
+  const inlineTerminals = new Map()
+  function inlineErrors(node) {
+    if (ts.isCallExpression(node)) {
+      const arrow = unwrap(node.expression)
+      if (ts.isArrowFunction(arrow) && !arrow.modifiers?.some(m => m.kind === ts.SyntaxKind.AsyncKeyword)
+        && ts.isNewExpression(arrow.body) && errorBindings.has(arrow.body.getStart(tree))
+        && arrow.parameters.length === node.arguments.length && !node.arguments.some(ts.isSpreadElement)) {
+        const binding = errorBindings.get(arrow.body.getStart(tree)), args = arrow.body.arguments
+        if (args?.length === 3 && ts.isTemplateExpression(args[1]) && ts.isObjectLiteralExpression(args[2])
+          && binding.parameterNames.length === arrow.parameters.length
+          && args[1].templateSpans.length === arrow.parameters.length && args[2].properties.length === arrow.parameters.length) {
+          const entries = arrow.parameters.map((p, i) => {
+            const argument = unwrap(node.arguments[i]), span = args[1].templateSpans[i], property = args[2].properties[i]
+            if (!ts.isIdentifier(p.name) || p.initializer || p.dotDotDotToken || p.questionToken
+              || !ts.isTemplateExpression(argument) || argument.head.text || argument.templateSpans.length !== 1 || argument.templateSpans[0].literal.text
+              || !ts.isIdentifier(unwrap(span.expression))
+              || checker.getSymbolAtLocation(unwrap(span.expression)) !== checker.getSymbolAtLocation(p.name)
+              || !ts.isPropertyAssignment(property) || property.name.text !== binding.parameterNames[i]
+              || !ts.isIdentifier(unwrap(property.initializer))
+              || checker.getSymbolAtLocation(unwrap(property.initializer)) !== checker.getSymbolAtLocation(p.name)) return undefined
+            return { expression: unwrap(argument.templateSpans[0].expression), argument }
+          })
+          if (entries.every(Boolean)) for (const entry of entries) inlineTerminals.set(entry.expression, entry)
+        }
+      }
+    }
+    ts.forEachChild(node, inlineErrors)
+  }
+  inlineErrors(tree)
   function diagnosticConstructor(node) {
     if (!ts.isIdentifier(node)) return false
     return checker.getSymbolAtLocation(node)?.declarations?.some(declaration => {
@@ -121,9 +153,21 @@ export function bindProjectErrorDetails(file, source, occurrences, options = {})
     for (let ref of item.refs) {
       while (ts.isParenthesizedExpression(ref.parent)) ref = ref.parent
       let expression = ref
+      const directInline = inlineTerminals.get(unwrap(expression))
+      if (directInline) {
+        item.terminal = true
+        ;(item.inline ??= new Set()).add(directInline)
+        continue
+      }
       if (ts.isTemplateSpan(ref.parent) && ref.parent.expression === ref) {
         expression = ref.parent.parent
         if (!frame(expression)) { item.invalid = true; continue }
+      }
+      const framedInline = inlineTerminals.get(unwrap(expression))
+      if (framedInline) {
+        item.terminal = true
+        ;(item.inline ??= new Set()).add(framedInline)
+        continue
       }
       if (options.resolveSink?.(expression.parent, expression, checker)) {
         item.terminal = true
@@ -204,6 +248,13 @@ export function bindProjectErrorDetails(file, source, occurrences, options = {})
   for (const item of safe) {
     edits.push({ start: item.node.type.getStart(tree), end: item.node.type.end, text: 'string | ' + fragment })
     if (item.seed) edits.push({ start: item.seed.getStart(tree), end: item.seed.end, text: capture + '(' + slice(item.refs[0]) + ')' })
+  }
+  const capturedInline = new Set([...safe].flatMap(item => [...(item.inline ?? [])]))
+  for (const entry of capturedInline) {
+    const value = render(entry.expression)
+    edits.push({ start: entry.argument.getStart(tree), end: entry.argument.end,
+      text: capture + '(' + (ts.isCommaListExpression(entry.expression)
+        || ts.isBinaryExpression(entry.expression) && entry.expression.operatorToken.kind === ts.SyntaxKind.CommaToken ? '(' + value + ')' : value) + ')' })
   }
   edits.sort((a, b) => b.start - a.start)
   for (let i = 1; i < edits.length; i++) if (edits[i].end > edits[i - 1].start) throw Error('I18N_ERROR_DETAIL_OVERLAPPING_EDITS')
