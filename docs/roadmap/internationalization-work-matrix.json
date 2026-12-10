@@ -11709,6 +11709,30 @@
         "Narrative compiler/typed diagnostics,external impact-node labels,historical character evidence/recovery,other consumers,client/player/media and locale-sensitive rules remain.",
         "Last full source snapshot is2856a8b29;new43readers separately proved,not full-project acceptance."
       ]
+    },
+    {
+      "id": "constitution-extraction-integration-20261211",
+      "date": "2026-12-11",
+      "baseCommit": "ea13cff77",
+      "status": "full-extraction-instructions-source-labels-and-saved-locale-recovery-integrated;full-project-incomplete",
+      "scope": [
+        "40actual readers/39existing keys:23source/field captions,full source frame/default subjects,6full extraction instructions,objective and registered source caption.",
+        "Capture language before first await;save existing foreign instructionLocale,forward it through context/template freshness,CAS,adoption and terminal evidence. Candidate closed schema unchanged.",
+        "Use stable included source key rather than display label to identify delivered input;resources prepared outside native adoption transaction.",
+        "Fix5cultivation-school description cells;single canonical use proven,other466099mastercells retained. Native novel origins unchanged;only whole-master evidence hash revalidated."
+      ],
+      "evidence": [
+        {
+          "command": "English actual generation/UI switch/refresh/adoption/idempotence/stale source,all6resource/metadata controls,existing contracts and strict checks",
+          "result": "29distinct Vitest(2new+27old),1route,3normalized formatter ASTs,234locale reads/195controls,strict App/test,lint/resources/native and680document checks pass. Old508130hostcells retained,10corrected,126new available. No actual model/network/window/build."
+        }
+      ],
+      "proof": "tests/fixtures/i18n/constitution-extraction-integration-20261211.json",
+      "remaining": [
+        "Full style-learning request,strict headings and historical learning-run evidence remain.",
+        "Other instructions and typed diagnostics,historical character evidence/recovery,clients/players,42media and locale-sensitive rules remain.",
+        "Full source index remains a2856a8b29snapshot;new43+40readers separately proved and final62553source-row gate remains strict."
+      ]
     }
   ],
   "verificationPolicy": {
@@ -11744,7 +11768,7 @@
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "Master77684rows,sixcolumns complete,missing0. Full source snapshot2856a8b29(audit commit264a3ed17):26428files/members,78894occurrences,39553direct readers,5347document origins,1258native novel-prompt origins,32736rawreviewmarkers. All527earlier deltas included. New shared authoring/context batch adds43direct readers/43existing keys separately;no percentage. App54487/player30203keys;508128old hostcells/masterbytes retained,12new availability cells.42media,875language-rule markers,other instructions/diagnostic producers and final acceptance remain;foreignLocalesReady:false. Full table gate still rejects62553unreconciled source rows.",
+    "translationStatus": "Master77684rows,sixcolumns complete,missing0. Full source snapshot2856a8b29:26428files/members,78894occurrences,39553direct readers,5347document origins,1258native novel origins,32736rawreviewmarkers. Prior527deltas included;later43shared-authoring and40constitution direct readers separately proved. App54492/player30219keys. Latest:466099mastercells and508130hostcells retained,5cultivation-school translation cells corrected,10hostcells synchronized,126new availability cells. Raw counts are not remaining defect count or completion percentage.42media,875snapshot language-rule markers,other instructions/diagnostics/platform acceptance remain;foreignLocalesReady:false. Full table gate still rejects62553unreconciled source rows.",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Every literal or encoded Han span must map to a collected record, a structural JSON pointer or a retained source category; one covered fragment cannot exempt its entire line.",
     "remainingInventory": [
@@ -12374,6 +12398,30 @@
         "World constitution full instructions and saved prompt/context freshness,full style-learning request/protocol and historical evidence remain.",
         "Narrative compiler/typed diagnostics,external impact-node labels,historical character evidence/recovery,other consumers,client/player/media and locale-sensitive rules remain.",
         "Last full source snapshot is2856a8b29;new43readers separately proved,not full-project acceptance."
+      ]
+    },
+    "latestConstitutionExtractionBatch": {
+      "id": "constitution-extraction-integration-20261211",
+      "date": "2026-12-11",
+      "baseCommit": "ea13cff77",
+      "status": "full-extraction-instructions-source-labels-and-saved-locale-recovery-integrated;full-project-incomplete",
+      "scope": [
+        "40actual readers/39existing keys:23source/field captions,full source frame/default subjects,6full extraction instructions,objective and registered source caption.",
+        "Capture language before first await;save existing foreign instructionLocale,forward it through context/template freshness,CAS,adoption and terminal evidence. Candidate closed schema unchanged.",
+        "Use stable included source key rather than display label to identify delivered input;resources prepared outside native adoption transaction.",
+        "Fix5cultivation-school description cells;single canonical use proven,other466099mastercells retained. Native novel origins unchanged;only whole-master evidence hash revalidated."
+      ],
+      "evidence": [
+        {
+          "command": "English actual generation/UI switch/refresh/adoption/idempotence/stale source,all6resource/metadata controls,existing contracts and strict checks",
+          "result": "29distinct Vitest(2new+27old),1route,3normalized formatter ASTs,234locale reads/195controls,strict App/test,lint/resources/native and680document checks pass. Old508130hostcells retained,10corrected,126new available. No actual model/network/window/build."
+        }
+      ],
+      "proof": "tests/fixtures/i18n/constitution-extraction-integration-20261211.json",
+      "remaining": [
+        "Full style-learning request,strict headings and historical learning-run evidence remain.",
+        "Other instructions and typed diagnostics,historical character evidence/recovery,clients/players,42media and locale-sensitive rules remain.",
+        "Full source index remains a2856a8b29snapshot;new43+40readers separately proved and final62553source-row gate remains strict."
       ]
     }
   }

@@ -3635,7 +3635,7 @@ export const CONTEXT_SOURCES: ContextSource[] = [
     budgetTokens: 30_000,
     protectedFromTrim: true,
     ownerFrom: 'work',
-    read: input => readSettingAssertionScanContext(input.scope!),
+    read: input => readSettingAssertionScanContext(input.scope!, input.locale),
   },
   {
     key: 'characterKnowledge',

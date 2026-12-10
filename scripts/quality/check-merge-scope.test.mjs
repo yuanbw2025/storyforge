@@ -1588,6 +1588,13 @@ test('shared authoring source and annotation changes select the captured-languag
   assert.ok(!plan(['i18n/translations.json'], present).units.includes('tests/regression/R-I18N-shared-authoring-context.test.ts'))
 })
 
+test('constitution extraction changes select saved-locale recovery and keep translation-only changes on resource checks', () => {
+  for (const file of ['src/lib/fact-ledger/setting-assertions.ts', 'src/lib/agent/run/constitution-extraction-durable.ts', 'src/lib/registry/canon-assertion-source-registry.ts', 'src/i18n/constitution-source-labels.ts', 'src/i18n/registered-context.ts', 'src/lib/registry/context-sources.ts']) {
+    assert.ok(plan([file], present).units.includes('tests/regression/R-I18N-constitution-extraction.test.ts'), file)
+  }
+  assert.ok(!plan(['i18n/translations.json'], present).units.includes('tests/regression/R-I18N-constitution-extraction.test.ts'))
+})
+
 
 test('shared compression instruction changes select the captured-language path without repeating it for translation-only edits', () => {
   assert.ok(plan(['src/lib/agent/context-compression.ts'], present).units.includes('tests/regression/R-I18N-context-compression.test.ts'))

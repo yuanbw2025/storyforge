@@ -68,7 +68,7 @@
     },
     "novelPrompts": {
       "manifest": "docs/roadmap/internationalization-novel-prompt-manifest.json",
-      "manifestHash": "ac700dd9291f2b985f76fee04755e43fc7163ce6ef5369423ab4ac87e6bf9a1a",
+      "manifestHash": "e7cd9fc4bab12dde153ba502b882500a6795520f3f7b8260eaed072ee10dc4df",
       "generatorHash": "ef2a6a7295a92b8c515700a074ee3695276589eed78370afbebfc7ea4b7470b4",
       "locales": [
         "zh-CN",

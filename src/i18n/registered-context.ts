@@ -4,6 +4,7 @@ import type { RegisteredContextTranslator } from './registered-context-source'
 import source from './domains/registered-context/zh-CN.json'
 import manifest from './catalog-source-hashes.json'
 import { outlineRulesGenerationTranslator } from './outline-rules-generation-source'
+import { projectCopyTranslator } from './project-copy'
 
 const DOMAIN = 'domain:registered-context'
 export const REGISTERED_CONTEXT_SOURCE_HASH = manifest.catalogs[DOMAIN].sourceHash
@@ -71,6 +72,7 @@ export function registeredContextSourceLabel(key: string, locale: LangCode, fall
     case 'storylineProgress': return t('labelStoryProgress')
     case 'foreshadows': return t('labelForeshadows')
     case 'ragSelection': return t('labelRagSelection')
+    case 'constitutionScanSources': return projectCopyTranslator(locale).text('/source_f38d1aaecc3609076a201ca0')
     case 'workAuthoringIntent': return t('labelWorkIntent')
     default: return fallback
   }

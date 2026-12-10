@@ -1,3 +1,7 @@
+import { formatProjectCopyText as formatConstitutionText } from '../../../i18n/project-copy-value'
+import type { LangCode } from '../../../i18n/catalog'
+import { getLang } from '../../../i18n'
+import { prepareProjectCopyLocale } from '../../../i18n/project-copy'
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../finite-budget'
 import { chat } from '../../ai/client'
@@ -164,14 +168,15 @@ function stripFactId(row: object): Record<string, unknown> {
   return JSON.parse(canonicalStringify(rest)) as Record<string, unknown>
 }
 
-async function readRegisteredInput(scope: WorkspaceScope) {
+async function readRegisteredInput(scope: WorkspaceScope, locale?: LangCode) {
   const [sourceRows, rawSubjects, factRows, assembled] = await Promise.all([
-    listSettingAssertionSources(scope.projectId, undefined, scope),
-    listSettingAssertionSubjects(scope),
+    listSettingAssertionSources(scope.projectId, undefined, scope, locale),
+    listSettingAssertionSubjects(scope, locale),
     readOwnedRows<TemporalFact>(scope, 'temporalFacts', { owner: 'work' }),
     assembleContext({
       projectId: scope.projectId,
       scope,
+      locale,
       sourceKeys: [...CONSTITUTION_EXTRACTION_CONTEXT_SOURCE_KEYS_V1],
       inputBudgetMaxTokens: 30_000,
     }),
@@ -179,8 +184,8 @@ async function readRegisteredInput(scope: WorkspaceScope) {
   const sources = stableSources(sourceRows)
   const subjects = stableSubjects(rawSubjects)
   const originalFacts = stableFacts(factRows)
-  const expectedContext = formatSettingAssertionScanContext(sources, subjects)
-  const delivered = assembled.segments.find(segment => segment.label === '世界宪法扫描来源闭集')
+  const expectedContext = formatSettingAssertionScanContext(sources, subjects, locale)
+  const delivered = assembled.segments[assembled.included.indexOf('constitutionScanSources')]
   const evidence = assembled.sourceEvidence?.find(item => item.key === 'constitutionScanSources')
   if (!delivered || evidence?.status !== 'included' || evidence.delivery !== 'full'
     || delivered.content !== expectedContext || assembled.text !== expectedContext) {
@@ -193,20 +198,20 @@ function contextInput(assembled: Awaited<ReturnType<typeof assembleContext>>) {
   return { text: assembled.text, sourceEvidence: assembled.sourceEvidence }
 }
 
-async function promptEvidence(contextText: string) {
-  const messages = buildSettingAssertionExtractMessagesFromRegisteredContextV1(contextText)
+async function promptEvidence(contextText: string, locale?: LangCode) {
+  const messages = buildSettingAssertionExtractMessagesFromRegisteredContextV1(contextText, locale)
   return {
     messages,
-    promptTemplateHash: await hashCanonicalValue(readSettingAssertionExtractPromptTemplateSnapshotV1()),
+    promptTemplateHash: await hashCanonicalValue(readSettingAssertionExtractPromptTemplateSnapshotV1(locale)),
     promptHash: await hashCanonicalValue(messages),
   }
 }
 
-function contract(scope: WorkspaceScope) {
+function contract(scope: WorkspaceScope, locale?: LangCode) {
   const skill = getAgentSkillV1('world-origin.constitution-extract', 'world-origin')
   return {
     version: 1 as const,
-    objective: '从已登记设定来源抽取需作者双层确认的世界宪法事实候选',
+    objective: formatConstitutionText(locale, "/source_6075858e1e4f26f6af57fdef", '从已登记设定来源抽取需作者双层确认的世界宪法事实候选'),
     workflowKind: 'plan-execute' as const,
     scope: { projectId: scope.projectId, worldGroupId: null },
     permissions: {
@@ -221,6 +226,7 @@ function contract(scope: WorkspaceScope) {
     executionBindings: [{
       stepId: CONSTITUTION_EXTRACTION_STEP_ID_V1,
       ...createAgentSkillExecutionBindingV1(skill),
+      ...(locale === undefined || locale === 'zh-CN' ? {} : { instructionLocale: locale }),
     }],
     budget: {
       maxModelCalls: 1,
@@ -414,9 +420,10 @@ function sameAssertionAsFact(assertion: ExtractedSettingAssertion, fact: StableT
     && fact.sourceQuote === assertion.quote
 }
 
-async function currentEvidence(scope: WorkspaceScope, candidate: ConstitutionExtractionCandidateV1) {
-  const current = await readRegisteredInput(scope)
-  const prompt = await promptEvidence(current.assembled.text)
+async function currentEvidence(scope: WorkspaceScope, candidate: ConstitutionExtractionCandidateV1, locale?: LangCode) {
+  if (locale !== undefined) await prepareProjectCopyLocale(locale)
+  const current = await readRegisteredInput(scope, locale)
+  const prompt = await promptEvidence(current.assembled.text, locale)
   const currentFactsHash = await hashCanonicalValue(current.originalFacts)
   const baselineFresh = currentFactsHash === candidate.originalFactsHash
   const expected = await expectedFactRows(candidate)
@@ -449,7 +456,8 @@ async function staleBeforeWrite(
   snapshot: AgentRunSnapshotV1,
   candidate: ConstitutionExtractionCandidateV1,
 ): Promise<AgentRunSnapshotV1> {
-  const evidence = await currentEvidence(scope, candidate)
+  const locale = snapshot.contract.executionBindings?.find(binding => binding.stepId === CONSTITUTION_EXTRACTION_STEP_ID_V1)?.instructionLocale
+  const evidence = await currentEvidence(scope, candidate, locale)
   if (evidence.sourcesFresh && evidence.subjectsFresh && evidence.baselineFresh
     && evidence.contextFresh && evidence.promptFresh && evidence.templateFresh) return snapshot
   const reason = !evidence.sourcesFresh
@@ -471,14 +479,17 @@ async function staleBeforeWrite(
 
 export async function generateConstitutionExtractionCandidateV1(input: {
   scope: WorkspaceScope
+  locale?: LangCode
   aiConfig?: AIConfig
   runAI?: RunAI
   onDurableBoundary?: (boundary: ConstitutionExtractionBoundaryV1, snapshot: AgentRunSnapshotV1) => void | Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: ConstitutionExtractionCandidateV1 }> {
+  const locale = input.locale ?? getLang()
   if (!input.runAI && !input.aiConfig) throw new SfProjectCopyError("/source_4b26819f9e9383a8fd34a8f4", '世界宪法抽取缺少 AI 配置。')
-  const prepared = await readRegisteredInput(input.scope)
+  await prepareProjectCopyLocale(locale)
+  const prepared = await readRegisteredInput(input.scope, locale)
   if (!prepared.sources.length) throw new SfProjectCopyError("/source_d7dfa52178aa8a95ce6ce35f", '当前世界观、力量体系、故事核心和角色档案中没有可扫描的已登记字段。')
-  let snapshot = await createAgentRunV1({ scope: input.scope, contract: contract(input.scope) })
+  let snapshot = await createAgentRunV1({ scope: input.scope, contract: contract(input.scope, locale) })
   snapshot = await append(input.scope, snapshot, 'step.scheduled', { stepId: CONSTITUTION_EXTRACTION_STEP_ID_V1 })
   snapshot = await append(input.scope, snapshot, 'step.started', { stepId: CONSTITUTION_EXTRACTION_STEP_ID_V1, attempt: 1 })
   const manifest = await createContextManifestFromAssemblyV1({
@@ -496,7 +507,7 @@ export async function generateConstitutionExtractionCandidateV1(input: {
     attempt: 1,
     manifestHash: manifest.manifestHash,
   })
-  const prompt = await promptEvidence(prepared.assembled.text)
+  const prompt = await promptEvidence(prepared.assembled.text, locale)
   snapshot = await append(input.scope, snapshot, 'model.requested', {
     stepId: CONSTITUTION_EXTRACTION_STEP_ID_V1,
     attempt: 1,
@@ -655,7 +666,7 @@ export async function readRecoverableConstitutionExtractionRunV1(input: {
   return null
 }
 
-async function writeFormalFacts(scope: WorkspaceScope, candidate: ConstitutionExtractionCandidateV1): Promise<void> {
+async function writeFormalFacts(scope: WorkspaceScope, candidate: ConstitutionExtractionCandidateV1, locale?: LangCode): Promise<void> {
   await adoptSettingAssertionCandidatesAtomicV1({
     scope,
     candidates: candidate.assertions,
@@ -664,8 +675,8 @@ async function writeFormalFacts(scope: WorkspaceScope, candidate: ConstitutionEx
     timestamp: candidate.writeTimestamp,
     assertBaseline: async () => {
       const [currentSourceRows, currentSubjects, currentFactRows] = await Promise.all([
-        listSettingAssertionSources(scope.projectId, undefined, scope),
-        listSettingAssertionSubjects(scope),
+        listSettingAssertionSources(scope.projectId, undefined, scope, locale),
+        listSettingAssertionSubjects(scope, locale),
         readOwnedRows<TemporalFact>(scope, 'temporalFacts', { owner: 'work' }),
       ])
       if (canonicalStringify(stableSources(currentSourceRows)) !== canonicalStringify(candidate.sources)
@@ -689,10 +700,11 @@ export async function adoptConstitutionExtractionCandidateV1(input: {
 }> {
   let snapshot = await readAgentRunV1(input.scope, input.runId)
   const state = await latestState(input.scope, input.runId)
+  const locale = snapshot.contract.executionBindings?.find(binding => binding.stepId === CONSTITUTION_EXTRACTION_STEP_ID_V1)?.instructionLocale
   const candidate = state.candidate
   let intent = state.intent
   assertCandidateScope(input.scope, snapshot, candidate)
-  let evidence = await currentEvidence(input.scope, candidate)
+  let evidence = await currentEvidence(input.scope, candidate, locale)
   if (snapshot.projection.state === 'completed' && snapshot.projection.terminalReceiptHash && intent) {
     if (!evidence.expectedMatches || !evidence.sourcesFresh || !evidence.subjectsFresh
       || !evidence.contextFresh || !evidence.templateFresh) {
@@ -748,11 +760,11 @@ export async function adoptConstitutionExtractionCandidateV1(input: {
   }
   let adoptionHash = snapshot.projection.steps[CONSTITUTION_EXTRACTION_STEP_ID_V1]?.adoptionHash
   if (!adoptionHash) {
-    evidence = await currentEvidence(input.scope, candidate)
+    evidence = await currentEvidence(input.scope, candidate, locale)
     if (!evidence.expectedMatches) {
       snapshot = await staleBeforeWrite(input.scope, snapshot, candidate)
-      await writeFormalFacts(input.scope, candidate)
-      evidence = await currentEvidence(input.scope, candidate)
+      await writeFormalFacts(input.scope, candidate, locale)
+      evidence = await currentEvidence(input.scope, candidate, locale)
     }
     if (!evidence.expectedMatches) {
       await pauseUnsafeRun(input.scope, snapshot, 'constitution-extraction-formal-state-diverged')
@@ -771,7 +783,7 @@ export async function adoptConstitutionExtractionCandidateV1(input: {
     })
     await input.onDurableBoundary?.('adoption.committed', snapshot)
   }
-  evidence = await currentEvidence(input.scope, candidate)
+  evidence = await currentEvidence(input.scope, candidate, locale)
   if (!evidence.expectedMatches || !evidence.sourcesFresh || !evidence.subjectsFresh
     || !evidence.contextFresh || !evidence.templateFresh) {
     await pauseUnsafeRun(input.scope, snapshot, 'constitution-extraction-terminal-evidence-stale')

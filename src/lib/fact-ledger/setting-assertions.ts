@@ -1,3 +1,7 @@
+import { formatProjectCopyText as formatConstitutionText } from '../../i18n/project-copy-value'
+import type { LangCode } from '../../i18n/catalog'
+import { prepareProjectCopyLocale } from '../../i18n/project-copy'
+import { constitutionSourceLabels } from '../../i18n/constitution-source-labels'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { CONSTITUTION_CONTEXT_LABEL_KEYS, translateRegisteredContextSource, type RegisteredContextTranslator } from '../../i18n/registered-context-source'
 import { db } from '../db/schema'
@@ -159,7 +163,9 @@ export async function listSettingAssertionSources(
   projectId: number,
   worldGroupId?: number | null,
   suppliedScope?: WorkspaceScope,
+  locale?: LangCode,
 ): Promise<SettingAssertionSource[]> {
+  const nativeLabels = locale === undefined ? undefined : constitutionSourceLabels(locale)
   const scope = suppliedScope ?? await resolveReadScopeLike(projectId)
   const [worldviews, powerSystems, cultivationSystems, storyCores, characters] = await Promise.all([
     readOwnedRows<any>(scope, 'worldviews', { owner: 'world' }),
@@ -190,12 +196,15 @@ export async function listSettingAssertionSources(
       for (const fieldSpec of tableSpec.fields) {
         const text = stableText(record[fieldSpec.field])
         if (!text) continue
+        const nativeSpec = nativeLabels?.[tableSpec.table]
+        const nativeField = nativeSpec?.fields[fieldSpec.field]
+        if (nativeLabels && (!nativeSpec || !nativeField)) throw new Error('I18N_CONSTITUTION_SOURCE_FIELD_MISSING')
         sources.push({
           sourceKey: `${tableSpec.table}:${recordId}:${fieldSpec.field}`,
           table: tableSpec.table,
           recordId,
           field: fieldSpec.field,
-          label: `${tableSpec.label} · ${fieldSpec.label}`,
+          label: nativeLabels ? `${nativeSpec!.label} · ${nativeField!}` : `${tableSpec.label} · ${fieldSpec.label}`,
           text,
           worldGroupId: recordWorld ?? worldGroupId ?? null,
           characterId: tableSpec.table === 'characters' ? recordId : null,
@@ -210,6 +219,7 @@ export async function listSettingAssertionSources(
 
 export async function listSettingAssertionSubjects(
   scope: WorkspaceScope,
+  locale?: LangCode,
 ): Promise<SettingAssertionSubjects> {
   const [worldGroups, characters] = await Promise.all([
     readOwnedRows<any>(scope, 'worldGroups', { owner: 'world' }),
@@ -220,7 +230,7 @@ export async function listSettingAssertionSubjects(
     .sort((left, right) => (left.order ?? 0) - (right.order ?? 0) || left.id - right.id)
     .map(item => ({ id: Number(item.id), name: item.name.trim() }))
   return {
-    worldGroups: groupSubjects.length ? groupSubjects : [{ id: null, name: '默认世界' }],
+    worldGroups: groupSubjects.length ? groupSubjects : [{ id: null, name: formatConstitutionText(locale, "/source_81abc248b5603dda24f19d72", '默认世界') }],
     characters: characters
       .filter(item => item.id != null && typeof item.name === 'string' && item.name.trim())
       .sort((left, right) => left.id - right.id)
@@ -235,24 +245,26 @@ export async function listSettingAssertionSubjects(
 export function formatSettingAssertionScanContext(
   sources: readonly SettingAssertionSource[],
   subjects: SettingAssertionSubjects,
+  locale?: LangCode,
 ): string {
   const predicateLines = CANON_ASSERTION_SOURCE_REGISTRY.flatMap(table =>
     table.fields.map(field => `${table.table}.${field.field} => ${field.predicates.join(', ')}`))
   return [
-    '【世界宪法扫描登记边界】',
-    `主题闭集：\n${predicateLines.join('\n')}`,
-    `世界主体：\n${subjects.worldGroups.map(item => `${item.id ?? 'null'} | ${item.name}`).join('\n') || '（无）'}`,
-    `角色主体：\n${subjects.characters.map(item => `${item.id} | ${item.name}`).join('\n') || '（无）'}`,
-    `来源闭集：\n${sources.map(item => `[${item.sourceKey}] ${item.label}\n${item.text}`).join('\n\n') || '（无已登记非空来源）'}`,
+    formatConstitutionText(locale, "/source_24dcb4bd81d5e29ae7608898", '【世界宪法扫描登记边界】'),
+    ((sfConstitutionP0: string) => formatConstitutionText(locale, "/source_40bfaaabe34ae548e65b7b64", `主题闭集：\n${sfConstitutionP0}`, {p0: sfConstitutionP0}))(`${(predicateLines.join('\n'))}`),
+    ((sfConstitutionP0: string) => formatConstitutionText(locale, "/source_874c69720cd375355788b029", `世界主体：\n${sfConstitutionP0}`, {p0: sfConstitutionP0}))(`${(subjects.worldGroups.map(item => `${item.id ?? 'null'} | ${item.name}`).join('\n') || formatConstitutionText(locale, "/source_2a8699b2e007a15725fa5e64", '（无）'))}`),
+    ((sfConstitutionP0: string) => formatConstitutionText(locale, "/source_34e8a4e5eb6b49d4bf7933a2", `角色主体：\n${sfConstitutionP0}`, {p0: sfConstitutionP0}))(`${(subjects.characters.map(item => `${item.id} | ${item.name}`).join('\n') || formatConstitutionText(locale, "/source_2a8699b2e007a15725fa5e64", '（无）'))}`),
+    ((sfConstitutionP0: string) => formatConstitutionText(locale, "/source_39314cc9dbe80ea414505053", `来源闭集：\n${sfConstitutionP0}`, {p0: sfConstitutionP0}))(`${(sources.map(item => `[${item.sourceKey}] ${item.label}\n${item.text}`).join('\n\n') || formatConstitutionText(locale, "/source_a8c81d98140e8561ae2c9faa", '（无已登记非空来源）'))}`),
   ].join('\n\n')
 }
 
-export async function readSettingAssertionScanContext(scope: WorkspaceScope): Promise<string> {
+export async function readSettingAssertionScanContext(scope: WorkspaceScope, locale?: LangCode): Promise<string> {
+  if (locale !== undefined) await prepareProjectCopyLocale(locale)
   const [sources, subjects] = await Promise.all([
-    listSettingAssertionSources(scope.projectId, undefined, scope),
-    listSettingAssertionSubjects(scope),
+    listSettingAssertionSources(scope.projectId, undefined, scope, locale),
+    listSettingAssertionSubjects(scope, locale),
   ])
-  return formatSettingAssertionScanContext(sources, subjects)
+  return formatSettingAssertionScanContext(sources, subjects, locale)
 }
 
 function parseSettingAssertionCandidates(
@@ -376,27 +388,27 @@ export function parseSettingAssertionCandidatesStrictV1(
   return result
 }
 
-export function buildSettingAssertionExtractMessagesFromRegisteredContextV1(contextText: string): ChatMessage[] {
+export function buildSettingAssertionExtractMessagesFromRegisteredContextV1(contextText: string, locale?: LangCode): ChatMessage[] {
   return [
     {
       role: 'system',
-      content: '你是世界宪法设定断言抽取器。只能根据登记来源、主题、主体和逐字证据提出候选；不得补写设定、确认 Canon 或输出解释。',
+      content: formatConstitutionText(locale, "/source_8f9bd9f7e323f4636aee30c2", '你是世界宪法设定断言抽取器。只能根据登记来源、主题、主体和逐字证据提出候选；不得补写设定、确认 Canon 或输出解释。'),
     },
     {
       role: 'user',
       content: [
-        contextText || '（登记来源为空）',
-        '只输出严格 JSON 对象：{"assertions":[...]} 。',
-        '每项只允许 subjectType, subjectId, predicate, value, sourceKey, quote 六字段。',
-        'subjectId 必须为登记数字 ID 或 JSON null；quote 必须是对应来源的逐字连续引文。',
-        '无可靠断言时输出 {"assertions":[]}；不得输出 Markdown、前后文或额外字段。',
+        contextText || formatConstitutionText(locale, "/source_578615e58115bafb03da4232", '（登记来源为空）'),
+        formatConstitutionText(locale, "/source_7cf6a402175d6c98663a1e8c", '只输出严格 JSON 对象：{"assertions":[...]} 。'),
+        formatConstitutionText(locale, "/source_94f05ca8868a216099a135a8", '每项只允许 subjectType, subjectId, predicate, value, sourceKey, quote 六字段。'),
+        formatConstitutionText(locale, "/source_f2ea717fe60c493ac8b186ee", 'subjectId 必须为登记数字 ID 或 JSON null；quote 必须是对应来源的逐字连续引文。'),
+        formatConstitutionText(locale, "/source_5901df181eeabe811cfff273", '无可靠断言时输出 {"assertions":[]}；不得输出 Markdown、前后文或额外字段。'),
       ].join('\n\n'),
     },
   ]
 }
 
-export function readSettingAssertionExtractPromptTemplateSnapshotV1(): ChatMessage[] {
-  return buildSettingAssertionExtractMessagesFromRegisteredContextV1('{{REGISTERED_CONTEXT}}')
+export function readSettingAssertionExtractPromptTemplateSnapshotV1(locale?: LangCode): ChatMessage[] {
+  return buildSettingAssertionExtractMessagesFromRegisteredContextV1('{{REGISTERED_CONTEXT}}', locale)
 }
 
 function sourcePatch(source: SettingAssertionSource): Partial<TemporalFact> {
