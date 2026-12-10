@@ -18,6 +18,7 @@ const executablePath = resolve(uncheckedExecutable)
 const model = 'storyforge-desktop-map-fixture'
 const profile = await mkdtemp(join(tmpdir(), 'storyforge-mcp-installed-'))
 let mapName = ''
+let mapSeed = ''
 let modelCalls = 0
 const modelServer = createServer((request, response) => {
   /** @param {object} value */
@@ -29,7 +30,7 @@ const modelServer = createServer((request, response) => {
   request.on('end', () => {
     modelCalls += 1
     const content = JSON.stringify({
-      seed: 'storyforge-installed-map', mapName, pointCount: 5000, landRatio: 0.65,
+      seed: mapSeed, mapName, pointCount: 5000, landRatio: 0.65,
       continentCount: 1, stateCount: 2, burgDensity: 0.2, temperatureShift: 0,
       precipitationFactor: 1, heightmapTemplate: 'pangea', namingStyle: 'chinese',
       stateNames: ['东岬', '西岬'], burgNames: ['回风港', '海云城'], riverNames: ['潮河'],
@@ -157,6 +158,7 @@ try {
     const { result: { nodes } } = await invoke('world_map_get')
     const [root] = nodes
     mapName = root.name
+    mapSeed = 'storyforge-installed-map-' + product
     const { result: current } = await invoke('world_map_get', { worldNodeId: root.id })
     const generation = await invoke('world_map_generate', {
       requestKey: 'desktop-generate-' + product, worldNodeId: root.id, mode: 'voronoi', expectedRevision: current.revision,
@@ -177,6 +179,25 @@ try {
     const { attachment } = await settled(exported.operationId, 'completed')
     const image = await bytes(attachment)
     assert.equal(image.subarray(0, 8).toString('hex'), '89504e470d0a1a0a')
+
+    mapSeed = 'storyforge-installed-map-rejected-' + product
+    const proposal = await invoke('world_map_generate', {
+      requestKey: 'desktop-rejected-proposal-' + product, worldNodeId: root.id, mode: 'voronoi', expectedRevision: saved.revision,
+    })
+    assert.equal(proposal.state, 'awaiting_author')
+    await approve()
+    const rejectedCandidate = await settled(proposal.operationId, 'candidate_ready')
+    const rejection = await invoke('world_map_reject', { requestKey: 'desktop-reject-' + product,
+      worldNodeId: root.id, runId: rejectedCandidate.runId, candidateHash: rejectedCandidate.candidateHash })
+    assert.equal(rejection.state, 'awaiting_author')
+    await approve()
+    const rejected = await settled(rejection.operationId, 'cancelled')
+    assert.equal(rejected.candidateHash, rejectedCandidate.candidateHash)
+    await chooseGrant('授权操作当前工作区', workspace.projectId)
+    assert.deepEqual(await settled(rejection.operationId, 'cancelled'), rejected)
+    const { result: afterRejection } = await invoke('world_map_get', { worldNodeId: root.id })
+    assert.equal(afterRejection.candidate, null)
+    assert.equal(afterRejection.revision, saved.revision)
     if (product === 'longform') {
       const request = await invoke('project_export_backup', { requestKey: 'desktop-full-project-backup' })
       await approve()
@@ -184,7 +205,7 @@ try {
       backup = await bytes(attachment)
     }
   }
-  assert.equal(modelCalls, 2)
+  assert.equal(modelCalls, 4)
   await chooseGrant('授权导入新工作区')
   const requestKey = 'desktop-import-native-full-backup'
   const imported = await invoke('project_import_backup', { requestKey })
@@ -201,7 +222,7 @@ try {
   assert.deepEqual(await settled(imported.operationId, 'committed'), committed)
   assert.ok(await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().every(window => !window.isVisible())))
   console.log(JSON.stringify({ packagedApp: true, platform: process.platform, hiddenWindow: true, isolatedOrigin: origin, modelCalls, mapProducts: cases.map(entry => entry.product),
-    verifiedPng: cases.length, nativeBackupRoundtrip: true, readbackAfterReload: true }))
+    verifiedPng: cases.length, verifiedRejectedCandidates: cases.length, nativeBackupRoundtrip: true, readbackAfterReload: true }))
 } finally {
   await closeClient()
   if (app) {

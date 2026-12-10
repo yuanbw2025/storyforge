@@ -110,7 +110,7 @@ jobs:
           cd "$STORYFORGE_ARCHIVE_SOURCE"
           PLAYWRIGHT_JSON_OUTPUT_FILE="$STORYFORGE_SOURCE_EVIDENCE/archive-playwright.json" \
             npx playwright test tests/e2e/storyforge-mcp.spec.ts --project=chromium --workers=1 --retries=0 --reporter=line,json \
-            --grep 'MCP imports a user-selected native backup|MCP uses native map candidate, adoption and PNG for (independent-work|world-engine)'
+            --grep 'MCP imports a user-selected native backup|MCP uses native map candidate, adoption and PNG for (independent-work|world-engine)|MCP recovers only the original native world map rejection'
       - name: Clone the same commit into a separate directory
         if: always() && env.STORYFORGE_SOURCE_EVIDENCE != ''
         run: |
@@ -138,7 +138,7 @@ jobs:
           fi
           PLAYWRIGHT_JSON_OUTPUT_FILE="$STORYFORGE_SOURCE_EVIDENCE/clone-playwright.json" \
             npx playwright test tests/e2e/storyforge-mcp.spec.ts --project=chromium --workers=1 --retries=0 --reporter=line,json \
-            --grep 'MCP imports a user-selected native backup|MCP uses native map candidate, adoption and PNG for (independent-work|world-engine)'
+            --grep 'MCP imports a user-selected native backup|MCP uses native map candidate, adoption and PNG for (independent-work|world-engine)|MCP recovers only the original native world map rejection'
       - name: Install and verify the macOS desktop package in the background
         if: always() && runner.os == 'macOS' && env.STORYFORGE_CLONE_SOURCE != ''
         run: |
