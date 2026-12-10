@@ -745,7 +745,13 @@ export async function startTtrpgOpenTableV1(input: TtrpgOpenTableInputV1 & { acc
     sequence = opened.sequence
   }
 }
-export async function requestTtrpgOpenTableCandidateV1(input: TtrpgOpenTableInputV1 & { purpose: 'intent' | 'companion' | 'kp'; rawInput: string; actorKey?: string; aiConfig: AIConfig; maximumCostUsd: number; signal?: AbortSignal }) {
+type TableKpRequestAuthority = TableHeadAuthority & {
+  onPrepared: (locator: { runId: number; requestKey: string }) => Promise<void>
+  assertDispatch: () => Promise<void>
+}
+
+export async function requestTtrpgOpenTableCandidateV1(input: TtrpgOpenTableInputV1 & { purpose: 'intent' | 'companion' | 'kp'; rawInput: string; actorKey?: string; aiConfig: AIConfig; maximumCostUsd: number; signal?: AbortSignal }, authority?: TableKpRequestAuthority) {
+  if (authority && input.purpose !== 'kp') throw new Error('该授权只可用于原生 KP 叙述请求')
   const f = await humanTable(input), run = f.runtime.openRun
   if (!run) throw new Error('请先完成开团约定并开始冒险')
   const manual = run.coordination.epochs.find(e => e.epochKey === run.coordination.activeEpochKey)?.manualAction
@@ -755,11 +761,14 @@ export async function requestTtrpgOpenTableCandidateV1(input: TtrpgOpenTableInpu
   if (input.purpose === 'intent' && !input.rawInput.trim()) throw new Error('请先写下自己想采取的行动')
   if (!run.coordination.activeEpochKey) await startTtrpgOpenEpochV1({ ...await envelope(input.sessionId, 'epoch'), viewerKey: input.viewerKey,
     triggerKind: input.purpose === 'intent' ? 'submit-action' : 'continue-host', rawInput: input.rawInput })
-  const request = { ...await envelope(input.sessionId, 'candidate'), scope: input.scope, viewerKey: input.viewerKey, rawInput: input.rawInput,
+  const command = await envelope(input.sessionId, 'candidate')
+  verifyTableCommandHead(command, authority)
+  const request = { ...command, scope: input.scope, viewerKey: input.viewerKey, rawInput: input.rawInput,
     maximumOutputTokens: Math.min(f.content.campaign.runtimePolicy.maximumOutputTokens,
       requireFixedBudgetValueV1(getAgentSkillV1(TTRPG_OPEN_MODEL_PURPOSES_V1[input.purpose === 'kp' ? 'kp-narration' : input.purpose].skillId).maxOutputTokens)),
     maximumCostUsd: input.maximumCostUsd, aiConfig: input.aiConfig, signal: input.signal }
-  if (input.purpose === 'kp') return generateTtrpgOpenKpCandidateV1(request)
+  if (input.purpose === 'kp') return generateTtrpgOpenKpCandidateV1({ ...request,
+    assertCurrentCommit: authority?.assertCurrent, onPrepared: authority?.onPrepared, assertDispatchAuthority: authority?.assertDispatch })
   if (input.purpose === 'companion') {
     const handoff = run.operations[run.operations.length - 1]?.handoff?.decision
     if (!handoff || handoff.kind !== 'companion-ready' || handoff.actorKey !== input.actorKey) throw new Error('当前没有交接给这名队友')
@@ -797,12 +806,33 @@ export async function clarifyTtrpgOpenTableCandidateV2(input: Parameters<typeof 
   await humanTable(input)
   return (await import('./runtime-commands')).clarifyTtrpgOpenIntentCandidateV2({ ...await envelope(input.sessionId,'clarify'),...input })
 }
-export async function acceptTtrpgOpenTableCandidateV1(input: TtrpgOpenTableInputV1 & { runId: number; requestKey: string; candidateHash: string; kind: 'intent' | 'kp'; clarificationHash?: string }) {
+export async function acceptTtrpgOpenTableCandidateV1(input: TtrpgOpenTableInputV1 & { runId: number; requestKey: string; candidateHash: string; kind: 'intent' | 'kp'; clarificationHash?: string }, authority?: TableHeadAuthority) {
+  if (authority && input.kind !== 'kp') throw new Error('该授权只可用于原生 KP 叙述候选')
   await humanTable(input)
   if (input.kind === 'intent') return startTtrpgOpenIntentCandidateOperationV1({ ...await envelope(input.sessionId, 'admit'), ...input, decision: 'start' })
   const candidate = await readTtrpgOpenKpCandidateV1(input)
   if (!candidate) throw new Error('叙述候选尚未保存完整')
-  return acceptTtrpgOpenKpNarrationV1({ ...await operationCommand({ ...input, operationKey: candidate.binding.operationKey }, 'narration'), ...input })
+  const command = await operationCommand({ ...input, operationKey: candidate.binding.operationKey }, 'narration')
+  verifyTableCommandHead(command, authority)
+  return acceptTtrpgOpenKpNarrationV1({ ...command, ...input, assertCurrentCommit: authority?.assertCurrent })
+}
+
+export async function readTtrpgOpenTableKpReceiptV1(input: TtrpgOpenTableInputV1 & { runId: number; requestKey: string }) {
+  const f = await humanTable(input)
+  const call = f.runtime.openRun?.coordination.calls.find(row => row.requestKey === input.requestKey && row.skillId === 'prose.ttrpg-open-kp'
+    && row.narrationBinding?.viewerKey === input.viewerKey)
+  if (!call?.narrationBinding) return undefined
+  const [owner] = await readTtrpgOpenModelCallRunsV1({ ...input, calls: [call] })
+  if (owner?.id !== input.runId || owner.contractHash !== call.runContractHash) return undefined
+  const narration = f.runtime.openRun?.narrations?.find(row => isTtrpgOpenModelNarrationReceiptV1(row) && row.requestKey === call.requestKey
+    && row.runContractHash === owner.contractHash && row.binding.viewerKey === input.viewerKey)
+  const candidate = call.status === 'succeeded' ? await readTtrpgOpenKpCandidateV1(input) : null
+  return { status: call.status, terminalReason: call.terminalReason ?? null, operationKey: call.narrationBinding.operationKey,
+    frozenPlanHash: call.narrationBinding.frozenPlanHash, candidate,
+    adopted: narration && isTtrpgOpenModelNarrationReceiptV1(narration) ? {
+      sequence: narration.sourceRef.sequence, candidateHash: narration.candidateHash, paragraphs: narration.narration.paragraphs.map(row => row.text),
+      reconciled: owner.status === 'completed',
+    } : null }
 }
 export async function confirmTtrpgOpenTableRiskV1(input: RiskDecisionInput, authority?: TableHeadAuthority) {
   if (input.decision === 'approve') {

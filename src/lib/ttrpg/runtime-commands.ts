@@ -1427,7 +1427,7 @@ async function openModelCallEnvelopeV1(input: TtrpgOpenModelCallCommandV1, step:
   const commandId = await ttrpgOpenScopedKeyV1(runtime.sessionKey, 'call', [input.requestKey, step]);
   const prior = await db.productRuntimeEvents.where('[sessionId+commandId]').equals([input.sessionId, commandId]).first();
   return { sessionId: input.sessionId, commandId, baseSequence: prior?.baseSequence ?? input.baseSequence,
-    baseStateHash: prior?.baseStateHash ?? input.baseStateHash };
+    baseStateHash: prior?.baseStateHash ?? input.baseStateHash, assertCurrentCommit: input.assertCurrentCommit };
 }
 
 async function openModelCallCallerV1(context: {

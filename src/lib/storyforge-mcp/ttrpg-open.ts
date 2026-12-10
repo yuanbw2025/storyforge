@@ -10,6 +10,7 @@ import {
   previewTtrpgOpenTableHumanNarrationV1, readTtrpgOpenTableHumanNarrationReceiptV1, recordTtrpgOpenTableHumanNarrationV1,
   readTtrpgOpenTableMessageReceiptV1, readTtrpgOpenTableRiskDecisionV1, readTtrpgOpenTableSettlementV1, readTtrpgOpenTableV1,
   readTtrpgOpenManualResumeV1, readTtrpgOpenTableStartV1, resumeTtrpgOpenManualActionV1, resumeTtrpgOpenTableV1, sendTtrpgOpenTableMessageV1, startTtrpgOpenTableV1,
+  acceptTtrpgOpenTableCandidateV1, readTtrpgOpenTableKpReceiptV1, requestTtrpgOpenTableCandidateV1,
 } from '../ttrpg/open-table-service'
 import { TtrpgOpenReadConflictV1 } from '../ttrpg/open-read-conflict'
 import { readTtrpgOpenPreviewEnabledV1 } from '../ttrpg/open-preview-preferences'
@@ -17,6 +18,8 @@ import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import type { ProductRuntimeSession } from '../types'
 import { canonicalStringify } from '../agent/run/hash'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
+import { assertMcpModelUnchanged, captureMcpModel, readMcpConfirmedModelConfig, type McpCapturedModel } from './model'
+import type { McpResult } from './receipts'
 
 type Owner = WorkspaceOwnershipResolution
 type TableRead = McpToolArguments['storyforge_ttrpg_open_table_read']
@@ -30,6 +33,8 @@ type ManualResume = McpToolArguments['storyforge_ttrpg_open_manual_resume']
 type RiskDecision = McpToolArguments['storyforge_ttrpg_open_risk_decide']
 type Settle = McpToolArguments['storyforge_ttrpg_open_settle']
 type Narrate = McpToolArguments['storyforge_ttrpg_open_host_narrate']
+type KpGenerate = McpToolArguments['storyforge_ttrpg_open_kp_generate']
+type KpAdopt = McpToolArguments['storyforge_ttrpg_open_kp_adopt']
 type Finish = McpToolArguments['storyforge_ttrpg_open_finish_turn']
 type Safety = McpToolArguments['storyforge_ttrpg_open_safety_change']
 type RiskIdentity = Pick<RiskDecision, 'operationKey' | 'actorKey' | 'riskHash' | 'decision'>
@@ -42,7 +47,7 @@ export type TtrpgOpenReview = {
   name: string
   viewerKey: string
   baseSequence: number
-  part: 'table' | 'claim-seat' | 'start' | 'discussion' | 'send' | 'manual-catalog' | 'manual-propose' | 'manual-resume' | 'risk-decision' | 'settle' | 'host-narration' | 'finish-turn' | 'safety'
+  part: 'table' | 'claim-seat' | 'start' | 'discussion' | 'send' | 'manual-catalog' | 'manual-propose' | 'manual-resume' | 'risk-decision' | 'settle' | 'host-narration' | 'kp-generate' | 'kp-adopt' | 'finish-turn' | 'safety'
   count?: number
   text?: string
   audience?: string
@@ -58,7 +63,10 @@ export type TtrpgOpenReview = {
   pendingOpenings?: number
   openingResume?: boolean
   humanSeatRevisions?: Awaited<ReturnType<typeof readTtrpgOpenTableStartV1>>['humanSeatRevisions']
+  kp?: { operationKey: string; maximumCostUsd?: number; candidateHash?: string }
 }
+
+export type McpTtrpgKpOperation = { runId: number; requestKey: string; operationKey: string; frozenPlanHash: string; adoptingHash?: string }
 
 async function nativeRead<T>(read: () => Promise<T>) {
   try {
@@ -190,6 +198,113 @@ export async function readMcpTtrpgOpenTable(owner: Owner, input: TableRead) {
   const projection = await nativeRead(() => readTtrpgOpenTableV1(nativeInput))
   await assertOpenViewCurrent(input, projection.sequence)
   return { review, projection, operation: projection.player?.operation }
+}
+
+async function readMcpTtrpgKpTarget(owner: Owner, input: KpGenerate | KpAdopt) {
+  const { lobby, seat, nativeInput } = await readSeat(owner, { ...input, role: 'player' })
+  const table = await nativeRead(() => readTtrpgOpenTableV1(nativeInput))
+  await assertOpenViewCurrent({ ...input, role: 'player' }, table.sequence)
+  const player = table.player
+  if (table.safetyStatus !== 'active' || !player?.canRequestKp || !player.hostingAllowed) throw mcpUnavailable()
+  const op = player.operation
+  if (!op || op.operationKey !== input.operationKey || op.frozenPlanHash !== input.frozenPlanHash
+    || op.nextStepKey !== 'narration' || op.narrationRecorded) throw changed()
+  const review = { title: lobby.title, role: seat.role, name: seat.name, viewerKey: seat.viewerKey, baseSequence: input.baseSequence }
+  return { nativeInput, review, player }
+}
+
+export async function previewMcpTtrpgKpGenerate(owner: Owner, input: KpGenerate) {
+  const { nativeInput, review: base, player } = await readMcpTtrpgKpTarget(owner, input)
+  if (player.blockedByModel || player.remainingCalls <= 0 || player.candidates.some(candidate =>
+    candidate.schema === 'storyforge.ttrpg-open-kp-candidate' && candidate.binding.operationKey === input.operationKey)) throw changed()
+  const model = await captureMcpModel('runtime.ttrpg-open.kp', owner.scope.projectId)
+  if (model.provider === 'poe') throw mcpUnavailable()
+  const config = await readMcpConfirmedModelConfig([model], 'Configure the native tabletop KP model in StoryForge.')
+  const review: TtrpgOpenReview = { ...base, part: 'kp-generate', kp: { operationKey: input.operationKey, maximumCostUsd: input.maximumCostUsd } }
+  return { model, config, nativeInput, review }
+}
+
+export async function previewMcpTtrpgKpAdopt(owner: Owner, input: KpAdopt) {
+  const { nativeInput, review: base, player } = await readMcpTtrpgKpTarget(owner, input)
+  const original = await nativeRead(() => readTtrpgOpenTableKpReceiptV1({ ...nativeInput, runId: input.runId, requestKey: input.nativeRequestKey }))
+  if (!original) throw changed()
+  const candidate = original.candidate
+  if (!candidate?.narration || !['ready', 'usable-with-warnings'].includes(candidate.artifact.status) || original.adopted
+    || original.operationKey !== input.operationKey || original.frozenPlanHash !== input.frozenPlanHash
+    || candidate.candidateHash !== input.candidateHash || !player.candidates.some(row => row.candidateHash === candidate.candidateHash)) throw changed()
+  const review: TtrpgOpenReview = { ...base, part: 'kp-adopt', text: candidate.narration.paragraphs.map(row => row.text).join('\n\n'),
+    kp: { operationKey: input.operationKey, candidateHash: input.candidateHash } }
+  return { nativeInput, review }
+}
+
+export async function recoverMcpTtrpgKp(owner: Owner, sessionId: number, viewerKey: string, binding: McpTtrpgKpOperation): Promise<McpResult | undefined> {
+  const lobby = await listMcpTtrpgOpenSeats(owner, sessionId)
+  if (!lobby.seats.some(seat => seat.role === 'player' && seat.human && seat.claimed && seat.viewerKey === viewerKey)) throw mcpUnavailable()
+  const native = await nativeRead(() => readTtrpgOpenTableKpReceiptV1({ scope: owner.scope, sessionId, viewerKey,
+    runId: binding.runId, requestKey: binding.requestKey }))
+  if (!native || native.operationKey !== binding.operationKey || native.frozenPlanHash !== binding.frozenPlanHash) return undefined
+  const original = { sessionId, runId: binding.runId, nativeRequestKey: binding.requestKey, operationKey: native.operationKey, frozenPlanHash: native.frozenPlanHash }
+  if (binding.adoptingHash) {
+    if (native.adopted?.candidateHash !== binding.adoptingHash) return undefined
+    return { state: native.adopted.reconciled ? 'committed' : 'needs_verification', result: { ...original, ...native.adopted } }
+  }
+  const candidate = native.candidate && { candidateHash: native.candidate.candidateHash, rawResponseHash: native.candidate.rawResponseHash,
+    status: native.candidate.artifact.status, paragraphs: native.candidate.narration?.paragraphs.map(row => row.text) ?? [] }
+  if (candidate || native.adopted) return { state: 'committed', result: { ...original, candidate, adopted: native.adopted } }
+  return { state: native.status === 'failed' ? 'failed' : 'needs_verification', result: { ...original, nativeStatus: native.status, reason: native.terminalReason } }
+}
+
+export async function generateMcpTtrpgKp(owner: Owner, auth: McpAuthorization, input: KpGenerate, approved: TtrpgOpenReview,
+  model: McpCapturedModel | undefined, bind: (proof: McpTtrpgKpOperation) => Promise<void>): Promise<McpResult> {
+  const prepared = await previewMcpTtrpgKpGenerate(owner, input)
+  if (canonicalStringify(prepared.review) !== canonicalStringify(approved) || prepared.model.hash !== model?.hash) throw changed()
+  const assertDispatch = async () => { await readAuthorizedWorkspace(auth); await assertMcpModelUnchanged(model) }
+  const assertTableAuthority = tabletopCommitAuthority(owner, auth, input.sessionId)
+  let binding: McpTtrpgKpOperation | undefined
+  try {
+    await requestTtrpgOpenTableCandidateV1({ ...prepared.nativeInput, purpose: 'kp', rawInput: '根据已知情况继续当前行动。',
+      aiConfig: prepared.config, maximumCostUsd: input.maximumCostUsd, signal: auth.signal }, {
+      expectedHead: { sequence: input.baseSequence, stateHash: input.baseStateHash }, assertDispatch,
+      assertCurrent: async session => { await assertTableAuthority(session); await assertMcpModelUnchanged(model) },
+      onPrepared: async locator => {
+        const original = { ...locator, operationKey: input.operationKey, frozenPlanHash: input.frozenPlanHash }
+        await bind(original)
+        binding = original
+      },
+    })
+  } catch (error) {
+    if (binding) {
+      const recovered = await recoverMcpTtrpgKp(await readAuthorizedWorkspace(auth), input.sessionId, input.viewerKey, binding)
+      if (recovered) return recovered
+    }
+    if (error instanceof TtrpgOpenReadConflictV1) throw changed()
+    throw error
+  }
+  const recovered = binding && await recoverMcpTtrpgKp(await readAuthorizedWorkspace(auth), input.sessionId, input.viewerKey, binding)
+  if (!recovered) throw new Error('The original KP narration request could not be verified.')
+  return recovered
+}
+
+export async function adoptMcpTtrpgKp(owner: Owner, auth: McpAuthorization, input: KpAdopt, approved: TtrpgOpenReview,
+  bind: (proof: McpTtrpgKpOperation) => Promise<void>): Promise<McpResult> {
+  const prepared = await previewMcpTtrpgKpAdopt(owner, input)
+  if (canonicalStringify(prepared.review) !== canonicalStringify(approved)) throw changed()
+  const binding = { runId: input.runId, requestKey: input.nativeRequestKey, operationKey: input.operationKey,
+    frozenPlanHash: input.frozenPlanHash, adoptingHash: input.candidateHash }
+  await bind(binding)
+  try {
+    await acceptTtrpgOpenTableCandidateV1({ ...prepared.nativeInput, kind: 'kp', runId: input.runId, requestKey: input.nativeRequestKey,
+      candidateHash: input.candidateHash }, { expectedHead: { sequence: input.baseSequence, stateHash: input.baseStateHash },
+      assertCurrent: tabletopCommitAuthority(owner, auth, input.sessionId) })
+  } catch (error) {
+    const recovered = await recoverMcpTtrpgKp(await readAuthorizedWorkspace(auth), input.sessionId, input.viewerKey, binding)
+    if (recovered) return recovered
+    if (error instanceof TtrpgOpenReadConflictV1) throw changed()
+    throw error
+  }
+  const recovered = await recoverMcpTtrpgKp(await readAuthorizedWorkspace(auth), input.sessionId, input.viewerKey, binding)
+  if (!recovered) throw new Error('The adopted KP narration could not be verified.')
+  return recovered
 }
 
 export async function readMcpTtrpgOpenDiscussion(owner: Owner, input: DiscussionRead) {

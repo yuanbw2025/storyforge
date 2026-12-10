@@ -708,6 +708,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_ttrpg_open_risk_decide: '以本人席位确认或拒绝跑团风险',
   storyforge_ttrpg_open_settle: '按当前原生规则继续结算跑团行动',
   storyforge_ttrpg_open_host_narrate: '核对真人主持叙述与实际听众',
+  storyforge_ttrpg_open_kp_generate: '确认由 AI KP 起草本次行动的叙述',
+  storyforge_ttrpg_open_kp_adopt: '核对并采用本次 AI KP 叙述',
   storyforge_ttrpg_open_finish_turn: '结束当前跑团轮次的原生授权',
   storyforge_ttrpg_open_safety_change: '确认跑团安全暂停或恢复及原因',
   storyforge_world_map_generate: '生成世界地图候选',
@@ -3077,6 +3079,8 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
               ? (zh ? '继续已确认的开局' : 'Continue the confirmed opening')
               : (zh ? '全体真人已分别确认，确认开局约定并开始冒险' : 'Every human seat has consented. Confirm the agreement and start the adventure'))
           : approval.ttrpgOpen.part === 'host-narration' ? (zh ? '记入主持叙述' : 'Record human host narration')
+          : approval.ttrpgOpen.part === 'kp-generate' ? (zh ? '由 AI KP 起草本次行动的叙述' : 'Ask the AI game master for a narration candidate')
+          : approval.ttrpgOpen.part === 'kp-adopt' ? (zh ? '将此叙述记入实际跑团存档' : 'Record this narration in the tabletop save')
             : approval.ttrpgOpen.part === 'finish-turn' ? (zh ? '结束本人开启的轮次' : 'Close the window opened by this seat')
               : approval.ttrpgOpen.part === 'safety' ? (approval.ttrpgOpen.safetyStatus === 'paused'
                 ? (zh ? '安全暂停冒险' : 'Pause play for safety') : (zh ? '恢复冒险' : 'Resume play'))
@@ -3090,6 +3094,11 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         {approval.ttrpgOpen.count !== undefined && ' · ' + approval.ttrpgOpen.count}</p>
       {approval.ttrpgOpen.question && <blockquote className="whitespace-pre-wrap">{approval.ttrpgOpen.question}</blockquote>}
       {approval.ttrpgOpen.text && <p className="whitespace-pre-wrap">{approval.ttrpgOpen.text}</p>}
+      {approval.ttrpgOpen.kp && <div>
+        <p>{zh ? '行动' : 'Action'} · <code>{approval.ttrpgOpen.kp.operationKey}</code></p>
+        {approval.ttrpgOpen.kp.maximumCostUsd !== undefined && <p>{zh ? '本次保留费用上限' : 'Reserved cost limit'} · USD {approval.ttrpgOpen.kp.maximumCostUsd}</p>}
+        {approval.ttrpgOpen.kp.candidateHash && <code className="text-xs">{approval.ttrpgOpen.kp.candidateHash}</code>}
+      </div>}
       {approval.ttrpgOpen.agreement && <div className="max-h-60 space-y-1 overflow-auto">
         <p>{approval.ttrpgOpen.agreement.premise}</p>
         <ul className="list-disc pl-5">{approval.ttrpgOpen.agreement.consentChecklist.map((item, index) => <li key={index}>{item}</li>)}</ul>

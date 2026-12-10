@@ -26596,6 +26596,95 @@ test('MCP discloses an open tabletop projection and discussion only for the appr
   finally { await outsider.close() }
 })
 
+test('MCP creates and separately adopts the exact native open-table AI KP narration', async ({ page }) => {
+  test.setTimeout(105_000)
+  await page.addInitScript(() => localStorage.setItem('storyforge:ttrpg:open-preview:v1', '1'))
+  await openHome(page)
+  const aiConfig = { provider: 'custom' as const, model: 'gpt-4o', baseUrl: 'https://mcp-tabletop-kp.invalid/v1', apiKey: 'isolated-fixture' }
+  await installBrowserServiceCapacityFixtureV1(page, aiConfig, 64000)
+  const paragraph = '你们看清了本次行动留下的结果。'
+  const original = JSON.stringify({ paragraphs: [{ text: paragraph, sourceKeys: ['action.receipt'] }] })
+  let sends = 0
+  await page.route(aiConfig.baseUrl + '/chat/completions', async route => {
+    sends++
+    await route.fulfill({ json: { choices: [{ message: { role: 'assistant', content: original }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 811, completion_tokens: 31, total_tokens: 842 } } })
+  })
+  const fixture = await page.evaluate(async config => {
+    const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+    const { setupChecksFixtureV1 } = await load<typeof import('../helpers/open-ttrpg-checks')>('/storyforge/tests/helpers/open-ttrpg-checks.ts')
+    const { resumeTtrpgOpenPlayV1 } = await load<typeof import('../../src/lib/ttrpg/runtime-api')>('/storyforge/src/lib/ttrpg/runtime-api.ts')
+    const { useAIConfigStore } = await load<typeof import('../../src/stores/ai-config')>('/storyforge/src/stores/ai-config.ts')
+    const { command, f } = await setupChecksFixtureV1({ ai: true })
+    if ((await resumeTtrpgOpenPlayV1(command)).status !== 'awaiting-narration') throw Error('Fixture did not reach native KP narration.')
+    useAIConfigStore.getState().setConfig(config)
+    return { projectId: f.scope.projectId, sessionId: command.sessionId, viewerKey: command.viewerKey,
+      operationKey: command.operationKey, frozenPlanHash: command.frozenPlanHash }
+  }, aiConfig)
+  await page.goto(`./home/settings?project=${fixture.projectId}`)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const confirm = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const target = async () => {
+    const { projectId: _projectId, ...identity } = fixture
+    const lobby = await invoke(client, 'ttrpg_open_table_catalog', { sessionId: fixture.sessionId })
+    expect(lobby.state, JSON.stringify(lobby)).toBe('available')
+    return { ...identity, baseSequence: lobby.result?.baseSequence, baseStateHash: lobby.result?.baseStateHash }
+  }
+  try {
+    const initial = await target()
+    expect((await invoke(client, 'ttrpg_open_kp_generate', { ...initial, viewerKey: 'viewer.outside', maximumCostUsd: 0.1,
+      requestKey: 'refuse-nonparticipating-kp-viewer' })).state).toBe('not_available')
+    const setModel = async (model: string) => page.evaluate(async model => {
+      const path = '/storyforge/src/stores/ai-config.ts'
+      const { useAIConfigStore } = await import(path) as typeof import('../../src/stores/ai-config')
+      useAIConfigStore.getState().setConfig({ model })
+    }, model)
+    const outdated = await invoke(client, 'ttrpg_open_kp_generate', { ...initial, maximumCostUsd: 0.1, requestKey: 'kp-approval-with-expired-model' })
+    expect(outdated.state, JSON.stringify(outdated)).toBe('awaiting_author')
+    await setModel('gpt-4o-mini')
+    await confirm()
+    await waitForOperation(client, outdated.operationId!, 'conflict')
+    expect(sends).toBe(0)
+    await setModel(aiConfig.model)
+    const pending = await invoke(client, 'ttrpg_open_kp_generate', { ...initial, maximumCostUsd: 0.1, requestKey: 'generate-original-tabletop-kp' })
+    expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+    await expect(dialog).toContainText('gpt-4o')
+    await expect(dialog).toContainText('USD 0.1')
+    expect(sends).toBe(0)
+    await confirm()
+    const generated = await waitForOperation(client, pending.operationId!, 'committed')
+    expect(generated.result).toMatchObject({ sessionId: fixture.sessionId, operationKey: fixture.operationKey, frozenPlanHash: fixture.frozenPlanHash,
+      candidate: { status: expect.stringMatching(/^(ready|usable-with-warnings)$/), paragraphs: [paragraph],
+        rawResponseHash: createHash('sha256').update(original).digest('hex') }, adopted: null })
+    expect(sends).toBe(1)
+    await simulateMcpReplyLoss(page, pending.operationId!)
+    expect((await waitForOperation(client, pending.operationId!, 'committed')).result).toEqual(generated.result)
+    const { runId, nativeRequestKey, candidate } = generated.result as { runId: number; nativeRequestKey: string; candidate: { candidateHash: string } }
+    expect((await invoke(client, 'ttrpg_open_kp_generate', { ...initial, maximumCostUsd: 0.1, requestKey: 'reject-kp-generation-with-stale-head' })).state).toBe('conflict')
+    const current = await target()
+    expect((await invoke(client, 'ttrpg_open_kp_adopt', { ...current, runId, nativeRequestKey, candidateHash: '0'.repeat(64),
+      requestKey: 'reject-kp-adoption-with-wrong-hash' })).state).toBe('conflict')
+    const adoption = await invoke(client, 'ttrpg_open_kp_adopt', { ...current, runId, nativeRequestKey, candidateHash: candidate.candidateHash,
+      requestKey: 'adopt-original-tabletop-kp-narration' })
+    expect(adoption.state, JSON.stringify(adoption)).toBe('awaiting_author')
+    await expect(dialog).toContainText(paragraph)
+    await confirm()
+    const adopted = await waitForOperation(client, adoption.operationId!, 'committed')
+    expect(adopted.result).toMatchObject({ runId, nativeRequestKey, candidateHash: candidate.candidateHash, paragraphs: [paragraph], reconciled: true })
+    await simulateMcpReplyLoss(page, adoption.operationId!)
+    expect((await waitForOperation(client, adoption.operationId!, 'committed')).result).toEqual(adopted.result)
+    const actual = await page.evaluate(async sessionId => {
+      const runtimePath = '/storyforge/src/lib/product/runtime-core.ts'
+      const { readProductRuntimeState } = await import(runtimePath) as typeof import('../../src/lib/product/runtime-core')
+      return (await readProductRuntimeState(sessionId)).ttrpg
+    }, fixture.sessionId)
+    expect(actual).toMatchObject({ openRun: { narrations: [{ candidateHash: candidate.candidateHash, requestKey: nativeRequestKey,
+      narration: { paragraphs: [{ text: paragraph }] } }] } })
+    expect(sends).toBe(1)
+  } finally { await client.close() }
+})
+
 test('MCP settles an authorized open tabletop check and resumes its original dice result after interruption', async ({ page }) => {
   test.setTimeout(150_000)
   await page.addInitScript(() => localStorage.setItem('storyforge:ttrpg:open-preview:v1', '1'))
