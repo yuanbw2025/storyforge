@@ -1,7 +1,10 @@
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { prepareAvgAssemblyBriefV1, startAvgAssemblyV1 } from '../avg/assembly-service'
+import { avgVoiceProductionEnabledV3 } from '../avg/assembly-contract'
+import { avgAudioProcessingExecutionReadyV1 } from '../avg/audio-production-brief'
 import { parseAvgAuthorWorkspaceV1 } from '../avg/author-workspace-contract'
 import { avgSoundProductionExecutionReadyV1 } from '../avg/sound-production-brief'
+import { readAvgVoiceDraftV1 } from '../avg/voice-draft-contract'
 import { avgVisualPlanningExecutionReadyV4 } from '../avg/visual-planning-brief'
 import { parseAvgVisualPlanningScopeV1 } from '../avg/visual-planning-contract'
 import { parseAvgVisualPlanningScopeV2 } from '../avg/visual-planning-contract-v2'
@@ -35,7 +38,13 @@ export async function previewMcpAvgAssemblyPreparation(owner: Owner, input: Prep
   if ((soundDraft || workspace.soundLocalRepair) && !avgSoundProductionExecutionReadyV1()) {
     throw new McpActionError('not_available', 'Formal AVG sound production is disabled in this application build. The saved requirements are available in the workbench.')
   }
-  return { ...current, visualPlanning, review: { ...current.review, soundDraft, assembly: { scenes: workspace.systemPlan.scenes.map(scene => scene.title),
+  if ((workspace.voiceProduction || workspace.voiceLocalRepair) && !avgVoiceProductionEnabledV3()
+    || workspace.voiceProcessing && !avgAudioProcessingExecutionReadyV1()) {
+    throw new McpActionError('not_available', 'The saved AVG voice requirements need a build with the corresponding voice or audio processing enabled.')
+  }
+  const voiceDraft: AvgAuthoringConsent['voiceDraft'] = workspace.voiceProduction ? { change: 'requirements',
+    requirements: readAvgVoiceDraftV1(workspace.voiceProduction).voice, processing: workspace.voiceProcessing } : undefined
+  return { ...current, visualPlanning, review: { ...current.review, soundDraft, voiceDraft, assembly: { scenes: workspace.systemPlan.scenes.map(scene => scene.title),
     sourceHash: current.summary.worldReleaseHash, editorHash: current.summary.editorHash, productionId: current.draft.productionId, visualPlanning } } }
 }
 

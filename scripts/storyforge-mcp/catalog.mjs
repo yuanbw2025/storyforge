@@ -680,6 +680,24 @@ const motionRelease = { productionRevision: id, episodeNumbers: z.array(motionEp
   providers: z.array(motionProvider).min(1).max(4), tier: z.enum(['prompt-only', 'reference-ready']), label: z.string().trim().min(1).max(200).optional() }
 const offset = z.number().int().min(0).max(Number.MAX_SAFE_INTEGER).optional()
 const avgMediaCandidate = z.strictObject({ artifactKey: z.string().min(1).max(240), version: id, contentHash: hash })
+const avgVoiceKey = z.string().max(200).regex(/^[A-Za-z0-9][A-Za-z0-9._:-]*$/)
+const avgVoiceRevision = z.number().int().min(1).max(1_000_000)
+const avgVoiceSpeed = z.number().min(0.5).max(2)
+const avgVoiceSelection = z.strictObject({
+  requirementKey: avgVoiceKey, assetKey: avgVoiceKey, sceneKey: avgVoiceKey, lineKey: avgVoiceKey, presetKey: avgVoiceKey,
+  presetRevision: avgVoiceRevision, voiceId: z.string().min(1).max(200), maximumDurationMs: z.number().int().min(1_000).max(120_000),
+  rightsDeclaration: z.string().min(1).max(4_000), rightsReference: z.string().min(1).max(2_000),
+  performance: z.strictObject({ revision: avgVoiceRevision, intent: z.string().min(1).max(2_000),
+    pronunciations: z.array(z.strictObject({ phrase: z.string().min(1).max(200), reading: z.string().min(1).max(500) })).max(32),
+    instructions: z.string().min(1).max(4_000).nullable(), speed: avgVoiceSpeed.nullable() }),
+})
+const avgVoiceProfile = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('local') }),
+  z.strictObject({ kind: z.literal('compatible'), model: z.string().min(1).max(200),
+    maximumInputCharacters: z.number().int().min(1).max(4_096), supportsInstructions: z.boolean(),
+    maximumInstructionsCharacters: z.number().int().min(0).max(4_096),
+    speedRange: z.strictObject({ minimum: avgVoiceSpeed, maximum: avgVoiceSpeed }).nullable() }),
+])
 const workshopCatalogQuery = { query: z.string().max(500).optional(), kind: z.enum(['feature', 'content', 'bundle']).optional(), offset }
 const workshopCatalogAddress = z.string().trim().min(1).max(2048)
 const workshopPluginId = z.string().max(120).regex(/^[a-z][a-z0-9-]*(?:\.[a-z][a-z0-9-]*)+$/)
@@ -3219,6 +3237,16 @@ const registry = Object.freeze({
     'Ask the author to confirm sound cues, source restrictions or local processing for the saved AVG draft. Saving requirements alone does not start production.',
     { requestKey, expectedRevision: hash, change: z.discriminatedUnion('kind', [
       z.strictObject({ kind: z.literal('requirements'), templates: z.array(z.record(z.string(), z.json())).min(1).max(8) }),
+      z.strictObject({ kind: z.literal('processing'), plan: z.record(z.string(), z.json()).nullable() }),
+      z.strictObject({ kind: z.literal('clear') }),
+    ]) }, { destructiveHint: false }),
+  storyforge_avg_authoring_voice_get: tool(workspace, 'List saved AVG dialogue voice requirements and editing choices',
+    'Read exact saved script line identifiers, available voice presets and the native draft revision. Use the separate editor disclosure to read original dialogue text.',
+    {}, { readOnlyHint: true }),
+  storyforge_avg_authoring_voice_change: tool(author, 'Save or clear native AVG dialogue voice requirements',
+    'Ask the author to confirm the exact native dialogue, voice preset, usage rights and optional local volume processing. Start production separately.',
+    { requestKey, expectedRevision: hash, change: z.discriminatedUnion('kind', [
+      z.strictObject({ kind: z.literal('requirements'), profile: avgVoiceProfile, rows: z.array(avgVoiceSelection).min(1).max(8) }),
       z.strictObject({ kind: z.literal('processing'), plan: z.record(z.string(), z.json()).nullable() }),
       z.strictObject({ kind: z.literal('clear') }),
     ]) }, { destructiveHint: false }),

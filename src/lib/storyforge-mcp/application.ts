@@ -2229,6 +2229,11 @@ export class McpApplication {
           result = { state: 'available', result: await readMcpAvgSoundDraft(owner!) }
           break
         }
+        case 'storyforge_avg_authoring_voice_get': {
+          const { readMcpAvgVoiceDraft } = await import('./avg-authoring')
+          result = { state: 'available', result: await readMcpAvgVoiceDraft(owner!) }
+          break
+        }
         case 'storyforge_avg_authoring_media_list': {
           const { listMcpAvgAuthorMedia } = await import('./avg-authoring-media')
           result = { state: 'available', result: await listMcpAvgAuthorMedia(owner!, command.args.beforeId) }
@@ -3984,7 +3989,8 @@ export class McpApplication {
       if (native) return { state: 'committed', operationId: row.id, result: native }
     }
     if ((row.name === 'storyforge_avg_authoring_save' || row.name === 'storyforge_avg_authoring_world_select'
-      || row.name === 'storyforge_avg_authoring_editor_save' || row.name === 'storyforge_avg_authoring_sound_change') &&
+      || row.name === 'storyforge_avg_authoring_editor_save' || row.name === 'storyforge_avg_authoring_sound_change'
+      || row.name === 'storyforge_avg_authoring_voice_change') &&
       ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
       const { recoverMcpAvgDraftChange } = await import('./avg-authoring')
       const native = await recoverMcpAvgDraftChange(await readAuthorizedWorkspace(this.auth), row.id)
@@ -6695,6 +6701,10 @@ export class McpApplication {
       const { previewMcpAvgSoundDraft } = await import('./avg-authoring')
       pending.avgAuthoring = (await previewMcpAvgSoundDraft(await readAuthorizedWorkspace(this.auth), command.args)).review
     }
+    if (command.name === 'storyforge_avg_authoring_voice_change') {
+      const { previewMcpAvgVoiceDraft } = await import('./avg-authoring')
+      pending.avgAuthoring = (await previewMcpAvgVoiceDraft(await readAuthorizedWorkspace(this.auth), command.args)).review
+    }
     if (command.name === 'storyforge_avg_authoring_assembly_prepare') {
       const { previewMcpAvgAssemblyPreparation } = await import('./avg-assembly')
       pending.avgAuthoring = (await previewMcpAvgAssemblyPreparation(await readAuthorizedWorkspace(this.auth), command.args)).review
@@ -8137,6 +8147,7 @@ export class McpApplication {
         || command.name === 'storyforge_product_runtime_create' || command.name === 'storyforge_town_player_action'
         || command.name === 'storyforge_avg_authoring_save' || command.name === 'storyforge_avg_authoring_world_select'
         || command.name === 'storyforge_avg_authoring_editor_save' || command.name === 'storyforge_avg_authoring_sound_change'
+        || command.name === 'storyforge_avg_authoring_voice_change'
         || command.name === 'storyforge_avg_authoring_assembly_prepare'
         || command.name === 'storyforge_avg_authoring_assembly_start'
         || command.name === 'storyforge_avg_authoring_assembly_input_stage' || command.name === 'storyforge_avg_authoring_media_candidate_stage'
@@ -10827,6 +10838,12 @@ export class McpApplication {
       const hash = pending.avgAuthoring?.soundDraft?.confirmationHash
       if (!hash) throw mcpUnavailable()
       return { state: 'committed', result: await saveMcpAvgSoundDraft(owner, this.auth, command.args, row.id, hash) }
+    }
+    if (command.name === 'storyforge_avg_authoring_voice_change') {
+      const { saveMcpAvgVoiceDraft } = await import('./avg-authoring')
+      const hash = pending.avgAuthoring?.voiceDraft?.confirmationHash
+      if (!hash) throw mcpUnavailable()
+      return { state: 'committed', result: await saveMcpAvgVoiceDraft(owner, this.auth, command.args, row.id, hash) }
     }
     if (command.name === 'storyforge_avg_authoring_media_import') {
       if (file?.kind !== 'avg-author-media') throw mcpUnavailable()

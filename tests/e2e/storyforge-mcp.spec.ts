@@ -21979,6 +21979,81 @@ test('MCP saves native AVG sound cues and processing without enabling generation
   } finally { await client.close() }
 })
 
+test('MCP saves and clears the exact native AVG voice draft without dispatching speech', async ({ page }) => {
+  test.skip(process.env.VITE_STORYFORGE_AVG_MEDIA_PRODUCTION !== '1' || process.env.VITE_STORYFORGE_AVG_AUDIO_PROCESSING !== '1'
+    || process.env.VITE_STORYFORGE_AVG_VOICE_PRODUCTION === '1', 'Use the native voice draft editor with speech dispatch closed.')
+  test.setTimeout(90_000)
+  await openHome(page)
+  let providerCalls = 0
+  await page.route(/chat\/completions|audio\/speech|127\.0\.0\.1:529[78]/, route => { providerCalls++; return route.abort() })
+  const fixture = await page.evaluate(async () => {
+    const draftPath = '/storyforge/src/lib/avg/draft-service.ts', editorPath = '/storyforge/src/lib/avg/editor-service.ts'
+    const presetPath = '/storyforge/src/lib/avg/authoring-presets.ts', worldPath = '/storyforge/src/lib/world-engine/mist-harbor-preset.ts'
+    const { createAvgDraftV1, selectAvgWorldV1 } = await import(draftPath) as typeof import('../../src/lib/avg/draft-service')
+    const { saveAvgAuthorWorkspaceV1 } = await import(editorPath) as typeof import('../../src/lib/avg/editor-service')
+    const { createAvgAuthoringPresetV1 } = await import(presetPath) as typeof import('../../src/lib/avg/authoring-presets')
+    const { createMistHarborWorld } = await import(worldPath) as typeof import('../../src/lib/world-engine/mist-harbor-preset')
+    const owner = await createAvgDraftV1('AVG 配音准确台词检查')
+    const world = await createMistHarborWorld()
+    const selected = await selectAvgWorldV1(owner.scope, 0, world.worldReleaseId)
+    const workspace = createAvgAuthoringPresetV1('linear')
+    const [script] = workspace.scripts
+    const [{ lineKey, text, speakerKey }] = script.lines
+    await saveAvgAuthorWorkspaceV1(owner.scope, selected.revision, workspace)
+    return { scope: owner.scope, line: { sceneKey: script.sceneKey, lineKey, text, speakerKey } }
+  })
+  await page.goto(`./home/settings?project=${fixture.scope.projectId}`)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const read = () => invoke(client, 'avg_authoring_voice_get')
+  const change = (requestKey: string, current: ToolResponse, value: object) => invoke(client, 'avg_authoring_voice_change', {
+    requestKey, expectedRevision: current.result?.expectedRevision, change: value,
+  })
+  const approve = async (pending: ToolResponse, detail: string) => {
+    expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+    await expect(dialog).toContainText(detail)
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    return waitForOperation(client, pending.operationId!, 'committed')
+  }
+  try {
+    const base = await read()
+    expect(base.result).toMatchObject({ available: true, productionEnabled: false, processingAvailable: true, requirements: [], processing: [] })
+    const { text, speakerKey, ...selection } = fixture.line
+    expect(base.result?.lines).toContainEqual({ ...selection, speakerKey })
+    expect(JSON.stringify(base.result)).not.toContain(text)
+    const row = { ...selection, requirementKey: 'voice.exact-mcp-line', assetKey: 'voice.asset.exact-mcp-line', presetKey: 'voice.preset.serena',
+      voiceId: 'Serena', presetRevision: 1, maximumDurationMs: 9000,
+      rightsDeclaration: '核对 Qwen 固定音色条款', rightsReference: (base.result?.profiles as { local: { rightsReference: string } }).local.rightsReference,
+      performance: { revision: 1, intent: 'natural-reading', pronunciations: [], instructions: '保持自然语气', speed: null } }
+    const request = { kind: 'requirements', profile: { kind: 'local' }, rows: [row] }
+    expect((await change('avg-mcp-voice-forged-line', base, { ...request, rows: [{ ...row, lineKey: 'other.work.line' }] })).state).toBe('invalid_input')
+    expect((await change('avg-mcp-voice-forged-text', base, { ...request, rows: [{ ...row, text: '不属于正式台词' }] })).state).toBe('invalid_input')
+    const pending = await change('avg-mcp-confirm-native-voice', base, request)
+    expect((await read()).result?.requirements).toEqual([])
+    await expect(dialog).toContainText(row.rightsDeclaration)
+    const saved = await approve(pending, text)
+    const current = await read()
+    expect(current.result).toMatchObject({ expectedRevision: saved.result?.expectedRevision, requirements: [{ ...selection, requirementKey: row.requirementKey }] })
+    const plan = { schema: 'storyforge.avg.audio-production-processing-plan', version: 1,
+      entries: [{ domain: 'voice', requirementKey: row.requirementKey, recipe: { schema: 'storyforge.avg.audio-processing-recipe', version: 1,
+        gainMilliDb: -1900, maximumDurationMs: 9000, sampleRatePolicy: 'preserve', channelPolicy: 'preserve', timelinePolicy: 'preserve',
+        overflowPolicy: 'reject', declaration: '原话完整保留，调整此句的音量' } }] }
+    const processed = await approve(await change('avg-mcp-confirm-voice-volume', current, { kind: 'processing', plan }), plan.entries[0].recipe.declaration)
+    await simulateMcpReplyLoss(page, processed.operationId!)
+    expect((await waitForOperation(client, processed.operationId!, 'committed')).result).toEqual(processed.result)
+    const prepared = await read()
+    expect(prepared.result?.processing).toEqual([row.requirementKey])
+    expect((await change('avg-mcp-voice-stale-clear', current, { kind: 'clear' })).state).toBe('conflict')
+    expect((await invoke(client, 'avg_authoring_assembly_prepare', { requestKey: 'avg-voice-dispatch-is-closed',
+      expectedRevision: prepared.result?.expectedRevision })).state).toBe('not_available')
+    await approve(await change('avg-mcp-clear-voice-draft', prepared, { kind: 'clear' }), text)
+    const cleared = await read()
+    expect(cleared.result).toMatchObject({ requirements: [], processing: [] })
+    expect(cleared.result?.lines).toContainEqual({ ...selection, speakerKey })
+    expect(providerCalls).toBe(0)
+  } finally { await client.close() }
+})
+
 test('MCP requires native audio playback before saving an AVG sound assessment', async ({ page }) => {
   test.skip(process.env.VITE_STORYFORGE_AVG_SOUND_PRODUCTION !== '1' || process.env.VITE_STORYFORGE_AVG_SOUND_PREPARATION !== '1', 'Use the native experimental AVG sound workbench.')
   test.setTimeout(110_000)

@@ -567,6 +567,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_avg_authoring_editor_read: '披露 AVG 工作台的原始配置',
   storyforge_avg_authoring_editor_save: '保存此 AVG 规则、对白和演出草稿',
   storyforge_avg_authoring_sound_change: '核对此 AVG 声音需求和加工设置',
+  storyforge_avg_authoring_voice_change: '核对此 AVG 作品的逐句配音和音量设置',
   storyforge_avg_authoring_media_import: '导入此 AVG 作品的作者素材',
   storyforge_avg_authoring_media_read: '披露 AVG 作者素材原件',
   storyforge_avg_authoring_media_candidate_read: '披露此 AVG 制作候选的原件',
@@ -2728,6 +2729,26 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
           <summary>{zh ? '本地音频加工设置' : 'Local audio processing settings'}</summary>
           <pre className="max-h-56 overflow-auto whitespace-pre-wrap">{JSON.stringify(approval.avgAuthoring.soundDraft.processing, null, 2)}</pre>
         </details> : approval.avgAuthoring.soundDraft.change === 'processing' && <p>{zh ? '清除已有加工设置。' : 'Clear the saved processing settings.'}</p>}
+      </div>}
+      {approval.avgAuthoring.voiceDraft && <div className="space-y-1">
+        {approval.avgAuthoring.voiceDraft.change === 'clear' && <p>{zh ? '移除以下尚未进入演出的配音批次及音量设置。' : 'Remove these unused voice requirements and volume settings.'}</p>}
+        {approval.avgAuthoring.voiceDraft.requirements && <details open>
+          <summary>{zh ? '准确台词、音色和使用权' : 'Exact dialogue, voices and usage rights'}</summary>
+          <ul>{approval.avgAuthoring.voiceDraft.requirements.batch.requirements.map(line => <li key={line.requirementKey} className="mt-1">
+            <p className="whitespace-pre-wrap">{line.text}</p>
+            <p>{line.sceneKey} · {line.speakerKey ?? (zh ? '旁白' : 'Narration')} · {line.presetKey}</p>
+          </li>)}</ul>
+          <ul>{approval.avgAuthoring.voiceDraft.requirements.batch.presets.map(preset => <li key={preset.presetKey} className="mt-1">
+            {preset.presetKey} · {preset.voiceId} · {preset.rights.declaration} · {preset.rights.reference}
+          </li>)}</ul>
+          <details><summary>{zh ? '查看完整演法与服务能力' : 'Review exact performance and service capabilities'}</summary>
+            <pre className="max-h-56 overflow-auto whitespace-pre-wrap">{JSON.stringify(approval.avgAuthoring.voiceDraft.requirements, null, 2)}</pre>
+          </details>
+        </details>}
+        {approval.avgAuthoring.voiceDraft.processing ? <details open>
+          <summary>{zh ? '本地配音音量设置' : 'Local voice volume settings'}</summary>
+          <pre className="max-h-56 overflow-auto whitespace-pre-wrap">{JSON.stringify(approval.avgAuthoring.voiceDraft.processing, null, 2)}</pre>
+        </details> : approval.avgAuthoring.voiceDraft.change === 'processing' && <p>{zh ? '清除已有配音音量设置。' : 'Clear the saved voice volume settings.'}</p>}
       </div>}
       {approval.avgAuthoring.artifact && <div>
         <p>Build #{approval.avgAuthoring.artifact.buildId} · {approval.avgAuthoring.artifact.artifactKey}{approval.avgAuthoring.artifact.version != null && ` v${approval.avgAuthoring.artifact.version}`}</p>
