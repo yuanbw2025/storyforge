@@ -1332,6 +1332,11 @@ export class McpApplication {
           result = { state: 'available', result: await readMcpAdaptation(owner!, command.args.offset) }
           break
         }
+        case 'storyforge_adaptation_source_sync_preview': {
+          const { previewMcpAdaptationSync } = await import('./adaptation-source-sync')
+          result = { state: 'available', result: (await previewMcpAdaptationSync(owner!, command.args)).summary }
+          break
+        }
         case 'storyforge_worldview_fields': {
           const { listMcpWorldviewFields } = await import('./worldview')
           result = { state: 'available', result: await listMcpWorldviewFields(owner!, command.args) }
@@ -3607,6 +3612,11 @@ export class McpApplication {
     if (row.name === 'storyforge_adaptation_reopen') {
       const { recoverMcpAdaptationReopen } = await import('./adaptation-reopen')
       const result = await recoverMcpAdaptationReopen(await readAuthorizedWorkspace(this.auth), row.id)
+      if (result) return { state: 'committed', result, operationId: row.id }
+    }
+    if (row.name === 'storyforge_adaptation_source_sync') {
+      const { recoverMcpAdaptationSync } = await import('./adaptation-source-sync')
+      const result = await recoverMcpAdaptationSync(await readAuthorizedWorkspace(this.auth), row.id)
       if (result) return { state: 'committed', result, operationId: row.id }
     }
     if (row.name === 'storyforge_adaptation_planning_save') {
@@ -6211,6 +6221,16 @@ export class McpApplication {
       const { root, labels } = await checkMcpAdaptationRead(await readAuthorizedWorkspace(this.auth), command.args)
       pending.adaptation = { medium: root.medium, hash: root.activeSourceManifestHash, labels, unitCount: labels.length }
     }
+    if (command.name === 'storyforge_adaptation_source_sync') {
+      const { prepareMcpAdaptationSync } = await import('./adaptation-source-sync')
+      const { summary } = await prepareMcpAdaptationSync(await readAuthorizedWorkspace(this.auth), command.args)
+      const review = { stage: 'source-sync', manifestHash: summary.manifestHash, replaceDownstream: summary.draftReset.length > 0,
+        draft: JSON.stringify({ changes: summary.changes, draftReset: summary.draftReset, currentManifestVersion: summary.manifestVersion,
+          existingReleaseHashes: summary.releaseHashes }, null, 2) }
+      if (summary.medium === 'motion-drama') pending.motion = review
+      else if (summary.medium === 'comic') pending.comic = review
+      else pending.screenplay = review
+    }
     if (command.name === 'storyforge_adaptation_reopen') {
       const { prepareMcpAdaptationReopen } = await import('./adaptation-reopen')
       const { root, releases, reviewHash } = await prepareMcpAdaptationReopen(await readAuthorizedWorkspace(this.auth), command.args.adaptationRevision)
@@ -7712,7 +7732,7 @@ export class McpApplication {
         || command.name === 'storyforge_comic_media_upload' || command.name === 'storyforge_comic_media_select' || command.name === 'storyforge_comic_media_remove'
         || command.name === 'storyforge_comic_start' || command.name === 'storyforge_comic_release_publish'
         || command.name === 'storyforge_screenplay_start'
-        || command.name === 'storyforge_adaptation_reopen'
+        || command.name === 'storyforge_adaptation_reopen' || command.name === 'storyforge_adaptation_source_sync'
         || command.name === 'storyforge_adaptation_planning_save'
         || command.name === 'storyforge_adaptation_issue_dismiss'
         || command.name === 'storyforge_comic_editor_apply'
@@ -10152,6 +10172,10 @@ export class McpApplication {
       return { state: 'completed', result: { ...source, units: units.length,
         attachment: await this.attachments.add(blob, 'adaptation-source-v' + evidence.manifestVersion + '.json', this.auth.signal),
       } }
+    }
+    if (command.name === 'storyforge_adaptation_source_sync') {
+      const { syncMcpAdaptationSource } = await import('./adaptation-source-sync')
+      return { state: 'committed', result: await syncMcpAdaptationSource(owner, this.auth, command.args, row.id) }
     }
     if (command.name === 'storyforge_workspace_open') {
       const { mcpWorkspaceView } = await import('./workspace')

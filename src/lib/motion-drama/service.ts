@@ -365,26 +365,35 @@ export async function commitMotionDramaShotReferenceV1(input: MotionDramaNativeW
   })
 }
 
+export function motionDramaSourceResetTablesV1() {
+  return [db.motionDramaSeriesBibles, db.motionDramaEpisodes, db.motionDramaScriptScenes, db.motionDramaAssetSubjects,
+    db.motionDramaAssetVersions, db.motionDramaAssetBindings, db.motionDramaShots, db.motionDramaShotReferences,
+    db.motionDramaPromptPacks, db.motionDramaReviewIssues] as const
+}
+
 /** Explicit destructive draft reset after the author accepts a newer novel snapshot. Immutable releases remain untouched. */
-export async function resyncMotionDramaSourceV1(input: { scope: WorkspaceScope; expectedAdaptationRevision: number; expectedProductionRevision: number }): Promise<void> {
+export async function resyncMotionDramaSourceV1(input: MotionDramaNativeWriteV1 & { scope: WorkspaceScope; expectedAdaptationRevision: number;
+  expectedProductionRevision: number; expectedSelectionHash?: string }): Promise<void> {
   const roots = await requireMotionDramaRootsV1(input.scope)
   if (roots.adaptation.revision !== input.expectedAdaptationRevision || roots.production.revision !== input.expectedProductionRevision) throw new Error('[motion-drama] 来源同步前内容已变化，请刷新')
   const freshness = await inspectAdaptationFreshness(roots.adaptation.id)
   if (freshness.status !== 'changed') throw new Error('[motion-drama] 当前小说来源没有可同步变化')
-  const draftTables = [db.motionDramaSeriesBibles, db.motionDramaEpisodes, db.motionDramaScriptScenes, db.motionDramaAssetSubjects, db.motionDramaAssetVersions, db.motionDramaAssetBindings, db.motionDramaShots, db.motionDramaShotReferences, db.motionDramaPromptPacks, db.motionDramaReviewIssues] as const
   const next = await resyncAdaptationSource({
     adaptationProjectId: roots.adaptation.id,
     expectedRevision: input.expectedAdaptationRevision,
-    additionalTransactionTables: [db.motionDramaProductions, ...draftTables],
-    beforeSourceCommit: async ({ root }) => {
-      const production = await db.motionDramaProductions.get(roots.production.id)
+    expectedSelectionHash: input.expectedSelectionHash,
+    additionalTransactionTables: [db.motionDramaProductions, ...motionDramaSourceResetTablesV1(), ...input.commitTables ?? []],
+    beforeSourceCommit: async ({ root }, transaction) => {
+      const productions = motionTable(db.motionDramaProductions, transaction)
+      const production = await productions.get(roots.production.id)
       if (!production || production.revision !== input.expectedProductionRevision || production.adaptationProjectId !== root.id) throw new Error('[motion-drama] 来源同步与草稿重置 CAS 失败')
-      for (const table of draftTables) {
-        const rows = await table.where('adaptationProjectId').equals(root.id!).toArray() as Array<{ id?: number }>
-        await table.bulkDelete(rows.flatMap(row => row.id == null ? [] : [row.id]) as never[])
+      await input.assertBeforeChange?.(transaction)
+      for (const table of motionDramaSourceResetTablesV1()) {
+        await transaction.table(table.name).where('adaptationProjectId').equals(root.id!).delete()
       }
-      await db.motionDramaProductions.update(production.id!, { phase: 'source', activeSeriesBibleVersion: null, revision: production.revision + 1, updatedAt: Date.now() })
+      await productions.update(roots.production.id, { phase: 'source', activeSeriesBibleVersion: null, revision: production.revision + 1, updatedAt: Date.now() })
     },
+    assertCommitAuthority: (_next, transaction) => input.assertCommitAuthority?.(transaction) ?? Promise.resolve(),
   })
   if (next.activeSourceManifestVersion !== roots.adaptation.activeSourceManifestVersion + 1) throw new Error('[motion-drama] 来源同步版本异常')
 }

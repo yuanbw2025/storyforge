@@ -7567,6 +7567,163 @@ test('MCP checks native motion-drama media, review decisions and a released refe
   } finally { await client.close() }
 })
 
+test('MCP resynchronizes a motion-drama novel source with an atomic draft reset', async ({ page }) => {
+  test.setTimeout(90_000)
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const fixturePath = '/storyforge/tests/helpers/motion-drama-reference-release.ts'
+    const { createMotionDramaReferenceReleaseFixtureV1, motionReferencePngBytesV1, motionReferenceWavBytesV1 } = await import(fixturePath) as typeof import('../helpers/motion-drama-reference-release')
+    const f = await createMotionDramaReferenceReleaseFixtureV1({ unusedVoice: true })
+    return { scope: f.scope, releaseId: f.release.id, releaseHash: f.release.contentHash, manifestJson: f.release.manifestJson,
+      png: [...new Uint8Array(motionReferencePngBytesV1())], wav: [...new Uint8Array(motionReferenceWavBytesV1())] }
+  })
+  await page.goto('./home/settings?project=' + fixture.scope.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const approve = () => page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' }).getByRole('button', { name: '确认执行', exact: true }).click()
+  const status = async () => {
+    const response = await invoke(client, 'motion_status')
+    expect(response.state).toBe('available')
+    return response.result!
+  }
+  try {
+    await test.step('Freeze a changed original, reset only the native production draft and preserve the delivered ZIP', async () => {
+      const initial = await status()
+      const syncArgs = { adaptationRevision: initial.revision, manifestHash: initial.manifestHash, productionRevision: initial.productionRevision }
+      const syncPreview = () => invoke(client, 'adaptation_source_sync_preview', syncArgs)
+      expect((await syncPreview()).result).toMatchObject({ state: 'unchanged', previewHash: null })
+      const title = '新章：最后一次检票'
+      const content = '台阶上的检票灯重新亮起。林岚把最后一张车票递过窗口。'
+      const source = { ...fixture.scope, workId: initial.sourceWorkId as number }
+      const outlineId = await page.evaluate(async ({ source, title, content }) => {
+        const outlinePath = '/storyforge/src/stores/outline.ts'
+        const chapterPath = '/storyforge/src/stores/chapter.ts'
+        const openingPath = '/storyforge/src/lib/chapters/opening.ts'
+        const hashPath = '/storyforge/src/lib/agent/run/hash.ts'
+        const [{ useOutlineStore }, { useChapterStore }, { readChapterOpeningV1 }, { canonicalStringify }] = await Promise.all([
+          import(outlinePath) as Promise<typeof import('../../src/stores/outline')>, import(chapterPath) as Promise<typeof import('../../src/stores/chapter')>,
+          import(openingPath) as Promise<typeof import('../../src/lib/chapters/opening')>, import(hashPath) as Promise<typeof import('../../src/lib/agent/run/hash')>,
+        ])
+        const id = await useOutlineStore.getState().addNode({ projectId: source.projectId, parentId: null, type: 'chapter',
+          order: 20, title, summary: '车站迎来最后一次检票。' }, source)
+        const opening = await readChapterOpeningV1(source, id)
+        await useChapterStore.getState().getOrCreateByOutlineNode(source.projectId, id,
+          { title, content: `<p>${content}</p>`, wordCount: 20, status: 'draft', order: 20, notes: '' },
+          { scope: source, expectedOutline: canonicalStringify(opening!.outline), expectedChapterId: null, assertCommitAuthority: async () => {} })
+        return id
+      }, { source, title, content })
+      const expected = await syncPreview()
+      expect(expected.result).toMatchObject({ state: 'changed', previewHash: expect.stringMatching(/^[a-f0-9]{64}$/),
+        draftReset: expect.arrayContaining([{ table: 'motionDramaShots', count: 2 }]), releaseHashes: [fixture.releaseHash] })
+      expect((await syncPreview()).result?.previewHash).toBe(expected.result?.previewHash)
+      const synchronization = (name: string, previewHash: unknown) => invoke(client, 'adaptation_source_sync', { ...syncArgs, requestKey: 'motion-source-' + name, previewHash })
+      const stale = await synchronization('stale-confirmation', expected.result?.previewHash)
+      expect(stale.state, JSON.stringify(stale)).toBe('awaiting_author')
+      await page.evaluate(async ({ outlineId, source }) => {
+        const path = '/storyforge/src/stores/outline.ts'
+        const { useOutlineStore } = await import(path) as typeof import('../../src/stores/outline')
+        await useOutlineStore.getState().updateNode(outlineId, { summary: '作者在审核时补写了月台的颜色。' }, { scope: source })
+      }, { outlineId, source })
+      await approve()
+      await waitForOperation(client, stale.operationId!, 'conflict', 12_000)
+      const current = await syncPreview()
+      expect(current.result?.previewHash).not.toBe(expected.result?.previewHash)
+      const fault = await synchronization('fault', current.result?.previewHash)
+      expect(fault.state, JSON.stringify(fault)).toBe('awaiting_author')
+      await page.evaluate(async () => {
+        const path = '/storyforge/src/lib/db/schema.ts'
+        const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+        const fail = (changes: Record<string, unknown>) => {
+          if (!(changes.authorEditReceipt as { adaptationSourceSync?: unknown } | undefined)?.adaptationSourceSync) return
+          db.snapshots.hook('updating').unsubscribe(fail)
+          throw Error('Fixture failed to persist the native frozen-source receipt.')
+        }
+        db.snapshots.hook('updating').subscribe(fail)
+      })
+      await approve()
+      await waitForOperation(client, fault.operationId!, 'needs_verification', 12_000)
+      expect(await status()).toMatchObject({ manifestVersion: initial.manifestVersion, manifestHash: syncArgs.manifestHash, shots: initial.shots })
+      const confirmed = await synchronization('confirmed', current.result?.previewHash)
+      expect(confirmed.state, JSON.stringify(confirmed)).toBe('awaiting_author')
+      await approve()
+      const committed = await waitForOperation(client, confirmed.operationId!, 'committed', 12_000)
+      expect(committed.result).toMatchObject({ snapshotId: expect.any(Number), manifestVersion: Number(initial.manifestVersion) + 1,
+        sourceCoverage: 'full-text', resetDraftRecords: expect.any(Number), releaseHashes: [fixture.releaseHash] })
+      await simulateMcpReplyLoss(page, confirmed.operationId!)
+      expect((await waitForOperation(client, confirmed.operationId!, 'committed')).result).toEqual(committed.result)
+      const final = await status()
+      expect(final).toMatchObject({ phase: 'source', sourceWorkId: initial.sourceWorkId, manifestHash: committed.result?.manifestHash,
+        sourceFreshness: 'unchanged', assets: [], shots: [], packs: [] })
+      const unit = (final.sourceUnits as { label: string; sourceKind: string; sourceUnitKey: string }[])
+        .find(row => row.sourceKind === 'chapter' && row.label === title)!
+      const pendingSource = await invoke(client, 'adaptation_source_read', { requestKey: 'motion-read-updated-source', sourceUnitKeys: [unit.sourceUnitKey],
+        manifestHash: final.manifestHash, manifestVersion: final.manifestVersion })
+      expect(pendingSource.state, JSON.stringify(pendingSource)).toBe('awaiting_author')
+      await approve()
+      const sourceResult = await waitForOperation(client, pendingSource.operationId!, 'completed', 12_000)
+      expect((await readAndReleaseMcpJson(client, sourceResult.result?.attachment as McpTestAttachment)).units)
+        .toEqual([expect.objectContaining({ content: `章节：${title}\n正文：\n${content}` })])
+      const reexport = await invoke(client, 'work_release_export', { releaseId: fixture.releaseId, releaseHash: fixture.releaseHash,
+        requestKey: 'motion-after-source-sync', format: 'material-zip' })
+      expect(reexport.state, JSON.stringify(reexport)).toBe('awaiting_author')
+      await approve()
+      const oldRelease = await waitForOperation(client, reexport.operationId!, 'completed', 12_000)
+      const { default: JSZip } = await import('jszip')
+      const reread = await JSZip.loadAsync(await readMcpAttachment(client, oldRelease.result?.attachment as McpTestAttachment), { checkCRC32: true })
+      expect(JSON.parse(await reread.file('manifest.json')!.async('string'))).toEqual(JSON.parse(fixture.manifestJson))
+      const oldMedia = await Promise.all(Object.values(reread.files).filter(file => !file.dir && /\.(png|wav)$/.test(file.name)).map(file => file.async('nodebuffer')))
+      expect(oldMedia).toContainEqual(Buffer.from(fixture.png))
+      expect(oldMedia).toContainEqual(Buffer.from(fixture.wav))
+    })
+  } finally { await client.close() }
+})
+
+test('MCP resynchronizes screenplay and comic sources through their own native transition', async ({ page }) => {
+  await openHome(page)
+  const fixtures = await page.evaluate(async () => {
+    const workspacePath = '/storyforge/src/lib/workspace/create-workspace.ts'
+    const sourcePath = '/storyforge/src/lib/adaptation/source-manifest.ts'
+    const targetPath = '/storyforge/src/lib/adaptation/target-defaults.ts'
+    const [{ createWorkspace }, { createAdaptation, listAdaptationSourceOptions }, defaults] = await Promise.all([
+      import(workspacePath) as Promise<typeof import('../../src/lib/workspace/create-workspace')>,
+      import(sourcePath) as Promise<typeof import('../../src/lib/adaptation/source-manifest')>,
+      import(targetPath) as Promise<typeof import('../../src/lib/adaptation/target-defaults')>,
+    ])
+    const result = []
+    for (const target of [{ medium: 'screenplay', targetSpec: defaults.defaultScreenplayTargetSpec() },
+      { medium: 'comic', targetSpec: defaults.defaultComicTargetSpec() }] as const) {
+      const { scope: sourceScope } = await createWorkspace({ name: '候潮原著', description: '', genres: [], status: 'drafting', targetWordCount: 20_000 },
+        { purpose: 'independent-work', kind: 'novel', novelProfile: 'long', importedNovelText: '第一章 候潮\n领航员藏起了修过的指南针。' })
+      const made = await createAdaptation({ ...target, sourceScope, sourceWorkId: sourceScope.workId, title: '候潮改编', sourceSelection: { mode: 'entire-work' } })
+      const source = await listAdaptationSourceOptions(sourceScope)
+      result.push({ scope: made.scope, sourceScope, medium: target.medium, outlineId: source.chapters[0].outlineNodeId })
+    }
+    return result
+  })
+  for (const { scope, medium, sourceScope, outlineId } of fixtures) {
+    await page.goto('./home/settings?project=' + scope.projectId)
+    const client = await connect(page, '授权操作当前工作区')
+    try {
+      const initial = (await invoke(client, 'adaptation_get')).result!
+      await page.evaluate(async ({ sourceScope, outlineId }) => {
+        const path = '/storyforge/src/stores/outline.ts'
+        const { useOutlineStore } = await import(path) as typeof import('../../src/stores/outline')
+        await useOutlineStore.getState().updateNode(outlineId, { summary: '作者补充指南针的来历。' }, { scope: sourceScope })
+      }, { sourceScope, outlineId })
+      const args = { adaptationRevision: initial.revision, manifestHash: initial.manifestHash }
+      const preview = await invoke(client, 'adaptation_source_sync_preview', args)
+      expect(preview.result).toMatchObject({ state: 'changed', medium, productionRevision: null, draftReset: [] })
+      const confirmation = await invoke(client, 'adaptation_source_sync', { ...args, requestKey: 'adaptation-source-sync-' + medium, previewHash: preview.result!.previewHash })
+      expect(confirmation.state, JSON.stringify(confirmation)).toBe('awaiting_author')
+      await page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' }).getByRole('button', { name: '确认执行', exact: true }).click()
+      const applied = await waitForOperation(client, confirmation.operationId!, 'committed', 12_000)
+      expect(applied.result).toMatchObject({ medium, adaptationId: initial.adaptationId, manifestVersion: Number(initial.manifestVersion) + 1,
+        resetDraftRecords: 0, productionRevision: null })
+      expect((await invoke(client, 'adaptation_get')).result).toMatchObject({ state: 'brief-review', sourceWorkId: sourceScope.workId,
+        workId: scope.workId, manifestHash: applied.result!.manifestHash })
+    } finally { await client.close() }
+  }
+})
+
 test('MCP uses the native longform worldview source, candidate revisions and adoption ledger', async ({ page }) => {
   test.setTimeout(120_000)
   await page.addInitScript(() => {

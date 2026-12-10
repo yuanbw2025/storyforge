@@ -1096,6 +1096,8 @@ export interface McpToolArguments {
   storyforge_adaptation_issue_dismiss: McpToolArguments['storyforge_adaptation_issue_read'] & { reason?: string }
   storyforge_adaptation_author_review: RequestKey & { adaptationRevision: number; manifestHash: string; target: AdaptationAuthorReviewTargetV1 }
   storyforge_adaptation_source_read: RequestKey & { manifestVersion: number; manifestHash: string; sourceUnitKeys: string[] }
+  storyforge_adaptation_source_sync_preview: { adaptationRevision: number; manifestHash: string; productionRevision?: number }
+  storyforge_adaptation_source_sync: RequestKey & McpToolArguments['storyforge_adaptation_source_sync_preview'] & { previewHash: string }
   storyforge_product_catalog_list: Record<string, never>
   storyforge_product_production_source_list: { productType: StudioProduct; offset?: number }
   storyforge_product_production_consult: RequestKey & SelectedProductSource

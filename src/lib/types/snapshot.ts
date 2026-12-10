@@ -131,6 +131,9 @@ export interface SnapshotAuthorEditReceiptV1 {
   screenplayRelease?: { releaseId: number; previewHash: string; releaseHash: string }
   adaptationReopen?: { adaptationId: number; adaptationRevision: number; state: 'review'; workStatus: 'ongoing';
     releases: { releaseId: number; version: number; label: string; releaseHash: string }[] }
+  adaptationSourceSync?: { adaptationId: number; adaptationRevision: number; medium: 'screenplay' | 'comic' | 'motion-drama';
+    manifestVersion: number; manifestHash: string; sourceCoverage: 'full-text' | 'outline-only'; unitCount: number;
+    productionRevision: number | null; resetDraftRecords: number; releaseHashes: string[] }
   adaptationPlanning?: { adaptationId: number; adaptationRevision: number; medium: 'screenplay' | 'comic';
     stage: AdaptationPlanningStageV1; manifestHash: string; valueHash: string; recordIds: number[] }
   adaptationDismissal?: { adaptationId: number; medium: 'screenplay' | 'comic'; issueId: number;

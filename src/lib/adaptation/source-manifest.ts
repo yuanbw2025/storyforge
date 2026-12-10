@@ -61,6 +61,7 @@ export interface AdaptationFreshnessReport {
   activeManifestVersion: number
   storedHash: string
   currentHash: string | null
+  currentSelectionHash?: string
   changes: Array<{ sourceUnitKey: string; kind: 'added' | 'removed' | 'changed' | 'reordered' | 'missing'; label: string }>
 }
 
@@ -730,6 +731,7 @@ export async function inspectAdaptationFreshness(adaptationProjectId: number): P
       activeManifestVersion: root.activeSourceManifestVersion,
       storedHash: root.activeSourceManifestHash,
       currentHash: current.manifestHash,
+      currentSelectionHash: await sourceSelectionHash(sourceWork, selection, current.units),
       changes,
     }
   } catch (error) {
@@ -743,10 +745,12 @@ export async function inspectAdaptationFreshness(adaptationProjectId: number): P
 export async function resyncAdaptationSource(input: {
   adaptationProjectId: number
   expectedRevision: number
+  expectedSelectionHash?: string
   /** Product-owned draft tables that must join the source-version CAS transaction. */
   additionalTransactionTables?: readonly Table<any, any>[]
   /** Product cleanup performed atomically before the new source manifest becomes active. */
-  beforeSourceCommit?: (context: { root: AdaptationProject; nextManifestVersion: number }) => Promise<void>
+  beforeSourceCommit?: (context: { root: AdaptationProject; nextManifestVersion: number }, transaction: Transaction) => Promise<void>
+  assertCommitAuthority?: (next: AdaptationProject, transaction: Transaction) => Promise<void>
 }): Promise<AdaptationProject> {
   return db.transaction('rw', scopeTransactionTables(
     db.outlineNodes,
@@ -755,15 +759,17 @@ export async function resyncAdaptationSource(input: {
     db.adaptationProjects,
     db.adaptationSourceUnits,
     ...(input.additionalTransactionTables ?? []),
-  ), async () => {
-    const root = await db.adaptationProjects.get(input.adaptationProjectId)
+  ), async transaction => {
+    const adaptations = transaction.table<AdaptationProject, number>(db.adaptationProjects.name)
+    const units = transaction.table<AdaptationSourceUnit, number>(db.adaptationSourceUnits.name)
+    const root = await adaptations.get(input.adaptationProjectId)
     if (!root) throw new Error('[adaptation] 改编项目不存在')
     if (root.revision !== input.expectedRevision) throw new Error('[adaptation] 改编项目已变化，请刷新后重试')
     if (root.status === 'complete') throw new Error('[adaptation] 已完成项目必须先显式解锁，不能后台同步来源')
     if (root.lineageMode !== 'linked' || root.sourceWorkId == null) throw new Error('[adaptation] 当前来源不可重新同步')
     const sourceWork = await db.works.get(root.sourceWorkId)
-    if (!sourceWork || effectiveWorkKind(sourceWork) !== 'novel') throw new Error('[adaptation] 来源小说不可用')
-    const activeUnits = await db.adaptationSourceUnits.where('[adaptationProjectId+manifestVersion]').equals([root.id!, root.activeSourceManifestVersion]).sortBy('order')
+    if (!sourceWork || sourceWork.projectId !== root.projectId || sourceWork.worldId !== root.worldId || effectiveWorkKind(sourceWork) !== 'novel') throw new Error('[adaptation] 来源小说不可用')
+    const activeUnits = await units.where('[adaptationProjectId+manifestVersion]').equals([root.id!, root.activeSourceManifestVersion]).sortBy('order')
     const selection = selectionFromRoot(root, activeUnits)
     if (!selection) throw new Error('[adaptation] 来源选择已缺失，不能自动同步')
     const rows = await readSourceRows({ projectId: root.projectId, worldId: root.worldId, workId: sourceWork.id! })
@@ -780,9 +786,12 @@ export async function resyncAdaptationSource(input: {
       now,
     })
     if (manifest.manifestHash === root.activeSourceManifestHash) throw new Error('[adaptation] 来源没有变化，无需同步')
-    await input.beforeSourceCommit?.({ root, nextManifestVersion: nextVersion })
+    if (input.expectedSelectionHash && await sourceSelectionHash(sourceWork, selection, manifest.units) !== input.expectedSelectionHash) {
+      throw new AdaptationSourceConflictError('[adaptation] 作者批准的原著选择已变化')
+    }
+    await input.beforeSourceCommit?.({ root, nextManifestVersion: nextVersion }, transaction)
     const targetScope = { projectId: root.projectId, worldId: root.worldId, workId: root.workId }
-    await db.adaptationSourceUnits.bulkAdd(manifest.units.map(unit => stampNewRecord(targetScope, 'adaptationSourceUnits', unit, { owner: 'work' })))
+    await units.bulkAdd(manifest.units.map(unit => stampNewRecord(targetScope, 'adaptationSourceUnits', unit, { owner: 'work' })))
     const next: AdaptationProject = {
       ...root,
       sourceCoverage: manifest.coverage,
@@ -792,7 +801,7 @@ export async function resyncAdaptationSource(input: {
       revision: root.revision + 1,
       updatedAt: now,
     }
-    await db.adaptationProjects.update(root.id!, {
+    await adaptations.update(root.id!, {
       sourceCoverage: next.sourceCoverage,
       activeSourceManifestVersion: nextVersion,
       activeSourceManifestHash: next.activeSourceManifestHash,
@@ -800,6 +809,7 @@ export async function resyncAdaptationSource(input: {
       revision: next.revision,
       updatedAt: now,
     })
+    await input.assertCommitAuthority?.(next, transaction)
     return next
   })
 }
