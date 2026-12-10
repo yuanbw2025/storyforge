@@ -1,4 +1,5 @@
 import { ProjectCopyText as SfForwardedCopy, captureProjectCopyParameter as sfForwardedParameter } from "../../i18n/project-copy-value"
+import { projectCopyErrorMessage, type ProjectCopyFragment } from '../../i18n/project-copy-value'
 import { narrativeDomainTableV1 } from './narrative-domain-registry'
 import type { NarrativeDomainRegistryV1 } from '../types/narrative-domain-registry'
 import { isPortableResourceUidV1 } from '../context-gateway/resource-uid'
@@ -25,11 +26,22 @@ const emptyTime = (): NarrativeTimeV1 => ({ occurred: null, valid: null, narrate
 type Source = { table: string; key: string; row: NarrativeDomainRowV1; hash: string }
 export type { NarrativeProjectionGapV1, NarrativeProjectionCoverageV1, NarrativeDomainProjectionV1 } from '../types/narrative-projection'
 import { NARRATIVE_DOMAIN_COMPILERS_V4, type NarrativeDomainCompilerV4 } from '../types/narrative-release'
-import type { NarrativeProjectionCoverageV1, NarrativeDomainProjectionV1 } from '../types/narrative-projection'
+import type { NarrativeProjectionGapV1, NarrativeProjectionCoverageV1, NarrativeDomainProjectionV1 } from '../types/narrative-projection'
 
-function reason(error: unknown): { code: string; detail: string } {
+// Presentation identity belongs to this ephemeral projection, never to its
+// canonical JSON/IR/coverage schema or the author's saved source records.
+const gapMessages = new WeakMap<NarrativeProjectionGapV1, ProjectCopyFragment>()
+function projectionGap(sourceKey: string, table: string, code: string, detail: string | ProjectCopyFragment): NarrativeProjectionGapV1 {
+  const gap = { sourceKey, table, code, detail: String(detail) }
+  if (typeof detail !== 'string') gapMessages.set(gap, detail)
+  return gap
+}
+export function narrativeProjectionGapMessageV1(gap: NarrativeProjectionGapV1): string | ProjectCopyFragment {
+  return gapMessages.get(gap) ?? gap.detail
+}
+function reason(sourceKey: string, table: string, error: unknown): NarrativeProjectionGapV1 {
   if (!(error instanceof NarrativeContractErrorV1)) throw error
-  return { code: error.code, detail: error.message }
+  return projectionGap(sourceKey, table, error.code, projectCopyErrorMessage(error) ?? error.message)
 }
 function pointer(field: string): string { return `/${field.replace(/~/g, '~0').replace(/\//g, '~1')}` }
 function knownSourceKey(registry: NarrativeDomainRegistryV1, table: string, row: NarrativeDomainRowV1): string {
@@ -88,21 +100,21 @@ export async function projectNarrativeDomainCaptureV1(capture: NarrativeDomainCa
   for (const spec of capture.registry.tables.filter(item => item.worldSemantic)) for (const row of capture.rows.get(spec.name) ?? []) {
     let key: string
     try { key = knownSourceKey(capture.registry, spec.name, row) } catch (error) {
-      coverage.excluded.push({ sourceKey: `unaddressable:${spec.name}`, table: spec.name, ...reason(error) }); continue
+      coverage.excluded.push(reason(`unaddressable:${spec.name}`, spec.name, error)); continue
     }
     if (seenKeys.has(key)) narrativeFail('duplicate-uid', new SfForwardedCopy("/source_2b43fe8162e3cb6b2b0a0f40",'同一来源 key 不能对应多条记录'))
     seenKeys.add(key)
     if (selected && !selected.has(key)) continue
-    const gap = (code: string, detail: string) => ({ sourceKey: key, table: spec.name, code, detail })
+    const gap = (code: string, detail: string | ProjectCopyFragment) => projectionGap(key, spec.name, code, detail)
     const status = spec.worldSemantic!.statusField ? row[spec.worldSemantic!.statusField!] : undefined
     const allowedStatus = status === 'confirmed' || (spec.name === 'temporalFacts' && status === 'superseded')
     if (spec.worldSemantic!.canonPolicy === 'confirmed-rows-only' && !allowedStatus) {
-      coverage.excluded.push(gap('not-confirmed', `来源状态 ${String(status)} 不可作为已确认语义`)); continue
+      coverage.excluded.push(gap('not-confirmed', ((value: string) => new SfForwardedCopy('/source_dd9f6681bedf216398d397de', `来源状态 ${value} 不可作为已确认语义`, { p0: value }))(String(status)))); continue
     }
     coverage.eligibleSelected.push(key)
     eligibleRows.push({ key, table: spec.name, row })
     if (!spec.worldSemantic!.projector) {
-      coverage.gaps.push(gap('projector-unavailable', '此领域仍只有原始资料，尚无已登记原子投影')); continue
+      coverage.gaps.push(gap('projector-unavailable', new SfForwardedCopy('/source_244ac9997264378acf33f902', '此领域仍只有原始资料，尚无已登记原子投影'))); continue
     }
     try {
       const hash = await hashNarrativeDomainSourceV1(capture, spec.name, row)
@@ -112,7 +124,7 @@ export async function projectNarrativeDomainCaptureV1(capture: NarrativeDomainCa
         mapNarrativeDomainReferencesV1(field, row[field], reference => { resolveNarrativeDomainReferenceV1(capture, reference); return reference })
       }
       inputs.push({ table: spec.name, key, row, hash })
-    } catch (error) { coverage.gaps.push({ sourceKey: key, table: spec.name, ...reason(error) }) }
+    } catch (error) { coverage.gaps.push(reason(key, spec.name, error)) }
   }
   if (selected && [...selected].some(key => !seenKeys.has(key))) narrativeFail('selection', new SfForwardedCopy("/source_591deae845c045281e5ad070",'选择包含不存在或越界来源'))
   const sequenceKey = `chapters:${narrativeOwnerKeyV1(capture.owner)}`
@@ -130,7 +142,7 @@ export async function projectNarrativeDomainCaptureV1(capture: NarrativeDomainCa
         const current = await narrativeDomainEvidenceSourceV1(target.table, target.row, annotation.fieldPointer, capture.registry)
         proofs.push([annotation.evidenceKey, current.sourceResourceKey, current.fieldPointer, current.sourceRevision,
           narrativeDomainEvidenceVisibilityV1(target.table, target.row, annotation.fieldPointer, capture.registry)])
-      } catch (error) { proofs.push([annotation.evidenceKey, reason(error).code]) }
+      } catch (error) { proofs.push([annotation.evidenceKey, reason(source.key, source.table, error).code]) }
     }
     return { key: source.key, hash: source.hash, receipt: source.row.narrativeAuthorityV1!,
       createdAt: source.row.createdAt ?? null, updatedAt: source.row.updatedAt ?? source.row.createdAt ?? null, proofs }
@@ -354,7 +366,7 @@ export async function projectNarrativeDomainCaptureV1(capture: NarrativeDomainCa
       }
     } catch (error) {
       records.splice(beforeCount)
-      coverage.gaps.push({ sourceKey: source.key, table: source.table, ...reason(error) })
+      coverage.gaps.push(reason(source.key, source.table, error))
     }
   }
   // Time definitions are domain content, not runtime clocks. Missing or invalid
@@ -401,7 +413,7 @@ export async function projectNarrativeDomainCaptureV1(capture: NarrativeDomainCa
         timeContext.before.push({ beforeEventKey: record.semanticId, afterEventKey: laterId })
       } else {
         invalidTime.add(record.semanticId)
-        coverage.gaps.push({ sourceKey: source.key, table: source.table, code: 'time-reference', detail: '相对顺序缺少同包可解析的事件时制' })
+        coverage.gaps.push(projectionGap(source.key, source.table, 'time-reference', new SfForwardedCopy('/source_084a39703d359dfb7fb13582', '相对顺序缺少同包可解析的事件时制')))
       }
     }
   }
@@ -471,7 +483,7 @@ export async function projectNarrativeDomainCaptureV1(capture: NarrativeDomainCa
         next.push(record)
       } catch (error) {
         const source = sourceForRecord.get(record.semanticId)!
-        coverage.gaps.push({ sourceKey: source.key, table: source.table, ...reason(error) })
+        coverage.gaps.push(reason(source.key, source.table, error))
       }
     }
     if (next.length === included.length) { finalTimeContext = activeContext; break }

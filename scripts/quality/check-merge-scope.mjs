@@ -136,6 +136,14 @@ export function plan(paths, exists = existsSync) {
     nodeTests.add('scripts/i18n/project-registry-field-captions.test.mjs')
   }
   const units = present.filter(path => unit.test(path) && !manualMedia.has(path))
+  if (paths.some(path => ['src/i18n/project-copy-value.ts', 'src/i18n/project-copy-transfer.ts', 'src/i18n/project-copy-abort.ts',
+    'src/i18n/project-message-state.ts', 'src/lib/world-engine/narrative-release.worker.ts', 'src/lib/world-engine/narrative-release-worker.ts',
+    'src/lib/world-engine/narrative-domain-projection.ts', 'src/lib/world-engine/narrative-domain-candidate.ts',
+    'src/lib/world-engine/narrative-compilation-task.ts', 'src/components/world-engine/NarrativeCompilationPanel.tsx'].includes(path))) {
+    units.push('tests/regression/R-I18N-diagnostic-transfer.test.tsx')
+    nodeTests.add('scripts/i18n/project-copy-transfer.test.mjs')
+  }
+  if (paths.includes('scripts/i18n/project-copy-transfer.test.mjs')) nodeTests.add('scripts/i18n/project-copy-transfer.test.mjs')
   if (paths.some(path => path === 'src/i18n/project-copy-value.ts' || path === 'src/lib/agent/run/master-durable.ts'
     || /^src\/lib\/narrative-domain\//.test(path) || /^src\/lib\/world-engine\/narrative-/.test(path)
     || path === 'src/lib/consistency/world-impact.ts')) units.push('tests/regression/R-I18N-forwarded-diagnostics.test.ts')

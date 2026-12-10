@@ -1595,6 +1595,15 @@ test('constitution extraction changes select saved-locale recovery and keep tran
   assert.ok(!plan(['i18n/translations.json'], present).units.includes('tests/regression/R-I18N-constitution-extraction.test.ts'))
 })
 
+test('worker and projection diagnostics select transfer/native UI checks while translation-only edits avoid business reruns', () => {
+  for (const file of ['src/i18n/project-copy-transfer.ts', 'src/i18n/project-copy-value.ts', 'src/lib/world-engine/narrative-release.worker.ts',
+    'src/lib/world-engine/narrative-domain-projection.ts', 'src/lib/world-engine/narrative-compilation-task.ts', 'src/components/world-engine/NarrativeCompilationPanel.tsx']) {
+    assert.ok(plan([file], present).units.includes('tests/regression/R-I18N-diagnostic-transfer.test.tsx'), file)
+    assert.ok(plan([file], present).nodeTests.includes('scripts/i18n/project-copy-transfer.test.mjs'), file)
+  }
+  assert.ok(!plan(['i18n/translations.json'], present).units.includes('tests/regression/R-I18N-diagnostic-transfer.test.tsx'))
+})
+
 test('forwarded diagnostics select native typed-error and transformer contracts without repeating them for translation-only edits', () => {
   for (const file of ['src/i18n/project-copy-value.ts', 'src/lib/narrative-domain/json.ts', 'src/lib/agent/run/master-durable.ts', 'src/lib/world-engine/narrative-domain-candidate.ts']) {
     assert.ok(plan([file], present).units.includes('tests/regression/R-I18N-forwarded-diagnostics.test.ts'), file)

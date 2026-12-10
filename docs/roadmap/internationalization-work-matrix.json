@@ -11780,6 +11780,34 @@
         "Full index remains2856a8b29;43+40+10+557bindings separately proved;final62553source-row gate remains strict."
       ],
       "foundationCommit": "3b8117555"
+    },
+    {
+      "id": "diagnostic-transfer-integration-20261211",
+      "date": "2026-12-11",
+      "baseCommit": "629b29fe5",
+      "status": "coverage-gap-worker-failure-and-native-compilation-feedback-integrated;full-project-incomplete",
+      "scope": [
+        "17new bindings/17existing keys;master466104cells andoldhost508266cells preserved;app/player each add same6separator cells.",
+        "Ephemeral coverage identity leaves canonical JSON unchanged;optional version1 failure metadata preserves original bytes,does not load worker locales,and fails closed on malformed identity. Unknown/old diagnostics unchanged.",
+        "Native cancellation retains DOMException behavior;new objectives use setting language;task listing uses existing machine identities. Stale-reason presentation transient;no author/task/checkpoint rewriting."
+      ],
+      "evidence": [
+        {
+          "command": "Shared native producer/adapter/UI and existing projection/large-source lifecycle;Node transfer/legacy/schema/coercion;targeted types/lint/resources/source gate",
+          "result": "46distinct Vitest,7Node,1route;102locale reads/85controls;strict App/test andlint pass.12IR cases/non-hash evidence retained with new fingerprint receipt. No actual model/network/foreground window/new build."
+        },
+        {
+          "command": "Manual headless Chromium/WebKit pure source codec and DOMException probe",
+          "result": "Both actual engines pass;one Blob Worker each,HTTP0. Reader fixed-injected;not full app/compiler/native-platform acceptance."
+        }
+      ],
+      "proof": "tests/fixtures/i18n/diagnostic-transfer-integration-20261211.json",
+      "remaining": [
+        "Other error families,worker/client boundaries,complete instructions and historical character exact-evidence recovery.",
+        "Clients/player,42media,locale-sensitive rules and full-project/platform acceptance.",
+        "Full snapshot2856a8b29;667later bindings separately proved;final62553source-row gate remains strict."
+      ],
+      "foundationCommit": "d4dc84a9f"
     }
   ],
   "verificationPolicy": {
@@ -11815,7 +11843,7 @@
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "Master77684rows,sixcolumns complete,missing0. Full source snapshot2856a8b29:26428files/members,78894occurrences,39553direct readers,5347document origins,1258native novel origins,32736rawreviewmarkers. Prior527deltas included;later43shared-authoring+40constitution+10style-learning+557diagnostic bindings separately proved,total650. App54492/player30219keys. Master466104cells andhost508266cells retained. Raw counts are not remaining defects or completion percentage. Gap/worker diagnostic boundaries,other instructions,42media,875snapshot rule markers and platform/full-project acceptance remain;foreignLocalesReady:false. Full table gate still rejects62553unreconciled source rows.",
+    "translationStatus": "Master77684rows,sixcolumns complete,missing0. Snapshot2856a8b29:26428files/members,78894occurrences,39553direct readers,5347document origins,1258native novel origins,32736rawreviewmarkers. Prior527deltas included;later43+40+10+557+17=667bindings separately proved. App54493/player30220keys. Master466104cells andoldhost508266cells retained;12new separator availability cells. Counts are not remaining defects/completion percentage. Other instructions/diagnostic/client/42media/875snapshot rules and full acceptance remain;foreignLocalesReady:false. Final62553source-row gate unchanged.",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Every literal or encoded Han span must map to a collected record, a structural JSON pointer or a retained source category; one covered fragment cannot exempt its entire line.",
     "remainingInventory": [
@@ -12517,6 +12545,34 @@
         "Full index remains2856a8b29;43+40+10+557bindings separately proved;final62553source-row gate remains strict."
       ],
       "foundationCommit": "3b8117555"
+    },
+    "latestDiagnosticTransferBatch": {
+      "id": "diagnostic-transfer-integration-20261211",
+      "date": "2026-12-11",
+      "baseCommit": "629b29fe5",
+      "status": "coverage-gap-worker-failure-and-native-compilation-feedback-integrated;full-project-incomplete",
+      "scope": [
+        "17new bindings/17existing keys;master466104cells andoldhost508266cells preserved;app/player each add same6separator cells.",
+        "Ephemeral coverage identity leaves canonical JSON unchanged;optional version1 failure metadata preserves original bytes,does not load worker locales,and fails closed on malformed identity. Unknown/old diagnostics unchanged.",
+        "Native cancellation retains DOMException behavior;new objectives use setting language;task listing uses existing machine identities. Stale-reason presentation transient;no author/task/checkpoint rewriting."
+      ],
+      "evidence": [
+        {
+          "command": "Shared native producer/adapter/UI and existing projection/large-source lifecycle;Node transfer/legacy/schema/coercion;targeted types/lint/resources/source gate",
+          "result": "46distinct Vitest,7Node,1route;102locale reads/85controls;strict App/test andlint pass.12IR cases/non-hash evidence retained with new fingerprint receipt. No actual model/network/foreground window/new build."
+        },
+        {
+          "command": "Manual headless Chromium/WebKit pure source codec and DOMException probe",
+          "result": "Both actual engines pass;one Blob Worker each,HTTP0. Reader fixed-injected;not full app/compiler/native-platform acceptance."
+        }
+      ],
+      "proof": "tests/fixtures/i18n/diagnostic-transfer-integration-20261211.json",
+      "remaining": [
+        "Other error families,worker/client boundaries,complete instructions and historical character exact-evidence recovery.",
+        "Clients/player,42media,locale-sensitive rules and full-project/platform acceptance.",
+        "Full snapshot2856a8b29;667later bindings separately proved;final62553source-row gate remains strict."
+      ],
+      "foundationCommit": "d4dc84a9f"
     }
   }
 }

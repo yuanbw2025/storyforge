@@ -1,4 +1,8 @@
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { ProjectCopyText, ProjectCopyDiagnosticError, projectCopyErrorMessage, readPreparedProjectCopy, type ProjectCopyFragment } from '../../i18n/project-copy-value'
+import { ProjectCopyAbortError } from '../../i18n/project-copy-abort'
+import { getLang } from '../../i18n'
+import { prepareProjectCopyLocale } from '../../i18n/project-copy'
 import Dexie from 'dexie'
 import { db } from '../db/schema'
 import type { WorkspaceScope, AgentRunEventTypeV1, AgentRunEventPayloadByTypeV1 } from '../types'
@@ -16,7 +20,6 @@ import { readOwnedRows } from '../workspace/scope'
 import { sealPreparedNarrativeWorldRevisionV4 } from './releases'
 
 const STEP = 'world.narrative.compile-v4', MAX_ATTEMPTS = 3
-const OBJECTIVE = '编译并核验作者选定的叙事世界快照；完成只表示编译完成，未发布'
 const active = new Map<number, AbortController>()
 export interface NarrativeCompilationCheckpointV1 {
   version: 1
@@ -51,6 +54,8 @@ export async function createNarrativeCompilationTaskV1(input: { scope: Workspace
   baseRevisionId?: number; compilerVersion?: NarrativeDomainCompilerV4 }) {
   const request = { scope: { ...input.scope }, selectedTables: input.selectedTables && [...input.selectedTables],
     includeWorkSources: input.includeWorkSources, compilerVersion: input.compilerVersion }
+  const locale = getLang()
+  await prepareProjectCopyLocale(locale)
   const captured = await captureWorldReleaseInputV4(request)
   const state: NarrativeCompilationCheckpointV1 = { version: 1, kind: 'narrative-compilation-v1', portable: false,
     scope: request.scope, selectedTables: captured.input.selectedTables, includeWorkSources: request.includeWorkSources === true,
@@ -62,7 +67,7 @@ export async function createNarrativeCompilationTaskV1(input: { scope: Workspace
     state.baseline = { version: 1, manifestJson: revision.manifestJson, contentHash: revision.contentHash }
   }
   let run = await createAgentRunV1({ scope: request.scope, contract: {
-    version: 1, objective: OBJECTIVE, workflowKind: 'plan-execute',
+    version: 1, objective: readPreparedProjectCopy(locale).text('/source_a82c00de2a35bba224629f3c'), workflowKind: 'plan-execute',
     scope: { projectId: request.scope.projectId, worldGroupId: null }, runtimeBindingHash: await bindingHash(state),
     permissions: { contextSourceKeys: [], writeTargets: [] },
     budget: { maxModelCalls: 0, maxToolCalls: MAX_ATTEMPTS, maxInputTokens: 0, maxOutputTokens: 0, maxAttemptsPerStep: MAX_ATTEMPTS, maxProtocolErrors: 0 },
@@ -92,14 +97,26 @@ export async function readNarrativeCompilationTaskV1(scope: WorkspaceScope, runI
       || await hashNarrativeValueV1(plan) !== planHash || update.baseContentHash !== state.baseline.contentHash
       || update.impact.nextRevisionVector.semanticRootHash !== state.result.manifest.semanticRootHash) throw new SfProjectCopyError("/source_4343a8148806ccfa3c93831e", '[narrative-compile-task] 版本向量或修改影响回执无效')
   } else if (state.baseline && state.result) throw new SfProjectCopyError("/source_d4506dab0ddb05596d2d2582", '[narrative-compile-task] 增量任务缺少修改影响回执')
-  let staleReason: string | null = historicalOnly ? '导入历史副本只可查看，不能恢复原工作区编译' : null
-  if (!staleReason) try { await assertSourceCurrent(state) } catch (error) { staleReason = error instanceof Error ? error.message : '来源已失效' }
-  return { snapshot: saved.snapshot, checkpoint: state, historicalOnly, staleReason }
+  let staleReasonCopy: string | ProjectCopyFragment | null = historicalOnly
+    ? new ProjectCopyText('/source_49f691e9451d6abcf437bd4f', '导入历史副本只可查看，不能恢复原工作区编译') : null
+  if (!staleReasonCopy) try { await assertSourceCurrent(state) } catch (error) {
+    staleReasonCopy = projectCopyErrorMessage(error) ?? (error instanceof Error ? error.message : new ProjectCopyText('/source_2afe57ef9374c47d13639b52', '来源已失效'))
+  }
+  const staleReason = staleReasonCopy === null ? null : String(staleReasonCopy)
+  return { snapshot: saved.snapshot, checkpoint: state, historicalOnly, staleReason, staleReasonCopy }
 }
 
 export async function listNarrativeCompilationTasksV1(scope: WorkspaceScope) {
   return (await readOwnedRows<{ id?: number; contractJson: string; status: string; updatedAt: number }>(scope, 'agentRuns', { owner: 'work' }))
-    .filter(row => row.id != null && row.contractJson.includes(OBJECTIVE))
+    .filter(row => {
+      if (row.id == null) return false
+      try {
+        const contract = JSON.parse(row.contractJson)
+        return contract.workflowKind === 'plan-execute'
+          && Array.isArray(contract.acceptance) && contract.acceptance.some((item: { id?: unknown }) => item?.id === 'narrative.compiled-result')
+          && Array.isArray(contract.verificationPlan) && contract.verificationPlan.some((item: { id?: unknown }) => item?.id === 'narrative.compilation')
+      } catch { return false }
+    })
     .sort((a, b) => b.updatedAt - a.updatedAt || b.id! - a.id!)
     .map(row => ({ id: row.id!, status: row.status }))
 }
@@ -108,7 +125,7 @@ export async function listNarrativeCompilationTasksV1(scope: WorkspaceScope) {
 export async function sealNarrativeCompilationTaskV1(input: { scope: WorkspaceScope; runId: number; label: string; parentRevisionId?: number | null }) {
   const request = { ...input, scope: { ...input.scope } }
   const loaded = await readNarrativeCompilationTaskV1(request.scope, request.runId)
-  if (loaded.historicalOnly || loaded.staleReason) throw Error(loaded.staleReason ?? '历史副本不可封存')
+  if (loaded.historicalOnly || loaded.staleReason) throw new ProjectCopyDiagnosticError(loaded.staleReasonCopy ?? loaded.staleReason ?? new ProjectCopyText('/source_982517c18b44a12446ddb5dd', '历史副本不可封存'))
   if (loaded.snapshot.projection.state !== 'completed' || !loaded.checkpoint.result) throw new SfProjectCopyError("/source_e849a266a2677aad0d5e0081", '[narrative-compile-task] 编译尚未完成')
   if (loaded.checkpoint.baseline) {
     const base = request.parentRevisionId == null ? null : await db.worldRevisions.get(request.parentRevisionId)
@@ -157,7 +174,7 @@ export async function continueNarrativeCompilationTaskV1(input: { scope: Workspa
   const scope = { ...input.scope }, runId = input.runId
   if (active.has(runId)) throw new SfProjectCopyError("/source_875ce6ea40a8c4ff937cec9d", '[narrative-compile-task] 当前窗口已在编译这个任务')
   const loaded = await readNarrativeCompilationTaskV1(scope, runId)
-  if (loaded.historicalOnly || loaded.staleReason) throw Error(loaded.staleReason ?? '历史副本不可恢复')
+  if (loaded.historicalOnly || loaded.staleReason) throw new ProjectCopyDiagnosticError(loaded.staleReasonCopy ?? loaded.staleReason ?? new ProjectCopyText('/source_be9be37c25f657b9eb931a82', '历史副本不可恢复'))
   if (loaded.snapshot.projection.state === 'completed') return loaded
   if (['failed', 'cancelled'].includes(loaded.snapshot.projection.state)) throw new SfProjectCopyError("/source_afa13ddcd88760d83156a59b", '[narrative-compile-task] 终态任务不能再次派发')
   let run = loaded.snapshot
@@ -182,7 +199,7 @@ export async function continueNarrativeCompilationTaskV1(input: { scope: Workspa
   try {
     const result = await compileNarrativeReleaseInWorkerV1(loaded.checkpoint.input, { baseline: loaded.checkpoint.baseline, signal: controller.signal, onProgress: input.onProgress })
     await assertSourceCurrent(loaded.checkpoint)
-    if (controller.signal.aborted) throw new DOMException('编译已停止', 'AbortError')
+    if (controller.signal.aborted) throw new ProjectCopyAbortError(new ProjectCopyText('/source_2b8f6e18855d02a9a3c9844c', '编译已停止'))
     return await finish(run, loaded.checkpoint, result)
   } catch (error) {
     const current = await readAgentRunV1(scope, runId)

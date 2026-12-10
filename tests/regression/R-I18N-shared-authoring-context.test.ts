@@ -93,3 +93,24 @@ it('keeps full English extraction and one repair in the saved language across re
   expect(await db.storyTimelineEvents.get(fixture.event.id)).toMatchObject({ description: original!.description, narrativeModalityV1: 'intent' })
   expect(runAI).toHaveBeenCalledTimes(2)
 })
+
+it('keeps projection-gap details native in the one existing repair without changing the first response or source', async () => {
+  const fixture = await seedConfirmedNarrativeDomainV1(), { scope } = fixture
+  const selection = { table: 'storyTimelineEvents', sourceUid: fixture.event.row.ragDocumentId as string, owner: fixture.input.owner,
+    entryKeys: [makeRagEntryKey(fixture.event.row.ragDocumentId, 'description')] }
+  const invalid = JSON.stringify({ annotations: { narrativeEvidenceV1: [] }, clearFields: [] })
+  const valid = JSON.stringify({ annotations: { narrativeModalityV1: 'intent',
+    narrativeVisibilityV1: { class: 'author-only', audienceKeys: [], policyVersion: 'review-v1' } }, clearFields: [] })
+  const before = await db.storyTimelineEvents.get(fixture.event.id), calls: Array<Array<{ role: string; content: string }>> = []
+  const generated = await generateNarrativeAnnotationCandidateV1({ scope, selection, instruction: author,
+    modelIdentity: { provider: 'fixture', model: 'test-only' }, runAI: async messages => {
+      calls.push(messages); if (calls.length === 1) await changeLanguage('fr')
+      return { output: calls.length === 1 ? invalid : valid, durationMs: 1 }
+    } })
+  expect(calls).toHaveLength(2)
+  const repair = calls[1][calls[1].length - 1].content
+  expect(repair).toContain('candidate-projection')
+  expect(repair).not.toMatch(/只修复|候选不能|原文证据/)
+  expect(generated.candidate.artifact.originalText).toBe(invalid)
+  expect(await db.storyTimelineEvents.get(fixture.event.id)).toEqual(before)
+})

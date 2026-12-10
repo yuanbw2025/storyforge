@@ -16,7 +16,8 @@ import { mapNarrativeDomainReferencesV1, parseNarrativeDomainFieldV1, type Narra
 import { narrativeDomainReferenceTargetV1, portableNarrativeDomainFieldJsonV1 } from '../narrative-domain/references'
 import { captureNarrativeDomainV1, hashNarrativeDomainSourceV1, type NarrativeDomainCaptureV1, type NarrativeDomainRowV1, resolveNarrativeDomainGroupV1 } from './narrative-domain-capture'
 import { compileNarrativeDomainEvidenceV1, resolveNarrativeDomainReferenceV1 } from './narrative-domain-evidence'
-import { projectNarrativeDomainCaptureV1 } from './narrative-domain-projection'
+import { projectNarrativeDomainCaptureV1, narrativeProjectionGapMessageV1 } from './narrative-domain-projection'
+import { joinProjectCopyMessages } from '../../i18n/project-copy-value'
 import { canonicalNarrativeJsonV1, compareUnicodeCodePointsV1, hashNarrativeBytesV1, hashNarrativeValueV1, narrativeFail } from './narrative-json'
 
 export interface NarrativeCandidateSelectionV1 {
@@ -297,7 +298,7 @@ export async function compileNarrativeAnnotationProposalV1(input: {
   const sourceKey = REGISTRY_BY_NAME.get(input.selection.table)!.resourceIdentity!.contextKind + ':' + input.selection.sourceUid
   const gaps = projection.coverage.gaps.filter(gap => gap.sourceKey === sourceKey)
   if (gaps.length || !projection.coverage.projectedSourceKeys.includes(sourceKey)) {
-    narrativeFail('candidate-projection', gaps.map(gap => gap.detail).join('；') || new SfForwardedCopy("/source_41dd1804caee9378caaa124d",'候选不能形成可用的领域语义，请补全来源或注释'))
+    narrativeFail('candidate-projection', joinProjectCopyMessages(gaps.map(narrativeProjectionGapMessageV1), new SfForwardedCopy('/source_a1ca30adcc8772803d4eeba8', '；')) || new SfForwardedCopy("/source_41dd1804caee9378caaa124d",'候选不能形成可用的领域语义，请补全来源或注释'))
   }
   return { proposal, annotations: local, portableAnnotations, subKeys }
 }
