@@ -4,6 +4,11 @@ import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-
 import { ProjectCopyMessage as SfProjectMessage3, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
+import { getLang } from '../../i18n'
+import { getProjectCopy } from '../../i18n/project-copy-browser'
+import { editorFailureNoticeV1, editorUiStateTextV1, type EditorUiStateV1 } from '../../i18n/editor-ui'
+import { characterAxesSummary } from '../../i18n/character-ui'
+import { stateCardCategoryLabel } from '../../i18n/state-card'
 /**
  * C-4 角色状态卡聚合视图。
  *
@@ -19,7 +24,7 @@ import { LocalSaveStatus } from '../shared/InlineEdit'
 import {
   ArrowRight, BookOpenCheck, Download, Edit3, MapPin, Package, Save, Shield, Sparkles, UserRound, X,
 } from 'lucide-react'
-import type { Character, Project, StateCard, StateField, WorkspaceScope } from '../../lib/types'
+import type { Character, Project, StateCard, StateCategory, StateField, WorkspaceScope } from '../../lib/types'
 import { assertRecordInScope, readOwnedRows } from '../../lib/workspace/scope'
 import { inspectStateFields, stringifyFields, STATE_CATEGORY_LABELS } from '../../lib/types/state-card'
 import { useStateCardStore } from '../../stores/state-card'
@@ -28,7 +33,6 @@ import { useChapterStore } from '../../stores/chapter'
 import { useItemLedgerStore } from '../../stores/item-ledger'
 import { useCodexStore } from '../../stores/codex'
 import { aggregateInventory } from '../../lib/types/item-ledger'
-import { characterAxesLabel } from '../../lib/character/character-axes'
 import { CInput } from '../shared/CompositionInput'
 import {
   INITIAL_RECORD_TARGET_CLASS,
@@ -90,7 +94,8 @@ export default function StatePanel({ project, onOpenInventory, initialStateCardI
   const { entries: itemEntries, loadAll: loadItems } = useItemLedgerStore()
   const { categories, entries: codexEntries, loadAll: loadCodex } = useCodexStore()
   const [editingCharacter, setEditingCharacter] = useState<number | null>(null)
-  const [editError, setEditError] = useState('')
+  const [editErrorNotice, setEditError] = useState<EditorUiStateV1>('')
+  const editError = editorUiStateTextV1(getLang(), editErrorNotice)
   const scope = useMemo<WorkspaceScope | null>(() => project.activeWorldId && project.activeWorkId
     ? { projectId, worldId: project.activeWorldId, workId: project.activeWorkId } : null,
   [projectId, project.activeWorldId, project.activeWorkId])
@@ -99,7 +104,7 @@ export default function StatePanel({ project, onOpenInventory, initialStateCardI
     void flushPendingEditsV1().then(() => {
       setEditError('')
       setEditingCharacter(current => current === characterId ? null : characterId)
-    }).catch(cause => setEditError(cause instanceof Error ? cause.message : '状态草稿尚未保存，已保留输入。'))
+    }).catch(cause => setEditError(editorFailureNoticeV1(cause instanceof Error ? cause : new SfProjectCopyError('/source_1ce8fe4064edb27bccafa4fc', '状态草稿尚未保存，已保留输入。'))))
   }
 
   useEffect(() => {
@@ -121,7 +126,7 @@ export default function StatePanel({ project, onOpenInventory, initialStateCardI
         return view?.projectId === scope.projectId && view.worldId === scope.worldId && view.workId === scope.workId
           ? { cards: rows } : state
       }),
-      error: () => setEditError('当前作品的状态更新读取失败，输入已保留；请重新打开后重试。'),
+      error: () => setEditError(editorFailureNoticeV1(new SfProjectCopyError('/source_1e63d2d67d4fb7fe98b1d04b', '当前作品的状态更新读取失败，输入已保留；请重新打开后重试。'))),
     })
     return () => subscription.unsubscribe()
   }, [scope])
@@ -166,12 +171,15 @@ export default function StatePanel({ project, onOpenInventory, initialStateCardI
   }, [categories, codexEntries])
 
   const handleExportText = () => {
-    const text = buildStateContext()
+    const text = buildStateContext({
+      title: getProjectCopy().text('/source_ba49c0a2cb21e10a2105d257'),
+      categoryLabels: Object.fromEntries((Object.keys(STATE_CATEGORY_LABELS) as StateCategory[]).map(category => [category, stateCardCategoryLabel(getLang(), category)])) as Record<StateCategory, string>,
+    })
     if (!text) return
     const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }))
     const link = document.createElement('a')
     link.href = url
-    link.download = `${activeWork?.title ?? '当前作品'}_角色状态卡.txt`
+    link.download = getProjectCopy().text('/source_6b73ec273990074b6bf91c8e', { p0: activeWork?.title ?? getProjectCopy().text('/source_4c0b17299f9715d2d714d5a3') })
     link.click()
     URL.revokeObjectURL(url)
   }
@@ -291,9 +299,13 @@ function StateFieldsEditor({ rawFields, sourceKey, onSave, onClose, confirmed }:
   const sfProjectCopy2 = useSfProjectCopy()
 
   const readable = useMemo(() => inspectStateFields(rawFields), [rawFields])
-  const initial = readable.ok && readable.fields.length ? readable.fields : [{ key: '当前状态', value: '' }]
+  // Capture this new field's default once; switching UI language never renames
+  // an already open field or any saved author data.
+  const defaultFieldKey = useRef(getProjectCopy().text('/source_04bb0a1ed38b4ff148d37cd8'))
+  const initial = readable.ok && readable.fields.length ? readable.fields : [{ key: defaultFieldKey.current, value: '' }]
   const [draft, setDraft] = useState(initial)
-  const [error, setError] = useState('')
+  const [errorNotice, setError] = useState<EditorUiStateV1>('')
+  const error = editorUiStateTextV1(getLang(), errorNotice)
   const [saving, setSaving] = useState(false)
   const [composing, setComposing] = useState(false)
   const draftRef = useRef(draft), baselineDraft = useRef(stringifyFields(initial))
@@ -317,26 +329,26 @@ function StateFieldsEditor({ rawFields, sourceKey, onSave, onClose, confirmed }:
   const saveDraft = useCallback((retry = false, reviewedFields?: string): Promise<void> => {
     if (inFlight.current) return inFlight.current
     const externallyChanged = latest.current.sourceKey === originalSource.current && latest.current.rawFields !== baseline.current
-    const fail = (message: string) => {
-      errorRef.current = message; setError(message)
-      return Promise.reject(new Error(message))
+    const fail = (cause: Error) => {
+      errorRef.current = cause.message; setError(editorFailureNoticeV1(cause))
+      return Promise.reject(cause)
     }
     if (editedSession.current && !dirty.current && !composingRef.current && latest.current.sourceKey !== originalSource.current) {
-      return fail('编辑目标已变化，本地编辑会话仍保留；请明确放弃输入后再打开当前目标。')
+      return fail(new SfProjectCopyError('/source_9ddbe9205e7430209945b61d', '编辑目标已变化，本地编辑会话仍保留；请明确放弃输入后再打开当前目标。'))
     }
     if (!dirty.current && !composingRef.current && !errorRef.current && !externallyChanged && reviewedFields === undefined) {
       editedSession.current = false
       return Promise.resolve()
     }
-    if (composingRef.current) return fail('输入法仍在组合文字，请完成后保存；输入已保留。')
+    if (composingRef.current) return fail(new SfProjectCopyError('/source_bb0e103dfa0854a4b00a9935', '输入法仍在组合文字，请完成后保存；输入已保留。'))
     if (errorRef.current && !retry) return Promise.reject(new Error(errorRef.current))
     if (reviewedFields === undefined && externallyChanged) {
-      return fail('其他页面已更新状态，请先查看外部版本并明确选择；本地输入已保留。')
+      return fail(new SfProjectCopyError('/source_7be8f607b4bf19862401b4ec', '其他页面已更新状态，请先查看外部版本并明确选择；本地输入已保留。'))
     }
     const submittedDraft = stringifyFields(draftRef.current)
     const fields = draftRef.current.filter(field => field.key.trim() || field.value.trim())
     if (fields.some(field => !field.key.trim())) {
-      return fail('请补全字段名称后保存；输入和空值均已保留。')
+      return fail(new SfProjectCopyError('/source_c02f0ee9bcf435270c7266ac', '请补全字段名称后保存；输入和空值均已保留。'))
     }
     const expectedFields = reviewedFields ?? baseline.current
     errorRef.current = ''; setError(''); setSaving(true)
@@ -349,8 +361,9 @@ function StateFieldsEditor({ rawFields, sourceKey, onSave, onClose, confirmed }:
       if (dirty.current) throw new SfProjectCopyError("/source_0a839b99cdf9db8ed4fe9d86", '保存期间收到新输入，前一版本已保存；新输入仍保留，请再次保存。')
     }).catch(cause => {
       dirty.current = true
-      errorRef.current = cause instanceof Error ? cause.message : '状态保存失败，输入已保留。'
-      setError(errorRef.current)
+      const failure = cause instanceof Error ? cause : new SfProjectCopyError('/source_03c0cff3b89a871f0f07d753', '状态保存失败，输入已保留。')
+      errorRef.current = failure.message
+      setError(editorFailureNoticeV1(failure))
       throw cause
     }).finally(() => { inFlight.current = null; setSaving(false) })
     inFlight.current = operation
@@ -361,7 +374,7 @@ function StateFieldsEditor({ rawFields, sourceKey, onSave, onClose, confirmed }:
     if (editedSession.current || dirty.current || inFlight.current || composingRef.current || errorRef.current) return
     const result = inspectStateFields(rawFields)
     if (!result.ok) return
-    const fields = result.fields.length ? result.fields : [{ key: '当前状态', value: '' }]
+    const fields = result.fields.length ? result.fields : [{ key: defaultFieldKey.current, value: '' }]
     baseline.current = rawFields; baselineDraft.current = stringifyFields(fields)
     originalSource.current = sourceKey; commit.current = onSave
     draftRef.current = fields; setDraft(fields)
@@ -387,7 +400,7 @@ function StateFieldsEditor({ rawFields, sourceKey, onSave, onClose, confirmed }:
         <button type="button" className="mr-3 underline" disabled={!readable.ok}
           onClick={() => {
             if (!readable.ok) return
-            const fields = readable.fields.length ? readable.fields : [{ key: '当前状态', value: '' }]
+            const fields = readable.fields.length ? readable.fields : [{ key: defaultFieldKey.current, value: '' }]
             baseline.current = rawFields; baselineDraft.current = stringifyFields(fields)
             draftRef.current = fields; dirty.current = false; editedSession.current = false; errorRef.current = ''
             setDraft(fields); setError('')
@@ -444,7 +457,7 @@ function StandaloneStateTargetCard({
           <div className="flex items-center gap-2">
             <h3 className="font-semibold text-text-primary">{card.entityName}</h3>
             <span className="rounded bg-bg-elevated px-1.5 py-0.5 text-[10px] text-text-muted">
-              {STATE_CATEGORY_LABELS[card.category]}
+              {stateCardCategoryLabel(getLang(), card.category)}
             </span>
           </div>
           {chapterTitle && <p className="mt-1 text-xs text-text-muted"><SfProjectMessage id="/source_9793c5dda812118fd091c510" params={{p0: (chapterTitle)}} /></p>}
@@ -506,12 +519,12 @@ function CharacterStateCard({
   const result = useMemo(() => inspectStateFields(cardFields), [cardFields])
   const fields = useMemo(() => result.ok ? result.fields : [], [result])
 
-  const location = findField(fields, LOCATION_KEYS) || character.location || '未记录'
+  const location = findField(fields, LOCATION_KEYS) || character.location || getProjectCopy().text('/source_9a6dbcd5859149446567fd83')
   const faction = findField(fields, FACTION_KEYS)
     || knownFactions.find(name => fields.some(field => field.value.includes(name)))
-    || '未记录'
+    || getProjectCopy().text('/source_9a6dbcd5859149446567fd83')
   const stateItems = findField(fields, ITEM_KEYS)
-  const heldItems = protagonistItems.length ? protagonistItems.join('、') : stateItems || '未记录'
+  const heldItems = protagonistItems.length ? protagonistItems.join('、') : stateItems || getProjectCopy().text('/source_9a6dbcd5859149446567fd83')
   const coreFields = fields.filter(field =>
     ![...LOCATION_KEYS, ...FACTION_KEYS, ...ITEM_KEYS]
       .some(key => field.key.toLocaleLowerCase().includes(key.toLocaleLowerCase())),
@@ -531,7 +544,7 @@ function CharacterStateCard({
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
             <h3 className="font-semibold text-text-primary truncate">{character.name}</h3>
-            <span className="text-[10px] px-1.5 py-0.5 rounded bg-bg-elevated text-text-muted">{characterAxesLabel(character)}</span>
+            <span className="text-[10px] px-1.5 py-0.5 rounded bg-bg-elevated text-text-muted">{characterAxesSummary(getLang(), character)}</span>
             {!card && <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-400"><SfProjectMessage id="/source_27e1e84f073299779051d8fc" /></span>}
           </div>
           <p className="text-xs text-text-muted mt-0.5 line-clamp-2">{character.shortDescription || <SfProjectMessage2 id="/source_eae83226b38726b2524214c6" />}</p>
@@ -548,7 +561,7 @@ function CharacterStateCard({
           <div className="grid grid-cols-2 gap-2 mt-4">
             <Fact icon={MapPin} label={sfProjectCopy8.text("/source_9963fb3180c650d17f89c2be")} value={location} />
             <Fact icon={Shield} label={sfProjectCopy7.text("/source_00462e5eff05c477b037ccb6")} value={faction} />
-            <Fact icon={BookOpenCheck} label={sfProjectCopy4.text("/source_dae05c3274b224da10725c06")} value={chapterTitle || '未记录'} />
+            <Fact icon={BookOpenCheck} label={sfProjectCopy4.text("/source_dae05c3274b224da10725c06")} value={chapterTitle || getProjectCopy().text('/source_9a6dbcd5859149446567fd83')} />
             <InventoryFact
               value={heldItems}
               source={inventoryBacked ? 'inventory' : 'state'}

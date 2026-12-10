@@ -1,4 +1,4 @@
-import { editorNoticeV1 } from '../../i18n/editor-ui'
+import { editorNoticeV1, editorFailureNoticeV1 } from '../../i18n/editor-ui'
 import { editorUiStateTextV1, type EditorUiStateV1 } from '../../i18n/editor-ui'
 import { editorUiTextV1 } from '../../i18n/editor-ui'
 
@@ -8,8 +8,11 @@ import { useNavigate } from 'react-router'
 import { Search, X, BookOpen, Users, Scroll, Hash } from 'lucide-react'
 import type { CodexEntry, CodexCategory } from '../../lib/types/codex'
 import type { Character, WorldRulesProfile, Project } from '../../lib/types'
-import { characterAxesLabel } from '../../lib/character/character-axes'
-import { WORLD_RULE_TREE, type WorldRuleNodeDef } from '../../lib/types/world-rules'
+import { characterAxesSummary } from '../../i18n/character-ui'
+import { worldRuleTreePresentation } from '../../i18n/world-rules-ui'
+import { codexCategoryDisplayName } from '../../i18n/codex-ui'
+import { codexFieldPresentation } from '../../i18n/codex-fields'
+import type { WorldRuleNodeDef } from '../../lib/types/world-rules'
 import { parseFieldSchema, parseEntryFields } from '../../lib/types/codex'
 import { scoreCodexEntry } from '../../lib/codex/search'
 import { readOwnedRows, resolveScope } from '../../lib/workspace/scope'
@@ -25,6 +28,19 @@ export default function SettingLookupPanel({ project, worldGroupId = null, onClo
   project: Project; worldGroupId?: number | null; onClose: () => void
 }) {
   const { lang: editorDisplayLocale } = useTranslation()
+  const ruleDisplay = useMemo(() => {
+    const tree = worldRuleTreePresentation(editorDisplayLocale)
+    const nodes = new Map<string, WorldRuleNodeDef>(), parents = new Map<string, string>()
+    const visit = (rows: WorldRuleNodeDef[], parent?: string) => {
+      for (const node of rows) {
+        nodes.set(node.id, node)
+        if (parent !== undefined) parents.set(node.id, parent)
+        if (node.children) visit(node.children, node.label)
+      }
+    }
+    visit(tree)
+    return { tree, nodes, parents }
+  }, [editorDisplayLocale])
 
   const projectId = project.id!
   const [showCodex, setShowCodex] = useState(false)
@@ -52,7 +68,7 @@ export default function SettingLookupPanel({ project, worldGroupId = null, onClo
       setEntries(entries.filter(entry => (entry.worldGroupId ?? null) === worldGroupId)); setCategories(categories)
       setCharacters(chars.filter(char => worldGroupId == null || char.homeWorldGroupId == null || char.homeWorldGroupId === worldGroupId))
       setRules(rules.find(rule => (rule.worldGroupId ?? null) === worldGroupId) ?? null)
-    }).catch(reason => { if (active) setError(String(reason)) })
+    }).catch(reason => { if (active) setError(editorFailureNoticeV1(reason)) })
     return () => { active = false }
   }, [projectId, project.activeWorldId, project.activeWorkId, worldGroupId])
   const openDiscussion = async () => {
@@ -63,7 +79,7 @@ export default function SettingLookupPanel({ project, worldGroupId = null, onClo
       await flushPendingEditsV1()
       if (activeView.current !== version) return
       onClose(); navigate(`/workspace/${projectId}?module=info&mode=agent&discussion=free`)
-    } catch (reason) { if (activeView.current === version) setError(editorNoticeV1('SettingLookupPanel_ec71e587', { p0: String(String(reason)) })) }
+    } catch (reason) { if (activeView.current === version) setError(editorNoticeV1('SettingLookupPanel_ec71e587', { p0: editorFailureNoticeV1(reason) })) }
   }
   const results = useMemo<SearchResult[]>(() => {
     if (!query.trim()) return []
@@ -83,7 +99,7 @@ export default function SettingLookupPanel({ project, worldGroupId = null, onClo
             id: entry.id!,
             name: entry.name,
             summary: entry.summary,
-            category: category?.name,
+            category: category && codexCategoryDisplayName(editorDisplayLocale, category),
             icon: category?.icon,
             score,
             data: entry,
@@ -97,7 +113,7 @@ export default function SettingLookupPanel({ project, worldGroupId = null, onClo
         const score = scoreCodexEntry(
           char.name,
           char.shortDescription || '',
-          `${characterAxesLabel(char)} ${char.personality || ''} ${char.background || ''}`,
+          `${characterAxesSummary(editorDisplayLocale, char)} ${char.personality || ''} ${char.background || ''}`,
           q,
         )
         if (score > 0) {
@@ -106,7 +122,7 @@ export default function SettingLookupPanel({ project, worldGroupId = null, onClo
             id: char.id!,
             name: char.name,
             summary: char.shortDescription || editorUiTextV1(editorDisplayLocale, 'SettingLookupPanel_5ad78db2'),
-            category: characterAxesLabel(char),
+            category: characterAxesSummary(editorDisplayLocale, char),
             icon: '👤',
             score,
             data: char,
@@ -152,11 +168,11 @@ export default function SettingLookupPanel({ project, worldGroupId = null, onClo
           }
         }
       }
-      traverseTree(WORLD_RULE_TREE)
+      traverseTree(ruleDisplay.tree)
     }
 
     return allResults.sort((a, b) => b.score - a.score).slice(0, 20)
-  }, [query, activeTab, codexEntries, codexCategories, characters, worldRulesProfile, editorDisplayLocale])
+  }, [query, activeTab, codexEntries, codexCategories, characters, worldRulesProfile, editorDisplayLocale, ruleDisplay])
 
   const renderDetail = () => {
     if (!selectedResult) return null
@@ -173,7 +189,7 @@ export default function SettingLookupPanel({ project, worldGroupId = null, onClo
             <span className="text-2xl">{category?.icon}</span>
             <div>
               <h3 className="font-semibold text-text-primary">{entry.name}</h3>
-              <span className="text-xs text-text-muted">{category?.name}</span>
+              <span className="text-xs text-text-muted">{category && codexCategoryDisplayName(editorDisplayLocale, category)}</span>
             </div>
           </div>
           {entry.summary && (
@@ -190,10 +206,11 @@ export default function SettingLookupPanel({ project, worldGroupId = null, onClo
               {fieldDefs.map(def => {
                 const value = fields[def.key]
                 if (!value) return null
+                const display = codexFieldPresentation(editorDisplayLocale, category ?? {}, def)
                 return (
                   <div key={def.key} className="flex items-start gap-2">
-                    <span className="text-xs text-text-muted w-20 shrink-0">{def.label}</span>
-                    <span className="text-xs text-text-secondary break-all">{value}</span>
+                    <span className="text-xs text-text-muted w-20 shrink-0">{display.label}</span>
+                    <span className="text-xs text-text-secondary break-all">{display.optionLabel(value)}</span>
                   </div>
                 )
               })}
@@ -241,18 +258,19 @@ export default function SettingLookupPanel({ project, worldGroupId = null, onClo
 
     if (selectedResult.type === 'worldRule') {
       const data = selectedResult.data as { node: WorldRuleNodeDef; entry?: { historicalAnchors: string; fictionalAdaptations: string; priority: string } }
+      const node = ruleDisplay.nodes.get(data.node.id) ?? data.node
       return (
         <div className="space-y-4">
           <div className="flex items-start gap-3">
-            <span className="text-2xl">{data.node.icon || '📜'}</span>
+            <span className="text-2xl">{node.icon || '📜'}</span>
             <div>
-              <h3 className="font-semibold text-text-primary">{data.node.label}</h3>
-              <span className="text-xs text-text-muted">{selectedResult.category}</span>
+              <h3 className="font-semibold text-text-primary">{node.label}</h3>
+              <span className="text-xs text-text-muted">{ruleDisplay.parents.get(node.id) || editorUiTextV1(editorDisplayLocale, 'SettingLookupPanel_649f4ef4')}</span>
             </div>
           </div>
-          {data.node.hints && data.node.hints.length > 0 && (
+          {node.hints && node.hints.length > 0 && (
             <div className="flex flex-wrap gap-1">
-              {data.node.hints.map((hint, idx) => (
+              {node.hints.map((hint, idx) => (
                 <span key={idx} className="px-2 py-0.5 text-[10px] bg-bg-base rounded text-text-muted">
                   {hint}
                 </span>

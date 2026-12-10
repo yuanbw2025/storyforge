@@ -1533,3 +1533,10 @@ test('render helper caption changes select their actual form display check', () 
   }
   assert.ok(!plan(['i18n/translations.json'], present).units.includes('tests/regression/R-I18N-render-helper-captions.test.tsx'))
 })
+
+test('setting lookup and state presentation changes select actual source consumers', () => {
+  for (const file of ['src/components/editor/SettingLookupPanel.tsx', 'src/components/state/StatePanel.tsx', 'src/stores/state-card.ts', 'src/i18n/world-rules-ui.ts', 'src/i18n/character-ui.ts', 'src/i18n/codex-fields.ts', 'src/i18n/codex-ui.ts', 'src/i18n/state-card.ts']) {
+    assert.ok(plan([file], present).units.includes('tests/regression/R-I18N-setting-lookup-state.test.tsx'))
+  }
+  assert.ok(!plan(['i18n/translations.json'], present).units.includes('tests/regression/R-I18N-setting-lookup-state.test.tsx'))
+})

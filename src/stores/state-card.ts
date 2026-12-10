@@ -14,6 +14,11 @@ let loadRequest = 0, writeRevision = 0
 const sameScope = (left: WorkspaceScope | null, right: WorkspaceScope) =>
   left?.projectId === right.projectId && left.worldId === right.worldId && left.workId === right.workId
 
+export interface StateContextPresentation {
+  title: string
+  categoryLabels: Readonly<Record<StateCategory, string>>
+}
+
 interface StateCardStore {
   cards: StateCard[]
   loading: boolean
@@ -35,7 +40,7 @@ interface StateCardStore {
   applyDiffs: (scope: WorkspaceScopeLike, diffs: StateDiffItem[], chapterId?: number) => Promise<void>
 
   /** 构建用于 AI 注入的状态表文本（全量） */
-  buildStateContext: () => string
+  buildStateContext: (presentation?: StateContextPresentation) => string
 
   /** 按需召回：只注入与参考文本相关的状态卡 */
   buildSelectiveStateContext: (referenceText: string, extraIds?: number[]) => { text: string; matchedIds: number[]; allIds: number[] }
@@ -203,7 +208,7 @@ export const useStateCardStore = create<StateCardStore>((set, get) => ({
     if (sameScope(get().loadedScope, scope)) set({ cards: refreshed })
   },
 
-  buildStateContext: () => {
+  buildStateContext: (presentation) => {
     const { cards } = get()
     if (!cards.length) return ''
 
@@ -214,11 +219,11 @@ export const useStateCardStore = create<StateCardStore>((set, get) => ({
       grouped.set(c.category, list)
     }
 
-    const LABELS: Record<StateCategory, string> = {
+    const LABELS: Readonly<Record<StateCategory, string>> = presentation?.categoryLabels ?? {
       character: '角色', location: '地点', item: '物品', faction: '势力', event: '事件',
     }
 
-    const parts: string[] = ['【当前状态表】']
+    const parts: string[] = [presentation?.title ?? '【当前状态表】']
     for (const [cat, catCards] of grouped) {
       parts.push(`\n[${LABELS[cat]}]`)
       for (const card of catCards) {

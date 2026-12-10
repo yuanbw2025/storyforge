@@ -11471,6 +11471,32 @@
         "Other metadata/state/helper copy,full instruction consumers,clients/player,42media resources,language-sensitive rules and final whole-project acceptance remain incomplete.",
         "The527component subset is not a refreshed full index or proof of all raw occurrences. Existing native domain consumers must be reconciled separately."
       ]
+    },
+    {
+      "id": "setting-lookup-state-integration-20261211",
+      "date": "2026-12-11",
+      "baseCommit": "8b714814f9c74a1f24346904459a8ffa00defb4a",
+      "status": "integrated-and-focused-checks-passed;full-project-incomplete",
+      "scope": [
+        "9actual domain consumers for rules/character axes/codex names and fields;15ProjectCopy readers/12existing keys for state display/errors/new exports.",
+        "Keep original author data,query,enums,scope reads,all existing effect/callback dependencies,7Store read/write methods;default field label captured only at editor initialization."
+      ],
+      "evidence": [
+        {
+          "command": "Actual consumer displays and selected draft regressions",
+          "result": "3new component+6existing draft+1selected routing cases pass;33other old cases not rerun. English shared path with FR/DE retains inputs/detail/query,allisolatedDB and author values. Actual Blob/new filename native;old context bytes preserved. Type-only callback annotation compiles to identical executed test bytes."
+        },
+        {
+          "command": "Source/resources/types/lint",
+          "result": "3source files retain old bindings;72locale reads/60controls pass. Master77683bytes unchanged;App327258old cells retained+6new,player unchanged. StrictApp/test types,zero-warning lint,resource/source gates pass. Existing state matching aliases and non-export context callers remain pending."
+        }
+      ],
+      "proof": "tests/fixtures/i18n/setting-lookup-state-integration-20261211.json",
+      "remaining": [
+        "Other fixed metadata/state/helper copy,complete instruction consumers,clients/player,42media resources,language-sensitive matching rules and final whole-project acceptance remain incomplete.",
+        "Original state field recognition aliases and canonical default AI context remain unchanged;the new optional context presentation is used only by the explicit UI export. Their wider multilingual callers require separate closure.",
+        "Existing catalog projections cover many canonical Chinese definitions;raw index markers are not actual untranslated counts. This proof links only the current consumers and does not pretend to refresh the entire index."
+      ]
     }
   ],
   "verificationPolicy": {
@@ -11506,7 +11532,7 @@
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "Master77683rows,6columns complete,missing0;master bytes retained. Last full index38365readers/5347document proofs/34774raw review markers;later24+97+155+120+187+33direct sites and104Canon keys separately proved,not a new full snapshot. Actual185registered first captions covered:184translated,1pov machine alias. World loading and replacement display now integrated. App54543/player30196keys;other full-project surfaces incomplete,foreignLocalesReady:false. Latest33town/wizard helper captions integrated without changing resources;full-project remains incomplete.",
+    "translationStatus": "Master77683rows,6columns complete,missing0;master bytes retained. Last full index38365readers/5347document proofs/34774raw review markers;later24+97+155+120+187+33+15direct sites and104Canon keys separately proved,not a new full snapshot. Actual185registered first captions covered:184translated,1pov machine alias. World loading and replacement display now integrated. App54544/player30196keys;other full-project surfaces incomplete,foreignLocalesReady:false. Latest33town/wizard helper captions integrated without changing resources;full-project remains incomplete. Native setting lookup and state UI consumers now connected;other state context callers and matching aliases remain pending.",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Every literal or encoded Han span must map to a collected record, a structural JSON pointer or a retained source category; one covered fragment cannot exempt its entire line.",
     "remainingInventory": [
