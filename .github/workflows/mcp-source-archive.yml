@@ -63,24 +63,20 @@ jobs:
           if [ "$RUNNER_OS" = macOS ]; then
             ditto -x -k "$archive" "$source_root"
           elif [ "$RUNNER_OS" = Windows ]; then
-            node --input-type=module - "$archive" "$source_path" <<'NODE'
-          import { execFileSync } from 'node:child_process'
-          import { mkdtempSync, renameSync, rmdirSync } from 'node:fs'
-          import { basename, dirname, join, resolve } from 'node:path'
-          const tar = join(process.env.SystemRoot, 'System32', 'tar.exe')
-          const archive = resolve(process.argv[2])
-          const source = resolve(process.argv[3])
-          const staging = mkdtempSync(join(dirname(archive), 'storyforge-source-unpack-'))
-          // Windows tar can lose Unicode in -C. Node moves the unchanged extraction into the intended test path.
-          execFileSync(tar, ['-xf', archive], { cwd: staging, stdio: 'inherit' })
-          renameSync(join(staging, basename(source)), source)
-          rmdirSync(staging)
-          NODE
+            # GitHub ZIP entries include UTF-8 names and paths beyond MAX_PATH.
+            STORYFORGE_ARCHIVE_ZIP="$archive" STORYFORGE_ARCHIVE_DIR="$source_root" \
+              pwsh -NoLogo -NoProfile -NonInteractive -Command '
+                $ErrorActionPreference = "Stop"
+                $archive = "\\?\" + [IO.Path]::GetFullPath($env:STORYFORGE_ARCHIVE_ZIP)
+                $destination = "\\?\" + [IO.Path]::GetFullPath($env:STORYFORGE_ARCHIVE_DIR)
+                [IO.Compression.ZipFile]::ExtractToDirectory($archive, $destination)
+              '
           else
             unzip -q "$archive" -d "$source_root"
           fi
           rm -- "$archive"
           test -f "$source_path/package-lock.json"
+          test -f "$source_path/examples/world-map-atlas/comparison/对照-君临.jpg"
           test ! -e "$source_path/.git"
           test ! -e "$source_path/node_modules"
           printf 'git_checkout=absent\npreinstalled_dependencies=absent\n' >> "$evidence/source.txt"
