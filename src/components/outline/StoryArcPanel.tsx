@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfFeedbackText } from "../../i18n/project-copy-value"
+import { renderProjectUiMessage as renderSfFeedback } from "../../i18n/project-message-state"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage5, useProjectCopy as useSfProjectCopy4 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
@@ -239,9 +241,9 @@ export default function StoryArcPanel({ project, worldGroupId, initialRecordTarg
     const arc = arcs.find(a => a.id === id)
     if (!arc) return
     const ok = await dialog.confirm({
-      title: `删除故事线「${arc.name}」？`,
+      title: renderSfFeedback(((sfFeedbackP0)=>new SfFeedbackText("/source_3dfc1072d3d4f3352e44c392",`删除故事线「${sfFeedbackP0}」？`,{p0:sfFeedbackP0}))(`${(arc.name)}`)),
       message: '此操作不可恢复。',
-      confirmText: '删除',
+      confirmText: renderSfFeedback(new SfFeedbackText("/source_8b419ccfd7946b7829bd38fb",'删除')),
       tone: 'danger',
     })
     if (!ok) return

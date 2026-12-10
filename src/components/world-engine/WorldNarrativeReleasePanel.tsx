@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfFeedbackText } from "../../i18n/project-copy-value"
+import { renderProjectUiMessage as renderSfFeedback } from "../../i18n/project-message-state"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
@@ -127,9 +129,9 @@ export default function WorldNarrativeReleasePanel({
   const publish = () => run(async () => {
     if (!selectedRevision?.id) return
     const confirmed = await dialog.confirm({
-      title: `发布修订 ${selectedRevision.revision}？`,
-      message: '发布后该 WorldRelease 保持不可变；后续草稿修改只会进入新修订。',
-      confirmText: '发布世界版本',
+      title: renderSfFeedback(((sfFeedbackP0)=>new SfFeedbackText("/source_ded46d5bb1d3e969ed2e2d9a",`发布修订 ${sfFeedbackP0}？`,{p0:sfFeedbackP0}))(`${(selectedRevision.revision)}`)),
+      message: renderSfFeedback(new SfFeedbackText("/source_26968fc68e469c1dae708206",'发布后该 WorldRelease 保持不可变；后续草稿修改只会进入新修订。')),
+      confirmText: renderSfFeedback(new SfFeedbackText("/source_aa3f9670981f679147af7888",'发布世界版本')),
     })
     if (!confirmed) return
     await publishWorldRevision(selectedRevision.id)

@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfFeedbackText } from "../../i18n/project-copy-value"
+import { renderProjectUiMessage as renderSfFeedback } from "../../i18n/project-message-state"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
@@ -38,11 +40,9 @@ export default function WorldDerivationActions({
     if (busy) return
     const profile = effectiveNovelProfile(activeWork) === 'short' ? '短篇' : '长篇'
     const confirmed = await dialog.confirm({
-      title: publish ? '派生并封存世界 v1？' : '派生独立世界草稿？',
-      message: publish
-        ? `系统会复制当前${profile}的已确认语义内容并立即封存 v1。源作品不会被移动，之后两边也不会自动同步。`
-        : `系统会复制当前${profile}的已确认语义内容。源作品不会被移动，之后两边也不会自动同步。`,
-      confirmText: publish ? '派生并封存' : '派生世界草稿',
+      title: publish ? renderSfFeedback(new SfFeedbackText("/source_8aa0e15210b3c772b54de7b4",'派生并封存世界 v1？')) : renderSfFeedback(new SfFeedbackText("/source_59e5b5ecc840493bc5a5debf",'派生独立世界草稿？')),
+      message: publish ? renderSfFeedback(((sfFeedbackP0)=>new SfFeedbackText("/source_0850eeebeb409f0c33bd7f69",`系统会复制当前${sfFeedbackP0}的已确认语义内容并立即封存 v1。源作品不会被移动，之后两边也不会自动同步。`,{p0:sfFeedbackP0}))(`${(profile)}`)) : renderSfFeedback(((sfFeedbackP02)=>new SfFeedbackText("/source_c0972f95904dec07f7ebc5ac",`系统会复制当前${sfFeedbackP02}的已确认语义内容。源作品不会被移动，之后两边也不会自动同步。`,{p0:sfFeedbackP02}))(`${(profile)}`)),
+      confirmText: publish ? renderSfFeedback(new SfFeedbackText("/source_c80dce5635d4c23bc19aa0f0",'派生并封存')) : renderSfFeedback(new SfFeedbackText("/source_a073a9f74815aa6cc8385eea",'派生世界草稿')),
     })
     if (!confirmed) return
     setBusy(publish ? 'release' : 'draft')

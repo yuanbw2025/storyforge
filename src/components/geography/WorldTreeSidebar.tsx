@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfFeedbackText } from "../../i18n/project-copy-value"
+import { renderProjectUiMessage as renderSfFeedback } from "../../i18n/project-message-state"
 import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 /**
@@ -238,9 +240,9 @@ function TreeItem({
             onClick={async (e) => {
               e.stopPropagation()
               const ok = await dialog.confirm({
-                title: `删除「${node.name}」及其所有子世界？`,
+                title: renderSfFeedback(((sfFeedbackP0)=>new SfFeedbackText("/source_430c1faa1397545b17d65ac9",`删除「${sfFeedbackP0}」及其所有子世界？`,{p0:sfFeedbackP0}))(`${(node.name)}`)),
                 message: '此操作不可恢复。',
-                confirmText: '删除',
+                confirmText: renderSfFeedback(new SfFeedbackText("/source_8b419ccfd7946b7829bd38fb",'删除')),
                 tone: 'danger',
               })
               if (ok) onDelete(node.id!)

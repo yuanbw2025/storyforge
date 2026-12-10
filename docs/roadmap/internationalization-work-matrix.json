@@ -11201,6 +11201,39 @@
         "deployed": false,
         "released": false
       }
+    },
+    {
+      "id": "feedback-dialog-and-ownership-integration-20261210",
+      "date": "2026-12-10",
+      "baseCommit": "a2f9e0c81054529d09b968ff4ba04eecd60f9e9a",
+      "status": "integrated-and-focused-checks-passed;full-project-incomplete",
+      "scope": [
+        "32actual Toast/Dialog consumers:226fixed messages plus18remaining data-management captions/defaults and15ownership failure identities.",
+        "Keep API/timers/confirm-cancel,file operations,author input,raw errors and original code/name/message/JSON.",
+        "Correct the existing Create button row in5foreign columns;all other465457cells retained."
+      ],
+      "evidence": [
+        {
+          "command": "Shared actual component checks and exact coercion/source controls",
+          "result": "2UIcases pass;unknown error getter read once;cancel makes no restore call;typed label,callbacks and allDBtables preserved.4comparisons of2actual concatenation frames preservedefaultHint/string/Symbolfailure.233keys/1398reads/1165controls pass."
+        },
+        {
+          "command": "Type/lint/source and projection checks",
+          "result": "App/test strict types and changedsource zero-warning lint pass.6oldmachine reviews revalidated+6new reviews=15positions retained.Fullsource38365readers/5347docproofs/34774rawreview;missing/parse/uncollected0.75path gate newissues0.No model/window/newbuild."
+        }
+      ],
+      "proof": "tests/fixtures/i18n/feedback-dialog-and-ownership-integration-20261210.json",
+      "remaining": [
+        "10nested-message/concatenation cases still require their actual consumers.",
+        "Continue remaining fixed metadata,helper/state paths,complete instructions,clients,players,42media,875rule markers and final full-project acceptance."
+      ],
+      "delivery": {
+        "localBranch": true,
+        "pushed": false,
+        "merged": false,
+        "deployed": false,
+        "released": false
+      }
     }
   ],
   "verificationPolicy": {
@@ -11236,7 +11269,7 @@
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "Master77577rows,6columns complete,missing0. Full source index:37984technical readers;5347canonical document positions verified separately;35098raw review occurrences. Latest207diagnostic readers and removal of live foreign-word rewriting/language blocking. Whole-project binding and acceptance incomplete;foreignLocalesReady:false.",
+    "translationStatus": "Master77577rows,6columns complete,missing0. Current full source index:38365technical readers;5347document source proofs;34774raw review occurrences. Latest259readers cover32feedback/dialog pages,data-management fixed text and ownership errors. Whole-project binding and acceptance incomplete;foreignLocalesReady:false.",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Every literal or encoded Han span must map to a collected record, a structural JSON pointer or a retained source category; one covered fragment cannot exempt its entire line.",
     "remainingInventory": [
@@ -11623,8 +11656,28 @@
         "appNewCells": 54,
         "appOldCellsUnchanged": 326466,
         "playerUnchanged": true,
-        "fullSourceIndexRefresh": "deferred-to-next-consolidated-discovery;batch-source-hashes-and-delta-recorded",
+        "fullSourceIndexRefresh": "included-in-consolidated-feedback-discovery-20261210",
         "status": "integrated-and-focused-checks-passed;global-incomplete"
+      },
+      "latestFeedbackAndOwnershipBatch": {
+        "date": "2026-12-10",
+        "baseCommit": "a2f9e0c81054529d09b968ff4ba04eecd60f9e9a",
+        "proof": "tests/fixtures/i18n/feedback-dialog-and-ownership-integration-20261210.json",
+        "sourceFiles": 34,
+        "newReaders": 259,
+        "apiPages": 32,
+        "apiMessages": 226,
+        "extraDataReaders": 18,
+        "ownershipErrorReaders": 15,
+        "keys": 233,
+        "sixLocaleReads": 1398,
+        "translationControls": 1165,
+        "masterRows": 77577,
+        "masterChangedCells": 5,
+        "masterChangedRows": 1,
+        "appSourceKeys": 54424,
+        "playerSourceKeys": 30196,
+        "status": "integrated-and-focused-checks-passed;not-global-acceptance"
       }
     },
     "documentProjection": {
@@ -11674,27 +11727,28 @@
       }
     },
     "latestSourceReconciliation": {
-      "sourceBaselineCommit": "4ee87754f3ac9d70e6fba9270c2c2c9157d42fbe",
+      "sourceBaselineCommit": "a2f9e0c81054529d09b968ff4ba04eecd60f9e9a",
       "mode": "index-only-working-copy-content-hashes",
       "sourceIndexReplaced": true,
-      "filesIncludingArchiveMembers": 26359,
-      "occurrences": 78429,
+      "filesIncludingArchiveMembers": 26366,
+      "occurrences": 78486,
       "parseErrorFiles": 0,
       "uncollectedHanLines": 0,
       "uncollectedHanSpans": 0,
-      "technicalReaderOccurrences": 37984,
-      "rawBindingReviewOccurrences": 35098,
+      "technicalReaderOccurrences": 38365,
+      "rawBindingReviewOccurrences": 34774,
       "rawCountIsActualRemainingAcceptance": false,
       "sourceProposalsNotInMaster": 0,
       "sourceRowsMissingTranslationCells": 0,
       "resolvedProposals": {
-        "exactRevalidatedNonCopyReviewEntries": 1,
-        "exactRevalidatedOccurrences": 1
+        "exactRevalidatedNonCopyReviewEntries": 6,
+        "newExactMachineReviewEntries": 6,
+        "exactMachineOccurrencesRetained": 15
       },
       "masterChangedByRefresh": false,
       "masterHistoricalRowsRetained": true,
       "remainingProof": "Reconcile document/native-kit and registered-seed actual consumer manifests; raw source queue alone cannot establish completion.",
-      "revalidationProof": "tests/fixtures/i18n/source-token-revalidation-20261210-production.json",
+      "revalidationProof": "tests/fixtures/i18n/source-token-revalidation-20261210-feedback.json",
       "collectorReportHead": "actual-current-git-head; inventoryBaseHead remains separate",
       "boundDocumentProjectionOccurrences": 5347
     },

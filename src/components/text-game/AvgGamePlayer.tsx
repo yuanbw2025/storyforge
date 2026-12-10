@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfFeedbackText } from "../../i18n/project-copy-value"
+import { renderProjectUiMessage as renderSfFeedback } from "../../i18n/project-message-state"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectCopy as useSfProjectCopy5 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage4, useProjectCopy as useSfProjectCopy4 } from "../../i18n/project-copy-react"
@@ -480,7 +482,7 @@ export default function AvgGamePlayer(props: { project: Project; scope: Workspac
             <h3><SfProjectMessage id="/source_488f1a87f4c4f629781341ca" /></h3>
             {store.sessions.filter(session => session.id !== store.selectedSessionId).map(session => <article key={session.id}><div><strong>{session.title}</strong><small><SfProjectMessage id="/source_f7a4474158398e179cd0319a" /></small></div><button onClick={() => { void store.select(session.id!); setPanel(null) }}><SfProjectMessage3 id="/source_75ae66292ad1a273babfee25" /></button></article>)}
             {store.sessions.filter(session => session.id !== store.selectedSessionId).length === 0 && <p><SfProjectMessage id="/source_97bf96b0790b51faf65cb122" /></p>}
-            <button className="danger" onClick={() => void run(async () => { const confirmed = await dialog.confirm({ title: '删除当前 AVG 存档？', message: '该时间线的事件、检查点和实例级运行都会删除；其它存档及不可变发布保持不变。', confirmText: '删除存档', tone: 'danger' }); if (confirmed) { await store.remove(store.selectedSessionId!); setPanel(null) } })}><SfProjectMessage id="/source_0128740df8a2feecc6e1a8a7" params={{p0: (<Trash2 />)}} /></button>
+            <button className="danger" onClick={() => void run(async () => { const confirmed = await dialog.confirm({ title: renderSfFeedback(new SfFeedbackText("/source_9b4797377aa80b146bd15c38",'删除当前 AVG 存档？')), message: renderSfFeedback(new SfFeedbackText("/source_a09859a2e8dd228091df4479",'该时间线的事件、检查点和实例级运行都会删除；其它存档及不可变发布保持不变。')), confirmText: renderSfFeedback(new SfFeedbackText("/source_9e6d9acc0f25eaaf0c07d07e",'删除存档')), tone: 'danger' }); if (confirmed) { await store.remove(store.selectedSessionId!); setPanel(null) } })}><SfProjectMessage id="/source_0128740df8a2feecc6e1a8a7" params={{p0: (<Trash2 />)}} /></button>
           </div>}
         </section>
       </div>}

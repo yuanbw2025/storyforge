@@ -42,6 +42,12 @@ function messageText(value: ProjectUiMessage, locale: LangCode): string {
   return displayTranslation(locale, () => value.formatNative(locale), { strict: import.meta.env.DEV })
 }
 
+/** Dialogs and toasts already accept render callbacks. Capture the message
+ * once; their existing language subscription chooses its display language. */
+export function renderProjectUiMessage(value: ProjectUiMessage): () => string {
+  return () => messageText(value, getLang())
+}
+
 /** Ephemeral UI feedback only. The outward value stays a string, so existing
  * text attributes, empty checks and string consumers retain their contracts. */
 export function useProjectMessageState(initial: string): readonly [string, ProjectUiMessageSetter] {

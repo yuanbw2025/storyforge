@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfFeedbackText } from "../../i18n/project-copy-value"
+import { renderProjectUiMessage as renderSfFeedback } from "../../i18n/project-message-state"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import {getLang as getSfDisplayLocale} from "../../i18n"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
@@ -48,9 +50,9 @@ export default function CloudBackupCard({ projectId, onImported }: Props) {
   }
   const handleRestore = async (gistId: string, title: string) => {
     const ok = await dialog.confirm({
-      title: `从云端恢复「${title}」？`,
-      message: '将新建一个项目，不会覆盖当前项目。',
-      confirmText: '恢复为新项目',
+      title: renderSfFeedback(((sfFeedbackP0)=>new SfFeedbackText("/source_f904a5f46e853357305bf7d5",`从云端恢复「${sfFeedbackP0}」？`,{p0:sfFeedbackP0}))(`${(title)}`)),
+      message: renderSfFeedback(new SfFeedbackText("/source_099a267442dd55205195a6a9",'将新建一个项目，不会覆盖当前项目。')),
+      confirmText: renderSfFeedback(new SfFeedbackText("/source_330098304ba15460c747ca8c",'恢复为新项目')),
     })
     if (!ok) return
     const newId = await restoreFromGist(gistId)
@@ -67,9 +69,9 @@ export default function CloudBackupCard({ projectId, onImported }: Props) {
     if (!proj?.gistId) return
     const when = new Date(rev.committedAt).toLocaleString(getSfDisplayLocale())
     const ok = await dialog.confirm({
-      title: `恢复 ${when} 这一版？`,
-      message: '将新建一个项目，不会覆盖当前项目。',
-      confirmText: '恢复为新项目',
+      title: renderSfFeedback(((sfFeedbackP02)=>new SfFeedbackText("/source_69cb93502a2b42c7755177ff",`恢复 ${sfFeedbackP02} 这一版？`,{p0:sfFeedbackP02}))(`${(when)}`)),
+      message: renderSfFeedback(new SfFeedbackText("/source_099a267442dd55205195a6a9",'将新建一个项目，不会覆盖当前项目。')),
+      confirmText: renderSfFeedback(new SfFeedbackText("/source_330098304ba15460c747ca8c",'恢复为新项目')),
     })
     if (!ok) return
     const newId = await restoreFromGist(proj.gistId, rev.version)

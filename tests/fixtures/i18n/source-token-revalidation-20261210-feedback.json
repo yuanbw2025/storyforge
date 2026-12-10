@@ -1,0 +1,249 @@
+{
+  "schema": "storyforge.i18n.source-token-revalidation.v1",
+  "baseCommit": "a2f9e0c81054529d09b968ff4ba04eecd60f9e9a",
+  "records": [
+    {
+      "file": "src/components/home/HomeTools.tsx",
+      "previousSourceHash": "f1167263350f2f6e2a56fa16472ba88ff0b1f5ef63acce0a242a67f88b4ac47e",
+      "sourceHash": "3127e78611b434b3fc7d69717a6b5723fce491cd3c7fb7eb27a147cb27dd3e72",
+      "literalHash": "deb8e26857179fdf24679c55d59fbf07aa28eb228c8b82610e1c69ff265081b6",
+      "count": 1,
+      "exactExpressionsAndRoles": [
+        {
+          "kind": "template",
+          "context": "open",
+          "argument": 0,
+          "params": [
+            "run.id"
+          ],
+          "syntax": "`/home/tasks?run=${run.id}`"
+        }
+      ],
+      "status": "revalidated-original-machine-review"
+    },
+    {
+      "file": "src/components/home/HomeTools.tsx",
+      "previousSourceHash": "f1167263350f2f6e2a56fa16472ba88ff0b1f5ef63acce0a242a67f88b4ac47e",
+      "sourceHash": "3127e78611b434b3fc7d69717a6b5723fce491cd3c7fb7eb27a147cb27dd3e72",
+      "literalHash": "8150898dd06ae5f12f2897a218273c701915ffb3e6e531d06d327b76858c229c",
+      "count": 3,
+      "exactExpressionsAndRoles": [
+        {
+          "kind": "template",
+          "context": "open",
+          "argument": 0,
+          "params": [
+            "job.projectId"
+          ],
+          "syntax": "`/home/data?project=${job.projectId}`"
+        },
+        {
+          "kind": "template",
+          "context": "open",
+          "argument": 0,
+          "params": [
+            "id"
+          ],
+          "syntax": "`/home/data?project=${id}`"
+        },
+        {
+          "kind": "template",
+          "context": "open",
+          "argument": 0,
+          "params": [
+            "id"
+          ],
+          "syntax": "`/home/data?project=${id}`"
+        }
+      ],
+      "status": "revalidated-original-machine-review"
+    },
+    {
+      "file": "src/components/home/HomeTools.tsx",
+      "previousSourceHash": "f1167263350f2f6e2a56fa16472ba88ff0b1f5ef63acce0a242a67f88b4ac47e",
+      "sourceHash": "3127e78611b434b3fc7d69717a6b5723fce491cd3c7fb7eb27a147cb27dd3e72",
+      "literalHash": "a2f524822cc788c380ae5e55db7b70808b53d259e6253e5c824d23f4045d1f0c",
+      "count": 1,
+      "exactExpressionsAndRoles": [
+        {
+          "kind": "template",
+          "context": "open",
+          "argument": 0,
+          "params": [
+            "project.id"
+          ],
+          "syntax": "`/home/settings?project=${project.id}`"
+        }
+      ],
+      "status": "revalidated-original-machine-review"
+    },
+    {
+      "file": "src/pages/LongformLibraryPage.tsx",
+      "previousSourceHash": "4fef22d58e9d32cb7e71a01db060985d2a539b6ef4cabb444ff6ad8dac045895",
+      "sourceHash": "a9356bb29e39c9af4062992064016d4d2f42e5e181d37df83d2eabe6a7b6591a",
+      "literalHash": "c3a8ea3c4220284ecae97f6de93dc16d0292c930033b578191f80c89465ff791",
+      "count": 2,
+      "exactExpressionsAndRoles": [
+        {
+          "kind": "template",
+          "context": "open",
+          "argument": 2,
+          "params": [
+            "work.id"
+          ],
+          "syntax": "`/home/cover?work=${work.id}`"
+        },
+        {
+          "kind": "template",
+          "context": "open",
+          "argument": 2,
+          "params": [
+            "work.id"
+          ],
+          "syntax": "`/home/cover?work=${work.id}`"
+        }
+      ],
+      "status": "revalidated-original-machine-review"
+    },
+    {
+      "file": "src/pages/TtrpgPage.tsx",
+      "previousSourceHash": "0a9479b964cb3cc437b44ea85223530f4b0aafbe39bd4d76f34f7e604a51f62e",
+      "sourceHash": "1ed4fb3669b9da0b780b3374c03d7b24e17e8af085458ffc429455694a013375",
+      "literalHash": "b59b8c4ce3cd7d29699cd4a2be32911db218893417f66252e3e095233fbecf47",
+      "count": 1,
+      "exactExpressionsAndRoles": [
+        {
+          "kind": "template",
+          "context": "navigate",
+          "argument": 0,
+          "params": [
+            "seatApprovalDraft.owner.projectId",
+            "seatApprovalDraft.owner.workId"
+          ],
+          "syntax": "`/ttrpg/seats?project=${seatApprovalDraft.owner.projectId}&work=${seatApprovalDraft.owner.workId}`"
+        }
+      ],
+      "status": "revalidated-original-machine-review"
+    },
+    {
+      "file": "src/pages/TtrpgPage.tsx",
+      "previousSourceHash": "0a9479b964cb3cc437b44ea85223530f4b0aafbe39bd4d76f34f7e604a51f62e",
+      "sourceHash": "1ed4fb3669b9da0b780b3374c03d7b24e17e8af085458ffc429455694a013375",
+      "literalHash": "89cbf08fdefb8bf282ede15731791e59d4503a6622284479286b2f8a8d8b3a76",
+      "count": 1,
+      "exactExpressionsAndRoles": [
+        {
+          "kind": "string",
+          "context": "navigate",
+          "argument": 0,
+          "params": [],
+          "syntax": "'/ttrpg/vision?format=open'"
+        }
+      ],
+      "status": "revalidated-original-machine-review"
+    },
+    {
+      "file": "src/components/data/DataManagementPanel.tsx",
+      "previousSourceHash": "c11ffb7b50cc1b821bba19798c0459e7ec9f0c757b1cc44c553efd33484cb3af",
+      "sourceHash": "ee701b2669010d8313608b8f537df4b7840108e56d284d1444e742e8edfc704c",
+      "literalHash": "4fb62348858c2f6fbd6db27fa4c11edd8559119869d1034e2bd3390fd92b1a04",
+      "count": 1,
+      "exactExpressionsAndRoles": [
+        {
+          "kind": "string",
+          "context": "setStatus",
+          "argument": 0,
+          "params": [],
+          "syntax": "'idle'"
+        }
+      ],
+      "status": "new-exact-machine-review",
+      "reason": "Closed ExportStatus idle value assigned by the original setter and tested to hide the status bar. Not display copy."
+    },
+    {
+      "file": "src/components/data/DataManagementPanel.tsx",
+      "previousSourceHash": "c11ffb7b50cc1b821bba19798c0459e7ec9f0c757b1cc44c553efd33484cb3af",
+      "sourceHash": "ee701b2669010d8313608b8f537df4b7840108e56d284d1444e742e8edfc704c",
+      "literalHash": "9326092c835f2e4811e4875a73387f1a7e8cce8d19e1c856295e40bcd64d450f",
+      "count": 1,
+      "exactExpressionsAndRoles": [
+        {
+          "kind": "string",
+          "context": "VARIANT_CLASS.accent",
+          "params": [],
+          "syntax": "'bg-accent text-white hover:bg-accent-hover'"
+        }
+      ],
+      "status": "new-exact-machine-review",
+      "reason": "CSS utility token list in VARIANT_CLASS, consumed only by ActionButton className. Not human-facing text."
+    },
+    {
+      "file": "src/components/data/DataManagementPanel.tsx",
+      "previousSourceHash": "c11ffb7b50cc1b821bba19798c0459e7ec9f0c757b1cc44c553efd33484cb3af",
+      "sourceHash": "ee701b2669010d8313608b8f537df4b7840108e56d284d1444e742e8edfc704c",
+      "literalHash": "6f56e31a90df60fb77def4b377f92d812fe4a8279538c8ba3b37af329cc808f2",
+      "count": 1,
+      "exactExpressionsAndRoles": [
+        {
+          "kind": "string",
+          "context": "VARIANT_CLASS.default",
+          "params": [],
+          "syntax": "'bg-bg-elevated text-text-secondary hover:bg-bg-hover hover:text-text-primary'"
+        }
+      ],
+      "status": "new-exact-machine-review",
+      "reason": "CSS utility token list in VARIANT_CLASS, consumed only by ActionButton className. Not human-facing text."
+    },
+    {
+      "file": "src/components/data/DataManagementPanel.tsx",
+      "previousSourceHash": "c11ffb7b50cc1b821bba19798c0459e7ec9f0c757b1cc44c553efd33484cb3af",
+      "sourceHash": "ee701b2669010d8313608b8f537df4b7840108e56d284d1444e742e8edfc704c",
+      "literalHash": "d30acac2474d549e485144d1c722427f77aa2188eaab9e935c48f5b662bce76f",
+      "count": 1,
+      "exactExpressionsAndRoles": [
+        {
+          "kind": "string",
+          "context": "VARIANT_CLASS.blue",
+          "params": [],
+          "syntax": "'bg-blue-500/20 text-blue-400 hover:bg-blue-500/30'"
+        }
+      ],
+      "status": "new-exact-machine-review",
+      "reason": "CSS utility token list in VARIANT_CLASS, consumed only by ActionButton className. Not human-facing text."
+    },
+    {
+      "file": "src/components/data/DataManagementPanel.tsx",
+      "previousSourceHash": "c11ffb7b50cc1b821bba19798c0459e7ec9f0c757b1cc44c553efd33484cb3af",
+      "sourceHash": "ee701b2669010d8313608b8f537df4b7840108e56d284d1444e742e8edfc704c",
+      "literalHash": "a69eba6473095d79e84da5284ca3c357632219fa35571c5af0b941418bfff2d5",
+      "count": 1,
+      "exactExpressionsAndRoles": [
+        {
+          "kind": "string",
+          "context": "VARIANT_CLASS.yellow",
+          "params": [],
+          "syntax": "'bg-yellow-500/20 text-yellow-400 hover:bg-yellow-500/30'"
+        }
+      ],
+      "status": "new-exact-machine-review",
+      "reason": "CSS utility token list in VARIANT_CLASS, consumed only by ActionButton className. Not human-facing text."
+    },
+    {
+      "file": "src/components/data/DataManagementPanel.tsx",
+      "previousSourceHash": "c11ffb7b50cc1b821bba19798c0459e7ec9f0c757b1cc44c553efd33484cb3af",
+      "sourceHash": "ee701b2669010d8313608b8f537df4b7840108e56d284d1444e742e8edfc704c",
+      "literalHash": "e72833b0dd9a37c669d6f3ffed68f5dc82e64965c0fedd4a4a28ee1a6eec8189",
+      "count": 1,
+      "exactExpressionsAndRoles": [
+        {
+          "kind": "string",
+          "context": "VARIANT_CLASS.orange",
+          "params": [],
+          "syntax": "'bg-orange-500/20 text-orange-400 hover:bg-orange-500/30'"
+        }
+      ],
+      "status": "new-exact-machine-review",
+      "reason": "CSS utility token list in VARIANT_CLASS, consumed only by ActionButton className. Not human-facing text."
+    }
+  ]
+}

@@ -284816,11 +284816,11 @@
       "domain:project-source",
       "/source_4b551b657127bbf52f65b18c",
       "{p0}创建",
-      "Created: {p0}",
-      "Création : {p0}",
-      "Erstellt: {p0}",
-      "Creazione: {p0}",
-      "Creación: {p0}"
+      "{p0} Create",
+      "{p0} Créer",
+      "{p0} Erstellen",
+      "{p0} Crea",
+      "{p0} Crear"
     ],
     [
       "domain:project-source",

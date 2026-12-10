@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfFeedbackText } from "../../i18n/project-copy-value"
+import { renderProjectUiMessage as renderSfFeedback } from "../../i18n/project-message-state"
 import { useProjectCopy as useSfProjectCopy3 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
@@ -156,18 +158,18 @@ function AIConfigPanelFull({ showDeveloperTools }: { showDeveloperTools: boolean
 
   const handleRenamePreset = async (id: string, currentName: string) => {
     const name = await dialog.prompt({
-      title: '重命名预设',
+      title: renderSfFeedback(new SfFeedbackText("/source_1a9d953472f0167c399b0777",'重命名预设')),
       defaultValue: currentName,
-      placeholder: '输入新的预设名称',
+      placeholder: renderSfFeedback(new SfFeedbackText("/source_701f9c5adbabe30b00ac6f9f",'输入新的预设名称')),
     })
     if (name?.trim()) renamePreset(id, name.trim())
   }
 
   const handleDeletePreset = async (id: string, name: string) => {
     const ok = await dialog.confirm({
-      title: `删除预设「${name}」？`,
+      title: renderSfFeedback(((sfFeedbackP0)=>new SfFeedbackText("/source_12e47d532013d64e98504943",`删除预设「${sfFeedbackP0}」？`,{p0:sfFeedbackP0}))(`${(name)}`)),
       message: '此操作不可恢复。',
-      confirmText: '删除',
+      confirmText: renderSfFeedback(new SfFeedbackText("/source_8b419ccfd7946b7829bd38fb",'删除')),
       tone: 'danger',
     })
     if (ok) deletePreset(id)

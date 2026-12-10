@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfFeedbackText2 } from "../../i18n/project-copy-value"
+import { renderProjectUiMessage as renderSfFeedback } from "../../i18n/project-message-state"
 import {ProjectCopyText as SfFeedbackText} from "../../i18n/project-copy-value"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import {useTranslation as useSfHelperLocale} from "../../i18n"
@@ -249,10 +251,10 @@ export default function CreativeReliabilityEvalPanel() {
       const selectedFixtures = getCreativeReliabilityFixturesV1(resumeCheckpoint?.split ?? split)
       if (!resumeCheckpoint && split === 'held-out') {
         const confirmed = await dialog.confirm({
-          title: '运行一次性封存集？',
-          message: '这 6 例结果只允许保留原样并运行一次，失败也不能清除后调参重跑。上限 30 次 API 调用。',
-          confirmText: '确认运行一次',
-          cancelText: '先不运行',
+          title: renderSfFeedback(new SfFeedbackText2("/source_efd7b5bb6bbd031e068b7b70",'运行一次性封存集？')),
+          message: renderSfFeedback(new SfFeedbackText2("/source_26118c8a60b81f5b759c89c0",'这 6 例结果只允许保留原样并运行一次，失败也不能清除后调参重跑。上限 30 次 API 调用。')),
+          confirmText: renderSfFeedback(new SfFeedbackText2("/source_4eae0ee8610bfa5c28a0d167",'确认运行一次')),
+          cancelText: renderSfFeedback(new SfFeedbackText2("/source_73573a6e4e01dbdc3366a418",'先不运行')),
           tone: 'danger',
         })
         if (!confirmed) return
@@ -312,11 +314,9 @@ export default function CreativeReliabilityEvalPanel() {
   const reset = async () => {
     if (!checkpoint) return
     const confirmed = await dialog.confirm({
-      title: `清除 ${checkpoint.split} checkpoint？`,
-      message: checkpoint.split === 'held-out'
-        ? '封存集运行声明不会被清除；删除 checkpoint 后不能重新运行，请务必先下载。'
-        : '请先下载需要保留的证据。development 可重新运行。',
-      confirmText: '清除 checkpoint',
+      title: renderSfFeedback(((sfFeedbackP0)=>new SfFeedbackText2("/source_40b708713d403969071309fc",`清除 ${sfFeedbackP0} checkpoint？`,{p0:sfFeedbackP0}))(`${(checkpoint.split)}`)),
+      message: checkpoint.split === 'held-out' ? renderSfFeedback(new SfFeedbackText2("/source_5fda9726c46533bbe4e09152",'封存集运行声明不会被清除；删除 checkpoint 后不能重新运行，请务必先下载。')) : renderSfFeedback(new SfFeedbackText2("/source_1a86d5eeb512273a808ffb97",'请先下载需要保留的证据。development 可重新运行。')),
+      confirmText: renderSfFeedback(new SfFeedbackText2("/source_944b10b781ef0f7711ec4ef0",'清除 checkpoint')),
       cancelText: '保留',
       tone: 'danger',
     })

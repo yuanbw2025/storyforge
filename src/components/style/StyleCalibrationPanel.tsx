@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfFeedbackText } from "../../i18n/project-copy-value"
+import { renderProjectUiMessage as renderSfFeedback } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useMemo, useState } from 'react'
 import { Check, Loader2, MessageSquareText, Save, Sparkles, Wrench } from 'lucide-react'
@@ -90,7 +92,7 @@ export default function StyleCalibrationPanel({ projectId, profile }: Props) {
         sourceText,
         resultText,
       })
-      toast.success(verdict === 'closer' ? '已记录：更接近你的风格' : '已记录：仍需调整')
+      toast.success(verdict === 'closer' ? {render:renderSfFeedback(new SfFeedbackText("/source_af8b7cde49b86e03fa9a8384",'已记录：更接近你的风格'))} : {render:renderSfFeedback(new SfFeedbackText("/source_55065902372e8decb1a57309",'已记录：仍需调整'))})
     } catch (feedbackError) {
       setError(`反馈保存失败：${feedbackError instanceof Error ? feedbackError.message : String(feedbackError)}`)
     }
@@ -107,7 +109,7 @@ export default function StyleCalibrationPanel({ projectId, profile }: Props) {
         authorNote: feedbackNote,
       })
       if (!pair) return
-      toast.success('已保存改前/改后样本；下次重新学习画像时会优先参考')
+      toast.success({render:renderSfFeedback(new SfFeedbackText("/source_bc3a2c1325fb33d117b807cc",'已保存改前/改后样本；下次重新学习画像时会优先参考'))})
     } catch (pairError) {
       setError(`样本保存失败：${pairError instanceof Error ? pairError.message : String(pairError)}`)
     }

@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfFeedbackText } from "../../i18n/project-copy-value"
+import { renderProjectUiMessage as renderSfFeedback } from "../../i18n/project-message-state"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
@@ -147,7 +149,7 @@ const VECTOR_LABELS: Record<RagLibraryEntry['vectorState'], string> = {
         + `${summaries.chapterNodes + summaries.volumeNodes + summaries.bookNodes} 个叙事摘要。`,
       )
     } catch (reason) {
-      toast.error(`重建失败：${reason instanceof Error ? reason.message : String(reason)}`)
+      toast.error({render:renderSfFeedback(((sfFeedbackP0)=>new SfFeedbackText("/source_f3a9325405acad62d3feeacd",`重建失败：${sfFeedbackP0}`,{p0:sfFeedbackP0}))(`${(reason instanceof Error ? reason.message : String(reason))}`))})
     } finally {
       setBusy(null)
     }
@@ -155,9 +157,9 @@ const VECTOR_LABELS: Record<RagLibraryEntry['vectorState'], string> = {
 
   const clear = async () => {
     const confirmed = await dialog.confirm({
-      title: '删除可重建检索缓存？',
-      message: '只会删除章节切块、向量和叙事摘要缓存；章节正文、角色、设定和资料策略不会删除。',
-      confirmText: '删除派生缓存',
+      title: renderSfFeedback(new SfFeedbackText("/source_953edb83c2a00fcab379411d",'删除可重建检索缓存？')),
+      message: renderSfFeedback(new SfFeedbackText("/source_4c049ecfd78a9d995cc63219",'只会删除章节切块、向量和叙事摘要缓存；章节正文、角色、设定和资料策略不会删除。')),
+      confirmText: renderSfFeedback(new SfFeedbackText("/source_0f043ada47372e2a22ea1ed7",'删除派生缓存')),
       tone: 'danger',
     })
     if (!confirmed) return
@@ -165,9 +167,9 @@ const VECTOR_LABELS: Record<RagLibraryEntry['vectorState'], string> = {
     try {
       const cleared = await clearProjectRetrievalCache(projectId)
       await load()
-      toast.success(`已删除 ${cleared.chunks} 个检索块和 ${cleared.summaries} 个派生摘要；Canon 未改动。`)
+      toast.success({render:renderSfFeedback(((sfFeedbackP02,sfFeedbackP1)=>new SfFeedbackText("/source_cd2b63e766da4d70c2e4239d",`已删除 ${sfFeedbackP02} 个检索块和 ${sfFeedbackP1} 个派生摘要；Canon 未改动。`,{p0:sfFeedbackP02,p1:sfFeedbackP1}))(`${(cleared.chunks)}`,`${(cleared.summaries)}`))})
     } catch (reason) {
-      toast.error(`删除失败：${reason instanceof Error ? reason.message : String(reason)}`)
+      toast.error({render:renderSfFeedback(((sfFeedbackP03)=>new SfFeedbackText("/source_9619d77cba3487e75b5cd343",`删除失败：${sfFeedbackP03}`,{p0:sfFeedbackP03}))(`${(reason instanceof Error ? reason.message : String(reason))}`))})
     } finally {
       setBusy(null)
     }

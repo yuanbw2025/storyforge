@@ -21981,7 +21981,7 @@
     },
     {
       "file": "src/components/home/HomeTools.tsx",
-      "contentHash": "f1167263350f2f6e2a56fa16472ba88ff0b1f5ef63acce0a242a67f88b4ac47e",
+      "contentHash": "3127e78611b434b3fc7d69717a6b5723fce491cd3c7fb7eb27a147cb27dd3e72",
       "literalHash": "deb8e26857179fdf24679c55d59fbf07aa28eb228c8b82610e1c69ff265081b6",
       "count": 1,
       "category": "machine-contract",
@@ -22019,7 +22019,7 @@
     },
     {
       "file": "src/components/home/HomeTools.tsx",
-      "contentHash": "f1167263350f2f6e2a56fa16472ba88ff0b1f5ef63acce0a242a67f88b4ac47e",
+      "contentHash": "3127e78611b434b3fc7d69717a6b5723fce491cd3c7fb7eb27a147cb27dd3e72",
       "literalHash": "8150898dd06ae5f12f2897a218273c701915ffb3e6e531d06d327b76858c229c",
       "count": 3,
       "category": "machine-contract",
@@ -22057,7 +22057,7 @@
     },
     {
       "file": "src/components/home/HomeTools.tsx",
-      "contentHash": "f1167263350f2f6e2a56fa16472ba88ff0b1f5ef63acce0a242a67f88b4ac47e",
+      "contentHash": "3127e78611b434b3fc7d69717a6b5723fce491cd3c7fb7eb27a147cb27dd3e72",
       "literalHash": "a2f524822cc788c380ae5e55db7b70808b53d259e6253e5c824d23f4045d1f0c",
       "count": 1,
       "category": "machine-contract",
@@ -22569,7 +22569,7 @@
     },
     {
       "file": "src/pages/LongformLibraryPage.tsx",
-      "contentHash": "4fef22d58e9d32cb7e71a01db060985d2a539b6ef4cabb444ff6ad8dac045895",
+      "contentHash": "a9356bb29e39c9af4062992064016d4d2f42e5e181d37df83d2eabe6a7b6591a",
       "literalHash": "c3a8ea3c4220284ecae97f6de93dc16d0292c930033b578191f80c89465ff791",
       "count": 2,
       "category": "machine-contract",
@@ -22663,7 +22663,7 @@
     },
     {
       "file": "src/pages/TtrpgPage.tsx",
-      "contentHash": "0a9479b964cb3cc437b44ea85223530f4b0aafbe39bd4d76f34f7e604a51f62e",
+      "contentHash": "1ed4fb3669b9da0b780b3374c03d7b24e17e8af085458ffc429455694a013375",
       "literalHash": "b59b8c4ce3cd7d29699cd4a2be32911db218893417f66252e3e095233fbecf47",
       "count": 1,
       "category": "machine-contract",
@@ -22713,7 +22713,7 @@
     },
     {
       "file": "src/pages/TtrpgPage.tsx",
-      "contentHash": "0a9479b964cb3cc437b44ea85223530f4b0aafbe39bd4d76f34f7e604a51f62e",
+      "contentHash": "1ed4fb3669b9da0b780b3374c03d7b24e17e8af085458ffc429455694a013375",
       "literalHash": "89cbf08fdefb8bf282ede15731791e59d4503a6622284479286b2f8a8d8b3a76",
       "count": 1,
       "category": "machine-contract",
@@ -24054,6 +24054,90 @@
         {
           "path": "scripts/i18n/project-documents.test.mjs",
           "sha256": "9cf9dc3c57b9dedd98e17e6efdc2321a17bb98fb8bbdb936d93275fc9e640524"
+        }
+      ]
+    },
+    {
+      "file": "src/components/data/DataManagementPanel.tsx",
+      "contentHash": "ee701b2669010d8313608b8f537df4b7840108e56d284d1444e742e8edfc704c",
+      "literalHash": "4fb62348858c2f6fbd6db27fa4c11edd8559119869d1034e2bd3390fd92b1a04",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Closed ExportStatus idle value assigned by the original setter and tested to hide the status bar. Not display copy.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/source-token-revalidation-20261210-feedback.json",
+          "sha256": "1348c7961897ee09134abac37190a763eb015ee0d7d97a4bd0efeff4f55a599a"
+        }
+      ]
+    },
+    {
+      "file": "src/components/data/DataManagementPanel.tsx",
+      "contentHash": "ee701b2669010d8313608b8f537df4b7840108e56d284d1444e742e8edfc704c",
+      "literalHash": "9326092c835f2e4811e4875a73387f1a7e8cce8d19e1c856295e40bcd64d450f",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "CSS utility token list in VARIANT_CLASS, consumed only by ActionButton className. Not human-facing text.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/source-token-revalidation-20261210-feedback.json",
+          "sha256": "1348c7961897ee09134abac37190a763eb015ee0d7d97a4bd0efeff4f55a599a"
+        }
+      ]
+    },
+    {
+      "file": "src/components/data/DataManagementPanel.tsx",
+      "contentHash": "ee701b2669010d8313608b8f537df4b7840108e56d284d1444e742e8edfc704c",
+      "literalHash": "6f56e31a90df60fb77def4b377f92d812fe4a8279538c8ba3b37af329cc808f2",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "CSS utility token list in VARIANT_CLASS, consumed only by ActionButton className. Not human-facing text.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/source-token-revalidation-20261210-feedback.json",
+          "sha256": "1348c7961897ee09134abac37190a763eb015ee0d7d97a4bd0efeff4f55a599a"
+        }
+      ]
+    },
+    {
+      "file": "src/components/data/DataManagementPanel.tsx",
+      "contentHash": "ee701b2669010d8313608b8f537df4b7840108e56d284d1444e742e8edfc704c",
+      "literalHash": "d30acac2474d549e485144d1c722427f77aa2188eaab9e935c48f5b662bce76f",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "CSS utility token list in VARIANT_CLASS, consumed only by ActionButton className. Not human-facing text.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/source-token-revalidation-20261210-feedback.json",
+          "sha256": "1348c7961897ee09134abac37190a763eb015ee0d7d97a4bd0efeff4f55a599a"
+        }
+      ]
+    },
+    {
+      "file": "src/components/data/DataManagementPanel.tsx",
+      "contentHash": "ee701b2669010d8313608b8f537df4b7840108e56d284d1444e742e8edfc704c",
+      "literalHash": "a69eba6473095d79e84da5284ca3c357632219fa35571c5af0b941418bfff2d5",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "CSS utility token list in VARIANT_CLASS, consumed only by ActionButton className. Not human-facing text.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/source-token-revalidation-20261210-feedback.json",
+          "sha256": "1348c7961897ee09134abac37190a763eb015ee0d7d97a4bd0efeff4f55a599a"
+        }
+      ]
+    },
+    {
+      "file": "src/components/data/DataManagementPanel.tsx",
+      "contentHash": "ee701b2669010d8313608b8f537df4b7840108e56d284d1444e742e8edfc704c",
+      "literalHash": "e72833b0dd9a37c669d6f3ffed68f5dc82e64965c0fedd4a4a28ee1a6eec8189",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "CSS utility token list in VARIANT_CLASS, consumed only by ActionButton className. Not human-facing text.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/source-token-revalidation-20261210-feedback.json",
+          "sha256": "1348c7961897ee09134abac37190a763eb015ee0d7d97a4bd0efeff4f55a599a"
         }
       ]
     }

@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfFeedbackText } from "../i18n/project-copy-value"
+import { renderProjectUiMessage as renderSfFeedback, projectUiMessageParameter as sfFeedbackParameter } from "../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage5 } from "../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage4 } from "../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../i18n/project-message-state"
@@ -92,7 +94,7 @@ export default function LongformLibraryPage() {
       const result = await createWorkspace({ name: title.trim(), genres: [], description: '', targetWordCount: 300000, status: 'drafting' }, { purpose: 'independent-work', kind: 'novel', novelProfile: 'long' })
       if (projectFolder) {
         try { await bindCreatedProjectStorageWorkspace(result.project.id!, projectFolder) }
-        catch (cause) { await dialog.alert({title:'作品已创建，文件夹尚未绑定',message:`${String(cause)}。可在通用设置中重新选择，作品内容已保存在浏览器。`}) }
+        catch (cause) { await dialog.alert({title:renderSfFeedback(new SfFeedbackText("/source_1ed49b2e1450f8e0bc8ba521",'作品已创建，文件夹尚未绑定')),message:renderSfFeedback(((sfFeedbackP0)=>new SfFeedbackText("/source_850038b16bdb9bf08102b7ea",`${sfFeedbackP0}。可在通用设置中重新选择，作品内容已保存在浏览器。`,{p0:sfFeedbackP0}))(((sfFeedbackCause)=>sfFeedbackParameter(sfFeedbackCause,`${(String(sfFeedbackCause))}`,"string"))(cause)))}) }
       }
       await useProjectStore.getState().loadProjects()
       navigate(destination(result.project.id!))

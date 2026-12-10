@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfFeedbackText } from "../../i18n/project-copy-value"
+import { renderProjectUiMessage as renderSfFeedback } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -76,8 +78,8 @@ export default function UsageStatsPage({ project }: Props) {
 
   const handleClear = async () => {
     const ok = await dialog.confirm({
-      title: '清空消耗记录？',
-      message: '此操作不可撤销。',
+      title: renderSfFeedback(new SfFeedbackText("/source_a88f21eb57ae4aa91a6d3e70",'清空消耗记录？')),
+      message: renderSfFeedback(new SfFeedbackText("/source_438b9267f6b2b69c00650bf1",'此操作不可撤销。')),
       confirmText: '清空',
       tone: 'danger',
     })

@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfFeedbackText } from "../../i18n/project-copy-value"
+import { renderProjectUiMessage as renderSfFeedback } from "../../i18n/project-message-state"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
@@ -166,16 +168,14 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
     try {
       const original = await prepareOriginalNovelImportV1({ filename, rawText, blobTextSource, signal: controller.signal })
       if (currentPreviewIdentity.current !== identity || controller.signal.aborted) return
-      const accepted = await dialog.confirm({ title: target === 'new' ? '原文导入为新长篇？' : '原文追加到当前长篇？',
-        message: target === 'new'
-          ? `将创建「${original.title}」，按原文识别为 ${original.chapterCount} 章，共 ${original.text.length.toLocaleString()} 字符。正文直接落章；设定可在新作品中另行解析。`
-          : `将 ${original.chapterCount} 章原文追加为一个新卷，保留已有章节。再次导入相同原文会新增副本；设定仍需另行解析。`,
-        confirmText: target === 'new' ? '创建长篇并导入正文' : '追加新卷和正文' })
+      const accepted = await dialog.confirm({ title: target === 'new' ? renderSfFeedback(new SfFeedbackText("/source_ebd5eab4b428241974902540",'原文导入为新长篇？')) : renderSfFeedback(new SfFeedbackText("/source_f6afb68aace2519e1e325172",'原文追加到当前长篇？')),
+        message: target === 'new' ? renderSfFeedback(((sfFeedbackP0,sfFeedbackP1,sfFeedbackP2)=>new SfFeedbackText("/source_f178e033a0573031d2fd1184",`将创建「${sfFeedbackP0}」，按原文识别为 ${sfFeedbackP1} 章，共 ${sfFeedbackP2} 字符。正文直接落章；设定可在新作品中另行解析。`,{p0:sfFeedbackP0,p1:sfFeedbackP1,p2:sfFeedbackP2}))(`${(original.title)}`,`${(original.chapterCount)}`,`${(original.text.length.toLocaleString())}`)) : renderSfFeedback(((sfFeedbackP02)=>new SfFeedbackText("/source_34d7e4db4ff88dab5ba23622",`将 ${sfFeedbackP02} 章原文追加为一个新卷，保留已有章节。再次导入相同原文会新增副本；设定仍需另行解析。`,{p0:sfFeedbackP02}))(`${(original.chapterCount)}`)),
+        confirmText: target === 'new' ? renderSfFeedback(new SfFeedbackText("/source_e33c3ad0c4d8f0fcd71e42bc",'创建长篇并导入正文')) : renderSfFeedback(new SfFeedbackText("/source_60e42d8d33c0c3c2c8b080f4",'追加新卷和正文')) })
       if (!accepted || currentPreviewIdentity.current !== identity || controller.signal.aborted) return
       if (target === 'current') {
         if (!allowCurrentOriginalImport || project.activeWorldId == null || project.activeWorkId == null) throw new SfProjectCopyError("/source_c9d690cc7dd530990858815b", '请选择独立长篇作品。')
         await appendOriginalNovelToWorkV1({ scope: { projectId: project.id!, worldId: project.activeWorldId, workId: project.activeWorkId }, text: original.text, filename: original.filename })
-        toast.success(`已追加 ${original.chapterCount} 章，原章节保留`)
+        toast.success({render:renderSfFeedback(((sfFeedbackP03)=>new SfFeedbackText("/source_cf50b65e98e1f531105df13e",`已追加 ${sfFeedbackP03} 章，原章节保留`,{p0:sfFeedbackP03}))(`${(original.chapterCount)}`))})
         onNavigate?.('chapters-list')
         return
       }
@@ -184,7 +184,7 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
         purpose: 'independent-work', kind: 'novel', novelProfile: 'long',
         importedNovelText: original.text, importedNovelFilename: original.filename,
       })
-      toast.success(`已导入 ${original.chapterCount} 章完整正文`)
+      toast.success({render:renderSfFeedback(((sfFeedbackP04)=>new SfFeedbackText("/source_d47b4b6008f78fffe8353e28",`已导入 ${sfFeedbackP04} 章完整正文`,{p0:sfFeedbackP04}))(`${(original.chapterCount)}`))})
       onOpenWorkspace?.(created.project.id!)
     } catch (error) {
       if (!controller.signal.aborted) toast.error(error instanceof Error ? error.message : String(error))
@@ -273,7 +273,7 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
   const handleConfirmStart = async (importTarget: ImportTarget, selectedWorldGroupId?: number | null, depth?: import('../../lib/types').ReferenceAnalysisDepth) => {
     if (!plans || admittingSession.current) return
     if (importTarget === 'project' && project.enableMultiWorld && selectedWorldGroupId == null) {
-      toast.error('请先选择本次导入要写入的目标世界。')
+      toast.error({render:renderSfFeedback(new SfFeedbackText("/source_5dfbfec0057081f4df407107",'请先选择本次导入要写入的目标世界。'))})
       return
     }
     admittingSession.current = true
@@ -351,7 +351,7 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
         await useImportSessionStore.getState().saveBlob(sessionId, saveName, fileBlob, fileHash)
       } catch (err) {
         if (err instanceof ImportSessionUnavailableError) throw err
-        toast.info('原文未能保存到本地存档；本次仍可继续，刷新后需要重新上传。')
+        toast.info({render:renderSfFeedback(new SfFeedbackText("/source_2070376679b459cd9f1bf184",'原文未能保存到本地存档；本次仍可继续，刷新后需要重新上传。'))})
         // 存 Blob 失败不应阻塞主流程（本次内存里原文还在，依然能跑完）
         console.warn('[import] saveBlob 失败（本次跑不受影响，但下次刷新将无法自动续跑）：', err)
       }
@@ -389,7 +389,7 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
       await applyProjectFromSession(project.id!, reusable, targetGroup, statusStore, reusable.importTarget === 'reference')
       statusStore.setPhase('done')
       clearReusable()
-      toast.success('对标设定已灌入当前项目的世界观 / 角色 / 大纲')
+      toast.success({render:renderSfFeedback(new SfFeedbackText("/source_ba90f3a378ee10afe037f5c1",'对标设定已灌入当前项目的世界观 / 角色 / 大纲'))})
     } catch (err) {
       console.error('[import] 复用应用到项目失败：', err)
       statusStore.setPhase('failed')
@@ -455,7 +455,7 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
       runPublishedReferenceAnalysisV1({ sessionId: id, projectId: project.id! }, current).then(async () => {
         const fresh = await useImportSessionStore.getState().load(id)
         setReportSession(open => open?.id === id ? fresh : open)
-      }).catch(error => toast.error(`项目参考已保存，浅层分析未完成：${error instanceof Error ? error.message : String(error)}`))
+      }).catch(error => toast.error({render:renderSfFeedback(((sfFeedbackP05)=>new SfFeedbackText("/source_7df8537a907cb805e795cca5",`项目参考已保存，浅层分析未完成：${sfFeedbackP05}`,{p0:sfFeedbackP05}))(`${(error instanceof Error ? error.message : String(error))}`))}))
     }
   }
 
@@ -466,7 +466,7 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
       await runPublishedReferenceAnalysisV1({ sessionId: id, projectId: project.id! }, useImportStatusStore.getState())
       const fresh = await useImportSessionStore.getState().load(id)
       setReportSession(open => open?.id === id ? fresh : open)
-      toast.success('请在项目参考中查看分析进度。')
+      toast.success({render:renderSfFeedback(new SfFeedbackText("/source_f3ff8b71099ad342864f9397",'请在项目参考中查看分析进度。'))})
     } catch (error) {
       toast.error(error instanceof Error ? error.message : String(error))
     }
@@ -476,7 +476,7 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
   const handleResume = async () => {
     if (!unfinished?.id) return
     if (!hasChunkTexts(unfinished.id)) {
-      toast.error('原文丢失且 Blob 恢复失败。请重新上传同一文件后再点"用当前文件续跑"。')
+      toast.error({render:renderSfFeedback(new SfFeedbackText("/source_9fc679f297fea56fdba75c0f",'原文丢失且 Blob 恢复失败。请重新上传同一文件后再点"用当前文件续跑"。'))})
       return
     }
     autoReportShown.current = null
@@ -494,7 +494,7 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
     const id = session.id
     const newHash = blobTextSource?.fileHash ?? quickHash(rawText)
     if (newHash !== session.fileHash) {
-      toast.error('上传文件与原导入文件不同。请上传原文件，或为新文件另开导入。')
+      toast.error({render:renderSfFeedback(new SfFeedbackText("/source_6897ee57ea5460dc64cdc5ca",'上传文件与原导入文件不同。请上传原文件，或为新文件另开导入。'))})
       return
     }
     try {
@@ -514,7 +514,7 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
         await useImportSessionStore.getState().saveBlob(id, saveName, fileBlob, session.fileHash)
       } catch (error) {
         if (error instanceof ImportSessionUnavailableError) throw error
-        toast.info('原文未能保存到本地存档；本次仍可继续，刷新后需要重新上传。')
+        toast.info({render:renderSfFeedback(new SfFeedbackText("/source_2070376679b459cd9f1bf184",'原文未能保存到本地存档；本次仍可继续，刷新后需要重新上传。'))})
       }
       markBlobRestored()
       autoReportShown.current = null
@@ -533,7 +533,7 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
   const handleRetryFailed = async () => {
     if (!reportSession?.id) return
     if (!hasChunkTexts(reportSession.id)) {
-      toast.error('原文已从内存清除，请重新上传同一文件后才能重试失败块。')
+      toast.error({render:renderSfFeedback(new SfFeedbackText("/source_cdda617646935d006ad794f6",'原文已从内存清除，请重新上传同一文件后才能重试失败块。'))})
       return
     }
     setReportSession(null)
@@ -563,9 +563,9 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
   const handleDiscardSession = async () => {
     if (!reportSession?.id) return
     const ok = await dialog.confirm({
-      title: '清理本次会话记录？',
-      message: '将删除本次会话、日志和本机原文件；已入库的解析数据保留。请先下载需要保留的原件。',
-      confirmText: '清理',
+      title: renderSfFeedback(new SfFeedbackText("/source_402cd46af23d5aa64d830217",'清理本次会话记录？')),
+      message: renderSfFeedback(new SfFeedbackText("/source_362008bc6e7777dd897adaf2",'将删除本次会话、日志和本机原文件；已入库的解析数据保留。请先下载需要保留的原件。')),
+      confirmText: renderSfFeedback(new SfFeedbackText("/source_9d2998cca51723193ae7d2f6",'清理')),
       tone: 'danger',
     })
     if (!ok) return
@@ -575,15 +575,15 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
       setReportSession(null)
       useImportStatusStore.getState().reset()
     } catch (error) {
-      toast.error(`清理会话失败：${error instanceof Error ? error.message : String(error)}`)
+      toast.error({render:renderSfFeedback(((sfFeedbackP06)=>new SfFeedbackText("/source_e02e9f615cae5a8f099d5dc3",`清理会话失败：${sfFeedbackP06}`,{p0:sfFeedbackP06}))(`${(error instanceof Error ? error.message : String(error))}`))})
     }
   }
 
   const handleCancelCurrent = async () => {
     const ok = await dialog.confirm({
-      title: '取消本次任务？',
-      message: '已入库的解析数据不会被删除。',
-      confirmText: '取消任务',
+      title: renderSfFeedback(new SfFeedbackText("/source_83f613fa4309ff5d38dd9915",'取消本次任务？')),
+      message: renderSfFeedback(new SfFeedbackText("/source_71e545a9e9d6d77bb29faaea",'已入库的解析数据不会被删除。')),
+      confirmText: renderSfFeedback(new SfFeedbackText("/source_537d17f1c5313861fc1d1244",'取消任务')),
       tone: 'danger',
     })
     if (!ok) return
@@ -621,7 +621,7 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
       await readImportSessionAuthorityV1(session.id, project.id!, original)
       setCodexReview({ session, categories })
     } catch (error) {
-      toast.error(`加载词条分类失败：${error instanceof Error ? error.message : String(error)}`)
+      toast.error({render:renderSfFeedback(((sfFeedbackP07)=>new SfFeedbackText("/source_67583b2a695681cae0f0781d",`加载词条分类失败：${sfFeedbackP07}`,{p0:sfFeedbackP07}))(`${(error instanceof Error ? error.message : String(error))}`))})
     }
   }
 
@@ -633,7 +633,7 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
       ? session.targetWorldGroupId ?? null
       : (project.enableMultiWorld ? targetWorldGroupId : null)
     if (project.enableMultiWorld && worldGroupId == null) {
-      toast.error('请先选择词条候选要写入的目标世界。')
+      toast.error({render:renderSfFeedback(new SfFeedbackText("/source_0c9742e3be5231ecc3f64b97",'请先选择词条候选要写入的目标世界。'))})
       return
     }
     try {
@@ -663,9 +663,9 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
       setCodexReview(null)
       clearReusable()
       const detail = result.errors.length ? `；${result.errors.slice(0, 2).join('；')}` : ''
-      toast.success(`词条审查完成：新增 ${result.imported}、补全 ${result.updated}、跳过 ${result.skipped}${detail}`)
+      toast.success({render:renderSfFeedback(((sfFeedbackP08,sfFeedbackP12,sfFeedbackP22,sfFeedbackP3)=>new SfFeedbackText("/source_495a7c99719b09153c661728",`词条审查完成：新增 ${sfFeedbackP08}、补全 ${sfFeedbackP12}、跳过 ${sfFeedbackP22}${sfFeedbackP3}`,{p0:sfFeedbackP08,p1:sfFeedbackP12,p2:sfFeedbackP22,p3:sfFeedbackP3}))(`${(result.imported)}`,`${(result.updated)}`,`${(result.skipped)}`,`${(detail)}`))})
     } catch (error) {
-      toast.error(`词条写入失败，候选仍保留：${error instanceof Error ? error.message : String(error)}`)
+      toast.error({render:renderSfFeedback(((sfFeedbackP09)=>new SfFeedbackText("/source_ab429825cde982303196eeef",`词条写入失败，候选仍保留：${sfFeedbackP09}`,{p0:sfFeedbackP09}))(`${(error instanceof Error ? error.message : String(error))}`))})
     }
   }
 
@@ -708,9 +708,9 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
           }}
           onDiscard={async () => {
             const ok = await dialog.confirm({
-              title: '放弃这个未完成任务？',
-              message: '已入库数据不会被删除。',
-              confirmText: '放弃任务',
+              title: renderSfFeedback(new SfFeedbackText("/source_42db826831e1baa40bf9f3e4",'放弃这个未完成任务？')),
+              message: renderSfFeedback(new SfFeedbackText("/source_1b049fe6c0d992929c894adc",'已入库数据不会被删除。')),
+              confirmText: renderSfFeedback(new SfFeedbackText("/source_20964c8ed34f10d42e9b538d",'放弃任务')),
               tone: 'danger',
             })
             if (!ok) return
@@ -719,7 +719,7 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
               clearChunkTexts(unfinished.id!)
               clearUnfinished()
             } catch (error) {
-              toast.error(`放弃任务失败：${error instanceof Error ? error.message : String(error)}`)
+              toast.error({render:renderSfFeedback(((sfFeedbackP010)=>new SfFeedbackText("/source_9cf04128717455c1c9c6fcca",`放弃任务失败：${sfFeedbackP010}`,{p0:sfFeedbackP010}))(`${(error instanceof Error ? error.message : String(error))}`))})
             }
           }}
         />

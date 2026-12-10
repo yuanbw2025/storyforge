@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfFeedbackText } from "../../i18n/project-copy-value"
+import { renderProjectUiMessage as renderSfFeedback } from "../../i18n/project-message-state"
 import {getProjectCopy as getSfHelperCopy2} from "../../i18n/project-copy-browser"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import {getLang as getSfDisplayLocale} from "../../i18n"
@@ -129,9 +131,9 @@ export default function TextOpenWorldLauncher(props: {
   }
   const remove = async (sessionId: number, title: string) => {
     const confirmed = await dialog.confirm({
-      title: `删除存档“${title}”？`,
-      message: '该时间线及其私有事件、检查点会被删除；不可变游戏发布和其它存档不会受影响。',
-      confirmText: '删除存档',
+      title: renderSfFeedback(((sfFeedbackP0)=>new SfFeedbackText("/source_ed313ab2c9240896db16fc17",`删除存档“${sfFeedbackP0}”？`,{p0:sfFeedbackP0}))(`${(title)}`)),
+      message: renderSfFeedback(new SfFeedbackText("/source_772b40e2f349fd81d47c035a",'该时间线及其私有事件、检查点会被删除；不可变游戏发布和其它存档不会受影响。')),
+      confirmText: renderSfFeedback(new SfFeedbackText("/source_9e6d9acc0f25eaaf0c07d07e",'删除存档')),
       cancelText: '保留',
       tone: 'danger',
     })

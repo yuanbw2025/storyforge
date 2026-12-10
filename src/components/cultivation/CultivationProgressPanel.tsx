@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfFeedbackText2 } from "../../i18n/project-copy-value"
+import { renderProjectUiMessage as renderSfFeedback } from "../../i18n/project-message-state"
 import {ProjectCopyText as SfFeedbackText, captureProjectCopyParameter as captureSfFeedbackParameter} from "../../i18n/project-copy-value"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
@@ -324,9 +326,9 @@ const TRANSITION_LABELS = {
 
   const removeEvent = async (id: number) => {
     if (!await dialog.confirm({
-      title: '删除这条已确认修炼事件？',
-      message: '删除后当前境界和实际路径会按剩余事件重新投影。',
-      confirmText: '删除',
+      title: renderSfFeedback(new SfFeedbackText2("/source_ca3500613bf19cdcb273e8fd",'删除这条已确认修炼事件？')),
+      message: renderSfFeedback(new SfFeedbackText2("/source_18d4f4c16fc5761a02a0600b",'删除后当前境界和实际路径会按剩余事件重新投影。')),
+      confirmText: renderSfFeedback(new SfFeedbackText2("/source_8b419ccfd7946b7829bd38fb",'删除')),
       tone: 'danger',
     })) return
     await deleteEvent(id)

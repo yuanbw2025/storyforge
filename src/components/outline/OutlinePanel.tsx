@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfFeedbackText } from "../../i18n/project-copy-value"
+import { renderProjectUiMessage as renderSfFeedback } from "../../i18n/project-message-state"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
@@ -310,7 +312,7 @@ export default function OutlinePanel({ project, onOpenChapter, onOpenDetailedOut
       await flushPendingEditsV1()
       await chunkedGen.adopt()
       await loadAll(project.id!)
-      toast.success('精细章纲已采纳并保存')
+      toast.success({render:renderSfFeedback(new SfFeedbackText("/source_3cc79eca2e93345c821ade4a",'精细章纲已采纳并保存'))})
     } catch (error) { toast.error(error instanceof Error ? error.message : String(error)) }
   }
 
@@ -323,7 +325,7 @@ export default function OutlinePanel({ project, onOpenChapter, onOpenDetailedOut
       if (generation.moduleKey === 'outline.volume') {
         const parsed = parseVolumeOutlineOutput(text)
         if (parsed.length === 0) {
-          toast.error('未能从 AI 输出中解析出卷级大纲，请检查输出内容或重试。')
+          toast.error({render:renderSfFeedback(new SfFeedbackText("/source_a316c3cbbf5093161e55f5f6",'未能从 AI 输出中解析出卷级大纲，请检查输出内容或重试。'))})
           return
         }
         const operation = decodeGenerationOperation(ai.operation)
@@ -337,7 +339,7 @@ export default function OutlinePanel({ project, onOpenChapter, onOpenDetailedOut
       } else {
         const parsed = parseChapterOutlineOutput(text)
         if (parsed.length === 0) {
-          toast.error('未能从 AI 输出中解析出章节大纲，请检查输出内容或重试。')
+          toast.error({render:renderSfFeedback(new SfFeedbackText("/source_b68ab486451b476f32cb4cf5",'未能从 AI 输出中解析出章节大纲，请检查输出内容或重试。'))})
           return
         }
         const operation = decodeGenerationOperation(ai.operation)
@@ -357,7 +359,7 @@ export default function OutlinePanel({ project, onOpenChapter, onOpenDetailedOut
   const handleConfirmVolumes = async () => {
     if (!previewVolumes) return
     if (!generation.canAdopt) {
-      toast.error('当前结果缺少可验证的 durable 候选，不能写入正式大纲。')
+      toast.error({render:renderSfFeedback(new SfFeedbackText("/source_189c8754b8777ae21c697112",'当前结果缺少可验证的 durable 候选，不能写入正式大纲。'))})
       return
     }
     const targetId = previewTargetId
@@ -380,7 +382,7 @@ export default function OutlinePanel({ project, onOpenChapter, onOpenDetailedOut
       completion = await generation.adoptCandidate(intent)
     } catch (error) {
       const message = error instanceof Error ? error.message : '未知错误'
-      toast.error(`卷纲采纳未完成：${message}。系统会保留 durable 运行以供刷新恢复。`)
+      toast.error({render:renderSfFeedback(((sfFeedbackP0)=>new SfFeedbackText("/source_1d6d01c00963b284d935dce6",`卷纲采纳未完成：${sfFeedbackP0}。系统会保留 durable 运行以供刷新恢复。`,{p0:sfFeedbackP0}))(`${(message)}`))})
       return
     }
     ai.reset()
@@ -388,7 +390,7 @@ export default function OutlinePanel({ project, onOpenChapter, onOpenDetailedOut
     setPreviewVolumes(null)
     setPreviewTargetId(null)
     if (targetId != null) {
-      toast.success('本卷卷纲已写入并完成终态验证。')
+      toast.success({render:renderSfFeedback(new SfFeedbackText("/source_2af17763325e725cccd0e107",'本卷卷纲已写入并完成终态验证。'))})
       return
     }
     const evidence = completion.evidence as {
@@ -402,14 +404,14 @@ export default function OutlinePanel({ project, onOpenChapter, onOpenDetailedOut
     } else if ((result.writtenCount ?? 0) < previewVolumes.length) {
       toast.info(`已写入 ${result.writtenCount ?? 0} 个卷，另有 ${previewVolumes.length - (result.writtenCount ?? 0)} 个被跳过（${result.skippedReasons?.join('；') || '标题重复'}）。`)
     } else {
-      toast.success(`已写入 ${result.writtenCount ?? previewVolumes.length} 个卷并完成终态验证。`)
+      toast.success({render:renderSfFeedback(((sfFeedbackP02)=>new SfFeedbackText("/source_21bc361d6d48522acf59931c",`已写入 ${sfFeedbackP02} 个卷并完成终态验证。`,{p0:sfFeedbackP02}))(`${(result.writtenCount ?? previewVolumes.length)}`))})
     }
   }
 
   const handleConfirmChapters = async () => {
     if (!previewChapters) return
     if (!generation.canAdopt) {
-      toast.error('当前结果缺少可验证的 durable 候选，不能写入正式大纲。')
+      toast.error({render:renderSfFeedback(new SfFeedbackText("/source_189c8754b8777ae21c697112",'当前结果缺少可验证的 durable 候选，不能写入正式大纲。'))})
       return
     }
     const targetId = previewTargetId
@@ -445,7 +447,7 @@ export default function OutlinePanel({ project, onOpenChapter, onOpenDetailedOut
       completion = await generation.adoptCandidate(intent)
     } catch (error) {
       const message = error instanceof Error ? error.message : '未知错误'
-      toast.error(`章纲采纳未完成：${message}。系统会保留 durable 运行以供刷新恢复。`)
+      toast.error({render:renderSfFeedback(((sfFeedbackP03)=>new SfFeedbackText("/source_a29a4174ec76a2a8568ebb48",`章纲采纳未完成：${sfFeedbackP03}。系统会保留 durable 运行以供刷新恢复。`,{p0:sfFeedbackP03}))(`${(message)}`))})
       return
     }
     ai.reset()
@@ -453,7 +455,7 @@ export default function OutlinePanel({ project, onOpenChapter, onOpenDetailedOut
     setPreviewChapters(null)
     setPreviewTargetId(null)
     if (targetId != null) {
-      toast.success('本章章纲已写入并完成终态验证。')
+      toast.success({render:renderSfFeedback(new SfFeedbackText("/source_3bee7c29f7fd995a9c78831d",'本章章纲已写入并完成终态验证。'))})
       return
     }
     const evidence = completion.evidence as {
@@ -463,7 +465,7 @@ export default function OutlinePanel({ project, onOpenChapter, onOpenDetailedOut
     if ((result.writtenCount ?? 0) < previewChapters.length) {
       toast.info(`已写入 ${result.writtenCount ?? 0} 章，另有 ${previewChapters.length - (result.writtenCount ?? 0)} 章被跳过（${result.skippedReasons?.join('；') || '标题重复'}）。`)
     } else {
-      toast.success(`已写入 ${result.writtenCount ?? previewChapters.length} 章并完成终态验证。`)
+      toast.success({render:renderSfFeedback(((sfFeedbackP04)=>new SfFeedbackText("/source_aad6272768afc7bc9dce8fb7",`已写入 ${sfFeedbackP04} 章并完成终态验证。`,{p0:sfFeedbackP04}))(`${(result.writtenCount ?? previewChapters.length)}`))})
     }
   }
 
@@ -471,9 +473,9 @@ export default function OutlinePanel({ project, onOpenChapter, onOpenDetailedOut
     const node = nodes.find(row => row.id === id)
     if (!node) throw new SfProjectCopyError("/source_ec577c45eb52ed7db986d9f4", '原大纲已变化，请重新读取后删除。')
     const ok = await dialog.confirm({
-      title: `删除「${node.title}」及其子项？`,
-      message: '将同时删除其下章纲、细纲和正文，此操作不可恢复。',
-      confirmText: '删除', tone: 'danger',
+      title: renderSfFeedback(((sfFeedbackP05)=>new SfFeedbackText("/source_92a2f87f4d7616f1d5ea6765",`删除「${sfFeedbackP05}」及其子项？`,{p0:sfFeedbackP05}))(`${(node.title)}`)),
+      message: renderSfFeedback(new SfFeedbackText("/source_be7fa6967970a89d2aec4215",'将同时删除其下章纲、细纲和正文，此操作不可恢复。')),
+      confirmText: renderSfFeedback(new SfFeedbackText("/source_8b419ccfd7946b7829bd38fb",'删除')), tone: 'danger',
     })
     if (!ok) return
     await deleteNode(id, authorScope)
@@ -484,15 +486,15 @@ export default function OutlinePanel({ project, onOpenChapter, onOpenDetailedOut
   const handleClearChapters = () => runAuthorCommand(async () => {
     if (!selectedVol?.id) return
     const chaptersToDelete = getDescendantChapters(nodes, selectedVol.id)
-    if (chaptersToDelete.length === 0) { toast.info('当前卷没有章节可清空'); return }
+    if (chaptersToDelete.length === 0) { toast.info({render:renderSfFeedback(new SfFeedbackText("/source_a17a8ef9e3edec7d661acbbf",'当前卷没有章节可清空'))}); return }
     const ok = await dialog.confirm({
-      title: `清空「${selectedVol.title}」的所有 ${chaptersToDelete.length} 章？`,
-      message: '将删除本卷和故事块下的全部章节、细纲和正文，保留卷及故事块结构。此操作不可恢复。',
+      title: renderSfFeedback(((sfFeedbackP06,sfFeedbackP1)=>new SfFeedbackText("/source_7f329260eb3f6fb6e29f9ca6",`清空「${sfFeedbackP06}」的所有 ${sfFeedbackP1} 章？`,{p0:sfFeedbackP06,p1:sfFeedbackP1}))(`${(selectedVol.title)}`,`${(chaptersToDelete.length)}`)),
+      message: renderSfFeedback(new SfFeedbackText("/source_d9e82d5b529a83d077dc417a",'将删除本卷和故事块下的全部章节、细纲和正文，保留卷及故事块结构。此操作不可恢复。')),
       confirmText: '清空', tone: 'danger',
     })
     if (!ok) return
     await deleteNodes(chaptersToDelete.map(chapter => chapter.id!), authorScope)
-    toast.success(`已清空 ${chaptersToDelete.length} 章`)
+    toast.success({render:renderSfFeedback(((sfFeedbackP07)=>new SfFeedbackText("/source_7c71e1ee3ac1f8a04ec453df",`已清空 ${sfFeedbackP07} 章`,{p0:sfFeedbackP07}))(`${(chaptersToDelete.length)}`))})
   })
 
   // 审校相关
@@ -537,7 +539,7 @@ export default function OutlinePanel({ project, onOpenChapter, onOpenDetailedOut
     await flushPendingEditsV1()
     await adoptOutlineReview(target, project.id!, newSummary)
     await loadAll(project.id!)
-    toast.success('章纲修改已保存')
+    toast.success({render:renderSfFeedback(new SfFeedbackText("/source_18e687fc25360727bcc764f6",'章纲修改已保存'))})
   }
 
   const batch = useOutlineBatchGeneration({
@@ -572,7 +574,7 @@ export default function OutlinePanel({ project, onOpenChapter, onOpenDetailedOut
       activeChapterDrag={activeChapterDrag}
       getActiveChapterDrag={getActiveChapterDrag}
       onClearActiveChapterDrag={clearActiveChapterDrag}
-      onSelectVolume={id => { void flushPendingEditsV1().then(() => setSelectedVolId(id)).catch(cause => toast.error(cause instanceof Error ? cause.message : '保存未完成，已保留当前大纲。')) }}
+      onSelectVolume={id => { void flushPendingEditsV1().then(() => setSelectedVolId(id)).catch(cause => toast.error(cause instanceof Error ? cause.message : {render:renderSfFeedback(new SfFeedbackText("/source_8227924716df94c7eb91c4f7",'保存未完成，已保留当前大纲。'))})) }}
       onAddVolume={() => { void handleAddVolume() }}
       onGenerateVolumes={handleAIVolumes}
       onGenerateAllChapters={() => { void batch.generate() }}

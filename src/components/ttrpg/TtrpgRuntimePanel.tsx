@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfFeedbackText } from "../../i18n/project-copy-value"
+import { renderProjectUiMessage as renderSfFeedback } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useTtrpgOpenPreviewEnabledV1 } from '../../lib/ttrpg/open-preview-preferences'
@@ -78,9 +80,9 @@ export default function TtrpgRuntimePanel(props: {
   const remove = async () => {
     if (!selected?.id || busy) return
     const confirmed = await dialog.confirm({
-      title: `删除跑团存档“${selected.title}”？`,
-      message: '该产品实例的事件、检查点与私域演化记录将一并删除；世界引擎和产品发布不会被修改。',
-      confirmText: '删除存档',
+      title: renderSfFeedback(((sfFeedbackP0)=>new SfFeedbackText("/source_6440eb3127298a82364d8ce4",`删除跑团存档“${sfFeedbackP0}”？`,{p0:sfFeedbackP0}))(`${(selected.title)}`)),
+      message: renderSfFeedback(new SfFeedbackText("/source_0889770956ebc42d795af0d0",'该产品实例的事件、检查点与私域演化记录将一并删除；世界引擎和产品发布不会被修改。')),
+      confirmText: renderSfFeedback(new SfFeedbackText("/source_9e6d9acc0f25eaaf0c07d07e",'删除存档')),
       tone: 'danger',
     })
     if (!confirmed) return

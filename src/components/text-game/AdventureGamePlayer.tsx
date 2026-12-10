@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfFeedbackText } from "../../i18n/project-copy-value"
+import { renderProjectUiMessage as renderSfFeedback } from "../../i18n/project-message-state"
 import {getProjectCopy as getSfHelperCopy2} from "../../i18n/project-copy-browser"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import {getLang as getSfDisplayLocale} from "../../i18n"
@@ -659,7 +661,7 @@ const ACTION_KIND = {
 
   const removeSession = async (sessionId: number, title: string) => {
     const confirmed = await dialog.confirm({
-      title: `删除冒险存档“${title}”？`, message: '该存档的事件与检查点将一起删除。', confirmText: '删除', tone: 'danger',
+      title: renderSfFeedback(((sfFeedbackP0)=>new SfFeedbackText("/source_53000b7b86f3d7212946a867",`删除冒险存档“${sfFeedbackP0}”？`,{p0:sfFeedbackP0}))(`${(title)}`)), message: renderSfFeedback(new SfFeedbackText("/source_9eafd7be0844578763d83c38",'该存档的事件与检查点将一起删除。')), confirmText: renderSfFeedback(new SfFeedbackText("/source_8b419ccfd7946b7829bd38fb",'删除')), tone: 'danger',
     })
     if (confirmed) await run(() => store.remove(sessionId))
   }

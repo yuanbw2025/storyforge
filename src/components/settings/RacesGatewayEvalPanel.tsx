@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfFeedbackText } from "../../i18n/project-copy-value"
+import { renderProjectUiMessage as renderSfFeedback } from "../../i18n/project-message-state"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
@@ -262,10 +264,10 @@ export default function RacesGatewayEvalPanel() {
 
   const clear = async () => {
     const confirmed = await dialog.confirm({
-      title: '清除 RACE-6 评测？',
-      message: '这会清除本次运行的本机 checkpoint 和隔离项目。请先导出需要保留的证据。',
-      confirmText: '清除评测',
-      cancelText: '取消',
+      title: renderSfFeedback(new SfFeedbackText("/source_e3957748c74aa5a151cbefa9",'清除 RACE-6 评测？')),
+      message: renderSfFeedback(new SfFeedbackText("/source_8866f02ac4f898e1225a5fe7",'这会清除本次运行的本机 checkpoint 和隔离项目。请先导出需要保留的证据。')),
+      confirmText: renderSfFeedback(new SfFeedbackText("/source_06e9035c61992a2c174b6146",'清除评测')),
+      cancelText: renderSfFeedback(new SfFeedbackText("/source_215e853d69bb5f2b982b1335",'取消')),
       tone: 'danger',
     })
     if (!confirmed) return

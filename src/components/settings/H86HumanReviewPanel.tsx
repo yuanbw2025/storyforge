@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfFeedbackText } from "../../i18n/project-copy-value"
+import { renderProjectUiMessage as renderSfFeedback } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -182,9 +184,9 @@ export default function H86HumanReviewPanel({ checkpoint }: { checkpoint: H86Che
 
   const clearReview = async () => {
     const confirmed = await dialog.confirm({
-      title: '清除 H86 人工盲评？',
-      message: '请先下载已完成的盲评证据。清除后不能恢复。',
-      confirmText: '清除',
+      title: renderSfFeedback(new SfFeedbackText("/source_961e915582a6117b020a6a6f",'清除 H86 人工盲评？')),
+      message: renderSfFeedback(new SfFeedbackText("/source_a654cfe00d18a65861f68889",'请先下载已完成的盲评证据。清除后不能恢复。')),
+      confirmText: renderSfFeedback(new SfFeedbackText("/source_f3de6398b1c81c67417e9b78",'清除')),
       cancelText: '保留',
       tone: 'danger',
     })

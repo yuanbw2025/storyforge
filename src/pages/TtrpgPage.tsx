@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfFeedbackText2 } from "../i18n/project-copy-value"
+import { renderProjectUiMessage as renderSfFeedback } from "../i18n/project-message-state"
 import {ProjectCopyText as SfFeedbackText} from "../i18n/project-copy-value"
 import {getProjectCopy as getSfHelperCopy} from "../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage4 } from "../i18n/project-copy-react"
@@ -348,8 +350,8 @@ export default function TtrpgPage() {
     return target;
   };
   const discardSeatApprovalCopy = (pending: SeatApprovalDraft) => void run(async () => {
-    if (!await dialog.confirm({ title: '清除批准配置暂存副本？', message: '清除后无法恢复这份暂存副本。已应用到本窗口表单的修改仍保留；如需放弃表单修改，请先下载副本，再载入最新方案。',
-      confirmText: '清除暂存副本', cancelText: '保留副本' })) return;
+    if (!await dialog.confirm({ title: renderSfFeedback(new SfFeedbackText2("/source_becd1218a8cf77ab19b4f4cf",'清除批准配置暂存副本？')), message: renderSfFeedback(new SfFeedbackText2("/source_1fe4c3e87c57e2767d3b73d0",'清除后无法恢复这份暂存副本。已应用到本窗口表单的修改仍保留；如需放弃表单修改，请先下载副本，再载入最新方案。')),
+      confirmText: renderSfFeedback(new SfFeedbackText2("/source_9e78e1f7086d454379286e8a",'清除暂存副本')), cancelText: renderSfFeedback(new SfFeedbackText2("/source_0c304aceb96513c6d32bfbeb",'保留副本')) })) return;
     clearSeatApprovalDraft(pending);
   });
   const prepareOpenDesign = async (saveEdits: boolean) => {
@@ -622,9 +624,9 @@ export default function TtrpgPage() {
                 })}><SfProjectMessage id="/source_6dc94856f0d154c7b177f0b1" /></button>
                 <button className="lf-action" disabled={(busy || !scope || !row?.draft) || !canAuthor} onClick={() => void run(async () => {
                   await flushPendingEditsV1();
-                  if (!await dialog.confirm({ title: '载入最新方案？',
-                    message: '这会替换本窗口未保存的修改。请先下载修改副本，再对照最新方案继续编辑。',
-                    confirmText: '载入最新方案', cancelText: '保留本窗口修改' })) return;
+                  if (!await dialog.confirm({ title: renderSfFeedback(new SfFeedbackText2("/source_98dcb63eec66feda1990bb59",'载入最新方案？')),
+                    message: renderSfFeedback(new SfFeedbackText2("/source_76e46ae7b89f426963102017",'这会替换本窗口未保存的修改。请先下载修改副本，再对照最新方案继续编辑。')),
+                    confirmText: renderSfFeedback(new SfFeedbackText2("/source_eb6ffc408dd24268e9acf5c4",'载入最新方案')), cancelText: renderSfFeedback(new SfFeedbackText2("/source_ce91d01f07b01b85a6fe4ebc",'保留本窗口修改')) })) return;
                   if (!scope) throw new SfProjectCopyError("/source_6d07a78c0a628a2791e56ff9", '请先选择当前作品');
                   const latest = await readTtrpgDraft(scope), work = await db.works.get(scope.workId);
                   if (!sameScope(currentScope.current, scope)) throw new SfProjectCopyError("/source_bd36e1324fab99d7e34d0339", '当前作品已切换，本窗口内容未替换，请重新核对');

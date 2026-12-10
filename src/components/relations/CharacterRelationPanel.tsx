@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfFeedbackText } from "../../i18n/project-copy-value"
+import { renderProjectUiMessage as renderSfFeedback } from "../../i18n/project-message-state"
 import {getProjectCopy as getSfHelperCopy2} from "../../i18n/project-copy-browser"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectCopy as useSfProjectCopy3 } from "../../i18n/project-copy-react"
@@ -207,7 +209,7 @@ function ScopedCharacterRelationPanel({ project, worldGroupId, initialRelationId
         useCharacterStore.getState().loadAll(projectId),
         useCharacterRelationStore.getState().loadAll(scope),
       ])
-      toast.success(`已导入 ${result.written} 条关系并完成终验；回执 ${result.receiptHash.slice(0, 12)}。`)
+      toast.success({render:renderSfFeedback(((sfFeedbackP0,sfFeedbackP1)=>new SfFeedbackText("/source_ff7af608a28516a288dd55ab",`已导入 ${sfFeedbackP0} 条关系并完成终验；回执 ${sfFeedbackP1}。`,{p0:sfFeedbackP0,p1:sfFeedbackP1}))(`${(result.written)}`,`${(result.receiptHash.slice(0, 12))}`))})
     } catch (err) {
       toast.error(`导入关系失败：${err instanceof Error ? err.message : '未知错误'}`)
       return
@@ -246,7 +248,7 @@ function ScopedCharacterRelationPanel({ project, worldGroupId, initialRelationId
     }
     try {
       await addRelation(relation, workspaceScope)
-      toast.success('关系已保存。')
+      toast.success({render:renderSfFeedback(new SfFeedbackText("/source_d836b16c8641658316122b24",'关系已保存。'))})
     } catch (err) {
       toast.error(`保存关系失败：${err instanceof Error ? err.message : '未知错误'}`)
     }
@@ -268,7 +270,7 @@ function ScopedCharacterRelationPanel({ project, worldGroupId, initialRelationId
       window.setTimeout(() => {
         if (request === metadataRequest.current) setSavedId(current => current === id ? null : current)
       }, 1600)
-      if (options.notify) toast.success('关系已保存。')
+      if (options.notify) toast.success({render:renderSfFeedback(new SfFeedbackText("/source_d836b16c8641658316122b24",'关系已保存。'))})
     } catch (err) {
       toast.error(`保存关系失败：${err instanceof Error ? err.message : '未知错误'}`)
     } finally {
@@ -279,7 +281,7 @@ function ScopedCharacterRelationPanel({ project, worldGroupId, initialRelationId
   const handleDeleteRelation = async (id: number) => {
     try {
       await deleteRelation(id)
-      toast.success('关系已删除。')
+      toast.success({render:renderSfFeedback(new SfFeedbackText("/source_0bf0cd802b69861f87388b81",'关系已删除。'))})
     } catch (err) {
       toast.error(`删除关系失败：${err instanceof Error ? err.message : '未知错误'}`)
     }

@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfFeedbackText } from "../../i18n/project-copy-value"
+import { renderProjectUiMessage as renderSfFeedback } from "../../i18n/project-message-state"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage4, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
@@ -267,9 +269,9 @@ const STATUS_LABEL: Record<string, string> = { revised: sfDisplayCopy.text("/sou
               type="button"
               onClick={async () => {
                 if (await dialog.confirm({
-                  title: '删除已学习的文风',
-                  message: '将删除当前作品的文风画像、改稿样本和校准反馈。此操作不可撤销。',
-                  confirmText: '确认删除',
+                  title: renderSfFeedback(new SfFeedbackText("/source_93783eebf93533e120431d83",'删除已学习的文风')),
+                  message: renderSfFeedback(new SfFeedbackText("/source_884a8c7500d740229059dd99",'将删除当前作品的文风画像、改稿样本和校准反馈。此操作不可撤销。')),
+                  confirmText: renderSfFeedback(new SfFeedbackText("/source_8dfc5e51292c06073fccf196",'确认删除')),
                   tone: 'danger',
                 })) await clearLearnedStyle()
               }}

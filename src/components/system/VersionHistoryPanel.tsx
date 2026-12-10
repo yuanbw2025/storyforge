@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfFeedbackText } from "../../i18n/project-copy-value"
+import { renderProjectUiMessage as renderSfFeedback } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -45,7 +47,7 @@ export default function VersionHistoryPanel({ project }: Props) {
       await createSnapshot(project.id!, newLabel.trim() || `手动快照 · ${formatTime(Date.now())}`, 'manual', project.workspaceUid)
       setNewLabel('')
     } catch {
-      toast.error('手动快照创建失败，请保留原稿并导出外部备份。')
+      toast.error({render:renderSfFeedback(new SfFeedbackText("/source_9eded1887c1bdd5c198cc41a",'手动快照创建失败，请保留原稿并导出外部备份。'))})
     } finally {
       setCreating(false)
     }
@@ -53,9 +55,9 @@ export default function VersionHistoryPanel({ project }: Props) {
 
   const handleRestore = async (id: number, label: string) => {
     const ok = await dialog.confirm({
-      title: `从快照「${label}」恢复？`,
-      message: '将创建一个新项目，不会覆盖当前项目。',
-      confirmText: '恢复为新项目',
+      title: renderSfFeedback(((sfFeedbackP0)=>new SfFeedbackText("/source_94478b2a830a5cd8117c2812",`从快照「${sfFeedbackP0}」恢复？`,{p0:sfFeedbackP0}))(`${(label)}`)),
+      message: renderSfFeedback(new SfFeedbackText("/source_1b80afeef42eabf622da3b59",'将创建一个新项目，不会覆盖当前项目。')),
+      confirmText: renderSfFeedback(new SfFeedbackText("/source_330098304ba15460c747ca8c",'恢复为新项目')),
     })
     if (!ok) return
     setRestoring(id)
@@ -63,7 +65,7 @@ export default function VersionHistoryPanel({ project }: Props) {
       const newProjectId = await restoreSnapshot(id)
       navigate(`/workspace/${newProjectId}`)
     } catch (e) {
-      toast.error(`恢复失败：${e instanceof Error ? e.message : String(e)}`)
+      toast.error({render:renderSfFeedback(((sfFeedbackP02)=>new SfFeedbackText("/source_283a6e42bfd998c2a78e1c7e",`恢复失败：${sfFeedbackP02}`,{p0:sfFeedbackP02}))(`${(e instanceof Error ? e.message : String(e))}`))})
     } finally {
       setRestoring(null)
     }
@@ -71,9 +73,9 @@ export default function VersionHistoryPanel({ project }: Props) {
 
   const handleDelete = async (id: number, label: string) => {
     const ok = await dialog.confirm({
-      title: `删除快照「${label}」？`,
+      title: renderSfFeedback(((sfFeedbackP03)=>new SfFeedbackText("/source_f51a6763af550cd950b022ea",`删除快照「${sfFeedbackP03}」？`,{p0:sfFeedbackP03}))(`${(label)}`)),
       message: '此操作不可恢复。',
-      confirmText: '删除',
+      confirmText: renderSfFeedback(new SfFeedbackText("/source_8b419ccfd7946b7829bd38fb",'删除')),
       tone: 'danger',
     })
     if (!ok) return
