@@ -11524,6 +11524,27 @@
         "Existing post-adoption generic error callbacks and other context callers require further native display closure;this batch covers chapter organization instructions and typed resource-drift failure.",
         "Last full index remains an older snapshot;current30direct consumers are a separate precise delta,not a remaining defect count or whole-project percentage."
       ]
+    },
+    {
+      "id": "source-reconciliation-20261211",
+      "date": "2026-12-11",
+      "baseCommit": "c777a79d81bad98561797cef71b497e2ada8265e",
+      "status": "full-source-index-refreshed;consumer-and-product-acceptance-incomplete",
+      "scope": [
+        "Reconcile661previous direct-reader deltas into committed runtime snapshot;all existing archive/OCR/media evidence retained.",
+        "Regenerate host availability from actual current references;keep master and every retained cell unchanged."
+      ],
+      "evidence": [
+        {
+          "command": "Full source inventory/index and resource projection",
+          "result": "26406files/members;78853occurrences;39026bound table reads,5347document proofs,34480rawreviewmarkers. Missing/master/parse/uncollected0. App54481/player30197keys;81newPlayeraddresses read486times with405controls. No new runtime logic/business/model/window/build."
+        }
+      ],
+      "proof": "tests/fixtures/i18n/source-reconciliation-20261211.json",
+      "remaining": [
+        "34480raw review markers include canonical source definitions that already have native resources;verify their actual consumers rather than treating every marker as untranslated.",
+        "875language-rule review tokens and42localized media items remain;other client/player/full instruction consumer coverage and whole-project acceptance remain incomplete."
+      ]
     }
   ],
   "verificationPolicy": {
@@ -11533,15 +11554,15 @@
     "otherLocales": "Check translation completeness, parameters/controls, loading and display. Repeat a product/platform/model flow only for an observed language-specific defect. Earlier batch test counts do not prescribe future repetitions."
   },
   "latestDiscovery": {
-    "commit": "9cc5ef12fd7426adc68b899f4ed5b683f4965eec",
-    "files": 19466,
-    "hanFiles": 12688,
-    "hanLines": 324990,
-    "manualReviewFiles": 598,
+    "commit": "c777a79d81bad98561797cef71b497e2ada8265e",
+    "files": 21405,
+    "hanFiles": 13519,
+    "hanLines": 427046,
+    "manualReviewFiles": 639,
     "readErrors": 0,
-    "semanticReview": "pending",
-    "compressedSHA256": "caabaee3bcbfabfac6e93b1c2e90a01b79058d8daa0f2d82fffe3ae11b1a44f4",
-    "artifactId": "history-copilot-errors-9cc5ef12f"
+    "semanticReview": "consumer-review-pending",
+    "compressedSHA256": "76cd3cf47a7763232a20e32f3528234082ec9c29879dad5bf2e4d977980afd6d",
+    "artifactId": "coverage-c777a79d8-20261211"
   },
   "currentExecution": {
     "date": "2026-12-11",
@@ -11559,7 +11580,7 @@
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "Master77683rows,6columns complete,missing0;master bytes retained. Last full index38365readers/5347document proofs/34774raw review markers;later24+97+155+120+187+33+15+30direct sites and104Canon keys separately proved,not a new full snapshot. Actual185registered first captions covered:184translated,1pov machine alias. World loading and replacement display now integrated. App54547/player30196keys;other full-project surfaces incomplete,foreignLocalesReady:false. Latest33town/wizard helper captions integrated without changing resources;full-project remains incomplete. Native setting lookup and state UI consumers now connected;other state context callers and matching aliases remain pending. Full chapter organization native instructions and typed state repair errors now integrated;remaining context consumers and generic callbacks require closure.",
+    "translationStatus": "Master77683rows,6columns complete,missing0;master bytes unchanged. Full source snapshotc777a79d8:26406files/members,78853occurrences,39026actualreaders,5347documentproofs,34480rawreviewmarkers;previous661direct delta included,not counted twice. Raw markers include already-translated canonical definitions;actual consumer audit remains. App54481/player30197keys;42media and875language-rule review tokens remain;foreignLocalesReady:false;full-project incomplete.",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Every literal or encoded Han span must map to a collected record, a structural JSON pointer or a retained source category; one covered fragment cannot exempt its entire line.",
     "remainingInventory": [
