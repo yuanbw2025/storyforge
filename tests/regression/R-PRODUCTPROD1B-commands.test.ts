@@ -1,5 +1,5 @@
 import { validateTextContentRevisionAuthorityV1, verifiedTextRevisionVisualCarryTaskKeysV1 } from '../../src/lib/product-production/text-content-revision-authority'
-import { parseTextAdventureRevisionFileV1 } from '../../src/components/product/TextAdventureContentRevisionPanel'
+import { parseTextAdventureRevisionFileV1 } from '../../src/lib/product-production/text-content-revision'
 import { carryForwardProductBuildArtifactsToEpochV1 } from '../../src/lib/product-production/artifact-store'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { db } from '../../src/lib/db/schema'

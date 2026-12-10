@@ -1,23 +1,9 @@
 import { useState } from 'react'
 import type { TextAdventureContentRevisionV1 } from '../../lib/types'
 import type { ProductProductionReviewArtifactV1 } from '../../lib/product-production/service'
-import { parseTextAdventureContentRevisionV1 } from '../../lib/product-production/contracts'
-import { isTextContentRevisionKeyV1 } from '../../lib/product-production/text-content-revision'
+import { isTextContentRevisionKeyV1, parseTextAdventureRevisionFileV1, TEXT_ADVENTURE_REVISION_FILE_MAX_BYTES } from '../../lib/product-production/text-content-revision'
 import { canonicalProductProductionJsonV2 } from '../../lib/product-production/hash'
 import { downloadTextFile } from '../../lib/export/text-export'
-
-export function parseTextAdventureRevisionFileV1(text: string, buildNumber: number): TextAdventureContentRevisionV1[] {
-  if (text.length > 1_200_000) throw new Error('修订文件超过大小限制')
-  const value = JSON.parse(text)
-  if (value?.schema !== 'storyforge.text-adventure-content-revision' || value.version !== 1
-    || value.buildNumber !== buildNumber || !Array.isArray(value.revisions)
-    || value.revisions.length < 1 || value.revisions.length > 24
-    || Object.keys(value).sort().join(',') !== 'buildNumber,revisions,schema,version') throw new Error('修订文件格式或原版本不匹配')
-  const revisions = value.revisions.map(parseTextAdventureContentRevisionV1)
-  if (revisions.some((item: TextAdventureContentRevisionV1) => !isTextContentRevisionKeyV1(item.artifactKey))
-    || new Set(revisions.map((item: TextAdventureContentRevisionV1) => item.artifactKey)).size !== revisions.length) throw new Error('修订项目超出文字范围或重复')
-  return revisions
-}
 
 export default function TextAdventureContentRevisionPanel(props: {
   buildNumber: number
@@ -32,7 +18,7 @@ export default function TextAdventureContentRevisionPanel(props: {
   const load = async (file: File) => {
     setError(''); setRevisions([]); setConfirmed(false)
     try {
-      if (file.size > 2_400_000) throw new Error('修订文件超过大小限制')
+      if (file.size > TEXT_ADVENTURE_REVISION_FILE_MAX_BYTES) throw new Error('修订文件超过大小限制')
       const parsed = parseTextAdventureRevisionFileV1(await file.text(), props.buildNumber)
       const changed = parsed.filter(revision => {
         const original = props.artifacts.find(row => row.artifactKey === revision.artifactKey)

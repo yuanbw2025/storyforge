@@ -33,7 +33,7 @@ export interface AdventureAuthorReviewConsent {
 const changed = () => new McpActionError('conflict', 'Read the current native artifact or image identity before sharing it.')
 const PAGE_SIZE = 25
 
-async function readAuthorBuild(owner: Owner, input: Pick<List, 'productionId' | 'buildId'>) {
+export async function readMcpAdventureAuthorBuild(owner: Owner, input: Pick<List, 'productionId' | 'buildId'>) {
   const [production, build] = await Promise.all([
     requireMcpProduction(owner, input.productionId), db.productBuilds.get(input.buildId),
   ])
@@ -43,7 +43,7 @@ async function readAuthorBuild(owner: Owner, input: Pick<List, 'productionId' | 
 }
 
 export async function listMcpAdventureAuthorReview(owner: Owner, input: List) {
-  const { production, build } = await readAuthorBuild(owner, input)
+  const { production, build } = await readMcpAdventureAuthorBuild(owner, input)
   const lookup = { scope: owner.scope, buildId: input.buildId }
   const entries = input.panel === 'media'
     ? (await listTextAdventureMediaAssetsV1(lookup)).map(({ artifactKey, assetKey, version, status, contentHash, byteSize, mimeType, mediaKind, locked }) =>
@@ -57,7 +57,7 @@ export async function listMcpAdventureAuthorReview(owner: Owner, input: List) {
 }
 
 export async function previewMcpAdventureAuthorReview(owner: Owner, input: Read) {
-  const { production, build } = await readAuthorBuild(owner, input)
+  const { production, build } = await readMcpAdventureAuthorBuild(owner, input)
   const { buildId, artifactKey, version, contentHash, panel } = input
   const row = await db.productBuildArtifacts.where('[buildId+artifactKey+version]').equals([buildId, artifactKey, version]).first()
   if (!row || !await assertRecordInScope(owner.scope, 'productBuildArtifacts', row, { owner: 'work' })) throw mcpUnavailable()
@@ -121,7 +121,7 @@ export async function recoverMcpAdventureMediaRevision(owner: Owner, productionI
     || !await assertRecordInScope(owner.scope, 'productProductionCommands', receipt, { owner: 'work' })) return undefined
   const { action, artifactKey, buildId, buildNumber, parentBuildNumber } = JSON.parse(receipt.resultJson)
   if (!Number.isSafeInteger(buildId) || typeof artifactKey !== 'string' || !['lock', 'unlock', 'regenerate'].includes(action)) return undefined
-  const { build } = await readAuthorBuild(owner, { productionId, buildId })
+  const { build } = await readMcpAdventureAuthorBuild(owner, { productionId, buildId })
   if (build.buildNumber !== buildNumber || build.parentBuildNumber !== parentBuildNumber) return undefined
   const proofKey = action === 'regenerate' ? 'media.repair-feedback' : artifactKey
   const row = await db.productBuildArtifacts.where('[buildId+artifactKey+version]').equals([buildId, proofKey, 1]).first()

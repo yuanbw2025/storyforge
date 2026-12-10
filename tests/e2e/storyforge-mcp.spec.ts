@@ -22877,6 +22877,98 @@ test('MCP locks and unlocks the exact native adventure image in separate Builds'
   } finally { await client.close() }
 })
 
+test('MCP revises native adventure text with exact author review and retains original images', async ({ page }) => {
+  test.setTimeout(90_000)
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const path = '/storyforge/tests/helpers/text-adventure-media-revision-workbench.ts'
+    const { seedTextAdventureMediaRevisionWorkbenchV1 } = await import(path) as typeof import('../helpers/text-adventure-media-revision-workbench')
+    const canvas = document.createElement('canvas')
+    canvas.width = 1280
+    canvas.height = 720
+    const drawing = canvas.getContext('2d')!
+    drawing.fillStyle = '#123a50'
+    drawing.fillRect(0, 0, canvas.width, canvas.height)
+    return seedTextAdventureMediaRevisionWorkbenchV1(canvas.toDataURL('image/png').split(',')[1]!)
+  })
+  await page.goto(`./home/settings?project=${fixture.scope.projectId}`)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const { productionId, parentBuildId: buildId } = fixture
+  const source = { productionId, buildId, panel: 'artifacts' }
+  const images = (target: number) => invoke(client, 'adventure_author_review_list', { productionId, buildId: target, panel: 'media' })
+  type Item = { artifactKey: string; version: number; contentHash: string }
+  const readItems = (response: ToolResponse) => response.result?.entries as Item[]
+  try {
+    const key = 'content.narrative-arc-scenes'
+    const index = await invoke(client, 'adventure_author_review_list', source)
+    const row = readItems(index).find(item => item.artifactKey === key)
+    expect(row).toBeDefined()
+    const parentImages = readItems(await images(buildId))
+    expect(parentImages).toHaveLength(2)
+    const target = { ...source, artifactKey: key, version: row!.version, contentHash: row!.contentHash }
+    const requested = await invoke(client, 'adventure_author_review_read', { ...target, requestKey: 'adventure-text-revision-original' })
+    expect(requested.state).toBe('awaiting_author')
+    await approve()
+    const disclosed = await waitForOperation(client, requested.operationId!, 'completed')
+    const original = JSON.parse((await readMcpAttachment(client, disclosed.result?.attachment as McpTestAttachment)).toString('utf8'))
+    const draft = JSON.stringify({ ...original, authorNote: '让守灯人从码头返回时先看见伤员。' })
+    const revision = { artifactKey: key, expectedArtifactVersion: row!.version, expectedArtifactHash: row!.contentHash,
+      note: '补充归港伤员的铺垫', authorDraftJson: draft }
+    const revise = (requestKey: string, changes: Partial<typeof revision> = {}) => invoke(client, 'adventure_author_content_revise', {
+      requestKey, productionId, buildId, expectedStateRevision: index.result?.expectedStateRevision, revisions: [{ ...revision, ...changes }],
+    })
+    expect((await revise('adventure-text-revision-old-hash', { expectedArtifactHash: '0'.repeat(64) })).state).toBe('conflict')
+    expect((await revise('adventure-text-revision-changed-binding', { authorDraftJson: JSON.stringify({ ...original, sceneKey: 'foreign-scene' }) })).state).toBe('invalid_input')
+    const inline = await revise('adventure-text-revision-inline')
+    expect(inline.state, JSON.stringify(inline)).toBe('awaiting_author')
+    await expect(dialog).toContainText(revision.note)
+    await dialog.getByRole('button', { name: '拒绝请求' }).click()
+    expect((await waitForOperation(client, inline.operationId!, 'cancelled')).state).toBe('cancelled')
+    const manifest = { schema: 'storyforge.text-adventure-content-revision', version: 1, buildNumber: 1, revisions: [revision] }
+    const bytes = Buffer.from(' '.repeat(270_000) + JSON.stringify(manifest))
+    const sourceSha256 = createHash('sha256').update(bytes).digest('hex')
+    const pending = await invoke(client, 'adventure_author_content_revise', { requestKey: 'adventure-text-revision-file',
+      productionId, buildId, expectedStateRevision: index.result?.expectedStateRevision, expectedFileSha256: sourceSha256 })
+    expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+    const saveRevision = dialog.getByRole('button', { name: '确认创建修订版' })
+    await expect(saveRevision).toBeDisabled()
+    const file = dialog.getByLabel('选择 MCP 文字冒险修订文件')
+    await file.setInputFiles({ name: 'wrong.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(manifest)) })
+    await expect(dialog.getByRole('alert')).toBeVisible()
+    await expect(saveRevision).toBeDisabled()
+    await file.setInputFiles({ name: 'revision.json', mimeType: 'application/json', buffer: bytes })
+    const selected = dialog.locator('summary').filter({ hasText: revision.note })
+    await selected.click()
+    await expect(dialog).toContainText('让守灯人从码头返回时先看见伤员。')
+    for (const image of parentImages) await expect(dialog).toContainText(image.contentHash)
+    expect((await invoke(client, 'product_production_get', { productionId })).result?.build).toMatchObject({ buildId })
+    await saveRevision.click()
+    const committed = await waitForOperation(client, pending.operationId!, 'committed', 20_000)
+    expect(committed.result).toMatchObject({ buildNumber: 2, parentBuildNumber: 1, commandId: pending.operationId, sourceSha256,
+      authorRevisionHashes: { [key]: expect.stringMatching(/^[a-f0-9]{64}$/) },
+      retainedImages: expect.arrayContaining(parentImages.map(image => ({ artifactKey: image.artifactKey, expectedArtifactHash: image.contentHash }))) })
+    const childId = Number(committed.result?.buildId)
+    expect(childId).toBeGreaterThan(buildId)
+    expect(readItems(await images(childId))).toEqual(expect.arrayContaining(parentImages.map(({ artifactKey, contentHash }) =>
+      expect.objectContaining({ artifactKey, contentHash }))))
+    expect(readItems(await images(buildId))).toEqual(parentImages)
+    const authorised = await page.evaluate(async ({ scope, childId, key }) => {
+      const dbPath = '/storyforge/src/lib/db/schema.ts'
+      const authorityPath = '/storyforge/src/lib/product-production/text-content-revision-authority.ts'
+      const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+      const { validateTextContentRevisionAuthorityV1 } = await import(authorityPath) as typeof import('../../src/lib/product-production/text-content-revision-authority')
+      const build = (await db.productBuilds.get(childId))!
+      const plan = JSON.parse(build.planJson) as import('../../src/lib/types').ProductProductionPlanV3
+      return validateTextContentRevisionAuthorityV1(scope, build, plan.tasks.find(task => task.taskKey === key)!)
+    }, { scope: fixture.scope, childId, key })
+    expect(authorised?.revision).toMatchObject({ authorDraftJson: draft, expectedArtifactHash: row!.contentHash })
+    await simulateMcpReplyLoss(page, pending.operationId!)
+    expect((await waitForOperation(client, pending.operationId!, 'committed')).result).toEqual(committed.result)
+  } finally { await client.close() }
+})
+
 test('MCP uses the native text adventure Harness for approved free-form actions and narration', async ({ page }) => {
   test.setTimeout(145_000)
   const baseUrl = 'https://native-adventure-model.invalid/v1', model = 'native-adventure-reply-model'

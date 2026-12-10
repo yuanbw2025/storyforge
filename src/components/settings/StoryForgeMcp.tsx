@@ -590,6 +590,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_adventure_player_action: '核对文字冒险存档并执行玩家操作',
   storyforge_adventure_author_review_read: '披露文字冒险工作台原始工件或图片',
   storyforge_adventure_author_media_revise: '从此文字冒险图片派生修订版本',
+  storyforge_adventure_author_content_revise: '修订选中的文字冒险内容并保留插图',
   storyforge_adventure_player_history: '披露文字冒险原生玩家日志',
   storyforge_adventure_player_checkpoint_save: '保存当前文字冒险检查点',
   storyforge_adventure_player_checkpoint_repair: '从原始事件恢复文字冒险检查点副本',
@@ -867,6 +868,11 @@ const FILE_CHOOSERS = {
     zh: ['选择已核验的文字冒险社区包', '选择 MCP 文字冒险社区包'],
     en: ['Choose a verified text adventure community package', 'Choose the MCP text adventure package'],
     accept: '.storyforge-adventure.json,application/json',
+  },
+  'adventure-content-revision': {
+    zh: ['选择原生文字冒险修订 JSON 文件', '选择 MCP 文字冒险修订文件'],
+    en: ['Choose a native Text Adventure revision JSON file', 'Choose the MCP Text Adventure revision file'],
+    accept: '.json,application/json',
   },
   'comic-media': {
     zh: ['选择要上传的漫画原图', '选择 MCP 漫画原图'],
@@ -1599,12 +1605,14 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
   const choosingWorkshopPackage = approval.name === 'storyforge_workshop_install_file'
   const restoringFolder = approval.name === 'storyforge_project_import_folder'
   const choosingFolder = approval.name === 'storyforge_project_folder_bind' || restoringFolder
-  const filePicker = choosingMotionNovel ? FILE_CHOOSERS['motion-novel'] : choosingMotionMedia ? FILE_CHOOSERS['motion-media'] : choosingChatExperience ? FILE_CHOOSERS['chat-experience'] : choosingChatCard ? FILE_CHOOSERS['chat-card'] : choosingWorkshopPackage ? FILE_CHOOSERS['workshop-package'] : choosingCover ? FILE_CHOOSERS['work-cover'] : choosingCreatorMedia ? FILE_CHOOSERS['creator-media'] : choosingAvgMedia ? FILE_CHOOSERS['avg-author-media'] : choosingAdventurePackage ? FILE_CHOOSERS['adventure-package'] : choosingComicMedia ? FILE_CHOOSERS['comic-media'] : importingBackup ? FILE_CHOOSERS.backup : recoveringPackage ? FILE_CHOOSERS['workspace-package'] : importingOriginal ? FILE_CHOOSERS.original
+  const filePicker = approval.selectAdventureContentRevisionFile ? FILE_CHOOSERS['adventure-content-revision']
+    : choosingMotionNovel ? FILE_CHOOSERS['motion-novel'] : choosingMotionMedia ? FILE_CHOOSERS['motion-media'] : choosingChatExperience ? FILE_CHOOSERS['chat-experience'] : choosingChatCard ? FILE_CHOOSERS['chat-card'] : choosingWorkshopPackage ? FILE_CHOOSERS['workshop-package'] : choosingCover ? FILE_CHOOSERS['work-cover'] : choosingCreatorMedia ? FILE_CHOOSERS['creator-media'] : choosingAvgMedia ? FILE_CHOOSERS['avg-author-media'] : choosingAdventurePackage ? FILE_CHOOSERS['adventure-package'] : choosingComicMedia ? FILE_CHOOSERS['comic-media'] : importingBackup ? FILE_CHOOSERS.backup : recoveringPackage ? FILE_CHOOSERS['workspace-package'] : importingOriginal ? FILE_CHOOSERS.original
     : choosingWorldPackage ? FILE_CHOOSERS['world-package'] : choosingAtlasReference ? FILE_CHOOSERS['atlas-reference']
       : choosingDocument ? FILE_CHOOSERS.document : choosingReferenceSource ? FILE_CHOOSERS['reference-source']
         : choosingAtlasPaint ? FILE_CHOOSERS['atlas-paint'] : undefined
   const title = zh ? APPROVAL_TITLES[approval.name] : approval.title
   const productionReview = approval.screenplay ?? approval.comic ?? approval.motion
+  const adventureRevision = approval.adventureContentRevision ?? (approval.file?.kind === 'adventure-content-revision' ? approval.file.preview : undefined)
   const withdraw = () => { void app.cancel(approval.operationId).catch(() => setError(zh ? '操作已不可用。' : 'The operation is unavailable.')) }
   return <dialog
     ref={dialog}
@@ -2719,6 +2727,19 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         <p>{zh ? '此操作会创建新的制作版本。' : 'This action creates a child Build.'}</p>
       </>}
     </div>}
+    {adventureRevision && <div className="mt-2 max-h-64 space-y-2 overflow-auto break-words text-sm">
+      {!approval.selectAdventureContentRevisionFile && <p>{adventureRevision.title} · {zh ? '原制作版本' : 'Original Build'} {adventureRevision.buildNumber}</p>}
+      <p>{zh ? '保留原有插图，新版本须重新审图和试玩。' : 'Keep these illustrations and require a separate visual review and playtest for the new Build.'}</p>
+      <ul>{adventureRevision.images.map(image => <li key={image.artifactKey}>
+        {image.artifactKey} · <code>{image.contentHash}</code>
+      </li>)}</ul>
+      {adventureRevision.changes.map(({ revision, proposedHash }) => <details key={revision.artifactKey}>
+        <summary>{revision.artifactKey} · {revision.note}</summary>
+        <p>{zh ? '原稿校验值' : 'Original hash'} · <code>{revision.expectedArtifactHash}</code></p>
+        <p>{zh ? '修订校验值' : 'Revision hash'} · <code>{proposedHash}</code></p>
+        <pre className="whitespace-pre-wrap">{revision.authorDraftJson}</pre>
+      </details>)}
+    </div>}
     {approval.adventurePlayer && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p className="font-medium">{approval.adventurePlayer.title}</p>
       <p>{approval.adventurePlayer.location} · #{approval.adventurePlayer.baseSequence}</p>
@@ -3590,7 +3611,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         <p>{approval.file.preview.title} · v{approval.file.preview.releaseVersion}</p>
         <p>{approval.file.preview.mediaCount} {zh ? '份冻结媒资' : 'frozen media files'}</p>
         <p className="break-all">{zh ? '候选包校验' : 'Community package hash'} <code>{approval.file.preview.candidateHash}</code></p>
-      </> : approval.file.kind === 'document' ? <>
+      </> : approval.file.kind === 'adventure-content-revision' ? null : approval.file.kind === 'document' ? <>
         <p>{approval.file.preview.characters.toLocaleString()} {zh ? '字符' : 'characters'}
           {approval.file.preview.pageCount !== undefined && <> · {approval.file.preview.pageCount} {zh ? '页' : 'pages'}</>}
           {approval.file.preview.sheetCount !== undefined && <> · {approval.file.preview.sheetCount} {zh ? '个工作表' : 'worksheets'}</>}</p>
@@ -3702,6 +3723,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
             : approval.usageClear ? (zh ? '确认清空' : 'Confirm clear')
             : approval.account?.action === 'sign-out' ? (zh ? '确认退出' : 'Confirm sign-out')
             : approval.longformCandidate ? LONGFORM_CANDIDATE_BUTTONS[approval.longformCandidate.action][zh ? 'zh' : 'en']
+            : approval.name === 'storyforge_adventure_author_content_revise' ? (zh ? '确认创建修订版' : 'Create revised Build')
             : approval.authorText?.replacementUndo ? (zh ? '撤销本次替换' : 'Undo this replacement')
             : LONGFORM_DRAFT_APPROVAL_BUTTONS[approval.name]?.[zh ? 'zh' : 'en'] ?? (filePicker ? (zh ? '确认导入' : 'Confirm import') : (zh ? '确认执行' : 'Confirm action'))}
       </button>

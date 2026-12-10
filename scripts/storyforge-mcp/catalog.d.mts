@@ -1303,6 +1303,9 @@ export interface McpToolArguments {
     expectedStateRevision: number
     change: { kind: 'lock' } | { kind: 'unlock' } | { kind: 'regenerate'; reviewReceiptHash: string }
   }
+  storyforge_adventure_author_content_revise: RequestKey & { productionId: number; buildId: number; expectedStateRevision: number;
+    revisions?: Array<Omit<import('../../src/lib/types').TextAdventureContentRevisionV1, 'artifactKey'> & { artifactKey: string }>
+    expectedFileSha256?: string }
   storyforge_adventure_player_view: { sessionId: number }
   storyforge_adventure_player_action: RequestKey & RuntimeSaveHead & { sessionId: number; action:
     { type: 'act'; actionKey: string } | { type: 'choose'; choiceKey: string } | { type: 'allocate-skill-point'; abilityKey: string } }
