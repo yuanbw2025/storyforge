@@ -1411,6 +1411,89 @@ test('MCP reads the formal open world player and executes scoped native moves an
   } finally { await legacy.close() }
 })
 
+test('MCP exports native open world experience feedback written by the local player', async ({ page }) => {
+  test.setTimeout(85_000)
+  await openHome(page)
+  const { owned, foreign } = await page.evaluate(async () => {
+    const sessionPath = '/storyforge/tests/helpers/text-open-world-product-session.ts'
+    const packagePath = '/storyforge/tests/helpers/text-open-world-vnext-fixture.ts'
+    const { createGovernedTextOpenWorldSessionFixtureV1 } = await import(sessionPath) as typeof import('../helpers/text-open-world-product-session')
+    const { createTextOpenWorldVNextP9Fixture } = await import(packagePath) as typeof import('../helpers/text-open-world-vnext-fixture')
+    const seed = async (name: string) => {
+      const result = await createGovernedTextOpenWorldSessionFixtureV1({ name, runtimeShape: 'vnext-only', textOpenWorldVNext: createTextOpenWorldVNextP9Fixture() })
+      return { scope: result.scope, sessionId: result.session.id! }
+    }
+    return { owned: await seed('本地体验报告'), foreign: await seed('另一个作品的体验报告') }
+  })
+  const { scope, sessionId } = owned
+  await page.goto('./home/settings?project=' + scope.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const confirm = dialog.getByRole('button', { name: '确认导出反馈文件', exact: true })
+  const read = (save = sessionId) => invoke(client, 'open_world_player_experience', { sessionId: save })
+  const request = (requestKey: string, summaryHash: unknown, fields = {}) => {
+    return invoke(client, 'open_world_player_experience_feedback_export', { requestKey, sessionId, summaryHash, ...fields })
+  }
+  const fillFeedback = async (note: string) => {
+    await expect(confirm).toBeDisabled()
+    const category = dialog.getByRole('combobox', { name: '问题分类', exact: true })
+    await expect(category).toBeVisible()
+    await category.selectOption('map')
+    await dialog.getByRole('textbox', { name: '反馈描述（至少五字）', exact: true }).fill(note)
+    await expect(confirm).toBeDisabled()
+    await dialog.getByRole('checkbox', { name: '我已确认描述不含原文或敏感信息。', exact: true }).check()
+    await expect(confirm).toBeEnabled()
+    await confirm.click()
+  }
+  try {
+    const before = await read()
+    expect(before.state).toBe('available')
+    expect((await read(foreign.sessionId)).state).toBe('not_available')
+    expect((await request('reject-agent-written-feedback', before.result?.summaryHash, { note: '源文字由客户端强行提供' })).state).toBe('invalid_input')
+    const stale = await request('stale-feedback-summary', before.result?.summaryHash)
+    expect(stale.state, JSON.stringify(stale)).toBe('awaiting_author')
+    const movement = await page.evaluate(async sessionId => {
+      const path = '/storyforge/src/lib/open-world/action-executor.ts'
+      const { executeTextOpenWorldActionV1 } = await import(path) as typeof import('../../src/lib/open-world/action-executor')
+      const result = await executeTextOpenWorldActionV1({ sessionId, actionKey: 'action.travel-port-ridge',
+        targetKey: 'location.ridge-channel', commandId: 'change-save-while-mcp-feedback-is-open', requestedAt: Date.now() })
+      return result.outcomeCommitted
+    }, sessionId)
+    expect(movement).toBe(true)
+    await fillFeedback('这条审批所绑定的存档统计已经过期')
+    await waitForOperation(client, stale.operationId!, 'conflict')
+
+    const current = await read()
+    expect(current.result?.summaryHash).not.toBe(before.result?.summaryHash)
+    expect(current.result?.summary).toMatchObject({ throughSequence: expect.any(Number), map: { knownVisitedLocations: 2 } })
+    const note = '前往第二处地点后，希望地图能提示回程路线。'
+    const exportRequest = await request('export-native-player-feedback', current.result?.summaryHash)
+    expect(exportRequest.state, JSON.stringify(exportRequest)).toBe('awaiting_author')
+    await fillFeedback(note)
+    const exported = await waitForOperation(client, exportRequest.operationId!, 'completed')
+    const attachment = exported.result?.attachment as unknown as McpTestAttachment
+    const bytes = await readMcpAttachment(client, attachment)
+    const data = JSON.parse(bytes.toString('utf8'))
+    expect(data).toMatchObject({ schema: 'storyforge.text-open-world-player-feedback', summary: current.result?.summary,
+      category: 'map', note, sourceTextExcluded: true, formalAcceptance: false, feedbackHash: exported.result?.feedbackHash })
+    expect(attachment.filename).toBe(`open-world-feedback-${data.feedbackHash.slice(0, 12)}.json`)
+    expect(bytes.toString('utf8')).not.toMatch(/payloadJson|sessionId|projectId|location\.ridge-channel/)
+    const original = await page.evaluate(async ({ scope, sessionId, data }) => {
+      const nativePath = '/storyforge/src/lib/open-world/experience-feedback.ts'
+      const hashPath = '/storyforge/src/lib/product-production/hash.ts'
+      const { readTextOpenWorldExperienceV1, textOpenWorldExperienceFeedbackFileV1 } = await import(nativePath) as typeof import('../../src/lib/open-world/experience-feedback')
+      const { hashProductProductionValueV2 } = await import(hashPath) as typeof import('../../src/lib/product-production/hash')
+      const { feedbackHash: _hash, ...body } = data
+      const current = await readTextOpenWorldExperienceV1({ scope, sessionId })
+      const hash = await hashProductProductionValueV2({ ...body, summary: current })
+      return textOpenWorldExperienceFeedbackFileV1({ ...data, summary: current, feedbackHash: hash })
+    }, { scope, sessionId, data })
+    expect(bytes.toString('utf8')).toBe(original.content)
+    expect((await request('export-native-player-feedback', current.result?.summaryHash))).toMatchObject({ operationId: exportRequest.operationId, result: exported.result })
+    expect((await read()).result).toEqual(current.result)
+  } finally { await client.close() }
+})
+
 test('MCP generates and reads native open world model presentations without applying a game action', async ({ page }) => {
   test.setTimeout(120_000)
   const baseUrl = 'http://localhost:1234/v1'

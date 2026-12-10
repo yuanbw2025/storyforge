@@ -12,6 +12,7 @@ import { generateWorkCode, generateWorkspaceUid } from '../memory/identity'
 import type { TextOpenWorldCreatorBriefAcknowledgementsV1 } from '../open-world/creator-brief'
 import type { TextOpenWorldCreatorPreflightAcknowledgementV1 } from '../open-world/creator-production-preflight'
 import type { TextOpenWorldCreatorPublicationAcknowledgementV1 } from '../open-world/creator-release'
+import { isTextOpenWorldExperienceFeedbackConfirmedV1, type TextOpenWorldExperienceFeedbackDraftV1 } from '../open-world/experience-feedback-form'
 import { creatorQualityChecksComplete, type McpCreatorQualityChecks } from './open-world-creator-quality-checks'
 import { isMcpProductPlaytestConfirmed, type McpProductPlaytestAttestation } from './production-playtest-attestation'
 import type { WorldPackageManifest } from '../types/world-sharing'
@@ -254,6 +255,7 @@ type ProductQualityConsent = Awaited<ReturnType<typeof import('./production-qual
 type ProductPlaytestConsent = import('./production-quality').McpProductPlaytestReview
 type ProductPerformanceConsent = import('./production-quality').McpProductionPerformanceReview
 type ProductMediaConsent = import('./production-quality').McpProductionMediaReview
+type OpenWorldExperienceFeedbackConsent = import('./open-world-experience-feedback').McpOpenWorldExperienceFeedbackReview
 type TtrpgProductionOriginalConsent = import('./ttrpg-production-original').McpTtrpgOriginalReview
 type TtrpgProductionRevisionConsent = Awaited<ReturnType<typeof import('./ttrpg-production-revision').reviewMcpTtrpgRevision>>
   | ({ kind: 'source' } & Awaited<ReturnType<typeof import('./ttrpg-production-revision').readMcpTtrpgRevisionSource>>['summary'])
@@ -526,6 +528,8 @@ interface PendingRequest {
   ttrpgProductionOriginal?: TtrpgProductionOriginalConsent
   ttrpgProductionRevision?: TtrpgProductionRevisionConsent
   openWorldPlayer?: OpenWorldPlayerConsent
+  openWorldExperienceFeedback?: OpenWorldExperienceFeedbackConsent
+  openWorldExperienceFeedbackDraft?: TextOpenWorldExperienceFeedbackDraftV1
   openWorldCreator?: OpenWorldCreatorConsent
   openWorldCreatorStart?: { productionId: number; commandId: string }
   openWorldCreatorImages?: Awaited<ReturnType<typeof import('./open-world-creator-visual').checkMcpCreatorVisualConfirmation>>['originals']
@@ -690,6 +694,7 @@ export interface McpApproval {
   productPublish?: ProductPublishConsent
   productRuntime?: ProductRuntimeConsent
   openWorldPlayer?: OpenWorldPlayerConsent
+  openWorldExperienceFeedback?: OpenWorldExperienceFeedbackConsent
   openWorldCreator?: OpenWorldCreatorConsent
   avgAction?: AvgActionConsent
   avgAuthoring?: AvgAuthoringConsent
@@ -1076,7 +1081,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, chatVisualModel, appearance, account, clientUpdate, liveEditor, modelSettings, usageClear, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, builtinExample, workCoverImage, coverImageReview, shortNovel, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionTool, extensionAi, extensionPublication, extensionPublicationRead, workshopWorkflow, longformDraft, longformBook, longformConversation, longformCandidate, worldview, adaptation, document, authorText, outline, outlineGeneration, outlineBatch, detailedScene, sceneOutlineBatch, chunkedOutline, chapterOpening, sceneGeneration, selectionEdit, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, impactRegeneration, consistencyAudit, qualityReview, inspiration, creativeRules, chapterMemory, chapterMemoryGeneration, location, geography, geographyPreview, codex, codexCategory, codexProduction, character, characterDriven, storyArc, nodeFlow, history, historyDraft, historyAnalysis, historyText, worldOriginRun, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, powerManual, worldRules, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, productBlocker, productResume, productTaskEvidence, productQuality, productPlaytest, productPerformance, productMedia, ttrpgProductionOriginal, ttrpgProductionRevision, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventureAuthorReview, adventureContentRevision, adventureVisual, adventurePackage, townPlayer, townAuthoring, townBuild, chatAuthoring, chatConsultation, chatBuild, chatExperience, chatUpgrade, chatPlayer, ttrpgOpen, ttrpgSave, sharing, folderBinding, folderReviewPaths, folderProposedText, folderRestore, cloudBackupRestore, cloudBackupUpload, cloudBackupControl, cloudBackupEndWaiting, communitySubmission, communityAction, communityLfgChange, communityLfgRoom, onlineSetup, onlineCommand, onlineConnection, onlineManagement, feedbackReport, feedbackDiagnostics, feedbackAction, feedbackImages, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, chatVisualModel, appearance, account, clientUpdate, liveEditor, modelSettings, usageClear, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, builtinExample, workCoverImage, coverImageReview, shortNovel, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionTool, extensionAi, extensionPublication, extensionPublicationRead, workshopWorkflow, longformDraft, longformBook, longformConversation, longformCandidate, worldview, adaptation, document, authorText, outline, outlineGeneration, outlineBatch, detailedScene, sceneOutlineBatch, chunkedOutline, chapterOpening, sceneGeneration, selectionEdit, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, impactRegeneration, consistencyAudit, qualityReview, inspiration, creativeRules, chapterMemory, chapterMemoryGeneration, location, geography, geographyPreview, codex, codexCategory, codexProduction, character, characterDriven, storyArc, nodeFlow, history, historyDraft, historyAnalysis, historyText, worldOriginRun, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, powerManual, worldRules, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, productBlocker, productResume, productTaskEvidence, productQuality, productPlaytest, productPerformance, productMedia, ttrpgProductionOriginal, ttrpgProductionRevision, openWorldPlayer, openWorldExperienceFeedback, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventureAuthorReview, adventureContentRevision, adventureVisual, adventurePackage, townPlayer, townAuthoring, townBuild, chatAuthoring, chatConsultation, chatBuild, chatExperience, chatUpgrade, chatPlayer, ttrpgOpen, ttrpgSave, sharing, folderBinding, folderReviewPaths, folderProposedText, folderRestore, cloudBackupRestore, cloudBackupUpload, cloudBackupControl, cloudBackupEndWaiting, communitySubmission, communityAction, communityLfgChange, communityLfgRoom, onlineSetup, onlineCommand, onlineConnection, onlineManagement, feedbackReport, feedbackDiagnostics, feedbackAction, feedbackImages, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: modelPreview(model ?? chatVisualModel ?? comicImageReview?.model),
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -1102,6 +1107,7 @@ export class McpApplication {
       productPlaytest,
       productPerformance,
       productMedia,
+      openWorldExperienceFeedback,
       ttrpgProductionOriginal,
       ttrpgProductionRevision,
       derivation: command.name === 'storyforge_work_world_derive' ? {
@@ -2453,6 +2459,11 @@ export class McpApplication {
         case 'storyforge_open_world_player_view': {
           const { readMcpOpenWorldPlayer } = await import('./open-world-player')
           result = { state: 'available', result: await readMcpOpenWorldPlayer(owner!, command.args) }
+          break
+        }
+        case 'storyforge_open_world_player_experience': {
+          const { readMcpOpenWorldExperience } = await import('./open-world-experience-feedback')
+          result = { state: 'available', result: await readMcpOpenWorldExperience(owner!, command.args) }
           break
         }
         case 'storyforge_open_world_player_pending': {
@@ -7220,6 +7231,12 @@ export class McpApplication {
       const label = command.args.artifact.kind === 'presentation' ? '读取原生表现' : '读取模型原答'
       pending.authorText = { field: { label: `${label} · #${run.runId}`, value: digest, proposed: presentation && JSON.stringify(presentation, null, 2) } }
     }
+    if (command.name === 'storyforge_open_world_player_experience_feedback_export') {
+      const { previewMcpOpenWorldExperienceFeedback } = await import('./open-world-experience-feedback')
+      const review = await previewMcpOpenWorldExperienceFeedback(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.openWorldExperienceFeedback = review
+      pending.target = review.title
+    }
     if (command.name === 'storyforge_open_world_player_model_apply') {
       const { previewMcpOpenWorldPlayerIntentAction } = await import('./open-world-player-model')
       const { runtime, review } = await previewMcpOpenWorldPlayerIntentAction(await readAuthorizedWorkspace(this.auth), command.args)
@@ -8266,7 +8283,8 @@ export class McpApplication {
   async approve(id: string, visualInspectionConfirmed = false, creatorAcknowledgements?: OpenWorldCreatorAcknowledgements,
     modelConnectionDraft?: McpModelConnectionDraft, referenceRightsConfirmed = false, extensionToolToken?: string,
     githubConnectionDraft?: McpGitHubConnectionDraft, communityRightsConfirmed = false, feedbackFollowupConfirmed = false,
-    productPlaytestAttestation?: McpProductPlaytestAttestation): Promise<void> {
+    productPlaytestAttestation?: McpProductPlaytestAttestation,
+    openWorldExperienceFeedbackDraft?: TextOpenWorldExperienceFeedbackDraftV1): Promise<void> {
     assertMcpAuthorization(this.auth)
     const pending = this.pending.get(id)
     if (!pending || this.executing.has(id)) return
@@ -8288,6 +8306,7 @@ export class McpApplication {
     if (pending.adventureVisual && (!visualInspectionConfirmed
       || pending.adventureVisual.originals.some(asset => !pending.adventureImagesRead?.has(asset.assetKey)))) return
     if (pending.productPlaytest && !isMcpProductPlaytestConfirmed(pending.productPlaytest.review, productPlaytestAttestation)) return
+    if (pending.openWorldExperienceFeedback && !isTextOpenWorldExperienceFeedbackConfirmedV1(openWorldExperienceFeedbackDraft)) return
     if (pending.avgAuthoring?.artifact?.requiresAudition && !pending.avgAudition?.observation) return
     if (pending.avgAuthoring?.mediaRecovery?.items.some(item => item.retained
       && !pending.avgMediaRecovery?.viewed.has(`${item.kind}:${item.requirementKey}`))) return
@@ -8308,6 +8327,7 @@ export class McpApplication {
     if (editReview && (editReview.warnings.some(warning => !creatorAcknowledgements?.edit?.warningCodes?.includes(warning.code))
       || (editReview.decision.kind === 'abandon-unknown' && creatorAcknowledgements?.edit?.possibleCharge !== true))) return
     if (pending.productPlaytest) pending.productPlaytestAttestation = productPlaytestAttestation
+    if (pending.openWorldExperienceFeedback) pending.openWorldExperienceFeedbackDraft = openWorldExperienceFeedbackDraft
     this.executing.add(id)
     const identify = {
       ...(pending.outlineBatchRecovery ? { nativeOutlineBatch: pending.outlineBatchRecovery } : {}),
@@ -11633,6 +11653,14 @@ export class McpApplication {
       await readAuthorizedWorkspace(this.auth)
       const attachment = await this.attachments.add(blob, filename, this.auth.signal)
       return { state: 'completed', result: { runId: command.args.runId, digest, attachment } }
+    }
+    if (command.name === 'storyforge_open_world_player_experience_feedback_export') {
+      const { exportMcpOpenWorldExperienceFeedback } = await import('./open-world-experience-feedback')
+      const { blob, filename, feedbackHash, throughSequence } = await exportMcpOpenWorldExperienceFeedback(owner, command.args, pending.openWorldExperienceFeedbackDraft)
+      await readAuthorizedWorkspace(this.auth)
+      const attachment = await this.attachments.add(blob, filename, this.auth.signal)
+      return { state: 'completed', result: { sessionId: command.args.sessionId, feedbackHash, throughSequence,
+        summaryHash: command.args.summaryHash, attachment } }
     }
     if (command.name === 'storyforge_open_world_player_head_repair') {
       const { repairMcpOpenWorldRuntimeHead } = await import('./open-world-saves')

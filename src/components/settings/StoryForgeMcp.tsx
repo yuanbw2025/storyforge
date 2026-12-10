@@ -16,6 +16,8 @@ import { WORKSHOP_PREFERENCES_CHANGED, WORKSHOP_PREVIEW_KEY, workshopPreviewEnab
 import type { TextOpenWorldCreatorBriefAcknowledgementsV1 } from '../../lib/open-world/creator-brief'
 import type { TextOpenWorldCreatorPreflightAcknowledgementV1 } from '../../lib/open-world/creator-production-preflight'
 import type { TextOpenWorldCreatorPublicationAcknowledgementV1 } from '../../lib/open-world/creator-release'
+import { isTextOpenWorldExperienceFeedbackConfirmedV1, TEXT_OPEN_WORLD_FEEDBACK_CATEGORIES_V1,
+  type TextOpenWorldExperienceFeedbackDraftV1 } from '../../lib/open-world/experience-feedback-form'
 import type { McpCreatorMediaAcknowledgement } from '../../lib/storyforge-mcp/open-world-creator-media'
 import type { McpAvgAudioObservation, McpAvgAudition } from '../../lib/storyforge-mcp/avg-media-stage'
 import type { McpModelConnectionDraft } from '../../lib/storyforge-mcp/model-settings'
@@ -542,6 +544,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_open_world_player_resume: '续接此文字开放世界原命令',
   storyforge_open_world_player_model_start: '执行此文字开放世界的玩家模型动作',
   storyforge_open_world_player_model_read: '披露此文字开放世界的原始表现或模型答复',
+  storyforge_open_world_player_experience_feedback_export: '填写并导出文字开放世界体验反馈',
   storyforge_open_world_player_model_apply: '确认执行自由输入对应的原生动作',
   storyforge_open_world_player_director_change: '更改此作品在本机的叙事导演设置',
   storyforge_open_world_player_head_repair: '从规范事件修复此文字开放世界存档的运行缓存',
@@ -1652,6 +1655,34 @@ function ProductMediaApproval({ review, zh }: { review: McpApproval['productMedi
   </div>
 }
 
+function OpenWorldExperienceFeedbackApproval({ review, draft, onChange, zh }: {
+  review: McpApproval['openWorldExperienceFeedback']; draft: TextOpenWorldExperienceFeedbackDraftV1;
+  onChange: (draft: TextOpenWorldExperienceFeedbackDraftV1) => void; zh: boolean;
+}) {
+  if (!review) return null
+  return <fieldset className="mt-3 space-y-3 rounded border border-border p-3 text-sm">
+    <legend>{zh ? '当前分支体验反馈' : 'Feedback for this save branch'}</legend>
+    <p>{zh ? '存档' : 'Save'} #{review.sessionId} · {zh ? '统计至事件' : 'Through event'} #{review.throughSequence}</p>
+    <p>{zh ? '确认后，本次连接的 MCP 客户端可下载含聚合统计与您填写的描述的 JSON。'
+      : 'After confirmation, the connected MCP client can download the JSON with aggregate statistics and your description.'}</p>
+    <label className="grid gap-1">{zh ? '问题分类' : 'Category'}
+      <select value={draft.category} className="rounded border border-border bg-bg-base p-2"
+        onChange={event => onChange({ ...draft, category: event.target.value as TextOpenWorldExperienceFeedbackDraftV1['category'] })}>
+        {Object.entries(TEXT_OPEN_WORLD_FEEDBACK_CATEGORIES_V1).map(([key, label]) =>
+          <option key={key} value={key}>{zh ? label : key}</option>)}
+      </select>
+    </label>
+    <label className="grid gap-1">{zh ? '反馈描述（至少五字）' : 'Feedback description (at least five characters)'}
+      <textarea value={draft.note} maxLength={2000} className="w-full rounded border border-border bg-bg-base p-2"
+        onChange={event => onChange({ ...draft, note: event.target.value, sourceTextExcluded: false })} />
+    </label>
+    <label className="flex items-start gap-2">
+      <input type="checkbox" checked={draft.sourceTextExcluded} onChange={event => onChange({ ...draft, sourceTextExcluded: event.target.checked })} />
+      {zh ? '我已确认描述不含原文或敏感信息。' : 'I confirm the description excludes original text and sensitive information.'}
+    </label>
+  </fieldset>
+}
+
 function ProductRuntimeApproval({ review, zh }: { review: McpApproval['productRuntime']; zh: boolean }) {
   if (!review) return null
   const source = review.kind === 'preview' ? (zh ? '冻结预览' : 'Frozen preview') : (zh ? '产品发布' : 'Product release')
@@ -1758,6 +1789,9 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
   const [referenceRightsConfirmed, setReferenceRightsConfirmed] = useState(false)
   const [communityRightsConfirmed, setCommunityRightsConfirmed] = useState(false)
   const [feedbackFollowupConfirmed, setFeedbackFollowupConfirmed] = useState(false)
+  const [openWorldFeedbackDraft, setOpenWorldFeedbackDraft] = useState<TextOpenWorldExperienceFeedbackDraftV1>({
+    category: 'narrative', note: '', sourceTextExcluded: false,
+  })
   const feedbackImages = approval.feedbackImages ?? []
   const [extensionToolToken, setExtensionToolToken] = useState('')
   const [githubConnectionDraft, setGitHubConnectionDraft] = useState<McpGitHubConnectionDraft>({ token: '', rememberOnDevice: false })
@@ -4006,6 +4040,8 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
     </div>}
     <ProductPerformanceApproval review={approval.productPerformance} zh={zh} />
     <ProductMediaApproval review={approval.productMedia} zh={zh} />
+    <OpenWorldExperienceFeedbackApproval review={approval.openWorldExperienceFeedback} draft={openWorldFeedbackDraft}
+      onChange={setOpenWorldFeedbackDraft} zh={zh} />
     {productPlaytest && <fieldset className="mt-3 space-y-3 rounded border border-border p-3 text-sm">
       <legend>{zh ? '试玩验收' : 'Playtest review'} · Build #{productPlaytest.buildNumber}</legend>
       <p>{zh ? '会话' : 'Session'} #{productPlaytest.route.sessionId} · {productPlaytest.route.endingKey}
@@ -4213,6 +4249,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         (creatorVisual && (!visualInspectionConfirmed || !creatorImagesComplete)) ||
         (adventureVisual && (!visualInspectionConfirmed || !adventureImagesComplete)) ||
         (productPlaytest && !isMcpProductPlaytestConfirmed(productPlaytest.review, playtestAttestation)) ||
+        (approval.openWorldExperienceFeedback && !isTextOpenWorldExperienceFeedbackConfirmedV1(openWorldFeedbackDraft)) ||
         (approval.avgAuthoring?.artifact?.requiresAudition === true && !avgAuditionReady) || avgRecoveryPending ||
         (creatorMedia && !Object.values(creatorMediaReview).every(Boolean)) ||
         (creatorRebuild?.kind === 'artifact-repair' && !creatorRepairAcknowledged) ||
@@ -4230,7 +4267,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
           repair: creatorRepairAcknowledged,
           edit: { warningCodes: creatorWarnings, possibleCharge: creatorPossibleCharge },
         }, modelConnectionDraft, referenceRightsConfirmed, extensionToolToken || undefined, connectingGitHub ? githubConnectionDraft : undefined,
-          communityRightsConfirmed, feedbackFollowupConfirmed, playtestAttestation)
+          communityRightsConfirmed, feedbackFollowupConfirmed, playtestAttestation, openWorldFeedbackDraft)
           .catch(() => setError(zh ? '操作已不可用。' : 'The operation is unavailable.'))
           if (extensionToolToken) setExtensionToolToken('')
           if (connectingGitHub) setGitHubConnectionDraft({ token: '', rememberOnDevice: false }) }}>
@@ -4247,6 +4284,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
               ? (zh ? '恢复房间连接' : 'Recover room connection') : (zh ? '确认离开房间' : 'Leave the room'))
             : approval.onlineManagement ? ONLINE_MANAGEMENT_BUTTONS[approval.onlineManagement.action.kind][zh ? 'zh' : 'en']
             : approval.feedbackReport ? (zh ? '发送反馈' : 'Send feedback')
+            : approval.openWorldExperienceFeedback ? (zh ? '确认导出反馈文件' : 'Export the feedback file')
             : approval.feedbackDiagnostics ? (zh ? '共享故障摘要' : 'Share failure summary')
             : approval.feedbackAction ? FEEDBACK_ACTION_BUTTONS[approval.feedbackAction.action.kind][zh ? 'zh' : 'en']
             : approval.extensionChange ? EXTENSION_CHANGE_BUTTONS[approval.extensionChange.kind][zh ? 'zh' : 'en']
