@@ -204,6 +204,8 @@ Use `storyforge_product_production_preview_open` in the shared workbench to requ
 
 Use `storyforge_product_production_performance_start` to start the native 30-minute browser performance lab in the authorized window. Check the actual sampling progress with the original operation ID, or stop the lab in StoryForge or the client. The completed measurement receipt appears in the same Build's quality workbench.
 
+Use `storyforge_product_production_media_verify` to decode the complete frozen catalog for a Text Adventure or AVG commercial candidate in the authorized window. It returns the native gate status and receipt hash. Ask the author to disclose the original with `storyforge_product_production_quality_read`.
+
 The open-world Creator quality workbench can export the native issue reproduction receipt with author approval. If a calibration response fails to parse, use the original operation ID and output hash in the authorized connection to request the original response and usage. Publishing still requires StoryForge's independent calibration and human review.
 
 Use `storyforge_extension_tool_stop_wait` to stop the local wait for a Workshop tool and read its saved status. With a remote task ID, request a separate task query or cancellation.

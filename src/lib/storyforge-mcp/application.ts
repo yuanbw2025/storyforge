@@ -253,6 +253,7 @@ type ProductTaskEvidenceConsent = Awaited<ReturnType<typeof import('./production
 type ProductQualityConsent = Awaited<ReturnType<typeof import('./production-quality').readMcpProductionQualityReceipt>>['review']
 type ProductPlaytestConsent = import('./production-quality').McpProductPlaytestReview
 type ProductPerformanceConsent = import('./production-quality').McpProductionPerformanceReview
+type ProductMediaConsent = import('./production-quality').McpProductionMediaReview
 type TtrpgProductionOriginalConsent = import('./ttrpg-production-original').McpTtrpgOriginalReview
 type TtrpgProductionRevisionConsent = Awaited<ReturnType<typeof import('./ttrpg-production-revision').reviewMcpTtrpgRevision>>
   | ({ kind: 'source' } & Awaited<ReturnType<typeof import('./ttrpg-production-revision').readMcpTtrpgRevisionSource>>['summary'])
@@ -521,6 +522,7 @@ interface PendingRequest {
   productPlaytest?: ProductPlaytestConsent
   productPlaytestAttestation?: McpProductPlaytestAttestation
   productPerformance?: ProductPerformanceConsent
+  productMedia?: ProductMediaConsent
   ttrpgProductionOriginal?: TtrpgProductionOriginalConsent
   ttrpgProductionRevision?: TtrpgProductionRevisionConsent
   openWorldPlayer?: OpenWorldPlayerConsent
@@ -601,6 +603,7 @@ export interface McpApproval {
   productQuality?: ProductQualityConsent
   productPlaytest?: ProductPlaytestConsent
   productPerformance?: ProductPerformanceConsent
+  productMedia?: ProductMediaConsent
   ttrpgProductionOriginal?: TtrpgProductionOriginalConsent
   ttrpgProductionRevision?: TtrpgProductionRevisionConsent
   derivation?: { worldName: string; publish: boolean; sourcePreviewHash: string }
@@ -849,6 +852,8 @@ export class McpApplication {
   private readonly executing = new Set<string>()
   private readonly extensionToolWaits = new Map<string, { controller: AbortController; done: Promise<McpResult> }>()
   private performanceLab?: { activity: McpPerformanceLabActivity; controller: AbortController; done: Promise<McpResult> }
+  private readonly productMediaScans = new Map<string, { controller: AbortController; done: Promise<McpResult>;
+    progress: { completed: number; total: number } }>()
   private readonly attachments = new McpAttachments()
   private readonly coverImageRequests = new Map<number, { controller: AbortController; settled: Promise<void> }>()
   private proseStreamActive = false
@@ -920,6 +925,29 @@ export class McpApplication {
     }
   }
 
+  private async withProductMediaScan(owner: Awaited<ReturnType<typeof readAuthorizedWorkspace>>,
+    input: McpToolArguments['storyforge_product_production_media_verify'], reviewed: ProductMediaConsent, operationId: string) {
+    const controller = new AbortController()
+    const signal = AbortSignal.any([controller.signal, this.auth.signal])
+    const progress = { completed: 0, total: reviewed.assetCount }
+    const done = (async (): Promise<McpResult> => {
+      const { verifyMcpProductionMedia, recoverMcpProductionMedia } = await import('./production-quality')
+      try {
+        const result = await verifyMcpProductionMedia(owner, { ...this.auth, signal }, input, reviewed, operationId, completed => {
+          progress.completed = completed
+        })
+        return { state: 'committed', result }
+      } catch (error) {
+        if (!controller.signal.aborted || this.auth.signal.aborted) throw error
+        const actual = await recoverMcpProductionMedia(await readAuthorizedWorkspace(this.auth), input, operationId)
+        return actual ? { state: 'committed', result: actual } : { state: 'cancelled' }
+      }
+    })()
+    this.productMediaScans.set(operationId, { controller, done, progress })
+    try { return await done }
+    finally { this.productMediaScans.delete(operationId) }
+  }
+
   private atlasPaintCandidates?: McpAtlasPaintCandidates
   private styleCalibrationDrafts?: McpStyleCalibrationDrafts
 
@@ -951,6 +979,7 @@ export class McpApplication {
 
   dispose() {
     this.performanceLab?.controller.abort()
+    for (const scan of this.productMediaScans.values()) scan.controller.abort()
     this.pending.clear()
     this.creatorCalibrationFailures.clear()
     this.attachments.clear()
@@ -1047,7 +1076,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, chatVisualModel, appearance, account, clientUpdate, liveEditor, modelSettings, usageClear, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, builtinExample, workCoverImage, coverImageReview, shortNovel, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionTool, extensionAi, extensionPublication, extensionPublicationRead, workshopWorkflow, longformDraft, longformBook, longformConversation, longformCandidate, worldview, adaptation, document, authorText, outline, outlineGeneration, outlineBatch, detailedScene, sceneOutlineBatch, chunkedOutline, chapterOpening, sceneGeneration, selectionEdit, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, impactRegeneration, consistencyAudit, qualityReview, inspiration, creativeRules, chapterMemory, chapterMemoryGeneration, location, geography, geographyPreview, codex, codexCategory, codexProduction, character, characterDriven, storyArc, nodeFlow, history, historyDraft, historyAnalysis, historyText, worldOriginRun, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, powerManual, worldRules, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, productBlocker, productResume, productTaskEvidence, productQuality, productPlaytest, productPerformance, ttrpgProductionOriginal, ttrpgProductionRevision, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventureAuthorReview, adventureContentRevision, adventureVisual, adventurePackage, townPlayer, townAuthoring, townBuild, chatAuthoring, chatConsultation, chatBuild, chatExperience, chatUpgrade, chatPlayer, ttrpgOpen, ttrpgSave, sharing, folderBinding, folderReviewPaths, folderProposedText, folderRestore, cloudBackupRestore, cloudBackupUpload, cloudBackupControl, cloudBackupEndWaiting, communitySubmission, communityAction, communityLfgChange, communityLfgRoom, onlineSetup, onlineCommand, onlineConnection, onlineManagement, feedbackReport, feedbackDiagnostics, feedbackAction, feedbackImages, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, chatVisualModel, appearance, account, clientUpdate, liveEditor, modelSettings, usageClear, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, builtinExample, workCoverImage, coverImageReview, shortNovel, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionTool, extensionAi, extensionPublication, extensionPublicationRead, workshopWorkflow, longformDraft, longformBook, longformConversation, longformCandidate, worldview, adaptation, document, authorText, outline, outlineGeneration, outlineBatch, detailedScene, sceneOutlineBatch, chunkedOutline, chapterOpening, sceneGeneration, selectionEdit, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, impactRegeneration, consistencyAudit, qualityReview, inspiration, creativeRules, chapterMemory, chapterMemoryGeneration, location, geography, geographyPreview, codex, codexCategory, codexProduction, character, characterDriven, storyArc, nodeFlow, history, historyDraft, historyAnalysis, historyText, worldOriginRun, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, powerManual, worldRules, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, productBlocker, productResume, productTaskEvidence, productQuality, productPlaytest, productPerformance, productMedia, ttrpgProductionOriginal, ttrpgProductionRevision, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventureAuthorReview, adventureContentRevision, adventureVisual, adventurePackage, townPlayer, townAuthoring, townBuild, chatAuthoring, chatConsultation, chatBuild, chatExperience, chatUpgrade, chatPlayer, ttrpgOpen, ttrpgSave, sharing, folderBinding, folderReviewPaths, folderProposedText, folderRestore, cloudBackupRestore, cloudBackupUpload, cloudBackupControl, cloudBackupEndWaiting, communitySubmission, communityAction, communityLfgChange, communityLfgRoom, onlineSetup, onlineCommand, onlineConnection, onlineManagement, feedbackReport, feedbackDiagnostics, feedbackAction, feedbackImages, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: modelPreview(model ?? chatVisualModel ?? comicImageReview?.model),
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -1072,6 +1101,7 @@ export class McpApplication {
       productQuality,
       productPlaytest,
       productPerformance,
+      productMedia,
       ttrpgProductionOriginal,
       ttrpgProductionRevision,
       derivation: command.name === 'storyforge_work_world_derive' ? {
@@ -2930,6 +2960,8 @@ export class McpApplication {
     if (row.name === 'storyforge_product_production_performance_start' && row.state === 'running' && performance?.operationId === row.id) {
       return { ...result, result: performance }
     }
+    const mediaScan = this.productMediaScans.get(row.id)
+    if (row.state === 'running' && mediaScan) return { ...result, result: { progress: mediaScan.progress } }
     if (row.name === 'storyforge_work_editor_history' && ['running', 'needs_verification'].includes(row.state)) {
       if (this.executing.has(row.id)) return result
       if (row.nativeEditorHistory) {
@@ -4290,6 +4322,13 @@ export class McpApplication {
     if (row.name === 'storyforge_product_production_performance_start' && row.nativeProductionId && row.nativeBuildId) {
       const { recoverMcpProductionPerformance } = await import('./production-quality')
       const actual = await recoverMcpProductionPerformance(await readAuthorizedWorkspace(this.auth),
+        { productionId: row.nativeProductionId, buildId: row.nativeBuildId }, row.id)
+      if (actual) return { state: 'committed', operationId: row.id, result: actual }
+    }
+    if (row.name === 'storyforge_product_production_media_verify' && row.nativeProductionId && row.nativeBuildId &&
+      ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpProductionMedia } = await import('./production-quality')
+      const actual = await recoverMcpProductionMedia(await readAuthorizedWorkspace(this.auth),
         { productionId: row.nativeProductionId, buildId: row.nativeBuildId }, row.id)
       if (actual) return { state: 'committed', operationId: row.id, result: actual }
     }
@@ -7321,6 +7360,12 @@ export class McpApplication {
       pending.productPerformance = review
       pending.target = review.title
     }
+    if (command.name === 'storyforge_product_production_media_verify') {
+      const { previewMcpProductionMedia } = await import('./production-quality')
+      const review = await previewMcpProductionMedia(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.productMedia = review
+      pending.target = review.title
+    }
     if (command.name === 'storyforge_open_world_creator_quality_read') {
       const { readMcpOpenWorldCreatorQuality } = await import('./open-world-creator-release')
       const { summary } = await readMcpOpenWorldCreatorQuality(await readAuthorizedWorkspace(this.auth), command.args, this.auth.signal)
@@ -8181,6 +8226,14 @@ export class McpApplication {
       await readAuthorizedWorkspace(this.auth)
       return result ? { ...result, operationId: id } : this.getOperation(id)
     }
+    const mediaScan = this.productMediaScans.get(id)
+    if (mediaScan) {
+      await readAuthorizedWorkspace(this.auth)
+      mediaScan.controller.abort()
+      const result = await mediaScan.done.catch(() => undefined)
+      await readAuthorizedWorkspace(this.auth)
+      return result ? { ...result, operationId: id } : this.getOperation(id)
+    }
     const row = await updateMcpReceipt({
       id, scopeKey: target.scopeKey, expectedState: 'awaiting_author', patch: { state: 'cancelled' },
     })
@@ -8339,6 +8392,7 @@ export class McpApplication {
       ...(command.name === 'storyforge_product_production_run' || command.name === 'storyforge_product_production_resolve_blocker' ||
         command.name === 'storyforge_product_production_resume' || command.name === 'storyforge_product_production_playtest_confirm' ||
         command.name === 'storyforge_product_production_performance_start' || command.name === 'storyforge_product_production_preview_open' ||
+        command.name === 'storyforge_product_production_media_verify' ||
         command.name === 'storyforge_open_world_creator_run' ||
         command.name === 'storyforge_open_world_creator_publish' || command.name === 'storyforge_open_world_creator_quality_change' ||
         command.name === 'storyforge_open_world_creator_play' ||
@@ -8603,7 +8657,7 @@ export class McpApplication {
         return
       }
       const { state, result, message } = command.name === 'storyforge_product_production_run' || command.name === 'storyforge_open_world_creator_run' || command.name === 'storyforge_motion_generate' || command.name === 'storyforge_comic_generate' || command.name === 'storyforge_comic_media_generate' || command.name === 'storyforge_work_prose_generate'
-        || command.name === 'storyforge_product_production_performance_start'
+        || command.name === 'storyforge_product_production_performance_start' || command.name === 'storyforge_product_production_media_verify'
         || command.name === 'storyforge_work_prose_task_resume' || command.name === 'storyforge_work_chapter_after_run'
         || command.name === 'storyforge_work_foreshadow_generate'
         || command.name === 'storyforge_work_cultivation_progress_generate'
@@ -12703,6 +12757,10 @@ export class McpApplication {
     if (command.name === 'storyforge_product_production_performance_start') {
       if (!pending.productPerformance) throw mcpUnavailable()
       return this.withProductPerformanceLab(owner, command.args, pending.productPerformance, row.id)
+    }
+    if (command.name === 'storyforge_product_production_media_verify') {
+      if (!pending.productMedia) throw mcpUnavailable()
+      return this.withProductMediaScan(owner, command.args, pending.productMedia, row.id)
     }
     if (command.name === 'storyforge_ttrpg_production_original_retain' || command.name === 'storyforge_ttrpg_production_original_book'
       || command.name === 'storyforge_ttrpg_production_original_read') {

@@ -1349,11 +1349,16 @@ export interface ProductQualityGateCommitAuthorityV1 {
   assertMayCommit: () => Promise<void>
 }
 
+export class ProductMediaRuntimeReceiptChangedV1 extends Error {}
+
 export async function recordProductMediaRuntimeMeasurementV1(input: {
   scope: WorkspaceScope
   productBuildId: number
   measurement: ProductMediaRuntimeMeasurementV1
+  expectedPriorReceiptHash?: string | null
+  signal?: AbortSignal
 }, authority?: ProductQualityGateCommitAuthorityV1): Promise<VerifiedProductMediaRuntimeGateV1> {
+  input.signal?.throwIfAborted()
   const scope = await resolveScope({ scope: input.scope })
   const build = await db.productBuilds.get(input.productBuildId)
   if (!build || !await assertRecordInScope(scope, 'productBuilds', build, { owner: 'work' })) fail('Build 不存在或跨 Work')
@@ -1433,7 +1438,7 @@ export async function recordProductMediaRuntimeMeasurementV1(input: {
     receiptHash: gateReceipt.receiptHash, createdAt, ...(authority && { authorOperationId: authority.operationId }),
   } satisfies ProductQualityGateReceiptRecordV1, { owner: 'work' })
   const row = await db.transaction('rw', scopeTransactionTables(
-    db.productBuilds, db.productProductionBriefs, db.productBuildArtifacts, db.productQualityGateReceipts,
+    db.productProductions, db.productBuilds, db.productProductionBriefs, db.productBuildArtifacts, db.productQualityGateReceipts,
   ), async () => {
     const current = await db.productBuilds.get(build.id!)
     if (!current || current.packageHash !== build.packageHash || current.previewHash !== build.previewHash) {
@@ -1443,16 +1448,25 @@ export async function recordProductMediaRuntimeMeasurementV1(input: {
       .where('[productionId+revision]').equals([current.productionId, current.briefRevision]).first()
     if (!currentBrief || currentBrief.briefHash !== briefRow.briefHash) fail('Build 对应 Brief 在写入回执前已变化')
     await assertAvgPrototypeBuildWriteEnabledV1(scope, build.id!, brief)
+    if (input.expectedPriorReceiptHash !== undefined) {
+      const prior = await readLatestProductMediaRuntimeGateV1({ scope, productBuildId: build.id! })
+      if ((prior?.gateReceipt.receiptHash ?? null) !== input.expectedPriorReceiptHash
+        || prior && createdAt < prior.gateReceipt.createdAt) throw new ProductMediaRuntimeReceiptChangedV1('媒资运行回执在审核后已变化')
+    }
+    input.signal?.throwIfAborted()
     await authority?.assertMayCommit()
     let stored = await db.productQualityGateReceipts
       .where('[buildId+gateId+receiptHash]').equals([
         current.id!, gateReceipt.gateId, gateReceipt.receiptHash,
       ]).first()
-    if (!stored) {
+    if (stored) {
+      if (authority && stored.authorOperationId !== authority.operationId) throw new ProductMediaRuntimeReceiptChangedV1('媒资运行回执已由另一操作保存')
+    } else {
       const id = await db.productQualityGateReceipts.add(pendingRow) as number
       stored = { ...pendingRow, id }
     }
     await authority?.assertMayCommit()
+    input.signal?.throwIfAborted()
     return stored
   })
   const verified = await verifyMediaRuntimeGateReceipt(row, {
@@ -1466,6 +1480,7 @@ export async function readLatestProductMediaRuntimeGateV1(input: {
   scope: WorkspaceScope
   productBuildId: number
   authorOperationId?: string
+  receiptHash?: string
 }): Promise<VerifiedProductMediaRuntimeGateV1 | null> {
   const scope = await resolveScope({ scope: input.scope })
   const build = await db.productBuilds.get(input.productBuildId)
@@ -1473,7 +1488,8 @@ export async function readLatestProductMediaRuntimeGateV1(input: {
   const rows = await db.productQualityGateReceipts
     .where('[buildId+gateId]').equals([build.id!, PRODUCT_MEDIA_RUNTIME_GATE_ID_V1]).toArray()
   const currentRows = rows.filter(row => row.gateVersion === '2' &&
-    (input.authorOperationId === undefined || row.authorOperationId === input.authorOperationId))
+    (input.authorOperationId === undefined || row.authorOperationId === input.authorOperationId) &&
+    (input.receiptHash === undefined || row.receiptHash === input.receiptHash))
   if (input.authorOperationId !== undefined && currentRows.length > 1) fail('媒资验收操作对应多个回执')
   currentRows.sort((left, right) => right.createdAt - left.createdAt || (right.id ?? 0) - (left.id ?? 0))
   const latest = currentRows[0]

@@ -23735,6 +23735,92 @@ test('MCP stops the live native browser performance lab without saving partial m
   } finally { await client.close() }
 })
 
+test('MCP decodes the frozen native Build media and recovers its original receipt', async ({ page }) => {
+  test.setTimeout(75_000)
+  const { scope, productionId, parentBuildId: buildId, assetKeys } = await seedMcpAdventureCommercialWorkbench(page)
+  await page.goto('./home/settings?project=' + scope.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const target = { productionId, buildId }
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const confirm = dialog.getByRole('button', { name: '确认执行', exact: true })
+  const quality = () => invoke(client, 'product_production_quality', target)
+  const initial = await quality()
+  const input = { ...target, previewHash: initial.result?.previewHash, packageHash: initial.result?.packageHash }
+  const request = (requestKey: string, fields = input) => invoke(client, 'product_production_media_verify', { ...fields, requestKey })
+  try {
+    expect(initial.result).toMatchObject({ gates: expect.arrayContaining([{ gate: 'media-runtime', state: 'missing' }]) })
+    expect((await request('reject-incorrect-native-media-package', { ...input, packageHash: '0'.repeat(64) })).state).toBe('conflict')
+
+    const decode = await page.evaluateHandle(() => {
+      const Original = window.Image
+      const state = { waiting: 0, restore: () => { window.Image = Original } }
+      window.Image = class extends Original {
+        private waiting = false
+        override get src() { return super.src }
+        override set src(value: string) {
+          if (value.startsWith('blob:')) { this.waiting = true; state.waiting++; return }
+          if (this.waiting) { this.waiting = false; state.waiting-- }
+          super.src = value
+        }
+      }
+      return state
+    })
+    try {
+      const stopped = await request('stop-current-native-media-decode')
+      expect(stopped.state, JSON.stringify(stopped)).toBe('awaiting_author')
+      expect((await quality()).result).toEqual(initial.result)
+      await expect(dialog.getByText('Build #1 · 2 项冻结媒资', { exact: true })).toBeVisible()
+      await confirm.click()
+      await expect.poll(() => decode.evaluate(probe => probe.waiting)).toBe(2)
+      expect(await invoke(client, 'operation_get', { operationId: stopped.operationId }))
+        .toMatchObject({ state: 'running', result: { progress: { completed: 0, total: 2 } } })
+      expect((await invoke(client, 'operation_cancel', { operationId: stopped.operationId })).state).toBe('cancelled')
+      await waitForOperation(client, stopped.operationId!, 'cancelled')
+      expect(await decode.evaluate(probe => probe.waiting)).toBe(0)
+      expect((await quality()).result).toEqual(initial.result)
+    } finally {
+      await decode.evaluate(probe => probe.restore())
+      await decode.dispose()
+    }
+
+    const accepted = await request('decode-current-native-media-catalog')
+    expect(accepted.state, JSON.stringify(accepted)).toBe('awaiting_author')
+    await confirm.click()
+    const result = await waitForOperation(client, accepted.operationId!, 'committed')
+    expect(result.result).toMatchObject({ ...target, gate: 'media-runtime', status: 'passed', assetCount: 2, failingAssetCount: 0 })
+    expect((await quality()).result).toMatchObject({ gates: expect.arrayContaining([
+      { gate: 'media-runtime', gateId: 'media.runtime.decode', state: 'passed', receiptHash: result.result?.receiptHash },
+    ]) })
+    await simulateMcpReplyLoss(page, accepted.operationId!)
+    await client.close()
+    await page.reload()
+    const recovered = await connect(page, '授权操作当前工作区')
+    try {
+      expect((await waitForOperation(recovered, accepted.operationId!, 'committed')).result).toEqual(result.result)
+      const disclosure = await invoke(recovered, 'product_production_quality_read', {
+        ...target, receiptHash: result.result?.receiptHash, gate: 'media-runtime', requestKey: 'disclose-original-native-media-gate',
+      })
+      expect(disclosure.state, JSON.stringify(disclosure)).toBe('awaiting_author')
+      await confirm.click()
+      const delivered = await waitForOperation(recovered, disclosure.operationId!, 'completed')
+      const attachment = delivered.result?.attachment as unknown as McpTestAttachment
+      const bytes = await readMcpAttachment(recovered, attachment)
+      const native = JSON.parse(bytes.toString('utf8'))
+      expect(native).toMatchObject({ receiptHash: result.result?.receiptHash, status: 'passed', verifierKind: 'browser-runtime' })
+      expect(JSON.parse(native.measuredJson)).toMatchObject({ previewHash: input.previewHash, packageHash: input.packageHash,
+        environment: { browserName: 'chromium' }, passed: true,
+        assets: assetKeys.sort().map(assetKey => ({ assetKey, status: 'decoded', decodedWidth: 1280, decodedHeight: 720 })) })
+      const saved = await page.evaluate(async ({ buildId, operationId }) => {
+        const path = '/storyforge/src/lib/db/schema.ts'
+        const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+        const rows = await db.productQualityGateReceipts.where('[buildId+gateId]').equals([buildId, 'media.runtime.decode']).toArray()
+        return rows.filter(row => row.authorOperationId === operationId).map(row => row.receiptJson)
+      }, { buildId, operationId: accepted.operationId })
+      expect(saved).toEqual([bytes.toString('utf8')])
+    } finally { await recovered.close() }
+  } finally { await client.close().catch(() => undefined) }
+})
+
 test('MCP reviews, locks, unlocks and replaces exact native adventure images', async ({ page }) => {
   test.setTimeout(120_000)
   const fixture = await seedMcpAdventureCommercialWorkbench(page)

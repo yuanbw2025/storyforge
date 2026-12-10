@@ -521,6 +521,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_product_production_quality_read: '披露当前 Build 的原生质量回执',
   storyforge_product_production_playtest_confirm: '记录当前 Build 的原生试玩验收',
   storyforge_product_production_performance_start: '开始当前 Build 的浏览器性能验收',
+  storyforge_product_production_media_verify: '验收当前 Build 的冻结媒资',
   storyforge_product_production_preview_open: '开启当前 Build 的独立预览存档',
   storyforge_product_production_resolve_blocker: '核对失败任务并确认原生恢复方式',
   storyforge_ttrpg_production_original_retain: '从本机保留跑团制作的完整原回答',
@@ -1639,6 +1640,15 @@ function ProductPerformanceApproval({ review, zh }: { review: McpApproval['produ
     <p>Build #{review.buildNumber} · {Math.round(review.durationMs / 60_000)} {' '}{zh ? '分钟' : 'minutes'}</p>
     <p>{zh ? '验收使用该版本的冻结媒资和当前窗口的实际浏览器采样。'
       : 'The lab samples the actual browser in this window using this Build’s frozen media.'}</p>
+  </div>
+}
+
+function ProductMediaApproval({ review, zh }: { review: McpApproval['productMedia']; zh: boolean }) {
+  if (!review) return null
+  return <div className="mt-2 space-y-1 break-words text-sm">
+    <p>Build #{review.buildNumber} · {review.assetCount} {zh ? '项冻结媒资' : 'frozen media assets'}</p>
+    <p className="break-all">{zh ? '冻结预览' : 'Frozen preview'} · <code>{review.previewHash}</code></p>
+    <p>{zh ? '当前浏览器将解码完整目录并保存原生技术回执。' : 'This browser will decode the full catalog and save its native technical receipt.'}</p>
   </div>
 }
 
@@ -3995,6 +4005,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       <p>{zh ? '原回执' : 'Original receipt'} · <code>{approval.productQuality.receiptHash}</code></p>
     </div>}
     <ProductPerformanceApproval review={approval.productPerformance} zh={zh} />
+    <ProductMediaApproval review={approval.productMedia} zh={zh} />
     {productPlaytest && <fieldset className="mt-3 space-y-3 rounded border border-border p-3 text-sm">
       <legend>{zh ? '试玩验收' : 'Playtest review'} · Build #{productPlaytest.buildNumber}</legend>
       <p>{zh ? '会话' : 'Session'} #{productPlaytest.route.sessionId} · {productPlaytest.route.endingKey}

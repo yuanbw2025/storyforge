@@ -779,6 +779,19 @@ describe('R-PRODUCTPROD-1I · durable Build quality receipts', () => {
     expect((await readLatestProductMediaRuntimeGateV1({
       scope: owned.scope, productBuildId: owned.buildId,
     }))?.row.id).toBe(failed.row.id)
+    const address = { scope: owned.scope, productBuildId: owned.buildId }
+    expect((await readLatestProductMediaRuntimeGateV1({ ...address, receiptHash: passed.row.receiptHash }))?.row.id).toBe(passed.row.id)
+    const replacement = { ...address, measurement: { ...passedMeasurement, measuredAt: passedMeasurement.measuredAt + 2 } }
+    await expect(recordProductMediaRuntimeMeasurementV1({ ...replacement, expectedPriorReceiptHash: passed.row.receiptHash }))
+      .rejects.toThrow(/媒资运行回执在审核后已变化/)
+    const controller = new AbortController()
+    let commitChecks = 0
+    await expect(recordProductMediaRuntimeMeasurementV1({ ...replacement, signal: controller.signal,
+      expectedPriorReceiptHash: failed.row.receiptHash }, { operationId: 'op_aborted_media', assertMayCommit: async () => {
+      if (++commitChecks === 2) controller.abort()
+    } })).rejects.toThrow(/abort/i)
+    expect(commitChecks).toBe(2)
+    expect(await readLatestProductMediaRuntimeGateV1({ ...address, authorOperationId: 'op_aborted_media' })).toBeNull()
     await expect(requirePassedProductMediaRuntimeGateV1({
       scope: owned.scope, productBuildId: owned.buildId,
     })).rejects.toThrow(/image.opening:image-decode-failed/)

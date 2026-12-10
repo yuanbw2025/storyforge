@@ -1,15 +1,17 @@
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
+import { avgRuntimeStage } from '../avg/executable-module'
 import { db } from '../db/schema'
 import { PRODUCT_BROWSER_PERFORMANCE_POLICY_V1 } from '../product-production/browser-performance'
 import { parseProductProductionBriefV3 } from '../product-production/contracts'
 import { canonicalProductProductionJsonV2, hashProductProductionValueV2 } from '../product-production/hash'
 import type { InAppBrowserPerformanceLabProgressV1 } from '../product-production/in-app-browser-performance-lab'
 import { captureProductPlaythroughBrowserEnvironmentV1 } from '../product-production/playthrough-browser-environment'
-import { listCompletedProductBuildPlaythroughsV1, readLatestProductBrowserPerformanceGateV1,
+import { verifyProductBuildPreviewManifest } from '../product-production/preview-manifest'
+import { ProductMediaRuntimeReceiptChangedV1, listCompletedProductBuildPlaythroughsV1, readLatestProductBrowserPerformanceGateV1,
   readLatestProductBuildMainRouteGateV1, readLatestProductMediaRuntimeGateV1,
   readLatestTextAdventureHumanPlaytestGateV1, readLatestTextAdventureHumanVisualReviewGateV1,
   recordProductBrowserPerformanceMeasurementV1, recordProductBuildMainRoutePlaythroughV1,
-  recordTextAdventureHumanPlaytestV1 } from '../product-production/quality-receipts'
+  recordProductMediaRuntimeMeasurementV1, recordTextAdventureHumanPlaytestV1 } from '../product-production/quality-receipts'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertRecordInScope } from '../workspace/scope'
 import { hashMcpFile } from './attachments'
@@ -23,6 +25,7 @@ type Target = McpToolArguments['storyforge_product_production_quality']
 type Read = McpToolArguments['storyforge_product_production_quality_read']
 type Playtest = McpToolArguments['storyforge_product_production_playtest_confirm']
 type Performance = McpToolArguments['storyforge_product_production_performance_start']
+type Media = McpToolArguments['storyforge_product_production_media_verify']
 
 const commonGates = ['browser-performance', 'main-route', 'media-runtime'] as const
 const adventureGates = [...commonGates, 'human-playtest', 'human-visual'] as const
@@ -36,6 +39,7 @@ const readers = {
 const changed = () => new McpActionError('conflict', 'Read the current verified receipt for this Build and quality gate.')
 const changedPlaytest = () => new McpActionError('conflict', 'Review the current native preview playthrough and its receipts again.')
 const changedPerformance = () => new McpActionError('conflict', 'Review the current commercial preview and browser performance gate again.')
+const changedMedia = () => new McpActionError('conflict', 'Review the current frozen preview media and its technical quality receipt again.')
 
 async function locateBuild(owner: Owner, { productionId, buildId }: Target) {
   const [production, build] = await Promise.all([requireMcpProduction(owner, productionId), db.productBuilds.get(buildId)])
@@ -69,7 +73,9 @@ export async function listMcpProductionQuality(owner: Owner, input: Target) {
 export async function readMcpProductionQualityReceipt(owner: Owner, input: Read, signal: AbortSignal) {
   const { production, build, address, gates } = await locateBuild(owner, input)
   if (!gates.some(gate => gate === input.gate)) throw mcpUnavailable()
-  const native = await readers[input.gate](address).catch(() => { throw changed() })
+  const native = await (input.gate === 'media-runtime'
+    ? readLatestProductMediaRuntimeGateV1({ ...address, receiptHash: input.receiptHash })
+    : readers[input.gate](address)).catch(() => { throw changed() })
   if (!native || native.gateReceipt.receiptHash !== input.receiptHash) throw changed()
   const blob = new Blob([native.row.receiptJson], { type: 'application/json;charset=utf-8' })
   const review = { title: production.title, buildNumber: build.buildNumber, buildId: input.buildId, gate: input.gate,
@@ -90,6 +96,55 @@ async function currentCommercialPreview(owner: Owner, input: Target & { previewH
   if (brief.intent.productType !== production.productType || await hashProductProductionValueV2(brief) !== briefRow.briefHash
     || brief.qualityProfile !== 'commercial-candidate') throw conflict()
   return { production, build, address, brief }
+}
+
+async function currentMedia(owner: Owner, input: Media) {
+  const { production, build, address } = await currentCommercialPreview(owner, input, changedMedia)
+  if (production.productType !== 'text-adventure' && production.productType !== 'avg') throw mcpUnavailable()
+  const preview = await verifyProductBuildPreviewManifest(build.previewManifestJson).catch(() => { throw changedMedia() })
+  if (preview.runtimePackage.version !== 1 || preview.previewHash !== build.previewHash
+    || preview.packageHash !== build.packageHash || preview.packageHash !== input.packageHash) throw changedMedia()
+  const assetCount = avgRuntimeStage(preview.runtimePackage)?.assets.length ?? 0
+  if (!assetCount) throw new McpActionError('not_available', 'This Build has no frozen media catalog to verify.')
+  const prior = await readLatestProductMediaRuntimeGateV1(address)
+  return { address, preview, review: { title: production.title, buildId: input.buildId, buildNumber: build.buildNumber,
+    productionRevision: production.stateRevision, buildRevision: build.stateRevision, previewHash: preview.previewHash,
+    packageHash: preview.packageHash, assetCount, previousReceiptHash: prior?.gateReceipt.receiptHash ?? null } }
+}
+
+export async function previewMcpProductionMedia(owner: Owner, input: Media) {
+  return (await currentMedia(owner, input)).review
+}
+
+export type McpProductionMediaReview = Awaited<ReturnType<typeof previewMcpProductionMedia>>
+
+export async function recoverMcpProductionMedia(owner: Owner, input: Target, operationId: string) {
+  const { address } = await locateBuild(owner, input)
+  const native = await readLatestProductMediaRuntimeGateV1({ ...address, authorOperationId: operationId })
+  if (!native) return undefined
+  const failingAssetCount = native.evidence.assets.filter(asset => asset.status === 'failed' || asset.policyFailures.length).length
+  return { productionId: input.productionId, buildId: input.buildId, gate: 'media-runtime',
+    receiptHash: native.gateReceipt.receiptHash, status: native.gateReceipt.status,
+    assetCount: native.evidence.assets.length, failingAssetCount }
+}
+
+export async function verifyMcpProductionMedia(owner: Owner, auth: McpAuthorization, input: Media,
+  reviewed: McpProductionMediaReview, operationId: string, onProgress: (completed: number, total: number) => void) {
+  const { review, address, preview } = await currentMedia(owner, input)
+  if (canonicalProductProductionJsonV2(review) !== canonicalProductProductionJsonV2(reviewed)) throw changedMedia()
+  const { scanProductBuildMediaRuntimeV1 } = await import('../product-production/media-runtime-scan')
+  const measurement = await scanProductBuildMediaRuntimeV1({ ...address, preview, signal: auth.signal, onProgress,
+    environment: captureProductPlaythroughBrowserEnvironmentV1() })
+  if (!measurement) throw changedMedia()
+  const native = await recordProductMediaRuntimeMeasurementV1({ ...address, measurement, signal: auth.signal,
+    expectedPriorReceiptHash: review.previousReceiptHash }, previewAuthority(auth, operationId, input, review, changedMedia))
+    .catch(error => {
+      if (error instanceof ProductMediaRuntimeReceiptChangedV1) throw changedMedia()
+      throw error
+    })
+  const actual = await recoverMcpProductionMedia(await readAuthorizedWorkspace(auth), input, operationId)
+  if (actual?.receiptHash !== native.gateReceipt.receiptHash) throw changedMedia()
+  return actual
 }
 
 function previewAuthority(auth: McpAuthorization, operationId: string, input: Target,
