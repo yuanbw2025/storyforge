@@ -2073,6 +2073,64 @@ test('MCP uses the original open world Creator source, conversation and author d
     expect(pinPayload).toMatchObject({ pinHash: pin.contentHash })
     const evidence = await invoke(client, 'open_world_creator_task_evidence', { productionId, buildId, taskKey: 'p0.source-lock' })
     expect(evidence.result).toMatchObject({ buildId, taskKey: 'p0.source-lock', evidence: expect.any(Array) })
+    expect((await invoke(client, 'open_world_creator_release_preview', { productionId, buildId })).state).toBe('conflict')
+
+    const baseUrl = 'http://127.0.0.1:11434/v1', model = 'mcp-local-cost-fixture'
+    await page.unroute('http://127.0.0.1:11434/**')
+    await installBrowserServiceCapacityFixtureV1(page, { provider: 'ollama', baseUrl, model }, 64_000)
+    const replies: string[] = []
+    await page.route(baseUrl + '/chat/completions', async route => {
+      const request = route.request().postDataJSON() as { model: string; messages: Array<{ content: string }> }
+      expect(request.model).toBe(model)
+      const prompt = request.messages.map(message => message.content).join('\n')
+      const frozenUnitLine = prompt.split('\n').find(line => line.startsWith('unitKeys必须恰好为'))!
+      const unitKeys = JSON.parse(frozenUnitLine.slice('unitKeys必须恰好为'.length, -1)) as string[]
+      const content = JSON.stringify({ schema: 'storyforge.text-open-world-source-curation-draft', version: 2, unitKeys, claims: [], gaps: [] }, null, 2).replaceAll('\n', '\r\n')
+      replies.push(content)
+      await route.fulfill({ json: { choices: [{ message: { role: 'assistant', content }, finish_reason: 'stop' }],
+        usage: { prompt_tokens: 400, completion_tokens: 80, total_tokens: 480 } } })
+    })
+    const nextStatus = await invoke(client, 'product_production_get', { productionId })
+    const next = await invoke(client, 'open_world_creator_run', { ...runArgs, expectedStateRevision: nextStatus.result?.stateRevision,
+      requestKey: 'creator-authorized-original-source-curation' })
+    expect(next.state, JSON.stringify(next)).toBe('awaiting_author')
+    expect(replies).toHaveLength(0)
+    await approve()
+    const curated = await waitForOperation(client, next.operationId!, 'completed', 45_000)
+    const task = { productionId, buildId, taskKey: 'p1.source-curation' }
+    expect(curated.result).toMatchObject({ buildId, tasks: expect.arrayContaining([
+      expect.objectContaining({ taskKey: task.taskKey, status: 'completed', terminalReceiptHash: expect.any(String) }),
+    ]) })
+    expect(replies.length).toBeGreaterThan(0)
+    const originals = await invoke(client, 'open_world_creator_task_evidence', task)
+    expect(originals.state, JSON.stringify(originals)).toBe('available')
+    type TaskEvidence = { index: number; kind: string; attempt: number; contentHash: string; bytes: number }
+    const entries = originals.result?.evidence as TaskEvidence[]
+    const raw = entries.find(entry => entry.kind === 'raw-response')!
+    const snapshot = entries.find(entry => entry.kind === 'source-snapshot')!
+    expect(raw).toBeDefined()
+    expect(snapshot).toBeDefined()
+    const evidenceBytes = async (entry: TaskEvidence, requestKey: string) => {
+      const disclosure = await invoke(client, 'open_world_creator_task_evidence_read', { ...task, index: entry.index,
+        evidenceHash: entry.contentHash, requestKey })
+      expect(disclosure.state, JSON.stringify(disclosure)).toBe('awaiting_author')
+      expect(disclosure.result?.attachment).toBeUndefined()
+      await approve()
+      const disclosed = await waitForOperation(client, disclosure.operationId!, 'completed')
+      const attachment = disclosed.result?.attachment as McpTestAttachment
+      const bytes = await readMcpAttachment(client, attachment)
+      await invoke(client, 'attachment_release', { attachmentId: attachment.id })
+      expect(bytes.byteLength).toBe(entry.bytes)
+      expect(createHash('sha256').update(bytes).digest('hex')).toBe(entry.contentHash)
+      return bytes.toString('utf8')
+    }
+    expect((await invoke(client, 'open_world_creator_task_evidence_read', { ...task, index: raw.index, evidenceHash: 'f'.repeat(64),
+      requestKey: 'refuse-substituted-native-task-receipt' })).state).toBe('conflict')
+    const reply = JSON.parse(await evidenceBytes(raw, 'creator-disclose-exact-native-task-response')) as { output: string }
+    expect(replies).toContain(reply.output)
+    expect(reply.output).toContain('\r\n')
+    expect(await evidenceBytes(snapshot, 'creator-disclose-exact-native-task-source')).toContain(releaseHash)
+    expect((await invoke(client, 'open_world_creator_task_evidence', task)).result).toEqual(originals.result)
   } finally { await client.close() }
 })
 
