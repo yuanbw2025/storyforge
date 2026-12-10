@@ -71,6 +71,12 @@ function motionTable<T>(store: Table<T, number>, transaction?: Transaction) {
   return transaction?.table<T, number>(store.name) ?? store
 }
 
+interface MotionDramaNativeWriteV1 {
+  commitTables?: Table[]
+  assertBeforeChange?: (transaction: Transaction) => Promise<void>
+  assertCommitAuthority?: (transaction: Transaction) => Promise<void>
+}
+
 export async function requireMotionDramaRootsV1(scopeInput: WorkspaceScope, requireFresh = false, transaction?: Transaction): Promise<{ scope: WorkspaceScope; adaptation: AdaptationProject & { id: number }; production: MotionDramaProductionV1 & { id: number }; work: Work }> {
   const scope = await resolveScope({ scope: scopeInput }, transaction)
   const [adaptation, production, work] = await Promise.all([
@@ -179,9 +185,8 @@ export function motionDramaDraftTransactionTablesV1() {
 }
 
 /** The only formal author-confirmed write boundary for all eight AI stages. */
-export async function adoptMotionDramaCandidateV1(input: { scope: WorkspaceScope; stage: MotionDramaPromptStageV1; payload: unknown; expectedAdaptationRevision: number; expectedProductionRevision: number; episodeNumber: number;
-  commitTables?: Table[]; assertBeforeChange?: (transaction: Transaction) => Promise<void>;
-  assertCommitAuthority?: (transaction: Transaction) => Promise<void> }): Promise<void> {
+export async function adoptMotionDramaCandidateV1(input: MotionDramaNativeWriteV1 & { scope: WorkspaceScope; stage: MotionDramaPromptStageV1;
+  payload: unknown; expectedAdaptationRevision: number; expectedProductionRevision: number; episodeNumber: number }): Promise<void> {
   const parsed = parseMotionDramaCandidatePayloadV1(input.stage, input.payload) as MotionDramaCandidatePayloadV1
   const roots = await requireMotionDramaRootsV1(input.scope, true)
   if (roots.adaptation.sourceCoverage !== 'full-text') throw new Error('[motion-drama] 请先完成小说正文并显式同步完整来源，不能从一句话或空大纲直接跳过小说')
@@ -281,20 +286,25 @@ export async function adoptMotionDramaCandidateV1(input: { scope: WorkspaceScope
   })
 }
 
-export async function updateMotionDramaReviewIssueStatusV1(input: { scope: WorkspaceScope; issueId: number; status: 'resolved' | 'dismissed'; expectedProductionRevision: number }): Promise<void> {
+export async function updateMotionDramaReviewIssueStatusV1(input: MotionDramaNativeWriteV1 & { scope: WorkspaceScope; issueId: number;
+  status: 'resolved' | 'dismissed'; expectedProductionRevision: number }): Promise<void> {
   const roots = await requireMotionDramaRootsV1(input.scope)
-  const issue = await db.motionDramaReviewIssues.get(input.issueId)
-  if (!issue || issue.adaptationProjectId !== roots.adaptation.id || issue.workId !== roots.scope.workId || roots.production.revision !== input.expectedProductionRevision) throw new Error('[motion-drama] 问题不存在、越界或生产内容已变化')
-  await db.transaction('rw', scopeTransactionTables(db.motionDramaReviewIssues, db.motionDramaProductions), async () => {
-    const production = await db.motionDramaProductions.get(roots.production.id)
-    if (!production || production.revision !== input.expectedProductionRevision) throw new Error('[motion-drama] 问题处理 CAS 失败')
+  await db.transaction('rw', scopeTransactionTables(db.motionDramaReviewIssues, db.motionDramaProductions, ...input.commitTables ?? []), async transaction => {
+    const issues = motionTable(db.motionDramaReviewIssues, transaction)
+    const productions = motionTable(db.motionDramaProductions, transaction)
+    const [issue, production] = await Promise.all([issues.get(input.issueId), productions.get(roots.production.id)])
+    if (!issue || issue.adaptationProjectId !== roots.adaptation.id || issue.workId !== roots.scope.workId || issue.projectId !== roots.scope.projectId
+      || !production || production.revision !== input.expectedProductionRevision) throw new Error('[motion-drama] 问题不存在、越界或生产内容已变化')
+    await input.assertBeforeChange?.(transaction)
     const now = Date.now()
-    await db.motionDramaReviewIssues.update(input.issueId, { status: input.status, updatedAt: now })
-    await db.motionDramaProductions.update(production.id!, { revision: production.revision + 1, updatedAt: now })
+    await issues.update(input.issueId, { status: input.status, updatedAt: now })
+    await productions.update(roots.production.id, { revision: production.revision + 1, updatedAt: now })
+    await input.assertCommitAuthority?.(transaction)
   })
 }
 
-export async function commitMotionDramaAssetReferenceV1(input: { scope: WorkspaceScope; subjectKey: string; data: ArrayBuffer; rights: MediaRightsV1; note?: string }): Promise<MotionDramaAssetVersionV1 & { id: number }> {
+export async function commitMotionDramaAssetReferenceV1(input: MotionDramaNativeWriteV1 & { scope: WorkspaceScope; subjectKey: string;
+  data: ArrayBuffer; rights: MediaRightsV1; note?: string }): Promise<MotionDramaAssetVersionV1 & { id: number }> {
   assertMediaRightsV1(input.rights)
   if (input.rights.source !== 'author-upload') throw new Error('[motion-drama-media] 上传参考素材必须声明 author-upload')
   const roots = await requireMotionDramaRootsV1(input.scope, true)
@@ -302,42 +312,55 @@ export async function commitMotionDramaAssetReferenceV1(input: { scope: Workspac
   if (!subjectBefore) throw new Error('[motion-drama-media] 物料不存在')
   const audioKind = subjectBefore.kind === 'voice' || subjectBefore.kind === 'sound'
   const prepared = audioKind ? await prepareAudioBlobV1(input.data) : await prepareMediaBlobV1(input.data)
-  return db.transaction('rw', scopeTransactionTables(db.motionDramaAssetSubjects, db.motionDramaAssetVersions, db.mediaBlobObjects, db.motionDramaProductions, db.motionDramaPromptPacks), async () => {
-    const subject = await db.motionDramaAssetSubjects.where('adaptationProjectId').equals(roots.adaptation.id).filter(row => row.stableKey === input.subjectKey).first()
-    const production = await db.motionDramaProductions.get(roots.production.id)
+  return db.transaction('rw', scopeTransactionTables(db.motionDramaAssetSubjects, db.motionDramaAssetVersions, db.mediaBlobObjects,
+    db.motionDramaProductions, db.motionDramaPromptPacks, ...input.commitTables ?? []), async transaction => {
+    const subjects = motionTable(db.motionDramaAssetSubjects, transaction)
+    const versionsTable = motionTable(db.motionDramaAssetVersions, transaction)
+    const productions = motionTable(db.motionDramaProductions, transaction)
+    const subject = await subjects.where('adaptationProjectId').equals(roots.adaptation.id).filter(row => row.stableKey === input.subjectKey).first()
+    const production = await productions.get(roots.production.id)
     if (!subject?.id || !production || production.revision !== roots.production.revision || audioKind !== (subject.kind === 'voice' || subject.kind === 'sound')) throw new Error('[motion-drama-media] 物料不存在、类型或内容已变化')
-    const blob = audioKind ? await putPreparedAudioBlobV1(roots.scope, prepared as Awaited<ReturnType<typeof prepareAudioBlobV1>>) : await putPreparedMediaBlobV1(roots.scope, prepared as Awaited<ReturnType<typeof prepareMediaBlobV1>>)
-    const versions = await db.motionDramaAssetVersions.where('adaptationProjectId').equals(roots.adaptation.id).filter(row => row.subjectKey === subject.stableKey).toArray()
+    await input.assertBeforeChange?.(transaction)
+    const blob = 'width' in prepared ? await putPreparedMediaBlobV1(roots.scope, prepared, transaction)
+      : await putPreparedAudioBlobV1(roots.scope, prepared, transaction)
+    const versions = await versionsTable.where('adaptationProjectId').equals(roots.adaptation.id).filter(row => row.subjectKey === subject.stableKey).toArray()
     const version = Math.max(0, ...versions.map(row => row.version)) + 1
     const now = Date.now(); const stableKey = `${subject.stableKey}.v${version}`
     const row: MotionDramaAssetVersionV1 = stampNewRecord(roots.scope, 'motionDramaAssetVersions', { projectId: roots.scope.projectId, worldId: roots.scope.worldId, workId: roots.scope.workId, adaptationProjectId: roots.adaptation.id, subjectKey: subject.stableKey, stableKey, version, prompt: subject.basePrompt, negativePrompt: subject.negativePrompt, referenceNotes: input.note?.trim() || subject.referenceBrief, blobObjectId: blob.id, origin: 'author-upload', provider: null, model: null, rights: structuredClone(input.rights), contentHash: blob.contentHash, createdAt: now, updatedAt: now }, { owner: 'work' })
-    const id = await db.motionDramaAssetVersions.add(row) as number
-    await db.motionDramaAssetSubjects.update(subject.id, { selectedVersionKey: stableKey, revision: subject.revision + 1, updatedAt: now })
-    const packs = await db.motionDramaPromptPacks.where('adaptationProjectId').equals(roots.adaptation.id).toArray()
-    await db.motionDramaPromptPacks.bulkDelete(packs.flatMap(row => row.id == null ? [] : [row.id]))
-    await db.motionDramaProductions.update(production.id!, { revision: production.revision + 1, updatedAt: now })
+    const id = await versionsTable.add(row) as number
+    await subjects.update(subject.id, { selectedVersionKey: stableKey, revision: subject.revision + 1, updatedAt: now })
+    await motionTable(db.motionDramaPromptPacks, transaction).where('adaptationProjectId').equals(roots.adaptation.id).delete()
+    await productions.update(roots.production.id, { revision: production.revision + 1, updatedAt: now })
+    await input.assertCommitAuthority?.(transaction)
     return { ...row, id }
   })
 }
 
-export async function commitMotionDramaShotReferenceV1(input: { scope: WorkspaceScope; shotKey: string; role: Extract<MotionDramaReferenceRoleV1, 'start-frame' | 'key-frame' | 'end-frame'>; data: ArrayBuffer; rights: MediaRightsV1; note?: string }): Promise<MotionDramaShotReferenceV1 & { id: number }> {
+type MotionDramaFrameRole = Extract<MotionDramaReferenceRoleV1, 'start-frame' | 'key-frame' | 'end-frame'>
+
+export async function commitMotionDramaShotReferenceV1(input: MotionDramaNativeWriteV1 & { scope: WorkspaceScope; shotKey: string;
+  role: MotionDramaFrameRole; data: ArrayBuffer; rights: MediaRightsV1; note?: string }): Promise<MotionDramaShotReferenceV1 & { id: number }> {
   assertMediaRightsV1(input.rights)
   if (input.rights.source !== 'author-upload') throw new Error('[motion-drama-media] 上传分镜参考必须声明 author-upload')
   const roots = await requireMotionDramaRootsV1(input.scope, true)
   const prepared = await prepareMediaBlobV1(input.data)
-  return db.transaction('rw', scopeTransactionTables(db.motionDramaShots, db.motionDramaShotReferences, db.mediaBlobObjects, db.motionDramaProductions, db.motionDramaPromptPacks), async () => {
-    const shot = await db.motionDramaShots.where('adaptationProjectId').equals(roots.adaptation.id).filter(row => row.stableKey === input.shotKey).first()
-    const production = await db.motionDramaProductions.get(roots.production.id)
+  return db.transaction('rw', scopeTransactionTables(db.motionDramaShots, db.motionDramaShotReferences, db.mediaBlobObjects,
+    db.motionDramaProductions, db.motionDramaPromptPacks, ...input.commitTables ?? []), async transaction => {
+    const references = motionTable(db.motionDramaShotReferences, transaction)
+    const productions = motionTable(db.motionDramaProductions, transaction)
+    const shot = await motionTable(db.motionDramaShots, transaction).where('adaptationProjectId').equals(roots.adaptation.id).filter(row => row.stableKey === input.shotKey).first()
+    const production = await productions.get(roots.production.id)
     if (!shot || !production || production.revision !== roots.production.revision) throw new Error('[motion-drama-media] 镜头不存在或内容已变化')
-    const blob = await putPreparedMediaBlobV1(roots.scope, prepared)
-    const current = await db.motionDramaShotReferences.where('adaptationProjectId').equals(roots.adaptation.id).filter(row => row.shotKey === shot.stableKey && row.role === input.role && row.selected).toArray()
-    for (const row of current) if (row.id) await db.motionDramaShotReferences.update(row.id, { selected: false, updatedAt: Date.now() })
+    await input.assertBeforeChange?.(transaction)
+    const blob = await putPreparedMediaBlobV1(roots.scope, prepared, transaction)
+    const current = await references.where('adaptationProjectId').equals(roots.adaptation.id).filter(row => row.shotKey === shot.stableKey && row.role === input.role && row.selected).toArray()
+    for (const row of current) if (row.id) await references.update(row.id, { selected: false, updatedAt: Date.now() })
     const now = Date.now(); const stableKey = `${shot.stableKey}.${input.role}.${nanoid(10)}`
     const row: MotionDramaShotReferenceV1 = stampNewRecord(roots.scope, 'motionDramaShotReferences', { projectId: roots.scope.projectId, worldId: roots.scope.worldId, workId: roots.scope.workId, adaptationProjectId: roots.adaptation.id, shotKey: shot.stableKey, stableKey, role: input.role, subjectKey: null, assetVersionId: null, blobObjectId: blob.id, timing: input.role === 'start-frame' ? '0s' : input.role === 'end-frame' ? `${shot.targetSeconds}s` : `${Math.max(1, Math.floor(shot.targetSeconds / 2))}s`, note: input.note?.trim() || '', rights: structuredClone(input.rights), selected: true, createdAt: now, updatedAt: now }, { owner: 'work' })
-    const id = await db.motionDramaShotReferences.add(row) as number
-    const packs = await db.motionDramaPromptPacks.where('adaptationProjectId').equals(roots.adaptation.id).filter(pack => pack.episodeNumber === shot.episodeNumber).toArray()
-    await db.motionDramaPromptPacks.bulkDelete(packs.flatMap(pack => pack.id == null ? [] : [pack.id]))
-    await db.motionDramaProductions.update(production.id!, { revision: production.revision + 1, updatedAt: now })
+    const id = await references.add(row) as number
+    await motionTable(db.motionDramaPromptPacks, transaction).where('adaptationProjectId').equals(roots.adaptation.id).filter(pack => pack.episodeNumber === shot.episodeNumber).delete()
+    await productions.update(roots.production.id, { revision: production.revision + 1, updatedAt: now })
+    await input.assertCommitAuthority?.(transaction)
     return { ...row, id }
   })
 }
@@ -367,50 +390,86 @@ export async function resyncMotionDramaSourceV1(input: { scope: WorkspaceScope; 
 }
 
 /** Explicitly select an existing product-owned reference, retaining history/releases. */
-export async function selectMotionMaterialReference(input: {scope:WorkspaceScope; subjectKey:string; versionKey:string|null; expectedRevision:number}): Promise<void> {
-  const roots=await requireMotionDramaRootsV1(input.scope,true)
-  await db.transaction('rw',scopeTransactionTables(db.motionDramaProductions,db.motionDramaAssetSubjects,db.motionDramaAssetVersions,db.motionDramaPromptPacks),async()=>{
-    const production=await db.motionDramaProductions.get(roots.production.id)
-    const subject=await db.motionDramaAssetSubjects.where('adaptationProjectId').equals(roots.adaptation.id).filter(row=>row.stableKey===input.subjectKey).first()
-    if(!subject?.id||production?.revision!==input.expectedRevision)throw new Error('物料或制作内容已变化，请刷新')
-    if(input.versionKey){const version=await db.motionDramaAssetVersions.where('adaptationProjectId').equals(roots.adaptation.id).filter(row=>row.stableKey===input.versionKey&&row.subjectKey===input.subjectKey).first();if(!version?.blobObjectId)throw new Error('参考版本不存在或没有实际素材')}
-    await db.motionDramaAssetSubjects.update(subject.id,{selectedVersionKey:input.versionKey,revision:subject.revision+1,updatedAt:Date.now()})
-    await db.motionDramaPromptPacks.where('adaptationProjectId').equals(roots.adaptation.id).delete()
-    await db.motionDramaProductions.update(roots.production.id,{revision:production.revision+1,updatedAt:Date.now()})
+export async function selectMotionMaterialReference(input: MotionDramaNativeWriteV1 & { scope: WorkspaceScope; subjectKey: string;
+  versionKey: string | null; expectedRevision: number }): Promise<void> {
+  const roots = await requireMotionDramaRootsV1(input.scope, true)
+  await db.transaction('rw', scopeTransactionTables(db.motionDramaProductions, db.motionDramaAssetSubjects, db.motionDramaAssetVersions,
+    db.motionDramaPromptPacks, ...input.commitTables ?? []), async transaction => {
+    const productions = motionTable(db.motionDramaProductions, transaction)
+    const subjects = motionTable(db.motionDramaAssetSubjects, transaction)
+    const production = await productions.get(roots.production.id)
+    const subject = await subjects.where('adaptationProjectId').equals(roots.adaptation.id).filter(row => row.stableKey === input.subjectKey).first()
+    if (!subject?.id || production?.revision !== input.expectedRevision) throw new Error('物料或制作内容已变化，请刷新')
+    if (input.versionKey) {
+      const version = await motionTable(db.motionDramaAssetVersions, transaction).where('adaptationProjectId').equals(roots.adaptation.id)
+        .filter(row => row.stableKey === input.versionKey && row.subjectKey === input.subjectKey).first()
+      if (!version?.blobObjectId) throw new Error('参考版本不存在或没有实际素材')
+    }
+    await input.assertBeforeChange?.(transaction)
+    const updatedAt = Date.now()
+    await subjects.update(subject.id, { selectedVersionKey: input.versionKey, revision: subject.revision + 1, updatedAt })
+    await motionTable(db.motionDramaPromptPacks, transaction).where('adaptationProjectId').equals(roots.adaptation.id).delete()
+    await productions.update(roots.production.id, { revision: production.revision + 1, updatedAt })
+    await input.assertCommitAuthority?.(transaction)
   })
 }
-export async function selectMotionFrameReference(input:{scope:WorkspaceScope;shotKey:string;role:'start-frame'|'key-frame'|'end-frame';referenceKey:string|null;expectedRevision:number}):Promise<void>{
- const roots=await requireMotionDramaRootsV1(input.scope,true)
- await db.transaction('rw',scopeTransactionTables(db.motionDramaProductions,db.motionDramaShots,db.motionDramaShotReferences,db.motionDramaPromptPacks),async()=>{
-  const production=await db.motionDramaProductions.get(roots.production.id)
-  const shot=await db.motionDramaShots.where('adaptationProjectId').equals(roots.adaptation.id).filter(row=>row.stableKey===input.shotKey).first()
-  if(!shot||production?.revision!==input.expectedRevision)throw new Error('镜头或制作内容已变化，请刷新')
-  const references=await db.motionDramaShotReferences.where('adaptationProjectId').equals(roots.adaptation.id).filter(row=>row.shotKey===input.shotKey&&row.role===input.role).toArray()
-  if(input.referenceKey&&!references.some(row=>row.stableKey===input.referenceKey&&row.blobObjectId!=null))throw new Error('参考帧不存在或越界')
-  for(const row of references)await db.motionDramaShotReferences.update(row.id!,{selected:row.stableKey===input.referenceKey,updatedAt:Date.now()})
-  await db.motionDramaPromptPacks.where('adaptationProjectId').equals(roots.adaptation.id).filter(row=>row.episodeNumber===shot.episodeNumber).delete()
-  await db.motionDramaProductions.update(roots.production.id,{revision:production.revision+1,updatedAt:Date.now()})
- })
+
+export async function selectMotionFrameReference(input: MotionDramaNativeWriteV1 & { scope: WorkspaceScope; shotKey: string;
+  role: MotionDramaFrameRole; referenceKey: string | null; expectedRevision: number }): Promise<void> {
+  const roots = await requireMotionDramaRootsV1(input.scope, true)
+  await db.transaction('rw', scopeTransactionTables(db.motionDramaProductions, db.motionDramaShots, db.motionDramaShotReferences,
+    db.motionDramaPromptPacks, ...input.commitTables ?? []), async transaction => {
+    const productions = motionTable(db.motionDramaProductions, transaction)
+    const referencesTable = motionTable(db.motionDramaShotReferences, transaction)
+    const production = await productions.get(roots.production.id)
+    const shot = await motionTable(db.motionDramaShots, transaction).where('adaptationProjectId').equals(roots.adaptation.id).filter(row => row.stableKey === input.shotKey).first()
+    if (!shot || production?.revision !== input.expectedRevision) throw new Error('镜头或制作内容已变化，请刷新')
+    const references = await referencesTable.where('adaptationProjectId').equals(roots.adaptation.id).filter(row => row.shotKey === input.shotKey && row.role === input.role).toArray()
+    if (input.referenceKey && !references.some(row => row.stableKey === input.referenceKey && row.blobObjectId != null)) throw new Error('参考帧不存在或越界')
+    await input.assertBeforeChange?.(transaction)
+    const updatedAt = Date.now()
+    for (const row of references) await referencesTable.update(row.id!, { selected: row.stableKey === input.referenceKey, updatedAt })
+    await motionTable(db.motionDramaPromptPacks, transaction).where('adaptationProjectId').equals(roots.adaptation.id).filter(row => row.episodeNumber === shot.episodeNumber).delete()
+    await productions.update(roots.production.id, { revision: production.revision + 1, updatedAt })
+    await input.assertCommitAuthority?.(transaction)
+  })
 }
 
-export async function removeMotionMaterialSubject(input:{scope:WorkspaceScope;subjectKey:string;expectedRevision:number}):Promise<void>{
- const roots=await requireMotionDramaRootsV1(input.scope,true)
- await db.transaction('rw',scopeTransactionTables(db.motionDramaProductions,db.motionDramaAssetSubjects,db.motionDramaAssetVersions,db.motionDramaAssetBindings,db.motionDramaShots,db.motionDramaScriptScenes,db.motionDramaShotReferences,db.motionDramaPromptPacks),async()=>{
-  const production=await db.motionDramaProductions.get(roots.production.id)
-  const subject=await db.motionDramaAssetSubjects.where('adaptationProjectId').equals(roots.adaptation.id).filter(row=>row.stableKey===input.subjectKey).first()
-  if(!subject?.id||production?.revision!==input.expectedRevision)throw new Error('物料或制作内容已变化，请刷新')
-  const versions=await db.motionDramaAssetVersions.where('adaptationProjectId').equals(roots.adaptation.id).filter(row=>row.subjectKey===input.subjectKey).toArray()
-  const keys=new Set(versions.map(v=>v.id))
-  const [shots,scenes,bindings,frames]=await Promise.all([
-   db.motionDramaShots.where('adaptationProjectId').equals(roots.adaptation.id).toArray(),
-   db.motionDramaScriptScenes.where('adaptationProjectId').equals(roots.adaptation.id).toArray(),
-   db.motionDramaAssetBindings.where('adaptationProjectId').equals(roots.adaptation.id).toArray(),
-   db.motionDramaShotReferences.where('adaptationProjectId').equals(roots.adaptation.id).toArray(),
+function motionMaterialRemovalTables() {
+  return scopeTransactionTables(db.adaptationProjects, db.motionDramaProductions, db.motionDramaAssetSubjects, db.motionDramaAssetVersions,
+    db.motionDramaAssetBindings, db.motionDramaShots, db.motionDramaScriptScenes, db.motionDramaShotReferences, db.motionDramaPromptPacks)
+}
+
+export async function inspectMotionMaterialRemovalV1(scope: WorkspaceScope, subjectKey: string, transaction?: Transaction) {
+  const { adaptation, production } = await requireMotionDramaRootsV1(scope, false, transaction)
+  const adaptationId = adaptation.id
+  const [subject, versions, shots, scenes, bindings, frames] = await Promise.all([
+    motionTable(db.motionDramaAssetSubjects, transaction).where('adaptationProjectId').equals(adaptationId).filter(row => row.stableKey === subjectKey).first(),
+    motionTable(db.motionDramaAssetVersions, transaction).where('adaptationProjectId').equals(adaptationId).filter(row => row.subjectKey === subjectKey).toArray(),
+    motionTable(db.motionDramaShots, transaction).where('adaptationProjectId').equals(adaptationId).toArray(),
+    motionTable(db.motionDramaScriptScenes, transaction).where('adaptationProjectId').equals(adaptationId).toArray(),
+    motionTable(db.motionDramaAssetBindings, transaction).where('adaptationProjectId').equals(adaptationId).toArray(),
+    motionTable(db.motionDramaShotReferences, transaction).where('adaptationProjectId').equals(adaptationId).toArray(),
   ])
-  if(shots.some(s=>s.subjectKeys.includes(input.subjectKey)||s.soundPlan.some(c=>c.subjectKey===input.subjectKey))||scenes.some(s=>s.characterKeys.includes(input.subjectKey)||s.dialogue.some(d=>d.speakerKey===input.subjectKey)||s.soundCues.some(c=>c.subjectKey===input.subjectKey))||bindings.some(b=>b.subjectKey===input.subjectKey)||frames.some(f=>f.subjectKey===input.subjectKey||f.assetVersionId!=null&&keys.has(f.assetVersionId)))throw new Error('该物料仍被剧本、分镜或参考绑定引用，请先处理引用后再删除')
-  await db.motionDramaAssetSubjects.delete(subject.id)
-  await db.motionDramaAssetVersions.bulkDelete(versions.flatMap(v=>v.id?[v.id]:[]))
-  await db.motionDramaPromptPacks.where('adaptationProjectId').equals(roots.adaptation.id).delete()
-  await db.motionDramaProductions.update(roots.production.id,{revision:production.revision+1,updatedAt:Date.now()})
- })
+  const keys = new Set(versions.map(row => row.id))
+  const referenced = shots.some(row => row.subjectKeys.includes(subjectKey) || row.soundPlan.some(cue => cue.subjectKey === subjectKey))
+    || scenes.some(row => row.characterKeys.includes(subjectKey) || row.dialogue.some(line => line.speakerKey === subjectKey) || row.soundCues.some(cue => cue.subjectKey === subjectKey))
+    || bindings.some(row => row.subjectKey === subjectKey)
+    || frames.some(row => row.subjectKey === subjectKey || (row.assetVersionId != null && keys.has(row.assetVersionId)))
+  return { subject, versions, referenced, production }
+}
+
+export async function removeMotionMaterialSubject(input: MotionDramaNativeWriteV1 & { scope: WorkspaceScope; subjectKey: string; expectedRevision: number }): Promise<void> {
+  await requireMotionDramaRootsV1(input.scope, true)
+  await db.transaction('rw', scopeTransactionTables(...motionMaterialRemovalTables(), ...input.commitTables ?? []), async transaction => {
+    const { subject, versions, referenced, production } = await inspectMotionMaterialRemovalV1(input.scope, input.subjectKey, transaction)
+    if (!subject?.id || production.revision !== input.expectedRevision) throw new Error('物料或制作内容已变化，请刷新')
+    if (referenced) throw new Error('该物料仍被剧本、分镜或参考绑定引用，请先处理引用后再删除')
+    await input.assertBeforeChange?.(transaction)
+    await motionTable(db.motionDramaAssetSubjects, transaction).delete(subject.id)
+    await motionTable(db.motionDramaAssetVersions, transaction).bulkDelete(versions.flatMap(row => row.id == null ? [] : [row.id]))
+    await motionTable(db.motionDramaPromptPacks, transaction).where('adaptationProjectId').equals(production.adaptationProjectId).delete()
+    await motionTable(db.motionDramaProductions, transaction).update(production.id, { revision: production.revision + 1, updatedAt: Date.now() })
+    await input.assertCommitAuthority?.(transaction)
+  })
 }

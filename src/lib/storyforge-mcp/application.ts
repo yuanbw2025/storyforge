@@ -57,6 +57,7 @@ import {
 
 import type { UseAIStreamReturn } from '../../hooks/useAIStream'
 import type { PreparedMcpComicMedia } from './comic-media'
+import type { PreparedMcpMotionMedia } from './motion-media'
 import type { CultivationProgressConsent } from './cultivation-progress'
 import type { ImpactHandoffConsent } from './impact-handoff'
 import type { TownPlayerConsent } from './town-player'
@@ -145,7 +146,7 @@ function isLongformConversationCommand(command: RequestedCommand): command is Mc
 }
 type PreparedImport = PreparedMcpBackup | PreparedMcpOriginal | PreparedMcpWorldPackage | PreparedMcpAtlasReference
   | PreparedMcpDocument | PreparedMcpAtlasPaint | PreparedMcpWorkspacePackage | PreparedMcpComicMedia | PreparedMcpAdventurePackage | PreparedMcpAvgAuthorMedia | PreparedMcpCreatorMedia
-  | PreparedMcpWorkCover | PreparedMcpReferenceSource | PreparedMcpWorkshopPackage | PreparedMcpChatCard | PreparedMcpChatExperience
+  | PreparedMcpWorkCover | PreparedMcpReferenceSource | PreparedMcpWorkshopPackage | PreparedMcpChatCard | PreparedMcpChatExperience | PreparedMcpMotionMedia
 type AdventurePackageConsent = Awaited<ReturnType<typeof prepareMcpAdventurePackageExport>>['review']
   | Awaited<ReturnType<typeof previewMcpAdventurePackageRemoval>>
 type PackageConsent = Pick<WorldPackageManifest, 'authorName' | 'attribution' | 'license' | 'allowedUses' | 'contentWarnings' | 'releaseHash'>
@@ -314,7 +315,7 @@ function requiresAuthorFile(name: RequestedCommand['name']) {
     || name === 'storyforge_work_append_original' || name === 'storyforge_project_import_world_package'
     || name === 'storyforge_world_source_attach' || name === 'storyforge_world_map_reference_import'
     || name === 'storyforge_document_import_prepare' || name === 'storyforge_project_import_workspace_package'
-    || name === 'storyforge_world_map_paint_import' || name === 'storyforge_comic_media_upload'
+    || name === 'storyforge_world_map_paint_import' || name === 'storyforge_comic_media_upload' || name === 'storyforge_motion_media_upload'
     || name === 'storyforge_adventure_package_import' || name === 'storyforge_avg_authoring_media_import' || name === 'storyforge_open_world_creator_media_stage'
     || name === 'storyforge_work_cover_upload'
     || name === 'storyforge_chat_authoring_card_import'
@@ -479,7 +480,7 @@ interface PendingRequest {
   comic?: AdaptationActionConsent
   motion?: AdaptationActionConsent
   motionReviewHash?: string
-  motionManualReviewHash?: string
+  motionNativeReviewHash?: string
   comicReviewHash?: string
   comicImageReview?: Awaited<ReturnType<typeof import('./comic-media').previewMcpComicImageGeneration>>
   snapshot?: SnapshotConsent
@@ -692,6 +693,7 @@ export interface McpApproval {
     | (Omit<PreparedMcpAtlasPaint, 'art' | 'oldArtHash'> & { image: string })
     | Omit<PreparedMcpWorkspacePackage, 'pkg'> | (Omit<PreparedMcpComicMedia, 'data'> & { image: Blob }) | Omit<PreparedMcpAdventurePackage, 'candidate'>
     | Omit<PreparedMcpAvgAuthorMedia, 'data'> | Omit<PreparedMcpCreatorMedia, 'data'>
+    | (Omit<PreparedMcpMotionMedia, 'data'> & { media: Blob })
     | PreparedMcpWorkCover | Omit<PreparedMcpReferenceSource, 'plan'> | Omit<PreparedMcpWorkshopPackage, 'bytes'> | PreparedMcpChatCard | PreparedMcpChatExperience
 }
 
@@ -736,6 +738,10 @@ function filePreview(file: PreparedImport): NonNullable<McpApproval['file']> {
   if (file.kind === 'comic-media') {
     const { data, ...preview } = file
     return { ...preview, image: new Blob([data], { type: preview.preview.mimeType }) }
+  }
+  if (file.kind === 'motion-media') {
+    const { data, ...preview } = file
+    return { ...preview, media: new Blob([data], { type: preview.preview.mimeType }) }
   }
   if (file.kind === 'adventure-package') {
     const { candidate: _candidate, ...preview } = file
@@ -1924,6 +1930,11 @@ export class McpApplication {
         case 'storyforge_motion_status': {
           const { readMcpMotionStatus } = await import('./motion')
           result = { state: 'available', result: await readMcpMotionStatus(owner!) }
+          break
+        }
+        case 'storyforge_motion_media_list': {
+          const { listMcpMotionMedia } = await import('./motion-media')
+          result = { state: 'available', result: await listMcpMotionMedia(owner!, command.args) }
           break
         }
         case 'storyforge_motion_task_get': {
@@ -3632,6 +3643,16 @@ export class McpApplication {
     if (row.name === 'storyforge_motion_manual_save') {
       const { recoverMcpMotionManualSave } = await import('./motion-manual')
       const result = await recoverMcpMotionManualSave(await readAuthorizedWorkspace(this.auth), row.id)
+      if (result) return { state: 'committed', result, operationId: row.id }
+    }
+    if (row.name === 'storyforge_motion_media_upload' || row.name === 'storyforge_motion_media_select' || row.name === 'storyforge_motion_material_remove') {
+      const { recoverMcpMotionMedia } = await import('./motion-media')
+      const result = await recoverMcpMotionMedia(await readAuthorizedWorkspace(this.auth), row.id)
+      if (result) return { state: 'committed', result, operationId: row.id }
+    }
+    if (row.name === 'storyforge_motion_review_decide') {
+      const { recoverMcpMotionReviewDecision } = await import('./motion-review')
+      const result = await recoverMcpMotionReviewDecision(await readAuthorizedWorkspace(this.auth), row.id)
       if (result) return { state: 'committed', result, operationId: row.id }
     }
     if (row.name === 'storyforge_comic_media_generate' && row.nativeComicImageRequest
@@ -6043,7 +6064,38 @@ export class McpApplication {
         replaceDownstream: command.name === 'storyforge_motion_manual_save' && requiresReplacement,
         draft: JSON.stringify({ current: result.editable, localDraft: result.authorDraft, affectedRecords: result.affectedRecords,
           ...(proposed === undefined ? {} : { proposed }) }, null, 2) }
-      pending.motionManualReviewHash = reviewHash
+      pending.motionNativeReviewHash = reviewHash
+    }
+    if (command.name === 'storyforge_motion_media_upload' || command.name === 'storyforge_motion_media_select' || command.name === 'storyforge_motion_material_remove') {
+      const { prepareMcpMotionMediaChange } = await import('./motion-media')
+      const change = command.name === 'storyforge_motion_media_upload' ? { action: 'upload', args: command.args } as const
+        : command.name === 'storyforge_motion_media_select' ? { action: 'select', args: command.args } as const
+          : { action: 'remove', args: command.args } as const
+      const { summary, reviewHash } = await prepareMcpMotionMediaChange(await readAuthorizedWorkspace(this.auth), change)
+      pending.motion = { stage: 'reference-' + change.action, episodeNumber: change.args.episodeNumber, manifestHash: change.args.manifestHash,
+        targets: summary.label ? [summary.label] : undefined, draft: JSON.stringify(summary, null, 2),
+        ...(change.action === 'upload' && { rights: change.args.rights, instruction: change.args.note }) }
+      pending.motionNativeReviewHash = reviewHash
+    }
+    if (command.name === 'storyforge_motion_media_read') {
+      const { readMcpMotionMedia } = await import('./motion-media')
+      const { blob, metadata } = await readMcpMotionMedia(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.motion = { stage: 'reference-read', targets: [metadata.referenceKey, metadata.contentHash],
+        ...(metadata.mimeType.startsWith('image/') && { image: blob }), instruction: metadata.note }
+    }
+    if (command.name === 'storyforge_motion_quality_report') {
+      const { readMcpMotionQuality } = await import('./motion-review')
+      const { report, reportHash } = await readMcpMotionQuality(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.motion = { stage: 'quality-report', episodeNumber: report.episodeNumber, manifestHash: command.args.manifestHash,
+        draft: JSON.stringify(report, null, 2) }
+      pending.motionNativeReviewHash = reportHash
+    }
+    if (command.name === 'storyforge_motion_review_decide') {
+      const { prepareMcpMotionReviewDecision } = await import('./motion-review')
+      const { issue, hash } = await prepareMcpMotionReviewDecision(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.motion = { stage: 'quality-' + command.args.status, episodeNumber: issue.episodeNumber, manifestHash: command.args.manifestHash,
+        targets: [issue.stableKey], draft: JSON.stringify({ issue, status: command.args.status }, null, 2) }
+      pending.motionNativeReviewHash = hash
     }
     if (command.name === 'storyforge_motion_generate') {
       const { prepareMcpMotionGeneration } = await import('./motion')
@@ -7082,6 +7134,12 @@ export class McpApplication {
         prepared = await prepareMcpComicMediaFile(await readAuthorizedWorkspace(this.auth), pending.command.args, file)
         break
       }
+      case 'storyforge_motion_media_upload': {
+        if (pending.command.name !== 'storyforge_motion_media_upload') throw mcpUnavailable()
+        const { prepareMcpMotionMediaFile } = await import('./motion-media')
+        prepared = await prepareMcpMotionMediaFile(await readAuthorizedWorkspace(this.auth), pending.command.args, file)
+        break
+      }
       case 'storyforge_avg_authoring_media_import': {
         if (pending.command.name !== 'storyforge_avg_authoring_media_import') throw mcpUnavailable()
         const { prepareMcpAvgAuthorMedia } = await import('./avg-authoring-media')
@@ -7663,7 +7721,8 @@ export class McpApplication {
         || command.name === 'storyforge_screenplay_scene_edit'
         || command.name === 'storyforge_screenplay_scene_status' || command.name === 'storyforge_screenplay_release_publish'
         || command.name === 'storyforge_motion_episode_set' || command.name === 'storyforge_motion_prompt_pack_compile'
-        || command.name === 'storyforge_motion_manual_save'
+        || command.name === 'storyforge_motion_manual_save' || command.name === 'storyforge_motion_media_upload'
+        || command.name === 'storyforge_motion_media_select' || command.name === 'storyforge_motion_material_remove' || command.name === 'storyforge_motion_review_decide'
         || command.name === 'storyforge_motion_release_publish'
         || command.name === 'storyforge_work_text_replace_apply' || command.name === 'storyforge_work_text_replace_undo'
         || command.name === 'storyforge_project_snapshot_create'
@@ -9799,19 +9858,48 @@ export class McpApplication {
     }
     if (command.name === 'storyforge_motion_manual_save') {
       const { saveMcpMotionManualStage } = await import('./motion-manual')
-      if (!pending.motionManualReviewHash) throw mcpUnavailable()
-      return { state: 'committed', result: await saveMcpMotionManualStage(owner, this.auth, command.args, pending.motionManualReviewHash, row.id) }
+      if (!pending.motionNativeReviewHash) throw mcpUnavailable()
+      return { state: 'committed', result: await saveMcpMotionManualStage(owner, this.auth, command.args, pending.motionNativeReviewHash, row.id) }
     }
     if (command.name === 'storyforge_motion_manual_read') {
       const { prepareMcpMotionManualReview } = await import('./motion-manual')
       const { result, reviewHash } = await prepareMcpMotionManualReview(owner, command.args)
-      if (reviewHash !== pending.motionManualReviewHash) throw new McpActionError('conflict', 'The native motion-drama stage changed during author review.')
+      if (reviewHash !== pending.motionNativeReviewHash) throw new McpActionError('conflict', 'The native motion-drama stage changed during author review.')
       await readAuthorizedWorkspace(this.auth)
       const { editable: _editable, authorDraft: _draft, records, ...summary } = result
       const blob = new Blob([JSON.stringify(result, null, 2)], { type: 'application/json' })
       return { state: 'completed', result: { ...summary, recordCount: records.length,
         attachment: await this.attachments.add(blob, `motion-${result.stage}-episode-${result.episodeNumber}-r${result.productionRevision}.json`, this.auth.signal),
       } }
+    }
+    if (command.name === 'storyforge_motion_media_upload' || command.name === 'storyforge_motion_media_select' || command.name === 'storyforge_motion_material_remove') {
+      const { changeMcpMotionMedia } = await import('./motion-media')
+      if (!pending.motionNativeReviewHash) throw mcpUnavailable()
+      const change = command.name === 'storyforge_motion_media_upload' ? { action: 'upload', args: command.args } as const
+        : command.name === 'storyforge_motion_media_select' ? { action: 'select', args: command.args } as const
+          : { action: 'remove', args: command.args } as const
+      return { state: 'committed', result: await changeMcpMotionMedia(owner, this.auth, change, row.id, pending.motionNativeReviewHash,
+        file?.kind === 'motion-media' ? file : undefined) }
+    }
+    if (command.name === 'storyforge_motion_media_read') {
+      const { readMcpMotionMedia } = await import('./motion-media')
+      const { blob, fileName, metadata } = await readMcpMotionMedia(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      return { state: 'completed', result: { ...metadata, attachment: await this.attachments.add(blob, fileName, this.auth.signal) } }
+    }
+    if (command.name === 'storyforge_motion_quality_report') {
+      const { readMcpMotionQuality } = await import('./motion-review')
+      const result = await readMcpMotionQuality(owner, command.args)
+      if (result.reportHash !== pending.motionNativeReviewHash) throw new McpActionError('conflict', 'The native motion-drama quality report changed during approval.')
+      await readAuthorizedWorkspace(this.auth)
+      const blob = new Blob([JSON.stringify(result, null, 2)], { type: 'application/json' })
+      return { state: 'completed', result: { reportHash: result.reportHash, episodeNumber: result.report.episodeNumber,
+        attachment: await this.attachments.add(blob, `motion-quality-episode-${result.report.episodeNumber}.json`, this.auth.signal) } }
+    }
+    if (command.name === 'storyforge_motion_review_decide') {
+      const { decideMcpMotionReview } = await import('./motion-review')
+      if (!pending.motionNativeReviewHash) throw mcpUnavailable()
+      return { state: 'committed', result: await decideMcpMotionReview(owner, this.auth, command.args, row.id, pending.motionNativeReviewHash) }
     }
     if (command.name === 'storyforge_work_text_replace_preview') {
       const { previewMcpTextReplacement, describeMcpTextChanges } = await import('./author-text')

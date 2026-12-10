@@ -141,6 +141,11 @@ export interface SnapshotAuthorEditReceiptV1 {
   motionDramaEpisode?: { productionId: number; episodeNumber: number; revision: number }
   motionDramaManual?: { productionId: number; adaptationId: number; productionRevision: number; adaptationRevision: number;
     episodeNumber: number; stage: MotionDramaPromptStageV1; phase: MotionDramaProductionPhaseV1; recordIds: number[]; stageHash: string }
+  motionDramaMedia?: { productionId: number; adaptationId: number; productionRevision: number;
+    target: { kind: 'material'; subjectKey: string } | { kind: 'frame'; shotKey: string; role: 'start-frame' | 'key-frame' | 'end-frame' };
+    action: 'upload' | 'select' | 'remove'; selectedKey: string | null; contentHash: string | null; removedVersionIds: number[] }
+  motionDramaReview?: { productionId: number; adaptationId: number; productionRevision: number; episodeNumber: number;
+    issueId: number; issueKey: string; status: 'resolved' | 'dismissed' }
   motionDramaPack?: { packId: number; episodeNumber: number; contentHash: string }
   motionDramaRelease?: { releaseId: number; previewHash: string; releaseHash: string }
 }

@@ -192,6 +192,10 @@ type ComicStage = 'source-analysis' | 'causal-graph' | 'adaptation-brief' | 'dec
   | 'page-rhythm' | 'panel-plan' | 'visual-bible' | 'image-request' | 'visual-continuity-review' | 'targeted-repair' | 'page-review'
 type MotionStage = 'series-bible' | 'asset-bible' | 'episode-outline' | 'episode-script' | 'shot-design' | 'image-prompts' | 'video-prompts' | 'quality-review'
 type MotionProvider = 'seedance' | 'runway' | 'ltx' | 'generic'
+type MotionRevision = { adaptationRevision: number; productionRevision: number; manifestHash: string; episodeNumber: number }
+type MotionReferenceTarget = { kind: 'material'; subjectKey: string }
+  | { kind: 'frame'; shotKey: string; role: 'start-frame' | 'key-frame' | 'end-frame' }
+type MotionReference = { referenceKey: string; contentHash: string }
 type TextReplacement = { query: string; replacement: string; targets: string[]; worldGroupId?: number; caseSensitive?: boolean }
 type SnapshotIdentity = { snapshotId: number; sourceSha256: string }
 type AtlasPaintCandidate = { candidateId: string; candidateHash: string }
@@ -1028,10 +1032,18 @@ export interface McpToolArguments {
     decision: 'adopt' | 'reject'; authorPayload?: string; allowReplaceDownstream?: boolean; recoverOperationId?: string }
   storyforge_motion_status: Record<string, never>
   storyforge_motion_episode_set: RequestKey & { episodeNumber: number; productionRevision: number }
-  storyforge_motion_manual_read: RequestKey & { adaptationRevision: number; productionRevision: number; manifestHash: string; episodeNumber: number; stage: MotionStage }
-  storyforge_motion_manual_save: Omit<McpToolArguments['storyforge_motion_manual_read'], 'stage'> & {
+  storyforge_motion_manual_read: RequestKey & MotionRevision & { stage: MotionStage }
+  storyforge_motion_manual_save: RequestKey & MotionRevision & {
     stage: Exclude<MotionStage, 'quality-review'>; authorPayload: string; allowReplaceDownstream?: boolean
   }
+  storyforge_motion_media_list: { target: MotionReferenceTarget; offset?: number }
+  storyforge_motion_media_read: RequestKey & { target: MotionReferenceTarget; reference: MotionReference }
+  storyforge_motion_media_upload: RequestKey & MotionRevision & { target: MotionReferenceTarget;
+    rights: Omit<ComicMediaRights, 'commercialUse' | 'redistribution'> & { commercialUse: 'allowed'; redistribution: 'allowed' }; note?: string }
+  storyforge_motion_media_select: RequestKey & MotionRevision & { target: MotionReferenceTarget; reference: MotionReference | null }
+  storyforge_motion_material_remove: RequestKey & MotionRevision & { subjectKey: string }
+  storyforge_motion_quality_report: RequestKey & MotionRevision
+  storyforge_motion_review_decide: RequestKey & MotionRevision & { issueId: number; status: 'resolved' | 'dismissed' }
   storyforge_motion_generate: RequestKey & { stage: MotionStage; episodeNumber: number; adaptationRevision: number;
     productionRevision: number; manifestHash: string; authorInstruction?: string }
   storyforge_motion_task_get: { runId: number }

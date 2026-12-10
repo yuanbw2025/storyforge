@@ -12,7 +12,7 @@ import { adoptMotionDramaProfessionalCandidateV1, generateMotionDramaCandidateV1
 } from '../motion-drama/durable-production'
 import { compileMotionDramaPromptPackV1, verifyMotionDramaPromptPackV1 } from '../motion-drama/prompt-pack'
 import { listMotionDramaReleasesV1, previewMotionDramaReleaseV1, publishMotionDramaReleaseV1, readMotionDramaReleaseManifestV1 } from '../motion-drama/release'
-import { loadMotionDramaStudioV1, requireMotionDramaRootsV1, setCurrentMotionDramaEpisodeV1 } from '../motion-drama/service'
+import { loadMotionDramaStudioV1, requireMotionDramaRootsV1, setCurrentMotionDramaEpisodeV1, type MotionDramaDraftSnapshotV1 } from '../motion-drama/service'
 import type { MotionDramaTargetSpecV1 } from '../types'
 import { MOTION_DRAMA_PROVIDER_TARGETS_V1 } from '../types/motion-drama'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
@@ -37,6 +37,14 @@ type Publish = McpToolArguments['storyforge_motion_release_publish']
 async function motionRoot(owner: Owner) {
   if ((await readMcpAdaptationRoot(owner)).medium !== 'motion-drama') throw mcpUnavailable()
   return requireMotionDramaRootsV1(owner.scope)
+}
+
+export function assertMcpMotionRevision(roots: Pick<MotionDramaDraftSnapshotV1, 'adaptation' | 'production'>,
+  expected: Pick<Generate, 'episodeNumber' | 'adaptationRevision' | 'productionRevision' | 'manifestHash'>) {
+  if (roots.adaptation.revision !== expected.adaptationRevision || roots.adaptation.activeSourceManifestHash !== expected.manifestHash
+    || roots.production.revision !== expected.productionRevision || roots.production.currentEpisodeNumber !== expected.episodeNumber) {
+    throw new McpActionError('conflict', 'Read the current motion-drama revision, frozen source and active episode.')
+  }
 }
 
 function publicTask(task: Awaited<ReturnType<typeof listMotionMaterialTasks>>[number]) {

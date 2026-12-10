@@ -472,6 +472,12 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_motion_episode_set: '选择漫剧制作集',
   storyforge_motion_manual_read: '披露选定的漫剧手工制作稿',
   storyforge_motion_manual_save: '核对并确认漫剧手工制作稿',
+  storyforge_motion_media_read: '披露选定的漫剧参考素材原件',
+  storyforge_motion_media_upload: '导入并采用作者选取的漫剧参考素材',
+  storyforge_motion_media_select: '确认漫剧参考素材版本的选择',
+  storyforge_motion_material_remove: '删除未被引用的漫剧草稿物料',
+  storyforge_motion_quality_report: '披露当前集的漫剧质量报告',
+  storyforge_motion_review_decide: '确认处理选中的漫剧审查问题',
   storyforge_motion_generate: '启动选定的漫剧制作阶段',
   storyforge_motion_task_stop_waiting: '停止等待选定的漫剧任务',
   storyforge_motion_candidate_read: '披露漫剧制作候选',
@@ -861,6 +867,11 @@ const FILE_CHOOSERS = {
     en: ['Choose the original comic image', 'Choose the MCP comic image'],
     accept: '.png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp',
   },
+  'motion-media': {
+    zh: ['选择漫剧参考图或试听音频原件', '选择 MCP 漫剧参考素材'],
+    en: ['Choose the original motion-drama image or audio', 'Choose MCP motion-drama reference media'],
+    accept: '.png,.jpg,.jpeg,.webp,.wav,.mp3,.ogg,.m4a,image/png,image/jpeg,image/webp,audio/wav,audio/mpeg,audio/ogg,audio/mp4',
+  },
   backup: {
     zh: ['选择要导入的 StoryForge JSON 备份', '选择 MCP 导入备份'],
     en: ['Choose the StoryForge JSON backup to import', 'Choose MCP import backup'],
@@ -1190,14 +1201,16 @@ function DetailedSceneChangeReview({ scene, zh }: { scene: NonNullable<McpApprov
   </div>
 }
 
-function ApprovalImagePreview({ image, alt }: { image: Blob; alt: string }) {
+function ApprovalMediaPreview({ media, label }: { media: Blob; label: string }) {
   const [url, setUrl] = useState<string>()
   useEffect(() => {
-    const url = URL.createObjectURL(image)
+    const url = URL.createObjectURL(media)
     setUrl(url)
     return () => URL.revokeObjectURL(url)
-  }, [image])
-  return url ? <img className="mx-auto max-h-60 max-w-full object-contain" src={url} alt={alt} /> : null
+  }, [media])
+  if (!url) return null
+  return media.type.startsWith('audio/') ? <audio src={url} controls preload="metadata" aria-label={label} />
+    : <img className="mx-auto max-h-60 max-w-full object-contain" src={url} alt={label} />
 }
 
 function CoverImageApproval({ review, zh }: { review: NonNullable<McpApproval['coverImageReview']>; zh: boolean }) {
@@ -1220,7 +1233,7 @@ function CoverImageApproval({ review, zh }: { review: NonNullable<McpApproval['c
     {(review.action === 'recover' || review.action === 'repair') && <p>{zh ? '从本机已经保存的响应恢复候选。' : 'Recover the candidate from the response saved on this device.'}</p>}
     {review.action === 'stop' && <p>{zh ? '结束本机等待。已发出的请求可能产生费用。' : 'Stop waiting on this device. A dispatched request may still incur a charge.'}</p>}
     {review.digest && <code className="break-all">{review.digest}</code>}
-    {review.image && <ApprovalImagePreview image={review.image} alt={zh ? '本次确认的封面候选原图' : 'Original cover candidate for this approval'} />}
+    {review.image && <ApprovalMediaPreview media={review.image} label={zh ? '本次确认的封面候选原图' : 'Original cover candidate for this approval'} />}
   </div>
 }
 
@@ -1564,6 +1577,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
   const choosingDocument = approval.name === 'storyforge_document_import_prepare'
   const choosingReferenceSource = approval.name === 'storyforge_document_reference_analysis_prepare'
   const choosingComicMedia = approval.name === 'storyforge_comic_media_upload'
+  const choosingMotionMedia = approval.name === 'storyforge_motion_media_upload'
   const choosingAdventurePackage = approval.name === 'storyforge_adventure_package_import'
   const choosingAvgMedia = approval.name === 'storyforge_avg_authoring_media_import'
   const choosingChatCard = approval.name === 'storyforge_chat_authoring_card_import'
@@ -1573,7 +1587,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
   const choosingWorkshopPackage = approval.name === 'storyforge_workshop_install_file'
   const restoringFolder = approval.name === 'storyforge_project_import_folder'
   const choosingFolder = approval.name === 'storyforge_project_folder_bind' || restoringFolder
-  const filePicker = choosingChatExperience ? FILE_CHOOSERS['chat-experience'] : choosingChatCard ? FILE_CHOOSERS['chat-card'] : choosingWorkshopPackage ? FILE_CHOOSERS['workshop-package'] : choosingCover ? FILE_CHOOSERS['work-cover'] : choosingCreatorMedia ? FILE_CHOOSERS['creator-media'] : choosingAvgMedia ? FILE_CHOOSERS['avg-author-media'] : choosingAdventurePackage ? FILE_CHOOSERS['adventure-package'] : choosingComicMedia ? FILE_CHOOSERS['comic-media'] : importingBackup ? FILE_CHOOSERS.backup : recoveringPackage ? FILE_CHOOSERS['workspace-package'] : importingOriginal ? FILE_CHOOSERS.original
+  const filePicker = choosingMotionMedia ? FILE_CHOOSERS['motion-media'] : choosingChatExperience ? FILE_CHOOSERS['chat-experience'] : choosingChatCard ? FILE_CHOOSERS['chat-card'] : choosingWorkshopPackage ? FILE_CHOOSERS['workshop-package'] : choosingCover ? FILE_CHOOSERS['work-cover'] : choosingCreatorMedia ? FILE_CHOOSERS['creator-media'] : choosingAvgMedia ? FILE_CHOOSERS['avg-author-media'] : choosingAdventurePackage ? FILE_CHOOSERS['adventure-package'] : choosingComicMedia ? FILE_CHOOSERS['comic-media'] : importingBackup ? FILE_CHOOSERS.backup : recoveringPackage ? FILE_CHOOSERS['workspace-package'] : importingOriginal ? FILE_CHOOSERS.original
     : choosingWorldPackage ? FILE_CHOOSERS['world-package'] : choosingAtlasReference ? FILE_CHOOSERS['atlas-reference']
       : choosingDocument ? FILE_CHOOSERS.document : choosingReferenceSource ? FILE_CHOOSERS['reference-source']
         : choosingAtlasPaint ? FILE_CHOOSERS['atlas-paint'] : undefined
@@ -2377,7 +2391,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {productionReview.recovery && <p>{zh ? '续验原有作者确认' : 'Resume the original author decision'}</p>}
       {productionReview.decision && <p>{productionReview.decision === 'adopt' ? (zh ? '采纳下列内容' : 'Adopt this content') : (zh ? '拒绝此候选' : 'Reject this candidate')}</p>}
       {productionReview.replaceDownstream && <p className="font-medium">{zh ? '本次确认允许替换受影响的下游规划或场次。' : 'This approval permits replacement of affected downstream planning or scenes.'}</p>}
-      {productionReview.image && <ApprovalImagePreview image={productionReview.image} alt={zh ? '本次确认所用漫画图片' : 'Comic image selected for this approval'} />}
+      {productionReview.image && <ApprovalMediaPreview media={productionReview.image} label={zh ? '本次确认所用图片' : 'Image selected for this approval'} />}
       {productionReview.imageGeneration && <div>
         <p>{productionReview.imageGeneration.count} {zh ? '张候选' : 'image candidates'} · {productionReview.imageGeneration.width} × {productionReview.imageGeneration.height}</p>
         <p>{zh ? '本次实际发送的参考图' : 'Reference images in this request'} · {productionReview.imageGeneration.sentReferences}</p>
@@ -3483,8 +3497,11 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         <p className="break-all">{zh ? '当前地形校验' : 'Current terrain hash'} <code>{approval.file.preview.terrainHash}</code></p>
         {approval.file.preview.packageVersion === 1 && <p>{zh ? '旧版底图包可在地图页面临时查看。' : 'The map page can display this legacy package temporarily.'}</p>}
       </> : approval.file.kind === 'comic-media' ? <>
-        <ApprovalImagePreview image={approval.file.image} alt={zh ? '本次确认所用漫画图片' : 'Comic image selected for this approval'} />
+        <ApprovalMediaPreview media={approval.file.image} label={zh ? '本次确认所用漫画图片' : 'Comic image selected for this approval'} />
         <p>{approval.file.preview.width} × {approval.file.preview.height} · {approval.file.preview.mimeType}</p>
+      </> : approval.file.kind === 'motion-media' ? <>
+        <ApprovalMediaPreview media={approval.file.media} label={zh ? '本次确认所用漫剧参考素材' : 'Motion-drama reference selected for this approval'} />
+        <p>{approval.file.preview.width != null && `${approval.file.preview.width} × ${approval.file.preview.height} · `}{approval.file.preview.mimeType}</p>
       </> : approval.file.kind === 'avg-author-media' ? <>
         <p>{approval.file.preview.mimeType}</p>
       </> : approval.file.kind === 'chat-card' ? <>

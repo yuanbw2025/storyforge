@@ -634,7 +634,14 @@ const comicStage = z.enum(['source-analysis', 'causal-graph', 'adaptation-brief'
 const motionDramaStage = z.enum(['series-bible', 'asset-bible', 'episode-outline', 'episode-script',
   'shot-design', 'image-prompts', 'video-prompts', 'quality-review'])
 const motionEpisode = z.number().int().min(1).max(200)
-const motionManual = { adaptationRevision: id, productionRevision: id, manifestHash: hash, episodeNumber: motionEpisode, stage: motionDramaStage }
+const motionRevision = { adaptationRevision: id, productionRevision: id, manifestHash: hash, episodeNumber: motionEpisode }
+const motionKey = z.string().min(1).max(180)
+const motionReferenceTarget = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('material'), subjectKey: motionKey }),
+  z.strictObject({ kind: z.literal('frame'), shotKey: motionKey, role: z.enum(['start-frame', 'key-frame', 'end-frame']) }),
+])
+const motionReference = z.strictObject({ referenceKey: motionKey, contentHash: hash })
+const motionUploadRights = comicMediaRights.extend({ commercialUse: z.literal('allowed'), redistribution: z.literal('allowed') })
 const motionProvider = z.enum(['seedance', 'runway', 'ltx', 'generic'])
 const motionRelease = { productionRevision: id, episodeNumbers: z.array(motionEpisode).min(1).max(200),
   providers: z.array(motionProvider).min(1).max(4), tier: z.enum(['prompt-only', 'reference-ready']), label: z.string().trim().min(1).max(200).optional() }
@@ -2842,12 +2849,33 @@ const registry = Object.freeze({
     { requestKey, episodeNumber: motionEpisode, productionRevision: id }),
   storyforge_motion_manual_read: tool(workspace, 'Read native motion-drama records and a manual stage draft',
     'Ask the author to disclose the saved records and editable draft for the selected stage and active episode. Use the current adaptation revision, production revision and frozen source hash from motion_status.',
-    { requestKey, ...motionManual }, { readOnlyHint: true }),
+    { requestKey, ...motionRevision, stage: motionDramaStage }, { readOnlyHint: true }),
   storyforge_motion_manual_save: tool(author, 'Confirm hand-written motion-drama preproduction',
     'Read the stage first and supply its full native JSON for the current episode. StoryForge presents the exact draft and any affected records for author review. Explicitly allow replacing affected scenes, shots or frame references.',
-    { requestKey, ...motionManual, stage: motionDramaStage.exclude(['quality-review']),
+    { requestKey, ...motionRevision, stage: motionDramaStage.exclude(['quality-review']),
       authorPayload: z.string().min(1).max(700_000), allowReplaceDownstream: z.boolean().optional() },
     { destructiveHint: true }),
+  storyforge_motion_media_list: tool(workspace, 'List native motion-drama reference versions',
+    'Read the saved selection and a page of actual original image, sound or frame versions for the exact native material or active episode frame.',
+    { target: motionReferenceTarget, offset }, { readOnlyHint: true }),
+  storyforge_motion_media_read: tool(workspace, 'Disclose a native motion-drama media original',
+    'After author approval, return the verified original bytes, rights and selected state for this exact reference and checksum.',
+    { requestKey, target: motionReferenceTarget, reference: motionReference }, { readOnlyHint: true }),
+  storyforge_motion_media_upload: tool(author, 'Import an author-selected motion-drama reference',
+    'The author selects a local file and confirms commercial use and redistribution. StoryForge stores a visible reference version for the material or active episode frame.',
+    { requestKey, ...motionRevision, target: motionReferenceTarget, rights: motionUploadRights, note: z.string().trim().max(4000).optional() }),
+  storyforge_motion_media_select: tool(author, 'Set or clear the native motion-drama reference selection',
+    'Confirm an exact original version or pass null to clear the selection. Existing reference versions stay available in the native studio.',
+    { requestKey, ...motionRevision, target: motionReferenceTarget, reference: motionReference.nullable() }),
+  storyforge_motion_material_remove: tool(author, 'Remove a motion-drama draft material and its versions',
+    'Check the exact subject before asking the author to remove its draft versions. Script, shot or reference usage blocks deletion.',
+    { requestKey, ...motionRevision, subjectKey: motionKey }, { destructiveHint: true }),
+  storyforge_motion_quality_report: tool(workspace, 'Disclose the native motion-drama quality report',
+    'Ask the author to disclose the original active episode quality report, release gates and review issues for this saved production revision.',
+    { requestKey, ...motionRevision }, { readOnlyHint: true }),
+  storyforge_motion_review_decide: tool(author, 'Resolve or dismiss a native motion-drama review issue',
+    'Show the exact open issue and proposed author decision before saving the original issue and reading its status back.',
+    { requestKey, ...motionRevision, issueId: id, status: z.enum(['resolved', 'dismissed']) }),
   storyforge_motion_generate: tool(author, 'Generate a native motion-drama stage candidate',
     'Ask the author to approve the exact episode, complete frozen novel source, saved production revision, prompt version and configured model. The native stage may repair an invalid format once.',
     { requestKey, stage: motionDramaStage, episodeNumber: motionEpisode, adaptationRevision: id, productionRevision: id, manifestHash: hash,

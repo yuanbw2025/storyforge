@@ -7398,6 +7398,175 @@ test('MCP runs native motion-drama preproduction, delivers provider packs and st
   }
 })
 
+test('MCP checks native motion-drama media, review decisions and a released reference package', async ({ page }) => {
+  test.setTimeout(120_000)
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const fixtures = '/storyforge/tests/helpers/motion-drama-reference-release.ts'
+    const editing = '/storyforge/src/lib/motion-drama/editing.ts'
+    const [{ createMotionDramaReferenceReleaseFixtureV1, motionReferencePngBytesV1, motionReferenceWavBytesV1 }, { motionStageDraft }] = await Promise.all([
+      import(fixtures) as Promise<typeof import('../helpers/motion-drama-reference-release')>,
+      import(editing) as Promise<typeof import('../../src/lib/motion-drama/editing')>,
+    ])
+    const f = await createMotionDramaReferenceReleaseFixtureV1({ promptOnly: true, unusedVisual: true })
+    const shots = motionStageDraft(await f.snapshot(), 'shot-design', []) as import('../../src/lib/types').MotionDramaShotCandidateV1[]
+    shots[0].soundPlan = [{ kind: 'voice', cue: '末班车广播', timing: '00:01', subjectKey: 'voice.unused' }]
+    await f.adopt('shot-design', shots)
+    for (const stage of ['image-prompts', 'video-prompts'] as const) await f.adopt(stage, await f.payload(stage))
+    await f.adopt('quality-review', ['critical', 'major'].map(severity => ({ stableKey: `issue.reference.${severity}`, episodeNumber: 1,
+      sceneKey: 'scene.one', shotKey: 'shot.1', subjectKey: 'prop.punch', category: 'visual', severity,
+      evidence: '未核对检票钳的参考。', problem: '物料需要核对。', suggestion: '对照实际参考。' })))
+    return { scope: f.scope, png: [...new Uint8Array(motionReferencePngBytesV1())], wav: [...new Uint8Array(motionReferenceWavBytesV1())] }
+  })
+  await page.goto('./home/settings?project=' + fixture.scope.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const importReference = () => dialog.getByRole('button', { name: '确认导入', exact: true }).click()
+  const status = async () => {
+    const response = await invoke(client, 'motion_status')
+    expect(response.state).toBe('available')
+    return response.result!
+  }
+  const revisions = async () => {
+    const current = await status()
+    return { episodeNumber: current.episodeNumber, adaptationRevision: current.revision,
+      productionRevision: current.productionRevision, manifestHash: current.manifestHash }
+  }
+  const png = { name: '开场参考.png', mimeType: 'image/png', buffer: Buffer.from(fixture.png) }
+  const wav = { name: '真实试听.wav', mimeType: 'audio/wav', buffer: Buffer.from(fixture.wav) }
+  const rights = { declaration: '实际作者测试素材，允许商用和再分发。', attribution: 'StoryForge 测试作者', commercialUse: 'allowed', redistribution: 'allowed' }
+  type Target = import('../../scripts/storyforge-mcp/catalog.mjs').McpToolArguments['storyforge_motion_media_list']['target']
+  const character: Target = { kind: 'material', subjectKey: 'prop.punch' }
+  const audio: Target = { kind: 'material', subjectKey: 'voice.unused' }
+  const unreferenced: Target = { kind: 'material', subjectKey: 'prop.clock' }
+  const frame: Target = { kind: 'frame', shotKey: 'shot.1', role: 'start-frame' }
+  const frame2: Target = { kind: 'frame', shotKey: 'shot.2', role: 'start-frame' }
+  const upload = async (target: Target, file: typeof png, name: string) => {
+    const pending = await invoke(client, 'motion_media_upload', { ...await revisions(), requestKey: 'motion-reference-upload-' + name, target, rights, note: name })
+    expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+    const picker = dialog.getByLabel('选择 MCP 漫剧参考素材')
+    if (name === 'failed-version') {
+      await expect(dialog.getByRole('button', { name: '确认导入', exact: true })).toBeDisabled()
+      await picker.setInputFiles({ ...file, buffer: Buffer.from('invalid reference bytes') })
+      await expect(dialog.getByRole('alert')).toBeVisible()
+    }
+    await picker.setInputFiles(file)
+    return pending
+  }
+  const select = async (target: Target, reference: { referenceKey: unknown; contentHash: unknown } | null, name: string) => {
+    const pending = await invoke(client, 'motion_media_select', { ...await revisions(), requestKey: 'motion-reference-select-' + name, target, reference })
+    expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+    await approve()
+    return waitForOperation(client, pending.operationId!, 'committed', 12_000)
+  }
+  const quality = async (name: string) => {
+    const pending = await invoke(client, 'motion_quality_report', { ...await revisions(), requestKey: 'motion-report-' + name })
+    expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+    await approve()
+    const read = await waitForOperation(client, pending.operationId!, 'completed', 12_000)
+    return readAndReleaseMcpJson(client, read.result?.attachment as McpTestAttachment)
+  }
+  const readFile = async (target: Target, reference: { referenceKey: unknown; contentHash: unknown }, name: string, expected: typeof png, selected: boolean) => {
+    const pending = await invoke(client, 'motion_media_read', { requestKey: 'motion-read-original-' + name, target, reference })
+    expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+    await approve()
+    const read = await waitForOperation(client, pending.operationId!, 'completed', 12_000)
+    expect(read.result).toMatchObject({ target, ...reference, mimeType: expected.mimeType, selected, rights: { declaration: rights.declaration } })
+    const exported = read.result?.attachment as McpTestAttachment
+    expect(await readMcpAttachment(client, exported)).toEqual(expected.buffer)
+    await invoke(client, 'attachment_release', { attachmentId: exported.id })
+  }
+  try {
+    expect((await quality('blocking')).report).toMatchObject({ ready: false, metrics: { openCritical: 1, openMajor: 1 } })
+    const fault = await upload(character, png, 'failed-version')
+    await page.evaluate(async () => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const fail = (changes: Record<string, unknown>) => {
+        if (!(changes.authorEditReceipt as { motionDramaMedia?: unknown } | undefined)?.motionDramaMedia) return
+        db.snapshots.hook('updating').unsubscribe(fail)
+        throw Error('Fixture could not save the native media receipt.')
+      }
+      db.snapshots.hook('updating').subscribe(fail)
+    })
+    await importReference()
+    await waitForOperation(client, fault.operationId!, 'needs_verification', 12_000)
+    expect((await invoke(client, 'motion_media_list', { target: character })).result).toMatchObject({ selectedKey: null, versions: [] })
+    const blobs = await page.evaluate(async workId => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      return db.mediaBlobObjects.where('workId').equals(workId).count()
+    }, fixture.scope.workId)
+    expect(blobs).toBe(0)
+    const refs = []
+    for (const [target, file, name] of [[character, png, 'material'], [audio, wav, 'audio'], [frame, png, 'first-frame'],
+      [frame2, png, 'second-frame'], [unreferenced, png, 'spare-image']] as const) {
+      const pending = await upload(target, file, name)
+      await importReference()
+      const stored = await waitForOperation(client, pending.operationId!, 'committed', 12_000)
+      const digest = createHash('sha256').update(file.buffer).digest('hex')
+      expect(stored.result).toMatchObject({ target, action: 'upload', selectedKey: expect.any(String), contentHash: digest })
+      refs.push({ referenceKey: stored.result!.selectedKey, contentHash: digest })
+      if (name === 'audio') {
+        await simulateMcpReplyLoss(page, pending.operationId!)
+        expect((await waitForOperation(client, pending.operationId!, 'committed')).result).toEqual(stored.result)
+      }
+    }
+    expect((await invoke(client, 'motion_media_list', { target: audio })).result).toMatchObject({ mediaKind: 'audio', selectedKey: refs[1].referenceKey,
+      versions: [expect.objectContaining({ ...refs[1], mimeType: 'audio/wav', available: true })] })
+    await readFile(audio, refs[1], 'audio-wav', wav, true)
+    expect((await invoke(client, 'motion_media_read', { requestKey: 'motion-read-wrong-frame', target: frame2, reference: refs[2] })).state).toBe('not_available')
+    expect((await invoke(client, 'motion_material_remove', { ...await revisions(), subjectKey: character.subjectKey, requestKey: 'motion-remove-referenced-prop' })).state).toBe('conflict')
+    expect((await select(frame, null, 'clear-frame')).result?.selectedKey).toBeNull()
+    await readFile(frame, refs[2], 'unselected-frame', png, false)
+    expect((await select(frame, refs[2], 'restore-frame')).result?.selectedKey).toBe(refs[2].referenceKey)
+
+    const issues = (await quality('issues')).issues as { id: number; severity: string }[]
+    for (const issue of issues) {
+      const expectedStatus = issue.severity === 'critical' ? 'resolved' : 'dismissed'
+      const deciding = await invoke(client, 'motion_review_decide', { ...await revisions(), issueId: issue.id, status: expectedStatus,
+        requestKey: 'motion-issue-' + expectedStatus })
+      expect(deciding.state, JSON.stringify(deciding)).toBe('awaiting_author')
+      await approve()
+      const decided = await waitForOperation(client, deciding.operationId!, 'committed', 12_000)
+      expect(decided.result).toMatchObject({ issueId: issue.id, status: expectedStatus })
+      await simulateMcpReplyLoss(page, deciding.operationId!)
+      expect((await waitForOperation(client, deciding.operationId!, 'committed')).result).toEqual(decided.result)
+    }
+    const compiling = await invoke(client, 'motion_prompt_pack_compile', { requestKey: 'motion-compile-reference-ready', provider: 'seedance', episodeNumber: 1,
+      productionRevision: (await status()).productionRevision })
+    expect(compiling.state).toBe('awaiting_author')
+    await approve()
+    await waitForOperation(client, compiling.operationId!, 'committed', 12_000)
+    expect((await quality('cleared')).report).toMatchObject({ ready: true, achievableTier: 'reference-ready', metrics: { openCritical: 0, openMajor: 0 } })
+    const publishArgs = { episodeNumbers: [1], providers: ['seedance'], tier: 'reference-ready', label: '定稿参考素材', productionRevision: (await status()).productionRevision }
+    const preview = await invoke(client, 'motion_release_preview', publishArgs)
+    expect(preview.state, JSON.stringify(preview)).toBe('available')
+    const publish = await invoke(client, 'motion_release_publish', { ...publishArgs, requestKey: 'motion-reference-publish', previewHash: preview.result?.previewHash })
+    expect(publish.state, JSON.stringify(publish)).toBe('awaiting_author')
+    await approve()
+    const release = await waitForOperation(client, publish.operationId!, 'committed', 12_000)
+    const removing = await invoke(client, 'motion_material_remove', { ...await revisions(), subjectKey: unreferenced.subjectKey,
+      requestKey: 'motion-remove-unused-prop-versions' })
+    expect(removing.state, JSON.stringify(removing)).toBe('awaiting_author')
+    await approve()
+    expect((await waitForOperation(client, removing.operationId!, 'committed', 12_000)).result).toMatchObject({ action: 'remove', removedVersionIds: [expect.any(Number), expect.any(Number)] })
+    expect((await invoke(client, 'motion_media_list', { target: unreferenced })).state).toBe('not_available')
+    await select(audio, null, 'clear-current-audio')
+    const exportRequest = await invoke(client, 'work_release_export', { releaseId: release.result?.releaseId, releaseHash: release.result?.releaseHash,
+      requestKey: 'motion-after-reference-clear', format: 'material-zip' })
+    expect(exportRequest.state, JSON.stringify(exportRequest)).toBe('awaiting_author')
+    await approve()
+    const result = await waitForOperation(client, exportRequest.operationId!, 'completed', 12_000)
+    const { default: JSZip } = await import('jszip')
+    const zip = await JSZip.loadAsync(await readMcpAttachment(client, result.result?.attachment as McpTestAttachment), { checkCRC32: true })
+    const actualMedia = await Promise.all(Object.values(zip.files).filter(file => !file.dir && /\.(png|wav)$/.test(file.name)).map(file => file.async('nodebuffer')))
+    expect(actualMedia).toContainEqual(png.buffer)
+    expect(actualMedia).toContainEqual(wav.buffer)
+  } finally { await client.close() }
+})
+
 test('MCP uses the native longform worldview source, candidate revisions and adoption ledger', async ({ page }) => {
   test.setTimeout(120_000)
   await page.addInitScript(() => {
