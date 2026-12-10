@@ -24140,6 +24140,76 @@
           "sha256": "1348c7961897ee09134abac37190a763eb015ee0d7d97a4bd0efeff4f55a599a"
         }
       ]
+    },
+    {
+      "file": "src/components/outline/OutlinePanel.tsx",
+      "contentHash": "3f08f377e69f479f28759e5137263684f1eb7938646b53b1a8381f3f2a4aba23",
+      "literalHash": "473287f8298dba7163a897908958f7c0eae733e25d2e027992ea2edc9bed2fa8",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Closed formatting-style discriminant: keep Error.name prefix for original String(error); never rendered as copy.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/error-message-style-source-review-20261210.json",
+          "sha256": "545b9ec0d02b718f3757e2f421a966d8fda3004b69506dd61763f2dfcfd97f0b"
+        }
+      ]
+    },
+    {
+      "file": "src/components/retrieval/RagLibraryPanel.tsx",
+      "contentHash": "322ddb9a781bf68f9b03d3d3376e4838fcd7cb2cc8f0e4450e793ba20b0498c0",
+      "literalHash": "473287f8298dba7163a897908958f7c0eae733e25d2e027992ea2edc9bed2fa8",
+      "count": 3,
+      "category": "machine-contract",
+      "reason": "Closed formatting-style discriminant: keep Error.name prefix for original String(error); never rendered as copy.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/error-message-style-source-review-20261210.json",
+          "sha256": "545b9ec0d02b718f3757e2f421a966d8fda3004b69506dd61763f2dfcfd97f0b"
+        }
+      ]
+    },
+    {
+      "file": "src/components/system/ImportDocPanel.tsx",
+      "contentHash": "f1f4399f080288a6ce575fb019fe8d747676771ff5208f3da9e859232a67a9aa",
+      "literalHash": "473287f8298dba7163a897908958f7c0eae733e25d2e027992ea2edc9bed2fa8",
+      "count": 9,
+      "category": "machine-contract",
+      "reason": "Closed formatting-style discriminant: keep Error.name prefix for original String(error); never rendered as copy.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/error-message-style-source-review-20261210.json",
+          "sha256": "545b9ec0d02b718f3757e2f421a966d8fda3004b69506dd61763f2dfcfd97f0b"
+        }
+      ]
+    },
+    {
+      "file": "src/components/system/VersionHistoryPanel.tsx",
+      "contentHash": "27f084b1f3ddcc99a9fc868f50fee3a18c5ae38442e251bb8fb0adecab062ef2",
+      "literalHash": "473287f8298dba7163a897908958f7c0eae733e25d2e027992ea2edc9bed2fa8",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Closed formatting-style discriminant: keep Error.name prefix for original String(error); never rendered as copy.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/error-message-style-source-review-20261210.json",
+          "sha256": "545b9ec0d02b718f3757e2f421a966d8fda3004b69506dd61763f2dfcfd97f0b"
+        }
+      ]
+    },
+    {
+      "file": "src/components/worldview/CultivationSystemsPanel.tsx",
+      "contentHash": "f20da0c3d854d17336344878a596a6d589cb027d72229fe3be60d2832a6852bd",
+      "literalHash": "473287f8298dba7163a897908958f7c0eae733e25d2e027992ea2edc9bed2fa8",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Closed formatting-style discriminant: keep Error.name prefix for original String(error); never rendered as copy.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/error-message-style-source-review-20261210.json",
+          "sha256": "545b9ec0d02b718f3757e2f421a966d8fda3004b69506dd61763f2dfcfd97f0b"
+        }
+      ]
     }
   ]
 }

@@ -1,3 +1,7 @@
+import { projectUiMessageParameter as sfTaggedFailureParameter } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfNestedFeedbackText } from "../../i18n/project-copy-value"
+import { renderProjectUiMessage as renderSfNestedFeedback, projectUiMessageParameter as sfNestedErrorParameter } from "../../i18n/project-message-state"
+import { renderProjectUiMessage as renderSfNativeFailure, preserveProjectUiMessage as preserveSfNativeFailure } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfFeedbackText } from "../../i18n/project-copy-value"
 import { renderProjectUiMessage as renderSfFeedback } from "../../i18n/project-message-state"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -187,7 +191,7 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
       toast.success({render:renderSfFeedback(((sfFeedbackP04)=>new SfFeedbackText("/source_d47b4b6008f78fffe8353e28",`已导入 ${sfFeedbackP04} 章完整正文`,{p0:sfFeedbackP04}))(`${(original.chapterCount)}`))})
       onOpenWorkspace?.(created.project.id!)
     } catch (error) {
-      if (!controller.signal.aborted) toast.error(error instanceof Error ? error.message : String(error))
+      if (!controller.signal.aborted) toast.error(error instanceof Error ? ((sfNativeCause)=>{const sfNativeOriginal=sfNativeCause.message;const sfNativeRetained=preserveSfNativeFailure(sfNativeCause,sfNativeOriginal);return sfNativeRetained===sfNativeOriginal?sfNativeOriginal:{render:renderSfNativeFailure(sfNativeRetained)}})(error) : ((sfNativeString,sfNativeCause2)=>{const sfNativeOriginal2=sfNativeString(sfNativeCause2);const sfNativeRetained2=preserveSfNativeFailure(sfNativeCause2,sfNativeOriginal2,"string");return sfNativeRetained2===sfNativeOriginal2?sfNativeOriginal2:{render:renderSfNativeFailure(sfNativeRetained2)}})(String,error))
     } finally {
       admittingSession.current = false
       admissionController.current = null
@@ -393,7 +397,7 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
     } catch (err) {
       console.error('[import] 复用应用到项目失败：', err)
       statusStore.setPhase('failed')
-      toast.error(`复用失败：${err instanceof Error ? err.message : '未知错误'}`)
+      toast.error({render:renderSfNestedFeedback(((sfNestedP0)=>new SfNestedFeedbackText("/source_320776a5fddbea1daced0651",`复用失败：${sfNestedP0}`,{p0:sfNestedP0}))((err instanceof Error ? ((sfNestedCause)=>sfNestedErrorParameter(sfNestedCause,`${(sfNestedCause.message)}`))(err) : new SfNestedFeedbackText("/source_13a46616e16fe5e684349b20",`未知错误`))))})
     } finally {
       setApplyingReuse(false)
     }
@@ -415,7 +419,7 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
     } catch (err) {
       console.error('[import] 复用应用到参考失败：', err)
       statusStore.setPhase('failed')
-      toast.error(`复用失败：${err instanceof Error ? err.message : '未知错误'}`)
+      toast.error({render:renderSfNestedFeedback(((sfNestedP02)=>new SfNestedFeedbackText("/source_320776a5fddbea1daced0651",`复用失败：${sfNestedP02}`,{p0:sfNestedP02}))((err instanceof Error ? ((sfNestedCause2)=>sfNestedErrorParameter(sfNestedCause2,`${(sfNestedCause2.message)}`))(err) : new SfNestedFeedbackText("/source_13a46616e16fe5e684349b20",`未知错误`))))})
     } finally {
       setApplyingReuse(false)
     }
@@ -455,7 +459,7 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
       runPublishedReferenceAnalysisV1({ sessionId: id, projectId: project.id! }, current).then(async () => {
         const fresh = await useImportSessionStore.getState().load(id)
         setReportSession(open => open?.id === id ? fresh : open)
-      }).catch(error => toast.error({render:renderSfFeedback(((sfFeedbackP05)=>new SfFeedbackText("/source_7df8537a907cb805e795cca5",`项目参考已保存，浅层分析未完成：${sfFeedbackP05}`,{p0:sfFeedbackP05}))(`${(error instanceof Error ? error.message : String(error))}`))}))
+      }).catch(error => toast.error({render:renderSfFeedback(((sfFeedbackP05)=>new SfFeedbackText("/source_7df8537a907cb805e795cca5",`项目参考已保存，浅层分析未完成：${sfFeedbackP05}`,{p0:sfFeedbackP05}))((error instanceof Error ? ((sfTaggedCause)=>sfTaggedFailureParameter(sfTaggedCause,`${(sfTaggedCause.message)}`))(error) : ((sfTaggedString,sfTaggedCause2)=>sfTaggedFailureParameter(sfTaggedCause2,`${(sfTaggedString(sfTaggedCause2))}`,"string"))(String,error))))}))
     }
   }
 
@@ -468,7 +472,7 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
       setReportSession(open => open?.id === id ? fresh : open)
       toast.success({render:renderSfFeedback(new SfFeedbackText("/source_f3ff8b71099ad342864f9397",'请在项目参考中查看分析进度。'))})
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : String(error))
+      toast.error(error instanceof Error ? ((sfNativeCause3)=>{const sfNativeOriginal3=sfNativeCause3.message;const sfNativeRetained3=preserveSfNativeFailure(sfNativeCause3,sfNativeOriginal3);return sfNativeRetained3===sfNativeOriginal3?sfNativeOriginal3:{render:renderSfNativeFailure(sfNativeRetained3)}})(error) : ((sfNativeString2,sfNativeCause4)=>{const sfNativeOriginal4=sfNativeString2(sfNativeCause4);const sfNativeRetained4=preserveSfNativeFailure(sfNativeCause4,sfNativeOriginal4,"string");return sfNativeRetained4===sfNativeOriginal4?sfNativeOriginal4:{render:renderSfNativeFailure(sfNativeRetained4)}})(String,error))
     }
   }
 
@@ -558,7 +562,7 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
       const original = await readOwnedImportOriginalV1({ sessionId: reportSession.id,
         scope: { projectId: project.id!, worldId: project.activeWorldId, workId: project.activeWorkId } })
       await saveFile(original.blob, original.filename)
-    } catch (error) { toast.error(error instanceof Error ? error.message : String(error)) }
+    } catch (error) { toast.error(error instanceof Error ? ((sfNativeCause5)=>{const sfNativeOriginal5=sfNativeCause5.message;const sfNativeRetained5=preserveSfNativeFailure(sfNativeCause5,sfNativeOriginal5);return sfNativeRetained5===sfNativeOriginal5?sfNativeOriginal5:{render:renderSfNativeFailure(sfNativeRetained5)}})(error) : ((sfNativeString3,sfNativeCause6)=>{const sfNativeOriginal6=sfNativeString3(sfNativeCause6);const sfNativeRetained6=preserveSfNativeFailure(sfNativeCause6,sfNativeOriginal6,"string");return sfNativeRetained6===sfNativeOriginal6?sfNativeOriginal6:{render:renderSfNativeFailure(sfNativeRetained6)}})(String,error)) }
   }
   const handleDiscardSession = async () => {
     if (!reportSession?.id) return
@@ -575,7 +579,7 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
       setReportSession(null)
       useImportStatusStore.getState().reset()
     } catch (error) {
-      toast.error({render:renderSfFeedback(((sfFeedbackP06)=>new SfFeedbackText("/source_e02e9f615cae5a8f099d5dc3",`清理会话失败：${sfFeedbackP06}`,{p0:sfFeedbackP06}))(`${(error instanceof Error ? error.message : String(error))}`))})
+      toast.error({render:renderSfFeedback(((sfFeedbackP06)=>new SfFeedbackText("/source_e02e9f615cae5a8f099d5dc3",`清理会话失败：${sfFeedbackP06}`,{p0:sfFeedbackP06}))((error instanceof Error ? ((sfTaggedCause3)=>sfTaggedFailureParameter(sfTaggedCause3,`${(sfTaggedCause3.message)}`))(error) : ((sfTaggedString2,sfTaggedCause4)=>sfTaggedFailureParameter(sfTaggedCause4,`${(sfTaggedString2(sfTaggedCause4))}`,"string"))(String,error))))})
     }
   }
 
@@ -596,7 +600,7 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
         setReportSession(null)
         setReportEvidence(null)
       }
-    } catch (error) { toast.error(error instanceof Error ? error.message : String(error)) }
+    } catch (error) { toast.error(error instanceof Error ? ((sfNativeCause7)=>{const sfNativeOriginal7=sfNativeCause7.message;const sfNativeRetained7=preserveSfNativeFailure(sfNativeCause7,sfNativeOriginal7);return sfNativeRetained7===sfNativeOriginal7?sfNativeOriginal7:{render:renderSfNativeFailure(sfNativeRetained7)}})(error) : ((sfNativeString4,sfNativeCause8)=>{const sfNativeOriginal8=sfNativeString4(sfNativeCause8);const sfNativeRetained8=preserveSfNativeFailure(sfNativeCause8,sfNativeOriginal8,"string");return sfNativeRetained8===sfNativeOriginal8?sfNativeOriginal8:{render:renderSfNativeFailure(sfNativeRetained8)}})(String,error)) }
   }
 
   const handleResumeCurrent = () => {
@@ -621,7 +625,7 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
       await readImportSessionAuthorityV1(session.id, project.id!, original)
       setCodexReview({ session, categories })
     } catch (error) {
-      toast.error({render:renderSfFeedback(((sfFeedbackP07)=>new SfFeedbackText("/source_67583b2a695681cae0f0781d",`加载词条分类失败：${sfFeedbackP07}`,{p0:sfFeedbackP07}))(`${(error instanceof Error ? error.message : String(error))}`))})
+      toast.error({render:renderSfFeedback(((sfFeedbackP07)=>new SfFeedbackText("/source_67583b2a695681cae0f0781d",`加载词条分类失败：${sfFeedbackP07}`,{p0:sfFeedbackP07}))((error instanceof Error ? ((sfTaggedCause5)=>sfTaggedFailureParameter(sfTaggedCause5,`${(sfTaggedCause5.message)}`))(error) : ((sfTaggedString3,sfTaggedCause6)=>sfTaggedFailureParameter(sfTaggedCause6,`${(sfTaggedString3(sfTaggedCause6))}`,"string"))(String,error))))})
     }
   }
 
@@ -665,7 +669,7 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
       const detail = result.errors.length ? `；${result.errors.slice(0, 2).join('；')}` : ''
       toast.success({render:renderSfFeedback(((sfFeedbackP08,sfFeedbackP12,sfFeedbackP22,sfFeedbackP3)=>new SfFeedbackText("/source_495a7c99719b09153c661728",`词条审查完成：新增 ${sfFeedbackP08}、补全 ${sfFeedbackP12}、跳过 ${sfFeedbackP22}${sfFeedbackP3}`,{p0:sfFeedbackP08,p1:sfFeedbackP12,p2:sfFeedbackP22,p3:sfFeedbackP3}))(`${(result.imported)}`,`${(result.updated)}`,`${(result.skipped)}`,`${(detail)}`))})
     } catch (error) {
-      toast.error({render:renderSfFeedback(((sfFeedbackP09)=>new SfFeedbackText("/source_ab429825cde982303196eeef",`词条写入失败，候选仍保留：${sfFeedbackP09}`,{p0:sfFeedbackP09}))(`${(error instanceof Error ? error.message : String(error))}`))})
+      toast.error({render:renderSfFeedback(((sfFeedbackP09)=>new SfFeedbackText("/source_ab429825cde982303196eeef",`词条写入失败，候选仍保留：${sfFeedbackP09}`,{p0:sfFeedbackP09}))((error instanceof Error ? ((sfTaggedCause7)=>sfTaggedFailureParameter(sfTaggedCause7,`${(sfTaggedCause7.message)}`))(error) : ((sfTaggedString4,sfTaggedCause8)=>sfTaggedFailureParameter(sfTaggedCause8,`${(sfTaggedString4(sfTaggedCause8))}`,"string"))(String,error))))})
     }
   }
 
@@ -719,7 +723,7 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
               clearChunkTexts(unfinished.id!)
               clearUnfinished()
             } catch (error) {
-              toast.error({render:renderSfFeedback(((sfFeedbackP010)=>new SfFeedbackText("/source_9cf04128717455c1c9c6fcca",`放弃任务失败：${sfFeedbackP010}`,{p0:sfFeedbackP010}))(`${(error instanceof Error ? error.message : String(error))}`))})
+              toast.error({render:renderSfFeedback(((sfFeedbackP010)=>new SfFeedbackText("/source_9cf04128717455c1c9c6fcca",`放弃任务失败：${sfFeedbackP010}`,{p0:sfFeedbackP010}))((error instanceof Error ? ((sfTaggedCause9)=>sfTaggedFailureParameter(sfTaggedCause9,`${(sfTaggedCause9.message)}`))(error) : ((sfTaggedString5,sfTaggedCause10)=>sfTaggedFailureParameter(sfTaggedCause10,`${(sfTaggedString5(sfTaggedCause10))}`,"string"))(String,error))))})
             }
           }}
         />

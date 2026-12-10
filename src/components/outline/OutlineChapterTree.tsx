@@ -1,3 +1,4 @@
+import { renderProjectUiMessage as renderSfNativeFailure, preserveProjectUiMessage as preserveSfNativeFailure } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfFeedbackText } from "../../i18n/project-copy-value"
 import { renderProjectUiMessage as renderSfFeedback } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
@@ -242,7 +243,7 @@ export function OutlineStoryBlockSection({
         onDrop={event => { if (dropToBlockEnd) void dropToBlockEnd.onDrop(event) }}
         className="flex items-center gap-2 px-3 py-2 bg-bg-elevated"
       >
-        <button onClick={() => { void flushPendingEditsV1().then(() => setExpanded(!expanded)).catch(cause => toast.error(cause instanceof Error ? cause.message : {render:renderSfFeedback(new SfFeedbackText("/source_11ccbd901c725a192a64dc41",'故事块草稿未保存。'))})) }} className="text-text-muted hover:text-text-primary">
+        <button onClick={() => { void flushPendingEditsV1().then(() => setExpanded(!expanded)).catch(cause => toast.error(cause instanceof Error ? ((sfNativeCause)=>{const sfNativeOriginal=sfNativeCause.message;const sfNativeRetained=preserveSfNativeFailure(sfNativeCause,sfNativeOriginal);return sfNativeRetained===sfNativeOriginal?sfNativeOriginal:{render:renderSfNativeFailure(sfNativeRetained)}})(cause) : {render:renderSfFeedback(new SfFeedbackText("/source_11ccbd901c725a192a64dc41",'故事块草稿未保存。'))})) }} className="text-text-muted hover:text-text-primary">
           {expanded ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
         </button>
         <LayoutList className="w-3.5 h-3.5 text-accent/60" />

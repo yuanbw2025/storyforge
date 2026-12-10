@@ -1,3 +1,4 @@
+import { renderProjectUiMessage as renderSfNativeFailure, preserveProjectUiMessage as preserveSfNativeFailure } from "../../i18n/project-message-state"
 import { useTranslation, getLang } from '../../i18n'
 import { powerTranslator, powerMessage, powerFailureText } from '../../i18n/power-authoring'
 import MasterFailure from '../agent/MasterFailure'
@@ -195,7 +196,7 @@ function CultivationSystemEditor({
 
   const guarded = async (action: () => void | Promise<unknown>) => {
     try { await flushPendingEditsV1(); await action() }
-    catch (cause) { toast.error(cause instanceof Error ? cause.message : String(cause)) }
+    catch (cause) { toast.error(cause instanceof Error ? ((sfNativeCause)=>{const sfNativeOriginal=sfNativeCause.message;const sfNativeRetained=preserveSfNativeFailure(sfNativeCause,sfNativeOriginal);return sfNativeRetained===sfNativeOriginal?sfNativeOriginal:{render:renderSfNativeFailure(sfNativeRetained)}})(cause) : ((sfNativeString,sfNativeCause2)=>{const sfNativeOriginal2=sfNativeString(sfNativeCause2);const sfNativeRetained2=preserveSfNativeFailure(sfNativeCause2,sfNativeOriginal2,"string");return sfNativeRetained2===sfNativeOriginal2?sfNativeOriginal2:{render:renderSfNativeFailure(sfNativeRetained2)}})(String,cause)) }
   }
   const latestGraph = () => {
     const latest = useCultivationStore.getState().systems.find(row => row.id === system.id) ?? system

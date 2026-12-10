@@ -1,3 +1,4 @@
+import { projectUiMessageParameter as sfTaggedFailureParameter } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfFeedbackText } from "../../i18n/project-copy-value"
 import { renderProjectUiMessage as renderSfFeedback } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
@@ -65,7 +66,7 @@ export default function VersionHistoryPanel({ project }: Props) {
       const newProjectId = await restoreSnapshot(id)
       navigate(`/workspace/${newProjectId}`)
     } catch (e) {
-      toast.error({render:renderSfFeedback(((sfFeedbackP02)=>new SfFeedbackText("/source_283a6e42bfd998c2a78e1c7e",`恢复失败：${sfFeedbackP02}`,{p0:sfFeedbackP02}))(`${(e instanceof Error ? e.message : String(e))}`))})
+      toast.error({render:renderSfFeedback(((sfFeedbackP02)=>new SfFeedbackText("/source_283a6e42bfd998c2a78e1c7e",`恢复失败：${sfFeedbackP02}`,{p0:sfFeedbackP02}))((e instanceof Error ? ((sfTaggedCause)=>sfTaggedFailureParameter(sfTaggedCause,`${(sfTaggedCause.message)}`))(e) : ((sfTaggedString,sfTaggedCause2)=>sfTaggedFailureParameter(sfTaggedCause2,`${(sfTaggedString(sfTaggedCause2))}`,"string"))(String,e))))})
     } finally {
       setRestoring(null)
     }

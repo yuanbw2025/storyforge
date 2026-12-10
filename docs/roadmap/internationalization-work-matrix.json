@@ -11234,6 +11234,40 @@
         "deployed": false,
         "released": false
       }
+    },
+    {
+      "id": "error-message-boundaries-integration-20261210",
+      "date": "2026-12-10",
+      "baseCommit": "437021469a44927b63b14a0a773a40d18c4f2563",
+      "status": "integrated-and-focused-checks-passed;full-project-incomplete",
+      "scope": [
+        "7 actual page consumers:16direct native-error branches,8tagged error captures,10nested messages,5Rag stat readers.",
+        "24new resource readers,16keys;master allcells unchanged;unknown authored values/raw errors retained.",
+        "App326508retained cells unchanged;6previously-reviewed idle/CSS availability keys retired;player unchanged."
+      ],
+      "evidence": [
+        {
+          "command": "Actual RagLibraryPanel and production-expression checks",
+          "result": "1UIcase:English shared flow/German switching,data/input/callback preservation.30nested scenarios/150foreign renderings,80direct comparisons;16keys/96six-language reads/80controls pass."
+        },
+        {
+          "command": "Focused source,type,lint and exact style review",
+          "result": "7source hashes match successful App type cache;newtest strict types/changedsource lint pass.15style discriminant tokens reviewed by exact import/argument/hash.7current-source collection checks:newrows/parse/uncollected0. Full snapshot deliberately not refreshed for this small cohort."
+        }
+      ],
+      "proof": "tests/fixtures/i18n/error-message-boundaries-integration-20261210.json",
+      "remaining": [
+        "RagLibraryPanel still omits buildRagLibrary locale and does not consume its verified native presentation; wire existing presentation without rewriting authored Canon or policies.",
+        "Durable completion skippedReasons are currently original strings; their program-generated future messages need serializable presentation identity while original receipts remain unchanged.",
+        "Continue remaining fixed metadata/state/helper/instruction/client/player/media/rule and final all-project acceptance."
+      ],
+      "delivery": {
+        "localBranch": true,
+        "pushed": false,
+        "merged": false,
+        "deployed": false,
+        "released": false
+      }
     }
   ],
   "verificationPolicy": {
@@ -11269,7 +11303,7 @@
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "Master77577rows,6columns complete,missing0. Current full source index:38365technical readers;5347document source proofs;34774raw review occurrences. Latest259readers cover32feedback/dialog pages,data-management fixed text and ownership errors. Whole-project binding and acceptance incomplete;foreignLocalesReady:false.",
+    "translationStatus": "Master77577rows,6columns complete,missing0. Last full source index:38365technical readers;5347document proofs;34774raw review occurrences. Current7file cohort adds24readers,16keys with focused source/type/UI checks; full snapshot not rerun. App54418/player30196keys. Whole-project binding and acceptance incomplete;foreignLocalesReady:false.",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Every literal or encoded Han span must map to a collected record, a structural JSON pointer or a retained source category; one covered fragment cannot exempt its entire line.",
     "remainingInventory": [

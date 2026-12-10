@@ -1,3 +1,8 @@
+import { getLang as getSfStatsLocale } from '../../i18n'
+import { projectUiMessageParameter as sfTaggedFailureParameter } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfNestedFeedbackText, captureProjectCopyParameter as captureSfNestedParameter } from "../../i18n/project-copy-value"
+import { renderProjectUiMessage as renderSfNestedFeedback } from "../../i18n/project-message-state"
+import { renderProjectUiMessage as renderSfNativeFailure, preserveProjectUiMessage as preserveSfNativeFailure } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfFeedbackText } from "../../i18n/project-copy-value"
 import { renderProjectUiMessage as renderSfFeedback } from "../../i18n/project-message-state"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
@@ -134,7 +139,7 @@ const VECTOR_LABELS: Record<RagLibraryEntry['vectorState'], string> = {
       await operation()
       await load()
     } catch (reason) {
-      toast.error(reason instanceof Error ? reason.message : String(reason))
+      toast.error(reason instanceof Error ? ((sfNativeCause)=>{const sfNativeOriginal=sfNativeCause.message;const sfNativeRetained=preserveSfNativeFailure(sfNativeCause,sfNativeOriginal);return sfNativeRetained===sfNativeOriginal?sfNativeOriginal:{render:renderSfNativeFailure(sfNativeRetained)}})(reason) : ((sfNativeString,sfNativeCause2)=>{const sfNativeOriginal2=sfNativeString(sfNativeCause2);const sfNativeRetained2=preserveSfNativeFailure(sfNativeCause2,sfNativeOriginal2,"string");return sfNativeRetained2===sfNativeOriginal2?sfNativeOriginal2:{render:renderSfNativeFailure(sfNativeRetained2)}})(String,reason))
     }
   }
 
@@ -145,11 +150,10 @@ const VECTOR_LABELS: Record<RagLibraryEntry['vectorState'], string> = {
       const summaries = await rebuildProjectNarrativeSummaries({ projectId })
       await load()
       toast.success(
-        `索引已重建：${chunks.chunks} 个正文块，`
-        + `${summaries.chapterNodes + summaries.volumeNodes + summaries.bookNodes} 个叙事摘要。`,
+        {render:renderSfNestedFeedback(((sfNestedP0,sfNestedP1)=>new SfNestedFeedbackText("/source_689d7be347a135fb5c512053",`索引已重建：${sfNestedP0} 个正文块，${sfNestedP1} 个叙事摘要。`,{p0:sfNestedP0,p1:sfNestedP1}))(captureSfNestedParameter(chunks.chunks),captureSfNestedParameter(summaries.chapterNodes + summaries.volumeNodes + summaries.bookNodes)))},
       )
     } catch (reason) {
-      toast.error({render:renderSfFeedback(((sfFeedbackP0)=>new SfFeedbackText("/source_f3a9325405acad62d3feeacd",`重建失败：${sfFeedbackP0}`,{p0:sfFeedbackP0}))(`${(reason instanceof Error ? reason.message : String(reason))}`))})
+      toast.error({render:renderSfFeedback(((sfFeedbackP0)=>new SfFeedbackText("/source_f3a9325405acad62d3feeacd",`重建失败：${sfFeedbackP0}`,{p0:sfFeedbackP0}))((reason instanceof Error ? ((sfTaggedCause)=>sfTaggedFailureParameter(sfTaggedCause,`${(sfTaggedCause.message)}`))(reason) : ((sfTaggedString,sfTaggedCause2)=>sfTaggedFailureParameter(sfTaggedCause2,`${(sfTaggedString(sfTaggedCause2))}`,"string"))(String,reason))))})
     } finally {
       setBusy(null)
     }
@@ -169,7 +173,7 @@ const VECTOR_LABELS: Record<RagLibraryEntry['vectorState'], string> = {
       await load()
       toast.success({render:renderSfFeedback(((sfFeedbackP02,sfFeedbackP1)=>new SfFeedbackText("/source_cd2b63e766da4d70c2e4239d",`已删除 ${sfFeedbackP02} 个检索块和 ${sfFeedbackP1} 个派生摘要；Canon 未改动。`,{p0:sfFeedbackP02,p1:sfFeedbackP1}))(`${(cleared.chunks)}`,`${(cleared.summaries)}`))})
     } catch (reason) {
-      toast.error({render:renderSfFeedback(((sfFeedbackP03)=>new SfFeedbackText("/source_9619d77cba3487e75b5cd343",`删除失败：${sfFeedbackP03}`,{p0:sfFeedbackP03}))(`${(reason instanceof Error ? reason.message : String(reason))}`))})
+      toast.error({render:renderSfFeedback(((sfFeedbackP03)=>new SfFeedbackText("/source_9619d77cba3487e75b5cd343",`删除失败：${sfFeedbackP03}`,{p0:sfFeedbackP03}))((reason instanceof Error ? ((sfTaggedCause3)=>sfTaggedFailureParameter(sfTaggedCause3,`${(sfTaggedCause3.message)}`))(reason) : ((sfTaggedString2,sfTaggedCause4)=>sfTaggedFailureParameter(sfTaggedCause4,`${(sfTaggedString2(sfTaggedCause4))}`,"string"))(String,reason))))})
     } finally {
       setBusy(null)
     }
@@ -205,12 +209,12 @@ const VECTOR_LABELS: Record<RagLibraryEntry['vectorState'], string> = {
 
         <section className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {[
-            ['可见记录', stats.documents.toLocaleString()],
-            ['可见字段', `${stats.enabled}/${stats.fields}`],
-            ['启用内容估算', `${stats.tokens.toLocaleString()} tokens`],
-            ['章节检索块', stats.totalChunks.toLocaleString()],
-          ].map(([label, value]) => (
-            <div key={label} className="rounded-lg border border-border bg-bg-surface p-3">
+            ["documents", sfProjectCopy.text("/source_6c23a1c33f3562d095fc78bf"), stats.documents.toLocaleString(getSfStatsLocale())],
+            ["fields", sfProjectCopy.text("/source_181377d98edf6e9d6f0da0fd"), `${stats.enabled}/${stats.fields}`],
+            ["tokens", sfProjectCopy.text("/source_9b4e9bdc7fb1965bcd698e67"), sfProjectCopy.text("/source_61356a1259984590cf5a9f45",{p0:stats.tokens.toLocaleString(getSfStatsLocale())})],
+            ["chunks", sfProjectCopy.text("/source_1236da95d5037272a3882b3e"), stats.totalChunks.toLocaleString(getSfStatsLocale())],
+          ].map(([id, label, value]) => (
+            <div key={id} className="rounded-lg border border-border bg-bg-surface p-3">
               <p className="text-[10px] text-text-muted">{label}</p>
               <p className="mt-1 text-sm font-medium text-text-primary">{value}</p>
             </div>

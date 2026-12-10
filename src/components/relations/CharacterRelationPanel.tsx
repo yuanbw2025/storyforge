@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfNestedFeedbackText } from "../../i18n/project-copy-value"
+import { renderProjectUiMessage as renderSfNestedFeedback, projectUiMessageParameter as sfNestedErrorParameter } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfFeedbackText } from "../../i18n/project-copy-value"
 import { renderProjectUiMessage as renderSfFeedback } from "../../i18n/project-message-state"
 import {getProjectCopy as getSfHelperCopy2} from "../../i18n/project-copy-browser"
@@ -211,7 +213,7 @@ function ScopedCharacterRelationPanel({ project, worldGroupId, initialRelationId
       ])
       toast.success({render:renderSfFeedback(((sfFeedbackP0,sfFeedbackP1)=>new SfFeedbackText("/source_ff7af608a28516a288dd55ab",`已导入 ${sfFeedbackP0} 条关系并完成终验；回执 ${sfFeedbackP1}。`,{p0:sfFeedbackP0,p1:sfFeedbackP1}))(`${(result.written)}`,`${(result.receiptHash.slice(0, 12))}`))})
     } catch (err) {
-      toast.error(`导入关系失败：${err instanceof Error ? err.message : '未知错误'}`)
+      toast.error({render:renderSfNestedFeedback(((sfNestedP0)=>new SfNestedFeedbackText("/source_e83a322bce613ddadc008130",`导入关系失败：${sfNestedP0}`,{p0:sfNestedP0}))((err instanceof Error ? ((sfNestedCause)=>sfNestedErrorParameter(sfNestedCause,`${(sfNestedCause.message)}`))(err) : new SfNestedFeedbackText("/source_13a46616e16fe5e684349b20",`未知错误`))))})
       return
     }
     setShowExtractPanel(false)
@@ -250,7 +252,7 @@ function ScopedCharacterRelationPanel({ project, worldGroupId, initialRelationId
       await addRelation(relation, workspaceScope)
       toast.success({render:renderSfFeedback(new SfFeedbackText("/source_d836b16c8641658316122b24",'关系已保存。'))})
     } catch (err) {
-      toast.error(`保存关系失败：${err instanceof Error ? err.message : '未知错误'}`)
+      toast.error({render:renderSfNestedFeedback(((sfNestedP02)=>new SfNestedFeedbackText("/source_9c4f09ba6639c19759380809",`保存关系失败：${sfNestedP02}`,{p0:sfNestedP02}))((err instanceof Error ? ((sfNestedCause2)=>sfNestedErrorParameter(sfNestedCause2,`${(sfNestedCause2.message)}`))(err) : new SfNestedFeedbackText("/source_13a46616e16fe5e684349b20",`未知错误`))))})
     }
   }
 
@@ -272,7 +274,7 @@ function ScopedCharacterRelationPanel({ project, worldGroupId, initialRelationId
       }, 1600)
       if (options.notify) toast.success({render:renderSfFeedback(new SfFeedbackText("/source_d836b16c8641658316122b24",'关系已保存。'))})
     } catch (err) {
-      toast.error(`保存关系失败：${err instanceof Error ? err.message : '未知错误'}`)
+      toast.error({render:renderSfNestedFeedback(((sfNestedP03)=>new SfNestedFeedbackText("/source_9c4f09ba6639c19759380809",`保存关系失败：${sfNestedP03}`,{p0:sfNestedP03}))((err instanceof Error ? ((sfNestedCause3)=>sfNestedErrorParameter(sfNestedCause3,`${(sfNestedCause3.message)}`))(err) : new SfNestedFeedbackText("/source_13a46616e16fe5e684349b20",`未知错误`))))})
     } finally {
       if (request === metadataRequest.current) setSavingId(null)
     }
@@ -283,7 +285,7 @@ function ScopedCharacterRelationPanel({ project, worldGroupId, initialRelationId
       await deleteRelation(id)
       toast.success({render:renderSfFeedback(new SfFeedbackText("/source_0bf0cd802b69861f87388b81",'关系已删除。'))})
     } catch (err) {
-      toast.error(`删除关系失败：${err instanceof Error ? err.message : '未知错误'}`)
+      toast.error({render:renderSfNestedFeedback(((sfNestedP04)=>new SfNestedFeedbackText("/source_5fedf9bc1c0eacfbb5aa968c",`删除关系失败：${sfNestedP04}`,{p0:sfNestedP04}))((err instanceof Error ? ((sfNestedCause4)=>sfNestedErrorParameter(sfNestedCause4,`${(sfNestedCause4.message)}`))(err) : new SfNestedFeedbackText("/source_13a46616e16fe5e684349b20",`未知错误`))))})
     }
   }
 

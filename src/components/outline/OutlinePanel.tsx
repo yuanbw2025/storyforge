@@ -1,3 +1,6 @@
+import { ProjectCopyText as SfNestedFeedbackText, captureProjectCopyParameter as captureSfNestedParameter } from "../../i18n/project-copy-value"
+import { renderProjectUiMessage as renderSfNestedFeedback } from "../../i18n/project-message-state"
+import { renderProjectUiMessage as renderSfNativeFailure, preserveProjectUiMessage as preserveSfNativeFailure } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfFeedbackText } from "../../i18n/project-copy-value"
 import { renderProjectUiMessage as renderSfFeedback } from "../../i18n/project-message-state"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -313,7 +316,7 @@ export default function OutlinePanel({ project, onOpenChapter, onOpenDetailedOut
       await chunkedGen.adopt()
       await loadAll(project.id!)
       toast.success({render:renderSfFeedback(new SfFeedbackText("/source_3cc79eca2e93345c821ade4a",'精细章纲已采纳并保存'))})
-    } catch (error) { toast.error(error instanceof Error ? error.message : String(error)) }
+    } catch (error) { toast.error(error instanceof Error ? ((sfNativeCause)=>{const sfNativeOriginal=sfNativeCause.message;const sfNativeRetained=preserveSfNativeFailure(sfNativeCause,sfNativeOriginal);return sfNativeRetained===sfNativeOriginal?sfNativeOriginal:{render:renderSfNativeFailure(sfNativeRetained)}})(error) : ((sfNativeString,sfNativeCause2)=>{const sfNativeOriginal2=sfNativeString(sfNativeCause2);const sfNativeRetained2=preserveSfNativeFailure(sfNativeCause2,sfNativeOriginal2,"string");return sfNativeRetained2===sfNativeOriginal2?sfNativeOriginal2:{render:renderSfNativeFailure(sfNativeRetained2)}})(String,error)) }
   }
 
   // ── 采纳预览 + 确认 ──
@@ -400,9 +403,9 @@ export default function OutlinePanel({ project, onOpenChapter, onOpenDetailedOut
     if (result.firstId) setSelectedVolId(result.firstId)
     // FB-10:不再静默——全跳过/部分跳过都明确告知用户原因
     if ((result.writtenCount ?? 0) === 0) {
-      toast.error(`未写入任何卷。原因：${result.skippedReasons?.join('；') || '与已有卷标题重复'}。`)
+      toast.error({render:renderSfNestedFeedback(((sfNestedP0)=>new SfNestedFeedbackText("/source_d45d28c163ced6a213db4364",`未写入任何卷。原因：${sfNestedP0}。`,{p0:sfNestedP0}))(((sfNestedValue)=>sfNestedValue?captureSfNestedParameter(sfNestedValue):new SfNestedFeedbackText("/source_8251f9fa187925d7f6f27572",`与已有卷标题重复`))(result.skippedReasons?.join('；'))))})
     } else if ((result.writtenCount ?? 0) < previewVolumes.length) {
-      toast.info(`已写入 ${result.writtenCount ?? 0} 个卷，另有 ${previewVolumes.length - (result.writtenCount ?? 0)} 个被跳过（${result.skippedReasons?.join('；') || '标题重复'}）。`)
+      toast.info({render:renderSfNestedFeedback(((sfNestedP02,sfNestedP1,sfNestedP2)=>new SfNestedFeedbackText("/source_4ddea29e68a5cfb7c7838f0b",`已写入 ${sfNestedP02} 个卷，另有 ${sfNestedP1} 个被跳过（${sfNestedP2}）。`,{p0:sfNestedP02,p1:sfNestedP1,p2:sfNestedP2}))(((sfNestedValue2)=>sfNestedValue2!==null&&sfNestedValue2!==undefined?captureSfNestedParameter(sfNestedValue2):captureSfNestedParameter(0))(result.writtenCount),captureSfNestedParameter(previewVolumes.length - (result.writtenCount ?? 0)),((sfNestedValue3)=>sfNestedValue3?captureSfNestedParameter(sfNestedValue3):new SfNestedFeedbackText("/source_47328a69ef7de748cb936975",`标题重复`))(result.skippedReasons?.join('；'))))})
     } else {
       toast.success({render:renderSfFeedback(((sfFeedbackP02)=>new SfFeedbackText("/source_21bc361d6d48522acf59931c",`已写入 ${sfFeedbackP02} 个卷并完成终态验证。`,{p0:sfFeedbackP02}))(`${(result.writtenCount ?? previewVolumes.length)}`))})
     }
@@ -463,7 +466,7 @@ export default function OutlinePanel({ project, onOpenChapter, onOpenDetailedOut
     }
     const result = evidence.result ?? {}
     if ((result.writtenCount ?? 0) < previewChapters.length) {
-      toast.info(`已写入 ${result.writtenCount ?? 0} 章，另有 ${previewChapters.length - (result.writtenCount ?? 0)} 章被跳过（${result.skippedReasons?.join('；') || '标题重复'}）。`)
+      toast.info({render:renderSfNestedFeedback(((sfNestedP03,sfNestedP12,sfNestedP22)=>new SfNestedFeedbackText("/source_23374e45415a2aa8cce006e2",`已写入 ${sfNestedP03} 章，另有 ${sfNestedP12} 章被跳过（${sfNestedP22}）。`,{p0:sfNestedP03,p1:sfNestedP12,p2:sfNestedP22}))(((sfNestedValue4)=>sfNestedValue4!==null&&sfNestedValue4!==undefined?captureSfNestedParameter(sfNestedValue4):captureSfNestedParameter(0))(result.writtenCount),captureSfNestedParameter(previewChapters.length - (result.writtenCount ?? 0)),((sfNestedValue5)=>sfNestedValue5?captureSfNestedParameter(sfNestedValue5):new SfNestedFeedbackText("/source_47328a69ef7de748cb936975",`标题重复`))(result.skippedReasons?.join('；'))))})
     } else {
       toast.success({render:renderSfFeedback(((sfFeedbackP04)=>new SfFeedbackText("/source_aad6272768afc7bc9dce8fb7",`已写入 ${sfFeedbackP04} 章并完成终态验证。`,{p0:sfFeedbackP04}))(`${(result.writtenCount ?? previewChapters.length)}`))})
     }
@@ -574,7 +577,7 @@ export default function OutlinePanel({ project, onOpenChapter, onOpenDetailedOut
       activeChapterDrag={activeChapterDrag}
       getActiveChapterDrag={getActiveChapterDrag}
       onClearActiveChapterDrag={clearActiveChapterDrag}
-      onSelectVolume={id => { void flushPendingEditsV1().then(() => setSelectedVolId(id)).catch(cause => toast.error(cause instanceof Error ? cause.message : {render:renderSfFeedback(new SfFeedbackText("/source_8227924716df94c7eb91c4f7",'保存未完成，已保留当前大纲。'))})) }}
+      onSelectVolume={id => { void flushPendingEditsV1().then(() => setSelectedVolId(id)).catch(cause => toast.error(cause instanceof Error ? ((sfNativeCause3)=>{const sfNativeOriginal3=sfNativeCause3.message;const sfNativeRetained3=preserveSfNativeFailure(sfNativeCause3,sfNativeOriginal3);return sfNativeRetained3===sfNativeOriginal3?sfNativeOriginal3:{render:renderSfNativeFailure(sfNativeRetained3)}})(cause) : {render:renderSfFeedback(new SfFeedbackText("/source_8227924716df94c7eb91c4f7",'保存未完成，已保留当前大纲。'))})) }}
       onAddVolume={() => { void handleAddVolume() }}
       onGenerateVolumes={handleAIVolumes}
       onGenerateAllChapters={() => { void batch.generate() }}
