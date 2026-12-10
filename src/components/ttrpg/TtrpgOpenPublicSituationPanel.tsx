@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfOpenMessageText } from "../../i18n/project-copy-value"
+import { useProjectMessageState as useSfOpenMessageState, type ProjectUiMessage as SfOpenMessageValue } from "../../i18n/project-message-state"
 import {ProjectCopyText as SfFeedbackText} from "../../i18n/project-copy-value"
 import {getProjectCopy as getSfInitialCopy} from "../../i18n/project-copy-browser"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
@@ -24,7 +26,7 @@ export default function TtrpgOpenPublicSituationPanel(props: { input: TtrpgOpenS
   const sfProjectCopy = useSfProjectCopy()
 
   const config = useAIConfigStore(s => s.config), [page, setPage] = useState<Desk>(null)
-  const [error, setError] = useSfProjectMessageState(''), [readError, setReadError] = useState(''), [notice, setNotice] = useSfProjectMessageState(''), [expanded, setExpanded] = useState(false)
+  const [error, setError] = useSfProjectMessageState(''), [readError, setReadError] = useSfOpenMessageState(''), [notice, setNotice] = useSfProjectMessageState(''), [expanded, setExpanded] = useState(false)
   const [draft, setDraft] = useState(() => getSfInitialCopy().text("/source_bd4c4fa4a877b8538ab82608")), [cost, setCost] = useState('0.10')
   const [shared, setShared] = useState(false), [delegated, setDelegated] = useState(false), [sending, setSending] = useState(false)
   const [includeRuntimeEntities, setIncludeRuntimeEntities] = useState(false)
@@ -34,13 +36,13 @@ export default function TtrpgOpenPublicSituationPanel(props: { input: TtrpgOpenS
   const load = useCallback(async () => {
     const token = ++revision.current
     try { const next = await readTtrpgOpenPublicSituationDeskV1(input()); if (live.current && token === revision.current) { setPage(next); setReadError('') } }
-    catch { if (live.current && token === revision.current) { setPage(null); setReadError('当前无法读取共同局势进度，请重新读取。') } }
-  }, [input])
+    catch { if (live.current && token === revision.current) { setPage(null); setReadError(new SfOpenMessageText("/source_9a10c8d648859555441c4580",'当前无法读取共同局势进度，请重新读取。')) } }
+  }, [input, setReadError])
   useEffect(() => { live.current = true; return () => { live.current = false; revision.current += 1; controller.current?.abort() } }, [input])
   useEffect(() => { void load(); return () => { revision.current += 1 } }, [load, props.sequence])
   useEffect(() => { setShared(false); setDelegated(false) }, [input, draft, cost, config, includeRuntimeEntities])
   useEffect(() => { setIncludeRuntimeEntities(false) }, [input])
-  const act = (job: () => Promise<string | void>, success?: string) => props.perform(async () => {
+  const act = (job: () => Promise<string | void>, success?: SfOpenMessageValue) => props.perform(async () => {
     setError(''); setNotice('')
     try { const result = await job(); if (live.current) setNotice(result ?? success ?? new SfFeedbackText("/source_d79c115284fb0dc061668511", '进度已更新。')) }
     catch (cause) { if (live.current) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : new SfProjectCopyText("/source_f58560e4c9c3dd077ba3a718", '本次操作尚未完成，请保留原记录。'))) }
@@ -84,17 +86,17 @@ export default function TtrpgOpenPublicSituationPanel(props: { input: TtrpgOpenS
     {page?.request?.local && page.currentWindow && ['authorized', 'prepared'].includes(page.request.status) && <aside><p><SfProjectMessage id="/source_e61129c7be59c74d6c0ce1c7" /></p>
       <button disabled={props.busy} onClick={() => void send(true)}><SfProjectMessage id="/source_d7c0e6e5fbcfa7456e072a75" /></button></aside>}
     {page?.request?.status === 'dispatched' && <p role="status"><SfProjectMessage id="/source_9a71b49f789b313b5e5c7eec" /></p>}
-    {!sending && page?.request?.responseRecovery === 'saved-response' && <button disabled={props.busy} onClick={() => void act(async () => { await repairTtrpgOpenPublicSituationDeskResponseV1(input()) }, '已恢复原回答回执，未再次请求模型。')}><SfProjectMessage id="/source_9d37465ece0a41ae48e7d221" /></button>}
+    {!sending && page?.request?.responseRecovery === 'saved-response' && <button disabled={props.busy} onClick={() => void act(async () => { await repairTtrpgOpenPublicSituationDeskResponseV1(input()) }, new SfOpenMessageText("/source_603c68c9f36bea79f2a7e0ab",'已恢复原回答回执，未再次请求模型。'))}><SfProjectMessage id="/source_9d37465ece0a41ae48e7d221" /></button>}
     {!sending && page?.request?.responseRecovery === 'unobserved' && <aside><p><SfProjectMessage id="/source_5568a44fb3a6176cb14623fa" /></p>
-      <button disabled={props.busy} onClick={() => void act(async () => { await abandonTtrpgOpenPublicSituationDeskWaitV1({ ...input(), decision: 'abandon-wait-as-unknown' }) }, '已结束等待，原结果与费用仍按未知保留。')}><SfProjectMessage id="/source_c938df0686584be78b019a0e" /></button></aside>}
+      <button disabled={props.busy} onClick={() => void act(async () => { await abandonTtrpgOpenPublicSituationDeskWaitV1({ ...input(), decision: 'abandon-wait-as-unknown' }) }, new SfOpenMessageText("/source_e7fc07637c1e9421dc652d6f",'已结束等待，原结果与费用仍按未知保留。'))}><SfProjectMessage id="/source_c938df0686584be78b019a0e" /></button></aside>}
     {page?.request?.status === 'unknown' && <p><SfProjectMessage id="/source_10b8753e7840b6613b9f2b41" /></p>}
     {page?.request?.status === 'failed' && <p><SfProjectMessage id="/source_a06904290dfc66d68d0863c0" /></p>}
     {page?.summary && !page.adopted && <p role="status"><SfProjectMessage id="/source_414adaf8d225e01560485b27" params={{p0: (['ready', 'usable-with-warnings'].includes(page.summary.status) ? getSfHelperCopy().text("/source_daa521c6db474877ef55c2af") : getSfHelperCopy().text("/source_65ac5d599747062d708cbe86"))}} /></p>}
     {page?.request?.local && page.request.status === 'succeeded' && page.currentWindow && !page.summary && <button disabled={props.busy} onClick={() => void act(async () => { await finalizeTtrpgOpenPublicSituationDeskV1(input()) })}><SfProjectMessage id="/source_a0c5e5f9679e43ee7433a696" /></button>}
-    {(page?.canFinalize || page?.receiptPending) && <button disabled={props.busy} onClick={() => void act(async () => { await finalizeTtrpgOpenPublicSituationDeskV1(input()) }, '已完成原候选采用与回执，未再次请求模型。')}>{page.receiptPending ? <SfProjectMessage2 id="/source_1d7cf6baa1ebfd43f4ba843c" /> : <SfProjectMessage2 id="/source_ce14f856f04d4a2c4415b823" />}</button>}
+    {(page?.canFinalize || page?.receiptPending) && <button disabled={props.busy} onClick={() => void act(async () => { await finalizeTtrpgOpenPublicSituationDeskV1(input()) }, new SfOpenMessageText("/source_3f098156caee7bcdcb931fc9",'已完成原候选采用与回执，未再次请求模型。'))}>{page.receiptPending ? <SfProjectMessage2 id="/source_1d7cf6baa1ebfd43f4ba843c" /> : <SfProjectMessage2 id="/source_ce14f856f04d4a2c4415b823" />}</button>}
     {page?.adopted && <p role="status"><SfProjectMessage id="/source_764f4690aef27da151c8c66a" /></p>}
-    {page?.currentWindow && <button disabled={props.busy || page.request?.status === 'dispatched'} onClick={() => void act(async () => { await finishTtrpgOpenPublicSituationDeskV1(input()) }, '本次共同请求已结束，已保存定义和原记录保留。')}>{page.adopted ? <SfProjectMessage2 id="/source_f4fd67de7cfdf3866e56fea0" /> : <SfProjectMessage2 id="/source_475e1801a7ffe0c20ce09711" />}</button>}
-    {page?.stopRepairs.map(epochKey => <button key={epochKey} disabled={props.busy} onClick={() => void act(async () => { await reconcileTtrpgOpenStoppedPublicSituationV1({ ...input(), epochKey }) }, '原共同请求结束记录已补齐。')}><SfProjectMessage id="/source_fd3a070744f21833e1a01ca0" /></button>)}
+    {page?.currentWindow && <button disabled={props.busy || page.request?.status === 'dispatched'} onClick={() => void act(async () => { await finishTtrpgOpenPublicSituationDeskV1(input()) }, new SfOpenMessageText("/source_82bb488a0806359c194325fa",'本次共同请求已结束，已保存定义和原记录保留。'))}>{page.adopted ? <SfProjectMessage2 id="/source_f4fd67de7cfdf3866e56fea0" /> : <SfProjectMessage2 id="/source_475e1801a7ffe0c20ce09711" />}</button>}
+    {page?.stopRepairs.map(epochKey => <button key={epochKey} disabled={props.busy} onClick={() => void act(async () => { await reconcileTtrpgOpenStoppedPublicSituationV1({ ...input(), epochKey }) }, new SfOpenMessageText("/source_f34b82762b65c2f109580d70",'原共同请求结束记录已补齐。'))}><SfProjectMessage id="/source_fd3a070744f21833e1a01ca0" /></button>)}
     {Boolean(page?.accepted.length) && <section aria-label={sfProjectCopy.text("/source_2908e871f2f5058d538cc602")}><h3><SfProjectMessage id="/source_2908e871f2f5058d538cc602" /></h3>{page!.accepted.map(r => <article key={r.templateKey}><p>{r.title} · {{ active: sfDisplayCopy.text("/source_e2c6c51d09a9d2b4fa9e0414"), queued: sfDisplayCopy.text("/source_a855fd34bbcc0e58ce8a29a0"), saved: sfDisplayCopy.text("/source_db03f2bc1ce17ae63655189b") }[r.status]}</p>
       <button disabled={props.busy || !page!.canEnable || r.status !== 'saved'} onClick={() => void act(async () => {
         const event = await enableTtrpgOpenPublicSituationDeskV1({ ...input(), templateKey: r.templateKey, submissionKey: crypto.randomUUID() })

@@ -14,7 +14,7 @@ import { readTtrpgOpenSettledViewV1 } from '../../lib/ttrpg/open-read-conflict'
 import { readTtrpgOpenCommonOracleDeskV1 as read, requestTtrpgOpenCommonOracleDeskV1 as requestCandidate,
   resumeTtrpgOpenCommonOracleDeskV1 as resume, reviewTtrpgOpenCommonOracleDeskV1 as review, repairTtrpgOpenCommonOracleDeskV1 as repair,
   finishTtrpgOpenCommonOracleDeskV1 as finish, closeTtrpgOpenCommonOracleDeskV1 as close, archiveTtrpgOpenCommonOracleDeskV1 as archive } from '../../lib/ttrpg/open-common-oracle-desk'
-import { TTRPG_FACT_AUDIENCE_LABELS_V1 as audiences } from '../../lib/ttrpg/open-fact-desk-contract'
+import { getTtrpgFactLabels } from '../../i18n/ttrpg-fact-labels'
 
 type Page = Awaited<ReturnType<typeof read>>
 type Review = Parameters<typeof review>[0]
@@ -27,6 +27,7 @@ const statuses = { authorized: sfDisplayCopy.text("/source_e4423e7b75968f3c218d4
   const sfProjectCopy2 = useSfProjectCopy2()
 
   const sfProjectCopy = useSfProjectCopy()
+  const { audiences } = getTtrpgFactLabels()
 
   const { sessionId, viewerKey, scope: { projectId, worldId, workId } } = props.input
   const config = useAIConfigStore(state => state.config), owner = `${projectId}:${worldId}:${workId}:${sessionId}:${viewerKey}`

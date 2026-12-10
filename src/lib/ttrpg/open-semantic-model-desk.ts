@@ -1,3 +1,5 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
+import { attachTtrpgFactDeskPresentation, ttrpgFactPredicateCopy, ttrpgFactScalarCopy, ttrpgFactReferenceCopy } from '../../i18n/ttrpg-fact-copy'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
 /** Current human-GM adapter. Reading never sends, starts a window, confirms facts or repairs a receipt. */
@@ -134,15 +136,22 @@ async function readModelDesk(input: Input & { requestKey?: string }, purpose: Pu
     modelIdentity = { provider: p.text(model.provider, 'original provider', 64), model: p.text(model.model, 'original model', 200) }
   }
   let unavailable = ''
+  let unavailableCopy: Error | ProjectCopyText | null = null
   try {
     if (!content.campaign.runtimePolicy.enabled) throw new SfProjectCopyError("/source_66f9303b9591c9ae984d2702", '冻结作品尚未启用模型咨询。')
     assertTtrpgOpenOracleRuntimeEpochAuthorityV1(runtime, input.viewerKey)
     if (purpose === 'oracle') assertTtrpgOpenOracleInterpretationSlotV1(runtime, run.worldTime.worldTurn)
     else assertTtrpgOpenSupportSlotV1(runtime, run.worldTime.worldTurn)
     if (epoch) throw new SfProjectCopyError("/source_1745206be5a7375481b0d64d", '请先处理并结束原咨询、行动或拟定窗口。')
-  } catch (error) { unavailable = error instanceof Error ? error.message : '当前不能发起模型事实咨询。' }
+  } catch (error) {
+    unavailable = error instanceof Error ? error.message : '当前不能发起模型事实咨询。'
+    unavailableCopy = error instanceof Error ? error : new ProjectCopyText("/source_2993c39f67dd3b5ef2a4eb8f",'当前不能发起模型事实咨询。')
+  }
   const { catalog, unavailableSources } = unavailable ? { catalog: [] as CatalogRow[], unavailableSources: 0 } : await sources(loaded, purpose, name)
-  if (!catalog.length && !unavailable) unavailable = purpose === 'oracle' ? '原咨询没有符合本次范围的已创建对象；可先使用人工事实面板。' : '没有可在当前准确范围内整理的已接受实例解释；原决定保持。'
+  if (!catalog.length && !unavailable) {
+    unavailableCopy = purpose === 'oracle' ? new ProjectCopyText("/source_ccf64f1677a660fdc0c335b4",'原咨询没有符合本次范围的已创建对象；可先使用人工事实面板。') : new ProjectCopyText("/source_3687750c7ce9e551549c76ac",'没有可在当前准确范围内整理的已接受实例解释；原决定保持。')
+    unavailable = unavailableCopy.original
+  }
   const budget = epoch ? ttrpgOpenCallBudgetV1(epoch, run.coordination.calls) : null
   const originalCalls = epoch && run.coordination.calls.filter(row => row.authorizationEpochKey === epoch.epochKey)
   const reviewedTerminal = Boolean(committed && snapshot && (review?.interpretationDecision === 'reject' ? snapshot.projection.state === 'failed' : snapshot.projection.state === 'completed'))
@@ -152,15 +161,21 @@ async function readModelDesk(input: Input & { requestKey?: string }, purpose: Pu
     const entry = run.factLedger?.entries.find(row => row.fact.factKey === key), frozen = content.campaign.frozenWorldPredicateIndex.entries.find(row => row.factKey === key)
     return entry?.fact.detail ?? (frozen ? name(frozen.subjectRef) + ' · ' + TTRPG_FACT_PREDICATE_LABELS_V1[frozen.predicateKey] + '：' + ttrpgOpenFactScalarLabelV1(frozen.canonicalValue) : '原实际来源')
   }
+  const nameCopy = (key: string) => key === 'gm' ? new ProjectCopyText("/source_1561e3b8c8fd136785b0c1a3","主持") : loaded.state.entities[key]?.name ?? new ProjectCopyText("/source_3423fd54aebe768c61583c8e","原已授权对象")
+  const sourceCopy = (key: string) => {
+    const entry = run.factLedger?.entries.find(row => row.fact.factKey === key), frozen = content.campaign.frozenWorldPredicateIndex.entries.find(row => row.factKey === key)
+    return entry?.fact.detail ?? (frozen ? ttrpgFactReferenceCopy(nameCopy(frozen.subjectRef), frozen.predicateKey, frozen.canonicalValue) : new ProjectCopyText("/source_c160eef18c565bca6adab153",'原实际来源'))
+  }
+  const oracleQuestion = call ? (purpose === 'oracle' ? run : sourceRun(runtime, call.supportSlot!.sourceRef))?.oracleReceipts?.find(row => stable(row.sourceRef) === stable(scopeOf(call, purpose)!.oracleSourceRef))?.resolution.outcome.question : undefined
   await loaded.assertCurrent()
-  return { ...(purpose === 'normalization' ? { unavailableSources } : {}), sequence: loaded.state.lastSequence, catalog, canRequest: !unavailable && catalog.length > 0, unavailable,
+  const view = { ...(purpose === 'normalization' ? { unavailableSources } : {}), sequence: loaded.state.lastSequence, catalog, canRequest: !unavailable && catalog.length > 0, unavailable,
     maximumCostUsd: frozenTtrpgOpenEpochBudgetV1(content.campaign).maximumCostUsd,
     closeWindowEpochKey: closeWindow ? epoch.epochKey : null,
     requests: own.map(row => ({ requestKey: row.requestKey, status: row.status, audience: scopeOf(row, purpose)!.audience })),
     request: call ? { requestKey: call.requestKey, status: call.status, local: Boolean(read), modelIdentity, currentWindow, observed, committed, committedHash,
       ...(acceptedSource ? { source: { interpretation: acceptedSource.interpretation, discarded: discardedDecisions(acceptedSource),
         audience: acceptedSource.audience, recipients: call.supportSlot!.runtimeReferencePolicy!.recipientActorKeys.map(name) } } : {}),
-      oracle: (purpose === 'oracle' ? run : sourceRun(runtime, call.supportSlot!.sourceRef))?.oracleReceipts?.find(row => stable(row.sourceRef) === stable(scopeOf(call, purpose)!.oracleSourceRef))?.resolution.outcome.question ?? '原已保存咨询',
+      oracle: oracleQuestion ?? '原已保存咨询',
       canResume: Boolean(read && active && currentWindow && modelConsent && running && call.status === 'prepared'),
       canReview: Boolean(read && active && currentWindow && modelConsent && running && fresh && !committed && candidate?.facts !== null && candidate?.interpretation
         && ['ready', 'usable-with-warnings'].includes(candidate.artifact.status) && !budget?.pending && !budget?.blockedByUnknown),
@@ -175,6 +190,14 @@ async function readModelDesk(input: Input & { requestKey?: string }, purpose: Pu
           supersedes: row.supersedes ? sourceLabel(row.supersedes) : null, supersedeReason: row.supersedeReason })) ?? null } : null,
       review: review ? { interpretationDecision: review.interpretationDecision, interpretationReason: review.interpretationReason, choices: review.choices,
         adoptedCount: review.adoptedFactKeys.length } : null } : null }
+  return attachTtrpgFactDeskPresentation(view, {
+    unavailable: unavailableCopy,
+    request: call ? {
+      oracle: oracleQuestion ?? new ProjectCopyText("/source_0b45b2ef8c7cf7a0a7470f2c",'原已保存咨询'),
+      facts: candidate?.facts?.map(row => ({ predicate: ttrpgFactPredicateCopy(row.predicateKey), value: ttrpgFactScalarCopy(row.canonicalValue),
+        sources: row.sourceFactRefs.map(sourceCopy), supersedes: row.supersedes ? sourceCopy(row.supersedes) : null })) ?? null,
+    } : null,
+  })
 }
 async function original(input: Input & { requestKey: string }, purpose: Purpose) {
   const page = await readModelDesk(input, purpose), request = page?.request

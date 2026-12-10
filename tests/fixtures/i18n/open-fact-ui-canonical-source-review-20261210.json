@@ -1,0 +1,621 @@
+{
+  "schema": "storyforge.i18n.canonical-copy-source-review.v1",
+  "baseCommit": "a6973004e0b49f874de934e743e6b492a6b72929",
+  "scope": "Only exact compiled canonical diagnostics and their native resource producers; no author text, permissions, machine values or new language exemption.",
+  "records": [
+    {
+      "file": "src/i18n/ttrpg-fact-copy.ts",
+      "contentHash": "b86d1a86a3f8dd948f1bc93a4932c3b1dceb8debd61506fa88db43dc76169b54",
+      "literalHash": "9ab8b5dd3c9df866756d2b8687015ffdb319408c28179b383414a210a93dded9",
+      "count": 1,
+      "addedCount": 1,
+      "roles": [
+        {
+          "start": 382,
+          "end": 387,
+          "line": 6,
+          "role": "native-reader-canonical-diagnostic",
+          "key": "/source_9ab8b5dd3c9df866756d2b86"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/ttrpg-fact-copy.ts",
+      "contentHash": "b86d1a86a3f8dd948f1bc93a4932c3b1dceb8debd61506fa88db43dc76169b54",
+      "literalHash": "237ee2bfd4076bf61d7a0c4d5afe369f4b18f8bb2922ee5f85a0a37099202f20",
+      "count": 1,
+      "addedCount": 1,
+      "roles": [
+        {
+          "start": 465,
+          "end": 471,
+          "line": 7,
+          "role": "native-reader-canonical-diagnostic",
+          "key": "/source_237ee2bfd4076bf61d7a0c4d"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/ttrpg-fact-copy.ts",
+      "contentHash": "b86d1a86a3f8dd948f1bc93a4932c3b1dceb8debd61506fa88db43dc76169b54",
+      "literalHash": "568d56ef9f4da44592f26d6fd32a88bcc78aa9b87b4a222436d94572113874d0",
+      "count": 1,
+      "addedCount": 1,
+      "roles": [
+        {
+          "start": 547,
+          "end": 553,
+          "line": 8,
+          "role": "native-reader-canonical-diagnostic",
+          "key": "/source_568d56ef9f4da44592f26d6f"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/ttrpg-fact-copy.ts",
+      "contentHash": "b86d1a86a3f8dd948f1bc93a4932c3b1dceb8debd61506fa88db43dc76169b54",
+      "literalHash": "7a73baf0ce9abe54e3b5011d479da6736e7668cd61cd07c086b9ec34a97dd604",
+      "count": 1,
+      "addedCount": 1,
+      "roles": [
+        {
+          "start": 630,
+          "end": 634,
+          "line": 9,
+          "role": "native-reader-canonical-diagnostic",
+          "key": "/source_7a73baf0ce9abe54e3b5011d"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/ttrpg-fact-copy.ts",
+      "contentHash": "b86d1a86a3f8dd948f1bc93a4932c3b1dceb8debd61506fa88db43dc76169b54",
+      "literalHash": "53f92c063963188534b2e9ada6d163853db565d7a46581864caf5c75527780c3",
+      "count": 1,
+      "addedCount": 1,
+      "roles": [
+        {
+          "start": 817,
+          "end": 821,
+          "line": 15,
+          "role": "native-reader-canonical-diagnostic",
+          "key": "/source_53f92c063963188534b2e9ad"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/ttrpg-fact-copy.ts",
+      "contentHash": "b86d1a86a3f8dd948f1bc93a4932c3b1dceb8debd61506fa88db43dc76169b54",
+      "literalHash": "253aaff19a3946210734a03d3915257033c5760ccfbfd54d0d6d639aca83d81c",
+      "count": 1,
+      "addedCount": 1,
+      "roles": [
+        {
+          "start": 900,
+          "end": 904,
+          "line": 16,
+          "role": "native-reader-canonical-diagnostic",
+          "key": "/source_e29c6b2a2801e659afab62a6"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/ttrpg-fact-copy.ts",
+      "contentHash": "b86d1a86a3f8dd948f1bc93a4932c3b1dceb8debd61506fa88db43dc76169b54",
+      "literalHash": "6320b4a8722a851fb99566e4eac1cfd4b93bc684b3a33d9f5cae37a116b8c734",
+      "count": 1,
+      "addedCount": 1,
+      "roles": [
+        {
+          "start": 980,
+          "end": 984,
+          "line": 17,
+          "role": "native-reader-canonical-diagnostic",
+          "key": "/source_e0a17c9963046f3ca48d2f61"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/ttrpg-fact-copy.ts",
+      "contentHash": "b86d1a86a3f8dd948f1bc93a4932c3b1dceb8debd61506fa88db43dc76169b54",
+      "literalHash": "f80eb0487a30f48277b01d7e25d724f5f8603e1fa81a166e66fc687628529ce2",
+      "count": 1,
+      "addedCount": 1,
+      "roles": [
+        {
+          "start": 1068,
+          "end": 1074,
+          "line": 18,
+          "role": "native-reader-canonical-diagnostic",
+          "key": "/source_f80eb0487a30f48277b01d7e"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/ttrpg-fact-copy.ts",
+      "contentHash": "b86d1a86a3f8dd948f1bc93a4932c3b1dceb8debd61506fa88db43dc76169b54",
+      "literalHash": "253ac66fb8e1032b4270f243c922faecd98a1cbe5e3c772707586f94e1a3e09e",
+      "count": 1,
+      "addedCount": 1,
+      "roles": [
+        {
+          "start": 1153,
+          "end": 1157,
+          "line": 19,
+          "role": "native-reader-canonical-diagnostic",
+          "key": "/source_55b8aaed71d132f626a13a11"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/ttrpg-fact-copy.ts",
+      "contentHash": "b86d1a86a3f8dd948f1bc93a4932c3b1dceb8debd61506fa88db43dc76169b54",
+      "literalHash": "7c89d6ebe1f9c88d2311dfd23e5757aa5d3c1eee1090c7ad3806788cbb1ccf91",
+      "count": 1,
+      "addedCount": 1,
+      "roles": [
+        {
+          "start": 1232,
+          "end": 1236,
+          "line": 20,
+          "role": "native-reader-canonical-diagnostic",
+          "key": "/source_ab42f07de8c8c114c5faf0ea"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/ttrpg-fact-copy.ts",
+      "contentHash": "b86d1a86a3f8dd948f1bc93a4932c3b1dceb8debd61506fa88db43dc76169b54",
+      "literalHash": "4a558371f938b01d790207375865ed101b0826bdbda2e46b552b7910337d527a",
+      "count": 1,
+      "addedCount": 1,
+      "roles": [
+        {
+          "start": 1429,
+          "end": 1433,
+          "line": 26,
+          "role": "native-reader-canonical-diagnostic",
+          "key": "/source_0939a1a555dae4a1ccf38302"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/ttrpg-fact-copy.ts",
+      "contentHash": "b86d1a86a3f8dd948f1bc93a4932c3b1dceb8debd61506fa88db43dc76169b54",
+      "literalHash": "a850d56fa243424c07eb4727705f501e49f982b73dd421afe97e967db8823b20",
+      "count": 1,
+      "addedCount": 1,
+      "roles": [
+        {
+          "start": 1516,
+          "end": 1520,
+          "line": 27,
+          "role": "native-reader-canonical-diagnostic",
+          "key": "/source_a850d56fa243424c07eb4727"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/ttrpg-fact-copy.ts",
+      "contentHash": "b86d1a86a3f8dd948f1bc93a4932c3b1dceb8debd61506fa88db43dc76169b54",
+      "literalHash": "a70dafd11ed08c4d5262744043603b007b928977c0b739362952ae3bbaf0bf1b",
+      "count": 1,
+      "addedCount": 1,
+      "roles": [
+        {
+          "start": 1595,
+          "end": 1599,
+          "line": 28,
+          "role": "native-reader-canonical-diagnostic",
+          "key": "/source_a70dafd11ed08c4d52627440"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/ttrpg-fact-copy.ts",
+      "contentHash": "b86d1a86a3f8dd948f1bc93a4932c3b1dceb8debd61506fa88db43dc76169b54",
+      "literalHash": "aecbe4cbd4449c9ad081a8fff7e0f76689275e88191a3718ac7bb94e1e8e59c6",
+      "count": 1,
+      "addedCount": 1,
+      "roles": [
+        {
+          "start": 1675,
+          "end": 1679,
+          "line": 29,
+          "role": "native-reader-canonical-diagnostic",
+          "key": "/source_aecbe4cbd4449c9ad081a8ff"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/ttrpg-fact-copy.ts",
+      "contentHash": "b86d1a86a3f8dd948f1bc93a4932c3b1dceb8debd61506fa88db43dc76169b54",
+      "literalHash": "45e7a9a2d6f8645856be91745ea7920df94f8ea2201ec060b430a4fd8211990c",
+      "count": 1,
+      "addedCount": 1,
+      "roles": [
+        {
+          "start": 1763,
+          "end": 1767,
+          "line": 30,
+          "role": "native-reader-canonical-diagnostic",
+          "key": "/source_45e7a9a2d6f8645856be9174"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/ttrpg-fact-copy.ts",
+      "contentHash": "b86d1a86a3f8dd948f1bc93a4932c3b1dceb8debd61506fa88db43dc76169b54",
+      "literalHash": "8db6397674dbed0068b7e8f1c8fd3b9c9a5717f5bdccad938ee50b559ab71924",
+      "count": 1,
+      "addedCount": 1,
+      "roles": [
+        {
+          "start": 1850,
+          "end": 1854,
+          "line": 31,
+          "role": "native-reader-canonical-diagnostic",
+          "key": "/source_8db6397674dbed0068b7e8f1"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/ttrpg-fact-copy.ts",
+      "contentHash": "b86d1a86a3f8dd948f1bc93a4932c3b1dceb8debd61506fa88db43dc76169b54",
+      "literalHash": "b9217db1d0e8ca31948e62e4e31628925706ad5db759747a3db51677ee35d8d5",
+      "count": 1,
+      "addedCount": 1,
+      "roles": [
+        {
+          "start": 1929,
+          "end": 1935,
+          "line": 32,
+          "role": "native-reader-canonical-diagnostic",
+          "key": "/source_b9217db1d0e8ca31948e62e4"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/ttrpg-fact-copy.ts",
+      "contentHash": "b86d1a86a3f8dd948f1bc93a4932c3b1dceb8debd61506fa88db43dc76169b54",
+      "literalHash": "ecbef7367e02302a8929afd3c1e8145a0f9b2d086f5aad93401ad07729e2d4d8",
+      "count": 1,
+      "addedCount": 1,
+      "roles": [
+        {
+          "start": 2014,
+          "end": 2019,
+          "line": 33,
+          "role": "native-reader-canonical-diagnostic",
+          "key": "/source_ecbef7367e02302a8929afd3"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/ttrpg-fact-copy.ts",
+      "contentHash": "b86d1a86a3f8dd948f1bc93a4932c3b1dceb8debd61506fa88db43dc76169b54",
+      "literalHash": "cefe31e5adf3561371ec12ed92191d4681f41caded712307a8a0915230fdf38b",
+      "count": 1,
+      "addedCount": 1,
+      "roles": [
+        {
+          "start": 2097,
+          "end": 2101,
+          "line": 34,
+          "role": "native-reader-canonical-diagnostic",
+          "key": "/source_cefe31e5adf3561371ec12ed"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/ttrpg-fact-copy.ts",
+      "contentHash": "b86d1a86a3f8dd948f1bc93a4932c3b1dceb8debd61506fa88db43dc76169b54",
+      "literalHash": "cf100356257c3e249543b5d51bce2a273420d841dbb1ea83723264a3e97af33c",
+      "count": 1,
+      "addedCount": 1,
+      "roles": [
+        {
+          "start": 2181,
+          "end": 2186,
+          "line": 35,
+          "role": "native-reader-canonical-diagnostic",
+          "key": "/source_cf100356257c3e249543b5d5"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/ttrpg-fact-copy.ts",
+      "contentHash": "b86d1a86a3f8dd948f1bc93a4932c3b1dceb8debd61506fa88db43dc76169b54",
+      "literalHash": "973ea026221e6205651a333b0c90faa4af0b76a9829909a2bd6bc4fa0202f2f7",
+      "count": 1,
+      "addedCount": 1,
+      "roles": [
+        {
+          "start": 2264,
+          "end": 2268,
+          "line": 36,
+          "role": "native-reader-canonical-diagnostic",
+          "key": "/source_973ea026221e6205651a333b"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/ttrpg-fact-copy.ts",
+      "contentHash": "b86d1a86a3f8dd948f1bc93a4932c3b1dceb8debd61506fa88db43dc76169b54",
+      "literalHash": "c14c915da5fbec642a875ae9a9cc8a4784844d765cdbaf45af115174b7518506",
+      "count": 1,
+      "addedCount": 1,
+      "roles": [
+        {
+          "start": 2343,
+          "end": 2347,
+          "line": 37,
+          "role": "native-reader-canonical-diagnostic",
+          "key": "/source_c14c915da5fbec642a875ae9"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/ttrpg-fact-copy.ts",
+      "contentHash": "b86d1a86a3f8dd948f1bc93a4932c3b1dceb8debd61506fa88db43dc76169b54",
+      "literalHash": "a5642d7f87e51dedba2f9bfc254787a9e0ed559b561f54944e0af0fc0d8ed1c4",
+      "count": 1,
+      "addedCount": 1,
+      "roles": [
+        {
+          "start": 2590,
+          "end": 2594,
+          "line": 43,
+          "role": "native-reader-canonical-diagnostic",
+          "key": "/source_a5642d7f87e51dedba2f9bfc"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/ttrpg-fact-copy.ts",
+      "contentHash": "b86d1a86a3f8dd948f1bc93a4932c3b1dceb8debd61506fa88db43dc76169b54",
+      "literalHash": "38e361538a014f538e539bb7b750f28cd606f9f647b7dbe14648b4b8e815fc5a",
+      "count": 1,
+      "addedCount": 1,
+      "roles": [
+        {
+          "start": 2654,
+          "end": 2659,
+          "line": 43,
+          "role": "native-reader-canonical-diagnostic",
+          "key": "/source_38e361538a014f538e539bb7"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-entity-model-desk.ts",
+      "contentHash": "54dfa35f1468d1f716975dc7395593c5d384a361d70d2d669b258a62f22adecb",
+      "literalHash": "3423fd54aebe768c61583c8e0561ab6e6247ac3411ee5c85cd19a21fe9fd8df6",
+      "count": 2,
+      "addedCount": 1,
+      "roles": [
+        {
+          "start": 11707,
+          "end": 11715,
+          "line": 129,
+          "role": "original-enumerable-or-diagnostic-preserved",
+          "nativeKey": "/source_3423fd54aebe768c61583c8e"
+        },
+        {
+          "start": 12482,
+          "end": 12490,
+          "line": 136,
+          "role": "native-reader-canonical-diagnostic",
+          "key": "/source_3423fd54aebe768c61583c8e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-entity-model-desk.ts",
+      "contentHash": "54dfa35f1468d1f716975dc7395593c5d384a361d70d2d669b258a62f22adecb",
+      "literalHash": "451755e3831fa39eeec844bf3c3a3b3cf5fa48c0b64d5ed8217d71d5b0e8461d",
+      "count": 2,
+      "addedCount": 1,
+      "roles": [
+        {
+          "start": 11913,
+          "end": 11918,
+          "line": 131,
+          "role": "original-enumerable-or-diagnostic-preserved",
+          "nativeKey": "/source_75a71dcaff3d8d0800288268"
+        },
+        {
+          "start": 12583,
+          "end": 12588,
+          "line": 137,
+          "role": "native-reader-canonical-diagnostic",
+          "key": "/source_75a71dcaff3d8d0800288268"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-entity-model-desk.ts",
+      "contentHash": "54dfa35f1468d1f716975dc7395593c5d384a361d70d2d669b258a62f22adecb",
+      "literalHash": "d821b243bda7264e8ad0e6a9fc1ce1df99ed4e113a0ed32731c2d42861ddac03",
+      "count": 2,
+      "addedCount": 1,
+      "roles": [
+        {
+          "start": 11922,
+          "end": 11927,
+          "line": 131,
+          "role": "original-enumerable-or-diagnostic-preserved",
+          "nativeKey": "/source_75a71dcaff3d8d0800288268"
+        },
+        {
+          "start": 12592,
+          "end": 12597,
+          "line": 137,
+          "role": "native-reader-canonical-diagnostic",
+          "key": "/source_75a71dcaff3d8d0800288268"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-entity-model-desk.ts",
+      "contentHash": "54dfa35f1468d1f716975dc7395593c5d384a361d70d2d669b258a62f22adecb",
+      "literalHash": "a850d56fa243424c07eb4727705f501e49f982b73dd421afe97e967db8823b20",
+      "count": 2,
+      "addedCount": 1,
+      "roles": [
+        {
+          "start": 11953,
+          "end": 11958,
+          "line": 131,
+          "role": "original-enumerable-or-diagnostic-preserved",
+          "nativeKey": "/source_5f9d6b426ab9b76e12e3efdf"
+        },
+        {
+          "start": 12692,
+          "end": 12697,
+          "line": 137,
+          "role": "native-reader-canonical-diagnostic",
+          "key": "/source_5f9d6b426ab9b76e12e3efdf"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-entity-model-desk.ts",
+      "contentHash": "54dfa35f1468d1f716975dc7395593c5d384a361d70d2d669b258a62f22adecb",
+      "literalHash": "9984b1f37c7c44bd730aca4ded9d5f3eb1d9b43f80b38941d8c5570671bd70c0",
+      "count": 2,
+      "addedCount": 1,
+      "roles": [
+        {
+          "start": 11967,
+          "end": 11975,
+          "line": 131,
+          "role": "original-enumerable-or-diagnostic-preserved",
+          "nativeKey": "/source_9984b1f37c7c44bd730aca4d"
+        },
+        {
+          "start": 12775,
+          "end": 12783,
+          "line": 137,
+          "role": "native-reader-canonical-diagnostic",
+          "key": "/source_9984b1f37c7c44bd730aca4d"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-semantic-model-desk.ts",
+      "contentHash": "73631d44210e1471ecdbb3da6f46ba332f1a998196d061bfca95fe02b9e166b0",
+      "literalHash": "2993c39f67dd3b5ef2a4eb8f86692b5fcfd94b8af9f6852c588f9a3b5f235040",
+      "count": 2,
+      "addedCount": 1,
+      "roles": [
+        {
+          "start": 12982,
+          "end": 12997,
+          "line": 147,
+          "role": "original-enumerable-or-diagnostic-preserved",
+          "nativeKey": "/source_2993c39f67dd3b5ef2a4eb8f"
+        },
+        {
+          "start": 13108,
+          "end": 13123,
+          "line": 148,
+          "role": "native-reader-canonical-diagnostic",
+          "key": "/source_2993c39f67dd3b5ef2a4eb8f"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-semantic-model-desk.ts",
+      "contentHash": "73631d44210e1471ecdbb3da6f46ba332f1a998196d061bfca95fe02b9e166b0",
+      "literalHash": "1561e3b8c8fd136785b0c1a3d421ce57ce9c9c2c7646eab8dc08f6a08fa58d78",
+      "count": 2,
+      "addedCount": 1,
+      "roles": [
+        {
+          "start": 9102,
+          "end": 9106,
+          "line": 103,
+          "role": "original-enumerable-or-diagnostic-preserved",
+          "nativeKey": "/source_1561e3b8c8fd136785b0c1a3"
+        },
+        {
+          "start": 14697,
+          "end": 14701,
+          "line": 164,
+          "role": "native-reader-canonical-diagnostic",
+          "key": "/source_1561e3b8c8fd136785b0c1a3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-semantic-model-desk.ts",
+      "contentHash": "73631d44210e1471ecdbb3da6f46ba332f1a998196d061bfca95fe02b9e166b0",
+      "literalHash": "3423fd54aebe768c61583c8e0561ab6e6247ac3411ee5c85cd19a21fe9fd8df6",
+      "count": 2,
+      "addedCount": 1,
+      "roles": [
+        {
+          "start": 9145,
+          "end": 9153,
+          "line": 103,
+          "role": "original-enumerable-or-diagnostic-preserved",
+          "nativeKey": "/source_3423fd54aebe768c61583c8e"
+        },
+        {
+          "start": 14796,
+          "end": 14804,
+          "line": 164,
+          "role": "native-reader-canonical-diagnostic",
+          "key": "/source_3423fd54aebe768c61583c8e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-semantic-model-desk.ts",
+      "contentHash": "73631d44210e1471ecdbb3da6f46ba332f1a998196d061bfca95fe02b9e166b0",
+      "literalHash": "c160eef18c565bca6adab15330f2a4e229d75fa29efded742c1114a6ca3de590",
+      "count": 2,
+      "addedCount": 1,
+      "roles": [
+        {
+          "start": 14578,
+          "end": 14585,
+          "line": 162,
+          "role": "original-enumerable-or-diagnostic-preserved",
+          "nativeKey": "/source_c160eef18c565bca6adab153"
+        },
+        {
+          "start": 15216,
+          "end": 15223,
+          "line": 167,
+          "role": "native-reader-canonical-diagnostic",
+          "key": "/source_c160eef18c565bca6adab153"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-semantic-model-desk.ts",
+      "contentHash": "73631d44210e1471ecdbb3da6f46ba332f1a998196d061bfca95fe02b9e166b0",
+      "literalHash": "0b45b2ef8c7cf7a0a7470f2c506274325d1e34e810fd7dce0b2ea832698bf542",
+      "count": 2,
+      "addedCount": 1,
+      "roles": [
+        {
+          "start": 16439,
+          "end": 16447,
+          "line": 178,
+          "role": "original-enumerable-or-diagnostic-preserved",
+          "nativeKey": "/source_0b45b2ef8c7cf7a0a7470f2c"
+        },
+        {
+          "start": 18410,
+          "end": 18418,
+          "line": 196,
+          "role": "native-reader-canonical-diagnostic",
+          "key": "/source_0b45b2ef8c7cf7a0a7470f2c"
+        }
+      ]
+    }
+  ]
+}

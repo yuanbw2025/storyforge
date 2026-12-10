@@ -41,7 +41,8 @@
         "other": "{count} caracteres"
       }
     },
-    "labeledDescription": "{label}: {description}"
+    "labeledDescription": "{label}: {description}",
+    "factReference": "{p0} · {p1}: {p2}"
   },
   "nav": {
     "info": "Información de la obra",

@@ -1,3 +1,4 @@
+import { useProjectMessageState as useSfOpenMessageState, preserveProjectUiMessage as preserveSfOpenMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useRef, useState } from 'react'
@@ -12,7 +13,7 @@ export default function TtrpgOpenStageOpeningPanel(props: {
   const sfProjectCopy = useSfProjectCopy()
 
   const [view, setView] = useState<View>(null), [selected, setSelected] = useState<string[]>([])
-  const [preview, setPreview] = useState<Preview | null>(null), [accepted, setAccepted] = useState(false), [error, setError] = useState('')
+  const [preview, setPreview] = useState<Preview | null>(null), [accepted, setAccepted] = useState(false), [error, setError] = useSfOpenMessageState('')
   const generation = useRef(0)
   const { projectId, worldId, workId } = props.input.scope, { sessionId, viewerKey } = props.input
   useEffect(() => {
@@ -21,9 +22,9 @@ export default function TtrpgOpenStageOpeningPanel(props: {
     void readTtrpgOpenTableStageOpeningV1({ scope: { projectId, worldId, workId }, sessionId, viewerKey }).then(next => {
       if (generation.current !== token) return
       setView(next); setSelected(next?.choices.filter(c => c.continuing).map(c => c.templateKey) ?? [])
-    }).catch(e => { if (generation.current === token) setError(e instanceof Error ? e.message : String(e)) })
+    }).catch(e => { if (generation.current === token) setError(e instanceof Error ? preserveSfOpenMessage(e,e.message) : ((sfString,sfCause)=>preserveSfOpenMessage(sfCause,sfString(sfCause),"string"))(String,e)) })
     return () => { generation.current += 1 }
-  }, [projectId, worldId, workId, sessionId, viewerKey, props.sequence])
+  }, [projectId, worldId, workId, sessionId, viewerKey, props.sequence, setError])
   if (error) return <p role="status"><SfProjectMessage id="/source_f396ce05d39e2e2d9de2a645" params={{p0: (error)}} /></p>
   if (!view) return null
   return <fieldset className="sf-open-table-card" disabled={props.busy} aria-label={sfProjectCopy.text("/source_a69a01ae1bd0533477ae709c")}>

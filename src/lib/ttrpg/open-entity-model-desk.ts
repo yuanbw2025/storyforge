@@ -1,3 +1,5 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
+import { attachTtrpgFactDeskPresentation } from '../../i18n/ttrpg-fact-copy'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
 /** Human desk adapter for the registered entity request. Reads never send, repair, adopt or create. */
@@ -64,17 +66,19 @@ export async function readTtrpgOpenEntityModelDeskV1(input: Input & { requestKey
     try { candidate = await readTtrpgOpenEntityCandidateV1(read) } catch { candidateUnavailable = true }
   }
   let context: Awaited<ReturnType<typeof loadTtrpgOpenEntityContextV1>> | null = null, unavailable = ''
+  const presentation: { unavailable: ProjectCopyText | null } = { unavailable: null }
+  const setUnavailable = (copy: ProjectCopyText) => { unavailable = copy.original; presentation.unavailable = copy }
   try {
     if (!modelAllowed) throw new SfProjectCopyError("/source_b6ef8d88580bd9c1682532cc", '当前没有新模型起草授权。')
     if (!epoch || epoch.viewerKey !== input.viewerKey) throw new SfProjectCopyError("/source_87093b3d73a0658d0a5f681e", '请先开始本次实体咨询并保存原结果。')
     context = await loadTtrpgOpenEntityContextV1({ ...input, actorKey: 'gm' })
     if (context.readEvidence.sequence !== loaded.state.lastSequence || context.readEvidence.stateHash !== loaded.stateHash) throw new TtrpgOpenReadConflictV1('读取实体起草资料期间进度已变化。')
-    if (budget?.pending || budget?.blockedByUnknown) unavailable = '请先处理原模型请求及尚未确认的结果。'
-    else if (budget?.blockedByDenial) unavailable = '原模型请求被拒绝，本次窗口不再发送；请保留原记录并结束咨询。'
-    else if ((budget) && ((budget.countedRequests >= epoch.budget.maximumCalls))) unavailable = '本次原咨询的模型预算已用完，请处理已有候选并结束咨询。'
+    if (budget?.pending || budget?.blockedByUnknown) setUnavailable(new ProjectCopyText("/source_3b8d08732caf0afa669cbed6",'请先处理原模型请求及尚未确认的结果。'))
+    else if (budget?.blockedByDenial) setUnavailable(new ProjectCopyText("/source_96c9acf815a1fdc738311e4b",'原模型请求被拒绝，本次窗口不再发送；请保留原记录并结束咨询。'))
+    else if ((budget) && ((budget.countedRequests >= epoch.budget.maximumCalls))) setUnavailable(new ProjectCopyText("/source_afe0907d4308e9d9a79e7e94",'本次原咨询的模型预算已用完，请处理已有候选并结束咨询。'))
   } catch (error) {
     if (error instanceof TtrpgOpenReadConflictV1) throw error
-    unavailable = '当前不能新起草：请核对本桌 AI 授权、原咨询、暂停或待确认计划。'
+    setUnavailable(new ProjectCopyText("/source_074b232a70c7356295f701ce",'当前不能新起草：请核对本桌 AI 授权、原咨询、暂停或待确认计划。'))
   }
   const catalog = context?.directory.map(d => ({ oracleSourceRef: d.sourceRef, scope: d.scope,
     epochInputRevision: context!.epochInputRevision,
@@ -104,9 +108,9 @@ export async function readTtrpgOpenEntityModelDeskV1(input: Input & { requestKey
     const original = other === call ? snapshot : await exactOwner(input, other, owners)
     if (original && activeRun(original.projection.state)) stopRepairCount++
   }
-  if (!catalog.length && !unavailable) unavailable = '原咨询目前没有可用的实体模板或创建名额。'
+  if (!catalog.length && !unavailable) setUnavailable(new ProjectCopyText("/source_94b2324bfe5d7dd64c6bdad0",'原咨询目前没有可用的实体模板或创建名额。'))
   await loaded.assertCurrent()
-  return { sequence: loaded.state.lastSequence, requests, catalog, canRequest: Boolean(context && !unavailable && catalog.length), unavailable,
+  const view = { sequence: loaded.state.lastSequence, requests, catalog, canRequest: Boolean(context && !unavailable && catalog.length), unavailable,
     closeWindowEpochKey: canCloseWindow ? epoch!.epochKey : null,
     budget: budget && epoch ? { remainingCalls: Math.max(0, epoch.budget.maximumCalls - budget.countedRequests),
       remainingCostUsd: Math.max(0, epoch.budget.maximumCostUsd - budget.committedOrReservedCostUsd) } : null,
@@ -127,6 +131,11 @@ export async function readTtrpgOpenEntityModelDeskV1(input: Input & { requestKey
             placement: proposal.ownerRef ? `加入${name}的库存` : proposal.locationRef ? `位于${name}` : '建立独立地点' }
         }),
         audience: candidate.selection.scope.audience, recipients: candidate.selection.scope.recipientActorKeys.map(key => loaded.state.entities[key]?.name ?? '原接收者') } : null } : null }
+  return attachTtrpgFactDeskPresentation(view, { ...presentation, placements: (candidate?.proposals ?? []).map(proposal => {
+    const target = proposal.ownerRef ?? proposal.locationRef
+    const name = target ? loaded.state.entities[target]?.name ?? new ProjectCopyText("/source_3423fd54aebe768c61583c8e","原已授权对象") : ''
+    return proposal.ownerRef ? new ProjectCopyText("/source_75a71dcaff3d8d0800288268",`加入${name}的库存`,{ p0: name }) : proposal.locationRef ? new ProjectCopyText("/source_5f9d6b426ab9b76e12e3efdf",`位于${name}`,{ p0: name }) : new ProjectCopyText("/source_9984b1f37c7c44bd730aca4d",'建立独立地点')
+  }) })
 }
 async function original(input: Input & { requestKey: string }) {
   const page = await readTtrpgOpenEntityModelDeskV1(input), request = page?.request
