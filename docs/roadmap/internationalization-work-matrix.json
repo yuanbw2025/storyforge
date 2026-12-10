@@ -11425,6 +11425,31 @@
         "The527file scan is a current component subset,not a full-repository completion or a new total source-index snapshot.",
         "ShortNovelFields already uses an owned-label domain reader;raw source occurrences there do not establish missing UI translations. Continue by following actual callers."
       ]
+    },
+    {
+      "id": "registered-field-captions-integration-20261211",
+      "date": "2026-12-11",
+      "baseCommit": "7c69596e6377ef3f45bef02fd0a2c361043b7c8f",
+      "status": "integrated-and-focused-checks-passed;full-project-incomplete",
+      "scope": [
+        "185actual first registry labels:184translated captions,1retained pov protocol alias.187direct readers/179existing keys.",
+        "Read-only world/preview display and known error presentation;new snapshot default only;original registries,preview JSON,author content and formal transaction functions preserved."
+      ],
+      "evidence": [
+        {
+          "command": "Actual display and existing replacement regressions",
+          "result": "19unique cases pass:5new/adjusted resource-display and14existing replacement;3unrelated settings cases not repeated. English real isolated DB apply/undo with snapshot and post-write refresh boundary mocks;FR/DE/ES display and pending loading switch preserve inputs/raw JSON/read counts."
+        },
+        {
+          "command": "Resources/source/types/lint/generator routing",
+          "result": "179keys,1074locale reads,895foreign controls;5current source files/old bindings retained;master77683bytes unchanged. App326580old cells retained+678new,player unchanged.132Node/routing tests,App/selected test strict types,zero-warning lint,resource validation pass."
+        }
+      ],
+      "proof": "tests/fixtures/i18n/registered-field-captions-integration-20261211.json",
+      "remaining": [
+        "Other fixed UI/state/helper text and full instruction consumers, clients/player,42media resources,language-sensitive rules and final whole-project acceptance remain pending.",
+        "The last full index is still a historical snapshot;187direct sites are separately proved here. Do not convert raw review markers or resource availability to completion percentage."
+      ]
     }
   ],
   "verificationPolicy": {
@@ -11460,7 +11485,7 @@
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "Master77683rows,6columns complete,missing0;master bytes retained. Last full index38365readers/5347document proofs/34774raw review markers;later24+97+155+120direct sites and104Canon keys separately evidenced,not a new full snapshot. Current527component subset checked;AI routing/provider captions,9TTRPGstep titles and31world labels newly integrated. Original registry-derived labels and loading feedback remain pending with other project surfaces. App54430/player30196keys;whole-project incomplete,foreignLocalesReady:false.",
+    "translationStatus": "Master77683rows,6columns complete,missing0;master bytes retained. Last full index38365readers/5347document proofs/34774raw review markers;later24+97+155+120+187direct sites and104Canon keys separately proved,not a new full snapshot. Actual185registered first captions covered:184translated,1pov machine alias. World loading and replacement display now integrated. App54543/player30196keys;other full-project surfaces incomplete,foreignLocalesReady:false.",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Every literal or encoded Han span must map to a collected record, a structural JSON pointer or a retained source category; one covered fragment cannot exempt its entire line.",
     "remainingInventory": [

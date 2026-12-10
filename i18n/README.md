@@ -117,3 +117,7 @@ Codex 默认继续拒绝任何继承的本机指令文件。仅离线翻译可�
 预览控件中的 `标签|初始文字|select`、`|area`、`|text` 是带控件类型的紧凑数据：翻译前两格，末格按机器类型原样保留，不能增加空格或改译类型。`translation-controls` 对该结构执行正反例检查；新增控件类型须同步解析与检查。选项 ID、React 身份和条件值沿用既有值，显示从稳定 key 读取；固定顺序控件使用稳定键，沿用原生 defaultValue，不增加用户输入的语言检测或编辑跟踪。
 
 完整索引续接帮助站现有投影时，使用 `--write-index --reconcile-documents`。该模式先执行现行 `project-documents.mjs --check`，再核对生成器、源页和全部目标摘要，只为精确匹配的位置标记 `bound-document-projection`，与实际代码读取分开计数。历史原文页、未匹配位置和其它产品不会因此获得覆盖；该参数禁止与总表写入模式混用。
+
+## 注册字段标题显示
+
+`scripts/i18n/project-registry-field-captions.mjs --write` 从真实 `FIELD_REGISTRY` 和同一总表生成 `src/i18n/registered-field-captions.ts`，不另存译文。修改登记字段或首标签后先更新总表六列，再重新生成；`--check` 核对全部登记、上下文、参数和来源身份，已纳入 `check:i18n`。调用方按 target/field 读取项目标题，自定义字段与作者值原样传递。注册表的解析别名不替换为外语，已有作品、快照名称和数据不迁移。

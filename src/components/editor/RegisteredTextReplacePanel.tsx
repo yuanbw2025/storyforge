@@ -4,9 +4,11 @@ import { editorUiTextV1 } from '../../i18n/editor-ui'
 import type { LangCode } from '../../i18n/catalog'
 import { getLang, useTranslation } from '../../i18n'
 import { useEffect, useRef, useState } from 'react'
-import { FIELD_REGISTRY } from '../../lib/registry/field-registry'
+import { registeredFieldFirstLabelText } from '../../i18n/registered-field-captions'
+import type { ProjectCopyFragment } from '../../i18n/project-copy-value'
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { flushPendingEditsV1 } from '../../lib/authoring/pending-edit-coordinator'
-import { previewTextReplacementV1, commitTextReplacementV1, undoTextReplacementV1, TEXT_REPLACEMENT_TARGETS, type TextReplacementPreviewV1, type AuthorTextEditReceiptV1 } from '../../lib/editor/registered-text-replacement'
+import { previewTextReplacementV1, textReplacementPreviewPresentationV1, commitTextReplacementV1, undoTextReplacementV1, TEXT_REPLACEMENT_TARGETS, type TextReplacementPreviewV1, type AuthorTextEditReceiptV1 } from '../../lib/editor/registered-text-replacement'
 import { useBackupStore } from '../../stores/backup'
 import { useWorldviewStore } from '../../stores/worldview'
 import { useCharacterStore } from '../../stores/character'
@@ -15,6 +17,8 @@ import { useChapterStore } from '../../stores/chapter'
 import { useStoryArcStore } from '../../stores/story-arc'
 import { useWorldRulesStore } from '../../stores/world-rules'
 import { useDialog } from '../shared/Dialog'
+
+const displayCaption = (value: string | ProjectCopyFragment): string => typeof value === 'string' ? value : value.formatNative(getLang())
 
 const LABELS = (ownedLocale: LangCode): Record<string, string> => ({ worldviews: editorUiTextV1(ownedLocale, 'RegisteredTextReplacePanel_dc08b791'), storyCores: editorUiTextV1(ownedLocale, 'RegisteredTextReplacePanel_957e9089'), powerSystems: editorUiTextV1(ownedLocale, 'RegisteredTextReplacePanel_079ea7b7'), characters: editorUiTextV1(ownedLocale, 'RegisteredTextReplacePanel_d16c421b'), codexEntries: editorUiTextV1(ownedLocale, 'RegisteredTextReplacePanel_e350d0fa'), chapters: editorUiTextV1(ownedLocale, 'RegisteredTextReplacePanel_4a5b91ea'), storyArcs: editorUiTextV1(ownedLocale, 'RegisteredTextReplacePanel_51c22471'), worldRulesProfiles: editorUiTextV1(ownedLocale, 'RegisteredTextReplacePanel_7f728f7e') })
 
@@ -33,6 +37,7 @@ export default function RegisteredTextReplacePanel({ projectId, worldGroupId, on
   const [busy, setBusy] = useState(false)
   const [messageNotice, setMessage] = useState<EditorUiStateV1>('')
   const message = editorUiStateTextV1(getLang(), messageNotice)
+  const previewDisplay = preview ? textReplacementPreviewPresentationV1(preview) : null
   const active = useRef(true)
   const locked = useRef(false)
   useEffect(() => { active.current = true; return () => { active.current = false } }, [])
@@ -65,7 +70,9 @@ export default function RegisteredTextReplacePanel({ projectId, worldGroupId, on
     if (!ok || !active.current) return
     // A draft may have changed while the confirmation dialog was open.
     await flushPendingEditsV1()
-    const result = await commitTextReplacementV1(preview, useBackupStore.getState().createSnapshot)
+    const createSnapshot = useBackupStore.getState().createSnapshot
+    const snapshotLabel = getProjectCopy().text('/source_7644a4c679e0ad5ce4eb6ecc', { p0: preview.request.query })
+    const result = await commitTextReplacementV1(preview, (id, _label, type) => createSnapshot(id, snapshotLabel, type))
     if (!active.current) return
     setReceipt(result); setPreview(null); setMessage(editorNoticeV1('RegisteredTextReplacePanel_7baa860f', { p0: String(result.changes.length), p1: String(result.snapshotId) }))
     try { await refresh() } catch { setMessage(editorNoticeV1('RegisteredTextReplacePanel_94f08fc6')) }
@@ -96,11 +103,11 @@ export default function RegisteredTextReplacePanel({ projectId, worldGroupId, on
     </fieldset>
     {busy && <p role="status">{editorUiTextV1(getLang(), 'RegisteredTextReplacePanel_ba3e42c4')}</p>}
     {message && <p role="status" className="text-text-secondary">{message}</p>}
-    {!!preview?.protectedNames.length && <div className="rounded bg-warning/10 p-2"><p>{preview.protectedNames.join('；')}</p><button onClick={onEntityRename} disabled={busy} className="text-accent underline">{editorUiTextV1(getLang(), 'RegisteredTextReplacePanel_5aa3f30d')}</button></div>}
-    {preview && <div className="max-h-96 space-y-2 overflow-auto">{preview.changes.map(change => <details key={`${change.target}:${change.id}`} className="rounded border border-border p-2">
-      <summary>{LABELS(getLang())[change.target]} · {change.label} · {change.count} {editorUiTextV1(getLang(), 'RegisteredTextReplacePanel_85ac36cc')}{change.fields.join('、')}）</summary>
+    {!!preview?.protectedNames.length && <div className="rounded bg-warning/10 p-2"><p>{previewDisplay!.protectedNames.map(displayCaption).join('；')}</p><button onClick={onEntityRename} disabled={busy} className="text-accent underline">{editorUiTextV1(getLang(), 'RegisteredTextReplacePanel_5aa3f30d')}</button></div>}
+    {preview && <div className="max-h-96 space-y-2 overflow-auto">{preview.changes.map((change, index) => <details key={`${change.target}:${change.id}`} className="rounded border border-border p-2">
+      <summary>{LABELS(getLang())[change.target]} · {displayCaption(previewDisplay!.changes[index].label)} · {change.count} {editorUiTextV1(getLang(), 'RegisteredTextReplacePanel_85ac36cc')}{previewDisplay!.changes[index].fields.map(displayCaption).join('、')}）</summary>
       {Object.keys(change.after).filter(field => field !== 'wordCount').map(field => <div key={field} className="mt-2">
-        <p>{FIELD_REGISTRY.find(spec => spec.target === change.target && spec.field === field)?.labels?.[0] ?? field}</p>
+        <p>{registeredFieldFirstLabelText(getLang(), change.target, field)}</p>
         <div className="grid gap-2 sm:grid-cols-2"><pre className="whitespace-pre-wrap break-all rounded bg-bg-base p-2 text-xs">{typeof change.before[field] === 'string' ? change.before[field] as string : JSON.stringify(change.before[field], null, 2)}</pre><pre className="whitespace-pre-wrap break-all rounded bg-accent/5 p-2 text-xs">{typeof change.after[field] === 'string' ? change.after[field] as string : JSON.stringify(change.after[field], null, 2)}</pre></div>
       </div>)}
     </details>)}</div>}

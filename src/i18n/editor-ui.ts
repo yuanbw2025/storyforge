@@ -4,6 +4,7 @@ import { resolveCatalogMessage, translate } from './core'
 import { LocalizedMessageError } from './message-error'
 import { contextPreviewOriginalDiagnostic } from './context-preview'
 import { LocalizedDomainError } from './domain-error'
+import { ProjectCopyError } from './project-copy-value'
 import { codexUiTranslator } from './codex-ui'
 import zh from './domains/editor-ui/zh-CN.json'
 import en from './domains/editor-ui/en.json'
@@ -25,7 +26,7 @@ export class EditorUiErrorV1 extends LocalizedDomainError {
 }
 export function editorFailureTextV1(locale: LangCode, cause: unknown): string {
   if (!cause) return ''
-  if (cause instanceof LocalizedDomainError) return cause.formatNative(locale)
+  if (cause instanceof LocalizedDomainError || cause instanceof ProjectCopyError) return cause.formatNative(locale)
   if (cause instanceof LocalizedMessageError) return translate(locale, cause.key, cause.params)
   return locale === 'zh-CN' ? cause instanceof Error ? cause.message : String(cause) : editorUiTextV1(locale, 'failure')
 }

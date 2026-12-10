@@ -1,3 +1,5 @@
+import { registeredFieldFirstLabelCopy } from '../../i18n/registered-field-captions'
+import { captureProjectCopyParameter, ProjectCopyText, type ProjectCopyFragment } from '../../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import { FIELD_REGISTRY } from '../registry/field-registry'
@@ -31,6 +33,18 @@ export interface AuthorTextEditReceiptV1 {
   scope: WorkspaceScope; worldGroupId: number | null; snapshotId: number; changes: AuthorTextChangeV1[]
 }
 
+export interface TextReplacementPreviewPresentationV1 {
+  readonly changes: readonly { readonly label: string | ProjectCopyFragment; readonly fields: readonly (string | ProjectCopyFragment)[] }[]
+  readonly protectedNames: readonly ProjectCopyText[]
+}
+const previewPresentation = new WeakMap<TextReplacementPreviewV1, TextReplacementPreviewPresentationV1>()
+const changeLabelPresentation = new WeakMap<AuthorTextChangeV1, string | ProjectCopyFragment>()
+export function textReplacementPreviewPresentationV1(preview: TextReplacementPreviewV1): TextReplacementPreviewPresentationV1 {
+  const presentation = previewPresentation.get(preview)
+  if (!presentation) throw Error('I18N_TEXT_REPLACEMENT_PREVIEW_PRESENTATION_MISSING')
+  return presentation
+}
+
 function replaceField(value: unknown, spec: FieldSpec, options: FindReplaceOptions & { replacement: string }, textKeys: string[] = []) {
   const capability = spec.textReplacement!
   if (capability.codec === 'derived-number') return { value, count: 0 }
@@ -48,7 +62,7 @@ function replaceField(value: unknown, spec: FieldSpec, options: FindReplaceOptio
   if (value == null || value === '') return { value, count: 0 }
   let root: unknown
   try { root = jsonCodec ? JSON.parse(String(value)) : structuredClone(value) }
-  catch { throw ((sfErrorP03) => new SfProjectCopyError("/source_fe134c4addf6835da0ead9b6", `${sfErrorP03} 的结构化内容无法解析，请先修复该字段。`, {p0: sfErrorP03}))(`${(spec.labels?.[0] ?? spec.field)}`) }
+  catch { throw ((sfErrorP03) => new SfProjectCopyError("/source_fe134c4addf6835da0ead9b6", `${sfErrorP03} 的结构化内容无法解析，请先修复该字段。`, {p0: sfErrorP03}))(captureProjectCopyParameter(registeredFieldFirstLabelCopy(spec.target, spec.field))) }
   let count = 0
   function visit(current: unknown, path: string[]) {
     if (!current || typeof current !== 'object') return
@@ -85,6 +99,8 @@ export async function previewTextReplacementV1(request: TextReplacementRequestV1
   const scope = await resolveScope({ projectId: request.projectId })
   const changes: AuthorTextChangeV1[] = []
   const protectedNames: string[] = []
+  const protectedDisplay = new Map<string, ProjectCopyText>()
+  const displayChanges: Array<{ label: string | ProjectCopyFragment; fields: Array<string | ProjectCopyFragment> }> = []
   const categories = request.targets.includes('codexEntries') ? await readOwnedRows<CodexCategory>(scope, 'codexCategories') : []
   for (const target of new Set(request.targets)) {
     const specs = FIELD_REGISTRY.filter(spec => spec.target === target && spec.textReplacement)
@@ -94,6 +110,7 @@ export async function previewTextReplacementV1(request: TextReplacementRequestV1
       if (table.worldScoped && (row[table.worldGroupField ?? 'worldGroupId'] ?? null) !== request.worldGroupId) continue
       if (table.homeWorldScoped && row.homeWorldGroupId != null && row.homeWorldGroupId !== request.worldGroupId) continue
       const before: RecordData = {}; const after: RecordData = {}; const fields: string[] = []
+      const displayFields: Array<string | ProjectCopyFragment> = []
       const category = categories.find(item => item.id === row.categoryId)
       let textKeys: string[] = []
       if (target === 'codexEntries') {
@@ -108,18 +125,29 @@ export async function previewTextReplacementV1(request: TextReplacementRequestV1
         const result = replaceField(row[spec.field], spec, request, textKeys)
         if (!result.count || canonicalStringify(result.value) === canonicalStringify(row[spec.field])) continue
         if (spec.textReplacement?.identity) {
-          protectedNames.push(`${String(row.name)}：名称请通过“实体改名”同步引用`)
+          const name = String(row.name)
+          const notice = new ProjectCopyText('/source_eb8ed578e347b6a16a91718f',`${name}：名称请通过“实体改名”同步引用`, { p0: name })
+          protectedNames.push(notice.original); protectedDisplay.set(notice.original, notice)
           continue
         }
         before[spec.field] = row[spec.field]; after[spec.field] = result.value
-        fields.push(spec.labels?.[0] ?? spec.field); count += result.count
+        fields.push(spec.labels?.[0] ?? spec.field); displayFields.push(registeredFieldFirstLabelCopy(spec.target, spec.field)); count += result.count
         if (result.wordCount != null) { before.wordCount = row.wordCount; after.wordCount = result.wordCount }
       }
-      if (count) changes.push({ target, id: Number(row.id), label: String(row.name ?? row.title ?? specs[0]?.labels?.[0] ?? target), before, after, baseline: canonicalStringify(row), fields, count,
-        ...(category && Object.prototype.hasOwnProperty.call(after, 'fields') ? { categoryBaseline: { id: category.id!, fieldSchema: category.fieldSchema } } : {}) })
+      if (count) {
+        const title = row.name ?? row.title
+        const label = String(title ?? specs[0]?.labels?.[0] ?? target)
+        const change = { target, id: Number(row.id), label, before, after, baseline: canonicalStringify(row), fields, count,
+          ...(category && Object.prototype.hasOwnProperty.call(after, 'fields') ? { categoryBaseline: { id: category.id!, fieldSchema: category.fieldSchema } } : {}) }
+        const displayLabel = title != null || !specs[0]?.labels?.length ? label : registeredFieldFirstLabelCopy(specs[0].target, specs[0].field)
+        changes.push(change); changeLabelPresentation.set(change, displayLabel)
+        displayChanges.push({ label: displayLabel, fields: displayFields })
+      }
     }
   }
-  return { request: structuredClone(request), scope, changes, protectedNames: [...new Set(protectedNames)] }
+  const preview = { request: structuredClone(request), scope, changes, protectedNames: [...new Set(protectedNames)] }
+  previewPresentation.set(preview, { changes: displayChanges, protectedNames: preview.protectedNames.map(name => protectedDisplay.get(name)!) })
+  return preview
 }
 
 async function writeChanges(scope: WorkspaceScope, worldGroupId: number | null, changes: AuthorTextChangeV1[], direction: 'before' | 'after') {
@@ -130,10 +158,10 @@ async function writeChanges(scope: WorkspaceScope, worldGroupId: number | null, 
       if (!category || entry?.categoryId !== category.id || !await assertRecordInScope(scope, 'codexCategories', category) || category.fieldSchema !== change.categoryBaseline.fieldSchema) throw new SfProjectCopyError("/source_dfdcfb53b9455ec586324ce6", '词条分类或字段定义已变化，请重新预览；没有写入任何修改。')
     }
     const result = await adopt({ projectId: scope.projectId, scope, worldGroupId, target: change.target, recordId: change.id, mode: 'replace', preserveAuthorText: true, data: change[direction] })
-    if (result.written.length !== 1 || result.skipped.length || result.unknown.length || result.typeErrors.length || result.fkErrors.length) throw ((sfErrorP02) => new SfProjectCopyError("/source_9475ffff644fba25b2576577", `未能保存 ${sfErrorP02}，本次修改已撤回。`, {p0: sfErrorP02}))(`${(change.label)}`)
+    if (result.written.length !== 1 || result.skipped.length || result.unknown.length || result.typeErrors.length || result.fkErrors.length) throw ((sfErrorP02) => new SfProjectCopyError("/source_9475ffff644fba25b2576577", `未能保存 ${sfErrorP02}，本次修改已撤回。`, {p0: sfErrorP02}))(captureProjectCopyParameter(changeLabelPresentation.get(change) ?? change.label))
     const row = await REGISTRY_BY_NAME.get(change.target)!.table.get(change.id)
     for (const field of Object.keys(change[direction])) {
-      if (canonicalStringify(row?.[field]) !== canonicalStringify(change[direction][field])) throw ((sfErrorP0) => new SfProjectCopyError("/source_1621ec7ee455db5529936695", `保存回读不一致：${sfErrorP0}，已撤回本次修改。`, {p0: sfErrorP0}))(`${(change.label)}`)
+      if (canonicalStringify(row?.[field]) !== canonicalStringify(change[direction][field])) throw ((sfErrorP0) => new SfProjectCopyError("/source_1621ec7ee455db5529936695", `保存回读不一致：${sfErrorP0}，已撤回本次修改。`, {p0: sfErrorP0}))(captureProjectCopyParameter(changeLabelPresentation.get(change) ?? change.label))
     }
   }
 }

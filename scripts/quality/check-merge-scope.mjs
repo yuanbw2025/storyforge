@@ -118,7 +118,15 @@ export function plan(paths, exists = existsSync) {
   if (source.some(path => !exists(path)) || paths.some(path => ['package.json', 'package-lock.json'].includes(path))) typeConfigs.push('tsconfig.json')
   // Resource key changes can invalidate typed callers even when no TS file changed.
   if (paths.some(path => /^src\/i18n\/.*\.json$/.test(path))) typeConfigs.push('tsconfig.json')
+  const registryCaptionSource = paths.some(path => /^src\/lib\/registry\/.*\.ts$/.test(path) || ['src/i18n/registered-field-captions.ts', 'scripts/i18n/project-registry-field-captions.mjs', 'scripts/i18n/project-registry-field-captions.test.mjs'].includes(path))
+  if (registryCaptionSource || paths.includes('i18n/translations.json')) {
+    scripts.add('check:i18n:registry-fields')
+    nodeTests.add('scripts/i18n/project-registry-field-captions.test.mjs')
+  }
   const units = present.filter(path => unit.test(path) && !manualMedia.has(path))
+  if (registryCaptionSource || paths.includes('i18n/translations.json')) units.push('tests/regression/R-I18N-registered-field-captions.test.ts')
+  if (paths.some(path => ['src/i18n/registered-field-captions.ts', 'src/components/world-engine/WorldResourceBrowser.tsx', 'src/components/editor/RegisteredTextReplacePanel.tsx', 'src/lib/editor/registered-text-replacement.ts', 'src/i18n/project-copy-value.ts', 'src/i18n/project-message-state.ts', 'src/i18n/editor-ui.ts'].includes(path))) units.push('tests/regression/R-I18N-registry-caption-surfaces.test.tsx')
+  if (paths.includes('src/lib/editor/registered-text-replacement.ts')) units.push('tests/regression/R-EDITOR6-registered-replacement.test.ts')
   if (previewCatalog) units.push('tests/regression/R-I18N-preview-catalog.test.ts')
   if (designPreview) units.push('tests/regression/R-I18N-design-preview.test.tsx')
   if (paths.some(path => ['ui-preview/src/main.tsx', 'ui-preview/index.html'].includes(path))) units.push('tests/regression/R-I18N-preview-bootstrap.test.tsx')

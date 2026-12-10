@@ -4,6 +4,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from 'vite
 import { changeLanguage } from '../../src/i18n'
 import { getProjectCopy } from '../../src/i18n/project-copy-browser'
 import { ProjectCopyText } from '../../src/i18n/project-copy-value'
+import { registeredFieldFirstLabelText } from '../../src/i18n/registered-field-captions'
 import AIConfigPanel, { PROVIDER_OPTIONS } from '../../src/components/settings/AIConfigPanel'
 import AITaskRoutingSection from '../../src/components/settings/AITaskRoutingSection'
 import TtrpgProductionWizard, { createDefaultTtrpgProductionWizardValueV2 } from '../../src/components/ttrpg/TtrpgProductionWizard'
@@ -98,21 +99,31 @@ it('switches nine wizard step captions while preserving step indices, button ide
 })
 
 it('switches world resource type and fixed JSON labels without re-reading or changing author content, query or original evidence', async () => {
-  const owned = { projectId: 1, worldId: 1, workId: 1 }, content = JSON.stringify({ name: author, background: author, content: author, customAuthorKey: author })
+  const owned = { projectId: 1, worldId: 1, workId: 1 }, content = JSON.stringify({ name: author, background: author, roleWeight: author, content: author, customAuthorKey: author })
   const descriptor = { resourceKey: 'character.original', kind: 'character', title: author, shortSummary: author, sourceRefs: [], contentRevision: 2, contentHash: 'original.hash', relations: [] }
   scope.mockResolvedValue(owned); releases.mockResolvedValue([{ id: 9, version: 1, label: author }])
   open.mockResolvedValue({ version: 3, opened: { scope: owned, description: { identity: { worldCode: 'original.world', releaseVersion: 1, workTitle: author, releaseHash: 'release.original', sourceManifestHash: 'source.original' }, capabilities: [] } } })
-  list.mockResolvedValue({ items: [descriptor], nextCursor: null }); read.mockResolvedValue({ content, sourceRefs: [] })
+  let finishRead!: (value: { content: string; sourceRefs: never[] }) => void
+  list.mockResolvedValue({ items: [descriptor], nextCursor: null }); read.mockImplementation(() => new Promise(resolve => { finishRead = resolve }))
   const before = await snapshot(), original = JSON.stringify(descriptor)
   await act(async () => root.render(<WorldResourceBrowser projectId={1} worldId={1} onVersions={vi.fn()}/>))
   const resource = host.querySelector<HTMLButtonElement>('.we-resource-list button')!
   expect(resource).not.toBeNull(); await act(async () => resource.click())
+  const loading = host.querySelector('pre.we-evidence')!
+  expect(loading.textContent).toBe(text('/source_346ff60e6c7c51814d92ae38'))
+  await act(async () => { await changeLanguage('de') })
+  expect(host.querySelector('pre.we-evidence')).toBe(loading); expect(loading.textContent).toBe(text('/source_346ff60e6c7c51814d92ae38'))
+  expect(read).toHaveBeenCalledOnce()
+  await act(async () => { await changeLanguage('en'); finishRead({ content, sourceRefs: [] }) })
   const rendered = host.querySelector('pre.we-evidence')!, nativeBefore = rendered.textContent, raw = [...host.querySelectorAll('pre.we-evidence')].find(node => node.textContent === content)!
   expect(rendered.textContent).toContain(author); expect(rendered.textContent).not.toContain('名称：'); expect(raw).toBeDefined()
+  expect(rendered.textContent).toContain(registeredFieldFirstLabelText('en', 'characters', 'roleWeight'))
+  expect(rendered.textContent).not.toContain('戏份：')
   const query = host.querySelector<HTMLInputElement>('input')!; await type(query, author)
   const selectors = [...host.querySelectorAll('select')], values = selectors.map(node => [...node.options].map(option => option.value)), reads = read.mock.calls.length, lists = list.mock.calls.length, opens = open.mock.calls.length
   await act(async () => { await changeLanguage('es') })
   expect(rendered.textContent).not.toBe(nativeBefore); expect(rendered.textContent).toContain(author); expect(raw.textContent).toBe(content)
+  expect(rendered.textContent).toContain(registeredFieldFirstLabelText('es', 'characters', 'roleWeight'))
   expect(query.value).toBe(author); expect([...host.querySelectorAll('select')]).toEqual(selectors); expect(selectors.map(node => [...node.options].map(option => option.value))).toEqual(values)
   expect(read).toHaveBeenCalledTimes(reads); expect(list).toHaveBeenCalledTimes(lists); expect(open).toHaveBeenCalledTimes(opens); expect(search).not.toHaveBeenCalled(); expect(evidence).not.toHaveBeenCalled()
   expect(JSON.stringify(descriptor)).toBe(original); expect(await snapshot()).toEqual(before)

@@ -1,0 +1,105 @@
+import { act } from 'react'
+import { createRoot } from 'react-dom/client'
+import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest'
+import { changeLanguage } from '../../src/i18n'
+import { getProjectCopy } from '../../src/i18n/project-copy-browser'
+import { editorFailureTextV1, editorUiTextV1 } from '../../src/i18n/editor-ui'
+import { registeredFieldFirstLabelText } from '../../src/i18n/registered-field-captions'
+import { ProjectCopyError } from '../../src/i18n/project-copy-value'
+import RegisteredTextReplacePanel from '../../src/components/editor/RegisteredTextReplacePanel'
+import { DialogProvider } from '../../src/components/shared/Dialog'
+import * as replacements from '../../src/lib/editor/registered-text-replacement'
+import { db } from '../../src/lib/db/schema'
+import { stampNewRecord } from '../../src/lib/workspace/scope'
+import { seedCurrentWorkspace } from '../helpers/current-workspace'
+import { useBackupStore } from '../../src/stores/backup'
+import { useWorldviewStore } from '../../src/stores/worldview'
+import { useCharacterStore } from '../../src/stores/character'
+import { useCodexStore } from '../../src/stores/codex'
+import { useChapterStore } from '../../src/stores/chapter'
+import { useStoryArcStore } from '../../src/stores/story-arc'
+import { useWorldRulesStore } from '../../src/stores/world-rules'
+
+const oldUrl = location.href, priorAct = Reflect.get(globalThis, 'IS_REACT_ACT_ENVIRONMENT')
+let host: HTMLDivElement, root: ReturnType<typeof createRoot>
+beforeAll(() => { Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', true); history.replaceState(null, '', '/?i18nPreview=1'); vi.stubGlobal('fetch', vi.fn(() => { throw Error('NO_NETWORK_OR_MODEL') })) })
+beforeEach(async () => {
+  await db.delete(); await db.open(); await changeLanguage('en')
+  host = document.createElement('div'); document.body.append(host); root = createRoot(host)
+})
+afterEach(async () => { await act(async () => root.unmount()); host.remove(); vi.restoreAllMocks(); await changeLanguage('zh-CN'); db.close() })
+afterAll(() => { expect(fetch).not.toHaveBeenCalled(); vi.unstubAllGlobals(); history.replaceState(null, '', oldUrl); if (priorAct === undefined) Reflect.deleteProperty(globalThis, 'IS_REACT_ACT_ENVIRONMENT'); else Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', priorAct) })
+const snapshot = () => Promise.all(db.tables.map(async table => [table.name, await table.toArray()]))
+const button = (key: Parameters<typeof editorUiTextV1>[1]) => [...host.querySelectorAll<HTMLButtonElement>('button')].find(node => node.textContent === editorUiTextV1('en', key))!
+const input = async (node: HTMLInputElement, value: string) => act(async () => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(node, value); node.dispatchEvent(new Event('input', { bubbles: true })) })
+async function settle(check: () => boolean) {
+  for (let index = 0; index < 100; index++) { if (check()) return; await act(async () => { await new Promise(resolve => setTimeout(resolve, 2)) }) }
+  throw Error('REGISTRY_CAPTION_UI_NOT_SETTLED')
+}
+async function fixture(damaged = false) {
+  const { scope } = await seedCurrentWorkspace('Author workspace')
+  const categoryId = await db.codexCategories.add(stampNewRecord(scope, 'codexCategories', { projectId: scope.projectId, name: '作者分类', key: 'author', icon: 'X', fieldSchema: '[{"key":"body","label":"作者字段","type":"text"}]', order: 0, createdAt: 1, updatedAt: 1 }) as never)
+  const id = await db.codexEntries.add(stampNewRecord(scope, 'codexEntries', { projectId: scope.projectId, categoryId, name: '旧城 {keep}', summary: '旧印记', description: '旧地图', fields: damaged ? '{damaged' : '{"body":"旧 {keep}"}', tags: '[]', createdAt: 1, updatedAt: 1 }) as never)
+  const original = replacements.previewTextReplacementV1, preview = vi.spyOn(replacements, 'previewTextReplacementV1').mockImplementation(original)
+  await act(async () => root.render(<DialogProvider><RegisteredTextReplacePanel projectId={scope.projectId} worldGroupId={null} onEntityRename={vi.fn()}/></DialogProvider>))
+  const fields = host.querySelectorAll<HTMLInputElement>('input:not([type])')
+  await input(fields[0], '旧'); await input(fields[1], 'new')
+  const targets = [...host.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')].slice(1)
+  await act(async () => { replacements.TEXT_REPLACEMENT_TARGETS.forEach((target, index) => { if (target !== 'codexEntries') targets[index].click() }) })
+  return { scope, id, preview, fields }
+}
+
+it('switches real replacement preview captions without changing its JSON, then applies and undoes one English request with a native new snapshot name', async () => {
+  const { scope, id, preview, fields } = await fixture(), before = await snapshot()
+  const originalEntry = Object.fromEntries(Object.entries((await db.codexEntries.get(id))!).filter(([key]) => key !== 'updatedAt'))
+  vi.spyOn(useWorldviewStore.getState(), 'loadAll').mockResolvedValue(undefined)
+  vi.spyOn(useCharacterStore.getState(), 'loadAll').mockResolvedValue(undefined)
+  vi.spyOn(useCodexStore.getState(), 'loadExisting').mockResolvedValue(undefined)
+  vi.spyOn(useChapterStore.getState(), 'loadAll').mockResolvedValue(undefined)
+  vi.spyOn(useStoryArcStore.getState(), 'loadAll').mockResolvedValue(undefined)
+  vi.spyOn(useWorldRulesStore.getState(), 'loadProfile').mockResolvedValue(undefined)
+  const backup = vi.spyOn(useBackupStore.getState(), 'createSnapshot').mockResolvedValue(77)
+  await act(async () => button('RegisteredTextReplacePanel_5f422630').click())
+  await settle(() => Boolean(host.querySelector('details summary')))
+  const value = await preview.mock.results[0].value, original = JSON.stringify(value), display = replacements.textReplacementPreviewPresentationV1(value)
+  expect(value.changes).toHaveLength(1); expect(value.protectedNames).toHaveLength(1)
+  const summary = host.querySelector('details summary')!, warning = host.querySelector('[class*="bg-warning/10"] p')!, english = warning.textContent
+  expect(summary.textContent).toContain('旧城 {keep}'); expect(summary.textContent).toContain(display.changes[0].fields.map(caption => typeof caption === 'string' ? caption : caption.formatNative('en')).join('、'))
+  expect(warning.textContent).toBe(display.protectedNames[0].formatNative('en'))
+  expect(warning.textContent?.split('旧城 {keep}').join('')).not.toMatch(/\p{Script=Han}/u)
+  await act(async () => { await changeLanguage('fr') })
+  expect(summary.isConnected).toBe(true); expect(warning.textContent).not.toBe(english); expect(warning.textContent).toBe(display.protectedNames[0].formatNative('fr'))
+  expect(fields[0].value).toBe('旧'); expect(fields[1].value).toBe('new'); expect(preview).toHaveBeenCalledOnce(); expect(JSON.stringify(value)).toBe(original)
+  expect(await snapshot()).toEqual(before); expect(backup).not.toHaveBeenCalled()
+  await act(async () => { await changeLanguage('en') })
+  await act(async () => button('FindReplacePanel_8ba8f88e').click())
+  const dialog = host.querySelector('[role="dialog"]')!
+  const confirm = [...dialog.querySelectorAll<HTMLButtonElement>('button')].find(node => node.textContent === editorUiTextV1('en', 'FindReplacePanel_8ba8f88e'))!
+  await act(async () => confirm.click())
+  await settle(() => backup.mock.calls.length === 1 && !host.querySelector('[role="dialog"]') && !host.querySelector('details') && !host.querySelector<HTMLFieldSetElement>('fieldset')!.disabled)
+  expect(backup).toHaveBeenCalledExactlyOnceWith(scope.projectId, getProjectCopy().text('/source_7644a4c679e0ad5ce4eb6ecc', { p0: '旧' }), 'manual')
+  expect((await db.codexEntries.get(id))!.name).toBe('旧城 {keep}'); expect((await db.codexEntries.get(id))!.description).toBe('new地图')
+  await act(async () => button('FindReplacePanel_a67f5bc6').click())
+  await settle(() => button('FindReplacePanel_a67f5bc6').disabled && !host.querySelector<HTMLFieldSetElement>('fieldset')!.disabled)
+  expect(await db.codexEntries.get(id)).toMatchObject(originalEntry); expect(preview).toHaveBeenCalledOnce(); expect(JSON.stringify(value)).toBe(original)
+})
+
+it('renders the full known structured-field failure natively while its diagnostic, author input and database remain unchanged', async () => {
+  const { preview, fields } = await fixture(true), before = await snapshot()
+  await act(async () => button('RegisteredTextReplacePanel_5f422630').click())
+  await settle(() => preview.mock.results.length === 1)
+  let failure: unknown
+  await act(async () => { failure = await preview.mock.results[0].value.catch((cause: unknown) => cause) })
+  expect(failure).toBeInstanceOf(ProjectCopyError)
+  const known = failure as ProjectCopyError, diagnostic = known.message
+  await settle(() => Boolean(host.querySelector('[role="status"]')))
+  const notice = host.querySelector('[role="status"]')!
+  expect(notice.textContent).toBe(known.formatNative('en')); expect(notice.textContent).toContain(registeredFieldFirstLabelText('en', 'codexEntries', 'fields'))
+  expect(notice.textContent).not.toMatch(/\p{Script=Han}/u)
+  await act(async () => { await changeLanguage('de') })
+  expect(notice.textContent).toBe(known.formatNative('de')); expect(notice.textContent).not.toMatch(/\p{Script=Han}/u)
+  expect(fields[0].value).toBe('旧'); expect(fields[1].value).toBe('new'); expect(known.message).toBe(diagnostic)
+  expect(preview).toHaveBeenCalledOnce(); expect(await snapshot()).toEqual(before)
+  const unknown = new Error('Original / 原始诊断 {keep}')
+  expect(editorFailureTextV1('en', unknown)).toBe(editorUiTextV1('en', 'failure')); expect(editorFailureTextV1('zh-CN', unknown)).toBe(unknown.message)
+})

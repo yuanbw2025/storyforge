@@ -7,8 +7,9 @@ import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-va
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
-import { FIELD_REGISTRY } from '../../lib/registry/field-registry'
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { useTranslation } from '../../i18n'
+import { registeredFirstFieldLabels } from '../../i18n/registered-field-captions'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { listWorldReleases } from '../../lib/world-engine/releases'
 import { resolveScopeLike } from '../../lib/workspace/scope'
 import { openWorldReleaseAuthorBrowserV1, listWorldReleaseV1, searchWorldReleaseV1, readWorldResourceV1, readWorldOriginalEvidenceV1, closeWorldQueryAccessV1, WORLD_RELEASE_RESOURCE_KINDS_V1, type OpenWorldReleaseV1 } from '../../lib/context-gateway/world-release-client'
@@ -20,13 +21,14 @@ const NarrativeResourceBrowser = lazy(() => import('./NarrativeResourceBrowser')
 
 
 
-const fieldLabels=Object.fromEntries(FIELD_REGISTRY.filter(f=>f.labels?.length).map(f=>[f.field,f.labels![0]]))
 
 export default function WorldResourceBrowser({projectId,worldId,onEdit,onVersions,initialReleaseId}:{projectId:number;worldId:number;onEdit?:()=>void;onVersions:()=>void;initialReleaseId?:number}){
  const sfDisplayCopy=useSfDisplayCopy()
 const areas:Record<string,string>={foundation:sfDisplayCopy.text("/source_6d01362bf29a06e010d0f80f"),story:sfDisplayCopy.text("/source_b35e04efc7676e5b1094076b"),characters:sfDisplayCopy.text("/source_acae74bd42b4e88a0af84292"),relations:sfDisplayCopy.text("/source_9e6d92b58304bb201eb43318"),entities:sfDisplayCopy.text("/source_d5adc89af15adff1cfa3d809"),storylines:sfDisplayCopy.text("/source_3d6f54d600799fd34cb089d7"),outline:sfDisplayCopy.text("/source_dbd2d7ec9164bc7885374631"),'detailed-outline':sfDisplayCopy.text("/source_91fd6216ac904fb779664963"),manuscript:sfDisplayCopy.text("/source_3513151e59e09b1bfc2b54d3"),'multi-world':sfDisplayCopy.text("/source_a34e1e8c80e6faa1ca64d7ca")}
 
   const sfProjectCopy = useSfProjectCopy()
+const { lang } = useTranslation()
+const fieldLabels = useMemo(() => registeredFirstFieldLabels(lang), [lang])
 const kinds:Record<string,string>={world:sfProjectCopy.text("/source_73460a56b628a5f9adee9d12"),'worldview-field':sfProjectCopy.text("/source_d6f797d2b20b25d2b323f1fc"),'story-core-field':sfProjectCopy.text("/source_d6a46897afa83acc4a2219e3"),character:sfProjectCopy.text("/source_1be1b87e201a88ce09544aef"),'character-relation':sfProjectCopy.text("/source_a55f0fa9010ad40c6a53778f"),'story-arc':sfProjectCopy.text("/source_e8968d4c3efe641c08dc456a"),'storyline-progress':sfProjectCopy.text("/source_3a54c8a9474f7d42e52d16dd"),'outline-node':sfProjectCopy.text("/source_dbd2d7ec9164bc7885374631"),'detailed-outline':sfProjectCopy.text("/source_91fd6216ac904fb779664963"),chapter:sfProjectCopy.text("/source_3513151e59e09b1bfc2b54d3"),foreshadow:sfProjectCopy.text("/source_be43b8623bc39d80e135142e"),location:sfProjectCopy.text("/source_55b8aaed71d132f626a13a11"),'codex-entry':sfProjectCopy.text("/source_d1773b37499eb27b26dfcd72"),'world-link':sfProjectCopy.text("/source_c72199261e5af1d55d6d2d9c"),fact:sfProjectCopy.text("/source_932ec54e1387791214fa40a8")}
 
 const resourceTitle=(item:ContextResourceDescriptorV1)=>/^[a-z][a-z-]* \d+$/.test(item.title)?`${kinds[item.kind]??getSfHelperCopy2().text("/source_28eec4abe16e54c3eecd0908")} ${item.title.match(/\d+$/)?.[0]??''}`:item.title
@@ -43,10 +45,10 @@ function readableContent(content:string):string {
 
  const [narrativeAccess,setNarrativeAccess]=useState<WorldQueryAccessV1|null>(null)
  const narrativePreview=import.meta.env.DEV&&new URLSearchParams(window.location.search).has('narrative-preview')
- const [releases,setReleases]=useState<WorldRelease[]>([]),[releaseId,setReleaseId]=useState<number|null>(null),[opened,setOpened]=useState<OpenWorldReleaseV1|null>(null),[query,setQuery]=useState(''),[search,setSearch]=useState(''),[kind,setKind]=useState(''),[items,setItems]=useState<ContextResourceDescriptorV1[]>([]),[cursor,setCursor]=useState<string|null>(null),[selected,setSelected]=useState<ContextResourceDescriptorV1|null>(null),[content,setContent]=useState(''),[refs,setRefs]=useState<ContextSourceRefV1[]>([]),[error,setError]=useSfProjectMessageState(''),[busy,setBusy]=useState(false)
+ const [releases,setReleases]=useState<WorldRelease[]>([]),[releaseId,setReleaseId]=useState<number|null>(null),[opened,setOpened]=useState<OpenWorldReleaseV1|null>(null),[query,setQuery]=useState(''),[search,setSearch]=useState(''),[kind,setKind]=useState(''),[items,setItems]=useState<ContextResourceDescriptorV1[]>([]),[cursor,setCursor]=useState<string|null>(null),[selected,setSelected]=useState<ContextResourceDescriptorV1|null>(null),[content,setContent]=useSfProjectMessageState(''),[refs,setRefs]=useState<ContextSourceRefV1[]>([]),[error,setError]=useSfProjectMessageState(''),[busy,setBusy]=useState(false)
  const request=useRef(0),detailRequest=useRef(0)
  useEffect(()=>{let active=true;void resolveScopeLike(projectId).then(scope=>listWorldReleases(scope)).then(rows=>{if(active){setReleases(rows);setReleaseId(initialReleaseId??rows[0]?.id??null)}}).catch(c=>{if(active)setError(preserveSfProjectMessage(c, String(c), "string"))});return()=>{active=false}},[projectId, initialReleaseId, setError])
- useEffect(()=>{let active=true;let issued:WorldQueryAccessV1|null=null;request.current++;detailRequest.current++;setOpened(null);setNarrativeAccess(null);setSelected(null);setContent('');setRefs([]);setItems([]);setCursor(null);setError('');if(releaseId)void openWorldReleaseAuthorBrowserV1({localReleaseRecordId:releaseId,expectedProjectId:projectId,expectedWorldId:worldId}).then(value=>{if(value.version===3){if(active)setOpened(value.opened);return}issued=value.access;if(!active){void closeWorldQueryAccessV1(issued);return}if(narrativePreview)setNarrativeAccess(issued);else{void closeWorldQueryAccessV1(issued);setError(new SfProjectCopyText("/source_c6f2502927b56a44b188afcf", '此版本使用实验叙事索引，请在已开启实验预览的作者工作区查看。'))}}).catch(c=>{if(active)setError(preserveSfProjectMessage(c, String(c), "string"))});return()=>{active=false;if(issued)void closeWorldQueryAccessV1(issued)}},[releaseId, projectId, worldId, narrativePreview, setError])
+ useEffect(()=>{let active=true;let issued:WorldQueryAccessV1|null=null;request.current++;detailRequest.current++;setOpened(null);setNarrativeAccess(null);setSelected(null);setContent('');setRefs([]);setItems([]);setCursor(null);setError('');if(releaseId)void openWorldReleaseAuthorBrowserV1({localReleaseRecordId:releaseId,expectedProjectId:projectId,expectedWorldId:worldId}).then(value=>{if(value.version===3){if(active)setOpened(value.opened);return}issued=value.access;if(!active){void closeWorldQueryAccessV1(issued);return}if(narrativePreview)setNarrativeAccess(issued);else{void closeWorldQueryAccessV1(issued);setError(new SfProjectCopyText("/source_c6f2502927b56a44b188afcf", '此版本使用实验叙事索引，请在已开启实验预览的作者工作区查看。'))}}).catch(c=>{if(active)setError(preserveSfProjectMessage(c, String(c), "string"))});return()=>{active=false;if(issued)void closeWorldQueryAccessV1(issued)}},[releaseId, projectId, worldId, narrativePreview, setError, setContent])
  const load=async(next?:string)=>{
   if(!opened)return
   const ticket=++request.current;setBusy(true);setError('')
@@ -60,10 +62,10 @@ function readableContent(content:string):string {
  }
  // load is driven by these immutable query inputs; pagination calls it separately.
  // eslint-disable-next-line react-hooks/exhaustive-deps
- },[opened,search,kind])
+ },[opened,search,kind,setContent])
  const read=async(item:ContextResourceDescriptorV1,sourceRef?:ContextSourceRefV1)=>{
   if(!opened)return
-  const ticket=++detailRequest.current;setSelected(item);setContent('读取中…');setError('')
+  const ticket=++detailRequest.current;setSelected(item);setContent(new SfProjectCopyText('/source_346ff60e6c7c51814d92ae38','读取中…'));setError('')
   try{const result=sourceRef?await readWorldOriginalEvidenceV1({scope:opened.scope,resourceKey:item.resourceKey,sourceRef,maxTokens:100000}):await readWorldResourceV1({scope:opened.scope,resourceKey:item.resourceKey,depth:'full',maxTokens:100000});if(ticket===detailRequest.current){setContent(result.content);setRefs('sourceRefs' in result?result.sourceRefs:item.sourceRefs)}}catch(c){if(ticket===detailRequest.current){setContent('');setError(preserveSfProjectMessage(c, String(c), "string"))}}
  }
  return <>

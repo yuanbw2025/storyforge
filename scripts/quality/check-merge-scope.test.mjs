@@ -1512,3 +1512,17 @@ test('product translations retain revision consent, destructive dialogs, package
     assert.ok(selected.typeConfigs.includes('tsconfig.json'))
   }
 })
+
+test('registry field captions retain resource checks while translation-only edits do not repeat replacement business', () => {
+  for (const file of ['src/lib/registry/field-registry.ts', 'src/lib/registry/project-tables.ts', 'src/i18n/registered-field-captions.ts', 'scripts/i18n/project-registry-field-captions.mjs']) {
+    const selected = plan([file], present)
+    assert.ok(selected.scripts.includes('check:i18n:registry-fields'), file)
+    assert.ok(selected.nodeTests.includes('scripts/i18n/project-registry-field-captions.test.mjs'), file)
+    assert.ok(selected.units.includes('tests/regression/R-I18N-registered-field-captions.test.ts'), file)
+  }
+  const translated = plan(['i18n/translations.json'], present)
+  assert.ok(translated.units.includes('tests/regression/R-I18N-registered-field-captions.test.ts'))
+  assert.ok(!translated.units.includes('tests/regression/R-I18N-registry-caption-surfaces.test.tsx'))
+  assert.ok(!translated.units.includes('tests/regression/R-EDITOR6-registered-replacement.test.ts'))
+  for (const file of ['src/components/world-engine/WorldResourceBrowser.tsx', 'src/components/editor/RegisteredTextReplacePanel.tsx', 'src/lib/editor/registered-text-replacement.ts']) assert.ok(plan([file], present).units.includes('tests/regression/R-I18N-registry-caption-surfaces.test.tsx'))
+})
