@@ -5243,28 +5243,45 @@ test('MCP compiles and saves the authorized native product Brief before creating
     expect(options.result).toMatchObject({ worldContentHash: origin.releaseHash, sourcePurposeHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
     const source = JSON.parse((await readMcpAttachment(client, options.result?.attachment as McpTestAttachment)).toString())
     const suggestionKey = source.suggestions[0]?.suggestionKey
+    const design = { creationMode: 'advanced', sourceTreatment: 'adapt-rich', perspective: 'first-person', consequenceVisibility: 'partial',
+      targetRegionCount: 2, targetAreaCount: 3, targetLocationCount: 5, targetSceneCount: 7, targetSideQuestCount: 2,
+      targetAmbientEventCount: 3, minimumDistinctRoutes: 2, choiceDensity: 'dense', emotionalTarget: '一开始是职责，最后是彼此的承诺。' }
     const draft = { ...origin, title: '盐门救援', suggestionKey, sourceSelection: source.selectionDefaults[suggestionKey],
-      setup: { product: productType, confirmDesign: true }, scale: 'scene', qualityProfile: 'prototype', visualLevel: 'none', audioLevel: 'none',
+      setup: { product: productType, confirmDesign: true, design }, scale: 'scene', qualityProfile: 'prototype', visualLevel: 'none', audioLevel: 'none',
       playerRole: '值夜的渡船人', openingSituation: '春汛前需要找回运粮船。' }
     expect(await invoke(client, 'product_production_brief_preview', { ...draft, requestKey: 'wrong-product-setup', setup: { product: 'ttrpg', confirmDefaultMappings: true } }))
       .toMatchObject({ state: 'invalid_input' })
     const emptySelection = Object.fromEntries(Object.keys(draft.sourceSelection).map(key => [key, []]))
     expect(await invoke(client, 'product_production_brief_preview', { ...draft, requestKey: 'empty-production-source', sourceSelection: emptySelection }))
       .toMatchObject({ state: 'invalid_input' })
+    expect((await invoke(client, 'product_production_brief_preview', { ...draft, requestKey: 'invalid-native-design-counts',
+      setup: { ...draft.setup, design: { ...design, targetAreaCount: 1 } } })).state).toBe('invalid_input')
+    expect((await invoke(client, 'product_production_brief_preview', { ...draft, requestKey: 'forged-native-design-confirmation',
+      setup: { ...draft.setup, design: { ...design, confirmAll: true } } })).state).toBe('invalid_input')
     const preview = await invoke(client, 'product_production_brief_preview', { ...draft, requestKey: 'compile-native-product-brief' })
     expect(preview).toMatchObject({ state: 'awaiting_author' })
     await expect(dialog.getByText('春汛前需要找回运粮船。', { exact: false })).toBeVisible()
+    await expect(dialog.getByText(design.emotionalTarget, { exact: false })).toBeVisible()
     await approve()
     const reviewed = await waitForOperation(client, preview.operationId!, 'completed')
     const wire = JSON.parse((await readMcpAttachment(client, reviewed.result?.attachment as McpTestAttachment)).toString())
     expect(wire).toMatchObject({
       source: { worldReleaseId: origin.releaseId, worldContentHash: origin.releaseHash },
       intent: { productType, playerRole: draft.playerRole, openingSituation: draft.openingSituation },
+      textAdventure: {
+        creationMode: design.creationMode, sourceTreatment: design.sourceTreatment,
+        narrative: { targetRegionCount: 2, targetAreaCount: 3, targetLocationCount: 5, targetSceneCount: 7, targetSideQuestCount: 2,
+          targetAmbientEventCount: 3, minimumDistinctRoutes: 2, choiceDensity: 'dense' },
+        experience: { perspective: design.perspective, consequenceVisibility: design.consequenceVisibility, emotionalTarget: design.emotionalTarget },
+        confirmations: { worldCanonBoundary: true, deterministicStateAuthority: true, genericCoreBoundary: true, mediaRights: true },
+      },
     })
     expect((await invoke(client, 'product_production_list', { productType })).result?.productions).toEqual([])
     const saveArgs = { ...draft, previewHash: reviewed.result?.previewHash }
     expect(await invoke(client, 'product_production_brief_save', { ...saveArgs, title: '另一标题', requestKey: 'old-brief-preview-hash' }))
       .toMatchObject({ state: 'conflict' })
+    expect((await invoke(client, 'product_production_brief_save', { ...saveArgs, requestKey: 'edited-native-design-after-review',
+      setup: { ...draft.setup, design: { ...design, targetSceneCount: 8 } } })).state).toBe('conflict')
     const save = await invoke(client, 'product_production_brief_save', { ...saveArgs, requestKey: 'save-native-product-brief' })
     expect(save).toMatchObject({ state: 'awaiting_author' })
     await approve()
@@ -5278,6 +5295,15 @@ test('MCP compiles and saves the authorized native product Brief before creating
     const after = await invoke(client, 'product_production_get', { productionId: saved.result?.productionId })
     expect(after.result).toMatchObject({ build: null, brief: { state: 'draft', briefHash: saved.result?.briefHash,
       sourcePlanHash: saved.result?.sourcePlanHash } })
+    const storedDesign = await page.evaluate(async ({ projectId, productionId }) => {
+      const ownershipPath = '/storyforge/src/lib/workspace/ownership.ts'
+      const detailsPath = '/storyforge/src/lib/product-production/read-details.ts'
+      const { resolveWorkspaceOwnership } = await import(ownershipPath) as typeof import('../../src/lib/workspace/ownership')
+      const { readProductProductionDetailsV1 } = await import(detailsPath) as typeof import('../../src/lib/product-production/read-details')
+      const { scope } = await resolveWorkspaceOwnership(projectId)
+      return (await readProductProductionDetailsV1(scope, productionId, ['text-adventure'])).executionBrief?.textAdventure
+    }, { projectId: own.projectId, productionId: saved.result?.productionId as number })
+    expect(storedDesign).toEqual(wire.textAdventure)
     expect((await invoke(client, 'world_release_list')).result?.releases).toMatchObject([releases[0]])
 
     const productionId = saved.result?.productionId

@@ -84,7 +84,7 @@ async function readProductSetup(owner: WorkspaceOwnershipResolution, args: Produ
   const { setup } = args
   if (setup.product !== args.productType) throw new McpActionError('invalid_input', 'Select the setting form for this product.')
   if (setup.product === 'ttrpg') return { confirmTtrpgDefaultMappings: setup.confirmDefaultMappings }
-  if (setup.product === 'text-adventure') return { textAdventure: { confirmAll: setup.confirmDesign } }
+  if (setup.product === 'text-adventure') return { textAdventure: { ...setup.design, confirmAll: setup.confirmDesign } }
   const badDraft = () => new McpActionError('conflict', 'Save this product’s setup for the authorized work in StoryForge first.')
   if (setup.product === 'character-interaction') {
     const { readChatDraftV1 } = await import('../character-interaction/draft-service')

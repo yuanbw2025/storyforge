@@ -8,6 +8,7 @@ import type { AdaptationAuthorReviewTargetV1, AdaptationPlanningStageV1, Adaptat
   MotionDramaTargetSpecV1, ScreenplayTargetSpecV1 } from '../../src/lib/types'
 import type { TemporalFact } from '../../src/lib/types/temporal-fact'
 import type { ChapterOrganizationSelection } from '../../src/lib/agent/chapter-organization'
+import type { TextAdventureProductionBriefDraftV1 } from '../../src/lib/adventure/production-brief'
 import type { ProductProductionBriefDraftInputV3 } from '../../src/lib/product-production/consultation'
 import type { StoryArc, StoryStage } from '../../src/lib/types/story-arc'
 import type { CharacterRelation } from '../../src/lib/types/character-relation'
@@ -216,7 +217,7 @@ type StudioProduct = Exclude<ProductType, 'text-open-world'>
 type SelectedProductSource = Release & { productType: StudioProduct; sourceDeclarationHash?: string }
 type NativeProductSetup = { product: 'ttrpg'; confirmDefaultMappings: boolean }
   | { product: 'character-interaction' | 'ai-town' | 'avg'; useSavedSettings: true }
-  | { product: 'text-adventure'; confirmDesign: boolean }
+  | { product: 'text-adventure'; confirmDesign: boolean; design?: Omit<TextAdventureProductionBriefDraftV1, 'confirmAll'> }
 type ProductBriefRequest = SelectedProductSource & Pick<ProductProductionBriefDraftInputV3, 'suggestionKey' | 'scale' |
   'qualityProfile' | 'visualLevel' | 'audioLevel' | 'playerRole' | 'openingSituation' | 'requiredFacts' |
   'forbiddenChanges' | 'contentBoundaries'> & {

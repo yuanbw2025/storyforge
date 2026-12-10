@@ -130,12 +130,27 @@ const townDraftSettings = z.strictObject({
 })
 const townInspectionPage = z.enum(['characters', 'schedule', 'media', 'media-all'])
 const townBuildRevision = { productionId: id, buildId: id, previewHash: hash }
+const textAdventureDesign = z.strictObject({
+  creationMode: z.enum(['quick', 'advanced']).optional(),
+  sourceTreatment: z.enum(['expand-sparse', 'adapt-rich', 'author-outline']).optional(),
+  perspective: z.enum(['first-person', 'second-person']).optional(),
+  consequenceVisibility: z.enum(['explicit', 'partial', 'hidden']).optional(),
+  targetRegionCount: z.number().int().min(1).max(8).optional(),
+  targetAreaCount: z.number().int().min(1).max(24).optional(),
+  targetLocationCount: z.number().int().min(2).max(48).optional(),
+  targetSceneCount: z.number().int().min(3).max(80).optional(),
+  targetSideQuestCount: z.number().int().min(0).max(16).optional(),
+  targetAmbientEventCount: z.number().int().min(1).max(32).optional(),
+  minimumDistinctRoutes: z.number().int().min(1).max(8).optional(),
+  choiceDensity: z.enum(['focused', 'balanced', 'dense']).optional(),
+  emotionalTarget: z.string().max(1000).optional(),
+})
 const nativeProductSetup = z.discriminatedUnion('product', [
   z.strictObject({ product: z.literal('ttrpg'), confirmDefaultMappings: z.boolean() }),
   z.strictObject({ product: z.literal('character-interaction'), useSavedSettings: z.literal(true) }),
   z.strictObject({ product: z.literal('ai-town'), useSavedSettings: z.literal(true) }),
   z.strictObject({ product: z.literal('avg'), useSavedSettings: z.literal(true) }),
-  z.strictObject({ product: z.literal('text-adventure'), confirmDesign: z.boolean() }),
+  z.strictObject({ product: z.literal('text-adventure'), confirmDesign: z.boolean(), design: textAdventureDesign.optional() }),
 ])
 const productBriefRequest = {
   ...selectedProductSource, title: z.string().trim().min(1).max(120), suggestionKey: z.string().min(1).max(360),
@@ -3116,7 +3131,7 @@ const registry = Object.freeze({
     'After author approval, read StoryForge’s deterministic suggestions and resource selections for this exact frozen source. This does not call a model or create a Build.',
     { requestKey, ...selectedProductSource }, { readOnlyHint: true }),
   storyforge_product_production_brief_preview: tool(workspace, 'Compile and review the specific product’s native Brief',
-    'Compile the native Brief from the chosen starting point, explicit source selections, and product settings. After author approval, return the draft for review.',
+    'Compile the native Brief from the chosen starting point, explicit source selections, and product settings. Text Adventure accepts its quick or advanced design form. After author approval, return the draft for review.',
     { requestKey, ...productBriefRequest }, { readOnlyHint: true }),
   storyforge_product_production_brief_save: tool(author, 'Save the approved native product Brief',
     'Ask the author to save the exact reviewed Brief hash. Creates a native consulting intent if needed, or saves the next revision of the specified production. Starting a Build requires separate authorization.',
