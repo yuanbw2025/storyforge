@@ -63,6 +63,7 @@ import type { CultivationProgressConsent } from './cultivation-progress'
 import type { ImpactHandoffConsent } from './impact-handoff'
 import type { TownPlayerConsent } from './town-player'
 import type { AdventurePlayerConsent } from './adventure-player'
+import type { AdventureAuthorReviewConsent } from './adventure-author-review'
 import type { PreparedMcpAdventurePackage, prepareMcpAdventurePackageExport, previewMcpAdventurePackageRemoval } from './adventure-package'
 import type { TownAuthoringConsent } from './town-authoring'
 import type { ChatAuthoringConsent, PreparedMcpChatCard } from './chat-authoring'
@@ -502,6 +503,8 @@ interface PendingRequest {
   avgAuthoring?: AvgAuthoringConsent
   townPlayer?: TownPlayerConsent
   adventurePlayer?: AdventurePlayerConsent
+  adventureAuthorReview?: AdventureAuthorReviewConsent
+  adventureAuthorReviewRevision?: string
   adventurePackage?: AdventurePackageConsent
   townAuthoring?: TownAuthoringConsent
   townBuild?: TownBuildConsent
@@ -645,6 +648,7 @@ export interface McpApproval {
   avgAuthoring?: AvgAuthoringConsent
   townPlayer?: TownPlayerConsent
   adventurePlayer?: AdventurePlayerConsent
+  adventureAuthorReview?: AdventureAuthorReviewConsent
   adventurePackage?: AdventurePackageConsent
   townAuthoring?: TownAuthoringConsent
   townBuild?: TownBuildConsent
@@ -865,7 +869,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, chatVisualModel, appearance, account, clientUpdate, liveEditor, modelSettings, usageClear, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, builtinExample, workCoverImage, coverImageReview, shortNovel, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionTool, extensionAi, extensionPublication, extensionPublicationRead, workshopWorkflow, longformDraft, longformBook, longformConversation, longformCandidate, worldview, adaptation, document, authorText, outline, outlineGeneration, outlineBatch, detailedScene, sceneOutlineBatch, chunkedOutline, chapterOpening, sceneGeneration, selectionEdit, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, impactRegeneration, consistencyAudit, qualityReview, inspiration, creativeRules, chapterMemory, chapterMemoryGeneration, location, geography, geographyPreview, codex, codexCategory, codexProduction, character, characterDriven, storyArc, nodeFlow, history, historyDraft, historyAnalysis, historyText, worldOriginRun, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, powerManual, worldRules, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventurePackage, townPlayer, townAuthoring, townBuild, chatAuthoring, chatConsultation, chatBuild, chatExperience, chatUpgrade, chatPlayer, ttrpgOpen, ttrpgSave, sharing, folderBinding, folderReviewPaths, folderProposedText, folderRestore, cloudBackupRestore, cloudBackupUpload, cloudBackupControl, cloudBackupEndWaiting, communitySubmission, communityAction, communityLfgChange, communityLfgRoom, onlineSetup, onlineCommand, onlineConnection, onlineManagement, feedbackReport, feedbackDiagnostics, feedbackAction, feedbackImages, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, chatVisualModel, appearance, account, clientUpdate, liveEditor, modelSettings, usageClear, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, builtinExample, workCoverImage, coverImageReview, shortNovel, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionTool, extensionAi, extensionPublication, extensionPublicationRead, workshopWorkflow, longformDraft, longformBook, longformConversation, longformCandidate, worldview, adaptation, document, authorText, outline, outlineGeneration, outlineBatch, detailedScene, sceneOutlineBatch, chunkedOutline, chapterOpening, sceneGeneration, selectionEdit, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, impactRegeneration, consistencyAudit, qualityReview, inspiration, creativeRules, chapterMemory, chapterMemoryGeneration, location, geography, geographyPreview, codex, codexCategory, codexProduction, character, characterDriven, storyArc, nodeFlow, history, historyDraft, historyAnalysis, historyText, worldOriginRun, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, powerManual, worldRules, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, openWorldPlayer, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventureAuthorReview, adventurePackage, townPlayer, townAuthoring, townBuild, chatAuthoring, chatConsultation, chatBuild, chatExperience, chatUpgrade, chatPlayer, ttrpgOpen, ttrpgSave, sharing, folderBinding, folderReviewPaths, folderProposedText, folderRestore, cloudBackupRestore, cloudBackupUpload, cloudBackupControl, cloudBackupEndWaiting, communitySubmission, communityAction, communityLfgChange, communityLfgRoom, onlineSetup, onlineCommand, onlineConnection, onlineManagement, feedbackReport, feedbackDiagnostics, feedbackAction, feedbackImages, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: modelPreview(model ?? chatVisualModel ?? comicImageReview?.model),
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -905,6 +909,7 @@ export class McpApplication {
       avgAction,
       avgAuthoring,
       adventurePlayer,
+      adventureAuthorReview,
       adventurePackage,
       townPlayer,
       townAuthoring,
@@ -2340,6 +2345,11 @@ export class McpApplication {
         case 'storyforge_open_world_creator_edit_state': {
           const { readMcpCreatorEditState } = await import('./open-world-creator-edit')
           result = { state: 'available', result: await readMcpCreatorEditState(owner!, command.args) }
+          break
+        }
+        case 'storyforge_adventure_author_review_list': {
+          const { listMcpAdventureAuthorReview } = await import('./adventure-author-review')
+          result = { state: 'available', result: await listMcpAdventureAuthorReview(owner!, command.args) }
           break
         }
         case 'storyforge_adventure_player_view': {
@@ -6494,6 +6504,12 @@ export class McpApplication {
       const { prepareMcpAdventurePackageExport } = await import('./adventure-package')
       pending.adventurePackage = (await prepareMcpAdventurePackageExport(await readAuthorizedWorkspace(this.auth), command.args)).review
     }
+    if (command.name === 'storyforge_adventure_author_review_read') {
+      const { previewMcpAdventureAuthorReview } = await import('./adventure-author-review')
+      const { review, revision } = await previewMcpAdventureAuthorReview(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.adventureAuthorReview = review
+      pending.adventureAuthorReviewRevision = revision
+    }
     if (command.name === 'storyforge_adventure_package_delete') {
       const { previewMcpAdventurePackageRemoval } = await import('./adventure-package')
       pending.adventurePackage = await previewMcpAdventurePackageRemoval(await readAuthorizedWorkspace(this.auth), command.args)
@@ -10543,6 +10559,15 @@ export class McpApplication {
       return { state: 'completed', result: {
         ...release, attachment: await this.attachments.add(blob, filename, this.auth.signal),
       } }
+    }
+    if (command.name === 'storyforge_adventure_author_review_read') {
+      const { readMcpAdventureAuthorReview } = await import('./adventure-author-review')
+      if (!pending.adventureAuthorReviewRevision) throw mcpUnavailable()
+      const { blob, filename } = await readMcpAdventureAuthorReview(owner, command.args, pending.adventureAuthorReviewRevision)
+      await readAuthorizedWorkspace(this.auth)
+      const { buildId, artifactKey, version, contentHash, panel } = command.args
+      const attachment = await this.attachments.add(blob, filename, this.auth.signal, panel === 'media' ? contentHash : undefined)
+      return { state: 'completed', result: { buildId, artifactKey, version, contentHash, attachment } }
     }
     if (command.name === 'storyforge_adventure_package_export') {
       const { exportMcpAdventurePackage } = await import('./adventure-package')

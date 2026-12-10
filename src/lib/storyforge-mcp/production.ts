@@ -466,7 +466,7 @@ export async function listMcpProductions(owner: WorkspaceOwnershipResolution, ar
   }
 }
 
-async function requireMcpProduction(owner: WorkspaceOwnershipResolution, productionId: number) {
+export async function requireMcpProduction(owner: WorkspaceOwnershipResolution, productionId: number) {
   const row = await db.productProductions.get(productionId)
   if (!row?.id || row.worldId !== owner.scope.worldId || !await assertRecordInScope(owner.scope, 'productProductions', row, { owner: 'work' })
     || !productEnterable(row.productType)) throw mcpUnavailable()

@@ -22618,7 +22618,7 @@ test('MCP plays the native text adventure through rule outcomes, exact recovery 
   } finally { await client.close() }
 })
 
-test('MCP reads the player map and frozen media, repairs a checkpoint and preserves independent adventure saves', async ({ page }) => {
+test('MCP reads native adventure workbench originals, the player map and media, and preserves independent saves', async ({ page }) => {
   test.setTimeout(180_000)
   await openHome(page)
   const fixture = await page.evaluate(async () => {
@@ -22649,9 +22649,13 @@ test('MCP reads the player map and frozen media, repairs a checkpoint and preser
         adventure: { ...original.adventure, media: { mode: 'key-illustrations', fallback: 'text-only', assetKeys: [assetKey] } },
       } })
     await acceptProductBuildArtifact({ scope, buildId: build.buildId, controlEpoch: 0, artifactKey, requirementKey: 'media.visual', kind: 'image',
-      mediaKind: 'background', payload: { assetKey }, metadata: { altText: '灰潮' }, quality: { dimensionsVerified: true }, rights: { license: 'CC0-1.0' },
+      mediaKind: 'background', payload: { assetKey }, metadata: { assetKey, altText: '作者原图 · 灰潮' }, quality: { dimensionsVerified: true }, rights: { license: 'CC0-1.0' },
       contentHash: blob.contentHash, blobObjectId: blob.id, mimeType: blob.mimeType, byteSize: blob.byteSize, inputHash: 'a'.repeat(64) })
-    return { projectId: scope.projectId, sessionId: build.session.id!, assetKey, assetHash: blob.contentHash, svg }
+    const playtest = await acceptProductBuildArtifact({ scope, buildId: build.buildId, controlEpoch: 0,
+      artifactKey: 'quality.playtest-plan', kind: 'quality-report', payload: { route: '海港\r\n沼泽', summary: '核对玩家进入旧堤的实际回执。' },
+      inputHash: 'b'.repeat(64) })
+    return { projectId: scope.projectId, buildId: build.buildId, productionId: build.productionId, sessionId: build.session.id!,
+      artifactKey, assetKey, assetHash: blob.contentHash, svg, playtest: { contentHash: playtest.contentHash, payload: playtest.payloadJson } }
   })
   await page.goto('./home/settings?project=' + fixture.projectId)
   const client = await connect(page, '授权操作当前工作区')
@@ -22671,6 +22675,24 @@ test('MCP reads the player map and frozen media, repairs a checkpoint and preser
   try {
     const initial = await view()
     expect(initial.state, JSON.stringify(initial)).toBe('available')
+    const build = { productionId: fixture.productionId, buildId: fixture.buildId }
+    const artifacts = await invoke(client, 'adventure_author_review_list', { ...build, panel: 'artifacts' })
+    expect(artifacts.result).toMatchObject({ entries: [{ artifactKey: 'quality.playtest-plan', version: 1, contentHash: fixture.playtest.contentHash }] })
+    expect(JSON.stringify(artifacts)).not.toContain('核对玩家进入旧堤')
+    const exactArtifact = { ...build, panel: 'artifacts', artifactKey: 'quality.playtest-plan', version: 1, contentHash: fixture.playtest.contentHash }
+    expect((await invoke(client, 'adventure_author_review_read', { ...exactArtifact, requestKey: 'wrong-workbench-artifact-digest',
+      contentHash: 'd'.repeat(64) })).state).toBe('conflict')
+    const playtest = await confirm('adventure_author_review_read', { ...exactArtifact, requestKey: 'workbench-original-playtest' }, 'completed', 'quality.playtest-plan')
+    expect((await readMcpAttachment(client, playtest.result?.attachment as McpTestAttachment)).toString('utf8')).toBe(fixture.playtest.payload)
+    const workbench = await invoke(client, 'adventure_author_review_list', { ...build, panel: 'media' })
+    expect(workbench.result).toMatchObject({ entries: [{ artifactKey: fixture.artifactKey, assetKey: fixture.assetKey,
+      version: 1, contentHash: fixture.assetHash, mimeType: 'image/svg+xml', locked: false }] })
+    expect((await invoke(client, 'adventure_author_review_list', { ...build, buildId: build.buildId + 10_000, panel: 'media' })).state).toBe('not_available')
+    const original = await confirm('adventure_author_review_read', { ...build, panel: 'media', requestKey: 'workbench-original-image',
+      artifactKey: fixture.artifactKey, version: 1, contentHash: fixture.assetHash }, 'completed', '作者原图 · 灰潮')
+    const blob = original.result?.attachment as McpTestAttachment
+    expect(blob).toMatchObject({ sha256: fixture.assetHash, mimeType: 'image/svg+xml' })
+    expect((await readMcpAttachment(client, blob)).toString('utf8')).toBe(fixture.svg)
     const map = await invoke(client, 'adventure_player_map', { sessionId })
     expect(map.result).toMatchObject({ ...head(initial), regions: expect.any(Array) })
     expect(JSON.stringify(map.result)).toContain('未探索地点')

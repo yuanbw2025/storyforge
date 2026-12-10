@@ -606,6 +606,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_town_player_checkpoint_save: '为 AI 小镇保存当前检查点',
   storyforge_town_player_fork: '从原存档创建独立小镇分支',
   storyforge_adventure_player_action: '核对文字冒险存档并执行玩家操作',
+  storyforge_adventure_author_review_read: '披露文字冒险工作台原始工件或图片',
   storyforge_adventure_player_history: '披露文字冒险原生玩家日志',
   storyforge_adventure_player_checkpoint_save: '保存当前文字冒险检查点',
   storyforge_adventure_player_checkpoint_repair: '从原始事件恢复文字冒险检查点副本',
@@ -2721,6 +2722,13 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         {approval.avgAuthoring.source.attribution && <p>{approval.avgAuthoring.source.attribution}</p>}
         {approval.avgAuthoring.source.warnings?.map((warning, index) => <p key={index}>{warning}</p>)}
       </div>}
+    </div>}
+    {approval.adventureAuthorReview && <div className="mt-2 space-y-1 break-words text-sm">
+      <p className="font-medium">{approval.adventureAuthorReview.title}</p>
+      <p>{zh ? '制作版本' : 'Build'} {approval.adventureAuthorReview.buildNumber} · {approval.adventureAuthorReview.artifactKey} v{approval.adventureAuthorReview.version}</p>
+      {approval.adventureAuthorReview.label && <p>{approval.adventureAuthorReview.label}</p>}
+      {approval.adventureAuthorReview.license && <p>{zh ? '许可' : 'License'} · {approval.adventureAuthorReview.license}</p>}
+      <p className="break-all"><code>{approval.adventureAuthorReview.contentHash}</code></p>
     </div>}
     {approval.adventurePlayer && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p className="font-medium">{approval.adventurePlayer.title}</p>

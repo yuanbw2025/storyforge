@@ -1296,6 +1296,9 @@ export interface McpToolArguments {
     decision: { kind: 'revise'; candidateHash: string; operations: TextOpenWorldCreatorEditPatchOperationV1[] }
       | { kind: 'confirm' | 'reject'; candidateHash: string }
       | { kind: 'resume' | 'cancel-intake' | 'abandon-unknown'; intakeHash: string } }
+  storyforge_adventure_author_review_list: { productionId: number; buildId: number; panel: 'artifacts' | 'media'; offset?: number }
+  storyforge_adventure_author_review_read: RequestKey & Omit<McpToolArguments['storyforge_adventure_author_review_list'], 'offset'>
+    & { artifactKey: string; version: number; contentHash: string }
   storyforge_adventure_player_view: { sessionId: number }
   storyforge_adventure_player_action: RequestKey & RuntimeSaveHead & { sessionId: number; action:
     { type: 'act'; actionKey: string } | { type: 'choose'; choiceKey: string } | { type: 'allocate-skill-point'; abilityKey: string } }
