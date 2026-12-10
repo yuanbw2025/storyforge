@@ -63,11 +63,18 @@ jobs:
           if [ "$RUNNER_OS" = macOS ]; then
             ditto -x -k "$archive" "$source_root"
           elif [ "$RUNNER_OS" = Windows ]; then
-            node --input-type=module - "$archive" "$source_root" <<'NODE'
+            node --input-type=module - "$archive" "$source_path" <<'NODE'
           import { execFileSync } from 'node:child_process'
-          import { join, resolve } from 'node:path'
+          import { mkdtempSync, renameSync, rmdirSync } from 'node:fs'
+          import { basename, dirname, join, resolve } from 'node:path'
           const tar = join(process.env.SystemRoot, 'System32', 'tar.exe')
-          execFileSync(tar, ['-xf', resolve(process.argv[2]), '-C', resolve(process.argv[3])], { stdio: 'inherit' })
+          const archive = resolve(process.argv[2])
+          const source = resolve(process.argv[3])
+          const staging = mkdtempSync(join(dirname(archive), 'storyforge-source-unpack-'))
+          // Windows tar can lose Unicode in -C. Node moves the unchanged extraction into the intended test path.
+          execFileSync(tar, ['-xf', archive], { cwd: staging, stdio: 'inherit' })
+          renameSync(join(staging, basename(source)), source)
+          rmdirSync(staging)
           NODE
           else
             unzip -q "$archive" -d "$source_root"
