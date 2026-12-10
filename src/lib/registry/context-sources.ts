@@ -3474,6 +3474,7 @@ export const CONTEXT_SOURCES: ContextSource[] = [
     read: input => readStyleLearningBaselineContextV1({
       scope: input.scope!,
       chapterIds: input.styleLearningChapterIds!,
+      locale: input.locale,
     }),
   },
   {

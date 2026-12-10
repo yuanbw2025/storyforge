@@ -1,0 +1,369 @@
+{
+  "schema": "storyforge.i18n.style-learning-integration.v1",
+  "baseCommit": "30f7313c2927edd959889470301832e8bd8a659e",
+  "sourceFiles": [
+    {
+      "path": "src/lib/style/learning-agent.ts",
+      "previousHash": "50d8317861f8ad31f5d14ff3f4b19f30c24a3fd1276956837c88539aa48797c2",
+      "sha256": "f6fd4b9e5e532ee7573b41a9d345bc297913e7cf48225b576c45162359a0dd08",
+      "retainedReaders": 9,
+      "newReaders": 5
+    },
+    {
+      "path": "src/lib/agent/run/style-learning-durable.ts",
+      "previousHash": "08d176ddb86621de74287f3df39b97ac743f48419647e137afaddb7bed3b869c",
+      "sha256": "069164570198c9b372fb367257c242f52b93e2252c802064a375eb2f9bee65ee",
+      "retainedReaders": 32,
+      "newReaders": 2
+    },
+    {
+      "path": "src/lib/style/style-learning.ts",
+      "previousHash": "afc42d1d4d30b3a4c6954e7689eb21591c96a2465a83a0f3463852493aacc595",
+      "sha256": "c31927eda777b941f136277f96a7f5fffb5cc455bd10caac1ee6bc4733361c95",
+      "retainedReaders": 7,
+      "newReaders": 1
+    },
+    {
+      "path": "src/stores/user-style.ts",
+      "previousHash": "cf1dcd96628149b97186f23850f48b8ad1c57723795f25b23ded89bdb6df9a6f",
+      "sha256": "5274b09b9af3890ff425f34c801462bc0bc90846966f5f95285da402f2f7b877",
+      "retainedReaders": 0,
+      "newReaders": 0
+    },
+    {
+      "path": "src/lib/registry/context-sources.ts",
+      "previousHash": "02e6803c06ee1f5d3f7a367dc693327166e392ae172ac2a3bd4c52b74a61b0ed",
+      "sha256": "5430a99d557e80b80a8e1a44ade541a4736fbd8d83ca4ac336467077a325c53b",
+      "retainedReaders": 333,
+      "newReaders": 0
+    },
+    {
+      "path": "src/i18n/registered-context.ts",
+      "previousHash": "3826b6662534e185fd431cd6ec4a40c80a6669642537ff651642cb9217f93baa",
+      "sha256": "d8a4ad6b6c5a68a7ec06755fcbafd5efb9bacf930d54e5266eaa4a05d79c9b59",
+      "retainedReaders": 1,
+      "newReaders": 1
+    },
+    {
+      "path": "src/i18n/style-learning-protocol.ts",
+      "previousHash": null,
+      "sha256": "62f3fac68a397045df9f7cd9a8933e2b1b38fa7a9d167e94c7079682bef81402",
+      "retainedReaders": 0,
+      "newReaders": 1
+    }
+  ],
+  "newReaders": 10,
+  "keys": 10,
+  "bindings": [
+    {
+      "file": "src/lib/style/learning-agent.ts",
+      "start": 6905,
+      "end": 7045,
+      "line": 190,
+      "key": "/source_f569ff8095ef3f13b2599910",
+      "keyStart": 6932,
+      "keyEnd": 6966,
+      "parameterNames": [
+        "p0",
+        "p1"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 6968,
+      "legacyEnd": 7006
+    },
+    {
+      "file": "src/lib/style/learning-agent.ts",
+      "start": 7481,
+      "end": 7559,
+      "line": 199,
+      "key": "/source_2e9c1ab8f0bbd364f1ae8bf9",
+      "keyStart": 7508,
+      "keyEnd": 7542,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 7544,
+      "legacyEnd": 7558
+    },
+    {
+      "file": "src/lib/style/learning-agent.ts",
+      "start": 7646,
+      "end": 7840,
+      "line": 200,
+      "key": "/source_96ea77340c554484f81237c2",
+      "keyStart": 7673,
+      "keyEnd": 7707,
+      "parameterNames": [
+        "p0",
+        "p1",
+        "p2"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 7709,
+      "legacyEnd": 7783
+    },
+    {
+      "file": "src/lib/style/learning-agent.ts",
+      "start": 7975,
+      "end": 8129,
+      "line": 202,
+      "key": "/source_41c190ed4818a82dca894f0c",
+      "keyStart": 8002,
+      "keyEnd": 8036,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 8038,
+      "legacyEnd": 8108
+    },
+    {
+      "file": "src/lib/style/learning-agent.ts",
+      "start": 8207,
+      "end": 8326,
+      "line": 204,
+      "key": "/source_bd887987c8f91191f368c62a",
+      "keyStart": 8234,
+      "keyEnd": 8268,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 8270,
+      "legacyEnd": 8305
+    },
+    {
+      "file": "src/lib/agent/run/style-learning-durable.ts",
+      "start": 8066,
+      "end": 8191,
+      "line": 213,
+      "key": "/source_f4bbeb41d1a16ed5c11d23dc",
+      "keyStart": 8093,
+      "keyEnd": 8127,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 8129,
+      "legacyEnd": 8170
+    },
+    {
+      "file": "src/lib/agent/run/style-learning-durable.ts",
+      "start": 29422,
+      "end": 29487,
+      "line": 663,
+      "key": "/source_c828a5b6e19d78017fb94724",
+      "keyStart": 29442,
+      "keyEnd": 29476,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 29478,
+      "legacyEnd": 29486
+    },
+    {
+      "file": "src/lib/style/style-learning.ts",
+      "start": 2645,
+      "end": 2717,
+      "line": 82,
+      "key": "/source_a3f0b2c3e0a31e28f43991f7",
+      "keyStart": 2673,
+      "keyEnd": 2707,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 2709,
+      "legacyEnd": 2716
+    },
+    {
+      "file": "src/i18n/registered-context.ts",
+      "start": 4854,
+      "end": 4924,
+      "line": 76,
+      "key": "/source_50b3c0264262758b8f577cdf",
+      "keyStart": 4889,
+      "keyEnd": 4923,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup"
+    },
+    {
+      "file": "src/i18n/style-learning-protocol.ts",
+      "start": 358,
+      "end": 430,
+      "line": 7,
+      "key": "/source_ab9333de486b747b8cd7fe0c",
+      "keyStart": 395,
+      "keyEnd": 429,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup"
+    }
+  ],
+  "sixLocaleReads": 60,
+  "translationControls": 50,
+  "masterRows": 77684,
+  "masterChangedCells": [
+    {
+      "catalog": "prompts",
+      "key": "/SF-TOOLS-style.learn",
+      "locale": "en",
+      "beforeHash": "e396392e9e47651d681892e9c2aa07ce821632829421d601c2b8d15d48860ec1",
+      "afterHash": "909ced3eef857248051d95b4bd681f301a7c4cc17503f465aabd9f7ca1ad7c0b"
+    },
+    {
+      "catalog": "prompts",
+      "key": "/SF-TOOLS-style.learn",
+      "locale": "fr",
+      "beforeHash": "31f1f20467975eca20f45e074bab36111faa74e5000605db93a4e71d378d0bb9",
+      "afterHash": "b7b8aebc6588491bf17c00b1bf02ba95d6bd351dd44affff367e9dc76d1f9cc1"
+    },
+    {
+      "catalog": "prompts",
+      "key": "/SF-TOOLS-style.learn",
+      "locale": "de",
+      "beforeHash": "6f64ddac8cc28ddd290c01602f72672dd3212626e3b4a94998814d48dc54685d",
+      "afterHash": "c908b4c968f134074353ad9929438b645dcda044e8c13345a4235335f58549da"
+    },
+    {
+      "catalog": "prompts",
+      "key": "/SF-TOOLS-style.learn",
+      "locale": "it",
+      "beforeHash": "526891f5d0e334c3ff21c817181a6cd690da7181e41013edb0c191ecc64c7266",
+      "afterHash": "aec503e85e242741f69ad61e95a0505a8769483072ae90fcfe9852e9ef59c6fa"
+    },
+    {
+      "catalog": "prompts",
+      "key": "/SF-TOOLS-style.learn",
+      "locale": "es",
+      "beforeHash": "d3ce04a8c186bf1b5253a617861cfee1796a164092fe959d55aec9ff515222b2",
+      "afterHash": "6d955a1bfa3cc8c3a6ac7d50a8e1713db2fe3a2f2b7b62acc09ad80750d5fd7d"
+    }
+  ],
+  "retainedMasterCells": 466099,
+  "resourceDelta": {
+    "masterHash": "04ea84388a90670026c5d65dc334b8cf3dc9dfc136effaaa50899d5bd58a9c44",
+    "hosts": [
+      {
+        "host": "app",
+        "sourceKeys": 54492,
+        "retainedCells": 326952,
+        "changedRetainedCells": 0,
+        "removedAvailabilityCells": 0,
+        "removedAvailabilityKeys": [],
+        "addedAvailabilityKeys": [],
+        "newCells": 0
+      },
+      {
+        "host": "player",
+        "sourceKeys": 30219,
+        "retainedCells": 181314,
+        "changedRetainedCells": 0,
+        "removedAvailabilityCells": 0,
+        "removedAvailabilityKeys": [],
+        "addedAvailabilityKeys": [],
+        "newCells": 0
+      }
+    ]
+  },
+  "novelProofRevalidation": {
+    "manifest": "docs/roadmap/internationalization-novel-prompt-manifest.json",
+    "previousHash": "e7cd9fc4bab12dde153ba502b882500a6795520f3f7b8260eaed072ee10dc4df",
+    "sha256": "5453d6c2b70a9ef87764f2fa1d25efd5ff2a3e99bd2a9046863ec16c52ed48d5",
+    "changedEvidence": [
+      "i18n/translations.json",
+      "src/i18n/prompts/de.json",
+      "src/i18n/prompts/en.json",
+      "src/i18n/prompts/es.json",
+      "src/i18n/prompts/fr.json",
+      "src/i18n/prompts/it.json"
+    ],
+    "unchangedAssets": 118,
+    "unchangedOrigins": 1258,
+    "sourceIndexSnapshotPreserved": true,
+    "fullScanRepeated": false
+  },
+  "scope": {
+    "owner": "Existing author-owned Work/userStyleProfile; source context read only; author-confirmed adoption unchanged",
+    "authorContentRewritten": false,
+    "inputLanguageDetected": false,
+    "workLanguageSettingAdded": false,
+    "modelCallBudget": 1,
+    "automaticRetryAdded": false,
+    "candidateSchemaChanged": false,
+    "newTables": false,
+    "newOutputLanguageClause": false,
+    "storeMutation": "Only reads the selected language for the existing blank sample title; original synchronous capture/await order preserved"
+  },
+  "languageBinding": {
+    "newRuns": "instructionLocale and exact six headings on existing V1 skill execution binding, including Chinese",
+    "oldRuns": "Absent fields retain original Chinese protocol and closed candidate payload",
+    "restore": "Saved heading identity parses original output before current template freshness validation"
+  },
+  "tests": {
+    "focusedVitest": 29,
+    "foundationContractVitest": 12,
+    "protocolNode": 2,
+    "routingNode": 1,
+    "appStrictTypecheck": true,
+    "testStrictTypecheck": true,
+    "actualNetworkCalls": 0,
+    "foregroundWindows": 0,
+    "newBuilds": 0
+  },
+  "remaining": [
+    "Other complete instruction and diagnostic consumers; historical character context/evidence recovery",
+    "Native clients, independent player, 42 media, snapshot locale-sensitive rules",
+    "Full source62553 reconciliation gate and whole-project acceptance; foreign readiness false"
+  ],
+  "wholeProjectComplete": false,
+  "verification": {
+    "sourceGate": "i18n changed-source: 29 paths inspected, 0 unreviewed additions; existing-source and full-product acceptance remain separate.",
+    "resources": "i18n resources passed: 6 locales. Core, product dictionaries and registered prompt resources, placeholders, controls and readiness agree; full source coverage remains pending.",
+    "documents": {
+      "sourcePages": 136,
+      "translatedPages": 680,
+      "uiBundles": 6,
+      "locales": 6,
+      "write": false,
+      "preview": false
+    },
+    "typescript": "Full App strict and focused tests strict passed;later changes only Node routing,documentation,proof references and trailing whitespace",
+    "lint": "Focused application,regression,pure Node and routing files zero-warning",
+    "fullTableGate": "Still blocks62553 unreconciled rows;not passed or weakened"
+  },
+  "logHashes": {
+    "contract-tests.log": "36f0ab838fc44f5aa36e340a6d7e67ad163ea328b420cfbe55fb2c2a16cbb4c7",
+    "contract-source-gate.log": "b40aaec601510e9579b69b215f2cc521d0208d42b74ec726a8540f9bf3560ca6",
+    "tests.log": "67e279c506fe77c58382b8d2dd66ef87f22b974fc9c546897afe4fb61b42b9cf",
+    "protocol-node-final.log": "0bc3225b857bd8bd664468cef9386c353c7dea0a3e0ec807538f1d24bbb42904",
+    "routing.log": "ce75f8b5b6478ad5c94a96101a8c0191ada6ac13547dbc1d38a89712f2277014",
+    "app-types-final.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "test-types.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "lint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "lint-final.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "test-lint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "node-lint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "resources.log": "1884d1f9675caf406bd36ef9252da7c02e7c61da7e9747cb397bb439cde30ca5",
+    "documents.log": "767bc7a35359b4ec11074aa5526abea1d074f220494754fdf84ebaa03bf512fc",
+    "source-gate.log": "fb390ca32a5a5746f4420ce27b12f756535baf3058c8bdd57015269779ea5d6c",
+    "audit.log": "1169e8a343d9f0c3c5e4a939f9267baa81bb0c53a432d8a7ba2f3128f76d24b4",
+    "projection.log": "aa4cc86146b052802ed30e94dd81854fea6babbbced757bcc45add4e471f6033",
+    "novel-manifest.log": "1cd4d183e922dd3fae45fc3fa908a5f2d940c296429f318de375bec205e29843",
+    "source-gate-final.log": "46867d47a6a7100e88caa634f9ac4e82e689b9ddd329269794129bcf0d808f4c"
+  },
+  "delivery": {
+    "branch": "feat/i18n-implementation-20261127",
+    "stage": "local-branch-written",
+    "pushed": false,
+    "merged": false,
+    "deployed": false,
+    "released": false,
+    "wholeProjectAccepted": false
+  }
+}

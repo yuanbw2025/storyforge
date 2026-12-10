@@ -73,6 +73,7 @@ export function registeredContextSourceLabel(key: string, locale: LangCode, fall
     case 'foreshadows': return t('labelForeshadows')
     case 'ragSelection': return t('labelRagSelection')
     case 'constitutionScanSources': return projectCopyTranslator(locale).text('/source_f38d1aaecc3609076a201ca0')
+    case 'styleLearningBaseline': return projectCopyTranslator(locale).text('/source_50b3c0264262758b8f577cdf')
     case 'workAuthoringIntent': return t('labelWorkIntent')
     default: return fallback
   }

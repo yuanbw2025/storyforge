@@ -11733,6 +11733,29 @@
         "Other instructions and typed diagnostics,historical character evidence/recovery,clients/players,42media and locale-sensitive rules remain.",
         "Full source index remains a2856a8b29snapshot;new43+40readers separately proved and final62553source-row gate remains strict."
       ]
+    },
+    {
+      "id": "style-learning-integration-20261211",
+      "date": "2026-12-11",
+      "baseCommit": "30f7313c2",
+      "foundationCommit": "30f7313c2",
+      "status": "full-style-learning-input-native-titles-and-saved-title-recovery-integrated;full-project-incomplete",
+      "scope": [
+        "10 actual readers / 10 existing keys:baseline/sample/feedback frames,full protocol,objective,registered source caption,existing blank sample title and nested error fallback.",
+        "Capture locale before await;new V1 execution binding freezes locale and six exact headings,including Chinese. Candidate closed shape,author content,budget1 and adoption remain unchanged;old absent fields retain Chinese compatibility.",
+        "Align only5 foreign builtin style template cells with the same master protocol titles. Other466099 mastercells and508266hostcells preserved. Native novel118assets/1258origins unchanged;only six evidence hashes and proof references refreshed."
+      ],
+      "evidence": [
+        {
+          "command": "English generation/UI switch/refresh/adoption/idempotence/stale resources;legacy absence recovery;all6resources;existing regression and strict checks",
+          "result": "29 focused Vitest +12 foundation contract +2 pure protocol +1 route pass;60locale reads/50controls;strict App/test,lint,resources and680document checks pass. No actual model/network/window/build."
+        }
+      ],
+      "proof": "tests/fixtures/i18n/style-learning-integration-20261211.json",
+      "remaining": [
+        "Other instructions and typed diagnostics,historical character context/evidence recovery,clients/players,42media and locale-sensitive rules.",
+        "Full index remains2856a8b29;43+40+10 readers separately proved;final62553source-row gate remains strict."
+      ]
     }
   ],
   "verificationPolicy": {
@@ -11768,7 +11791,7 @@
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "Master77684rows,sixcolumns complete,missing0. Full source snapshot2856a8b29:26428files/members,78894occurrences,39553direct readers,5347document origins,1258native novel origins,32736rawreviewmarkers. Prior527deltas included;later43shared-authoring and40constitution direct readers separately proved. App54492/player30219keys. Latest:466099mastercells and508130hostcells retained,5cultivation-school translation cells corrected,10hostcells synchronized,126new availability cells. Raw counts are not remaining defect count or completion percentage.42media,875snapshot language-rule markers,other instructions/diagnostics/platform acceptance remain;foreignLocalesReady:false. Full table gate still rejects62553unreconciled source rows.",
+    "translationStatus": "Master77684rows,sixcolumns complete,missing0. Full source snapshot2856a8b29:26428files/members,78894occurrences,39553direct readers,5347document origins,1258native novel origins,32736rawreviewmarkers. Prior527deltas included;later43shared-authoring,40constitution,10style-learning direct readers separately proved. App54492/player30219keys. Latest:5style-template foreign cells aligned with exact protocol headings,466099othermastercells and508266hostcells retained. Raw counts are not remaining defects or completion percentage.42media,875snapshot language-rule markers,other instructions/diagnostics/platform acceptance remain;foreignLocalesReady:false. Full table gate still rejects62553unreconciled source rows.",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Every literal or encoded Han span must map to a collected record, a structural JSON pointer or a retained source category; one covered fragment cannot exempt its entire line.",
     "remainingInventory": [
@@ -12422,6 +12445,29 @@
         "Full style-learning request,strict headings and historical learning-run evidence remain.",
         "Other instructions and typed diagnostics,historical character evidence/recovery,clients/players,42media and locale-sensitive rules remain.",
         "Full source index remains a2856a8b29snapshot;new43+40readers separately proved and final62553source-row gate remains strict."
+      ]
+    },
+    "latestStyleLearningBatch": {
+      "id": "style-learning-integration-20261211",
+      "date": "2026-12-11",
+      "baseCommit": "30f7313c2",
+      "foundationCommit": "30f7313c2",
+      "status": "full-style-learning-input-native-titles-and-saved-title-recovery-integrated;full-project-incomplete",
+      "scope": [
+        "10 actual readers / 10 existing keys:baseline/sample/feedback frames,full protocol,objective,registered source caption,existing blank sample title and nested error fallback.",
+        "Capture locale before await;new V1 execution binding freezes locale and six exact headings,including Chinese. Candidate closed shape,author content,budget1 and adoption remain unchanged;old absent fields retain Chinese compatibility.",
+        "Align only5 foreign builtin style template cells with the same master protocol titles. Other466099 mastercells and508266hostcells preserved. Native novel118assets/1258origins unchanged;only six evidence hashes and proof references refreshed."
+      ],
+      "evidence": [
+        {
+          "command": "English generation/UI switch/refresh/adoption/idempotence/stale resources;legacy absence recovery;all6resources;existing regression and strict checks",
+          "result": "29 focused Vitest +12 foundation contract +2 pure protocol +1 route pass;60locale reads/50controls;strict App/test,lint,resources and680document checks pass. No actual model/network/window/build."
+        }
+      ],
+      "proof": "tests/fixtures/i18n/style-learning-integration-20261211.json",
+      "remaining": [
+        "Other instructions and typed diagnostics,historical character context/evidence recovery,clients/players,42media and locale-sensitive rules.",
+        "Full index remains2856a8b29;43+40+10 readers separately proved;final62553source-row gate remains strict."
       ]
     }
   }

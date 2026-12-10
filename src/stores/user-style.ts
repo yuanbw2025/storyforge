@@ -6,6 +6,7 @@
  * prose.style-learn durable Run 确认后经 adopt() 写入。
  */
 import { create } from 'zustand'
+import { getLang } from '../i18n'
 import { db } from '../lib/db/schema'
 import {
   createStyleCalibrationFeedback,
@@ -154,7 +155,7 @@ export const useUserStyleStore = create<UserStyleState>((set, get) => ({
   },
 
   captureRevisionPair: async (projectId, input) => {
-    const pair = createStyleRevisionPair(input)
+    const pair = createStyleRevisionPair(input, getLang())
     if (!pair) return null
     const scope = await resolveScopeLike(projectId)
     const existing = (await readOwnedRows<UserStyleProfile>(scope, 'userStyleProfiles', { owner: 'work' }))[0]

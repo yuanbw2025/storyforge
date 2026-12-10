@@ -1595,6 +1595,17 @@ test('constitution extraction changes select saved-locale recovery and keep tran
   assert.ok(!plan(['i18n/translations.json'], present).units.includes('tests/regression/R-I18N-constitution-extraction.test.ts'))
 })
 
+test('style learning selects saved-title recovery for source changes and pure agreement checks for translation edits', () => {
+  for (const file of ['src/lib/style/learning-agent.ts', 'src/lib/style/style-learning.ts', 'src/lib/agent/run/style-learning-durable.ts', 'src/stores/user-style.ts', 'src/i18n/style-learning-protocol.ts']) {
+    assert.ok(plan([file], present).units.includes('tests/regression/R-I18N-style-learning.test.ts'), file)
+    assert.ok(plan([file], present).scripts.includes('check:i18n:style-learning'), file)
+  }
+  const resources = plan(['i18n/translations.json'], present)
+  assert.ok(resources.scripts.includes('check:i18n:style-learning'))
+  assert.ok(!resources.units.includes('tests/regression/R-I18N-style-learning.test.ts'))
+  assert.ok(plan(['scripts/i18n/style-learning-protocol.mjs'], present).nodeTests.includes('scripts/i18n/style-learning-protocol.test.mjs'))
+})
+
 
 test('shared compression instruction changes select the captured-language path without repeating it for translation-only edits', () => {
   assert.ok(plan(['src/lib/agent/context-compression.ts'], present).units.includes('tests/regression/R-I18N-context-compression.test.ts'))

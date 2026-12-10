@@ -1,3 +1,9 @@
+import { formatProjectCopyText as formatLearningText } from '../../i18n/project-copy-value'
+import type { LangCode } from '../../i18n/catalog'
+import { getLang } from '../../i18n'
+import { prepareProjectCopyLocale } from '../../i18n/project-copy'
+import { prepareBuiltinPromptLocale } from '../../i18n/builtin-prompts'
+import { parseStyleLearningProtocolHeadings, styleLearningProtocolText } from '../../i18n/style-learning-protocol'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { usePromptStore } from '../../stores/prompt'
 import { renderPrompt } from '../ai/prompt-engine'
@@ -17,7 +23,6 @@ export const STYLE_LEARNING_CHAPTER_CHARS_V1 = 2_500
 export const STYLE_LEARNING_CONTEXT_LABEL_V1 = '文风学习正式输入基线'
 
 const ELIGIBLE_STATUSES = new Set(['revised', 'polished', 'final'])
-const REQUIRED_HEADINGS = ['用词习惯', '句式与节奏', '对话风格', '描写与画面', '标志性表达', '倾向与禁忌'] as const
 
 export interface StyleLearningChapterSnapshotV1 {
   id: number
@@ -180,30 +185,34 @@ export async function readStyleLearningBaselineV1(input: {
 }
 
 /** Exact registered text delivered to the model. Existing generated profile is excluded. */
-export function formatStyleLearningBaselineV1(baseline: StyleLearningBaselineV1): string {
+export function formatStyleLearningBaselineV1(baseline: StyleLearningBaselineV1, locale?: LangCode): string {
   const samples = baseline.chapters.map((chapter, index) => [
-    `【样本 ${index + 1}·${chapter.title}】`,
+    ((sfLearningP0: string, sfLearningP1: string) => formatLearningText(locale, "/source_f569ff8095ef3f13b2599910", `【样本 ${sfLearningP0}·${sfLearningP1}】`, {p0: sfLearningP0, p1: sfLearningP1}))(`${(index + 1)}`, `${(chapter.title)}`),
     chapter.sample,
   ].filter(Boolean).join('\n')).join('\n\n────────\n\n')
-  const revisionPairs = formatStyleFewShotPairs(parseStyleRevisionPairs(baseline.profile.revisionPairs ?? undefined))
+  const revisionPairs = formatStyleFewShotPairs(parseStyleRevisionPairs(baseline.profile.revisionPairs ?? undefined), undefined, locale)
   const feedback = formatStyleCalibrationFeedback(
     parseStyleCalibrationFeedback(baseline.profile.calibrationFeedback ?? undefined),
+    undefined, locale,
   )
   return [
-    '【文风学习正式输入基线】',
-    samples ? `═══ 章节样本 ═══\n${samples}\n（共 ${baseline.sampleCount} 章、约 ${baseline.sampleWords} 字）` : '',
+    formatLearningText(locale, "/source_2e9c1ab8f0bbd364f1ae8bf9", '【文风学习正式输入基线】'),
+    samples ? ((sfLearningP0: string, sfLearningP1: string, sfLearningP2: string) => formatLearningText(locale, "/source_96ea77340c554484f81237c2", `═══ 章节样本 ═══\n${sfLearningP0}\n（共 ${sfLearningP1} 章、约 ${sfLearningP2} 字）`, {p0: sfLearningP0, p1: sfLearningP1, p2: sfLearningP2}))(`${(samples)}`, `${(baseline.sampleCount)}`, `${(baseline.sampleWords)}`) : '',
     revisionPairs
-      ? `═══ 作者改稿对照 ═══\n${revisionPairs}\n只学习改前到改后的表达变化，不得把样本剧情、人物名或专有名词写进画像。`
+      ? ((sfLearningP0: string) => formatLearningText(locale, "/source_41c190ed4818a82dca894f0c", `═══ 作者改稿对照 ═══\n${sfLearningP0}\n只学习改前到改后的表达变化，不得把样本剧情、人物名或专有名词写进画像。`, {p0: sfLearningP0}))(`${(revisionPairs)}`)
       : '',
-    feedback ? `═══ 最近互动校准反馈 ═══\n${feedback}` : '',
+    feedback ? ((sfLearningP0: string) => formatLearningText(locale, "/source_bd887987c8f91191f368c62a", `═══ 最近互动校准反馈 ═══\n${sfLearningP0}`, {p0: sfLearningP0}))(`${(feedback)}`) : '',
   ].filter(Boolean).join('\n\n')
 }
 
 export async function readStyleLearningBaselineContextV1(input: {
   scope: WorkspaceScope
   chapterIds: readonly number[]
+  locale?: LangCode
 }): Promise<string> {
-  return formatStyleLearningBaselineV1(await readStyleLearningBaselineV1(input))
+  const locale = input.locale
+  if (locale !== undefined) await prepareProjectCopyLocale(locale)
+  return formatStyleLearningBaselineV1(await readStyleLearningBaselineV1(input), locale)
 }
 
 const STYLE_LEARNING_STRICT_PROTOCOL_V1 = `
@@ -211,12 +220,21 @@ const STYLE_LEARNING_STRICT_PROTOCOL_V1 = `
 【HARNESS-76 严格输出协议】
 只输出 Markdown 文风画像正文，不得使用代码围栏、JSON、前后客套或复述输入。必须依次且各仅一次包含“## 用词习惯”“## 句式与节奏”“## 对话风格”“## 描写与画面”“## 标志性表达”“## 倾向与禁忌”六个标题；每节 1～5 条具体要点。样本不足时明确写“样本中体现不明显”，不得把样本中的剧情、人物名、地点名或专有名词当作文风规则。`
 
-export function readStyleLearningPromptTemplateV1(): PromptTemplate {
-  return usePromptStore.getState().getActive('style.learn')
+export async function prepareStyleLearningLocaleV1(locale: LangCode): Promise<void> {
+  await Promise.all([prepareProjectCopyLocale(locale), prepareBuiltinPromptLocale(locale)])
+}
+
+export function styleLearningRequiredHeadingsV1(locale?: LangCode): readonly string[] {
+  return parseStyleLearningProtocolHeadings(locale === undefined ? STYLE_LEARNING_STRICT_PROTOCOL_V1 : styleLearningProtocolText(locale))
+}
+
+export function readStyleLearningPromptTemplateV1(locale: LangCode = getLang()): PromptTemplate {
+  return usePromptStore.getState().getActive('style.learn', locale)
 }
 
 export function readStyleLearningPromptTemplateSnapshotV1(
   template: PromptTemplate = readStyleLearningPromptTemplateV1(),
+  locale: LangCode = getLang(),
 ) {
   return {
     moduleKey: template.moduleKey,
@@ -226,7 +244,7 @@ export function readStyleLearningPromptTemplateSnapshotV1(
     modelOverride: template.modelOverride ?? null,
     examples: template.examples ?? null,
     parameters: template.parameters ?? null,
-    strictProtocol: STYLE_LEARNING_STRICT_PROTOCOL_V1,
+    strictProtocol: styleLearningProtocolText(locale),
   }
 }
 
@@ -235,8 +253,11 @@ export function buildStyleLearningAgentMessagesV1(input: {
   sampleCount: number
   sampleWords: number
   template?: PromptTemplate
+  locale?: LangCode
 }): ChatMessage[] {
-  const template = input.template ?? readStyleLearningPromptTemplateV1()
+  const locale = input.locale ?? getLang()
+  const template = input.template ?? readStyleLearningPromptTemplateV1(locale)
+  const strictProtocol = styleLearningProtocolText(locale)
   const rendered = renderPrompt(template, {
     samples: input.registeredContext,
     sampleCount: input.sampleCount,
@@ -249,24 +270,29 @@ export function buildStyleLearningAgentMessagesV1(input: {
   if (systemIndex >= 0) {
     rendered[systemIndex] = {
       ...rendered[systemIndex],
-      content: `${rendered[systemIndex].content}${STYLE_LEARNING_STRICT_PROTOCOL_V1}`,
+      content: `${rendered[systemIndex].content}${strictProtocol}`,
     }
   } else {
-    rendered.unshift({ role: 'system', content: STYLE_LEARNING_STRICT_PROTOCOL_V1.trim() })
+    rendered.unshift({ role: 'system', content: strictProtocol.trim() })
   }
   return rendered
 }
 
-export function parseStyleLearningResultStrictV1(raw: string): string {
+export function parseStyleLearningResultStrictV1(raw: string, locale?: LangCode, frozenHeadings?: readonly string[]): string {
   const result = raw.trim()
   if (!result || result.length < 120 || result.length > 24_000 || result.includes('\u0000')) {
     throw new SfProjectCopyError("/source_3860898fd67d914a77014362", '文风学习输出为空、过短、过长或包含非法字符。')
   }
   if (result.includes('```')) throw new SfProjectCopyError("/source_4b121d8a7feff0f19d8a071f", '文风学习输出不得使用代码围栏。')
+  const headings = frozenHeadings ?? styleLearningRequiredHeadingsV1(locale)
+  if (headings.length !== 6 || new Set(headings).size !== 6
+    || headings.some(heading => typeof heading !== 'string' || !heading.trim() || heading !== heading.trim()
+      || heading.length > 160 || /[\r\n\u0000]/.test(heading))) throw new Error('I18N_STYLE_LEARNING_HEADINGS_INVALID')
   let cursor = -1
-  for (const heading of REQUIRED_HEADINGS) {
+  for (const heading of headings) {
     const marker = `## ${heading}`
-    const matches = result.match(new RegExp(`^##\\s+${heading}\\s*$`, 'gm')) ?? []
+    const escaped = heading.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    const matches = result.match(new RegExp(`^##\\s+${escaped}\\s*$`, 'gm')) ?? []
     const next = result.indexOf(marker, cursor + 1)
     if (matches.length !== 1 || next <= cursor) throw ((sfErrorP0) => new SfProjectCopyError("/source_9c282fc96ca9dd0fc1577545", `文风学习输出缺少、重复或打乱“${sfErrorP0}”。`, {p0: sfErrorP0}))(`${(marker)}`)
     cursor = next

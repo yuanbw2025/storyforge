@@ -68,7 +68,7 @@ export function createStyleRevisionPair(input: {
   afterText: string
   authorNote?: string
   capturedAt?: number
-}): StyleRevisionPair | null {
+}, locale?: LangCode): StyleRevisionPair | null {
   const before = normalizePlainText(input.beforeText)
   const after = normalizePlainText(input.afterText)
   if (!before || !after || before === after) return null
@@ -79,7 +79,7 @@ export function createStyleRevisionPair(input: {
   return {
     id: `${input.sourceChapterId ?? 'manual'}-${stableHash(`${beforeText}\0${afterText}`)}`,
     sourceChapterId: input.sourceChapterId ?? null,
-    chapterTitle: input.chapterTitle.trim() || '未命名样本',
+    chapterTitle: input.chapterTitle.trim() || formatAuthoringText(locale, "/source_a3f0b2c3e0a31e28f43991f7", '未命名样本'),
     beforeText,
     afterText,
     authorNote: input.authorNote?.trim() || undefined,
