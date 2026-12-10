@@ -1,4 +1,4 @@
-import { useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { liveQuery } from 'dexie'
 import { useLocation, useNavigate } from 'react-router'
 import type { McpGrantScope } from '../../../scripts/storyforge-mcp/catalog.mjs'
@@ -17,6 +17,7 @@ import type { TextOpenWorldCreatorBriefAcknowledgementsV1 } from '../../lib/open
 import type { TextOpenWorldCreatorPreflightAcknowledgementV1 } from '../../lib/open-world/creator-production-preflight'
 import type { TextOpenWorldCreatorPublicationAcknowledgementV1 } from '../../lib/open-world/creator-release'
 import type { McpCreatorMediaAcknowledgement } from '../../lib/storyforge-mcp/open-world-creator-media'
+import type { McpAvgAudioObservation, McpAvgAudition } from '../../lib/storyforge-mcp/avg-media-stage'
 import type { McpModelConnectionDraft } from '../../lib/storyforge-mcp/model-settings'
 import type { McpGitHubConnectionDraft } from '../../lib/storyforge-mcp/device-cloud-backup'
 import type { CommunityRecruitmentDraft } from '../../lib/storyforge-mcp/community-recruitment'
@@ -34,6 +35,9 @@ import { WORLD_PACKAGE_USES, type WorldPackageUse } from '../../lib/types/world-
 import { ATLAS_LAYER_LABELS, type AtlasLayers } from '../../lib/world-map/atlas/layers'
 import { IS_MODEL_DISABLED_BUILD } from '../../lib/showcase/policy'
 import { ensureFolderPermission, isFSASupported, pickFolder } from '../../lib/storage/folder-backup'
+
+const AvgVoiceAudition = lazy(() => import('../avg/VoiceAuditionPlayer'))
+const AvgSoundAudition = lazy(() => import('../avg/SoundAuditionPlayer'))
 
 async function updateWorkshopCatalog(connection: McpConnection, tools: WorkshopTool[]) {
   const key = JSON.stringify(tools.map(tool => tool.name).sort())
@@ -562,6 +566,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_avg_authoring_world_select: '在此 AVG 方案选用指定世界版本',
   storyforge_avg_authoring_editor_read: '披露 AVG 工作台的原始配置',
   storyforge_avg_authoring_editor_save: '保存此 AVG 规则、对白和演出草稿',
+  storyforge_avg_authoring_sound_change: '核对此 AVG 声音需求和加工设置',
   storyforge_avg_authoring_media_import: '导入此 AVG 作品的作者素材',
   storyforge_avg_authoring_media_read: '披露 AVG 作者素材原件',
   storyforge_avg_authoring_media_candidate_read: '披露此 AVG 制作候选的原件',
@@ -1236,6 +1241,32 @@ function ApprovalMediaPreview({ media, label }: { media: Blob; label: string }) 
     : <img className="mx-auto max-h-60 max-w-full object-contain" src={url} alt={label} />
 }
 
+function AvgAudioApproval({ app, operationId, onReady, zh }: {
+  app: McpApplication; operationId: string; onReady: (ready: boolean) => void; zh: boolean
+}) {
+  const [source, setSource] = useState<McpAvgAudition>()
+  const [loading, setLoading] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const observe = (proof: McpAvgAudioObservation | null) => onReady(app.observeAvgApprovalAudio(operationId, proof))
+  const load = async () => {
+    setLoading(true)
+    setFailed(false)
+    try { setSource(await app.readAvgApprovalAudio(operationId)) }
+    catch { setFailed(true) }
+    finally { setLoading(false) }
+  }
+  return <div className="my-2 space-y-1">
+    {!source && <button type="button" className="lf-action" disabled={loading} onClick={() => { void load() }}>
+      {zh ? '核验并打开准确音频' : 'Open the verified audio'}
+    </button>}
+    {failed && <p role="alert">{zh ? '准确音频校验失败。' : 'The exact audio could not be verified.'}</p>}
+    {source && <Suspense fallback={<p role="status">{zh ? '正在打开原生审听控件…' : 'Opening the native audition player…'}</p>}>
+      {source.kind === 'sound' ? <AvgSoundAudition {...source} disabled={false} onObservation={heard => observe(heard && { kind: 'sound', heard })} />
+        : <AvgVoiceAudition {...source} onObservation={heard => observe(heard && { kind: 'voice', heard })} />}
+    </Suspense>}
+  </div>
+}
+
 function CoverImageApproval({ review, zh }: { review: NonNullable<McpApproval['coverImageReview']>; zh: boolean }) {
   const artifact = review.artifact && ({
     'candidate-image': ['候选原图', 'Original candidate image'], draft: ['封面草稿', 'Cover brief'],
@@ -1507,6 +1538,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
   const [error, setError] = useState('')
   const [reading, setReading] = useState(false)
   const [visualInspectionConfirmed, setVisualInspectionConfirmed] = useState(false)
+  const [avgAuditionReady, setAvgAuditionReady] = useState(false)
   const [chatImagesViewed, setChatImagesViewed] = useState<ReadonlySet<string>>(() => new Set())
   const [referenceRightsConfirmed, setReferenceRightsConfirmed] = useState(false)
   const [communityRightsConfirmed, setCommunityRightsConfirmed] = useState(false)
@@ -2681,13 +2713,29 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         {approval.avgAuthoring.assembly.visualPlanning && <details open><summary>{zh ? '专业视觉制作需求' : 'Professional visual production requirements'}</summary>
           <pre className="whitespace-pre-wrap">{JSON.stringify(approval.avgAuthoring.assembly.visualPlanning, null, 2)}</pre></details>}
       </div>}
+      {approval.avgAuthoring.soundDraft && <div className="space-y-1">
+        {approval.avgAuthoring.soundDraft.change === 'clear' && <p>{zh ? '清除以下未进入演出的声音需求和加工设置。' : 'Clear these sound requirements and processing settings before stage adoption.'}</p>}
+        {approval.avgAuthoring.soundDraft.requirements && <details open>
+          <summary>{zh ? '声音用途、触发位置与来源' : 'Sound purposes, cues and sources'}</summary>
+          <ul>{approval.avgAuthoring.soundDraft.requirements.templates.map(item => <li key={item.requirementKey} className="mt-1">
+            {item.channel} · {item.consumer.sceneKey} · {item.cue.beatKey} · {item.cue.phase} · {item.purpose}
+          </li>)}</ul>
+          <details><summary>{zh ? '查看完整声音要求' : 'Review exact sound requirements'}</summary>
+            <pre className="max-h-56 overflow-auto whitespace-pre-wrap">{JSON.stringify(approval.avgAuthoring.soundDraft.requirements, null, 2)}</pre>
+          </details>
+        </details>}
+        {approval.avgAuthoring.soundDraft.processing ? <details open>
+          <summary>{zh ? '本地音频加工设置' : 'Local audio processing settings'}</summary>
+          <pre className="max-h-56 overflow-auto whitespace-pre-wrap">{JSON.stringify(approval.avgAuthoring.soundDraft.processing, null, 2)}</pre>
+        </details> : approval.avgAuthoring.soundDraft.change === 'processing' && <p>{zh ? '清除已有加工设置。' : 'Clear the saved processing settings.'}</p>}
+      </div>}
       {approval.avgAuthoring.artifact && <div>
         <p>Build #{approval.avgAuthoring.artifact.buildId} · {approval.avgAuthoring.artifact.artifactKey}{approval.avgAuthoring.artifact.version != null && ` v${approval.avgAuthoring.artifact.version}`}</p>
         <code className="text-xs">{approval.avgAuthoring.artifact.hash}</code>
         {approval.avgAuthoring.artifact.mediaReview === 'visual' && <p>{zh ? '请核对这份记录是否准确反映你对原图、加工图和参考图的实际观察。'
           : 'Confirm that this record reflects your actual observations of the original, processed and reference images.'}</p>}
-        {approval.avgAuthoring.artifact.mediaReview === 'audio' && <p>{zh ? '请核对这份记录是否准确反映你对所选准确音频的实际审听。'
-          : 'Confirm that this record reflects your actual listening observations of the selected audio.'}</p>}
+        {approval.avgAuthoring.artifact.mediaReview === 'audio' && <AvgAudioApproval app={app} operationId={approval.operationId}
+          onReady={setAvgAuditionReady} zh={zh} />}
         <p>{approval.avgAuthoring.artifact.declaration}</p>
         {approval.avgAuthoring.artifact.json && <pre className="whitespace-pre-wrap">{approval.avgAuthoring.artifact.json}</pre>}
       </div>}
@@ -3704,6 +3752,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         (creatorQuality && !creatorQualityChecksComplete(creatorQuality.kind, creatorQualityChecks)) ||
         (creatorVisual && (!visualInspectionConfirmed || !creatorImagesComplete)) ||
         (adventureVisual && (!visualInspectionConfirmed || !adventureImagesComplete)) ||
+        (approval.avgAuthoring?.artifact?.requiresAudition === true && !avgAuditionReady) ||
         (creatorMedia && !Object.values(creatorMediaReview).every(Boolean)) ||
         (creatorRebuild?.kind === 'artifact-repair' && !creatorRepairAcknowledged) ||
         !creatorEditComplete ||

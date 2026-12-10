@@ -105,22 +105,26 @@ async function readNativeCandidate(owner: Owner, input: Read, current: Build) {
     return readAvgRawImageCandidateBytesV2(base)
   }
   if (domain === 'voice') {
-    if (variant === 'raw') return readAvgRawVoiceCandidateV3(base)
-    const raw = await readMatchingOriginal(owner, current, 'voice', requirementKey)
-    return readAvgVoiceCandidateV3({ ...base, version: raw.version, contentHash: raw.contentHash,
-      processed: { version: input.version, contentHash: input.contentHash } })
+    const raw = variant === 'raw' ? input : await readMatchingOriginal(owner, current, 'voice', requirementKey)
+    const voice = variant === 'raw' ? await readAvgRawVoiceCandidateV3(base)
+      : await readAvgVoiceCandidateV3({ ...base, version: raw.version, contentHash: raw.contentHash,
+        processed: { version: input.version, contentHash: input.contentHash } })
+    return { ...voice, audioReview: { requirementKey, requestIdentityHash: voice.payload.request.identityHash } }
   }
-  if (variant === 'raw') return readAvgRawSoundCandidateV1({ ...base, raw: reference(input) })
-  const raw = await readMatchingOriginal(owner, current, 'sound', requirementKey)
-  return readAvgSoundCandidateV1({ ...base, raw, processed: reference(input) })
+  const raw = variant === 'raw' ? reference(input) : await readMatchingOriginal(owner, current, 'sound', requirementKey)
+  const sound = variant === 'raw' ? await readAvgRawSoundCandidateV1({ ...base, raw })
+    : await readAvgSoundCandidateV1({ ...base, raw, processed: reference(input) })
+  return { ...sound, audioReview: { requirementKey, requestIdentityHash: sound.payload.requirement.identityHash } }
 }
 
 export async function discloseMcpAvgMediaCandidate(owner: Owner, auth: McpAuthorization, input: Read) {
   const { current, row } = await previewMcpAvgMediaCandidate(owner, input)
-  const { asset, data } = await readNativeCandidate(owner, input, current)
+  const native = await readNativeCandidate(owner, input, current)
+  const { asset, data } = native
   const after = await previewMcpAvgMediaCandidate(await readAuthorizedWorkspace(auth), input)
   if (canonicalProductProductionJsonV2(after.row) !== canonicalProductProductionJsonV2(row) ||
       canonicalProductProductionJsonV2(after.current.build) !== canonicalProductProductionJsonV2(current.build) ||
       canonicalProductProductionJsonV2(after.current.production) !== canonicalProductProductionJsonV2(current.production)) throw changed()
-  return { asset, candidate: reference(row), blob: new Blob([data], { type: asset.mimeType }), filename: productMediaFilename(asset.assetKey, asset.mimeType) }
+  const audioReview = 'audioReview' in native ? native.audioReview : undefined
+  return { asset, candidate: reference(row), audioReview, blob: new Blob([data], { type: asset.mimeType }), filename: productMediaFilename(asset.assetKey, asset.mimeType) }
 }

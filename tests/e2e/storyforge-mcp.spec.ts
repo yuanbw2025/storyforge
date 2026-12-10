@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs'
 import JSZip from 'jszip'
 import { bookChapterOutline, bookFoundation, bookMemory, bookVolumeOutline, BOOK_IDEA, finale, prologue } from '../helpers/longform-book-fixture'
 import { xlsxImportFixtureV1 } from '../fixtures/xlsx-import'
+import { avgSoundPublisherFixtureV2 } from '../helpers/avg-sound-publisher-fixture'
 import { installBrowserServiceCapacityFixtureV1 } from './helpers/browser-ai-config'
 import { openLongformLeaf } from './helpers/longform-navigation'
 import { launchIsolatedVsCode } from './helpers/vscode-display'
@@ -21900,6 +21901,216 @@ test('MCP imports AVG media, plays the native workbench and saves the verified l
     await page.goto(`./avg/production?project=${scope.projectId}&work=${scope.workId}&assembly=1`)
     await page.getByText('高级配置：完整规则、脚本与演出', { exact: true }).click()
     await expect(page.getByRole('textbox', { name: '高级组装配置' })).toHaveValue(/真稿里的灯照到旧表盘。/)
+  } finally { await client.close() }
+})
+
+test('MCP saves native AVG sound cues and processing without enabling generation', async ({ page }) => {
+  test.skip(process.env.VITE_STORYFORGE_AVG_SOUND_PREPARATION !== '1' || process.env.VITE_STORYFORGE_AVG_AUDIO_PROCESSING !== '1'
+    || process.env.VITE_STORYFORGE_AVG_SOUND_PRODUCTION === '1', 'Use the experimental sound draft and processing controls with production closed.')
+  test.setTimeout(90_000)
+  await openHome(page)
+  let providerCalls = 0
+  await page.route(/chat\/completions|audio\/speech|127\.0\.0\.1:529[78]/, route => { providerCalls++; return route.abort() })
+  const fixture = await page.evaluate(async () => {
+    const draftPath = '/storyforge/src/lib/avg/draft-service.ts', editorPath = '/storyforge/src/lib/avg/editor-service.ts'
+    const presetPath = '/storyforge/src/lib/avg/authoring-presets.ts', worldPath = '/storyforge/src/lib/world-engine/mist-harbor-preset.ts'
+    const { createAvgDraftV1, selectAvgWorldV1 } = await import(draftPath) as typeof import('../../src/lib/avg/draft-service')
+    const { saveAvgAuthorWorkspaceV1 } = await import(editorPath) as typeof import('../../src/lib/avg/editor-service')
+    const { createAvgAuthoringPresetV1 } = await import(presetPath) as typeof import('../../src/lib/avg/authoring-presets')
+    const { createMistHarborWorld } = await import(worldPath) as typeof import('../../src/lib/world-engine/mist-harbor-preset')
+    const owner = await createAvgDraftV1('AVG 台词触发声音')
+    const world = await createMistHarborWorld()
+    const selected = await selectAvgWorldV1(owner.scope, 0, world.worldReleaseId)
+    await saveAvgAuthorWorkspaceV1(owner.scope, selected.revision, createAvgAuthoringPresetV1('linear'))
+    return owner.scope
+  })
+  await page.goto(`./home/settings?project=${fixture.projectId}`)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const read = () => invoke(client, 'avg_authoring_sound_get')
+  const approve = async (pending: ToolResponse, detail: string) => {
+    expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+    await expect(dialog).toContainText(detail)
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    return waitForOperation(client, pending.operationId!, 'committed')
+  }
+  try {
+    const base = await read()
+    expect(base.result).toMatchObject({ preparationEnabled: true, productionEnabled: false, processingEnabled: true, requirements: [], processing: [] })
+    const [beat] = base.result!.beats as Array<{ sceneKey: string; beatKey: string }>
+    const [library] = (base.result!.library as Array<{ sourceKey: string; memberPath: string }>).filter(item => item.memberPath.endsWith('.ogg'))
+    const cue = { cueKey: 'cue.author-rain-music', beatKey: beat.beatKey, phase: 'before', order: 10, volume: 0.2, loop: true }
+    const consumer = { consumerKey: 'consumer.author-rain-music', domain: 'stage', slot: 'bgm', subjectKey: beat.sceneKey,
+      sceneKey: beat.sceneKey, lineKey: null, required: true, fallback: 'none' }
+    const music = { requirementKey: 'sound.author-rain-music', assetKey: 'sound.author-rain-music', channel: 'bgm', purpose: '对白前的低音钢琴铺垫',
+      constraints: ['在对白下保留空间'], cue, consumer, source: { kind: 'generate-music', durationSeconds: 12, seed: 103, bpm: 68, keyscale: 'A Minor' } }
+    const effect = { ...music, requirementKey: 'sound.author-click', assetKey: 'sound.author-click', channel: 'sfx', purpose: '按钮触发时的轻响',
+      consumer: { ...consumer, consumerKey: 'consumer.author-click', slot: 'sfx' },
+      cue: { ...cue, cueKey: 'cue.author-click', phase: 'after', loop: false },
+      source: { kind: 'licensed-library', allowedSourceKeys: [library.sourceKey] } }
+    const change = (requestKey: string, current: ToolResponse, value: object) => invoke(client, 'avg_authoring_sound_change', {
+      requestKey, expectedRevision: current.result?.expectedRevision, change: value,
+    })
+    const incorrect = { ...effect, source: { kind: 'licensed-library', allowedSourceKeys: ['elsewhere.original'] } }
+    expect((await change('avg-sound-wrong-source', base, { kind: 'requirements', templates: [incorrect] })).state).toBe('invalid_input')
+    const pending = await change('avg-confirm-exact-sound-cues', base, { kind: 'requirements', templates: [music, effect] })
+    expect((await read()).result?.requirements).toEqual([])
+    const saved = await approve(pending, music.purpose)
+    const current = await read()
+    expect(current.result).toMatchObject({ expectedRevision: saved.result?.expectedRevision, requirements: [
+      { requirementKey: music.requirementKey, cue, source: music.source }, { requirementKey: effect.requirementKey, source: effect.source },
+    ] })
+    expect((await change('avg-sound-stale-clear', base, { kind: 'clear' })).state).toBe('conflict')
+    const recipe = { schema: 'storyforge.avg.audio-processing-recipe', version: 1, gainMilliDb: -1200, maximumDurationMs: 12_000,
+      sampleRatePolicy: 'preserve', channelPolicy: 'preserve', timelinePolicy: 'preserve', overflowPolicy: 'reject', declaration: '保持原时间和声道' }
+    const plan = (requirementKey: string) => ({ schema: 'storyforge.avg.audio-production-processing-plan', version: 1,
+      entries: [{ domain: 'sound', requirementKey, recipe }] })
+    expect((await change('avg-reject-ineligible-ogg-processing', current, { kind: 'processing', plan: plan(effect.requirementKey) })).state).toBe('invalid_input')
+    const processed = await approve(await change('avg-confirm-draft-processing', current, { kind: 'processing', plan: plan(music.requirementKey) }), recipe.declaration)
+    await simulateMcpReplyLoss(page, processed.operationId!)
+    expect((await waitForOperation(client, processed.operationId!, 'committed')).result).toEqual(processed.result)
+    const prepared = await read()
+    expect(prepared.result?.processing).toEqual([music.requirementKey])
+    expect((await invoke(client, 'avg_authoring_assembly_prepare', { requestKey: 'avg-sound-production-is-closed',
+      expectedRevision: prepared.result?.expectedRevision })).state).toBe('not_available')
+    await approve(await change('avg-clear-unused-sounds', prepared, { kind: 'clear' }), music.purpose)
+    expect((await read()).result).toMatchObject({ productionId: null, requirements: [], processing: [] })
+    expect(providerCalls).toBe(0)
+  } finally { await client.close() }
+})
+
+test('MCP requires native audio playback before saving an AVG sound assessment', async ({ page }) => {
+  test.skip(process.env.VITE_STORYFORGE_AVG_SOUND_PRODUCTION !== '1' || process.env.VITE_STORYFORGE_AVG_SOUND_PREPARATION !== '1', 'Use the native experimental AVG sound workbench.')
+  test.setTimeout(110_000)
+  await openHome(page)
+  const library = avgSoundPublisherFixtureV2()
+  const { source } = library
+  let modelCalls = 0, audioReads = 0
+  const baseUrl = 'https://mcp-sound-test.invalid/v1'
+  const draftPlan = { schema: 'storyforge.avg.sound-plan', version: 1, direction: {
+    goal: '原生环境声验收', dialogueSpace: '为对白留出空间', continuity: '进入场景后维持原环境声',
+  }, entries: [{ requirementKey: 'sound.author-rain', designIntent: '保留完整原始雨声', prompt: null,
+    librarySourceKey: source.sourceKey, acceptanceNotes: ['核对用途、噪音和首尾'] }] }
+  const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization, content-type, x-storyforge-idempotency-key',
+    'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-expose-headers': 'x-storyforge-library-result' }
+  await page.route(baseUrl + '/chat/completions', async route => {
+    if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors })
+    modelCalls++
+    return route.fulfill({ json: { choices: [{ message: { role: 'assistant', content: JSON.stringify(draftPlan) }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 200, completion_tokens: 200 } }, headers: cors })
+  })
+  await page.route(`http://127.0.0.1:5298/v1/library/audio/${source.archiveHash}/${source.memberHash}`, async route => {
+    if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors })
+    audioReads++
+    return route.fulfill({ body: Buffer.from(library.data), headers: { ...cors, 'content-type': 'audio/ogg',
+      'x-storyforge-library-result': JSON.stringify(library.result) } })
+  })
+  const fixture = await page.evaluate(async ({ sourceKey, baseUrl, draftPlan }) => {
+    const draftPath = '/storyforge/src/lib/avg/draft-service.ts', editorPath = '/storyforge/src/lib/avg/editor-service.ts'
+    const presetPath = '/storyforge/src/lib/avg/authoring-presets.ts', worldPath = '/storyforge/src/lib/world-engine/mist-harbor-preset.ts'
+    const scopePath = '/storyforge/src/lib/avg/sound-draft-service.ts', libraryPath = '/storyforge/src/lib/avg/sound-provider-contract.ts'
+    const assemblyPath = '/storyforge/src/lib/avg/assembly-service.ts', configPath = '/storyforge/src/stores/ai-config.ts'
+    const reviewPath = '/storyforge/src/lib/avg/sound-workbench-service.ts', dbPath = '/storyforge/src/lib/db/schema.ts'
+    const planPath = '/storyforge/src/lib/avg/sound-production-plan.ts'
+    const { createAvgDraftV1, selectAvgWorldV1 } = await import(draftPath) as typeof import('../../src/lib/avg/draft-service')
+    const { saveAvgAuthorWorkspaceV1 } = await import(editorPath) as typeof import('../../src/lib/avg/editor-service')
+    const { createAvgAuthoringPresetV1 } = await import(presetPath) as typeof import('../../src/lib/avg/authoring-presets')
+    const { createMistHarborWorld } = await import(worldPath) as typeof import('../../src/lib/world-engine/mist-harbor-preset')
+    const { saveAvgSoundProductionDraftV1 } = await import(scopePath) as typeof import('../../src/lib/avg/sound-draft-service')
+    const { listAvgSoundLibraryMetadataV2 } = await import(libraryPath) as typeof import('../../src/lib/avg/sound-provider-contract')
+    const assembly = await import(assemblyPath) as typeof import('../../src/lib/avg/assembly-service')
+    const { useAIConfigStore } = await import(configPath) as typeof import('../../src/stores/ai-config')
+    const { stageAvgSoundPlanV1 } = await import(reviewPath) as typeof import('../../src/lib/avg/sound-workbench-service')
+    const { AVG_SOUND_PROPOSAL_KEY_V1 } = await import(planPath) as typeof import('../../src/lib/avg/sound-production-plan')
+    const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+    useAIConfigStore.getState().setConfig({ provider: 'agnes', baseUrl, apiKey: 'mcp-avg-sound-fixture-no-network', model: 'agnes-2.5-flash' })
+    const { scope } = await createAvgDraftV1('原生 AVG 环境声音'); const { worldReleaseId } = await createMistHarborWorld()
+    const selected = await selectAvgWorldV1(scope, 0, worldReleaseId)
+    const workspace = createAvgAuthoringPresetV1('linear')
+    const saved = await saveAvgAuthorWorkspaceV1(scope, selected.revision, workspace)
+    const [script] = workspace.scripts
+    const librarySource = listAvgSoundLibraryMetadataV2().find(item => item.sourceKey === sourceKey)!
+    const sounds = await saveAvgSoundProductionDraftV1({ scope, expectedDraftRevision: saved.revision, planning: {
+      schema: 'storyforge.avg.sound-planning-scope', version: 1, librarySources: [librarySource], templates: [{
+        requirementKey: 'sound.author-rain', assetKey: 'sound.author-rain', channel: 'ambience', purpose: '雨声中的原生环境', constraints: [],
+        consumer: { consumerKey: 'rain.author.consumer', domain: 'stage', slot: 'ambience', subjectKey: script.sceneKey, sceneKey: script.sceneKey,
+          lineKey: null, required: true, fallback: 'none' }, cue: { cueKey: 'rain.author.cue', beatKey: script.lines[0].lineKey,
+          phase: 'before', order: 10, volume: 0.6, loop: false }, source: { kind: 'licensed-library', allowedSourceKeys: [sourceKey] },
+      }],
+    } })
+    const prepared = await assembly.prepareAvgAssemblyBriefV1({ scope, expectedDraftRevision: sounds.revision })
+    const productionId = prepared.production.id!
+    const started = await assembly.startAvgAssemblyV1({ scope, productionId, expectedBriefHash: prepared.brief!.briefHash })
+    const buildId = started.build!.id!
+    const confirm = (row: import('../../src/lib/types').ProductBuildArtifactRecordV1) => assembly.confirmAvgWorkspaceInputV1({
+      scope, productionId, artifactKey: row.artifactKey, candidateVersion: row.version, candidateHash: JSON.parse(row.metadataJson).candidateHash,
+    })
+    for (const artifactKey of ['avg.system.plan', ...workspace.scripts.map(script => `avg.content.scene-script.${script.sceneKey}`)]) {
+      const draft = await db.avgAuthoringDrafts.where('workId').equals(scope.workId).first()
+      await confirm(await assembly.stageAvgWorkspaceInputV1({ scope, productionId, expectedDraftRevision: draft!.revision,
+        artifactKey, declaration: '工程样例作者输入' }))
+    }
+    await assembly.runAvgAssemblyV1({ scope, productionId })
+    const proposal = (await db.productBuildArtifacts.where('buildId').equals(buildId).toArray())
+      .find(row => row.artifactKey === AVG_SOUND_PROPOSAL_KEY_V1 && row.status === 'accepted')!
+    await confirm(await stageAvgSoundPlanV1({ scope, productionId, proposal: {
+      artifactKey: proposal.artifactKey, version: proposal.version, contentHash: proposal.contentHash,
+    }, payload: draftPlan, declaration: '工程样例声音方案' }))
+    useAIConfigStore.getState().setConfig({ apiKey: '' })
+    return { scope, productionId, buildId, briefHash: prepared.brief!.briefHash }
+  }, { sourceKey: source.sourceKey, baseUrl, draftPlan })
+  await page.goto(`./home/settings?project=${fixture.scope.projectId}`)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true })
+  const build = { productionId: fixture.productionId, buildId: fixture.buildId }
+  try {
+    const production = await invoke(client, 'product_production_get', { productionId: fixture.productionId })
+    const run = await invoke(client, 'product_production_run', { ...build, expectedStateRevision: production.result?.stateRevision,
+      briefHash: fixture.briefHash, requestKey: 'avg-run-licensed-original-audio' })
+    expect(run.state, JSON.stringify(run)).toBe('awaiting_author')
+    expect(audioReads).toBe(0)
+    await approve().click()
+    await waitForOperation(client, run.operationId!, 'completed', 23_000)
+    expect([modelCalls, audioReads]).toEqual([1, 1])
+    const list = await invoke(client, 'avg_authoring_media_candidate_list', build)
+    const [raw] = list.result?.candidates as Array<{ artifactKey: string; version: number; contentHash: string }>
+    const exact = { ...build, expectedBuildRevision: list.result?.buildRevision, planHash: list.result?.planHash }
+    const disclosure = await invoke(client, 'avg_authoring_media_candidate_read', { ...exact, ...raw, requestKey: 'avg-disclose-native-original-sound' })
+    expect(disclosure.state).toBe('awaiting_author')
+    await approve().click()
+    const disclosed = await waitForOperation(client, disclosure.operationId!, 'completed')
+    expect(await readMcpAttachment(client, disclosed.result?.attachment as McpTestAttachment)).toEqual(Buffer.from(library.data))
+    const { requestIdentityHash, requirementKey } = disclosed.result?.audioReview as { requestIdentityHash: string; requirementKey: string }
+    const evidence = { audioHash: null, requestIdentityHash, audition: null, note: '原生播放工程核对',
+      checks: ['purpose-fit', 'noise-distortion', 'clip-boundaries'].map(criterion => ({ criterion, result: 'pass', note: '核对工程样例' })) }
+    const assessed = { schema: 'storyforge.avg.review-issues', version: 3, targetKey: requirementKey, observations: [], unobserved: [], issues: [], soundEvidence: evidence }
+    const stage = (requestKey: string, report: object) => invoke(client, 'avg_authoring_media_candidate_stage', { ...exact,
+      requestKey, raw, declaration: '作者核对原著许可和本次审听', change: { kind: 'review', report } })
+    const forged = { ...assessed, observations: ['audio'], soundEvidence: { ...evidence, audioHash: raw.contentHash, audition: {
+      generation: 'audition.external', outcome: 'ended', durationMs: 1500, playedMs: 1500, completedCycles: 1, continuousLoops: 0,
+      muted: false, volume: 1, playbackRate: 1, seeked: false,
+    } } }
+    expect((await stage('avg-deny-client-supplied-audition', forged)).state).toBe('invalid_input')
+    const review = await stage('avg-author-audition-from-real-audio', assessed)
+    expect(review.state, JSON.stringify(review)).toBe('awaiting_author')
+    await expect(approve()).toBeDisabled()
+    await dialog.getByRole('button', { name: '核验并打开准确音频' }).click()
+    await dialog.getByRole('button', { name: '从头审听原声音', exact: true }).click()
+    await expect(approve()).toBeEnabled({ timeout: 20_000 })
+    await approve().click()
+    const staged = await waitForOperation(client, review.operationId!, 'candidate_ready')
+    expect(staged.result?.artifactKey).toBe(`avg.review.audio.${requirementKey}`)
+    const readback = await invoke(client, 'avg_authoring_assembly_candidate_read', { ...build, artifactKey: staged.result?.artifactKey,
+      version: staged.result?.version, candidateHash: staged.result?.candidateHash, requestKey: 'avg-read-observed-audition-evidence' })
+    expect(readback.state).toBe('awaiting_author')
+    await approve().click()
+    const original = await waitForOperation(client, readback.operationId!, 'completed')
+    const report = JSON.parse((await readMcpAttachment(client, original.result?.attachment as McpTestAttachment)).toString('utf8'))
+    expect(report.soundEvidence).toMatchObject({ audioHash: raw.contentHash, requestIdentityHash, audition: {
+      generation: expect.stringMatching(/^audition\.[a-f0-9-]{36}$/), outcome: 'ended', completedCycles: 1,
+    } })
+    expect([modelCalls, audioReads]).toEqual([1, 1])
   } finally { await client.close() }
 })
 

@@ -9,6 +9,8 @@ import { parseAvgAuthoringSettingsV1, type AvgAuthoringDraftV1, type AvgAuthorin
 import { createAvgAuthoringPresetV1 } from '../avg/authoring-presets'
 import { createAvgDraftV1, readAvgDraftV1, saveAvgDraftV1, selectAvgWorldV1, type AvgDraftCommitAuthorityV1 } from '../avg/draft-service'
 import { readAvgDraftMediaAssetByKeyV1, saveAvgAuthorWorkspaceV1 } from '../avg/editor-service'
+import type { AvgAudioProductionProcessingPlan } from '../avg/audio-production-contract'
+import type { AvgSoundPlanningDraftInputV1, AvgSoundProductionDraftV1 } from '../avg/sound-draft-contract'
 import { db } from '../db/schema'
 import { workPath } from '../home/catalog'
 import { evaluateCurrentProductEntryV1 } from '../product/product-catalog'
@@ -29,6 +31,7 @@ type Select = McpToolArguments['storyforge_avg_authoring_world_select']
 type EditorSave = McpToolArguments['storyforge_avg_authoring_editor_save']
 type MediaChange = Extract<EditorSave['source'], { kind: 'media' }>['change']
 type AdoptedMedia = Extract<EditorSave['source'], { kind: 'adopted-media' }>
+type SoundChange = McpToolArguments['storyforge_avg_authoring_sound_change']
 type Summary = NonNullable<SnapshotAuthorEditReceiptV1['avgDraftChange']>
 
 export interface AvgAuthoringConsent {
@@ -39,10 +42,12 @@ export interface AvgAuthoringConsent {
   assembly?: { scenes: string[]; sourceHash: string; editorHash?: string; productionId: number | null;
     briefHash?: string; sourcePlanHash?: string; visualPlanning?: object }
   artifact?: { artifactKey: string; buildId: number; hash: string; declaration: string; json?: string; version?: number;
-    mediaReview?: 'visual' | 'audio' }
+    mediaReview?: 'visual' | 'audio'; requiresAudition?: boolean }
   assemblyBuild?: { buildNumber: number; hash: string; acceptedInputs?: number }
   media?: { name: string; kind: string; license: string; altText?: string; characterTag?: string;
     change?: 'include' | 'remove'; hash?: string }
+  soundDraft?: { change: SoundChange['change']['kind']; confirmationHash?: string;
+    requirements?: AvgSoundProductionDraftV1['scope']; processing?: AvgAudioProductionProcessingPlan | null }
   prototype?: { buildNumber: number; previewHash: string; route?: { sessionId: number; endingKey: string; choiceCount: number }; assetCount?: number }
   choices?: { labels: string[]; hash: string }
   source?: { label: string; hash: string; purposeHash: string; authorName?: string; license?: string; attribution?: string; warnings?: string[] }
@@ -114,6 +119,76 @@ export async function readMcpAvgEditor(owner: Owner, input: Read) {
   const json = draft.editorJson ?? canonicalProductProductionJsonV2(createAvgAuthoringPresetV1())
   const editor = { hash: summary.editorHash ?? await sha256Text(json), persisted: draft.editorJson != null }
   return { json, review: { ...review, editor }, editor }
+}
+
+export async function readMcpAvgSoundDraft(owner: Owner) {
+  const { draft, summary } = await readMcpAvgDraft(owner)
+  const { listAvgSoundLibraryMetadataV2 } = await import('../avg/sound-provider-contract')
+  const { avgSoundPreparationEnabledV1, avgSoundProductionExecutionReadyV1 } = await import('../avg/sound-production-brief')
+  const { avgAudioProcessingExecutionReadyV1 } = await import('../avg/audio-production-brief')
+  const workspace = draft.editorJson ? parseAvgAuthorWorkspaceV1(draft.editorJson) : null
+  const requirements = workspace?.soundProduction?.scope
+  const library = new Map([...listAvgSoundLibraryMetadataV2(), ...(requirements?.librarySources ?? [])].map(item => [item.sourceKey, item]))
+  return { ...summary, preparationEnabled: avgSoundPreparationEnabledV1(), productionEnabled: avgSoundProductionExecutionReadyV1(),
+    processingEnabled: avgAudioProcessingExecutionReadyV1(),
+    beats: workspace?.scripts.flatMap(script => script.lines.map(line => ({ sceneKey: script.sceneKey, beatKey: line.lineKey }))) ?? [],
+    library: [...library.values()].map(({ sourceKey, license, publisherPage, memberPath }) => ({ sourceKey, license, publisherPage, memberPath })),
+    sourceInputHash: requirements?.sourceInputHash ?? null,
+    requirements: requirements?.templates.map(({ requirementKey, assetKey, channel, source, cue, consumer }) =>
+      ({ requirementKey, assetKey, channel, source, cue, sceneKey: consumer.sceneKey })) ?? [],
+    processing: workspace?.soundProcessing?.entries.map(({ requirementKey }) => requirementKey) ?? [] }
+}
+
+export async function previewMcpAvgSoundDraft(owner: Owner, input: SoundChange) {
+  const current = await readMcpAvgDraft(owner, input)
+  const workspace = current.draft.editorJson ? parseAvgAuthorWorkspaceV1(current.draft.editorJson) : null
+  if (!workspace) throw new McpActionError('conflict', 'Save a native AVG script before editing sound cues.')
+  const { change } = input
+  const saved = workspace.soundProduction?.scope
+  const native = await import('../avg/sound-draft-service')
+  let work: { kind: 'requirements'; planning: AvgSoundPlanningDraftInputV1 }
+    | { kind: 'processing'; plan: AvgAudioProductionProcessingPlan | null } | { kind: 'clear' }
+  let soundDraft: NonNullable<AvgAuthoringConsent['soundDraft']>
+  try {
+    switch (change.kind) {
+      case 'requirements': {
+        if (!(await import('../avg/sound-production-brief')).avgSoundPreparationEnabledV1()) throw mcpUnavailable()
+        const { listAvgSoundLibraryMetadataV2 } = await import('../avg/sound-provider-contract')
+        const sourceByKey = new Map([...listAvgSoundLibraryMetadataV2(), ...(saved?.librarySources ?? [])].map(item => [item.sourceKey, item]))
+        const { parseAvgSoundTemplateV1 } = await import('../avg/sound-scope-contract')
+        const templates = change.templates.map(parseAvgSoundTemplateV1)
+        const keys = new Set(templates.flatMap(template => template.source.kind === 'licensed-library' ? template.source.allowedSourceKeys : []))
+        const librarySources = [...keys].map(key => {
+          const source = sourceByKey.get(key)
+          if (!source) throw new McpActionError('invalid_input', 'Select a source from the native AVG sound library.')
+          return source
+        })
+        const planning = { schema: 'storyforge.avg.sound-planning-scope' as const, version: 1 as const, templates, librarySources }
+        const preview = await native.prepareAvgSoundProductionDraftV1(planning, workspace)
+        if (canonicalProductProductionJsonV2(saved ?? null) === canonicalProductProductionJsonV2(preview.scope)) throw changed()
+        work = { kind: 'requirements', planning }
+        soundDraft = { change: change.kind, requirements: preview.scope }
+        break
+      }
+      case 'processing': {
+        if (!workspace.soundProcessing && !(await import('../avg/audio-production-brief')).avgAudioProcessingExecutionReadyV1()) throw mcpUnavailable()
+        const plan = await native.prepareAvgSoundProcessingDraftV1(change.plan, workspace)
+        if (canonicalProductProductionJsonV2(workspace.soundProcessing ?? null) === canonicalProductProductionJsonV2(plan)) throw changed()
+        work = { kind: 'processing', plan }
+        soundDraft = { change: change.kind, processing: plan }
+        break
+      }
+      case 'clear':
+        if (!saved) throw changed()
+        work = { kind: 'clear' }
+        soundDraft = { change: change.kind, requirements: saved, processing: workspace.soundProcessing ?? null }
+    }
+  } catch (error) {
+    if (error instanceof McpActionError) throw error
+    throw new McpActionError('invalid_input', 'The proposed cues, sources or processing did not match the native AVG sound draft.')
+  }
+  const previewHash = await hashCanonicalValue(soundDraft)
+  return { ...current, work, previewHash, review: { ...current.review, soundDraft: { ...soundDraft, confirmationHash: previewHash } } }
 }
 
 async function readAvgEditableWorkbenchBase(draft: AvgAuthoringDraftV1, transaction?: Transaction) {
@@ -289,6 +364,20 @@ export async function saveMcpAvgDraft(owner: Owner, auth: McpAuthorization, inpu
   const current = await previewMcpAvgDraftSave(owner, input)
   const { authority, snapshotId } = await prepareDraftCommit(owner, auth, current.summary, operationId, 2)
   await saveAvgDraftV1(owner.scope, current.draft.revision, current.review.settings, input.title, authority)
+  return readCommittedDraft(auth, operationId, snapshotId)
+}
+
+export async function saveMcpAvgSoundDraft(owner: Owner, auth: McpAuthorization, input: SoundChange, operationId: string, approvedHash: string) {
+  const current = await previewMcpAvgSoundDraft(owner, input)
+  if (current.previewHash !== approvedHash) throw changed()
+  const native = await import('../avg/sound-draft-service')
+  const { authority, snapshotId } = await prepareDraftCommit(owner, auth, current.summary, operationId, 1)
+  const args = { scope: owner.scope, expectedDraftRevision: current.draft.revision }
+  switch (current.work.kind) {
+    case 'requirements': await native.saveAvgSoundProductionDraftV1({ ...args, planning: current.work.planning }, authority); break
+    case 'processing': await native.saveAvgSoundProcessingDraftV1({ ...args, plan: current.work.plan }, authority); break
+    case 'clear': await native.clearAvgSoundProductionDraftV1(args, authority); break
+  }
   return readCommittedDraft(auth, operationId, snapshotId)
 }
 

@@ -1,14 +1,16 @@
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
-import { stageAvgAudioReviewV3, stageAvgMediaChoiceV2, stageAvgVisualReviewV1, stageAvgVoiceChoiceV3 } from '../avg/assembly-service'
+import { readAvgVoiceCandidateV3, stageAvgAudioReviewV3, stageAvgMediaChoiceV2, stageAvgVisualReviewV1, stageAvgVoiceChoiceV3 } from '../avg/assembly-service'
 import type { AvgAuthorStageCommitAuthorityV1 } from '../avg/author-artifacts'
 import { avgMediaChoiceArtifactKeyV1, avgVisualReviewArtifactKeyV1 } from '../avg/media-production-contract'
-import { parseAvgAuthorSoundReviewV3 } from '../avg/sound-review-contract'
-import { stageAvgSoundChoiceV1, stageAvgSoundReviewV1 } from '../avg/sound-workbench-service'
+import { assertAvgSoundReviewMeasuredScopeV3 } from '../avg/sound-review'
+import { parseAvgAuthorSoundReviewV3, type AvgAuthorSoundEvidenceV1 } from '../avg/sound-review-contract'
+import { readAvgSoundCandidateV1, stageAvgSoundChoiceV1, stageAvgSoundReviewV1 } from '../avg/sound-workbench-service'
 import { parseAvgAuthorVisualReviewV1 } from '../avg/visual-review'
 import { parseAvgAuthorVisualReviewV2 } from '../avg/visual-review-contract-v2'
 import { stageAvgMediaChoiceV5, stageAvgVisualReviewV2 } from '../avg/visual-review-service-v5'
 import { avgVoiceChoiceArtifactKeyV1, avgVoiceReviewArtifactKeyV1 } from '../avg/voice-assembly-contract'
-import { parseAvgAuthorVoiceReviewV1 } from '../avg/voice-review'
+import type { AvgAuthorVoiceEvidenceV1 } from '../avg/voice-review-contract'
+import { assertAvgVoiceReviewMeasuredScopeV1, parseAvgAuthorVoiceReviewV1 } from '../avg/voice-review'
 import { db } from '../db/schema'
 import { canonicalProductProductionJsonV2, hashProductProductionValueV2 } from '../product-production/hash'
 import type { ProductBuildArtifactRecordV1 } from '../types'
@@ -28,7 +30,29 @@ const same = (left: unknown, right: unknown) => canonicalProductProductionJsonV2
 interface StageAction {
   artifactKey: string
   report?: unknown
-  submit: (commit: AvgAuthorStageCommitAuthorityV1) => Promise<ProductBuildArtifactRecordV1>
+  prepareAudition?: () => Promise<PreparedAvgAudition>
+  requiresAudition?: boolean
+  submit: (commit: AvgAuthorStageCommitAuthorityV1, observation?: McpAvgAudioObservation) => Promise<ProductBuildArtifactRecordV1>
+}
+
+type Heard<E extends { audition: unknown }> = { audioHash: string; requestIdentityHash: string; audition: NonNullable<E['audition']> }
+export type McpAvgAudioObservation = { kind: 'sound'; heard: Heard<AvgAuthorSoundEvidenceV1> } | { kind: 'voice'; heard: Heard<AvgAuthorVoiceEvidenceV1> }
+
+type AuditionIdentity = { sourceKey: string; data: ArrayBuffer; assetKey: string; contentHash: string; requestIdentityHash: string; durationMs: number }
+export type McpAvgAudition = AuditionIdentity & ({ kind: 'sound'; channelCount: number; loop: boolean; variant: 'original' | 'processed' }
+  | { kind: 'voice'; text: string; maximumDurationMs: number })
+interface PreparedAvgAudition {
+  source: McpAvgAudition
+  validate: (observation: McpAvgAudioObservation) => void
+}
+
+function parseProposedAudioReport<T extends { observations: unknown[]; unobserved: string[] }>(value: Record<string, unknown>, parse: (value: unknown) => T) {
+  // An exact assessment can be proposed before playback. The native report
+  // parser requires an observation or an unobserved item even at this point.
+  const reviewHasNoUnobserved = Array.isArray(value.unobserved) && value.unobserved.length === 0
+  const parsed = parse(reviewHasNoUnobserved ? { ...value, unobserved: ['Pending browser audition'] } : value)
+  if (parsed.observations.length) throw new McpActionError('invalid_input', 'Use empty observations and null playback evidence. StoryForge records the author’s actual audition.')
+  return reviewHasNoUnobserved ? { ...parsed, unobserved: [] } : parsed
 }
 
 function prepareStageAction(owner: Owner, input: Stage, domain: Domain, requirementKey: string, visualVersion?: number): StageAction {
@@ -44,12 +68,46 @@ function prepareStageAction(owner: Owner, input: Stage, domain: Domain, requirem
   }
   try {
     if (domain === 'sound') {
-      const report = parseAvgAuthorSoundReviewV3(input.change.report)
-      return { artifactKey: `avg.review.audio.${requirementKey}`, report, submit: commit => stageAvgSoundReviewV1({ ...sound, report }, commit) }
+      const report = parseProposedAudioReport(input.change.report, parseAvgAuthorSoundReviewV3)
+      const requiresAudition = !report.unobserved.length || report.soundEvidence.checks.some(check => check.result !== 'unknown')
+      const reviewed = (proof?: McpAvgAudioObservation) => {
+        if (!proof && requiresAudition) throw changed()
+        if (!proof) return report
+        if (proof.kind !== 'sound' || proof.heard.requestIdentityHash !== report.soundEvidence.requestIdentityHash) throw changed()
+        return { ...report, observations: ['audio' as const], soundEvidence: { ...report.soundEvidence, ...proof.heard } }
+      }
+      return { artifactKey: `avg.review.audio.${requirementKey}`, requiresAudition, report,
+        submit: (commit, proof) => stageAvgSoundReviewV1({ ...sound, report: reviewed(proof) }, commit),
+        prepareAudition: async () => {
+          const selected = await readAvgSoundCandidateV1(sound)
+          return { source: { kind: 'sound', sourceKey: selected.sourceKey, data: selected.data, assetKey: selected.asset.assetKey,
+            contentHash: selected.asset.contentHash, requestIdentityHash: selected.payload.requirement.identityHash,
+            durationMs: selected.measurement.durationMs, channelCount: selected.measurement.channelCount,
+            loop: selected.payload.requirement.template.cue.loop, variant: input.processed ? 'processed' : 'original' },
+          validate: proof => { assertAvgSoundReviewMeasuredScopeV3(reviewed(proof), { raw: selected.payload, audio: selected.measurement }) } }
+        } }
     }
     if (domain === 'voice') {
-      const report = parseAvgAuthorVoiceReviewV1(input.change.report)
-      return { artifactKey: avgVoiceReviewArtifactKeyV1(requirementKey), report, submit: commit => stageAvgAudioReviewV3({ ...audio, report }, commit) }
+      const report = parseProposedAudioReport(input.change.report, parseAvgAuthorVoiceReviewV1)
+      const evidence = report.audioEvidence!
+      const requiresAudition = !report.unobserved.length || evidence.checks.some(check => check.result !== 'unknown')
+      const reviewed = (proof?: McpAvgAudioObservation) => {
+        if (!proof && requiresAudition) throw changed()
+        if (!proof) return report
+        if (proof.kind !== 'voice' || proof.heard.requestIdentityHash !== evidence.requestIdentityHash) throw changed()
+        return { ...report, observations: ['audio' as const], audioEvidence: { ...evidence, ...proof.heard } }
+      }
+      return { artifactKey: avgVoiceReviewArtifactKeyV1(requirementKey), requiresAudition, report,
+        submit: (commit, proof) => stageAvgAudioReviewV3({ ...audio, report: reviewed(proof) }, commit),
+        prepareAudition: async () => {
+          const selected = await readAvgVoiceCandidateV3({ ...audio, version: input.raw.version, contentHash: input.raw.contentHash })
+          const { requirement, request, measurement } = selected.payload
+          const target = { requirement, requestIdentityHash: request.identityHash, audio: selected.processedMeasurement ?? measurement }
+          return { source: { kind: 'voice', sourceKey: selected.sourceKey, data: selected.data, assetKey: selected.asset.assetKey,
+            contentHash: selected.asset.contentHash, requestIdentityHash: request.identityHash, durationMs: target.audio.durationMs,
+            maximumDurationMs: requirement.maximumDurationMs, text: requirement.text },
+          validate: proof => { assertAvgVoiceReviewMeasuredScopeV1(reviewed(proof), target) } }
+        } }
     }
     const artifactKey = avgVisualReviewArtifactKeyV1(requirementKey)
     if (visualVersion === 5) {
@@ -58,7 +116,8 @@ function prepareStageAction(owner: Owner, input: Stage, domain: Domain, requirem
     }
     const report = parseAvgAuthorVisualReviewV1(input.change.report)
     return { artifactKey, report, submit: commit => stageAvgVisualReviewV1({ ...base, report }, commit) }
-  } catch {
+  } catch (error) {
+    if (error instanceof McpActionError) throw error
     throw new McpActionError('invalid_input', 'The observations did not match the native AVG review contract for this media.')
   }
 }
@@ -88,13 +147,15 @@ export async function previewMcpAvgMediaStage(owner: Owner, input: Stage) {
   const hash = await hashProductProductionValueV2(content)
   const mediaReview = action.report ? (domain === 'media' ? 'visual' as const : 'audio' as const) : undefined
   const artifact = { artifactKey: action.artifactKey, buildId: input.buildId, hash, declaration: input.declaration,
-    json: JSON.stringify(content, null, 2), mediaReview }
+    json: JSON.stringify(content, null, 2), mediaReview, requiresAudition: action.requiresAudition }
   return { current, raw, processed, action, review: { ...current.review, artifact } }
 }
 
-export async function stageMcpAvgMediaCandidate(owner: Owner, auth: McpAuthorization, input: Stage, operationId: string, approvedHash: string) {
+export async function stageMcpAvgMediaCandidate(owner: Owner, auth: McpAuthorization, input: Stage, operationId: string, approvedHash: string,
+  observation?: McpAvgAudioObservation) {
   const { current, raw, processed, action, review } = await previewMcpAvgMediaStage(owner, input)
   if (review.artifact.hash !== approvedHash) throw changed()
+  if (action.requiresAudition && !observation) throw changed()
   const sources = processed ? [raw, processed] : [raw]
   const saved = await action.submit({ operationId, tables: [], assertCurrent: async transaction => {
     await assertWorkspaceCommitAuthority(auth, transaction)
@@ -106,7 +167,7 @@ export async function stageMcpAvgMediaCandidate(owner: Owner, auth: McpAuthoriza
       const currentSource = await artifacts.get(source.id!)
       if (!currentSource || !same(source, currentSource)) throw changed()
     }
-  } })
+  } }, observation)
   const authorized = await readAuthorizedWorkspace(auth)
   const actual = saved.id == null ? undefined : await db.productBuildArtifacts.get(saved.id)
   if (!actual || actual.buildId !== input.buildId || actual.artifactKey !== review.artifact.artifactKey || actual.status !== 'pending' ||

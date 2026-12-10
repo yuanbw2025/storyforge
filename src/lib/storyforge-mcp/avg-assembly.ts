@@ -1,6 +1,7 @@
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { prepareAvgAssemblyBriefV1, startAvgAssemblyV1 } from '../avg/assembly-service'
 import { parseAvgAuthorWorkspaceV1 } from '../avg/author-workspace-contract'
+import { avgSoundProductionExecutionReadyV1 } from '../avg/sound-production-brief'
 import { avgVisualPlanningExecutionReadyV4 } from '../avg/visual-planning-brief'
 import { parseAvgVisualPlanningScopeV1 } from '../avg/visual-planning-contract'
 import { parseAvgVisualPlanningScopeV2 } from '../avg/visual-planning-contract-v2'
@@ -29,7 +30,12 @@ export async function previewMcpAvgAssemblyPreparation(owner: Owner, input: Prep
   try { workspace = parseAvgAuthorWorkspaceV1(current.draft.editorJson) }
   catch { throw new McpActionError('conflict', 'The saved configuration is not a native AVG workbench draft.') }
   const visualPlanning = input.visualPlanning ? readAvgVisualPlanningForm(input.visualPlanning, workspace.presentation.aspectRatio) : undefined
-  return { ...current, visualPlanning, review: { ...current.review, assembly: { scenes: workspace.systemPlan.scenes.map(scene => scene.title),
+  const soundDraft: AvgAuthoringConsent['soundDraft'] = workspace.soundProduction ? { change: 'requirements',
+    requirements: workspace.soundProduction.scope, processing: workspace.soundProcessing } : undefined
+  if ((soundDraft || workspace.soundLocalRepair) && !avgSoundProductionExecutionReadyV1()) {
+    throw new McpActionError('not_available', 'Formal AVG sound production is disabled in this application build. The saved requirements are available in the workbench.')
+  }
+  return { ...current, visualPlanning, review: { ...current.review, soundDraft, assembly: { scenes: workspace.systemPlan.scenes.map(scene => scene.title),
     sourceHash: current.summary.worldReleaseHash, editorHash: current.summary.editorHash, productionId: current.draft.productionId, visualPlanning } } }
 }
 
