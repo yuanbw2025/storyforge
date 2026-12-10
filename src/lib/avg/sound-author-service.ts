@@ -14,7 +14,7 @@ import { avgSoundProductionExecutionReadyV1 } from './sound-production-brief'
  * choose/approve audio, modify canonical rules or adopt a Stage. The complete
  * public sound factory stays closed while workbench/runtime joining proceeds. */
 export async function prepareAvgChosenSoundDraftV1(input: { scope: WorkspaceScope; productionId: number; expectedDraftRevision: number }) {
-  input = structuredClone(input)
+  input = { scope: { ...input.scope }, productionId: input.productionId, expectedDraftRevision: input.expectedDraftRevision }
   if (!avgSoundProductionExecutionReadyV1()) throw new Error('[avg-sound] 正式声音工作流尚未开放')
   const scope = await resolveScope({ scope: input.scope }), draft = await readAvgDraftV1(scope)
   if (draft.revision !== input.expectedDraftRevision || draft.productionId !== input.productionId) throw new Error('[avg-sound] 编辑草稿或制作指针已变化')

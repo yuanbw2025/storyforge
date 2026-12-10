@@ -33,6 +33,8 @@ type EditorSave = McpToolArguments['storyforge_avg_authoring_editor_save']
 type MediaChange = Extract<EditorSave['source'], { kind: 'media' }>['change']
 type AdoptedMedia = Extract<EditorSave['source'], { kind: 'adopted-media' }>
 type SoundChange = McpToolArguments['storyforge_avg_authoring_sound_change']
+type SoundRetention = Parameters<typeof import('../avg/assembly-service').keepAvgGeneratedSoundStageDraftV1>[0]
+type SoundLocalRepair = Parameters<typeof import('../avg/sound-local-repair-service').saveAvgSoundLocalRepairDraftV1>[0]
 type VoiceChange = McpToolArguments['storyforge_avg_authoring_voice_change']
 type VoiceRetention = Parameters<typeof import('../avg/assembly-service').keepAvgGeneratedVoiceStageDraftV1>[0]
 type VoiceLocalRepair = Parameters<typeof import('../avg/voice-local-repair-service').saveAvgVoiceLocalRepairDraftV2>[0]
@@ -51,7 +53,9 @@ export interface AvgAuthoringConsent {
   media?: { name: string; kind: string; license: string; altText?: string; characterTag?: string;
     change?: 'include' | 'remove'; hash?: string }
   soundDraft?: { change: SoundChange['change']['kind']; confirmationHash?: string;
-    requirements?: AvgSoundProductionDraftV1['scope']; processing?: AvgAudioProductionProcessingPlan | null }
+    requirements?: AvgSoundProductionDraftV1['scope']; processing?: AvgAudioProductionProcessingPlan | null;
+    retained?: { buildNumber: number; assets: Array<{ assetKey: string; label: string; audioHash: string }> };
+    repair?: { buildNumber: number; asset: string; purpose: string; originalHash?: string; recipe: SoundLocalRepair['recipe'] } }
   voiceDraft?: { change: VoiceChange['change']['kind']; confirmationHash?: string;
     requirements?: AvgVoiceProductionDeclarationV1; processing?: AvgAudioProductionProcessingPlan | null;
     retained?: { buildNumber: number; assets: Array<{ assetKey: string; text: string; audioHash: string }> } }
@@ -137,8 +141,18 @@ export async function readMcpAvgSoundDraft(owner: Owner) {
   const workspace = draft.editorJson ? parseAvgAuthorWorkspaceV1(draft.editorJson) : null
   const requirements = workspace?.soundProduction?.scope
   const library = new Map([...listAvgSoundLibraryMetadataV2(), ...(requirements?.librarySources ?? [])].map(item => [item.sourceKey, item]))
-  return { ...summary, preparationEnabled: avgSoundPreparationEnabledV1(), productionEnabled: avgSoundProductionExecutionReadyV1(),
-    processingEnabled: avgAudioProcessingExecutionReadyV1(),
+  const production = draft.productionId && workspace ? await (await import('../product-production/service'))
+    .readProductProductionDetailsV1(owner.scope, draft.productionId, ['avg']).catch(() => null) : null
+  const build = production?.build
+  const productionEnabled = avgSoundProductionExecutionReadyV1(), processingEnabled = avgAudioProcessingExecutionReadyV1()
+  return { ...summary, preparationEnabled: avgSoundPreparationEnabledV1(), productionEnabled, processingEnabled,
+    localRepairAvailable: productionEnabled && processingEnabled,
+    localRepairSaved: !!workspace?.soundLocalRepair,
+    build: build ? { buildId: build.id, buildRevision: build.stateRevision, previewHash: build.previewHash ?? null } : null,
+    inherited: workspace?.presentation.inheritedSounds?.flatMap(entry => {
+      const asset = workspace.presentation.stage.assets.find(item => item.assetKey === entry.assetKey)
+      return asset ? [{ assetKey: asset.assetKey, assetHash: asset.contentHash, mimeType: asset.mimeType, requirementKey: entry.source.requirementKey }] : []
+    }) ?? [],
     beats: workspace?.scripts.flatMap(script => script.lines.map(line => ({ sceneKey: script.sceneKey, beatKey: line.lineKey }))) ?? [],
     library: [...library.values()].map(({ sourceKey, license, publisherPage, memberPath }) => ({ sourceKey, license, publisherPage, memberPath })),
     sourceInputHash: requirements?.sourceInputHash ?? null,
@@ -155,7 +169,8 @@ export async function previewMcpAvgSoundDraft(owner: Owner, input: SoundChange) 
   const saved = workspace.soundProduction?.scope
   const native = await import('../avg/sound-draft-service')
   let work: { kind: 'requirements'; planning: AvgSoundPlanningDraftInputV1 }
-    | { kind: 'processing'; plan: AvgAudioProductionProcessingPlan | null } | { kind: 'clear' }
+    | { kind: 'processing'; plan: AvgAudioProductionProcessingPlan | null } | { kind: 'clear' | 'cancel-repair' }
+    | { kind: 'retain'; input: SoundRetention } | { kind: 'repair-local'; input: SoundLocalRepair }
   let soundDraft: NonNullable<AvgAuthoringConsent['soundDraft']>
   try {
     switch (change.kind) {
@@ -190,6 +205,46 @@ export async function previewMcpAvgSoundDraft(owner: Owner, input: SoundChange) 
         if (!saved) throw changed()
         work = { kind: 'clear' }
         soundDraft = { change: change.kind, requirements: saved, processing: workspace.soundProcessing ?? null }
+        break
+      case 'retain': {
+        if (!current.draft.productionId) throw changed()
+        const { prepareAvgGeneratedSoundStageRetentionV1 } = await import('../avg/assembly-service')
+        const retention: SoundRetention = { scope: owner.scope, productionId: current.draft.productionId, expectedDraftRevision: current.draft.revision,
+          expectedBuildId: change.buildId, expectedBuildRevision: change.buildRevision, expectedPreviewHash: change.previewHash }
+        const prepared = await prepareAvgGeneratedSoundStageRetentionV1(retention).catch(() => { throw changed() })
+        const assets = prepared.consumed.map(requirement => {
+          const asset = prepared.next.presentation.stage.assets.find(row => row.assetKey === requirement.assetKey)!
+          return { assetKey: asset.assetKey, label: requirement.purpose, audioHash: asset.contentHash }
+        })
+        work = { kind: 'retain', input: retention }
+        soundDraft = { change: change.kind, retained: { buildNumber: prepared.build.buildNumber, assets } }
+        break
+      }
+      case 'repair-local': {
+        if (!(await import('../avg/sound-production-brief')).avgSoundProductionExecutionReadyV1() ||
+          !(await import('../avg/audio-production-brief')).avgAudioProcessingExecutionReadyV1()) throw mcpUnavailable()
+        const { parseAvgAudioProcessingRecipe } = await import('../avg/audio-processing-versioned-contract')
+        const { prepareAvgSoundLocalRepairDraftV1 } = await import('../avg/sound-local-repair-service')
+        const localRepair: SoundLocalRepair = { scope: owner.scope, expectedDraftRevision: current.draft.revision,
+          expectedBuildId: change.buildId, expectedBuildRevision: change.buildRevision, expectedPreviewHash: change.previewHash,
+          assetKey: change.assetKey, recipe: parseAvgAudioProcessingRecipe(change.recipe) }
+        const { repair, originalAsset } = await prepareAvgSoundLocalRepairDraftV1(localRepair).catch(() => { throw changed() })
+        if (repair.sourceAsset.contentHash !== change.assetHash) throw changed()
+        work = { kind: 'repair-local', input: localRepair }
+        soundDraft = { change: change.kind, repair: { buildNumber: repair.parent.buildNumber, asset: repair.sourceAsset.name,
+          purpose: repair.sourceScope.templates.find(item => item.requirementKey === repair.source.requirementKey)!.purpose,
+          originalHash: originalAsset.contentHash, recipe: repair.recipe } }
+        break
+      }
+      case 'cancel-repair': {
+        const { prepareAvgSoundLocalRepairWithdrawalV1 } = await import('../avg/sound-local-repair-service')
+        const { repair } = await prepareAvgSoundLocalRepairWithdrawalV1({ scope: owner.scope, expectedDraftRevision: current.draft.revision })
+          .catch(() => { throw changed() })
+        work = { kind: 'cancel-repair' }
+        soundDraft = { change: change.kind, repair: { buildNumber: repair.parent.buildNumber, asset: repair.sourceAsset.name,
+          purpose: repair.sourceScope.templates.find(item => item.requirementKey === repair.source.requirementKey)!.purpose, recipe: repair.recipe } }
+        break
+      }
     }
   } catch (error) {
     if (error instanceof McpActionError) throw error
@@ -506,6 +561,9 @@ export async function saveMcpAvgSoundDraft(owner: Owner, auth: McpAuthorization,
     case 'requirements': await native.saveAvgSoundProductionDraftV1({ ...args, planning: current.work.planning }, authority); break
     case 'processing': await native.saveAvgSoundProcessingDraftV1({ ...args, plan: current.work.plan }, authority); break
     case 'clear': await native.clearAvgSoundProductionDraftV1(args, authority); break
+    case 'retain': await (await import('../avg/assembly-service')).keepAvgGeneratedSoundStageDraftV1(current.work.input, authority); break
+    case 'repair-local': await (await import('../avg/sound-local-repair-service')).saveAvgSoundLocalRepairDraftV1(current.work.input, authority); break
+    case 'cancel-repair': await (await import('../avg/sound-local-repair-service')).clearAvgSoundLocalRepairDraftV1(args, authority); break
   }
   return readCommittedDraft(auth, operationId, snapshotId)
 }

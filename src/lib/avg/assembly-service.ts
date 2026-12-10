@@ -223,28 +223,37 @@ export async function keepAvgGeneratedVoiceStageDraftV1(input: AvgVoiceRetention
 
 /** Finish only a frozen, consumed batch. The draft proposes original sound
  * sources; original Runs, bills, choices, Preview and Release stay immutable. */
-export async function keepAvgGeneratedSoundStageDraftV1(input: { scope: WorkspaceScope; productionId: number;
-  expectedDraftRevision: number; expectedBuildId: number }) {
+type AvgSoundRetentionInputV1 = { scope: WorkspaceScope; productionId: number; expectedDraftRevision: number; expectedBuildId: number;
+  expectedBuildRevision?: number; expectedPreviewHash?: string }
+export async function prepareAvgGeneratedSoundStageRetentionV1(input: AvgSoundRetentionInputV1) {
   const draft = await readAvgDraftV1(input.scope), details = await readProductProductionDetailsV1(input.scope, input.productionId, ['avg'])
   const build = details.build, brief = details.executionBrief, workspace = parseAvgAuthorWorkspaceV1(draft.editorJson)
   if (draft.revision !== input.expectedDraftRevision || draft.productionId !== input.productionId || build?.id !== input.expectedBuildId
+    || (input.expectedBuildRevision !== undefined && build.stateRevision !== input.expectedBuildRevision)
+    || (input.expectedPreviewHash !== undefined && build.previewHash !== input.expectedPreviewHash)
     || !build.previewHash || !brief?.avgSoundPlanning
     || (brief.avgSoundPlanning.version === 1
       ? !workspace.soundProduction || !sameSoundScope(workspace.soundProduction.scope, brief.avgSoundPlanning.scope)
       : !workspace.soundLocalRepair || !sameSoundScope(workspace.soundLocalRepair, brief.avgSoundPlanning.repair))) throw new Error('[avg-sound] 请先完成准确原声音版本；需求或制作版本已变化')
   const next = await prepareAvgInheritedSoundDraftV1({ scope: input.scope, workspace, build, productionKey: details.production.productionKey,
     targetBuildNumber: Math.max(...details.buildHistory.map(row => row.buildNumber)) + 1, worldContentHash: brief.source.worldContentHash })
-  if (avgSoundProductionTemplates(brief.avgSoundPlanning).some(t => !next.presentation.inheritedSounds?.some(entry => entry.assetKey === t.assetKey))) {
+  const consumed = avgSoundProductionTemplates(brief.avgSoundPlanning)
+  if (consumed.some(template => !next.presentation.inheritedSounds?.some(entry => entry.assetKey === template.assetKey))) {
     throw new Error('[avg-sound] 不能沿用缺少准确原作者选用证明的声音')
   }
   delete next.soundProduction
   delete next.soundProcessing
   delete next.soundLocalRepair
-  return db.transaction('rw', scopeTransactionTables(db.avgAuthoringDrafts, db.productProductions, db.productBuilds), async () => {
+  return { draft, build, production: details.production, next, consumed }
+}
+
+export async function keepAvgGeneratedSoundStageDraftV1(input: AvgSoundRetentionInputV1, authority?: AvgDraftCommitAuthorityV1) {
+  const { draft, build, production: sourceProduction, next } = await prepareAvgGeneratedSoundStageRetentionV1(input)
+  return db.transaction('rw', scopeTransactionTables(db.avgAuthoringDrafts, db.productProductions, db.productBuilds, ...(authority?.tables ?? [])), async () => {
     const current = await db.productBuilds.get(build.id!), production = await db.productProductions.get(input.productionId)
-    if (!current || !sameSoundScope(current, build) || !production || production.stateRevision !== details.production.stateRevision
+    if (!current || !sameSoundScope(current, build) || !production || production.stateRevision !== sourceProduction.stateRevision
       || production.currentBuildNumber !== build.buildNumber || !await assertRecordInScope(input.scope, 'productProductions', production, { owner: 'work' })) throw new Error('[avg-sound] 沿用核对期间制作版本已变化')
-    return saveAvgAuthorWorkspaceV1(input.scope, draft.revision, next)
+    return saveAvgAuthorWorkspaceV1(input.scope, draft.revision, next, authority)
   })
 }
 const sameSoundScope = (a: unknown, b: unknown) => canonicalProductProductionJsonV2(a) === canonicalProductProductionJsonV2(b)

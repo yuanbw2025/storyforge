@@ -1157,7 +1157,9 @@ export interface McpToolArguments {
   storyforge_avg_authoring_media_read: RequestKey & { assetKey: string; assetHash: string }
   storyforge_avg_authoring_sound_get: Record<string, never>
   storyforge_avg_authoring_sound_change: RequestKey & { expectedRevision: string; change:
-    { kind: 'requirements'; templates: Record<string, unknown>[] } | { kind: 'processing'; plan: Record<string, unknown> | null } | { kind: 'clear' } }
+    { kind: 'requirements'; templates: Record<string, unknown>[] } | { kind: 'processing'; plan: Record<string, unknown> | null }
+    | { kind: 'clear' | 'cancel-repair' } | { kind: 'retain'; buildId: number; buildRevision: number; previewHash: string }
+    | { kind: 'repair-local'; buildId: number; buildRevision: number; previewHash: string; assetKey: string; assetHash: string; recipe: Record<string, unknown> } }
   storyforge_avg_authoring_voice_get: Record<string, never>
   storyforge_avg_authoring_voice_change: RequestKey & { expectedRevision: string; change:
     { kind: 'requirements'; profile: import('../../src/lib/avg/voice-draft-service').AvgVoiceDraftProfileV1;

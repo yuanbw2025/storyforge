@@ -2757,6 +2757,20 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       </div>}
       {approval.avgAuthoring.soundDraft && <div className="space-y-1">
         {approval.avgAuthoring.soundDraft.change === 'clear' && <p>{zh ? '清除以下未进入演出的声音需求和加工设置。' : 'Clear these sound requirements and processing settings before stage adoption.'}</p>}
+        {approval.avgAuthoring.soundDraft.retained && <div>
+          <p>{zh ? '保留原版本已采用声音' : 'Keep the audio adopted in the original build'} · #{approval.avgAuthoring.soundDraft.retained.buildNumber}</p>
+          <ul>{approval.avgAuthoring.soundDraft.retained.assets.map(asset => <li key={asset.assetKey}>
+            {asset.label} · <code className="text-xs">{asset.audioHash}</code>
+          </li>)}</ul>
+        </div>}
+        {approval.avgAuthoring.soundDraft.repair && <div>
+          <p>{approval.avgAuthoring.soundDraft.change === 'cancel-repair'
+            ? (zh ? '撤销这项本地返修要求' : 'Withdraw this local repair') : (zh ? '保存此声音的本地返修要求' : 'Save this local sound repair')}
+          {' · '}#{approval.avgAuthoring.soundDraft.repair.buildNumber} · {approval.avgAuthoring.soundDraft.repair.asset}</p>
+          <p>{approval.avgAuthoring.soundDraft.repair.purpose} · {approval.avgAuthoring.soundDraft.repair.recipe.gainMilliDb / 1000} dB</p>
+          <p>{approval.avgAuthoring.soundDraft.repair.recipe.declaration}</p>
+          {approval.avgAuthoring.soundDraft.repair.originalHash && <code className="text-xs">{approval.avgAuthoring.soundDraft.repair.originalHash}</code>}
+        </div>}
         {approval.avgAuthoring.soundDraft.requirements && <details open>
           <summary>{zh ? '声音用途、触发位置与来源' : 'Sound purposes, cues and sources'}</summary>
           <ul>{approval.avgAuthoring.soundDraft.requirements.templates.map(item => <li key={item.requirementKey} className="mt-1">
