@@ -1207,7 +1207,7 @@ export async function readTtrpgOpenTableContinuationTargetsV1(input: TtrpgOpenTa
   if (f.session.productReleaseId == null) return null;
   const rows = await db.productReleases.where('workId').equals(f.session.workId!).toArray();
   return rows.filter(r => r.projectId === f.session.projectId && r.worldId === f.session.worldId && r.productType === 'ttrpg' && r.id !== f.session.productReleaseId)
-    .sort((a, b) => b.version - a.version || b.createdAt - a.createdAt).map(r => ({ id: r.id!, label: r.label, version: r.version }));
+    .sort((a, b) => b.version - a.version || b.createdAt - a.createdAt).map(r => ({ id: r.id!, label: r.label, version: r.version, contentHash: r.contentHash }));
 }
 export async function readTtrpgOpenTableContinuationChoicesV1(input: TtrpgOpenTableInputV1 & { targetProductReleaseId: number }) {
   const f = await humanHostTable(input);
@@ -1219,12 +1219,40 @@ export async function readTtrpgOpenTableContinuationChoicesV1(input: TtrpgOpenTa
     .map((t, index) => ({ templateKey: t.templateKey, title: f.seat.role === 'gm' ? t.title : `开局方案 ${index + 1}`,
       selected: content.campaign.openingSituationKeys.includes(t.templateKey) })) };
 }
-export async function prepareTtrpgOpenTableContinuationV1(input: TtrpgOpenTableInputV1 & { targetProductReleaseId: number; reason: string; openingTemplateKeys: string[] }) {
+export async function prepareTtrpgOpenTableContinuationV1(input: TtrpgOpenTableInputV1 & { targetProductReleaseId: number;
+  reason: string; openingTemplateKeys: string[]; transitionKey?: string }) {
   await humanHostTable(input);
-  return previewTtrpgOpenContinuationV1({ ...input, parentSessionId: input.sessionId, approvedBy: input.viewerKey, transitionKey: `continue.${crypto.randomUUID()}` });
+  return previewTtrpgOpenContinuationV1({ ...input, parentSessionId: input.sessionId, approvedBy: input.viewerKey, transitionKey: input.transitionKey ?? `continue.${crypto.randomUUID()}` });
 }
-export async function confirmTtrpgOpenTableContinuationV1(input: TtrpgOpenTableInputV1 & { preview: Awaited<ReturnType<typeof previewTtrpgOpenContinuationV1>> }) {
+export async function confirmTtrpgOpenTableContinuationV1(input: TtrpgOpenTableInputV1 & { preview: Awaited<ReturnType<typeof previewTtrpgOpenContinuationV1>> },
+  assertCommitAuthority?: () => Promise<void>) {
   const f = await humanHostTable(input);
   if (input.preview.parentSessionId !== input.sessionId || input.preview.plan.approvedBy !== input.viewerKey) throw new Error('续团预览不属于当前桌面身份');
-  return createTtrpgOpenContinuationFromPlanV1({ scope: input.scope, preview: input.preview, title: `${f.session.title} · 续团`, worldGroupId: f.session.worldGroupId });
+  return createTtrpgOpenContinuationFromPlanV1({ scope: input.scope, preview: input.preview, title: `${f.session.title} · 续团`, worldGroupId: f.session.worldGroupId }, assertCommitAuthority);
+}
+
+export async function readTtrpgOpenTableContinuationReceiptV1(input: TtrpgOpenTableInputV1 & {
+  planHash: string; transitionKey: string; childSessionKey: string; targetProductReleaseId: number
+}) {
+  const parent = await humanHostTable(input)
+  const children = await db.productRuntimeSessions.where('parentSessionId').equals(input.sessionId).toArray()
+  const matches = children.filter(child => {
+    if (child.projectId !== parent.session.projectId || child.worldId !== parent.session.worldId || child.workId !== parent.session.workId
+      || (child.worldGroupId ?? null) !== (parent.session.worldGroupId ?? null) || child.productReleaseId !== input.targetProductReleaseId) return false
+    const runtime = parseTtrpgRuntimeStateV2(JSON.parse(child.initialStateJson).ttrpg)
+    const continuation = runtime?.openRun?.releaseContinuation
+    const plan = continuation?.plan
+    return continuation?.confirmedRef === null && runtime?.sessionKey === input.childSessionKey
+      && plan?.childSessionKey === input.childSessionKey && plan.parentSessionKey === parent.runtime.sessionKey
+      && plan.planHash === input.planHash && plan.transitionKey === input.transitionKey && plan.approvedBy === input.viewerKey
+  })
+  if (matches.length !== 1 || matches[0].id === undefined) return undefined
+  const child = await sourceForTable({ scope: input.scope, sessionId: matches[0].id })
+  const continuation = child.runtime.openRun?.releaseContinuation
+  if (!continuation || continuation.plan.planHash !== input.planHash || continuation.plan.childSessionKey !== input.childSessionKey) return undefined
+  const { childSessionKey, planHash, transitionKey, worldTurn, parentSequence, parentStateHash } = continuation.plan
+  return { sessionId: child.session.id!, parentSessionId: input.sessionId, productReleaseId: child.session.productReleaseId,
+    worldGroupId: child.session.worldGroupId ?? null, runtimeSourceHash: child.session.runtimeSourceHash,
+    childSessionKey, planHash, transitionKey, worldTurn, parentSequence, parentStateHash,
+    continuationConfirmedAtCreation: false }
 }

@@ -26956,6 +26956,112 @@ test('MCP grants, continues and stops only the original native tabletop hosting 
   } finally { await client.close() }
 })
 
+test('MCP creates a native continuation on an exact new tabletop release and renews its seat consent', async ({ page }) => {
+  test.setTimeout(105_000)
+  await page.addInitScript(() => localStorage.setItem('storyforge:ttrpg:open-preview:v1', '1'))
+  let modelCalls = 0
+  await page.route('**/chat/completions', async route => { modelCalls++; await route.abort('failed') })
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+    const { setupClosedStageOpeningV1 } = await load<typeof import('../helpers/open-ttrpg-stage-opening')>('/storyforge/tests/helpers/open-ttrpg-stage-opening.ts')
+    const { seedOpenFixtureReleaseV1 } = await load<typeof import('../helpers/open-ttrpg-release')>('/storyforge/tests/helpers/open-ttrpg-release.ts')
+    const { hashProductProductionValueV2 } = await load<typeof import('../../src/lib/product-production/hash')>('/storyforge/src/lib/product-production/hash.ts')
+    const { f, input } = await setupClosedStageOpeningV1(true)
+    const pkg = structuredClone(f.f.runtimePackage)
+    pkg.ttrpg.campaign.stageClosurePolicy.triggers[0].summaryPrompt = '续团采用新阶段说明。'
+    const published = await seedOpenFixtureReleaseV1(f.f.scope, pkg, f.f.published)
+    const target = { productReleaseId: published.id, releaseHash: await hashProductProductionValueV2(published.manifest) }
+    return { projectId: f.f.scope.projectId, sessionId: f.command.sessionId, viewerKey: f.command.viewerKey, target, before: input.state }
+  })
+  await page.goto(`./home/settings?project=${fixture.projectId}`)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const confirm = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const getHead = async (sessionId: number) => {
+    const lobby = await invoke(client, 'ttrpg_open_table_catalog', { sessionId })
+    expect(lobby.state, JSON.stringify(lobby)).toBe('available')
+    const table = lobby.result as { baseSequence: number; baseStateHash: string; sessionZeroComplete: boolean;
+      seats: Array<{ viewerKey: string; revision: number }>; requiredItemKeys: string[] }
+    return { ...table, sessionId, viewerKey: fixture.viewerKey, role: 'player' }
+  }
+  try {
+    const { sessionId, viewerKey, role, baseSequence, baseStateHash } = await getHead(fixture.sessionId)
+    const parent = { sessionId, viewerKey, role, baseSequence, baseStateHash }
+    const options = await invoke(client, 'ttrpg_open_continuation_options', { ...parent, requestKey: 'disclose-same-work-continuation-releases' })
+    expect(options.state, JSON.stringify(options)).toBe('awaiting_author')
+    expect(options.result).toBeUndefined()
+    await confirm()
+    const listed = await waitForOperation(client, options.operationId!, 'completed')
+    expect(listed.result?.releases).toEqual([expect.objectContaining({ id: fixture.target.productReleaseId, contentHash: fixture.target.releaseHash })])
+    const wrongRelease = await invoke(client, 'ttrpg_open_continuation_options', { ...parent, requestKey: 'reject-wrong-tabletop-release-hash',
+      target: { ...fixture.target, releaseHash: '0'.repeat(64) } })
+    expect(wrongRelease.state).toBe('conflict')
+    const wrongSeat = await invoke(client, 'ttrpg_open_continuation_options', { ...parent, role: 'host',
+      requestKey: 'reject-non-host-tabletop-role', target: fixture.target })
+    expect(wrongSeat.state).toBe('not_available')
+    const askChoices = await invoke(client, 'ttrpg_open_continuation_options', { ...parent, requestKey: 'disclose-bound-tabletop-openings', target: fixture.target })
+    expect(askChoices.state, JSON.stringify(askChoices)).toBe('awaiting_author')
+    await confirm()
+    const readChoices = await waitForOperation(client, askChoices.operationId!, 'completed')
+    const choices = readChoices.result!.choices as { choices: Array<{ templateKey: string; title: string; selected: boolean }> }
+    const openingTemplateKeys = choices.choices.filter(choice => choice.selected).map(choice => choice.templateKey)
+    expect(openingTemplateKeys.length).toBeGreaterThan(0)
+    const reason = '承接新发布，保留当前队伍物品和世界轮次。'
+    const input = { ...parent, target: fixture.target, openingTemplateKeys, reason, requestKey: 'create-exact-native-release-continuation' }
+    expect((await invoke(client, 'ttrpg_open_continuation_start', { ...input, requestKey: 'reject-outdated-tabletop-continuation',
+      baseSequence: Number(baseSequence) - 1 })).state).toBe('conflict')
+    const requested = await invoke(client, 'ttrpg_open_continuation_start', input)
+    expect(requested.state, JSON.stringify(requested)).toBe('awaiting_author')
+    await expect(dialog).toContainText('开放续团夹具 v2')
+    await expect(dialog).toContainText(reason)
+    await expect(dialog).toContainText('每位真人须在续团存档中重新确认席位和开团约定。')
+    await confirm()
+    const created = await waitForOperation(client, requested.operationId!, 'committed')
+    expect(created.result).toMatchObject({ sessionId: expect.any(Number), parentSessionId: fixture.sessionId,
+      productReleaseId: fixture.target.productReleaseId, parentSequence: baseSequence, parentStateHash: baseStateHash,
+      planHash: expect.stringMatching(/^[a-f0-9]{64}$/), continuationConfirmedAtCreation: false })
+    const childId = Number(created.result!.sessionId)
+    expect(childId).not.toBe(fixture.sessionId)
+    await simulateMcpReplyLoss(page, requested.operationId!)
+    expect((await waitForOperation(client, requested.operationId!, 'committed')).result).toEqual(created.result)
+    const replay = await invoke(client, 'ttrpg_open_continuation_start', input)
+    expect(replay.operationId).toBe(requested.operationId)
+
+    const child = await getHead(childId)
+    const seat = child.seats.find(seat => seat.viewerKey === viewerKey)
+    expect(seat).toBeDefined()
+    expect(child.sessionZeroComplete).toBe(false)
+    const seatArgs = { sessionId: childId, viewerKey, role, baseSequence: child.baseSequence, baseStateHash: child.baseStateHash }
+    expect((await invoke(client, 'ttrpg_open_start', { ...seatArgs, requestKey: 'reject-opening-with-inherited-assignment-alone',
+      acceptedItemKeys: child.requiredItemKeys })).state).toBe('conflict')
+    const claim = await invoke(client, 'ttrpg_open_seat_claim', { ...seatArgs, requestKey: 'renew-new-tabletop-seat', seatRevision: seat!.revision, aiAdviceAllowed: false })
+    expect(claim.state, JSON.stringify(claim)).toBe('awaiting_author')
+    await confirm()
+    await waitForOperation(client, claim.operationId!, 'committed')
+    const confirmedSeat = await getHead(childId)
+    const start = await invoke(client, 'ttrpg_open_start', { ...seatArgs, baseSequence: confirmedSeat.baseSequence, baseStateHash: confirmedSeat.baseStateHash,
+      requestKey: 'confirm-native-tabletop-continuation-opening', acceptedItemKeys: child.requiredItemKeys })
+    expect(start.state, JSON.stringify(start)).toBe('awaiting_author')
+    await confirm()
+    await waitForOperation(client, start.operationId!, 'committed')
+    expect((await waitForOperation(client, requested.operationId!, 'committed')).result).toEqual(created.result)
+    const actual = await page.evaluate(async ({ parentId, childId }) => {
+      const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+      const { readProductRuntimeState } = await load<typeof import('../../src/lib/product/runtime-core')>('/storyforge/src/lib/product/runtime-core.ts')
+      const { db } = await load<typeof import('../../src/lib/db/schema')>('/storyforge/src/lib/db/schema.ts')
+      return { parent: await readProductRuntimeState(parentId), child: await readProductRuntimeState(childId),
+        children: await db.productRuntimeSessions.where('parentSessionId').equals(parentId).count() }
+    }, { parentId: fixture.sessionId, childId })
+    expect(actual.children).toBe(1)
+    expect(actual.parent).toEqual(fixture.before)
+    expect(actual.child.entities).toEqual(fixture.before.entities)
+    expect(actual.child.ttrpg).toMatchObject({ openRun: { releaseContinuation: { plan: { planHash: created.result?.planHash }, confirmedRef: expect.any(Object) },
+      stage: { status: 'open' } } })
+    expect(modelCalls).toBe(0)
+  } finally { await client.close() }
+})
+
 test('MCP settles an authorized open tabletop check and resumes its original dice result after interruption', async ({ page }) => {
   test.setTimeout(150_000)
   await page.addInitScript(() => localStorage.setItem('storyforge:ttrpg:open-preview:v1', '1'))

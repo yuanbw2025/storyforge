@@ -166,11 +166,11 @@ export async function previewTtrpgOpenContinuationV1(input: {
 }
 export async function createTtrpgOpenContinuationFromPlanV1(input: {
   scope: WorkspaceScope; preview: Awaited<ReturnType<typeof previewTtrpgOpenContinuationV1>>; title: string; worldGroupId?: number | null
-}): Promise<ProductRuntimeSession> {
+}, assertCommitAuthority?: () => Promise<void>): Promise<ProductRuntimeSession> {
   const { preview } = input, { plan } = preview;
   const continuation: TtrpgOpenContinuationRequestV1 = { kind: 'open-compatible', compatibility: 'compatible', parentSessionId: preview.parentSessionId,
     expectedParentSequence: plan.parentSequence, expectedParentStateHash: preview.parentStateHash, expectedPlanHash: plan.planHash,
     transitionKey: plan.transitionKey, approvedBy: plan.approvedBy, reason: plan.reason, openingTemplateKeys: plan.openingTemplateKeys };
   return createProductRuntimeInstance({ scope: input.scope, kind: 'ttrpg', title: input.title,
-    productSource: { kind: 'release', productReleaseId: preview.targetProductReleaseId }, worldGroupId: input.worldGroupId, ttrpgContinuation: continuation });
+    productSource: { kind: 'release', productReleaseId: preview.targetProductReleaseId }, worldGroupId: input.worldGroupId, ttrpgContinuation: continuation }, assertCommitAuthority);
 }

@@ -1484,6 +1484,10 @@ export interface McpToolArguments {
     viewerKey: string; role: 'player' | 'host' }
   storyforge_ttrpg_open_seat_claim: McpToolArguments['storyforge_ttrpg_open_table_read'] & { seatRevision: number; aiAdviceAllowed: boolean }
   storyforge_ttrpg_open_start: McpToolArguments['storyforge_ttrpg_open_table_read'] & { acceptedItemKeys: string[] }
+  storyforge_ttrpg_open_continuation_options: McpToolArguments['storyforge_ttrpg_open_table_read'] & {
+    target?: { productReleaseId: number; releaseHash: string } }
+  storyforge_ttrpg_open_continuation_start: McpToolArguments['storyforge_ttrpg_open_table_read'] & {
+    target: { productReleaseId: number; releaseHash: string }; openingTemplateKeys: string[]; reason: string }
   storyforge_ttrpg_open_checkpoint_list: CheckpointList
   storyforge_ttrpg_open_checkpoint_save: CheckpointSave
   storyforge_ttrpg_open_fork: RuntimeSaveBranch & { title?: string }
