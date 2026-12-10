@@ -1,6 +1,7 @@
 import type { LangCode } from './catalog'
 import type { ProjectCopyKey, ProjectCopyParams } from './project-copy-core.mjs'
 import { MessageContractError } from './message-contract.mjs'
+import { LocalizedDomainError } from './domain-error'
 
 type ProjectCopyReader = (locale: LangCode) => {
   text(key: ProjectCopyKey, params?: ProjectCopyParams): string
@@ -80,6 +81,21 @@ export class ProjectCopyText extends ProjectCopyFragment {
   }
   toString(): string { return this.original }
   formatNative(locale: LangCode): string { return formatCopy(locale, this.key, this.params) }
+}
+
+/** A diagnostic helper can forward a tagged message without rendering it.
+ * Machine prefixes and legacy Error/JSON evidence keep their original bytes. */
+export class ProjectCopyDiagnosticError extends LocalizedDomainError {
+  declare private readonly diagnosticPrefix: string
+  constructor(message: string | ProjectCopyFragment, prefix = '') {
+    super(prefix ? prefix + `${message}` : message instanceof ProjectCopyFragment ? `${message}` : message, message)
+    Object.defineProperty(this, 'diagnosticPrefix', { value: prefix })
+  }
+  formatNative(locale: LangCode): string {
+    return this.diagnostic instanceof ProjectCopyFragment
+      ? this.diagnosticPrefix + this.diagnostic.formatNative(locale)
+      : this.message
+  }
 }
 
 /** Legacy diagnostics and matching retain their original bytes. Presentation
