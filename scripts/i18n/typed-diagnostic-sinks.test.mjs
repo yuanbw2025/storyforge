@@ -82,12 +82,19 @@ test('ordinary dynamic errors keep Error coercion and unknown strings without re
   }
 })
 
+test('a literal-only typed forward does not add unused capture imports', () => {
+  const result = convert(family + 'function fail(code:string,message:string):never{throw new Failure(code,message)}fail("code","固定失败")')
+  assert.equal(result.bindings.length, 1)
+  assert.doesNotMatch(result.source, /captureProjectCopyParameter/)
+})
+
 test('classes with reused messages, natural-language prefixes, custom formatting, shadowed Error or reassignment are excluded', () => {
   for (const source of [
     'class Failure extends Error{constructor(message:string){super(message);consume(message)}}',
     'class Failure extends Error{constructor(message:string){super(`错误：${message}`)}}',
     'class Failure extends Error{constructor(message:string){super(message)}formatNative(){return "x"}}',
     'class Failure extends Error{constructor(public message:string){super(message)}}',
+    'class Failure extends Error{identity?:unknown;constructor(message:string){super(message)}}',
     'class Error{};class Failure extends Error{constructor(message:string){super(message)}}',
     'class Failure extends Error{constructor(message:string){super(message)}}Failure=Other',
   ]) assert.equal(inspectTypedDiagnosticClasses(file, source).length, 0)

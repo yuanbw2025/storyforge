@@ -2,7 +2,8 @@ import path from 'node:path'
 import ts from 'typescript'
 import { createSourceSymbolChecker } from './project-copy-bindings.mjs'
 
-const reserved = new Set(['diagnostic', 'diagnosticPrefix', 'formatNative', 'projectCopyMessageV1', 'message'])
+// Existing domain-specific identities own their native rendering contract.
+const reserved = new Set(['diagnostic', 'diagnosticPrefix', 'formatNative', 'projectCopyMessageV1', 'message', 'identity'])
 const plain = node => {
   while (node && ts.isParenthesizedExpression(node)) node = node.expression
   return node

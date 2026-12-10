@@ -211,7 +211,9 @@ export function bindProjectErrorDetails(file, source, occurrences, options = {})
   for (const edit of edits) output = output.slice(0, edit.start) + edit.text + output.slice(edit.end)
   const relative = path.posix.relative(path.posix.dirname(file), 'src/i18n/project-copy-value')
   const at = tree.statements.find(s => !ts.isExpressionStatement(s) || !ts.isStringLiteral(s.expression))?.getFullStart() ?? 0
-  const imported = ['ProjectCopyText as ' + ctor, 'captureProjectCopyParameter as ' + capture, ...(paths ? ['projectCopyPath as ' + pathFn] : []), 'type ProjectCopyFragment as ' + fragment]
+  const imported = ['ProjectCopyText as ' + ctor,
+    ...(edits.some(edit => edit.text.includes(capture + '(')) ? ['captureProjectCopyParameter as ' + capture] : []),
+    ...(paths ? ['projectCopyPath as ' + pathFn] : []), 'type ProjectCopyFragment as ' + fragment]
   output = output.slice(0, at) + 'import { ' + imported.join(', ') + ' } from ' + JSON.stringify(relative.startsWith('.') ? relative : './' + relative) + '\n' + output.slice(at)
   if (ts.createSourceFile(file, output, ts.ScriptTarget.Latest, true).parseDiagnostics.length) throw Error('I18N_ERROR_DETAIL_GENERATED_SYNTAX')
   return { source: output, bindings, helpers: [...safe].map(p => ({ function: p.fn.node.name.text, parameter: p.node.name.text })), paths }
