@@ -700,6 +700,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_ttrpg_open_start: '核对全员确认的跑团开局约定',
   storyforge_ttrpg_open_continuation_options: '核对续团发行与本席位可见的开局局势',
   storyforge_ttrpg_open_continuation_start: '确认使用新发布建立续团存档',
+  storyforge_ttrpg_open_stage_options: '核对主持席位和阶段开局或收束资料',
+  storyforge_ttrpg_open_stage_change: '确认跑团阶段开局或收束',
   storyforge_ttrpg_open_checkpoint_save: '保存跑团当前进度的原生检查点',
   storyforge_ttrpg_open_fork: '从核实的进度建立跑团分支',
   storyforge_ttrpg_open_discussion_read: '核对本人实际席位并披露可见讨论',
@@ -3099,6 +3101,10 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
           : approval.ttrpgOpen.part === 'kp-response' ? (zh ? '披露此席位的原始 AI KP 答复' : 'Disclose this seat’s original AI game master response')
           : approval.ttrpgOpen.part === 'continuation-options' ? (zh ? '披露此席位可见的续团选项' : 'Disclose continuation options visible to this seat')
           : approval.ttrpgOpen.part === 'continuation-start' ? (zh ? '建立绑定新发布的续团存档' : 'Create a continuation bound to the selected release')
+          : approval.ttrpgOpen.part === 'stage-options' ? (zh ? '披露当前主持可用的阶段资料' : 'Disclose stage options available to the current host')
+          : approval.ttrpgOpen.part === 'stage-change' ? (approval.ttrpgOpen.stage?.kind === 'open'
+            ? (zh ? '沿当前团局进入下一阶段' : 'Open the next stage in this save')
+            : (zh ? '保存只对主持可见的阶段收束摘要' : 'Record the host-only stage closure summary'))
           : approval.ttrpgOpen.part === 'hosting' ? (zh ? '本轮自动主持' : 'Hosting for this turn')
             : approval.ttrpgOpen.part === 'finish-turn' ? (zh ? '结束本人开启的轮次' : 'Close the window opened by this seat')
               : approval.ttrpgOpen.part === 'safety' ? (approval.ttrpgOpen.safetyStatus === 'paused'
@@ -3129,6 +3135,19 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         <p>{zh ? '中断行动' : 'Interrupted actions'} · {approval.ttrpgOpen.continuation.interruptedCount} · {zh ? '结果未知的请求' : 'Calls with unknown outcomes'} · {approval.ttrpgOpen.continuation.unknownCallCount}</p>
         <p>{zh ? '每位真人须在续团存档中重新确认席位和开团约定。' : 'Each human must confirm their seat and opening agreement in the continuation.'}</p>
         <code className="text-xs">{approval.ttrpgOpen.continuation.planHash}</code>
+      </div>}
+      {approval.ttrpgOpen.stage?.kind === 'open' && <div className="max-h-48 space-y-1 overflow-auto">
+        <p>{zh ? '世界轮次' : 'World turn'} · {approval.ttrpgOpen.stage.worldTurn} / {approval.ttrpgOpen.stage.maximumWorldTurns}</p>
+        {approval.ttrpgOpen.stage.choices.map(choice => <p key={choice.templateKey}>{choice.title} · <code>{choice.templateKey}</code></p>)}
+        {approval.ttrpgOpen.stage.checkedHumans !== undefined && <p>
+          {zh ? '开局条件已核对的真人席位' : 'Human seats checked for opening'} · {approval.ttrpgOpen.stage.checkedHumans}
+        </p>}
+        {approval.ttrpgOpen.stage.planHash && <code className="text-xs">{approval.ttrpgOpen.stage.planHash}</code>}
+      </div>}
+      {approval.ttrpgOpen.stage?.kind === 'close' && <div className="space-y-1">
+        <p>{zh ? '原行动' : 'Original action'} · <code>{approval.ttrpgOpen.stage.operationKey}</code></p>
+        {approval.ttrpgOpen.stage.prompt && <p>{approval.ttrpgOpen.stage.prompt}</p>}
+        {approval.ttrpgOpen.stage.maximumReached && <p>{zh ? '已达到本局世界轮次上限' : 'This save reached its world turn limit'}</p>}
       </div>}
       {approval.ttrpgOpen.kp && <div>
         <p>{zh ? '行动' : 'Action'} · <code>{approval.ttrpgOpen.kp.operationKey}</code></p>

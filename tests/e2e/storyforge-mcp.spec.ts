@@ -27062,6 +27062,101 @@ test('MCP creates a native continuation on an exact new tabletop release and ren
   } finally { await client.close() }
 })
 
+test('MCP closes and opens the same native tabletop stage with original receipts', async ({ page }) => {
+  test.setTimeout(100_000)
+  await page.addInitScript(() => localStorage.setItem('storyforge:ttrpg:open-preview:v1', '1'))
+  let modelCalls = 0
+  await page.route('**/chat/completions', async route => { modelCalls++; await route.abort('failed') })
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+    const { setupChecksFixtureV1 } = await load<typeof import('../helpers/open-ttrpg-checks')>('/storyforge/tests/helpers/open-ttrpg-checks.ts')
+    const { resumeTtrpgOpenChecksV1 } = await load<typeof import('../../src/lib/ttrpg/open-checks-coordinator')>('/storyforge/src/lib/ttrpg/open-checks-coordinator.ts')
+    const { f, command } = await setupChecksFixtureV1({ closure: true, ai: true }, pkg => {
+      pkg.ttrpg.campaign.stageClosurePolicy.triggers[0].summaryPrompt = '留给当前主持的阶段收束提示。'
+    })
+    await resumeTtrpgOpenChecksV1(command)
+    return { scope: f.scope, command }
+  })
+  const { sessionId, viewerKey, operationKey, frozenPlanHash } = fixture.command
+  await page.goto(`./home/settings?project=${fixture.scope.projectId}`)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const confirm = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const readHead = async () => {
+    const lobby = await invoke(client, 'ttrpg_open_table_catalog', { sessionId })
+    expect(lobby.state).toBe('available')
+    return { sessionId, viewerKey, role: 'player', baseSequence: lobby.result?.baseSequence, baseStateHash: lobby.result?.baseStateHash }
+  }
+  try {
+    const initial = await readHead()
+    const target = { kind: 'close', operationKey }
+    expect((await invoke(client, 'ttrpg_open_stage_options', { ...initial, role: 'host', target, requestKey: 'reject-other-stage-seat' })).state).toBe('not_available')
+    const prompt = await invoke(client, 'ttrpg_open_stage_options', { ...initial, target, requestKey: 'disclose-the-native-stage-prompt' })
+    expect(prompt.state, JSON.stringify(prompt)).toBe('awaiting_author')
+    expect(prompt.result).toBeUndefined()
+    await confirm()
+    expect((await waitForOperation(client, prompt.operationId!, 'completed')).result).toMatchObject({ kind: 'close', operationKey,
+      eligible: true, frozenPlanHash, prompt: '留给当前主持的阶段收束提示。' })
+    const summary = '第一阶段收束，保留已确认的队伍线索。'
+    const close = { ...target, frozenPlanHash, summary }
+    expect((await invoke(client, 'ttrpg_open_stage_change', { ...initial, change: { ...close, frozenPlanHash: 'f'.repeat(64) },
+      requestKey: 'reject-wrong-stage-action-digest' })).state).toBe('conflict')
+    const closing = await invoke(client, 'ttrpg_open_stage_change', { ...initial, change: close, requestKey: 'close-this-original-stage' })
+    expect(closing.state, JSON.stringify(closing)).toBe('awaiting_author')
+    await expect(dialog).toContainText(summary)
+    await confirm()
+    const closed = await waitForOperation(client, closing.operationId!, 'committed')
+    expect(closed.result).toMatchObject({ sessionId, operationKey, frozenPlanHash, kind: 'close', summary, eventSequence: expect.any(Number) })
+    await simulateMcpReplyLoss(page, closing.operationId!)
+    expect((await waitForOperation(client, closing.operationId!, 'committed')).result).toEqual(closed.result)
+
+    const before = await page.evaluate(async ({ command, scope }) => {
+      const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+      const { operationInput } = await load<typeof import('../helpers/open-ttrpg-branch-recovery')>('/storyforge/tests/helpers/open-ttrpg-branch-recovery.ts')
+      const { resumeTtrpgOpenChecksV1 } = await load<typeof import('../../src/lib/ttrpg/open-checks-coordinator')>('/storyforge/src/lib/ttrpg/open-checks-coordinator.ts')
+      const { recordTtrpgOpenHumanNarrationV1 } = await load<typeof import('../../src/lib/ttrpg/runtime-commands')>('/storyforge/src/lib/ttrpg/runtime-commands.ts')
+      const { resumeTtrpgOpenPlayV1 } = await load<typeof import('../../src/lib/ttrpg/open-play-coordinator')>('/storyforge/src/lib/ttrpg/open-play-coordinator.ts')
+      const { finishTtrpgOpenTableWindowV1 } = await load<typeof import('../../src/lib/ttrpg/open-table-service')>('/storyforge/src/lib/ttrpg/open-table-service.ts')
+      const { readProductRuntimeState } = await load<typeof import('../../src/lib/product/runtime-core')>('/storyforge/src/lib/product/runtime-core.ts')
+      await resumeTtrpgOpenChecksV1(command)
+      const narration = await operationInput(command.sessionId, command.operationKey, 'narration')
+      await recordTtrpgOpenHumanNarrationV1({ ...narration, text: '队伍整理了已经确认的线索。', reason: 'host-authored' })
+      await resumeTtrpgOpenPlayV1(command)
+      await finishTtrpgOpenTableWindowV1({ scope, sessionId: command.sessionId, viewerKey: command.viewerKey })
+      return readProductRuntimeState(command.sessionId)
+    }, fixture)
+    const current = await readHead()
+    const options = await invoke(client, 'ttrpg_open_stage_options', { ...current, target: { kind: 'open' }, requestKey: 'read-current-stage-opening-options' })
+    expect(options.state).toBe('awaiting_author')
+    await confirm()
+    const list = await waitForOperation(client, options.operationId!, 'completed')
+    const { choices } = list.result as { choices: Array<{ templateKey: string; continuing: boolean; title: string }> }
+    const next = choices.find(candidate => candidate.continuing)!
+    const open = { kind: 'open', templateKeys: [next.templateKey] }
+    expect((await invoke(client, 'ttrpg_open_stage_change', { ...current, change: { ...open, templateKeys: ['foreign.stage.template'] },
+      requestKey: 'reject-a-stage-option-from-another-context' })).state).toBe('not_available')
+    const opening = await invoke(client, 'ttrpg_open_stage_change', { ...current, change: open, requestKey: 'open-this-same-native-save-stage' })
+    expect(opening.state, JSON.stringify(opening)).toBe('awaiting_author')
+    await expect(dialog).toContainText(next.title)
+    await expect(dialog).toContainText('开局条件已核对的真人席位')
+    await confirm()
+    const opened = await waitForOperation(client, opening.operationId!, 'committed')
+    expect(opened.result).toMatchObject({ kind: 'open', sessionId, planHash: expect.stringMatching(/^[a-f0-9]{64}$/),
+      templateKeys: [next.templateKey], checkedHumans: 1 })
+    await simulateMcpReplyLoss(page, opening.operationId!)
+    expect((await waitForOperation(client, opening.operationId!, 'committed')).result).toEqual(opened.result)
+    const after = await page.evaluate(async sessionId => {
+      const path = '/storyforge/src/lib/product/runtime-core.ts'
+      return (await import(path) as typeof import('../../src/lib/product/runtime-core')).readProductRuntimeState(sessionId)
+    }, sessionId)
+    expect(after.entities).toEqual(before.entities)
+    expect(after.ttrpg).toMatchObject({ openRun: { stage: { status: 'open' },
+      stageOpenings: [{ plan: { planHash: opened.result?.planHash } }] } })
+    expect(modelCalls).toBe(0)
+  } finally { await client.close() }
+})
+
 test('MCP settles an authorized open tabletop check and resumes its original dice result after interruption', async ({ page }) => {
   test.setTimeout(150_000)
   await page.addInitScript(() => localStorage.setItem('storyforge:ttrpg:open-preview:v1', '1'))

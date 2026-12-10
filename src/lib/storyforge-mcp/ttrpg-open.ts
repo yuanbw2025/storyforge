@@ -1,6 +1,7 @@
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { evaluateCurrentProductEntryV1 } from '../product/product-catalog'
+import { hashProductProductionValueV2 } from '../product-production/hash'
 import { readProductRuntimeStateVersion } from '../product/runtime-core'
 import {
   changeTtrpgOpenTableSafetyV1, confirmTtrpgOpenHostRiskV1, confirmTtrpgOpenTableRiskV1, readTtrpgOpenTableSafetyReceiptV1,
@@ -15,6 +16,8 @@ import {
   delegateTtrpgOpenTableHostingV1, readTtrpgOpenTableHostingV1, resumeTtrpgOpenTableHostingV1, stopTtrpgOpenTableHostingV1,
   confirmTtrpgOpenTableContinuationV1, prepareTtrpgOpenTableContinuationV1, readTtrpgOpenTableContinuationChoicesV1,
   readTtrpgOpenTableContinuationReceiptV1, readTtrpgOpenTableContinuationTargetsV1,
+  closeTtrpgOpenTableStageV1, confirmTtrpgOpenTableStageOpeningV1, prepareTtrpgOpenTableStageOpeningV1, readTtrpgOpenTableStageClosureV1,
+  readTtrpgOpenTableStageOpeningV1, readTtrpgOpenTableStageReceiptV1, type TtrpgOpenTableStageProofV1,
 } from '../ttrpg/open-table-service'
 import { TtrpgOpenReadConflictV1 } from '../ttrpg/open-read-conflict'
 import { readTtrpgOpenPreviewEnabledV1 } from '../ttrpg/open-preview-preferences'
@@ -33,6 +36,10 @@ type ContinuationOptions = McpToolArguments['storyforge_ttrpg_open_continuation_
 type ContinuationStart = McpToolArguments['storyforge_ttrpg_open_continuation_start']
 type ContinuationRelease = NonNullable<Awaited<ReturnType<typeof readTtrpgOpenTableContinuationTargetsV1>>>[number]
 type ContinuationChoices = Awaited<ReturnType<typeof readTtrpgOpenTableContinuationChoicesV1>>
+type StageOptions = McpToolArguments['storyforge_ttrpg_open_stage_options']
+type StageChange = McpToolArguments['storyforge_ttrpg_open_stage_change']
+type StageOpening = NonNullable<Awaited<ReturnType<typeof readTtrpgOpenTableStageOpeningV1>>>
+type StageClosure = Awaited<ReturnType<typeof readTtrpgOpenTableStageClosureV1>>
 type DiscussionRead = McpToolArguments['storyforge_ttrpg_open_discussion_read']
 type DiscussionSend = McpToolArguments['storyforge_ttrpg_open_discussion_send']
 type ManualCatalog = McpToolArguments['storyforge_ttrpg_open_manual_catalog']
@@ -57,7 +64,7 @@ export type TtrpgOpenReview = {
   name: string
   viewerKey: string
   baseSequence: number
-  part: 'table' | 'claim-seat' | 'start' | 'continuation-options' | 'continuation-start' | 'discussion' | 'send' | 'manual-catalog' | 'manual-propose' | 'manual-resume' | 'risk-decision' | 'settle' | 'host-narration' | 'kp-generate' | 'kp-adopt' | 'kp-response' | 'hosting' | 'finish-turn' | 'safety'
+  part: 'table' | 'claim-seat' | 'start' | 'continuation-options' | 'continuation-start' | 'stage-options' | 'stage-change' | 'discussion' | 'send' | 'manual-catalog' | 'manual-propose' | 'manual-resume' | 'risk-decision' | 'settle' | 'host-narration' | 'kp-generate' | 'kp-adopt' | 'kp-response' | 'hosting' | 'finish-turn' | 'safety'
   count?: number
   text?: string
   audience?: string
@@ -79,6 +86,8 @@ export type TtrpgOpenReview = {
   continuationOptions?: { releases: ContinuationRelease[]; choices?: ContinuationChoices }
   continuation?: { release: ContinuationRelease; openings: ContinuationChoices['choices']; planHash: string;
     worldTurn: number; interruptedCount: number; unknownCallCount: number }
+  stage?: (StageOpening & { kind: 'open'; planHash?: string; checkedHumans?: number }) |
+    (StageClosure & { kind: 'close'; operationKey: string })
 }
 
 export type McpTtrpgKpOperation = { runId: number; requestKey: string; operationKey: string; frozenPlanHash: string; adoptingHash?: string }
@@ -269,6 +278,72 @@ export async function startMcpTtrpgContinuation(owner: Owner, auth: McpAuthoriza
   })
   const result = await recoverMcpTtrpgContinuation(await readAuthorizedWorkspace(auth), input.sessionId, input, binding)
   if (!result || result.sessionId !== saved.id) throw Error('The original tabletop continuation could not be verified.')
+  return result
+}
+
+export async function readMcpTtrpgStageOptions(owner: Owner, input: StageOptions) {
+  const { lobby, seat, nativeInput } = await readSeat(owner, input)
+  const { target } = input
+  const result = target.kind === 'close'
+    ? { ...target, ...await nativeRead(() => readTtrpgOpenTableStageClosureV1({ ...nativeInput, operationKey: target.operationKey })) }
+    : { ...target, ...await nativeRead(async () => {
+      const opening = await readTtrpgOpenTableStageOpeningV1(nativeInput)
+      if (!opening) throw mcpUnavailable()
+      return opening
+    }) }
+  await assertOpenViewCurrent(input, result.sequence)
+  const review: TtrpgOpenReview = { title: lobby.title, role: seat.role, name: seat.name, viewerKey: seat.viewerKey,
+    baseSequence: input.baseSequence, part: 'stage-options', stage: result }
+  return { result, review, nativeInput }
+}
+
+export async function previewMcpTtrpgStageChange(owner: Owner, input: StageChange) {
+  const { change, baseSequence, baseStateHash } = input
+  const target = change.kind === 'close' ? { kind: change.kind, operationKey: change.operationKey } : { kind: change.kind }
+  const { result, review, nativeInput } = await readMcpTtrpgStageOptions(owner, { ...input, target })
+  const base = { ...review, part: 'stage-change' as const }
+  if (change.kind === 'close' && result.kind === 'close') {
+    if (!result.eligible || result.stageClosed || change.frozenPlanHash !== result.frozenPlanHash) throw changed()
+    const binding: TtrpgOpenTableStageProofV1 = { kind: 'close', operationKey: change.operationKey, frozenPlanHash: change.frozenPlanHash,
+      summaryHash: await hashProductProductionValueV2(change.summary), baseSequence, baseStateHash }
+    return { nativeInput, binding, review: { ...base, text: change.summary } }
+  }
+  if (change.kind !== 'open' || result.kind !== 'open' || result.worldTurn >= result.maximumWorldTurns) throw changed()
+  const choices = change.templateKeys.map(key => {
+    const choice = result.choices.find(choice => choice.templateKey === key)
+    if (!choice) throw mcpUnavailable()
+    return choice
+  })
+  const commandId = `open.table.stage.mcp.${await hashCanonicalValue({ workspaceUid: owner.project.workspaceUid, ...input })}`
+  const preview = await nativeRead(() => prepareTtrpgOpenTableStageOpeningV1({ ...nativeInput, commandId, templateKeys: change.templateKeys }))
+  await assertOpenViewCurrent(input, preview.command.baseSequence)
+  if (preview.command.baseStateHash !== baseStateHash) throw changed()
+  const binding: TtrpgOpenTableStageProofV1 = { kind: 'open', commandId, planHash: preview.plan.planHash, baseSequence, baseStateHash }
+  return { nativeInput, binding, preview,
+    review: { ...base, stage: { ...result, choices, planHash: preview.plan.planHash, checkedHumans: preview.plan.humanChecks.length } } }
+}
+
+export async function recoverMcpTtrpgStageChange(owner: Owner, sessionId: number, seat: SeatIdentity, proof: TtrpgOpenTableStageProofV1) {
+  const lobby = await listMcpTtrpgOpenSeats(owner, sessionId)
+  if (!lobby.seats.some(item => item.viewerKey === seat.viewerKey && item.role === seat.role && item.human && item.claimed)) throw mcpUnavailable()
+  return nativeRead(() => readTtrpgOpenTableStageReceiptV1({ scope: owner.scope, sessionId, viewerKey: seat.viewerKey, proof }))
+}
+
+export async function changeMcpTtrpgStage(owner: Owner, auth: McpAuthorization, input: StageChange, approved: TtrpgOpenReview,
+  bind: (proof: TtrpgOpenTableStageProofV1) => Promise<void>) {
+  const { nativeInput, binding, preview, review } = await previewMcpTtrpgStageChange(owner, input)
+  if (canonicalStringify(review) !== canonicalStringify(approved)) throw changed()
+  await bind(binding)
+  const authority = { expectedHead: { sequence: binding.baseSequence, stateHash: binding.baseStateHash },
+    assertCurrent: tabletopCommitAuthority(owner, auth, input.sessionId) }
+  const { change } = input
+  const saved = await (change.kind === 'close' ? closeTtrpgOpenTableStageV1({ ...nativeInput, operationKey: change.operationKey, summary: change.summary }, authority)
+    : confirmTtrpgOpenTableStageOpeningV1({ ...nativeInput, preview: preview! }, authority)).catch(error => {
+    if (error instanceof TtrpgOpenReadConflictV1) throw changed()
+    throw error
+  })
+  const result = await recoverMcpTtrpgStageChange(await readAuthorizedWorkspace(auth), input.sessionId, input, binding)
+  if (!result || result.eventSequence !== saved.sequence) throw Error('The original tabletop stage event could not be verified.')
   return result
 }
 

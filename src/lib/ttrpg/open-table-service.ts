@@ -3,7 +3,8 @@ import { verifyProductRuntimeSource } from '../product-production/preview-source
 import { previewTtrpgOpenContinuationV1, createTtrpgOpenContinuationFromPlanV1 } from './continuity'
 import { verifyTtrpgOpenReleaseContinuationRuntimeV1 } from './open-release-continuation-proof'
 import { prepareTtrpgOpenNextStagePlanV1, type TtrpgOpenNextStagePlanV1 } from './open-stage-opening-plan'
-import { verifyTtrpgOpenStageOpeningReceiptsV1 } from './open-stage-opening-contract'
+import { parseTtrpgOpenStageOpeningReceiptV1, verifyTtrpgOpenStageOpeningReceiptsV1 } from './open-stage-opening-contract'
+import { parseTtrpgOpenStageClosureV1 } from './open-stage-close'
 import { openTtrpgNextStageV1 } from './runtime-commands'
 import { ttrpgOpenEntityParameterAllowedV1 } from './open-entity-catalog'
 import { verifyTtrpgOpenEntityStateV1 } from './open-entity-proof'
@@ -177,11 +178,14 @@ export async function readTtrpgOpenTableStageClosureV1(input: TtrpgOpenTableInpu
   const op = f.runtime.openRun?.operations.find(o => o.operationKey === input.operationKey)
   if (!op || op.status !== 'executing' || nextTtrpgOpenOperationStepV1(op)?.kind !== 'gates') throw new Error('尚未到可审查阶段收束的步骤')
   const decision = evaluateTtrpgOpenTerminalV1(f.state, f.content)
-  return { eligible: decision.closure.eligible, maximumReached: decision.closure.maximumReached, prompt: decision.closure.summaryPrompt, stageClosed: f.runtime.openRun!.stage.status === 'closed' }
+  return { eligible: decision.closure.eligible, maximumReached: decision.closure.maximumReached, prompt: decision.closure.summaryPrompt,
+    stageClosed: f.runtime.openRun!.stage.status === 'closed', sequence: f.state.lastSequence, frozenPlanHash: op.planHash }
 }
-export async function closeTtrpgOpenTableStageV1(input: TtrpgOpenTableInputV1 & { operationKey: string; summary: string }) {
+export async function closeTtrpgOpenTableStageV1(input: TtrpgOpenTableInputV1 & { operationKey: string; summary: string }, authority?: TableHeadAuthority) {
   const f = await humanHostTable(input)
-  return closeTtrpgOpenStageV1({ ...await hostOperationCommand(input, f, 'stage.close'), summary: input.summary })
+  const command = await hostOperationCommand(input, f, 'stage.close')
+  verifyTableCommandHead(command, authority)
+  return closeTtrpgOpenStageV1({ ...command, summary: input.summary, ...(authority && { assertCurrentCommit: authority.assertCurrent }) })
 }
 async function sourceForTable(input: Pick<TtrpgOpenTableInputV1, 'scope' | 'sessionId'>) {
   const session = await assertInstanceBinding(input.sessionId, input.scope)
@@ -1187,19 +1191,53 @@ export async function readTtrpgOpenTableStageOpeningV1(input: TtrpgOpenTableInpu
       .filter(t => ttrpgOpenSessionSituationActorAccessV1(run, t.templateKey, actorKey))
       .map(t => ({ templateKey: t.templateKey, title: t.title, continuing: run.situations.active.some(s => s.templateKey === t.templateKey) })) };
 }
-export async function prepareTtrpgOpenTableStageOpeningV1(input: TtrpgOpenTableInputV1 & { templateKeys: readonly string[] }) {
-  const f = await humanHostTable(input), command = await envelope(input.sessionId, 'stage-opening');
+export async function prepareTtrpgOpenTableStageOpeningV1(input: TtrpgOpenTableInputV1 & { templateKeys: readonly string[]; commandId?: string }) {
+  const f = await humanHostTable(input)
+  const command = { ...await envelope(input.sessionId, 'stage-opening'), ...(input.commandId && { commandId: input.commandId }) };
+  if (f.state.lastSequence !== command.baseSequence) throw new TtrpgOpenReadConflictV1('读取开局期间进度已变化');
   const { plan } = await prepareTtrpgOpenNextStagePlanV1({ state: f.state, content: f.content, runtimeSourceHash: f.session.runtimeSourceHash,
     viewerKey: input.viewerKey, commandId: command.commandId, templateKeys: input.templateKeys });
   return { command, plan };
 }
 export async function confirmTtrpgOpenTableStageOpeningV1(input: TtrpgOpenTableInputV1 & {
   preview: { command: Awaited<ReturnType<typeof envelope>>; plan: TtrpgOpenNextStagePlanV1 }
-}) {
+}, authority?: TableHeadAuthority) {
   await humanHostTable(input);
   if (input.preview.command.sessionId !== input.sessionId || input.preview.plan.viewerKey !== input.viewerKey) throw new Error('开局预览不属于当前桌面身份');
+  verifyTableCommandHead(input.preview.command, authority);
   return openTtrpgNextStageV1({ ...input.preview.command, viewerKey: input.viewerKey,
-    templateKeys: input.preview.plan.selected.map(s => s.templateKey), expectedPlanHash: input.preview.plan.planHash });
+    templateKeys: input.preview.plan.selected.map(s => s.templateKey), expectedPlanHash: input.preview.plan.planHash,
+    ...(authority && { assertCurrentCommit: authority.assertCurrent }) });
+}
+
+export type TtrpgOpenTableStageProofV1 = { baseSequence: number; baseStateHash: string } & (
+  { kind: 'open'; commandId: string; planHash: string } |
+  { kind: 'close'; operationKey: string; frozenPlanHash: string; summaryHash: string })
+
+export async function readTtrpgOpenTableStageReceiptV1(input: TtrpgOpenTableInputV1 & { proof: TtrpgOpenTableStageProofV1 }) {
+  const f = await humanHostTable(input)
+  const { proof, sessionId, viewerKey } = input
+  const commandId = proof.kind === 'open' ? proof.commandId
+    : await ttrpgOpenOperationCommandIdV1(f.runtime.sessionKey, proof.operationKey, 'stage.close')
+  const event = await db.productRuntimeEvents.where('[sessionId+commandId]').equals([sessionId, commandId]).first()
+  if (!event || event.baseSequence !== proof.baseSequence || event.baseStateHash !== proof.baseStateHash) return undefined
+  const payload = JSON.parse(event.payloadJson)
+  if (payload?.intent?.viewerKey !== viewerKey) return undefined
+  if (proof.kind === 'open' && event.type === 'ttrpg.open.stage.opened') {
+    const { plan } = parseTtrpgOpenStageOpeningReceiptV1(payload.receipt)
+    const recorded = f.runtime.openRun?.stageOpenings?.find(row => row.plan.commandId === commandId)?.plan
+    if (recorded?.planHash !== proof.planHash || plan.planHash !== proof.planHash || plan.plannedSourceRef.sequence !== event.sequence) return undefined
+    return { kind: proof.kind, sessionId, eventSequence: event.sequence, planHash: plan.planHash, openedAtWorldTurn: plan.atWorldTurn,
+      previousClosureSequence: plan.previousClosureRef.sequence, templateKeys: plan.selected.map(row => row.templateKey), checkedHumans: plan.humanChecks.length }
+  }
+  if (proof.kind !== 'close' || event.type !== 'ttrpg.open.stage.closed' || payload.operationKey !== proof.operationKey
+    || payload.frozenPlanHash !== proof.frozenPlanHash) return undefined
+  const closure = parseTtrpgOpenStageClosureV1(payload.closure)
+  const recorded = f.runtime.openRun?.stageClosures?.find(row => row.cycleKey === closure.cycleKey)
+  if (closure.sourceRef.sequence !== event.sequence || recorded?.sourceRef.sequence !== event.sequence
+    || recorded.summary.text !== closure.summary.text || await hashProductProductionValueV2(closure.summary.text) !== proof.summaryHash) return undefined
+  return { kind: proof.kind, sessionId, eventSequence: event.sequence, operationKey: proof.operationKey, frozenPlanHash: proof.frozenPlanHash,
+    cycleKey: closure.cycleKey, closedAtWorldTurn: closure.atWorldTurn, summary: closure.summary.text, maximumReached: closure.maximumReached }
 }
 
 export async function readTtrpgOpenTableContinuationTargetsV1(input: TtrpgOpenTableInputV1) {

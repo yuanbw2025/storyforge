@@ -4088,6 +4088,17 @@ const registry = Object.freeze({
     { requestKey, ...tabletopReadHead, role: z.enum(['player', 'host']), target: z.strictObject({ productReleaseId: id, releaseHash: hash }),
       openingTemplateKeys: z.array(tabletopCoordinate).min(1).max(20).refine(keys => keys.length === new Set(keys).size),
       reason: z.string().trim().min(1).max(2_000) }, { destructiveHint: false }),
+  storyforge_ttrpg_open_stage_options: tool(workspace, 'Disclose the native tabletop stage options to the current host',
+    'Review the current host seat before disclosing eligible next-stage situations or the native closure prompt for one exact action.',
+    { requestKey, ...tabletopReadHead, role: z.enum(['player', 'host']), target: z.discriminatedUnion('kind', [
+      z.strictObject({ kind: z.literal('open') }), z.strictObject({ kind: z.literal('close'), operationKey: tabletopCoordinate }),
+    ]) }, { readOnlyHint: true }),
+  storyforge_ttrpg_open_stage_change: tool(author, 'Open or close a stage in the current native tabletop save',
+    'Confirm the exact eligible opening choices or the authorized host’s private closure summary at the current save head. Returns the native stage receipt.',
+    { requestKey, ...tabletopReadHead, role: z.enum(['player', 'host']), change: z.discriminatedUnion('kind', [
+      z.strictObject({ kind: z.literal('open'), templateKeys: z.array(tabletopCoordinate).min(1).max(20).refine(keys => keys.length === new Set(keys).size) }),
+      z.strictObject({ kind: z.literal('close'), operationKey: tabletopCoordinate, frozenPlanHash: hash, summary: z.string().trim().min(1).max(2_000) }),
+    ]) }, { destructiveHint: false }),
   storyforge_ttrpg_open_checkpoint_list: tool(workspace, 'List native open tabletop checkpoints',
     'Read the authorized tabletop save’s checkpoint metadata. Private runtime state and player material stay in the native save.',
     checkpointListInput, { readOnlyHint: true }),
