@@ -43,9 +43,10 @@ export interface ComicProductionSnapshotV1 {
   reviewIssues: ComicReviewIssueV1[]
 }
 
-async function requireRoot(scopeInput: WorkspaceScope, expectedRevision?: number, editable = true): Promise<{ scope: WorkspaceScope; root: AdaptationProject & { id: number; medium: 'comic' } }> {
-  const scope = await resolveScope({ scope: scopeInput })
-  const root = await db.adaptationProjects.where('workId').equals(scope.workId).first()
+async function requireRoot(scopeInput: WorkspaceScope, expectedRevision?: number, editable = true, transaction?: Transaction): Promise<{ scope: WorkspaceScope; root: AdaptationProject & { id: number; medium: 'comic' } }> {
+  const scope = await resolveScope({ scope: scopeInput }, transaction)
+  const adaptations = transaction?.table<AdaptationProject, number>(db.adaptationProjects.name) ?? db.adaptationProjects
+  const root = await adaptations.where('workId').equals(scope.workId).first()
   if (!root?.id || root.medium !== 'comic' || root.projectId !== scope.projectId || root.worldId !== scope.worldId) throw new Error('[comic-production] 当前 Work 不是有效漫画改编')
   if (expectedRevision != null && root.revision !== expectedRevision) throw new Error('[comic-production] 改编根已变化，请刷新')
   if (editable && root.status === 'complete') throw new Error('[comic-production] 已发布漫画必须先重新打开审校')
@@ -172,7 +173,7 @@ export async function adoptComicPagePlansV1(input: { scope: WorkspaceScope; expe
  * into an editable vertical storyboard; it does not claim AI authorship or
  * visual-release quality.
  */
-export async function createComicPanelScaffoldFromConfirmedPlanV1(input: { scope: WorkspaceScope; expectedAdaptationRevision: number; sourceManifestVersion: number }): Promise<Array<{ page: ComicPage; panels: ComicPanel[] }>> {
+export async function createComicPanelScaffoldFromConfirmedPlanV1(input: { scope: WorkspaceScope; expectedAdaptationRevision: number; sourceManifestVersion: number } & ComicPlanningCommitV1): Promise<Array<{ page: ComicPage; panels: ComicPanel[] }>> {
   const { root } = await requireRoot(input.scope, input.expectedAdaptationRevision); await requireFresh(root)
   if (root.activeSourceManifestVersion !== input.sourceManifestVersion) throw new Error('[comic-production] 基础分镜来源版本已变化')
   const key = [root.id, input.sourceManifestVersion] as [number, number]
@@ -200,15 +201,16 @@ export async function createComicPanelScaffoldFromConfirmedPlanV1(input: { scope
       }
     })
   })
-  return adoptComicPanelPlansV1({ scope: input.scope, expectedAdaptationRevision: root.revision, sourceManifestVersion: input.sourceManifestVersion, candidates })
+  return adoptComicPanelPlansV1({ ...input, expectedAdaptationRevision: root.revision, candidates })
 }
 
-export async function adoptComicPanelPlansV1(input: { scope: WorkspaceScope; expectedAdaptationRevision: number; sourceManifestVersion: number; candidates: ComicPanelPlanCandidateV1[]; allowReplaceExisting?: boolean } & ComicFormalCommitV1): Promise<Array<{ page: ComicPage; panels: ComicPanel[] }>> {
+export async function adoptComicPanelPlansV1(input: { scope: WorkspaceScope; expectedAdaptationRevision: number; sourceManifestVersion: number; candidates: ComicPanelPlanCandidateV1[]; allowReplaceExisting?: boolean } & ComicPlanningCommitV1): Promise<Array<{ page: ComicPage; panels: ComicPanel[] }>> {
   assertComicCandidateBatchV1(input.candidates, assertComicPanelPlanCandidateV1, 'panel plan', 20_000)
   const { scope, root } = await requireRoot(input.scope, input.expectedAdaptationRevision); await requireFresh(root)
   const garbage = new Set<number>()
-  const result = await db.transaction('rw', scopeTransactionTables(db.comicMediaAssets, db.adaptationProjects, db.adaptationSourceUnits, db.comicPagePlans, db.comicPages, db.comicPanels, db.comicReviewIssues, ...input.commitTables ?? []), async () => {
+  const result = await db.transaction('rw', scopeTransactionTables(db.comicMediaAssets, db.adaptationProjects, db.adaptationSourceUnits, db.comicPagePlans, db.comicPages, db.comicPanels, db.comicReviewIssues, ...input.commitTables ?? []), async transaction => {
     assertRootCas(await db.adaptationProjects.get(root.id), root)
+    await input.assertBeforeChange?.(transaction)
     const key = [root.id, input.sourceManifestVersion] as [number, number]
     const [units, plans, existingPages] = await Promise.all([db.adaptationSourceUnits.where('[adaptationProjectId+manifestVersion]').equals(key).toArray(), db.comicPagePlans.where('[adaptationProjectId+manifestVersion]').equals(key).sortBy('order'), db.comicPages.where('adaptationProjectId').equals(root.id).toArray()])
     if (!plans.length || plans.length !== root.targetSpec.chapterCount * root.targetSpec.targetPagesPerChapter) throw new Error('[comic-production] 请先确认完整分页计划')
@@ -232,7 +234,7 @@ export async function adoptComicPanelPlansV1(input: { scope: WorkspaceScope; exp
       saved.push({ page: savedPage, panels: panels.map((panel, index) => ({ ...panel, id: ids[index] })) })
     }
     await db.adaptationProjects.update(root.id, { revision: root.revision + 1, updatedAt: now })
-    await input.assertCommitAuthority?.()
+    await input.assertCommitAuthority?.(transaction)
     return saved
   })
   await sweepReplacedBlobs(scope, garbage)
@@ -386,9 +388,18 @@ export async function adoptComicReviewIssuesV1(input: { scope: WorkspaceScope; e
   })
 }
 
-export async function updateComicReviewIssueStatusV1(input: { scope: WorkspaceScope; issueId: number; status: 'resolved' | 'dismissed' }): Promise<ComicReviewIssueV1> {
-  const { scope, root } = await requireRoot(input.scope)
-  const issue = await db.comicReviewIssues.get(input.issueId)
-  if (!issue || issue.workId !== scope.workId || issue.adaptationProjectId !== root.id || issue.status !== 'open') throw new Error('[comic-production] 审查问题不存在、越界或已处理')
-  const next = { ...issue, status: input.status, updatedAt: Date.now() }; await db.comicReviewIssues.put(next); return next
+export async function updateComicReviewIssueStatusV1(input: { scope: WorkspaceScope; issueId: number; status: 'resolved' | 'dismissed' }, ownerTransaction?: Transaction): Promise<ComicReviewIssueV1> {
+  const update = async (transaction: Transaction) => {
+    const { scope, root } = await requireRoot(input.scope, undefined, true, transaction)
+    const issues = transaction.table<ComicReviewIssueV1, number>(db.comicReviewIssues.name)
+    const issue = await issues.get(input.issueId)
+    if (!issue || issue.projectId !== scope.projectId || issue.workId !== scope.workId || issue.adaptationProjectId !== root.id || issue.status !== 'open') {
+      throw new Error('[comic-production] 审查问题不存在、越界或已处理')
+    }
+    const next = { ...issue, status: input.status, updatedAt: Date.now() }
+    await issues.put(next)
+    return next
+  }
+  if (ownerTransaction) return update(ownerTransaction)
+  return db.transaction('rw', scopeTransactionTables(db.adaptationProjects, db.comicReviewIssues), update)
 }

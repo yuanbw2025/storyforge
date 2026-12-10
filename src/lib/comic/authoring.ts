@@ -1,20 +1,27 @@
+import type { Transaction } from 'dexie'
 import { db } from '../db/schema'
 import { resolveScope, scopeTransactionTables } from '../workspace/scope'
 import { assertComicTargetSpecV1 } from '../adaptation/contracts'
 import { appendAgentEvent, getOrCreateAgentConversation, readActiveAgentConversationV1, readAgentEvents } from '../agent/conversation-channel'
-import type { ComicTargetSpecV1, WorkspaceScope } from '../types'
+import type { AdaptationProject, ComicPage, ComicPanel, ComicTargetSpecV1, WorkspaceScope } from '../types'
 export { defaultComicTargetSpec } from '../adaptation/target-defaults'
-export async function requireComicAuthorRoot(input:WorkspaceScope) {
- const scope=await resolveScope({scope:input});const root=await db.adaptationProjects.where('workId').equals(scope.workId).first()
+export async function requireComicAuthorRoot(input:WorkspaceScope,transaction?:Transaction) {
+ const scope=await resolveScope({scope:input},transaction)
+ const adaptations=transaction?.table<AdaptationProject,number>(db.adaptationProjects.name)??db.adaptationProjects
+ const root=await adaptations.where('workId').equals(scope.workId).first()
  if(!root?.id||root.medium!=='comic'||root.projectId!==scope.projectId||root.worldId!==scope.worldId)throw new Error('当前漫画作品不存在或不属于此工作区')
  return {scope,root}
 }
+
+export function comicPanelDraftKeyV1(panel: Pick<ComicPanel, 'id' | 'revision'>) { return `panel:${panel.id}:r${panel.revision}` }
+export function comicPageSummaryDraftKeyV1(page: Pick<ComicPage, 'id' | 'revision'>) { return `page:${page.id}:summary:r${page.revision}` }
+
 /** Drafts are Work-owned author events, never a second copy of confirmed comic fields. */
-export async function readComicAuthorDraft(scope:WorkspaceScope,key:string):Promise<string|null> {
- await requireComicAuthorRoot(scope)
- const conversation=await readActiveAgentConversationV1(scope,`comic-author-draft:${key}`,null)
+export async function readComicAuthorDraft(scope:WorkspaceScope,key:string,transaction?:Transaction):Promise<string|null> {
+ await requireComicAuthorRoot(scope,transaction)
+ const conversation=await readActiveAgentConversationV1(scope,`comic-author-draft:${key}`,null,transaction)
  if(conversation?.id==null)return null
- const rows=await readAgentEvents(conversation.id,scope);return rows[rows.length-1]?.content??null
+ const rows=await readAgentEvents(conversation.id,scope,transaction);return rows[rows.length-1]?.content??null
 }
 export async function saveComicAuthorDraft(scope:WorkspaceScope,key:string,content:string) {
  await requireComicAuthorRoot(scope)

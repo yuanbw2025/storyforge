@@ -1,7 +1,7 @@
 import Dexie, { type Transaction } from 'dexie'
 import { db } from '../db/schema'
 import type { AgentConversation, AgentEvent, AgentEventKind, WorkspaceScope, WorldOwnerScope } from '../types'
-import { assertRecordInScope, readOwnedRows, resolveScope, scopeTransactionTables, stampNewRecord } from '../workspace/scope'
+import { assertRecordInScope, readOwnedRows, readOwnedRowsInTransactionV1, resolveScope, scopeTransactionTables, stampNewRecord } from '../workspace/scope'
 import { resolveWorldAuthoringOwnershipV1 } from '../workspace/ownership'
 
 export type AgentAuthorChannelScopeV1 = WorldOwnerScope & { workId?: number }
@@ -48,10 +48,16 @@ function findActiveConversation(rows: AgentConversation[], purpose: string, worl
     .sort((left, right) => right.updatedAt - left.updatedAt)[0]
 }
 
+function readChannelConversations(scope: AgentAuthorChannelScopeV1, transaction?: Transaction) {
+  if (!transaction) return channelOwned<AgentConversation>(scope, 'agentConversations')
+  if (!isWorkAuthorChannelScopeV1(scope)) throw Error('原事务对话查询需要确定的作品作用域。')
+  return readOwnedRowsInTransactionV1<AgentConversation>(transaction, scope, 'agentConversations', { owner: 'work' })
+}
+
 /** A read-only lookup uses the same active conversation and ownership as the writer. */
-export async function readActiveAgentConversationV1(scope: AgentAuthorChannelScopeV1, purpose: string, worldGroupId: number | null) {
+export async function readActiveAgentConversationV1(scope: AgentAuthorChannelScopeV1, purpose: string, worldGroupId: number | null, transaction?: Transaction) {
   if (!isWorkAuthorChannelScopeV1(scope)) await assertWorldChannel(scope, purpose, worldGroupId)
-  const rows = await channelOwned<AgentConversation>(scope, 'agentConversations')
+  const rows = await readChannelConversations(scope, transaction)
   return findActiveConversation(rows, purpose, worldGroupId)
 }
 
@@ -64,11 +70,11 @@ export async function getOrCreateAgentConversation(input: {
   title?: string
   scope?: AgentAuthorChannelScopeV1
   assertCommitAuthority?: (transaction: Transaction) => Promise<void>
-}): Promise<AgentConversation> {
+}, ownerTransaction?: Transaction): Promise<AgentConversation> {
   const scope = input.scope ?? await resolveScope({ projectId: input.projectId })
   const purpose = input.purpose.trim()
   if (!purpose) throw new Error('Agent 对话必须声明稳定 purpose。')
-  return db.transaction('rw', scopeTransactionTables(db.agentConversations, ...(isWorkAuthorChannelScopeV1(scope) ? [] : [db.worldGroups])), async transaction => {
+  const getOrCreate = async (transaction: Transaction) => {
     if (input.projectId !== scope.projectId) throw new Error('Agent 对话项目与 scope 不一致。')
     // Work adoption may own a Dexie.waitFor transaction. Preserve its original
     // await sequence; even an empty async World check can stall that caller.
@@ -76,7 +82,7 @@ export async function getOrCreateAgentConversation(input: {
     // React StrictMode and fast repeated clicks may request the same durable
     // conversation concurrently. Serialize the lookup/create pair so one
     // purpose cannot split into parallel ledgers.
-    const rows = await channelOwned<AgentConversation>(scope, 'agentConversations')
+    const rows = await readChannelConversations(scope, ownerTransaction)
     const current = findActiveConversation(rows, purpose, input.worldGroupId)
     if (input.assertCommitAuthority) await input.assertCommitAuthority(transaction)
     if (current) return current
@@ -91,19 +97,30 @@ export async function getOrCreateAgentConversation(input: {
       createdAt: now,
       updatedAt: now,
     }) as AgentConversation
-    const id = await db.agentConversations.add(row) as number
+    const conversations = ownerTransaction?.table<AgentConversation, number>(db.agentConversations.name) ?? db.agentConversations
+    const id = await conversations.add(row) as number
     if (input.assertCommitAuthority) await input.assertCommitAuthority(transaction)
     return { ...row, id }
-  })
+  }
+  if (!ownerTransaction) return db.transaction('rw', scopeTransactionTables(db.agentConversations, ...(isWorkAuthorChannelScopeV1(scope) ? [] : [db.worldGroups])), getOrCreate)
+  if (!input.scope || !isWorkAuthorChannelScopeV1(input.scope) || ownerTransaction.mode !== 'readwrite') {
+    throw Error('原事务建立对话需要作品作用域及读写权限。')
+  }
+  return getOrCreate(ownerTransaction)
 }
 
-export async function readAgentEvents(conversationId: number, scope?: AgentAuthorChannelScopeV1): Promise<AgentEvent[]> {
-  const conversation = await db.agentConversations.get(conversationId)
+export async function readAgentEvents(conversationId: number, scope?: AgentAuthorChannelScopeV1, transaction?: Transaction): Promise<AgentEvent[]> {
+  if (transaction && (!scope || !isWorkAuthorChannelScopeV1(scope) || transaction.db !== db || !transaction.active)) {
+    throw Error('原事务消息查询需要确定的作品作用域。')
+  }
+  const conversations = transaction?.table<AgentConversation, number>(db.agentConversations.name) ?? db.agentConversations
+  const eventsTable = transaction?.table<AgentEvent, number>(db.agentEvents.name) ?? db.agentEvents
+  const conversation = await conversations.get(conversationId)
   if (!conversation) return []
   const resolved = scope ?? await resolveScope({ projectId: conversation.projectId })
   if (!isWorkAuthorChannelScopeV1(resolved)) await assertWorldChannel(resolved, conversation.purpose, conversation.worldGroupId ?? null)
   if (!await channelMatches(resolved, 'agentConversations', conversation)) return []
-  const events = await db.agentEvents
+  const events = await eventsTable
     .where('conversationId')
     .equals(conversationId)
     .sortBy('sequence')

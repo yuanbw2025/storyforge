@@ -4,7 +4,7 @@ import { useAIConfigStore } from '../../stores/ai-config'
 import { useBackupStore } from '../../stores/backup'
 import { listAdaptationAnalysisV1 } from '../adaptation/analysis'
 import { inspectAdaptationFreshness } from '../adaptation/source-manifest'
-import { hashCanonicalValue } from '../agent/run/hash'
+import { hashCanonicalValue, hashCanonicalValueInTransactionV1 } from '../agent/run/hash'
 import { adoptComicProfessionalCandidateV1, generateComicProfessionalCandidateV1, listComicProfessionalTasksV1,
   parseComicProfessionalPayloadV1, previewComicProfessionalGenerationV1, readComicProfessionalTaskV1,
   rejectComicProfessionalCandidateV1, stopWaitingComicProfessionalTaskV1,
@@ -61,7 +61,8 @@ export async function readMcpComicStatus(owner: Owner) {
       panels: panels.map(panel => ({ panelId: panel.id, key: panel.stableKey, revision: panel.revision, status: panel.status,
         order: panel.order, selectedMediaAssetKey: panel.selectedMediaAssetKey, hasImagePrompt: Boolean(panel.visualPrompt),
         narrativeReviewRevision: panel.narrativeReviewRevision, visualReviewRevision: panel.visualReviewRevision })) })),
-    issues: production.reviewIssues.map(row => ({ key: row.stableKey, category: row.category, pageKey: row.pageKey, panelKey: row.panelKey, status: row.status })),
+    issues: production.reviewIssues.map(row => ({ issueId: row.id, issueHash: hashCanonicalValueInTransactionV1(row),
+      key: row.stableKey, category: row.category, pageKey: row.pageKey, panelKey: row.panelKey, status: row.status })),
   }
 }
 

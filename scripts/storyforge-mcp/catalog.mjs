@@ -571,6 +571,46 @@ const screenplaySceneEdit = z.discriminatedUnion('kind', [
 ])
 const comicTarget = z.discriminatedUnion('kind', [z.strictObject({ kind: z.literal('panel'), id, revision: id }),
   z.strictObject({ kind: z.literal('subject'), id, revision: id })])
+const comicPageRef = z.strictObject({ pageId: id, revision: id })
+const comicPanelRef = z.strictObject({ panelId: id, revision: id })
+const comicStableKey = z.string().regex(/^[a-z0-9][a-z0-9._-]{0,95}$/i)
+const comicFrame = z.strictObject({ x: z.number().min(0).max(1), y: z.number().min(0).max(1),
+  width: z.number().min(0.01).max(1), height: z.number().min(0.01).max(1) })
+const comicLetteringItem = z.strictObject({ id: comicStableKey, kind: z.enum(['speech', 'thought', 'caption', 'sfx']),
+  text: z.string().min(1).max(2_000), frame: comicFrame, direction: z.enum(['horizontal', 'vertical']),
+  fontFamily: z.enum(['storyforge-sans', 'storyforge-serif']), fontSize: z.number().min(6).max(144),
+  textColor: z.string().max(90), fillColor: z.string().max(90), strokeColor: z.string().max(90), strokeWidth: z.number().min(0).max(20),
+  tail: z.strictObject({ x: z.number().min(0).max(1), y: z.number().min(0).max(1) }).nullable(), zIndex: z.number().int().min(0).max(999) })
+const comicPagePatch = z.strictObject({ chapterNumber: id.max(500), summary: z.string().max(8_000), allowPanelOverlap: z.boolean(),
+  status: z.enum(['planned', 'storyboarded', 'reviewed', 'locked']) }).partial()
+  .refine(value => Object.keys(value).length > 0, 'Supply at least one page field.')
+const comicPanelPatch = z.strictObject({ frame: comicFrame, sourceUnitIds: z.array(id).min(1).max(1_000),
+  shot: z.strictObject({ size: z.enum(['extreme-wide', 'wide', 'full', 'medium', 'close-up', 'extreme-close-up', 'insert']),
+    angle: z.enum(['eye-level', 'high', 'low', 'overhead', 'dutch']), movement: z.enum(['static', 'pan', 'tilt', 'track', 'zoom', 'handheld']),
+    composition: z.string().max(2_000) }), nextPanelKey: comicStableKey.nullable(), narrativeFunction: z.string().max(1_000),
+  moment: z.string().max(8_000), action: z.string().min(1).max(8_000), visualPrompt: z.string().max(8_000), negativePrompt: z.string().max(4_000),
+  continuityRefs: z.array(z.strictObject({ subjectKey: comicStableKey, note: z.string().max(2_000) })).max(100),
+  subjectStates: z.array(z.strictObject({ subjectKey: comicStableKey, costume: z.string().max(2_000), condition: z.string().max(2_000),
+    props: z.array(z.string().max(2_000)).max(500), position: z.string().max(2_000) })).max(100),
+  protectedAreas: z.array(comicFrame).max(20), lettering: z.array(comicLetteringItem).max(80),
+  imageTransform: z.strictObject({ fit: z.enum(['cover', 'contain']), scale: z.number().min(0.1).max(10),
+    offsetX: z.number().min(-2).max(2), offsetY: z.number().min(-2).max(2), rotation: z.number().min(-180).max(180) }),
+  status: z.enum(['draft', 'reviewed', 'locked']) }).partial()
+  .refine(value => Object.keys(value).length > 0, 'Supply at least one panel field.')
+const comicEditorChange = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('create-page'), chapterNumber: id.max(500), summary: z.string().max(8_000),
+    sourceUnitKey: z.string().regex(/^asu_[A-Za-z0-9_-]{8,64}$/), panelCount: id.max(9) }),
+  z.strictObject({ kind: z.literal('create-scaffold') }),
+  z.strictObject({ kind: z.literal('save-page'), page: comicPageRef, patch: comicPagePatch }),
+  z.strictObject({ kind: z.literal('reorder-pages'), ordered: z.array(comicPageRef).min(2) }),
+  z.strictObject({ kind: z.literal('delete-page'), page: comicPageRef }),
+  z.strictObject({ kind: z.literal('apply-template'), page: comicPageRef }),
+  z.strictObject({ kind: z.literal('save-panel'), panel: comicPanelRef, patch: comicPanelPatch }),
+  z.strictObject({ kind: z.literal('reorder-panels'), page: comicPageRef, ordered: z.array(comicPanelRef).min(2).max(9) }),
+  z.strictObject({ kind: z.literal('split-panel'), panel: comicPanelRef, direction: z.enum(['horizontal', 'vertical']) }),
+  z.strictObject({ kind: z.literal('merge-panels'), first: comicPanelRef, second: comicPanelRef }),
+  z.strictObject({ kind: z.literal('move-panel'), panel: comicPanelRef, target: comicPageRef }),
+])
 const comicAsset = { assetKey: z.string().min(1).max(180), contentHash: hash }
 const comicMediaRights = z.strictObject({
   commercialUse: z.enum(['allowed', 'restricted', 'unknown']), redistribution: z.enum(['allowed', 'restricted', 'unknown']),
@@ -620,6 +660,7 @@ const adaptationPlanning = { adaptationRevision: id, manifestHash: hash, stage: 
   'source-analysis', 'causal-graph', 'adaptation-brief', 'decision-pass', 'beat-sheet', 'scene-card',
   'script-adaptation', 'page-rhythm', 'visual-bible', 'target-settings',
 ]) }
+const adaptationIssue = { adaptationRevision: id, manifestHash: hash, issueId: id, issueHash: hash }
 const appearanceChange = z.discriminatedUnion('setting', [
   z.strictObject({ setting: z.literal('language'), value: z.enum(['zh-CN', 'en']) }),
   z.strictObject({ setting: z.literal('theme'), value: z.string().min(1).max(100) }),
@@ -2727,6 +2768,12 @@ const registry = Object.freeze({
   storyforge_comic_status: tool(workspace, 'Read the native comic production status',
     'Read the frozen source, confirmed production inventory, exact page and panel identities, and verified native run status.',
     {}, { readOnlyHint: true }),
+  storyforge_comic_page_read: tool(workspace, 'Read the exact saved comic page and its editable panels',
+    'Ask the author to disclose the selected native page, its panel layout and lettering, available media references and any saved local drafts. Use the adaptation revision, manifest and exact page revision listed by comic_status.',
+    { requestKey, adaptationRevision: id, manifestHash: hash, ...comicPageRef.shape }, { readOnlyHint: true }),
+  storyforge_comic_editor_apply: tool(author, 'Edit pages, layout or lettering in the native comic editor',
+    'Ask the author to review the exact change before creating a page or planned scaffold, saving page or panel fields, reordering pages or panels, applying the layout template, splitting, merging or moving panels, or deleting a page with its drafts and media references.',
+    { requestKey, adaptationRevision: id, manifestHash: hash, change: comicEditorChange }, { destructiveHint: true }),
   storyforge_comic_start: tool(author, 'Start native comic production',
     'After author approval, start the exact frozen adaptation with its confirmed page layouts and visual bible.',
     { requestKey, adaptationRevision: id, manifestHash: hash }),
@@ -2905,6 +2952,12 @@ const registry = Object.freeze({
     'Read the matching stage first. Send its complete editable JSON with the current revision and manifest hash. StoryForge asks the author to review the exact change before writing. Set allowReplaceDownstream explicitly when the native action replaces downstream records.',
     { requestKey, ...adaptationPlanning, authorPayload: z.string().min(1).max(700_000), allowReplaceDownstream: z.boolean().optional() },
     { destructiveHint: true }),
+  storyforge_adaptation_issue_read: tool(workspace, 'Read a native screenplay or comic review finding',
+    'Ask the author to disclose the exact saved finding and any author dismissal reason. Use the revision, manifest hash, issue ID and issue hash listed by the native product status tool.',
+    { requestKey, ...adaptationIssue }, { readOnlyHint: true }),
+  storyforge_adaptation_issue_dismiss: tool(author, 'Dismiss the exact native adaptation review finding',
+    'Ask the author to dismiss an open finding in the native draft. Supply the author’s reason for preserving the screenplay scene. Comic findings use the native dismissal without a reason field.',
+    { requestKey, ...adaptationIssue, reason: z.string().trim().min(1).max(8_000).optional() }),
   storyforge_adaptation_source_read: tool(workspace, 'Read exact source evidence for the authorized adaptation',
     'Ask the author to disclose selected original source units, using the current exact manifest version and hash returned by adaptation_get.',
     { requestKey, manifestVersion: id, manifestHash: hash, sourceUnitKeys: z.array(z.string().regex(/^asu_[A-Za-z0-9_-]{8,64}$/)).min(1).max(64) },
@@ -4007,6 +4060,7 @@ const productTools = /** @type {const} */ ([
   ['storyforge_adaptation_get', adaptationProducts],
   ['storyforge_adaptation_reopen', ['independent.screenplay', 'independent.comic']],
   ['storyforge_adaptation_planning_', ['independent.screenplay', 'independent.comic']],
+  ['storyforge_adaptation_issue_', ['independent.screenplay', 'independent.comic']],
   ['storyforge_adaptation_source_read', adaptationProducts],
   ['storyforge_world_map_', mapProducts],
   ['storyforge_world_revision_', ['world-engine']],

@@ -39,9 +39,10 @@ export interface ScreenplayCompletionReportV1 {
   targetEstimatedSeconds: number
 }
 
-async function requireRoot(scopeInput: WorkspaceScope, expectedRevision?: number, editable = true): Promise<{ scope: WorkspaceScope; root: AdaptationProject & { id: number } }> {
-  const scope = await resolveScope({ scope: scopeInput })
-  const root = await db.adaptationProjects.where('workId').equals(scope.workId).first()
+async function requireRoot(scopeInput: WorkspaceScope, expectedRevision?: number, editable = true, transaction?: Transaction): Promise<{ scope: WorkspaceScope; root: AdaptationProject & { id: number } }> {
+  const scope = await resolveScope({ scope: scopeInput }, transaction)
+  const adaptations = transaction?.table<AdaptationProject, number>(db.adaptationProjects.name) ?? db.adaptationProjects
+  const root = await adaptations.where('workId').equals(scope.workId).first()
   if (!root?.id || root.medium !== 'screenplay' || root.projectId !== scope.projectId || root.worldId !== scope.worldId) throw new Error('[screenplay-production] 当前 Work 不是有效剧本改编')
   if (expectedRevision != null && root.revision !== expectedRevision) throw new Error('[screenplay-production] 改编根已变化，请刷新')
   if (editable && root.status === 'complete') throw new Error('[screenplay-production] 已发布剧本必须先重新打开审校')
@@ -319,15 +320,20 @@ export async function applyScreenplayRewriteV1(input: { scope: WorkspaceScope; e
   })
 }
 
-export async function updateScreenplayReviewIssueStatusV1(input: { scope: WorkspaceScope; issueId: number; status: 'resolved' | 'dismissed' }): Promise<ScreenplayReviewIssueV1> {
-  const { root } = await requireRoot(input.scope)
-  return db.transaction('rw', db.screenplayReviewIssues, async () => {
-    const issue = await db.screenplayReviewIssues.get(input.issueId)
-    if (!issue || issue.adaptationProjectId !== root.id || issue.workId !== root.workId) throw new Error('[screenplay-production] 审查问题不存在或越界')
+export async function updateScreenplayReviewIssueStatusV1(input: { scope: WorkspaceScope; issueId: number; status: 'resolved' | 'dismissed' }, ownerTransaction?: Transaction): Promise<ScreenplayReviewIssueV1> {
+  const update = async (transaction: Transaction) => {
+    const { root } = await requireRoot(input.scope, undefined, true, transaction)
+    const issues = transaction.table<ScreenplayReviewIssueV1, number>(db.screenplayReviewIssues.name)
+    const issue = await issues.get(input.issueId)
+    if (!issue || issue.adaptationProjectId !== root.id || issue.projectId !== root.projectId || issue.workId !== root.workId) {
+      throw new Error('[screenplay-production] 审查问题不存在或越界')
+    }
     const next = { ...issue, status: input.status, updatedAt: Date.now() }
-    await db.screenplayReviewIssues.put(next)
+    await issues.put(next)
     return next
-  })
+  }
+  if (ownerTransaction) return update(ownerTransaction)
+  return db.transaction('rw', scopeTransactionTables(db.adaptationProjects, db.screenplayReviewIssues), update)
 }
 
 export async function inspectScreenplayCompletionV1(scopeInput: WorkspaceScope): Promise<ScreenplayCompletionReportV1> {

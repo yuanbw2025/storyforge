@@ -5,7 +5,7 @@ import { useBackupStore } from '../../stores/backup'
 import { listAdaptationAnalysisV1 } from '../adaptation/analysis'
 import { inspectAdaptationFreshness } from '../adaptation/source-manifest'
 import { readAgentRunV1 } from '../agent/run/event-store'
-import { hashCanonicalValue } from '../agent/run/hash'
+import { hashCanonicalValue, hashCanonicalValueInTransactionV1 } from '../agent/run/hash'
 import { readAgentRunArtifactExactV1 } from '../memory/artifact-store'
 import {
   adoptScreenplayProfessionalCandidateV1, generateScreenplayProfessionalCandidateV1, listScreenplayTasksV1,
@@ -49,7 +49,8 @@ export async function readMcpScreenplayStatus(owner: Owner) {
     sceneCards: production.sceneCards.map(row => ({ key: row.stableKey, episode: row.episodeNumber })),
     scenes: scenes.map(row => ({ key: row.stableKey, sceneId: row.id, revision: row.revision, status: row.status,
       groundingReviewRevision: row.groundingReviewRevision, dramaturgyReviewRevision: row.dramaturgyReviewRevision })),
-    issues: production.reviewIssues.map(row => ({ key: row.stableKey, category: row.category, scene: row.sceneKey, status: row.status })),
+    issues: production.reviewIssues.map(row => ({ issueId: row.id, issueHash: hashCanonicalValueInTransactionV1(row),
+      key: row.stableKey, category: row.category, scene: row.sceneKey, status: row.status })),
     counts: { facts: analysis.facts.filter(row => row.authorStatus === 'confirmed').length,
       causalEdges: analysis.edges.filter(row => row.authorStatus === 'confirmed').length,
       decisions: analysis.decisions.filter(row => row.authorStatus === 'confirmed').length,

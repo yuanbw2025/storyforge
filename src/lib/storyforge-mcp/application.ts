@@ -440,6 +440,8 @@ interface PendingRequest {
   screenplayReviewHash?: string
   adaptationReopenReviewHash?: string
   adaptationPlanningReviewHash?: string
+  adaptationIssueReviewHash?: string
+  comicEditorReviewHash?: string
   proseApprovalHash?: string
   selectionEditApprovalHash?: string
   factApprovalHash?: string
@@ -3596,6 +3598,16 @@ export class McpApplication {
       const result = await recoverMcpAdaptationPlanning(await readAuthorizedWorkspace(this.auth), row.id)
       if (result) return { state: 'committed', result, operationId: row.id }
     }
+    if (row.name === 'storyforge_adaptation_issue_dismiss') {
+      const { recoverMcpAdaptationDismissal } = await import('./adaptation-review')
+      const result = await recoverMcpAdaptationDismissal(await readAuthorizedWorkspace(this.auth), row.id)
+      if (result) return { state: 'committed', result, operationId: row.id }
+    }
+    if (row.name === 'storyforge_comic_editor_apply') {
+      const { recoverMcpComicEditorChange } = await import('./comic-editor')
+      const result = await recoverMcpComicEditorChange(await readAuthorizedWorkspace(this.auth), row.id)
+      if (result) return { state: 'committed', result, operationId: row.id }
+    }
     if (row.name === 'storyforge_motion_episode_set' || row.name === 'storyforge_motion_prompt_pack_compile') {
       const api = await import('./motion')
       const recover = row.name === 'storyforge_motion_episode_set' ? api.recoverMcpMotionEpisode : api.recoverMcpMotionPack
@@ -6102,6 +6114,31 @@ export class McpApplication {
       else pending.comic = review
       pending.adaptationPlanningReviewHash = reviewHash
     }
+    if (command.name === 'storyforge_adaptation_issue_read' || command.name === 'storyforge_adaptation_issue_dismiss') {
+      const { prepareMcpAdaptationIssue } = await import('./adaptation-review')
+      const dismiss = command.name === 'storyforge_adaptation_issue_dismiss'
+      const { evidence, reviewHash } = await prepareMcpAdaptationIssue(await readAuthorizedWorkspace(this.auth), command.args, dismiss)
+      const review = { stage: dismiss ? 'dismiss-review-finding' : 'read-review-finding', manifestHash: evidence.manifestHash,
+        targets: [evidence.issue.stableKey], draft: JSON.stringify({ issue: evidence.issue, authorReason: evidence.authorReason,
+          ...(dismiss && command.args.reason && { proposedAuthorReason: command.args.reason }) }, null, 2) }
+      if (evidence.medium === 'screenplay') pending.screenplay = review
+      else pending.comic = review
+      pending.adaptationIssueReviewHash = reviewHash
+    }
+    if (command.name === 'storyforge_comic_page_read') {
+      const { prepareMcpComicPageRead } = await import('./comic-editor')
+      const { evidence, reviewHash } = await prepareMcpComicPageRead(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.comicEditorReviewHash = reviewHash
+      pending.comic = { stage: 'read-page', manifestHash: evidence.manifestHash, targets: [evidence.page.stableKey],
+        draft: JSON.stringify(evidence, null, 2) }
+    }
+    if (command.name === 'storyforge_comic_editor_apply') {
+      const { prepareMcpComicEditorChange } = await import('./comic-editor')
+      const { review, reviewHash } = await prepareMcpComicEditorChange(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.comicEditorReviewHash = reviewHash
+      pending.comic = { stage: command.args.change.kind, manifestHash: command.args.manifestHash,
+        replaceDownstream: command.args.change.kind === 'delete-page', draft: JSON.stringify(review, null, 2) }
+    }
     if (command.name === 'storyforge_worldview_field_read' || command.name === 'storyforge_worldview_field_generate') {
       const api = await import('./worldview')
       const owner = await readAuthorizedWorkspace(this.auth)
@@ -7545,6 +7582,8 @@ export class McpApplication {
         || command.name === 'storyforge_screenplay_start'
         || command.name === 'storyforge_adaptation_reopen'
         || command.name === 'storyforge_adaptation_planning_save'
+        || command.name === 'storyforge_adaptation_issue_dismiss'
+        || command.name === 'storyforge_comic_editor_apply'
         || command.name === 'storyforge_screenplay_scene_edit'
         || command.name === 'storyforge_screenplay_scene_status' || command.name === 'storyforge_screenplay_release_publish'
         || command.name === 'storyforge_motion_episode_set' || command.name === 'storyforge_motion_prompt_pack_compile'
@@ -9852,6 +9891,38 @@ export class McpApplication {
       const blob = new Blob([JSON.stringify(result, null, 2)], { type: 'application/json' })
       return { state: 'completed', result: { ...summary, recordCount: records.length,
         attachment: await this.attachments.add(blob, `adaptation-${result.stage}-r${result.adaptationRevision}.json`, this.auth.signal),
+      } }
+    }
+    if (command.name === 'storyforge_adaptation_issue_dismiss') {
+      const { dismissMcpAdaptationIssue } = await import('./adaptation-review')
+      if (!pending.adaptationIssueReviewHash) throw mcpUnavailable()
+      return { state: 'committed', result: await dismissMcpAdaptationIssue(owner, this.auth, command.args, pending.adaptationIssueReviewHash, row.id) }
+    }
+    if (command.name === 'storyforge_adaptation_issue_read') {
+      const { prepareMcpAdaptationIssue } = await import('./adaptation-review')
+      const { evidence, reviewHash } = await prepareMcpAdaptationIssue(owner, command.args)
+      if (reviewHash !== pending.adaptationIssueReviewHash) throw new McpActionError('conflict', 'The selected native finding changed during author review.')
+      await readAuthorizedWorkspace(this.auth)
+      const { issue, issueHash, medium } = evidence
+      const blob = new Blob([JSON.stringify(evidence, null, 2)], { type: 'application/json' })
+      return { state: 'completed', result: { medium, issueId: issue.id, issueHash, status: issue.status,
+        attachment: await this.attachments.add(blob, `adaptation-issue-${issue.id}.json`, this.auth.signal),
+      } }
+    }
+    if (command.name === 'storyforge_comic_editor_apply') {
+      const { applyMcpComicEditorChange } = await import('./comic-editor')
+      if (!pending.comicEditorReviewHash) throw mcpUnavailable()
+      return { state: 'committed', result: await applyMcpComicEditorChange(owner, this.auth, command.args, pending.comicEditorReviewHash, row.id) }
+    }
+    if (command.name === 'storyforge_comic_page_read') {
+      const { prepareMcpComicPageRead } = await import('./comic-editor')
+      const { evidence, reviewHash } = await prepareMcpComicPageRead(owner, command.args)
+      if (reviewHash !== pending.comicEditorReviewHash) throw new McpActionError('conflict', 'The state of the selected comic page changed during author review.')
+      await readAuthorizedWorkspace(this.auth)
+      const { page, panels, adaptationId, adaptationRevision, manifestHash } = evidence
+      const blob = new Blob([JSON.stringify(evidence, null, 2)], { type: 'application/json' })
+      return { state: 'completed', result: { adaptationId, adaptationRevision, manifestHash, pageId: page.id, revision: page.revision,
+        panelCount: panels.length, attachment: await this.attachments.add(blob, `comic-page-${page.id}-r${page.revision}.json`, this.auth.signal),
       } }
     }
     if (command.name === 'storyforge_adaptation_source_read') {

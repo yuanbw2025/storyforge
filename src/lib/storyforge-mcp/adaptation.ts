@@ -1,4 +1,5 @@
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
+import type { Transaction } from 'dexie'
 import {
   AdaptationSourceConflictError, createAdaptation, getAdaptationForWork, listActiveSourceUnits,
   listAdaptationSourceOptions, previewAdaptationSourceSelection, readAdaptationSourceContent,
@@ -132,8 +133,10 @@ export async function createMcpAdaptation(
   }
 }
 
-export async function readMcpAdaptationRoot(owner: WorkspaceOwnershipResolution) {
-  const root = await getAdaptationForWork(owner.scope.workId)
+export async function readMcpAdaptationRoot(owner: WorkspaceOwnershipResolution, transaction?: Transaction) {
+  const root = transaction
+    ? await transaction.table<AdaptationProject, number>(db.adaptationProjects.name).where('workId').equals(owner.scope.workId).first()
+    : await getAdaptationForWork(owner.scope.workId)
   if (!root?.id || root.projectId !== owner.scope.projectId || root.worldId !== owner.scope.worldId
     || root.workId !== owner.scope.workId || root.medium !== owner.work.kind) throw mcpUnavailable()
   assertProductAvailable(root.medium)

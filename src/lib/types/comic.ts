@@ -109,6 +109,26 @@ export interface ComicPanel {
   updatedAt: number
 }
 
+export interface ComicPageEditorReferenceV1 { pageId: number; revision: number }
+export interface ComicPanelEditorReferenceV1 { panelId: number; revision: number }
+export type ComicPageAuthorPatchV1 = Partial<Pick<ComicPage, 'chapterNumber' | 'summary' | 'allowPanelOverlap' | 'status'>>
+export type ComicPanelAuthorPatchV1 = Partial<Pick<ComicPanel, 'frame' | 'sourceUnitIds' | 'shot' | 'nextPanelKey' | 'narrativeFunction'
+  | 'moment' | 'action' | 'visualPrompt' | 'negativePrompt' | 'continuityRefs' | 'subjectStates' | 'protectedAreas' | 'lettering'
+  | 'imageTransform' | 'status'>>
+
+export type ComicEditorChangeV1 =
+  | { kind: 'create-page'; chapterNumber: number; summary: string; sourceUnitKey: string; panelCount: number }
+  | { kind: 'create-scaffold' }
+  | { kind: 'save-page'; page: ComicPageEditorReferenceV1; patch: ComicPageAuthorPatchV1 }
+  | { kind: 'reorder-pages'; ordered: ComicPageEditorReferenceV1[] }
+  | { kind: 'delete-page'; page: ComicPageEditorReferenceV1 }
+  | { kind: 'apply-template'; page: ComicPageEditorReferenceV1 }
+  | { kind: 'save-panel'; panel: ComicPanelEditorReferenceV1; patch: ComicPanelAuthorPatchV1 }
+  | { kind: 'reorder-panels'; page: ComicPageEditorReferenceV1; ordered: ComicPanelEditorReferenceV1[] }
+  | { kind: 'split-panel'; panel: ComicPanelEditorReferenceV1; direction: 'horizontal' | 'vertical' }
+  | { kind: 'merge-panels'; first: ComicPanelEditorReferenceV1; second: ComicPanelEditorReferenceV1 }
+  | { kind: 'move-panel'; panel: ComicPanelEditorReferenceV1; target: ComicPageEditorReferenceV1 }
+
 export type ComicVisualSubjectKind = 'character' | 'location' | 'prop' | 'style'
 
 export interface ComicVisualSubjectDesignV1 {

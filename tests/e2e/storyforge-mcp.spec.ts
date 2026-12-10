@@ -344,6 +344,12 @@ async function readMcpAttachment(client: Client, file: McpTestAttachment, concur
   return bytes
 }
 
+async function readAndReleaseMcpJson(client: Client, file: McpTestAttachment) {
+  const payload = JSON.parse((await readMcpAttachment(client, file)).toString('utf8'))
+  expect((await invoke(client, 'attachment_release', { attachmentId: file.id })).state).toBe('completed')
+  return payload
+}
+
 async function waitForOperation(client: Client, operationId: string, state: string, timeout = 30_000) {
   let result: ToolResponse | undefined
   await expect.poll(async () => {
@@ -5907,6 +5913,66 @@ test('MCP creates screenplay, comic and motion adaptations from exact approved n
   } finally { await reader.close() }
 })
 
+async function verifyNativeAdaptationDismissal(page: Page, client: Client, product: 'screenplay' | 'comic', issueKey: string, reason?: string) {
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const reference = async () => {
+    const status = await invoke(client, product + '_status')
+    expect(status.state).toBe('available')
+    const { revision, manifestHash, issues } = status.result!
+    const found = (issues as { key: string; issueId: number; issueHash: string; status: string }[]).find(row => row.key === issueKey)!
+    return { adaptationRevision: revision, manifestHash, issueId: found.issueId, issueHash: found.issueHash }
+  }
+  const original = await reference()
+  expect(original.issueHash).toMatch(/^[a-f0-9]{64}$/)
+  const wrongHash = await invoke(client, 'adaptation_issue_read', { ...original, requestKey: 'read-wrong-issue-hash', issueHash: 'a'.repeat(64) })
+  expect(wrongHash.state).toBe('conflict')
+  const dismiss = (requestKey: string) => invoke(client, 'adaptation_issue_dismiss', { ...original, requestKey,
+    ...(reason === undefined ? {} : { reason }) })
+  if (reason) {
+    const noReason = await invoke(client, 'adaptation_issue_dismiss', { ...original, requestKey: 'dismiss-without-author-reason' })
+    expect(noReason.state).toBe('invalid_input')
+    const failure = await dismiss('dismiss-issue-failed-receipt')
+    expect(failure.state).toBe('awaiting_author')
+    await page.evaluate(async () => {
+      const dbPath = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+      const fail = (changes: Record<string, unknown>) => {
+        if (!(changes.authorEditReceipt as { adaptationDismissal?: unknown } | undefined)?.adaptationDismissal) return
+        db.snapshots.hook('updating').unsubscribe(fail)
+        throw Error('Fixture could not save the issue dismissal receipt.')
+      }
+      db.snapshots.hook('updating').subscribe(fail)
+    })
+    await approve()
+    await waitForOperation(client, failure.operationId!, 'needs_verification')
+    expect(await reference()).toEqual(original)
+    const checked = await invoke(client, 'adaptation_issue_read', { ...original, requestKey: 'read-rolled-back-dismissal' })
+    expect(checked.state).toBe('awaiting_author')
+    await approve()
+    const readback = await waitForOperation(client, checked.operationId!, 'completed')
+    expect(await readAndReleaseMcpJson(client, readback.result?.attachment as McpTestAttachment))
+      .toMatchObject({ issue: { status: 'open' }, authorReason: null })
+  }
+  const pending = await dismiss('dismiss-issue-confirmed')
+  expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+  if (reason) await expect(dialog.getByText(reason, { exact: false })).toBeVisible()
+  await approve()
+  const committed = await waitForOperation(client, pending.operationId!, 'committed')
+  await simulateMcpReplyLoss(page, pending.operationId!)
+  expect((await waitForOperation(client, pending.operationId!, 'committed')).result).toEqual(committed.result)
+  const resolved = await reference()
+  expect(resolved.issueId).toBe(original.issueId)
+  expect(resolved.issueHash).not.toBe(original.issueHash)
+  expect(committed.result).toMatchObject({ medium: product, status: 'dismissed', issueKey, issueHash: resolved.issueHash })
+  const request = await invoke(client, 'adaptation_issue_read', { ...resolved, requestKey: 'read-native-dismissed-issue' })
+  expect(request.state).toBe('awaiting_author')
+  await approve()
+  const result = await waitForOperation(client, request.operationId!, 'completed')
+  expect(await readAndReleaseMcpJson(client, result.result?.attachment as McpTestAttachment))
+    .toMatchObject({ issue: { stableKey: issueKey, status: 'dismissed' }, authorReason: reason ?? null })
+}
+
 for (const medium of ['screenplay', 'comic'] as const) {
   test(`MCP ${medium} authors review and read back native hand-written planning`, async ({ page }) => {
     test.setTimeout(120_000)
@@ -5946,7 +6012,7 @@ for (const medium of ['screenplay', 'comic'] as const) {
       expect(reviewed.state, JSON.stringify(reviewed)).toBe('awaiting_author')
       await approve()
       const disclosed = await waitForOperation(client, reviewed.operationId!, 'completed')
-      return JSON.parse((await readMcpAttachment(client, disclosed.result?.attachment as McpTestAttachment)).toString())
+      return readAndReleaseMcpJson(client, disclosed.result?.attachment as McpTestAttachment)
     }
     const save = async (stage: Stage, value: unknown, suffix: string, allowReplaceDownstream = false) => {
       const args = await argsFor(stage, `planning-save-${stage}-${suffix}`)
@@ -6057,6 +6123,118 @@ for (const medium of ['screenplay', 'comic'] as const) {
           sourceUnitKeys: [chapter] }] }
         await save('visual-bible', visual, 'confirmed')
         expect((await read('visual-bible', 'stored')).value).toEqual(visual)
+
+        await test.step('the original comic editor saves lettering, layout and page changes', async () => {
+          type Change = import('../../src/lib/types/comic').ComicEditorChangeV1
+          type Panel = import('../../src/lib/types/comic').ComicPanel
+          type PageRef = import('../../src/lib/types/comic').ComicPageEditorReferenceV1
+          type PanelRef = import('../../src/lib/types/comic').ComicPanelEditorReferenceV1
+          const comicStatus = async () => {
+            const response = await invoke(client, 'comic_status')
+            expect(response.state).toBe('available')
+            return response.result!
+          }
+          const groups = async () => (await comicStatus()).pages as (PageRef & { panels: PanelRef[] })[]
+          const pageRef = ({ pageId, revision }: PageRef) => ({ pageId, revision })
+          const panelRef = ({ panelId, revision }: PanelRef) => ({ panelId, revision })
+          const requestEdit = async (requestKey: string, change: Change) => {
+            const current = await comicStatus()
+            return invoke(client, 'comic_editor_apply', { requestKey, adaptationRevision: current.revision,
+              manifestHash: current.manifestHash, change })
+          }
+          const edit = async (requestKey: string, change: Change) => {
+            const pending = await requestEdit(requestKey, change)
+            expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+            await approve()
+            return waitForOperation(client, pending.operationId!, 'committed', 12_000)
+          }
+          const readPage = async (requestKey: string, selected: PageRef) => {
+            const current = await comicStatus()
+            const pending = await invoke(client, 'comic_page_read', { requestKey, adaptationRevision: current.revision,
+              manifestHash: current.manifestHash, ...pageRef(selected) })
+            expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+            await approve()
+            const result = await waitForOperation(client, pending.operationId!, 'completed')
+            return readAndReleaseMcpJson(client, result.result?.attachment as McpTestAttachment)
+          }
+          await edit('comic-editor-create-scaffold', { kind: 'create-scaffold' })
+          expect(await groups()).toHaveLength(1)
+          const initialStoryboards = await comicStatus()
+          const begin = await invoke(client, 'comic_start', { requestKey: 'comic-editor-start', adaptationRevision: initialStoryboards.revision,
+            manifestHash: initialStoryboards.manifestHash })
+          expect(begin.state, JSON.stringify(begin)).toBe('awaiting_author')
+          await approve()
+          await waitForOperation(client, begin.operationId!, 'committed')
+          await edit('comic-editor-create-page', { kind: 'create-page', chapterNumber: 1, sourceUnitKey: chapter, summary: '另一个页的动作。', panelCount: 2 })
+          const [original, extra] = await groups()
+          expect(extra.panels).toHaveLength(2)
+
+          const authorSummary = '工作台仍有作者未确认的页面摘要。'
+          await page.evaluate(async ({ scope, extra, authorSummary }) => {
+            const draftsPath = '/storyforge/src/lib/comic/authoring.ts'
+            const drafts = await import(draftsPath) as typeof import('../../src/lib/comic/authoring')
+            await drafts.saveComicAuthorDraft(scope, drafts.comicPageSummaryDraftKeyV1({ id: extra.pageId, revision: extra.revision }), authorSummary)
+          }, { scope: seeded.scope, extra: pageRef(extra), authorSummary })
+          const overwrite = await requestEdit('comic-editor-conflicting-local-summary', { kind: 'save-page', page: pageRef(extra), patch: { summary: '覆盖摘要' } })
+          expect(overwrite.state).toBe('conflict')
+          expect((await readPage('comic-editor-review-local-summary', extra)).authorPageSummary).toBe(authorSummary)
+          await edit('comic-editor-save-local-summary', { kind: 'save-page', page: pageRef(extra), patch: { summary: authorSummary } })
+
+          const first = extra.panels[0]
+          const lettering = [{ id: 'caption.station', kind: 'caption' as const, text: '旧站还亮着灯。',
+            frame: { x: 0.1, y: 0.1, width: 0.55, height: 0.17 }, direction: 'vertical' as const,
+            fontFamily: 'storyforge-serif' as const, fontSize: 18, textColor: '#222222', fillColor: '#ffffff',
+            strokeColor: '#222222', strokeWidth: 0.5, tail: null, zIndex: 0 }]
+          const patch: Change = { kind: 'save-panel', panel: panelRef(first), patch: { lettering } }
+          const failedEdit = await requestEdit('comic-editor-failed-lettering-receipt', patch)
+          expect(failedEdit.state, JSON.stringify(failedEdit)).toBe('awaiting_author')
+          await page.evaluate(async () => {
+            const dbPath = '/storyforge/src/lib/db/schema.ts'
+            const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+            const fail = (changes: Record<string, unknown>) => {
+              if (!(changes.authorEditReceipt as { comicEditorChange?: unknown } | undefined)?.comicEditorChange) return
+              db.snapshots.hook('updating').unsubscribe(fail)
+              throw Error('Fixture could not write the comic editor receipt.')
+            }
+            db.snapshots.hook('updating').subscribe(fail)
+          })
+          await approve()
+          await waitForOperation(client, failedEdit.operationId!, 'needs_verification', 12_000)
+          const [, withSummary] = await groups()
+          expect((await readPage('comic-editor-check-lettering-rollback', withSummary)).panels[0].lettering).toEqual([])
+          const savedLettering = await edit('comic-editor-save-lettering', patch)
+          await simulateMcpReplyLoss(page, savedLettering.operationId!)
+          expect((await waitForOperation(client, savedLettering.operationId!, 'committed')).result).toEqual(savedLettering.result)
+          const exact = await readPage('comic-editor-read-exact-lettering', withSummary)
+          expect(exact.panels[0].lettering).toEqual(lettering)
+          expect(exact.page.summary).toBe(authorSummary)
+          expect(exact.panels[0].workId).toBe(seeded.scope.workId)
+
+          const [withLettering] = (await groups())[1].panels
+          await edit('comic-editor-split-panel', { kind: 'split-panel', panel: panelRef(withLettering), direction: 'vertical' })
+          const split = (await groups())[1]
+          expect(split.panels).toHaveLength(3)
+          await edit('comic-editor-merge-panel', { kind: 'merge-panels', first: panelRef(split.panels[0]), second: panelRef(split.panels[1]) })
+          const merged = (await groups())[1]
+          expect(merged.panels).toHaveLength(2)
+          await edit('comic-editor-apply-template', { kind: 'apply-template', page: pageRef(merged) })
+          const templated = (await groups())[1]
+          const reversed = templated.panels.map(panelRef).reverse()
+          await edit('comic-editor-reorder-panels', { kind: 'reorder-panels', page: pageRef(templated), ordered: reversed })
+          const reordered = (await groups())[1]
+          expect(reordered.panels.map(row => row.panelId)).toEqual(reversed.map(row => row.panelId))
+          await edit('comic-editor-move-panel', { kind: 'move-panel', panel: panelRef(reordered.panels[1]), target: pageRef(original) })
+          const [combined, remaining] = await groups()
+          expect(combined.panels).toHaveLength(2)
+          expect(remaining.panels).toHaveLength(1)
+          expect((await readPage('comic-editor-read-moved-lettering', combined)).panels.find((panel: Panel) => panel.id === first.panelId).lettering).toEqual(lettering)
+          await edit('comic-editor-reorder-pages', { kind: 'reorder-pages', ordered: [pageRef(remaining), pageRef(combined)] })
+          const [toDelete, toKeep] = await groups()
+          expect(toDelete.pageId).toBe(extra.pageId)
+          const deleted = await edit('comic-editor-delete-page', { kind: 'delete-page', page: pageRef(toDelete) })
+          expect(deleted.result).toMatchObject({ deletedPageIds: [toDelete.pageId], deletedPanelIds: [toDelete.panels[0].panelId] })
+          expect((await groups()).map(row => row.pageId)).toEqual([toKeep.pageId])
+        })
       }
       const sourceWork = await page.evaluate(async scope => {
         const dbPath = '/storyforge/src/lib/db/schema.ts'
@@ -6285,9 +6463,13 @@ test('MCP uses the original screenplay pipeline from frozen source through two r
     await runStage('scene-draft', { stableKey: 'scene.choice', planSectionKey: 'act-one', episodeNumber: 1, sceneNumber: 1, intExt: 'EXT',
       location: '旧车站站台', timeOfDay: '雨夜', summary: '林岚作出选择。', estimatedSeconds: 120, sourceUnitKeys: [unit],
       blocks: [{ id: 'block.clock', type: 'action', text: '广播倒数。林岚冲到车门前，径直跨上列车。' }] }, target)
-    await runStage('grounding-review', [{ stableKey: 'issue.boarding', category: 'grounding', severity: 'major', sceneKey: 'scene.choice',
-      blockId: 'block.clock', evidence: '原文写没有登车。', problem: '场景误改成了登车。', suggestion: '她应留在站台。',
-      sourceUnitKeys: [unit] }], target)
+    await runStage('grounding-review', [
+      { stableKey: 'issue.boarding', category: 'grounding', severity: 'major', sceneKey: 'scene.choice',
+        blockId: 'block.clock', evidence: '原文写没有登车。', problem: '场景误改成了登车。', suggestion: '她应留在站台。', sourceUnitKeys: [unit] },
+      { stableKey: 'issue.announcement', category: 'grounding', severity: 'minor', sceneKey: 'scene.choice',
+        blockId: null, evidence: '原作提到催促末班车。', problem: '广播信息可以更具体。', suggestion: '播报站名。', sourceUnitKeys: [unit] },
+    ], target)
+    await verifyNativeAdaptationDismissal(page, client, 'screenplay', 'issue.announcement', '作者保留模糊的广播来维持旧站的压迫感。')
     const scene = ((await status()).scenes as { key: string; revision: number }[])[0]
     await runStage('targeted-rewrite', { sceneKey: scene.key, expectedSceneRevision: scene.revision, issueKeys: ['issue.boarding'],
       summary: '林岚在末班车前选择留下。', blocks: [{ id: 'block.clock', type: 'action', text: revisedLine }] },
@@ -6553,9 +6735,15 @@ test('MCP confirms native comic stage candidates and preserves the original mode
       negativePrompt: 'no text, no speech balloons, no watermark', referenceSubjectKeys: ['hero'], protectedAreas: [] }
     await runStage('image-request', initialPrompt, { targetPanelKeys: ['panel_1'] }, undefined, 'reject')
     await runStage('image-request', initialPrompt, { targetPanelKeys: ['panel_1'] })
-    await runStage('page-review', [{ stableKey: 'issue_turn', category: 'narrative', severity: 'minor', pageKey: 'page_1', panelKey: 'panel_1',
-      subjectKey: null, assetKey: null, evidence: '道具处于画面中心。', problem: '手部动作可以更清晰。',
-      suggestion: '稍微转动手腕。', sourceUnitKeys: [unit] }], { targetPageKeys: ['page_1'] })
+    await runStage('page-review', [
+      { stableKey: 'issue_turn', category: 'narrative', severity: 'minor', pageKey: 'page_1', panelKey: 'panel_1',
+        subjectKey: null, assetKey: null, evidence: '道具处于画面中心。', problem: '手部动作可以更清晰。',
+        suggestion: '稍微转动手腕。', sourceUnitKeys: [unit] },
+      { stableKey: 'issue_caption', category: 'lettering', severity: 'minor', pageKey: 'page_1', panelKey: 'panel_1',
+        subjectKey: null, assetKey: null, evidence: '格内没有旁白。', problem: '可考虑加一句说明。',
+        suggestion: '既有画面可保持沉默。', sourceUnitKeys: [unit] },
+    ], { targetPageKeys: ['page_1'] })
+    await verifyNativeAdaptationDismissal(page, client, 'comic', 'issue_caption')
     await runStage('targeted-repair', { ...initialPrompt, visualPrompt: '在旧车站放下车票，转动手腕。',
       issueKeys: ['issue_turn'], preserveSubjectKeys: ['hero'], repairMode: 'full-regenerate' },
       { targetPanelKeys: ['panel_1'], targetIssueKeys: ['issue_turn'] })

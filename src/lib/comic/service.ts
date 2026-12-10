@@ -1,5 +1,5 @@
 import { nanoid } from 'nanoid'
-import Dexie from 'dexie'
+import Dexie, { type Table, type Transaction } from 'dexie'
 import { canonicalStringify } from '../agent/run/hash'
 import { inspectAdaptationFreshness } from '../adaptation/source-manifest'
 import { db } from '../db/schema'
@@ -7,7 +7,9 @@ import { finalizePendingMediaBlobDeletionV1, markUnreferencedMediaBlobForDeletio
 import type {
   AdaptationProject,
   ComicPage,
+  ComicPageAuthorPatchV1,
   ComicPanel,
+  ComicPanelAuthorPatchV1,
   ComicVisualSubject,
   ComicVisualSubjectDesignV1,
   Location,
@@ -34,6 +36,22 @@ export interface ComicPageDraftV1 {
   summary: string
   allowPanelOverlap?: boolean
   panels: ComicPanelDraftV1[]
+}
+
+export interface ComicEditorCommitV1 {
+  commitTables?: Table[]
+  assertBeforeChange?: (transaction: Transaction) => Promise<void>
+  assertCommitAuthority?: (transaction: Transaction) => Promise<void>
+}
+
+function commitComicEditorChange<T>(tables: Table[], commit: ComicEditorCommitV1 | undefined, edit: () => Promise<T>) {
+  if (!commit) return db.transaction('rw', tables, edit)
+  return db.transaction('rw', scopeTransactionTables(...tables, ...commit.commitTables ?? []), async transaction => {
+    await commit.assertBeforeChange?.(transaction)
+    const result = await edit()
+    await commit.assertCommitAuthority?.(transaction)
+    return result
+  })
 }
 
 async function requireComic(scopeInput: WorkspaceScope, requireEditable = false): Promise<{ scope: WorkspaceScope; adaptation: AdaptationProject & { id: number } }> {
@@ -86,6 +104,15 @@ export function comicPanelFramesV1(count: number): ComicPanel['frame'][] {
   }))
 }
 
+export function createManualComicPageV1(scope: WorkspaceScope, input: { chapterNumber: number; summary: string; sourceUnitId: number; panelCount: number },
+  commit?: ComicEditorCommitV1) {
+  return createComicPage(scope, { chapterNumber: input.chapterNumber, summary: input.summary,
+    panels: comicPanelFramesV1(input.panelCount).map((frame, index) => ({ frame,
+      shot: { size: index === 0 ? 'wide' : 'medium', angle: 'eye-level', movement: 'static', composition: '' },
+      action: `格 ${index + 1} 的可见动作。`, visualPrompt: '', negativePrompt: 'text, letters, speech bubbles, watermark',
+      continuityRefs: [], lettering: [], sourceUnitIds: [input.sourceUnitId] })) }, commit)
+}
+
 export async function listComicPages(scopeInput: WorkspaceScope): Promise<Array<{ page: ComicPage; panels: ComicPanel[] }>> {
   const { scope, adaptation } = await requireComic(scopeInput)
   const pages = (await db.comicPages.where('adaptationProjectId').equals(adaptation.id).sortBy('order')).filter(page => page.projectId === scope.projectId && page.workId === scope.workId)
@@ -94,14 +121,14 @@ export async function listComicPages(scopeInput: WorkspaceScope): Promise<Array<
   return pages.map(page => ({ page, panels: panels.filter(panel => panel.pageId === page.id).sort((left, right) => left.order - right.order) }))
 }
 
-export async function createComicPage(scopeInput: WorkspaceScope, draft: ComicPageDraftV1): Promise<{ page: ComicPage; panels: ComicPanel[] }> {
+export async function createComicPage(scopeInput: WorkspaceScope, draft: ComicPageDraftV1, commit?: ComicEditorCommitV1): Promise<{ page: ComicPage; panels: ComicPanel[] }> {
   const { scope, adaptation } = await requireComic(scopeInput, true)
   if (!['producing', 'review'].includes(adaptation.status)) throw new Error('[comic] 请先确认 Brief、Plan、视觉圣经并进入生产')
   if ((await inspectAdaptationFreshness(adaptation.id)).status !== 'unchanged') throw new Error('[comic] 来源已变化或缺失；旧页面仍可编辑，但不能创建新页面')
   if (!draft.panels.length || draft.panels.length > 9) throw new Error('[comic] 每页必须包含 1～9 格')
   const deps = await dependencies(adaptation)
   const now = Date.now()
-  return db.transaction('rw', scopeTransactionTables(db.comicPages, db.comicPanels, db.adaptationProjects, db.adaptationSourceUnits, db.comicVisualSubjects, db.workCharacterBindings), async () => {
+  return commitComicEditorChange(scopeTransactionTables(db.comicPages, db.comicPanels, db.adaptationProjects, db.adaptationSourceUnits, db.comicVisualSubjects, db.workCharacterBindings), commit, async () => {
     const current = await db.adaptationProjects.get(adaptation.id)
     if (!current || current.revision !== adaptation.revision || current.activeSourceManifestHash !== adaptation.activeSourceManifestHash) throw new Error('[comic] 改编根已变化，请刷新')
     const existing = await db.comicPages.where('adaptationProjectId').equals(adaptation.id).toArray()
@@ -139,10 +166,10 @@ export async function updateComicPage(input: {
   scope: WorkspaceScope
   pageId: number
   expectedRevision: number
-  patch: Partial<Pick<ComicPage, 'chapterNumber' | 'summary' | 'allowPanelOverlap' | 'status'>>
-}): Promise<ComicPage> {
+  patch: ComicPageAuthorPatchV1
+}, commit?: ComicEditorCommitV1): Promise<ComicPage> {
   const { scope, adaptation } = await requireComic(input.scope, true)
-  return db.transaction('rw', db.comicPages, db.comicPanels, async () => {
+  return commitComicEditorChange([db.comicPages, db.comicPanels], commit, async () => {
     const page = await db.comicPages.get(input.pageId)
     if (!page || !await assertRecordInScope(scope, 'comicPages', page, { owner: 'work' }) || page.adaptationProjectId !== adaptation.id) throw new Error('[comic] 页面不存在或越界')
     if (page.revision !== input.expectedRevision) throw new Error('[comic] 页面已变化，请刷新')
@@ -159,11 +186,11 @@ export async function updateComicPanel(input: {
   scope: WorkspaceScope
   panelId: number
   expectedRevision: number
-  patch: Partial<Pick<ComicPanel, 'frame' | 'sourceUnitIds' | 'shot' | 'nextPanelKey' | 'narrativeFunction' | 'moment' | 'action' | 'visualPrompt' | 'negativePrompt' | 'continuityRefs' | 'subjectStates' | 'protectedAreas' | 'lettering' | 'selectedMediaAssetKey' | 'imageTransform' | 'status'>>
-}): Promise<ComicPanel> {
+  patch: ComicPanelAuthorPatchV1 & Partial<Pick<ComicPanel, 'selectedMediaAssetKey'>>
+}, commit?: ComicEditorCommitV1): Promise<ComicPanel> {
   const { scope, adaptation } = await requireComic(input.scope, true)
   const deps = await dependencies(adaptation)
-  return db.transaction('rw', scopeTransactionTables(db.comicPages, db.comicPanels, db.comicMediaAssets, db.adaptationSourceUnits, db.comicVisualSubjects, db.workCharacterBindings), async () => {
+  return commitComicEditorChange(scopeTransactionTables(db.comicPages, db.comicPanels, db.comicMediaAssets, db.adaptationSourceUnits, db.comicVisualSubjects, db.workCharacterBindings), commit, async () => {
     const panel = await db.comicPanels.get(input.panelId)
     const page = panel ? await db.comicPages.get(panel.pageId) : null
     if (!panel || !page || !await assertRecordInScope(scope, 'comicPanels', panel, { owner: 'work' }) || page.adaptationProjectId !== adaptation.id) throw new Error('[comic] 格不存在或越界')
@@ -182,10 +209,10 @@ export async function updateComicPanel(input: {
   })
 }
 
-export async function reorderComicPages(input: { scope: WorkspaceScope; orderedPageIds: number[] }): Promise<ComicPage[]> {
+export async function reorderComicPages(input: { scope: WorkspaceScope; orderedPageIds: number[] }, commit?: ComicEditorCommitV1): Promise<ComicPage[]> {
   const { adaptation } = await requireComic(input.scope, true)
   if (new Set(input.orderedPageIds).size !== input.orderedPageIds.length) throw new Error('[comic] 页面排序包含重复 ID')
-  return db.transaction('rw', db.comicPages, async () => {
+  return commitComicEditorChange([db.comicPages], commit, async () => {
     const pages = await db.comicPages.where('adaptationProjectId').equals(adaptation.id).toArray()
     if (pages.length !== input.orderedPageIds.length || pages.some(page => !input.orderedPageIds.includes(page.id!))) throw new Error('[comic] 页面排序必须覆盖全部页面')
     const byId = new Map(pages.map(page => [page.id!, page])); const now = Date.now()
@@ -195,10 +222,10 @@ export async function reorderComicPages(input: { scope: WorkspaceScope; orderedP
   })
 }
 
-export async function reorderComicPanels(input: { scope: WorkspaceScope; pageId: number; orderedPanelIds: number[] }): Promise<ComicPanel[]> {
+export async function reorderComicPanels(input: { scope: WorkspaceScope; pageId: number; orderedPanelIds: number[] }, commit?: ComicEditorCommitV1): Promise<ComicPanel[]> {
   const { scope, adaptation } = await requireComic(input.scope, true)
   if (new Set(input.orderedPanelIds).size !== input.orderedPanelIds.length) throw new Error('[comic] 格排序包含重复 ID')
-  return db.transaction('rw', db.comicPages, db.comicPanels, async () => {
+  return commitComicEditorChange([db.comicPages, db.comicPanels], commit, async () => {
     const page = await db.comicPages.get(input.pageId)
     if (!page || page.workId !== scope.workId || page.adaptationProjectId !== adaptation.id || page.status === 'locked') throw new Error('[comic] 页面不存在、越界或已锁定')
     const panels = await db.comicPanels.where('pageId').equals(page.id!).toArray()
@@ -211,9 +238,9 @@ export async function reorderComicPanels(input: { scope: WorkspaceScope; pageId:
   })
 }
 
-export async function applyComicPageTemplateV1(input: { scope: WorkspaceScope; pageId: number; expectedPageRevision: number }): Promise<ComicPanel[]> {
+export async function applyComicPageTemplateV1(input: { scope: WorkspaceScope; pageId: number; expectedPageRevision: number }, commit?: ComicEditorCommitV1): Promise<ComicPanel[]> {
   const { scope, adaptation } = await requireComic(input.scope, true)
-  return db.transaction('rw', db.comicPages, db.comicPanels, async () => {
+  return commitComicEditorChange([db.comicPages, db.comicPanels], commit, async () => {
     const page = await db.comicPages.get(input.pageId)
     if (!page || page.workId !== scope.workId || page.adaptationProjectId !== adaptation.id || page.revision !== input.expectedPageRevision || page.status === 'locked') throw new Error('[comic] 页面不存在、越界、已变化或已锁定')
     const panels = await db.comicPanels.where('pageId').equals(page.id!).sortBy('order')
@@ -225,10 +252,10 @@ export async function applyComicPageTemplateV1(input: { scope: WorkspaceScope; p
   })
 }
 
-export async function splitComicPanelV1(input: { scope: WorkspaceScope; panelId: number; expectedRevision: number; direction: 'horizontal' | 'vertical' }): Promise<ComicPanel[]> {
+export async function splitComicPanelV1(input: { scope: WorkspaceScope; panelId: number; expectedRevision: number; direction: 'horizontal' | 'vertical' }, commit?: ComicEditorCommitV1): Promise<ComicPanel[]> {
   const { scope, adaptation } = await requireComic(input.scope, true)
   const deps = await dependencies(adaptation)
-  return db.transaction('rw', db.comicPages, db.comicPanels, async () => {
+  return commitComicEditorChange([db.comicPages, db.comicPanels], commit, async () => {
     const panel = await db.comicPanels.get(input.panelId); const page = panel ? await db.comicPages.get(panel.pageId) : null
     if (!panel || !page || panel.workId !== scope.workId || page.adaptationProjectId !== adaptation.id || panel.revision !== input.expectedRevision || panel.status === 'locked' || page.status === 'locked') throw new Error('[comic] 格不存在、越界、已变化或已锁定')
     const siblings = await db.comicPanels.where('pageId').equals(page.id!).sortBy('order')
@@ -259,10 +286,10 @@ export async function splitComicPanelV1(input: { scope: WorkspaceScope; panelId:
   })
 }
 
-export async function mergeComicPanelsV1(input: { scope: WorkspaceScope; firstPanelId: number; secondPanelId: number; expectedFirstRevision: number; expectedSecondRevision: number }): Promise<ComicPanel> {
+export async function mergeComicPanelsV1(input: { scope: WorkspaceScope; firstPanelId: number; secondPanelId: number; expectedFirstRevision: number; expectedSecondRevision: number }, commit?: ComicEditorCommitV1): Promise<ComicPanel> {
   const { scope, adaptation } = await requireComic(input.scope, true)
   const deps = await dependencies(adaptation)
-  return db.transaction('rw', db.comicPages, db.comicPanels, db.comicMediaAssets, async () => {
+  return commitComicEditorChange([db.comicPages, db.comicPanels, db.comicMediaAssets], commit, async () => {
     const [first, second] = await Promise.all([db.comicPanels.get(input.firstPanelId), db.comicPanels.get(input.secondPanelId)])
     const page = first ? await db.comicPages.get(first.pageId) : null
     if (!first || !second || !page || first.pageId !== second.pageId || first.workId !== scope.workId || page.adaptationProjectId !== adaptation.id || first.revision !== input.expectedFirstRevision || second.revision !== input.expectedSecondRevision || first.status === 'locked' || second.status === 'locked' || page.status === 'locked') throw new Error('[comic] 待合并格不存在、越界、已变化或已锁定')
@@ -285,10 +312,10 @@ export async function mergeComicPanelsV1(input: { scope: WorkspaceScope; firstPa
   })
 }
 
-export async function moveComicPanelV1(input: { scope: WorkspaceScope; panelId: number; targetPageId: number; targetOrder: number; targetFrame: ComicPanel['frame']; expectedRevision: number }): Promise<ComicPanel> {
+export async function moveComicPanelV1(input: { scope: WorkspaceScope; panelId: number; targetPageId: number; targetOrder: number; targetFrame: ComicPanel['frame']; expectedRevision: number }, commit?: ComicEditorCommitV1): Promise<ComicPanel> {
   const { scope, adaptation } = await requireComic(input.scope, true)
   const deps = await dependencies(adaptation)
-  return db.transaction('rw', db.comicPages, db.comicPanels, async () => {
+  return commitComicEditorChange([db.comicPages, db.comicPanels], commit, async () => {
     const panel = await db.comicPanels.get(input.panelId)
     const [sourcePage, targetPage] = await Promise.all([panel ? db.comicPages.get(panel.pageId) : null, db.comicPages.get(input.targetPageId)])
     if (!panel || !sourcePage || !targetPage || panel.workId !== scope.workId || sourcePage.adaptationProjectId !== adaptation.id || targetPage.adaptationProjectId !== adaptation.id || panel.revision !== input.expectedRevision || panel.status === 'locked' || sourcePage.status === 'locked' || targetPage.status === 'locked') throw new Error('[comic] 跨页移动目标不存在、越界、已变化或已锁定')
@@ -467,9 +494,9 @@ export async function deleteComicVisualSubject(input: { scope: WorkspaceScope; s
   }
 }
 
-export async function deleteComicPage(input: { scope: WorkspaceScope; pageId: number }): Promise<void> {
+export async function deleteComicPage(input: { scope: WorkspaceScope; pageId: number }, commit?: ComicEditorCommitV1): Promise<void> {
   const { scope, adaptation } = await requireComic(input.scope, true)
-  const blobObjectIds = await db.transaction('rw', db.comicPages, db.comicPanels, db.comicMediaAssets, async () => {
+  const blobObjectIds = await commitComicEditorChange([db.comicPages, db.comicPanels, db.comicMediaAssets], commit, async () => {
     const page = await db.comicPages.get(input.pageId)
     if (!page || page.workId !== scope.workId || page.adaptationProjectId !== adaptation.id) throw new Error('[comic] 页面不存在或越界')
     if (page.status === 'locked') throw new Error('[comic] 锁定页面必须先解锁')

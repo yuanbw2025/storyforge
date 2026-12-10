@@ -1,4 +1,4 @@
-import {readComicAuthorDraft,saveComicAuthorDraft} from '../../lib/comic/authoring';
+import {comicPageSummaryDraftKeyV1,comicPanelDraftKeyV1,readComicAuthorDraft,saveComicAuthorDraft} from '../../lib/comic/authoring';
 import {queueCandidateDraftV1,flushCandidateDraftsV1} from '../../lib/agent/candidate-draft-coordinator';
 import {registerPendingDraftFlusherV1} from '../../lib/authoring/pending-edit-coordinator';
 import ComicReleaseHistory from './ComicReleaseHistory';
@@ -40,8 +40,7 @@ import {
 import { reopenAdaptationProductionV1 } from "../../lib/adaptation/completion";
 import {
   applyComicPageTemplateV1,
-  comicPanelFramesV1,
-  createComicPage,
+  createManualComicPageV1,
   deleteComicPage,
   listComicPages,
   listComicVisualSubjects,
@@ -138,6 +137,7 @@ export default function ComicStudio({ scope, page }: Props) {
   const [selectedPageId, setSelectedPageId] = useState<number | null>(null);
   const [selectedPanelId, setSelectedPanelId] = useState<number | null>(null);
   const [editingPanel, setEditingPanel] = useState<ComicPanel | null>(null);
+  const [pageSummaryDraft, setPageSummaryDraft] = useState<{ key: string; text: string } | null>(null);
   const [selectedSubjectId, setSelectedSubjectId] = useState<number | null>(
     null,
   );
@@ -260,6 +260,16 @@ export default function ComicStudio({ scope, page }: Props) {
     () => groups.find((group) => group.page.id === selectedPageId) ?? null,
     [groups, selectedPageId],
   );
+  const pageDraftKey = currentGroup ? comicPageSummaryDraftKeyV1(currentGroup.page) : null;
+  const pageSummary = pageDraftKey && pageSummaryDraft?.key === pageDraftKey ? pageSummaryDraft.text : (currentGroup?.page.summary ?? "");
+  useEffect(() => {
+    if (!pageDraftKey) return;
+    let active = true;
+    void readComicAuthorDraft(scope, pageDraftKey).then(text => {
+      if (active && text !== null) setPageSummaryDraft(current => current?.key === pageDraftKey ? current : { key: pageDraftKey, text });
+    }).catch(cause => { if (active) setError(String(cause)); });
+    return () => { active = false; };
+  }, [scope, pageDraftKey]);
   useEffect(() => {
     if (!currentGroup) {
       setSelectedPanelId(null);
@@ -277,15 +287,21 @@ export default function ComicStudio({ scope, page }: Props) {
       currentGroup?.panels.find((row) => row.id === selectedPanelId) ?? null;
     let cancelled=false;
     setEditingPanel(panel ? structuredClone(panel) : null);
-    if(panel)void readComicAuthorDraft(scope,`panel:${panel.id}:r${panel.revision}`).then(text=>{if(!cancelled&&text)setEditingPanel(JSON.parse(text))}).catch(c=>setError(String(c)));
+    if(panel)void readComicAuthorDraft(scope,comicPanelDraftKeyV1(panel)).then(text=>{if(!cancelled&&text)setEditingPanel(JSON.parse(text))}).catch(c=>setError(String(c)));
     return ()=>{cancelled=true};
   }, [currentGroup, selectedPanelId,scope]);
   const draftPrefix=`comic:${scope.workId}:`;
   useEffect(()=>registerPendingDraftFlusherV1(()=>flushCandidateDraftsV1(draftPrefix)),[draftPrefix]);
+  const editPageSummary = (text: string) => {
+    if (!pageDraftKey) return;
+    setPageSummaryDraft({ key: pageDraftKey, text });
+    queueCandidateDraftV1({ key: draftPrefix + pageDraftKey, draft: text, debounceMs: 250,
+      persist: value => saveComicAuthorDraft(scope, pageDraftKey, value), onError: cause => setError(cause.message) });
+  };
   const updatePanelDraft: typeof setEditingPanel = nextValue => {
     const next=typeof nextValue==='function'?nextValue(editingPanel):nextValue;
     setEditingPanel(next);
-    if(next) { const key=`panel:${next.id}:r${next.revision}`;queueCandidateDraftV1({key:draftPrefix+key,draft:JSON.stringify(next),debounceMs:200,persist:text=>saveComicAuthorDraft(scope,key,text),onError:c=>setError(c.message)}); }
+    if(next) { const key=comicPanelDraftKeyV1(next);queueCandidateDraftV1({key:draftPrefix+key,draft:JSON.stringify(next),debounceMs:200,persist:text=>saveComicAuthorDraft(scope,key,text),onError:c=>setError(c.message)}); }
   };
   useEffect(() => {
     const subject = subjects.find((row) => row.id === selectedSubjectId);
@@ -452,30 +468,16 @@ export default function ComicStudio({ scope, page }: Props) {
       setError("缺少可用来源单元。");
       return;
     }
-    const frames = comicPanelFramesV1(newPanelCount);
     void act(
       () =>
-        createComicPage(scope, {
+        createManualComicPageV1(scope, {
           chapterNumber: Math.min(
             adaptation.targetSpec.chapterCount,
             currentGroup?.page.chapterNumber ?? 1,
           ),
           summary: "新页面：建立节奏、动作与翻页点。",
-          panels: frames.map((frame, index) => ({
-            frame,
-            shot: {
-              size: index === 0 ? "wide" : "medium",
-              angle: "eye-level",
-              movement: "static",
-              composition: "",
-            },
-            action: `格 ${index + 1} 的可见动作。`,
-            visualPrompt: "",
-            negativePrompt: "text, letters, speech bubbles, watermark",
-            continuityRefs: [],
-            lettering: [],
-            sourceUnitIds: [unit.id!],
-          })),
+          panelCount: newPanelCount,
+          sourceUnitId: unit.id!,
         }),
       "已创建页面",
     );
@@ -881,7 +883,7 @@ export default function ComicStudio({ scope, page }: Props) {
                   <strong>
                     第 {group.page.chapterNumber} 章 · {group.panels.length} 格
                   </strong>
-                  <small>{group.page.summary || "未写页面摘要"}</small>
+                  <small>{(group.page.id === currentGroup?.page.id ? pageSummary : group.page.summary) || "未写页面摘要"}</small>
                   <em>{group.panels.filter(panel => !!panel.selectedMediaAssetKey).length}/{group.panels.length} 已选片</em>
                 </div>
                 {group.page.status === "locked" && <Lock />}
@@ -906,22 +908,8 @@ export default function ComicStudio({ scope, page }: Props) {
                 <div className="comic-page-controls">
                   <input
                     aria-label="页面摘要"
-                    value={currentGroup.page.summary}
-                    onChange={(event) =>
-                      setGroups((rows) =>
-                        rows.map((group) =>
-                          group.page.id === currentGroup.page.id
-                            ? {
-                                ...group,
-                                page: {
-                                  ...group.page,
-                                  summary: event.target.value,
-                                },
-                              }
-                            : group,
-                        ),
-                      )
-                    }
+                    value={pageSummary}
+                    onChange={(event) => editPageSummary(event.target.value)}
                   />
                   <select
                     value={currentGroup.page.status}
@@ -944,14 +932,15 @@ export default function ComicStudio({ scope, page }: Props) {
                   </select>
                   <button
                     onClick={() =>
-                      void act(() =>
-                        updateComicPage({
+                      void act(async () => {
+                        await flushPendingEditsV1();
+                        return updateComicPage({
                           scope,
                           pageId: currentGroup.page.id!,
                           expectedRevision: currentGroup.page.revision,
-                          patch: { summary: currentGroup.page.summary },
-                        }),
-                      )
+                          patch: { summary: pageSummary },
+                        });
+                      })
                     }
                   >
                     <Save />

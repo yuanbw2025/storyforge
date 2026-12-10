@@ -3,6 +3,7 @@ import type { CharacterRoleWeight } from './character'
 import type { AuthoringCandidate } from '../node-authoring/contracts'
 import type { ScreenplaySceneStatus } from './screenplay'
 import type { AdaptationPlanningStageV1 } from './adaptation'
+import type { ComicEditorChangeV1, ComicPageStatus, ComicPanelStatus } from './comic'
 
 export interface SnapshotAuthorEditReceiptV1 {
   characterDrivenChange?: { action: 'create' | 'copy' | 'rename' | 'set-active' | 'set-note' | 'add-character' | 'fill-arc'
@@ -112,6 +113,10 @@ export interface SnapshotAuthorEditReceiptV1 {
   comicMedia?: { assetKey: string; contentHash: string; target: { kind: 'panel' | 'subject'; id: number; revision: number };
     action: 'upload' | 'select' }
   comicRelease?: { releaseId: number; previewHash: string; releaseHash: string }
+  comicEditorChange?: { adaptationId: number; adaptationRevision: number; kind: ComicEditorChangeV1['kind'];
+    pages: { pageId: number; key: string; chapterNumber: number; order: number; revision: number; status: ComicPageStatus }[];
+    panels: { panelId: number; pageId: number; key: string; revision: number; order: number; status: ComicPanelStatus; letteringCount: number }[];
+    deletedPageIds: number[]; deletedPanelIds: number[]; deletedAssetKeys: string[] }
   screenplayStart?: { adaptationId: number; revision: number; manifestHash: string }
   screenplaySceneStatus?: { sceneId: number; revision: number; status: 'reviewed' | 'locked' | 'draft' }
   screenplaySceneEdit?: { adaptationId: number; kind: 'create-from-card' | 'save' | 'duplicate' | 'split' | 'merge' | 'reorder' | 'delete';
@@ -123,6 +128,8 @@ export interface SnapshotAuthorEditReceiptV1 {
     releases: { releaseId: number; version: number; label: string; releaseHash: string }[] }
   adaptationPlanning?: { adaptationId: number; adaptationRevision: number; medium: 'screenplay' | 'comic';
     stage: AdaptationPlanningStageV1; manifestHash: string; valueHash: string; recordIds: number[] }
+  adaptationDismissal?: { adaptationId: number; medium: 'screenplay' | 'comic'; issueId: number;
+    issueKey: string; issueHash: string; status: 'dismissed'; reasonHash: string | null }
   motionDramaEpisode?: { productionId: number; episodeNumber: number; revision: number }
   motionDramaPack?: { packId: number; episodeNumber: number; contentHash: string }
   motionDramaRelease?: { releaseId: number; previewHash: string; releaseHash: string }
