@@ -1563,10 +1563,17 @@ export interface McpToolArguments {
   storyforge_product_production_blocker_options: { productionId: number; buildId: number }
   storyforge_product_production_repair_candidates: McpToolArguments['storyforge_product_production_blocker_options'] & {
     blockerHash: string; section: string; page?: number }
+  storyforge_ttrpg_production_original_options: { productionId: number; buildId: number }
+  storyforge_ttrpg_production_original_retain: RequestKey & McpToolArguments['storyforge_ttrpg_production_original_options'] & { recoveryHash: string }
+  storyforge_ttrpg_production_original_book: McpToolArguments['storyforge_ttrpg_production_original_retain'] & {
+    captureRunId: number; captureReceiptHash: string; disposition: 'use-native-token-usage' | 'charge-reservation-upper-bound' }
+  storyforge_ttrpg_production_original_read: McpToolArguments['storyforge_ttrpg_production_original_retain'] & {
+    captureRunId: number; captureReceiptHash: string; view: 'raw-response' | 'author-draft' }
   storyforge_product_production_resolve_blocker: RequestKey & McpToolArguments['storyforge_product_production_blocker_options'] & {
     blockerHash: string; note?: string; accounting?: 'confirmed-not-charged' | 'charge-reservation-upper-bound';
     change: { kind: 'retry' } | { kind: 'change-capability' } | { kind: 'author-edit'; authorDraftJson: string;
-      candidates?: { section: string; page: number; contextSelectionHash: string } } }
+      candidates?: { section: string; page: number; contextSelectionHash: string };
+      originalResponse?: { captureRunId: number; captureReceiptHash: string } } }
   storyforge_product_release_list: { productType?: ProductType; beforeReleaseId?: number }
   storyforge_product_release_export: RequestKey & Release
   storyforge_world_map_get: { worldNodeId?: number; afterNodeId?: number }

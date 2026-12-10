@@ -13,6 +13,7 @@ import { QUEST_FINALIZE_REPAIR_SECTIONS_V1 } from '../open-world/quest-finalize-
 import { SCENE_SCRIPTS_REPAIR_SECTIONS_V1 } from '../open-world/scene-scripts-production'
 import { parseProductProductionCommandV1 } from '../product-production/contracts'
 import { hashProductProductionValueV2 } from '../product-production/hash'
+import { prepareProductProductionOriginalAuthorSourceV1 } from '../product-production/original-response-author-source'
 import { inspectProductProductionBuildRecoveryPolicyV1, readProductProductionRecoveryTaskKeyV1 } from '../product-production/recovery-policy'
 import { productProductionFailureNeedsProviderAccountingV1, type ProductProductionTaskUsageV1 } from '../product-production/scheduler'
 import { canRetryProductProductionBlockerV1, prepareProductProductionBlockerResolutionV1,
@@ -117,6 +118,7 @@ export async function previewMcpProductionBlocker(owner: Owner, input: Resolve) 
   const { details, summary, repairTask } = await readBlocker(owner, input)
   if (summary.blockerHash !== input.blockerHash) throw changed()
   const { change } = input
+  const originalResponse = change.kind === 'author-edit' ? change.originalResponse : undefined
   let draft: string | undefined
   if (change.kind === 'author-edit') {
     let raw: Record<string, unknown>
@@ -133,16 +135,24 @@ export async function previewMcpProductionBlocker(owner: Owner, input: Resolve) 
     draft = JSON.stringify(raw)
   }
   const native = { scope: owner.scope, details, repairNote: input.note, authorDraftJson: draft,
-    afterCapabilityChange: change.kind === 'change-capability', unknownResultDisposition: input.accounting }
+    afterCapabilityChange: change.kind === 'change-capability', unknownResultDisposition: input.accounting, originalResponseSource: originalResponse }
+  let originalResponseHash: string | undefined
   try {
     const prepared = prepareProductProductionBlockerResolutionV1(native)
-    parseProductProductionCommandV1({ type: 'resolve-blocker', commandId: 'mcp-review',
-      expectedStateRevision: details.production.stateRevision, ...prepared })
+    const proposed = { type: 'resolve-blocker' as const, commandId: 'mcp-review', expectedStateRevision: details.production.stateRevision, ...prepared }
+    parseProductProductionCommandV1(proposed)
+    if (originalResponse) {
+      const source = await prepareProductProductionOriginalAuthorSourceV1({ scope: owner.scope, productionId: input.productionId,
+        command: proposed, payloadHash: await hashProductProductionValueV2(proposed), now: Date.now() })
+      if (!source) throw changed()
+      originalResponseHash = source.source.captured.rawResponseHash
+    }
   } catch {
     throw changed('The requested revision, retry or provider accounting is unavailable for this native blocked task.')
   }
   return { native, review: { ...summary, action: change.kind, note: input.note ?? null, draft: draft ?? null,
-    disposition: input.accounting ?? null } }
+    accounting: originalResponse ? null : summary.accounting, disposition: input.accounting ?? null,
+    originalResponse: originalResponse && originalResponseHash ? { ...originalResponse, rawResponseHash: originalResponseHash } : undefined } }
 }
 
 export async function recoverMcpProductionBlocker(owner: Owner, input: Options, operationId: string): Promise<McpResult | undefined> {
@@ -151,14 +161,16 @@ export async function recoverMcpProductionBlocker(owner: Owner, input: Options, 
   const build = await db.productBuilds.get(input.buildId)
   if (!build || build.productionId !== input.productionId || !await assertRecordInScope(owner.scope, 'productBuilds', build, { owner: 'work' })) return undefined
   const result = JSON.parse(native.command.resultJson) as {
-    buildNumber?: number; blockerKey?: string; action?: string; controlEpoch?: number; unknownResultAccounting?: unknown
+    buildNumber?: number; blockerKey?: string; action?: string; controlEpoch?: number; unknownResultAccounting?: unknown;
+    originalResponseAuthorSourceHash?: string
   }
   if (native.command.status === 'failed')
     return { state: 'conflict', operationId, result: { nativeCommandId: native.command.commandId, errorCode: native.command.errorCode } }
   if (result.buildNumber !== build.buildNumber || !result.blockerKey || !result.action || typeof result.controlEpoch !== 'number') return undefined
   return { state: 'committed', operationId, result: { productionId: input.productionId, buildId: input.buildId, nativeCommandId: native.command.commandId,
     buildNumber: result.buildNumber, taskKey: result.blockerKey, action: result.action, controlEpoch: result.controlEpoch,
-    accounting: result.unknownResultAccounting ?? null } }
+    accounting: result.unknownResultAccounting ?? null,
+    originalResponseAuthorSourceHash: result.originalResponseAuthorSourceHash ?? null } }
 }
 
 export async function resolveMcpProductionBlocker(owner: Owner, auth: McpAuthorization, input: Resolve, operationId: string) {

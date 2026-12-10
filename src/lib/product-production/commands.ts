@@ -1194,6 +1194,9 @@ async function applyCommand(input: {
     const prepared = input.preparedOriginalResponseBooking
     if (!prepared || production.productType !== 'ttrpg') reject('invalid-state-transition', '缺少准确原回答的受核对记账准备')
     const build = await currentBuild(production)
+    if (input.approvedBlockerBuild && canonicalProductProductionJsonV2(build) !== canonicalProductProductionJsonV2(input.approvedBlockerBuild)) {
+      reject('production-state-conflict', '已审阅的失败任务或原请求证据已变化，请重新核对')
+    }
     try { await assertProductProductionOriginalBookingCurrentV1(prepared, production, build) }
     catch { reject('production-state-conflict', '原回答、费用或作品状态已经变化，请重新核对') }
     if (!prepared.alreadyBooked) {
