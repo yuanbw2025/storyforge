@@ -26801,6 +26801,16 @@ test('MCP creates and separately adopts the exact native open-table AI KP narrat
     }, fixture.sessionId)
     expect(actual).toMatchObject({ openRun: { narrations: [{ candidateHash: candidate.candidateHash, requestKey: nativeRequestKey,
       narration: { paragraphs: [{ text: paragraph }] } }] } })
+    const originArgs = { ...await target(), role: 'player', runId, nativeRequestKey, rawResponseHash: createHash('sha256').update(original).digest('hex') }
+    const wrongOrigin = await invoke(client, 'ttrpg_open_kp_response_read', { ...originArgs, requestKey: 'reject-wrong-kp-response-hash', rawResponseHash: '0'.repeat(64) })
+    expect(wrongOrigin.state).toBe('conflict')
+    const originalRead = await invoke(client, 'ttrpg_open_kp_response_read', { ...originArgs, requestKey: 'disclose-approved-original-kp-response' })
+    expect(originalRead.state, JSON.stringify(originalRead)).toBe('awaiting_author')
+    await expect(dialog).toContainText(paragraph)
+    await confirm()
+    const origin = await waitForOperation(client, originalRead.operationId!, 'completed')
+    expect(origin.result).toMatchObject({ rawResponseHash: originArgs.rawResponseHash, executable: false })
+    expect((await readMcpAttachment(client, origin.result?.attachment as McpTestAttachment)).toString('utf8')).toBe(original)
     expect(sends).toBe(1)
   } finally { await client.close() }
 })

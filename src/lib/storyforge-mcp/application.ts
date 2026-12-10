@@ -5,7 +5,7 @@ import type { McpClientUpdateReview } from './client-update'
 import type { PreparedMcpLiveChapterEditor } from './live-chapter-editor'
 import { allowsMcpWorkshopTools, isMcpWorkshopToolName, parseMcpWorkshopToolArgs } from '../../../scripts/storyforge-mcp/workshop-tools.mjs'
 import { useAIConfigStore } from '../../stores/ai-config'
-import { hashCanonicalValue } from '../agent/run/hash'
+import { canonicalStringify, hashCanonicalValue } from '../agent/run/hash'
 import { createPortableResourceUidV1 } from '../context-gateway/resource-uid'
 import { createProjectJSONBlob } from '../export/json-file'
 import { generateWorkCode, generateWorkspaceUid } from '../memory/identity'
@@ -7433,6 +7433,12 @@ export class McpApplication {
       pending.target = review.title
       pending.ttrpgOpen = review
     }
+    if (command.name === 'storyforge_ttrpg_open_kp_response_read') {
+      const { readMcpTtrpgKpOriginal } = await import('./ttrpg-open')
+      const { review } = await readMcpTtrpgKpOriginal(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = review.title
+      pending.ttrpgOpen = review
+    }
     if (command.name === 'storyforge_ttrpg_open_finish_turn') {
       const { previewMcpTtrpgFinishTurn } = await import('./ttrpg-open')
       const { review } = await previewMcpTtrpgFinishTurn(await readAuthorizedWorkspace(this.auth), command.args)
@@ -11799,6 +11805,16 @@ export class McpApplication {
       return command.name === 'storyforge_ttrpg_open_kp_generate'
         ? generateMcpTtrpgKp(owner, this.auth, command.args, pending.ttrpgOpen, pending.model, bind)
         : adoptMcpTtrpgKp(owner, this.auth, command.args, pending.ttrpgOpen, bind)
+    }
+    if (command.name === 'storyforge_ttrpg_open_kp_response_read') {
+      const { readMcpTtrpgKpOriginal } = await import('./ttrpg-open')
+      const { report, review, text } = await readMcpTtrpgKpOriginal(owner, command.args)
+      if (!pending.ttrpgOpen || canonicalStringify(review) !== canonicalStringify(pending.ttrpgOpen))
+        throw new McpActionError('conflict', 'The selected tabletop response changed after author review.')
+      await readAuthorizedWorkspace(this.auth)
+      const blob = new Blob([text], { type: 'text/plain' })
+      return { state: 'completed', result: { ...report,
+        attachment: await this.attachments.add(blob, `storyforge-tabletop-kp-${report.runId}.txt`, this.auth.signal, report.rawResponseHash) } }
     }
     if (command.name === 'storyforge_ttrpg_open_finish_turn') {
       const { finishMcpTtrpgTurn } = await import('./ttrpg-open')

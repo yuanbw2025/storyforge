@@ -1135,7 +1135,7 @@ export async function stopTtrpgOpenTableHostingV1(input: TtrpgOpenTableInputV1 &
 }
 
 /** Explicit owner-only archive read, without executing a historical candidate. */
-export async function readTtrpgOpenTableHistoricalResponseV1(input: TtrpgOpenTableInputV1 & { runId: number; requestKey: string }) {
+export async function readTtrpgOpenTableHistoricalResponseV1(input: Parameters<typeof readTtrpgOpenHistoricalResponseV1>[0]) {
   return readTtrpgOpenHistoricalResponseV1(input)
 }
 

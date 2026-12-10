@@ -10,7 +10,7 @@ import {
   previewTtrpgOpenTableHumanNarrationV1, readTtrpgOpenTableHumanNarrationReceiptV1, recordTtrpgOpenTableHumanNarrationV1,
   readTtrpgOpenTableMessageReceiptV1, readTtrpgOpenTableRiskDecisionV1, readTtrpgOpenTableSettlementV1, readTtrpgOpenTableV1,
   readTtrpgOpenManualResumeV1, readTtrpgOpenTableStartV1, resumeTtrpgOpenManualActionV1, resumeTtrpgOpenTableV1, sendTtrpgOpenTableMessageV1, startTtrpgOpenTableV1,
-  acceptTtrpgOpenTableCandidateV1, readTtrpgOpenTableKpReceiptV1, requestTtrpgOpenTableCandidateV1,
+  acceptTtrpgOpenTableCandidateV1, readTtrpgOpenTableHistoricalResponseV1, readTtrpgOpenTableKpReceiptV1, requestTtrpgOpenTableCandidateV1,
 } from '../ttrpg/open-table-service'
 import { TtrpgOpenReadConflictV1 } from '../ttrpg/open-read-conflict'
 import { readTtrpgOpenPreviewEnabledV1 } from '../ttrpg/open-preview-preferences'
@@ -35,6 +35,7 @@ type Settle = McpToolArguments['storyforge_ttrpg_open_settle']
 type Narrate = McpToolArguments['storyforge_ttrpg_open_host_narrate']
 type KpGenerate = McpToolArguments['storyforge_ttrpg_open_kp_generate']
 type KpAdopt = McpToolArguments['storyforge_ttrpg_open_kp_adopt']
+type KpResponse = McpToolArguments['storyforge_ttrpg_open_kp_response_read']
 type Finish = McpToolArguments['storyforge_ttrpg_open_finish_turn']
 type Safety = McpToolArguments['storyforge_ttrpg_open_safety_change']
 type RiskIdentity = Pick<RiskDecision, 'operationKey' | 'actorKey' | 'riskHash' | 'decision'>
@@ -47,7 +48,7 @@ export type TtrpgOpenReview = {
   name: string
   viewerKey: string
   baseSequence: number
-  part: 'table' | 'claim-seat' | 'start' | 'discussion' | 'send' | 'manual-catalog' | 'manual-propose' | 'manual-resume' | 'risk-decision' | 'settle' | 'host-narration' | 'kp-generate' | 'kp-adopt' | 'finish-turn' | 'safety'
+  part: 'table' | 'claim-seat' | 'start' | 'discussion' | 'send' | 'manual-catalog' | 'manual-propose' | 'manual-resume' | 'risk-decision' | 'settle' | 'host-narration' | 'kp-generate' | 'kp-adopt' | 'kp-response' | 'finish-turn' | 'safety'
   count?: number
   text?: string
   audience?: string
@@ -63,7 +64,7 @@ export type TtrpgOpenReview = {
   pendingOpenings?: number
   openingResume?: boolean
   humanSeatRevisions?: Awaited<ReturnType<typeof readTtrpgOpenTableStartV1>>['humanSeatRevisions']
-  kp?: { operationKey: string; maximumCostUsd?: number; candidateHash?: string }
+  kp?: { operationKey: string; maximumCostUsd?: number; candidateHash?: string; rawResponseHash?: string }
 }
 
 export type McpTtrpgKpOperation = { runId: number; requestKey: string; operationKey: string; frozenPlanHash: string; adoptingHash?: string }
@@ -235,6 +236,17 @@ export async function previewMcpTtrpgKpAdopt(owner: Owner, input: KpAdopt) {
   const review: TtrpgOpenReview = { ...base, part: 'kp-adopt', text: candidate.narration.paragraphs.map(row => row.text).join('\n\n'),
     kp: { operationKey: input.operationKey, candidateHash: input.candidateHash } }
   return { nativeInput, review }
+}
+
+export async function readMcpTtrpgKpOriginal(owner: Owner, input: KpResponse) {
+  const { lobby, seat, nativeInput } = await readSeat(owner, input)
+  const { operationKey, frozenPlanHash, rawResponseHash } = input
+  const { text, ...proof } = await nativeRead(() => readTtrpgOpenTableHistoricalResponseV1({ ...nativeInput, runId: input.runId,
+    requestKey: input.nativeRequestKey, expectedNarration: { operationKey, frozenPlanHash, rawResponseHash } }))
+  await assertOpenViewCurrent(input, lobby.baseSequence)
+  const review: TtrpgOpenReview = { title: lobby.title, role: seat.role, name: seat.name, viewerKey: seat.viewerKey,
+    baseSequence: input.baseSequence, part: 'kp-response', kp: { operationKey, rawResponseHash }, text }
+  return { report: { ...proof, operationKey, frozenPlanHash, sessionId: input.sessionId, runId: input.runId }, review, text }
 }
 
 export async function recoverMcpTtrpgKp(owner: Owner, sessionId: number, viewerKey: string, binding: McpTtrpgKpOperation): Promise<McpResult | undefined> {
