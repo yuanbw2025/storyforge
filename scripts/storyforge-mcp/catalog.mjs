@@ -414,6 +414,10 @@ const characterLifecycleSource = { characterId: id, worldGroupId: id.optional(),
 const characterLifecycleRun = { runId: id, expectedLastSequence: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER) }
 const characterLifecycleCandidate = { requestKey, ...characterLifecycleRun, candidateHash: hash }
 const openWorldActionKey = z.string().min(1).max(200)
+const openWorldPresentationTarget = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('expression'), commandId: openWorldActionKey, receiptHash: hash }),
+  z.strictObject({ kind: z.literal('quest-packaging'), questInstanceKey: openWorldActionKey, sourceContentHash: hash }),
+])
 const openWorldActionTarget = { actionKey: openWorldActionKey, targetKey: openWorldActionKey.nullable() }
 const avgRuntimeAction = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('reach-beat'), beatKey: z.string().min(1).max(200) }),
@@ -3257,6 +3261,17 @@ const registry = Object.freeze({
   storyforge_open_world_player_action: tool(author, 'Perform an available native text open world action',
     'Confirm an option offered by the selected player screen. Requires the exact frozen source and save head. StoryForge rules settle the action and return its player-visible receipt.',
     { requestKey, sessionId: id, ...runtimeSaveHead, runtimeSourceHash: hash, action: openWorldRuntimeAction }),
+  storyforge_open_world_player_model_status: tool(workspace, 'Read a native open world save’s model actions and recent runs',
+    'Read the native player’s runtime AI status, the latest player outcome, and the visible quest templates eligible for presentation.',
+    { sessionId: id, runId: id.optional() }, { readOnlyHint: true }),
+  storyforge_open_world_player_model_start: tool(author, 'Generate a native open world result expression or quest presentation',
+    'Ask the author to approve the exact save head, current model and verified command receipt or quest slot. The stored presentation cannot change game rules or state.',
+    { requestKey, sessionId: id, ...runtimeSaveHead, runtimeSourceHash: hash, target: openWorldPresentationTarget }, { openWorldHint: true }),
+  storyforge_open_world_player_model_read: tool(workspace, 'Disclose a native open world model presentation or original reply',
+    'Ask the author to disclose the exact stored presentation or model reply identified by the selected run and hash.',
+    { requestKey, sessionId: id, runId: id, artifact: z.discriminatedUnion('kind', [
+      z.strictObject({ kind: z.literal('presentation'), candidateHash: hash }), z.strictObject({ kind: z.literal('original'), contentHash: hash }),
+    ]) }, { readOnlyHint: true }),
   storyforge_open_world_player_saves: tool(workspace, 'Read the native text open world save center',
     'Read formal save groups, frozen versions, branch relationships and checkpoint health in the selected player scope.',
     { sessionId: id }, { readOnlyHint: true }),

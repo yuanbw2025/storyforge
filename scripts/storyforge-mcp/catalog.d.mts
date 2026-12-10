@@ -1185,6 +1185,12 @@ export interface McpToolArguments {
     { surface: 'map' | 'quests' | 'inventory' | 'combat'; actionKey: string; targetKey: string | null } |
     { surface: 'economy'; kind: 'craft'; actionKey: string; targetKey: string; quantity: number } |
     { surface: 'economy'; kind: 'buy' | 'sell'; actionKey: string; targetKey: string; itemKey: string; quantity: number } }
+  storyforge_open_world_player_model_status: { sessionId: number; runId?: number }
+  storyforge_open_world_player_model_start: RequestKey & RuntimeSaveHead & { sessionId: number; runtimeSourceHash: string;
+    target: { kind: 'expression'; commandId: string; receiptHash: string }
+      | { kind: 'quest-packaging'; questInstanceKey: string; sourceContentHash: string } }
+  storyforge_open_world_player_model_read: RequestKey & { sessionId: number; runId: number;
+    artifact: { kind: 'presentation'; candidateHash: string } | { kind: 'original'; contentHash: string } }
   storyforge_open_world_player_saves: { sessionId: number }
   storyforge_open_world_player_checkpoint_list: CheckpointList
   storyforge_open_world_player_checkpoint_inspect: { sessionId: number; checkpointId: number }

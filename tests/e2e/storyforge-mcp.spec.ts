@@ -1386,6 +1386,128 @@ test('MCP reads the formal open world player and executes scoped native moves an
   } finally { await legacy.close() }
 })
 
+test('MCP generates and reads native open world model presentations without applying a game action', async ({ page }) => {
+  test.setTimeout(120_000)
+  const baseUrl = 'http://localhost:1234/v1'
+  const model = 'storyforge-open-world-runtime-fixture'
+  const responseBodies: string[] = []
+  const description = '港边的交谈在潮声中告一段落。'
+  const questTitle = '雾港的一份临时委托'
+  await page.addInitScript(({ model, baseUrl }) => {
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'ollama', apiKey: '', model, baseUrl, temperature: 0, maxTokens: 0 }))
+  }, { model, baseUrl })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'ollama', baseUrl, model }, 64_000)
+  await page.route(baseUrl + '/chat/completions', async route => {
+    const request = route.request().postDataJSON() as { model: string; messages: { content: string }[] }
+    expect(request.model).toBe(model)
+    const prompt = request.messages.map(message => message.content).join('\n')
+    const line = (marker: string) => prompt.split('\n').find(current => current.startsWith(marker))!.slice(marker.length)
+    let result: Record<string, unknown>
+    if (prompt.includes('【唯一正式终态回执】')) {
+      const receipt = JSON.parse(line('【唯一正式终态回执】')) as import('../../src/lib/types').TextOpenWorldFeedbackReceiptV1
+      expect(receipt.actionKey).toBe('action.talk-caretaker')
+      result = { kind: line('【代码确定类型】'), text: description, dialogue: '', evidenceEventSequences: receipt.evidenceEventSequences,
+        assertedReferences: [{ kind: 'action', key: receipt.actionKey }, { kind: 'outcome', key: 'outcome.' + receipt.status }] }
+    } else {
+      expect(line('【代码已选模板】')).toBe('template.supplies')
+      result = { kind: 'region-quest-packaging', templateKey: 'template.supplies', regionKey: line('【代码已选地区】').split('／')[0],
+        title: questTitle, summary: '潮雾压过港边，一桩不起眼的短缺正等着旅人顺手照看。',
+        introText: '海风把零散的请求吹到广场边缘。它不算惊天动地，却足以让一段寻常旅途有了落脚之处。',
+        objectiveText: '留意附近能够缓解短缺的机会，再按任务记录中已经公开的步骤行动。',
+        resolutionText: '事情平息后，港边紧绷的气氛终于松动了一些。',
+        variantFingerprint: line('【必须逐字一致的模板指纹】'), referencedKeys: JSON.parse(line('【必须逐项一致的引用】')) }
+    }
+    const content = JSON.stringify(result, null, 2).replaceAll('\n', '\r\n') + '\r\n'
+    responseBodies.push(content)
+    await route.fulfill({ json: { choices: [{ message: { role: 'assistant', content }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 55, completion_tokens: 32, total_tokens: 87 } } })
+  })
+
+  await openHome(page)
+  const { projectId, sessionId, secondSessionId } = await page.evaluate(async () => {
+    const fixturePath = '/storyforge/tests/helpers/text-open-world-vnext-fixture.ts'
+    const sessionPath = '/storyforge/tests/helpers/text-open-world-product-session.ts'
+    const runtimePath = '/storyforge/src/lib/product/runtime-instances.ts'
+    const { createTextOpenWorldVNextP9Fixture } = await import(fixturePath) as typeof import('../helpers/text-open-world-vnext-fixture')
+    const { createGovernedTextOpenWorldSessionFixtureV1 } = await import(sessionPath) as typeof import('../helpers/text-open-world-product-session')
+    const { createTextOpenWorldInstance } = await import(runtimePath) as typeof import('../../src/lib/product/runtime-instances')
+    const runtime = createTextOpenWorldVNextP9Fixture()
+    const director = runtime.modules.director.payload as { decks: { blankWeight: number; randomEventKeys: string[] }[]; templates: { weight: number }[] }
+    director.decks[0].blankWeight = 0
+    director.decks[0].randomEventKeys = []
+    director.templates[0].weight = 1
+    const save = await createGovernedTextOpenWorldSessionFixtureV1({ name: '原生玩家模型表现', runtimeShape: 'vnext-only', textOpenWorldVNext: runtime })
+    const second = await createTextOpenWorldInstance({ scope: save.scope, productReleaseId: save.release.id!, title: '同作品另一存档' })
+    return { projectId: save.scope.projectId, sessionId: save.session.id!, secondSessionId: second.id! }
+  })
+  await page.goto('./home/settings?project=' + projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  try {
+    const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    const initial = await invoke(client, 'open_world_player_view', { sessionId, view: 'scene' })
+    const { actions } = initial.result?.data as { actions: { actionKey: string; targetKey: string }[] }
+    const talk = actions.find(action => action.actionKey === 'action.talk-caretaker')!
+    const performed = await invoke(client, 'open_world_player_action', { requestKey: 'open-world-model-native-talk', sessionId,
+      runtimeSourceHash: initial.result?.runtimeSourceHash, baseSequence: initial.result?.baseSequence, baseStateHash: initial.result?.baseStateHash,
+      action: { surface: 'scene', actionKey: talk.actionKey, targetKey: talk.targetKey } })
+    expect(performed.state, JSON.stringify(performed)).toBe('awaiting_author')
+    await approve()
+    const actual = await waitForOperation(client, performed.operationId!, 'committed')
+    const status = (runId?: number) => invoke(client, 'open_world_player_model_status', { sessionId, ...(runId && { runId }) })
+    const visible = await status()
+    expect(visible.state, JSON.stringify(visible)).toBe('available')
+    expect(visible.result?.latestOutcome).toMatchObject({ commandId: actual.result!.commandId, receiptHash: actual.result!.receiptHash })
+    const expression = { kind: 'expression', commandId: actual.result!.commandId, receiptHash: actual.result!.receiptHash }
+    const slot = (visible.result?.questSlots as { questInstanceKey: string; sourceContentHash: string; generation: { available: boolean } }[])
+      .find(row => row.generation.available)!
+    expect(slot).toBeTruthy()
+    const quest = { kind: 'quest-packaging', questInstanceKey: slot.questInstanceKey, sourceContentHash: slot.sourceContentHash }
+    const head = { sessionId, runtimeSourceHash: visible.result?.runtimeSourceHash, baseSequence: visible.result?.baseSequence, baseStateHash: visible.result?.baseStateHash }
+    expect((await invoke(client, 'open_world_player_model_start', { ...head, baseSequence: initial.result?.baseSequence,
+      requestKey: 'open-world-model-stale-head', target: expression })).state).toBe('conflict')
+    expect((await invoke(client, 'open_world_player_model_start', { ...head, requestKey: 'open-world-model-mismatched-quest',
+      target: { ...quest, sourceContentHash: 'f'.repeat(64) } })).state).toBe('conflict')
+    const generate = async (target: Record<string, unknown>, requestKey: string) => {
+      const asked = await invoke(client, 'open_world_player_model_start', { ...head, requestKey, target })
+      expect(asked.state, JSON.stringify(asked)).toBe('awaiting_author')
+      await expect(dialog.getByText(new RegExp(model))).toBeVisible()
+      await approve()
+      return waitForOperation(client, asked.operationId!, 'completed', 22_000)
+    }
+    expect(responseBodies).toHaveLength(0)
+    const expressed = await generate(expression, 'open-world-model-express')
+    const packaged = await generate(quest, 'open-world-model-package')
+    const expressRunId = expressed.result!.runId as number
+    const packageRunId = packaged.result!.runId as number
+    expect(expressed.result).toMatchObject({ runId: expressRunId, sessionId, state: 'completed', receiptHash: expect.any(String) })
+    expect(packaged.result).toMatchObject({ runId: packageRunId, sessionId, state: 'completed', receiptHash: expect.any(String) })
+    expect((await invoke(client, 'open_world_player_model_status', { sessionId: secondSessionId, runId: expressRunId })).state).toBe('not_available')
+    const read = async (runId: number, artifact: object, requestKey: string) => {
+      const requested = await invoke(client, 'open_world_player_model_read', { sessionId, runId, artifact, requestKey })
+      expect(requested.state, JSON.stringify(requested)).toBe('awaiting_author')
+      await approve()
+      const disclosed = await waitForOperation(client, requested.operationId!, 'completed')
+      const file = disclosed.result?.attachment as McpTestAttachment
+      const bytes = await readMcpAttachment(client, file)
+      await invoke(client, 'attachment_release', { attachmentId: file.id })
+      return bytes.toString('utf8')
+    }
+    const original = (expressed.result!.originals as { contentHash: string }[])[0]
+    expect(await read(expressRunId, { kind: 'original', contentHash: original.contentHash }, 'open-world-model-original')).toBe(responseBodies[0])
+    expect(JSON.parse(await read(expressRunId, { kind: 'presentation', candidateHash: expressed.result!.candidateHash }, 'open-world-model-expression-text')))
+      .toMatchObject({ commandId: actual.result!.commandId, receiptHash: actual.result!.receiptHash, text: description })
+    expect(JSON.parse(await read(packageRunId, { kind: 'presentation', candidateHash: packaged.result!.candidateHash }, 'open-world-model-quest-text')))
+      .toMatchObject({ questInstanceKey: slot.questInstanceKey, title: questTitle })
+    await simulateMcpReplyLoss(page, expressed.operationId!)
+    await simulateMcpReplyLoss(page, packaged.operationId!)
+    expect((await waitForOperation(client, expressed.operationId!, 'completed')).result).toEqual(expressed.result)
+    expect((await waitForOperation(client, packaged.operationId!, 'completed')).result).toEqual(packaged.result)
+    expect((await status()).result).toMatchObject(head)
+    expect(responseBodies).toHaveLength(2)
+  } finally { await client.close() }
+})
+
 test('MCP migrates an actual open world save into a compatible immutable release branch', async ({ page }) => {
   test.setTimeout(150_000)
   await openHome(page)

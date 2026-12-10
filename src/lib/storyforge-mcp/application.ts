@@ -2203,6 +2203,11 @@ export class McpApplication {
           result = { state: 'available', result: await readMcpOpenWorldPending(owner!, command.args.sessionId) }
           break
         }
+        case 'storyforge_open_world_player_model_status': {
+          const { readMcpOpenWorldPlayerModelStatus } = await import('./open-world-player-model')
+          result = { state: 'available', result: await readMcpOpenWorldPlayerModelStatus(owner!, command.args) }
+          break
+        }
         case 'storyforge_open_world_player_saves': {
           const { listMcpOpenWorldSaves } = await import('./open-world-saves')
           result = { state: 'available', result: await listMcpOpenWorldSaves(owner!, command.args.sessionId) }
@@ -3932,6 +3937,11 @@ export class McpApplication {
       const recover = row.name === 'storyforge_avg_authoring_prototype_route_confirm' ? native.recoverMcpAvgPrototypeRoute : native.recoverMcpAvgPrototypeMedia
       const actual = await recover(await readAuthorizedWorkspace(this.auth), row.nativeProductionId, row.nativeBuildId, row.id)
       if (actual) return { state: 'committed', operationId: row.id, result: actual }
+    }
+    if (row.nativeRuntimeSessionId && row.nativeRunId && row.name === 'storyforge_open_world_player_model_start' &&
+      ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpOpenWorldPlayerModel } = await import('./open-world-player-model')
+      return { ...await recoverMcpOpenWorldPlayerModel(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.nativeRunId), operationId: row.id }
     }
     if (row.nativeRuntimeSessionId && row.name === 'storyforge_open_world_player_action' &&
       ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
@@ -6578,6 +6588,21 @@ export class McpApplication {
       pending.target = current.title
       pending.openWorldPlayer = review
     }
+    if (command.name === 'storyforge_open_world_player_model_start') {
+      const native = await import('./open-world-player-model')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const { runtime, label, digest } = await native.previewMcpOpenWorldPlayerModel(owner, command.args)
+      pending.target = runtime.title
+      pending.model = await captureMcpModel(native.openWorldPlayerModelCategory(command.args.target.kind), owner.scope.projectId)
+      pending.authorText = { field: { label, value: digest } }
+    }
+    if (command.name === 'storyforge_open_world_player_model_read') {
+      const { previewMcpOpenWorldPlayerModelRead } = await import('./open-world-player-model')
+      const { runtime, run, digest, presentation } = await previewMcpOpenWorldPlayerModelRead(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = runtime.title
+      const label = command.args.artifact.kind === 'presentation' ? '读取原生表现' : '读取模型原答'
+      pending.authorText = { field: { label: `${label} · #${run.runId}`, value: digest, proposed: presentation && JSON.stringify(presentation, null, 2) } }
+    }
     if (command.name === 'storyforge_open_world_player_head_repair') {
       const { previewMcpOpenWorldRuntimeHeadRepair } = await import('./open-world-saves')
       const { summary, review } = await previewMcpOpenWorldRuntimeHeadRepair(await readAuthorizedWorkspace(this.auth), command.args)
@@ -7493,7 +7518,7 @@ export class McpApplication {
         command.name === 'storyforge_avg_authoring_assembly_preview_play' || command.name === 'storyforge_avg_authoring_prototype_route_confirm' ||
         command.name === 'storyforge_avg_authoring_prototype_media_verify' ? { nativeBuildId: command.args.buildId } : {}),
       ...(command.name === 'storyforge_avg_authoring_assembly_compile' ? { nativeAvgAssemblyPlanHash: command.args.planHash } : {}),
-      ...(command.name === 'storyforge_open_world_player_action' || command.name === 'storyforge_open_world_player_resume'
+      ...(command.name === 'storyforge_open_world_player_action' || command.name === 'storyforge_open_world_player_resume' || command.name === 'storyforge_open_world_player_model_start'
         || command.name === 'storyforge_avg_player_action' || command.name === 'storyforge_adventure_player_action' || command.name === 'storyforge_town_player_action' || command.name === 'storyforge_chat_player_send'
         || command.name === 'storyforge_open_world_player_checkpoint_save' || command.name === 'storyforge_open_world_player_fork'
         || command.name === 'storyforge_open_world_player_migrate'
@@ -7753,6 +7778,7 @@ export class McpApplication {
         || command.name === 'storyforge_work_style_calibration_start'
         || command.name === 'storyforge_document_reference_analysis_resume'
         || command.name === 'storyforge_document_reference_derived_start'
+        || command.name === 'storyforge_open_world_player_model_start'
         || command.name === 'storyforge_work_cover_image_generate'
         || command.name === 'storyforge_longform_draft_start' || command.name === 'storyforge_longform_draft_continue'
         || command.name === 'storyforge_longform_book_start' || command.name === 'storyforge_longform_book_continue'
@@ -7808,6 +7834,7 @@ export class McpApplication {
         || command.name === 'storyforge_document_reference_edit' || command.name === 'storyforge_document_reference_remove'
         || command.name === 'storyforge_document_reference_analysis_discard'
         || command.name === 'storyforge_document_reference_derived_start' || command.name === 'storyforge_document_reference_derived_decide'
+        || command.name === 'storyforge_open_world_player_model_start'
         || command.name === 'storyforge_document_reference_analysis_prepare' || command.name === 'storyforge_document_reference_analysis_resume'
         || command.name === 'storyforge_work_style_calibration_start' || command.name === 'storyforge_work_style_calibration_save'
         || command.name === 'storyforge_open_world_creator_open' || command.name === 'storyforge_open_world_creator_draft_save'
@@ -10571,6 +10598,20 @@ export class McpApplication {
     if (command.name === 'storyforge_open_world_player_resume') {
       const { resumeMcpOpenWorldCommand } = await import('./open-world-player')
       return { state: 'committed', result: await resumeMcpOpenWorldCommand(owner, this.auth, command.args) }
+    }
+    if (command.name === 'storyforge_open_world_player_model_start') {
+      const { startMcpOpenWorldPlayerModel } = await import('./open-world-player-model')
+      return startMcpOpenWorldPlayerModel(owner, this.auth, command.args, pending.model, async nativeRunId => {
+        const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running', patch: { nativeRunId } })
+        if (!saved) throw mcpUnavailable()
+      })
+    }
+    if (command.name === 'storyforge_open_world_player_model_read') {
+      const { discloseMcpOpenWorldPlayerModel } = await import('./open-world-player-model')
+      const { digest, blob, filename } = await discloseMcpOpenWorldPlayerModel(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const attachment = await this.attachments.add(blob, filename, this.auth.signal)
+      return { state: 'completed', result: { runId: command.args.runId, digest, attachment } }
     }
     if (command.name === 'storyforge_open_world_player_head_repair') {
       const { repairMcpOpenWorldRuntimeHead } = await import('./open-world-saves')
