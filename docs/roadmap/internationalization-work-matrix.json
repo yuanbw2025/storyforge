@@ -11173,6 +11173,34 @@
         "deployed": false,
         "released": false
       }
+    },
+    {
+      "id": "longform-navigation-integration-20261210",
+      "date": "2026-12-10",
+      "baseCommit": "0a4acc83bb65c239267754776c6fd0c4a033c4b6",
+      "status": "integrated-and-focused-checks-passed;full-project-incomplete",
+      "scope": [
+        "Localize actual longform sections,steps,submodule labels and browse empty states using the existing master rows.",
+        "Preserve canonical IDs,route selection,author titles and stable control identity."
+      ],
+      "evidence": [
+        {
+          "command": "Targeted shared UI,consumer regression and resource checks",
+          "result": "2actual UI cases and4existing consumers pass.108keys/648reads/540controls pass.App/newtest types,changed lint and41path source gate pass.No new model,network,foreground window or build."
+        }
+      ],
+      "proof": "tests/fixtures/i18n/longform-navigation-integration-20261210.json",
+      "remaining": [
+        "Other application instruction/client/player/media/rule consumers and final acceptance remain unfinished.",
+        "Consolidate full-source inventory refresh after a broader source cohort;current exact batch hashes and reader delta retained."
+      ],
+      "delivery": {
+        "localBranch": true,
+        "pushed": false,
+        "merged": false,
+        "deployed": false,
+        "released": false
+      }
     }
   ],
   "verificationPolicy": {
@@ -11578,6 +11606,25 @@
         "webSourceKeys": 54411,
         "playerSourceKeys": 30196,
         "status": "integrated-and-focused-checks-passed;not-global-acceptance"
+      },
+      "latestLongformNavigationBatch": {
+        "baseCommit": "0a4acc83bb65c239267754776c6fd0c4a033c4b6",
+        "proof": "tests/fixtures/i18n/longform-navigation-integration-20261210.json",
+        "sourceFiles": 3,
+        "readers": 122,
+        "selectedKeys": 108,
+        "sixLocaleReads": 648,
+        "translationControls": 540,
+        "sections": 7,
+        "steps": 23,
+        "modules": 35,
+        "masterUnchanged": true,
+        "appNewKeys": 9,
+        "appNewCells": 54,
+        "appOldCellsUnchanged": 326466,
+        "playerUnchanged": true,
+        "fullSourceIndexRefresh": "deferred-to-next-consolidated-discovery;batch-source-hashes-and-delta-recorded",
+        "status": "integrated-and-focused-checks-passed;global-incomplete"
       }
     },
     "documentProjection": {
