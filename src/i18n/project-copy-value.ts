@@ -25,6 +25,9 @@ export function formatProjectCopyText(locale: LangCode | undefined, key: Project
 }
 
 export type ProjectCopyMessageParams = Readonly<Record<string, string | number | ProjectCopyFragment>>
+export type ProjectCopyTransferNodeV1 =
+  | { kind: 'text'; key: ProjectCopyKey; original: string; params: Readonly<Record<string, string | number | ProjectCopyTransferNodeV1>> }
+  | { kind: 'parts'; values: readonly (string | ProjectCopyTransferNodeV1)[] }
 
 /** Preserve tagged software text through diagnostic helpers. Unknown values
  * keep the original template-literal coercion, without language detection. */
@@ -44,6 +47,7 @@ export abstract class ProjectCopyFragment {
   protected constructor(original: string) { Object.defineProperty(this, 'original', { value: original }) }
   toString(): string { return this.original }
   abstract formatNative(locale: LangCode): string
+  toTransferV1(): ProjectCopyTransferNodeV1 | undefined { return undefined }
 }
 
 class ProjectCopyPath extends ProjectCopyFragment {
@@ -58,6 +62,39 @@ class ProjectCopyPath extends ProjectCopyFragment {
     return this.parts.reduce((text, part, i) => text + part + (i < this.values.length
       ? this.values[i] instanceof ProjectCopyFragment ? this.values[i].formatNative(locale) : this.values[i] : ''), '')
   }
+  toTransferV1(): ProjectCopyTransferNodeV1 | undefined {
+    return new ProjectCopyParts(this.parts.flatMap((part, i) => i < this.values.length ? [part, this.values[i]] : [part])).toTransferV1()
+  }
+}
+
+class ProjectCopyParts extends ProjectCopyFragment {
+  private readonly values: readonly (string | ProjectCopyFragment)[]
+  constructor(values: readonly (string | ProjectCopyFragment)[]) {
+    super(values.join(''))
+    this.values = Object.freeze([...values])
+  }
+  formatNative(locale: LangCode): string {
+    return this.values.map(value => value instanceof ProjectCopyFragment ? value.formatNative(locale) : value).join('')
+  }
+  toTransferV1(): ProjectCopyTransferNodeV1 | undefined {
+    const values: Array<string | ProjectCopyTransferNodeV1> = []
+    for (const value of this.values) {
+      const item = value instanceof ProjectCopyFragment ? value.toTransferV1() : value
+      if (item === undefined) return undefined
+      values.push(item)
+    }
+    return { kind: 'parts', values }
+  }
+}
+
+/** Combine only explicitly tagged project text. Untagged author/diagnostic
+ * values remain exact strings; this never searches for source-language words. */
+export function projectCopyParts(values: readonly (string | ProjectCopyFragment)[]): ProjectCopyFragment {
+  return new ProjectCopyParts(values)
+}
+export function joinProjectCopyMessages(values: readonly (string | ProjectCopyFragment)[], separator: string | ProjectCopyFragment): string | ProjectCopyFragment {
+  const result = projectCopyParts(values.flatMap((value, i) => i ? [separator, value] : [value]))
+  return String(result) ? result : ''
 }
 
 /** Machine path punctuation is not translated. A localized field label can
@@ -79,8 +116,21 @@ export class ProjectCopyText extends ProjectCopyFragment {
       key: { value: key }, params: { value: params ? Object.freeze({ ...params }) : undefined },
     })
   }
+  /** Rehydrate a schema-checked wire identity, never a new source literal. */
+  static fromTransferV1(key: ProjectCopyKey, original: string, params: ProjectCopyMessageParams): ProjectCopyText {
+    return new ProjectCopyText(key, original, params)
+  }
   toString(): string { return this.original }
   formatNative(locale: LangCode): string { return formatCopy(locale, this.key, this.params) }
+  toTransferV1(): ProjectCopyTransferNodeV1 | undefined {
+    const params: Record<string, string | number | ProjectCopyTransferNodeV1> = Object.create(null)
+    for (const [key, value] of Object.entries(this.params ?? {})) {
+      const item = value instanceof ProjectCopyFragment ? value.toTransferV1() : value
+      if (item === undefined) return undefined
+      Object.defineProperty(params, key, { value: item, enumerable: true })
+    }
+    return { kind: 'text', key: this.key, original: this.original, params }
+  }
 }
 
 /** A diagnostic helper can forward a tagged message without rendering it.
@@ -96,6 +146,9 @@ export class ProjectCopyDiagnosticError extends LocalizedDomainError {
       ? this.diagnosticPrefix + this.diagnostic.formatNative(locale)
       : this.message
   }
+  projectCopyMessageV1(): ProjectCopyFragment | undefined {
+    return this.diagnostic instanceof ProjectCopyFragment ? new ProjectCopyParts([this.diagnosticPrefix, this.diagnostic]) : undefined
+  }
 }
 
 /** Legacy diagnostics and matching retain their original bytes. Presentation
@@ -109,4 +162,13 @@ export class ProjectCopyError extends Error {
   formatNative(locale: LangCode): string {
     return formatCopy(locale, this[errorIdentity].key, this[errorIdentity].params)
   }
+  projectCopyMessageV1(): ProjectCopyFragment {
+    return new ProjectCopyText(this[errorIdentity].key, this.message, this[errorIdentity].params)
+  }
+}
+
+export function projectCopyErrorMessage(error: unknown): ProjectCopyFragment | undefined {
+  if (!(error instanceof ProjectCopyError || error instanceof ProjectCopyDiagnosticError)) return undefined
+  const message = error.projectCopyMessageV1()
+  return message && String(message) === error.message ? message : undefined
 }

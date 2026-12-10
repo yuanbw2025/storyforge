@@ -4,21 +4,22 @@ import type { LangCode } from './catalog'
 import { displayTranslation, translate } from './core'
 import { LocalizedDomainError } from './domain-error'
 import { LocalizedMessageError } from './message-error'
-import { ProjectCopyError, ProjectCopyFragment, ProjectCopyText } from './project-copy-value'
+import { ProjectCopyError, ProjectCopyFragment } from './project-copy-value'
+import { ProjectCopyAbortError } from './project-copy-abort'
 
 class ProjectUiErrorText {
-  constructor(readonly error: LocalizedDomainError | LocalizedMessageError | ProjectCopyError, readonly prefix: string) {}
+  constructor(readonly error: LocalizedDomainError | LocalizedMessageError | ProjectCopyError | ProjectCopyAbortError, readonly prefix: string) {}
   formatNative(locale: LangCode): string { return this.prefix + messageText(this.error, locale) }
 }
 
-export type ProjectUiMessage = string | LocalizedDomainError | LocalizedMessageError | ProjectCopyError | ProjectCopyText | ProjectUiErrorText
+export type ProjectUiMessage = string | LocalizedDomainError | LocalizedMessageError | ProjectCopyError | ProjectCopyAbortError | ProjectCopyFragment | ProjectUiErrorText
 export type ProjectUiMessageSetter = (value: ProjectUiMessage | ((previous: string) => ProjectUiMessage)) => void
 
 /** Only known project errors retain identities; all other values use the
  * caller's original diagnostic conversion, without guessing their language. */
 export function preserveProjectUiMessage(value: unknown, legacyDisplay: ProjectUiMessage, style: 'message' | 'string' = 'message'): ProjectUiMessage {
-  if (value instanceof ProjectCopyText) return value
-  if (value instanceof LocalizedDomainError || value instanceof LocalizedMessageError || value instanceof ProjectCopyError) {
+  if (value instanceof ProjectCopyFragment) return value
+  if (value instanceof LocalizedDomainError || value instanceof LocalizedMessageError || value instanceof ProjectCopyError || value instanceof ProjectCopyAbortError) {
     return style === 'string' ? new ProjectUiErrorText(value, value.name ? value.name + ': ' : '') : value
   }
   return legacyDisplay
