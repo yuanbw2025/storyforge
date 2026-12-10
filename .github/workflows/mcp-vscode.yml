@@ -14,7 +14,8 @@ permissions:
 
 jobs:
   editor:
-    runs-on: ubuntu-latest
+    # Use the Ubuntu image supported by this checkout's locked Chromium.
+    runs-on: ubuntu-24.04
     timeout-minutes: 18
     env:
       BROWSER: none
